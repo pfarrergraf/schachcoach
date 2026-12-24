@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Chess} from '../chess.js';import {LESSONS} from '../lessons.js';
 // Spur O1: neue Eröffnungen. Jede Lektion braucht group; Fallen brauchen eine zweite Runde.
-const O1={'london-main':'main','london-trap':'set'};
+const O1={'london-main':'main','london-trap':'set','spanish-main':'main','scotch-main':'main'};
 const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;
 const play=(L,line=L.line,at=0)=>{const c=new Chess();L.line.slice(0,at).forEach(x=>c.move(M(x)));line.forEach(x=>c.move(M(x)));return c};
 const mat=(c,s)=>c.board().flat().filter(p=>p&&p.color==s).reduce((a,p)=>a+{p:1,n:3,b:3,r:5,q:9,k:0}[p.type],0);
