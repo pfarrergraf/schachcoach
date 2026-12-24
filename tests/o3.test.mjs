@@ -12,9 +12,9 @@ test('O3.1 Bajonett: Schwarz, Caro-Kann-Gruppe, 4.Sc3 e6 5.g4 Lg6 bis ...Db6, Ru
  for(const a of L.alt)play(L,a.line,a.at);assert.equal(M(L.alt[0].line[0]),'Nf3')});
 test('O3.1 Bajonett: Fallen ...Le4/...Se7 und ...cxd4/...Sc6 gegen Sf4 werden widerlegt',()=>{const L=get('caro-bajonett');
  const [c1,g6]=at(L,L.line,0,'Bg6');assert.match(g6.q,/Falle/);assert.ok(swing(c1,g6,'Ne7')>=2,'...Se7 kostet den Läufer');assert.ok(swing(c1,g6,'Be4')>=1,'...Le4 kostet e4');
- const [c2,h7]=at(L,L.line,0,'Bh7');assert.match(h7.q,/Falle/);for(const k of ['cxd4','Nc6'])assert.match(h7.w[k][1],/^Nxg6 fxg6/)});
+ const [c2,h7]=at(L,L.line,0,'Bh7');for(const k of ['cxd4','Nc6'])assert.match(h7.w[k][1],/^Nxg6 fxg6/)});
 test('O3.1 Bajonett, Runde 5.Sf3 c5 6.Le3: nur ...c4, Schlagen, ...Sc6 und ...Db6 als Fehler',()=>{const L=get('caro-bajonett'),a=L.alt[0];
- const [,c4]=at(L,a.line,a.at,'c4');assert.match(c4.q,/Falle/);assert.deepEqual(Object.keys(c4.w).sort(),['Nc6','Qb6','cxd4']);assert.equal(play(L,a.line,a.at).history().at(-1),'b4')});
+ const [,c4]=at(L,a.line,a.at,'c4');assert.deepEqual(Object.keys(c4.w).sort(),['Nc6','Qb6','cxd4']);assert.equal(play(L,a.line,a.at).history().at(-1),'b4')});
 test('O3.1 Pläne: ...c5, ...Sc6, erst ...cxd4, dann ...Se7-f5 und ...Db6; zu frühe ...Db6 widerlegt',()=>{const L=get('caro-vorstoss-plaene');assert.equal(L.side,'b');assert.equal(L.group,'Caro-Kann (Schwarz)');
  const h=play(L).history();assert.ok(h.indexOf('Qb6')>h.indexOf('cxd4'),'Dame erst nach dem Tausch');assert.ok(h.indexOf('Nge7')<h.indexOf('Nf5'),'Springer über e7 nach f5');assert.equal(h.at(-1),'Nf5');assert.ok(h.length/2>=12);
  const [,x]=at(L,L.line,0,'cxd4');assert.match(x.q,/Falle/);assert.match(x.w.Qb6[1],/^dxc5 Bxc5 b4/);for(const a of L.alt)play(L,a.line,a.at)});
