@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img" aria-labelledby="t d">
+<title id="t">Mock-up: Einstellungen „Ton“ als Sheet</title>
+<desc id="d">Ein Sheet über der Lektion. Abschnitt Stimme: Aus, Stimme B, Stimme C, jeweils mit Hörprobe, C ist gewählt. Abschnitt Tempo: Langsam, Normal, Zügig. Abschnitt Vorlesen: Nur Fragen (gewählt), Fragen und Erklärungen, Alles. Abschnitt Geräusche mit zwei Schaltern. Unten eine Zeile zum Laden der Stimme für unterwegs.</desc>
+<style>
+ text{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:#000}
+ .cap{font-size:13px;font-weight:500;fill:#636366}.r{font-size:17px}.s{font-size:13px;fill:#636366}
+ .seg{font-size:15px;font-weight:500;text-anchor:middle}
+ .ck{fill:none;stroke:#0062d6;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+ .sep{stroke:#c6c6c8;stroke-width:.5}
+</style>
+<!-- dahinter: abgedunkelte Lektion -->
+<rect width="390" height="844" fill="#8e8e93"/>
+<rect width="390" height="44" fill="#6f6f73"/>
+<text x="195" y="24" text-anchor="middle" style="font-size:15px;font-weight:600;fill:#d1d1d6">Italienische Partie</text>
+
+<!-- Sheet -->
+<path d="M0 46a14 14 0 0 1 14-14h362a14 14 0 0 1 14 14v798H0z" fill="#f2f2f7"/>
+<rect x="177" y="38" width="36" height="5" rx="2.5" fill="#c6c6c8"/>
+<text x="195" y="70" text-anchor="middle" style="font-size:17px;font-weight:600">Ton</text>
+<text x="370" y="70" text-anchor="end" style="font-size:17px;font-weight:600;fill:#0062d6">Fertig</text>
+
+<!-- Stimme -->
+<text x="32" y="106" class="cap">STIMME</text>
+<rect x="16" y="114" width="358" height="156" rx="12" fill="#fff"/>
+<text x="32" y="146" class="r">Aus</text>
+<path d="M32 166h342" class="sep"/>
+<text x="32" y="187" class="r">Stimme B</text><text x="32" y="205" class="s">klar und zügig</text>
+<circle cx="318" cy="192" r="15" fill="#0062d61f"/><path d="M313.500 185.500v13l11-6.500z" fill="#0062d6"/>
+<path d="M32 218h342" class="sep"/>
+<text x="32" y="239" class="r">Stimme C</text><text x="32" y="257" class="s">ruhig und geduldig</text>
+<circle cx="318" cy="244" r="15" fill="#0062d61f"/><path d="M313.500 237.500v13l11-6.500z" fill="#0062d6"/>
+<path d="M346 244l5 5 9-10" class="ck"/>
+
+<!-- Tempo -->
+<text x="32" y="298" class="cap">TEMPO</text>
+<rect x="16" y="306" width="358" height="60" rx="12" fill="#fff"/>
+<rect x="32" y="318" width="326" height="36" rx="9" fill="#7878801f"/>
+<rect x="142" y="320" width="106" height="32" rx="7" fill="#fff" stroke="#0000001a" stroke-width=".5"/>
+<text x="87" y="341" class="seg">Langsam</text><text x="195" y="341" class="seg" style="font-weight:600">Normal</text><text x="303" y="341" class="seg">Zügig</text>
+
+<!-- Vorlesen -->
+<text x="32" y="394" class="cap">VORLESEN</text>
+<rect x="16" y="402" width="358" height="144" rx="12" fill="#fff"/>
+<text x="32" y="432" class="r">Nur Fragen</text><path d="M346 426l5 5 9-10" class="ck"/>
+<path d="M32 450h342" class="sep"/>
+<text x="32" y="480" class="r">Fragen und Erklärungen</text>
+<path d="M32 498h342" class="sep"/>
+<text x="32" y="528" class="r">Alles, auch Statistik</text>
+<text x="32" y="566" class="s">Der Text bleibt immer sichtbar. Sobald du ziehst,</text>
+<text x="32" y="583" class="s">hört die Stimme auf.</text>
+
+<!-- Geräusche -->
+<text x="32" y="614" class="cap">GERÄUSCHE</text>
+<rect x="16" y="622" width="358" height="96" rx="12" fill="#fff"/>
+<text x="32" y="652" class="r">Zuggeräusch</text>
+<rect x="307" y="630.500" width="51" height="31" rx="15.500" fill="#34c759"/><circle cx="342.500" cy="646" r="13.500" fill="#fff"/>
+<path d="M32 670h342" class="sep"/>
+<text x="32" y="700" class="r">Erfolg und Fehler</text>
+<rect x="307" y="678.500" width="51" height="31" rx="15.500" fill="#e9e9ea"/><circle cx="322.500" cy="694" r="13.500" fill="#fff" stroke="#0000001a" stroke-width=".5"/>
+
+<!-- Offline -->
+<rect x="16" y="742" width="358" height="48" rx="12" fill="#fff"/>
+<text x="32" y="772" class="r" style="fill:#0062d6">Stimme für unterwegs laden</text>
+<text x="358" y="772" text-anchor="end" style="font-size:15px;fill:#636366">3 von 26</text>
+<rect x="128" y="831" width="134" height="5" rx="2.5" fill="#000"/>
+</svg>

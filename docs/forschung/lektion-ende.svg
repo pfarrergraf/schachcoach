@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" role="img" aria-labelledby="t d">
+<title id="t">Mock-up: Zusammenfassung am Ende einer Lektion</title>
+<desc id="d">Statt mehrerer Coach-Blasen eine Abschlussseite: Häkchen und Titel, drei Kennzahlen, der Merksatz zum Anhören, der eigene Stolperer als Wiederholungskarte mit kleinem Brett, nächste Wiederholung, Schalter für das Repertoire, ein Hauptknopf „Weiter“ und darunter „Von hier weiterspielen“.</desc>
+<defs>
+ <pattern id="bd" width="20" height="20" patternUnits="userSpaceOnUse" x="32" y="452"><rect width="20" height="20" fill="#dee3e6"/><rect x="10" width="10" height="10" fill="#8ca2ad"/><rect y="10" width="10" height="10" fill="#8ca2ad"/></pattern>
+</defs>
+<style>
+ text{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;fill:#000}
+ .cap{font-size:13px;font-weight:500;fill:#636366}.b{font-size:15px}.s{font-size:14px;fill:#636366}.x{font-size:13px;fill:#636366}
+ .n{font-size:24px;font-weight:700;text-anchor:middle}.nl{font-size:13px;fill:#636366;text-anchor:middle}.r{font-size:16px}
+</style>
+<rect width="390" height="844" fill="#f2f2f7"/>
+
+<!-- Kopf -->
+<rect width="390" height="44" fill="#f9f9f9"/><path d="M0 44h390" stroke="#c6c6c8" stroke-width=".5"/>
+<path d="M25 14l-8 8 8 8" fill="none" stroke="#0062d6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="195" y="28" text-anchor="middle" style="font-size:17px;font-weight:600">Italienische Partie</text>
+<g transform="translate(346,10)" fill="none" stroke="#0062d6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M3 9.5h4l5-4.5v14l-5-4.5H3z" fill="#0062d6" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>
+</g>
+<rect y="44" width="390" height="4" fill="#1a7f37"/>
+
+<!-- Abschluss -->
+<circle cx="195" cy="100" r="28" fill="#e4f5e9"/>
+<path d="M183 101l8 8 16-17" fill="none" stroke="#1a7f37" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="195" y="160" text-anchor="middle" style="font-size:24px;font-weight:700">Lektion geschafft</text>
+<text x="195" y="182" text-anchor="middle" class="b" style="fill:#636366">Italienisch: der ruhige Aufbau</text>
+
+<!-- Kennzahlen -->
+<rect x="16" y="202" width="358" height="76" rx="14" fill="#fff"/>
+<path d="M135 216v48M255 216v48" stroke="#c6c6c8" stroke-width=".5"/>
+<text x="75" y="240" class="n">7 von 8</text><text x="75" y="260" class="nl">auf Anhieb</text>
+<text x="195" y="240" class="n">1</text><text x="195" y="260" class="nl">Tipp</text>
+<text x="315" y="240" class="n">3:20</text><text x="315" y="260" class="nl">Minuten</text>
+
+<!-- Merksatz -->
+<text x="32" y="306" class="cap">MERKSATZ</text>
+<rect x="16" y="316" width="358" height="84" rx="14" fill="#fff"/>
+<text x="32" y="342" class="b">Merke dir den Plan, nicht nur die Züge:</text>
+<text x="32" y="363" class="b" style="font-weight:600">Sbd2, Sf1, Sg3, dann d4</text>
+<text x="32" y="384" class="b">im richtigen Moment.</text>
+<circle cx="346" cy="358" r="16" fill="#0062d61f"/>
+<g transform="translate(336,348) scale(.84)" fill="none" stroke="#0062d6" stroke-width="2.2" stroke-linecap="round"><path d="M3 9.5h4l5-4.5v14l-5-4.5H3z" fill="#0062d6" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></g>
+
+<!-- Stolperer als Wiederholungskarte -->
+<text x="32" y="426" class="cap">DEIN STOLPERER</text>
+<rect x="16" y="436" width="358" height="112" rx="14" fill="#fff"/>
+<rect x="32" y="452" width="80" height="80" rx="3" fill="url(#bd)"/>
+<rect x="72" y="482" width="10" height="10" fill="#d70015" opacity=".75"/>
+<path d="M74 484l6 6M80 484l-6 6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/>
+<rect x="52" y="502" width="10" height="10" fill="#1a7f37" opacity=".8"/>
+<path d="M57 520v-9M54 513l3-4 3 4" fill="none" stroke="#1a7f37" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="128" y="468" class="r" style="font-weight:600">Zug 4: <tspan fill="#a1001a">Sxe5?</tspan></text>
+<text x="128" y="488" class="s">Der Bauer e5 ist gedeckt.</text>
+<text x="128" y="508" class="s" style="fill:#000">Richtig: c3, das bereitet d4 vor.</text>
+<rect x="128" y="518" width="148" height="22" rx="11" fill="#0062d61f"/>
+<text x="202" y="533" text-anchor="middle" style="font-size:12px;font-weight:600;fill:#0062d6">Kommt morgen wieder</text>
+<path d="M350 485l6 7-6 7" fill="none" stroke="#aeaeb2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+<!-- Wiederholung und Repertoire -->
+<rect x="16" y="564" width="358" height="96" rx="14" fill="#fff"/>
+<text x="32" y="594" class="r">Nächste Wiederholung</text><text x="358" y="594" class="r" text-anchor="end" style="fill:#636366">morgen</text>
+<path d="M32 612h342" stroke="#c6c6c8" stroke-width=".5"/>
+<text x="32" y="642" class="r">Mehr Italienisch zuerst</text>
+<rect x="307" y="620.500" width="51" height="31" rx="15.500" fill="#34c759"/><circle cx="342.500" cy="636" r="13.500" fill="#fff"/>
+
+<!-- Knöpfe: Hauptknopf immer an derselben Stelle -->
+<rect x="16" y="692" width="358" height="52" rx="14" fill="#0062d6"/>
+<text x="195" y="724" text-anchor="middle" style="font-size:18px;font-weight:600;fill:#fff">Weiter</text>
+<text x="195" y="782" text-anchor="middle" style="font-size:17px;fill:#0062d6">Von hier gegen Stockfish weiterspielen</text>
+<rect x="128" y="831" width="134" height="5" rx="2.5" fill="#000"/>
+</svg>
