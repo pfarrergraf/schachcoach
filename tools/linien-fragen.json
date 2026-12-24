@@ -1,0 +1,292 @@
+{
+ "ital-h@5": {
+  "q": "Warum spielst du in der italienischen Partie c3 und d3, bevor du in der Mitte etwas öffnest?",
+  "o": [
+   "Du bereitest d4 vor und deckst e4: ein fester Aufbau ohne Hast.",
+   "Du drohst, den Läufer c5 mit c3 zu gewinnen.",
+   "Du schützt f2 vor dem Läufer c5."
+  ],
+  "r": 0,
+  "w": "c3 gibt d2-d4 den Rückhalt, d3 deckt e4. Erst bauen, dann in der Mitte öffnen. f2 deckt der König, den Läufer c5 vertreibst du erst mit d4."
+ },
+ "ital-h@10": {
+  "q": "Schwarz hat auf c4 getauscht. Warum schlägst du mit dem Springer d2 zurück und nicht mit dem Bauern d3?",
+  "o": [
+   "Der Springer kommt aus seiner engen Lage frei, der Bauer d3 bleibt als Stütze von e4 stehen.",
+   "Das Schlagen mit dem Bauern d3 ist hier nicht erlaubt.",
+   "Der Springer auf c4 droht sofort Matt."
+  ],
+  "r": 0,
+  "w": "Nxc4 entwickelt den schlecht stehenden Springer mit Tempo und lässt die Bauernkette d3-e4 intakt."
+ },
+ "ital-h@15": {
+  "q": "Dein Springer ging über h2 nach g4 und tauschte. Was erreichst du mit 14.Sg4 Sxg4 15.Dxg4?",
+  "o": [
+   "Du tauschst Schwarz den Verteidiger f6 ab und greifst mit der Dame g4 die Dame d7 an.",
+   "Du gewinnst eine Figur, weil der Springer f6 unverteidigt war.",
+   "Du drohst Matt auf g7."
+  ],
+  "r": 0,
+  "w": "Das ist ein Tausch, kein Gewinn: Springer gegen Springer. Die Dame auf g4 steht aktiv und bietet den Damentausch an."
+ },
+ "ital-h@20": {
+  "q": "Die Damen sind getauscht, Schwarz hat die Doppelbauern c7 und c5. Was ist dein Plan?",
+  "o": [
+   "Raum am Königsflügel (h4, h5) und die Türme auf die d-Linie: Schwarz hat die schwächere Bauernstruktur.",
+   "Alles tauschen: Doppelbauern auf Gegnerseite sind im Endspiel egal.",
+   "Sofort e5 durchsetzen, weil Schwarz keine Verteidiger hat."
+  ],
+  "r": 0,
+  "w": "Doppelbauern sind ein dauerhafter Nachteil. Du spielst mit Zentrumsfiguren und Raumvorteil auf sie."
+ },
+ "ital-v1@5": {
+  "q": "Gegen 3…d6 fesselt Schwarz mit …Lg4 deinen Springer f3. Wie gehst du damit um?",
+  "o": [
+   "Ruhig: Nach …Lxf3 nimmst du mit der Dame zurück und hast das Läuferpaar.",
+   "Du musst den Springer sofort wegziehen, sonst verlierst du ihn.",
+   "Du antwortest sofort mit Sxe5."
+  ],
+  "r": 0,
+  "w": "Die Fesselung ist lästig, nicht gefährlich. Das Läuferpaar und d4 sind dein Gegenwert."
+ },
+ "ital-v2@5": {
+  "q": "Schwarz greift mit 4…d5 die Mitte an und es wurde getauscht. Was ist jetzt ein natürlicher Plan für Weiß?",
+  "o": [
+   "Rochieren, dann c3 und Lb3: Der Läufer zielt auf d5 und f7.",
+   "Sofort Sxe5 spielen, weil der Bauer e5 hängt.",
+   "Mit d4 sofort alles öffnen und die Rochade vergessen."
+  ],
+  "r": 0,
+  "w": "e5 ist durch den Springer c6 gedeckt, Sxe5 verliert eine Figur. Rochade und c3/Lb3 sind sicher und halten Druck auf d5."
+ },
+ "ital-v4@5": {
+  "q": "Schwarz spielt …d6 und will …Lg4. Wie begegnest du dem Plan im ruhigen Aufbau?",
+  "o": [
+   "Rochieren, h3 und Re1: Nach …Lg4 fragst du den Läufer mit h3, dein Springer geht über d2 nach f1.",
+   "Du ziehst den Springer f3 sofort weg, damit die Fesselung ins Leere läuft.",
+   "Du spielst sofort b4, um den Läufer zu vertreiben."
+  ],
+  "r": 0,
+  "w": "h3 klärt die Lage des Läufers, danach bringst du den Springer d2-f1-g3 an den Königsflügel. Das ist der Standardplan der Giuoco Pianissimo."
+ },
+ "ital-v8@5": {
+  "q": "Schwarz bricht mit 5…d5 auf. Warum ist 6.exd5 Sxd5 7.Db3 hier so stark?",
+  "o": [
+   "Der Läufer c4 und die Dame b3 zielen beide auf d5 und f7. Schwarz kann nicht beides decken.",
+   "Db3 greift den Läufer c5 an und gewinnt ihn.",
+   "Db3 droht sofort Matt auf f7."
+  ],
+  "r": 0,
+  "w": "Die Dame verstärkt den Läufer: Der Springer d5 und der Bauer f7 stehen gleichzeitig unter Druck."
+ },
+ "ital-v10@5": {
+  "q": "Schwarz zieht …Sg4 und droht auf f2. Was ist deine Antwort?",
+  "o": [
+   "6.d4: Du greifst den Läufer c5 an, nach …exd4 cxd4 ist f2 nicht mehr in Gefahr.",
+   "Du musst h3 spielen, sonst fällt f2.",
+   "Du ziehst den Läufer c4 zurück, damit f2 gedeckt ist."
+  ],
+  "r": 0,
+  "w": "Mit d4 gewinnst du ein Tempo gegen den Läufer c5. f2 wird erst gefährlich, wenn die Diagonale offen bleibt."
+ },
+ "london-h@5": {
+  "q": "Warum spielst du den Läufer nach f4, bevor du e3 ziehst?",
+  "o": [
+   "Sonst sperrt der Bauer e3 den Läufer ein: So bleibt er aktiv außerhalb der Bauernkette.",
+   "Der Läufer f4 greift sofort den Bauern b8 an.",
+   "e3 würde den Springer f3 blockieren."
+  ],
+  "r": 0,
+  "w": "Der Läufer vor der Kette ist die Idee des Londoner Systems. Wer erst e3 zieht, hat einen schlechten Läufer."
+ },
+ "london-h@10": {
+  "q": "Schwarz hat den Bauern c4 genommen, du hast mit dem Läufer zurückgeschlagen. Warum ist das für dich in Ordnung?",
+  "o": [
+   "Du bekommst den Bauern sofort zurück und entwickelst dich mit Tempo.",
+   "Du bist einen Bauern im Nachteil, hast aber Angriff.",
+   "Der Bauer c4 darf nie zurückerobert werden."
+  ],
+  "r": 0,
+  "w": "Nach dxc4 Lxc4 ist Material gleich, deine Läufer stehen aktiv. Das ist der Zweck von c4 gegen ein ruhiges Schwarz."
+ },
+ "london-v1@5": {
+  "q": "Gegen …Sf6 und …g6 spielst du h3. Wozu?",
+  "o": [
+   "Der Läufer f4 bekommt das Rückzugsfeld h2, und …Sg4 oder …Lg4 wird verhindert.",
+   "h3 bereitet den Königsangriff mit h4-h5 vor.",
+   "h3 deckt g4 gegen …d5."
+  ],
+  "r": 0,
+  "w": "h3 ist ein Vorsorgezug. Ein Springer auf g4 würde den Läufer f4 oder den Bauern e3 stören; nach …Sh5 hat der Läufer h2."
+ },
+ "london-v2@5": {
+  "q": "Schwarz tauscht deinen Läufer: 4…Lxf4 5.exf4. Ist die Struktur ein Problem?",
+  "o": [
+   "Nein: Du bekommst die offene e-Linie und die Mitte, f2/f4 stützt e5.",
+   "Ja, Weiß steht strategisch verloren.",
+   "Du musst sofort mit f5 vorstoßen."
+  ],
+  "r": 0,
+  "w": "Der Doppelbauer f2/f4 sichert e5 und die e-Linie gehört dir. Plan: c3, Sbd2, Ld3, Rochade, Se5."
+ },
+ "london-v3@5": {
+  "q": "Im Englund-Gambit schlägt Schwarz mit der Dame auf b2. Warum ist 6.Sc3 mit Tempo gut für dich?",
+  "o": [
+   "Die schwarze Dame steht weit weg von ihren Figuren, du entwickelst mit Tempo und jagst sie.",
+   "Sc3 verteidigt b2 nachträglich.",
+   "Sc3 droht sofort Matt auf f7."
+  ],
+  "r": 0,
+  "w": "Mit Sc3, Tb1 und Sd5 nutzt du die verlorene Zeit der Dame. Bauer b2 ist ein Köder, kein Gewinn."
+ },
+ "london-v9@5": {
+  "q": "Nach 2…c5 greift Schwarz d4 an. Warum genügen dir e3, Sf3 und c3?",
+  "o": [
+   "d4 ist dann mehrfach gedeckt, nach …cxd4 exd4 bekommst du die e-Linie.",
+   "d4 hängt, du musst sofort dxc5 spielen.",
+   "Du solltest mit Lxb8 die Verteidigung des Zentrums zerstören."
+  ],
+  "r": 0,
+  "w": "e3, Sf3 und c3 stützen d4. Schlägt Schwarz auf d4, öffnest du mit exd4 die e-Linie und der Läufer f4 bleibt aktiv."
+ },
+ "bdrachen-h@5": {
+  "q": "Gegen 5.Sxc6 schlägst du mit dem b-Bauern zurück. Warum und nicht mit dxc6?",
+  "o": [
+   "bxc6 öffnet die b-Linie, kontrolliert d5/c5 und lässt den d-Bauern frei für …d6 oder …d5.",
+   "Mit dem d-Bauern zu schlagen ist verboten.",
+   "bxc6 gewinnt einen Bauern."
+  ],
+  "r": 0,
+  "w": "Der Doppelbauer wird akzeptiert, weil du Zentrum und Linien bekommst. Der Läufer g7 wird zum starken Gegenspieler."
+ },
+ "bdrachen-h@10": {
+  "q": "Nach 8.e5 steht dein Springer f6 unter Beschuss. Warum ist …d6 hier der Schlüssel?",
+  "o": [
+   "…d6 greift den Bauern e5 an. Nach exd6 Dxd6 hast du Material gleich und die Dame zentral.",
+   "…f6 verteidigt e5 für immer.",
+   "…Lxe5 gewinnt einen Bauern ohne Risiko."
+  ],
+  "r": 0,
+  "w": "Weiß hat sein Zentrum vorgeschoben. Mit …d6 greifst du es sofort an, bevor er weiter Raum gewinnt."
+ },
+ "bdrachen-h@15": {
+  "q": "Du hast den Bauern e7 verloren. Was bekommst du dafür?",
+  "o": [
+   "Aktive Figuren: offene e-Linie, Läufer gegen die weißen Türme und Tempo statt Material.",
+   "Nichts: du stehst einfach schlechter.",
+   "Den Damentausch zu besseren Bedingungen."
+  ],
+  "r": 0,
+  "w": "Im Beschleunigten Drachen zählt oft Aktivität. Deine Läufer und Türme sind hier schneller als Weiß Dame."
+ },
+ "bdrachen-v1@5": {
+  "q": "Welcher Vorstoß ist im Beschleunigten Drachen das große Ziel von Schwarz?",
+  "o": [
+   "…d5: Du sprengst das Zentrum, wenn die weißen Figuren nicht gut stehen.",
+   "…e5 sofort, um die Mitte zu besetzen.",
+   "…b5 und …Lb7 am Damenflügel."
+  ],
+  "r": 0,
+  "w": "…d5 ist der Befreiungsschlag. Er klappt besonders, wenn Weiß seine Dame auf d2 aufgestellt hat."
+ },
+ "bdrachen-v7@5": {
+  "q": "Gegen die Maróczy-Aufstellung (c4 und e4): Was ist die Idee von Schwarz?",
+  "o": [
+   "Geduld: Figuren aktiv stellen, auf d4 tauschen und Druck auf die dunklen Felder machen.",
+   "Sofort …d5 sprengen, weil Weiß zu viel Raum hat.",
+   "Sofort …b5, um c4 zu zerstören."
+  ],
+  "r": 0,
+  "w": "Weiß hat viel Raum, aber wenig Platz für Fehler. Du spielst …d6, …Sf6, …O-O und tauschst auf d4, bevor du …Lc6 oder …a5 ziehst."
+ },
+ "kid-h@5": {
+  "q": "Warum rochierst du im Königsindischen früh und lässt Weiß das Zentrum?",
+  "o": [
+   "Du willst den König in Sicherheit bringen und mit …e5, …f5 am Königsflügel angreifen.",
+   "Schwarz hat nur eine passive Verteidigung.",
+   "Das Zentrum gehört Schwarz sowieso."
+  ],
+  "r": 0,
+  "w": "Das Zentrum ist ein Köder: Schwarz greift es von der Flanke an und startet später den Königsflügelsturm."
+ },
+ "kid-h@10": {
+  "q": "Nach d5 ist die Struktur fest. Wo spielt Schwarz, wo Weiß?",
+  "o": [
+   "Beide an verschiedenen Flügeln: Schwarz am Königsflügel (…f5), Weiß am Damenflügel (c5, b4).",
+   "Beide am Damenflügel, der Königsflügel ist tot.",
+   "Beide im Zentrum, weil die Bauern fest sind."
+  ],
+  "r": 0,
+  "w": "Gesperrtes Zentrum heißt Wettlauf: Wer schneller am eigenen Flügel durchbricht, gewinnt."
+ },
+ "kid-v1@5": {
+  "q": "Gegen den Vier-Bauern-Angriff (f4): Was ist dein Gegenschlag?",
+  "o": [
+   "Schnell am Zentrum rütteln (…e5 oder …c5), bevor Weiß seine vier Bauern in Bewegung setzt.",
+   "Du wartest passiv ab, bis Weiß sich überdehnt.",
+   "Du tauschst sofort die Damen."
+  ],
+  "r": 0,
+  "w": "Ein Zentrum aus vier Bauern ist stark, aber angreifbar. Der Gegenschlag mit …e5 oder …c5 muss kommen, solange die Entwicklung offen ist."
+ },
+ "kid-v7@5": {
+  "q": "Gegen den Sämisch (f3): Welcher Plan ist typisch für Schwarz?",
+  "o": [
+   "Zentrum mit …c5 oder …e5 angreifen und am Damenflügel mit …a6/…b5 aktiv werden.",
+   "Ruhig …Sbd7 und abwarten, bis Weiß etwas tut.",
+   "Sofort …f5 und alle Bauern nach vorn."
+  ],
+  "r": 0,
+  "w": "Weiß rochiert oft lang und stürmt am Königsflügel. Du musst schneller sein: Gegenstoß im Zentrum und Druck am Damenflügel."
+ },
+ "kid-v2@10": {
+  "q": "Schwarz spielt …f5. Warum ist das das Herz der Variante?",
+  "o": [
+   "…f5 startet den Angriff am Königsflügel: Läufer g7 hinter e5, Springer h5/f4, später …f4.",
+   "…f5 verteidigt den Bauern e5.",
+   "…f5 ist ein Gambit, um die Dame zu erreichen."
+  ],
+  "r": 0,
+  "w": "…f5 ist der typische Hebel im Königsindischen. Er klappt, wenn dein Läufer g7 hinter dem Bauern e5 bleibt."
+ },
+ "alapin-h@5": {
+  "q": "Gegen 2.c3 antwortest du …Sf6. Warum und was folgt nach e5?",
+  "o": [
+   "Du greifst e4 an; nach e5 kommt der Springer mit Tempo nach d5 und Weiß Zentrum steht unter Druck.",
+   "…Sf6 ist ein Wartezug.",
+   "…Sf6 lockt Weiß in eine Falle, die die Dame gewinnt."
+  ],
+  "r": 0,
+  "w": "Nach 3.e5 Sd5 4.d4 cxd4 5.cxd4 Sc6 greifst du d4 an und bekommst Spiel mit …d6."
+ },
+ "grandprix-h@5": {
+  "q": "Weiß droht f5. Wie begegnest du dem Vorstoß?",
+  "o": [
+   "Du lässt f5 zu: Nach …e6 und …Sge7 ist fxe6 fxe6 harmlos, du bekommst die f-Linie und …d5.",
+   "Du verhinderst f5 mit …f5.",
+   "Du schlägst sofort auf f5."
+  ],
+  "r": 0,
+  "w": "Der Vorstoß läuft ins Leere, weil dein Aufbau mit …e6/…Sge7 darauf vorbereitet ist."
+ },
+ "morra-h@5": {
+  "q": "Beim Smith-Morra-Gambit nimmst du den Bauern. Wie gehst du mit dem Rückstand in der Entwicklung um?",
+  "o": [
+   "Du entwickelst ruhig (…Sc6, …e6, …Sf6) und tauschst Figuren: ein Mehrbauer ist im Endspiel stark.",
+   "Du gibst den Bauern sofort zurück.",
+   "Du greifst sofort e4 mit …d5 an."
+  ],
+  "r": 0,
+  "w": "Weiß hat Tempo, du den Bauern. Wer sicher entwickelt und tauscht, steht am Ende besser."
+ },
+ "rossolimo-h@5": {
+  "q": "Nach 3.Lb5 g6 4.Lxc6 schlägst du mit dem d-Bauern. Warum?",
+  "o": [
+   "Du bekommst das Läuferpaar und die offene d-Linie, der Doppelbauer ist kein Nachteil.",
+   "bxc6 wäre besser, weil …d6 sonst fehlt.",
+   "dxc6 ist ein Fehler, den Bauern d7 braucht man."
+  ],
+  "r": 0,
+  "w": "Weiß gibt sein Läuferpaar auf. Das ist dein dauerhafter Vorteil gegen die Doppelbauern c6/c5."
+ }
+}
