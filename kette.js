@@ -36,7 +36,9 @@ export function koffer(idx,id,{block=BLOCK.std}={}){const a=auf(idx,id),G=Math.m
  s.neuerBlock=()=>{const von=s.gelernt+1,bis=s.ziel,plies=[];for(let p=endePly(a,von-1)*1;p<endePly(a,bis);p++)plies.push({ply:p,san:a.zuege[p],eigen:a.eigen[p],n:zugNr(p),fen:a.fen[p]});return{von,bis,plies}};
  s.starten=()=>{s.pos=0;s.phase='spielen';s.laeufe++;return s};
  s.schritt=()=>{if(s.phase!='spielen')return{art:'aus'};const e=endePly(a,s.ziel);if(s.pos>=e){const alt=s.gelernt;s.gelernt=s.ziel;s.phase=s.gelernt>=a.laenge?'fertig':'block';
-   const fr=[];for(let z=ETAPPE;z<=s.gelernt;z+=ETAPPE)if(z>alt&&(a.L.f||{})[z])fr.push(z);s.offen=fr;
+   const fr=[];for(let z=ETAPPE;z<=s.gelernt;z+=ETAPPE)if(z>alt&&(a.L.f||{})[z])fr.push(z);
+   const fa=a.L.fa;if(fa&&fa.z>alt&&fa.z<=s.gelernt)fr.push('a');   // Abzweigfrage: nach dem Block, in dem die Antwort auf die Abweichung liegt
+   fr.sort((x,y)=>(x=='a'?fa.z+.5:x)-(y=='a'?fa.z+.5:y));s.offen=fr;
    return{art:'ende',gelernt:s.gelernt,fertig:s.phase=='fertig',fragen:fr}}
   const p=s.pos;if(!a.eigen[p]){s.pos++;return{art:'coach',ply:p,san:a.zuege[p],fen:a.fen[p],lan:a.lan[p]}}
   return{art:'du',ply:p,n:zugNr(p),soll:a.zuege[p],fen:a.fen[p],lan:a.lan[p]}};
@@ -54,7 +56,7 @@ export function koffer(idx,id,{block=BLOCK.std}={}){const a=auf(idx,id),G=Math.m
  return s}
 
 // Warum-Frage der Etappe `zug` (Linienfeld f): Antworten gemischt, r = Index der richtigen
-export function frage(L,zug,rng=Math.random){const f=(L.f||{})[zug];if(!f)return null;
+export function frage(L,zug,rng=Math.random){const f=zug=='a'?L.fa:(L.f||{})[zug];if(!f)return null;
  const o=f.o.map((t,i)=>[t,i==f.r]);for(let i=o.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
  return{q:f.q,o:o.map(x=>x[0]),r:o.findIndex(x=>x[1]),w:f.w}}
 
@@ -117,71 +119,77 @@ export function pruefungUebergeben(stand,kat,idx,id,erg,{jetzt=Date.now(),sek=3}
  const falsch=erg.tiefe<a.laenge&&erg.fehler?[erg.tiefe+1]:[];return uebergabe(stand,kat,idx,id,{ok,falsch,sek,jetzt})}
 
 // ---------- 6. Oberfläche. ctx = {B, say, ask, acts, input, choose, pause, alive, bar, line, de, talk (Element #talk), stand, kat, idx, save, hint?}
-const CSS=`.kt{padding:4px 2px}.kt h3{margin:12px 0 4px;font-size:17px}.kt .rek{font-size:56px;font-weight:700;line-height:1.1;margin:8px 0}.kt .rek small{font-size:20px;font-weight:500;color:var(--secondary,#6c6c70)}
-.kt .etap{display:flex;gap:3px;margin:10px 0}.kt .etap i{flex:1;height:8px;border-radius:4px;background:var(--fill,#7878801f)}.kt .etap i.ok{background:#15781b}.kt .etap i.now{background:#0a84ff}.kt .etap i.fa{background:#d9822b}
-.kt .li{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 10px;margin:4px 0;border-radius:10px;background:var(--fill,#7878801f);text-align:left}.kt .li b{font-weight:600}.kt .li span{font-size:14px;opacity:.75;white-space:nowrap}
-.kt .zl{font-variant-numeric:tabular-nums;line-height:1.7}`;
-const stil=()=>{if(!document.getElementById('kt-css')){const s=document.createElement('style');s.id='kt-css';s.textContent=CSS;document.head.append(s)}};
-const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// Texte laufen über ctx.say/ctx.ask, damit die Trainerstimme mitspricht (Zuglisten bleiben stumm).
+const CSS=`.kt{padding:4px 2px}.kt .kh{margin:6px 0 4px;font-size:20px;font-weight:600}.kt .rek{font-size:56px;font-weight:700;line-height:1.1;margin:8px 0}.kt .rek small{font-size:20px;font-weight:500;color:var(--sec,#636366)}
+.kt .etap{display:flex;gap:3px;margin:10px 0}.kt .etap i{flex:1;height:8px;border-radius:4px;background-color:var(--fill,#7878801f);background-repeat:no-repeat}.kt .etap i.now{box-shadow:0 0 0 2px var(--tint,#0a84ff)}
+.kt .mut{color:var(--sec,#636366);font-size:15px;line-height:1.4;margin:4px 2px}.kt .sec:first-child{margin-top:4px}.kt .les{width:100%}.kt .seg{margin-top:6px}`;
+export const stil=()=>{if(typeof document!='undefined'&&!document.getElementById('kt-css')){const s=document.createElement('style');s.id='kt-css';s.textContent=CSS;document.head.append(s)}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const zugText=(a,plies,de)=>plies.map(p=>(p.ply%2==0?`${p.n}. `:`${p.n}… `)+de(p.san)).join('  ');
-// Fortschrittsbalken: ein Kästchen je Zug, 5er-Etappen sichtbar (zwischen den Etappen Lücke)
-export function balkenHTML(laenge,{gelernt=0,jetzt=0,tiefe=0}={}){let o='<div class="etap" role="img" aria-label="Fortschritt in Etappen">';
- for(let e=0;e<Math.ceil(laenge/ETAPPE);e++){const von=e*ETAPPE+1,bis=Math.min(laenge,von+ETAPPE-1),f=gelernt>=bis?1:Math.max(0,Math.min(1,(gelernt-von+1)/(bis-von+1))),c=tiefe>=bis?'ok':gelernt>=bis?'ok':jetzt>=von&&jetzt<=bis?'now':'';
-  o+=`<i class="${c}" style="background-image:linear-gradient(90deg,#15781b ${Math.round(f*100)}%,transparent 0)" title="Zug ${von} bis ${bis}"></i>`}return o+'</div>'}
-const segHTML=(wert)=>`<div class="seg" role="radiogroup" aria-label="Stückgröße in Zügen">${[2,3,4,5,6,7,8].map(n=>`<button role="radio" aria-checked="${n==wert}" class="${n==wert?'on':''}" data-b="${n}">${n}</button>`).join('')}</div>`;
+export const theorieZug=a=>Math.max(1,Math.ceil((a.L?a.L.th:a.th)/2));   // letzter Zug, der noch Theorie ist (danach Motorvorschlag)
+// Fortschrittsbalken: ein Kästchen je Etappe (5 Züge), gefüllt nach gelernter bzw. gesicherter Tiefe
+export function balkenHTML(laenge,{gelernt=0,jetzt=0,tiefe=0}={}){let o='<div class="etap" role="img" aria-label="Fortschritt in Etappen">';const g=Math.max(gelernt,tiefe);
+ for(let e=0;e<Math.ceil(laenge/ETAPPE);e++){const von=e*ETAPPE+1,bis=Math.min(laenge,von+ETAPPE-1),f=g>=bis?1:Math.max(0,Math.min(1,(g-von+1)/(bis-von+1))),c=jetzt>=von&&jetzt<=bis?'now':'';
+  o+=`<i class="${c}" style="background-image:linear-gradient(90deg,var(--green,#1a7f37) ${Math.round(f*100)}%,transparent 0)" title="Zug ${von} bis ${bis}"></i>`}return o+'</div>'}
+const segHTML=(wert)=>`<div class="seg" role="radiogroup" aria-label="Züge pro Block">${[2,3,4,5,6,7,8].map(n=>`<button role="radio" aria-checked="${n==wert}" class="${n==wert?'on':''}" data-b="${n}">${n}</button>`).join('')}</div>`;
+const modusHTML=(m)=>`<div class="seg" role="radiogroup" aria-label="Was möchtest du tun?">${[['lernen','Lernen'],['pruefen','Prüfung']].map(([k,t])=>`<button role="radio" aria-checked="${k==m}" class="${k==m?'on':''}" data-m="${k}">${t}</button>`).join('')}</div>`;
+const rowText=(x)=>{const a=x.linie,th=theorieZug(a);return(x.neu?'Neu':x.pruefungen?`Rekord ${x.rekord} von ${x.laenge}`:`Gelernt bis Zug ${x.gelernt}, noch nicht geprüft`)+` · Theorie bis Zug ${Math.min(th,x.laenge)}`};
 
-// Auswahl: System, Linie, Stückgröße. Liefert {linie, block, modus:'lernen'|'pruefen'} oder null (zurück).
-export async function kettenWahl(ctx,{system,block=BLOCK.std}){stilx(ctx);const {talk,stand,idx,say,acts}=ctx,S=idx.sys.get(system);let bl=block;
- return new Promise(res=>{const z=()=>{const st=systemStand(stand,idx,system),h=st.linien.map(x=>`<button class="li" data-l="${esc(x.linie.id)}"><b>${esc(x.linie.n||S.name)}</b><span>${x.neu?'neu':`${x.tiefe}/${x.laenge}${x.faellig?' · fällig':''}`}</span></button>`).join('');
-  talk.innerHTML=`<div class="kt"><h3>Kofferpacken: ${esc(S.name)}</h3><div>${st.gesichert} von ${st.linien.length} Linien gesichert, ${st.faellig} fällig.</div><h3>Stückgröße</h3>${segHTML(bl)}<h3>Linie wählen</h3>${h}</div>`;
-  talk.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{bl=+b.dataset.b;z()});talk.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>res({linie:b.dataset.l,block:bl,modus:'lernen'}))};
+// Auswahl: Systeme (eines oder mehrere), Modus, Blockgröße, Linie. Liefert {linie, block, modus:'lernen'|'pruefen'} oder null (zurück).
+export async function kettenWahl(ctx,{system,systeme,block=BLOCK.std,modus='lernen'}){stil();const {talk,stand,idx,acts}=ctx,ids=systeme||[system];let bl=block,md=modus;
+ return new Promise(res=>{const z=()=>{const t=ids.map(sid=>{const S=idx.sys.get(sid),st=systemStand(stand,idx,sid);
+   return`<h3 class="sec"><span>${esc(S.name)}</span><span>${st.gesichert} von ${st.linien.length} gesichert${st.faellig?`, ${st.faellig} fällig`:''}</span></h3><div class="list">${st.linien.map(x=>`<button class="les" data-l="${esc(x.linie.id)}"><span class="tx"><b>${esc(x.linie.n||S.name)}</b><small>${esc(rowText(x))}</small><span class="pb" aria-hidden="true"><i style="--v:${x.laenge?Math.min(100,Math.max(x.tiefe,x.gelernt)/x.laenge*100):0}%"></i></span></span>${x.faellig&&!x.neu?'<em class="verw">fällig</em>':''}</button>`).join('')}</div>`}).join('');
+  talk.innerHTML=`<div class="kt"><h3 class="sec"><span>Was möchtest du tun?</span></h3>${modusHTML(md)}${md=='lernen'?`<h3 class="sec"><span>Züge pro Block</span></h3>${segHTML(bl)}<div class="mut">Ich zeige dir einen Block, du spielst ihn nach. Danach kommen Züge dazu, bis die Linie sitzt.</div>`:'<div class="mut">Ohne Anzeige und ohne Tipp, so weit du kommst. Beim ersten Fehler ist Schluss. Dein Rekord bleibt stehen.</div>'}${t}</div>`;
+  talk.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{bl=+b.dataset.b;z()});talk.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{md=b.dataset.m;z()});
+  talk.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>res({linie:b.dataset.l,block:bl,modus:md}))};
   z();acts([['Zurück',()=>res(null)]])})}
-const stilx=ctx=>{try{stil()}catch{}};
 
-// Eine Linie lernen: Blöcke, Fehlerbehandlung, Etappenfragen, danach Prüfung. Speichert über ctx.save().
-export async function kettenLauf(ctx,id,{block=BLOCK.std,direktPruefung=false}={}){stilx(ctx);
- const {B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk,stand,kat,idx,save}=ctx,a=auf(idx,id),side=a.seite,t0=Date.now();
- const kopf=(s,txt)=>{talk.innerHTML=`<div class="kt"><h3>${esc(a.name||a.S.name)}</h3>${balkenHTML(a.laenge,{gelernt:s?.gelernt||0,jetzt:s?(s.gelernt||0)+1:0,tiefe:status(stand,idx,id).tiefe})}<div>${txt||''}</div></div>`};
- const stellen=(fen,m)=>B.set(fen,{side,last:m||null});
+// Eine Linie lernen: Blöcke, Fehlerbehandlung, Warum-Fragen, danach Prüfung. Speichert über ctx.save().
+export async function kettenLauf(ctx,id,{block=BLOCK.std,direktPruefung=false}={}){stil();
+ const {B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk,stand,kat,idx,save}=ctx,a=auf(idx,id),side=a.seite,th=Math.min(theorieZug(a),a.laenge);let hinweis=false;
+ const kopf=(s,txt)=>{talk.innerHTML=`<div class="kt"><div class="kh">${esc(a.name||a.S.name)}</div>${balkenHTML(a.laenge,{gelernt:s?.gelernt||0,jetzt:s?(s.gelernt||0)+1:0,tiefe:status(stand,idx,id).tiefe})}<div class="mut">${esc(txt||'')}</div></div>`};
  const spiel=async(plies,sek=650)=>{for(const p of plies){await pause(sek);alive();const c=new Chess(p.fen),m=c.move(p.san);B.set(c.fen(),{side,last:m})}};
  let st=null;
  if(!direktPruefung){
   const s=st=koffer(idx,id,{block});B.set(a.fen[0],{side});
   while(s.phase!='fertig'){
-   if(s.phase=='zeigen'){const b=s.neuerBlock();kopf(s,s.letzterFehler?`Noch einmal der Block, Zug ${b.von} bis ${b.bis}.`:`Block ${b.von} bis ${b.bis}: Ich zeige dir die Züge.`);
-    B.set(a.fen[endePly(a,b.von-1)],{side});ask(`Zug ${b.von} bis ${b.bis}. Merk dir die Züge.`,'',null);line?.('');say(zugText(a,b.plies,de),'',null);
-    await spiel(b.plies);await choose([['Ich habe sie',1,1]]);alive();s.letzterFehler=null;s.starten();B.set(a.fen[0],{side});ask(`Spiele alles von vorn bis Zug ${s.ziel}.`,'',null)}
+   if(s.phase=='zeigen'){const b=s.neuerBlock();kopf(s,s.letzterFehler?`Noch einmal der Block, Zug ${b.von} bis ${b.bis}.`:`Block: Zug ${b.von} bis ${b.bis}.`);
+    B.set(a.fen[endePly(a,b.von-1)],{side});ask(s.letzterFehler?`Noch einmal Zug ${b.von} bis ${b.bis}. Schau genau hin.`:`Zug ${b.von} bis ${b.bis}. Merk dir die Züge.`);line?.('');say(zugText(a,b.plies,de),'',null);
+    if(!hinweis&&th<a.laenge&&b.bis>th){hinweis=true;say(`Bis Zug ${th} ist das Theorie. Danach schlägt die Engine den Zug vor: Hier lernst du Stellungen, keine feste Theorie.`)}
+    await spiel(b.plies);await choose([['Ich habe sie',1,1]]);alive();s.letzterFehler=null;s.starten();B.set(a.fen[0],{side});ask(`Spiele alles von vorn bis Zug ${s.ziel}.`)}
    const x=s.schritt();
    if(x.art=='coach'){await pause(450);alive();const c=new Chess(x.fen),m=c.move(x.san);B.set(c.fen(),{side,last:m});continue}
    if(x.art=='du'){bar?.(x.ply/endePly(a,s.ziel));acts([['Tipp',()=>{ctx.hint?.(x.lan.slice(0,2))}]]);
     const {m}=await input(side);alive();const r=s.antworte(m.san);
-    if(!r.ok){acts([]);const c=new Chess(x.fen),mm=c.move(r.soll);B.set(c.fen(),{side,last:mm});say(`Gesucht war ${de(r.soll)} (Zug ${r.n}). ${abzTxt(a,x.ply,de)}`,'trap',null);await choose([['Block noch einmal',1,1]]);alive()}
+    if(!r.ok){acts([]);const c=new Chess(x.fen),mm=c.move(r.soll);B.set(c.fen(),{side,last:mm});say(`Gesucht war ${de(r.soll)} (Zug ${r.n}).`,'trap');await choose([['Block noch einmal',1,1]]);alive()}
     continue}
-   if(x.art=='ende'){bar?.(1);kofferVerbuchen(stand,idx,id,s.ergebnis());save?.();
+   if(x.art=='ende'){bar?.(1);acts([]);kofferVerbuchen(stand,idx,id,s.ergebnis());save?.();
     for(const z of x.fragen)await warumFrage(ctx,s,id,z);
     if(s.phase=='fertig')break;
-    kopf(s,`Geschafft: ${s.gelernt} von ${a.laenge} Zügen.`);
-    const w=await choose([[`+${s.G} Züge`,s.G,1],['+2',2],['+3',3],['+8',8],['Prüfung',-1],['Schluss',-2]].filter((x,i,l)=>l.findIndex(y=>y[1]==x[1])==i));alive();
+    kopf(s,`Geschafft: ${s.gelernt} von ${a.laenge} Zügen.`);ask('Wie viele Züge weiter?');
+    const w=await choose([[`+${s.G} Züge`,s.G,1],['+2',2],['+3',3],['+8',8],['Prüfung',-1],['Schluss',-2]].filter((x,i,l)=>l.findIndex(y=>y[1]==x[1])==i));alive();ask('');
     if(w==-1)break;if(w==-2){fertigKoffer(ctx,id,s);return{gelernt:s.gelernt}}
     s.weiter(w)}}
   fertigKoffer(ctx,id,s)}
  return pruefen(ctx,id,st)}
-const abzTxt=(a,p,de)=>{const z=(a.L.az||[]).find(x=>x[0]>=p+1&&x[0]<=p+3);return z?`Der Gegner kann hier auch ${de(z[1])} spielen (eigene Variante).`:''};
 function fertigKoffer(ctx,id,s){const e=s.ergebnis();uebergabe(ctx.stand,ctx.kat,ctx.idx,id,{ok:e.ok,falsch:e.falsch});ctx.save?.()}
+// Warum-Frage (Etappe 5, 10, 15, 20 oder 'a' = Abweichung des Gegners). Antwort wird verbucht; die Erklärung wird gesprochen.
 async function warumFrage(ctx,s,id,z){const {say,ask,choose,alive,stand,save}=ctx,f=s.frage(z);if(!f)return;
- ask(`Zug ${z}: ${f.q}`,'',null);const v=await choose(f.o.map((t,i)=>[t,i]));alive();const ok=v==f.r;warumVerbuchen(stand,id,ok);ask('');say(ok?`Richtig. ${f.w}`:`Nicht ganz. ${f.w}`,ok?'good':'trap',null);save?.();await choose([['Weiter',1,1]]);alive()}
+ ask(z=='a'?`Der Gegner weicht ab. ${f.q}`:`Zug ${z}: ${f.q}`);const v=await choose(f.o.map((t,i)=>[t,i]));alive();const ok=v==f.r;warumVerbuchen(stand,id,ok);ask('');say(ok?`Richtig. ${f.w}`:`Nicht ganz. ${f.w}`,ok?'good':'trap');save?.();await choose([['Weiter',1,1]]);alive()}
 
-// Prüfung: ohne Anzeige, ohne Tipp. Ergebnis wird verbucht und als Zugkarten übergeben. Rückgabe {tiefe, von, rekord, neuerRekord}.
-export async function pruefen(ctx,id){stilx(ctx);const {B,say,ask,acts,input,choose,pause,alive,bar,de,talk,stand,kat,idx,save}=ctx,a=auf(idx,id),side=a.seite,vorher=status(stand,idx,id).rekord,t0=Date.now();
- const p=pruefung(idx,id);B.set(a.fen[0],{side});
- talk.innerHTML=`<div class="kt"><h3>Prüfung: ${esc(a.name||a.S.name)}</h3><div>Ohne Anzeige so weit wie möglich. Beim ersten Fehler ist Schluss.</div></div>`;ask('Prüfung: spiel die Linie von vorn, so weit du kommst.','',null);
+// Prüfung: ohne Anzeige, ohne Tipp. Ergebnis wird verbucht und als Zugkarten übergeben. Rückgabe {tiefe, von, rekord, neuerRekord, fehler, abzweig}.
+export async function pruefen(ctx,id){stil();const {B,say,ask,acts,input,pause,alive,bar,de,talk,stand,kat,idx,save}=ctx,a=auf(idx,id),side=a.seite,vorher=status(stand,idx,id).rekord,t0=Date.now();
+ const p=pruefung(idx,id);B.set(a.fen[0],{side});let abz=[];
+ talk.innerHTML=`<div class="kt"><div class="kh">Prüfung: ${esc(a.name||a.S.name)}</div><div class="mut">Ohne Anzeige so weit wie möglich. Beim ersten Fehler ist Schluss.</div></div>`;ask('Prüfung. Spiel die Linie von vorn, so weit du kommst.');
  for(;;){const x=p.schritt();
   if(x.art=='coach'){await pause(350);alive();const c=new Chess(x.fen),m=c.move(x.san);B.set(c.fen(),{side,last:m});continue}
   if(x.art=='du'){bar?.(x.ply/a.zuege.length);const ab=new Promise(r=>acts([['Aufgeben',()=>r({m:null})]]));const r=await Promise.race([input(side),ab]);alive();B.can=null;if(!r.m){p.aufgeben();break}
-   const y=p.antworte(r.m.san);if(!y.ok){const c=new Chess(x.fen),mm=c.move(y.soll);B.set(c.fen(),{side,last:mm});break}continue}
+   const y=p.antworte(r.m.san);if(!y.ok){abz=y.abzweig||[];const c=new Chess(x.fen),mm=c.move(y.soll);B.set(c.fen(),{side,last:mm});break}continue}
   break}
  const e=p.ergebnis();pruefungVerbuchen(stand,idx,id,{tiefe:e.tiefe,sek:(Date.now()-t0)/1e3});pruefungUebergeben(stand,kat,idx,id,e);save?.();
  const neu=e.tiefe>vorher;acts([]);ask('');bar?.(null);
- talk.innerHTML=`<div class="kt"><h3>${esc(a.name||a.S.name)}</h3><div class="rek">${e.tiefe}<small> von ${a.laenge} Zügen</small></div>${balkenHTML(a.laenge,{gelernt:e.tiefe,tiefe:e.tiefe})}<div>${neu?'Neuer Rekord.':`Rekord: ${Math.max(vorher,e.tiefe)} von ${a.laenge}.`} ${e.fehler?`Dein Zug ${e.fehler.n}: gesucht war ${esc(de(e.fehler.soll))}.`:'Fehlerfrei bis zum Ende.'}</div></div>`;
- say(e.fehler?`${e.tiefe} von ${a.laenge} Zügen. Gesucht war ${de(e.fehler.soll)}.`:`Alle ${a.laenge} Züge. Stark!`,e.tiefe>=a.laenge?'good':'',null);
- return{tiefe:e.tiefe,von:a.laenge,rekord:Math.max(vorher,e.tiefe),neuerRekord:neu,fehler:e.fehler}}
+ const alt=abz.map(z=>idx.lin.get(z.linie)).filter(Boolean)[0],th=Math.min(theorieZug(a),a.laenge);
+ const txt=`${neu?'Neuer Rekord.':`Rekord: ${Math.max(vorher,e.tiefe)} von ${a.laenge}.`} ${e.fehler?`Bei Zug ${e.fehler.n} war ${de(e.fehler.soll)} gesucht.`:'Fehlerfrei bis zum Ende.'}${alt?` Der Gegner kann hier auch ${de(abz[0].san)} spielen: Übe die Variante „${alt.n}“.`:''}${e.fehler&&e.fehler.n>th?` Ab Zug ${th+1} sind die Züge Engine-Vorschläge, keine feste Theorie.`:''}`;
+ talk.innerHTML=`<div class="kt"><div class="kh">${esc(a.name||a.S.name)}</div><div class="rek">${e.tiefe}<small> von ${a.laenge} Zügen</small></div>${balkenHTML(a.laenge,{gelernt:e.tiefe,tiefe:e.tiefe})}<div class="mut">${esc(txt)}</div></div>`;
+ say(e.fehler?`${e.tiefe} von ${a.laenge} Zügen. ${neu?'Neuer Rekord.':''}`.trim():`Alle ${a.laenge} Züge. Stark!`,e.tiefe>=a.laenge?'good':'');
+ return{tiefe:e.tiefe,von:a.laenge,rekord:Math.max(vorher,e.tiefe),neuerRekord:neu,fehler:e.fehler,abzweig:abz,gesichert:status(stand,idx,id).tiefe}}

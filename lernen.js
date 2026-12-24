@@ -15,7 +15,7 @@ export const P={retention:.9,maxS:180,leiter:[1,3,7,21,60],reserve:.08,
  zeit:{zug:[2,8],fehler:[8,45],sicher:[3,12],endspiel:[0,1e9]},   // [leicht unter, schwer über] Sekunden
  limits:[10,7,5],logMax:1200,seenMax:3000,
  uhren:{'3+2':[3,2],'5+3':[5,3],'10+5':[10,5],'15+10':[15,10]}};
-export const FOKUS_BENJAMIN=['Italienisch und Evans-Gambit (Weiß)','Londoner System (Weiß)','Sizilianisch','Königsindisch (Schwarz)'];
+export const FOKUS_BENJAMIN=['Italienisch und Evans-Gambit (Weiß)','Londoner System (Weiß)','Caro-Kann (Schwarz)','Slawisch (Schwarz)','Sizilianisch'];
 export const imFokus=(gruppe,fokus)=>!fokus||fokus.some(f=>(gruppe||'').startsWith(f));
 const ART={main:'Hauptvariante',set:'Falle stellen',avoid:'Falle meiden'};
 const LEITER_TYP=new Set(['taktik','sicher']);   // Übungskarten: nur Verpatztes wandert in den Stapel (Specht)
