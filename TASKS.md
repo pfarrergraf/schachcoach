@@ -38,4 +38,4 @@ Veröffentlichen, Netz nur für `npm install`.
 - [x] O1.4 Sizilianisch mit Schwarz: Beschleunigter Drache, Hauptvariante und eine Falle
 - [x] O1.5 Sizilianisch-Überblick: Najdorf, Drachen, Sweschnikow, Taimanow (je eine `level:3`-Lektion)
 - [x] O1.6 Gegen 1.d4 Überblick: Königsindisch, Slawisch, Nimzo-Indisch (je eine `level:3`-Lektion)
-- [ ] O1.7 Italienisch-Varianten nachziehen: Möller-Angriff/Zweispringer mit 4.d4 aus weißer Sicht, eine Falle
+- [x] O1.7 Italienisch-Varianten nachziehen: Möller-Angriff/Zweispringer mit 4.d4 aus weißer Sicht, eine Falle

@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Chess} from '../chess.js';import {LESSONS} from '../lessons.js';
 // Spur O1: neue Eröffnungen. Jede Lektion braucht group; Fallen brauchen eine zweite Runde.
-const O1={'london-main':'main','london-trap':'set','spanish-main':'main','scotch-main':'main','fishing-pole':'set','kg-trap':'set','accel-dragon-main':'main','accel-dragon-trap':'avoid','najdorf-overview':'main','dragon-overview':'main','sveshnikov-overview':'main','taimanov-overview':'main','kid-overview':'main','slav-overview':'main','nimzo-overview':'main'};
+const O1={'london-main':'main','london-trap':'set','spanish-main':'main','scotch-main':'main','fishing-pole':'set','kg-trap':'set','accel-dragon-main':'main','accel-dragon-trap':'avoid','najdorf-overview':'main','dragon-overview':'main','sveshnikov-overview':'main','taimanov-overview':'main','kid-overview':'main','slav-overview':'main','nimzo-overview':'main','two-knights-d4-main':'main','max-lange-trap':'set'};
 const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;
 const play=(L,line=L.line,at=0)=>{const c=new Chess();L.line.slice(0,at).forEach(x=>c.move(M(x)));line.forEach(x=>c.move(M(x)));return c};
 const mat=(c,s)=>c.board().flat().filter(p=>p&&p.color==s).reduce((a,p)=>a+{p:1,n:3,b:3,r:5,q:9,k:0}[p.type],0);
@@ -19,3 +19,5 @@ test('Sizilianisch-Überblick: level 3, Schwarz, 8 bis 10 Züge, typischer Zug d
 test('Gegen-1.d4-Überblick: level 3, Schwarz, 8 bis 10 Züge, typischer Zug der Verteidigung',()=>{const key={'kid-overview':[2,'g6'],'slav-overview':[2,'c6'],'nimzo-overview':[3,'Bb4']};
  for(const [id,[n,m]] of Object.entries(key)){const L=LESSONS.find(l=>l.id==id);assert.equal(L.level,3,id);assert.equal(L.side,'b',id);assert.equal(L.group,'Gegen 1.d4 (Schwarz)',id);
   const h=play(L).history();assert.equal(h[0],'d4',id);const k=h.length/2;assert.ok(k>=8&&k<=10,id+' '+k+' Züge');assert.equal(h[2*n-1],m,id)}});
+test('Zweispringer 4.d4: Rochade statt e4 decken, Material am Ende ausgeglichen',()=>{const L=LESSONS.find(l=>l.id=='two-knights-d4-main');const c=play(L),h=c.history();assert.equal(h[6],'d4');assert.equal(h[8],'O-O');assert.equal(mat(c,'w'),mat(c,'b'))});
+test('Max-Lange-Falle: Schwarz verliert beide Läufer und liegt im Material zurück',()=>{const c=play(LESSONS.find(l=>l.id=='max-lange-trap'));assert.ok(!c.board().flat().some(p=>p&&p.color=='b'&&p.type=='b'));assert.ok(mat(c,'w')-mat(c,'b')>=1)});
