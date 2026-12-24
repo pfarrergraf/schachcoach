@@ -121,7 +121,7 @@ export const LESSONS = [
  ["h6","Ein Luftloch für seinen König."],
  {m:"Bf1",q:"Dein Läufer e2 steht dem Turm im Weg. Wohin damit?",h:"Er geht zurück und gibt die e-Linie frei.",t:"Jetzt schaut der Turm e1 durch bis e6. Der Läufer deckt von f1 aus auch den König.",ok:{Nb3:"Auch gut. Der Springer will nach c5.",a4:"Gegen ...b5 schon vorbeugen, ebenfalls stark."}},
  ["Rab8","Er bereitet ...b5 und ...b4 vor. Das ist sein Plan in dieser Struktur."],
- {m:"Ne5",q:"Welches Feld ist in dieser Struktur dein Vorposten?",h:"Kein schwarzer Bauer kann es mehr angreifen.",t:"Der Springer steht auf e5. Tauscht er, nimmst du mit dem d-Bauern zurück und hast Druck gegen f7."},
+ {m:"Ne5",q:"Welches Feld ist in dieser Struktur dein Vorposten?",h:"Ein Bauer kann es nur noch mit ...f6 angreifen, und das schwächt e6.",t:"Der Springer steht auf e5. Tauscht er, nimmst du mit dem d-Bauern zurück und hast Druck gegen f7."},
  ["b5","Der Minoritätsangriff beginnt."],
  {m:"Nb3",q:"Er will ...b4 spielen. Welches Feld wird für deinen zweiten Springer interessant?",h:"Der Springer d2 geht auf die Damenseite.",t:"Der Springer schaut auf c5 und a5 und deckt d4 noch einmal."},
  ["b4","Er greift c3 an."],
