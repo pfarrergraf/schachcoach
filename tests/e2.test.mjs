@@ -62,3 +62,24 @@ test('E2.5 Lg5: Sxg5 ist als Fehler mit Widerlegung markiert, h4 greift g5 an',(
 test('E2.5 d4-Runde: ...d5 kostet nach dxe5 einen Bauern',()=>{const L=PI.find(l=>l.id=='plaene-ital-d4'),c=new Chess();L.line.slice(0,L.alt[0].at).forEach(x=>c.move(Mv(x)));
  const W={p:1,n:3,b:3,r:5,q:9,k:0},n=f=>[...f.split(' ')[0]].reduce((s,z)=>s+(W[z.toLowerCase()]??0)*(z==z.toUpperCase()?1:-1),0);
  const vor=n(c.fen());L.alt[0].line.forEach(x=>c.move(Mv(x)));assert.equal(n(c.fen()),vor+1)});
+// E2.5 Pläne Drachen und Maroczy (Lehrplan M5, Stellungen 1, 2, 4, 5, 6) mit Schwarz.
+import {LESSONS as PD} from '../lessons/plaene-drachen.js';
+const M5={'plaene-maroczy-tausch':'r2q1rk1/1p1nppbp/2bp2p1/p7/2PBP3/1PN2P2/P2QB1PP/R4RK1 w - -','plaene-maroczy-hebel':'r2q1rk1/1p2ppbp/2bp2p1/p1n5/2P1P3/1PN1BP2/P2QB1PP/1R3RK1 b - -',
+ 'plaene-drachen-d5':'r1bq1rk1/pp1pppbp/2n2np1/8/3NP3/2N1BP2/PPPQ2PP/R3KB1R b KQ -','plaene-drachen-txc3':'2rq1rk1/pp1bpp2/3p1npQ/4n2p/3NP2P/1BN2P2/PPP3P1/2KR3R b - -',
+ 'plaene-drachen-h5':'2rq1rk1/pp1bppbp/3p1np1/4n3/3NP2P/1BN1BP2/PPPQ2P1/2KR3R b - -'};
+const Wt={p:1,n:3,b:3,r:5,q:9,k:0},mat=c=>[...c.fen().split(' ')[0]].reduce((s,z)=>s+(Wt[z.toLowerCase()]??0)*(z==z.toUpperCase()?1:-1),0);
+const bis=(L,k)=>{const c=new Chess();L.line.slice(0,k).forEach(x=>c.move(Mv(x)));return c};
+test('E2.5 Pläne Drachen und Maroczy: fünf Lektionen, Schwarz, eigene Gruppe im Repertoire',()=>{assert.deepEqual(PD.map(l=>l.id).sort(),Object.keys(M5).sort());
+ for(const L of PD){assert.equal(L.side,'b');assert.equal(L.group,'Sizilianisch: Pläne (Schwarz)');assert.ok(ALLE.includes(L),L.id)}assert.ok(REP.includes('Sizilianisch: Pläne (Schwarz)'))});
+test('E2.5 Pläne Drachen und Maroczy: Linie führt durch die Lehrplanstellung, Fragen erst ab dem Zug in die Stellung, Runden spielbar',()=>{for(const L of PD){const c=new Chess();let i=-1;
+ L.line.forEach((x,k)=>{if(epd(c)==M5[L.id])i=k;c.move(Mv(x))});assert.ok(i>0,L.id+' erreicht die Stellung nicht');
+ L.line.slice(0,i-1).forEach(x=>{if(typeof x=='object'&&!Array.isArray(x))assert.ok(!x.q,L.id+' Frage vor der Planstellung: '+x.m)});assert.ok(L.line.slice(i).filter(x=>x.q).length>=2,L.id);
+ for(const a of [].concat(L.alt||[])){assert.ok(a.at>=i,L.id+' Runde vor der Planstellung');const d=bis(L,a.at);a.line.forEach(x=>d.move(Mv(x)))}}});
+test('E2.5 Maroczy-Hebel: ...b5 zu früh kostet nach cxb5 einen Bauern',()=>{const L=PD.find(l=>l.id=='plaene-maroczy-hebel'),k=L.line.findIndex(x=>x.m=='Be5'),c=bis(L,k);
+ for(const h of ['b5','a4'])assert.ok(L.line[k].w[h],h);const vor=mat(c);c.move('b5');c.move('cxb5');assert.equal(mat(c),vor+1)});
+test('E2.5 Maroczy-Tausch: nach Lxg7 nimmt nur der König, die Runde tauscht Läufer und Damen',()=>{const L=PD.find(l=>l.id=='plaene-maroczy-tausch'),c=bis(L,27);
+ assert.deepEqual(c.moves().filter(m=>m.includes('xg7')),['Kxg7']);const d=bis(L,L.alt[0].at);L.alt[0].line.forEach(x=>d.move(Mv(x)));const p=d.fen().split(' ')[0];assert.ok(!/[Qq]/.test(p),'Damen getauscht');assert.equal(p.match(/[Bb]/g).length,2,'nur die hellen Läufer bleiben')});
+test('E2.5 Drachen ...d5: in der Rundenfalle verliert Sxe4 die Dame durch ...Lxd4',()=>{const L=PD.find(l=>l.id=='plaene-drachen-d5'),a=L.alt[0],c=bis(L,a.at);
+ a.line.slice(0,4).forEach(x=>c.move(Mv(x)));assert.equal(c.history().at(-1),'Nxe4');c.move('Nxe4');assert.equal(c.move('Bxd4').captured,'q')});
+test('E2.5 Drachen ...Txc3: Turm gegen Springer gegeben',()=>{const L=PD.find(l=>l.id=='plaene-drachen-txc3'),k=L.line.findIndex(x=>x.m=='Rxc3'),c=bis(L,k);
+ const vor=mat(c);c.move('Rxc3');c.move('bxc3');assert.equal(mat(c),vor+2,'Turm gegen Springer');assert.equal(mat(bis(L,L.line.length)),vor+2)});
