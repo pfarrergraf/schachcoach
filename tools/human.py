@@ -7,7 +7,7 @@ Aufruf (WSL2, aus dem Repo-Wurzelordner):
   uv run --no-project --with chess python tools/human.py build             # human.json + traps.json
 
 Quelle: lichess_db_standard_rated_2026-11.pgn.zst, per HTTP-Range die ersten ~4 GB nach .cache/lichess_head.pgn.zst.
-Stockfish: offizielles Linux-Release (sf_19, universal) als ~/sf19 oder $SF.
+Stockfish: $STOCKFISH (oder $SF), sonst .cache/engines/stockfish (nativer Build, README › Engine), zuletzt ~/sf19.
 """
 import sys, os, re, json, pickle, subprocess, time, threading, queue
 from collections import defaultdict
@@ -144,9 +144,23 @@ def mate_cp(n):
     return (10000 - 10 * abs(n)) * (1 if n >= 0 else -1)
 
 
+def stockfish_path():
+    for p in (os.environ.get('STOCKFISH'), os.environ.get('SF'), os.path.join(CACHE, 'engines', 'stockfish')):
+        if p and os.path.exists(p):
+            return p
+    try:  # Worktree: Build im Haupt-Checkout mitbenutzen
+        common = subprocess.check_output(['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, text=True, stderr=subprocess.DEVNULL).strip()
+        p = os.path.join(os.path.dirname(os.path.abspath(os.path.join(ROOT, common))), '.cache', 'engines', 'stockfish')
+        if os.path.exists(p):
+            return p
+    except Exception:
+        pass
+    return os.path.expanduser('~/sf19')
+
+
 class SF:
     def __init__(self, depth, multipv=1):
-        exe = os.environ.get('SF') or os.path.expanduser('~/sf19')
+        exe = stockfish_path()
         self.p = subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
         self.depth = depth
         self.send('uci')
