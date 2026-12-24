@@ -75,3 +75,17 @@ sind mit der Lichess-Tablebase geprüft), Mittelspielpläne zu Benjamins Struktu
 - [x] E2.4 Pläne London-Strukturen (5 Lektionen, `lessons/plaene-london.js`)
 - [ ] E2.5 Pläne Italienisch (5 Lektionen) und Königsindisch/Drachen/Maróczy (je 2–3)
 - [ ] E2.6 Mattbilder: `tools/puzzles.py` filtert Matt-Themen nicht mehr heraus, dünne Motive (ersticktes Matt, Grundreihe) aufstocken, `puzzles.json` neu
+
+## O3 – Benjamins echtes Repertoire (Benjamin 25.12.)
+
+**Ziel:** Benjamin spielt London (Weiß, dazu etwas 1.e4), Caro-Kann und Sizilianisch (Schwarz), will mit Schwarz gegen 1.d4
+künftig Slawisch. Er ist im Caro-Kann gegen den Vorstoß 3.e5 schnell verloren und kennt im London nur Linien ohne frühes
+…Db6 (Angriff auf b2). Lektionen dafür vertiefen. Grundlage wie O2; zusätzlich `docs/forschung/kommentare-fallen.md`.
+**Grenzen:** wie O2 (nur `lessons/*.js`, `lessons.js` Gruppen/`ORDER`, `book.json`, `tests/`, `lanes/status/`, `handoff/`,
+Häkchen hier). Nie App-Module. Kein Push.
+**Fertig heißt:** wie O2.
+
+- [ ] O3.1 Caro-Kann Vorstoß 3.e5 vertiefen: 3…Lf5 mit 4.Sf3/Short, 4.Sc3 e6 5.g4 (Bayonet), 4.h4, typische Fallen und Pläne (…c5, …Db6, …Se7-f5)
+- [ ] O3.2 Caro-Kann: Abtausch, Panov 4.c4, Klassisch 4…Lf5, Zweispringer, Fantasy 3.f3 – je Hauptlinie und häufigste Falle
+- [ ] O3.3 London gegen frühes …c5 und …Db6 (b2-Angriff): alle sinnvollen Antworten, Fallen für beide Seiten
+- [ ] O3.4 Slawisch (Schwarz): Hauptlinie 4.Sc3 dxc4 bzw. 4…a6, Abtausch, Londoner gegen Slawisch, typische Fallen
