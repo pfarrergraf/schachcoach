@@ -120,4 +120,4 @@ dialog#promo::backdrop{background:#0000006b}
  #side{flex:1;max-width:460px;width:auto;height:var(--bs);min-height:0}#talk{padding:0 0 6px}#task{margin:0 0 6px;font-size:17px}#acts{padding:6px 0 0;min-height:0}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-#side:has(#task:not([hidden])) #talk p.now:not(.trap):not(.good){font-size:15px;line-height:1.38;padding:8px 13px;box-shadow:none}
+#side:has(#task:not([hidden])) #talk p.now:not(.trap):not(.good):not(.stat){font-size:15px;line-height:1.38;padding:8px 13px;box-shadow:none}
