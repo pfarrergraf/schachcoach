@@ -15,3 +15,14 @@ test('Fehlstellungen ohne Doppelte ins Fehlertraining',()=>{const S={mist:[{fen:
 test('Hinweis in der Problemstellung',()=>{const t=hinweis(F1,demo());assert.match(t,/In deinen Partien verlierst du hier oft nach Lc4/);assert.match(t,/Lieber Lb5|lieber Lb5/);assert.equal(hinweis(F2,demo()),'');assert.equal(hinweis(F1,null),'')});
 test('Anzeige: Zahlen, Bericht, Verknüpfung, kein Einschleusen',()=>{const h=abschnitt(demo());assert.match(h,/Blitz/);assert.match(h,/Gabel: 85 % in Aufgaben gelöst, in Partien aber 7 mal verpasst/);assert.match(h,/<b>Gabeln<\/b>/);assert.ok(!h.includes('<script>'));assert.ok(h.includes('Wiener Partie &#60;b&#62;'));assert.match(h,/id="pfile"/);
  assert.match(abschnitt(null),/id="pcode"/);assert.ok(!markdown('<img src=x onerror=1>').includes('<img'))});
+import {karte,denkfehler,gewichte} from '../profil.js';
+const demo2=()=>({...demo(),muster:'# Deine Muster\nEs gibt **ein** Muster <i>x</i>\n- Zug 3: a statt b',fehler:[
+ {fen:F1,san:'Bc4',best:'Bb5',denkfehler:'Drohung nicht geprüft',motiv:'Gabel',warum:'Weil <b>x</b>.',uebersehen:'Der Springer.',frage:'Was droht?',tipp:'Zähle.',merksatz:'Erst prüfen.',lehrwert:3,schwer:2},
+ {fen:F2,san:'a6',best:'e5',denkfehler:'Drohung nicht geprüft',warum:'Zweiter.',frage:'Und hier?',lehrwert:1},
+ {fen:'8/8/8/8/8/8/8/K6k w - - 0 1',san:'Kb1',denkfehler:'Endspieltechnik',warum:'Dritter.',frage:'?',lehrwert:2}]});
+test('Erklärkarte per Stellung (ohne Zugzähler), Denkfehler-Verteilung',()=>{const o=demo2();assert.equal(karte(F1.replace(' 2 3',' 0 9'),o).frage,'Was droht?');assert.equal(karte('8/8/8/8/8/8/8/7k w - - 0 1',o),null);assert.equal(karte(F1,{fehler:[{fen:F1,san:'x'}]}),null);
+ const d=denkfehler(o);assert.equal(d.n,3);assert.deepEqual(d.liste[0],['Drohung nicht geprüft',2]);assert.deepEqual(denkfehler(demo()),{n:0,liste:[]})});
+test('Gewichte für den Planer: häufiger Denkfehler und hoher Lehrwert zählen mehr',()=>{const g=gewichte(demo2());assert.equal(g.haeufigster,'Drohung nicht geprüft');
+ assert.ok(g.fehler(F1)>g.fehler(F2)&&g.fehler(F2)>0&&g.fehler(F1)<=1);assert.ok(g.fehler(F2)>g.fehler('8/8/8/8/8/8/8/K6k w - -')-.5);assert.equal(g.fehler('x'),0);assert.equal(gewichte(demo()),null)});
+test('Fortschritt: Deine Muster und Denkfehler-Balken, sicher maskiert',()=>{const h=abschnitt(demo2());assert.match(h,/Deine Muster/);assert.match(h,/<b>ein<\/b> Muster &#60;i&#62;x&#60;\/i&#62;/);assert.match(h,/<li>Zug 3: a statt b<\/li>/);assert.ok(!h.includes('<i>x</i>'));
+ assert.match(h,/Deine Denkfehler/);assert.match(h,/Drohung nicht geprüft<\/span><i style="--v:100\.0%"><\/i><span>67 %/);assert.ok(!abschnitt(demo()).includes('Deine Muster'));assert.ok(!abschnitt(demo()).includes('Deine Denkfehler'))});

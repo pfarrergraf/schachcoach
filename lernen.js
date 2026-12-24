@@ -18,6 +18,8 @@ export const P={retention:.9,maxS:180,leiter:[1,3,7,21,60],reserve:.08,
 export const FOKUS_BENJAMIN=['Italienisch und Evans-Gambit (Weiß)','Londoner System (Weiß)','Caro-Kann (Schwarz)','Slawisch (Schwarz)','Sizilianisch'];
 export const imFokus=(gruppe,fokus)=>!fokus||fokus.some(f=>(gruppe||'').startsWith(f));
 const ART={main:'Hauptvariante',set:'Falle stellen',avoid:'Falle meiden'};
+// Denkfehler, bei denen „Sicher oder Falle?“ (Zug sieht sicher aus, verliert aber) besonders hilft: etwas mehr Fallen-Karten
+export const FALLE_BEZUG=new Set(['Drohung nicht geprüft','Figur ungedeckt gelassen','Schach/Schlagzug des Gegners übersehen','Materialgier']);
 const LEITER_TYP=new Set(['taktik','sicher']);   // Übungskarten: nur Verpatztes wandert in den Stapel (Specht)
 
 // ---------- 1. Karten
@@ -135,21 +137,21 @@ export function mische(items,rng=Math.random){const pool=[...items],o=[];let p=n
   p=pool.splice(b,1)[0];o.push(p)}
  return o}
 const einstellerHoch=stand=>{const e=einstellerProPartie(stand);return e.n>=3&&e.pro>1.5};
-function ziehe(kat,stand,gesehen,{typ,n,rng,r}){const o=[];if(n<=0)return o;
+function ziehe(kat,stand,gesehen,{typ,n,rng,r,falle=null}){const o=[];if(n<=0)return o;
  if(typ=='taktik'){const W=kat.wertung;if(!W.length)return o;const schwach=Object.entries(stand.th||{}).filter(([,v])=>v[1]>=5).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).slice(0,4).map(v=>v[0]);
   for(let i=0;i<n;i++){const aim=r-60+rng()*120,t=schwach.length&&rng()<.45?rnd(rng,schwach):null;let pick=null;
    for(const span of [80,160,300,700,3e3]){const l=bandW(W,aim-span,aim+span).filter(k=>!gesehen.has(k.id)&&!o.includes(k)&&(!t||k.themen.split(' ').includes(t)));if(l.length){pick=rnd(rng,l);break}}
    if(pick)o.push(pick)}return o}
  const A=kat.nach.sicher;if(!A.length)return o;
  const F=A.filter(k=>k.urteil=='falle'),Sl=A.filter(k=>k.quelle=='loesung'),Sb=A.filter(k=>k.quelle=='buch'||k.quelle=='partien');
- for(let i=0,t=0;i<n&&t<n*20;t++){const x=i%2==0?rnd(rng,F):rng()<.5?rnd(rng,Sl):rnd(rng,Sb);if(gesehen.has(x.id)||o.includes(x))continue;o.push(x);i++}
+ for(let i=0,t=0;i<n&&t<n*20;t++){const x=(falle==null?i%2==0:rng()<falle)?rnd(rng,F):rng()<.5?rnd(rng,Sl):rnd(rng,Sb);if(gesehen.has(x.id)||o.includes(x))continue;o.push(x);i++}
  return rng()<.5?o:o.reverse()}
 function bandW(W,lo,hi){let a=0,b=W.length;while(a<b){const m=(a+b)>>1;W[m].rating<lo?a=m+1:b=m}const s=a;b=W.length;while(a<b){const m=(a+b)>>1;W[m].rating<=hi?a=m+1:b=m}return W.slice(s,a)}
-export function plane(stand,kat,{minuten=15,jetzt=Date.now(),fokus=null,rng=Math.random,blitz,taktikzahl}={}){
+export function plane(stand,kat,{minuten=15,jetzt=Date.now(),fokus=null,rng=Math.random,blitz,taktikzahl,fehlerGewicht=null,haeufigsterDenkfehler=null}={}){
  const heute=tag(jetzt),B=minuten*60,r=taktikzahl??stand.r??1400,D=t=>dauer(stand,t),bl=(blitz??minuten>=10)?D('blitz'):0,nutz=(B-bl)*(1-P.reserve);
- const f=[];for(const [id,c] of Object.entries(stand.karten)){if(c.fertig||c.f>heute)continue;const k=karteAus(kat,stand,id);if(!k)continue;if(k.typ=='zug'&&!imFokus(k.gruppe,fokus))continue;f.push({id,typ:k.typ,gruppe:k.gruppe||'',seite:k.seite,art:'faellig',sek:0,pr:c.s?behalten(heute-c.l,c.s):.5-Math.min(.4,(heute-c.f)*.01)})}
+ const f=[];for(const [id,c] of Object.entries(stand.karten)){if(c.fertig||c.f>heute)continue;const k=karteAus(kat,stand,id);if(!k)continue;if(k.typ=='zug'&&!imFokus(k.gruppe,fokus))continue;f.push({id,typ:k.typ,gruppe:k.gruppe||'',seite:k.seite,art:'faellig',sek:0,pr:c.s?behalten(heute-c.l,c.s):.5-Math.min(.4,(heute-c.f)*.01),...(fehlerGewicht&&k.typ=='fehler'?{vor:fehlerGewicht(k.fen)*.2-(rng()-.5)*.1}:{})})}   // vor: häufiger Denkfehler und hoher Lehrwert kommen etwas früher dran
  for(const x of f)x.sek=D(x.typ)*(LEITER_TYP.has(x.typ)?1:1+(1-x.pr)*1.6);   // erwartete Zeit samt sofortiger und abschließender Wiederholung bei Fehlern
- for(let i=f.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[f[i],f[j]]=[f[j],f[i]]}f.sort((a,b)=>a.pr-b.pr);const nimm=[],spaet=[];let fs=0,fall=0,ls=0,lall=0;   // Übungsstapel (Specht) zuerst höchstens 25 % der Einheit, damit er Zugkarten nicht verdrängt
+ for(let i=f.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[f[i],f[j]]=[f[j],f[i]]}f.sort((a,b)=>a.pr-(a.vor||0)-(b.pr-(b.vor||0)));const nimm=[],spaet=[];let fs=0,fall=0,ls=0,lall=0;   // Übungsstapel (Specht) zuerst höchstens 25 % der Einheit, damit er Zugkarten nicht verdrängt
  for(const x of f){const l=LEITER_TYP.has(x.typ);if(l)lall+=x.sek;else fall+=x.sek;if(l&&ls+x.sek>nutz*.25){spaet.push(x);continue}if(fs+x.sek>nutz)continue;nimm.push(x);fs+=x.sek;if(l)ls+=x.sek}
  const sum={};for(const x of nimm)sum[x.typ]=(sum[x.typ]||0)+1;
  fall+=Math.min(lall,nutz*.25);const neuOk=fall<=(B-bl)/2&&!stand.neuStopp;let rest=nutz-fs;const neu=[];
@@ -157,7 +159,7 @@ export function plane(stand,kat,{minuten=15,jetzt=Date.now(),fokus=null,rng=Math
  for(const x of spaet)if(x.sek<=rest){nimm.push(x);rest-=x.sek}   // übrige Zeit gehört erst dem Stapel (Rückstand), dann neuen Übungen
  const gesehen=new Set(stand.g),ue=[],sh=einstellerHoch(stand)?.65:.45;
  if(rest>0){const ns=Math.floor(rest*sh/D('sicher')),nt=Math.floor(rest*(1-sh)/D('taktik'));
-  for(const k of ziehe(kat,stand,gesehen,{typ:'sicher',n:ns,rng}))ue.push({id:k.id,typ:'sicher',art:'uebung',seite:k.seite,gruppe:'',sek:D('sicher')});
+  for(const k of ziehe(kat,stand,gesehen,{typ:'sicher',n:ns,rng,falle:FALLE_BEZUG.has(haeufigsterDenkfehler)?.65:null}))ue.push({id:k.id,typ:'sicher',art:'uebung',seite:k.seite,gruppe:'',sek:D('sicher')});
   for(const k of ziehe(kat,stand,gesehen,{typ:'taktik',n:nt,rng,r}))ue.push({id:k.id,typ:'taktik',art:'uebung',seite:k.seite,gruppe:'',sek:D('taktik')})}
  const items=[...(bl?[{id:'blitz',typ:'blitz',art:'blitz',gruppe:'',sek:bl}]:[]),...mische(nimm,rng),...neu,...mische(ue,rng)];
  return{items,budget:B,minuten:Math.round(items.reduce((a,x)=>a+x.sek,0)/6)/10,faellig:{n:f.length,sek:Math.round(fall),nach:sum,gewaehlt:nimm.length,zurueck:f.length-nimm.length},neuErlaubt:neuOk,neuStopp:!!stand.neuStopp,

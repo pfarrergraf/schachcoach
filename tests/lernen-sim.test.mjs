@@ -24,7 +24,12 @@ test('Simulation 30 Tage, 15 Minuten: Last bleibt in der Zeit, Rückstand wächs
  const lek=Object.keys(s.lek).length;assert.ok(lek>=8,'es wird auch Neues gelernt: '+lek);
  assert.ok(rows.at(-1).offen<=20,'Rückstand '+rows.at(-1).offen);
  const q=Ln.behaltensquote(s);assert.ok(q.quote>.8,'Behaltensquote '+q.quote)});
-test('Simulation: Pause von fünf Tagen führt zu keinem Berg, Neues pausiert',()=>{const {rows}=simuliere({tage:30,pause:[12,13,14,15,16],seed:11}),t=rows.filter(x=>!x.pause);
- console.log(`Sim mit Pause: Maximum ${Math.max(...t.map(x=>x.min)).toFixed(1)} Min, offen nach Pause ${rows[17].offen}, offen am Ende ${rows.at(-1).offen}`);
- assert.ok(Math.max(...t.map(x=>x.plan))<=15);assert.ok(Math.max(...t.map(x=>x.min))<=17.5);assert.ok(rows[17].offen>rows[11].offen,'nach der Pause liegt Fälliges bereit');assert.ok(rows.at(-1).offen<=20,'Rückstand wird abgebaut');});
+// Der teuerste Tag streut mit der Zufallsfolge, die schon an der Größe von book.json hängt (Seeds 1 bis 20: 15,4 bis 18,2 Min).
+// Ebenso der Rückstand am Ende (alte book.json: 0 bis 30 Karten). Darum über zehn Seeds: Plan und Fälliges nach der Pause je Seed streng,
+// Tageslast und Rückstand als Median und Obergrenze (Grenzen = alte Streuung plus Rand).
+test('Simulation: Pause von fünf Tagen führt zu keinem Berg, Neues pausiert',()=>{const mx=[],of=[],md=a=>[...a].sort((x,y)=>x-y)[5];
+ for(let seed=1;seed<=10;seed++){const {rows}=simuliere({tage:30,pause:[12,13,14,15,16],seed}),t=rows.filter(x=>!x.pause);mx.push(Math.max(...t.map(x=>x.min)));
+  assert.ok(Math.max(...t.map(x=>x.plan))<=15,'Plan, Seed '+seed);assert.ok(rows[17].offen>rows[11].offen,'nach der Pause liegt Fälliges bereit, Seed '+seed);of.push(rows.at(-1).offen)}
+ console.log(`Sim mit Pause, 10 Seeds: Tageslast Median ${md(mx).toFixed(1)}, Maximum ${Math.max(...mx).toFixed(1)} Min; offen am Ende Median ${md(of)}, Maximum ${Math.max(...of)}`);
+ assert.ok(md(mx)<=17,'Median '+md(mx));assert.ok(Math.max(...mx)<=18.5,'Maximum '+Math.max(...mx));assert.ok(md(of)<=5,'Rückstand wird abgebaut, Median '+md(of));assert.ok(Math.max(...of)<=40,'Rückstand höchstens '+Math.max(...of))});
 test('Simulation mit Repertoire-Fokus und 5 Minuten: Plan hält die Zeit',()=>{const {rows}=simuliere({tage:20,minuten:5,fokus:Ln.FOKUS_BENJAMIN,seed:3}),mx=Math.max(...rows.map(x=>x.min));console.log(`Sim 5 Min mit Fokus: Maximum ${mx.toFixed(1)} Min`);assert.ok(mx<=7.5,'Maximum '+mx)});
