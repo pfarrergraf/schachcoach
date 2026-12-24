@@ -13,6 +13,6 @@ const ORDER=['Italienisch und Evans-Gambit (Weiß)','Londoner System (Weiß)','S
 const rk=l=>{const i=ORDER.indexOf(l.group);return i<0?99:i};
 export const LESSONS=[...basis,...offen,...london,...weiss,...drachen,...klassisch,...d4].sort((a,b)=>rk(a)-rk(b));
 // Lernweg: erst das Wunschrepertoire, dann je Gruppe eine Kostprobe, dann der Rest
-const START='ital-main fried-liver offen-schaefermatt blackburne offen-italienisch london-main evans-main two-knights-black stafford london-b2'.split(' ');
+const START='ital-main fried-liver ital-d3-main offen-schaefermatt blackburne offen-italienisch london-main evans-main two-knights-black stafford london-b2'.split(' ');
 const seen={};LESSONS.forEach(l=>{l.pos=(seen[l.group]=(seen[l.group]??-1)+1)});
 export const PATH=[...LESSONS].sort((a,b)=>{const s=l=>{const i=START.indexOf(l.id);return i>=0?i:100+l.pos*100+rk(l)};return s(a)-s(b)});
