@@ -36,7 +36,7 @@ export function zugKarten(lessons){const K=new Map,pos=new Map;
  for(const a of pos.values())if(a.length>1)for(const k of a){k.mehrdeutig=true;k.andere=a.filter(o=>o!==k).map(o=>({soll:o.soll,ziel:o.ziel}))}
  for(const k of K.values())k.gruppe=k.ziel[0].gruppe;
  return [...K.values()]}
-export const zielText=k=>{const t=z=>`${z.titel} (${ART[z.art]||z.art})`;return k.mehrdeutig?`Ziel: ${k.ziel.map(t).join(' und ')}. In anderen Lektionen ist hier ${k.andere.map(o=>o.soll).join(' oder ')} das Ziel.`:`Ziel: ${k.ziel.map(t).join(' und ')}`};
+export const zielText=k=>{const t=z=>`${z.titel} (${ART[z.art]||z.art})`,zl=k.ziel.length>2?`${k.ziel.slice(0,2).map(t).join(' und ')} und ${k.ziel.length-2} weitere`:k.ziel.map(t).join(' und ');return k.mehrdeutig?`Ziel: ${zl}. In anderen Lektionen ist hier ${k.andere.map(o=>o.soll).join(' oder ')} das Ziel.`:`Ziel: ${zl}`};
 // Antwort auf eine Zugkarte: richtig | ok (eigene Alternative oder Buchzug) | andereLinie (Sollzug einer anderen Lektion) | falsch
 export function bewerte(k,san,{book}={}){const mate=s=>s.endsWith('#');
  if(san==k.soll||mate(k.soll)&&mate(san))return{urteil:'richtig'};
@@ -58,16 +58,20 @@ export function sicherKarten({puzzles=[],book=null,human=null}={}){const o=[],se
 // Stellung und SAN einer Sicher-Karte auflösen (erst bei Bedarf, spart Startzeit)
 export function stellung(k){if(k.typ!='sicher'||k.san)return k;const c=new Chess(k.fen0);if(k.pre)c.move(uci(k.pre));k.fen=c.fen();k.san=c.move(uci(k.uci)).san;if(k.wider)k.widerSan=c.move(uci(k.wider)).san;return k}
 export const endspielKarten=E=>E.map(e=>({id:'e|'+e.id,typ:'endspiel',eid:e.id,fen:e.fen,ziel:e.ziel,titel:e.titel,seite:e.fen.split(' ')[1]}));
-export const fehlerKarte=(fen,san)=>({id:'f|'+epd(fen),typ:'fehler',fen,san,seite:fen.split(' ')[1]});
+export const fehlerKarte=(fen,san,{best,motiv}={})=>({id:'f|'+epd(fen),typ:'fehler',fen,san,seite:fen.split(' ')[1],...(best?{best}:{}),...(motiv?{motiv}:{})});
+// Fehlstellung (eigene Partie, Ernstfall, Profil-Import) als fällige Fehlerkarte anlegen. Gleiche Stellung nur einmal. Rückgabe: Karte (neu: `neu:true`)
+export function fehlerHinzu(stand,fen,san,{best,motiv,jetzt=Date.now()}={}){const k=fehlerKarte(fen,san,{best,motiv}),heute=tag(jetzt),c=stand.karten[k.id];
+ if(c){if(best&&!c.best)c.best=best;if(motiv&&!c.motiv)c.motiv=motiv;return k}
+ stand.karten[k.id]={typ:'fehler',fen,san,s:.4,d:6,n:0,x:0,l:heute,f:heute,...(best?{best}:{}),...(motiv?{motiv}:{})};k.neu=true;return k}
 
-export function katalog({lessons=[],pfad=null,puzzles=[],book=null,human=null,endspiele=[]}={}){
+export function katalog({lessons=[],pfad=null,puzzles=[],book=null,human=null,endspiele=[],zug=null}={}){
  const karten=new Map,nach={zug:[],taktik:[],sicher:[],endspiel:[]},lek=new Map;
- for(const k of [...zugKarten(lessons),...taktikKarten(puzzles),...sicherKarten({puzzles,book,human}),...endspielKarten(endspiele)]){karten.set(k.id,k);nach[k.typ].push(k)}
+ for(const k of [...(zug||zugKarten(lessons)),...taktikKarten(puzzles),...sicherKarten({puzzles,book,human}),...endspielKarten(endspiele)]){karten.set(k.id,k);nach[k.typ].push(k)}
  for(const k of nach.zug)for(const z of k.ziel)(lek.get(z.l)||lek.set(z.l,[]).get(z.l)).push(k);
  const wertung=[...nach.taktik].sort((a,b)=>a.rating-b.rating);
  return{karten,nach,lek,wertung,lessons,pfad:pfad||lessons,
   zaehle(){const z={};for(const t in nach)z[t]=nach[t].length;z.falle=nach.sicher.filter(k=>k.urteil=='falle').length;z.sicherAusLoesung=nach.sicher.filter(k=>k.quelle=='loesung').length;z.sicherAusBuch=nach.sicher.filter(k=>k.quelle=='buch').length;z.sicherAusPartien=nach.sicher.filter(k=>k.quelle=='partien').length;z.mehrdeutig=nach.zug.filter(k=>k.mehrdeutig).length;z.positionen=new Set(nach.zug.map(k=>k.epd)).size;return z}}}
-export const karteAus=(kat,stand,id)=>kat.karten.get(id)||(stand.karten[id]?.fen?{id,typ:stand.karten[id].typ,fen:stand.karten[id].fen,san:stand.karten[id].san,seite:stand.karten[id].fen.split(' ')[1]}:null);
+export const karteAus=(kat,stand,id)=>kat.karten.get(id)||(stand.karten[id]?.fen?{id,typ:stand.karten[id].typ,fen:stand.karten[id].fen,san:stand.karten[id].san,seite:stand.karten[id].fen.split(' ')[1],best:stand.karten[id].best,motiv:stand.karten[id].motiv}:null);
 
 // ---------- Spielstand
 export const neuerStand=()=>({v:1,karten:{},lek:{},g:[],tg:{},log:[],pt:[],dz:{},tempo:{z:null,limit:P.limits[0],runden:[],zuletzt:[]},th:{},r:null,neuStopp:false,alt:{}});
@@ -85,7 +89,8 @@ export function einstellerProPartie(stand,{letzte=10,uhr=null}={}){const a=stand
 export const tempoZahl=stand=>({zahl:stand.tempo.z,limit:stand.tempo.limit,medianSek:stand.tempo.runden.at(-1)?.med??null,runden:stand.tempo.runden.length});
 export const zeitBisZug20=(stand,{letzte=10}={})=>{const a=stand.pt.slice(-letzte).map(p=>p.z20).filter(x=>x!=null);return{n:a.length,sek:med(a)}};
 export function bericht(stand,jetzt=Date.now()){const q=t=>trefferquote(stand,{typ:t,jetzt}),w=Object.values(stand.karten).reduce((a,c)=>(a.w+=c.w||0,a.f+=c.wf||0,a),{w:0,f:0});
- return{einsteller:einstellerProPartie(stand),tempo:tempoZahl(stand),zug20:zeitBisZug20(stand),behalten:behaltensquote(stand),
+ const sa=stand.log.filter(e=>e.k=='a'&&e.y=='sicher'&&e.u).slice(-300);
+ return{sicherFehler:{n:sa.length,fehlalarm:sa.filter(e=>!e.o&&e.u=='falle').length,uebersehen:sa.filter(e=>!e.o&&e.u=='sicher').length},einsteller:einstellerProPartie(stand),tempo:tempoZahl(stand),zug20:zeitBisZug20(stand),behalten:behaltensquote(stand),
   quote:{zug:q('zug'),fehler:q('fehler'),taktik:q('taktik'),sicher:q('sicher'),endspiel:q('endspiel')},specht:{wiedersehen:w.w,fehlerfrei:w.f,quote:w.w?w.f/w.w:null},karten:Object.keys(stand.karten).length}}
 
 // ---------- Dauer je Kartentyp aus Messwerten (gleitend gemischt mit dem Startwert, Gewicht 5)
@@ -110,11 +115,11 @@ function stapel(c,g,heute,sek){const neu=!c.n;if(neu){c.n=0;c.x=0;c.w=0;c.wf=0;c
  c.n++;c.l=heute;if(g>=3&&!neu){c.st++;if(c.st>=P.leiter.length){c.fertig=true;c.f=1e9;return c}}else if(g<3){c.st=0;c.x++}
  c.f=heute+P.leiter[c.st];return c}
 // Antwort verbuchen. karte = Katalogkarte oder Fehlerkarte. Rückgabe: {note, sofort, ende, faellig}. `sofort`: gleich noch einmal fragen, `ende`: am Ende der Einheit noch einmal.
-export function antwort(stand,karte,{ok,tipp=false,sek=0,jetzt=Date.now(),note:n=null}={}){const heute=tag(jetzt),typ=karte.typ,g=n??note(stand,typ,{ok,tipp,sek});
- log(stand,{t:jetzt,k:'a',y:typ,o:ok&&g>=2?1:0,s:Math.round(sek*10)/10});messeDauer(stand,typ,sek);
+export function antwort(stand,karte,{ok,tipp=false,sek=0,jetzt=Date.now(),note:n=null,u=null}={}){const heute=tag(jetzt),typ=karte.typ,g=n??note(stand,typ,{ok,tipp,sek});
+ log(stand,{t:jetzt,k:'a',y:typ,o:ok&&g>=2?1:0,s:Math.round(sek*10)/10,...(u?{u}:{})});messeDauer(stand,typ,sek);
  let c=stand.karten[karte.id];
  if(LEITER_TYP.has(typ)){stand.g.push(karte.id);if(!c&&g>=3)return{note:g,sofort:false,ende:false,faellig:null};c??=stand.karten[karte.id]={typ};stapel(c,g,heute,sek)}
- else{c??=stand.karten[karte.id]={typ};if(typ=='fehler'||typ=='endspiel'&&karte.fen){c.fen??=karte.fen;c.san??=karte.san}lerne(c,g,heute)}
+ else{c??=stand.karten[karte.id]={typ};if(typ=='fehler'||typ=='endspiel'&&karte.fen){c.fen??=karte.fen;c.san??=karte.san;if(karte.best)c.best??=karte.best;if(karte.motiv)c.motiv??=karte.motiv}lerne(c,g,heute)}
  if(typ=='zug'){const b=behaltensquote(stand);if(b.n>=30){if(b.quote<.8)stand.neuStopp=true;else if(b.quote>.85)stand.neuStopp=false}}
  const lt=LEITER_TYP.has(typ);return{note:g,sofort:g==1&&!lt,ende:g==1&&!lt,faellig:c.f}}
 // Lektion beendet (erstes Lernen oder Ansehen): alle ihre Zugkarten bekommen einen Zeitplan. fehler = Karten-IDs falscher Züge oder Anzahl.
@@ -206,7 +211,7 @@ export function migriere(S,kat,{jetzt=Date.now()}={}){const st=neuerStand(),heut
   for(const k of kat.lek.get(L.id)||[]){const c=st.karten[k.id];const n={typ:'zug',s:iv,d:s.err>1?6.5:5,f,l:f-iv,n:s.n,x:0};
    if(c){c.s=Math.min(c.s,n.s);c.f=Math.min(c.f,n.f);c.n=Math.max(c.n,n.n)}else st.karten[k.id]=n}}
  for(const e of kat.nach.endspiel){const s=S.les?.['e-'+e.eid];if(!s?.n)continue;const iv=IV[Math.min(6,s.lvl||0)],f=T(s.next);st.karten[e.id]={typ:'endspiel',s:iv,d:5,f,l:f-iv,n:s.n,x:0}}
- for(const x of S.mist||[]){const k=fehlerKarte(x.fen,x.san),lv=x.lvl||0,fertig=lv>=5,iv=fertig?120:IM[Math.min(4,lv)],f=T(x.next);st.karten[k.id]={typ:'fehler',fen:x.fen,san:x.san,s:iv,d:6,f:fertig?1e9:f,l:f-iv,n:lv,x:0,...(fertig?{fertig:true}:{})}}
+ for(const x of S.mist||[]){const k=fehlerKarte(x.fen,x.san),lv=x.lvl||0,fertig=lv>=5,iv=fertig?120:IM[Math.min(4,lv)],f=T(x.next);st.karten[k.id]={typ:'fehler',fen:x.fen,san:x.san,...(x.best?{best:x.best}:{}),...(x.mo?{motiv:x.mo}:{}),s:iv,d:6,f:fertig?1e9:f,l:f-iv,n:lv,x:0,...(fertig?{fertig:true}:{})}}
  st.g=(S.seen||[]).map(i=>'t|'+i).slice(-P.seenMax);st.th=JSON.parse(JSON.stringify(S.th||{}));st.r=S.r??null;
  if(S.ju)st.alt.sicher=[...S.ju];
  for(const [t,bad,n] of S.gb||[])st.pt.push({t,einst:bad,zuege:n,z20:null,uhr:null,verbrauch:null,alt:1});

@@ -18,7 +18,7 @@ export class Board{
  at(e){const b=this.el.getBoundingClientRect(),x=Math.floor((e.clientX-b.left)/b.width*8),y=Math.floor((e.clientY-b.top)/b.height*8);if(x<0||y<0||x>7||y>7)return null;return this.side=='w'?String.fromCharCode(97+x)+(8-y):String.fromCharCode(104-x)+(y+1)}
  put(d,s){const[x,y]=this.xy(s);d.style.transform=`translate(${x*100}%,${y*100}%)`}
  set(fen,{side=this.side,last=null}={}){
-  if(side!=this.side){this.side=side;this.el.querySelectorAll('.co').forEach(n=>n.remove());this.coords=0}
+  if(side!=this.side){this.side=side;this.el.querySelectorAll('.co').forEach(n=>n.remove());this.coords=0;this.el.classList.add('nt');requestAnimationFrame(()=>requestAnimationFrame(()=>this.el.classList.remove('nt')))}
   this.game=new Chess(fen);this.el.setAttribute('aria-label',`Schachbrett, ${this.game.turn()=='w'?'Weiß':'Schwarz'} am Zug`);this.sel=null;const want={};
   for(const row of this.game.board())for(const p of row)if(p)want[p.square]=p.color+p.type.toUpperCase();
   const old=this.pcs,neu={};
