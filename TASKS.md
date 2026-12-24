@@ -71,7 +71,7 @@ sind mit der Lichess-Tablebase geprüft), Mittelspielpläne zu Benjamins Struktu
 
 - [x] E2.1 Bauernendspiele II (Schlüsselfelder, Randbauer, Trébuchet, Dreieck) in `endspiele.js`
 - [x] E2.2 Turmendspiele I (kurze Seite, passive Verteidigung, Vancura, Turm gegen Bauer) in `endspiele.js`
-- [ ] E2.3 Falscher Läufer, ungleichfarbige Läufer, Festungen
+- [x] E2.3 Falscher Läufer, ungleichfarbige Läufer, Festungen
 - [ ] E2.4 Pläne London-Strukturen (5 Lektionen, `lessons/plaene-london.js`)
 - [ ] E2.5 Pläne Italienisch (5 Lektionen) und Königsindisch/Drachen/Maróczy (je 2–3)
 - [ ] E2.6 Mattbilder: `tools/puzzles.py` filtert Matt-Themen nicht mehr heraus, dünne Motive (ersticktes Matt, Grundreihe) aufstocken, `puzzles.json` neu
