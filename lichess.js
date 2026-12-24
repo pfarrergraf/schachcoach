@@ -32,7 +32,7 @@ export async function logout(){
 // Neueste Partien ohne Bullet. Ergebnis: [{pgn,at}], Fehler als Error mit lesbarem Text
 export async function games({since,until,max=10}={}){
  const s=get(K);if(!s)throw Error('Bitte melde dich zuerst bei Lichess an.');
- const q=new URLSearchParams({max,perfType:'blitz,rapid,classical',pgnInJson:true,...since&&{since},...until&&{until}});let r,t;
+ const q=new URLSearchParams({max,perfType:'blitz,rapid,classical',pgnInJson:true,...since&&{since,sort:'dateAsc'},...until&&{until}});let r,t;
  try{r=await fetch(`${API}/api/games/user/${encodeURIComponent(s.name)}?${q}`,{headers:{Authorization:'Bearer '+s.token,Accept:'application/x-ndjson'}});if(r.ok)t=await r.text()}catch{throw Error('Lichess ist gerade nicht erreichbar. Bist du online?')}
  if(r.status==401){localStorage.removeItem(K);throw Error('Deine Anmeldung ist abgelaufen. Bitte melde dich neu an.')}
  if(r.status==429)throw Error('Lichess bittet um eine Pause. Versuch es in einer Minute noch einmal.');

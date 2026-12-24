@@ -47,3 +47,16 @@ eingecheckt; Beiblatt `handoff/lanes/<spur>.json`, Antworten `handoff/answers/<s
 merged nach grünem vollem Gate selbst nach `main`. KAI darf nach Absprache mit Benjamin Abschnitte in TASKS.md und
 Spuren anlegen und starten (Benjamin 24.12.2026). Push, Veröffentlichen und Senden bleiben bei Benjamin.
 Commits: einzelne Dateien stagen, nie `git add -A`.
+
+## Stimme und Begleitcoach
+
+Dateien: `voice.js` (Wiedergabe), `coach.js` (reine Auslöser-Funktionen), `saetze.js` (fester Satzvorrat `SATZ`, `FEST`, `alle()`), `endspiele.js`. In `app.js` erzeugt `say(text,klasse,gesprochen)` Sprechblasen, `ask(...)` = `say(...,'task …')` die feste Aufgabenzeile; der dritte Parameter ist die gesprochene Fassung (`null` = stumm, z. B. Zahlen). Spricht ein Satz nur aus festen Bausteinen, wird er aus Clips zusammengesetzt, sonst spricht die Gerätestimme. Neue feste Sätze deshalb in `saetze.js` (`SATZ`/`FEST`) eintragen und Stimme neu erzeugen. Der Ton ist standardmäßig aus (Schalter oben rechts).
+
+Audio-Format (für die spätere lokale Erzeugung mit Qwen3-TTS, gleiches Paketformat beibehalten):
+- Text je Clip = `speak(text)` aus `explain.js`; Schlüssel = `hash(norm(text))` (`voice.js`, `norm` = `speak`, klein, nur `a-zäöüß0-9`, Leerzeichen).
+- Ein Clip ist eine vollständige Ogg-Opus-Datei (mono, 48 kHz, 24 kbit/s, `loudnorm I=-18 TP=-2`, führende Stille entfernt). Pakete: Clips einer Gruppe (`coach`, `zuege` = alle Zugansagen, je Lektions-ID eins) werden ohne Trennzeichen hintereinandergelegt: `audio/<paket>.<sha256-8>.bin`. Der Inhalt steckt im Namen, der Service Worker (`sw.js`, Cache `sc-ton`) hält sie dauerhaft.
+- `audio/index.json`: `{packs:[Dateiname], clips:{hash:[Paketindex, Start, Länge]}}`. Ein `.bin` ist nur ein Behälter; `voice.js` schneidet Bytes per Offset heraus und spielt sie als `Blob(type:'audio/ogg')` über ein einziges `<audio>`-Element (kein WebAudio, kein `decodeAudioData`).
+- Erzeugung: `node tools/stimme.mjs texte.json` → `tools/stimme.py` (Piper, danach ffmpeg → `<cache>/<hash>.ogg`) → `node tools/pakete.mjs texte.json <cache>` (schreibt `audio/`, löscht veraltete `.bin`). Nur vollständige Pakete werden geschrieben.
+- Die Wiedergabe ist an `canPlayType('audio/ogg; codecs=opus')` gebunden; sonst Gerätestimme. Geänderte Lektionstexte haben keine Clips mehr, bis neu erzeugt wird (Stand Merge: etwa 92 % der Lektionstexte gedeckt).
+- iPhone-Safari: Ogg-Opus ist nicht bestätigt (WebKit hat Opus in WebM, Vorbis seit 17.4; Ogg-Opus in keinen Release Notes gefunden). Fällt die Prüfung durch, spricht die Gerätestimme. Vor dem Umstellen auf Qwen3-TTS auf einem echten iPhone prüfen und gegebenenfalls Clips als AAC/M4A oder WebM-Opus paketieren (nur Containerformat und `type` im Blob ändern).
+- Statistik: Nur `human.json` (1200 bis 1499) wird verwendet. Die Cloud-Fassung hatte zusätzlich `human16.json` (1600 bis 1899) für Gegner ab 1600; entfernt. `judge()` bildet den Bestwert je Stellung aus den Zügen von `human.json`.
