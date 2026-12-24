@@ -1,0 +1,57 @@
+# .lanes/config.toml – eingecheckt. Konten stehen nie hier, sondern in .lanes/local.toml (ignoriert).
+# Spuren laufen unbeaufsichtigt in WSL2, gesteuert aus KAI (`kai spur start <spur> --projekt Schachcoach`).
+# Selbst-Merge nach main nach grünem vollem Gate (auto_merge); Spuren haken ihren Abschnitt in TASKS.md selbst ab.
+
+[repo]
+integ_branch = "main"
+auto_merge   = true
+worktrees    = ".worktrees"
+plan_file    = "TASKS.md"
+status_dir   = "lanes/status"
+sidecar_dir  = "handoff/lanes"
+answers_dir  = "handoff/answers"
+shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md", "book.json"]
+taboo_paths  = [".env", ".env.*", ".cache/", "_scratch/", "app.js", "board.js", "style.css", "index.html", "explain.js"]
+doc_paths    = ["TASKS.md", "lanes/", "handoff/", "docs/", "*.md"]
+
+[gate]
+tree_key_excludes = ["@doc_paths"]
+full  = ["unit", "lessons"]
+quick = ["unit", "lessons"]
+
+[gate.steps.unit]
+cmd = "node --test tests/*.test.mjs"
+resource = "suite"
+timeout = "5m"
+
+[gate.steps.lessons]
+cmd = "node tools/check.mjs"
+resource = "suite"
+timeout = "5m"
+
+[resources]
+suite = { slots = 1 }
+
+[ports]
+base = 8960
+
+[progress]
+sections = ["G1", "S1", "D1", "O1"]
+
+[roles.opus]
+tool = "claude"
+model = "opus"
+effort = "high"
+accounts = ["c1", "c2", "c3"]
+max_turns = 200
+timeout = "90m"
+
+[lanes.o1]
+role = "opus"
+section = "O1"
+port = 8961
+budget = { rounds_per_day = 10 }
+
+[schedule]
+safety_net = "3h"
+poll = "5m"
