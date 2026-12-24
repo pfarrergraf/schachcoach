@@ -1,0 +1,41 @@
+# Schachcoach – Aufgaben
+
+## G1 – Grundgerüst (erledigt 24.12.)
+
+- [x] G1.1 App: Brett, Lektionen mit Wiederholung, Taktik, Partie mit Coach, eigene Fehler, geführte Einheit
+- [x] G1.2 21 Lektionen, `book.json`, `openings.json`, `puzzles.json` (7.680 Aufgaben)
+- [x] G1.3 Gate: `npm test` und `npm run check`
+
+## S1 – Statistik echter Partien (KAI im Chat)
+
+Ziel: `human.json` (wie Spieler 1200–1500 in häufigen Eröffnungsstellungen ziehen, mit Bewertung) und `traps.json`
+(Züge, nach denen der Gegner auf diesem Niveau oft grob fehlgreift). Formate wie in `app.js` › `people()` und `chance()`.
+
+- [ ] S1.1 Werkzeug `tools/human.py`: Lichess-Monatsarchiv streamen, Partien 1200–1500 ohne Bullet, Zugbaum bis Halbzug 16
+- [ ] S1.2 Bewertung aller häufigen Antworten mit Stockfish, `human.json`
+- [ ] S1.3 `traps.json`: Fehlerquote, Kosten, beste Antwort, typische Widerlegung
+- [ ] S1.4 Gegenprüfung durch x1 (Codex)
+
+## D1 – Oberfläche nach Apple HIG (KAI im Chat)
+
+- [ ] D1.1 Entwurf nach HIG (Handy zuerst), alle Grafiken SVG, Prüfung durch x1
+- [ ] D1.2 Umsetzung ohne Funktionsverlust, Test mit Handy-Ansicht
+
+## O1 – Weitere Eröffnungen
+
+**Ziel:** Repertoire erweitern. Jede neue Eröffnung bekommt eine Hauptvariante (`kind:"main"`) und, wo es eine bekannte,
+auf Klubniveau häufige Falle gibt, eine Fallen-Lektion (`set` oder `avoid`) mit zweiter Runde (`alt`). Überblicks-
+Lektionen (`level:3`, 8–10 Züge, nur der Plan) für Systeme, die Benjamin erst später vertiefen will.
+**Grenzen:** darf nur `lessons.js`, `book.json`, `tests/`, `lanes/status/`, `handoff/` und Häkchen in diesem Abschnitt
+ändern. Nie `app.js`, `board.js`, `style.css`, `index.html`, `explain.js` (werden parallel umgebaut). Kein Push, kein
+Veröffentlichen, Netz nur für `npm install`.
+**Fertig heißt:** `npm run precompute`, `npm test` und `npm run check` grün, keine neuen Hinweise außer an Zügen mit
+`gambit:true`; jede neue Lektion hat `group` gesetzt (z. B. „Sizilianisch (Schwarz)“), damit sie gruppiert erscheint.
+
+- [ ] O1.1 London-System (Weiß): Hauptvariante gegen …d5/…Sf6/…e6/…c5 und eine Falle
+- [ ] O1.2 1.e4 e5 mit Schwarz: Spanisch (Morphy-Verteidigung) und Schottisch als Hauptvarianten
+- [ ] O1.3 1.e4 e5 mit Schwarz: zwei Fallen (z. B. Fishing-Pole gegen Spanisch, Falle gegen das Königsgambit)
+- [ ] O1.4 Sizilianisch mit Schwarz: Beschleunigter Drache, Hauptvariante und eine Falle
+- [ ] O1.5 Sizilianisch-Überblick: Najdorf, Drachen, Sweschnikow, Taimanow (je eine `level:3`-Lektion)
+- [ ] O1.6 Gegen 1.d4 Überblick: Königsindisch, Slawisch, Nimzo-Indisch (je eine `level:3`-Lektion)
+- [ ] O1.7 Italienisch-Varianten nachziehen: Möller-Angriff/Zweispringer mit 4.d4 aus weißer Sicht, eine Falle
