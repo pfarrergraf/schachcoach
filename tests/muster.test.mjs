@@ -11,3 +11,6 @@ test('Regeln aus Partien: Stopp, Zugabe, lange Partie, Wertung',()=>{const T=Dat
  assert.equal(regel('stopp',[v(T),v(T+1e5)],7,T-D,T+9*D)[0],7);assert.equal(regel('stopp',[v(T),v(T+1e5),v(T+2e5)],7,T-D,T+3*D)[0],2);
  assert.equal(regel('inkrement',[v(T,{inc:0})],30,T-D,T+4*D)[0],4);assert.equal(regel('inkrement',[v(T,{hb:true})],30,T-D,T+4*D)[0],4);
  assert.equal(regel('lang',[v(T,{t0:1800}),v(T)],1,0)[0],1);assert.equal(regel('wertung',[v(1),v(2,{el:1990}),v(3),v(4)],20,0)[0],2)});
+
+import {deName} from '../profil.js';
+test('Eröffnungsnamen auf Deutsch, Unbekanntes bleibt stehen',()=>{assert.equal(deName('Weiß: Sicilian Defense'),'Sizilianisch mit Weiß');assert.equal(deName('Schwarz: Foo'),'Foo mit Schwarz')});

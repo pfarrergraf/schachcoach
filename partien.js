@@ -1,6 +1,6 @@
 // Eigene Lichess-Partien: vollständiger Import, Abgleich bei jedem Start, Auswertung im Hintergrund.
 // Liegt in IndexedDB (nicht im Trainingsstand), weil es viele tausend Partien sein können.
-import * as Li from './lichess.js';import {Chess} from './chess.js';import {analyse,quietFor} from './engine.js';import{art,phase,lage,freizug} from'./muster.js';
+import * as Li from './lichess.js';import {Chess} from './chess.js';import {analyse,quietFor,motor} from './engine.js';import{art,phase,lage,freizug} from'./muster.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const fin=t=>new Promise((ok,no)=>{t.oncomplete=ok;t.onabort=t.onerror=()=>no(t.error||Error('Der Speicher des Geräts ist voll.'))});
 let dbp;const db=()=>dbp??=new Promise((ok,no)=>{const r=indexedDB.open('sc-partien',2);
@@ -8,7 +8,9 @@ let dbp;const db=()=>dbp??=new Promise((ok,no)=>{const r=indexedDB.open('sc-part
    // Fassung 1 kannte noch keine Fehlerarten: Partien mit Fehlern noch einmal einreihen
    r.transaction.objectStore('g').openCursor().onsuccess=x=>{const c=x.target.result;if(!c)return;const q=c.value;if(q.n>0){delete q.n;q.todo=rang(q);c.update(q)}c.continue()}}
   d.createObjectStore('e',{keyPath:'fen'}).createIndex('rk','rk')};
- r.onsuccess=()=>{r.result.onversionchange=()=>{r.result.close();dbp=null};ok(r.result)};r.onerror=()=>{dbp=null;no(r.error)}});
+ // Ein Tab mit alter Fassung hält den Speicher fest, bis er geschlossen wird
+ r.onblocked=()=>{state.blockiert=true;tell()};
+ r.onsuccess=()=>{state.blockiert=false;r.result.onversionchange=()=>{r.result.close();dbp=null};ok(r.result)};r.onerror=()=>{dbp=null;no(r.error)}});
 const schnell=g=>/bullet/i.test(g.sp),rang=g=>(schnell(g)?0:1e14)+g.at;
 const meta=async k=>rq((await db()).transaction('m').objectStore('m').get(k));
 const setMeta=async(k,v)=>{const t=(await db()).transaction('m','readwrite');t.objectStore('m').put(v,k);return fin(t)};
@@ -39,8 +41,8 @@ export async function sync(){if(state.busy||!Li.account()||!('indexedDB'in windo
 const cl=x=>Math.max(-1e3,Math.min(1e3,x));
 const quiet=async()=>{while(document.hidden||quietFor()<1500)await wait(400)};
 // feste Knotenzahl statt fester Zeit: gleiche Partie, gleiches Urteil, egal wie schnell das Gerät ist
-const rate=async(fen,nodes)=>{await quiet();const[r]=await analyse(fen,{nodes,ms:2e4,bg:true});return r||{cp:0,pv:[]}};
-export async function pruefe(g){const c=new Chess();for(const s of g.mv.split(' '))c.move(s);const v=c.history({verbose:true}),o=[];let prev=null,mx=-1e3,vf=null,gut=null,k=0;
+const rateNeben=async(fen,nodes)=>{await quiet();const[r]=await analyse(fen,{nodes,ms:2e4,bg:true});return r||{cp:0,pv:[]}};
+export async function pruefe(g,rate=rateNeben){const c=new Chess();for(const s of g.mv.split(' '))c.move(s);const v=c.history({verbose:true}),o=[];let prev=null,mx=-1e3,vf=null,gut=null,k=0;
  const over=c.isCheckmate()?-1e4:c.isGameOver()?0:null,he=g.me=='w'?'b':'w';
  const val=async i=>{if(i==v.length&&over!=null)return over;const e=i&&g.ev?.[i-1];if(e!=null&&i)return v[i-1].color=='w'?-e:e;return(await rate(i<v.length?v[i].before:v[i-1].after,12e3)).cp};
  for(let i=0;i<=v.length;i++){const cp=cl(await val(i)),mine=(i<v.length?v[i].color:v[i-1].color==g.me?he:g.me)==g.me;if(mine){mx=Math.max(mx,cp);if(cp>=300&&i<v.length)vf=v[i].before}
@@ -50,10 +52,18 @@ export async function pruefe(g){const c=new Chess();for(const s of g.mv.split(' 
    // ein guter eigener Zug je Partie, der riskant aussieht: für „Sicher oder Fehler?“
    else if(!gut&&i>14&&Math.abs(prev)<=200&&prev+cp<=20&&(m.captured||new Chess(m.after).isAttacked(m.to,he))){const A=await rate(m.before,12e4),R=await rate(m.after,12e4);if(A.cp+R.cp<=30)gut={fen:m.before,san:m.san,id:g.id,at:g.at,sp:g.sp,art:'gut',rk:rang(g)}}}prev=cp}
  return{e:gut?[...o,gut]:o,n:o.length,mx,vf:g.win==g.me?null:vf}}
-export async function work(onfound=()=>{}){if(state.working)return;state.working=true;try{for(;;){const d=await db(),cur=await rq(d.transaction('g').objectStore('g').index('todo').openCursor(null,'prev'));if(!cur)break;const g=cur.value;let r={e:[],n:0,mx:0,vf:null};
-   try{r=await pruefe(g)}catch(e){if(/Stockfish/.test(e?.message))throw e}
-   const t=(await db()).transaction(['g','e','m'],'readwrite'),G=t.objectStore('g'),q=G.get(g.id),E=t.objectStore('e'),M=t.objectStore('m');q.onsuccess=()=>{const x=q.result;if(!x)return;delete x.todo;delete x.ev;x.n=r.n;x.mx=r.mx;if(r.vf)x.vf=r.vf;G.put(x)};
-   r.e.forEach(x=>{const y=E.getKey(x.fen);y.onsuccess=()=>{if(y.result===undefined)E.put(x)}});const f=M.get('found');f.onsuccess=()=>M.put((f.result||0)+r.n,'found');await fin(t);await count();await onfound(Date.now()-g.at<7*864e5?r.n:0)}}catch(e){console.warn(e)}finally{state.working=false;tell()}}
+// Nächste offene Partie, die nicht schon ein anderer Stockfish rechnet
+const dran=new Set();
+async function naechste(){const d=await db();return new Promise((ok,no)=>{const q=d.transaction('g').objectStore('g').index('todo').openCursor(null,'prev');q.onerror=()=>no(q.error);q.onsuccess=()=>{const c=q.result;if(!c)return ok(null);if(dran.has(c.value.id))return c.continue();dran.add(c.value.id);ok(c.value)}})}
+async function eine(rate,onfound){const g=await naechste();if(!g)return false;try{let r={e:[],n:0,mx:0,vf:null};
+  try{r=await pruefe(g,rate)}catch(e){if(/Stockfish|Angehalten/.test(e?.message))throw e}
+  const t=(await db()).transaction(['g','e','m'],'readwrite'),G=t.objectStore('g'),q=G.get(g.id),E=t.objectStore('e'),M=t.objectStore('m');q.onsuccess=()=>{const x=q.result;if(!x)return;delete x.todo;delete x.ev;x.n=r.n;x.mx=r.mx;if(r.vf)x.vf=r.vf;G.put(x)};
+  r.e.forEach(x=>{const y=E.getKey(x.fen);y.onsuccess=()=>{if(y.result===undefined)E.put(x)}});const f=M.get('found');f.onsuccess=()=>M.put((f.result||0)+r.n,'found');await fin(t);await count();await onfound(Date.now()-g.at<7*864e5?r.n:0);return true}finally{dran.delete(g.id)}}
+export async function work(onfound=()=>{}){if(state.working)return;state.working=true;try{while(!state.schnell&&await eine(undefined,onfound));}catch(e){console.warn(e)}finally{state.working=false;tell()}}
+// Schnellmodus: mehrere Stockfish rechnen gleichzeitig, solange weiter() wahr ist
+export async function schnellwerk(weiter,onfound=()=>{}){if(state.schnell)return;state.schnell=true;const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||4)-2)),M=[];
+ try{await Promise.all(Array.from({length:n},async()=>{const m=motor();M.push(m);const rate=async(fen,nodes)=>{while(document.hidden&&weiter())await wait(400);if(!weiter())throw Error('Angehalten');return await m.rechne(fen,nodes)||{cp:0,pv:[]}};
+  try{while(weiter()&&await eine(rate,onfound));}catch(e){if(e.message!='Angehalten')throw e}}))}finally{M.forEach(m=>m.ende());state.schnell=false;tell()}return n}
 // Alle gefundenen Stellungen, neueste langsame Partien zuerst
 async function read(store,idx,max,pick){const d=await db();return new Promise((ok,no)=>{const o=[],q=d.transaction(store).objectStore(store).index(idx).openCursor(null,'prev');let n=0;q.onerror=()=>no(q.error);q.onsuccess=()=>{const c=q.result;if(!c||n++>=max[1]||o.length>=max[0])return ok(o);const x=pick(c.value);if(x)o.push(x);c.continue()}})}
 export const fehler=()=>'indexedDB'in window?read('e','rk',[3e3,3e3],x=>x):Promise.resolve([]);

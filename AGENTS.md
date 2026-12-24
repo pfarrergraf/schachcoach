@@ -37,6 +37,8 @@ rot hervorgehoben. `alt.at` ist der Halbzug, ab dem die zweite Runde von der Hau
 - `muster.js` benennt die Fehlerart, `profil.js` zählt. Beide sind reine Funktionen, Tests in `tests/muster.test.mjs`.
 - Der persönliche Plan liegt AES-GCM-verschlüsselt in `plan.bin`. Klartext, Schlüssel, Lichess-Name und Diagnosen gehören **nie** ins Repository. Neu bauen: `node tools/plan.mjs <plan.json> <schlüsseldatei>`, beides außerhalb des Repos. Ohne Schlüsseldatei `plan.bin` nicht überschreiben, sonst öffnet der Link des Nutzers nicht mehr.
 - Planformat: `{v, s:[{t,d,w,x:[art,param,ziel]}], st:{gruppe:[{fen,san,id,at,win}]}, blick:[{t,p:[]}], hin}`. Titel `t` sind Schlüssel für den Fortschritt und müssen gleich bleiben. Erlaubte Arten stehen in `plan.js`.
+- Schnellmodus (`schnellwerk` in `partien.js`, `motor` in `engine.js`): bis zu vier eigene Stockfish-Worker, nur im Vordergrund. Browser frieren Hintergrund-Tabs ein, darum gibt es keine Auswertung bei geschlossener App.
+- Wer die Datenbankversion erhöht, denkt an offene alte Tabs (`onblocked`). Seit `sc-9` lädt sich die App bei neuer Fassung selbst neu.
 - Mattprüfung (`matt.js`, `matt()` in `app.js`): beherrscht nach drei bestandenen Prüfungen in Folge, Tipp zählt nicht. Lichess gibt den Stand der dortigen Practice-Übungen nicht über die API heraus.
 - `regel()` in `profil.js` prüft Planschritte an importierten Partien (Stopp nach zwei Niederlagen, Zugabe, lange Partie, Wertung).
 - Immer aktiv: ein Schritt für Lichess und zwei zum Üben. Allgemeine Taktikaufgaben stehen bewusst ganz unten, denn dafür nutzt der Nutzer Lichess selbst.
