@@ -18,7 +18,7 @@ export function gain(fen,ucis,cp=0){
   ms.forEach((m,i)=>{if(i%2&&!(ms[i+1]?.captured))end=sg*material(new Chess(m.after))-base});
   if(f.captured&&end>=VAL[f.captured]-.5)t=`${san} gewinnt ${ART[f.captured]}`;
   else if(real.length>1)t=`${san} ist eine Gabel: ${real.slice(0,3).map(p=>ART[p.type]).join(' und ')} ${real.length>1?'sind gleichzeitig angegriffen':''}`.trim();
-  else if(end>=1)t=`${san} gewinnt Material (etwa ${end} ${end==1?'Bauern':'Bauerneinheiten'})`;
+  else if(end>=1)t=end==1?`${san} gewinnt einen Bauern`:`${san} gewinnt Material im Wert von etwa ${end} Bauern`;
   else if(c.isCheck())t=`${san} gibt Schach und übernimmt die Initiative`;
   else if(real.length)t=`${san} greift ${ART[real[0].type]} an`;
   else t=`${san} ist jetzt stark`}

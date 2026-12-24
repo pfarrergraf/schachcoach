@@ -1,6 +1,7 @@
-// Offline-Betrieb: App-Dateien zuerst aus dem Cache, Daten im Hintergrund auffrischen.
-const V='schachcoach-3',CORE=['./','index.html','style.css','app.js','board.js','engine.js','explain.js','lessons.js','chess.js','icon.svg','manifest.webmanifest','engine/stockfish-19-lite-single.js','engine/stockfish-19-lite-single.wasm',...['chart','check','chevron-left','chevron-right','game','openings','progress','tactics','training','warning'].map(n=>`icons/${n}.svg`),...['K','Q','R','B','N','P'].flatMap(p=>['w'+p,'b'+p]).map(p=>`pieces/${p}.svg`)];
-self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;
- e.respondWith(caches.open(V).then(async c=>{const hit=await c.match(e.request);const net=fetch(e.request).then(r=>{if(r.ok)c.put(e.request,r.clone());return r}).catch(()=>hit);return hit||net}))});
+// Offline-Betrieb: Netz zuerst (mit Zeitlimit), sonst Zwischenspeicher. Bei neuen Dateien C hochzählen.
+const C='sc-4',F=['./','index.html','style.css','app.js','board.js','engine.js','explain.js','lessons.js','lichess.js',...['basis','offen','london','weiss-e4','sizi-drachen','sizi-klassisch','d4-schwarz'].map(n=>'lessons/'+n+'.js'),'chess.js','book.json','openings.json','puzzles.json','human.json','traps.json','icon.svg','icon-192.png','manifest.webmanifest','engine/stockfish-19-lite-single.js','engine/stockfish-19-lite-single.wasm',...['chart','check','chevron-left','chevron-right','game','openings','progress','tactics','training','warning'].map(n=>`icons/${n}.svg`),...['w','b'].flatMap(c=>[...'KQRBNP'].map(p=>`pieces/${c+p}.svg`))];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!=C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
+self.addEventListener('fetch',e=>{if(e.request.method!='GET'||!e.request.url.startsWith(self.location.origin))return;
+ e.respondWith((async()=>{const c=await caches.open(C),hit=await c.match(e.request,{ignoreSearch:true}),net=fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok&&!new URL(e.request.url).search)c.put(e.request,r.clone());return r});
+  if(!hit)return net;return Promise.race([net.catch(()=>hit),new Promise(r=>setTimeout(()=>r(hit),1500))])})())});
