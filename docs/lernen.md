@@ -2,7 +2,7 @@
 
 Reine Logik ohne DOM, Grundlage: `docs/forschung/paedagogik.md` (F1, F2, F4 bis F7, F11, F23, Messgrößen) und `lehrplan.md`.
 Tests: `tests/lernen.test.mjs`, `tests/lernen-sim.test.mjs` (echte Daten, 30-Tage-Simulation), Testdaten in `tests/lernen-daten.mjs`.
-`app.js` ist unverändert. Alle Zeiten sind Parameter (`jetzt` in ms), Zufall ist `rng`, damit alles in Node prüfbar bleibt.
+Alle Zeiten sind Parameter (`jetzt` in ms), Zufall ist `rng`, damit alles in Node prüfbar bleibt.
 
 ## Karten
 
@@ -82,52 +82,22 @@ Schüler vergisst nach dem Modell (wahre Stabilität je Karte zufällig), brauch
 `ladeOderMigriere(S, kat)` lädt `localStorage['schachcoach-lernen']` oder baut ihn einmalig aus dem alten `S`:
 `S.les` (Stufe und `next` werden zu Stabilität und Fälligkeit aller Zugkarten der gelernten Lektion; Endspiele `e-…` zu Endspielkarten), `S.mist` (Fehlerkarten mit Abstand der alten Stufe, Stufe 5 = erledigt), `S.seen` (gesehene Aufgaben), `S.th`, `S.r`, `S.ju`, `S.gb` (alte Partiezahlen als Partien für die Einsteller-Quote). `S` wird nicht verändert; nichts wird gelöscht.
 
-## Einbau in `app.js` (Checkliste für KAI)
+## Einbau in `app.js` (Spur i1, erledigt)
 
-- [ ] **Laden.** `import * as Ln from './lernen.js'`. Katalog einmal bauen (Aufgaben, Buch, Partien laden die vorhandenen `puz()`, `book()`, `human()`; Bauzeit etwa 1 s am Rechner, am Handy messen, sonst `human` weglassen):
-  ```js
-  let K,LZ;const lernen=async()=>K?{K,LZ}:({K=Ln.katalog({lessons:LESSONS,pfad:PATH,puzzles:await puz(),book:await book(),human:await human(),endspiele:ENDSPIELE}),LZ=Ln.ladeOderMigriere(S,K),{K,LZ});
-  ```
-  `save()` ergänzt `LZ&&Ln.speichern(LZ)`. Ist der Spielstand exportierbar, gehört `schachcoach-lernen` dazu.
-- [ ] **`plan(mins)`** ersetzen durch `Ln.plane(LZ,K,{minuten:mins,fokus:S.fokus,taktikzahl:S.r})`. `S.unit.p` speichert die `items`. Startseite zeigt `p.text` (statt `kurz(plan)`), „Neues pausiert“ bei `!p.neuErlaubt`.
-- [ ] **`train()`/`step()`** läuft über `const se=Ln.sitzung(LZ,K,p)`; je Item nach `typ`:
-  - `blitz` → neuer Bildschirm **Musterblitz** (unten), `se.zugabe(sek)`.
-  - `zug` → neuer Bildschirm **Zugkarte** (unten).
-  - `taktik` → `puzzle()` mit fester Aufgabe (`pickPuzzle` durch Kartenwahl ersetzen); am Ende `se.antwort(item,{ok:clean,tipp:hinweis,sek})`. `S.seen` entfällt (macht `LZ.g`). Anzeige Wiedersehen: `LZ.karten[id].t1`, `.tl` („Letztes Mal 48 s, jetzt 12 s“).
-  - `sicher` → neuer Bildschirm **Sicher oder Falle?** (unten) statt `judge()`.
-  - `fehler` → vorhandenes `mistake()`; Ergebnis `se.antwort(item,{ok,sek})`.
-  - `endspiel` → `ending()`, `se.antwort(item,{ok})`.
-  - `lektion` → `lesson(L)` (unverändert bis auf das Ende).
-- [ ] **`lesson(L)`** am Ende statt `s.n++ … s.next` nur `Ln.lektionFertig(LZ,K,L.id,{fehler:ids,sek,jetzt:Date.now()})`. `ids` sammelt `userMove` für jeden Fehlversuch: `Ln.zugId(fen,new Chess(fen).move(x.m).san)`. Die alte Fälligkeit `due(L)` entfällt; die Wiederholung läuft über Zugkarten. In der Übersicht „Stufe x von 6“ ersetzen durch „n Karten, m fällig“ (`K.lek.get(L.id)`).
-- [ ] **`mistake()`/`addMistake()`/`review()`**: statt `S.mist.push` die Karte über `Ln.fehlerKarte(fen,san)` und `LZ.karten[id]={typ:'fehler',fen,san,f:Ln.tag(),…}` anlegen (oder `ernstfallAbschluss` benutzen). `dueM()` entfällt (Planer). `S.mist` nach der Migration nicht mehr schreiben.
-- [ ] **`game()`**: Wahlschalter „Mit Coach / Ernstfall“ (Zeitkarten `Ln.uhrNamen`). Ernstfall: `u=Ln.neueUhr(name)`, `Ln.uhrStart(u,Date.now())`; nach jedem Zug `Ln.uhrZug(u,Date.now())` (Spieler und Computer) und Anzeige aus `Ln.uhrStand`; kein `threat`, kein „Halt!“, keine Rücknahme, kein `chance`. Je Zug `{san,farbe,fen,sek,rest}` sammeln, am Ende kurz analysieren (`verlust`, `cpVor`) und `Ln.ernstfallAbschluss(LZ,{…})`; Anzeige: `einsteller`, `zeitverbrauch`, `z20`, `fehler`, Knopf „Fehler jetzt üben“ mit `r.karten`. Zeitablauf: `uhrStand(u,t).verloren`.
-- [ ] **Neue Bildschirme** (Skizzen, nur Brett, `ask`, `choose`, `acts` aus `app.js`):
-  ```js
-  // Zugkarte
-  async function zugKarte(k){const v=k.vor;if(v){B.set(v.fen,{side:k.seite});const c=new Chess(v.fen);for(const z of v.zuege){await pause(500);const m=c.move(z);B.set(c.fen(),{last:m})}}else B.set(k.fen,{side:k.seite});
-   ask(Ln.zielText(k));const t0=performance.now();let tipp=false,ok;
-   for(;;){acts([['Tipp',()=>{tipp=true;B.hint(new Chess(k.fen).move(k.soll).from)}]]);const{m}=await input(k.seite);alive();const r=Ln.bewerte(k,m.san,{book:D.book});
-    if(r.urteil=='richtig'||r.urteil=='ok'){ok=true;break}ok=false;say(r.urteil=='andereLinie'?`Das ist in einer anderen Lektion richtig. Hier: ${Ln.zielText(k)}`:r.text||`Das ist es nicht. Gesucht: ${de(k.soll)}.`,'trap');await choose([['Noch einmal',1,1]]);alive();B.set(k.fen,{side:k.seite})}
-   return{ok,tipp,sek:(performance.now()-t0)/1e3}}
-  // Sicher oder Falle?
-  async function sicherKarte(k){Ln.stellung(k);B.set(k.fen,{side:k.seite});B.arrows([[from,to,'#2b6']]) /*geplanter Zug aus k.san*/;ask('Sicher oder verliert etwas?');const t0=performance.now();
-   const v=await choose([['Sicher','sicher'],['Verliert etwas','falle']]);const sek=(performance.now()-t0)/1e3,ok=v==k.urteil;
-   if(!ok||k.urteil=='falle'){/* bei Falle: Widerlegung k.widerSan ziehen lassen, dann zeigen */}return{ok,sek}}
-  // Musterblitz
-  async function musterblitz(){const r=Ln.blitzRunde(LZ,K,{r:S.r}),ant=[];for(const k of r.aufgaben){/* Brett, Gegnerzug u[0], Uhr r.limit s für den ersten Zug, Tipps aus */ant.push({id:k.id,ok,sek})}
-   say(Ln.blitzErgebnis(LZ,r,ant).text,'good')}
-  ```
-  Fehlalarme und Treffer zählt `trefferquote(LZ,{typ:'sicher'})`; „Fehlalarmquote“ getrennt braucht ein Feld im Ereignis (siehe offene Punkte).
-- [ ] **Fortschritt (`me()`)**: Tabelle aus `Ln.bericht(LZ)`: Einsteller pro Partie, Tempozahl und Limit, Zeit bis Zug 20, Behaltensquote, Trefferquote je Typ, Specht-Quote. `stage()` (F20) liest `einstellerProPartie` und `tempoZahl`.
-- [ ] **`sw.js`**: `'lernen.js'` in die Liste, Cache-Version `C` erhöhen. `tests/pakete.test.mjs` prüft das bisher nur für Lektionspakete und die vier Dateien dort.
-- [ ] **Einstellung Repertoire (F23)**: `S.fokus` (Liste von Gruppen-Anfängen, Vorgabe `Ln.FOKUS_BENJAMIN`); Schalter in „Eröffnungen“ ersetzt „Vertiefen“ (`S.fav`).
+- **Start.** `lernen()` (einmalig, nach dem ersten Bild) lädt Aufgaben, Buch und Partien, holt die Zugkarten aus dem Zwischenspeicher (Cache Storage `sc-katalog`, Schlüssel = Hash über `LESSONS`; ändern sich Lektionen, wird neu gebaut), baut `K` und lädt oder migriert `LZ` (`ladeOderMigriere`). „Heute“ erscheint sofort mit „Plan wird vorbereitet“ und baut sich neu auf, sobald `LZ` da ist (gleiches gilt für Eröffnungen, Taktik, Fortschritt). `save()` schreibt `LZ` mit. Export/Import („Auf ein anderes Gerät mitnehmen“) enthalten `LZ` als Feld `lz`; ein Code ohne `lz` löst eine neue Migration aus.
+- **Fokus** = alle Gruppen mit Schalter „Im Repertoire“ (`inRep`), also auch „Gegen Sizilianisch (Weiß)“, wenn eingeschaltet. `FOKUS_BENJAMIN` wird in der App nicht benutzt.
+- **Heute und `train()`:** `plan()` = `Ln.plane` (je Tag und Zustand zwischengespeichert, damit angezeigter und gestarteter Plan gleich sind), Liste je Kartentyp mit Minuten und Haken. `S.unit = {day, i, p: items, budget}`; Fortsetzen baut `Ln.sitzung` aus den restlichen Einträgen. Treffer bei Zugkarten und „Sicher oder Falle?“ schalten nach einer Sekunde selbst weiter, alles andere wartet auf „Weiter“.
+- **Bildschirme:** `zugKarte` (Brett, Ziel-Text, Tipp; Bewertung nochmal/schwer/gut/leicht aus Zeit und Richtigkeit, danach „Wieder in n Tagen“), `sicherKarte` (geplanter Zug als gelber Pfeil, zwei große Knöpfe; bei erkannter Falle zieht man die Widerlegung selbst), `musterblitz` (Ring über `#timer`, 10 Aufgaben, Tempozahl). Außerhalb der Einheit: Taktik-Reiter hat Musterblitz und „Sicher oder Falle?“; Taktik und Endspiele dort melden ebenfalls an `Ln.antwort`.
+- **Meldungen:** `lesson()` → `lektionFertig` (Fehlzüge als Karten-IDs), `puzzle()`, `mistake()`, `ending()`, `sicherKarte()` liefern `{ok, tipp, sek}` an `se.antwort`. Der Partieblick (`judge`) bleibt im Taktik-Reiter und schreibt ein Ereignis `y:'blick'` (Trefferquote), kommt aber nicht mehr in den Plan; seine Rolle übernimmt „Sicher oder Falle?“.
+- **Fehlerkarten.** `Ln.fehlerHinzu(stand, fen, san, {best, motiv})` legt eine fällige Karte an (gleiche Stellung nur einmal), `Ln.fehlerKarte(fen, san, {best, motiv})` beschreibt sie. `addMistake()` in Partie und Auswertung, `ernstfallAbschluss` und der Profil-Import (`syncMist()`: Einträge in `S.mist` mit `pf`, Motiv `mo`, bester Zug `best`) nutzen das; `S.mist` wird sonst nicht mehr geschrieben. Die Karte zeigt das Motiv nach der Lösung.
+- **Ernstfall** (Partie-Reiter): Schalter und Uhr (`Ln.uhrNamen`), `ernstGame()`: kein Coach, keine Rücknahme, Uhren in `#clocks`, Gegner denkt 1 bis 4 s (höchstens 4 % seiner Restzeit), Zeitablauf beendet die Partie. Danach Analyse der eigenen Züge (150 ms je Stellung, höchstens 40 Züge), `ernstfallAbschluss`, Auswertungsseite (Einsteller, Zeitverbrauch, Zeit bis Zug 20, teuerste Fehler) und „Fehler jetzt üben“.
+- **Fortschritt:** `lernBericht()` aus `Ln.bericht` (Einsteller pro Partie, Tempozahl, Behalten, Trefferquote je Kartentyp, Zeit bis Zug 20, Specht-Quote, Fehlalarm/übersehene Falle). `antwort(…, {u})` speichert das Urteil des Nutzers bei „Sicher oder Falle?“.
+- **Prüfhaken für Browsertests:** `globalThis.scKarte` und `scN` (aktuelle Karte, Zähler); Zeitmarken `sc-heute`, `sc-plan` in der Performance-Zeitleiste.
 
 ## Offene Punkte
 
 - Parameter des Zeitplans sind Rundwerte; mit echten Antworten (Protokoll) nachführen oder gegen trainiertes FSRS tauschen.
-- Fehlalarmquote von „Sicher oder Falle?“ (Sicher beantwortet als Falle) wird nicht gesondert gezählt; Ereignis bräuchte `u` (Urteil). Auf Wunsch in `antwort` ergänzen.
 - Aufgabenzüge als „Falle“: Lichess garantiert nicht, dass jeder erste Zug einer Aufgabe objektiv ein grober Fehler ist (selten Opfer oder Zwangszüge). Prüfung mit Stockfish je Karte wäre ein Werkzeug (`safe.json` im Bericht).
 - Zeitbedarf je Kartentyp sind Schätzwerte, bis die App echte Sekunden meldet; Musterblitz und Lektion messen ihre Dauer erst ab dem ersten Durchlauf.
 - Endspiel-Urteilskarten („Gewinn oder Remis?“ in 5 s) und „Rechnen“ (F9) sind nicht enthalten.
-- `FOKUS_BENJAMIN` enthält nicht „Gegen Sizilianisch (Weiß)“ (Alapin), weil der Auftrag nur Italienisch und London für Weiß nennt.
-- Katalogbau (~1 s am Rechner, 37 600 Sicher-Karten) auf dem Handy messen; bei Bedarf Partienkarten weglassen.
+- Katalogbau (Zugkarten etwa 0,5 s am Rechner) ist durch den Zwischenspeicher aus dem Startpfad; die erste Seite „Heute“ braucht mit 4-facher CPU-Drosselung etwa 1,1 s, fast nur Laden und Übersetzen von etwa 500 KB JavaScript (Lektionspakete 285 KB). Für unter 300 ms müssten die Lektionspakete nach dem ersten Bild per `import()` kommen.

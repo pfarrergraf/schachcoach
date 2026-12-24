@@ -1,0 +1,18 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {kat,LESSONS,PATH,ENDSPIELE,Ln,T0,puzzles} from './lernen-daten.mjs';
+import {REP} from '../lessons.js';
+const root=new URL('../',import.meta.url);
+test('Einbau: lernen.js ist im Service Worker, app.js bindet es ein',()=>{const sw=fs.readFileSync(new URL('sw.js',root),'utf8'),app=fs.readFileSync(new URL('app.js',root),'utf8');
+ assert.ok(sw.includes("'lernen.js'"));assert.match(app,/import \* as Ln from '\.\/lernen\.js'/);assert.ok(!/FOKUS_BENJAMIN/.test(app),'Fokus kommt aus den Einstellungen')});
+test('Fokus: Gruppen des Repertoires (auch Gegen Sizilianisch, wenn eingeschaltet) zählen, andere ruhen',()=>{const g=[...REP,'Gegen Sizilianisch (Weiß)'];
+ assert.ok(Ln.imFokus('Gegen Sizilianisch (Weiß)',g));assert.ok(!Ln.imFokus('Gegen Sizilianisch (Weiß)',REP));assert.ok(Ln.imFokus('Londoner System (Weiß)',REP));assert.ok(!Ln.imFokus('Damengambit (Weiß)',REP))});
+test('Zugkarten aus dem Zwischenspeicher: gleicher Katalog wie frisch gebaut',()=>{const z=JSON.parse(JSON.stringify(kat.nach.zug)),k2=Ln.katalog({lessons:LESSONS,pfad:PATH,puzzles:puzzles.slice(0,50),endspiele:ENDSPIELE,zug:z});
+ assert.equal(k2.nach.zug.length,kat.nach.zug.length);assert.equal(k2.lek.size,kat.lek.size);assert.deepEqual(k2.nach.zug[5],kat.nach.zug[5])});
+test('Fehlerkarten von außen: Motiv und bester Zug bleiben erhalten, doppelt wird nicht doppelt',()=>{const st=Ln.neuerStand(),fen='r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
+ const k=Ln.fehlerHinzu(st,fen,'Nc3',{best:'Bb5',motiv:'pin',jetzt:T0});assert.ok(k.neu);assert.equal(st.karten[k.id].motiv,'pin');assert.equal(Ln.karteAus(kat,st,k.id).best,'Bb5');
+ assert.ok(!Ln.fehlerHinzu(st,fen,'Nc3',{jetzt:T0}).neu);const p=Ln.plane(st,kat,{minuten:5,jetzt:T0,rng:()=>.5});assert.ok(p.items.some(x=>x.id==k.id),'fällige Fehlerkarte steht im Plan')});
+test('Migration: Profil-Fehlstellungen aus S.mist werden Fehlerkarten mit Motiv',()=>{const S={mist:[{fen:'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3',san:'Nc3',next:0,pf:1,mo:'fork',best:'Bb5'}],les:{},seen:[],th:{},r:1400},st=Ln.migriere(S,kat,{jetzt:T0});
+ const c=Object.values(st.karten).find(x=>x.typ=='fehler');assert.equal(c.motiv,'fork');assert.equal(c.best,'Bb5')});
+test('Sicher-Antworten: Fehlalarm und übersehene Falle getrennt im Bericht',()=>{const st=Ln.neuerStand();const k={id:'s|x',typ:'sicher'};
+ Ln.antwort(st,k,{ok:false,sek:3,u:'falle',jetzt:T0});Ln.antwort(st,{id:'s|y',typ:'sicher'},{ok:false,sek:3,u:'sicher',jetzt:T0});Ln.antwort(st,{id:'s|z',typ:'sicher'},{ok:true,sek:3,u:'sicher',jetzt:T0});
+ const b=Ln.bericht(st,T0).sicherFehler;assert.deepEqual(b,{n:3,fehlalarm:1,uebersehen:1})});
