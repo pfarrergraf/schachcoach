@@ -1,0 +1,26 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {Chess} from '../chess.js';import {LESSONS} from '../lessons.js';
+// Spur O3: Benjamins echtes Repertoire (Caro-Kann, London gegen ...Db6, Slawisch).
+const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;
+const play=(L,line=L.line,at=0)=>{const c=new Chess();L.line.slice(0,at).forEach(x=>c.move(M(x)));line.forEach(x=>c.move(M(x)));return c};
+const get=id=>{const L=LESSONS.find(l=>l.id==id);assert.ok(L,id);return L};
+const mat=(c,s)=>c.board().flat().filter(p=>p&&p.color==s).reduce((a,p)=>a+{p:1,n:3,b:3,r:5,q:9,k:0}[p.type],0);
+const at=(L,line,lineAt,san)=>{const c=new Chess();L.line.slice(0,lineAt).forEach(x=>c.move(M(x)));for(const x of line){if(M(x)==san&&typeof x=='object'&&!Array.isArray(x))return [c,x];c.move(M(x))}assert.fail(san+' fehlt')};
+const swing=(c,z,san)=>{const d=new Chess(c.fen()),s=d.turn(),o=s=='w'?'b':'w',v=mat(d,s)-mat(d,o);d.move(san);z.w[san][1].split(' ').forEach(m=>d.move(m));return v-(mat(d,s)-mat(d,o))};
+test('O3.1 Bajonett: Schwarz, Caro-Kann-Gruppe, 4.Sc3 e6 5.g4 Lg6 bis ...Db6, Runde 5.Sf3 spielbar',()=>{const L=get('caro-bajonett');assert.equal(L.side,'b');assert.equal(L.group,'Caro-Kann (Schwarz)');
+ const h=play(L).history();assert.deepEqual(h.slice(6,12),['Nc3','e6','g4','Bg6','Nge2','c5']);assert.equal(h[15],'Bh7');assert.equal(h.at(-1),'Qb6');assert.ok(h.length/2>=10,'mindestens 10 Züge');
+ for(const a of L.alt)play(L,a.line,a.at);assert.equal(M(L.alt[0].line[0]),'Nf3')});
+test('O3.1 Bajonett: Fallen ...Le4/...Se7 und ...cxd4/...Sc6 gegen Sf4 werden widerlegt',()=>{const L=get('caro-bajonett');
+ const [c1,g6]=at(L,L.line,0,'Bg6');assert.match(g6.q,/Falle/);assert.ok(swing(c1,g6,'Ne7')>=2,'...Se7 kostet den Läufer');assert.ok(swing(c1,g6,'Be4')>=1,'...Le4 kostet e4');
+ const [c2,h7]=at(L,L.line,0,'Bh7');assert.match(h7.q,/Falle/);for(const k of ['cxd4','Nc6'])assert.match(h7.w[k][1],/^Nxg6 fxg6/)});
+test('O3.1 Bajonett, Runde 5.Sf3 c5 6.Le3: nur ...c4, Schlagen, ...Sc6 und ...Db6 als Fehler',()=>{const L=get('caro-bajonett'),a=L.alt[0];
+ const [,c4]=at(L,a.line,a.at,'c4');assert.match(c4.q,/Falle/);assert.deepEqual(Object.keys(c4.w).sort(),['Nc6','Qb6','cxd4']);assert.equal(play(L,a.line,a.at).history().at(-1),'b4')});
+test('O3.1 Pläne: ...c5, ...Sc6, erst ...cxd4, dann ...Se7-f5 und ...Db6; zu frühe ...Db6 widerlegt',()=>{const L=get('caro-vorstoss-plaene');assert.equal(L.side,'b');assert.equal(L.group,'Caro-Kann (Schwarz)');
+ const h=play(L).history();assert.ok(h.indexOf('Qb6')>h.indexOf('cxd4'),'Dame erst nach dem Tausch');assert.ok(h.indexOf('Nge7')<h.indexOf('Nf5'),'Springer über e7 nach f5');assert.equal(h.at(-1),'Nf5');assert.ok(h.length/2>=12);
+ const [,x]=at(L,L.line,0,'cxd4');assert.match(x.q,/Falle/);assert.match(x.w.Qb6[1],/^dxc5 Bxc5 b4/);for(const a of L.alt)play(L,a.line,a.at)});
+test('O3.1 Pläne, Runde 4.f4: ...Db6 und ...Lg4, nach Le3 fällt b2',()=>{const L=get('caro-vorstoss-plaene'),a=L.alt.find(r=>M(r.line[0])=='f4');assert.ok(a);
+ const c=play(L,a.line,a.at);assert.equal(c.history().at(-1),'Qxb2');assert.ok(mat(c,'b')-mat(c,'w')>=1,'Mehrbauer für Schwarz');
+ const r=L.alt.find(r=>M(r.line[0])=='Be3'),d=play(L,r.line,r.at);assert.ok(d.history().includes('Nxe3')&&d.history().includes('fxe3'),'Doppelbauer e3')});
+test('O3.1 Caro-Kann-Gruppe hat jetzt Vorstoß mit 4.Sf3, 4.Ld3, 4.h4, 4.Sc3 und 4.f4',()=>{const ids=LESSONS.filter(l=>l.group=='Caro-Kann (Schwarz)').map(l=>l.id);
+ for(const id of ['caro-vorstoss-schwarz','caro-bajonett','caro-vorstoss-plaene'])assert.ok(ids.includes(id),id);
+ const v=get('caro-vorstoss-schwarz');assert.ok(v.alt.some(a=>M(a.line[0])=='h4')&&v.alt.some(a=>M(a.line[0])=='Bd3'))});
