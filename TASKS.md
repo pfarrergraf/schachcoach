@@ -85,7 +85,7 @@ künftig Slawisch. Er ist im Caro-Kann gegen den Vorstoß 3.e5 schnell verloren 
 Häkchen hier). Nie App-Module. Kein Push.
 **Fertig heißt:** wie O2.
 
-- [ ] O3.1 Caro-Kann Vorstoß 3.e5 vertiefen: 3…Lf5 mit 4.Sf3/Short, 4.Sc3 e6 5.g4 (Bayonet), 4.h4, typische Fallen und Pläne (…c5, …Db6, …Se7-f5)
+- [x] O3.1 Caro-Kann Vorstoß 3.e5 vertiefen: 3…Lf5 mit 4.Sf3/Short, 4.Sc3 e6 5.g4 (Bayonet), 4.h4, typische Fallen und Pläne (…c5, …Db6, …Se7-f5)
 - [ ] O3.2 Caro-Kann: Abtausch, Panov 4.c4, Klassisch 4…Lf5, Zweispringer, Fantasy 3.f3 – je Hauptlinie und häufigste Falle
 - [ ] O3.3 London gegen frühes …c5 und …Db6 (b2-Angriff): alle sinnvollen Antworten, Fallen für beide Seiten
 - [ ] O3.4 Slawisch (Schwarz): Hauptlinie 4.Sc3 dxc4 bzw. 4…a6, Abtausch, Londoner gegen Slawisch, typische Fallen
