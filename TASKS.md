@@ -53,8 +53,8 @@ und Häkchen hier. Nie `app.js`, `board.js`, `style.css`, `index.html`, `explain
 **Fertig heißt:** `npm run precompute`, `npm test`, `npm run check` grün, keine neuen Hinweise außer an `gambit:true`.
 
 - [x] O2.1 Italienisch (Weiß): ruhige Linie gegen 3…Sf6 mit 4.d3 (häufigster GM-Zug), Fried Liver mit 8.Ld3 statt Le2 prüfen/umstellen
-- [ ] O2.2 Italienisch (Weiß): Antworten auf 3…h6 und auf Philidor (2…d6) inkl. Opernpartie-Falle; Petrow kurz
-- [ ] O2.3 London (Weiß): gegen 2…c5 (GM-Hauptzug) und 2…Lf5; falsche Netz-Falle (c4/Db3 gegen …Lf5) als Warnung
+- [x] O2.2 Italienisch (Weiß): Antworten auf 3…h6 und auf Philidor (2…d6) inkl. Opernpartie-Falle; Petrow kurz
+- [x] O2.3 London (Weiß): gegen 2…c5 (GM-Hauptzug) und 2…Lf5; falsche Netz-Falle (c4/Db3 gegen …Lf5) als Warnung
 - [ ] O2.4 Sizilianisch (Schwarz): gegen Alapin 2.c3 (…Sf6 und …d5), Smith-Morra, Grand Prix (f4), 2.d4 cxd4 3.Dxd4, Rossolimo
 - [ ] O2.5 Königsindisch (Schwarz): gegen London/Trompowsky/Colle-Aufbauten, Vier-Bauern-Angriff kurz
 - [ ] O2.6 Korrekturen aus `kommentare-fallen.md` (19 Zeilen) und Warnungen (z. B. Drachen 6…Sg4 Lb5+) in den Repertoire-Gruppen
