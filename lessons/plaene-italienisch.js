@@ -48,7 +48,7 @@ export const LESSONS = [
  ["Rad8","Der Turm stellt sich hinter den Bauern d6. Er wartet auf ...d5."],
  {m:"d4",q:"Springer g3 und Läufer c2 stehen. Welcher Bauernzug passt jetzt?",h:"Der Bauer, den c3 vorbereitet hat.",t:"Der Hebel im Zentrum. Jetzt droht d5, und Springer c6 und Läufer e6 stehen beide im Weg."},
  ["exd4","Er tauscht im Zentrum."],
- {m:"cxd4",q:"Womit nimmst du zurück?",h:"Mit dem Bauern. So hast du zwei Bauern in der Mitte.",t:"Du hast das Bauernzentrum d4 und e4. Wieder droht d5.",ok:{Nxd4:"Geht auch, aber dann ist dein Zentrum kleiner."}},
+ {m:"cxd4",q:"Womit nimmst du zurück?",h:"Mit dem Bauern. So hast du zwei Bauern in der Mitte.",t:"Du hast das Bauernzentrum d4 und e4. Wieder droht d5.",w:{Nxd4:["Schwächer. Dann bleibt dir nur der Bauer e4 in der Mitte, und Schwarz befreit sich sofort mit ...d5.","d5 e5 Ne4"]}},
  ["d5","Er stoppt deinen d-Bauern."],
  {m:"e5",q:"Sein Springer f6 deckt den König. Wie vertreibst du ihn?",h:"Ein Bauer mit Raumgewinn.",t:"Der Springer muss weg. Dein Bauer e5 nimmt ihm f6 für immer, und dein Königsflügel bekommt Raum."}],
  end:"Merke: d4 ist der Plan, aber erst mit Springer g3 und Läufer c2. Nach ...exd4 cxd4 und ...d5 rückt e5 vor. Danach greifen Springer, Läufer c2 und Dame den König an.",
