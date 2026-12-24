@@ -1,9 +1,11 @@
 // Regelbasierte Erklärungen, ganz ohne KI.
 import {Chess} from './chess.js';
 export const NAME={p:'Bauer',n:'Springer',b:'Läufer',r:'Turm',q:'Dame',k:'König'};
-const ART={p:'den Bauern',n:'den Springer',b:'den Läufer',r:'den Turm',q:'die Dame',k:'den König'},VAL={p:1,n:3,b:3,r:5,q:9,k:50};
+const NOM={p:'der Bauer',n:'der Springer',b:'der Läufer',r:'der Turm',q:'die Dame',k:'der König'},ART={p:'den Bauern',n:'den Springer',b:'den Läufer',r:'den Turm',q:'die Dame',k:'den König'},VAL={p:1,n:3,b:3,r:5,q:9,k:50};
 export const de=s=>s.replace(/O-O/g,'0-0').replace(/0-0-O/g,'0-0-0').replace(/=([NBRQ])/g,(_,p)=>'='+{N:'S',B:'L',R:'T',Q:'D'}[p]).replace(/(^|[\s.(])([NBRQ])(?=[a-h1-8]?x?[a-h][1-8])/g,(_,a,p)=>a+{N:'S',B:'L',R:'T',Q:'D'}[p]);
-export const speak=t=>t.replace(/0-0-0/g,'lange Rochade').replace(/0-0/g,'kurze Rochade').replace(/\.\.\./g,'').replace(/\b([SLTDK])([a-h1-8]?)(x?)([a-h][1-8])/g,(_,p,a,x,z)=>({S:'Springer',L:'Läufer',T:'Turm',D:'Dame',K:'König'}[p]+' '+a+(x?' schlägt ':' ')+z)).replace(/([a-h])x([a-h][1-8])/g,'$1 schlägt $2').replace(/=D/g,' wird Dame').replace(/\+/g,' Schach').replace(/#/g,' matt').replace(/([a-h])([1-8])/g,'$1 $2');
+const LET={a:'Ah',b:'Beh',c:'Zeh',d:'Deh',e:'Eh',f:'Eff',g:'Geh',h:'Ha'},ZIF=['','eins','zwei','drei','vier','fünf','sechs','sieben','acht'];
+// Schachnotation so ausschreiben, dass eine Sprachausgabe sie richtig liest
+export const speak=t=>t.replace(/\b\d+\.(\.\.)?(?=[SLTDKa-h0])/g,'').replace(/0-0-0/g,'lange Rochade').replace(/0-0/g,'kurze Rochade').replace(/\.\.\./g,'').replace(/\b([SLTDK])([a-h1-8]?)(x?)([a-h][1-8])/g,(_,p,a,x,z)=>({S:'Springer',L:'Läufer',T:'Turm',D:'Dame',K:'König'}[p]+(x?' schlägt ':' ')+z)).replace(/\b([a-h])x([a-h][1-8])/g,(_,a,z)=>LET[a]+' schlägt '+z).replace(/=D/g,' wird Dame').replace(/=S/g,' wird Springer').replace(/([1-8]|wird Dame|wird Springer)\+/g,'$1 Schach').replace(/#/g,' matt').replace(/ %/g,' Prozent').replace(/\b([a-h])([1-8])\b/g,(_,a,z)=>LET[a]+' '+ZIF[z]).replace(/(?<![\p{L}\d])([a-h])(?![\p{L}\d.])/gu,(_,a)=>LET[a]).replace(/\s+/g,' ').trim();
 export const mv=(c,u)=>c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
 export const line=(fen,ucis,n=4)=>{const c=new Chess(fen),o=[];for(const u of ucis.slice(0,n)){try{o.push(mv(c,u))}catch{break}}return o};
 const material=c=>{let s=0;for(const r of c.board())for(const p of r)if(p&&p.type!='k')s+=(p.color=='w'?1:-1)*VAL[p.type];return s};
@@ -14,14 +16,16 @@ export function gain(fen,ucis,cp=0){
  if(cp>8500){const n=Math.round((1e4-cp)/10);t=n<=1?`${san} ist matt`:`${san} führt zum Matt in ${n} Zügen`}
  else{
   const hit=[];for(const r of c.board())for(const p of r)if(p&&p.color!=side&&c.attackers(p.square,side).includes(f.to)&&(p.type=='k'||VAL[p.type]>VAL[f.piece]||!c.attackers(p.square,p.color).length))hit.push(p);
-  hit.sort((a,b)=>VAL[b.type]-VAL[a.type]);const real=hit.filter(p=>p.type!='p'),base=sg*material(new Chess(fen));let end=0;
+  hit.sort((a,b)=>'kqrbnp'.indexOf(a.type)-'kqrbnp'.indexOf(b.type));const real=hit.filter(p=>p.type!='p'),base=sg*material(new Chess(fen));let end=0;
   ms.forEach((m,i)=>{if(i%2&&!(ms[i+1]?.captured))end=sg*material(new Chess(m.after))-base});
   if(f.captured&&end>=VAL[f.captured]-.5)t=`${san} gewinnt ${ART[f.captured]}`;
-  else if(real.length>1)t=`${san} ist eine Gabel: ${real.slice(0,3).map(p=>ART[p.type]).join(' und ')} ${real.length>1?'sind gleichzeitig angegriffen':''}`.trim();
+  else if(real.length>1)t=`${san} ist eine Gabel: ${real.slice(0,3).map(p=>NOM[p.type]).join(' und ')} ${real.length>1?'sind gleichzeitig angegriffen':''}`.trim();
   else if(end>=1)t=end==1?`${san} gewinnt einen Bauern`:`${san} gewinnt Material im Wert von etwa ${end} Bauern`;
   else if(c.isCheck())t=`${san} gibt Schach und übernimmt die Initiative`;
   else if(real.length)t=`${san} greift ${ART[real[0].type]} an`;
-  else t=`${san} ist jetzt stark`}
+  else if(f.captured&&cp>=60)t=`${san} schlägt ${ART[f.captured]} und steht danach besser`;
+  else if(hit.length)t=`${san} greift ${ART.p} an`;
+  else t=`${san} ${cp>=150?'bringt klaren Vorteil':'ist hier der stärkste Zug'}`}
  return{text:t,moves:ms}}
 // Allgemeine Eröffnungsregeln, geprüft nach einem Zug in der eigenen Partie
 export function principle(h,side){const my=h.filter(m=>m.color==side),n=my.length,l=my[n-1];if(!l||n>12)return'';
