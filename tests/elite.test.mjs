@@ -16,7 +16,8 @@ test('Großmeister: Schlüssel stimmen mit chess.js überein (Stichprobe, inkl. 
 test('Großmeister: vom Start aus erreichbar, häufige Folgestellungen vorhanden',{skip},()=>{let seen=0;const done=new Set();
  const walk=(c,d)=>{const k=k4(c),e=E[k];if(!e||d>19||done.has(k))return;done.add(k);seen++;for(const m of e[1]){const x=new Chess(c.fen());x.move(m[0]);if(d<10&&e[0]*m[1]>=2000)assert.ok(E[k4(x)],'Folgestellung fehlt nach '+m[0]+' in '+k);if(m[1]>=0.1)walk(x,d+1)}};
  walk(new Chess(),0);assert.ok(seen>1000,'zu wenige Stellungen erreicht: '+seen);const s=E[k4(new Chess())];assert.ok(s[0]>10000,'Grundstellung n='+s[0]);assert.ok(s[2]&&s[2].length,'Carlsen fehlt in der Grundstellung')});
+const SELTEN=new Set(['englund-nebenwege','caro-nebenwege']); // Zweitrunden, die nie ein Großmeister spielte (1.d4 e5 2.dxe5 Lc5 oder f6, 1.e4 c6 2.Lc4 d5): die App zeigt dort keine Großmeister-Zeile
 test('Großmeister: Lektionsstellungen sind abgedeckt',{skip},()=>{let alle=0,da=0,tief=0;
  for(const L of LESSONS)for(const P of [{line:L.line,at:0},...[].concat(L.alt||[])]){const c=new Chess();L.line.slice(0,P.at).forEach(x=>c.move(M(x)));let ply=P.at;
-  for(const x of P.line){if(ply<20){alle++;if(E[k4(c)])da++;else if(ply<5)tief++}c.move(M(x));ply++}}
+  for(const x of P.line){if(ply<20){alle++;if(E[k4(c)])da++;else if(ply<5&&!SELTEN.has(L.id))tief++}c.move(M(x));ply++}}
  assert.equal(tief,0,'Lektionsstellung in den ersten 5 Halbzügen fehlt');assert.ok(da/alle>0.6,'nur '+da+' von '+alle+' Lektionsstellungen')});
