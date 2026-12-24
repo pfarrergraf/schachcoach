@@ -27,3 +27,12 @@ test('O2.2 Opernpartie: Db3 als Falle, Morphys Partie endet matt, Runden gewinne
 test('O2.2 Russisch kurz: Sc3, verschiedene Rochaden, Runde gegen 3...De7',()=>{const L=get('petrov-main');assert.equal(L.side,'w');assert.equal(L.group,'Gegen Seltenes (Weiß)');
  const c=play(L),h=c.history();assert.equal(h[4],'Nxe5');assert.equal(h[8],'Nc3');assert.ok(h.includes('O-O-O')&&h.includes('O-O'));
  const a=[].concat(L.alt)[0];assert.equal(M(a.line[0]),'Qe7');const z=a.line.find(x=>x.m=='Be2');assert.ok(z.w.Qe2);play(L,a.line,a.at)});
+test('O2.3 London gegen 2...c5: exd4-Struktur, Dxd4 als Fehler, Db3 gegen b7, zwei Runden',()=>{const L=get('london-c5');assert.equal(L.side,'w');assert.equal(L.group,'Londoner System (Weiß)');
+ const h=play(L).history();assert.equal(h[3],'c5');assert.equal(h[5],'cxd4');assert.equal(h[6],'exd4');assert.ok(h.includes('Qb3')&&h.includes('Rfe1'));assert.ok(h.length/2>=10);
+ assert.ok(L.line.find(x=>x.m=='exd4').w.Qxd4,'Dxd4 wird widerlegt');for(const a of L.alt)play(L,a.line,a.at);
+ assert.ok(L.alt.some(a=>M(a.line[0])=='Bf5'&&a.line.some(x=>x.m=='Qb3')),'Db3 gegen ...Lf5');assert.ok(L.alt.some(a=>M(a.line[0])=='e6'))});
+test('O2.3 London gegen 2...Lf5: c4, Netz-Falle 4.Db3 als Warnung, Db3 erst nach ...c6, Runden spielbar',()=>{const L=get('london-lf5');assert.equal(L.side,'w');assert.equal(L.group,'Londoner System (Weiß)');
+ const h=play(L).history();assert.equal(h[3],'Bf5');assert.equal(h[4],'c4');assert.ok(h.indexOf('Qb3')>h.indexOf('c6'),'Db3 erst nach ...c6');assert.ok(h.length/2>=10);
+ const z=L.line.find(x=>x.m=='Nc3');assert.match(z.q,/Falle/);assert.equal(z.w.Qb3[1],'Nc6 Qxb7 Nxd4');
+ for(const a of L.alt)play(L,a.line,a.at);const r=L.alt.find(a=>M(a.line[0])=='Bxc5'),c=play(L,r.line,r.at);assert.ok(mat(c,'w')-mat(c,'b')>=1,'Figur gegen zwei Bauern');
+ assert.ok(L.alt.some(a=>M(a.line[0])=='Bb4'&&a.line.some(x=>x.m=='Qa4+')));assert.ok(L.alt.some(a=>M(a.line[0])=='dxc4'))});
