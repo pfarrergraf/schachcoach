@@ -1,0 +1,214 @@
+// Lehr-Systematik: Karten, Planer, Musterblitz, Ernstfall, Messgrößen, Migration. Reine Logik, kein DOM.
+// Alle Zeiten kommen als Parameter (`jetzt` in ms), Zufall als `rng`; so ist alles in Node testbar. Beschreibung: docs/lernen.md
+import {Chess} from './chess.js';
+export const DAY=864e5;
+export const KEY='schachcoach-lernen';
+const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;
+const epd=f=>f.split(' ').slice(0,4).join(' ');
+const uci=u=>({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
+export const tag=(t=Date.now())=>Math.floor((t-new Date(t).getTimezoneOffset()*6e4)/DAY);
+const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const rnd=(r,a)=>a[Math.floor(r()*a.length)];
+// Stellschrauben an einer Stelle. Dauer in Sekunden (Startwerte geschätzt, werden aus Messwerten ersetzt).
+export const P={retention:.9,maxS:180,leiter:[1,3,7,21,60],reserve:.08,
+ prior:{zug:10,fehler:35,taktik:40,sicher:8,endspiel:120,blitz:90,lektionszug:15,lektionbasis:30},
+ zeit:{zug:[2,8],fehler:[8,45],sicher:[3,12],endspiel:[0,1e9]},   // [leicht unter, schwer über] Sekunden
+ limits:[10,7,5],logMax:1200,seenMax:3000,
+ uhren:{'3+2':[3,2],'5+3':[5,3],'10+5':[10,5],'15+10':[15,10]}};
+export const FOKUS_BENJAMIN=['Italienisch und Evans-Gambit (Weiß)','Londoner System (Weiß)','Sizilianisch','Königsindisch (Schwarz)'];
+export const imFokus=(gruppe,fokus)=>!fokus||fokus.some(f=>(gruppe||'').startsWith(f));
+const ART={main:'Hauptvariante',set:'Falle stellen',avoid:'Falle meiden'};
+const LEITER_TYP=new Set(['taktik','sicher']);   // Übungskarten: nur Verpatztes wandert in den Stapel (Specht)
+
+// ---------- 1. Karten
+export const zugId=(fen,san)=>'z|'+epd(fen)+'|'+san;
+// Eine Karte je (Stellung, Sollzug). Dieselbe Stellung mit anderem Sollzug in anderer Lektion = eigene Karte mit `andere`.
+export function zugKarten(lessons){const K=new Map,pos=new Map;
+ for(const L of lessons){const parts=[{line:L.line,at:0,n:'haupt'},...[].concat(L.alt||[]).map((a,i)=>({...a,n:'alt'+(i+1)}))];
+  for(const Pt of parts){const c=new Chess,F=[c.fen()],S=[];L.line.slice(0,Pt.at).forEach(x=>{S.push(c.move(M(x)).san);F.push(c.fen())});
+   for(const x of Pt.line){const mine=typeof x=='object'&&!Array.isArray(x);
+    if(mine){const fen=c.fen(),n=S.length,m=c.move(x.m),id=zugId(fen,m.san);let k=K.get(id);
+     if(!k){k={id,typ:'zug',fen,epd:epd(fen),soll:m.san,lan:m.lan,seite:L.side,ok:{},w:{},ziel:[],vor:n>=2?{fen:F[n-2],zuege:S.slice(n-2)}:null};K.set(id,k);(pos.get(k.epd)||pos.set(k.epd,[]).get(k.epd)).push(k)}
+     Object.assign(k.ok,x.ok);for(const [s,w] of Object.entries(x.w||{}))k.w[s]=w;
+     if(!k.ziel.some(z=>z.l==L.id))k.ziel.push({l:L.id,art:L.kind,titel:L.title,gruppe:L.group,runde:Pt.n,nr:Math.ceil((n+1)/2)});
+     S.push(m.san);F.push(c.fen())}
+    else{const m=c.move(M(x));S.push(m.san);F.push(c.fen())}}}}
+ for(const a of pos.values())if(a.length>1)for(const k of a){k.mehrdeutig=true;k.andere=a.filter(o=>o!==k).map(o=>({soll:o.soll,ziel:o.ziel}))}
+ for(const k of K.values())k.gruppe=k.ziel[0].gruppe;
+ return [...K.values()]}
+export const zielText=k=>{const t=z=>`${z.titel} (${ART[z.art]||z.art})`;return k.mehrdeutig?`Ziel: ${k.ziel.map(t).join(' und ')}. In anderen Lektionen ist hier ${k.andere.map(o=>o.soll).join(' oder ')} das Ziel.`:`Ziel: ${k.ziel.map(t).join(' und ')}`};
+// Antwort auf eine Zugkarte: richtig | ok (eigene Alternative oder Buchzug) | andereLinie (Sollzug einer anderen Lektion) | falsch
+export function bewerte(k,san,{book}={}){const mate=s=>s.endsWith('#');
+ if(san==k.soll||mate(k.soll)&&mate(san))return{urteil:'richtig'};
+ if(k.ok[san])return{urteil:'ok',text:k.ok[san]};
+ const a=(k.andere||[]).find(o=>o.soll==san);if(a)return{urteil:'andereLinie',ziel:a.ziel};
+ if(k.w[san])return{urteil:'falsch',text:k.w[san][0],folge:k.w[san][1]};
+ const v=book?.[k.epd];if(v?.[san]){const b=Math.max(...Object.values(v).map(q=>q[0]));if(b-v[san][0]<=45)return{urteil:'ok'}}
+ return{urteil:'falsch'}}
+export function taktikKarten(puzzles){return puzzles.map(([pid,fen,ms,rating,th])=>({id:'t|'+pid,typ:'taktik',pid,fen,zuege:ms.split(' '),rating,themen:th,seite:fen.split(' ')[1]=='w'?'b':'w'}))}
+// „Sicher oder Falle?“. Falle: erster Zug einer Lichess-Aufgabe (echter Fehlzug). Sicher: Aufgabenlösung, Buch- und Partienzüge mit kleinem Verlust.
+export function sicherKarten({puzzles=[],book=null,human=null}={}){const o=[],seen=new Set;
+ for(const [pid,fen,ms,rating,th] of puzzles){const u=ms.split(' ');if(u.length<2)continue;const w=fen.split(' ')[1];
+  o.push({id:'s|f|'+pid,typ:'sicher',urteil:'falle',quelle:'aufgabe',fen0:fen,pre:null,uci:u[0],wider:u[1],rating,themen:th,seite:w});
+  o.push({id:'s|l|'+pid,typ:'sicher',urteil:'sicher',quelle:'loesung',fen0:fen,pre:u[0],uci:u[1],rating,themen:th,seite:w=='w'?'b':'w'})}
+ const add=(q,e,san,cp,best)=>{const id=e+'|'+san;if(seen.has(id))return;seen.add(id);o.push({id:'s|'+q[0]+'|'+id,typ:'sicher',urteil:'sicher',quelle:q,fen:e+' 0 1',epd:e,san,verlust:best-cp,seite:e.split(' ')[1]})};
+ for(const [e,v] of Object.entries(book||{})){const l=Object.entries(v).sort((a,b)=>b[1][0]-a[1][0]),b=l[0]?.[1][0];if(b==null||Math.abs(b)>250)continue;l.filter(x=>b-x[1][0]<=30).slice(0,2).forEach(([s,q])=>add('buch',e,s,q[0],b))}
+ for(const [e,h] of Object.entries(human||{})){if(h[0]<150)continue;const l=h[1].filter(m=>m[2]!=null),b=Math.max(...l.map(m=>m[2]));if(!l.length||Math.abs(b)>250)continue;l.filter(m=>m[1]>=.06&&b-m[2]<=30).forEach(m=>add('partien',e,m[0],m[2],b))}
+ return o}
+// Stellung und SAN einer Sicher-Karte auflösen (erst bei Bedarf, spart Startzeit)
+export function stellung(k){if(k.typ!='sicher'||k.san)return k;const c=new Chess(k.fen0);if(k.pre)c.move(uci(k.pre));k.fen=c.fen();k.san=c.move(uci(k.uci)).san;if(k.wider)k.widerSan=c.move(uci(k.wider)).san;return k}
+export const endspielKarten=E=>E.map(e=>({id:'e|'+e.id,typ:'endspiel',eid:e.id,fen:e.fen,ziel:e.ziel,titel:e.titel,seite:e.fen.split(' ')[1]}));
+export const fehlerKarte=(fen,san)=>({id:'f|'+epd(fen),typ:'fehler',fen,san,seite:fen.split(' ')[1]});
+
+export function katalog({lessons=[],pfad=null,puzzles=[],book=null,human=null,endspiele=[]}={}){
+ const karten=new Map,nach={zug:[],taktik:[],sicher:[],endspiel:[]},lek=new Map;
+ for(const k of [...zugKarten(lessons),...taktikKarten(puzzles),...sicherKarten({puzzles,book,human}),...endspielKarten(endspiele)]){karten.set(k.id,k);nach[k.typ].push(k)}
+ for(const k of nach.zug)for(const z of k.ziel)(lek.get(z.l)||lek.set(z.l,[]).get(z.l)).push(k);
+ const wertung=[...nach.taktik].sort((a,b)=>a.rating-b.rating);
+ return{karten,nach,lek,wertung,lessons,pfad:pfad||lessons,
+  zaehle(){const z={};for(const t in nach)z[t]=nach[t].length;z.falle=nach.sicher.filter(k=>k.urteil=='falle').length;z.sicherAusLoesung=nach.sicher.filter(k=>k.quelle=='loesung').length;z.sicherAusBuch=nach.sicher.filter(k=>k.quelle=='buch').length;z.sicherAusPartien=nach.sicher.filter(k=>k.quelle=='partien').length;z.mehrdeutig=nach.zug.filter(k=>k.mehrdeutig).length;z.positionen=new Set(nach.zug.map(k=>k.epd)).size;return z}}}
+export const karteAus=(kat,stand,id)=>kat.karten.get(id)||(stand.karten[id]?.fen?{id,typ:stand.karten[id].typ,fen:stand.karten[id].fen,san:stand.karten[id].san,seite:stand.karten[id].fen.split(' ')[1]}:null);
+
+// ---------- Spielstand
+export const neuerStand=()=>({v:1,karten:{},lek:{},g:[],tg:{},log:[],pt:[],dz:{},tempo:{z:null,limit:P.limits[0],runden:[],zuletzt:[]},th:{},r:null,neuStopp:false,alt:{}});
+export const laden=(st=globalThis.localStorage)=>{try{const s=JSON.parse(st.getItem(KEY));return s?.v==1?s:null}catch{return null}};
+export const speichern=(stand,st=globalThis.localStorage)=>{stand.g=stand.g.slice(-P.seenMax);stand.log=stand.log.slice(-P.logMax);stand.pt=stand.pt.slice(-100);stand.tempo.zuletzt=stand.tempo.zuletzt.slice(-300);stand.tempo.runden=stand.tempo.runden.slice(-60);
+ const keep=tag()-120;for(const d in stand.tg)if(+d<keep)delete stand.tg[d];try{st.setItem(KEY,JSON.stringify(stand))}catch{}};
+
+// ---------- Ereignisprotokoll und Messgrößen
+// k: 'a' Antwort {y typ, o 0/1, s Sekunden}, 'b' Blitzrunde, 'p' Partie. Tageswerte bleiben 120 Tage, Rohereignisse die letzten 1200.
+export function log(stand,ev){const e={t:Date.now(),...ev};stand.log.push(e);if(stand.log.length>P.logMax*1.25)stand.log=stand.log.slice(-P.logMax);
+ if(e.k=='a'){const d=stand.tg[tag(e.t)]??={},q=d[e.y]??=[0,0,0];q[0]++;q[1]+=e.o;q[2]+=e.s||0}return e}
+export function trefferquote(stand,{typ,tage=30,jetzt=Date.now()}={}){let n=0,ok=0,s=0;const von=tag(jetzt)-tage+1;for(const [d,v] of Object.entries(stand.tg))if(+d>=von&&v[typ]){n+=v[typ][0];ok+=v[typ][1];s+=v[typ][2]}return{n,ok,quote:n?ok/n:null,mittelSek:n?s/n:null}}
+export const behaltensquote=(stand,{n=100}={})=>{const a=stand.log.filter(e=>e.k=='a'&&e.y=='zug').slice(-n);return a.length?{n:a.length,quote:a.reduce((x,e)=>x+e.o,0)/a.length}:{n:0,quote:null}};
+export function einstellerProPartie(stand,{letzte=10,uhr=null}={}){const a=stand.pt.filter(p=>!uhr||p.uhr==uhr).slice(-letzte);return a.length?{n:a.length,pro:a.reduce((x,p)=>x+p.einst,0)/a.length}:{n:0,pro:null}}
+export const tempoZahl=stand=>({zahl:stand.tempo.z,limit:stand.tempo.limit,medianSek:stand.tempo.runden.at(-1)?.med??null,runden:stand.tempo.runden.length});
+export const zeitBisZug20=(stand,{letzte=10}={})=>{const a=stand.pt.slice(-letzte).map(p=>p.z20).filter(x=>x!=null);return{n:a.length,sek:med(a)}};
+export function bericht(stand,jetzt=Date.now()){const q=t=>trefferquote(stand,{typ:t,jetzt}),w=Object.values(stand.karten).reduce((a,c)=>(a.w+=c.w||0,a.f+=c.wf||0,a),{w:0,f:0});
+ return{einsteller:einstellerProPartie(stand),tempo:tempoZahl(stand),zug20:zeitBisZug20(stand),behalten:behaltensquote(stand),
+  quote:{zug:q('zug'),fehler:q('fehler'),taktik:q('taktik'),sicher:q('sicher'),endspiel:q('endspiel')},specht:{wiedersehen:w.w,fehlerfrei:w.f,quote:w.w?w.f/w.w:null},karten:Object.keys(stand.karten).length}}
+
+// ---------- Dauer je Kartentyp aus Messwerten (gleitend gemischt mit dem Startwert, Gewicht 5)
+export const dauer=(stand,typ)=>{const d=stand.dz[typ],p=P.prior[typ];return d?(d[1]+5*p)/(d[0]+5):p};
+function messeDauer(stand,typ,sek){if(!(sek>0&&sek<600))return;const d=stand.dz[typ]??=[0,0];d[0]++;d[1]+=sek;if(d[0]>200){d[0]*=.5;d[1]*=.5}}
+
+// ---------- 2. Zeitplan: FSRS-artig. s = Stabilität (Tage bis Behalten auf 90 % fällt), d = Schwierigkeit 1..10
+// Behalten nach t Tagen: R=1/(1+t/(9s)). Note 1 falsch, 2 schwer (Tipp oder langsam), 3 gut, 4 leicht.
+export const behalten=(t,s)=>1/(1+t/(9*s));
+export const abstand=(s,r=P.retention)=>Math.max(1,Math.round(9*s*(1/r-1)));
+export function note(stand,typ,{ok,tipp=false,sek=0}){if(!ok)return 1;if(tipp)return 2;
+ if(typ=='taktik'){const m=med(stand.log.filter(e=>e.k=='a'&&e.y=='taktik'&&e.o).map(e=>e.s))||40;return sek>2*m?2:sek<.5*m?4:3}
+ const[l,h]=P.zeit[typ]||[0,1e9];return sek>h?2:sek<l&&sek>0?4:3}
+function lerne(c,g,heute){const neu=!c.s;
+ if(neu){c.s=[.4,.8,1,3][g-1];c.d=5+(g==1?1:0);c.n=0;c.x=0}
+ else{const r=behalten(Math.max(0,heute-c.l),c.s);
+  if(g==1){c.s=Math.max(.3,Math.min(c.s,2*c.d**-.13*((c.s+1)**.3-1)*Math.exp(.3*(1-r))));c.x++}
+  else c.s=Math.min(P.maxS,Math.max(c.s*1.05,c.s*(1+(g==2?.6:g==4?1.3:1)*5*(11-c.d)*c.s**-.2*(Math.exp(1.1*(1-r))-1))));
+  c.d=Math.min(10,Math.max(1,c.d+[1,.4,-.1,-.5][g-1]))}
+ c.n++;c.l=heute;c.f=heute+(g==1?1:abstand(c.s));delete c.fertig;return c}
+function stapel(c,g,heute,sek){const neu=!c.n;if(neu){c.n=0;c.x=0;c.w=0;c.wf=0;c.st=0;c.t1=sek}else{c.w=(c.w||0)+1;if(g>=3)c.wf=(c.wf||0)+1;c.tl=sek}
+ c.n++;c.l=heute;if(g>=3&&!neu){c.st++;if(c.st>=P.leiter.length){c.fertig=true;c.f=1e9;return c}}else if(g<3){c.st=0;c.x++}
+ c.f=heute+P.leiter[c.st];return c}
+// Antwort verbuchen. karte = Katalogkarte oder Fehlerkarte. Rückgabe: {note, sofort, ende, faellig}. `sofort`: gleich noch einmal fragen, `ende`: am Ende der Einheit noch einmal.
+export function antwort(stand,karte,{ok,tipp=false,sek=0,jetzt=Date.now(),note:n=null}={}){const heute=tag(jetzt),typ=karte.typ,g=n??note(stand,typ,{ok,tipp,sek});
+ log(stand,{t:jetzt,k:'a',y:typ,o:ok&&g>=2?1:0,s:Math.round(sek*10)/10});messeDauer(stand,typ,sek);
+ let c=stand.karten[karte.id];
+ if(LEITER_TYP.has(typ)){stand.g.push(karte.id);if(!c&&g>=3)return{note:g,sofort:false,ende:false,faellig:null};c??=stand.karten[karte.id]={typ};stapel(c,g,heute,sek)}
+ else{c??=stand.karten[karte.id]={typ};if(typ=='fehler'||typ=='endspiel'&&karte.fen){c.fen??=karte.fen;c.san??=karte.san}lerne(c,g,heute)}
+ if(typ=='zug'){const b=behaltensquote(stand);if(b.n>=30){if(b.quote<.8)stand.neuStopp=true;else if(b.quote>.85)stand.neuStopp=false}}
+ const lt=LEITER_TYP.has(typ);return{note:g,sofort:g==1&&!lt,ende:g==1&&!lt,faellig:c.f}}
+// Lektion beendet (erstes Lernen oder Ansehen): alle ihre Zugkarten bekommen einen Zeitplan. fehler = Karten-IDs falscher Züge oder Anzahl.
+export function lektionFertig(stand,kat,lid,{fehler=[],sek=0,jetzt=Date.now()}={}){const heute=tag(jetzt),ks=kat.lek.get(lid)||[],bad=Array.isArray(fehler)?new Set(fehler):null,anz=bad?bad.size:fehler;
+ for(const k of ks){const g=bad?bad.has(k.id)?1:3:anz>1?2:3,c=stand.karten[k.id];if(c?.s&&g>=3){lerne(c,3,heute)}else if(c?.s&&g<3){lerne(c,g,heute)}else{stand.karten[k.id]={typ:'zug'};lerne(stand.karten[k.id],g,heute)}}
+ stand.lek[lid]={n:(stand.lek[lid]?.n||0)+1,t:heute};if(sek&&ks.length){messeDauer(stand,'lektionszug',sek/ks.length)}
+ log(stand,{t:jetzt,k:'l',l:lid,e:anz});return ks.length}
+
+// ---------- Planer
+// Reihenfolge mischen: aufeinanderfolgende Karten sollen aus anderer Eröffnung, anderer Farbe, anderer Art kommen.
+export function mische(items,rng=Math.random){const pool=[...items],o=[];let p=null;
+ while(pool.length){let b=0,bs=-1e9;for(let i=0;i<Math.min(pool.length,30);i++){const x=pool[i];const s=(p?(x.gruppe&&x.gruppe!=p.gruppe?2:0)+(x.seite!=p.seite?1:0)+(x.typ!=p.typ?1:0):0)-i*.05+rng()*.1;if(s>bs){bs=s;b=i}}
+  p=pool.splice(b,1)[0];o.push(p)}
+ return o}
+const einstellerHoch=stand=>{const e=einstellerProPartie(stand);return e.n>=3&&e.pro>1.5};
+function ziehe(kat,stand,gesehen,{typ,n,rng,r}){const o=[];if(n<=0)return o;
+ if(typ=='taktik'){const W=kat.wertung;if(!W.length)return o;const schwach=Object.entries(stand.th||{}).filter(([,v])=>v[1]>=5).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).slice(0,4).map(v=>v[0]);
+  for(let i=0;i<n;i++){const aim=r-60+rng()*120,t=schwach.length&&rng()<.45?rnd(rng,schwach):null;let pick=null;
+   for(const span of [80,160,300,700,3e3]){const l=bandW(W,aim-span,aim+span).filter(k=>!gesehen.has(k.id)&&!o.includes(k)&&(!t||k.themen.split(' ').includes(t)));if(l.length){pick=rnd(rng,l);break}}
+   if(pick)o.push(pick)}return o}
+ const A=kat.nach.sicher;if(!A.length)return o;
+ const F=A.filter(k=>k.urteil=='falle'),Sl=A.filter(k=>k.quelle=='loesung'),Sb=A.filter(k=>k.quelle=='buch'||k.quelle=='partien');
+ for(let i=0,t=0;i<n&&t<n*20;t++){const x=i%2==0?rnd(rng,F):rng()<.5?rnd(rng,Sl):rnd(rng,Sb);if(gesehen.has(x.id)||o.includes(x))continue;o.push(x);i++}
+ return rng()<.5?o:o.reverse()}
+function bandW(W,lo,hi){let a=0,b=W.length;while(a<b){const m=(a+b)>>1;W[m].rating<lo?a=m+1:b=m}const s=a;b=W.length;while(a<b){const m=(a+b)>>1;W[m].rating<=hi?a=m+1:b=m}return W.slice(s,a)}
+export function plane(stand,kat,{minuten=15,jetzt=Date.now(),fokus=null,rng=Math.random,blitz,taktikzahl}={}){
+ const heute=tag(jetzt),B=minuten*60,r=taktikzahl??stand.r??1400,D=t=>dauer(stand,t),bl=(blitz??minuten>=10)?D('blitz'):0,nutz=(B-bl)*(1-P.reserve);
+ const f=[];for(const [id,c] of Object.entries(stand.karten)){if(c.fertig||c.f>heute)continue;const k=karteAus(kat,stand,id);if(!k)continue;if(k.typ=='zug'&&!imFokus(k.gruppe,fokus))continue;f.push({id,typ:k.typ,gruppe:k.gruppe||'',seite:k.seite,art:'faellig',sek:0,pr:c.s?behalten(heute-c.l,c.s):.5-Math.min(.4,(heute-c.f)*.01)})}
+ for(const x of f)x.sek=D(x.typ)*(LEITER_TYP.has(x.typ)?1:1+(1-x.pr)*1.6);   // erwartete Zeit samt sofortiger und abschließender Wiederholung bei Fehlern
+ f.sort((a,b)=>a.pr-b.pr);const nimm=[],spaet=[];let fs=0,fall=0,ls=0,lall=0;   // Übungsstapel (Specht) zuerst höchstens 25 % der Einheit, damit er Zugkarten nicht verdrängt
+ for(const x of f){const l=LEITER_TYP.has(x.typ);if(l)lall+=x.sek;else fall+=x.sek;if(l&&ls+x.sek>nutz*.25){spaet.push(x);continue}if(fs+x.sek>nutz)continue;nimm.push(x);fs+=x.sek;if(l)ls+=x.sek}
+ const sum={};for(const x of nimm)sum[x.typ]=(sum[x.typ]||0)+1;
+ fall+=Math.min(lall,nutz*.25);const neuOk=fall<=(B-bl)/2&&!stand.neuStopp;let rest=nutz-fs;const neu=[];
+ if(neuOk){const gel=stand.lek,max=minuten>=30?2:1;for(const L of kat.pfad){if(neu.length>=max)break;if(gel[L.id]||!imFokus(L.group,fokus))continue;const ks=(kat.lek.get(L.id)||[]).filter(k=>!stand.karten[k.id]),ld=dauer(stand,'lektionbasis')+ks.length*dauer(stand,'lektionszug');if(ld<=rest){neu.push({id:'l|'+L.id,typ:'lektion',art:'neu',lektion:L.id,gruppe:L.group,seite:L.side,sek:ld,karten:ks.length});rest-=ld}else break}}
+ for(const x of spaet)if(x.sek<=rest){nimm.push(x);rest-=x.sek}   // übrige Zeit gehört erst dem Stapel (Rückstand), dann neuen Übungen
+ const gesehen=new Set(stand.g),ue=[],sh=einstellerHoch(stand)?.65:.45;
+ if(rest>0){const ns=Math.floor(rest*sh/D('sicher')),nt=Math.floor(rest*(1-sh)/D('taktik'));
+  for(const k of ziehe(kat,stand,gesehen,{typ:'sicher',n:ns,rng}))ue.push({id:k.id,typ:'sicher',art:'uebung',seite:k.seite,gruppe:'',sek:D('sicher')});
+  for(const k of ziehe(kat,stand,gesehen,{typ:'taktik',n:nt,rng,r}))ue.push({id:k.id,typ:'taktik',art:'uebung',seite:k.seite,gruppe:'',sek:D('taktik')})}
+ const items=[...(bl?[{id:'blitz',typ:'blitz',art:'blitz',gruppe:'',sek:bl}]:[]),...mische(nimm,rng),...neu,...mische(ue,rng)];
+ return{items,budget:B,minuten:Math.round(items.reduce((a,x)=>a+x.sek,0)/6)/10,faellig:{n:f.length,sek:Math.round(fall),nach:sum,gewaehlt:nimm.length,zurueck:f.length-nimm.length},neuErlaubt:neuOk,neuStopp:!!stand.neuStopp,
+  text:f.length?`Heute fällig: ${[['zug','Züge'],['fehler','Fehler'],['taktik','Aufgaben'],['sicher','Sicher-Karten'],['endspiel','Endspiele']].map(([t,n])=>sum[t]?`${sum[t]} ${n}`:'').filter(Boolean).join(', ')||'nichts'}, etwa ${Math.max(1,Math.round(fs/60))} Minuten.${f.length>nimm.length?` ${f.length-nimm.length} weitere warten.`:''}`:'Nichts fällig.'}}
+// Ablauf einer Einheit: weiter() liefert die nächste Karte, antwort() verbucht und legt Fehlzüge ans Ende (einmal).
+// Ist die Zeit der Einheit aufgebraucht (gemessen aus den gemeldeten Sekunden), entfallen die restlichen Übungen; Fälliges bleibt.
+// Blitz und Lektion melden ihre Dauer mit zugabe(sek).
+export function sitzung(stand,kat,plan,{jetzt=()=>Date.now()}={}){const q=[...plan.items],ende=[];let cur=null,t=0;
+ return{get rest(){return q.length+ende.length},get gebraucht(){return t},zugabe(sek){t+=sek},
+  weiter(){if(!q.length&&ende.length)q.push(...ende.splice(0));do{cur=q.shift()||null}while(cur&&cur.art=='uebung'&&t>=plan.budget);return cur},
+  antwort(item,res){const k=karteAus(kat,stand,item.id);if(!k)return null;t+=res.sek||0;const a=antwort(stand,k,{jetzt:jetzt(),...res});if(a.ende&&!item.nochmal)ende.push({...item,nochmal:true});return a}}}
+
+// ---------- 3. Musterblitz
+export function blitzRunde(stand,kat,{rng=Math.random,r,n=10}={}){const T=stand.tempo,z=T.z??Math.max(900,(r??stand.r??1400)-500),W=kat.wertung,used=new Set(T.zuletzt);let l=[];
+ for(const span of [100,200,400,1e3]){l=bandW(W,z-span,z+span).filter(k=>!used.has(k.id));if(l.length>=n*3)break}
+ const a=[];while(a.length<n&&l.length){const i=Math.floor(rng()*l.length);a.push(l.splice(i,1)[0])}
+ return{limit:T.limit,n:a.length,aufgaben:a,zahl:z}}
+// antworten: [{id, ok (erster Zug richtig), sek}]. Zu spät zählt als falsch und wandert in den Specht-Stapel.
+export function blitzErgebnis(stand,runde,antworten,{jetzt=Date.now()}={}){const T=stand.tempo,L=runde.limit;let z=runde.zahl,tr=0;const zeiten=[];
+ for(const a of antworten){const k=runde.aufgaben.find(x=>x.id==a.id),ok=a.ok&&a.sek<=L;if(ok){tr++;zeiten.push(a.sek)}
+  const e=1/(1+10**((k.rating-z)/400));z+=16*((ok?1:0)-e);antwort(stand,k,{ok,sek:a.sek,jetzt,note:ok?3:1});T.zuletzt.push(k.id)}
+ const q=antworten.length?tr/antworten.length:0,m=med(zeiten);let lim=L;const i=P.limits.indexOf(L);
+ if(q>=.9&&i<P.limits.length-1)lim=P.limits[i+1];else if(q<.7&&i>0)lim=P.limits[i-1];
+ T.z=Math.round(z);T.limit=lim;T.runden.push({t:jetzt,q,med:m,limit:L,z:T.z});messeDauer(stand,'blitz',antworten.reduce((a,x)=>a+Math.min(x.sek,L),0)+20);
+ log(stand,{t:jetzt,k:'b',q,m,l:L,z:T.z});
+ return{treffer:tr,n:antworten.length,quote:q,medianSek:m,zahl:T.z,limitAlt:L,limitNeu:lim,text:lim<L?`${Math.round(q*100)} % richtig. Ab jetzt ${lim} Sekunden.`:lim>L?`Nur ${Math.round(q*100)} % richtig. Wieder ${lim} Sekunden.`:q>=.9?`Stark, ${Math.round(q*100)} % richtig.`:`${Math.round(q*100)} % richtig. Erst ab 90 % wird die Zeit kürzer.`}}
+
+// ---------- 4. Ernstfall-Partie: Uhr und Auswertung
+export const uhrNamen=Object.keys(P.uhren);
+export function neueUhr(name='5+3'){const[m,i]=P.uhren[name];return{name,rest:{w:m*6e4,b:m*6e4},inc:i*1e3,am:'w',seit:null,zuege:{w:0,b:0}}}
+export const uhrStart=(u,jetzt)=>{u.seit=jetzt;return u};
+// Spieler am Zug hat gezogen: Zeit abziehen, Zuschlag, Uhr wechseln. Vor dem ersten eigenen Zug läuft keine Zeit.
+export function uhrZug(u,jetzt){const f=u.am,v=u.zuege[f]==0||u.seit==null?0:jetzt-u.seit;u.rest[f]=Math.max(0,u.rest[f]-v);const verloren=u.rest[f]<=0&&v>0;if(u.zuege[f]>0&&!verloren)u.rest[f]+=u.inc;u.zuege[f]++;u.am=f=='w'?'b':'w';u.seit=jetzt;return{farbe:f,sek:v/1e3,rest:u.rest[f]/1e3,verloren}}
+export function uhrStand(u,jetzt){const r={...u.rest};if(u.seit!=null&&u.zuege[u.am]>0)r[u.am]=Math.max(0,r[u.am]-(jetzt-u.seit));return{w:r.w/1e3,b:r.b/1e3,verloren:r.w<=0?'w':r.b<=0?'b':null}}
+// partie: {seite, uhr, ergebnis, zuege:[{san,farbe,fen (vor dem Zug),sek,rest (Sekunden nach dem Zug),verlust (cp, optional),cpVor (optional)}]}
+export function auswerten(partie){const mein=partie.zuege.filter(z=>z.farbe==partie.seite),bewertet=mein.filter(z=>z.verlust!=null),
+ einst=bewertet.filter(z=>z.verlust>=200&&(z.cpVor==null||z.cpVor>-300)),nr=z=>mein.indexOf(z)+1,sek=mein.reduce((a,z)=>a+(z.sek||0),0),m20=mein.slice(0,20);
+ const fehler=[...einst].sort((a,b)=>b.verlust-a.verlust).slice(0,3).map(z=>({nr:nr(z),fen:z.fen,san:z.san,verlust:z.verlust,sek:z.sek,rest:z.rest}));
+ return{zuege:mein.length,zeitverbrauch:Math.round(sek),mittelProZug:mein.length?Math.round(sek/mein.length*10)/10:0,einsteller:einst.length,einstellerZuege:einst.map(nr),
+  schnellschuesse:einst.filter(z=>z.sek!=null&&z.sek<3).length,zeitnotFehler:einst.filter(z=>z.rest!=null&&z.rest<20).length,
+  z20:mein.length>=20?Math.round(m20.reduce((a,z)=>a+(z.sek||0),0)):null,restBeiZug20:mein.length>=20?mein[19].rest??null:null,fehler,ergebnis:partie.ergebnis||null,uhr:partie.uhr||null}}
+// Auswertung ins Protokoll, Fehler als fällige Fehlerkarten. Rückgabe: Auswertung mit `karten` (zum Üben nach der Partie).
+export function ernstfallAbschluss(stand,partie,{jetzt=Date.now()}={}){const a=auswerten(partie),heute=tag(jetzt),karten=[];
+ for(const f of a.fehler){const k=fehlerKarte(f.fen,f.san),c=stand.karten[k.id]??={typ:'fehler',fen:f.fen,san:f.san,s:.4,d:6,n:0,x:0,l:heute};c.f=heute;if(c.n)c.x=(c.x||0)+1;delete c.fertig;karten.push(k)}
+ stand.pt.push({t:jetzt,einst:a.einsteller,zuege:a.zuege,z20:a.z20,uhr:a.uhr,verbrauch:a.zeitverbrauch,schnell:a.schnellschuesse,zeitnot:a.zeitnotFehler});
+ log(stand,{t:jetzt,k:'p',e:a.einsteller,z:a.zuege,u:a.uhr});return{...a,karten}}
+
+// ---------- 6. Migration: alter Spielstand S der App -> Karten, ohne Verlust
+export function migriere(S,kat,{jetzt=Date.now()}={}){const st=neuerStand(),heute=tag(jetzt),IV=[1,1,3,7,16,35,80],IM=[1,3,10,30,90],T=ms=>ms?tag(ms):heute;
+ for(const L of kat.lessons){const s=S.les?.[L.id];if(!s?.n)continue;const iv=IV[Math.min(6,s.lvl||0)],f=T(s.next);st.lek[L.id]={n:s.n,t:f-iv};
+  for(const k of kat.lek.get(L.id)||[]){const c=st.karten[k.id];const n={typ:'zug',s:iv,d:s.err>1?6.5:5,f,l:f-iv,n:s.n,x:0};
+   if(c){c.s=Math.min(c.s,n.s);c.f=Math.min(c.f,n.f);c.n=Math.max(c.n,n.n)}else st.karten[k.id]=n}}
+ for(const e of kat.nach.endspiel){const s=S.les?.['e-'+e.eid];if(!s?.n)continue;const iv=IV[Math.min(6,s.lvl||0)],f=T(s.next);st.karten[e.id]={typ:'endspiel',s:iv,d:5,f,l:f-iv,n:s.n,x:0}}
+ for(const x of S.mist||[]){const k=fehlerKarte(x.fen,x.san),lv=x.lvl||0,fertig=lv>=5,iv=fertig?120:IM[Math.min(4,lv)],f=T(x.next);st.karten[k.id]={typ:'fehler',fen:x.fen,san:x.san,s:iv,d:6,f:fertig?1e9:f,l:f-iv,n:lv,x:0,...(fertig?{fertig:true}:{})}}
+ st.g=(S.seen||[]).map(i=>'t|'+i).slice(-P.seenMax);st.th=JSON.parse(JSON.stringify(S.th||{}));st.r=S.r??null;
+ if(S.ju)st.alt.sicher=[...S.ju];
+ for(const [t,bad,n] of S.gb||[])st.pt.push({t,einst:bad,zuege:n,z20:null,uhr:null,verbrauch:null,alt:1});
+ st.migriert=jetzt;return st}
+export function ladeOderMigriere(S,kat,{storage=globalThis.localStorage,jetzt=Date.now()}={}){let st=laden(storage);if(!st){st=migriere(S,kat,{jetzt});speichern(st,storage)}return st}
