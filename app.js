@@ -123,9 +123,11 @@ async function puzzle(theme,fixed){const p=fixed||await pickPuzzle(theme);alive(
  say(`${clean?rnd(['Richtig!','Sauber gelöst!','Genau so!']):'Gelöst, aber mit Hilfe.'} ${T?`${THEME[T][0]}. ${THEME[T][1]}`:''}`,'good');say(`Aufgabe ${rt}, deine Taktikzahl ${S.r} (${d>=0?'+':''}${d})`,'stat',null);const sek=(performance.now()-t0)/1e3;if(prev?.t1!=null)say(`Wiedersehen: Letztes Mal ${Math.round(prev.tl??prev.t1)} s, jetzt ${Math.round(sek)} s.`,'stat',null);return{ok:!bad,tipp:tp>0,sek,clean,id}}
 async function tactics(theme){await lernen();alive();for(;;){const r=await puzzle(theme);alive();if(r){Ln.antwort(LZ,K.karten.get('t|'+r.id),r);save()}await choose([['Nächste Aufgabe',1,1]]);alive()}}
 // ---------- Eigene Fehler
-async function mistake(x){const c=new Chess(x.fen),side=c.turn();B.set(x.fen,{side});ask(`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`);const[b]=await analyse(x.fen,{ms:500});alive();let wrong=0,h=0;const t0=performance.now();
- for(;;){acts([['Tipp',()=>{h++?B.arrows([[b.pv[0].slice(0,2),b.pv[0].slice(2,4)]]):B.hint(b.pv[0].slice(0,2))}],['Was droht?',()=>threat(x.fen)]]);const{m}=await input(side);alive();acts([]);const[r]=m.san.endsWith('#')?[{cp:-1e4,pv:[]}]:await analyse(m.after,{ms:350});alive();const loss=b.cp+(r?.cp??0);
-  if(loss<=50){ask('');say(`${de(m.san)}. Genau. ${gain(x.fen,b.pv,b.cp).text}.`,'good');if(x.motiv&&THEME[x.motiv])say(THEME[x.motiv][0]+': '+THEME[x.motiv][1],'',null);break}wrong++;const g=gain(m.after,r.pv,r.cp);say(`${de(m.san)}. Das reicht nicht. Darauf kommt: ${g.text}.`);await wrongShow(m,g.moves.slice(0,1),{fen:x.fen});alive()}
+// Erklärkarte aus dem Profil: erst die Frage, Tipp auf Knopfdruck, nach Lösung oder Fehlversuch Erklärung und Merksatz
+function erklaere(d){say(d.warum);if(d.uebersehen)say(d.uebersehen);if(d.merksatz)say(d.merksatz,'good');const k=[d.denkfehler,d.motiv&&d.motiv!='keins'?d.motiv:''].filter(Boolean).join(' · ');if(k)say(k,'stat',null)}
+async function mistake(x){const c=new Chess(x.fen),side=c.turn(),d=Pr.karte(x.fen);let erk=false;B.set(x.fen,{side});ask(d?.frage?`Aus deiner Partie: ${de(x.san)} war nicht gut. ${d.frage}`:`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`);const[b]=await analyse(x.fen,{ms:500});alive();let wrong=0,h=0;const t0=performance.now();
+ for(;;){acts([['Tipp',()=>{h++;if(d?.tipp&&h==1)say(d.tipp);else h<=(d?.tipp?2:1)?B.hint(b.pv[0].slice(0,2)):B.arrows([[b.pv[0].slice(0,2),b.pv[0].slice(2,4)]])}],['Was droht?',()=>threat(x.fen)]]);const{m}=await input(side);alive();acts([]);const[r]=m.san.endsWith('#')?[{cp:-1e4,pv:[]}]:await analyse(m.after,{ms:350});alive();const loss=b.cp+(r?.cp??0);
+  if(loss<=50){ask('');say(`${de(m.san)}. Genau. ${d?.warum?'':gain(x.fen,b.pv,b.cp).text+'.'}`,'good');if(d&&!erk)erklaere(d);else if(x.motiv&&THEME[x.motiv])say(THEME[x.motiv][0]+': '+THEME[x.motiv][1],'',null);break}wrong++;const g=gain(m.after,r.pv,r.cp);say(`${de(m.san)}. Das reicht nicht. Darauf kommt: ${g.text}.`);if(d?.warum&&!erk){erk=true;erklaere(d)}await wrongShow(m,g.moves.slice(0,1),{fen:x.fen});alive()}
  done('mist');return{ok:!wrong,tipp:h>0,sek:(performance.now()-t0)/1e3}}
 const faelligeFehler=()=>{const h=Ln.tag();return Object.entries(LZ.karten).filter(([,c])=>c.typ=='fehler'&&!c.fertig&&c.f<=h).map(([id,c])=>({id,typ:'fehler',fen:c.fen,san:c.san,seite:c.fen.split(' ')[1],best:c.best,motiv:c.motiv}))};
 function addMistake(fen,san){if(LZ){Ln.fehlerHinzu(LZ,fen,san);save()}}
@@ -250,7 +252,7 @@ async function mine(){const get=async o=>{try{return await Li.games(o)}catch(e){
 // ---------- Geführte Einheit (Planer: lernen.js)
 const LBL={blitz:'Musterblitz',zug:'Wiederholung',fehler:'Dein Fehler',taktik:'Taktik',sicher:'Sicher oder Falle?',endspiel:'Endspiel',lektion:'Neue Lektion'};
 const fokus=()=>{const g=[...new Set(LESSONS.map(l=>l.group))].filter(inRep);return g.length?g:null};
-function planNeu(){LZ.th=S.th;return Ln.plane(LZ,K,{minuten:budget()/60,fokus:fokus(),taktikzahl:S.r})}
+function planNeu(){LZ.th=S.th;const g=Pr.gewichte();return Ln.plane(LZ,K,{minuten:budget()/60,fokus:fokus(),taktikzahl:S.r,...(g?{fehlerGewicht:g.fehler,haeufigsterDenkfehler:g.haeufigster}:{})})}
 const plan=()=>PC&&PC.day==today()?PC.p:(PC={day:today(),p:planNeu()}).p;
 // Ein Plan-Eintrag ausführen. Rückgabe: {ok} für Karten (schnelles Weiterschalten bei Treffern)
 async function stepItem(it,se){if(it.typ=='blitz'){await musterblitz(se);return{}}
