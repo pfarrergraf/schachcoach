@@ -115,3 +115,13 @@ test('Migration: Lektionsstufen, Fehler, gesehene Aufgaben, Themen verlustfrei',
  const p=Ln.plane(st,kat,{minuten:15,jetzt:T0,rng:rng(1)});assert.ok(p.items.some(x=>x.id==f1.id||x.id==Ln.fehlerKarte(S.mist[0].fen,'d4').id),'fälliger Fehler im Plan');
  const s2=speicher(),x1=Ln.ladeOderMigriere(S,kat,{storage:s2,jetzt:T0}),x2=Ln.ladeOderMigriere({},kat,{storage:s2,jetzt:T0+1});assert.deepEqual(x1.karten,x2.karten);
  assert.deepEqual(Ln.migriere({},kat,{jetzt:T0}).karten,{})});
+const fehlerStand=n=>{const s=frisch(),c=new Chess,fens=[];for(let i=0;i<n;i++){const m=c.moves();c.move(m[(i*7)%m.length]);if(c.isGameOver())c.reset();fens.push(c.fen())}
+ fens.forEach((f,i)=>Ln.fehlerHinzu(s,f,'a3',{jetzt:T0}));return{s,fens}};
+test('Planer: Fehlerkarten mit häufigem Denkfehler kommen zuerst, ohne Gewicht bleibt alles wie vorher',()=>{const{s,fens}=fehlerStand(40),schwer=new Set(fens.slice(0,20).map(f=>Ln.fehlerKarte(f,'a3').id));
+ const nimm=o=>Ln.plane(s,kat,{minuten:5,jetzt:T0,rng:rng(3),blitz:false,...o}).items.filter(x=>x.typ=='fehler').map(x=>x.id);
+ const ohne=nimm({}),mit=nimm({fehlerGewicht:fen=>schwer.has(Ln.fehlerKarte(fen,'a3').id)?1:0});
+ assert.ok(mit.length>=3&&mit.length<40);assert.ok(mit.every(id=>schwer.has(id)),'nur Schwere zuerst');assert.ok(ohne.length&&ohne.some(id=>!schwer.has(id)));
+ assert.deepEqual(nimm({}),ohne)});
+test('Planer: häufigster Denkfehler „Drohung nicht geprüft“ gibt mehr Fallen-Karten bei Sicher oder Falle?',()=>{const anteil=o=>{let f=0,n=0;for(let sd=1;sd<=12;sd++){const u=Ln.plane(frisch(),kat,{minuten:30,jetzt:T0,rng:rng(sd),...o}).items.filter(x=>x.typ=='sicher').map(x=>kat.karten.get(x.id));f+=u.filter(k=>k.urteil=='falle').length;n+=u.length}return f/n};
+ const a=anteil({}),b=anteil({haeufigsterDenkfehler:'Drohung nicht geprüft'}),c=anteil({haeufigsterDenkfehler:'Endspieltechnik'});
+ assert.ok(Math.abs(a-.5)<.03,'Normal '+a);assert.ok(b>a+.08&&b<.8,'mehr Fallen '+b);assert.ok(Math.abs(c-a)<.001,'anderer Denkfehler ändert nichts');assert.ok(Ln.FALLE_BEZUG.has('Drohung nicht geprüft'))});

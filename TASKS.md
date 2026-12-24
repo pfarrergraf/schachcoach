@@ -56,7 +56,7 @@ und Häkchen hier. Nie `app.js`, `board.js`, `style.css`, `index.html`, `explain
 - [x] O2.2 Italienisch (Weiß): Antworten auf 3…h6 und auf Philidor (2…d6) inkl. Opernpartie-Falle; Petrow kurz
 - [x] O2.3 London (Weiß): gegen 2…c5 (GM-Hauptzug) und 2…Lf5; falsche Netz-Falle (c4/Db3 gegen …Lf5) als Warnung
 - [ ] O2.4 Sizilianisch (Schwarz): gegen Alapin 2.c3 (…Sf6 und …d5), Smith-Morra, Grand Prix (f4), 2.d4 cxd4 3.Dxd4, Rossolimo
-- [ ] O2.5 Königsindisch (Schwarz): gegen London/Trompowsky/Colle-Aufbauten, Vier-Bauern-Angriff kurz
+- [x] O2.5 entfällt: Königsindisch ist nicht mehr Kern (Benjamin 25.12., stattdessen Slawisch in O3.4)
 - [ ] O2.6 Korrekturen aus `kommentare-fallen.md` (19 Zeilen) und Warnungen (z. B. Drachen 6…Sg4 Lb5+) in den Repertoire-Gruppen
 
 ## E2 – Endspiele, Pläne und Mattbilder (Benjamin 24.12.)
@@ -75,3 +75,64 @@ sind mit der Lichess-Tablebase geprüft), Mittelspielpläne zu Benjamins Struktu
 - [x] E2.4 Pläne London-Strukturen (5 Lektionen, `lessons/plaene-london.js`)
 - [ ] E2.5 Pläne Italienisch (5 Lektionen) und Königsindisch/Drachen/Maróczy (je 2–3)
 - [ ] E2.6 Mattbilder: `tools/puzzles.py` filtert Matt-Themen nicht mehr heraus, dünne Motive (ersticktes Matt, Grundreihe) aufstocken, `puzzles.json` neu
+
+## O3 – Benjamins echtes Repertoire (Benjamin 25.12.)
+
+**Ziel:** Benjamin spielt London (Weiß, dazu etwas 1.e4), Caro-Kann und Sizilianisch (Schwarz), will mit Schwarz gegen 1.d4
+künftig Slawisch. Er ist im Caro-Kann gegen den Vorstoß 3.e5 schnell verloren und kennt im London nur Linien ohne frühes
+…Db6 (Angriff auf b2). Lektionen dafür vertiefen. Grundlage wie O2; zusätzlich `docs/forschung/kommentare-fallen.md`.
+**Grenzen:** wie O2 (nur `lessons/*.js`, `lessons.js` Gruppen/`ORDER`, `book.json`, `tests/`, `lanes/status/`, `handoff/`,
+Häkchen hier). Nie App-Module. Kein Push.
+**Fertig heißt:** wie O2.
+
+- [ ] O3.1 Caro-Kann Vorstoß 3.e5 vertiefen: 3…Lf5 mit 4.Sf3/Short, 4.Sc3 e6 5.g4 (Bayonet), 4.h4, typische Fallen und Pläne (…c5, …Db6, …Se7-f5)
+- [ ] O3.2 Caro-Kann: Abtausch, Panov 4.c4, Klassisch 4…Lf5, Zweispringer, Fantasy 3.f3 – je Hauptlinie und häufigste Falle
+- [ ] O3.3 London gegen frühes …c5 und …Db6 (b2-Angriff): alle sinnvollen Antworten, Fallen für beide Seiten
+- [ ] O3.4 Slawisch (Schwarz): Hauptlinie 4.Sc3 dxc4 bzw. 4…a6, Abtausch, Londoner gegen Slawisch, typische Fallen
+- [ ] O3.5 Übergänge: wie Slawisch und Caro-Kann ineinander übergehen (Panov → Slawisch/Damengambit-Strukturen, 1.c4 c6, 1.Sf3 d5 2.c4 c6, Londoner Aufbau gegen …c6/…d5), Erkennungsmerkmale und Pläne – Lektionen in eigener Gruppe „Übergänge (Schwarz)“
+- [ ] O3.6 Typische Muster der ersten Züge mit Schwarz (Caro-Kann/Slawisch): Läufer vor …e6 heraus, …c5-Hebel, …Db6 gegen b2, Springer e7-f5; je kurze Musterlektion mit Falle
+
+## Arbeitsstränge außerhalb der Spuren (KAI mit Agenten, Stand 25.12.)
+
+Jeder Strang läuft auf einem eigenen Branch/Worktree unter `.worktrees/<kennung>`; KAI merged nach Tests nach `main`.
+Übergabe und Befehle: [HANDOFF.md](HANDOFF.md).
+
+### A1 – Eigene Partien analysieren (PC, privat)
+- [x] A1.1 `tools/meine.py` holen/analyse/aufgaben/profil/bericht/teilen (14.732 Partien, 488 Aufgaben)
+- [x] A1.2 Schwarm: 100 Agenten erklären 1.000 Fehlstellungen → `.cache/meine/schwarm/karten.json`, `muster.md`
+- [x] A1.3 Profil mit 999 erklärten Karten, Muster und Denkfehlern in der App (`profil.js`)
+- [ ] A1.4 Profil an Benjamin schicken (Datei `.cache/meine/profil.json`) und Import am Handy bestätigen lassen
+- [ ] A1.5 Monatlich: neue Partien holen, analysieren, Schwarm nur für neue Fehlstellungen, Profil neu
+
+### L1 – Lernsystem
+- [x] L1.1 `lernen.js` (Zugkarten, Sicher-oder-Falle, Musterblitz, Ernstfall-Uhr, Planer nach Minuten) mit Tests
+- [x] L1.2 Einbau in die App, Migration des alten Spielstands
+- [ ] L1.3 Startzeit < 0,3 s: Lektionspakete nach dem ersten Bild nachladen (größerer Umbau in `app.js`)
+
+### K – Kofferpacken (Linien auswendig)
+- [x] K1 Modul `kette.js`, `linien.json`, Recherche `docs/forschung/eroeffnung-auswendig.md`
+- [ ] K2 Linien Tiefe 18 und strenger; Kernsysteme London (mit …c5/…Db6 vorn), Italienisch, Caro-Kann (Vorstoß zuerst), Slawisch, Beschleunigter Drache; Warum-Fragen je Etappe (x1-geprüft); Einbau in `app.js` (läuft, Branch `k2`)
+
+### B1 – Mein Repertoire (Entscheidungsbaum)
+- [ ] B1 `repertoire.json` je Farbe mit Abweichungen, Fallen, Übergängen (Transpositionen), `baum.js` mit Ansicht und Sparring, x1-geprüft (läuft, Branch `b1`); danach Einbau in `app.js` nach `docs/baum.md`
+
+### G1 – Engine
+- [x] G1.1 Neuester Stockfish (dev 20261224, avx512icl) nativ für alle Werkzeuge, `tools/engine.mjs`
+- [x] G1.2 Browser: Wahl „Voll“ (NNUE, 99 MB in Teilen) mit Ladefortschritt (`engine.js`)
+- [ ] G1.3 Auswahl Schnell/Voll in den Einstellungen der App anbieten (`app.js`, Ton-/Einstellungs-Sheet)
+- [ ] G1.4 `book.json` mit nativer Engine Tiefe 20 neu rechnen, wenn die Spuren ruhen; danach `check.mjs`-Befunde (z. B. `sweschnikow-falle` Lg7) prüfen
+
+### T1 – Stimmen
+- [ ] T1.1 Stimme B und C (Qwen3-TTS, AAC) für alle festen Texte, Whisper-geprüft (läuft, tmux `schach-tts`, Branch `t1`)
+- [ ] T1.2 Stimmauswahl im Ton-Menü testen (B/C/Piper/Gerät), iPhone-Wiedergabe prüfen
+- [ ] T1.3 Neue Texte (Lektionen seit 24.12., Kofferpacken-Fragen, Baum-Notizen) nachvertonen (inkrementell nach Hash)
+- [ ] T1.4 Später: 1–2 Frauenstimmen
+
+### M – Zusammenführung mit der Cloud-Sitzung
+- [x] M1/M2 GitHub-Stand und Cloud-Neuerungen bis 4b700a7 eingearbeitet
+- [ ] M3 Cloud-Commits 639afc5…60f7998 (Lichess-Import im Browser, persönlicher Plan, Mattprüfung, schnelle Auswertung) einarbeiten (läuft, Branch `m3`)
+
+### R – Veröffentlichen
+- [ ] R1 Alles gemergt, Tests grün, Browser-Test Handy/PC
+- [ ] R2 `git fetch`, fremde Commits einarbeiten, Benjamins Ja, Push, Live-Seite prüfen
+- [ ] R3 Echtes iPhone: Laden, Ton, Cache, Lichess-Anmeldung, Profil-Import

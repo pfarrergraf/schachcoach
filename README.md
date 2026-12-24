@@ -50,10 +50,10 @@ Der Fortschritt liegt nur im Browser des Geräts (unter „Fortschritt“ übert
 ```bash
 npm install                                              # Stockfish für die Werkzeuge
 npm test                                                 # Tests (ohne Netz, Konten, GPU)
-npm run precompute                                       # book.json für alle Lektionen (nach jeder Änderung)
+npm run precompute                                       # book.json für alle Lektionen (nach jeder Änderung); nativ Tiefe 20, --depth=N --time=ms --workers=N
 npm run check                                            # prüft alle Lektionen gegen book.json
-tools/paket.sh london                                    # ein Paket allein prüfen (STOCKFISH=Pfad zu stockfish/index.js)
-node tools/ask.mjs "e4 c5 Nf3"                           # Nachschlagen: was spielen 1200–1500er, was sagt Stockfish (STOCKFISH=…)
+tools/paket.sh london                                    # ein Paket allein prüfen
+node tools/ask.mjs "e4 c5 Nf3"                           # Nachschlagen: was spielen 1200–1500er, was sagt Stockfish (Tiefe 22, D=…)
 node tools/openings.mjs .cache/eco                       # openings.json
 uv run --no-project --with zstandard python tools/puzzles.py .cache/puzzle.csv.zst puzzles.json
 uv run --no-project --with chess python tools/human.py tree|…   # human.json, traps.json (Schritte siehe Kopf der Datei)
@@ -63,7 +63,24 @@ node tools/pakete.mjs texte.json <cache>                 # Clips bündeln -> aud
 ```
 
 `check.mjs` trennt harte Fehler (Exit 1) von Hinweisen. Hinweise bei bewussten Gambits sind in Ordnung
-(`gambit:true`: Evans-Gambit, Budapester Gambit).
+(`gambit:true`: Evans-Gambit, Budapester Gambit). Ab ±4 Bauern zählen Bewertungsunterschiede nur zu 30 %, weil das große Netz Gewinnstellungen höher bewertet.
+
+## Engine
+
+**Werkzeuge** (`tools/engine.mjs`, benutzt von `precompute.mjs`, `ask.mjs`, `paket.sh`; `human.py` nimmt denselben Pfad): ein nativer Stockfish für diese CPU liegt in
+`.cache/engines/stockfish` (git-ignoriert; Worktrees finden den im Haupt-Checkout mit). Bauen in WSL2: `tools/engine-bauen.sh [Tag-oder-Commit]`
+(Stand: Entwicklungsstand dev-20261224-eddeb1ef, `x86-64-avx512icl`, Profil-Build; `stockfish-sf19` daneben zum Vergleich). Suchreihenfolge: `$STOCKFISH`
+(Programm, oder `…/stockfish/index.js` für das npm-Paket) → `.cache/engines/stockfish` → npm-Paket (WASM lite, Tiefe 12; Rückfall in Spur-Worktrees und unter Windows).
+Ein Linux-Build läuft nur unter Linux/WSL2 (`wsl.exe -e …`); `node tools/engine-teilen.mjs` erzeugt `engine/voll/` neu.
+
+**Browser** (`engine.js`): „Schnell“ = Stockfish 19 lite (2 MB, immer im Cache). „Voll“ = Stockfish 19 mit großem NNUE-Netz (stockfish.js 19.0.2, Einzel-Thread, ~99 MB WASM,
+`engine/voll/`, in 6 Teilen zu 16 MiB wegen der 100-MB-Grenze von GitHub; `node tools/engine-teilen.mjs` erzeugt sie aus `node_modules`). Geladen wird erst nach Wahl
+(`setEngine('full')`, Fortschritt in Bytes per `loadProgress`, Teile geprüft per SHA-256 und fortsetzbar), danach liegen die Teile im Cache `sc-engine` (von `sw.js` nie gelöscht)
+und laufen offline; `getEngine()`, `engines()` für die Oberfläche. Schlägt Voll beim Start fehl, springt die App auf Schnell zurück.
+
+*Mehr-Thread-Fassung geprüft, nicht übernommen:* Sie braucht Cross-Origin-Isolation; ein Service Worker kann COOP/COEP nachrüsten (funktioniert, wirksam ab dem zweiten Aufruf; Bilder, Ton und
+Lichess-CORS blieben heil). Aber 8 Threads rechnen zwar 8x so viele Knoten pro Sekunde, kamen in 0,3 bis 8 s aber höchstens eine Zugtiefe weiter als ein Thread, und die zweite WASM wären
+nochmal 99 MB im Repo.
 
 ## Lektionen schreiben
 
