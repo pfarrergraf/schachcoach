@@ -27,16 +27,17 @@ export class Board{
    if(k){neu[s]=old[k];delete old[k]}else{const d=document.createElement('div');d.className='pc';d.setAttribute('aria-hidden','true');d.style.backgroundImage=`url(pieces/${want[s]}.svg)`;this.el.append(d);neu[s]={t:want[s],d}}}
   for(const s in old)old[s].d.remove();this.pcs=neu;for(const s in neu)this.put(neu[s].d,s);
   if(!this.coords){this.coords=1;for(let i=0;i<8;i++){const f=this.side=='w'?i:7-i;this.co(String.fromCharCode(97+f)+(this.side=='w'?1:8),String.fromCharCode(97+f),'f');this.co((this.side=='w'?'a':'h')+(f+1),f+1,'')}}
-  this.last=last;this.arrows([]);this.hints=[];this.draw()}
+  this.last=last;this.arrows([]);this.hints=[];this.bads=[];this.draw()}
  co(s,t,c){const d=document.createElement('div');d.className='co '+c;d.setAttribute('aria-hidden','true');d.textContent=t;this.el.prepend(d);this.put(d,s)}
  mark(s,c){const d=document.createElement('div');d.className='mk '+c;d.setAttribute('aria-hidden','true');this.el.prepend(d);this.put(d,s)}
  draw(){this.el.querySelectorAll('.mk').forEach(n=>n.remove());
   if(this.kb&&this.cur)this.mark(this.cur,'cur');
   if(this.sel)for(const m of this.game.moves({square:this.sel,verbose:true}))this.mark(m.to,m.captured?'cap':'dot');
-  for(const s of this.hints||[])this.mark(s,'hint');if(this.sel)this.mark(this.sel,'sel');
+  for(const s of this.hints||[])this.mark(s,'hint');for(const s of this.bads||[])this.mark(s,'bad');if(this.sel)this.mark(this.sel,'sel');
   if(this.game.isCheck()){const k=this.game.findPiece({type:'k',color:this.game.turn()})[0];this.mark(k,'check')}
   if(this.last){this.mark(this.last.from,'last');this.mark(this.last.to,'last')}}
  hint(sq){this.hints=[].concat(sq);this.draw()}
+ flag(sq){this.bads=[].concat(sq);this.draw();this.say(`Falscher Zug, ${sq} ist rot markiert`)}
  arrows(list){this.el.querySelector('svg')?.remove();if(!list.length)return;const v=document.createElementNS(NS,'svg');v.setAttribute('aria-hidden','true');v.setAttribute('viewBox','0 0 8 8');
   for(const[a,b,c='#15781b']of list){const[x,y]=this.xy(a),[X,Y]=this.xy(b),l=Math.hypot(X-x,Y-y),ux=(X-x)/l,uy=(Y-y)/l,ex=X+.5-ux*.12,ey=Y+.5-uy*.12,bx=ex-ux*.42,by=ey-uy*.42;
    const p=document.createElementNS(NS,'path');p.setAttribute('d',`M${x+.5+ux*.3-uy*.09} ${y+.5+uy*.3+ux*.09}L${bx-uy*.09} ${by+ux*.09}L${bx-uy*.25} ${by+ux*.25}L${ex} ${ey}L${bx+uy*.25} ${by-ux*.25}L${bx+uy*.09} ${by-ux*.09}L${x+.5+ux*.3+uy*.09} ${y+.5+uy*.3-ux*.09}Z`);p.setAttribute('fill',c);p.setAttribute('opacity','.85');v.append(p)}
@@ -55,4 +56,5 @@ export class Board{
   for(const p of 'QRBN'){const b=document.createElement('button');b.style.backgroundImage=`url(pieces/${this.game.turn()+p}.svg)`;b.ariaLabel={Q:'Dame',R:'Turm',B:'Läufer',N:'Springer'}[p];b.onclick=()=>end(p.toLowerCase());row.append(b)}
   x.onclick=()=>end(null);d.addEventListener('cancel',e=>{e.preventDefault();end(null)});d.onclick=e=>{if(e.target==d)end(null)};sh.append(h,row,x);d.append(sh);document.body.append(d);d.showModal();row.firstChild.focus()})}
 }
-let ac;export function tick(){try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(110,t+.05);g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.09)}catch{}}
+export const opt={tick:true};
+let ac;export function tick(){if(!opt.tick)return;try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(110,t+.05);g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.09)}catch{}}
