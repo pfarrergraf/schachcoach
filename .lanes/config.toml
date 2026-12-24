@@ -36,7 +36,7 @@ suite = { slots = 1 }
 base = 8960
 
 [progress]
-sections = ["G1", "S1", "D1", "O1", "O2", "E2"]
+sections = ["G1", "S1", "D1", "O1", "O2", "E2", "O3"]
 
 [roles.opus]
 tool = "claude"
@@ -62,6 +62,12 @@ budget = { rounds_per_day = 12 }
 role = "opus"
 section = "E2"
 port = 8963
+budget = { rounds_per_day = 12 }
+
+[lanes.o3]
+role = "opus"
+section = "O3"
+port = 8964
 budget = { rounds_per_day = 12 }
 
 [schedule]
