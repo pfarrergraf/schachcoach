@@ -33,7 +33,7 @@ rot hervorgehoben. `alt.at` ist der Halbzug, ab dem die zweite Runde von der Hau
 
 ## Lichess-Anbindung
 
-`lichess.js`: Anmeldung per OAuth/PKCE ohne besondere Rechte (Client-ID ist die Live-Adresse `pfarrergraf.github.io/schachcoach`, Rückkehr auf die Seite selbst), Abruf eigener Partien ohne Bullet. Der Schlüssel liegt nur in `localStorage` (`sc-lichess`), nie im exportierbaren Stand. Auf `127.0.0.1` ist die Anmeldung nur bis zur Weiterleitung prüfbar.
+`lichess.js`: Anmeldung per OAuth/PKCE ohne besondere Rechte (Client-ID ist die Live-Adresse `pfarrergraf.github.io/schachcoach`, Rückkehr auf die Seite selbst), Abruf eigener Partien als Strom (`stream`). `partien.js` speichert alle Partien in IndexedDB `sc-partien` (nicht im exportierbaren Stand), gleicht bei jedem Start ab und wertet nur aus, wenn Stockfish sonst frei ist (`analyse(...,{bg:true})`): Bedenkzeitpartien zuerst, Bullet zuletzt. Gefundene Fehler warten im Vorrat, `refill()` hält etwa 30 offen. Der Schlüssel liegt nur in `localStorage` (`sc-lichess`), nie im exportierbaren Stand. Auf `127.0.0.1` ist die Anmeldung nur bis zur Weiterleitung prüfbar.
 
 ## Gate
 
