@@ -14,3 +14,11 @@ test('E2.1 Bauernendspiele II vorhanden, Schlüsselzüge legal',()=>{for(const [
 test('Trébuchet: gegenseitiger Zugzwang nach Ke6 Kc4 Ke5',()=>{const c=new Chess(ENDSPIELE.find(e=>e.id=='trebuchet').fen);for(const m of ['Ke6','Kc4','Ke5'])c.move(m);
  assert.equal(c.turn(),'b');assert.ok(c.moves().every(m=>m.startsWith('K')),'Schwarz hat nur Königszüge');assert.ok(!c.moves().includes('Kxd4'))});
 test('Randbauer: nach Kc2 Ka1 Kc1 a2 Kc2 ist Patt',()=>{const c=new Chess(ENDSPIELE.find(e=>e.id=='randbauer').fen);for(const m of ['Kc2','Ka1','Kc1','a2','Kc2'])c.move(m);assert.ok(c.isStalemate())});
+// E2.2 Turmendspiele I, Schlüsselzüge laut Tablebase.
+const E22={'kurze-seite':{ziel:'remis',gut:['Kf8','Rb6+'],schlecht:['Kd8','Rb7']},'passiv-springerbauer':{ziel:'remis',gut:['Rc8','Kh8','Ra6+'],schlecht:['Kf8','Ra1']},
+ 'passiv-laeuferbauer':{ziel:'gewinn',gut:['f6','Rc7'],schlecht:['Kg5','Rf7']},vancura:{ziel:'remis',gut:['Kh7','Rb6'],schlecht:['Kf7','Rxa6']},'turm-bauer':{ziel:'gewinn',gut:['Rf5'],schlecht:['Rb1','Kg7']}};
+test('E2.2 Turmendspiele I vorhanden, Schlüsselzüge legal, hinten angehängt',()=>{for(const [id,x] of Object.entries(E22)){const e=ENDSPIELE.find(e=>e.id==id);assert.ok(e,id);assert.equal(e.ziel,x.ziel,id);
+ for(const m of [...x.gut,...x.schlecht])assert.equal(new Chess(e.fen).move(m).san,m,id+' '+m)}
+ assert.equal(ENDSPIELE.findIndex(e=>e.id=='kurze-seite'),16)});
+test('Turm gegen Bauer: nach Rf5 kommt der König nicht über die fünfte Reihe',()=>{const c=new Chess(ENDSPIELE.find(e=>e.id=='turm-bauer').fen);c.move('Rf5');
+ const k=c.moves({verbose:true}).filter(m=>m.piece=='k');assert.ok(k.length>0);assert.ok(k.every(m=>+m.to[1]>=6),k.map(m=>m.san).join(' '))});
