@@ -32,7 +32,7 @@ Veröffentlichen, Netz nur für `npm install`.
 **Fertig heißt:** `npm run precompute`, `npm test` und `npm run check` grün, keine neuen Hinweise außer an Zügen mit
 `gambit:true`; jede neue Lektion hat `group` gesetzt (z. B. „Sizilianisch (Schwarz)“), damit sie gruppiert erscheint.
 
-- [ ] O1.1 London-System (Weiß): Hauptvariante gegen …d5/…Sf6/…e6/…c5 und eine Falle
+- [x] O1.1 London-System (Weiß): Hauptvariante gegen …d5/…Sf6/…e6/…c5 und eine Falle
 - [ ] O1.2 1.e4 e5 mit Schwarz: Spanisch (Morphy-Verteidigung) und Schottisch als Hauptvarianten
 - [ ] O1.3 1.e4 e5 mit Schwarz: zwei Fallen (z. B. Fishing-Pole gegen Spanisch, Falle gegen das Königsgambit)
 - [ ] O1.4 Sizilianisch mit Schwarz: Beschleunigter Drache, Hauptvariante und eine Falle
