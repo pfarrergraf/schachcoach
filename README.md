@@ -22,7 +22,7 @@ py -3 -m http.server 8765 --bind 127.0.0.1   # dann http://127.0.0.1:8765
 - **Partie mit Begleitcoach** (Begleiten, Anstoßen, Still): warnt ohne die Lösung zu verraten, erinnert gestuft an die Eröffnung, meldet Chancen und nennt Pläne; wer kritische Stellen allein löst, bekommt automatisch weniger Hilfe
 - **Partieblick** (Reiter Taktik): echte Züge aus der Statistik beurteilen, sicher oder Fehler?
 - **12 Endspiel-Grundstellungen** (Reiter Taktik) gegen Stockfish
-- **Eigene Partien:** mit Lichess anmelden (OAuth/PKCE, nur Leserechte, Schlüssel nur auf dem Gerät) oder PGN einfügen; der Coach macht aus den Wendepunkten Übungen
+- **Eigene Partien:** mit Lichess anmelden (OAuth/PKCE, nur Leserechte, Schlüssel nur auf dem Gerät); alle Partien werden importiert, bei jedem Start kommen neue dazu, die Auswertung läuft im Hintergrund. Oder PGN einfügen; der Coach macht aus den Wendepunkten Übungen
 
 Der Fortschritt liegt nur im Browser des Geräts (unter „Fortschritt“ übertragbar). Oberfläche nach Apple HIG
 (Tab Bar, Querformat, Tastaturbedienung, ARIA).
@@ -34,6 +34,12 @@ Der Fortschritt liegt nur im Browser des Geräts (unter „Fortschritt“ übert
 | `index.html`, `style.css` | Oberfläche (Handy zuerst, ab 860 px Brett links, Coach rechts) |
 | `app.js` | Ablauf: geführte Einheit, Lektionen mit Wiederholung, Taktik, Partie mit Coach, eigene Fehler, Lichess-Auswertung |
 | `lichess.js` | Anmeldung (OAuth mit PKCE) und Abruf der eigenen Partien |
+| `muster.js` | Ordnet jeden Fehlzug nach festen Regeln einer Fehlerart zu |
+| `meine.js` | Verdichtet alle ausgewerteten Partien zu Fehlerarten, Tempo, verspielten Gewinnstellungen und Eröffnungen |
+| `profil.js` | Vom PC übernommenes Spielerprofil (Erklärkarten, Denkfehler, Muster); hat Vorrang vor der Browser-Auswertung |
+| `matt.js` | Mattprüfung: Zufallsstellungen, Zug- und Zeitlimits für sechs Grundmatts |
+| `plan.js`, `plan.bin` | Persönlicher Plan mit bis zu 200 Schritten, verschlüsselt; öffnet sich nur mit dem persönlichen Link |
+| `partien.js` | Speicher aller Lichess-Partien (IndexedDB), Abgleich bei jedem Start, Auswertung im Hintergrund |
 | `coach.js`, `saetze.js`, `endspiele.js` | Begleitcoach: Auslöser (reine Funktionen), fester Satzvorrat, Endspiel-Grundstellungen |
 | `voice.js`, `audio/` | Stimme: Clips in Paketen (`audio/index.json`, `audio/*.bin`), Fallback Gerätestimme |
 | `board.js`, `engine.js`, `explain.js` | Brett, Stockfish im Web Worker, regelbasierte Erklärungen und deutsche Notation |

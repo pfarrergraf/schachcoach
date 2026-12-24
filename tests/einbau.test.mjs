@@ -16,3 +16,7 @@ test('Migration: Profil-Fehlstellungen aus S.mist werden Fehlerkarten mit Motiv'
 test('Sicher-Antworten: Fehlalarm und übersehene Falle getrennt im Bericht',()=>{const st=Ln.neuerStand();const k={id:'s|x',typ:'sicher'};
  Ln.antwort(st,k,{ok:false,sek:3,u:'falle',jetzt:T0});Ln.antwort(st,{id:'s|y',typ:'sicher'},{ok:false,sek:3,u:'sicher',jetzt:T0});Ln.antwort(st,{id:'s|z',typ:'sicher'},{ok:true,sek:3,u:'sicher',jetzt:T0});
  const b=Ln.bericht(st,T0).sicherFehler;assert.deepEqual(b,{n:3,fehlalarm:1,uebersehen:1})});
+test('Cloud-Funktionen sind eingebunden: Dateien im Service Worker, Module in app.js, keine zweite Planlogik',()=>{const sw=fs.readFileSync(new URL('sw.js',root),'utf8'),app=fs.readFileSync(new URL('app.js',root),'utf8');
+ for(const f of ['partien.js','muster.js','meine.js','plan.js','plan.bin','matt.js','profil.js','kette.js','lernen.js'])assert.ok(sw.includes("'"+f+"'"),f);
+ for(const m of ['partien','plan','meine','muster','matt','profil'])assert.match(app,new RegExp("from '\\./"+m+"\\.js'"));
+ assert.ok(!/function plan\(mins\)/.test(app),'es gibt nur Ln.plane');assert.match(app,/schritte:planSchritte/);assert.match(sw,/const C='sc-1[2-9]/)});
