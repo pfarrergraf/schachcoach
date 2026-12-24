@@ -7,7 +7,7 @@ Alle persönlichen Daten liegen nur unter .cache/meine/ (git-ignoriert), Ordner 
 Aufruf (WSL2, aus dem Repo-Wurzelordner):
   uv run --no-project --with chess python tools/meine.py holen    [--name PfGraf]   # 1. Partien -> partien.ndjson (inkrementell)
   uv run --no-project --with chess python tools/meine.py analyse  [--tiefe 14] [--prozesse 36] [--max N]   # 2. -> analyse.jsonl
-  uv run --no-project --with chess python tools/meine.py profil                    # 3. -> profil.json (< 300 KB)
+  uv run --no-project --with chess python tools/meine.py profil                    # 3. -> profil.json (< 1 MB)
   uv run --no-project --with chess python tools/meine.py bericht  [bericht.md]     # 4. ohne Datei: Kennzahlen als Text; mit Datei: Bericht ins Profil
   uv run --no-project --with chess python tools/meine.py teilen                    # Übertragung: uebertragen.html + profil.code.txt
   uv run --no-project --with chess python tools/meine.py pgn datei.pgn --name X    # Testhilfe: PGN (mit %clk) wie Lichess-NDJSON ablegen
@@ -24,7 +24,8 @@ Stufen
            Eröffnungsabweichung (Zug nicht im Zugbaum echter Spieler deiner Stärke, human.json), sonstiges.
            Fortsetzbar: schon ausgewertete Partien (analyse.jsonl) werden übersprungen.
   aufgaben Aufgabenverlauf (/api/puzzle/activity) -> aufgaben.ndjson; profil wertet ihn je Thema aus, verknüpft mit Partiefehlern.
-  profil   Kennzahlen je Zeitkontrolle und Farbe, 150 lehrreichste Fehlstellungen, Eröffnungsbilanz, Eröffnungsbaum,
+  profil   Kennzahlen je Zeitkontrolle und Farbe, Fehlstellungen (liegen schwarm/karten.json mit geprüften Erklärkarten vor, sind
+           es diese samt `muster` aus schwarm/muster.md, sonst die 150 lehrreichsten), Eröffnungsbilanz, Eröffnungsbaum,
            Hinweise für den Coach, Wertungsverlauf -> profil.json.
   bericht  Der Coaching-Bericht wird von Claude aus den Kennzahlen geschrieben und hier ins Feld `bericht` gelegt.
   teilen   uebertragen.html (Profil als Download plus Code zum Einfügen) und profil.code.txt (gzip+base64).
@@ -40,6 +41,8 @@ RAW = os.path.join(DIR, 'partien.ndjson')
 ANA = os.path.join(DIR, 'analyse.jsonl')
 PROF = os.path.join(DIR, 'profil.json')
 VERSION = 3
+GRENZE = 1_000_000   # Profil höchstens so groß (Bytes)
+CODE_MAX = 250_000   # längerer Code wird nicht angeboten, nur die Datei
 VAL = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9, chess.KING: 0}
 ATT = {**VAL, chess.KING: 100}
 SPEED = {'ultraBullet': 'bullet', 'bullet': 'bullet', 'blitz': 'blitz', 'rapid': 'rapid', 'classical': 'klassisch', 'correspondence': 'klassisch'}
@@ -900,6 +903,94 @@ def profil_bauen(games, human):
     return baum, bil, hinw[:120]
 
 
+# ------------------------------------------------------------------ Schwarm-Karten
+ZEITNOT_S = 20.0     # echte Restzeit bis hierhin: Zeitnot
+SCHNELL_S = 4.0      # echte Bedenkzeit bis hierhin: Schnellschuss
+ZEITDENK = 'Schnellschuss/Zeitdruck'
+UHR = re.compile(r'Restzeit|auf der Uhr|\bUhr\b|nur noch (?:etwa )?(?:1|eine|einer|\d+) Sekunden?|\b(?:1|eine|einer|0) Sekunden?\b|kaum (?:noch )?Zeit|fast leere[rn]? Uhr|Zeitnot|Zeitdruck|wenig Zeit|knapper? Zeit')
+VORSPANN = re.compile(r'^(?:Auch )?(?:[Bb]ei|[Mm]it) (?:wenig Zeit|Zeitnot|knapper Zeit)[:,]? ')
+EINS = re.compile(r'\b(?:einer|eine|ein|1|0) Sekunden?\b')
+
+
+def satz_zerlegen(t):
+    return re.split(r'(?<=[.!?])\s+', t)
+
+
+def uhr_bereinigen(t, links, druck, ganz=False):
+    """Aussagen über die Uhr nur behalten, wenn sie zu den echten Uhrwerten passen."""
+    out = []
+    for s in satz_zerlegen(t):
+        if not UHR.search(s):
+            out.append(s)
+            continue
+        if not druck:
+            if ganz:
+                continue
+            s2 = VORSPANN.sub('', s)
+            if s2 != s and not UHR.search(s2):
+                out.append(s2[:1].upper() + s2[1:])
+            continue
+        n = max(1, round(links))
+        out.append(EINS.sub(f'{n} Sekunde' + ('n' if n != 1 else ''), s))
+    return ' '.join(out).strip()
+
+
+def echte_uhr(games):
+    idx = {g['id']: g for g in games}
+    def f(kid, k):
+        gid, _, i = kid.rpartition('-')
+        g = idx.get(gid)
+        if g and i.isdigit():
+            for r in g['rows']:
+                if r[0] == int(i):
+                    return r[5], r[6]
+        return k.get('uhr_s'), k.get('dauer_s')
+    return f
+
+
+def schwarm_karten(games):
+    """Karten der Erklär-Agenten (schwarm/karten.json) -> kompakte Fehlstellungen fürs Profil. Gibt (Liste, Muster-Text, Zähler) zurück."""
+    fn = os.path.join(DIR, 'schwarm', 'karten.json')
+    if not os.path.isfile(fn):
+        return [], '', {}
+    karten = json.load(open(fn, encoding='utf8'))
+    uhr = echte_uhr(games)
+    out, seen, z = [], set(), Counter()
+    for k in karten:
+        if not k.get('geprueft') or not k.get('fen') or not k.get('gespielt'):
+            z['ungeprueft'] += 1
+            continue
+        fk = key4(k['fen'])
+        if fk in seen:
+            z['doppelt'] += 1
+            continue
+        seen.add(fk)
+        links, dauer = uhr(k['id'], k)
+        druck = links is not None and links <= ZEITNOT_S
+        txt = {f: (k.get(f) or '').strip() for f in ('warum', 'uebersehen', 'frage', 'tipp', 'merksatz')}
+        for f in txt:
+            if links is not None:
+                neu = uhr_bereinigen(txt[f], links, druck, ganz=f in ('warum', 'uebersehen', 'frage'))
+                txt[f] = neu or txt[f]
+        df = (k.get('denkfehler') or '').strip()
+        if df == 'Schlagzug des Gegners übersehen':
+            df = 'Schach/Schlagzug des Gegners übersehen'
+        if df == ZEITDENK and links is not None and not druck and (dauer is None or dauer > SCHNELL_S):
+            df = 'Kandidatenzüge zu früh abgebrochen'
+            z['zeitetikett_entfernt'] += 1
+        e = {'fen': k['fen'], 'san': k['gespielt'], 'best': k.get('bester'), 'motiv': k.get('motiv'), 'denkfehler': df, **txt,
+             'schwer': k.get('schwer'), 'lehrwert': k.get('lehrwert')}
+        mo = MOTIVE_KEY.get(k.get('motiv'))
+        if mo:
+            e['mo'] = mo
+        out.append({a: b for a, b in e.items() if b not in (None, '')})
+    mfn = os.path.join(DIR, 'schwarm', 'muster.md')
+    muster = open(mfn, encoding='utf8').read().strip() if os.path.isfile(mfn) else ''
+    muster = muster.replace('Die Restzeit in den Paketen war fehlerhaft (überall 0 oder 1 Sekunde). Mit den echten Uhrdaten sieht es anders aus: Du', 'Du')   # Hinweis auf einen Pipeline-Fehler gehört nicht in die App
+    z['karten'] = len(out)
+    return out, muster, z
+
+
 def cmd_profil(a):
     games = read_ana()
     if not games:
@@ -918,6 +1009,9 @@ def cmd_profil(a):
             pass
     baum, bil, hinw = profil_bauen(games, human)
     fehler = lehrreichste(games)
+    karten, muster, zk = schwarm_karten(games)
+    if karten:
+        fehler = karten
     aufg = aufgaben_auswerten(games)
     p = {'v': 1, 'erstellt': time.strftime('%Y-%m-%d'), 'stand': {
             'partien': len(games), 'zuege': sum(len(g['rows']) for g in games),
@@ -926,14 +1020,18 @@ def cmd_profil(a):
          'kennzahlen': kennzahlen(games), 'aufgaben': aufg, 'verlauf': verlauf(games), 'fehler': fehler, 'bilanz': bil, 'baum': baum, 'hinweise': hinw}
     if old.get('bericht'):
         p['bericht'] = old['bericht']
+    if muster:
+        p['muster'] = muster
     s = json.dumps(p, ensure_ascii=False, separators=(',', ':'))
-    # Größenbremse: Baum ausdünnen, bis < 300 KB
-    while len(s.encode('utf8')) > 295000 and p['baum']:
+    # Größenbremse: Baum ausdünnen, bis < 1 MB
+    while len(s.encode('utf8')) > GRENZE and p['baum']:
         ks = sorted(p['baum'], key=lambda k: p['baum'][k]['n'])[:20]
         for k in ks:
             del p['baum'][k]
         s = json.dumps(p, ensure_ascii=False, separators=(',', ':'))
     open(PROF, 'w', encoding='utf8').write(s)
+    if zk:
+        print('Schwarm-Karten:', dict(zk))
     print(f'profil.json: {len(s.encode("utf8")) / 1024:.0f} KB, {len(games)} Partien, {len(fehler)} Fehlstellungen, {len(p["baum"])} Baumknoten, {len(hinw)} Hinweise ({time.time() - t0:.0f}s)')
     return 0
 
@@ -947,7 +1045,7 @@ def cmd_bericht(a):
     if not a.datei:
         print(json.dumps({'stand': p['stand'], 'kennzahlen': {k: v for k, v in p['kennzahlen'].items()},
                           'verlauf': {k: v[-6:] for k, v in p['verlauf'].items()},
-                          'bilanz': p['bilanz'][:12], 'fehlerKlassen': dict(Counter((f['k'], f['mo']) for f in p['fehler']).most_common(12)).__repr__()},
+                          'bilanz': p['bilanz'][:12], 'fehlerKlassen': dict(Counter((f.get('k') or f.get('denkfehler'), f.get('mo')) for f in p['fehler']).most_common(12)).__repr__()},
                          ensure_ascii=False, indent=1))
         return 0
     txt = open(a.datei, encoding='utf8').read().strip()
@@ -964,18 +1062,23 @@ def cmd_teilen(a):
         print('profil.json fehlt.')
         return 2
     raw = open(PROF, 'rb').read()
-    code = base64.b64encode(gzip.compress(raw, 9)).decode()
-    code = 'SCP1:' + code
-    open(os.path.join(DIR, 'profil.code.txt'), 'w', encoding='utf8').write(code)
+    code = 'SCP1:' + base64.b64encode(gzip.compress(raw, 9)).decode()
+    cf = os.path.join(DIR, 'profil.code.txt')
+    kurz = len(code) <= CODE_MAX
+    if kurz:
+        open(cf, 'w', encoding='utf8').write(code)
+    elif os.path.isfile(cf):
+        os.remove(cf)
     b64 = base64.b64encode(raw).decode()
+    frage = 'Speichere die Datei und wähle sie in der App unter Fortschritt, „Profil übernehmen (Datei)“.' + (' Oder kopiere den Code und füge ihn dort ein.' if kurz else ' Der Code wäre für die Zwischenablage zu lang, nimm die Datei.')
+    teil = f'<button id="c">Code kopieren</button><textarea id="t" readonly>{code}</textarea><small>Der Code enthält dasselbe Profil, gepackt.</small>' if kurz else ''
+    skript = "<script>c.onclick=async()=>{t.select();try{await navigator.clipboard.writeText(t.value);c.textContent='Kopiert'}catch{document.execCommand('copy');c.textContent='Kopiert'}}</script>" if kurz else ''
     html = f'''<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dein Schachprofil</title>
 <style>body{{font:17px/1.45 -apple-system,system-ui,sans-serif;max-width:34em;margin:2em auto;padding:0 1em;color:#1c1c1e}}a.b,button{{display:block;width:100%;box-sizing:border-box;margin:.6em 0;padding:.9em;border:0;border-radius:12px;background:#ff6a4d;color:#fff;font:inherit;font-weight:600;text-align:center;text-decoration:none}}textarea{{width:100%;height:6em;font:12px monospace}}small{{color:#6c6c70}}</style>
-<h1>Dein Schachprofil</h1><p>Privat, nur für dich. Speichere die Datei und wähle sie in der App unter Fortschritt, „Profil übernehmen“. Oder kopiere den Code und füge ihn dort ein.</p>
-<a class="b" id="d" download="profil.json" href="data:application/json;base64,{b64}">Profil speichern (profil.json)</a>
-<button id="c">Code kopieren</button><textarea id="t" readonly>{code}</textarea><small>Der Code enthält dasselbe Profil, gepackt.</small>
-<script>c.onclick=async()=>{{t.select();try{{await navigator.clipboard.writeText(t.value);c.textContent='Kopiert'}}catch{{document.execCommand('copy');c.textContent='Kopiert'}}}}</script>'''
+<h1>Dein Schachprofil</h1><p>Privat, nur für dich. {frage}</p>
+<a class="b" id="d" download="profil.json" href="data:application/json;base64,{b64}">Profil speichern (profil.json, {len(raw) // 1024} KB)</a>{teil}{skript}'''
     open(os.path.join(DIR, 'uebertragen.html'), 'w', encoding='utf8').write(html)
-    print(f'uebertragen.html ({len(html) // 1024} KB), profil.code.txt ({len(code) // 1024} KB)')
+    print(f'uebertragen.html ({len(html) // 1024} KB), ' + (f'profil.code.txt ({len(code) // 1024} KB)' if kurz else f'kein Code (gepackt {len(code) // 1024} KB, über {CODE_MAX // 1000} KB), nur Datei'))
     return 0
 
 

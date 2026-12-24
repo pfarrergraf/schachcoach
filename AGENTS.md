@@ -37,7 +37,7 @@ rot hervorgehoben. `alt.at` ist der Halbzug, ab dem die zweite Runde von der Hau
 
 ## Gate
 
-`npm test` und `npm run check` (ohne Netz, Konten, GPU). Beide müssen grün sein.
+`npm test` und `npm run check` (ohne Netz, Konten, GPU). Beide müssen grün sein. Die Werkzeuge rechnen über `tools/engine.mjs`: nativer Stockfish aus `.cache/engines/` (Tiefe 20), sonst das npm-Paket (Tiefe 12); Einzelheiten README › Engine.
 
 ## Spuren (lanes)
 
