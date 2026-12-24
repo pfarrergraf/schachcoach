@@ -57,7 +57,7 @@ und Häkchen hier. Nie `app.js`, `board.js`, `style.css`, `index.html`, `explain
 - [x] O2.3 London (Weiß): gegen 2…c5 (GM-Hauptzug) und 2…Lf5; falsche Netz-Falle (c4/Db3 gegen …Lf5) als Warnung
 - [x] O2.4 Sizilianisch (Schwarz): gegen Alapin 2.c3 (…Sf6 und …d5), Smith-Morra, Grand Prix (f4), 2.d4 cxd4 3.Dxd4, Rossolimo
 - [x] O2.5 entfällt: Königsindisch ist nicht mehr Kern (Benjamin 25.12., stattdessen Slawisch in O3.4)
-- [ ] O2.6 Korrekturen aus `kommentare-fallen.md` (19 Zeilen) und Warnungen (z. B. Drachen 6…Sg4 Lb5+) in den Repertoire-Gruppen
+- [x] O2.6 Korrekturen aus `kommentare-fallen.md` (19 Zeilen) und Warnungen (z. B. Drachen 6…Sg4 Lb5+) in den Repertoire-Gruppen
 
 ## E2 – Endspiele, Pläne und Mattbilder (Benjamin 24.12.)
 
@@ -101,7 +101,7 @@ Jeder Strang läuft auf einem eigenen Branch/Worktree unter `.worktrees/<kennung
 - [x] A1.1 `tools/meine.py` holen/analyse/aufgaben/profil/bericht/teilen (14.732 Partien, 488 Aufgaben)
 - [x] A1.2 Schwarm: 100 Agenten erklären 1.000 Fehlstellungen → `.cache/meine/schwarm/karten.json`, `muster.md`
 - [x] A1.3 Profil mit 999 erklärten Karten, Muster und Denkfehlern in der App (`profil.js`)
-- [ ] A1.4 Profil an Benjamin schicken (Datei `.cache/meine/profil.json`) und Import am Handy bestätigen lassen
+- [ ] A1.4 (Datei am 25.12. geschickt, Import am Handy noch zu bestätigen) Profil an Benjamin schicken (Datei `.cache/meine/profil.json`) und Import am Handy bestätigen lassen
 - [ ] A1.5 Monatlich: neue Partien holen, analysieren, Schwarm nur für neue Fehlstellungen, Profil neu
 
 ### L1 – Lernsystem
@@ -133,6 +133,6 @@ Jeder Strang läuft auf einem eigenen Branch/Worktree unter `.worktrees/<kennung
 - [x] M3 Cloud-Commits 639afc5…60f7998 (Lichess-Import im Browser, persönlicher Plan, Mattprüfung, schnelle Auswertung) einarbeiten (läuft, Branch `m3`)
 
 ### R – Veröffentlichen
-- [ ] R1 Alles gemergt, Tests grün, Browser-Test Handy/PC
-- [ ] R2 `git fetch`, fremde Commits einarbeiten, Benjamins Ja, Push, Live-Seite prüfen
+- [x] R1 Stand c17c5c1 gemergt, Tests grün, Browser-Test (25.12. nachts); Rest folgt mit K2, B1, T1
+- [x] R2 Push c17c5c1 mit Benjamins Ja, Live-Seite geprüft (25.12.); nächster Push nach K2, B1, T1
 - [ ] R3 Echtes iPhone: Laden, Ton, Cache, Lichess-Anmeldung, Profil-Import

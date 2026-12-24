@@ -563,7 +563,8 @@ export const LESSONS = [
  end:"Der Bauer f7 ist weg, und Schwarz hat die Rochade verloren. Dein Plan: Sc3, Rochade, dann Lg5. Der Traxler ist eine Falle für Schwarz, wenn Weiß ruhig bleibt und mit dem Läufer nimmt.",
  alt:[
  {at:9,intro:"Zweite Runde: 5...Ke7. Der König geht nach vorn, ist aber dort nicht sicher.",line:["Ke7",
-  {m:"Bb3",q:"Wohin kommt dein Läufer zurück?",h:"Auf die Diagonale zu g8.",t:"Du ziehst den Läufer zurück und bleibst im Vorteil."},"Rf8",
+  {m:"Bb3",q:"Wohin kommt dein Läufer zurück?",h:"Auf die Diagonale zu g8.",t:"Du ziehst den Läufer zurück und bleibst im Vorteil.",
+   w:{"O-O":["Die Rochade lässt zwei Figuren hängen: ...h6 greift den Springer an, und der König bedroht den Läufer f7.","h6 d4 Bxd4 Bg6 hxg5"]}},"Rf8",
   {m:"d3",q:"Welcher Bauernzug stützt e4?",h:"Der d-Bauer.",t:"Du stützt e4 und öffnest den Läufer c1."},"d6",
   {m:"Nf3",q:"Welche Figur geht zurück?",h:"Der Springer von g5.",t:"Der Springer deckt e5 und entwickelt dich."}],
   end:"Der König auf e7 steht auch gut, aber Weiß behält einen Bauern mehr und die schönere Entwicklung."}]},
