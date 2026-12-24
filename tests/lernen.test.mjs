@@ -125,3 +125,16 @@ test('Planer: Fehlerkarten mit häufigem Denkfehler kommen zuerst, ohne Gewicht 
 test('Planer: häufigster Denkfehler „Drohung nicht geprüft“ gibt mehr Fallen-Karten bei Sicher oder Falle?',()=>{const anteil=o=>{let f=0,n=0;for(let sd=1;sd<=12;sd++){const u=Ln.plane(frisch(),kat,{minuten:30,jetzt:T0,rng:rng(sd),...o}).items.filter(x=>x.typ=='sicher').map(x=>kat.karten.get(x.id));f+=u.filter(k=>k.urteil=='falle').length;n+=u.length}return f/n};
  const a=anteil({}),b=anteil({haeufigsterDenkfehler:'Drohung nicht geprüft'}),c=anteil({haeufigsterDenkfehler:'Endspieltechnik'});
  assert.ok(Math.abs(a-.5)<.03,'Normal '+a);assert.ok(b>a+.08&&b<.8,'mehr Fallen '+b);assert.ok(Math.abs(c-a)<.001,'anderer Denkfehler ändert nichts');assert.ok(Ln.FALLE_BEZUG.has('Drohung nicht geprüft'))});
+
+test('Persönlicher Plan im Planer: Schritte kommen vor allem anderen und zählen zur Zeit',()=>{const s=frisch(),sch=[{id:'p|a',t:'Mattprüfung',x:['matt','dame',3],sek:120},{id:'p|b',t:'Dein Fehler',x:['fehler','',3],sek:90}];
+ const o=Ln.plane(s,kat,{minuten:15,jetzt:T0,rng:rng(5)}),m=Ln.plane(s,kat,{minuten:15,jetzt:T0,rng:rng(5),schritte:sch});
+ assert.equal(m.items[0].typ,'blitz');assert.deepEqual(m.items.slice(1,3).map(x=>x.id),['p|a','p|b']);assert.ok(m.items.slice(1,3).every(x=>x.typ=='plan'&&x.art=='plan'&&x.x));
+ assert.ok(m.minuten<=15.2,'Plan bleibt im Budget '+m.minuten);assert.ok(m.items.filter(x=>x.art=='uebung').length<=o.items.filter(x=>x.art=='uebung').length);
+ const sit=Ln.sitzung(s,kat,m);assert.equal(sit.weiter().typ,'blitz');assert.equal(sit.weiter().id,'p|a');assert.equal(sit.antwort({id:'p|a',typ:'plan'},{ok:true,sek:5}),null)});
+test('Fehlerkarten aus eigenen Partien tragen die Fehlerart, die Folge richtiger Antworten zählt',()=>{const st=Ln.neuerStand(),fen='r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';
+ const k=Ln.fehlerHinzu(st,fen,'Nc3',{art:'drohung',jetzt:T0});assert.equal(st.karten[k.id].art,'drohung');assert.equal(Ln.karteAus(kat,st,k.id).art,'drohung');assert.ok(!Ln.fehlerHinzu(st,fen,'Nc3',{art:'einsteller',jetzt:T0}).neu);assert.equal(st.karten[k.id].art,'drohung');
+ Ln.antwort(st,Ln.karteAus(kat,st,k.id),{ok:true,sek:5,jetzt:T0});Ln.antwort(st,Ln.karteAus(kat,st,k.id),{ok:true,sek:5,jetzt:T0+DAY*2});assert.equal(st.karten[k.id].run,2);
+ Ln.antwort(st,Ln.karteAus(kat,st,k.id),{ok:false,sek:5,jetzt:T0+DAY*5});assert.equal(st.karten[k.id].run,0)});
+test('Stufe einer Lektion und eines Endspiels für Schritte des persönlichen Plans',()=>{const st=Ln.neuerStand(),L=LESSONS[0];assert.equal(Ln.stufe(st,kat,L.id),0);assert.equal(Ln.stufe(st,kat,'e|'+ENDSPIELE[0].id),0);
+ Ln.lektionFertig(st,kat,L.id,{fehler:[],jetzt:T0});const a=Ln.stufe(st,kat,L.id);assert.ok(a>=1&&a<=3,'Stufe '+a);for(const k of kat.lek.get(L.id))st.karten[k.id].s=40;assert.equal(Ln.stufe(st,kat,L.id),5);
+ st.karten['e|'+ENDSPIELE[0].id]={typ:'endspiel',s:8};assert.equal(Ln.stufe(st,kat,'e|'+ENDSPIELE[0].id),3)});

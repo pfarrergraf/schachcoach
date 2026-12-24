@@ -41,11 +41,19 @@ export async function setEngine(id){await init;if(!NAME[id])throw Error('Unbekan
   catch(e){const m=e?.name=='QuotaExceededError'?'Auf dem Gerät ist nicht genug Platz für die große Engine.':e.message;tell({id,phase:'fehler',text:m});throw Error(m)}}
  if(id!=cur){kill();cur=id}store().setItem?.(KEY,id);tell({id,phase:'bereit',percent:1,text:NAME[id]});return id}
 // -> [{cp, pv:[uci]}] aus Sicht der Seite am Zug; Matt = ±(10000-10n)
-export function analyse(fen,{ms=300,depth,multi=1,elo}={}){const run=async()=>{try{await boot()}catch(e){if(cur!='full')throw e;
+// Zeit in ms, seit der letzten Anfrage aus dem Training (0, solange eine läuft)
+let fg=0,last=0;export const quietFor=()=>fg?0:Date.now()-last;
+export function analyse(fen,{ms=300,depth,nodes,multi=1,elo,bg}={}){if(!bg)fg++;const run=async()=>{try{await boot()}catch(e){if(cur!='full')throw e;
   const m='Die große Engine startet nicht ('+e.message+'). Die Schnelle ist wieder aktiv.';kill();cur='lite';store().setItem?.(KEY,'lite');tell({id:'full',phase:'fehler',text:m});await boot()}
-  return new Promise((r,no)=>{const o={};let best;abort=no;const T=setTimeout(()=>{cb=null;abort=null;ready=null;w?.terminate();w=null;no(Error('Stockfish antwortet nicht. Versuch es noch einmal.'))},(depth?cur=='full'?6e4:0:ms)+2e4);
+  return new Promise((r,no)=>{const o={};let best;abort=no;const T=setTimeout(()=>{cb=null;abort=null;ready=null;w?.terminate();w=null;no(Error('Stockfish antwortet nicht. Versuch es noch einmal.'))},(depth||nodes?cur=='full'?6e4:0:ms)+2e4);
   cb=l=>{const m=l.match(/ multipv (\d+) score (cp|mate) (-?\d+).* pv (.*)/);if(m)o[m[1]]={cp:m[2]=='mate'?(m[3]>0?1e4-m[3]*10:-1e4-m[3]*10):+m[3],pv:m[4].trim().split(' ')};
    if(l.startsWith('bestmove')){clearTimeout(T);cb=null;abort=null;best=l.split(' ')[1];const a=Object.values(o);a.best=best;r(a)}};
   const s=(n,v)=>w.postMessage(`setoption name ${n} value ${v}`);s('MultiPV',multi);s('UCI_LimitStrength',!!elo);if(elo)s('UCI_Elo',Math.max(1320,elo));
-  w.postMessage('position fen '+fen);w.postMessage(depth?`go depth ${depth}`:`go movetime ${ms}`)})};
- const p=chain.then(run);chain=p.catch(()=>{});return p}
+  w.postMessage('position fen '+fen);w.postMessage(nodes?`go nodes ${nodes}`:depth?`go depth ${depth}`:`go movetime ${ms}`)})};
+ const p=chain.then(run);chain=p.catch(()=>{}).then(()=>{if(!bg){fg--;last=Date.now()}});return p}
+
+// Eigener Stockfish neben dem Trainings-Stockfish, für die schnelle Auswertung vieler Partien
+export function motor(){const w=new Worker('engine/stockfish-19-lite-single.js');let cb,kaputt;const aus=new Error('Stockfish antwortet nicht.');
+ const warte=(tu,f)=>new Promise((ok,no)=>{const T=setTimeout(()=>no(aus),4e4);kaputt=()=>{clearTimeout(T);no(aus)};cb=l=>{const r=f(l);if(r!==undefined){clearTimeout(T);ok(r)}};tu()});
+ w.onmessage=e=>cb?.(''+(e.data?.data??e.data));w.onerror=()=>kaputt?.();const da=warte(()=>w.postMessage('uci'),l=>l.startsWith('uciok')||undefined);da.catch(()=>{});
+ return{async rechne(fen,nodes){await da;let o=null;return warte(()=>{w.postMessage('position fen '+fen);w.postMessage('go nodes '+nodes)},l=>{const m=l.match(/ score (cp|mate) (-?\d+).* pv (.*)/);if(m)o={cp:m[1]=='mate'?(m[2]>0?1e4-m[2]*10:-1e4-m[2]*10):+m[2],pv:m[3].trim().split(' ')};if(l.startsWith('bestmove'))return o})},ende(){w.terminate()}}}
