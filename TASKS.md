@@ -57,7 +57,7 @@ und Häkchen hier. Nie `app.js`, `board.js`, `style.css`, `index.html`, `explain
 - [x] O2.3 London (Weiß): gegen 2…c5 (GM-Hauptzug) und 2…Lf5; falsche Netz-Falle (c4/Db3 gegen …Lf5) als Warnung
 - [x] O2.4 Sizilianisch (Schwarz): gegen Alapin 2.c3 (…Sf6 und …d5), Smith-Morra, Grand Prix (f4), 2.d4 cxd4 3.Dxd4, Rossolimo
 - [x] O2.5 entfällt: Königsindisch ist nicht mehr Kern (Benjamin 25.12., stattdessen Slawisch in O3.4)
-- [ ] O2.6 Korrekturen aus `kommentare-fallen.md` (19 Zeilen) und Warnungen (z. B. Drachen 6…Sg4 Lb5+) in den Repertoire-Gruppen
+- [x] O2.6 Korrekturen aus `kommentare-fallen.md` (19 Zeilen) und Warnungen (z. B. Drachen 6…Sg4 Lb5+) in den Repertoire-Gruppen
 
 ## E2 – Endspiele, Pläne und Mattbilder (Benjamin 24.12.)
 
