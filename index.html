@@ -10,13 +10,13 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="style.css">
 </head><body>
-<header id="top"><button id="back" aria-label="Zurück" hidden><i></i></button><h1 id="title" tabindex="-1">Schachcoach</h1><button id="voice" aria-pressed="false">Ton aus</button></header>
+<header id="top"><button id="back" aria-label="Zurück" hidden><i></i></button><h1 id="title" tabindex="-1">Schachcoach</h1><button id="rate" hidden>1×</button><button id="voice" aria-pressed="false">Ton aus</button></header>
 <div id="bar" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="100" hidden><i></i></div>
 <main>
  <section id="page"></section>
  <section id="stage" hidden>
   <div id="board" role="application" tabindex="0" aria-label="Schachbrett"></div>
-  <div id="side"><div id="talk" aria-live="polite"></div><div id="task" role="status" hidden></div><div id="acts"></div></div>
+  <div id="side"><div id="line" hidden></div><div id="talk" aria-live="polite"></div><div id="task" role="status" hidden></div><div id="acts"></div></div>
  </section>
 </main>
 <nav id="nav" aria-label="Hauptmenü"><button data-t="home"><i></i>Training</button><button data-t="lessons"><i></i>Eröffnungen</button><button data-t="tactics"><i></i>Taktik</button><button data-t="game"><i></i>Partie</button><button data-t="me"><i></i>Fortschritt</button></nav>

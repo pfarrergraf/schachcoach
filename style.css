@@ -121,3 +121,9 @@ dialog#promo::backdrop{background:#0000006b}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 #side:has(#task:not([hidden])) #talk p.now:not(.trap):not(.good):not(.stat){font-size:15px;line-height:1.38;padding:8px 13px;box-shadow:none}
+/* Stimme und Begleitcoach */
+#rate{margin-left:auto;font-size:16px;font-variant-numeric:tabular-nums}#rate:not([hidden])+#voice{margin-left:0}
+#line{flex:none;margin:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));padding:8px 0 0;font-size:13px;line-height:1.3;color:var(--sec)}#line b{color:var(--label);font-weight:600}
+#task[title],#talk p[title]{cursor:pointer}
+@media(min-width:860px){#line{margin:0;padding:0 0 6px}}
+@media(orientation:landscape) and (max-height:600px){#line{margin:0;padding:0 0 4px}}
