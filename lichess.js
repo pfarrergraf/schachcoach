@@ -32,7 +32,7 @@ export async function logout(){
 // Alle Partien als Strom, in Paketen an take(). Fehler als Error mit lesbarem Text; bereits Geliefertes bleibt gespeichert.
 export async function stream(opt,take){
  const s=get(K);if(!s)throw Error('Bitte melde dich zuerst bei Lichess an.');
- const q=new URLSearchParams({evals:true,opening:true,...opt}),A=new AbortController();let r,T;const tick=()=>{clearTimeout(T);T=setTimeout(()=>A.abort(),6e4)};
+ const q=new URLSearchParams({evals:true,clocks:true,opening:true,...opt}),A=new AbortController();let r,T;const tick=()=>{clearTimeout(T);T=setTimeout(()=>A.abort(),6e4)};
  const weg=()=>Error('Die Verbindung zu Lichess ist abgebrochen. Beim nächsten Start geht es dort weiter.');tick();
  try{
   try{r=await fetch(`${API}/api/games/user/${encodeURIComponent(s.name)}?${q}`,{signal:A.signal,headers:{Authorization:'Bearer '+s.token,Accept:'application/x-ndjson'}})}catch{throw Error('Lichess ist gerade nicht erreichbar. Bist du online?')}
