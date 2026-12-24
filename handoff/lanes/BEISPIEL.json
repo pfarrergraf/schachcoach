@@ -1,0 +1,11 @@
+{
+  "lane": "l7",
+  "ready": "5f94979e",
+  "ready_base": "59633cce",
+  "done": false,
+  "waits_on": ["Integrator: Schalter upscale aktivieren", "Benjamin: Knoten B als Standard?"],
+  "wiring": ["src/app/api/server.py: Route /api/upscale registrieren (3 Zeilen)"],
+  "questions": [{"id": "l7-q3", "text": "Knoten B als Standard?", "since": "2026-11-07T07:10"}],
+  "next": "Scheibe Statusabruf bei Fremdnutzung",
+  "round": {"turns": 84, "minutes": 41, "account": "x1"}
+}
