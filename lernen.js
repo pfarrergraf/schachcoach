@@ -144,7 +144,7 @@ export function plane(stand,kat,{minuten=15,jetzt=Date.now(),fokus=null,rng=Math
  const heute=tag(jetzt),B=minuten*60,r=taktikzahl??stand.r??1400,D=t=>dauer(stand,t),bl=(blitz??minuten>=10)?D('blitz'):0,nutz=(B-bl)*(1-P.reserve);
  const f=[];for(const [id,c] of Object.entries(stand.karten)){if(c.fertig||c.f>heute)continue;const k=karteAus(kat,stand,id);if(!k)continue;if(k.typ=='zug'&&!imFokus(k.gruppe,fokus))continue;f.push({id,typ:k.typ,gruppe:k.gruppe||'',seite:k.seite,art:'faellig',sek:0,pr:c.s?behalten(heute-c.l,c.s):.5-Math.min(.4,(heute-c.f)*.01)})}
  for(const x of f)x.sek=D(x.typ)*(LEITER_TYP.has(x.typ)?1:1+(1-x.pr)*1.6);   // erwartete Zeit samt sofortiger und abschließender Wiederholung bei Fehlern
- f.sort((a,b)=>a.pr-b.pr);const nimm=[],spaet=[];let fs=0,fall=0,ls=0,lall=0;   // Übungsstapel (Specht) zuerst höchstens 25 % der Einheit, damit er Zugkarten nicht verdrängt
+ for(let i=f.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[f[i],f[j]]=[f[j],f[i]]}f.sort((a,b)=>a.pr-b.pr);const nimm=[],spaet=[];let fs=0,fall=0,ls=0,lall=0;   // Übungsstapel (Specht) zuerst höchstens 25 % der Einheit, damit er Zugkarten nicht verdrängt
  for(const x of f){const l=LEITER_TYP.has(x.typ);if(l)lall+=x.sek;else fall+=x.sek;if(l&&ls+x.sek>nutz*.25){spaet.push(x);continue}if(fs+x.sek>nutz)continue;nimm.push(x);fs+=x.sek;if(l)ls+=x.sek}
  const sum={};for(const x of nimm)sum[x.typ]=(sum[x.typ]||0)+1;
  fall+=Math.min(lall,nutz*.25);const neuOk=fall<=(B-bl)/2&&!stand.neuStopp;let rest=nutz-fs;const neu=[];
