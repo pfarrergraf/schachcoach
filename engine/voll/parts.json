@@ -1,0 +1,39 @@
+{
+ "version": "19.0.2",
+ "part": 16777216,
+ "js": "stockfish-19-single.js",
+ "jsBytes": 28260,
+ "total": 99169054,
+ "parts": [
+  {
+   "f": "stockfish-19-single.wasm.0",
+   "n": 16777216,
+   "h": "2e2915808612bbcfa29ea20e8fbb676484b40157cd1e12497a41bcebb207a302"
+  },
+  {
+   "f": "stockfish-19-single.wasm.1",
+   "n": 16777216,
+   "h": "d9afe28461a4b07a6e2ad9f0dfffbf99b051a3dd42ac3760dc7a4c6812c8b67b"
+  },
+  {
+   "f": "stockfish-19-single.wasm.2",
+   "n": 16777216,
+   "h": "fadce7695bfa9bf760a989273ca077436f1a40b8982dace14c11d19a9309832a"
+  },
+  {
+   "f": "stockfish-19-single.wasm.3",
+   "n": 16777216,
+   "h": "8164d06d715575b59ba866da7302b96e205df3e551892fc0f51c3fdb71bcee51"
+  },
+  {
+   "f": "stockfish-19-single.wasm.4",
+   "n": 16777216,
+   "h": "48ccff7af64601a233326a2956948459bdcfafbd545c3196f75f2059b7b6220c"
+  },
+  {
+   "f": "stockfish-19-single.wasm.5",
+   "n": 15282974,
+   "h": "0fa1ffc340a3dbd79121e5aa169d6ebbd5c30f45253dc3147d2604c950c68411"
+  }
+ ]
+}
