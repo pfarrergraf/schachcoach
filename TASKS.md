@@ -14,12 +14,12 @@ Ziel: `human.json` (wie Spieler 1200–1500 in häufigen Eröffnungsstellungen z
 - [x] S1.1 Werkzeug `tools/human.py`: Lichess-Monatsarchiv streamen, Partien 1200–1500 ohne Bullet, Zugbaum bis Halbzug 16
 - [x] S1.2 Bewertung aller häufigen Antworten mit Stockfish, `human.json`
 - [x] S1.3 `traps.json`: Fehlerquote, Kosten, beste Antwort, typische Widerlegung
-- [ ] S1.4 Gegenprüfung durch x1 (Codex)
+- [x] S1.4 Gegenprüfung durch x1 (Codex): 48 → 37 Fallen, Felder cum, type, punish, motiv
 
 ## D1 – Oberfläche nach Apple HIG (KAI im Chat)
 
-- [ ] D1.1 Entwurf nach HIG (Handy zuerst), alle Grafiken SVG, Prüfung durch x1
-- [ ] D1.2 Umsetzung ohne Funktionsverlust, Test mit Handy-Ansicht
+- [x] D1.1 Entwurf nach HIG (Handy zuerst), alle Grafiken SVG, Prüfung durch x1
+- [x] D1.2 Umsetzung ohne Funktionsverlust, Test mit Handy-Ansicht (Aufgabenzeile, Querformat, Tastatur, ARIA)
 
 ## O1 – Weitere Eröffnungen
 
