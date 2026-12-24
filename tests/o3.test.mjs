@@ -32,3 +32,5 @@ test('O3.2 Fantasy, Runde 3...dxe4: Falle ...exd4 Lc4, richtig ist ...Lg4',()=>{
 test('O3.2 Fantasy, Runden 4.Ld3 (…c5, …Dh4+ erzwingt g3) und 4.e5 (…c5, …Db6, …Sh6)',()=>{const L=get('caro-fantasy');
  const d=L.alt.find(r=>M(r.line[0])=='Bd3'),h=play(L,d.line,d.at).history(),i=h.indexOf('Qh4+');assert.ok(i>0);assert.equal(h[i+1],'g3');
  const e=L.alt.find(r=>M(r.line[0])=='e5'),k=play(L,e.line,e.at).history();for(const s of ['c5','Nc6','Qb6','Nh6'])assert.ok(k.includes(s),s)});
+test('O3.2 Fantasy, Runde 4.e5: 7...Se7? sperrt den Läufer, Widerlegung dxc5 Dxc5 Ld3',()=>{const L=get('caro-fantasy'),e=L.alt.find(r=>M(r.line[0])=='e5');
+ const [,h6]=at(L,e.line,e.at,'Nh6');assert.equal(h6.w.Nge7[1],'dxc5 Qxc5 Bd3')});
