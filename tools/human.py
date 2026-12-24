@@ -322,6 +322,13 @@ def paths(nodes):
     return path, parent
 
 
+def de_san(s):
+    t = {'N': 'S', 'B': 'L', 'R': 'T', 'Q': 'D'}
+    s = s.replace('O-O', '0-0')
+    s = (t.get(s[0], s[0]) + s[1:]) if s else s
+    return s.replace('=N', '=S').replace('=B', '=L').replace('=R', '=T').replace('=Q', '=D')
+
+
 def opening_name(ck, parent, openings):
     while ck is not None:
         nm = openings.get(' '.join(ck.split(' ')[:3]))
@@ -391,7 +398,7 @@ def stage_build():
             name = opening_name(ck, parent, openings)
             if not name:
                 continue
-            cand.append(dict(name=f'{name} \u2013 Falle nach {s}', side='w' if chess.Board(nd[0]).turn else 'b',
+            cand.append(dict(name=f'{name} \u2013 Falle nach {de_san(s)}', side='w' if chess.Board(nd[0]).turn else 'b',
                              line=' '.join(path[k] + [s]), n=c, p=round(p, 3), bad=bad[0][0], badp=round(bad[0][1] / tot, 3),
                              best=best, cost=max(0, cost), safe=mover, _fam=name.split(':')[0], _on=name))
     print('Kandidaten:', len(cand))
