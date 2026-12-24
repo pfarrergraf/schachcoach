@@ -22,3 +22,12 @@ test('E2.2 Turmendspiele I vorhanden, Schlüsselzüge legal, hinten angehängt',
  assert.equal(ENDSPIELE.findIndex(e=>e.id=='kurze-seite'),16)});
 test('Turm gegen Bauer: nach Rf5 kommt der König nicht über die fünfte Reihe',()=>{const c=new Chess(ENDSPIELE.find(e=>e.id=='turm-bauer').fen);c.move('Rf5');
  const k=c.moves({verbose:true}).filter(m=>m.piece=='k');assert.ok(k.length>0);assert.ok(k.every(m=>+m.to[1]>=6),k.map(m=>m.san).join(' '))});
+// E2.3 Falscher Läufer, ungleichfarbige Läufer, Festungen, Schlüsselzüge laut Tablebase.
+const E23={'falscher-laeufer':{ziel:'remis',gut:['Ke6','Ke7','Ke8'],schlecht:['Kd6','Kc7']},'ungleiche-laeufer':{ziel:'remis',gut:['Bf3','Kc2'],schlecht:['Bc6','Ka4']},
+ 'dame-laeuferbauer':{ziel:'remis',gut:['Ka1'],schlecht:['Kc1']},'turm-laeufer':{ziel:'remis',gut:['Bd5','Bg8'],schlecht:['Bb5','Bf7+']}};
+test('E2.3 Läufer und Festungen vorhanden, Schlüsselzüge legal, hinten angehängt',()=>{for(const [id,x] of Object.entries(E23)){const e=ENDSPIELE.find(e=>e.id==id);assert.ok(e,id);assert.equal(e.ziel,x.ziel,id);
+ for(const m of [...x.gut,...x.schlecht])assert.equal(new Chess(e.fen).move(m).san,m,id+' '+m)}
+ assert.equal(ENDSPIELE.findIndex(e=>e.id=='falscher-laeufer'),21)});
+test('Dame gegen Läuferbauer: nach Ka1 ist Qxc2 Patt',()=>{const c=new Chess(ENDSPIELE.find(e=>e.id=='dame-laeuferbauer').fen);c.move('Ka1');c.move('Qxc2');assert.ok(c.isStalemate())});
+test('Turm gegen Läufer: nach Bb5 setzt Ra8+ Be8+ Rxe8 matt',()=>{const c=new Chess(ENDSPIELE.find(e=>e.id=='turm-laeufer').fen);for(const m of ['Bb5','Ra8+'])c.move(m);
+ assert.deepEqual(c.moves(),['Be8+']);c.move('Be8+');c.move('Rxe8#');assert.ok(c.isCheckmate())});
