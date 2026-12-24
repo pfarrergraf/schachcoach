@@ -35,6 +35,7 @@ Stockfish im Browser, alles Vorberechnete als JSON. Repo auf dem PC: `C:\ai\Scha
 | Statistik 1200–1499 (1,64 Mio. Partien), Fallen mit Fehlerquote | `human.json`, `traps.json`, `tools/human.py` |
 | Großmeister-Zeile (Broadcasts CC BY-SA, Elite-DB CC0) | `elite.json`, `tools/elite.py` |
 | Eigene Partien am PC auswerten, Profil fürs Handy | `tools/meine.py`, `profil.js` |
+| Neuester Stockfish nativ (`.cache/engines/stockfish`, Bau: `tools/engine-bauen.sh`), Browser-Wahl „Voll“ | `tools/engine.mjs`, `engine.js`, `engine/voll/` |
 | Forschungsberichte (Pädagogik, Design, Lehrplan, Fallen, Großmeister, Auswendiglernen) | `docs/forschung/` |
 
 Zuletzt live gepusht: `4b700a7` (24.12. abends). Alles danach liegt nur lokal.
@@ -46,11 +47,10 @@ Zuletzt live gepusht: `4b700a7` (24.12. abends). Alles danach liegt nur lokal.
 | M3 | Vier neue Cloud-Commits einarbeiten (Lichess-Import im Browser, persönlicher Plan, Mattprüfung, schnelle Auswertung) | Branch/Worktree `m3` | `git log main..m3`, `docs/zusammenfuehrung-cloud.md` |
 | K2 | Linien neu bauen (Tiefe 18, strenger), Caro-Kann/Slawisch/London-…Db6 als Kernsysteme, Warum-Fragen, Einbau in `app.js` | `k2` | `docs/kette.md`, `tests/kette*.mjs` |
 | B1 | „Mein Repertoire“: Entscheidungsbaum je Farbe mit Abweichungen, Fallen, Übergängen, Sparring | `b1` | `repertoire.json`, `baum.js`, `docs/baum.md` |
-| G1 | Neuester Stockfish nativ am PC, Wahl „Voll“ (NNUE) im Browser | `g1` | `engine.js` (`engines()`, `setEngine()`), `tools/engine.mjs` |
 | T1 | Stimmen B und C mit Qwen3-TTS (AAC), Stimmauswahl in `voice.js` | `t1`, tmux `schach-tts` in WSL | `.cache/tts-serie/log.jsonl`, `audio/b`, `audio/c` |
 | o2, e2, o3 | Spuren (lanes, unbeaufsichtigt, mergen selbst nach grünem Gate) | `.worktrees/o2|e2|o3` | `kai --json`, `.lanes/run/logs/<spur>.log`, `lanes/status/<spur>.md` |
 
-Fertige Agenten-Branches (`s1 s2 d1 r1 r2 m1 m2 u2 u3 l1 i1 p1 p2 f1 e1 k1`) sind gemergt; ihre Worktrees können weg
+Fertige Agenten-Branches (`s1 s2 r2 m1 m2 u2 u3 l1 i1 p1 p2 f1 e1 k1 g1`) sind gemergt; ihre Worktrees können weg
 (`git worktree remove`, Branch löschen). `.worktrees/s1/.cache` enthält Rohdaten und den nativen Stockfish – vorher sichern.
 
 ## So geht es weiter (Reihenfolge)
