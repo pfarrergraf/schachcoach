@@ -69,7 +69,7 @@ sind mit der Lichess-Tablebase geprüft), Mittelspielpläne zu Benjamins Struktu
 **Fertig heißt:** `npm test`, `npm run check` grün; Endspielstellungen gültig (chess.js) und Urteil per Tablebase belegt
 (Netz zu tablebase.lichess.ovh erlaubt), neue Lektionen ohne Hinweise außer `gambit:true`.
 
-- [ ] E2.1 Bauernendspiele II (Schlüsselfelder, Randbauer, Trébuchet, Dreieck) in `endspiele.js`
+- [x] E2.1 Bauernendspiele II (Schlüsselfelder, Randbauer, Trébuchet, Dreieck) in `endspiele.js`
 - [ ] E2.2 Turmendspiele I (kurze Seite, passive Verteidigung, Vancura, Turm gegen Bauer) in `endspiele.js`
 - [ ] E2.3 Falscher Läufer, ungleichfarbige Läufer, Festungen
 - [ ] E2.4 Pläne London-Strukturen (5 Lektionen, `lessons/plaene-london.js`)
