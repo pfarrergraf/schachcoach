@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Schachcoach</title>
+<meta name="claude:search" content="Deutscher Schachtrainer fürs Handy. Man spielt Züge auf einem Schachbrett, ein Coach stellt Fragen, erklärt Eröffnungen, warnt vor Fallen und gibt Taktikaufgaben und Übungspartien. Petrolfarbene Oberfläche mit großem Brett. Auch: Chess Trainer, Eröffnungstrainer.">
+<meta name="description" content="Dein persönlicher Schachtrainer: Eröffnungen, Fallen und Taktik, geführt vom Coach. Läuft offline und ohne KI.">
+<meta name="theme-color" content="#0f3d46">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header id="top"><button id="back" aria-label="Zurück" hidden>‹</button><h1 id="title">Schachcoach</h1><button id="voice" aria-pressed="false">Ton aus</button></header>
+<div id="bar" hidden><i></i></div>
+<main>
+ <section id="page"></section>
+ <section id="stage" hidden>
+  <div id="board" aria-label="Schachbrett"></div>
+  <div id="side"><div id="talk" aria-live="polite"></div><div id="acts"></div></div>
+ </section>
+</main>
+<nav id="nav"><button data-t="home">Training</button><button data-t="lessons">Eröffnungen</button><button data-t="tactics">Taktik</button><button data-t="game">Partie</button><button data-t="me">Fortschritt</button></nav>
+<script type="module" src="app.js"></script>
+</body></html>
