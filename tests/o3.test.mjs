@@ -24,3 +24,11 @@ test('O3.1 Pläne, Runde 4.f4: ...Db6 und ...Lg4, nach Le3 fällt b2',()=>{const
 test('O3.1 Caro-Kann-Gruppe hat jetzt Vorstoß mit 4.Sf3, 4.Ld3, 4.h4, 4.Sc3 und 4.f4',()=>{const ids=LESSONS.filter(l=>l.group=='Caro-Kann (Schwarz)').map(l=>l.id);
  for(const id of ['caro-vorstoss-schwarz','caro-bajonett','caro-vorstoss-plaene'])assert.ok(ids.includes(id),id);
  const v=get('caro-vorstoss-schwarz');assert.ok(v.alt.some(a=>M(a.line[0])=='h4')&&v.alt.some(a=>M(a.line[0])=='Bd3'))});
+test('O3.2 Fantasy 3.f3: Schwarz, Caro-Kann-Gruppe, ...e6, ...Lb4, Springer d7/e7, Rochade, ...e5; zu frühes ...c5 widerlegt',()=>{const L=get('caro-fantasy');assert.equal(L.side,'b');assert.equal(L.group,'Caro-Kann (Schwarz)');
+ const h=play(L).history();assert.deepEqual(h.slice(4,8),['f3','e6','Nc3','Bb4']);for(const s of ['Nd7','Ne7','Ba5','O-O'])assert.ok(h.includes(s),s);assert.equal(h.at(-1),'e5');assert.ok(h.length/2>=9);
+ const [,b4]=at(L,L.line,0,'Bb4');assert.match(b4.w.c5[1],/^exd5 exd5 dxc5 d4 Qe2\+/);for(const a of L.alt)play(L,a.line,a.at)});
+test('O3.2 Fantasy, Runde 3...dxe4: Falle ...exd4 Lc4, richtig ist ...Lg4',()=>{const L=get('caro-fantasy'),a=L.alt.find(r=>M(r.line[0])=='dxe4');assert.ok(a);
+ const [,g4]=at(L,a.line,a.at,'Bg4');assert.match(g4.q,/Falle/);assert.match(g4.w.exd4[1],/^Bc4 /);assert.ok(play(L,a.line,a.at).history().includes('Bg4'))});
+test('O3.2 Fantasy, Runden 4.Ld3 (…c5, …Dh4+ erzwingt g3) und 4.e5 (…c5, …Db6, …Sh6)',()=>{const L=get('caro-fantasy');
+ const d=L.alt.find(r=>M(r.line[0])=='Bd3'),h=play(L,d.line,d.at).history(),i=h.indexOf('Qh4+');assert.ok(i>0);assert.equal(h[i+1],'g3');
+ const e=L.alt.find(r=>M(r.line[0])=='e5'),k=play(L,e.line,e.at).history();for(const s of ['c5','Nc6','Qb6','Nh6'])assert.ok(k.includes(s),s)});
