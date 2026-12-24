@@ -54,3 +54,12 @@ test('O2.4 Morra angenommen: beide Bauern, Mauer mit ...e5, Lg4 als Fehler mit L
  for(const a of L.alt)play(L,a.line,a.at);const t=L.alt.find(a=>M(a.line[0])=='Bc4'),d=play(L,t.line,t.at),m=new Chess();L.line.slice(0,14).forEach(x=>m.move(M(x)));assert.equal(d.fen().split(' ')[0],m.fen().split(' ')[0],'Zugumstellung in die Hauptlinie')});
 test('O2.4 Grand Prix 2.f4: Tal-Gambit ...d5, Ld7 gegen Lb5+, Sc6 als Fehler, Damentausch mit Entwicklung',()=>{const L=get('sizi-schwarz-grandprix');const a=L.alt.find(a=>a.at==2);assert.equal(M(a.line[0]),'f4');
  const c=play(L,a.line,a.at),h=c.history();assert.equal(h[3],'d5');assert.ok(h.includes('Qxe2+'));const z=a.line.find(x=>x.m=='Bd7');assert.ok(z.w.Nc6);assert.ok(!c.board().flat().some(p=>p&&p.type=='q'),'Damen getauscht')});
+test('O2.6 Evans 5...Lc5: Runde mit Sbd2 statt Ld2, e5 als Fehler, Damentausch nicht nötig',()=>{const L=get('evans-main');const a=L.alt.find(a=>a.at==9);assert.equal(M(a.line[0]),'Bc5');
+ const c=play(L,a.line,a.at),h=c.history();assert.equal(h[12],'cxd4');assert.equal(h[14],'Nbd2');assert.equal(h[16],'d5');assert.ok(h.includes('Qb3'));
+ assert.equal(a.line.find(x=>x.m=='Nbd2').w.Bd2[1].split(' ')[0],'Bxd2+');assert.ok(a.line.find(x=>x.m=='d5').w.e5);assert.ok(L.alt.some(a=>a.at==13),'alte ...d6-Runde bleibt')});
+test('O2.6 Traxler: eigene Lektion mit Lxf7+, nach ...Ke7 die Rochade als Fehler, Gebratene Leber ohne Doppelung',()=>{const L=get('traxler');assert.equal(L.group,'Italienisch und Evans-Gambit (Weiß)');
+ assert.ok(L.line.find(x=>x.m=='Bxf7+').ok.Nxf7);const a=L.alt.find(a=>M(a.line[0])=='Ke7');assert.equal(a.line.find(x=>x.m=='Bb3').w['O-O'][1].split(' ')[0],'h6');
+ const c=play(L,a.line,a.at);assert.ok(mat(c,'w')-mat(c,'b')>=1,'Mehrbauer');assert.ok(![].concat(get('fried-liver').alt).some(a=>M(a.line[0])=='Bc5'))});
+test('O2.6 Warnungen aus der Korrekturtabelle: Drachen ...Sg4 mit Lb5+, London Lxd6 als ok',()=>{for(const id of ['sizi-drachen-jugoslawisch','sizi-drachen-lb5']){const L=get(id);const ws=[L.line,...[].concat(L.alt??[]).map(a=>a.line)].flat().filter(x=>x?.w?.Ng4);
+  assert.ok(ws.length,id);for(const x of ws)assert.match(x.w.Ng4[1],/^Bb5\+ Bd7 Qxg4/)}
+ assert.ok(get('london-trap').line.find(x=>x.m=='Qxb6').ok.Bxd6)});
