@@ -38,7 +38,7 @@ Stockfish im Browser, alles Vorberechnete als JSON. Repo auf dem PC: `C:\ai\Scha
 | Neuester Stockfish nativ (`.cache/engines/stockfish`, Bau: `tools/engine-bauen.sh`), Browser-Wahl „Voll“ | `tools/engine.mjs`, `engine.js`, `engine/voll/` |
 | Forschungsberichte (Pädagogik, Design, Lehrplan, Fallen, Großmeister, Auswendiglernen) | `docs/forschung/` |
 
-Zuletzt live gepusht: `4b700a7` (24.12. abends). Alles danach liegt nur lokal.
+Zuletzt live gepusht: `c17c5c1` (25.12. nachts). Alles danach liegt nur lokal.
 
 ## Laufende Arbeiten (Stand der Übergabe)
 
