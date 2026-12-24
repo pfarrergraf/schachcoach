@@ -130,7 +130,7 @@ Jeder Strang läuft auf einem eigenen Branch/Worktree unter `.worktrees/<kennung
 
 ### M – Zusammenführung mit der Cloud-Sitzung
 - [x] M1/M2 GitHub-Stand und Cloud-Neuerungen bis 4b700a7 eingearbeitet
-- [ ] M3 Cloud-Commits 639afc5…60f7998 (Lichess-Import im Browser, persönlicher Plan, Mattprüfung, schnelle Auswertung) einarbeiten (läuft, Branch `m3`)
+- [x] M3 Cloud-Commits 639afc5…60f7998 (Lichess-Import im Browser, persönlicher Plan, Mattprüfung, schnelle Auswertung) einarbeiten (läuft, Branch `m3`)
 
 ### R – Veröffentlichen
 - [ ] R1 Alles gemergt, Tests grün, Browser-Test Handy/PC
