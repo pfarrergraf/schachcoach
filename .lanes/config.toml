@@ -10,7 +10,7 @@ plan_file    = "TASKS.md"
 status_dir   = "lanes/status"
 sidecar_dir  = "handoff/lanes"
 answers_dir  = "handoff/answers"
-shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md", "book.json"]
+shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md"]
 taboo_paths  = [".env", ".env.*", ".cache/", "_scratch/", "app.js", "board.js", "style.css", "index.html", "explain.js"]
 doc_paths    = ["TASKS.md", "lanes/", "handoff/", "docs/", "*.md"]
 
