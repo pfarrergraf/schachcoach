@@ -2,3 +2,5 @@
 _scratch/
 node_modules/
 .worktrees/
+.env
+.env.*
