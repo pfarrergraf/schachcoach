@@ -45,3 +45,20 @@ test('E2.4 Pläne London: Linie führt durch die Lehrplanstellung, Fragen erst a
 test('E2.4 h-Linie: ...Sd7 verliert nach Lxh7+, ...Kxh7 geht nicht',()=>{const L=PL.find(l=>l.id=='plaene-london-hlinie'),c=new Chess();L.line.slice(0,L.alt[0].at).forEach(x=>c.move(Mv(x)));
  const d=new Chess(c.fen());L.alt[0].line.forEach(x=>d.move(Mv(x)));assert.ok(d.isCheckmate());
  c.move('Nd7');c.move('Bxh7+');assert.ok(!c.moves().includes('Kxh7'),'Turm h1 deckt h7');assert.deepEqual(c.moves(),['Kh8'])});
+// E2.5 Pläne Italienisch (Lehrplan M2): jede Lektion läuft durch die Stellung aus dem Lehrplan.
+import {LESSONS as PI} from '../lessons/plaene-italienisch.js';
+const M2={'plaene-ital-manoever':'r2qr1k1/bpp2pp1/p1npbn1p/4p3/4P3/1BPP1N1P/PP3PP1/R1BQRNK1 w - -','plaene-ital-d4':'3rr1k1/bppq1pp1/p1npbn1p/4p3/4P3/2PP1NNP/PPB2PP1/R1BQR1K1 w - -',
+ 'plaene-ital-d5':'r2qr1k1/bpp2pp1/p1n2n1p/3bp3/8/2PP1NNP/PPB2PP1/R1BQR1K1 b - -','plaene-ital-lg5':'r1bqk2r/ppp2pp1/2np1n1p/2b1p3/2B1P2B/2NP1N2/PPP2PPP/R2QK2R b KQkq -',
+ 'plaene-ital-spiegel':'r1bq1rk1/bpp2ppp/p1np1n2/4p3/P1B1P3/2PP1N1P/1P3PP1/RNBQR1K1 b - -'};
+test('E2.5 Pläne Italienisch: fünf Lektionen, Weiß, eigene Gruppe im Repertoire',()=>{assert.deepEqual(PI.map(l=>l.id).sort(),Object.keys(M2).sort());
+ for(const L of PI){assert.equal(L.side,'w');assert.equal(L.group,'Italienisch: Pläne (Weiß)');assert.ok(ALLE.includes(L),L.id)}assert.ok(REP.includes('Italienisch: Pläne (Weiß)'))});
+test('E2.5 Pläne Italienisch: Linie führt durch die Lehrplanstellung, Fragen erst ab dem Zug in die Stellung, Runden spielbar',()=>{for(const L of PI){const c=new Chess();let i=-1;
+ L.line.forEach((x,k)=>{if(epd(c)==M2[L.id])i=k;c.move(Mv(x))});assert.ok(i>0,L.id+' erreicht die Stellung nicht');
+ L.line.slice(0,i-1).forEach(x=>{if(typeof x=='object'&&!Array.isArray(x))assert.ok(!x.q,L.id+' Frage vor der Planstellung: '+x.m)});assert.ok(L.line.slice(i).filter(x=>x.q).length>=2,L.id);
+ for(const a of [].concat(L.alt||[])){assert.ok(a.at>=i,L.id+' Runde vor der Planstellung');const d=new Chess();L.line.slice(0,a.at).forEach(x=>d.move(Mv(x)));a.line.forEach(x=>d.move(Mv(x)))}}});
+test('E2.5 Lg5: Sxg5 ist als Fehler mit Widerlegung markiert, h4 greift g5 an',()=>{const L=PI.find(l=>l.id=='plaene-ital-lg5'),k=L.line.findIndex(x=>x.m=='Bg3'),c=new Chess();
+ assert.ok(L.line[k].w.Nxg5);L.line.slice(0,k).forEach(x=>c.move(Mv(x)));c.move('Nxg5');L.line[k].w.Nxg5[1].split(' ').forEach(m=>c.move(m));
+ const d=new Chess();L.line.forEach(x=>d.move(Mv(x)));assert.ok(d.history().includes('h4'))});
+test('E2.5 d4-Runde: ...d5 kostet nach dxe5 einen Bauern',()=>{const L=PI.find(l=>l.id=='plaene-ital-d4'),c=new Chess();L.line.slice(0,L.alt[0].at).forEach(x=>c.move(Mv(x)));
+ const W={p:1,n:3,b:3,r:5,q:9,k:0},n=f=>[...f.split(' ')[0]].reduce((s,z)=>s+(W[z.toLowerCase()]??0)*(z==z.toUpperCase()?1:-1),0);
+ const vor=n(c.fen());L.alt[0].line.forEach(x=>c.move(Mv(x)));assert.equal(n(c.fen()),vor+1)});

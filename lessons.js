@@ -7,14 +7,15 @@ import {LESSONS as drachen} from './lessons/sizi-drachen.js';
 import {LESSONS as klassisch} from './lessons/sizi-klassisch.js';
 import {LESSONS as d4} from './lessons/d4-schwarz.js';
 import {LESSONS as plaeneLondon} from './lessons/plaene-london.js';
+import {LESSONS as plaeneItal} from './lessons/plaene-italienisch.js';
 const G={'Italienisch und Evans-Gambit (Weiß)':'ital-main fried-liver blackburne evans-main greco evans-declined','Offene Spiele 1.e4 e5 (Schwarz)':'two-knights-black noah','Gegen Seltenes (Weiß)':'legal petrov','Gegen Sizilianisch (Weiß)':'alapin','Sizilianisch: gegen Nebenvarianten (Schwarz)':'siberian','Gegen Französisch (Weiß)':'french-adv','Gegen Caro-Kann (Weiß)':'caro-smother','Caro-Kann (Schwarz)':'caro-main','Damengambit (Weiß)':'qga englund lasker-trap','Damengambit abgelehnt (Schwarz)':'qgd-main elephant','Budapester Gambit (Schwarz)':'kieninger'};
 for(const g in G)for(const id of G[g].split(' '))basis.find(l=>l.id==id).group=g;
 // Reihenfolge der Gruppen in der Übersicht
 const ORDER=['Italienisch und Evans-Gambit (Weiß)','Londoner System (Weiß)','Spanisch (Weiß)','Schottisch (Weiß)','Damengambit (Weiß)','Gegen Sizilianisch (Weiß)','Gegen Französisch (Weiß)','Gegen Caro-Kann (Weiß)','Gegen Skandinavisch (Weiß)','Gegen Pirc und Modern (Weiß)','Gegen Seltenes (Weiß)','Offene Spiele 1.e4 e5 (Schwarz)','Sizilianisch: Beschleunigter Drachen (Schwarz)','Sizilianisch: Drachen (Schwarz)','Sizilianisch: Najdorf (Schwarz)','Sizilianisch: Sweschnikow (Schwarz)','Sizilianisch: Taimanow (Schwarz)','Sizilianisch: gegen Nebenvarianten (Schwarz)','Caro-Kann (Schwarz)','Damengambit abgelehnt (Schwarz)','Königsindisch (Schwarz)','Slawisch (Schwarz)','Nimzo-Indisch (Schwarz)','Budapester Gambit (Schwarz)','Gegen das Londoner System (Schwarz)',
  // Mittelspielpläne nach den Eröffnungen (Spur E2)
- 'Londoner System: Pläne (Weiß)'];
+ 'Londoner System: Pläne (Weiß)','Italienisch: Pläne (Weiß)'];
 const rk=l=>{const i=ORDER.indexOf(l.group);return i<0?99:i};
-export const LESSONS=[...basis,...offen,...london,...weiss,...drachen,...klassisch,...d4,...plaeneLondon].sort((a,b)=>rk(a)-rk(b));
+export const LESSONS=[...basis,...offen,...london,...weiss,...drachen,...klassisch,...d4,...plaeneLondon,...plaeneItal].sort((a,b)=>rk(a)-rk(b));
 // Voreingestelltes Repertoire (Weiß: 1.e4 Italienisch und London, Schwarz: Sizilianisch und Königsindisch); in der App umstellbar
 export const REP=ORDER.filter(g=>/^(Italienisch|Londoner|Sizilianisch|Königsindisch)/.test(g));
 // Lernweg: erst das Repertoire (je Gruppe eine Kostprobe, dann der Rest), danach alle übrigen Eröffnungen
