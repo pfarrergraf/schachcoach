@@ -27,7 +27,7 @@ export class Board{
   if(this.last){this.mark(this.last.from,'last');this.mark(this.last.to,'last')}}
  hint(sq){this.hints=[].concat(sq);this.draw()}
  arrows(list){this.el.querySelector('svg')?.remove();if(!list.length)return;const v=document.createElementNS(NS,'svg');v.setAttribute('viewBox','0 0 8 8');
-  for(const[a,b,c='#ff6a4d']of list){const[x,y]=this.xy(a),[X,Y]=this.xy(b),l=Math.hypot(X-x,Y-y),ux=(X-x)/l,uy=(Y-y)/l,ex=X+.5-ux*.12,ey=Y+.5-uy*.12,bx=ex-ux*.42,by=ey-uy*.42;
+  for(const[a,b,c='#15781b']of list){const[x,y]=this.xy(a),[X,Y]=this.xy(b),l=Math.hypot(X-x,Y-y),ux=(X-x)/l,uy=(Y-y)/l,ex=X+.5-ux*.12,ey=Y+.5-uy*.12,bx=ex-ux*.42,by=ey-uy*.42;
    const p=document.createElementNS(NS,'path');p.setAttribute('d',`M${x+.5+ux*.3-uy*.09} ${y+.5+uy*.3+ux*.09}L${bx-uy*.09} ${by+ux*.09}L${bx-uy*.25} ${by+ux*.25}L${ex} ${ey}L${bx+uy*.25} ${by-ux*.25}L${bx+uy*.09} ${by-ux*.09}L${x+.5+ux*.3+uy*.09} ${y+.5+uy*.3-ux*.09}Z`);p.setAttribute('fill',c);p.setAttribute('opacity','.85');v.append(p)}
   this.el.append(v)}
  mine(s){const p=s&&this.game.get(s);return this.can&&p&&p.color==this.game.turn()&&p.color==this.can}
@@ -39,6 +39,8 @@ export class Board{
  up(e){const g=this.drag;if(!g)return;const s=this.at(e);this.drop();if(!g.on){if(this.was){this.sel=null;this.draw()}return}if(s&&s!=g.s&&this.legal(g.s,s))this.try(g.s,s)}
  legal(a,b){return this.game.moves({square:a,verbose:true}).find(m=>m.to==b)}
  async try(a,b){let promotion;if(this.legal(a,b).promotion){promotion=await this.promo();if(!promotion)return}this.sel=null;const g=new Chess(this.game.fen()),m=g.move({from:a,to:b,promotion});this.set(g.fen(),{last:m});this.can=null;tick();this.onmove?.(m)}
- promo(){return new Promise(r=>{const d=document.createElement('div');d.id='promo';for(const p of 'QRBN'){const b=document.createElement('button');b.style.backgroundImage=`url(pieces/${this.game.turn()+p}.svg)`;b.ariaLabel={Q:'Dame',R:'Turm',B:'Läufer',N:'Springer'}[p];b.onclick=()=>{d.remove();r(p.toLowerCase())};d.append(b)}this.el.append(d)})}
+ promo(){return new Promise(r=>{const d=document.createElement('div');d.id='promo';d.setAttribute('role','dialog');d.ariaLabel='Umwandeln in';const sh=document.createElement('div'),h=document.createElement('p'),row=document.createElement('div');sh.className='sheet';row.className='pcs';h.textContent='Umwandeln in';
+  for(const p of 'QRBN'){const b=document.createElement('button');b.style.backgroundImage=`url(pieces/${this.game.turn()+p}.svg)`;b.ariaLabel={Q:'Dame',R:'Turm',B:'Läufer',N:'Springer'}[p];b.onclick=()=>{d.remove();r(p.toLowerCase())};row.append(b)}
+  d.onclick=e=>{if(e.target==d){d.remove();r(null)}};sh.append(h,row);d.append(sh);this.el.append(d)})}
 }
 let ac;export function tick(){try{ac??=new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(110,t+.05);g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.09)}catch{}}
