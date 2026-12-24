@@ -11,9 +11,9 @@
 Ziel: `human.json` (wie Spieler 1200–1500 in häufigen Eröffnungsstellungen ziehen, mit Bewertung) und `traps.json`
 (Züge, nach denen der Gegner auf diesem Niveau oft grob fehlgreift). Formate wie in `app.js` › `people()` und `chance()`.
 
-- [ ] S1.1 Werkzeug `tools/human.py`: Lichess-Monatsarchiv streamen, Partien 1200–1500 ohne Bullet, Zugbaum bis Halbzug 16
-- [ ] S1.2 Bewertung aller häufigen Antworten mit Stockfish, `human.json`
-- [ ] S1.3 `traps.json`: Fehlerquote, Kosten, beste Antwort, typische Widerlegung
+- [x] S1.1 Werkzeug `tools/human.py`: Lichess-Monatsarchiv streamen, Partien 1200–1500 ohne Bullet, Zugbaum bis Halbzug 16
+- [x] S1.2 Bewertung aller häufigen Antworten mit Stockfish, `human.json`
+- [x] S1.3 `traps.json`: Fehlerquote, Kosten, beste Antwort, typische Widerlegung
 - [ ] S1.4 Gegenprüfung durch x1 (Codex)
 
 ## D1 – Oberfläche nach Apple HIG (KAI im Chat)
