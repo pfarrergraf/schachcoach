@@ -39,3 +39,39 @@ Veröffentlichen, Netz nur für `npm install`.
 - [x] O1.5 Sizilianisch-Überblick: Najdorf, Drachen, Sweschnikow, Taimanow (je eine `level:3`-Lektion)
 - [x] O1.6 Gegen 1.d4 Überblick: Königsindisch, Slawisch, Nimzo-Indisch (je eine `level:3`-Lektion)
 - [x] O1.7 Italienisch-Varianten nachziehen: Möller-Angriff/Zweispringer mit 4.d4 aus weißer Sicht, eine Falle
+
+## O2 – Lücken im Repertoire (Benjamin 24.12.)
+
+**Ziel:** Benjamins Repertoire (Weiß: 1.e4 Italienisch und London; Schwarz: Sizilianisch und Königsindisch) gegen das
+abdecken, was Gegner um 1300 wirklich spielen, und falsche oder veraltete Lernzüge korrigieren. Grundlage:
+`docs/forschung/kommentare-fallen.md` (Vorschläge, Korrekturen, falsche Netz-Fallen), `docs/forschung/grossmeister.md`
+und `elite.json`, `human.json`, `traps.json`. Jede Zugfolge mit `node tools/ask.mjs` prüfen, Texte nach
+`lessons/ANLEITUNG.md`. Nicht an Repertoire-fremden Gruppen arbeiten.
+**Grenzen:** nur `lessons/*.js`, `lessons.js` (Gruppen/`ORDER`/`PATH`), `book.json`, `tests/`, `lanes/status/`, `handoff/`
+und Häkchen hier. Nie `app.js`, `board.js`, `style.css`, `index.html`, `explain.js`, `voice.js`, `audio/`. Kein Push.
+`book.json` bei Merge-Konflikt: main-Fassung nehmen und `npm run precompute` neu laufen lassen.
+**Fertig heißt:** `npm run precompute`, `npm test`, `npm run check` grün, keine neuen Hinweise außer an `gambit:true`.
+
+- [ ] O2.1 Italienisch (Weiß): ruhige Linie gegen 3…Sf6 mit 4.d3 (häufigster GM-Zug), Fried Liver mit 8.Ld3 statt Le2 prüfen/umstellen
+- [ ] O2.2 Italienisch (Weiß): Antworten auf 3…h6 und auf Philidor (2…d6) inkl. Opernpartie-Falle; Petrow kurz
+- [ ] O2.3 London (Weiß): gegen 2…c5 (GM-Hauptzug) und 2…Lf5; falsche Netz-Falle (c4/Db3 gegen …Lf5) als Warnung
+- [ ] O2.4 Sizilianisch (Schwarz): gegen Alapin 2.c3 (…Sf6 und …d5), Smith-Morra, Grand Prix (f4), 2.d4 cxd4 3.Dxd4, Rossolimo
+- [ ] O2.5 Königsindisch (Schwarz): gegen London/Trompowsky/Colle-Aufbauten, Vier-Bauern-Angriff kurz
+- [ ] O2.6 Korrekturen aus `kommentare-fallen.md` (19 Zeilen) und Warnungen (z. B. Drachen 6…Sg4 Lb5+) in den Repertoire-Gruppen
+
+## E2 – Endspiele, Pläne und Mattbilder (Benjamin 24.12.)
+
+**Ziel:** Pflichtwissen nach `docs/forschung/lehrplan.md`: Endspiele über die 12 Grundstellungen hinaus (Stellungen dort
+sind mit der Lichess-Tablebase geprüft), Mittelspielpläne zu Benjamins Strukturen, Mattbilder in den Aufgaben.
+**Grenzen:** nur `endspiele.js`, neue Pakete `lessons/plaene-*.js` (+ Eintrag in `lessons.js`), `tools/puzzles.py`,
+`puzzles.json`, `book.json`, `tests/`, `lanes/status/`, `handoff/` und Häkchen hier. Nie `app.js`, `board.js`,
+`style.css`, `index.html`, `explain.js`, `voice.js`, `audio/`. Kein Push. `book.json` bei Konflikt wie in O2.
+**Fertig heißt:** `npm test`, `npm run check` grün; Endspielstellungen gültig (chess.js) und Urteil per Tablebase belegt
+(Netz zu tablebase.lichess.ovh erlaubt), neue Lektionen ohne Hinweise außer `gambit:true`.
+
+- [ ] E2.1 Bauernendspiele II (Schlüsselfelder, Randbauer, Trébuchet, Dreieck) in `endspiele.js`
+- [ ] E2.2 Turmendspiele I (kurze Seite, passive Verteidigung, Vancura, Turm gegen Bauer) in `endspiele.js`
+- [ ] E2.3 Falscher Läufer, ungleichfarbige Läufer, Festungen
+- [ ] E2.4 Pläne London-Strukturen (5 Lektionen, `lessons/plaene-london.js`)
+- [ ] E2.5 Pläne Italienisch (5 Lektionen) und Königsindisch/Drachen/Maróczy (je 2–3)
+- [ ] E2.6 Mattbilder: `tools/puzzles.py` filtert Matt-Themen nicht mehr heraus, dünne Motive (ersticktes Matt, Grundreihe) aufstocken, `puzzles.json` neu

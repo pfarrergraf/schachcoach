@@ -11,7 +11,7 @@ status_dir   = "lanes/status"
 sidecar_dir  = "handoff/lanes"
 answers_dir  = "handoff/answers"
 shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md"]
-taboo_paths  = [".env", ".env.*", ".cache/", "_scratch/", "app.js", "board.js", "style.css", "index.html", "explain.js"]
+taboo_paths  = [".env", ".env.*", ".cache/", "_scratch/", "app.js", "board.js", "style.css", "index.html", "explain.js", "voice.js", "audio/"]
 doc_paths    = ["TASKS.md", "lanes/", "handoff/", "docs/", "*.md"]
 
 [gate]
@@ -36,7 +36,7 @@ suite = { slots = 1 }
 base = 8960
 
 [progress]
-sections = ["G1", "S1", "D1", "O1"]
+sections = ["G1", "S1", "D1", "O1", "O2", "E2"]
 
 [roles.opus]
 tool = "claude"
@@ -51,6 +51,18 @@ role = "opus"
 section = "O1"
 port = 8961
 budget = { rounds_per_day = 10 }
+
+[lanes.o2]
+role = "opus"
+section = "O2"
+port = 8962
+budget = { rounds_per_day = 12 }
+
+[lanes.e2]
+role = "opus"
+section = "E2"
+port = 8963
+budget = { rounds_per_day = 12 }
 
 [schedule]
 safety_net = "3h"
