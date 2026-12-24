@@ -1,7 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'fs';import crypto from 'crypto';
-import {open,pool,info} from '../tools/engine.mjs';
+import {open,pool,info} from '../tools/engine.mjs';import {createRequire} from 'module';
+// Ohne nativen Build (.cache/engines) und ohne npm-Paket (npm install) gibt es keine Engine: dann überspringen.
+const da=(()=>{try{if(info().kind=='native')return true;createRequire(import.meta.url).resolve('stockfish');return true}catch{return false}})(),opt={skip:!da&&'keine Engine (npm install oder tools/engine-bauen.sh)'};
 
-test('Engine-Helfer: Matt in 1, MultiPV über alle Züge, Pool', async()=>{
+test('Engine-Helfer: Matt in 1, MultiPV über alle Züge, Pool',opt, async()=>{
  const P=await pool(2,{threads:1,hash:16});
  try{
   const mate='6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1',l=await P.analyse(mate,{depth:8,multi:99});
@@ -13,7 +15,7 @@ test('Engine-Helfer: Matt in 1, MultiPV über alle Züge, Pool', async()=>{
  assert.ok(['native','npm'].includes(info().kind));
 });
 
-test('Zeitgesteuert: movetime liefert einen Zug', async()=>{const e=await open({});try{const l=await e.analyse('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',{time:200});assert.ok(l.best&&l[0].pv.length)}finally{e.close()}});
+test('Zeitgesteuert: movetime liefert einen Zug',opt, async()=>{const e=await open({});try{const l=await e.analyse('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',{time:200});assert.ok(l.best&&l[0].pv.length)}finally{e.close()}});
 
 test('Browser-Engine in Teilen: parts.json passt zu den Dateien, jede unter der 100-MB-Grenze von GitHub',()=>{
  const m=JSON.parse(fs.readFileSync('engine/voll/parts.json'));
