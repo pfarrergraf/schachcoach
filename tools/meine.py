@@ -24,7 +24,6 @@ Stufen
            Eröffnungsabweichung (Zug nicht im Zugbaum echter Spieler deiner Stärke, human.json), sonstiges.
            Fortsetzbar: schon ausgewertete Partien (analyse.jsonl) werden übersprungen.
   aufgaben Aufgabenverlauf (/api/puzzle/activity) -> aufgaben.ndjson; profil wertet ihn je Thema aus, verknüpft mit Partiefehlern.
-  aufgaben Aufgabenverlauf (/api/puzzle/activity) -> aufgaben.ndjson; profil wertet ihn je Thema aus und verknüpft ihn mit Partiefehlern.
   profil   Kennzahlen je Zeitkontrolle und Farbe, 150 lehrreichste Fehlstellungen, Eröffnungsbilanz, Eröffnungsbaum,
            Hinweise für den Coach, Wertungsverlauf -> profil.json.
   bericht  Der Coaching-Bericht wird von Claude aus den Kennzahlen geschrieben und hier ins Feld `bericht` gelegt.
@@ -229,91 +228,6 @@ def aufgaben_auswerten(games):
             'verlauf': [[k, v[0], pct(v[1] / v[0], 0), round(v[2] / v[0])] for k, v in sorted(mon.items())][-30:], 'verknuepfung': ver}
 
 
-PUZ = os.path.join(DIR, "aufgaben.ndjson")
-
-
-def cmd_aufgaben(a):
-    os.makedirs(DIR, exist_ok=True)
-    tok = read_token()
-    if not tok:
-        print("Kein Schlüssel in .env gefunden.")
-        return 2
-    n, before, tmp = 0, None, PUZ + ".tmp"
-    with open(tmp, "w", encoding="utf8") as out:
-        while True:
-            q = "max=500" + (f"&before={before}" if before else "")
-            tries = 0
-            while True:
-                req = urllib.request.Request(f"https://lichess.org/api/puzzle/activity?{q}", headers={"Authorization": "Bearer " + (read_token() or tok), "Accept": "application/x-ndjson"})
-                try:
-                    with urllib.request.urlopen(req, timeout=120) as r:
-                        lines = [l.decode("utf8").strip() for l in r if l.strip()]
-                    break
-                except urllib.error.HTTPError as e:
-                    if e.code == 429:
-                        print("429, warte 60 s …", flush=True)
-                        time.sleep(61)
-                        continue
-                    print(f"HTTP-Fehler {e.code}")
-                    return 2
-                except (urllib.error.URLError, TimeoutError, ConnectionError):
-                    tries += 1
-                    if tries > 5:
-                        return 2
-                    time.sleep(20)
-            if not lines:
-                break
-            for l in lines:
-                out.write(l + "\n")
-            n += len(lines)
-            before = json.loads(lines[-1])["date"]
-            print(f"{n} Aufgaben", flush=True)
-            if len(lines) < 500:
-                break
-    os.replace(tmp, PUZ)
-    print(f"Fertig: {n} Aufgaben im Verlauf")
-    return 0
-
-
-def aufgaben_auswerten(games):
-    if not os.path.isfile(PUZ):
-        return None
-    th = defaultdict(lambda: [0, 0, 0, 0, 0])   # n, gelöst, Summe Aufgabenwertung, Summe gelöst, Summe falsch
-    mon = defaultdict(lambda: [0, 0, 0])
-    tot = [0, 0]
-    for g in iter_games(PUZ):
-        p = g.get("puzzle") or {}
-        w = bool(g.get("win"))
-        rt = p.get("rating") or 0
-        tot[0] += 1
-        tot[1] += w
-        m = mon[time.strftime("%Y-%m", time.gmtime(g.get("date", 0) / 1000))]
-        m[0] += 1
-        m[1] += w
-        m[2] += rt
-        for t in p.get("themes") or []:
-            x = th[t]
-            x[0] += 1
-            x[1] += w
-            x[2] += rt
-            x[3 if w else 4] += rt
-    if not tot[0]:
-        return None
-    themen = {}
-    for t, x in th.items():
-        if x[0] >= 15:
-            themen[t] = {"n": x[0], "q": pct(x[1] / x[0], 0), "r": round(x[2] / x[0]),
-                         "rg": round(x[3] / x[1]) if x[1] else None, "rf": round(x[4] / (x[0] - x[1])) if x[0] > x[1] else None}
-    # Verknüpfung mit Partiefehlern: verpasste Taktik je Motiv
-    miss = Counter(f["mo"] for g in games for f in g["fehl"] if f["k"] == "Taktik" and f["mo"])
-    nz = sum(len(g["rows"]) for g in games) or 1
-    ver = {}
-    for mo, key in MOTIVE_KEY.items():
-        if key in themen or miss.get(mo):
-            ver[key] = {"motiv": mo, "aufgQuote": themen.get(key, {}).get("q"), "aufgN": themen.get(key, {}).get("n", 0),
-                        "verpasst": miss.get(mo, 0), "pro1000Zuege": round(1000 * miss.get(mo, 0) / nz, 2)}
-    return {"n": tot[0], "q": pct(tot[1] / tot[0], 0), "themen": themen,
-            "verlauf": [[k, v[0], pct(v[1] / v[0], 0), round(v[2] / v[0])] for k, v in sorted(mon.items())][-30:], "verknuepfung": ver}
 
 
 # ------------------------------------------------------------------ pgn -> ndjson (Testhilfe)/
@@ -968,7 +882,7 @@ def profil_bauen(games, human):
     bil.sort(key=lambda x: -x['n'])
     bil = bil[:60]
     # Baum: Knoten mit genug Partien, eigene Züge nach Häufigkeit
-    keep = sorted(((k, v) for k, v in nodes.items() if v['n'] >= 12), key=lambda kv: -kv[1]['n'])[:260]
+    keep = sorted(((k, v) for k, v in nodes.items() if v['n'] >= 10), key=lambda kv: -kv[1]['n'])[:260]
     baum = {}
     hinw = []
     for k, v in keep:
@@ -979,7 +893,7 @@ def profil_bauen(games, human):
         for u, (c, sl, sp) in moves:
             s = san_of(k, u)
             ms.append([s, c, round(sl / c, 1), pct(sp / c, 0), int(bool(h) and s not in [x[0] for x in h[1]])])
-            if c >= 3 and sl / c >= 9 and c >= 0.12 * v['n']:
+            if c >= 3 and sl / c >= 8 and sp / c <= 0.46 and c >= 0.06 * v['n']:
                 hinw.append({'k': k, 's': s, 'n': c, 'v': round(sl / c), 'p': pct(sp / c, 0), 'b': top[0] if top and top[0] != s else (top[1] if len(top) > 1 else None)})
         baum[k] = {'n': v['n'], 'p': pct((v['w'] + v['d'] / 2) / v['n'], 0), 'z': ms}
     hinw.sort(key=lambda x: -(x['n'] * x['v']))
@@ -1005,12 +919,11 @@ def cmd_profil(a):
     baum, bil, hinw = profil_bauen(games, human)
     fehler = lehrreichste(games)
     aufg = aufgaben_auswerten(games)
-    aufg = aufgaben_auswerten(games)
     p = {'v': 1, 'erstellt': time.strftime('%Y-%m-%d'), 'stand': {
             'partien': len(games), 'zuege': sum(len(g['rows']) for g in games),
             'von': time.strftime('%Y-%m-%d', time.gmtime(games[0]['at'] / 1000)), 'bis': time.strftime('%Y-%m-%d', time.gmtime(games[-1]['at'] / 1000)),
             'nachZeit': dict(Counter(g['t'] for g in games))},
-         'kennzahlen': kennzahlen(games), 'aufgaben': aufg, 'aufgaben': aufg, 'verlauf': verlauf(games), 'fehler': fehler, 'bilanz': bil, 'baum': baum, 'hinweise': hinw}
+         'kennzahlen': kennzahlen(games), 'aufgaben': aufg, 'verlauf': verlauf(games), 'fehler': fehler, 'bilanz': bil, 'baum': baum, 'hinweise': hinw}
     if old.get('bericht'):
         p['bericht'] = old['bericht']
     s = json.dumps(p, ensure_ascii=False, separators=(',', ':'))
@@ -1076,7 +989,6 @@ def main():
     sp.choices['analyse'].add_argument('--prozesse', type=int, default=36)
     sp.choices['analyse'].add_argument('--max', type=int, default=0)
     sp.add_parser('aufgaben')
-    sp.add_parser('aufgaben')
     sp.add_parser('profil')
     q = sp.add_parser('bericht')
     q.add_argument('datei', nargs='?')
@@ -1086,7 +998,7 @@ def main():
     q.add_argument('--name', required=True)
     q.add_argument('--max', type=int, default=0)
     a = ap.parse_args()
-    sys.exit({'holen': cmd_holen, 'analyse': cmd_analyse, 'profil': cmd_profil, 'aufgaben': cmd_aufgaben, 'aufgaben': cmd_aufgaben, 'bericht': cmd_bericht, 'teilen': cmd_teilen, 'pgn': cmd_pgn}[a.cmd](a))
+    sys.exit({'holen': cmd_holen, 'analyse': cmd_analyse, 'profil': cmd_profil, 'aufgaben': cmd_aufgaben, 'bericht': cmd_bericht, 'teilen': cmd_teilen, 'pgn': cmd_pgn}[a.cmd](a))
 
 
 if __name__ == '__main__':
