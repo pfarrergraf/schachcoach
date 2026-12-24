@@ -145,7 +145,7 @@ def mate_cp(n):
 
 
 class SF:
-    def __init__(self, depth):
+    def __init__(self, depth, multipv=1):
         exe = os.environ.get('SF') or os.path.expanduser('~/sf19')
         self.p = subprocess.Popen([exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
         self.depth = depth
@@ -153,6 +153,8 @@ class SF:
         self.wait('uciok')
         self.send('setoption name Hash value 128')
         self.send('setoption name Threads value 1')
+        if multipv > 1:
+            self.send(f'setoption name MultiPV value {multipv}')
         self.send('isready')
         self.wait('readyok')
 
@@ -178,6 +180,21 @@ class SF:
             elif l.startswith('bestmove'):
                 bm = l.split()[1]
                 return sc, (None if bm == '(none)' else bm)
+
+
+    def search_multi(self, fen):
+        """[(cp, [uci...]), ...] je MultiPV-Linie (cp aus Sicht der Seite am Zug), beste zuerst"""
+        self.send('position fen ' + fen)
+        self.send(f'go depth {self.depth}')
+        lines = {}
+        for l in self.p.stdout:
+            if l.startswith('info') and ' score ' in l and ' multipv ' in l and ' pv ' in l and 'bound' not in l:
+                t = l.split()
+                i = t.index('score')
+                sc = mate_cp(int(t[i + 2])) if t[i + 1] == 'mate' else int(t[i + 2])
+                lines[int(t[t.index('multipv') + 1])] = (sc, t[t.index('pv') + 1:])
+            elif l.startswith('bestmove'):
+                return [lines[i] for i in sorted(lines)]
 
 
 def run_evals(fens, depth, out, label):
@@ -338,6 +355,97 @@ def opening_name(ck, parent, openings):
     return None
 
 
+DEPTH = 16
+# Gutachten s2-review: ausdruecklich ausgeschlossen (Zugfolge als Schluessel)
+EXCLUDE = {
+    'e4 f5 exf5',  # Duras-Gambit: Bestrafung nicht klar abgegrenzt
+    'd4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Nc3 Qxf4',  # Englund: Schwarz laesst vorher +2 zu
+}
+# Gutachten: Fallen, die nach ihrem Motiv statt nach dem Zug benannt werden
+MOTIV = {
+    'e4 e5 Nf3 Nc6 d4 exd4 Ng5 h6': 'Unkorrektes Springeropfer widerlegen',
+    'e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5': 'Gambit mit Risiko: Fehlantwort widerlegen',
+    'e4 e5 Nf3 Nc6 d4 exd4 Nxd4 Nf6 Nc3 Nxd4 Qxd4': 'Entwicklungsrückstand bestrafen',
+    'e4 e5 Nc3 Nf6 f4 exf4 e5': 'Gegenfesselung',
+    'e4 d5 d4 c6 Nc3 dxe4 Nxe4 Nf6 Ng5 h6': 'Springeropfer auf f7 widerlegen',
+    'd4 d5 c4 dxc4 Nc3 Nc6 Nf3': 'Voreilige Läuferentwicklung bestrafen',
+}
+VAL = {chess.PAWN: 1, chess.KNIGHT: 3, chess.BISHOP: 3, chess.ROOK: 5, chess.QUEEN: 9}
+
+
+def derive_motiv(fen, pv, gain):
+    """Motiv aus dem besten Zug und der Hauptvariante; nur wenn eindeutig, sonst None"""
+    b = chess.Board(fen)
+    us = b.turn
+    if gain >= 9000:
+        return 'Matt'
+    moves = [chess.Move.from_uci(u) for u in pv[:10]]
+    first = moves[0]
+    fork = False
+    if not b.is_capture(first):
+        pc = b.piece_at(first.from_square)
+        b2 = b.copy()
+        b2.push(first)
+        t = 0
+        for sq in b2.attacks(first.to_square):
+            q = b2.piece_at(sq)
+            if q and q.color != us and q.piece_type != chess.PAWN:
+                if q.piece_type == chess.KING or VAL[q.piece_type] > VAL.get(pc.piece_type, 99) or not b2.is_attacked_by(not us, sq):
+                    t += 1
+        fork = t >= 2 and pc.piece_type != chess.KING
+    got = {}
+    lost = {}
+    for i, m in enumerate(moves):
+        if b.is_capture(m):
+            if b.is_en_passant(m):
+                pt = chess.PAWN
+            else:
+                pt = b.piece_at(m.to_square).piece_type
+            (got if b.turn == us else lost)[pt] = (got if b.turn == us else lost).get(pt, 0) + 1
+        b.push(m)
+    net = {pt: got.get(pt, 0) - lost.get(pt, 0) for pt in VAL}
+    tot = sum(VAL[pt] * v for pt, v in net.items())
+    if len(moves) < 3:
+        return None
+    if net[chess.QUEEN] >= 1 and tot >= 5:
+        return 'Damengewinn'
+    if net[chess.ROOK] >= 1 and tot >= 4:
+        return 'Turmgewinn'
+    if net[chess.KNIGHT] + net[chess.BISHOP] >= 1 and tot >= 3:
+        return 'Gabel' if fork else 'Figurengewinn'
+    return None
+
+
+def run_multi(fens, depth, out, label):
+    """MultiPV 2; out[key] = [[cp, [uci..]], ...]"""
+    todo = [(k, f) for k, f in fens.items() if k not in out]
+    print(f'{label}: {len(todo)} zu bewerten (schon {len(fens)-len(todo)})', flush=True)
+    if not todo:
+        return
+    q = queue.Queue()
+    for it in todo:
+        q.put(it)
+    lock = threading.Lock()
+
+    def runner():
+        e = SF(depth, 2)
+        while True:
+            try:
+                k, f = q.get_nowait()
+            except queue.Empty:
+                break
+            r = e.search_multi(f)
+            with lock:
+                out[k] = [[c, pv] for c, pv in r]
+        e.send('quit')
+
+    ths = [threading.Thread(target=runner) for _ in range(int(os.environ.get('NSF', 30)))]
+    for t in ths:
+        t.start()
+    for t in ths:
+        t.join()
+
+
 def stage_build():
     T = load_tree()
     nodes = T['nodes']
@@ -382,11 +490,11 @@ def stage_build():
             for r, rc in qn[1].items():
                 rk, rf = child(cf, r)
                 if rk in ev:
-                    rows.append((r, rc, -ev[rk][0], ev[rk][0]))
+                    rows.append((r, rc, -ev[rk][0], ev[rk][0], rk, rf))
             if not rows:
                 continue
             bestopp = max(ev[ck][0], max(x[2] for x in rows))
-            grob = [(r, rc, after) for r, rc, opp, after in rows if bestopp - opp >= 200]
+            grob = [(r, rc, after, rk, rf) for r, rc, opp, after, rk, rf in rows if bestopp - opp >= 200]
             p = sum(x[1] for x in grob) / tot
             bad = sorted([x for x in grob if x[2] >= 250], key=lambda x: -x[1])
             if p < 0.25 or not bad or bad[0][1] / tot < 0.05:
@@ -400,11 +508,83 @@ def stage_build():
                 continue
             cand.append(dict(name=f'{name} \u2013 Falle nach {de_san(s)}', side='w' if chess.Board(nd[0]).turn else 'b',
                              line=' '.join(path[k] + [s]), n=c, p=round(p, 3), bad=bad[0][0], badp=round(bad[0][1] / tot, 3),
-                             best=best, cost=max(0, cost), safe=mover, _fam=name.split(':')[0], _on=name))
-    print('Kandidaten:', len(cand))
+                             best=best, cost=max(0, cost), safe=mover, _fam=name.split(':')[0], _on=name,
+                             _pre=ev[k][0], _rk=bad[0][3], _rf=bad[0][4]))
+    print('Kandidaten:', len(cand), flush=True)
     cand.sort(key=lambda x: -x['n'] * x['p'])
-    out, fam, seen = [], defaultdict(int), set()
+    cand = [x for x in cand if x['line'] not in EXCLUDE]
+
+    # Vorfilter mit vorhandenen Bewertungen: Ausgangslage nicht schlechter als -80
     for x in cand:
+        if x['_pre'] < -80:
+            print('  gestrichen (Ausgangslage %d):' % x['_pre'], x['line'], flush=True)
+    cand = [x for x in cand if x['_pre'] >= -80]
+    print('nach Ausgangslage >= -80:', len(cand), flush=True)
+
+    # Bewertungen entlang der ganzen Zugfolge (fehlende nachrechnen, Zwischenstand .cache/trapevals.json)
+    tp = os.path.join(CACHE, 'trapevals.json')
+    ev2 = json.load(open(tp)) if os.path.exists(tp) else {}
+    ev2.pop('_depth', None)
+    ev2.update(ev)
+    ev2.pop('_depth', None)
+    need = {}
+    for x in cand:
+        b = chess.Board()
+        x['_pos'] = [key(b)]
+        for m in x['line'].split():
+            b.push_san(m)
+            x['_pos'].append(key(b))
+            if x['_pos'][-1] not in ev2:
+                need[x['_pos'][-1]] = b.fen()
+    extra = {k: v for k, v in ev2.items() if k not in ev}
+    run_evals(need, DEPTH, extra, 'Zugfolgen')
+    json.dump(extra, open(tp, 'w'))
+    ev2.update(extra)
+    keep = []
+    for x in cand:
+        mine = 0 if x['side'] == 'w' else 1
+        losses = []
+        for i in range(len(x['_pos']) - 1):
+            if i % 2 == mine:
+                losses.append(max(0, ev2[x['_pos'][i]][0] + ev2[x['_pos'][i + 1]][0]))
+        x['cum'] = sum(losses)
+        x['_max'] = max(losses)
+        if x['cum'] > 120 or x['_max'] > 80:
+            print('  gestrichen (cum %d, groesster Einzelverlust %d):' % (x['cum'], x['_max']), x['line'], flush=True)
+            continue
+        keep.append(x)
+    print('nach cum <= 120 und Einzelzug <= 80:', len(keep), flush=True)
+    cand = keep
+
+    # Bestrafung: MultiPV 2 nach dem Fehlzug
+    mp = os.path.join(CACHE, 'trapmulti.json')
+    mv2 = json.load(open(mp)) if os.path.exists(mp) else {}
+    need = {x['_rk']: x['_rf'] for x in cand if x['_rk'] not in mv2}
+    run_multi(need, DEPTH, mv2, 'Bestrafung')
+    json.dump(mv2, open(mp, 'w'))
+    keep = []
+    for x in cand:
+        lines = mv2[x['_rk']]
+        if not lines:
+            continue
+        x['_pv'] = ' '.join(lines[0][1][:10])
+        gain = lines[0][0]
+        margin = gain - lines[1][0] if len(lines) > 1 else 10000
+        if margin < 100 or gain < 200:
+            print('  gestrichen (Vorsprung %d, Gewinn %d):' % (margin, gain), x['line'], flush=True)
+            continue
+        b = chess.Board(x['_rf'])
+        x['punish'] = b.san(chess.Move.from_uci(lines[0][1][0]))
+        x['gain'] = gain
+        x['type'] = 'falle' if x['_pre'] <= 150 else 'verwerten'
+        mt = MOTIV.get(x['line']) or derive_motiv(x['_rf'], lines[0][1], gain)
+        if mt:
+            x['motiv'] = mt
+        keep.append(x)
+    print('nach eindeutiger Bestrafung:', len(keep), flush=True)
+
+    out, fam, seen = [], defaultdict(int), set()
+    for x in keep:
         if x['_on'] in seen or fam[x['_fam']] >= 3:
             continue
         seen.add(x['_on'])
@@ -413,11 +593,14 @@ def stage_build():
         if len(out) >= 60:
             break
     for x in out:
-        x.pop('_fam')
-        x.pop('_on')
+        for f in [f for f in x if f.startswith('_')]:
+            x.pop(f)
+    order = ['name', 'motiv', 'type', 'side', 'line', 'n', 'p', 'bad', 'badp', 'best', 'cost', 'cum', 'safe', 'punish', 'gain']
+    out = [{f: x[f] for f in order if f in x} for x in out]
     with open(os.path.join(ROOT, 'traps.json'), 'w', encoding='utf8') as f:
         json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
-    print('traps.json:', len(out), '| w:', sum(x['side'] == 'w' for x in out), 'b:', sum(x['side'] == 'b' for x in out))
+    print('traps.json:', len(out), '| w:', sum(x['side'] == 'w' for x in out), 'b:', sum(x['side'] == 'b' for x in out),
+          '| falle:', sum(x['type'] == 'falle' for x in out), 'verwerten:', sum(x['type'] == 'verwerten' for x in out))
 
 
 if __name__ == '__main__':
