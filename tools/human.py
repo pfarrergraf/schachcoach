@@ -382,7 +382,7 @@ def stage_build():
             grob = [(r, rc, after) for r, rc, opp, after in rows if bestopp - opp >= 200]
             p = sum(x[1] for x in grob) / tot
             bad = sorted([x for x in grob if x[2] >= 250], key=lambda x: -x[1])
-            if p < 0.25 or not bad:
+            if p < 0.25 or not bad or bad[0][1] / tot < 0.05:
                 continue
             bm = ev[ck][1]
             if not bm:
