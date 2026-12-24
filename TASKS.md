@@ -34,7 +34,7 @@ Veröffentlichen, Netz nur für `npm install`.
 
 - [x] O1.1 London-System (Weiß): Hauptvariante gegen …d5/…Sf6/…e6/…c5 und eine Falle
 - [x] O1.2 1.e4 e5 mit Schwarz: Spanisch (Morphy-Verteidigung) und Schottisch als Hauptvarianten
-- [ ] O1.3 1.e4 e5 mit Schwarz: zwei Fallen (z. B. Fishing-Pole gegen Spanisch, Falle gegen das Königsgambit)
+- [x] O1.3 1.e4 e5 mit Schwarz: zwei Fallen (z. B. Fishing-Pole gegen Spanisch, Falle gegen das Königsgambit)
 - [ ] O1.4 Sizilianisch mit Schwarz: Beschleunigter Drache, Hauptvariante und eine Falle
 - [ ] O1.5 Sizilianisch-Überblick: Najdorf, Drachen, Sweschnikow, Taimanow (je eine `level:3`-Lektion)
 - [ ] O1.6 Gegen 1.d4 Überblick: Königsindisch, Slawisch, Nimzo-Indisch (je eine `level:3`-Lektion)
