@@ -13,9 +13,12 @@ test('Statistik: Schlüssel stimmen mit chess.js überein (inkl. En passant)',{s
  const d=new Chess();for(const s of ['e4','e5'])d.move(s);assert.equal(k4(d).split(' ')[3],'-')});
 test('Statistik: human.json Größe und Format',{skip:!fs.existsSync(new URL('../human.json',import.meta.url))},()=>{const H=j('human.json');assert.ok(Object.keys(H).length>5000);assert.ok(fs.statSync(new URL('../human.json',import.meta.url)).size<3e6);for(const v of Object.values(H)){assert.ok(v[0]>=100);assert.ok(v[1].length>=1&&v[1].length<=8);for(let i=1;i<v[1].length;i++)assert.ok(v[1][i-1][1]>=v[1][i][1])}});
 test('Fallen (falls vorhanden): Format und Spielbarkeit',{skip:!fs.existsSync(new URL('../traps.json',import.meta.url))},()=>{const T=j('traps.json'),H=j('human.json'),O=j('openings.json');assert.ok(T.length>=10&&T.length<=60);
- for(const t of T){for(const f of ['name','side','line','n','p','bad','badp','best','cost','safe'])assert.ok(t[f]!==undefined,t.name+' '+f);
+ for(const t of T){for(const f of ['name','type','side','line','n','p','bad','badp','best','cost','cum','safe','punish','gain'])assert.ok(t[f]!==undefined,t.name+' '+f);
   assert.match(t.side,/^[wb]$/);assert.ok(t.n>=200);assert.ok(t.p>=0.25&&t.p<=1);assert.ok(t.badp>0&&t.badp<=t.p+1e-9);assert.ok(t.cost>=0&&t.cost<=80);assert.ok(t.safe>=-60);assert.match(t.name,/ – Falle nach \S+$/);
   const c=new Chess(),mv=t.line.split(' ');for(let i=0;i<mv.length;i++){if(i==mv.length-1){assert.ok(H[k4(c)],'Ausgangsstellung nicht in human.json: '+t.line);assert.equal(c.turn(),t.side)}assert.ok(c.move(mv[i]),'unspielbar: '+t.line+' bei '+mv[i])}
   assert.ok(t.name.endsWith('Falle nach '+de(mv.at(-1))));
-  assert.ok(new Chess(c.fen()).move(t.bad),'bad nicht legal: '+t.line+' '+t.bad);assert.ok(new Chess(c.fen()).move(t.best),'best nicht legal: '+t.line+' '+t.best);assert.notEqual(t.bad,t.best)}
+  assert.ok(new Chess(c.fen()).move(t.bad),'bad nicht legal: '+t.line+' '+t.bad);assert.ok(new Chess(c.fen()).move(t.best),'best nicht legal: '+t.line+' '+t.best);assert.notEqual(t.bad,t.best);
+  assert.match(t.type,/^(falle|verwerten)$/);assert.ok(Number.isInteger(t.cum)&&t.cum>=t.cost&&t.cum<=120,t.name+' cum');assert.ok(Number.isInteger(t.gain)&&t.gain>=200,t.name+' gain');
+  if(t.motiv!==undefined)assert.ok(typeof t.motiv=='string'&&t.motiv.length>=4&&t.motiv.length<=60,t.name+' motiv');
+  const q=new Chess(c.fen());assert.ok(q.move(t.bad),'bad');assert.equal(q.turn(),t.side,t.name+' Seite nach bad');assert.ok(q.move(t.punish),'punish nicht legal nach bad: '+t.line+' '+t.bad+' '+t.punish)}
  for(let i=1;i<T.length;i++)assert.ok(T[i-1].n*T[i-1].p>=T[i].n*T[i].p-1e-9)});
