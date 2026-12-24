@@ -26,3 +26,10 @@ test('Gewichte für den Planer: häufiger Denkfehler und hoher Lehrwert zählen 
  assert.ok(g.fehler(F1)>g.fehler(F2)&&g.fehler(F2)>0&&g.fehler(F1)<=1);assert.ok(g.fehler(F2)>g.fehler('8/8/8/8/8/8/8/K6k w - -')-.5);assert.equal(g.fehler('x'),0);assert.equal(gewichte(demo()),null)});
 test('Fortschritt: Deine Muster und Denkfehler-Balken, sicher maskiert',()=>{const h=abschnitt(demo2());assert.match(h,/Deine Muster/);assert.match(h,/<b>ein<\/b> Muster &#60;i&#62;x&#60;\/i&#62;/);assert.match(h,/<li>Zug 3: a statt b<\/li>/);assert.ok(!h.includes('<i>x</i>'));
  assert.match(h,/Deine Denkfehler/);assert.match(h,/Drohung nicht geprüft<\/span><i style="--v:100\.0%"><\/i><span>67 %/);assert.ok(!abschnitt(demo()).includes('Deine Muster'));assert.ok(!abschnitt(demo()).includes('Deine Denkfehler'))});
+import {bisMs} from '../profil.js';
+test('Browser-Fehler ergänzen Denkfehler und Gewichte, das PC-Profil hat Vorrang',()=>{const o=demo2(),F3='rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',extra=[{fen:F3,denkfehler:'Figur ungedeckt gelassen'},{fen:F1,denkfehler:'Figur ungedeckt gelassen'}];
+ const d=denkfehler(o,extra.map(x=>x.denkfehler));assert.equal(d.n,5);assert.deepEqual(d.liste.find(x=>x[0]=='Figur ungedeckt gelassen'),['Figur ungedeckt gelassen',2]);
+ const g=gewichte(o,extra);assert.ok(g.fehler(F3)>0&&g.fehler(F3)<g.fehler(F1),'Browser-Stellung zählt weniger als erklärte');assert.equal(g.fehler(F1),gewichte(o).fehler(F1),'Profil-Karte behält ihr Gewicht');
+ assert.equal(gewichte(demo(),[]),null);assert.ok(gewichte(demo(),extra).fehler(F3)>0);
+ assert.match(abschnitt(o,extra),/davon 2 aus neuen Partien seit dem Profil/);assert.ok(!abschnitt(o).includes('seit dem Profil'));
+ assert.equal(bisMs(demo()),Date.parse('2025-12-31')+864e5);assert.equal(bisMs(null),0);assert.equal(bisMs({stand:{}}),0)});

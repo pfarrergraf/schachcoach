@@ -38,13 +38,13 @@ Stockfish im Browser, alles Vorberechnete als JSON. Repo auf dem PC: `C:\ai\Scha
 | Neuester Stockfish nativ (`.cache/engines/stockfish`, Bau: `tools/engine-bauen.sh`), Browser-Wahl „Voll“ | `tools/engine.mjs`, `engine.js`, `engine/voll/` |
 | Forschungsberichte (Pädagogik, Design, Lehrplan, Fallen, Großmeister, Auswendiglernen) | `docs/forschung/` |
 
-Zuletzt live gepusht: `4b700a7` (24.12. abends). Alles danach liegt nur lokal.
+Zuletzt live gepusht: `c17c5c1` (25.12. nachts). Alles danach liegt nur lokal.
 
 ## Laufende Arbeiten (Stand der Übergabe)
 
 | Kennung | Was | Wo | Wie prüfen |
 |---|---|---|---|
-| M3 | Vier neue Cloud-Commits einarbeiten (Lichess-Import im Browser, persönlicher Plan, Mattprüfung, schnelle Auswertung) | Branch/Worktree `m3` | `git log main..m3`, `docs/zusammenfuehrung-cloud.md` |
+
 | K2 | Linien neu bauen (Tiefe 18, strenger), Caro-Kann/Slawisch/London-…Db6 als Kernsysteme, Warum-Fragen, Einbau in `app.js` | `k2` | `docs/kette.md`, `tests/kette*.mjs` |
 | B1 | „Mein Repertoire“: Entscheidungsbaum je Farbe mit Abweichungen, Fallen, Übergängen, Sparring | `b1` | `repertoire.json`, `baum.js`, `docs/baum.md` |
 | T1 | Stimmen B und C mit Qwen3-TTS (AAC), Stimmauswahl in `voice.js` | `t1`, tmux `schach-tts` in WSL | `.cache/tts-serie/log.jsonl`, `audio/b`, `audio/c` |
