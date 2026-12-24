@@ -36,6 +36,7 @@ Der Fortschritt liegt nur im Browser des Geräts (unter „Fortschritt“ übert
 | `lichess.js` | Anmeldung (OAuth mit PKCE) und Abruf der eigenen Partien |
 | `muster.js` | Ordnet jeden Fehlzug nach festen Regeln einer Fehlerart zu |
 | `profil.js` | Verdichtet alle ausgewerteten Partien zu Fehlerarten, Tempo, verspielten Gewinnstellungen und Eröffnungen |
+| `matt.js` | Mattprüfung: Zufallsstellungen, Zug- und Zeitlimits für sechs Grundmatts |
 | `plan.js`, `plan.bin` | Persönlicher Plan mit bis zu 200 Schritten, verschlüsselt; öffnet sich nur mit dem persönlichen Link |
 | `partien.js` | Speicher aller Lichess-Partien (IndexedDB), Abgleich bei jedem Start, Auswertung im Hintergrund |
 | `coach.js`, `saetze.js`, `endspiele.js` | Begleitcoach: Auslöser (reine Funktionen), fester Satzvorrat, Endspiel-Grundstellungen |

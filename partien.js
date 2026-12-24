@@ -57,6 +57,9 @@ export async function work(onfound=()=>{}){if(state.working)return;state.working
 // Alle gefundenen Stellungen, neueste langsame Partien zuerst
 async function read(store,idx,max,pick){const d=await db();return new Promise((ok,no)=>{const o=[],q=d.transaction(store).objectStore(store).index(idx).openCursor(null,'prev');let n=0;q.onerror=()=>no(q.error);q.onsuccess=()=>{const c=q.result;if(!c||n++>=max[1]||o.length>=max[0])return ok(o);const x=pick(c.value);if(x)o.push(x);c.continue()}})}
 export const fehler=()=>'indexedDB'in window?read('e','rk',[3e3,3e3],x=>x):Promise.resolve([]);
-const kopf=({id,at,sp,n,me,win,op,mx,st,vf,el,ge,v})=>({id,at,sp,n,me,win,op,mx,st,vf,el,ge,v});
+// hb: mit halber Zeit begonnen (Berserk)
+const kopf=({id,at,sp,n,me,win,op,mx,st,vf,el,ge,v,inc,t0,ck})=>({id,at,sp,n,me,win,op,mx,st,vf,el,ge,v,inc,t0,hb:!!(t0>=60&&ck?.[0]<=t0*.55)});
 export const koepfe=()=>'indexedDB'in window?read('g','at',[4e3,4e3],kopf):Promise.resolve([]);
+// Rohe Partien für den Export: bis zu 4000 langsame und 1500 Bulletpartien, neueste zuerst
+export const alle=()=>{let l=0,b=0;return read('g','at',[5500,4e4],g=>g.v!='standard'||!g.me||(schnell(g)?++b>1500:++l>4e3)?null:{id:g.id,at:g.at,sp:g.sp,me:g.me,win:g.win,st:g.st,op:g.op,mv:g.mv,ck:g.ck,inc:g.inc,t0:g.t0,el:g.el,ge:g.ge})};
 export const langsame=n=>read('g','at',[n,15e3],g=>schnell(g)||g.v!='standard'?null:g);

@@ -11,3 +11,10 @@ export function profil(K,F,letzte=100){const g=K.filter(x=>slow(x)&&x.n!=null&&x
   oeff:Object.values(op).filter(o=>o.n>=5).sort((a,b)=>a.p/a.n-b.p/b.n)}}
 // Fehler einer Art je Partie in den letzten n langsamen Partien seit t
 export function quote(K,F,art,seit,n=10){const g=K.filter(x=>slow(x)&&x.n!=null&&x.v=='standard'&&x.at>=seit).slice(0,n),s=new Set(g.map(x=>x.id));return{n:g.length,q:g.length?F.filter(x=>s.has(x.id)&&x.art!='gut'&&(!art||x.art==art)).length/g.length:null}}
+
+// Regeln, die sich aus den importierten Partien ablesen lassen: [erreicht, Text]. ab = Beginn des Schritts
+export function regel(a,K,z,ab,jetzt=Date.now()){const tag=x=>new Date(x).toLocaleDateString('sv'),g=[...K].sort((x,y)=>x.at-y.at),tage=t=>Math.min(z,Math.floor((jetzt-Math.max(ab,t))/864e5));
+ if(a=='stopp'){let row=0,t='',bruch=0;for(const x of g){if(tag(x.at)!=t){t=tag(x.at);row=0}if(row>=2)bruch=x.at;row=x.win&&x.win!=x.me?row+1:0}const n=tage(bruch);return[n,`${n} von ${z} Tagen eingehalten`]}
+ if(a=='inkrement'){const l=g.filter(x=>x.inc===0||x.hb).at(-1),n=tage(l?.at||0);return[n,`${n} von ${z} Tagen ohne Partie ohne Zugabe`]}
+ if(a=='lang'){const n=Math.min(z,g.filter(x=>x.t0>=1800).length);return[n,`${n} von ${z} Partien`]}
+ const r=g.filter(x=>/rapid/i.test(x.sp)&&x.el);let n=0;for(let i=r.length-1;i>=0&&r[i].el>=2000&&n<z;i--)n++;return[n,r.length?`Zuletzt ${r.at(-1).el}, ${n} von ${z} Partien ab 2000`:'Noch keine Rapidpartie importiert']}
