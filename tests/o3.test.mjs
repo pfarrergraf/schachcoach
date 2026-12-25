@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Chess} from '../chess.js';import {LESSONS} from '../lessons.js';
+import fs from 'node:fs';
 // Spur O3: Benjamins echtes Repertoire (Caro-Kann, London gegen ...Db6, Slawisch).
 const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;
 const play=(L,line=L.line,at=0)=>{const c=new Chess();L.line.slice(0,at).forEach(x=>c.move(M(x)));line.forEach(x=>c.move(M(x)));return c};
@@ -41,3 +42,6 @@ test('O3.2 Panow, Runde 5...Sc6 6.Sf3 Lg4: erst ...Lxf3, dann ...e6; nach Dc6+ .
  const d=play(L,a.line,a.at);assert.equal(d.history().at(-1),'Qxd5');assert.equal(mat(d,'w'),mat(d,'b'),'Material ausgeglichen');
  const [c1,x]=at(L,a.line,a.at,'Bxf3');assert.match(x.q,/Falle/);assert.ok(swing(c1,x,'e6')>=1,'...e6 kostet b7');
  const [c2,k]=at(L,a.line,a.at,'Ke7');assert.match(k.q,/Falle/);assert.ok(swing(c2,k,'Qd7')>=3,'...Dd7 kostet den Turm')});
+test('O3.2 Klassisch 4...Lf5 6.h4: ...h6 ist Pflicht, ...Sd7/...Sf6 lassen den Läufer nach h5 ohne Rückzug',()=>{const L=get('caro-main'),B=JSON.parse(fs.readFileSync(new URL('../book.json',import.meta.url)));
+ const [c,h6]=at(L,L.line,0,'h6');assert.match(h6.q,/Falle/);const v=B[c.fen().split(' ').slice(0,4).join(' ')];
+ for(const k of ['Nd7','Nf6']){assert.match(h6.w[k][1],/^h5 B/);assert.ok(v.h6[0]-v[k][0]>=100,k+' mindestens eine Bauerneinheit schlechter');const d=new Chess(c.fen());d.move(k);h6.w[k][1].split(' ').forEach(m=>d.move(m))}});
