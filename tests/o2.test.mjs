@@ -36,3 +36,30 @@ test('O2.3 London gegen 2...Lf5: c4, Netz-Falle 4.Db3 als Warnung, Db3 erst nach
  const z=L.line.find(x=>x.m=='Nc3');assert.match(z.q,/Falle/);assert.equal(z.w.Qb3[1],'Nc6 Qxb7 Nxd4');
  for(const a of L.alt)play(L,a.line,a.at);const r=L.alt.find(a=>M(a.line[0])=='Bxc5'),c=play(L,r.line,r.at);assert.ok(mat(c,'w')-mat(c,'b')>=1,'Figur gegen zwei Bauern');
  assert.ok(L.alt.some(a=>M(a.line[0])=='Bb4'&&a.line.some(x=>x.m=='Qa4+')));assert.ok(L.alt.some(a=>M(a.line[0])=='dxc4'))});
+const NV='Sizilianisch: gegen Nebenvarianten (Schwarz)';
+test('O2.4 Alapin mit ...d5: Dame nach d5, Lg4 vor ...e6, Isolani, Runden 4.Sf3 mit Lxf3-Warnung und 3.e5',()=>{const L=get('sizi-schwarz-alapin-d5');assert.equal(L.side,'b');assert.equal(L.group,NV);
+ const h=play(L).history();assert.equal(h[2],'c3');assert.equal(h[3],'d5');assert.equal(h[5],'Qxd5');assert.ok(h.indexOf('Bg4')<h.indexOf('e6'));assert.ok(h.includes('Bh5')&&!h.includes('Bxf3'));assert.ok(h.length/2>=12);
+ for(const a of L.alt)play(L,a.line,a.at);const r=L.alt.find(a=>M(a.line[0])=='Nf3');assert.match(r.line.find(x=>x.m=='e6').q,/Falle/);assert.ok(r.line.find(x=>x.m=='e6').w.Bxf3);
+ assert.ok(L.alt.some(a=>M(a.line[0])=='e5'));assert.match(get('sizi-schwarz-alapin').line.find(x=>x.m=='Nf6').ok.d5,/eigene Lektion/)});
+test('O2.4 2.d4 cxd4 3.Dxd4: Sc6 mit Tempo, Drachen-Aufbau, Runden De3 und e5 gewinnen einen Bauern, gegen Da4 ...e6',()=>{const L=get('sizi-dxd4');assert.equal(L.side,'b');assert.equal(L.group,NV);
+ const h=play(L).history();assert.equal(h[4],'Qxd4');assert.equal(h[5],'Nc6');assert.equal(h[6],'Qd1');assert.ok(h.includes('g6')&&h.includes('Bg7'));assert.ok(h.length/2>=10);
+ for(const a of L.alt)play(L,a.line,a.at);for(const m of ['Qe3','e5']){const a=L.alt.find(a=>M(a.line[0])==m),c=play(L,a.line,a.at);assert.ok(mat(c,'b')-mat(c,'w')>=1,'Mehrbauer nach '+m)}
+ const q=L.alt.find(a=>M(a.line[0])=='Qa4');assert.ok(q.line.some(x=>x.m=='e6')&&!q.line.some(x=>x.m=='g6'),'kein Fianchetto gegen Da4')});
+test('O2.4 Rossolimo: ...g6, mit dem d-Bauern zurück, Keil ...e5, Runde 4.0-0',()=>{const L=get('sizi-rossolimo');assert.equal(L.side,'b');assert.equal(L.group,NV);
+ const h=play(L).history();assert.equal(h[4],'Bb5');assert.equal(h[5],'g6');assert.equal(h[7],'dxc6');assert.equal(h[h.length-1],'e5');assert.ok(L.line.find(x=>x.m=='dxc6').ok.bxc6);
+ const a=[].concat(L.alt)[0];assert.equal(M(a.line[0]),'O-O');const c=play(L,a.line,a.at);assert.ok(c.history().includes('dxc6'));assert.match(L.end,/\.\.\.a6/)});
+test('O2.4 Morra angenommen: beide Bauern, Mauer mit ...e5, Lg4 als Fehler mit Lxf7+, Runden spielbar',()=>{const L=get('sizi-morra-an');assert.equal(L.side,'b');assert.equal(L.group,NV);
+ const c=play(L),h=c.history();assert.equal(h[4],'c3');assert.equal(h[5],'dxc3');assert.ok(['d6','e6','Nf6','Be7','e5','O-O'].every(m=>h.includes(m)));assert.ok(mat(c,'b')-mat(c,'w')>=1,'Mehrbauer');assert.ok(h.length/2>=10);
+ const z=L.line.find(x=>x.m=='e6');assert.match(z.q,/Falle/);assert.match(z.w.Bg4[1],/^Bxf7\+ Kxf7 Ng5\+/);
+ for(const a of L.alt)play(L,a.line,a.at);const t=L.alt.find(a=>M(a.line[0])=='Bc4'),d=play(L,t.line,t.at),m=new Chess();L.line.slice(0,14).forEach(x=>m.move(M(x)));assert.equal(d.fen().split(' ')[0],m.fen().split(' ')[0],'Zugumstellung in die Hauptlinie')});
+test('O2.4 Grand Prix 2.f4: Tal-Gambit ...d5, Ld7 gegen Lb5+, Sc6 als Fehler, Damentausch mit Entwicklung',()=>{const L=get('sizi-schwarz-grandprix');const a=L.alt.find(a=>a.at==2);assert.equal(M(a.line[0]),'f4');
+ const c=play(L,a.line,a.at),h=c.history();assert.equal(h[3],'d5');assert.ok(h.includes('Qxe2+'));const z=a.line.find(x=>x.m=='Bd7');assert.ok(z.w.Nc6);assert.ok(!c.board().flat().some(p=>p&&p.type=='q'),'Damen getauscht')});
+test('O2.6 Evans 5...Lc5: Runde mit Sbd2 statt Ld2, e5 als Fehler, Damentausch nicht nötig',()=>{const L=get('evans-main');const a=L.alt.find(a=>a.at==9);assert.equal(M(a.line[0]),'Bc5');
+ const c=play(L,a.line,a.at),h=c.history();assert.equal(h[12],'cxd4');assert.equal(h[14],'Nbd2');assert.equal(h[16],'d5');assert.ok(h.includes('Qb3'));
+ assert.equal(a.line.find(x=>x.m=='Nbd2').w.Bd2[1].split(' ')[0],'Bxd2+');assert.ok(a.line.find(x=>x.m=='d5').w.e5);assert.ok(L.alt.some(a=>a.at==13),'alte ...d6-Runde bleibt')});
+test('O2.6 Traxler: eigene Lektion mit Lxf7+, nach ...Ke7 die Rochade als Fehler, Gebratene Leber ohne Doppelung',()=>{const L=get('traxler');assert.equal(L.group,'Italienisch und Evans-Gambit (Weiß)');
+ assert.ok(L.line.find(x=>x.m=='Bxf7+').ok.Nxf7);const a=L.alt.find(a=>M(a.line[0])=='Ke7');assert.equal(a.line.find(x=>x.m=='Bb3').w['O-O'][1].split(' ')[0],'h6');
+ const c=play(L,a.line,a.at);assert.ok(mat(c,'w')-mat(c,'b')>=1,'Mehrbauer');assert.ok(![].concat(get('fried-liver').alt).some(a=>M(a.line[0])=='Bc5'))});
+test('O2.6 Warnungen aus der Korrekturtabelle: Drachen ...Sg4 mit Lb5+, London Lxd6 als ok',()=>{for(const id of ['sizi-drachen-jugoslawisch','sizi-drachen-lb5']){const L=get(id);const ws=[L.line,...[].concat(L.alt??[]).map(a=>a.line)].flat().filter(x=>x?.w?.Ng4);
+  assert.ok(ws.length,id);for(const x of ws)assert.match(x.w.Ng4[1],/^Bb5\+ Bd7 Qxg4/)}
+ assert.ok(get('london-trap').line.find(x=>x.m=='Qxb6').ok.Bxd6)});

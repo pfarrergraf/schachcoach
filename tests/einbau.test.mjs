@@ -20,3 +20,7 @@ test('Einbau: Kofferpacken (kette.js, linien.json) im Service Worker und in app.
  assert.ok(sw.includes("'kette.js'")&&sw.includes("'linien.json'"));assert.match(app,/import \* as Kt from '\.\/kette\.js'/);assert.ok(app.includes('Kt.heuteItems')&&app.includes('Kt.kettenWahl')&&app.includes('Kt.pruefen')&&app.includes('Kt.systemStand')&&app.includes('Kt.registriere'));
  assert.ok(REP.includes('Caro-Kann (Schwarz)')&&REP.includes('Slawisch (Schwarz)'));assert.ok(!REP.includes('Königsindisch (Schwarz)'));
  assert.ok(Ln.FOKUS_BENJAMIN.includes('Caro-Kann (Schwarz)')&&!Ln.FOKUS_BENJAMIN.some(g=>/Königsindisch/.test(g)))});
+test('Cloud-Funktionen sind eingebunden: Dateien im Service Worker, Module in app.js, keine zweite Planlogik',()=>{const sw=fs.readFileSync(new URL('sw.js',root),'utf8'),app=fs.readFileSync(new URL('app.js',root),'utf8');
+ for(const f of ['partien.js','muster.js','meine.js','plan.js','plan.bin','matt.js','profil.js','kette.js','lernen.js'])assert.ok(sw.includes("'"+f+"'"),f);
+ for(const m of ['partien','plan','meine','muster','matt','profil'])assert.match(app,new RegExp("from '\\./"+m+"\\.js'"));
+ assert.ok(!/function plan\(mins\)/.test(app),'es gibt nur Ln.plane');assert.match(app,/schritte:planSchritte/);assert.match(sw,/const C='sc-1[2-9]/)});

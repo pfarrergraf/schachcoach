@@ -60,11 +60,11 @@ export function sicherKarten({puzzles=[],book=null,human=null}={}){const o=[],se
 // Stellung und SAN einer Sicher-Karte auflösen (erst bei Bedarf, spart Startzeit)
 export function stellung(k){if(k.typ!='sicher'||k.san)return k;const c=new Chess(k.fen0);if(k.pre)c.move(uci(k.pre));k.fen=c.fen();k.san=c.move(uci(k.uci)).san;if(k.wider)k.widerSan=c.move(uci(k.wider)).san;return k}
 export const endspielKarten=E=>E.map(e=>({id:'e|'+e.id,typ:'endspiel',eid:e.id,fen:e.fen,ziel:e.ziel,titel:e.titel,seite:e.fen.split(' ')[1]}));
-export const fehlerKarte=(fen,san,{best,motiv}={})=>({id:'f|'+epd(fen),typ:'fehler',fen,san,seite:fen.split(' ')[1],...(best?{best}:{}),...(motiv?{motiv}:{})});
+export const fehlerKarte=(fen,san,{best,motiv,art}={})=>({id:'f|'+epd(fen),typ:'fehler',fen,san,seite:fen.split(' ')[1],...(best?{best}:{}),...(motiv?{motiv}:{}),...(art?{art}:{})});
 // Fehlstellung (eigene Partie, Ernstfall, Profil-Import) als fällige Fehlerkarte anlegen. Gleiche Stellung nur einmal. Rückgabe: Karte (neu: `neu:true`)
-export function fehlerHinzu(stand,fen,san,{best,motiv,jetzt=Date.now()}={}){const k=fehlerKarte(fen,san,{best,motiv}),heute=tag(jetzt),c=stand.karten[k.id];
- if(c){if(best&&!c.best)c.best=best;if(motiv&&!c.motiv)c.motiv=motiv;return k}
- stand.karten[k.id]={typ:'fehler',fen,san,s:.4,d:6,n:0,x:0,l:heute,f:heute,...(best?{best}:{}),...(motiv?{motiv}:{})};k.neu=true;return k}
+export function fehlerHinzu(stand,fen,san,{best,motiv,art,jetzt=Date.now()}={}){const k=fehlerKarte(fen,san,{best,motiv,art}),heute=tag(jetzt),c=stand.karten[k.id];
+ if(c){if(best&&!c.best)c.best=best;if(motiv&&!c.motiv)c.motiv=motiv;if(art&&!c.art)c.art=art;return k}
+ stand.karten[k.id]={typ:'fehler',fen,san,s:.4,d:6,n:0,x:0,l:heute,f:heute,...(best?{best}:{}),...(motiv?{motiv}:{}),...(art?{art}:{})};k.neu=true;return k}
 
 export function katalog({lessons=[],pfad=null,puzzles=[],book=null,human=null,endspiele=[],zug=null}={}){
  const karten=new Map,nach={zug:[],taktik:[],sicher:[],endspiel:[]},lek=new Map;
@@ -73,7 +73,7 @@ export function katalog({lessons=[],pfad=null,puzzles=[],book=null,human=null,en
  const wertung=[...nach.taktik].sort((a,b)=>a.rating-b.rating);
  return{karten,nach,lek,wertung,lessons,pfad:pfad||lessons,
   zaehle(){const z={};for(const t in nach)z[t]=nach[t].length;z.falle=nach.sicher.filter(k=>k.urteil=='falle').length;z.sicherAusLoesung=nach.sicher.filter(k=>k.quelle=='loesung').length;z.sicherAusBuch=nach.sicher.filter(k=>k.quelle=='buch').length;z.sicherAusPartien=nach.sicher.filter(k=>k.quelle=='partien').length;z.mehrdeutig=nach.zug.filter(k=>k.mehrdeutig).length;z.positionen=new Set(nach.zug.map(k=>k.epd)).size;return z}}}
-export const karteAus=(kat,stand,id)=>kat.karten.get(id)||(stand.karten[id]?.fen?{id,typ:stand.karten[id].typ,fen:stand.karten[id].fen,san:stand.karten[id].san,seite:stand.karten[id].fen.split(' ')[1],best:stand.karten[id].best,motiv:stand.karten[id].motiv}:null);
+export const karteAus=(kat,stand,id)=>kat.karten.get(id)||(stand.karten[id]?.fen?{id,typ:stand.karten[id].typ,fen:stand.karten[id].fen,san:stand.karten[id].san,seite:stand.karten[id].fen.split(' ')[1],best:stand.karten[id].best,motiv:stand.karten[id].motiv,art:stand.karten[id].art}:null);
 
 // ---------- Spielstand
 export const neuerStand=()=>({v:1,karten:{},lek:{},g:[],tg:{},log:[],pt:[],dz:{},tempo:{z:null,limit:P.limits[0],runden:[],zuletzt:[]},th:{},r:null,neuStopp:false,alt:{}});
@@ -121,7 +121,7 @@ export function antwort(stand,karte,{ok,tipp=false,sek=0,jetzt=Date.now(),note:n
  log(stand,{t:jetzt,k:'a',y:typ,o:ok&&g>=2?1:0,s:Math.round(sek*10)/10,...(u?{u}:{})});messeDauer(stand,typ,sek);
  let c=stand.karten[karte.id];
  if(LEITER_TYP.has(typ)){stand.g.push(karte.id);if(!c&&g>=3)return{note:g,sofort:false,ende:false,faellig:null};c??=stand.karten[karte.id]={typ};stapel(c,g,heute,sek)}
- else{c??=stand.karten[karte.id]={typ};if(typ=='fehler'||typ=='endspiel'&&karte.fen){c.fen??=karte.fen;c.san??=karte.san;if(karte.best)c.best??=karte.best;if(karte.motiv)c.motiv??=karte.motiv}lerne(c,g,heute)}
+ else{c??=stand.karten[karte.id]={typ};if(typ=='fehler'||typ=='endspiel'&&karte.fen){c.fen??=karte.fen;c.san??=karte.san;if(karte.best)c.best??=karte.best;if(karte.motiv)c.motiv??=karte.motiv;if(karte.art)c.art??=karte.art}if(typ=='fehler')c.run=ok&&g>=2?(c.run||0)+1:0;lerne(c,g,heute)}
  if(typ=='zug'){const b=behaltensquote(stand);if(b.n>=30){if(b.quote<.8)stand.neuStopp=true;else if(b.quote>.85)stand.neuStopp=false}}
  const lt=LEITER_TYP.has(typ);return{note:g,sofort:g==1&&!lt,ende:g==1&&!lt,faellig:c.f}}
 // Lektion beendet (erstes Lernen oder Ansehen): alle ihre Zugkarten bekommen einen Zeitplan. fehler = Karten-IDs falscher Züge oder Anzahl.
@@ -147,21 +147,21 @@ function ziehe(kat,stand,gesehen,{typ,n,rng,r,falle=null}){const o=[];if(n<=0)re
  for(let i=0,t=0;i<n&&t<n*20;t++){const x=(falle==null?i%2==0:rng()<falle)?rnd(rng,F):rng()<.5?rnd(rng,Sl):rnd(rng,Sb);if(gesehen.has(x.id)||o.includes(x))continue;o.push(x);i++}
  return rng()<.5?o:o.reverse()}
 function bandW(W,lo,hi){let a=0,b=W.length;while(a<b){const m=(a+b)>>1;W[m].rating<lo?a=m+1:b=m}const s=a;b=W.length;while(a<b){const m=(a+b)>>1;W[m].rating<=hi?a=m+1:b=m}return W.slice(s,a)}
-export function plane(stand,kat,{minuten=15,jetzt=Date.now(),fokus=null,rng=Math.random,blitz,taktikzahl,fehlerGewicht=null,haeufigsterDenkfehler=null}={}){
- const heute=tag(jetzt),B=minuten*60,r=taktikzahl??stand.r??1400,D=t=>dauer(stand,t),bl=(blitz??minuten>=10)?D('blitz'):0,nutz=(B-bl)*(1-P.reserve);
+export function plane(stand,kat,{minuten=15,jetzt=Date.now(),fokus=null,rng=Math.random,blitz,taktikzahl,fehlerGewicht=null,haeufigsterDenkfehler=null,schritte=[]}={}){
+ const heute=tag(jetzt),B=minuten*60,r=taktikzahl??stand.r??1400,D=t=>dauer(stand,t),bl=(blitz??minuten>=10)?D('blitz'):0,sp=schritte.map(x=>({art:'plan',typ:'plan',gruppe:'',seite:'',...x})),ss=sp.reduce((a,x)=>a+x.sek,0),nutz=Math.max(0,B-bl-ss)*(1-P.reserve);   // schritte: Schritte des persönlichen Plans, kommen vor allem anderen und zählen zur Zeit
  const f=[];for(const [id,c] of Object.entries(stand.karten)){if(c.fertig||c.f>heute)continue;const k=karteAus(kat,stand,id);if(!k)continue;if(k.typ=='zug'&&!imFokus(k.gruppe,fokus))continue;f.push({id,typ:k.typ,gruppe:k.gruppe||'',seite:k.seite,art:'faellig',sek:0,pr:c.s?behalten(heute-c.l,c.s):.5-Math.min(.4,(heute-c.f)*.01),...(fehlerGewicht&&k.typ=='fehler'?{vor:fehlerGewicht(k.fen)*.2-(rng()-.5)*.1}:{})})}   // vor: häufiger Denkfehler und hoher Lehrwert kommen etwas früher dran
  for(const x of f)x.sek=D(x.typ)*(LEITER_TYP.has(x.typ)?1:1+(1-x.pr)*1.6);   // erwartete Zeit samt sofortiger und abschließender Wiederholung bei Fehlern
  for(let i=f.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[f[i],f[j]]=[f[j],f[i]]}f.sort((a,b)=>a.pr-(a.vor||0)-(b.pr-(b.vor||0)));const nimm=[],spaet=[];let fs=0,fall=0,ls=0,lall=0;   // Übungsstapel (Specht) zuerst höchstens 25 % der Einheit, damit er Zugkarten nicht verdrängt
  for(const x of f){const l=LEITER_TYP.has(x.typ);if(l)lall+=x.sek;else fall+=x.sek;if(l&&ls+x.sek>nutz*.25){spaet.push(x);continue}if(fs+x.sek>nutz)continue;nimm.push(x);fs+=x.sek;if(l)ls+=x.sek}
  const sum={};for(const x of nimm)sum[x.typ]=(sum[x.typ]||0)+1;
- fall+=Math.min(lall,nutz*.25);const neuOk=fall<=(B-bl)/2&&!stand.neuStopp;let rest=nutz-fs;const neu=[];
+ fall+=Math.min(lall,nutz*.25);const neuOk=fall<=(B-bl-ss)/2&&!stand.neuStopp;let rest=nutz-fs;const neu=[];
  if(neuOk){const gel=stand.lek,max=minuten>=30?2:1;for(const L of kat.pfad){if(neu.length>=max)break;if(gel[L.id]||!imFokus(L.group,fokus))continue;const ks=(kat.lek.get(L.id)||[]).filter(k=>!stand.karten[k.id]),ld=dauer(stand,'lektionbasis')+ks.length*dauer(stand,'lektionszug');if(ld<=rest){neu.push({id:'l|'+L.id,typ:'lektion',art:'neu',lektion:L.id,gruppe:L.group,seite:L.side,sek:ld,karten:ks.length});rest-=ld}else break}}
  for(const x of spaet)if(x.sek<=rest){nimm.push(x);rest-=x.sek}   // übrige Zeit gehört erst dem Stapel (Rückstand), dann neuen Übungen
  const gesehen=new Set(stand.g),ue=[],sh=einstellerHoch(stand)?.65:.45;
  if(rest>0){const ns=Math.floor(rest*sh/D('sicher')),nt=Math.floor(rest*(1-sh)/D('taktik'));
   for(const k of ziehe(kat,stand,gesehen,{typ:'sicher',n:ns,rng,falle:FALLE_BEZUG.has(haeufigsterDenkfehler)?.65:null}))ue.push({id:k.id,typ:'sicher',art:'uebung',seite:k.seite,gruppe:'',sek:D('sicher')});
   for(const k of ziehe(kat,stand,gesehen,{typ:'taktik',n:nt,rng,r}))ue.push({id:k.id,typ:'taktik',art:'uebung',seite:k.seite,gruppe:'',sek:D('taktik')})}
- const items=[...(bl?[{id:'blitz',typ:'blitz',art:'blitz',gruppe:'',sek:bl}]:[]),...mische(nimm,rng),...neu,...mische(ue,rng)];
+ const items=[...(bl?[{id:'blitz',typ:'blitz',art:'blitz',gruppe:'',sek:bl}]:[]),...sp,...mische(nimm,rng),...neu,...mische(ue,rng)];
  return{items,budget:B,minuten:Math.round(items.reduce((a,x)=>a+x.sek,0)/6)/10,faellig:{n:f.length,sek:Math.round(fall),nach:sum,gewaehlt:nimm.length,zurueck:f.length-nimm.length},neuErlaubt:neuOk,neuStopp:!!stand.neuStopp,
   text:f.length?`Heute fällig: ${[['zug','Züge'],['fehler','Fehler'],['taktik','Aufgaben'],['sicher','Sicher-Karten'],['endspiel','Endspiele']].map(([t,n])=>sum[t]?`${sum[t]} ${n}`:'').filter(Boolean).join(', ')||'nichts'}, etwa ${Math.max(1,Math.round(fs/60))} Minuten.${f.length>nimm.length?` ${f.length-nimm.length} weitere warten.`:''}`:'Nichts fällig.'}}
 // Ablauf einer Einheit: weiter() liefert die nächste Karte, antwort() verbucht und legt Fehlzüge ans Ende (einmal).
@@ -171,6 +171,9 @@ export function sitzung(stand,kat,plan,{jetzt=()=>Date.now()}={}){const q=[...pl
  return{get rest(){return q.length+ende.length},get gebraucht(){return t},zugabe(sek){t+=sek},
   weiter(){if(!q.length&&ende.length)q.push(...ende.splice(0));do{cur=q.shift()||null}while(cur&&cur.art=='uebung'&&t>=plan.budget);return cur},
   antwort(item,res){const k=karteAus(kat,stand,item.id);if(!k)return null;t+=res.sek||0;const a=antwort(stand,k,{jetzt:jetzt(),...res});if(a.ende&&!item.nochmal)ende.push({...item,nochmal:true});return a}}}
+
+// Stufe 0 bis 6 einer Lektion oder eines Endspiels (Stabilität der Karten: <1, 1, 3, 7, 16, 35, 80 Tage), für Schritte des persönlichen Plans
+export function stufe(stand,kat,id){const ks=id.startsWith('e|')?[id]:(kat.lek.get(id)||[]).map(k=>k.id);if(!id.startsWith('e|')&&!stand.lek[id]?.n)return 0;const s=ks.map(i=>stand.karten[i]?.s).filter(Boolean).sort((a,b)=>a-b);if(!s.length)return 0;const m=s[s.length>>1];return m<1?0:m<3?1:m<7?2:m<16?3:m<35?4:m<80?5:6}
 
 // ---------- 3. Musterblitz
 export function blitzRunde(stand,kat,{rng=Math.random,r,n=10}={}){const T=stand.tempo,z=T.z??Math.max(900,(r??stand.r??1400)-500),W=kat.wertung,used=new Set(T.zuletzt);let l=[];

@@ -55,9 +55,9 @@ und Häkchen hier. Nie `app.js`, `board.js`, `style.css`, `index.html`, `explain
 - [x] O2.1 Italienisch (Weiß): ruhige Linie gegen 3…Sf6 mit 4.d3 (häufigster GM-Zug), Fried Liver mit 8.Ld3 statt Le2 prüfen/umstellen
 - [x] O2.2 Italienisch (Weiß): Antworten auf 3…h6 und auf Philidor (2…d6) inkl. Opernpartie-Falle; Petrow kurz
 - [x] O2.3 London (Weiß): gegen 2…c5 (GM-Hauptzug) und 2…Lf5; falsche Netz-Falle (c4/Db3 gegen …Lf5) als Warnung
-- [ ] O2.4 Sizilianisch (Schwarz): gegen Alapin 2.c3 (…Sf6 und …d5), Smith-Morra, Grand Prix (f4), 2.d4 cxd4 3.Dxd4, Rossolimo
+- [x] O2.4 Sizilianisch (Schwarz): gegen Alapin 2.c3 (…Sf6 und …d5), Smith-Morra, Grand Prix (f4), 2.d4 cxd4 3.Dxd4, Rossolimo
 - [x] O2.5 entfällt: Königsindisch ist nicht mehr Kern (Benjamin 25.12., stattdessen Slawisch in O3.4)
-- [ ] O2.6 Korrekturen aus `kommentare-fallen.md` (19 Zeilen) und Warnungen (z. B. Drachen 6…Sg4 Lb5+) in den Repertoire-Gruppen
+- [x] O2.6 Korrekturen aus `kommentare-fallen.md` (19 Zeilen) und Warnungen (z. B. Drachen 6…Sg4 Lb5+) in den Repertoire-Gruppen
 
 ## E2 – Endspiele, Pläne und Mattbilder (Benjamin 24.12.)
 
@@ -73,8 +73,8 @@ sind mit der Lichess-Tablebase geprüft), Mittelspielpläne zu Benjamins Struktu
 - [x] E2.2 Turmendspiele I (kurze Seite, passive Verteidigung, Vancura, Turm gegen Bauer) in `endspiele.js`
 - [x] E2.3 Falscher Läufer, ungleichfarbige Läufer, Festungen
 - [x] E2.4 Pläne London-Strukturen (5 Lektionen, `lessons/plaene-london.js`)
-- [ ] E2.5 Pläne Italienisch (5 Lektionen) und Königsindisch/Drachen/Maróczy (je 2–3)
-- [ ] E2.6 Mattbilder: `tools/puzzles.py` filtert Matt-Themen nicht mehr heraus, dünne Motive (ersticktes Matt, Grundreihe) aufstocken, `puzzles.json` neu
+- [x] E2.5 Pläne Italienisch (5 Lektionen) und Königsindisch/Drachen/Maróczy (je 2–3)
+- [x] E2.6 Mattbilder: `tools/puzzles.py` filtert Matt-Themen nicht mehr heraus, dünne Motive (ersticktes Matt, Grundreihe) aufstocken, `puzzles.json` neu
 
 ## O3 – Benjamins echtes Repertoire (Benjamin 25.12.)
 
@@ -85,7 +85,7 @@ künftig Slawisch. Er ist im Caro-Kann gegen den Vorstoß 3.e5 schnell verloren 
 Häkchen hier). Nie App-Module. Kein Push.
 **Fertig heißt:** wie O2.
 
-- [ ] O3.1 Caro-Kann Vorstoß 3.e5 vertiefen: 3…Lf5 mit 4.Sf3/Short, 4.Sc3 e6 5.g4 (Bayonet), 4.h4, typische Fallen und Pläne (…c5, …Db6, …Se7-f5)
+- [x] O3.1 Caro-Kann Vorstoß 3.e5 vertiefen: 3…Lf5 mit 4.Sf3/Short, 4.Sc3 e6 5.g4 (Bayonet), 4.h4, typische Fallen und Pläne (…c5, …Db6, …Se7-f5)
 - [ ] O3.2 Caro-Kann: Abtausch, Panov 4.c4, Klassisch 4…Lf5, Zweispringer, Fantasy 3.f3 – je Hauptlinie und häufigste Falle
 - [ ] O3.3 London gegen frühes …c5 und …Db6 (b2-Angriff): alle sinnvollen Antworten, Fallen für beide Seiten
 - [ ] O3.4 Slawisch (Schwarz): Hauptlinie 4.Sc3 dxc4 bzw. 4…a6, Abtausch, Londoner gegen Slawisch, typische Fallen
@@ -101,7 +101,7 @@ Jeder Strang läuft auf einem eigenen Branch/Worktree unter `.worktrees/<kennung
 - [x] A1.1 `tools/meine.py` holen/analyse/aufgaben/profil/bericht/teilen (14.732 Partien, 488 Aufgaben)
 - [x] A1.2 Schwarm: 100 Agenten erklären 1.000 Fehlstellungen → `.cache/meine/schwarm/karten.json`, `muster.md`
 - [x] A1.3 Profil mit 999 erklärten Karten, Muster und Denkfehlern in der App (`profil.js`)
-- [ ] A1.4 Profil an Benjamin schicken (Datei `.cache/meine/profil.json`) und Import am Handy bestätigen lassen
+- [ ] A1.4 (Datei am 25.12. geschickt, Import am Handy noch zu bestätigen) Profil an Benjamin schicken (Datei `.cache/meine/profil.json`) und Import am Handy bestätigen lassen
 - [ ] A1.5 Monatlich: neue Partien holen, analysieren, Schwarm nur für neue Fehlstellungen, Profil neu
 
 ### L1 – Lernsystem
@@ -130,9 +130,15 @@ Jeder Strang läuft auf einem eigenen Branch/Worktree unter `.worktrees/<kennung
 
 ### M – Zusammenführung mit der Cloud-Sitzung
 - [x] M1/M2 GitHub-Stand und Cloud-Neuerungen bis 4b700a7 eingearbeitet
-- [ ] M3 Cloud-Commits 639afc5…60f7998 (Lichess-Import im Browser, persönlicher Plan, Mattprüfung, schnelle Auswertung) einarbeiten (läuft, Branch `m3`)
+- [x] M3 Cloud-Commits 639afc5…60f7998 (Lichess-Import im Browser, persönlicher Plan, Mattprüfung, schnelle Auswertung) einarbeiten (läuft, Branch `m3`)
 
 ### R – Veröffentlichen
-- [ ] R1 Alles gemergt, Tests grün, Browser-Test Handy/PC
-- [ ] R2 `git fetch`, fremde Commits einarbeiten, Benjamins Ja, Push, Live-Seite prüfen
+- [x] R1 Stand c17c5c1 gemergt, Tests grün, Browser-Test (25.12. nachts); Rest folgt mit K2, B1, T1
+- [x] R2 Push c17c5c1 mit Benjamins Ja, Live-Seite geprüft (25.12.); nächster Push nach K2, B1, T1
 - [ ] R3 Echtes iPhone: Laden, Ton, Cache, Lichess-Anmeldung, Profil-Import
+
+### V1 – Nebenvarianten und Fallen wie im Schachbuch (Benjamin 25.12.)
+- [ ] V1.1 Format `v` an Lektionsknoten, Prüfung in `check.mjs`, Doku in `lessons/ANLEITUNG.md`
+- [ ] V1.2 `varianten.json` automatisch aus Statistik, Großmeistern, Repertoire-Notizen und Stockfish (Repertoire-Gruppen vollständig)
+- [ ] V1.3 Chips „Nebenvarianten“ mit Animation und Rückkehr, Buch-Sätze („Andere Linie: …, wir spielen aber …“), „Was wäre wenn?“ (läuft, Branch `v1`)
+- [ ] V1.4 Danach in den Spuren: handgeschriebene `v`-Einträge für die wichtigsten Stellen der Repertoire-Lektionen
