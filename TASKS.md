@@ -111,10 +111,10 @@ Jeder Strang läuft auf einem eigenen Branch/Worktree unter `.worktrees/<kennung
 
 ### K – Kofferpacken (Linien auswendig)
 - [x] K1 Modul `kette.js`, `linien.json`, Recherche `docs/forschung/eroeffnung-auswendig.md`
-- [ ] K2 Linien Tiefe 18 und strenger; Kernsysteme London (mit …c5/…Db6 vorn), Italienisch, Caro-Kann (Vorstoß zuerst), Slawisch, Beschleunigter Drache; Warum-Fragen je Etappe (x1-geprüft); Einbau in `app.js` (läuft, Branch `k2`)
+- [x] K2 Linien Tiefe 18 und strenger; Kernsysteme London (mit …c5/…Db6 vorn), Italienisch, Caro-Kann (Vorstoß zuerst), Slawisch, Beschleunigter Drache; Warum-Fragen je Etappe (x1-geprüft); Einbau in `app.js` (Branch `k2`, 482 Fragen, x1-geprüft)
 
 ### B1 – Mein Repertoire (Entscheidungsbaum)
-- [ ] B1 `repertoire.json` je Farbe mit Abweichungen, Fallen, Übergängen (Transpositionen), `baum.js` mit Ansicht und Sparring, x1-geprüft (läuft, Branch `b1`); danach Einbau in `app.js` nach `docs/baum.md`
+- [x] B1 `repertoire.json` je Farbe mit Abweichungen, Fallen, Übergängen (Transpositionen), `baum.js` mit Ansicht und Sparring, x1-geprüft; Einbau in `app.js` nach `docs/baum.md` (Branch `k2`, Lücken standardmäßig an)
 
 ### G1 – Engine
 - [x] G1.1 Neuester Stockfish (dev 20261224, avx512icl) nativ für alle Werkzeuge, `tools/engine.mjs`
