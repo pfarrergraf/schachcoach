@@ -66,3 +66,25 @@ test('O3.3 London 1...Sf6: Runde 5...Sd5 endet in Zugwiederholung, Runde ...cxd4
  const r=L.alt.find(a=>M(a.line[0])=='Nd5'),d=new Chess(),k=f=>f.split(' ').slice(0,4).join(' '),seen=[];L.line.slice(0,r.at).forEach(x=>d.move(M(x)));r.line.forEach(x=>{d.move(M(x));seen.push(k(d.fen()))});
  assert.equal(seen.filter(f=>f==seen.at(-1)).length,2,'Stellung nach Tb1 zweimal');
  const x=L.alt.find(a=>M(a.line[0])=='cxd4');assert.ok(x);const [,e]=at(L,x.line,x.at,'exd4');assert.match(e.w.Qxd4[1],/^Qxb2 Rb1/)});
+test('O3.4 Slawisch-Gruppe: Hauptlinie, Tschebanenko, Abtausch-Falle und London; alles Schwarz',()=>{const ids=LESSONS.filter(l=>l.group=='Slawisch (Schwarz)').map(l=>l.id);
+ for(const id of ['slav-main','slav-trap-c4','slav-tschebanenko','slav-abtausch-db3','slav-london']){assert.ok(ids.includes(id),id);assert.equal(get(id).side,'b')}
+ for(const id of ids){const L=get(id);play(L);for(const a of [L.alt??[]].flat())play(L,a.line,a.at)}});
+test('O3.4 Krause 6.Se5: ...Sbd7, ...Dc7, ...e5, ...Sfd7 gegen die Fesselung, ...f6, ...Le6; Fallen ...De7/...Sfg4/...Ld6',()=>{const L=get('slav-main'),a=L.alt.find(r=>M(r.line[0])=='Ne5');assert.ok(a);assert.equal(a.at,10);
+ const h=play(L,a.line,a.at).history();for(const s of ['Nbd7','Nxc4','Qc7','e5','Nfd7','f6','Be6'])assert.ok(h.includes(s),s);assert.ok(h.length>=26);
+ const [c,d7]=at(L,a.line,a.at,'Nfd7');assert.match(d7.q,/Falle/);assert.ok(swing(c,d7,'Qe7')>=3);assert.ok(swing(c,d7,'Nfg4')>=3);
+ const [c2,f6]=at(L,a.line,a.at,'f6');assert.ok(swing(c2,f6,'Bd6')>=6,'...Ld6 kostet beide Läufer')});
+test('O3.4 Tschebanenko 4...a6: ...b5, ...Lg4xf3, ...e5, ...Lb4; Weißfehler 10.exf6/10.Lb2; Runde 5.c5 mit ...b6',()=>{const L=get('slav-tschebanenko');
+ const h=play(L).history();assert.equal(h[7],'a6');for(const s of ['b5','Bxf3','e5','Bb4','Ne4','Qb6'])assert.ok(h.includes(s),s);assert.ok(h.length/2>=12);
+ const n=L.line.find(x=>Array.isArray(x)&&x[0]=='Bd2');assert.deepEqual(n[2].v.map(v=>v.z.split(' ')[0]).sort(),['Bb2','exf6']);
+ const c=new Chess();L.line.slice(0,L.line.indexOf(n)).forEach(x=>c.move(M(x)));const d=new Chess(c.fen());n[2].v[0].z.split(' ').forEach(m=>d.move(m));assert.ok(mat(d,'b')-mat(d,'w')>=3,'Turm a1 fällt');
+ assert.equal(M(L.alt.line[0]),'c5');assert.equal(play(L,L.alt.line,L.alt.at).history().at(-1),'b6')});
+test('O3.4 Abtausch: 7.Db3 Sa5! 8.Da4+ Ld7; ...b5/...Dd7/...Sd7 und ...Ld7? widerlegt, 8.Db4? e5 als Weißfehler',()=>{const L=get('slav-abtausch-db3');
+ const [c1,a5]=at(L,L.line,0,'Na5');assert.match(a5.q,/Falle/);assert.ok(swing(c1,a5,'Bd7')>=1);
+ const [c2,d7]=at(L,L.line,0,'Bd7');assert.match(d7.q,/Falle/);assert.ok(swing(c2,d7,'b5')>=4);assert.ok(swing(c2,d7,'Qd7')>=3);assert.ok(swing(c2,d7,'Nd7')>=1);
+ const q=L.line.find(x=>Array.isArray(x)&&x[0]=='Qa4+');assert.equal(q[2].v[0].art,'fehler');assert.match(q[2].v[0].z,/^Qb4 e5/);
+ const h=play(L,L.alt.line,L.alt.at).history();assert.deepEqual(h.slice(12,16),['Nf3','e6','Qb3','Bb4']);assert.ok(h.includes('O-O'))});
+test('O3.4 London gegen Slawisch: ...c6/...Lf5/...e6, 7.Db3 Db6, 8.c5 Dxb3; Fallen um b7; Runde 5.Ld3 mit Läufertausch',()=>{const L=get('slav-london');
+ const h=play(L).history();assert.deepEqual(h.slice(0,8),['d4','d5','Nf3','Nf6','Bf4','c6','e3','Bf5']);assert.ok(h.indexOf('Qxb3')>h.indexOf('c5'));
+ const [c1,b6]=at(L,L.line,0,'Qb6');assert.match(b6.q,/Falle/);for(const k of ['Rc8','a5'])assert.ok(swing(c1,b6,k)>=1,k);
+ const [c2,x]=at(L,L.line,0,'Qxb3');assert.match(x.q,/Falle/);assert.ok(swing(c2,x,'Qd8')>=1);assert.ok(swing(c2,x,'Nxc5')>=1);
+ const k=play(L,L.alt.line,L.alt.at).history();assert.ok(k.includes('Bxd3')&&k.includes('Qxd6'))});
