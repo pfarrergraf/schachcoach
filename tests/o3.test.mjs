@@ -112,3 +112,27 @@ test('O3.5 Réti 1.Sf3 d5 2.c4 c6 3.e3 Sf6 4.Sc3 = 1.c4 c6 2.Sf3 d5 3.e3 Sf6 4.S
  const h=play(L).history();assert.equal(h[7],'a6');assert.equal(h[8],'b3');assert.ok(h.indexOf('Bf5')<h.indexOf('e6'),'Läufer vor ...e6');assert.ok(h.indexOf('h6')<h.indexOf('d4'));assert.equal(h.at(-1),'Be7');
  const a=L.alt;assert.equal(M(a.line[0]),'d4');const [e,e6]=at(L,a.line,a.at,'e6');assert.ok('b5' in e6.ok);e.move('b5');
  const T=get('slav-tschebanenko'),t=new Chess();for(const x of T.line){t.move(M(x));if(M(x)=='b5')break}assert.equal(K(e),K(t),'Tschebanenko-Stellung')});
+const B6=JSON.parse(fs.readFileSync(new URL('../book.json',import.meta.url))),cost=(c,gut,schlecht)=>{const v=B6[K(c)];assert.ok(v&&v[gut]&&v[schlecht],'book.json: '+gut+'/'+schlecht);return v[gut][0]-v[schlecht][0]};
+test('O3.6 Muster: eigene Gruppe nach Übergänge, nicht im Repertoire, vier Lektionen für Schwarz, alle Runden spielbar',()=>{const g='Muster: Caro-Kann und Slawisch (Schwarz)',ids=LESSONS.filter(l=>l.group==g).map(l=>l.id);
+ assert.deepEqual(ids,['muster-laeufer','muster-c5','muster-db6','muster-sf5']);assert.ok(!REP.includes(g),'zählt nicht ins Repertoire');
+ assert.ok(LESSONS.findIndex(l=>l.group==g)>LESSONS.findLastIndex(l=>l.group=='Übergänge (Schwarz)'),'nach Übergänge');
+ for(const id of ids){const L=get(id);assert.equal(L.side,'b');assert.match(L.end,/Merksatz/);assert.ok([L.line,...[L.alt??[]].flat().map(a=>a.line)].some(l=>l.some(x=>/Falle/.test(x?.q??''))),id+' hat eine Falle');play(L);for(const a of [L.alt??[]].flat())play(L,a.line,a.at)}});
+test('O3.6 Läufer vor ...e6: 4...Lf5, nach 6.Db3 nur ...Lc8; ...e6/...Db6/...Dc8 kosten einen Bauern; Runde 5.d4 ist Slawisch',()=>{const L=get('muster-laeufer');
+ const h=play(L).history();assert.deepEqual(h.slice(0,12),['c4','c6','Nf3','d5','e3','Nf6','Nc3','Bf5','cxd5','cxd5','Qb3','Bc8']);assert.ok(h.indexOf('Bf5')<h.indexOf('e6'),'Läufer vor ...e6');
+ const [c,c8]=at(L,L.line,0,'Bc8');assert.match(c8.q,/Falle/);for(const k of ['e6','Qb6','Qc8']){assert.ok(swing(c,c8,k)>=1,k+' kostet einen Bauern');assert.ok(cost(c,'Bc8',k)>=100,k+' mindestens 100 cp')}
+ const a=L.alt;assert.equal(a.at,8);const s=new Chess();'d4 d5 c4 c6 Nf3 Nf6 e3 Bf5 Nc3'.split(' ').forEach(m=>s.move(m));const t=new Chess();L.line.slice(0,8).forEach(x=>t.move(M(x)));t.move('d4');assert.equal(K(t),K(s),'Zugumstellung ins Slawische');
+ const k=play(L,a.line,a.at).history();assert.ok(k.includes('hxg6'))});
+test('O3.6 ...c5-Hebel: gegen 5.Le2 sofort ...c5, ...cxd4, ...Se7 deckt f5; Runde 5.Ld3: erst ...Lxd3, ...c5? kostet über 150 cp',()=>{const L=get('muster-c5');
+ const h=play(L).history();assert.deepEqual(h.slice(8,14),['Be2','c5','Be3','cxd4','Nxd4','Ne7']);
+ const a=L.alt;assert.equal(M(a.line[0]),'Bd3');const [c,x]=at(L,a.line,a.at,'Bxd3');assert.match(x.q,/Falle/);assert.match(x.w.c5[1],/^Bxf5 exf5/);assert.ok(cost(c,'Bxd3','c5')>=150);
+ const k=play(L,a.line,a.at).history();assert.ok(k.indexOf('c5')>k.indexOf('Bxd3'));assert.equal(k.at(-1),'Nge7')});
+test('O3.6 ...Db6 gegen b2: nach Lf4 ...Db6; Runde 7.Sf3? ...Dxb2 mit Mehrbauer; Runde 4.Sc3: ...Db6? Sb5 kostet über 150 cp',()=>{const L=get('muster-db6');
+ const h=play(L).history();assert.equal(h[10],'Bf4');assert.equal(h[11],'Qb6');assert.equal(h[12],'Qb3');
+ const n=L.alt.find(r=>M(r.line[0])=='Nf3'),d=play(L,n.line,n.at);assert.ok(d.history().includes('Qxb2'));assert.ok(mat(d,'b')-mat(d,'w')>=1,'Mehrbauer');
+ const r=L.alt.find(r=>M(r.line[0])=='Nc3');const [c,x]=at(L,r.line,r.at,'Nc6');assert.match(x.q,/Falle/);assert.match(x.w.Qb6[1],/^Nb5/);assert.ok(cost(c,'Nc6','Qb6')>=150);
+ const k=play(L,r.line,r.at).history();assert.ok(k.includes('Ne7')&&k.at(-1)=='Ng6')});
+test('O3.6 Springer e7-f5: erst ...Lxd3, ...Sge7, ...cxd4, dann ...Sf5; Falle ...Db6? Sxd5; Runde 9.dxc5 ...Sg6',()=>{const L=get('muster-sf5');
+ const h=play(L).history();assert.ok(h.indexOf('Bxd3')<h.indexOf('Nge7')&&h.indexOf('Nge7')<h.indexOf('cxd4')&&h.indexOf('cxd4')<h.indexOf('Nf5'));
+ const [c,x]=at(L,L.line,0,'Be7');assert.match(x.q,/Falle/);assert.match(x.w.Qb6[1],/^Nxd5/);assert.ok(swing(c,x,'Qb6')>=1,'...Db6 kostet d5');assert.ok(cost(c,'Be7','Qb6')>=150);
+ const d=new Chess(c.fen());d.move('Qb6');d.move('Nxd5');d.move('exd5');d.move('Qxf5');assert.ok(mat(d,'w')-mat(d,'b')>=1,'nach ...exd5 Dxf5 fehlt der Springer');
+ const a=L.alt;assert.equal(a.at,16);assert.equal(M(a.line[0]),'dxc5');assert.equal(play(L,a.line,a.at).history()[17],'Ng6')});
