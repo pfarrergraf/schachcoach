@@ -2,7 +2,7 @@ import * as Pr from './profil.js';import * as Ln from './lernen.js';
 import * as Li from './lichess.js';import * as Pa from './partien.js';import * as Pl from './plan.js';import {verdichte,quote,regel,deName,denkName} from './meine.js';import {ART} from './muster.js';import {MATTS,zufall,reicht} from './matt.js';
 import {Chess} from './chess.js';import {Board,tick,opt as BO} from './board.js';import {analyse as rechne,warm} from './engine.js';
 import * as V from './voice.js';import {repertoire,endgame,pieces,planKeys,endKeys,critical,tipKey,summary} from './coach.js';import {satz} from './saetze.js';import {ENDSPIELE} from './endspiele.js';
-import {LESSONS,PATH,REP} from './lessons.js';import {de,gain,principle,line as pvLine,mv,THEME,NAME} from './explain.js';
+import {LESSONS,PATH,REP} from './lessons.js';import * as Vr from './varianten.js';import {de,gain,principle,line as pvLine,mv,THEME,NAME} from './explain.js';
 const $=s=>document.querySelector(s),key=f=>f.split(' ').slice(0,4).join(' '),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>ymd(new Date()),rnd=a=>a[Math.random()*a.length|0];
 const DAY=864e5,datum=()=>{const d=new Date();return`${['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()]}, ${d.getDate()}. ${['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][d.getMonth()]}`.toUpperCase()};let K=null,LZ=null,PC=null,LP=null;
@@ -32,7 +32,7 @@ function lernen(){return LP??=(async()=>{const q=Promise.all([lade('puz','puzzle
 function syncMist(){let n=0;for(const x of S.mist)if(x.pf&&Ln.fehlerHinzu(LZ,x.fen,x.san,{best:x.best,motiv:x.mo}).neu)n++;return n}
 // ---------- Bühne
 const B=new Board($('#board')),fin=on=>$('#stage').classList.toggle('fin',on);
-function start(title,fn){const id=++run;if(!since)since=Date.now();fin(false);V.hush();B.can=null;ask('');line('');try{if(!history.state?.st)history.pushState({st:1},'')}catch{}alive=()=>{if(id!==run)throw new Stop};$('#page').hidden=true;$('#stage').hidden=false;$('#back').hidden=false;$('#nav').hidden=true;$('#title').textContent=title;$('#talk').replaceChildren();acts([]);bar(null);warm();$('#title').focus({preventScroll:true});
+function start(title,fn){const id=++run;Vr.aus();if(!since)since=Date.now();fin(false);V.hush();B.can=null;ask('');line('');try{if(!history.state?.st)history.pushState({st:1},'')}catch{}alive=()=>{if(id!==run)throw new Stop};$('#page').hidden=true;$('#stage').hidden=false;$('#back').hidden=false;$('#nav').hidden=true;$('#title').textContent=title;$('#talk').replaceChildren();acts([]);bar(null);warm();$('#title').focus({preventScroll:true});
  return (async()=>{try{await fn();}catch(e){if(!(e instanceof Stop)){console.error(e);ask('');say(e.message||'Da ist etwas schiefgelaufen.','trap',null);acts([['Erneut versuchen',()=>start(title,fn),1],['Zurück',()=>tab(cur)]])}}})()}
 function bar(v){$('#bar').hidden=v==null;if(v!=null){$('#bar i').style.width=Math.round(v*100)+'%';$('#bar').setAttribute('aria-valuenow',Math.round(v*100))}}
 // t: Text im Verlauf. v: gesprochene Fassung (Standard: derselbe Text, null: stumm).
@@ -62,16 +62,16 @@ async function gm(fen,san){if(S.elite===false)return'';const e=(await elite())[k
  if(mine&&mine[0]==t[0])o+=' (wie du)';else if(mine)o+=' · dein '+de(san)+': '+pct(mine[1]);else if(san)o+=' · dein '+de(san)+': unter 3 %';if(e[2]?.[0])o+=' · Carlsen: '+de(e[2][0][0]);return o}
 // ---------- Lektion
 const gel=L=>(LZ?.lek[L.id]?.n||0)>0,kd=L=>{if(!LZ)return 0;const h=Ln.tag();return(K.lek.get(L.id)||[]).filter(k=>{const c=LZ.karten[k.id];return c&&!c.fertig&&c.f<=h}).length};
-async function lesson(L){await lernen();alive();const quiz=gel(L),parts=[{line:L.line,at:0,end:L.end},...[].concat(L.alt||[])];let err=0,tips=0,steps=0;const stum=[],t0=Date.now();const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;const total=parts.reduce((a,p)=>a+p.line.length,0);let doneN=0;V.preload(L.id);await book();fin(false);
+async function lesson(L){await lernen();alive();const quiz=gel(L),parts=[{line:L.line,at:0,end:L.end},...[].concat(L.alt||[])];let err=0,tips=0,steps=0;const stum=[],t0=Date.now();const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;const total=parts.reduce((a,p)=>a+p.line.length,0);let doneN=0;V.preload(L.id);await Promise.all([book(),Vr.laden()]);fin(false);const VN=Vr.lektion({B,say,ask,acts,pause,tick,analyse,book:D.book,Stop},L);
  const c0=new Chess();B.set(c0.fen(),{side:L.side});say((quiz?'Wiederholung. ':'')+L.title.replace(/\.$/,'')+'. '+L.idea);await choose([['Los geht’s',1,1]]);alive();
- for(const P of parts){const c=new Chess();L.line.slice(0,P.at).forEach(x=>c.move(M(x)));
+ for(const[pi,P]of parts.entries()){const c=new Chess();L.line.slice(0,P.at).forEach(x=>c.move(M(x)));
   if(P.intro){say(P.intro);B.set(c.fen(),{side:L.side});await choose([['Zweite Runde',1,1]]);alive()}
   const wo=P===parts[0]?(L.kind=='main'?'Hauptvariante':'Falle'):`Nebenvariante ${parts.indexOf(P)} von ${parts.length-1}`;
   for(const[i,x]of P.line.entries()){bar(doneN++/total);line(`${wo}, Zug ${Math.ceil((P.at+i+1)/2)} von ${Math.ceil((P.at+P.line.length)/2)}`,c);
-   if(c.turn()!=L.side){await pause(650);const m=c.move(M(x));B.set(c.fen(),{last:m});tick();if(Array.isArray(x))say(`${de(m.san)}. ${x[1]}`);continue}
-   const r=await userMove(c,x,L,quiz);steps++;tips+=r.tips;if(!r.clean){err++;stum.push(r)}}
+   const f0=c.fen();if(c.turn()!=L.side){await pause(650);const m=c.move(M(x));B.set(c.fen(),{last:m});tick();if(Array.isArray(x)&&x[1])say(`${de(m.san)}. ${x[1]}`);VN.zug(pi,P.at+i,f0);continue}
+   VN.warte();const r=await userMove(c,x,L,quiz);VN.zug(pi,P.at+i,f0);steps++;tips+=r.tips;if(!r.clean){err++;stum.push(r)}}
   if(P.end&&P!==parts.at(-1))say(P.end,'good');if(P!==parts.at(-1)){await choose([['Weiter',1,1]]);alive()}}
- bar(1);done('les');
+ bar(1);done('les');Vr.aus();
  // Stolperer sofort noch einmal stellen
  if(stum.length){line('');say(stum.length==1?'Diese Stelle stelle ich dir gleich noch einmal.':'Diese Stellen stelle ich dir gleich noch einmal.');await pause(1200);for(const r of stum){r.again=(await userMove(new Chess(r.fen),r.x,L,true,true)).clean;alive()}}
  const secs=Math.round((Date.now()-t0)/1e3),end=parts.at(-1).end;Ln.lektionFertig(LZ,K,L.id,{fehler:stum.map(r=>Ln.zugId(r.fen,new Chess(r.fen).move(r.x.m).san)),sek:secs});save();const dd=Math.min(...(K.lek.get(L.id)||[]).map(k=>LZ.karten[k.id]?.f??1e9))-Ln.tag(),next=dd<=1?'morgen':`in ${dd} Tagen`;
