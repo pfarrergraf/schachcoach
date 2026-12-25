@@ -14,4 +14,22 @@ for(const L of LESSONS){if(ids.has(L.id)){console.log('DOPPELT',L.id);bad++}ids.
      for(const o in x.ok||{})if(!v[o])e('ok illegal',o);else if(bw-W(v[o][0])>70)(bw-W(v[o][0])>150&&v[o][0]<250?e:hint)('ok schwach',o,v[o][0],'best',b);
      for(const [o,w] of Object.entries(x.w||{})){if(!v[o]){e('w illegal',o);continue}if(b-v[o][0]<25)e('w nicht falsch',o,v[o][0],b);const d=new Chess(c.fen());d.move(o);if(w[1]&&w[1]!=o)for(const s of w[1].split(' '))try{if(d.move(s).san!=s)e('SAN',s)}catch{e('w-Folge illegal',o,s);break}}}}
    try{const r=c.move(M(x));if(r.san!=M(x))e('SAN',M(x),'->',r.san)}catch{e('ILLEGAL',M(x),c.fen());break}}}}
+// Nebenvarianten: v an Lektionsknoten (Fehler) und varianten.json (veraltete Stellung nur Hinweis, sonst Fehler).
+// falle/fehler kosten die Seite, die hineinläuft, mindestens 150 cp; linie höchstens 60 cp schlechter als der beste Zug.
+{const {teile,schluessel,vVon,fp,ARTEN}=await import('../varianten.js'),K4=f=>f.split(' ').slice(0,4).join(' '),cap=v=>Math.max(-2000,Math.min(2000,v)),top=v=>Math.max(...Object.values(v).map(q=>q[0]));
+ const VF=process.env.VF||(process.env.LF?null:'varianten.json'),VJ=VF&&fs.existsSync(VF)?JSON.parse(fs.readFileSync(VF)):null,frei=new Set(Object.keys(VJ?.k||{}));
+ const pruef=(L,fen,x,v,user,e,von)=>{const z=String(v.z||'').split(' ').filter(Boolean),eigen=v.art=='linie'||v.art=='falle';
+  if(!ARTEN.includes(v.art))return e('v Art',v.art,von);if(eigen!=user)return e('v Art passt nicht zum Knoten',v.art,von);if(!z.length)return e('v ohne Züge',von);if(von=='v'&&!String(v.t||'').trim())e('v ohne Text',v.z);
+  if(z[0]==M(x))e('v weicht nicht ab',v.z,von);const d=new Chess(fen);for(const q of z)try{if(d.move(q).san!=q)e('v SAN',q,von)}catch{e('v illegal',v.z,q,von);return}
+  if(user){const b=bk[K4(fen)];if(!b?.[z[0]])return e('v nicht in book.json',z[0],von);const loss=cap(top(b))-cap(b[z[0]][0]);
+   if(v.art=='falle'&&loss<150)e('v falle kostet nur',loss,v.z,von);if(v.art=='linie'&&loss>60)e('v linie schwach',loss,v.z,von)}
+  else if(v.art=='fehler'){const a=new Chess(fen),m=new Chess(fen);a.move(z[0]);m.move(M(x));const ba=bk[K4(a.fen())],bm=bk[K4(m.fen())];
+   if(ba&&bm){const g=cap(top(ba))-cap(top(bm));if(g<150)e('v fehler kostet ihn nur',g,v.z,von)}else if(von=='v')e('v nicht in book.json (npm run precompute)',v.z);else if(v.d<150)e('v fehler d',v.d,v.z,von)}};
+ for(const L of LESSONS){if(only.length&&!only.includes(L.id))continue;const e=(...a)=>{bad++;console.log('FEHLER',L.id,...a)},hint=(...a)=>{warn++;console.log('Hinweis',L.id,...a)};
+  teile(L).forEach((P,k)=>{const c=new Chess();P.nodes.forEach((x,ply)=>{const fen=c.fen(),user=c.turn()==L.side;
+   if(ply>=P.at||!k){for(const v of vVon(x))pruef(L,fen,x,v,user,e,'v');const key=schluessel(L.id,k,ply),j=VJ?.k?.[key];frei.delete(key);
+    if(j){if(j.f!=fp(fen))hint('varianten.json veraltet',key,'(tools/varianten.py neu laufen lassen)');else for(const v of j.v){pruef(L,fen,x,v,user,e,key);
+     if(v.art=='falle'&&!(v.d<=-150)||v.art=='fehler'&&!(v.d>=150)||v.art=='linie'&&!(v.d>=-60))e('varianten.json d passt nicht zur Art',key,v.art,v.d)}}}
+   try{c.move(M(x))}catch{}})})}
+ if(!only.length)for(const k of frei){warn++;console.log('Hinweis varianten.json ohne Lektion',k)}}
 console.log(bad?bad+' Fehler':'alles in Ordnung',warn?'('+warn+' Hinweise)':'',ids.size,'Lektionen');process.exit(bad?1:0)
