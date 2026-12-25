@@ -54,3 +54,15 @@ test('O3.2 Zweispringer, Runde 3...dxe4 4.Sxe4 Sf6 5.De2: ...Sbd7?? Sd6#, richti
 test('O3.2 Zweispringer, Runde 7.e5: nur ...Sfd7, ...Se4 kostet e4, ...Le7 die Figur; dann ...c5',()=>{const L=get('caro-zweispringer'),a=L.alt.find(r=>M(r.line[0])=='e5');assert.ok(a);
  const [c,x]=at(L,a.line,a.at,'Nfd7');assert.match(x.q,/Falle/);assert.ok(swing(c,x,'Ne4')>=1);assert.ok(swing(c,x,'Be7')>=2);
  const h=play(L,a.line,a.at).history();assert.ok(h.includes('c5'));assert.equal(h.at(-1),'Nc6')});
+test('O3.3 London c3 gegen ...Db6: Weiß, London-Gruppe, Db3, nach ...c4 Dc2, ...e5 dxe5, Lf5 Dc1, ein Bauer mehr',()=>{const L=get('london-c3-db6');assert.equal(L.side,'w');assert.equal(L.group,'Londoner System (Weiß)');
+ const c=play(L),h=c.history();assert.deepEqual(h.slice(6,15),['c3','Qb6','Qb3','c4','Qc2','e5','dxe5','Bf5','Qc1']);assert.equal(h.at(-1),'Be2');assert.ok(h.length/2>=11);assert.ok(mat(c,'w')-mat(c,'b')>=1,'Mehrbauer');
+ for(const a of L.alt)play(L,a.line,a.at);assert.deepEqual(L.alt.map(a=>M(a.line[0])),['e6','g5'])});
+test('O3.3 London c3: Fallen für Weiß nach ...c4 (Dd1??, Da4??, Lxc4??) und nach ...Lf5 (Dxf5??) kosten Material',()=>{const L=get('london-c3-db6');
+ const [c1,q2]=at(L,L.line,0,'Qc2');assert.match(q2.q,/Falle/);assert.ok(swing(c1,q2,'Qd1')>=2);assert.ok(swing(c1,q2,'Qa4')>=5);assert.ok(swing(c1,q2,'Bxc4')>=2);
+ const [c2,q1]=at(L,L.line,0,'Qc1');assert.match(q1.q,/Falle/);assert.ok(swing(c2,q1,'Qxf5')>=3,'Turm gegen Läufer')});
+test('O3.3 London gegen 1...Sf6 2...c5 3.e3 Db6: Sc3, nach ...Dxb2 Sb5, ...d6? Tb1 und Sc7+ gewinnt den Turm',()=>{const L=get('london-sf6-db6');assert.equal(L.side,'w');assert.equal(L.kind,'set');assert.equal(L.group,'Londoner System (Weiß)');
+ const c=play(L),h=c.history();assert.deepEqual(h.slice(0,9),['d4','Nf6','Bf4','c5','e3','Qb6','Nc3','Qxb2','Nb5']);assert.equal(h.at(-1),'Nxa8');assert.ok(mat(c,'w')-mat(c,'b')>=3)});
+test('O3.3 London 1...Sf6: Runde 5...Sd5 endet in Zugwiederholung, Runde ...cxd4 mit exd4 (Dxd4? kostet b2)',()=>{const L=get('london-sf6-db6');
+ const r=L.alt.find(a=>M(a.line[0])=='Nd5'),d=new Chess(),k=f=>f.split(' ').slice(0,4).join(' '),seen=[];L.line.slice(0,r.at).forEach(x=>d.move(M(x)));r.line.forEach(x=>{d.move(M(x));seen.push(k(d.fen()))});
+ assert.equal(seen.filter(f=>f==seen.at(-1)).length,2,'Stellung nach Tb1 zweimal');
+ const x=L.alt.find(a=>M(a.line[0])=='cxd4');assert.ok(x);const [,e]=at(L,x.line,x.at,'exd4');assert.match(e.w.Qxd4[1],/^Qxb2 Rb1/)});
