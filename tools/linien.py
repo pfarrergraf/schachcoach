@@ -46,13 +46,19 @@ SYSTEME = [
   dict(id='london', name='Londoner System', seite='w', gruppe='Londoner System (Weiß)', vor='d4',
        lek='london-main london-sc6 london-b2 london-kid london-queen-trap london-trap london-modern london-greek london-raid',
        praef='Bf4 e3 Nf3 c3 Nbd2 Bd3 Bg3 h3 O-O Ne5 Qb3',
-       pflicht=['d5 Bf4 c5 e3 Nc6 c3 Qb6 Qb3 c4', 'd5 Bf4 Nf6 e3 c5 c3 Qb6 Qb3 c4', 'd5 Bf4 c5 e3 Qb6', 'd5 Bf4 Nf6 e3 c5 Nf3 Qb6']),
+       erste=['d5', 'Nf6'],
+       pflicht=['d5 Bf4 c5 e3 Nc6 c3 Qb6 Qb3 c4', 'd5 Bf4 c5 e3 Qb6', 'Nf6 Bf4 d5 e3 c5 Nf3 Qb6']),
   dict(id='ital', name='Italienisch', seite='w', gruppe='Italienisch und Evans-Gambit (Weiß)', vor='e4 e5 Nf3 Nc6 Bc4',
        lek='ital-main ital-d3-main greco fried-liver two-knights-d4-main max-lange-trap blackburne evans-main evans-declined',
        praef='c3 d3 O-O Re1 h3 Nbd2 a4 Bb3'),
   dict(id='carovor', name='Caro-Kann: Vorstoß 3.e5', seite='b', gruppe='Caro-Kann (Schwarz)', vor='e4 c6 d4 d5 e5 Bf5',
        lek='caro-vorstoss-schwarz', praef='e6 c5 Ne7 Nd7 Qb6 Bg6',
        pflicht=['Nf3 e6 Be2', 'Nc3 e6 g4', 'h4', 'Be3']),
+  dict(id='slaw', name='Slawisch', seite='b', gruppe='Slawisch (Schwarz)', vor='d4 d5 c4 c6',
+       lek='slav-main slav-trap-c4', praef='Nf6 dxc4 Bf5 e6 Nbd7 Bb4', pflicht=['cxd5']),
+  dict(id='bdrachen', name='Beschleunigter Drache', seite='b', gruppe='Sizilianisch: Beschleunigter Drache (Schwarz)', vor='e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6',
+       lek='sizi-bdrachen-main sizi-bdrachen-maroczy sizi-bdrachen-db6', praef='Bg7 Nf6 O-O d6',
+       haupt='c4', pflicht=['Nxc6', 'Nc3 Bg7 Be3 Nf6 Bc4']),
   dict(id='caroabt', name='Caro-Kann: Abtausch und Panov', seite='b', gruppe='Caro-Kann (Schwarz)', vor='e4 c6 d4 d5 exd5 cxd5',
        lek='caro-abtausch', praef='Nc6 Nf6 Bg4 e6 Qd7', pflicht=['c4', 'Bd3'], n=6),
   dict(id='carokl', name='Caro-Kann: Klassisch 3.Sc3', seite='b', gruppe='Caro-Kann (Schwarz)', vor='e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5',
@@ -61,11 +67,6 @@ SYSTEME = [
        lek='', praef='Bg4 dxe4 Nf6 e6 Nbd7', n=3),
   dict(id='carofant', name='Caro-Kann: Fantasy 3.f3', seite='b', gruppe='Caro-Kann (Schwarz)', vor='e4 c6 d4 d5 f3',
        lek='', praef='dxe4 e5 exd4 Nf6 Bd6', n=3),
-  dict(id='slaw', name='Slawisch', seite='b', gruppe='Slawisch (Schwarz)', vor='d4 d5 c4 c6',
-       lek='slav-main slav-trap-c4', praef='Nf6 dxc4 Bf5 e6 Nbd7 Bb4', pflicht=['cxd5']),
-  dict(id='bdrachen', name='Beschleunigter Drache', seite='b', gruppe='Sizilianisch: Beschleunigter Drache (Schwarz)', vor='e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6',
-       lek='sizi-bdrachen-main sizi-bdrachen-maroczy sizi-bdrachen-db6', praef='Bg7 Nf6 O-O d6',
-       haupt='c4', pflicht=['Nxc6', 'Nc3 Bg7 Be3 Nf6 Bc4']),
   dict(id='alapin', name='Gegen Alapin (2.c3)', seite='b', gruppe='Sizilianisch: gegen Nebenvarianten (Schwarz)', vor='e4 c5 c3',
        lek='sizi-schwarz-alapin', praef='Nf6 d5 Nc6', n=5),
   dict(id='grandprix', name='Gegen den Grand-Prix-Angriff', seite='b', gruppe='Sizilianisch: gegen Nebenvarianten (Schwarz)', vor='e4 c5 Nc3 Nc6 f4',
@@ -331,6 +332,7 @@ class Baum:
                 if not opt: continue
                 for s, a, qq, cp in opt:
                     if s == L['z'][i] or a < MIN_ANTEIL: continue
+                    if i == len(self.vor) and self.s.get('erste') and s not in self.s['erste']: continue
                     p = L['reach'][i] * a
                     cnt += 1
                     heapq.heappush(heap, (-p, cnt, L, i, s, qq, a, cp, opt))
@@ -356,16 +358,22 @@ class Baum:
             return V
         # Pflichtvarianten (z. B. Maróczy im Beschleunigten Drachen): erste Abzweigung des Gegners nach dem Vorspann
         for r, pf in enumerate(self.s.get('pflicht', [])):
-            n0 = len(self.vor); t = pf.split(); j = 0
-            while j < len(t) and n0 + j < len(haupt['z']) and haupt['z'][n0 + j] == t[j]: j += 1
+            n0 = len(self.vor); t = pf.split()
+            # Elternlinie = die schon vorhandene Linie mit dem längsten gemeinsamen Anfang
+            best = None
+            for P in linien:
+                j = 0
+                while j < len(t) and n0 + j < len(P['z']) and P['z'][n0 + j] == t[j]: j += 1
+                if best is None or j > best[0]: best = (j, P)
+            j, P = best
             if j >= len(t): continue
             i = n0 + j
             if (i % 2 == 0) == (self.seite == 'w'):
                 print('  Pflichtvariante beginnt mit eigenem Zug, übersprungen:', pf); continue
-            opt = haupt['opts'][i] or []; m = t[j]
+            opt = P['opts'][i] or []; m = t[j]
             e = next((o for o in opt if o[0] == m), None) or (m, 0.01, 'H', None)
             zw = {i + 1 + k: x for k, x in enumerate(t[j + 1:])}
-            V = abzweigen(haupt, i, e[0], e[2], e[1], e[3], opt, haupt['reach'][i] * e[1], zw)
+            V = abzweigen(P, i, e[0], e[2], e[1], e[3], opt, P['reach'][i] * e[1], zw)
             if V: V['pf'] = r + 1
         while heap and len(linien) < n + 1:
             negp, _, P, i, s, qq, a, cp, opt = heapq.heappop(heap)
@@ -465,20 +473,8 @@ def bauen(ids, tiefe, nvar, teil=False, threads=8):
         for L in linien:
             if L['von'] is not None:
                 P = L['von']['o']; P.setdefault('az', []).append([L['ab'], L['z'][L['ab']], L['o']['id']])
-        # Etappenfragen: aus der Fragenliste, sonst von der Elternlinie geerbt, wenn der Marker im gemeinsamen Vorlauf liegt
-        for L in linien:
-            o = L['o']; f = {}
-            for zug in range(ETAPPE, MAXPLY // 2 + 1, ETAPPE):
-                if len(L['z']) < 2 * zug: continue
-                k = f"{o['id']}@{zug}"
-                if k in F: f[str(zug)] = F[k]
-                elif L['von'] is not None and 2 * zug <= L['ab'] and str(zug) in L['von']['o'].get('f', {}):
-                    f[str(zug)] = L['von']['o']['f'][str(zug)]
-            if f: o['f'] = f
-            ka = f"{o['id']}@a"
-            if L['von'] is not None and ka in F:
-                o['fa'] = dict(F[ka], z=(L['ab'] + 1) // 2 + 1)
         res = [L['o'] for L in linien]
+        fragen_setzen(res, F)
         out['systeme'].append(dict(id=sd['id'], name=sd['name'], seite=sd['seite'], gruppe=sd['gruppe'], vor=sd['vor'], linien=res))
         allstat[sd['id']] = T.stat
         print(f"{sd['id']}: {len(res)} Linien, {time.time()-t0:.0f}s, SF neu {sf.neu}, Ersetzungen {T.ersetzt}, {T.stat}", flush=True)
@@ -489,6 +485,32 @@ def bauen(ids, tiefe, nvar, teil=False, threads=8):
     if teil: return
     schreibe(out['sf'], out['systeme'])
 
+def fragen_setzen(res, F):
+    """Etappenfragen aus der Fragenliste, sonst von der Elternlinie geerbt, wenn der Marker im gemeinsamen Vorlauf liegt;
+    Abzweigfrage <linie>@a an Varianten. res = Linien eines Systems (Elternlinien stehen vor ihren Varianten)."""
+    by = {o['id']: o for o in res}
+    for o in res:
+        o.pop('f', None); o.pop('fa', None)
+        n = len(o['z'].split()); P = by.get(o.get('von')); f = {}
+        for zug in range(ETAPPE, MAXPLY // 2 + 1, ETAPPE):
+            if n < 2 * zug: continue
+            k = f"{o['id']}@{zug}"
+            if k in F: f[str(zug)] = F[k]
+            elif P is not None and 2 * zug <= o['ab'] and str(zug) in P.get('f', {}):
+                f[str(zug)] = P['f'][str(zug)]
+        if f: o['f'] = f
+        ka = f"{o['id']}@a"
+        if P is not None and ka in F:
+            o['fa'] = dict(F[ka], z=(o['ab'] + 1) // 2 + 1)
+
+def fragen():
+    """Warum-Fragen aus tools/linien-fragen.json neu in linien.json eintragen (ohne Stockfish, Linien bleiben unverändert)."""
+    p = os.path.join(ROOT, 'linien.json')
+    d = json.load(open(p, encoding='utf-8'))
+    F = json.load(open(os.path.join(ROOT, 'tools', 'linien-fragen.json'), encoding='utf-8'))
+    for sy in d['systeme']: fragen_setzen(sy['linien'], F)
+    schreibe(d['sf'], d['systeme'])
+
 def schreibe(sf, systeme):
     p = os.path.join(ROOT, 'linien.json')
     with open(p, 'w', encoding='utf-8') as fh:
@@ -498,7 +520,14 @@ def schreibe(sf, systeme):
     print('geschrieben', p, os.path.getsize(p), 'Bytes')
 
 def zusammen(tiefe):
-    sy = [json.load(open(os.path.join(ROOT, '.cache', f"linien-teil-{sd['id']}.json"), encoding='utf-8')) for sd in SYSTEME]
+    sy = []
+    for sd in SYSTEME:
+        f = os.path.join(ROOT, '.cache', f"linien-teil-{sd['id']}.json")
+        if os.path.exists(f): sy.append(json.load(open(f, encoding='utf-8')))
+        else: print('fehlt noch:', sd['id'])
+    fr = os.path.join(ROOT, 'tools', 'linien-fragen.json')
+    F = json.load(open(fr, encoding='utf-8')) if os.path.exists(fr) else {}
+    for s in sy: fragen_setzen(s['linien'], F)
     schreibe(dict(tiefe=tiefe, maxVerlust=MAXV, schwach=SCHWACH), sy)
 
 def zeige(lid):
@@ -527,10 +556,10 @@ def bericht():
         for l in L:
             print('   ', l['id'], l['n'], '|', l.get('lab', ''), '| p=%.3f' % l['p'], 'th=%d' % l['th'], 'e=%d' % l['e'], 'f=%s' % ','.join(l.get('f', {})))
 
-def bedarf(sid):
+def bedarf(sid, datei=None):
     """Welche Warum-Fragen fehlen noch? Schlüssel <linie>@<zug> (Etappe 5/10/15/20) und <linie>@a (Abzweigpunkt), je nur einmal (Varianten erben aus dem Vorlauf)."""
     d = json.load(open(os.path.join(ROOT, 'linien.json'), encoding='utf-8'))
-    fr = os.path.join(ROOT, 'tools', 'linien-fragen.json')
+    fr = datei or os.path.join(ROOT, 'tools', 'linien-fragen.json')
     F = json.load(open(fr, encoding='utf-8')) if os.path.exists(fr) else {}
     for sy in d['systeme']:
         if sid and sy['id'] != sid: continue
@@ -564,11 +593,13 @@ if __name__ == '__main__':
             elif a[i] == '--teil': teil = True; i += 1
             else: ids.append(a[i]); i += 1
         bauen(ids, tiefe, nvar, teil, threads)
+    elif a[0] == 'fragen':
+        fragen()
     elif a[0] == 'zusammen':
         zusammen(int(a[1]) if len(a) > 1 else 18)
     elif a[0] == 'zeige':
         zeige(a[1])
     elif a[0] == 'bedarf':
-        bedarf(a[1] if len(a) > 1 else None)
+        bedarf(a[1] if len(a) > 1 else None, a[2] if len(a) > 2 else None)
     else:
         print(__doc__)
