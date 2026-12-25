@@ -18,3 +18,11 @@ Regeln
 - Hauptvarianten 8 bis 14 Züge tief, wenn die Theorie es hergibt, mit Plan für das Mittelspiel in `end`.
 - Kurze Sätze, keine Floskeln, keine Gedankenstriche, echte Umlaute.
 - Prüfen mit `tools/paket.sh <name>`. "SCHWACH" nur stehen lassen, wenn es ein bewusstes Gambit ist, und dann im Text benennen.
+
+Nebenvarianten und Fallen (`v`)
+Wie im Schachbuch: an einem Knoten erwähnen, was bei einem anderen Zug passiert wäre. Die App zeigt sie als Chips unter dem Brett („Nebenvarianten“), spielt sie animiert vor und kehrt danach exakt zur Lektion zurück. Wichtige Varianten bekommen nach dem Zug einen Satz („Andere Linie: …, wir spielen aber …“, „Achtung: Nach …? gerätst du in eine Falle.“).
+- Schülerzug: `{m:"O-O", …, v:[{z:"a4 a6 O-O", art:"linie", t:"…"}]}`. Gegnerzug: `["Qg6","Kommentar",{v:[{z:"Nxe5 Re1 Ne7 Rxe5", art:"fehler", t:"…"}]}]` (Kommentar darf `""` sein, dann sagt die App nichts).
+- `z`: SAN-Folge ab der Stellung VOR dem Knotenzug; der erste Zug ist die Abweichung (nicht der Lektionszug), danach 3 bis 7 Halbzüge Fortsetzung.
+- `art`: am Schülerzug `linie` (gleichwertiger anderer Zug, höchstens 60 cp schlechter als der beste) oder `falle` (verlockender Fehlzug, kostet mindestens 150 cp); am Gegnerzug `gegner` (anderer Gegnerzug) oder `fehler` (Gegnerfehler, kostet ihn mindestens 150 cp). `t` ist Pflicht, deutsche Notation mit Zugnummern (9…Sxe5, 10.Te1).
+- Prüfung: `npm run precompute` (rechnet bei `fehler` die Stellung nach seinem Zug), dann `npm run check` (Legalität, Art passend zum Knoten, Bewertung).
+- Automatische Varianten stehen in `varianten.json` (Schlüssel `<id>:<Halbzug>`, Nebenrunden `<id>~<k>:<Halbzug>`, Halbzug gezählt ab der Grundstellung; je Schlüssel `f` = Fingerabdruck der Stellung und `v` = Einträge mit `d`, `e`, `p`, `g`, `w`, `q`). Neu erzeugen nach Lektionsänderungen (in WSL2): `uv run --no-project --with chess python tools/varianten.py`. Veraltete Einträge meldet `check` als Hinweis, die App blendet sie aus. Handgeschriebene `v` gehen den automatischen vor.
