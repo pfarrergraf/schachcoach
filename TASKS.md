@@ -136,3 +136,9 @@ Jeder Strang läuft auf einem eigenen Branch/Worktree unter `.worktrees/<kennung
 - [x] R1 Stand c17c5c1 gemergt, Tests grün, Browser-Test (25.12. nachts); Rest folgt mit K2, B1, T1
 - [x] R2 Push c17c5c1 mit Benjamins Ja, Live-Seite geprüft (25.12.); nächster Push nach K2, B1, T1
 - [ ] R3 Echtes iPhone: Laden, Ton, Cache, Lichess-Anmeldung, Profil-Import
+
+### V1 – Nebenvarianten und Fallen wie im Schachbuch (Benjamin 25.12.)
+- [ ] V1.1 Format `v` an Lektionsknoten, Prüfung in `check.mjs`, Doku in `lessons/ANLEITUNG.md`
+- [ ] V1.2 `varianten.json` automatisch aus Statistik, Großmeistern, Repertoire-Notizen und Stockfish (Repertoire-Gruppen vollständig)
+- [ ] V1.3 Chips „Nebenvarianten“ mit Animation und Rückkehr, Buch-Sätze („Andere Linie: …, wir spielen aber …“), „Was wäre wenn?“ (läuft, Branch `v1`)
+- [ ] V1.4 Danach in den Spuren: handgeschriebene `v`-Einträge für die wichtigsten Stellen der Repertoire-Lektionen
