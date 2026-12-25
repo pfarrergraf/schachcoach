@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Chess} from '../chess.js';import {LESSONS} from '../lessons.js';
+import fs from 'node:fs';
 // Spur O3: Benjamins echtes Repertoire (Caro-Kann, London gegen ...Db6, Slawisch).
 const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;
 const play=(L,line=L.line,at=0)=>{const c=new Chess();L.line.slice(0,at).forEach(x=>c.move(M(x)));line.forEach(x=>c.move(M(x)));return c};
@@ -41,3 +42,15 @@ test('O3.2 Panow, Runde 5...Sc6 6.Sf3 Lg4: erst ...Lxf3, dann ...e6; nach Dc6+ .
  const d=play(L,a.line,a.at);assert.equal(d.history().at(-1),'Qxd5');assert.equal(mat(d,'w'),mat(d,'b'),'Material ausgeglichen');
  const [c1,x]=at(L,a.line,a.at,'Bxf3');assert.match(x.q,/Falle/);assert.ok(swing(c1,x,'e6')>=1,'...e6 kostet b7');
  const [c2,k]=at(L,a.line,a.at,'Ke7');assert.match(k.q,/Falle/);assert.ok(swing(c2,k,'Qd7')>=3,'...Dd7 kostet den Turm')});
+test('O3.2 Klassisch 4...Lf5 6.h4: ...h6 ist Pflicht, ...Sd7/...Sf6/...e6 lassen den Läufer nach h5 ohne Rückzug',()=>{const L=get('caro-main'),B=JSON.parse(fs.readFileSync(new URL('../book.json',import.meta.url)));
+ const [c,h6]=at(L,L.line,0,'h6');assert.match(h6.q,/Falle/);const v=B[c.fen().split(' ').slice(0,4).join(' ')];
+ for(const k of ['Nd7','Nf6','e6']){assert.match(h6.w[k][1],/^h5 B/);assert.ok(v.h6[0]-v[k][0]>=100,k+' mindestens eine Bauerneinheit schlechter');const d=new Chess(c.fen());d.move(k);h6.w[k][1].split(' ').forEach(m=>d.move(m))}});
+test('O3.2 Zweispringer 2.Sc3 d5 3.Sf3: Schwarz, ...Lg4, auf h3 ...Lxf3, ...e6, ...Sf6; Runde ...Lh5 mit Falle ...Sf6? Sxc6',()=>{const L=get('caro-zweispringer');assert.equal(L.side,'b');assert.equal(L.group,'Caro-Kann (Schwarz)');
+ const h=play(L).history();assert.deepEqual(h.slice(2,12),['Nc3','d5','Nf3','Bg4','h3','Bxf3','Qxf3','e6','d4','Nf6']);assert.equal(h.at(-1),'Be7');assert.ok(h.length/2>=10);
+ const a=L.alt.find(r=>M(r.line[0])=='Bh5');assert.ok(a);assert.deepEqual(play(L,a.line,a.at).history().slice(6,16),['h3','Bh5','exd5','cxd5','Bb5+','Nc6','g4','Bg6','Ne5','Rc8']);
+ const [c,x]=at(L,a.line,a.at,'Rc8');assert.match(x.q,/Falle/);assert.ok(swing(c,x,'Nf6')>=2,'...Sf6? kostet die Qualität')});
+test('O3.2 Zweispringer, Runde 3...dxe4 4.Sxe4 Sf6 5.De2: ...Sbd7?? Sd6#, richtig ...Sxe4',()=>{const L=get('caro-zweispringer'),a=L.alt.find(r=>M(r.line[0])=='dxe4');assert.ok(a);
+ const [c,x]=at(L,a.line,a.at,'Nxe4');assert.match(x.q,/Falle/);const d=new Chess(c.fen());d.move('Nbd7');d.move(x.w.Nbd7[1]);assert.ok(d.isCheckmate(),'Sd6 ist matt');play(L,a.line,a.at)});
+test('O3.2 Zweispringer, Runde 7.e5: nur ...Sfd7, ...Se4 kostet e4, ...Le7 die Figur; dann ...c5',()=>{const L=get('caro-zweispringer'),a=L.alt.find(r=>M(r.line[0])=='e5');assert.ok(a);
+ const [c,x]=at(L,a.line,a.at,'Nfd7');assert.match(x.q,/Falle/);assert.ok(swing(c,x,'Ne4')>=1);assert.ok(swing(c,x,'Be7')>=2);
+ const h=play(L,a.line,a.at).history();assert.ok(h.includes('c5'));assert.equal(h.at(-1),'Nc6')});
