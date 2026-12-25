@@ -276,6 +276,7 @@ def bauen(tiefe, prozesse):
             for f in fal[:2]:
                 m = f['z'][0]
                 if len(f['z']) < 2: continue
+                if not f.get('q') and v[m][0] > 50: continue   # automatisch nur, wenn der Vorteil wirklich weg ist (x1: sonst keine Falle)
                 e = dict(z=' '.join(f['z']), art='falle', d=-min(2000, loss(m)), e=max(-2000, min(2000, v[m][0])))
                 if f.get('t'): e['t'] = f['t']; e['q'] = f['q']
                 if h.get(m): e['p'] = rnd(h[m])
@@ -309,7 +310,7 @@ def bauen(tiefe, prozesse):
                 b2 = b.copy(); b2.push_san(m)
                 if b2.is_game_over(): continue
                 e_alt, pv = ev_student(b2)
-                d = max(-2000, min(2000, e_alt)) - max(-2000, min(2000, e_main)); art = 'fehler' if d >= FALLE else 'gegner'
+                d = max(-2000, min(2000, e_alt)) - max(-2000, min(2000, e_main)); art = 'fehler' if d >= FALLE and e_alt >= 100 else 'gegner'
                 t = q = None; z = None
                 trap = next((t_ for t_ in TR.get(fen4(b), []) if t_['bad'] == m), None)
                 if no.get('fz') and no['fz'][0] == m and no.get('f'):
@@ -329,11 +330,9 @@ def bauen(tiefe, prozesse):
                     nd2 = IDX[J_side].get(fen4(b2)) or {}
                     g = next((g for g in nd.get('g', []) if g['m'] == m and g.get('h') and 'Fortsetzung' not in g['h'] and 'Bauerneinheiten' not in g['h']), None)
                     if g: t, q = g['h'], 'notiz'
-                    elif (nd2.get('no') or {}).get('p'): t, q = nd2['no']['p'], 'plan'
                 for k2, P2 in enumerate(L['parts'][1:], 1):
                     if P2['at'] == J['j'] and P2['nodes'][J['j']]['m'] == m and J['k'] == 0:
-                        intro = RUNDE.sub('', P2.get('intro', '')).strip()
-                        t, q = (intro + ' ' if intro else '') + f'Diese Linie übst du in Runde {k2 + 1} dieser Lektion.', 'runde'
+                        t, q = f'Diese Linie übst du in Runde {k2 + 1} dieser Lektion.', 'runde'
                 if len(z) < 2: continue
                 e = dict(z=' '.join(z), art=art, d=d, e=max(-2000, min(2000, e_alt)))
                 if t: e['t'] = t; e['q'] = q
@@ -342,8 +341,32 @@ def bauen(tiefe, prozesse):
                 if (art == 'fehler' and (h.get(m, 0) >= MIN_GEGNER or q in ('notiz', 'trap'))) or (art == 'gegner' and h.get(m, 0) >= 0.3): e['w'] = 1
                 res.append(e)
         if res:
-            out[J['key']] = dict(f=fp(fen4(b)), v=res)
+            out[J['key']] = dict(f=fp(fen4(b)), v=res, _fen=b.fen())
             for e in res: zahl[e['art']] += 1
+    # Folgen von Fallen und Fehlern nicht mitten im Abtausch enden lassen: schlägt der beste nächste Zug, anhängen (bis 8 Halbzüge)
+    for _ in range(3):
+        ends = []
+        for o in out.values():
+            for e in o['v']:
+                if e['art'] in ('falle', 'fehler') and e.get('q') not in ('notiz', 'lek') and len(e['z'].split()) < 8:
+                    e['_b'] = chess.Board(o['_fen']) if '_fen' in o else None
+        # Stellung am Ende jeder Folge
+        for k_, o in out.items():
+            for e in o['v']:
+                if e.pop('_b', None) is not None:
+                    bb = chess.Board(o['_fen'])
+                    for s_ in e['z'].split(): bb.push_san(s_)
+                    if not bb.is_game_over(): ends.append((e, bb))
+        motor.alle([bb.fen() for _, bb in ends])
+        neu = 0
+        for e, bb in ends:
+            r = motor[bb.fen()]
+            if r and r[1]:
+                mv = chess.Move.from_uci(r[1][0])
+                if mv in bb.legal_moves and bb.is_capture(mv):
+                    e['z'] += ' ' + bb.san(mv); neu += 1
+        if not neu: break
+    for o in out.values(): o.pop('_fen', None)
     motor.ende()
     # eine Zeile je Stellung, damit Git-Diffs und Merges lesbar bleiben
     j = lambda o: json.dumps(o, ensure_ascii=False, separators=(',', ':'))

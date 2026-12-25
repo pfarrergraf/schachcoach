@@ -30,7 +30,7 @@ export const LESSONS = [
  {m:"O-O",q:"Musst du d4 sofort zurückholen? Was ist wichtiger?",h:"Bring deinen König mit der Rochade in Sicherheit.",t:"Entwicklung vor Material, das ist der Geist des Gambits.",ok:{"Qb3":"Auch stark: direkt gegen f7."}},
  ["dxc3","Er nimmt den dritten Bauern und lässt dir Angriffschancen."],
  {m:"Qb3",q:"Wie greifen Dame und Läufer gemeinsam f7 an?",h:"Dame und Läufer gemeinsam gegen f7.",t:"Doppelter Angriff auf f7."},"Qf6",
- {m:"e5",q:"Seine Dame verteidigt f7. Wie vertreibst du sie mit Tempo?",h:"Bauer vor.",t:"Er darf nicht nehmen: Nach ...Sxe5 folgt Te1 mit Fesselung."},["Qg6","",{v:[{z:"Nxe5 Re1 Ne7 Rxe5",art:"fehler",t:"Der Springer auf e5 steht gefesselt vor seinem König. Nach 10.Te1 kann er ihn nicht mehr retten, und du gewinnst eine Figur."}]}],
+ {m:"e5",q:"Seine Dame verteidigt f7. Wie vertreibst du sie mit Tempo?",h:"Bauer vor.",t:"Er darf nicht nehmen: Nach ...Sxe5 folgt Te1 mit Fesselung."},["Qg6","",{v:[{z:"Nxe5 Re1 Ne7 Rxe5",art:"fehler",t:"10.Te1 fesselt den Springer e5 an seinen König. Te1 und Sf3 greifen ihn an, nur die Dame deckt ihn. Nach 10…Se7 gewinnt 11.Txe5 die Figur, denn auf 11…Dxe5 folgt 12.Sxe5."}]}],
  {m:"Nxc3",q:"Alle Figuren ins Spiel.",h:"Der Springer nimmt.",t:"Du hast zwei Bauern weniger, aber fast alle Figuren im Angriff."}],
  end:"Dein Fahrplan: La3 nimmt ihm die Rochade, dann Türme nach d1 und e1. Zögere nicht, Tempo zählt mehr als Bauern.",
  alt:[{at:9,intro:"Zweite Runde. Sein Läufer geht nicht nach a5, sondern zurück nach c5. Das ist der häufigste Rückzug.",

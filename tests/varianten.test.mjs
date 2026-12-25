@@ -17,8 +17,9 @@ test('Texte je Art: Chip, Buch-Satz, Coach-Text',()=>{
  const s=new Chess();for(const m of ['e4','e5','Nf3','Nc6','Bc4','Bc5'])s.move(m);
  const l=texte({z:'c3 Nf6 d3',art:'linie',d:0},s.fen(),'b4');assert.equal(l.chip,'4.c3 – andere Linie');assert.equal(l.satz,'Andere Linie: 4.c3 …, wir spielen aber 4.b4.');assert.equal(l.lang,'Andere Linie: 4.c3 Sf6 5.d3. Wir spielen aber 4.b4.');
  const b=new Chess();for(const m of ['e4','e5','Nf3','Nc6','Bc4','Nd4'])b.move(m);
- const t=texte({z:'Nxe5 Qg5 Nxf7 Qxg2',art:'falle',d:-300,e:-250},b.fen(),'Nxd4');assert.equal(t.chip,'Falle für dich: 4.Sxe5?');assert.match(t.lang,/^Spielst du 4\.Sxe5\?, folgt 4…Dg5 5\.Sxf7 Dxg2\..*etwa 3,0 Bauerneinheiten\.$/);
- for(const x of [f,g,l,t])assert.ok(!/undefined|NaN|null/.test(x.chip+x.satz+x.lang),x.lang)});
+ const t=texte({z:'Nxe5 Qg5 Nxf7 Qxg2',art:'falle',d:-300,e:-250},b.fen(),'Nxd4');assert.equal(t.chip,'Falle für dich: 4.Sxe5?');assert.match(t.lang,/^Spielst du 4\.Sxe5\?, folgt 4…Dg5 5\.Sxf7 Dxg2\. Die Widerlegung ist 4…Dg5\. Danach stehst du klar schlechter\.$/);
+ const u=texte({z:'Nxe5 Qg5',art:'falle',d:-200,e:20},b.fen(),'Nxd4');assert.equal(u.chip,'Fehler: 4.Sxe5?');assert.match(u.lang,/Dein Vorteil ist damit weg\.$/);
+ for(const x of [f,g,l,t,u])assert.ok(!/undefined|NaN|null/.test(x.chip+x.satz+x.lang),x.lang)});
 
 test('Handgeschriebene Varianten zuerst, keine Dopplung, wichtigster Satz',()=>{
  assert.deepEqual(vVon(['Qg6','',{v:[{z:'a'}]}]),[{z:'a'}]);assert.deepEqual(vVon({m:'e4',v:[{z:'b'}]}),[{z:'b'}]);assert.deepEqual(vVon('e5'),[]);

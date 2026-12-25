@@ -28,21 +28,22 @@ const bauern=cp=>(Math.round(Math.abs(cp)/10)/10).toLocaleString('de',{minimumFr
 // Feste Standardsätze für Varianten ohne Text aus den Daten
 const STD={
  gleich:h=>`Das ist ungefähr so stark wie ${h}.`,besser:h=>`Das ist für dich etwas besser als ${h}.`,schlechter:h=>`Das ist für ihn etwas besser als ${h}.`,
- klar:'Danach stehst du klar besser.',matt:'Das führt zum Matt.',mattDu:'Am Ende bist du matt.',mattEr:'Am Ende ist er matt.',kostet:cp=>`Das kostet dich etwa ${bauern(cp)} Bauerneinheiten.`,gm:'Großmeister spielen das oft.'};
+ klar:'Danach stehst du klar besser.',besser2:'Danach stehst du besser.',klarDu:'Danach stehst du klar schlechter.',schlechterDu:'Danach stehst du schlechter.',weg:'Dein Vorteil ist damit weg.',
+ schwaecher:cp=>`Das ist etwa ${bauern(cp)} Bauerneinheiten schwächer als der beste Zug.`,widerlegung:x=>`Die Widerlegung ist ${x}.`,strafe:x=>`Die Bestrafung ist ${x}.`,matt:'Das führt zum Matt.',mattDu:'Am Ende bist du matt.',mattEr:'Am Ende ist er matt.',gm:'Großmeister spielen das oft.'};
 // -> {chip, satz (ein Satz wie im Buch), lang (Coach-Text zur Animation)}. haupt = Lektionszug an dieser Stelle.
 export function texte(v,fen,haupt){const z=v.z.split(' '),a=z[0],A=nr(fen,a),H=haupt?nr(fen,haupt):'',c=new Chess(fen),m=c.move(a),nach=c.fen(),rest=z.length>1?zeile(nach,z.slice(1)):'';
- const ucis=()=>{const d=new Chess(nach);return z.slice(1).map(s=>d.move(s).lan)},t=v.t?v.t.trim().replace(/([^.!?])$/,'$1.'):'';let chip,satz,lang;
+ const t0=v.t?v.t.trim().replace(/([^.!?])$/,'$1.'):'',rd=v.q=='runde'?t0:'',t=rd?'':t0;let chip,satz,lang;   // runde: Hinweis auf die Nebenrunde kommt zusätzlich ans Ende
  if(v.art=='linie'){chip=`${A} – andere Linie`;satz=`Andere Linie: ${A} …, wir spielen aber ${H}.`;
   lang=[`Andere Linie: ${zeile(fen,z)}.`,t,/hier üben wir|hier zuerst|wir spielen|in dieser lektion/i.test(t)?'':`Wir spielen aber ${H}.`]}
- else if(v.art=='falle'){chip=`Falle für dich: ${A}?`;satz=`Achtung: Nach ${A}? gerätst du in eine Falle.`;
-  const mt=z.at(-1).endsWith('#'),g=!t&&!mt&&rest&&v.e!=null?gn(nach,ucis(),-v.e).text:'';
-  lang=[rest?`Spielst du ${A}?, folgt ${rest}.`:`${A}? ist ein Fehler.`,t||(g?`Darauf kommt: ${g}.`:''),mt?STD.mattDu:v.d!=null?STD.kostet(v.d):'']}
+ else if(v.art=='falle'){const echt=v.e==null||v.e<=-100;chip=echt?`Falle für dich: ${A}?`:`Fehler: ${A}?`;satz=echt?`Achtung: Nach ${A}? gerätst du in eine Falle.`:`Achtung: ${A}? wäre hier ein Fehler.`;
+  const mt=z.at(-1).endsWith('#'),e=v.e,best=e!=null&&v.d!=null?e-v.d:null;
+  lang=[rest?`Spielst du ${A}?, folgt ${rest}.`:`${A}? ist ein Fehler.`,t||(z[1]?STD.widerlegung(nr(nach,z[1])):''),mt?STD.mattDu:e==null?'':e<=-150?STD.klarDu:e<-50?STD.schlechterDu:best>=100?STD.weg:v.d!=null?STD.schwaecher(v.d):'']}
  else if(v.art=='fehler'){chip=`Falle für ihn: ${A}?`;satz=`Spielt er hier ${A}?, gerät er in eine Falle.`;
-  const mt=z.at(-1).endsWith('#'),g=!t&&!mt&&rest&&v.e!=null?gn(nach,ucis(),v.e).text:'';
-  lang=[rest?`Spielt er ${A}?, folgt ${rest}.`:`${A}? ist ein Fehler.`,t||(g?`Darauf kommt: ${g}.`:''),mt?STD.mattEr:!t&&v.e>=150?STD.klar:'']}
+  const mt=z.at(-1).endsWith('#');
+  lang=[rest?`Spielt er ${A}?, folgt ${rest}.`:`${A}? ist ein Fehler.`,t||(z[1]?STD.strafe(nr(nach,z[1])):''),mt?STD.mattEr:t?'':v.e>=150?STD.klar:v.e>=100?STD.besser2:'']}
  else{chip=`Wenn er ${A} spielt`;satz=`Häufig ist hier auch ${A}.`;
   lang=[rest?`Spielt er ${A}, geht es weiter mit ${rest}.`:`Er kann auch ${A} spielen.`,v.d==null||!H?'':v.d>=50?STD.besser(H):v.d<=-50?STD.schlechter(H):STD.gleich(H),t,(v.g||0)>=.3&&(v.p||0)<.08?STD.gm:'']}
- return{chip,satz,lang:lang.filter(Boolean).join(' '),zuege:z,erster:m}}
+ return{chip,satz,lang:[...lang,rd].filter(Boolean).join(' '),zuege:z,erster:m}}
 // Varianten eines Knotens: handgeschriebene zuerst, dann automatische (ohne Dopplungen beim ersten Zug)
 export function liste(x,auto){const o=[],seen=new Set;for(const v of [...vVon(x),...(auto||[])]){const a=v.z.split(' ')[0];if(seen.has(a))continue;seen.add(a);o.push(v)}return o}
 // Welcher Satz nach dem Zug? Fallen vor anderen Linien, nur wichtige (w) oder handgeschriebene (ohne d)
