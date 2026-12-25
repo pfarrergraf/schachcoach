@@ -63,11 +63,11 @@
   "q": "Warum spielst du 15.Tg1?",
   "o": [
    "Der Turm greift die Dame g7 an.",
-   "Die Dame g7 greift über die offene g-Linie den Bauern g2 an; der Turm deckt ihn.",
+   "Die Dame g7 greift den Bauern g2 an; der Turm deckt ihn.",
    "Du bereitest die kurze Rochade vor."
   ],
   "r": 1,
-  "w": "Seit dem Tausch auf g7 ist die g-Linie offen, und g2 hat keinen anderen Verteidiger. Kurz rochieren geht ohnehin nicht, weil der Läufer d3 das Feld f1 beherrscht. Dein König kommt später mit der langen Rochade in Sicherheit."
+  "w": "Zwischen der Dame g7 und deinem Bauern g2 steht keine Figur. Mit Tg1 deckst du den Bauern. Die g-Linie ist für Schwarz halboffen. Außerdem verlierst du durch den Turmzug das Recht auf die kurze Rochade. Dein König kann später lang rochieren."
  },
  "london-v1@20": {
   "q": "Warum rochierst du jetzt lang (20.0-0-0)?",
@@ -84,10 +84,10 @@
   "o": [
    "4.Sc3 deckt den Bauern b2.",
    "4.Sc3 greift die Dame b6 an.",
-   "Nimmt Schwarz auf b2, springt der Springer nach b5 und droht Sc7+ mit Gabel auf König und Turm a8."
+   "Nimmt Schwarz auf b2, schlägt der Springer auf d5 und droht Sc7+ mit Gabel auf König und Turm a8."
   ],
   "r": 2,
-  "w": "Der Bauer b2 bleibt ungedeckt, aber er ist vergiftet: Nach 4…Dxb2 5.Sb5 droht Sc7+, und die Dame steht weit weg. Auch ohne Schlagen springt der Springer nach b5 und zielt mit dem Läufer f4 auf c7."
+  "w": "Der Bauer b2 bleibt ungedeckt, aber er ist vergiftet: Nach 4…Dxb2? 5.Sxd5 droht Sc7+, und die Dame steht weit weg; Weiß steht auf Gewinn. Ohne Schlagen springt der Springer nach b5 und zielt mit dem Läufer f4 auf c7."
  },
  "london-v2@5": {
   "q": "Warum springst du mit 5.Sb5 vor?",
@@ -120,14 +120,14 @@
   "w": "Solange dein König auf e1 steht, schlägt …Dxc3 mit Schach. Nach 15.0-0 ist der König sicher. c3 bleibt aber schwach; Schwarz tauscht deshalb mit 15…cxb3 16.Txb3 und spielt …b5."
  },
  "london-v2@20": {
-  "q": "Seit 18.Da1 Dxa1 19.Txa1 sind die Damen getauscht. Worauf kommt es in diesem Endspiel an?",
+  "q": "Seit 18.Da1 Dxa1 19.Txa1 sind die Damen getauscht. Welcher Plan passt zu dieser Stellung?",
   "o": [
-   "Auf einen schnellen Königsangriff mit g4 und g5.",
-   "Auf den Gewinn des Bauern d5, der nicht zu halten ist.",
-   "Auf die Bauernschwächen: dein c3, bei Schwarz a6 und b5; deine Türme nutzen die halboffenen Linien a und b."
+   "Mit g4 und g5 sofort die Bauern vor deinem König vorschieben.",
+   "Den Bauern d5 sofort gewinnen, weil er ungedeckt ist.",
+   "Mit den Türmen die schwarzen Bauern a6 und b5 angreifen und auf deinen Bauern c3 achten."
   ],
   "r": 2,
-  "w": "Ohne Damen gibt es keinen Königsangriff. d5 steht fest, gedeckt von e6 und dem Springer f6. Es geht um die Damenflügel-Bauern: Deine Türme auf a1 und b3 drücken gegen a6 und b5, Schwarz zielt auf c3."
+  "w": "Deine Türme auf a1 und b3 können gegen a6 und b5 arbeiten. Auf beiden Linien steht kein eigener Bauer mehr. Schwarz kann deinen Bauern c3 angreifen. Der Bauer d5 ist durch e6 und den Springer f6 gedeckt."
  },
  "london-v3@a": {
   "q": "Gegen 4…Db6 spielst du 5.Sbd2 und lässt b2 vorerst ungedeckt. Wie deckst du ihn, wenn Schwarz …e6 spielt?",
@@ -143,21 +143,21 @@
   "q": "Was ist an 5.Sbd2 gegen 4…Db6 typisch für das Londoner System?",
   "o": [
    "Der Springer greift sofort die Dame b6 an.",
-   "Du entwickelst weiter und hältst c3 für den Bauern frei; b2 deckst du danach mit Turm oder Dame.",
+   "Du entwickelst den Springer und hältst c3 für den Bauern frei; b2 kannst du danach mit Turm oder Dame decken.",
    "Du opferst b2 endgültig, um schneller zu rochieren."
   ],
   "r": 1,
-  "w": "Der Springer gehört nach d2, damit c2-c3 möglich bleibt. Gegen den Angriff auf b2 helfen Tb1, Dc1 oder Db3. Hier folgt 5…e6 6.Tb1."
+  "w": "Auf d2 lässt der Springer den Zug c2-c3 zu. Nach 5…e6 deckst du b2 mit 6.Tb1. Auch 6.Dc1 würde b2 decken. Db3 ist jetzt noch nicht möglich, weil dein Bauer c2 den Weg versperrt."
  },
  "london-v3@10": {
   "q": "Warum spielst du 10.g3?",
   "o": [
    "Die Dame d6 greift den Bauern f4 an; g3 deckt ihn.",
-   "Du willst den Läufer nach g2 stellen.",
-   "g3 schützt h2 vor …Lxh2."
+   "Der Bauer g3 greift den Springer f6 an.",
+   "g3 deckt den Bauern h2."
   ],
   "r": 0,
-  "w": "Nach 8…Lxf4 9.exf4 hast du Doppelbauern auf f2 und f4. Die Dame d6 greift f4 an. Mit g3 deckst du ihn; der Bauer f4 hält dafür e5 unter Kontrolle. Einen Läufer für g2 hast du nicht mehr, dein heller Läufer steht auf d3."
+  "w": "Die Dame d6 greift über e5 deinen Bauern f4 an. Mit g3 deckst du ihn durch einen Bauern. Deine Bauern auf f2 und f4 stehen auf derselben Linie. Der Bauer f4 kontrolliert dafür das wichtige Feld e5."
  },
  "london-v3@15": {
   "q": "Was bewirkt 15.S2f3?",
@@ -264,10 +264,10 @@
   "o": [
    "Er deckt den Bauern d4 ein zweites Mal.",
    "Er bereitet Sxf7 mit Matt vor.",
-   "Er greift die Dame d7 an und steht auf e5 fest, gestützt von f4 und d4."
+   "Er greift die Dame d7 an und ist auf e5 durch f4 und d4 gedeckt."
   ],
   "r": 2,
-  "w": "Der Springer kommt mit Tempo: Die Dame d7 muss weg. Vertreiben kann ihn nur …f6, und das schwächt den Bauern e6. d4 deckt der Springer von e5 aus nicht."
+  "w": "Der Springer greift die Dame d7 an, sodass Schwarz auf die Drohung reagieren muss. Deine Bauern d4 und f4 decken ihn. Mit …f6 könnte Schwarz ihn später angreifen; dabei würde der Bauer f7 die Deckung von e6 aufgeben. Den Bauern d4 deckt der Springer auf e5 nicht."
  },
  "london-v5@20": {
   "q": "Schwarz drängt mit …a5 und …b5 am Damenflügel. Warum tauschst du mit 20.dxc5?",
@@ -353,21 +353,21 @@
   "q": "Der Springer a5 greift deinen Läufer c4 an. Warum gehst du nach d3?",
   "o": [
    "Nach Ld3 droht Lxh7+ mit Damengewinn.",
-   "Auf b5 stünde er besser und würde den Springer a5 gewinnen.",
-   "Auf d3 bleibt der Läufer im Spiel und zielt auf h7, wo der schwarze König steht."
+   "Auf b5 würde der Läufer den Springer a5 angreifen.",
+   "Auf d3 bleibt der Läufer aktiv und zielt auf den Bauern h7 vor dem schwarzen König."
   ],
   "r": 2,
-  "w": "Den Läufer gegen den Randspringer zu tauschen bringt dir nichts. Auf d3 zielt er auf die Königsstellung. Nach 10…Lxf3 11.Dxf3 c5 12.0-0 hast du das Läuferpaar."
+  "w": "Mit Ld3 entziehst du den Läufer dem Angriff des Springers a5. Von d3 aus blickt er über e4, f5 und g6 auf h7. Nach 10…Lxf3 11.Dxf3 hast du noch beide Läufer, Schwarz dagegen einen Läufer und zwei Springer."
  },
  "london-v7@15": {
-  "q": "Warum weicht der Läufer mit 15.Lh4 aus, statt auf d6 zu tauschen?",
+  "q": "Warum ziehst du den Läufer mit 15.Lh4 nach h4, statt auf d6 zu tauschen?",
   "o": [
-   "Von h4 fesselt er den Springer f6 an die Dame d8; nach Lxf6 kann dein Bauer d4 nach d5 vorrücken.",
+   "Von h4 fesselt er den Springer f6 an die Dame d8 und bereitet Lxf6 mit anschließendem d5 vor.",
    "Auf h4 deckt er den Bauern d4.",
    "Auf g3 war er ungedeckt."
   ],
   "r": 0,
-  "w": "Der Tausch auf d6 hätte Schwarz geholfen. Auf h4 fesselt dein Läufer den Springer f6. Nach 15…Le7 16.Lxf6 Lxf6 17.d5 löst du deinen isolierten Bauern d4 auf und gewinnst Raum. Auf g3 war der Läufer von f2 und h2 gedeckt."
+  "w": "Nach Lh4 würde ein Wegzug des Springers f6 die Dame d8 dem Läufer öffnen. Mit 15…Le7 unterbricht Schwarz diese Linie. Nach 16.Lxf6 Lxf6 17.d5 rückst du deinen isolierten Bauern vor und gewinnst Raum. Der spätere Tausch dxe6 beseitigt ihn. Auf g3 war dein Läufer durch f2 und h2 gedeckt."
  },
  "london-v7@20": {
   "q": "Wozu dient 20.Tcd1?",
@@ -404,10 +404,10 @@
   "o": [
    "Der Bauer e5 greift den Läufer f4 und den Bauern d4 an; mit dxe5 beseitigst du ihn.",
    "Der Läufer f4 kann nicht ausweichen.",
-   "Du willst die Damen tauschen."
+   "Du erzwingst damit einen Damentausch."
   ],
   "r": 0,
-  "w": "Nach …e5 hängen zwei: der Läufer f4 und der Bauer d4. Ein Läuferrückzug kostet d4 oder Zeit (…e4). Nach 10.dxe5 dxe5 11.Sxe5 holst du sogar einen Bauern, Schwarz bekommt dafür Spiel gegen c3 und e2."
+  "w": "Mit …e5 greift Schwarz deinen Läufer f4 an und erhöht den Druck auf d4. Dein Bauer d4 ist allerdings durch c3 und den Springer f3 gedeckt. Nach 10.dxe5 dxe5 11.Sxe5 gewinnst du zunächst einen Bauern. Schwarz bekommt dafür aktives Figurenspiel, beginnend mit …Te8."
  },
  "london-v8@15": {
   "q": "Was macht 15.Dc1?",
@@ -434,10 +434,10 @@
   "o": [
    "Der Springer greift den Bauern c5 an.",
    "Der Springer bereitet Se5 mit Matt auf f7 vor.",
-   "Der Springer deckt d4 ein zweites Mal und hält e5 unter Kontrolle."
+   "Der Springer deckt d4 zusätzlich und kontrolliert e5."
   ],
   "r": 2,
-  "w": "Mit …c5 greift Schwarz d4 an, bald folgen oft …Sc6 und …Db6. Der Springer f3 deckt d4, danach macht c3 den Bauern ganz fest."
+  "w": "Dein Bauer d4 ist bereits durch die Dame d1 und den Bauern e3 gedeckt. Mit Sf3 kommt ein weiterer Verteidiger hinzu. Zugleich kontrolliert der Springer e5. Mit c3 kannst du d4 später noch einmal durch einen Bauern stützen."
  },
  "london-v9@5": {
   "q": "Warum spielst du 5.c3?",
@@ -450,14 +450,14 @@
   "w": "Der Bauer c3 hält d4, deckt aber b2 nicht. Kommt …Db6, hilft die Dame: Über c2 erreicht sie auch b3. Das ist im Londoner System gegen frühes …Db6 der Normalfall."
  },
  "london-v9@10": {
-  "q": "Schwarz spielt …f6, um …e5 durchzusetzen. Warum rochierst du jetzt (10.0-0)?",
+  "q": "Schwarz spielt …f6, um …e5 durchzusetzen. Warum rochierst du jetzt mit 10.0-0?",
   "o": [
    "Sonst kommt …Lxg3 mit Schach.",
-   "Dein König muss aus der Mitte, bevor sich mit …e5 die e-Linie öffnet.",
+   "Du bringst deinen König in Sicherheit, bevor im Zentrum Bauern getauscht und Linien geöffnet werden.",
    "Die Rochade deckt den Läufer g3."
   ],
   "r": 1,
-  "w": "Nach …f6 und …e5 öffnet sich die Mitte, und dein König auf e1 stünde auf der e-Linie. Nach 10.0-0 Lxg3 11.hxg3 schlägst du zur Mitte hin zurück; die h-Linie ist für deinen Turm halb offen."
+  "w": "Mit …e5 will Schwarz im Zentrum vorgehen. Die Rochade bringt deinen König rechtzeitig von e1 nach g1. Nach 10.0-0 Lxg3 11.hxg3 schlägst du zur Mitte hin zurück. Die h-Linie ist danach für dich halboffen; ein Turm könnte sie später nutzen."
  },
  "london-v9@15": {
   "q": "Was bezweckt 15.Te1?",
@@ -560,14 +560,14 @@
   "w": "14.fxe3 würde Doppelbauern auf e3 und e4 schaffen und die f-Linie vor deinem König öffnen. Mit 14.Sxe3 bleiben die Bauern heil, und der Springer kontrolliert d5 und f5."
  },
  "ital-h@20": {
-  "q": "Nach 17…dxe4 steht ein schwarzer Bauer auf e4. Warum schlägst du ihn mit 18.dxe4?",
+  "q": "Nach 17…dxe4 steht ein schwarzer Bauer auf e4. Was erreichst du mit 18.dxe4?",
   "o": [
-   "Der Bauer e4 greift Springer f3 und Bauer d3 an; du musst ihn sofort entfernen.",
-   "Der Bauer e4 würde den Springer e3 angreifen.",
-   "Nach 18.dxe4 hast du den Bauern e5 gewonnen."
+   "Du beseitigst den Bauern, der deinen Springer f3 und deinen Bauern d3 angreift.",
+   "Du beseitigst einen Angriff auf deinen Springer e3.",
+   "Du gewinnst den schwarzen Bauern e5."
   ],
   "r": 0,
-  "w": "Der Bauer e4 greift den Springer f3 und den Bauern d3 an. Mit dxe4 beseitigst du ihn, bevor er mit exd3 Material gewinnt und deine Dame angreift."
+  "w": "Der schwarze Bauer e4 greift f3 und d3 an. Mit 18.dxe4 schlägst du ihn und stellst selbst wieder einen Bauern ins Zentrum. Der schwarze Bauer e5 bleibt stehen."
  },
  "ital-v1@a": {
   "q": "Schwarz zieht 3…h6. Was will er, und wie antwortest du?",
@@ -640,14 +640,14 @@
   "w": "Ohne Deckung würde …fxe4 einen Bauern gewinnen und den Springer f3 angreifen. Mit d3 schlägst du auf e4 zurück; auf f5 wirkt d3 nicht."
  },
  "ital-v2@10": {
-  "q": "Nach 9…a6 droht Schwarz …b5. Welche Idee hat deshalb 10.a4?",
+  "q": "Nach 9…a6 bereitest du dich mit 10.a4 auf …b5 vor. Was bringt dir der Zug?",
   "o": [
-   "Er deckt den Läufer c4 direkt.",
-   "Er greift den Bauern a6 an.",
-   "Der Bauer a4 kontrolliert b5 und verhindert …b5, das deinen Läufer c4 vertreiben würde."
+   "Der Bauer a4 deckt deinen Läufer c4 direkt.",
+   "Der Bauer a4 greift den Bauern a6 an.",
+   "Du kontrollierst b5 und kannst einen schwarzen Bauern dort mit axb5 schlagen."
   ],
   "r": 2,
-  "w": "Auf b5 würde der Bauer den Läufer c4 mit Tempo angreifen. Mit a4 nimmst du ihm dieses Feld, und später kannst du selbst b4–b5 spielen."
+  "w": "Mit …b5 würde Schwarz deinen Läufer c4 angreifen. Dein Bauer a4 kontrolliert b5 und gibt dir die Möglichkeit axb5. Der Vorstoß ist damit erschwert, aber nicht grundsätzlich verhindert."
  },
  "ital-v2@15": {
   "q": "Nach 11…g4 greift der Bauer deinen Springer f3 an. Welche Idee steckt hinter 12.Se1?",
@@ -690,14 +690,14 @@
   "w": "Beim Giuoco Pianissimo stützt du e4 mit d3, baust mit c3 auf und rochierst. Erst wenn alle Figuren stehen, öffnest du die Mitte mit d4."
  },
  "ital-v3@10": {
-  "q": "Nach 9…Lh5 ist dein Springer f3 gefesselt. Was bringt dir 10.Sbd2?",
+  "q": "Nach 9…Lh5 ist dein Springer f3 an die Dame gebunden. Was bringt dir 10.Sbd2?",
   "o": [
-   "Er greift den Läufer h5 an und gewinnt ihn.",
-   "Er entwickelt die letzte Leichtfigur und deckt f3 noch einmal, sodass Lxf3 nichts gewinnt.",
-   "Er droht g2–g4 mit Läufergewinn."
+   "Der Springer greift den Läufer h5 an und gewinnt ihn.",
+   "Du entwickelst den Springer b1 und deckst den Springer f3 zusätzlich.",
+   "Du drohst g2–g4 mit Läufergewinn."
   ],
   "r": 1,
-  "w": "f3 ist durch Dame und Bauer g2 gedeckt, und nach 10.Sbd2 auch durch den Springer. Lxf3 gewinnt also nichts, und nach g4 weicht der Läufer h5 einfach nach g6 aus."
+  "w": "Der Springer zieht von b1 nach d2 und deckt dort f3. Nach …Lxf3 kannst du deshalb auch mit Sxf3 zurückschlagen. Dein Läufer c1 muss noch entwickelt werden."
  },
  "ital-v3@15": {
   "q": "Nach 10…Sb6 ist dein Läufer c4 angegriffen. Welche Idee hat 11.a4?",
@@ -720,14 +720,14 @@
   "w": "Der Springer f5 greift e7, g7, d6 und h6 an. In deiner Stellung ist das der Läufer e7 samt dem Bauern g7; Turm e8 und Dame d8 erreicht er nicht."
  },
  "ital-v4@a": {
-  "q": "Schwarz greift mit 4…d5 an: Der Bauer d5 bedroht Läufer c4 und Bauer e4 zugleich. Wie antwortest du?",
+  "q": "Schwarz greift mit 4…d5 deinen Läufer c4 und deinen Bauern e4 an. Was erreichst du mit 5.exd5?",
   "o": [
-   "Mit 5.Sxe5, denn Schwarz kann den Springer nicht zurückschlagen.",
-   "Mit 5.exd5 Sxd5 6.O-O: du schlägst den Angreifer und entwickelst dich weiter.",
-   "Mit 5.Lb5, um den Springer c6 zu fesseln und e4 zu halten."
+   "Du gewinnst dadurch den Springer f6.",
+   "Du beseitigst den angreifenden Bauern und kannst nach 5…Sxd5 mit 6.O-O deinen König sichern.",
+   "Du verhinderst dadurch die schwarze Rochade."
   ],
   "r": 1,
-  "w": "5.exd5 beseitigt den Bauern, der beides angriff. 5.Sxe5 Sxe5 verliert eine Figur, und nach 5.Lb5 dxe4 6.Sxe5 Dd5 hat Schwarz die Initiative."
+  "w": "Mit 5.exd5 schlägst du den Bauern, der c4 und e4 angegriffen hat. Nach 5…Sxd5 kannst du rochieren. Einen Springer gewinnst du dabei nicht, und Schwarz darf später weiterhin rochieren."
  },
  "ital-v4@5": {
   "q": "Nach 5…Sxd5 steht der Bauer e5 unter Druck deines Springers f3. Warum ist 6.Sxe5 trotzdem falsch?",
@@ -750,14 +750,14 @@
   "w": "Der Läufer b5 fesselt den Springer c6 gegen den König e8. Dadurch kann er e5 nicht mehr verteidigen, und Schwarz muss reagieren (7…Ld6)."
  },
  "ital-v4@15": {
-  "q": "Nach 11…a6 ist dein Läufer b5 angegriffen. Warum ist 12.Lc4+ eine gute Antwort?",
+  "q": "Nach 11…a6 ist dein Läufer b5 angegriffen. Was bringt dir 12.Lc4+?",
   "o": [
-   "Er gewinnt mit Schach den Bauern f7.",
-   "Er weicht mit Schach aus, und Schwarz muss sofort reagieren.",
-   "Er droht Matt auf g8."
+   "Du gewinnst mit Schach den Bauern f7.",
+   "Du weichst dem Bauernangriff aus und gibst gleichzeitig Schach.",
+   "Du drohst zwingend Matt auf g8."
   ],
   "r": 1,
-  "w": "Lc4+ ist Schach über die offene Diagonale (f7 ist leer). Der Läufer entgeht dem Bauern a6, und Schwarz muss tauschen oder den König ziehen."
+  "w": "Der Läufer zieht aus dem Angriff des Bauern a6 und gibt über d5, e6 und f7 Schach. f7 ist nach …f6 frei. Schwarz muss das Schach abwehren, etwa mit 12…Sxc4, durch Dazwischenziehen oder mit einem Königszug."
  },
  "ital-v4@20": {
   "q": "Nach 17…Sc4 greifst du ihn mit 18.Sd2 an. Was willst du?",
@@ -770,34 +770,34 @@
   "w": "Der Springer d2 greift c4 an und will ihn tauschen. Gefangen ist der Springer nicht, denn er ist vom Läufer f7 gedeckt und hat Rückzugsfelder."
  },
  "ital-v5@a": {
-  "q": "Schwarz zieht 3…Sd4. Warum ist 4.Sxd4 besser als die Falle 4.Sxe5?",
+  "q": "Schwarz zieht 3…Sd4. Welche Gefahr vermeidest du mit 4.Sxd4 statt 4.Sxe5?",
   "o": [
-   "Nach 4.Sxe5 Dg5 werden Se5 und g2 zugleich angegriffen; 4.Sxd4 exd4 vermeidet das.",
-   "Sxe5 hängt den Läufer c4 an den Springer d4.",
-   "Nach 4.Sxe5 gabelt Sxc2+ König und Turm."
+   "Nach 4.Sxe5 greift 4…Dg5 deinen Springer e5 und deinen Bauern g2 gleichzeitig an.",
+   "Nach 4.Sxe5 greift der Springer d4 deinen Läufer c4 an.",
+   "Nach 4.Sxe5 Sxc2+ geht dein Turm a1 zwangsläufig verloren."
   ],
   "r": 0,
-  "w": "Dg5 greift Se5 und g2 gleichzeitig an und gibt Schwarz die Initiative. Dein Läufer c4 wird vom Springer nicht angegriffen, und auf c2 nimmt die Dame den Springer."
+  "w": "Nach 4.Sxe5 Dg5 greift die Dame e5 und g2 an. Mit 4.Sxd4 exd4 vermeidest du diesen Doppelangriff. Der Springer d4 greift c4 nicht an. Auf 4…Sxc2+ könntest du mit 5.Dxc2 den Springer schlagen."
  },
  "ital-v5@5": {
-  "q": "Du spielst 5.O-O und lässt den Bauern d4 stehen. Was ist dein Plan?",
+  "q": "Du spielst 5.O-O und lässt den schwarzen Bauern d4 zunächst stehen. Wie willst du weiterspielen?",
   "o": [
-   "Mit Sc3 den Bauern d4 schlagen und sofort wieder gewinnen.",
-   "Mit c3 den Bauern d4 angreifen und schnell Figuren und Linien gewinnen.",
-   "Mit Lxf7+ und Dh5 sofort Matt setzen."
+   "Mit Sc3 den Bauern d4 direkt angreifen.",
+   "Mit c3 den Bauern d4 angreifen und deine Figuren weiterentwickeln.",
+   "Mit Lxf7+ und Dh5 sofort Matt erzwingen."
   ],
   "r": 1,
-  "w": "Das ist ein Gambit: Du gibst den Bauern vorerst und gewinnst mit c3, Te1 und cxd4 Entwicklungsvorsprung. Der Springer c3 würde d4 nicht angreifen."
+  "w": "Nach 4.Sxd4 exd4 ist das Material gleich. Mit c3 greifst du den vorgerückten Bauern an; Te1 bringt einen Turm ins Spiel. In dieser Linie kannst du später cxd4 spielen. Ein Springer auf c3 würde d4 nicht angreifen."
  },
  "ital-v5@10": {
-  "q": "Nach 7…Sf6 schlägst du 8.cxd4. Was bringt dir das?",
+  "q": "Nach 7…Sf6 spielst du 8.cxd4. Was bringt dir das?",
   "o": [
    "Du gewinnst eine Figur, weil der Bauer d4 gefesselt war.",
-   "Du öffnest die c-Linie für einen Mattangriff auf c8.",
-   "Du holst den Bauern zurück und hast wieder Bauern auf d4 und e4."
+   "Du öffnest die c-Linie für einen sofortigen Mattangriff auf c8.",
+   "Du gewinnst einen Bauern und hast Bauern auf d4 und e4."
   ],
   "r": 2,
-  "w": "Das Gambit war nur vorübergehend: cxd4 stellt das Material wieder her, und du hast Bauern auf d4 und e4 sowie Entwicklungsvorsprung. Eine Figur gewinnst du dabei nicht."
+  "w": "Dein c-Bauer schlägt auf d4 den schwarzen Bauern, der ursprünglich auf e5 stand. Damit hast du einen Bauern mehr. Auf d4 und e4 stehen nun weiße Bauern; zusätzlich steht dein ursprünglicher d-Bauer noch auf d2."
  },
  "ital-v5@15": {
   "q": "Nach 13…b4 greift der Bauer deinen Springer c3 an. Warum ist 14.Se2 eine gute Antwort?",
@@ -810,14 +810,14 @@
   "w": "Se2 weicht dem Bauern b4 aus und deckt den Bauern d4. Auf b4 wirkt er nicht, und gefangen war der Springer nicht."
  },
  "ital-v5@20": {
-  "q": "Nach 15…Sxe4 spielst du 16.Dc2. Welche Figur greift die Dame an?",
+  "q": "Nach 15…Sxe4 spielst du 16.Dc2. Welche Figur greift deine Dame unmittelbar an?",
   "o": [
    "Den Läufer c8.",
-   "Den ungedeckten Springer e4; Schwarz muss ihn sofort wegziehen.",
+   "Den ungedeckten Springer e4.",
    "Den Turm a8."
   ],
   "r": 1,
-  "w": "Dc2 greift über d3 den Springer e4 an, und nichts deckt ihn. Der Läufer c8 und der Turm a8 liegen nicht auf ihrer Linie."
+  "w": "Die Dame greift über das freie Feld d3 den Springer e4 an. Er ist bisher ungedeckt. Schwarz kann ihn wegziehen oder verteidigen; in deiner Linie folgt 16…Sg5."
  },
  "ital-v6@a": {
   "q": "Schwarz zielt mit 4…Lc5 auf f2. Warum ist 5.c3 deine passende Antwort?",
@@ -860,24 +860,24 @@
   "w": "Der Bauer a5 greift b6 an und nimmt Raum, der Läufer muss ausweichen (hier nach c7). Gefangen ist er nicht, denn c7 ist frei."
  },
  "ital-v6@20": {
-  "q": "Du spielst 19.f4. Welches Ziel hat dieser Bauernzug?",
+  "q": "Du spielst 19.f4. Welchen Bauern stützt du damit?",
   "o": [
-   "Er stützt den vorgerückten Bauern e5, den Dame und Läufer anvisieren.",
-   "Er greift den Bauern c5 an.",
-   "Er öffnet der Dame e2 die Diagonale zum Läufer c6."
+   "Den vorgerückten Bauern e5, den die schwarze Dame e7 angreift.",
+   "Den Bauern c5.",
+   "Den Bauern g2."
   ],
   "r": 0,
-  "w": "Der Bauer f4 deckt e5, auf das Dame e7 und Läufer c7 zielen. So brauchst du keine Figur zur Verteidigung zu binden."
+  "w": "Der Bauer f4 deckt e5. Die schwarze Dame e7 greift e5 über das freie Feld e6 an. Der schwarze Läufer steht auf c6 und greift e5 nicht an."
  },
  "ital-v7@a": {
-  "q": "Schwarz zieht 4…d6 und deckt damit e5. Welche Schwäche entsteht, und wie nutzt du sie?",
+  "q": "Schwarz spielt 4…d6. Wie kannst du jetzt den Druck auf f7 erhöhen?",
   "o": [
-   "Nach …d6 ist f7 sicher; 5.Sg5 wäre ein Fehler.",
-   "f7 wird nur vom König gedeckt; 5.Sg5 greift es mit dem Läufer c4 doppelt an.",
-   "5.Lxf7+ gewinnt einen Bauern, weil der König nicht schlagen darf."
+   "Gar nicht: Nach …d6 ist f7 zusätzlich gedeckt.",
+   "Mit 5.Sg5: Springer und Läufer c4 greifen dann gemeinsam f7 an.",
+   "Mit 5.Lxf7+: Der König darf den Läufer nicht schlagen."
   ],
   "r": 1,
-  "w": "Der Bauer d6 deckt f7 nicht. Mit Sg5 und Lc4 greifst du f7 zweimal an, während nur der König es deckt. Lxf7+ allein verliert den Läufer an Kxf7."
+  "w": "Der Bauer f7 ist nur vom König gedeckt. Mit 5.Sg5 greifst du ihn zusätzlich zum Läufer c4 an. …d6 hat f7 keine weitere Deckung gegeben. Nach einem sofortigen 5.Lxf7+ könnte Schwarz dagegen mit 5…Kxf7 zurückschlagen."
  },
  "ital-v7@5": {
   "q": "Nach 5.Sg5 droht Sxf7. Welche zwei Figuren würde der Springer dort gabeln?",
@@ -967,17 +967,17 @@
    "Du deckst den Springer d4."
   ],
   "r": 1,
-  "w": "Te1 greift die Dame e8 an, die ungedeckt steht, und Schwarz muss sie wegziehen (Df7). Der Turm sitzt damit auf der offenen e-Linie."
+  "w": "Zwischen deinem Turm e1 und der schwarzen Dame e8 steht keine Figur. Du greifst die Dame an und besetzt die offene e-Linie. Schwarz muss auf den Angriff reagieren; in deiner Linie weicht die Dame mit 20…Df7 aus."
  },
  "ital-v9@a": {
-  "q": "Schwarz fesselt mit 4…Lg4 deinen Springer f3. Welche Idee hat 5.Db3?",
+  "q": "Schwarz hat mit 4…Lg4 deinen Springer an die Dame gebunden. Welche Idee hat 5.Db3?",
   "o": [
-   "Sie greift den Läufer g4 an.",
-   "Sie deckt den Springer f3 gegen die Fesselung.",
-   "Doppelangriff auf b7 und f7; Schwarz kann nicht beides decken."
+   "Die Dame greift den Läufer g4 an.",
+   "Die Dame deckt den Springer f3.",
+   "Die Dame greift b7 an und unterstützt einen möglichen Läuferschlag auf f7."
   ],
   "r": 2,
-  "w": "Db3 greift b7 an und mit dem Läufer c4 auch f7. Auf g4 und f3 wirkt sie nicht, und dort bleibt der Bauer g2 gedeckt."
+  "w": "Die Dame b3 greift den Bauern b7 direkt an. Außerdem steht sie hinter dem Läufer c4: Nach Lxf7+ würde sie den Läufer auf f7 decken, solange d5 und e6 frei bleiben. Mit dem Damenzug endet auch die Bindung des Springers f3 an die Dame."
  },
  "ital-v9@5": {
   "q": "Nach 5…Dd7 verteidigt Schwarz f7. Welchen Bauern gewinnst du jetzt?",
@@ -1010,24 +1010,24 @@
   "w": "Da4 steht hinter dem Läufer b5 und verstärkt so den Druck auf c6. Den Turm fesselt sie nicht, und Matt auf a7 droht nicht."
  },
  "ital-v9@20": {
-  "q": "Nach dem Damentausch spielst du 18.Ke2. Warum kann der König in die Mitte?",
+  "q": "Nach dem Damentausch spielst du 18.Ke2. Welche Idee steckt dahinter?",
   "o": [
-   "Ohne Damen droht kaum Mattgefahr, und der König verbindet die Türme.",
-   "Er deckt jetzt den Bauern e4.",
-   "Dein König steht auf e1 im Schach."
+   "Du hältst den König nahe am Zentrum und räumst e1 für den Turmweg von h1 nach d1.",
+   "Du deckst mit dem König den Bauern e4.",
+   "Du wehrst ein Schach gegen deinen König e1 ab."
   ],
   "r": 0,
-  "w": "Nach 16.Dxd7 Sxd7 sind die Damen vom Brett, und der König ist in der Mitte sicher. Ke2 deckt e4 nicht, und im Schach stand er auch nicht."
+  "w": "Nach dem Damentausch ist der König weniger Mattdrohungen ausgesetzt. Ke2 räumt e1, sodass der Turm h1 über g1, f1 und e1 nach d1 ziehen kann. Die Türme sind noch nicht verbunden, weil der Läufer c1 dazwischensteht."
  },
  "ital-v10@a": {
-  "q": "Schwarz fesselt mit 6…Lg4 deinen Springer f3. Warum antwortest du mit 7.h3?",
+  "q": "Schwarz bindet mit 6…Lg4 deinen Springer f3 an die Dame. Was erreichst du mit 7.h3?",
   "o": [
-   "Er fängt den Läufer g4, weil er kein Feld mehr hat.",
-   "Der Läufer muss tauschen oder zurück, und die Fesselung des Springers endet.",
-   "Er bereitet g2–g4 vor, mit dem du den Läufer auf h5 fängst."
+   "Du fängst den Läufer g4, weil er kein Rückzugsfeld hat.",
+   "Du greifst den Läufer an und zwingst Schwarz zu einer Entscheidung.",
+   "Du bereitest einen erzwungenen Läufergewinn mit g2–g4 vor."
   ],
   "r": 1,
-  "w": "7.h3 stellt den Läufer vor die Wahl: auf f3 tauschen oder sich zurückziehen (hier …Le6). Gefangen wird er auch nach …Lh5 und g4 nicht, denn er hat g6."
+  "w": "Der Bauer h3 greift den Läufer g4 an. Schwarz kann auf f3 tauschen oder den Läufer zurückziehen. Nach …Le6 endet die Bindung des Springers an die Dame. Nach …Lh5 bleibt sie zunächst bestehen; auch g4 fängt den Läufer nicht, weil er nach g6 ausweichen kann."
  },
  "ital-v10@10": {
   "q": "Nach 7…Le6 ist dein Läufer c4 angegriffen. Warum darfst du mit 8.Sbd2 den Tausch zulassen?",
@@ -1062,12 +1062,12 @@
  "carovor-h@5": {
   "q": "Nach 5.Le2 spielst du 5…c5. Was ist der Zweck dieses Bauernzugs?",
   "o": [
-   "Er greift den Bauern d4 an, den Fuß der weißen Kette d4–e5.",
+   "Er greift den Bauern d4 an, der den Bauern e5 stützt.",
    "Er greift den Bauern e5 an und gewinnt ihn.",
    "Er deckt den Bauern d5 ein zweites Mal."
   ],
   "r": 0,
-  "w": "Fällt d4 (…cxd4), hat e5 keine Stütze mehr. Dass der Bauer c6 dafür wegfällt, schadet nicht: d5 bleibt durch e6 und die Dame gedeckt."
+  "w": "Mit …c5 greifst du die Bauernstütze d4 an. Nach …cxd4 verliert e5 diesen Verteidiger, bleibt aber durch Sf3 gedeckt. Dein Bauer d5 ist weiterhin durch e6 und Dd8 geschützt."
  },
  "carovor-h@10": {
   "q": "Nach 9.Lb5 ist dein Sc6 gefesselt. Was bringt 9…a6?",
@@ -1087,17 +1087,17 @@
    "Den Bauern b4, der von c3 gedeckt wird."
   ],
   "r": 2,
-  "w": "Der Bauer c5 zielt auf b4 und damit auf die weiße Kette b4–c3. Weiß muss reagieren, hier mit 16.Da4+ und dem Damentausch."
+  "w": "Dein Bauer c5 greift b4 an. Weil c3 den Bauern deckt, gewinnst du ihn nicht einfach. Weiß setzt in der Linie zunächst mit 16.Da4+ fort."
  },
  "carovor-h@20": {
-  "q": "Nach 16.Da4+ spielst du 16…Dd7. Warum ist das eine gute Antwort auf das Schach?",
+  "q": "Nach 16.Da4+ spielst du 16…Dd7. Was leistet dieser Zug?",
   "o": [
-   "Die Dame greift die ungedeckte Dame a4 an; Weiß muss tauschen oder ausweichen.",
-   "Es ist der einzige Zug, alle anderen verlieren sofort die Dame.",
-   "Du schlägst auf a4 mit Schach und gewinnst so die weiße Dame."
+   "Die Dame blockt das Schach und greift zugleich die weiße Dame a4 an.",
+   "Es ist der einzige legale Zug gegen das Schach.",
+   "Du schlägst die weiße Dame auf a4 mit Schach."
   ],
   "r": 0,
-  "w": "Dd7 blockt das Schach und greift die ungedeckte Dame an. Nach 17.Dxd7+ Kxd7 ist kein Mattangriff mehr möglich, und du hast weiter beide Läufer."
+  "w": "Mit 16…Dd7 stellst du deine Dame zwischen Da4 und Ke8. Zugleich greifst du Da4 an und bietest den Damentausch an. Nach 17.Dxd7+ Kxd7 hast du weiterhin beide Läufer."
  },
  "carovor-v1@a": {
   "q": "Nach 4.Sc3 greift Weiß den Bauern d5 an. Warum hängt er nicht, und was bringt 4…e6?",
@@ -1152,12 +1152,12 @@
  "carovor-v2@a": {
   "q": "Weiß spielt 4.h4 und droht h5. Was bringt dir 4…h5?",
   "o": [
-   "Du stoppst h4–h5, das dem Läufer das Rückzugsfeld g6 nehmen würde.",
+   "Du stoppst h4–h5, das deinem Läufer das Rückzugsfeld g6 nehmen würde.",
    "Du gewinnst den Bauern h4, weil nur die Dame ihn deckt.",
    "Du verhinderst 5.Ld3, weil der Läufer dann h7 angriffe."
   ],
   "r": 0,
-  "w": "Mit 4…h5 bleibt g6 für den Läufer frei. Nach 5.h5 würde der Bauer h5 das Feld g6 kontrollieren, und dein Läufer hätte kaum noch Auswege."
+  "w": "Ohne …h5 könnte Weiß h4–h5 spielen und damit g6 kontrollieren. Mit 4…h5 blockierst du diesen Vorstoß. So bleibt g6 als Rückzugsfeld für deinen Läufer verfügbar."
  },
  "carovor-v2@5": {
   "q": "Nach 5.Ld3 steht dein Läufer f5 ungedeckt im Angriff. Warum spielst du 5…Lxd3?",
@@ -1250,14 +1250,14 @@
   "w": "Der Sc6 greift e5 an, und Sf3 deckt den Bauern. Lg4 setzt genau diesen Verteidiger unter Druck, ein späteres …Sxe5 wird so möglich."
  },
  "carovor-v4@a": {
-  "q": "Nach 4.Ld3 greift Weiß deinen Läufer an. Warum ist 4…Lxd3 die richtige Antwort?",
+  "q": "Nach 4.Ld3 greift Weiß deinen Läufer f5 an. Warum ist 4…Lxd3 sinnvoll?",
   "o": [
-   "Er ist durch e6 gedeckt, du schlägst nur, um Material zu gewinnen.",
-   "Der Läufer f5 steht ungedeckt; so tauschst du ihn gegen Weißens aktiven Läufer.",
-   "Weiß kann nach 4…Lxd3 nicht zurückschlagen, weil die Dame gefesselt ist."
+   "Dein Läufer ist durch e6 gedeckt, und du gewinnst Material.",
+   "Du tauschst den angegriffenen Läufer gegen den aktiven weißen Läufer.",
+   "Weiß kann nicht zurückschlagen, weil die Dame gefesselt ist."
   ],
   "r": 1,
-  "w": "e6 ist noch nicht gespielt, also hängt der Läufer f5. Der Tausch rettet ihn und löst nebenbei das Problem, dass die Kette c6–d5–e6 den hellen Läufer einsperrt."
+  "w": "Dein Läufer f5 ist noch ungedeckt. Mit 4…Lxd3 beantwortest du den Angriff durch einen Tausch. Nach 5.Dxd3 kannst du mit …e6 dein Zentrum stützen."
  },
  "carovor-v4@5": {
   "q": "Nach 4…Lxd3 5.Dxd3 spielst du 5…e6. Warum ist das jetzt unbedenklich?",
@@ -1280,24 +1280,24 @@
   "w": "c5 ist durch Db6 und Sd7 gedeckt. …cxd4 cxd4 öffnet aber die c-Linie für …Tc8 und gibt Sf5 ein Feld."
  },
  "carovor-v4@15": {
-  "q": "Nach 13.g4 greift Weiß deinen Springer f5 an. Warum spielst du 13…Da6 statt ihn wegzuziehen?",
+  "q": "Nach 13.g4 greift Weiß deinen Springer f5 an. Welche Idee steckt hinter 13…Da6?",
   "o": [
-   "Sie deckt den Springer f5 und hält so die Stellung.",
-   "Sie erzwingt den Damentausch; danach hängt Sc2, und du holst die Figur zurück.",
-   "Der Springer f5 ist durch e6 gedeckt, also musst du nichts tun."
+   "Die Dame deckt den Springer f5.",
+   "Du bietest den Damentausch an; danach kannst du auf gxf5 mit …Txc2 antworten.",
+   "Der Bauer e6 verhindert, dass Weiß auf f5 schlägt."
   ],
   "r": 1,
-  "w": "Die Dame d3 ist ungedeckt, Da6 zwingt zum Tausch. Nach 14.Dxa6 bxa6 15.gxf5 hängt Sc2 an Tc8, und 15…Txc2 gleicht aus. Allein e6xf5 wäre schlecht: Du gäbest eine Figur für einen Bauern."
+  "w": "Deine Dame greift Dd3 an und bietet den Tausch an. Nach 14.Dxa6 bxa6 deckt die weiße Dame den Sc2 nicht mehr. Auf 15.gxf5 folgt deshalb 15…Txc2: Du verlierst einen Springer und gewinnst einen zurück."
  },
  "carovor-v4@20": {
   "q": "Nach 16.Sf4 greift Weiß d5 und e6 an. Was bezweckt 16…g5?",
   "o": [
-   "Er deckt den Bauern e6.",
-   "Er greift den Läufer c1 an.",
-   "Der Bauer greift den Springer f4 an und vertreibt ihn aus dem Zentrum."
+   "Der Bauer deckt e6.",
+   "Der Bauer greift den Läufer c1 an.",
+   "Der Bauer greift den Springer f4 an und fordert ihn zum Rückzug auf."
   ],
   "r": 2,
-  "w": "g5 trifft den Springer f4 und nimmt ihm die Druckpunkte d5 und e6; er muss nach g2 ausweichen."
+  "w": "Mit …g5 greifst du Sf4 an. Zieht er weg, lässt sein Druck auf d5 und e6 nach. In der Linie wählt Weiß 17.Sg2; dieser Rückzug ist nicht erzwungen."
  },
  "carovor-v5@a": {
   "q": "Weiß weicht mit 5.Ld3 ab. Du tauschst 5…Lxd3. Welchen Vorteil bringt das danach?",
@@ -1400,7 +1400,7 @@
   "w": "Db6 trifft den Läufer b5, den nichts deckt. Der Läufer e3 steht hinter deinem Lc5, und b2 wird durch Lb5 verdeckt."
  },
  "carovor-v7@a": {
-  "q": "Nach 4.f4 ist e5 doppelt gestützt. Was ist deine Antwort 4…e6 gut?",
+  "q": "Nach 4.f4 ist e5 doppelt gestützt. Warum ist 4…e6 eine gute Antwort?",
   "o": [
    "Du greifst e5 an und gewinnst ihn, weil f4 ihn nicht deckt.",
    "Du baust ruhig die Kette und nutzt später die durch f4 geschwächte Diagonale e1–h4.",
@@ -1410,14 +1410,14 @@
   "w": "f4 lässt f2 leer, der Königsflügel ist geschwächt. Du brauchst e5 nicht anzugreifen, sondern entwickelst dich und spielst …c5."
  },
  "carovor-v7@5": {
-  "q": "Weiß hat e5 mit d4 und f4 gestützt. Warum richtest du 5…c5 gegen d4 und nicht gegen e5?",
+  "q": "Weiß hat e5 mit d4 und f4 gestützt. Welche Idee verfolgt 5…c5?",
   "o": [
-   "Auf d4 wäre der Bauer ungedeckt.",
-   "c5 greift f4 an, den schwächsten Bauern.",
-   "d4 ist die Basis der Kette; e5 ist mehrfach gedeckt und lässt sich nicht direkt angreifen."
+   "Du greifst den ungedeckten Bauern d4 an.",
+   "Du greifst den Bauern f4 an.",
+   "Du greifst mit d4 eine Bauernstütze von e5 an."
   ],
   "r": 2,
-  "w": "Der Bauer c5 kann nur d4 treffen. Fällt die Basis, verliert e5 einen Verteidiger."
+  "w": "Dein Bauer c5 greift d4 an. Nach …cxd4 verliert e5 diesen Bauern als Verteidiger. Der Bauer f4 und der Springer f3 stützen e5 weiterhin."
  },
  "carovor-v7@10": {
   "q": "Nach 8.Sb3 greift Weiß c5 an. Welche zwei weißen Bauern greift 8…Sc6 an?",
@@ -1432,12 +1432,12 @@
  "carovor-v7@15": {
   "q": "Nach 13.Db5 greift Weiß deine Dame an. Was bezweckt 13…f6?",
   "o": [
-   "Er greift die Dame b5 an.",
+   "Der Bauer greift die Dame b5 an.",
    "Der Bauer greift e5 an, und du lässt den Damentausch zu.",
-   "Er deckt den Springer c6 gegen die Dame b5."
+   "Der Bauer deckt den Springer c6 gegen die Dame b5."
   ],
   "r": 1,
-  "w": "f6 hebelt die Kette von der Seite: Weiß muss auf e5 reagieren oder tauschen. Du gewinnst Spiel gegen e5 und f4."
+  "w": "Mit …f6 greifst du den Bauern e5 an. Weiß kann die Damen tauschen, muss es aber nicht. Nach 14.Dxa5 Sxa5 sind die Damen vom Brett; die Bauern f6 und e5 stehen sich weiterhin gegenüber."
  },
  "carovor-v7@20": {
   "q": "Nach 17.O-O spielst du 17…Sf5. Was greift der Springer an?",
@@ -1447,7 +1447,7 @@
    "Den ungedeckten Läufer e3 und den Springer d4."
   ],
   "r": 2,
-  "w": "Sf5 trifft e3 und d4. Der Läufer e3 hat keinen Verteidiger, Weiß muss tauschen."
+  "w": "Dein Springer f5 greift Le3 und Sd4 an. Der Läufer ist ungedeckt, der Springer wird durch c3 geschützt. Weiß tauscht in der Linie mit 18.Sxf5, könnte aber auch den Läufer retten."
  },
  "carovor-v8@a": {
   "q": "Gegen 4.c3 stützt Weiß d4 früh. Was ist dein Plan mit 4…e6?",
@@ -1462,12 +1462,12 @@
  "carovor-v8@5": {
   "q": "Nach 5.Sf3 ist d4 dreifach gedeckt. Warum spielst du 5…c5 trotzdem?",
   "o": [
-   "Du gewinnst d4 sofort, weil nur der Springer es deckt.",
-   "Es ist ein Hebel: …cxd4 cxd4 löst die weiße Kette und öffnet die c-Linie für dich.",
+   "Du gewinnst d4 sofort, weil nur der Springer ihn deckt.",
+   "Du bereitest einen Bauerntausch vor, der die c-Linie für deine Türme öffnen kann.",
    "Du verhinderst 6.Ld3, weil der Bauer c5 den Läufer angreift."
   ],
   "r": 1,
-  "w": "d4 hat drei Verteidiger (c3, Sf3, Dd1), gewinnen kannst du ihn nicht. Du willst die Kette lockern und die c-Linie öffnen."
+  "w": "c3, Sf3 und Dd1 decken den Bauern d4. Du gewinnst ihn deshalb nicht einfach. Nach …cxd4 cxd4 bleibt die Kette d4–e5 bestehen, aber die c-Linie ist ohne Bauern und damit offen."
  },
  "carovor-v8@10": {
   "q": "Nach 6.Ld3 greift Weiß deinen Läufer f5 an. Warum hängt er nicht, und was bringt 6…Se7?",
@@ -1477,7 +1477,7 @@
    "e6 deckt ihn; Se7 deckt ihn ein zweites Mal und wird nicht von e5 vertrieben."
   ],
   "r": 2,
-  "w": "Sf6 verliert den Springer an e5xf6. Auf e7 deckt er f5 doppelt und bereitet …Sd7 vor."
+  "w": "Sf6 verliert den Springer an e5xf6. Nach …Se7 ist dein Läufer f5 durch e6 und Se7 gedeckt, und …Sd7 wird möglich."
  },
  "carovor-v8@15": {
   "q": "Nach 12.Td1 greift Weiß den Sd7 an. Was bewirkt 12…Sd5?",
@@ -1530,14 +1530,14 @@
   "w": "Nach g4 wäre der Läufer f5 gejagt worden. Auf g6 hat er Ruhe, und h7xg6 gibt dir eine halboffene h-Linie."
  },
  "carovor-v9@15": {
-  "q": "Du tauschst mit 12…Dxe2+ die Damen. Welchen Nachteil hat Weiß nach 13.Kxe2?",
+  "q": "Du tauschst mit 12…Dxe2+ die Damen. Welche Möglichkeit verliert Weiß durch 13.Kxe2?",
   "o": [
-   "Sein König steht im Schach und muss weiterlaufen.",
-   "Weiß verliert die Dame ohne Gegenwert.",
-   "Sein König steht in der Mitte und kann nicht mehr rochieren."
+   "Er darf mit seinem König nicht mehr ziehen.",
+   "Er kann deine Dame nicht zurückgewinnen.",
+   "Er kann nicht mehr rochieren."
   ],
   "r": 2,
-  "w": "Mit Kxe2 verliert Weiß das Rochaderecht. Seine Türme kommen schwer ins Spiel, während du mit …Se7 und …c5 Zeit gewinnst."
+  "w": "Mit 13.Kxe2 zieht der weiße König und verliert damit das Rochaderecht. Die Damen sind allerdings getauscht, deshalb ist der König in der Mitte nicht automatisch gefährdet."
  },
  "carovor-v9@20": {
   "q": "Nach 17.dxc5 schlägst du 17…Sdxe5. Warum ist das möglich?",
@@ -1577,7 +1577,7 @@
    "Den Läufer e2."
   ],
   "r": 0,
-  "w": "…a5 und …axb4 würde c5 die Stütze nehmen. Weiß muss b4 klären, bevor c5 wackelt."
+  "w": "Mit …a5 greifst du b4 an und setzt damit die Stütze von c5 unter Druck. Nach …axb4 wäre der ursprüngliche Stützbauern weg. Weiß könnte allerdings mit cxb4 einen neuen Bauern auf b4 stellen."
  },
  "carovor-v10@15": {
   "q": "Nach 15.Lf4 springst du 15…Sd3. Was greift der Springer an?",
@@ -1670,14 +1670,14 @@
   "w": "Der Bauer b7 ist nach 6.Db3 ungedeckt. Mit 6…Db6 deckst du ihn; nach 7.Dxb6 axb6 hast du die offene a-Linie gegen a2."
  },
  "slaw-v1@15": {
-  "q": "Auf 14.g4 ziehst du den Läufer nach b1. Was droht er dort?",
+  "q": "Warum kann Weiß deinen Läufer nach 14…Lb1 nicht sofort schlagen?",
   "o": [
-   "Lxa2: Der Bauer ist ungedeckt, und der König e1 sperrt den Turm h1 aus.",
-   "Er greift den Turm c3 an.",
-   "Er greift den Springer e2 an."
+   "Keine weiße Figur greift b1 an.",
+   "Der Läufer gibt dem König e1 Schach.",
+   "Der Springer e2 versperrt dem Turm c3 den Weg nach b1."
   ],
   "r": 0,
-  "w": "Auf b1 ist der Läufer sicher, weil der König e1 die erste Reihe versperrt. Er greift den ungedeckten Bauern a2 an."
+  "w": "Keine weiße Figur greift b1 an. Dem Turm h1 stehen noch der Läufer f1 und der König e1 im Weg. Der weiße a-Bauer steht auf a3, nicht mehr auf a2."
  },
  "slaw-v1@20": {
   "q": "Mit 20.Kd2 gibt Weiß die erste Reihe frei. Welche Figur greift jetzt deinen Läufer b1 an?",
@@ -1710,14 +1710,14 @@
   "w": "Mit …e6 wäre der Läufer c8 später eingeschlossen. Auf f5 steht er aktiv und deckt zusammen mit Sf6 das Feld e4."
  },
  "slaw-v2@10": {
-  "q": "Auf 7.Dxb7 spielst du 7…Ld7 und nach 8.Db3 sofort 8…Tb8. Was ist die Idee des Bauernopfers?",
+  "q": "Nach 7.Dxb7 spielst du 7…Ld7 und nach 8.Db3 sofort 8…Tb8. Was ist die Idee des Bauernopfers?",
   "o": [
    "Die Dame b7 ist gefangen und geht verloren.",
-   "Du gewinnst Tempi gegen die Dame und entwickelst dich schnell; danach folgt …e5.",
+   "Du entwickelst den Läufer und greifst danach mit dem Turm die Dame an.",
    "Du erzwingst damit den Damentausch."
   ],
   "r": 1,
-  "w": "Weiß’ Dame wird mit …Ld7 und …Tb8 zurückgejagt, während du Figuren ins Spiel bringst. Dafür gibst du b7; …e5 öffnet danach das Zentrum."
+  "w": "Mit 7…Ld7 entwickelst du den Läufer und räumst c8. Nach 8.Db3 greift 8…Tb8 die Dame an. Du gibst den Bauern b7 für aktive Figuren; danach greifst du mit …e5 das Zentrum an."
  },
  "slaw-v2@15": {
   "q": "Nach 11.dxe5 spielst du 11…Se4. Was ist die Idee?",
@@ -1760,14 +1760,14 @@
   "w": "Auf c6 steht der Springer aktiv und drückt auf d4. Du hast nebenbei die Diagonale b8–f4 verlassen."
  },
  "slaw-v3@10": {
-  "q": "Weiß tauscht 9.Lxf5. Warum spielst du erst 9…Lxc3+ und schlägst danach 10…exf5?",
+  "q": "Warum spielst du nach 9.Lxf5 zunächst 9…Lxc3+?",
   "o": [
-   "Das Zwischenschach zwingt zu bxc3 und schwächt Weiß’ Bauern (a2 wird isoliert).",
+   "Du tauschst mit Schach auf c3; nach 10.bxc3 hat Weiß einen isolierten a-Bauern.",
    "Sonst gewinnt Weiß auf e6 eine Figur.",
-   "Lxc3+ gewinnt dir eine Figur."
+   "Mit …Lxc3+ gewinnst du eine Figur."
   ],
   "r": 0,
-  "w": "Nach 10.bxc3 hat Weiß einen isolierten a-Bauern und schwache Bauern auf c3/d4. Danach holst du die Figur mit …exf5 zurück."
+  "w": "Weiß antwortet in der Linie mit 10.bxc3. Dadurch hat der Bauer a2 keinen Bauern mehr auf einer Nachbarlinie. Der Bauer c3 steht auf der halboffenen c-Linie. Anschließend schlägst du mit 10…exf5 den Läufer zurück."
  },
  "slaw-v3@15": {
   "q": "Weiß hat mit 14.Dxb7 einen Bauern genommen. Was ist der Gedanke hinter 15…Sa5?",
@@ -1870,14 +1870,14 @@
   "w": "Der Springer c3 deckt e4. Nach …Lxc3 bxc3 …Sxe4 wäre der Bauer weg; Weiß deckt ihn deshalb mit 8.Dc2."
  },
  "slaw-v5@15": {
-  "q": "Mit 14.Sd6+ gibt Weiß Schach und greift zugleich deinen Läufer b7 an. Wie antwortest du?",
+  "q": "Mit 14.Sd6+ greift Weiß deinen König e8 und den Läufer b7 an. Wie schlägst du den Springer sofort?",
   "o": [
-   "14…Kf8: Der König zieht ins Eck.",
-   "14…Ke7: Der König zieht nach vorn.",
-   "14…Lxd6: Der Läufer b4 schlägt den Springer."
+   "Mit 14…Kf8.",
+   "Mit 14…Ke7.",
+   "Mit 14…Lxd6."
   ],
   "r": 2,
-  "w": "Der Springer d6 gibt Schach und greift b7 an. Nach 14…Lxd6 15.exd6 ist die Gabel entschärft."
+  "w": "Dein Läufer b4 kann über c5 nach d6 schlagen. Mit 14…Lxd6 beseitigst du den Springer und damit beide Angriffe. Weiß schlägt anschließend mit 15.exd6 zurück."
  },
  "slaw-v5@20": {
   "q": "Mit 19…Le4 greifst du zwei Figuren an. Welche?",
@@ -1960,14 +1960,14 @@
   "w": "e6 verschließt die Diagonale c8–h3. Der Läufer geht deshalb über d7 und kommt nach …a6 und …Lb5 ins Spiel."
  },
  "slaw-v7@10": {
-  "q": "Nach 10.Se5 spielst du 10…a6. Was bereitet das vor?",
+  "q": "Nach 10.Se5 spielst du 10…a6. Welchen Läuferzug bereitest du damit vor?",
   "o": [
-   "…a6 deckt den Springer b8.",
-   "…a6 greift den Läufer f4 an.",
-   "…Lb5: a6 deckt b5, und der Läufer zielt auf Weiß’ Läufer f1."
+   "…Lg4, weil a6 das Feld g4 deckt.",
+   "…La4, weil a6 das Feld a4 deckt.",
+   "…Lb5, weil a6 das Feld b5 deckt."
   ],
   "r": 2,
-  "w": "Auf b5 steht der Läufer durch a6 gedeckt und tauscht sich gegen Weiß’ Läufer. So befreist du dein Spiel."
+  "w": "Der Bauer a6 deckt b5. So kannst du deinen Läufer von d7 nach b5 entwickeln. Dort zielt er nach 11.Le2 auf den weißen Läufer e2. In der gezeigten Linie tauschst du ihn später mit 16…Lxc4 gegen den Springer."
  },
  "slaw-v7@15": {
   "q": "Weiß spielt 15.Dd2. Warum antwortest du mit 15…Se4?",
@@ -2020,14 +2020,14 @@
   "w": "Der König steht nicht mehr hinter dem Springer d7, die Fesselung ist aufgehoben. Ein Tausch auf d7 ist für dich jetzt unproblematisch."
  },
  "slaw-v8@15": {
-  "q": "Du spielst 15…Lg4. Was greift der Läufer an, und warum ist das unangenehm?",
+  "q": "Was greift dein Läufer mit 15…Lg4 an?",
   "o": [
-   "Er greift die Dame b3 an.",
-   "Er gibt sofort Schach.",
-   "Er greift den Turm d1 an; Lxd1 würde einen Turm gegen einen Läufer gewinnen."
+   "Die Dame b3.",
+   "Den König e1 mit Schach.",
+   "Den Turm d1."
   ],
   "r": 2,
-  "w": "Der Läufer g4 greift den Turm d1 an. Weiß muss ihn ziehen (16.Td5), sonst verliert er einen Turm für einen Läufer."
+  "w": "Der Läufer greift über f3 und e2 den Turm d1 an. Nach …Lxd1 würdest du einen Turm für deinen Läufer bekommen. Weiß zieht den Turm in der Linie mit 16.Td5 aus dem Angriff."
  },
  "slaw-v8@20": {
   "q": "Was bezweckst du mit 20…Lb4?",
@@ -2040,7 +2040,7 @@
   "w": "Der Springer c3 kann nicht ziehen, ohne den König zu entblößen. Mit …Tc8 greifst du ihn doppelt an; er ist nur vom Bauern b2 gedeckt."
  },
  "slaw-v9@a": {
-  "q": "Weiß fianchettiert mit 4.g3. Warum kannst du 4…dxc4 nehmen, ohne dass Weiß den Bauern sofort zurückholt?",
+  "q": "Weiß bereitet mit 4.g3 Lg2 vor. Warum kannst du 4…dxc4 nehmen, ohne dass Weiß den Bauern sofort zurückholt?",
   "o": [
    "Kein weißes Stück greift c4 an; Weiß braucht dafür erst einige Züge.",
    "Die Dame d1 holt ihn mit Dxc4 sofort zurück.",
@@ -2152,12 +2152,12 @@
  "bdrachen-h@10": {
   "q": "Mit 10…Sxd4 tauschst du Weiß' Springer ab. Warum ist das für dich gut?",
   "o": [
-   "Du gewinnst einen Bauern, weil Weiß nach dem Tausch auf d4 nicht zurückschlagen kann.",
+   "Du gewinnst einen Bauern, weil Weiß auf d4 nicht zurückschlagen kann.",
    "Weiß' Zentrumsspringer verschwindet, und mit …Lc6 zielst du auf e4.",
-   "Weiß müsste sonst auf c6 schlagen und gewinnt dabei eine Figur, weil c6 nur einmal gedeckt ist."
+   "Du gewinnst sofort Weiß' Dame auf d2."
   ],
   "r": 1,
-  "w": "Der Sd4 ist durch Le3 und Dd2 mehrfach gedeckt, einen Bauern gewinnst du also nicht, und dein Sc6 ist durch b7 und d7 sicher. Nach 11.Lxd4 Lc6 zielt dein Läufer auf e4 und der Lg7 steht Weiß' Läufer gegenüber."
+  "w": "Nach 11.Lxd4 Lc6 greift dein Läufer den Bauern e4 an. Einen Bauern gewinnst du durch den Springertausch nicht. Dein Lg7 bleibt zunächst durch den eigenen Sf6 verstellt."
  },
  "bdrachen-h@15": {
   "q": "Nach 13…Sg4 14.Lg5 greift Weiß deine Dame an. Warum ist 14…Lf6 eine gute Antwort?",
@@ -2230,14 +2230,14 @@
   "w": "Der Lh6 greift den Lg5 an. Nach 20.h4 Lxg5+ schlägst du mit Schach, weil die Diagonale g5–c1 offen ist, und die Fesselung ist weg. Den Sf6 deckt der Lh6 nicht."
  },
  "bdrachen-v2@a": {
-  "q": "Statt der Maróczy-Aufstellung spielt Weiß 5.Sc3. Welchen Plan verfolgt er damit?",
+  "q": "Was unterscheidet 5.Sc3 von der Maróczy-Aufstellung mit 5.c4?",
   "o": [
-   "Er will mit 6.Sxc6 sofort die Damen tauschen und ins Endspiel gehen.",
-   "Er will mit Lb5 den Sc6 binden und danach mit e5 gewinnen.",
-   "Schnelle Entwicklung (Le3, Lc4, f3), lange Rochade und ein Bauernsturm."
+   "Weiß erzwingt sofort einen Damentausch auf d8.",
+   "Weiß verhindert damit deine kurze Rochade.",
+   "Weiß entwickelt den Springer und stellt zunächst keinen Bauern nach c4."
   ],
   "r": 2,
-  "w": "5.Sc3 verzichtet auf c4 und baut den Jugoslawischen Angriff auf: Le3, Lc4, f3, Dd2, O-O-O, dann g4 und h4. Die Antwort 5…Lg7 entwickelt dich ebenfalls, und mit 6…Sf6, …O-O und …d6 bleibst du im Rennen."
+  "w": "Der Springer entwickelt sich nach c3 und blockiert dort zunächst den c-Bauern. Der Zug legt Weiß noch nicht auf einen bestimmten Angriffsplan fest. In dieser Linie folgen Le3, Lc4 und f3; später rochiert Weiß kurz."
  },
  "bdrachen-v2@5": {
   "q": "Nach 5.Sc3 spielst du 5…Lg7. Welche weiße Figur greift der Läufer an?",
@@ -2260,14 +2260,14 @@
   "w": "Der Bauer f3 deckt e4 und nimmt dem Sf6 das Feld g4. Mit Dd2, langer Rochade und g4/h4 plant Weiß den Angriff gegen deinen König; den Sd4 decken Le3 und die Dame schon."
  },
  "bdrachen-v2@15": {
-  "q": "Nach 12.a4 schlägst du 12…bxa4. Was ist dein dauerhafter Gewinn?",
+  "q": "Nach 12.a4 schlägst du 12…bxa4. Welche Linie kannst du danach für dein Gegenspiel nutzen?",
   "o": [
-   "Du gewinnst den Bauern a4 dauerhaft, denn Weiß kann ihn nicht zurückschlagen.",
-   "Du öffnest die h-Linie, und dein Turm greift Weiß' König direkt an.",
-   "Die b-Linie ist halboffen: Deine Türme zielen auf b2."
+   "Die h-Linie: Dein Turm greift Weiß' König direkt an.",
+   "Die e-Linie: Dort stehen keine Bauern mehr.",
+   "Die halboffene b-Linie: Ein Turm kann dort Druck auf b2 machen."
   ],
   "r": 2,
-  "w": "Nach bxa4 hast du keinen b-Bauern mehr, also zeigen deine Türme auf b2. Den Bauern a4 holt sich Weiß mit 13.Lxa4 (oder Sxa4) zurück; er ist kein dauerhafter Gewinn."
+  "w": "Nach 12…bxa4 hast du keinen b-Bauern mehr, Weiß aber noch den Bauern b2. Deshalb ist die b-Linie für dich halboffen. Mit einem Turm auf dieser Linie könntest du b2 angreifen. Weiß gewinnt den Bauern auf a4 mit 13.Lxa4 zurück."
  },
  "bdrachen-v2@20": {
   "q": "Auf 20.Sd5 spielst du 20…Lh6. Welche Figur greift der Läufer an?",
@@ -2332,12 +2332,12 @@
  "bdrachen-v4@10": {
   "q": "Nach 10.Dxd5 hat Weiß einen Bauern mehr. Wozu dient 10…Tb8?",
   "o": [
-   "Der Turm besetzt die b-Linie und greift b2 an: Gegenspiel für den Bauern.",
-   "Er gewinnt die Dame d5, weil sie nach dem Zug ungedeckt angegriffen steht.",
-   "Er verteidigt den Bauern a7, der sonst sofort verloren geht."
+   "Der Turm besetzt die halboffene b-Linie und greift b2 an.",
+   "Der Turm greift die Dame d5 an und gewinnt sie.",
+   "Der Turm deckt den Bauern a7."
   ],
   "r": 0,
-  "w": "Die b-Linie ist offen, Tb8 zielt auf b2. Der Lg7 ist durch den Bauern e5 noch gesperrt, aber du hast Entwicklung und Druck für den Bauern. Die Dame d5 wird vom Turm nicht angegriffen."
+  "w": "Auf der b-Linie steht kein schwarzer Bauer mehr, aber noch Weiß' Bauer b2. Mit …Tb8 greifst du ihn an und suchst Gegenspiel für den fehlenden Bauern. Die Dame d5 greift dein Turm nicht an."
  },
  "bdrachen-v4@15": {
   "q": "Nach 13.exd6 spielst du 13…Le6. Was greift der Läufer an?",
@@ -2460,14 +2460,14 @@
   "w": "Der Bauer d6 nimmt Weiß' Bauer e4 das Feld e5 und gibt dem Lc8 die Diagonale frei. Den Lc4 greift er nicht an, und f7 deckt er auch nicht; dort hält der König."
  },
  "bdrachen-v7@10": {
-  "q": "Weiß spielt 8.h3. Welches Feld nimmt der Bauer dir damit weg?",
+  "q": "Weiß spielt 8.h3. Welches Feld kontrolliert der Bauer damit?",
   "o": [
-   "Das Feld e5 für deinen Bauern d6, der danach nicht mehr ziehen darf.",
-   "Das Feld f5 für deinen Läufer, der damit eingesperrt wird.",
-   "Das Feld g4 für deinen Lc8 und den Sf6."
+   "Das Feld e5: Dein Bauer d6 darf dort nicht mehr schlagen.",
+   "Das Feld f5: Dein Läufer kann dort geschlagen werden.",
+   "Das Feld g4: Dort könnte Weiß deinen Läufer oder Springer mit hxg4 schlagen."
   ],
   "r": 2,
-  "w": "Der Bauer h3 greift g4 an. So kann weder der Lc8 noch der Sf6 nach g4, wo sie die Dame d1 anpeilen würden. Das Feld e5 kontrolliert dein Bauer d6, und f5 bleibt frei."
+  "w": "Der Bauer h3 greift g4 an. Damit erschwert er …Lg4 und später …Sg4. Ein Läufer auf g4 würde auf die Dame d1 zielen; ein Springer auf g4 greift d1 nicht an."
  },
  "bdrachen-v7@15": {
   "q": "Nach 13.The1 greift Weiß deinen Bauern e5 an. Wie löst 13…Sd7 das Problem?",
@@ -2567,17 +2567,17 @@
    "Die Bauern e6 und f7."
   ],
   "r": 0,
-  "w": "Von b5 aus erreicht der Springer c7, a7 und d6. Mit 12…Dd8 deckst du beide Bauern, und Sxd6 oder Sxa7 wären nur Abtausche."
+  "w": "Der Sb5 greift die Dame c7 sowie die Bauern a7 und d6 an. Mit 12…Dd8 bringst du die Dame in Sicherheit. a7 ist durch Sc6 und Ta8 gedeckt, d6 durch e7 und nun auch Dd8. Die Bauern sind deshalb nicht einfach zu gewinnen."
  },
  "bdrachen-v9@20": {
-  "q": "Nach 17.hxg6 schlägst du mit 17…fxg6. Was bedeutet das für die h-Linie?",
+  "q": "Nach 17.hxg6 schlägst du mit 17…fxg6 zurück. Wie steht es danach um die h-Linie?",
   "o": [
-   "Sie ist offen, und Weiß' Th1 zielt direkt auf deinen König g8.",
-   "Sie ist offen, und du kannst mit …Th8 Druck auf Weiß' König machen.",
-   "Sie bleibt geschlossen, weil dein Bauer h7 stehen bleibt."
+   "Sie ist vollständig offen, und der Th1 greift deinen König g8 direkt an.",
+   "Sie ist vollständig offen, und dein Turm greift Weiß' König an.",
+   "Sie ist für Weiß halboffen: Der eigene h-Bauer fehlt, dein Bauer h7 steht noch dort."
   ],
   "r": 2,
-  "w": "Nach …fxg6 steht der Bauer h7 weiter vor deinem König, die h-Linie bleibt zu; dafür öffnet sich die f-Linie für deine Türme. Mit …hxg6 wäre die h-Linie offen gewesen."
+  "w": "Weiß hat keinen h-Bauern mehr. Dein Bauer h7 bleibt aber stehen und kann zum Angriffsziel des Th1 werden. Mit …hxg6 wäre die h-Linie vollständig offen geworden. Die f-Linie ist nach …fxg6 für dich halboffen; auf f3 steht noch ein weißer Bauer."
  },
  "bdrachen-v10@a": {
   "q": "Nach 7.Df3 droht Weiß Dxf7 matt. Wie parierst du das?",
@@ -2904,13 +2904,13 @@
   "o": [
    "Er deckt den Bauern e4.",
    "Er greift den Bauern f3 an.",
-   "Er greift den Läufer e5 an und erzwingt den Tausch."
+   "Er greift den Läufer e5 an und bietet den Läufertausch an."
   ],
   "r": 2,
-  "w": "Von d6 aus zielt der Läufer auf Le5. Nach 18.Lxd6 Dxd6 sind die starken Läufer getauscht. e4 und f3 erreicht der Läufer nicht."
+  "w": "Von d6 aus greift dein Läufer den Läufer e5 an. In der Linie folgt 18.Lxd6 Dxd6. Weiß könnte den Läufer auch zurückziehen, etwa nach f4. e4 und f3 erreicht dein Läufer nicht."
  },
  "caroabt-v6@a": {
-  "q": "Weiß spielt 6.Lg5 und entwickelt mit Zug. Was bewirkt dein 6…Lg4?",
+  "q": "Weiß spielt 6.Lg5 und entwickelt seinen Läufer. Was bewirkt dein 6…Lg4?",
   "o": [
    "Er gewinnt den Läufer g5, weil dieser ungedeckt ist.",
    "Er droht 7…Lxf3 und gewinnt die Dame.",
@@ -2973,11 +2973,11 @@
   "q": "Nach 14.Se4 spielst du 14…Lf4. Was ist die Idee?",
   "o": [
    "Er gewinnt den Springer e4.",
-   "Er greift den Läufer d2 an und erzwingt den Tausch.",
+   "Er greift den Läufer d2 an und bietet den Läufertausch an.",
    "Er greift die Dame d3 an."
   ],
   "r": 1,
-  "w": "Der Läufer f4 zielt über e3 auf d2. Nach 15.Sxf6+ Sxf6 16.Lxf4 Dxf4 sind die beiden Läufer getauscht. e4 und d3 liegen nicht auf seinen Diagonalen."
+  "w": "Dein Läufer f4 greift über e3 den Läufer d2 an. In der Linie folgt 15.Sxf6+ Sxf6 16.Lxf4 Dxf4. Der Läufertausch ist aber nicht erzwungen. e4 und d3 liegen nicht auf den Diagonalen deines Läufers."
  },
  "carokl-h@20": {
   "q": "Nach 20.Tb3 steht dein Bauer b7 unter Druck. Wie hilft 20…O-O-O?",
@@ -2992,12 +2992,12 @@
  "carokl-v1@a": {
   "q": "Weiß spielt 5.Sg5. Wie antwortest du in dieser Linie?",
   "o": [
-   "5…Dxd4: du gewinnst den Bauern d4.",
-   "5…Lg6: der Läufer weicht aus, weil Sg5 ihn angreift.",
-   "5…Sd7: Entwicklung; Sg5 vertreibst du später mit …Sgf6 oder …h6."
+   "5…Dxd4: Du gewinnst den Bauern d4.",
+   "5…Lg6: Der Läufer weicht aus, weil Sg5 ihn angreift.",
+   "5…Sd7: Du entwickelst den Springer und deckst die Felder e5 und f6."
   ],
   "r": 2,
-  "w": "Sg5 bedroht f7 und h7, beide Bauern sind gedeckt. 5…Dxd4 verliert die Dame für einen Bauern (Dxd4). Der Läufer f5 wird von Sg5 nicht angegriffen."
+  "w": "Mit 5…Sd7 entwickelst du deinen Springer. Er kontrolliert e5 und unterstützt später den Springer auf f6. Sg5 greift deinen Läufer f5 nicht an. Nach 5…Dxd4 6.Dxd4 verlierst du deine Dame für einen Bauern."
  },
  "carokl-v1@5": {
   "q": "Nach 5.Sg5 Sd7 greift der Springer g5 den Bauern h7 an. Warum ist 6.Sxh7 kein Problem?",
@@ -3043,11 +3043,11 @@
   "q": "Nach 5.Ld3 steht der Bauer d4 frei zum Nehmen. Warum darfst du 5…Dxd4 spielen?",
   "o": [
    "Die Dame ist auf d4 gefangen und geht verloren.",
-   "Auf 6.Sf3 kehrt die Dame nach d8 zurück; du bleibst einen Bauern vorn.",
+   "Auf 6.Sf3 kehrt deine Dame nach d8 zurück; du bleibst einen Bauern vorn.",
    "Weil Lxf5 danach Matt droht."
   ],
   "r": 1,
-  "w": "Der Bauer d4 war nur durch die Dame gedeckt. Nach 6.Sf3 greift Weiß die Dame an, die nach d8 zurückgeht, und du hast einen Bauern mehr. Einen Mattangriff gibt es nicht."
+  "w": "Mit 5.Ld3 stellt Weiß seinen Läufer zwischen die Dame d1 und den Bauern d4. Dadurch ist d4 ungedeckt. Nach 5…Dxd4 6.Sf3 Dd8 hast du einen Bauern mehr und deine Dame steht sicher."
  },
  "carokl-v2@5": {
   "q": "Nach 5.Ld3 nimmst du 5…Dxd4. Was greift deine Dame an?",
@@ -3092,12 +3092,12 @@
  "carokl-v3@a": {
   "q": "Mit 5.f3 stützt Weiß den Springer e4. Was bezweckt 5…Sd7?",
   "o": [
-   "Er macht den Weg für …Sgf6 frei, damit der Springer e4 getauscht wird.",
-   "Er greift den Springer e4 sofort an.",
-   "Er deckt den Läufer f5."
+   "Du entwickelst den Springer und bereitest …Sgf6 mit Druck auf e4 vor.",
+   "Du greifst den Springer e4 sofort an.",
+   "Du deckst den Läufer f5."
   ],
   "r": 0,
-  "w": "Mit …Sd7 und …Sgf6 greifst du e4 an. Der Springer d7 greift e4 nicht selbst an und deckt auch f5 nicht."
+  "w": "Der Springer d7 kontrolliert e5 und f6. Nach …Sgf6 unterstützt er deinen zweiten Springer, der dann e4 angreift. Der Springer d7 selbst greift weder e4 an noch deckt er f5."
  },
  "carokl-v3@5": {
   "q": "Nach 5.f3 ist der Springer e4 gedeckt. Warum bringt dir 5…Lxe4 nichts?",
@@ -3152,12 +3152,12 @@
  "carokl-v4@5": {
   "q": "Nach 5.Sc3 spielst du 5…Sd7. Was ist die Idee?",
   "o": [
-   "Er greift den Springer c3 an.",
-   "Er bereitet …Sgf6 und …e5 vor.",
-   "Er deckt den Läufer f5."
+   "Du greifst den Springer c3 an.",
+   "Du bereitest …Sgf6 und …e5 vor.",
+   "Du deckst den Läufer f5."
   ],
   "r": 1,
-  "w": "Sd7 macht den Weg für Sgf6 frei und deckt e5. c3 und f5 liegen nicht auf seinen Feldern."
+  "w": "Der Springer d7 kontrolliert f6 und e5. Damit unterstützt er die Entwicklung des Springers g8 nach f6 und einen späteren Vorstoß …e5. c3 und f5 erreicht er nicht."
  },
  "carokl-v4@10": {
   "q": "Nach 7.Sge2 Sgf6 8.h4 nimmst du 8…Sxg4. Warum ist der Bauer g4 ungedeckt?",
@@ -3277,17 +3277,17 @@
    "Den Bauern e3."
   ],
   "r": 0,
-  "w": "Sg5 greift den Läufer f3 an. Weiß muss mit 19.Le2 ausweichen."
+  "w": "Dein Springer g5 greift Lf3 an. Weiß zieht in der Linie 19.Le2 und bringt den Läufer damit aus dem Angriff. Auch andere Läuferzüge sind möglich."
  },
  "carozs-v1@a": {
   "q": "Weiß schlägt 4.exd5. Warum ist 4…Dxd5 ein Fehler?",
   "o": [
    "Die Dame wäre auf d5 gefesselt.",
-   "Weil Dxd5 den Läufer g4 hängen lässt.",
-   "Sxd5 gewinnt die Dame für einen Springer."
+   "Der Zug lässt den Läufer g4 ungedeckt im Angriff stehen.",
+   "Nach 5.Sxd5 verlierst du die Dame gegen einen Springer."
   ],
   "r": 2,
-  "w": "Der Springer c3 greift d5 an. Nach cxd5 hast du Dame für Springer gegeben, deshalb schlägst du mit dem c-Bauern."
+  "w": "Der Sc3 greift d5 an. Nach 4…Dxd5 5.Sxd5 cxd5 hättest du deine Dame gegen einen Springer getauscht. Deshalb schlägst du mit 4…cxd5 zurück."
  },
  "carozs-v1@5": {
   "q": "Welchen Springer fesselt 3…Lg4 an die Dame d1?",
@@ -3304,10 +3304,10 @@
   "o": [
    "Er deckt den Springer d7.",
    "Er greift den Läufer f3 an.",
-   "Er besetzt die halboffene c-Linie und drückt auf den Springer c3."
+   "Er besetzt die halboffene c-Linie und greift den Springer c3 an."
   ],
   "r": 2,
-  "w": "Tc8 nutzt die offene c-Linie, weil dein c-Bauer getauscht ist. Der Springer c3 ist das Ziel."
+  "w": "Auf der c-Linie steht kein schwarzer Bauer mehr, aber noch der weiße Bauer c2. Deshalb heißt sie halboffen. Dein Turm c8 greift auf dieser Linie den Sc3 an."
  },
  "carozs-v1@15": {
   "q": "Du spielst 15…b4. Was greift der Bauer an?",
@@ -3342,12 +3342,12 @@
  "carozs-v2@5": {
   "q": "Du spielst 5…Sf6. Was greift der Springer an?",
   "o": [
-   "Den Springer e4, den nichts deckt.",
-   "Den Springer f3, hinter dem die Dame steht.",
+   "Den ungedeckten Springer e4.",
+   "Den Springer f3.",
    "Die Dame d1."
   ],
   "r": 0,
-  "w": "Sf6 greift e4 an. Weiß muss mit 6.Sxf6+ tauschen, und du schlägst mit dem e-Bauern zurück."
+  "w": "Dein Springer f6 greift den ungedeckten Se4 an. Weiß entscheidet sich in der Linie für 6.Sxf6+. Du schlägst mit 6…exf6 zurück; der Tausch ist nicht erzwungen."
  },
  "carozs-v2@10": {
   "q": "Warum schlägst du 6…exf6 und nicht 6…gxf6?",
@@ -3360,14 +3360,14 @@
   "w": "Nach exf6 kannst du den Läufer sofort mit Lb4+ entwickeln. gxf6 würde deine Königsstellung zerstören."
  },
  "carozs-v2@15": {
-  "q": "14.Sh4 greift deinen Läufer g6 an. Warum darfst du ihn stehen lassen?",
+  "q": "14.Sh4 greift deinen Läufer g6 an. Warum kannst du einen Tausch auf g6 zulassen?",
   "o": [
-   "Der Läufer ist ungedeckt, aber Weiß kann nicht schlagen.",
+   "Der Läufer ist ungedeckt, aber Weiß kann ihn nicht schlagen.",
    "Die Dame c7 deckt ihn.",
-   "Die Bauern f7 und h7 decken ihn; auf Sxg6 schlägst du zurück."
+   "Die Bauern f7 und h7 decken ihn; nach Sxg6 kannst du zurückschlagen."
   ],
   "r": 2,
-  "w": "Die Bauern f7 und h7 decken g6. Nach Sxg6 hxg6 öffnest du die h-Linie für deinen Turm."
+  "w": "Dein Läufer g6 ist durch f7 und h7 gedeckt. Nach Sxg6 kannst du beispielsweise mit …hxg6 zurückschlagen. Dabei tauschst du deinen Läufer gegen den weißen Springer und verlierst keine Figur."
  },
  "carozs-v2@20": {
   "q": "Du spielst 19…Dd6. Was greift die Dame an?",
@@ -3437,17 +3437,17 @@
    "Die Dame e1."
   ],
   "r": 1,
-  "w": "Sb6 greift Lc4 an. Der Läufer muss nach b3 ziehen, und du entwickelst mit Tempo."
+  "w": "Mit 8…Sb6 entwickelst du deinen Springer und greifst Lc4 an. Weiß zieht in der Linie 9.Lb3. Dieser Rückzug ist nicht erzwungen."
  },
  "carofant-h@15": {
   "q": "Du spielst 12…Lc5. Was greift der Läufer an?",
   "o": [
    "Den Springer f3.",
    "Den Bauern e5.",
-   "Den Springer d4, den kein Stein deckt."
+   "Den zunächst ungedeckten Springer d4."
   ],
   "r": 2,
-  "w": "Lc5 greift Sd4 an. Weiß muss mit 13.Sf3 zurückziehen."
+  "w": "Dein Läufer c5 greift Sd4 an. Weiß zieht in der Linie den zweiten Springer von d2 nach f3 und deckt damit Sd4. Der angegriffene Springer bleibt auf d4 stehen."
  },
  "carofant-h@20": {
   "q": "Du spielst 17…f6. Was soll der Bauer?",
@@ -3500,14 +3500,14 @@
   "w": "Der Läufer c5 greift den Springer auf a3 an und belastet den Bauern f2. Zugleich entwickelst du dich mit Tempo."
  },
  "alapin-v1@a": {
-  "q": "Weiß baut mit 4.d4 ein Bauernzentrum auf. Warum schlägst du 4…cxd4?",
+  "q": "Weiß besetzt mit 4.d4 das Zentrum. Warum schlägst du 4…cxd4?",
   "o": [
    "Du gewinnst einen Bauern, weil Weiß nicht zurückschlagen kann.",
    "Du verhinderst dxc5, das deinen Springer d5 gewinnen würde.",
-   "Du tauschst deinen Flügelbauern c5 gegen Weiß’ c-Bauern und greifst danach das Zentrum an."
+   "Du tauschst deinen c-Bauern gegen Weiß’ d-Bauern und bereitest Druck auf das Zentrum vor."
   ],
   "r": 2,
-  "w": "Nach dem Tausch hat Weiß keinen c-Bauern mehr, und du kannst mit ...Sc6 den Bauern d4 beschießen. Du gibst dir so Gegenspiel im Zentrum."
+  "w": "Dein c-Bauer schlägt Weiß’ d-Bauern. Nach cxd4 steht Weiß’ ursprünglicher c-Bauer auf d4. Mit …Sc6 kannst du ihn angreifen."
  },
  "alapin-v1@5": {
   "q": "Nach 4…cxd4 5.Sf3 greift Weiß deinen Bauern d4 an. Wie hilft dir 5…Sc6?",
@@ -3517,17 +3517,17 @@
    "Der Springer greift den Springer f3 an."
   ],
   "r": 1,
-  "w": "Sc6 deckt d4 und übt zugleich Druck auf e5 aus. Weiß muss deshalb mit cxd4 zurückschlagen."
+  "w": "Dein Springer c6 deckt d4 und greift zugleich e5 an. Den Bauern e5 deckt Weiß mit Sf3. Weiß kann auf d4 zurückschlagen, muss das aber nicht sofort tun."
  },
  "alapin-v1@10": {
-  "q": "Nach 9.Sxe5 hängt dein Springer c6 am Läufer b5. Warum spielst du 9…Ld7?",
+  "q": "Nach 9.Sxe5 darf dein Springer c6 nicht ziehen, weil sonst Lb5 Schach gäbe. Wie hilft 9…Ld7?",
   "o": [
    "Der Läufer greift den Läufer b5 an.",
    "Der Läufer greift den Springer e5 an.",
-   "Der Läufer steht zwischen Lb5 und König und löst die Fesselung."
+   "Der Läufer stellt sich zwischen c6 und deinen König und deckt den Springer."
   ],
   "r": 2,
-  "w": "Der Springer c6 war gefesselt: Lb5 blickt durch c6 auf den König e8. Der Läufer auf d7 deckt c6 und schiebt sich in diese Linie."
+  "w": "Der Läufer b5 zielt über c6 und d7 auf deinen König e8. Mit …Ld7 stellst du eine weitere Figur in diese Diagonale. Zugleich deckt der Läufer deinen Springer c6."
  },
  "alapin-v1@15": {
   "q": "Warum spielst du 13…Td8?",
@@ -3540,14 +3540,14 @@
   "w": "Weiß’ d-Bauer hat keine Nachbarbauern und ist ein Ziel. Der Turm auf der d-Linie verstärkt Dame d7, Läufer g7 und Springer c6 gegen d4."
  },
  "alapin-v1@20": {
-  "q": "Nach 20.Le5 greift Weiß deinen Läufer g7 an. Was ist an 20…Sc4 stark?",
+  "q": "Nach 20.Le5 greift Weiß deinen Läufer g7 an. Welche Ziele greift 20…Sc4 an?",
   "o": [
    "Der Springer deckt den Läufer g7.",
    "Der Springer greift den Läufer e5 und den Bauern b2 an.",
    "Der Springer greift den Bauern d4 an."
   ],
   "r": 1,
-  "w": "Sc4 attackiert den Läufer e5 und den Bauern b2 zugleich. Weiß kann nicht beides ohne Weiteres sichern."
+  "w": "Dein Springer c4 greift Le5 und b2 an. Den Läufer deckt der Bauer d4. Der zusätzliche Angriff auf b2 gibt dir Gegenspiel, erzwingt aber keinen Materialgewinn."
  },
  "alapin-v2@a": {
   "q": "Weiß schlägt mit 5.cxd4 zurück und hat ein starkes Zentrum. Wie gehst du mit 5…Sc6 vor?",
@@ -3650,24 +3650,24 @@
   "w": "Du hast den Mehrbauern aus dem Abzweig behalten. Bei weniger Material ist es leichter, ihn zu verwerten."
  },
  "alapin-v4@a": {
-  "q": "Weiß spielt ruhig 3.d3 und verzichtet auf das Zentrum. Warum ist 3…Sc6 sinnvoll?",
+  "q": "Weiß stützt mit 3.d3 seinen Bauern e4. Warum ist 3…Sc6 sinnvoll?",
   "o": [
    "Der Springer greift den Bauern d3 an.",
-   "Der Springer droht Sxe4 und gewinnt einen Bauern.",
+   "Der Springer gewinnt sofort den Bauern e4.",
    "Der Springer entwickelt sich und kontrolliert d4 und e5."
   ],
   "r": 2,
-  "w": "Sc6 entwickelt und besetzt d4 und e5. e4 ist durch d3 gedeckt, ein Bauerngewinn droht nicht."
+  "w": "Du entwickelst deinen Springer und kontrollierst die Zentralfelder d4 und e5. Der Bauer e4 ist durch d3 gedeckt; ein sofortiger Bauerngewinn droht nicht."
  },
  "alapin-v4@5": {
-  "q": "Nach 3.d3 spielst du 3…Sc6, Weiß antwortet 4.f4. Was bewirkt 4…d5?",
+  "q": "Nach 3.d3 Sc6 4.f4 spielst du 4…d5. Was bewirkt der Bauernzug?",
   "o": [
-   "Der Bauer droht, e4 zu gewinnen.",
-   "Der Bauer besetzt die Mitte und greift e4 an.",
+   "Der Bauer greift den Springer f3 an.",
+   "Der Bauer besetzt das Zentrum und verstärkt den Angriff auf e4.",
    "Der Bauer deckt den Springer f6."
   ],
   "r": 1,
-  "w": "Der Bauer d5 greift e4 an und hält das Zentrum. e4 ist durch d3 gedeckt, also droht kein Gewinn."
+  "w": "Der Bauer d5 und dein Springer f6 greifen beide e4 an. Weiß deckt e4 bisher nur mit d3. Die einfache Deckung reicht gegen diese beiden Angreifer nicht aus."
  },
  "alapin-v4@10": {
   "q": "Wohin gehört dein Läufer c8 hier, bevor du ...e6 spielst? Warum 6…Lf5?",
@@ -3697,7 +3697,7 @@
    "Den Springer e2 und den Turm a1."
   ],
   "r": 1,
-  "w": "Dg2 greift Th3 und Lf2 an. Der Turm h3 ist ungedeckt, deshalb muss Weiß mit 17.Sg1 reagieren."
+  "w": "Deine Dame greift Th3 und Lf2 an. Den Läufer deckt Ke1, den Turm zunächst niemand. Weiß kann ihn mit 17.Sg1 decken oder etwa mit 17.Tg3 auf ein gedecktes Feld ziehen."
  },
  "alapin-v5@a": {
   "q": "Weiß vertreibt deinen Springer d5 mit 4.c4. Was ist das Ziel von 4…Sb4?",
@@ -3710,14 +3710,14 @@
   "w": "Auf b4 steht der Springer sicher. Sc2+ würde nach Dxc2 nichts gewinnen, aber ...d5 greift c4 an."
  },
  "alapin-v5@5": {
-  "q": "Du spielst 5…d5. Was greift der Bauer an?",
+  "q": "Du spielst 5…d5. Welchen weißen Bauern greift dein Bauer an?",
   "o": [
    "Den Bauern c4.",
    "Den Bauern e5.",
-   "Den Springer b1."
+   "Den Bauern d3."
   ],
   "r": 0,
-  "w": "Der Bauer d5 greift c4 an, und Weiß muss die Spannung lösen. Dein Springer b4 steht zunächst sicher."
+  "w": "Dein Bauer d5 greift c4 an. Weiß kann im Zentrum tauschen oder zunächst mit 6.a3 deinen Springer b4 angreifen."
  },
  "alapin-v5@10": {
   "q": "Du spielst 10…Db3. Was soll der Zug?",
@@ -3730,14 +3730,14 @@
   "w": "Db3 greift Dd1 an und bietet den Tausch an. Der Bauer b2 und der Springer c3 sind gedeckt, du gewinnst also nichts, zwingst Weiß aber zu einer Entscheidung."
  },
  "alapin-v5@15": {
-  "q": "Nach 12.Dxb3 schlägst du 12…Sxb3. Was greift der Springer an?",
+  "q": "Nach 12.Dxb3 schlägst du 12…Sxb3. Welche weißen Figuren greift der Springer an?",
   "o": [
    "Den Bauern a3 und den Springer c3.",
    "Die Dame d1.",
    "Den Turm a1 und den Läufer c1."
   ],
   "r": 2,
-  "w": "Nach dem Damentausch steht dein Springer auf b3 und beschießt a1 und c1. Weiß muss mit 13.Tb1 reagieren."
+  "w": "Dein Springer b3 greift Ta1 und Lc1 an. Den Läufer deckt die Dame d1. Weiß kann den Turm zum Beispiel mit 13.Tb1 oder 13.Ta2 retten."
  },
  "alapin-v5@20": {
   "q": "Weiß gibt 20.Sd6+ und greift zugleich deinen Läufer f5 an. Warum ist 20…Lxd6 gut?",
@@ -3820,7 +3820,7 @@
   "w": "Der Bauer d4 greift c3 und e3 an. Weiß muss den Springer wegziehen und verliert Zeit."
  },
  "grandprix-v1@15": {
-  "q": "Warum bringst du den Turm mit 14…Ta7 aufs siebte Feld?",
+  "q": "Warum bringst du den Turm mit 14…Ta7 auf die siebte Reihe?",
   "o": [
    "Er greift den Bauern a4 an.",
    "Er deckt den Bauern b6 gegen den Läufer.",
@@ -3914,10 +3914,10 @@
   "o": [
    "Der Läufer a6 greift den Springer c3 an.",
    "Der Läufer a6 deckt den Springer c6.",
-   "Der Läufer a6 greift den Bauern d3 an und zielt auf den Turm f1."
+   "Der Läufer a6 greift den Bauern d3 an und zielt dahinter auf den Turm f1."
   ],
   "r": 2,
-  "w": "Der Läufer geht über b6 nach a6, um den Bauern d3 zu bedrängen. Dahinter steht der Turm f1."
+  "w": "Mit …b6 räumst du das Feld b7. Dein Läufer zieht von c8 über b7 nach a6. Dort greift er d3 an; hinter dem Bauern steht auf derselben Diagonale der Turm f1."
  },
  "grandprix-v3@20": {
   "q": "18…h6: Was soll der Bauer?",
@@ -4024,10 +4024,10 @@
   "o": [
    "Den Turm c6, der ungedeckt ist.",
    "Den Läufer a4.",
-   "Den Turm c6, der vom Läufer a4 gedeckt ist."
+   "Den Turm c6, den der Läufer a4 deckt."
   ],
   "r": 2,
-  "w": "Ld7 greift Tc6 an. Der Turm ist durch La4 gedeckt, du gewinnst also nichts, zwingst Weiß aber zu einer Entscheidung."
+  "w": "Du drohst, deinen Läufer gegen den wertvolleren Turm c6 zu tauschen. Die Deckung durch La4 verhindert diesen Materialgewinn nicht. Weiß sollte den Turm retten."
  },
  "morra-h@20": {
   "q": "16…Lb5 greift zwei Figuren an. Welche?",
@@ -4057,7 +4057,7 @@
    "Drei Bauern."
   ],
   "r": 1,
-  "w": "Du hast d4, c3 und b2 erobert; Weiß hat nur den Bauern b2 zurückgeholt. Dafür hat er den besseren Entwicklungsstand."
+  "w": "Dein c-Bauer hat Weiß’ d-, c- und b-Bauern geschlagen. Danach hat Weiß diesen c-Bauern auf b2 genommen. Du hast somit zwei Bauern mehr; Weiß hat dafür mehr Figuren entwickelt."
  },
  "morra-v1@10": {
   "q": "Der Läufer c4 zielt auf f7. Welcher deiner Züge sperrt diese Diagonale?",
@@ -4090,14 +4090,14 @@
   "w": "Dg4 und Le5 zielen beide auf g7. Der Bauer g6 versperrt der Dame die g-Linie."
  },
  "morra-v2@a": {
-  "q": "Weiß nagelt mit 6.Lb5 den Springer c6 fest. Wie hilft dir 6…Dc7?",
+  "q": "Weiß greift mit 6.Lb5 deinen Springer c6 an. Was bewirkt 6…Dc7?",
   "o": [
-   "Die Dame deckt den Springer c6.",
+   "Die Dame deckt den Springer c6 zusätzlich.",
    "Die Dame greift den Läufer b5 an.",
    "Die Dame gewinnt den Springer c3."
   ],
   "r": 0,
-  "w": "Dc7 deckt c6. Du kannst so mit ...a6 den Läufer fragen, ohne dass Lxc6 etwas gewinnt."
+  "w": "Deine Dame c7 deckt den Springer c6 zusätzlich zu den Bauern b7 und d7. Du entwickelst die Dame und kannst anschließend mit …a6 den Läufer angreifen."
  },
  "morra-v2@10": {
   "q": "Du spielst 9…Sf6 und nach 10.Tc1 den Bauern 10…h6. Was soll er?",
@@ -4120,14 +4120,14 @@
   "w": "Sd5 greift Dc7 und Sf6 an. Mit 12…Sxd5 schlägst du den Angreifer und löst beide Probleme zugleich."
  },
  "morra-v2@20": {
-  "q": "Du spielst 20…Ld7. Warum ist der Zug nötig?",
+  "q": "Was verbessert 20…Ld7 an deiner Stellung?",
   "o": [
    "Der Läufer greift den Turm c1 an.",
    "Der Läufer deckt den Turm e7.",
-   "Der Läufer c8 ist deine letzte unentwickelte Figur, und die Türme verbinden sich."
+   "Du entwickelst deinen letzten Läufer und deckst den Bauern c6."
   ],
   "r": 2,
-  "w": "Ld7 bringt die letzte Figur ins Spiel. Danach stehen die Türme bereit für die offenen Linien."
+  "w": "Dein Läufer verlässt c8 und kommt ins Spiel. Von d7 aus deckt er den Bauern c6. Zugleich räumt er die achte Reihe für deine Türme."
  },
  "morra-v3@a": {
   "q": "Weiß entwickelt mit 6.Ld3. Wozu ist 6…d6 gut?",
@@ -4150,14 +4150,14 @@
   "w": "e5 greift f4 an, und der Läufer muss weichen. Dein Zentrum wird dadurch fest."
  },
  "morra-v3@15": {
-  "q": "14.Sg5 greift deinen Läufer e6 an. Wodurch ist er gedeckt?",
+  "q": "14.Sg5 greift deinen Läufer e6 an. Wodurch ist dieser Läufer gedeckt?",
   "o": [
    "Durch den Turm e8 und den Bauern f7.",
    "Er ist ungedeckt.",
    "Durch den Bauern f7."
   ],
   "r": 2,
-  "w": "Der Bauer f7 deckt e6. Der Turm e8 steht hinter dem Läufer e7 und deckt nichts. Auf Sxe6 schlägst du einfach mit fxe6 zurück."
+  "w": "Der Bauer f7 deckt deinen Läufer e6. Der Turm e8 deckt ihn nicht, weil der eigene Läufer e7 dazwischensteht. Nach Sxe6 kannst du mit …fxe6 zurückschlagen."
  },
  "morra-v3@20": {
   "q": "18.Lg5 greift deinen Springer f6 an. Wie bleibt er gedeckt?",
@@ -4210,24 +4210,24 @@
   "w": "Der Springer d3 greift c1 an und nimmt dort den Turm, wenn Weiß nicht reagiert."
  },
  "morra-v5@a": {
-  "q": "Weiß spielt 6.e5. Wie antwortest du mit 6…d5?",
+  "q": "Weiß spielt 6.e5. Was erreichst du mit 6…d5?",
   "o": [
-   "Der Bauer fixiert e5 und besetzt das Zentrum.",
-   "Der Bauer schlägt den Bauern e5.",
-   "Der Bauer greift den Springer c3 an."
+   "Du besetzt das Zentrum und kontrollierst c4 und e4.",
+   "Du schlägst den Bauern e5.",
+   "Du greifst den Springer c3 an."
   ],
   "r": 0,
-  "w": "d5 stoppt Weiß’ Zentrumsvorstoß und hält e5 fest. Später kannst du mit ...f6 daran nagen."
+  "w": "Dein Bauer besetzt d5 und kontrolliert c4 und e4. Gegen den vorgeschobenen Bauern e5 kannst du anschließend mit …f6 vorgehen."
  },
  "morra-v5@10": {
-  "q": "Du spielst 7…f6. Was bewirkt der Bauer?",
+  "q": "Du spielst 7…f6. Was bewirkt der Bauernzug?",
   "o": [
-   "Er greift den Bauern e5 an und will die Kette sprengen.",
-   "Er deckt den Springer c6.",
-   "Er greift den Läufer d3 an."
+   "Du greifst den Bauern e5 an und bereitest einen Tausch im Zentrum vor.",
+   "Du deckst den Springer c6.",
+   "Du greifst den Läufer d3 an."
   ],
   "r": 0,
-  "w": "f6 greift e5 an. Weiß’ Bauernkette soll gesprengt werden, damit du das Zentrum öffnest."
+  "w": "Dein Bauer f6 greift e5 an. Mit …fxe5 kannst du den vorgeschobenen Bauern beseitigen und die Stellung im Zentrum öffnen."
  },
  "morra-v5@15": {
   "q": "15.Lxe5 greift deine Dame c7 an. Warum ist 15…Ld6 passend?",
@@ -4290,14 +4290,14 @@
   "w": "f6 greift e5 an. Du willst die Kette e5 aufbrechen, weil ihn nur der Turm e1 deckt."
  },
  "rossolimo-v1@a": {
-  "q": "Weiß tauscht mit 4.Lxc6 Läufer gegen Springer. Was bekommst du mit 4…dxc6?",
+  "q": "Weiß tauscht mit 4.Lxc6 seinen Läufer gegen deinen Springer. Was bekommst du nach 4…dxc6?",
   "o": [
-   "Das Läuferpaar und eine offene d-Linie.",
+   "Das Läuferpaar und eine für dich halboffene d-Linie.",
    "Eine bessere Bauernstruktur als Weiß.",
-   "Einen Bauern, weil Weiß nicht zurückschlagen kann."
+   "Einen zusätzlichen Bauern."
   ],
   "r": 0,
-  "w": "Weiß gibt seinen Läufer her, du hast zwei Läufer. Dafür hast du c6-Doppelbauern, aber freie Linien."
+  "w": "Du behältst beide Läufer. Dafür stehen deine c-Bauern nun auf c5 und c6. Die d-Linie ist für dich halboffen: Du hast dort keinen Bauern mehr, Weiß aber schon."
  },
  "rossolimo-v1@5": {
   "q": "Nach 5.d3 ziehst du 5…Lg7. Was greift der Läufer an?",
@@ -4310,14 +4310,14 @@
   "w": "Der Läufer g7 blickt über die lange Diagonale bis b2. Der Bauer ist gedeckt, aber du bindest Weiß’ Läufer c1."
  },
  "rossolimo-v1@10": {
-  "q": "Nach 10.Lh6 droht Sxe5, denn dein Bauer e5 ist ungedeckt. Wie löst 10…Te8 das Problem?",
+  "q": "Nach 10.Lh6 ist dein Bauer e5 ungedeckt. Wie hilft 10…Te8?",
   "o": [
-   "Der Turm deckt e5 auf der offenen e-Linie.",
+   "Der Turm deckt den Bauern e5.",
    "Der Turm greift den Läufer h6 an.",
    "Der Turm greift den Springer f3 an."
   ],
   "r": 0,
-  "w": "Te8 deckt e5. Das Läuferangebot auf g7 nimmst du danach einfach mit dem König an."
+  "w": "Zwischen deinem Turm e8 und dem Bauern e5 stehen keine Figuren. Der Turm deckt deshalb e5. Nach 11.Lxg7 schlägst du mit 11…Kxg7 zurück."
  },
  "rossolimo-v1@15": {
   "q": "Du spielst 13…a5 gegen 13.a4. Was bewirkt der Bauer?",
@@ -4330,14 +4330,14 @@
   "w": "a5 stoppt den weißen Randbauern und beherrscht b4. Damit nimmst du Weiß’ Springern das Feld b4."
  },
  "rossolimo-v1@20": {
-  "q": "19…Dg5 bietet den Damentausch an. Welche weißen Steine greift die Dame an?",
+  "q": "19…Dg5 bietet den Damentausch an. Welche weißen Figuren greift die Dame an?",
   "o": [
    "Den Springer h2 und den Turm a1.",
    "Die Dame d2 und den Bauern e4.",
    "Die Dame d2 und den Springer g3."
   ],
   "r": 2,
-  "w": "Dg5 greift Dd2 und Sg3 an. Weiß tauscht, und du bekommst mit hxg5 eine offene h-Linie."
+  "w": "Deine Dame g5 greift Dd2 und Sg3 an. Nach 20.Dxg5 hxg5 ist die h-Linie für dich halboffen: Dein h-Bauer hat sie verlassen, Weiß’ Bauer h3 steht noch darauf."
  },
  "rossolimo-v2@a": {
   "q": "Weiß entwickelt mit 4.Sc3. Welche Idee hat 4…Lg7?",
@@ -4392,12 +4392,12 @@
  "rossolimo-v3@a": {
   "q": "Nach 5.c3 ist der Bauer e4 ungedeckt. Welche Drohung stellt 5…Sf6 auf?",
   "o": [
-   "Sd5 und Matt auf c3.",
-   "Sxe4, denn der Bauer e4 ist ungedeckt.",
+   "…Sd5 mit Matt auf c3.",
+   "…Sxe4 mit Bauerngewinn.",
    "Der Springer greift den Läufer b5 an."
   ],
   "r": 1,
-  "w": "Sf6 greift e4 an. Weiß muss mit 6.Te1 decken, und du erhältst eine gute Entwicklung."
+  "w": "Dein Springer f6 greift den ungedeckten Bauern e4 an. Weiß kann ihn beispielsweise mit 6.Te1 oder 6.d3 decken."
  },
  "rossolimo-v3@5": {
   "q": "Was hat Weiß mit 5.c3 vor?",
@@ -4410,14 +4410,14 @@
   "w": "c3 deckt d4 und bereitet den Zentrumsaufbau vor. Du reagierst mit Sf6 und greifst e4 an."
  },
  "rossolimo-v3@10": {
-  "q": "Nach 8.e5 steht dein Springer f6 angegriffen. Warum ist 8…Se4 sicher?",
+  "q": "Nach 8.e5 ist dein Springer f6 angegriffen. Warum steht er nach 8…Se4 gedeckt?",
   "o": [
-   "Er steht ungedeckt, aber Weiß kann nicht schlagen.",
-   "Er steht durch den Bauern d5 gedeckt.",
+   "Weiß kann ihn grundsätzlich nicht schlagen.",
+   "Der Bauer d5 deckt ihn auf e4.",
    "Er greift den Bauern e5 an."
   ],
   "r": 1,
-  "w": "Se4 steht stabil, weil d5 ihn deckt. Außerdem blockiert er den e-Bauern."
+  "w": "Dein Bauer d5 deckt den Springer auf e4. Von dort greift der Springer außerdem den weißen Bauern c3 an."
  },
  "rossolimo-v3@15": {
   "q": "Du spielst 13…h6. Was greift der Bauer an?",
@@ -4450,24 +4450,24 @@
   "w": "Lg7 beschießt c3 über die lange Diagonale. So wird d4 für Weiß schwieriger."
  },
  "rossolimo-v4@5": {
-  "q": "Du spielst 5…Db6. Welche Figur greift die Dame an?",
+  "q": "Du spielst 5…Db6. Welche weiße Figur greift deine Dame an?",
   "o": [
    "Den Bauern d4.",
    "Den Bauern b2.",
    "Den Läufer b5, den kein weißer Stein deckt."
   ],
   "r": 2,
-  "w": "Db6 greift den ungedeckten Läufer b5 an. Weiß muss mit a4 oder Lxc6 reagieren."
+  "w": "Deine Dame greift den ungedeckten Läufer b5 an. Weiß kann ihn mit 6.a4 decken, auf c6 tauschen oder zum Beispiel nach e2 zurückziehen."
  },
  "rossolimo-v4@10": {
-  "q": "Du spielst 8…a6. Was bewirkt der Bauer?",
+  "q": "Du spielst 8…a6. Was bewirkt der Bauernzug?",
   "o": [
-   "Er greift den Läufer b5 an.",
-   "Er greift den Bauern a4 an.",
-   "Er deckt die Dame b6."
+   "Der Bauer greift den Läufer b5 an.",
+   "Der Bauer greift den Bauern a4 an.",
+   "Der Bauer deckt die Dame b6."
   ],
   "r": 0,
-  "w": "a6 stellt den Läufer b5 zur Rede. Weiß tauscht auf c6, und du bekommst die offene b-Linie."
+  "w": "Dein Bauer a6 greift Lb5 an. Nach 9.Lxc6+ bxc6 ist die b-Linie für dich halboffen: Dein b-Bauer hat sie verlassen, Weiß’ Bauer b2 steht noch darauf."
  },
  "rossolimo-v4@15": {
   "q": "Du spielst 14…Lg4. Was greift der Läufer an?",
@@ -4480,24 +4480,24 @@
   "w": "Lg4 greift den Springer f3 an. Dahinter steht die Dame d1, der Springer ist also gebunden."
  },
  "rossolimo-v4@20": {
-  "q": "Du spielst 17…Db4. Welche Bauern greift die Dame an?",
+  "q": "Du spielst 17…Db4. Welche weißen Bauern greift deine Dame an?",
   "o": [
    "a4 und e5.",
    "b2 und g2.",
    "a4 und b2."
   ],
   "r": 2,
-  "w": "Db4 greift a4 und b2 an. Weiß muss beide Bauern decken: a4 durch Ta1, b2 durch Te2."
+  "w": "Deine Dame greift a4 und b2 an. Beide Bauern sind bereits gedeckt: a4 durch Ta1 und b2 durch Te2. Ein sofortiger Bauerngewinn droht deshalb nicht."
  },
  "rossolimo-v5@a": {
-  "q": "Weiß spielt 4.d4 und greift c5 an. Warum ist 4…cxd4 gut?",
+  "q": "Weiß spielt 4.d4 und greift c5 an. Was erreichst du mit 4…cxd4?",
   "o": [
-   "Du gewinnst damit den Läufer b5.",
-   "Du gibst c5 auf, um Zeit für die Rochade zu gewinnen.",
+   "Du gewinnst den Läufer b5.",
+   "Du deckst den Bauern e7.",
    "Du löst die Spannung und schlägst Weiß’ Zentrumsbauern."
   ],
   "r": 2,
-  "w": "cxd4 tauscht deinen Flügelbauern gegen Weiß’ Zentrumsbauern. Weiß muss ihn mit c3 oder Sxd4 zurückholen."
+  "w": "Dein c-Bauer schlägt Weiß’ d-Bauern. Weiß kann mit 5.Sxd4 sofort zurückschlagen oder mit 5.c3 einen späteren Schlag auf d4 vorbereiten."
  },
  "rossolimo-v5@5": {
   "q": "Nach 5.c3 ist der Bauer e4 ungedeckt. Welcher Zug greift ihn an?",
@@ -4510,14 +4510,14 @@
   "w": "Sf6 greift e4 an. Weiß weicht mit 6.e5 nach vorn aus."
  },
  "rossolimo-v5@10": {
-  "q": "Nach 7.Db3 steht dein Springer d5 unter Beschuss. Was bewirkt 7…Sc7?",
+  "q": "Nach 7.Db3 ist dein Springer d5 angegriffen. Was bewirkt 7…Sc7?",
   "o": [
    "Der Springer weicht aus und greift die Dame b3 an.",
    "Der Springer weicht aus und deckt den Bauern b7.",
    "Der Springer weicht aus und greift den Läufer b5 an."
   ],
   "r": 2,
-  "w": "Sc7 rettet den Springer und greift b5 an. Weiß muss den Läufer schlagen oder zurückziehen."
+  "w": "Dein Springer weicht nach c7 aus und greift Lb5 an. Die Dame b3 deckt den Läufer. Weiß muss ihn deshalb nicht sofort ziehen und spielt in der Linie zunächst 8.cxd4."
  },
  "rossolimo-v5@15": {
   "q": "Welche weißen Figuren greift dein Springer mit 13…Sed4 an?",
@@ -4527,7 +4527,7 @@
    "Den Springer c3 und den Turm d1."
   ],
   "r": 0,
-  "w": "Der Springer d4 greift b3, e2 und f3 an. Weiß muss tauschen, und du bleibst aktiv."
+  "w": "Dein Springer d4 greift Db3, Sf3 und Le2 an. Weiß kann ihn wie in der Linie mit 14.Sxd4 schlagen. Auch ein Damenzug wie 14.Db4 ist möglich."
  },
  "rossolimo-v5@20": {
   "q": "Du spielst 17…Le6. Was greift der Läufer an?",
@@ -4590,14 +4590,14 @@
   "w": "Auf e5 steht ein Bauer, den d6 schützt. Der Lg7 deckt e5 nicht, solange der Sf6 auf der Diagonale steht. Mit …Sc6 baust du Druck auf d4 auf."
  },
  "kid-v1@5": {
-  "q": "Mit 5…O-O bereitest du den typischen Hebel …e5 vor. Welchen Bauern greift …e5 an?",
+  "q": "Welchen weißen Bauern greifst du mit …e5 an?",
   "o": [
-   "Den Bauern d4 – Weiß' Zentrum muss reagieren.",
-   "Den Bauern e4, den Weiß' Zentrum nicht decken kann.",
-   "Den Springer c3, den Weiß nach …e5 sofort ziehen muss."
+   "Den Bauern d4.",
+   "Den Bauern e4.",
+   "Den Bauern c4."
   ],
   "r": 0,
-  "w": "Ein Bauer auf e5 greift diagonal nach vorn: d4 und f4. Weiß' d4 wird so zur Entscheidung gezwungen (Tausch, d5 oder Rückzug); e4 und c3 liegen nicht auf seinen Diagonalen."
+  "w": "Ein schwarzer Bauer auf e5 greift d4 und f4 an. Weiß kann auf e5 tauschen, nach d5 vorrücken oder die Spannung zunächst halten. Da Dame d1 und Springer f3 den Bauern d4 decken, ist auch 7.O-O möglich."
  },
  "kid-v1@10": {
   "q": "Mit 9…Sh5 und 10…f5 setzt du den typischen Plan der Königsindischen um. Worauf zielt er?",
@@ -4640,14 +4640,14 @@
   "w": "Auf der Diagonale d3–h7 steht Weiß' eigener Bauer e4. Der Läufer wirkt also nicht gegen deinen Königsflügel, und du kannst mit …e5 in Ruhe das Zentrum angreifen."
  },
  "kid-v2@10": {
-  "q": "Du spielst 8…a5. Was bewirkt der Bauer?",
+  "q": "Wozu dient 8…a5 im Zusammenhang mit deinem geplanten Springerzug nach c5?",
   "o": [
-   "Er greift den Sc3 an und droht …a4 mit Figurengewinn.",
-   "Er nimmt b4 unter Kontrolle: Der Springer kann auf c5 stehen.",
-   "Er bereitet das Schlagen auf d5 vor und öffnet die a-Linie."
+   "Der Bauer greift den Springer c3 an.",
+   "Der Bauer kontrolliert b4 und erschwert den Vorstoß, der einen Springer c5 angreifen würde.",
+   "Der Bauer deckt das Feld d5."
   ],
   "r": 1,
-  "w": "Der Bauer a5 verhindert b2–b4, das den Springer auf c5 vertreiben würde. Den Sc3 greift er nicht an, und mit d5 hat er nichts zu tun."
+  "w": "Ein weißer Bauer auf b4 würde deinen Springer c5 angreifen. Mit …a5 kontrollierst du b4 und kannst auf einen solchen Vorstoß mit …axb4 reagieren. Vollständig verhindern kannst du b4 damit nicht."
  },
  "kid-v2@15": {
   "q": "Nach 11.Lg5 spielst du 11…f6. Was ist die Folge?",
@@ -4710,19 +4710,19 @@
   "w": "Der Springer c5 war ungedeckt. Mit …b6 hat er einen Beschützer, und der Läufertausch ist kein Verlust mehr. Den Le3 erreicht der Bauer nicht."
  },
  "kid-v3@20": {
-  "q": "Nach 16.Sxd5 spielst du 16…Le6. Wie oft ist der angegriffene Sd5 gedeckt?",
+  "q": "Wie oft ist Weiß’ Springer d5 nach 16…Le6 gedeckt?",
   "o": [
-   "Nur einmal, durch den Lc4, deshalb gewinnst du bald einen Bauern.",
-   "Zweimal: durch den Lc4 und den Bauern e4.",
-   "Gar nicht, deshalb gewinnt …Lxd5 sofort einen Springer."
+   "Einmal: durch den Läufer c4.",
+   "Dreimal: durch den Läufer c4, den Bauern e4 und die Dame d1.",
+   "Zweimal: durch den Läufer c4 und den Bauern e4."
   ],
   "r": 1,
-  "w": "Der Sd5 wird vom Lc4 und vom Bauern e4 gedeckt. Du bietest den Tausch an und holst dir mit Dh4 später Initiative am Königsflügel."
+  "w": "Der Läufer c4 und der Bauer e4 decken d5 diagonal. Dazu kommt die Dame d1: Zwischen ihr und dem Springer ist die d-Linie frei. Mit …Lxd5 würdest du daher einen Tausch anbieten."
  },
  "kid-v4@a": {
   "q": "Mit 5.Lg5 beginnt Weiß die Averbakh-Variante. Was plant er?",
   "o": [
-   "Dd2 und Lh6, um deinen Fianchettoläufer zu tauschen.",
+   "Dd2 und Lh6, um deinen Läufer g7 zu tauschen.",
    "Lxf6, um sofort einen Bauern zu gewinnen, weil e7 gefesselt ist.",
    "e5, um deinen Sf6 zu gewinnen, der nicht ausweichen kann."
   ],
@@ -4730,14 +4730,14 @@
   "w": "Der Lg5 steht für Dd2 und Lh6 bereit: Der Tausch deines Lg7 schwächt die dunklen Felder vor deinem König. Lxf6 gewinnt keinen Bauern, und e5 gewinnt keinen Springer, weil dxe5 folgt."
  },
  "kid-v4@5": {
-  "q": "5.Lg5 greift deinen Sf6 an. Warum ist 5…O-O trotzdem sicher?",
+  "q": "5.Lg5 greift deinen Springer f6 an. Warum kannst du trotzdem 5…O-O spielen?",
   "o": [
-   "Der Lg5 ist gefesselt und kann nicht auf f6 schlagen.",
-   "Der Sf6 ist durch Lg7 und e7 doppelt gedeckt.",
-   "Der Sf6 wird gar nicht angegriffen, solange e7 steht."
+   "Der Läufer g5 ist gefesselt und darf nicht schlagen.",
+   "Der Springer f6 ist durch den Läufer g7 und den Bauern e7 gedeckt.",
+   "Der Springer f6 wird überhaupt nicht angegriffen."
   ],
   "r": 1,
-  "w": "Der Lg5 greift f6 an, doch Lg7 und e7 decken den Springer doppelt. Nach Lxf6 Lxf6 passiert nichts außer einem Läufertausch."
+  "w": "Der Läufer g5 greift f6 an. Dein Läufer g7 und dein Bauer e7 decken den Springer. Nach Lxf6 Lxf6 hast du deinen Springer gegen Weiß’ Läufer getauscht und kein Material verloren."
  },
  "kid-v4@10": {
   "q": "10…b5 opfert einen Bauern. Was ist die Idee?",
@@ -4750,24 +4750,24 @@
   "w": "Mit …b5 reißt du die Stellung auf. Nach Lxb5 Tb8 steht dein Turm gegen den Läufer und den Bauern b2. Einen Läufergewinn mit Da5 gibt es nicht, Weiß deckt b5 mit dem Sc3."
  },
  "kid-v4@15": {
-  "q": "14.g4 vertreibt deinen Sh5, du gehst mit 14…Sf4. Warum hängt der Springer dort nicht?",
+  "q": "Warum verlierst du nach 14…Sf4 nicht einfach deinen Springer gegen nichts?",
   "o": [
-   "Der Bauer e5 deckt f4: Lxf4 exf4 wäre nur ein Abtausch.",
-   "Der Lg7 deckt f4 über die lange Diagonale.",
-   "Der Lg5 ist gefesselt und kann nicht auf f4 schlagen."
+   "Der Bauer e5 deckt f4; auf Lxf4 kannst du …exf4 antworten.",
+   "Der Läufer g7 deckt f4.",
+   "Der Läufer g5 ist gefesselt und darf nicht schlagen."
   ],
   "r": 0,
-  "w": "Der Springer f4 wird vom Lg5 angegriffen, aber der Bauer e5 deckt ihn. Der Lg7 steht hinter dem eigenen Bauern e5 und sieht f4 nicht."
+  "w": "Der Läufer g5 greift deinen Springer f4 an. Der Bauer e5 deckt ihn jedoch: Nach Lxf4 exf4 hast du Springer gegen Läufer getauscht. Das Feld f4 liegt nicht auf einer Diagonale des Läufers g7."
  },
  "kid-v4@20": {
-  "q": "Nach 18.Sxf4 schlägst du 18…exf4. Welchen Vorteil hat das für den Lg7?",
+  "q": "Was verändert 18…exf4 für deinen Läufer g7?",
   "o": [
-   "Der Bauer f4 greift den Lg5 an und gewinnt Tempo.",
-   "Der Lg7 greift die Dame d2 an und fesselt den Sc3.",
-   "Die Diagonale ist offen: Der Lg7 greift den Sc3 an."
+   "Der Bauer f4 greift den Läufer g5 an.",
+   "Der Läufer g7 greift die Dame d2 an.",
+   "Die Diagonale wird frei, und der Läufer greift den Springer c3 an."
   ],
   "r": 2,
-  "w": "Mit …exf4 räumst du e5 und d4: Der Lg7 sieht jetzt den Sc3. Der Bauer f4 greift e3 und g3 an, nicht g5, und die Dame d2 liegt nicht auf der Diagonale."
+  "w": "Dein Springer hat f6 bereits verlassen, und d4 ist ebenfalls frei. Mit …exf4 räumst du nun e5. Dadurch greift dein Läufer g7 über f6, e5 und d4 den Springer c3 an."
  },
  "kid-v5@a": {
   "q": "Weiß spielt in der Karpov-Variante 5.h3. Welchen Plan verfolgt er?",
@@ -4810,13 +4810,13 @@
   "w": "Der Bauer h5 greift g4 an (diagonal nach vorn). g4 ist durch f3 gedeckt, also folgt hxg4 fxg4 und die h-Linie steht dir offen. h4 greift der Bauer nicht an."
  },
  "kid-v5@20": {
-  "q": "Auf 17.g5 weichst du mit dem angegriffenen Sf6 nach g4 aus. Warum ist das Feld sicher?",
+  "q": "Nach 17.g5 ziehst du deinen angegriffenen Springer mit 17…Sg4. Warum verlierst du ihn dort nicht einfach?",
   "o": [
-   "Weil Weiß' Le2 gefesselt ist und nicht schlagen darf.",
-   "Weil g4 von keiner weißen Figur angegriffen wird.",
-   "Der Ld7 deckt g4: Lxg4 Lxg4 ist nur ein Tausch."
+   "Der Läufer e2 ist gefesselt und darf nicht schlagen.",
+   "Keine weiße Figur greift g4 an.",
+   "Der Läufer d7 deckt g4; auf Lxg4 kannst du …Lxg4 antworten."
   ],
   "r": 2,
-  "w": "Der Le2 greift g4 an, der Ld7 deckt es. Nach Lxg4 Lxg4 hast du nichts verloren. Der Rückzug nach h5 hätte den Springer dem Le2 ausgeliefert."
+  "w": "Der weiße Läufer e2 greift g4 über f3 an. Dein Läufer d7 deckt den Springer über e6 und f5. Nach Lxg4 Lxg4 hast du Springer gegen Läufer getauscht."
  }
 }
