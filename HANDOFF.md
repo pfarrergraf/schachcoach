@@ -38,16 +38,16 @@ Stockfish im Browser, alles Vorberechnete als JSON. Repo auf dem PC: `C:\ai\Scha
 | Neuester Stockfish nativ (`.cache/engines/stockfish`, Bau: `tools/engine-bauen.sh`), Browser-Wahl „Voll“ | `tools/engine.mjs`, `engine.js`, `engine/voll/` |
 | Forschungsberichte (Pädagogik, Design, Lehrplan, Fallen, Großmeister, Auswendiglernen) | `docs/forschung/` |
 
-Zuletzt live gepusht: `c17c5c1` (25.12. nachts). Alles danach liegt nur lokal.
+Zuletzt live gepusht: `aeaf8a3` (25.12., Kofferpacken, Repertoire-Baum, Nebenvarianten). Alles danach liegt nur lokal.
 
 ## Laufende Arbeiten (Stand der Übergabe)
 
 | Kennung | Was | Wo | Wie prüfen |
 |---|---|---|---|
 
-| K2 | Linien neu bauen (Tiefe 18, strenger), Caro-Kann/Slawisch/London-…Db6 als Kernsysteme, Warum-Fragen, Einbau in `app.js` | `k2` | `docs/kette.md`, `tests/kette*.mjs` |
-| B1 | „Mein Repertoire“: Entscheidungsbaum je Farbe mit Abweichungen, Fallen, Übergängen, Sparring | `b1` | `repertoire.json`, `baum.js`, `docs/baum.md` |
-| T1 | Stimmen B und C mit Qwen3-TTS (AAC), Stimmauswahl in `voice.js` | `t1`, tmux `schach-tts` in WSL | `.cache/tts-serie/log.jsonl`, `audio/b`, `audio/c` |
+| K2 (erledigt) | Linien neu bauen (Tiefe 18, strenger), Caro-Kann/Slawisch/London-…Db6 als Kernsysteme, Warum-Fragen, Einbau in `app.js` | `k2` | `docs/kette.md`, `tests/kette*.mjs` |
+| B1 (erledigt) | „Mein Repertoire“: Entscheidungsbaum je Farbe mit Abweichungen, Fallen, Übergängen, Sparring | `b1` | `repertoire.json`, `baum.js`, `docs/baum.md` |
+| T1 | Stimmen B und C mit Qwen3-TTS (AAC), Stimmauswahl in `voice.js`; Serie neu gestartet 25.12. 01:45 (B: 3166 von 7492 offen), Neustart: `tmux new-session -d -s schach-tts "bash /mnt/c/ai/Schachcoach/.cache/tts-serie/start.sh b c"` | `t1`, tmux `schach-tts` in WSL | `.cache/tts-serie/log.jsonl`, `audio/b`, `audio/c` |
 | o2, e2, o3 | Spuren (lanes, unbeaufsichtigt, mergen selbst nach grünem Gate) | `.worktrees/o2|e2|o3` | `kai --json`, `.lanes/run/logs/<spur>.log`, `lanes/status/<spur>.md` |
 
 Fertige Agenten-Branches (`s1 s2 r2 m1 m2 u2 u3 l1 i1 p1 p2 f1 e1 k1 g1`) sind gemergt; ihre Worktrees können weg
