@@ -81,8 +81,8 @@ SYSTEME = [
 
 DE = {'N': 'S', 'B': 'L', 'R': 'T', 'Q': 'D', 'K': 'K'}
 def de(san):
-    s = san
-    if s and s[0] in DE and s[0].isupper() and s not in ('O-O', 'O-O-O'):
+    s = san.replace('O-O', '0-0').replace('0-0-O', '0-0-0')
+    if s and s[0] in DE and s[0].isupper():
         s = DE[s[0]] + s[1:]
     return re.sub(r'=([NBRQ])', lambda m: '=' + DE[m.group(1)], s)
 

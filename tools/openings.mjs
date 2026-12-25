@@ -1,7 +1,7 @@
 // Lichess chess-openings (CC0) -> openings.json {fen3:"ECO Name"} mit deutschen Namen.  node tools/openings.mjs .cache/eco
-import {Chess} from '../chess.js'; import fs from 'fs';
+import {Chess} from '../chess.js'; import {de} from '../explain.js'; import fs from 'fs';
 // Längere Wendungen zuerst. Was hier fehlt, bleibt als Eigenname stehen (z. B. „Najdorf“).
-const P=[["Queen's Gambit Declined","Abgelehntes Damengambit"],["Queen's Gambit Accepted","Angenommenes Damengambit"],["Queen's Gambit","Damengambit"],
+const P=[["Anti-Qxd4 Move Order","Anti-Dxd4-Zugfolge"],["Queen's Gambit Declined","Abgelehntes Damengambit"],["Queen's Gambit Accepted","Angenommenes Damengambit"],["Queen's Gambit","Damengambit"],
 ["King's Gambit Accepted","Angenommenes Königsgambit"],["King's Gambit Declined","Abgelehntes Königsgambit"],["King's Gambit","Königsgambit"],
 ["King's Indian Defense","Königsindisch"],["King's Indian Attack","Königsindischer Angriff"],["Queen's Indian Defense","Damenindisch"],["Nimzo-Indian Defense","Nimzo-Indisch"],
 ["Bogo-Indian Defense","Bogo-Indisch"],["Old Indian Defense","Altindisch"],["Indian Defense","Indische Verteidigung"],["Semi-Slav Defense","Halbslawisch"],["Slav Defense","Slawisch"],
@@ -21,7 +21,7 @@ const P=[["Queen's Gambit Declined","Abgelehntes Damengambit"],["Queen's Gambit 
 const W={Variation:"Variante",Defense:"Verteidigung",Attack:"Angriff",Gambit:"Gambit",Countergambit:"Gegengambit",Opening:"Eröffnung",Game:"Partie",Accepted:"angenommen",Declined:"abgelehnt",
 Line:"Linie",System:"System",Classical:"klassisch",Modern:"modern",Exchange:"Abtausch",Normal:"normal",Orthodox:"orthodox",Closed:"geschlossen",Open:"offen",Advance:"Vorstoß",Symmetrical:"symmetrisch",
 Reversed:"umgekehrt",Knights:"Springer",Two:"Zwei",Four:"Vier",with:"mit",Main:"Haupt",Fianchetto:"Fianchetto",Accelerated:"beschleunigt",Pawn:"Bauer",Trap:"Falle"};
-export function deName(n){let s=n;for(const[a,b]of P)s=s.split(a).join(b);return s.replace(/\b[A-Z][a-z]+\b|\bwith\b/g,w=>W[w]??w)}
+export function deName(n){let s=n;for(const[a,b]of P)s=s.split(a).join(b);return de(s.replace(/\b[A-Z][a-z]+\b|\bwith\b/g,w=>W[w]??w))}
 if(process.argv[2]){const o={};
  for(const f of 'abcde')for(const l of fs.readFileSync(process.argv[2]+'/'+f+'.tsv','utf8').trim().split('\n').slice(1)){const [e,n,p]=l.split('\t');const c=new Chess();for(const m of p.replace(/\d+\.+\s*/g,'').split(/\s+/))c.move(m);o[c.fen().split(' ').slice(0,3).join(' ')]=e+' '+deName(n)}
  fs.writeFileSync('openings.json',JSON.stringify(o));console.log(Object.keys(o).length)}

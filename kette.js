@@ -131,7 +131,8 @@ const CSS=`.kt{padding:4px 2px}.kt .kh{margin:6px 0 4px;font-size:20px;font-weig
 .kt .mut{color:var(--sec,#636366);font-size:15px;line-height:1.4;margin:4px 2px}.kt .sec:first-child{margin-top:4px}.kt .les{width:100%}.kt .seg{margin-top:6px}`;
 export const stil=()=>{if(typeof document!='undefined'&&!document.getElementById('kt-css')){const s=document.createElement('style');s.id='kt-css';s.textContent=CSS;document.head.append(s)}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const zugText=(a,plies,de)=>plies.map(p=>(p.ply%2==0?`${p.n}. `:`${p.n}… `)+de(p.san)).join('  ');
+// Ein Zug je Nummer: „1. e4 c5  2. Sf3 Sc6“; nur wenn der Block mit Schwarz beginnt „1… c5“
+export const zugText=(a,plies,de)=>plies.map((p,i)=>(p.ply%2==0?(i?'  ':'')+`${p.n}.\u00a0`:i?'\u00a0':`${p.n}…\u00a0`)+de(p.san)).join('');
 export const theorieZug=a=>Math.max(1,Math.ceil((a.L?a.L.th:a.th)/2));   // letzter Zug, der noch Theorie ist (danach Motorvorschlag)
 // Fortschrittsbalken: ein Kästchen je Etappe (5 Züge), gefüllt nach gelernter bzw. gesicherter Tiefe
 export function balkenHTML(laenge,{gelernt=0,jetzt=0,tiefe=0}={}){let o='<div class="etap" role="img" aria-label="Fortschritt in Etappen">';const g=Math.max(gelernt,tiefe);

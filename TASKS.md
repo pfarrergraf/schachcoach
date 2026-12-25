@@ -144,4 +144,7 @@ Jeder Strang läuft auf einem eigenen Branch/Worktree unter `.worktrees/<kennung
 
 ### Z – „Zeig mir“: Folgen zum Zuschauen (Benjamin 25.12.)
 - [x] Z1 Modul `folgen.js` (Daten und Abspieler), 9 Folgen: 6 London, 2 Caro-Kann, 1 Sizilianisch; Einbau unter Eröffnungen, Test `tests/folgen.test.mjs`
+- [x] Z3 Bewertungsleiste neben dem Brett, Zeichen am Zielfeld, alle Züge und Sätze gegen Stockfish nachgeprüft, Zugnummern im Kofferpacken je Zugpaar (26.12.)
+- [x] Z4 `tools/film.mjs`: Folgen als hochkante Videos mit Stimme
+- [ ] Z5 Kanal für die Videos (Name, Konto und Freigabe durch Benjamin)
 - [ ] Z2 Weitere Folgen nach Benjamins Rückmeldung (Schwarz gegen 1.d4, London gegen …g6)

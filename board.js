@@ -27,7 +27,7 @@ export class Board{
    if(k){neu[s]=old[k];delete old[k]}else{const d=document.createElement('div');d.className='pc';d.setAttribute('aria-hidden','true');d.style.backgroundImage=`url(pieces/${want[s]}.svg)`;this.el.append(d);neu[s]={t:want[s],d}}}
   for(const s in old)old[s].d.remove();this.pcs=neu;for(const s in neu)this.put(neu[s].d,s);
   if(!this.coords){this.coords=1;for(let i=0;i<8;i++){const f=this.side=='w'?i:7-i;this.co(String.fromCharCode(97+f)+(this.side=='w'?1:8),String.fromCharCode(97+f),'f');this.co((this.side=='w'?'a':'h')+(f+1),f+1,'')}}
-  this.last=last;this.arrows([]);this.hints=[];this.bads=[];this.draw()}
+  this.last=last;this.arrows([]);this.badge();this.hints=[];this.bads=[];this.draw()}
  co(s,t,c){const d=document.createElement('div');d.className='co '+c;d.setAttribute('aria-hidden','true');d.textContent=t;this.el.prepend(d);this.put(d,s)}
  mark(s,c){const d=document.createElement('div');d.className='mk '+c;d.setAttribute('aria-hidden','true');this.el.prepend(d);this.put(d,s)}
  draw(){this.el.querySelectorAll('.mk').forEach(n=>n.remove());
@@ -42,6 +42,8 @@ export class Board{
   for(const[a,b,c='#15781b']of list){const[x,y]=this.xy(a),[X,Y]=this.xy(b),l=Math.hypot(X-x,Y-y),ux=(X-x)/l,uy=(Y-y)/l,ex=X+.5-ux*.12,ey=Y+.5-uy*.12,bx=ex-ux*.42,by=ey-uy*.42;
    const p=document.createElementNS(NS,'path');p.setAttribute('d',`M${x+.5+ux*.3-uy*.09} ${y+.5+uy*.3+ux*.09}L${bx-uy*.09} ${by+ux*.09}L${bx-uy*.25} ${by+ux*.25}L${ex} ${ey}L${bx+uy*.25} ${by-ux*.25}L${bx+uy*.09} ${by-ux*.09}L${x+.5+ux*.3+uy*.09} ${y+.5+uy*.3-ux*.09}Z`);p.setAttribute('fill',c);p.setAttribute('opacity','.85');v.append(p)}
   this.el.append(v)}
+ // Zeichen am Zielfeld wie „!!“ oder „?“; ohne Angabe: entfernen
+ badge(s,t,c){this.el.querySelector('.bdg')?.remove();if(!t)return;const d=document.createElement('div');d.className='bdg '+c;d.setAttribute('aria-hidden','true');d.dataset.t=t;this.el.append(d);this.put(d,s)}
  mine(s){const p=s&&this.game.get(s);return this.can&&p&&p.color==this.game.turn()&&p.color==this.can}
  down(e){this.kb=false;const s=this.at(e);if(!s||!this.can)return;e.preventDefault();
   if(this.sel&&s!=this.sel&&this.legal(this.sel,s))return this.try(this.sel,s);

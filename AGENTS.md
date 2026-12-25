@@ -21,6 +21,11 @@ Jede Datei `lessons/<name>.js` exportiert `LESSONS`; `lessons.js` (Wurzel) samme
 
 Daten und Abspieler in einer Datei. Kapitel je Folge: Plan, was der Gegner denkt, sein typischer Fehler, der Überraschungszug, „Hier darfst du nicht hineintappen“, „So geht es richtig“, „Merksatz“. Format steht im Kopf der Datei. Jede Linie vor dem Eintragen mit Stockfish prüfen; Anteile nur aus `human.json`. Texte nie auf eine Person beziehen, das Repo ist öffentlich. Neue Texte sammelt `tools/stimme.mjs` (Paket = Kennung der Folge), danach nachvertonen. Test: `tests/folgen.test.mjs`.
 
+- **Bewertungen:** `folgen-wert.json` speist die Leiste neben dem Brett. Nach jeder Änderung an Zügen `node tools/folgen-wert.mjs` (WSL2, rechnet nur neue Stellungen). Der Test vergleicht jeden Zug mit dem Verlust an Gewinnaussicht: Wer schlecht zieht, trägt ein Zeichen (`?!`, `?`, `??`), auch mitten im Schritt (`axb5?? Rxa8`).
+- **Widerlegungen ehrlich zeigen:** Nach einem Fehler zuerst die beste Verteidigung zeigen und sagen, was sie kostet. Folgt noch ein schwächerer Zug, ihn als solchen benennen. Jeder Satz muss zur Stellung passen: Wer angegriffen, gedeckt oder gefesselt genannt wird, muss es auf dem Brett sein.
+- **Notation:** eine Nummer je Zugpaar („1. e4 c5  2. Sf3 Sc6“), sichtbar nur deutsch (S, L, T, D, 0-0).
+- **Videos:** `node tools/film.mjs [id]` macht aus Folgen MP4 in 1080×1920 mit Stimme (`.cache/film/`, nicht im Repo). Hochladen nur mit Benjamins Wort.
+
 ## Format einer Lektion
 
 ```js

@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><base href="../"><title>Film</title><link rel="stylesheet" href="style.css"><style>
+/* Hochkant 1080×1920. Unten und rechts bleibt Platz, dort liegen bei Shorts die Knöpfe. */
+:root{color-scheme:dark}html,body{width:1080px;height:1920px;background:#101418;color:#f4f5f6}body{display:block;position:relative}
+#kopf{position:absolute;left:36px;right:36px;top:90px;height:180px;display:flex;flex-direction:column;justify-content:flex-end}
+#kopf small{font-size:32px;font-weight:600;color:#8fb7ff}#kopf b{font-size:52px;line-height:1.12;font-weight:750;letter-spacing:-.02em}
+#brett{position:absolute;left:36px;top:300px;width:1008px;--wb:0px!important}#board{width:936px!important;border-radius:10px;overflow:hidden}
+#wert{width:60px;margin-left:12px;border-radius:8px}#wert b{font-size:23px}#wert b.u{bottom:12px}#wert b.o{top:12px}
+.co{font-size:24px;padding:5px 7px}.bdg::after{font-size:36px}
+#kap{position:absolute;left:36px;top:1262px;font-size:34px;font-weight:650;color:#aab3bc}
+#txt{position:absolute;left:36px;right:36px;top:1318px;font-size:45px;line-height:1.3;font-weight:550}
+#txt span{display:inline-block;font-weight:800;margin-right:.35em;padding:0 .35em;border-radius:12px;background:#b3261e;color:#fff}#txt span.good{background:#1b7a2f}
+</style></head><body><div id="kopf"><small>Schachcoach · Zeig mir</small><b></b></div><div id="brett"><div id="board"></div><div id="wert"><i></i><b></b></div></div><div id="kap"></div><div id="txt"></div>
+<script type="module">
+import {FOLGEN,bilder,leiste} from '../folgen.js';import {Board} from '../board.js';import {de} from '../explain.js';
+const $=s=>document.querySelector(s),B=new Board($('#board')),W=await(await fetch('folgen-wert.json')).json();let F,P;
+const still=()=>document.getAnimations().forEach(a=>a.finish());
+window.lade=async id=>{F=FOLGEN.find(f=>f.id==id);P=bilder(F);$('#kopf b').textContent=F.titel;$('#wert').classList.toggle('dreh',F.side=='b');await Promise.all(['w','b'].flatMap(c=>[...'KQRBNP'].map(p=>{const i=new Image;i.src=`pieces/${c+p}.svg`;return i.decode()})));B.set(P[0].fen,{side:F.side});await new Promise(r=>setTimeout(r,300));still();return P.length};
+window.bild=async i=>{const b=P[i],{t,p}=leiste(W[b.fen][0]),w=$('#wert'),z=w.querySelector('b'),we=W[b.fen][0]>=0,dr=F.side=='b';still();B.set(b.fen,{side:F.side,last:b.last});if(b.a.length)B.arrows(b.a);if(b.m)B.badge(b.last.to,b.m,b.m.includes('?')?'trap':'good');
+ w.style.setProperty('--w',p+'%');z.textContent=t.replace(/^[+−]/,'');z.className=(we!=dr?'u ':'o ')+(we?'we':'sw');$('#kap').textContent=b.k;
+ if(b.text){$('#txt').textContent=b.text;if(b.m){const s=document.createElement('span');s.textContent=de(b.zug.san)+b.m;if(!b.m.includes('?'))s.className='good';$('#txt').prepend(s)}}
+ $('#board').getBoundingClientRect();document.getAnimations().forEach(a=>a.pause());return document.getAnimations().length};
+window.zeit=ms=>document.getAnimations().forEach(a=>{a.currentTime=Math.min(ms,a.effect.getComputedTiming().endTime-.01)});window.still=still;window.bereit=1;
+</script></body></html>
