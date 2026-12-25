@@ -375,7 +375,8 @@ async function stepItem(it,se){if(it.typ=='blitz'){await musterblitz(se);return{
  if(it.typ=='plan'){const t0=performance.now();await tue(it.x);alive();se.zugabe((performance.now()-t0)/1e3);pruefPlan();return{}}
  if(it.typ=='baum'){const T=await baumHol(it.farbe);alive();if(T){const t0=Date.now();await Bm.baumSparring(ctxB(),T,bOpt());alive();se.zugabe((Date.now()-t0)/1e3)}return{}}
  if(it.typ=='kette'){const t0=Date.now(),r=await Kt.pruefen(ctxK(),it.linie);alive();se.zugabe((Date.now()-t0)/1e3);
-  const v=r.tiefe<it.tiefe?await choose([['Block noch einmal lernen','l',1],['Weiter','x']]):await choose([['Weiter','x',1]]);alive();
+  const v=await choose([...(r.tiefe<r.von?[['Fehler wiederholen','f',r.tiefe<it.tiefe]]:[]),...(r.tiefe<it.tiefe?[['Block noch einmal lernen','l']]:[]),['Weiter','x',r.tiefe>=it.tiefe]]);alive();
+  if(v=='f'){const t1=Date.now();await Kt.fehlerRunde(ctxK(),it.linie,r);alive();se.zugabe((Date.now()-t1)/1e3);await choose([['Weiter','x',1]]);alive()}
   if(v=='l'){const t1=Date.now();await Kt.kettenLauf(ctxK(),it.linie,{block:S.kblock||5});alive();se.zugabe((Date.now()-t1)/1e3);await choose([['Weiter','x',1]]);alive()}return{}}
  if(it.typ=='lektion'){const r=await lesson(LESSONS.find(l=>l.id==it.lektion));se.zugabe(r?.sek||0);return{}}
  const k=K.karten.get(it.id)||Ln.karteAus(K,LZ,it.id);if(!k)return{};let res;globalThis.scKarte=k;globalThis.scN=(globalThis.scN||0)+1;   // Prüfhaken für Browsertests
@@ -394,7 +395,8 @@ function kk(g){const ids=KS(g);if(!ids.length)return'';const st=ids.map(i=>Kt.sy
 function koffer(g){start('Kofferpacken',async()=>{await lernen();alive();const ids=KS(g);if(!ids.length){say('Dafür gibt es noch keine Linien.');await choose([['Zurück',1,1]]);alive();return tab('lessons')}
  Kt.registriere(K,IDX,{systeme:ids});let md='lernen';
  for(;;){fin(true);$('#talk').replaceChildren();ask('');line('');const w=await Kt.kettenWahl(ctxK(),{systeme:ids,block:S.kblock||5,modus:md});alive();if(!w)return tab('lessons');S.kblock=w.block;md=w.modus;save();
-  fin(false);$('#talk').replaceChildren();if(w.modus=='pruefen')await Kt.pruefen(ctxK(),w.linie);else await Kt.kettenLauf(ctxK(),w.linie,{block:w.block});alive();
+  fin(false);$('#talk').replaceChildren();const r=w.modus=='pruefen'?await Kt.pruefen(ctxK(),w.linie):await Kt.kettenLauf(ctxK(),w.linie,{block:w.block});alive();
+  if(r.tiefe<r.von){const v=await choose([['Fehler wiederholen','f',1],['Noch eine Linie','n'],['Fertig','x']]);alive();if(v=='x')return tab('lessons');if(v=='n')continue;await Kt.fehlerRunde(ctxK(),w.linie,r);alive()}
   if(!await choose([['Noch eine Linie',1,1],['Fertig',0]])){alive();return tab('lessons')}alive()}})}
 function kofferBericht(){if(!LZ||!IDX)return'';const sy=IDX.daten.systeme.filter(x=>inRep(x.gruppe)||x.linien.some(l=>LZ.kette?.l?.[l.id]));if(!sy.length)return'';Kt.stil();
  return`<h3 class="sec">Eröffnungslinien (Kofferpacken)</h3><div class="card kt">${sy.map(x=>{const st=Kt.systemStand(LZ,IDX,x.id),h=st.linien[0];return`<div style="margin:0 0 14px"><b>${esc(x.name)}</b>${Kt.balkenHTML(h.laenge,{gelernt:h.gelernt,tiefe:h.rekord})}<span class="soft" style="font-size:14px">${st.gesichert} von ${st.linien.length} Linien gesichert · Rekord Hauptlinie ${h.rekord} von ${h.laenge}${st.faellig?` · ${st.faellig} fällig`:''}</span></div>`}).join('')}</div>`}

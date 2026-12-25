@@ -27,9 +27,18 @@ test('Kofferpacken: Stückgröße 2 bis 8, außerhalb wird begrenzt; Gegnerzüge
  assert.ok(a.filter(x=>x.art=='coach').length==3)});
 test('Kofferpacken: Fehler zeigt den Zug, der Block wird (von vorn) wiederholt, Ergebnis merkt den Fehlzug',()=>{
  lauf.schon=false;const s=K.koffer(idx,'london-h',{block:4});s.starten();const a=lauf(s,{fehlerBei:3});const f=a.at(-1);
- assert.equal(f.ok,false);assert.equal(f.n,3);assert.equal(f.soll,s.a.zuege[4]);assert.equal(s.phase,'zeigen');assert.equal(f.block.von,1);assert.equal(f.block.bis,4);
+ assert.equal(f.ok,false);assert.equal(f.n,3);assert.equal(f.soll,s.a.zuege[4]);assert.equal(s.phase,'fehler');assert.equal(f.von,1);assert.equal(f.block.von,1);assert.equal(f.block.bis,4);
  assert.equal(s.schritt().art,'aus','während der Anzeige keine Schritte');s.starten();assert.equal(s.pos,0);const e=lauf(s).at(-1);assert.equal(e.art,'ende');assert.equal(e.gelernt,4);
  const r=s.ergebnis();assert.deepEqual(r.falsch,[3]);assert.deepEqual(r.ok,[1,2,4]);assert.equal(r.fehler,1);assert.equal(r.laeufe,2)});
+test('Kofferpacken: nach einem Fehler geht es nur 5 Züge zurück, nicht an den Anfang (Weiß und Schwarz)',()=>{
+ for(const id of ['ital-h','bdrachen-h']){lauf.schon=false;const s=K.koffer(idx,id,{block:8});s.weiter();s.ziel=16;s.starten();const f=lauf(s,{fehlerBei:14}).at(-1);assert.equal(f.ok,false);assert.equal(f.von,10);
+  s.ab(f.von);assert.equal(s.pos,18);const l=lauf(s),du=l.filter(x=>x.art=='du').map(x=>x.n);assert.deepEqual(du,[10,11,12,13,14,15,16]);assert.equal(l.at(-1).gelernt,16);assert.deepEqual(s.ergebnis().falsch,[14])}
+ assert.equal(K.rueckZug(3),1);lauf.schon=false;const s=K.koffer(idx,'ital-h',{block:4});s.starten();lauf(s,{fehlerBei:2});s.zeigen();assert.equal(s.phase,'zeigen')});
+test('Oberfläche: fehlerRunde übt nach der Prüfung nur die Stelle mit dem Fehler, auch bei erneutem Fehler',async()=>{
+ const id='bdrachen-h',a=K.auf(idx,id),st=Ln.neuerStand();K.pruefungVerbuchen(st,idx,id,{tiefe:15});K.pruefungVerbuchen(st,idx,id,{tiefe:11});let cur,falsch=0;const zuege=[];
+ const ctx={B:{set:f=>{cur=f},hint(){}},say(){},ask(){},acts(){},pause:async()=>{},alive(){},bar(){},de:s=>s,talk:{},stand:st,idx,choose:async l=>l[0][1],
+  input:async()=>{const i=a.fen.indexOf(cur);zuege.push(K.zugNr(i));if(K.zugNr(i)==12&&!falsch++)return{m:{san:'a3'}};return{m:{san:a.zuege[i]}}}};
+ const r=await K.fehlerRunde(ctx,id,{tiefe:11});assert.equal(r.fehler,1);assert.deepEqual(zuege,[8,9,10,11,12,8,9,10,11,12,13,14,15])});
 test('Kofferpacken: Etappenfragen kommen, wenn eine 5er-Marke überschritten wird; Antworten gemischt, r stimmt',()=>{
  const s=K.koffer(idx,'ital-h',{block:5});s.starten();const e=lauf(s).at(-1);const L=s.a.L;
  if(L.f?.[5]){assert.deepEqual(e.fragen,[5]);const f=s.frage(5,rng(3));assert.equal(f.o.length,3);assert.equal(f.o[f.r],L.f[5].o[L.f[5].r])}

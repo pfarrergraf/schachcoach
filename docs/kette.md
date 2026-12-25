@@ -34,7 +34,7 @@ Logik (ohne DOM, getestet in `tests/kette.test.mjs`):
 | Funktion | Aufgabe |
 |---|---|
 | `index(daten)` → `idx` | `linien.json` indizieren; `auf(idx,id)` liefert `{zuege, fen, lan, eigen, laenge, seite, S, L}` (Stellungen werden einmal berechnet) |
-| `koffer(idx,id,{block})` | Kofferpacken. Phasen `zeigen` → `spielen` → `block` → … → `fertig`. `neuerBlock()` = Züge, die der Coach zeigt; `starten()`; `schritt()` → `{art:'coach'\|'du'\|'ende'}`; `antworte(san)` → `{ok,soll,n,block}`; Fehler setzt die Phase auf `zeigen` (Block wird gezeigt, Lauf beginnt von vorn); `weiter(wieviel)` („wie viele Züge weiter?“, Standard = Stückgröße 2–8); `frage(zug)`; `ergebnis()` → `{gelernt, ok:[Zugnr], falsch:[Zugnr], fehler, laeufe}` |
+| `koffer(idx,id,{block})` | Kofferpacken. Phasen `zeigen` → `spielen` → `block` → … → `fertig`. `neuerBlock()` = Züge, die der Coach zeigt; `starten()`; `schritt()` → `{art:'coach'\|'du'\|'ende'}`; `antworte(san)` → `{ok,soll,n,block}`; Fehler setzt die Phase auf `fehler` und nennt `von` (`RUECK`=5 Züge zurück); danach `ab(von)` = nur die letzten Züge wiederholen oder `zeigen()` = Block noch einmal ansehen; `weiter(wieviel)` („wie viele Züge weiter?“, Standard = Stückgröße 2–8); `frage(zug)`; `ergebnis()` → `{gelernt, ok:[Zugnr], falsch:[Zugnr], fehler, laeufe}` |
 | `pruefung(idx,id)` | Prüfung ohne Anzeige: `schritt()`, `antworte(san)`, `aufgeben()`, `ergebnis()` → `{tiefe, von, fehler}`; erster Fehler beendet (Rekord = richtige eigene Züge) |
 | `pruefungVerbuchen(stand,idx,id,{tiefe,jetzt})` | speichert in `stand.kette.l[id] = {rek, tf (gesicherte Tiefe), st, f (fällig, Kalendertag), l, n, pr, h}`; Leiter `LEITER=[1,3,7,16,35,80]` Tage, Stufe steigt, wenn die Tiefe gehalten wird, sonst zurück auf 1 Tag |
 | `kofferVerbuchen`, `warumVerbuchen` | Lernstand (`gl` = zuletzt gelernte Tiefe), Trefferzahl der Warum-Fragen (`wq`) |
@@ -46,8 +46,9 @@ Logik (ohne DOM, getestet in `tests/kette.test.mjs`):
 Oberfläche (bekommt alles von `app.js`; `ctx = {B, say, ask, acts, input, choose, pause, alive, bar, line, de, talk: $('#talk'), stand: LZ, kat: K, idx, save, hint}`):
 
 - `kettenWahl(ctx,{system,block})` → `{linie, block, modus}` oder `null`: Liste der Linien mit Rekord/„fällig“, Segment für die Stückgröße 2–8 (Standard 5), Systemkopf mit „n von m gesichert“.
-- `kettenLauf(ctx,id,{block})`: Brett, Block zeigen, von vorn spielen, Fehler (Zug zeigen, Block wiederholen, Hinweis auf Abzweigvariante), Warum-Frage an den Etappen, danach „+5 Züge / +2 / +3 / +8 / Prüfung / Schluss“, am Ende Prüfung; Ergebnis geht über `uebergabe` an `lernen.js`.
+- `kettenLauf(ctx,id,{block})`: Brett, Block zeigen, von vorn spielen, Fehler (Zug zeigen, dann höchstens 5 Züge zurück statt von vorn; auf Wunsch Block noch einmal zeigen), Warum-Frage an den Etappen, danach „+5 Züge / +2 / +3 / +8 / Prüfung / Schluss“, am Ende Prüfung; Ergebnis geht über `uebergabe` an `lernen.js`.
 - `pruefen(ctx,id)`: Prüfung (ohne Tipp, „Aufgeben“-Knopf), großer Rekord-Wert („17 von 20 Zügen“), Etappenbalken (`balkenHTML`). Rückgabe `{tiefe, von, rekord, neuerRekord, fehler}`.
+- `fehlerRunde(ctx,id,{tiefe})`: nach einer Prüfung mit Fehler nur die letzten 5 Züge bis zur Fehlerstelle und weiter bis zur schon gelernten Tiefe. Der Rekord der Prüfung bleibt unverändert.
 - CSS kommt als `<style id="kt-css">` aus dem Modul (nutzt `.seg` aus `style.css`).
 
 ## Einbau in `app.js` (Checkliste; erledigt bis auf Stimme und Handy-Messung)
