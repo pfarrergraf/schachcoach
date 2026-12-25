@@ -122,11 +122,10 @@ Jeder Strang läuft auf einem eigenen Branch/Worktree unter `.worktrees/<kennung
 - [ ] G1.3 Auswahl Schnell/Voll in den Einstellungen der App anbieten (`app.js`, Ton-/Einstellungs-Sheet)
 - [ ] G1.4 `book.json` mit nativer Engine Tiefe 20 neu rechnen, wenn die Spuren ruhen; danach `check.mjs`-Befunde (z. B. `sweschnikow-falle` Lg7) prüfen
 
-### T1 – Stimmen
-- [ ] T1.1 Stimme B und C (Qwen3-TTS, AAC) für alle festen Texte, Whisper-geprüft (läuft, tmux `schach-tts`, Branch `t1`)
-- [ ] T1.2 Stimmauswahl im Ton-Menü testen (B/C/Piper/Gerät), iPhone-Wiedergabe prüfen
-- [ ] T1.3 Neue Texte (Lektionen seit 24.12., Kofferpacken-Fragen, Baum-Notizen) nachvertonen (inkrementell nach Hash)
-- [ ] T1.4 Später: 1–2 Frauenstimmen
+### T1 – Stimme
+- [x] T1.1 Stimme B (Qwen3-TTS, AAC) für alle festen Texte, Whisper-geprüft; einzige Stimme der App (keine Gerätestimme, kein Piper)
+- [ ] T1.2 Wiedergabe auf einem echten iPhone prüfen
+- [x] T1.3 Neue Texte (Lektionen seit 24.12., Kofferpacken-Fragen, Nebenvarianten) vertont; später inkrementell nach Hash (AGENTS.md)
 
 ### M – Zusammenführung mit der Cloud-Sitzung
 - [x] M1/M2 GitHub-Stand und Cloud-Neuerungen bis 4b700a7 eingearbeitet

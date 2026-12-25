@@ -1,5 +1,5 @@
 // Fester Satzvorrat des Coachs. Aus diesen Sätzen entstehen die Sprachclips (tools/stimme.mjs).
-import {ENDSPIELE} from './endspiele.js';
+import {ENDSPIELE} from './endspiele.js';import {MATTS} from './matt.js';
 export const SATZ={
  "partie_start": [
   "Los geht es. Ich melde mich nur, wenn es wichtig wird.",
@@ -402,8 +402,93 @@ export const FEST=[
  "Die Dame so früh herauszubringen kostet oft Tempo, weil sie angegriffen wird.",
  "Du hast dieselbe Figur zweimal nacheinander gezogen. In der Eröffnung lieber eine neue entwickeln.",
  "Zug 10 und dein König steht noch in der Mitte. Denk an die Rochade.",
- "Rochade erledigt. Jetzt verbinde deine Türme."
+ "Rochade erledigt. Jetzt verbinde deine Türme.",
+ "Auch gut.",
+ "Aus deiner Partie.",
+ "Bestanden.",
+ "Bestanden. Das beherrschst du.",
+ "Matt, aber mit Tipp. Das zählt noch nicht.",
+ "Matt, aber noch nicht schnell genug.",
+ "Abgebrochen.",
+ "Patt. Vor jedem Zug kurz prüfen, ob der König noch ein Feld hat.",
+ "Deine Figur ist weg. So geht kein Matt mehr.",
+ "Das waren zu viele Züge.",
+ "Das Ziel hier:",
+ "Das ist in einer anderen Lektion richtig.",
+ "Gesucht war:",
+ "Damit gibst du den Vorteil her.",
+ "Das wäre remis. Such einen anderen Zug.",
+ "Sauber nach Hause gebracht.",
+ "Geschafft. Beim nächsten Mal ohne Hilfe.",
+ "Gewonnene Stellung. Bring sie sicher nach Hause.",
+ "Diese Stelle stelle ich dir gleich noch einmal.",
+ "Diese Stellen stelle ich dir gleich noch einmal.",
+ "Zeit abgelaufen.",
+ "Der Gegner hat keine Zeit mehr.",
+ "Aufgegeben.",
+ "Matt, gewonnen.",
+ "Matt, verloren.",
+ "Richtig erkannt. Hier verliert der Zug etwas.",
+ "Das war eine Falle. Der Zug verliert etwas.",
+ "Richtig, der Zug ist sicher.",
+ "Der Zug ist sicher. Kein Grund zur Sorge.",
+ "Das nutzt den Fehler aus.",
+ "Das geht, aber es gibt etwas Stärkeres.",
+ "Hier kannst du einen Vorteil verwerten.",
+ "Wie verwertest du den Vorteil?",
+ "Einheit geschafft.",
+ "Alle Partien sind ausgewertet.",
+ "Angehalten.",
+ "Dafür gibt es noch keine Linien.",
+ "Der Repertoire-Baum ist nicht geladen.",
+ "Die Taktikaufgaben sind noch nicht geladen. Öffne die App einmal mit Internet.",
+ "Dafür fehlen die Aufgaben. Öffne die App einmal mit Internet.",
+ "Dafür sind noch nicht genug deiner Partien ausgewertet. Lass die App ein paar Minuten offen.",
+ "Lass das Handy am Ladekabel und diese Seite offen.",
+ "Der Bildschirm bleibt an.",
+ "Stell den Bildschirm so ein, dass er nicht ausgeht.",
+ "Du kannst jederzeit aufhören, es geht nichts verloren.",
+ "Das ist meine Stimme. Sie liest dir Fragen und Erklärungen vor.",
+ "Der Gegner weicht ab.",
+ "Nicht ganz.",
+ "Schau zu und merk dir die Züge.",
+ "Schau noch einmal genau hin.",
+ "Danach schlägt die Engine den Zug vor: Hier lernst du Stellungen, keine feste Theorie.",
+ "Wie viele Züge weiter?",
+ "Prüfung.",
+ "Spiel die Linie von vorn, so weit du kommst.",
+ "Neuer Rekord.",
+ "Alle Züge richtig. Stark!",
+ "Geschafft. Diese Züge sitzen jetzt besser.",
+ "Andere Linie:",
+ "Wir spielen aber:",
+ "Achtung, Falle für dich:",
+ "Achtung, das wäre ein Fehler:",
+ "In eine Falle gerät er mit:",
+ "Häufig ist hier auch:",
+ "Spielst du:",
+ "Spielt er:",
+ "Dann folgt:",
+ "Dann geht es weiter mit:",
+ "Das ist ungefähr so stark wie:",
+ "Das ist für dich etwas besser als:",
+ "Das ist für ihn etwas besser als:",
+ "Danach stehst du klar besser.",
+ "Danach stehst du besser.",
+ "Danach stehst du klar schlechter.",
+ "Danach stehst du schlechter.",
+ "Dein Vorteil ist damit weg.",
+ "Das ist schwächer als der beste Zug.",
+ "Die Widerlegung ist:",
+ "Die Bestrafung ist:",
+ "Das führt zum Matt.",
+ "Am Ende bist du matt.",
+ "Am Ende ist er matt.",
+ "Großmeister spielen das oft.",
+ "Das ist ein guter Zug.",
+ "Beste Antwort:"
 ];
+export const zuegeRichtig=n=>n==0?'Noch kein Zug richtig.':n==1?'Ein Zug richtig.':`${n} Züge richtig.`;
 const letzte={};
 // Zufällige Variante, aber nie zweimal dieselbe hintereinander
 export function satz(k){const l=SATZ[k];let i=Math.random()*l.length|0;if(l.length>1&&i==letzte[k])i=(i+1)%l.length;letzte[k]=i;return l[i]}
@@ -417,4 +502,8 @@ export function alle(){const o=[...Object.values(SATZ).flat(),...FEST],W='kqrbn'
  for(let i=12;i<=99;i++)o.push(`${i} Prozent der Spieler deiner Stärke machen hier einen groben Fehler.`);
  o.push('gewinnt einen Bauern.','gibt Schach und übernimmt die Initiative.','bringt klaren Vorteil.','ist hier der stärkste Zug.','ist matt.');
  for(const n of ['Bauer','Springer','Läufer','Turm','Dame','König'])o.push(n+'.');
- for(const e of ENDSPIELE)o.push(e.titel+'.',e.text,...e.tipps);return o}
+ for(const e of ENDSPIELE)o.push(e.titel+'.',e.text,...e.tipps);
+ for(const M of MATTS)o.push(M.titel+'.',`Setz in höchstens ${M.zuege} Zügen matt, mit höchstens ${M.sek} Sekunden eigener Bedenkzeit.`,'Die Uhr läuft nur, wenn du dran bist.',M.tipp);
+ // Kofferpacken (kette.js): Linien haben höchstens 20 Züge
+ for(let n=0;n<=20;n++){o.push(zuegeRichtig(n));if(n)o.push(`Noch einmal ab Zug ${n}.`,`Spiele alles von vorn bis Zug ${n}.`,`Bis Zug ${n} ist das Theorie.`);if(n&&n%5==0)o.push(`Zug ${n}:`)}
+ return o}

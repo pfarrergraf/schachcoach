@@ -172,13 +172,13 @@ export const LESSONS = [
 {id:"caro-nebenwege",kind:"main",side:"b",level:2,opening:"Caro-Kann",group:"Caro-Kann (Schwarz)",title:"Caro-Kann: gegen 2.Sf3 und 2.Lc4 immer ...d5",
  idea:"Ein Drittel der Gegner spielt 2.Sf3, jeder zehnte 2.Lc4. Beide Male antwortest du mit ...d5, denn das ist der Sinn von c6.",
  line:["e4",{m:"c6",q:"Dein Antwortzug gegen 1.e4.",h:"Ein c-Bauer.",t:"Caro-Kann."},["Nf3","Auch Weiß kann ruhig spielen. Nicht jeder zieht d4."],
- {m:"d5",q:"Auch hier gilt: Was war der Sinn von ...c6?",h:"Der d-Bauer stößt vor.",t:"Dein Plan bleibt derselbe. Auf Nf3 stößt du mit ...d5 vor und hast keine Probleme."},"exd5",
+ {m:"d5",q:"Auch hier gilt: Was war der Sinn von ...c6?",h:"Der d-Bauer stößt vor.",t:"Dein Plan bleibt derselbe. Auf Sf3 stößt du mit ...d5 vor und hast keine Probleme."},"exd5",
  {m:"cxd5",q:"Wie nimmst du zurück?",h:"Mit dem c-Bauern.",t:"Du hast ein symmetrisches Zentrum und die c-Linie."},"d4",
  {m:"Nc6",q:"Welche Figur setzt den Bauern d4 unter Druck, ohne dass Weiß etwas dagegen hat?",h:"Der Damenspringer.",t:"Der Springer greift d4 an und wartet auf eine Gelegenheit für ...Lg4."},"Bb5",
  {m:"Bg4",q:"Der Läufer von c8 will raus. Welches Feld fesselt den Springer f3?",h:"Auf der Diagonale c8 bis h3.",t:"Die Fesselung bindet den Springer f3. Der Springer f3 ist jetzt an die Dame gefesselt."},"h3",
  {m:"Bxf3",q:"Er fragt deinen Läufer. Was tust du?",h:"Tausch nach f3.",t:"Du tauschst den Läufer gegen den Springer und nimmst Weiß ein wichtiges Verteidigungsstück."},"Qxf3",
  {m:"e6",q:"Wie sicherst du d5 und öffnest den Läufer f8?",h:"Der e-Bauer.",t:"Deine Bauernstellung ist solide, aber Weiß hat das Läuferpaar. Entwickle den Läufer f8 und bring den König in Sicherheit."}],
- end:"Gegen Nebenvarianten gilt dein Grundsatz: Der Bauer d5 ist dein Hebel. Wer 1.e4 mit ...c6 beantwortet hat und dann auf Nf3 oder Lc4 wieder ...d5 spielt, hat sofort gleiches Spiel.",
+ end:"Gegen Nebenvarianten gilt dein Grundsatz: Der Bauer d5 ist dein Hebel. Wer 1.e4 mit ...c6 beantwortet hat und dann auf Sf3 oder Lc4 wieder ...d5 spielt, hat sofort gleiches Spiel.",
  alt:[
  {at:4,intro:"Zweite Runde: 3.e5. Das sieht nach Vorstoß aus, der Läufer kann aber diesmal auf g4 und h5.",line:["e5",
   {m:"Bg4",q:"Dein Läufer ist noch nicht eingesperrt. Wie nutzt du, dass Weiß noch nicht d4 gespielt hat?",h:"Auf g4 fesselt er den Springer.",t:"Der Läufer steht aktiv und fesselt den Springer f3. Weiß muss d4 spielen, sonst hängt e5."},"d4",
@@ -305,7 +305,7 @@ export const LESSONS = [
  {m:"Bg3",q:"Der Läufer ist angegriffen. Wohin?",h:"Auf der Diagonale zurück.",t:"Der Läufer geht auf g3. Dort ist er sicher."},["h5","Er droht h4 und gewinnt den Läufer."],
  {m:"h4",q:"Achtung: Jetzt gibt es einen verlockenden Springerzug auf g5. Er sieht stark aus. Welcher ruhige Zug nimmt Schwarz die Möglichkeit, h4 zu spielen?",h:"Ein Bauernzug auf dem Königsflügel.",t:"Mit h4 verhinderst du ...h4 und stellst die Frage an den Bauern g5. Das Opfer Sxg5 sieht überzeugend aus, ist aber nicht nötig und gibt Schwarz nach ...h4 starkes Spiel gegen deinen König.",w:{h3:["Zu langsam. Nach ...h4 verliert dein Läufer g3 sein Feld, und ...g4 treibt auch den Springer weg.","h4 Bh2 g4 Ng5 gxh3"]}},
  ["Nh7","Er weicht aus."],{m:"c3",q:"Welcher Bauernzug bereitet d4 vor und gibt dem Läufer c4 ein Rückzugsfeld?",h:"Ein kleiner Bauernzug am Damenflügel.",t:"c3 bereitet d4 vor. Du hast gesunde Stellung."},["Qf6","Er stellt die Dame auf die Diagonale."],
- {m:"Nbd2",q:"Welche Figur entwickelst du als Nächstes?",h:"Der Springer von b1.",t:"Der Springer bereitet Nb3 oder Nc4 vor."},["gxh4","Er nimmt auf h4."],
+ {m:"Nbd2",q:"Welche Figur entwickelst du als Nächstes?",h:"Der Springer von b1.",t:"Der Springer bereitet Sb3 oder Sc4 vor."},["gxh4","Er nimmt auf h4."],
  {m:"Bxh4",q:"Wie holst du den Bauern zurück?",h:"Der Läufer schlägt.",t:"Du hast den Bauern zurück. Der schwarze Königsflügel ist durchlöchert."}],
  end:"Ehrlich gesagt: Das berühmte Matt entsteht nur, wenn Weiß nachhilft. Nach Sxg5 und ...h4 bekommt Schwarz einen gefährlichen Angriff, mit h4 vorher vermeidest du ihn und stehst gut. Der Läufer g5 gegen ...h6, ...g5, ...h5 gehört nur ins Repertoire, wenn du dein Spiel auf den Königsflügel gründen willst.",
  alt:[
@@ -351,7 +351,7 @@ export const LESSONS = [
  {m:"Ngxe5",q:"Jetzt holst du den Bauern zurück. Welcher Springer nimmt?",h:"Der Springer von g4 schlägt auf e5.",t:"Du hast den Bauern zurück und stehst gut entwickelt."},["Nxe5","Er tauscht."],
  {m:"Nxe5",q:"Wie nimmst du zurück?",h:"Der Springer c6.",t:"Du hast den Bauern zurück. Alles ist ausgeglichen."},["b3","Er bereitet Lb2 vor."],
  {m:"a5",q:"Jetzt kommt der Budapester Turmschwenk. Welcher Bauernzug macht a6 frei?",h:"Der a-Bauer, zwei Felder.",t:"Das Feld a6 ist für den Turm gedacht."},["Bb2","Er entwickelt."],
- {m:"Ra6",q:"Welcher Zug bringt den Turm ins Spiel und bereitet Rh6 vor?",h:"Der Turm a8 geht nach a6.",t:"Der Turm über a6 nach h6 greift den Königsflügel an. Das ist das Muster des Budapester Gambits."}],
+ {m:"Ra6",q:"Welcher Zug bringt den Turm ins Spiel und bereitet Th6 vor?",h:"Der Turm a8 geht nach a6.",t:"Der Turm über a6 nach h6 greift den Königsflügel an. Das ist das Muster des Budapester Gambits."}],
  end:"Dein Plan: Turm nach h6, Dame nach f6 oder h4, Springer nach g4. Weiß hat objektiv leichten Vorteil. Das Budapester Gambit ist eine Überraschungswaffe und braucht Spielkenntnis. Nimm den Bauern e5 immer so schnell wie möglich zurück.",
  alt:[
  {at:4,intro:"Zweite Runde: 3.d5. Weiß lehnt das Gambit ab. Auch hier hast du eine Falle.",line:["d5",
@@ -362,7 +362,7 @@ export const LESSONS = [
   end:"Spielt Weiß nach 3.d5 Lc5 den Zug Lg5, folgt ...Lxf2+. Nach Kxf2 Sg4+ und ...Dxg5 hast du einen Bauern mehr, und der weiße König kann nicht mehr rochieren."},
  {at:6,intro:"Zweite Runde: 4.Dd4. Weiß stellt die Dame früh ins Zentrum und gerät ins Wanken.",line:["Qd4",
   {m:"d6",q:"Mit welchem Bauernzug greifst du den Bauern e5 an und öffnest die Diagonale für den Läufer f8?",h:"Der d-Bauer, ein Feld.",t:"Der Bauer greift e5 an. Weiß muss den Bauern tauschen oder decken, und deine Dame ist frei."},"exd6",
-  {m:"Bxd6",q:"Wie schlägst du zurück und öffnest den Läufer?",h:"Der Läufer von f8.",t:"Der Läufer greift die Dame an und bereitet ...Be5 vor."},"Qxg7",
+  {m:"Bxd6",q:"Wie schlägst du zurück und öffnest den Läufer?",h:"Der Läufer von f8.",t:"Der Läufer greift die Dame an und bereitet ...Le5 vor."},"Qxg7",
   {m:"Be5",q:"Die Dame ist weit gelaufen. Wie fängst du sie ein?",h:"Der Läufer steht jetzt hinter dem Läufer und greift g7 an.",t:"Die Dame hat kein sicheres Feld mehr, Weiß verliert Material."}],
   end:"Die Dame bleibt auf d4 in dieser Variante nicht lange sicher."}]},
 
@@ -403,7 +403,7 @@ export const LESSONS = [
  alt:[
  {at:7,intro:"Zweite Runde: 4...d5. Hier musst du den Bauern d4 beschützen, bevor du etwas anderes tust.",line:["d5",
   {m:"exd5",q:"Schwarz greift e4 an und deckt sich nicht gegen d4. Wie klärst du die Lage?",h:"Schlag den Bauern d5.",t:"Du tauschst und nimmst Schwarz die Spannung."},"Qxd5",
-  {m:"Nf3",q:"Achtung, d4 ist jetzt nur durch die Dame gedeckt. Welcher Zug deckt d4 und entwickelt?",h:"Springer, nicht Nc3.",t:"Der Springer deckt d4. Nc3 würde den Bauern d4 verlieren, weil ...Dxd4 mit Angriff kommt.",w:{Nc3:["Nach Nc3 nimmt die Dame den Bauern d4 und greift den Springer c3 an. Du bist einen Bauern los.","Qxd4"]}},
+  {m:"Nf3",q:"Achtung, d4 ist jetzt nur durch die Dame gedeckt. Welcher Zug deckt d4 und entwickelt?",h:"Springer, nicht Sc3.",t:"Der Springer deckt d4. Sc3 würde den Bauern d4 verlieren, weil ...Dxd4 mit Angriff kommt.",w:{Nc3:["Nach Sc3 nimmt die Dame den Bauern d4 und greift den Springer c3 an. Du bist einen Bauern los.","Qxd4"]}},
   "Bg4",{m:"Be2",q:"Dein Läufer entwickelt sich. Wohin, damit die Fesselung nicht lästig wird?",h:"Auf die Diagonale, die f1 verlässt.",t:"Der Läufer macht Platz für die Rochade und deckt die Dame später. Du hast nichts zu fürchten."},"e6",
   {m:"Nc3",q:"Jetzt darfst du den Springer ziehen. Die Dame greift den Springer c3 an, wenn sie kann. Wohin?",h:"Der Springer von b1.",t:"Jetzt ist d4 vom Läufer und Springer gedeckt, und der Springer c3 greift die Dame an."},"Qa5",
   {m:"O-O",q:"Der König ist noch in der Mitte. Was kommt jetzt?",h:"Kurze Rochade.",t:"König in Sicherheit. Schwarz hat das Läuferpaar nicht gegen deinen Vorteil im Zentrum."},"Nf6"],

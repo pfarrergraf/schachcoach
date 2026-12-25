@@ -17,7 +17,7 @@ Stockfish im Browser, alles Vorberechnete als JSON. Repo auf dem PC: `C:\ai\Scha
 - **Push/Veröffentlichen nur mit Benjamins ausdrücklichem Ja** in der laufenden Sitzung.
 - **Repertoire:** Weiß London (Hauptsystem; Lücke: frühes …Db6 gegen b2) und Italienisch für 1.e4. Schwarz gegen 1.e4
   zuerst Caro-Kann (Lücke: Vorstoß 3.e5), danach Beschleunigter Drache; gegen 1.d4 Slawisch. Königsindisch ist kein Kern mehr.
-- **Stimmen:** Qwen3-TTS lokal, Stimme B (Bariton um 50) und C (älterer Herr um 70) wählbar; später 1–2 Frauenstimmen.
+- **Stimme:** nur Stimme B (Qwen3-TTS, Bariton). Keine Gerätestimme, kein Piper, keine zweite Stimme (Entscheidung 25.12.2026). Fehlt ein Clip, bleibt der Coach stumm.
 - **x1 (Codex) prüft** jede neue Lektion bzw. jeden Text schachlich und sprachlich, bevor er nach `main` kommt.
 - **Oberfläche nach Apple HIG**, nicht im Design verlieren, Grafiken als SVG.
 - **Lichess-Schlüssel** liegt in `.env` (`api_access_token=…`, nur Recht `puzzle:read`). Nie ausgeben, nie committen.
@@ -47,7 +47,7 @@ Zuletzt live gepusht: `aeaf8a3` (25.12., Kofferpacken, Repertoire-Baum, Nebenvar
 
 | K2 (erledigt) | Linien neu bauen (Tiefe 18, strenger), Caro-Kann/Slawisch/London-…Db6 als Kernsysteme, Warum-Fragen, Einbau in `app.js` | `k2` | `docs/kette.md`, `tests/kette*.mjs` |
 | B1 (erledigt) | „Mein Repertoire“: Entscheidungsbaum je Farbe mit Abweichungen, Fallen, Übergängen, Sparring | `b1` | `repertoire.json`, `baum.js`, `docs/baum.md` |
-| T1 | Stimmen B und C mit Qwen3-TTS (AAC), Stimmauswahl in `voice.js`; Serie neu gestartet 25.12. 01:45 (B: 3166 von 7492 offen), Neustart: `tmux new-session -d -s schach-tts "bash /mnt/c/ai/Schachcoach/.cache/tts-serie/start.sh b c"` | `t1`, tmux `schach-tts` in WSL | `.cache/tts-serie/log.jsonl`, `audio/b`, `audio/c` |
+| T1 (erledigt) | Stimme B für alle festen Texte, einzige Stimme der App | `main` | `tests/voice.test.mjs`; nachvertonen: AGENTS.md, „Stimme und Begleitcoach“ |
 | o2, e2, o3 | Spuren (lanes, unbeaufsichtigt, mergen selbst nach grünem Gate) | `.worktrees/o2|e2|o3` | `kai --json`, `.lanes/run/logs/<spur>.log`, `lanes/status/<spur>.md` |
 
 Fertige Agenten-Branches (`s1 s2 r2 m1 m2 u2 u3 l1 i1 p1 p2 f1 e1 k1 g1`) sind gemergt; ihre Worktrees können weg
@@ -63,7 +63,7 @@ Fertige Agenten-Branches (`s1 s2 r2 m1 m2 u2 u3 l1 i1 p1 p2 f1 e1 k1 g1`) sind g
 4. Profil für Benjamin neu bauen und schicken: in WSL `cd /mnt/c/ai/Schachcoach && uv run --no-project --with chess python
    tools/meine.py holen && … analyse && … profil && … teilen`; Datei `.cache/meine/profil.json` an Benjamin.
 5. Offen: echtes iPhone testen (Audioformat, Cache, Ladezeit); Lektionspakete nachladen für schnelleren Start;
-   Frauenstimmen; `muster.md`-Zahlen an die bereinigten Karten angleichen.
+   `muster.md`-Zahlen an die bereinigten Karten angleichen.
 
 ## Werkzeuge und Befehle
 

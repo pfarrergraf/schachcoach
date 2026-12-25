@@ -66,7 +66,7 @@ Oberfläche (bekommt alles von `app.js`; `ctx = {B, say, ask, acts, input, choos
 - [x] **Zugkarten.** Nichts zusätzlich: Karten aus der Kette sind normale Zugkarten (`typ:'zug'`, `kette:true`, Ziel „System: Linie (Hauptvariante)“) und kommen über den Planer in „Heute“. `Ln.zielText` zeigt „Ziel: Beschleunigter Drache: …“.
 - [x] **Fortschritt (`me()`).** `Kt.systemStand(LZ,idx,id)` je System: „n von m Linien gesichert“, „Rekord Hauptlinie x von 20“, fällige Linien. Fortschrittsbalken: `Kt.balkenHTML(laenge,{gelernt,tiefe})`.
 - [x] **`sw.js`**: `'kette.js'` und `'linien.json'` in die Liste, Cache-Version `C` erhöhen. `tests/pakete.test.mjs` prüft die Liste nur für Lektionspakete.
-- [ ] **Stimme.** Texte sind stumm (`say(…,null)`); wer Sprache will, ergänzt feste Sätze in `saetze.js` (Aufgabenzeilen „Spiele alles von vorn bis Zug n.“, „Prüfung: …“).
+- [x] **Stimme.** Aufgabenzeilen, Warum-Fragen und Erklärungen sind vertont (`saetze.js`, `tools/stimme.mjs`); Zuglisten bleiben stumm.
 - [x] **Anzeige der Theorietiefe.** `linie.th` (Halbzüge vor dem ersten Motorzug): in der Auswahl „Theorie bis Zug ⌈th/2⌉, danach Motorvorschlag“ ausgeben; Prüfung und Block über diesen Zug hinaus sind Lernstoff „Stellung kennen“, nicht Theorie.
 - [ ] **Handy messen.** `index()` rechnet Stellungen lazy je Linie (je Linie rund 40 `chess.js`-Züge); `registriere` je System etwa 1 000 Züge.
 
@@ -76,4 +76,4 @@ Oberfläche (bekommt alles von `app.js`; `ctx = {B, say, ask, acts, input, choos
 - Die Londoner Hauptlinie (1…Sf6 2.Lf4 d5 3.e3 c5 4.Sf3 Sc6 5.Sbd2) endet nach 34 Halbzügen mit Zugwiederholung (`x:'w'`, Bewertung 0); der Test lässt Hauptlinien mit Wiederholung ab Halbzug 30 zu. Die drei Linien gegen frühes …c5/…Db6 (Angriff auf b2) stehen als Pflichtvarianten vorn: `london-v1` (1…d5 2.Lf4 c5 3.e3 Sc6 4.c3 Db6 5.Db3 c4), `london-v2` (3.e3 Db6 4.Sc3), `london-v3` (1…Sf6 … 4.Sf3 Db6 5.Sbd2).
 - `carofant` hat nur die Hauptlinie (keine Abweichung über 3 % in der Statistik).
 - Abzweig während der Prüfung: ein Fehler an einem Halbzug, an dem eine Variante abzweigt, wird nur als Hinweis gemeldet (`abzweigAn`); die App kann „Probier die Variante X“ anbieten.
-- Stimme: Kofferpacken-Texte sind stumm, bis T1.3 sie nachvertont.
+

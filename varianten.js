@@ -43,7 +43,13 @@ export function texte(v,fen,haupt){const z=v.z.split(' '),a=z[0],A=nr(fen,a),H=h
   lang=[rest?`Spielt er ${A}?, folgt ${rest}.`:`${A}? ist ein Fehler.`,t||(z[1]?STD.strafe(nr(nach,z[1])):''),mt?STD.mattEr:t?'':v.e>=150?STD.klar:v.e>=100?STD.besser2:'']}
  else{chip=`Wenn er ${A} spielt`;satz=`Häufig ist hier auch ${A}.`;
   lang=[rest?`Spielt er ${A}, geht es weiter mit ${rest}.`:`Er kann auch ${A} spielen.`,v.d==null||!H?'':v.d>=50?STD.besser(H):v.d<=-50?STD.schlechter(H):STD.gleich(H),t,(v.g||0)>=.3&&(v.p||0)<.08?STD.gm:'']}
- return{chip,satz,lang:[...lang,rd].filter(Boolean).join(' '),zuege:z,erster:m}}
+ // Gesprochene Fassung aus Bausteinen (Einleitung, Zugansagen, feste Sätze), damit für alles Clips der einen Stimme vorhanden sind
+ const zg=l=>l.map(s=>de(s)+'.').join(' '),kern=s=>s&&(s.startsWith('Das ist etwa ')?'Das ist schwächer als der beste Zug.':s);let kurz,vor,nachher;
+ if(v.art=='linie'){kurz=`Andere Linie: ${zg([a])} Wir spielen aber: ${zg([haupt])}`;vor=`Andere Linie: ${zg(z)}`;nachher=[t,lang[2]?`Wir spielen aber: ${zg([haupt])}`:'']}
+ else if(v.art=='gegner'){kurz=`Häufig ist hier auch: ${zg([a])}`;vor=`Spielt er: ${zg([a])}${rest?` Dann geht es weiter mit: ${zg(z.slice(1))}`:''}`;nachher=[lang[1]?`${v.d>=50?'Das ist für dich etwas besser als':v.d<=-50?'Das ist für ihn etwas besser als':'Das ist ungefähr so stark wie'}: ${zg([haupt])}`:'',t,lang[3]]}
+ else{const du=v.art=='falle';kurz=du?`${v.e==null||v.e<=-100?'Achtung, Falle für dich':'Achtung, das wäre ein Fehler'}: ${zg([a])}`:`In eine Falle gerät er mit: ${zg([a])}`;vor=`${du?'Spielst du':'Spielt er'}: ${zg([a])}${rest?` Dann folgt: ${zg(z.slice(1))}`:' Das ist ein Fehler.'}`;
+  nachher=[t||(z[1]?`${du?'Die Widerlegung ist':'Die Bestrafung ist'}: ${zg([z[1]])}`:''),kern(lang[2])]}
+ return{chip,satz,sprechSatz:kurz,sprechLang:[vor,...nachher,rd].filter(Boolean).join(' '),lang:[...lang,rd].filter(Boolean).join(' '),zuege:z,erster:m}}
 // Varianten eines Knotens: handgeschriebene zuerst, dann automatische (ohne Dopplungen beim ersten Zug)
 export function liste(x,auto){const o=[],seen=new Set;for(const v of [...vVon(x),...(auto||[])]){const a=v.z.split(' ')[0];if(seen.has(a))continue;seen.add(a);o.push(v)}return o}
 // Welcher Satz nach dem Zug? Fallen vor anderen Linien, nur wichtige (w) oder handgeschriebene (ohne d)
@@ -75,7 +81,7 @@ export function lektion(ctx,L){const T=teile(L),hist=[];let gesagt=new Set,busy=
  // nach einem Zug der Lektion: merken und höchstens einen Buch-Satz sagen
  function zug(k,ply,fen){const h={k,ply,fen,san:M(T[k].nodes[ply])};if(hist.at(-1)?.k!==k||hist.at(-1)?.ply!==ply-1)hist.length=0;hist.push(h);if(el)el.hidden=true;
   const w=wichtig(fuer(h).map(x=>x.v)),id=schluessel(L.id,k,ply);if(!w||gesagt.has(id))return;gesagt.add(id);
-  try{const s=texte(w,fen,h.san).satz;ctx.say(s,w.art=='falle'||w.art=='fehler'?'trap':'',sprich(s))}catch{}}
+  try{const s=texte(w,fen,h.san);ctx.say(s.satz,w.art=='falle'||w.art=='fehler'?'trap':'',s.sprechSatz)}catch{}}
  // Schüler ist am Zug: Chips der letzten beiden Züge und „Was wäre wenn?“
  function warte_(){const z=zeile0(),my=++tok,l=hist.slice(-2).reverse().flatMap(fuer).slice(0,4);z.replaceChildren();
   const cap=document.createElement('span');cap.textContent='Nebenvarianten';z.append(cap);
@@ -87,7 +93,7 @@ export function lektion(ctx,L){const T=teile(L),hist=[];let gesagt=new Set,busy=
 
 // Variante abspielen: Stellung merken, Züge mit Pfeil nacheinander, Coach-Text, „Nochmal“ und „Zurück zur Lektion“
 async function spiele(ctx,v,h,x){const{B,say,ask,pause,tick}=ctx,zur=merke(ctx),my=tok,side=B.side,user=new Chess(h.fen).turn()==side[0];
- try{for(;;){B.set(h.fen,{side});linie('Nebenvariante: '+x.chip);ask('');ctx.acts([]);say(x.lang,v.art=='falle'||v.art=='fehler'?'trap':'',sprich(x.lang));
+ try{for(;;){B.set(h.fen,{side});linie('Nebenvariante: '+x.chip);ask('');ctx.acts([]);say(x.lang,v.art=='falle'||v.art=='fehler'?'trap':'',x.sprechLang);
    const c=new Chess(h.fen);for(const[i,s]of x.zuege.entries()){const m=c.move(s),mine=(i%2==0)==user;await pause(i?650:900);if(my!=tok)return;
     B.arrows([[m.from,m.to,i==0&&(v.art=='falle'||v.art=='fehler')?ROT:mine?GRUEN:GELB]]);await pause(650);if(my!=tok)return;B.set(m.after,{side,last:m});tick();
     const l=document.getElementById('line');l.innerHTML=`<b>Nebenvariante</b> ${zeile(h.fen,x.zuege.slice(0,i+1)).replace(/[&<>]/g,'')}`}
@@ -102,11 +108,11 @@ async function frei(ctx){const{B,say,ask,pause,tick,analyse}=ctx,zur=merke(ctx),
    const r=await new Promise(res=>{B.onmove=m=>res({m});ctx.acts([stapel.length>1&&['Zug zurück',()=>res({zurueck:1})],['Zurück zur Lektion',()=>res({ende:1}),1]].filter(Boolean))});if(my!=tok)return;
    if(r.ende)break;if(r.zurueck){stapel.pop();continue}
    const m=r.m,f=top.fen;B.can=null;ctx.acts([]);let loss,ant,cp;const bk=ctx.book?.[key(f)];
-   if(m.san.endsWith('#')){say(`${nr(f,m.san)} ist matt.`,'good');stapel.push({fen:m.after,last:m});continue}
+   if(m.san.endsWith('#')){say(`${nr(f,m.san)} ist matt.`,'good',de(m.san));stapel.push({fen:m.after,last:m});continue}
    if(bk?.[m.san]){const best=Math.max(...Object.values(bk).map(q=>q[0]));loss=best-bk[m.san][0];const d=new Chess(m.after);ant=(bk[m.san][1]||'').split(' ').filter(Boolean).map(s=>d.move(s).lan);cp=-bk[m.san][0]}
    if(!ant?.length){const[b]=await analyse(f,{ms:400}),[a]=await analyse(m.after,{ms:500});if(my!=tok)return;ant=a?.pv||[];cp=a?.cp??0;loss=(b?.cp??0)+cp}
    const urteil=loss<=40?'ein guter Zug':loss<=150?'ungenau':'ein Fehler',gw=ant.length?gn(m.after,ant,cp):{text:'',moves:[]};
-   const s=`${nr(f,m.san)} ist ${urteil}.${gw.text?` Beste Antwort: ${gw.text}.`:''}`;say(s,loss>150?'trap':loss<=40?'good':'',sprich(s));
+   const s=`${nr(f,m.san)} ist ${urteil}.${gw.text?` Beste Antwort: ${gw.text}.`:''}`;say(s,loss>150?'trap':loss<=40?'good':'',`${de(m.san)}. ${loss<=40?'Das ist ein guter Zug':loss<=150?'Das ist ungenau':'Das ist ein Fehler'}.${gw.text?` Beste Antwort: ${sprich(gw.text)}.`:''}`);
    stapel.push({fen:m.after,last:m});const a=gw.moves[0];if(!a)continue;await pause(700);if(my!=tok)return;
    B.arrows([[a.from,a.to,GELB]]);await pause(700);if(my!=tok)return;B.set(a.after,{side,last:a});tick();stapel.push({fen:a.after,last:a})}
   ask('');zur();say('Zurück zur Lektion.','',null)}catch(e){if(my==tok)zur();throw e}}

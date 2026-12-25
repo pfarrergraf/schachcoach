@@ -3,6 +3,7 @@
 // übergeben (Brett B, say/ask, acts, input, choose, …). Daten: linien.json (tools/linien.py).
 import {Chess} from './chess.js';
 import * as Ln from './lernen.js';
+import {zuegeRichtig} from './saetze.js';
 
 export const BLOCK={min:2,max:8,std:5};            // Stückgröße in Zügen (ein Zug = Weiß und Schwarz)
 export const ETAPPE=5;                             // Warum-Frage alle 5 Züge
@@ -159,7 +160,7 @@ export async function kettenLauf(ctx,id,{block=BLOCK.std,direktPruefung=false}={
   const s=st=koffer(idx,id,{block});B.set(a.fen[0],{side});
   while(s.phase!='fertig'){
    if(s.phase=='zeigen'){const b=s.neuerBlock();kopf(s,s.letzterFehler?`Noch einmal der Block, Zug ${b.von} bis ${b.bis}.`:`Block: Zug ${b.von} bis ${b.bis}.`);
-    B.set(a.fen[endePly(a,b.von-1)],{side});ask(s.letzterFehler?`Noch einmal Zug ${b.von} bis ${b.bis}. Schau genau hin.`:`Zug ${b.von} bis ${b.bis}. Merk dir die Züge.`);line?.('');say(zugText(a,b.plies,de),'',null);
+    B.set(a.fen[endePly(a,b.von-1)],{side});ask(s.letzterFehler?`Noch einmal Zug ${b.von} bis ${b.bis}. Schau genau hin.`:`Zug ${b.von} bis ${b.bis}. Merk dir die Züge.`,'',s.letzterFehler?'Schau noch einmal genau hin.':'Schau zu und merk dir die Züge.');line?.('');say(zugText(a,b.plies,de),'',null);
     if(!hinweis&&th<a.laenge&&b.bis>th){hinweis=true;say(`Bis Zug ${th} ist das Theorie. Danach schlägt die Engine den Zug vor: Hier lernst du Stellungen, keine feste Theorie.`)}
     await spiel(b.plies);await choose([['Ich habe sie',1,1]]);alive();s.letzterFehler=null;s.starten();B.set(a.fen[0],{side});ask(`Spiele alles von vorn bis Zug ${s.ziel}.`)}
    const x=s.schritt();
@@ -207,5 +208,5 @@ export async function pruefen(ctx,id){stil();const {B,say,ask,acts,input,pause,a
  const alt=abz.map(z=>idx.lin.get(z.linie)).filter(Boolean)[0],th=Math.min(theorieZug(a),a.laenge);
  const txt=`${neu?'Neuer Rekord.':`Rekord: ${Math.max(vorher,e.tiefe)} von ${a.laenge}.`} ${e.fehler?`Bei Zug ${e.fehler.n} war ${de(e.fehler.soll)} gesucht.`:'Fehlerfrei bis zum Ende.'}${alt?` Der Gegner kann hier auch ${de(abz[0].san)} spielen: Übe die Variante „${alt.n}“.`:''}${e.fehler&&e.fehler.n>th?` Ab Zug ${th+1} sind die Züge Engine-Vorschläge, keine feste Theorie.`:''}`;
  talk.innerHTML=`<div class="kt"><div class="kh">${esc(a.name||a.S.name)}</div><div class="rek">${e.tiefe}<small> von ${a.laenge} Zügen</small></div>${balkenHTML(a.laenge,{gelernt:e.tiefe,tiefe:e.tiefe})}<div class="mut">${esc(txt)}</div></div>`;
- say(e.fehler?`${e.tiefe} von ${a.laenge} Zügen. ${neu?'Neuer Rekord.':''}`.trim():`Alle ${a.laenge} Züge. Stark!`,e.tiefe>=a.laenge?'good':'');
+ say(e.fehler?`${e.tiefe} von ${a.laenge} Zügen. ${neu?'Neuer Rekord.':''}`.trim():`Alle ${a.laenge} Züge. Stark!`,e.tiefe>=a.laenge?'good':'',e.tiefe>=a.laenge?'Alle Züge richtig. Stark!':zuegeRichtig(e.tiefe)+(neu?' Neuer Rekord.':''));
  return{tiefe:e.tiefe,von:a.laenge,rekord:Math.max(vorher,e.tiefe),neuerRekord:neu,fehler:e.fehler,abzweig:abz,gesichert:status(stand,idx,id).tiefe}}
