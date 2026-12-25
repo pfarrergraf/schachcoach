@@ -246,7 +246,7 @@ export const LESSONS = [
  {m:"h4",q:"Sein Springer g6 steht unsicher. Wie jagst du ihn?",h:"Der h-Bauer will nach h5.",t:"Du drohst h5. Er muss Zeit dafür verwenden.",ok:{Be2:"Auch gut. Erst entwickeln."}},
  ["h5","Er hält den h-Bauern auf."],
  {m:"Be2",q:"Was fehlt noch für die Rochade?",h:"Der Läufer f1.",t:"Danach 0-0 und Sbd2. Du hast einen Bauern mehr."}],
- end:"Du hast einen Bauern mehr. Plan: 0-0, Sbd2, dann b3 oder b4 gegen seinen Keil auf c4. Merke dir die Regel: Nach ...c4 bleibt deine Dame auf c2 oder nimmt auf b6, aber nie zurück nach d1.",
+ end:"Du hast einen Bauern mehr, aber er hat Entwicklung und den Keil auf c4 dafür. Stockfish sieht die Stellung etwa ausgeglichen. Plan: 0-0, Sbd2, dann b3 oder b4 gegen seinen Keil auf c4. Merke dir die Regel: Nach ...c4 bleibt deine Dame auf c2 oder nimmt auf b6, aber nie zurück nach d1.",
  alt:[
  {at:9,intro:"Zweite Runde. Er spielt ruhig ...e6 statt ...c4.",
   line:[["e6","Solide. Sein Läufer c8 bleibt aber hinter den Bauern."],
@@ -282,7 +282,7 @@ export const LESSONS = [
  {m:"Nc7+",q:"Jetzt die Gabel.",h:"Schach auf c7. Der Läufer f4 deckt das Feld.",t:"Schach und Angriff auf den Turm a8."},
  "Kd8",
  {m:"Nxa8",q:"Kassiere.",h:"Der Turm in der Ecke.",t:"Ein ganzer Turm für zwei Bauern."}],
- end:"Gegen ...Db6 ohne schwarzen Bauern auf d5 heißt der Konter Sc3 und Sb5. Nur 5...Sd5 hält c7. Kennt er das, endet es meist mit Zugwiederholung (zweite Runde).",
+ end:"Gegen ...Db6 ohne schwarzen Bauern auf d5 heißt der Konter Sc3 und Sb5. Nur 5...Sd5 hält c7. Kennt er das, läuft es auf eine Zugwiederholung hinaus (zweite Runde).",
  alt:[
  {at:9,intro:"Zweite Runde. Er kennt die Verteidigung.",
   line:[["Nd5","Die einzige gute Antwort: Der Springer deckt c7."],
@@ -294,8 +294,8 @@ export const LESSONS = [
   ["Qa2","Sie hat kein besseres Feld."],
   {m:"Ra1",q:"Wie geht es weiter?",h:"Wieder der Turm.",t:"Die Dame muss zurück nach b2."},
   "Qb2",
-  {m:"Rb1",q:"Und jetzt?",h:"Noch einmal derselbe Turmzug.",t:"Dieselbe Stellung zum zweiten Mal. Das ist eine Zugwiederholung. Mehr ist gegen beste Verteidigung nicht drin.",ok:{Nf3:"Auch gut, wenn du weiterspielen willst. Du hast zwei Bauern weniger, aber er hat nichts entwickelt, und seine Dame steht im Abseits."}}],
-  end:"Ehrlich: Gegen 5...Sd5 gewinnst du nichts. Das Remis ist aber sicher, und viele Gegner finden den Zug nicht."},
+  {m:"Rb1",q:"Und jetzt?",h:"Noch einmal derselbe Turmzug.",t:"Dieselbe Stellung zum zweiten Mal. Noch eine Runde, und es ist Remis durch dreifache Stellungswiederholung. Mehr ist gegen beste Verteidigung nicht drin.",ok:{Nf3:"Auch gut, wenn du weiterspielen willst. Du hast zwei Bauern weniger, aber er hat nichts entwickelt, und seine Dame steht im Abseits."}}],
+  end:"Ehrlich: Gegen 5...Sd5 gewinnst du nichts. Wiederholst du weiter, ist es Remis. Viele Gegner finden den Zug aber nicht."},
  {at:7,intro:"Dritte Runde. Er tauscht erst auf d4.",
   line:[["cxd4","Klüger. Er nimmt nicht sofort auf b2."],
   {m:"exd4",q:"Womit nimmst du zurück?",h:"Mit dem Bauern. Deine Dame deckt d4 von hinten.",t:"Der Bauer d4 ist von deiner Dame gedeckt. Schlägt seine Dame dort, verliert er sie.",
