@@ -141,3 +141,7 @@ Jeder Strang läuft auf einem eigenen Branch/Worktree unter `.worktrees/<kennung
 - [x] V1.2 `varianten.json` automatisch aus Statistik, Großmeistern, Repertoire-Notizen und Stockfish (Repertoire-Gruppen vollständig)
 - [x] V1.3 Chips „Nebenvarianten“ mit Animation und Rückkehr, Buch-Sätze („Andere Linie: …, wir spielen aber …“), „Was wäre wenn?“ (Branch `v1`, x1 hat 40 Texte geprüft, Befunde eingearbeitet)
 - [ ] V1.4 Danach in den Spuren: handgeschriebene `v`-Einträge für die wichtigsten Stellen der Repertoire-Lektionen
+
+### Z – „Zeig mir“: Folgen zum Zuschauen (Benjamin 25.12.)
+- [x] Z1 Modul `folgen.js` (Daten und Abspieler), 9 Folgen: 6 London, 2 Caro-Kann, 1 Sizilianisch; Einbau unter Eröffnungen, Test `tests/folgen.test.mjs`
+- [ ] Z2 Weitere Folgen nach Benjamins Rückmeldung (Schwarz gegen 1.d4, London gegen …g6)

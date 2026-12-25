@@ -17,6 +17,10 @@ Persönlicher Schachtrainer als Web-App (Handy zuerst). Ziel des Nutzers: von et
 
 Jede Datei `lessons/<name>.js` exportiert `LESSONS`; `lessons.js` (Wurzel) sammelt alle Pakete, setzt in `basis` die Gruppen (`G`), legt die Übersichtsreihenfolge (`ORDER`) und den Lernweg (`PATH`, `START`) fest. Neues Paket: Datei anlegen, in `lessons.js` und in der Liste von `sw.js` eintragen (Cache-Version `C` erhöhen), `group` überall gleich schreiben und in `ORDER` aufnehmen. Ausführliche Anleitung: [lessons/ANLEITUNG.md](lessons/ANLEITUNG.md). Ein Paket allein prüfen: `tools/paket.sh <name>`.
 
+## „Zeig mir“: Folgen zum Zuschauen (`folgen.js`)
+
+Daten und Abspieler in einer Datei. Kapitel je Folge: Plan, was der Gegner denkt, sein typischer Fehler, der Überraschungszug, „Hier darfst du nicht hineintappen“, „So geht es richtig“, „Merksatz“. Format steht im Kopf der Datei. Jede Linie vor dem Eintragen mit Stockfish prüfen; Anteile nur aus `human.json`. Texte nie auf eine Person beziehen, das Repo ist öffentlich. Neue Texte sammelt `tools/stimme.mjs` (Paket = Kennung der Folge), danach nachvertonen. Test: `tests/folgen.test.mjs`.
+
 ## Format einer Lektion
 
 ```js

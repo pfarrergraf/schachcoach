@@ -1,6 +1,6 @@
 // Sammelt alle festen Coach-Texte -> texte.json {paket:{hash:gesprochener Text}}.  node tools/stimme.mjs <ausgabe.json> [roh.json = Hash -> Originaltext, für tools/tts/serie.py]
 import fs from 'fs';import {PATH as LESSONS} from '../lessons.js';import {THEME,speak} from '../explain.js';import {hash,norm} from '../voice.js';
-import * as F from '../saetze.js';import {vVon} from '../varianten.js';
+import * as F from '../saetze.js';import {vVon} from '../varianten.js';import {FOLGEN,texte as folgenTexte} from '../folgen.js';
 const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
 const P={coach:{},zuege:{}},R={},seen={};const add=(p,t)=>{if(!t)return;const s=speak(t),k=hash(norm(t));if(!norm(t))return;if(seen[k]&&seen[k]!=p){if(seen[k]!='zuege'){delete P[seen[k]][k];p='coach'}else p='zuege'}seen[k]=p;(P[p]??={})[k]=s;R[k]=t.replace(/(^|[^\p{L}\d])\d*…(?=[SLTDKa-h0][a-h1-8x-])/gu,'$1')};
 const FIG={S:'Springer',L:'Läufer',T:'Turm',D:'Dame',K:'König'};
@@ -13,5 +13,6 @@ for(const t of F.alle())add('coach',t);
 for(const s of json('linien.json').systeme)for(const l of s.linien)for(const f of [...Object.values(l.f||{}),l.fa])if(f){add('kette-'+s.id,f.q);add('kette-'+s.id,f.w)}
 for(const L of LESSONS)for(const Q of [L,...[].concat(L.alt||[])])for(const x of Q.line)for(const v of vVon(x))add(L.id,v.t);
 for(const[k,e]of Object.entries(json('varianten.json').k))for(const v of e.v)add(k.split(/[~:]/)[0],v.t);
+for(const F of FOLGEN)for(const t of folgenTexte(F))add(F.id,t);
 export const TEXTE=P;
 if(process.argv[1]?.endsWith('stimme.mjs')){fs.writeFileSync(process.argv[2],JSON.stringify(P));if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify(R));const v=Object.values(P).flatMap(Object.values);console.log(v.length,'Clips',v.join('').length,'Zeichen')}
