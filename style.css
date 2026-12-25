@@ -181,4 +181,4 @@ dialog.sh .sheet{max-height:88dvh;overflow:auto;overscroll-behavior:contain;padd
 .mb{flex:none;width:112px;height:112px;border-radius:6px}.mb .l{fill:var(--ls)}.mb .d{fill:var(--ds)}
 /* Kleines Handy: weniger Brett, damit der Einleitungstext Platz hat */
 @media(max-height:640px) and (orientation:portrait){#board{width:min(100vw,max(240px,50dvh))}#talk p.now{font-size:16px;line-height:1.38}#task{font-size:16px}}
-#talk>.sum:first-child{margin-top:0}
+#talk>.sum:first-child,#stage.fin #talk>.bm:first-child{margin-top:0}

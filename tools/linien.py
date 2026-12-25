@@ -32,7 +32,9 @@ import chess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAXPLY = 40
-MAXV = 40          # eigener Zug höchstens so viel cp schlechter als der beste
+MAXV = 25          # eigener Zug höchstens so viel cp schlechter als der beste
+ENDE_MIN = {'w': -20, 'b': -60}   # Bewertung am Linienende für die eigene Seite mindestens (cp), sonst wird der Zug des größten Verlusts durch den besten ersetzt
+MAXFIX = 5         # höchstens so viele Ersetzungen je Linie
 SCHWACH = 150      # Gegnerzug gilt als Fehler, wenn er so viel schlechter ist als der beste Statistikzug
 MIN_H = 30         # Mindestzahl Partien in human.json, damit die Stellung zählt
 MIN_E = 10         # dasselbe für elite.json
@@ -41,14 +43,30 @@ ETAPPE = 5
 
 # id, Name, Seite, Gruppe, Vorspann (SAN), Lektionen (Reihenfolge = Vorrang), Systemzüge (Vorrang nach den Lektionen)
 SYSTEME = [
+  dict(id='london', name='Londoner System', seite='w', gruppe='Londoner System (Weiß)', vor='d4',
+       lek='london-main london-sc6 london-b2 london-kid london-queen-trap london-trap london-modern london-greek london-raid',
+       praef='Bf4 e3 Nf3 c3 Nbd2 Bd3 Bg3 h3 O-O Ne5 Qb3',
+       erste=['d5', 'Nf6'],
+       pflicht=['d5 Bf4 c5 e3 Nc6 c3 Qb6 Qb3 c4', 'd5 Bf4 c5 e3 Qb6', 'Nf6 Bf4 d5 e3 c5 Nf3 Qb6']),
   dict(id='ital', name='Italienisch', seite='w', gruppe='Italienisch und Evans-Gambit (Weiß)', vor='e4 e5 Nf3 Nc6 Bc4',
        lek='ital-main ital-d3-main greco fried-liver two-knights-d4-main max-lange-trap blackburne evans-main evans-declined',
        praef='c3 d3 O-O Re1 h3 Nbd2 a4 Bb3'),
-  dict(id='london', name='Londoner System', seite='w', gruppe='Londoner System (Weiß)', vor='d4',
-       lek='london-main london-sc6 london-b2 london-kid london-queen-trap london-trap london-modern london-greek london-raid',
-       praef='Bf4 e3 Nf3 c3 Nbd2 Bd3 Bg3 h3 O-O Ne5 Qb3'),
-  dict(id='bdrachen', name='Beschleunigter Drachen', seite='b', gruppe='Sizilianisch: Beschleunigter Drachen (Schwarz)', vor='e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6',
-       lek='sizi-bdrachen-main sizi-bdrachen-maroczy sizi-bdrachen-db6', praef='Bg7 Nf6 O-O d6', pflicht=['c4']),
+  dict(id='carovor', name='Caro-Kann: Vorstoß 3.e5', seite='b', gruppe='Caro-Kann (Schwarz)', vor='e4 c6 d4 d5 e5 Bf5',
+       lek='caro-vorstoss-schwarz', praef='e6 c5 Ne7 Nd7 Qb6 Bg6',
+       pflicht=['Nf3 e6 Be2', 'Nc3 e6 g4', 'h4', 'Be3']),
+  dict(id='slaw', name='Slawisch', seite='b', gruppe='Slawisch (Schwarz)', vor='d4 d5 c4 c6',
+       lek='slav-main slav-trap-c4', praef='Nf6 dxc4 Bf5 e6 Nbd7 Bb4', pflicht=['cxd5']),
+  dict(id='bdrachen', name='Beschleunigter Drache', seite='b', gruppe='Sizilianisch: Beschleunigter Drache (Schwarz)', vor='e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6',
+       lek='sizi-bdrachen-main sizi-bdrachen-maroczy sizi-bdrachen-db6', praef='Bg7 Nf6 O-O d6',
+       haupt='c4', pflicht=['Nxc6', 'Nc3 Bg7 Be3 Nf6 Bc4']),
+  dict(id='caroabt', name='Caro-Kann: Abtausch und Panov', seite='b', gruppe='Caro-Kann (Schwarz)', vor='e4 c6 d4 d5 exd5 cxd5',
+       lek='caro-abtausch', praef='Nc6 Nf6 Bg4 e6 Qd7', pflicht=['c4', 'Bd3'], n=6),
+  dict(id='carokl', name='Caro-Kann: Klassisch 3.Sc3', seite='b', gruppe='Caro-Kann (Schwarz)', vor='e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5',
+       lek='caro-main', praef='Bg6 Nd7 Ngf6 e6 Bd6', n=5),
+  dict(id='carozs', name='Caro-Kann: Zweispringer 2.Sc3', seite='b', gruppe='Caro-Kann (Schwarz)', vor='e4 c6 Nc3 d5 Nf3',
+       lek='', praef='Bg4 dxe4 Nf6 e6 Nbd7', n=3),
+  dict(id='carofant', name='Caro-Kann: Fantasy 3.f3', seite='b', gruppe='Caro-Kann (Schwarz)', vor='e4 c6 d4 d5 f3',
+       lek='', praef='dxe4 e5 exd4 Nf6 Bd6', n=3),
   dict(id='alapin', name='Gegen Alapin (2.c3)', seite='b', gruppe='Sizilianisch: gegen Nebenvarianten (Schwarz)', vor='e4 c5 c3',
        lek='sizi-schwarz-alapin', praef='Nf6 d5 Nc6', n=5),
   dict(id='grandprix', name='Gegen den Grand-Prix-Angriff', seite='b', gruppe='Sizilianisch: gegen Nebenvarianten (Schwarz)', vor='e4 c5 Nc3 Nc6 f4',
@@ -58,7 +76,7 @@ SYSTEME = [
   dict(id='rossolimo', name='Gegen Rossolimo (3.Lb5)', seite='b', gruppe='Sizilianisch: gegen Nebenvarianten (Schwarz)', vor='e4 c5 Nf3 Nc6 Bb5',
        lek='', praef='g6 Bg7 Nf6 O-O d6', n=5),
   dict(id='kid', name='Königsindisch', seite='b', gruppe='Königsindisch (Schwarz)', vor='d4 Nf6 c4 g6 Nc3 Bg7 e4 d6',
-       lek='kid-main kid-trap-e5', praef='O-O e5 Nbd7 c6'),
+       lek='kid-main kid-trap-e5', praef='O-O e5 Nbd7 c6', n=5),
 ]
 
 DE = {'N': 'S', 'B': 'L', 'R': 'T', 'Q': 'D', 'K': 'K'}
@@ -82,7 +100,7 @@ def abzweig_label(z, i):
 
 # ---------------------------------------------------------------- Stockfish
 class SF:
-    def __init__(self, tiefe, pfad=None, threads=8, hashmb=1024):
+    def __init__(self, tiefe, pfad=None, threads=8, hashmb=1024, tag=''):
         pfade = [pfad, os.environ.get('STOCKFISH'),
                  '/mnt/c/ai/Schachcoach/.worktrees/g1/.cache/engines/stockfish',
                  '/mnt/c/ai/Schachcoach/.worktrees/s1/.cache/sf/stockfish/stockfish-linux-x86-64-universal']
@@ -93,10 +111,11 @@ class SF:
         self.send(f'setoption name Threads value {threads}')
         self.send(f'setoption name Hash value {hashmb}')
         self.send('isready'); self.warte('readyok')
-        self.cache_pfad = os.path.join(ROOT, '.cache', f'linien-sf{tiefe}.json')
+        self.cache_pfad = os.path.join(ROOT, '.cache', f'linien-sf{tiefe}{tag}.json')
         self.cache = {}
-        if os.path.exists(self.cache_pfad):
-            self.cache = json.load(open(self.cache_pfad))
+        import glob
+        for f in sorted(glob.glob(os.path.join(ROOT, '.cache', f'linien-sf{tiefe}*.json'))):
+            self.cache.update(json.load(open(f)))
         self.neu = 0
 
     def send(self, s):
@@ -187,6 +206,7 @@ class Baum:
                         if san not in a:
                             a.append(san)
                     b.push_san(san)
+        self.ersetzt = 0
         self.stat = dict(ersetzt=0, eigene=0, lektion=0, systemzug=0, gm=0, sf=0)
 
     # --- Gegner
@@ -202,8 +222,19 @@ class Baum:
         return []
 
     def gegner(self, b):
-        """(san, quelle, anteil, optionen) für den Hauptweg"""
+        """(san, quelle, anteil, optionen) für den Hauptweg: Theorie = häufigster Großmeisterzug (elite.json), sonst häufigster Zug
+        bei 1200-1499, sonst Stockfish. Anteil = Häufigkeit des Zugs bei 1200-1499 (für die Wahrscheinlichkeit der Linie)."""
+        k = fen4(b)
         opt = self.optionen(b)
+        e = self.E.get(k)
+        if e and e[0] >= MIN_E:
+            s = e[1][0][0]
+            h = self.H.get(k)
+            if h and h[0] >= MIN_H:
+                a = next((x[1] for x in h[1] if x[0] == s), 0.01)
+            else:
+                a = e[1][0][1]
+            return s, 'G', a, opt
         if opt:
             cps = [o[3] for o in opt if o[3] is not None]
             best = max(cps) if cps else None
@@ -241,7 +272,7 @@ class Baum:
         self.stat['eigene'] += 1; self.stat['sf'] += 1
         return s, 'S', 0
 
-    def verlaengern(self, b, z, q, reach, opts, bis=MAXPLY):
+    def verlaengern(self, b, z, q, reach, opts, zwang=None, fest=(), bis=MAXPLY):
         """Linie bis Halbzug `bis` fortsetzen (b = Stellung nach z). reach[i] = Wahrscheinlichkeit, Halbzug i zu erreichen."""
         pos = set(); bb = chess.Board()
         for t in z:
@@ -250,7 +281,15 @@ class Baum:
         while len(z) < bis and not b.is_game_over():
             i = len(z)
             eigen = (i % 2 == 0) == (self.seite == 'w')
-            if eigen:
+            if i in (zwang or {}):
+                s = zwang[i]
+                if eigen:
+                    quelle = 'P' if i in fest else 'S'; opts.append(None); share = 1.0
+                else:
+                    opt = self.optionen(b); opts.append(opt)
+                    m = next((o for o in opt if o[0] == s), None)
+                    quelle = m[2] if m else 'G'; share = m[1] if m else 1.0
+            elif eigen:
                 s, quelle, _ = self.eigen(b)
                 opts.append(None); share = 1.0
             else:
@@ -274,7 +313,9 @@ class Baum:
         for s in self.vor:
             b.push_san(s); z.append(s); q.append('V'); reach.append(1.0); opts.append(None)
         # Vorspann: Optionen/Verlust fehlen; für Kandidaten zählen nur Halbzüge ab Ende des Vorspanns
-        haupt = self.fortsetzen(z, q, reach, opts, None, None, '', None)
+        n0 = len(self.vor)
+        zw = {n0 + j: t for j, t in enumerate(self.s.get('haupt', '').split())}
+        haupt = self.fortsetzen(z, q, reach, opts, None, None, '', None, zw)
         linien = [haupt]
         seen = set()
         def positionen(L):
@@ -291,11 +332,12 @@ class Baum:
                 if not opt: continue
                 for s, a, qq, cp in opt:
                     if s == L['z'][i] or a < MIN_ANTEIL: continue
+                    if i == len(self.vor) and self.s.get('erste') and s not in self.s['erste']: continue
                     p = L['reach'][i] * a
                     cnt += 1
                     heapq.heappush(heap, (-p, cnt, L, i, s, qq, a, cp, opt))
         kandidaten(haupt, 0)
-        def abzweigen(P, i, s, qq, a, cp, opt, wahr):
+        def abzweigen(P, i, s, qq, a, cp, opt, wahr, zw=None):
             b = chess.Board()
             for t in P['z'][:i]: b.push_san(t)
             b.push_san(s)
@@ -305,7 +347,7 @@ class Baum:
             z = P['z'][:i] + [s]; q = P['q'][:i] + [qq]
             reach = P['reach'][:i + 1] + [P['reach'][i] * a]
             opts = P['opts'][:i] + [opt]
-            V = self.fortsetzen(z, q, reach, opts, P, i, abzweig_label(z, i), sw)
+            V = self.fortsetzen(z, q, reach, opts, P, i, abzweig_label(z, i), sw, zw)
             V['wahr'] = wahr
             # läuft die Variante später in eine schon bekannte Stellung (Zugumstellung), ist sie keine eigene Linie
             vb = chess.Board()
@@ -315,30 +357,66 @@ class Baum:
             linien.append(V); positionen(V); kandidaten(V, i + 1)
             return V
         # Pflichtvarianten (z. B. Maróczy im Beschleunigten Drachen): erste Abzweigung des Gegners nach dem Vorspann
-        for m in self.s.get('pflicht', []):
-            i = len(self.vor); opt = haupt['opts'][i] or []
+        for r, pf in enumerate(self.s.get('pflicht', [])):
+            n0 = len(self.vor); t = pf.split()
+            # Elternlinie = die schon vorhandene Linie mit dem längsten gemeinsamen Anfang
+            best = None
+            for P in linien:
+                j = 0
+                while j < len(t) and n0 + j < len(P['z']) and P['z'][n0 + j] == t[j]: j += 1
+                if best is None or j > best[0]: best = (j, P)
+            j, P = best
+            if j >= len(t): continue
+            i = n0 + j
+            if (i % 2 == 0) == (self.seite == 'w'):
+                print('  Pflichtvariante beginnt mit eigenem Zug, übersprungen:', pf); continue
+            opt = P['opts'][i] or []; m = t[j]
             e = next((o for o in opt if o[0] == m), None) or (m, 0.01, 'H', None)
-            V = abzweigen(haupt, i, e[0], e[2], e[1], e[3], opt, haupt['reach'][i] * e[1])
-            if V: V['pf'] = True
+            zw = {i + 1 + k: x for k, x in enumerate(t[j + 1:])}
+            V = abzweigen(P, i, e[0], e[2], e[1], e[3], opt, P['reach'][i] * e[1], zw)
+            if V: V['pf'] = r + 1
         while heap and len(linien) < n + 1:
             negp, _, P, i, s, qq, a, cp, opt = heapq.heappop(heap)
             abzweigen(P, i, s, qq, a, cp, opt, -negp)
         # Reihenfolge nach Wahrscheinlichkeit (Eltern stehen dabei immer vor ihren Kindern)
-        linien[1:] = sorted(linien[1:], key=lambda V: -V['wahr'])
+        linien[1:] = sorted(linien[1:], key=lambda V: (0, V['pf']) if V.get('pf') else (1, -V['wahr']))
         return linien
 
-    def fortsetzen(self, z, q, reach, opts, von, ab, lab, sw):
-        b = chess.Board()
-        for s in z: b.push_san(s)
-        self.verlaengern(b, z, q, reach, opts)
-        # alle eigenen Züge der Linie (auch geerbte) prüfen: größter Verlust gegen den besten Zug
-        mv = 0; vb = chess.Board()
-        for i, s in enumerate(z):
-            if (i % 2 == 0) == (self.seite == 'w') and q[i] != 'V':
-                e = self.sf.bewerte(vb)
-                mv = max(mv, max(e.values()) - self.sf.zug(vb, s))
-            vb.push_san(s)
-        return dict(z=z, q=q, reach=reach, opts=opts, ab=ab, von=von, lab=lab, sw=sw, b=b, v=mv, x=self.grund)
+    def fortsetzen(self, z, q, reach, opts, von, ab, lab, sw, zwang=None):
+        """Linie ab dem gemeinsamen Vorlauf z fortsetzen. Kippt die Bewertung für die eigene Seite am Ende unter ENDE_MIN,
+        wird an der Stelle des größten Verlusts (nur Züge nach dem Vorlauf, nicht erzwungene) der beste Zug genommen und neu gebaut."""
+        base = len(z); fest = set((zwang or {}).keys()); zw = dict(zwang or {}); eigen_seite = self.seite
+        beste = None
+        for versuch in range(MAXFIX + 1):
+            z2, q2, r2, o2 = list(z), list(q), list(reach), list(opts)
+            b = chess.Board()
+            for t in z2: b.push_san(t)
+            self.verlaengern(b, z2, q2, r2, o2, zw, fest)
+            grund = self.grund
+            # eigene Züge der Linie prüfen: Verlust gegen den besten Zug
+            mv = 0; vb = chess.Board(); verl = []
+            for i, t in enumerate(z2):
+                if (i % 2 == 0) == (eigen_seite == 'w') and q2[i] != 'V':
+                    e = self.sf.bewerte(vb)
+                    l = max(e.values()) - self.sf.zug(vb, t)
+                    mv = max(mv, l)
+                    if i >= base and i not in fest: verl.append((l, i, max(e, key=e.get)))
+                vb.push_san(t)
+            ev = self.sf.bewerte(b) if not b.is_game_over() else {}
+            end = (max(ev.values()) if ev else (0 if not b.is_checkmate() else -100000)) * (1 if b.turn else -1)
+            eig = end if eigen_seite == 'w' else -end
+            erg = dict(z=z2, q=q2, reach=r2, opts=o2, ab=ab, von=von, lab=lab, sw=sw, b=b, v=mv, x=grund, eig=eig, ersetzt=versuch)
+            if beste is None or eig > beste['eig']: beste = erg
+            if eig >= ENDE_MIN[eigen_seite]: beste = erg; break
+            # größten Verlust ersetzen (Zug, der noch nicht der beste ist und nicht schon ersetzt wurde)
+            kand = [x for x in sorted(verl, reverse=True) if x[0] > 0 and x[1] not in zw]
+            if not kand: break
+            k0 = kand[0][1]
+            for kk in [x for x in zw if x > k0 and x not in fest]: del zw[kk]
+            zw[k0] = kand[0][2]
+        self.grund = beste['x']
+        self.ersetzt += beste['ersetzt']
+        return beste
 
     # --- Ausgabe
     def name(self, z):
@@ -351,9 +429,9 @@ class Baum:
         eco, _, n = best.partition(' ')
         return eco, n
 
-def bauen(ids, tiefe, nvar):
+def bauen(ids, tiefe, nvar, teil=False, threads=8):
     H, E, O, LEK, F = lade()
-    sf = SF(tiefe)
+    sf = SF(tiefe, threads=threads, tag=('-' + '-'.join(ids)) if teil else '')
     out = dict(v=1, tiefe=MAXPLY, sf=dict(tiefe=tiefe, maxVerlust=MAXV, schwach=SCHWACH), systeme=[])
     allstat = {}
     for sd in SYSTEME:
@@ -369,6 +447,7 @@ def bauen(ids, tiefe, nvar):
         for L in linien:
             eco, n = T.name(L['z'])
             L['eco'] = eco; L['n'] = n
+        linien[0]['n'] = 'Hauptlinie (Theorie)'
         # eindeutige Namen: Abzweigzug anhängen
         zaehl = {}
         for L in linien: zaehl[L['n']] = zaehl.get(L['n'], 0) + 1
@@ -386,6 +465,7 @@ def bauen(ids, tiefe, nvar):
             o = dict(id=L['id'], n=L['n'], eco=L['eco'], z=' '.join(L['z']), q=''.join(L['q']), th=th, v=L['v'], e=int(e), p=round(p, 4))
             if L['x'] and len(L['z']) < MAXPLY: o['x'] = L['x']
             if L.get('pf'): o['pf'] = 1
+            o['ers'] = L['ersetzt']
             if L['von'] is not None:
                 o.update(von=ids_[id(L['von'])], ab=L['ab'], lab=L['lab'])
                 if L['sw']: o['sw'] = L['sw']
@@ -393,49 +473,133 @@ def bauen(ids, tiefe, nvar):
         for L in linien:
             if L['von'] is not None:
                 P = L['von']['o']; P.setdefault('az', []).append([L['ab'], L['z'][L['ab']], L['o']['id']])
-        # Etappenfragen: aus der Fragenliste, sonst von der Elternlinie geerbt, wenn der Marker im gemeinsamen Vorlauf liegt
-        for L in linien:
-            o = L['o']; f = {}
-            for zug in range(ETAPPE, MAXPLY // 2 + 1, ETAPPE):
-                if len(L['z']) < 2 * zug: continue
-                k = f"{o['id']}@{zug}"
-                if k in F: f[str(zug)] = F[k]
-                elif L['von'] is not None and 2 * zug <= L['ab'] and str(zug) in L['von']['o'].get('f', {}):
-                    f[str(zug)] = L['von']['o']['f'][str(zug)]
-            if f: o['f'] = f
         res = [L['o'] for L in linien]
+        fragen_setzen(res, F)
         out['systeme'].append(dict(id=sd['id'], name=sd['name'], seite=sd['seite'], gruppe=sd['gruppe'], vor=sd['vor'], linien=res))
         allstat[sd['id']] = T.stat
-        print(f"{sd['id']}: {len(res)} Linien, {time.time()-t0:.0f}s, SF neu {sf.neu}, {T.stat}", flush=True)
+        print(f"{sd['id']}: {len(res)} Linien, {time.time()-t0:.0f}s, SF neu {sf.neu}, Ersetzungen {T.ersetzt}, {T.stat}", flush=True)
         sf.sichern()
+        if teil:
+            json.dump(out['systeme'][-1], open(os.path.join(ROOT, '.cache', f"linien-teil-{sd['id']}.json"), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
     sf.ende()
+    if teil: return
+    schreibe(out['sf'], out['systeme'])
+
+def fragen_setzen(res, F):
+    """Etappenfragen aus der Fragenliste, sonst von der Elternlinie geerbt, wenn der Marker im gemeinsamen Vorlauf liegt;
+    Abzweigfrage <linie>@a an Varianten. res = Linien eines Systems (Elternlinien stehen vor ihren Varianten)."""
+    by = {o['id']: o for o in res}
+    for o in res:
+        o.pop('f', None); o.pop('fa', None)
+        n = len(o['z'].split()); P = by.get(o.get('von')); f = {}
+        for zug in range(ETAPPE, MAXPLY // 2 + 1, ETAPPE):
+            if n < 2 * zug: continue
+            k = f"{o['id']}@{zug}"
+            if k in F: f[str(zug)] = F[k]
+            elif P is not None and 2 * zug <= o['ab'] and str(zug) in P.get('f', {}):
+                f[str(zug)] = P['f'][str(zug)]
+        if f: o['f'] = f
+        ka = f"{o['id']}@a"
+        if P is not None and ka in F:
+            o['fa'] = dict(F[ka], z=(o['ab'] + 1) // 2 + 1)
+
+def fragen():
+    """Warum-Fragen aus tools/linien-fragen.json neu in linien.json eintragen (ohne Stockfish, Linien bleiben unverändert)."""
+    p = os.path.join(ROOT, 'linien.json')
+    d = json.load(open(p, encoding='utf-8'))
+    F = json.load(open(os.path.join(ROOT, 'tools', 'linien-fragen.json'), encoding='utf-8'))
+    for sy in d['systeme']: fragen_setzen(sy['linien'], F)
+    schreibe(d['sf'], d['systeme'])
+
+def schreibe(sf, systeme):
     p = os.path.join(ROOT, 'linien.json')
     with open(p, 'w', encoding='utf-8') as fh:
-        fh.write('{"v":1,"tiefe":%d,"sf":%s,"systeme":[\n' % (MAXPLY, json.dumps(out['sf'], separators=(',', ':'))))
-        fh.write(',\n'.join(json.dumps(s, ensure_ascii=False, separators=(',', ':')) for s in out['systeme']))
+        fh.write('{"v":1,"tiefe":%d,"sf":%s,"systeme":[\n' % (MAXPLY, json.dumps(sf, separators=(',', ':'))))
+        fh.write(',\n'.join(json.dumps(s, ensure_ascii=False, separators=(',', ':')) for s in systeme))
         fh.write('\n]}\n')
     print('geschrieben', p, os.path.getsize(p), 'Bytes')
+
+def zusammen(tiefe):
+    sy = []
+    for sd in SYSTEME:
+        f = os.path.join(ROOT, '.cache', f"linien-teil-{sd['id']}.json")
+        if os.path.exists(f): sy.append(json.load(open(f, encoding='utf-8')))
+        else: print('fehlt noch:', sd['id'])
+    fr = os.path.join(ROOT, 'tools', 'linien-fragen.json')
+    F = json.load(open(fr, encoding='utf-8')) if os.path.exists(fr) else {}
+    for s in sy: fragen_setzen(s['linien'], F)
+    schreibe(dict(tiefe=tiefe, maxVerlust=MAXV, schwach=SCHWACH), sy)
+
+def zeige(lid):
+    d = json.load(open(os.path.join(ROOT, 'linien.json'), encoding='utf-8'))
+    for sy in d['systeme']:
+        for l in sy['linien']:
+            if l['id'] != lid: continue
+            z = l['z'].split(); b = chess.Board(); out = []
+            print(f"{l['id']} | {sy['name']} ({'Weiß' if sy['seite']=='w' else 'Schwarz'}) | {l['n']} | von {l.get('von','-')} ab Halbzug {l.get('ab','-')} ({l.get('lab','')}) | Ende e={l['e']} (Weiß-Sicht)")
+            for i, t in enumerate(z):
+                eigen = (i % 2 == 0) == (sy['seite'] == 'w')
+                out.append(('' if i % 2 else f'{i//2+1}.') + de(t) + ('*' if eigen else '') + f"[{l['q'][i]}]")
+                b.push_san(t)
+            print(' '.join(out)); print('* = dein Zug; [V Vorspann, L Lektion, P Systemzug, G Großmeister, H häufigster Zug 1200-1499, S Stockfish]')
+            for ply, san, vid in l.get('az', []): print('  Abzweig nach Halbzug', ply, de(san), '->', vid)
+            return
+    print('nicht gefunden', lid)
+
 
 def bericht():
     d = json.load(open(os.path.join(ROOT, 'linien.json'), encoding='utf-8'))
     for s in d['systeme']:
         L = s['linien']
         print(f"{s['id']:12} {len(L):2} Linien, Tiefen {min(len(l['z'].split()) for l in L)}-{max(len(l['z'].split()) for l in L)}, "
-              f"Theorie-Tiefe Hauptlinie {L[0]['th']}, Abdeckung (Summe p) {sum(l['p'] for l in L):.2f}, max Verlust {max(l['v'] for l in L)}")
+              f"Theorie-Tiefe Hauptlinie {L[0]['th']}, Abdeckung (Summe p) {sum(l['p'] for l in L):.2f}, max Verlust {max(l['v'] for l in L)}, Ende Hauptlinie e={L[0]['e']}")
         for l in L:
             print('   ', l['id'], l['n'], '|', l.get('lab', ''), '| p=%.3f' % l['p'], 'th=%d' % l['th'], 'e=%d' % l['e'], 'f=%s' % ','.join(l.get('f', {})))
+
+def bedarf(sid, datei=None):
+    """Welche Warum-Fragen fehlen noch? Schlüssel <linie>@<zug> (Etappe 5/10/15/20) und <linie>@a (Abzweigpunkt), je nur einmal (Varianten erben aus dem Vorlauf)."""
+    d = json.load(open(os.path.join(ROOT, 'linien.json'), encoding='utf-8'))
+    fr = datei or os.path.join(ROOT, 'tools', 'linien-fragen.json')
+    F = json.load(open(fr, encoding='utf-8')) if os.path.exists(fr) else {}
+    for sy in d['systeme']:
+        if sid and sy['id'] != sid: continue
+        by = {l['id']: l for l in sy['linien']}
+        def eigner(l, zug):
+            while l.get('von') and 2 * zug <= l['ab']: l = by[l['von']]
+            return l
+        for l in sy['linien']:
+            n = len(l['z'].split())
+            for zug in range(ETAPPE, MAXPLY // 2 + 1, ETAPPE):
+                if n < 2 * zug: continue
+                o = eigner(l, zug)
+                if o['id'] != l['id']: continue
+                k = f"{l['id']}@{zug}"
+                print(('ok    ' if k in F else 'FEHLT ') + k, '| Etappe: nach Zug', zug)
+            if l.get('von'):
+                k = f"{l['id']}@a"
+                print(('ok    ' if k in F else 'FEHLT ') + k, '| Abzweig:', l['lab'], '(Elternlinie', l['von'] + ')')
 
 if __name__ == '__main__':
     a = sys.argv[1:]
     if not a or a[0] == 'bericht':
         bericht()
     elif a[0] == 'bauen':
-        tiefe = 16; nvar = 10; ids = []
+        tiefe = 16; nvar = 10; ids = []; teil = False; threads = 8
         i = 1
         while i < len(a):
             if a[i] == '--tiefe': tiefe = int(a[i + 1]); i += 2
             elif a[i] == '--varianten': nvar = int(a[i + 1]); i += 2
+            elif a[i] == '--threads': threads = int(a[i + 1]); i += 2
+            elif a[i] == '--teil': teil = True; i += 1
             else: ids.append(a[i]); i += 1
-        bauen(ids, tiefe, nvar)
+        bauen(ids, tiefe, nvar, teil, threads)
+    elif a[0] == 'fragen':
+        fragen()
+    elif a[0] == 'zusammen':
+        zusammen(int(a[1]) if len(a) > 1 else 18)
+    elif a[0] == 'zeige':
+        zeige(a[1])
+    elif a[0] == 'bedarf':
+        bedarf(a[1] if len(a) > 1 else None, a[2] if len(a) > 2 else None)
     else:
         print(__doc__)

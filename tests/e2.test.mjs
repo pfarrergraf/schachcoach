@@ -89,8 +89,8 @@ const KI={'plaene-kid-sturm':'r1bq1rk1/pppnn1bp/3p2p1/3Ppp2/2P1P3/2N1BP2/PP2B1PP
  'plaene-kid-saemisch':'rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N1BP2/PP4PP/R2QKBNR b KQ -'};
 const greift=(c,von,nach)=>{const f=c.fen().split(' ');f[1]=f[1]=='w'?'b':'w';f[3]='-';return new Chess(f.join(' ')).moves({verbose:true}).some(m=>m.from==von&&m.to==nach)};
 const zug=(L,m)=>{const k=L.line.findIndex(x=>Mv(x)==m);assert.ok(k>=0,L.id+' '+m);return k};
-test('E2.5 Pläne Königsindisch: drei Lektionen, Schwarz, eigene Gruppe im Repertoire',()=>{assert.deepEqual(PK.map(l=>l.id).sort(),Object.keys(KI).sort());
- for(const L of PK){assert.equal(L.side,'b');assert.equal(L.group,'Königsindisch: Pläne (Schwarz)');assert.ok(ALLE.includes(L),L.id)}assert.ok(REP.includes('Königsindisch: Pläne (Schwarz)'))});
+test('E2.5 Pläne Königsindisch: drei Lektionen, Schwarz, eigene Gruppe (nicht in der Repertoire-Voreinstellung)',()=>{assert.deepEqual(PK.map(l=>l.id).sort(),Object.keys(KI).sort());
+ for(const L of PK){assert.equal(L.side,'b');assert.equal(L.group,'Königsindisch: Pläne (Schwarz)');assert.ok(ALLE.includes(L),L.id)}assert.ok(!REP.includes('Königsindisch: Pläne (Schwarz)'),'Königsindisch ist kein Kernsystem mehr (Voreinstellung Caro-Kann/Slawisch, Benjamin 25.12.)')});
 test('E2.5 Pläne Königsindisch: Linie führt durch die Planstellung, Fragen erst ab dort, Runden spielbar',()=>{for(const L of PK){const c=new Chess();let i=-1;
  L.line.forEach((x,k)=>{if(epd(c)==KI[L.id])i=k;c.move(Mv(x))});assert.ok(i>0,L.id+' erreicht die Stellung nicht');
  L.line.slice(0,i).forEach(x=>{if(typeof x=='object'&&!Array.isArray(x))assert.ok(!x.q,L.id+' Frage vor der Planstellung: '+x.m)});assert.ok(L.line.slice(i).filter(x=>x.q).length>=2,L.id);

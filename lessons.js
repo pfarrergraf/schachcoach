@@ -19,8 +19,8 @@ const ORDER=['Italienisch und Evans-Gambit (Weiß)','Londoner System (Weiß)','S
  'Londoner System: Pläne (Weiß)','Italienisch: Pläne (Weiß)','Sizilianisch: Pläne (Schwarz)','Königsindisch: Pläne (Schwarz)'];
 const rk=l=>{const i=ORDER.indexOf(l.group);return i<0?99:i};
 export const LESSONS=[...basis,...offen,...london,...weiss,...drachen,...klassisch,...d4,...erg,...plaeneLondon,...plaeneItal,...plaeneDrachen,...plaeneKid].sort((a,b)=>rk(a)-rk(b));
-// Voreingestelltes Repertoire (Weiß: 1.e4 Italienisch und London, Schwarz: Sizilianisch und Königsindisch); in der App umstellbar
-export const REP=ORDER.filter(g=>/^(Italienisch|Londoner|Sizilianisch|Königsindisch)/.test(g));
+// Voreingestelltes Repertoire (Weiß: Italienisch und London, Schwarz: Caro-Kann, Slawisch und Sizilianisch); in der App umstellbar
+export const REP=ORDER.filter(g=>/^(Italienisch|Londoner|Caro-Kann|Slawisch|Sizilianisch)/.test(g));
 // Lernweg: erst das Repertoire (je Gruppe eine Kostprobe, dann der Rest), danach alle übrigen Eröffnungen
 const START='ital-main fried-liver ital-d3-main offen-schaefermatt blackburne offen-italienisch london-main evans-main london-b2'.split(' ');
 const seen={};LESSONS.forEach(l=>{l.pos=(seen[l.group]=(seen[l.group]??-1)+1)});
