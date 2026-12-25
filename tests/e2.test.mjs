@@ -104,3 +104,13 @@ test('E2.5 Petrosian: ...De8 löst die Fesselung und deckt e5, der Springer c5 g
 test('E2.5 Sämisch: nach ...bxc4 sieht Tb8 bis b2, der Springer d4 ist von keinem Bauern angreifbar',()=>{const L=PK.find(l=>l.id=='plaene-kid-saemisch');
  const c=bis(L,zug(L,'bxc4')+1);assert.ok(['b7','b6','b5','b4','b3'].every(f=>!c.get(f)));assert.equal(c.get('b2')?.type,'p');
  const d=bis(L,L.line.length),p=d.board().flat().filter(x=>x&&x.type=='p'&&x.color=='w').map(x=>x.square);assert.ok(!p.some(f=>f[0]=='c'),'kein weißer c-Bauer');assert.ok(!['c3','e3','c2','e2'].some(f=>p.includes(f)),p.join())});
+// E2.6 Mattbilder: tools/puzzles.py lässt die benannten Matt-Themen durch und stockt dünne Motive auf (Bestand bleibt, Karten hängen an der ID)
+import fs from 'fs';
+const PZ=JSON.parse(fs.readFileSync(new URL('../puzzles.json',import.meta.url))),MATT='backRankMate smotheredMate anastasiaMate arabianMate bodenMate hookMate dovetailMate doubleBishopMate operaMate pillsburysMate epauletteMate cornerMate swallowstailMate triangleMate morphysMate blindSwineMate killBoxMate vukovicMate balestraMate'.split(' ');
+test('E2.6 Mattbilder: jedes Motiv genug oft, Bestand an seinem Platz, IDs eindeutig',()=>{const n={};for(const p of PZ)for(const t of p[4].split(' '))n[t]=(n[t]||0)+1;
+ for(const t of MATT)assert.ok(n[t]>=(t=='backRankMate'||t=='smotheredMate'?150:30),t+' '+n[t]);
+ assert.ok(PZ.length>=7680);assert.equal(new Set(PZ.map(p=>p[0])).size,PZ.length);assert.equal(PZ[0][0],'eP6UU');assert.equal(PZ[3840][0],'q0JEz');assert.equal(PZ[7679][0],'Q7Qu8');
+ assert.ok(PZ.every(p=>p[3]>=900&&p[3]<2500&&/^[A-Za-z0-9]{5}$/.test(p[0])))});
+test('E2.6 Mattbilder: jede Matt-Aufgabe mit chess.js nachspielbar, Lösung endet im Matt',()=>{let k=0;for(const p of PZ){const th=p[4].split(' ');if(!th.some(t=>MATT.includes(t)||/^mateIn/.test(t)))continue;
+ const c=new Chess(p[1]);for(const u of p[2].split(' '))c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});assert.ok(c.isCheckmate(),p[0]+' '+p[4]);k++}
+ assert.ok(k>1500,'Matt-Aufgaben '+k)});
