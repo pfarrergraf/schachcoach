@@ -574,7 +574,7 @@ function tonSheet(){sheet('Ton',()=>{const rate=TEMPO.reduce((a,t)=>Math.abs(t[1
   <h3 class="sec">Geräusche</h3><div class="list">${sw(S.tick??S.voice,'data-tick','Zuggeräusch')}</div>
   <div class="list" style="margin-top:12px"><button class="act" data-probe>Hörprobe</button></div>`},(r,paint)=>{
   const on=(s,f)=>r.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b));
-  on('[data-vid]',b=>{const id=b.dataset.vid;if(id=='aus'){S.voice=false;V.hush()}elseS.voice=truesave();vo();paint();if(S.voice)listen('Ich lese dir jetzt vor.')});
+  on('[data-vid]',b=>{const id=b.dataset.vid;if(id=='aus'){S.voice=false;V.hush()}else S.voice=true;save();vo();paint();if(S.voice)listen('Ich lese dir jetzt vor.')});
   on('[data-rate]',b=>{S.rate=+b.dataset.rate;save();vo();paint();listen('So schnell spreche ich jetzt.')});
   on('[data-vm]',b=>{S.vmode=+b.dataset.vm;save();paint()});
   on('[data-tick]',()=>{S.tick=!(S.tick??S.voice);save();vo();paint();if(S.tick)tick()});

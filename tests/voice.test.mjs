@@ -10,3 +10,6 @@ test('Stimme: Nebenvarianten werden vollständig gesprochen',()=>{const V=JSON.p
  for(const L of LESSONS)for(const[k,T]of teile(L).entries()){const c=new Chess();for(const[ply,x]of T.nodes.entries()){const san=typeof x=='string'?x:Array.isArray(x)?x[0]:x.m,fen=c.fen();
   if(ply>=T.at)for(const v of liste(x,V[k?`${L.id}~${k}:${ply}`:`${L.id}:${ply}`]?.v)){let e;try{e=texte(v,fen,san)}catch{continue}n++;for(const t of [e.sprechSatz,e.sprechLang])if(!segments(t,da))fehlt.push(t)}c.move(san)}}
  assert.ok(n>100);assert.deepEqual(fehlt.slice(0,8),[])});
+test('Ton-Menü: „An“ und „Aus“ schalten die Stimme wirklich',()=>{const z=lies('app.js').split('\n').find(l=>l.includes("on('[data-vid]'"));let klick;const S={voice:false},rufe=[],V={hush:()=>rufe.push('hush')};
+ new Function('on','S','V','save','vo','paint','listen',z.replace(/;\s*$/,''))((_,f)=>klick=f,S,V,()=>rufe.push('save'),()=>{},()=>{},t=>rufe.push(t));
+ klick({dataset:{vid:'an'}});assert.equal(S.voice,true);assert.deepEqual(rufe,['save','Ich lese dir jetzt vor.']);klick({dataset:{vid:'aus'}});assert.equal(S.voice,false)});
