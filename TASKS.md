@@ -89,7 +89,7 @@ Häkchen hier). Nie App-Module. Kein Push.
 - [x] O3.2 Caro-Kann: Abtausch, Panov 4.c4, Klassisch 4…Lf5, Zweispringer, Fantasy 3.f3 – je Hauptlinie und häufigste Falle
 - [x] O3.3 London gegen frühes …c5 und …Db6 (b2-Angriff): alle sinnvollen Antworten, Fallen für beide Seiten
 - [x] O3.4 Slawisch (Schwarz): Hauptlinie 4.Sc3 dxc4 bzw. 4…a6, Abtausch, Londoner gegen Slawisch, typische Fallen
-- [ ] O3.5 Übergänge: wie Slawisch und Caro-Kann ineinander übergehen (Panov → Slawisch/Damengambit-Strukturen, 1.c4 c6, 1.Sf3 d5 2.c4 c6, Londoner Aufbau gegen …c6/…d5), Erkennungsmerkmale und Pläne – Lektionen in eigener Gruppe „Übergänge (Schwarz)“
+- [x] O3.5 Übergänge: wie Slawisch und Caro-Kann ineinander übergehen (Panov → Slawisch/Damengambit-Strukturen, 1.c4 c6, 1.Sf3 d5 2.c4 c6, Londoner Aufbau gegen …c6/…d5), Erkennungsmerkmale und Pläne – Lektionen in eigener Gruppe „Übergänge (Schwarz)“
 - [ ] O3.6 Typische Muster der ersten Züge mit Schwarz (Caro-Kann/Slawisch): Läufer vor …e6 heraus, …c5-Hebel, …Db6 gegen b2, Springer e7-f5; je kurze Musterlektion mit Falle
 
 ## Arbeitsstränge außerhalb der Spuren (KAI mit Agenten, Stand 25.12.)

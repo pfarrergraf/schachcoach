@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {Chess} from '../chess.js';import {LESSONS} from '../lessons.js';
+import {Chess} from '../chess.js';import {LESSONS,REP} from '../lessons.js';
 import fs from 'node:fs';
 // Spur O3: Benjamins echtes Repertoire (Caro-Kann, London gegen ...Db6, Slawisch).
 const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;
@@ -88,3 +88,27 @@ test('O3.4 London gegen Slawisch: ...c6/...Lf5/...e6, 7.Db3 Db6, 8.c5 Dxb3; Fall
  const [c1,b6]=at(L,L.line,0,'Qb6');for(const k of ['Rc8','a5'])assert.ok(swing(c1,b6,k)>=1,k);
  const [c2,x]=at(L,L.line,0,'Qxb3');assert.match(x.q,/Falle/);assert.ok(swing(c2,x,'Qd8')>=1);assert.ok(swing(c2,x,'Nxc5')>=1);
  const k=play(L,L.alt.line,L.alt.at).history();assert.ok(k.includes('Bxd3')&&k.includes('Qxd6'))});
+const K=c=>c.fen().split(' ').slice(0,4).join(' ');
+test('O3.5 Übergänge: eigene Gruppe nach Slawisch, nicht im Repertoire, drei Lektionen für Schwarz, alle Runden spielbar',()=>{const g='Übergänge (Schwarz)',ids=LESSONS.filter(l=>l.group==g).map(l=>l.id);
+ assert.deepEqual(ids,['ueb-panow','ueb-englisch-c6','ueb-reti']);assert.ok(!REP.includes(g),'zählt nicht ins Repertoire');
+ assert.ok(LESSONS.findIndex(l=>l.group==g)>LESSONS.findLastIndex(l=>l.group=='Slawisch (Schwarz)'),'nach Slawisch');
+ for(const id of ids){const L=get(id);assert.equal(L.side,'b');assert.match(L.idea,/Erkennungsmerkmal|Dieselbe Stellung/);play(L);for(const a of [L.alt??[]].flat())play(L,a.line,a.at)}});
+test('O3.5 Panow ins Damengambit: ...e6, ...Le7, ...Sxd5 (Isolani), Blockade mit ...Sce7; Fallen 10...b6? und 13...Lxe5??',()=>{const L=get('ueb-panow');
+ const h=play(L).history();assert.deepEqual(h.slice(6,14),['c4','Nf6','Nc3','e6','Nf3','Be7','cxd5','Nxd5']);assert.equal(h.at(-1),'h6');assert.ok(h.length/2>=13);
+ const [,e7]=at(L,L.line,0,'Be7');assert.ok('Bb4' in e7.ok,'Verweis auf ...Lb4');
+ const [c1,f6]=at(L,L.line,0,'Bf6');assert.match(f6.q,/Falle/);assert.match(f6.w.b6[1],/^Nxd5 exd5 Qc2/);assert.ok(swing(c1,f6,'b6')>=1,'...b6 kostet h7');
+ const [c2,h6]=at(L,L.line,0,'h6');assert.match(h6.q,/Falle/);assert.ok(swing(c2,h6,'Bxe5')>=3,'...Lxe5 kostet eine Figur')});
+test('O3.5 Panow, Runde 7.c5: ...b6 und ...a5 gegen die Kette, erst nach a3 axb4 dann ...bxc5 und ...e5',()=>{const L=get('ueb-panow'),a=L.alt;assert.equal(a.at,12);assert.equal(M(a.line[0]),'c5');
+ const h=play(L,a.line,a.at).history();for(const s of ['b6','a5','axb4','bxc5'])assert.ok(h.includes(s),s);assert.ok(h.indexOf('bxc5')>h.indexOf('axb4'));assert.equal(h.at(-1),'e5')});
+test('O3.5 1.c4 c6 2.e4 d5: ...Sf6 statt ...Dxd5, gegen Lb5+ ...Sbd7 (...Sc6?? und ...Dd7?? widerlegt), d5 kommt zurück',()=>{const L=get('ueb-englisch-c6');
+ const c=play(L),h=c.history();assert.deepEqual(h.slice(0,9),['c4','c6','e4','d5','cxd5','cxd5','exd5','Nf6','Bb5+']);assert.ok(h.includes('Nfxd5'));assert.equal(h.at(-1),'O-O');assert.equal(mat(c,'w'),mat(c,'b'),'Material ausgeglichen');
+ const [,f6]=at(L,L.line,0,'Nf6');assert.ok('Qxd5' in f6.ok);
+ const [c1,d7]=at(L,L.line,0,'Nbd7');assert.match(d7.q,/Falle/);assert.ok(swing(c1,d7,'Nc6')>=5,'...Sc6 kostet Springer und Qualität');assert.ok(swing(c1,d7,'Qd7')>=6,'...Dd7 kostet die Dame')});
+test('O3.5 1.c4 c6, Runde 5.Da4+: ...Sbd7, ...Sc6?? und ...b5? kosten Material; Runde 3.exd5 führt genau in den Panow',()=>{const L=get('ueb-englisch-c6');
+ const q=L.alt.find(r=>M(r.line[0])=='Qa4+');assert.ok(q);const [c,d7]=at(L,q.line,q.at,'Nbd7');assert.match(d7.q,/Falle/);assert.ok(swing(c,d7,'Nc6')>=2);assert.ok(swing(c,d7,'b5')>=1);assert.equal(play(L,q.line,q.at).history().at(-1),'O-O');
+ const x=L.alt.find(r=>M(r.line[0])=='exd5');assert.ok(x);const P=get('ueb-panow'),p=new Chess();P.line.slice(0,12).forEach(m=>p.move(M(m)));assert.equal(K(play(L,x.line,x.at)),K(p),'gleiche Stellung wie Panow nach 6...Le7')});
+test('O3.5 Réti 1.Sf3 d5 2.c4 c6 3.e3 Sf6 4.Sc3 = 1.c4 c6 2.Sf3 d5 3.e3 Sf6 4.Sc3; ...a6, nach b3 ...Lf5 und ...h6; Runde 5.d4 ...b5 ist Tschebanenko',()=>{const L=get('ueb-reti');
+ const c=new Chess();L.line.slice(0,7).forEach(m=>c.move(M(m)));const d=new Chess();'c4 c6 Nf3 d5 e3 Nf6 Nc3'.split(' ').forEach(m=>d.move(m));assert.equal(K(c),K(d),'Zugumstellung');
+ const h=play(L).history();assert.equal(h[7],'a6');assert.equal(h[8],'b3');assert.ok(h.indexOf('Bf5')<h.indexOf('e6'),'Läufer vor ...e6');assert.ok(h.indexOf('h6')<h.indexOf('d4'));assert.equal(h.at(-1),'Be7');
+ const a=L.alt;assert.equal(M(a.line[0]),'d4');const [e,e6]=at(L,a.line,a.at,'e6');assert.ok('b5' in e6.ok);e.move('b5');
+ const T=get('slav-tschebanenko'),t=new Chess();for(const x of T.line){t.move(M(x));if(M(x)=='b5')break}assert.equal(K(e),K(t),'Tschebanenko-Stellung')});
