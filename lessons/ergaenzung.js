@@ -263,7 +263,7 @@ export const LESSONS = [
  {m:"Be7",q:"Was fehlt noch bis zur Rochade?",h:"Der Läufer f8.",t:"Gleich rochierst du. Danach kommen ...Sf6 und ...Dc7. Weiß hat das Läuferpaar, du die festere Stellung.",ok:{Nf6:"Auch gut. Der Springer greift die Dame an."}}],
  end:"Dein Merksatz gegen 2.Sc3 und 3.Sf3: ...Lg4, auf h3 sofort ...Lxf3, dann ...e6 und ...Sf6. Zieh den Läufer nicht nach h5 zurück: Nach exd5, Lb5+, g4 und Se5 hängt dein Springer c6 an der Fesselung.",
  alt:[
- {at:5,intro:"Zweite Runde: 3...dxe4. Das spielen die meisten Gegner deiner Stärke. Danach stellt Weiß eine bekannte Mattfalle.",line:[
+ {at:5,intro:"Zweite Runde: 3...dxe4. Das spielen die meisten Spieler deiner Stärke. Danach stellt Weiß eine bekannte Mattfalle.",line:[
   {m:"dxe4",q:"Du tauschst diesmal sofort auf e4.",h:"Der d-Bauer schlägt.",t:"Weiß nimmt mit dem Springer zurück."},"Nxe4",
   {m:"Nf6",q:"Welche Figur greift den Springer e4 an?",h:"Der Königsspringer.",t:"Der Springer bietet den Tausch an. Nimmt Weiß auf f6, schlägst du mit dem e-Bauern zurück."},
   ["Qe2","Eine Falle. Die Dame steht hinter dem Springer auf der e-Linie."],

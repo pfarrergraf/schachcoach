@@ -231,6 +231,7 @@ export const LESSONS = [
  ["h4","Achtung, er will h5 spielen."],
  {m:"h6",q:"Hier wartet eine Falle für deinen Läufer. Wie schaffst du ihm ein Rückzugsfeld?",h:"Er braucht h7.",t:"Jetzt hat der Läufer h7.",
   w:{Nd7:["Der Bauer kommt nach h5. Dein Läufer hat kein Rückzugsfeld und muss nach f5, wo der Springer ihn abtauscht. Du holst die Figur mit der Dame zurück, aber sie wird weiter gejagt. Weiß gewinnt viele Tempi und steht klar besser.","h5 Bf5 Nxf5 Qa5+ Bd2 Qxf5 Bd3"],
+   e6:["Der Bauer kommt nach h5. Dein Läufer muss nach f5, der Springer tauscht ihn ab, und du nimmst mit dem e-Bauern zurück. Du hast einen Doppelbauern auf der f-Linie und keinen guten Läufer mehr. Weiß steht klar besser.","h5 Bf5 Nxf5 exf5 Bd3"],
    Nf6:["Der Bauer kommt nach h5 und jagt deinen Läufer über das Brett: e4, d5, e6. Weiß entwickelt sich dabei mit Tempo und steht klar besser.","h5 Be4 Rh4 Bd5 c4 Be6"]}},"Nf3",
  {m:"Nd7",q:"Verhindere Se5, bevor du dich weiter entwickelst.",h:"Damenspringer.",t:"e5 ist kontrolliert."},"h5",{m:"Bh7",t:"Darum ...h6."},["Bd3","Er tauscht deinen besten Läufer."],
  {m:"Bxd3",t:"Tausch ist gut für dich, du hast weniger Raum."},"Qxd3",
