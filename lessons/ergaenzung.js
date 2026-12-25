@@ -140,7 +140,7 @@ export const LESSONS = [
  ["Nc3","Er greift d5 ein drittes Mal an."],
  {m:"e6",q:"Achtung, Falle: Dein Läufer c8 möchte heraus, wie in jedem Caro-Kann. Aber was steht ungeschützt, wenn er c8 verlässt?",h:"Denk an b7 und an d5. Stütz lieber den Bauern.",t:"Der Bauer e6 hält d5 und öffnet den Läufer f8. Der Läufer c8 deckt weiter b7.",
   ok:{Nc6:"Auch gut. Das führt zur scharfen Hauptlinie mit ...Lg4. Die zweite Runde zeigt sie.",g6:"Auch spielbar. Der Läufer geht dann nach g7."},
-  w:{Bf5:["Die Dame kommt nach b3 und greift b7 und d5 zugleich an. Deckst du d5, fällt b7.","Qb3 g6 Qxb7 Nbd7"],Bg4:["Auch hier kommt Db3. Der Bauer d5 ist nicht mehr zu halten.","Qb3 Qb6 cxd5 Qxb3 axb3"]}},
+  w:{Bf5:["Die Dame kommt nach b3 und greift b7 und d5 zugleich an. Beides kannst du nicht halten, und b7 fällt.","Qb3 g6 Qxb7 Nbd7"],Bg4:["Auch hier kommt Db3. Der Bauer d5 ist nicht mehr zu halten.","Qb3 Qb6 cxd5 Qxb3 axb3"]}},
  ["Nf3","Er entwickelt sich."],
  {m:"Bb4",q:"Der Springer c3 greift d5 an. Welche Figur fesselt ihn an den König?",h:"Der Läufer von f8.",t:"Der Springer c3 ist gefesselt und deckt d5 nicht mehr richtig.",ok:{Be7:"Auch gut und solider. Das zeigt die Panow-Runde der Lektion zum Abtausch."}},
  ["cxd5","Er tauscht auf d5."],
