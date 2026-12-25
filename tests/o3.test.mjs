@@ -34,3 +34,10 @@ test('O3.2 Fantasy, Runden 4.Ld3 (…c5, …Dh4+ erzwingt g3) und 4.e5 (…c5, �
  const e=L.alt.find(r=>M(r.line[0])=='e5'),k=play(L,e.line,e.at).history();for(const s of ['c5','Nc6','Qb6','Nh6'])assert.ok(k.includes(s),s)});
 test('O3.2 Fantasy, Runde 4.e5: 7...Se7? sperrt den Läufer, Widerlegung dxc5 Dxc5 Ld3',()=>{const L=get('caro-fantasy'),e=L.alt.find(r=>M(r.line[0])=='e5');
  const [,h6]=at(L,e.line,e.at,'Nh6');assert.equal(h6.w.Nge7[1],'dxc5 Qxc5 Bd3')});
+test('O3.2 Panow 4.c4: Schwarz, ...Sf6, ...e6, ...Lb4, ...exd5, ...h6, ...Sc6, ...Ld6; ...Lf5/...Lg4 an Db3 widerlegt',()=>{const L=get('caro-panow');assert.equal(L.side,'b');assert.equal(L.group,'Caro-Kann (Schwarz)');
+ const h=play(L).history();assert.deepEqual(h.slice(6,12),['c4','Nf6','Nc3','e6','Nf3','Bb4']);assert.equal(h.at(-1),'Bd6');assert.ok(h.length/2>=10,'mindestens 10 Züge');
+ const [c,e6]=at(L,L.line,0,'e6');assert.match(e6.q,/Falle/);for(const k of ['Bf5','Bg4']){assert.match(e6.w[k][1],/^Qb3/);assert.ok(swing(c,e6,k)>=1,k+' kostet einen Bauern')}});
+test('O3.2 Panow, Runde 5...Sc6 6.Sf3 Lg4: erst ...Lxf3, dann ...e6; nach Dc6+ ...Ke7, nicht ...Dd7',()=>{const L=get('caro-panow'),a=L.alt.find(r=>M(r.line[0])=='Nc6');assert.ok(a);
+ const d=play(L,a.line,a.at);assert.equal(d.history().at(-1),'Qxd5');assert.equal(mat(d,'w'),mat(d,'b'),'Material ausgeglichen');
+ const [c1,x]=at(L,a.line,a.at,'Bxf3');assert.match(x.q,/Falle/);assert.ok(swing(c1,x,'e6')>=1,'...e6 kostet b7');
+ const [c2,k]=at(L,a.line,a.at,'Ke7');assert.match(k.q,/Falle/);assert.ok(swing(c2,k,'Qd7')>=3,'...Dd7 kostet den Turm')});
