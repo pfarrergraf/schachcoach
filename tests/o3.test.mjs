@@ -93,10 +93,10 @@ test('O3.5 Übergänge: eigene Gruppe nach Slawisch, nicht im Repertoire, drei L
  assert.deepEqual(ids,['ueb-panow','ueb-englisch-c6','ueb-reti']);assert.ok(!REP.includes(g),'zählt nicht ins Repertoire');
  assert.ok(LESSONS.findIndex(l=>l.group==g)>LESSONS.findLastIndex(l=>l.group=='Slawisch (Schwarz)'),'nach Slawisch');
  for(const id of ids){const L=get(id);assert.equal(L.side,'b');assert.match(L.idea,/Erkennungsmerkmal|Dieselbe Stellung/);play(L);for(const a of [L.alt??[]].flat())play(L,a.line,a.at)}});
-test('O3.5 Panow ins Damengambit: ...e6, ...Le7, ...Sxd5 (Isolani), Blockade mit ...Sce7; Fallen 10...b6? und 13...Lxe5??',()=>{const L=get('ueb-panow');
+test('O3.5 Panow ins Damengambit: ...e6, ...Le7, ...Sxd5 (Isolani), Blockade mit ...Sce7; 10...b6? kostet h7, Falle 13...Lxe5??',()=>{const L=get('ueb-panow');
  const h=play(L).history();assert.deepEqual(h.slice(6,14),['c4','Nf6','Nc3','e6','Nf3','Be7','cxd5','Nxd5']);assert.equal(h.at(-1),'h6');assert.ok(h.length/2>=13);
  const [,e7]=at(L,L.line,0,'Be7');assert.ok('Bb4' in e7.ok,'Verweis auf ...Lb4');
- const [c1,f6]=at(L,L.line,0,'Bf6');assert.match(f6.q,/Falle/);assert.match(f6.w.b6[1],/^Nxd5 exd5 Qc2/);assert.ok(swing(c1,f6,'b6')>=1,'...b6 kostet h7');
+ const [c1,f6]=at(L,L.line,0,'Bf6');assert.doesNotMatch(f6.q,/Falle/,'D20 nur ~70 cp');assert.match(f6.w.b6[1],/^Nxd5 exd5 Qc2/);assert.ok(swing(c1,f6,'b6')>=1,'...b6 kostet h7');
  const [c2,h6]=at(L,L.line,0,'h6');assert.match(h6.q,/Falle/);assert.ok(swing(c2,h6,'Bxe5')>=3,'...Lxe5 kostet eine Figur')});
 test('O3.5 Panow, Runde 7.c5: ...b6 und ...a5 gegen die Kette, erst nach a3 axb4 dann ...bxc5 und ...e5',()=>{const L=get('ueb-panow'),a=L.alt;assert.equal(a.at,12);assert.equal(M(a.line[0]),'c5');
  const h=play(L,a.line,a.at).history();for(const s of ['b6','a5','axb4','bxc5'])assert.ok(h.includes(s),s);assert.ok(h.indexOf('bxc5')>h.indexOf('axb4'));assert.equal(h.at(-1),'e5')});
