@@ -80,3 +80,16 @@ liefert `spawnSync /usr/bin/node EPERM`. Die erfolgreiche Wiederholung lief auß
 
 Noch keine Stockfish-Belege erzeugt. Deshalb gibt es noch keine Liste schwächerer Verteidigungen und keine
 belegten Textkorrekturen oder Vorher/Nachher-Werte für PW.2.
+
+## Prüfung dieser Runde (28.12.2026, 00:02 MEZ)
+
+- Antwortdatei fehlt weiterhin. `STOCKFISH` ist nicht gesetzt; PATH und die bereits benannten
+  fünf Programmdateipfade liefern keine native Engine außerhalb der Tabu-Pfade.
+- Keine Code- oder Datenänderungen, keine Häkchen. Alle PW-Punkte bleiben blockiert.
+- `node --test tests/*.test.mjs`: vollständige Wiederholung mit Exit 1, 27 von 28 Dateisuiten
+  bestanden (28,6 Sekunden). Nur `tests/varianten.test.mjs` scheitert mit `ERR_TEST_FAILURE`;
+  die Sammelausgabe nennt keine genauere Ursache. Der erste Lauf meldete Exit 0, enthielt
+  aber keinen vollständigen TAP-Abschluss und wird deshalb nicht als erfolgreicher Gate-Lauf gewertet.
+- `node tools/check.mjs`: Wiederholung Exit 0, 144 Lektionen, 16 bestehende Hinweise.
+  Der erste Lauf hatte denselben positiven Schluss, aber einen widersprüchlichen Prozessstatus (Exit 1).
+- `ready` bleibt `null`. Nur Status und Beiblatt aktualisiert; Commitauftrag an den Runner.
