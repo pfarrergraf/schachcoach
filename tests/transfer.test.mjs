@@ -67,6 +67,10 @@ test('uebung_sitzt ↔ hinweis ↔ behoben: Quote unter dem Ausgangswert, belegt
  // belegt, aber 19 Partien: hinweis; 20 Partien: behoben
  const h19=st(SITZT,reihe(19,T+D,()=>0));assert.equal(h19.vergleich.belegt,true);assert.equal(h19.status,'hinweis');assert.equal(h19.fehlen,1);
  assert.equal(st(SITZT,reihe(20,T+D,()=>0)).status,'behoben');
+ for(const von of ['uebung_sitzt','hinweis']){const r=st(setze(SITZT,von),reihe(20,T+D,()=>0));assert.equal(r.vorher,von);assert.equal(r.status,'behoben',von)}
+ assert.equal(st(setze(SITZT,'uebung_sitzt'),reihe(19,T+D,()=>0)).status,'hinweis','uebung_sitzt → hinweis');
+ // Prüfungen aus daten wie in stand()
+ assert.equal(status(START.modell,'sicherheit',{...BASIS,pruefungen:[bestanden(T+D),bestanden(T+8*D)]},{jetzt:J}).status,'uebung_sitzt');
  // hinweis fällt zurück auf uebung_sitzt, wenn die Quote wieder steigt
  assert.equal(st(setze(SITZT,'hinweis'),reihe(10,T+D,()=>3)).status,'uebung_sitzt');
  // training springt bei späterer Einstufung direkt nach behoben, wenn alles erfüllt ist

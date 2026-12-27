@@ -89,11 +89,11 @@ export function mitPruefung(modell,{komp,t,klassen,richtig,n,bestanden,ms}){cons
 
 // ---------- Status einer Schwäche (Tabelle in Abschnitt 5)
 // Übergang aus dem bisherigen Status und den Belegen: `behoben` bleibt, bis die Rückfallbedingung gilt; aus `rueckfall` führt
-// nur eine neue Kur. `uebung_sitzt` und `hinweis` wechseln allein nach den Belegen.
+// nur eine neue Kur. `uebung_sitzt` und `hinweis` wechseln allein nach den Belegen. Prüfungen wie stand(): daten.pruefungen ?? modell.pruef.
 export function status(modell,komp,daten={},{jetzt=Date.now()}={}){const m=ladeModell(modell),kur=m.kuren[komp];
  if(!kur?.basis?.zuege||!Number.isFinite(kur.start)||!kur.sp){const genug=stand(neuesModell(),daten,{jetzt}).komp[komp]?.genug;return{komp,status:genug?'beobachtet':'offen',vorher:null}}
  const vorher=kur.status,b=kur.basis,seit=zaehlung(daten.partien,daten.fehler,komp,kur.sp,{von:kur.start}),v=vergleich(b,seit);
- const ok=m.pruef.filter(p=>p.komp==komp&&p.bestanden&&p.t>=kur.start).sort((x,y)=>x.t-y.t),sitzt=ok.length>=2&&ok.at(-1).t-ok[0].t>=R.SITZT_TAGE*TAG;
+ const ok=(daten.pruefungen??m.pruef).filter(p=>p.komp==komp&&p.bestanden&&p.t>=kur.start).sort((x,y)=>x.t-y.t),sitzt=ok.length>=2&&ok.at(-1).t-ok[0].t>=R.SITZT_TAGE*TAG;
  const o={komp,vorher,basis:b,seit,vergleich:v,sitzt,bestanden:ok.length,fehlen:null};
  if(vorher=='rueckfall')return{...o,status:'rueckfall'};
  if(vorher=='behoben'){const l=zaehlung(daten.partien,daten.fehler,komp,kur.sp,{von:kur.start,letzte:R.RUECKFALL_PARTIEN});

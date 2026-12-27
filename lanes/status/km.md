@@ -46,6 +46,26 @@
     speichert je Stellung (`fen`) nur einen Eintrag über alle Partien; der Eintrag `gut` kommt dazu und zählt nicht.
     Offen: ob `tools/meine.py` (Profil vom PC) ebenso deckelt.
 
+- KM.4 erledigt: `transfer.js` mit `tests/transfer.test.mjs` (10 Tests, Gate 304 grün, `check` ohne neue Hinweise).
+  - Vorweg `deckel()` in kompetenz.js: `partie()` zählt je Partie höchstens `K.MAX_FEHLER_PARTIE` = 5 Fehler (die ersten
+    nach `zug`), je `fen` einmal, `gut` zählt nicht. Damit ist das Profil vom PC (`tools/meine.py` deckelt nicht) mit dem
+    Browser vergleichbar. Test: 8 Fehler einer Partie zählen 5, doppelte Stellung einmal.
+  - `kur(modell, komp)`: Formen A–E mit Anteilen (Summe 100); C und D nur für `sicherheit`/`drohung` (`MIT_PAAREN`).
+    Bei `uebung_sitzt`/`hinweis` gilt `wechsel` (B 35, E 35 statt 15/10) und es gibt `regel` `{id, text}` als Planschritt.
+  - `starteKur()`: Ausgangswert aus 90 Tagen vor Kurbeginn, eine Bedenkzeitklasse, ab 1.500 Zügen, danach fest.
+    Verweigert mit `laeuft`, `voll` (2 Kuren), `basis`, `unbekannt`.
+  - `ziehe()`: 24 Paare, 12 je Klasse. Kein gezogenes Paar und keine schon gesehene Stellung, je Stellung ein Paar
+    je Prüfung. `gezogen` füllt sich schon beim Ziehen. Sperre 7 Tage ab Ziehen (`modell.ziehung[komp]`) oder ab der
+    letzten Prüfung. Ist der Vorrat erschöpft, kommt `grund:'vorrat'` mit der Zahl freier Paare.
+  - `werte()`: ab 20 richtig und mindestens 9 je Klasse. „fehler“ zählt nur mit dem bestrafenden Zug (SAN, `+#!?`
+    egal), eine fehlende Antwort ist falsch. Das Format liest `pruefung()`. `mitPruefung()` speichert ohne Einzelheiten.
+  - `status()` als Übergang: `training` → `uebung_sitzt` (2 bestandene Prüfungen seit Kurbeginn, ≥ 7 Tage) ↔ `hinweis`
+    (Quote unter dem Ausgangswert, nicht belegt oder unter 20 Partien, dazu `fehlen`) → `behoben` (belegt, ≥ 20 Partien).
+    `behoben` bleibt, bis die letzten 40 Partien seit Kurbeginn ≥ Ausgangswert liegen, dann `rueckfall`. Daraus führt nur
+    `starteKur()`. `aktualisiere()` stuft alle Kuren neu ein und meldet die Wechsel.
+  - Festgelegt, solange PW kein Format hat: `urteil` ist `'sicher'`/`'fehler'`, `strafe` ist SAN. PW.3 sollte das übernehmen.
+
 ## Nächster Schritt
-KM.4 `transfer.js`: Kur aus fünf Formen, Prüfung ziehen und werten (24 Paare, Mindestzahl je Klasse, kein Paar zweimal),
-Status mit `hinweis` und `rueckfall`; Tests in `tests/transfer.test.mjs`. Dazu der Statusteil der KM.2-Abnahme.
+KM.5 `empfehlung(modell, minuten)`: Planschritte für 5, 15, 30, 45, 60 und 90 Minuten im Format von `schritte` (lernen.js nur
+lesen); Kompetenzen aus `rang().fokus`, Formen nach `kur().formen[].anteil`, bei `wechsel` die Regel als eigener Schritt.
+Test ruft `plane` aus `lernen.js` auf.
