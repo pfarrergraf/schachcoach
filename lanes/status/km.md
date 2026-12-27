@@ -28,6 +28,24 @@
   schwankend (je Partie 1–3 je 100) 8,3 %, schlechter 0 %, besser (halbe Quote) 85 % „belegt“.
   Der Statusteil der Abnahme („Status bleibt `training`“) wird in KM.4 mit `transfer.js` noch einmal über den Status belegt.
 
+- KM.3 erledigt: `diagnose.js` mit `tests/diagnose.test.mjs` (17 Tests, Gate 293 grün, `check` ohne neue Hinweise).
+  - `diagnose(e, g)` → `{ur, grund, hypothesen}` nach der Tabelle in PLAN.md, Abschnitt 4, in ihrer Reihenfolge; `hypothesen`
+    listet jede Regel, deren eigene Bedingung zutrifft. Schwellen neu in `K` (kompetenz.js): `ZEITNOT_ANTEIL` 0,1,
+    `VORSCHNELL_S` 2, `VORSCHNELL_ANTEIL` 0,4, `LETZTE_PARTIEN` 30.
+  - Strenge Lesart (für KM.6 festhalten): Ist die Zeit nicht zu entscheiden (keine Partie, keine Uhr, keine Grundzeit bei
+    Rest ≥ 30 s, keine Zugzeit, keine Zugzeiten der Partie), ist `ur` = `unbekannt`, auch wenn eine spätere Regel passt;
+    sonst würde weniger Wissen eine andere bestimmte Ursache liefern. Die Partie ist nötig, auch wenn der Rest < 30 s ist.
+  - Fehlen `rest`/`dauer` am Fehler, kommen sie aus `ck` der Partie (Uhren werden beim Abgleich nachgetragen).
+  - `gier`: `x` in der SAN des Fehlzugs (auch en passant). `plan_fehlt` in jeder Phase (anders als die Kompetenz `plan`).
+  - `selbst(e, id)`: Selbstauskunft als Kopie; „weiß nicht“ speichert kein `us` (kompetenz.js liest `us||ur`).
+    `ursache(e, g)`: `us`, sonst `ur`, sonst neu abgeleitet (auch bei gespeichertem `unbekannt`).
+  - `zaehle(fehler, partien)`: je Ursache Zahl, mittlerer Verlust, Anteil unter den Fehlern der 30 jüngsten Partien,
+    Priorität = Zahl × Verlust × Anteil; je Kompetenz Zahl je Ursache; `rang` ohne `unbekannt`. Partien wie der Partiekanal
+    (`zaehlt` aus kompetenz.js, jetzt exportiert).
+  - Deckel der Partiezählung geprüft (nur gelesen): `partien.js` nimmt höchstens 5 Fehler je Partie (`o.length<5`) und
+    speichert je Stellung (`fen`) nur einen Eintrag über alle Partien; der Eintrag `gut` kommt dazu und zählt nicht.
+    Offen: ob `tools/meine.py` (Profil vom PC) ebenso deckelt.
+
 ## Nächster Schritt
-KM.3 `diagnose.js`: Ursachen nach Tabelle (PLAN.md, Abschnitt 4) mit der Partie als Kontext, `unbekannt` ohne Daten,
-Selbstauskunft hat Vorrang, Zählung der Ursachen; Tests in `tests/diagnose.test.mjs`.
+KM.4 `transfer.js`: Kur aus fünf Formen, Prüfung ziehen und werten (24 Paare, Mindestzahl je Klasse, kein Paar zweimal),
+Status mit `hinweis` und `rueckfall`; Tests in `tests/transfer.test.mjs`. Dazu der Statusteil der KM.2-Abnahme.

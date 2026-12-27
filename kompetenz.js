@@ -16,6 +16,10 @@ export const K={
  ZEITNOT_S:30,            // Restzeit unter 30 s: Zeitnot (wie meine.js)
  HASTIG_S:5,              // Zugzeit bis 5 s bei Restzeit ab 60 s: hastig (wie meine.js)
  HASTIG_REST_S:60,
+ ZEITNOT_ANTEIL:.1,       // Diagnose: Restzeit unter 10 % der Grundzeit ist Zeitnot, auch wenn sie über 30 s liegt (lange Partien)
+ VORSCHNELL_S:2,          // Diagnose: Zugzeit bis 2 s ist in jeder Bedenkzeit zu schnell für einen Zug, der 200 cp kostet
+ VORSCHNELL_ANTEIL:.4,    // Diagnose: oder unter 40 % der eigenen mittleren Zugzeit dieser Partie
+ LETZTE_PARTIEN:30,       // Diagnose: Fenster für den jüngsten Anteil einer Ursache in ihrer Priorität
  UEBBAR_UNBEKANNT:.5,     // Gewicht eines Fehlers ohne Ursache (oder `unbekannt`) im Anteil übbarer Ursachen; jede Ursache der Liste gilt als übbar
  BELEGT_P:.10             // Rückgang gilt als belegt bis 10 % Irrtumswahrscheinlichkeit (einseitig): 1 von 10 Kuren darf zu Unrecht `behoben` heißen
 };
@@ -77,7 +81,7 @@ const r3=x=>Math.round(x*1e3)/1e3;
 
 // Eigene Züge einer Partie aus `mv` und `me`, nie aus dem Fehler. Ein Feld `zn` (Zählung aus TE.2) hat Vorrang.
 export function eigeneZuege(g){if(Number.isFinite(g?.zn))return g.zn;if(!g?.mv||!g.me)return null;const n=g.mv.split(' ').filter(Boolean).length;return g.me=='w'?Math.ceil(n/2):Math.floor(n/2)}
-const zaehlt=g=>g&&!/bullet/i.test(g.sp||'')&&(!g.v||g.v=='standard');
+export const zaehlt=g=>g&&!/bullet/i.test(g.sp||'')&&(!g.v||g.v=='standard');
 
 // ---------- Kanäle
 // Übung: nur die erste Begegnung mit einer Karte, ohne Tipp, aus den letzten UEBUNG_TAGE Tagen.
