@@ -1,6 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {K,neuesModell,pruefung,AKTIV} from '../kompetenz.js';
-import {R,FORMEN,MISCHUNG,kur,zaehlung,starteKur,paar,ziehe,werte,mitPruefung,status,fehlen,aktualisiere} from '../transfer.js';
+import {R,FORMEN,MISCHUNG,kur,zaehlung,starteKur,paar,ziehe,werte,mitPruefung,status,fehlen,aktualisiere,REGELN,EMPF,AKTION,empfehlung} from '../transfer.js';
+import {plane,neuerStand,katalog} from '../lernen.js';
 
 const T=Date.UTC(2026,11,27,12),D=864e5;
 const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -147,3 +148,38 @@ test('Bestehensregel: ab 20 richtigen und mindestens 9 je Klasse; „Fehler“ z
  // Ergebnis passt zum Prüfungskanal in kompetenz.js
  const m=mitPruefung(neuesModell(),w({sicher:11,fehler:9}));assert.equal(m.pruef[0].einzeln,undefined);
  const k=pruefung(m.pruef).sicherheit;assert.equal(k.n,1);assert.equal(k.bestanden,1);assert.deepEqual(k.letzte.klassen.fehler,[9,12])});
+
+// ---------- KM.5 Empfehlung
+const BUDGETS=[5,15,30,45,60,90];
+const summe=l=>l.reduce((a,x)=>a+x.sek,0),formSek=(l,...f)=>summe(l.filter(x=>f.includes(x.form)));
+const planMit=(minuten,schritte)=>plane(neuerStand(),katalog({}),{minuten,jetzt:T,rng:mulberry(1),schritte});
+
+test('Empfehlung: je Budget höchstens Budget, plane nimmt die Schritte unverändert an und bleibt im Budget',()=>{
+ for(const st of ['training','uebung_sitzt'])for(const minuten of BUDGETS){const m=setze(START.modell,st),l=empfehlung(m,minuten,{jetzt:J});
+  assert.ok(l.length>0,st+' '+minuten);assert.ok(summe(l)<=minuten*60*EMPF.ANTEIL,st+' '+minuten);
+  assert.equal(new Set(l.map(x=>x.id)).size,l.length);
+  for(const x of l){assert.ok(Number.isInteger(x.sek)&&x.sek>0);assert.equal(x.komp,'sicherheit');assert.ok(!('art' in x)&&!('typ' in x));
+   assert.ok(x.form=='regel'?x.sek==EMPF.REGEL_SEK:x.sek>=(x.form=='E'?EMPF.MIN_E:EMPF.MIN_SEK));assert.equal(x.x[0],x.form=='regel'?'regel':AKTION[x.form])}
+  const p=planMit(minuten,l),plan=p.items.filter(i=>i.art=='plan');
+  assert.deepEqual(plan,l.map(x=>({art:'plan',typ:'plan',gruppe:'',seite:'',...x})));
+  assert.ok(summe(p.items)<=minuten*60,'Schritte und Blitz passen in '+minuten+' Minuten')}});
+
+test('Empfehlung: bei uebung_sitzt ohne Rückgang wechselt die Form (mehr B und E, weniger C und D) und die Regel kommt als Schritt',()=>{
+ for(const minuten of BUDGETS){const a=empfehlung(setze(START.modell,'training'),minuten,{jetzt:J}),b=empfehlung(setze(START.modell,'uebung_sitzt'),minuten,{jetzt:J});
+  assert.ok(formSek(b,'B','E')>formSek(a,'B','E'),'B+E '+minuten);assert.ok(formSek(b,'C','D')<=formSek(a,'C','D'),'C+D '+minuten);
+  if(minuten>=30)assert.ok(formSek(b,'C','D')<formSek(a,'C','D'),'C+D '+minuten);
+  assert.equal(a.filter(x=>x.form=='regel').length,0);const r=b.filter(x=>x.form=='regel');assert.equal(r.length,1);
+  assert.deepEqual(r[0].x,['regel',REGELN.sicherheit.id]);assert.equal(r[0].d,REGELN.sicherheit.text);assert.equal(b[0].form,'regel')}
+ assert.equal(empfehlung(setze(START.modell,'training'),5,{jetzt:J})[0].form,'A');
+ assert.equal(empfehlung(setze(START.modell,'uebung_sitzt'),5,{jetzt:J}).find(x=>x.form!='regel').form,'B');
+ assert.deepEqual(empfehlung(setze(START.modell,'hinweis'),30,{jetzt:J}).map(x=>x.form),empfehlung(setze(START.modell,'uebung_sitzt'),30,{jetzt:J}).map(x=>x.form))});
+
+test('Empfehlung: zwei Kuren teilen die Zeit, ohne C und D ohne Paare; ohne Fokus oder Zeit keine Schritte',()=>{
+ const m={...START.modell,kuren:{...START.modell.kuren,taktik:{start:T+D,sp:'blitz',basis:{fehler:40,zuege:1600,partien:40},status:'training'}}};
+ for(const minuten of BUDGETS){const l=empfehlung(m,minuten,{jetzt:J}),s=summe(l.filter(x=>x.komp=='sicherheit')),t=summe(l.filter(x=>x.komp=='taktik'));
+  assert.ok(s>0&&t>0,'beide '+minuten);assert.ok(Math.abs(s-t)<=2,'gleich verteilt '+minuten);assert.equal(l[0].komp,'sicherheit');
+  assert.ok(!l.some(x=>x.komp=='taktik'&&['C','D'].includes(x.form)));assert.ok(summe(planMit(minuten,l).items)<=minuten*60)}
+ for(const minuten of BUDGETS){assert.deepEqual(empfehlung(neuesModell(),minuten,{jetzt:J}),[]);assert.deepEqual(empfehlung(setze(START.modell,'behoben'),minuten,{jetzt:J}),[])}
+ const neu=empfehlung(neuesModell(),30,{daten:BASIS,jetzt:T});assert.ok(neu.length&&neu.every(x=>x.komp=='sicherheit'&&x.status==null&&x.form!='regel'),'Kandidat aus den Partien ohne Kur');
+ assert.deepEqual(empfehlung(START.modell,1,{jetzt:J}),[]);assert.deepEqual(empfehlung(START.modell,0,{jetzt:J}),[]);
+ assert.equal(planMit(15,[]).items.filter(i=>i.art=='plan').length,0)});

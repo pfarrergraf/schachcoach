@@ -65,7 +65,19 @@
     `starteKur()`. `aktualisiere()` stuft alle Kuren neu ein und meldet die Wechsel.
   - Festgelegt, solange PW kein Format hat: `urteil` ist `'sicher'`/`'fehler'`, `strafe` ist SAN. PW.3 sollte das übernehmen.
 
+- KM.5 erledigt: `empfehlung(modell, minuten, {daten, jetzt})` in `transfer.js`, 3 neue Tests (Gate 307 grün, `check` ohne neue Hinweise).
+  - Schritte im Format von `schritte` aus `plane()`: `{id:'k|komp|form', t, d, x:[aktion, komp], sek}` plus `komp`, `form`, `status`;
+    kein `art`/`typ` (plane setzt `typ:'plan'`, zählt nie als Antwort). Regel: `{id:'k|komp|regel', x:['regel', regel.id], sek:30}`, steht vorn.
+  - Aktion je Form (`AKTION`): A `fehler`, B `antwort`, C `urteil`, D `kontrast` (gibt es in app.js noch nicht), E `coach`
+    (app.js filtert `coach` bisher aus `planSchritte`); `regel` ist ebenfalls neu – Einhängepunkte für TE.5.
+  - `EMPF`: höchstens 50 % der Einheit für die Kur (Rest für Fälliges und Blitz), Schritt mindestens 60 s, Ernstfall 180 s,
+    Regel 30 s. Zwei Kuren teilen die Zeit gleich. Formen unter ihrer Mindestzeit fallen nach kleinstem Anteil heraus.
+    Ganze Sekunden abgerundet: Summe ≤ halbes Budget; mit Blitz und `plane()` bleibt die Einheit im Budget (Test für alle sechs Budgets).
+  - Bei `uebung_sitzt`/`hinweis` mehr B+E bei jedem Budget, bei 5 Minuten B statt A. Ohne Kur und ohne Daten `[]`;
+    mit `daten` kommen neue Kandidaten aus `rang().neu` (Status `null`, normale Mischung).
+  - `kur()` liest den gespeicherten Status: TE.5 ruft vorher `aktualisiere()`.
+
 ## Nächster Schritt
-KM.5 `empfehlung(modell, minuten)`: Planschritte für 5, 15, 30, 45, 60 und 90 Minuten im Format von `schritte` (lernen.js nur
-lesen); Kompetenzen aus `rang().fokus`, Formen nach `kur().formen[].anteil`, bei `wechsel` die Regel als eigener Schritt.
-Test ruft `plane` aus `lernen.js` auf.
+KM.6 `docs/kompetenz.md`: Formate mit Version (sc-kompetenz v1 samt `ziehung`, Prüfeintrag, Paarformat, Antwortformat,
+Schrittformat aus KM.5), Regeln, jede Konstante aus `K`, `R` und `EMPF` mit Begründung, Liste der Einhängepunkte für TE
+(Notizen dazu im Beiblatt unter `next`).

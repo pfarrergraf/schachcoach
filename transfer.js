@@ -1,7 +1,7 @@
 // Transfer (docs/vision-2500/PLAN.md, Abschnitt 5): Kur aus fünf Formen, Prüfung ziehen und werten, Status einer Schwäche.
 // Reine Funktionen: kein DOM, kein Speicher, Zeit und Zufall kommen als Parameter. Das Modell (kompetenz.js, sc-kompetenz v1)
 // wird nie verändert; wer schreibt, bekommt ein neues Modell zurück. Formate und Begründungen: docs/kompetenz.md.
-import {K,IDS,partie,zaehlt,eigeneZuege,vergleich,ladeModell,neuesModell,stand,AKTIV} from './kompetenz.js';
+import {K,IDS,KOMPETENZEN,partie,zaehlt,eigeneZuege,vergleich,ladeModell,neuesModell,stand,rang,AKTIV} from './kompetenz.js';
 const TAG=864e5;
 
 export const R={
@@ -113,3 +113,33 @@ export function fehlen(basis,seit){if(!seit?.partien)return null;const f=seit.fe
 export function aktualisiere(modell,daten={},{jetzt=Date.now()}={}){const m=ladeModell(modell),kuren={...m.kuren},wechsel=[];
  for(const komp of Object.keys(kuren)){const s=status(m,komp,daten,{jetzt});if(s.vorher!=null&&s.status!=s.vorher){kuren[komp]={...kuren[komp],status:s.status};wechsel.push({komp,von:s.vorher,nach:s.status})}}
  return{modell:{...m,kuren},wechsel}}
+
+// ---------- Empfehlung für den Planer (KM.5)
+// Planschritte im Format von `schritte` in plane() (lernen.js): {id, t, d, x:[aktion, schlüssel], sek} und dazu komp, form, status.
+// Kein `art`/`typ`: plane() setzt typ 'plan', und der zählt im Übungskanal nie als Antwort (KARTE_OHNE).
+// kur() liest den gespeicherten Status: Wer die Empfehlung holt, stuft vorher mit aktualisiere() neu ein.
+export const EMPF={
+ ANTEIL:.5,      // höchstens die Hälfte der Einheit für die Kur: fällige Wiederholungen und der Musterblitz (ab 10 Minuten) brauchen den Rest
+ MIN_SEK:60,     // kürzer lohnt kein Schritt: Einstieg in die Stellung und eine Aufgabe dauern etwa eine Minute
+ MIN_E:180,      // Ernstfall: eine Stellung gegen den Coach ausspielen braucht mindestens drei Minuten
+ REGEL_SEK:30    // die Regel lesen und einmal laut sagen
+};
+// Form → Aktion in app.js (tue). `kontrast` gibt es dort noch nicht (kontrast.json fehlt), `regel` auch nicht: Einhängepunkte für TE.
+export const AKTION={A:'fehler',B:'antwort',C:'urteil',D:'kontrast',E:'coach'};
+const minSek=f=>f.id=='E'?EMPF.MIN_E:EMPF.MIN_SEK,nr=f=>FORMEN.findIndex(x=>x.id==f.id);
+
+// Zeit einer Kompetenz auf ihre Formen verteilen: nach Anteil; liegt eine Form unter ihrer Mindestzeit, fällt die mit dem kleinsten
+// Anteil davon heraus (bei Gleichstand die spätere) und der Rest wird neu verteilt. Ergebnis nach Anteil absteigend, ganze Sekunden.
+function verteile(formen,sek){let l=[...formen];
+ for(;;){const s=l.reduce((a,f)=>a+f.anteil,0),zu=l.filter(f=>sek*f.anteil/s<minSek(f));if(!zu.length)return l.map(f=>({f,sek:Math.floor(sek*f.anteil/s)})).sort((a,b)=>b.f.anteil-a.f.anteil||nr(a.f)-nr(b.f));
+  const raus=zu.reduce((a,f)=>f.anteil<a.anteil||f.anteil==a.anteil&&nr(f)>nr(a)?f:a);l=l.filter(f=>f!==raus);if(!l.length)return[]}}
+
+// Planschritte für eine Einheit von `minuten`. Kompetenzen aus rang().fokus (laufende Kuren zuerst, höchstens zwei), die Kurzeit
+// zu gleichen Teilen; bei `wechsel` zuerst die Regel als eigener Schritt. Ohne Fokus oder bei zu wenig Zeit: [].
+export function empfehlung(modell,minuten,{daten={},jetzt=Date.now()}={}){const m=ladeModell(modell),fokus=rang(stand(m,daten,{jetzt}),m).fokus;
+ const kurSek=Math.floor((minuten||0)*60*EMPF.ANTEIL);if(!fokus.length||kurSek<EMPF.MIN_SEK)return[];
+ const je=Math.floor(kurSek/fokus.length),o=[];
+ for(const komp of fokus){const k=kur(m,komp),name=KOMPETENZEN.find(x=>x.id==komp).name;let rest=je;
+  if(k.regel&&rest>=EMPF.REGEL_SEK){o.push({id:`k|${komp}|regel`,t:'Regel für die nächsten Partien',d:k.regel.text,x:['regel',k.regel.id],sek:EMPF.REGEL_SEK,komp,form:'regel',status:k.status});rest-=EMPF.REGEL_SEK}
+  for(const {f,sek} of verteile(k.formen,rest))o.push({id:`k|${komp}|${f.id}`,t:`${name}: ${f.name}`,d:f.inhalt,x:[AKTION[f.id],komp],sek,komp,form:f.id,status:k.status})}
+ return o}
