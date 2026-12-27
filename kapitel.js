@@ -21,14 +21,17 @@ export function folge(T,n,max=4){const o=[];while(n>=0&&T.k[n].length&&o.length<
 
 // ---------- 2. Steuerung: Wie wahrscheinlich kommt von jeder Stellung aus eine der Zielstellungen aufs Brett?
 // ziele: Map Knoten -> Gewicht (0..1). ich = Farbe des Spielers. Der Coach lenkt (Höchstwert), der Spieler zieht nach Häufigkeit.
-export function naehe(T,ziele,ich){const P=new Float64Array(T.k.length),r=[...T.k.keys()].filter(n=>T.tiefe[n]!=null).sort((a,b)=>T.tiefe[b]-T.tiefe[a]);
+// hilft: Der Spieler will selbst dorthin (Stufe 1, er stellt die Falle), dann zählt auch bei ihm der beste Weg.
+export function naehe(T,ziele,ich,hilft=false){const P=new Float64Array(T.k.length),r=[...T.k.keys()].filter(n=>T.tiefe[n]!=null).sort((a,b)=>T.tiefe[b]-T.tiefe[a]);
  for(let lauf=0;lauf<4;lauf++)for(const n of r){const z=T.k[n];let p=0;
-  if(z.length){const b=g(z[0][1]);if(T.farbe(n)==ich){let s=0;for(const e of z){if(b-g(e[1])>=FEHLER)continue;const w=e[2]+e[3]+6;s+=w;if(e[4]>=0)p+=w*P[e[4]]}p=s?p/s:0}
+  if(z.length){const b=g(z[0][1]);if(T.farbe(n)==ich&&!hilft){let s=0;for(const e of z){if(b-g(e[1])>=FEHLER)continue;const w=e[2]+e[3]+6;s+=w;if(e[4]>=0)p+=w*P[e[4]]}p=s?p/s:0}
    else for(const e of z)if(e[4]>=0&&b-g(e[1])<FEHLER)p=Math.max(p,P[e[4]]*.98)}
   P[n]=Math.max(p,ziele.get(n)||0)}return P}
 // Späterer Einstieg: Wege, die von selbst selten entstehen, beginnen kurz vor der kritischen Stelle. -> Zugfolge oder ''
-export function einstieg(T,orte,gew,ich,rng=Math.random){const w=orte.map(gew);let r=rng()*w.reduce((a,x)=>a+x,0),o=orte.at(-1);for(let i=0;i<orte.length;i++)if((r-=w[i])<0){o=orte[i];break}
- const p=naehe(T,new Map([[o.n,1]]),ich)[0],z=o.weg.split(' ');return z.length>1&&(p<.2&&o.opfer==ich||rng()<.3)?z.slice(0,-1).join(' '):''}
+export function einstieg(T,orte,gew,ich,rng=Math.random,hilft=false){const w=orte.map(gew);let r=rng()*w.reduce((a,x)=>a+x,0),o=orte.at(-1);for(let i=0;i<orte.length;i++)if((r-=w[i])<0){o=orte[i];break}
+ const p=naehe(T,new Map([[o.n,1]]),ich,hilft)[0],z=o.weg.split(' ');if(rng()>=(p<.2?.9:.3))return'';
+ // Eigene Falle: mal steht sie schon (Fehler des Coachs erkennen), mal fehlt noch der eigene vorbereitende Zug
+ return o.opfer!=ich&&!hilft&&rng()<.6?o.weg:z.slice(0,-1).join(' ')}
 export const ziel=o=>new Map(o.map(x=>[x.n,1]));
 // Zug des Coachs im Baum: gesund, gern häufig, und dorthin, wo eine Zielstellung liegt
 export function coachZug(T,n,P,rng=Math.random){const z=T.k[n],b=z.length&&g(z[0][1]),l=z.filter(e=>b-g(e[1])<FEHLER&&e[4]>=0);if(!l.length)return z[0]||null;
@@ -97,8 +100,8 @@ export async function spiel(ctx,T,{ich,fallen,stufe:st0}){const st=ctx.kap,S=st0
  // Stufe 1: nur eine Falle, die am wenigsten geübte; sonst alle
  if(S==1){const l=[...new Set(offen.map(o=>o.falle))].map(f=>[f,st.f[f.id]?.[art(f,ich)]?.r||0]).sort((a,b)=>a[1]-b[1]||Math.random()-.5);offen=offen.filter(o=>o.falle==l[0][0])}
  // Wege, die noch nicht geübt sind, bekommen mehr Gewicht
- const gew=o=>{const x=st.f[o.falle.id]?.[art(o.falle,ich)];return!x?1:(x.w.includes(o.weg)?.45:1)*(faellig(x,ctx.tag)?1:.6)},plane=()=>naehe(T,new Map(offen.map(o=>[o.n,gew(o)])),ich);
- const vor=einstieg(T,offen,gew,ich);let P=plane(),n=geh(T,vor),c=stellung(T,vor),treffer=0,fehler=0,nach=0,ruhe=0,strafK=null;const erg=[];klar(ctx);
+ const gew=o=>{const x=st.f[o.falle.id]?.[art(o.falle,ich)];return!x?1:(x.w.includes(o.weg)?.45:1)*(faellig(x,ctx.tag)?1:.6)},plane=()=>naehe(T,new Map(offen.map(o=>[o.n,gew(o)])),ich,hilft);
+ const hilft=S==1&&offen[0]?.falle.wer==ich,vor=einstieg(T,offen,gew,ich,Math.random,hilft);let P=plane(),n=geh(T,vor),c=stellung(T,vor),treffer=0,fehler=0,nach=0,ruhe=0,strafK=null;const erg=[];klar(ctx);
  ctx.B.set(new Chess().fen(),{side:ich});ctx.say(ich=='b'?SATZ.du_b:SATZ.du_w);
  if(S==1){const f=offen[0].falle;ctx.say(f.wer==ich?SATZ.du_stellst:SATZ.ich_stelle);ctx.say(f.titel+'.');ctx.say(f.muster)}else ctx.say(S==2?SATZ.beide:SATZ.uhr);if(vor)ctx.say(SATZ.spaeter);
  {const d=new Chess();for(const s of (T.start+' '+vor).trim().split(' ')){const m=d.move(s);await ctx.still(330);ctx.B.set(d.fen(),{last:m});ctx.tick()}}

@@ -16,7 +16,7 @@ Ein Kapitel führt durch eine Variante: zuschauen, Fallen erkennen, selbst spiel
 
 - `naehe()` rechnet für jede Stellung, wie wahrscheinlich eine Zielstellung (Falle) noch aufs Brett kommt. Der Coach wählt gesunde Züge (Verlust unter 10 Punkten Gewinnaussicht), die dorthin führen, gewichtet nach Häufigkeit.
 - Jeder Zug des Spielers mit weniger als 5 Punkten Verlust gilt als gut, 5 bis 10 als ungenau, ab 10 folgt die Widerlegung und ein neuer Versuch.
-- Wege, die von selbst selten entstehen, beginnen einen Zug vor der kritischen Stelle (`einstieg()`).
+- Wege, die von selbst selten entstehen, beginnen an oder kurz vor der kritischen Stelle (`einstieg()`).
 - Stufe 1 kündigt eine Falle an, Stufe 2 mischt ohne Ankündigung, Stufe 3 zeigt an der kritischen Stelle eine Uhr, und der Coach tappt nur in vier von fünf Fällen hinein.
 - Jede Falle hat zwei Fähigkeiten: meiden (`m`) und stellen (`s`). Sie sitzt nach drei Erfolgen über zwei Wege, davon einer in höchstens zehn Sekunden. Abstände der Wiederholung: `PAUSEN`.
 - Stand: `LZ.kap[<id>]` = `{f:{falle:{m,s}}, s:{schritt:[Anzahl, Tag]}}`.
