@@ -177,7 +177,7 @@ einen Test belegt; Zufall in Tests nur mit festem Startwert.
 - [x] KM.1 `kompetenz.js`: zehn Kompetenzen, Zuordnung von Fehlerarten, Kartenarten und Aufgabenthemen, Modell v1 mit drei Kanälen, `stand()`, `rang()`, höchstens zwei Kuren
 - [x] KM.2 Vergleich zweier Zählungen (bedingter Binomialtest) und Simulation von vier Lernertypen
 - [x] KM.3 `diagnose.js`: Ursachen nach Tabelle mit Partie als Kontext, `unbekannt` ohne Daten, Selbstauskunft, Zählung
-- [ ] KM.4 `transfer.js`: Kur aus fünf Formen, Prüfung ziehen und werten (24 Paare, Mindestzahl je Klasse, kein Paar zweimal), Status mit `hinweis` und `rueckfall`
+- [x] KM.4 `transfer.js`: Kur aus fünf Formen, Prüfung ziehen und werten (24 Paare, Mindestzahl je Klasse, kein Paar zweimal), Status mit `hinweis` und `rueckfall`
 - [ ] KM.5 `empfehlung(modell, minuten)` als Planschritte für 5, 15, 30, 45, 60 und 90 Minuten; Test ruft `plane` aus `lernen.js` damit auf
 - [ ] KM.6 `docs/kompetenz.md`: Formate mit Version, Regeln, jede Konstante mit Begründung, Liste der Einhängepunkte für TE
 
