@@ -1,0 +1,13 @@
+{
+  "lane": "pw",
+  "ready": null,
+  "ready_base": null,
+  "done": false,
+  "waits_on": [
+    "Integrator: absoluten Pfad zu nativem Stockfish außerhalb der Tabu-Pfade bereitstellen; STOCKFISH ist nicht gesetzt, Systempfade fehlen. Ohne Engine keine echten Werte für PW.1/PW.2."
+  ],
+  "wiring": [],
+  "questions": [],
+  "next": "Antwortdatei nur lesen. Sobald ein nativer Stockfish außerhalb der Tabu-Pfade bereitsteht: STOCKFISH=/absoluter/pfad node tools/wider.mjs --workers=8 ausführen (maximal 16 Fäden). wider-wert.json und lanes/status/pw-wider.json prüfen. inspect()/collect() aus tools/wider.mjs in tools/check.mjs einbinden: fehlende Belege und >60 cp Verlust des Bestrafenden sind harte Fehler, Verteidigerbefunde nur im Statusbericht. PW.2-Korrekturen anhand echter Werte machen, jede Änderung belegen, npm run precompute nur mit expliziter Engine und maximal 16 Fäden, Spur-Gate ausführen. PW.1/PW.2 erst gemeinsam abhaken und bereit melden. Werkzeug und sieben Tests sind vorbereitet; vollständiges Gate: 262 Tests bestanden, check grün mit 16 bestehenden Hinweisen. Keine Wertedatei erzeugt, keine Lektion geändert.",
+  "round": {"turns": 18, "minutes": 11, "account": "x2"}
+}
