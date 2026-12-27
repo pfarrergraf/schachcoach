@@ -42,14 +42,18 @@ deshalb ein vom Integrator bereitgestellter Programmdateipfad außerhalb dieser 
 Beiblatt, Statusbericht und Antwortdatei waren beim Start noch nicht vorhanden; Vorlage war
 `handoff/lanes/BEISPIEL.json`. Plan: `docs/vision-2500/PLAN.md`, Abschnitte 5 und 6.
 
-## Prüfung dieser Runde (27.12.2026, 23:32 MEZ)
+## Prüfung dieser Runde (27.12.2026, 23:43 MEZ)
 
-- Antwortdatei fehlt weiterhin; `STOCKFISH` ist nicht gesetzt, PATH und die oben genannten Systempfade
-  liefern keine ausführbare Engine. Auch `/tmp/schachcoach-pw/stockfish` ist nicht ausführbar vorhanden.
+- Antwortdatei fehlt weiterhin; `STOCKFISH` ist nicht gesetzt. PATH sowie
+  `/usr/games/stockfish`, `/usr/bin/stockfish`, `/usr/local/bin/stockfish`,
+  `/opt/stockfish/stockfish` und `/tmp/schachcoach-pw/stockfish` liefern keine ausführbare Engine.
 - Keine Code- oder Datenänderungen. Alle vier offenen PW-Punkte hängen weiterhin an echten Enginebelegen.
-- Das Spur-Gate wurde ohne Codeänderungen nicht erneut ausgeführt. Die bisherigen Ergebnisse unten sind
-  historisch; der bekannte Fehler in `tests/varianten.test.mjs` bleibt vor einer Bereitmeldung erneut zu prüfen.
+- `node --test tests/*.test.mjs`: Exit 1; 26 von 27 Dateisuiten bestanden (29,1 Sekunden).
+  Nur `tests/varianten.test.mjs` scheitert mit `ERR_TEST_FAILURE`; die zusammengefasste Ausgabe
+  nennt keine genauere Ursache. Die sieben PW-Tests in `tests/wider.test.mjs` sind grün.
+- `node tools/check.mjs`: Exit 0, 144 Lektionen, 16 bestehende Hinweise.
 - `ready` bleibt `null`; keine Häkchen in TASKS.md, keine Änderungen an Shared Files.
+- Nur Status und Beiblatt aktualisiert; Commitauftrag für diese beiden Dateien an den Runner geschrieben.
 
 ## Prüfung
 
