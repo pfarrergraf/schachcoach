@@ -55,6 +55,16 @@ Eine Antwortdatei im Haupt-Checkout lag bei Rundenbeginn nicht vor.
   handoff/lanes/BEISPIEL.json als Schema verwendet. Keine Live-Aufrufe, kein Netz, keine GPU.
 - Commit-Auftrag: `handoff/lanes/os.commit.json`; Codex hat weder gestaged noch committet oder veröffentlicht.
 
+## Runde OS.5 – 27.12.2026
+
+- Drei Issue-Vorlagen (Fehler, Lehrinhalt, Vorschlag), PR-Vorlage, CI-Entwurf und Einrichtungsbeschreibung unter `docs/vision-2500/github/` angelegt. Keine Datei unter `.github/` verändert.
+- CI-Vorschlag: Pfadfilter, Abbruch älterer PR-/Zweigläufe, npm-Cache mit `package.json` als Schlüsselgrundlage, 15 Minuten Job-Grenze, Leserechte, getrennte Tests und Lektionsprüfung, Fehlerprotokolle mit drei Tagen Aufbewahrung. Keine Veröffentlichung.
+- Ohne versionierte Lockdatei ausdrücklich Installation ohne Installationsskripte und ohne neue Lockdatei; spätere Umstellung auf `npm ci` dokumentiert. Action-Tags vor Aktivierung verifizieren und durch Commit-SHAs ersetzen. Keine GitHub-Ausführung oder Netzprüfung behauptet.
+- Lokal geprüft: YAML, Workflow-Struktur, Shell-Syntax aller vier Befehlsblöcke, Fehlerweitergabe mit `pipefail`, Issue-Köpfe und Vorlagenlinks für die späteren Zielorte.
+- Gate: `node --test tests/*.test.mjs` nach Wiederholung mit freigegebenem Unterprozesszugriff erfolgreich (293 Tests, 291 bestanden, 2 Engine-Tests übersprungen, 0 Fehler; etwa 28 Sekunden). Zuvor Sandbox-Fehler `spawnSync EPERM`. Stockfish ist nicht installiert; `STOCKFISH=/tmp/os-no-engine.js` verhindert die Suche in gesperrten Engine-Caches und lässt die vorhandene Überspringregel greifen. Keine Ersatz-Engine angelegt.
+- Gate: `node tools/check.mjs` Exit 0, 144 Lektionen, dieselben 16 bekannten Hinweise. Die strengere Hinweisregel bleibt beim Integrator offen; OS.5 ändert keine Schachdaten.
+- OS.5 abgehakt. Die Antwortdatei im Haupt-Checkout fehlt weiterhin. Offene Datenschutzentscheidung aus OS.1 bleibt im Beiblatt erhalten. Kein eigener Commit; Dateiliste und Nachricht stehen im Commit-Auftrag für den Runner.
+
 ## Nächster Schritt
 
-OS.5: Entwürfe für Issue-Vorlagen, PR-Vorlage und CI unter docs/vision-2500/github/ erstellen, nichts unter .github/. CI mit Pfadfilter, Abbruch älterer Läufe, Cache und kurzer Artefakt-Aufbewahrung; npm test und npm run check. Zuerst Beiblatt, im Status nur Nächster Schritt, Abschnitt OS und gegebenenfalls /mnt/c/ai/Schachcoach/handoff/answers/os.md lesen. Nur diese Scheibe, kein Netz und keine Tabu-Pfade. Nach beiden vorgeschriebenen Gates nur OS.5 abhaken und Status/Beiblatt/Commit-Auftrag aktualisieren. Bei spawnSync EPERM das Test-Gate mit freigegebenem Unterprozesszugriff wiederholen. Bestehende nicht als Gambit markierte check-Hinweise bleiben beim Integrator; OS.5 ist dadurch nicht blockiert.
+Keine offene OS-Scheibe mehr. Runner: `handoff/lanes/os.commit.json` verarbeiten; erst die neue Commit-SHA kann als `ready` eingetragen werden. Integrator: bestehende 16 check-Hinweise einschließlich der Hinweise ohne `gambit:true` klären und Datenschutzfrage os-q1 entscheiden. Die Vorlagen bleiben Entwürfe; eine spätere Aktivierung unter `.github/` ist gesonderte Integrationsarbeit mit Versionsprüfung gemäß `docs/vision-2500/github/README.md`.

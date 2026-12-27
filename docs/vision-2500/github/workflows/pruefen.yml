@@ -1,0 +1,82 @@
+# Entwurf: erst nach Integrationsprüfung nach .github/workflows/pruefen.yml übernehmen.
+# Action-Tags vor Aktivierung durch verifizierte Commit-SHAs ersetzen; kein Live-Test in OS.
+name: Schachcoach prüfen
+
+on:
+  pull_request:
+    paths:
+      - '**/*.js'
+      - '**/*.mjs'
+      - '**/*.json'
+      - '**/*.html'
+      - '**/*.css'
+      - '**/*.svg'
+      - '**/*.webmanifest'
+      - 'engine/**'
+      - '.github/workflows/**'
+  push:
+    branches: [main]
+    paths:
+      - '**/*.js'
+      - '**/*.mjs'
+      - '**/*.json'
+      - '**/*.html'
+      - '**/*.css'
+      - '**/*.svg'
+      - '**/*.webmanifest'
+      - 'engine/**'
+      - '.github/workflows/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gate:
+    name: Tests und Lektionen
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash --noprofile --norc -eo pipefail {0}
+    steps:
+      - name: Quellstand auschecken
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Node.js und npm-Cache vorbereiten
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: package.json
+
+      # Keine versionierte Lockdatei vorhanden; siehe README des Entwurfs.
+      - name: Entwicklungsabhängigkeiten installieren
+        run: npm install --ignore-scripts --no-package-lock --no-audit --no-fund
+
+      - name: npm-Engine ausdrücklich wählen
+        id: engine
+        run: node --input-type=module -e 'import {createRequire} from "node:module"; import {appendFileSync} from "node:fs"; appendFileSync(process.env.GITHUB_ENV, "STOCKFISH=" + createRequire(import.meta.url).resolve("stockfish") + "\n")'
+
+      - name: Tests ausführen
+        run: npm test 2>&1 | tee "$RUNNER_TEMP/os-tests.log"
+
+      - name: Lektionen prüfen
+        if: ${{ !cancelled() && steps.engine.outcome == 'success' }}
+        run: npm run check 2>&1 | tee "$RUNNER_TEMP/os-check.log"
+
+      - name: Prüfprotokolle bei Fehlern aufbewahren
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: pruefprotokolle-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/os-tests.log
+            ${{ runner.temp }}/os-check.log
+          if-no-files-found: ignore
+          retention-days: 3
