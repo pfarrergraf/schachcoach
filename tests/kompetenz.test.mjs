@@ -33,10 +33,13 @@ test('Verwerten und Zeit am Fehler',()=>{assert.ok(kompetenzenFehler(fehl('g','s
  assert.ok(!kompetenzenFehler(fehl('g','einsteller',{rest:200,dauer:30})).includes('zeit'));
  assert.ok(!kompetenzenFehler(fehl('g','einsteller')).includes('zeit'),'ohne Uhr keine Zeit');
  assert.ok(kompetenzenFehler(fehl('g','einsteller',{rest:200,dauer:30,ur:'vorschnell'})).includes('zeit'),'Ursache hat Vorrang');
- assert.ok(!kompetenzenFehler(fehl('g','einsteller',{rest:10,ur:'nicht_gesehen'})).includes('zeit'))});
+ assert.ok(!kompetenzenFehler(fehl('g','einsteller',{rest:10,ur:'nicht_gesehen'})).includes('zeit'));
+ assert.ok(kompetenzenFehler(fehl('g','einsteller',{rest:200,dauer:30,ur:'nicht_gesehen',us:'zeitnot'})).includes('zeit'),'Selbstauskunft überstimmt');
+ assert.ok(kompetenzenFehler(fehl('g','einsteller',{rest:10,ur:'unbekannt'})).includes('zeit'),'unbekannt gilt als keine Ursache')});
 
 test('Jede Kartenart aus lernen.js ist zugeordnet, Fehlerkarte folgt der Art',()=>{
- const arten=new Set([...readFileSync(new URL('../lernen.js',import.meta.url),'utf8').matchAll(/typ:'([a-z]+)'/g)].map(m=>m[1]));
+ const arten=new Set(['lernen.js','kette.js','baum.js','app.js'].flatMap(f=>[...readFileSync(new URL('../'+f,import.meta.url),'utf8').matchAll(/typ:'([a-z]+)'/g)].map(m=>m[1])));
+ assert.ok(['kette','baum','kapitel'].every(t=>arten.has(t)));
  for(const t of arten){if(KARTE_OHNE.includes(t)){assert.equal(kompetenzKarte({typ:t}),null);continue}assert.ok(IDS.includes(kompetenzKarte({typ:t})),t)}
  for(const t of ['zug','taktik','sicher','fehler','endspiel'])assert.ok(KARTE_KOMPETENZ[t],t);
  assert.equal(kompetenzKarte({typ:'fehler',art:'drohung'}),'drohung');assert.equal(kompetenzKarte({typ:'fehler',art:'chance'}),'taktik');
@@ -87,6 +90,7 @@ test('Partie: je 100 Züge, Bullet und fremde Varianten zählen nicht, Klassen g
  assert.equal(p.rechnen.quelle,null);assert.equal(p.rechnen.text,'erst in Stufe 2 messbar');
  assert.equal(partie([spiel('u',40,{ungenau:true})],[]).sicherheit.klassen.blitz.ungenau,true);
  assert.deepEqual(partie([spiel('v',40,{mx:400,win:'b'}),spiel('w',40,{mx:400}),spiel('y',40)],[]).verwerten.klassen.blitz.verspielt,{k:1,n:2});
+ assert.deepEqual(partie([spiel('v',40,{win:'b',st:'outoftime'}),spiel('w',40,{win:'b',st:'mate'}),spiel('y',40,{win:''}),spiel('z',40)],[]).zeit.klassen.blitz.aufZeit,{k:1,n:2});
  // Mattwert gedeckelt
  assert.equal(partie([spiel('m',40)],[fehl('m','matt',{vor:0,nach:-99999})]).drohung.klassen.blitz.verlust,K.VERLUST_DECKEL)});
 
@@ -95,7 +99,8 @@ test('Prüfungskanal je Kompetenz mit Datum',()=>{const p=pruefung([{komp:'siche
 
 test('Drei Kanäle bleiben getrennt, Modell trägt die Version',()=>{const m=neuesModell();assert.equal(m.v,V);assert.deepEqual(ladeModell({v:99}),neuesModell());assert.equal(ladeModell(m),m);
  const s=stand(m,{},{jetzt:T});assert.equal(s.v,V);assert.equal(s.quelle,'browser');assert.equal(stand(m,{profil:true},{jetzt:T}).quelle,'profil');
- for(const id of IDS){const k=s.komp[id];assert.ok('uebung' in k&&'partie' in k&&'pruefung' in k);assert.equal(k.wert,undefined)}});
+ for(const id of IDS){const k=s.komp[id];assert.ok('uebung' in k&&'partie' in k&&'pruefung' in k);assert.equal(k.wert,undefined);
+  assert.equal(k.partie.text,id=='rechnen'?'erst in Stufe 2 messbar':'zu wenig Daten');assert.equal(k.uebung.text,'zu wenig Daten')}});
 
 // 40 Partien zu je 40 Zügen = 1600 eigene Züge
 const profil=(f,o)=>{const{P,F}=serie(40,f,o);return{partien:P,fehler:F}};

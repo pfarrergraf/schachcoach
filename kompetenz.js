@@ -39,8 +39,9 @@ export const ART_KOMPETENZ={einsteller:'sicherheit',aufgemacht:'sicherheit',droh
 // Phase (muster.js) → Kompetenz, zusätzlich zur Art.
 export const PHASE_KOMPETENZ={auf:'eroeffnung',end:'endspiel'};
 // Kartenart (lernen.js) → Kompetenz. `fehler` folgt der Art der Karte, `taktik` den Themen der Aufgabe (beide mit Ersatzwert).
-// `blitz` (Musterblitz) ist Übung zur Taktik. `lektion` und `plan` sind keine Antworten auf eine Aufgabe und zählen nicht.
-export const KARTE_KOMPETENZ={zug:'eroeffnung',taktik:'taktik',sicher:'sicherheit',fehler:'sicherheit',endspiel:'endspiel',blitz:'taktik'};
+// `blitz` (Musterblitz) ist Übung zur Taktik; `kette` (Kofferpacken), `baum` (Repertoirebaum) und `kapitel` sind Eröffnungsübungen.
+// `lektion` und `plan` sind keine Antworten auf eine Aufgabe und zählen nicht.
+export const KARTE_KOMPETENZ={zug:'eroeffnung',taktik:'taktik',sicher:'sicherheit',fehler:'sicherheit',endspiel:'endspiel',blitz:'taktik',kette:'eroeffnung',baum:'eroeffnung',kapitel:'eroeffnung'};
 export const KARTE_OHNE=['lektion','plan'];
 // Themen der Lichess-Aufgaben (puzzles.json) → Kompetenz. Vorrang: matt vor drohung vor endspiel vor taktik.
 const MATT_THEMEN=['mateIn1','mateIn2','mateIn3','backRankMate','smotheredMate','operaMate','pillsburysMate','vukovicMate','swallowstailMate','blindSwineMate','bodenMate','arabianMate','triangleMate','epauletteMate','hookMate','cornerMate','killBoxMate','dovetailMate','morphysMate','balestraMate','anastasiaMate','doubleBishopMate'];
@@ -60,7 +61,8 @@ export function kompetenzKarte({typ,themen,art}={}){if(KARTE_OHNE.includes(typ))
  if(typ=='taktik'&&themen)return kompetenzAufgabe(themen);
  if(typ=='fehler'&&ART_KOMPETENZ[art])return ART_KOMPETENZ[art];
  const k=KARTE_KOMPETENZ[typ];if(!k)throw new Error('Kartenart ohne Kompetenz: '+typ);return k}
-const zeitFehler=e=>e.ur?e.ur=='zeitnot'||e.ur=='vorschnell':e.rest!=null&&(e.rest<K.ZEITNOT_S||e.dauer!=null&&e.dauer<=K.HASTIG_S&&e.rest>=K.HASTIG_REST_S);
+const ursache=e=>{const u=e.us||e.ur;return u&&u!='unbekannt'?u:null};   // Selbstauskunft überstimmt die Hypothese
+const zeitFehler=e=>ursache(e)?['zeitnot','vorschnell'].includes(ursache(e)):e.rest!=null&&(e.rest<K.ZEITNOT_S||e.dauer!=null&&e.dauer<=K.HASTIG_S&&e.rest>=K.HASTIG_REST_S);
 // Kompetenzen eines Fehlereintrags (sc-partien, Speicher e). Ein Fehler kann mehrere speisen: Art und Phase zählen beide,
 // `stellung` zählt zu `plan` nur im Mittelspiel. Dazu `verwerten` (Fehler aus Gewinnstellung) und `zeit` (Ursache oder Uhr).
 export function kompetenzenFehler(e){if(!e||e.art=='gut')return[];const s=new Set,a=ART_KOMPETENZ[e.art];
@@ -88,17 +90,18 @@ export function uebung(antworten=[],{jetzt=Date.now()}={}){const erst=new Map;
 
 // Partie: gezählte Fehler der zugeordneten Arten je 100 eigene Züge, ohne Bullet, je Bedenkzeitklasse getrennt.
 // Die Zählung ist gedeckelt (höchstens 5 je Partie, je Stellung einmal) und vor und nach einer Kur dieselbe.
+// Zusätze: `verwerten.verspielt` (Partien ab +300 nicht gewonnen), `zeit.aufZeit` (Niederlagen auf Zeit unter allen Niederlagen).
 // Partien mit `ungenau` (aus dem Fehlervorrat genähert, TE.2) machen die Klasse ungenau. Fehler ohne Partie zählen nicht.
 export function partie(partien=[],fehler=[]){const G=new Map;for(const g of partien)if(zaehlt(g)&&eigeneZuege(g)!=null)G.set(g.id,g);
- const kl={};const box=sp=>kl[sp]??={zuege:0,partien:0,ungenau:false,verspielt:[0,0],k:Object.fromEntries(IDS.map(id=>[id,{fehler:0,verlust:0,gewicht:0}]))};
- for(const g of G.values()){const b=box(g.sp);b.zuege+=eigeneZuege(g);b.partien++;if(g.ungenau)b.ungenau=true;if(g.mx>=K.VORTEIL_CP){b.verspielt[1]++;if(g.win!=g.me)b.verspielt[0]++}}
- for(const e of fehler){const g=G.get(e?.id);if(!g)continue;const b=kl[g.sp],v=Math.min(K.VERLUST_DECKEL,Math.max(0,(e.vor??0)-(e.nach??0))),w=!e.ur&&!e.us||(e.us||e.ur)=='unbekannt'?K.UEBBAR_UNBEKANNT:1;
+ const kl={};const box=sp=>kl[sp]??={zuege:0,partien:0,ungenau:false,verspielt:[0,0],aufZeit:[0,0],k:Object.fromEntries(IDS.map(id=>[id,{fehler:0,verlust:0,gewicht:0}]))};
+ for(const g of G.values()){const b=box(g.sp);b.zuege+=eigeneZuege(g);b.partien++;if(g.ungenau)b.ungenau=true;if(g.mx>=K.VORTEIL_CP){b.verspielt[1]++;if(g.win!=g.me)b.verspielt[0]++}if(g.win&&g.win!=g.me){b.aufZeit[1]++;if(g.st=='outoftime')b.aufZeit[0]++}}
+ for(const e of fehler){const g=G.get(e?.id);if(!g)continue;const b=kl[g.sp],v=Math.min(K.VERLUST_DECKEL,Math.max(0,(e.vor??0)-(e.nach??0))),w=ursache(e)?1:K.UEBBAR_UNBEKANNT;
   for(const id of kompetenzenFehler(e)){const x=b.k[id];x.fehler++;x.verlust+=v;x.gewicht+=w}}
  const o={};for(const id of IDS){o[id]={klassen:{}};if(id=='rechnen'){o[id].quelle=null;o[id].text='erst in Stufe 2 messbar';continue}
   for(const [sp,b] of Object.entries(kl)){const x=b.k[id],q=wilson(x.fehler,b.zuege);
    o[id].klassen[sp]={fehler:x.fehler,zuege:b.zuege,partien:b.partien,je100:b.zuege?r3(100*x.fehler/b.zuege):null,bereich:q.map(p=>r3(100*p)),
     verlust:x.fehler?Math.round(x.verlust/x.fehler):null,uebbar:x.fehler?r3(x.gewicht/x.fehler):null,genug:b.zuege>=K.MIN_ZUEGE,gedeckelt:true,ungenau:b.ungenau,
-    ...(id=='verwerten'?{verspielt:{k:b.verspielt[0],n:b.verspielt[1]}}:{})}}
+    ...(id=='verwerten'?{verspielt:{k:b.verspielt[0],n:b.verspielt[1]}}:{}),...(id=='zeit'?{aufZeit:{k:b.aufZeit[0],n:b.aufZeit[1]}}:{})}}
   const h=Object.entries(o[id].klassen).sort((a,b)=>b[1].zuege-a[1].zuege)[0];o[id].haupt=h?h[0]:null}
  return o}
 
@@ -119,7 +122,7 @@ const aktiv=(modell,id)=>AKTIV.includes(modell?.kuren?.[id]?.status);
 // als `partien`/`fehler` und setzt `profil:true`; die Herkunft steht dann im Ergebnis.
 export function stand(modell,daten={},{jetzt=Date.now()}={}){const m=ladeModell(modell),U=uebung(daten.antworten,{jetzt}),Pa=partie(daten.partien,daten.fehler),Pr=pruefung(daten.pruefungen??m.pruef);
  const komp={};for(const k of KOMPETENZEN){const u=U[k.id],p=Pa[k.id],h=p.haupt&&p.klassen[p.haupt],genug=u.genug||!!h?.genug,kur=m.kuren[k.id];
-  komp[k.id]={id:k.id,name:k.name,uebung:u.genug?u:{...u,text:'zu wenig Daten'},partie:h&&!h.genug?{...p,text:'zu wenig Daten'}:p,pruefung:Pr[k.id],
+  komp[k.id]={id:k.id,name:k.name,uebung:u.genug?u:{...u,text:'zu wenig Daten'},partie:h?.genug?p:{...p,text:p.text||'zu wenig Daten'},pruefung:Pr[k.id],
    genug,status:kur?.status||(genug?'beobachtet':'offen')}}
  return{v:V,t:jetzt,quelle:daten.profil?'profil':'browser',komp}}
 
