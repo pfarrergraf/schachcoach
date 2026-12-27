@@ -174,7 +174,7 @@ im Format aus PLAN.md, Abschnitt 5.
 **Fertig heißt:** `npm test` und `npm run check` grün; jede Abnahme aus PLAN.md, Abschnitt 6 (KM.1 bis KM.6) ist durch
 einen Test belegt; Zufall in Tests nur mit festem Startwert.
 
-- [ ] KM.1 `kompetenz.js`: zehn Kompetenzen, Zuordnung von Fehlerarten, Kartenarten und Aufgabenthemen, Modell v1 mit drei Kanälen, `stand()`, `rang()`, höchstens zwei Kuren
+- [x] KM.1 `kompetenz.js`: zehn Kompetenzen, Zuordnung von Fehlerarten, Kartenarten und Aufgabenthemen, Modell v1 mit drei Kanälen, `stand()`, `rang()`, höchstens zwei Kuren
 - [ ] KM.2 Vergleich zweier Zählungen (bedingter Binomialtest) und Simulation von vier Lernertypen
 - [ ] KM.3 `diagnose.js`: Ursachen nach Tabelle mit Partie als Kontext, `unbekannt` ohne Daten, Selbstauskunft, Zählung
 - [ ] KM.4 `transfer.js`: Kur aus fünf Formen, Prüfung ziehen und werten (24 Paare, Mindestzahl je Klasse, kein Paar zweimal), Status mit `hinweis` und `rueckfall`
