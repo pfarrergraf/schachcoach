@@ -147,8 +147,95 @@ Jeder Strang läuft auf einem eigenen Branch/Worktree unter `.worktrees/<kennung
 - [x] Z3 Bewertungsleiste neben dem Brett, Zeichen am Zielfeld, alle Züge und Sätze gegen Stockfish nachgeprüft, Zugnummern im Kofferpacken je Zugpaar (26.12.)
 - [x] Z4 `tools/film.mjs`: Folgen als hochkante Videos mit Stimme
 - [x] Z6 100 Drehbücher in zwei Büchern (London-System 52, Caro-Kann 48), langsameres Tempo, Notationszeile, Test `tests/filme.test.mjs` (27.12.)
-- [ ] Z7 Gezeigte Widerlegungen aller Lektionen (`w`, zweiter Eintrag) ganz mit Stockfish prüfen: `check.mjs` prüft nur den ersten Zug. Bei den Videos fielen zwei Lektionen auf, in denen beide Seiten danach patzten (behoben)
+- [ ] Z7 (läuft als PW.1 und PW.2) Gezeigte Widerlegungen aller Lektionen (`w`, zweiter Eintrag) ganz mit Stockfish prüfen: `check.mjs` prüft nur den ersten Zug. Bei den Videos fielen zwei Lektionen auf, in denen beide Seiten danach patzten (behoben)
 - [x] Z8 Kapitel „Caro-Kann: Vorstoß“ als Probe in voller Tiefe: 10 Fallenmuster mit Zwillingen, Spiel mit beiden Farben, 9 Hauptwege, Prüfstellungen, 4 Partien (docs/kapitel.md)
 - [ ] Z9 Gefällt das Probekapitel: London, dann Slawisch nach demselben Muster
 - [ ] Z5 Kanal für die Videos (Name, Konto und Freigabe durch Benjamin)
 - [ ] Z2 Weitere Folgen nach Benjamins Rückmeldung (Schwarz gegen 1.d4, London gegen …g6)
+
+## Schachcoach 2500, Stufe 1 (Eigentümer 27.12.)
+
+Auftrag und Plan: [docs/vision-2500/AUFTRAG.md](docs/vision-2500/AUFTRAG.md), [docs/vision-2500/PLAN.md](docs/vision-2500/PLAN.md).
+Jede Spur liest beide zuerst. KM, PW und OS laufen gleichzeitig; TE startet der Integrator, wenn KM und PW auf `main` sind.
+Die Module der App (Liste `shared_files` in `.lanes/config.toml`) sind lesbar, aber nur der Integrator ändert sie.
+Braucht eine Spur dort eine Änderung, beschreibt sie sie im Beiblatt unter `wiring`. Für alle gilt: kein Push, kein
+Veröffentlichen, keine GPU, keine persönlichen Daten in Dateien des Repositorys, Schwellen als benannte Konstanten.
+
+## KM – Kompetenzmodell, Diagnose, Transfer (reine Module)
+
+**Ziel:** Die drei Module aus PLAN.md, Abschnitte 2 bis 5, als reine Funktionen mit Tests: Belege je Kompetenz mit
+Unsicherheit, Hypothesen zur Ursache eines Fehlers, Kur, Prüfung und Status einer Schwäche, Empfehlung für den Planer.
+Maßgeblich sind der Datenvertrag (PLAN.md, Abschnitt 1) und die Tabellen in den Abschnitten 3 bis 5.
+**Grenzen:** nur neue Dateien `kompetenz.js`, `diagnose.js`, `transfer.js`, `tests/kompetenz*.mjs`,
+`tests/diagnose*.mjs`, `tests/transfer*.mjs`, `docs/kompetenz.md`, dazu `lanes/status/`, `handoff/` und Häkchen hier.
+Keine andere Datei ändern, kein Zugriff auf DOM, `localStorage` oder IndexedDB in den Modulen, keine neuen
+Abhängigkeiten. Solange `kontrast.json` und `pruef.json` fehlen, arbeiten die Tests mit kleinen eigenen Beispieldaten
+im Format aus PLAN.md, Abschnitt 5.
+**Fertig heißt:** `npm test` und `npm run check` grün; jede Abnahme aus PLAN.md, Abschnitt 6 (KM.1 bis KM.6) ist durch
+einen Test belegt; Zufall in Tests nur mit festem Startwert.
+
+- [ ] KM.1 `kompetenz.js`: zehn Kompetenzen, Zuordnung von Fehlerarten, Kartenarten und Aufgabenthemen, Modell v1 mit drei Kanälen, `stand()`, `rang()`, höchstens zwei Kuren
+- [ ] KM.2 Vergleich zweier Zählungen (bedingter Binomialtest) und Simulation von vier Lernertypen
+- [ ] KM.3 `diagnose.js`: Ursachen nach Tabelle mit Partie als Kontext, `unbekannt` ohne Daten, Selbstauskunft, Zählung
+- [ ] KM.4 `transfer.js`: Kur aus fünf Formen, Prüfung ziehen und werten (24 Paare, Mindestzahl je Klasse, kein Paar zweimal), Status mit `hinweis` und `rueckfall`
+- [ ] KM.5 `empfehlung(modell, minuten)` als Planschritte für 5, 15, 30, 45, 60 und 90 Minuten; Test ruft `plane` aus `lernen.js` damit auf
+- [ ] KM.6 `docs/kompetenz.md`: Formate mit Version, Regeln, jede Konstante mit Begründung, Liste der Einhängepunkte für TE
+
+## PW – Prüfwerkzeuge und geprüfte Stellungen
+
+**Ziel:** Jede gezeigte Widerlegung ist über die ganze Zugfolge mit Stockfish belegt (bisher Z7), und es gibt geprüfte
+Übungspaare und eine davon getrennte Prüfdatei nach PLAN.md, Abschnitt 5.
+**Grenzen:** nur `tools/` (neue Werkzeuge, `check.mjs`), neue Wertedateien in der Wurzel (`wider-wert.json`,
+`kontrast.json`, `pruef.json`, Belegwerte dazu), `lessons/*.js`, `book.json`, `tests/`, `lanes/status/`, `handoff/` und
+Häkchen hier. Rechnen nur über `tools/engine.mjs` mit nativem Stockfish, höchstens 16 Fäden. Netz nur für
+`npm install` und für die Lichess-Aufgabentabelle (database.lichess.org, CC0); Rohdaten nach `/tmp/schachcoach-pw/`,
+nie ins Repository. Lektionstexte nur dort ändern, wo PW.1 einen Fehler belegt, nach AGENTS.md „Widerlegungen ehrlich
+zeigen“. `book.json` bei Konflikt: Fassung von `main` nehmen, `npm run precompute` neu.
+**Fertig heißt:** `npm run precompute`, `npm test`, `npm run check` grün; das Gate rechnet nichts neu, es liest die
+Wertedateien und meldet fehlende Werte als Fehler; Abnahmen PW.1 bis PW.4 aus PLAN.md, Abschnitt 6. PW.1 und PW.2
+gehen zusammen nach `main`.
+
+- [ ] PW.1 Werkzeug rechnet jede Stellung aller Widerlegungen vor (`wider-wert.json`), `check.mjs` prüft damit jeden Zug des Bestrafenden (höchstens 60 cp Verlust gegenüber dem besten)
+- [ ] PW.2 Belegte Fehler in den Lektionen beheben; Liste der Folgen mit schwächerer Verteidigung in den Statusbericht
+- [ ] PW.3 `tools/kontrast.mjs`: `kontrast.json` und `pruef.json` aus Lichess-Aufgaben, die nicht in `puzzles.json` stehen, jede Angabe mit Tiefe 20 belegt
+- [ ] PW.4 Test der Trennung (Aufgabe, Partie, Stellung) und der Anteile von Schlagzug und Schach je Urteilsklasse
+
+## OS – Offenes Projekt: Schutz, Lizenzen, Beitragsregeln
+
+**Ziel:** Grundlagen dafür, dass andere beitragen können und nichts Persönliches öffentlich steht, nach PLAN.md,
+Abschnitt 6 (OS.1 bis OS.5).
+**Grenzen:** nur neue Dateien `docs/vision-2500/datenschutz.md`, `docs/lizenzen.md`, `docs/architektur.md`,
+`CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, `lessons/VORLAGE.md`, Entwürfe unter
+`docs/vision-2500/github/`, dazu `lanes/status/`, `handoff/` und Häkchen hier. Nichts unter `.github/`, keine
+bestehende Datei ändern, nichts löschen. Fundstellen persönlicher Angaben ohne die Werte selbst nennen. Lizenzen nur
+aus Dateien des Repositorys belegen; was sich so nicht klären lässt, als offen markieren. Für den CI-Entwurf gelten
+Pfadfilter, Abbruch älterer Läufe, Cache und kurze Aufbewahrung von Artefakten. Kein Netz.
+**Fertig heißt:** `npm test` und `npm run check` grün; die fünf Abnahmen aus PLAN.md belegt; alle Texte deutsch und in
+Klartext.
+
+- [ ] OS.1 Fundliste zum Datenschutz über alle versionierten Dateien, je Fund ein Vorschlag (stehen lassen, neutral fassen, entfernen)
+- [ ] OS.2 Lizenzverzeichnis: Daten, Modelle, Bibliotheken, Figuren, Stimmen
+- [ ] OS.3 Architekturübersicht: jedes Modul der Wurzel mit Aufgabe, Exporten und Speicher
+- [ ] OS.4 `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, Vorlage für Lektion und Aufgabe
+- [ ] OS.5 Entwürfe für Issue-Vorlagen, PR-Vorlage und CI (`npm test`, `npm run check`)
+
+## TE – Einbau des ersten Kreislaufs (startet nach KM und PW)
+
+**Ziel:** Der Kreislauf „Kontrolle vor dem Zug“ läuft in der App: Fehlerkarte fragt nach der Ursache, Fortschritt
+zeigt das Kompetenzprofil mit Bereich und Datenmenge, Heute bekommt Schritte aus der Empfehlung, Kur und Prüfung sind
+spielbar, die Messung hält Ausgangswert und Verlauf fest. Einhängepunkte: `docs/kompetenz.md`.
+**Grenzen:** `app.js`, `lernen.js`, `partien.js`, `meine.js`, `index.html`, `style.css`, `sw.js`, `saetze.js`,
+`tests/`, `docs/`, `lanes/status/`, `handoff/` und Häkchen hier; der Integrator nimmt diese Dateien vor dem Start aus
+`shared_files`. Schmale Aufrufe, kein Umbau bestehender Abläufe, Oberfläche nach Apple HIG mit vorhandenen
+Bausteinen, Grafiken als SVG. `speak` und `norm` nicht ändern. Persönliche Diagnosetexte bleiben stumm. Kein
+Nachvertonen, kein Push.
+**Fertig heißt:** `npm test` und `npm run check` grün; Abnahmen TE.1 bis TE.7 aus PLAN.md, Abschnitt 6; alter Stand und
+alter Export laden verlustfrei. Danach prüft der Integrator im Browser, dann der Eigentümer am Gerät.
+
+- [ ] TE.1 Antwortprotokoll mit Karte, Tipp, Fehlversuchen und Kompetenz; Stand Version 2 mit Migration, auch für Export und Import
+- [ ] TE.2 Je neu ausgewerteter Partie Fehler je Art und Zahl eigener Züge speichern; alte Partien nähern und als ungenau markieren
+- [ ] TE.3 Fortschritt: Kompetenzprofil mit Bereich und Datenmenge, unter der Mindestmenge keine Einstufung
+- [ ] TE.4 Fehlerkarte mit Frage zur Ursache; Kur und Prüfung als Ablauf; feste Sätze in `saetze.js`
+- [ ] TE.5 Heute: Schritte aus `empfehlung` in den Tagesplan
+- [ ] TE.6 Messung: Verlauf je Woche und Bedenkzeitklasse, fester Ausgangswert, Minuten je Kompetenz; Profil vom PC hat Vorrang
+- [ ] TE.7 Neue Dateien in `sw.js`; `pruef.json` erst zur Prüfung laden

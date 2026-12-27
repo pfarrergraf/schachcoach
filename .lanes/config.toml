@@ -10,8 +10,10 @@ plan_file    = "TASKS.md"
 status_dir   = "lanes/status"
 sidecar_dir  = "handoff/lanes"
 answers_dir  = "handoff/answers"
-shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md"]
-taboo_paths  = [".env", ".env.*", ".cache/", "_scratch/", "app.js", "board.js", "style.css", "index.html", "explain.js", "voice.js", "audio/", "lernen.js", "kette.js", "profil.js", "engine.js", "coach.js", "lichess.js"]
+# Shared Files: lesbar für alle Spuren, ändern darf sie nur der Integrator (KAI) – bis der Abschnitt TE (Einbau) startet.
+# Dann nimmt KAI die Dateien heraus, die TE ändern darf.
+shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md", "app.js", "board.js", "style.css", "index.html", "sw.js", "explain.js", "voice.js", "saetze.js", "lernen.js", "kette.js", "profil.js", "engine.js", "coach.js", "lichess.js", "partien.js", "muster.js", "meine.js", "plan.js", "kapitel.js", "baum.js", "folgen.js", "matt.js", "endspiele.js", "manifest.webmanifest"]
+taboo_paths  = [".env", ".env.*", ".cache/", "_scratch/", "audio/", "plan.bin"]
 doc_paths    = ["TASKS.md", "lanes/", "handoff/", "docs/", "*.md"]
 
 [gate]
@@ -36,13 +38,32 @@ suite = { slots = 1 }
 base = 8960
 
 [progress]
-sections = ["G1", "S1", "D1", "O1", "O2", "E2", "O3"]
+sections = ["G1", "S1", "D1", "O1", "O2", "E2", "O3", "KM", "PW", "OS", "TE"]
 
 [roles.opus]
 tool = "claude"
 model = "opus"
 effort = "high"
 accounts = ["c1", "c2", "c3"]
+max_turns = 200
+timeout = "90m"
+
+[roles.opus.fallback]
+tool = "codex"
+accounts = ["x1", "x2", "x3"]
+timeout = "90m"
+
+# Werkzeug- und Dokumentationsarbeit: Codex zuerst, Claude als Ersatz (Schachcoach 2500, 27.12.2026).
+[roles.codex]
+tool = "codex"
+accounts = ["x1", "x2", "x3"]
+timeout = "90m"
+
+[roles.codex.fallback]
+tool = "claude"
+model = "opus"
+effort = "high"
+accounts = ["c3", "c1", "c2"]
 max_turns = 200
 timeout = "90m"
 
@@ -69,6 +90,32 @@ role = "opus"
 section = "O3"
 port = 8964
 budget = { rounds_per_day = 12 }
+
+# Schachcoach 2500, Stufe 1 (docs/vision-2500/PLAN.md). KM, PW, OS laufen gleichzeitig (getrennte Dateien);
+# TE startet KAI erst, wenn KM und PW auf main sind.
+[lanes.km]
+role = "opus"
+section = "KM"
+port = 8965
+budget = { rounds_per_day = 10 }
+
+[lanes.pw]
+role = "codex"
+section = "PW"
+port = 8966
+budget = { rounds_per_day = 8 }
+
+[lanes.os]
+role = "codex"
+section = "OS"
+port = 8967
+budget = { rounds_per_day = 8 }
+
+[lanes.te]
+role = "opus"
+section = "TE"
+port = 8968
+budget = { rounds_per_day = 10 }
 
 [schedule]
 safety_net = "3h"
