@@ -42,6 +42,15 @@ deshalb ein vom Integrator bereitgestellter Programmdateipfad außerhalb dieser 
 Beiblatt, Statusbericht und Antwortdatei waren beim Start noch nicht vorhanden; Vorlage war
 `handoff/lanes/BEISPIEL.json`. Plan: `docs/vision-2500/PLAN.md`, Abschnitte 5 und 6.
 
+## Prüfung dieser Runde (27.12.2026, 23:32 MEZ)
+
+- Antwortdatei fehlt weiterhin; `STOCKFISH` ist nicht gesetzt, PATH und die oben genannten Systempfade
+  liefern keine ausführbare Engine. Auch `/tmp/schachcoach-pw/stockfish` ist nicht ausführbar vorhanden.
+- Keine Code- oder Datenänderungen. Alle vier offenen PW-Punkte hängen weiterhin an echten Enginebelegen.
+- Das Spur-Gate wurde ohne Codeänderungen nicht erneut ausgeführt. Die bisherigen Ergebnisse unten sind
+  historisch; der bekannte Fehler in `tests/varianten.test.mjs` bleibt vor einer Bereitmeldung erneut zu prüfen.
+- `ready` bleibt `null`; keine Häkchen in TASKS.md, keine Änderungen an Shared Files.
+
 ## Prüfung
 
 Aktuelle Wiederholung am 27.12.2026 (ohne Codeänderungen):
