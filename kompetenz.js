@@ -9,7 +9,8 @@ export const K={
  MIN_BEGEGNUNGEN:20,      // darunter ist der Wilson-Bereich breiter als ±15 Punkte: keine Einstufung
  MIN_ZUEGE:1500,          // eigene Züge je Bedenkzeitklasse; bei üblichen 1–2 Fehlern je 100 Zügen sonst kein stabiler Wert
  WILSON_Z:1.2816,         // zweiseitiger Bereich 80 %: zeigt die Unsicherheit, ohne bei kleinen Mengen alles zu verwischen
- MAX_KUREN:2,             // höchstens zwei Kuren gleichzeitig, sonst verdünnt sich die Übungszeit
+ MAX_FEHLER_PARTIE:5,     // wie partien.js (o.length<5): mehr Fehler je Partie speichert der Browser nicht
+ MAX_KUREN:2,            // höchstens zwei Kuren gleichzeitig, sonst verdünnt sich die Übungszeit
  VORTEIL_CP:300,          // ab hier gilt eine Stellung als gewonnen (wie `verspielt` in meine.js)
  VERWERTET_UNTER_CP:100,  // Fehler aus Gewinnstellung, nach dem der Vorteil unter diese Grenze fällt: Verwertungsfehler
  VERLUST_DECKEL:1000,     // Mattwerte würden den mittleren Verlust sonst beherrschen
@@ -93,6 +94,14 @@ export function uebung(antworten=[],{jetzt=Date.now()}={}){const erst=new Map;
  for(const id of IDS){const x=o[id];o[id]={...x,anteil:x.n?r3(x.k/x.n):null,bereich:wilson(x.k,x.n).map(r3),genug:x.n>=K.MIN_BEGEGNUNGEN}}
  return o}
 
+// Deckel wie partien.js: je Partie höchstens MAX_FEHLER_PARTIE Fehler (die ersten nach `zug`), je Stellung einmal, `gut` zählt nicht.
+// Das Profil vom PC (tools/meine.py) hängt jeden Fehler an; erst mit diesem Deckel sind beide Quellen und beide Fenster vergleichbar.
+export function deckel(fehler=[]){const je=new Map;
+ for(const [i,e] of fehler.entries()){if(!e?.id||e.art=='gut')continue;(je.get(e.id)??je.set(e.id,[]).get(e.id)).push([i,e])}
+ const o=[];for(const l of je.values()){const fen=new Set;let n=0;
+  for(const [,e] of l.sort((a,b)=>(a[1].zug??Infinity)-(b[1].zug??Infinity)||a[0]-b[0])){if(n>=K.MAX_FEHLER_PARTIE)break;if(e.fen!=null){if(fen.has(e.fen))continue;fen.add(e.fen)}o.push(e);n++}}
+ return o}
+
 // Partie: gezählte Fehler der zugeordneten Arten je 100 eigene Züge, ohne Bullet, je Bedenkzeitklasse getrennt.
 // Die Zählung ist gedeckelt (höchstens 5 je Partie, je Stellung einmal) und vor und nach einer Kur dieselbe.
 // Zusätze: `verwerten.verspielt` (Partien ab +300 nicht gewonnen), `zeit.aufZeit` (Niederlagen auf Zeit unter allen Niederlagen).
@@ -100,7 +109,7 @@ export function uebung(antworten=[],{jetzt=Date.now()}={}){const erst=new Map;
 export function partie(partien=[],fehler=[]){const G=new Map;for(const g of partien)if(zaehlt(g)&&eigeneZuege(g)!=null)G.set(g.id,g);
  const kl={};const box=sp=>kl[sp]??={zuege:0,partien:0,ungenau:false,verspielt:[0,0],aufZeit:[0,0],k:Object.fromEntries(IDS.map(id=>[id,{fehler:0,verlust:0,gewicht:0}]))};
  for(const g of G.values()){const b=box(g.sp);b.zuege+=eigeneZuege(g);b.partien++;if(g.ungenau)b.ungenau=true;if(g.mx>=K.VORTEIL_CP){b.verspielt[1]++;if(g.win!=g.me)b.verspielt[0]++}if(g.win&&g.win!=g.me){b.aufZeit[1]++;if(g.st=='outoftime')b.aufZeit[0]++}}
- for(const e of fehler){const g=G.get(e?.id);if(!g)continue;const b=kl[g.sp],v=Math.min(K.VERLUST_DECKEL,Math.max(0,(e.vor??0)-(e.nach??0))),w=ursache(e)?1:K.UEBBAR_UNBEKANNT;
+ for(const e of deckel(fehler)){const g=G.get(e.id);if(!g)continue;const b=kl[g.sp],v=Math.min(K.VERLUST_DECKEL,Math.max(0,(e.vor??0)-(e.nach??0))),w=ursache(e)?1:K.UEBBAR_UNBEKANNT;
   for(const id of kompetenzenFehler(e)){const x=b.k[id];x.fehler++;x.verlust+=v;x.gewicht+=w}}
  const o={};for(const id of IDS){o[id]={klassen:{}};if(id=='rechnen'){o[id].quelle=null;o[id].text='erst in Stufe 2 messbar';continue}
   for(const [sp,b] of Object.entries(kl)){const x=b.k[id],q=wilson(x.fehler,b.zuege);

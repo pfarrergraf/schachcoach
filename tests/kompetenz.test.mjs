@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {ART} from '../muster.js';
 import {K,V,IDS,KOMPETENZEN,ART_KOMPETENZ,KARTE_KOMPETENZ,KARTE_OHNE,THEMA_KOMPETENZ,THEMEN_OHNE,kompetenzAufgabe,kompetenzKarte,kompetenzenFehler,
- wilson,eigeneZuege,uebung,partie,pruefung,neuesModell,ladeModell,stand,rang,binomOben,vergleich} from '../kompetenz.js';
+ wilson,eigeneZuege,uebung,partie,pruefung,neuesModell,ladeModell,stand,rang,binomOben,vergleich,deckel} from '../kompetenz.js';
 
 const T=Date.UTC(2026,11,27,12),D=864e5;
 // Partie mit n eigenen Zügen (Weiß), Fehlereinträge dazu
@@ -96,6 +96,17 @@ test('Partie: je 100 Züge, Bullet und fremde Varianten zählen nicht, Klassen g
 
 test('Prüfungskanal je Kompetenz mit Datum',()=>{const p=pruefung([{komp:'sicherheit',t:2,klassen:{sicher:[11,12],fehler:[10,12]},bestanden:true},{komp:'sicherheit',t:1,klassen:{sicher:[6,12],fehler:[6,12]},bestanden:false},{komp:'xx',t:3}]);
  assert.equal(p.sicherheit.n,2);assert.equal(p.sicherheit.bestanden,1);assert.equal(p.sicherheit.letzte.t,2);assert.deepEqual(p.sicherheit.letzte.klassen.fehler,[10,12]);assert.equal(p.drohung.n,0)});
+
+test('Deckel wie partien.js: höchstens 5 je Partie (die ersten nach Zug), je Stellung einmal, gut zählt nicht',()=>{
+ const acht=[7,2,5,1,8,3,6,4].map(z=>fehl('a','einsteller',{zug:z,fen:'f'+z}));
+ assert.deepEqual(deckel(acht).map(e=>e.zug),[1,2,3,4,5]);
+ assert.equal(partie([spiel('a',100)],acht).sicherheit.klassen.blitz.fehler,5,'8 Fehler einer Partie zählen 5');
+ const doppelt=[fehl('b','einsteller',{zug:3,fen:'x'}),fehl('b','drohung',{zug:9,fen:'x'}),fehl('b','einsteller',{zug:4,fen:'y'}),fehl('b','gut',{zug:1,fen:'z'})];
+ assert.deepEqual(deckel(doppelt).map(e=>e.fen),['x','y'],'doppelte Stellung einmal, gut zählt nicht');
+ const p=partie([spiel('b',100)],doppelt);assert.equal(p.sicherheit.klassen.blitz.fehler,2);assert.equal(p.drohung.klassen.blitz.fehler,0);
+ // je Partie getrennt gedeckelt, gut verdrängt keinen Fehler
+ const zwei=[...Array(6)].flatMap((_,i)=>[fehl('c','einsteller',{zug:i+1,fen:'c'+i}),fehl('d','einsteller',{zug:i+1,fen:'d'+i}),fehl('c','gut',{zug:0,fen:'g'+i})]);
+ const q=partie([spiel('c',100),spiel('d',100)],zwei).sicherheit.klassen.blitz;assert.equal(q.fehler,10)});
 
 test('Drei Kanäle bleiben getrennt, Modell trägt die Version',()=>{const m=neuesModell();assert.equal(m.v,V);assert.deepEqual(ladeModell({v:99}),neuesModell());assert.equal(ladeModell(m),m);
  const s=stand(m,{},{jetzt:T});assert.equal(s.v,V);assert.equal(s.quelle,'browser');assert.equal(stand(m,{profil:true},{jetzt:T}).quelle,'profil');
