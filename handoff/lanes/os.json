@@ -1,7 +1,7 @@
 {
   "lane": "os",
   "ready": null,
-  "ready_base": "96be219f9b5ff7848caacf0356f594f36cb9e409",
+  "ready_base": "0373f553590b7cdd6941a0a22663c17d9c1520d0",
   "done": false,
   "waits_on": [],
   "wiring": [],
@@ -12,10 +12,10 @@
       "since": "2026-12-27"
     }
   ],
-  "next": "OS.2: docs/lizenzen.md ausschließlich aus Repository-Nachweisen erstellen (Daten, Modelle, Bibliotheken, Figuren, Stimmen); Unklares offen markieren. Vorher Antworten lesen, sofern vorhanden. Tabu-Pfade nicht öffnen. Danach node --test tests/*.test.mjs und node tools/check.mjs, OS.2 abhaken, Status/Beiblatt/Commit-Auftrag aktualisieren. OS.1 ist fertig und Gate grün; ready erst nach Runner-Commit auf dessen SHA setzen.",
+  "next": "OS.3: docs/architektur.md für jedes JavaScript-Modul der Wurzel mit Aufgabe, Exporten und Speicher erstellen. Vorher Antworten lesen, sofern vorhanden. Shared Files nur lesen, Tabu-Pfade nicht öffnen. Genau diese Scheibe; danach node --test tests/*.test.mjs und node tools/check.mjs, OS.3 abhaken, Status/Beiblatt/Commit-Auftrag aktualisieren. OS.2 samt 44 lokalen Nachweislinks fertig: 255 Tests bestanden, check Exit 0 mit 16 bestehenden Hinweisen; Einzelheiten lanes/status/os.md. ready erst nach Runner-Commit auf dessen SHA setzen.",
   "round": {
     "turns": 1,
-    "minutes": 15,
+    "minutes": 14,
     "account": "x2"
   }
 }

@@ -32,10 +32,39 @@ Gate-Protokolle liegen nur temporär unter `/tmp/os-unit.log` und `/tmp/os-check
 `ready` bleibt bis zum Runner-Commit `null`: Der bisherige HEAD enthält diese Arbeit noch nicht.
 Der Runner setzt nach seinem Commit die tatsächliche übergabefähige SHA.
 
+## Runde OS.2 – Lizenzverzeichnis (27.12.2026)
+
+OS.2 abgeschlossen: `docs/lizenzen.md` erfasst Projektlizenz, Daten samt Ableitungen, Modelle, Bibliotheken,
+Herstellungswerkzeuge, Figuren, Symbole und Stimme. Jeder Eintrag nennt Repository-Nachweise und unterscheidet
+belegte Lizenztexte, bloße Lizenzangaben und offene Zuordnungen. 44 lokale Verweise einschließlich aller
+verwendeten Abschnittsanker geprüft. Keine externen Quellen abgerufen, keine neuen Tests für die reine Dokumentation.
+
+Besonders offen: Broadcast-Anteile in Mischdaten, PGN-Mentor-Meisterzählungen für Kapitel, FIDE-Rangliste,
+Tablebase-Antworten, genaue Modell-/Netzfassungen, Python-/Codec-Lizenzunterlagen sowie Stimmreferenzen und Clip-Rechte.
+Maia/Maia-2 und eine externe FSRS-Bibliothek sind als geplant und ungeklärt erfasst. Es wird keine neue Freigabe erklärt.
+
+Validierung im Worktree:
+
+- `node --test tests/*.test.mjs`: 255 bestanden, 0 fehlgeschlagen, 0 übersprungen (rund 30 Sekunden).
+- `node tools/check.mjs`: Exit 0, 144 Lektionen, 16 bestehende Hinweise; keine Lektionsdaten geändert.
+- Lokale Markdown-Verweise und Abschnittsanker vorhanden; nur das OS.2-Häkchen in TASKS.md geändert.
+
+Der erste Testlauf in der eingeschränkten Sandbox scheiterte bei `tests/engine.test.mjs` und
+`tests/varianten.test.mjs`; derselbe vollständige Testbefehl lief danach mit erlaubten Kindprozessen grün.
+Um den automatischen Cache-Zugriff von `tools/engine.mjs` zu vermeiden, war `STOCKFISH` auf einen temporären
+Launcher unter `/tmp/os-gate-engine/stockfish` gesetzt. Dieser startet eine unveränderte Kopie der versionierten
+Lite-JS/WASM-Engine (JS als `.cjs`) unter `/tmp`. Alle Engine-Tests liefen mit, ohne Installation, Netz oder GPU.
+Protokolle: `/tmp/os-unit-childprocess.log`, `/tmp/os-unit.log`, `/tmp/os-check.log` (nicht im Commit).
+
+Antwortdatei `/mnt/c/ai/Schachcoach/handoff/answers/os.md` war weiterhin nicht vorhanden.
+OS-q1 aus der Datenschutzrunde bleibt offen und blockiert die nächste Scheibe nicht.
+Keine Shared Files geändert außer dem erlaubten Häkchen; kein Wiring nötig.
+Commit wird vom Runner über `handoff/lanes/os.commit.json` erzeugt. Bis dahin bleibt `ready` null.
+
 ## Nächster Schritt
 
-OS.2: Lizenzverzeichnis `docs/lizenzen.md` erstellen. Zuerst Beiblatt und die möglicherweise inzwischen vorhandene
-Antwortdatei `/mnt/c/ai/Schachcoach/handoff/answers/os.md` lesen. Dann ausschließlich die für OS.2 nötigen
-Repository-Nachweise zu Daten, Modellen, Bibliotheken, Figuren und Stimmen lesen. Kein Netz, Tabu-Pfade ungeöffnet
-lassen, unklare Lizenzen ausdrücklich offen nennen. Genau OS.2 bearbeiten; danach beide Gate-Befehle ausführen,
-OS.2-Häkchen setzen und Beiblatt samt Commit-Auftrag aktualisieren.
+OS.3: `docs/architektur.md` erstellen. Zuerst Beiblatt und nur diesen nächsten Schritt lesen, dann Abschnitt OS
+und die möglicherweise vorhandene Antwortdatei `/mnt/c/ai/Schachcoach/handoff/answers/os.md`.
+Jedes JavaScript-Modul der Wurzel mit Aufgabe, Exporten und Speicher dokumentieren; nur nötige Dateien lesen.
+Shared Files ausschließlich lesen, Tabu-Pfade ungeöffnet lassen. Genau OS.3 bearbeiten, beide Gate-Befehle
+im Worktree ausführen, OS.3-Häkchen setzen und Status/Beiblatt/Commit-Auftrag aktualisieren.
