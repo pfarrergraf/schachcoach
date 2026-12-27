@@ -236,7 +236,7 @@ export const LESSONS = [
   w:{Bg3:["Zu langsam. Er tauscht auf d4, rochiert lang und hat das bessere Spiel.","Bf5 Qc1 exd4 exd4 O-O-O"]}},
  ["Bf5","Der Läufer greift deine Dame an."],
  {m:"Qc1",q:"Falle: Der Läufer f5 scheint frei zu stehen. Schlägst du ihn?",h:"Schau, was nach Dxf5 mit b2 und dem Turm a1 passiert.",t:"Die Dame bleibt auf der Diagonale und deckt b2. Der Läufer auf f5 war ein Köder.",
-  w:{Qxf5:["Nach ...Dxb2 hängen Turm a1 und Springer b1. Er holt sich den Turm, und du hast nur einen Läufer dafür.","Qxb2 Nd2 Qxa1+ Qb1 Qxb1+ Nxb1"]}},
+  w:{Qxf5:["Nach ...Dxb2 hängen Turm a1 und Springer b1. Er holt sich den Turm, und du hast nur einen Läufer dafür.","Qxb2 e6 fxe6 Qxe6+ Be7 Be2 Nf6 Nf3 Qxa1"]}},
  ["Nge7","Er entwickelt den Springer Richtung g6."],
  {m:"Nf3",q:"Du hast einen Bauern mehr. Welche Figur deckt e5 und bringt dich zur Rochade?",h:"Der Königsspringer.",t:"Der Springer deckt e5 und d4.",ok:{Bg3:"Auch gut."}},
  ["Ng6","Er greift deinen Läufer an."],

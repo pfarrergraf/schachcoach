@@ -24,7 +24,8 @@ Daten und Abspieler in einer Datei. Kapitel je Folge: Plan, was der Gegner denkt
 - **Bewertungen:** `folgen-wert.json` speist die Leiste neben dem Brett. Nach jeder Änderung an Zügen `node tools/folgen-wert.mjs` (WSL2, rechnet nur neue Stellungen). Der Test vergleicht jeden Zug mit dem Verlust an Gewinnaussicht: Wer schlecht zieht, trägt ein Zeichen (`?!`, `?`, `??`), auch mitten im Schritt (`axb5?? Rxa8`).
 - **Widerlegungen ehrlich zeigen:** Nach einem Fehler zuerst die beste Verteidigung zeigen und sagen, was sie kostet. Folgt noch ein schwächerer Zug, ihn als solchen benennen. Jeder Satz muss zur Stellung passen: Wer angegriffen, gedeckt oder gefesselt genannt wird, muss es auf dem Brett sein.
 - **Notation:** eine Nummer je Zugpaar („1. e4 c5  2. Sf3 Sc6“), sichtbar nur deutsch (S, L, T, D, 0-0).
-- **Videos:** `node tools/film.mjs [id]` macht aus Folgen MP4 in 1080×1920 mit Stimme (`.cache/film/`, nicht im Repo). Hochladen nur mit Benjamins Wort.
+- **Videos:** 100 Drehbücher in zwei „Büchern“: `tools/filme-london.mjs` (52) und `tools/filme-caro.mjs` (48). `tools/filme.mjs` baut sie aus Folgen, Lektionsrunden, Lichess-Aufgaben (`filme-aufgaben.json`, CC0) und Meisterpartien; Zugzeichen entstehen aus `filme-wert.json`, nie von Hand. `node tools/filme.mjs [id]` druckt ein Drehbuch. Test: `tests/filme.test.mjs` (bewertete Stellungen, Zeichen, Länge unter drei Minuten).
+  `node tools/film.mjs [id]` macht daraus MP4 in 1080×1920 mit Stimme (`.cache/film/`, nicht im Repo; fertige werden übersprungen, außer sie sind genannt), `node tools/film-liste.mjs` Titel, Beschreibung und Reihenfolge. Sätze, die nur in Videos vorkommen, liegen in `.cache/tts-serie/b/m4a` und nie im öffentlichen `audio/`. Hochladen nur mit Benjamins Wort.
 
 ## Format einer Lektion
 

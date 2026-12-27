@@ -83,8 +83,8 @@ export const FOLGEN=[
  {k:'Merksatz',s:'d4 d5 Bf4 Nf6 Nf3 Bg4',z:[['','Bauer noch auf e2: Der Springer darf nach e5. Bauer schon auf e3: Finger weg vom Springer, spiel c4.',{a:'f3e5'}]]}]},
 
 {id:'zeig-london-db6',gruppe:LON,side:'w',titel:'London 5: Die Dame auf b6 frisst b2',kurz:'Bauer geben, Turm gewinnen',teile:[
- {k:'Was dich stört',z:['Dein Läufer ist nach f4 gegangen. Seitdem ist b2 dein wunder Punkt, und gute Gegner wissen das.',
-  ['d4 d5 Bf4 c5 e3 Qb6','Die Dame greift b2 an. Er denkt: Entweder er verteidigt sich passiv, oder ich gewinne einen Bauern.',{a:'b6b2r'}]]},
+ {k:'Was dich stört',s:'d4 d5 Bf4',z:['Dein Läufer ist nach f4 gegangen. Seitdem ist b2 dein wunder Punkt, und gute Gegner wissen das.',
+  ['c5 e3 Qb6','Die Dame greift b2 an. Er denkt: Entweder er verteidigt sich passiv, oder ich gewinne einen Bauern.',{a:'b6b2r'}]]},
  {k:'Dein neues Konzept',z:['Verteidige nicht. Greif zurück!',
   ['Nc3','Der Springer zielt auf d5. Der Bauer b2 bleibt als Köder stehen.',{m:'!!',a:'c3d5'}]]},
  {k:'Der Fehler des Gegners',z:[
@@ -187,13 +187,13 @@ export const FOLGEN=[
   ['Bb4','Läufer nach b4! Die Dame ist gefesselt und verloren.',{m:'!',a:'b4c3 c3e1'}]]},
  {k:'Merksatz',s:'e4 c5 Nf3 Nc6 d4 cxd4',z:['Kommt d4, dann schlag zuerst. Danach g6, Läufer nach g7, und immer auf den Bauern e4 schauen.']}]}
 ];
-// Bilder einer Folge: je Zug ein Bild, der Text steht beim letzten Zug des Schritts
-export function bilder(F){const o=[];for(const T of F.teile){let c=new Chess();if(T.s)T.s.split(' ').forEach(m=>c.move(m));else if(o.length)c=new Chess(o.at(-1).fen);
-  let last=T.s||!o.length?c.history({verbose:true}).at(-1)||null:o.at(-1).last;const neu=o.length;
-  for(const x of T.z){const[z,t,e={}]=typeof x=='string'?['',x]:x,zz=z?z.split(' ').map(m=>last=c.move(m.replace(/[!?]+$/,''))):[],zm=z.split(' ').map(m=>m.match(/[!?]+$/)?.[0]||'');
-   for(const[i,m]of (zz.length?zz:[null]).entries()){const ende=i>=zz.length-1;o.push({k:T.k,anfang:o.length==neu,fen:m?m.after:c.fen(),last,zug:m,text:ende?t:'',m:m?ende&&e.m||zm[i]:'',a:ende&&e.a?e.a.split(' ').map(p=>[p.slice(0,2),p.slice(2,4),p[4]=='r'?'#d62b1f':'#15781b']):[]})}}}
+// Bilder einer Folge: je Zug ein Bild, der Text steht beim letzten Zug des Schritts. Nur für Videos (tools/filme.mjs): T.fen = Startstellung, {q:1} = Frage mit Denkpause, {v:1} = Text schon beim ersten Zug, die weiteren laufen daneben; h = Züge bis hierher
+export function bilder(F){const o=[];let c;for(const T of F.teile){if(T.fen||T.s!=null||!c){c=new Chess(T.fen);if(T.s)T.s.split(' ').forEach(m=>c.move(m))}
+  let last=c.history({verbose:true}).at(-1)||null;const neu=o.length;
+  for(const x of T.z){const[z,t,e={}]=typeof x=='string'?['',x]:x,zz=z?z.split(' ').map(m=>last=c.move(m.replace(/[!?]+$/,''))):[],zm=z.split(' ').map(m=>m.match(/[!?]+$/)?.[0]||''),L=c.history({verbose:true}),n=L.length-zz.length,L1=zz.length-1;
+   for(const[i,m]of (zz.length?zz:[null]).entries()){const ende=i>=L1,sagt=e.v?!i:ende;o.push({k:T.k,anfang:o.length==neu,fen:m?m.after:c.fen(),last:m||last,zug:m,text:sagt?t:'',m:m?ende&&e.m||zm[i]:'',frage:!!e.q,neben:e.v?i?-1:L1:0,h:L.slice(0,n+i+(m?1:0)),a:ende&&e.a?e.a.split(' ').map(p=>[p.slice(0,2),p.slice(2,4),p[4]=='r'?'#d62b1f':'#15781b']):[]})}}}
  return o}
-export const texte=F=>[...new Set(F.teile.flatMap(T=>T.z.map(x=>typeof x=='string'?x:x[1])))];
+export const texte=F=>[...new Set(F.teile.flatMap(T=>T.z.map(x=>typeof x=='string'?x:x[1])))].filter(Boolean);
 // Leiste: Text (+1,3 / −0,4 / #3) und Anteil von Weiß in Prozent (Gewinnformel von Lichess)
 export const leiste=w=>{const m=Math.abs(w)>9000,v=w<0?'−':'+';return m?{t:w==1e4||w==-1e4?'#':v+'#'+(1e4-Math.abs(w))/10,p:w>0?100:0}:{t:(Math.round(w/10)?v:'')+(Math.abs(w)/100).toFixed(1).replace('.',','),p:Math.round(1e3/(1+Math.exp(-.00368208*w)))/10}};
 export const von=g=>FOLGEN.filter(f=>f.gruppe==g);
@@ -207,8 +207,8 @@ export async function zeige(ctx,F,warte=ms=>new Promise(r=>setTimeout(r,ms))){co
  while(i<P.length){alive();const b=P[i],n=i;B.set(b.fen,{side:F.side,last:b.last});if(b.zug)tick();if(b.a.length)B.arrows(b.a);if(b.m)B.badge(b.last.to,b.m,FARBE[b.m]);ctx.wert?.(b.fen);bar((i+1)/P.length);line(b.k,null);
   if(b.text){talk.replaceChildren();if(b.m)say(`${de(b.zug.san)}${b.m}`,FARBE[b.m],null);say(b.text)}
   // Stumm geschaltet oder Clip fehlt: Zeit zum Lesen statt Zeit zum Hören
-  const t0=Date.now(),lesen=b.text.length*62,ruhe=async()=>{await quiet();const d=Date.now()-t0;if(d<b.text.length*25)await warte(Math.max(1800,lesen)-d);await warte(b.text.includes('Halt kurz an')?3500:700)};
-  let w=await Promise.race([new Promise(r=>weck=r),b.text?ruhe():warte(750)]);alive();
+  const t0=Date.now(),lesen=b.text.length*62,ruhe=async()=>{await quiet();const d=Date.now()-t0;if(d<b.text.length*25)await warte(Math.max(1800,lesen)-d);await warte(b.text.includes('Halt kurz an')?3500:1000)};
+  let w=await Promise.race([new Promise(r=>weck=r),b.text?ruhe():warte(1300)]);alive();
   while(w!='sprung'&&aus){w=await new Promise(r=>weck=r);alive()}
   if(w!='sprung'&&i==n)i++}
  hush();return'fertig'}

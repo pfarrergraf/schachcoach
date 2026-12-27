@@ -146,5 +146,7 @@ Jeder Strang läuft auf einem eigenen Branch/Worktree unter `.worktrees/<kennung
 - [x] Z1 Modul `folgen.js` (Daten und Abspieler), 9 Folgen: 6 London, 2 Caro-Kann, 1 Sizilianisch; Einbau unter Eröffnungen, Test `tests/folgen.test.mjs`
 - [x] Z3 Bewertungsleiste neben dem Brett, Zeichen am Zielfeld, alle Züge und Sätze gegen Stockfish nachgeprüft, Zugnummern im Kofferpacken je Zugpaar (26.12.)
 - [x] Z4 `tools/film.mjs`: Folgen als hochkante Videos mit Stimme
+- [x] Z6 100 Drehbücher in zwei Büchern (London-System 52, Caro-Kann 48), langsameres Tempo, Notationszeile, Test `tests/filme.test.mjs` (27.12.)
+- [ ] Z7 Gezeigte Widerlegungen aller Lektionen (`w`, zweiter Eintrag) ganz mit Stockfish prüfen: `check.mjs` prüft nur den ersten Zug. Bei den Videos fielen zwei Lektionen auf, in denen beide Seiten danach patzten (behoben)
 - [ ] Z5 Kanal für die Videos (Name, Konto und Freigabe durch Benjamin)
 - [ ] Z2 Weitere Folgen nach Benjamins Rückmeldung (Schwarz gegen 1.d4, London gegen …g6)

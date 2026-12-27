@@ -119,7 +119,7 @@ export const LESSONS = [
  alt:[
  {at:6,intro:"Zweite Runde: 4.Sc3 ist bei Gegnern deiner Stärke der häufigste Zug. Hier lauert Sb5.",line:["Nc3",
   {m:"Nf6",q:"Welcher Springer entwickelt sich und deckt d5?",h:"Der Königsspringer.",t:"Sicher und natürlich."},"Bf4",
-  {m:"a6",q:"Achtung, Falle: Auf b5 droht ein Springerzug mit Gabel auf c7. Welcher Bauernzug nimmt ihm das Feld?",h:"Der a-Bauer deckt b5.",t:"Das ist der Trick. Sc6 wäre jetzt ein Fehler, denn nach Sb5 und Sc7+ geht ein Turm verloren. Mit ...a6 nimmst du dem Springer das Feld.",w:{Nc6:["Jetzt kommt der Springer nach b5 mit Gabel auf c7. Du verlierst Material.","Nb5 Bg4 Nc7+ Kd7 Nxa8 Qxa8"]}},
+  {m:"a6",q:"Achtung, Falle: Auf b5 droht ein Springerzug mit Gabel auf c7. Welcher Bauernzug nimmt ihm das Feld?",h:"Der a-Bauer deckt b5.",t:"Das ist der Trick. Sc6 wäre jetzt ein Fehler, denn nach Sb5 droht die Gabel auf c7. Mit ...a6 nimmst du dem Springer das Feld.",w:{Nc6:["Jetzt kommt der Springer nach b5 und droht die Gabel auf c7. Selbst mit dem besten Zug ...e5 verlierst du einen Bauern.","Nb5 e5 Bxe5 Nxe5 dxe5 Ng4 Qxd5 Qxd5 Nc7+ Kd7 Nxd5"]}},
   "Nf3",{m:"Nc6",q:"Jetzt ist b5 gedeckt. Entwickle deinen Damenspringer.",h:"Der Springer von b8.",t:"Mit dem Bauern a6 stehst du sicher."},"Ne5",
   {m:"Bd7",q:"Welche Figur entwickelst du und deckst den Springer c6?",h:"Der Läufer von c8.",t:"Der Läufer deckt c6 und steht sicher."},"Be2",{m:"e6",q:"Wie gibst du dem Läufer f8 den Weg frei?",h:"Der e-Bauer.",t:"Jetzt ist dein Aufbau komplett."}],
   end:"Wenn Weiß Sc3 und Lf4 aufbaut, spiele erst ...a6. Das kostet ein Tempo, aber der Springer b5 ist deine einzige Sorge."},
@@ -137,7 +137,7 @@ export const LESSONS = [
  line:["e4",{m:"c6",q:"Dein Zug gegen 1.e4.",h:"Der c-Bauer.",t:"Caro-Kann."},"d4",{m:"d5",t:"Der Hebel."},["exd5","Der Abtausch."],{m:"cxd5",t:"Mit dem c-Bauern, damit dein Zentrum bleibt."},
  ["c4","Der Panow-Angriff. Weiß greift d5 sofort an und nimmt einen isolierten Bauern in Kauf."],
  {m:"Nf6",q:"Dein Bauer d5 ist angegriffen. Welche Figur entwickelst du und deckst ihn?",h:"Der Königsspringer.",t:"Der Springer deckt d5 und kommt ins Spiel. Nimmst du auf c4, entwickelt Weiß seinen Läufer mit Tempo."},
- ["Nc3","Er greift d5 ein drittes Mal an."],
+ ["Nc3","Er greift d5 ein zweites Mal an."],
  {m:"e6",q:"Achtung, Falle: Dein Läufer c8 möchte heraus, wie in jedem Caro-Kann. Aber was steht ungeschützt, wenn er c8 verlässt?",h:"Denk an b7 und an d5. Stütz lieber den Bauern.",t:"Der Bauer e6 hält d5 und öffnet den Läufer f8. Der Läufer c8 deckt weiter b7.",
   ok:{Nc6:"Auch gut. Das führt zur scharfen Hauptlinie mit ...Lg4. Die zweite Runde zeigt sie.",g6:"Auch spielbar. Der Läufer geht dann nach g7."},
   w:{Bf5:["Die Dame kommt nach b3 und greift b7 und d5 zugleich an. Beides kannst du nicht halten, und b7 fällt.","Qb3 g6 Qxb7 Nbd7"],Bg4:["Auch hier kommt Db3. Der Bauer d5 ist nicht mehr zu halten.","Qb3 Qb6 cxd5 Qxb3 axb3"]}},
