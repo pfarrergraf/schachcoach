@@ -1,70 +1,31 @@
-# Spur os – Abschnitt OS
+# Spur OS – Status
 
-## Stand
+Stand: 27. Dezember 2026 · Konto x2 (codex) · Branch `os`
 
-OS.1 abgeschlossen: `docs/vision-2500/datenschutz.md` enthält 23 eingeordnete Befunde mit Vorschlag und Fundstellen
-sowie das vollständige Inventar der 191 zugänglichen versionierten Dateien (181 Text, 10 Binär).
-286 versionierte Dateien in Tabu-Pfaden wurden nur gezählt, nicht geöffnet. Historie, gesperrte Bereiche,
-Bildinhalt und vollständige Binärmetadaten sind ausdrücklich keine geprüfte Freigabe.
-Keine persönlichen Werte im Bericht; bestehende Inhalte unverändert. In TASKS.md ausschließlich OS.1 abgehakt.
+## Diese Runde: OS.3 abgeschlossen
 
-Die Eigentümerentscheidung zu Kontovorgabe, persönlichen Wertungen und Namen ist in `handoff/lanes/os.json`
-als Frage vorgemerkt. Sie blockiert OS.2 nicht. Öffentliche Projektadressen und Herkunftsnachweise werden im Bericht
-von privaten Angaben unterschieden. Änderungen an Shared Files sind in dieser Runde nicht nötig.
+- `docs/architektur.md`: alle 25 JavaScript-Dateien der Wurzel mit Aufgabe, vollständigen Exportnamen und Speicherverhalten dokumentiert.
+- Ablaufdiagramm, Speicherübersicht und Grenzen des Fortschrittsexports ergänzt. Übergebener Lernstand, flüchtiger Zustand und eigener dauerhafter Speicher sind unterschieden.
+- `kompetenz.js` als noch nicht in `app.js` importiertes Modul beschrieben; der Verweis im Modulkopf auf die hier fehlende `docs/kompetenz.md` ist als solcher genannt.
+- Nur das eigene Häkchen OS.3 in `TASKS.md` gesetzt. Keine Laufzeitdatei geändert; kein Wiring erforderlich.
 
 ## Prüfung
 
-- `node --test tests/*.test.mjs`: 255 bestanden, 0 fehlgeschlagen, 0 übersprungen (rund 29 Sekunden).
-- `node tools/check.mjs`: Exit 0, 144 Lektionen, 16 bestehende Hinweise; keine Lektionsdaten geändert.
-- Dokumentprüfung: Inventar entspricht allen zugänglichen versionierten Dateien, Zählung 477 = 181 + 10 + 286,
-  referenzierte Zeilen existieren, keine Namens-/Kontaktwerte übernommen, nur erlaubtes Häkchen geändert.
+- `node --test tests/*.test.mjs`: Exit 0, 272 Tests, 270 bestanden, 2 übersprungen (Stockfish-Engine-Helfertests; npm-Paket fehlt).
+- Die Engine-Suche wurde per Umgebungsvariable `STOCKFISH` auf `engine/stockfish-19-lite-single.js` im Worktree begrenzt, damit das Gate keine tabuisierten Cache-Verzeichnisse untersucht. Das ersetzt keine Installation des npm-Pakets.
+- Erster Testlauf in der Sandbox: der Variantentest scheiterte am blockierten Node-Unterprozess (`spawnSync EPERM`). Wiederholung mit freigegebenem Prozessstart vollständig grün; kein Quelltextfix nötig.
+- `node tools/check.mjs`: Exit 0, 144 Lektionen, 16 bestehende Hinweise.
+- Dokumentationsprüfung: 25 Modulabschnitte, 306 Exporte über ungefährliche Modulimporte und die übrigen drei Module statisch abgeglichen; alle 30 lokalen Links vorhanden.
 - `git diff --check`: grün.
-
-Der erste Testlauf in der eingeschränkten Sandbox scheiterte in `tests/varianten.test.mjs`, weil dessen
-`spawnSync` mit `EPERM` blockiert wurde. Diagnose mit derselben temporären Testlektion bestätigte die Sperre.
-Der unveränderte vollständige Gate-Befehl lief danach mit erlaubten Kindprozessen erfolgreich.
-Keine Installation, kein Netz, keine GPU, kein Testserver, kein eigener Commit und kein Push.
-Gate-Protokolle liegen nur temporär unter `/tmp/os-unit.log` und `/tmp/os-check.log`.
+- Keine Installation, kein GPU-Lauf, kein Server, kein Netz und keine Live-Aufrufe. Tabu-Inhalte ungeöffnet.
 
 ## Übergabe
 
-`handoff/lanes/os.commit.json` nennt genau die vier zu commit­tenden Dateien und die Commit-Nachricht.
-`ready` bleibt bis zum Runner-Commit `null`: Der bisherige HEAD enthält diese Arbeit noch nicht.
-Der Runner setzt nach seinem Commit die tatsächliche übergabefähige SHA.
-
-## Runde OS.2 – Lizenzverzeichnis (27.12.2026)
-
-OS.2 abgeschlossen: `docs/lizenzen.md` erfasst Projektlizenz, Daten samt Ableitungen, Modelle, Bibliotheken,
-Herstellungswerkzeuge, Figuren, Symbole und Stimme. Jeder Eintrag nennt Repository-Nachweise und unterscheidet
-belegte Lizenztexte, bloße Lizenzangaben und offene Zuordnungen. 44 lokale Verweise einschließlich aller
-verwendeten Abschnittsanker geprüft. Keine externen Quellen abgerufen, keine neuen Tests für die reine Dokumentation.
-
-Besonders offen: Broadcast-Anteile in Mischdaten, PGN-Mentor-Meisterzählungen für Kapitel, FIDE-Rangliste,
-Tablebase-Antworten, genaue Modell-/Netzfassungen, Python-/Codec-Lizenzunterlagen sowie Stimmreferenzen und Clip-Rechte.
-Maia/Maia-2 und eine externe FSRS-Bibliothek sind als geplant und ungeklärt erfasst. Es wird keine neue Freigabe erklärt.
-
-Validierung im Worktree:
-
-- `node --test tests/*.test.mjs`: 255 bestanden, 0 fehlgeschlagen, 0 übersprungen (rund 30 Sekunden).
-- `node tools/check.mjs`: Exit 0, 144 Lektionen, 16 bestehende Hinweise; keine Lektionsdaten geändert.
-- Lokale Markdown-Verweise und Abschnittsanker vorhanden; nur das OS.2-Häkchen in TASKS.md geändert.
-
-Der erste Testlauf in der eingeschränkten Sandbox scheiterte bei `tests/engine.test.mjs` und
-`tests/varianten.test.mjs`; derselbe vollständige Testbefehl lief danach mit erlaubten Kindprozessen grün.
-Um den automatischen Cache-Zugriff von `tools/engine.mjs` zu vermeiden, war `STOCKFISH` auf einen temporären
-Launcher unter `/tmp/os-gate-engine/stockfish` gesetzt. Dieser startet eine unveränderte Kopie der versionierten
-Lite-JS/WASM-Engine (JS als `.cjs`) unter `/tmp`. Alle Engine-Tests liefen mit, ohne Installation, Netz oder GPU.
-Protokolle: `/tmp/os-unit-childprocess.log`, `/tmp/os-unit.log`, `/tmp/os-check.log` (nicht im Commit).
-
-Antwortdatei `/mnt/c/ai/Schachcoach/handoff/answers/os.md` war weiterhin nicht vorhanden.
-OS-q1 aus der Datenschutzrunde bleibt offen und blockiert die nächste Scheibe nicht.
-Keine Shared Files geändert außer dem erlaubten Häkchen; kein Wiring nötig.
-Commit wird vom Runner über `handoff/lanes/os.commit.json` erzeugt. Bis dahin bleibt `ready` null.
+Der Runner erhält `handoff/lanes/os.commit.json`; kein eigener Commit.
+`ready` bleibt bis zum Runner-Commit `null`. Die Commit-SHA kann erst danach eingetragen werden.
+Die offene Datenschutzentscheidung OS-q1 bleibt im Beiblatt und blockiert OS.4 nicht.
+Eine Antwortdatei im Haupt-Checkout lag bei Rundenbeginn nicht vor.
 
 ## Nächster Schritt
 
-OS.3: `docs/architektur.md` erstellen. Zuerst Beiblatt und nur diesen nächsten Schritt lesen, dann Abschnitt OS
-und die möglicherweise vorhandene Antwortdatei `/mnt/c/ai/Schachcoach/handoff/answers/os.md`.
-Jedes JavaScript-Modul der Wurzel mit Aufgabe, Exporten und Speicher dokumentieren; nur nötige Dateien lesen.
-Shared Files ausschließlich lesen, Tabu-Pfade ungeöffnet lassen. Genau OS.3 bearbeiten, beide Gate-Befehle
-im Worktree ausführen, OS.3-Häkchen setzen und Status/Beiblatt/Commit-Auftrag aktualisieren.
+OS.4: CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md und lessons/VORLAGE.md für Lektion und Aufgabe erstellen. Zuerst Beiblatt, im Status nur Nächster Schritt, Abschnitt OS und gegebenenfalls /mnt/c/ai/Schachcoach/handoff/answers/os.md lesen. Nur diese Scheibe; Shared Files außer eigenem TASKS-Häkchen nicht ändern, Tabu-Pfade nicht öffnen, kein Netz. Danach beide vorgeschriebenen Gates, OS.4 abhaken und Status/Beiblatt/Commit-Auftrag aktualisieren.

@@ -1,7 +1,7 @@
 {
   "lane": "os",
   "ready": null,
-  "ready_base": "0373f553590b7cdd6941a0a22663c17d9c1520d0",
+  "ready_base": "e9f2cf7dd5ed203d15ec08abe9e26222f472b2b3",
   "done": false,
   "waits_on": [],
   "wiring": [],
@@ -12,10 +12,10 @@
       "since": "2026-12-27"
     }
   ],
-  "next": "OS.3: docs/architektur.md für jedes JavaScript-Modul der Wurzel mit Aufgabe, Exporten und Speicher erstellen. Vorher Antworten lesen, sofern vorhanden. Shared Files nur lesen, Tabu-Pfade nicht öffnen. Genau diese Scheibe; danach node --test tests/*.test.mjs und node tools/check.mjs, OS.3 abhaken, Status/Beiblatt/Commit-Auftrag aktualisieren. OS.2 samt 44 lokalen Nachweislinks fertig: 255 Tests bestanden, check Exit 0 mit 16 bestehenden Hinweisen; Einzelheiten lanes/status/os.md. ready erst nach Runner-Commit auf dessen SHA setzen.",
+  "next": "OS.4: CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md und lessons/VORLAGE.md für Lektion und Aufgabe erstellen. Zuerst Beiblatt, im Status nur Nächster Schritt, Abschnitt OS und gegebenenfalls /mnt/c/ai/Schachcoach/handoff/answers/os.md lesen. Nur diese Scheibe; Shared Files außer eigenem TASKS-Häkchen nicht ändern, Tabu-Pfade nicht öffnen, kein Netz. Danach beide vorgeschriebenen Gates, OS.4 abhaken und Status/Beiblatt/Commit-Auftrag aktualisieren.",
   "round": {
     "turns": 1,
-    "minutes": 14,
+    "minutes": 15,
     "account": "x2"
   }
 }
