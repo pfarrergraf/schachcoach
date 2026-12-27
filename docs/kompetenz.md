@@ -125,6 +125,10 @@ Aktion je Form (`AKTION`): A `fehler`, B `antwort`, C `urteil`, D `kontrast`, E 
 
 - Regeln in der Reihenfolge der Tabelle (PLAN.md, Abschnitt 4): `zeitnot`, `vorschnell`, `gier`, `nicht_gesehen`,
   `nicht_gesucht`, `verwertet_nicht`, `plan_fehlt`. `ur` ist die erste passende.
+- Fehlerarten je Regel (`GIER`, `SIEHT`, `SUCHT` in `diagnose.js`): `gier` bei `einsteller`, `aufgemacht`, `matt`,
+  wenn der eigene Zug schlägt (`x` in `san`); `nicht_gesehen` bei `einsteller`, `drohung`, `aufgemacht`, `matt`
+  (Drohung oder Schlagzug des Gegners); `nicht_gesucht` bei `chance`, `geschenk` (eigene Möglichkeit);
+  `verwertet_nicht` aus Gewinnstellung (`K.VORTEIL_CP`) unter `K.VERWERTET_UNTER_CP`; `plan_fehlt` bei `stellung`.
 - Strenge Lesart: Lässt sich die Zeit nicht entscheiden (keine Partie, keine Uhr, keine Grundzeit, keine Zugzeit),
   lautet `ur` `unbekannt`, auch wenn eine spätere Regel passt. Sonst lieferte weniger Wissen eine andere bestimmte
   Ursache. Die passenden Regeln stehen trotzdem unter `hypothesen`.

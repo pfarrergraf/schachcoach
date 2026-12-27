@@ -76,8 +76,13 @@
   - Bei `uebung_sitzt`/`hinweis` mehr B+E bei jedem Budget, bei 5 Minuten B statt A. Ohne Kur und ohne Daten `[]`;
     mit `daten` kommen neue Kandidaten aus `rang().neu` (Status `null`, normale Mischung).
   - `kur()` liest den gespeicherten Status: TE.5 ruft vorher `aktualisiere()`.
+- KM.6 erledigt: `docs/kompetenz.md` mit Formaten (sc-kompetenz v1 samt `ziehung`, Prüfeintrag, Paarformat,
+  Antwortformat als Vorschlag für TE.1, Planschritt), Regeln, jeder Konstante aus `K`, `R`, `EMPF` mit Wert und
+  Begründung, Fehlerarten je Diagnoseregel, 14 Einhängepunkten für TE und der Tabelle „Nötige Änderungen an
+  gemeinsamen Dateien“. `tests/kompetenz-doku.test.mjs` hält Doku und Code gleich (Werte, `MISCHUNG`, `AKTION`, Tabelle).
 
 ## Nächster Schritt
-KM.6 `docs/kompetenz.md`: Formate mit Version (sc-kompetenz v1 samt `ziehung`, Prüfeintrag, Paarformat, Antwortformat,
-Schrittformat aus KM.5), Regeln, jede Konstante aus `K`, `R` und `EMPF` mit Begründung, Liste der Einhängepunkte für TE
-(Notizen dazu im Beiblatt unter `next`).
+Spur fertig (`done: true`). Übergabe an TE: Einhängepunkte und nötige Änderungen an gemeinsamen Dateien stehen in
+`docs/kompetenz.md`, Abschnitt „Einhängepunkte für TE“ (Wiring macht TE, nicht der Integrator).
+Offen bei PW: Das Paarformat für `pruef.json` (`[id, partie, fen, zug, urteil 'sicher'|'fehler', strafe SAN]`) ist nur
+hier festgelegt; PW.3 sollte es übernehmen oder `paar()` in `transfer.js` anpassen.
