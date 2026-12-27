@@ -1,9 +1,11 @@
 {
   "lane": "os",
   "ready": null,
-  "ready_base": "e9f2cf7dd5ed203d15ec08abe9e26222f472b2b3",
+  "ready_base": "e44a41c4537187ad54fd313c59baedb80753659e",
   "done": false,
-  "waits_on": [],
+  "waits_on": [
+    "Integrator: Bestehende 16 check-Hinweise prüfen; darunter Hinweise ohne gambit:true (z. B. london-main, ok Qxh7+). Die strengere Hinweisregel ist im Ausgangsstand nicht erfüllt. Außerhalb der OS-Dateigrenzen; OS.5 kann weiterlaufen."
+  ],
   "wiring": [],
   "questions": [
     {
@@ -12,10 +14,10 @@
       "since": "2026-12-27"
     }
   ],
-  "next": "OS.4: CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md und lessons/VORLAGE.md für Lektion und Aufgabe erstellen. Zuerst Beiblatt, im Status nur Nächster Schritt, Abschnitt OS und gegebenenfalls /mnt/c/ai/Schachcoach/handoff/answers/os.md lesen. Nur diese Scheibe; Shared Files außer eigenem TASKS-Häkchen nicht ändern, Tabu-Pfade nicht öffnen, kein Netz. Danach beide vorgeschriebenen Gates, OS.4 abhaken und Status/Beiblatt/Commit-Auftrag aktualisieren.",
+  "next": "OS.5: Entwürfe für Issue-Vorlagen, PR-Vorlage und CI unter docs/vision-2500/github/ erstellen, nichts unter .github/. CI mit Pfadfilter, Abbruch älterer Läufe, Cache und kurzer Artefakt-Aufbewahrung; npm test und npm run check. Zuerst Beiblatt, im Status nur Nächster Schritt, Abschnitt OS und gegebenenfalls /mnt/c/ai/Schachcoach/handoff/answers/os.md lesen. Nur diese Scheibe, kein Netz und keine Tabu-Pfade. Nach beiden vorgeschriebenen Gates nur OS.5 abhaken und Status/Beiblatt/Commit-Auftrag aktualisieren. Bei spawnSync EPERM das Test-Gate mit freigegebenem Unterprozesszugriff wiederholen. Bestehende nicht als Gambit markierte check-Hinweise bleiben beim Integrator; OS.5 ist dadurch nicht blockiert.",
   "round": {
     "turns": 1,
-    "minutes": 15,
+    "minutes": 12,
     "account": "x2"
   }
 }
