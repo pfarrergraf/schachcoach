@@ -189,3 +189,6 @@ dialog.sh .sheet{max-height:88dvh;overflow:auto;overscroll-behavior:contain;padd
 /* Kleines Handy: weniger Brett, damit der Einleitungstext Platz hat */
 @media(max-height:640px) and (orientation:portrait){#board{width:calc(min(100vw,max(240px,50dvh)) - var(--wb))}#talk p.now{font-size:16px;line-height:1.38}#task{font-size:16px}}
 #talk>.sum:first-child,#stage.fin #talk>.bm:first-child{margin-top:0}
+/* Kapitel: Stationen und Fallen-Übersicht */
+.kst{background:var(--card);border:0;border-radius:12px;margin-top:10px}.kst summary .tx b{display:block;font-weight:600;font-size:17px}.kst summary small{display:block;color:var(--sec);font-size:14px}.kst summary em{font-style:normal;font-size:13px;color:var(--sec);white-space:nowrap}.kst>.list{margin:0 -16px;border-top:.5px solid var(--sep);border-radius:0 0 12px 12px}
+.kft table{width:100%;border-collapse:collapse;font-size:15px}.kft th{text-align:left;font-weight:400;padding:9px 8px 9px 0}.kft thead th{color:var(--sec);font-size:13px;padding-top:0}.kft td{padding:9px 0;color:var(--sec);width:62px}.kft tbody tr{border-top:.5px solid var(--sep)}.kft .k2{color:var(--green-tx);font-weight:600}.kft .k1{color:inherit}

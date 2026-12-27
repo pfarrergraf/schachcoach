@@ -27,6 +27,10 @@ Daten und Abspieler in einer Datei. Kapitel je Folge: Plan, was der Gegner denkt
 - **Videos:** 100 Drehbücher in zwei „Büchern“: `tools/filme-london.mjs` (52) und `tools/filme-caro.mjs` (48). `tools/filme.mjs` baut sie aus Folgen, Lektionsrunden, Lichess-Aufgaben (`filme-aufgaben.json`, CC0) und Meisterpartien; Zugzeichen entstehen aus `filme-wert.json`, nie von Hand. `node tools/filme.mjs [id]` druckt ein Drehbuch. Test: `tests/filme.test.mjs` (bewertete Stellungen, Zeichen, Länge unter drei Minuten).
   `node tools/film.mjs [id]` macht daraus MP4 in 1080×1920 mit Stimme (`.cache/film/`, nicht im Repo; fertige werden übersprungen, außer sie sind genannt), `node tools/film-liste.mjs` Titel, Beschreibung und Reihenfolge. Sätze, die nur in Videos vorkommen, liegen in `.cache/tts-serie/b/m4a` und nie im öffentlichen `audio/`. Hochladen nur mit Benjamins Wort.
 
+## Kapitel (`kapitel.js`, `kapitel/<id>.js|json`)
+
+Eine Variante in voller Tiefe: zuschauen, Fallen erkennen, mit beiden Farben gegen den Coach spielen, Hauptwege, Vorausschauen, Prüfstellungen gegen Stockfish, Musterpartien. Erstes Kapitel: `vorstoss`. Aufbau, Prüfregeln und Anleitung für weitere Kapitel: [docs/kapitel.md](docs/kapitel.md). Test: `tests/kapitel.test.mjs`.
+
 ## Format einer Lektion
 
 ```js

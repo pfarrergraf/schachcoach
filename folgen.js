@@ -207,7 +207,7 @@ export async function zeige(ctx,F,warte=ms=>new Promise(r=>setTimeout(r,ms))){co
  while(i<P.length){alive();const b=P[i],n=i;B.set(b.fen,{side:F.side,last:b.last});if(b.zug)tick();if(b.a.length)B.arrows(b.a);if(b.m)B.badge(b.last.to,b.m,FARBE[b.m]);ctx.wert?.(b.fen);bar((i+1)/P.length);line(b.k,null);
   if(b.text){talk.replaceChildren();if(b.m)say(`${de(b.zug.san)}${b.m}`,FARBE[b.m],null);say(b.text)}
   // Stumm geschaltet oder Clip fehlt: Zeit zum Lesen statt Zeit zum Hören
-  const t0=Date.now(),lesen=b.text.length*62,ruhe=async()=>{await quiet();const d=Date.now()-t0;if(d<b.text.length*25)await warte(Math.max(1800,lesen)-d);await warte(b.text.includes('Halt kurz an')?3500:1000)};
+  const t0=Date.now(),lesen=b.text.length*62,ruhe=async()=>{await quiet();const d=Date.now()-t0;if(d<b.text.length*25)await warte(Math.max(1800,lesen)-d);await warte(b.frage||b.text.includes('Halt kurz an')?3500:1000)};
   let w=await Promise.race([new Promise(r=>weck=r),b.text?ruhe():warte(1300)]);alive();
   while(w!='sprung'&&aus){w=await new Promise(r=>weck=r);alive()}
   if(w!='sprung'&&i==n)i++}
