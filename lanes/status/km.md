@@ -20,7 +20,14 @@
     `zn` (eigene Züge) und `ungenau` je Partie.
   - Eingabeformat der Antworten (`{t,id,y,o,h?,kp?,th?,art?}`) ist ein Vorschlag für TE.1; landet in KM.6 in `docs/kompetenz.md`.
 
+- KM.2 erledigt: `binomOben(k,n,p)` (obere Binomialsumme in Logarithmen, kein Unterlauf bis k = 1000) und
+  `vergleich(vorher,nachher)` mit `{fehler,zuege}` → `{p, belegt, vorher, nachher, richtung}`; Schwelle `K.BELEGT_P = 0,10`.
+  Tests (4 neue, zusammen 21): fünf von Hand gerechnete Fälle (1/8, 1/16, 79/4096, 3·¾⁸, 7/64 knapp über der Schwelle),
+  Anstieg/Gleichstand/fehlende Daten nie belegt, 40 Ausgangspartien plus eine Partie mit 5 (oder 0) Fehlern nicht belegt.
+  Simulation (mulberry32, Startwert 20261227, je 1.000 Läufe, 40 Partien × 40 Züge, Quote 2 je 100): gleich 8,5 %,
+  schwankend (je Partie 1–3 je 100) 8,3 %, schlechter 0 %, besser (halbe Quote) 85 % „belegt“.
+  Der Statusteil der Abnahme („Status bleibt `training`“) wird in KM.4 mit `transfer.js` noch einmal über den Status belegt.
+
 ## Nächster Schritt
-KM.2: bedingter Binomialtest (einseitig, ≤ 10 %) für zwei Zählungen (Fehler/Züge vorher und nachher) in `kompetenz.js`,
-Test gegen fünf von Hand gerechnete Fälle; Simulation von vier Lernertypen mit festem Startwert (gleiche wahre Quote:
-höchstens 12 % „belegt“). Die Statusregel (KM.4) folgt danach.
+KM.3 `diagnose.js`: Ursachen nach Tabelle (PLAN.md, Abschnitt 4) mit der Partie als Kontext, `unbekannt` ohne Daten,
+Selbstauskunft hat Vorrang, Zählung der Ursachen; Tests in `tests/diagnose.test.mjs`.

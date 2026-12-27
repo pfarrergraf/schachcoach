@@ -16,7 +16,8 @@ export const K={
  ZEITNOT_S:30,            // Restzeit unter 30 s: Zeitnot (wie meine.js)
  HASTIG_S:5,              // Zugzeit bis 5 s bei Restzeit ab 60 s: hastig (wie meine.js)
  HASTIG_REST_S:60,
- UEBBAR_UNBEKANNT:.5      // Gewicht eines Fehlers ohne Ursache (oder `unbekannt`) im Anteil übbarer Ursachen; jede Ursache der Liste gilt als übbar
+ UEBBAR_UNBEKANNT:.5,     // Gewicht eines Fehlers ohne Ursache (oder `unbekannt`) im Anteil übbarer Ursachen; jede Ursache der Liste gilt als übbar
+ BELEGT_P:.10             // Rückgang gilt als belegt bis 10 % Irrtumswahrscheinlichkeit (einseitig): 1 von 10 Kuren darf zu Unrecht `behoben` heißen
 };
 
 // Zehn Kompetenzen, Reihenfolge wie im Plan. `voraus`: setzt voraus.
@@ -109,6 +110,18 @@ export function partie(partien=[],fehler=[]){const G=new Map;for(const g of part
 export function pruefung(pruefungen=[]){const o={};for(const id of IDS)o[id]={n:0,bestanden:0,liste:[],letzte:null};
  for(const p of [...pruefungen].sort((a,b)=>a.t-b.t)){const x=o[p.komp];if(!x)continue;x.liste.push({t:p.t,klassen:p.klassen,bestanden:!!p.bestanden});x.n++;if(p.bestanden)x.bestanden++;x.letzte=x.liste.at(-1)}
  return o}
+
+// ---------- Vergleich zweier Zählungen (bedingter Binomialtest, einseitig)
+// Ob die Fehlerquote nach Kurbeginn unter dem Ausgangswert liegt. Bei gleicher wahrer Quote verteilen sich die k = k_vorher + k_nachher
+// Fehler binomial auf die beiden Zeiträume, mit p = z_vorher / (z_vorher + z_nachher) für „vorher“. Ein Rückgang ist belegt, wenn
+// P(X ≥ k_vorher) höchstens K.BELEGT_P ist. Eingaben: {fehler, zuege}. Ohne Fehler oder ohne Züge auf einer Seite: p = 1.
+export function binomOben(k,n,p){if(k<=0)return 1;if(k>n||p<=0)return 0;if(p>=1)return 1;
+ const lp=Math.log(p),lq=Math.log1p(-p);let l=0;for(let i=1;i<=k;i++)l+=Math.log((n-k+i)/i);l+=k*lp+(n-k)*lq;   // log P(X = k)
+ const t=[l];for(let i=k;i<n;i++){l+=Math.log((n-i)/(i+1))+lp-lq;t.push(l)}const m=Math.max(...t);
+ return Math.min(1,Math.exp(m)*t.reduce((s,x)=>s+Math.exp(x-m),0))}
+export function vergleich(vorher,nachher){const kv=vorher?.fehler|0,kn=nachher?.fehler|0,zv=vorher?.zuege||0,zn=nachher?.zuege||0;
+ const qv=zv?r3(100*kv/zv):null,qn=zn?r3(100*kn/zn):null,p=zv&&zn&&kv+kn?binomOben(kv,kv+kn,zv/(zv+zn)):1;
+ return{p:Math.round(p*1e4)/1e4,belegt:p<=K.BELEGT_P,vorher:qv,nachher:qn,richtung:qv==null||qn==null?null:qn<qv?'weniger':qn>qv?'mehr':'gleich'}}
 
 // ---------- Gespeichertes Modell (sc-kompetenz, Version 1)
 // kuren: {komp: {start (ms), sp (Bedenkzeitklasse), basis:{fehler, zuege, partien}, status}}; pruef: Prüfungen; gezogen: Kennungen gezogener Prüfpaare.

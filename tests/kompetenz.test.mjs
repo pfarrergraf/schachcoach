@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
 import {ART} from '../muster.js';
 import {K,V,IDS,KOMPETENZEN,ART_KOMPETENZ,KARTE_KOMPETENZ,KARTE_OHNE,THEMA_KOMPETENZ,THEMEN_OHNE,kompetenzAufgabe,kompetenzKarte,kompetenzenFehler,
- wilson,eigeneZuege,uebung,partie,pruefung,neuesModell,ladeModell,stand,rang} from '../kompetenz.js';
+ wilson,eigeneZuege,uebung,partie,pruefung,neuesModell,ladeModell,stand,rang,binomOben,vergleich} from '../kompetenz.js';
 
 const T=Date.UTC(2026,11,27,12),D=864e5;
 // Partie mit n eigenen Zügen (Weiß), Fehlereinträge dazu
@@ -130,3 +130,45 @@ test('Höchstens zwei Kuren',()=>{const d=profil((i,id)=>['einsteller','drohung'
 
 test('Kein Zugriff auf DOM oder Speicher im Modul',()=>{const s=readFileSync(new URL('../kompetenz.js',import.meta.url),'utf8');
  for(const w of ['document','window','localStorage','indexedDB','Math.random'])assert.ok(!s.includes(w),w);assert.ok(!/^import /m.test(s),'keine Abhängigkeiten')});
+
+// ---------- KM.2: Vergleich zweier Zählungen
+const nahe=(a,b,e=1e-9)=>assert.ok(Math.abs(a-b)<e,a+' ≠ '+b);
+test('Bedingter Binomialtest: fünf von Hand gerechnete Fälle',()=>{
+ // 3 Fehler vorher, 0 nachher, gleich viele Züge: P(X≥3 | 3, ½) = 1/8
+ let v=vergleich({fehler:3,zuege:100},{fehler:0,zuege:100});nahe(binomOben(3,3,.5),1/8);assert.equal(v.belegt,false);assert.equal(v.richtung,'weniger');
+ // 4 zu 0: 1/16 = 6,25 % → belegt
+ v=vergleich({fehler:4,zuege:100},{fehler:0,zuege:100});nahe(v.p,.0625,1e-4);assert.equal(v.belegt,true);
+ // 10 zu 2 bei je 1000 Zügen: (C(12,10)+C(12,11)+C(12,12))/2^12 = 79/4096
+ nahe(binomOben(10,12,.5),79/4096);assert.equal(vergleich({fehler:10,zuege:1000},{fehler:2,zuege:1000}).belegt,true);
+ // ungleiche Zugzahlen, 300 zu 100: p = ¾; 8 zu 1 → P(X≥8 | 9, ¾) = 9·¾⁸·¼ + ¾⁹ = 3·¾⁸ ≈ 30 %
+ nahe(binomOben(8,9,.75),3*.75**8);v=vergleich({fehler:8,zuege:300},{fehler:1,zuege:100});assert.equal(v.belegt,false);
+ // knapp über der Schwelle: 5 zu 1 bei gleichen Zügen → (C(6,5)+C(6,6))/64 = 7/64 ≈ 10,9 %
+ nahe(binomOben(5,6,.5),7/64);v=vergleich({fehler:5,zuege:200},{fehler:1,zuege:200});assert.ok(v.p>K.BELEGT_P);assert.equal(v.belegt,false)});
+
+test('Vergleich: Anstieg, Gleichstand und fehlende Daten sind nie belegt',()=>{
+ let v=vergleich({fehler:2,zuege:100},{fehler:2,zuege:100});nahe(v.p,11/16,1e-4);assert.equal(v.richtung,'gleich');assert.equal(v.belegt,false);
+ v=vergleich({fehler:1,zuege:1000},{fehler:20,zuege:1000});assert.equal(v.richtung,'mehr');assert.ok(v.p>.99);assert.equal(v.belegt,false);
+ for(const [a,b] of [[{fehler:0,zuege:1500},{fehler:0,zuege:800}],[{fehler:30,zuege:1500},{fehler:0,zuege:0}],[{fehler:0,zuege:0},{fehler:3,zuege:100}],[null,undefined]]){
+  v=vergleich(a,b);assert.equal(v.p,1);assert.equal(v.belegt,false)}
+ assert.equal(vergleich({fehler:30,zuege:1500},{fehler:0,zuege:0}).richtung,null);
+ assert.equal(binomOben(0,10,.3),1);assert.equal(binomOben(11,10,.3),0);
+ // große Zählungen ohne Unterlauf: k = 1000, p = ½, X ≥ 500 → etwas über ½
+ const g=binomOben(500,1000,.5);assert.ok(g>.5&&g<.52,String(g))});
+
+test('40 Ausgangspartien und eine Partie mit 5 Fehlern: kein belegter Unterschied',()=>{
+ const basis={fehler:32,zuege:40*40};   // 2 Fehler je 100 Züge
+ for(const k of [5,0]){const v=vergleich(basis,{fehler:k,zuege:40});assert.equal(v.belegt,false,'eine Partie mit '+k+' Fehlern');assert.ok(v.p>.4)}});
+
+// Simulation: 40 Partien zu 40 eigenen Zügen vor und nach Kurbeginn, wahre Quote vorher 2 je 100 Züge.
+// Zufall nur mit festem Startwert (mulberry32).
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const R=.02,ZUEGE=40,PARTIEN=40,LAEUFE=1000;
+const zaehle=(rng,quote)=>{let k=0;for(let g=0;g<PARTIEN;g++){const r=quote(rng);for(let i=0;i<ZUEGE;i++)if(rng()<r)k++}return{fehler:k,zuege:PARTIEN*ZUEGE}};
+const TYPEN={gleich:()=>R,besser:()=>R/2,schlechter:()=>R*1.5,schwankend:rng=>R*(.5+rng())};   // schwankend: je Partie zwischen 1 und 3 je 100, im Mittel gleich
+const anteilBelegt=(typ,start)=>{const rng=mulberry(start);let b=0;for(let i=0;i<LAEUFE;i++)if(vergleich(zaehle(rng,()=>R),zaehle(rng,TYPEN[typ])).belegt)b++;return b/LAEUFE};
+
+test('Simulation von vier Lernertypen mit festem Startwert',()=>{const a=Object.fromEntries(Object.keys(TYPEN).map(t=>[t,anteilBelegt(t,20261227)]));
+ assert.ok(a.gleich<=.12,'gleich: '+a.gleich);assert.ok(a.schwankend<=.12,'schwankend: '+a.schwankend);   // gleiche wahre Quote
+ assert.ok(a.schlechter<=.01,'schlechter: '+a.schlechter);
+ assert.ok(a.besser>=.7,'besser: '+a.besser);   // halbierte Quote wird nach 40 Partien meist erkannt
+ assert.equal(anteilBelegt('gleich',20261227),a.gleich)});   // gleicher Startwert, gleiches Ergebnis
