@@ -4,7 +4,7 @@
   "ready_base": null,
   "done": false,
   "waits_on": [
-    "Integrator: absoluten Pfad zu nativem Stockfish außerhalb der Tabu-Pfade bereitstellen; STOCKFISH ist nicht gesetzt und weder PATH noch /usr/games/stockfish, /usr/bin/stockfish, /usr/local/bin/stockfish, /opt/stockfish/stockfish oder /tmp/schachcoach-pw/stockfish liefern eine ausführbare Engine. Antwortdatei /mnt/c/ai/Schachcoach/handoff/answers/pw.md fehlt weiterhin (27.12.2026, 23:43 MEZ). PW.1/PW.2 und PW.3 brauchen echte Enginebelege; PW.4 braucht PW.3."
+    "Integrator: absoluten Pfad zu nativem Stockfish außerhalb der Tabu-Pfade bereitstellen; STOCKFISH ist nicht gesetzt und weder PATH noch /usr/games/stockfish, /usr/bin/stockfish, /usr/local/bin/stockfish, /opt/stockfish/stockfish oder /tmp/schachcoach-pw/stockfish liefern eine ausführbare Engine. Antwortdatei /mnt/c/ai/Schachcoach/handoff/answers/pw.md fehlt weiterhin (27.12.2026, 23:54 MEZ). PW.1/PW.2 und PW.3 brauchen echte Enginebelege; PW.4 braucht PW.3."
   ],
   "wiring": [],
   "questions": [],
