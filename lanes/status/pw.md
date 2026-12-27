@@ -27,6 +27,13 @@ beide Punkte gehen gemäß TASKS.md zusammen nach main. Noch kein Häkchen setze
 
 ## Blocker
 
+Erneut geprüft am 27.12.2026 (Konto x2): Die Antwortdatei
+`/mnt/c/ai/Schachcoach/handoff/answers/pw.md` fehlt weiterhin. `STOCKFISH` ist nicht gesetzt,
+`command -v stockfish` liefert keinen Treffer. Auch `/opt/stockfish/stockfish` fehlt.
+Kein Tabu-Pfad wurde dafür gelesen. PW.3 braucht ebenfalls echte Tiefe-20-Belege; PW.4 braucht die
+getrennten Datensätze aus PW.3. Deshalb kann aktuell kein weiterer offener Punkt vollständig abgeschlossen
+werden. Keine Häkchen, keine Bereitmeldung, keine Änderung an Werkzeugen oder Lektionsdaten.
+
 `STOCKFISH` ist nicht gesetzt. `stockfish` ist nicht im PATH; `/usr/games/stockfish`, `/usr/bin/stockfish` und
 `/usr/local/bin/stockfish` fehlen. Die automatische Suche des bestehenden Engine-Helfers würde `.cache/` lesen;
 das ist ausdrücklich verboten. Native Downloads sind nach der Netzregel für PW nicht erlaubt. Benötigt wird
@@ -36,6 +43,16 @@ Beiblatt, Statusbericht und Antwortdatei waren beim Start noch nicht vorhanden; 
 `handoff/lanes/BEISPIEL.json`. Plan: `docs/vision-2500/PLAN.md`, Abschnitte 5 und 6.
 
 ## Prüfung
+
+Aktuelle Wiederholung am 27.12.2026 (ohne Codeänderungen):
+
+- `node --test tests/*.test.mjs`: Exit 1; 24 Dateisuiten bestanden, eine fehlgeschlagen
+  (`tests/varianten.test.mjs`, insgesamt 25 Dateisuiten; rund 30 Sekunden).
+- Einzeldiagnose `node tests/varianten.test.mjs`: derselbe Unterprozess-Test scheitert erneut.
+  `r.stdout` ist leer, erwartet wird `/v falle kostet nur/` (Zeile 48). Fünf andere Einzeltests bestehen.
+  Die aktuelle Ausgabe belegt keinen EPERM-Fehler; die unten genannte EPERM-Diagnose stammt aus der Vorrunde.
+- `node tools/check.mjs`: Exit 0, 144 Lektionen, 16 bestehende Hinweise.
+- `git diff --check`: grün. Keine Bereitschaft, solange Enginebelege fehlen und das volle Gate nicht grün ist.
 
 Die sieben neuen Tests laufen lokal ohne Engine. Vollständiges Spur-Gate am 27.12.2026:
 
