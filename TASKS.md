@@ -213,7 +213,7 @@ Pfadfilter, Abbruch älterer Läufe, Cache und kurze Aufbewahrung von Artefakten
 **Fertig heißt:** `npm test` und `npm run check` grün; die fünf Abnahmen aus PLAN.md belegt; alle Texte deutsch und in
 Klartext.
 
-- [ ] OS.1 Fundliste zum Datenschutz über alle versionierten Dateien, je Fund ein Vorschlag (stehen lassen, neutral fassen, entfernen)
+- [x] OS.1 Fundliste zum Datenschutz über alle versionierten Dateien, je Fund ein Vorschlag (stehen lassen, neutral fassen, entfernen)
 - [ ] OS.2 Lizenzverzeichnis: Daten, Modelle, Bibliotheken, Figuren, Stimmen
 - [ ] OS.3 Architekturübersicht: jedes Modul der Wurzel mit Aufgabe, Exporten und Speicher
 - [ ] OS.4 `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, Vorlage für Lektion und Aufgabe

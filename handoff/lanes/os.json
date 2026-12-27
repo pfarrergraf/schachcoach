@@ -1,0 +1,21 @@
+{
+  "lane": "os",
+  "ready": null,
+  "ready_base": "96be219f9b5ff7848caacf0356f594f36cb9e409",
+  "done": false,
+  "waits_on": [],
+  "wiring": [],
+  "questions": [
+    {
+      "id": "os-q1",
+      "text": "Bitte die Maßnahmen in docs/vision-2500/datenschutz.md entscheiden: persönliche Kontovorgabe entfernen (OS-D01), individuelle Wertungen und Einschätzungen neutral fassen (OS-D02 bis OS-D04), Namensbezüge neutral fassen (OS-D05 bis OS-D08), technische Projektadressen stehen lassen (OS-D09). Die Entscheidung blockiert OS.2 nicht. Bereinigung bestehender Dateien ist nicht Teil dieser Runde.",
+      "since": "2026-12-27"
+    }
+  ],
+  "next": "OS.2: docs/lizenzen.md ausschließlich aus Repository-Nachweisen erstellen (Daten, Modelle, Bibliotheken, Figuren, Stimmen); Unklares offen markieren. Vorher Antworten lesen, sofern vorhanden. Tabu-Pfade nicht öffnen. Danach node --test tests/*.test.mjs und node tools/check.mjs, OS.2 abhaken, Status/Beiblatt/Commit-Auftrag aktualisieren. OS.1 ist fertig und Gate grün; ready erst nach Runner-Commit auf dessen SHA setzen.",
+  "round": {
+    "turns": 1,
+    "minutes": 15,
+    "account": "x2"
+  }
+}
