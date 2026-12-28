@@ -529,3 +529,29 @@ Oberfläche das Wichtige zuerst zeigt und den Rest hinter „Mehr“ legt.
 |---|---|---|
 | WL.4 | `widerlegung.js`: Begründung des richtigen Zugs mit den fünf Teilen und der Stufe | Tests: der Pflichtfall (gleich gute Züge, kein „gewinnt einen Bauern“), ein einziger Zug mit Folge, eine Stellung mit zwei verlockenden Schlagzügen; der Satz nennt immer den gespielten Zug |
 | BE.10 | Einbau: Nach einem richtigen Zug in Taktik, Zugkarte, eigenen Fehlern und Blickschule die Begründung zeigen; der alte Satz aus `gain` für einen anderen Zug entfällt | Test mit dem Pflichtfall: Text nennt Tf5+, die gleich guten Züge und keinen Bauerngewinn |
+
+### 15.2 Der Zug war vernünftig, aber es gab mehr (Eigentümer 28.12.2026, dritte Rückmeldung)
+
+Fehlerkarte, Weiß mit Mehrbauer, Dame und Turm gegen Dame und Turm. Der Lernende bot mit Dd4 den Damentausch an,
+aus gutem Grund: Mit Mehrbauer vereinfachen. Die App sagte nur „Dd4. Das reicht nicht. Darauf kommt: Dxd4 greift
+den Turm an.“ Der Tausch war aber gewollt. Unerklärt blieb, warum er hier zu wenig ist.
+
+Nachgerechnet (Tiefe 24, für beide möglichen Ausgangsfelder der Dame, c4 und g4, mit gleichem Ergebnis): Nach
+Dd4 Dxd4 Txd4 Tb6 bleibt ein Turmendspiel mit Mehrbauer, rund +1,7. Mit den Damen auf dem Brett steht Weiß auf
+Gewinn, rund +4 bis +5, weil b4 und d6 beide schwach sind und die schwarze Dame nicht beide decken kann. Der
+Partiezug Td5 verdarb alles wegen der Grundreihe (…Da1+). Der Gedanke des Lernenden war also richtig, die Antwort
+der App falsch im Ton und leer im Inhalt.
+
+Regeln:
+
+| Regel | Inhalt |
+|---|---|
+| Drei Urteile statt zwei | „Genau“ (höchstens 5 Punkte Gewinnaussicht hinter dem besten, wie bei den Folgen in AGENTS.md), „Geht, aber es gab mehr“ (der Zug hält mindestens die Hälfte des Vorteils und verliert nichts) und „Fehler“. „Das reicht nicht“ ohne Begründung gibt es nicht mehr |
+| Absicht anerkennen | Die App benennt, was der Zug will, aus festen Mustern: bietet Abtausch an, gewinnt einen Bauern, pariert die Drohung, entwickelt, sichert den König. Ist das Muster eine gültige Faustregel (mit Mehrbauer tauschen), sagt sie das |
+| Zwei Wege vergleichen | Dein Weg und der beste Weg je als Folge von bis zu sechs Halbzügen mit dem Ergebnis auf dem Brett; dazu der Unterschied in einem Satz aus festen Merkmalen: Material, schwache Bauern, die fallen; aktiver gegnerischer Turm; Grundreihe; Art des Endspiels (Turmendspiel mit einem Mehrbauern ist oft nicht zu gewinnen) |
+| Partiezug | Auf einer Fehlerkarte wird am Ende auch der Zug aus der Partie erklärt, als Widerlegung nach Abschnitt 15 |
+
+| Paket | Inhalt | Abnahme |
+|---|---|---|
+| WL.5 | `widerlegung.js`: Urteil in drei Stufen, Absicht des Zugs, Vergleich zweier Wege mit Merkmalen | Tests: der Fall oben in beiden Fassungen (Dame c4, Dame g4): Urteil „Geht, aber es gab mehr“, Absicht „bietet Damentausch an“, Unterschied nennt die schwachen Bauern b4 und d6 und das Turmendspiel; dazu je ein Fall „Genau“ und „Fehler“ |
+| BE.11 | Einbau des dreistufigen Urteils und des Vergleichs in Fehlerkarte, Taktik und Zugkarte; „Das reicht nicht“ entfällt | Test mit dem Fall oben: Text erkennt den Tausch an, zeigt beide Wege und erklärt am Ende Td5 |
