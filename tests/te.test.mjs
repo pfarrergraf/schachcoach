@@ -392,11 +392,16 @@ test('TE.8: Wiederholung zeigt nach richtiger und nach falscher Antwort Erkläru
   return {r:await f(k),log,txt:log.map(x=>x[0])}};
  let {r,log,txt}=await lauf('c3');assert.equal(r.ok,true);
  assert.ok(txt.includes(`c3. ${e.t}`),'Erklärung wie in der Lektion (gleicher Clip)');assert.ok(!txt.some(t=>/^\S+\. Richtig\.$/.test(t)),'„Richtig.“ allein gibt es nicht mehr');
- assert.ok(txt.includes(`Die Idee: ${L8().idea}`));assert.ok(txt.includes(`Als Nächstes: ${e.plan.map(deZ).join(', dann ')}.`));
+ assert.ok(txt.includes(`Die Idee: ${L8().idea}`));assert.ok(txt.includes(`Als Nächstes: ${e.plan.map(p=>p.replace(/^(\d+[.…])(.+)$/,(_,n,z)=>n+deZ(z))).join(', dann ')}.`));
  assert.ok(log.filter(x=>x[1]=='stat').every(x=>x[2]===null),'Idee und Plan bleiben stumm (keine neuen Clips)');
  const falsch=new Chess(k.fen).moves().find(s=>s!=k.soll&&!k.ok[s]&&!k.w[s]&&!(k.andere||[]).some(o=>o.soll==s));
  ({r,txt}=await lauf(falsch,'c3'));assert.equal(r.ok,false);assert.equal(r.fehl,1);
  const iF=txt.indexOf(`Die Idee der Lektion: ${L8().idea}`);assert.ok(iF>0,'nach dem falschen Zug kommt sofort die Idee');assert.ok(txt.indexOf(`c3. ${e.t}`)>iF,'Erklärung nach der Lösung');
- assert.ok(txt.includes(`Als Nächstes: ${e.plan.map(deZ).join(', dann ')}.`));assert.equal(txt.filter(t=>t.startsWith('Die Idee')).length,1,'Idee nur einmal');
+ assert.ok(txt.includes(`Als Nächstes: ${e.plan.map(p=>p.replace(/^(\d+[.…])(.+)$/,(_,n,z)=>n+deZ(z))).join(', dann ')}.`));assert.equal(txt.filter(t=>t.startsWith('Die Idee')).length,1,'Idee nur einmal');
  assert.doesNotMatch(a,/it\.typ=='zug'\|\|it\.typ=='sicher'\)\)\{await pause/,'Wiederholung springt nicht nach einer Sekunde weiter, die Erklärung bleibt stehen')});
 const L8=()=>LESSONS.find(l=>l.id=='ital-main');
+test('TE.8: Plan für Schwarz in deutscher Notation',async()=>{const a=datei('app.js'),code=a.slice(a.indexOf('async function zugKarte('),a.indexOf('\n// Sicher oder Falle?'));
+ const k=kat.nach.zug.find(k=>k.seite=='b'&&k.ziel[0].plan.length==2&&k.ziel[0].plan.some(s=>/^[NBRQ]|O-O/.test(s))),log=[];assert.ok(k,'schwarze Karte mit Figurenzug im Plan');
+ const f=new Function('B','pause','tick','ask','say','acts','input','alive','de','wrongShow','Chess','Ln','D','LESSONS','performance',code+'\nreturn zugKarte')(
+  {set(){},hint(){},arrows(){}},async()=>{},()=>{},()=>{},t=>log.push(t),()=>{},async()=>({m:new Chess(k.fen).move(k.soll)}),()=>{},deZ,async()=>{},Chess,Ln,{book:{}},LESSONS,performance);
+ await f(k);const p=log.find(t=>t.startsWith('Als Nächstes: '));assert.ok(p);assert.doesNotMatch(p.slice(14),/[NBRQ]|O-O/,p);assert.match(p,/^Als Nächstes: \d+…/,p)});

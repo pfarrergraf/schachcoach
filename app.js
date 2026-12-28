@@ -518,7 +518,7 @@ async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
  for(;;){acts([['Tipp',()=>{tipp=true;B.hint(new Chess(k.fen).move(k.soll).from)}]]);const{m}=await input(side);alive();acts([]);sek??=(performance.now()-t0)/1e3;
   const r=Ln.bewerte(k,m.san,{book:D.book});
   if(r.urteil=='richtig'||r.urteil=='ok'){ok??=true;ask('');if(r.urteil=='ok'){say(`${de(m.san)}. ${r.text||'Auch gut.'} Das Ziel hier: ${de(k.soll)}.`,'good');if(E?.t)say(`${de(k.soll)}. ${E.t}`)}else say(`${de(m.san)}. ${E?.t||'Richtig.'}`,'good');
-   if(E?.idee&&!idee)say(`Die Idee: ${E.idee}`,'stat',null);if(E?.plan.length)say(`Als Nächstes: ${E.plan.map(de).join(', dann ')}.`,'stat',null);if(E?.ende)say(E.ende,'stat',null);break}
+   if(E?.idee&&!idee)say(`Die Idee: ${E.idee}`,'stat',null);if(E?.plan.length)say(`Als Nächstes: ${E.plan.map(p=>p.replace(/^(\d+[.…])(.+)$/,(_,n,z)=>n+de(z))).join(', dann ')}.`,'stat',null);if(E?.ende)say(E.ende,'stat',null);break}
   if(r.urteil=='andereLinie'){ok??=true;schwer=true;say(`Das ist in einer anderen Lektion richtig. ${Ln.zielText(k)}`,'trap','Das ist in einer anderen Lektion richtig.');await choose([['Noch einmal',1,1]]);alive();B.set(k.fen,{side,last});continue}
   ok=false;falsch++;const ms=[];if(r.folge){const d=new Chess(m.after);for(const s of r.folge.split(' ').filter(Boolean)){try{ms.push(d.move(s))}catch{break}}}
   say(r.text||`${de(m.san)} ist es nicht.`,'trap',r.text||`${de(m.san)}. Das ist es nicht.`);await wrongShow(m,ms,{fen:k.fen,last});alive();
