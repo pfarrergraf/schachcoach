@@ -43,6 +43,7 @@ export const FEST={
  fehler:'{zug} ist ein Fehler. Richtig ist {best}.',
  autopilot:'Jetzt bist du in den Autopiloten gefallen.',
  autopilotWo:'Gegen {gegen} ist {zug} dein Zug, hier nicht.',
+ repertoire:'Dein Repertoire spielt hier {haupt}.',
  klein:'Stockfish zieht {best} vor, um {cp} Bauern; der Unterschied ist klein.',
  ohneGrund:'Stockfish zieht {best} vor, um {cp} Bauern; einen einfachen Grund dafür gibt es hier nicht.',
  entschieden:'Stockfish zieht {best} vor; der Unterschied ist entscheidend.',
@@ -101,7 +102,8 @@ export async function urteil(fen,zug,quellen={}){const m=Wl.zug(fen,zug);if(!m)t
   // gleich bewertete Züge vor dem gespielten zählen nicht als „besser“
   if(i>0&&ich.cp==b.cp)o.rang=1;
   o.abstand=Math.max(0,kappe(b.cp)-kappe(ich.cp));
-  o.bester=o.rang==1?m.san:(haupt&&haupt!=m.san?haupt:b.san);
+  // jeder Vergleichssatz nennt den Zug, an dem Rang und Abstand gemessen sind; der Zug des Repertoires steht in haupt
+  o.bester=o.rang==1?m.san:b.san;
   o.stufe=stufeVon(o.rang,o.abstand,Wl.vorschau(fen,ich.pv,Wl.K.WEG_MAX).n)}
  // Autopilot: der gespielte Zug ist der Zug des Systems aus den verwandten Stellungen, hier aber schlechter als der Zug des Baums
  if(k&&haupt&&m.san!=haupt&&['ungenau','fehler'].includes(o.stufe)){const s=systemZug(k.B,k.id);if(s&&s.zug==m.san)o.autopilot=s}
@@ -133,6 +135,7 @@ export function satz(o){const t=[],v={zug:o.zug,best:o.bester};
  else if(o.stufe=='spielbar')t.push(o.rang==3?FEST.rang3:o.rang==2?FEST.rang2:FEST.rangWeiter,fuell(FEST.nochBesser,v));
  else if(o.stufe){if(o.autopilot)t.push(FEST.autopilot,fuell(FEST.autopilotWo,{zug:o.zug,gegen:liste(o.autopilot.gegen.slice(0,K.AUTOPILOT_NENNEN).map(s=>'…'+s))}));
   t.push(fuell(o.stufe=='fehler'?FEST.fehler:FEST.ungenau,v))}
+ if(o.quelle!='baum'&&o.haupt&&o.haupt!=o.zug&&o.haupt!=o.bester)t.push(fuell(FEST.repertoire,{haupt:o.haupt}));
  for(const g of o.gruende)if(!t.includes(g.text))t.push(g.text);
  if(o.stufe=='spielbar')t.push(FEST.gehtAuch);
  if(!o.fertig)t.push(FEST.offen);

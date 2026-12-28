@@ -51,6 +51,14 @@ test('vorgerechnete Werte gehen vor der Rechnung',async()=>{
  const wert=f=>WERTE[epd(f)+'|']??null;
  const r=await urteil('e4 e5 Nf3 Nc6','d4',{wert,rechne:nie});assert.equal(r.stufe,'spielbar');assert.equal(r.quelle,'wert')});
 
+test('Vergleich nur mit dem gemessenen Zug: Repertoirezug Lf4 schwächer als der beste',async()=>{
+ // von Hand: nach 1.d4 d5 zieht die Rechnung c4 vor, der gespielte Zug Sc3 ist zweitbester, Lf4 (Baum) nur dritter
+ const L={[epd(fen('d4 d5'))]:[{cp:40,pv:['c2c4','e7e6']},{cp:20,pv:['b1c3','g8f6']},{cp:15,pv:['c1f4','g8f6']}]};
+ const r=await urteil('d4 d5','Nc3',{baum,wert:f=>L[epd(f)]??null,rechne:nie});
+ assert.equal(r.stufe,'spielbar');assert.equal(r.rang,2);assert.equal(r.bester,'c4');assert.equal(r.haupt,'Bf4');assert.equal(r.abstand,20);
+ assert.ok(!/Noch besser ist Bf4|zieht Bf4/.test(r.satz),r.satz);
+ assert.ok(r.satz.includes('Noch besser ist c4. Dein Repertoire spielt hier Bf4.'),r.satz)});
+
 test('gleich: höchstens zehn Hundertstel hinter dem besten',async()=>{
  const r=await urteil('e4 c5','Nc3',{rechne});assert.equal(r.stufe,'gleich');assert.ok(r.abstand<=Co.K.GLEICH_CP);
  assert.equal(r.satz,'Nc3 ist so gut wie Nf3.')});

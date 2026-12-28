@@ -4,8 +4,14 @@
   "ready_base": null,
   "done": false,
   "waits_on": [],
-  "wiring": ["tools/stimme.mjs: feste Sätze der Coach-Partie aufnehmen, 1 Zeile: `import {FEST as CO} from '../coachpartie.js';` und `for(const t of Object.values(CO))if(!t.includes('{'))neu('co',t);` (8 Sätze; gehört zum Import-Block bzw. hinter die Faustregel-Zeilen)"],
+  "wiring": [
+    "tools/stimme.mjs: feste Sätze der Coach-Partie aufnehmen, 2 Zeilen: im Import-Block `import {FEST as CO} from '../coachpartie.js';`, hinter den Faustregel-Zeilen `for(const t of Object.values(CO))if(!t.includes('{'))neu('co',t);` (8 Sätze ohne Platzhalter, davon 7 neu; 'Das ist der beste Zug.' gibt es schon in warum.js)"
+  ],
   "questions": [],
-  "next": "CO.2: reiner Zustand der Runde in coachpartie.js (Start ab Zug 1 / Lektion / Falle / benannter Stellung; Gegnerzug im Baum nach Anteil gewichtet, außerhalb human.json/book.json, sonst Stockfish; jede Runde anders, Ungesehenes zuerst; Ende nach Zug 12-15 oder entschieden; Abschluss mit Abweichungen und Karten) mit Tests in tests/coachpartie-runde.test.mjs, danach coachpartie-lauf.js (Ablauf wie baum.js baumSparring, Erklärungen über say). ready erst nach CO.3 setzen (TASKS: Integrator prüft dann im Browser).",
-  "round": {"turns": 30, "minutes": 35, "account": "c3"}
+  "next": "CO.2, erster Teilschritt: urteil() wie widerlegung.js WL.6 teilen – urteilKurz (Stufe, Satz, höchstens 2 rechne-Aufrufe, keine Folge) und urteilMehr (Folge aus Wl.widerlegung erst auf Abruf, wenn der Ablauf 'Folge zeigen' erreicht); urteil = beides, Tests anpassen. Dann reiner Zustand der Runde in coachpartie.js (Start ab Zug 1 / Lektion / Falle / benannter Stellung; Gegnerzug im Baum nach Anteil gewichtet, außerhalb human.json/book.json, sonst Stockfish; jede Runde anders, Ungesehenes zuerst; Ende nach Zug 12-15 oder entschieden; Abschluss mit Abweichungen und Karten) mit Tests in tests/coachpartie-runde.test.mjs, danach coachpartie-lauf.js (Ablauf wie baum.js baumSparring; Sätze in englischer SAN, vor say durch ctx.de). Beim Einbau (CO.4) coachpartie.js und coachpartie-lauf.js in die Dateiliste von sw.js; wird C in sw.js erhöht, FASSUNG in app.js gleich setzen (check.mjs). ready erst nach CO.3 setzen.",
+  "round": {
+    "turns": 30,
+    "minutes": 35,
+    "account": "c3"
+  }
 }

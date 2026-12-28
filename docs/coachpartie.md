@@ -55,6 +55,14 @@ nicht fertig.“
   2.Lf4 ein Fehler (…exf4), also „Jetzt bist du in den Autopiloten gefallen. Gegen …d5, …Sf6 und …e6 ist Lf4 dein Zug,
   hier nicht.“ Genannt werden höchstens drei Stellungen.
 
+### Bester Zug und Zug des Repertoires
+
+`bester` ist immer der Zug, an dem Rang und Abstand gemessen sind (die beste Zeile der Werte oder, bei Rang 1, der
+gespielte Zug); jeder Vergleichssatz („Noch besser ist …“, „Stockfish zieht … vor“) nennt ihn. Der Zug des Baums steht
+getrennt in `haupt` (für „Zurück zur Hauptvariante“). Weicht er vom besten ab, sagt der Coach das als Tatsache: „Dein
+Repertoire spielt hier ….“ Sonst könnte er nach 1.d4 d5 2.Sc3 „Noch besser ist Lf4“ sagen, obwohl die Rechnung Lf4
+schlechter sieht als Sc3 (der Baumzug darf bis 25, aus den Notizen bis 40 Hundertstel hinter dem besten liegen).
+
 ### Gründe
 
 In dieser Reihenfolge, jeder höchstens einmal:
