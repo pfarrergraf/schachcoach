@@ -346,7 +346,7 @@ Eine feste Routine nach jedem Zug des Gegners, immer in dieser Reihenfolge:
 | 1 Verändert | Was hat sein Zug verändert? Was greift die Figur jetzt an, was deckt sie nicht mehr, welche Linie ist offen? | `chess.js` (Angriffe vor und nach dem Zug) |
 | 2 Droht | Was spielt er, wenn ich nichts tue? | Stockfish, vorberechnet: Freizug (Nullzug) und beste Folge |
 | 3 Kann ich | Welche Schachs, Schlagzüge und Drohungen habe ich? | `chess.js` (alle Schachs und Schlagzüge), Stockfish für den besten |
-| 4 Kontrolle | Mein Zug: Was antwortet er darauf mit Schach oder Schlagen? | Stockfish, vorberechnet: Verlust des gewählten Zugs |
+| 4 Kontrolle | Mein Zug: Was ist seine stärkste Antwort? Erst Schachs, dann Schlagzüge, dann Drohungen. | Stockfish, vorberechnet: Verlust des gewählten Zugs |
 
 Die Reihenfolge ist Trainererfahrung (Stufe T aus Abschnitt 9), kein Studienbefund. Ob sie wirkt, zeigt der
 Partiekanal der Kompetenzen `drohung` und `sicherheit` nach den Regeln aus Abschnitt 5.
