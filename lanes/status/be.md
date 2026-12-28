@@ -32,13 +32,24 @@
   `need('begleiter','begleiter.json',null)`. `sw.js`: `sc-45`, `begleiter.js` und `begleiter.json` (nicht `begleiter-wert.json`).
   Test: alle Gegnerzüge der Region (auch Kanten ohne Ziel) gegen die Rohdaten, Bausteinsätze auf dem Brett, Sparring mit
   Attrappe. Im Browser nicht geprüft.
+- **BE.4 erledigt**: Taktik › „Aus deinen Partien“ › „Londoner Partien nachbesprechen“ (`nbStart()`), sichtbar ab einer
+  eigenen Weißpartie. Vor allem anderen `Bg.darf('nachbesprechung')`, dann `begl()`. Partien aus `Pa.alle()`, eigene mit Weiß
+  im Aufbau (`Ln.londoner`: 1.d4 und Lf4 bis Halbzug 16), neueste zuerst, höchstens 30 mit etwas zu sagen. Je Partie
+  `Ln.nachSchritte(Bg.nachbesprechung(G, sans))`: erster Abzweig des Gegners (gespielt mit Anteil gegen den häufigsten),
+  Verlassen des Baums oder Lücke (falls später), erste eigene Abweichung (gespielt gegen Zug des Repertoires). Brett: Stellung,
+  in der du am Zug warst, Pfeil auf den Repertoirezug (Eintrag des Begleiters, sonst Baumzug). „Du spielst hier meist …
+  (n von m Partien).“ zählt `Ln.eigeneZuegeJe` auf dem Gerät über alle eigenen Londoner Partien (Schlüssel `Bg.epd`, also über
+  Zugumstellung); nur ab 3 Partien und nur, wenn ein Zug allein vorn liegt (`Ln.NACH`). Kein neuer Schlüssel in `S`.
+  Nur Partien durch die Region des Begleiters (`r.region`, Londoner gegen …c5), und nur Abzweige aus Knoten der Region
+  (`imRegion`): `abzweig` aus `begleiter.js` wäre sonst fast immer schon 1…Sf6 (12 %, meist 1…d5). Die eigene Abweichung
+  zählt auch vor der Region. Partien ganz nach Repertoire kommen nicht vor. Im Browser nicht geprüft.
 - Speicher: `S.bs` (nur erste Versuche je Aufgabe und Stufe, höchstens 270 Einträge), `S.bz` (gesehene Folgen). Alter
   Stand und alter Export laden unverändert (Import prüft nur Typen vorhandener Schlüssel; Test in `tests/be.test.mjs`).
 - Protokoll: Antworten aus `kompetenzAntworten()` gehen schon mit `kp` und `y:'blick'` ins Protokoll (Grundlage für BE.6;
   der dort verlangte Test zum Übungskanal steht noch aus).
 - `sw.js`: `sc-44`, dazu `blickschule.js`, `blickschule.json`, `blickschule-wert.json` (alle auf `main`).
 - `tests/te.test.mjs`: Prüfung der Cache-Version von „genau sc-43“ auf „mindestens sc-43“ gelockert.
-- Gate: `node --test tests/*.test.mjs` 495/495 grün, `node tools/check.mjs` grün (3 bekannte Hinweise an Gambits).
+- Gate: `node --test tests/*.test.mjs` 500/500 grün, `node tools/check.mjs` grün (3 bekannte Hinweise an Gambits).
 
 ## Für den Integrator (Browser)
 
@@ -49,6 +60,8 @@
   Widerspruch: Der Begleiter nennt den Zug aus dem Baum (bei `x:1` oder ersetztem Baumzug aus Stockfish), die
   Eröffnungsreaktion in `game()` vergleicht mit dem Lektionszug `lx.x.m`. Weichen beide ab, hört man nach dem Zug des
   Begleiters „Abweichung“ (wegen der 25-cp-Grenze meist die milde Form).
+- BE.4 im Browser prüfen: mit importierten Partien Taktik › „Londoner Partien nachbesprechen“: Pfeil, letzter Zug, „Weiter“,
+  „Nächste Partie“. Ohne Lichess-Konto ist der Knopf nicht sichtbar.
 - Bekannte Lücke: Schritt 1 (Felder antippen) geht nur mit Zeiger, nicht mit der Tastatur (das Brett aus `board.js`
   meldet ohne Zugrecht „nicht am Zug“).
 
@@ -66,9 +79,9 @@ Internet.“, „Tippe deine Figuren an, die er jetzt angreift, und seine, die u
 auf „Nichts droht“.“, „Zieh deinen stärksten Schach- oder Schlagzug oder deine Drohung. Sonst tippe auf „Nichts
 davon“.“, „Zieh deinen Zug.“, „Jetzt seine stärkste Antwort. Schadet dir keine, tippe auf „Keine“.“, „Diesen Zug kann ich nicht prüfen. Nimm
 einen anderen.“, „Richtig.“, „Teilweise richtig.“, „Nicht ganz.“, „Dein Zug.“; dazu alle `BAUSTEINE` aus
-`blickschule.js` (Fragen f1 bis f4 und die Sätze der Folgen); aus BE.2: „Ich rechne die Stellung durch …“, „Gerade passt keiner deiner Fehler „Drohung übersehen“ zu den vier Fragen.“, „Aus deiner Partie vom …“ (mit Datum), „In der Partie hast du … gespielt.“ (mit Zug); aus BE.3 (stumm, `null`): „Was ist dein Zug?“, „Meist kommt hier … (… %).“, „Ohne Gegenwehr droht …. Das kostet etwa … Bauern.“, „Das steht nicht in deinem Repertoire. Gut ist hier ….“, „Diese Linie kennst du noch nicht. Im Repertoire folgt ….“, „Im Repertoire folgt ….“, die Bausteinsätze aus `Ln.bgBaustein` („Der … greift deinen … an.“, „… gibt Schach.“, „Die …-Linie ist jetzt offen.“, „Schwarz hat jetzt die halboffene …-Linie.“, „… sieht jetzt weiter.“, „Das bereitet … vor.“) sowie Gegnerplan und Pläne aus `begleiter.json` (feste Sätze, Liste in `docs/begleiter.md`).
+`blickschule.js` (Fragen f1 bis f4 und die Sätze der Folgen); aus BE.2: „Ich rechne die Stellung durch …“, „Gerade passt keiner deiner Fehler „Drohung übersehen“ zu den vier Fragen.“, „Aus deiner Partie vom …“ (mit Datum), „In der Partie hast du … gespielt.“ (mit Zug); aus BE.3 (stumm, `null`): „Was ist dein Zug?“, „Meist kommt hier … (… %).“, „Ohne Gegenwehr droht …. Das kostet etwa … Bauern.“, „Das steht nicht in deinem Repertoire. Gut ist hier ….“, „Diese Linie kennst du noch nicht. Im Repertoire folgt ….“, „Im Repertoire folgt ….“, die Bausteinsätze aus `Ln.bgBaustein` („Der … greift deinen … an.“, „… gibt Schach.“, „Die …-Linie ist jetzt offen.“, „Schwarz hat jetzt die halboffene …-Linie.“, „… sieht jetzt weiter.“, „Das bereitet … vor.“) sowie Gegnerplan und Pläne aus `begleiter.json` (feste Sätze, Liste in `docs/begleiter.md`). Aus BE.4 (stumm): „Deine Partie vom ….“, „Im … Zug spielte Schwarz … (… %). Meist kommt hier … (… %).“, „Damit verließ die Partie dein Repertoire.“, „Diese Linie kennst du noch nicht.“, „Im Repertoire folgt …. So hast du auch gespielt.“ / „Du hast … gespielt.“, „Im … Zug hast du … gespielt. Im Repertoire steht ….“, „Du spielst hier meist … (… von … Partien).“, „Ich finde keine eigene Londoner Partie mit Weiß, zu der es etwas zu besprechen gibt.“
 
 ## Nächster Schritt
 
-BE.4: Nachbesprechung eigener Londoner Partien mit `Bg.nachbesprechung(G, sans)`: Abzweig, gespielter Zug, Zug des
-Repertoires, „Du spielst hier meist …“ (auf dem Gerät aus den eigenen Partien, `Pa.alle`). `begl()` in `app.js` lädt G.
+BE.5: Feste Sätze in `saetze.js` (Sammlung oben unter „Nachvertonen“), neue Dateien in `sw.js` (nur, was auf `main` liegt),
+Liste zum Nachvertonen hier im Statusbericht; `tests/voice.test.mjs` grün halten, kein Nachvertonen.

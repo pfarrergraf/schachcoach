@@ -210,3 +210,55 @@ test('BE.3: Einbau in app.js und baum.js, Offline in sw.js',()=>{const a=datei('
  assert.match(a,/Ln\.begleitung\(Bg\.eintrag\(G,sans\),\{modus:'coach',darf:Bg\.darf/,'nur gegen den Coach');
  assert.match(a,/need\('begleiter','begleiter\.json',null\)/);assert.match(a,/farbe=='weiss'&&BG\?begleite\(BG,sans,\{stufe:S\.help,zug:false,gesagt\}\)/,'Sparring fragt selbst nach dem Zug');
  assert.match(bm,/ctx\.begleite\?\.\(B\.farbe,s\.hist\.map\(h=>h\.san\)\)/)});
+
+// ---------- BE.4 Nachbesprechung eigener Londoner Partien, nur erfundene Partien aus dem Baum
+const LON=GB.aufbau,nz4=s=>String(s).replace(/[+#!?]/g,'');
+const partie=(sans,o={})=>({id:'x'+sans.join(''),at:1,me:'w',v:'standard',mv:sans.join(' '),...o});
+const regionPos=pred=>[...GB.region].map(id=>({id,n:BW.K[id],p:PW.get(id)})).filter(x=>x.p&&pred(x));
+const inR=id=>GB.region.has(id),nOpt=o=>({epd:Bg.epd,imRegion:inR,...o});
+// Gegnerknoten der Region mit mindestens zwei bekannten Zügen; gespielt wird nicht der häufigste, danach der eigene Baumzug
+test('BE.4: Abzweig des Gegners in der Region mit Halbzug, gespieltem und üblichem Zug; Satz, letzter Zug und Pfeil stimmen',()=>{let n=0;
+ for(const {n:N,p} of regionPos(x=>x.p.ply%2==1&&(x.n.g||[]).filter(k=>k.a!=null).length>=2)){
+  const u=Bg.ueblich(N),k=N.g.find(k=>k.a!=null&&k.m!=u.m),c=new Chess(p.fen),mk=c.move(k.m),nk=Bg.knotenZu(GB,c.fen()),own=(nk!=null&&BW.K[nk].e?.m)||c.moves()[0];
+  const sans=[...p.pfad,k.m,own],r=Bg.nachbesprechung(GB,sans),A=r.abzweige.filter(a=>inR(r.schritte[a.ply-1].von));
+  if(A[0]?.ply!=p.ply+1)continue;assert.deepEqual([A[0].gespielt,A[0].ueblich.m],[mk.san,u.m]);assert.equal(r.eigen,null,'nur Baumzüge');assert.ok(r.region);
+  const l=Ln.nachSchritte(r,sans,nOpt()),s=l[0];assert.equal(s.ply,p.ply+2);assert.equal(Bg.epd(s.fen),Bg.epd(c.fen()),'Stellung nach dem Abzweig, du am Zug');assert.deepEqual(s.last,{from:mk.from,to:mk.to});
+  const t=s.saetze.find(x=>x.k=='abzweig').t;assert.ok(t.startsWith(`Im ${(p.ply+1)/2}. Zug spielte Schwarz …${mk.san} (${Math.round(k.a*100)} %).`),t);assert.ok(t.endsWith(`Meist kommt hier …${u.m} (${Math.round(u.a*100)} %).`),t);
+  const z=A[0].eintrag?.zug||r.schritte[sans.length-1].soll;
+  if(z){assert.ok(s.saetze.some(x=>x.k=='zug'&&x.t==`Im Repertoire folgt ${z}.${nz4(z)==nz4(own)?' So hast du auch gespielt.':` Du hast ${new Chess(c.fen()).move(own).san} gespielt.`}`),JSON.stringify(s.saetze));
+   const m=new Chess(c.fen()).move(z);assert.deepEqual(s.pfeil,{from:m.from,to:m.to})}
+  if(++n>=30)break}
+ assert.ok(n>=10,n+' Abzweige')});
+test('BE.4: Kein Abzweig vor dem Aufbau, Londoner ohne …c5 bleibt still',()=>{
+ const q=['d4','Nf6','Bf4','c5','e3','Qb6','Nc3','a6','Nf3','e6'],r=Bg.nachbesprechung(GB,q);assert.equal(r.abzweig.ply,2,'1…Sf6 ist der erste Abzweig im Baum');
+ const l=Ln.nachSchritte(r,q,nOpt());assert.ok(!l.some(s=>s.ply==3),'nichts zu 1…Sf6');assert.equal(l[0].ply,7);assert.match(l[0].saetze[0].t,/^Im 3\. Zug spielte Schwarz …Qb6/);
+ const o=['d4','d5','Bf4','Nf6','e3','e6','Nf3','Bd6'],ro=Bg.nachbesprechung(GB,o);assert.equal(ro.region,false);assert.ok(Ln.londoner(o,LON));
+ assert.ok(!Ln.nachSchritte(ro,o,nOpt()).some(s=>s.saetze.some(x=>x.k=='abzweig')))});
+test('BE.4: Eigene Abweichung: gespielter Zug gegen den Zug des Repertoires, mit Pfeil auf den Repertoirezug',()=>{let n=0;
+ for(const {n:k,p} of regionPos(x=>x.p.ply%2==0&&x.n.e&&x.p.ply>=4)){const soll=DB.e[Bg.epd(p.fen)]?.zug||k.e.m,c=new Chess(p.fen),frei=new Set([soll,k.e.m,...(k.e.ok||[]),...(k.a||[]).map(a=>a.m)].map(nz4));
+  const x=c.moves().find(m=>!frei.has(nz4(m)));if(!x)continue;const sans=[...p.pfad,x],r=Bg.nachbesprechung(GB,sans);if(r.eigen?.ply!=sans.length)continue;
+  assert.deepEqual(r.eigen,{ply:sans.length,gespielt:new Chess(p.fen).move(x).san,soll,art:'abweichung'});
+  const l=Ln.nachSchritte(r,sans,nOpt()),s=l.find(s=>s.ply==sans.length);assert.ok(s);assert.equal(Bg.epd(s.fen),Bg.epd(p.fen),'Stellung vor dem eigenen Zug');
+  assert.equal(s.saetze.filter(t=>t.k=='eigen').map(t=>t.t).join(),`Im ${Math.ceil(sans.length/2)}. Zug hast du ${r.eigen.gespielt} gespielt. Im Repertoire steht ${soll}.`);
+  assert.ok(!s.saetze.some(t=>t.k=='zug'),'kein zweiter Repertoiresatz');
+  const m=new Chess(p.fen).move(soll);assert.deepEqual(s.pfeil,{from:m.from,to:m.to});assert.deepEqual(l.map(s=>s.ply),[...l.map(s=>s.ply)].sort((a,b)=>a-b));if(++n>=20)break}
+ assert.ok(n>=5,n+' Abweichungen')});
+test('BE.4: „Du spielst hier meist …“ aus den eigenen Partien, über Zugumstellung gezählt, sonst still',()=>{
+ // Stellung mit eigenem Zug, die über zwei Zugfolgen erreichbar ist
+ const W=['d4','Nf6','Bf4','e6','e3','c5'],U=['d4','e6','Bf4','Nf6','e3','c5'];assert.equal(Bg.epd(nach(W)),Bg.epd(nach(U)));
+ const c=new Chess(nach(W)),[x,y]=c.moves().filter(m=>/^[a-h]\d$/.test(m)||/^N/.test(m)).slice(0,2),
+  P=[partie([...W,x,'a6']),partie([...U,x,'h6']),partie([...W,y,'b6'])],Z=Ln.eigeneZuegeJe(P,{epd:Bg.epd,aufbau:LON});
+ assert.deepEqual(Ln.meist(Z,Bg.epd(nach(W))),{m:x,n:2,von:3});
+ assert.equal(Ln.meist(Ln.eigeneZuegeJe(P.slice(0,2),{epd:Bg.epd}),Bg.epd(nach(W))),null,'unter MEIST_MIN');
+ assert.equal(Ln.meist(Ln.eigeneZuegeJe([...P,partie([...U,y,'g6'])],{epd:Bg.epd}),Bg.epd(nach(W))),null,'Gleichstand');
+ // andere Eröffnung, Schwarz, Variante und fremde Partien zählen nicht
+ const fremd=[partie(['e4','e5','Nf3']),partie([...W,y],{me:'b'}),partie([...W,y],{v:'chess960'}),partie(['d4','d5','c4','e6','Nc3'])];
+ assert.equal(Ln.meist(Ln.eigeneZuegeJe([...P,...fremd,...fremd],{epd:Bg.epd,aufbau:LON}),Bg.epd(nach(W))).n,2);
+ assert.ok(!Ln.londoner(['e4','e5','Nf3'],LON)&&!Ln.londoner(['d4','d5','c4','e6','Nc3'],LON)&&Ln.londoner(U,LON));
+ // im Satz der Nachbesprechung an der eigenen Abweichung
+ const r=Bg.nachbesprechung(GB,[...W,y]),l=Ln.nachSchritte(r,[...W,y],nOpt({Z})),s=l.find(s=>s.ply==W.length+1);
+ assert.ok(s,'eigene Abweichung im Beispiel');assert.ok(s.saetze.some(t=>t.t==`Du spielst hier meist ${x} (2 von 3 Partien).`),JSON.stringify(s.saetze));
+ assert.throws(()=>Bg.nachbesprechung(GB,W,{modus:'ernst'}))});
+test('BE.4: Einbau in app.js: erst Bg.darf, dann Nachbesprechung; Knopf unter „Aus deinen Partien“',()=>{const a=datei('app.js');
+ assert.match(a,/Bg\.darf\('nachbesprechung'\)\?await begl\(\):null[\s\S]{0,600}Bg\.nachbesprechung\(G,sans,\{modus:'nachbesprechung'\}\),l=r\.region\?Ln\.nachSchritte\(r,sans,\{Z,epd:Bg\.epd,de,imRegion:id=>G\.region\.has\(id\)\}\)/);
+ assert.match(a,/id="nbs"/);assert.match(a,/on\('#nbs',nbStart\)/);assert.match(a,/Ln\.eigeneZuegeJe\(P,\{epd:Bg\.epd/)});

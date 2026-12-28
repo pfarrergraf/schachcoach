@@ -334,3 +334,41 @@ export function begleitung(e,{stufe=0,modus='coach',darf=()=>false,de=s=>s,zug=t
  if(zug){o.push({k:'zug',t:e.ausserhalb?`Das steht nicht in deinem Repertoire. Gut ist hier ${de(e.zug)}.`:e.luecke?`Diese Linie kennst du noch nicht. Im Repertoire folgt ${de(e.zug)}.`:`Im Repertoire folgt ${de(e.zug)}.`});
   for(const p of e.plaene)if(neu(p.t))o.push({k:'plan',t:p.t})}
  return o.length?{saetze:o,ausserhalb:e.ausserhalb}:null}
+// ---------- BE.4 Nachbesprechung eigener Londoner Partien (begleiter.js nachbesprechung, Ablauf in app.js). epd = Bg.epd,
+// damit Zugumstellungen dieselbe Stellung treffen wie im Begleiter. „Du spielst hier meist …“ nur ab MEIST_MIN Partien und
+// nur, wenn ein Zug allein vorn liegt.
+export const NACH={MEIST_MIN:3,MAX:30};
+const nz=s=>String(s).replace(/[+#!?]/g,'');
+// Eigene Partie im Aufbau (aufbau.eigen bis Halbzug aufbau.bis, erster eigener Zug = aufbau.eigen[0])
+export function londoner(sans,aufbau){const w=aufbau.farbe=='weiss'?0:1,e=sans.slice(0,aufbau.bis).filter((_,i)=>i%2==w).map(nz);return e[0]==aufbau.eigen[0]&&aufbau.eigen.every(m=>e.includes(m))}
+// Eigene Züge je Stellung (Weiß, bis Halbzug bis) aus den eigenen Partien: Map epd → {san: Zahl}
+export function eigeneZuegeJe(partien,{epd,bis=16,aufbau=null}={}){const Z=new Map;
+ for(const g of partien){if(g?.me!='w'||g.v&&g.v!='standard'||!g.mv)continue;const sans=g.mv.split(' ');if(aufbau&&!londoner(sans,aufbau))continue;const c=new Chess;
+  for(let i=0;i<Math.min(bis,sans.length);i++){const vor=c.turn()=='w'?epd(c.fen()):null;let m;try{m=c.move(sans[i])}catch{break}
+   if(vor){const z=Z.get(vor)||{};z[m.san]=(z[m.san]|0)+1;Z.set(vor,z)}}}
+ return Z}
+// Häufigster eigener Zug in einer Stellung: {m, n, von} oder null
+export function meist(Z,key){const z=Z.get(key);if(!z)return null;const l=Object.entries(z).sort((a,b)=>b[1]-a[1]),von=l.reduce((s,x)=>s+x[1],0);
+ return von<NACH.MEIST_MIN||l[1]&&l[1][1]==l[0][1]?null:{m:l[0][0],n:l[0][1],von}}
+// Schritte der Nachbesprechung aus r = Bg.nachbesprechung(G, sans): der erste Abzweig des Gegners, die Stelle, an der er den
+// Baum verließ (falls später), und die erste eigene Abweichung. imRegion(id) = Knoten in der Region des Begleiters
+// (G.region.has): dann zählen nur Abzweige aus der Region, nicht schon 1…Sf6 vor dem Aufbau. Je Schritt die Stellung, in der du am Zug warst:
+// {ply, fen, last, pfeil (Zug des Repertoires oder null), saetze:[{k, t}]}. Zug des Repertoires nach dem Abzweig: Eintrag des
+// Begleiters, sonst der Baumzug (soll). Nichts zu sagen: [].
+export function nachSchritte(r,sans,{Z=new Map,epd=f=>f,de=s=>s,imRegion=null}={}){if(!r)return[];const e=r.eigen;
+ const A=imRegion?r.abzweige.filter(a=>imRegion(r.schritte[a.ply-1]?.von)):r.abzweige,ab=A.slice(0,1);
+ const raus=A.find(a=>a.art=='ausserhalb'||a.art=='luecke');if(raus&&raus!=A[0])ab.push(raus);
+ const bis=Math.max(e?.ply||0,...ab.map(a=>a.ply+1)),c=new Chess,F=[c.fen()],M=[null];
+ for(let i=0;i<bis&&i<sans.length;i++){try{M.push(c.move(sans[i]))}catch{break}F.push(c.fen())}
+ const pf=(fen,san)=>{if(!san)return null;try{const m=new Chess(fen).move(san);return{from:m.from,to:m.to}}catch{return null}},la=m=>m?{from:m.from,to:m.to}:null;
+ const Im=k=>`Im ${Math.ceil(k/2)}. Zug`,pr=x=>Math.round(x*100)+' %',out=[];
+ const mein=k=>{const san=M[k]?.san,m=F[k-1]&&san?meist(Z,epd(F[k-1])):null;return m?{k:'meist',t:`Du spielst hier meist ${de(m.m)} (${m.n} von ${m.von} Partien).`}:null};
+ const eig=()=>({k:'eigen',t:`${Im(e.ply)} hast du ${de(e.gespielt)} gespielt. Im Repertoire steht ${de(e.soll)}.`});
+ for(const a of ab){const k=a.ply+1;if(!F[a.ply])continue;const zug=a.eintrag?.zug||r.schritte.find(s=>s.ply==k&&s.seite=='eigen')?.soll||null,hier=e?.ply==k,o=[];
+  o.push({k:'abzweig',t:`${Im(a.ply)} spielte Schwarz …${de(a.gespielt)}${a.anteil!=null?` (${pr(a.anteil)})`:''}. Meist kommt hier …${de(a.ueblich.m)} (${pr(a.ueblich.a)}).`});
+  if(a.art=='ausserhalb')o.push({k:'raus',t:'Damit verließ die Partie dein Repertoire.'});else if(a.art=='luecke')o.push({k:'raus',t:'Diese Linie kennst du noch nicht.'});
+  if(hier)o.push(eig());else if(zug){const g=M[k]?.san;o.push({k:'zug',t:`Im Repertoire folgt ${de(zug)}.${!g?'':nz(g)==nz(zug)?' So hast du auch gespielt.':` Du hast ${de(g)} gespielt.`}`})}
+  const m=mein(k);if(m)o.push(m);
+  out.push({ply:k,fen:F[a.ply],last:la(M[a.ply]),pfeil:pf(F[a.ply],hier?e.soll:zug),saetze:o})}
+ if(e&&!out.some(s=>s.ply==e.ply)&&F[e.ply-1]){const o=[eig()],m=mein(e.ply);if(m)o.push(m);out.push({ply:e.ply,fen:F[e.ply-1],last:la(M[e.ply-1]),pfeil:pf(F[e.ply-1],e.soll),saetze:o})}
+ return out.sort((x,y)=>x.ply-y.ply)}

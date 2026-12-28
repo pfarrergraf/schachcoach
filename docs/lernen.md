@@ -122,6 +122,22 @@ Schüler vergisst nach dem Modell (wahre Stabilität je Karte zufällig), brauch
   `EMPF.MIN_SEK`; so bleibt die Kur in ihrem Anteil `EMPF.ANTEIL`. Unter `EMPF.MIN_SEK` frei: kein Schritt. `tue(['blick'])` spielt beim ersten Mal eine Folge, dann `BLICK.JE_RUNDE` Aufgaben der
   aktuellen Stufe.
 
+## Nachbesprechung eigener Londoner Partien (Spur BE, BE.4)
+
+- **Einstieg:** Taktik › „Aus deinen Partien“ › „Londoner Partien nachbesprechen“ (`#nbs`, `nbStart()`), sichtbar,
+  sobald eine eigene Partie mit Weiß importiert ist. Vor jeder Anzeige `Bg.darf('nachbesprechung')`.
+- **Partien:** `Pa.alle()`, davon die eigenen mit Weiß im Aufbau (`Ln.londoner`: erster Zug und alle Züge aus
+  `aufbau.eigen` bis Halbzug `aufbau.bis`) und durch die Region des Begleiters (`r.region`), neueste zuerst, höchstens
+  `NACH.MAX` mit etwas zu sagen.
+- **Schritte** (`Ln.nachSchritte` aus `Bg.nachbesprechung`): der erste Abzweig des Gegners aus einem Knoten der Region
+  (`imRegion`, sonst wäre es fast immer 1…Sf6; gespielt mit Anteil gegen den häufigsten Zug), die Stelle, an der er den Baum verließ oder in eine Lücke ging (falls später), und die erste eigene
+  Abweichung (gespielt gegen den Zug des Repertoires). Das Brett zeigt die Stellung, in der du am Zug warst, mit Pfeil
+  auf den Zug des Repertoires (Eintrag des Begleiters, sonst Baumzug).
+- **„Du spielst hier meist …“:** `Ln.eigeneZuegeJe` zählt die eigenen Züge je Stellung über alle eigenen Londoner
+  Partien auf dem Gerät (Schlüssel `Bg.epd`, also über Zugumstellung). `Ln.meist` nennt einen Zug nur ab
+  `NACH.MEIST_MIN` Partien und nur, wenn er allein vorn liegt.
+- Die Sätze laufen stumm (`say(t, cls, null)`); feste Sätze und Nachvertonen folgen mit BE.5.
+
 ## Offene Punkte
 
 - Parameter des Zeitplans sind Rundwerte; mit echten Antworten (Protokoll) nachführen oder gegen trainiertes FSRS tauschen.
