@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `fr`
 
 ## Fortschritt
 
-FR.3 und FR.1 fertig (2 von 4). Gate grün: `node --test tests/*.test.mjs` 593 von 593, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+FR.3, FR.1 und FR.2 fertig (3 von 4). Gate grün: `node --test tests/*.test.mjs` 603 von 603, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## FR.3: König und Bauer gegen König exakt
 
@@ -37,7 +37,7 @@ FR.3 und FR.1 fertig (2 von 4). Gate grün: `node --test tests/*.test.mjs` 593 v
   `text` nur der Kontrollsatz (Frage 4 aus `blickschule.SCHRITTE`), die Widerlegung liefert der Aufrufer zuerst. Sonst drei Sätze
   (Gedanke/Faustregel, Bedingung, „Hier …“ mit Abwicklung oder Zugabstand und Grund). SAN bleibt englisch wie in `widerlegung.js`,
   übersetzt mit `de()`.
-- Pflichtfall eingefroren: `tools/faustregeln.mjs --pflicht` (Stockfish nativ, Tiefe 22, MultiPV alle) zeichnet jede Stellung auf, nach
+- Pflichtfall eingefroren: `tools/faustregeln.mjs --anwendung` (früher `--pflicht`; Stockfish nativ, Tiefe 22, MultiPV alle) zeichnet jede Stellung auf, nach
   der `anwendung()` fragt (8 Stellungen) -> `faustregeln-wert.json` unter `anwendung.pflicht`. Ergebnis: Absicht Turmtausch mit
   Mehrbauer, Vorrang (Widerlegung beginnt Dg4+ f5), Kontrollsatz; Abwicklung Txd8+ Kxd8, Damenendspiel ausgeglichen, „Der Vorsprung
   bleibt, reicht hier aber nicht zum Gewinn.“
@@ -52,9 +52,26 @@ FR.3 und FR.1 fertig (2 von 4). Gate grün: `node --test tests/*.test.mjs` 593 v
   nach Dd4+); PLAN 16 nennt auf Tiefe 26 Dh4+ und Dxh7. Verweis 'sechste' beim Tausch in ein Damenendspiel passt schwach; mit Vorrang
   wäre die Blickschule das natürlichere Weiterüben (BE.17).
 
+## FR.2: Beispielstellungen mit nativem Stockfish
+
+- `BEISPIELE` in `tools/faustregeln.mjs`: je Regel vier `{regel, gilt, fen, zug}` (zwei „gilt“, zwei „gilt nicht“), 48 Stellungen;
+  `ANW_FAELLE` = Pflichtfall + `BEISPIELE`. KPK und Quadrat (8 Fälle) nur König und Bauer gegen König, also exakt über `kpk()`.
+- `--anwendung [--nur fall,…]` ersetzt `--pflicht`: rechnet nur Fälle, die in `faustregeln-wert.json` fehlen oder deren Stellung/Zug sich
+  geändert hat (Pflichtfall blieb byte-gleich), je Fall ein Stockfish-Prozess mit einem Faden, 16 Fälle zugleich, Tiefe 22, MultiPV alle.
+  Meldet `ABWEICHUNG` und Exit 1, wenn Regel oder `pruefung.gilt` vom Eintrag abweicht. Lauf vom 28.12.: 48 gerechnet, 0 Abweichungen,
+  rund 5 Minuten. Vorher alle Kandidaten mit einem Probelauf auf Tiefe 14 gesichtet und knappe Fälle ersetzt (Verlust nahe 50 cp,
+  Ergebnis nahe ±200 cp, versteckte Grundreihenmatts).
+- Abstände im eingefrorenen Lauf: Zug-Regeln „gut“ höchstens 23 cp hinter dem besten Zug (tl1), „teuer“ mindestens 173 cp (br1);
+  Endspiel-Ergebnisse „gewonnen“ ab 483 cp, „verloren“ ab −542 cp, „remis“ höchstens 44 cp.
+- Bewusst einfache Fälle: bt3 und bt4 (Bauerntausch, obwohl eine Figur bzw. die Dame frei zu schlagen ist), sc3/sc4 erfundene
+  Gabelstellungen. Sie prüfen die Regel, nicht die Partiewirklichkeit.
+- Test `tests/faustregeln.test.mjs` „FR.2 Beispielstellungen“: 48 Fälle, je Regel 2+2, eingefrorene `{fen, zug}` gleich der Tabelle,
+  `anwendung()` mit `anwendungRechne` fertig, Regel, `pruefung.gilt`, Absicht bzw. Endregel, Verlust gegen `GUT_CP`, KPK exakt, drei Sätze
+  ohne Platzhalter. Damit ist auch die Abnahme von FR.1 („vier belegte Stellungen je Regel“) erfüllt.
+
 ## Nächster Schritt
 
-FR.2: In `tools/faustregeln.mjs` je Regel vier Beispielstellungen (zwei „gilt“, zwei „gilt nicht“, je `{fen, zug}`) neben
-`ANW_FAELLE` eintragen und mit `--pflicht` (umbenennen in `--anwendung`, rechnet alle Fälle) einfrieren; Test: `anwendung()` mit
-`anwendungRechne` ergibt für jede Stellung die Regel, `pruefung.gilt` wie erwartet und keine offenen Platzhalter. Vorher jede Stellung
-einmal mit Stockfish prüfen. Dieser Test schließt auch die Abnahme von FR.1. Danach FR.4 (`docs/faustregeln.md`, Test hält `KATALOG`, `K` und `FEST` mit dem Dokument gleich).
+FR.4: `docs/faustregeln.md` schreiben – Katalog mit Begründung je Regel (aus `KATALOG`: titel, regel, gilt, nicht, art, pruefung,
+verweis), Konstanten `K` mit Bedeutung, Aufrufe für den Einbau (BE.17: `anwendung(fen, zug, rechne)`, Felder des Ergebnisses, Vorrang
+und `text`, `kpk(fen)`, `abwicklung`), Liste der festen Sätze `FEST`. Dazu Test (`tests/faustregeln-doc.test.mjs`), der jede Regel-ID,
+jeden Schlüssel aus `K` mit Wert und jeden Satz aus `FEST` wörtlich im Dokument findet. Danach `done: true`.

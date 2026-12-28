@@ -1,8 +1,8 @@
 // FR.1 Faustregeln mit Bedingungen (faustregeln.js): Katalog, Erkennung der Absicht, Prüfung je Regel, Abwicklung, Anwendung
-// und der Pflichtfall aus PLAN 16 mit den Werten, die tools/faustregeln.mjs --pflicht eingefroren hat. Keine Engine.
+// und der Pflichtfall aus PLAN 16; FR.2 die Beispielstellungen je Regel. Werte aus tools/faustregeln.mjs --anwendung. Keine Engine.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'fs';
 import * as F from '../faustregeln.js';import {ENDSPIELE} from '../endspiele.js';import {LESSONS} from '../lessons.js';
-import {SCHRITTE} from '../blickschule.js';import {Chess} from '../chess.js';import {anwendungRechne,ANW_FAELLE} from '../tools/faustregeln.mjs';
+import {SCHRITTE} from '../blickschule.js';import {Chess} from '../chess.js';import {anwendungRechne,ANW_FAELLE,BEISPIELE} from '../tools/faustregeln.mjs';
 
 const D=JSON.parse(fs.readFileSync(new URL('../faustregeln-wert.json',import.meta.url),'utf8')).anwendung;
 const ids=fen=>(z=>F.erkenne(fen,z).map(r=>r.id));
@@ -174,6 +174,22 @@ test('Pflichtfall …Td8: Turmtausch mit Mehrbauer, Vorrang für die Widerlegung
  assert.deepEqual(A.verweis,{art:'endspiel',id:'sechste'});
  // Die Rechnung kommt ganz aus den eingefrorenen Werten: ohne sie ist nichts fertig
  const B=await F.anwendung(P.fen,P.zug,()=>{throw Error('keine Engine')});assert.equal(B.fertig,false);
+});
+
+test('FR.2 Beispielstellungen: je Regel zwei „gilt“ und zwei „gilt nicht“, die Anwendung stimmt mit den eingefrorenen Werten überein',async()=>{
+ const B=Object.entries(BEISPIELE);assert.equal(B.length,48);
+ for(const r of F.KATALOG)for(const g of [true,false])assert.equal(B.filter(([,x])=>x.regel==r.id&&x.gilt===g).length,2,r.id+' gilt '+g);
+ assert.equal(new Set(B.map(([,x])=>x.fen+' '+x.zug)).size,48,'keine Stellung doppelt');
+ for(const [k,X] of B){const P=D[k];assert.ok(P,'eingefroren: '+k);assert.deepEqual({regel:P.regel,gilt:P.gilt,fen:P.fen,zug:P.zug},X,k);
+  const A=await F.anwendung(X.fen,X.zug,anwendungRechne(P.werte)),R=F.REGEL[X.regel];
+  assert.equal(A.fertig,true,k);assert.equal(A.regel?.id,X.regel,k);assert.equal(A.pruefung.gilt,X.gilt,k+' '+A.pruefung.grund);
+  // Zug-Regeln sind die erste erkannte Absicht, Endspiel-Regeln kommen erst aus der Stellung am Ende der Abwicklung
+  if(F.ZUG_REGELN.includes(X.regel))assert.equal(A.absicht[0].id,X.regel,k);else{assert.deepEqual(A.absicht,[],k);assert.equal(A.endRegel.id,X.regel,k)}
+  if(R.pruefung=='endspiel'){assert.notEqual(A.abwicklung.ergebnis.t,'offen',k);assert.match(A.saetze[2],/^Hier entsteht /,k)}
+  else{assert.equal(typeof A.verlust,'number',k);assert.equal(A.verlust<=F.K.GUT_CP,R.art=='rat'?X.gilt:!X.gilt,k);assert.match(A.saetze[2],/^Hier /,k)}
+  if(['kpk','quadrat'].includes(X.regel))assert.equal(A.abwicklung.ergebnis.quelle,'kpk',k+': König und Bauer gegen König exakt');
+  assert.equal(A.saetze.length,3,k);for(const s of A.saetze){assert.doesNotMatch(s,PLATZ,k);assert.match(s,/[.?]$/,k)}
+  assert.equal(A.saetze[0],F.FEST[R.art=='rat'?'gedanke':'faustregel'].replace('{regel}',R.regel),k)}
 });
 
 test('verlustLinie: größter Gewinn entlang der Zeile, Rückschlag zählt nicht, Matt zuerst',()=>{
