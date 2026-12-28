@@ -1,6 +1,6 @@
 {
   "lane": "be",
-  "ready": "2465af1",
+  "ready": "bfdb3d6",
   "ready_base": "4601067",
   "done": false,
   "waits_on": [],
@@ -12,8 +12,8 @@
   "questions": [],
   "next": "BE.8: Nach einer Zugfrage steht die Erklärung im Bild. Erst in app.js die Stelle finden, die nach einer Zugfrage die Sprechblasen anhängt (explain.js/coach.js sind Shared Files, nur über wiring). Zum ersten neuen Satz rollen, Grund und Gegenzug zuerst, Idee/Plan/Merksatz darunter; Test in tests/be.test.mjs. Danach ist der Abschnitt BE abgearbeitet (done prüfen).",
   "round": {
-    "turns": 30,
-    "minutes": 25,
+    "turns": 40,
+    "minutes": 35,
     "account": "c3"
   }
 }

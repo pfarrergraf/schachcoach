@@ -66,7 +66,10 @@
   nicht in `analyse.jsonl`, so geht es ohne neue Analyse. `mx` ist begrenzt auf ±1000 wie `cl()` in `partien.js`. Je
   Stellung zählt ein Fehler nur einmal, wie bei `deckel()`. Test `tests/be-messung.test.mjs` mit erfundenen Partien über
   `uv run --with chess` (übersprungen nur ohne `uv`), Rundweg über `mitProfil` und `partie()`. Grenze: Ist `messung`
-  allein über 1 MB, schreibt `profil` die Datei trotzdem (wie bisher bei leerem Baum).
+  allein über 1 MB, schreibt `profil` die Datei trotzdem (wie bisher bei leerem Baum). Grob 55 Bytes je Partie und
+  45 Bytes je Fehler: Bei 5 Fehlern je Partie ist das bei etwa 3500 Partien ohne Bullet erreicht, bei 2 Fehlern bei etwa
+  7000. Vorher löscht die Größenbremse schon den ganzen Baum. Das betrifft das Format von TE, deshalb nur als Hinweis, nicht
+  geändert. Der Test fährt den echten Weg (`meine.py profil` mit `MEINE_DIR` auf einem leeren Ordner) und liest `profil.json`.
 - Gate: `node --test tests/*.test.mjs` 503/503 grün, `node tools/check.mjs` grün (3 bekannte Hinweise an Gambits).
 
 ## Für den Integrator (Browser)
