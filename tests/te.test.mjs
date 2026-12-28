@@ -270,7 +270,7 @@ test('TE.4: pruef.json und kontrast.json im Paarformat, jede Stellung von kontra
  for(const [fen,u] of F)assert.deepEqual(u.sort(),['fehler','sicher'],fen)});
 test('TE.4: Prüfung und Kontrast als Ablauf in app.js, feste Sätze, Prüfung ohne Übungsprotokoll',()=>{const a=datei('app.js'),o=new Set(SZ.alle());
  assert.match(a,/const J=\{\},ladePaare=n=>J\[n\]\?\?=fetch\(n\)/,'erst bei Bedarf laden, einmal je Datei');
- assert.match(a,/await ladePaare\('pruef\.json'\);alive\(\);if\(!P\)return weg\(\);const r=ziehe\(kmod\(\),komp,P\);/);
+ assert.match(a,/const P=kmLade\(kmod\(\)\)\.offen\?\.\[komp\]\?\[\]:await ladePaare\('pruef\.json'\);alive\(\);if\(!P\)return weg\(\);const r=ziehe\(kmod\(\),komp,P\);/,'offene Prüfung geht auch ohne Netz weiter');
  const pr=a.slice(a.indexOf('async function pruefung('),a.indexOf('const pruefKnoepfe='));
  assert.match(pr,/return tab\('me'\)\}\n kspeichern\(r\.modell\);const A=\[\.\.\.r\.antworten\];say\(satz\(r\.fort\?'pruef_weiter':'pruef_start'\)\);/,'Modell gleich nach dem Ziehen gespeichert, vor dem ersten Warten');
  assert.match(pr,/const w=werte\(r\.paare,A,\{komp\}\);kspeichern\(mitPruefung\(kmod\(\),w\)\)/);
@@ -296,7 +296,7 @@ test('B1: angefangene Prüfung gespeichert, fortgesetzt, nicht neu gezogen; Zur�
  assert.match(pr,/if\(A\.some\(a=>a\.id==p\.id\)\)continue;/,'beantwortete Stellungen nicht noch einmal');
  assert.match(pr,/const a=await paarFrage\(p\);A\.push\(a\);kspeichern\(mitAntwort\(kmod\(\),komp,a\)\)/,'jede Antwort sofort gespeichert');
  assert.match(pr,/halt=\(\)=>verlassen\(A\.length,r\.paare\.length\);/);assert.match(pr,/halt=null;const w=werte/,'nach der letzten Antwort keine Rückfrage mehr');
- assert.match(a,/const verlassen=\(n,von\)=>sheet\('Prüfung unterbrechen\?'/);assert.match(a,/<b>Später fortsetzen<\/b>/);assert.match(a,/data-v=s\]'\)\.onclick=\(\)=>\{zu\(\);tab\('me'\)\}/);
+ assert.match(a,/const verlassen=\(n,von\)=>document\.querySelector\('dialog\.sh'\)\|\|sheet\('Prüfung unterbrechen\?'/,'Rückfrage nicht doppelt');assert.match(a,/<b>Später fortsetzen<\/b>/);assert.match(a,/data-v=s\]'\)\.onclick=\(\)=>\{zu\(\);tab\('me'\)\}/);
  assert.match(a,/\$\('#back'\)\.onclick=\(\)=>halt\?halt\(\):tab\(cur\);/,'Zurück fragt in der Seite');
  assert.match(a,/if\(!halt\)return tab\(cur\);try\{history\.pushState\(\{st:1\},''\)\}catch\{\}halt\(\)/,'Zurück-Geste ebenso');
  assert.match(a,/function start\(title,fn\)\{const id=\+\+run;halt=null;/);assert.match(a,/flush\(\);run\+\+;halt=null;/);

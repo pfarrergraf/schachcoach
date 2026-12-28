@@ -386,9 +386,9 @@ async function kontrast(k){const P=await ladePaare('kontrast.json');alive();if(!
 async function weg(){say(satz('paare_netz'));await choose([['Zurück',1,1]]);alive();tab(cur);await new Promise(()=>{})}
 // Prüfung: nach dem Ziehen und nach jeder Antwort speichern (offen in sc-kompetenz), gewertet erst am Ende; eine offene Prüfung geht beim
 // nächsten Öffnen weiter. Zurück fragt in der Seite nach.
-const verlassen=(n,von)=>sheet('Prüfung unterbrechen?',()=>`<p class="soft" style="margin:0 16px">${n} von ${von} beantwortet. Deine Antworten bleiben gespeichert, beim nächsten Öffnen geht es mit der nächsten Stellung weiter.</p><div class="list" style="margin-top:12px"><button class="les" data-v="s"><span class="tx"><b>Später fortsetzen</b></span></button><button class="les" data-v="w"><span class="tx"><b>Weiter prüfen</b></span></button></div>`,
+const verlassen=(n,von)=>document.querySelector('dialog.sh')||sheet('Prüfung unterbrechen?',()=>`<p class="soft" style="margin:0 16px">${n} von ${von} beantwortet. Deine Antworten bleiben gespeichert, beim nächsten Öffnen geht es mit der nächsten Stellung weiter.</p><div class="list" style="margin-top:12px"><button class="les" data-v="s"><span class="tx"><b>Später fortsetzen</b></span></button><button class="les" data-v="w"><span class="tx"><b>Weiter prüfen</b></span></button></div>`,
  b=>{const zu=()=>{const d=b.closest('dialog');d.close();d.remove()};b.querySelector('[data-v=w]').onclick=zu;b.querySelector('[data-v=s]').onclick=()=>{zu();tab('me')}});
-async function pruefung(komp){const P=await ladePaare('pruef.json');alive();if(!P)return weg();const r=ziehe(kmod(),komp,P);
+async function pruefung(komp){const P=kmLade(kmod()).offen?.[komp]?[]:await ladePaare('pruef.json');alive();if(!P)return weg();const r=ziehe(kmod(),komp,P);
  if(!r.ok){say(satz(r.grund=='zu_frueh'?'pruef_zu_frueh':'pruef_vorrat'));if(r.ab)say(`Wieder ab ${new Date(r.ab).toLocaleDateString('de',{weekday:'long',day:'numeric',month:'long'})}.`,'stat',null);await choose([['Zurück',1,1]]);alive();return tab('me')}
  kspeichern(r.modell);const A=[...r.antworten];say(satz(r.fort?'pruef_weiter':'pruef_start'));if(r.fort)say(`${A.length} von ${r.paare.length} beantwortet.`,'stat',null);
  halt=()=>verlassen(A.length,r.paare.length);await choose([[r.fort?'Weiter':'Los',1,1]]);alive();
