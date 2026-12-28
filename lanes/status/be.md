@@ -554,9 +554,25 @@ darauf angepasst; `app.js` blieb unverändert.
   einmal neu; keine Konsolenfehler.
 - Keine Vertonung nötig (nur Anzeige).
 
+## BE.31 Stand des Profils nachvollziehbar
+
+- `profil.js`: Die Statuszeile heißt jetzt „Profil vom PC: 120 Partien vom 1.1.2025 bis 31.12.2025, 2 Fehlstellungen.
+  Erstellt am 1.1.2026, übernommen am 29.12.2026, 09:05 Uhr.“ (Zeitraum aus `stand.von`/`stand.bis`, erstellt aus
+  `erstellt`, übernommen = jüngster Eintrag der Liste). Sie steht als `<details id="pue">` am Anfang von Fortschritt;
+  Antippen öffnet „Übernahmen“: Gesamtzahl („3 Übernahmen“, ab elf „…, die letzten 10“) und die letzten zehn mit Zeitpunkt,
+  Weg (Datei, Code, Link), Stand und Partien.
+- Liste: `{n, l}` in IndexedDB `sc-profil`, Store `p`, Schlüssel `u`, in **derselben** Transaktion wie das Profil
+  geschrieben (`speichern(o, weg)`, `weg` = `datei` | `code` | `link`, Vorgabe `datei`). `uebernahmen()` liefert sie
+  synchron nach `laden()`. Entfernen des Profils lässt die Liste stehen. Ein aus `localStorage` umgezogenes Profil hat
+  keinen Vermerk: dann keine Übernahmezeit, die Liste sagt „Noch keine Übernahme vermerkt …“.
+- Rückfrage: `aelter(o, vorhanden)` vergleicht `erstellt`, bei gleichem Tag `stand.bis`. Ist das neue älter, fragt
+  `binden` „Dieses Profil ist älter als das vorhandene. Trotzdem übernehmen?“ (`confirm`, im Test über `frage`); Nein →
+  „Nicht übernommen. Das vorhandene Profil bleibt.“, nichts wird geschrieben.
+- BE.28 ruft `speichern(o,'link')` und prüft vorher `aelter()` (still, ohne Rückfrage).
+- Tests „BE.31 …“ in `tests/profil.test.mjs` (5), BE.29-Erwartungen an die neue Statuszeile angepasst. Gate grün
+  (665 Tests, check.mjs in Ordnung). Keine Vertonung nötig (nur Anzeige). Im Browser nicht geprüft.
+
 ## Nächster Schritt
 
-BE.30 bereit als Merge-Commit 385b0b0 (main mit sc-50 und BE.31 eingemischt; Konflikte in TASKS.md und sw.js gelöst,
-FASSUNG in app.js auf sc-50; Gate grün: 660 Tests, check.mjs in Ordnung). Weiter laut Plan: BE.31 (Statuszeile mit
-Zeitraum, Partien, Fehlstellungen, erstellt, übernommen; Liste „Übernahmen“ in IndexedDB; Rückfrage bei älterem Profil),
-danach BE.28 (profil.bin/profil.ver, `#profil=`; be-q1: Profil-Fehlstellungen getrennt von `S.mist`), dann BE.27.
+BE.31 bereit (ee04858). Weiter laut Plan: BE.28 (tools/profil-bin.mjs, profil.bin/profil.ver, `#profil=`, höchstens
+stündlich; Übernahme über `speichern(o,'link')`; be-q1: Profil-Fehlstellungen getrennt von `S.mist`), dann BE.27.
