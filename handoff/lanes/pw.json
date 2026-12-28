@@ -1,18 +1,18 @@
 {
   "lane": "pw",
   "ready": null,
-  "ready_base": "32aff38d935733ef7aa9d5cfc5cb91f45b533afe",
-  "done": false,
+  "ready_base": "82c285057be10b33f730b619bdeae53502306fd4",
+  "done": true,
   "waits_on": [],
   "wiring": [
     "audio/: neun geänderte w-Erklärungen aus acht Lektionen nachvertonen; genaue Liste in lanes/status/pw.md. Zugriff ist für PW tabu. Keine Änderung an Shared-JS-Dateien nötig.",
     "TE/Integrator: kontrast.json und pruef.json sind verfügbar ({v,quelle,paare}, pruef.json zusätzlich aufgaben). Laufzeiteinbindung in app.js/sw.js gemäß TE; Prüfdatei erst zur Prüfung laden. kontrast-wert.json ist nur für Werkzeuge/Gate, kein Service-Worker-Eintrag nötig."
   ],
   "questions": [],
-  "next": "PW.3 fertig: Commitauftrag handoff/lanes/pw.commit.json vom Runner übernehmen lassen. Danach genau PW.4: Regressionstest für getrennte Aufgaben, normalisierte GameUrl-Partien und sämtliche Stellungen zwischen kontrast.json, pruef.json und puzzles.json; absichtliche Überschneidungen und Merkmalsverschiebungen müssen scheitern. kontrast-wert.json liefert bestand.ids/partien für die 8191 bisherigen Aufgaben sowie aufgaben-Quellbelege und 4722 native Tiefe-20-Stellungsbelege. Beide Dateien enthalten 600 Stellungen mit beiden Urteilen; pruef.json zusätzlich 600 Prüfaufgaben über 16 Wertungsbänder. Werte sind vollständig; keine Neuberechnung nötig. Gate: 32/33 Dateisuiten grün, allein bekannte varianten.test.mjs/spawnSync-EPERM-Sandbox-Ausnahme (Integratorantwort); check Exit 0, nur drei markierte Gambit-Hinweise. Details und Format in lanes/status/pw.md. Danach PW.4 abhaken und neue Übergabe. Nur STOCKFISH=$HOME/.local/bin/stockfish, maximal 16 Fäden; Tabu-Pfade nie öffnen.",
+  "next": "PW.1 bis PW.4 abgeschlossen. Runner: handoff/lanes/pw.commit.json übernehmen, Commit erzeugen und dessen SHA als ready setzen; volles Gate außerhalb der Sandbox vor Merge. Lokal 35/36 Dateisuiten grün, ausschließlich bekannte varianten.test.mjs/spawnSync-EPERM-Ausnahme; check Exit 0 mit drei bekannten markierten Gambit-Hinweisen. Offene wiring-Hinweise durch Integrator/TE übernehmen. Keine weitere PW-Scheibe offen.",
   "round": {
     "turns": 1,
-    "minutes": 25,
+    "minutes": 10,
     "account": "x2"
   }
 }

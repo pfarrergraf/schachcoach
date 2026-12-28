@@ -39,6 +39,60 @@ export function acceptable(best, safe, bad) {
     best-bad>=200 && best-safe<=30 && safe>-150;
 }
 
+// Prozentpunkte statt relativer Prozentänderung; genau zehn Punkte sind erlaubt.
+export function inspectBalance(data) {
+  const errors = [], counts = {sicher:{n:0,capture:0,check:0},fehler:{n:0,capture:0,check:0}};
+  for (const [id,,fen,san,verdict] of data.paare) try {
+    if (!counts[verdict]) throw Error('Unbekanntes Urteil: '+id);
+    const f=features(fen,san), c=counts[verdict];c.n++;
+    for (const name of ['capture','check']) c[name]+=Number(f[name]);
+  } catch(e) {errors.push(e.message);}
+  const a=counts.sicher,b=counts.fehler;
+  if (!a.n||!b.n) return [...errors,'Urteilsklasse fehlt'];
+  for (const name of ['capture','check']) {
+    if (Math.abs(a[name]*b.n-b[name]*a.n)*10>a.n*b.n) errors.push('Merkmalsanteil verschoben: '+name);
+  }
+  return errors;
+}
+
+// Prüft alle sichtbaren Stellungen, auch Zwischenzüge, Endstellungen und sichere Alternativen.
+// Die Bestandsdatei hat keine GameUrl; ihre aus der CSV gewonnenen Partien liegen im Beleg.
+export function inspectSeparation(training, exam, puzzles, evidence) {
+  const errors = [];
+  const normalize = s => game(s.startsWith('https://')?s:'https://lichess.org/'+s);
+  const originalIds=new Set(puzzles.map(p=>p[0]));
+  const recordedIds=new Set(evidence.bestand?.ids);
+  if (recordedIds.size!==originalIds.size||[...originalIds].some(id=>!recordedIds.has(id)) ||
+      !Array.isArray(evidence.bestand?.partien)||!evidence.bestand.partien.length) errors.push('Bestandsherkunft fehlt oder ist veraltet');
+  const collect = data => {
+    const ids=new Set(),games=new Set(),fens=new Set(),sources=new Set();
+    for (const [id,partie,fen,san] of data.paare) {
+      const sourceId=id.slice(0,-2),source=evidence.aufgaben?.[sourceId];
+      ids.add(sourceId);games.add(normalize(partie));fens.add(key(fen));
+      const c=new Chess(fen);c.move(san);fens.add(key(c.fen()));
+      if (!source) throw Error('Quellbeleg fehlt: '+sourceId);
+      games.add(normalize(source.partie));
+      if (!sources.has(sourceId)) {
+        positions([sourceId,source.fen,source.moves]).forEach(f=>fens.add(f));sources.add(sourceId);
+      }
+    }
+    for (const p of data.aufgaben||[]) {ids.add(p[0]);positions(p).forEach(f=>fens.add(f));}
+    return {ids,games,fens};
+  };
+  try {
+    const sets = [collect(training),collect(exam),{ids:originalIds,
+      games:new Set((evidence.bestand?.partien||[]).map(normalize)),fens:new Set(puzzles.flatMap(positions))}];
+    const names=['Training','Prüfung','Bestand'];
+    for (let i=0;i<sets.length;i++) for(let j=i+1;j<sets.length;j++) {
+      for (const [field,label] of [['ids','Aufgabe'],['games','Partie'],['fens','Stellung']]) {
+        const shared=[...sets[i][field]].find(x=>sets[j][field].has(x));
+        if (shared!==undefined) errors.push(`${label} geteilt (${names[i]}/${names[j]}): ${shared}`);
+      }
+    }
+  } catch(e) {errors.push(e.message);}
+  return errors;
+}
+
 // Reines Gate: alle Behauptungen aus den beigelegten Werten prüfen, nie rechnen.
 export function inspectPairs(data, evidence, {exam=false,minimum=600}={}) {
   const errors = [], groups = new Map();

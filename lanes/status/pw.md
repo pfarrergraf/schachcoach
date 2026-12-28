@@ -2,18 +2,34 @@
 
 ## Nächster Schritt
 
-PW.3 ist fertig. Der Runner soll `handoff/lanes/pw.commit.json` übernehmen; `ready` bleibt bis zur
-Erzeugung dieses Commits `null`. Danach genau PW.4: Trennung und Merkmalsanteile als Regressionstest
-prüfen, einschließlich absichtlich geteilter Aufgabe/Partie/Stellung und verschobener Anteile.
-Datenvertrag: `docs/vision-2500/PLAN.md`, Abschnitte 5/6. Keine Neuberechnung nötig.
+PW.1 bis PW.4 sind abgeschlossen. Der Runner übernimmt `handoff/lanes/pw.commit.json`, erzeugt
+den Commit und führt das volle Gate vor dem Merge außerhalb der Sandbox aus. `ready` bleibt bis
+zur Erzeugung dieses Commits `null`; es gibt keinen weiteren offenen Punkt im Abschnitt PW.
+Offene Integrationshinweise (Stimme und TE-Einbindung) stehen unverändert im Beiblatt unter `wiring`.
 
-Für PW.4: `tools/kontrast.mjs` exportiert `positions`, `features`, `game`, `inspectPairs`.
-`kontrast.json` und `pruef.json` enthalten `{v,quelle,paare}`; nur `pruef.json` enthält zusätzlich
-`aufgaben` im Format von `puzzles.json`. `kontrast-wert.json` enthält native Tiefe-20-Belege unter
-`positions`, Quellaufgaben unter `aufgaben` und die aus der ganzen CSV ermittelten ursprünglichen
-Aufgaben/Partien unter `bestand.{ids,partien}`. Partie = normalisierte achtstellige Lichess-Kennung.
-Bei der Trennung auch die Stellungen innerhalb der Lösungen und nach dem sicheren Zug beachten;
-Halbzug-/Zugzähler ignorieren. Nur `STOCKFISH=$HOME/.local/bin/stockfish`, maximal 16 Fäden.
+## Runde 28.12.2026, Konto x2 – PW.4
+
+- `tools/kontrast.mjs` ergänzt die reinen Prüfungen `inspectSeparation` und `inspectBalance`.
+  Keine Engine, Rohdaten oder Netzverbindung erforderlich; keine neuen Abhängigkeiten.
+- `tests/kontrast-trennung.test.mjs` prüft alle Produktionsdaten: Aufgabenkennungen, normalisierte
+  Lichess-Partien und sämtliche FENs zwischen Training, Prüfung und Bestand. Neben den Paarwurzeln
+  zählen jeder Lösungszug einschließlich Endstellung und die Stellung nach dem sicheren Zug.
+  Halbzug- und Zugzähler bleiben außerhalb des Stellungsschlüssels.
+- Die Bestandskennungsliste muss genau zu `puzzles.json` passen; fehlende Quellbelege und ungültige
+  Partien sind Fehler. Quellpartien und direkt gespeicherte Partien werden beide berücksichtigt.
+- Absichtliche Überschneidungen bei Aufgaben, GameUrl-Varianten (game-Präfix, Farbe, Fragment),
+  Wurzeln, Zwischen- und Endstellungen sowie sicheren Folgestellungen lassen den Test scheitern.
+- Schlagzüge und Schach werden durch legale Züge auf dem Brett bestimmt, getrennt je Urteilsklasse
+  und je Datei. Höchstens zehn Prozentpunkte Differenz, ohne Rundung. Tests injizieren beide
+  Merkmalsverschiebungen in beide Richtungen und prüfen den erlaubten Grenzwert genau zehn.
+- Spur-Gate, exakt im Worktree: `node --test tests/*.test.mjs` → **35/36 Dateisuiten grün**, allein
+  `tests/varianten.test.mjs` scheitert wie bereits vom Integrator beschrieben am Unterprozess.
+  Direkter Diagnoselauf von `spawnSync(node, ['tools/check.mjs'])` bestätigt `error.code: EPERM`,
+  leeres stdout/stderr. Die neue PW.4-Suite besteht. Logs nur unter `/tmp/pw-*.log`.
+- `node tools/check.mjs` → **Exit 0**, 144 Lektionen, nur drei bekannte markierte Gambit-Hinweise
+  (damiano, fishing-pole, kg-trap). `git diff --check` grün.
+- Ausschließlich PW.4 in TASKS.md abgehakt. Daten, Lektionen und Shared-JS-Dateien unverändert.
+  Keine Neuberechnung und kein GPU-Einsatz nötig. Der Runner committet die gezielt benannten Dateien.
 
 ## Runde 28.12.2026, Konto x2 – PW.3
 
