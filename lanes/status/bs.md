@@ -76,7 +76,7 @@ Partien und Stellungen ausschließen, sonst schlägt der Trennungstest von BS an
   Zug (Pfeil rot), Bild 1 bis 3 nach dem Zug, Schritt 4 in drei Bildern: geprüfter Zug, Brett spielt ihn und zeigt
   die Antwort (rot), zurück und der beste Zug (grün). `zug` führt vom vorigen Bild hierher; Sätze und Pfeile gelten
   in `fen`. Pfeile im Format von `folgen.js` (`'e2e4'` grün, `'e2e4r'` rot).
-- `BAUSTEINE` (45 feste Sätze mit Platzhaltern), `satz(b, p, fen)` füllt sie aus dem Brett (Figur und Possessiv im
+- `BAUSTEINE` (48 feste Sätze mit Platzhaltern), `satz(b, p, fen)` füllt sie aus dem Brett (Figur und Possessiv im
   Akkusativ, deutsche Notation über `de()` aus `explain.js`). Zahlen nur als „etwa n Bauern“ (gerundet, immer ≥ 2);
   ab `K.MATT_CP` (neu, 5000) eigene Mattsätze.
 - `kandidat(A)`: Schritt 4 prüft den verlockendsten Fehler: Verlust ≥ `FEHLER_CP`, beste Antwort Schach oder
@@ -86,6 +86,12 @@ Partien und Stellungen ausschließen, sonst schlägt der Trennungstest von BS an
   nachrechnet und den Text aus eigenen Wörtern neu baut (unabhängig von `satz()`); Pfeile aus den geprüften Sätzen.
   Läuft über die zwölf Folgen und alle 90 Aufgaben. Gegenprobe mit vier Mutationen (Zahl, Artikel, Fesselungspfeil,
   Auswahlregel): jede wird gefunden.
+- Nachbesserung (eigene Durchsicht): „Keiner davon ist deutlich besser als ein ruhiger Zug“ stand nach einem
+  Damenschlag, obwohl Zurückschlagen 9 Bauern besser war; jetzt vergleicht der Satz Schachs/Schlagzüge mit dem besten
+  ruhigen Zug, sonst neuer Baustein „… sind deutlich besser als jeder ruhige Zug“. Der Schlusssatz behauptete „kein
+  Schach“ in 63 von 90 Stellungen zu Unrecht; jetzt zwei Bausteine (`sicher_nichts` mit chess.js geprüft, `sicher`
+  „Seine Schachs und Schlagzüge danach schaden dir nicht“ über den besten Zug). Zahlen heißen jetzt „stehst du etwa
+  n Bauern schlechter“ (Bewertung, nicht Material). Zwei weitere Mutationen werden gefunden.
 - Offen für GL.3 (Sprache): die vier Fragen bleiben in der Ich-Form aus `SCHRITTE` („wenn ich nichts tue“), die
   Antworten in der du-Form; „etwa 9 Bauern“ statt „die Dame“.
 

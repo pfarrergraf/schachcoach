@@ -31,6 +31,12 @@ function fesselung(c,von,auf,hinter){const L=c.get(von),M=c.get(auf),H=c.get(hin
 // Schritt 4: verlockendster Fehler mit Schach oder Schlagzug als Antwort (kleinster Verlust gegen ref, dann UCI)
 const verlockend=(fen,w,ref)=>Object.entries(w.z).filter(([u,v])=>ref-v[0]>=K.FEHLER_CP&&v.length>1&&schachOderSchlag(ziehe(ziehe(fen,u).after,v[1])))
  .sort((a,b)=>(ref-a[1][0])-(ref-b[1][0])||a[0].localeCompare(b[0]))[0]?.[0]??null;
+// bester ruhiger Zug (weder Schach noch Schlagzug); -Infinity, wenn es keinen gibt
+const ruhigBest=x=>Math.max(...Object.entries(x.w.z).filter(([u])=>!x.liste.includes(u)).map(([,v])=>v[0]));
+function besserAlsRuhig(p,x,n){assert.ok(n==1?p.zuege.length==1:p.zuege.length>1);vorig(x,x.bild.saetze[1].b);
+ const soll=x.liste.filter(u=>x.w.z[u][0]-ruhigBest(x)>=K.CHANCE_ABSTAND);assert.ok(ruhigBest(x)>-Infinity);
+ assert.deepEqual([...p.zuege].sort(),[...soll].sort(),'deutlich besser als jeder ruhige Zug');
+ return{zuege:und(p.zuege.map(u=>zugText(x.bild.fen,u,'besser_als_ruhig')))}}
 const neuAngegriffen=(vor,nach,er,von,zu,s)=>{const v=vor.attackers(s,er).map(x=>x==von?zu:x);return nach.attackers(s,er).filter(x=>!v.includes(x))};
 
 // ---------- Prüfer je Baustein: (p, ctx) -> [Platzhalterwerte] und Aussagen per assert
@@ -81,7 +87,9 @@ const P={
  still_droht:(p,x)=>{vorig(x,'vorsprung');assert.ok(x.w.st<K.MATT_CP);assert.equal(p.n,Math.round(x.w.st/100));assert.ok(p.n>=2);return{n:String(p.n)}},
  still_matt:(p,x)=>{leer(p);assert.ok(x.w.st>=K.MATT_CP)},
  keine_chance:(p,x)=>{leer(p);assert.ok(x.liste.length>0);const m=ziehe(x.bild.fen,x.best),gap=e(x.w,0)-e(x.w,1);
-  assert.ok(gap<K.CHANCE_ABSTAND||!(schachOderSchlag(m)||x.w.st>=K.STILL_CP),'es gibt eine Chance')},
+  assert.ok(gap<K.CHANCE_ABSTAND||!(schachOderSchlag(m)||x.w.st>=K.STILL_CP),'es gibt eine Chance');
+  assert.ok(Math.max(...x.liste.map(u=>x.w.z[u][0]))-ruhigBest(x)<K.CHANCE_ABSTAND,'ein Schach oder Schlagzug ist deutlich besser als jeder ruhige Zug')},
+ besser_als_ruhig_eins:(p,x)=>besserAlsRuhig(p,x,1),besser_als_ruhig:(p,x)=>besserAlsRuhig(p,x,2),
  angenommen:(p,x)=>{const v=x.w.z[p.zug]?.[0];assert.ok(v!=null&&ziehe(x.bild.fen,p.zug));assert.ok(x.ref-v>=K.FEHLER_CP,'kein Fehler');assert.equal(p.zug,verlockend(x.bild.fen,x.w,x.ref),'Regel für den geprüften Zug');return{zug:zugText(x.bild.fen,p.zug,'angenommen')}},
  antwort:(p,x)=>{const k=x.kand;assert.equal(x.bild.zug,k);assert.equal(x.bild.fen,ziehe(x.nach.fen(),k).after);assert.equal(p.zug,x.w.z[k][1]);
   assert.ok(schachOderSchlag(ziehe(x.bild.fen,p.zug)),'Widerlegung ist Schach oder Schlagzug');return{zug:zugText(x.bild.fen,p.zug,'antwort')}},
@@ -92,7 +100,10 @@ const P={
  verlust_matt:(p,x)=>{leer(p);assert.ok(x.w.z[x.kand][0]<=-K.MATT_CP)},
  besser:(p,x)=>{vorig(x,'zurueck');assert.equal(p.zug,x.best);return{zug:zugText(x.bild.fen,p.zug,'besser')}},
  spiel:(p,x)=>{assert.equal(x.kand,null);assert.equal(verlockend(x.bild.fen,x.w,x.ref),null);assert.equal(p.zug,x.best);return{zug:zugText(x.bild.fen,p.zug,'spiel')}},
- sicher:(p,x)=>{leer(p);const b=x.bild.saetze[x.i-1];assert.ok(['besser','spiel'].includes(b.b));assert.equal(x.w.z[b.p.zug][0],e(x.w,0))}
+ sicher:(p,x)=>{leer(p);const b=x.bild.saetze[x.i-1];assert.ok(['besser','spiel'].includes(b.b));assert.equal(x.w.z[b.p.zug][0],e(x.w,0));
+  assert.ok(new Chess(ziehe(x.bild.fen,b.p.zug).after).moves({verbose:true}).some(schachOderSchlag),'er hat gar kein Schach und keinen Schlagzug')},
+ sicher_nichts:(p,x)=>{leer(p);const b=x.bild.saetze[x.i-1];assert.ok(['besser','spiel'].includes(b.b));
+  assert.ok(!new Chess(ziehe(x.bild.fen,b.p.zug).after).moves({verbose:true}).some(schachOderSchlag),'er hat Schach oder Schlagzug')}
 };
 SCHRITTE.forEach(s=>P['f'+s.n]=(p,x)=>{leer(p);assert.equal(x.bild.s,s.n);assert.equal(x.i,0)});
 
@@ -148,4 +159,4 @@ test('alle 90 Aufgaben ergeben eine Folge, deren Sätze die Prüfung bestehen',(
 test('jeder Baustein hat einen Prüfer, jeder Platzhalter einen Wert; Bausteine bis auf Mattfälle in Gebrauch',()=>{
  for(const b of Object.keys(BAUSTEINE))assert.ok(P[b],'kein Prüfer für '+b);
  const benutzt=new Set(A.flatMap(a=>folge(a,W[a.id]).bilder.flatMap(x=>x.saetze.map(s=>s.b))));
- const frei=Object.keys(BAUSTEINE).filter(b=>!benutzt.has(b));assert.ok(frei.every(b=>/matt|liste_viele|schach_abwehren|im_schach/.test(b)),'nie benutzt: '+frei)});
+ const frei=Object.keys(BAUSTEINE).filter(b=>!benutzt.has(b));assert.ok(frei.every(b=>/matt|liste_viele|schach_abwehren|im_schach|_eins$/.test(b)),'nie benutzt: '+frei)});

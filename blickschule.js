@@ -200,7 +200,7 @@ export const BAUSTEINE={
  droht_schlag:'Damit schlägt er {dein}.',
  droht_schach:'Das ist Schach.',
  droht_matt:'Das ist matt.',
- kosten:'Das kostet dich etwa {n} Bauern.',
+ kosten:'Danach stehst du etwa {n} Bauern schlechter.',
  kosten_matt:'Danach setzt er dich bald matt.',
  nichts_droht:'Wenn du nichts tust, droht dir nichts Ernstes.',
  liste_keine:'Du hast kein Schach und keinen Schlagzug.',
@@ -214,17 +214,20 @@ export const BAUSTEINE={
  vorsprung:'Dieser Zug ist etwa {n} Bauern besser als jeder andere.',
  vorsprung_matt:'Jeder andere Zug verliert die Partie.',
  keine_chance:'Keiner davon ist deutlich besser als ein ruhiger Zug.',
+ besser_als_ruhig_eins:'{zuege} ist deutlich besser als jeder ruhige Zug.',
+ besser_als_ruhig:'{zuege} sind deutlich besser als jeder ruhige Zug.',
  angenommen:'Angenommen, du spielst {zug}.',
  antwort:'Dann antwortet er {zug}.',
  antwort_schlag:'Er schlägt {dein}.',
  antwort_schach:'Das ist Schach.',
  antwort_matt:'Das ist matt.',
- verlust:'Damit verlierst du etwa {n} Bauern.',
+ verlust:'Damit stehst du etwa {n} Bauern schlechter.',
  verlust_matt:'Danach setzt er dich bald matt.',
  zurueck:'Nimm den Zug zurück.',
  besser:'Spiel lieber {zug}.',
  spiel:'Du spielst {zug}.',
- sicher:'Danach hat er kein Schach und keinen Schlagzug, der dir schadet.'
+ sicher:'Seine Schachs und Schlagzüge danach schaden dir nicht.',
+ sicher_nichts:'Danach hat er kein Schach und keinen Schlagzug.'
 };
 const ZUGFEN={droht:freiFen};
 // Satz aus Baustein b mit Werten p in der Stellung fen. Wirft, wenn ein Platzhalter fehlt oder ein Zug nicht geht.
@@ -276,14 +279,17 @@ export function folge(a,wert){const A=aufgabe(a,wert),S=A.schritte,s1=S[1],f=A.f
  if(ch){e3.push(ch.art=='drohung'?['chance_still',{zug:ch.uci}]:['chance',{zug:ch.uci}]);
   e3.push(r[1][1][0]<=-K.MATT_CP?['vorsprung_matt']:['vorsprung',{n:bauern(r[0][1][0]-r[1][1][0])}]);
   if(ch.art=='drohung')e3.push(wert.st>=K.MATT_CP?['still_matt']:['still_droht',{n:bauern(wert.st)}])}
- else if(L.length)e3.push(['keine_chance']);
+ else if(L.length){const z=u=>wert.z[u][0],ruhig=r.filter(([u])=>!L.some(m=>m.uci==u));
+  // ohne Chance: sind Schachs oder Schlagzüge (etwa Zurückschlagen) deutlich besser als jeder ruhige Zug, sag welche
+  if(ruhig.length){const top=ruhig[0][1][0],gut=L.filter(m=>z(m.uci)-top>=K.CHANCE_ABSTAND).map(m=>m.uci);
+   e3.push(!gut.length?['keine_chance']:[gut.length==1?'besser_als_ruhig_eins':'besser_als_ruhig',{zuege:gut}])}}
  bild(3,f,e3,ch?[ch.uci]:[]);
  // 4 Kontrolle: der geprüfte Zug, das Brett spielt ihn, seine Antwort, zurück und der beste Zug
- const k=kandidat(A),best=r[0][0];
+ const k=kandidat(A),best=r[0][0],sicher=new Chess(zug(f,best).after).moves({verbose:true}).some(m=>m.captured||/[+#]/.test(m.san))?'sicher':'sicher_nichts';
  if(k){bild(4,f,[['f4'],['angenommen',{zug:k.uci}]],[k.uci]);const x=zug(f,k.uci),y=zug(x.after,k.antwort),e4=[['antwort',{zug:k.antwort}]];
   if(y.captured)e4.push(['antwort_schlag',{dein:y.flags.includes('e')?y.to[0]+y.from[1]:y.to}]);
   if(y.san.endsWith('#'))e4.push(['antwort_matt']);else if(y.san.endsWith('+'))e4.push(['antwort_schach']);
   e4.push(k.wert<=-K.MATT_CP?['verlust_matt']:['verlust',{n:bauern(k.verlust)}]);
-  bild(4,x.after,e4,[k.antwort+'r'],k.uci);bild(4,f,[['zurueck'],['besser',{zug:best}],['sicher']],[best])}
- else bild(4,f,[['f4'],['spiel',{zug:best}],['sicher']],[best]);
+  bild(4,x.after,e4,[k.antwort+'r'],k.uci);bild(4,f,[['zurueck'],['besser',{zug:best}],[sicher]],[best])}
+ else bild(4,f,[['f4'],['spiel',{zug:best}],[sicher]],[best]);
  return{id:a.id,k:a.k,bilder:B}}
