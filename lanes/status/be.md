@@ -269,7 +269,7 @@ darauf angepasst; `app.js` blieb unverändert.
   sie der Kern der Rückmeldung (BE.9). „geht“ (ohne anders): [Mehr | Weiter], „Mehr“ sagt den Unterschied (stumm) und zeigt die Wege.
 - `partieZeig`: verlockender Zug ohne Widerlegung (kein „Mehr“) → wie `widerlegt`, rechnet erst jetzt.
 - Tests: zwei neue BE.12-Tests (Aufrufe bis zum Absatz in allen RICHTIG-Fällen, Hinweis vor der Rechnung, falscher Zug); BE.10/BE.11
-  an „Mehr“ angepasst. Gate grün (575 Tests, check in Ordnung).
+  an „Mehr“ angepasst. Gate grün (573 Tests, check in Ordnung).
 
 ## Nächster Schritt
 
