@@ -1,6 +1,6 @@
 {
   "lane": "be",
-  "ready": "df3e603",
+  "ready": "2eba721",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -11,10 +11,10 @@
     "Knöpfe aus BE.19 und BE.17 ('Eigene Idee prüfen', 'Widerlegung zeigen', 'Zurück zur Folge', 'Weiterüben: <Titel>'): nur Text, keine Vertonung nötig."
   ],
   "questions": [],
-  "next": "BE.20 (TASKS.md Abschnitt BE, PLAN.md Abschnitt 16.2) beginnen: WL.8 (Wl.denkimpuls, Wl.entscheidungen, Wl.wiedererkennung in widerlegung.js) und faustregeln.js liegen auf main. Denkimpuls als erste Tippstufe (Blickschule Stufe 1 von selbst), an der Pointe zieht der Lernende selbst weiter (höchstens zwei Folgeentscheidungen je Aufgabe, eigene Antworten im Protokoll), am Ende Merksatz zur Wiedererkennung (faustregel: Fr.REGEL[A.regel.id] aus der Anwendung von BE.17, siehe faustSag/faustRechne in app.js). Danach ist der Abschnitt BE fertig.",
+  "next": "Falls das volle Gate auf 2eba721 grün ist und gemergt wurde: BE.20 (TASKS.md Abschnitt BE, PLAN.md Abschnitt 16.2) beginnen: WL.8 (Wl.denkimpuls, Wl.entscheidungen, Wl.wiedererkennung in widerlegung.js) und faustregeln.js liegen auf main. Denkimpuls als erste Tippstufe (Blickschule Stufe 1 von selbst), an der Pointe zieht der Lernende selbst weiter (höchstens zwei Folgeentscheidungen je Aufgabe, eigene Antworten im Protokoll), am Ende Merksatz zur Wiedererkennung (faustregel: Fr.REGEL[A.regel.id] aus der Anwendung von BE.17, siehe faustSag/faustRechne in app.js). Danach ist der Abschnitt BE fertig.",
   "round": {
-    "turns": 75,
-    "minutes": 65,
+    "turns": 12,
+    "minutes": 8,
     "account": "c3"
   }
 }

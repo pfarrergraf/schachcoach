@@ -375,7 +375,9 @@ darauf angepasst; `app.js` blieb unverändert.
 
 ## Nächster Schritt
 
-BE.17 erledigt (ffa2b16, df3e603). Jetzt BE.20 (WL.8 und `faustregeln.js` liegen auf main): Denkimpuls als erste Tippstufe, Folgeentscheidungen an
+Gate auf bc0fd838f0 war rot: GL.5 hat Bedingungen der Faustregeln umformuliert, zwei BE.17-Tests verglichen mit dem alten Wortlaut.
+Behoben in 2eba721 (Tests nehmen `Fr.REGEL['turm-linie']` und `Fr.FEST.kpkOpposition`), Spur-Gate grün (631/631, check ok).
+BE.17 erledigt (ffa2b16, df3e603, 2eba721). Jetzt BE.20 (WL.8 und `faustregeln.js` liegen auf main): Denkimpuls als erste Tippstufe, Folgeentscheidungen an
 der Pointe, Merksatz zur Wiedererkennung (`Wl.wiedererkennung(I,{faustregel:REGEL[A.regel.id]})`).
 Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle, `partieZeig`) rechnet die ganze Folge vorab
 und zeigt bei Ergebnis „nichts“ weiter stille Züge.
