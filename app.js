@@ -134,19 +134,40 @@ async function folgeZeig(m,W,back,knopf,{vor=false,schluss}={}){const S=W.schrit
  if(!knopf)B.set(back.fen,{last:back.last})}
 // Falscher Zug m (Stellung davor: back): Folge rechnen und zeigen. stark: bis hierher gilt der Zug als „nicht schlecht“ (cp des
 // Angreifers). knopf: Schlussknopf, wo es keinen zweiten Versuch gibt (Kontrast, Sicher oder Falle); das Brett bleibt am Ende stehen.
-async function widerlegt(m,back,{stark=null,knopf=null}={}){B.set(m.after,{last:m});B.flag(m.to);say('Ich rechne die Stellung durch …','stat');const W=await wlFolge(m.after,stark).catch(sonst(null));alive();
+async function widerlegt(m,back,{stark=null,knopf=null,urteil=false}={}){if(urteil)return beurteilt(m,back,{knopf,anders:ANDERS});B.set(m.after,{last:m});B.flag(m.to);say('Ich rechne die Stellung durch …','stat');const W=await wlFolge(m.after,stark).catch(sonst(null));alive();
  const kurz=async()=>{if(!knopf)return wrongShow(m,[],back);await choose([[knopf,1,1]]);alive()};
  if(W?.schwach){say('Das ist nicht schlecht, aber es gibt etwas deutlich Stärkeres.');return kurz()}if(!W?.schritte.length)return kurz();
  return folgeZeig(m,W,back,knopf)}
+// BE.11: Urteil in drei Stufen (Wl.urteil, PLAN.md Abschnitt 15.2) für einen Zug m, der nicht sicher richtig ist; back.fen = Stellung
+// davor. Rechnet wie wlFolge, zusammen höchstens URTEIL_BIS. Zuerst der Absatz (Urteil, Absicht, Faustregel, „Besser ist …“,
+// Unterschied); bei „geht“ dein Weg und der beste Weg je als Folge ab der Stellung vor dem Zug, bei „Fehler“ die Widerlegung. „genau“
+// sagt nur den Absatz, mit anders dahinter, wo ein anderer Zug gesucht ist (Taktik, Zugkarte), dann neu versuchen. Ohne Urteil (Zeit
+// um, Engine aus) wie widerlegt. Der Absatz bleibt stumm, bis die Sätze vertont sind. -> 'genau' | 'geht' | 'fehler' | null
+const URTEIL_BIS=20e3,ANDERS='Gesucht ist hier aber ein anderer Zug.';
+function urteilRechne(fen,m){const t0=Date.now();
+ return Wl.urteil(fen,m.san,async(f,{alle})=>{if(Date.now()-t0>URTEIL_BIS)throw Error('Zeit');return analyse(f,{ms:FOLGE_MS,multi:alle?new Chess(f).moves().length:4})}).catch(sonst(null))}
+async function urteilWege(R,back){for(const [k,W] of [['Dein Weg:',R.wege.dein],['Der beste Weg:',R.wege.best]])if(W.schritte.length){ank=0;say(k,'stat',null);await folgeZeig(null,W,back,'Weiter',{vor:true,schluss:null})}
+ if(back)B.set(back.fen,{last:back.last})}
+async function beurteilt(m,back,{knopf=null,anders=null}={}){B.set(m.after,{last:m});B.flag(m.to);say('Ich rechne die Stellung durch …','stat');const R=await urteilRechne(back.fen,m);alive();
+ const t=R?.urteil?.t;if(!t){await widerlegt(m,back,{knopf});return null}
+ ank=0;say(de(R.text),{genau:'good',geht:'',fehler:'trap'}[t],null);
+ if(t=='geht')await urteilWege(R,back);else if(t=='fehler'&&R.widerlegung.schritte.length){await folgeZeig(m,R.widerlegung,back,knopf);return t}
+ else if(t=='genau'){if(!anders)return t;say(anders,'',null)}
+ if(knopf){await choose([[knopf,1,1]]);alive()}else if(t!='geht')await wrongShow(m,[],back);return t}
+// BE.11: Zug aus der Partie (san, Stellung davor fen) am Ende der Fehlerkarte als Widerlegung
+async function partieZeig(fen,san){const pm=Wl.zug(fen,san);if(!pm)return;say(de(Wl.FEST.partie.replace('{zug}',pm.san)),'',null);await widerlegt(pm,{fen},{knopf:'Weiter'})}
 // BE.10: Begründung des richtigen Zugs m (fen = Stellung davor; Wl.begruendung, PLAN.md Abschnitt 15.1). Zuerst Lage, Zug und gleich
 // gute Züge als ein Absatz, dann dann() (eigene Sätze der Karte), Folge (einziger Zug) und verlockende Züge hinter „Mehr“. Rechnet wie
 // wlFolge, zusammen höchstens RICHTIG_BIS; was dann fehlt, sagt die jeweilige Folge selbst, nicht der Absatz. Liegt der Zug mehr als
-// GLEICH_GUT_CP hinter dem besten, schweigt sie (vernünftig, aber es gab mehr: BE.11). frueher: früher hier gespielter Zug (Fehlerkarte);
+// GLEICH_GUT_CP hinter dem besten, kommt das Urteil (BE.11), aber nur bei „geht“: dein Weg und der beste Weg; ein Fehler bleibt stumm,
+// denn die Karte hat den Zug schon angenommen. urteil:false, wo die Karte schon „Genau.“ gesagt hat (eigene Fehler: der schnelle Weg).
+// frueher: früher hier gespielter Zug (Fehlerkarte);
 // back: Stellung, auf der das Brett danach steht. Der alte gain()-Satz über den Zug der Engine statt des gespielten entfällt.
 const RICHTIG_BIS=15e3;
-async function richtigZeig(fen,m,{frueher=null,back=null,dann=null}={}){say('Ich rechne die Stellung durch …','stat');const t0=Date.now();
+async function richtigZeig(fen,m,{frueher=null,back=null,dann=null,urteil=true}={}){say('Ich rechne die Stellung durch …','stat');const t0=Date.now();
  const R=await Wl.begruendung(fen,m.san,async(f,{alle})=>{if(Date.now()-t0>RICHTIG_BIS)throw Error('Zeit');return analyse(f,{ms:FOLGE_MS,multi:alle?new Chess(f).moves().length:4})},{frueher}).catch(sonst(null));alive();
  const ok=R?.lage&&R.verlust<=Wl.K.GLEICH_GUT_CP;if(ok)say(de([R.lage.satz,R.satz,R.gleich?.satz].filter(Boolean).join(' ')),'good',null);dann?.();
+ if(!ok&&R?.lage&&urteil){const U=await urteilRechne(fen,m);alive();if(U?.urteil?.t=='geht'){ank=0;say(de(U.text),'',null);await urteilWege(U,back)}return null}
  if(!ok||R.stufe<2)return ok?R:null;if(await choose([['Mehr','m'],['Weiter','w',1]])!='m'){alive();return R}alive();
  if(R.folge?.schritte.length)await folgeZeig(m,R.folge,back,'Weiter',{vor:true,schluss:null});
  for(const v of R.verlockend){ank=0;say(de(v.satz),'trap',null);if(v.widerlegung.schritte.length)await folgeZeig(Wl.zug(fen,v.uci),v.widerlegung,back,'Weiter',{schluss:v.fehler});else say(de(v.fehler),'',null)}
@@ -160,7 +181,7 @@ async function puzzle(theme,fixed){const p=fixed||await pickPuzzle(theme);alive(
    acts([['Tipp',()=>{clean=false;tp++;if(!h&&T)say(`Motiv: ${THEME[T][0]}. ${THEME[T][1]}`);else if(h<2)B.hint(want.from);else B.arrows([[want.from,want.to]]);h++}],['Lösung',()=>{clean=false;bad++;B.arrows([[want.from,want.to]])}]]);
    const{m:a}=await input(side);alive();
    if(a.lan==want.lan||a.san.endsWith('#')){k1??={f,a,m};c.move(a.san);if(a.san.endsWith('#'))i=u.length;break}
-   clean=false;bad++;acts([]);say(`${de(a.san)}. Das ist es nicht.`);await widerlegt(a,{fen:f,last:m},{stark:-80});alive()}
+   clean=false;bad++;acts([]);say(`${de(a.san)}. Das ist es nicht.`);await beurteilt(a,{fen:f,last:m},{anders:ANDERS});alive()}
   if(i+1<u.length){await pause(450);m=mv(c,u[i+1]);B.set(c.fen(),{last:m});tick()}}
  acts([]);ask('');const e=1/(1+10**((rt-S.r)/400)),K=S.hist.length<40?40:20,d=Math.round(K*((clean?1:0)-e));S.r+=d;S.hist.push([Date.now(),S.r]);S.seen.push(id);for(const t of themes)if(THEME[t]){const q=S.th[t]??=[0,0];q[1]++;if(clean)q[0]++}done('puz');
  say(`${clean?rnd(['Richtig!','Sauber gelöst!','Genau so!']):'Gelöst, aber mit Hilfe.'} ${T?`${THEME[T][0]}. ${THEME[T][1]}`:''}`,'good');say(`Aufgabe ${rt}, deine Taktikzahl ${S.r} (${d>=0?'+':''}${d})`,'stat',null);const sek=(performance.now()-t0)/1e3;if(prev?.t1!=null)say(`Wiedersehen: Letztes Mal ${Math.round(prev.tl??prev.t1)} s, jetzt ${Math.round(sek)} s.`,'stat',null);
@@ -170,10 +191,16 @@ async function tactics(theme){await lernen();alive();for(;;){const r=await puzzl
 // ---------- Eigene Fehler
 // Erklärkarte aus dem Profil: erst die Frage, Tipp auf Knopfdruck, nach Lösung oder Fehlversuch Erklärung und Merksatz
 function erklaere(d){say(d.warum);if(d.uebersehen)say(d.uebersehen);if(d.merksatz)say(d.merksatz,'good');const k=[d.denkfehler,d.motiv&&d.motiv!='keins'?d.motiv:''].filter(Boolean).join(' · ');if(k)say(k,'stat',null)}
-async function mistake(x){const c=new Chess(x.fen),side=c.turn(),d=Pr.karte(x.fen);let erk=false;B.set(x.fen,{side});ask(d?.frage?`Aus deiner Partie: ${de(x.san)} war nicht gut. ${d.frage}`:`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`,'',`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`);const[b]=await analyse(x.fen,{ms:500});alive();let wrong=0,h=0,sek=0;const t0=performance.now();
+async function mistake(x){const c=new Chess(x.fen),side=c.turn(),d=Pr.karte(x.fen);let erk=false;B.set(x.fen,{side});ask(d?.frage?`Aus deiner Partie: ${de(x.san)} war nicht gut. ${d.frage}`:`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`,'',`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`);const[b]=await analyse(x.fen,{ms:500});alive();let wrong=0,h=0,sek=0,geht=false,pz=false;const t0=performance.now(),dann=()=>{if(d&&!erk)erklaere(d);else if(x.motiv&&THEME[x.motiv])say(THEME[x.motiv][0]+': '+THEME[x.motiv][1],'',null)};
  for(;;){acts([['Tipp',()=>{h++;if(d?.tipp&&h==1)say(d.tipp);else h<=(d?.tipp?2:1)?B.hint(b.pv[0].slice(0,2)):B.arrows([[b.pv[0].slice(0,2),b.pv[0].slice(2,4)]])}],['Was droht?',()=>threat(x.fen)]]);const{m}=await input(side);alive();acts([]);const[r]=m.san.endsWith('#')?[{cp:-1e4,pv:[]}]:await analyse(m.after,{ms:350});alive();const loss=b.cp+(r?.cp??0);
-  if(loss<=50){ask('');sek=(performance.now()-t0)/1e3;say(`${de(m.san)}. Genau.`,'good');await richtigZeig(x.fen,m,{frueher:x.san,back:{fen:m.after,last:m},dann:()=>{if(d&&!erk)erklaere(d);else if(x.motiv&&THEME[x.motiv])say(THEME[x.motiv][0]+': '+THEME[x.motiv][1],'',null)}});alive();break}wrong++;say(`${de(m.san)}. Das reicht nicht.`);if(d?.warum&&!erk){erk=true;erklaere(d)}await widerlegt(m,{fen:x.fen});alive()}
- bump('fehler');if(x.art)bump('fehler:'+x.art);done('mist');return{ok:!wrong,tipp:h>0,fehl:wrong,sek}}
+  if(loss<=50){ask('');sek=(performance.now()-t0)/1e3;say(`${de(m.san)}. Genau.`,'good');await richtigZeig(x.fen,m,{frueher:x.san,back:{fen:m.after,last:m},dann,urteil:false});alive();break}
+  // BE.11: drei Urteile statt eines Satzes ohne Begründung; „geht“ löst die Karte mit Note 2 (wie „schwer“ in der Zugkarte), genau nach längerer
+  // Rechnung wie der schnelle Weg
+  const t1=performance.now(),u=await beurteilt(m,{fen:x.fen});alive();if(m.san==x.san)pz=true;
+  if(u=='genau'||u=='geht'){ask('');sek=(t1-t0)/1e3;geht=u=='geht';dann();break}wrong++;if(d?.warum&&!erk){erk=true;erklaere(d)}}
+ // BE.11: am Ende der Partiezug als Widerlegung (PLAN.md 15.2), wenn er hier noch nicht gezeigt wurde
+ if(!pz){await partieZeig(x.fen,x.san);alive()}
+ bump('fehler');if(x.art)bump('fehler:'+x.art);done('mist');return{ok:!wrong,tipp:h>0,fehl:wrong,sek,...(geht&&!wrong?{note:2}:{})}}
 const faelligeFehler=()=>{const h=Ln.tag();return Object.entries(LZ.karten).filter(([,c])=>c.typ=='fehler'&&!c.fertig&&c.f<=h).map(([id,c])=>({id,typ:'fehler',fen:c.fen,san:c.san,seite:c.fen.split(' ')[1],best:c.best,motiv:c.motiv,art:c.art}))};
 function addMistake(fen,san,art){if(LZ){const k=Ln.fehlerHinzu(LZ,fen,san,{art});save();return k}}
 // Fehlerkarte außerhalb einer Einheit üben und verbuchen
@@ -676,7 +703,7 @@ async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
    if(loss!=null&&loss<SPIELBAR){zeig=true;say(`${de(m.san)}. Spielbar${loss<=-30?', Stockfish wertet ihn sogar höher':''}. Das Repertoire nimmt hier: ${de(k.soll)}.`);if(W)say(de(W.warum),'',null);else if(E?.t)say(`${de(k.soll)}. ${E.t}`)}
    else if(x){wl=true;say(`${de(m.san)} ist es nicht.${loss!=null&&Math.abs(x.cp)<MATT&&Math.abs(y.cp)<MATT?` Gegenüber dem Lektionszug kostet das etwa ${(loss/100).toFixed(1).replace('.',',')} Bauern.`:''}`,'trap',`${de(m.san)}. Das ist es nicht.`)}
    else say(`${de(m.san)} ist es nicht.`,'trap',`${de(m.san)}. Das ist es nicht.`)}
-  await (wl?widerlegt(m,{fen:k.fen,last}):wrongShow(m,ms,{fen:k.fen,last}));alive();if(zeig){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]])}
+  await (wl?widerlegt(m,{fen:k.fen,last},{urteil:true}):wrongShow(m,ms,{fen:k.fen,last}));alive();if(zeig){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]])}
   if(E?.idee&&!idee){idee=true;say(`Die Idee der Lektion: ${E.idee}`,'stat',null)}
   if(falsch>=2){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]]);say(`Gesucht war ${de(k.soll)}.`,'',`Gesucht war: ${de(k.soll)}.`)}}
  return{ok,tipp,fehl:falsch,sek,zug,...(schwer&&ok?{note:2}:{})}}

@@ -208,7 +208,45 @@ Gate-Fix 28.12. (992452b): Nach WL.4 (c1760b8, f13a58c) sind im Pflichtfall Ld3+
 (Ld3+ mit drei Schritten Txd3+ cxd3 Lxf1), und die Fixture `RICHTIG.verlockend` heißt `RICHTIG.d72l2`. Die BE.10-Tests sind
 darauf angepasst; `app.js` blieb unverändert.
 
+## BE.11: Drei Urteile, Absicht, zwei Wege, Partiezug
+
+- `app.js`, im Abschnitt BE.9 (dort greifen die Test-Nachbauten):
+  - `urteilRechne(fen,m)` rechnet `Wl.urteil` (WL.5) wie `wlFolge`, mit 1000 ms je Stellung und zusammen höchstens
+    `URTEIL_BIS` = 20 s (2 Aufrufe für das Urteil, bei „geht“ bis 10 mehr, bei „Fehler“ bis 8 mehr).
+  - `beurteilt(m,back,{knopf,anders})` zeigt zuerst den Absatz `R.text` (Urteil, Absicht, Faustregel, „Besser ist …“,
+    Unterschied; stumm). Dann folgt je nach Urteil:
+    - „geht“: „Dein Weg:“ und „Der beste Weg:“, je als Folge ab der Stellung vor dem Zug (`folgeZeig` mit `vor`).
+    - „Fehler“: die Widerlegung.
+    - „genau“: nur der Absatz; mit `anders` dazu „Gesucht ist hier aber ein anderer Zug.“ und ein neuer Versuch.
+    - ohne Urteil (Zeit um, Engine aus): wie `widerlegt`.
+  - `partieZeig(fen,san)`: „In der Partie kam …“, dann `widerlegt` mit „Weiter“.
+- Eigene Fehler (`mistake`):
+  - Der schnelle Weg (`loss<=50`, „Genau.“ und Begründung) bleibt. `richtigZeig` bekommt dort `urteil:false`, damit nach
+    „Genau.“ kein „geht, aber …“ folgt.
+  - Sonst kommt `beurteilt`. „genau“ und „geht“ lösen die Karte, „geht“ mit Note 2 (wie „schwer“ in der Zugkarte; sonst wäre
+    die Karte mit Note 1 sofort zurückgesetzt). „Fehler“ heißt neuer Versuch, mit der Erklärkarte beim ersten Mal.
+  - Am Ende der Karte steht immer der Partiezug als Widerlegung, außer der Lernende hat ihn hier selbst gespielt. „Das reicht
+    nicht.“ steht nicht mehr in `app.js`.
+- Taktik: Ein falscher Zug geht durch `beurteilt` mit `anders`. Der Satz „nicht schlecht, aber …“ (`stark:-80`) entfällt dort;
+  `widerlegt` behält die Option, `stark` hat aber keinen Aufrufer mehr. Bei „geht“ nennt der Absatz den besten Zug, also meist
+  die Lösung. Die Aufgabe zählt dann ohnehin als nicht sauber gelöst.
+- Zugkarte: `widerlegt(m,…,{urteil:true})` im Zweig ohne Lektionstext. Der Rumpf von `zugKarte` bekommt keinen neuen freien
+  Namen, sonst brächen die TE-Nachbauten. Der Satz „… ist es nicht. Gegenüber dem Lektionszug kostet das …“ bleibt davor.
+- Richtiger Zug mehr als `GLEICH_GUT_CP` hinter dem besten (Zugkarte, Taktik, Blickschule): `richtigZeig` schweigt nicht mehr.
+  Ist das Urteil „geht“, zeigt es den Absatz und beide Wege; bei „Fehler“ bleibt es stumm, weil die Karte den Zug schon
+  angenommen hat.
+- Tests (vier neue in `tests/be.test.mjs`, eingefrorene Werte `URTEIL`):
+  - Dd4 mit der Dame auf c4 und auf g4: Urteil „geht“, der Damentausch und die Faustregel, b4/d6 und das Turmendspiel,
+    beide Wege in dieser Reihenfolge, am Ende „In der Partie kam Td5.“ mit der Widerlegung (c4: Da1+ Df1 Dxa2) und
+    „Deshalb war Td5 ein Fehler.“
+  - Td5 als Fehler; Da6 als genau mit und ohne `anders`; ohne Engine.
+  - `richtigZeig` mit Dd4 und mit `urteil:false`.
+  - Die Aufrufe.
+- Gate: `node --test tests/*.test.mjs` 567/567, `node tools/check.mjs` grün (3 bekannte Hinweise).
+- Für die Browserprüfung (Integrator): Wartezeit nach einem nicht sicher richtigen Zug auf der Fehlerkarte am Handy (bis
+  20 s, dazu bis 12 s für den Partiezug). Prüfen, ob „geht“ in der Taktik die Lösung zu früh verrät.
+
 ## Nächster Schritt
 
-BE.1 bis BE.10 sind erledigt. BE.11 (drei Urteile, vernünftiger Zug, aber es gab mehr) wartet auf WL.5 auf `main`. Zu Beginn
-jeder Runde in `TASKS.md` auf `main` prüfen, ob WL.5 abgehakt ist (`git show main:TASKS.md | grep "WL.5"`).
+BE.1 bis BE.11 sind erledigt; der Abschnitt BE hat keinen offenen Punkt mehr. Offen ist nur die Verdrahtung beim Integrator
+(Beiblatt `wiring`): die Vertonung der Sätze aus WL.5 und BE.11 sowie der Satz in `blickschule.js`.
