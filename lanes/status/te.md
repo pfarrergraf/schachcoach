@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `te`
 
 ## Fortschritt
 
-TE.1, TE.2 und TE.3 fertig (3 von 7).
+TE.1, TE.2, TE.3 und TE.5 fertig (4 von 7).
 
 ## TE.1: Antwortprotokoll und Stand Version 2
 
@@ -55,9 +55,33 @@ TE.1, TE.2 und TE.3 fertig (3 von 7).
 - Tests: 3 neue in `tests/te.test.mjs`. Browser (Chromium, Port 8968): Fortschritt zeigt zehn Kompetenzen ohne
   Fehler in der Konsole.
 
+## TE.5: Heute bekommt Schritte aus der Empfehlung
+
+- `meine.js`: `kurPlan(modell, minuten, {daten, pool, jetzt})` → `{modell, schritte, geaendert}`. Mit Daten erst
+  `aktualisiere`, dann für jede Kompetenz aus `rang().neu` `starteKur` (Punkt 10: der Ausgangswert steht vor dem ersten
+  Kurschritt), danach `empfehlung` **ohne** Daten, also nur laufende Kuren: eine Kompetenz, deren Start an der Basis
+  scheitert, bekommt keinen Schritt. Ohne Daten (noch nicht geladen) nur laufende Kuren. Heraus fallen D (`kontrast.json`
+  fehlt) und A, B, E ohne eigenen Fehler der Kompetenz im Vorrat (`kompetenzenFehler`), weil `leer()` die Einheit beendet.
+  Kurschritte `x = ['kur', komp, form]`, Regel `x = ['regel', regel-id]`.
+- `app.js`: `planNeu` gibt `Ln.plane` die Planschritte und danach die Kurschritte; die Kur bekommt die Minuten, die nach
+  den Planschritten übrig sind (davon `empfehlung` höchstens die Hälfte). Daten wie auf Fortschritt (`KPD`,
+  `Ln.ersteAntworten(LZ)`); `ladeKp()` jetzt auch auf Heute, nach dem Laden zeichnet Heute neu, wenn sich die Kurschritte
+  ändern. `sc-kompetenz` wird nur bei Änderung geschrieben (`kspeichern`), nie über `save()`.
+- `tue([a,k,f])`: `kur` A eigener Fehler der Kompetenz (`vorrat` nimmt jetzt auch eine Bedingung), B Widerlegung
+  (`punish`) aus Fehlern der Kompetenz, C `judge()`, E Ernstfall aus der Stellung eines eigenen Fehlers mit `game()`
+  (nicht `play()`: das springt zur Startseite und bräche die Einheit ab; Wechsel über `S.ez`). `regel`: Text aus
+  `REGELN` anzeigen, stumm (Text steht noch nicht in `saetze.js`, das bringt TE.4), dann „Weiter“.
+- Export enthält `kz` (sc-kompetenz), wenn vorhanden. Import prüft `kz` mit `ladeModell`, schreibt es und nimmt es aus
+  `S`; ein alter Export ohne `kz` lässt das vorhandene `sc-kompetenz` stehen (laufende Kuren gehen nicht verloren).
+- `sw.js`: `transfer.js` in der Liste (auf `main` vorhanden), Cache `sc-30`. `diagnose.js` importiert noch niemand.
+- Tests: 3 neue in `tests/te.test.mjs` (Start vor dem Schritt mit Basis 80/1600/40, nur laufende Kuren, Formfilter,
+  Zeitgrenze; kein Start ohne Basis, unausgewertete Partien, Regel zuerst bei `hinweis`; Einbau). `tests/einbau.test.mjs`
+  prüft jetzt `ps=planSchritte(mins)` … `schritte:[...ps,` statt `schritte:planSchritte`.
+- Nicht im Browser geprüft (keine Browser-Runde in dieser Scheibe); der Integrator prüft Heute im Browser.
+
 ## Prüfung
 
-- `node --test tests/*.test.mjs`: 322 bestanden, 0 Fehler.
+- `node --test tests/*.test.mjs`: 325 bestanden, 0 Fehler (nach TE.5); `node --check app.js` ohne Fehler.
 - `node tools/check.mjs`: alles in Ordnung, 144 Lektionen, 16 bekannte Hinweise (unverändert, keine Lektion geändert).
 
 ## Offen, nicht blockierend
@@ -65,11 +89,17 @@ TE.1, TE.2 und TE.3 fertig (3 von 7).
 - Ein noch offener alter Tab mit v1-Code baut beim nächsten Start aus dem alten Spielstand neu auf, wenn er den v2-Stand
   liest. Die App lädt sich bei neuer Fassung selbst neu (`controllerchange`, `app.js` letzte Zeile); Restrisiko nur bei
   gleichzeitig offenen Tabs.
-- `sc-kompetenz` (Modell aus `kompetenz.js`) samt Export/Import kommt mit der ersten Scheibe, die es braucht (TE.4/TE.5).
+- Form C ist `judge()` (Partieblick, Karte `sicher`): passt für `sicherheit`, für `drohung` nur genähert.
+- Kurschritte starten die Kur automatisch, sobald Heute mit Partiedaten gezeichnet wird; eine Frage an den Nutzer gibt
+  es dafür nicht (docs/kompetenz.md, Punkt 10).
+- Form E (Ernstfall) ist eine ganze Partie ab der Fehlerstellung und kann länger dauern als ihre geplanten Sekunden.
 
 ## Nächster Schritt
 
-TE.5: Heute bekommt Schritte aus `empfehlung` (docs/kompetenz.md, Punkte 9 bis 11): `sc-kompetenz` anlegen (lesen mit
-`ladeModell`, schreiben nach `aktualisiere`/`starteKur`, Export und Import ergänzen), in `planNeu` vorher
-`aktualisiere(modell, daten)`, dann `empfehlung(modell, minuten, {daten})` (beide aus `transfer.js`; `sw.js` kennt `transfer.js` noch nicht, also mit TE.5 eintragen, Cache hochzählen) an `planSchritte` hängen; `tue()` für
-Kurschritte erweitern. Daten wie in TE.3 (`kompetenzStand`, `Pa.zaehlDaten()`). Danach TE.6, TE.4 (Frage zur Ursache, Kur).
+TE.6: Messung. Verlauf je Woche und Bedenkzeitklasse mit `zaehlung(partien, fehler, komp, sp, {von, bis})` aus
+`transfer.js`, fester Ausgangswert aus `kuren[komp].basis`, Minuten je Kompetenz (`Ln.minutenJeKompetenz`) auf
+Fortschritt. Profil vom PC hat Vorrang (`profil:true` an `stand()`); dafür braucht es Partienliste und Fehler mit `id`
+und `art` aus `tools/meine.py` (docs/kompetenz.md, Punkt 13: Zuordnung der Kategorien `k` zu `art`/`ph`, `us`/`ur`).
+`tools/` gehört nicht zu den TE-Dateien: Zuordnung in `docs/kompetenz.md` festlegen, die Änderung an `tools/meine.py`
+unter `wiring` melden und den Browser-Teil (Verlauf aus den Browser-Partien) vorab bauen.
+Danach TE.4 (Fehlerkarte mit Frage zur Ursache, Kur als Ablauf, feste Sätze inkl. `REGELN` in `saetze.js`).
