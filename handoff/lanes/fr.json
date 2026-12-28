@@ -1,0 +1,10 @@
+{
+  "lane": "fr",
+  "ready": "d3f673d",
+  "done": false,
+  "waits_on": [],
+  "wiring": [],
+  "questions": [],
+  "next": "FR.3 fertig in d3f673d (kpk() in faustregeln.js, Belege in faustregeln-wert.json unter kpk). Nächste Scheibe FR.1: Katalog der zwölf Regeln (PLAN.md Abschnitt 16, Tabelle Katalog) mit Erkennung der Absicht, Abwicklung (beste Folge bis kein Schlagzug mehr, Endspiel benennen, KPK über kpk()), Anwendung in drei Sätzen und Vorrang der Widerlegung (widerlegung.js nur benutzen). rechne wie in widerlegung.js übergeben; Tests mit Stub-rechne, Pflichtfall 2k4r/1qp2p1p/1p6/8/Q7/1P6/2P4P/2KR4 b, …Td8 (Dg4+ f5 Dxf5+ Kb8 Txd8+). Danach FR.2, dann FR.4.",
+  "round": {"turns": 25, "minutes": 25, "account": "c3"}
+}

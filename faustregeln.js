@@ -92,3 +92,326 @@ export function kpk(fen){
  const gewinn=TAB[idx(s.am,w,k,s.p)]==GEWINN,ergebnis=gewinn?'gewinn':'remis',g=grund(s,gewinn);
  return{ergebnis,bauer:s.bauer,grund:g,endspiel:ENDSPIEL[ergebnis][g]}
 }
+
+// ---------- FR.1 Katalog, Erkennung der Absicht, Abwicklung, Anwendung
+// rechne(fen, {alle}) wie in widerlegung.js (übergeben, keine eigene Engine). Rechenweg einer Anwendung:
+//   1. Vorrang: widerlegung.urteilKurz (Werte aller Züge vor dem Zug, Nullzug); bei „fehler“ widerlegung.widerlegung. Scheitert der
+//      Zug taktisch (die Widerlegung gewinnt Material oder setzt matt), kommt sie zuerst, dann der Satz zur Kontrolle (Blickschule,
+//      Frage 4). Ein „fehler“ nur nach der Bewertung, ohne Materialverlust auf dem Brett, hat keinen Vorrang.
+//   2. Abwicklung: ab der Stellung nach dem Zug der besten Folge nach, solange der Zug schlägt oder umwandelt oder das Schach eines
+//      Schlagzugs pariert (stille Schachs zählen nicht, sonst liefe jede Dauerschach-Folge mit); beim Tausch-Gedanken nimmt der Gegner zuerst auf dem angebotenen Feld (der gewünschte Tausch). Ende beim
+//      ersten stillen Zug oder nach ABWICKLUNG_MAX Halbzügen. Dann Endspiel und Ergebnis: König und Bauer gegen König exakt über
+//      kpk(), alles andere nach dem Wert der Rechenfunktion (Schwellen in K).
+//   Züge in Sätzen als englische SAN wie in widerlegung.js; der Aufrufer übersetzt mit de() aus explain.js.
+//   3. Regel prüfen: Endspiel-Regeln vergleichen ihre Vorhersage mit dem Ergebnis der Abwicklung, Zug-Regeln mit dem Abstand des
+//      Zugs zum besten (GUT_CP).
+import {Chess} from './chess.js';
+import * as Wl from './widerlegung.js';
+import {SCHRITTE} from './blickschule.js';
+
+export const K={
+ ABWICKLUNG_MAX:12, // höchstens so viele Halbzüge der Abwicklung
+ GEWINN_CP:200,     // Ende der Abwicklung aus Sicht des Lernenden: ab +2 Bauern gewonnen, ab −2 verloren, dazwischen nicht entschieden
+ REMIS_CP:60,       // bis zu diesem Betrag heißt die Stellung „ausgeglichen“
+ GUT_CP:50,         // Zug-Regeln: höchstens so weit hinter dem besten Zug ist der Zug gut (wie GLEICH_GUT_CP in widerlegung.js)
+ EROEFFNUNG_ZUG:12, // bis zu diesem Zug (Zugnummer der FEN) ist Eröffnung (Bauernraub)
+ UNENTWICKELT_MIN:2,// so viele Leichtfiguren noch auf dem Ausgangsfeld: Entwicklung fehlt
+ SCHILD_MAX:1,      // höchstens so viele Bauern vor dem König (Nachbarlinien, zwei Reihen): offener König
+ RAND_FELDER:4,     // ein Springer am Rand erreicht höchstens so viele Felder
+};
+
+// Zwölf Regeln. art: 'rat' = der Zug folgt der Regel („Dein Gedanke“), 'warnung' = der Zug verstößt gegen sie. pruefung:
+// 'endspiel' = Vorhersage gegen das Ergebnis der Abwicklung, 'zug' = Abstand zum besten Zug. verweis: Übung aus endspiele.js
+// oder Lektion aus lessons.js (Knopf „Weiterüben“), sonst null. vor: Wort für den Satz zur Kontrolle.
+export const KATALOG=[
+ {id:'figuren-tauschen',titel:'Mit mehr Material Figuren tauschen',art:'rat',pruefung:'endspiel',vor:'dem Tausch',
+  regel:'Mit mehr Material tauschst du Figuren.',
+  gilt:'nach dem Tausch der Vorsprung bleibt und das Endspiel gewonnen ist',
+  nicht:'der Gegner beim Tauschen Material zurückholt oder das Endspiel trotz Mehrmaterial nicht zu gewinnen ist',
+  verweis:{art:'endspiel',id:'sechste'}},
+ {id:'bauern-tauschen',titel:'Im Nachteil Bauern tauschen',art:'rat',pruefung:'zug',vor:'dem Tausch',
+  regel:'Bist du im Nachteil, tauschst du Bauern.',
+  gilt:'mit jedem Bauern weniger dem Gegner Material zum Gewinnen fehlt',
+  nicht:'der Tausch ihm einen Freibauern oder eine offene Linie gibt',
+  verweis:{art:'endspiel',id:'falscher-laeufer'}},
+ {id:'kpk',titel:'König und Bauer gegen König',art:'rat',pruefung:'endspiel',vor:'dem Zug',
+  regel:'König und Bauer gegen König gewinnt, wenn dein König vor dem Bauern steht.',
+  gilt:'dein König ein Schlüsselfeld vor dem Bauern erreicht',
+  nicht:'der andere König vor dem Bauern die Opposition hält oder es ein Randbauer ist',
+  verweis:{art:'endspiel',id:'opposition'}},
+ {id:'quadrat',titel:'Die Quadratregel',art:'rat',pruefung:'endspiel',vor:'dem Zug',
+  regel:'Steht der König im Quadrat des Bauern, holt er ihn ein.',
+  gilt:'nur Könige und Bauern auf dem Brett sind und dem König nichts im Weg steht',
+  nicht:'Bauern oder der andere König ihm den Weg versperren oder ein zweiter Freibauer ihn ablenkt',
+  verweis:{art:'endspiel',id:'quadrat'}},
+ {id:'turm-mehrbauer',titel:'Turmendspiel mit einem Mehrbauern',art:'rat',pruefung:'endspiel',vor:'dem Zug',
+  regel:'Ein Mehrbauer im Turmendspiel gewinnt, wenn der andere König abgeschnitten ist.',
+  gilt:'der König des Gegners vom Bauern abgeschnitten ist und dein Turm eine Brücke bauen kann (Lucena)',
+  nicht:'sein König vor dem Bauern steht und sein Turm die dritte Reihe von seiner Seite aus hält (Philidor)',
+  verweis:{art:'endspiel',id:'lucena'}},
+ {id:'ungleiche-laeufer',titel:'Ungleichfarbige Läufer',art:'rat',pruefung:'endspiel',vor:'dem Tausch',
+  regel:'Mit ungleichfarbigen Läufern bleibt es oft remis, auch mit Mehrbauern.',
+  gilt:'nur die Läufer übrig sind und der Verteidiger die Felder vor den Bauern beherrscht',
+  nicht:'noch Türme oder Damen auf dem Brett sind oder zwei Freibauern weit auseinander stehen',
+  verweis:{art:'endspiel',id:'ungleiche-laeufer'}},
+ {id:'dame-offen',titel:'Dame und offener König',art:'rat',pruefung:'endspiel',vor:'dem Schach',
+  regel:'Gegen einen offenen König zählt mit der Dame das Material weniger: Oft rettet ein Dauerschach.',
+  gilt:'der König keine Bauern vor sich hat und nirgends Schutz findet',
+  nicht:'der König sich hinter Bauern oder Figuren verstecken kann',
+  verweis:null},
+ {id:'springer-rand',titel:'Springer am Rand',art:'warnung',pruefung:'zug',vor:'dem Zug',
+  regel:'Ein Springer am Rand ist meist schlecht.',
+  gilt:'er vom Rand aus wenige Felder erreicht und nichts angreift',
+  nicht:'er dort etwas angreift oder deckt, was sonst verloren geht',
+  verweis:{art:'lektion',id:'noah'}},
+ {id:'turm-linie',titel:'Turm auf die offene Linie und die siebte Reihe',art:'rat',pruefung:'zug',vor:'dem Zug',
+  regel:'Türme gehören auf offene Linien und auf die siebte Reihe.',
+  gilt:'der Gegner die Linie nicht beherrscht und nichts anderes brennt',
+  nicht:'der Turm dort angegriffen wird oder an anderer Stelle gebraucht wird',
+  verweis:{art:'endspiel',id:'kurze-seite'}},
+ {id:'bauernraub',titel:'Entwicklung vor Bauernraub',art:'warnung',pruefung:'zug',vor:'dem Schlagen',
+  regel:'In der Eröffnung geht Entwicklung vor Bauernraub.',
+  gilt:'der Gegner danach mit Tempo entwickelt und angreift',
+  nicht:'der Bauer ohne Gefahr zu holen ist',
+  verweis:{art:'lektion',id:'blackburne'}},
+ {id:'rochade',titel:'Früh rochieren',art:'rat',pruefung:'zug',vor:'der Rochade',
+  regel:'Rochiere früh.',
+  gilt:'die Mitte offen ist oder sich öffnen kann',
+  nicht:'dabei Material verloren geht oder der König in einen Angriff läuft',
+  verweis:{art:'lektion',id:'fried-liver'}},
+ {id:'schach',titel:'Schach nur mit Zweck',art:'warnung',pruefung:'zug',vor:'dem Schach',
+  regel:'Gib Schach nur mit einem Zweck.',
+  gilt:'das Schach nichts gewinnt und der König danach besser steht',
+  nicht:'das Schach Material gewinnt, matt setzt oder ein Dauerschach erzwingt',
+  verweis:null},
+];
+export const REGEL=Object.fromEntries(KATALOG.map(r=>[r.id,r]));
+// Reihenfolge der Erkennung: die erste passende Zug-Regel ist die Absicht
+export const ZUG_REGELN=['figuren-tauschen','bauern-tauschen','dame-offen','quadrat','bauernraub','rochade','turm-linie','springer-rand','schach'];
+// Endspiel-Regeln nach dem Material am Ende der Abwicklung
+export const END_REGELN=['kpk','turm-mehrbauer','ungleiche-laeufer'];
+
+// Feste Sätze (FR.4 hält docs/faustregeln.md gleich). {regel} usw. aus dem Katalog, Züge und Felder vom Brett.
+export const FEST={
+ gedanke:'Dein Gedanke: {regel}',
+ faustregel:'Dazu gibt es eine Faustregel: {regel}',
+ bedingung:'Das gilt, wenn {gilt}, aber nicht, wenn {nicht}.',
+ hierAb:'Hier entsteht nach {folge} {endspiel}, {wort}: {grund}',
+ hierStill:'Hier entsteht {endspiel}, {wort}: {grund}',
+ hierZug:'Hier {wort}: {grund}',
+ vorrang:'Der Gedanke war vertretbar, aber vor {vor} steht die Kontrolle. {frage}',
+ zugGut:'ist {zug} gut',
+ zugTeuer:'kostet {zug} {cp} Bauern gegenüber {best}',
+ // Wort zum Ergebnis aus Sicht des Lernenden
+ gewinn:'für dich gewonnen',verlust:'für dich verloren',ausgeglichen:'ausgeglichen',besser:'du stehst besser, aber es ist nicht gewonnen',
+ schlechter:'du stehst schlechter, aber es ist nicht verloren',
+ // Gründe: was hier gilt oder fehlt
+ vorsprungBleibt:'Dein Vorsprung bleibt, und das reicht.',
+ vorsprungWeg:'Dein Vorsprung ist dabei verloren gegangen.',
+ vorsprungReichtNicht:'Der Vorsprung bleibt, reicht hier aber nicht zum Gewinn.',
+ kpkGewinn:'Dein König erreicht ein Schlüsselfeld vor dem Bauern.',
+ kpkOpposition:'Der andere König steht vor dem Bauern und hält die Opposition.',
+ kpkQuadrat:'Der Bauer läuft dem König davon.',
+ kpkEingeholt:'Der König holt den Bauern ein.',
+ kpkRandbauer:'Gegen den Randbauern erreicht der König die Ecke.',
+ quadratStimmt:'Das Quadrat sagt es richtig voraus.',
+ quadratTaeuscht:'Das Quadrat täuscht hier, weil andere Bauern oder der König den Weg ändern.',
+ lucena:'Der andere König ist vom Bauern abgeschnitten.',
+ philidor:'Der andere König steht vor dem Bauern.',
+ turmAbgeschnittenRemis:'Der andere König ist abgeschnitten, aber der Turm hält trotzdem.',
+ turmVorGewinn:'Der andere König steht zwar vor dem Bauern, wird aber verdrängt.',
+ laeuferHaelt:'Mit den ungleichfarbigen Läufern hält der Verteidiger.',
+ laeuferGewinnt:'Trotz ungleichfarbiger Läufer reicht der Vorsprung hier.',
+ dameDauerschach:'Die Dame hält den offenen König in Schach.',
+ dameReichtNicht:'Der König findet Schutz, und dann zählt das Material.',
+ randWenig:'Von {z} aus erreicht der Springer nur {n} Felder.',
+ randAngriff:'Von {z} aus greift der Springer {art} an.',
+ linieOffen:'Die {l}-Linie ist offen.',
+ linieSiebte:'Der Turm steht auf der siebten Reihe.',
+ linieHalb:'Die {l}-Linie ist nur halb offen.',
+ linieAngriff:'Auf {z} wird der Turm angegriffen.',
+ raubUnentwickelt:'{n} deiner Leichtfiguren stehen noch auf ihrem Ausgangsfeld.',
+ raubSicher:'Der Bauer ist ohne Gefahr zu holen.',
+ rochadeGut:'Der König steht nach der Rochade sicher.',
+ rochadeTeuer:'Nach der Rochade geht etwas verloren.',
+ schachLeer:'Gewonnen ist mit dem Schach nichts.',
+ schachZweck:'Das Schach hat einen Zweck: Es bringt dir etwas ein.',
+ tauschGut:'Der Bauerntausch hilft dir.',
+ tauschSchlecht:'Der Tausch hilft hier dem Gegner.',
+ randTrotzdem:'Hier steht der Springer am Rand trotzdem gut.',
+ linieAnderswo:'Der Turm wird an anderer Stelle gebraucht.',
+ offen:'Die Rechnung ist nicht rechtzeitig fertig geworden.',
+};
+
+const anders=f=>f=='w'?'b':'w',WERT={p:1,n:3,b:3,r:5,q:9,k:0};
+const fuell=(t,v)=>t.replace(/\{(\w+)\}/g,(_,k)=>v[k]??'{'+k+'}');
+const fl=q=>q.charCodeAt(0)-97,rg=q=>+q[1]-1,feld=(f,r)=>String.fromCharCode(97+f)+(r+1),dist=(a,b)=>Math.max(Math.abs(fl(a)-fl(b)),Math.abs(rg(a)-rg(b)));
+function stuecke(fen){const o=[];for(const [r,z] of fen.split(' ')[0].split('/').entries()){let f=0;for(const c of z){if(/\d/.test(c))f+=+c;else{o.push({q:feld(f,7-r),t:c.toLowerCase(),c:c==c.toUpperCase()?'w':'b'});f++}}}return o}
+const zahl=(S,c,t)=>S.filter(s=>s.c==c&&s.t==t).length;
+// Materialvorsprung der Seite f in Bauern (Bauer 1, Springer und Läufer 3, Turm 5, Dame 9)
+export const material=(fen,f)=>stuecke(fen).reduce((a,s)=>a+(s.c==f?1:-1)*WERT[s.t],0);
+const farbe=q=>(fl(q)+rg(q))%2;
+// Freibauer: kein gegnerischer Bauer davor auf derselben oder einer Nachbarlinie
+function frei(S,s){const v=s.c=='w'?1:-1;return!S.some(o=>o.t=='p'&&o.c!=s.c&&Math.abs(fl(o.q)-fl(s.q))<=1&&(rg(o.q)-rg(s.q))*v>0)}
+// Züge des Bauern s bis zur Umwandlung (vom Grundfeld ein Doppelschritt) und sein Umwandlungsfeld
+const wegB=s=>{const r=s.c=='w'?rg(s.q):7-rg(s.q);return r==1?5:7-r},zielB=s=>feld(fl(s.q),s.c=='w'?7:0);
+
+// ---------- Endspiel aus dem Material
+// -> {art, name}. art: 'kpk' | 'bauern' | 'turm' | 'dame' | 'laeufer-ungleich' | 'laeufer' | 'springer' | 'figuren' | 'koenige'
+const FIGUR={q:['Dame','Damen'],r:['Turm','Türme'],b:['Läufer','Läufer'],n:['Springer','Springer']},ZAHLW=['','ein','zwei','drei','vier'];
+const satzFiguren=(S,c)=>{const t=['q','r','b','n'].filter(x=>zahl(S,c,x)).map(x=>{const n=zahl(S,c,x);return n==1?FIGUR[x][0]:ZAHLW[n]+' '+FIGUR[x][1]});
+ return t.length?t.length<2?t[0]:t.slice(0,-1).join(', ')+' und '+t.at(-1):'König'};
+export function endspiel(fen){const S=stuecke(fen),F=S.filter(s=>'qrbn'.includes(s.t)),P=S.filter(s=>s.t=='p');
+ const sig=c=>['q','r','b','n'].map(t=>zahl(S,c,t)).join('');
+ if(!F.length)return!P.length?{art:'koenige',name:'ein Endspiel nur mit den Königen'}:P.length==1?{art:'kpk',name:'König und Bauer gegen König'}:{art:'bauern',name:'ein Bauernendspiel'};
+ if(sig('w')==sig('b')){const s=sig('w');
+  if(s=='0100')return{art:'turm',name:'ein Turmendspiel'};if(s=='1000')return{art:'dame',name:'ein Damenendspiel'};
+  if(s=='0010'){const [a,b]=F;return farbe(a.q)!=farbe(b.q)?{art:'laeufer-ungleich',name:'ein Endspiel mit ungleichfarbigen Läufern'}:{art:'laeufer',name:'ein Läuferendspiel'}}
+  if(s=='0001')return{art:'springer',name:'ein Springerendspiel'}}
+ return{art:'figuren',name:'eine Stellung mit '+satzFiguren(S,'w')+' gegen '+satzFiguren(S,'b')}}
+
+// Ergebnis aus Sicht von ich. cp aus Sicht der Seite am Zug in fen (null: nichts gerechnet). -> {t:'gewinn'|'remis'|'verlust'|'offen', cp, quelle}
+export function ergebnisVon(fen,ich,cp){const c=new Chess(fen);
+ if(c.isCheckmate())return{t:c.turn()==ich?'verlust':'gewinn',cp:null,quelle:'brett'};
+ if(c.isDraw()||c.isStalemate())return{t:'remis',cp:0,quelle:'brett'};
+ const k=kpk(fen);if(k){const meins=k.bauer==ich;return{t:k.ergebnis=='remis'?'remis':meins?'gewinn':'verlust',cp:cp==null?null:(c.turn()==ich?cp:-cp)||0,quelle:'kpk',grund:k.grund,endspiel:k.endspiel}}
+ if(cp==null)return{t:'offen',cp:null,quelle:null};
+ const v=(c.turn()==ich?cp:-cp)||0;return{t:v>=K.GEWINN_CP?'gewinn':v<=-K.GEWINN_CP?'verlust':'remis',cp:v,quelle:'rechne'}}
+const wortVon=e=>e.t=='gewinn'?FEST.gewinn:e.t=='verlust'?FEST.verlust:e.cp==null||Math.abs(e.cp)<=K.REMIS_CP?FEST.ausgeglichen:e.cp>0?FEST.besser:FEST.schlechter;
+
+// ---------- Erkennung der Absicht (nur Brett, keine Rechnung)
+const START={w:['b1','c1','f1','g1'],b:['b8','c8','f8','g8']};
+export const unentwickelt=(fen,f)=>{const S=stuecke(fen);return START[f].filter(q=>S.some(s=>s.q==q&&s.c==f&&'nb'.includes(s.t))).length};
+// Bauern vor dem König (Linie des Königs und Nachbarlinien, die zwei Reihen vor ihm)
+export function schild(fen,f){const S=stuecke(fen),k=S.find(s=>s.c==f&&s.t=='k'),v=f=='w'?1:-1;
+ return S.filter(s=>s.c==f&&s.t=='p'&&Math.abs(fl(s.q)-fl(k.q))<=1&&[1,2].includes((rg(s.q)-rg(k.q))*v)).length}
+const nurBauern=S=>S.every(s=>'kp'.includes(s.t));
+// Zug-Regeln, die zum Zug passen, in der Reihenfolge ZUG_REGELN -> [{id, ...}]
+export function erkenne(fen,zug){const m=Wl.zug(fen,zug);if(!m)return[];const ich=m.color,er=anders(ich),S=stuecke(fen),N=stuecke(m.after),o=[];
+ const vor=material(fen,ich),c=new Chess(m.after),schach=/\+$/.test(m.san);
+ const tausch=Wl.absicht(fen,m.san)?.t=='tausch'||m.captured&&m.captured!='p'&&WERT[m.captured]==WERT[m.piece]&&c.attackers(m.to,er).length>0;
+ const bauernTausch=m.piece=='p'&&(m.captured=='p'||!m.captured&&(c.attackers(m.to,er).some(q=>N.find(s=>s.q==q)?.t=='p')||[-1,1].some(d=>{const z=feld(fl(m.to)+d,rg(m.to)+(ich=='w'?1:-1));return fl(m.to)+d>=0&&fl(m.to)+d<8&&N.some(s=>s.q==z&&s.t=='p'&&s.c==er)})));
+ if(tausch&&vor>=1)o.push({id:'figuren-tauschen',a:m.piece,n:vor});
+ if(bauernTausch&&vor<=-1)o.push({id:'bauern-tauschen',n:-vor});
+ if(m.piece=='q'&&schach&&vor<=-1&&schild(m.after,er)<=K.SCHILD_MAX)o.push({id:'dame-offen',n:-vor});
+ if(nurBauern(S)){const s=N.find(x=>x.q==m.to);
+  if(m.piece=='p'&&frei(N,s))o.push({id:'quadrat',rolle:'laeufer',z:m.to});
+  else if(m.piece=='k'){const P=N.filter(x=>x.t=='p'&&x.c==er&&frei(N,x));if(P.length)o.push({id:'quadrat',rolle:'jaeger',z:P.sort((a,b)=>wegB(a)-wegB(b))[0].q})}}
+ if(m.captured=='p'&&+fen.split(' ')[5]<=K.EROEFFNUNG_ZUG&&unentwickelt(fen,ich)>=K.UNENTWICKELT_MIN)o.push({id:'bauernraub',n:unentwickelt(fen,ich)});
+ if(/[kq]/.test(m.flags))o.push({id:'rochade'});
+ if(m.piece=='r'&&!m.captured){const P=S.filter(s=>s.t=='p'&&fl(s.q)==fl(m.to)),sieb=rg(m.to)==(ich=='w'?6:1);
+  if(!P.some(s=>s.c==ich)||sieb)o.push({id:'turm-linie',l:m.to[0],offen:!P.length,siebte:sieb,z:m.to})}
+ if(m.piece=='n'&&'ah'.includes(m.to[0])&&!m.captured)o.push({id:'springer-rand',z:m.to});
+ if(schach&&!o.some(x=>x.id=='dame-offen'||x.id=='figuren-tauschen'))o.push({id:'schach'});
+ return o}
+// Endspiel-Regel zur Stellung (nach dem Zug oder am Ende der Abwicklung) aus Sicht von ich -> {id, ...} oder null
+export function endRegel(fen,ich){const e=endspiel(fen),n=material(fen,ich);
+ if(e.art=='kpk'&&n>0)return{id:'kpk'};
+ if(e.art=='turm'&&n==1)return{id:'turm-mehrbauer'};
+ if(e.art=='laeufer-ungleich'&&n!=0)return{id:'ungleiche-laeufer',n};
+ return null}
+
+// ---------- Abwicklung
+async function werte(rechne,fen,alle){let r;try{r=await rechne(fen,{alle})}catch{return null}return Wl.lies(fen,r)}
+// fen = Stellung vor dem Zug, zug = Zug des Lernenden. o.tausch: der Gegner nimmt zuerst auf dem Zielfeld (der gewünschte Tausch),
+// wenn er dort schlagen kann (dafür Werte aller Züge). -> {fen, zug, uci, ich, schritte:[{fen, san, uci, nach, seite:'ich'|'er', cp, schlag}],
+// ende, endspiel:{art, name}, ergebnis:{t, cp, quelle, grund?}, vor, nach (Materialvorsprung vor dem Zug und am Ende), fertig, tiefe}
+export async function abwicklung(fen,zug,rechne,o={}){const m=Wl.zug(fen,zug);if(!m)throw new Error('Zug nicht legal: '+zug);
+ const ich=m.color,S=[],max=o.max??K.ABWICKLUNG_MAX,angebot=o.tausch&&!m.captured?m.to:null;let f=m.after,w=null,fertig=true,tiefe=null;
+ const t=x=>{if(x?.t!=null)tiefe=tiefe==null?x.t:Math.min(tiefe,x.t)};
+ for(let i=0;i<max;i++){const c=new Chess(f);if(c.isGameOver())break;
+  w=await werte(rechne,f,i==0&&!!angebot);t(w);if(!w?.z.length){w=null;fertig=false;break}
+  let e=w.z[0];if(i==0&&angebot){const x=w.z.find(z=>z.uci.slice(2,4)==angebot&&Wl.zug(f,z.uci).captured);if(x)e=x}
+  const mv=Wl.zug(f,e.uci);
+  if(!(mv.captured||mv.promotion||c.inCheck()&&S.at(-1)?.schlag))break;
+  S.push({fen:f,san:mv.san,uci:e.uci,nach:mv.after,seite:mv.color==ich?'ich':'er',cp:e.cp,schlag:!!mv.captured});f=mv.after;w=null}
+ if(!w&&fertig&&!new Chess(f).isGameOver()){w=await werte(rechne,f,false);t(w);if(!w?.z.length){w=null;fertig=false}}
+ return{fen,zug:m.san,uci:Wl.uci(m),ich,schritte:S,ende:f,endspiel:endspiel(f),ergebnis:ergebnisVon(f,ich,w?w.z[0].cp:null),
+  vor:material(fen,ich),nach:material(f,ich),fertig,tiefe}}
+
+// ---------- Regel prüfen
+// x = {regel:{id, …aus erkenne/endRegel}, ab (Abwicklung), verlust (cp hinter dem besten Zug), m (chess.js-Zug)}
+// -> {gilt: true|false|null (nicht entschieden), grund (Schlüssel in FEST), v (Platzhalter)}. gilt heißt: Was die Regel verspricht,
+// tritt hier ein (Tausch: Vorsprung bleibt und gewinnt; KPK und Turmendspiel: gewonnen; ungleiche Läufer: remis; Dame: nicht
+// verloren; Quadrat: die Zählung sagt das Ergebnis richtig voraus; Zug-Regeln: Rat befolgt und gut bzw. Warnung missachtet und teuer).
+const vorDem=(S,s,k)=>{const v=s.c=='w'?1:-1;return Math.abs(fl(k.q)-fl(s.q))<=1&&(rg(k.q)-rg(s.q))*v>0};
+const ART_AKK={p:'einen Bauern',n:'einen Springer',b:'einen Läufer',r:'einen Turm',q:'die Dame',k:'den König'};
+const SPR=[[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]];
+const sprung=q=>SPR.map(([a,b])=>[fl(q)+a,rg(q)+b]).filter(([a,b])=>a>=0&&a<8&&b>=0&&b<8).map(([a,b])=>feld(a,b));
+export function pruefe(x){const {regel:r,ab,m}=x,e=ab.ergebnis,ich=ab.ich,er=anders(ich);
+ const endOffen=e.t=='offen',zugGut=x.verlust==null?null:x.verlust<=K.GUT_CP,o=(gilt,grund,v={})=>({gilt,grund,v});
+ switch(r.id){
+  case'figuren-tauschen':if(ab.nach<1)return o(false,'vorsprungWeg');if(endOffen)return o(null,'offen');
+   return e.t=='gewinn'?o(true,'vorsprungBleibt'):o(false,'vorsprungReichtNicht');
+  case'kpk':{if(e.quelle!='kpk')return o(null,'offen');const g=e.t=='gewinn';
+   return o(g,g?(e.grund=='quadrat'?'kpkQuadrat':'kpkGewinn'):{randbauer:'kpkRandbauer',opposition:'kpkOpposition',quadrat:'kpkEingeholt'}[e.grund])}
+  case'quadrat':{if(endOffen)return o(null,'offen');const N=stuecke(m.after);let innen;
+   if(r.rolle=='laeufer'){const s=N.find(q=>q.q==r.z),k=N.find(q=>q.t=='k'&&q.c==er);innen=dist(k.q,zielB(s))<=wegB(s)+1;   // er ist am Zug
+    const gilt=!innen==(e.t=='gewinn');return o(gilt,gilt?'quadratStimmt':'quadratTaeuscht')}
+   const s=N.find(q=>q.q==r.z),k=N.find(q=>q.t=='k'&&q.c==ich);innen=dist(k.q,zielB(s))<=wegB(s);     // der Bauer ist am Zug
+   const gilt=innen==(e.t!='verlust');return o(gilt,gilt?'quadratStimmt':'quadratTaeuscht')}
+  case'turm-mehrbauer':{if(endOffen)return o(null,'offen');const E=stuecke(ab.ende),P=E.filter(q=>q.t=='p'&&q.c==ich&&frei(E,q)).sort((a,b)=>wegB(a)-wegB(b));
+   const k=E.find(q=>q.t=='k'&&q.c==er),vor=!P.length||vorDem(E,P[0],k),g=e.t=='gewinn';
+   return o(g,vor?(g?'turmVorGewinn':'philidor'):(g?'lucena':'turmAbgeschnittenRemis'))}
+  case'ungleiche-laeufer':{if(endOffen)return o(null,'offen');const gilt=e.t=='remis';return o(gilt,gilt?'laeuferHaelt':'laeuferGewinnt')}
+  case'dame-offen':{if(endOffen)return o(null,'offen');const gilt=e.t!='verlust';return o(gilt,gilt?'dameDauerschach':'dameReichtNicht')}
+ }
+ if(zugGut==null)return o(null,'offen');
+ const gilt=REGEL[r.id].art=='rat'?zugGut:!zugGut;
+ switch(r.id){
+  case'bauern-tauschen':return o(gilt,zugGut?'tauschGut':'tauschSchlecht');
+  case'springer-rand':{const N=stuecke(m.after),ziel=sprung(r.z).map(q=>N.find(s=>s.q==q&&s.c==er&&s.t!='p')).filter(Boolean).sort((a,b)=>WERT[b.t]-WERT[a.t]);
+   if(gilt)return o(true,'randWenig',{z:r.z,n:sprung(r.z).length});return ziel.length?o(false,'randAngriff',{z:r.z,art:ART_AKK[ziel[0].t]}):o(false,'randTrotzdem')}
+  case'turm-linie':if(gilt)return o(true,r.siebte?'linieSiebte':r.offen?'linieOffen':'linieHalb',{l:r.l});
+   return new Chess(m.after).attackers(r.z,er).length?o(false,'linieAngriff',{z:r.z}):o(false,'linieAnderswo');
+  case'bauernraub':return gilt?o(true,'raubUnentwickelt',{n:r.n}):o(false,'raubSicher');
+  case'rochade':return o(gilt,gilt?'rochadeGut':'rochadeTeuer');
+  case'schach':return o(gilt,gilt?'schachLeer':'schachZweck');
+ }
+ throw new Error('keine Regel '+r.id)}
+
+// ---------- Anwendung
+// Größter Materialgewinn des Angreifers entlang der Zeile pv ab start (kein weiterer Aufruf): an jedem seiner Züge, auf den der
+// nächste Zug der Zeile nicht zurückschlägt, die Bilanz aus widerlegung.ergebnis; höchstens FOLGE_MAX Halbzüge, Matt zuerst.
+// Eigene Hilfe, weil widerlegung.folge schon beim ersten Gewinn endet (im Pflichtfall nach Dxf5+ mit dem Bauern, vor Txd8+).
+// -> {art, n, satz, folge:[SAN]} oder null
+export function verlustLinie(start,pv,max=Wl.K.FOLGE_MAX){const c=new Chess(start),a=c.turn(),S=[];let best=null;
+ for(let i=0;i<Math.min(max,pv.length);i++){const seite=c.turn()==a?'a':'v',m=Wl.zug(c.fen(),pv[i]);if(!m)break;c.move(m.san);
+  S.push({seite,umw:m.promotion,san:m.san});if(seite!='a'||pv[i+1]&&Wl.zug(c.fen(),pv[i+1])?.captured)continue;
+  const e=Wl.ergebnis(start,c.fen(),a,S),x={...e,folge:S.map(q=>q.san)};if(e.art=='matt')return x;if(!best||e.n>best.n)best=x}
+ return best}
+const gross=t=>t[0].toUpperCase()+t.slice(1);
+// Drei Sätze zur Regel: Gedanke (bzw. Faustregel), Bedingung, was hier herauskommt und welche Bedingung fehlt.
+export function saetze(A){const r=REGEL[A.regel.id],P=A.pruefung,E=A.endPruefung,ab=A.abwicklung;
+ const s1=fuell(r.art=='rat'?FEST.gedanke:FEST.faustregel,{regel:r.regel}),s2=fuell(FEST.bedingung,{gilt:r.gilt,nicht:r.nicht});
+ // Ein erkanntes Endspiel erklärt genauer als „reicht nicht“ / „reicht“
+ const G=E&&['vorsprungBleibt','vorsprungReichtNicht'].includes(P.grund)?E:P,grund=fuell(FEST[G.grund],G.v);
+ let s3;
+ if(r.pruefung=='endspiel'){const wort=ab.ergebnis.t=='offen'?FEST.offen.replace(/\.$/,'').toLowerCase():wortVon(ab.ergebnis);
+  s3=ab.schritte.length?fuell(FEST.hierAb,{folge:ab.schritte.map(s=>s.san).join(' '),endspiel:ab.endspiel.name,wort,grund})
+   :fuell(FEST.hierStill,{endspiel:ab.endspiel.name,wort,grund})}
+ else{const wort=A.verlust==null?FEST.offen.replace(/\.$/,'').toLowerCase():A.verlust<=K.GUT_CP?fuell(FEST.zugGut,{zug:A.zug}):fuell(FEST.zugTeuer,{zug:A.zug,cp:Wl.bauern(A.verlust),best:A.best.san});
+  s3=fuell(FEST.hierZug,{wort,grund})}
+ return[s1,s2,s3]}
+export const kontrolle=r=>fuell(FEST.vorrang,{vor:REGEL[r].vor,frage:SCHRITTE[3].frage});
+
+// fen = Stellung vor dem Zug, zug = Zug des Lernenden (UCI oder SAN). Ohne passende Regel: regel null.
+// -> {fen, zug (SAN), uci, regel:{id, …}|null, absicht:[…alle passenden Zug-Regeln], endRegel:{id}|null, abwicklung, pruefung,
+//     endPruefung, verlust, best:{san, uci, cp}|null, vorrang (Widerlegung aus widerlegung.js, dazu verlust = verlustLinie entlang
+//     der Zeile des Zugs)|null, kontrolle (Satz)|null,
+//     saetze:[drei], text, verweis, fertig}
+export async function anwendung(fen,zug,rechne){const m=Wl.zug(fen,zug);if(!m)throw new Error('Zug nicht legal: '+zug);
+ const A=erkenne(fen,m.san),R=await Wl.urteilKurz(fen,m.san,rechne);let fertig=R.fertig;
+ const verlust=R.best&&R.cp!=null?R.best.cp-R.cp:null;let vorrang=null;
+ if(R.urteil?.t=='fehler'){const W=await Wl.widerlegung(fen,m.san,rechne);if(!W.fertig)fertig=false;
+  if(W.ergebnis.art!='nichts'){const z=R.w.z.find(e=>e.uci==Wl.uci(m));vorrang={...W,verlust:verlustLinie(m.after,z.pv.slice(1))}}}
+ let regel=A[0]??null;
+ const ab=await abwicklung(fen,m.san,rechne,{tausch:regel?.id=='figuren-tauschen'||regel?.id=='bauern-tauschen'});if(!ab.fertig)fertig=false;
+ const end=endRegel(ab.ende,m.color);if(!regel&&end)regel=end;
+ const o={fen,zug:m.san,uci:Wl.uci(m),regel,absicht:A,endRegel:end,abwicklung:ab,verlust,best:R.best,vorrang,fertig};
+ if(!regel)return{...o,pruefung:null,endPruefung:null,kontrolle:null,saetze:[],text:'',verweis:null};
+ const x={ab,m,verlust},pruefung=pruefe({...x,regel}),endPruefung=end&&end.id!=regel.id?pruefe({...x,regel:end}):null;
+ const S=saetze({...o,pruefung,endPruefung}),k=vorrang?kontrolle(regel.id):null;
+ const G=endPruefung||pruefung,verweis=G.grund=='philidor'?{art:'endspiel',id:'philidor'}:(end||regel).id=='kpk'&&ab.ergebnis.endspiel?{art:'endspiel',id:ab.ergebnis.endspiel}
+  :REGEL[(end||regel).id].verweis??REGEL[regel.id].verweis;
+ return{...o,pruefung,endPruefung,kontrolle:k,saetze:S,text:vorrang?k:S.join(' '),verweis}}
