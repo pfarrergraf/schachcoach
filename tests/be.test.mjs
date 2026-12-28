@@ -305,3 +305,32 @@ test('BE.6: Antworten der Blickschule gehen ins Antwortprotokoll und zählen im 
  assert.match(app,/const bsG=\(\)=>S\.bse\?\?=Ln\.blickGesehen\(LZ,bsL\(\)\);/);assert.match(app,/const neu=!\(S\.bf\|\|\[\]\)\.includes\(x\.e\.fen\),/);assert.match(app,/merke:\(r,sek\)=>bfMerke\(r,sek,neu\)\}/);
  assert.match(app,/\(x\?\.merke\|\|bsMerke\)\(Bs\.loese\(A,s,ant\)/);assert.match(app,/bsMerke\(r,sek\)\}/,'Form F');
  assert.doesNotMatch(app,/Bs\.kompetenzAntworten/,'nur blickLog setzt die erste Begegnung')});
+
+// BE.8: say, input und pause aus app.js mit einem kleinen Ersatz für #talk (Höhen je Blase, Rollen wie im Browser begrenzt)
+const talkLauf=()=>{const app=datei('app.js'),teil=(von,bis)=>app.slice(app.indexOf(von),app.indexOf(bis,app.indexOf(von)));
+ const code=teil('function say(','const ask=')+teil('let ank=null;','const choose=')+teil('async function pause(','\n');
+ const H=200,kids=[],k={clientHeight:H,s:0,children:kids,append(p){kids.push(p)},get firstChild(){return kids[0]},
+  get scrollHeight(){return 12+kids.reduce((a,p)=>a+p.offsetHeight+8,0)},get scrollTop(){return this.s},set scrollTop(v){this.s=Math.min(Math.max(0,v),Math.max(0,this.scrollHeight-H))}};
+ const el=()=>{const p={textContent:'',className:'',offsetHeight:60,get offsetTop(){return 12+kids.slice(0,kids.indexOf(p)).reduce((a,q)=>a+q.offsetHeight+8,0)},
+  get isConnected(){return kids.includes(p)},remove(){kids.splice(kids.indexOf(p),1)},classList:{remove(c){p.className=p.className.split(' ').filter(x=>x!=c).join(' ')}}};return p};
+ const doc={createElement:el,querySelectorAll:()=>kids.filter(p=>p.className.split(' ').includes('now'))},B={};
+ const f=new Function('$','document','S','V','B','hush','wait','alive',code+'\nreturn {say,input,pause}')(s=>s=='#talk'?k:null,doc,{vmode:0},{quiet:async()=>{}},B,()=>{},async()=>{},()=>()=>{});
+ const unten=()=>Math.max(0,k.scrollHeight-H),zug=async()=>{const r=f.input('w');B.onmove({san:'e4'});await r};
+ return {...f,k,kids,unten,zug}};
+const jetzt=kids=>kids.filter(p=>p.className.split(' ').includes('now'));
+
+test('BE.8: Nach einem Zug bleibt die erste neue Blase oben im Bild, ohne Zug rollt der Verlauf wie bisher ans Ende',async()=>{
+ const t=talkLauf();for(let i=0;i<3;i++)t.say('Vorher '+i);assert.equal(t.k.scrollTop,t.unten(),'ohne Zug: ans Ende');
+ await t.zug();t.say('Grund und Gegenzug','trap');const a=t.kids.at(-1);
+ for(const s of ['Die Idee: …','Als Nächstes: …','Merksatz','Plan','Ende'])t.say(s,'stat',null);
+ assert.ok(t.unten()>a.offsetTop-10,'sechs Blasen passen nicht ins Bild');
+ assert.equal(t.k.scrollTop,a.offsetTop-10,'gerollt bis zur ersten neuen Blase, nicht weiter');
+ assert.deepEqual(jetzt(t.kids),[a],'die erste neue Blase bleibt hervorgehoben');assert.equal(t.kids.at(-1).className,'stat');
+ await t.pause(0);t.say('Nach der Pause');assert.equal(t.k.scrollTop,t.unten(),'nach einer Pause wieder ans Ende');assert.deepEqual(jetzt(t.kids),[t.kids.at(-1)]);
+ await t.zug();t.say('Kurz','good');t.say('Auch kurz','stat',null);assert.equal(t.k.scrollTop,t.unten(),'passt alles ins Bild: ans Ende');
+ t.input('w');t.say('Neue Frage');assert.equal(t.k.scrollTop,t.unten(),'eine neue Frage löst den Anker');
+ await t.zug();t.say('Anker');t.kids.splice(0);t.say('Neu');assert.equal(t.k.scrollTop,0,'Anker entfernt: zurück zur alten Regel');
+ for(let i=0;i<20;i++)t.say('x'+i);assert.equal(t.kids.length,14,'höchstens 14 Blasen')});
+
+test('BE.8: Eigene Fehler nennen nach „Genau.“ nur dann die Folge der Engine, wenn der gespielte Zug ihr erster ist (BE.10-Vorgriff)',()=>{
+ assert.match(datei('app.js'),/Genau\. \$\{d\?\.warum\|\|m\.lan!=b\.pv\[0\]\?'':gain\(x\.fen,b\.pv,b\.cp\)\.text\+'\.'\}/)});
