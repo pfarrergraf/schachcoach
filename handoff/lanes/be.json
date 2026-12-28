@@ -1,34 +1,34 @@
 {
-  "lane": "be",
-  "ready": "506fbe6024b0e74f658279b6c541c5f91df3a2b7",
-  "done": false,
-  "waits_on": [
-    "Integrator: handoff/lanes/be-profil.patch anwenden (git apply; profil.js BE.29: IndexedDB, kopf()/status()/laden(), binden() mit Leseanzeige; dazu tests/profil.test.mjs und der Text in tools/meine.py). Der Runner führt profil.js noch unter Shared Files, obwohl .lanes/config.toml es seit BE.28 herausgenommen hat – Runner neu laden, sonst scheitert auch BE.28 am selben Punkt."
-  ],
-  "wiring": [
-    "profil.js + tests/profil.test.mjs + tools/meine.py (Integrator, BE.29): handoff/lanes/be-profil.patch per git apply übernehmen (profil.js ~53 Zeilen geändert, Test +44 Zeilen, meine.py 1 Zeile). app.js ruft Pr.kopf?.() und Pr.laden?.() schon optional auf; nach dem Patch können die ?. entfallen.",
-    "tools/stimme.mjs (Integrator, Nachlauf zu BE.25): zwei neue feste Sätze vertonen, beide kommen schon über saetze.js alle(): 'Ist er sicher, oder verliert er etwas? Überlege, was dein Gegner darauf antworten kann.' (SATZ.uebung_urteil) und 'Stärkste Antwort deines Gegners:' (FEST). Die alten Clips 'Ist dieser Zug sicher oder ein Fehler?' und 'Sicher oder Fehler? Prüf die Antwort deines Gegners.' werden nicht mehr gebraucht.",
-    "saetze.js/tools/stimme.mjs (Integrator, Nachlauf zu BE.26): der feste Satz 'Darauf kommt:' (FEST) ist entfernt, kein Aufrufer mehr; sein Clip wird nicht mehr gebraucht. 'Darauf kommt' als Einleitung in SATZ.fehler_stopp_stufe2_dann_zug bleibt. Keine neuen Sätze zu vertonen: alles Neue kommt aus widerlegung.js (FEST, KARTE) oder enthält Züge.",
-    "widerlegung.js (Spur wl, ~3 Zeilen, optional): urteilKurz unterscheidet verpasste Chance und Widerlegung nicht (lage.t nie 'chance'). Vorschlag: Ergebnis der Zeile des gespielten Zugs ab m.after als R.gegner liefern und das Urteil '{zug} lässt die Chance aus.' als FEST.urtChance; app.js (verpasst(), BE.14/BE.18) rechnet das bis dahin selbst.",
-    "docs/kompetenz.md (Integrator, optional, 1 Zeile): neue Antwortart y 'folge' (Folgeentscheidung, BE.20) mit id 'fe:<epd>:<uci>', ohne kp und e; zählt nicht im Übungskanal.",
-    "Knöpfe aus BE.19, BE.17 und BE.20 ('Eigene Idee prüfen', 'Widerlegung zeigen', 'Zurück zur Folge', 'Weiterüben: <Titel>'): nur Text, keine Vertonung nötig.",
-    "faustregeln.js (Spur fr, FR.5): app.js behandelt eine Absicht aus erkenne() bzw. A.regel mit eindeutig:false als nicht erkannt (Funktion klar, BE.21). Bitte das Feld genau so nennen; fehlt es, gilt die Absicht als eindeutig.",
-    "Integrator (offen, ohne Punkt): widerlegt() ohne Urteil (nur noch partieZeig und Zugkarte ohne Urteil bzw. Engine aus) rechnet die ganze Folge vorab und zeigt bei Ergebnis 'nichts' weiter stille Züge. Die Karten 'sicher oder Fehler' sind seit BE.26 nicht mehr betroffen.",
-    "explain.js (Integrator, optional): gain() hat in app.js keinen Aufrufer mehr (nur noch tests/explain.test.mjs); kann bei Gelegenheit samt Test entfallen.",
-    "BE.29 (Integrator, Hinweis): neue Texte (Statuszeile, 'Profil wird gelesen …', 'Profil übernommen. …', Knöpfe 'Profil vom PC übernehmen'/'Aktualisieren'/'Entfernen'/'Code übernehmen', Speicher-voll-Hinweis) sind nur Anzeige, keine Vertonung nötig. Bitte im Browser am Handy prüfen: Statuszeile oben in Fortschritt, Übernahme einer echten Profildatei, zweite Wahl derselben Datei.",
-    "app.js save() (Befund, alt, Entscheidung vor BE.28): S.mist wird auf die letzten 400 gekürzt. Ein Profil mit mehr Fehlstellungen verdrängt so ALLE eigenen früheren Einträge des Fehlertrainings; die Übernahme meldet trotzdem alle (z. B. '4.000 neue', behalten 400; zweite Übernahme derselben Datei wieder '3.600 neue'). BE.28 ruft speichern+uebernehmen bei jeder neuen PC-Fassung selbst auf, der Verlust träte dann ohne Zutun auf. Bitte entscheiden: Grenze anheben, Profil-Fehlstellungen getrennt halten oder nur bis zur Grenze übernehmen."
-  ],
-  "questions": [
-    {
-      "id": "be-q1",
-      "text": "Fehlertraining S.mist ist auf 400 begrenzt; ein PC-Profil mit mehr Fehlstellungen verdrängt bei der Übernahme alle eigenen früheren Einträge. Vor BE.28 (automatische Übernahme) entscheiden: Grenze anheben, Profil-Fehlstellungen getrennt halten oder nur bis zur Grenze übernehmen?",
-      "since": "2026-12-28"
-    }
-  ],
-  "next": "Merge-Notiz erledigt (506fbe6: profil.js-Teil von BE.29 als handoff/lanes/be-profil.patch, Wartepunkt an den Integrator). Nächster Punkt laut Integrator: BE.30 (Fassung in den Einstellungen sichtbar, Knopf 'Nach neuer Fassung suchen'; app.js setSheet, sw.js), dann BE.28, dann BE.27. BE.28 erst, wenn profil.js nicht mehr geschützt ist (Patch auf main bzw. Runner neu geladen); vorher Antwort auf be-q1 in handoff/answers/be.md prüfen. Details zu BE.28/BE.27 siehe vorige Fassung im Statusbericht.",
-  "round": {
-    "turns": 14,
-    "minutes": 10,
-    "account": "c3"
+ "lane": "be",
+ "ready": "171910813f5819d696522bfdbf28bacebc55fd34",
+ "done": false,
+ "waits_on": [
+  "Integrator: handoff/lanes/be-profil.patch anwenden (git apply; profil.js BE.29: IndexedDB, kopf()/status()/laden(), binden() mit Leseanzeige; dazu tests/profil.test.mjs und der Text in tools/meine.py). Der Runner führt profil.js noch unter Shared Files, obwohl .lanes/config.toml es seit BE.28 herausgenommen hat – Runner neu laden, sonst scheitert auch BE.28 am selben Punkt."
+ ],
+ "wiring": [
+  "profil.js + tests/profil.test.mjs + tools/meine.py (Integrator, BE.29): handoff/lanes/be-profil.patch per git apply übernehmen (profil.js ~53 Zeilen geändert, Test +44 Zeilen, meine.py 1 Zeile). app.js ruft Pr.kopf?.() und Pr.laden?.() schon optional auf; nach dem Patch können die ?. entfallen.",
+  "tools/stimme.mjs (Integrator, Nachlauf zu BE.25): zwei neue feste Sätze vertonen, beide kommen schon über saetze.js alle(): 'Ist er sicher, oder verliert er etwas? Überlege, was dein Gegner darauf antworten kann.' (SATZ.uebung_urteil) und 'Stärkste Antwort deines Gegners:' (FEST). Die alten Clips 'Ist dieser Zug sicher oder ein Fehler?' und 'Sicher oder Fehler? Prüf die Antwort deines Gegners.' werden nicht mehr gebraucht.",
+  "saetze.js/tools/stimme.mjs (Integrator, Nachlauf zu BE.26): der feste Satz 'Darauf kommt:' (FEST) ist entfernt, kein Aufrufer mehr; sein Clip wird nicht mehr gebraucht. 'Darauf kommt' als Einleitung in SATZ.fehler_stopp_stufe2_dann_zug bleibt. Keine neuen Sätze zu vertonen: alles Neue kommt aus widerlegung.js (FEST, KARTE) oder enthält Züge.",
+  "widerlegung.js (Spur wl, ~3 Zeilen, optional): urteilKurz unterscheidet verpasste Chance und Widerlegung nicht (lage.t nie 'chance'). Vorschlag: Ergebnis der Zeile des gespielten Zugs ab m.after als R.gegner liefern und das Urteil '{zug} lässt die Chance aus.' als FEST.urtChance; app.js (verpasst(), BE.14/BE.18) rechnet das bis dahin selbst.",
+  "docs/kompetenz.md (Integrator, optional, 1 Zeile): neue Antwortart y 'folge' (Folgeentscheidung, BE.20) mit id 'fe:<epd>:<uci>', ohne kp und e; zählt nicht im Übungskanal.",
+  "Knöpfe aus BE.19, BE.17 und BE.20 ('Eigene Idee prüfen', 'Widerlegung zeigen', 'Zurück zur Folge', 'Weiterüben: <Titel>'): nur Text, keine Vertonung nötig.",
+  "faustregeln.js (Spur fr, FR.5): app.js behandelt eine Absicht aus erkenne() bzw. A.regel mit eindeutig:false als nicht erkannt (Funktion klar, BE.21). Bitte das Feld genau so nennen; fehlt es, gilt die Absicht als eindeutig.",
+  "Integrator (offen, ohne Punkt): widerlegt() ohne Urteil (nur noch partieZeig und Zugkarte ohne Urteil bzw. Engine aus) rechnet die ganze Folge vorab und zeigt bei Ergebnis 'nichts' weiter stille Züge. Die Karten 'sicher oder Fehler' sind seit BE.26 nicht mehr betroffen.",
+  "explain.js (Integrator, optional): gain() hat in app.js keinen Aufrufer mehr (nur noch tests/explain.test.mjs); kann bei Gelegenheit samt Test entfallen.",
+  "BE.29 (Integrator, Hinweis): neue Texte (Statuszeile, 'Profil wird gelesen …', 'Profil übernommen. …', Knöpfe 'Profil vom PC übernehmen'/'Aktualisieren'/'Entfernen'/'Code übernehmen', Speicher-voll-Hinweis) sind nur Anzeige, keine Vertonung nötig. Bitte im Browser am Handy prüfen: Statuszeile oben in Fortschritt, Übernahme einer echten Profildatei, zweite Wahl derselben Datei.",
+  "app.js save() (Befund, alt, Entscheidung vor BE.28): S.mist wird auf die letzten 400 gekürzt. Ein Profil mit mehr Fehlstellungen verdrängt so ALLE eigenen früheren Einträge des Fehlertrainings; die Übernahme meldet trotzdem alle (z. B. '4.000 neue', behalten 400; zweite Übernahme derselben Datei wieder '3.600 neue'). BE.28 ruft speichern+uebernehmen bei jeder neuen PC-Fassung selbst auf, der Verlust träte dann ohne Zutun auf. Bitte entscheiden: Grenze anheben, Profil-Fehlstellungen getrennt halten oder nur bis zur Grenze übernehmen."
+ ],
+ "questions": [
+  {
+   "id": "be-q1",
+   "text": "Fehlertraining S.mist ist auf 400 begrenzt; ein PC-Profil mit mehr Fehlstellungen verdrängt bei der Übernahme alle eigenen früheren Einträge. Vor BE.28 (automatische Übernahme) entscheiden: Grenze anheben, Profil-Fehlstellungen getrennt halten oder nur bis zur Grenze übernehmen?",
+   "since": "2026-12-28"
   }
+ ],
+ "next": "Der Integrator hat die Rücknahme 506fbe6 wieder aufgehoben (profil.js ist nicht mehr geschützt, Runner neu gestartet) und mergt BE.29 vollständig. Nächste Punkte: BE.30, dann BE.28 (mit der Antwort auf be-q1: Profil-Fehlstellungen getrennt von S.mist halten), dann BE.27. Neue BE-Punkte in TASKS.md beachten.",
+ "round": {
+  "turns": 14,
+  "minutes": 10,
+  "account": "c3"
+ }
 }
