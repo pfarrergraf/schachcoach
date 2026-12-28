@@ -257,10 +257,26 @@ TE.1 bis TE.7 fertig (7 von 7). Mit dieser Runde: Prüfung als Ablauf, Form D �
 - Test B5: leere Daten und nur Schnellschach ohne Diagramm; mit Daten Linie samt Beschriftung. Cache `sc-41`.
   Suite 435/0, check.mjs in Ordnung.
 
+## TE.10 (3825548): warum.json eingehängt
+
+- `lernen.js`: `erklaerung(k, lessons, warum)` hängt den Eintrag aus `warum.json` als `w` an (Karten-ID `z|epd|SAN`), ohne
+  Datei `null`; `t` bleibt erhalten.
+- `app.js`, `zugKarte`: Mit Eintrag steht nach der richtigen Antwort `warum` statt `${Zug}. ${t}` (der Satz beginnt schon
+  mit dem Zug), danach die Sätze aus `nicht`, die Idee und `plan.s` statt „Als Nächstes“. Ein falscher Zug aus `nicht`
+  bekommt seinen Satz und seine Folge (`f`) auf dem Brett, ohne Engine; unter 50 cp keine Widerlegung, Pfeil auf den
+  Repertoirezug. Lektionstext `w` geht weiter allem vor. Alle Sätze aus `warum.json` bleiben stumm (`v=null`), bis sie
+  vertont sind. `warum.json` lädt mit den Lernkarten (`lade(..., null)`); `warum.js` und `warum-wert.json` lädt die App
+  nicht.
+- `sw.js`: `warum.json` eingetragen, Cache `sc-43`.
+- Stimme: Auf den 59 Karten des Piloten spielte die richtige Antwort bisher den Clip `${Zug}. ${t}`; jetzt steht dort
+  `warum`, stumm. Wer mit Stimme übt, hört auf diesen Karten nach der richtigen Antwort nichts, bis `warum.json` vertont
+  ist. Entscheidung beim Integrator (Wiring): so lassen oder bis dahin den Clip von `t` zu `warum` abspielen.
+- `erklaereZug` (Kofferpacken, Sparring; Integrator 792a164) liefert jetzt auch `w`; `kette.js` und `baum.js` nutzen
+  weiter `t` (mit Clip).
+- Tests (drei): Eintrag geht vor `t`, stumm, kein doppelter Zug; falscher Zug aus `nicht` ohne Engine mit Folge, spielbar
+  ohne Widerlegung; ohne Eintrag und ohne Datei wie TE.8.
+
 ## Nächster Schritt
 
-TE.1 bis TE.9, te-q2, B1 bis B6 erledigt. B6 (6aea27c): Kompetenzen haben `kurz` (kompetenz.js), Schritttitel heißen jetzt
-„Kontrolle: Kontrast“, „Kontrolle: Neue Stellungen“ (Form C: „Neue Stellungen“), Kurschritte stehen in Heute ohne „Dein Plan:“;
-Kennungen `k|komp|Form` unverändert, Cache sc-42. Die Sätze `${kurz}: ${Form}` in saetze.js sind neu und brauchen Audio
-(Integrator). Als Nächstes TE.10 (warum.json einhängen, liegt auf main seit b396def) als eigene Scheibe, danach done.
-Wiring `tools/meine.py`, `kette.js`, `baum.js` bleibt beim Integrator.
+Alle Punkte des Abschnitts TE erledigt (TE.1 bis TE.10, B1 bis B6), `done: true`. Beim Integrator: Wiring
+`tools/meine.py`, Audio für die neuen Sätze aus B6 und später aus `warum.json` (siehe Beiblatt).
