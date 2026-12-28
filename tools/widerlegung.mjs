@@ -18,6 +18,11 @@
 // begruendung (Kurzfassung zum Vergleich). begruendung(fen, loesung, rechne, {frueher: falsch}): die Lösung ist der
 // richtige Zug, der falsche Zug aus WL.2 gilt als früher gespielt. rechne(fen,{alle}) wie oben; vor dem Zug alle Züge.
 // Die übrigen Felder bleiben unverändert; schon vorhandene bwerte werden wiederverwendet, Stockfish rechnet nur, was fehlt.
+//
+// WL.5, Urteil in drei Stufen (PLAN.md 15.2), Fall aus dem Plan mit der weißen Dame auf c4 und auf g4:
+//   STOCKFISH=$HOME/.local/bin/stockfish node tools/widerlegung.mjs --urteil
+// Rechnet je Fassung urteil() für Dd4 (mit Partiezug Td5), Td5 und (nur c4) Da6 (Werte gemeinsam, vor dem Zug und beim Verteidiger
+// alle Züge, sonst MULTI) und schreibt den Block URTEIL am Ende von tests/widerlegung-faelle.mjs neu.
 import fs from 'fs';import os from 'os';import path from 'path';import readline from 'readline';import {fileURLToPath} from 'url';
 import {Chess} from '../chess.js';import * as Wl from '../widerlegung.js';import {pool,info} from './engine.mjs';
 
@@ -66,8 +71,33 @@ async function begruenden(){
  console.log('ergänzt: widerlegung-wert.json');
 }
 
+export const URTEIL_FAELLE={c4:'1r4k1/5pp1/3p1q1p/8/1pQ5/1P2P3/P4PPP/3R2K1 w - - 0 1',g4:'1r4k1/5pp1/3p1q1p/8/1p4Q1/1P2P3/P4PPP/3R2K1 w - - 0 1'};
+async function urteile(){
+ const e=info();if(e.kind!='native')throw new Error('natives Stockfish nötig (STOCKFISH=...), gefunden: '+e.path);
+ const P=await pool(A.FAEDEN,{threads:1,hash:64});
+ const analyse=async(fen,multi)=>{const L=await P.analyse(fen,{depth:A.TIEFE,multi});
+  const flach=L.filter(l=>l.depth<A.TIEFE);if(flach.length)throw new Error('Tiefe '+flach[0].depth+' in '+fen);return L};
+ const out={};
+ await Promise.all(Object.entries(URTEIL_FAELLE).map(async([k,fen])=>{const werte={},laeuft={};
+  const rechne=async(f,{alle})=>{const e=Wl.epd(f),n=new Chess(f).moves().length,multi=alle?n:A.MULTI;
+   while(laeuft[e])await laeuft[e];
+   if(!werte[e]||werte[e].length<Math.min(multi,n)&&alle){laeuft[e]=analyse(f,multi).then(L=>{werte[e]=kurz(L)});await laeuft[e];delete laeuft[e]}
+   return werte[e].map(([cp,depth,...pv])=>({cp,depth,pv}))};
+  for(const [z,o] of [['Qd4',{partie:'Rd5'}],['Rd5',{}],...(k=='c4'?[['Qa6',{}]]:[])]){const R=await Wl.urteil(fen,z,rechne,o);
+   console.log(k,z,R.urteil.t,R.urteil.abstand,R.urteil.anteil,'·',R.text,'· Wege:',R.wege?Object.values(R.wege).map(W=>W.schritte.map(s=>s.san).join(' ')).join(' | '):'–')}
+  out[k]={fen,werte}}));
+ P.close();
+ const datei=path.join(ROOT,'tests/widerlegung-faelle.mjs'),alt=fs.readFileSync(datei,'utf8'),i=alt.indexOf('\n// WL.5:');
+ const block='\n// WL.5: Urteil in drei Stufen (PLAN.md 15.2), ebenso gerechnet (tools/widerlegung.mjs --urteil, Tiefe '+A.TIEFE+'; alle Züge vor dem Zug\n'+
+  '// und beim Verteidiger, sonst '+A.MULTI+'). Weiße Dame auf c4 und auf g4; gerechnet für Dd4 (Partiezug Td5), Td5 und auf c4 Da6.\n'+
+  'export const URTEIL={\n'+Object.entries(out).map(([k,c])=>' '+k+':{fen:'+JSON.stringify(c.fen)+',werte:{\n'+
+   Object.entries(c.werte).map(([e,L])=>'  '+JSON.stringify(e)+':'+JSON.stringify(L)).join(',\n')+'}}').join(',\n')+'\n};\n';
+ fs.writeFileSync(datei,(i<0?alt.replace(/\n*$/,'\n'):alt.slice(0,i+1))+block.slice(1));console.log('geschrieben: tests/widerlegung-faelle.mjs');
+}
+
 async function main(){
  if(process.argv.includes('--begruendung'))return begruenden();
+ if(process.argv.includes('--urteil'))return urteile();
  const e=info();if(e.kind!='native')throw new Error('natives Stockfish nötig (STOCKFISH=...), gefunden: '+e.path);
  const datei=process.argv[2]||path.join(os.homedir(),'.local/share/schachcoach/puzzle.csv');
  const {T,zeilen}=await kandidaten(datei);console.log('Aufgaben gelesen:',zeilen,Object.entries(T).map(([t,L])=>t+' '+L.length).join(', '));

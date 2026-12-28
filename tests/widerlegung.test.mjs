@@ -3,7 +3,7 @@
 // (tests/widerlegung-faelle.mjs). Kein Test rechnet.
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Chess} from '../chess.js';import {de} from '../explain.js';import {NAMEN,PERSON} from '../warum.js';
-import * as Wl from '../widerlegung.js';import * as Bg from '../begleiter.js';import {FAELLE,RICHTIG} from './widerlegung-faelle.mjs';
+import * as Wl from '../widerlegung.js';import * as Bg from '../begleiter.js';import {FAELLE,RICHTIG,URTEIL} from './widerlegung-faelle.mjs';
 
 const nach=(fen,...z)=>{const c=new Chess(fen);for(const m of z)c.move(m);return c.fen()};
 // Eingefrorene Werte: Zeilen [cp, Tiefe, ...pv]
@@ -371,3 +371,89 @@ test('Begründung: Prüfung findet fremde Sätze, Lage, gleich gute und verlocke
  const O=await Wl.begruendung(F.fen,'Rf5+',()=>{throw new Error('Zeit')});
  assert.equal(O.fertig,false);assert.equal(O.text,'Rf5+ gibt Schach. '+Wl.FEST.offen);assert.deepEqual(O.teile,['zug']);
  await assert.rejects(Wl.begruendung(F.fen,'Rh8',echt(F)),/nicht legal/)});
+
+// ---------- WL.5: Urteil in drei Stufen, Absicht, zwei Wege (PLAN.md 15.2), eingefrorene Werte aus URTEIL
+const lauf5=(F,z,o={})=>Wl.urteil(F.fen,z,echt(F),o);
+
+for(const k of ['c4','g4'])test('Urteil, Fall aus dem Plan mit der Dame auf '+k+': Dd4 geht, bietet Damentausch an, b4 und d6, Turmendspiel; Td5 erklärt',async()=>{
+ const F=URTEIL[k],R=await lauf5(F,'Qd4',{partie:'Rd5'});
+ assert.equal(R.urteil.t,'geht');assert.equal(R.urteil.satz,'Qd4 geht, aber es gab mehr.');
+ assert.ok(R.urteil.abstand>Wl.K.GENAU_PKT&&R.urteil.anteil>=Wl.K.GEHT_ANTEIL&&R.urteil.anteil<0.5,'Abstand '+R.urteil.abstand+', Anteil '+R.urteil.anteil);
+ assert.deepEqual(R.absicht,{t:'tausch',a:'q',satz:'Du bietest den Damentausch an.'});
+ assert.deepEqual(R.faustregel,{n:1,satz:'Mit einem Mehrbauern zu tauschen ist eine gute Faustregel.'});
+ assert.equal(R.best.san,'g3');assert.deepEqual(R.unterschied.m,[{t:'schwach',z:['b4','d6']},{t:'endspiel'},{t:'turm',z:'a2'}]);
+ assert.equal(R.text,'Qd4 geht, aber es gab mehr. Du bietest den Damentausch an. Mit einem Mehrbauern zu tauschen ist eine gute Faustregel. '+
+  'Besser ist g3. Der Unterschied: Mit den Damen auf dem Brett bleiben die einzelnen Bauern b4 und d6 schwach; dein Weg führt in ein '+
+  'Turmendspiel mit einem Mehrbauern, und das ist oft nicht zu gewinnen; in deinem Weg greift der gegnerische Turm den Bauern auf a2 an.');
+ assert.match(de(R.text),/^Dd4 geht, aber es gab mehr\. .* Besser ist g3\./);assert.doesNotMatch(R.text,/reicht nicht/);
+ // zwei Wege ab der Stellung vor dem Zug, je nach dem eigenen Zug zu Ende: Turmendspiel mit Mehrbauer gegen Damen mit schwachen Bauern
+ const {dein,best}=R.wege;assert.deepEqual(dein.schritte.slice(0,3).map(s=>s.san),['Qd4','Qxd4','Rxd4']);assert.equal(best.schritte[0].san,'g3');
+ for(const W of [dein,best]){assert.equal(W.start,F.fen);assert.ok(W.schritte.length<=Wl.K.WEG_MAX);assert.equal(W.schritte.at(-1).seite,'a');assert.ok(W.ergebnis.n>=0)}
+ const M=Wl.merkmale(dein.schritte.at(-1).nach,'w'),B=Wl.merkmale(best.schritte.at(-1).nach,'w');
+ assert.deepEqual([M.material,M.damen,M.endspiel],[1,false,'turm']);assert.deepEqual([B.material,B.damen,B.schwach],[1,true,['b4','d6']]);
+ // der Partiezug als Widerlegung: Schwarz gewinnt einen Bauern
+ assert.equal(R.partie.satz,'In der Partie kam Rd5.');assert.equal(R.partie.fehler,'Deshalb war Rd5 ein Fehler.');
+ assert.equal(R.partie.ergebnis.satz,'Schwarz gewinnt einen Bauern.');assert.ok(R.fertig);assert.equal(R.tiefe,18);
+ assert.deepEqual(Wl.pruefeUrteil(R,wertVon(echt(F))),[])});
+
+test('Urteil „Fehler“: Td5 in beiden Fassungen mit Widerlegung, auf c4 wegen der Grundreihe (…Da1+)',async()=>{
+ for(const k of ['c4','g4']){const F=URTEIL[k],R=await lauf5(F,'Rd5');
+  assert.equal(R.urteil.t,'fehler');assert.ok(R.urteil.anteil<Wl.K.GEHT_ANTEIL);assert.equal(R.text,'Rd5 ist ein Fehler.');
+  assert.equal(R.wege,null);assert.equal(R.unterschied,null);assert.equal(R.widerlegung.falsch,'Rd5');assert.equal(R.widerlegung.ergebnis.art,'bauern');
+  assert.deepEqual(Wl.pruefeUrteil(R,wertVon(echt(F))),[])}
+ const R=await lauf5(URTEIL.c4,'Rd5');assert.deepEqual(R.widerlegung.schritte.map(s=>s.san),['Qa1+','Qf1','Qxa2']);
+ assert.ok(Wl.grundreihe(URTEIL.c4.fen,'w'))});
+
+test('Urteil „Genau“: Da6 höchstens GENAU_PKT Punkte hinter g3, ohne Wege und Widerlegung',async()=>{
+ const F=URTEIL.c4,R=await lauf5(F,'Qa6');
+ assert.deepEqual(R.urteil,{t:'genau',abstand:0.2,anteil:0.99,satz:'Qa6 ist genau.'});assert.equal(R.text,'Qa6 ist genau.');
+ assert.equal(R.wege,null);assert.equal(R.widerlegung,null);assert.equal(R.partie,null);assert.deepEqual(Wl.pruefeUrteil(R,wertVon(echt(F))),[])});
+
+test('Urteil nach den Regeln: Gewinnaussicht, Teil des Vorteils, kein Materialverlust, ohne Vorteil kein „geht“',()=>{
+ assert.equal(Math.round(Wl.aussicht(0)),50);assert.ok(Wl.aussicht(9990)>99.9&&Wl.aussicht(-9990)<0.1);
+ const w=(...L)=>({z:L.map(([uci,cp])=>({uci,cp}))}),W=w(['a',370],['b',114],['c',350],['d',10],['e',140]);
+ assert.equal(Wl.urteilVon(W,'a').t,'genau');assert.equal(Wl.urteilVon(W,'c').t,'genau');
+ assert.equal(Wl.urteilVon(W,'b').t,'geht');assert.equal(Wl.urteilVon(W,'b',0).t,'geht');assert.equal(Wl.urteilVon(W,'b',-1).t,'fehler');
+ assert.equal(Wl.urteilVon(W,'d').t,'fehler');
+ // Grenze GENAU_PKT: höchstens 5 Punkte
+ const g=Wl.aussicht(370),cp5=[...Array(400).keys()].map(x=>370-x).find(c=>g-Wl.aussicht(c)>Wl.K.GENAU_PKT);
+ assert.equal(Wl.urteilVon(w(['a',370],['b',cp5+1]),'b').t,'genau');assert.notEqual(Wl.urteilVon(w(['a',370],['b',cp5]),'b').t,'genau');
+ // ohne Vorteil (bester Zug bei 0 oder schlechter) gibt es nur „genau“ oder „fehler“
+ assert.equal(Wl.urteilVon(w(['a',0],['b',-100]),'b').t,'fehler');assert.equal(Wl.urteilVon(w(['a',-300],['b',-600]),'b').anteil,null);
+ // Matt gegen großen Vorteil: kein „genau“
+ assert.notEqual(Wl.urteilVon(w(['a',9990],['b',300]),'b').t,'genau')});
+
+test('Absicht aus festen Mustern: pariert, Tausch, Bauer, Rochade, Luft, entwickelt; Faustregel nur mit mehr Material',()=>{
+ const L3='3r2k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1';
+ assert.deepEqual(Wl.absicht(L3,'h3'),{t:'luft'});assert.deepEqual(Wl.absicht(L3,'h3',{t:'matt',d:'Rd1#'}),{t:'pariert',z:'Rd1#'});
+ assert.equal(Wl.absicht(L3,'Kf1'),null);assert.ok(Wl.grundreihe(L3,'w'));assert.ok(!Wl.grundreihe(nach(L3,'h3'),'w'));
+ const T='3r2k1/5ppp/8/8/8/8/5PPP/R3K3 w - - 0 1';assert.deepEqual(Wl.absicht(T,'Rd1'),{t:'tausch',a:'r'});
+ assert.equal(Wl.faustregel(T,Wl.absicht(T,'Rd1')),null);assert.equal(Wl.absichtSatz({t:'tausch',a:'r'}),'Du bietest den Turmtausch an.');
+ assert.equal(Wl.absicht('3r2k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1','Rd1'),null,'ungedeckt ist kein Tauschangebot');
+ assert.deepEqual(Wl.absicht('4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1','exd5'),{t:'bauer'});
+ assert.equal(Wl.absicht('4k3/8/2p5/3p4/4P3/8/8/4K3 w - - 0 1','exd5'),null,'gedeckter Bauer');
+ assert.deepEqual(Wl.absicht('r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1','O-O'),{t:'rochade'});
+ assert.deepEqual(Wl.absicht(new Chess().fen(),'Nf3'),{t:'entwickelt',a:'n'});assert.equal(Wl.absichtSatz({t:'entwickelt',a:'n'}),'Du entwickelst den Springer.');
+ assert.equal(Wl.absicht(new Chess().fen(),'e4'),null);assert.equal(Wl.absicht(new Chess().fen(),'d4'),null);
+ assert.deepEqual(Wl.faustregel(URTEIL.c4.fen,{t:'tausch',a:'q'}),{n:1});assert.equal(Wl.faustregel(URTEIL.c4.fen,{t:'bauer'}),null)});
+
+test('Merkmale und Unterschied: nur was auf dem Brett steht, höchstens UNTERSCHIED_MAX, sonst nur der Wert',()=>{
+ assert.deepEqual(Wl.merkmale(URTEIL.c4.fen,'w'),{material:1,damen:true,schwach:['b4','d6'],turm:[],grundreihe:true,endspiel:null});
+ // aus Sicht von Schwarz: kein weißer Bauer steht allein, der Turm d1 greift d6 an
+ assert.deepEqual(Wl.merkmale(URTEIL.c4.fen,'b'),{material:-1,damen:true,schwach:[],turm:['d6'],grundreihe:false,endspiel:null});
+ const M={material:1,damen:false,schwach:['b4'],turm:['a2'],grundreihe:true,endspiel:'turm'},B={material:2,damen:true,schwach:['b4','d6'],turm:[],grundreihe:false,endspiel:null};
+ assert.deepEqual(Wl.unterschiede(M,B).map(u=>u.t),['material','schwach','endspiel']);
+ assert.deepEqual(Wl.unterschiede({...M,material:2},B).map(u=>u.t),['schwach','turm','grundreihe']);
+ assert.deepEqual(Wl.unterschiede(B,B),[]);assert.equal(Wl.unterschiedSatz([],250),'Der beste Weg ist um 2,5 Bauern besser.');
+ assert.equal(Wl.unterschiedSatz([{t:'material',n:3}],300),'Der Unterschied: Der beste Weg gewinnt Material im Wert von 3 Bauern mehr.')});
+
+test('Urteil: Prüfung findet fremde Urteile, Absichten, Unterschiede und Wege; Rechnung fehlt',async()=>{
+ const F=URTEIL.c4,R=await lauf5(F,'Qd4'),w=wertVon(echt(F)),kopie=()=>structuredClone(R);
+ let X=kopie();X.urteil.t='genau';assert.match(Wl.pruefeUrteil(X,w).join(),/Urteil nicht gedeckt/);
+ X=kopie();X.absicht={t:'bauer',satz:Wl.FEST.absBauer};assert.match(Wl.pruefeUrteil(X,w).join(),/Absicht nicht gedeckt/);
+ X=kopie();X.unterschied.m=X.unterschied.m.slice(1);assert.match(Wl.pruefeUrteil(X,w).join(),/Unterschied nicht gedeckt/);
+ X=kopie();X.wege.dein.schritte[1].satz='Qxd4 gibt Schach.';assert.match(Wl.pruefeUrteil(X,w).join(),/dein: Schritt 2.*Satz/);
+ X=kopie();X.wege.best=X.wege.dein;assert.match(Wl.pruefeUrteil(X,w).join(),/bester Weg beginnt nicht/);
+ const O=await Wl.urteil(F.fen,'Qd4',()=>{throw new Error('Zeit')});assert.equal(O.fertig,false);assert.equal(O.text,Wl.FEST.offen);
+ await assert.rejects(Wl.urteil(F.fen,'Qh8',echt(F)),/nicht legal/);
+ for(const t of Object.values(Wl.FEST))assert.doesNotMatch(t,/reicht nicht/)});
