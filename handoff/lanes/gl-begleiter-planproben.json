@@ -1,0 +1,632 @@
+{
+  "v": 1,
+  "datum": "2026-12-28T10:39:10.348Z",
+  "methode": "Zusätzliche eigene Stockfish-Rechnungen: bester Zug bei Tiefe 20, genannte Alternative separat nach ihrem Zug bei Tiefe 19; vier Prozesse mit je einem Faden, kein begleiter-wert.json. Verlust = Bewertung vor dem Zug plus Bewertung aus Gegnersicht nach dem Zug. Diese Zahlen sind keine Produktionswerte.",
+  "eintraege": 160,
+  "geaendert": 48,
+  "gruppen": [
+    {
+      "id": "lxf4",
+      "eintraege": 2
+    },
+    {
+      "id": "springer-g3",
+      "eintraege": 2
+    },
+    {
+      "id": "c4-dame",
+      "eintraege": 4
+    },
+    {
+      "id": "c4-dc1",
+      "eintraege": 3
+    },
+    {
+      "id": "dame-c2-lf5",
+      "eintraege": 1
+    },
+    {
+      "id": "c4-kette",
+      "eintraege": 7
+    },
+    {
+      "id": "damen-b3",
+      "eintraege": 8
+    },
+    {
+      "id": "db6-c3-sc6",
+      "eintraege": 1
+    },
+    {
+      "id": "db6-sh5",
+      "eintraege": 2
+    },
+    {
+      "id": "db6-c3",
+      "eintraege": 8
+    },
+    {
+      "id": "db6-sc6",
+      "eintraege": 1
+    },
+    {
+      "id": "db6-sf3",
+      "eintraege": 1
+    },
+    {
+      "id": "db6-frueh",
+      "eintraege": 9
+    },
+    {
+      "id": "sh5-c5",
+      "eintraege": 1
+    },
+    {
+      "id": "sh5-f4",
+      "eintraege": 4
+    },
+    {
+      "id": "sh5-g3",
+      "eintraege": 4
+    },
+    {
+      "id": "sd5-f4",
+      "eintraege": 1
+    },
+    {
+      "id": "ld6-d4",
+      "eintraege": 1
+    },
+    {
+      "id": "ld6-dc7",
+      "eintraege": 2
+    },
+    {
+      "id": "ld6-tausch",
+      "eintraege": 8
+    },
+    {
+      "id": "ld6-fertig",
+      "eintraege": 5
+    },
+    {
+      "id": "la6-f1",
+      "eintraege": 1
+    },
+    {
+      "id": "la6",
+      "eintraege": 1
+    },
+    {
+      "id": "zurueck-d4",
+      "eintraege": 13
+    },
+    {
+      "id": "lf5-dd7",
+      "eintraege": 1
+    },
+    {
+      "id": "lf5-c5",
+      "eintraege": 4
+    },
+    {
+      "id": "lf5",
+      "eintraege": 4
+    },
+    {
+      "id": "lg4",
+      "eintraege": 6
+    },
+    {
+      "id": "lb7",
+      "eintraege": 2
+    },
+    {
+      "id": "fianchetto-b6",
+      "eintraege": 3
+    },
+    {
+      "id": "carlsbad",
+      "eintraege": 13
+    },
+    {
+      "id": "offen-d4",
+      "eintraege": 4
+    },
+    {
+      "id": "sc6-d5",
+      "eintraege": 1
+    },
+    {
+      "id": "sc6-druck",
+      "eintraege": 15
+    },
+    {
+      "id": "c5-frueh",
+      "eintraege": 15
+    },
+    {
+      "id": "c5-aufbau",
+      "eintraege": 2
+    }
+  ],
+  "planproben": [
+    {
+      "id": "lf5",
+      "epd": "r2qkbnr/pp2pppp/2n5/3p1b2/3P1B2/2P5/PP3PPP/RN1QKBNR w KQkq -",
+      "zug": "Qb3",
+      "s": "Qb3",
+      "loss": 20,
+      "best": 2,
+      "nach": 18
+    },
+    {
+      "id": "c4-kette",
+      "epd": "rnbqkbnr/pp2pppp/8/3p4/2pP1B2/4P3/PPP2PPP/RN1QKBNR w KQkq -",
+      "zug": "Nf3",
+      "s": "b3",
+      "loss": -9,
+      "best": 45,
+      "nach": -54
+    },
+    {
+      "id": "c4-kette",
+      "epd": "rnbqkbnr/pp3ppp/4p3/3p4/2pP1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq -",
+      "zug": "b3",
+      "s": "b3",
+      "loss": 4,
+      "best": 59,
+      "nach": -55
+    },
+    {
+      "id": "db6-c3",
+      "epd": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq -",
+      "zug": "Qb3",
+      "s": "Qb3",
+      "loss": 6,
+      "best": 13,
+      "nach": -7
+    },
+    {
+      "id": "db6-c3",
+      "epd": "r1b1kbnr/pp3ppp/1qn1p3/2pp4/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "Qb3",
+      "s": "Qb3",
+      "loss": 9,
+      "best": 17,
+      "nach": -8
+    },
+    {
+      "id": "ld6-tausch",
+      "epd": "rnbqk2r/pp3ppp/3bpn2/2pp4/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "Nbd2",
+      "s": "Bg3",
+      "loss": 12,
+      "best": 11,
+      "nach": 1
+    },
+    {
+      "id": "c4-kette",
+      "epd": "rnbqkbnr/p4ppp/4p3/1p1p4/2pP1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "a4",
+      "s": "b3",
+      "loss": 55,
+      "best": 75,
+      "nach": -20
+    },
+    {
+      "id": "ld6-tausch",
+      "epd": "r1bqk1nr/pp3ppp/2nbp3/3p4/3P1B2/2P2N2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "Bg3",
+      "s": "Bg3",
+      "loss": 10,
+      "best": 22,
+      "nach": -12
+    },
+    {
+      "id": "ld6-tausch",
+      "epd": "rnbqk2r/pp3ppp/3bpn2/3p4/3P1B2/2P2N2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "Bg3",
+      "s": "Bg3",
+      "loss": 16,
+      "best": 37,
+      "nach": -21
+    },
+    {
+      "id": "c4-kette",
+      "epd": "rnbqkb1r/pp3ppp/4pn2/3p4/2pP1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "Ne5",
+      "s": "b3",
+      "loss": -2,
+      "best": 47,
+      "nach": -49
+    },
+    {
+      "id": "ld6-tausch",
+      "epd": "r1bqk1nr/pp3ppp/2nbp3/2pp4/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "Bg3",
+      "s": "Bg3",
+      "loss": -1,
+      "best": 17,
+      "nach": -18
+    },
+    {
+      "id": "db6-c3",
+      "epd": "rnb1kb1r/pp3ppp/1q2pn2/2pp4/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "Qb3",
+      "s": "Qb3",
+      "loss": -5,
+      "best": 6,
+      "nach": -11
+    },
+    {
+      "id": "ld6-tausch",
+      "epd": "rnbq1rk1/pp3ppp/3bpn2/2pp4/3P1B2/2P1PN2/PP1N1PPP/R2QKB1R w KQ -",
+      "zug": "Bd3",
+      "s": "Bg3",
+      "loss": -2,
+      "best": 0,
+      "nach": -2
+    },
+    {
+      "id": "sh5-f4",
+      "epd": "r1bqkb1r/pp3ppp/2n1p3/2pp3n/3P1B2/2P1PN2/PP1N1PPP/R2QKB1R w KQkq -",
+      "zug": "Bg3",
+      "s": "Bg3",
+      "loss": 11,
+      "best": 13,
+      "nach": -2
+    },
+    {
+      "id": "ld6-tausch",
+      "epd": "r1bqk2r/pp3ppp/2nbpn2/2pp4/3P1B2/2P1PN2/PP1N1PPP/R2QKB1R w KQkq -",
+      "zug": "Bg3",
+      "s": "Bg3",
+      "loss": 0,
+      "best": 19,
+      "nach": -19
+    },
+    {
+      "id": "db6-c3",
+      "epd": "r1b1kb1r/pp3ppp/1qn1pn2/2pp4/3P1B2/2P1PN2/PP1N1PPP/R2QKB1R w KQkq -",
+      "zug": "Qb3",
+      "s": "Qb3",
+      "loss": 15,
+      "best": 27,
+      "nach": -12
+    },
+    {
+      "id": "sh5-f4",
+      "epd": "r1bqk2r/pp2bppp/2n1p3/2pp3n/3P1B2/2PBPN2/PP1N1PPP/R2QK2R w KQkq -",
+      "zug": "Bg3",
+      "s": "Bg3",
+      "loss": 9,
+      "best": 5,
+      "nach": 4
+    },
+    {
+      "id": "db6-c3",
+      "epd": "r1b1kb1r/pp3ppp/1qn1p3/2pp4/3P4/2P1PNP1/PP1N1PP1/R2QKB1R w KQkq -",
+      "zug": "Qb3",
+      "s": "Qb3",
+      "loss": 0,
+      "best": -9,
+      "nach": 9
+    },
+    {
+      "id": "ld6-fertig",
+      "epd": "r1bq1rk1/pp3ppp/2nbpn2/2pp4/3P4/2P1PNB1/PP1N1PPP/R2QKB1R w KQ -",
+      "zug": "Bd3",
+      "s": "Ne5",
+      "loss": 11,
+      "best": 19,
+      "nach": -8
+    },
+    {
+      "id": "sh5-f4",
+      "epd": "r1bqkb1r/pp3ppp/2n1p3/3p3n/3P1B2/2P2N2/PP1N1PPP/R2QKB1R w KQkq -",
+      "zug": "Bg3",
+      "s": "Bg3",
+      "loss": 9,
+      "best": 13,
+      "nach": -4
+    },
+    {
+      "id": "ld6-tausch",
+      "epd": "rnbqk1nr/pp3ppp/3bp3/3p4/3P1B2/5N2/PPP2PPP/RN1QKB1R w KQkq -",
+      "zug": "Bxd6",
+      "s": "Bg3",
+      "loss": 21,
+      "best": 35,
+      "nach": -14
+    },
+    {
+      "id": "c4-kette",
+      "epd": "rnbqk1nr/pp3ppp/3bp3/3p4/2pP1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "a4",
+      "s": "b3",
+      "loss": -2,
+      "best": 19,
+      "nach": -21
+    },
+    {
+      "id": "ld6-fertig",
+      "epd": "r1b2rk1/pp2qppp/2nbpn2/2pp4/3P4/2PBPNB1/PP1N1PPP/R2QK2R w KQ -",
+      "zug": "Ne5",
+      "s": "Ne5",
+      "loss": -7,
+      "best": 20,
+      "nach": -27
+    },
+    {
+      "id": "c4-kette",
+      "epd": "r1bqkbnr/pp3ppp/2n1p3/3p4/2pP1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "a4",
+      "s": "b3",
+      "loss": -7,
+      "best": 28,
+      "nach": -35
+    },
+    {
+      "id": "ld6-fertig",
+      "epd": "r1bq1rk1/p4ppp/1pnbpn2/2pp4/3P4/2PBPNB1/PP1N1PPP/R2QK2R w KQ -",
+      "zug": "e4",
+      "s": "Ne5",
+      "loss": 36,
+      "best": 31,
+      "nach": 5
+    },
+    {
+      "id": "ld6-fertig",
+      "epd": "r1bqk2r/pp3ppp/2nbpn2/2pp4/3P4/2P1PNB1/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "Nbd2",
+      "s": "Ne5",
+      "loss": 46,
+      "best": 14,
+      "nach": 32
+    },
+    {
+      "id": "ld6-fertig",
+      "epd": "r1bqk2r/pp2nppp/2nbp3/2pp4/3P4/2P1PNB1/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "Bd3",
+      "s": "Ne5",
+      "loss": 67,
+      "best": 13,
+      "nach": 54
+    },
+    {
+      "id": "sh5-f4",
+      "epd": "r1bqkb1r/pp1p1ppp/2n1p3/2p4n/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "Bg5",
+      "s": "Bg3",
+      "loss": 20,
+      "best": 14,
+      "nach": 6
+    },
+    {
+      "id": "db6-c3",
+      "epd": "r1b1kbnr/pp3ppp/1qn1p3/3p4/3P1B2/2P2N2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "b4",
+      "s": "Qb3",
+      "loss": 3,
+      "best": 40,
+      "nach": -37
+    },
+    {
+      "id": "c4-kette",
+      "epd": "r1bqkb1r/pp3ppp/2n1pn2/3p4/2pP1B2/2P1PN2/PP1N1PPP/R2QKB1R w KQkq -",
+      "zug": "Bg3",
+      "s": "b3",
+      "loss": -2,
+      "best": 17,
+      "nach": -19
+    },
+    {
+      "id": "db6-c3",
+      "epd": "rnb1kb1r/pp3ppp/1q2pn2/3p4/3P1B2/2P2N2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "Nbd2",
+      "s": "Qb3",
+      "loss": 5,
+      "best": 37,
+      "nach": -32
+    },
+    {
+      "id": "ld6-tausch",
+      "epd": "rnbq1rk1/p4ppp/1p1bpn2/2pp4/3P1B2/2PBPN2/PP1N1PPP/R2QK2R w KQ -",
+      "zug": "Bg3",
+      "s": "Bg3",
+      "loss": 21,
+      "best": 31,
+      "nach": -10
+    },
+    {
+      "id": "db6-sh5",
+      "epd": "r1b1kb1r/pp3ppp/1qn1p3/2pp3n/3P4/2P1PNB1/PP1N1PPP/R2QKB1R w KQkq -",
+      "zug": "Bh4",
+      "s": "Rb1",
+      "loss": 15,
+      "best": 9,
+      "nach": 6
+    },
+    {
+      "id": "db6-c3",
+      "epd": "r1b1kb1r/pp2pppp/1qn2n2/3p4/3P1B2/2PB4/PP3PPP/RN1QK1NR w KQkq -",
+      "zug": "Qb3",
+      "s": "Qb3",
+      "loss": -6,
+      "best": 26,
+      "nach": -32
+    },
+    {
+      "id": "db6-sh5",
+      "epd": "r1b1k2r/pp2bppp/1qn1p3/2pp3n/3P4/2PBPNB1/PP1N1PPP/R2QK2R w KQkq -",
+      "zug": "Rb1",
+      "s": "Rb1",
+      "loss": 1,
+      "best": 6,
+      "nach": -5
+    },
+    {
+      "id": "la6-f1",
+      "epd": "rn1qkb1r/p2p1ppp/bp2pn2/8/3P1B2/2P2N2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "Nbd2",
+      "s": "Bxa6",
+      "loss": -7,
+      "best": 18,
+      "nach": -25
+    },
+    {
+      "id": "db6-c3",
+      "epd": "rnb1kb1r/pp2pppp/1q3n2/2pp4/3P1B2/2P1P3/PP3PPP/RN1QKBNR w KQkq -",
+      "zug": "Qb3",
+      "s": "Qc2",
+      "loss": 18,
+      "best": 13,
+      "nach": 5
+    },
+    {
+      "id": "db6-c3",
+      "epd": "r1b1kbnr/pp3ppp/1qn1p3/2pp4/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "Qb3",
+      "s": "Qc2",
+      "loss": -4,
+      "best": 17,
+      "nach": -21
+    },
+    {
+      "id": "c4-kette",
+      "epd": "rnbqkbnr/pp2pppp/8/3p4/2pP1B2/4P3/PPP2PPP/RN1QKBNR w KQkq -",
+      "zug": "Nf3",
+      "s": "e4",
+      "loss": 5,
+      "best": 45,
+      "nach": -40
+    },
+    {
+      "id": "c4-kette",
+      "epd": "rnbqkb1r/pp3ppp/4pn2/3p4/2pP1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "Ne5",
+      "s": "e4",
+      "loss": 130,
+      "best": 47,
+      "nach": 83
+    },
+    {
+      "id": "c4-kette",
+      "epd": "rnbqkbnr/p4ppp/4p3/1p1p4/2pP1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "a4",
+      "s": "e4",
+      "loss": 59,
+      "best": 75,
+      "nach": -16
+    },
+    {
+      "id": "db6-c3",
+      "epd": "rnb1kb1r/pp3ppp/1q2pn2/2pp4/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "Qb3",
+      "s": "Qc2",
+      "loss": -8,
+      "best": 6,
+      "nach": -14
+    },
+    {
+      "id": "c4-kette",
+      "epd": "rnbqkbnr/pp3ppp/4p3/3p4/2pP1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq -",
+      "zug": "b3",
+      "s": "e4",
+      "loss": 53,
+      "best": 59,
+      "nach": -6
+    },
+    {
+      "id": "db6-c3",
+      "epd": "r1b1kb1r/pp3ppp/1qn1p3/2pp4/3P4/2P1PNP1/PP1N1PP1/R2QKB1R w KQkq -",
+      "zug": "Qb3",
+      "s": "Qc2",
+      "loss": -5,
+      "best": -9,
+      "nach": 4
+    },
+    {
+      "id": "c4-kette",
+      "epd": "rnbqk1nr/pp3ppp/3bp3/3p4/2pP1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "a4",
+      "s": "e4",
+      "loss": 656,
+      "best": 19,
+      "nach": 637
+    },
+    {
+      "id": "db6-c3",
+      "epd": "r1b1kb1r/pp3ppp/1qn1pn2/2pp4/3P1B2/2P1PN2/PP1N1PPP/R2QKB1R w KQkq -",
+      "zug": "Qb3",
+      "s": "Qc2",
+      "loss": 18,
+      "best": 27,
+      "nach": -9
+    },
+    {
+      "id": "db6-c3",
+      "epd": "r1b1kbnr/pp3ppp/1qn1p3/3p4/3P1B2/2P2N2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "b4",
+      "s": "Qc2",
+      "loss": 9,
+      "best": 40,
+      "nach": -31
+    },
+    {
+      "id": "c4-kette",
+      "epd": "r1bqkbnr/pp3ppp/2n1p3/3p4/2pP1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "a4",
+      "s": "e4",
+      "loss": 18,
+      "best": 28,
+      "nach": -10
+    },
+    {
+      "id": "db6-sh5",
+      "epd": "r1b1kb1r/pp3ppp/1qn1p3/2pp3n/3P4/2P1PNB1/PP1N1PPP/R2QKB1R w KQkq -",
+      "zug": "Bh4",
+      "s": "Qc2",
+      "loss": 9,
+      "best": 9,
+      "nach": 0
+    },
+    {
+      "id": "c4-kette",
+      "epd": "r1bqkb1r/pp3ppp/2n1pn2/3p4/2pP1B2/2P1PN2/PP1N1PPP/R2QKB1R w KQkq -",
+      "zug": "Bg3",
+      "s": "e4",
+      "loss": 8,
+      "best": 17,
+      "nach": -9
+    },
+    {
+      "id": "db6-c3",
+      "epd": "rnb1kb1r/pp3ppp/1q2pn2/3p4/3P1B2/2P2N2/PP3PPP/RN1QKB1R w KQkq -",
+      "zug": "Nbd2",
+      "s": "Qc2",
+      "loss": 9,
+      "best": 37,
+      "nach": -28
+    },
+    {
+      "id": "db6-c3",
+      "epd": "r1b1kb1r/pp2pppp/1qn2n2/3p4/3P1B2/2PB4/PP3PPP/RN1QK1NR w KQkq -",
+      "zug": "Qb3",
+      "s": "Qc2",
+      "loss": 8,
+      "best": 26,
+      "nach": -18
+    },
+    {
+      "id": "db6-sh5",
+      "epd": "r1b1k2r/pp2bppp/1qn1p3/2pp3n/3P4/2PBPNB1/PP1N1PPP/R2QK2R w KQkq -",
+      "zug": "Rb1",
+      "s": "Qc2",
+      "loss": 11,
+      "best": 6,
+      "nach": 5
+    }
+  ]
+}

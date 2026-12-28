@@ -3,8 +3,14 @@
   "ready": null,
   "done": false,
   "waits_on": [],
-  "wiring": [],
+  "wiring": [
+    "BE/Stimme: Die neun geänderten festen Sätze aus tools/begleiter-notizen.json sind in docs/begleiter.md nachgeführt. Bei der geplanten Begleiter-Einbindung die Satzliste in saetze.js entsprechend übernehmen (etwa neun Texte); Nachvertonung nur nach Freigabe. Kein Blocker für diese Scheibe."
+  ],
   "questions": [],
-  "next": "GL.2: Jeden Eintrag des Begleiter-Piloten in tools/begleiter-notizen.json und begleiter.json gegen die Stellung prüfen, besonders gegnerplan und plaene; 20 Drohungen unabhängig nachrechnen. Nur diese eine Scheibe bearbeiten. GL.1 abgeschlossen: 12 Folgen mit 234 Sätzen gegengelesen, alle 90 Folgen offline geprüft, 60/60 Klassen mit frischer Stockfish-Tiefe-20-Gegenrechnung bestätigt. Belege in gl-blickschule-pruefung.json und lanes/status/gl.md. Gate: check Exit 0; Gesamttests 45/47, ausschließlich Sandboxfehler in syntax/varianten (spawnSync EPERM/leere Ausgabe); Runner führt volles Gate aus. Antwortdatei war bei Rundenbeginn nicht vorhanden; vor GL.2 erneut prüfen.",
-  "round": {"turns": 1, "minutes": 12, "account": "x2"}
+  "next": "GL.3: Sprache der Blickschule und des Begleiter-Piloten prüfen: du-Form, ein Gedanke je Satz, verständlich bei 1400, deutsche Notation in der Anzeige. Nur diese eine Scheibe bearbeiten. GL.2 abgeschlossen: alle 160 Einträge/36 Gruppen gegengelesen, neun Texte in acht Gruppen korrigiert (48 Einträge), 53 Alternativen frisch gerechnet, 20/20 Drohungen bestätigt (19 mit Tiefe 20, ein Grenzfall mit Tiefe 24/MultiPV 8). Belege: gl-begleiter-pruefung.json, gl-begleiter-planproben.json, lanes/status/gl.md. Produktionsdaten nur mit tools/begleiter.mjs --ohne-engine erzeugt. Gate: check Exit 0; Gesamttests 47/49, ausschließlich bekannte Sandboxfehler syntax/varianten (spawnSync EPERM/leere Ausgabe); bereit gemäß Sandbox-Ausnahme. Antwortdatei war nicht vorhanden; vor GL.3 erneut prüfen. GL.4 zuletzt und erst nach dem verlangten WA-Stand.",
+  "round": {
+    "turns": 1,
+    "minutes": 22,
+    "account": "x2"
+  }
 }
