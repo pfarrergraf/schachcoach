@@ -42,10 +42,13 @@ function gegenprobe(fq,zug,b){const A=new Chess(fq),N=new Chess(fq),m=san(N,zug)
  return'unbekannter Baustein '+b.t}
 
 // Alle (Stellung vor dem Gegnerzug, Gegnerzug, Baustein) aus begleiter.json
-const vorg=new Map;for(const [qid,n] of Object.entries(BW.K))for(const e of n.g||[])if(e.n!=null){const c=new Chess(P.get(qid).fen),m=san(c,e.m);
- if(m){if(!vorg.has(e.n))vorg.set(e.n,[]);vorg.get(e.n).push({fq:P.get(qid).fen,san:m.san,pfad:P.get(qid).pfad})}}
+// Vorgänger je Stellung (Schlüssel wie in begleiter.json: FEN ohne Zähler, en passant nur, wenn ein Schlag en passant legal ist), auch über
+// Gegnerkanten ohne Ziel im Baum (Einträge mit x und Zugumstellungen)
+const schluessel=c=>{const t=c.fen().split(' ');if(t[3]!='-'&&!c.moves({verbose:true}).some(m=>m.flags.includes('e')))t[3]='-';return t.slice(0,4).join(' ')};
+const vorg=new Map;for(const [qid,n] of Object.entries(BW.K))for(const e of n.g||[]){const c=new Chess(P.get(qid).fen),m=san(c,e.m);
+ if(m){const k=schluessel(c);if(!vorg.has(k))vorg.set(k,[]);vorg.get(k).push({fq:P.get(qid).fen,san:m.san,pfad:P.get(qid).pfad})}}
 const FAELLE=[];
-for(const [k,r] of Object.entries(D.e))for(const [s,x] of Object.entries(r.k)){const v=(vorg.get(r.id)||[]).find(o=>o.san==s);
+for(const [k,r] of Object.entries(D.e))for(const [s,x] of Object.entries(r.k)){const v=(vorg.get(k)||[]).find(o=>o.san==s);
  for(const b of x.er)FAELLE.push({k,v,s,b})}
 
 test('Gegenprobe greift: von Hand geprüfte und falsche Bausteine',()=>{
@@ -70,17 +73,17 @@ test('Jeder Baustein in begleiter.json stimmt auf dem Brett (chess.js)',()=>{
  for(const r of Object.values(D.e))for(const x of Object.values(r.k)){const j=x.er.map(b=>JSON.stringify(b));assert.equal(new Set(j).size,j.length,'doppelter Baustein')}});
 
 test('Jede Linie ist spielbar und wechselt die Seiten',()=>{
- for(const [k,r] of Object.entries(D.e)){const c=new Chess(P.get(r.id).fen);assert.equal(c.turn(),'w',k);
+ for(const [k,r] of Object.entries(D.e)){const c=new Chess(k+' 0 1');assert.equal(c.turn(),'w',k);
   for(const [i,s] of r.linie.entries()){assert.equal(c.turn(),i%2?'b':'w');const m=san(c,s);assert.ok(m&&m.san==s,'Linie nicht spielbar: '+r.linie.join(' '))}}});
 
 test('Jede Drohung ist mit Tiefe 18 oder mehr belegt und auf dem Brett spielbar; keine Drohung fehlt',()=>{
  let n=0;for(const [k,r] of Object.entries(D.e)){const w=W[k];assert.ok(w&&w.t>=18,'Wert fehlt oder zu flach: '+k);
   const kost=w.f?w.l[0][1]-w.f[0]:null;
-  if(!r.droht){assert.ok(kost==null||kost<150,'Drohung fehlt ('+kost+' cp): '+P.get(r.id).pfad.join(' '));continue}
+  if(!r.droht){assert.ok(kost==null||kost<150,'Drohung fehlt ('+kost+' cp): '+k);continue}
   n++;const d=r.droht;assert.ok(d.cp>=150&&d.cp==kost,'Kosten passen nicht: '+k);
   assert.ok(d.tiefe>=18&&w.f[1]>=18&&d.tiefe==Math.min(w.t,w.f[1]),'zu flach: '+k);
   assert.deepEqual(d.z,w.f[2].slice(0,d.z.length));assert.ok(d.z.length>=1);
-  const c=frei(P.get(r.id).fen);assert.ok(c,'Freizug unmöglich: '+k);
+  const c=frei(k+' 0 1');assert.ok(c,'Freizug unmöglich: '+k);
   for(const [i,s] of d.z.entries()){assert.equal(c.turn(),i%2?'w':'b');const m=san(c,s);assert.ok(m&&m.san==s,'Drohung nicht spielbar: '+d.z.join(' '))}}
  assert.ok(n>=10,'zu wenige Drohungen: '+n)});
 

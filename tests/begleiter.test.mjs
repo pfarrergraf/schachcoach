@@ -118,6 +118,18 @@ test('Ersetzter Baumzug: Soll ist der Zug des Eintrags, der Baumzug gilt als Alt
  // ohne Eintrag bleibt der Baumzug das Soll
  assert.equal(Bg.gang(G,z(vor+' c3')).schritte.at(-1).art,'repertoire')});
 
+test('Eintrag mit x: Stellung nach einer Kante ohne Ziel, Soll im Gang, danach Schweigen',()=>{
+ const vor='d4 d5 Bf4 Nf6 e3 c5 c3 c4',G3=Bg.begleiter(BW,{v:1,aufbau:'london-c5',e:{[Bg.epd(fenNach(z(vor)))]:
+  {ply:8,zug:'b3',linie:['b3','b5','a4'],gegnerplan:'x',plaene:[],x:1,q:'stockfish',k:{c4:u('d4 d5 Bf4 Nf6 e3 c5 c3','c4')}}}});
+ assert.equal(Bg.knotenZu(G3,fenNach(z(vor))),null,'kein Knoten im Baum');
+ const e=Bg.eintrag(G3,z(vor));assert.equal(e.id,null);assert.equal(e.ausserhalb,true);assert.equal(e.quelle,'stockfish');assert.equal(e.zug,'b3');
+ const [m,a]=u('d4 d5 Bf4 Nf6 e3 c5 c3','c4').u;assert.deepEqual(e.ueblich,{m,a});
+ assert.equal(Bg.eintrag(G,z(vor)),null,'ohne Eintrag schweigt der Begleiter');
+ let g=Bg.gang(G3,z(vor+' b3'));assert.equal(g.schritte[7].eintrag.zug,'b3');let s=g.schritte.at(-1);assert.equal(s.art,'ausserhalb');assert.equal(s.soll,'b3');
+ assert.equal(Bg.gang(G,z(vor+' b3')).schritte.at(-1).soll,null);
+ g=Bg.gang(G3,z(vor+' b3 b5'));assert.equal(g.schritte.at(-1).eintrag,null,'nach dem Eintrag mit x gibt es keinen weiteren');
+ assert.equal(Bg.eintrag(G3,z('d4 d5 Bf4 Nf6 e3 c5 c3 c4 b3 b5')),null)});
+
 test('Fairness: Begleitung nur gegen den Coach und nach der Partie; Modul ohne DOM und Speicher',()=>{
  assert.ok(Bg.darf('coach'));assert.ok(Bg.darf('nachbesprechung'));for(const m of ['mensch','online','live','',undefined])assert.ok(!Bg.darf(m));
  assert.throws(()=>Bg.nachbesprechung(G,z('d4 d5'),{modus:'online'}),/Coach/);
