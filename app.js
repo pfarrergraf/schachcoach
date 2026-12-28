@@ -162,11 +162,12 @@ async function widerlegt(m,back,{stark=null,knopf=null,urteil=false,vorab=null}=
 // widerlegt. Der Absatz bleibt stumm, bis die Sätze vertont sind; mit vorab (BE.13: Satz für den Fall ohne Urteil) spricht er dessen Clip. -> 'genau' | 'geht' | 'fehler' | null
 const URTEIL_BIS=20e3,ANDERS='Gesucht ist hier aber ein anderer Zug.';
 // BE.14: Chance verpasst ist keine Widerlegung. Gewinnt der Gegner entlang der Zeile des gespielten Zugs (schon in urteilKurz
-// gerechnet, Wl.vorschau mit den Endregeln der Folge) weder Material noch setzt er matt (auch nicht später laut Wert), zeigt die App keine Folge stiller Züge,
+// gerechnet, Wl.vorschau mit den Endregeln der Folge) weder Material noch setzt er matt, zeigt die App keine Folge stiller Züge,
 // sondern sagt CHANCE und lässt neu versuchen; die Lösung bleibt verdeckt, nach dem Lösen zeigt richtigZeig, was möglich war.
-// Ohne Zeile (pv nur der Zug selbst) gilt das nicht. widerlegung.js unterscheidet die beiden Fälle (noch) nicht (wiring).
+// Ohne Zeile (pv nur der Zug selbst) gilt das nicht, ebenso wenig, wenn der Zug selbst klar verliert (Wert unter -VERLOCKEND_CP, wie
+// „verlockend, aber schlechter“): Der Gewinn liegt dann nur hinter dem Ende der Zeile, die Folge zeigt ihn. widerlegung.js unterscheidet die beiden Fälle (noch) nicht (wiring).
 const CHANCE='Der Zug verliert nichts sofort, lässt aber die Chance der Stellung aus.';
-function verpasst(R,m){const ich=R.w?.z.find(e=>e.uci==R.uci);return ich?.pv.length>=2&&ich.cp>-Wl.K.MATT_CP&&Wl.vorschau(m.after,ich.pv.slice(1),Wl.K.FOLGE_MAX).art=='nichts'}
+function verpasst(R,m){const ich=R.w?.z.find(e=>e.uci==R.uci);return ich?.pv.length>=2&&ich.cp>-Wl.K.VERLOCKEND_CP&&Wl.vorschau(m.after,ich.pv.slice(1),Wl.K.FOLGE_MAX).art=='nichts'}
 // BE.12: Rechenfunktion für widerlegung.js wie wlFolge, Zeitgrenze bis ab jetzt (jeder Teil, auch „Mehr“, bekommt eine neue). c merkt
 // sich die Werte je Stellung, damit urteilKurz nach begruendungKurz nichts doppelt rechnet.
 function rechner(bis,c=new Map()){const t0=Date.now();

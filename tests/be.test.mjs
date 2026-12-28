@@ -615,5 +615,8 @@ test('BE.14: Fehler ohne Gewinn des Gegners: „verliert nichts sofort, lässt a
  assert.equal(r.txt().at(-1),'Deshalb war Td5 ein Fehler.');
  const p=FAELLE.pflicht,k=await u11(p);assert.equal(await k.F.beurteilt(Wl.zug(p.fen,'Kg3'),{fen:p.fen},{anders:k.F.ANDERS}),'fehler');
  assert.ok(k.txt().includes(CH),'Kg3 statt Tg4: Springerschachs gewinnen nichts');assert.ok(!k.txt().some(s=>/Tg4/.test(s)),'Lösung verdeckt');
+ // Db5-b4 (−460, RICHTIG.d72l2): auf der Zeile kein Material, aber der Zug verliert klar – dann die Folge, nicht der Satz
+ const d=RICHTIG.d72l2,n=await u11(d);assert.equal(await n.F.beurteilt(Wl.zug(d.fen,'b5b4'),{fen:d.fen}),'fehler');
+ assert.ok(!n.txt().includes(CH),'verliert klar: keine verpasste Chance');assert.ok(n.gerechnet.length>2,'die Folge wird gerechnet');
  const a=datei('app.js'),bt=a.slice(a.indexOf('async function beurteilt('),a.indexOf('\n// BE.11: Zug aus der Partie'));
  assert.ok(bt.indexOf('verpasst(R,m)')<bt.indexOf('stueckweise('),'erst entscheiden, dann rechnen')});
