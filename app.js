@@ -166,11 +166,11 @@ function stueckweise(start,rechne){const F={start,W:null,aus:false,halt:false},w
  return F}
 // Falscher Zug m (Stellung davor: back): Folge rechnen und zeigen. stark: bis hierher gilt der Zug als „nicht schlecht“ (cp des
 // Angreifers). knopf: Schlussknopf, wo es keinen zweiten Versuch gibt (Kontrast, Sicher oder Falle); das Brett bleibt am Ende stehen.
-// faust (BE.17, Partiezug): Speicher der Werte; nach der Folge der Absatz zur Faustregel, gerechnet, während der Lernende die Folge liest.
+// faust (BE.17, Partiezug): Speicher der Werte; nach der Folge der Absatz zur Faustregel (faustFolge, die Aufgabe ist gelöst).
 async function widerlegt(m,back,{stark=null,knopf=null,urteil=false,vorab=null,faust=null}={}){if(urteil)return beurteilt(m,back,{knopf,anders:ANDERS,vorab});B.set(m.after,{last:m});B.flag(m.to);const W=await rechnend(()=>wlFolge(m.after,stark,faust).catch(sonst(null)));alive();
  const kurz=async()=>{if(!knopf)return wrongShow(m,[],back);await choose([[knopf,1,1]]);alive()};
  if(W?.schwach){say('Das ist nicht schlecht, aber es gibt etwas deutlich Stärkeres.');return kurz()}if(!W?.schritte.length)return kurz();
- const fp=faust&&faustRechne(back.fen,m,faust);return folgeZeig(m,W,back,knopf,{nach:fp&&(()=>faustNach(fp))})}
+ return folgeZeig(m,W,back,knopf,{nach:faust&&(()=>faustFolge(back.fen,m,W.ergebnis,faust,{voll:true}))})}
 // BE.11: Urteil in drei Stufen (Wl.urteilKurz/urteilMehr, PLAN.md Abschnitt 15.2) für einen Zug m, der nicht sicher richtig ist;
 // back.fen = Stellung davor. Zuerst der Absatz (Urteil, Absicht, Faustregel, „Besser ist …“) nach höchstens zwei Rechnungen (BE.12);
 // bei „Fehler“ danach gleich die Widerlegung (BE.15: Zug um Zug, stueckweise), bei „geht“ der Unterschied und dein Weg und der beste Weg je als Folge ab der Stellung vor
@@ -197,7 +197,8 @@ async function urteilMehr(R,c){const U=await rechnend(()=>Wl.urteilMehr(R,rechne
 // denselben Speicher c wie Urteil und Widerlegung (eine Zeile aus „alle“ ersetzt die vier Zeilen); nie vor dem ersten Absatz oder dem ersten
 // Schritt der Folge. Scheitert der Zug taktisch (vorrang), steht die Widerlegung schon da: nur der Satz zur Kontrolle (Blickschule, Frage 4),
 // kein Knopf, denn geübt wird dann die Kontrolle, nicht das Endspiel. Sonst die drei Sätze, nur wenn alles gerechnet ist, und „Weiterüben“
-// am Ende der Karte (mitIdee). anders (Taktik, Zugkarte vor der Lösung): nur der Satz zur Kontrolle, denn Satz drei nennt den besten Zug.
+// am Ende der Karte (mitIdee). Vor der Lösung (Fehlerkarte, Taktik, Zugkarte: der Lernende versucht es neu) nur der Satz zur Kontrolle,
+// ohne Rechnung, denn Satz drei nennt den besten Zug; faustFolge entscheidet den Vorrang aus der gezeigten Folge (E = ihr Ergebnis).
 // r: Rechenfunktion mit Zeitgrenze, wenn sie sich die mit einem anderen Teil teilt (Begründung auf „Mehr“). ohne1: Das Urteil sagte die Faustregel zum Tausch schon (urteilKurz, faustregel); dann ohne den ersten Satz.
 const FAUST_BIS=20e3;let UEBEN=null;
 const faustMag=(fen,m)=>Fr.erkenne(fen,m.san).length>0||!!Fr.endRegel(m.after,m.color);
@@ -205,6 +206,9 @@ function faustRechne(fen,m,c,r=rechner(FAUST_BIS,c)){if(!faustMag(fen,m))return 
  return Fr.anwendung(fen,m.san,(f,o)=>!o?.alle&&c.has(f+' alle')?Promise.resolve(c.get(f+' alle')):r(f,o)).catch(sonst(null))}
 function faustSag(A,{anders=false,ohne1=false}={}){if(!A?.regel)return;ank=0;if(A.vorrang){say(A.kontrolle,'');return}if(anders||!A.fertig)return;
  say(de((ohne1&&A.regel.id=='figuren-tauschen'?A.saetze.slice(1):A.saetze).join(' ')),'');if(A.verweis)UEBEN=A.verweis}
+// nach einer gezeigten Folge mit Ergebnis E: Vorrang ohne Rechnung; sonst nur mit voll (die Aufgabe ist gelöst) die ganze Anwendung
+async function faustFolge(fen,m,E,c,{voll=false,ohne1=false}={}){const r=Fr.erkenne(fen,m.san)[0];if(r&&E&&E.art!='nichts'){ank=0;say(Fr.kontrolle(r.id),'');return}
+ if(voll)await faustNach(faustRechne(fen,m,c),{ohne1})}
 // p: Promise aus faustRechne; „Ich rechne …“ nur, solange sie noch läuft
 async function faustNach(p,o){const offen={};let A=await Promise.race([p,Promise.resolve(offen)]);if(A===offen){A=await rechnend(()=>p);alive()}faustSag(A,o)}
 async function urteilWege(R,back){for(const [k,W] of [[KARTE.dein,R.wege.dein],[KARTE.best,R.wege.best]])if(W.schritte.length){ank=0;say(k,'stat');await folgeZeig(null,W,back,'Weiter',{vor:true,schluss:null,pointe:W==R.wege.best?new Map():null})}
@@ -223,9 +227,10 @@ async function beurteilt(m,back,{knopf=null,anders=null,vorab=null,rang=false,c=
  const vp=t=='fehler'&&verpasst(R,m),u=vp?KARTE.chance.replace('{zug}',m.san):R.urteil.satz;
  ank=0;say(de(anders?[u,R.absicht?.satz,R.faustregel?.satz].filter(Boolean).join(' '):R.text.replace(R.urteil.satz,u)),{genau:'good',geht:'',fehler:'trap'}[t],vorab?.[2]??vorab?.[0]);
  if(rang&&!anders){const L=Wl.rangliste(R.w,R.uci);if(L.ich)say(de(L.ich.satz),'stat',null)}
- if(vp){ank=0;say(KARTE.chanceGrund,'');if(!anders)await faustNach(faustRechne(back.fen,m,c),{ohne1:!!R.faustregel})}
- else if(t=='fehler'){let F=null;try{if(await rechnend(()=>(F=stueckweise(m.after,rechner(URTEIL_BIS,c))).schritt(0))){alive();const fp=F.ende.then(()=>faustRechne(back.fen,m,c));
-   await folgeZeig(m,F,back,knopf,{pointe:rang&&!anders?c:null,nach:()=>faustNach(fp,{anders,ohne1:!!R.faustregel})});return t}}finally{if(F)F.halt=true}alive()}
+ const voll=!!knopf&&!anders,ohne1=!!R.faustregel;   // BE.17: voll = die Aufgabe ist gelöst (eigene Idee), sonst versucht der Lernende es neu
+ if(vp){ank=0;say(KARTE.chanceGrund,'');if(voll)await faustNach(faustRechne(back.fen,m,c),{ohne1})}
+ else if(t=='fehler'){let F=null;try{if(await rechnend(()=>(F=stueckweise(m.after,rechner(URTEIL_BIS,c))).schritt(0))){alive();
+   await folgeZeig(m,F,back,knopf,{pointe:rang&&!anders?c:null,nach:()=>faustFolge(back.fen,m,F.W?.ergebnis,c,{voll,ohne1})});return t}}finally{if(F)F.halt=true}alive()}
  else if(t=='geht'&&!anders){const k=await choose([['Mehr','m'],[knopf||'Weiter','w',1]]);alive();if(k!='m'){if(!knopf)B.set(back.fen,{last:back.last});return t}
   await wegeZeig(R,back,!rang,c);if(knopf){await choose([[knopf,1,1]]);alive()}return t}
  else if(t=='genau'){if(!anders)return t;say(anders,'')}
@@ -234,7 +239,7 @@ async function beurteilt(m,back,{knopf=null,anders=null,vorab=null,rang=false,c=
 // aus richtigZeig (mit frueher); mit Widerlegung (unter „Mehr“ gerechnet) ohne neue Rechnung, sonst wie widerlegt
 // BE.17: danach die Faustregel zum Partiezug (Nachbesprechung des eigenen Zugs; PLAN.md 16, Pflichtfall …Td8)
 async function partieZeig(fen,san,v=null){const pm=Wl.zug(fen,san);if(!pm)return;say(de(Wl.FEST.partie.replace('{zug}',pm.san)),'');const c=new Map();
- if(!v?.widerlegung)return widerlegt(pm,{fen},{knopf:'Weiter',faust:c});const fp=faustRechne(fen,pm,c),nach=()=>faustNach(fp);
+ if(!v?.widerlegung)return widerlegt(pm,{fen},{knopf:'Weiter',faust:c});const nach=()=>faustFolge(fen,pm,v.widerlegung.ergebnis,c,{voll:true});
  if(v.widerlegung.schritte.length)return folgeZeig(pm,v.widerlegung,{fen},'Weiter',{schluss:v.fehler,pointe:new Map(),nach});say(de(v.fehler),'');await nach()}
 // BE.10: Begründung des richtigen Zugs m (fen = Stellung davor; Wl.begruendungKurz/begruendungMehr, PLAN.md Abschnitt 15.1). Zuerst
 // Lage, Zug und gleich gute Züge als ein Absatz nach höchstens zwei Rechnungen (BE.12), dann dann() (eigene Sätze der Karte); Folge

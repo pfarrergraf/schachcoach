@@ -497,7 +497,7 @@ const u11=async(fall,{antworten=[],wirft=false,langsam=false}={})=>{const app=da
  return {F,log,txt:()=>log.map(x=>x[0]),knoepfe,brett,gerechnet,kurz,rech,doppelt:()=>doppelt}};
 const RECHNEN='Ich rechne die Stellung durch …';
 // BE.17: scheitert ein Zug mit erkannter Absicht taktisch, folgt dem Schlusssatz der Satz zur Kontrolle (faustregeln.js)
-const KTR=(fen,z)=>Fr.kontrolle(Fr.erkenne(fen,z)[0].id),ohneR=t=>t.filter(x=>x!=RECHNEN);
+const KTR=(fen,z)=>Fr.kontrolle(Fr.erkenne(fen,z)[0].id);
 // rechnet wie die App: vor dem Zug und beim Verteidiger alle Zeilen, sonst vier
 const wie=fall=>(fen,{alle})=>(fall.werte[Wl.epd(fen)]||[]).slice(0,alle?new Chess(fen).moves().length:4).map(([cp,,...pv])=>({cp,pv}));
 const urteilVon=(fall,zug,o)=>Wl.urteil(fall.fen,zug,wie(fall),o);
@@ -523,12 +523,12 @@ test('BE.11: Fehlerkarte Dd4 (Dame c4 und g4): Text erkennt den Tausch an, zeigt
   const p=txt.indexOf('In der Partie kam Td5.');assert.ok(p>b,'der Partiezug am Ende');
   const W=await Wl.widerlegung(fall.fen,'Rd5',wie(fall));
   if(k=='c4')assert.deepEqual(W.schritte.map(s=>s.san),['Qa1+','Qf1','Qxa2'],'Grundreihe: …Da1+');assert.ok(folgt(txt,W.schritte,p)>p,txt.join(' | '));
-  assert.deepEqual(ohneR(txt).slice(-2),['Deshalb war Td5 ein Fehler.',KTR(fall.fen,'Rd5')]);assert.deepEqual(knoepfe.at(-1),['Nochmal zeigen','Weiter'],'nach dem Partiezug geht es weiter');
+  assert.deepEqual(txt.slice(-2),['Deshalb war Td5 ein Fehler.',KTR(fall.fen,'Rd5')]);assert.deepEqual(knoepfe.at(-1),['Nochmal zeigen','Weiter'],'nach dem Partiezug geht es weiter');
   assert.deepEqual(kurz,[],'„geht“ ist kein neuer Versuch')}});
 
 test('BE.11: Fehler zeigt Urteil und Widerlegung; genau mit „anders“ (Taktik, Zugkarte) sagt, dass ein anderer Zug gesucht ist',async()=>{
  const fall=URTEIL.c4;let {F,txt,kurz,knoepfe}=await u11(fall);let m=Wl.zug(fall.fen,'Rd5');assert.equal(await F.beurteilt(m,{fen:fall.fen}),'fehler');
- let t=txt();assert.match(t[1],/^Td5 ist ein Fehler\./);assert.deepEqual(ohneR(t).slice(-2),['Deshalb war Td5 ein Fehler.',KTR(fall.fen,'Rd5')]);assert.deepEqual(knoepfe.at(-1),['Nochmal zeigen','Noch einmal versuchen']);
+ let t=txt();assert.match(t[1],/^Td5 ist ein Fehler\./);assert.deepEqual(t.slice(-2),['Deshalb war Td5 ein Fehler.',KTR(fall.fen,'Rd5')]);assert.deepEqual(knoepfe.at(-1),['Nochmal zeigen','Noch einmal versuchen']);
  assert.ok(t.includes(de('Qa1+ gibt Schach')+'.')||t.some(x=>x.startsWith('Da1+')),t.join(' | '));
  ({F,txt,kurz}=await u11(fall));m=Wl.zug(fall.fen,'Qa6');assert.equal(await F.beurteilt(m,{fen:fall.fen},{anders:F.ANDERS}),'genau');
  t=txt();assert.match(t[1],/^Da6 ist genau\./);assert.equal(t[2],'Gesucht ist hier aber ein anderer Zug.');assert.deepEqual(kurz,[['Qa6',[],fall.fen]],'dann neu versuchen');
@@ -561,7 +561,7 @@ test('BE.11: Partiezug nach dem schnellen „Genau.“: schon unter „Mehr“ g
  ({F,txt,gerechnet}=await u11(fall));R=await F.richtigZeig(fall.fen,m,{frueher:'Rf6',back:{fen:m.after,last:m},urteil:false});assert.equal(R.mehr,undefined);
  const n=gerechnet.length;assert.equal(n,2,'ohne „Mehr“ keine Widerlegung im Voraus');assert.equal(R.verlockend.find(v=>v.frueher).widerlegung,undefined);
  await F.partieZeig(fall.fen,'Rf6',R.verlockend.find(v=>v.frueher));const t=txt();
- assert.ok(gerechnet.length>n,'die Widerlegung des Partiezugs wird erst jetzt gerechnet');assert.ok(t.indexOf('In der Partie kam Tf6.')>0);assert.deepEqual(ohneR(t).slice(-2),['Deshalb war Tf6 ein Fehler.',KTR(fall.fen,'Rf6')]);
+ assert.ok(gerechnet.length>n,'die Widerlegung des Partiezugs wird erst jetzt gerechnet');assert.ok(t.indexOf('In der Partie kam Tf6.')>0);assert.deepEqual(t.slice(-2),['Deshalb war Tf6 ein Fehler.',KTR(fall.fen,'Rf6')]);
  assert.equal(t.filter(x=>x=='Deshalb war Tf6 ein Fehler.').length,1)});
 
 // BE.12: Erklärung ohne Wartezeit (WL.6). Der erste Absatz steht nach höchstens zwei Aufrufen der Engine (alle Züge vor dem Zug und der
@@ -636,11 +636,11 @@ test('BE.14/BE.18: Fehler ohne Gewinn des Gegners: „<Zug> lässt die Chance au
   assert.equal(await r.F.beurteilt(m,{fen:fall.fen},o.anders?{anders:r.F.ANDERS}:{}),'fehler',zug);const x=r.txt();
   assert.match(x[1],new RegExp('^'+de(m.san)+' lässt die Chance aus\\.'),zug);assert.doesNotMatch(x[1],/ist ein Fehler/,zug);assert.equal(x[2],CH,zug+': '+x.join(' | '));
   assert.equal(r.log[1][2],undefined,zug+': Urteil spricht');assert.equal(r.log[2][2],undefined,zug+': Grund spricht');
-  assert.equal(r.gerechnet.length,o.anders||!Fr.erkenne(fall.fen,zug).length?2:r.gerechnet.length,zug+': keine Folge gerechnet (ohne anders rechnet nur die Faustregel)');assert.ok(!r.knoepfe.some(k=>k.join()=='Weiter'),zug+': keine Schritte');assert.ok(!x.includes(de('Deshalb war '+m.san+' ein Fehler.')),zug);
+  assert.equal(r.gerechnet.length,2,zug+': keine Folge gerechnet, auch keine Faustregel (BE.17: vor der Lösung ohne Rechnung)');assert.ok(!x.includes(de('Deshalb war '+m.san+' ein Fehler.')),zug);
   assert.deepEqual(r.kurz,[[m.san,[],fall.fen]],zug+': neu versuchen');
   if(o.anders)assert.ok(!x.some(s=>/\bg3\b/.test(s)),zug+': Lösung verdeckt');assert.equal(r.doppelt(),0);assert.ok(r.rech.every(p=>p.weg))}
  const r=await u11(fall);await r.F.beurteilt(Wl.zug(fall.fen,'Rd5'),{fen:fall.fen});assert.ok(!r.txt().includes(CH),'Td5 gewinnt einen Bauern: Widerlegung');
- assert.deepEqual(ohneR(r.txt()).slice(-2),['Deshalb war Td5 ein Fehler.',KTR(fall.fen,'Rd5')]);
+ assert.deepEqual(r.txt().slice(-2),['Deshalb war Td5 ein Fehler.',KTR(fall.fen,'Rd5')]);
  const p=FAELLE.pflicht,k=await u11(p);assert.equal(await k.F.beurteilt(Wl.zug(p.fen,'Kg3'),{fen:p.fen},{anders:k.F.ANDERS}),'fehler');
  assert.ok(k.txt().includes(CH),'Kg3 statt Tg4: Springerschachs gewinnen nichts');assert.match(k.txt()[1],/^Kg3 lässt die Chance aus\./);assert.ok(!k.txt().some(s=>/Tg4/.test(s)),'Lösung verdeckt');
  // Db5-b4 (−460, RICHTIG.d72l2): auf der Zeile kein Material, aber der Zug verliert klar – dann die Folge, nicht der Satz
@@ -706,7 +706,7 @@ test('BE.19: Eigene Idee …Td6: Urteil, Widerlegung Td1 mit Fesselung als Folge
  // Pointe in der Widerlegung, Zug um Zug: der Lernende verteidigt, Tc8 statt Sxe3; die Stellung lag schon mit allen Zügen im Speicher
  const p=t.indexOf('Hier ist Tc8 richtig, nicht Sxe3. Sxe3 liegt nahe, führt aber ins Matt.');assert.ok(p>f&&p<t.indexOf(de(W.schritte[1].satz)),t.join(' | '));
  assert.ok(r.knoepfe.some(x=>x.join()=='Widerlegung zeigen,Weiter'));assert.equal(new Set(r.gerechnet).size,r.gerechnet.length,'keine Stellung doppelt gerechnet');
- assert.deepEqual(ohneR(t).slice(-2),['Deshalb war Td6 ein Fehler.',KTR(RANG.fen,'Rd6')]);
+ assert.deepEqual(t.slice(-2),['Deshalb war Td6 ein Fehler.',KTR(RANG.fen,'Rd6')]);
  assert.deepEqual(r.knoepfe[0],['Eigene Idee prüfen','Weiter']);assert.deepEqual(r.knoepfe.at(-1),['Eigene Idee prüfen','Weiter'],'danach wieder die Knöpfe der Karte');
  assert.ok(r.knoepfe.some(x=>x.join()=='Nochmal zeigen,Weiter'),'kein „Noch einmal versuchen“: die Idee ist kein Versuch');
  assert.equal(r.brett.at(-1),RANG.fen,'das Brett steht wieder auf der Stellung der Karte');
@@ -732,13 +732,15 @@ test('BE.19: Taktik, eigene Fehler und Zugkarte bieten nach der Karte „Eigene 
 
 // BE.17 (PLAN.md Abschnitt 16): Faustregel nach Urteil und Begründung, Werte aus faustregeln-wert.json (eingefroren, Tiefe 22)
 const FRW=J('faustregeln-wert.json').anwendung,KONTROLLE_TAUSCH='Der Gedanke war vertretbar, aber vor dem Tausch steht die Kontrolle. Mein Zug: Was ist seine stärkste Antwort? Erst Schachs, dann Schlagzüge, dann Drohungen.';
-const u17=(fall,{antworten=[]}={})=>{const app=datei('app.js'),code=app.slice(app.indexOf('// BE.9: Widerlegung als Folge'),app.indexOf('// ---------- Taktik'));
+// vor der Lösung rechnet die Faustregel nichts: anwendung wirft
+const FR_NIE={...Fr,anwendung:()=>{throw Error('vor der Lösung keine Anwendung')}};
+const u17=(fall,{antworten=[],fr=Fr}={})=>{const app=datei('app.js'),code=app.slice(app.indexOf('// BE.9: Widerlegung als Folge'),app.indexOf('// ---------- Taktik'));
  const log=[],knoepfe=[],gerechnet=[],geuebt=[],q=[...antworten];
  const B={set(){},flag(){},arrows(){}};
  const analyse=async(fen,{multi})=>{gerechnet.push(fen);return (fall.werte[Wl.epd(fen)]||[]).slice(0,multi).map(([cp,,...pv])=>({cp,pv}))};
  const F=new Function('KARTE','Wl','Fr','Chess','B','RED','analyse','choose','alive','say','de','still','tick','wrongShow','sonst','ank','Date','ENDSPIELE','LESSONS','ending','lesson','$','K','LZ',
   code+'\nreturn {beurteilt,partieZeig,richtigZeig,mitIdee,ANDERS,ueben:()=>UEBEN,setze:v=>{UEBEN=v}}')(
-  KARTE,Wl,Fr,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.length?q.shift():(l.find(x=>x[2])||l[0])[1]},()=>{},
+  KARTE,Wl,fr,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.length?q.shift():(l.find(x=>x[2])||l[0])[1]},()=>{},
   (t,c,v)=>{log.push([t,c,v,gerechnet.length]);return{remove(){},isConnected:false}},de,async()=>{},()=>{},async()=>{},x=>e=>x,null,{now:()=>0},
   ENDSPIELE,LESSONS,async E=>{geuebt.push(E.id);return{ok:true}},async L=>{geuebt.push(L.id)},()=>({replaceChildren(){}}),null,null);
  return {F,log,txt:()=>log.map(x=>x[0]).filter(x=>x!=RECHNEN),knoepfe,gerechnet,geuebt,q}};
@@ -753,7 +755,8 @@ test('BE.17: Pflichtfall …Td8 als Partiezug: Widerlegung zuerst, dann nur der 
  assert.equal(Fr.kontrolle('figuren-tauschen'),KONTROLLE_TAUSCH);assert.ok(!t.some(x=>/^Dein Gedanke|Das gilt, wenn/.test(x)),'bei Vorrang nicht die drei Sätze');
  assert.deepEqual(knoepfe.at(-1),['Nochmal zeigen','Weiter'],'der Satz steht vor den Knöpfen');assert.equal(F.ueben(),null,'mit Vorrang kein „Weiterüben“');
  // derselbe Zug als Versuch (Fehlerkarte, Taktik mit anders): das Urteil nennt die Faustregel zum Tausch, die Kontrolle folgt der Widerlegung
- for(const o of [{},{anders:true}]){const r=u17(fall);assert.equal(await r.F.beurteilt(Wl.zug(fall.fen,'Rd8'),{fen:fall.fen},o.anders?{anders:r.F.ANDERS}:{}),'fehler');const x=r.txt();
+ const A=await Fr.anwendung(fall.fen,'Rd8',wie(fall));assert.ok(A.vorrang,'die Anwendung sieht denselben Vorrang wie die gezeigte Folge');assert.equal(A.kontrolle,KONTROLLE_TAUSCH);
+ for(const o of [{},{anders:true}]){const r=u17(fall,{fr:FR_NIE});assert.equal(await r.F.beurteilt(Wl.zug(fall.fen,'Rd8'),{fen:fall.fen},o.anders?{anders:r.F.ANDERS}:{}),'fehler');const x=r.txt();
   assert.match(x[0],/^Td8 ist ein Fehler\..*Mit einem Mehrbauern zu tauschen ist eine gute Faustregel\./);assert.deepEqual(x.slice(-2),['Deshalb war Td8 ein Fehler.',KONTROLLE_TAUSCH]);
   if(o.anders)assert.ok(!x.some(s=>/\bDf3\b/.test(s)),'Lösung verdeckt')}});
 
@@ -770,17 +773,19 @@ test('BE.17: Regel gilt (Turm auf die siebte Reihe, Lucena): nach dem richtigen 
   const k2=await r.F.mitIdee(null,[['Weiter','w',1]]);assert.deepEqual(r.geuebt,[id]);assert.equal(k2,'w');
   assert.deepEqual(r.knoepfe,[[`Weiterüben: ${E.titel}`,'Weiter'],['Weiter']],k);assert.equal(r.F.ueben(),null)}});
 
-test('BE.17: Regel gilt nicht, ohne Taktik (König und Bauer gegen König, Opposition): drei Sätze nach dem Urteil, mit anders keine Lösung',async()=>{
+test('BE.17: Regel gilt nicht, ohne Taktik (König und Bauer gegen König, Opposition): drei Sätze bei der eigenen Idee, vor der Lösung nichts',async()=>{
  const fall=FRW.kpk3,m=Wl.zug(fall.fen,fall.zug),A=await Fr.anwendung(fall.fen,fall.zug,wie(fall));assert.equal(A.pruefung.gilt,false);assert.equal(A.vorrang,null);
- let r=u17(fall);assert.equal(await r.F.beurteilt(m,{fen:fall.fen}),'fehler');let t=r.txt();
+ let r=u17(fall);assert.equal(await r.F.beurteilt(m,{fen:fall.fen},{knopf:'Weiter',rang:true}),'fehler');let t=r.txt();
  assert.ok(t.includes(de(A.text)),t.join(' | '));assert.match(de(A.text),/hält die Opposition\.$/);assert.deepEqual(r.F.ueben(),A.verweis);
  assert.ok(t.indexOf(de(A.text))>0,'nach dem Urteil');assert.ok(ENDSPIELE.some(e=>e.id==A.verweis.id));
- r=u17(fall);await r.F.beurteilt(m,{fen:fall.fen},{anders:r.F.ANDERS});t=r.txt();
- assert.ok(!t.some(x=>/^Dein Gedanke|Das gilt, wenn/.test(x)),'anders: Satz drei nennt den besten Zug');assert.ok(!t.some(x=>x.includes(de(A.best.san))),t.join(' | '));assert.equal(r.F.ueben(),null)});
+ for(const o of [{},{anders:true}]){r=u17(fall,{fr:FR_NIE});assert.equal(await r.F.beurteilt(m,{fen:fall.fen},o.anders?{anders:r.F.ANDERS}:{}),'fehler');t=r.txt();
+  assert.ok(!t.some(x=>/^Dein Gedanke|Das gilt, wenn|^Der Gedanke war/.test(x)),'vor der Lösung (Fehlerkarte, Taktik): Satz drei nennt den besten Zug');
+  assert.ok(!t.some(x=>x.includes(de(A.best.san))),t.join(' | '));assert.equal(r.F.ueben(),null)}});
 
 test('BE.17: Einbau: Fehlerkarte, Taktik, Zugkarte und Partiezug rufen die Faustregel; jede Übung der Regeln gibt es; offline',()=>{
  const a=datei('app.js');assert.match(a,/import \* as Fr from '\.\/faustregeln\.js'/);assert.match(datei('sw.js'),/'faustregeln\.js'/);
- assert.match(a,/nach:\(\)=>faustNach\(fp,\{anders,ohne1:!!R\.faustregel\}\)/,'beurteilt (Fehlerkarte, Taktik, Zugkarte, eigene Idee) nach der Widerlegung');
+ assert.match(a,/nach:\(\)=>faustFolge\(back\.fen,m,F\.W\?\.ergebnis,c,\{voll,ohne1\}\)/,'beurteilt (Fehlerkarte, Taktik, Zugkarte, eigene Idee) nach der Widerlegung');
+ assert.match(a,/const voll=!!knopf&&!anders/,'die ganze Anwendung nur, wenn die Aufgabe gelöst ist');
  assert.match(a,/widerlegt\(pm,\{fen\},\{knopf:'Weiter',faust:c\}\)/,'Partiezug');assert.match(a,/await faustNach\(faustRechne\(fen,m,c,rm\)\)/,'richtiger Zug auf „Mehr“');
  assert.doesNotMatch(a,/start\([^)]*ending\(uebung/,'Weiterüben verlässt die Karte nicht');
  for(const r of Fr.KATALOG)if(r.verweis)assert.ok(r.verweis.art=='endspiel'?ENDSPIELE.some(e=>e.id==r.verweis.id):LESSONS.some(l=>l.id==r.verweis.id),r.id);
