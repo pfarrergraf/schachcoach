@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `lb` · bereit: si
 
 ## Fortschritt
 
-LB.1, LB.3 und LB.4 fertig, LB.2 gebaut, Abnahme offen (Deckung unter 90 %, wartet auf den Baum). 3 von 5 abgehakt.
+LB.1, LB.3 und LB.4 fertig, Notizen nach LB.4 berichtigt, LB.2 gebaut, Abnahme offen (Deckung unter 90 %, wartet auf den Baum). 3 von 5 abgehakt.
 
 ## LB.1: `begleiter.js`
 
@@ -136,10 +136,10 @@ einer Lektion; die übrigen sind nach Bauernbild verglichen (mit c3 / ohne c3):
   c3) übernimmt aus `london-b2` „Mit dxc5 schlägst du den Bauern, der die Dame stützt, und gewinnst Tempo gegen sie.“ Das
   steht in allen vier Lücken ohne c3, dxc5 verliert dort aber 72 cp (1.d4 d5 2.Lf4 c5 3.e3 Db6), 73 cp (1.d4 Sf6 …
   3.e3 Db6), 21 cp (1.d4 e6 …) und 11 cp (…4.Sf3 Db6). `london-b2` lehrt dxc5 erst nach Sc6, Sf3, Sf6 und Sbd2; diese
-  Stellung ist nicht im Baum. In den beiden frühen Lücken nach …d5 bzw. …Sf6 ist der Satz falsch. Behebung: nächste Scheibe.
+  Stellung ist nicht im Baum. In den beiden frühen Lücken nach …d5 bzw. …Sf6 ist der Satz falsch. Behoben, siehe „Notizen nach LB.4 berichtigt“.
 - **`london-c3-db6`** (Db3 als Hauptzug, „Dc2 genauso gut“): Nach 4.c3 Sc6 5.Sf3 Db6 (die Lektion spielt ohne Sf3) ist
   Db3 bei Tiefe 22 30 cp hinter Dc2, weil …c4 die Dame mit Tempo weiter jagt (Db3 c4 Dc2: −29 bei Tiefe 18). Der Eintrag nimmt Dc2. Der
-  Plan-Satz der Gruppe `db6-c3` sagt dort aber weiter „von b3 oder c2“: ebenfalls nächste Scheibe. In 4.c3 Db6 und
+  Plan-Satz der Gruppe `db6-c3` sagt dort aber weiter „von b3 oder c2“: behoben mit Gruppe `db6-c3-sc6`. In 4.c3 Db6 und
   5.c3 Db6 (mit …e6, Sc6) ist Dc2 5–8 cp besser als der Baumzug Db3; innerhalb der Grenze, kein Widerspruch.
 - **`london-queen-trap`** spielt in genau dieser Stellung (5.Sf3 Db6) Db3 als Hauptzug, Dc2 nur unter `ok`, außerdem
   Sbd2 unter `ok` (Tiefe 20: 36 cp hinter Dc2). Widerspruch Lektion gegen Wert; `lessons/` ändert LB nicht.
@@ -152,6 +152,22 @@ einer Lektion; die übrigen sind nach Bauernbild verglichen (mit c3 / ohne c3):
 - **`london-c5`** enthält kein …Db6, auch nicht in den Nebenlinien: kein Vergleich möglich.
 - Späte …Db6 (1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Sc6 6.Sbd2 Sh5 7.Lg3 Sxg3 8.hxg3 Db6) ist im Baum keine Lücke und
   hat deshalb nur Tiefe 18.
+
+## Notizen nach LB.4 berichtigt
+
+- Gruppe `db6-frueh` geteilt: `db6-sf3` (…Db6 nach Sf3, ohne c3, gleicher gegnerplan) behält beide Sätze (dxc5 dort 11 cp hinter c4), `db6-frueh`
+  ohne Sf3 nur den Satz aus `london-modern` (dxc5 verlor dort 21 bis 73 cp).
+- Neue Gruppe `db6-c3-sc6` vor `db6-c3` (`q@b6, P@c3, n@c6, !p@e6, N@f3`), trifft genau 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 Sc6
+  5.Sf3 Db6: Satz nur mit Dc2, weil …c4 die Dame auf b3 weiter jagt.
+- Der neue Test fand einen zweiten Fehler: Gruppe `lf5` („Mit Db3 greifst du den Bauern b7 an …“) traf auch
+  1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 Lf5, dort ist Db3 51 cp hinter dxc5 (Tiefe 18; Tiefe 20: Db3 Dc8 = 0, dxc5 +36). Neue Gruppe
+  `lf5-c5` (`b@f5, p@c5, p@e7`, solange …e6 fehlt und c5 ungedeckt ist) für diese Stellung, 1.d4 d5 2.Lf4 c5 3.e3 Lf5 und
+  1.d4 d5 2.Lf4 c5 3.e3 Sc6 4.Sf3 Lf5: „Nach dxc5 muss Schwarz Zeit aufwenden, um den Bauern zurückzugewinnen.“ dxc5 liegt
+  dort 0, 23 und 22 cp hinter dem besten. `lf5` gilt jetzt nur noch nach …cxd4 (Db3 16 cp hinter Sd2).
+- Test `Plan-Sätze: genannte eigene Züge …` in `tests/begleiter-daten.test.mjs`: Beginnt ein Plan-Satz mit „Mit <Zug>“ (ohne
+  „sobald“) oder nennt er einen Schlagzug (vor einem warnenden „nicht“), und ist der Zug in der Stellung legal, liegt er
+  höchstens `MAX_VERLUST` hinter dem besten. Aufbausätze wie „Nach Sbd2 und Ld3 …“ prüft er bewusst nicht. Der Test
+  „jede Gruppe wird gebraucht“ vergleicht jetzt gegnerplan und plaene zusammen.
 
 ## Befunde
 
@@ -169,7 +185,7 @@ einer Lektion; die übrigen sind nach Bauernbild verglichen (mit c3 / ohne c3):
 
 ## Prüfung
 
-`node --test tests/*.test.mjs`: 394 bestanden, 0 fehlgeschlagen. `node tools/check.mjs`: alles in Ordnung (3 Hinweise, nicht aus LB).
+`node --test tests/*.test.mjs`: 403 bestanden, 0 fehlgeschlagen. `node tools/check.mjs`: alles in Ordnung (3 Hinweise, nicht aus LB).
 
 ## Datenvertrag für LB.2 und LB.3
 
@@ -184,11 +200,7 @@ einer Lektion; die übrigen sind nach Bauernbild verglichen (mit c3 / ohne c3):
 
 ## Nächster Schritt
 
-Notizen nach LB.4 berichtigen (`tools/begleiter-notizen.json`, dann `node tools/begleiter.mjs --ohne-engine`):
-1. Gruppe `db6-frueh` teilen: mit `N@f3` (…Db6 nach Sf3) beide Sätze behalten; ohne Sf3 nur den Satz aus `london-modern`,
-   den dxc5-Satz streichen (dxc5 verliert dort bis 73 cp).
-2. Für 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 Sc6 5.Sf3 Db6 eine eigene Gruppe vor `db6-c3` (etwa `q@b6, P@c3, n@c6, !p@e6, N@f3`,
-   vorher prüfen, welche Einträge sie trifft), Satz nur mit Dc2, weil …c4 die Dame auf b3 mit Tempo vertreibt.
-3. Test dazu in `tests/begleiter-daten.test.mjs`: nennt ein Plan-Satz eines Eintrags einen eigenen Zug in Langschreibweise
-   (z. B. `dxc5`), liegt dieser im Wert höchstens `MAX_VERLUST` hinter dem besten.
-Danach LB.5 (`docs/begleiter.md`). LB.2 abhaken, sobald der Baum in der Region erweitert ist und die Deckung 90 % erreicht.
+LB.5: `docs/begleiter.md` schreiben (Format von `begleiter.json` und `begleiter-wert.json`, Muster der Notizen, Anleitung für
+weitere Aufbauten über `AUFBAUTEN` in `begleiter.js`, Aufrufe für den Einbau: `begleiter`, `eintrag`, `gang`, `abzweig(e)`,
+`nachbesprechung`, `darf`; Liste der festen Sätze aus den Notizen). Kopfkommentar in `tools/begleiter.mjs` verweist schon
+darauf. LB.2 abhaken, sobald der Baum in der Region erweitert ist und die Deckung 90 % erreicht (lb-q1).

@@ -1,7 +1,7 @@
 {
   "lane": "lb",
-  "ready": "09719ea",
-  "ready_base": "fb2447b",
+  "ready": "21c4d18",
+  "ready_base": "19d1693",
   "done": false,
   "waits_on": [
     "Integrator: Baum über tools/repertoire.py in der Region London gegen frühes …c5 bis Halbzug 16 fortsetzen. 79 Gegnerzüge ab 5 % haben keine Stellung im Baum (Liste nach verlorenen Partien geordnet in lanes/status/lb.md, voll über `node tools/begleiter.mjs --ohne-engine`). Für 90 % Deckung je Entscheidung sind mindestens 54 davon nötig; erst dann kann LB.2 abgehakt werden."
@@ -14,10 +14,10 @@
       "since": "2026-12-28"
     }
   ],
-  "next": "LB.4: Die neun Einträge mit lu (Lücke …Db6) haben in begleiter-wert.json schon Tiefe 20 (einer 22). In tests/begleiter*.mjs festhalten: jeder lu-Eintrag hat t ≥ 20 und höchstens 25 cp Verlust (W[k].b||W[k]). Dann den eigenen Zug je Lücke mit den Lektionen zu …Db6 in lessons/ vergleichen (london-c3-db6, london-b2, london-modern, london-queen-trap; grep 'id:\"…\"'), Widersprüche unter Befunde in lanes/status/lb.md (z. B. Db3 gegen Dc2), dann LB.4 abhaken. LB.2 erst abhaken, wenn lb-q1 beantwortet ist und die Deckung 90 % erreicht (Werkzeug neu laufen lassen).",
+  "next": "Notizen nach LB.4 berichtigen (tools/begleiter-notizen.json, dann node tools/begleiter.mjs --ohne-engine): (1) Gruppe db6-frueh teilen: mit N@f3 beide Sätze, ohne Sf3 nur den london-modern-Satz (dxc5 verliert dort bis 73 cp). (2) Eigene Gruppe vor db6-c3 für 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 Sc6 5.Sf3 Db6 (etwa q@b6,P@c3,n@c6,!p@e6,N@f3; vorher prüfen, welche Einträge sie trifft), Satz nur mit Dc2. (3) Test: nennt ein Plan-Satz einen eigenen Zug in Langschreibweise (z. B. dxc5), liegt er höchstens MAX_VERLUST hinter dem besten. Details unter 'Nächster Schritt' in lanes/status/lb.md. Danach LB.5 (docs/begleiter.md). LB.2 erst abhaken, wenn lb-q1 beantwortet ist und die Deckung 90 % erreicht.",
   "round": {
-    "turns": 25,
-    "minutes": 25,
+    "turns": 30,
+    "minutes": 30,
     "account": "c3"
   }
 }
