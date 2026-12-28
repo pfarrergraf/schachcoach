@@ -282,6 +282,18 @@ darauf angepasst; `app.js` blieb unverändert.
   keine Stellung doppelt, nach der Karte keine Rechnung mehr. Gegenprobe: auf dem alten Stand rot (6 Aufrufe bis zum ersten Schritt).
 - Für den Integrator: `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle) rechnet über `wlFolge` noch die ganze Folge vorab.
 
+## BE.14 Chance verpasst statt Folge stiller Züge (8771de9)
+
+- `beurteilt` bei „Fehler“: vor `stueckweise` entscheidet `verpasst(R,m)` aus schon gerechneten Werten (keine weitere Rechnung):
+  `Wl.vorschau(m.after, ich.pv.slice(1), FOLGE_MAX)` entlang der Zeile des gespielten Zugs; `art=='nichts'` (kein Material, kein Matt),
+  kein Mattwert für den Gegner und mindestens ein Gegenzug in der Zeile → Satz `CHANCE` („Der Zug verliert nichts sofort, lässt aber die
+  Chance der Stellung aus.“, stumm), dann wie bisher neu versuchen bzw. Schlussknopf. Die Lösung bleibt verdeckt; nach dem Lösen zeigt
+  `richtigZeig` (Taktik, Zugkarte, eigene Fehler) die Begründung, was möglich war.
+- `widerlegung.js` unterscheidet die Fälle nicht (urteilKurz ruft `lageVon` ohne `e`, `lage.t` ist dort nie „chance“) → wiring.
+- Test BE.14 (URTEIL.c4: f3, f4, Df4; FAELLE.pflicht: Kg3): Satz statt Folge, genau zwei Aufrufe, neu versuchen, Lösung verdeckt;
+  Td5 bleibt Widerlegung. Gegenprobe: auf dem alten Stand rot. Gate grün (577 Tests, check in Ordnung).
+- Nicht angefasst: `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle, Partiezug in `partieZeig`) zeigt bei Ergebnis „nichts“ weiter die Folge.
+
 ## Nächster Schritt
 
-BE.15 erledigt. Offen: BE.14 (verpasste Chance statt Folge stiller Züge), dann BE.16; Einzelheiten im Beiblatt unter `next`.
+BE.14 erledigt. Offen: BE.16 (Zugkarte mit geprüftem warum.json-Eintrag: allgemeiner Absatz aus widerlegung.js erst auf „Mehr“); Einzelheiten im Beiblatt unter `next`.

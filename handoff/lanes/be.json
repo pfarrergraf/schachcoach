@@ -1,17 +1,18 @@
 {
   "lane": "be",
-  "ready": "d6f0006",
+  "ready": "8771de9",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "tools/stimme.mjs und saetze.js (Integrator, angekündigt): Vertonung der festen Sätze aus WL.5 (FEST.urt*, abs*, faust*, besser, unterschied, u*, partie) und aus BE.11 in app.js ('Gesucht ist hier aber ein anderer Zug.', 'Dein Weg:', 'Der beste Weg:'); bis dahin stumm (say(…,null)). Seit BE.12 sagt die App den Unterschied der Wege (FEST.unterschied) als eigenen Satz nach „Mehr“.",
-    "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen."
+    "tools/stimme.mjs und saetze.js (Integrator, angekündigt): Vertonung der festen Sätze aus WL.5 (FEST.urt*, abs*, faust*, besser, unterschied, u*, partie) und aus BE.11 in app.js ('Gesucht ist hier aber ein anderer Zug.', 'Dein Weg:', 'Der beste Weg:', seit BE.14 CHANCE 'Der Zug verliert nichts sofort, lässt aber die Chance der Stellung aus.'); bis dahin stumm (say(…,null)). Seit BE.12 sagt die App den Unterschied der Wege (FEST.unterschied) als eigenen Satz nach „Mehr“.",
+    "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen.",
+    "widerlegung.js (Spur wl, ~3 Zeilen, optional): urteilKurz unterscheidet verpasste Chance und Widerlegung nicht (lageVon ohne e, lage.t nie 'chance'). Vorschlag: ergebnis der Zeile des gespielten Zugs ab m.after (vorschau(m.after, ich.pv.slice(1), FOLGE_MAX)) als R.gegner liefern und den Satz als FEST.chanceVerpasst; app.js (BE.14, verpasst()) rechnet das bis dahin selbst."
   ],
   "questions": [],
-  "next": "BE.15 fertig (288e360 + d6f0006, Gate grün): beurteilt zeigt bei 'fehler' die Widerlegung über stueckweise() in app.js Zug um Zug (Wl.folge mit max 1,2,… über denselben rechner-Speicher, Rest im Hintergrund, halt mit der Karte); folgeZeig nimmt jetzt auch so ein Objekt (da/schritt/W). Als Nächstes BE.14, dann BE.16. BE.14: zuerst prüfen (widerlegung.js nur lesen), ob widerlegung.js eine verpasste Chance von einer Widerlegung unterscheidet (urteilKurz: lage/vorschau, ergebnis.art=='nichts'); fehlt es, unter wiring melden und in app.js mit dem Ergebnis der Folge entscheiden (kein Materialgewinn auf dem Brett → statt Folge stiller Züge der Satz: Der Zug verliert nichts sofort, lässt aber die Chance der Stellung aus; Taktik: Lösung bleibt verdeckt). Mit stueckweise ist das Ergebnis erst am Ende bekannt: für BE.14 ggf. vor dem ersten Schritt die vorschau aus urteilKurz (ich.pv) nehmen. Offen für den Integrator (nicht Teil von BE.15): widerlegt() ohne Urteil (Kontrast, Sicher/Falle) rechnet über wlFolge weiterhin die ganze Folge vorab.",
+  "next": "BE.14 fertig (8771de9, Gate grün): beurteilt sagt bei 'fehler' ohne Gewinn des Gegners (verpasst(R,m): Wl.vorschau auf ich.pv.slice(1)) den Satz CHANCE statt der Folge. Als Nächstes BE.16: Zugkarte (zugKarte in app.js) mit geprüftem Eintrag aus warum.json (W: warum, nicht, plan) – dann den allgemeinen Absatz aus widerlegung.js (richtigZeig/begruendungKurz: Lage, Satz, gleich gut) erst hinter „Mehr“ zeigen, ohne Eintrag wie bisher. Zuerst zugKarte und richtigZeig lesen (wo W gesetzt wird, Aufruf richtigZeig(k.fen,m,{…,urteil:false}) nach res=await zugKarte(k)), dann Test in tests/be.test.mjs mit rzLauf/u11-Harness. Offen für den Integrator (nicht BE): widerlegt() ohne Urteil (Kontrast, Sicher/Falle, partieZeig) rechnet die ganze Folge vorab und zeigt bei Ergebnis 'nichts' weiter stille Züge.",
   "round": {
-    "turns": 30,
-    "minutes": 35,
+    "turns": 25,
+    "minutes": 30,
     "account": "c3"
   }
 }
