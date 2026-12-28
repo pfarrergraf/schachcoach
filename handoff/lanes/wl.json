@@ -1,17 +1,17 @@
 {
   "lane": "wl",
-  "ready": "87bc113",
-  "done": false,
+  "ready": null,
+  "done": true,
   "waits_on": [],
   "wiring": [
     "app.js (BE.12, etwa 5 bis 8 Zeilen): richtigZeig auf Wl.begruendungKurz umstellen (Absatz sofort), bei „Mehr“ erst Wl.begruendungMehr(R, rechne) mit sichtbarem „Ich rechne …“; Urteil (BE.11) ebenso mit Wl.urteilKurz/Wl.urteilMehr, Unterschied aus R.unterschied.satz statt aus R.text. Aufrufe in docs/widerlegung.md, „Aufruf für den Einbau (BE.10, seit WL.6 für BE.12)“ und „(BE.11, …)“. Bis dahin liefert Wl.urteil (alles auf einmal) den Unterschied weiter in R.text hinter „Besser ist …“.",
     "app.js (BE.19, Spur be): Rangliste und Gesamtlage hinter „Mehr“ aus K.w ohne Rechnung (Wl.rangliste(K.w, K.uci), Wl.gesamtlage(K.w)); Pointen in gezeigten Folgen mit Wl.pointen(F, rechne), Anzeige p.satz beim Schritt p.i; „Eigene Idee prüfen“ mit urteil/begruendung und rangliste(K.w, uci).ich.satz. Aufruf in docs/widerlegung.md, „Aufruf für den Einbau (BE.19)“. Neue FEST-Sätze (rang … pointe) brauchen saetze.js und Vertonung."
   ],
   "questions": [],
-  "next": "Warten, bis 87bc113 (WL.7) in main ist; dann done:true setzen. Sonst nichts offen: WL.1–WL.7 abgehakt. Einbau BE.12/BE.19 macht der Integrator (wiring).",
+  "next": "Nichts offen: WL.1–WL.7 abgehakt und in main (87bc113 via 1e1caf7). Einbau BE.12/BE.19 macht der Integrator bzw. Spur be (wiring).",
   "round": {
-    "turns": 40,
-    "minutes": 35,
+    "turns": 4,
+    "minutes": 2,
     "account": "c3"
   }
 }
