@@ -402,7 +402,6 @@ export const FEST=[
  "Wer steht schlechter geschützt: sein König oder deiner?",
  "Aus deiner Partie. Finde etwas Besseres als diesen Zug:",
  "Genau.",
- "Das reicht nicht.",
  "Wiederholung.",
  "Fehlerfrei. Stark!",
  "Geschafft, mit ein paar Stolperern.",
