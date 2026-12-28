@@ -205,6 +205,12 @@ section = "CO"
 port = 8981
 budget = { rounds_per_day = 100 }
 
+[lanes.vr]
+role = "opus"
+section = "VR"
+port = 8982
+budget = { rounds_per_day = 100 }
+
 [schedule]
 safety_net = "3h"
 poll = "5m"

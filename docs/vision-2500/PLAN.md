@@ -788,3 +788,20 @@ Menschen.
 
 Abnahmen: siehe TASKS.md, Abschnitt CO und Punkte ZG.8 bis ZG.10.
 
+## 22. Vorrat: tief vorausrechnen statt zur Laufzeit fragen (Eigentümer 29.12.2026, elfte Rückmeldung)
+
+Entscheidung: Ein Gesprächs-Coach mit einem Sprachmodell wurde als Prototyp erprobt und ist zu langsam und nicht
+ergiebig genug. Die Tiefe kommt stattdessen aus Vorausrechnung: Stockfish rechnet auf dem PC, die Folgen „Zeig mir“
+liegen fertig bei und starten sofort. Der Grundsatz „ohne KI zur Laufzeit“ bleibt.
+
+1. **Breite nach Wahrscheinlichkeit.** Zu jedem System des Repertoires ein Baum, der die Antworten echter Spieler der
+   eigenen Stärke und darüber abdeckt, dazu immer die beste Verteidigung und die bekannten Fallen.
+2. **Auch die eigenen Nebenwege.** Zu jeder eigenen Stellung nicht nur der Hauptzug, sondern auch die spielbaren
+   Möglichkeiten und die häufigsten Fehler, jeweils mit Folge und Grund. So kann der Coach jeden naheliegenden Zug
+   sofort einordnen.
+3. **Tiefe.** Mindestens Tiefe 24 mit drei Varianten, an Schlüsselstellen 30. Die Tiefe steht bei jedem Wert.
+4. **Fertige Folgen.** Aus dem Baum entstehen Folgen im Format von „Zeig mir“ mit Zügen, Pfeilen und Sätzen.
+5. **Klein auf dem Gerät.** Je System ein Paket, das erst bei Bedarf geladen wird und danach offline liegt.
+
+Abnahmen: siehe TASKS.md, Abschnitt VR.
+

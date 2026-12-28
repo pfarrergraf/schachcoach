@@ -577,3 +577,27 @@ weiterarbeiten. Nach CO.3 `ready` setzen, damit der Integrator im Browser prüfe
 - [ ] CO.7 Prüfung im Browser in Handybreite (390×844): Fallen-Runde Englund-Gambit mit drei Abzweigungen; Coach-Partie Londoner System mit einem spielbaren Nebenzug (beide Wege der Wahl); Coach-Partie Caro-Kann als Schwarz. Befund im Statusbericht: Brett und laufender Satz gleichzeitig sichtbar, keine Sackgasse, Rechnung im Browser antwortet in unter drei Sekunden.
 - [ ] CO.8 `docs/coachpartie.md`: Ablauf, Schwellen mit Begründung, Quellen der Gegnerzüge, was der Coach sagen darf und was nicht, Liste der festen Sätze.
 
+## VR – Vorrat: tief vorausgerechneter Baum und fertige Folgen (Eigentümer 29.12.)
+
+**Ziel:** PLAN.md, Abschnitt 22. Coach-Partie, Fallen-Runde, Vertiefung und „Zeig mir“ antworten sofort aus
+vorgerechneten Daten. Die Rechnung im Browser bleibt nur für Züge, die niemand erwartet.
+**Grenzen:** neue Dateien `vorrat.js` (rein: laden, abfragen), `vorrat/<system>.json`, `tools/vorrat.mjs` (oder
+`.py`), `tests/vorrat*.mjs`, `docs/vorrat.md`, dazu `sw.js` (Pakete erst bei Bedarf in den Zwischenspeicher),
+`lanes/status/`, `handoff/` und Häkchen hier. Keine Oberfläche: `app.js`, `baum.js`, `kette.js` und die Dateien der
+Spuren co, vt, ru, zg und bt nicht ändern, das Format unter `wiring` und in `docs/vorrat.md` nennen. Quellen nur
+lesen: `repertoire.json`, `linien.json`, `human.json`, `book.json`, `elite.json`, `traps.json`, `openings.json`,
+`lessons/`, `widerlegung.js`, `warum.js`, `faustregeln.js`, `explain.js`, `folgen.js`. Nichts aus dem Netz holen.
+Engine: `STOCKFISH=$HOME/.local/bin/stockfish`, höchstens 16 Fäden mit `nice -n 15` (andere Spuren rechnen
+gleichzeitig), feste Tiefe statt Zeit, Zwischenstand außerhalb des Repositorys unter `$HOME/.cache/schachcoach-vorrat`,
+fortsetzbar; lange Läufe im Hintergrund, währenddessen an Modul, Tests und Doku arbeiten. Das Gate rechnet nichts neu.
+Kein Satz nennt eine Person. Kein Push. Nicht warten: offene Fragen mit der sinnvollsten Annahme lösen und im
+Statusbericht nennen. Nach VR.2 und danach je fertigem System `ready` setzen.
+**Fertig heißt:** `npm test` und `npm run check` grün; Abnahmen VR.1 bis VR.6.
+
+- [ ] VR.1 Format und Modul: je Stellung (EPD) Name, falls bekannt, Bewertung mit Tiefe, Antworten des Gegners mit Anteil und Zahl der Partien, eigene Möglichkeiten (bester, gleich gute, spielbare, häufige Fehler) je mit Abstand, Folge und Grund. `vorrat.js`: Paket laden, Stellung abfragen, Zug einordnen, Gegnerzug nach Häufigkeit ziehen. Umfang vor dem Rechnen schätzen (Stellungen, Rechenzeit, Dateigröße) und im Statusbericht nennen. Tests.
+- [ ] VR.2 Pilot: Londoner System samt Englund-Gambit. Gegnerzüge ab 2 % Anteil sowie die beste Verteidigung und alle bekannten Fallen, bis Zug 14 oder bis die Stellung entschieden ist; Tiefe 24 mit drei Varianten, an Stellen mit Abstand unter 15 Hundertsteln oder mit Falle Tiefe 30. Gemessen im Statusbericht: Anteil der Partien aus `human.json`, die der Baum bis Zug 6, 8 und 10 abdeckt.
+- [ ] VR.3 Übrige Systeme in dieser Reihenfolge: Caro-Kann (alle Abspiele), Slawisch, Italienisch, danach der Rest des Repertoires. Je System ein Paket, Zielgröße höchstens 600 kB ausgeliefert (gzip); wird es größer, zuerst seltene Gegnerzüge kürzen und das nennen.
+- [ ] VR.4 Fertige Folgen: aus dem Baum je System die lehrreichsten Folgen im Format von `folgen.js` erzeugen (Fallen beider Seiten, Verwertung bis zum greifbaren Vorteil, Mattbilder, häufige eigene Fehler mit Widerlegung). Jeder Satz am Brett geprüft; keine Bewertung in Worten, die stärker ist als die Rechnung. Doppelte zu vorhandenen Folgen entfallen.
+- [ ] VR.5 Wächter: Test prüft ohne Rechnung, dass jede Folge spielbar ist, jeder Wert eine Tiefe trägt, jede Häufigkeit belegt ist und die Pakete zum Repertoire passen (Prüfsumme). Abweichungen zwischen Vorrat und `repertoire.json` (anderer bester Zug bei höherer Tiefe) als Liste an die Spur bt unter `wiring`.
+- [ ] VR.6 `docs/vorrat.md`: Format, Abfragen mit Beispiel für co und vt, Abdeckung und Größe je System, Rechenzeit, Anleitung zum Nachrechnen, Zahl der festen Sätze für die Vertonung.
+
