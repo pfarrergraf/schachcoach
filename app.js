@@ -1,5 +1,5 @@
 import * as Pr from './profil.js';import * as Ln from './lernen.js';import * as Kt from './kette.js';import * as Bm from './baum.js';import * as Fo from './folgen.js';import * as Kp from './kapitel.js';
-import * as Li from './lichess.js';import * as Pa from './partien.js';import * as Pl from './plan.js';import {verdichte,quote,regel,deName,denkName,kompetenzStand,kompetenzHtml,kurPlan} from './meine.js';import {kompetenzenFehler,ladeModell as kmLade} from './kompetenz.js';import {REGELN} from './transfer.js';import {ART} from './muster.js';import {MATTS,zufall,reicht} from './matt.js';
+import * as Li from './lichess.js';import * as Pa from './partien.js';import * as Pl from './plan.js';import {verdichte,quote,regel,deName,denkName,kompetenzStand,kompetenzHtml,kurPlan,kurVerlauf,kurVerlaufHtml,mitProfil} from './meine.js';import {kompetenzenFehler,ladeModell as kmLade} from './kompetenz.js';import {REGELN} from './transfer.js';import {ART} from './muster.js';import {MATTS,zufall,reicht} from './matt.js';
 import {Chess} from './chess.js';import {Board,tick,opt as BO} from './board.js';import {analyse as rechne,warm} from './engine.js';
 import * as V from './voice.js';import {repertoire,endgame,pieces,planKeys,endKeys,critical,tipKey,summary} from './coach.js';import {satz} from './saetze.js';import {ENDSPIELE} from './endspiele.js';
 import {LESSONS,PATH,REP} from './lessons.js';import * as Vr from './varianten.js';import {de,gain,principle,line as pvLine,mv,THEME,NAME} from './explain.js';
@@ -319,14 +319,16 @@ function muster(){const p=X.p;if(!p||p.n<5)return'';const z=[],proz=(a,b)=>Math.
  const h=[];if(p.hastig[1]>=10)h.push(`${proz(...p.hastig)} deiner Fehler passieren in höchstens 5 Sekunden, obwohl du noch über eine Minute hast.`);if(p.zeit[1]>=5&&p.zeit[0]/p.zeit[1]>.15)h.push(`${proz(...p.zeit)} deiner Niederlagen verlierst du auf Zeit.`);const o=p.oeff[0];if(o&&o.p/o.n<.45)h.push(`Schwächste Eröffnung: ${deName(o.k)}, ${proz(o.p,o.n)} der Punkte aus ${o.n} Partien.`);
  return`<h3 class="sec">Woran es bei dir hakt</h3><p class="soft" style="margin:-6px 16px 8px;font-size:13px">Aus den letzten ${p.n} Partien ohne Bullet${Pr.bisMs()?', die nach deinem PC-Profil entstanden sind':''}.</p><div class="list">${z.join('')}</div>${h.length?`<p class="soft" style="margin:8px 16px 0">${esc(h.join(' '))}</p>`:''}`}
 // Kompetenzprofil (TE.3): Übung aus den ersten Begegnungen, Partie aus allen ausgewerteten Partien im Browser. Die Partiedaten sind teuer
-// (bis 5500 Partien samt Zügen) und gelten 20 s; der Stand selbst wird bei jedem Zeichnen neu berechnet.
+// (bis 5500 Partien samt Zügen) und gelten 20 s; der Stand selbst wird bei jedem Zeichnen neu berechnet. Darunter der Kurverlauf (TE.6).
 let KPD={t:0,d:null,p:null};const kmod=()=>{try{return JSON.parse(localStorage.getItem('sc-kompetenz'))}catch{return null}};
-const kpHtml=()=>KPD.d?kompetenzHtml(kompetenzStand({antworten:LZ?Ln.ersteAntworten(LZ):[],...KPD.d,modell:kmod()}),{nachProfil:!!Pr.bisMs()}):'<p class="soft" style="margin:0">Wird berechnet …</p>';
+// Profil vom PC hat Vorrang (TE.6): je Partie dessen Zählung, jüngere Browser-Partien kommen dazu. Ohne Browser-Daten wartet die Anzeige trotzdem auf sie.
+const kpd=()=>KPD.d&&mitProfil(KPD.d,Pr.profil());
+const kpHtml=(d=kpd())=>d?kompetenzHtml(kompetenzStand({antworten:LZ?Ln.ersteAntworten(LZ):[],...d,modell:kmod()}),{nachProfil:!!Pr.bisMs()})+kurVerlaufHtml(kurVerlauf(kmod(),d,{minuten:(von,bis)=>LZ?Ln.minutenJeKompetenz(LZ,{von,bis}):{}})):'<p class="soft" style="margin:0">Wird berechnet …</p>';
 function ladeKp(){if(KPD.p||(KPD.d&&Date.now()-KPD.t<2e4))return;KPD.p=('indexedDB'in window?Pa.zaehlDaten():Promise.resolve({})).catch(()=>({})).then(d=>{KPD={t:Date.now(),d,p:null};const e=$('#kp');if(e)e.innerHTML=kpHtml();
  if(cur=='home'&&$('#stage').hidden&&LZ&&!offen()){const v=KUR;PC=null;plan();if(KUR!=v)tab('home',0,$('main').scrollTop)}})}
 // Kur im Tagesplan (TE.5): sc-kompetenz nur hier und beim Import schreiben. Daten wie auf „Fortschritt“; ohne sie nur laufende Kuren.
 let KUR='';const kspeichern=m=>{try{localStorage.setItem('sc-kompetenz',JSON.stringify(m))}catch{}};
-function kurSchritte(mins){if(!LZ)return[];const r=kurPlan(kmod(),mins,{daten:KPD.d&&{antworten:Ln.ersteAntworten(LZ),...KPD.d},pool:X.F});if(r.geaendert)kspeichern(r.modell);KUR=r.schritte.map(s=>s.id).join();return r.schritte}
+function kurSchritte(mins){if(!LZ)return[];const d=kpd(),r=kurPlan(kmod(),mins,{daten:d&&{antworten:Ln.ersteAntworten(LZ),...d},pool:X.F});if(r.geaendert)kspeichern(r.modell);KUR=r.schritte.map(s=>s.id).join();return r.schritte}
 // Ein Ort für alle eigenen Partien auf „Fortschritt“: Lichess (Handy-Weg), Woche, Fehlerarten. Das PC-Profil steht direkt darunter (Pr.abschnitt) und hat Vorrang.
 function meinInhalt(){const pc=Pr.profil(),a=Li.account();
  return`${a||P$.msg?`<div class="card"><p id="ls" class="soft" style="margin:0">${esc(liText())}</p>${pc?`<p class="soft" style="margin:8px 0 0;font-size:13px">Dein PC-Profil deckt die Partien bis ${esc(pc.stand.bis)} ab. Der Browser wertet nur neuere aus und führt dieselben Stellungen nicht doppelt.</p>`:''}</div>`:''}

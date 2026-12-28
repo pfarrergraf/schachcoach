@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `te`
 
 ## Fortschritt
 
-TE.1, TE.2, TE.3 und TE.5 fertig (4 von 7).
+TE.1, TE.2, TE.3, TE.5 und TE.6 fertig (5 von 7). TE.6 im Browser vollständig; das Profil vom PC fließt ein, sobald `tools/meine.py` den Schlüssel `messung` schreibt (Wiring).
 
 ## TE.1: Antwortprotokoll und Stand Version 2
 
@@ -79,9 +79,26 @@ TE.1, TE.2, TE.3 und TE.5 fertig (4 von 7).
   prüft jetzt `ps=planSchritte(mins)` … `schritte:[...ps,` statt `schritte:planSchritte`.
 - Nicht im Browser geprüft (keine Browser-Runde in dieser Scheibe); der Integrator prüft Heute im Browser.
 
+## TE.6: Messung auf „Fortschritt“
+
+- `meine.js`: `kurVerlauf(modell, daten, {jetzt, wochen, minuten})` je Kompetenz mit Kur (laufend oder früher):
+  Kalenderwochen ab Montag (`wochenStart`, robust über die Zeitumstellung), die erste ab Kurbeginn, damit keine Partie
+  des Ausgangszeitraums hineinrutscht; je Bedenkzeitklasse `zaehlung()` (Messklasse zuerst, Bullet nie), `basis` fest
+  aus dem Modell, `seit` seit Kurbeginn, Minuten über den Rückruf (`Ln.minutenJeKompetenz`). Höchstens 12 Wochen
+  (`VERLAUF.WOCHEN`), `seit` zählt alles. `kurVerlaufHtml`: SVG-Kurve der Messklasse, Ausgangswert gestrichelt,
+  Wochen unter 200 Zügen (`VERLAUF.DUENN`) hohl, Tabelle je Woche und Klasse in `details`.
+- `mitProfil(browser, profil)`: kompaktes `profil.messung` (Format und Zuordnung der meine.py-Kategorien in
+  docs/kompetenz.md, Punkt 13) zu Partien/Fehlern; je Partie hat das Profil Vorrang, unbekannte (jüngere)
+  Browser-Partien kommen dazu, `profil:true`. Ohne gültige `messung` unverändert die Browser-Daten.
+- `app.js`: `kpd()` = `mitProfil(KPD.d, Pr.profil())`; Fortschritt (Profil + Verlauf in `#kp`) und `kurSchritte`
+  lesen dieselbe Quelle, damit Ausgangswert und Verlauf aus einer Zählung kommen. `kompetenzStand` reicht `profil` an
+  `stand()` durch; der Hinweistext nennt die Quelle.
+- `style.css`: `.kv` (Kurve), `.kvw` (Wochentabelle). `sw.js`: Cache `sc-31`.
+- Tests: 4 neue in `tests/te.test.mjs` (Wochenbeginn, Verlauf, Darstellung, Profil-Vorrang) plus Einbau.
+
 ## Prüfung
 
-- `node --test tests/*.test.mjs`: 325 bestanden, 0 Fehler (nach TE.5); `node --check app.js` ohne Fehler.
+- `node --test tests/*.test.mjs`: 330 bestanden, 0 Fehler (nach TE.6); `node --check app.js` ohne Fehler.
 - `node tools/check.mjs`: alles in Ordnung, 144 Lektionen, 16 bekannte Hinweise (unverändert, keine Lektion geändert).
 
 ## Offen, nicht blockierend
@@ -95,13 +112,13 @@ TE.1, TE.2, TE.3 und TE.5 fertig (4 von 7).
 - Form E (Ernstfall) ist eine ganze Partie ab der Fehlerstellung und kann länger dauern als ihre geplanten Sekunden.
 - `ladeKp()` läuft jetzt auch auf Heute (Starttab): beim Öffnen der App liest sie alle Partien und Fehler aus IndexedDB
   (ohne 3000er-Grenze), bisher nur auf Fortschritt. Bei der Geräteprüfung auf die Startzeit achten.
+- Kurverlauf: Wochenquoten sind dünn (eine Woche Blitz hat oft unter 1500 Zügen); die Aussage über den Erfolg trifft
+  weiterhin `status()` mit dem Vergleich seit Kurbeginn. Der Verlauf zeigt nur die Richtung.
+- Ausgangswert aus Browser-Daten und spätere Zählung aus dem Profil sind dank `deckel()` vergleichbar, aber nicht gleich.
 
 ## Nächster Schritt
 
-TE.6: Messung. Verlauf je Woche und Bedenkzeitklasse mit `zaehlung(partien, fehler, komp, sp, {von, bis})` aus
-`transfer.js`, fester Ausgangswert aus `kuren[komp].basis`, Minuten je Kompetenz (`Ln.minutenJeKompetenz`) auf
-Fortschritt. Profil vom PC hat Vorrang (`profil:true` an `stand()`); dafür braucht es Partienliste und Fehler mit `id`
-und `art` aus `tools/meine.py` (docs/kompetenz.md, Punkt 13: Zuordnung der Kategorien `k` zu `art`/`ph`, `us`/`ur`).
-`tools/` gehört nicht zu den TE-Dateien: Zuordnung in `docs/kompetenz.md` festlegen, die Änderung an `tools/meine.py`
-unter `wiring` melden und den Browser-Teil (Verlauf aus den Browser-Partien) vorab bauen.
-Danach TE.4 (Fehlerkarte mit Frage zur Ursache, Kur als Ablauf, feste Sätze inkl. `REGELN` in `saetze.js`).
+TE.4: Fehlerkarte mit Frage zur Ursache (`SELBST`, `selbst(e, id)` aus `diagnose.js`, Antwort am Fehler als `us`),
+Kur als Ablauf, feste Sätze in `saetze.js` (`REGELN`, Formnamen `FORMEN`, `URSACHEN`, Schritttitel), danach `regel`
+in `tue()` sprechen. Die Prüfung aus TE.4 und TE.7 erst, wenn `kontrast.json`/`pruef.json` auf `main` liegen.
+Wiring offen: `tools/meine.py` schreibt `messung` (docs/kompetenz.md, Punkt 13).

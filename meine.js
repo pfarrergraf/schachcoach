@@ -1,6 +1,6 @@
 // Auswertung der Lichess-Partien im Browser (partien.js) zu Kennzahlen verdichten. Reine Funktionen.
 // Das vom PC importierte Profil (profil.js) hat Vorrang; hier zählt nur, was der Browser selbst gefunden hat.
-import {ART} from './muster.js';import {stand,rang,ladeModell,kompetenzenFehler,K as KK} from './kompetenz.js';import {aktualisiere,starteKur,empfehlung} from './transfer.js';
+import {ART} from './muster.js';import {stand,rang,ladeModell,kompetenzenFehler,zaehlt,KOMPETENZEN,K as KK} from './kompetenz.js';import {aktualisiere,starteKur,empfehlung,zaehlung} from './transfer.js';
 const slow=x=>!/bullet/i.test(x.sp);
 export function verdichte(K,F,letzte=100){const g=K.filter(x=>slow(x)&&x.n!=null&&x.v=='standard').slice(0,letzte),ids=new Set(g.map(x=>x.id)),e=F.filter(x=>x.art!='gut'&&ids.has(x.id)),n=g.length;if(!n)return null;
  const zahl=(f,l=e)=>l.filter(f).length,arten=Object.keys(ART).map(k=>({k,n:zahl(x=>x.art==k)})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
@@ -29,7 +29,17 @@ export const deName=k=>{const[f,n]=k.split(': ');return n?`${NAMEN[n]||n} mit ${
 
 // ---------- Kompetenzprofil auf „Fortschritt“ (TE.3, docs/kompetenz.md). Drei Kanäle je Kompetenz, nie zu einer Zahl verrechnet.
 // Nur ausgewertete Partien (n gesetzt) zählen: partie() filtert unausgewertete nicht, ihre Züge zählten sonst ohne Fehler.
-export const kompetenzStand=({antworten=[],partien=[],fehler=[],modell=null,jetzt=Date.now()}={})=>stand(modell,{antworten,partien:partien.filter(g=>g&&g.n!=null),fehler},{jetzt});
+export const kompetenzStand=({antworten=[],partien=[],fehler=[],profil=false,modell=null,jetzt=Date.now()}={})=>stand(modell,{antworten,partien:partien.filter(g=>g&&g.n!=null),fehler,profil},{jetzt});
+// Profil vom PC (TE.6, docs/kompetenz.md Punkt 13): `messung` aus tools/meine.py, kompakt als Listen, Bedenkzeit wie im Browser.
+// {v:1, partien:[[id, at, sp, me, zn, win, st, mx]], fehler:[[id, zug, art, ph, vor, nach, ur]]}; ur nur 'zeitnot'|'vorschnell'|null.
+// Je Partie hat das Profil Vorrang; Browser-Partien, die es nicht kennt (meist jüngere), kommen samt Fehlern dazu. Ohne gültige
+// `messung` bleibt es bei den Browser-Daten (null, wenn es keine gibt).
+const SP_PC={klassisch:'classical'};
+export function mitProfil(browser,prof){const m=prof?.messung;if(m?.v!==1||!Array.isArray(m.partien)||!Array.isArray(m.fehler))return browser||null;
+ const n={},fehler=[];for(const [id,zug,art,ph,vor,nach,ur] of m.fehler){if(!id||!art)continue;n[id]=(n[id]||0)+1;fehler.push({id,zug,art,ph,vor,nach,...(ur?{ur}:{})})}
+ const partien=m.partien.filter(x=>x?.[0]&&Number.isFinite(x[1])&&Number.isFinite(x[4])).map(([id,at,sp,me,zn,win,st,mx])=>({id,at,sp:SP_PC[sp]||sp,v:'standard',me,zn,win:win||'',st,...(Number.isFinite(mx)?{mx}:{}),n:n[id]||0}));
+ const ids=new Set(partien.map(g=>g.id));
+ return{partien:[...partien,...(browser?.partien||[]).filter(g=>g&&!ids.has(g.id))],fehler:[...fehler,...(browser?.fehler||[]).filter(e=>e&&!ids.has(e.id))],profil:true}}
 
 // ---------- Kur im Tagesplan (TE.5, docs/kompetenz.md Punkte 9 bis 11). Mit Daten: Kuren neu einstufen und neue Kandidaten vor ihrem
 // ersten Schritt starten, sonst fließt Training in den Ausgangswert. Empfohlen werden danach nur laufende Kuren (empfehlung ohne
@@ -60,5 +70,41 @@ function partieZeile(p){if(p.quelle===null)return zeile('Partie','',p.text);
  return zeile('Partie',balken(h.je100,h.bereich,Math.max(2,Math.ceil(b)),lab),`${lab} · ${dz(h.zuege,0)} Züge aus ${dz(h.partien,0)} Partien${kl}${un}`)}
 const pruefZeile=x=>zeile('Prüfung','',x.n?`${x.bestanden} von ${x.n} bestanden`:'noch keine Prüfung');
 export function kompetenzHtml(st,{nachProfil=false}={}){
- return`<p class="soft" style="margin:0 0 4px;font-size:13px">Drei getrennte Messungen je Kompetenz. Der Bereich zeigt, wie sicher ein Wert ist; unter der Mindestmenge gibt es keine Einstufung.${nachProfil?' Partien: nur die im Browser ausgewerteten, nach deinem PC-Profil.':''}</p>`+
+ return`<p class="soft" style="margin:0 0 4px;font-size:13px">Drei getrennte Messungen je Kompetenz. Der Bereich zeigt, wie sicher ein Wert ist; unter der Mindestmenge gibt es keine Einstufung.${st.quelle=='profil'?' Partien: aus deinem PC-Profil, jüngere aus dem Browser.':nachProfil?' Partien: nur die im Browser ausgewerteten, nach deinem PC-Profil.':''}</p>`+
   Object.values(st.komp).map(k=>`<div class="kp"><b>${k.name}</b>${uebungZeile(k.uebung)}${partieZeile(k.partie)}${pruefZeile(k.pruefung)}</div>`).join('')}
+
+// ---------- Messung auf „Fortschritt“ (TE.6, docs/kompetenz.md Punkte 12 und 13). Je Kompetenz mit Kur (laufend oder früher):
+// Fehler je 100 eigene Züge je Kalenderwoche (ab Montag) und Bedenkzeitklasse mit zaehlung(), also denselben Regeln wie der
+// Partiekanal (Deckel, ohne Bullet, nur Standard). Der Ausgangswert kommt fest aus kuren[komp].basis und wird nie neu berechnet.
+// Die erste Woche beginnt erst mit der Kur, sonst mischten sich Partien des Ausgangszeitraums hinein. Minuten je Kompetenz liefert
+// `minuten(von, bis)` (in der App Ln.minutenJeKompetenz). Quelle egal: Wer das Profil vom PC hat, übergibt dessen Partien und
+// Fehler mit profil:true (Vorrang, wie stand()); sonst die im Browser ausgewerteten (nur Partien mit n).
+export const VERLAUF={WOCHEN:12,   // zwölf Wochen passen lesbar in eine Zeile; die Summe seit Kurbeginn zählt trotzdem alles
+ DUENN:200};                       // unter 200 eigenen Zügen (etwa fünf Partien) ist eine Wochenquote Zufall: hohl gezeichnet
+export const wochenStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return+d};
+const naechste=t=>wochenStart(t+8*864e5);   // nächster Montag, auch über die Zeitumstellung
+export function kurVerlauf(modell,{partien=[],fehler=[],profil=false}={},{jetzt=Date.now(),wochen=VERLAUF.WOCHEN,minuten=()=>({})}={}){
+ const m=ladeModell(modell),P=partien.filter(g=>g&&g.n!=null&&Number.isFinite(g.at)),komp={};
+ for(const {id,name} of KOMPETENZEN){const kur=m.kuren[id];if(!kur||!Number.isFinite(kur.start)||!kur.basis)continue;
+  const b=kur.basis,erst=wochenStart(jetzt)-(wochen-1)*7*864e5,ab=Math.max(kur.start,erst);
+  const klassen=[kur.sp,...[...new Set(P.filter(g=>zaehlt(g)&&g.sp!=kur.sp&&g.at>=ab&&g.at<=jetzt).map(g=>g.sp))].sort()];
+  const W=[];for(let von=ab;von<=jetzt;von=naechste(von)){const bis=naechste(von);
+   W.push({von,bis,minuten:minuten(von,Math.min(bis,jetzt+1))[id]||0,klassen:Object.fromEntries(klassen.map(sp=>[sp,zaehlung(P,fehler,id,sp,{von,bis})]))})}
+  komp[id]={id,name,sp:kur.sp,status:kur.status,start:kur.start,klassen,
+   basis:{fehler:b.fehler,zuege:b.zuege,partien:b.partien,je100:b.zuege?b.fehler/b.zuege*100:null},
+   seit:zaehlung(P,fehler,id,kur.sp,{von:kur.start}),minuten:minuten(kur.start,jetzt+1)[id]||0,wochen:W}}
+ return{quelle:profil?'profil':'browser',komp}}
+const tagMon=t=>new Date(t).toLocaleDateString('de',{day:'numeric',month:'short'});
+// Kurve der Hauptklasse: Wochenwerte als Punkte (hohl unter VERLAUF.DUENN), Ausgangswert gestrichelt. Farben aus style.css.
+function kurve(k){const n=k.wochen.length,pts=k.wochen.map(w=>w.klassen[k.sp]),b=k.basis.je100;
+ const max=Math.max(2,Math.ceil(Math.max(b??0,...pts.map(p=>p.je100??0))*1.15)),X=i=>n>1?8+i*284/(n-1):150,Y=v=>(70-v/max*62).toFixed(1);
+ const lab=`Fehler je 100 Züge je Woche in ${KLASSE[k.sp]||k.sp}`+(b!=null?`, Ausgangswert ${dz(b)}`:'');
+ const linie=pts.map((p,i)=>p.je100==null?null:`${X(i).toFixed(1)},${Y(p.je100)}`),pfad=linie.filter(Boolean).join(' ');
+ return`<svg class="kv" viewBox="0 0 300 78" role="img" aria-label="${lab}"><line class="ax" x1="0" x2="300" y1="70" y2="70"/>${b!=null?`<line class="ba" x1="0" x2="300" y1="${Y(b)}" y2="${Y(b)}"/>`:''}${pfad.includes(' ')?`<polyline class="li" points="${pfad}"/>`:''}${pts.map((p,i)=>p.je100==null?'':`<circle class="${p.zuege<VERLAUF.DUENN?'pd':'pv'}" cx="${X(i).toFixed(1)}" cy="${Y(p.je100)}" r="3"/>`).join('')}</svg>`}
+const wert=c=>c.zuege?`${dz(c.je100)} <small>(${dz(c.zuege,0)})</small>`:'–';
+export function kurVerlaufHtml(v){const L=Object.values(v?.komp||{});if(!L.length)return'';
+ return`<p class="soft" style="margin:12px 0 4px;font-size:13px">Verlauf seit Kurbeginn: Fehler je 100 eigene Züge je Woche, gestrichelt der feste Ausgangswert. Hohle Punkte: unter ${VERLAUF.DUENN} Zügen, noch Zufall. Partien: ${v.quelle=='profil'?'aus deinem PC-Profil, jüngere aus dem Browser':'die im Browser ausgewerteten'}.</p>`+
+  L.map(k=>{const b=k.basis,s=k.seit,kl=KLASSE[k.sp]||k.sp;
+   return`<div class="kp"><b>${k.name}</b><small class="soft">Kur seit ${tagMon(k.start)} · gemessen in ${kl}</small>${kurve(k)}
+<small class="soft" style="display:block;font-size:13px;line-height:1.35">Ausgangswert ${b.je100==null?'–':dz(b.je100)} Fehler je 100 Züge (${dz(b.zuege,0)} Züge aus ${dz(b.partien,0)} Partien). Seit Kurbeginn ${s.zuege?`${dz(s.je100)} aus ${dz(s.zuege,0)} Zügen in ${dz(s.partien,0)} Partien`:'noch keine Partie'}. Training: ${dz(k.minuten,0)} Minuten.</small>
+<details class="kvw"><summary><span>Je Woche</span></summary><table><thead><tr><th>Woche ab</th>${k.klassen.map(sp=>`<th>${KLASSE[sp]||sp}</th>`).join('')}<th>Min.</th></tr></thead><tbody>${k.wochen.map(w=>`<tr><th>${tagMon(w.von)}</th>${k.klassen.map(sp=>`<td>${wert(w.klassen[sp])}</td>`).join('')}<td>${dz(w.minuten,0)}</td></tr>`).join('')}</tbody></table></details></div>`}).join('')}

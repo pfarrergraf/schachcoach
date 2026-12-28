@@ -142,10 +142,72 @@ test('TE.5: ohne gelungenen Start keine Schritte; unausgewertete Partien zählen
 test('TE.5: Einbau in Heute, tue(), Export und Import, Offline',()=>{const a=datei('app.js'),sw=datei('sw.js');
  assert.match(a,/ps=planSchritte\(mins\),ks=kurSchritte\(Math\.max\(0,mins-ps\.reduce\(\(a,x\)=>a\+x\.sek,0\)\/60\)\)/,'Kurzeit aus dem Rest nach den Planschritten');
  assert.match(a,/schritte:\[\.\.\.ps,\.\.\.ks\]/);
- assert.match(a,/kurPlan\(kmod\(\),mins,\{daten:KPD\.d&&\{antworten:Ln\.ersteAntworten\(LZ\),\.\.\.KPD\.d\},pool:X\.F\}\);if\(r\.geaendert\)kspeichern\(r\.modell\)/);
+ assert.match(a,/const d=kpd\(\),r=kurPlan\(kmod\(\),mins,\{daten:d&&\{antworten:Ln\.ersteAntworten\(LZ\),\.\.\.d\},pool:X\.F\}\);if\(r\.geaendert\)kspeichern\(r\.modell\)/);
  assert.match(a,/localStorage\.setItem\('sc-kompetenz',JSON\.stringify\(m\)\)/);assert.match(a,/if\(t=='home'\)ladeKp\(\)/);
  assert.match(a,/async function tue\(\[a,k,f\]\)/);assert.match(a,/a=='kur'&&f=='C'\)return judge\(\)/);assert.match(a,/if\(a=='regel'\)/);
  assert.match(a,/a=='kur'&&f=='E'\)\{[^\n]*return game\(\{side:x\.fen\.split\(' '\)\[1\],fen:x\.fen\}\)/,'Ernstfall ohne play(): play springt zur Startseite und bräche die Einheit ab');
  assert.match(a,/\.\.\.\(km\?\{kz:km\}:\{\}\)/,'Export enthält sc-kompetenz');
  assert.match(a,/const kz=o\.kz;if\(kz!=null&&kmLade\(kz\)!==kz\)throw 0;delete o\.lz;delete o\.kz;if\(kz\)kspeichern\(kz\);/,'Import prüft kz, alter Export ohne kz lässt sc-kompetenz stehen');
- assert.match(sw,/'transfer\.js'/);assert.match(sw,/const C='sc-30'/)});
+ assert.match(sw,/'transfer\.js'/)});
+
+// ---------- TE.6: Messung auf „Fortschritt“
+const M6=await import('../meine.js'),{kurVerlauf,kurVerlaufHtml,wochenStart,VERLAUF}=M6;
+const T6=Date.UTC(2027,0,6,12),START=Date.UTC(2026,11,23,12);   // Mittwoch; Kur seit Mittwoch der Vorwoche der Vorwoche
+const kurModell=(o={})=>({...neuesModell(),kuren:{sicherheit:{start:START,sp:'blitz',basis:{fehler:80,zuege:1600,partien:40},status:'training',...o}}});
+const reihe6=()=>{const partien=[],fehler=[];let k=0;const p=(at,f,o={})=>{const id='m'+k++;partien.push({id,sp:'blitz',v:'standard',me:'w',win:'w',n:f,zn:40,at,...o});
+  for(let j=0;j<f;j++)fehler.push({id,art:'einsteller',ph:'mitte',vor:50,nach:-250,zug:j+1,fen:id+'/'+j})};
+ for(let i=0;i<20;i++)p(START-(i+1)*DAY,4);                         // Ausgangszeitraum: zählt nicht in den Wochen
+ for(let i=0;i<6;i++)p(Date.UTC(2026,11,24+i%4,10),1);               // Woche 1 (ab Kurbeginn): 6 Fehler in 240 Zügen
+ p(Date.UTC(2026,11,24,11),3,{sp:'bullet'});p(Date.UTC(2026,11,25,11),3,{n:null});   // Bullet und unausgewertet zählen nicht
+ for(let i=0;i<3;i++)p(Date.UTC(2026,11,29+i,10),2);                 // Woche 2: 6 Fehler in 120 Zügen, unter VERLAUF.DUENN
+ for(let i=0;i<2;i++)p(Date.UTC(2027,0,5,10+i),1,{sp:'rapid'});      // Woche 3: nur Schnellschach
+ return{partien,fehler}};
+
+test('TE.6: Wochenbeginn ist Montag 0 Uhr, auch über die Zeitumstellung',()=>{
+ for(const t of [T6,START,Date.UTC(2026,2,29,12),Date.UTC(2026,9,25,12)]){const w=new Date(wochenStart(t));assert.equal(w.getDay(),1);assert.equal(w.getHours(),0);assert.ok(t-wochenStart(t)<7*DAY)}});
+
+test('TE.6: Verlauf je Woche und Klasse ab Kurbeginn, Ausgangswert fest, Minuten je Kompetenz',()=>{const d=reihe6(),calls=[];
+ const v=kurVerlauf(kurModell(),d,{jetzt:T6,minuten:(von,bis)=>(calls.push([von,bis]),{sicherheit:10,taktik:99})}),k=v.komp.sicherheit;
+ assert.equal(v.quelle,'browser');assert.deepEqual(Object.keys(v.komp),['sicherheit'],'nur Kompetenzen mit Kur');
+ assert.deepEqual(k.basis,{fehler:80,zuege:1600,partien:40,je100:5},'Ausgangswert aus dem Modell, nicht aus den Partien');
+ assert.deepEqual(k.klassen,['blitz','rapid'],'Hauptklasse zuerst, Bullet nie');
+ assert.equal(k.wochen.length,3);assert.equal(k.wochen[0].von,START,'erste Woche beginnt mit der Kur');
+ for(const w of k.wochen.slice(1))assert.equal(new Date(w.von).getDay(),1);
+ assert.deepEqual(k.wochen.map(w=>w.klassen.blitz),[{fehler:6,zuege:240,partien:6,je100:2.5},{fehler:6,zuege:120,partien:3,je100:5},{fehler:0,zuege:0,partien:0,je100:null}]);
+ assert.deepEqual(k.wochen.map(w=>w.klassen.rapid.fehler),[0,0,2]);
+ assert.deepEqual(k.seit,{fehler:12,zuege:360,partien:9,je100:3.333},'seit Kurbeginn in der Messklasse');
+ assert.deepEqual(k.wochen.map(w=>w.minuten),[10,10,10]);assert.equal(k.minuten,10);
+ assert.deepEqual(calls.at(-1),[START,T6+1],'Minuten seit Kurbeginn');assert.equal(calls[2][1],T6+1,'laufende Woche endet jetzt');
+ // Profil vom PC: gleiche Rechnung, Quelle vermerkt; frühere Kur zählt auch; ohne Kur nichts
+ assert.equal(kurVerlauf(kurModell({status:'behoben'}),{...d,profil:true},{jetzt:T6}).quelle,'profil');
+ assert.ok(kurVerlauf(kurModell({status:'behoben'}),d,{jetzt:T6}).komp.sicherheit);
+ assert.deepEqual(kurVerlauf(null,d,{jetzt:T6}).komp,{});assert.deepEqual(kurVerlauf(undefined,undefined,{jetzt:T6}).komp,{});
+ // Lange Kur: höchstens VERLAUF.WOCHEN Wochen, die Summe seit Kurbeginn zählt alles
+ const lang=kurVerlauf(kurModell({start:START-200*DAY}),d,{jetzt:T6}).komp.sicherheit;assert.equal(lang.wochen.length,VERLAUF.WOCHEN);assert.equal(lang.seit.partien,29)});
+
+test('TE.6: Kurverlauf als SVG mit Ausgangswert, dünne Wochen hohl, Tabelle je Woche',()=>{
+ const h=kurVerlaufHtml(kurVerlauf(kurModell(),reihe6(),{jetzt:T6,minuten:()=>({sicherheit:42})}));
+ assert.match(h,/<svg class="kv"[^>]*role="img" aria-label="Fehler je 100 Züge je Woche in Blitz, Ausgangswert 5"/);
+ assert.match(h,/class="ba"/);assert.equal((h.match(/class="pv"/g)||[]).length,1);assert.equal((h.match(/class="pd"/g)||[]).length,1,'Woche 2 unter 200 Zügen');
+ assert.match(h,/<th>Blitz<\/th><th>Schnellschach<\/th><th>Min\.<\/th>/);assert.match(h,/Training: 42 Minuten/);assert.match(h,/Ausgangswert 5 Fehler je 100 Züge \(1\.600 Züge aus 40 Partien\)/);
+ assert.equal(kurVerlaufHtml(kurVerlauf(null,{},{jetzt:T6})),'')});
+
+test('TE.6: Einbau auf Fortschritt, Offline',()=>{const a=datei('app.js'),sw=datei('sw.js');
+ assert.match(a,/const kpd=\(\)=>KPD\.d&&mitProfil\(KPD\.d,Pr\.profil\(\)\);/,'Profil vom PC hat Vorrang, auch für Heute');
+ assert.match(a,/\+kurVerlaufHtml\(kurVerlauf\(kmod\(\),d,\{minuten:\(von,bis\)=>LZ\?Ln\.minutenJeKompetenz\(LZ,\{von,bis\}\):\{\}\}\)\)/);
+ assert.match(sw,/const C='sc-31'/)});
+
+test('TE.6: Profil vom PC hat Vorrang je Partie, jüngere Browser-Partien kommen dazu',()=>{const {mitProfil}=M6;
+ const browser={partien:[{id:'a',sp:'blitz',at:1,n:9,zn:30},{id:'neu',sp:'blitz',at:T6-DAY,n:1,zn:40}],fehler:[{id:'a',art:'einsteller'},{id:'neu',art:'drohung'}]};
+ const prof={messung:{v:1,partien:[['a',START,'blitz','w',40,'b','mate',350],['k',START+DAY,'klassisch','b',35,'','draw',null],['kaputt',null,'blitz','w',40]],
+  fehler:[['a',3,'einsteller','mitte',80,-220,null],['a',9,'stellung','end',20,-120,'zeitnot'],['k',12,'chance','mitte',150,10,'vorschnell'],['a',4,'',null,0,0,null]]}};
+ const d=mitProfil(browser,prof);assert.equal(d.profil,true);
+ assert.deepEqual(d.partien.map(g=>[g.id,g.sp,g.n]),[['a','blitz',2],['k','classical',1],['neu','blitz',1]],'Profil zuerst, Browser-Partie a ersetzt, Klasse wie im Browser');
+ assert.deepEqual(d.partien[0],{id:'a',at:START,sp:'blitz',v:'standard',me:'w',zn:40,win:'b',st:'mate',mx:350,n:2});
+ assert.deepEqual(d.fehler.map(e=>[e.id,e.art,e.ur??null]),[['a','einsteller',null],['a','stellung','zeitnot'],['k','chance','vorschnell'],['neu','drohung',null]]);
+ // Ohne gültige Messung (altes Profil, falsche Version): Browser-Daten unverändert
+ for(const p of [null,{},{messung:{v:2,partien:[],fehler:[]}},{messung:{v:1,partien:{}}}])assert.equal(mitProfil(browser,p),browser);
+ assert.equal(mitProfil(undefined,{}),null);
+ // Verlauf und Stand lesen die Quelle: Zeitnot zählt zu zeit, die Partie aus dem Profil zählt in der Kurwoche
+ const v=kurVerlauf(kurModell(),d,{jetzt:T6});assert.equal(v.quelle,'profil');assert.equal(v.komp.sicherheit.wochen[0].klassen.blitz.fehler,1);
+ const st=M6.kompetenzStand({...d,jetzt:T6});assert.equal(st.quelle,'profil');assert.equal(M6.kompetenzHtml(st).includes('aus deinem PC-Profil'),true)});
