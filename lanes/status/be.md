@@ -587,7 +587,8 @@ darauf angepasst; `app.js` blieb unverändert.
 - `app.js` `profilKarten(alt)` (ersetzt `syncMist`): nach `ladeOderMigriere` werden `pf`-Einträge aus `S.mist` entfernt
   (sicher an `pf` erkennbar; `migriere()` liest ein altes `S.mist` vorher noch einmal), dann Abgleich mit `Pr.profil()`.
   Eigene Einträge in `S.mist` bleiben (Grenze 400). Doppelte Stellungen gibt es nicht (eine Karte je EPD).
-- Das Profil hat höchstens rund 150 Fehlstellungen (`lehrreichste(n=150)` bzw. Schwarmkarten), daher keine Portionierung.
+- Keine Portionierung: `lehrreichste` liefert höchstens 150, die Schwarmkarten (ersetzen sie, wenn vorhanden) haben keine
+  Obergrenze. Wie vorher (`syncMist`) kommen alle Profil-Stellungen auf einmal in den Planer; keine Verschlechterung.
 - Tests „be-q1 …“ in `tests/profil.test.mjs` (3), BE.29/BE.31-Tests auf `save(alt)` umgestellt. Gate grün (668 Tests,
   check.mjs in Ordnung). Im Browser nicht geprüft.
 
