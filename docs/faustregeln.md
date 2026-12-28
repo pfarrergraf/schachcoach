@@ -277,10 +277,10 @@ alles andere nach dem Wert der Rechenfunktion (`GEWINN_CP`).
 |---|---|
 | `fen`, `zug`, `uci` | Stellung vor dem Zug, Zug als SAN und UCI |
 | `ich` | `'w'` oder `'b'`, die Seite des Lernenden |
-| `schritte` | `[{fen, san, uci, nach, seite: 'ich'|'er', cp, schlag}]`, die Züge der Abwicklung |
+| `schritte` | `[{fen, san, uci, nach, seite: 'ich'\|'er', cp, schlag}]`, die Züge der Abwicklung |
 | `ende` | Stellung am Ende der Abwicklung |
 | `endspiel` | `{art, name}`; `art`: `kpk`, `bauern`, `turm`, `dame`, `laeufer-ungleich`, `laeufer`, `springer`, `figuren`, `koenige`; `name` für den Satz („ein Turmendspiel“) |
-| `ergebnis` | `{t: 'gewinn'|'remis'|'verlust'|'offen', cp, quelle: 'brett'|'kpk'|'rechne'|null}` aus Sicht des Lernenden; bei `kpk` dazu `grund` und `endspiel` |
+| `ergebnis` | `{t: 'gewinn'\|'remis'\|'verlust'\|'offen', cp, quelle: 'brett'\|'kpk'\|'rechne'\|null}` aus Sicht des Lernenden; bei `kpk` dazu `grund` und `endspiel` |
 | `vor`, `nach` | Materialvorsprung des Lernenden in Bauern vor dem Zug und am Ende |
 | `fertig` | `false`, wenn eine Rechnung fehlte |
 | `tiefe` | kleinste gemeldete Rechentiefe, `null`, wenn `rechne` keine meldet |
@@ -382,21 +382,22 @@ Ergebnis von `anwendung`:
 | `absicht` | alle passenden Zug-Regeln in der Reihenfolge der Erkennung |
 | `endRegel` | `{id}` der Endspiel-Regel am Ende der Abwicklung oder `null` |
 | `abwicklung` | wie oben |
-| `pruefung` | `{gilt: true|false|null, grund, v}` zur Regel; `grund` ist ein Schlüssel in `FEST`, `v` die Platzhalter |
+| `pruefung` | `{gilt: true\|false\|null, grund, v}` zur Regel; `grund` ist ein Schlüssel in `FEST`, `v` die Platzhalter |
 | `endPruefung` | dasselbe für eine zusätzliche Endspiel-Regel oder `null` |
 | `verlust` | cp hinter dem besten Zug oder `null` |
 | `best` | `{san, uci, cp}` bester Zug oder `null` |
-| `vorrang` | `null` oder die ganze Rückgabe von `widerlegung.widerlegung` (`schritte` mit `satz`, `ergebnis`, `fehler`, `ende`, …), dazu `verlust` = `verlustLinie` entlang der schon gerechneten Zeile des Zugs: `{art, n, satz, folge: [SAN]}` |
+| `vorrang` | `null` oder die ganze Rückgabe von `widerlegung.widerlegung` (`schritte` mit `satz`, `ergebnis`, `fehler`, `ende`, …), dazu `verlust` = `verlustLinie` entlang der schon gerechneten Zeile des Zugs: `{art, n, satz, folge: [SAN]}` oder `null`, wenn die gerechnete Zeile keinen Gewinn zeigt; bei `art: 'matt'` ist `n` `null` |
 | `kontrolle` | der Satz zur Kontrolle bei Vorrang, sonst `null` |
 | `saetze` | die drei Sätze, auch bei Vorrang gefüllt |
 | `text` | bei Vorrang nur `kontrolle`, sonst die drei Sätze mit Leerzeichen verbunden; ohne Regel leer |
-| `verweis` | Knopf „Weiterüben“: `{art: 'endspiel'|'lektion', id}` oder `null`. Bei Grund `philidor` die Übung `philidor`, bei König und Bauer gegen König die Übung zum Ergebnis von `kpk()`, sonst der Verweis der Endspiel-Regel oder der Regel |
+| `verweis` | Knopf „Weiterüben“: `{art: 'endspiel'\|'lektion', id}` oder `null`. Bei Grund `philidor` die Übung `philidor`, bei König und Bauer gegen König die Übung zum Ergebnis von `kpk()`, sonst der Verweis der Endspiel-Regel oder der Regel |
 | `fertig` | `false`, wenn eine Rechnung fehlte; dann steht im dritten Satz `FEST.offen` statt des Worts zum Ergebnis |
 
 Bei Vorrang die Widerlegung wie in BE.9 zeigen (`vorrang.schritte[].satz`, dann der Schlusssatz). `vorrang.ergebnis`
 endet beim ersten Materialgewinn; `vorrang.verlust` geht die Zeile weiter und findet den größten Gewinn. Ist
-`vorrang.verlust.n` größer als `vorrang.ergebnis.n`, ist `vorrang.verlust.satz` der richtige Schlusssatz und
-`vorrang.verlust.folge` die ganze Zeile (Befunde unten). Danach `vorrang.fehler` und `text`.
+`vorrang.verlust` nicht `null`, keine der beiden ein Matt (`n` ist dann `null`) und `vorrang.verlust.n` größer als
+`vorrang.ergebnis.n`, ist `vorrang.verlust.satz` der richtige Schlusssatz und `vorrang.verlust.folge` die ganze Zeile
+(Befunde unten). Setzt `vorrang.ergebnis` matt, bleibt es beim Schlusssatz der Widerlegung. Danach `vorrang.fehler` und `text`.
 
 Berührungen mit `widerlegung.js`: `urteilKurz` liefert schon `faustregel` (`{n, satz}`, ein kurzer Satz zum Tausch mit
 Mehrmaterial, `FEST.faustBauer`/`faustMehr` dort). Gibt es eine Anwendung mit Regel `figuren-tauschen`, sagt sie
