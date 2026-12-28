@@ -212,7 +212,7 @@ test('Begründung: der Satz nennt immer den gespielten Zug, die anderen gleich g
 test('Begründung: der früher gespielte Zug steht unter den verlockenden, auch ohne ersten Blick',async()=>{
  const F=RICHTIG.pflicht,B=await lauf4(F,{frueher:F.frueher});
  assert.deepEqual(B.verlockend.map(v=>v.san),['Bd3+','Rc5+','Rf6']);assert.equal(B.verlockend[2].frueher,true);
- assert.equal(B.verlockend[2].satz,'Rf6 liegt nahe, kostet aber 11,0 Bauern. '+Wl.FEST.frueher);
+ assert.equal(B.verlockend[2].satz,'Rf6 liegt nahe, verliert aber entscheidend. '+Wl.FEST.frueher);
  assert.equal(B.verlockend[2].fehler,'Deshalb war Rf6 ein Fehler.');assert.equal(B.stufe,3);assert.ok(!B.verlockend[0].frueher);
  assert.deepEqual(B.verlockend[2].widerlegung.schritte.map(s=>s.san),['gxf6']);assert.ok(B.verlockend.every(v=>v.widerlegung.fertig));
  assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(echt(F))),[]);
@@ -338,7 +338,7 @@ test('Begründung, zwei verlockende Schlagzüge: je mit Widerlegung als Folge (L
  assert.deepEqual(B.folge.schritte.map(s=>s.san),['Nf5+','Kc5','Rxe2']);assert.equal(B.folge.ergebnis.satz,'Weiß gewinnt einen Turm.');
  // Rxb7 und Nxg4 nehmen je einen ungedeckten Bauern und verlieren beide: Rxb7 lässt Nd3+ zu, Nxg4 Rxc2+
  assert.deepEqual(B.verlockend.map(v=>v.san),['Rxb7','Nxg4']);assert.ok(B.verlockend.every(v=>Wl.zug(F.fen,v.san).captured));
- assert.deepEqual(B.verlockend.map(v=>v.satz),['Rxb7 liegt nahe, kostet aber 7,6 Bauern.','Nxg4 liegt nahe, kostet aber 15,6 Bauern.']);
+ assert.deepEqual(B.verlockend.map(v=>v.satz),['Rxb7 liegt nahe, kostet aber 7,6 Bauern.','Nxg4 liegt nahe, verliert aber entscheidend.']);
  assert.deepEqual(B.verlockend.map(v=>v.widerlegung.schritte[0].san),['Nd3+','Rxc2+']);
  assert.ok(B.verlockend.every(v=>v.widerlegung.fertig&&v.widerlegung.falsch==v.san));
  assert.equal(B.stufe,3);assert.deepEqual(B.teile,['lage','zug','gleich','folge','verlockend']);
@@ -353,7 +353,7 @@ test('Begründung d72l2: von zwei verlustreichen Schlagzügen bleibt nur das Sch
  // Qxc3 gibt die Dame für einen vom Bauern gedeckten Springer: offensichtlich verlierend, nicht verlockend
  assert.ok(F.werte[Wl.epd(F.fen)].find(l=>l[2]=='c6c3')[0]<=B.cp-Wl.K.VERLOCKEND_CP);
  assert.deepEqual(B.verlockend.map(v=>v.san),['Qxg2+']);assert.equal(B.verlockend[0].widerlegung.ergebnis.art,'figur');
- assert.equal(B.verlockend[0].satz,'Qxg2+ liegt nahe, kostet aber 13,1 Bauern.');
+ assert.equal(B.verlockend[0].satz,'Qxg2+ liegt nahe, verliert aber entscheidend.');
  assert.equal(B.stufe,3);assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(echt(F))),[])});
 
 test('Begründung: Lage, gleich gut, einziger Zug und Auswahl der verlockenden nach den Regeln',()=>{

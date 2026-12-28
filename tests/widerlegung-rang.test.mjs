@@ -97,3 +97,11 @@ test('Dokument: Beispiel des Überblicks ist die echte Ausgabe, Abschnitte WL.7 
  assert.ok(DOK.includes('Folge des besten Zugs: '+U.folge.schritte.map(s=>s.san).join(' ')+'.'));
  const P=U.pointen[0];assert.ok(DOK.replace(/\s+/g,' ').includes('„'+P.satz+'“ mit der Widerlegung '+P.widerlegung.schritte.map(s=>s.san).join(' ')));
  for(const k of ['## Rangliste, Gesamtlage, Pointe (WL.7)','## Aufruf für den Einbau (BE.19)'])assert.ok(DOK.includes('\n'+k+'\n'),k)});
+
+test('WL.10: Differenzen jenseits von 9,9 Bauern „entscheidend“ statt Zahl, bis 9,9 wie bisher',()=>{
+ assert.equal(Wl.erzTeil({t:'verlust',cp:994}),'ist erzwungen: Jeder andere Zug kostet mindestens 9,9 Bauern mehr');
+ assert.equal(Wl.erzTeil({t:'verlust',cp:995}),Wl.FEST.verlustEntscheidend);
+ assert.equal(Wl.unterschiedSatz([],994),'Der beste Weg ist um 9,9 Bauern besser.');assert.equal(Wl.unterschiedSatz([],3170),Wl.FEST.uKeinerEntscheidend);
+ const fen='6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1',w=Wl.lies(fen,[{cp:200,pv:['h3']}]);
+ assert.equal(Wl.verlockendSatz(w,{san:'Ra7',cp:-794,verlust:994}),'Ra7 liegt nahe, kostet aber 9,9 Bauern.');
+ assert.equal(Wl.verlockendSatz(w,{san:'Ra7',cp:-2970,verlust:3170}),'Ra7 liegt nahe, verliert aber entscheidend.')});
