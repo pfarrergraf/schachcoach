@@ -4,13 +4,14 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wl`
 
 ## Fortschritt
 
-WL.1 bis WL.9 fertig (9 von 9). WL.9 in 28cb8a0: `folge()` rechnet nach dem ersten Gewinn weiter, solange der Angreifer
+WL.1 bis WL.9 fertig (9 von 9). WL.9 in ec77bad (nach Rebase auf main 6a232e5, vorher 28cb8a0): `folge()` rechnet nach dem ersten Gewinn weiter, solange der Angreifer
 mit Schach oder Schlagzug weiterzieht, und nennt den ganzen Gewinn (Pflichtfall …Td8: Dg4+ f5 Dxf5+ Kb8 Txd8+, Turm).
 `faustregeln-wert.json` neu eingefroren: pflicht, ft1–ft3 und die elf Vorrang-Fälle (bt3, sr1, sr2, tl3, tl4, br1, br2,
 ro3, ro4, sc1, sc2), denen die Werte der Verlängerung fehlten; 0 Abweichungen, ro3 endet jetzt mit fxg7.
-Gate: `node --test tests/*.test.mjs` 625 von 626, `node tools/check.mjs` in Ordnung. Rot nur
-`tests/faustregeln.test.mjs:164` (Datei von FR), die den alten Fehler festhält (`verlust.n > ergebnis.n`); Bitte um `>=` an den
-Integrator unter `waits_on`. Darum `ready: null`.
+Beim Rebase kollidierte `faustregeln-wert.json` mit gl (42e3cb9): Fassung von main genommen und die WL.9-Werte neu
+erzeugt (`--anwendung --nur pflicht,ft1,ft2,ft3`, 4 Fälle, 0 Abweichungen, +87 Zeilen).
+Gate nach Rebase: `node --test tests/*.test.mjs` 628 von 628, `node tools/check.mjs` in Ordnung (3 Hinweise).
+Der Integrator hat `tests/faustregeln.test.mjs:164` auf `>=` umgestellt (6a232e5). `ready` = 272902c.
 Eigene eingefrorene Werte: Fehlt in der Verlängerung ein Wert, gilt der alte Gewinn, darum bleiben sie grün. In
 `widerlegung-wert.json` könnten zwei der 40 Fälle mit echter Engine länger werden (zXsxW: nach Nxe3 Kd2 Txc7; QRyyo: nach
 Kh8 Le6 fxe4), weil dort der nächste Angreiferzug der Zeile schlägt; die Werte dahinter sind nicht eingefroren. Neu
@@ -226,8 +227,7 @@ erzeugen bräuchte die ganze WL.2-Rechnung (puzzle.csv); nicht gemacht. `tests/w
 
 ## Nächster Schritt
 
-Warten auf den Integrator: `tests/faustregeln.test.mjs:164` von `>` auf `>=` ändern (auf main vor WL.9 6 ≥ 1, danach 6 ≥ 6, also ohne Reihenfolge), Kommentar Zeile 162
-anpassen. Danach rebasen, Gate laufen lassen, `ready` = SHA mit WL.9 (28cb8a0 oder Nachfolger), `done: true`.
+Keiner in dieser Spur: WL.1–WL.9 fertig, `ready` = 272902c (WL.9, Gate grün), `done: true`.
 Einbau BE.12/BE.19/BE.20 bleibt beim Integrator bzw. Spur be (siehe Beiblatt `wiring`).
 
 ## Für den Einbau (BE.9, BE.10, BE.11, BE.12)

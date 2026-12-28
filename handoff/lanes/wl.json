@@ -1,22 +1,19 @@
 {
   "lane": "wl",
-  "ready": null,
-  "done": false,
-  "waits_on": [
-    "Integrator: tests/faustregeln.test.mjs Zeile 164 hält den alten Fehler fest (assert.ok(A.vorrang.verlust.n>A.vorrang.ergebnis.n)); nach WL.9 sind beide Turm plus Bauer (n=6). Bitte auf assert.ok(A.vorrang.verlust.n>=A.vorrang.ergebnis.n) ändern – das ist auf main schon vor dem Merge von WL.9 grün (6>=1) und danach auch (6>=6), also keine Reihenfolge nötig. Kommentar Zeile 162 etwa: „seit WL.9 nennt folge den Turm ebenfalls“. Sonst ist das volle Gate grün (625 von 626, check.mjs grün)."
-  ],
+  "ready": "272902c",
+  "done": true,
+  "waits_on": [],
   "wiring": [
-    "tests/faustregeln.test.mjs (FR, 2 Zeilen): Zeile 164 '>' -> '>=' (auf main vor und nach WL.9 grün), Kommentar Zeile 162 anpassen. Nötig für das Gate von 28cb8a0 (WL.9).",
     "docs/faustregeln.md (FR, etwa 4 Zeilen): Befund „widerlegung.folge endet beim ersten Gewinn“ (Zeile 465–468) als erledigt durch WL.9 markieren; faustregeln.js Kommentar Zeile 376 („Eigene Hilfe, weil widerlegung.folge schon beim ersten Gewinn endet“) ebenso. verlustLinie() bleibt nützlich, ist aber nicht mehr nötig.",
     "app.js (BE.12, etwa 5 bis 8 Zeilen): richtigZeig auf Wl.begruendungKurz umstellen (Absatz sofort), bei „Mehr“ erst Wl.begruendungMehr(R, rechne) mit sichtbarem „Ich rechne …“; Urteil (BE.11) ebenso mit Wl.urteilKurz/Wl.urteilMehr, Unterschied aus R.unterschied.satz statt aus R.text. Aufrufe in docs/widerlegung.md, „Aufruf für den Einbau (BE.10, seit WL.6 für BE.12)“ und „(BE.11, …)“. Bis dahin liefert Wl.urteil (alles auf einmal) den Unterschied weiter in R.text hinter „Besser ist …“.",
     "app.js (BE.19, Spur be): Rangliste und Gesamtlage hinter „Mehr“ aus K.w ohne Rechnung (Wl.rangliste(K.w, K.uci), Wl.gesamtlage(K.w)); Pointen in gezeigten Folgen mit Wl.pointen(F, rechne), Anzeige p.satz beim Schritt p.i; „Eigene Idee prüfen“ mit urteil/begruendung und rangliste(K.w, uci).ich.satz. Aufruf in docs/widerlegung.md, „Aufruf für den Einbau (BE.19)“. Neue FEST-Sätze (rang … pointe) brauchen saetze.js und Vertonung.",
     "app.js (BE.20, Spur be): Denkimpuls als erste Stufe des Tipps (Wl.denkimpuls(fen, rechne), Anzeige I.satz; Blickschule Stufe 1 von selbst); Folgeentscheidungen mit Wl.entscheidungen(F, rechne): Brett spielt e.vorher, zeigt e.frage, wartet; Antwort mit Wl.entscheide(e, zug), je als eigene Antwort im Protokoll; am Ende Wl.wiedererkennung(I, {pointe}) mit M.satz und Knopf nach M.verweis. Aufruf in docs/widerlegung.md, „Aufruf für den Einbau (BE.20)“. Neue FEST-Sätze (impuls…, entFrage, merk…) brauchen saetze.js und Vertonung."
   ],
   "questions": [],
-  "next": "WL.9 fertig in 28cb8a0 (widerlegung.js folge(), Test in tests/widerlegung.test.mjs, faustregeln-wert.json neu eingefroren, TASKS.md abgehakt). Wartet nur auf den Integrator (tests/faustregeln.test.mjs:164, siehe waits_on). Ist das auf main: rebasen, Gate laufen lassen (node --test tests/*.test.mjs; node tools/check.mjs), dann ready = HEAD-SHA mit WL.9 und done = true. Weitere offene Punkte im Abschnitt WL: keine.",
+  "next": "Nichts offen. WL.9 nach Rebase auf main (6a232e5) in ec77bad, ready = 272902c (Gate: 628/628, check.mjs grün). faustregeln-wert.json kollidierte mit gl und ist auf main-Basis neu erzeugt. Einbau BE.12/BE.19/BE.20 und die FR-Doku-Notiz siehe wiring (Integrator bzw. Spur be).",
   "round": {
-    "turns": 30,
-    "minutes": 25,
+    "turns": 12,
+    "minutes": 20,
     "account": "c3"
   }
 }
