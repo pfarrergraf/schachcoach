@@ -1,0 +1,55 @@
+// WL.3: docs/widerlegung.md bleibt gleich mit widerlegung.js (K, FEST, ARTEN), mit dem Beispiel des Pflichtfalls und mit
+// der Datenlage aus widerlegung-wert.json. Rechnet nichts.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'fs';
+import * as Wl from '../widerlegung.js';import {FAELLE} from './widerlegung-faelle.mjs';
+
+const DOK=fs.readFileSync(new URL('../docs/widerlegung.md',import.meta.url),'utf8');
+const abschnitt=(kopf,ebene='## ')=>{const i=DOK.indexOf('\n'+ebene+kopf);assert.ok(i>=0,'Abschnitt fehlt: '+kopf);
+ const r=DOK.slice(i+1),j=r.slice(ebene.length).search(new RegExp('\\n#{2,'+(ebene.length-1)+'} '));return j<0?r:r.slice(0,j+ebene.length)};
+// Tabellenzeilen „| `name` | …“ eines Abschnitts -> [[name, Spalte 2, …]]
+const zeilen=t=>t.split('\n').filter(l=>/^\| `/.test(l)).map(l=>l.split('|').slice(1,-1).map(x=>x.trim()))
+ .map(([a,...r])=>[a.replace(/`/g,''),...r]);
+const echt=F=>fen=>{const L=F.werte[Wl.epd(fen)];return L?L.map(([cp,depth,...pv])=>({cp,depth,pv})):null};
+
+test('Konstanten: jede aus K mit ihrem Wert und einer Begründung, keine andere',()=>{
+ const z=zeilen(abschnitt('Konstanten'));
+ assert.deepEqual(z.map(r=>r[0]),Object.keys(Wl.K));
+ for(const [k,v,warum] of z){assert.equal(v,String(Wl.K[k]),k);assert.ok(warum?.length>20,'Begründung fehlt: '+k)}});
+
+test('Feste Sätze: jeder aus FEST wörtlich und in derselben Reihenfolge, kein anderer',()=>{
+ const L=abschnitt('Feste Sätze').split('\n').filter(l=>l.startsWith('- `')).map(l=>l.match(/^- `(\w+)`: (.*)$/));
+ assert.ok(L.every(Boolean),'Zeile nicht im Format „- `schlüssel`: Satz“');
+ assert.deepEqual(L.map(m=>m[1]),Object.keys(Wl.FEST));
+ for(const [,k,s] of L)assert.equal(s,Wl.FEST[k],k)});
+
+test('Bausteine: jede Art aus ARTEN mit Regel, jeder genannte Satz steht in FEST',()=>{
+ const z=zeilen(abschnitt('Bausteine (`ARTEN`)'));
+ assert.deepEqual(z.map(r=>r[0]),Wl.ARTEN);
+ for(const [art,regel,saetze] of z){assert.ok(regel.length>10,art);
+  for(const s of saetze.replace(/`/g,'').split(','))assert.ok(s.trim() in Wl.FEST,art+': '+s)}});
+
+test('Erzwungen: alle Regeln in der Reihenfolge des Moduls, jeder Satz in FEST',()=>{
+ const z=abschnitt('Erzwungen (Verteidiger)').split('\n').filter(l=>/^\| \d/.test(l)).map(l=>l.split('|').slice(1,-1).map(x=>x.trim().replace(/`/g,'')));
+ assert.deepEqual(z.map(r=>r[1]),['einziger','verlustMatt','verlust','drohung','beste']);
+ for(const r of z)assert.ok(r[3] in Wl.FEST,r[1]);
+ // Reihenfolge verlustMatt vor verlust: jeder andere Zug matt, der gespielte nicht -> verlustMatt, obwohl auch der Abstand reicht
+ const fen='6k1/5ppp/8/8/8/8/5PPP/R5K1 b - - 0 1',w=Wl.lies(fen,[{cp:-500,pv:['h6']},{cp:-9990,pv:['g6']},{cp:-9990,pv:['f6']},
+  {cp:-9990,pv:['h5']},{cp:-9990,pv:['g5']},{cp:-9990,pv:['f5']},{cp:-9990,pv:['Kf8']},{cp:-9990,pv:['Kh8']}]);
+ assert.deepEqual(Wl.erzwungen(fen,w,Wl.zug(fen,'h6')),{t:'verlustMatt'})});
+
+test('Beispiel im Dokument ist die echte Ausgabe des Pflichtfalls',async()=>{
+ const F=FAELLE.pflicht,W=await (F.falsch?Wl.widerlegung(F.fen,F.falsch,echt(F)):Wl.folge(F.fen,echt(F)));
+ const soll=[...W.schritte.map(s=>s.satz),W.ergebnis.satz].join('\n');
+ assert.ok(DOK.includes('```\n'+soll+'\n```'),'Beispiel veraltet:\n'+soll)});
+
+test('Datenlage: Zahlen aus widerlegung-wert.json neu aufgebaut',async()=>{
+ const D=JSON.parse(fs.readFileSync(new URL('../widerlegung-wert.json',import.meta.url),'utf8'));
+ const ende={},e={},art={},n=(o,k)=>{o[k]=(o[k]||0)+1};
+ for(const c of D.faelle){const W=await Wl.widerlegung(c.fen,c.falsch,echt(c));n(ende,W.ende);n(art,W.ergebnis.art);
+  for(const s of W.schritte)if(s.e)n(e,s.e.t)}
+ const tab=k=>Object.fromEntries(zeilen(abschnitt(k,'### ')).map(([a,b])=>[a,+b]));
+ assert.deepEqual(tab('Ende der Folge'),ende);
+ assert.deepEqual(tab('Erzwungen-Angaben'),e);
+ assert.deepEqual(tab('Ergebnis'),art);
+ assert.ok(!e.drohung&&/`drohung` kommt in den 40 Stellungen nicht vor/.test(DOK));
+ assert.ok(DOK.includes(art.nichts+' von '+D.faelle.length+' Folgen enden mit „'+Wl.FEST.nichts+'“'))});

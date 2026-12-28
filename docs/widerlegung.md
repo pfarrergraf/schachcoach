@@ -1,0 +1,233 @@
+# Widerlegung als Folge mit Begründung (`widerlegung.js`)
+
+Auftrag: `docs/vision-2500/PLAN.md`, Abschnitt 15 (Spur WL). Aus einer Stellung und einem falschen Zug entsteht die
+Folge der nächsten Halbzüge, je Zug ein Satz aus festen Bausteinen, bei jedem Zug des Verteidigers die Angabe, warum er
+nichts Besseres hat, und am Ende ein Satz, was auf dem Brett gewonnen ist. Das Modul ist rein: kein DOM, kein Speicher,
+keine eigene Rechnung. Stockfish kommt als übergebene Funktion `rechne`. `app.js` ist **nicht** geändert; dieses
+Dokument ist die Grundlage für den Einbau (BE.9). `tests/widerlegung-doku.test.mjs` hält es mit `K`, `FEST`, `ARTEN`
+und den Daten aus WL.2 gleich.
+
+Begriffe: **Angreifer** ist die Seite, die nach dem falschen Zug am Zug ist; **Verteidiger** ist die Seite, die den
+falschen Zug gespielt hat.
+
+## Zweck und Aufruf
+
+```js
+import {widerlegung, folge} from './widerlegung.js';
+const W = await widerlegung(fen, falsch, rechne);  // fen = Stellung VOR dem falschen Zug, falsch = SAN oder UCI
+const F = await folge(start, rechne);              // start = Stellung NACH dem falschen Zug (Angreifer am Zug)
+```
+
+`widerlegung` wirft, wenn `falsch` nicht legal ist, und liefert alles von `folge`, dazu `fen`, `falsch` (SAN) und den
+Schlusssatz `fehler` („Deshalb war Kg5 ein Fehler.“).
+
+Ergebnis von `folge`:
+
+| Feld | Inhalt |
+|---|---|
+| `start` | Stellung nach dem falschen Zug |
+| `angreifer` | `'w'` oder `'b'` |
+| `schritte` | Liste der Schritte (unten) |
+| `ergebnis` | `{art, n, satz}`: `art` ist `matt`, `umwandlung`, `dame`, `turm`, `qualitaet`, `figur`, `bauern` oder `nichts`; `n` der Materialgewinn des Angreifers in Bauern (bei Matt `null`); `satz` der Schlusssatz |
+| `fertig` | `false`, wenn eine Rechnung fehlte (Fehler, leer, Zeit um); dann hängt `FEST.offen` am Ergebnissatz |
+| `ende` | `matt` (Angreifer setzt matt), `gewinn` (Material steht, der beste Zug des Verteidigers schlägt nicht zurück), `aus` (Partie vorbei, z. B. Patt), `offen` (Rechnung fehlt), `max` (`FOLGE_MAX` erreicht) |
+| `tiefe` | kleinste gemeldete Rechentiefe aller Stellungen, `null`, wenn `rechne` keine meldet |
+
+Schritt: `{fen, san, uci, nach, seite, cp, b, e?, gleich?, umw?, satz}`. `fen` ist die Stellung vor dem Zug, `nach`
+die danach, `seite` ist `'a'` (Angreifer) oder `'v'` (Verteidiger), `cp` der Wert des Zugs aus Sicht der ziehenden Seite,
+`b` die Bausteine, `e` die Erzwungen-Angabe (nur Verteidiger), `gleich` die gleich guten Züge (nur Angreifer), `umw` die
+Figur einer Umwandlung, `satz` der fertige Satz. SAN bleibt englisch; die Anzeige übersetzt mit `de()` aus `explain.js`,
+die Stimme teilt mit `segments()` aus `voice.js` (der Zug steht am Satzanfang).
+
+Beispiel, Pflichtfall aus PLAN.md mit echten Werten (Stockfish, Tiefe 18, `tests/widerlegung-faelle.mjs`):
+
+```
+Rg4 sperrt die g-Linie und greift den Springer auf f4 an. Ebenso gut: Rg5, Rg1, Rg3.
+Ke7 ist die beste Verteidigung.
+h7 droht die Umwandlung mit h8=Q.
+Nfe6 ist die beste Verteidigung.
+h8=Q wandelt den Bauern in eine Dame um.
+Der Bauer ist zur Dame geworden. Weiß hat jetzt Material im Wert von 8 Bauern mehr als vor der Folge.
+```
+
+## Rechenfunktion `rechne(fen, {alle})`
+
+Liefert `[{cp, pv:[zug, …], depth?}]`, auch als Promise, eine Zeile je Kandidat (MultiPV). Das ist genau das Format von
+`analyse` in `engine.js` und von `tools/engine.mjs`:
+
+- `cp` aus Sicht der Seite am Zug nach dem ersten Zug der Zeile; Matt in n Zügen ist ±(10000 − 10·n).
+- Züge als UCI oder SAN. Jeder Zug jeder Zeile wird mit chess.js geprüft; ein illegaler Zug wirft (falscher Stub).
+- `alle = true` kommt nur in Stellungen des Verteidigers: Die Erzwungen-Regeln `verlust`, `verlustMatt` und `drohung`
+  brauchen eine Zeile für **jeden** legalen Zug; fehlt einer, gilt `beste`. `alle = false` kommt in Stellungen des
+  Angreifers: die besten Züge genügen (für „ebenso gut“).
+- Ein Aufruf je Stellung der Folge, höchstens `FOLGE_MAX` + 1.
+- Wirft `rechne`, liefert sie nichts oder eine leere Liste, endet die Folge mit `fertig: false` und `ende: 'offen'`; die
+  bisherigen Schritte bleiben gültig.
+
+## Bausteine (`ARTEN`)
+
+Was ein Zug auf dem Brett tut, reine Geometrie aus der Stellung vor dem Zug und dem Zug. `pruefe(fen, san, b)` prüft
+jeden Baustein gegen das Brett; `bausteine(fen, san, weiter, vor)` liefert sie in der Reihenfolge des Satzes, höchstens
+`BAUSTEINE_MAX`.
+
+| Art | Regel | Satz (`FEST`) |
+|---|---|---|
+| `matt` | der Zug setzt matt | `matt` |
+| `schach` | der Zug gibt Schach (ohne Matt) | `schach` |
+| `schlaegt` | schlägt die Einheit auf `z` (en passant: Feld des geschlagenen Bauern) | `schlaegt` |
+| `umwandlung` | der Bauer wird umgewandelt; Figur aus dem Zug | `umwandlung` |
+| `drohtMatt` | nach dem Zug wäre `z` Matt, wenn die andere Seite aussetzte (Nullzug); nicht bei Schach und nicht, wenn derselbe Zug schon vorher Matt war | `drohtMatt` |
+| `drohtUmwandlung` | nach dem Zug wäre die Umwandlung `z` möglich (Nullzug); nicht bei Schach, nicht neben `drohtMatt`, nicht, wenn sie vorher schon möglich war | `drohtUmwandlung` |
+| `fesselt` | der gezogene Läufer, Turm oder die Dame auf `f` fesselt die Einheit auf `z` an den König oder eine wertvollere Figur auf `h`, dazwischen nichts | `fesselt` |
+| `sperrt` | stiller Turm- oder Damenzug (kein Schach, kein Schlagen, keine Umwandlung) auf Linie oder Reihe `l`; der gegnerische König steht daneben, und jedes Feld von `l` neben ihm ist angegriffen | `sperrt`, `sperrtReihe` |
+| `greift` | die Figur auf `f` greift die Einheit auf `z` neu an (Regel aus `begleiter.js`: gleich- oder höherwertige Figur oder zu wenig gedeckte Einheit; auch Abzug); nie der König; Bauern nur, wenn sonst nichts zu sagen ist; Figuren nach Wert | `greift`, `abzug` |
+| `vor` | bereitet den eigenen nächsten Zug `z` der Folge vor (`begleiter.js`: erst jetzt möglich oder jetzt gestützt); nur beim Angreifer und nur, wenn kein anderer Baustein stimmt | `vor` |
+
+Bei Drohungen wählt `bausteine` den nächsten eigenen Zug der Folge, wenn er unter den Drohungen ist, sonst die erste
+in Buchstabenfolge. Ohne Baustein und ohne Erzwungen-Angabe heißt der Zug `still`.
+
+## Erzwungen (Verteidiger)
+
+Bei jedem Zug des Verteidigers gilt die **erste** Regel, die stimmt, in dieser Reihenfolge:
+
+| Reihenfolge | Art | Regel | Satz (`FEST`) |
+|---|---|---|---|
+| 1 | `einziger` | einziger legaler Zug | `einziger` |
+| 2 | `verlustMatt` | der Zug führt nicht ins Matt, jeder andere schon (vor `verlust` geprüft, weil Abstände zu Matts keine Bauern sind) | `verlustMatt` |
+| 3 | `verlust` | jeder andere Zug verliert mindestens `ERZWUNGEN_CP` mehr; `cp` = kleinster Abstand; nicht, wenn der Zug selbst ins Matt führt | `verlust` |
+| 4 | `drohung` | nach jeder Antwort spielt der Angreifer denselben Zug `z`: Hauptzeile jeder Antwort aus derselben MultiPV-Rechnung, beim gespielten Zug der nächste Zug der Folge; `z` muss schlagen, Schach geben oder umwandeln | `drohung` |
+| 5 | `beste` | sonst: beste Verteidigung, nicht „erzwungen“ | `beste` |
+
+Gleich gute Züge des Angreifers (`gleich`): höchstens `GLEICH_CP` hinter dem besten; ist der beste ein Matt, nur Matts
+in gleich vielen Zügen. Sie stehen als „Ebenso gut: …“ hinter dem Satz.
+
+## Ergebnis
+
+Nur aus dem Material vor (Stellung nach dem falschen Zug) und nach der Folge, nie aus der Bewertung. Getauschte Steine
+gleicher Art fallen heraus. Reihenfolge: Matt durch den Angreifer → Umwandlung des Angreifers in der Folge (mit Bilanz,
+wenn sie positiv ist) → kein Gewinn (`nichts`) → Turm gegen Leichtfigur (`qualitaet`) → wertvollster gewonnener Stein
+(`dame`, `turm`, `figur`, `bauern`), mit „für …“, wenn der Angreifer dafür etwas gegeben hat.
+
+Ende der Folge nach einem Zug des Angreifers, der matt setzt oder Material gegenüber dem Start gewinnt, das der beste Zug
+des Verteidigers nicht zurückschlägt (wie `gain` in `explain.js`); spätestens nach `FOLGE_MAX` Halbzügen. Im Pflichtfall
+endet sie darum nicht bei Txg6, sondern mit der Umwandlung.
+
+## Konstanten (`K`)
+
+| Konstante | Wert | Begründung |
+|---|---|---|
+| `FOLGE_MAX` | 7 | PLAN: „bis zu sechs Halbzüge“; der Pflichtfall Tg4 Kf7 h7 Sg6+ Txg6 Kxg6 h8D hat sieben. Lesart: der erste Zug der Widerlegung und bis zu sechs weitere. Der Pflichtfall gilt. |
+| `ERZWUNGEN_CP` | 150 | PLAN: „jeder andere Zug verliert mindestens 150 cp mehr“. Anderthalb Bauern sind mehr als jede Messungenauigkeit bei Tiefe 14 bis 18. |
+| `GLEICH_CP` | 30 | Ein knapper Drittelbauer ist bei dieser Tiefe Rauschen; der Pflichtfall nennt Tg3, Tg4, Tg5 als gleich gut (PLAN: die Idee nennen, nicht den einen Zug). |
+| `MATT_CP` | 9000 | Matt wird als ±(10000 − 10·n) gemeldet; ab 9000 ist ein Wert ein Matt (bis Matt in 100). Abstände zwischen zwei Matts sind keine Bauern und zählen nicht für `verlust`. |
+| `TIEFE_MIN` | 14 | PLAN: mindestens Tiefe 14 oder eine Sekunde je Stellung. Das Modul rechnet nicht; es meldet `tiefe`, die App entscheidet. |
+| `BAUSTEINE_MAX` | 3 | Ein Satz je Zug muss vorlesbar bleiben; mit der Erzwungen-Angabe sind es höchstens vier Teilsätze. |
+
+## Feste Sätze (`FEST`)
+
+Wörtlich aus `widerlegung.js`. Platzhalter: `{art}` Figur mit Artikel vom Brett, `{z}` Feld oder Zug (SAN), `{f}` Feld
+der angreifenden Figur, `{mit}` Figur im Dativ, `{hinter}` Figur hinter der Fesselung, `{l}` Linie oder Reihe, `{cp}`
+Bauern mit Komma, `{seite}` Weiß/Schwarz, `{was}` und `{gegen}` Steine als Liste, `{zug}` der falsche Zug, `{n}` Bauern.
+Schrittsätze beginnen mit dem Zug (`Rg4 sperrt …`); mehrere Teile werden mit Komma und „und“ verbunden. Neue Sätze
+brauchen vor dem Hochladen eine Vertonung (PLAN.md, Abschnitt 6).
+
+- `matt`: setzt matt
+- `schach`: gibt Schach
+- `schlaegt`: schlägt {art} auf {z}
+- `umwandlung`: wandelt den Bauern in {art} um
+- `drohtMatt`: droht Matt mit {z}
+- `drohtUmwandlung`: droht die Umwandlung mit {z}
+- `fesselt`: fesselt {art} auf {z} an {hinter}
+- `sperrt`: sperrt die {l}-Linie
+- `sperrtReihe`: sperrt die {l}. Reihe
+- `greift`: greift {art} auf {z} an
+- `abzug`: greift mit {mit} auf {f} {art} auf {z} an
+- `vor`: bereitet {z} vor
+- `still`: ist ein stiller Zug
+- `einziger`: ist der einzige legale Zug
+- `verlust`: ist erzwungen: Jeder andere Zug kostet mindestens {cp} Bauern mehr
+- `verlustMatt`: ist erzwungen: Jeder andere Zug führt zum Matt
+- `drohung`: ist erzwungen: Gegen {z} hilft kein Zug
+- `beste`: ist die beste Verteidigung
+- `ebenso`: Ebenso gut: {z}.
+- `ergMatt`: {seite} setzt matt.
+- `ergUmwandlung`: Der Bauer ist zur {art} geworden.
+- `bilanz`: {seite} hat jetzt Material im Wert von {n} mehr als vor der Folge.
+- `gewinnt`: {seite} gewinnt {was}.
+- `gewinntFuer`: {seite} gewinnt {was} für {gegen}.
+- `qualitaet`: {seite} gewinnt die Qualität.
+- `nichts`: Auf dem Brett ist noch kein Material gewonnen.
+- `offen`: Die Rechnung ist nicht rechtzeitig fertig geworden. Bis hierher reicht sie.
+- `fehler`: Deshalb war {zug} ein Fehler.
+
+## Aufruf für den Einbau (BE.9)
+
+```js
+import {Chess} from './chess.js';
+import {analyse} from './engine.js';
+import {widerlegung} from './widerlegung.js';
+
+// Verteidiger: eine Zeile je legalem Zug; Angreifer: vier Zeilen reichen für „ebenso gut“
+const rechne = (fen, {alle}) => analyse(fen, {ms: 1000, multi: alle ? new Chess(fen).moves().length : 4});
+const W = await widerlegung(fen, falsch, rechne);
+```
+
+- **Tiefe:** `analyse` in `engine.js` liest aus der Stockfish-Ausgabe nur `multipv`, `score` und `pv`, keine Tiefe. In
+  der App ist `W.tiefe` deshalb `null`; die Regel aus PLAN.md (eine Sekunde oder Tiefe 14) erfüllt `ms: 1000`. Wer die
+  Tiefe sehen will, ergänzt in `analyse` ein `depth` je Zeile; `widerlegung.js` nimmt es ohne Änderung auf.
+- **Rechenzeit:** höchstens `FOLGE_MAX` + 1 = 8 Aufrufe, also gut acht Sekunden mit `ms: 1000`. Die Rechnungen laufen
+  über die Warteschlange von `analyse` nacheinander. Die erste Stellung (Angreifer, `alle = false`) kann schon die
+  Rechnung sein, die die App für den Zug ohnehin macht.
+- **Zeit um:** `analyse` wirft nach `ms` + 20 s („Stockfish antwortet nicht“); dann ist `W.fertig === false`,
+  `W.ende === 'offen'`, und `W.ergebnis.satz` endet mit `FEST.offen`. Eine eigene Frist für die ganze Folge geht mit
+  einer Hülle um `rechne`, die nach Ablauf wirft. Die App zeigt die bisherigen Schritte.
+- **Anzeige:** je Schritt das Brett `s.fen` mit Pfeil `s.uci`, darunter `de(s.satz)`, „Weiter“ zeigt `s.nach`. Am Ende
+  `W.ergebnis.satz` und `W.fehler`. Der Pflichtfall nennt die Umwandlung (`ergebnis.art === 'umwandlung'`), nicht
+  „2 Bauern“ (Abnahme BE.9).
+- **Prüfung:** `pruefeFolge(W, wert)` prüft eine fertige Folge gegen Brett und gespeicherte Werte; für Tests des Einbaus
+  mit nachgestellter Rechenfunktion wie in `tests/widerlegung.test.mjs`.
+
+## Datenlage aus WL.2 (`widerlegung-wert.json`)
+
+40 falsche erste Züge aus Lichess-Aufgaben (CC0), natives Stockfish, Tiefe 18, MultiPV über alle Züge beim Verteidiger,
+sonst 8 (Werkzeug `tools/widerlegung.mjs`, Auswahl dort und in den Daten festgehalten). Zahlen aus den gespeicherten
+Werten neu aufgebaut; der Doku-Test vergleicht sie.
+
+### Ende der Folge
+
+| Ende | Fälle |
+|---|---|
+| `max` | 27 |
+| `gewinn` | 13 |
+
+### Erzwungen-Angaben (alle Züge des Verteidigers)
+
+| Art | Züge |
+|---|---|
+| `beste` | 65 |
+| `verlust` | 25 |
+| `verlustMatt` | 4 |
+| `einziger` | 2 |
+
+`drohung` kommt in den 40 Stellungen nicht vor; die Regel ist nur durch die Handfälle aus WL.1 belegt.
+
+### Ergebnis
+
+| Art | Fälle |
+|---|---|
+| `nichts` | 23 |
+| `bauern` | 6 |
+| `figur` | 5 |
+| `dame` | 4 |
+| `turm` | 2 |
+
+## Befunde vor dem Einbau
+
+- **Oft kein Material in sieben Halbzügen:**
+  23 von 40 Folgen enden mit „Auf dem Brett ist noch kein Material gewonnen.“ (meist `max`). Ein Fehler von mindestens 150 cp zeigt sich oft erst später als Material. Es fehlt ein
+  Schlusssatz aus der Bewertung (Urteil in drei Stufen, WL.5).
+- **Dauerschach wird nicht erkannt** (Aufgabe vaIVJ, Kf2: Nh1+ Ke2 Ng3+ Kf2 …): Die Folge wiederholt sich bis `max`.
+- **Schnitt mitten im Abtausch:** Aufgabe 5mwxu endet mit Qxf3 (schlägt die Dame), der Rückschlag fiele hinter
+  `FOLGE_MAX`; „Schwarz gewinnt die Dame“ ist dann zu viel. Bei `ende: 'max'` sollte das Ergebnis den nächsten
+  Rückschlag abwarten.
+- **Lange „Ebenso gut“-Listen:** bis sieben Züge (Aufgabe RCtpR), wenn der Gewinn klein ist; eine Obergrenze fehlt.
