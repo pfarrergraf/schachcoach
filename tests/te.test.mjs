@@ -434,7 +434,7 @@ const L9=async(zuege,werte)=>{const a=datei('app.js'),code=a.slice(a.indexOf('as
  const k=kat.nach.zug.find(k=>k.soll=='c3'&&k.ziel[0].l=='ital-main'),log=[],pfeile=[],zeige=[],gefragt=[],q=[...zuege];
  const f=new Function('B','pause','tick','ask','say','acts','input','alive','de','wrongShow','Chess','Ln','D','LESSONS','performance','analyse','gain','sonst','widerlegt',code+'\nreturn zugKarte')(
   {set(){},hint(){},arrows(p){pfeile.push(p)}},async()=>{},()=>{},()=>{},(t,c,v)=>log.push([t,c,v]),()=>{},async()=>({m:new Chess(k.fen).move(q.shift())}),()=>{},deZ,async(m,ms)=>zeige.push([m.san,ms.map(x=>x.san)]),
-  Chess,Ln,{book:{}},LESSONS,performance,async fen=>{gefragt.push(fen);return werte[fen]?[werte[fen]]:[]},gainZ,x=>()=>x,async(m,back)=>zeige.push([m.san,'folge',back.fen]));
+  Chess,Ln,{book:{}},LESSONS,performance,async fen=>{gefragt.push(fen);return werte[fen]?[werte[fen]]:[]},gainZ,x=>()=>x,async(m,back,o)=>zeige.push([m.san,'folge',back.fen,o?.vorab]));
  const r=await f(k);return {k,r,log,txt:log.map(x=>x[0]),pfeile,zeige,gefragt}};
 const nach=(fen,san)=>new Chess(fen).move(san).after;
 // BE.9: die Widerlegung selbst zeigt widerlegt() als Folge (tests/be.test.mjs); hier nur, dass die Zugkarte sie aufruft
@@ -442,9 +442,9 @@ test('TE.9: Zug, der eine Figur verliert: Widerlegung auf dem Brett und Satz, wa
  assert.ok(!k.w.Ba6&&!k.ok.Ba6,'Ba6 hat keinen Lektionstext');const fa=nach(k.fen,'Ba6'),fs_=nach(k.fen,'c3'),pv=['b7a6','d2d3'];
  const {r,txt,log,zeige,gefragt}=await L9(['Ba6','c3'],{[fa]:{cp:300,pv},[fs_]:{cp:-30,pv:['g8f6']}});
  assert.equal(r.ok,false);assert.equal(r.fehl,1);assert.deepEqual(gefragt.sort(),[fa,fs_].sort(),'Stockfish rechnet den falschen Zug und den Sollzug');
- const s=`${deZ('Ba6')} ist es nicht. Gegenüber dem Lektionszug kostet das etwa 3,3 Bauern.`;assert.ok(txt.includes(s),txt.join(' | '));
- assert.equal(log.find(x=>x[0]==s)[2],`${deZ('Ba6')}. Das ist es nicht.`,'Stimme: Zug am Satzanfang, ohne Zahl');
- assert.deepEqual(zeige[0],['Ba6','folge',k.fen],'Widerlegung als Folge (BE.9), danach zurück zur Karte');assert.ok(!txt.some(t=>/Darauf kommt/.test(t)),'kein einzelner Zug mit Zahl mehr');
+ // BE.13: der Satz kommt nur, wenn das dreistufige Urteil fehlt (Engine aus); sonst steht allein das Urteil da
+ const s=`${deZ('Ba6')} ist es nicht. Gegenüber dem Lektionszug kostet das etwa 3,3 Bauern.`;assert.ok(!txt.includes(s),txt.join(' | '));
+ assert.deepEqual(zeige[0],['Ba6','folge',k.fen,[s,'trap',`${deZ('Ba6')}. Das ist es nicht.`]],'Widerlegung als Folge (BE.9) mit dem Satz für den Fall ohne Urteil, Stimme ohne Zahl');assert.ok(!txt.some(t=>/Darauf kommt/.test(t)),'kein einzelner Zug mit Zahl mehr');
  assert.ok(!txt.some(t=>/bester Zug|Spielbar/.test(t)));assert.ok(!txt.some(t=>t==deZ('Ba6')+' ist es nicht.'),'nicht mehr nur „ist es nicht“')});
 test('TE.9: spielbarer Zug unter 50 cp: „Spielbar. Das Repertoire nimmt …“ mit Erklärung, ohne Widerlegung',async()=>{const k=kat.nach.zug.find(k=>k.soll=='c3'&&k.ziel[0].l=='ital-main'),e=Ln.erklaerung(k,LESSONS);
  assert.ok(!k.w.Nc3&&!k.ok.Nc3&&!k.andere.some(o=>o.soll=='Nc3'));const fo=nach(k.fen,'Nc3'),fs_=nach(k.fen,'c3');let {r,txt,zeige,pfeile}=await L9(['Nc3','c3'],{[fo]:{cp:-20,pv:['g8f6']},[fs_]:{cp:-30,pv:['g8f6']}});
@@ -464,7 +464,7 @@ const LW=async(k,zuege,{warum=WJ,werte={}}={})=>{const a=datei('app.js'),code=a.
  const log=[],pfeile=[],zeige=[],gefragt=[],q=[...zuege];
  const f=new Function('B','pause','tick','ask','say','acts','input','alive','de','wrongShow','Chess','Ln','D','LESSONS','performance','analyse','gain','sonst','widerlegt',code+'\nreturn zugKarte')(
   {set(){},hint(){},arrows(p){pfeile.push(p)}},async()=>{},()=>{},()=>{},(t,c,v)=>log.push([t,c,v]),()=>{},async()=>({m:new Chess(k.fen).move(q.shift())}),()=>{},deZ,async(m,ms)=>zeige.push([m.san,ms.map(x=>x.san)]),
-  Chess,Ln,{book:{},warum},LESSONS,performance,async fen=>{gefragt.push(fen);return werte[fen]?[werte[fen]]:[]},gainZ,x=>()=>x,async(m,back)=>zeige.push([m.san,'folge',back.fen]));
+  Chess,Ln,{book:{},warum},LESSONS,performance,async fen=>{gefragt.push(fen);return werte[fen]?[werte[fen]]:[]},gainZ,x=>()=>x,async(m,back,o)=>zeige.push([m.san,'folge',back.fen,o?.vorab]));
  const r=await f(k);return {r,log,txt:log.map(x=>x[0]),pfeile,zeige,gefragt}};
 const karteW=(pruef)=>kat.nach.zug.find(k=>WJ.e[k.id]&&pruef(k,WJ.e[k.id]));
 test('TE.10: richtige Antwort zeigt warum statt t, die anderen Züge und den Plan-Satz, stumm',async()=>{

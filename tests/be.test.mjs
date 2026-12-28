@@ -389,7 +389,7 @@ test('BE.9: Zeit um, Engine aus, Zug nicht schlecht',async()=>{
 test('BE.9: Taktik, Zugkarte, eigene Fehler, Sicher oder Falle und Kontrast rufen die Folge auf; widerlegung.js ist offline',()=>{
  const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)));
  assert.match(a,/import \* as Wl from '\.\/widerlegung\.js'/);assert.match(datei('sw.js'),/'widerlegung\.js'/);
- assert.match(fn('async function puzzle(','\nasync function tactics('),/Das ist es nicht\.`\);await beurteilt\(a,\{fen:f,last:m\},\{anders:ANDERS\}\)/);
+ assert.match(fn('async function puzzle(','\nasync function tactics('),/await beurteilt\(a,\{fen:f,last:m\},\{anders:ANDERS,vorab:\[`\$\{de\(a\.san\)\}\. Das ist es nicht\.`\]\}\)/);
  assert.match(fn('async function mistake(','\nconst faelligeFehler'),/u=await beurteilt\(m,\{fen:x\.fen\}\)/);
  assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/wl\?widerlegt\(m,\{fen:k\.fen,last\}/);
  assert.match(fn('async function sicherKarte(','\nconst sicherFrei'),/Das war eine Falle\. Der Zug verliert etwas\.','trap'\);await widerlegt\(plan,\{fen:k\.fen\},\{knopf:'Weiter'\}\)/);
@@ -464,14 +464,16 @@ test('BE.10: Taktik, Zugkarte, eigene Fehler und Blickschule begründen den rich
 import {URTEIL} from './widerlegung-faelle.mjs';
 const u11=async(fall,{antworten=[],wirft=false}={})=>{const app=datei('app.js');
  const code=app.slice(app.indexOf('// BE.9: Widerlegung als Folge'),app.indexOf('// ---------- Taktik'));
- const log=[],knoepfe=[],brett=[],gerechnet=[],kurz=[],q=[...antworten];
+ const log=[],knoepfe=[],brett=[],gerechnet=[],kurz=[],q=[...antworten],rech=[];let doppelt=0;
  const B={set(f){brett.push(f)},flag(){},arrows(){}};
  const analyse=async(fen,{ms,multi})=>{gerechnet.push({fen,ms,multi});if(wirft)throw new Error('Stockfish antwortet nicht.');
   return (fall.werte[Wl.epd(fen)]||[]).slice(0,multi).map(([cp,,...pv])=>({cp,pv}))};
  const F=new Function('Wl','Chess','B','RED','analyse','choose','alive','say','de','still','tick','wrongShow','sonst','ank','Date',code+'\nreturn {beurteilt,partieZeig,richtigZeig,ANDERS}')(
-  Wl,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.shift()??'n'},()=>{},(t,c,v)=>log.push([t,c,v,gerechnet.length]),de,async()=>{},()=>{},
+  Wl,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.shift()??'n'},()=>{},(t,c,v)=>{log.push([t,c,v,gerechnet.length]);const p={weg:false,remove(){p.weg=true},get isConnected(){return !p.weg}};
+   if(t==RECHNEN){rech.push(p);if(rech.filter(r=>!r.weg).length>1)doppelt++}return p},de,async()=>{},()=>{},
   async(m,ms,back)=>kurz.push([m.san,ms,back.fen]),x=>e=>x,null,{now:()=>0});
- return {F,log,txt:()=>log.map(x=>x[0]),knoepfe,brett,gerechnet,kurz}};
+ return {F,log,txt:()=>log.map(x=>x[0]),knoepfe,brett,gerechnet,kurz,rech,doppelt:()=>doppelt}};
+const RECHNEN='Ich rechne die Stellung durch …';
 // rechnet wie die App: vor dem Zug und beim Verteidiger alle Zeilen, sonst vier
 const wie=fall=>(fen,{alle})=>(fall.werte[Wl.epd(fen)]||[]).slice(0,alle?new Chess(fen).moves().length:4).map(([cp,,...pv])=>({cp,pv}));
 const urteilVon=(fall,zug,o)=>Wl.urteil(fall.fen,zug,wie(fall),o);
@@ -522,8 +524,8 @@ test('BE.11: Fehlerkarte, Taktik und Zugkarte rufen das Urteil; „Das reicht ni
  assert.match(mi,/if\(u=='genau'\|\|u=='geht'\)\{ask\(''\);sek=\(t1-t0\)\/1e3;geht=u=='geht';dann\(\);break\}wrong\+\+/);
  assert.match(mi,/if\(!pz\)\{await partieZeig\(x\.fen,x\.san,pv\);alive\(\)\}/);assert.match(mi,/pv=rz\?\.verlockend\?\.find\(v=>v\.frueher\)\?\?null;if\(pv&&rz\.mehr\)pz=true;break\}/,'unter „Mehr“ schon gezeigt: nicht noch einmal');
  assert.match(a,/if\(m\)await richtigZeig\(k\.fen,m,\{back:\{fen:m\.after,last:m\},urteil:false\}\)/,'Zugkarte: kein Urteil über den Lektionszug');assert.match(mi,/\.\.\.\(geht&&!wrong\?\{note:2\}:\{\}\)/,'„geht“ zählt als gelöst mit Note 2');
- assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/wl\?widerlegt\(m,\{fen:k\.fen,last\},\{urteil:true\}\)/);
- assert.match(a,/async function widerlegt\(m,back,\{stark=null,knopf=null,urteil=false\}=\{\}\)\{if\(urteil\)return beurteilt\(m,back,\{knopf,anders:ANDERS\}\)/)});
+ assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/wl\?widerlegt\(m,\{fen:k\.fen,last\},\{urteil:true,vorab:wl\}\)/);
+ assert.match(a,/async function widerlegt\(m,back,\{stark=null,knopf=null,urteil=false,vorab=null\}=\{\}\)\{if\(urteil\)return beurteilt\(m,back,\{knopf,anders:ANDERS,vorab\}\)/)});
 
 test('BE.11: Partiezug nach dem schnellen „Genau.“: schon unter „Mehr“ gezeigt, sonst erst jetzt gerechnet (BE.12)',async()=>{
  const fall=RICHTIG.pflicht,m=Wl.zug(fall.fen,fall.zug);let {F,txt,gerechnet}=await u11(fall,{antworten:['m']});
@@ -557,3 +559,25 @@ test('BE.12: Falscher Zug: Urteil nach zwei Aufrufen, „Fehler“ rechnet die W
  ({F,log,gerechnet,brett,knoepfe}=await u11(fall));assert.equal(await F.beurteilt(Wl.zug(fall.fen,'Qd4'),{fen:fall.fen}),'geht');
  assert.equal(gerechnet.length,2);assert.deepEqual(knoepfe,[['Mehr','Weiter']]);assert.equal(brett.at(-1),fall.fen,'danach die Stellung vor dem Zug');
  const a=datei('app.js');assert.doesNotMatch(a,/Wl\.begruendung\(|Wl\.urteil\(/,'die App rechnet nie alles auf einmal')});
+
+// BE.13: ein Urteil statt zwei; die Zeile „Ich rechne …“ geht weg, sobald das Ergebnis da ist, und steht nie doppelt
+test('BE.13: Taktik und Zugkarte sagen nur das dreistufige Urteil; ohne Urteil (Engine aus) den alten Satz, einmal',async()=>{
+ const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)));
+ assert.doesNotMatch(fn('async function puzzle(','\nasync function tactics('),/say\(`\$\{de\(a\.san\)\}\. Das ist es nicht\.`\)/,'Taktik: kein Urteil vor dem Urteil');
+ assert.doesNotMatch(fn('async function zugKarte(','\n// Sicher oder Falle?'),/wl=true;say\(/,'Zugkarte: kein Urteil vor dem Urteil');
+ const fall=URTEIL.c4,vorab=['Td5. Das ist es nicht.'];
+ for(const [zug,t] of [['Rd5','fehler'],['Qd4','geht'],['Qa6','genau']]){const {F,txt}=await u11(fall);
+  assert.equal(await F.beurteilt(Wl.zug(fall.fen,zug),{fen:fall.fen},{anders:F.ANDERS,vorab}),t);const x=txt();
+  assert.ok(!x.includes(vorab[0]),zug+': nur das dreistufige Urteil');assert.equal(x.filter(s=>/ist es nicht|^\S+ (ist ein Fehler|geht, aber|ist genau)/.test(s)).length,1,zug+': '+x.join(' | '))}
+ const {F,txt,kurz}=await u11(fall,{wirft:true});assert.equal(await F.beurteilt(Wl.zug(fall.fen,'Rd5'),{fen:fall.fen},{anders:F.ANDERS,vorab}),null);
+ assert.equal(txt().filter(s=>s==vorab[0]).length,1,'ohne Urteil der alte Satz');assert.deepEqual(kurz,[['Rd5',[],fall.fen]])});
+
+test('BE.13: „Ich rechne …“ verschwindet mit dem Ergebnis und steht nie doppelt, auch wenn nach dem Urteil die Folge gerechnet wird',async()=>{
+ const fall=URTEIL.c4;
+ for(const [zug,o,ant] of [['Rd5',{},[]],['Qd4',{},['m']],['Rd5',{wirft:true},[]]]){const r=await u11(fall,{...o,antworten:ant});
+  await r.F.beurteilt(Wl.zug(fall.fen,zug),{fen:fall.fen});assert.ok(r.rech.length>=1,zug);assert.equal(r.doppelt(),0,zug+': nie zwei Rechenzeilen');
+  assert.ok(r.rech.every(p=>p.weg),zug+': keine Rechenzeile bleibt stehen')}
+ const m=Wl.zug(RICHTIG.pflicht.fen,RICHTIG.pflicht.zug),r=await u11(RICHTIG.pflicht,{antworten:['m']});
+ await r.F.richtigZeig(RICHTIG.pflicht.fen,m,{back:{fen:m.after,last:m}});assert.equal(r.doppelt(),0);assert.ok(r.rech.length>=2&&r.rech.every(p=>p.weg),'auch nach „Mehr“');
+ const a=datei('app.js');assert.equal(a.match(/say\('Ich rechne die Stellung durch …','stat'\)/g).length,2,'nur rechnend() und die Fehlerführung (räumt den Verlauf ab) setzen die Zeile');
+ assert.match(a,/\$\('#talk'\)\.replaceChildren\(\)/)});

@@ -42,8 +42,8 @@ function wert(w){const e=$('#wert');e.hidden=w==null;if(w==null)return;const{t,p
 // c enthält 'task': aktuelle Aufgabe, steht fest über den Knöpfen (leerer Text räumt sie ab); sonst Verlauf in #talk
 function say(t,c='',v=t){const tk=/\btask\b/.test(c);if(tk){const e=$('#task');e.hidden=!t;e.textContent=t||'';e.className=c.replace('task','').trim();e.title=t&&v?'Antippen: noch einmal hören':'';e.onclick=t&&v?()=>{if(S.voice){V.hush();V.talk(v)}}:null}if(!t)return;
  // BE.8: Die erste Blase nach einem Zug (Grund, Gegenzug) bleibt oben im Bild und hervorgehoben; was folgt, rollt höchstens bis zu ihr
- if(!tk){const p=document.createElement('p'),k=$('#talk'),fest=ank&&ank.isConnected;p.textContent=t;if(!fest)document.querySelectorAll('#talk .now').forEach(n=>n.classList.remove('now'));p.className=(fest?'':'now ')+c;if(v){p.title='Antippen: noch einmal hören';p.onclick=()=>{if(S.voice){V.hush();V.talk(v)}}}k.append(p);if(ank===0)ank=p;while(k.children.length>14)k.firstChild.remove();k.scrollTop=Math.max(0,(ank?.isConnected?ank:p).offsetTop-10)}
- if(v&&(tk||(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)))V.talk(v)}
+ let p=null;if(!tk){p=document.createElement('p');const k=$('#talk'),fest=ank&&ank.isConnected;p.textContent=t;if(!fest)document.querySelectorAll('#talk .now').forEach(n=>n.classList.remove('now'));p.className=(fest?'':'now ')+c;if(v){p.title='Antippen: noch einmal hören';p.onclick=()=>{if(S.voice){V.hush();V.talk(v)}}}k.append(p);if(ank===0)ank=p;while(k.children.length>14)k.firstChild.remove();k.scrollTop=Math.max(0,(ank?.isConnected?ank:p).offsetTop-10)}
+ if(v&&(tk||(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)))V.talk(v);return p}
 // aktuelle Frage: bleibt angeheftet, bis sie beantwortet ist
 const ask=(t,c='',v=t)=>say(t,'task '+c,v);
 function line(where,c){$('#line').hidden=!where;if(where){const h=c?c.history({verbose:true}):[],sw=h[0]?.color=='b'?1:0,n=h.length+sw,o=[];for(let i=Math.max(sw,n-6-(n%2));i<n;i++){const m=h[i-sw],z=m.before.split(' ')[5];o.push((m.color=='w'?z+'.':o.length?'':z+'…')+de(m.san))}$('#line').innerHTML=`<b>${esc(where)}</b> ${esc(o.join(' '))}`}}
@@ -119,6 +119,9 @@ async function wrongShow(m,ms,back){const a=ank;for(;;){B.set(m.after,{last:m});
 // FOLGE_BIS; was bis dahin fehlt, sagt die Folge selbst (Wl.FEST.offen). Ein Schritt je „Weiter“, der Satz des Schritts wird zum Anker
 // (BE.8), am Ende Ergebnis aus dem Material und „Deshalb war … ein Fehler.“. Ohne Schritte (Engine aus, Partie zu Ende) wie bisher.
 const FOLGE_MS=1000,FOLGE_BIS=12e3;
+// BE.13: höchstens eine Zeile „Ich rechne …“; sie verschwindet, sobald das Ergebnis da ist, und wird nie zum Anker (BE.8)
+let RECH=null;
+async function rechnend(f){if(!RECH?.isConnected){const a=ank;RECH=say('Ich rechne die Stellung durch …','stat');if(ank&&ank===RECH)ank=a}try{return await f()}finally{RECH?.remove?.();RECH=null}}
 // stark: liegt schon der erste Wert des Angreifers darunter, bricht die Folge nach dieser Stellung ab (schwach:true)
 function wlFolge(fen,stark=null){const t0=Date.now();let n=0,schwach=false;
  return Wl.folge(fen,async(f,{alle})=>{if(Date.now()-t0>FOLGE_BIS)throw Error('Zeit');const r=await analyse(f,{ms:FOLGE_MS,multi:alle?new Chess(f).moves().length:4});
@@ -134,7 +137,7 @@ async function folgeZeig(m,W,back,knopf,{vor=false,schluss}={}){const S=W.schrit
  if(!knopf)B.set(back.fen,{last:back.last})}
 // Falscher Zug m (Stellung davor: back): Folge rechnen und zeigen. stark: bis hierher gilt der Zug als „nicht schlecht“ (cp des
 // Angreifers). knopf: Schlussknopf, wo es keinen zweiten Versuch gibt (Kontrast, Sicher oder Falle); das Brett bleibt am Ende stehen.
-async function widerlegt(m,back,{stark=null,knopf=null,urteil=false}={}){if(urteil)return beurteilt(m,back,{knopf,anders:ANDERS});B.set(m.after,{last:m});B.flag(m.to);say('Ich rechne die Stellung durch …','stat');const W=await wlFolge(m.after,stark).catch(sonst(null));alive();
+async function widerlegt(m,back,{stark=null,knopf=null,urteil=false,vorab=null}={}){if(urteil)return beurteilt(m,back,{knopf,anders:ANDERS,vorab});B.set(m.after,{last:m});B.flag(m.to);const W=await rechnend(()=>wlFolge(m.after,stark).catch(sonst(null)));alive();
  const kurz=async()=>{if(!knopf)return wrongShow(m,[],back);await choose([[knopf,1,1]]);alive()};
  if(W?.schwach){say('Das ist nicht schlecht, aber es gibt etwas deutlich Stärkeres.');return kurz()}if(!W?.schritte.length)return kurz();
  return folgeZeig(m,W,back,knopf)}
@@ -152,13 +155,13 @@ function rechner(bis,c=new Map()){const t0=Date.now();
  return async(f,{alle})=>{const k=f+(alle?' alle':'');if(c.has(k))return c.get(k);if(Date.now()-t0>bis)throw Error('Zeit');
   const r=await analyse(f,{ms:FOLGE_MS,multi:alle?new Chess(f).moves().length:4});c.set(k,r);return r}}
 function urteilRechne(fen,m,c){return Wl.urteilKurz(fen,m.san,rechner(URTEIL_BIS,c)).catch(sonst(null))}
-async function urteilMehr(R){say('Ich rechne die Stellung durch …','stat');const U=await Wl.urteilMehr(R,rechner(URTEIL_BIS)).catch(sonst(null));alive();return U}
+async function urteilMehr(R){const U=await rechnend(()=>Wl.urteilMehr(R,rechner(URTEIL_BIS)).catch(sonst(null)));alive();return U}
 async function urteilWege(R,back){for(const [k,W] of [['Dein Weg:',R.wege.dein],['Der beste Weg:',R.wege.best]])if(W.schritte.length){ank=0;say(k,'stat',null);await folgeZeig(null,W,back,'Weiter',{vor:true,schluss:null})}
  if(back)B.set(back.fen,{last:back.last})}
 // „geht“ auf „Mehr“: Unterschied der beiden Wege, dann die Wege
 async function wegeZeig(R,back){const U=await urteilMehr(R);if(U?.unterschied){ank=0;say(de(U.unterschied.satz),'',null)}if(U?.wege)await urteilWege(U,back)}
-async function beurteilt(m,back,{knopf=null,anders=null}={}){B.set(m.after,{last:m});B.flag(m.to);say('Ich rechne die Stellung durch …','stat');const R=await urteilRechne(back.fen,m);alive();
- const t=R?.urteil?.t;if(!t){await widerlegt(m,back,{knopf});return null}
+async function beurteilt(m,back,{knopf=null,anders=null,vorab=null}={}){B.set(m.after,{last:m});B.flag(m.to);const R=await rechnend(()=>urteilRechne(back.fen,m));alive();
+ const t=R?.urteil?.t;if(!t){if(vorab)say(...vorab);await widerlegt(m,back,{knopf});return null}
  ank=0;say(de(anders?[R.urteil.satz,R.absicht?.satz,R.faustregel?.satz].filter(Boolean).join(' '):R.text),{genau:'good',geht:'',fehler:'trap'}[t],null);
  if(t=='fehler'){const U=await urteilMehr(R);if(U?.widerlegung?.schritte.length){await folgeZeig(m,U.widerlegung,back,knopf);return t}}
  else if(t=='geht'&&!anders){const k=await choose([['Mehr','m'],[knopf||'Weiter','w',1]]);alive();if(k!='m'){if(!knopf)B.set(back.fen,{last:back.last});return t}
@@ -178,12 +181,12 @@ async function partieZeig(fen,san,v=null){const pm=Wl.zug(fen,san);if(!pm)return
 // R.mehr: „Mehr“ wurde geöffnet (dann mit Folge und Widerlegungen). frueher: früher hier gespielter Zug (Fehlerkarte);
 // back: Stellung, auf der das Brett danach steht. Der alte gain()-Satz über den Zug der Engine statt des gespielten entfällt.
 const RICHTIG_BIS=15e3;
-async function richtigZeig(fen,m,{frueher=null,back=null,dann=null,urteil=true}={}){say('Ich rechne die Stellung durch …','stat');const c=new Map();
- let R=await Wl.begruendungKurz(fen,m.san,rechner(RICHTIG_BIS,c),{frueher}).catch(sonst(null));alive();
+async function richtigZeig(fen,m,{frueher=null,back=null,dann=null,urteil=true}={}){const c=new Map();
+ let R=await rechnend(()=>Wl.begruendungKurz(fen,m.san,rechner(RICHTIG_BIS,c),{frueher}).catch(sonst(null)));alive();
  const ok=R?.lage&&R.verlust<=Wl.K.GLEICH_GUT_CP;if(ok)say(de([R.lage.satz,R.satz,R.gleich?.satz].filter(Boolean).join(' ')),'good',null);dann?.();
  if(!ok&&R?.lage&&urteil){const U=await urteilRechne(fen,m,c);alive();if(U?.urteil?.t=='geht'){ank=0;say(de(U.text),'',null);const k=await choose([['Mehr','m'],['Weiter','w',1]]);alive();if(k=='m')await wegeZeig(U,back)}return null}
  if(!ok||R.stufe<2)return ok?R:null;const k=await choose([['Mehr','m'],['Weiter','w',1]]);alive();if(k!='m')return R;
- say('Ich rechne die Stellung durch …','stat');const M=await Wl.begruendungMehr(R,rechner(RICHTIG_BIS,c)).catch(sonst(null));alive();if(!M)return R;R={...M,mehr:true};
+ const M=await rechnend(()=>Wl.begruendungMehr(R,rechner(RICHTIG_BIS,c)).catch(sonst(null)));alive();if(!M)return R;R={...M,mehr:true};
  if(R.folge?.schritte.length)await folgeZeig(m,R.folge,back,'Weiter',{vor:true,schluss:null});
  for(const v of R.verlockend){ank=0;say(de(v.satz),'trap',null);if(v.widerlegung.schritte.length)await folgeZeig(Wl.zug(fen,v.uci),v.widerlegung,back,'Weiter',{schluss:v.fehler});else say(de(v.fehler),'',null)}
  if(back)B.set(back.fen,{last:back.last});return R}
@@ -196,7 +199,7 @@ async function puzzle(theme,fixed){const p=fixed||await pickPuzzle(theme);alive(
    acts([['Tipp',()=>{clean=false;tp++;if(!h&&T)say(`Motiv: ${THEME[T][0]}. ${THEME[T][1]}`);else if(h<2)B.hint(want.from);else B.arrows([[want.from,want.to]]);h++}],['Lösung',()=>{clean=false;bad++;B.arrows([[want.from,want.to]])}]]);
    const{m:a}=await input(side);alive();
    if(a.lan==want.lan||a.san.endsWith('#')){k1??={f,a,m};c.move(a.san);if(a.san.endsWith('#'))i=u.length;break}
-   clean=false;bad++;acts([]);say(`${de(a.san)}. Das ist es nicht.`);await beurteilt(a,{fen:f,last:m},{anders:ANDERS});alive()}
+   clean=false;bad++;acts([]);await beurteilt(a,{fen:f,last:m},{anders:ANDERS,vorab:[`${de(a.san)}. Das ist es nicht.`]});alive()}
   if(i+1<u.length){await pause(450);m=mv(c,u[i+1]);B.set(c.fen(),{last:m});tick()}}
  acts([]);ask('');const e=1/(1+10**((rt-S.r)/400)),K=S.hist.length<40?40:20,d=Math.round(K*((clean?1:0)-e));S.r+=d;S.hist.push([Date.now(),S.r]);S.seen.push(id);for(const t of themes)if(THEME[t]){const q=S.th[t]??=[0,0];q[1]++;if(clean)q[0]++}done('puz');
  say(`${clean?rnd(['Richtig!','Sauber gelöst!','Genau so!']):'Gelöst, aber mit Hilfe.'} ${T?`${THEME[T][0]}. ${THEME[T][1]}`:''}`,'good');say(`Aufgabe ${rt}, deine Taktikzahl ${S.r} (${d>=0?'+':''}${d})`,'stat',null);const sek=(performance.now()-t0)/1e3;if(prev?.t1!=null)say(`Wiedersehen: Letztes Mal ${Math.round(prev.tl??prev.t1)} s, jetzt ${Math.round(sek)} s.`,'stat',null);
@@ -717,9 +720,9 @@ async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
    const SPIELBAR=50,MATT=8500,s=new Chess(k.fen).move(k.soll),[a,b]=new Chess(m.after).isGameOver()?[[],[]]:await Promise.all([m.after,s.after].map(f=>analyse(f,{ms:300}).catch(sonst([]))));alive();
    const x=a[0],y=b[0],loss=x&&y?x.cp-y.cp:null;
    if(loss!=null&&loss<SPIELBAR){zeig=true;say(`${de(m.san)}. Spielbar${loss<=-30?', Stockfish wertet ihn sogar höher':''}. Das Repertoire nimmt hier: ${de(k.soll)}.`);if(W)say(de(W.warum),'',null);else if(E?.t)say(`${de(k.soll)}. ${E.t}`)}
-   else if(x){wl=true;say(`${de(m.san)} ist es nicht.${loss!=null&&Math.abs(x.cp)<MATT&&Math.abs(y.cp)<MATT?` Gegenüber dem Lektionszug kostet das etwa ${(loss/100).toFixed(1).replace('.',',')} Bauern.`:''}`,'trap',`${de(m.san)}. Das ist es nicht.`)}
+   else if(x)wl=[`${de(m.san)} ist es nicht.${loss!=null&&Math.abs(x.cp)<MATT&&Math.abs(y.cp)<MATT?` Gegenüber dem Lektionszug kostet das etwa ${(loss/100).toFixed(1).replace('.',',')} Bauern.`:''}`,'trap',`${de(m.san)}. Das ist es nicht.`]
    else say(`${de(m.san)} ist es nicht.`,'trap',`${de(m.san)}. Das ist es nicht.`)}
-  await (wl?widerlegt(m,{fen:k.fen,last},{urteil:true}):wrongShow(m,ms,{fen:k.fen,last}));alive();if(zeig){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]])}
+  await (wl?widerlegt(m,{fen:k.fen,last},{urteil:true,vorab:wl}):wrongShow(m,ms,{fen:k.fen,last}));alive();if(zeig){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]])}
   if(E?.idee&&!idee){idee=true;say(`Die Idee der Lektion: ${E.idee}`,'stat',null)}
   if(falsch>=2){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]]);say(`Gesucht war ${de(k.soll)}.`,'',`Gesucht war: ${de(k.soll)}.`)}}
  return{ok,tipp,fehl:falsch,sek,zug,...(schwer&&ok?{note:2}:{})}}
