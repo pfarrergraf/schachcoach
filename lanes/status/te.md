@@ -239,8 +239,17 @@ TE.1 bis TE.7 fertig (7 von 7). Mit dieser Runde: Prüfung als Ablauf, Form D �
   `w`-Text ohne Engine, Engine aus. Die `zugKarte`-Tests reichen jetzt `analyse`, `gain`, `sonst` per
   `new Function` herein. Cache `sc-39`. Suite 429/0, check.mjs in Ordnung.
 
+## B4 (60c1c29): Kompetenzen ohne Daten einzeilig
+
+- `kompetenzHtml` (meine.js): Hat eine Kompetenz in keinem Kanal eine Messung (keine erste Begegnung, keine Prüfung,
+  keine ausgewertete Partie mit eigenen Zügen), steht sie als eine Zeile `<div class="kp ko">` mit Name und „noch keine
+  Daten“; für Rechnen dazu „(Partie: erst in Stufe 2 messbar)“. Sobald ein Kanal Daten hat, erscheinen alle drei wie
+  bisher. Reihenfolge der Kompetenzen bleibt. CSS `.kp.ko` (Flex, Text rechts) in style.css.
+- Test B4: leerer Stand zehn Zeilen ohne Kanäle; eine Begegnung bzw. eine Prüfung schaltet die Kanäle der einen
+  Kompetenz frei. Cache `sc-40`. Suite 434/0, check.mjs in Ordnung.
+
 ## Nächster Schritt
 
-TE.1 bis TE.9, te-q2, B1 bis B3 erledigt. Als Nächstes B4, B5, B6 aus der Antwort te-browser (28.12. 09:56), je eine
+TE.1 bis TE.9, te-q2, B1 bis B4 erledigt. Als Nächstes B5, dann B6 aus der Antwort te-browser (28.12. 09:56), je eine
 Scheibe mit Test. TE.10 erst, wenn warum.json auf main liegt; bleibt es als einziger Punkt offen, done setzen und
 TE.10 unter waits_on. Wiring `tools/meine.py`, `kette.js`, `baum.js` bleibt beim Integrator.
