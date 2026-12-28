@@ -306,24 +306,27 @@ darauf angepasst; `app.js` blieb unverändert.
 - Test BE.16 (rzLauf, RICHTIG.pflicht): ohne „Mehr“ keine Rechnung und kein zweiter Absatz; mit „Mehr“ Absatz, Verlockendes auf dem
   zweiten „Mehr“; Engine aus und Rf6 mit Ausweichzeile. Gegenprobe auf 701ab7a rot. Gate grün (578 Tests, check in Ordnung).
 
-## BE.19 Rangliste, Gesamtlage, Pointe, Eigene Idee (abd81c7)
+## BE.19 Rangliste, Gesamtlage, Pointe, Eigene Idee (abd81c7, 31f0298)
 
 - **Rangliste und Gesamtlage** (`rangZeig`): auf „Mehr“ nach einem richtigen Zug (`richtigZeig`, jetzt immer mit „Mehr“, wenn
   es einen Absatz gibt, auch bei Stufe 1) und bei „geht“ (`wegeZeig`), aus `R.w` ohne Rechnung, stumm (Zahlen). Nie mit
   `anders` (Aufgabe offen): sie nennen den besten Zug.
-- **Pointe** (`pointenLauf`, `pointeZeig`): `Wl.pointen` einer *fertigen* Folge im Hintergrund mit eigener Zeitgrenze
-  (`RICHTIG_BIS`) und dem Speicher der Karte; `folgeZeig` wartet nur am Schritt des Lernenden darauf, hält vor dem Zug an, sagt
-  den Pointensatz, „Widerlegung zeigen“ spielt die Widerlegung (Knopf „Zurück zur Folge“), dann zurück auf die Stellung. Für
-  Folge des einzigen Zugs, Widerlegungen verlockender Züge, besten Weg und Partiezug. **Nicht** in der Widerlegung nach einem
-  falschen Zug (`stueckweise`, Zug um Zug): dort gäbe es die Pointe nur mit Wartezeit (bis zu acht Rechnungen für ihre
-  Widerlegung). Abgebrochene Folgen bekommen keine Pointe.
+- **Pointe** (`pointeBei`, `pointeZeig`): `folgeZeig(…,{pointe:c})` prüft an jedem Schritt des Lernenden einer fertigen Folge mit
+  `Wl.pointen` (auf die Folge bis zu diesem Schritt), ob ein naheliegender Zug falsch ist. Gerechnet wird höchstens diese eine
+  Stellung mit allen Zügen (in Widerlegungen liegt sie schon im Speicher `c`, weil `folge` die Stellungen des Verteidigers so
+  rechnet); alles andere nur aus dem Speicher, sonst leer. Die Widerlegung des verlockenden Zugs kommt erst auf „Widerlegung
+  zeigen“, Zug um Zug (`stueckweise`), Knopf „Zurück zur Folge“, dann zurück auf die Stellung. Für Folge des einzigen Zugs,
+  Widerlegungen verlockender Züge, besten Weg, Partiezug und die Widerlegung nach „Eigene Idee prüfen“. Nicht in der Widerlegung
+  eines Versuchs, solange die Aufgabe offen ist (die Pointe könnte die Lösung nennen: bei …Td6 hieße sie „nicht Sxe3“).
+  Erste Fassung (abd81c7) rechnete alle Pointen samt Widerlegungen vorab und wartete am Schritt darauf: verworfen.
 - **Eigene Idee prüfen** (`mitIdee`, `ideeZeig`): ersetzt den Schlussknopf nach Taktik (`tactics`, Training), Fehlerkarte
-  (Training, „Eigene Fehler“, nach der Partie gegen den Coach und der Ernstpartie) und Zugkarte. Karten geben `idee:{fen,last}` zurück. Beurteilt ohne
-  `anders`, mit Platz in der Rangliste (`rang`), Schlussknopf „Weiter“, danach wieder die Knöpfe der Karte. Zählt nicht.
-  Nicht im Kur-Schritt `fehler` aus `tue()` (der läuft als `plan`-Schritt ohne Kartenergebnis).
+  (Training, Kur über `tue`, „Eigene Fehler“, nach der Partie gegen den Coach und der Ernstpartie) und Zugkarte. Karten geben
+  `idee:{fen,last}` zurück. Beurteilt ohne `anders`, mit Platz in der Rangliste (`rang`), Schlussknopf „Weiter“, danach wieder
+  die Knöpfe der Karte. Zählt nicht.
 - Tests mit der Planstellung (`tests/widerlegung-rang.mjs`): Sxe3 einziger Zug, Gesamtlage „deutlich schlechter (-3,4)“,
-  Pointen bei Txd8 (gegen Sxf1, Widerlegung Sc6 …) und f5; Idee …Td6: „Td6 ist ein Fehler.“, Platz 6 von 21, Folge mit „Td1
-  fesselt den Springer auf d5 an den Turm“. Sxf1 kostet Stellung, kein Material: ohne „Deshalb wäre …“ wie jede Folge ohne Gewinn.
+  Pointen bei Txd8 (gegen Sxf1, höchstens eine Rechnung bis dahin, Widerlegung Sc6 … auf Wunsch) und f5; Idee …Td6: „Td6 ist ein
+  Fehler.“, Platz 6 von 21, Folge mit „Td1 fesselt den Springer auf d5 an den Turm“, Pointe Tc8 statt Sxe3, keine Stellung
+  doppelt gerechnet. Sxf1 kostet Stellung, kein Material: ohne „Deshalb wäre …“ wie jede Folge ohne Gewinn.
 - Im Browser nicht geprüft.
 
 ## Nächster Schritt

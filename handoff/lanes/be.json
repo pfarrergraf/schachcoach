@@ -1,6 +1,6 @@
 {
   "lane": "be",
-  "ready": "abd81c7",
+  "ready": "31f0298",
   "done": false,
   "waits_on": [
     "FR (Spur fr): docs/faustregeln.md mit den Aufrufen (FR.4) für BE.17",
@@ -11,14 +11,13 @@
     "tools/stimme.mjs und saetze.js (Integrator, angekündigt): Vertonung der festen Sätze aus WL.5 (FEST.urt*, abs*, faust*, besser, unterschied, u*, partie) und aus BE.11 in app.js ('Gesucht ist hier aber ein anderer Zug.', 'Dein Weg:', 'Der beste Weg:', seit BE.14 CHANCE 'Der Zug verliert nichts sofort, lässt aber die Chance der Stellung aus.'); bis dahin stumm (say(…,null)). Seit BE.12 sagt die App den Unterschied der Wege (FEST.unterschied) als eigenen Satz nach „Mehr“; seit BE.16 in app.js LEKTION_PLAN 'Stockfish sieht hier einen anderen Zug vorn; die Lektion folgt ihrem Plan.'.",
     "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen.",
     "widerlegung.js (Spur wl, ~3 Zeilen, optional): urteilKurz unterscheidet verpasste Chance und Widerlegung nicht (lageVon ohne e, lage.t nie 'chance'). Vorschlag: ergebnis der Zeile des gespielten Zugs ab m.after (vorschau(m.after, ich.pv.slice(1), FOLGE_MAX)) als R.gegner liefern und den Satz als FEST.chanceVerpasst; app.js (BE.14, verpasst()) rechnet das bis dahin selbst.",
-    "tools/stimme.mjs und saetze.js (Integrator): neue feste Sätze aus BE.19 in app.js, bis dahin stumm: IDEE_ZUG 'Zieh deine Idee aufs Brett.'; Knöpfe 'Eigene Idee prüfen', 'Widerlegung zeigen', 'Zurück zur Folge' (nur Text).",
-    "widerlegung.js (Spur wl, optional): Pointe in zwei Stufen (Satz sofort aus den Werten der Stellung, Widerlegung erst auf Abruf), damit die App sie auch in der Zug-um-Zug-Widerlegung nach einem falschen Zug (stueckweise) ohne Wartezeit zeigen kann; heute rechnet pointen die Widerlegung jeder Pointe sofort mit (bis zu acht Aufrufe)."
+    "tools/stimme.mjs und saetze.js (Integrator): neue feste Sätze aus BE.19 in app.js, bis dahin stumm: IDEE_ZUG 'Zieh deine Idee aufs Brett.'; Knöpfe 'Eigene Idee prüfen', 'Widerlegung zeigen', 'Zurück zur Folge' (nur Text)."
   ],
   "questions": [],
-  "next": "BE.19 ist erledigt (abd81c7). Prüfen, ob docs/faustregeln.md (FR.4) auf main liegt (dann BE.17), ob handoff/answers/be.md die Clips meldet (dann BE.18) oder WL.8 in TASKS.md abgehakt ist (dann BE.20); sonst nichts zu tun.",
+  "next": "BE.19 ist erledigt (31f0298). Prüfen, ob docs/faustregeln.md (FR.4) auf main liegt (dann BE.17), ob handoff/answers/be.md die Clips meldet (dann BE.18) oder WL.8 in TASKS.md abgehakt ist (dann BE.20); sonst nichts zu tun.",
   "round": {
-    "turns": 45,
-    "minutes": 40,
+    "turns": 70,
+    "minutes": 60,
     "account": "c3"
   }
 }
