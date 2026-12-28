@@ -1,7 +1,7 @@
 {
   "lane": "be",
-  "ready": "e3cf13d",
-  "ready_base": "5d339cf",
+  "ready": "c8af106",
+  "ready_base": "e3cf13d",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -9,10 +9,10 @@
     "partien.js (Integrator, optional): ein Getter partie(id) (1 Zeile, IndexedDB get auf Store g) wäre schlanker als Pa.alle(X.F) in bfNaechste (app.js); BE.2 läuft auch ohne."
   ],
   "questions": [],
-  "next": "BE.4: Nachbesprechung eigener Londoner Partien. In app.js liefert begl() den Begleiter G (nur Weiß). Für eigene beendete Partien mit Weiß (Pa.alle(X.F), Zugfolge aus der Partie) Bg.nachbesprechung(G, sans, {modus:'nachbesprechung'}) aufrufen (vorher Bg.darf('nachbesprechung')): Abzweig (abzweig: ply, gespielt, ueblich), eigener Zug (eigen: gespielt gegen soll) und „Du spielst hier meist …“ auf dem Gerät aus den eigenen Partien zählen (reine Funktion in lernen.js, z. B. Häufigkeit des eigenen Zugs je EPD über alle eigenen Partien). Einstieg suchen, wo eigene Partien gezeigt werden (grep 'Aus deinen Partien' in app.js). Test in tests/be.test.mjs nur mit erfundenen Partien.",
+  "next": "BE.5: Feste Sätze in saetze.js. Die Sammlung steht im Statusbericht unter „Nachvertonen“ (BE.1 bis BE.4, bisher stumm mit say(t,cls,null)). Erst saetze.js und tests/voice.test.mjs lesen: wie satz(id) und Clips zusammenhängen. Feste Sätze (ohne Zug/Zahl) als Einträge in saetze.js aufnehmen und in app.js über satz('…') nutzen, Sätze mit Zug/Zahl bleiben stumm. sw.js: nur Dateien eintragen, die es auf main gibt (git ls-tree main). Liste zum Nachvertonen im Statusbericht pflegen, kein Nachvertonen. Danach BE.6 (Test: Blickschule zählt im Übungskanal von drohung und sicherheit), BE.7 (tools/meine.py messung), BE.8 (Erklärung nach Zugfrage im Bild).",
   "round": {
-    "turns": 45,
-    "minutes": 50,
+    "turns": 40,
+    "minutes": 45,
     "account": "c3"
   }
 }
