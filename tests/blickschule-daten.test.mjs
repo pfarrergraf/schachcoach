@@ -42,4 +42,5 @@ test('getrennt von puzzles.json, kontrast.json und pruef.json',()=>{
    if(id)assert.ok(!txt.includes('"'+id+'"'),a.id+' Aufgabe aus '+f);if(a.partie)assert.ok(!txt.includes(a.partie),a.id+' Partie aus '+f);
    for(const x of [a.fen,veraendert(a.fen,a.zug).fen])assert.ok(!txt.includes(K4(x)),a.id+' Stellung aus '+f)}}});
 
-test('jede Aufgabe lässt sich aufbauen',()=>{for(const a of A){const x=aufgabe(a,W[a.id]);assert.equal(x.k,a.k);assert.ok(x.schritte[1].zug.san)}});
+test('jede Aufgabe lässt sich aufbauen; Schritt 2 passt zur Klasse',()=>{for(const a of A){const x=aufgabe(a,W[a.id]);assert.equal(x.k,a.k);assert.ok(x.schritte[1].zug.san);
+ assert.equal(x.schritte[2].droht,a.k=='drohung',a.id+' Schritt 2');if(a.k=='chance')assert.ok(x.schritte[3].chance,a.id+' Schritt 3')}});

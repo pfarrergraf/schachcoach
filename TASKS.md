@@ -270,7 +270,7 @@ Statusbericht schreiben, nicht warten.
 BS.1 bis BS.5 aus PLAN.md, Abschnitt 13.3; Zufall in Tests nur mit festem Startwert.
 
 - [x] BS.1 `blickschule.js`: die vier Schritte einer Aufgabe mit erwarteten Antworten und Wertung, Test an 30 von Hand geprüften Stellungen
-- [ ] BS.2 `tools/blickschule.mjs`: `blickschule.json` mit 90 Stellungen, 30 je Klasse, jede mit letztem Gegnerzug, jede Bedingung mit Tiefe 20 belegt, Klassen ausgeglichen, getrennt von `puzzles.json`, `kontrast.json`, `pruef.json`
+- [x] BS.2 `tools/blickschule.mjs`: `blickschule.json` mit 90 Stellungen, 30 je Klasse, jede mit letztem Gegnerzug, jede Bedingung mit Tiefe 20 belegt, Klassen ausgeglichen, getrennt von `puzzles.json`, `kontrast.json`, `pruef.json`
 - [ ] BS.3 Zwölf Folgen zum Zuschauen, vier je Klasse, mit Pfeilen; jeder Satz aus Bausteinen und gegen das Brett geprüft
 - [ ] BS.4 Stufen 1 bis 3, Regel für das Bestehen, Zuordnung zu den Kompetenzen; Simulation von vier Lernertypen
 - [ ] BS.5 `docs/blickschule.md`: Formate, Regeln, Konstanten mit Begründung, Aufrufe für den Einbau, Liste der festen Sätze

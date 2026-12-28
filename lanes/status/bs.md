@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `bs`
 
 ## Fortschritt
 
-BS.1 fertig (1 von 5). BS.2 als Pilot geliefert (20 je Klasse), nicht abgehakt: wartet auf die Entscheidung bs-q1.
+BS.1 und BS.2 fertig (2 von 5). BS.2 mit 30 je Klasse, nach Bändern ausgeglichen, nach der Entscheidung zu bs-q1.
 
 ## BS.1: `blickschule.js`
 
@@ -24,7 +24,7 @@ BS.1 fertig (1 von 5). BS.2 als Pilot geliefert (20 je Klasse), nicht abgehakt: 
   Umwandlung und Unterverwandlung, Rochade kurz und lang, Schach, Schlagzug, ruhiger Zug. Vier meiner Handwerte
   waren falsch (Lb5+ übersehen, Lb2 deckt g7 weiter, Lf1 sieht a6); korrigiert nach Nachprüfen am Brett.
 
-## BS.2: `tools/blickschule.mjs` (Pilot)
+## BS.2: `tools/blickschule.mjs`
 
 - Aufruf: `STOCKFISH=$HOME/.local/bin/stockfish BS_GRUPPE=5000 node tools/blickschule.mjs` (rund 15 min ohne
   Zwischenspeicher, 80 s mit). Zwischenspeicher `/tmp/schachcoach-bs/cache.jsonl`, Bericht `/tmp/schachcoach-bs/bericht.json`.
@@ -43,18 +43,23 @@ BS.1 fertig (1 von 5). BS.2 als Pilot geliefert (20 je Klasse), nicht abgehakt: 
 - `tests/blickschule-daten.test.mjs` liest nur die beiden Dateien: Anzahl (30, als Pilot 20 bis 30 mit Befund),
   Klasse aus den Werten, `t >= 20`, `z` deckt jeden legalen Zug, Widerlegung je Fehlerzug, Ausgleich, Trennung.
 
-### Befund: Die Klasse `chance` gibt es nach 13.1 fast nur im Endspiel
+### Klasse `chance` nach bs-q1 (PLAN.md 13.1 berichtigt)
 
-Bestätigt mit Tiefe 20 (Band 1/2/3 = ab 25 / 15–24 / bis 14 Steine): drohung 79/60/20, chance **0/0/61**,
-ruhig 60/11/29. Grund: `fz` = beste Bewertung minus Bewertung nach Passen. Der zweitbeste Zug ist fast immer
-mindestens so gut wie Passen, also ist `fz` mindestens „bester minus zweitbester Zug“. `chance` verlangt, dass der
-beste Zug 200 cp vor dem zweitbesten liegt, und zugleich `fz < 80`; das geht nur, wenn Passen 120 cp besser ist als
-jeder andere Zug, also bei Zugzwang. Im Vorfilter hatten von 93 425
-Kandidaten nur 315 die Klasse chance. Die verpasste eigene Chance zählt so als Drohung des Gegners.
-Folge: Ausgeglichen nach Bändern geht nur fast ohne Band 1 und 2. Geliefert ist deshalb der Pilot: 20 je Klasse,
-je Klasse 18 oder 20 Stellungen mit wenigen Steinen; Abstand Schlagzug 10, Schach 10, Bänder 10/0/10 Punkte.
-Dazu enthält chance Stellungen, in denen der Lernende verloren steht und der beste Zug nur Schlimmeres verhindert
-(Ka7 bei −506, Freizug −503). Frage bs-q1 schlägt vor, den Freizug für chance gegen den zweitbesten Zug zu messen.
+Vorher maß der Freizug gegen den besten Zug; die verpasste Chance zählte so als Drohung, chance gab es fast nur im
+Endspiel (Band 1/2/3 = 0/0/61). Jetzt in `klasse()`: bester Zug mindestens `CHANCE_ABSTAND` (200) vor dem
+zweitbesten und Schach, Schlagzug oder stille Drohung; es droht nichts, wenn `fz − (e0 − e1) < RUHIG_FREI` (80);
+zweitbester Zug über `−CHANCE_ZWEIT` (neu, 150). Zwei Folgen, die aus „es droht nichts“ kommen:
+- chance wird **vor** drohung geprüft. Sonst fiele jede chance mit `fz ≥ 200` und offener Stellung in drohung,
+  obwohl der Freizug dort nur die verpasste Chance misst. Steht der zweitbeste Zug bei −150 oder tiefer, bleibt es
+  drohung (ohne den besten Zug verloren); die Grenzen prüft der Klassentest.
+- Schritt 2 in `aufgabe()`: für Klasse chance droht nichts (Grenze `Infinity`), sonst stünde dort bei `fz ≥ 150`
+  eine Drohung. Der Datentest prüft je Aufgabe: Schritt 2 droht genau bei drohung, chance hat eine Chance in Schritt 3.
+
+Lauf vom 28.12. (`lauf9.log`, 580 s mit Zwischenspeicher): Vorfilter ruhig 8360, chance 4209, drohung 3585 von
+93 241 Kandidaten (9391 ausgeschlossene Partien). Bestätigt mit Tiefe 20 je Band 1/2/3: drohung 80/60/23,
+chance 70/79/80, ruhig 60/11/29. Auswahl je Klasse 6/10/14 nach Bändern, drei Runden (6 ersetzt).
+Abstand zwischen den Klassen: Schlagzug 6,7, Schach 10, Bänder 0/0/0 Punkte; kein Pilot. Arten der Chance:
+9 Schlagzug, 11 Schach, 10 stille Drohung. Knapp ist ruhig in Band 2 (11 bestätigt).
 
 ### Restrisiko Trennung von PW
 
@@ -64,17 +69,15 @@ Partien und Stellungen ausschließen, sonst schlägt der Trennungstest von BS an
 
 ## Prüfung
 
-`node --test tests/*.test.mjs`: 349 bestanden. `node tools/check.mjs`: in Ordnung (16 Hinweise aus Lektionen, schon auf
+`node --test tests/*.test.mjs`: 402 bestanden. `node tools/check.mjs`: in Ordnung (16 Hinweise aus Lektionen, schon auf
 `main`).
 
 ## Befunde
 
-- `kontrast.json` und `pruef.json` gibt es auf `main` noch nicht (Spur PW). BS.2 schließt sie aus, wenn vorhanden,
-  und der Trennungstest prüft sie nur, wenn die Dateien da sind.
+- BS.2 schließt `kontrast.json` und `pruef.json` aus, wenn vorhanden; der Trennungstest prüft sie nur dann.
 
 ## Nächster Schritt
 
-BS.4 (Stufen 1 bis 3, Regel für das Bestehen, Zuordnung zu den Kompetenzen, Simulation von vier Lernertypen): braucht
-nur Klassen und Anzahlen aus `blickschule.json` und übersteht das Neuerzeugen. BS.3 erst nach bs-q1, weil die
-Folgen an konkreten Stellungen hängen und chance dann neu gewählt wird. Nach der Antwort auf bs-q1: `klasse()`
-anpassen, `tools/blickschule.mjs` neu laufen lassen (Zwischenspeicher bleibt), BS.2 mit 30 je Klasse abhaken.
+BS.3: zwölf Folgen zum Zuschauen, vier je Klasse, mit Pfeilen; jeder Satz aus festen Bausteinen im Modul, gegen das
+Brett geprüft (Test). Stellungen aus `blickschule.json` (über `id`, bleibt beim Neuerzeugen gleich). Danach BS.4
+(Stufen, Bestehen, Kompetenzen, vier Lernertypen) und BS.5 (`docs/blickschule.md`).

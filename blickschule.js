@@ -17,8 +17,9 @@ export const K={
  TIEFE:20,            // Stockfish-Tiefe für jede Bedingung der Klassen
  DROHUNG_FREI:200,    // Klasse drohung: der Freizug kostet mindestens so viel
  DROHUNG_ABSTAND:150, // Klasse drohung: bester Zug mindestens so viel besser als der drittbeste
- RUHIG_FREI:80,       // Klassen chance und ruhig: der Freizug kostet weniger
+ RUHIG_FREI:80,       // Klasse ruhig: der Freizug kostet weniger; Klasse chance: Passen ist weniger schlechter als der zweitbeste Zug
  CHANCE_ABSTAND:200,  // Klasse chance: bester Zug mindestens so viel besser als der zweitbeste
+ CHANCE_ZWEIT:150,    // Klasse chance: der zweitbeste Zug steht über minus so viel (ohne die Chance nicht verloren; sonst ist es drohung)
  RUHIG_BAND:50,       // Klasse ruhig: die drei besten Züge liegen innerhalb davon
  OFFEN_CP:150,        // Klassen drohung und ruhig: bei bestem Spiel zwischen -150 und +150
  DROHT_CP:150,        // Schritt 2 außerhalb der Klassen (eigene Partien): ab diesen Kosten des Freizugs droht etwas
@@ -84,7 +85,8 @@ export function veraendert(fen,san){const c=new Chess(fen),er=c.turn(),ich=ander
   mir_offen:sort(mir_offen),felder,auch:sort([...deckt_nicht,...ungedeckt,...mir_offen].filter(s=>!felder.includes(s)))}}
 
 // Schritt 2: was er spielt, wenn ich nichts tue. Steht der Lernende im Schach, droht das Schlagen des Königs.
-// grenze: Kosten des Freizugs, ab denen etwas droht (Klassen-Aufgaben: zwischen RUHIG_FREI und DROHUNG_FREI ist nichts)
+// grenze: Kosten des Freizugs, ab denen etwas droht (drohung und ruhig: zwischen RUHIG_FREI und DROHUNG_FREI ist nichts).
+// Klasse chance: der Freizug enthält die verpasste Chance, dort droht nichts (aufgabe() gibt grenze Infinity).
 export function droht(fen,wert,grenze=K.DROHT_CP){const c=new Chess(fen);
  if(c.isCheck()){const k=c.findPiece({type:'k',color:c.turn()})[0];return{droht:true,schach:true,kosten:null,zuege:c.attackers(k,anders(c.turn())).map(a=>a+k)}}
  const d=wert.fz>=grenze;return{droht:d,schach:false,kosten:wert.fz,zuege:d?wert.dz:[]}}
@@ -106,11 +108,13 @@ export function kontrolle(fen,wert,m){const x=zug(fen,m);if(!x)return null;const
  return{san:x.san,uci:u,verlust,fehler,antwort:A[0]||null,antworten:A}}
 
 // Klasse aus den Werten (Bedingungen aus Abschnitt 13.1); null, wenn keine passt. Für Werkzeug und Test.
-// Für Klassen-Aufgaben trennt jede Grenze zwischen RUHIG_FREI und DROHUNG_FREI gleich; Schritt 2 nimmt DROHT_CP.
+// Für drohung und ruhig trennt jede Grenze zwischen RUHIG_FREI und DROHUNG_FREI gleich; Schritt 2 nimmt DROHT_CP.
+// chance zuerst: Passen kostet gegen den zweitbesten Zug gemessen (fz - (e0 - e1)) weniger als RUHIG_FREI. Gegen den
+// besten gemessen zählte die verpasste Chance selbst als Drohung; eine solche Stellung ist darum nie drohung.
 export function klasse(fen,wert){const r=rang(wert).map(x=>x[1][0]),e=i=>r[i]??-1e4,offen=Math.abs(e(0))<=K.OFFEN_CP;
  if(new Chess(fen).isCheck())return r.length>=3&&e(0)-e(2)>=K.DROHUNG_ABSTAND&&offen?'drohung':null;
+ if(r.length>=2&&kann(fen,wert).chance&&wert.fz-(e(0)-e(1))<K.RUHIG_FREI&&e(1)>-K.CHANCE_ZWEIT)return'chance';
  if(wert.fz>=K.DROHUNG_FREI&&e(0)-e(2)>=K.DROHUNG_ABSTAND&&offen)return'drohung';
- if(wert.fz<K.RUHIG_FREI&&kann(fen,wert).chance)return'chance';
  if(wert.fz<K.RUHIG_FREI&&r.length>=3&&e(0)-e(2)<=K.RUHIG_BAND&&offen)return'ruhig';
  return null}
 
@@ -127,7 +131,7 @@ export function ausgleich(liste){const an={},ab={},keys=['schlag','schach','b1',
 
 // Eine Aufgabe mit allen erwarteten Antworten (Schritt 4 hängt am gewählten Zug: kontrolle, werte(A,4,…)).
 export function aufgabe(a,wert){const s1=veraendert(a.fen,a.zug),f=s1.fen;
- return{id:a.id,k:a.k||null,vor:a.fen,fen:f,ich:new Chess(f).turn(),wert,schritte:{1:s1,2:droht(f,wert),3:kann(f,wert)}}}
+ return{id:a.id,k:a.k||null,vor:a.fen,fen:f,ich:new Chess(f).turn(),wert,schritte:{1:s1,2:droht(f,wert,a.k=='chance'?Infinity:K.DROHT_CP),3:kann(f,wert)}}}
 
 // Zug als UCI; ein UCI-Text bleibt, wie er ist (auch das Schlagen des Königs, das chess.js nicht zieht)
 const alsUci=(fen,m)=>typeof m=='string'&&UCI.test(m)?m:uci(zug(fen,m));

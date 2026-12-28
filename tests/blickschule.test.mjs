@@ -147,7 +147,16 @@ test('Klassen aus den Werten nach Abschnitt 13.1',()=>{
  assert.equal(klasse(f,{fz:80,z:z(30,0,-20)}),null);
  assert.equal(klasse(f,{fz:79,z:z(200,30,-20)}),null);     // nicht offen; keine Chance (Abstand 170, a3 ist still)
  const g=veraendert(F[8].fen,F[8].zug).fen;assert.equal(klasse(g,{fz:50,z:{c3e4:[400,'d7d5'],f3e5:[200,'d8e7'],a2a3:[0,'a7a6']}}),'chance');
- assert.equal(klasse(g,{fz:50,z:{c3e4:[400,'d7d5'],f3e5:[201,'d8e7'],a2a3:[0,'a7a6']}}),null)});
+ assert.equal(klasse(g,{fz:50,z:{c3e4:[400,'d7d5'],f3e5:[201,'d8e7'],a2a3:[0,'a7a6']}}),null);
+ // chance: Passen gegen den zweitbesten Zug gemessen (Freizug minus Abstand) unter 80, zweitbester Zug über -150
+ const c=(fz,e0,e1)=>klasse(g,{fz,z:{c3e4:[e0,'d7d5'],f3e5:[e1,'d8e7'],a2a3:[e1-200,'a7a6']}});
+ assert.equal(c(479,400,0),'chance');assert.equal(c(480,400,0),null);        // nicht offen, also auch nicht drohung
+ assert.equal(c(300,100,-140),'chance');                       // Freizug 300 kostet (wäre drohung), droht aber nur 60
+ assert.equal(c(250,100,-149),'chance');assert.equal(c(250,100,-150),'drohung');   // ohne die Chance verloren: Drohung
+ assert.equal(c(328,100,-149),'chance');assert.equal(c(329,100,-149),'drohung');   // gegen den zweitbesten 79 bzw. 80
+ const C=(fz,e1)=>aufgabe({...F[8],k:'chance'},{fz,dz:['d7d5'],e:400,z:{c3e4:[400,'d7d5'],f3e5:[e1,'d8e7'],a2a3:[e1-200,'a7a6']}}).schritte[2];
+ assert.equal(C(450,0).droht,false);assert.deepEqual(C(450,0).zuege,[]);   // Schritt 2 der Klasse chance: es droht nichts
+ assert.equal(aufgabe({...F[8],k:'drohung'},{fz:450,dz:['d7d5'],e:400,z:{c3e4:[400,'d7d5']}}).schritte[2].droht,true)});
 
 test('Züge in SAN, UCI und als Objekt; Freizug-Stellung; Konstanten',()=>{
  const f=F[0].fen;assert.equal(zug(f,'d5').san,'d5');assert.equal(zug(f,'d7d5').san,'d5');assert.equal(zug(f,{from:'d7',to:'d5'}).san,'d5');
