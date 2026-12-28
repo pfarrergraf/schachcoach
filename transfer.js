@@ -20,7 +20,7 @@ export const R={
 export const FORMEN=[
  {id:'A',name:'Original',inhalt:'In der eigenen Stellung den besseren Zug finden',quelle:'fehler'},
  {id:'B',name:'Bestrafe den Zug',inhalt:'Die Stellung nach dem eigenen Fehlzug aus Sicht des Gegners: finde die Widerlegung',quelle:'stockfish'},
- {id:'C',name:'Neu',inhalt:'Unbekannte Stellungen: Ist dieser Zug sicher?',quelle:'sicher'},
+ {id:'C',name:'Neue Stellungen',inhalt:'Unbekannte Stellungen: Ist dieser Zug sicher?',quelle:'sicher'},
  {id:'D',name:'Kontrast',inhalt:'Dieselbe Stellung einmal mit einem sicheren und einmal mit einem fehlerhaften Zug',quelle:'kontrast'},
  {id:'E',name:'Ernstfall',inhalt:'Die Stellung gegen den Coach ausspielen',quelle:'coach'}];
 // Anteile in Prozent der Kurzeit. `wechsel`: Prüfung sitzt, Partie zieht nicht nach – mehr B und E statt weiterer Paare.
@@ -146,7 +146,7 @@ function verteile(formen,sek){let l=[...formen];
 export function empfehlung(modell,minuten,{daten={},jetzt=Date.now()}={}){const m=ladeModell(modell),fokus=rang(stand(m,daten,{jetzt}),m).fokus;
  const kurSek=Math.floor((minuten||0)*60*EMPF.ANTEIL);if(!fokus.length||kurSek<EMPF.MIN_SEK)return[];
  const je=Math.floor(kurSek/fokus.length),o=[];
- for(const komp of fokus){const k=kur(m,komp),name=KOMPETENZEN.find(x=>x.id==komp).name;let rest=je;
+ for(const komp of fokus){const k=kur(m,komp),name=KOMPETENZEN.find(x=>x.id==komp).kurz;let rest=je;
   if(k.regel&&rest>=EMPF.REGEL_SEK){o.push({id:`k|${komp}|regel`,t:'Regel für die nächsten Partien',d:k.regel.text,x:['regel',k.regel.id],sek:EMPF.REGEL_SEK,komp,form:'regel',status:k.status});rest-=EMPF.REGEL_SEK}
   for(const {f,sek} of verteile(k.formen,rest))o.push({id:`k|${komp}|${f.id}`,t:`${name}: ${f.name}`,d:f.inhalt,x:[AKTION[f.id],komp],sek,komp,form:f.id,status:k.status})}
  return o}

@@ -224,7 +224,7 @@ test('B5: ohne Partie seit Kurbeginn kein leeres Diagramm, Ausgangslinie beschri
 test('TE.6: Einbau auf Fortschritt, Offline',()=>{const a=datei('app.js'),sw=datei('sw.js');
  assert.match(a,/const kpd=\(\)=>KPD\.d&&mitProfil\(KPD\.d,Pr\.profil\(\)\);/,'Profil vom PC hat Vorrang, auch für Heute');
  assert.match(a,/\+kurVerlaufHtml\(kurVerlauf\(kmod\(\),d,\{minuten:\(von,bis\)=>LZ\?Ln\.minutenJeKompetenz\(LZ,\{von,bis\}\):\{\}\}\)\)/);
- assert.match(sw,/const C='sc-41'/)});
+ assert.match(sw,/const C='sc-42'/)});
 
 test('TE.6: Profil vom PC hat Vorrang je Partie, jüngere Browser-Partien kommen dazu',()=>{const {mitProfil}=M6;
  const browser={partien:[{id:'a',sp:'blitz',at:1,n:9,zn:30},{id:'neu',sp:'blitz',at:T6-DAY,n:1,zn:40}],fehler:[{id:'a',art:'einsteller'},{id:'neu',art:'drohung'}]};
@@ -253,7 +253,7 @@ test('TE.4: Selbstauskunft überstimmt die Hypothese, „weiß nicht“ speicher
  for(const x of SELBST)if(x.id)assert.ok(URSACHEN.some(u=>u.id==x.id),x.id)});
 test('TE.4: feste Sätze für Regeln, Formen, Schritttitel, Ursachen und die Frage, keine persönlichen Gründe',()=>{const o=new Set(SZ.alle());
  for(const r of Object.values(REGELN))assert.ok(o.has(r.text),r.id);for(const u of URSACHEN)assert.ok(o.has(u.text),u.id);for(const s of SELBST)assert.ok(o.has(s.text),s.text);
- for(const f of FORMEN){assert.ok(o.has(f.name+'.'),f.id);assert.ok(o.has(f.inhalt+'.'),f.id);for(const k of KOMPETENZEN)assert.ok(o.has(`${k.name}: ${f.name}`),k.id+f.id)}
+ for(const f of FORMEN){assert.ok(o.has(f.name+'.'),f.id);assert.ok(o.has(f.inhalt+'.'),f.id);for(const k of KOMPETENZEN)assert.ok(o.has(`${k.kurz}: ${f.name}`),k.id+f.id)}
  assert.ok(o.has(SZ.URSACHE_FRAGE));assert.ok(o.has(SZ.REGEL_TITEL));assert.ok(o.has('Regel für die nächsten Partien'),'Titel wie in empfehlung (transfer.js)');
  assert.ok(![...o].some(t=>/Restzeit|Zugzeit|Fehlerart \w+:/.test(t)),'Gründe aus diagnose() bleiben draußen')});
 test('TE.4: Einbau der Frage nach der Fehlerkarte, Speichern am Eintrag, Regel gesprochen, Offline',()=>{const a=datei('app.js'),p=datei('partien.js'),sw=datei('sw.js');

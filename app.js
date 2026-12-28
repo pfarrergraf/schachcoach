@@ -572,7 +572,7 @@ const ring=(f,min,goal)=>`<svg class="ring" viewBox="0 0 72 72" role="img" aria-
 // Plan als Liste: je Kartentyp (und neue Lektion) eine Zeile mit Minuten, Haken wenn alles erledigt ist
 function planRows(p,i0){const rows=[];
  p.forEach((e,i)=>{const k=e.typ=='lektion'?'l'+e.id:e.typ=='plan'||e.typ=='baum'?e.id:e.typ;let z=rows.find(r=>r.k==k);if(!z)rows.push(z={k,e,t:0,s:0,i:[]});z.i.push(i);z.t+=e.sek;if(i>=i0)z.s+=e.sek});
- return rows.map(z=>{const e=z.e,t=e.typ=='lektion'?`Neu: ${(LESSONS.find(l=>l.id==e.lektion)?.title||'').replace(/\.$/,'')}`:e.typ=='endspiel'?`Endspiel: ${K?.karten.get(e.id)?.titel||''}`:e.typ=='zug'?'Wiederholung: Eröffnungszüge':e.typ=='kette'?'Eröffnungslinien prüfen':e.typ=='baum'?`Sparring ${Bm.FARBNAME[e.farbe]}`:e.typ=='fehler'?'Deine Fehler':e.typ=='plan'?'Dein Plan: '+e.t:LBL[e.typ],
+ return rows.map(z=>{const e=z.e,t=e.typ=='lektion'?`Neu: ${(LESSONS.find(l=>l.id==e.lektion)?.title||'').replace(/\.$/,'')}`:e.typ=='endspiel'?`Endspiel: ${K?.karten.get(e.id)?.titel||''}`:e.typ=='zug'?'Wiederholung: Eröffnungszüge':e.typ=='kette'?'Eröffnungslinien prüfen':e.typ=='baum'?`Sparring ${Bm.FARBNAME[e.farbe]}`:e.typ=='fehler'?'Deine Fehler':e.typ=='plan'?(e.komp?e.t:'Dein Plan: '+e.t):LBL[e.typ],
   alle=Math.max(...z.i)<i0,st=alle?'done':z.i.includes(i0)?'next':'open';
   return`<li class="${st}"><span class="dot" aria-hidden="true"></span><span class="pt">${esc(t)}<span class="vh">${st=='done'?', erledigt':st=='next'?', als Nächstes':''}</span></span><span class="soft">${Math.max(1,Math.round((alle?z.t:z.s)/60))} Min.</span></li>`}).join('')}
 // Zweistufige Eröffnungen: Liste der Eröffnungen (Repertoire zuerst), dahinter die Lektionen

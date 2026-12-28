@@ -259,6 +259,8 @@ TE.1 bis TE.7 fertig (7 von 7). Mit dieser Runde: Prüfung als Ablauf, Form D �
 
 ## Nächster Schritt
 
-TE.1 bis TE.9, te-q2, B1 bis B5 erledigt. Als Nächstes B6 (kürzere Kurtitel) aus der Antwort te-browser (28.12. 09:56),
-eine Scheibe mit Test. warum.json liegt inzwischen auf main (b396def, Spur wa): danach TE.10 als eigene Scheibe.
+TE.1 bis TE.9, te-q2, B1 bis B6 erledigt. B6 (6aea27c): Kompetenzen haben `kurz` (kompetenz.js), Schritttitel heißen jetzt
+„Kontrolle: Kontrast“, „Kontrolle: Neue Stellungen“ (Form C: „Neue Stellungen“), Kurschritte stehen in Heute ohne „Dein Plan:“;
+Kennungen `k|komp|Form` unverändert, Cache sc-42. Die Sätze `${kurz}: ${Form}` in saetze.js sind neu und brauchen Audio
+(Integrator). Als Nächstes TE.10 (warum.json einhängen, liegt auf main seit b396def) als eigene Scheibe, danach done.
 Wiring `tools/meine.py`, `kette.js`, `baum.js` bleibt beim Integrator.
