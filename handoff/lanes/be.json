@@ -1,7 +1,7 @@
 {
   "lane": "be",
-  "ready": "51fc8bd5053195c7984dbdc99db583d271f1244e",
-  "done": true,
+  "ready": "0cbb55d8f5da60b09559aa5e26ddd98e77abdc7b",
+  "done": false,
   "waits_on": [],
   "wiring": [
     "blickschule.js (Integrator): Frage f4 nennt nur Schach oder Schlagen, werte(A,4) erwartet in 623 von 1652 Fehlerzügen eine ruhige Widerlegung; Satz anpassen oder Wertung beschränken (1 Zeile). Die App fragt bis dahin nach der stärksten Antwort.",
@@ -11,10 +11,10 @@
     "widerlegung.js (Spur wl, Wunsch): begruendung rechnet alle Widerlegungen der verlockenden Züge vor der Rückkehr (bis 15 s nach einem richtigen Zug); zweistufig (Absatz zuerst, Widerlegungen erst auf „Mehr“) wäre schneller. Gilt ähnlich für urteil: bei „geht“ beide Wege vor dem Absatz (bis 12 Aufrufe)."
   ],
   "questions": [],
-  "next": "BE.1 bis BE.11 erledigt, Abschnitt BE ohne offenen Punkt. Neue Runde nur, wenn der Integrator in TASKS.md einen neuen BE-Punkt anlegt oder in handoff/answers/be.md etwas verlangt. Browserprüfung (Integrator): Wartezeit auf der Fehlerkarte nach einem nicht sicher richtigen Zug (bis 20 s plus bis 12 s Partiezug), und ob „geht“ in der Taktik die Lösung zu früh nennt.",
+  "next": "BE.1 bis BE.11 erledigt, Abschnitt BE ohne offenen Punkt. Nächste Runde: prüfen, ob 0cbb55d auf main liegt (git branch -a --contains 0cbb55d bzw. git log main --oneline | grep BE.11). Wenn ja und kein neuer BE-Punkt in TASKS.md und nichts Neues in handoff/answers/be.md: done:true setzen. Ist das Gate beim Merge rot, zuerst das beheben. Browserprüfung (Integrator): Wartezeit auf der Fehlerkarte nach einem nicht sicher richtigen Zug (bis 20 s plus bis 12 s Partiezug).",
   "round": {
-    "turns": 40,
-    "minutes": 35,
+    "turns": 55,
+    "minutes": 45,
     "account": "c3"
   }
 }
