@@ -4,8 +4,13 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wl`
 
 ## Fortschritt
 
-WL.1 bis WL.8 fertig (8 von 8). Gate grün: `node --test tests/*.test.mjs` 612 von 612, `node tools/check.mjs` in Ordnung
-(3 Hinweise, schon auf `main`). Bereit: de0dcbb (WL.8).
+WL.1 bis WL.9 fertig (9 von 9). WL.9 in 28cb8a0: `folge()` rechnet nach dem ersten Gewinn weiter, solange der Angreifer
+mit Schach oder Schlagzug weiterzieht, und nennt den ganzen Gewinn (Pflichtfall …Td8: Dg4+ f5 Dxf5+ Kb8 Txd8+, Turm).
+`faustregeln-wert.json` neu eingefroren: pflicht, ft1–ft3 und die elf Vorrang-Fälle (bt3, sr1, sr2, tl3, tl4, br1, br2,
+ro3, ro4, sc1, sc2), denen die Werte der Verlängerung fehlten; 0 Abweichungen, ro3 endet jetzt mit fxg7.
+Gate: `node --test tests/*.test.mjs` 625 von 626, `node tools/check.mjs` in Ordnung. Rot nur
+`tests/faustregeln.test.mjs:164` (Datei von FR), die den alten Fehler festhält (`verlust.n > ergebnis.n`); Bitte an den
+Integrator unter `waits_on`. Darum `ready: null`.
 
 ## WL.1: `widerlegung.js`
 
@@ -217,8 +222,9 @@ WL.1 bis WL.8 fertig (8 von 8). Gate grün: `node --test tests/*.test.mjs` 612 v
 
 ## Nächster Schritt
 
-Spur fertig (done): WL.1–WL.8 auf main (de0dcbb, Merge 225fc3d). Einbau ist BE.12, BE.19 und BE.20 (Integrator bzw. Spur be,
-Aufrufe in `docs/widerlegung.md`, „Aufruf für den Einbau (BE.19)“ und „(BE.20)“).
+Warten auf den Integrator: `tests/faustregeln.test.mjs:164` auf Gleichheit ändern (beide n = 6), Kommentar Zeile 162
+anpassen. Danach rebasen, Gate laufen lassen, `ready` = SHA mit WL.9 (28cb8a0 oder Nachfolger), `done: true`.
+Einbau BE.12/BE.19/BE.20 bleibt beim Integrator bzw. Spur be (siehe Beiblatt `wiring`).
 
 ## Für den Einbau (BE.9, BE.10, BE.11, BE.12)
 
