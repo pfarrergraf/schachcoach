@@ -1,6 +1,6 @@
 {
   "lane": "be",
-  "ready": null,
+  "ready": "9b8fd2dea15bdecfdee40bdba7cb5d73db87bd9e",
   "done": false,
   "waits_on": [
     "Spur wl: WL.6 (begruendung/urteil zweistufig) auf main – Voraussetzung für BE.12"
