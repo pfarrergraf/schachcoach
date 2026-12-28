@@ -1,21 +1,21 @@
 {
   "lane": "be",
-  "ready": null,
+  "ready": "f7fe39f5a5f60031b58ed64af4a1ae80fa002f76",
   "done": false,
   "waits_on": [
-    "Spur wl: WL.4 auf main (BE.10)",
     "Spur wl: WL.5 auf main (BE.11)"
   ],
   "wiring": [
     "blickschule.js (Integrator): Frage f4 nennt nur Schach oder Schlagen, werte(A,4) erwartet in 623 von 1652 Fehlerzügen eine ruhige Widerlegung; Satz anpassen oder Wertung beschränken (1 Zeile). Die App fragt bis dahin nach der stärksten Antwort.",
     "partien.js (Integrator, optional): ein Getter partie(id) (1 Zeile, IndexedDB get auf Store g) wäre schlanker als Pa.alle(X.F) in bfNaechste (app.js); BE.2 läuft auch ohne.",
-    "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen (1 Zeile: for(const g of Object.values(json('begleiter.json')…))add('coach',…)); app.js spricht sie dann, sobald sie zusätzlich in saetze.js BE stehen oder der Aufruf sie freigibt. Bis dahin stumm."
+    "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen (1 Zeile: for(const g of Object.values(json('begleiter.json')…))add('coach',…)); app.js spricht sie dann, sobald sie zusätzlich in saetze.js BE stehen oder der Aufruf sie freigibt. Bis dahin stumm.",
+    "widerlegung.js (Spur wl, Wunsch): begruendung rechnet alle Widerlegungen der verlockenden Züge, bevor sie zurückkehrt; der erste Absatz nach einem richtigen Zug kommt darum erst nach rund 2 s plus bis zu 8 s je verlockendem Zug (App deckelt bei 15 s). Zweistufig wäre besser: Absatz (Lage, Zug, gleich gut, Folge) zuerst, Widerlegungen erst auf „Mehr“ (z. B. Option {widerlegen:false} und eine Funktion für die Widerlegungen). app.js richtigZeig würde dann nur nach „Mehr“ rechnen."
   ],
   "questions": [],
-  "next": "BE.10 sobald WL.4 auf main abgehakt ist (git show main:TASKS.md | grep 'WL.4'): nach einem richtigen Zug in Taktik, Zugkarte, eigenen Fehlern und Blickschule die Begründung zeigen (PLAN.md Abschnitt 15.1, Antwortdatei 28.12. 13:12). Danach BE.11 nach WL.5. BE.1 bis BE.9 sind fertig und auf main (0b83462 gemergt); der Sofort-Wunsch aus 13:12 (kein gain()-Satz für fremden Zug nach „Genau.“) ist in app.js mistake() schon umgesetzt. Bis WL.4 nichts offen, das nicht blockiert ist.",
+  "next": "BE.11 sobald WL.5 auf main abgehakt ist (git show main:TASKS.md | grep 'WL.5'): drei Urteile, Absicht des Zugs anerkennen, deinen und den besten Weg vergleichen, auf der Fehlerkarte am Ende den Partiezug erklären; „Das reicht nicht“ ohne Begründung entfällt (PLAN.md 15.2). Anknüpfen an richtigZeig in app.js: dort schweigt die App heute, wenn der Zug mehr als GLEICH_GUT_CP hinter dem besten liegt. BE.1 bis BE.10 sind fertig (BE.10: d05ca6d, f7fe39f).",
   "round": {
-    "turns": 6,
-    "minutes": 3,
+    "turns": 45,
+    "minutes": 40,
     "account": "c3"
   }
 }
