@@ -36,9 +36,6 @@ export const bisMs=(o=profil())=>{const t=Date.parse(o?.stand?.bis);return t?t+8
 export async function speichern(o,weg_='datei'){pruefen(o);const u=vermerk(o,weg_);
  try{if(hatDb()){await tx('readwrite',s=>{s.put(o,'p');return s.put(u,'u')});weg()}else localStorage.setItem(K,JSON.stringify(o))}
  catch(e){throw Error(e?.name=='QuotaExceededError'?'Auf diesem Gerät ist nicht genug Platz für das Profil. Gib im Browser Speicher frei und versuch es noch einmal.':'Das Profil ließ sich auf diesem Gerät nicht speichern. Versuch es noch einmal.')}P=o;U=u}
-// Fehlstellungen ins Fehlertraining (S.mist). Doppelte (gleiche Stellung) werden nicht noch einmal aufgenommen.
-export function uebernehmen(S,o){let n=0;const have=new Set(S.mist.map(x=>key(x.fen)));
- for(const f of o.fehler){const k=key(f.fen);if(have.has(k))continue;have.add(k);S.mist.push({fen:f.fen,san:f.san,best:f.best,k:f.k,mo:f.mo,next:0,pf:1});n++}return n}
 // Hinweis vor einem eigenen Zug in einer Stellung, in der du in deinen Partien oft schlecht gezogen hast
 export function hinweis(fen,o=profil()){const h=o?.hinweise?.find(x=>x.k==key(fen));if(!h)return'';
  return`In deinen Partien verlierst du hier oft nach ${de(h.s)} (${h.n} mal gespielt, nur ${h.p} % der Punkte).${h.b?` Versuch lieber ${de(h.b)}.`:''}`}
@@ -82,13 +79,14 @@ export function abschnitt(o=profil(),extra=[]){if(!o)return'';
  ${kl.length?`<h3 class="sec">Fehlerarten im Blitz</h3><div class="card" style="padding-top:8px;padding-bottom:8px">${kl.map(([k,n])=>`<div class="meter"><span>${KL[k]||k}</span><i style="--v:${n/sum*100}%"></i><span>${pc(n/sum*100)}</span></div>`).join('')}</div>`:''}
  ${aufgaben(o)}${denk(o,extra)}${muster(o)}${o.bericht?`<h3 class="sec">Dein Coachingbericht</h3><div class="card">${md(o.bericht)}</div>`:''}
  ${bilanz(o)?`<h3 class="sec">Eröffnungen mit schwacher Bilanz</h3><div class="card">${bilanz(o)}</div>`:''}`}
-// Knöpfe aus kopf() verdrahten. ctx: {S, save, neu} (neu = Seite neu aufbauen und Meldung oben zeigen)
+// Knöpfe aus kopf() verdrahten. ctx: {save, neu, frage}. save(alt) nach dem Speichern: Fehlstellungen ins Fehlertraining (alt = bisheriges Profil),
+// Rückgabe Zahl neuer Fehlerkarten oder null, wenn das Fehlertraining noch nicht geladen ist (be-q1: nicht mehr nach S.mist); neu = Seite neu aufbauen und Meldung oben zeigen
 // Sofort „Profil wird gelesen …“ und Knöpfe gesperrt; das Dateifeld wird vor dem Öffnen geleert, damit dieselbe Datei wieder wählbar ist.
-export function binden(root,{S,save,neu,frage=t=>globalThis.confirm?globalThis.confirm(t):true}){const q=s=>root.querySelector(s),m=t=>{const e=q('#pm');if(e){e.textContent='';setTimeout(()=>{e.textContent=t},60)}};if(!q('#pfile'))return;
+export function binden(root,{save,neu,frage=t=>globalThis.confirm?globalThis.confirm(t):true}){const q=s=>root.querySelector(s),m=t=>{const e=q('#pm');if(e){e.textContent='';setTimeout(()=>{e.textContent=t},60)}};if(!q('#pfile'))return;
  const sperr=b=>{for(const s of['#pfile','#pcode','#pdel']){const e=q(s);if(e)e.disabled=b}};
  const nimm=async(lies,code)=>{sperr(true);m('Profil wird gelesen …');q('#pcd')?.removeAttribute('aria-invalid');
   try{const o=await lesen(await lies());if(aelter(o)&&!frage('Dieses Profil ist älter als das vorhandene. Trotzdem übernehmen?')){sperr(false);m('Nicht übernommen. Das vorhandene Profil bleibt.');return}
-   await speichern(o,code?'code':'datei');const n=uebernehmen(S,o);save();neu(`Profil übernommen. ${n?`${n.toLocaleString('de')} ${n==1?'neue Fehlstellung liegt':'neue Fehlstellungen liegen'} im Fehlertraining.`:'Keine neuen Fehlstellungen, alle lagen schon im Fehlertraining.'}`)}
+   const alt=profil();await speichern(o,code?'code':'datei');const n=save(alt);neu(`Profil übernommen. ${n==null?'Die Fehlstellungen kommen gleich ins Fehlertraining.':n?`${n.toLocaleString('de')} ${n==1?'neue Fehlstellung liegt':'neue Fehlstellungen liegen'} im Fehlertraining.`:'Keine neuen Fehlstellungen, alle lagen schon im Fehlertraining.'}`)}
   catch(e){sperr(false);if(code)q('#pcd')?.setAttribute('aria-invalid','true');m(e instanceof SyntaxError?'Das lässt sich nicht lesen. Nimm die Profildatei oder den Code, den der PC erstellt hat.':e.message||'Das hat nicht geklappt.')}};
  q('#pfile').addEventListener('click',()=>{const i=q('#pdat');i.value='';i.click()});
  q('#pdat').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)nimm(()=>f.text())});

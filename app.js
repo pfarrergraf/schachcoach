@@ -29,10 +29,11 @@ async function zugCache(){try{const c=await caches.open('sc-katalog'),u='zugkart
 function lernen(){return LP??=(async()=>{const q=Promise.all([lade('puz','puzzles.json',[]),lade('book','book.json',{}),lade('human','human.json',{}),lade('linien','linien.json',null),lade('warum','warum.json',null)]);await frei();const[P,Bk,H,Li0]=await q,z=await zugCache();
  K=Ln.katalog({lessons:LESSONS,pfad:PATH,puzzles:P,book:Bk,human:H,endspiele:ENDSPIELE,zug:z.k});
  if(!z.k&&z.c){const zs=JSON.stringify(K.nach.zug);z.c.keys().then(a=>Promise.all(a.map(x=>z.c.delete(x)))).then(()=>z.c.put(z.u,new Response(zs))).catch(()=>{})}
- LZ=Ln.ladeOderMigriere(S,K);syncMist();fuelle();
+ LZ=Ln.ladeOderMigriere(S,K);profilKarten();fuelle();
  if(Li0){IDX=Kt.index(Li0);Kt.registriere(K,IDX,{systeme:IDX.daten.systeme.filter(x=>inRep(x.gruppe)||x.linien.some(l=>LZ.kette?.l?.[l.id])).map(x=>x.id)})}performance.mark('sc-plan');return LZ})().catch(e=>{LP=null;throw e})}
-// Fehlstellungen aus dem Profil-Import (S.mist mit pf) kommen als Fehlerkarten in den Planer
-function syncMist(){let n=0;for(const x of S.mist)if(x.pf&&Ln.fehlerHinzu(LZ,x.fen,x.san,{best:x.best,motiv:x.mo}).neu)n++;return n}
+// Fehlstellungen des PC-Profils kommen direkt als Fehlerkarten in den Planer (be-q1), nicht mehr über S.mist. alt: bisheriges Profil bei einer Übernahme.
+// Früher nach S.mist kopierte Einträge (pf) fallen dort weg; erst nach ladeOderMigriere, das ein altes S.mist noch einmal liest. Rückgabe: Zahl neuer Karten
+function profilKarten(alt){const m=S.mist.length;S.mist=S.mist.filter(x=>!x.pf);const n=Ln.profilAbgleich(LZ,Pr.profil(),alt,{eigen:new Set(S.mist.map(x=>key(x.fen)))});if(n||m!=S.mist.length)save();return n}
 // ---------- Bühne
 const B=new Board($('#board')),fin=on=>$('#stage').classList.toggle('fin',on);
 function start(title,fn){const id=++run;halt=null;UEBEN=null;Vr.aus();if(!since)since=Date.now();fin(false);V.hush();B.can=null;wert(null);ask('');line('');try{if(!history.state?.st)history.pushState({st:1},'')}catch{}alive=()=>{if(id!==run)throw new Stop};$('#page').hidden=true;$('#stage').hidden=false;$('#back').hidden=false;$('#nav').hidden=true;$('#title').textContent=title;$('#talk').replaceChildren();acts([]);bar(null);warm();$('#title').focus({preventScroll:true});
@@ -557,7 +558,7 @@ async function ladeMeine(neu){if(!neu&&Date.now()-X.t<2e4)return;X.t=Date.now();
  const sig=X.F.length+':'+X.K.length,ab=Pr.bisMs(),pk=pkeys();X.F=F.filter(x=>x.art=='gut'||x.at>ab&&!pk.has(key(x.fen)));X.K=ab?K.filter(g=>g.at>ab):K;X.p=verdichte(X.K,X.F);fuelle();pruefPlan();
  if(!$('#page').hidden){if($('#mp')){$('#mp').innerHTML=meinInhalt();knoepfe()}if($('#jd')){$('#jd').innerHTML=jetzt();knoepfe()}if(cur=='home'&&LZ&&!offen()&&sig!=X.F.length+':'+X.K.length)tab('home',0,$('main').scrollTop)}}
 // Neue Fehler aus eigenen Partien kommen portionsweise als Fehlerkarten in den Planer: höchstens 30 noch nie geübte gleichzeitig (die neuesten zuerst), der Rest wartet im Vorrat.
-// Stellungen aus dem PC-Profil (mit Erklärkarte) haben Vorrang und kommen über syncMist; dieselbe Stellung gibt es nie zweimal.
+// Stellungen aus dem PC-Profil (mit Erklärkarte) haben Vorrang und kommen über profilKarten; dieselbe Stellung gibt es nie zweimal.
 function fuelle(){if(!LZ)return;const pk=pkeys();let n=30-Object.values(LZ.karten).filter(c=>c.typ=='fehler'&&c.art&&!c.n&&!c.fertig).length,neu=0;
  for(const x of X.F){if(n<=0)break;if(x.art=='gut'||pk.has(key(x.fen)))continue;if(Ln.fehlerHinzu(LZ,x.fen,x.san,{art:x.art}).neu){n--;neu++}}if(neu)save()}
 // Schnellmodus: Bildschirm bleibt an, mehrere Stockfish rechnen gleichzeitig
@@ -1006,7 +1007,7 @@ function tab(t,f=1,keep=0){timerStop();$('#clocks').hidden=true;flush();run++;ha
  on('#rev',()=>{S.user=$('#user').value.trim();save();const g=$('#pgn').value.trim().split(/\n\s*\n(?=\[)/).reduce((a,x)=>{x.trim()&&a.push(x);return a},[]);const gs=[];for(const x of g)/^\s*\[/.test(x)&&!/\n\s*\n/.test(x)&&gs.length&&!/\n\s*\n/.test(gs.at(-1))&&!/^\s*\[Event/.test(x)?gs[gs.length-1]+='\n\n'+x:gs.push(x);if(!gs.length)return $('#pgn').focus();start('Auswertung',()=>review(gs.slice(0,20),S.user))});
  on('#exp',async()=>{const z=LZ||Ln.laden(),km=kmod(),us=await Pa.auskunft().catch(()=>({})),x=btoa(unescape(encodeURIComponent(JSON.stringify({...S,...(z?{lz:z}:{}),...(km?{kz:km}:{}),us}))));$('#code').value=x;$('#code').removeAttribute('aria-invalid');try{await navigator.clipboard.writeText(x);cm('Kopiert.')}catch{cm('Bitte den Code oben markieren und kopieren.')}});
  on('#imp',()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim()))));const ty=x=>Array.isArray(x)?'a':x===null?'n':typeof x;if(typeof o.r!='number'||!Array.isArray(o.hist)||Object.keys(o).some(k=>k in S&&ty(o[k])!=ty(S[k])))throw 0;const lz=o.lz&&Ln.hebe(o.lz);if(o.lz&&!lz)throw 0;const kz=o.kz,us=o.us;if(kz!=null&&kmLade(kz)!==kz||!auskunftGilt(us))throw 0;delete o.lz;delete o.kz;delete o.us;if(kz)kspeichern(kz);Object.assign(S,o);if(K){LZ=lz||Ln.migriere(S,K)}else{LZ=null;LP=null;try{lz?localStorage.setItem(Ln.KEY,JSON.stringify(lz)):localStorage.removeItem(Ln.KEY)}catch{}}save();if(us){for(const e of X.F)if(us[e.fen])e.us=us[e.fen];KPD.t=0;Pa.setzeAuskunft(us).catch(()=>{})}vo();tab('me',0);$('#imp').focus();cm('Übernommen.')}catch{$('#code').setAttribute('aria-invalid','true');cm('Dieser Code ist nicht gültig.')}});
- Pr.binden($('#page'),{S,save:()=>{if(LZ)syncMist();save()},neu:t=>{if('indexedDB'in window)Pa.profilBis(Pr.bisMs()).then(()=>ladeMeine(1)).catch(()=>{});tab('me',0);setTimeout(()=>{const e=$('#pm');if(e)e.textContent=t},90)}});
+ Pr.binden($('#page'),{save:alt=>{const n=LZ?profilKarten(alt):null;save();return n},neu:t=>{if('indexedDB'in window)Pa.profilBis(Pr.bisMs()).then(()=>ladeMeine(1)).catch(()=>{});tab('me',0);setTimeout(()=>{const e=$('#pm');if(e)e.textContent=t},90)}});
  if(!LZ&&t!='game'&&t!='me')lernen().then(()=>{if(cur==t&&$('#stage').hidden)tab(t,0,$('main').scrollTop)}).catch(()=>{});
  if(t=='me')ladeKp();
  if(t=='home')ladeKp();
