@@ -246,8 +246,8 @@ export function ladeOderMigriere(S,kat,{storage=globalThis.localStorage,jetzt=Da
 // ---------- Blickschule im Tagesplan (BE.1, Ablauf in app.js, Regeln in blickschule.js und docs/blickschule.md)
 // SEK: Länge des Schritts in „Heute“ (etwa drei Aufgaben der Form G oder eine Folge und zwei Aufgaben). JE_RUNDE: so viele
 // Aufgaben spielt der Schritt. KOMP: Die Blickschule übt drohung und sicherheit (SCHRITT_KOMPETENZ), darum kommt sie in
-// den Tagesplan, wenn die Empfehlung an einer dieser beiden arbeitet.
-export const BLICK={SEK:180,JE_RUNDE:3,KOMP:['drohung','sicherheit']};
+// den Tagesplan, wenn die Empfehlung an einer dieser beiden arbeitet. GESEHEN: Länge der Liste in blickLog().
+export const BLICK={SEK:180,JE_RUNDE:3,KOMP:['drohung','sicherheit'],GESEHEN:2000};
 // Schritt der Blickschule hinter den letzten Kurschritt für drohung oder sicherheit; nichts, wenn alle Stufen bestanden sind.
 // Die Zeit kommt aus den Formen dieser Kompetenzen (die längste zuerst, jede behält EMPF.MIN_SEK), damit die Kur ihren Anteil
 // an der Einheit (EMPF.ANTEIL) nicht überschreitet; bleibt weniger als EMPF.MIN_SEK übrig, kein Schritt.
@@ -274,6 +274,15 @@ export function blickRueck(A,u){const k=Bs.kontrolle(A.fen,A.wert,u);if(!k||k.fe
 // Ergebnis merken: nur der erste Versuch je Aufgabe und Stufe zählt (bestehen() in blickschule.js), darum nur er.
 // liste: [{id, k, s, richtig}] in zeitlicher Folge. Rückgabe true, wenn es der erste Versuch war.
 export function blickMerke(liste,e){if(!e||liste.some(x=>x.id==e.id&&x.s==e.s))return false;liste.push({id:e.id,k:e.k,s:e.s,richtig:!!e.richtig});return true}
+// Ergebnis ins Antwortprotokoll (BE.6): je Kompetenz eine Antwort aus kompetenzAntworten() mit kp, die Sekunden geteilt.
+// Erste Begegnung (e) je Antwort-id, nicht je Aufgabe: Form F liefert nur eine Kompetenz, Form G danach beide; sonst
+// zählte die zweite nie im Übungskanal. gesehen: ids mit e, dauerhaft (das Protokoll ist gekürzt), höchstens BLICK.GESEHEN.
+export function blickLog(stand,gesehen,e,sek,{jetzt=Date.now()}={}){const l=Bs.kompetenzAntworten(e,jetzt);
+ for(const x of l){const neu=!gesehen.includes(x.id);if(neu)gesehen.push(x.id);log(stand,{t:x.t,k:'a',y:'blick',id:x.id,o:x.o,s:Math.round(sek/l.length*10)/10,kp:x.kp,...(neu?{e:1}:{})})}
+ if(gesehen.length>BLICK.GESEHEN)gesehen.splice(0,gesehen.length-BLICK.GESEHEN);return l}
+// Erstbefüllung von gesehen aus dem alten Stand: erste Antworten im Protokoll und alle Kompetenzen der Aufgaben, die schon
+// einen Versuch haben (liste wie blickMerke), damit eine Wiederholung nach dem Kürzen nicht als erste Begegnung gilt.
+export const blickGesehen=(stand,liste)=>[...new Set([...ersteAntworten(stand).filter(e=>e.y=='blick').map(e=>e.id),...liste.flatMap(x=>BLICK.KOMP.map(k=>`bs:${x.id}:${k}`))])];
 // Nächste Aufgabe auf Stufe s: zufällig unter den noch nicht versuchten (so bleiben die Klassen ausgeglichen und die Reihenfolge
 // verrät keine Klasse), sonst zufällig unter allen (zählt dann nicht mehr).
 export function blickWahl(aufgaben,liste,s,{rng=Math.random}={}){const da=new Set(liste.filter(x=>x.s==s).map(x=>x.id)),neu=aufgaben.filter(a=>!da.has(a.id));

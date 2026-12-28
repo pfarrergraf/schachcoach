@@ -273,3 +273,32 @@ test('BE.5: feste Sätze aus Blickschule, Begleiter und Nachbesprechung haben ei
  const L=[...datei('lernen.js').matchAll(/\bt:'([^'$`{]+[.?!])'/g)].map(m=>m[1]);assert.ok(L.length>=3);for(const t of L)assert.ok(BE.includes(t),t);
  const a=datei('app.js');assert.match(a,/for\(const x of bg\)say\(x\.t,x\.cls,BE\.includes\(x\.t\)\?x\.t:null\)/);assert.match(a,/for\(const x of s\.saetze\)say\(x\.t,'',BE\.includes\(x\.t\)\?x\.t:null\)/);
  assert.match(a,/say\(ok\?'Richtig\.':teil\?'Teilweise richtig\.':'Nicht ganz\.',ok\?'good':'trap'\)/)});
+
+test('BE.6: Antworten der Blickschule gehen ins Antwortprotokoll und zählen im Übungskanal von drohung und sicherheit',async()=>{
+ const {uebung,IDS}=await import('../kompetenz.js');
+ const A=Bs.aufgabe(...(a=>[a,W[a.id]])(AUF.find(a=>a.k=='drohung'))),R=richtig(A),T=Date.UTC(2026,11,28,10),s=Ln.neuerStand(),g=[];
+ // zuerst Form F (nur drohung), dann Form G Stufe 1 (beide), dann dieselbe Aufgabe noch einmal
+ const f=Ln.blickLog(s,g,Bs.loese(A,3,{zug:best(A)},6),6,{jetzt:T});assert.deepEqual(f.map(x=>x.kp),['drohung']);
+ const G={...R,2:Bs.NICHTS};Ln.blickLog(s,g,Bs.loese(A,1,G),40,{jetzt:T+60e3});Ln.blickLog(s,g,Bs.loese(A,1,R),30,{jetzt:T+120e3});
+ assert.equal(s.log.length,5);for(const e of s.log){assert.equal(e.k,'a');assert.equal(e.y,'blick');assert.ok(Ln.BLICK.KOMP.includes(e.kp));assert.equal(e.id,'bs:'+A.id+':'+e.kp)}
+ assert.deepEqual(s.log.map(e=>[e.kp,e.o,e.s,e.e]),[['drohung',1,6,1],['drohung',0,20,undefined],['sicherheit',1,20,1],['drohung',1,15,undefined],['sicherheit',1,15,undefined]],
+  'erste Begegnung je Kompetenz: sicherheit zählt beim ersten Mal in Form G, auch wenn die Aufgabe schon in Form F lief');
+ const u=uebung(Ln.ersteAntworten(s),{jetzt:T+864e5});
+ assert.deepEqual([u.drohung.k,u.drohung.n,u.sicherheit.k,u.sicherheit.n],[1,1,1,1]);for(const id of IDS)if(!Ln.BLICK.KOMP.includes(id))assert.equal(u[id].n,0,id);
+ assert.deepEqual(Ln.minutenJeKompetenz(s),{drohung:0.7,sicherheit:0.6},'Übungsminuten bei den beiden Kompetenzen');
+ // nach dem Kürzen des Protokolls gilt eine Wiederholung nicht als erste Begegnung
+ s.log.splice(0);Ln.blickLog(s,g,Bs.loese(A,2,R),10,{jetzt:T+180e3});assert.ok(s.log.every(e=>!e.e));assert.equal(uebung(Ln.ersteAntworten(s),{jetzt:T+864e5}).drohung.n,0);
+ // eigener Fehler (BE.2): eigene ids, eigene erste Begegnung
+ const e=Bs.loese(A,1,R);Ln.blickLog(s,g,{...e,id:'bf:erf1:3'},8,{jetzt:T+240e3});assert.deepEqual(s.log.slice(-2).map(x=>[x.id,x.e]),[['bs:bf:erf1:3:drohung',1],['bs:bf:erf1:3:sicherheit',1]]);
+ assert.deepEqual(Ln.blickLog(s,g,null,5),[]);
+ // Erstbefüllung aus dem alten Stand: erste Antworten im Protokoll und beide Kompetenzen jeder versuchten Aufgabe
+ const alt=Ln.neuerStand();Ln.log(alt,{k:'a',y:'blick',id:'bs:bf:x:1:drohung',o:1,s:5,kp:'drohung',e:1});Ln.log(alt,{k:'a',y:'blick',o:1,s:3});Ln.log(alt,{k:'a',y:'taktik',id:'p1',o:1,s:9,e:1});
+ assert.deepEqual(Ln.blickGesehen(alt,[{id:'d01',s:1},{id:'d01',s:2}]),['bs:bf:x:1:drohung','bs:d01:drohung','bs:d01:sicherheit']);
+ const lang=Array.from({length:Ln.BLICK.GESEHEN},(_,i)=>'x'+i);Ln.blickLog(s,lang,e,5,{jetzt:T});assert.equal(lang.length,Ln.BLICK.GESEHEN);assert.equal(lang.at(-1),'bs:'+A.id+':sicherheit');
+ // die App schreibt beide Formen und die eigenen Fehler über blickLog
+ const app=datei('app.js');
+ assert.match(app,/function bsMerke\(r,sek\)\{if\(!r\)return;if\(LZ\)Ln\.blickLog\(LZ,bsG\(\),r,sek\);Ln\.blickMerke\(bsL\(\),r\);save\(\)\}/);
+ assert.match(app,/function bfMerke\(r,sek\)\{if\(!r\|\|!LZ\)return;Ln\.blickLog\(LZ,bsG\(\),r,sek\);save\(\)\}/);
+ assert.match(app,/const bsG=\(\)=>S\.bse\?\?=Ln\.blickGesehen\(LZ,bsL\(\)\);/);assert.match(app,/merke:bfMerke\}/);
+ assert.match(app,/\(x\?\.merke\|\|bsMerke\)\(Bs\.loese\(A,s,ant\)/);assert.match(app,/bsMerke\(r,sek\)\}/,'Form F');
+ assert.doesNotMatch(app,/Bs\.kompetenzAntworten/,'nur blickLog setzt die erste Begegnung')});

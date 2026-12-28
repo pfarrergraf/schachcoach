@@ -324,7 +324,7 @@ und alter Export laden verlustfrei. Danach prüft der Integrator im Browser, dan
 - [x] BE.3 Begleiter im Sparring und in der Partie gegen den Coach, Stufen Begleiten, Anstoßen, Still; wo es keinen Eintrag gibt, schweigt er
 - [x] BE.4 Nachbesprechung eigener Londoner Partien: Abzweig, gespielter Zug, Zug des Repertoires, „Du spielst hier meist …“
 - [x] BE.5 Feste Sätze in `saetze.js`, neue Dateien in `sw.js`, Liste zum Nachvertonen im Statusbericht
-- [ ] BE.6 Antworten gehen ins Antwortprotokoll und in die Kompetenzen `drohung` und `sicherheit`
+- [x] BE.6 Antworten gehen ins Antwortprotokoll und in die Kompetenzen `drohung` und `sicherheit`
 - [ ] BE.7 `tools/meine.py` schreibt den Schlüssel `messung` ins Profil (Format und Grenzen: `docs/kompetenz.md`, Punkt 13; Wunsch der Spur TE). Test nur mit erfundenen Partien, keine echten Daten, kein Lauf gegen Lichess
 - [ ] BE.8 Nach einer Zugfrage steht die Erklärung im Bild (Befund der Browserprüfung vom 28.12.): Am Handy rollen nach der Antwort bis zu sechs Sprechblasen durch, und die wichtigste (warum dieser Zug, was der falsche kostet) verschwindet unter dem Brett. Zum ersten neuen Satz rollen und die Antwort so gliedern, dass Grund und Gegenzug ohne Rollen lesbar sind; Idee, Plan und Merksatz dürfen darunter folgen
 

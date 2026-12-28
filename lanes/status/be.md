@@ -45,15 +45,20 @@
   zählt auch vor der Region. Partien ganz nach Repertoire kommen nicht vor. Im Browser nicht geprüft.
 - Speicher: `S.bs` (nur erste Versuche je Aufgabe und Stufe, höchstens 270 Einträge), `S.bz` (gesehene Folgen). Alter
   Stand und alter Export laden unverändert (Import prüft nur Typen vorhandener Schlüssel; Test in `tests/be.test.mjs`).
-- Protokoll: Antworten aus `kompetenzAntworten()` gehen schon mit `kp` und `y:'blick'` ins Protokoll (Grundlage für BE.6;
-  der dort verlangte Test zum Übungskanal steht noch aus).
+- **BE.6 erledigt**: Antworten der Blickschule (Form G, Form F, eigene Fehler) gehen über `Ln.blickLog` mit `kp` und
+  `y:'blick'` ins Protokoll und zählen im Übungskanal von `drohung` und `sicherheit` (Test in `tests/be.test.mjs`).
+  Behobener Fehler: Die erste Begegnung (`e`) galt je Aufgabe statt je Antwort-id. Lief eine Aufgabe zuerst in Form F (nur
+  eine Kompetenz), zählte die andere später in Form G nie. Jetzt je id, gemerkt in `S.bse` (höchstens 2000), beim ersten
+  Mal befüllt aus den ersten Antworten im Protokoll und beiden Kompetenzen jeder Aufgabe in `S.bs` (`Ln.blickGesehen`).
+  Nicht meins und unverändert: `judge`/`urteil` (TE) schreiben ebenfalls `y:'blick'`, aber ohne `id` und `kp`; sie zählen
+  weder im Übungskanal noch in den Minuten.
 - `sw.js`: `sc-44`, dazu `blickschule.js`, `blickschule.json`, `blickschule-wert.json` (alle auf `main`).
 - `tests/te.test.mjs`: Prüfung der Cache-Version von „genau sc-43“ auf „mindestens sc-43“ gelockert.
 - **BE.5 erledigt**: feste Sätze in `saetze.js` (Liste `BE`, dazu die `BAUSTEINE` ohne Platzhalter über `alle()`), in `app.js`
   hörbar (ohne `null`); Liste unten unter „Nachvertonen“. `sw.js` unverändert: BE.5 bringt keine neue Datei. Test in
   `tests/be.test.mjs` (jeder neu hörbare Satz hat einen Text für die Stimme, `BE` ohne Zug und Zahl, jeder feste Satz aus
   `lernen.js` steht in `BE`).
-- Gate: `node --test tests/*.test.mjs` 501/501 grün, `node tools/check.mjs` grün (3 bekannte Hinweise an Gambits).
+- Gate: `node --test tests/*.test.mjs` 502/502 grün, `node tools/check.mjs` grün (3 bekannte Hinweise an Gambits).
 
 ## Für den Integrator (Browser)
 
@@ -108,6 +113,6 @@ kommen nur Bausteinsätze mit Figur und Feld vor, dort bleibt es bei `null`.
 
 ## Nächster Schritt
 
-BE.6: Test, dass Antworten der Blickschule ins Antwortprotokoll und in den Übungskanal der Kompetenzen `drohung` und
-`sicherheit` gehen (`kompetenzAntworten()` in `app.js`, `kp` und `y:'blick'`; Übungskanal in `kompetenz.js`). Danach BE.7
-(`tools/meine.py` Schlüssel `messung`, `docs/kompetenz.md` Punkt 13), BE.8 (Erklärung nach Zugfrage im Bild).
+BE.7: `tools/meine.py` schreibt den Schlüssel `messung` ins Profil (Format und Grenzen: `docs/kompetenz.md`, Punkt 13). Test
+nur mit erfundenen Partien, kein Lauf gegen Lichess. Danach BE.8 (Erklärung nach Zugfrage im Bild: zum ersten neuen Satz
+rollen, Grund und Gegenzug zuerst).
