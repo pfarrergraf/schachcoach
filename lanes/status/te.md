@@ -188,7 +188,15 @@ TE.1 bis TE.7 fertig (7 von 7). Mit dieser Runde: Prüfung als Ablauf, Form D �
 - Für die Browser-Nachprüfung: Das Blatt „Prüfung unterbrechen?“ hat oben den allgemeinen Knopf „Fertig“ (schließt,
   Prüfung geht weiter).
 
+### B2 (9f7fb53)
+
+- `app.js`: Die Urteilsfrage nennt den Zug am Satzanfang in deutscher Notation („Sf3: Ist dieser Zug sicher oder ein
+  Fehler?“), an allen drei Stellen: `paarFrage` (Prüfung und Form D), `judge` und `urteil` (Form C, Partieblick).
+  Die Stimme setzt Zugansage und festen Satz zusammen (`segments`), kein neues Audio. Cache `sc-36`.
+- Test B2 in tests/te.test.mjs (Wortlaut in allen drei Funktionen, vertonbar für Figurenzug, Schlag, Rochaden, Matt,
+  Umwandlung mit Schach). Suite 396/0, check.mjs in Ordnung.
+
 ## Nächster Schritt
 
-TE.1 bis TE.7, te-q2, TE.7 auf gzip (b91ad25) und B1 erledigt. Offen: B2, B3, dann B4 bis B6 (handoff/answers/te.md,
+TE.1 bis TE.7, te-q2, TE.7 auf gzip (b91ad25), B1 und B2 erledigt. Offen: B3, dann B4 bis B6 (handoff/answers/te.md,
 28.12. 09:56), je einer eine Scheibe mit Test; danach done. Wiring `tools/meine.py` bleibt beim Integrator.
