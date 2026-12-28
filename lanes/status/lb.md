@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `lb` · bereit: `d
 
 ## Fortschritt
 
-LB.1 fertig, LB.2 gebaut, Abnahme offen (Deckung unter 90 %, wartet auf den Baum). 1 von 5 abgehakt.
+LB.1 und LB.3 fertig, LB.2 gebaut, Abnahme offen (Deckung unter 90 %, wartet auf den Baum). 2 von 5 abgehakt.
 
 ## LB.1: `begleiter.js`
 
@@ -93,6 +93,22 @@ nicht erreichbar. Die 25 größten Lücken (Anteil an der Region, in Klammern de
 
 Die volle Liste gibt `node tools/begleiter.mjs --ohne-engine` aus.
 
+## LB.3: unabhängige Gegenprobe (`tests/begleiter-pruefung.test.mjs`)
+
+- Prüft jeden Baustein in `begleiter.json` (119 Stück, alle vier Arten) nur mit chess.js, ohne `bausteine()`/`pruefe()`/`brett()`/`angriffe()`:
+  `a` über `attackers()` vor und nach dem Zug (neuer Angriff, Gewicht wie dokumentiert), `f` über `moves({square})` der Figur mit
+  der ziehenden Seite am Zug (Weg über das geräumte Feld, neues Ziel auf diesem Strahl), `v` über die Legalität nach eigenem
+  Freizug (vorher nicht möglich oder neu vom gezogenen Stein gestützt), `o` über die Bauern der Linie.
+- Die Gegenprobe greift: von 5866 verfälschten Bausteinen (anderes Feld, andere Linie) verwirft sie 5840; die übrigen 26 sind
+  zutreffende Aussagen, die der Erzeuger nicht ausgewählt hat (höchstens vier je Zug).
+- Jede Linie spielbar mit wechselnden Seiten; jede Drohung: Kosten = `l[0][1] − f[0]` ≥ 150, Tiefe ≥ 18, Züge = Anfang der
+  Hauptvariante nach dem Freizug und spielbar; umgekehrt fehlt keine Drohung ab 150 cp. 29 Drohungen.
+- Keine Person: jedes großgeschriebene Wort in `gegnerplan`/`plaene` steht in einer festen Liste (Figuren, Brettbegriffe,
+  Satzanfänge) oder ist ein deutscher Zug. Neue Wörter in den Notizen müssen dort ergänzt werden.
+- Befund: `f` heißt „bekommt über das geräumte Feld neue Felder“, nicht „mehr Felder“. Beispiel 1.d4 d5 2.Lf4 e6 3.e3 c5
+  4.Sf3 Sc6 5.c3 Ld7: „gibt die Dame d8 frei“ (sie sieht c8 und b8 neu, verliert d7 und d6). Für GL.3 prüfen, ob der Satz dazu
+  für 1400 so stimmt.
+
 ## Befunde
 
 - Baumzüge über 25 cp, mit Tiefe 22 bestätigt; der Eintrag nimmt den besseren Zug:
@@ -109,7 +125,7 @@ Die volle Liste gibt `node tools/begleiter.mjs --ohne-engine` aus.
 
 ## Prüfung
 
-`node --test tests/*.test.mjs`: 342 bestanden, 0 fehlgeschlagen. `node tools/check.mjs`: alles in Ordnung.
+`node --test tests/*.test.mjs`: 391 bestanden, 0 fehlgeschlagen. `node tools/check.mjs`: alles in Ordnung (3 Hinweise, nicht aus LB).
 
 ## Datenvertrag für LB.2 und LB.3
 
@@ -124,8 +140,8 @@ Die volle Liste gibt `node tools/begleiter.mjs --ohne-engine` aus.
 
 ## Nächster Schritt
 
-LB.3 (nicht blockiert): Prüfung der Einträge mit **unabhängiger** Gegenprobe. `pruefe()` rechnet `bausteine()` nach und kann
-Fehler des Erzeugers nicht finden. Deshalb im Test mit chess.js prüfen: `a` über `attackers()`/`isAttacked()` vor und nach dem
-Zug, `f` über `moves({square})` der freigegebenen Figur, `v` über die Legalität nach dem Freizug, `o` über die Bauern der Linie.
-Dazu jede Drohung gegen `begleiter-wert.json` (Tiefe ≥ 18, Kosten ≥ 150) und keine Person in `gegnerplan`/`plaene`.
+LB.4 (nicht blockiert): Die neun Einträge mit `lu` (Lücke …Db6) stehen in `begleiter-wert.json` schon mit Tiefe 20 (einer mit 22).
+Im Test (`tests/begleiter*.mjs`) festhalten: jeder `lu`-Eintrag hat Wert mit `t` ≥ 20 und höchstens 25 cp Verlust. Dann den eigenen
+Zug je Lücke mit den vier Lektionen zu …Db6 vergleichen (`london-c3-db6`, `london-b2`, `london-modern`, `london-queen-trap` in
+`lessons/`), Widersprüche hier unter Befunde (z. B. Db3 gegen Dc2), danach LB.4 abhaken.
 LB.2 abhaken, sobald der Baum in der Region erweitert ist und die Deckung 90 % erreicht (Werkzeug neu laufen lassen).
