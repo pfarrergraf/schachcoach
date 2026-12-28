@@ -767,7 +767,7 @@ test('BE.17: Regel gilt (Turm auf die siebte Reihe, Lucena): nach dem richtigen 
   assert.ok(!r.txt().includes(de(A.text)),k+': ohne „Mehr“ keine Faustregel');assert.ok(n<=2,k+': ohne „Mehr“ nichts weiter gerechnet');assert.equal(r.F.ueben(),null);
   r=u17(fall,{antworten:['m']});await r.F.richtigZeig(fall.fen,m,{back:{fen:m.after,last:m}});const t=r.txt(),i=t.indexOf(de(A.text));
   assert.ok(i>0,k+': '+t.join(' | '));assert.match(t[i],/^Dein Gedanke: .* Das gilt, wenn .* aber nicht, wenn /);assert.deepEqual(r.F.ueben(),{art:'endspiel',id},k);
-  if(k=='tl1')assert.equal(t[i],'Dein Gedanke: Türme gehören auf offene Linien und auf die siebte Reihe. Das gilt, wenn der Gegner die Linie nicht beherrscht und nichts anderes brennt, aber nicht, wenn der Turm dort angegriffen wird oder an anderer Stelle gebraucht wird. Hier ist Tc7 gut: Der Turm steht auf der siebten Reihe.');
+  if(k=='tl1'){const R=Fr.REGEL['turm-linie'];assert.equal(t[i],`Dein Gedanke: ${R.regel} Das gilt, wenn ${R.gilt}, aber nicht, wenn ${R.nicht}. Hier ist Tc7 gut: Der Turm steht auf der siebten Reihe.`)}
   // am Ende der Karte: „Weiterüben“ startet die Übung hier und kehrt zu den Knöpfen der Karte zurück, danach ohne den Knopf
   const E=ENDSPIELE.find(e=>e.id==id);r.knoepfe.length=0;r.F.setze({art:'endspiel',id});r.q.push('Weiterüben');
   const k2=await r.F.mitIdee(null,[['Weiter','w',1]]);assert.deepEqual(r.geuebt,[id]);assert.equal(k2,'w');
@@ -776,7 +776,7 @@ test('BE.17: Regel gilt (Turm auf die siebte Reihe, Lucena): nach dem richtigen 
 test('BE.17: Regel gilt nicht, ohne Taktik (König und Bauer gegen König, Opposition): drei Sätze bei der eigenen Idee, vor der Lösung nichts',async()=>{
  const fall=FRW.kpk3,m=Wl.zug(fall.fen,fall.zug),A=await Fr.anwendung(fall.fen,fall.zug,wie(fall));assert.equal(A.pruefung.gilt,false);assert.equal(A.vorrang,null);
  let r=u17(fall);assert.equal(await r.F.beurteilt(m,{fen:fall.fen},{knopf:'Weiter',rang:true}),'fehler');let t=r.txt();
- assert.ok(t.includes(de(A.text)),t.join(' | '));assert.match(de(A.text),/hält die Opposition\.$/);assert.deepEqual(r.F.ueben(),A.verweis);
+ assert.ok(t.includes(de(A.text)),t.join(' | '));assert.ok(de(A.text).endsWith(' '+Fr.FEST.kpkOpposition),'Grund: der andere König hält den Bauern');assert.deepEqual(r.F.ueben(),A.verweis);
  assert.ok(t.indexOf(de(A.text))>0,'nach dem Urteil');assert.ok(ENDSPIELE.some(e=>e.id==A.verweis.id));
  for(const o of [{},{anders:true}]){r=u17(fall,{fr:FR_NIE});assert.equal(await r.F.beurteilt(m,{fen:fall.fen},o.anders?{anders:r.F.ANDERS}:{}),'fehler');t=r.txt();
   assert.ok(!t.some(x=>/^Dein Gedanke|Das gilt, wenn|^Der Gedanke war/.test(x)),'vor der Lösung (Fehlerkarte, Taktik): Satz drei nennt den besten Zug');
