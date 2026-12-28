@@ -67,29 +67,35 @@ export function eintrag(G,sans){const c=new Chess;let last=null;
  return{epd:e,id:G.idx.get(e)??r.id??null,ply,fen:c.fen(),gespielt:last?.san||null,ueblich:k?.u?{m:k.u[0],a:k.u[1]}:null,erkennen:k?.er||[],
   zug:r.zug,linie:r.linie||[r.zug],droht:r.droht||null,gegnerplan:r.gegnerplan||null,plaene:r.plaene||[],luecke:!!r.lu}}
 
-// Gang durch eine Zugfolge: je Halbzug ein Schritt. Eigene Züge: art 'repertoire' | 'alternative' (e.ok) | 'zweig' (n.a) |
-// 'abweichung' | 'unbekannt' (der Baum hat hier keinen eigenen Zug). Gegnerzüge: art 'haeufigst' | 'selten' (im Baum, nicht der
-// häufigste) | 'luecke' (führt in eine Lücke lu) | 'ausserhalb' (nicht unter den Gegnerzügen des Baums).
-// Nach jedem Zug wird die Stellung über die EPD gesucht, so dass Zugumstellungen weiterlaufen. Ende {ply, grund}: ply = letzter
-// ausgewerteter Halbzug; grund 'baumende' (Baum endet an dieser Stelle), 'ausserhalb' (Stellung nach dem Zug nicht im Baum),
-// 'bis' (Halbzug bis erreicht), 'illegal' (Halbzug ply+1 nicht ausführbar), 'partie' (Zugfolge zu Ende).
-export function gang(G,sans){const c=new Chess,B=G.B,schritte=[];let id=B.wurzel,ende=null;
- for(let i=0;i<sans.length&&!ende;i++){const ply=i+1;
+// Gang durch eine Zugfolge: je Halbzug ein Schritt {ply, san, seite, von, nach, art, soll?, ueblich?, anteil?, eintrag}.
+// Eigene Züge: art 'repertoire' | 'alternative' (e.ok) | 'zweig' (n.a) | 'abweichung' | 'unbekannt' (der Baum hat hier keinen
+// eigenen Zug). Gegnerzüge: art 'haeufigst' | 'selten' (im Baum, nicht der häufigste) | 'luecke' (führt in eine Lücke lu) |
+// 'ausserhalb' (nicht unter den Gegnerzügen des Baums). Liegt schon die Stellung vor dem Zug außerhalb des Baums: art 'ausserhalb'.
+// Nach jedem Zug wird die Stellung über die EPD gesucht; der Gang läuft auch außerhalb des Baums weiter, so dass eine Rückkehr
+// über Zugumstellung erkannt wird (zurueck: Halbzüge der Rückkehr).
+// verlassen {ply, grund} beim ersten Verlassen des Baums, sonst null: grund 'baumende' (bekannter Zug, der Baum geht dort nicht
+// weiter) oder 'ausserhalb' (Zug nicht im Baum). ende {ply, grund}: ply = letzter ausgewerteter Halbzug; grund 'bis' (Halbzug bis
+// erreicht), 'illegal' (Halbzug ply+1 nicht ausführbar), 'partie' (Zugfolge zu Ende).
+const BEKANNT=new Set(['repertoire','alternative','zweig','haeufigst','selten','luecke']);
+export function gang(G,sans){const c=new Chess,B=G.B,schritte=[],zurueck=[];let id=B.wurzel,ende=null,verlassen=null;
+ for(let i=0;i<sans.length;i++){const ply=i+1;
   if(ply>G.aufbau.bis){ende={ply:i,grund:'bis'};break}
-  const n=B.K[id],eigenZug=c.turn()==B.seite;
+  const n=id!=null?B.K[id]:null,eigenZug=c.turn()==B.seite;
   let m;try{m=c.move(sans[i])}catch{ende={ply:i,grund:'illegal'};break}
-  const san=m.san,nach=knotenZu(G,c.fen()),s={ply,san,seite:eigenZug?'eigen':'gegner',von:id,nach};let offen=false;
-  if(eigenZug){
-   if(!n.e){s.art='unbekannt';s.soll=null;offen=true}
+  const san=m.san,nach=knotenZu(G,c.fen()),s={ply,san,seite:eigenZug?'eigen':'gegner',von:id,nach};
+  if(!n){s.art='ausserhalb';if(eigenZug)s.soll=null;else{s.ueblich=null;s.anteil=null}}
+  else if(eigenZug){
+   if(!n.e){s.art='unbekannt';s.soll=null}
    else{s.soll=n.e.m;s.art=norm(san)==norm(n.e.m)?'repertoire':(n.e.ok||[]).some(o=>norm(o)==norm(san))?'alternative':(n.a||[]).some(a=>norm(a.m)==norm(san))?'zweig':'abweichung'}}
-  else{
-   if(!n.g){s.art='ausserhalb';s.ueblich=null;s.anteil=null;offen=true}
-   else{const u=ueblich(n),k=n.g.find(x=>norm(x.m)==norm(san));s.ueblich=u;s.anteil=k?.a??null;
-    s.art=!k?'ausserhalb':nach!=null&&B.K[nach].lu?'luecke':u&&norm(u.m)==norm(san)?'haeufigst':'selten'}}
+  else if(!n.g){s.art='unbekannt';s.ueblich=null;s.anteil=null}
+  else{const u=ueblich(n),k=n.g.find(x=>norm(x.m)==norm(san));s.ueblich=u;s.anteil=k?.a??null;
+   s.art=!k?'ausserhalb':nach!=null&&B.K[nach].lu?'luecke':u&&norm(u.m)==norm(san)?'haeufigst':'selten'}
   s.eintrag=eigenZug?null:eintrag(G,sans.slice(0,ply));
   schritte.push(s);
-  if(nach==null)ende={ply,grund:offen?'baumende':'ausserhalb'};else id=nach}
- return{schritte,ende:ende||{ply:schritte.length,grund:'partie'}}}
+  if(nach==null&&n&&!verlassen)verlassen={ply,grund:BEKANNT.has(s.art)||s.art=='unbekannt'?'baumende':'ausserhalb'};
+  if(nach!=null&&!n)zurueck.push(ply);
+  id=nach}
+ return{schritte,verlassen,zurueck,ende:ende||{ply:schritte.length,grund:'partie'}}}
 
 // Alle Stellen, an denen der Gegner den häufigsten Weg verließ, solange der Baum dort Gegnerzüge kannte
 const abw=g=>g.schritte.filter(s=>s.seite=='gegner'&&s.ueblich&&s.art!='haeufigst').map(s=>({ply:s.ply,gespielt:s.san,ueblich:s.ueblich,art:s.art,anteil:s.anteil,eintrag:s.eintrag}));
@@ -101,7 +107,7 @@ export const abzweig=(G,sans)=>abzweige(G,sans)[0]||null;
 // Repertoires), Lücken, Ende der Begleitung. modus muss 'nachbesprechung' oder 'coach' sein.
 export function nachbesprechung(G,sans,{modus='nachbesprechung'}={}){if(!darf(modus))throw new Error('Begleitung nur gegen den Coach und nach der Partie');
  const g=gang(G,sans),ab=abw(g),eig=g.schritte.find(s=>s.seite=='eigen'&&s.art=='abweichung');
- return{schritte:g.schritte,ende:g.ende,abzweig:ab[0]||null,abzweige:ab,
+ return{schritte:g.schritte,ende:g.ende,verlassen:g.verlassen,zurueck:g.zurueck,abzweig:ab[0]||null,abzweige:ab,
   eigen:eig?{ply:eig.ply,gespielt:eig.san,soll:eig.soll,art:eig.art}:null,
   luecke:g.schritte.some(s=>s.nach!=null&&!!G.B.K[s.nach].lu),
   eintraege:g.schritte.filter(s=>s.eintrag).map(s=>s.eintrag),

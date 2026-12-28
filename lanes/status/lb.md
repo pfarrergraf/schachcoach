@@ -20,9 +20,11 @@ LB.1 fertig (1 von 5).
   Halbzug 8, bis Halbzug 16), `region(B, aufbau)`: 169 Knoten. Ohne Lf4 (1.d4 c5 2.d5, 1.d4 e5 2.dxe5, 1.d4 g6 … e4 c5)
   und mit …c5 erst nach Halbzug 8 gehört ein Knoten nicht dazu.
 - `eintrag(G, sans)`, `gang(G, sans)` (je Halbzug: repertoire, alternative, zweig, abweichung, unbekannt bzw.
-  haeufigst, selten, luecke, ausserhalb; Ende baumende, ausserhalb, bis, illegal, partie), `abzweig`/`abzweige`,
-  `nachbesprechung(G, sans, {modus})`. Nach jedem Zug sucht der Gang die Stellung über die EPD, so laufen
-  Zugumstellungen weiter, auch solche ohne Kante im Baum (1.d4 c5 2.Lf4 d5 3.e3 Sf6).
+  haeufigst, selten, luecke, ausserhalb, unbekannt), `abzweig`/`abzweige`, `nachbesprechung(G, sans, {modus})`.
+  Nach jedem Zug sucht der Gang die Stellung über die EPD und läuft auch außerhalb des Baums weiter: `verlassen`
+  {ply, grund} unterscheidet `baumende` (bekannter Zug, der Baum geht dort nicht weiter, z. B. 4.h3 aus `e.ok`) von
+  `ausserhalb` (Zug nicht im Baum); `zurueck` nennt die Rückkehr über Zugumstellung, auch ohne Kante im Baum
+  (1.d4 c5 2.Lf4 d5 = 1.d4 d5 2.Lf4 c5). `ende` {ply, grund}: bis, illegal, partie.
 - Fairness: `MODI = ['coach', 'nachbesprechung']`, `darf(modus)`; `nachbesprechung` wirft bei jedem anderen Modus.
 - Tests: `tests/begleiter.test.mjs` (10 Tests: Konstanten, EPD, Region, Zugumstellungen, kein erfundener Eintrag, Lücke
   …Db6, Abzweig, Züge außerhalb des Baums samt Kante ohne Ziel und Baumende, Nachbesprechung, Fairness).
@@ -36,6 +38,16 @@ LB.1 fertig (1 von 5).
 ## Prüfung
 
 `node --test tests/*.test.mjs`: 329 bestanden, 0 fehlgeschlagen. `node tools/check.mjs`: alles in Ordnung.
+
+## Datenvertrag für LB.2 und LB.3
+
+- `tools/begleiter.mjs` importiert `epd()`, `region()`, `ueblich()` und `KONST` aus `begleiter.js` und rechnet sie nicht
+  nach. Passen die Schlüssel nicht, liefert `eintrag()` immer null, und die Tests mit Vorlage bleiben trotzdem grün.
+- `linie`: Züge abwechselnd ab dem eigenen Zug (eigener Zug, häufigste Antwort, eigener Zug, …), höchstens
+  2·`LINIE_EIGENE`−1 = 5 Halbzüge, als Folge spielbar; `zug` = `linie[0]`.
+- LB.3 prüft: jeder Schlüssel führt über `G.idx` zu einem Knoten in `G.region`, Weiß am Zug, Halbzug ≤ 16; jeder
+  Schlüssel in `k` ist ein legaler Zug aus einem Vorgängerknoten im Baum, der zu dieser EPD führt, und `u` gleicht
+  `ueblich()` dieses Vorgängers.
 
 ## Nächster Schritt
 
