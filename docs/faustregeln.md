@@ -65,7 +65,7 @@ Knopf „Weiterüben“, sonst keiner). Die Sätze sind von Hand geschrieben; da
 ### `figuren-tauschen`
 
 - Titel: Mit mehr Material Figuren tauschen
-- Regel: Mit mehr Material tauschst du Figuren.
+- Regel: Mit mehr Material lohnt sich oft ein Figurentausch.
 - Gilt, wenn: nach dem Tausch der Vorsprung bleibt und das Endspiel gewonnen ist
 - Gilt nicht, wenn: der Gegner beim Tauschen Material zurückholt oder das Endspiel trotz Mehrmaterial nicht zu gewinnen ist
 - Art: `rat` · Prüfung: `endspiel` · Kontrolle vor: dem Tausch
@@ -73,14 +73,14 @@ Knopf „Weiterüben“, sonst keiner). Die Sätze sind von Hand geschrieben; da
 - Erkennung: Zug-Regel. Der Zug bietet einen Tausch an (`widerlegung.absicht` meldet `tausch`) oder schlägt eine gleich viel wertvolle Figur (kein Bauer), die der Gegner zurückschlagen kann; dazu steht der Lernende vor dem Zug mindestens einen Bauern vorn.
 - Beispiele: gilt `ft1`, `ft2`; gilt nicht `ft3`, `ft4`
 
-Jeder Tausch macht den Vorsprung im Verhältnis größer: Ein Bauer mehr bei 39 gegen 38 Punkten ist wenig, bei 2 gegen 1 entscheidet er. Mit weniger Figuren hat der Gegner auch weniger Gegenspiel. Die Regel verspricht aber ein gewonnenes Endspiel, und das scheitert auf zwei Wegen: Der Gegner holt im Tausch Material zurück (Zwischenschach, Rückschlag, zweiter Angriff), oder das entstehende Endspiel ist trotz Mehrmaterial remis (Randbauer, ungleichfarbige Läufer). Deshalb wickelt das Modul den Tausch bis zum Ende ab und prüft beides.
+Beim gleichwertigen Figurentausch bleibt der Materialvorsprung bestehen. Oft fällt die Verwertung leichter, weil der Gegner weniger Angriffsmöglichkeiten hat. Gewonnen ist das Endspiel damit noch nicht: Ein Randbauer oder ungleichfarbige Läufer können zum Remis führen. Auch ein Zwischenschach kann den Tausch widerlegen. Deshalb prüft das Modul zuerst die Taktik und dann das Ergebnis des gewünschten Tauschs.
 
 ### `bauern-tauschen`
 
 - Titel: Im Nachteil Bauern tauschen
-- Regel: Bist du im Nachteil, tauschst du Bauern.
-- Gilt, wenn: mit jedem Bauern weniger dem Gegner Material zum Gewinnen fehlt
-- Gilt nicht, wenn: der Tausch ihm einen Freibauern oder eine offene Linie gibt
+- Regel: Mit weniger Material hilft dir oft ein Bauerntausch.
+- Gilt, wenn: dem Gegner dadurch Bauern zum Gewinnen fehlen und deine Verteidigung hält
+- Gilt nicht, wenn: der Tausch einen gefährlichen Freibauern schafft oder dem Gegner entscheidend die Linien öffnet
 - Art: `rat` · Prüfung: `zug` · Kontrolle vor: dem Tausch
 - Weiterüben: `endspiel:falscher-laeufer`
 - Erkennung: Zug-Regel. Ein Bauernzug, der einen Bauern schlägt oder einen Bauerntausch anbietet (der Bauer steht danach im Angriff eines gegnerischen Bauern oder greift selbst einen an); dazu steht der Lernende mindestens einen Bauern zurück.
@@ -91,21 +91,21 @@ Wer hinten liegt, braucht Remis, und viele Endspiele mit Mehrmaterial sind ohne 
 ### `kpk`
 
 - Titel: König und Bauer gegen König
-- Regel: König und Bauer gegen König gewinnt, wenn dein König vor dem Bauern steht.
-- Gilt, wenn: dein König ein Schlüsselfeld vor dem Bauern erreicht
-- Gilt nicht, wenn: der andere König vor dem Bauern die Opposition hält oder es ein Randbauer ist
+- Regel: König und Bauer gegen König gewinnt oft mit einem aktiven König.
+- Gilt, wenn: dein König ein Schlüsselfeld erreicht oder der Bauer allein durchläuft
+- Gilt nicht, wenn: der andere König den Bauern aufhält oder gegen einen Randbauern die Umwandlungsecke erreicht
 - Art: `rat` · Prüfung: `endspiel` · Kontrolle vor: dem Zug
 - Weiterüben: `endspiel:opposition`
 - Erkennung: Endspiel-Regel. Am Ende der Abwicklung stehen nur die Könige und ein Bauer des Lernenden auf dem Brett. Die Prüfung ist exakt über `kpk()`.
 - Beispiele: gilt `kpk1`, `kpk2`; gilt nicht `kpk3`, `kpk4`
 
-König und Bauer gegen König ist das Grundendspiel, auf das viele Tauschgedanken hinauslaufen. Es gewinnt, wenn der König der starken Seite ein Schlüsselfeld vor dem Bauern erreicht; dazu braucht er oft die Opposition. Es hält, wenn der andere König vor dem Bauern steht und die Opposition hat, und gegen einen Randbauern fast immer, weil der König die Ecke erreicht. Das Ergebnis ist hier keine Schätzung: `kpk()` kennt jede Stellung exakt.
+Viele Tauschfolgen enden bei König und Bauer gegen König. Ein Schlüsselfeld sichert dem eigenen Bauern die Umwandlung; manchmal läuft er ohne Hilfe durch. Ein König vor dem Bauern allein garantiert keinen Gewinn. Auch Opposition hilft nur zusammen mit Bauernfeld und Zugrecht. Beim Randbauern ist besonders wichtig, ob der Verteidiger die Umwandlungsecke erreicht. Ein weit entfernter König kann auch gegen einen Randbauern verlieren. `kpk()` entscheidet das Ergebnis exakt.
 
 ### `quadrat`
 
 - Titel: Die Quadratregel
-- Regel: Steht der König im Quadrat des Bauern, holt er ihn ein.
-- Gilt, wenn: nur Könige und Bauern auf dem Brett sind und dem König nichts im Weg steht
+- Regel: Die Quadratregel zeigt, ob der König einen Freibauern allein einholt.
+- Gilt, wenn: der Bauer ungehindert läuft, dem König nichts im Weg steht und du das Zugrecht mitzählst
 - Gilt nicht, wenn: Bauern oder der andere König ihm den Weg versperren oder ein zweiter Freibauer ihn ablenkt
 - Art: `rat` · Prüfung: `endspiel` · Kontrolle vor: dem Zug
 - Weiterüben: `endspiel:quadrat`
@@ -117,67 +117,67 @@ Die Zählung ersetzt das Rechnen: Passt der König in das Quadrat zwischen Bauer
 ### `turm-mehrbauer`
 
 - Titel: Turmendspiel mit einem Mehrbauern
-- Regel: Ein Mehrbauer im Turmendspiel gewinnt, wenn der andere König abgeschnitten ist.
-- Gilt, wenn: der König des Gegners vom Bauern abgeschnitten ist und dein Turm eine Brücke bauen kann (Lucena)
-- Gilt nicht, wenn: sein König vor dem Bauern steht und sein Turm die dritte Reihe von seiner Seite aus hält (Philidor)
+- Regel: Ein Mehrbauer kann im Turmendspiel gewinnen.
+- Gilt, wenn: du die Umwandlung erzwingst, etwa mit einer Turmbrücke in der Lucena-Stellung
+- Gilt nicht, wenn: der Gegner eine Remisstellung hält, etwa die Philidor-Stellung
 - Art: `rat` · Prüfung: `endspiel` · Kontrolle vor: dem Zug
 - Weiterüben: `endspiel:lucena`
 - Erkennung: Endspiel-Regel. Am Ende der Abwicklung je ein Turm und genau ein Bauer mehr für den Lernenden.
 - Beispiele: gilt `tm1`, `tm2`; gilt nicht `tm3`, `tm4`
 
-Turmendspiele sind die häufigsten Endspiele, und ein Mehrbauer reicht oft nicht. Zwei Stellungen entscheiden fast alles: Lucena (der andere König ist abgeschnitten, der Turm baut eine Brücke, das gewinnt) und Philidor (der König steht vor dem Bauern, der Turm hält die dritte Reihe, das hält). Das Modul zeigt, welche der beiden Lagen am Ende der Abwicklung vorliegt, und verweist bei Philidor auf die Übung `philidor`.
+Lucena und Philidor sind zwei wichtige Grundstellungen im Turmendspiel. In der Lucena-Stellung steht der Bauer bereits auf der siebten Reihe, sein König vor ihm und der gegnerische König abgeschnitten. Eine Turmbrücke hilft gegen die seitlichen Schachs. In der Philidor-Verteidigung sperrt der Turm zunächst die dritte Reihe aus Sicht des Verteidigers. Rückt der Bauer vor, wechselt der Turm zu Schachs von hinten. Ein abgeschnittener König allein beweist keinen Gewinn. Das Modul bewertet die konkrete Stellung; die Schlüssel `lucena` und `philidor` sind keine vollständige Erkennung dieser Grundstellungen. Ihre Sätze nennen deshalb nur das Ergebnis der Rechnung.
 
 ### `ungleiche-laeufer`
 
 - Titel: Ungleichfarbige Läufer
 - Regel: Mit ungleichfarbigen Läufern bleibt es oft remis, auch mit Mehrbauern.
-- Gilt, wenn: nur die Läufer übrig sind und der Verteidiger die Felder vor den Bauern beherrscht
-- Gilt nicht, wenn: noch Türme oder Damen auf dem Brett sind oder zwei Freibauern weit auseinander stehen
+- Gilt, wenn: außer Königen und Bauern nur je ein Läufer bleibt und der Verteidiger die Bauern aufhält
+- Gilt nicht, wenn: weit getrennte Freibauern die Verteidigung überfordern oder weitere Figuren den Angriff verstärken
 - Art: `rat` · Prüfung: `endspiel` · Kontrolle vor: dem Tausch
 - Weiterüben: `endspiel:ungleiche-laeufer`
 - Erkennung: Endspiel-Regel. Am Ende der Abwicklung je ein Läufer auf verschiedenen Farben und ein Materialunterschied.
 - Beispiele: gilt `ul1`, `ul2`; gilt nicht `ul3`, `ul4`
 
-Die beiden Läufer beherrschen verschiedene Farben. Der Verteidiger stellt König oder Läufer auf ein Feld vor den Bauern, das der andere Läufer nie angreifen kann, und die Bauern kommen nicht weiter. Deshalb halten diese Endspiele oft sogar mit zwei Bauern weniger. Mit Türmen oder Damen auf dem Brett gilt das nicht mehr, und zwei weit getrennte Freibauern kann ein Läufer allein nicht aufhalten.
+Die Läufer beherrschen verschiedene Feldfarben. Der Verteidiger kann daher eine Blockade auf Feldern aufbauen, die der gegnerische Läufer nicht angreift. König und Läufer halten so oft auch mehrere Mehrbauern auf. Weit getrennte Freibauern können diese Verteidigung überfordern. Mit weiteren Figuren werden Königsangriffe wichtiger; Remis ist dann ebenfalls möglich, aber die Läuferfarben allein erklären es nicht.
 
 ### `dame-offen`
 
 - Titel: Dame und offener König
 - Regel: Gegen einen offenen König zählt mit der Dame das Material weniger: Oft rettet ein Dauerschach.
-- Gilt, wenn: der König keine Bauern vor sich hat und nirgends Schutz findet
-- Gilt nicht, wenn: der König sich hinter Bauern oder Figuren verstecken kann
+- Gilt, wenn: du immer wieder Schach geben kannst und der König keinen Schutz findet
+- Gilt nicht, wenn: der König den Schachs entkommt oder der Gegner den Damentausch erzwingt
 - Art: `rat` · Prüfung: `endspiel` · Kontrolle vor: dem Schach
 - Weiterüben: keiner
 - Erkennung: Zug-Regel. Die Dame gibt Schach, der Lernende steht mindestens einen Bauern zurück und vor dem anderen König stehen höchstens `SCHILD_MAX` Bauern.
 - Beispiele: gilt `do1`, `do2`; gilt nicht `do3`, `do4`
 
-Die Dame erreicht in einem Zug viele Felder. Steht der andere König ohne Bauern vor sich, findet er gegen ihre Schachs keinen Unterschlupf, und ein Dauerschach rettet auch mit weniger Material. Findet der König Schutz hinter Bauern oder Figuren, enden die Schachs, und dann zählt wieder das Material.
+Die Dame erreicht viele Felder und kann einen offenen König mit Schachs verfolgen. Entscheidend ist, ob der Gegner den Schachs entkommt oder einen Damentausch erzwingt. Fehlende Schutzbauern allein garantieren kein Dauerschach. Die Erkennung meldet deshalb nur einen möglichen Gedanken; die Rechnung prüft, ob die Stellung zu halten ist. Ein Remiswert allein beweist keine bestimmte Dauerschachfolge. Der Anwendungssatz behauptet deshalb nur, dass die Stellung nach der Rechnung zu halten ist.
 
 ### `springer-rand`
 
 - Titel: Springer am Rand
 - Regel: Ein Springer am Rand ist meist schlecht.
-- Gilt, wenn: er vom Rand aus wenige Felder erreicht und nichts angreift
-- Gilt nicht, wenn: er dort etwas angreift oder deckt, was sonst verloren geht
+- Gilt, wenn: er dort wenig wirkt und keine wichtige Aufgabe erfüllt
+- Gilt nicht, wenn: er dort eine wichtige Drohung aufstellt oder etwas Nötiges deckt
 - Art: `warnung` · Prüfung: `zug` · Kontrolle vor: dem Zug
 - Weiterüben: `lektion:noah`
 - Erkennung: Zug-Regel. Ein Springer zieht ohne zu schlagen auf die a- oder h-Linie.
 - Beispiele: gilt `sr1`, `sr2`; gilt nicht `sr3`, `sr4`
 
-Vom Rand aus erreicht ein Springer höchstens vier Felder statt acht in der Mitte („Springer am Rand bringt Kummer und Schand“). Er greift wenig an und kommt langsam zurück. Die Regel hat Ausnahmen: Greift er vom Rand etwas an oder deckt er dort etwas, das sonst verloren geht, ist der Zug gut. Als Warnung gilt sie, wenn der Zug teuer ist.
+Vom Rand aus greift ein Springer höchstens vier Felder an, in der Mitte bis zu acht. Ein Randzug kann trotzdem gut sein: Er droht etwas Wichtiges oder erfüllt eine nötige Verteidigungsaufgabe. Ein beliebiger Angriff genügt dafür nicht. Auch die vier Felder erklären keinen Figurenverlust; dafür zeigt die App zuerst die konkrete Widerlegung. Als Warnung gilt die Regel, wenn der Zug teuer ist.
 
 ### `turm-linie`
 
 - Titel: Turm auf die offene Linie und die siebte Reihe
 - Regel: Türme gehören auf offene Linien und auf die siebte Reihe.
-- Gilt, wenn: der Gegner die Linie nicht beherrscht und nichts anderes brennt
-- Gilt nicht, wenn: der Turm dort angegriffen wird oder an anderer Stelle gebraucht wird
+- Gilt, wenn: der Turm dort eindringen oder Ziele angreifen kann und keine dringendere Aufgabe wartet
+- Gilt nicht, wenn: der Turm dort verloren geht oder an anderer Stelle dringend gebraucht wird
 - Art: `rat` · Prüfung: `zug` · Kontrolle vor: dem Zug
 - Weiterüben: `endspiel:kurze-seite`
 - Erkennung: Zug-Regel. Ein Turm zieht ohne zu schlagen auf eine Linie ohne eigenen Bauern (offen oder halb offen) oder auf die siebte Reihe aus Sicht des Lernenden.
 - Beispiele: gilt `tl1`, `tl2`; gilt nicht `tl3`, `tl4`
 
-Türme brauchen offene Linien, um zu wirken; auf der siebten Reihe greifen sie Bauern von der Seite an und sperren den König auf der Grundreihe ein. Das gilt nur, wenn der Gegner die Linie nicht selbst beherrscht und keine dringendere Aufgabe wartet. Wird der Turm dort angegriffen oder anderswo gebraucht, ist der Zug schlecht.
+Auf offenen Linien können Türme in die gegnerische Stellung eindringen. Auf der siebten Reihe finden sie oft Bauern als Angriffsziele. Auch eine umkämpfte Linie kann dafür richtig sein. Ein Angriff auf den Turm allein widerlegt den Zug nicht: Der Turm kann gedeckt sein oder mit Tempo etwas Wichtigeres drohen. Die Rechnung prüft, ob das Eindringen funktioniert oder anderswo eine dringendere Aufgabe wartet.
 
 ### `bauernraub`
 
@@ -196,27 +196,27 @@ In der Eröffnung zählt jedes Tempo. Wer mit unentwickelten Figuren auf Bauernj
 
 - Titel: Früh rochieren
 - Regel: Rochiere früh.
-- Gilt, wenn: die Mitte offen ist oder sich öffnen kann
+- Gilt, wenn: dein König dort sicherer steht und kein wichtiger Zwischenzug nötig ist
 - Gilt nicht, wenn: dabei Material verloren geht oder der König in einen Angriff läuft
 - Art: `rat` · Prüfung: `zug` · Kontrolle vor: der Rochade
 - Weiterüben: `lektion:fried-liver`
 - Erkennung: Zug-Regel. Der Zug ist eine Rochade.
 - Beispiele: gilt `ro1`, `ro2`; gilt nicht `ro3`, `ro4`
 
-Die Rochade bringt den König aus der Mitte, wo sich Linien zuerst öffnen, und verbindet die Türme. Sie ist gut, wenn die Mitte offen ist oder sich öffnen kann. Geht dabei Material verloren oder läuft der König in einen Angriff, ist sie es nicht.
+Die Rochade bringt den König aus der Mitte, wo sich Linien zuerst öffnen, und verbindet die Türme. Sie ist gut, wenn dein König dort sicherer steht und kein wichtiger Zwischenzug nötig ist. Geht dabei Material verloren oder läuft der König in einen Angriff, ist sie es nicht.
 
 ### `schach`
 
 - Titel: Schach nur mit Zweck
 - Regel: Gib Schach nur mit einem Zweck.
-- Gilt, wenn: das Schach nichts gewinnt und der König danach besser steht
-- Gilt nicht, wenn: das Schach Material gewinnt, matt setzt oder ein Dauerschach erzwingt
+- Gilt, wenn: das Schach ein Tempo verliert oder eine stärkere Fortsetzung auslässt
+- Gilt nicht, wenn: das Schach Material gewinnt, einen Angriff stärkt, matt setzt oder ein Dauerschach erzwingt
 - Art: `warnung` · Prüfung: `zug` · Kontrolle vor: dem Schach
 - Weiterüben: keiner
 - Erkennung: Zug-Regel. Der Zug gibt Schach und ist nicht schon als Dame gegen offenen König oder als Tausch erkannt.
 - Beispiele: gilt `sc1`, `sc2`; gilt nicht `sc3`, `sc4`
 
-Ein Schach zwingt den Gegner zu antworten, und das verführt. Ohne Zweck treibt es den König oft auf ein besseres Feld und kostet ein Tempo. Ein Schach mit Zweck gewinnt Material (etwa als Gabel), setzt matt oder erzwingt ein Dauerschach. Als Warnung gilt die Regel, wenn das Schach teuer ist.
+Ein Schach erzwingt eine Antwort. Es kann Material gewinnen, einen Angriff verstärken, matt setzen oder ein Dauerschach sichern. Es kann auch eine stärkere Fortsetzung auslassen. Ein guter Schachzug muss nichts sofort gewinnen; manchmal hält er nur das Gleichgewicht. Die Bewertung prüft den Abstand zum besten Zug, und eine konkrete taktische Widerlegung hat Vorrang.
 
 ## Prüfung (`pruefe`)
 
@@ -230,7 +230,7 @@ bei `art: 'warnung'` gilt sie, wenn der Zug teuer ist.
 | `bauern-tauschen` | der Zug gut ist | `tauschGut`, `tauschSchlecht` |
 | `kpk` | `kpk()` Gewinn meldet | `kpkGewinn`, `kpkQuadrat`, `kpkOpposition`, `kpkEingeholt`, `kpkRandbauer` |
 | `quadrat` | die Zählung des Quadrats das echte Ergebnis vorhersagt | `quadratStimmt`, `quadratTaeuscht` |
-| `turm-mehrbauer` | das Ergebnis „gewonnen“ ist; der Grund sagt dazu, ob der andere König vor dem Bauern steht | `lucena`, `philidor`, `turmAbgeschnittenRemis`, `turmVorGewinn` |
+| `turm-mehrbauer` | die Rechnung das Ergebnis „gewonnen“ meldet; der Satz behauptet keine erkannte Lucena- oder Philidor-Stellung | `lucena`, `philidor`, `turmAbgeschnittenRemis`, `turmVorGewinn` |
 | `ungleiche-laeufer` | das Ergebnis remis ist | `laeuferHaelt`, `laeuferGewinnt` |
 | `dame-offen` | das Ergebnis nicht verloren ist | `dameDauerschach`, `dameReichtNicht` |
 | `springer-rand` | der Zug teuer ist (Warnung) | `randWenig`, `randAngriff`, `randTrotzdem` |
@@ -256,8 +256,8 @@ Zugzwang. `grund` erklärt nur und entscheidet nichts:
 | gewinn | `quadrat` | der andere König steht außerhalb des Quadrats (Zugrecht eingerechnet) | `quadrat` |
 | gewinn | `schluesselfelder` | der König der Bauernseite steht auf einem Schlüsselfeld | `schluesselfelder` |
 | gewinn | `opposition` | sonst: die Könige kämpfen um die Schlüsselfelder | `opposition` |
-| remis | `randbauer` | Randbauer, der König erreicht die Ecke | `randbauer` |
-| remis | `opposition` | der andere König steht vor dem Bauern | `halten` |
+| remis | `randbauer` | Randbauer reicht bei bester Verteidigung nicht zum Gewinn | `randbauer` |
+| remis | `opposition` | der Verteidiger hält den Bauern auf; aktuelle Opposition wird nicht behauptet | `halten` |
 | remis | `quadrat` | sonst: der König holt den Bauern ein | `quadrat` |
 
 Beispiel: `kpk('k7/8/2K5/8/1P6/8/8/8 w - - 0 1')` ergibt `{ergebnis: 'gewinn', bauer: 'w', grund: 'schluesselfelder',
@@ -327,32 +327,32 @@ Vertonung (PLAN.md, Abschnitt 6); diese Spur vertont nichts.
 - `vorsprungWeg`: Dein Vorsprung ist dabei verloren gegangen.
 - `vorsprungReichtNicht`: Der Vorsprung bleibt, reicht hier aber nicht zum Gewinn.
 - `kpkGewinn`: Dein König erreicht ein Schlüsselfeld vor dem Bauern.
-- `kpkOpposition`: Der andere König steht vor dem Bauern und hält die Opposition.
+- `kpkOpposition`: Der andere König hält den Bauern bei bester Verteidigung auf.
 - `kpkQuadrat`: Der Bauer läuft dem König davon.
 - `kpkEingeholt`: Der König holt den Bauern ein.
-- `kpkRandbauer`: Gegen den Randbauern erreicht der König die Ecke.
+- `kpkRandbauer`: Mit dem Randbauern erzwingst du hier keinen Gewinn.
 - `quadratStimmt`: Das Quadrat sagt es richtig voraus.
 - `quadratTaeuscht`: Das Quadrat täuscht hier, weil andere Bauern oder der König den Weg ändern.
-- `lucena`: Der andere König ist vom Bauern abgeschnitten.
-- `philidor`: Der andere König steht vor dem Bauern.
-- `turmAbgeschnittenRemis`: Der andere König ist abgeschnitten, aber der Turm hält trotzdem.
-- `turmVorGewinn`: Der andere König steht zwar vor dem Bauern, wird aber verdrängt.
+- `lucena`: Nach der Rechnung kannst du den Mehrbauern verwerten.
+- `philidor`: Nach der Rechnung hält der Gegner das Turmendspiel remis.
+- `turmAbgeschnittenRemis`: Trotz des Mehrbauern hält der Gegner nach der Rechnung remis.
+- `turmVorGewinn`: Nach der Rechnung gewinnst du trotz der gegnerischen Verteidigung.
 - `laeuferHaelt`: Mit den ungleichfarbigen Läufern hält der Verteidiger.
 - `laeuferGewinnt`: Trotz ungleichfarbiger Läufer reicht der Vorsprung hier.
-- `dameDauerschach`: Die Dame hält den offenen König in Schach.
-- `dameReichtNicht`: Der König findet Schutz, und dann zählt das Material.
-- `randWenig`: Von {z} aus erreicht der Springer nur {n} Felder.
+- `dameDauerschach`: Nach der Rechnung hältst du die Stellung trotz des Materialrückstands.
+- `dameReichtNicht`: Nach der Rechnung rettet das Damenschach die Stellung nicht.
+- `randWenig`: Von {z} aus kann ein Springer höchstens {n} Felder angreifen.
 - `randAngriff`: Von {z} aus greift der Springer {art} an.
 - `linieOffen`: Die {l}-Linie ist offen.
 - `linieSiebte`: Der Turm steht auf der siebten Reihe.
 - `linieHalb`: Die {l}-Linie ist nur halb offen.
 - `linieAngriff`: Auf {z} wird der Turm angegriffen.
 - `raubUnentwickelt`: {n} deiner Leichtfiguren stehen noch auf ihrem Ausgangsfeld.
-- `raubSicher`: Der Bauer ist ohne Gefahr zu holen.
-- `rochadeGut`: Der König steht nach der Rochade sicher.
-- `rochadeTeuer`: Nach der Rochade geht etwas verloren.
-- `schachLeer`: Gewonnen ist mit dem Schach nichts.
-- `schachZweck`: Das Schach hat einen Zweck: Es bringt dir etwas ein.
+- `raubSicher`: Der Bauerngewinn hält mit deinen besten Zügen mit.
+- `rochadeGut`: Die Rochade hält mit deinen besten Zügen mit.
+- `rochadeTeuer`: Die Rochade lässt eine stärkere Fortsetzung aus.
+- `schachLeer`: Das Schach lässt eine stärkere Fortsetzung aus.
+- `schachZweck`: Das Schach hält mit deinen besten Zügen mit.
 - `tauschGut`: Der Bauerntausch hilft dir.
 - `tauschSchlecht`: Der Tausch hilft hier dem Gegner.
 - `randTrotzdem`: Hier steht der Springer am Rand trotzdem gut.
@@ -420,7 +420,7 @@ Der Gedanke war vertretbar, aber vor dem Tausch steht die Kontrolle. Mein Zug: W
 `saetze` (nicht gezeigt, weil der Vorrang gilt):
 
 ```
-Dein Gedanke: Mit mehr Material tauschst du Figuren.
+Dein Gedanke: Mit mehr Material lohnt sich oft ein Figurentausch.
 Das gilt, wenn nach dem Tausch der Vorsprung bleibt und das Endspiel gewonnen ist, aber nicht, wenn der Gegner beim Tauschen Material zurückholt oder das Endspiel trotz Mehrmaterial nicht zu gewinnen ist.
 Hier entsteht nach Rxd8+ Kxd8 ein Damenendspiel, ausgeglichen: Der Vorsprung bleibt, reicht hier aber nicht zum Gewinn.
 ```
@@ -428,29 +428,30 @@ Hier entsteht nach Rxd8+ Kxd8 ein Damenendspiel, ausgeglichen: Der Vorsprung ble
 **Turm auf die siebte Reihe** (tl1, gilt): `3r2k1/pp3pp1/7p/8/8/7P/PP3PP1/2R3K1 w - - 0 1`, Zug Tc7.
 
 ```
-Dein Gedanke: Türme gehören auf offene Linien und auf die siebte Reihe. Das gilt, wenn der Gegner die Linie nicht beherrscht und nichts anderes brennt, aber nicht, wenn der Turm dort angegriffen wird oder an anderer Stelle gebraucht wird. Hier ist Rc7 gut: Der Turm steht auf der siebten Reihe.
+Dein Gedanke: Türme gehören auf offene Linien und auf die siebte Reihe. Das gilt, wenn der Turm dort eindringen oder Ziele angreifen kann und keine dringendere Aufgabe wartet, aber nicht, wenn der Turm dort verloren geht oder an anderer Stelle dringend gebraucht wird. Hier ist Rc7 gut: Der Turm steht auf der siebten Reihe.
 ```
 
 **Tausch in den Randbauern** (ft3, gilt nicht): `3rk3/8/8/8/8/8/P7/K2R4 w - - 0 1`, Zug Txd8+.
 
 ```
-Dein Gedanke: Mit mehr Material tauschst du Figuren. Das gilt, wenn nach dem Tausch der Vorsprung bleibt und das Endspiel gewonnen ist, aber nicht, wenn der Gegner beim Tauschen Material zurückholt oder das Endspiel trotz Mehrmaterial nicht zu gewinnen ist. Hier entsteht nach Kxd8 König und Bauer gegen König, ausgeglichen: Gegen den Randbauern erreicht der König die Ecke.
+Dein Gedanke: Mit mehr Material lohnt sich oft ein Figurentausch. Das gilt, wenn nach dem Tausch der Vorsprung bleibt und das Endspiel gewonnen ist, aber nicht, wenn der Gegner beim Tauschen Material zurückholt oder das Endspiel trotz Mehrmaterial nicht zu gewinnen ist. Hier entsteht nach Kxd8 König und Bauer gegen König, ausgeglichen: Mit dem Randbauern erzwingst du hier keinen Gewinn.
 ```
 
-**König und Bauer gegen König, Opposition** (kpk3, gilt nicht): `k7/8/2K5/8/1P6/8/8/8 w - - 0 1`, Zug Kd5.
+**König und Bauer gegen König, verpasstes Schlüsselfeld** (kpk3, gilt nicht): `k7/8/2K5/8/1P6/8/8/8 w - - 0 1`, Zug Kd5.
 
 ```
-Dein Gedanke: König und Bauer gegen König gewinnt, wenn dein König vor dem Bauern steht. Das gilt, wenn dein König ein Schlüsselfeld vor dem Bauern erreicht, aber nicht, wenn der andere König vor dem Bauern die Opposition hält oder es ein Randbauer ist. Hier entsteht König und Bauer gegen König, ausgeglichen: Der andere König steht vor dem Bauern und hält die Opposition.
+Dein Gedanke: König und Bauer gegen König gewinnt oft mit einem aktiven König. Das gilt, wenn dein König ein Schlüsselfeld erreicht oder der Bauer allein durchläuft, aber nicht, wenn der andere König den Bauern aufhält oder gegen einen Randbauern die Umwandlungsecke erreicht. Hier entsteht König und Bauer gegen König, ausgeglichen: Der andere König hält den Bauern bei bester Verteidigung auf.
 ```
 
-**Lucena** (tm1, gilt): `1K6/1P2k3/8/8/3R4/8/r7/8 w - - 0 1`, Zug Kc7.
+**Lucena-Stellung** (tm1, gilt): `1K6/1P2k3/8/8/3R4/8/r7/8 w - - 0 1`, Zug Kc7.
 
 ```
-Dein Gedanke: Ein Mehrbauer im Turmendspiel gewinnt, wenn der andere König abgeschnitten ist. Das gilt, wenn der König des Gegners vom Bauern abgeschnitten ist und dein Turm eine Brücke bauen kann (Lucena), aber nicht, wenn sein König vor dem Bauern steht und sein Turm die dritte Reihe von seiner Seite aus hält (Philidor). Hier entsteht ein Turmendspiel, für dich gewonnen: Der andere König ist vom Bauern abgeschnitten.
+Dein Gedanke: Ein Mehrbauer kann im Turmendspiel gewinnen. Das gilt, wenn du die Umwandlung erzwingst, etwa mit einer Turmbrücke in der Lucena-Stellung, aber nicht, wenn der Gegner eine Remisstellung hält, etwa die Philidor-Stellung. Hier entsteht ein Turmendspiel, für dich gewonnen: Nach der Rechnung kannst du den Mehrbauern verwerten.
 ```
 
 ## Daten (`faustregeln-wert.json`, `tools/faustregeln.mjs`)
 
+- `gegenlesen`: unabhängige GL.5-Kontrolle aller 48 Beispiele, vor und nach dem Zug auf Tiefe 26 mit MultiPV 1. Neu rechnen: `STOCKFISH=$HOME/.local/bin/stockfish node tools/faustregeln.mjs --gegenlesen`. Jede Zugfolge und jede Einordnung wird in `tests/faustregeln-gl.test.mjs` geprüft.
 - `kpk`: Auswahl der 200 Stellungen (fest vor der Rechnung) und je `[fen, cp, tiefe]` von nativem Stockfish.
 - `anwendung`: je Fall (Pflichtfall und die 48 Beispiele) alle Stellungen, nach denen `anwendung()` fragt, mit allen
   Zügen. `anwendungRechne(werte)` aus `tools/faustregeln.mjs` spielt sie ab und wirft bei einer unbekannten Stellung.
@@ -470,8 +471,14 @@ Dein Gedanke: Ein Mehrbauer im Turmendspiel gewinnt, wenn der andere König abge
   verstößt oder einen Rat teuer befolgt, verlieren Material; dort ist `text` nur der Satz zur Kontrolle. Kein Beispiel
   zeigt einen teuren Regelsatz ohne Taktik. In sr1, sr2, sc1 und sc2 hängt die Figur einfach; Satz drei in `saetze`
   nennt dann einen Grund („nur 4 Felder“, „nichts gewonnen“), der nicht der eigentliche Verlust ist.
-- **Für GL.5**: Satz drei im Pflichtfall („Der Vorsprung bleibt, reicht hier aber nicht zum Gewinn.“) folgt der Zeile auf
-  Tiefe 22 (Dauerschach); PLAN 16 nennt auf Tiefe 26 Dh4+ und Dxh7. Der Verweis `sechste` beim Tausch in ein
-  Damenendspiel passt schwach; mit Vorrang wäre die Blickschule das natürlichere Weiterüben (Entscheidung in BE.17).
+- **Pflichtfall, von GL.5 geprüft**: „Der Vorsprung bleibt“ beschreibt die Materialbilanz unmittelbar nach Txd8+ Kxd8. Die Abwicklung endet vor dem stillen Schach Dh4+; der Satz garantiert nicht, dass der Mehrbauer später erhalten bleibt. PLAN 16 nennt Dh4+ und Dxh7. Beide Wege widerlegen einen sicheren Endspielgewinn. Der Verweis `sechste` beim Tausch in ein Damenendspiel passt schwach; mit Vorrang wäre die Blickschule das natürlichere Weiterüben (Entscheidung in BE.17).
 - **`RAND_FELDER`** steht in `K`, wird aber von keinem Rechenweg benutzt: Ob ein Springer am Rand schlecht steht,
   entscheidet der Abstand zum besten Zug.
+
+## GL.5: Gegenlesen des Katalogs
+
+Alle zwölf Regeln und ihre Bedingungen sind gegengelesen. Absolute Tauschregeln sind jetzt Empfehlungen. Ein König vor dem Bauern, ein Randbauer, ein abgeschnittener König oder ein Angriff auf einen Turm entscheiden für sich allein kein Endspiel oder Zugurteil. Die Bedingungen nennen die nötige konkrete Prüfung. Beim offenen König muss eine haltbare Schachfolge vorhanden sein; fehlende Schutzbauern beweisen sie nicht. Gute Rochaden und Schachs werden nur als nahe am besten Zug beschrieben, ohne aus dem Bewertungsabstand Königssicherheit oder Materialgewinn abzuleiten. Bei Randbauern wird keine bestimmte Königsroute behauptet; beim Springer werden geometrische Angriffsfelder als Obergrenze genannt, keine legalen Züge gezählt.
+
+Der KPK-Grund `opposition` ist ein Sammelschlüssel. Im Beispiel kpk3 stehen die Könige nach Kd5 auf a8 und d5; aktuelle Opposition liegt nicht vor. Der Satz behauptet deshalb nur, dass der Verteidiger den Bauern bei bester Verteidigung aufhält. Der Randbauer in kpk2 gewinnt trotz weit zurückstehendem eigenem König, weil der andere König zu weit weg ist.
+
+Die Grenzen der Prüfung bleiben sichtbar: Eine Enginebewertung ist außerhalb von KPK kein mathematischer Gewinnbeweis. Die Schlüssel `lucena` und `philidor` werden nur anhand der ungefähren Königslage ausgewählt. Ihre Sätze behaupten keine erkannte Grundstellung oder abgeschnittenen König. Taktische Widerlegungen haben weiterhin Vorrang; ein teurer Springerzug wird nicht allein durch die Zahl erreichbarer Felder erklärt. SAN bleibt in den Daten englisch und wird bei der Anzeige durch `de()` übersetzt. Neue Texte benötigen vor der Sprachausgabe passende Clips.

@@ -169,7 +169,7 @@ test('Pflichtfall …Td8: Turmtausch mit Mehrbauer, Vorrang für die Widerlegung
  assert.equal(A.abwicklung.endspiel.art,'dame');assert.equal(A.abwicklung.nach,1);assert.equal(A.abwicklung.ergebnis.t,'remis');
  assert.deepEqual(A.pruefung,{gilt:false,grund:'vorsprungReichtNicht',v:{}});
  assert.equal(A.saetze.length,3);for(const s of A.saetze){assert.doesNotMatch(s,PLATZ);assert.match(s,/[.?]$/)}
- assert.equal(A.saetze[0],'Dein Gedanke: Mit mehr Material tauschst du Figuren.');
+ assert.equal(A.saetze[0],'Dein Gedanke: Mit mehr Material lohnt sich oft ein Figurentausch.');
  assert.match(A.saetze[2],/^Hier entsteht nach Rxd8\+ Kxd8 ein Damenendspiel, ausgeglichen: /);
  assert.deepEqual(A.verweis,{art:'endspiel',id:'sechste'});
  // Die Rechnung kommt ganz aus den eingefrorenen Werten: ohne sie ist nichts fertig
