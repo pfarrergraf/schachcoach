@@ -1564,5 +1564,7 @@
 "r1b2b1r/pp1k1ppp/8/3NP3/6n1/8/PPP2PPP/R3KBNR b KQ - 0 11":[140,21,"d7c6",304],
 "r1bqkb1r/pp3ppp/8/1N1pP3/6n1/8/PPP2PPP/R2QKBNR w KQkq - 1 9":[117,21,"d1d5",107],
 "r1bqkb1r/pp3ppp/8/1N1QP3/6n1/8/PPP2PPP/R3KBNR b KQkq - 0 9":[134,20,"f8b4",155],
-"r1b1kb1r/ppN2ppp/8/3qP3/6n1/8/PPP2PPP/R3KBNR b KQkq - 1 10":[135,20,"e8d7",226]
+"r1b1kb1r/ppN2ppp/8/3qP3/6n1/8/PPP2PPP/R3KBNR b KQkq - 1 10":[135,20,"e8d7",226],
+"r1b1kb1r/pp2pppp/2n2n2/3p4/Q1BP1B2/2P1PN2/Pq3PPP/RN2K2R b KQkq - 0 8":[-644,20,"d5c4",-610],
+"r2q1r1k/pp1bnppB/4p3/3nR3/3P4/2NQ4/PP3PPP/R1B3K1 b - - 0 15":[694,20,"d5f6",735]
 }

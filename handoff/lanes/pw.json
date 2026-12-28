@@ -1,15 +1,17 @@
 {
   "lane": "pw",
   "ready": null,
-  "ready_base": null,
+  "ready_base": "af7603f8ca35bd0c77d95a93653f35156dae7690",
   "done": false,
   "waits_on": [],
-  "wiring": [],
+  "wiring": [
+    "audio/: neun geänderte w-Erklärungen aus acht Lektionen nachvertonen; genaue Liste in lanes/status/pw.md. Zugriff ist für PW tabu. Keine Änderung an Shared-JS-Dateien nötig."
+  ],
   "questions": [],
-  "next": "PW.1/PW.2 fortsetzen: STOCKFISH=$HOME/.local/bin/stockfish node tools/wider.mjs --workers=16 ausführen (höchstens 16 Fäden insgesamt, keine andere Engine-Rechnung parallel). Nativer Stockfish ist bereitgestellt; Antwortdatei vom 28.12. 08:35 gelesen. wider-wert.json enthält 89/715 vollständige Stellungen, der Lauf wurde sauber angehalten. Danach lanes/status/pw-wider.json prüfen: bisher ein belegter Bestrafungsfehler london-queen-trap~0:12:Qa4, Qxa1 verliert 64 cp gegenüber Ne4; nach Qxb2 ist Bxc4 die beste Verteidigung (-590 cp), nicht Be2 (-617 cp). Alle Bestrafungsfehler beheben, beste Verteidigung zuerst zeigen, schwächere Verteidigungen ehrlich benennen und im Status aufführen. Neue Folgen erneut vorrechnen. Erst bei vollständigen fehlerfreien Daten collect()/inspect() in tools/check.mjs aktivieren (fehlende Belege und >60 cp hart; Verteidigerbefunde nur im Statusbericht). PW.1 und PW.2 zusammen abhaken und übergeben. Zusatzauftrag 16 Hinweise ist abgeschlossen: native Tiefe 20 für alle legalen Züge an 14 Stellungen, fünf ok-Alternativen entfernt, book.json mit passenden PVs aktualisiert, alle drei verbleibenden Hinweise sind bereits gambit:true. Zwei neue Regressionstests; reproduzierbar tools/pw-hinweise.mjs --refresh --book mit explizitem STOCKFISH. Keine Shared Files geändert. Danach PW.3. Letztes Gate: 28/29 Dateisuiten grün, nur varianten.test.mjs (spawnSync EPERM direkt bestätigt); beide PW-Dateisuiten grün; check Exit 0 mit drei markierten Gambit-Hinweisen. Runner wiederholt volles Gate außerhalb der Sandbox.",
+  "next": "PW.1/PW.2 sind vollständig vorbereitet: 170 Widerlegungen, 708 aktuelle Stellungen, neun Fehler in acht Lektionen behoben; check liest alle Belege. Commitauftrag handoff/lanes/pw.commit.json vom Runner committen lassen und danach bereit-SHA setzen. Voll-Gate erneut außerhalb der Sandbox: lokal 30/31 Dateisuiten grün, ausschließlich bekannte varianten.test.mjs/spawnSync-EPERM-Ausnahme; check Exit 0, drei bereits markierte Gambit-Hinweise. Danach genau PW.3: tools/kontrast.mjs, kontrast.json und pruef.json nach docs/vision-2500/PLAN.md Abschnitte 5/6. Quelle Lichess CC0, Rohdaten nur /tmp/schachcoach-pw/, strikt getrennte Aufgaben/Partien/Stellungen und ausgeglichene Schlag-/Schachanteile; je Datei 600 Stellungen mit beiden Urteilen, dazu 600 Prüfaufgaben in pruef.json. Jede Angabe native Tiefe 20, STOCKFISH=$HOME/.local/bin/stockfish, höchstens 16 Fäden. PW.4 später. Integrator-Nacharbeit: neun geänderte Erklärungen nachvertonen (Liste im Status).",
   "round": {
     "turns": 1,
-    "minutes": 12,
+    "minutes": 30,
     "account": "x2"
   }
 }

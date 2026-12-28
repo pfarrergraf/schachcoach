@@ -193,7 +193,7 @@ export const LESSONS = [
  {m:"Qb3",q:"c3 steht schon. Wie deckst du b2 und forderst seine Dame heraus?",h:"Dame gegen Dame.",t:"Natürlich und gut.",ok:{Qc2:"Auch gut und einfacher.",Qc1:"Passiver, aber spielbar.",Nbd2:"Ein Bauernopfer. Spielbar, hier üben wir den ruhigen Weg."}},
  ["c4","Er jagt deine Dame."],
  {m:"Qc2",q:"Die Dame ist angegriffen. Sie muss b2 weiter bewachen. Wohin?",h:"Ein Schritt zurück auf die Diagonale.",t:"b2 bleibt gedeckt.",ok:{Qxb6:"Auch gut und sogar etwas genauer: Damentausch, dann Sa3 gegen b5."},
-  w:{Qd1:["Dann ist b2 ungedeckt.","Qxb2 Nbd2 Qxc3"],Qa4:["Auch von hier siehst du b2 nicht, und dahinter steht der Turm.","Qxb2 Be2 Qxa1"]}},
+  w:{Qd1:["Dann ist b2 ungedeckt.","Qxb2 Nbd2 Qxc3"],Qa4:["Nach ...Dxb2 ist Lxc4 die beste Verteidigung. Du holst einen Bauern zurück, bleibst aber klar im Nachteil. Dein Turm a1 ist weiter angegriffen.","Qxb2 Bxc4"]}},
  ["Bf5","Er stellt dir einen Läufer hin. Ein Versehen?"],
  {m:"Qc1",q:"Vorsicht, Falle! Der Läufer f5 ist ungedeckt. Was passiert, wenn deine Dame c2 verlässt?",h:"Wer bewacht b2, und was steht dahinter?",t:"Richtig: Die Dame bleibt bei b2. Der Läufer hat Tempo gewonnen, mehr nicht.",
   w:{Qxf5:["Da ist die Falle: Deine Dame bewacht b2 nicht mehr, und der Turm a1 ist gefangen.","Qxb2 Qh3 Qxa1"],e4:["Der Bauer wird einfach genommen.","Bxe4"]}},
