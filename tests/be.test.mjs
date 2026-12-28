@@ -420,12 +420,12 @@ test('BE.10: Pflichtfall: Text nennt Tf5+, die gleich guten Züge und keinen Bau
  assert.ok(!txt.some(t=>/Bauern? gewinnt|gewinnt einen Bauern|Darauf kommt|Tf4 gewinnt/.test(t)),'der alte gain()-Satz entfällt');
  assert.deepEqual(knoepfe,[['Mehr','Weiter']]);assert.deepEqual(brett,[],'ohne „Mehr“ bleibt das Brett, wie es ist');
  ({txt,knoepfe,brett}=await rzLauf(RICHTIG.pflicht,{antworten:['m']}));
- const v=['Txc6 liegt nahe, kostet aber 6,9 Bauern.','a4+ liegt nahe, kostet aber 1,8 Bauern.','Tf6 liegt nahe, kostet aber 11,0 Bauern. Diesen Zug hast du hier früher gespielt.'],i=v.map(s=>txt.indexOf(s));
+ const v=['Ld3+ liegt nahe, kostet aber 1,9 Bauern.','Tc5+ liegt nahe, kostet aber 2,8 Bauern.','Tf6 liegt nahe, kostet aber 11,0 Bauern. Diesen Zug hast du hier früher gespielt.'],i=v.map(s=>txt.indexOf(s));
  assert.ok(i.every((x,j)=>x>2&&(!j||x>i[j-1])),txt.join(' | '));
  assert.ok(txt.includes('Lxf1 schlägt den Turm auf f1.'),txt.join(' | '));
- assert.equal(txt[txt.indexOf('Deshalb wäre Txc6 ein Fehler.')-1],'Schwarz gewinnt einen Turm.');assert.ok(txt.includes('Deshalb wäre a4+ ein Fehler.'));
+ assert.equal(txt[txt.indexOf('Deshalb wäre Ld3+ ein Fehler.')-1],'Schwarz gewinnt einen Läufer.');assert.ok(txt.includes('Deshalb wäre Tc5+ ein Fehler.'));
  assert.equal(txt.at(-1),'Deshalb war Tf6 ein Fehler.','der früher gespielte Zug war ein Fehler, die anderen wären es');
- assert.deepEqual(knoepfe,[['Mehr','Weiter'],...Array(3).fill(['Nochmal zeigen','Weiter'])]);assert.equal(brett.at(-1),Wl.zug(RICHTIG.pflicht.fen,'Rf5+').after,'danach wieder die Stellung nach dem Zug')});
+ assert.deepEqual(knoepfe,[['Mehr','Weiter'],['Weiter'],['Weiter'],...Array(3).fill(['Nochmal zeigen','Weiter'])],'Ld3+ Txd3+ cxd3 Lxf1: drei Schritte');assert.equal(brett.at(-1),Wl.zug(RICHTIG.pflicht.fen,'Rf5+').after,'danach wieder die Stellung nach dem Zug')});
 
 test('BE.10: Einziger Zug: die Folge beginnt vor dem Zug mit dem gespielten Zug und endet ohne „Fehler“',async()=>{
  const F=RICHTIG.einzig,{R,log,txt,knoepfe,brett}=await rzLauf(F,{antworten:['m']});assert.equal(R.stufe,2);
@@ -440,10 +440,10 @@ test('BE.10: Zeit um, Engine aus, Zug zu weit hinter dem besten: kein falscher A
  // Rf4 liegt 12 cp hinter Rf2: gleich gut; ein Zug ohne Wert oder mehr als 50 cp dahinter bekommt keine Begründung (BE.11)
  r=await rzLauf(RICHTIG.pflicht,{zug:'Rf6'});assert.equal(r.R,null);assert.deepEqual(r.txt,['Ich rechne die Stellung durch …','dann']);
  // jede Stellung „dauert“ 4 s: Absatz steht, ohne „nicht rechtzeitig fertig“; die abgebrochenen Folgen sagen es selbst
- r=await rzLauf(RICHTIG.verlockend,{uhr:4000,antworten:['m']});assert.ok(r.gerechnet.length<=5,String(r.gerechnet.length));
+ r=await rzLauf(RICHTIG.d72l2,{uhr:4000,antworten:['m']});assert.ok(r.gerechnet.length<=5,String(r.gerechnet.length));
  assert.ok(!r.txt[1].includes(Wl.FEST.offen),r.txt[1]);assert.ok(r.txt.some(t=>t.endsWith(Wl.FEST.offen)),r.txt.join(' | '));
  for(const g of r.gerechnet){assert.ok(g.ms>=1000);if(g.multi>4)assert.equal(g.multi,new Chess(g.fen).moves().length)}
- assert.equal(r.gerechnet[0].multi,new Chess(RICHTIG.verlockend.fen).moves().length,'vor dem Zug eine Zeile je legalem Zug')});
+ assert.equal(r.gerechnet[0].multi,new Chess(RICHTIG.d72l2.fen).moves().length,'vor dem Zug eine Zeile je legalem Zug')});
 
 test('BE.10: Taktik, Zugkarte, eigene Fehler und Blickschule begründen den richtigen Zug',()=>{
  const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)));
