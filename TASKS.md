@@ -240,7 +240,7 @@ alter Export laden verlustfrei. Danach prüft der Integrator im Browser, dann de
 - [x] TE.3 Fortschritt: Kompetenzprofil mit Bereich und Datenmenge, unter der Mindestmenge keine Einstufung
 - [ ] TE.4 Fehlerkarte mit Frage zur Ursache; Kur und Prüfung als Ablauf; feste Sätze in `saetze.js`
 - [x] TE.5 Heute: Schritte aus `empfehlung` in den Tagesplan
-- [ ] TE.6 Messung: Verlauf je Woche und Bedenkzeitklasse, fester Ausgangswert, Minuten je Kompetenz; Profil vom PC hat Vorrang
+- [x] TE.6 Messung: Verlauf je Woche und Bedenkzeitklasse, fester Ausgangswert, Minuten je Kompetenz; Profil vom PC hat Vorrang
 - [ ] TE.7 Neue Dateien in `sw.js`; `pruef.json` erst zur Prüfung laden
 
 ## Blickschule und Eröffnungsbegleiter (Eigentümer 28.12.)

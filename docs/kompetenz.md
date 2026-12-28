@@ -300,6 +300,45 @@ Die Module sind fertig und getestet; der Einbau gehört TE. Je Punkt: wo, was, U
     Schnell, Eroeffnung, Sonst). Für `partie()` braucht jeder Eintrag eine Fehlerart aus `muster.js` (`art`) und eine
     Phase (`ph`); Zeitnot und Schnell gehen als `us`/`ur` (`zeitnot`, `vorschnell`) ein. TE legt die Zuordnung fest.
 
+    **Eingebaut (TE.6):** `kurVerlauf(modell, daten, {jetzt, wochen, minuten})` in `meine.js` liefert je Kompetenz mit Kur
+    (laufend oder früher) Kalenderwochen ab Montag, die erste ab Kurbeginn, je Bedenkzeitklasse `zaehlung()`, dazu
+    `basis` (fest aus dem Modell, mit `je100`), `seit` (Messklasse seit Kurbeginn) und Minuten aus
+    `Ln.minutenJeKompetenz`. Höchstens `VERLAUF.WOCHEN` (12) Wochen; unter `VERLAUF.DUENN` (200) eigenen Zügen zeichnet
+    die Kurve die Woche hohl. `mitProfil(browser, profil)` macht aus `profil.messung` Partien und Fehler im Format oben:
+    je Partie hat das Profil Vorrang, Browser-Partien, die es nicht kennt, kommen samt Fehlern dazu, `profil:true`.
+    „Fortschritt“ und „Heute“ (`kpd()` in `app.js`) lesen beide daraus.
+
+    **Format `messung`** (neuer Schlüssel im Profil, Version 1, kompakt, weil das Profil im `localStorage` liegt):
+
+    ```js
+    {v:1,
+     partien:[[id, at, sp, me, zn, win, st, mx]],    // alle analysierten Partien ohne Bullet, Variante Standard, auch ohne Fehler
+     fehler:[[id, zug, art, ph, vor, nach, ur]]}     // je Partie höchstens 5, die ersten nach `zug` (wie `deckel()`); nicht nur die Auswahl in `fehler`
+    ```
+
+    `at` ms, `sp` wie `SPEED` (`klassisch` wird `classical`), `me` `'w'|'b'`, `zn` eigene Züge, `win` `'w'|'b'|''`,
+    `st` Lichess-Status, `mx` höchster eigener Vorteil in cp oder `null`; `zug` eigene Zugnummer (`p // 2 + 1`), `vor`
+    `cb`, `nach` `ca` (cp aus eigener Sicht), `ur` `'zeitnot'|'vorschnell'|null`. Ohne gültige `messung` (älteres
+    Profil) bleibt es bei den Browser-Daten. Die Grenzen (ohne Bullet, höchstens 5 Fehler je Partie) verlieren nichts,
+    weil `zaehlt()` und `deckel()` den Rest ohnehin verwerfen, und halten das Profil klein: `Pr.speichern` scheitert sonst
+    am Speicherlimit, und dann fehlt das ganze Profil.
+
+    **Zuordnung der Kategorien:**
+
+    | `k` (meine.py) | `art` | Bedingung |
+    |---|---|---|
+    | Einsteller | `einsteller` | |
+    | Drohung | `matt` | der Gegner setzt im nächsten Zug matt (`ops_mate`) |
+    | Drohung | `drohung` | sonst |
+    | Taktik | `geschenk` | Motiv „Hängende Figur“ |
+    | Taktik | `chance` | sonst |
+    | Zeitnot, Schnell, Eroeffnung, Sonst | `stellung` | kein sofortiger Materialverlust erkannt |
+
+    Phase: `o` → `auf`, `m` → `mitte`, `e` → `end` (meine.py: Eröffnung bis Halbzug 20 wie `muster.js`; Endspiel nach
+    eigener Materialgrenze, leicht anders als `phase()`). `ur`: `zeitnot` bei `z`, sonst `vorschnell` bei `s`, sonst
+    `null`, unabhängig von `k` (auch ein Einsteller in Zeitnot speist `zeit`). Dass `meine.py` mehr Fehler findet als der
+    Browser, gleicht `deckel()` aus.
+
 ### Offline (TE.7)
 
 14. **`sw.js`**: `kompetenz.js`, `diagnose.js`, `transfer.js` in die Dateiliste; `pruef.json` nicht vorab laden.
@@ -314,4 +353,4 @@ Die Module sind fertig und getestet; der Einbau gehört TE. Je Punkt: wo, was, U
 | `saetze.js` | feste Sätze aus `REGELN`, `FORMEN`, `URSACHEN`, `SELBST`, Schritttitel | etwa 30 Einträge |
 | `index.html`, `style.css` | Kompetenzprofil, Ursachenfrage, Prüfung | nach Entwurf |
 | `sw.js` | drei Module | 3 Zeilen |
-| `tools/meine.py` | Zuordnung der Kategorien zu Art und Phase | nach TE |
+| `tools/meine.py` | Schlüssel `messung` (Format und Zuordnung unter Punkt 13) | etwa 15 Zeilen |
