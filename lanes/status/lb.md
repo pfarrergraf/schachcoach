@@ -78,7 +78,9 @@ den Baum führen, fließen dort weiter).
 ### Befunde zu den Einträgen mit `x` (für GL.2)
 
 - 1.d4 d5 2.Lf4 e6 3.e3 c5 4.Sf3 Sc6 5.c3 cxd4 6.exd4 Db6: Kein Kandidat aus dem Baum hält die Schwelle (Sbd2, Lg3, Ld3). Stockfish
-  nimmt b4 (38), Db3 ist gleich gut (38). Der Plan-Satz der Gruppe `db6-c3` nennt Db3 oder Dc2, der Eintrag aber b4.
+  nimmt b4 (38), Db3 ist gleich gut (38). **Widerspruch im selben Eintrag:** Der Zug b4 zieht den Bauern von b2 weg, der
+  Plan-Satz der Gruppe `db6-c3` sagt „Decke b2 mit der Dame von b3 oder c2“. Behebung für GL.2: engere Gruppe für diese Stellung
+  (zum Beispiel `q@b6`, `P@c3`, `!P@e*`, `n@c6`) mit einem Satz zu b4, oder die Regel um einen Gleichstand mit einem Zug des Plans erweitern.
 - Gruppe `lf5` empfiehlt „Mit Db3“ auch dort, wo Db3 noch nicht legal ist (c-Bauer auf c2). Nach dem Eintragszug c3 ist Db3 möglich.
   In 1.d4 d5 2.Lf4 c5 3.e3 Sc6 4.Sf3 cxd4 5.exd4 Lf5 ist der Zug Ld3.
 
@@ -293,3 +295,10 @@ einer Lektion; die übrigen sind nach Bauernbild verglichen (mit c3 / ohne c3):
 LB ist fertig. Für GL.2 bereit (Einträge mit `x` und die zehn neuen Gruppen besonders prüfen). Die Erweiterung des Baums über
 `tools/repertoire.py` macht der Integrator mit der Liste oben. Danach werden aus Einträgen mit `x` Baumeinträge. Dafür
 `node tools/begleiter.mjs` neu laufen lassen.
+
+**Die Erweiterung des Baums und die Neuerzeugung des Begleiters gehören in dieselbe Scheibe, sonst wird das Gate rot.** Gründe:
+- Ein neuer Lauf von `tools/repertoire.py` vergibt neue Knoten-IDs, `r.id` passt dann nicht mehr (Test „Schlüssel = EPD …“).
+- Frühere Schlüssel mit `x` werden zu Knoten, der Test meldet dann „x, aber im Baum“.
+- `node tools/begleiter.mjs` muss mit Stockfish laufen, weil neue Baumstellungen Werte mit Tiefe 18 bzw. 20 brauchen.
+- Das Werkzeug kann mit „Ohne passende Notiz“ abbrechen. Oder eine frühere x-Stellung bekommt jetzt eine andere erste Gruppe.
+  Dann die Notizen anpassen und die Liste „Feste Sätze“ in `docs/begleiter.md` nachziehen; der Doku-Test verlangt das.
