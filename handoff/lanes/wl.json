@@ -1,16 +1,16 @@
 {
   "lane": "wl",
-  "ready": "fd8bb14",
-  "done": false,
+  "ready": null,
+  "done": true,
   "waits_on": [],
   "wiring": [
     "app.js (BE.12, etwa 5 bis 8 Zeilen): richtigZeig auf Wl.begruendungKurz umstellen (Absatz sofort), bei „Mehr“ erst Wl.begruendungMehr(R, rechne) mit sichtbarem „Ich rechne …“; Urteil (BE.11) ebenso mit Wl.urteilKurz/Wl.urteilMehr, Unterschied aus R.unterschied.satz statt aus R.text. Aufrufe in docs/widerlegung.md, „Aufruf für den Einbau (BE.10, seit WL.6 für BE.12)“ und „(BE.11, …)“. Bis dahin liefert Wl.urteil (alles auf einmal) den Unterschied weiter in R.text hinter „Besser ist …“."
   ],
   "questions": [],
-  "next": "Fix für das rote volle Gate (BE.11) in 9acda80 (Spur-Gate grün: 571/571, check in Ordnung). Nächste Runde: prüfen, ob fd8bb14 in main ist (git merge-base --is-ancestor fd8bb14 main). Ja: ready:null, done:true setzen, Beiblatt committen. Nein und neue Merge-Notiz: Gate-Log lesen und beheben. Sonst nichts tun.",
+  "next": "Nichts mehr zu tun: alle Punkte WL.1–WL.6 abgehakt, fd8bb14 ist in main. Einbau ist BE.12 (Integrator, siehe wiring).",
   "round": {
-    "turns": 20,
-    "minutes": 15,
+    "turns": 4,
+    "minutes": 2,
     "account": "c3"
   }
 }
