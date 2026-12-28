@@ -4,8 +4,8 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wl`
 
 ## Fortschritt
 
-WL.1 bis WL.7 fertig (7 von 7). Gate grün: `node --test tests/*.test.mjs` 587 von 587, `node tools/check.mjs` in Ordnung
-(3 Hinweise, schon auf `main`). Bereit: 2362695 (WL.7).
+WL.1 bis WL.8 fertig (8 von 8). Gate grün: `node --test tests/*.test.mjs` 611 von 611, `node tools/check.mjs` in Ordnung
+(3 Hinweise, schon auf `main`). Bereit: f3423a2 (WL.8).
 
 ## WL.1: `widerlegung.js`
 
@@ -200,10 +200,23 @@ WL.1 bis WL.7 fertig (7 von 7). Gate grün: `node --test tests/*.test.mjs` 587 v
   `widerlegung-faelle.mjs` ab WL.5 abschneidet). Tests in `tests/widerlegung-rang.test.mjs` (9).
 - Neue Sätze in `FEST` (rang, rangliste, rangIch, mattFuer, mattGegen, gesamt*, pointe) sind nicht in `saetze.js` und nicht vertont.
 
+## WL.8: Denkimpuls, Folgeentscheidung, Wiedererkennung (`denkimpuls`, `entscheidungen`, `entscheide`, `wiedererkennung`)
+
+- `denkimpuls(fen, rechne)`: zwei Aufrufe, Lage wie `lageVon` für den besten Zug, Satz im Präsens mit Frage; nennt nie die
+  Lösung (`verraet` prüft SAN, deutsche Figurenbuchstaben, Zielfeld). Planstellung 16.1: „Dein Turm auf d8 ist angegriffen.
+  Musst du ihn wegziehen, oder hast du eine eigene Drohung?“
+- `entscheidungen(F, rechne)`: an den Pointen (höchstens `ENTSCHEIDUNG_MAX` = 2), mit `vorher`, `erwartet`, `auch` (gleich gut),
+  `nicht`, Grund, Widerlegung, `w`. Planstellung: nach Nxd8 Rxd8 statt Nxf1, nach Rc1 f5 statt Rd1+. `entscheide(E, zug)`
+  rechnet nichts (richtig, gleich, verlockend, geht, fehler).
+- `wiedererkennung(I, {pointe, faustregel})`: genau ein Merksatz aus `MERK` (feste Sätze `merk…`), Verweis als Kennung auf
+  Blickschule, Lichess-Thema oder Faustregel (kein Import von `faustregeln.js`, das importiert schon `widerlegung.js`).
+- 40 Stellungen aus WL.2: kein Impuls und kein Merksatz verrät die Lösung; Verteilungen in `docs/widerlegung.md`.
+- `tools/widerlegung.mjs --rang` rechnet jetzt nur fehlende Werte (neu: Nullzug der Planstellung); `pointen` antwortet unverändert.
+
 ## Nächster Schritt
 
-Alle Punkte des Abschnitts WL sind fertig (WL.7 dazu, bereit 2362695). Einbau ist BE.12 und BE.19 (Integrator, Aufruf in
-`docs/widerlegung.md`, „Aufruf für den Einbau (BE.19)“).
+Spur fertig (done): WL.1–WL.8 abgehakt; WL.8 bereit als f3423a2. Einbau ist BE.12, BE.19 und BE.20 (Integrator bzw. Spur be,
+Aufrufe in `docs/widerlegung.md`, „Aufruf für den Einbau (BE.19)“ und „(BE.20)“).
 
 ## Für den Einbau (BE.9, BE.10, BE.11, BE.12)
 

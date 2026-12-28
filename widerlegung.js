@@ -44,6 +44,8 @@ export const K={
  LAGE_DEUTLICH_CP:150, // ab diesem Betrag „deutlich besser/schlechter“
  LAGE_ENTSCHIEDEN_CP:1000, // ab diesem Betrag (oder Matt) „gewonnen/verloren“
  POINTE_CP:100,      // PLAN: Pointe, wo ein verlockender Zug des Lernenden mindestens so viel schlechter ist als der beste
+ // Denkimpuls, Folgeentscheidung, Wiedererkennung (PLAN 16.2)
+ ENTSCHEIDUNG_MAX:2, // PLAN: „höchstens zwei Folgeentscheidungen je Aufgabe“
 };
 
 const ART={p:'den Bauern',n:'den Springer',b:'den Läufer',r:'den Turm',q:'die Dame',k:'den König'},
@@ -241,6 +243,29 @@ export const FEST={
  gesamtGleich:'Nach dem besten Zug {z} ist die Stellung ausgeglichen ({zahl}).',
  gesamtEnde:'Nach dem besten Zug {z} ist die Partie für dich {wort} ({zahl}).',
  pointe:'Hier ist {zug} richtig, nicht {nicht}.',
+ // Denkimpuls, Folgeentscheidung, Wiedererkennung (PLAN 16.2)
+ impulsSchach:'Dein König steht im Schach. Prüfe jede Antwort: wegziehen, dazwischenziehen, schlagen.',
+ impulsAngriff:'{wer} auf {z} ist angegriffen. Musst du {ihn} wegziehen, oder hast du eine eigene Drohung?',
+ impulsMatt:'Es droht Matt. Was spielt der Gegner, wenn du nichts tust?',
+ impulsUmwandlung:'Es droht eine Umwandlung. Was spielt der Gegner, wenn du nichts tust?',
+ impulsDrohung:'Es droht etwas. Was spielt der Gegner, wenn du nichts tust?',
+ impulsChanceMatt:'Schau auf den König des Gegners. Welche Schachs hast du?',
+ impulsChance:'Hier ist etwas zu holen. Welche Schachs, Schlagzüge und Drohungen hast du?',
+ impulsRuhig:'Es droht nichts. Welche Schachs, Schlagzüge und Drohungen hast du?',
+ entFrage:'Nach {zug} bist du wieder am Zug.',
+ merkSchach:'Steht dein König im Schach, prüfe jede Antwort, nicht nur die erste.',
+ merkRetten:'Ist eine Figur angegriffen und du hast nichts Stärkeres, bring sie in Sicherheit.',
+ merkGegen:'Wird eine Figur angegriffen, prüfe zuerst den Gegenangriff.',
+ merkGegenTausch:'Wird eine Figur angegriffen, prüfe zuerst den Gegenangriff. Rechne bis zum Ende des Schlagabtauschs.',
+ merkDrohung:'Frag dich vor jedem Zug, was der Gegner spielt, wenn du nichts tust.',
+ merkMatt:'Prüfe zuerst alle Schachs: Manchmal steht am Ende ein Matt.',
+ merkUmwandlung:'Ein Bauer kurz vor der Umwandlung ist oft mehr wert als eine Figur.',
+ merkFesselung:'Stehen zwei Figuren des Gegners auf einer Linie, prüfe die Fesselung.',
+ merkAbzug:'Zieht eine Figur von einer Linie weg, kann die Figur dahinter angreifen.',
+ merkGabel:'Greift ein Zug zwei Ziele zugleich an, rettet der Gegner nur eines.',
+ merkHaengt:'Schau vor jedem Zug, welche Figur des Gegners ungedeckt ist.',
+ merkTausch:'Rechne einen Schlagabtausch bis zum Ende.',
+ merkKann:'Prüfe vor jedem Zug alle Schachs, Schlagzüge und Drohungen.',
 };
 // Teilsatz zu einem Baustein (setzt pruefe voraus; Figurennamen kommen vom Brett)
 export function teil(fen,san,b){const x=lage(fen,san);if(!x)return null;
@@ -643,14 +668,16 @@ export function gesamtlage(w){const b=w.z[0],t=wort(b.cp),v={z:b.san,wort:t,zahl
 // lernender: Farbe; ohne Angabe bei einer Widerlegung (F.falsch) der Verteidiger, sonst der Angreifer (die Seite, die beginnt).
 // Je Schritt des Lernenden ein Aufruf, je Pointe dazu bis zu acht. -> {p:[{i, san, nicht:{san, uci, cp, verlust}, satz, fehler,
 // widerlegung}], fertig, tiefe}
-export async function pointen(F,rechne,{lernender=null}={}){const l=lernender??(F.falsch?anders(F.angreifer):F.angreifer),p=[];let fertig=true,tiefe=null;
+export async function pointen(F,rechne,o={}){const P=await pointenW(F,rechne,o);return{...P,p:P.p.map(({w,...x})=>x)}}
+// wie pointen, je Pointe dazu w (Werte der Stellung am Schritt, alle Züge) für die Folgeentscheidung
+async function pointenW(F,rechne,{lernender=null}={}){const l=lernender??(F.falsch?anders(F.angreifer):F.angreifer),p=[];let fertig=true,tiefe=null;
  const t=x=>{if(x?.tiefe!=null)tiefe=tiefe==null?x.tiefe:Math.min(tiefe,x.tiefe)};
  for(const [i,s] of F.schritte.entries()){if(!i||new Chess(s.fen).turn()!=l)continue;
   const w=await werte(rechne,s.fen,true);if(!w){fertig=false;continue}t({tiefe:w.t});if(w.z[0].uci!=s.uci)continue;
   const v=verlockende(s.fen,w,s.uci,null,null,K.POINTE_CP)[0];if(!v)continue;
   const W=await widerlegung(s.fen,v.uci,rechne);t(W);if(!W.fertig)fertig=false;
   p.push({i,san:s.san,nicht:{san:v.san,uci:v.uci,cp:v.cp,verlust:v.verlust},satz:fuell(FEST.pointe,{zug:s.san,nicht:v.san})+' '+verlockendSatz(w,v),
-   fehler:fuell(FEST.waere,{zug:v.san}),widerlegung:W})}
+   fehler:fuell(FEST.waere,{zug:v.san}),widerlegung:W,w})}
  return{p,fertig,tiefe}}
 // Alles für „Mehr“ an einer Stellung (fen vor dem Zug): Rangliste und Gesamtlage aus w (ohne w: ein Aufruf mit allen Zügen),
 // die Folge des besten Zugs (bis FOLGE_RICHTIG Halbzüge) und ihre Pointen. gespielt: Zug des Lernenden für seinen Platz.
@@ -677,3 +704,85 @@ export function pruefeUeberblick(U,wert){const F=[],w=wert(U.fen);if(!w)return['
   if(P.widerlegung.fen!=s.fen||P.widerlegung.falsch!=P.nicht.san)F.push(wo+'Widerlegung passt nicht');else F.push(...pruefeFolge(P.widerlegung,wert).map(f=>wo+f))}
  for(const x of [U.text,...U.pointen.map(P=>P.satz)])if(/\{\w+\}/.test(x))F.push('Platzhalter übrig: '+x);
  return F}
+
+// ---------- 11. Denkimpuls, Folgeentscheidung, Wiedererkennung (PLAN 16.2). Neu dazu; die Aufrufe oben bleiben, wie sie sind.
+// Denkimpuls vor dem Zug: ein Satz zur Lage und eine Frage, die auf die Lage zeigt, ohne die Lösung zu nennen. Die Lage ist
+// dieselbe wie in begruendungKurz für den besten Zug (lageVon; „Chance“ nur, wenn der beste Zug der einzige ist), aber im
+// Präsens und als Frage. Der Satz nennt höchstens die eigene angegriffene Figur und ihr Feld, nie einen Zug.
+// Zwei Aufrufe von rechne (alle Züge, Nullzug), wie begruendungKurz. -> {fen, lage:{…}, satz, best:{san, uci} (nicht anzeigen),
+// fertig, tiefe, w, wn}
+const SIE={q:'sie'},ihn=t=>SIE[t]??'ihn';
+export function impulsSatz(fen,L){if(L.t=='angriff'){const t=Bg.brett(fen)[L.z].t;return fuell(FEST.impulsAngriff,{wer:DEIN[t],z:L.z,ihn:ihn(t)})}
+ if(L.t=='chance')return L.art=='matt'?FEST.impulsChanceMatt:FEST.impulsChance;
+ return{schach:FEST.impulsSchach,matt:FEST.impulsMatt,umwandlung:FEST.impulsUmwandlung,drohung:FEST.impulsDrohung,ruhig:FEST.impulsRuhig}[L.t]}
+export async function denkimpuls(fen,rechne){const w=await werte(rechne,fen,true);
+ if(!w?.z.length)return{fen,lage:null,satz:null,best:null,fertig:false,tiefe:w?.t??null,w:null,wn:null};
+ const n=Bg.nullzug(fen),wn=n?await werte(rechne,n,false):null,b=w.z[0];let tiefe=w.t;if(wn?.t!=null)tiefe=tiefe==null?wn.t:Math.min(tiefe,wn.t);
+ const ein=einzig(fen,w,b.uci),L=lageVon(fen,w,wn,ein?vorschau(fen,b.pv,K.FOLGE_RICHTIG):null,ein);
+ return{fen,lage:L,satz:impulsSatz(fen,L),best:{san:b.san,uci:b.uci},fertig:!n||!!wn,tiefe,w,wn}}
+// Verrät ein Satz die Lösung? Züge, die der Satz nennt: der beste und jeder gleich gute Zug als SAN (englisch oder mit deutschen
+// Figurenbuchstaben) oder als Zielfeld. -> [SAN]
+const DE={N:'S',B:'L',R:'T',Q:'D',K:'K'};
+export function verraet(fen,w,satz){const b=w.z[0],L=[b.san,...gleichGut(w,b.uci)];
+ return L.filter(san=>{const m=zug(fen,san),de=san.replace(/^[NBRQK]/,c=>DE[c]);return[san,de,m.to].some(x=>new RegExp('(^|[^A-Za-z0-9])'+x.replace(/[+#]/g,'\\$&')+'($|[^A-Za-z0-9])').test(satz))})}
+
+// Folgeentscheidungen an den Pointen einer fertigen Folge F (folge, widerlegung, Folge des Überblicks): Das Brett spielt den Zug
+// vor der Pointe (vorher), der Lernende zieht selbst weiter. Höchstens ENTSCHEIDUNG_MAX, in der Reihenfolge der Folge. Rechnet
+// wie pointen (je Schritt des Lernenden ein Aufruf, je Pointe bis zu acht). auch: gleich gute Züge (GLEICH_GUT_CP), die ebenfalls
+// als richtig gelten. -> {e:[{i, fen (vor dem Zug des Lernenden), vorher:{san, uci}, erwartet:{san, uci}, auch:[SAN],
+// nicht:{san, uci, cp, verlust}, frage, grund (Satz der Pointe), fehler, widerlegung, w}], fertig, tiefe}
+export async function entscheidungen(F,rechne,o={}){const P=await pointenW(F,rechne,o);
+ const e=P.p.slice(0,K.ENTSCHEIDUNG_MAX).map(p=>{const s=F.schritte[p.i],v=F.schritte[p.i-1];
+  return{i:p.i,fen:s.fen,vorher:{san:v.san,uci:v.uci},erwartet:{san:s.san,uci:s.uci},auch:gleichGut(p.w,s.uci),nicht:p.nicht,
+   frage:fuell(FEST.entFrage,{zug:v.san}),grund:p.satz,fehler:p.fehler,widerlegung:p.widerlegung,w:p.w}});
+ return{e,fertig:P.fertig,tiefe:P.tiefe}}
+// Antwort des Lernenden an einer Folgeentscheidung E. Rechnet nichts (die Werte aller Züge liegen in E.w).
+// richtig: der erwartete Zug; verlockend: der Zug der Pointe mit ihrer Widerlegung; gleich: ein gleich guter Zug (E.auch, wie
+// gleichGut: bei Matt nur dasselbe Matt); sonst das Urteil in drei Stufen mit „Besser ist …“ (die Widerlegung rechnet der
+// Aufrufer auf Abruf mit widerlegung(E.fen, zug, rechne)). Ein Zug außerhalb von E.auch heißt nie „genau“: Nahe Matt oder bei
+// großem Vorsprung liegen auch Hunderte cp unter GENAU_PKT; dann gilt „geht“, wie es der Satz der Pointe verlangt.
+// -> {t:'richtig'|'gleich'|'verlockend'|'geht'|'fehler', zug, uci, urteil:{t, abstand}, satz, widerlegung (nur verlockend)}
+export function entscheide(E,gespielt){const m=zug(E.fen,gespielt);if(!m)throw new Error('Zug nicht legal: '+gespielt);
+ const u=uci(m),ich=E.w.z.find(e=>e.uci==u),U=ich?urteilVon(E.w,u,vorschau(E.fen,ich.pv,K.WEG_MAX).n):null,o={zug:m.san,uci:u,urteil:U};
+ const t=!U||U.t=='fehler'?'fehler':'geht',us=urteilSatz(t,m.san);
+ if(u==E.erwartet.uci)return{t:'richtig',...o,satz:fuell(FEST.urtGenau,{zug:m.san})+' '+E.grund};
+ if(u==E.nicht.uci)return{t:'verlockend',...o,satz:us+' '+E.grund,widerlegung:E.widerlegung};
+ if(E.auch.includes(m.san))return{t:'gleich',...o,satz:fuell(FEST.urtGenau,{zug:m.san})+' '+fuell(FEST.gleichEins,{z:E.erwartet.san})};
+ return{t,...o,satz:us+' '+fuell(FEST.besser,{z:E.erwartet.san})}}
+
+// Wiedererkennung: höchstens ein Merksatz je Aufgabe, aus festen Sätzen (MERK), nie frei erzeugt. Er beschreibt die Lage, nicht
+// den Zug, und verweist auf eine Frage der Blickschule (blickschule.js, SCHRITTE[].id), ein Motiv (Thema der Lichess-Aufgaben,
+// wie in puzzles.json) oder eine Faustregel (faustregeln.js, KATALOG[].id; nur als Kennung, das Modul wird hier nicht geladen).
+// I = denkimpuls(); pointe: die Aufgabe hat eine Pointe (entscheidungen().e.length); faustregel: ein Eintrag aus dem Katalog der
+// Faustregeln (faustregeln.js REGEL[id], {id, regel}), den der Aufrufer zum Zug gefunden hat. Er zählt nur in ruhiger Lage ohne
+// Motiv; der Merksatz ist dann der Regelsatz aus dem Katalog. Reihenfolge: Schach, angegriffene Figur (wegziehen oder
+// Gegenangriff), Drohung, Motive des besten Zugs (Matt, Umwandlung, Fesselung, Abzug, Gabel, hängende Figur), Pointe,
+// Faustregel, sonst die Frage nach Schachs, Schlagzügen und Drohungen. -> {id, satz, verweis:{art:'blick'|'motiv'|'faustregel', id}}
+export const MERK={
+ schach:{satz:'merkSchach',verweis:{art:'blick',id:'kann'}},
+ retten:{satz:'merkRetten',verweis:{art:'motiv',id:'hangingPiece'}},
+ gegen:{satz:'merkGegen',verweis:{art:'blick',id:'kann'}},
+ gegenTausch:{satz:'merkGegenTausch',verweis:{art:'blick',id:'kontrolle'}},
+ drohung:{satz:'merkDrohung',verweis:{art:'blick',id:'droht'}},
+ matt:{satz:'merkMatt',verweis:{art:'blick',id:'kann'}},
+ umwandlung:{satz:'merkUmwandlung',verweis:{art:'motiv',id:'promotion'}},
+ fesselung:{satz:'merkFesselung',verweis:{art:'motiv',id:'pin'}},
+ abzug:{satz:'merkAbzug',verweis:{art:'motiv',id:'discoveredAttack'}},
+ gabel:{satz:'merkGabel',verweis:{art:'motiv',id:'fork'}},
+ haengt:{satz:'merkHaengt',verweis:{art:'motiv',id:'hangingPiece'}},
+ tausch:{satz:'merkTausch',verweis:{art:'blick',id:'kontrolle'}},
+ kann:{satz:'merkKann',verweis:{art:'blick',id:'kann'}},
+};
+// Motiv des besten Zugs aus seinen Bausteinen (bausteine), null ohne Motiv
+export function motiv(fen,b){const B=bausteine(fen,b.san,b.pv[2]??null,false),hat=t=>B.some(x=>x.t==t),m=zug(fen,b.san),gr=B.filter(x=>x.t=='greift').length;
+ if(hat('matt')||hat('drohtMatt'))return'matt';if(hat('umwandlung')||hat('drohtUmwandlung'))return'umwandlung';if(hat('fesselt'))return'fesselung';
+ if(B.some(x=>x.t=='greift'&&x.f!=m.to))return'abzug';if(gr>=2||gr&&hat('schach'))return'gabel';if(m.captured&&haengt(fen,m))return'haengt';return null}
+export function wiedererkennung(I,{pointe=false,faustregel=null}={}){if(!I?.lage)return null;const L=I.lage,b=I.w.z[0];
+ const mit=id=>({id,satz:FEST[MERK[id].satz],verweis:{...MERK[id].verweis}});
+ if(L.t=='schach')return mit('schach');
+ if(L.t=='angriff')return mit(zug(I.fen,b.uci).from==L.z?'retten':pointe?'gegenTausch':'gegen');
+ if(['matt','umwandlung','drohung'].includes(L.t))return mit('drohung');
+ const mo=motiv(I.fen,b)??(L.t=='chance'&&L.art=='matt'?'matt':null);if(mo)return mit(mo);
+ if(pointe)return mit('tausch');
+ if(faustregel&&L.t=='ruhig')return{id:'faustregel',satz:faustregel.regel,verweis:{art:'faustregel',id:faustregel.id}};
+ return mit('kann')}

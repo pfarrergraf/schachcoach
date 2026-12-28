@@ -294,6 +294,34 @@ greift a7 an; Material gewinnt die Folge nicht, der Wert kommt aus der Stellung)
 …Td6 wird mit Rd1 widerlegt: „Rd1 fesselt den Springer auf d5 an den Turm.“ Ab Platz drei weicht Tiefe 18 vom Plan ab (Tiefe
 26: Tc8 vor Sc7); die Tests prüfen nur, was bei beiden Tiefen gilt.
 
+## Denkimpuls, Folgeentscheidung, Wiedererkennung (WL.8)
+
+PLAN.md 16.2: drei Bausteine, damit der Lernende nach jeder Aufgabe sagen kann, warum der richtige Zug richtig ist, warum
+der naheliegende schlechter ist und woran er die Lage wiedererkennt. Wieder als Zusatz: `pointen` antwortet unverändert
+(ohne `w`), alle älteren Aufrufe ebenso; neu sind `impulsSatz`, `denkimpuls`, `verraet`, `entscheidungen`, `entscheide`,
+`MERK`, `motiv` und `wiedererkennung`.
+
+| Teil | Regel | Sätze |
+|---|---|---|
+| Denkimpuls | `denkimpuls(fen, rechne)` vor dem Zug, zwei Aufrufe (alle Züge, Nullzug) wie `begruendungKurz`. Die Lage ist dieselbe wie in der Begründung des besten Zugs (`lageVon`, „Chance“ nur beim einzigen Zug), aber im Präsens und mit einer Frage aus der Blickschule. Der Satz nennt höchstens die eigene angegriffene Figur und ihr Feld, nie einen Zug; `verraet(fen, w, satz)` sucht den besten und jeden gleich guten Zug als SAN, mit deutschen Figurenbuchstaben und als Zielfeld | `impuls…` |
+| Folgeentscheidung | `entscheidungen(F, rechne, {lernender})` an den Pointen einer fertigen Folge (Regel und Rechnung wie `pointen`), höchstens `ENTSCHEIDUNG_MAX`: Stellung vor dem Zug des Lernenden, der Zug, den das Brett vorher spielt (`vorher`), der erwartete Zug, gleich gute Züge (`auch`, `GLEICH_GUT_CP`), der verlockende Zug (`nicht`) mit Satz der Pointe als Grund und Widerlegung, dazu die Werte `w` | `entFrage`, dazu `pointe`, `verlockend…`, `waere` |
+| Antwort | `entscheide(E, zug)` rechnet nichts: der erwartete Zug „richtig“ (`urtGenau` und der Grund), der verlockende „verlockend“ (Urteil, Grund, Widerlegung), ein gleich guter aus `auch` „gleich“, sonst das Urteil und „Besser ist …“. Außerhalb von `auch` heißt kein Zug „genau“: nahe Matt oder bei großem Vorsprung liegen auch Hunderte cp unter `GENAU_PKT`, dann gilt „geht“ | `urtGenau`, `urtGeht`, `urtFehler`, `gleichEins`, `besser` |
+| Wiedererkennung | `wiedererkennung(I, {pointe, faustregel})` aus dem Denkimpuls: genau ein Merksatz aus `MERK`, der die Lage beschreibt, nicht den Zug. Reihenfolge: Schach; angegriffene Figur (der beste Zug zieht sie weg: `retten`, sonst `gegen`, mit Pointe `gegenTausch`); Drohung; Motiv des besten Zugs aus seinen Bausteinen (`motiv`: Matt, Umwandlung, Fesselung, Abzug, Gabel, hängende Figur); Pointe (`tausch`); eine Faustregel, die der Aufrufer mitgibt, nur in ruhiger Lage (Satz = Regelsatz aus dem Katalog); sonst `kann` | `merk…` |
+
+Verweise sind Kennungen, damit `widerlegung.js` `faustregeln.js` nicht lädt (das lädt schon `widerlegung.js`):
+`{art: 'blick', id}` ist eine Frage aus `SCHRITTE` in `blickschule.js` (`droht`, `kann`, `kontrolle`), `{art: 'motiv', id}`
+ein Thema der Lichess-Aufgaben wie in `puzzles.json` (`hangingPiece`, `promotion`, `pin`, `discoveredAttack`, `fork`),
+`{art: 'faustregel', id}` ein Eintrag aus `KATALOG` in `faustregeln.js`. Der Test prüft jede Kennung gegen diese Quellen.
+
+Planstellung aus 16.1 (Tiefe 18): Denkimpuls „Dein Turm auf d8 ist angegriffen. Musst du ihn wegziehen, oder hast du eine
+eigene Drohung?“ (nicht Sxe3). Folgeentscheidungen in der Folge des besten Zugs: nach Nxd8 Rxd8 statt Nxf1, nach Rc1 f5
+statt Rd1+. Merksatz mit Pointe: „Wird eine Figur angegriffen, prüfe zuerst den Gegenangriff. Rechne bis zum Ende des
+Schlagabtauschs.“ (Verweis `blick`/`kontrolle`).
+
+An den 40 Stellungen aus WL.2 (`bwerte`, Lösung als bester Zug): kein Denkimpuls und kein Merksatz nennt die Lösung.
+Lage des Denkimpulses in den 40 Stellungen: `chance` 13, `angriff` 12, `drohung` 5, `ruhig` 4, `schach` 4, `matt` 2.
+Merksatz ohne Pointe in den 40 Stellungen: `gegen` 11, `drohung` 7, `haengt` 4, `schach` 4, `gabel` 3, `abzug` 2, `fesselung` 2, `kann` 2, `matt` 2, `umwandlung` 2, `retten` 1.
+
 ## Konstanten (`K`)
 
 | Konstante | Wert | Begründung |
@@ -322,6 +350,7 @@ greift a7 an; Material gewinnt die Folge nicht, der Wert kommt aus der Stellung)
 | `LAGE_DEUTLICH_CP` | 150 | Ab anderthalb Bauern „deutlich besser/schlechter“, dieselbe Größe wie `ERZWUNGEN_CP` und `VERLOCKEND_CP`. Die Planstellung (−3,4 bei Tiefe 18, −5,1 bei Tiefe 26) liegt weit darüber: Abnahme „deutlich schlechter“. |
 | `LAGE_ENTSCHIEDEN_CP` | 1000 | Ab zehn Bauern oder Matt „gewonnen/verloren“ (Gewinnaussicht unter 3 %). So hoch, dass die Planstellung bei jeder Tiefe „deutlich schlechter“ bleibt und nicht „verloren“; `muster.js` zählt für die Statistik schon ab 250 als verloren, das ist kein Satz für den Lernenden. |
 | `POINTE_CP` | 100 | PLAN 16.1: Pointe, wo ein verlockender Zug mindestens 100 cp schlechter ist als der beste. Niedriger als `VERLOCKEND_CP`, weil der Planfall Sxf1 gegen Txd8 bei Tiefe 26 nur 140 cp hinten liegt (Tiefe 18: 172). |
+| `ENTSCHEIDUNG_MAX` | 2 | PLAN 16.2: „höchstens zwei Folgeentscheidungen je Aufgabe“. Jede ist eine eigene Antwort im Protokoll; mehr würden aus einer Aufgabe eine Partie machen. In der Planstellung gibt es genau zwei (Txd8, f5). |
 
 ## Feste Sätze (`FEST`)
 
@@ -331,7 +360,8 @@ Bauern mit Komma, `{seite}` Weiß/Schwarz, `{was}` und `{gegen}` Steine als List
 Figur mit „Dein“/„Deine“ vom Brett. In WL.5: `{was}` auch die Art des Tauschs („den Damentausch“), `{u}` die Teilsätze
 des Unterschieds (der erste groß), `{zug}` auch der gespielte oder der Partiezug. In WL.7: `{zahl}` Wert als Zahl
 (`zahl`), `{wort}` Wort der Skala (`wort`), `{platz}` Platz, `{n}` auch die Zahl der legalen Züge oder der Züge bis Matt,
-`{nicht}` der verlockende Zug der Pointe, `{z}` in `rangliste` die Liste der Einträge.
+`{nicht}` der verlockende Zug der Pointe, `{z}` in `rangliste` die Liste der Einträge. In WL.8: `{ihn}` Fürwort der
+angegriffenen Figur („sie“ für die Dame, sonst „ihn“), `{zug}` in `entFrage` der Zug, den das Brett vor der Entscheidung spielt.
 Schrittsätze beginnen mit dem Zug (`Rg4 sperrt …`); mehrere Teile werden mit Komma und „und“ verbunden. Neue Sätze
 brauchen vor dem Hochladen eine Vertonung (PLAN.md, Abschnitt 6).
 
@@ -413,6 +443,28 @@ brauchen vor dem Hochladen eine Vertonung (PLAN.md, Abschnitt 6).
 - `gesamtGleich`: Nach dem besten Zug {z} ist die Stellung ausgeglichen ({zahl}).
 - `gesamtEnde`: Nach dem besten Zug {z} ist die Partie für dich {wort} ({zahl}).
 - `pointe`: Hier ist {zug} richtig, nicht {nicht}.
+- `impulsSchach`: Dein König steht im Schach. Prüfe jede Antwort: wegziehen, dazwischenziehen, schlagen.
+- `impulsAngriff`: {wer} auf {z} ist angegriffen. Musst du {ihn} wegziehen, oder hast du eine eigene Drohung?
+- `impulsMatt`: Es droht Matt. Was spielt der Gegner, wenn du nichts tust?
+- `impulsUmwandlung`: Es droht eine Umwandlung. Was spielt der Gegner, wenn du nichts tust?
+- `impulsDrohung`: Es droht etwas. Was spielt der Gegner, wenn du nichts tust?
+- `impulsChanceMatt`: Schau auf den König des Gegners. Welche Schachs hast du?
+- `impulsChance`: Hier ist etwas zu holen. Welche Schachs, Schlagzüge und Drohungen hast du?
+- `impulsRuhig`: Es droht nichts. Welche Schachs, Schlagzüge und Drohungen hast du?
+- `entFrage`: Nach {zug} bist du wieder am Zug.
+- `merkSchach`: Steht dein König im Schach, prüfe jede Antwort, nicht nur die erste.
+- `merkRetten`: Ist eine Figur angegriffen und du hast nichts Stärkeres, bring sie in Sicherheit.
+- `merkGegen`: Wird eine Figur angegriffen, prüfe zuerst den Gegenangriff.
+- `merkGegenTausch`: Wird eine Figur angegriffen, prüfe zuerst den Gegenangriff. Rechne bis zum Ende des Schlagabtauschs.
+- `merkDrohung`: Frag dich vor jedem Zug, was der Gegner spielt, wenn du nichts tust.
+- `merkMatt`: Prüfe zuerst alle Schachs: Manchmal steht am Ende ein Matt.
+- `merkUmwandlung`: Ein Bauer kurz vor der Umwandlung ist oft mehr wert als eine Figur.
+- `merkFesselung`: Stehen zwei Figuren des Gegners auf einer Linie, prüfe die Fesselung.
+- `merkAbzug`: Zieht eine Figur von einer Linie weg, kann die Figur dahinter angreifen.
+- `merkGabel`: Greift ein Zug zwei Ziele zugleich an, rettet der Gegner nur eines.
+- `merkHaengt`: Schau vor jedem Zug, welche Figur des Gegners ungedeckt ist.
+- `merkTausch`: Rechne einen Schlagabtausch bis zum Ende.
+- `merkKann`: Prüfe vor jedem Zug alle Schachs, Schlagzüge und Drohungen.
 
 ## Aufruf für den Einbau (BE.9)
 
@@ -495,6 +547,26 @@ const P = await pointen(F, rechne);   // Pointen in einer schon gezeigten Folge 
 - **Rechenzeit:** `rangliste` und `gesamtlage` keine. `pointen` ein Aufruf mit allen Zügen je Schritt des Lernenden
   (höchstens drei bei `FOLGE_MAX`) und bis zu acht je Pointe. `ueberblick` dazu bis zu fünf für die Folge.
 - **Prüfung:** `pruefeUeberblick(U, wert)` wie `pruefeFolge`; sie findet auch fehlende oder überzählige Pointen.
+
+## Aufruf für den Einbau (BE.20)
+
+```js
+const I = await denkimpuls(fen, rechne);       // erste Stufe des Tipps: de(I.satz); in der Blickschule Stufe 1 von selbst
+// nach der Lösung: Folge des besten Zugs aus ueberblick (BE.19) oder B.folge / R.widerlegung
+const E = await entscheidungen(U.folge, rechne);   // höchstens zwei Stellen, „Ich rechne …“
+for (const e of E.e) {                         // das Brett spielt e.vorher, zeigt de(e.frage) und wartet auf den Zug
+  const A = entscheide(e, zugDesLernenden);    // sofort: de(A.satz); A.t == 'verlockend': Schritte von A.widerlegung
+}                                              // A.t == 'fehler' oder 'geht': widerlegung(e.fen, A.zug, rechne) auf Abruf
+const M = wiedererkennung(I, {pointe: E.e.length > 0});   // am Ende: de(M.satz), Knopf nach M.verweis
+```
+
+- **Anzeige:** Der Denkimpuls ist nur auf Wunsch die erste Stufe des Tipps, damit das Abrufen ohne Hilfe bleibt; in der
+  Blickschule kommt er von selbst. Jede Folgeentscheidung ist eine eigene Antwort im Protokoll (richtig bei `richtig` und
+  `gleich`). Der Merksatz steht einmal am Ende der Aufgabe; mit einer Faustregel aus `faustregeln.js` (`anwendung(…).regel`)
+  übergibt der Aufrufer `{faustregel: REGEL[id]}`.
+- **Rechenzeit:** `denkimpuls` zwei Aufrufe (dieselben wie `begruendungKurz` vor dem besten Zug; `I.w` kann `ueberblick`
+  als `w` bekommen). `entscheidungen` wie `pointen`. `entscheide` und `wiedererkennung` keine.
+- **Neue Sätze:** `impuls…`, `entFrage` und `merk…` brauchen Einträge in `saetze.js` und Vertonung.
 
 ## Datenlage aus WL.2 (`widerlegung-wert.json`)
 

@@ -27,7 +27,8 @@
 // WL.7, Rangliste, Gesamtlage, Pointe in der Folge (PLAN.md 16.1), Stellung aus dem Plan:
 //   STOCKFISH=$HOME/.local/bin/stockfish node tools/widerlegung.mjs --rang
 // Rechnet ueberblick() mit dem gespielten Zug Sxe3 und widerlegung() für Td6 (Werte gemeinsam, mit allen Zügen, wo das Modul sie
-// verlangt, sonst MULTI) und schreibt tests/widerlegung-rang.mjs neu.
+// verlangt, sonst MULTI), seit WL.8 dazu denkimpuls() und entscheidungen() (PLAN.md 16.2), und schreibt tests/widerlegung-rang.mjs
+// neu. Schon vorhandene Werte bleiben, Stockfish rechnet nur, was fehlt.
 import fs from 'fs';import os from 'os';import path from 'path';import readline from 'readline';import {fileURLToPath} from 'url';
 import {Chess} from '../chess.js';import * as Wl from '../widerlegung.js';import {pool,info} from './engine.mjs';
 
@@ -103,12 +104,17 @@ async function urteile(){
 export const RANG_FEN='k2r3r/p5pp/PpN2p2/1P1n4/4p3/R1P1P3/6PP/5RK1 b - - 0 1';
 async function rang(){
  const e=info();if(e.kind!='native')throw new Error('natives Stockfish nötig (STOCKFISH=...), gefunden: '+e.path);
- const P=await pool(A.FAEDEN,{threads:1,hash:64}),werte={};
+ // Schon gerechnete Stellungen bleiben (seit WL.8): Stockfish rechnet nur, was fehlt, damit die Beispiele aus WL.7 gleich bleiben.
+ const alt=fs.existsSync(path.join(ROOT,'tests/widerlegung-rang.mjs'))?(await import('../tests/widerlegung-rang.mjs')).RANG.werte:{};
+ const P=await pool(A.FAEDEN,{threads:1,hash:64}),werte={...alt};
  const rechne=async(f,{alle})=>{const k=Wl.epd(f),n=new Chess(f).moves().length,multi=alle?n:A.MULTI;
   if(!werte[k]||alle&&werte[k].length<n){const L=await P.analyse(f,{depth:A.TIEFE,multi});
    const flach=L.filter(l=>l.depth<A.TIEFE);if(flach.length)throw new Error('Tiefe '+flach[0].depth+' in '+f);werte[k]=kurz(L)}
   return werte[k].map(([cp,depth,...pv])=>({cp,depth,pv}))};
- const U=await Wl.ueberblick(RANG_FEN,rechne,{gespielt:'Nxe3'}),W=await Wl.widerlegung(RANG_FEN,'Rd6',rechne);P.close();
+ const U=await Wl.ueberblick(RANG_FEN,rechne,{gespielt:'Nxe3'}),W=await Wl.widerlegung(RANG_FEN,'Rd6',rechne);
+ const I=await Wl.denkimpuls(RANG_FEN,rechne),E=await Wl.entscheidungen(U.folge,rechne);P.close();
+ console.log('Denkimpuls:',I.satz);for(const e of E.e)console.log('Entscheidung',e.i,e.frage,e.erwartet.san,'nicht',e.nicht.san);
+ console.log('Merksatz:',Wl.wiedererkennung(I,{pointe:E.e.length>0}).satz);
  console.log(U.text);console.log('Folge:',U.folge.schritte.map(s=>s.san).join(' '));
  for(const p of U.pointen)console.log('Pointe',p.i,p.satz,'·',p.widerlegung.schritte.map(s=>s.san).join(' '),'·',p.widerlegung.ergebnis.satz);
  console.log('Td6:',W.schritte.map(s=>s.satz).join(' '),W.ergebnis.satz);

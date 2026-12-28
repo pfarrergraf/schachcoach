@@ -398,7 +398,7 @@ Abschnitt 15.
 - [x] WL.5 Urteil in drei Stufen, Absicht des Zugs aus festen Mustern, Vergleich zweier Wege mit festen Merkmalen (PLAN.md Abschnitt 15.2); Tests mit dem Fall aus dem Plan in beiden Fassungen
 - [x] WL.6 Schnell antworten (Befund BE, 28.12.): `begruendung` und `urteil` liefern zuerst nur, was ohne weitere Rechnung feststeht (Lage, gespielter Zug, gleich gute Züge, Urteil), und rechnen Widerlegungen der verlockenden Züge und die beiden Wege erst auf Abruf (zweite Funktion oder Fortsetzung). Ziel: erster Absatz nach höchstens zwei Aufrufen der Rechenfunktion; Test zählt die Aufrufe. `docs/widerlegung.md` nachführen
 - [x] WL.7 Rangliste der besten drei bis vier Züge mit Bewertung in Worten und Zahl, Gesamtlage nach dem besten Zug, Pointe in der Folge (PLAN.md Abschnitt 16.1); bestehende Aufrufe bleiben unverändert, Neues kommt als Zusatz; Tests mit der Stellung aus dem Plan; `docs/widerlegung.md` nachführen
-- [ ] WL.8 Denkimpuls aus der Lage (nennt nie den Lösungszug), Folgeentscheidung (Stelle, erwarteter Zug, verlockender Zug, Grund) und Wiedererkennung als Verweis auf Motiv oder Faustregel (PLAN.md Abschnitt 16.2); liegt `faustregeln.js` noch nicht auf `main`, den Verweis als Kennung liefern und nicht warten; Tests mit der Stellung aus 16.1
+- [x] WL.8 Denkimpuls aus der Lage (nennt nie den Lösungszug), Folgeentscheidung (Stelle, erwarteter Zug, verlockender Zug, Grund) und Wiedererkennung als Verweis auf Motiv oder Faustregel (PLAN.md Abschnitt 16.2); liegt `faustregeln.js` noch nicht auf `main`, den Verweis als Kennung liefern und nicht warten; Tests mit der Stellung aus 16.1
 
 ## FR – Faustregeln mit Bedingungen (Eigentümer 28.12.)
 
