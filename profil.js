@@ -1,20 +1,12 @@
 // Eigenes Spielerprofil: kommt vom PC (tools/meine.py), wird hier übernommen und getrennt vom Spielstand gespeichert.
-// Alles bleibt auf diesem Gerät. Reine Funktionen, bis auf Speicher (IndexedDB sc-profil; früher localStorage sc-profil, zieht beim Laden um).
+// Alles bleibt auf diesem Gerät. Reine Funktionen, bis auf Speicher (localStorage, Schlüssel sc-profil).
 import {de,THEME} from './explain.js';
 const K='sc-profil',TC={bullet:'Bullet',blitz:'Blitz',rapid:'Schnellschach',klassisch:'Klassisch'},KL={Einsteller:'Figur eingestellt',Drohung:'Drohung übersehen',Taktik:'Taktik verpasst',Zeitnot:'Zeitnot',Schnell:'zu schnell gezogen',Eroeffnung:'Eröffnungsabweichung',Sonst:'sonstiges'};
 const key=f=>f.split(' ').slice(0,4).join(' '),pc=x=>Math.round(x)+' %';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let P=null,dbp;
-const idb=()=>dbp??=new Promise((ok,no)=>{const r=indexedDB.open(K,1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>{dbp=null;no(r.error)}});
-const tx=async(m,f)=>{const t=(await idb()).transaction('p',m),q=f(t.objectStore('p'));return new Promise((ok,no)=>{t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error||q.error)})};
-const hatDb=()=>typeof indexedDB!='undefined',alt=()=>{try{return localStorage.getItem(K)}catch{return null}},weg=()=>{try{localStorage.removeItem(K)}catch{}};
-// Synchron für alle Aufrufer; vorher einmal laden() abwarten (app.js beim Start)
-export const profil=()=>P;
-// Profil aus IndexedDB holen. Ein altes sc-profil aus localStorage zieht einmalig um und wird erst nach geglücktem Schreiben entfernt.
-export async function laden(){const a=alt();if(!hatDb()){try{P=a?pruefen(JSON.parse(a)):null}catch{P=null}return P}
- try{let o=await tx('readonly',s=>s.get('p'));if(a){if(!o){o=pruefen(JSON.parse(a));await tx('readwrite',s=>s.put(o,'p'))}weg()}P=o||null}
- catch{try{P=a?pruefen(JSON.parse(a)):null}catch{P=null}}return P}
-export async function loeschen(){try{if(hatDb())await tx('readwrite',s=>s.delete('p'))}catch{throw Error('Das Profil ließ sich nicht entfernen. Versuch es noch einmal.')}weg();P=null}
+let P;
+export function profil(){if(P!==undefined)return P;try{P=JSON.parse(localStorage.getItem(K))||null}catch{P=null}return P}
+export const loeschen=()=>{P=null;try{localStorage.removeItem(K)}catch{}};
 export function pruefen(o){if(!o||typeof o!='object'||o.v!==1||typeof o.stand?.partien!='number'||!Array.isArray(o.fehler)||typeof o.kennzahlen!='object')throw Error('Das ist kein Schachprofil.');
  for(const f of o.fehler)if(typeof f.fen!='string'||typeof f.san!='string')throw Error('Das Profil ist beschädigt.');return o}
 // Text aus Datei oder Zwischenablage: reines JSON oder Code „SCP1:…“ (gzip+base64)
@@ -25,9 +17,7 @@ export async function lesen(text){const t=String(text).trim();if(t[0]=='{')retur
  return pruefen(JSON.parse(await new Response(s).text()))}
 // Ende der vom Profil abgedeckten Zeit in ms (Ende des Tages `stand.bis`); 0 ohne Profil. Der Browser wertet nur Partien danach aus.
 export const bisMs=(o=profil())=>{const t=Date.parse(o?.stand?.bis);return t?t+864e5:0};
-export async function speichern(o){pruefen(o);
- try{if(hatDb()){await tx('readwrite',s=>s.put(o,'p'));weg()}else localStorage.setItem(K,JSON.stringify(o))}
- catch(e){throw Error(e?.name=='QuotaExceededError'?'Auf diesem Gerät ist nicht genug Platz für das Profil. Gib im Browser Speicher frei und versuch es noch einmal.':'Das Profil ließ sich auf diesem Gerät nicht speichern. Versuch es noch einmal.')}P=o}
+export function speichern(o){pruefen(o);localStorage.setItem(K,JSON.stringify(o));P=o}
 // Fehlstellungen ins Fehlertraining (S.mist). Doppelte (gleiche Stellung) werden nicht noch einmal aufgenommen.
 export function uebernehmen(S,o){let n=0;const have=new Set(S.mist.map(x=>key(x.fen)));
  for(const f of o.fehler){const k=key(f.fen);if(have.has(k))continue;have.add(k);S.mist.push({fen:f.fen,san:f.san,best:f.best,k:f.k,mo:f.mo,next:0,pf:1});n++}return n}
@@ -54,30 +44,19 @@ function denk(o,extra=[]){const d=denkfehler(o,extra.map(x=>x.denkfehler));if(!d
 function bilanz(o){const b=(o.bilanz||[]).filter(x=>x.n>=15).sort((a,b)=>a.p-b.p).slice(0,4);return b.map(x=>`<p style="margin:6px 0"><b>${esc(x.o)}</b> mit ${x.f=='w'?'Weiß':'Schwarz'}: ${x.n} Partien, ${pc(x.p)} der Punkte${x.pm?`, oft schwach nach ${esc(de(x.pm.s))}`:''}.</p>`).join('')}
 function aufgaben(o){const a=o.aufgaben;if(!a?.n)return'';const v=Object.values(a.verknuepfung||{}).filter(x=>x.aufgQuote!=null&&x.verpasst>=3).sort((p,q)=>q.verpasst-p.verpasst).slice(0,3);
  return`<h3 class="sec">Aufgaben und Partien</h3><div class="card"><p style="margin:0">Du löst ${pc(a.q)} deiner ${a.n.toLocaleString('de')} Aufgaben.</p>${v.map(x=>`<p style="margin:8px 0 0">${esc(x.motiv)}: ${pc(x.aufgQuote)} in Aufgaben gelöst, in Partien aber ${x.verpasst} mal verpasst.</p>`).join('')}</div>`}
-const tag=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?`${+m[3]}.${+m[2]}.${m[1]}`:esc(s||'unbekannt')};
-// Statuszeile, solange ein Profil da ist; daran sieht man jederzeit, ob und welches Profil angekommen ist
-export const status=(o=profil())=>o&&`Profil vom PC: Stand ${tag(o.erstellt||o.stand?.bis)}, ${o.stand.partien.toLocaleString('de')} Partien, ${o.fehler.length.toLocaleString('de')} ${o.fehler.length==1?'Fehlstellung':'Fehlstellungen'}`;
-// Anfang von „Fortschritt“: Statuszeile oder Einladung, Meldungen (#pm), Übernahme, Aktualisieren, Entfernen
-export function kopf(o=profil()){
- return`<div class="card" id="pst"><p style="margin:0">${o?status(o):'Noch kein Profil vom PC. Die Auswertung deiner Lichess-Partien entsteht auf dem PC und bleibt auf diesem Gerät.'}</p><p id="pm" role="status" style="margin:6px 0 0"></p></div>
- <div class="list">${o?'<button class="act" id="pfile">Aktualisieren</button><button class="act" id="pdel">Entfernen</button>':'<button class="act" id="pfile">Profil vom PC übernehmen</button>'}</div><input id="pdat" type="file" accept=".json,application/json,text/plain" hidden>
- <details style="border:0"><summary><span>Mit Code statt Datei</span></summary><label for="pcd" style="margin:0 0 6px">Profilcode</label><textarea id="pcd" rows="3" aria-describedby="pm"></textarea><button class="act" id="pcode" style="margin-top:8px">Code übernehmen</button></details>`}
-// Abschnitt für „Fortschritt“ (Wertungen und Fehlerarten); ohne Profil leer, Übernahme steht in kopf()
-export function abschnitt(o=profil(),extra=[]){if(!o)return'';
+// Abschnitt für „Fortschritt“ (Wertungen und Fehlerarten) und Übernahme-Knöpfe
+export function abschnitt(o=profil(),extra=[]){
+ const uebernahme=`<div class="list"><button class="act" id="pfile">Profil übernehmen (Datei)</button><button class="act" id="pcode">Profil übernehmen (Code)</button></div><input id="pdat" type="file" accept=".json,application/json,text/plain" hidden><label for="pcd">Profilcode</label><textarea id="pcd" rows="3" aria-describedby="pm"></textarea><p id="pm" role="status" class="soft" style="margin:8px 16px 0"></p>`;
+ if(!o)return`<h3 class="sec">Deine Partien auswerten lassen</h3><p class="soft" style="margin:0 16px 8px">Auf dem PC erstellte Auswertung deiner Lichess-Partien. Sie bleibt auf diesem Gerät.</p>${uebernahme}`;
  const kl=Object.entries(o.kennzahlen['blitz-alle']?.fehlerKlassen||{}).sort((a,b)=>b[1]-a[1]),sum=kl.reduce((a,x)=>a+x[1],0);
  return`<h3 class="sec">Deine Partien</h3><div class="card">${zahlen(o)}<p class="soft" style="margin:0;font-size:13px">${o.stand.partien.toLocaleString('de')} Partien von ${esc(o.stand.von)} bis ${esc(o.stand.bis)}.</p></div>
  ${kl.length?`<h3 class="sec">Fehlerarten im Blitz</h3><div class="card" style="padding-top:8px;padding-bottom:8px">${kl.map(([k,n])=>`<div class="meter"><span>${KL[k]||k}</span><i style="--v:${n/sum*100}%"></i><span>${pc(n/sum*100)}</span></div>`).join('')}</div>`:''}
  ${aufgaben(o)}${denk(o,extra)}${muster(o)}${o.bericht?`<h3 class="sec">Dein Coachingbericht</h3><div class="card">${md(o.bericht)}</div>`:''}
- ${bilanz(o)?`<h3 class="sec">Eröffnungen mit schwacher Bilanz</h3><div class="card">${bilanz(o)}</div>`:''}`}
-// Knöpfe aus kopf() verdrahten. ctx: {S, save, neu} (neu = Seite neu aufbauen und Meldung oben zeigen)
-// Sofort „Profil wird gelesen …“ und Knöpfe gesperrt; das Dateifeld wird vor dem Öffnen geleert, damit dieselbe Datei wieder wählbar ist.
-export function binden(root,{S,save,neu}){const q=s=>root.querySelector(s),m=t=>{const e=q('#pm');if(e){e.textContent='';setTimeout(()=>{e.textContent=t},60)}};if(!q('#pfile'))return;
- const sperr=b=>{for(const s of['#pfile','#pcode','#pdel']){const e=q(s);if(e)e.disabled=b}};
- const nimm=async(lies,code)=>{sperr(true);m('Profil wird gelesen …');q('#pcd')?.removeAttribute('aria-invalid');
-  try{const o=await lesen(await lies());await speichern(o);const n=uebernehmen(S,o);save();neu(`Profil übernommen. ${n?`${n.toLocaleString('de')} ${n==1?'neue Fehlstellung liegt':'neue Fehlstellungen liegen'} im Fehlertraining.`:'Keine neuen Fehlstellungen, alle lagen schon im Fehlertraining.'}`)}
-  catch(e){sperr(false);if(code)q('#pcd')?.setAttribute('aria-invalid','true');m(e instanceof SyntaxError?'Das lässt sich nicht lesen. Nimm die Profildatei oder den Code, den der PC erstellt hat.':e.message||'Das hat nicht geklappt.')}};
- q('#pfile').addEventListener('click',()=>{const i=q('#pdat');i.value='';i.click()});
- q('#pdat').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)nimm(()=>f.text())});
- q('#pcode')?.addEventListener('click',()=>nimm(()=>q('#pcd').value,1));
- q('#pdel')?.addEventListener('click',async()=>{sperr(true);try{await loeschen();neu('Profil entfernt.')}catch(e){sperr(false);m(e.message)}})}
+ ${bilanz(o)?`<h3 class="sec">Eröffnungen mit schwacher Bilanz</h3><div class="card">${bilanz(o)}</div>`:''}
+ <h3 class="sec">Auswertung aktualisieren</h3>${uebernahme}<div class="list"><button class="act" id="pdel">Profil entfernen</button></div>`}
+// Knöpfe verdrahten. ctx: {S, save, neu} (neu = Seite neu aufbauen)
+export function binden(root,{S,save,neu}){const q=s=>root.querySelector(s),m=t=>{const e=q('#pm');if(e){e.textContent='';setTimeout(()=>{e.textContent=t},60)}};if(!q('#pfile')&&!q('#pdel'))return;
+ const nimm=async text=>{try{const o=await lesen(text);speichern(o);const n=uebernehmen(S,o);save();neu(`Profil übernommen. ${n} Fehlstellungen liegen im Fehlertraining.`)}catch(e){q('#pcd')?.setAttribute('aria-invalid','true');m(e.message||'Das hat nicht geklappt.')}};
+ q('#pfile')?.addEventListener('click',()=>q('#pdat').click());q('#pdat')?.addEventListener('change',async e=>{const f=e.target.files[0];if(f)nimm(await f.text())});
+ q('#pcode')?.addEventListener('click',()=>nimm(q('#pcd').value));q('#pdel')?.addEventListener('click',()=>{loeschen();neu('Profil entfernt.')})}
 export{key as fenKey,THEME};

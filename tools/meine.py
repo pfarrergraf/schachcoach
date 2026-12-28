@@ -1111,7 +1111,7 @@ def cmd_teilen(a):
     elif os.path.isfile(cf):
         os.remove(cf)
     b64 = base64.b64encode(raw).decode()
-    frage = 'Speichere die Datei und wähle sie in der App ganz oben unter Fortschritt, „Profil vom PC übernehmen“ (mit Profil: „Aktualisieren“).' + (' Oder kopiere den Code und füge ihn dort unter „Mit Code statt Datei“ ein.' if kurz else ' Der Code wäre für die Zwischenablage zu lang, nimm die Datei.')
+    frage = 'Speichere die Datei und wähle sie in der App unter Fortschritt, „Profil übernehmen (Datei)“.' + (' Oder kopiere den Code und füge ihn dort ein.' if kurz else ' Der Code wäre für die Zwischenablage zu lang, nimm die Datei.')
     teil = f'<button id="c">Code kopieren</button><textarea id="t" readonly>{code}</textarea><small>Der Code enthält dasselbe Profil, gepackt.</small>' if kurz else ''
     skript = "<script>c.onclick=async()=>{t.select();try{await navigator.clipboard.writeText(t.value);c.textContent='Kopiert'}catch{document.execCommand('copy');c.textContent='Kopiert'}}</script>" if kurz else ''
     html = f'''<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dein Schachprofil</title>
