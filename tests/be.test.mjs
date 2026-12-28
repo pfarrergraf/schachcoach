@@ -760,16 +760,14 @@ test('BE.17: Pflichtfall …Td8 als Partiezug: Widerlegung zuerst, dann nur der 
   assert.match(x[0],/^Td8 ist ein Fehler\..*Mit einem Mehrbauern zu tauschen ist eine gute Faustregel\./);assert.deepEqual(x.slice(-2),['Deshalb war Td8 ein Fehler.',KONTROLLE_TAUSCH]);
   if(o.anders)assert.ok(!x.some(s=>/\bDf3\b/.test(s)),'Lösung verdeckt')}});
 
-test('BE.17: Regel gilt (Turm auf die siebte Reihe, Lucena): nach dem richtigen Zug auf „Mehr“ die drei Sätze und „Weiterüben“ zum Endspiel',async()=>{
+test('BE.17/BE.21: Regel gilt (Turm auf die siebte Reihe, Lucena), Zug richtig: auch auf „Mehr“ keine Faustregel; „Weiterüben“ kehrt zurück',async()=>{
  for(const [k,id] of [['tl1','kurze-seite'],['tm1','lucena']]){const fall=FRW[k],m=Wl.zug(fall.fen,fall.zug),A=await Fr.anwendung(fall.fen,fall.zug,wie(fall));
-  assert.equal(A.pruefung.gilt,true,k);assert.equal(A.vorrang,null,k);
-  let r=u17(fall);await r.F.richtigZeig(fall.fen,m,{back:{fen:m.after,last:m}});const n=r.gerechnet.length;
-  assert.ok(!r.txt().includes(de(A.text)),k+': ohne „Mehr“ keine Faustregel');assert.ok(n<=2,k+': ohne „Mehr“ nichts weiter gerechnet');assert.equal(r.F.ueben(),null);
-  r=u17(fall,{antworten:['m']});await r.F.richtigZeig(fall.fen,m,{back:{fen:m.after,last:m}});const t=r.txt(),i=t.indexOf(de(A.text));
-  assert.ok(i>0,k+': '+t.join(' | '));assert.match(t[i],/^Dein Gedanke: .* Das gilt, wenn .* aber nicht, wenn /);assert.deepEqual(r.F.ueben(),{art:'endspiel',id},k);
-  if(k=='tl1'){const R=Fr.REGEL['turm-linie'];assert.equal(t[i],`Dein Gedanke: ${R.regel} Das gilt, wenn ${R.gilt}, aber nicht, wenn ${R.nicht}. Hier ist Tc7 gut: Der Turm steht auf der siebten Reihe.`)}
+  assert.equal(A.pruefung.gilt,true,k);assert.equal(A.vorrang,null,k);assert.ok(A.text,k);
+  for(const antworten of [[],['m']]){const r=u17(fall,{antworten,fr:FR_NIE});await r.F.richtigZeig(fall.fen,m,{back:{fen:m.after,last:m}});const t=r.txt();
+   assert.ok(!t.includes(de(A.text))&&!t.some(x=>/^Dein Gedanke|Das gilt, wenn|^Der Gedanke war/.test(x)),k+' '+antworten+': nach einem richtigen Zug nie (BE.21) | '+t.join(' | '));
+   assert.equal(r.F.ueben(),null,k)}
   // am Ende der Karte: „Weiterüben“ startet die Übung hier und kehrt zu den Knöpfen der Karte zurück, danach ohne den Knopf
-  const E=ENDSPIELE.find(e=>e.id==id);r.knoepfe.length=0;r.F.setze({art:'endspiel',id});r.q.push('Weiterüben');
+  const E=ENDSPIELE.find(e=>e.id==id),r=u17(fall);r.F.setze({art:'endspiel',id});r.q.push('Weiterüben');
   const k2=await r.F.mitIdee(null,[['Weiter','w',1]]);assert.deepEqual(r.geuebt,[id]);assert.equal(k2,'w');
   assert.deepEqual(r.knoepfe,[[`Weiterüben: ${E.titel}`,'Weiter'],['Weiter']],k);assert.equal(r.F.ueben(),null)}});
 
@@ -782,11 +780,19 @@ test('BE.17: Regel gilt nicht, ohne Taktik (König und Bauer gegen König, Oppos
   assert.ok(!t.some(x=>/^Dein Gedanke|Das gilt, wenn|^Der Gedanke war/.test(x)),'vor der Lösung (Fehlerkarte, Taktik): Satz drei nennt den besten Zug');
   assert.ok(!t.some(x=>x.includes(de(A.best.san))),t.join(' | '));assert.equal(r.F.ueben(),null)}});
 
+// BE.21: meldet faustregeln.js eine Absicht als nicht eindeutig (FR.5, Feld eindeutig), schweigt die Karte zur Regel ganz, auch der Satz zur Kontrolle
+test('BE.21: Absicht nicht eindeutig: nach der Widerlegung kein Satz zur Faustregel, auch nicht zur Kontrolle',async()=>{
+ const fall=FRW.pflicht,zwei=x=>x?.regel?{...x,regel:{...x.regel,eindeutig:false}}:x,
+  MEHRDEUTIG={...Fr,erkenne:(f,z)=>Fr.erkenne(f,z).map(r=>({...r,eindeutig:false})),anwendung:async(...a)=>zwei(await Fr.anwendung(...a))};
+ let r=u17(fall);await r.F.partieZeig(fall.fen,'Rd8');assert.equal(r.txt().at(-1),KONTROLLE_TAUSCH,'eindeutig (heute): wie BE.17');
+ r=u17(fall,{fr:MEHRDEUTIG});await r.F.partieZeig(fall.fen,'Rd8');const t=r.txt();
+ assert.equal(t.at(-1),'Deshalb war Td8 ein Fehler.',t.join(' | '));assert.ok(!t.some(x=>/^Dein Gedanke|Das gilt, wenn|^Der Gedanke war/.test(x)));assert.equal(r.F.ueben(),null)});
+
 test('BE.17: Einbau: Fehlerkarte, Taktik, Zugkarte und Partiezug rufen die Faustregel; jede Übung der Regeln gibt es; offline',()=>{
  const a=datei('app.js');assert.match(a,/import \* as Fr from '\.\/faustregeln\.js'/);assert.match(datei('sw.js'),/'faustregeln\.js'/);
  assert.match(a,/nach:\(\)=>faustFolge\(back\.fen,m,F\.W\?\.ergebnis,c,\{voll,ohne1\}\)/,'beurteilt (Fehlerkarte, Taktik, Zugkarte, eigene Idee) nach der Widerlegung');
  assert.match(a,/const voll=!!knopf&&!anders/,'die ganze Anwendung nur, wenn die Aufgabe gelöst ist');
- assert.match(a,/widerlegt\(pm,\{fen\},\{knopf:'Weiter',faust:c\}\)/,'Partiezug');assert.match(a,/await faustNach\(faustRechne\(fen,m,c,rm\)\)/,'richtiger Zug auf „Mehr“');
+ assert.match(a,/widerlegt\(pm,\{fen\},\{knopf:'Weiter',faust:c\}\)/,'Partiezug');assert.doesNotMatch(a.slice(a.indexOf('async function richtigZeig('),a.indexOf('\nconst IDEE=')),/faust/,'BE.21: richtiger Zug nie');
  assert.doesNotMatch(a,/start\([^)]*ending\(uebung/,'Weiterüben verlässt die Karte nicht');
  for(const r of Fr.KATALOG)if(r.verweis)assert.ok(r.verweis.art=='endspiel'?ENDSPIELE.some(e=>e.id==r.verweis.id):LESSONS.some(l=>l.id==r.verweis.id),r.id);
  for(const id of ['quadrat','schluesselfelder','opposition','randbauer','halten','philidor'])assert.ok(ENDSPIELE.some(e=>e.id==id),id)});

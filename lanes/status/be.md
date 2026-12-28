@@ -405,8 +405,18 @@ darauf angepasst; `app.js` blieb unverändert.
   `impulsDrohung`, `impulsChanceMatt`, `impulsChance`, `impulsRuhig` und die 13 `merk…`-Sätze aus `Wl.FEST`. `impulsAngriff` und
   `entFrage` enthalten Feld oder Zug und bleiben stumm, ebenso die Urteile der Entscheidung.
 
+## BE.21: Faustregel-Absatz nur, wo er passt
+
+- `richtigZeig` (Taktik, Fehlerkarte, Zugkarte, Blickschule nach dem richtigen Zug) ruft die Faustregel nicht mehr, auch nicht auf „Mehr“.
+  Der Absatz kommt nur noch bei einem abweichenden Zug (Urteil „geht“ auf „Mehr“, `wegeZeig`), bei einem Fehler als Partiezug
+  (`partieZeig`) oder bei „Eigene Idee prüfen“ (`beurteilt` mit Knopf).
+- Vorgriff auf FR.5: Eine erkannte Absicht mit `eindeutig:false` gilt als nicht erkannt (`klar` in app.js: `faustMag`, `faustFolge`,
+  `faustSag`); dann auch kein Satz zur Kontrolle. Endspiel-Regeln (keine Absicht) bleiben. Solange FR.5 das Feld nicht setzt, gilt jede Absicht als eindeutig.
+- Merksatz (BE.20): `MERK_REGEL` kommt damit nur noch aus einem gezeigten Absatz zu einem abweichenden Zug.
+- Tests: BE.17 „Regel gilt“ prüft jetzt, dass nach dem richtigen Zug auch auf „Mehr“ nichts kommt und nichts gerechnet wird; neuer Test BE.21 (mehrdeutige Absicht).
+
 ## Nächster Schritt
 
-BE.20 erledigt; damit ist der Abschnitt BE in TASKS.md vollständig abgehakt. Offen nur Wiring für den Integrator (Beiblatt).
+BE.21 erledigt. Als Nächstes BE.22 (Zahlen der Rangliste und der eigenen Idee: jenseits von 9,9 Bauern nur das Wort, Matt als „Matt in n“, derselbe Zug mit einem Wert).
 Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle, `partieZeig`) rechnet die ganze Folge vorab
 und zeigt bei Ergebnis „nichts“ weiter stille Züge.

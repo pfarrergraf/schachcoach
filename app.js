@@ -213,14 +213,17 @@ async function urteilMehr(R,c){const U=await rechnend(()=>Wl.urteilMehr(R,rechne
 // ohne Rechnung, denn Satz drei nennt den besten Zug; faustFolge entscheidet den Vorrang aus der gezeigten Folge (E = ihr Ergebnis).
 // r: Rechenfunktion mit Zeitgrenze, wenn sie sich die mit einem anderen Teil teilt (Begründung auf „Mehr“). ohne1: Das Urteil sagte die Faustregel zum Tausch schon (urteilKurz, faustregel); dann ohne den ersten Satz.
 const FAUST_BIS=20e3;let UEBEN=null,MERK_REGEL=null;   // BE.20: MERK_REGEL = Kennung der Regel, die zuletzt ganz gezeigt wurde und galt
-const faustMag=(fen,m)=>Fr.erkenne(fen,m.san).length>0||!!Fr.endRegel(m.after,m.color);
+// BE.21: nie nach einer richtig gelösten Aufgabe (richtigZeig ruft sie nicht), nur für einen abweichenden Zug oder eine eigene Idee, und eine
+// Absicht nur, wenn faustregeln.js sie nicht als mehrdeutig meldet (FR.5, Feld eindeutig)
+const klar=r=>r&&r.eindeutig!==false;
+const faustMag=(fen,m)=>Fr.erkenne(fen,m.san).some(klar)||!!Fr.endRegel(m.after,m.color);
 function faustRechne(fen,m,c,r=rechner(FAUST_BIS,c)){if(!faustMag(fen,m))return Promise.resolve(null);
  return Fr.anwendung(fen,m.san,(f,o)=>!o?.alle&&c.has(f+' alle')?Promise.resolve(c.get(f+' alle')):r(f,o)).catch(sonst(null))}
-function faustSag(A,{anders=false,ohne1=false}={}){if(!A?.regel)return;ank=0;if(A.vorrang){say(A.kontrolle,'');return}if(anders||!A.fertig)return;
+function faustSag(A,{anders=false,ohne1=false}={}){if(!klar(A?.regel))return;ank=0;if(A.vorrang){say(A.kontrolle,'');return}if(anders||!A.fertig)return;
  say(de((ohne1&&A.regel.id=='figuren-tauschen'?A.saetze.slice(1):A.saetze).join(' ')),'');if(A.verweis)UEBEN=A.verweis;
  if((A.endPruefung||A.pruefung)?.gilt===true)MERK_REGEL=(A.endPruefung?A.endRegel:A.regel).id}
 // nach einer gezeigten Folge mit Ergebnis E: Vorrang ohne Rechnung; sonst nur mit voll (die Aufgabe ist gelöst) die ganze Anwendung
-async function faustFolge(fen,m,E,c,{voll=false,ohne1=false}={}){const r=Fr.erkenne(fen,m.san)[0];if(r&&E&&E.art!='nichts'){ank=0;say(Fr.kontrolle(r.id),'');return}
+async function faustFolge(fen,m,E,c,{voll=false,ohne1=false}={}){const r=Fr.erkenne(fen,m.san).find(klar);if(r&&E&&E.art!='nichts'){ank=0;say(Fr.kontrolle(r.id),'');return}
  if(voll)await faustNach(faustRechne(fen,m,c),{ohne1})}
 // p: Promise aus faustRechne; „Ich rechne …“ nur, solange sie noch läuft
 async function faustNach(p,o){const offen={};let A=await Promise.race([p,Promise.resolve(offen)]);if(A===offen){A=await rechnend(()=>p);alive()}faustSag(A,o)}
@@ -275,8 +278,9 @@ async function richtigZeig(fen,m,{frueher=null,back=null,dann=null,urteil=true,e
  if(eintrag&&!ok){say(R?.lage?`${de(R.lage.satz)} ${LEKTION_PLAN}`:Wl.FEST.offen,'');return null}
  if(!ok&&R?.lage&&urteil){const U=await urteilRechne(fen,m,c);alive();if(U?.urteil?.t=='geht'){ank=0;say(de(U.text),'');const k=await choose([['Mehr','m'],['Weiter','w',1]]);alive();if(k=='m')await wegeZeig(U,back,true,c)}return null}
  if(!ok)return null;const k=await choose([['Mehr','m'],['Weiter','w',1]]);alive();if(k!='m')return R;
- // BE.19: Gesamtlage und Rangliste auf jedem „Mehr“, ohne Rechnung; BE.17: dann die Faustregel, mit der Begründung in einer Zeitgrenze
- const rm=rechner(RICHTIG_BIS,c);rangZeig(R.w,R.uci);await faustNach(faustRechne(fen,m,c,rm));if(R.stufe<2)return{...R,mehr:true};
+ // BE.19: Gesamtlage und Rangliste auf jedem „Mehr“, ohne Rechnung; BE.21: keine Faustregel nach einem richtigen Zug (der Lernende hatte
+ // den Gedanken nicht; PLAN.md 16)
+ const rm=rechner(RICHTIG_BIS,c);rangZeig(R.w,R.uci);if(R.stufe<2)return{...R,mehr:true};
  const M=await rechnend(()=>Wl.begruendungMehr(R,rm).catch(sonst(null)));alive();if(!M)return R;R={...M,mehr:true};
  if(R.folge?.schritte.length)await folgeZeig(m,R.folge,back,'Weiter',{vor:true,schluss:null,pointe:c,ent});
  for(const v of R.verlockend){ank=0;say(de(v.satz),'trap');if(v.widerlegung.schritte.length)await folgeZeig(Wl.zug(fen,v.uci),v.widerlegung,back,'Weiter',{schluss:v.fehler,pointe:c});else say(de(v.fehler),'')}
