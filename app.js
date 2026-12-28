@@ -202,11 +202,14 @@ async function partieZeig(fen,san,v=null){const pm=Wl.zug(fen,san);if(!pm)return
 // back: Stellung, auf der das Brett danach steht. Der alte gain()-Satz über den Zug der Engine statt des gespielten entfällt.
 // BE.16: eintrag: die Karte hat den Zug schon mit einem geprüften Eintrag aus warum.json erklärt (Zugkarte). Der genügt; der allgemeine
 // Absatz (Lage, Zug, gleich gut) kommt dann erst auf „Mehr“ und wird erst dann gerechnet, damit nicht zwei Erklärungen dasselbe sagen.
-const RICHTIG_BIS=15e3;
+// Gibt es keinen Absatz (Engine aus, Lektionszug mehr als GLEICH_GUT_CP hinter dem besten), bleibt „Mehr“ nicht leer: die Lage und
+// LEKTION_PLAN bzw. FEST.offen.
+const RICHTIG_BIS=15e3,LEKTION_PLAN='Stockfish sieht hier einen anderen Zug vorn; die Lektion folgt ihrem Plan.';
 async function richtigZeig(fen,m,{frueher=null,back=null,dann=null,urteil=true,eintrag=false}={}){const c=new Map();
  if(eintrag){dann?.();dann=null;const k=await choose([['Mehr','m'],['Weiter','w',1]]);alive();if(k!='m')return null}
  let R=await rechnend(()=>Wl.begruendungKurz(fen,m.san,rechner(RICHTIG_BIS,c),{frueher}).catch(sonst(null)));alive();
  const ok=R?.lage&&R.verlust<=Wl.K.GLEICH_GUT_CP;if(ok)say(de([R.lage.satz,R.satz,R.gleich?.satz].filter(Boolean).join(' ')),'good',null);dann?.();
+ if(eintrag&&!ok){say(R?.lage?`${de(R.lage.satz)} ${LEKTION_PLAN}`:Wl.FEST.offen,'',null);return null}
  if(!ok&&R?.lage&&urteil){const U=await urteilRechne(fen,m,c);alive();if(U?.urteil?.t=='geht'){ank=0;say(de(U.text),'',null);const k=await choose([['Mehr','m'],['Weiter','w',1]]);alive();if(k=='m')await wegeZeig(U,back)}return null}
  if(!ok||R.stufe<2)return ok?R:null;const k=await choose([['Mehr','m'],['Weiter','w',1]]);alive();if(k!='m')return R;
  const M=await rechnend(()=>Wl.begruendungMehr(R,rechner(RICHTIG_BIS,c)).catch(sonst(null)));alive();if(!M)return R;R={...M,mehr:true};

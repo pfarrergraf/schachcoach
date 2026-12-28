@@ -468,6 +468,12 @@ test('BE.16: Zugkarte mit Eintrag aus warum.json: kein zweiter Absatz, der allge
  assert.deepEqual(r.txt,['dann','Ich rechne die Stellung durch …',satz],'auf „Mehr“ der Absatz');
  assert.deepEqual(r.knoepfe,[['Mehr','Weiter'],['Mehr','Weiter']],'dahinter wie bisher Folge und Verlockendes auf „Mehr“');
  r=await rzLauf(RICHTIG.pflicht,{eintrag:true,antworten:['m','m']});assert.ok(r.txt.includes('Ld3+ liegt nahe, kostet aber 1,9 Bauern.'),r.txt.join(' | '));
+ // „Mehr“ bleibt nie leer: Engine aus sagt, dass die Rechnung nicht fertig ist; ein Zug weit hinter dem besten (Rf6 steht für einen
+ // Lektionszug hinter Stockfish) bekommt die Lage und den Hinweis auf den Plan der Lektion, kein Lob als gleich gut
+ r=await rzLauf(RICHTIG.pflicht,{eintrag:true,antworten:['m'],wirft:true});assert.deepEqual(r.txt,['dann','Ich rechne die Stellung durch …',Wl.FEST.offen]);
+ r=await rzLauf(RICHTIG.pflicht,{eintrag:true,antworten:['m'],zug:'Rf6'});assert.equal(r.R,null);
+ assert.deepEqual(r.txt,['dann','Ich rechne die Stellung durch …','Dein Turm auf f1 war angegriffen. Stockfish sieht hier einen anderen Zug vorn; die Lektion folgt ihrem Plan.']);
+ assert.deepEqual(r.knoepfe,[['Mehr','Weiter']]);
  // ohne Eintrag wie bisher (BE.10): Absatz sofort
  r=await rzLauf(RICHTIG.pflicht);assert.deepEqual(r.txt,['Ich rechne die Stellung durch …',satz,'dann']);
  const a=datei('app.js'),zk=a.slice(a.indexOf('async function zugKarte('),a.indexOf('\n// Sicher oder Falle?'));
