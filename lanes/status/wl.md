@@ -217,7 +217,7 @@ WL.1 bis WL.8 fertig (8 von 8). Gate grün: `node --test tests/*.test.mjs` 612 v
 
 ## Nächster Schritt
 
-WL.8 bereit als de0dcbb; nach dem Merge Spur fertig (done). Einbau ist BE.12, BE.19 und BE.20 (Integrator bzw. Spur be,
+Spur fertig (done): WL.1–WL.8 auf main (de0dcbb, Merge 225fc3d). Einbau ist BE.12, BE.19 und BE.20 (Integrator bzw. Spur be,
 Aufrufe in `docs/widerlegung.md`, „Aufruf für den Einbau (BE.19)“ und „(BE.20)“).
 
 ## Für den Einbau (BE.9, BE.10, BE.11, BE.12)
