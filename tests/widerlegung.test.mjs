@@ -378,7 +378,8 @@ const lauf5=(F,z,o={})=>Wl.urteil(F.fen,z,echt(F),o);
 for(const k of ['c4','g4'])test('Urteil, Fall aus dem Plan mit der Dame auf '+k+': Dd4 geht, bietet Damentausch an, b4 und d6, Turmendspiel; Td5 erklärt',async()=>{
  const F=URTEIL[k],R=await lauf5(F,'Qd4',{partie:'Rd5'});
  assert.equal(R.urteil.t,'geht');assert.equal(R.urteil.satz,'Qd4 geht, aber es gab mehr.');
- assert.ok(R.urteil.abstand>Wl.K.GENAU_PKT&&R.urteil.anteil>=Wl.K.GEHT_ANTEIL&&R.urteil.anteil<0.5,'Abstand '+R.urteil.abstand+', Anteil '+R.urteil.anteil);
+ // mehr als GEHT_PUNKTE hinter g3, aber noch mindestens GEHT_CP besser (Antwort wl-q3): „geht“ über die cp-Regel
+ assert.ok(R.urteil.abstand>Wl.K.GEHT_PUNKTE&&R.cp>=Wl.K.GEHT_CP,'Abstand '+R.urteil.abstand+', cp '+R.cp);
  assert.deepEqual(R.absicht,{t:'tausch',a:'q',satz:'Du bietest den Damentausch an.'});
  assert.deepEqual(R.faustregel,{n:1,satz:'Mit einem Mehrbauern zu tauschen ist eine gute Faustregel.'});
  assert.equal(R.best.san,'g3');assert.deepEqual(R.unterschied.m,[{t:'schwach',z:['b4','d6']},{t:'endspiel'},{t:'turm',z:'a2'}]);
@@ -398,7 +399,7 @@ for(const k of ['c4','g4'])test('Urteil, Fall aus dem Plan mit der Dame auf '+k+
 
 test('Urteil „Fehler“: Td5 in beiden Fassungen mit Widerlegung, auf c4 wegen der Grundreihe (…Da1+)',async()=>{
  for(const k of ['c4','g4']){const F=URTEIL[k],R=await lauf5(F,'Rd5');
-  assert.equal(R.urteil.t,'fehler');assert.ok(R.urteil.anteil<Wl.K.GEHT_ANTEIL);assert.equal(R.text,'Rd5 ist ein Fehler.');
+  assert.equal(R.urteil.t,'fehler');assert.ok(R.urteil.abstand>Wl.K.GEHT_PUNKTE);assert.equal(R.text,'Rd5 ist ein Fehler.');
   assert.equal(R.wege,null);assert.equal(R.unterschied,null);assert.equal(R.widerlegung.falsch,'Rd5');assert.equal(R.widerlegung.ergebnis.art,'bauern');
   assert.deepEqual(Wl.pruefeUrteil(R,wertVon(echt(F))),[])}
  const R=await lauf5(URTEIL.c4,'Rd5');assert.deepEqual(R.widerlegung.schritte.map(s=>s.san),['Qa1+','Qf1','Qxa2']);
@@ -406,10 +407,10 @@ test('Urteil „Fehler“: Td5 in beiden Fassungen mit Widerlegung, auf c4 wegen
 
 test('Urteil „Genau“: Da6 höchstens GENAU_PKT Punkte hinter g3, ohne Wege und Widerlegung',async()=>{
  const F=URTEIL.c4,R=await lauf5(F,'Qa6');
- assert.deepEqual(R.urteil,{t:'genau',abstand:0.2,anteil:0.99,satz:'Qa6 ist genau.'});assert.equal(R.text,'Qa6 ist genau.');
+ assert.deepEqual(R.urteil,{t:'genau',abstand:0.2,satz:'Qa6 ist genau.'});assert.equal(R.text,'Qa6 ist genau.');
  assert.equal(R.wege,null);assert.equal(R.widerlegung,null);assert.equal(R.partie,null);assert.deepEqual(Wl.pruefeUrteil(R,wertVon(echt(F))),[])});
 
-test('Urteil nach den Regeln: Gewinnaussicht, Teil des Vorteils, kein Materialverlust, ohne Vorteil kein „geht“',()=>{
+test('Urteil nach den Regeln: Gewinnaussicht, GEHT_PUNKTE oder GEHT_CP, kein Materialverlust',()=>{
  assert.equal(Math.round(Wl.aussicht(0)),50);assert.ok(Wl.aussicht(9990)>99.9&&Wl.aussicht(-9990)<0.1);
  const w=(...L)=>({z:L.map(([uci,cp])=>({uci,cp}))}),W=w(['a',370],['b',114],['c',350],['d',10],['e',140]);
  assert.equal(Wl.urteilVon(W,'a').t,'genau');assert.equal(Wl.urteilVon(W,'c').t,'genau');
@@ -418,8 +419,13 @@ test('Urteil nach den Regeln: Gewinnaussicht, Teil des Vorteils, kein Materialve
  // Grenze GENAU_PKT: höchstens 5 Punkte
  const g=Wl.aussicht(370),cp5=[...Array(400).keys()].map(x=>370-x).find(c=>g-Wl.aussicht(c)>Wl.K.GENAU_PKT);
  assert.equal(Wl.urteilVon(w(['a',370],['b',cp5+1]),'b').t,'genau');assert.notEqual(Wl.urteilVon(w(['a',370],['b',cp5]),'b').t,'genau');
- // ohne Vorteil (bester Zug bei 0 oder schlechter) gibt es nur „genau“ oder „fehler“
- assert.equal(Wl.urteilVon(w(['a',0],['b',-100]),'b').t,'fehler');assert.equal(Wl.urteilVon(w(['a',-300],['b',-600]),'b').anteil,null);
+ // Grenze GEHT_CP (Antwort wl-q3): knapp unter 80 cp und mehr als GEHT_PUNKTE verloren ist „fehler“, ab 80 cp „geht“
+ const u79=Wl.urteilVon(w(['a',370],['b',Wl.K.GEHT_CP-1]),'b');assert.ok(u79.abstand>Wl.K.GEHT_PUNKTE);assert.equal(u79.t,'fehler');
+ assert.equal(Wl.urteilVon(w(['a',370],['b',Wl.K.GEHT_CP]),'b').t,'geht');assert.equal(Wl.urteilVon(w(['a',370],['b',Wl.K.GEHT_CP]),'b',-1).t,'fehler');
+ // Grenze GEHT_PUNKTE: höchstens 10 Punkte verloren ist „geht“ auch ohne Vorteil, mehr ist „fehler“
+ const cp10=[...Array(400).keys()].map(x=>-x).find(c=>Wl.aussicht(0)-Wl.aussicht(c)>Wl.K.GEHT_PUNKTE);
+ assert.equal(Wl.urteilVon(w(['a',0],['b',cp10+1]),'b').t,'geht');assert.equal(Wl.urteilVon(w(['a',0],['b',cp10]),'b').t,'fehler');
+ assert.equal(Wl.urteilVon(w(['a',-300],['b',-600]),'b').t,'fehler');
  // Matt gegen großen Vorteil: kein „genau“
  assert.notEqual(Wl.urteilVon(w(['a',9990],['b',300]),'b').t,'genau')});
 

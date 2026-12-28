@@ -4,8 +4,8 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wl`
 
 ## Fortschritt
 
-WL.1 bis WL.5 fertig (5 von 5). Gate grün: `node --test tests/*.test.mjs` 560 von 560, `node tools/check.mjs` in
-Ordnung (3 Hinweise, schon auf `main`). Offen: Frage wl-q3 (Schwelle „Hälfte des Vorteils“, siehe WL.5).
+WL.1 bis WL.5 fertig (5 von 5), wl-q3 umgesetzt. Gate grün: `node --test tests/*.test.mjs` 563 von 563,
+`node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). Nichts offen.
 
 ## WL.1: `widerlegung.js`
 
@@ -154,9 +154,12 @@ Ordnung (3 Hinweise, schon auf `main`). Offen: Frage wl-q3 (Schwelle „Hälfte 
   `URTEIL` in `tests/widerlegung-faelle.mjs`): Dame c4 und g4 – Dd4 „geht, aber es gab mehr“, „Du bietest den
   Damentausch an.“, Faustregel, „Besser ist g3.“, Unterschied nennt b4 und d6, das Turmendspiel und den Turm gegen a2.
   „Fehler“: Td5 (c4: Qa1+ Qf1 Qxa2, die Grundreihe). „Genau“: Da6 (0,2 Punkte hinter g3).
-- **Frage wl-q3:** „hält mindestens die Hälfte des Vorteils“ trifft der Fall selbst nicht: Dd4 hält bei Tiefe 18
-  auf c4 31 % der cp (35 % in Gewinnaussicht), auf g4 41 % (45 %); auch die Planzahlen (+1,7 gegen +4 bis +5) sind
-  34 bis 43 % der cp, in Gewinnaussicht 42 bis 48 % (knapp unter der Hälfte; der Anteil hängt an der Rechentiefe). Geliefert mit `GEHT_ANTEIL` = 0,33 in Gewinnaussicht; c4 liegt mit 0,35 knapp darüber.
+- **wl-q3 beantwortet und umgesetzt:** „Geht, aber es gab mehr“ gilt, wenn der Zug höchstens `GEHT_PUNKTE` = 10
+  Punkte Gewinnaussicht verliert oder noch mindestens `GEHT_CP` = 80 cp wert ist, jeweils ohne Materialverlust am Ende
+  des eigenen Wegs; `GEHT_ANTEIL` und das Feld `urteil.anteil` entfallen. Bei Tiefe 18: Dd4 auf c4 19,3 Punkte / 114 cp,
+  auf g4 14,8 Punkte / 136 cp („Geht“ über die cp-Grenze); Td5 10 bzw. 55 cp, 28,7 bzw. 22 Punkte („Fehler“). Grenzfälle
+  im Test: 79 cp mit mehr als 10 Punkten Verlust ist „Fehler“, 80 cp „Geht“ (mit Materialverlust „Fehler“); 10 Punkte
+  Verlust ohne Vorteil „Geht“, mehr „Fehler“.
 - `WEG_MAX` = 5 statt 6: Mit sechs Halbzügen endete der eigene Weg (Dame g4) mit …Txa2 vor Txb4 und zählte einen
   Bauern Verlust; ungerade Länge endet nach dem eigenen Zug.
 - „Luft“ nur, wenn der König nicht mehr auf e1/e8 steht (sonst wäre e4 aus der Grundstellung „Luft“).
@@ -164,9 +167,7 @@ Ordnung (3 Hinweise, schon auf `main`). Offen: Frage wl-q3 (Schwelle „Hälfte 
 
 ## Nächster Schritt
 
-Alle Punkte des Abschnitts WL sind fertig. Offen ist nur die Antwort auf wl-q3 (Schwelle `GEHT_ANTEIL`): Kommt
-„Hälfte wörtlich“, wird der Fall aus dem Plan „Fehler“; dann braucht es einen anderen Fall oder eine andere Lesart
-des Vorteils. Ändert sich nur der Wert, genügt `K.GEHT_ANTEIL` und die Zeile in `docs/widerlegung.md`.
+Alle Punkte des Abschnitts WL sind fertig, wl-q3 ist umgesetzt. Nichts mehr zu tun; Einbau ist BE.11 (Integrator).
 
 ## Für den Einbau (BE.9, BE.10, BE.11)
 

@@ -84,7 +84,7 @@ async function urteile(){
    if(!werte[e]||werte[e].length<Math.min(multi,n)&&alle){laeuft[e]=analyse(f,multi).then(L=>{werte[e]=kurz(L)});await laeuft[e];delete laeuft[e]}
    return werte[e].map(([cp,depth,...pv])=>({cp,depth,pv}))};
   for(const [z,o] of [['Qd4',{partie:'Rd5'}],['Rd5',{}],...(k=='c4'?[['Qa6',{}]]:[])]){const R=await Wl.urteil(fen,z,rechne,o);
-   console.log(k,z,R.urteil.t,R.urteil.abstand,R.urteil.anteil,'·',R.text,'· Wege:',R.wege?Object.values(R.wege).map(W=>W.schritte.map(s=>s.san).join(' ')).join(' | '):'–')}
+   console.log(k,z,R.urteil.t,R.urteil.abstand,R.cp,'·',R.text,'· Wege:',R.wege?Object.values(R.wege).map(W=>W.schritte.map(s=>s.san).join(' ')).join(' | '):'–')}
   out[k]={fen,werte}}));
  P.close();
  const datei=path.join(ROOT,'tests/widerlegung-faelle.mjs'),alt=fs.readFileSync(datei,'utf8'),i=alt.indexOf('\n// WL.5:');
