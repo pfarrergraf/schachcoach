@@ -312,14 +312,16 @@ Die Module sind fertig und getestet; der Einbau gehört TE. Je Punkt: wo, was, U
 
     ```js
     {v:1,
-     partien:[[id, at, sp, me, zn, win, st, mx]],    // alle analysierten Partien, auch ohne Fehler
-     fehler:[[id, zug, art, ph, vor, nach, ur]]}     // alle Fehler der Zählung, nicht nur die Auswahl in `fehler`
+     partien:[[id, at, sp, me, zn, win, st, mx]],    // alle analysierten Partien ohne Bullet, Variante Standard, auch ohne Fehler
+     fehler:[[id, zug, art, ph, vor, nach, ur]]}     // je Partie höchstens 5, die ersten nach `zug` (wie `deckel()`); nicht nur die Auswahl in `fehler`
     ```
 
     `at` ms, `sp` wie `SPEED` (`klassisch` wird `classical`), `me` `'w'|'b'`, `zn` eigene Züge, `win` `'w'|'b'|''`,
     `st` Lichess-Status, `mx` höchster eigener Vorteil in cp oder `null`; `zug` eigene Zugnummer (`p // 2 + 1`), `vor`
     `cb`, `nach` `ca` (cp aus eigener Sicht), `ur` `'zeitnot'|'vorschnell'|null`. Ohne gültige `messung` (älteres
-    Profil) bleibt es bei den Browser-Daten.
+    Profil) bleibt es bei den Browser-Daten. Die Grenzen (ohne Bullet, höchstens 5 Fehler je Partie) verlieren nichts,
+    weil `zaehlt()` und `deckel()` den Rest ohnehin verwerfen, und halten das Profil klein: `Pr.speichern` scheitert sonst
+    am Speicherlimit, und dann fehlt das ganze Profil.
 
     **Zuordnung der Kategorien:**
 

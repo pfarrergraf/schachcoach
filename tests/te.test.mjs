@@ -183,7 +183,11 @@ test('TE.6: Verlauf je Woche und Klasse ab Kurbeginn, Ausgangswert fest, Minuten
  assert.ok(kurVerlauf(kurModell({status:'behoben'}),d,{jetzt:T6}).komp.sicherheit);
  assert.deepEqual(kurVerlauf(null,d,{jetzt:T6}).komp,{});assert.deepEqual(kurVerlauf(undefined,undefined,{jetzt:T6}).komp,{});
  // Lange Kur: höchstens VERLAUF.WOCHEN Wochen, die Summe seit Kurbeginn zählt alles
- const lang=kurVerlauf(kurModell({start:START-200*DAY}),d,{jetzt:T6}).komp.sicherheit;assert.equal(lang.wochen.length,VERLAUF.WOCHEN);assert.equal(lang.seit.partien,29)});
+ const lang=kurVerlauf(kurModell({start:START-200*DAY}),d,{jetzt:T6}).komp.sicherheit;assert.equal(lang.wochen.length,VERLAUF.WOCHEN);assert.equal(lang.seit.partien,29)
+ // Kurbeginn an einem Sonntag: die Woche ab Montag bekommt ihre eigene Zeile, keine Woche ist länger als sieben Tage
+ const so=Date.UTC(2026,11,27,12),w=kurVerlauf(kurModell({start:so}),d,{jetzt:T6}).komp.sicherheit.wochen;
+ assert.equal(w.length,3);assert.equal(w[0].von,so);const mo=new Date(w[1].von);assert.equal(mo.getDay(),1);assert.equal(mo.getHours(),0);assert.ok(w[1].von-so<DAY);
+ for(let i=0;i<w.length;i++){assert.ok(w[i].bis-w[i].von<=7*DAY+36e5);if(i)assert.equal(w[i-1].bis,w[i].von)}});
 
 test('TE.6: Kurverlauf als SVG mit Ausgangswert, dünne Wochen hohl, Tabelle je Woche',()=>{
  const h=kurVerlaufHtml(kurVerlauf(kurModell(),reihe6(),{jetzt:T6,minuten:()=>({sicherheit:42})}));

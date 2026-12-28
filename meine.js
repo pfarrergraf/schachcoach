@@ -82,7 +82,7 @@ export function kompetenzHtml(st,{nachProfil=false}={}){
 export const VERLAUF={WOCHEN:12,   // zwölf Wochen passen lesbar in eine Zeile; die Summe seit Kurbeginn zählt trotzdem alles
  DUENN:200};                       // unter 200 eigenen Zügen (etwa fünf Partien) ist eine Wochenquote Zufall: hohl gezeichnet
 export const wochenStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return+d};
-const naechste=t=>wochenStart(t+8*864e5);   // nächster Montag, auch über die Zeitumstellung
+const naechste=t=>wochenStart(wochenStart(t)+8*864e5);   // nächster Montag, auch über die Zeitumstellung
 export function kurVerlauf(modell,{partien=[],fehler=[],profil=false}={},{jetzt=Date.now(),wochen=VERLAUF.WOCHEN,minuten=()=>({})}={}){
  const m=ladeModell(modell),P=partien.filter(g=>g&&g.n!=null&&Number.isFinite(g.at)),komp={};
  for(const {id,name} of KOMPETENZEN){const kur=m.kuren[id];if(!kur||!Number.isFinite(kur.start)||!kur.basis)continue;
