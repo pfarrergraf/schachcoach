@@ -1,6 +1,6 @@
 // Auswertung der Lichess-Partien im Browser (partien.js) zu Kennzahlen verdichten. Reine Funktionen.
 // Das vom PC importierte Profil (profil.js) hat Vorrang; hier zählt nur, was der Browser selbst gefunden hat.
-import {ART} from './muster.js';import {stand,K as KK} from './kompetenz.js';
+import {ART} from './muster.js';import {stand,rang,ladeModell,kompetenzenFehler,K as KK} from './kompetenz.js';import {aktualisiere,starteKur,empfehlung} from './transfer.js';
 const slow=x=>!/bullet/i.test(x.sp);
 export function verdichte(K,F,letzte=100){const g=K.filter(x=>slow(x)&&x.n!=null&&x.v=='standard').slice(0,letzte),ids=new Set(g.map(x=>x.id)),e=F.filter(x=>x.art!='gut'&&ids.has(x.id)),n=g.length;if(!n)return null;
  const zahl=(f,l=e)=>l.filter(f).length,arten=Object.keys(ART).map(k=>({k,n:zahl(x=>x.art==k)})).filter(x=>x.n).sort((a,b)=>b.n-a.n);
@@ -30,6 +30,18 @@ export const deName=k=>{const[f,n]=k.split(': ');return n?`${NAMEN[n]||n} mit ${
 // ---------- Kompetenzprofil auf „Fortschritt“ (TE.3, docs/kompetenz.md). Drei Kanäle je Kompetenz, nie zu einer Zahl verrechnet.
 // Nur ausgewertete Partien (n gesetzt) zählen: partie() filtert unausgewertete nicht, ihre Züge zählten sonst ohne Fehler.
 export const kompetenzStand=({antworten=[],partien=[],fehler=[],modell=null,jetzt=Date.now()}={})=>stand(modell,{antworten,partien:partien.filter(g=>g&&g.n!=null),fehler},{jetzt});
+
+// ---------- Kur im Tagesplan (TE.5, docs/kompetenz.md Punkte 9 bis 11). Mit Daten: Kuren neu einstufen und neue Kandidaten vor ihrem
+// ersten Schritt starten, sonst fließt Training in den Ausgangswert. Empfohlen werden danach nur laufende Kuren (empfehlung ohne
+// daten), also nie eine Kompetenz, deren Start am Ausgangswert scheiterte. Ohne Daten (noch nicht geladen): nur laufende Kuren.
+// Heraus fallen D (kontrast.json fehlt noch) und A, B, E ohne eigenen Fehler der Kompetenz in `pool`: deren Schritt fände nichts.
+// Kurschritte bekommen x = ['kur', komp, form], die Regel x = ['regel', regel-id]; tue() in app.js kennt beides.
+export function kurPlan(modell,minuten,{daten=null,pool=[],jetzt=Date.now()}={}){let m=ladeModell(modell);const vor=JSON.stringify(m);
+ if(daten){daten={antworten:daten.antworten||[],partien:(daten.partien||[]).filter(g=>g&&g.n!=null),fehler:daten.fehler||[]};m=aktualisiere(m,daten,{jetzt}).modell;
+  for(const komp of rang(stand(m,daten,{jetzt}),m).neu){const r=starteKur(m,komp,daten,{jetzt});if(r.ok)m=r.modell}}
+ const eigen=new Set(pool.flatMap(kompetenzenFehler)),da=s=>s.form=='regel'||s.form=='C'||['A','B','E'].includes(s.form)&&eigen.has(s.komp);
+ const schritte=empfehlung(m,minuten,{jetzt}).filter(da).map(s=>({...s,x:s.form=='regel'?s.x:['kur',s.komp,s.form]}));
+ return{modell:m,schritte,geaendert:JSON.stringify(m)!=vor}}
 const KLASSE={blitz:'Blitz',rapid:'Schnellschach',classical:'Klassisch',correspondence:'Fernschach'},
  dz=(x,d=1)=>x.toLocaleString('de',{maximumFractionDigits:d}),pz=x=>Math.round(x*100)+' %';
 // Bereich als SVG: Spur, Bereich, Wert. Skala 0 bis max; die Farben kommen aus style.css (hell und dunkel).

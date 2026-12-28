@@ -110,3 +110,42 @@ test('TE.3: ab der Mindestmenge Bereich und Datenmenge je Kanal, genäherte Part
 test('TE.3: Fortschritt zeigt das Profil, Partien und Fehler aus derselben ungedeckelten Spanne',()=>{const a=datei('app.js'),p=datei('partien.js');
  assert.match(a,/id="kp">\$\{kpHtml\(\)\}/);assert.match(a,/Pa\.zaehlDaten\(\)/);assert.match(a,/Ln\.ersteAntworten\(LZ\)/);assert.match(a,/if\(t=='me'\)ladeKp\(\)/);
  assert.match(p,/export const zaehlDaten=async\(\)=>\{const fehler=await alleFehler\(\);return\{partien:await alle\(fehler\),fehler\}\}/)});
+
+// ---------- TE.5: Heute bekommt Schritte aus der Empfehlung
+const {kurPlan}=await import('../meine.js');const {neuesModell}=await import('../kompetenz.js');
+const T5=Date.UTC(2026,11,27,12);
+// n ausgewertete Blitzpartien zu je 40 eigenen Zügen vor T5, je zwei Einsteller (→ sicherheit)
+const reihe5=(n,o={})=>{const partien=[],fehler=[];for(let i=0;i<n;i++){const id='k'+i;partien.push({id,sp:'blitz',v:'standard',me:'w',win:'w',n:1,zn:40,at:T5-30*DAY+i*36e5,...o});
+ for(let j=0;j<2;j++)fehler.push({id,art:'einsteller',ph:'mitte',vor:50,nach:-250,zug:j+1,fen:id+'/'+j})}return{antworten:[],partien,fehler}};
+
+test('TE.5: neue Kandidaten starten ihre Kur vor dem ersten Schritt, empfohlen werden nur laufende Kuren',()=>{const d=reihe5(40);
+ const r=kurPlan(null,20,{daten:d,pool:d.fehler,jetzt:T5});
+ assert.equal(r.geaendert,true);assert.equal(r.modell.kuren.sicherheit.status,'training');assert.deepEqual(r.modell.kuren.sicherheit.basis,{fehler:80,zuege:1600,partien:40});
+ assert.ok(r.schritte.length>0);
+ for(const s of r.schritte){assert.equal(s.komp,'sicherheit');assert.deepEqual(s.x,['kur','sicherheit',s.form]);assert.ok(['A','B','C','E'].includes(s.form),'kein Kontrast: kontrast.json fehlt')}
+ assert.ok(r.schritte.reduce((a,s)=>a+s.sek,0)<=20*60/2,'höchstens die Hälfte der Einheit');
+ // Ohne Daten (noch nicht geladen): dieselbe laufende Kur, nichts zu speichern
+ const o=kurPlan(r.modell,20,{daten:null,pool:d.fehler,jetzt:T5});assert.equal(o.geaendert,false);assert.deepEqual(o.schritte.map(s=>s.id),r.schritte.map(s=>s.id));
+ // Ohne eigene Fehler der Kompetenz fallen A, B und E heraus; C (Sicher oder Falle?) bleibt
+ assert.deepEqual(kurPlan(r.modell,20,{jetzt:T5}).schritte.map(s=>s.form),['C']);
+ // Zu wenig Zeit nach den Planschritten: keine Kurschritte
+ assert.deepEqual(kurPlan(r.modell,1,{jetzt:T5}).schritte,[])});
+
+test('TE.5: ohne gelungenen Start keine Schritte; unausgewertete Partien zählen nicht; die Regel kommt zuerst',()=>{
+ const knapp=reihe5(30),r=kurPlan(null,20,{daten:knapp,pool:knapp.fehler,jetzt:T5});
+ assert.deepEqual(r.schritte,[]);assert.deepEqual(r.modell.kuren,{});
+ const roh=reihe5(40,{n:null});assert.deepEqual(kurPlan(null,20,{daten:roh,pool:roh.fehler,jetzt:T5}).schritte,[]);
+ assert.deepEqual(kurPlan(undefined,20).schritte,[]);
+ const m={...neuesModell(),kuren:{sicherheit:{start:T5-20*DAY,sp:'blitz',basis:{fehler:80,zuege:1600,partien:40},status:'hinweis'}}},s=kurPlan(m,20,{jetzt:T5}).schritte;
+ assert.equal(s[0].form,'regel');assert.deepEqual(s[0].x,['regel','regel_sicherheit'])});
+
+test('TE.5: Einbau in Heute, tue(), Export und Import, Offline',()=>{const a=datei('app.js'),sw=datei('sw.js');
+ assert.match(a,/ps=planSchritte\(mins\),ks=kurSchritte\(Math\.max\(0,mins-ps\.reduce\(\(a,x\)=>a\+x\.sek,0\)\/60\)\)/,'Kurzeit aus dem Rest nach den Planschritten');
+ assert.match(a,/schritte:\[\.\.\.ps,\.\.\.ks\]/);
+ assert.match(a,/kurPlan\(kmod\(\),mins,\{daten:KPD\.d&&\{antworten:Ln\.ersteAntworten\(LZ\),\.\.\.KPD\.d\},pool:X\.F\}\);if\(r\.geaendert\)kspeichern\(r\.modell\)/);
+ assert.match(a,/localStorage\.setItem\('sc-kompetenz',JSON\.stringify\(m\)\)/);assert.match(a,/if\(t=='home'\)ladeKp\(\)/);
+ assert.match(a,/async function tue\(\[a,k,f\]\)/);assert.match(a,/a=='kur'&&f=='C'\)return judge\(\)/);assert.match(a,/if\(a=='regel'\)/);
+ assert.match(a,/a=='kur'&&f=='E'\)\{[^\n]*return game\(\{side:x\.fen\.split\(' '\)\[1\],fen:x\.fen\}\)/,'Ernstfall ohne play(): play springt zur Startseite und bräche die Einheit ab');
+ assert.match(a,/\.\.\.\(km\?\{kz:km\}:\{\}\)/,'Export enthält sc-kompetenz');
+ assert.match(a,/const kz=o\.kz;if\(kz!=null&&kmLade\(kz\)!==kz\)throw 0;delete o\.lz;delete o\.kz;if\(kz\)kspeichern\(kz\);/,'Import prüft kz, alter Export ohne kz lässt sc-kompetenz stehen');
+ assert.match(sw,/'transfer\.js'/);assert.match(sw,/const C='sc-30'/)});
