@@ -1,6 +1,6 @@
 {
   "lane": "be",
-  "ready": "1d59771",
+  "ready": "d6f0006",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -8,10 +8,10 @@
     "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen."
   ],
   "questions": [],
-  "next": "BE.13 fertig (842a5ee + 1d59771, Gate grün). Als Nächstes BE.15, dann BE.14, dann BE.16 (Reihenfolge des Integrators, answers/be.md 28.12. 16:19). BE.15: In der Taktik (puzzle → beurteilt mit anders) kommt das Urteil schon nach 2 Engine-Aufrufen (urteilKurz); die rund 10 s Wartezeit entstehen danach bei t=='fehler', weil urteilMehr (rechnend) die ganze Widerlegung (Wl.widerlegung, FOLGE_MS=1 s je Stellung) rechnet, bevor folgeZeig den ersten Schritt zeigt. Lösung: Schritte zeigen, sobald der jeweilige gerechnet ist (Wl.folge schrittweise/Callback prüfen, widerlegung.js nur lesen) oder die Folge erst auf „Warum?“ rechnen. Test in tests/be.test.mjs (Harness u11, log[i][3] = Aufrufe bis zum Satz): Aufrufe bis zum Urteil ≤ 2, erster Schritt ohne vorher die ganze Folge zu rechnen.",
+  "next": "BE.15 fertig (288e360 + d6f0006, Gate grün): beurteilt zeigt bei 'fehler' die Widerlegung über stueckweise() in app.js Zug um Zug (Wl.folge mit max 1,2,… über denselben rechner-Speicher, Rest im Hintergrund, halt mit der Karte); folgeZeig nimmt jetzt auch so ein Objekt (da/schritt/W). Als Nächstes BE.14, dann BE.16. BE.14: zuerst prüfen (widerlegung.js nur lesen), ob widerlegung.js eine verpasste Chance von einer Widerlegung unterscheidet (urteilKurz: lage/vorschau, ergebnis.art=='nichts'); fehlt es, unter wiring melden und in app.js mit dem Ergebnis der Folge entscheiden (kein Materialgewinn auf dem Brett → statt Folge stiller Züge der Satz: Der Zug verliert nichts sofort, lässt aber die Chance der Stellung aus; Taktik: Lösung bleibt verdeckt). Mit stueckweise ist das Ergebnis erst am Ende bekannt: für BE.14 ggf. vor dem ersten Schritt die vorschau aus urteilKurz (ich.pv) nehmen. Offen für den Integrator (nicht Teil von BE.15): widerlegt() ohne Urteil (Kontrast, Sicher/Falle) rechnet über wlFolge weiterhin die ganze Folge vorab.",
   "round": {
-    "turns": 25,
-    "minutes": 25,
+    "turns": 30,
+    "minutes": 35,
     "account": "c3"
   }
 }

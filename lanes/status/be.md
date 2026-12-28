@@ -271,9 +271,17 @@ darauf angepasst; `app.js` blieb unverändert.
 - Tests: zwei neue BE.12-Tests (Aufrufe bis zum Absatz in allen RICHTIG-Fällen, Hinweis vor der Rechnung, falscher Zug); BE.10/BE.11
   an „Mehr“ angepasst. Gate grün (573 Tests, check in Ordnung).
 
+## BE.15 Widerlegung ohne Wartezeit (288e360, d6f0006)
+
+- `beurteilt` bei „Fehler“: statt `urteilMehr` (ganze Widerlegung, rund zehn Aufrufe à 1 s vorab) jetzt `stueckweise(m.after, rechner(URTEIL_BIS))`:
+  `Wl.folge` mit max 1, 2, … über denselben Speicher, je Schritt ein neuer Aufruf; der erste Schritt steht nach zwei weiteren Aufrufen,
+  der Rest rechnet im Hintergrund und endet mit der Karte (`halt`). `widerlegung.js` unverändert.
+- `folgeZeig` nimmt die stückweise Folge (`da`/`schritt`/`W`) oder wie bisher eine fertige; „Weiter“ steht vor dem Warten, „Ich rechne …“
+  erscheint nur, wenn der nächste Schritt noch fehlt.
+- Test BE.15 (langsame Engine): Urteil nach ≤ 2 Aufrufen, erster Schritt vor dem Ende der Rechnung, Folge identisch mit der ganzen,
+  keine Stellung doppelt, nach der Karte keine Rechnung mehr. Gegenprobe: auf dem alten Stand rot (6 Aufrufe bis zum ersten Schritt).
+- Für den Integrator: `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle) rechnet über `wlFolge` noch die ganze Folge vorab.
+
 ## Nächster Schritt
 
-BE.13 erledigt (842a5ee, Stimme 1d59771): Taktik und Zugkarte zeigen nur das dreistufige Urteil, der alte Satz „… ist es nicht.“
-nur noch, wenn das Urteil fehlt (Engine aus); das Urteil spricht bis zur Vertonung den alten Clip. „Ich rechne …“ setzt nur noch
-`rechnend()`, verschwindet mit dem Ergebnis und steht nie doppelt. Offen: BE.15 (Widerlegung ohne Wartezeit), dann BE.14, BE.16;
-Einzelheiten im Beiblatt unter `next`.
+BE.15 erledigt. Offen: BE.14 (verpasste Chance statt Folge stiller Züge), dann BE.16; Einzelheiten im Beiblatt unter `next`.
