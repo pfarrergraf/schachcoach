@@ -45,7 +45,20 @@ WA.1 fertig (1 von 4). Gate grün: `node --test tests/*.test.mjs` 414 von 414, `
 
 ## Nächster Schritt
 
-WA.2: `tools/warum.mjs` und `tools/warum-notizen.json`.
+Zuerst, bevor eine Engine läuft (Lücke in WA.1, im Gegenlesen gefunden):
+0. „spielbar“ führt in die Irre, wenn der Lektionszug der schwächere ist: `nicht[].cp` ist der Verlust gegen den besten
+   Zug, und `andere()` setzt den besten Zug immer an erste Stelle. Er bekommt also cp 0 und „X ist spielbar.“, auch wenn
+   der Lektionszug selbst etwas kostet (wahrscheinlich Evans b4 gegen c3, d3 oder O-O). Abhilfe: fester Satz
+   `staerker` („{zug} ist objektiv stärker, etwa {cp} Bauern.“, cp = Vorsprung vor dem Lektionszug); `nichtSatz(m, cp,
+   vSoll)` wählt ihn, wenn der Lektionszug mehr als `BESTER_CP` hinter diesem Zug liegt; `pruefeEintrag` verlangt ihn
+   dann und lehnt „spielbar“ dort ab. Test mit Stub-Wert, in dem der Lektionszug 70 cp zurückliegt. Bedeutung von `cp`
+   (Verlust gegen den besten Zug) im Kopf von `warum.js` festhalten.
+0b. Für WA.3 vormerken: `nicht` darf `ok` und `andere` der Karte nicht widersprechen (London Lf4 nennt Sf3 „geht
+   genauso“). Karte an `pruefeEintrag` geben; echter Widerspruch kommt unter „Befunde“, die Lektion bleibt.
+0c. Für WA.4 vormerken: `verhindert {z}`, `bereitet {z} vor` und der zweite Zug in „Plan: e3, dann Nf3“ stehen mitten im
+   Satz; die Stimme setzt Züge nur am Satzanfang oder nach Doppelpunkt zusammen. In `docs/warum.md` für die Stimme notieren.
+
+Danach WA.2: `tools/warum.mjs` und `tools/warum-notizen.json`.
 1. Werkzeug: Karten des Piloten über `Wa.karten(P)`; je Karte `Wa.andere(...)` ohne Wert für die Partienzüge, dazu
    Stockfish über `tools/engine.mjs` (`STOCKFISH=$HOME/.local/bin/stockfish`, Pool mit höchstens 16 Fäden,
    Tiefe 20): MultiPV über alle Züge der Stellung liefert besten Zug, Lektionszug und jeden anderen Zug mit PV; PV nach
