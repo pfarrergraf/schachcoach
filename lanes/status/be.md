@@ -456,8 +456,24 @@ darauf angepasst; `app.js` blieb unverändert.
   Gültige Pakete kommen offline aus dem Cache, ein neues Paket wird nach dem Laden offline nachgereicht.
 - Gate: 647/647, check.mjs in Ordnung.
 
+## BE.25 Urteilsfrage eindeutig
+
+- `app.js`: eine Fassung für Partieblick und „Neue Stellungen“ (Form C, `judge`, `urteil`), Kontrast und Prüfung (`paarFrage`)
+  und „Sicher oder Falle?“ (`sicherKarte`, bisher „Weiß will … spielen. Ist das sicher oder verliert es etwas?“ ohne Stimme):
+  `urteilFrage(san)` = „Dein Zug: Te1. Ist er sicher, oder verliert er etwas? Überlege, was dein Gegner darauf antworten kann.“
+  Knöpfe überall „Sicher“ / „Verliert etwas“ (vorher „Fehler“), Überschrift „Partieblick: sicher oder verliert er etwas?“.
+- Nach der Antwort steht die stärkste Antwort des Gegners auf dem Brett: bei einem Fehler wie bisher über „Darauf kommt“ bzw.
+  die Widerlegung; bei einem sicheren Zug neu `antwortZeig(fen)` (300 ms Rechnung, „Stärkste Antwort deines Gegners: Sf6.“,
+  Zug aufs Brett; ohne Antwort, etwa nach Matt, still). Die Prüfung zeigt sie bewusst nicht: Ergebnis erst am Ende.
+- `saetze.js`: `uebung_urteil` alt („Ist dieser Zug sicher oder ein Fehler?“, „Sicher oder Fehler? Prüf die Antwort deines
+  Gegners.“) entfernt. **Neu zu vertonen** (2 Sätze, Zug steht davor bzw. danach und kommt aus den Zugclips; „Dein Zug“ hat schon Ton):
+  - „Ist er sicher, oder verliert er etwas? Überlege, was dein Gegner darauf antworten kann.“ (`SATZ.uebung_urteil`)
+  - „Stärkste Antwort deines Gegners:“ (`FEST`)
+- Tests: `tests/be.test.mjs` „BE.25“ (zwei), `tests/te.test.mjs` B2 und B3 auf die neue Fassung umgestellt.
+- Gate: 649/649, check.mjs in Ordnung.
+
 ## Nächster Schritt
 
-Nichts offen im Abschnitt BE. Nur wenn neue BE-Punkte in TASKS.md stehen oder die Antwortdatei etwas verlangt, weiterarbeiten.
+Nichts offen im Abschnitt BE (BE.25 erledigt). Nur wenn neue BE-Punkte in TASKS.md stehen oder die Antwortdatei etwas verlangt, weiterarbeiten.
 Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle, `partieZeig`) rechnet die ganze Folge vorab
 und zeigt bei Ergebnis „nichts“ weiter stille Züge.

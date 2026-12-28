@@ -285,8 +285,7 @@ export const SATZ={
   "Gefunden. Diese Antwort prüfst du beim nächsten Mal, bevor du ziehst."
  ],
  "uebung_urteil": [
-  "Ist dieser Zug sicher oder ein Fehler?",
-  "Sicher oder Fehler? Prüf die Antwort deines Gegners."
+  "Ist er sicher, oder verliert er etwas? Überlege, was dein Gegner darauf antworten kann."
  ],
  "urteil_richtig": [
   "Richtig beurteilt.",
@@ -389,6 +388,7 @@ export const FEST=[
  "Dein Gegner droht gerade nichts Akutes. Du kannst deinen eigenen Plan verfolgen.",
  "Du stehst im Schach. Darum musst du dich zuerst kümmern.",
  "Wenn du nichts tust:",
+ "Stärkste Antwort deines Gegners:",
  "Dein Zug?",
  "Dein Zug.",
  "Was spielst du?",

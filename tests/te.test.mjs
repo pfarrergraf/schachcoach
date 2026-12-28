@@ -367,32 +367,33 @@ test('te-q2: alter Export ohne us lädt weiter, falsche Kennungen machen den Cod
  assert.match(a,/save\(\);if\(us\)\{for\(const e of X\.F\)if\(us\[e\.fen\]\)e\.us=us\[e\.fen\];KPD\.t=0;Pa\.setzeAuskunft\(us\)/,'ohne us bleibt alles, wie es war');
  assert.match(p,/const u=M\.get\('us'\);r\.e\.forEach\([^\n]*E\.put\(mitUs\(x,u\.result\)\)/,'neu ausgewertete Fehler übernehmen wartende us')});
 
-// B2 (Browserprüfung 28.12.): Die Frage nennt den Zug (Prüfung und Form D über paarFrage, Form C über judge und urteil), deutsche
-// Notation, Zug am Satzanfang; die Stimme setzt den Satz aus Zugansage und festem Satz zusammen.
+// B2 (Browserprüfung 28.12., Fassung BE.25): Die Frage nennt den Zug (Prüfung und Form D über paarFrage, Form C über judge und urteil),
+// deutsche Notation, Zug nach „Dein Zug:“; die Stimme setzt den Satz aus „Dein Zug“, Zugansage und festem Satz zusammen.
 import {segments,moveParts,norm} from '../voice.js';import {de} from '../explain.js';
-test('B2: Urteilsfrage nennt den Zug am Satzanfang, vertonbar aus Zugansage und festem Satz',()=>{const a=datei('app.js');
+test('B2: Urteilsfrage nennt den Zug nach „Dein Zug:“, vertonbar aus Zugansage und festem Satz',()=>{const a=datei('app.js');
  assert.doesNotMatch(a,/ask\(satz\('uebung_urteil'\)\)/,'keine Urteilsfrage ohne Zug');
  for(const f of ['async function judge(','async function urteil(','async function paarFrage(']){const s=a.slice(a.indexOf(f),a.indexOf('\nasync function',a.indexOf(f)+1));
-  assert.match(s,/const m=c\.move\([^)]*\);B\.set\(c\.fen\(\),\{last:m\}\);tick\(\);ask\(`\$\{de\(m\.san\)\}: \$\{satz\('uebung_urteil'\)\}`\)/,f)}
+  assert.match(s,/const m=c\.move\([^)]*\);B\.set\(c\.fen\(\),\{last:m\}\);tick\(\);ask\(urteilFrage\(m\.san\)\)/,f)}
+ const zeile=a.match(/\nconst urteilFrage=[^\n]*/)[0],frage=t=>new Function('de','satz',zeile+'\nreturn urteilFrage')(de,()=>t);
  const fest=new Set(SZ.alle().map(norm));
- for(const san of ['Nf3','exd5','O-O','O-O-O','Qxf7#','e8=Q+','Rad1'])for(const t of SZ.SATZ.uebung_urteil){const z=`${de(san)}: ${t}`,teile=moveParts(de(san)).parts.map(norm);
+ for(const san of ['Nf3','exd5','O-O','O-O-O','Qxf7#','e8=Q+','Rad1'])for(const t of SZ.SATZ.uebung_urteil){const z=frage(t)(san),teile=moveParts(de(san)).parts.map(norm);
   assert.doesNotMatch(de(san),/[NBRQO]/,'deutsche Notation: '+de(san));
-  const seg=segments(z,k=>fest.has(k)||teile.includes(k));assert.ok(seg,z);assert.deepEqual(seg.slice(0,teile.length),teile,z);assert.equal(seg.slice(teile.length).join(' '),norm(t),z)}});
+  const seg=segments(z,k=>fest.has(k)||teile.includes(k));assert.ok(seg,z);assert.equal(seg[0],'dein zug',z);assert.deepEqual(seg.slice(1,1+teile.length),teile,z);assert.equal(seg.slice(1+teile.length).join(' '),norm(t),z)}});
 
 // B3 (Browserprüfung 28.12.): Nach „Fehler“ führt „Doch sicher“ zurück, solange kein Zug gezogen ist. Läuft den echten Text von
 // input, choose und paarFrage aus app.js mit Attrappen für Brett, Knöpfe und Stimme.
-test('B3: nach „Fehler“ bietet die Prüfung „Doch sicher“ an, bis der Strafzug gezogen ist',async()=>{const a=datei('app.js'),FP=PRUEF.paare.map(paar).find(p=>p.urteil=='fehler');
+test('B3: nach „Verliert etwas“ bietet die Prüfung „Doch sicher“ an, bis der Strafzug gezogen ist',async()=>{const a=datei('app.js'),FP=PRUEF.paare.map(paar).find(p=>p.urteil=='fehler');
  const teil=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von))),code=teil('let pend;function input(','async function pause(')+teil('async function paarFrage(','\nasync function');
  const lauf=async(...klicks)=>{const B={set(){},can:undefined},log=[],k={acts:[]},acts=l=>{k.acts=l};
-  const f=new Function('B','acts','hush','Chess','pause','tick','ask','de','satz','alive','performance',code+'\nreturn paarFrage')(B,acts,()=>{},Chess,async()=>{},()=>{},t=>log.push(t),s=>s,s=>'«'+s+'»',()=>{},performance);
+  const f=new Function('B','acts','hush','Chess','pause','tick','ask','de','satz','urteilFrage','alive','performance',code+'\nreturn paarFrage')(B,acts,()=>{},Chess,async()=>{},()=>{},t=>log.push(t),s=>s,s=>'«'+s+'»',s=>'Dein Zug: '+s,()=>{},performance);
   const p=FP,r=f(p);for(const x of klicks){await new Promise(r=>setTimeout(r,0));
    if(x.zug){assert.ok(B.can,'Brett nimmt den Strafzug an');const c=new Chess(p.fen);c.move(p.zug);B.onmove(c.move(x.zug))}else{const b=k.acts.find(b=>b[0]==x);assert.ok(b,x+' fehlt: '+k.acts.map(b=>b[0]));b[1]()}}
   return {p,a:await r,B,log,k}};
- let {p,a:e,B,log,k}=await lauf('Fehler','Doch sicher');assert.equal(e.urteil,'sicher');assert.equal(e.strafe,null);assert.equal(B.can,null,'Brett wieder gesperrt');
+ let {p,a:e,B,log,k}=await lauf('Verliert etwas','Doch sicher');assert.equal(e.urteil,'sicher');assert.equal(e.strafe,null);assert.equal(B.can,null,'Brett wieder gesperrt');
  assert.deepEqual(k.acts,[]);assert.ok(log.includes('«paar_strafe»'));assert.equal(log.at(-1),'');
- ({p,a:e,k}=await lauf('Fehler',{zug:FP.strafe}));assert.equal(e.urteil,'fehler');assert.equal(e.strafe,p.strafe);assert.deepEqual(k.acts,[],'„Doch sicher“ nach dem Zug weg');
+ ({p,a:e,k}=await lauf('Verliert etwas',{zug:FP.strafe}));assert.equal(e.urteil,'fehler');assert.equal(e.strafe,p.strafe);assert.deepEqual(k.acts,[],'„Doch sicher“ nach dem Zug weg');
  ({a:e}=await lauf('Sicher'));assert.equal(e.urteil,'sicher');assert.equal(e.strafe,null);
- assert.match(a,/acts\(\[\['Doch sicher',\(\)=>pend\(\{sicher:1\}\)\]\]\);const a=await input\(c\.turn\(\)\)/,'Knopf erst nach „Fehler“, zusammen mit dem Brett')});
+ assert.match(a,/acts\(\[\['Doch sicher',\(\)=>pend\(\{sicher:1\}\)\]\]\);const a=await input\(c\.turn\(\)\)/,'Knopf erst nach „Verliert etwas“, zusammen mit dem Brett')});
 
 // TE.8 (PLAN.md Abschnitt 14): Nach jeder Zugfrage der Wiederholung stehen Erklärung, Idee und die nächsten zwei eigenen Züge da.
 import {LESSONS} from '../lessons.js';import {de as deZ,gain as gainZ} from '../explain.js';

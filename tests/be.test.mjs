@@ -956,3 +956,35 @@ test('BE.24: sw.js räumt alte Tonpakete aus sc-ton-b, gültige Pakete bleiben o
  netz[O+'audio/zuege.eee55555.bin']='neu';assert.equal(await laden('zuege.eee55555.bin'),'neu');delete netz[O+'audio/zuege.eee55555.bin'];
  assert.equal(await laden('zuege.eee55555.bin'),'neu');assert.equal(await laden('coach.aaa11111.bin'),'coach.aaa11111.bin');
  assert.deepEqual(await pakete(),['coach.aaa11111.bin','zuege.eee55555.bin'])});
+
+// BE.25: Urteilsfrage in drei kurzen Sätzen (wessen Zug, Frage, Methode) in Partieblick, „Sicher oder Falle?“, Kontrast, „Neue Stellungen“
+// und Prüfung; nach der Antwort die stärkste Antwort des Gegners auf dem Brett, außer in der Prüfung (Ergebnis erst am Ende).
+test('BE.25: eine klare Urteilsfrage überall, Zug nach „Dein Zug:“, alte Fassung weg',async()=>{const {SATZ,FEST}=await import('../saetze.js'),{segments,norm,moveParts}=await import('../voice.js');
+ const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)+1));
+ assert.deepEqual(SATZ.uebung_urteil,['Ist er sicher, oder verliert er etwas? Überlege, was dein Gegner darauf antworten kann.']);
+ assert.ok(!alle().some(t=>/Prüf die Antwort|Sicher oder Fehler\?|sicher oder ein Fehler/.test(t)),'alte Fassung aus saetze.js entfernt');
+ assert.ok(FEST.includes('Stärkste Antwort deines Gegners:'));
+ const zeile=a.match(/\nconst urteilFrage=[^\n]*/)[0],frage=new Function('de','satz',zeile+'\nreturn urteilFrage')(de,k=>SATZ[k][0]);
+ assert.equal(frage('Re1'),'Dein Zug: Te1. Ist er sicher, oder verliert er etwas? Überlege, was dein Gegner darauf antworten kann.');
+ // Form C („Neue Stellungen“) und Partieblick: judge und urteil; Kontrast und Prüfung: paarFrage; „Sicher oder Falle?“: sicherKarte
+ for(const f of ['async function judge(','async function urteil(','async function paarFrage(','async function sicherKarte('])assert.match(fn(f,'\nasync function'),/ask\(urteilFrage\((m|k)\.san\)\)/,f);
+ assert.doesNotMatch(a,/will \$\{de\(k\.san\)\} spielen|\['Fehler',(true|'fehler')\]/,'keine zweite Fassung, Knopf passt zur Frage');
+ assert.match(a,/if\(a=='kur'&&f=='C'\)return judge\(\);if\(a=='kur'&&f=='D'\)return kontrast\(k\)/);
+ const fest=new Set(alle().map(norm));
+ for(const san of ['Rae1','O-O','exd5','e8=Q+','Qxf7#']){const z=frage(san),t=moveParts(de(san)).parts.map(norm),seg=segments(z,k=>fest.has(k)||t.includes(k));
+  assert.ok(seg,z);assert.deepEqual(seg,['dein zug',...t,norm(SATZ.uebung_urteil[0])],z);
+  const w=`Stärkste Antwort deines Gegners: ${de(san)}.`,sw=segments(w,k=>fest.has(k)||t.includes(k));assert.deepEqual(sw,['stärkste antwort deines gegners',...t],w)}});
+
+test('BE.25: nach der Antwort steht die stärkste Antwort des Gegners auf dem Brett, in der Prüfung nicht',async()=>{const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)+1));
+ // Fehler: „Darauf kommt“ bzw. Widerlegung zeigen die Antwort schon; sicherer Zug: antwortZeig
+ for(const f of ['async function judge(','async function urteil('])assert.match(fn(f,'\nasync function'),/await show\(g\.moves\.slice\(0,1\)\)\}\}else await antwortZeig\(c\.fen\(\)\);/,f);
+ assert.match(fn('async function sicherKarte(','\nconst sicherFrei'),/'stat',null\);await antwortZeig\(plan\.after\)\}\n return\{ok,sek,u:v\}\}$/);
+ assert.match(fn('async function kontrast(','\nasync function'),/if\(p\.urteil=='fehler'\)await widerlegt\([^\n]*else\{await antwortZeig\(new Chess\(p\.fen\)\.move\(p\.zug\)\.after\);await choose/);
+ assert.doesNotMatch(fn('async function paarFrage(','\nasync function')+fn('async function pruefung(','\nconst pruefKnoepfe'),/antwortZeig|widerlegt|show\(/,'Prüfung: Ergebnis erst am Ende');
+ // antwortZeig mit Attrappen: zeigt den ersten Zug der Rechnung als Zug des Gegners; ohne Antwort (Matt) bleibt es still
+ const code=a.match(/\nasync function antwortZeig[^\n]*/)[0];
+ const lauf=async(r,fen)=>{const log=[],brett=[];const f=new Function('analyse','alive','Chess','say','show','de',code+'\nreturn antwortZeig')(async()=>r?[r]:[],()=>{},Chess,t=>log.push(t),async l=>brett.push(...l.map(m=>m.san)),de);await f(fen);return{log,brett}};
+ const fen='rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
+ assert.deepEqual(await lauf({cp:-30,pv:['g8f6','e4e5']},fen),{log:['Stärkste Antwort deines Gegners: Sf6.'],brett:['Nf6']});
+ assert.deepEqual(await lauf(null,fen),{log:[],brett:[]});
+ const pr='8/1P6/8/8/8/8/6k1/K7 w - - 0 1';assert.deepEqual((await lauf({cp:900,pv:['b7b8q']},pr)).brett,['b8=Q'])});
