@@ -1,26 +1,15 @@
 {
   "lane": "wl",
-  "ready": "d53bdb1",
-  "ready_base": "3a322e4",
+  "ready": "c1760b8",
+  "ready_base": "ea446c1",
   "done": false,
   "waits_on": [],
   "wiring": [],
-  "questions": [
-    {
-      "id": "wl-q1",
-      "text": "WL.4 verlockende Züge: PLAN 15.1 nennt die Reihenfolge (erst Schlagzüge und Schachs, dann der früher gespielte Zug, höchstens drei), aber nicht, was bei mehr als drei wegfällt. Umgesetzt: Der früher gespielte Zug behält immer einen Platz, dafür fällt der dritte Schlagzug/Schach weg. Passt das?",
-      "since": "2026-12-28"
-    },
-    {
-      "id": "wl-q2",
-      "text": "WL.4 Stufe: Der Pflichtfall aus 15.1 und alle 40 Aufgaben landen in Stufe 3, weil fast immer ein Schlagzug oder Schach mindestens 150 cp verliert (im Pflichtfall z. B. a4+ mit 1,8 Bauern). Die Oberfläche zeigt dann jedes Mal 'Mehr'. Soll 'naheliegend' enger sein (z. B. nur Schlagzüge, die nach dem Wert der geschlagenen Figur Material zu gewinnen scheinen, und Schachs nur mit Schlagen), oder bleibt die Regel aus dem Plan?",
-      "since": "2026-12-28"
-    }
-  ],
-  "next": "WL.5 (PLAN.md 15.2): Urteil in drei Stufen, Absicht des Zugs aus festen Mustern, Vergleich zweier Wege mit festen Merkmalen; Fall 1r4k1/5pp1/3p1q1p/8/1p6/1P2P3/P4PPP/3R2K1 w mit weißer Dame auf c4 und auf g4 (beide Fassungen). Erst PLAN.md 15.2 lesen, im selben Modul widerlegung.js wie WL.4, Werte mit nativem Stockfish (Tiefe 18) in tests/widerlegung-faelle.mjs einfrieren, docs/widerlegung.md nachziehen (Doku-Test). Gate: node --test tests/*.test.mjs; node tools/check.mjs.",
+  "questions": [],
+  "next": "WL.5 (docs/vision-2500/PLAN.md 15.2): Urteil in drei Stufen ('Genau' ≤ 5 Punkte Gewinnaussicht hinter dem besten, 'Geht, aber es gab mehr' = hält mindestens die Hälfte des Vorteils und verliert nichts, 'Fehler'), Absicht des Zugs aus festen Mustern (bietet Abtausch an, gewinnt Bauern, pariert Drohung, entwickelt, sichert König; Faustregel mit Mehrbauer tauschen), Vergleich zweier Wege mit festen Merkmalen (Material, schwache Bauern b4/d6, aktiver Turm, Grundreihe, Turmendspiel). Fall 1r4k1/5pp1/3p1q1p/8/1p6/1P2P3/P4PPP/3R2K1 w mit weißer Dame auf c4 und auf g4 (beide Fassungen), gespielt Dd4 (+1,7), mit Damen +4 bis +5; dazu je ein Fall 'Genau' und 'Fehler'. Erst PLAN.md 15.2 lesen, im selben Modul widerlegung.js, Werte mit nativem Stockfish ($HOME/.local/bin/stockfish, Tiefe 18, höchstens 16 Fäden) in tests/widerlegung-faelle.mjs einfrieren, docs/widerlegung.md nachziehen (Doku-Test). Gate: node --test tests/*.test.mjs; node tools/check.mjs.",
   "round": {
-    "turns": 60,
-    "minutes": 75,
+    "turns": 45,
+    "minutes": 40,
     "account": "c3"
   }
 }

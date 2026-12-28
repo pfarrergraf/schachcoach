@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wl`
 
 ## Fortschritt
 
-WL.1 bis WL.4 fertig (4 von 5). Gate grün: `node --test tests/*.test.mjs` 548 von 548, `node tools/check.mjs` in
+WL.1 bis WL.4 fertig (4 von 5). Gate grün: `node --test tests/*.test.mjs` 549 von 549, `node tools/check.mjs` in
 Ordnung (3 Hinweise, schon auf `main`).
 
 ## WL.1: `widerlegung.js`
@@ -99,7 +99,11 @@ Ordnung (3 Hinweise, schon auf `main`).
   stand sonst „Es drohte Kh1.“ – Passen kostet dort schon, weil die eigene Chance verfällt.
 - **Lesart 4, früherer Zug:** PLAN nennt die Reihenfolge (erst Schlagzüge und Schachs, dann der früher gespielte Zug),
   nicht, was bei mehr als drei wegfällt. Der früher gespielte Zug behält immer einen Platz (er ist der Grund der
-  Fehlerkarte). Frage wl-q1.
+  Fehlerkarte). Frage wl-q1, beantwortet 28.12.: so lassen; unter den Schlagzügen und Schachs bei Gleichstand der
+  Zug, den Spieler von 1200 bis 1499 laut `human.json` häufiger spielen. Umgesetzt (c9c78d3): Option `mensch` in
+  `begruendung` (Zugliste der Stellung, `menschVon(human, fen)`), Reihenfolge Wert der geschlagenen Figur → Schachs →
+  Häufigkeit → Wert; `pruefeBegruendung` rechnet mit `B.mensch` nach. Test +1. Keine der 40 Aufgabenstellungen steht in
+  `human.json`, die Daten bleiben unverändert.
 - Tests: `tests/widerlegung.test.mjs` +7 (Pflichtfall, jeder gleich gute Zug als gespielter, früherer Zug, einziger
   Zug mit Folge [Lichess uiyAL], zwei verlockende Schlagzüge [d72l2], Regeln einzeln, Prüfung findet Fälschungen und
   Abbruch). Daten: die 40 Stellungen aus WL.2 mit der Lösung als richtigem Zug und dem falschen als früher gespieltem
@@ -108,19 +112,49 @@ Ordnung (3 Hinweise, schon auf `main`).
   drohung 5, schach 4, matt 2, ruhig 1.
 - `verhindert` vergleicht Von- und Zielfeld des Drohzugs (nicht die SAN): Fällt nur das Schachzeichen weg, ist nichts
   verhindert; aus Matt wird Nicht-Matt zählt. Nicht bei Schach.
-- Befund: Pflichtfall und alle 40 Aufgaben haben Stufe 3 (fast immer verliert ein Schlagzug oder Schach ≥ 150 cp);
-  die Oberfläche zeigt dann immer „Mehr“. Frage wl-q2, Regel bis zur Antwort wie im Plan.
+- Befund vor wl-q2: Pflichtfall und alle 40 Aufgaben hatten Stufe 3. Frage wl-q2, beantwortet 28.12.: enger fassen.
+
+### Antwort wl-q2: verlockend heißt auf den ersten Blick gewinnend
+
+- `naheliegend(fen, uci)`: (a) Schlagzug in eine hängende Figur (`haengt`, wie bei der Lage: mehr wert als die
+  schlagende oder mehr Angreifer als Verteidiger), (b) Schach mit Schlag oder mit Angriff der ziehenden Figur auf eine
+  zweite Figur (kein Bauer, kein König; wörtlich wie in der Antwort), (c) `flach`: zwei Halbzüge Material, Gewinn > 0
+  und höchstens zwei Züge gewinnen mehr (`K.FLACH_PLATZ` = 3; ohne „Gewinn > 0“ wären in ruhigen Stellungen alle
+  stillen Züge gleichauf unter den besten drei). Der früher gespielte Zug steht weiter immer da (ohne ersten Blick,
+  wenn er ≥ 150 cp verliert). Reihenfolge wie wl-q1.
+- Erste Fassung (c1760b8) verlangte in (b) zusätzlich, dass die angegriffene Figur hängt; das steht nicht in der Antwort,
+  darum in der nächsten Fassung wörtlich. Unterschied nur beim Pflichtfall und einer Aufgabe (siehe unten).
+- Verteilung auf die Stufen (wörtliche Regel): **Pflichtfall 15.1** Stufe 3 mit Bd3+ (greift Läufer e2 an, 1,9 Bauern)
+  und Rc5+ (greift Springer c6 an); Rxc6 (Turm in gedeckten Springer) und a4+ (beliebiges Schach) fallen weg; mit
+  früherem Zug Rf6 dazu Rf6. Text unverändert (Lage, Zug, gleich gut). **uiyAL** (einziger Zug) Stufe 2; **d72l2**
+  Stufe 3 (nur noch Qxg2+, Qxc3 bxc3 fällt weg); **w3UTG** (neuer Fall, zwei verlockende Schlagzüge Rxb7, Nxg4) Stufe 3.
+  **40 Aufgaben** mit dem falschen Zug als früher gespieltem: 40 × Stufe 3 (er steht immer da); ohne früheren Zug:
+  Stufe 1: 0, Stufe 2: 14, Stufe 3: 26 (Aufgaben haben immer einen einzigen Zug). Mit „hängt“ in (b) wären es
+  Pflichtfall Stufe 1 und 15/25.
+- Befund (a): Abzählen nach Köpfen lässt ohne Schach zehn Schlagzüge in gedeckte, billigere Figuren zu (z. B. 4HarR
+  Bxd5, zwei Angreifer gegen einen Verteidiger); nach Werten verlören sie. Steht in docs/widerlegung.md unter Befunde.
+- Daten: `tools/widerlegung.mjs --begruendung` nutzt vorhandene `bwerte` weiter und rechnet nur Fehlendes (gegenüber
+  dem Stand vor wl-q2 34 neue Stellungen, 158 nicht mehr gebrauchte entfallen, keine geänderte); übrige Felder unverändert.
+  Pflichtfall-Fixture um die zwei Stellungen der Widerlegung von Rc5+ ergänzt (Stockfish, Tiefe 18).
+- Tests: Fixture `RICHTIG.verlockend` heißt jetzt `d72l2`, neu `RICHTIG.zwei` (w3UTG); Regeltests mit gebauter
+  Stellung (zwei hängende Springer, Gabelschach Qh3+, beliebiges Schach Qd4+, Umwandlung für (c)); Datentest mit eigenem
+  Prädikat `blick` in beide Richtungen (nichts zu viel, nichts fehlt; Gegenprobe: jedes Schach zählen fällt auf);
+  Doku-Test zählt die Stufen mit und ohne früheren Zug nach.
 - Neue feste Sätze (`rettet` … `waere`) sind nicht in `saetze.js` und nicht vertont (BE.10 und Stimme).
 
 ## Nächster Schritt
 
-WL.5 (PLAN.md 15.2): Urteil in drei Stufen, Absicht des Zugs aus festen Mustern, Vergleich zweier Wege mit festen
-Merkmalen. Fall: `1r4k1/5pp1/3p1q1p/8/1p6/1P2P3/P4PPP/3R2K1 w` mit weißer Dame auf c4 und auf g4 (beide Fassungen);
-Dd4 hält +1,7, mit Damen +4 bis +5. Erst PLAN.md 15.2 lesen, dann wie WL.4 im selben Modul, Werte mit nativem
-Stockfish einfrieren.
+WL.5 (PLAN.md 15.2): Urteil in drei Stufen („Genau“ ≤ 5 Punkte Gewinnaussicht hinter dem besten, „Geht, aber es gab
+mehr“: hält mindestens die Hälfte des Vorteils und verliert nichts, „Fehler“), Absicht des Zugs aus festen Mustern
+(bietet Abtausch an, gewinnt einen Bauern, pariert die Drohung, entwickelt, sichert den König; Faustregel „mit Mehrbauer
+tauschen“), Vergleich zweier Wege mit festen Merkmalen (Material, schwache Bauern, aktiver Turm, Grundreihe, Art des
+Endspiels). Fall: `1r4k1/5pp1/3p1q1p/8/1p6/1P2P3/P4PPP/3R2K1 w` mit weißer Dame auf c4 und auf g4 (beide Fassungen);
+Dd4 hält +1,7, mit Damen +4 bis +5. Im selben Modul `widerlegung.js`, Werte mit nativem Stockfish (Tiefe 18, höchstens
+16 Fäden) in `tests/widerlegung-faelle.mjs` einfrieren, `docs/widerlegung.md` nachziehen (Doku-Test).
 
 ## Für den Einbau (BE.9, BE.10)
 
+- BE.10 übergibt `mensch: menschVon(await human(), fen)` an `begruendung` (sonst ordnen nur die Werte).
 - Aufruf: siehe `docs/widerlegung.md`, Abschnitte „Aufruf für den Einbau (BE.9)“ und „(BE.10)“ (`multi` = Zahl der legalen Züge, wo `alle`).
   `analyse` liefert keine Tiefe je Zeile; `tiefe` ist in der App dann `null`. Wirft `analyse`
   (Zeit um), liefert das Modul die bisherigen Schritte mit `fertig:false` und dem Satz `FEST.offen`.

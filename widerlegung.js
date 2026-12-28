@@ -28,6 +28,7 @@ export const K={
  DROHT_CP:150,       // Lage: ab diesen Kosten des Freizugs (Nullzug) droht etwas (wie DROHT_CP in blickschule.js)
  VERLOCKEND_CP:150,  // ein Schlagzug, Schach oder früher gespielter Zug verliert mindestens so viel: „verlockend, aber schlechter“
  VERLOCKEND_MAX:3,   // höchstens so viele verlockende Züge, je mit Widerlegung
+ FLACH_PLATZ:3,      // PLAN: „eine flache Rechnung (zwei Halbzüge) setzt ihn unter die besten drei“ (und sie gewinnt Material)
  FOLGE_RICHTIG:5,    // PLAN: „die nächsten drei bis vier Halbzüge“: der gespielte Zug und bis zu vier weitere
 };
 
@@ -333,17 +334,35 @@ export function lageSatz(fen,L){if(L.t=='schach')return FEST.lageSchach;if(L.t==
  if(L.t=='chance')return L.art=='matt'?FEST.lageChanceMatt:FEST.lageChance;
  if(L.t=='angriff')return fuell(FEST.lageAngriff,{wer:DEIN[Bg.brett(fen)[L.z].t],z:L.z});
  return fuell({matt:FEST.lageMatt,umwandlung:FEST.lageUmwandlung,drohung:FEST.lageDrohung}[L.t],{z:L.d})}
-// Verlockend, aber schlechter: Schlagzüge und Schachs, die mindestens VERLOCKEND_CP verlieren (Schlagzüge nach Wert der
-// geschlagenen Figur, dann Schachs; bei Gleichstand der Zug, den Spieler von 1200 bis 1499 häufiger spielen, laut `mensch`,
-// danach der Wert), danach der früher gespielte Zug, wenn er ebenso viel verliert. Höchstens VERLOCKEND_MAX; der früher
-// gespielte Zug behält immer seinen Platz. mensch: Zugliste der Stellung aus human.json ([[san, anteil, cp]]) oder null.
+// Verlockend, aber schlechter (Antwort wl-q2): Züge, die auf den ersten Blick etwas gewinnen (naheliegend) und mindestens
+// VERLOCKEND_CP verlieren. Schlagzüge nach Wert der geschlagenen Figur, dann Schachs, dann die übrigen; bei Gleichstand der
+// Zug, den Spieler von 1200 bis 1499 häufiger spielen, laut `mensch`, danach der Wert. Dazu der früher gespielte Zug, wenn er
+// ebenso viel verliert, auch ohne ersten Blick. Höchstens VERLOCKEND_MAX; der früher gespielte Zug behält immer seinen Platz.
+// mensch: Zugliste der Stellung aus human.json ([[san, anteil, cp]]) oder null.
 // -> [{san, uci, cp, verlust, frueher?}]
 export const menschVon=(H,fen)=>H?.[fen.split(' ').slice(0,4).join(' ')]?.[1]??null;
-export function verlockende(fen,w,u,frueher=null,mensch=null){const b=w.z[0],fr=frueher&&zug(fen,frueher),fu=fr&&uci(fr);
+// Flache Rechnung über zwei Halbzüge, nur Material: eigener Zug, dann der Schlagzug des Gegners, der am meisten nimmt.
+// -> {uci: Gewinn in Bauern} für jeden legalen Zug (Matt: 100)
+const nimmt=m=>(m.captured?W[m.captured]:0)+(m.promotion?W[m.promotion]-W.p:0);
+export function flach(fen){const c=new Chess(fen),o={};
+ for(const m of c.moves({verbose:true})){c.move(m);const r=c.moves({verbose:true});
+  o[uci(m)]=r.length?nimmt(m)-Math.max(0,...r.map(nimmt)):c.isCheckmate()?W.k:nimmt(m);c.undo()}
+ return o}
+// Auf den ersten Blick gewinnt ein Zug etwas, wenn (a) er schlägt und die Figur nach einfachem Abzählen auf dem Feld hängt
+// (haengt: mehr wert als die schlagende oder mehr Angreifer als Verteidiger), (b) er Schach gibt und zugleich schlägt oder mit
+// der ziehenden Figur eine zweite Figur angreift (kein Bauer, kein König; wie in der Antwort, ohne Abzählen), oder
+// (c) die flache Rechnung Material gewinnt und höchstens FLACH_PLATZ-1 Züge mehr gewinnen. Ein beliebiges Schach wie a4+
+// oder ein Schlagzug in eine gedeckte Figur zählt nicht.
+export function naheliegend(fen,u,fl=flach(fen)){const m=zug(fen,u);if(!m)return false;
+ if(m.captured&&haengt(fen,m))return true;
+ if(/[+#]$/.test(m.san)){if(m.captured)return true;const c=new Chess(fen);c.move(m);const B=Bg.brett(c.fen()),er=anders(m.color);
+  for(const [f,s] of Object.entries(B))if(s.c==er&&'nbrq'.includes(s.t)&&c.attackers(f,m.color).includes(m.to))return true}
+ const g=fl[u];return g>0&&Object.values(fl).filter(x=>x>g).length<K.FLACH_PLATZ}
+export function verlockende(fen,w,u,frueher=null,mensch=null){const b=w.z[0],fr=frueher&&zug(fen,frueher),fu=fr&&uci(fr),fl=flach(fen);
  const anteil=e=>mensch?.find(m=>m[0]==e.san)?.[1]??0;
  const schlecht=e=>e.uci!=u&&(matt(b.cp)&&b.cp>0?!(matt(e.cp)&&e.cp>0):b.cp-e.cp>=K.VERLOCKEND_CP);
  const art=e=>{const m=zug(fen,e.uci);return m.captured?W[m.captured]*10:/[+#]$/.test(m.san)?1:0};
- const N=w.z.filter(e=>e.uci!=fu&&schlecht(e)&&art(e)>0).sort((x,y)=>art(y)-art(x)||anteil(y)-anteil(x)||y.cp-x.cp||x.san.localeCompare(y.san));
+ const N=w.z.filter(e=>e.uci!=fu&&schlecht(e)&&naheliegend(fen,e.uci,fl)).sort((x,y)=>art(y)-art(x)||anteil(y)-anteil(x)||y.cp-x.cp||x.san.localeCompare(y.san));
  const f=fu&&w.z.find(e=>e.uci==fu&&schlecht(e)),o=f?[...N.slice(0,K.VERLOCKEND_MAX-1),f]:N.slice(0,K.VERLOCKEND_MAX);
  return o.map(e=>({san:e.san,uci:e.uci,cp:e.cp,verlust:b.cp-e.cp,...(e===f?{frueher:true}:{})}))}
 export function verlockendSatz(w,v){const b=w.z[0];

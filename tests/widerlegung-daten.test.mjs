@@ -13,6 +13,19 @@ const WERT={p:1,n:3,b:3,r:5,q:9,k:0};
 const material=(fen,f)=>{let n=0;for(const z of new Chess(fen).board().flat())if(z&&z.color==f)n+=WERT[z.type];return n};
 const stueck=(fen,f,t)=>new Chess(fen).board().flat().filter(z=>z&&z.color==f&&z.type==t).length;
 const MATT=9000;
+// Auf den ersten Blick gewinnend (PLAN 15.1 nach wl-q2), nur mit chess.js nachgebaut: (a) Schlagzug, dessen Figur mehr wert
+// ist als die schlagende oder mehr angegriffen als gedeckt; (b) Schach mit Schlag oder mit Angriff der ziehenden Figur auf
+// eine zweite Figur (kein Bauer, kein König); (c) zwei Halbzüge Material (Gegner antwortet mit dem
+// besten Zug fürs Material) gewinnen etwas, und höchstens zwei Züge gewinnen mehr
+const KW={...WERT,k:100};
+const blick=fen=>{const c=new Chess(fen),me=c.turn(),op=me=='w'?'b':'w';
+ const bil=x=>{let n=0;for(const z of x.board().flat())if(z)n+=(z.color==me?1:-1)*WERT[z.type];return n},b0=bil(c),fl={};
+ for(const m of c.moves({verbose:true})){c.move(m);const r=c.moves({verbose:true});
+  fl[m.lan]=!r.length?(c.isCheckmate()?100:bil(c)-b0):Math.min(...r.map(x=>{c.move(x);const g=bil(c)-b0;c.undo();return g}));c.undo()}
+ return m=>{if(m.captured&&(KW[m.captured]>KW[m.piece]||c.attackers(m.to,me).length>c.attackers(m.to,op).length))return true;
+  if(/[+#]/.test(m.san)){if(m.captured)return true;const d=new Chess(fen);d.move(m.san);
+   for(const z of d.board().flat())if(z&&z.color==op&&'nbrq'.includes(z.type)&&d.attackers(z.square,me).includes(m.to))return true}
+  const g=fl[m.lan];return g>0&&Object.values(fl).filter(x=>x>g).length<3}};
 const R={};for(const c of F)R[c.id]=await Wl.widerlegung(c.fen,c.falsch,echt(c));
 // WL.4: Begründung der Lösung an denselben Stellungen, der falsche Zug als früher gespielt; eigene Werte in bwerte
 const becht=c=>fen=>{const L=c.bwerte[Wl.epd(fen)];return L?L.map(([cp,depth,...pv])=>({cp,depth,pv})):null};
@@ -97,10 +110,14 @@ test('Begründung: eigene Prädikate gegen Brett und gespeicherte Werte',()=>{
   const zweit=L[1]?.[0],ein=legal.length==1||L[0][2]==u(zug(c.fen,c.loesung))&&(best>=MATT&&!(zweit>=MATT)||best<MATT&&best-zweit>=150);
   assert.equal(!!B.folge,ein,wo+'Folge nur beim einzigen Zug');
   if(B.folge){assert.equal(B.folge.schritte[0].san,c.loesung,wo);assert.ok(B.folge.schritte.length<=5,wo)}
-  // verlockend: Schlagzug, Schach oder der frühere Zug; mindestens 150 schlechter (bzw. kein Matt, wo die Lösung matt setzt)
-  for(const v of B.verlockend){const m=zug(c.fen,v.san),x=cp(m);assert.notEqual(v.san,c.loesung,wo);
-   assert.ok(m.captured||/[+#]/.test(m.san)||v.san==c.falsch,wo+v.san);
-   assert.ok(best>=MATT?x<MATT:best-x>=150,wo+v.san+' '+x);assert.equal(v.widerlegung.falsch,v.san,wo)}
+  // verlockend: auf den ersten Blick gewinnend (blick) oder der frühere Zug; mindestens 150 schlechter (bzw. kein Matt, wo
+  // die Lösung matt setzt). Umgekehrt fehlt keiner: neben dem früheren Zug stehen so viele da, wie es gibt, höchstens zwei
+  const nah=blick(c.fen),verliert=m=>{const x=cp(m);return best>=MATT?x<MATT:best-x>=150};
+  for(const v of B.verlockend){const m=zug(c.fen,v.san);assert.notEqual(v.san,c.loesung,wo);
+   assert.ok(nah(m)||v.san==c.falsch,wo+v.san+' ohne ersten Blick');
+   assert.ok(verliert(m),wo+v.san+' '+cp(m));assert.equal(v.widerlegung.falsch,v.san,wo)}
+  const kand=legal.filter(m=>m.san!=c.loesung&&m.san!=c.falsch&&nah(m)&&verliert(m));
+  assert.equal(B.verlockend.filter(v=>!v.frueher).length,Math.min(kand.length,2),wo+'Auswahl: '+kand.map(m=>m.san));
   // der falsche Zug aus WL.2 verliert mindestens 150 und steht darum immer als früher gespielt da
   const f=B.verlockend.find(v=>v.san==c.falsch);assert.ok(f?.frueher,wo+'früher gespielter Zug fehlt');
   assert.ok(B.verlockend.length<=3,wo);assert.ok(B.verlockend.filter(v=>v.frueher).length==1,wo);

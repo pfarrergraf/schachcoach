@@ -9,6 +9,8 @@ const abschnitt=(kopf,ebene='## ')=>{const i=DOK.indexOf('\n'+ebene+kopf);assert
 // Tabellenzeilen „| `name` | …“ eines Abschnitts -> [[name, Spalte 2, …]]
 const zeilen=t=>t.split('\n').filter(l=>/^\| `/.test(l)).map(l=>l.split('|').slice(1,-1).map(x=>x.trim()))
  .map(([a,...r])=>[a.replace(/`/g,''),...r]);
+// Satz als Muster, das Zeilenumbrüche im Dokument zulässt
+const sp=s=>s.replace(/[+.()?*]/g,'\\$&').replace(/ /g,'\\s+');
 const echt=F=>fen=>{const L=F.werte[Wl.epd(fen)];return L?L.map(([cp,depth,...pv])=>({cp,depth,pv})):null};
 
 test('Konstanten: jede aus K mit ihrem Wert und einer Begründung, keine andere',()=>{
@@ -45,7 +47,12 @@ test('Beispiel im Dokument ist die echte Ausgabe des Pflichtfalls',async()=>{
 test('Beispiel der Begründung im Dokument ist die echte Ausgabe des Pflichtfalls aus 15.1',async()=>{
  const F=RICHTIG.pflicht,B=await Wl.begruendung(F.fen,F.zug,echt(F));
  assert.ok(DOK.includes('```\n'+B.text+'\n```'),'Beispiel veraltet:\n'+B.text);
- assert.ok(DOK.includes('Stufe '+B.stufe+': '+B.verlockend.map(v=>v.san).slice(0,-1).join(', ')+' und '+B.verlockend.at(-1).san+' verlieren'))});
+ // nach wl-q2: die verlockenden Züge, der erste mit Satz und Widerlegung; mit dem früher gespielten Zug dessen Satz
+ const v0=B.verlockend[0];
+ assert.match(DOK,new RegExp(sp('Stufe '+B.stufe+': '+B.verlockend.map(v=>v.san).join(' und ')+' geben Schach')));
+ assert.match(DOK,new RegExp(sp('(„'+v0.satz+'“ mit der Widerlegung '+v0.widerlegung.schritte.map(s=>s.san).join(' ')+')')));
+ const G=await Wl.begruendung(F.fen,F.zug,echt(F),{frueher:F.frueher}),v=G.verlockend.at(-1);assert.ok(v.frueher);
+ assert.match(DOK,new RegExp(sp('„'+v.satz.replace(' '+Wl.FEST.frueher,'')+'“ dazu, mit der Widerlegung '+v.widerlegung.schritte.map(s=>s.san).join(' ')+'.')))});
 
 test('Datenlage: Zahlen aus widerlegung-wert.json neu aufgebaut',async()=>{
  const D=JSON.parse(fs.readFileSync(new URL('../widerlegung-wert.json',import.meta.url),'utf8'));
@@ -63,7 +70,13 @@ test('Datenlage der Begründung: Lage und verlockende Züge aus bwerte neu aufge
  const D=JSON.parse(fs.readFileSync(new URL('../widerlegung-wert.json',import.meta.url),'utf8'));
  const lage={},verl={},stufe={},n=(o,k)=>{o[k]=(o[k]||0)+1};
  const becht=c=>fen=>{const L=c.bwerte[Wl.epd(fen)];return L?L.map(([cp,depth,...pv])=>({cp,depth,pv})):null};
- for(const c of D.faelle){const B=await Wl.begruendung(c.fen,c.loesung,becht(c),{frueher:c.falsch});n(lage,B.lage.t);n(verl,B.verlockend.length);n(stufe,B.stufe)}
+ const ohne={};
+ for(const c of D.faelle){const B=await Wl.begruendung(c.fen,c.loesung,becht(c),{frueher:c.falsch});n(lage,B.lage.t);n(verl,B.verlockend.length);n(stufe,B.stufe);
+  // ohne früheren Zug: dieselben Werte vor dem Zug, nur die Auswahl ohne frueher
+  const w=Wl.lies(c.fen,becht(c)(c.fen));n(ohne,Wl.stufe(Wl.einzig(c.fen,w,B.uci),Wl.gleichGut(w,B.uci),Wl.verlockende(c.fen,w,B.uci)))}
  const tab=k=>Object.fromEntries(zeilen(abschnitt(k,'#### ')).map(([a,b])=>[a,+b]));
  assert.deepEqual(tab('Lage vor der Lösung'),lage);assert.deepEqual(tab('Verlockende Züge je Stellung'),verl);
- assert.deepEqual(stufe,{3:D.faelle.length},'Text: alle 40 haben Stufe 3');assert.ok(/Alle 40 haben Stufe 3/.test(DOK))});
+ assert.deepEqual(tab('Stufe ohne früheren Zug'),ohne);
+ assert.deepEqual(stufe,{3:D.faelle.length},'Text: mit früherem Zug alle Stufe 3');
+ assert.ok(DOK.includes('haben alle '+D.faelle.length+' Stufe 3'));
+ assert.match(DOK,new RegExp(sp('früheren Zug haben jetzt '+ohne[2]+' der '+D.faelle.length+' Aufgaben Stufe 2 (nur die Folge des einzigen Zugs) und '+ohne[3]+' Stufe 3')))});
