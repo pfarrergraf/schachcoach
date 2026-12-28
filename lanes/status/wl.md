@@ -4,8 +4,8 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wl`
 
 ## Fortschritt
 
-WL.1 bis WL.6 fertig (6 von 6), wl-q3 umgesetzt. Gate grün: `node --test tests/*.test.mjs` 566 von 566,
-`node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). Nichts offen.
+WL.1 bis WL.7 fertig (7 von 7). Gate grün: `node --test tests/*.test.mjs` 587 von 587, `node tools/check.mjs` in Ordnung
+(3 Hinweise, schon auf `main`). Bereit: 2362695 (WL.7).
 
 ## WL.1: `widerlegung.js`
 
@@ -187,13 +187,23 @@ WL.1 bis WL.6 fertig (6 von 6), wl-q3 umgesetzt. Gate grün: `node --test tests/
 - `tiefe` nimmt jetzt auch die Tiefe der Folgen mit (vorher nur die beiden ersten Aufrufe; die Doku sagte schon „alle
   Stellungen“).
 
+## WL.7: Rangliste, Gesamtlage, Pointe (`rangliste`, `gesamtlage`, `pointen`, `ueberblick`)
+
+- Neu dazu, bestehende Aufrufe antworten unverändert (Test). `verlockende` hat den sechsten Parameter `grenze`, Standard wie bisher.
+- Skala `wort`: ausgeglichen unter 50, leicht ab 50, deutlich ab 150, gewonnen/verloren ab 1000 oder Matt. Die Planstellung
+  (−3,4 bei Tiefe 18, −5,1 bei Tiefe 26) bleibt bei beiden Tiefen „deutlich schlechter“. `muster.js` (`lage`, ±250) ist eine
+  Statistik-Klasse, nicht übernommen; sonst hat die App keine Skala in Worten.
+- Pointe: Schritte des Lernenden ab dem zweiten der Folge, Stellung mit allen Zügen neu gerechnet, Grenze `POINTE_CP` 100
+  (Planfall bei Tiefe 26 nur 140 cp, bei 18: 172). Planstellung: Pointe bei Rxd8 gegen Nxf1 (Widerlegung Nc6 …, kein
+  Material, der Wert ist Stellung) und bei f5 gegen Rd1+. …Td6: Rd1 fesselt den Springer auf d5 an den Turm.
+- Werte: `tools/widerlegung.mjs --rang` → `tests/widerlegung-rang.mjs` (eigene Datei, weil `--urteil` den Rest von
+  `widerlegung-faelle.mjs` ab WL.5 abschneidet). Tests in `tests/widerlegung-rang.test.mjs` (9).
+- Neue Sätze in `FEST` (rang, rangliste, rangIch, mattFuer, mattGegen, gesamt*, pointe) sind nicht in `saetze.js` und nicht vertont.
+
 ## Nächster Schritt
 
-Alle Punkte des Abschnitts WL sind fertig (WL.6 dazu). Nichts mehr zu tun; Einbau ist BE.12 (Integrator).
-
-28.12.: Volles Gate auf 76d4b3ccd0 war rot (BE.11 erwartet den Unterschied in `Wl.urteil(...).text`). Behoben in 9acda80:
-`urteil()` hängt `unterschied.satz` wieder an „Besser ist …“; `urteilKurz`/`urteilMehr` bleiben wie beschrieben (BE.12 nimmt
-den Unterschied aus `R.unterschied.satz`). Spur-Gate grün (571/571, check in Ordnung).
+Alle Punkte des Abschnitts WL sind fertig (WL.7 dazu, bereit 2362695). Einbau ist BE.12 und BE.19 (Integrator, Aufruf in
+`docs/widerlegung.md`, „Aufruf für den Einbau (BE.19)“).
 
 ## Für den Einbau (BE.9, BE.10, BE.11, BE.12)
 
