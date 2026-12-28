@@ -12,9 +12,9 @@ sidecar_dir  = "handoff/lanes"
 answers_dir  = "handoff/answers"
 # Shared Files: lesbar für alle Spuren, ändern darf sie nur der Integrator (KAI).
 # Seit dem Start von TE (28.12.) fehlen hier die Dateien, die TE ändern darf: app.js, lernen.js, partien.js, meine.js,
-# index.html, style.css, sw.js, saetze.js, seit dem Start von BE auch baum.js. Andere Spuren ändern sie laut ihren
+# index.html, style.css, sw.js, saetze.js, seit dem Start von BE auch baum.js, seit BE.28 auch profil.js. Andere Spuren ändern sie laut ihren
 # Grenzen in TASKS.md nicht.
-shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md", "board.js", "explain.js", "voice.js", "kette.js", "profil.js", "engine.js", "coach.js", "lichess.js", "muster.js", "plan.js", "kapitel.js", "folgen.js", "matt.js", "endspiele.js", "manifest.webmanifest"]
+shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md", "board.js", "explain.js", "voice.js", "kette.js", "engine.js", "coach.js", "lichess.js", "muster.js", "plan.js", "kapitel.js", "folgen.js", "matt.js", "endspiele.js", "manifest.webmanifest"]
 taboo_paths  = [".env", ".env.*", ".cache/", "_scratch/", "audio/", "plan.bin"]
 doc_paths    = ["TASKS.md", "lanes/", "handoff/", "docs/", "*.md"]
 
