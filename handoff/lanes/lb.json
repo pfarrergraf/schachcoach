@@ -1,15 +1,15 @@
 {
   "lane": "lb",
-  "ready": "886719b",
-  "ready_base": "8019780",
-  "done": false,
+  "ready": "875b21a",
+  "ready_base": "c52c31d",
+  "done": true,
   "waits_on": [],
   "wiring": [],
   "questions": [],
-  "next": "LB.2 nach Entscheidung (b) aus PLAN.md 13.3 (BE.3: Einträge außerhalb des Baums tragen x:1, Zug mit Stockfish gewählt): in tools/begleiter.mjs zusätzlich Einträge für die eigene Stellung nach jedem Gegnerzug ab KONST.ANTEIL_MIN in der Region, dessen Kante im Baum kein Ziel n hat (heute 79, Liste über `node tools/begleiter.mjs --ohne-engine`). zug = bester Stockfish-Zug (Tiefe 18, MultiPV 8, Wert in begleiter-wert.json), x:1, linie = [zug] (oder Stockfish-Hauptvariante im Wechsel, höchstens 5 Halbzüge), k = {san des Gegnerzugs: {u, er}} wie bisher, droht wie bisher, gegnerplan/plaene über die Notizen (fehlende Gruppen in tools/begleiter-notizen.json ergänzen, Satzliste in docs/begleiter.md nachziehen). Deckung neu rechnen (Stellungen mit x-Eintrag zählen als gedeckt). Tests in tests/begleiter-daten.test.mjs und tests/begleiter-pruefung.test.mjs anpassen (Schlüssel ohne Knoten im Baum erlaubt, wenn x:1; Region-Prüfung über den Vorgänger). docs/begleiter.md: Feld x im Format (der Doku-Test verlangt es). Befund im Status: 90 % je Partie war mit den Baumzügen allein nicht erreichbar, nach (b) neu messen und melden. LB.2 abhaken, wenn Gegnerzüge ab 5 % alle einen Eintrag haben und die Deckung 90 % erreicht. Achtung: Ein x-Eintrag deckt nur die Stellung direkt nach der fehlenden Kante; danach gibt es keinen Baum. deckung.zuege steigt, deckung.partien bleibt vermutlich weit unter 90 %. Beide Werte messen; verfehlt nur partien, das als neue Frage melden (LB.2 lässt offen, welches Maß gilt) und x-Einträge nicht eigenmächtig weiter vertiefen.",
+  "next": "LB fertig (LB.1 bis LB.5 abgehakt). LB.2 nach lb-q1 (b): 70 Einträge mit x, Deckung je Gegnerentscheidung 91,2 %, je Partie 53,3 %. Für GL.2 die Einträge mit x und die zehn neuen Notizgruppen prüfen (Befunde im Statusbericht unter LB.2). Integrator: Erweiterung des Baums über tools/repertoire.py mit der Liste der 79 Züge im Statusbericht, danach node tools/begleiter.mjs neu laufen lassen.",
   "round": {
-    "turns": 22,
-    "minutes": 30,
+    "turns": 45,
+    "minutes": 60,
     "account": "c3"
   }
 }
