@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wl`
 
 ## Fortschritt
 
-WL.1 bis WL.4 fertig (4 von 5). Gate grün: `node --test tests/*.test.mjs` 548 von 548, `node tools/check.mjs` in
+WL.1 bis WL.4 fertig (4 von 5). Gate grün: `node --test tests/*.test.mjs` 549 von 549, `node tools/check.mjs` in
 Ordnung (3 Hinweise, schon auf `main`).
 
 ## WL.1: `widerlegung.js`
@@ -99,7 +99,11 @@ Ordnung (3 Hinweise, schon auf `main`).
   stand sonst „Es drohte Kh1.“ – Passen kostet dort schon, weil die eigene Chance verfällt.
 - **Lesart 4, früherer Zug:** PLAN nennt die Reihenfolge (erst Schlagzüge und Schachs, dann der früher gespielte Zug),
   nicht, was bei mehr als drei wegfällt. Der früher gespielte Zug behält immer einen Platz (er ist der Grund der
-  Fehlerkarte). Frage wl-q1.
+  Fehlerkarte). Frage wl-q1, beantwortet 28.12.: so lassen; unter den Schlagzügen und Schachs bei Gleichstand der
+  Zug, den Spieler von 1200 bis 1499 laut `human.json` häufiger spielen. Umgesetzt (c9c78d3): Option `mensch` in
+  `begruendung` (Zugliste der Stellung, `menschVon(human, fen)`), Reihenfolge Wert der geschlagenen Figur → Schachs →
+  Häufigkeit → Wert; `pruefeBegruendung` rechnet mit `B.mensch` nach. Test +1. Keine der 40 Aufgabenstellungen steht in
+  `human.json`, die Daten bleiben unverändert.
 - Tests: `tests/widerlegung.test.mjs` +7 (Pflichtfall, jeder gleich gute Zug als gespielter, früherer Zug, einziger
   Zug mit Folge [Lichess uiyAL], zwei verlockende Schlagzüge [d72l2], Regeln einzeln, Prüfung findet Fälschungen und
   Abbruch). Daten: die 40 Stellungen aus WL.2 mit der Lösung als richtigem Zug und dem falschen als früher gespieltem
@@ -121,6 +125,7 @@ Stockfish einfrieren.
 
 ## Für den Einbau (BE.9, BE.10)
 
+- BE.10 übergibt `mensch: menschVon(await human(), fen)` an `begruendung` (sonst ordnen nur die Werte).
 - Aufruf: siehe `docs/widerlegung.md`, Abschnitte „Aufruf für den Einbau (BE.9)“ und „(BE.10)“ (`multi` = Zahl der legalen Züge, wo `alle`).
   `analyse` liefert keine Tiefe je Zeile; `tiefe` ist in der App dann `null`. Wirft `analyse`
   (Zeit um), liefert das Modul die bisherigen Schritte mit `fertig:false` und dem Satz `FEST.offen`.
