@@ -1,6 +1,6 @@
 // Lehr-Systematik: Karten, Planer, Musterblitz, Ernstfall, Messgrößen, Migration. Reine Logik, kein DOM.
 // Alle Zeiten kommen als Parameter (`jetzt` in ms), Zufall als `rng`; so ist alles in Node testbar. Beschreibung: docs/lernen.md
-import {Chess} from './chess.js';
+import {Chess} from './chess.js';import {kompetenzKarte} from './kompetenz.js';
 export const DAY=864e5;
 export const KEY='schachcoach-lernen';
 const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;
@@ -76,18 +76,34 @@ export function katalog({lessons=[],pfad=null,puzzles=[],book=null,human=null,en
 export const karteAus=(kat,stand,id)=>kat.karten.get(id)||(stand.karten[id]?.fen?{id,typ:stand.karten[id].typ,fen:stand.karten[id].fen,san:stand.karten[id].san,seite:stand.karten[id].fen.split(' ')[1],best:stand.karten[id].best,motiv:stand.karten[id].motiv,art:stand.karten[id].art}:null);
 
 // ---------- Spielstand
-export const neuerStand=()=>({v:1,karten:{},lek:{},g:[],tg:{},log:[],pt:[],dz:{},tempo:{z:null,limit:P.limits[0],runden:[],zuletzt:[]},th:{},r:null,neuStopp:false,alt:{}});
-export const laden=(st=globalThis.localStorage)=>{try{const s=JSON.parse(st.getItem(KEY));return s?.v==1?s:null}catch{return null}};
+// Version 2 (TE.1): Antworten tragen Karte, Tipp, Fehlversuche, Kompetenz und erste Begegnung. Ältere Einträge bleiben unverändert stehen.
+export const V=2;
+export const neuerStand=()=>({v:V,karten:{},lek:{},g:[],tg:{},log:[],pt:[],dz:{},tempo:{z:null,limit:P.limits[0],runden:[],zuletzt:[]},th:{},r:null,neuStopp:false,alt:{}});
+// Stand auf die aktuelle Version heben (Speicher und Import): v1 bekommt nur die neue Nummer und als bekannt markierte Karten, sonst bleibt alles stehen. Unbekannt: null.
+export function hebe(s){if(!s||typeof s!='object'||!s.karten||!Array.isArray(s.log))return null;if(s.v==V)return s;if(s.v!=1)return null;
+ bekannt(s);s.v=V;return s}
+// Karten mit Zeitplan gelten als schon begegnet (Feld `a`), sonst zählte ihre nächste Antwort als erste Begegnung. Übungskarten kennt `g`.
+function bekannt(st){for(const c of Object.values(st.karten))if(c&&!LEITER_TYP.has(c.typ)&&c.n>0)c.a=1;return st}
+export const laden=(st=globalThis.localStorage)=>{try{return hebe(JSON.parse(st.getItem(KEY)))}catch{return null}};
 export const speichern=(stand,st=globalThis.localStorage)=>{stand.g=stand.g.slice(-P.seenMax);stand.log=stand.log.slice(-P.logMax);stand.pt=stand.pt.slice(-100);stand.tempo.zuletzt=stand.tempo.zuletzt.slice(-300);stand.tempo.runden=stand.tempo.runden.slice(-60);
  const keep=tag()-120;for(const d in stand.tg)if(+d<keep)delete stand.tg[d];try{st.setItem(KEY,JSON.stringify(stand))}catch{}};
 
 // ---------- Ereignisprotokoll und Messgrößen
-// k: 'a' Antwort {y typ, o 0/1, s Sekunden}, 'b' Blitzrunde, 'p' Partie. Tageswerte bleiben 120 Tage, Rohereignisse die letzten 1200.
+// k: 'a' Antwort {id Karte, y typ, o 0/1, s Sekunden, h 1 = mit Tipp, f Fehlversuche, kp Kompetenz, art Fehlerart, e 1 = erste Begegnung}, 'l' Lektion {l, e, s, kp}, 'b' Blitzrunde, 'p' Partie.
+// Nur 'a' trägt `id`: kompetenz.js uebung() zählt jeden Eintrag mit `id`. Felder mit 0 entfallen, damit der Stand klein bleibt. Tageswerte bleiben 120 Tage, Rohereignisse die letzten 1200.
 export function log(stand,ev){const e={t:Date.now(),...ev};stand.log.push(e);if(stand.log.length>P.logMax*1.25)stand.log=stand.log.slice(-P.logMax);
  if(e.k=='a'){const d=stand.tg[tag(e.t)]??={},q=d[e.y]??=[0,0,0];q[0]++;q[1]+=e.o;q[2]+=e.s||0}return e}
 export function trefferquote(stand,{typ,tage=30,jetzt=Date.now()}={}){let n=0,ok=0,s=0;const von=tag(jetzt)-tage+1;for(const [d,v] of Object.entries(stand.tg))if(+d>=von&&v[typ]){n+=v[typ][0];ok+=v[typ][1];s+=v[typ][2]}return{n,ok,quote:n?ok/n:null,mittelSek:n?s/n:null}}
 export const behaltensquote=(stand,{n=100}={})=>{const a=stand.log.filter(e=>e.k=='a'&&e.y=='zug').slice(-n);return a.length?{n:a.length,quote:a.reduce((x,e)=>x+e.o,0)/a.length}:{n:0,quote:null}};
 export function einstellerProPartie(stand,{letzte=10,uhr=null}={}){const a=stand.pt.filter(p=>!uhr||p.uhr==uhr).slice(-letzte);return a.length?{n:a.length,pro:a.reduce((x,p)=>x+p.einst,0)/a.length}:{n:0,pro:null}}
+// Kompetenz einer Karte für das Protokoll; null, wenn die Kartenart nicht zählt oder unbekannt ist
+export const kompetenzVon=karte=>{try{return kompetenzKarte({typ:karte.typ,themen:karte.themen,art:karte.art})}catch{return null}};
+// Übungsminuten je Kompetenz aus dem Protokoll ('a' und 'l' mit Sekunden). Alte Einträge ohne `kp` werden über die Kartenart zugeordnet.
+export function minutenJeKompetenz(stand,{von=0,bis=Infinity}={}){const o={};
+ for(const e of stand.log){if(!(e.t>=von&&e.t<bis)||!(e.s>0)||e.k!='a'&&e.k!='l')continue;const k=e.kp||(e.k=='a'?kompetenzVon({typ:e.y,art:e.art}):null);if(k)o[k]=(o[k]||0)+e.s/60}
+ for(const k in o)o[k]=Math.round(o[k]*10)/10;return o}
+// Erste Begegnungen mit Karten für den Übungskanal (kompetenz.js uebung): das Protokoll ist gekürzt, darum zählt die Markierung `e` statt des frühesten Eintrags.
+export const ersteAntworten=stand=>stand.log.filter(e=>e.k=='a'&&e.id&&e.e);
 export const tempoZahl=stand=>({zahl:stand.tempo.z,limit:stand.tempo.limit,medianSek:stand.tempo.runden.at(-1)?.med??null,runden:stand.tempo.runden.length});
 export const zeitBisZug20=(stand,{letzte=10}={})=>{const a=stand.pt.slice(-letzte).map(p=>p.z20).filter(x=>x!=null);return{n:a.length,sek:med(a)}};
 export function bericht(stand,jetzt=Date.now()){const q=t=>trefferquote(stand,{typ:t,jetzt}),w=Object.values(stand.karten).reduce((a,c)=>(a.w+=c.w||0,a.f+=c.wf||0,a),{w:0,f:0});
@@ -117,18 +133,18 @@ function stapel(c,g,heute,sek){const neu=!c.n;if(neu){c.n=0;c.x=0;c.w=0;c.wf=0;c
  c.n++;c.l=heute;if(g>=3&&!neu){c.st++;if(c.st>=P.leiter.length){c.fertig=true;c.f=1e9;return c}}else if(g<3){c.st=0;c.x++}
  c.f=heute+P.leiter[c.st];return c}
 // Antwort verbuchen. karte = Katalogkarte oder Fehlerkarte. Rückgabe: {note, sofort, ende, faellig}. `sofort`: gleich noch einmal fragen, `ende`: am Ende der Einheit noch einmal.
-export function antwort(stand,karte,{ok,tipp=false,sek=0,jetzt=Date.now(),note:n=null,u=null}={}){const heute=tag(jetzt),typ=karte.typ,g=n??note(stand,typ,{ok,tipp,sek});
- log(stand,{t:jetzt,k:'a',y:typ,o:ok&&g>=2?1:0,s:Math.round(sek*10)/10,...(u?{u}:{})});messeDauer(stand,typ,sek);
- let c=stand.karten[karte.id];
+export function antwort(stand,karte,{ok,tipp=false,fehl=0,sek=0,jetzt=Date.now(),note:n=null,u=null}={}){const heute=tag(jetzt),typ=karte.typ,g=n??note(stand,typ,{ok,tipp,sek});
+ let c=stand.karten[karte.id];const erst=LEITER_TYP.has(typ)?!c&&!stand.g.includes(karte.id):!c?.a,kp=kompetenzVon(karte);
+ log(stand,{t:jetzt,k:'a',id:karte.id,y:typ,o:ok&&g>=2?1:0,s:Math.round(sek*10)/10,...(tipp?{h:1}:{}),...(fehl>0?{f:fehl}:{}),...(kp?{kp}:{}),...(typ=='fehler'&&karte.art?{art:karte.art}:{}),...(erst?{e:1}:{}),...(u?{u}:{})});messeDauer(stand,typ,sek);
  if(LEITER_TYP.has(typ)){stand.g.push(karte.id);if(!c&&g>=3)return{note:g,sofort:false,ende:false,faellig:null};c??=stand.karten[karte.id]={typ};stapel(c,g,heute,sek)}
- else{c??=stand.karten[karte.id]={typ};if(typ=='fehler'||typ=='endspiel'&&karte.fen){c.fen??=karte.fen;c.san??=karte.san;if(karte.best)c.best??=karte.best;if(karte.motiv)c.motiv??=karte.motiv;if(karte.art)c.art??=karte.art}if(typ=='fehler')c.run=ok&&g>=2?(c.run||0)+1:0;lerne(c,g,heute)}
+ else{c??=stand.karten[karte.id]={typ};c.a=1;if(typ=='fehler'||typ=='endspiel'&&karte.fen){c.fen??=karte.fen;c.san??=karte.san;if(karte.best)c.best??=karte.best;if(karte.motiv)c.motiv??=karte.motiv;if(karte.art)c.art??=karte.art}if(typ=='fehler')c.run=ok&&g>=2?(c.run||0)+1:0;lerne(c,g,heute)}
  if(typ=='zug'){const b=behaltensquote(stand);if(b.n>=30){if(b.quote<.8)stand.neuStopp=true;else if(b.quote>.85)stand.neuStopp=false}}
  const lt=LEITER_TYP.has(typ);return{note:g,sofort:g==1&&!lt,ende:g==1&&!lt,faellig:c.f}}
 // Lektion beendet (erstes Lernen oder Ansehen): alle ihre Zugkarten bekommen einen Zeitplan. fehler = Karten-IDs falscher Züge oder Anzahl.
 export function lektionFertig(stand,kat,lid,{fehler=[],sek=0,jetzt=Date.now()}={}){const heute=tag(jetzt),ks=kat.lek.get(lid)||[],bad=Array.isArray(fehler)?new Set(fehler):null,anz=bad?bad.size:fehler;
  for(const k of ks){const g=bad?bad.has(k.id)?1:3:anz>1?2:3,c=stand.karten[k.id];if(c?.s&&g>=3){lerne(c,3,heute)}else if(c?.s&&g<3){lerne(c,g,heute)}else{stand.karten[k.id]={typ:'zug'};lerne(stand.karten[k.id],g,heute)}}
  stand.lek[lid]={n:(stand.lek[lid]?.n||0)+1,t:heute};if(sek&&ks.length){messeDauer(stand,'lektionszug',sek/ks.length)}
- log(stand,{t:jetzt,k:'l',l:lid,e:anz});return ks.length}
+ log(stand,{t:jetzt,k:'l',l:lid,e:anz,...(sek>0?{s:Math.round(sek),kp:'eroeffnung'}:{})});return ks.length}
 
 // ---------- Planer
 // Reihenfolge mischen: aufeinanderfolgende Karten sollen aus anderer Eröffnung, anderer Farbe, anderer Art kommen.
@@ -220,5 +236,5 @@ export function migriere(S,kat,{jetzt=Date.now()}={}){const st=neuerStand(),heut
  st.g=(S.seen||[]).map(i=>'t|'+i).slice(-P.seenMax);st.th=JSON.parse(JSON.stringify(S.th||{}));st.r=S.r??null;
  if(S.ju)st.alt.sicher=[...S.ju];
  for(const [t,bad,n] of S.gb||[])st.pt.push({t,einst:bad,zuege:n,z20:null,uhr:null,verbrauch:null,alt:1});
- st.migriert=jetzt;return st}
+ st.migriert=jetzt;return bekannt(st)}
 export function ladeOderMigriere(S,kat,{storage=globalThis.localStorage,jetzt=Date.now()}={}){let st=laden(storage);if(!st){st=migriere(S,kat,{jetzt});speichern(st,storage)}return st}

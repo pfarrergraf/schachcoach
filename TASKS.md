@@ -235,7 +235,7 @@ bis dahin mit den Testdaten aus `tests/` arbeiten. Nie eine Datei in `sw.js` ein
 **Fertig heißt:** `npm test` und `npm run check` grün; Abnahmen TE.1 bis TE.7 aus PLAN.md, Abschnitt 6; alter Stand und
 alter Export laden verlustfrei. Danach prüft der Integrator im Browser, dann der Eigentümer am Gerät.
 
-- [ ] TE.1 Antwortprotokoll mit Karte, Tipp, Fehlversuchen und Kompetenz; Stand Version 2 mit Migration, auch für Export und Import
+- [x] TE.1 Antwortprotokoll mit Karte, Tipp, Fehlversuchen und Kompetenz; Stand Version 2 mit Migration, auch für Export und Import
 - [ ] TE.2 Je neu ausgewerteter Partie Fehler je Art und Zahl eigener Züge speichern; alte Partien nähern und als ungenau markieren
 - [ ] TE.3 Fortschritt: Kompetenzprofil mit Bereich und Datenmenge, unter der Mindestmenge keine Einstufung
 - [ ] TE.4 Fehlerkarte mit Frage zur Ursache; Kur und Prüfung als Ablauf; feste Sätze in `saetze.js`

@@ -50,15 +50,22 @@ ohne `einzeln`. `ms` ist die mittlere Antwortzeit oder `null`. `pruefung()` in `
 Ein Paar `fehler` ohne `strafe` wird nie gezogen. PW (PW.3, `tools/kontrast.mjs`) hat noch kein Format festgelegt; die
 Tests benutzen eigene Beispieldaten in diesem Format. Weicht PW ab, wird `paar()` angepasst, nicht der Rest.
 
-### Antwort (Übungskanal, Vorschlag für TE.1)
+### Antwort (Übungskanal, eingebaut mit TE.1, Stand `lernen.js` Version 2)
 
 ```js
-{t, id, y, o, h?, kp?, th?, art?}
+{t, k:'a', id, y, o, s, h?, f?, kp?, art?, e?, u?}
 ```
 
-`id`: Kartenkennung, `y`: Kartenart (`lernen.js`), `o`: 1 richtig, `h`: 1 = mit Tipp, `kp`: Kompetenz (hat Vorrang),
-`th`: Aufgabenthemen, `art`: Fehlerart einer Fehlerkarte. Das heutige Protokoll `{t,k,y,o,s,u?}` hat keine Kennung
-und keinen Tipp; ohne `id` zählt eine Antwort nicht. Fehlversuche (TE.1) liest das Modell nicht, sie dürfen dazukommen.
+`id`: Kartenkennung, `y`: Kartenart (`lernen.js`), `o`: 1 richtig, `s`: Sekunden, `h`: 1 = mit Tipp, `f`: Zahl der
+Fehlversuche, `kp`: Kompetenz (hat Vorrang, aus `kompetenzKarte` samt Aufgabenthemen, darum kein `th`), `art`:
+Fehlerart einer Fehlerkarte, `e`: 1 = erste Begegnung mit der Karte. Felder mit 0 entfallen. Nur Antworten tragen
+`id`; Lektionen (`k:'l'`) tragen `s` und `kp` für die Minuten je Kompetenz (`minutenJeKompetenz`), aber keine `id`.
+Einträge aus Version 1 (`{t,k,y,o,s,u?}`) bleiben stehen und zählen im Übungskanal nicht.
+
+Das Protokoll ist auf `P.logMax` Einträge gekürzt. Deshalb bekommt `uebung()` nur `ersteAntworten(stand)` (Einträge mit
+`e`), sonst gälte eine Wiederholung als erste Begegnung, sobald die erste aus dem Protokoll gefallen ist. Erste Begegnung
+heißt: Übungskarten (`taktik`, `sicher`) stehen weder in `g` noch in `karten`, alle anderen Karten tragen noch kein `a`.
+Die Migration auf Version 2 (`hebe`) setzt `a` an jeder Karte mit Zeitplan (`n > 0`).
 
 ### Fehlereintrag und Partie (Bestand, Datenvertrag aus PLAN.md, Abschnitt 1)
 

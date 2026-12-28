@@ -124,7 +124,7 @@ async function puzzle(theme,fixed){const p=fixed||await pickPuzzle(theme);alive(
    clean=false;bad++;acts([]);say(`${de(a.san)}. Das ist es nicht.`);const r=await analyse(a.after,{ms:250}).catch(sonst([]));alive();let ms=[];if(r[0]){const e=gain(a.after,r[0].pv,r[0].cp);say(r[0].cp>-80?`Darauf kommt: ${e.text}.`:'Das ist nicht schlecht, aber es gibt etwas deutlich Stärkeres.');ms=e.moves.slice(0,1)}await wrongShow(a,ms,{fen:f,last:m});alive()}
   if(i+1<u.length){await pause(450);m=mv(c,u[i+1]);B.set(c.fen(),{last:m});tick()}}
  acts([]);ask('');const e=1/(1+10**((rt-S.r)/400)),K=S.hist.length<40?40:20,d=Math.round(K*((clean?1:0)-e));S.r+=d;S.hist.push([Date.now(),S.r]);S.seen.push(id);for(const t of themes)if(THEME[t]){const q=S.th[t]??=[0,0];q[1]++;if(clean)q[0]++}done('puz');
- say(`${clean?rnd(['Richtig!','Sauber gelöst!','Genau so!']):'Gelöst, aber mit Hilfe.'} ${T?`${THEME[T][0]}. ${THEME[T][1]}`:''}`,'good');say(`Aufgabe ${rt}, deine Taktikzahl ${S.r} (${d>=0?'+':''}${d})`,'stat',null);const sek=(performance.now()-t0)/1e3;if(prev?.t1!=null)say(`Wiedersehen: Letztes Mal ${Math.round(prev.tl??prev.t1)} s, jetzt ${Math.round(sek)} s.`,'stat',null);return{ok:!bad,tipp:tp>0,sek,clean,id}}
+ say(`${clean?rnd(['Richtig!','Sauber gelöst!','Genau so!']):'Gelöst, aber mit Hilfe.'} ${T?`${THEME[T][0]}. ${THEME[T][1]}`:''}`,'good');say(`Aufgabe ${rt}, deine Taktikzahl ${S.r} (${d>=0?'+':''}${d})`,'stat',null);const sek=(performance.now()-t0)/1e3;if(prev?.t1!=null)say(`Wiedersehen: Letztes Mal ${Math.round(prev.tl??prev.t1)} s, jetzt ${Math.round(sek)} s.`,'stat',null);return{ok:!bad,tipp:tp>0,fehl:bad,sek,clean,id}}
 async function tactics(theme){await lernen();alive();for(;;){const r=await puzzle(theme);alive();if(r){Ln.antwort(LZ,K.karten.get('t|'+r.id),r);save()}await choose([['Nächste Aufgabe',1,1]]);alive()}}
 // ---------- Eigene Fehler
 // Erklärkarte aus dem Profil: erst die Frage, Tipp auf Knopfdruck, nach Lösung oder Fehlversuch Erklärung und Merksatz
@@ -132,7 +132,7 @@ function erklaere(d){say(d.warum);if(d.uebersehen)say(d.uebersehen);if(d.merksat
 async function mistake(x){const c=new Chess(x.fen),side=c.turn(),d=Pr.karte(x.fen);let erk=false;B.set(x.fen,{side});ask(d?.frage?`Aus deiner Partie: ${de(x.san)} war nicht gut. ${d.frage}`:`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`,'',`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`);const[b]=await analyse(x.fen,{ms:500});alive();let wrong=0,h=0;const t0=performance.now();
  for(;;){acts([['Tipp',()=>{h++;if(d?.tipp&&h==1)say(d.tipp);else h<=(d?.tipp?2:1)?B.hint(b.pv[0].slice(0,2)):B.arrows([[b.pv[0].slice(0,2),b.pv[0].slice(2,4)]])}],['Was droht?',()=>threat(x.fen)]]);const{m}=await input(side);alive();acts([]);const[r]=m.san.endsWith('#')?[{cp:-1e4,pv:[]}]:await analyse(m.after,{ms:350});alive();const loss=b.cp+(r?.cp??0);
   if(loss<=50){ask('');say(`${de(m.san)}. Genau. ${d?.warum?'':gain(x.fen,b.pv,b.cp).text+'.'}`,'good');if(d&&!erk)erklaere(d);else if(x.motiv&&THEME[x.motiv])say(THEME[x.motiv][0]+': '+THEME[x.motiv][1],'',null);break}wrong++;const g=gain(m.after,r.pv,r.cp);say(`${de(m.san)}. Das reicht nicht. Darauf kommt: ${g.text}.`);if(d?.warum&&!erk){erk=true;erklaere(d)}await wrongShow(m,g.moves.slice(0,1),{fen:x.fen});alive()}
- bump('fehler');if(x.art)bump('fehler:'+x.art);done('mist');return{ok:!wrong,tipp:h>0,sek:(performance.now()-t0)/1e3}}
+ bump('fehler');if(x.art)bump('fehler:'+x.art);done('mist');return{ok:!wrong,tipp:h>0,fehl:wrong,sek:(performance.now()-t0)/1e3}}
 const faelligeFehler=()=>{const h=Ln.tag();return Object.entries(LZ.karten).filter(([,c])=>c.typ=='fehler'&&!c.fertig&&c.f<=h).map(([id,c])=>({id,typ:'fehler',fen:c.fen,san:c.san,seite:c.fen.split(' ')[1],best:c.best,motiv:c.motiv,art:c.art}))};
 function addMistake(fen,san,art){if(LZ){const k=Ln.fehlerHinzu(LZ,fen,san,{art});save();return k}}
 // Fehlerkarte außerhalb einer Einheit üben und verbuchen
@@ -250,16 +250,16 @@ async function verwerten(x){const c=new Chess(x.vf),side=c.turn();let n=0,ok=tru
   c.move(m.san);n++;if(c.isCheckmate()||n>=15||n>=8&&cp>=900)break;const r=await analyse(c.fen(),{ms:300,elo:1900});alive();await still(300);const o=mv(c,r.best);B.set(c.fen(),{last:o});tick();if(c.isGameOver())break;ask(`Gewonnene Stellung. Bring sie sicher nach Hause. Zug ${n+1} von höchstens 15.`,'',null)}
  ask('');acts([]);say(ok?'Sauber nach Hause gebracht.':'Geschafft. Beim nächsten Mal ohne Hilfe.','good');bump('verwerten');done('verw');return ok}
 // Endspiel gegen volle Stärke mit Zielergebnis
-async function ending(E){const c=new Chess(E.fen),side=c.turn(),win=E.ziel=='gewinn',t0=performance.now();let n=0,ok=true,h=0;B.set(E.fen,{side});say(`${E.titel}. ${E.text}`);ask(satz(win?'endspiel_ziel_gewinn':'endspiel_ziel_remis'));
+async function ending(E){const c=new Chess(E.fen),side=c.turn(),win=E.ziel=='gewinn',t0=performance.now();let n=0,ok=true,h=0,fz=0;B.set(E.fen,{side});say(`${E.titel}. ${E.text}`);ask(satz(win?'endspiel_ziel_gewinn':'endspiel_ziel_remis'));
  for(;;){const f=c.fen();acts([['Tipp',async()=>{if(h<E.tipps.length)say(E.tipps[h]);else{ok=false;const[b]=await analyse(f,{ms:600});B.arrows([[b.pv[0].slice(0,2),b.pv[0].slice(2,4)]])}h++}],['Neu beginnen',()=>pend({neu:1})]]);
   const a=await input(side);alive();if(a.neu)return ending(E);acts([]);const m=a.m,d=new Chess(m.after);let cp=1e4;
   if(!d.isCheckmate()){if(d.isGameOver())cp=0;else{const[r]=await analyse(m.after,{ms:500});alive();cp=-(r?.cp??0)}}
-  if(win?cp<130:cp<-250){ok=false;say(satz(win?'endspiel_daneben_gewinn':'endspiel_daneben_remis'),'trap');if(!d.isGameOver()){const[r]=await analyse(m.after,{ms:300});alive();await show(pvLine(m.after,r.pv,1))}await pause(1200);B.set(f);continue}
+  if(win?cp<130:cp<-250){ok=false;fz++;say(satz(win?'endspiel_daneben_gewinn':'endspiel_daneben_remis'),'trap');if(!d.isGameOver()){const[r]=await analyse(m.after,{ms:300});alive();await show(pvLine(m.after,r.pv,1))}await pause(1200);B.set(f);continue}
   c.move(m.san);n++;const heavy=pieces(c).some(p=>p.color==side&&'qr'.includes(p.type)),start=pieces(new Chess(E.fen)).some(p=>p.color==side&&'qr'.includes(p.type));
   if(c.isCheckmate()||win&&m.promotion&&cp>600||win&&!start&&heavy||win&&E.id=='lucena'&&m.promotion||win&&E.id=='dame-bauer'&&!pieces(c).some(p=>p.type=='p')){ask('');say(satz('endspiel_geschafft'),'good');break}
   if(!win&&(c.isGameOver()||n>=12)){ask('');say(satz('endspiel_gehalten'),'good');break}
   const r=await analyse(c.fen(),{ms:300});alive();await still(300);const o=mv(c,r.best);B.set(c.fen(),{last:o});tick();if(!win&&c.isGameOver()&&!c.isCheckmate()){ask('');say(satz('endspiel_gehalten'),'good');break}}
- done('end');return{ok,tipp:h>0,sek:(performance.now()-t0)/1e3}}
+ done('end');return{ok,tipp:h>0,fehl:fz,sek:(performance.now()-t0)/1e3}}
 // Mattprüfung: Zufallsstellung gegen beste Verteidigung, mit Zuglimit und Uhr. Beherrscht nach drei bestandenen Prüfungen in Folge.
 const mtS=id=>(S.mt??={})[id]||{n:0,row:0},sitzt=id=>mtS(id).row>=3||mtS(id).fest;
 const mtText=M=>{const s=mtS(M.id),b=s.best?` Bestwert: ${s.best[0]} Züge, ${s.best[1]} Sekunden.`:'';return s.n?(sitzt(M.id)?'Beherrscht.':`${s.row} von 3 in Folge bestanden.`)+b:`Ziel: höchstens ${M.zuege} Züge und ${M.sek} Sekunden`};
@@ -480,7 +480,7 @@ async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
   ok=false;falsch++;const ms=[];if(r.folge){const d=new Chess(m.after);for(const s of r.folge.split(' ').filter(Boolean)){try{ms.push(d.move(s))}catch{break}}}
   say(r.text||`${de(m.san)} ist es nicht.`,'trap',r.text||`${de(m.san)}. Das ist es nicht.`);await wrongShow(m,ms,{fen:k.fen,last});alive();
   if(falsch>=2){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]]);say(`Gesucht war ${de(k.soll)}.`,'',`Gesucht war: ${de(k.soll)}.`)}}
- return{ok,tipp,sek,...(schwer&&ok?{note:2}:{})}}
+ return{ok,tipp,fehl:falsch,sek,...(schwer&&ok?{note:2}:{})}}
 // Sicher oder Falle?: geplanter Zug als Pfeil, zwei große Knöpfe. Bei „Verliert etwas“ zieht der Nutzer die Widerlegung selbst.
 async function sicherKarte(k){Ln.stellung(k);const side=k.seite,opp=side=='w'?'b':'w',c=new Chess(k.fen),plan=c.move(k.san);
  B.set(k.fen,{side});B.arrows([[plan.from,plan.to,'#e8a800']]);ask(`${side=='w'?'Weiß':'Schwarz'} will ${de(k.san)} spielen. Ist das sicher oder verliert es etwas?`,'',null);
@@ -587,7 +587,7 @@ function tab(t,f=1,keep=0){timerStop();$('#clocks').hidden=true;flush();run++;al
  on('#lin',()=>Li.login());on('#lout',async()=>{await Li.logout();if(cur=='game')tab('game')});on('[data-gomp]',()=>{tab('me');setTimeout(()=>$('#mp')?.scrollIntoView({block:'start'}),30)});knoepfe();
  on('#rev',()=>{S.user=$('#user').value.trim();save();const g=$('#pgn').value.trim().split(/\n\s*\n(?=\[)/).reduce((a,x)=>{x.trim()&&a.push(x);return a},[]);const gs=[];for(const x of g)/^\s*\[/.test(x)&&!/\n\s*\n/.test(x)&&gs.length&&!/\n\s*\n/.test(gs.at(-1))&&!/^\s*\[Event/.test(x)?gs[gs.length-1]+='\n\n'+x:gs.push(x);if(!gs.length)return $('#pgn').focus();start('Auswertung',()=>review(gs.slice(0,20),S.user))});
  on('#exp',async()=>{const z=LZ||Ln.laden(),x=btoa(unescape(encodeURIComponent(JSON.stringify(z?{...S,lz:z}:S))));$('#code').value=x;$('#code').removeAttribute('aria-invalid');try{await navigator.clipboard.writeText(x);cm('Kopiert.')}catch{cm('Bitte den Code oben markieren und kopieren.')}});
- on('#imp',()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim()))));const ty=x=>Array.isArray(x)?'a':x===null?'n':typeof x;if(typeof o.r!='number'||!Array.isArray(o.hist)||Object.keys(o).some(k=>k in S&&ty(o[k])!=ty(S[k])))throw 0;const lz=o.lz;delete o.lz;if(lz&&lz.v!=1)throw 0;Object.assign(S,o);if(K){LZ=lz||Ln.migriere(S,K)}else{LZ=null;LP=null;try{lz?localStorage.setItem(Ln.KEY,JSON.stringify(lz)):localStorage.removeItem(Ln.KEY)}catch{}}save();vo();tab('me',0);$('#imp').focus();cm('Übernommen.')}catch{$('#code').setAttribute('aria-invalid','true');cm('Dieser Code ist nicht gültig.')}});
+ on('#imp',()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim()))));const ty=x=>Array.isArray(x)?'a':x===null?'n':typeof x;if(typeof o.r!='number'||!Array.isArray(o.hist)||Object.keys(o).some(k=>k in S&&ty(o[k])!=ty(S[k])))throw 0;const lz=o.lz&&Ln.hebe(o.lz);if(o.lz&&!lz)throw 0;delete o.lz;Object.assign(S,o);if(K){LZ=lz||Ln.migriere(S,K)}else{LZ=null;LP=null;try{lz?localStorage.setItem(Ln.KEY,JSON.stringify(lz)):localStorage.removeItem(Ln.KEY)}catch{}}save();vo();tab('me',0);$('#imp').focus();cm('Übernommen.')}catch{$('#code').setAttribute('aria-invalid','true');cm('Dieser Code ist nicht gültig.')}});
  Pr.binden($('#page'),{S,save:()=>{if(LZ)syncMist();save()},neu:t=>{if('indexedDB'in window)Pa.profilBis(Pr.bisMs()).then(()=>ladeMeine(1)).catch(()=>{});tab('me',0);setTimeout(()=>{const e=$('#pm');if(e)e.textContent=t},90)}});
  if(!LZ&&t!='game'&&t!='me')lernen().then(()=>{if(cur==t&&$('#stage').hidden)tab(t,0,$('main').scrollTop)}).catch(()=>{});
  if(t=='me'&&!LZ)lernen().then(()=>{if(cur==t&&$('#stage').hidden)tab(t,0,$('main').scrollTop)}).catch(()=>{});
