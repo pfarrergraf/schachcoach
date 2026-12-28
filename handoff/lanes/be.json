@@ -1,25 +1,23 @@
 {
   "lane": "be",
-  "ready": "9d1de45ac0732f47dc170f9a76c4a268f9e5bbf9",
-  "done": true,
+  "ready": "00b9e8593ef21d10ca0397daf18633a745697a5b",
+  "done": false,
   "waits_on": [],
   "wiring": [
-    "tools/stimme.mjs (Integrator, Nachlauf zu BE.18): die festen Sätze der Karten kommen jetzt über saetze.js alle() (KARTE, am Anfang von FEST). Neu zu vertonen: 'lässt die Chance aus.' (Rest nach dem Zug), 'Der Zug verliert nichts sofort, aber die Stellung bot mehr.', 'Gesucht ist hier aber ein anderer Zug.', 'Stockfish sieht hier einen anderen Zug vorn; die Lektion folgt ihrem Plan.', 'Zieh deine Idee aufs Brett.'. Die Zeile 'Dein Weg:','Der beste Weg:' in stimme.mjs:32 doppelt nun alle() und kann entfallen (1 Zeile).",
-    "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen.",
+    "tools/stimme.mjs (Integrator, Nachlauf zu BE.25): zwei neue feste Sätze vertonen, beide kommen schon über saetze.js alle(): 'Ist er sicher, oder verliert er etwas? Überlege, was dein Gegner darauf antworten kann.' (SATZ.uebung_urteil) und 'Stärkste Antwort deines Gegners:' (FEST). Die alten Clips 'Ist dieser Zug sicher oder ein Fehler?' und 'Sicher oder Fehler? Prüf die Antwort deines Gegners.' werden nicht mehr gebraucht.",
+    "saetze.js/tools/stimme.mjs (Integrator, Nachlauf zu BE.26): der feste Satz 'Darauf kommt:' (FEST) ist entfernt, kein Aufrufer mehr; sein Clip wird nicht mehr gebraucht. 'Darauf kommt' als Einleitung in SATZ.fehler_stopp_stufe2_dann_zug bleibt. Keine neuen Sätze zu vertonen: alles Neue kommt aus widerlegung.js (FEST, KARTE) oder enthält Züge.",
     "widerlegung.js (Spur wl, ~3 Zeilen, optional): urteilKurz unterscheidet verpasste Chance und Widerlegung nicht (lage.t nie 'chance'). Vorschlag: Ergebnis der Zeile des gespielten Zugs ab m.after als R.gegner liefern und das Urteil '{zug} lässt die Chance aus.' als FEST.urtChance; app.js (verpasst(), BE.14/BE.18) rechnet das bis dahin selbst.",
-    "tools/stimme.mjs (Integrator, Nachlauf zu BE.17): die Sätze zur Kontrolle aus faustregeln.js als feste Sätze aufnehmen, z. B. `import * as Fr from '../faustregeln.js'; for(const t of new Set(Fr.KATALOG.map(r=>Fr.kontrolle(r.id))))add('coach',t)` (2 Zeilen, fünf Sätze). Die drei Sätze der Anwendung enthalten Züge und bleiben stumm.",
-    "tools/stimme.mjs (Integrator, Nachlauf zu BE.20): die festen Sätze des Denkimpulses und der Wiedererkennung aus widerlegung.js aufnehmen, z. B. in der Liste stimme.mjs:29 `...Object.keys(WL).filter(k=>/^impuls(?!Angriff)|^merk/.test(k)).map(k=>WL[k])` (1 Zeile, 20 Sätze: sieben impuls…, 13 merk…). impulsAngriff und entFrage enthalten Feld oder Zug und bleiben stumm.",
     "docs/kompetenz.md (Integrator, optional, 1 Zeile): neue Antwortart y 'folge' (Folgeentscheidung, BE.20) mit id 'fe:<epd>:<uci>', ohne kp und e; zählt nicht im Übungskanal.",
     "Knöpfe aus BE.19, BE.17 und BE.20 ('Eigene Idee prüfen', 'Widerlegung zeigen', 'Zurück zur Folge', 'Weiterüben: <Titel>'): nur Text, keine Vertonung nötig.",
     "faustregeln.js (Spur fr, FR.5): app.js behandelt eine Absicht aus erkenne() bzw. A.regel mit eindeutig:false als nicht erkannt (Funktion klar, BE.21). Bitte das Feld genau so nennen; fehlt es, gilt die Absicht als eindeutig.",
-    "Spur wl (WL.10 Teil 2): tests/be.test.mjs:424 akzeptiert für Tf6 jetzt 'kostet aber 11,0 Bauern' oder einen Satz ohne Ziffern (z. B. 'verliert aber entscheidend'); kein weiterer Eingriff in be.test.mjs nötig.",
-    "Integrator (offen, ohne Punkt): widerlegt() in app.js ohne Urteil (Kontrast, Sicher/Falle, partieZeig) rechnet die ganze Folge vorab und zeigt bei Ergebnis 'nichts' weiter stille Züge. Bei Bedarf als neuen BE-Punkt anlegen."
+    "Integrator (offen, ohne Punkt): widerlegt() ohne Urteil (nur noch partieZeig und Zugkarte ohne Urteil bzw. Engine aus) rechnet die ganze Folge vorab und zeigt bei Ergebnis 'nichts' weiter stille Züge. Die Karten 'sicher oder Fehler' sind seit BE.26 nicht mehr betroffen.",
+    "explain.js (Integrator, optional): gain() hat in app.js keinen Aufrufer mehr (nur noch tests/explain.test.mjs); kann bei Gelegenheit samt Test entfallen."
   ],
   "questions": [],
-  "next": "Nichts offen im Abschnitt BE. Nur wenn neue BE-Punkte in TASKS.md stehen oder die Antwortdatei etwas verlangt, weiterarbeiten.",
+  "next": "BE.26 erledigt (5247733, 00b9e85). Offen im Abschnitt BE nur noch BE.27: messung im Profil verdichten (Partien per Index statt Kennung, Fehler je Partie gezählt, nur was meine.js liest), gepacktes Profil < 250 kB, mitProfil liest altes und neues Format; Test mit erfundenen Partien (Baum bleibt, Größe unter der Grenze, Kennzahlen gleich). Dateien tools/meine.py, meine.js; der Integrator hat in 6d08f43 die Größenbremse vorerst ohne messung rechnen lassen. Zuerst lesen, was meine.js aus messung liest.",
   "round": {
-    "turns": 12,
-    "minutes": 8,
+    "turns": 60,
+    "minutes": 45,
     "account": "c3"
   }
 }
