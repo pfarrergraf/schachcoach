@@ -497,3 +497,35 @@ Regeln für jede gezeigte Widerlegung:
 | WL.2 | Prüfung an echten Stellungen | 40 falsche erste Züge aus Lichess-Aufgaben (CC0), Folge mit nativem Stockfish gerechnet; Test: jeder Satz stimmt auf dem Brett, jede Erzwungen-Angabe ist durch die gespeicherten Werte gedeckt, das Ergebnis stimmt mit dem Material überein |
 | WL.3 | `docs/widerlegung.md`: Bausteine, Konstanten mit Begründung, Aufrufe für den Einbau, Liste der festen Sätze | Test hält Dokument und Konstanten gleich |
 | BE.9 | Einbau: Taktik, Zugkarte, eigene Fehler, „Sicher oder Falle“ und Kontrast zeigen die Widerlegung als Folge mit „Weiter“ und „Nochmal zeigen“ | Test: nach einem falschen Zug stehen Folge, Begründung und Ergebnis da; der Pflichtfall nennt die Umwandlung, nicht „2 Bauern“ |
+
+### 15.1 Auch der richtige Zug wird begründet (Eigentümer 28.12.2026, zweite Rückmeldung)
+
+Nach einem richtigen Zug auf einer Fehlerkarte stand nur „Tf5+. Genau. Tf4 gewinnt einen Bauern.“ Der Eigentümer:
+Wer zufällig richtig zieht, weiß danach nicht, warum der Zug richtig war, wie es weitergeht und warum anderes
+schlechter wäre. Je schwieriger die Stellung und je verlockender falsche Züge, desto mehr Erklärung.
+
+Die Stelle zeigt zwei Fehler im Bestand. Der Satz beschreibt einen anderen Zug als den gespielten (Tf4 statt Tf5+),
+und „gewinnt einen Bauern“ stimmt nicht: In `8/ppp3p1/2n3B1/1k6/1P6/2R3K1/P1Prb1PP/5R2 w - - 0 1` greift der Läufer e2
+den Turm f1 an, der Turm muss weg, und Tf7, Tf5+, Tf4 und Tf2 sind gleich gut (Stockfish, Tiefe 25: alle rund +7,5).
+Richtig wäre: „Dein Turm f1 war angegriffen. Tf5+ rettet ihn mit Schach. Tf7, Tf4 und Tf2 sind gleich gut.“ Auch
+diese Stellung ist Pflichtfall der Tests.
+
+Begründung des richtigen Zugs, in dieser Reihenfolge (sie folgt der Blickschule aus Abschnitt 13.1):
+
+| Teil | Inhalt | Beleg |
+|---|---|---|
+| Lage | Was in der Stellung los war: eine Drohung des Gegners (Freizug), eine eigene Chance oder keins von beidem | Stockfish; Satz aus Bausteinen |
+| Zug | Was der gespielte Zug tut. Immer der gespielte Zug, nie ein anderer | Bausteine, gegen das Brett geprüft |
+| Gleich gut | Alle Züge innerhalb von 50 cp, namentlich, höchstens vier | MultiPV |
+| Folge | Die nächsten drei bis vier Halbzüge mit Satz je Zug und dem Ergebnis auf dem Brett, nach den Regeln aus Abschnitt 15 | wie dort |
+| Verlockend, aber schlechter | Die Züge, die naheliegen und mindestens 150 cp verlieren: zuerst Schlagzüge und Schachs, dann der Zug, den der Lernende früher an dieser Stelle gespielt hat (Fehlerkarte). Je Zug die Widerlegung als Folge | wie Abschnitt 15 |
+
+Umfang nach Schwierigkeit: Gibt es mehrere gleich gute Züge und keinen verlockenden falschen, genügen Lage, Zug und
+Gleich gut. Ist der Zug der einzige (zweitbester mindestens 150 cp schlechter), kommt die Folge dazu. Gibt es
+verlockende falsche Züge, kommen sie alle dazu, höchstens drei. Die Stufe steht im Ergebnis des Moduls, damit die
+Oberfläche das Wichtige zuerst zeigt und den Rest hinter „Mehr“ legt.
+
+| Paket | Inhalt | Abnahme |
+|---|---|---|
+| WL.4 | `widerlegung.js`: Begründung des richtigen Zugs mit den fünf Teilen und der Stufe | Tests: der Pflichtfall (gleich gute Züge, kein „gewinnt einen Bauern“), ein einziger Zug mit Folge, eine Stellung mit zwei verlockenden Schlagzügen; der Satz nennt immer den gespielten Zug |
+| BE.10 | Einbau: Nach einem richtigen Zug in Taktik, Zugkarte, eigenen Fehlern und Blickschule die Begründung zeigen; der alte Satz aus `gain` für einen anderen Zug entfällt | Test mit dem Pflichtfall: Text nennt Tf5+, die gleich guten Züge und keinen Bauerngewinn |
