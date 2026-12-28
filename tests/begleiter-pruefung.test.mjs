@@ -88,7 +88,7 @@ test('Jede Drohung ist mit Tiefe 18 oder mehr belegt und auf dem Brett spielbar;
  assert.ok(n>=10,'zu wenige Drohungen: '+n)});
 
 // Großgeschriebene Wörter in gegnerplan und plaene: nur Figuren, Brettbegriffe, Satzanfänge und deutsche Züge, keine Personen
-const ERLAUBT=new Set(`Angreifer Aufbau Bauer Bauern Bauernkette Dame Damenflügel Decke Deckung Der Diagonale Die Druck Du Entwickle Feld
+const ERLAUBT=new Set(`Angreifer Aufbau Bauer Bauern Bauernhebel Bauernkette Bereite Dame Damenflügel Decke Deckung Der Diagonale Die Druck Du Entwickle Entwicklung Feld
  Figuren Fuß Greif Halte Kette König Linie Läufer Läuferpaar Mit Mitte Nach Nimm Nimmt Pyramide Raum Rochade Schlagen Schlägt Schwarz
  Sicherheit Spannung Spitze Springer Stelle Tausch Tempo Turm Türmen Weg Weicht Weiß Zeit Zentrum`.split(/\s+/).filter(Boolean));
 const ZUG=/^[KDTLS][a-h1-8]?x?[a-h][1-8]$/;

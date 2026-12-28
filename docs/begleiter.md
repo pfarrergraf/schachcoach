@@ -266,7 +266,7 @@ wenn: `b@f5` `Q@c2` `q@b6`
 wenn: `p@c4` `p@d5`
 
 - gegnerplan: Mit ...c4 legt Schwarz die Kette c4 und d5 fest und will am Damenflügel mit ...b5 Raum gewinnen.
-- plan (`plaene-london-c4`): Greif die Kette an: b3 trifft die Spitze c4, e4 trifft den Fuß d5.
+- plan (`plaene-london-c4`): Bereite die Bauernhebel sorgfältig vor: b3 greift c4 an, e4 greift d5 an.
 
 ### `damen-b3`
 
@@ -294,7 +294,7 @@ wenn: `q@b6` `P@c3` `n@h5` `B@g3`
 wenn: `q@b6` `P@c3`
 
 - gegnerplan: Die Dame b6 greift den Bauern b2 an, den kein Läufer mehr deckt.
-- plan (`london-c3-db6`): Decke b2 mit der Dame von b3 oder c2; zurück nach d1 darf sie nicht.
+- plan (`london-c3-db6`): Decke b2 mit der Dame von b3 oder c2 und halte den Bauern auch später gedeckt.
 
 ### `db6-sc6`
 
@@ -309,7 +309,7 @@ wenn: `q@b6` `!P@c3` `N@f3` `p@e6` `p@d5`
 
 - gegnerplan: Die Dame b6 greift den Bauern b2 an, den dein Läufer seit Lf4 nicht mehr deckt.
 - plan (`london-modern`): Du musst b2 nicht passiv decken: Nimmt die Dame dort, gewinnen deine Springer und dein Turm Zeit gegen sie.
-- plan (`london-b2`): Mit dxc5 schlägst du den Bauern, der die Dame stützt, und gewinnst Tempo gegen sie.
+- plan (`london-b2`): Mit dxc5 nimmst du den Bauern c5, bevor du deine Figuren gegen die Dame entwickelst.
 
 ### `db6-frueh`
 
@@ -372,7 +372,7 @@ wenn: `b@d6` `B@f4`
 wenn: `b@d6` `B@g3`
 
 - gegnerplan: Der Läufer d6 steht deinem Läufer g3 gegenüber, und Schwarz kann jederzeit auf g3 tauschen.
-- plan (`plaene-london-e5`): Stelle einen Springer nach e5 und stütze ihn mit f4.
+- plan (`plaene-london-e5`): Stelle erst nach der Entwicklung einen Springer nach e5 und stütze ihn dann mit f4.
 - plan (`london-main`): Mit e4 öffnest du die Mitte, sobald Läufer d3 und Springer d2 bereitstehen.
 
 ### `la6-f1`
@@ -415,14 +415,14 @@ wenn: `b@f5` `p@c5` `p@e7`
 wenn: `b@f5`
 
 - gegnerplan: Der Läufer f5 steht außerhalb der Bauernkette und fehlt Schwarz bei der Deckung von b7.
-- plan (`london-lf5`): Mit Db3 greifst du den Bauern b7 an, den der Läufer nicht mehr deckt.
+- plan (`london-lf5`): Nach c3 kann deine Dame über b3 den Bauern b7 angreifen, den der Läufer nicht mehr deckt.
 
 ### `lg4`
 
 wenn: `b@g4` `N@f3`
 
-- gegnerplan: Der Läufer g4 fesselt deinen Springer f3 an die Dame.
-- plan: Nach Sbd2 nimmst du einen Tausch auf f3 mit dem Springer zurück, und deine Bauern bleiben heil.
+- gegnerplan: Der Läufer g4 greift deinen Springer f3 an.
+- plan: Mit einem Springer auf d2 kannst du nach ...Lxf3 mit dem Springer zurücknehmen und deine Bauern heil halten.
 
 ### `lb7`
 
@@ -464,7 +464,7 @@ wenn: `n@c6` `n@f6` `p@c5` `!p@d5` `!p@d6` `!p@e6` `!N@f3`
 wenn: `n@c6` `p@c5`
 
 - gegnerplan: Mit ...c5 und ...Sc6 setzt Schwarz deinen Bauern d4 unter Druck, oft folgt ...Db6 gegen b2.
-- plan (`london-c3-db6`): Die Pyramide b2, c3, d4 hält das Zentrum, und mit c3 bist du auf ...Db6 vorbereitet.
+- plan (`london-c3-db6`): Mit c3 stützt du d4, gegen ...Db6 braucht der Bauer b2 eine eigene Deckung.
 - plan (`london-main`): Nach Sbd2 und Ld3 kommt ein Springer nach e5.
 
 ### `c5-frueh`
@@ -479,4 +479,4 @@ wenn: `p@c5` `!P@c3`
 wenn: `p@c5` `P@c3`
 
 - gegnerplan: Schwarz hält die Spannung zwischen c5 und d4 und entwickelt seine Figuren.
-- plan (`plaene-london-e5`): Mit Sf3, Sbd2 und Ld3 vollendest du den Aufbau, danach kommt ein Springer nach e5.
+- plan (`plaene-london-e5`): Entwickle deine Springer nach f3 und d2 sowie den Läufer nach d3, danach kommt ein Springer nach e5.
