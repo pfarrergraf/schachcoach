@@ -1,11 +1,11 @@
 {
   "lane": "be",
-  "ready": "08ae613",
-  "ready_base": "3abcc73",
+  "ready": "0b83462",
+  "ready_base": "b405a54",
   "done": false,
   "waits_on": [
-    "Spur wl: widerlegung.js auf main (BE.9)",
-    "Spur wl: WL.4 auf main (BE.10)"
+    "Spur wl: WL.4 auf main (BE.10)",
+    "Spur wl: WL.5 auf main (BE.11)"
   ],
   "wiring": [
     "blickschule.js (Integrator): Frage f4 nennt nur Schach oder Schlagen, werte(A,4) erwartet in 623 von 1652 Fehlerzügen eine ruhige Widerlegung; Satz anpassen oder Wertung beschränken (1 Zeile). Die App fragt bis dahin nach der stärksten Antwort.",
@@ -13,10 +13,10 @@
     "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen (1 Zeile: for(const g of Object.values(json('begleiter.json')…))add('coach',…)); app.js spricht sie dann, sobald sie zusätzlich in saetze.js BE stehen oder der Aufruf sie freigibt. Bis dahin stumm."
   ],
   "questions": [],
-  "next": "BE.9 sobald widerlegung.js auf main liegt (git ls-tree main --name-only | grep widerlegung): Taktik, Zugkarte, eigene Fehler, Sicher oder Falle und Kontrast zeigen nach falschem Zug die Folge Schritt für Schritt mit Satz je Zug (PLAN.md Abschnitt 15; Antwortdatei 13:10). BE.10 erst nach WL.4. Bis dahin nichts offen, das nicht blockiert ist.",
+  "next": "BE.10 sobald WL.4 auf main abgehakt ist (git show main:TASKS.md | grep 'WL.4'): nach einem richtigen Zug in Taktik, Zugkarte, eigenen Fehlern und Blickschule die Begründung zeigen (PLAN.md Abschnitt 15.1, Antwortdatei 28.12. 13:12). Danach BE.11 nach WL.5. BE.9 ist fertig (widerlegt/folgeZeig in app.js); bis dahin nichts offen, das nicht blockiert ist.",
   "round": {
-    "turns": 45,
-    "minutes": 45,
+    "turns": 40,
+    "minutes": 40,
     "account": "c3"
   }
 }
