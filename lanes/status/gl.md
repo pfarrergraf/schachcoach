@@ -2,7 +2,67 @@
 
 ## Nächster Schritt
 
-GL.4: Warum-Einträge des Piloten zuletzt prüfen. WA.4 ist im aktuellen TASKS.md abgehakt (28.12.2026 geprüft). Zuerst handoff/lanes/gl.json, im Status nur Nächster Schritt, Abschnitt GL und /mnt/c/ai/Schachcoach/handoff/answers/gl.md lesen. Danach jeden Warum-Eintrag gegen die Stellung halten und 20 Folgen aus nicht mit eigener Rechnung prüfen. Integratorhinweis gl-hinweis vom 28.12. 11:36 beachten: evans-main/Sc3 nennt h3, Lb2, Türme in die Mitte; Lektionsende nennt La3 gegen die Rochade und Türme d1/e1. Bei jedem Eintrag plan mit Fahrplan und Idee der Lektion vergleichen; Bedingungen für unterschiedliche Wege nennen. Notizen korrigieren, warum.json nur mit Werkzeug neu erzeugen. Genau diese eine Scheibe bearbeiten.
+Alle Punkte GL.1–GL.4 abgeschlossen. Runner: Commit-Auftrag übernehmen und außerhalb der Sandbox das volle Gate ausführen; Lektions- und Stimmhinweise im Beiblatt weiterreichen.
+
+## GL.4 – Warum-Pilot (28.12.2026)
+
+Abgeschlossen. WA.4 ist im aktuellen Plan abgehakt. Alle 59 Einträge (58 Stellungen) aus evans-main,
+london-main und caro-vorstoss-schwarz gegen das Brett gegengelesen: Bausteine, freie Gründe,
+alle Alternativtexte und Pläne einschließlich Idee und Fahrplan der jeweiligen Runde.
+57 Textfelder in 35 Einträgen korrigiert, ausschließlich in tools/warum-notizen.json;
+warum.json mit node tools/warum.mjs --ohne-engine neu erzeugt. Züge, Produktionswerte und Lektionen unverändert.
+
+Befunde und Behandlung:
+
+- Evans-Fahrplan: Nach Sc3 sperrt d6 die Diagonale La3–f8. Lb2 wirkt auf der langen Diagonale erst,
+  wenn Sc3 weggezogen ist. Beide Bedingungen stehen jetzt im Plan, dazu Türme d1/e1.
+  Nach der bereits erfolgten schwarzen Rochade führt der andere Rundenplan stattdessen Lb2/Te1 an.
+- Evans-Material und Entwicklung: Vor der Rochade fehlen zwei Bauern. Nach Sxc3 ist Lc1 noch
+  unentwickelt; „letzte Leichtfigur“ war falsch. Beides korrigiert.
+- Evans-Batterie: Db3 greift nicht durch den eigenen Läufer c4 auf f7. Batterie und direkter Angriff
+  sind in den freien Texten jetzt getrennt beschrieben. ...Le6 sperrt die Diagonale und greift Lc4 an,
+  statt f7 unmittelbar zu decken. Verweise auf ...Df6/e5 nennen die nötige gegnerische Antwort.
+- London: Se5 greift c6 an, nicht c5. Plan nach Sxc6 entsprechend korrigiert. Aus ...Sh5 folgt
+  kein ersatzloser Läuferverlust: Lg3/Sxg3/hxg3 tauscht Läufer gegen Springer und gibt die halboffene h-Linie.
+- London-Material: Das zusätzliche Lxh7+ vor Lxe7 gibt einen Läufer für einen Bauern; die Dame
+  wird auch ohne dieses Opfer gewonnen. Bei dxc5 statt Dxg4 kann ...Sxe3 einen Bauern holen.
+  Der Schlussplan berücksichtigt Dame gegen Läufer statt pauschal jedes Endspiel zu versprechen.
+- London-Matt: Voraussetzungen ...b6/...Lb7, ...Sxh7 und ...Te8 ausdrücklich genannt.
+  ...Te8 schafft f8 gegen Dxh7#; erst dann folgt Dxf7+ mit Matt in der Ecke.
+- Caro-Kann: d4 ist die Basis, nicht die Spitze der Kette. Nach ...cxd4 bleibt in der Hauptlinie
+  der weiße c2-Bauer: c-Linie halboffen. Nach cxd4 in der c3-Runde ist sie vollständig offen.
+  Entsprechend auch h- und f-Linien präzisiert.
+- Caro-Kann-Fahrplan: Auf e7 blockiert der Springer noch Lf8. Erst weiterziehen, dann ...Ld6/...Lb4
+  und Rochade. Nach dem angebotenen Damentausch räumt erst ...c5 das Feld c6 für den Springer.
+  Das Schach ...Da5+ gewinnt nicht automatisch ein Tempo; c3 ist ein nützlicher weißer Zug.
+- Weitere Übertreibungen entfernt: Schwarz muss nach Sf3 nicht zwingend e5 decken; der angegriffene
+  Läufer oder die Dame muss nicht zwangsläufig wegziehen; ein Tausch ist nicht in jeder Stellung gut;
+  ...Lb4+ ist nicht „ohne Ziel“; ...Lg4 erzwingt nicht ...Lxe2. Spielbare Alternativen bleiben spielbar.
+- Kein Lektionszug liegt in warum-wert.json mehr als 60 cp hinter dem besten. Keine zusätzliche Warnung.
+  Ausgangsfehler in Lektionsquellen bleiben wegen der Dateigrenzen unverändert und stehen unter wiring.
+
+Eigene Rechnung: tools/warum-gegenprobe.mjs startet vier native Stockfish-Prozesse mit je vier Fäden,
+Tiefe 20, ausdrücklich ohne warum-wert.json zu lesen. 20 Alternativen (7 Evans, 7 London, 6 Caro-Kann)
+jeweils nach dem anderen Zug und am Ende der gespeicherten Folge neu gerechnet: 40 Analysen.
+Belege und vollständige Gegenleseliste: handoff/lanes/gl-warum-pruefung.json.
+Maximale Wertabweichung entlang einer gespeicherten Folge: 32 cp. Abweichende eigene Hauptvarianten
+sind keine eindeutigen Widerlegungen: etwa ...Sxe7 statt ...Sxe3 nach Lxh7+ kostet nur etwa 15 cp
+in der Endstellungsprüfung; Da4 erhält einen anderen gleichwertigen schwarzen Hauptzug.
+Produktionsfolgen bleiben spielbar und wurden unverändert gelassen.
+Fünf neue Regressionstests prüfen die 20 Belege und die oben genannten konkreten Brettfehler.
+
+Gate (exakt vorgegebene Befehle, letzte Ausführung nach den Textkorrekturen):
+
+- node --test tests/*.test.mjs: 49/51 grün. Ausschließlich tests/syntax.test.mjs und tests/varianten.test.mjs
+  scheitern an spawnSync /usr/bin/node EPERM. Beide einzeln wiederholt; beim Varianten-Fixture
+  ausdrücklich r.error = EPERM, stdout leer. Keine fachliche Testabweichung.
+- node tools/check.mjs: Exit 0, 144 Lektionen, drei bestehende Gambit-Hinweise (damiano, fishing-pole, kg-trap).
+- Direkte neue Gegenprobe: fünf Tests grün. Warum-Erzeuger: 59/59 Einträge, keine Fehler.
+- Logs nur lokal unter /tmp/gl-gate-tests.log, /tmp/gl-gate-check.log und /tmp/gl-*-detail.log.
+
+Gemäß Sandbox-Ausnahme bereit; der Runner muss vor dem Merge das volle Gate ausführen.
+Keine neuen Abhängigkeiten, keine GPU, kein Netz, keine Vertonung, kein eigener Commit.
+
 
 ## GL.3 – Sprache (28.12.2026)
 

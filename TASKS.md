@@ -305,7 +305,7 @@ begründet stehen gelassen.
 - [x] GL.1 Blickschule: jede Folge nachspielen, jeden Satz gegen die Stellung halten, 20 Stellungen je Klasse mit eigener Rechnung nachprüfen
 - [x] GL.2 Begleiter: jeden Eintrag des Piloten prüfen, vor allem `gegnerplan` und `plaene`; 20 Drohungen mit eigener Rechnung
 - [x] GL.3 Sprache: du-Form, ein Gedanke je Satz, verständlich bei 1400, deutsche Notation in der Anzeige
-- [ ] GL.4 Warum-Einträge des Piloten (`warum.json`, Abschnitt WA, PLAN.md Abschnitt 14): jeden Eintrag gegen die Stellung halten, 20 Folgen aus `nicht` mit eigener Rechnung; zuletzt bearbeiten, wenn WA.4 abgehakt ist, sonst den Stand auf `main` prüfen und das im Status vermerken
+- [x] GL.4 Warum-Einträge des Piloten (`warum.json`, Abschnitt WA, PLAN.md Abschnitt 14): jeden Eintrag gegen die Stellung halten, 20 Folgen aus `nicht` mit eigener Rechnung; zuletzt bearbeiten, wenn WA.4 abgehakt ist, sonst den Stand auf `main` prüfen und das im Status vermerken
 
 ## BE – Einbau von Blickschule und Begleiter (startet nach TE und GL)
 

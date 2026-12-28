@@ -1,0 +1,1938 @@
+{
+  "v": 1,
+  "datum": "2026-12-28T10:48:00.846Z",
+  "eintraege": 59,
+  "methode": "Unabhängige Stockfish-Rechnung ohne warum-wert.json: nach dem anderen Zug und am Ende seiner gespeicherten Folge jeweils Tiefe 20, vier Prozesse mit je vier Fäden. cp jeweils aus Sicht des Gegners nach dem anderen Zug. Die eigene PV darf abweichen; Unterschiede werden im Status eingeordnet. Keine Produktionswerte.",
+  "proben": [
+    {
+      "id": "z|r1bqk1nr/pppp1ppp/2n5/4p3/1bB1P3/5N2/P1PP1PPP/RNBQK2R w KQkq -|c3",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "soll": "c3",
+      "m": "O-O",
+      "f": [
+        "Nf6",
+        "c3",
+        "Be7",
+        "d4"
+      ],
+      "start": "r1bqk1nr/pppp1ppp/2n5/4p3/1bB1P3/5N2/P1PP1PPP/RNBQ1RK1 b kq - 1 5",
+      "ende": "r1bqk2r/ppppbppp/2n2n2/4p3/2BPP3/2P2N2/P4PPP/RNBQ1RK1 b kq - 0 7",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": 69,
+        "f": [
+          "Nf6",
+          "c3",
+          "Be7",
+          "d4",
+          "exd4",
+          "e5",
+          "Ne4",
+          "cxd4",
+          "d5",
+          "exd6"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": 62,
+        "f": [
+          "exd4",
+          "cxd4",
+          "d5",
+          "exd5",
+          "Nxd5",
+          "Qb3",
+          "Be6",
+          "Nc3",
+          "Nxc3",
+          "Qxc3"
+        ]
+      }
+    },
+    {
+      "id": "z|r1bqk1nr/pppp1ppp/2n5/b3p3/2B1P3/2P2N2/P2P1PPP/RNBQK2R w KQkq -|d4",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "soll": "d4",
+      "m": "Qb3",
+      "f": [
+        "Qe7",
+        "d4",
+        "Nf6",
+        "Ba3"
+      ],
+      "start": "r1bqk1nr/pppp1ppp/2n5/b3p3/2B1P3/1QP2N2/P2P1PPP/RNB1K2R b KQkq - 2 6",
+      "ende": "r1b1k2r/ppppqppp/2n2n2/b3p3/2BPP3/BQP2N2/P4PPP/RN2K2R b KQkq - 2 8",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": 74,
+        "f": [
+          "Qe7",
+          "O-O",
+          "Nf6",
+          "d4",
+          "O-O",
+          "Re1",
+          "d6",
+          "Nbd2",
+          "Bb6",
+          "Ba3"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": 55,
+        "f": [
+          "d6",
+          "d5",
+          "Nd4",
+          "Qa4+",
+          "Bd7",
+          "Qxa5",
+          "Nc2+",
+          "Kd1",
+          "Nxa1",
+          "Nbd2"
+        ]
+      }
+    },
+    {
+      "id": "z|r1bqk1nr/pppp1ppp/2n5/b7/2B1P3/2p2N2/P4PPP/RNBQ1RK1 w kq -|Qb3",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "soll": "Qb3",
+      "m": "e5",
+      "f": [
+        "Nge7",
+        "Ng5",
+        "Nxe5",
+        "Nxf7"
+      ],
+      "start": "r1bqk1nr/pppp1ppp/2n5/b3P3/2B5/2p2N2/P4PPP/RNBQ1RK1 b kq - 0 8",
+      "ende": "r1bqk2r/ppppnNpp/8/b3n3/2B5/2p5/P4PPP/RNBQ1RK1 b kq - 0 10",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": 101,
+        "f": [
+          "Nge7",
+          "Ng5",
+          "Nxe5",
+          "Nxf7",
+          "Nxf7",
+          "Bxf7+",
+          "Kxf7",
+          "Qh5+",
+          "Kg8",
+          "Qxa5"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": 114,
+        "f": [
+          "Nxf7",
+          "Bxf7+",
+          "Kxf7",
+          "Qh5+",
+          "Kg8",
+          "Qxa5",
+          "d5",
+          "Qxc3",
+          "h6",
+          "Bb2"
+        ]
+      }
+    },
+    {
+      "id": "z|r1b1k1nr/pppp1ppp/2n3q1/b3P3/2B5/1Qp2N2/P4PPP/RNB2RK1 w kq -|Nxc3",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "soll": "Nxc3",
+      "m": "Ng5",
+      "f": [
+        "Nh6",
+        "Nxc3",
+        "b5",
+        "Nxb5"
+      ],
+      "start": "r1b1k1nr/pppp1ppp/2n3q1/b3P1N1/2B5/1Qp5/P4PPP/RNB2RK1 b kq - 2 10",
+      "ende": "r1b1k2r/p1pp1ppp/2n3qn/bN2P1N1/2B5/1Q6/P4PPP/R1B2RK1 b kq - 0 12",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": 80,
+        "f": [
+          "Nh6",
+          "Nxc3",
+          "b5",
+          "Nxb5",
+          "a6",
+          "Bd3",
+          "Qh5",
+          "Na3",
+          "Rb8",
+          "Qd5"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": 48,
+        "f": [
+          "a6",
+          "Bd3",
+          "Qh5",
+          "Na3",
+          "Rb8",
+          "Qc2",
+          "Ng4",
+          "Bf4",
+          "Ngxe5",
+          "Nc4"
+        ]
+      }
+    },
+    {
+      "id": "z|r1bqk1nr/pppp1ppp/2n5/8/1bBPP3/5N2/P4PPP/RNBQK2R w KQkq -|Nbd2",
+      "lektion": "evans-main",
+      "runde": "alt1",
+      "soll": "Nbd2",
+      "m": "Bd2",
+      "f": [
+        "Bxd2+",
+        "Qxd2",
+        "d6",
+        "O-O"
+      ],
+      "start": "r1bqk1nr/pppp1ppp/2n5/8/1bBPP3/5N2/P2B1PPP/RN1QK2R b KQkq - 2 8",
+      "ende": "r1bqk1nr/ppp2ppp/2np4/8/2BPP3/5N2/P2Q1PPP/RN3RK1 b kq - 1 10",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": 16,
+        "f": [
+          "Bxd2+",
+          "Qxd2",
+          "d6",
+          "Ng5",
+          "Nh6",
+          "Nc3",
+          "O-O",
+          "f4",
+          "Na5",
+          "Bd3"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": 18,
+        "f": [
+          "Nf6",
+          "Nc3",
+          "O-O",
+          "Rfe1",
+          "Bg4",
+          "Re3",
+          "Ne7",
+          "h3",
+          "Bxf3",
+          "Rxf3"
+        ]
+      }
+    },
+    {
+      "id": "z|r1bqk2r/ppppnppp/5n2/3P4/2B1P3/1Q3N2/P2b1PPP/R1B1K2R w KQkq -|Nxd2",
+      "lektion": "evans-main",
+      "runde": "alt1",
+      "soll": "Nxd2",
+      "m": "Bxd2",
+      "f": [
+        "Nxe4",
+        "d6",
+        "Nxd6",
+        "Bd3"
+      ],
+      "start": "r1bqk2r/ppppnppp/5n2/3P4/2B1P3/1Q3N2/P2B1PPP/R3K2R b KQkq - 0 11",
+      "ende": "r1bqk2r/ppppnppp/3n4/8/8/1Q1B1N2/P2B1PPP/R3K2R b KQkq - 1 13",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": 133,
+        "f": [
+          "Nxe4",
+          "Bb4",
+          "d6",
+          "O-O",
+          "O-O",
+          "Rfe1",
+          "Nc5",
+          "Bxc5",
+          "dxc5",
+          "Qe3"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": 144,
+        "f": [
+          "h6",
+          "O-O-O",
+          "O-O",
+          "g4",
+          "b5",
+          "g5",
+          "h5",
+          "g6",
+          "Bb7",
+          "gxf7+"
+        ]
+      }
+    },
+    {
+      "id": "z|r1bqk1nr/ppp2ppp/1bnp4/8/2BPP3/5N2/P4PPP/RNBQ1RK1 w kq -|Nc3",
+      "lektion": "evans-main",
+      "runde": "alt2",
+      "soll": "Nc3",
+      "m": "h3",
+      "f": [
+        "Na5",
+        "Bd3",
+        "Ne7",
+        "Nc3"
+      ],
+      "start": "r1bqk1nr/ppp2ppp/1bnp4/8/2BPP3/5N1P/P4PP1/RNBQ1RK1 b kq - 0 9",
+      "ende": "r1bqk2r/ppp1nppp/1b1p4/n7/3PP3/2NB1N1P/P4PP1/R1BQ1RK1 b kq - 4 11",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": -16,
+        "f": [
+          "Na5",
+          "Bd3",
+          "Ne7",
+          "Nc3",
+          "O-O",
+          "Rb1",
+          "Ng6",
+          "Ne2",
+          "Bd7",
+          "Bd2"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": -26,
+        "f": [
+          "O-O",
+          "Rb1",
+          "Ng6",
+          "Kh1",
+          "Bd7",
+          "Nd5",
+          "h6",
+          "Bc2",
+          "c5",
+          "Nh2"
+        ]
+      }
+    },
+    {
+      "id": "z|r1bqkb1r/pp3ppp/2n1pn2/2pp4/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -|Nbd2",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "soll": "Nbd2",
+      "m": "Bd3",
+      "f": [
+        "Nh5",
+        "Bg3",
+        "Nxg3",
+        "hxg3"
+      ],
+      "start": "r1bqkb1r/pp3ppp/2n1pn2/2pp4/3P1B2/2PBPN2/PP3PPP/RN1QK2R b KQkq - 2 6",
+      "ende": "r1bqkb1r/pp3ppp/2n1p3/2pp4/3P4/2PBPNP1/PP3PP1/RN1QK2R b KQkq - 0 8",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": 16,
+        "f": [
+          "Nh5",
+          "Bg3",
+          "Qb6",
+          "Qc2",
+          "Nxg3",
+          "hxg3",
+          "Bd7",
+          "Nbd2",
+          "Rc8",
+          "Qb1"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": 16,
+        "f": [
+          "Qb6",
+          "Qc2",
+          "Bd7",
+          "Nbd2",
+          "Rc8",
+          "Qb3",
+          "Qc7",
+          "Qd1",
+          "g6",
+          "Qe2"
+        ]
+      }
+    },
+    {
+      "id": "z|2r2rk1/pp1bqppp/2nbpn2/2ppN3/3P1P2/2PBP1B1/PP1N2PP/R2QK2R w KQ -|Bh4",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "soll": "Bh4",
+      "m": "O-O",
+      "f": [
+        "Qd8",
+        "Bh4",
+        "Be7",
+        "Rf3"
+      ],
+      "start": "2r2rk1/pp1bqppp/2nbpn2/2ppN3/3P1P2/2PBP1B1/PP1N2PP/R2Q1RK1 b - - 2 11",
+      "ende": "2rq1rk1/pp1bbppp/2n1pn2/2ppN3/3P1P1B/2PBPR2/PP1N2PP/R2Q2K1 b - - 6 13",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": -92,
+        "f": [
+          "Qd8",
+          "Bh4",
+          "Be7",
+          "Rf3",
+          "Nxe5",
+          "dxe5",
+          "Ne4",
+          "Bxe7",
+          "Qxe7",
+          "Bxe4"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": -92,
+        "f": [
+          "g6",
+          "Rh3",
+          "Kg7",
+          "g4",
+          "Be8",
+          "Qe1",
+          "h6",
+          "Qg3",
+          "Ng8",
+          "Bxe7"
+        ]
+      }
+    },
+    {
+      "id": "z|2rr2k1/pp1bqppp/2nbpn2/2ppN3/3P1P1B/2PBP3/PP1N2PP/R2QK2R w KQ -|Ng4",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "soll": "Ng4",
+      "m": "O-O",
+      "f": [
+        "cxd4",
+        "exd4",
+        "Qf8",
+        "Bxf6"
+      ],
+      "start": "2rr2k1/pp1bqppp/2nbpn2/2ppN3/3P1P1B/2PBP3/PP1N2PP/R2Q1RK1 b - - 4 12",
+      "ende": "2rr1qk1/pp1b1ppp/2nbpB2/3pN3/3P1P2/2PB4/PP1N2PP/R2Q1RK1 b - - 0 14",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": -452,
+        "f": [
+          "cxd4",
+          "exd4",
+          "Qf8",
+          "Bxf6",
+          "gxf6",
+          "Bxh7+",
+          "Kxh7",
+          "Qh5+",
+          "Qh6",
+          "Qxh6+"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": -464,
+        "f": [
+          "gxf6",
+          "Bxh7+",
+          "Kxh7",
+          "Qh5+",
+          "Qh6",
+          "Qxh6+",
+          "Kxh6",
+          "Nxf7+",
+          "Kg7",
+          "Nxd6"
+        ]
+      }
+    },
+    {
+      "id": "z|2rr2k1/pp1bqppp/2nbp3/2pp4/3P1PnB/2PBP3/PP1N2PP/R2QK2R w KQ -|Bxe7",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "soll": "Bxe7",
+      "m": "Bxh7+",
+      "f": [
+        "Kxh7",
+        "Bxe7",
+        "Nxe3",
+        "Qh5+"
+      ],
+      "start": "2rr2k1/pp1bqppB/2nbp3/2pp4/3P1PnB/2P1P3/PP1N2PP/R2QK2R b KQ - 0 13",
+      "ende": "2rr4/pp1bBppk/2nbp3/2pp3Q/3P1P2/2P1n3/PP1N2PP/R3K2R b KQ - 1 15",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": -530,
+        "f": [
+          "Kxh7",
+          "Bxe7",
+          "Nxe7",
+          "Qxg4",
+          "Kg8",
+          "Qf3",
+          "Bb5",
+          "h4",
+          "Nf5",
+          "Nb3"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": -515,
+        "f": [
+          "Kg8",
+          "Bxd6",
+          "cxd4",
+          "Kf2",
+          "f6",
+          "cxd4",
+          "Nf5",
+          "Ba3",
+          "Ncxd4",
+          "Rac1"
+        ]
+      }
+    },
+    {
+      "id": "z|r1b2rk1/p2nq1pp/2pbp3/2pp1p2/3P4/2PBPNB1/PP3PPP/R2QK2R w KQ -|O-O",
+      "lektion": "london-main",
+      "runde": "alt1",
+      "soll": "O-O",
+      "m": "Qa4",
+      "f": [
+        "cxd4",
+        "exd4",
+        "Rb8",
+        "Bxd6"
+      ],
+      "start": "r1b2rk1/p2nq1pp/2pbp3/2pp1p2/Q2P4/2PBPNB1/PP3PPP/R3K2R b KQ - 1 12",
+      "ende": "1rb2rk1/p2nq1pp/2pBp3/3p1p2/Q2P4/2PB1N2/PP3PPP/R3K2R b KQ - 0 14",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": -48,
+        "f": [
+          "c4",
+          "Be2",
+          "c5",
+          "O-O",
+          "a5",
+          "b3",
+          "cxd4",
+          "cxd4",
+          "Ba6",
+          "Bh4"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": -48,
+        "f": [
+          "Qxd6",
+          "O-O",
+          "c5",
+          "Rfb1",
+          "c4",
+          "Bf1",
+          "Nf6",
+          "b3",
+          "Qa6",
+          "Qxa6"
+        ]
+      }
+    },
+    {
+      "id": "z|r2q1rk1/pb3ppn/1pn1p3/2ppN3/3P4/2P1P1P1/PP1N1PP1/R2QK2R w KQ -|Qh5",
+      "lektion": "london-main",
+      "runde": "alt2",
+      "soll": "Qh5",
+      "m": "Nxc6",
+      "f": [
+        "Bxc6",
+        "Qh5",
+        "f6",
+        "Qxh7+"
+      ],
+      "start": "r2q1rk1/pb3ppn/1pN1p3/2pp4/3P4/2P1P1P1/PP1N1PP1/R2QK2R b KQ - 0 12",
+      "ende": "r2q1rk1/p5pQ/1pb1pp2/2pp4/3P4/2P1P1P1/PP1N1PP1/R3K2R b KQ - 0 14",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": -183,
+        "f": [
+          "Bxc6",
+          "Qh5",
+          "f6",
+          "Qxh7+",
+          "Kf7",
+          "Rh6",
+          "Rg8",
+          "O-O-O",
+          "cxd4",
+          "exd4"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": -175,
+        "f": [
+          "Kf7",
+          "Qh5+",
+          "Ke7",
+          "O-O-O",
+          "Qe8",
+          "Qg4",
+          "cxd4",
+          "exd4",
+          "Qf7",
+          "Rh7"
+        ]
+      }
+    },
+    {
+      "id": "z|r2qr1k1/pb3ppn/1pn1p3/2ppN2Q/3P4/2P1P1P1/PP1N1PP1/R3K2R w KQ -|Qxf7+",
+      "lektion": "london-main",
+      "runde": "alt2",
+      "soll": "Qxf7+",
+      "m": "Qxh7+",
+      "f": [
+        "Kf8",
+        "Ndf3",
+        "Nxe5",
+        "Nxe5"
+      ],
+      "start": "r2qr1k1/pb3ppQ/1pn1p3/2ppN3/3P4/2P1P1P1/PP1N1PP1/R3K2R b KQ - 0 13",
+      "ende": "r2qrk2/pb3ppQ/1p2p3/2ppN3/3P4/2P1P1P1/PP3PP1/R3K2R b KQ - 0 15",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": -795,
+        "f": [
+          "Kf8",
+          "Ndf3",
+          "Rc8",
+          "Qh8+",
+          "Ke7",
+          "Qxg7",
+          "Rf8",
+          "Ng6+",
+          "Kd6",
+          "Nxf8"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": -776,
+        "f": [
+          "cxd4",
+          "exd4",
+          "Rc8",
+          "Qh8+",
+          "Ke7",
+          "Qxg7",
+          "Rf8",
+          "Rh7",
+          "Qe8",
+          "Qg5+"
+        ]
+      }
+    },
+    {
+      "id": "z|rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -|c6",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "soll": "c6",
+      "m": "d5",
+      "f": [
+        "exd5",
+        "Nf6",
+        "d4",
+        "Qxd5"
+      ],
+      "start": "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2",
+      "ende": "rnb1kb1r/ppp1pppp/5n2/3q4/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 0 4",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": 62,
+        "f": [
+          "exd5",
+          "Nf6",
+          "d4",
+          "Nxd5",
+          "c4",
+          "Nf6",
+          "Nf3",
+          "c5",
+          "Nc3",
+          "cxd4"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": 61,
+        "f": [
+          "Nc3",
+          "Qd6",
+          "Nf3",
+          "c6",
+          "Ne5",
+          "g6",
+          "Bf4",
+          "Nh5",
+          "Be3",
+          "Bg7"
+        ]
+      }
+    },
+    {
+      "id": "z|rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQK2R b KQkq -|c5",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "soll": "c5",
+      "m": "Bb4+",
+      "f": [
+        "Nbd2",
+        "Ba5",
+        "O-O",
+        "Nd7"
+      ],
+      "start": "rn1qk1nr/pp3ppp/2p1p3/3pPb2/1b1P4/5N2/PPP1BPPP/RNBQK2R w KQkq - 2 6",
+      "ende": "r2qk1nr/pp1n1ppp/2p1p3/b2pPb2/3P4/5N2/PPPNBPPP/R1BQ1RK1 w kq - 6 8",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": 63,
+        "f": [
+          "Nbd2",
+          "Ba5",
+          "O-O",
+          "Nd7",
+          "c3",
+          "Bc7",
+          "Re1",
+          "h6",
+          "Nf1",
+          "Bh7"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": 67,
+        "f": [
+          "c3",
+          "Bc7",
+          "Re1",
+          "h6",
+          "Nf1",
+          "Bg6",
+          "Ng3",
+          "c5",
+          "Bb5",
+          "cxd4"
+        ]
+      }
+    },
+    {
+      "id": "z|rn1qkbnr/pp3ppp/4p3/2ppPb2/3P4/4BN2/PPP1BPPP/RN1QK2R b KQkq -|cxd4",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "soll": "cxd4",
+      "m": "Nd7",
+      "f": [
+        "O-O",
+        "Ne7",
+        "c4",
+        "dxc4"
+      ],
+      "start": "r2qkbnr/pp1n1ppp/4p3/2ppPb2/3P4/4BN2/PPP1BPPP/RN1QK2R w KQkq - 2 7",
+      "ende": "r2qkb1r/pp1nnppp/4p3/2p1Pb2/2pP4/4BN2/PP2BPPP/RN1Q1RK1 w kq - 0 9",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": 42,
+        "f": [
+          "O-O",
+          "Ne7",
+          "c4",
+          "dxc4",
+          "Na3",
+          "c3",
+          "Nb5",
+          "Nd5",
+          "Nxc3",
+          "Nxe3"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": 46,
+        "f": [
+          "Nc3",
+          "Nc6",
+          "Bxc4",
+          "Be7",
+          "d5",
+          "exd5",
+          "Nxd5",
+          "O-O",
+          "Nxe7+",
+          "Qxe7"
+        ]
+      }
+    },
+    {
+      "id": "z|rn1qkbnr/pp3ppp/4p3/3pPb2/3N4/4B3/PPP1BPPP/RN1QK2R b KQkq -|Ne7",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "soll": "Ne7",
+      "m": "Nc6",
+      "f": [
+        "Nxf5",
+        "exf5",
+        "f4",
+        "g5"
+      ],
+      "start": "r2qkbnr/pp3ppp/2n1p3/3pPb2/3N4/4B3/PPP1BPPP/RN1QK2R w KQkq - 1 8",
+      "ende": "r2qkbnr/pp3p1p/2n5/3pPpp1/5P2/4B3/PPP1B1PP/RN1QK2R w KQkq - 0 10",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": 87,
+        "f": [
+          "Nxf5",
+          "exf5",
+          "f4",
+          "g5",
+          "fxg5",
+          "d4",
+          "Bd2",
+          "h6",
+          "Na3",
+          "hxg5"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": 82,
+        "f": [
+          "fxg5",
+          "d4",
+          "Bc1",
+          "h6",
+          "Qd3",
+          "hxg5",
+          "Qxf5",
+          "Nge7",
+          "Qf2",
+          "Ng6"
+        ]
+      }
+    },
+    {
+      "id": "z|rn1qkbnr/pp2pppp/2p5/3pPb2/3P3P/8/PPP2PP1/RNBQKBNR b KQkq -|h5",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt2",
+      "soll": "h5",
+      "m": "e6",
+      "f": [
+        "g4",
+        "Be4",
+        "f3",
+        "Bxc2"
+      ],
+      "start": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P3P/8/PPP2PP1/RNBQKBNR w KQkq - 0 5",
+      "ende": "rn1qkbnr/pp3ppp/2p1p3/3pP3/3P2PP/5P2/PPb5/RNBQKBNR w KQkq - 0 7",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": 482,
+        "f": [
+          "g4",
+          "Be4",
+          "f3",
+          "Bxc2",
+          "Qxc2",
+          "h5",
+          "Nc3",
+          "hxg4",
+          "Bg5",
+          "Be7"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": 475,
+        "f": [
+          "Qxc2",
+          "h5",
+          "Nc3",
+          "c5",
+          "Bg5",
+          "Be7",
+          "Nb5",
+          "Nd7",
+          "gxh5",
+          "Kf8"
+        ]
+      }
+    },
+    {
+      "id": "z|r2qkbnr/pp3ppp/2n1p3/2ppPb2/3P4/2P2N2/PP2BPPP/RNBQ1RK1 b kq -|cxd4",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt3",
+      "soll": "cxd4",
+      "m": "Bg4",
+      "f": [
+        "Nbd2",
+        "cxd4",
+        "cxd4",
+        "Bh5"
+      ],
+      "start": "r2qkbnr/pp3ppp/2n1p3/2ppP3/3P2b1/2P2N2/PP2BPPP/RNBQ1RK1 w kq - 3 8",
+      "ende": "r2qkbnr/pp3ppp/2n1p3/3pP2b/3P4/5N2/PP1NBPPP/R1BQ1RK1 w kq - 1 10",
+      "rechnung": {
+        "tiefe": 20,
+        "cp": 28,
+        "f": [
+          "Nbd2",
+          "cxd4",
+          "cxd4",
+          "Bh5",
+          "h3",
+          "a5",
+          "Nb1",
+          "Bxf3",
+          "Bxf3",
+          "Nge7"
+        ]
+      },
+      "endrechnung": {
+        "tiefe": 20,
+        "cp": 27,
+        "f": [
+          "h3",
+          "a5",
+          "Bb5",
+          "Qb6",
+          "a4",
+          "Bb4",
+          "Nb3",
+          "Ne7",
+          "g4",
+          "Bg6"
+        ]
+      }
+    }
+  ],
+  "gegenlesen": [
+    {
+      "id": "z|rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -|e4",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "zug": "e4",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -|Nf3",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "zug": "Nf3",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq -|Bc4",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "zug": "Bc4",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq -|b4",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "zug": "b4",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bqk1nr/pppp1ppp/2n5/4p3/1bB1P3/5N2/P1PP1PPP/RNBQK2R w KQkq -|c3",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "zug": "c3",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bqk1nr/pppp1ppp/2n5/b3p3/2B1P3/2P2N2/P2P1PPP/RNBQK2R w KQkq -|d4",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "zug": "d4",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bqk1nr/pppp1ppp/2n5/b7/2BpP3/2P2N2/P4PPP/RNBQK2R w KQkq -|O-O",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "zug": "O-O",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bqk1nr/pppp1ppp/2n5/b7/2B1P3/2p2N2/P4PPP/RNBQ1RK1 w kq -|Qb3",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "zug": "Qb3",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1b1k1nr/pppp1ppp/2n2q2/b7/2B1P3/1Qp2N2/P4PPP/RNB2RK1 w kq -|e5",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "zug": "e5",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1b1k1nr/pppp1ppp/2n3q1/b3P3/2B5/1Qp2N2/P4PPP/RNB2RK1 w kq -|Nxc3",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "zug": "Nxc3",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/2P2N2/P2P1PPP/RNBQK2R w KQkq -|d4",
+      "lektion": "evans-main",
+      "runde": "alt1",
+      "zug": "d4",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bqk1nr/pppp1ppp/2n5/2b5/2BpP3/2P2N2/P4PPP/RNBQK2R w KQkq -|cxd4",
+      "lektion": "evans-main",
+      "runde": "alt1",
+      "zug": "cxd4",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bqk1nr/pppp1ppp/2n5/8/1bBPP3/5N2/P4PPP/RNBQK2R w KQkq -|Nbd2",
+      "lektion": "evans-main",
+      "runde": "alt1",
+      "zug": "Nbd2",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bqk2r/pppp1ppp/2n2n2/8/1bBPP3/5N2/P2N1PPP/R1BQK2R w KQkq -|d5",
+      "lektion": "evans-main",
+      "runde": "alt1",
+      "zug": "d5",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bqk2r/ppppnppp/5n2/3P4/1bB1P3/5N2/P2N1PPP/R1BQK2R w KQkq -|Qb3",
+      "lektion": "evans-main",
+      "runde": "alt1",
+      "zug": "Qb3",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bqk2r/ppppnppp/5n2/3P4/2B1P3/1Q3N2/P2b1PPP/R1B1K2R w KQkq -|Nxd2",
+      "lektion": "evans-main",
+      "runde": "alt1",
+      "zug": "Nxd2",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bq1rk1/ppppnppp/5n2/3P4/2B1P3/1Q6/P2N1PPP/R1B1K2R w KQ -|O-O",
+      "lektion": "evans-main",
+      "runde": "alt1",
+      "zug": "O-O",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bqk1nr/ppp2ppp/2np4/b7/2BpP3/2P2N2/P4PPP/RNBQ1RK1 w kq -|cxd4",
+      "lektion": "evans-main",
+      "runde": "alt2",
+      "zug": "cxd4",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bqk1nr/ppp2ppp/1bnp4/8/2BPP3/5N2/P4PPP/RNBQ1RK1 w kq -|Nc3",
+      "lektion": "evans-main",
+      "runde": "alt2",
+      "zug": "Nc3",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -|d4",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "d4",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -|Bf4",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "Bf4",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq -|e3",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "e3",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq -|Nf3",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "Nf3",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rnbqkb1r/pp3ppp/4pn2/2pp4/3P1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq -|c3",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "c3",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bqkb1r/pp3ppp/2n1pn2/2pp4/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -|Nbd2",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "Nbd2",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bqk2r/pp3ppp/2nbpn2/2pp4/3P1B2/2P1PN2/PP1N1PPP/R2QKB1R w KQkq -|Bg3",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "Bg3",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bq1rk1/pp3ppp/2nbpn2/2pp4/3P4/2P1PNB1/PP1N1PPP/R2QKB1R w KQ -|Bd3",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "Bd3",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1b2rk1/pp2qppp/2nbpn2/2pp4/3P4/2PBPNB1/PP1N1PPP/R2QK2R w KQ -|Ne5",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "Ne5",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r4rk1/pp1bqppp/2nbpn2/2ppN3/3P4/2PBP1B1/PP1N1PPP/R2QK2R w KQ -|f4",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "f4",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|2r2rk1/pp1bqppp/2nbpn2/2ppN3/3P1P2/2PBP1B1/PP1N2PP/R2QK2R w KQ -|Bh4",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "Bh4",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|2rr2k1/pp1bqppp/2nbpn2/2ppN3/3P1P1B/2PBP3/PP1N2PP/R2QK2R w KQ -|Ng4",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "Ng4",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|2rr2k1/pp1bqppp/2nbp3/2pp4/3P1PnB/2PBP3/PP1N2PP/R2QK2R w KQ -|Bxe7",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "Bxe7",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|2rr2k1/pp1bnppp/3bp3/2pp4/3P1Pn1/2PBP3/PP1N2PP/R2QK2R w KQ -|Qxg4",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "Qxg4",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1b2rk1/pp1nqppp/2nbp3/2ppN3/3P4/2PBP1B1/PP1N1PPP/R2QK2R w KQ -|Ndf3",
+      "lektion": "london-main",
+      "runde": "alt1",
+      "zug": "Ndf3",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1b2rk1/pp1nq1pp/2nbp3/2ppNp2/3P4/2PBPNB1/PP3PPP/R2QK2R w KQ -|Nxc6",
+      "lektion": "london-main",
+      "runde": "alt1",
+      "zug": "Nxc6",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1b2rk1/p2nq1pp/2pbp3/2pp1p2/3P4/2PBPNB1/PP3PPP/R2QK2R w KQ -|O-O",
+      "lektion": "london-main",
+      "runde": "alt1",
+      "zug": "O-O",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bq1rk1/pp3ppp/2n1pn2/2pp4/3P4/2PBPNb1/PP1N1PPP/R2QK2R w KQ -|hxg3",
+      "lektion": "london-main",
+      "runde": "alt2",
+      "zug": "hxg3",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r1bq1rk1/p4ppp/1pn1pn2/2pp4/3P4/2PBPNP1/PP1N1PP1/R2QK2R w KQ -|Ne5",
+      "lektion": "london-main",
+      "runde": "alt2",
+      "zug": "Ne5",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r2q1rk1/pb3ppp/1pn1pn2/2ppN3/3P4/2PBP1P1/PP1N1PP1/R2QK2R w KQ -|Bxh7+",
+      "lektion": "london-main",
+      "runde": "alt2",
+      "zug": "Bxh7+",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r2q1rk1/pb3ppn/1pn1p3/2ppN3/3P4/2P1P1P1/PP1N1PP1/R2QK2R w KQ -|Qh5",
+      "lektion": "london-main",
+      "runde": "alt2",
+      "zug": "Qh5",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r2qr1k1/pb3ppn/1pn1p3/2ppN2Q/3P4/2P1P1P1/PP1N1PP1/R3K2R w KQ -|Qxf7+",
+      "lektion": "london-main",
+      "runde": "alt2",
+      "zug": "Qxf7+",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r2qr2k/pb3Qpn/1pn1p3/2ppN3/3P4/2P1P1P1/PP1N1PP1/R3K2R w KQ -|Ng6#",
+      "lektion": "london-main",
+      "runde": "alt2",
+      "zug": "Ng6#",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -|c6",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "zug": "c6",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rnbqkbnr/pp1ppppp/2p5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq -|d5",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "zug": "d5",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rnbqkbnr/pp2pppp/2p5/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq -|Bf5",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "zug": "Bf5",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq -|e6",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "zug": "e6",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQK2R b KQkq -|c5",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "zug": "c5",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp3ppp/4p3/2ppPb2/3P4/4BN2/PPP1BPPP/RN1QK2R b KQkq -|cxd4",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "zug": "cxd4",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp3ppp/4p3/3pPb2/3N4/4B3/PPP1BPPP/RN1QK2R b KQkq -|Ne7",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "zug": "Ne7",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rn1qkb1r/pp2nppp/4p3/3pPb2/3N4/4B3/PPP1BPPP/RN1Q1RK1 b kq -|Nbc6",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "zug": "Nbc6",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/3B1N2/PPP2PPP/RNBQK2R b KQkq -|Bxd3",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt1",
+      "zug": "Bxd3",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp3ppp/2p1p3/3pP3/3P4/3Q1N2/PPP2PPP/RNB1K2R b KQkq -|Qa5+",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt1",
+      "zug": "Qa5+",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rn2kbnr/pp3ppp/2p1p3/q2pP3/3P4/2PQ1N2/PP3PPP/RNB1K2R b KQkq -|Qa6",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt1",
+      "zug": "Qa6",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp2pppp/2p5/3pPb2/3P3P/8/PPP2PP1/RNBQKBNR b KQkq -|h5",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt2",
+      "zug": "h5",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp2ppp1/2p5/3pPb1p/2PP3P/8/PP3PP1/RNBQKBNR b KQkq -|e6",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt2",
+      "zug": "e6",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp3pp1/2p1p3/3pPb1p/2PP3P/2N5/PP3PP1/R1BQKBNR b KQkq -|Be7",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt2",
+      "zug": "Be7",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp3ppp/4p3/2ppPb2/3P4/2P2N2/PP2BPPP/RNBQK2R b KQkq -|Nc6",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt3",
+      "zug": "Nc6",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r2qkbnr/pp3ppp/2n1p3/2ppPb2/3P4/2P2N2/PP2BPPP/RNBQ1RK1 b kq -|cxd4",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt3",
+      "zug": "cxd4",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    },
+    {
+      "id": "z|r2qkbnr/pp3ppp/2n1p3/3pPb2/3P4/5N2/PP2BPPP/RNBQ1RK1 b kq -|Nge7",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt3",
+      "zug": "Nge7",
+      "geprueft": [
+        "Bausteine am Brett",
+        "warum und alle nicht-Sätze",
+        "plan gegen Idee und Fahrplan der Runde"
+      ]
+    }
+  ],
+  "korrekturen": [
+    {
+      "id": "z|rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -|Nf3",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "zug": "Nf3",
+      "felder": [
+        "w"
+      ]
+    },
+    {
+      "id": "z|r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq -|b4",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "zug": "b4",
+      "felder": [
+        "n.O-O"
+      ]
+    },
+    {
+      "id": "z|r1bqk1nr/pppp1ppp/2n5/4p3/1bB1P3/5N2/P1PP1PPP/RNBQK2R w KQkq -|c3",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "zug": "c3",
+      "felder": [
+        "w",
+        "n.O-O"
+      ]
+    },
+    {
+      "id": "z|r1bqk1nr/pppp1ppp/2n5/b7/2BpP3/2P2N2/P4PPP/RNBQK2R w KQkq -|O-O",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "zug": "O-O",
+      "felder": [
+        "w",
+        "p",
+        "n.Qb3"
+      ]
+    },
+    {
+      "id": "z|r1bqk1nr/pppp1ppp/2n5/b7/2B1P3/2p2N2/P4PPP/RNBQ1RK1 w kq -|Qb3",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "zug": "Qb3",
+      "felder": [
+        "w",
+        "p"
+      ]
+    },
+    {
+      "id": "z|r1b1k1nr/pppp1ppp/2n2q2/b7/2B1P3/1Qp2N2/P4PPP/RNB2RK1 w kq -|e5",
+      "lektion": "evans-main",
+      "runde": "haupt",
+      "zug": "e5",
+      "felder": [
+        "w",
+        "p"
+      ]
+    },
+    {
+      "id": "z|r1bqk2r/ppppnppp/5n2/3P4/1bB1P3/5N2/P2N1PPP/R1BQK2R w KQkq -|Qb3",
+      "lektion": "evans-main",
+      "runde": "alt1",
+      "zug": "Qb3",
+      "felder": [
+        "w"
+      ]
+    },
+    {
+      "id": "z|r1bq1rk1/ppppnppp/5n2/3P4/2B1P3/1Q6/P2N1PPP/R1B1K2R w KQ -|O-O",
+      "lektion": "evans-main",
+      "runde": "alt1",
+      "zug": "O-O",
+      "felder": [
+        "p",
+        "n.Bb2"
+      ]
+    },
+    {
+      "id": "z|r1bqk1nr/ppp2ppp/2np4/b7/2BpP3/2P2N2/P4PPP/RNBQ1RK1 w kq -|cxd4",
+      "lektion": "evans-main",
+      "runde": "alt2",
+      "zug": "cxd4",
+      "felder": [
+        "n.Qb3"
+      ]
+    },
+    {
+      "id": "z|r1bqk1nr/ppp2ppp/1bnp4/8/2BPP3/5N2/P4PPP/RNBQ1RK1 w kq -|Nc3",
+      "lektion": "evans-main",
+      "runde": "alt2",
+      "zug": "Nc3",
+      "felder": [
+        "p"
+      ]
+    },
+    {
+      "id": "z|rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -|Bf4",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "Bf4",
+      "felder": [
+        "n.c4"
+      ]
+    },
+    {
+      "id": "z|r1bqkb1r/pp3ppp/2n1pn2/2pp4/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -|Nbd2",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "Nbd2",
+      "felder": [
+        "p",
+        "n.Bd3"
+      ]
+    },
+    {
+      "id": "z|r1bqk2r/pp3ppp/2nbpn2/2pp4/3P1B2/2P1PN2/PP1N1PPP/R2QKB1R w KQkq -|Bg3",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "Bg3",
+      "felder": [
+        "w"
+      ]
+    },
+    {
+      "id": "z|r4rk1/pp1bqppp/2nbpn2/2ppN3/3P4/2PBP1B1/PP1N1PPP/R2QK2R w KQ -|f4",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "f4",
+      "felder": [
+        "w"
+      ]
+    },
+    {
+      "id": "z|2rr2k1/pp1bqppp/2nbp3/2pp4/3P1PnB/2PBP3/PP1N2PP/R2QK2R w KQ -|Bxe7",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "Bxe7",
+      "felder": [
+        "n.Bxh7+"
+      ]
+    },
+    {
+      "id": "z|2rr2k1/pp1bnppp/3bp3/2pp4/3P1Pn1/2PBP3/PP1N2PP/R2QK2R w KQ -|Qxg4",
+      "lektion": "london-main",
+      "runde": "haupt",
+      "zug": "Qxg4",
+      "felder": [
+        "p",
+        "n.dxc5"
+      ]
+    },
+    {
+      "id": "z|r1b2rk1/pp1nq1pp/2nbp3/2ppNp2/3P4/2PBPNB1/PP3PPP/R2QK2R w KQ -|Nxc6",
+      "lektion": "london-main",
+      "runde": "alt1",
+      "zug": "Nxc6",
+      "felder": [
+        "w",
+        "p"
+      ]
+    },
+    {
+      "id": "z|r1bq1rk1/pp3ppp/2n1pn2/2pp4/3P4/2PBPNb1/PP1N1PPP/R2QK2R w KQ -|hxg3",
+      "lektion": "london-main",
+      "runde": "alt2",
+      "zug": "hxg3",
+      "felder": [
+        "w",
+        "p"
+      ]
+    },
+    {
+      "id": "z|r1bq1rk1/p4ppp/1pn1pn2/2pp4/3P4/2PBPNP1/PP1N1PP1/R2QK2R w KQ -|Ne5",
+      "lektion": "london-main",
+      "runde": "alt2",
+      "zug": "Ne5",
+      "felder": [
+        "p"
+      ]
+    },
+    {
+      "id": "z|r2q1rk1/pb3ppp/1pn1pn2/2ppN3/3P4/2PBP1P1/PP1N1PP1/R2QK2R w KQ -|Bxh7+",
+      "lektion": "london-main",
+      "runde": "alt2",
+      "zug": "Bxh7+",
+      "felder": [
+        "p",
+        "n.g4"
+      ]
+    },
+    {
+      "id": "z|r2q1rk1/pb3ppn/1pn1p3/2ppN3/3P4/2P1P1P1/PP1N1PP1/R2QK2R w KQ -|Qh5",
+      "lektion": "london-main",
+      "runde": "alt2",
+      "zug": "Qh5",
+      "felder": [
+        "p"
+      ]
+    },
+    {
+      "id": "z|rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -|c6",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "zug": "c6",
+      "felder": [
+        "w",
+        "n.d5"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/5N2/PPP2PPP/RNBQKB1R b KQkq -|e6",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "zug": "e6",
+      "felder": [
+        "p"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/5N2/PPP1BPPP/RNBQK2R b KQkq -|c5",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "zug": "c5",
+      "felder": [
+        "p",
+        "n.Bb4+"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp3ppp/4p3/2ppPb2/3P4/4BN2/PPP1BPPP/RN1QK2R b KQkq -|cxd4",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "zug": "cxd4",
+      "felder": [
+        "w",
+        "n.Nd7"
+      ]
+    },
+    {
+      "id": "z|rn1qkb1r/pp2nppp/4p3/3pPb2/3N4/4B3/PPP1BPPP/RN1Q1RK1 b kq -|Nbc6",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "haupt",
+      "zug": "Nbc6",
+      "felder": [
+        "w",
+        "p"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P4/3B1N2/PPP2PPP/RNBQK2R b KQkq -|Bxd3",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt1",
+      "zug": "Bxd3",
+      "felder": [
+        "w",
+        "p",
+        "n.Bg6",
+        "n.Ne7"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp3ppp/2p1p3/3pP3/3P4/3Q1N2/PPP2PPP/RNB1K2R b KQkq -|Qa5+",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt1",
+      "zug": "Qa5+",
+      "felder": [
+        "w"
+      ]
+    },
+    {
+      "id": "z|rn2kbnr/pp3ppp/2p1p3/q2pP3/3P4/2PQ1N2/PP3PPP/RNB1K2R b KQkq -|Qa6",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt1",
+      "zug": "Qa6",
+      "felder": [
+        "p",
+        "n.Qb5"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp2pppp/2p5/3pPb2/3P3P/8/PPP2PP1/RNBQKBNR b KQkq -|h5",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt2",
+      "zug": "h5",
+      "felder": [
+        "w"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp2ppp1/2p5/3pPb1p/2PP3P/8/PP3PP1/RNBQKBNR b KQkq -|e6",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt2",
+      "zug": "e6",
+      "felder": [
+        "n.dxc4"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp3pp1/2p1p3/3pPb1p/2PP3P/2N5/PP3PP1/R1BQKBNR b KQkq -|Be7",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt2",
+      "zug": "Be7",
+      "felder": [
+        "p"
+      ]
+    },
+    {
+      "id": "z|rn1qkbnr/pp3ppp/4p3/2ppPb2/3P4/2P2N2/PP2BPPP/RNBQK2R b KQkq -|Nc6",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt3",
+      "zug": "Nc6",
+      "felder": [
+        "p"
+      ]
+    },
+    {
+      "id": "z|r2qkbnr/pp3ppp/2n1p3/2ppPb2/3P4/2P2N2/PP2BPPP/RNBQ1RK1 b kq -|cxd4",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt3",
+      "zug": "cxd4",
+      "felder": [
+        "w",
+        "n.Bg4"
+      ]
+    },
+    {
+      "id": "z|r2qkbnr/pp3ppp/2n1p3/3pPb2/3P4/5N2/PP2BPPP/RNBQ1RK1 b kq -|Nge7",
+      "lektion": "caro-vorstoss-schwarz",
+      "runde": "alt3",
+      "zug": "Nge7",
+      "felder": [
+        "w",
+        "p",
+        "n.Bg4"
+      ]
+    }
+  ]
+}
