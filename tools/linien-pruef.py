@@ -10,7 +10,7 @@ Aufruf (WSL2, aus dem Repo-Wurzelordner):
 
 Rechnen ist fortsetzbar: Jede fertige Stellung landet im Zwischenstand (Vorgabe ~/.local/share/schachcoach/linien-pruef.json,
 anders per LINIEN_PRUEF). Abbrechen und neu starten verliert höchstens die letzten zehn Stellungen. Eine Sperrdatei
-(<Zwischenstand>.lock mit der Prozessnummer) verhindert zwei gleichzeitige Läufe. Höchstens 12 Fäden (Motoren × Fäden).
+(<Zwischenstand>.lock mit der Prozessnummer) verhindert zwei gleichzeitige Läufe. Höchstens 28 Fäden (Motoren × Fäden).
 `schreiben --teil DATEI` schreibt, was schon gerechnet ist, in DATEI (Stellungen ohne Werte fehlen dort), zum Prüfen von
 Format und Größe vor dem Ende des Laufs.
 
@@ -31,7 +31,7 @@ GLEICH = 10       # Verlust bis hierher: gleichwertig
 FENSTER = 22      # „stabil“: bester Zug vorn in jeder Iterationstiefe ab hier bis zur Endtiefe
 MULTIPV = 3
 HASH = 1024       # MB je Motor
-MAXFAEDEN = 12
+MAXFAEDEN = 28
 MATT = 10000      # Matt in n Zügen = ±(MATT - n)
 ZWISCHEN = os.environ.get('LINIEN_PRUEF', os.path.expanduser('~/.local/share/schachcoach/linien-pruef.json'))
 BAEUME = ('schwarz', 'weiss')
