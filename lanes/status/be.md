@@ -282,16 +282,17 @@ darauf angepasst; `app.js` blieb unverändert.
   keine Stellung doppelt, nach der Karte keine Rechnung mehr. Gegenprobe: auf dem alten Stand rot (6 Aufrufe bis zum ersten Schritt).
 - Für den Integrator: `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle) rechnet über `wlFolge` noch die ganze Folge vorab.
 
-## BE.14 Chance verpasst statt Folge stiller Züge (8771de9)
+## BE.14 Chance verpasst statt Folge stiller Züge (8771de9, 4234b4f)
 
 - `beurteilt` bei „Fehler“: vor `stueckweise` entscheidet `verpasst(R,m)` aus schon gerechneten Werten (keine weitere Rechnung):
   `Wl.vorschau(m.after, ich.pv.slice(1), FOLGE_MAX)` entlang der Zeile des gespielten Zugs; `art=='nichts'` (kein Material, kein Matt),
-  kein Mattwert für den Gegner und mindestens ein Gegenzug in der Zeile → Satz `CHANCE` („Der Zug verliert nichts sofort, lässt aber die
+  der Zug selbst verliert nicht klar (Wert über -VERLOCKEND_CP; sonst liegt der Gewinn nur hinter dem Ende der Zeile, z. B.
+  d72l2 b4 bei −460) und mindestens ein Gegenzug in der Zeile → Satz `CHANCE` („Der Zug verliert nichts sofort, lässt aber die
   Chance der Stellung aus.“, stumm), dann wie bisher neu versuchen bzw. Schlussknopf. Die Lösung bleibt verdeckt; nach dem Lösen zeigt
   `richtigZeig` (Taktik, Zugkarte, eigene Fehler) die Begründung, was möglich war.
 - `widerlegung.js` unterscheidet die Fälle nicht (urteilKurz ruft `lageVon` ohne `e`, `lage.t` ist dort nie „chance“) → wiring.
 - Test BE.14 (URTEIL.c4: f3, f4, Df4; FAELLE.pflicht: Kg3): Satz statt Folge, genau zwei Aufrufe, neu versuchen, Lösung verdeckt;
-  Td5 bleibt Widerlegung. Gegenprobe: auf dem alten Stand rot. Gate grün (577 Tests, check in Ordnung).
+  Td5 und d72l2 b4 (−460) bleiben Widerlegung. Gegenprobe: auf dem alten Stand rot. Gate grün (577 Tests, check in Ordnung).
 - Nicht angefasst: `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle, Partiezug in `partieZeig`) zeigt bei Ergebnis „nichts“ weiter die Folge.
 
 ## Nächster Schritt
