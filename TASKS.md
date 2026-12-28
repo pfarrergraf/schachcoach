@@ -339,6 +339,7 @@ und alter Export laden verlustfrei. Danach prüft der Integrator im Browser, dan
 - [ ] BE.17 Faustregel-Absatz einbauen (PLAN.md Abschnitt 16): nach Urteil und Begründung der Gedanke hinter dem Zug, wann die Regel gilt, was hier herauskommt, mit Abwicklung und Knopf zum Weiterüben; Vorrang der Widerlegung, wenn der Zug taktisch scheitert. Braucht `faustregeln.js` (Abschnitt FR) auf `main`
 - [ ] BE.18 Kleinigkeiten: Urteil bei verpasster Chance heißt „<Zug> lässt die Chance aus.“; die festen Sätze der Urteile, der Wege und der verpassten Chance sprechen (kein `null` mehr), sobald ihre Clips auf `main` liegen (der Integrator meldet das in `handoff/answers/be.md`); bis dahin BE.17
 - [ ] BE.19 Rangliste, Gesamtlage, Pointe in der Folge und „Eigene Idee prüfen“ (PLAN.md Abschnitt 16.1): Rangliste und Gesamtlage hinter „Mehr“; die Folge hält an der Stelle an, an der der naheliegende Zug falsch ist; nach jeder Fehler-, Taktik- und Zugkarte kann der Lernende einen beliebigen anderen Zug ziehen und bekommt Urteil, Absicht, Widerlegung und Platz in der Rangliste. Braucht WL.7 auf `main`
+- [ ] BE.20 Denkimpuls, Folgeentscheidung, Wiedererkennung (PLAN.md Abschnitt 16.2): Denkimpuls als erste Stufe des Tipps (in der Blickschule Stufe 1 von selbst); an der Pointe zieht der Lernende selbst weiter, höchstens zwei Folgeentscheidungen je Aufgabe, als eigene Antworten im Protokoll; am Ende ein Merksatz zur Wiedererkennung. Braucht WL.8 und `faustregeln.js` auf `main`
 
 ## WA – Warum dieser Zug, warum nicht die anderen (Eigentümer 28.12., Pilot)
 
@@ -397,6 +398,7 @@ Abschnitt 15.
 - [x] WL.5 Urteil in drei Stufen, Absicht des Zugs aus festen Mustern, Vergleich zweier Wege mit festen Merkmalen (PLAN.md Abschnitt 15.2); Tests mit dem Fall aus dem Plan in beiden Fassungen
 - [x] WL.6 Schnell antworten (Befund BE, 28.12.): `begruendung` und `urteil` liefern zuerst nur, was ohne weitere Rechnung feststeht (Lage, gespielter Zug, gleich gute Züge, Urteil), und rechnen Widerlegungen der verlockenden Züge und die beiden Wege erst auf Abruf (zweite Funktion oder Fortsetzung). Ziel: erster Absatz nach höchstens zwei Aufrufen der Rechenfunktion; Test zählt die Aufrufe. `docs/widerlegung.md` nachführen
 - [x] WL.7 Rangliste der besten drei bis vier Züge mit Bewertung in Worten und Zahl, Gesamtlage nach dem besten Zug, Pointe in der Folge (PLAN.md Abschnitt 16.1); bestehende Aufrufe bleiben unverändert, Neues kommt als Zusatz; Tests mit der Stellung aus dem Plan; `docs/widerlegung.md` nachführen
+- [ ] WL.8 Denkimpuls aus der Lage (nennt nie den Lösungszug), Folgeentscheidung (Stelle, erwarteter Zug, verlockender Zug, Grund) und Wiedererkennung als Verweis auf Motiv oder Faustregel (PLAN.md Abschnitt 16.2); liegt `faustregeln.js` noch nicht auf `main`, den Verweis als Kennung liefern und nicht warten; Tests mit der Stellung aus 16.1
 
 ## FR – Faustregeln mit Bedingungen (Eigentümer 28.12.)
 

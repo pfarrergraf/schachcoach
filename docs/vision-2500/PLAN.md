@@ -611,3 +611,27 @@ Vier Bestandteile des Musters fehlen noch:
 |---|---|---|
 | WL.7 | `widerlegung.js`: Rangliste, Gesamtlage, Pointe in der Folge (Schritt des Lernenden, bei dem ein verlockender Zug mindestens 100 cp schlechter ist als der beste) | Tests mit der Stellung oben: Rangliste nennt Sxe3 vor Tde8; Gesamtlage „deutlich schlechter“; Pointe bei Txd8 gegen Sxf1; …Td6 bekommt Td1 mit Fesselung als Widerlegung |
 | BE.19 | Einbau: Rangliste und Gesamtlage hinter „Mehr“; Pointe in der Folge; Knopf „Eigene Idee prüfen“ nach jeder Fehler-, Taktik- und Zugkarte | Test mit der Stellung oben und dem Zug …Td6 |
+
+### 16.2 Drei Fragen nach jeder Aufgabe (Eigentümer 28.12.2026, Vorschlag eines zweiten Modells)
+
+Ein zweites Sprachmodell hat das öffentliche Repository gelesen (Stand vor den Arbeiten vom 27. und 28.12.) und eine
+didaktische Überarbeitung vorgeschlagen. Das meiste deckt sich mit den Abschnitten 13 bis 16.1. Drei Gedanken daraus
+sind neu und werden übernommen. Maßstab: Nach jeder Aufgabe kann der Lernende sagen, warum der richtige Zug richtig
+ist, warum der eigene naheliegende Zug schlechter ist und woran er dieselbe Lage beim nächsten Mal erkennt.
+
+| Baustein | Inhalt | Regel |
+|---|---|---|
+| Denkimpuls | Ein Satz vor dem Zug, der auf die Lage zeigt, ohne die Lösung zu nennen: „Dein Turm auf d8 ist angegriffen. Musst du ihn wegziehen, oder hast du eine eigene Drohung?“ | Entsteht aus der Lage (Drohung, hängende Figur, eigene Chance) nach Abschnitt 15.1. Erste Stufe des Tipps auf Wunsch, nicht von selbst, damit das Abrufen ohne Hilfe erhalten bleibt; in der Blickschule Stufe 1 von selbst |
+| Folgeentscheidung | An der Pointe der Folge (Abschnitt 16.1) erklärt die App nicht, sondern fragt: Das Brett spielt die Antwort des Gegners, der Lernende zieht selbst weiter und bekommt dann Urteil und Grund | Höchstens zwei Folgeentscheidungen je Aufgabe; zählen als eigene Antworten im Protokoll |
+| Wiedererkennung | Ein Merksatz am Ende, der die Lage beschreibt, nicht den Zug: „Wird eine Figur angegriffen, prüfe zuerst den Gegenangriff. Rechne bis zum Ende des Schlagabtauschs.“ | Aus dem Katalog der Faustregeln (Abschnitt 16) und den Motiven; nie frei erzeugt; höchstens ein Merksatz je Aufgabe |
+
+Arbeitsteilung mit Modellen außerhalb des Rechners: Sie sehen nur den veröffentlichten Stand und rechnen ohne die
+Engine dieses Rechners. Ihre Vorschläge sind willkommen als Ideen und als Texte in einem festen Format; jede Aussage
+über eine Stellung wird hier mit Stockfish und Tests belegt, bevor sie in die App kommt. Code schreibt nur, wer auf
+dem aktuellen Stand arbeitet (Spuren dieses Rechners); nach `main` auf GitHub pusht niemand außer nach Freigabe des
+Eigentümers.
+
+| Paket | Inhalt | Abnahme |
+|---|---|---|
+| WL.8 | `widerlegung.js`: Denkimpuls aus der Lage; Folgeentscheidung (Stelle, erwarteter Zug, verlockender Zug, Grund); Wiedererkennung als Verweis in den Katalog der Faustregeln und Motive | Tests mit der Stellung aus 16.1: Denkimpuls nennt den angegriffenen Turm und nicht Sxe3; Folgeentscheidung bei Txd8 gegen Sxf1; ein Merksatz |
+| BE.20 | Einbau: Denkimpuls als erste Stufe des Tipps; Folgeentscheidungen als Züge des Lernenden; Merksatz am Ende | Test: Tipp zeigt erst den Denkimpuls; nach Sxe3 spielt das Brett Sxd8 und wartet auf den Zug |
