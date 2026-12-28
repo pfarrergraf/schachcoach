@@ -428,11 +428,25 @@ darauf angepasst; `app.js` blieb unverändert.
   als wiring beschrieben. „Matt in n“ macht `zahl()` schon. app.js formatiert diese Zahlen nicht selbst. BE.22 bleibt offen, bis
   das auf main liegt; dann nur noch prüfen und abhaken.
 
+## BE.23 Sprechen, was Ton hat (3977cf6)
+
+- Zugkarte (`zugKarte`): `warum`, jeder Satz aus `nicht` und `plan.s` aus warum.json sprechen jetzt (ohne `null`); ebenso das
+  Lektionsende `E.ende` und in der Fehlerkarte das Motiv (`THEME`, jetzt „Gabel. …“ statt „Gabel: …“, wie in der Taktik).
+- Begleiter: `begleite` in app.js gibt je Satz `v` mit; Gegnerplan und Pläne (k `gegnerplan`/`plan`) und Sätze aus `BE` sprechen,
+  Sätze mit Zug oder Zahl (droht, Repertoirezug, „Meist kommt …“) bleiben stumm. Gilt in der Partie gegen den Coach und im
+  Sparring (`baum.js` nimmt `b.v`).
+- Faustregel-Absatz (`faustSag`): drei Blasen statt einer; Satz 1 („Dein Gedanke: …“ bzw. „Dazu gibt es eine Faustregel: …“) und
+  Satz 2 („Das gilt, wenn …“) mit Stimme, Satz 3 (enthält Züge) mit `null`.
+- Neu sprechbare Texte: 196 Sätze aus warum.json (warum, nicht, plan; haben Ton, Paket warum), 341 Sätze aus begleiter.json
+  (Gegnerplan und Pläne; haben Ton, Paket begleiter), 24 Faustregel-Sätze (je Regel aus `Fr.REGEL` Satz 1 und Satz 2; **noch ohne
+  Ton**, als wiring an tools/stimme.mjs gemeldet; bis dahin stumm mit Text).
+- Tests: neuer BE.23-Test (Ton für warum/begleiter über tools/stimme.mjs, `begleite` mit dem echten Begleiter, Faustregel-Sätze ohne
+  Zug), BE.17-Test prüft die drei Blasen und ihre Stimme, TE.10-Test erwartet jetzt Stimme statt `null`.
+
 ## Nächster Schritt
 
-Abschnitt BE fertig (done). BE.22 abgehakt: WL.10 Teil 1 liegt auf main (d8a0ee6); neuer Test in tests/be.test.mjs prüft über
-`rangZeig()` aus app.js, dass Gesamtlage, Rangliste und Platz ab 9,95 Bauern nur „verloren“/„gewonnen“ zeigen und Matt als
-„Matt in n“ (Fall −31,7 aus der Browserprüfung). Für WL.10 Teil 2 (Differenzen als Wort) nimmt der BE.10-Test zu Tf6 jetzt
-„kostet aber 11,0 Bauern“ oder einen Satz ohne Ziffern an; die Spur wl ist dort nicht mehr blockiert.
+BE.24 (Tonpakete im Cache `sc-ton-b` aufräumen): sw.js beim Aktivieren und nach neu geladenem Tonindex alles aus `sc-ton-b`
+löschen, was nicht mehr im Index steht; Test mit nachgestelltem Cache; gültige Pakete bleiben offline. Achtung: der Hook blockt
+jeden Bash-Befehl, der den Pfad des Tonverzeichnisses enthält – den Index nicht lesen, nur sw.js/app.js und Tests.
 Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle, `partieZeig`) rechnet die ganze Folge vorab
 und zeigt bei Ergebnis „nichts“ weiter stille Züge.
