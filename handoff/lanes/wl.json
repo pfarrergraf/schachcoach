@@ -1,15 +1,15 @@
 {
   "lane": "wl",
-  "ready": "8ab0a79",
+  "ready": "1179e92",
   "ready_base": "32dfd52",
   "done": false,
   "waits_on": [],
   "wiring": [],
   "questions": [],
-  "next": "WL.2: tools/widerlegung.mjs anlegen. Aus $HOME/.local/share/schachcoach/puzzle.csv (PuzzleId,FEN,Moves,...; Stellung = FEN nach Moves[0], Lernender am Zug, Lösung = Moves[1]) 40 Aufgaben wählen (fester Startwert, gemischte Themen), je ein falscher erster Zug: nicht der Lösungszug, mindestens 150 cp schlechter als der beste, naheliegend (zweitbester Zug oder Schlagzug). Mit nativem Stockfish (STOCKFISH=$HOME/.local/bin/stockfish, tools/engine.mjs pool, höchstens 16 Fäden, Tiefe 18, MultiPV über alle legalen Züge) widerlegung(fen, falsch, rechne) aus widerlegung.js laufen lassen und je Fall {id, fen, falsch, werte:{epd:[[cp,tiefe,...pv]]}} nach widerlegung-wert.json schreiben (Muster: tests/widerlegung-faelle.mjs, das Rec-Skript dazu war /tmp/wl/rec.mjs). Test tests/widerlegung-daten.test.mjs: 40 Fälle, jede Folge neu aus den gespeicherten Werten aufgebaut, pruefeFolge leer, Ergebnis passt zum Material, nichts gerechnet. Danach WL.3 docs/widerlegung.md mit Test gegen K und FEST.",
+  "next": "WL.2: tools/widerlegung.mjs anlegen. puzzle.csv ($HOME/.local/share/schachcoach/puzzle.csv, 1,2 GB) zeilenweise streamen, nie readFileSync; Spalten PuzzleId,FEN,Moves,Rating,…,Themes; Stellung = FEN nach Moves[0], Lernender am Zug, Lösung = Moves[1]. Auswahlregel und Startwert vorher festlegen, Themen mischen (fork, pin, mateIn2, hangingPiece, promotion …), 40 Fälle; je ein falscher erster Zug: nicht die Lösung, mindestens 150 cp schlechter als der beste, naheliegend (zweitbester Zug oder Schlagzug). Fälle nicht nach dem Ausgang der Widerlegung filtern; Verteilung von ende und e.t im Status nennen. Rechnen mit nativem Stockfish: STOCKFISH=$HOME/.local/bin/stockfish, pool aus tools/engine.mjs, höchstens 16 Fäden, depth 18; rechne(fen,{alle}) = analyse(fen,{depth:18,multi: alle ? Zahl legaler Züge : 8}). widerlegung(fen,falsch,rechne) aus widerlegung.js; je Fall {id, fen, falsch, themen, werte:{epd:[[cp,tiefe,...pv bis 4 Züge]]}} nach widerlegung-wert.json (Muster: tests/widerlegung-faelle.mjs). Test tests/widerlegung-daten.test.mjs (rechnet nichts): Folge aus den gespeicherten Werten neu aufbauen, pruefeFolge leer, UND eigene Prädikate im Test, weil pruefeFolge dieselben Funktionen nutzt: einziger = genau ein legaler Zug; verlust = jeder legale Zug hat eine Zeile und der kleinste Abstand (im Test gerechnet) >= 150; drohung = pv[1] jeder Verteidigerzeile ergibt dieselbe SAN z, legal nach der Antwort, und z schlägt/gibt Schach/wandelt um; Ergebnis: Material im Test zählen; jede Zeile Tiefe >= 18 (K.TIEFE_MIN wird sonst nirgends geprüft); jede Nennung „(den|die|dem|der) (Bauern|Springer|Läufer|Turm|Dame|König) auf [a-h][1-8]“ im Satz: diese Figur steht vor oder nach dem Zug auf dem Feld. Danach WL.3 docs/widerlegung.md (Bausteine, K mit Begründung, FEST wörtlich, Aufruf für BE.9 mit {alle}; engine.js analyse liefert keine Tiefe, tiefe ist in der App null) mit Test gegen K und FEST.",
   "round": {
-    "turns": 40,
-    "minutes": 50,
+    "turns": 55,
+    "minutes": 65,
     "account": "c3"
   }
 }
