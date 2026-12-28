@@ -4,14 +4,21 @@ import {de,THEME} from './explain.js';
 const K='sc-profil',TC={bullet:'Bullet',blitz:'Blitz',rapid:'Schnellschach',klassisch:'Klassisch'},KL={Einsteller:'Figur eingestellt',Drohung:'Drohung übersehen',Taktik:'Taktik verpasst',Zeitnot:'Zeitnot',Schnell:'zu schnell gezogen',Eroeffnung:'Eröffnungsabweichung',Sonst:'sonstiges'};
 const key=f=>f.split(' ').slice(0,4).join(' '),pc=x=>Math.round(x)+' %';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let P=null,dbp;
+let P=null,U={n:0,l:[]},dbp;
 const idb=()=>dbp??=new Promise((ok,no)=>{const r=indexedDB.open(K,1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>ok(r.result);r.onerror=()=>{dbp=null;no(r.error)}});
 const tx=async(m,f)=>{const t=(await idb()).transaction('p',m),q=f(t.objectStore('p'));return new Promise((ok,no)=>{t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error||q.error)})};
 const hatDb=()=>typeof indexedDB!='undefined',alt=()=>{try{return localStorage.getItem(K)}catch{return null}},weg=()=>{try{localStorage.removeItem(K)}catch{}};
 // Synchron für alle Aufrufer; vorher einmal laden() abwarten (app.js beim Start)
 export const profil=()=>P;
+// Übernahmen auf dieses Gerät (BE.31): {n: alle bisher, l: die letzten zehn, neueste zuerst: {t ms, weg datei|code|link, stand, partien}}; liegt klein neben dem Profil (IndexedDB, Schlüssel u)
+export const uebernahmen=()=>U;
+const vermerk=(o,weg,t=Date.now())=>({n:U.n+1,l:[{t,weg,stand:o.erstellt||o.stand?.bis||null,partien:o.stand.partien},...U.l].slice(0,10)});
+const ordnen=u=>u&&typeof u.n=='number'&&Array.isArray(u.l)?u:{n:0,l:[]};
+// Ist o älter als das vorhandene Profil? Zuerst nach erstellt, bei gleichem Tag nach dem Ende der Partien
+export const aelter=(o,a=profil())=>{if(!a)return false;const e=x=>x.erstellt||x.stand?.bis||'',b=x=>x.stand?.bis||'';return e(o)<e(a)||e(o)==e(a)&&b(o)<b(a)};
 // Profil aus IndexedDB holen. Ein altes sc-profil aus localStorage zieht einmalig um und wird erst nach geglücktem Schreiben entfernt.
 export async function laden(){const a=alt();if(!hatDb()){try{P=a?pruefen(JSON.parse(a)):null}catch{P=null}return P}
+ try{U=ordnen(await tx('readonly',s=>s.get('u')))}catch{}
  try{let o=await tx('readonly',s=>s.get('p'));if(a){if(!o){o=pruefen(JSON.parse(a));await tx('readwrite',s=>s.put(o,'p'))}weg()}P=o||null}
  catch{try{P=a?pruefen(JSON.parse(a)):null}catch{P=null}}return P}
 export async function loeschen(){try{if(hatDb())await tx('readwrite',s=>s.delete('p'))}catch{throw Error('Das Profil ließ sich nicht entfernen. Versuch es noch einmal.')}weg();P=null}
@@ -25,9 +32,10 @@ export async function lesen(text){const t=String(text).trim();if(t[0]=='{')retur
  return pruefen(JSON.parse(await new Response(s).text()))}
 // Ende der vom Profil abgedeckten Zeit in ms (Ende des Tages `stand.bis`); 0 ohne Profil. Der Browser wertet nur Partien danach aus.
 export const bisMs=(o=profil())=>{const t=Date.parse(o?.stand?.bis);return t?t+864e5:0};
-export async function speichern(o){pruefen(o);
- try{if(hatDb()){await tx('readwrite',s=>s.put(o,'p'));weg()}else localStorage.setItem(K,JSON.stringify(o))}
- catch(e){throw Error(e?.name=='QuotaExceededError'?'Auf diesem Gerät ist nicht genug Platz für das Profil. Gib im Browser Speicher frei und versuch es noch einmal.':'Das Profil ließ sich auf diesem Gerät nicht speichern. Versuch es noch einmal.')}P=o}
+// Profil und Vermerk in der Liste „Übernahmen“ gemeinsam schreiben; weg: datei, code oder link
+export async function speichern(o,weg_='datei'){pruefen(o);const u=vermerk(o,weg_);
+ try{if(hatDb()){await tx('readwrite',s=>{s.put(o,'p');return s.put(u,'u')});weg()}else localStorage.setItem(K,JSON.stringify(o))}
+ catch(e){throw Error(e?.name=='QuotaExceededError'?'Auf diesem Gerät ist nicht genug Platz für das Profil. Gib im Browser Speicher frei und versuch es noch einmal.':'Das Profil ließ sich auf diesem Gerät nicht speichern. Versuch es noch einmal.')}P=o;U=u}
 // Fehlstellungen ins Fehlertraining (S.mist). Doppelte (gleiche Stellung) werden nicht noch einmal aufgenommen.
 export function uebernehmen(S,o){let n=0;const have=new Set(S.mist.map(x=>key(x.fen)));
  for(const f of o.fehler){const k=key(f.fen);if(have.has(k))continue;have.add(k);S.mist.push({fen:f.fen,san:f.san,best:f.best,k:f.k,mo:f.mo,next:0,pf:1});n++}return n}
@@ -56,10 +64,15 @@ function aufgaben(o){const a=o.aufgaben;if(!a?.n)return'';const v=Object.values(
  return`<h3 class="sec">Aufgaben und Partien</h3><div class="card"><p style="margin:0">Du löst ${pc(a.q)} deiner ${a.n.toLocaleString('de')} Aufgaben.</p>${v.map(x=>`<p style="margin:8px 0 0">${esc(x.motiv)}: ${pc(x.aufgQuote)} in Aufgaben gelöst, in Partien aber ${x.verpasst} mal verpasst.</p>`).join('')}</div>`}
 const tag=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)/.exec(s||'');return m?`${+m[3]}.${+m[2]}.${m[1]}`:esc(s||'unbekannt')};
 // Statuszeile, solange ein Profil da ist; daran sieht man jederzeit, ob und welches Profil angekommen ist
-export const status=(o=profil())=>o&&`Profil vom PC: Stand ${tag(o.erstellt||o.stand?.bis)}, ${o.stand.partien.toLocaleString('de')} Partien, ${o.fehler.length.toLocaleString('de')} ${o.fehler.length==1?'Fehlstellung':'Fehlstellungen'}`;
+// BE.31: Zeitraum, Partien, Fehlstellungen, erstellt, übernommen (Datum und Uhrzeit der letzten Übernahme auf dieses Gerät)
+const zwei=n=>String(n).padStart(2,'0'),zeit=t=>{const d=new Date(t);return`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}, ${zwei(d.getHours())}:${zwei(d.getMinutes())} Uhr`};
+const anz=(n,e,m)=>`${n.toLocaleString('de')} ${n==1?e:m}`,WEG={datei:'Datei',code:'Code',link:'Link'};
+export const status=(o=profil(),u=U)=>o&&`Profil vom PC: ${anz(o.stand.partien,'Partie','Partien')}${o.stand.von&&o.stand.bis?` vom ${tag(o.stand.von)} bis ${tag(o.stand.bis)}`:''}, ${anz(o.fehler.length,'Fehlstellung','Fehlstellungen')}. Erstellt am ${tag(o.erstellt||o.stand?.bis)}${u.l[0]?`, übernommen am ${zeit(u.l[0].t)}`:''}.`;
+// Antippen der Statuszeile: die letzten zehn Übernahmen und die Gesamtzahl
+export const liste=(u=U)=>`<p class="soft" style="margin:0 0 6px">${u.n?anz(u.n,'Übernahme','Übernahmen'):'Noch keine Übernahme vermerkt; das Profil kam vor dieser Liste aufs Gerät.'}${u.n>u.l.length?`, die letzten ${u.l.length}`:''}</p>${u.l.length?`<ul style="margin:0 0 10px 18px;padding:0">${u.l.map(x=>`<li>${zeit(x.t)} · ${WEG[x.weg]||'unbekannt'} · Stand ${tag(x.stand)} · ${anz(x.partien,'Partie','Partien')}</li>`).join('')}</ul>`:''}`;
 // Anfang von „Fortschritt“: Statuszeile oder Einladung, Meldungen (#pm), Übernahme, Aktualisieren, Entfernen
 export function kopf(o=profil()){
- return`<div class="card" id="pst"><p style="margin:0">${o?status(o):'Noch kein Profil vom PC. Die Auswertung deiner Lichess-Partien entsteht auf dem PC und bleibt auf diesem Gerät.'}</p><p id="pm" role="status" style="margin:6px 0 0"></p></div>
+ return`<div class="card" id="pst">${o?`<details id="pue" style="border:0;padding:0"><summary><span>${status(o)}</span></summary><p style="margin:0 0 4px"><b>Übernahmen</b></p>${liste()}</details>`:`<p style="margin:0">Noch kein Profil vom PC. Die Auswertung deiner Lichess-Partien entsteht auf dem PC und bleibt auf diesem Gerät.</p>`}<p id="pm" role="status" style="margin:6px 0 0"></p></div>
  <div class="list">${o?'<button class="act" id="pfile">Aktualisieren</button><button class="act" id="pdel">Entfernen</button>':'<button class="act" id="pfile">Profil vom PC übernehmen</button>'}</div><input id="pdat" type="file" accept=".json,application/json,text/plain" hidden>
  <details style="border:0"><summary><span>Mit Code statt Datei</span></summary><label for="pcd" style="margin:0 0 6px">Profilcode</label><textarea id="pcd" rows="3" aria-describedby="pm"></textarea><button class="act" id="pcode" style="margin-top:8px">Code übernehmen</button></details>`}
 // Abschnitt für „Fortschritt“ (Wertungen und Fehlerarten); ohne Profil leer, Übernahme steht in kopf()
@@ -71,10 +84,11 @@ export function abschnitt(o=profil(),extra=[]){if(!o)return'';
  ${bilanz(o)?`<h3 class="sec">Eröffnungen mit schwacher Bilanz</h3><div class="card">${bilanz(o)}</div>`:''}`}
 // Knöpfe aus kopf() verdrahten. ctx: {S, save, neu} (neu = Seite neu aufbauen und Meldung oben zeigen)
 // Sofort „Profil wird gelesen …“ und Knöpfe gesperrt; das Dateifeld wird vor dem Öffnen geleert, damit dieselbe Datei wieder wählbar ist.
-export function binden(root,{S,save,neu}){const q=s=>root.querySelector(s),m=t=>{const e=q('#pm');if(e){e.textContent='';setTimeout(()=>{e.textContent=t},60)}};if(!q('#pfile'))return;
+export function binden(root,{S,save,neu,frage=t=>globalThis.confirm?globalThis.confirm(t):true}){const q=s=>root.querySelector(s),m=t=>{const e=q('#pm');if(e){e.textContent='';setTimeout(()=>{e.textContent=t},60)}};if(!q('#pfile'))return;
  const sperr=b=>{for(const s of['#pfile','#pcode','#pdel']){const e=q(s);if(e)e.disabled=b}};
  const nimm=async(lies,code)=>{sperr(true);m('Profil wird gelesen …');q('#pcd')?.removeAttribute('aria-invalid');
-  try{const o=await lesen(await lies());await speichern(o);const n=uebernehmen(S,o);save();neu(`Profil übernommen. ${n?`${n.toLocaleString('de')} ${n==1?'neue Fehlstellung liegt':'neue Fehlstellungen liegen'} im Fehlertraining.`:'Keine neuen Fehlstellungen, alle lagen schon im Fehlertraining.'}`)}
+  try{const o=await lesen(await lies());if(aelter(o)&&!frage('Dieses Profil ist älter als das vorhandene. Trotzdem übernehmen?')){sperr(false);m('Nicht übernommen. Das vorhandene Profil bleibt.');return}
+   await speichern(o,code?'code':'datei');const n=uebernehmen(S,o);save();neu(`Profil übernommen. ${n?`${n.toLocaleString('de')} ${n==1?'neue Fehlstellung liegt':'neue Fehlstellungen liegen'} im Fehlertraining.`:'Keine neuen Fehlstellungen, alle lagen schon im Fehlertraining.'}`)}
   catch(e){sperr(false);if(code)q('#pcd')?.setAttribute('aria-invalid','true');m(e instanceof SyntaxError?'Das lässt sich nicht lesen. Nimm die Profildatei oder den Code, den der PC erstellt hat.':e.message||'Das hat nicht geklappt.')}};
  q('#pfile').addEventListener('click',()=>{const i=q('#pdat');i.value='';i.click()});
  q('#pdat').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)nimm(()=>f.text())});

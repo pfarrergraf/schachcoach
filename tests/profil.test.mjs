@@ -50,7 +50,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
 test('BE.29 altes sc-profil zieht nach IndexedDB um, Statuszeile nennt Stand, Partien, Fehlstellungen',async()=>{const g=geraet(),o=gross(),txt=JSON.stringify(o);assert.ok(txt.length>2e6);
  g.ls.set('sc-profil',txt);setze(g);try{const P=await import('../profil.js?be29a');assert.equal(P.profil(),null,'vor laden() kein Profil');
   await P.laden();assert.equal(P.profil().fehler.length,4000);assert.ok(!g.ls.has('sc-profil'),'localStorage geräumt');assert.equal(g.st.get('p').fehler.length,4000);
-  const k=P.kopf();assert.match(k,/Profil vom PC: Stand 1\.1\.2026, 120 Partien, 4\.000 Fehlstellungen/);assert.match(k,/id="pfile">Aktualisieren</);assert.match(k,/id="pdel">Entfernen</);assert.match(k,/id="pm" role="status"/);
+  const k=P.kopf();assert.match(k,/Profil vom PC: 120 Partien vom 1\.1\.2025 bis 31\.12\.2025, 4\.000 Fehlstellungen\. Erstellt am 1\.1\.2026\./);assert.match(k,/id="pfile">Aktualisieren</);assert.match(k,/id="pdel">Entfernen</);assert.match(k,/id="pm" role="status"/);
   const Q=await import('../profil.js?be29b');await Q.laden();assert.equal(Q.profil().fehler.length,4000,'nächster Start liest aus IndexedDB');
   await Q.loeschen();assert.equal(Q.profil(),null);assert.ok(!g.st.has('p'));
   const L=P.kopf(null);assert.match(L,/id="pfile">Profil vom PC übernehmen</);assert.ok(!L.includes('id="pdel"'))}finally{raeume()}});
@@ -67,7 +67,7 @@ test('BE.29 Übernahme von 2 MB: Leseanzeige, Knöpfe gesperrt, Meldung, dieselb
   e['#pdat'].files=[datei];e['#pdat'].l.change({target:e['#pdat']});assert.ok(e['#pfile'].disabled&&e['#pdel'].disabled&&e['#pcode'].disabled,'Knöpfe gesperrt');
   await pause(90);assert.equal(e['#pm'].textContent,'Profil wird gelesen …');await fertig;
   assert.match(meld,/^Profil übernommen\. 4\.000 neue Fehlstellungen liegen im Fehlertraining\./);assert.equal(S.mist.length,4000);assert.equal(gesp,1);assert.equal(g.st.get('p').fehler.length,4000);
-  assert.match(P.status(),/Stand 1\.1\.2026, 120 Partien, 4\.000 Fehlstellungen/)}finally{raeume()}});
+  assert.match(P.status(),/120 Partien vom 1\.1\.2025 bis 31\.12\.2025, 4\.000 Fehlstellungen\. Erstellt am 1\.1\.2026, übernommen am \d+\.\d+\.\d{4}, \d\d:\d\d Uhr\.$/)}finally{raeume()}});
 test('BE.29 Fehler stehen oben in einem verständlichen Satz, Knöpfe wieder frei, kein Fehlertraining bei vollem Speicher',async()=>{const g=geraet({putFehler:voll()});setze(g);
  try{const P=await import('../profil.js?be29f');await P.laden();const{e,root}=seite(),S={mist:[]};P.binden(root,{S,save:()=>{},neu:()=>assert.fail('neu')});
   e['#pcd'].value='{kaputt';e['#pcode'].l.click();await pause(100);assert.equal(e['#pm'].textContent,'Das lässt sich nicht lesen. Nimm die Profildatei oder den Code, den der PC erstellt hat.');assert.equal(e['#pcd']['@aria-invalid'],'true');assert.equal(e['#pfile'].disabled,false);
@@ -75,3 +75,31 @@ test('BE.29 Fehler stehen oben in einem verständlichen Satz, Knöpfe wieder fre
 test('BE.29 app.js: Profil vor dem ersten Bild geladen, Statuszeile am Anfang von Fortschritt, save() schluckt keinen Fehler',()=>{const a=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
  assert.ok(a.indexOf('Pr.laden()')>0&&a.indexOf('Pr.laden()')<a.indexOf("\ntab('home',0)"),'laden vor dem Start');assert.match(a,/<h2 class="lt">Fortschritt<\/h2>\$\{Pr\.kopf\(\)\}/);
  const sv=a.slice(a.indexOf('function save(){'),a.indexOf('\n',a.indexOf('function save(){')));assert.ok(!/catch\{\}/.test(sv),'kein leeres catch');assert.match(sv,/speicherVoll\(\)/);assert.ok(!/localStorage[^;]*sc-profil/.test(a))});
+
+// BE.31: Statuszeile mit Zeitraum, erstellt, übernommen; Liste „Übernahmen“ in IndexedDB; Rückfrage bei älterem Profil
+const mit=(erstellt,bis='2025-12-31',partien=120)=>{const o=demo();o.erstellt=erstellt;o.stand={...o.stand,bis,partien};return o};
+test('BE.31 Statuszeile: Zeitraum, Partien, Fehlstellungen, erstellt, übernommen mit Uhrzeit',async()=>{const g=geraet();setze(g);
+ try{const P=await import('../profil.js?be31a');await P.laden();const t0=new Date(2026,11,29,9,5).getTime(),jetzt=Date.now;Date.now=()=>t0;try{await P.speichern(demo())}finally{Date.now=jetzt}
+  assert.equal(P.status(),'Profil vom PC: 120 Partien vom 1.1.2025 bis 31.12.2025, 2 Fehlstellungen. Erstellt am 1.1.2026, übernommen am 29.12.2026, 09:05 Uhr.');
+  const k=P.kopf();assert.match(k,/<details id="pue"[^>]*><summary><span>Profil vom PC: 120 Partien/,'Antippen der Statuszeile öffnet die Übernahmen');assert.match(k,/<b>Übernahmen<\/b>/);
+  assert.match(k,/1 Übernahme<\/p><ul[^>]*><li>29\.12\.2026, 09:05 Uhr · Datei · Stand 1\.1\.2026 · 120 Partien<\/li><\/ul>/);
+  const e=mit('2026-02-01');e.fehler=e.fehler.slice(0,1);e.stand={...e.stand,partien:1};assert.match(P.status(e),/^Profil vom PC: 1 Partie vom 1\.1\.2025 bis 31\.12\.2025, 1 Fehlstellung\. Erstellt am 1\.2\.2026, übernommen am /)}finally{raeume()}});
+test('BE.31 Übernahmen: die letzten zehn mit Gesamtzahl, liegen in IndexedDB neben dem Profil, nicht in localStorage',async()=>{const g=geraet();setze(g);
+ try{const P=await import('../profil.js?be31b');await P.laden();for(let i=1;i<=12;i++)await P.speichern(mit(`2026-01-${String(i).padStart(2,'0')}`,'2025-12-31',100+i),i==12?'link':i==11?'code':'datei');
+  const u=P.uebernahmen();assert.equal(u.n,12);assert.equal(u.l.length,10);assert.deepEqual(u.l.slice(0,3).map(x=>[x.weg,x.stand,x.partien]),[['link','2026-01-12',112],['code','2026-01-11',111],['datei','2026-01-10',110]]);
+  assert.equal(g.st.get('u').n,12);assert.equal(g.ls.size,0,'nichts in localStorage');
+  const h=P.liste();assert.match(h,/^<p[^>]*>12 Übernahmen, die letzten 10<\/p>/);assert.equal((h.match(/<li>/g)||[]).length,10);assert.match(h,/· Link · Stand 12\.1\.2026 · 112 Partien/);assert.match(h,/· Code · Stand 11\.1\.2026/);assert.ok(!h.includes('Stand 2.1.2026'),'die ältesten fallen heraus');
+  const Q=await import('../profil.js?be31c');await Q.laden();assert.equal(Q.uebernahmen().n,12,'nächster Start liest die Liste');assert.match(Q.status(),/Erstellt am 12\.1\.2026, übernommen am /);
+  await Q.loeschen();assert.equal(g.st.get('u').n,12,'Entfernen des Profils lässt die Liste stehen')}finally{raeume()}});
+test('BE.31 umgezogenes Profil ohne Vermerk: keine Übernahmezeit, Liste sagt es',async()=>{const g=geraet();g.ls.set('sc-profil',JSON.stringify(demo()));setze(g);
+ try{const P=await import('../profil.js?be31d');await P.laden();assert.match(P.status(),/Erstellt am 1\.1\.2026\.$/);assert.match(P.kopf(),/Noch keine Übernahme vermerkt/)}finally{raeume()}});
+test('BE.31 älter: zuerst nach erstellt, bei gleichem Tag nach dem Ende der Partien',async()=>{const{aelter}=await import('../profil.js');const a=mit('2026-01-10','2025-12-31');
+ assert.equal(aelter(mit('2026-01-09'),a),true);assert.equal(aelter(mit('2026-01-11'),a),false);assert.equal(aelter(mit('2026-01-10','2025-12-30'),a),true);assert.equal(aelter(mit('2026-01-10'),a),false);assert.equal(aelter(mit('2020-01-01'),null),false)});
+test('BE.31 älteres Profil über neueres: Rückfrage; Nein lässt alles, Ja übernimmt; neueres ohne Frage',async()=>{const g=geraet();setze(g);
+ try{const P=await import('../profil.js?be31e');await P.laden();await P.speichern(mit('2026-03-01'));const fragen=[];let antwort=false,meld=null,warte;
+  const{e,root}=seite(),S={mist:[]};P.binden(root,{S,save:()=>{},neu:t=>{meld=t;warte?.()},frage:t=>{fragen.push(t);return antwort}});
+  const waehle=o=>{e['#pdat'].files=[{text:async()=>JSON.stringify(o)}];e['#pdat'].l.change({target:e['#pdat']})};
+  waehle(mit('2026-02-01'));await pause(120);assert.deepEqual(fragen,['Dieses Profil ist älter als das vorhandene. Trotzdem übernehmen?']);assert.equal(e['#pm'].textContent,'Nicht übernommen. Das vorhandene Profil bleibt.');
+  assert.equal(P.profil().erstellt,'2026-03-01');assert.equal(P.uebernahmen().n,1);assert.equal(S.mist.length,0);assert.equal(e['#pfile'].disabled,false);assert.equal(meld,null);
+  antwort=true;await new Promise(r=>{warte=r;waehle(mit('2026-02-01'))});assert.equal(fragen.length,2);assert.equal(P.profil().erstellt,'2026-02-01');assert.equal(P.uebernahmen().n,2);assert.match(meld,/^Profil übernommen\./);
+  meld=null;e['#pcd'].value=JSON.stringify(mit('2026-04-01'));await new Promise(r=>{warte=r;e['#pcode'].l.click()});assert.equal(fragen.length,2,'neueres Profil ohne Rückfrage');assert.equal(P.uebernahmen().l[0].weg,'code')}finally{raeume()}});
