@@ -62,7 +62,7 @@ export const LESSONS = [
   ["Nb4","Er droht mit dem Springer lästig zu werden. Besser ist ...Sb6."],
   {m:"a3",q:"Was fragst du den vorwitzigen Springer?",h:"Randbauer.",t:"Er muss zurück, und sein eigener Kollege steht ihm im Weg."},"N4c6",
   {m:"d5",q:"Und gleich noch einmal!",h:"Der d-Bauer läuft.",t:"Schon wieder ein Tempo.",ok:{Nf3:"Auch gut."}},"Ne5",
-  {m:"Nf3",q:"Entwickle dich mit Angriff.",h:"Der Königsspringer.",t:"Sein Springer hat schon fünfmal gezogen, du hast ein riesiges Zentrum.",ok:{Qe2:"Auch stark.",Nc3:"Auch gut.",f4:"Aggressiv und spielbar."}}],
+  {m:"Nf3",q:"Entwickle dich mit Angriff.",h:"Der Königsspringer.",t:"Sein Springer hat schon fünfmal gezogen, du hast ein riesiges Zentrum.",ok:{Qe2:"Auch stark.",Nc3:"Auch gut."}}],
   end:"Achte nur darauf, dein Zentrum auch zu stützen: Sc3, Le2, 0-0. Raum ist ein Vorteil, solange die Bauern gedeckt bleiben."}]},
 
 {id:"caro-vorstoss",kind:"main",side:"w",level:2,opening:"Caro-Kann, Vorstoßvariante",group:"Gegen Caro-Kann (Weiß)",title:"Caro-Kann Vorstoß: den Läufer jagen",
@@ -157,7 +157,7 @@ export const LESSONS = [
  ["Bxb7","Er nimmt auch das."],
  {m:"Qf5+",q:"Das Feld ist frei.",h:"Schach auf f5.",t:"Der König muss nach h6."},"Kh6",
  {m:"d4+",q:"Welche Figur gibt jetzt Schach, ohne sich zu bewegen?",h:"Der Läufer c1. Mach ihm die Bahn frei.",t:"Abzugsschach. Nur ...g5 blockt."},"g5",
- {m:"Qf7",q:"Er hat alles geblockt. Welcher stille Zug sperrt den König endgültig ein?",h:"Nimm ihm g7, g6 und h7 auf einmal.",t:"Droht hxg5+ und Matt. Das ist nicht mehr zu verteidigen.",ok:{"Bxg5+":"Gewinnt die Dame und reicht auch."}},"Qe7",
+ {m:"Qf7",q:"Er hat alles geblockt. Welcher stille Zug sperrt den König endgültig ein?",h:"Nimm ihm g7, g6 und h7 auf einmal.",t:"Droht hxg5+ und Matt. Das ist nicht mehr zu verteidigen."},"Qe7",
  {m:"hxg5+",q:"Matt in zwei. Welche Linie öffnest du?",h:"Die h-Linie für den Turm.",t:"Jetzt spielt auch der Turm h1 mit."},"Qxg5",
  {m:"Rxh5#",q:"Seine Dame auf g5 ist gefesselt. Was heißt das für h5?",h:"Der Turm schlägt.",t:"Matt. Die Dame darf wegen des Läufers c1 nicht nehmen, der König wegen deiner Dame nicht."}],
  end:"Diese Kombination ist über 400 Jahre alt. Nach dem Springeropfer hast du starken Angriff. Dg3+ wäre genauer als h4. Die gezeigte Mattführung entsteht erst durch weitere schwarze Fehler.",

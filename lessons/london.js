@@ -50,7 +50,7 @@ export const LESSONS = [
   "Nxh7",
   {m:"Qh5",q:"Womit drohst du nun Matt?",h:"Dame und Turm auf der h-Linie.",t:"Droht Dxh7 matt. Auch f7 hängt."},
   ["Re8","Er schafft dem König ein Fluchtfeld auf f8."],
-  {m:"Qxf7+",q:"Nicht auf h7 nehmen. Welcher Zug lässt ihm nur ein Feld?",h:"Der Springer e5 deckt f7.",t:"Der König muss in die Ecke.",ok:{"Qxh7+":"Gewinnt ebenfalls. Dxf7+ erzwingt aber nach ...Kh8 sofort Sg6 matt."}},
+  {m:"Qxf7+",q:"Nicht auf h7 nehmen. Welcher Zug lässt ihm nur ein Feld?",h:"Der Springer e5 deckt f7.",t:"Der König muss in die Ecke."},
   "Kh8",
   {m:"Ng6#",q:"Matt in einem Zug.",h:"Der Springer gibt Schach, die Dame bewacht g8.",t:"Matt. Der Springer h7 nimmt seinem König das letzte Feld."}],
   end:"Merke dir: ...Lxg3 und hxg3 ist im Londoner fast immer gut für dich, solange du noch nicht rochiert hast."}]},

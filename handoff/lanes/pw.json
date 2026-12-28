@@ -3,15 +3,13 @@
   "ready": null,
   "ready_base": null,
   "done": false,
-  "waits_on": [
-    "Integrator: absoluten Pfad zu ausführbarem nativem Stockfish außerhalb der Tabu-Pfade bereitstellen; STOCKFISH ist nicht gesetzt, PATH und die sechs geprüften Programmdateipfade liefern keine Engine. Antwortdatei /mnt/c/ai/Schachcoach/handoff/answers/pw.md fehlt weiterhin (28.12.2026, 06:03 MEZ). Alle offenen PW-Punkte benötigen echte Enginebelege."
-  ],
+  "waits_on": [],
   "wiring": [],
   "questions": [],
-  "next": "Zuerst /mnt/c/ai/Schachcoach/handoff/answers/pw.md nur lesen. Sobald ein nativer Stockfish außerhalb der Tabu-Pfade bereitsteht: STOCKFISH=/absoluter/pfad node tools/wider.mjs --workers=8 ausführen (maximal 16 Fäden). wider-wert.json und lanes/status/pw-wider.json prüfen. inspect()/collect() aus tools/wider.mjs in tools/check.mjs einbinden: fehlende Belege und >60 cp Verlust des Bestrafenden sind harte Fehler, Verteidigerbefunde nur im Statusbericht. PW.2-Korrekturen anhand echter Werte machen, jede Änderung belegen, npm run precompute nur mit expliziter Engine und maximal 16 Fäden. PW.1/PW.2 erst gemeinsam abhaken und bereit melden. Werkzeug und sieben Tests sind vorbereitet. Keine Wertedatei erzeugt, keine Lektion geändert. Runde 28.12.2026, 06:03 MEZ: weiterhin blockiert; nur Status und Beiblatt aktualisiert, keine Tests wiederholt. Letztes protokolliertes Gate: Tests Exit 1 (varianten.test.mjs), check Exit 0. Vor bereit das volle Gate erfüllen.",
+  "next": "PW.1/PW.2 fortsetzen: STOCKFISH=$HOME/.local/bin/stockfish node tools/wider.mjs --workers=16 ausführen (höchstens 16 Fäden insgesamt, keine andere Engine-Rechnung parallel). Nativer Stockfish ist bereitgestellt; Antwortdatei vom 28.12. 08:35 gelesen. wider-wert.json enthält 89/715 vollständige Stellungen, der Lauf wurde sauber angehalten. Danach lanes/status/pw-wider.json prüfen: bisher ein belegter Bestrafungsfehler london-queen-trap~0:12:Qa4, Qxa1 verliert 64 cp gegenüber Ne4; nach Qxb2 ist Bxc4 die beste Verteidigung (-590 cp), nicht Be2 (-617 cp). Alle Bestrafungsfehler beheben, beste Verteidigung zuerst zeigen, schwächere Verteidigungen ehrlich benennen und im Status aufführen. Neue Folgen erneut vorrechnen. Erst bei vollständigen fehlerfreien Daten collect()/inspect() in tools/check.mjs aktivieren (fehlende Belege und >60 cp hart; Verteidigerbefunde nur im Statusbericht). PW.1 und PW.2 zusammen abhaken und übergeben. Zusatzauftrag 16 Hinweise ist abgeschlossen: native Tiefe 20 für alle legalen Züge an 14 Stellungen, fünf ok-Alternativen entfernt, book.json mit passenden PVs aktualisiert, alle drei verbleibenden Hinweise sind bereits gambit:true. Zwei neue Regressionstests; reproduzierbar tools/pw-hinweise.mjs --refresh --book mit explizitem STOCKFISH. Keine Shared Files geändert. Danach PW.3. Letztes Gate: 28/29 Dateisuiten grün, nur varianten.test.mjs (spawnSync EPERM direkt bestätigt); beide PW-Dateisuiten grün; check Exit 0 mit drei markierten Gambit-Hinweisen. Runner wiederholt volles Gate außerhalb der Sandbox.",
   "round": {
     "turns": 1,
-    "minutes": 3,
-    "account": "x1"
+    "minutes": 12,
+    "account": "x2"
   }
 }
