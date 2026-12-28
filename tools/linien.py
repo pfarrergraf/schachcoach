@@ -3,7 +3,7 @@
 
 Aufruf (WSL2, aus dem Repo-Wurzelordner; Stockfish nativ, Pfad per STOCKFISH oder Standardorte):
   node tools/linien-lek.mjs > .cache/linien-lek.json        # Lektionslinien (nur nötig, wenn node im WSL fehlt)
-  uv run --no-project --with chess python tools/linien.py bauen [system …] [--tiefe 16] [--varianten 10]
+  uv run --no-project --with chess python tools/linien.py bauen [system …] [--varianten 10] [--threads 12]
   uv run --no-project --with chess python tools/linien.py bericht
 
 Je System (Zeile in SYSTEME): fester Vorspann (Zugfolge, die das System festlegt), danach
@@ -12,7 +12,9 @@ Je System (Zeile in SYSTEME): fester Vorspann (Zugfolge, die das System festlegt
     werden in der Hauptlinie übergangen (kommen als Variante, wenn sie häufig sind).
   - eigene Züge: Lektionszug (Reihenfolge `lek`), dann Systemzug (`praef`), dann häufigster Großmeisterzug (höchstens
     3 Kandidaten), zuletzt Stockfish; jeder Kandidat wird geprüft und nur genommen, wenn er höchstens MAXV (40) cp
-    schlechter ist als der beste Zug (Stockfish, MultiPV, Tiefe --tiefe); sonst der nächste, am Ende der beste Zug.
+    schlechter ist als der beste Zug; sonst der nächste, am Ende der Stockfish-Zug (SF.wahl: der stabil beste, sonst
+    innerhalb von 10 cp der Systemzug, sonst der beste). Stockfish-Werte aus dem Zwischenstand von tools/linien-pruef.py
+    (Tiefe 26, knapp 30, MultiPV 3), fehlende Stellungen rechnet linien.py dort nach; erst nach dem Prüflauf bauen.
   - Top-N-Varianten (Vorgabe 10): Abzweigungen an Gegnerzügen, gereiht nach der Wahrscheinlichkeit, mit der ein Gegner
     dieser Spielstärke die Stellung erreicht und den Zug spielt (Produkt der Anteile aus human.json, tiefer elite.json).
     Jede Variante läuft wie die Hauptlinie bis Halbzug 40 weiter. Zugumstellungen (Stellung schon in einer Linie) zählen nicht.
@@ -31,6 +33,9 @@ import sys, os, json, heapq, subprocess, time, re
 import chess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import importlib.util
+_spec = importlib.util.spec_from_file_location('linien_pruef', os.path.join(ROOT, 'tools', 'linien-pruef.py'))
+P = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(P)   # Prüfwerkzeug: Zwischenstand, Motor, Einstufung
 MAXPLY = 40
 MAXV = 25          # eigener Zug höchstens so viel cp schlechter als der beste
 ENDE_MIN = {'w': -20, 'b': -60}   # Bewertung am Linienende für die eigene Seite mindestens (cp), sonst wird der Zug des größten Verlusts durch den besten ersetzt
@@ -100,79 +105,76 @@ def abzweig_label(z, i):
 
 # ---------------------------------------------------------------- Stockfish
 class SF:
-    def __init__(self, tiefe, pfad=None, threads=8, hashmb=1024, tag=''):
-        pfade = [pfad, os.environ.get('STOCKFISH'),
-                 '/mnt/c/ai/Schachcoach/.worktrees/g1/.cache/engines/stockfish',
-                 '/mnt/c/ai/Schachcoach/.worktrees/s1/.cache/sf/stockfish/stockfish-linux-x86-64-universal']
-        self.pfad = next(p for p in pfade if p and os.path.exists(p))
-        self.p = subprocess.Popen([self.pfad], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, bufsize=1)
-        self.tiefe = tiefe
-        self.send('uci'); self.warte('uciok')
-        self.send(f'setoption name Threads value {threads}')
-        self.send(f'setoption name Hash value {hashmb}')
-        self.send('isready'); self.warte('readyok')
-        self.cache_pfad = os.path.join(ROOT, '.cache', f'linien-sf{tiefe}{tag}.json')
-        self.cache = {}
-        import glob
-        for f in sorted(glob.glob(os.path.join(ROOT, '.cache', f'linien-sf{tiefe}*.json'))):
-            self.cache.update(json.load(open(f)))
+    """Stockfish über den Zwischenstand von tools/linien-pruef.py (Pfad per LINIEN_PRUEF): dieselben Suchen (Tiefe 26,
+    bei knappem Abstand 30, MultiPV 3) und dieselben Zahlen, nach denen linien-wert.json die Züge einstuft. Eine fehlende
+    Stellung rechnet ein eigener Motor wie das Prüfwerkzeug und trägt sie dort ein (vorher Sperre: kein Prüflauf daneben)."""
+    def __init__(self, threads=P.MAXFAEDEN):
+        self.threads = threads
+        self.m = None
+        self.z = P.lade_zwischen()
         self.neu = 0
 
-    def send(self, s):
-        self.p.stdin.write(s + '\n'); self.p.stdin.flush()
+    def motor(self):
+        if self.m is None:
+            P.sperre()
+            self.z = P.lade_zwischen()   # Stand nach der Sperre; bis hierher wurde nichts geschrieben
+            self.m = P.Motor(self.threads)
+            if self.z.get('motor') and self.z['motor'] != self.m.name:
+                sys.exit(f"Zwischenstand stammt von {self.z['motor']}, Motor ist {self.m.name}")
+            self.z['motor'] = self.m.name
+        return self.m
 
-    def warte(self, w):
-        for l in self.p.stdout:
-            if l.startswith(w):
-                return
+    def eintrag(self, b):
+        k = fen4(b); e = self.z['p'].get(k)
+        if e is None or 'p' not in e or len(e['r'][str(e['t'][-1])]) < min(P.MULTIPV, b.legal_moves.count()):
+            e = self.z['p'][k] = P.pruefe_stellung(self.motor(), b.fen(), [])
+            self.gerechnet()
+        return e
 
-    def lauf(self, fen, multipv, moves=None):
-        self.send('setoption name MultiPV value %d' % multipv)
-        self.send('position fen ' + fen)
-        self.send(f'go depth {self.tiefe}' + (' searchmoves ' + ' '.join(moves) if moves else ''))
-        res = {}
-        for l in self.p.stdout:
-            if l.startswith('info') and ' pv ' in l and ' score ' in l and 'multipv' in l:
-                t = l.split()
-                mp = int(t[t.index('multipv') + 1]); d = int(t[t.index('depth') + 1])
-                i = t.index('score')
-                cp = int(t[i + 2]) if t[i + 1] == 'cp' else (100000 - abs(int(t[i + 2]))) * (1 if int(t[i + 2]) > 0 else -1)
-                if 'lowerbound' in t or 'upperbound' in t:
-                    continue
-                res[mp] = (d, t[t.index('pv') + 1], cp)
-            elif l.startswith('bestmove'):
-                break
-        return {u: cp for (d, u, cp) in res.values()}
+    def gerechnet(self):
+        self.neu += 1
+        if self.neu % 10 == 0:
+            print("  SF", self.neu, time.strftime("%H:%M:%S"), flush=True)
+            self.sichern()
 
-    def bewerte(self, b, multipv=8):
-        """{san: cp} aus Sicht des Ziehenden, die besten Züge (MultiPV)"""
-        k = fen4(b)
-        if k not in self.cache:
-            r = self.lauf(b.fen(), min(multipv, b.legal_moves.count()))
-            self.cache[k] = {b.san(chess.Move.from_uci(u)): cp for u, cp in r.items()}
-            self.neu += 1
-            if self.neu % 25 == 0:
-                print("  SF", self.neu, time.strftime("%H:%M:%S"), flush=True)
-                self.sichern()
-        return self.cache[k]
+    @staticmethod
+    def liste(e):
+        return e['r'][str(e['t'][-1])]
+
+    def best(self, b):
+        """cp des besten Zugs der Endtiefe; Maßstab für den Verlust wie in linien-wert.json"""
+        return self.liste(self.eintrag(b))[0][1]
 
     def zug(self, b, san):
-        """cp des Zugs san (Sicht des Ziehenden), nötigenfalls mit eigener Suche"""
-        e = self.bewerte(b)
-        if san in e:
-            return e[san]
-        m = b.parse_san(san)
-        r = self.lauf(b.fen(), 1, [m.uci()])
-        e[san] = list(r.values())[0]
-        return e[san]
+        """cp des Zugs san (Sicht des Ziehenden), außerhalb der besten drei mit eigener Suche gleicher Tiefe"""
+        e = self.eintrag(b); u = b.parse_san(san).uci()
+        for x, cp in self.liste(e):
+            if x == u:
+                return cp
+        if u not in e['x']:
+            e['x'][u] = self.motor().suche(b.fen(), e['t'][-1], 1, [u])[0][0][1]
+            self.gerechnet()
+        return e['x'][u]
+
+    def wahl(self, b, praef=()):
+        """Stockfish-Zug: der stabil beste (vorn in jeder Iterationstiefe ab 22); sonst unter den Zügen höchstens
+        GLEICH cp hinter dem besten der erste Systemzug (Reihenfolge praef); sonst der beste der Endtiefe.
+        In linien-wert.json ist der gewählte Zug damit immer bester oder gleichwertig."""
+        e = self.eintrag(b); end = self.liste(e)
+        san = lambda u: b.san(chess.Move.from_uci(u))
+        if all(x == end[0][0] for p in e['p'].values() for x in p.values()):
+            return san(end[0][0])
+        nah = {san(u) for u, cp in end if end[0][1] - cp <= P.GLEICH}
+        return next((s for s in praef if s in nah), san(end[0][0]))
 
     def sichern(self):
-        os.makedirs(os.path.dirname(self.cache_pfad), exist_ok=True)
-        json.dump(self.cache, open(self.cache_pfad, 'w'), separators=(',', ':'))
+        if self.neu:
+            P.sichere(self.z)
 
     def ende(self):
         self.sichern()
-        self.send('quit')
+        if self.m:
+            self.m.send('quit')
 
 # ---------------------------------------------------------------- Daten
 def lade():
@@ -241,15 +243,12 @@ class Baum:
             ok = [o for o in opt if best is None or o[3] is None or o[3] >= best - SCHWACH]
             s, a, q, _ = (ok or opt)[0]
             return s, q, a, opt
-        e = self.sf.bewerte(b)
-        s = max(e, key=e.get)
-        return s, 'S', 1.0, []
+        return self.sf.wahl(b), 'S', 1.0, []
 
     # --- eigener Zug
     def eigen(self, b):
         k = fen4(b)
-        e = self.sf.bewerte(b)
-        best = max(e.values())
+        best = self.sf.best(b)
         cand = [(s, 'L') for s in self.LM.get(k, [])]
         legal = {b.san(m) for m in b.legal_moves}
         cand += [(s, 'P') for s in self.praef if s in legal]
@@ -268,7 +267,7 @@ class Baum:
                 return s, q, max(0, best - cp)
             if q == 'L':
                 self.stat['ersetzt'] += 1
-        s = max(e, key=e.get)
+        s = self.sf.wahl(b, self.praef)
         self.stat['eigene'] += 1; self.stat['sf'] += 1
         return s, 'S', 0
 
@@ -397,19 +396,17 @@ class Baum:
             mv = 0; vb = chess.Board(); verl = []
             for i, t in enumerate(z2):
                 if (i % 2 == 0) == (eigen_seite == 'w') and q2[i] != 'V':
-                    e = self.sf.bewerte(vb)
-                    l = max(e.values()) - self.sf.zug(vb, t)
+                    l = max(0, self.sf.best(vb) - self.sf.zug(vb, t))
                     mv = max(mv, l)
-                    if i >= base and i not in fest: verl.append((l, i, max(e, key=e.get)))
+                    if i >= base and i not in fest: verl.append((l, i, self.sf.wahl(vb, self.praef)))
                 vb.push_san(t)
-            ev = self.sf.bewerte(b) if not b.is_game_over() else {}
-            end = (max(ev.values()) if ev else (0 if not b.is_checkmate() else -100000)) * (1 if b.turn else -1)
+            end = endwert(self.sf, b)
             eig = end if eigen_seite == 'w' else -end
             erg = dict(z=z2, q=q2, reach=r2, opts=o2, ab=ab, von=von, lab=lab, sw=sw, b=b, v=mv, x=grund, eig=eig, ersetzt=versuch)
             if beste is None or eig > beste['eig']: beste = erg
             if eig >= ENDE_MIN[eigen_seite]: beste = erg; break
             # größten Verlust ersetzen (Zug, der noch nicht der beste ist und nicht schon ersetzt wurde)
-            kand = [x for x in sorted(verl, reverse=True) if x[0] > 0 and x[1] not in zw]
+            kand = [x for x in sorted(verl, reverse=True) if x[0] > 0 and x[1] not in zw and x[2] != z2[x[1]]]
             if not kand: break
             k0 = kand[0][1]
             for kk in [x for x in zw if x > k0 and x not in fest]: del zw[kk]
@@ -429,10 +426,18 @@ class Baum:
         eco, _, n = best.partition(' ')
         return eco, n
 
-def bauen(ids, tiefe, nvar, teil=False, threads=8):
+def endwert(sf, b):
+    """Bewertung am Linienende, Weiß-Sicht (cp; Matt ±P.MATT wie in linien-wert.json)"""
+    if b.is_checkmate():
+        return -P.MATT if b.turn else P.MATT
+    if b.is_game_over():
+        return 0
+    return sf.best(b) * (1 if b.turn else -1)
+
+def bauen(ids, nvar, teil=False, threads=P.MAXFAEDEN):
     H, E, O, LEK, F = lade()
-    sf = SF(tiefe, threads=threads, tag=('-' + '-'.join(ids)) if teil else '')
-    out = dict(v=1, tiefe=MAXPLY, sf=dict(tiefe=tiefe, maxVerlust=MAXV, schwach=SCHWACH), systeme=[])
+    sf = SF(threads)
+    out = dict(v=1, tiefe=MAXPLY, sf=dict(tiefe=P.TIEFE, maxVerlust=MAXV, schwach=SCHWACH), systeme=[])
     allstat = {}
     for sd in SYSTEME:
         if ids and sd['id'] not in ids: continue
@@ -458,8 +463,7 @@ def bauen(ids, tiefe, nvar, teil=False, threads=8):
         ids_ = {id(L): L['id'] for L in linien}
         for L in linien:
             b = L['b']
-            ev = sf.bewerte(b) if not b.is_game_over() else {}
-            e = (max(ev.values()) if ev else (0 if not b.is_checkmate() else -100000)) * (1 if b.turn else -1)
+            e = endwert(sf, b)
             th = next((i for i, c in enumerate(L['q']) if c == 'S'), len(L['q']))
             p = L['reach'][min(16, len(L['reach']) - 1)]
             o = dict(id=L['id'], n=L['n'], eco=L['eco'], z=' '.join(L['z']), q=''.join(L['q']), th=th, v=L['v'], e=int(e), p=round(p, 4))
@@ -519,7 +523,7 @@ def schreibe(sf, systeme):
         fh.write('\n]}\n')
     print('geschrieben', p, os.path.getsize(p), 'Bytes')
 
-def zusammen(tiefe):
+def zusammen():
     sy = []
     for sd in SYSTEME:
         f = os.path.join(ROOT, '.cache', f"linien-teil-{sd['id']}.json")
@@ -528,7 +532,7 @@ def zusammen(tiefe):
     fr = os.path.join(ROOT, 'tools', 'linien-fragen.json')
     F = json.load(open(fr, encoding='utf-8')) if os.path.exists(fr) else {}
     for s in sy: fragen_setzen(s['linien'], F)
-    schreibe(dict(tiefe=tiefe, maxVerlust=MAXV, schwach=SCHWACH), sy)
+    schreibe(dict(tiefe=P.TIEFE, maxVerlust=MAXV, schwach=SCHWACH), sy)
 
 def zeige(lid):
     d = json.load(open(os.path.join(ROOT, 'linien.json'), encoding='utf-8'))
@@ -584,19 +588,18 @@ if __name__ == '__main__':
     if not a or a[0] == 'bericht':
         bericht()
     elif a[0] == 'bauen':
-        tiefe = 16; nvar = 10; ids = []; teil = False; threads = 8
+        nvar = 10; ids = []; teil = False; threads = P.MAXFAEDEN
         i = 1
         while i < len(a):
-            if a[i] == '--tiefe': tiefe = int(a[i + 1]); i += 2
-            elif a[i] == '--varianten': nvar = int(a[i + 1]); i += 2
+            if a[i] == '--varianten': nvar = int(a[i + 1]); i += 2
             elif a[i] == '--threads': threads = int(a[i + 1]); i += 2
             elif a[i] == '--teil': teil = True; i += 1
             else: ids.append(a[i]); i += 1
-        bauen(ids, tiefe, nvar, teil, threads)
+        bauen(ids, nvar, teil, threads)
     elif a[0] == 'fragen':
         fragen()
     elif a[0] == 'zusammen':
-        zusammen(int(a[1]) if len(a) > 1 else 18)
+        zusammen()
     elif a[0] == 'zeige':
         zeige(a[1])
     elif a[0] == 'bedarf':

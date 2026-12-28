@@ -15,6 +15,15 @@
   Prozessnummer.
 - Erster Befund: In der Eröffnung liegen die besten Züge oft nur 0 bis 5 Hundertstel auseinander und wechseln zwischen
   den Tiefen. Dort steht fast immer `gleichwertig`, kaum `bester`. Das ist gewollt: „bester Zug“ nur, wenn es stimmt.
+- **BT.3 vorbereitet** (nur Code, nichts gerechnet). Die Engine-Klasse in `tools/linien.py` liest jetzt den
+  Zwischenstand von `linien-pruef.py`. Das Prüfwerkzeug ist als Modul eingebunden: Motor, Einstufung, Sperre und Speichern
+  kommen aus einem Code. Bewertet wird nur nach der Liste der Endtiefe (26, knapp 30). Als Maßstab für den Verlust gilt
+  der beste Zug dieser Liste, wie in `linien-wert.json`. Alle Stockfish-Wahlen laufen über `SF.wahl`: der eigene
+  Zug, der Gegnerzug ohne Statistik und der Ersatz bei schlechtem Linienende. Die Wahl nimmt den stabil besten Zug.
+  Sonst nimmt sie unter den Zügen höchstens 10 Hundertstel dahinter den Systemzug, sonst den besten. Den Motor startet
+  sie erst bei einer fehlenden Stellung, nach der Sperre. Ohne Engine an 397 schon gerechneten Stellungen geprüft: Die
+  Wahl ist immer `bester` oder `gleichwertig`, der Verlust ist derselbe wie in der Prüfung. `--tiefe` entfällt;
+  `sf.tiefe` in `linien.json` wird 26.
 
 ## Annahmen (ohne Rückfrage getroffen)
 
