@@ -1,7 +1,7 @@
 {
   "lane": "be",
-  "ready": "4fd67c6",
-  "ready_base": "c8af106",
+  "ready": "7f5ba44",
+  "ready_base": "4fd67c6",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -10,9 +10,9 @@
     "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen (1 Zeile: for(const g of Object.values(json('begleiter.json')…))add('coach',…)); app.js spricht sie dann, sobald sie zusätzlich in saetze.js BE stehen oder der Aufruf sie freigibt. Bis dahin stumm."
   ],
   "questions": [],
-  "next": "BE.6: Test, dass Antworten der Blickschule (kompetenzAntworten() in app.js, kp und y:'blick') ins Antwortprotokoll und in den Übungskanal der Kompetenzen drohung und sicherheit gehen (Übungskanal in kompetenz.js nachlesen, nur lesen). Erst prüfen, ob schon ein Test in tests/be.test.mjs oder tests/te.test.mjs das abdeckt. Danach BE.7 (tools/meine.py schreibt messung ins Profil, docs/kompetenz.md Punkt 13, nur erfundene Partien), BE.8 (Erklärung nach Zugfrage im Bild: zum ersten neuen Satz rollen, Grund und Gegenzug zuerst).",
+  "next": "BE.7: tools/meine.py schreibt den Schlüssel messung ins Profil (Format und Grenzen: docs/kompetenz.md, Punkt 13, nur lesen; Wunsch der Spur TE). Test nur mit erfundenen Partien, keine echten Daten, kein Lauf gegen Lichess; erst prüfen, welche Tests tools/meine.py schon hat (grep -l meine tests/). Danach BE.8 (Erklärung nach Zugfrage im Bild: zum ersten neuen Satz rollen, Grund und Gegenzug zuerst).",
   "round": {
-    "turns": 30,
+    "turns": 28,
     "minutes": 25,
     "account": "c3"
   }
