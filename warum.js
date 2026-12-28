@@ -26,6 +26,7 @@ export const K={
  PLAN_EIGENE:2,    // `plan`: die nächsten zwei eigenen Züge der Lektion
  BAUSTEINE_MAX:3,  // höchstens so viele Bausteine im ersten Satz
  FOLGE_MIN:2,      // jede Folge in `nicht` hat mindestens so viele Halbzüge (Antwort und eigener Zug)
+ FOLGE_MAX:4,      // und höchstens so viele (zwei Antworten, zwei eigene Züge): genug für den Grund, kurz genug zum Vorlesen
 };
 // Pilot: drei Lektionen (TASKS.md, Abschnitt WA). Caro-Kann-Vorstoß aus Sicht von Schwarz, weil Caro-Kann zum Repertoire gehört.
 export const PILOT=['evans-main','london-main','caro-vorstoss-schwarz'];
@@ -195,7 +196,7 @@ export function pruefeEintrag(e,{fen,soll,wert,human=null,P=null}){const F=[],s=
  if(JSON.stringify(soll_)!=JSON.stringify(ist))F.push('Auswahl anders: '+ist.join(' ')+' statt '+soll_.join(' '));
  for(const n of e.nicht||[]){const v=verlust(wert,n.m),m=zug(fen,n.m);
   if(v==null||n.cp!==v)F.push(n.m+': Verlust '+n.cp+' statt '+v);
-  if(!m||!n.f||n.f.length<K.FOLGE_MIN||!spielbar(m.after,n.f))F.push(n.m+': Folge nicht spielbar');
+  if(!m||!n.f||n.f.length<K.FOLGE_MIN||n.f.length>K.FOLGE_MAX||!spielbar(m.after,n.f))F.push(n.m+': Folge nicht spielbar');
   const w=wert?.z?.[n.m];if(!w||JSON.stringify(w.slice(1,1+(n.f||[]).length))!=JSON.stringify(n.f||[]))F.push(n.m+': Folge nicht aus dem Wert');
   if(!n.s?.startsWith(nichtSatz(n.m,n.cp,vs)))F.push(n.m+': Satz passt nicht zum Verlust');
   if(staerker(n.cp,vs)&&/spielbar/i.test(n.s||''))F.push(n.m+': „spielbar“, obwohl stärker als der Lektionszug');
