@@ -224,7 +224,7 @@ Werten neu aufgebaut; der Doku-Test vergleicht sie.
 ## Befunde vor dem Einbau
 
 - **Oft kein Material in sieben Halbzügen:**
-  23 von 40 Folgen enden mit „Auf dem Brett ist noch kein Material gewonnen.“ (meist `max`). Ein Fehler von mindestens 150 cp zeigt sich oft erst später als Material. Es fehlt ein
+  23 von 40 Folgen enden mit „Auf dem Brett ist noch kein Material gewonnen.“ (alle mit `ende: 'max'`; `gewinn` setzt einen Materialgewinn voraus). Ein Fehler von mindestens 150 cp zeigt sich oft erst später als Material. Es fehlt ein
   Schlusssatz aus der Bewertung (Urteil in drei Stufen, WL.5).
 - **Dauerschach wird nicht erkannt** (Aufgabe vaIVJ, Kf2: Nh1+ Ke2 Ng3+ Kf2 …): Die Folge wiederholt sich bis `max`.
 - **Schnitt mitten im Abtausch:** Aufgabe 5mwxu endet mit Qxf3 (schlägt die Dame), der Rückschlag fiele hinter

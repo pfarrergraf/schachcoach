@@ -170,9 +170,9 @@ export function satz(s){const t=[...new Set(s.b.map(b=>teil(s.fen,s.san,b)))];if
 
 // ---------- 4. Erzwungen: warum der Verteidiger nichts Besseres hat (in dieser Reihenfolge, die erste Regel, die stimmt)
 // {t:'einziger'}            einziger legaler Zug
+// {t:'verlustMatt'}         der Zug führt nicht ins Matt, jeder andere Zug schon
 // {t:'verlust', cp}         jeder andere Zug verliert mindestens ERZWUNGEN_CP mehr (cp = kleinster Abstand); nicht, wenn der
 //                           Zug selbst ins Matt führt (Abstände zwischen Matts sind keine Bauern)
-// {t:'verlustMatt'}         wie 'verlust', jeder andere Zug führt zum Matt
 // {t:'drohung', z}          nach jeder Antwort spielt der Angreifer denselben Zug z (SAN nach dem gespielten Zug): Hauptzeile
 //                           jeder Antwort in den Werten der Stellung, beim gespielten Zug der nächste Zug der Folge. z muss
 //                           schlagen, Schach geben oder umwandeln; ein stiller Zug ist keine Drohung
