@@ -991,6 +991,44 @@ def schwarm_karten(games):
     return out, muster, z
 
 
+PH_JS = {'o': 'auf', 'm': 'mitte', 'e': 'end'}
+
+
+def messung_art(f, g):
+    k = f['k']
+    if k == 'Einsteller':
+        return 'einsteller'
+    if k == 'Drohung':  # matt: der nächste Zug des Gegners setzte matt und beendete die Partie
+        return 'matt' if g.get('st') == 'mate' and f['p'] == g['n'] - 2 else 'drohung'
+    if k == 'Taktik':
+        return 'geschenk' if f.get('mo') == 'Hängende Figur' else 'chance'
+    return 'stellung'
+
+
+def messung(games):
+    """Schlüssel `messung` für meine.js mitProfil (Format: docs/kompetenz.md, Punkt 13)"""
+    partien, fehler = [], []
+    for g in games:
+        if g['t'] == 'bullet':
+            continue
+        c = g['c']
+        win = c if g['r'] == 1 else ('b' if c == 'w' else 'w') if g['r'] == 0 else ''
+        cps = [r[3] for r in g['rows'] if r[3] is not None]
+        mx = max(-1000, min(1000, max(cps))) if cps else None
+        partien.append([g['id'], g['at'], 'classical' if g['t'] == 'klassisch' else g['t'], c, len(g['rows']), win, g.get('st'), mx])
+        fens, n = set(), 0
+        for f in sorted(g['fehl'], key=lambda f: f['p']):
+            if n >= 5:
+                break
+            if f['fen'] in fens:
+                continue
+            fens.add(f['fen'])
+            n += 1
+            fehler.append([g['id'], f['p'] // 2 + 1, messung_art(f, g), PH_JS[f['ph']], f['cb'], f['ca'],
+                           'zeitnot' if f['z'] else 'vorschnell' if f['s'] else None])
+    return {'v': 1, 'partien': partien, 'fehler': fehler}
+
+
 def cmd_profil(a):
     games = read_ana()
     if not games:
@@ -1022,6 +1060,7 @@ def cmd_profil(a):
         p['bericht'] = old['bericht']
     if muster:
         p['muster'] = muster
+    p['messung'] = messung(games)
     s = json.dumps(p, ensure_ascii=False, separators=(',', ':'))
     # Größenbremse: Baum ausdünnen, bis < 1 MB
     while len(s.encode('utf8')) > GRENZE and p['baum']:
@@ -1032,7 +1071,7 @@ def cmd_profil(a):
     open(PROF, 'w', encoding='utf8').write(s)
     if zk:
         print('Schwarm-Karten:', dict(zk))
-    print(f'profil.json: {len(s.encode("utf8")) / 1024:.0f} KB, {len(games)} Partien, {len(fehler)} Fehlstellungen, {len(p["baum"])} Baumknoten, {len(hinw)} Hinweise ({time.time() - t0:.0f}s)')
+    print(f'profil.json: {len(s.encode("utf8")) / 1024:.0f} KB, {len(games)} Partien, {len(fehler)} Fehlstellungen, {len(p["baum"])} Baumknoten, {len(hinw)} Hinweise, messung {len(json.dumps(p["messung"], separators=(",", ":"))) // 1024} KB ({time.time() - t0:.0f}s)')
     return 0
 
 
