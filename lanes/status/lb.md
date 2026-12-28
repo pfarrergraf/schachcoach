@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `lb` · bereit: si
 
 ## Fortschritt
 
-LB.1, LB.3 und LB.4 fertig, Notizen nach LB.4 berichtigt, LB.2 gebaut, Abnahme offen (Deckung unter 90 %, wartet auf den Baum). 3 von 5 abgehakt.
+LB.1, LB.3, LB.4 und LB.5 fertig, LB.2 gebaut, Abnahme offen (Deckung unter 90 %). 4 von 5 abgehakt. lb-q1 ist über PLAN.md 13.3 (BE.3) entschieden: Einträge außerhalb des Baums mit `x:1`.
 
 ## LB.1: `begleiter.js`
 
@@ -169,6 +169,19 @@ einer Lektion; die übrigen sind nach Bauernbild verglichen (mit c3 / ohne c3):
   höchstens `MAX_VERLUST` hinter dem besten. Aufbausätze wie „Nach Sbd2 und Ld3 …“ prüft er bewusst nicht. Der Test
   „jede Gruppe wird gebraucht“ vergleicht jetzt gegnerplan und plaene zusammen.
 
+## LB.5: `docs/begleiter.md` (fertig)
+
+- Format von `begleiter.json` (Kopf, Eintrag, Schreibweise englische SAN gegen deutsche Sätze, Bausteine ohne Text) und
+  `begleiter-wert.json` (Zwischenspeicher, nicht ausgeliefert), Tabelle `KONST`, Notizen samt Mustern und Satzregeln,
+  Anleitung für weitere Aufbauten, Aufrufe für den Einbau mit allen `art`-Werten, Einbau-Checkliste für BE, Liste der festen
+  Sätze je Gruppe (26 Gruppen, mit Muster und Lektion).
+- Befund für weitere Aufbauten: `tools/begleiter.mjs` rechnet nur `AUFBAUTEN[0]` und schreibt fest `begleiter.json`; im
+  Dokument als nötige Änderung genannt.
+- Test `docs/begleiter.md: …` in `tests/begleiter-daten.test.mjs`: Tabelle gleich `KONST`, jeder Export des Moduls im
+  Abschnitt Aufrufe, jedes Feld aus `begleiter.json` und `begleiter-wert.json` im Format, Liste der festen Sätze je Gruppe in
+  beiden Richtungen gleich den Notizen (id, Muster, gegnerplan, plaene mit Lektion). Gegenprobe: geänderte Konstante,
+  fehlende Lektion und fehlender Aufruf lassen ihn rot werden.
+
 ## Befunde
 
 - Baumzüge über 25 cp, mit Tiefe 22 bestätigt; der Eintrag nimmt den besseren Zug:
@@ -185,7 +198,7 @@ einer Lektion; die übrigen sind nach Bauernbild verglichen (mit c3 / ohne c3):
 
 ## Prüfung
 
-`node --test tests/*.test.mjs`: 403 bestanden, 0 fehlgeschlagen. `node tools/check.mjs`: alles in Ordnung (3 Hinweise, nicht aus LB).
+`node --test tests/*.test.mjs`: 417 bestanden, 0 fehlgeschlagen. `node tools/check.mjs`: alles in Ordnung (3 Hinweise, nicht aus LB).
 
 ## Datenvertrag für LB.2 und LB.3
 
@@ -200,7 +213,7 @@ einer Lektion; die übrigen sind nach Bauernbild verglichen (mit c3 / ohne c3):
 
 ## Nächster Schritt
 
-LB.5: `docs/begleiter.md` schreiben (Format von `begleiter.json` und `begleiter-wert.json`, Muster der Notizen, Anleitung für
-weitere Aufbauten über `AUFBAUTEN` in `begleiter.js`, Aufrufe für den Einbau: `begleiter`, `eintrag`, `gang`, `abzweig(e)`,
-`nachbesprechung`, `darf`; Liste der festen Sätze aus den Notizen). Kopfkommentar in `tools/begleiter.mjs` verweist schon
-darauf. LB.2 abhaken, sobald der Baum in der Region erweitert ist und die Deckung 90 % erreicht (lb-q1).
+LB.2 nach Entscheidung (b) (PLAN.md 13.3, BE.3): Einträge auch für eigene Stellungen nach Gegnerzügen ab 5 % in der Region, die im
+Baum keine Stellung haben (Kante ohne `n`). Zug von Stockfish (Tiefe 18, MultiPV), Feld `x:1`, `linie` nur aus Stockfish-Zügen
+oder nur `[zug]`, `k` mit dem einen Gegnerzug, Notizen-Gruppen für diese Stellungen. Deckung neu rechnen (Einträge mit `x` zählen),
+Tests und `docs/begleiter.md` (Feld `x`) nachziehen; der Doku-Test verlangt das Feld im Format. Dann LB.2 abhaken, wenn 90 % erreicht.

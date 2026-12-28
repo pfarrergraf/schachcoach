@@ -87,3 +87,23 @@ test('Plan-Sätze: genannte eigene Züge sind höchstens MAX_VERLUST schlechter 
     assert.ok(w,'Zug ohne Wert: '+pf+' '+t);const cp=(w.l.find(x=>x[0]==san)||w.z)[1];
     assert.ok(w.l[0][1]-cp<=K.MAX_VERLUST,`Plan-Satz nennt ${t}, ${w.l[0][1]-cp} cp hinter ${w.l[0][0]}: ${pf}`)}}}
  assert.ok(n>=5,'zu wenige geprüfte Züge: '+n)});
+
+// LB.5: docs/begleiter.md hält Konstanten, Aufrufe, Felder und feste Sätze gleich mit Modul, Daten und Notizen (beide Richtungen)
+test('docs/begleiter.md: Konstanten, Aufrufe, Felder und feste Sätze wie in Modul, Daten und Notizen',()=>{
+ const doc=fs.readFileSync(new URL('../docs/begleiter.md',import.meta.url),'utf8');
+ const teil=t=>{const i=doc.indexOf('\n## '+t+'\n');assert.ok(i>=0,'Abschnitt fehlt: '+t);const j=doc.indexOf('\n## ',i+1);return doc.slice(i,j<0?doc.length:j)};
+ const kd={};for(const m of teil('Konstanten (`KONST` in `begleiter.js`)').matchAll(/^\| `([A-Z_]+)` \| ([^|]+) \|/gm))kd[m[1]]=Number(m[2].trim());
+ assert.deepEqual(kd,{...K},'Tabelle der Konstanten');
+ const auf=teil('Aufrufe für den Einbau');for(const n of Object.keys(Bg))assert.ok(auf.includes('`'+n),'Aufruf fehlt im Dokument: '+n);
+ const fmt=teil('Format von `begleiter.json`'),felder=new Set(['v','aufbau','deckung',...Object.keys(D.deckung),'e']);
+ for(const r of Object.values(D.e)){for(const f of Object.keys(r))felder.add(f);if(r.droht)for(const f of Object.keys(r.droht))felder.add(f);
+  for(const x of Object.values(r.k)){for(const f of Object.keys(x))felder.add(f);for(const b of x.er)felder.add("t:'"+b.t+"'")}}
+ for(const f of felder)assert.ok(fmt.includes('`'+f)||fmt.includes('{'+f),'Feld fehlt im Format: '+f);
+ const wf=new Set;for(const w of Object.values(W))for(const f of Object.keys(w))wf.add(f);
+ for(const f of wf)assert.ok(teil('Format von `begleiter-wert.json`').includes('| `'+f+'` |'),'Feld fehlt in begleiter-wert.json: '+f);
+ const imDoc=teil('Feste Sätze').split(/^### /m).slice(1).map(b=>{const z=b.split('\n');return{id:z[0].replace(/`/g,'').trim(),
+  wenn:(b.match(/^wenn: (.*)$/m)?.[1]||'').match(/`[^`]+`/g)?.map(s=>s.slice(1,-1))||[],
+  gegnerplan:b.match(/^- gegnerplan: (.*)$/m)?.[1]??null,
+  plaene:[...b.matchAll(/^- plan(?: \(`([^`]+)`\))?: (.*)$/gm)].map(m=>m[1]?{t:m[2],l:m[1]}:{t:m[2]})}});
+ assert.deepEqual(imDoc,NOT.gruppen.map(g=>({id:g.id,wenn:g.wenn,gegnerplan:g.gegnerplan,plaene:g.plaene.map(p=>p.l?{t:p.t,l:p.l}:{t:p.t})})),'Liste der festen Sätze');
+});
