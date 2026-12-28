@@ -324,15 +324,20 @@ export function ergebnis(start,ende,a,S=[]){const v=anders(a),sd=SEITE[a],c=new 
  return{art,n,satz:G?fuell(FEST.gewinntFuer,{seite:sd,was:was(weg,D0),gegen:was(gab,A0)}):fuell(FEST.gewinnt,{seite:sd,was:was(weg,D0)})}}
 
 // ---------- 6. Die Folge
-// start = Stellung nach dem falschen Zug (Angreifer am Zug). Je Stellung ein Aufruf von rechne. Ende nach einem Zug des
-// Angreifers, der matt setzt oder Material gegenüber dem Start gewinnt, das der beste Zug des Verteidigers nicht zurückschlägt;
-// spätestens nach max (FOLGE_MAX) Halbzügen. Schritt: {fen, san, uci, nach, seite:'a'|'v', cp, b:[Baustein], e?, gleich?, satz}
+// start = Stellung nach dem falschen Zug (Angreifer am Zug). Je Stellung ein Aufruf von rechne. Gewinnt ein Zug des Angreifers
+// Material gegenüber dem Start, das der beste Zug des Verteidigers nicht zurückschlägt, rechnet die Folge weiter, solange der
+// Angreifer mit Schach oder Schlagzug weiterzieht (WL.9), und endet nach dem Zug des Angreifers mit dem größten Gewinn; Matt
+// beendet sie sofort. Spätestens nach max (FOLGE_MAX) Halbzügen. Fehlt in der Verlängerung ein Wert, gilt der bisher größte
+// Gewinn (fertig bleibt). Schneidet max die Verlängerung ab und ist max < FOLGE_MAX, ist ende 'max' (mit mehr Halbzügen kann
+// mehr kommen). Schritt: {fen, san, uci, nach, seite:'a'|'v', cp, b:[Baustein], e?, gleich?, satz}
 // o.w0 = schon gelesene Werte der Startstellung (lies), dann kein zweiter Aufruf für sie.
-export async function folge(start,rechne,o={}){const a=new Chess(start).turn(),S=[],max=o.max??K.FOLGE_MAX;let fen=start,w=o.w0??await werte(rechne,fen,false),fertig=true,ende='max',tiefe=null;
+export async function folge(start,rechne,o={}){const a=new Chess(start).turn(),S=[],max=o.max??K.FOLGE_MAX;let fen=start,w=o.w0??await werte(rechne,fen,false),fertig=true,ende='max',tiefe=null,gw=null;
  const t=x=>{if(x?.t!=null)tiefe=tiefe==null?x.t:Math.min(tiefe,x.t)};t(w);
- for(let i=0;i<max;i++){const c=new Chess(fen);if(c.isGameOver()){ende='aus';break}
-  if(!w?.z.length){fertig=false;ende='offen';break}
+ for(let i=0;i<max;i++){const c=new Chess(fen);if(c.isGameOver()){ende=gw?'gewinn':'aus';break}
+  if(!w?.z.length){if(gw){ende='gewinn';break}fertig=false;ende='offen';break}
   const best=w.z[0],m=zug(fen,best.uci),seite=c.turn()==a?'a':'v',s={fen,san:m.san,uci:best.uci,nach:m.after,seite,cp:best.cp};
+  // gw = bisher größter Gewinn {len, n}; ein stiller Zug des Angreifers beendet die Verlängerung
+  if(gw&&seite=='a'&&!m.captured&&!/[+#]/.test(m.san)){ende='gewinn';break}
   if(m.promotion)s.umw=m.promotion;if(seite=='a'){const g=gleich(w);if(g.length)s.gleich=g}S.push(s);
   const n=new Chess(m.after),wn=n.isGameOver()?null:await werte(rechne,m.after,seite=='a');t(wn);
   if(seite=='v')s.e=erzwungen(fen,w,m,wn?.z[0]?.uci);
@@ -340,14 +345,16 @@ export async function folge(start,rechne,o={}){const a=new Chess(start).turn(),S
   s.b=bausteine(fen,m.san,wn?.z[0]?.pv[1]??best.pv[2]??null,seite=='a');s.satz=satz(s);
   if(seite=='a'){if(n.isCheckmate()){ende='matt';break}
    const gew=ergebnis(start,m.after,a,S).n;
-   if(gew>=1){if(n.isGameOver()){ende='gewinn';break}if(!wn){fertig=false;ende='offen';break}
-    if(!zug(m.after,wn.z[0].uci).captured){ende='gewinn';break}}}
-  else if(!wn&&!n.isGameOver()){fertig=false;ende='offen';break}
+   if(gew>=1&&(!gw||gew>gw.n)){if(n.isGameOver()){gw={len:S.length,n:gew};ende='gewinn';break}
+    if(!wn){if(gw){ende='gewinn';break}fertig=false;ende='offen';break}
+    if(!zug(m.after,wn.z[0].uci).captured)gw={len:S.length,n:gew}}}
+  else if(!wn&&!n.isGameOver()){if(gw){ende='gewinn';break}fertig=false;ende='offen';break}
   fen=m.after;w=wn}
+ if(gw&&ende!='matt'){S.length=gw.len;if(ende=='max'&&max>=K.FOLGE_MAX)ende='gewinn'}
  const e=ergebnis(start,S.length?S.at(-1).nach:start,a,S);if(!fertig)e.satz+=' '+FEST.offen;
  return{start,angreifer:a,schritte:S,ergebnis:e,fertig,ende,tiefe}}
 // WL.6: Ergebnis entlang der Zeile pv, die die Rechenfunktion schon geliefert hat (kein weiterer Aufruf), mit den Endregeln von
-// folge: Ende nach einem Zug des Angreifers, der matt setzt oder Material gewinnt, das der nächste Zug der Zeile nicht
+// folge vor WL.9 (ohne Verlängerung): Ende nach einem Zug des Angreifers, der matt setzt oder Material gewinnt, das der nächste Zug der Zeile nicht
 // zurückschlägt; spätestens nach max Halbzügen oder am Ende der Zeile. Für Lage (Chance) und Urteil (eigener Weg) im ersten Absatz.
 export function vorschau(start,pv,max){const a=new Chess(start).turn(),c=new Chess(start),S=[];
  for(let i=0;i<Math.min(max,pv.length);i++){const seite=c.turn()==a?'a':'v',m=c.move({from:pv[i].slice(0,2),to:pv[i].slice(2,4),promotion:pv[i][4]});

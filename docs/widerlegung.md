@@ -123,6 +123,15 @@ Ende der Folge nach einem Zug des Angreifers, der matt setzt oder Material gegen
 des Verteidigers nicht zurückschlägt (wie `gain` in `explain.js`); spätestens nach `FOLGE_MAX` Halbzügen. Im Pflichtfall
 endet sie darum nicht bei Txg6, sondern mit der Umwandlung.
 
+**Ganzer Gewinn (WL.9, Befund FR):** Nach dem ersten solchen Gewinn rechnet die Folge weiter, solange der Angreifer mit
+Schach oder Schlagzug weiterzieht, und endet nach dem Zug des Angreifers mit dem größten Gewinn (ein Matt beendet sie
+sofort). Ein stiller Zug des Angreifers beendet die Verlängerung; ein Rückschlag zählt nur, wenn danach mehr gewonnen ist
+als vorher. Fehlt in der Verlängerung ein Wert (Zeit um), gilt der bisher größte Gewinn, und `fertig` bleibt `true`.
+Schneidet `max` die Verlängerung ab und ist `max` < `FOLGE_MAX`, ist `ende` `'max'`: Die App rechnet mit `max` = 1, 2, …
+und hört erst auf, wenn `ende` nicht `'max'` ist. Pflichtfall FR (`2k4r/1qp2p1p/1p6/8/Q7/1P6/2P4P/2KR4 b`, …Td8): früher
+Ende nach Dxf5+ mit „gewinnt einen Bauern“, jetzt Dg4+ f5 Dxf5+ Kb8 Txd8+ mit dem Turm. `vorschau()` (Lage, eigener Weg im
+ersten Absatz) bleibt bei der Regel ohne Verlängerung, damit sich die bestehenden Aufrufe nicht ändern.
+
 ## Begründung des richtigen Zugs (WL.4)
 
 ```js
@@ -136,7 +145,7 @@ gespielt hat (Fehlerkarte), sonst `null`. Die Teile in der Reihenfolge der Blick
 
 | Teil | Feld | Regel |
 |---|---|---|
-| Lage | `lage` | Im Schach: `schach`. Sonst Nullzug: Kosten = Wert des besten Zugs (beim einzigen Zug: des zweitbesten, wie die Klasse `chance` in `blickschule.js`) plus bester Wert des Gegners nach dem Nullzug. Ab `DROHT_CP` droht dessen bester Zug `d`, wenn er matt setzt (`matt`), eine hängende Figur auf `z` schlägt (`angriff`; hängt: mehr wert als die schlagende Figur oder mehr Angreifer als Verteidiger, `haengt`), umwandelt (`umwandlung`) oder Schach gibt (`drohung`). Ein stiller Zug ist keine Drohung. Sonst beim einzigen Zug: `chance` mit `art` `matt` (die beste Zeile setzt matt oder nur dieser Zug führt zum Matt) oder `material` (die beste Zeile gewinnt Material). „Beste Zeile“ ist seit WL.6 die Zeile, die `rechne` für den besten Zug schon geliefert hat (`vorschau`, Endregeln wie `folge`, höchstens `FOLGE_RICHTIG` Halbzüge), nicht die gerechnete Folge. Sonst `ruhig`. |
+| Lage | `lage` | Im Schach: `schach`. Sonst Nullzug: Kosten = Wert des besten Zugs (beim einzigen Zug: des zweitbesten, wie die Klasse `chance` in `blickschule.js`) plus bester Wert des Gegners nach dem Nullzug. Ab `DROHT_CP` droht dessen bester Zug `d`, wenn er matt setzt (`matt`), eine hängende Figur auf `z` schlägt (`angriff`; hängt: mehr wert als die schlagende Figur oder mehr Angreifer als Verteidiger, `haengt`), umwandelt (`umwandlung`) oder Schach gibt (`drohung`). Ein stiller Zug ist keine Drohung. Sonst beim einzigen Zug: `chance` mit `art` `matt` (die beste Zeile setzt matt oder nur dieser Zug führt zum Matt) oder `material` (die beste Zeile gewinnt Material). „Beste Zeile“ ist seit WL.6 die Zeile, die `rechne` für den besten Zug schon geliefert hat (`vorschau`, Endregeln wie `folge` vor WL.9, ohne Verlängerung, höchstens `FOLGE_RICHTIG` Halbzüge), nicht die gerechnete Folge. Sonst `ruhig`. |
 | Zug | `b`, `satz` | Immer der gespielte Zug, Bausteine wie oben, mit dem Drohzug der Lage (`rettet`, `verhindert`) |
 | Gleich gut | `gleich` | Alle anderen Züge höchstens `GLEICH_GUT_CP` hinter dem besten (beim Matt: gleich schnelles Matt), mit Namen, höchstens `GLEICH_GUT_MAX`; darüber „unter anderem“. Beim einzigen Zug dazu `einzig`: `legal` (einziger legaler Zug), `matt` (nur er setzt matt), `verlust` (jeder andere mindestens `ERZWUNGEN_CP` schlechter) |
 | Folge | `folge` | Nur beim einzigen Zug: `folge` ab der Stellung vor dem Zug (der gespielte Zug ist dort der beste und Schritt 1), höchstens `FOLGE_RICHTIG` Halbzüge, mit Erzwungen-Angaben und Ergebnis wie oben |

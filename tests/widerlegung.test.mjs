@@ -514,3 +514,32 @@ test('Urteil: Prüfung findet fremde Urteile, Absichten, Unterschiede und Wege; 
  const O=await Wl.urteil(F.fen,'Qd4',()=>{throw new Error('Zeit')});assert.equal(O.fertig,false);assert.equal(O.text,Wl.FEST.offen);
  await assert.rejects(Wl.urteil(F.fen,'Qh8',echt(F)),/nicht legal/);
  for(const t of Object.values(Wl.FEST))assert.doesNotMatch(t,/reicht nicht/)});
+
+// WL.9 (Befund FR): Pflichtfall …Td8 aus faustregeln-wert.json, eingefroren von nativem Stockfish (tools/faustregeln.mjs)
+import fs from 'node:fs';import {ANW_FAELLE,anwendungRechne} from '../tools/faustregeln.mjs';
+test('WL.9 Folge endet nicht beim ersten kleinen Gewinn: …Td8 verliert über Dxf5+ Kb8 Txd8+ den Turm',async()=>{
+ const FR=JSON.parse(fs.readFileSync(new URL('../faustregeln-wert.json',import.meta.url),'utf8')).anwendung.pflicht;
+ const {fen,zug}=ANW_FAELLE.pflicht,r=anwendungRechne(FR.werte),wert=fen=>{try{return Wl.lies(fen,r(fen))}catch{return null}};
+ const W=await Wl.widerlegung(fen,zug,r),LIN=['Qg4+','f5','Qxf5+','Kb8','Rxd8+'];
+ assert.deepEqual(W.schritte.map(s=>s.san),LIN);assert.equal(W.ergebnis.art,'turm');assert.equal(W.fertig,true);assert.equal(W.ende,'gewinn');
+ assert.match(W.ergebnis.satz,/Turm/);assert.deepEqual(Wl.pruefeFolge(W,wert),[]);
+ // Die App rechnet mit max = 1, 2, …: abgeschnitten heißt „max“, solange mehr kommen kann; erst mit fünf Halbzügen der Turm
+ const S=nach(fen,zug);
+ for(const k of [3,4]){const X=await Wl.folge(S,r,{max:k});assert.equal(X.ende,'max',k);assert.deepEqual(X.schritte.map(s=>s.san),LIN.slice(0,3),k);assert.equal(X.ergebnis.art,'bauern',k)}
+ const Y=await Wl.folge(S,r,{max:5});assert.equal(Y.ergebnis.art,'turm');assert.equal(Y.ende,'max');
+ // Fehlt in der Verlängerung ein Wert, gilt der bisher größte Gewinn; die Folge bleibt fertig
+ const ohne=f=>Wl.epd(f)==Wl.epd(nach(S,'Qg4+','f5','Qxf5+','Kb8'))?null:r(f);
+ const O=await Wl.folge(S,ohne);assert.deepEqual(O.schritte.map(s=>s.san),LIN.slice(0,3));assert.equal(O.fertig,true);assert.equal(O.ende,'gewinn');
+ assert.equal(O.ergebnis.art,'bauern');assert.deepEqual(Wl.pruefeFolge(O,fen=>ohne(fen)?Wl.lies(fen,ohne(fen)):null),[]);
+ // Ein stiller Zug des Angreifers nach dem Gewinn beendet die Verlängerung
+ const K4=nach(S,'Qg4+','f5','Qxf5+','Kb8'),T={[Wl.epd(K4)]:z([300,'h4'],[250,'Rxd8+'])},mit=f=>T[Wl.epd(f)]??r(f);
+ const Q=await Wl.folge(S,mit);assert.deepEqual(Q.schritte.map(s=>s.san),LIN.slice(0,3));assert.equal(Q.ende,'gewinn');assert.equal(Q.ergebnis.art,'bauern');
+ // Schlägt der Verteidiger sofort etwas, zählt der Gewinn erst, wenn der Angreifer zurückgeschlagen hat: Dxh7 Txd1+ Kxd1
+ const H=nach(K4,'Qxh7'),R1=nach(H,'Rxd1+'),R2=nach(R1,'Kxd1');
+ const U={[Wl.epd(K4)]:z([400,'Qxh7','Rxd1+']),[Wl.epd(H)]:alle(H,{'Rxd1+':[-300,'Kxd1']},()=>[-900]),[Wl.epd(R1)]:z([300,'Kxd1'])};
+ const V=await Wl.folge(S,f=>U[Wl.epd(f)]??r(f));
+ assert.deepEqual(V.schritte.map(s=>s.san),LIN.slice(0,3),'ohne Wert nach Kxd1 bleibt es beim Bauern');assert.equal(V.ergebnis.art,'bauern');assert.equal(V.fertig,true);
+ U[Wl.epd(R2)]=alle(R2,{Qe4:[-250,'h4']},()=>[-900]);const V2=await Wl.folge(S,f=>U[Wl.epd(f)]??r(f));
+ assert.deepEqual(V2.schritte.map(s=>s.san),[...LIN.slice(0,4),'Qxh7','Rxd1+','Kxd1']);assert.equal(V2.ergebnis.art,'bauern');assert.equal(V2.ergebnis.n,2);
+ assert.equal(V2.ende,'gewinn');assert.deepEqual(Wl.pruefeFolge(V2,f=>{const x=U[Wl.epd(f)]??(()=>{try{return r(f)}catch{return null}})();return x?Wl.lies(f,x):null}),[]);
+});
