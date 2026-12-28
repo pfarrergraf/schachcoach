@@ -400,7 +400,6 @@ export const FEST=[
  "Das ist ungenau.",
  "Das ist es nicht.",
  "Das ist nicht schlecht, aber es gibt etwas deutlich Stärkeres.",
- "Darauf kommt:",
  "Richtig!",
  "Sauber gelöst!",
  "Genau so!",

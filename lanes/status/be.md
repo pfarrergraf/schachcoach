@@ -472,8 +472,33 @@ darauf angepasst; `app.js` blieb unverändert.
 - Tests: `tests/be.test.mjs` „BE.25“ (zwei), `tests/te.test.mjs` B2 und B3 auf die neue Fassung umgestellt.
 - Gate: 649/649, check.mjs in Ordnung.
 
+## BE.26 Partieblick und jede Karte „sicher oder Fehler“ mit voller Erklärung
+
+- `app.js`: neuer Helfer `urteilErklaer(fen, m, fehler, {stat, c})` für Partieblick (`judge`, `urteil` mit eigenen Zügen),
+  Kontrast (`kontrast`) und „Sicher oder Falle?“ (`sicherKarte`: Falle verkannt und sicher). Er sagt kein eigenes Urteil (das
+  sagt die Karte, sonst doppelt wie in BE.13).
+  - **Fehler:** Widerlegung Zug um Zug mit Begründung, Ergebnis vom Brett und „Deshalb war … ein Fehler.“ (`stueckweise` +
+    `folgeZeig`, erster Schritt nach einer Rechnung; ohne Engine nur die stärkste Antwort). Kontrast und Sicher/Falle gingen
+    vorher über `widerlegt` (ganze Folge vorab gerechnet).
+  - **Sicher („spielbar“):** zuerst die stärkste Antwort auf dem Brett (`antwortZeig`, BE.25), dann der Grund: die Antwort,
+    die gefährlich aussieht (`Wl.verlockende` nach dem Zug, eine Rechnung mit allen Zügen), mit „cxd5 liegt nahe, kostet aber
+    6,0 Bauern.“, ihrer Widerlegung als Folge und „Deshalb wäre cxd5 ein Fehler.“; gibt es keine, Grund und Ergebnis der
+    stärksten Antwort entlang ihrer Zeile.
+  - Dann der Satz der Karte (Monat, Quelle, „Er sah riskant aus …“), danach **„Mehr“**: Gesamtlage und Rangliste vor dem Zug,
+    „Eigene Idee prüfen“ (`mitIdee`). Ist die Partie nach dem Zug vorbei, gibt es nichts zu erklären.
+- **Der Einzeiler aus `gain()` entfällt überall** (nicht mehr importiert). Neuer Helfer `zeile(fen, pv)`: erster Zug mit Grund
+  (Bausteine wie ein Schritt der Folge) und Ergebnis entlang der Zeile (`Wl.vorschau`, keine Rechnung). Ersetzt in „Was droht?“,
+  Lektion (falscher Zug), Tipp der Partie (`tipKey`, Gabel aus den Bausteinen), Fehlerstopp in der Partie und Rückblick
+  („Nach … gilt:“), „Vorteil verwerten“ und „Stark!“ der Fallenübung (dort jetzt der Zug des Lernenden, nicht der der Engine).
+- `saetze.js`: fester Satz „Darauf kommt:“ entfernt (kein Aufrufer mehr). „Darauf kommt“ als Einleitung des Fehlerstopps
+  (`fehler_stopp_stufe2_dann_zug`) bleibt. **Nicht neu zu vertonen**: alle neuen Sätze kommen aus `widerlegung.js` (FEST) oder
+  enthalten Züge.
+- Tests: `tests/be.test.mjs` „BE.26“ (drei, mit `urteilErklaer` und `zeile` aus app.js und erfundenen Werten), BE.9- und
+  BE.25-Prüfungen auf die neue Form umgestellt.
+- Gate: 652/652, check.mjs in Ordnung.
+
 ## Nächster Schritt
 
-main in be gemergt (28.12.). Offen: BE.26 (Partieblick und jede Urteilskarte mit voller Erklärung aus `widerlegung.js` statt Einzeiler aus `gain`), danach BE.27 (`messung` im Profil verdichten, gepackt < 250 kB).
-Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle, `partieZeig`) rechnet die ganze Folge vorab
-und zeigt bei Ergebnis „nichts“ weiter stille Züge.
+BE.26 erledigt. Offen: BE.27 (`messung` im Profil verdichten, gepackt < 250 kB; `tools/meine.py`, `meine.js`).
+Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (jetzt nur noch `partieZeig` und Zugkarte ohne Urteil)
+rechnet die ganze Folge vorab und zeigt bei Ergebnis „nichts“ weiter stille Züge.

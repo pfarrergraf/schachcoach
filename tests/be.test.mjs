@@ -392,8 +392,8 @@ test('BE.9: Taktik, Zugkarte, eigene Fehler, Sicher oder Falle und Kontrast rufe
  assert.match(fn('async function puzzle(','\nasync function tactics('),/await beurteilt\(a,\{fen:f,last:m\},\{anders:ANDERS,vorab:\[`\$\{de\(a\.san\)\}\. Das ist es nicht\.`\],c:wc\}\)/);
  assert.match(fn('async function mistake(','\nconst faelligeFehler'),/u=await beurteilt\(m,\{fen:x\.fen\},\{c:wc\}\)/);
  assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/wl\?widerlegt\(m,\{fen:k\.fen,last\}/);
- assert.match(fn('async function sicherKarte(','\nconst sicherFrei'),/Das war eine Falle\. Der Zug verliert etwas\.','trap'\);await widerlegt\(plan,\{fen:k\.fen\},\{knopf:'Weiter'\}\)/);
- assert.match(fn('async function kontrast(','\nasync function weg('),/if\(p\.urteil=='fehler'\)await widerlegt\(new Chess\(p\.fen\)\.move\(p\.zug\),\{fen:p\.fen\},\{knopf:'Weiter'\}\)/);
+ assert.match(fn('async function sicherKarte(','\nconst sicherFrei'),/Das war eine Falle\. Der Zug verliert etwas\.','trap'\);await urteilErklaer\(k\.fen,plan,true\)/,'BE.26: Folge über urteilErklaer');
+ assert.match(fn('async function kontrast(','\nasync function weg('),/await urteilErklaer\(p\.fen,new Chess\(p\.fen\)\.move\(p\.zug\),p\.urteil=='fehler'\)/);
  for(const [v,b] of [['async function puzzle(','\nasync function tactics('],['async function mistake(','\nconst faelligeFehler'],['async function zugKarte(','\n// Sicher oder Falle?'],['async function sicherKarte(','\nconst sicherFrei'],['async function kontrast(','\nasync function weg(']])
   assert.doesNotMatch(fn(v,b),/Darauf kommt/,v)});
 
@@ -977,9 +977,11 @@ test('BE.25: eine klare Urteilsfrage überall, Zug nach „Dein Zug:“, alte Fa
 
 test('BE.25: nach der Antwort steht die stärkste Antwort des Gegners auf dem Brett, in der Prüfung nicht',async()=>{const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)+1));
  // Fehler: „Darauf kommt“ bzw. Widerlegung zeigen die Antwort schon; sicherer Zug: antwortZeig
- for(const f of ['async function judge(','async function urteil('])assert.match(fn(f,'\nasync function'),/await show\(g\.moves\.slice\(0,1\)\)\}\}else await antwortZeig\(c\.fen\(\)\);/,f);
- assert.match(fn('async function sicherKarte(','\nconst sicherFrei'),/'stat',null\);await antwortZeig\(plan\.after\)\}\n return\{ok,sek,u:v\}\}$/);
- assert.match(fn('async function kontrast(','\nasync function'),/if\(p\.urteil=='fehler'\)await widerlegt\([^\n]*else\{await antwortZeig\(new Chess\(p\.fen\)\.move\(p\.zug\)\.after\);await choose/);
+ // BE.26: alle vier über urteilErklaer, das beim sicheren Zug mit antwortZeig beginnt (Ablauf im Test zu BE.26)
+ for(const f of ['async function judge(','async function urteil('])assert.match(fn(f,'\nasync function'),/await urteilErklaer\((f\+' 0 1'|x\.fen),m,want,\{stat:/,f);
+ assert.match(fn('async function sicherKarte(','\nconst sicherFrei'),/await urteilErklaer\(k\.fen,plan,false,\{stat:[^\n]*\}\)\}\n return\{ok,sek,u:v\}\}$/);
+ assert.match(fn('async function kontrast(','\nasync function'),/await urteilErklaer\(p\.fen,new Chess\(p\.fen\)\.move\(p\.zug\),p\.urteil=='fehler'\)/);
+ assert.match(fn('async function urteilErklaer(','\n// ---------- Taktik'),/else\{await antwortZeig\(m\.after\);/);
  assert.doesNotMatch(fn('async function paarFrage(','\nasync function')+fn('async function pruefung(','\nconst pruefKnoepfe'),/antwortZeig|widerlegt|show\(/,'Prüfung: Ergebnis erst am Ende');
  // antwortZeig mit Attrappen: zeigt den ersten Zug der Rechnung als Zug des Gegners; ohne Antwort (Matt) bleibt es still
  const code=a.match(/\nasync function antwortZeig[^\n]*/)[0];
@@ -990,3 +992,62 @@ test('BE.25: nach der Antwort steht die stärkste Antwort des Gegners auf dem Br
  const matt='r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 0 4',f=new Function('analyse','alive','Chess','say','show','de',code+'\nreturn antwortZeig')(async()=>{throw new Error('Stockfish rechnet nach Matt')},()=>{},Chess,()=>assert.fail('say nach Matt'),async()=>assert.fail('show nach Matt'),de);
  await f(matt);
  const pr='8/1P6/8/8/8/8/6k1/K7 w - - 0 1';assert.deepEqual((await lauf({cp:900,pv:['b7b8q']},pr)).brett,['b8=Q'])});
+
+// BE.26: Partieblick und jede Karte „sicher oder Fehler“ erklären mit widerlegung.js; der alte Einzeiler aus gain() entfällt überall.
+// urteilErklaer aus app.js mit erfundenen Werten (Stellung → Zeilen); antwortZeig als Attrappe (eigener Test bei BE.25).
+const VOR='7k/3q4/2p5/8/B4N2/8/8/6K1 w - - 0 1',FD='4k3/8/8/4p3/8/8/8/3QK3 w - - 0 1';   // Nd5 ist sicher: cxd5 liegt nahe, öffnet aber die Diagonale auf die Dame
+const nach26=(fen,...l)=>{const c=new Chess(fen);for(const z of l)c.move(Wl.zug(c.fen(),z));return c.fen()};
+const W26={[VOR]:[[60,'f4d5','h8g8'],[0,'g1f2','h8g8']],[nach26(VOR,'f4d5')]:[[0,'h8g8','d5e7'],[-600,'c6d5','a4d7','h8g7']],
+ [nach26(VOR,'f4d5','c6d5')]:[[600,'a4d7','h8g7']],[nach26(VOR,'f4d5','c6d5','a4d7')]:[[-600,'h8g7','d7e6']],[nach26(VOR,'f4d5','c6d5','a4d7','h8g7')]:[[600,'d7e6','g7f6']],
+ // Fehler: Dd4?? exd4 kostet die Dame
+ [nach26(FD,'d1d4')]:[[900,'e5d4','e1e2']],[nach26(FD,'d1d4','e5d4')]:[[-900,'e1e2','d4d3']],[nach26(FD,'d1d4','e5d4','e1e2')]:[[900,'d4d3','e2d3']]};
+const ueLauf=async(fen,zug,fehler,{antworten=[],werte=W26,stat='Dein eigener Zug, November 2026.'}={})=>{const app=datei('app.js'),code=app.slice(app.indexOf('// BE.9: Widerlegung als Folge'),app.indexOf('// ---------- Taktik'));
+ const log=[],knoepfe=[],brett=[],gerechnet=[],antwort=[],q=[...antworten];const B={set(f){brett.push(f)},flag(){},arrows(){}};
+ const analyse=async(f,{multi})=>{gerechnet.push(f);return(werte[f]||Object.entries(werte).find(([k])=>Wl.epd(k)==Wl.epd(f))?.[1]||[]).slice(0,multi).map(([cp,...pv])=>({cp,pv}))};
+ const F=new Function('KARTE','Wl','Fr','Chess','B','RED','analyse','choose','alive','say','ask','input','de','still','tick','wrongShow','sonst','ank','Date','antwortZeig',code+'\nreturn {urteilErklaer,zeile}')(
+  KARTE,Wl,Fr,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.length?q.shift():(l.find(x=>x[2])||l[0])[1]},()=>{},
+  (t,c,v)=>{log.push([t,c,v]);return{remove(){},isConnected:false}},()=>{},async()=>assert.fail('kein Zug erwartet'),de,async()=>{},()=>{},async()=>assert.fail('wrongShow'),x=>e=>x,null,{now:()=>0},
+  async f=>{antwort.push(f);log.push(['«Antwort»'])});
+ await F.urteilErklaer(fen,Wl.zug(fen,zug),fehler,{stat});return{F,log,txt:log.map(x=>x[0]).filter(t=>t!='Ich rechne die Stellung durch …'),knoepfe,brett,gerechnet,antwort}};
+
+test('BE.26: Fehler im Partieblick: Widerlegung als Folge mit Begründung und Ergebnis, kein Einzeiler, Rangliste und eigene Idee hinter „Mehr“',async()=>{
+ const fen=FD;let {txt,knoepfe,antwort}=await ueLauf(fen,'d1d4',true);
+ const i=txt.indexOf('exd4 schlägt die Dame auf d4.');assert.ok(i>=0,txt.join(' | '));
+ assert.deepEqual(txt.slice(i+1),['Schwarz gewinnt die Dame.','Deshalb war Dd4 ein Fehler.','Dein eigener Zug, November 2026.'],'Folge, Ergebnis vom Brett, Schluss, dann der Satz der Karte');
+ assert.ok(!txt.some(t=>/Darauf kommt|gewinnt die Dame$|Urteil|ist ein Fehler\./.test(t)),'kein Einzeiler, kein zweites Urteil');
+ assert.deepEqual(antwort,[],'die Folge zeigt die Antwort schon');assert.deepEqual(knoepfe.slice(-2),[['Nochmal zeigen','Weiter'],['Mehr','Weiter']]);
+ // „Mehr“: Gesamtlage und Rangliste vor dem Zug, dann „Eigene Idee prüfen“ neben „Weiter“
+ const W={...W26,[fen]:[[300,'d1d3','e8e7'],[-600,'d1d4','e5d4']]};({txt,knoepfe}=await ueLauf(fen,'d1d4',true,{werte:W,antworten:['n','m']}));
+ assert.deepEqual(knoepfe.slice(-2),[['Mehr','Weiter'],['Eigene Idee prüfen','Weiter']]);
+ assert.ok(txt.some(t=>/^Rangliste|Dd3/.test(t))&&txt.some(t=>/Dd4/.test(t)),txt.join(' | '))});
+
+test('BE.26: sicherer Zug: stärkste Antwort, dann die Antwort, die gefährlich aussieht, und warum sie nichts einbringt',async()=>{
+ let {txt,knoepfe,antwort,brett}=await ueLauf(VOR,'f4d5',false);
+ assert.deepEqual(antwort,[nach26(VOR,'f4d5')],'zuerst die stärkste Antwort des Gegners auf dem Brett (BE.25)');
+ const i=txt.indexOf('cxd5 liegt nahe, kostet aber 6,0 Bauern.');assert.ok(i>0,txt.join(' | '));assert.equal(txt.indexOf('«Antwort»'),0);
+ assert.ok(txt.includes('Lxd7 schlägt die Dame auf d7.'),txt.join(' | '));
+ assert.deepEqual(txt.slice(-3),['Weiß gewinnt die Dame.','Deshalb wäre cxd5 ein Fehler.','Dein eigener Zug, November 2026.']);
+ assert.ok(brett.includes(nach26(VOR,'f4d5','c6d5')),'die Widerlegung beginnt nach dem verlockenden Zug');
+ assert.deepEqual(knoepfe.slice(-2),[['Nochmal zeigen','Weiter'],['Mehr','Weiter']],'zwischen den Schritten höchstens „Weiter“');
+ // ohne verlockende Antwort: Grund und Ergebnis der stärksten Antwort entlang ihrer Zeile
+ const W={...W26,[nach26(VOR,'f4d5')]:[[0,'h8g8','d5e7']]};({txt,knoepfe}=await ueLauf(VOR,'f4d5',false,{werte:W}));
+ assert.deepEqual(txt,['«Antwort»','Kg8 ist ein stiller Zug. Auf dem Brett ist noch kein Material gewonnen.','Dein eigener Zug, November 2026.'],txt.join(' | '));
+ assert.deepEqual(knoepfe,[['Mehr','Weiter']]);
+ // Partie nach dem Zug vorbei: nichts zu erklären, keine Rechnung
+ const matt='7k/6pp/8/8/8/8/8/R5K1 w - - 0 1',r=await ueLauf(matt,'a1a8',false);
+ assert.deepEqual(r.txt,['Dein eigener Zug, November 2026.']);assert.deepEqual(r.gerechnet,[]);assert.deepEqual(r.knoepfe,[])});
+
+test('BE.26: zeile statt gain: erster Zug mit Grund, Ergebnis vom Brett; kein Aufrufer zeigt den alten Einzeiler',async()=>{const a=datei('app.js'),{FEST}=await import('../saetze.js');
+ const {F}=await ueLauf('7k/6pp/8/8/8/8/8/R5K1 w - - 0 1','a1a8',false),D=nach26(VOR,'f4d5');
+ const g='cxd5 schlägt den Springer auf d5 und greift mit der Dame auf d7 den Läufer auf a4 an.';assert.equal(F.zeile(D,['c6d5','a4d7']),g,'Bilanz −6: kein Gewinn, darum ohne Ergebnissatz');
+ assert.equal(F.zeile(D,['c6d5','a4d7'],{nichts:true}),g+' Auf dem Brett ist noch kein Material gewonnen.');
+ assert.equal(F.zeile(nach26(VOR,'f4d5','c6d5'),['a4d7','h8g7']),'Lxd7 schlägt die Dame auf d7. Weiß gewinnt die Dame.');
+ assert.match(F.zeile('7k/6pp/8/8/8/8/8/R5K1 w - - 0 1',['a1a8']),/^Ta8# [^.]+\. Weiß setzt matt\.$/);
+ assert.equal(F.zeile(D,[]),'');
+ assert.doesNotMatch(a,/\bgain\b(?!\(\)-Satz|\(\):)/,'gain() weder importiert noch aufgerufen');assert.match(a,/import \{de,principle,/);
+ assert.ok(!FEST.includes('Darauf kommt:'),'„Darauf kommt:“ als fester Satz entfällt');
+ const fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)+1));
+ for(const f of ['async function judge(','async function urteil(','async function kontrast('])assert.match(fn(f,'\nasync function'),/urteilErklaer\(/,f);
+ assert.equal((fn('async function sicherKarte(','\nconst sicherFrei').match(/urteilErklaer\(/g)||[]).length,2,'Sicher oder Falle: Falle verkannt und sicher');
+ assert.doesNotMatch(fn('async function paarFrage(','\nasync function')+fn('async function pruefung(','\nconst pruefKnoepfe'),/urteilErklaer/,'Prüfung: Ergebnis erst am Ende');
+ assert.doesNotMatch(a,/Darauf kommt: \$\{|\$\{g\.text\}|\.text\}\./,'kein Satz aus dem Text von gain()')});
