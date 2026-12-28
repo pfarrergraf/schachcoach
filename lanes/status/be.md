@@ -60,7 +60,14 @@
   hörbar (ohne `null`); Liste unten unter „Nachvertonen“. `sw.js` unverändert: BE.5 bringt keine neue Datei. Test in
   `tests/be.test.mjs` (jeder neu hörbare Satz hat einen Text für die Stimme, `BE` ohne Zug und Zahl, jeder feste Satz aus
   `lernen.js` steht in `BE`).
-- Gate: `node --test tests/*.test.mjs` 502/502 grün, `node tools/check.mjs` grün (3 bekannte Hinweise an Gambits).
+- **BE.7 erledigt**: `messung(games)` in `tools/meine.py`, `profil` schreibt es als `p['messung']` vor der Größenbremse
+  (die dünnt dann den Baum stärker aus). Quelle sind alle `fehl` jeder Partie, nicht die Auswahl in `fehler`. `matt` statt
+  `drohung` nur, wenn der nächste Zug des Gegners die Partie mit Matt beendete (`st=='mate'` und `p==n-2`). `ops_mate` steht
+  nicht in `analyse.jsonl`, so geht es ohne neue Analyse. `mx` ist begrenzt auf ±1000 wie `cl()` in `partien.js`. Je
+  Stellung zählt ein Fehler nur einmal, wie bei `deckel()`. Test `tests/be-messung.test.mjs` mit erfundenen Partien über
+  `uv run --with chess` (übersprungen nur ohne `uv`), Rundweg über `mitProfil` und `partie()`. Grenze: Ist `messung`
+  allein über 1 MB, schreibt `profil` die Datei trotzdem (wie bisher bei leerem Baum).
+- Gate: `node --test tests/*.test.mjs` 503/503 grün, `node tools/check.mjs` grün (3 bekannte Hinweise an Gambits).
 
 ## Für den Integrator (Browser)
 
@@ -115,6 +122,6 @@ kommen nur Bausteinsätze mit Figur und Feld vor, dort bleibt es bei `null`.
 
 ## Nächster Schritt
 
-BE.7: `tools/meine.py` schreibt den Schlüssel `messung` ins Profil (Format und Grenzen: `docs/kompetenz.md`, Punkt 13). Test
-nur mit erfundenen Partien, kein Lauf gegen Lichess. Danach BE.8 (Erklärung nach Zugfrage im Bild: zum ersten neuen Satz
-rollen, Grund und Gegenzug zuerst).
+BE.8 (Erklärung nach Zugfrage im Bild): Nach der Antwort zum ersten neuen Satz rollen und die Antwort so gliedern, dass
+Grund und Gegenzug ohne Rollen lesbar sind; Idee, Plan und Merksatz darunter. Erst die Stelle in `app.js` finden, die nach
+einer Zugfrage die Sprechblasen anhängt (`explain.js`/`coach.js` sind Shared Files, Änderungen dort nur über `wiring`).
