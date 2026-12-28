@@ -41,6 +41,7 @@ und die Endstellung; mit `tausch` die erste mit allen Zügen). Der Pflichtfall f
 
 1. **Absicht erkennen** (nur Brett): `erkenne` prüft die Zug-Regeln in dieser Reihenfolge, die erste passende ist die
    Absicht: `figuren-tauschen`, `bauern-tauschen`, `dame-offen`, `quadrat`, `bauernraub`, `rochade`, `turm-linie`, `springer-rand`, `schach`.
+   Gemeldet wird eine Absicht nur, wenn das Muster eindeutig ist (Feld `eindeutig: true`, Abschnitt „Eindeutigkeit (FR.5)“).
 2. **Vorrang**: `widerlegung.urteilKurz` bewertet den Zug. Bei „fehler“ rechnet `widerlegung.widerlegung` die
    Widerlegung. Gewinnt sie Material oder setzt sie matt (`ergebnis.art` nicht `nichts`), scheitert der Zug taktisch:
    Die Widerlegung kommt zuerst, die Faustregel nur als Satz zur Kontrolle (`FEST.vorrang` mit Frage 4 der Blickschule).
@@ -52,6 +53,40 @@ und die Endstellung; mit `tausch` die erste mit allen Zügen). Der Pflichtfall f
    Zug-Regeln den Abstand des Zugs zum besten (`GUT_CP`).
 6. **Drei Sätze**: Gedanke (bei Warnungen „Dazu gibt es eine Faustregel“), Bedingung, und was hier herauskommt mit dem
    Grund aus der Prüfung.
+
+## Eindeutigkeit (FR.5)
+
+Nach der Browserprüfung vom 28.12. meldet `erkenne(fen, zug)` eine Zug-Regel nur, wenn der Zug eindeutig nach ihr
+aussieht; jeder Eintrag trägt `eindeutig: true`. `erkenne(fen, zug, {alle: true})` liefert auch die verworfenen mit
+`eindeutig: false` und `warum`. Die App (`faustMag`, `faustFolge`) und `anwendung` sehen nur die eindeutigen; ohne
+eindeutige Zug-Regel bleibt nur eine Endspiel-Regel am Ende der Abwicklung oder keine Regel.
+
+Grundgedanke: Holt ein Zug auf dem Brett sichtbar Material, meint er eine Taktik und keine Faustregel. Das prüft
+`gewinnt()` ohne Rechnung:
+
+| `warum` | Bedeutung |
+|---|---|
+| `matt` | der Zug setzt matt |
+| `gabel` | die gezogene Figur steht sicher (kein gegnerischer Angreifer außer einem König, der nicht nehmen darf) und greift mindestens zwei Ziele an: das Schach und gegnerische Figuren (keine Bauern), die ungedeckt oder mehr wert sind als sie |
+| `schlag` | ein Schlagzug, auf den nichts legal zurückschlägt, oder eine billigere Figur nimmt eine teurere |
+| `billiger` | Tausch: eine billigere gegnerische Figur (kein König) kann die angebotene nehmen, das ist kein Tausch |
+| `nimmtNicht` | Tausch: der Gegner kann auf dem Feld gar nicht legal schlagen (etwa weil die Figur gefesselt ist) |
+| `greift` | Bauerntausch: der Bauer greift danach eine Figur an |
+| `schach` | der Zug gibt Schach; das ist dann der Zweck (Bauerntausch, Bauernraub, Rochade, Turm) |
+| `tausch` | Quadrat: der Bauer schlägt, das ist ein Tausch und kein Lauf |
+| `gesperrt` | Quadrat: der andere König steht schon vor dem Bauern |
+| `weg` | Quadrat: der König kommt dem Umwandlungsfeld nicht näher |
+| `endspiel` | Rochade: der Gegner hat keine Dame mehr |
+| `flucht` | Turm: er weicht einem Angriff (billigere Figur oder ungedeckt) auf eine andere Linie aus |
+
+Pflichtfall: Aufgabe 1380 in `puzzles.json` (Stellung `5rk1/p3R3/1pp2pP1/8/2q1n2Q/8/P6P/5RK1 b - - 2 42`), Zug Dc5+.
+Die Dame gabelt König und Turm e7; `dame-offen` und `schach` sind `eindeutig: false` mit `warum: 'gabel'`, die Anwendung
+hat `regel: null` (eingefroren als Fall `dc5`). Je Regel zwei Stellungen, in denen die Erkennung schweigt, stehen in
+`SCHWEIGT` in `tests/faustregeln.test.mjs`; die Endspiel-Regeln schweigen dort über `endRegel() = null`.
+
+Sprache der Abwicklung: nach „mit“ steht der Dativ, nach „gegen“ der Akkusativ („eine Stellung mit Dame und zwei
+Türmen gegen Dame und zwei Türme“). „Trotz des Materialrückstands“ (`dameDauerschach`) nur, wenn der Lernende am Ende
+der Abwicklung zurückliegt, sonst `dameHaelt`.
 
 ## Katalog (`KATALOG`)
 
@@ -70,7 +105,7 @@ Knopf „Weiterüben“, sonst keiner). Die Sätze sind von Hand geschrieben; da
 - Gilt nicht, wenn: der Gegner beim Tauschen Material zurückholt oder das Endspiel trotz Mehrmaterial nicht zu gewinnen ist
 - Art: `rat` · Prüfung: `endspiel` · Kontrolle vor: dem Tausch
 - Weiterüben: `endspiel:sechste`
-- Erkennung: Zug-Regel. Der Zug bietet einen Tausch an (`widerlegung.absicht` meldet `tausch`) oder schlägt eine gleich viel wertvolle Figur (kein Bauer), die der Gegner zurückschlagen kann; dazu steht der Lernende vor dem Zug mindestens einen Bauern vorn.
+- Erkennung: Zug-Regel. Der Zug bietet einen Tausch an (`widerlegung.absicht` meldet `tausch`) oder schlägt eine gleich viel wertvolle Figur (kein Bauer), die der Gegner zurückschlagen kann; dazu steht der Lernende vor dem Zug mindestens einen Bauern vorn. Schweigt bei `gabel` oder `matt`, wenn eine billigere Figur die angebotene nehmen kann (`billiger`) oder der Gegner nicht legal schlagen kann (`nimmtNicht`).
 - Beispiele: gilt `ft1`, `ft2`; gilt nicht `ft3`, `ft4`
 
 Beim gleichwertigen Figurentausch bleibt der Materialvorsprung bestehen. Oft fällt die Verwertung leichter, weil der Gegner weniger Angriffsmöglichkeiten hat. Gewonnen ist das Endspiel damit noch nicht: Ein Randbauer oder ungleichfarbige Läufer können zum Remis führen. Auch ein Zwischenschach kann den Tausch widerlegen. Deshalb prüft das Modul zuerst die Taktik und dann das Ergebnis des gewünschten Tauschs.
@@ -83,7 +118,7 @@ Beim gleichwertigen Figurentausch bleibt der Materialvorsprung bestehen. Oft fä
 - Gilt nicht, wenn: der Tausch einen gefährlichen Freibauern schafft oder dem Gegner entscheidend die Linien öffnet
 - Art: `rat` · Prüfung: `zug` · Kontrolle vor: dem Tausch
 - Weiterüben: `endspiel:falscher-laeufer`
-- Erkennung: Zug-Regel. Ein Bauernzug, der einen Bauern schlägt oder einen Bauerntausch anbietet (der Bauer steht danach im Angriff eines gegnerischen Bauern oder greift selbst einen an); dazu steht der Lernende mindestens einen Bauern zurück.
+- Erkennung: Zug-Regel. Ein Bauernzug, der einen Bauern schlägt oder einen Bauerntausch anbietet (der Bauer steht danach im Angriff eines gegnerischen Bauern oder greift selbst einen an); dazu steht der Lernende mindestens einen Bauern zurück. Schweigt bei `gabel` oder `matt`, bei Schach und wenn der Bauer danach eine Figur angreift (`greift`).
 - Beispiele: gilt `bt1`, `bt2`; gilt nicht `bt3`, `bt4`
 
 Wer hinten liegt, braucht Remis, und viele Endspiele mit Mehrmaterial sind ohne Bauern nicht zu gewinnen: Eine Leichtfigur allein setzt nicht matt, Turm gegen Läufer hält meist. Jeder Bauerntausch nimmt dem Gegner einen möglichen Gewinner. Falsch wird es, wenn der Tausch ihm einen Freibauern schafft oder eine Linie für seine Türme öffnet. Ob der Tausch hilft, ist vom Brett allein nicht zu sehen; das Modul misst darum den Abstand zum besten Zug (`GUT_CP`).
@@ -96,7 +131,7 @@ Wer hinten liegt, braucht Remis, und viele Endspiele mit Mehrmaterial sind ohne 
 - Gilt nicht, wenn: der andere König den Bauern aufhält oder gegen einen Randbauern die Umwandlungsecke erreicht
 - Art: `rat` · Prüfung: `endspiel` · Kontrolle vor: dem Zug
 - Weiterüben: `endspiel:opposition`
-- Erkennung: Endspiel-Regel. Am Ende der Abwicklung stehen nur die Könige und ein Bauer des Lernenden auf dem Brett. Die Prüfung ist exakt über `kpk()`.
+- Erkennung: Endspiel-Regel. Am Ende der Abwicklung stehen nur die Könige und ein Bauer des Lernenden auf dem Brett. Die Prüfung ist exakt über `kpk()`. Ein anderes Material (zweiter Bauer, eine Figur) oder der Lernende ohne den Bauern: keine Regel.
 - Beispiele: gilt `kpk1`, `kpk2`; gilt nicht `kpk3`, `kpk4`
 
 Viele Tauschfolgen enden bei König und Bauer gegen König. Ein Schlüsselfeld sichert dem eigenen Bauern die Umwandlung; manchmal läuft er ohne Hilfe durch. Ein König vor dem Bauern allein garantiert keinen Gewinn. Auch Opposition hilft nur zusammen mit Bauernfeld und Zugrecht. Beim Randbauern ist besonders wichtig, ob der Verteidiger die Umwandlungsecke erreicht. Ein weit entfernter König kann auch gegen einen Randbauern verlieren. `kpk()` entscheidet das Ergebnis exakt.
@@ -109,7 +144,7 @@ Viele Tauschfolgen enden bei König und Bauer gegen König. Ein Schlüsselfeld s
 - Gilt nicht, wenn: Bauern oder der andere König ihm den Weg versperren oder ein zweiter Freibauer ihn ablenkt
 - Art: `rat` · Prüfung: `endspiel` · Kontrolle vor: dem Zug
 - Weiterüben: `endspiel:quadrat`
-- Erkennung: Zug-Regel. Nur Könige und Bauern auf dem Brett. Als Läufer: ein Freibauer zieht. Als Jäger: der König zieht, und der Gegner hat einen Freibauern; gemeint ist der, der am wenigsten Züge bis zur Umwandlung braucht.
+- Erkennung: Zug-Regel. Nur Könige und Bauern auf dem Brett. Als Läufer: ein Freibauer zieht. Als Jäger: der König zieht, und der Gegner hat einen Freibauern; gemeint ist der, der am wenigsten Züge bis zur Umwandlung braucht. Schweigt, wenn der Bauer schlägt (`tausch`), der andere König schon vor ihm steht (`gesperrt`) oder der Jäger dem Umwandlungsfeld nicht näher kommt (`weg`).
 - Beispiele: gilt `q1`, `q2`; gilt nicht `q3`, `q4`
 
 Die Zählung ersetzt das Rechnen: Passt der König in das Quadrat zwischen Bauer und Umwandlungsfeld (mit Zugrecht gezählt, vom Grundfeld ein Doppelschritt), holt er den Bauern ein. Die Zählung nimmt an, dass dem König nichts im Weg steht. Eigene oder fremde Bauern, der andere König oder ein zweiter Freibauer ändern den Weg, und dann täuscht das Quadrat. Die Prüfung vergleicht deshalb die Vorhersage der Zählung mit dem echten Ergebnis.
@@ -122,7 +157,7 @@ Die Zählung ersetzt das Rechnen: Passt der König in das Quadrat zwischen Bauer
 - Gilt nicht, wenn: der Gegner eine Remisstellung hält, etwa die Philidor-Stellung
 - Art: `rat` · Prüfung: `endspiel` · Kontrolle vor: dem Zug
 - Weiterüben: `endspiel:lucena`
-- Erkennung: Endspiel-Regel. Am Ende der Abwicklung je ein Turm und genau ein Bauer mehr für den Lernenden.
+- Erkennung: Endspiel-Regel. Am Ende der Abwicklung je ein Turm und genau ein Bauer mehr für den Lernenden. Zwei Mehrbauern, gleich viele Bauern oder eine Figur dazu: keine Regel.
 - Beispiele: gilt `tm1`, `tm2`; gilt nicht `tm3`, `tm4`
 
 Lucena und Philidor sind zwei wichtige Grundstellungen im Turmendspiel. In der Lucena-Stellung steht der Bauer bereits auf der siebten Reihe, sein König vor ihm und der gegnerische König abgeschnitten. Eine Turmbrücke hilft gegen die seitlichen Schachs. In der Philidor-Verteidigung sperrt der Turm zunächst die dritte Reihe aus Sicht des Verteidigers. Rückt der Bauer vor, wechselt der Turm zu Schachs von hinten. Ein abgeschnittener König allein beweist keinen Gewinn. Das Modul bewertet die konkrete Stellung; die Schlüssel `lucena` und `philidor` sind keine vollständige Erkennung dieser Grundstellungen. Ihre Sätze nennen deshalb nur das Ergebnis der Rechnung.
@@ -135,7 +170,7 @@ Lucena und Philidor sind zwei wichtige Grundstellungen im Turmendspiel. In der L
 - Gilt nicht, wenn: weit getrennte Freibauern die Verteidigung überfordern oder weitere Figuren den Angriff verstärken
 - Art: `rat` · Prüfung: `endspiel` · Kontrolle vor: dem Tausch
 - Weiterüben: `endspiel:ungleiche-laeufer`
-- Erkennung: Endspiel-Regel. Am Ende der Abwicklung je ein Läufer auf verschiedenen Farben und ein Materialunterschied.
+- Erkennung: Endspiel-Regel. Am Ende der Abwicklung je ein Läufer auf verschiedenen Farben und ein Materialunterschied. Gleich viele Bauern oder weitere Figuren: keine Regel.
 - Beispiele: gilt `ul1`, `ul2`; gilt nicht `ul3`, `ul4`
 
 Die Läufer beherrschen verschiedene Feldfarben. Der Verteidiger kann daher eine Blockade auf Feldern aufbauen, die der gegnerische Läufer nicht angreift. König und Läufer halten so oft auch mehrere Mehrbauern auf. Weit getrennte Freibauern können diese Verteidigung überfordern. Mit weiteren Figuren werden Königsangriffe wichtiger; Remis ist dann ebenfalls möglich, aber die Läuferfarben allein erklären es nicht.
@@ -148,7 +183,7 @@ Die Läufer beherrschen verschiedene Feldfarben. Der Verteidiger kann daher eine
 - Gilt nicht, wenn: der König den Schachs entkommt oder der Gegner den Damentausch erzwingt
 - Art: `rat` · Prüfung: `endspiel` · Kontrolle vor: dem Schach
 - Weiterüben: keiner
-- Erkennung: Zug-Regel. Die Dame gibt Schach, der Lernende steht mindestens einen Bauern zurück und vor dem anderen König stehen höchstens `SCHILD_MAX` Bauern.
+- Erkennung: Zug-Regel. Die Dame gibt Schach, der Lernende steht mindestens einen Bauern zurück und vor dem anderen König stehen höchstens `SCHILD_MAX` Bauern. Schweigt, wenn das Schach sichtbar Material holt (`gabel`, `schlag`): Das ist kein Dauerschach-Gedanke.
 - Beispiele: gilt `do1`, `do2`; gilt nicht `do3`, `do4`
 
 Die Dame erreicht viele Felder und kann einen offenen König mit Schachs verfolgen. Entscheidend ist, ob der Gegner den Schachs entkommt oder einen Damentausch erzwingt. Fehlende Schutzbauern allein garantieren kein Dauerschach. Die Erkennung meldet deshalb nur einen möglichen Gedanken; die Rechnung prüft, ob die Stellung zu halten ist. Ein Remiswert allein beweist keine bestimmte Dauerschachfolge. Der Anwendungssatz behauptet deshalb nur, dass die Stellung nach der Rechnung zu halten ist.
@@ -161,7 +196,7 @@ Die Dame erreicht viele Felder und kann einen offenen König mit Schachs verfolg
 - Gilt nicht, wenn: er dort eine wichtige Drohung aufstellt oder etwas Nötiges deckt
 - Art: `warnung` · Prüfung: `zug` · Kontrolle vor: dem Zug
 - Weiterüben: `lektion:noah`
-- Erkennung: Zug-Regel. Ein Springer zieht ohne zu schlagen auf die a- oder h-Linie.
+- Erkennung: Zug-Regel. Ein Springer zieht ohne zu schlagen auf die a- oder h-Linie. Schweigt bei `gabel` (mit oder ohne Schach) und `matt`.
 - Beispiele: gilt `sr1`, `sr2`; gilt nicht `sr3`, `sr4`
 
 Vom Rand aus greift ein Springer höchstens vier Felder an, in der Mitte bis zu acht. Ein Randzug kann trotzdem gut sein: Er droht etwas Wichtiges oder erfüllt eine nötige Verteidigungsaufgabe. Ein beliebiger Angriff genügt dafür nicht. Auch die vier Felder erklären keinen Figurenverlust; dafür zeigt die App zuerst die konkrete Widerlegung. Als Warnung gilt die Regel, wenn der Zug teuer ist.
@@ -174,7 +209,7 @@ Vom Rand aus greift ein Springer höchstens vier Felder an, in der Mitte bis zu 
 - Gilt nicht, wenn: der Turm dort verloren geht oder an anderer Stelle dringend gebraucht wird
 - Art: `rat` · Prüfung: `zug` · Kontrolle vor: dem Zug
 - Weiterüben: `endspiel:kurze-seite`
-- Erkennung: Zug-Regel. Ein Turm zieht ohne zu schlagen auf eine Linie ohne eigenen Bauern (offen oder halb offen) oder auf die siebte Reihe aus Sicht des Lernenden.
+- Erkennung: Zug-Regel. Ein Turm zieht ohne zu schlagen auf eine Linie ohne eigenen Bauern (offen oder halb offen) oder auf die siebte Reihe aus Sicht des Lernenden. Schweigt bei `gabel`, `matt`, Schach und wenn der Turm einem Angriff auf eine andere Linie ausweicht (`flucht`).
 - Beispiele: gilt `tl1`, `tl2`; gilt nicht `tl3`, `tl4`
 
 Auf offenen Linien können Türme in die gegnerische Stellung eindringen. Auf der siebten Reihe finden sie oft Bauern als Angriffsziele. Auch eine umkämpfte Linie kann dafür richtig sein. Ein Angriff auf den Turm allein widerlegt den Zug nicht: Der Turm kann gedeckt sein oder mit Tempo etwas Wichtigeres drohen. Die Rechnung prüft, ob das Eindringen funktioniert oder anderswo eine dringendere Aufgabe wartet.
@@ -187,7 +222,7 @@ Auf offenen Linien können Türme in die gegnerische Stellung eindringen. Auf de
 - Gilt nicht, wenn: der Bauer ohne Gefahr zu holen ist
 - Art: `warnung` · Prüfung: `zug` · Kontrolle vor: dem Schlagen
 - Weiterüben: `lektion:blackburne`
-- Erkennung: Zug-Regel. Der Zug schlägt einen Bauern, die Zugnummer der FEN ist höchstens `EROEFFNUNG_ZUG` und mindestens `UNENTWICKELT_MIN` eigene Leichtfiguren stehen noch auf dem Ausgangsfeld.
+- Erkennung: Zug-Regel. Der Zug schlägt einen Bauern, die Zugnummer der FEN ist höchstens `EROEFFNUNG_ZUG` und mindestens `UNENTWICKELT_MIN` eigene Leichtfiguren stehen noch auf dem Ausgangsfeld. Schweigt bei `gabel`, `matt` und Schach.
 - Beispiele: gilt `br1`, `br2`; gilt nicht `br3`, `br4`
 
 In der Eröffnung zählt jedes Tempo. Wer mit unentwickelten Figuren auf Bauernjagd geht, gibt dem Gegner Zeit, mit Tempo zu entwickeln und anzugreifen, oft gegen den König in der Mitte. Ist der Bauer ohne Gefahr zu holen (der Gegner hat keine schnelle Antwort), darf man ihn nehmen. Als Warnung gilt die Regel, wenn das Schlagen teuer ist.
@@ -200,7 +235,7 @@ In der Eröffnung zählt jedes Tempo. Wer mit unentwickelten Figuren auf Bauernj
 - Gilt nicht, wenn: dabei Material verloren geht oder der König in einen Angriff läuft
 - Art: `rat` · Prüfung: `zug` · Kontrolle vor: der Rochade
 - Weiterüben: `lektion:fried-liver`
-- Erkennung: Zug-Regel. Der Zug ist eine Rochade.
+- Erkennung: Zug-Regel. Der Zug ist eine Rochade. Schweigt bei `matt`, Schach und ohne gegnerische Dame (`endspiel`).
 - Beispiele: gilt `ro1`, `ro2`; gilt nicht `ro3`, `ro4`
 
 Die Rochade bringt den König aus der Mitte, wo sich Linien zuerst öffnen, und verbindet die Türme. Sie ist gut, wenn dein König dort sicherer steht und kein wichtiger Zwischenzug nötig ist. Geht dabei Material verloren oder läuft der König in einen Angriff, ist sie es nicht.
@@ -213,7 +248,7 @@ Die Rochade bringt den König aus der Mitte, wo sich Linien zuerst öffnen, und 
 - Gilt nicht, wenn: das Schach Material gewinnt, einen Angriff stärkt, matt setzt oder ein Dauerschach erzwingt
 - Art: `warnung` · Prüfung: `zug` · Kontrolle vor: dem Schach
 - Weiterüben: keiner
-- Erkennung: Zug-Regel. Der Zug gibt Schach und ist nicht schon als Dame gegen offenen König oder als Tausch erkannt.
+- Erkennung: Zug-Regel. Der Zug gibt Schach und ist nicht schon als Dame gegen offenen König oder als Tausch erkannt. Schweigt, wenn das Schach sichtbar Material holt (`gabel`, `schlag`); `matt` ist kein Schach mit „+“.
 - Beispiele: gilt `sc1`, `sc2`; gilt nicht `sc3`, `sc4`
 
 Ein Schach erzwingt eine Antwort. Es kann Material gewinnen, einen Angriff verstärken, matt setzen oder ein Dauerschach sichern. Es kann auch eine stärkere Fortsetzung auslassen. Ein guter Schachzug muss nichts sofort gewinnen; manchmal hält er nur das Gleichgewicht. Die Bewertung prüft den Abstand zum besten Zug, und eine konkrete taktische Widerlegung hat Vorrang.
@@ -232,7 +267,7 @@ bei `art: 'warnung'` gilt sie, wenn der Zug teuer ist.
 | `quadrat` | die Zählung des Quadrats das echte Ergebnis vorhersagt | `quadratStimmt`, `quadratTaeuscht` |
 | `turm-mehrbauer` | die Rechnung das Ergebnis „gewonnen“ meldet; der Satz behauptet keine erkannte Lucena- oder Philidor-Stellung | `lucena`, `philidor`, `turmAbgeschnittenRemis`, `turmVorGewinn` |
 | `ungleiche-laeufer` | das Ergebnis remis ist | `laeuferHaelt`, `laeuferGewinnt` |
-| `dame-offen` | das Ergebnis nicht verloren ist | `dameDauerschach`, `dameReichtNicht` |
+| `dame-offen` | das Ergebnis nicht verloren ist; „trotz des Materialrückstands“ nur, wenn der Lernende am Ende zurückliegt | `dameDauerschach`, `dameHaelt`, `dameReichtNicht` |
 | `springer-rand` | der Zug teuer ist (Warnung) | `randWenig`, `randAngriff`, `randTrotzdem` |
 | `turm-linie` | der Zug gut ist | `linieSiebte`, `linieOffen`, `linieHalb`, `linieAngriff`, `linieAnderswo` |
 | `bauernraub` | der Zug teuer ist (Warnung) | `raubUnentwickelt`, `raubSicher` |
@@ -340,6 +375,7 @@ Vertonung (PLAN.md, Abschnitt 6); diese Spur vertont nichts.
 - `laeuferHaelt`: Mit den ungleichfarbigen Läufern hält der Verteidiger.
 - `laeuferGewinnt`: Trotz ungleichfarbiger Läufer reicht der Vorsprung hier.
 - `dameDauerschach`: Nach der Rechnung hältst du die Stellung trotz des Materialrückstands.
+- `dameHaelt`: Nach der Rechnung hältst du die Stellung.
 - `dameReichtNicht`: Nach der Rechnung rettet das Damenschach die Stellung nicht.
 - `randWenig`: Von {z} aus kann ein Springer höchstens {n} Felder angreifen.
 - `randAngriff`: Von {z} aus greift der Springer {art} an.
@@ -378,8 +414,8 @@ Ergebnis von `anwendung`:
 | Feld | Inhalt |
 |---|---|
 | `fen`, `zug`, `uci` | Stellung vor dem Zug, Zug als SAN und UCI |
-| `regel` | `{id, …}` die erkannte Absicht (erste Zug-Regel) oder, ohne Zug-Regel, die Endspiel-Regel; `null`: keine Regel, dann `text` leer, `saetze` leer, nichts zeigen |
-| `absicht` | alle passenden Zug-Regeln in der Reihenfolge der Erkennung |
+| `regel` | `{id, …, eindeutig: true}` die erkannte Absicht (erste eindeutige Zug-Regel) oder, ohne Zug-Regel, die Endspiel-Regel `{id}` (ohne Feld `eindeutig`, sie folgt allein aus dem Material; nicht auf `regel.eindeutig` prüfen); `null`: keine Regel, dann `text` leer, `saetze` leer, nichts zeigen |
+| `absicht` | alle eindeutig passenden Zug-Regeln in der Reihenfolge der Erkennung (`erkenne(fen, zug)`) |
 | `endRegel` | `{id}` der Endspiel-Regel am Ende der Abwicklung oder `null` |
 | `abwicklung` | wie oben |
 | `pruefung` | `{gilt: true\|false\|null, grund, v}` zur Regel; `grund` ist ein Schlüssel in `FEST`, `v` die Platzhalter |
@@ -453,7 +489,7 @@ Dein Gedanke: Ein Mehrbauer kann im Turmendspiel gewinnen. Das gilt, wenn du die
 
 - `gegenlesen`: unabhängige GL.5-Kontrolle aller 48 Beispiele, vor und nach dem Zug auf Tiefe 26 mit MultiPV 1. Neu rechnen: `STOCKFISH=$HOME/.local/bin/stockfish node tools/faustregeln.mjs --gegenlesen`. Jede Zugfolge und jede Einordnung wird in `tests/faustregeln-gl.test.mjs` geprüft.
 - `kpk`: Auswahl der 200 Stellungen (fest vor der Rechnung) und je `[fen, cp, tiefe]` von nativem Stockfish.
-- `anwendung`: je Fall (Pflichtfall und die 48 Beispiele) alle Stellungen, nach denen `anwendung()` fragt, mit allen
+- `anwendung`: je Fall (Pflichtfall, `dc5` aus FR.5 und die 48 Beispiele) alle Stellungen, nach denen `anwendung()` fragt, mit allen
   Zügen. `anwendungRechne(werte)` aus `tools/faustregeln.mjs` spielt sie ab und wirft bei einer unbekannten Stellung.
 - Neu rechnen: `STOCKFISH=$HOME/.local/bin/stockfish node tools/faustregeln.mjs --anwendung [--nur fall,…]` (rechnet
   nur fehlende oder geänderte Fälle, meldet `ABWEICHUNG` und Exit 1, wenn Regel oder `gilt` vom Eintrag abweicht);
@@ -466,7 +502,7 @@ Dein Gedanke: Ein Mehrbauer kann im Turmendspiel gewinnen. Das gilt, wenn du die
 - **`widerlegung.folge` endet beim ersten Gewinn** (für WL, unter `wiring` gemeldet): Im Pflichtfall endet die
   Widerlegung nach Dxf5+ mit „gewinnt einen Bauern“; der Turm (Kb8 Txd8+) steht dahinter. `verlustLinie()` umgeht es.
   Ändert WL `folge()` oder `widerlegung()`, fragt `anwendung()` nach neuen Stellungen und die eingefrorenen Tests werden
-  rot; dann im selben Zug `--anwendung --nur` mit allen 49 Fällen neu einfrieren.
+  rot; dann im selben Zug `--anwendung --nur` mit allen 50 Fällen neu einfrieren.
 - **Alle teuren Zug-Regel-Fälle laufen über den Vorrang.** Die zwölf Beispiele, in denen ein Zug gegen eine Warnung
   verstößt oder einen Rat teuer befolgt, verlieren Material; dort ist `text` nur der Satz zur Kontrolle. Kein Beispiel
   zeigt einen teuren Regelsatz ohne Taktik. In sr1, sr2, sc1 und sc2 hängt die Figur einfach; Satz drei in `saetze`

@@ -4,7 +4,23 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `fr`
 
 ## Fortschritt
 
-FR.1 bis FR.4 fertig (4 von 4), Spur übergeben. Gate grün: `node --test tests/*.test.mjs` 624 von 624, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+FR.1 bis FR.5 fertig (5 von 5), Spur übergeben. Gate grün: `node --test tests/*.test.mjs` 640 von 640, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+
+## FR.5: Erkennung strenger (Browserprüfung 28.12.)
+
+- `erkenne(fen, zug)` meldet nur eindeutige Absichten (`eindeutig: true`); `erkenne(fen, zug, {alle: true})` zeigt auch verworfene mit
+  `eindeutig: false` und `warum`. App (`faustMag`, `faustFolge`) und `anwendung` sehen nur die eindeutigen, kein Wiring nötig.
+- Grundgedanke `gewinnt()` (nur Brett): Matt, Gabel (gezogene Figur sicher, mindestens zwei Ziele aus Schach und Figuren, die ungedeckt
+  oder mehr wert sind; Bauern zählen nicht, sonst schwiege „Turm auf die siebte“) oder Schlag ohne legalen Rückschlag heißt Taktik, keine
+  Faustregel. Dazu je Regel eigene Gründe (`billiger`, `nimmtNicht`, `greift`, `schach`, `tausch`, `gesperrt`, `weg`, `endspiel`,
+  `flucht`), Liste in `docs/faustregeln.md`, Abschnitt „Eindeutigkeit (FR.5)“. `flucht` nur bei Wechsel der Linie, weil BE-Tests
+  (Tf6, Td6 auf derselben Linie) den Turm-Gedanken erwarten.
+- Pflichtfall Aufgabe 1380 (`5rk1/p3R3/…`, Dc5+): keine Absicht, eingefroren als Fall `dc5` (regel null); die Auftrags-FEN ohne Tf8
+  ebenso (Brett). `SCHWEIGT` in `tests/faustregeln.test.mjs`: je Regel zwei Stellungen, in denen die Erkennung schweigt.
+- sc3 (Sc7+) und sc4 (De4+) waren Gabeln und schweigen jetzt; ersetzt durch Schachs ins Matt (Db8+, Th1+), neu eingefroren
+  (`--anwendung`, dann `--gegenlesen` für alle 48).
+- Sprache: „mit Dame und zwei Türmen“ (Dativ nach „mit“, Akkusativ nach „gegen“); `dameDauerschach` („trotz des Materialrückstands“)
+  nur bei Rückstand am Ende der Abwicklung, sonst neuer Satz `dameHaelt`. Der Satz braucht vor der Sprachausgabe einen Clip.
 
 ## FR.3: König und Bauer gegen König exakt
 
@@ -88,4 +104,5 @@ FR.1 bis FR.4 fertig (4 von 4), Spur übergeben. Gate grün: `node --test tests/
 ## Nächster Schritt
 
 Keiner in dieser Spur (`done: true`). Offen für andere: WL-Wiring zu `widerlegung.folge` (Beiblatt), GL.5 Gegenlesen des Katalogs,
-BE.17 Einbau nach `docs/faustregeln.md`, Abschnitt „Aufruf für den Einbau (BE.17)“.
+BE.17 Einbau nach `docs/faustregeln.md`, Abschnitt „Aufruf für den Einbau (BE.17)“. Neu aus FR.5: der Satz `FEST.dameHaelt`
+(„Nach der Rechnung hältst du die Stellung.“) braucht vor der Sprachausgabe einen Clip (Stimme, nicht diese Spur).

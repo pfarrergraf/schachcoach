@@ -24,9 +24,9 @@ test('Katalog: zwölf Regeln, vollständig, jede genau einmal erkannt, Verweise 
 
 test('Erkennung: jede Zug-Regel mit einem Fall, der passt, und einem, der nicht passt',()=>{
  const P='2k4r/1qp2p1p/1p6/8/Q7/1P6/2P4P/2KR4 b - - 0 1';
- assert.equal(ids(P)('Rd8')[0],'figuren-tauschen');assert.deepEqual(F.erkenne(P,'Rd8')[0],{id:'figuren-tauschen',a:'r',n:1});
+ assert.equal(ids(P)('Rd8')[0],'figuren-tauschen');assert.deepEqual(F.erkenne(P,'Rd8')[0],{id:'figuren-tauschen',a:'r',n:1,eindeutig:true});
  assert.ok(!ids('2k4r/1qp4p/1p6/8/Q7/1P6/2P4P/2KR4 b - - 0 1')('Rd8').includes('figuren-tauschen'),'ohne Mehrbauer kein Tausch-Gedanke');
- const B='4k3/8/3n4/4p3/3P4/8/8/4K3 w - - 0 1';
+ const B='4k3/8/2n5/4p3/3P4/8/8/4K3 w - - 0 1';
  assert.deepEqual(ids(B)('dxe5'),['bauern-tauschen']);assert.deepEqual(ids(B)('Kd2'),[]);
  assert.deepEqual(ids('4k3/8/8/1N2p3/3P4/8/8/4K3 w - - 0 1')('dxe5'),[],'mit Mehrmaterial nicht');
  const Q='r5k1/8/8/8/8/1q6/5PPP/3Q2K1 w - - 0 1';
@@ -34,16 +34,16 @@ test('Erkennung: jede Zug-Regel mit einem Fall, der passt, und einem, der nicht 
  assert.deepEqual(ids('r5k1/5ppp/8/8/8/1q6/5PPP/3Q2K1 w - - 0 1')('Qd8+'),['schach'],'König mit Bauern: nur Schach');
  assert.deepEqual(ids('r5k1/5ppp/8/8/8/1q6/5PPP/3Q2K1 w - - 0 1')('Qd2'),[]);
  const S='8/8/8/8/P4k2/8/8/K7 w - - 0 1';
- assert.deepEqual(F.erkenne(S,'a5'),[{id:'quadrat',rolle:'laeufer',z:'a5'}]);
- assert.deepEqual(F.erkenne('8/8/8/8/P4k2/8/8/K7 b - - 0 1','Ke5'),[{id:'quadrat',rolle:'jaeger',z:'a4'}]);
+ assert.deepEqual(F.erkenne(S,'a5'),[{id:'quadrat',rolle:'laeufer',z:'a5',eindeutig:true}]);
+ assert.deepEqual(F.erkenne('8/8/8/8/P4k2/8/8/K7 b - - 0 1','Ke5'),[{id:'quadrat',rolle:'jaeger',z:'a4',eindeutig:true}]);
  assert.deepEqual(ids('8/8/8/8/P4k2/8/8/K5n1 w - - 0 1')('a5'),[],'mit Figur kein Quadrat');
  const R='rnb1kbnr/pp2pppp/1q6/2pp4/3P1B2/5N2/PPP1PPPP/RN1QKB1R b KQkq - 3 4';
- assert.deepEqual(F.erkenne(R,'Qxb2'),[{id:'bauernraub',n:4}]);
+ assert.deepEqual(F.erkenne(R,'Qxb2'),[{id:'bauernraub',n:4,eindeutig:true}]);
  assert.deepEqual(ids(R.replace(/ 4$/,' 20'))('Qxb2'),[],'nach der Eröffnung kein Bauernraub');
- const O='r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';
+ const O='r2qk2r/8/8/8/8/8/8/R2QK2R w KQkq - 0 1';
  assert.deepEqual(ids(O)('O-O'),['rochade']);assert.deepEqual(ids(O)('Kf1'),[]);
  const T='4k3/pp4pp/8/8/8/8/PP4PP/R3K3 w - - 0 1';
- assert.deepEqual(F.erkenne(T,'Rd1'),[{id:'turm-linie',l:'d',offen:true,siebte:false,z:'d1'}]);assert.deepEqual(ids(T)('Rb1'),[]);
+ assert.deepEqual(F.erkenne(T,'Rd1'),[{id:'turm-linie',l:'d',offen:true,siebte:false,z:'d1',eindeutig:true}]);assert.deepEqual(ids(T)('Rb1'),[]);
  assert.deepEqual(F.erkenne('4k3/p5pp/8/8/8/8/1R4PP/4K3 w - - 0 1','Rb7')[0].siebte,true);
  const N='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
  assert.deepEqual(ids(N)('Nh3'),['springer-rand']);assert.deepEqual(ids(N)('Nf3'),[]);
@@ -94,7 +94,7 @@ test('Prüfung der Endspiel-Regeln: gilt und gilt nicht mit Grund',()=>{
  const U='8/8/8/2k1b3/1p1p4/1K6/6B1/8 w - - 0 1';
  assert.deepEqual(pr({id:'ungleiche-laeufer'},ab(U,'b','remis')),{gilt:true,grund:'laeuferHaelt',v:{}});
  assert.deepEqual(pr({id:'ungleiche-laeufer'},ab(U,'b','gewinn')),{gilt:false,grund:'laeuferGewinnt',v:{}});
- assert.deepEqual(pr({id:'dame-offen'},ab(U,'w','remis')),{gilt:true,grund:'dameDauerschach',v:{}});
+ assert.deepEqual(pr({id:'dame-offen'},ab(U,'w','remis',{nach:-1})),{gilt:true,grund:'dameDauerschach',v:{}});
  assert.deepEqual(pr({id:'dame-offen'},ab(U,'w','verlust')),{gilt:false,grund:'dameReichtNicht',v:{}});
  // Quadrat: der Bauer a5 läuft dem König f4 davon (außerhalb), der König e5 steht drin
  const S='8/8/8/8/P4k2/8/8/K7 w - - 0 1';
@@ -156,7 +156,7 @@ test('Pflichtfall …Td8: Turmtausch mit Mehrbauer, Vorrang für die Widerlegung
  assert.equal(D.auswahl.TIEFE>=18,true);
  const A=await F.anwendung(P.fen,P.zug,anwendungRechne(P.werte));
  assert.equal(A.fertig,true);assert.equal(A.zug,'Rd8');
- assert.deepEqual(A.regel,{id:'figuren-tauschen',a:'r',n:1});
+ assert.deepEqual(A.regel,{id:'figuren-tauschen',a:'r',n:1,eindeutig:true});
  assert.ok(A.vorrang,'der Zug scheitert taktisch');
  assert.equal(A.vorrang.schritte[0].san,'Qg4+');assert.equal(A.vorrang.schritte[1].san,'f5');assert.notEqual(A.vorrang.ergebnis.art,'nichts');
  // …Td8 verliert den Turm: entlang der Zeile Dg4+ f5 Dxf5+ Kb8 Txd8+ (vor WL.9 endete widerlegung.folge schon beim Bauern; seit WL.9 nennt sie den Turm ebenfalls)
@@ -210,4 +210,65 @@ test('Anwendung ohne passende Regel und Sätze ohne offene Platzhalter',async()=
  const C=await F.anwendung(N,'Nh3',rechne);assert.equal(C.regel.id,'springer-rand');assert.equal(C.saetze[0],'Dazu gibt es eine Faustregel: Ein Springer am Rand ist meist schlecht.');
  assert.match(C.saetze[2],/^Hier ist Nh3 gut: /);
  for(const t of Object.values(F.FEST))assert.equal((t.match(/\{/g)||[]).length,(t.match(/\}/g)||[]).length);
+});
+
+// FR.5 Erkennung strenger: je Regel zwei Stellungen, in denen der Zug nach der Regel aussieht, sie aber nicht meint. Zug-Regeln:
+// erkenne() meldet nichts, mit {alle:true} steht die Regel mit eindeutig:false und dem Grund da. Endspiel-Regeln: endRegel() ist null.
+export const SCHWEIGT={
+ 'figuren-tauschen':[['4k3/6pp/5n2/5p2/8/2N2P2/PP4PP/4K3 w - - 0 1','Ne4','billiger'],['4k3/4n3/8/3r4/8/8/5PPP/3RR1K1 w - - 0 1','Rxd5','nimmtNicht']],
+ 'bauern-tauschen':[['4k3/8/2n1p3/8/3P4/8/8/4K3 w - - 0 1','d5','greift'],['4k3/8/3n1n2/4p3/3P4/8/8/4K3 w - - 0 1','dxe5','gabel']],
+ 'dame-offen':[['5rk1/p3R3/1pp2pP1/8/2q1n2Q/8/P6P/5RK1 b - - 2 42','Qc5+','gabel'],['6k1/5ppp/8/3q4/4N3/8/6KP/RR6 b - - 0 1','Qxe4+','schlag']],
+ quadrat:[['8/1k6/8/8/1P6/8/8/K7 w - - 0 1','b5','gesperrt'],['8/8/8/8/P4k2/8/8/K7 b - - 0 1','Kg5','weg']],
+ bauernraub:[['r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4','Qxf7#','matt'],['r3kbnr/pp2pppp/n7/8/8/6P1/PPPPPPBP/RNBQK1NR w KQkq - 0 4','Bxb7','gabel']],
+ rochade:[['r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1','O-O','endspiel'],['4rkr1/4p1p1/8/8/8/8/8/4K2R w K - 0 1','O-O#','matt']],
+ 'turm-linie':[['4k3/pp4pp/8/4b3/8/8/PR4PP/4K3 w - - 0 1','Rd2','flucht'],['6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1','Ra8#','matt']],
+ 'springer-rand':[['4k3/8/1q6/2r5/8/2N5/8/4K3 w - - 0 1','Na4','gabel'],['6k1/5q2/8/8/6N1/8/8/4K3 w - - 0 1','Nh6+','gabel']],
+ schach:[['r3k3/5ppp/8/1N6/8/8/5PPP/6K1 w - - 0 1','Nc7+','gabel'],['r3k3/5ppp/8/8/8/3Q4/5PPP/6K1 w - - 0 1','Qe4+','gabel']],
+ // Endspiel-Regeln: Stellung am Ende der Abwicklung, Seite des Lernenden
+ kpk:[['4k3/8/4K3/4P3/4p3/8/8/8 w - - 0 1','w'],['4k3/8/4K3/4P3/8/8/8/6N1 w - - 0 1','w']],
+ 'turm-mehrbauer':[['1K1k4/1P6/8/8/8/8/r6P/2R5 w - - 0 1','w'],['1K1k4/1P6/8/8/8/8/r7/2R1B3 w - - 0 1','w']],
+ 'ungleiche-laeufer':[['8/8/8/2k1b3/1p6/1KP5/6B1/8 w - - 0 1','b'],['8/8/8/2k1b3/1p1p4/1K6/6B1/r6R w - - 0 1','b']],
+};
+test('FR.5 Erkennung schweigt: je Regel zwei Stellungen, die nach der Regel aussehen, sie aber nicht meinen',()=>{
+ assert.deepEqual(Object.keys(SCHWEIGT).sort(),F.KATALOG.map(r=>r.id).sort());
+ for(const [id,L] of Object.entries(SCHWEIGT)){assert.equal(L.length,2,id);
+  for(const [fen,x,warum] of L){
+   if(F.END_REGELN.includes(id)){assert.equal(F.endRegel(fen,x),null,id+' '+fen);continue}
+   assert.deepEqual(F.erkenne(fen,x),[],id+' '+x+': '+JSON.stringify(F.erkenne(fen,x)));
+   const a=F.erkenne(fen,x,{alle:true}).find(r=>r.id==id);assert.ok(a,id+' '+x+': die Regel sähe passend aus');
+   assert.equal(a.eindeutig,false,id);assert.equal(a.warum,warum,id+' '+x)}}
+ // Gegenprobe: ohne den Bauern f5 ist Se4 der Tausch-Gedanke; jede gemeldete Absicht ist eindeutig
+ assert.deepEqual(F.erkenne('4k3/6pp/5n2/8/8/2N2P2/PP4PP/4K3 w - - 0 1','Ne4').map(r=>[r.id,r.eindeutig]),[['figuren-tauschen',true]]);
+ for(const [k,X] of Object.entries(BEISPIELE))for(const r of F.erkenne(X.fen,X.zug))assert.equal(r.eindeutig,true,k);
+});
+
+test('FR.5 Pflichtfall Aufgabe 1380: Dc5+ gabelt König und Turm, keine Absicht, auch nicht „Schach nur mit Zweck“',async()=>{
+ const X=ANW_FAELLE.dc5,P=D.dc5;assert.deepEqual({fen:P.fen,zug:P.zug},X);
+ const Q=JSON.parse(fs.readFileSync(new URL('../puzzles.json',import.meta.url),'utf8')).find(q=>q[3]==1380&&q[1].startsWith('5rk1/p3R3/'));
+ const c=new Chess(Q[1]),u=Q[2].split(' ');c.move({from:u[0].slice(0,2),to:u[0].slice(2,4)});assert.equal(c.fen(),X.fen,'Stellung der Aufgabe');
+ assert.equal(c.move({from:u[1].slice(0,2),to:u[1].slice(2,4)}).san,'Qc5+','Lösungszug');
+ // die Stellung aus dem Auftrag (ohne Turm f8) ebenso
+ for(const fen of [X.fen,'6k1/p3R3/1pp2pP1/8/2q1n2Q/8/P6P/5RK1 b - - 0 1']){assert.deepEqual(F.erkenne(fen,'Qc5+'),[],fen);
+  assert.deepEqual(F.erkenne(fen,'Qc5+',{alle:true}).map(r=>[r.id,r.warum]),[['dame-offen','gabel'],['schach','gabel']],fen);
+  assert.equal(F.endRegel(nachZug(fen,'Qc5+'),'b'),null)}
+ const A=await F.anwendung(X.fen,X.zug,anwendungRechne(P.werte));
+ assert.equal(A.fertig,true);assert.equal(A.regel,null);assert.deepEqual(A.absicht,[]);assert.equal(A.text,'');assert.deepEqual(A.saetze,[]);assert.equal(A.verweis,null);
+});
+
+test('FR.5 Sprache: „mit Dame und zwei Türmen“, „trotz des Materialrückstands“ nur bei Rückstand',async()=>{
+ assert.equal(F.endspiel('3qk3/8/8/8/8/8/8/R2QK2R w - - 0 1').name,'eine Stellung mit Dame und zwei Türmen gegen Dame');
+ assert.equal(F.endspiel('3qkr2/8/8/8/8/8/8/R2QK2R w - - 0 1').name,'eine Stellung mit Dame und zwei Türmen gegen Dame und Turm');
+ assert.equal(F.endspiel('2rqkr2/8/8/8/8/8/8/3QK1NN w - - 0 1').name,'eine Stellung mit Dame und zwei Springern gegen Dame und zwei Türme');
+ assert.equal(F.endspiel('2bqkb2/8/8/8/8/8/8/3QK3 b - - 0 1').name,'eine Stellung mit Dame gegen Dame und zwei Läufer');
+ // Akkusativ statt Dativ im Teil mit „mit“ (Türmen, Springern, Läufern schließt \b aus)
+ const FALSCH=/mit (?:(?! gegen ).)*\b(zwei|drei|vier) (Türme|Springer|Läufer)\b(?:(?! gegen ).)* gegen /;
+ assert.match('eine Stellung mit Dame und zwei Türme gegen Dame',FALSCH);assert.doesNotMatch('eine Stellung mit Dame gegen Dame und zwei Türme',FALSCH);
+ for(const fen of ['3qk3/8/8/8/8/8/8/R2QK2R w - - 0 1','2rqkr2/8/8/8/8/8/8/3QK1NN w - - 0 1'])assert.doesNotMatch(F.endspiel(fen).name,FALSCH,fen);
+ const U='8/8/8/2k1b3/1p1p4/1K6/6B1/8 w - - 0 1';
+ assert.deepEqual(pr({id:'dame-offen'},ab(U,'w','remis',{nach:-1})),{gilt:true,grund:'dameDauerschach',v:{}});
+ assert.deepEqual(pr({id:'dame-offen'},ab(U,'w','remis',{nach:0})),{gilt:true,grund:'dameHaelt',v:{}});
+ assert.doesNotMatch(F.FEST.dameHaelt,/trotz/i);
+ for(const [k,X] of Object.entries(BEISPIELE)){const A=await F.anwendung(X.fen,X.zug,anwendungRechne(D[k].werte)),t=A.saetze.join(' ');
+  if(/Materialrückstand/.test(t))assert.ok(A.abwicklung.nach<0,k+': '+t);
+  assert.doesNotMatch(t,FALSCH,k)}
 });
