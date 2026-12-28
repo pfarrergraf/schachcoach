@@ -1,7 +1,7 @@
 {
   "lane": "be",
-  "ready": "7e7534b",
-  "done": true,
+  "ready": null,
+  "done": false,
   "waits_on": [],
   "wiring": [
     "tools/stimme.mjs und saetze.js (Integrator, angekündigt): Vertonung der festen Sätze aus WL.5 (FEST.urt*, abs*, faust*, besser, unterschied, u*, partie) und aus BE.11 in app.js ('Gesucht ist hier aber ein anderer Zug.', 'Dein Weg:', 'Der beste Weg:', seit BE.14 CHANCE 'Der Zug verliert nichts sofort, lässt aber die Chance der Stellung aus.'); bis dahin stumm (say(…,null)). Seit BE.12 sagt die App den Unterschied der Wege (FEST.unterschied) als eigenen Satz nach „Mehr“; seit BE.16 in app.js LEKTION_PLAN 'Stockfish sieht hier einen anderen Zug vorn; die Lektion folgt ihrem Plan.'.",
@@ -9,7 +9,7 @@
     "widerlegung.js (Spur wl, ~3 Zeilen, optional): urteilKurz unterscheidet verpasste Chance und Widerlegung nicht (lageVon ohne e, lage.t nie 'chance'). Vorschlag: ergebnis der Zeile des gespielten Zugs ab m.after (vorschau(m.after, ich.pv.slice(1), FOLGE_MAX)) als R.gegner liefern und den Satz als FEST.chanceVerpasst; app.js (BE.14, verpasst()) rechnet das bis dahin selbst."
   ],
   "questions": [],
-  "next": "Alle BE-Punkte (BE.1–BE.16) erledigt, Gate grün; neue Punkte vom Integrator. BE.16 (701ab7a, 7e7534b): Zugkarte mit warum.json-Eintrag für den gespielten Zug zeigt den allgemeinen Absatz aus widerlegung.js erst auf „Mehr“ (richtigZeig eintrag), „Mehr“ ohne Absatz sagt FEST.offen bzw. Lage + LEKTION_PLAN. Hinweis an den Integrator (keine BE-Aufgabe): widerlegt() ohne Urteil (Kontrast, Sicher/Falle, partieZeig) rechnet die ganze Folge vorab und zeigt bei Ergebnis 'nichts' weiter stille Züge.",
+  "next": "Neue Punkte BE.17 bis BE.20 in TASKS.md (PLAN.md Abschnitte 16, 16.1, 16.2). Antwort des Integrators in handoff/answers/be.md lesen (Eintrag be-start). Zuerst BE.19, dann was frei wird.",
   "round": {
     "turns": 22,
     "minutes": 20,
