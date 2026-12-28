@@ -192,3 +192,7 @@ dialog.sh .sheet{max-height:88dvh;overflow:auto;overscroll-behavior:contain;padd
 /* Kapitel: Stationen und Fallen-Übersicht */
 .kst{background:var(--card);border:0;border-radius:12px;margin-top:10px}.kst summary .tx b{display:block;font-weight:600;font-size:17px}.kst summary small{display:block;color:var(--sec);font-size:14px}.kst summary em{font-style:normal;font-size:13px;color:var(--sec);white-space:nowrap}.kst>.list{margin:0 -16px;border-top:.5px solid var(--sep);border-radius:0 0 12px 12px}
 .kft table{width:100%;border-collapse:collapse;font-size:15px}.kft th{text-align:left;font-weight:400;padding:9px 8px 9px 0}.kft thead th{color:var(--sec);font-size:13px;padding-top:0}.kft td{padding:9px 0;color:var(--sec);width:62px}.kft tbody tr{border-top:.5px solid var(--sep)}.kft .k2{color:var(--green-tx);font-weight:600}.kft .k1{color:inherit}
+/* Kompetenzprofil (TE.3): je Kompetenz drei Kanäle mit Bereich als SVG */
+.kp{padding:10px 0}.kp+.kp{border-top:.5px solid var(--sep)}.kp>b{display:block;font-size:17px;font-weight:600;margin-bottom:4px}
+.kz{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 12px;align-items:center;padding:3px 0;font-size:15px}.kz>span{color:var(--sec)}.kz small{grid-column:2;color:var(--sec);font-size:13px;line-height:1.3}
+.kz svg{display:block;width:100%;height:8px}.kz .sp{fill:var(--fill)}.kz .br{fill:var(--tint);opacity:.35}.kz .kw{fill:var(--tint)}
