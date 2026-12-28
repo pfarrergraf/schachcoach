@@ -1,0 +1,72 @@
+// VT.2: vertiefung.json für den Piloten (tools/vertiefung.mjs). Rechnet nichts: jede Bewertung und jeder beste Zug wird in
+// vertiefung-wert.json nachgeschlagen, jede Häufigkeit in human.json, jeder Grund und jede Folge auf dem Brett.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {Chess} from '../chess.js';import * as Vt from '../vertiefung.js';import * as Wl from '../widerlegung.js';import {LESSONS} from '../lessons.js';import {FOLGEN} from '../folgen.js';
+import {NAMEN,PERSON} from '../warum.js';import {PILOT,R,quellen} from '../tools/vertiefung.mjs';
+const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
+const D=json('vertiefung.json'),W=json('vertiefung-wert.json'),H=json('human.json');
+const Q={openings:json('openings.json'),human:H,traps:json('traps.json'),lektionen:LESSONS,folgen:FOLGEN,person:[NAMEN,PERSON]};
+const E=Object.entries(D.e);
+const wert=fen=>W.w[Vt.epd(fen)];
+const sicht=(fen,seite)=>{const c=new Chess(fen);if(c.isCheckmate())return c.turn()==seite?-Vt.K.MATT_CP:Vt.K.MATT_CP;const w=wert(fen);return c.turn()==seite?w.cp:-w.cp};
+
+test('VT.2 Pilot: genau die vier Stellungen, jede besteht alle Prüfungen gegen Brett und Daten',()=>{
+ assert.deepEqual(E.map(([k])=>k).sort(),PILOT.map(P=>Vt.epd(Vt.start(P))).sort());
+ assert.equal(D.v,Vt.V);
+ for(const [k,e] of E)assert.deepEqual(Vt.pruefe(e,k,Q),[],e.zuege)});
+
+test('VT.2 Tiefe 20 oder mehr; jede Bewertung steht in vertiefung-wert.json mit derselben Tiefe',()=>{
+ assert.ok(D.sf.tiefe>=Vt.K.TIEFE_MIN);assert.equal(W.tiefe,D.sf.tiefe);assert.equal(R.TIEFE,D.sf.tiefe);
+ for(const [,e] of E){assert.ok(e.verwertung.tiefe>=Vt.K.TIEFE_MIN);for(const c of [...e.antworten.map(a=>a.cp),e.verwertung.cp])assert.ok(Number.isFinite(c))}});
+
+test('VT.2 Häufigkeiten: jeder Schlüssel steht in human.json, Antworten ab 3 % (höchstens fünf), die beste genau einmal',()=>{
+ for(const [k,e] of E){const h=H[k];assert.ok(h,'human.json kennt '+e.zuege);assert.equal(e.n,h[0]);
+  const A=e.antworten;assert.ok(A.length>=1&&A.length<=Vt.K.ANTWORTEN_MAX);assert.equal(A.filter(a=>a.beste).length,1,e.zuege);
+  const oft=h[1].filter(x=>x[1]>=Vt.K.ANTEIL_MIN).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  // die häufigen Züge in Reihenfolge, bis auf den Platz, den die beste Verteidigung braucht
+  const ohne=A.filter(a=>!a.beste||oft.slice(0,Vt.K.ANTWORTEN_MAX).includes(a.zug)).map(a=>a.zug);
+  assert.deepEqual(ohne,oft.slice(0,ohne.length),e.zuege);
+  for(const a of A)if(a.anteil!=null){const x=h[1].find(x=>x[0]==a.zug);assert.equal(a.anteil,x[1]);assert.equal(a.partien,Math.round(h[0]*x[1]))}}});
+
+test('VT.2 Rechnung belegt: beste Verteidigung, eigene Antwort, Folge und Verwertung sind die Züge von Stockfish',()=>{
+ for(const [,e] of E){const s0=Vt.start(e),w0=wert(s0),beste=e.antworten.find(a=>a.beste);
+  assert.equal(beste.zug,Wl.zug(s0,w0.pv[0]).san,e.zuege);
+  for(const a of e.antworten){const f1=Wl.zug(s0,a.zug).after,w=wert(f1);assert.ok(w,a.zug);
+   assert.equal(a.cp,w.cp,'cp aus Sicht des Lernenden (am Zug): '+a.zug);
+   const c=new Chess(f1),pv=w.pv.slice(0,1+R.FOLGE).map(u=>c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);
+   assert.equal(a.antwort,pv[0]);assert.equal(a.folge,pv.slice(1).join(' '))}
+  const S=e.verwertung.schritte;assert.equal(S[0].zug,beste.zug);let fen=s0;
+  for(const [i,x] of S.entries()){if(i)assert.equal(x.zug,Wl.zug(fen,wert(fen).pv[0]).san,e.zuege+' Schritt '+i);fen=Wl.zug(fen,x.zug).after}
+  assert.equal(Vt.spiele(S.map(x=>x.zug),s0).zuege.at(-1).color,e.seite,'Verwertung endet mit dem eigenen Zug');
+  assert.equal(e.verwertung.cp,sicht(fen,e.seite))}});
+
+test('VT.2 Verwertung: höchstens zwölf Halbzüge; vorher nur Schluss, wenn die Lage eindeutig und ruhig ist',()=>{
+ for(const [,e] of E){const S=e.verwertung.schritte,s0=Vt.start(e);assert.ok(S.length<=Vt.K.VERWERTUNG_MAX);
+  const fen=Vt.spiele(S.map(x=>x.zug),s0).fen,c=new Chess(fen);
+  if(S.length<Vt.K.VERWERTUNG_MAX&&!c.isGameOver()){const w=wert(fen),ruhig=!Wl.zug(fen,w.pv[0]).captured,cp=-w.cp,mat=Vt.ergebnis(fen,e.seite).n;
+   assert.ok(ruhig&&(cp>=Vt.K.GEWONNEN_CP||mat>=R.MATERIAL_MIN&&cp>=Vt.K.KLAR_CP),e.zuege)}}});
+
+test('VT.2 Wörter nie stärker als die Rechnung: „gewonnen“ nur ab der Schwelle, kein Wort, wo der Lernende schlechter steht',()=>{
+ for(const [,e] of E){const S=Vt.saetze(e),lagen=S.filter(x=>x.art=='lage').map(x=>x.t);
+  const cps=[...e.antworten.map(a=>a.cp),e.verwertung.cp];
+  assert.equal(lagen.length,cps.filter(c=>Vt.wortVon(c)).length);
+  for(const c of cps){const w=Vt.wortVon(c);if(w=='gewonnen')assert.ok(c>=Vt.K.GEWONNEN_CP);if(c<=-Vt.K.BEQUEM_CP)assert.equal(w,null)}
+  assert.ok(!S.some(x=>/gewonnen/.test(x.t)&&x.art!='lage'))}});
+
+test('VT.2 Matts: erzwungen (Stockfish meldet Matt in höchstens fünf Zügen), auf dem Brett geprüft; Fallen aus den Lektionen',()=>{
+ for(const [,e] of E)for(const M of e.matts||[]){const s0=Vt.start(e),a=Vt.spiele(M.ab||'',s0);assert.ok(a,M.titel);
+  if(M.art=='matt'){const w=wert(a.fen);assert.ok(w.cp>=1e4-10*Vt.K.MATT_ZUEGE,M.titel);assert.equal(new Chess(a.fen).turn(),M.seite);
+   assert.match(M.titel,/^Matt auf [a-h][1-8]$/)}
+  else assert.ok(LESSONS.some(L=>L.title==M.titel&&e.quellen.lektionen.includes(L.id)),M.titel)}});
+
+test('VT.2 Quellen: alle Lektionen und Folgen der Seite, deren Weg durch die Stellung führt; die Pilotquellen sind dabei',()=>{
+ for(const [k,e] of E)assert.deepEqual(e.quellen,quellen(k,e.seite));
+ const q=z=>E.find(([,e])=>e.zuege==z)[1].quellen;
+ for(const id of ['englund','englund-nebenwege'])assert.ok(q('d4 e5 dxe5').lektionen.includes(id));
+ assert.ok(q('d4 e5 dxe5').folgen.includes('zeig-london-autopilot'));assert.ok(q('d4 d5 Bf4 c5 e3').folgen.includes('zeig-london-db6'));
+ assert.ok(q('d4 d5 Bf4 Nf6 e3 e6 Nf3').folgen.includes('zeig-london-plan'));assert.ok(q('e4 c6 d4 d5 e5 Bf5').folgen.includes('zeig-caro-vorstoss'));
+ assert.ok(q('d4 d5 Bf4 Nf6 e3 e6 Nf3').lektionen.includes('plaene-london-e5'),'auch über Zugumstellung')});
+
+test('VT.2 Sätze: keine Person, keine offenen Platzhalter; Texte für die Stimme mit de()',()=>{
+ const T=Vt.texte(D);assert.ok(T.length>0);
+ for(const t of T)assert.doesNotMatch(t,/\{\w+\}/,t)});

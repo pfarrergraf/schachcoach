@@ -130,3 +130,9 @@ test('VT.1 Abfragen und Sätze: Eintrag je Stellung, je Lektion und Folge; Texte
  assert.ok(S.filter(x=>x.stumm).every(x=>x.art=='beleg'));
  const T=Vt.texte(d);assert.ok(T.includes('Deine Antwort: Sf3.'));assert.ok(T.includes('Sf3 deckt den Bauern auf e5 und entwickelt eine Figur.'));
  assert.ok(!T.some(t=>/Partien auf dieser Spielstärke/.test(t)),'Zahlen bleiben stumm');assert.ok(T.every(t=>t==de(t)))});
+
+test('VT.2 Anteil ab 95 %: „Fast immer“ statt einer Zahl, auch bei einer nicht besten Antwort',()=>{
+ assert.equal(Vt.anteilText(0.96),null);
+ assert.equal(Vt.satzAnteil({zug:'Nxe4',anteil:0.96},'b'),'Fast immer spielt Weiß: Nxe4.');
+ assert.equal(Vt.satzAnteil({zug:'Nxe4',anteil:0.96,beste:true},'b'),'Fast immer spielt Weiß: Nxe4.');
+ assert.equal(Vt.satzAnteil({zug:'Nc6',anteil:0.949},'w'),'In neun von zehn Partien spielt Schwarz: Nc6.')});

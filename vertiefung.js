@@ -55,6 +55,7 @@ export const FEST={
  versuchAngriff:'{gegner} will {art} auf {z} angreifen.',
  versuchFalle:'{gegner} hofft auf eine Falle: {titel}.',
  anteil:'{anteil} spielt {gegner}: {zug}.',
+ fastImmer:'Fast immer spielt {gegner}: {zug}.',
  selten:'Selten gespielt, aber die beste Verteidigung: {zug}.',
  beste:'Die beste Verteidigung: {zug}.',
  beleg:'Grundlage: {n} Partien auf dieser Spielstärke.',
@@ -171,8 +172,8 @@ export function ergebnis(fen,seite,vorher=null){const c=new Chess(fen),g=anders(
 export function satzVersuch(E,fen=start(E)){const v=E.versuch,g=SEITE[anders(E.seite)];if(!v)return null;
  if(v.t=='falle')return fuell(FEST.versuchFalle,{gegner:g,titel:v.titel});
  const s=Bg.brett(fen)[v.z];return fuell(v.t=='zurueck'?FEST.versuchZurueck:FEST.versuchAngriff,{gegner:g,art:s?ART[s.t]:'{art}',z:v.z})}
-// Ansage einer Antwort des Gegners: mit Anteil, sonst als beste Verteidigung
-export function satzAnteil(a,seite){const t=anteilText(a.anteil);
+// Ansage einer Antwort des Gegners: mit Anteil (ab 95 % „Fast immer“), sonst als beste Verteidigung
+export function satzAnteil(a,seite){const t=anteilText(a.anteil);if(a.anteil>=0.95)return fuell(FEST.fastImmer,{gegner:SEITE[anders(seite)],zug:a.zug});
  return t?fuell(FEST.anteil,{anteil:t,gegner:SEITE[anders(seite)],zug:a.zug}):a.beste?fuell(a.anteil==null?FEST.beste:FEST.selten,{zug:a.zug}):null}
 export const belegZeile=n=>n?fuell(FEST.beleg,{n:zahlDe(n)}):null;
 export const satzFrage=(a,seite)=>fuell(FEST.frage,{gegner:SEITE[anders(seite)],zug:a.zug})+' '+FEST.frageWas;

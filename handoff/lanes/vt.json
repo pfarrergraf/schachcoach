@@ -5,13 +5,13 @@
   "done": false,
   "waits_on": [],
   "wiring": [
-    "tools/stimme.mjs: nach VT.2 eine Zeile für die festen Sätze der Vertiefung: import {texte as vtTexte} from '../vertiefung.js' (in die Importzeile) und for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); (1 Zeile + Import)"
+    "tools/stimme.mjs: Sätze der Vertiefung (119 Stück, Stand VT.2): in die Importzeile import {texte as vtTexte} from '../vertiefung.js'; und eine Zeile neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); (texte() liefert schon mit de()). 1 Zeile + Import."
   ],
   "questions": [],
-  "next": "VT.2: tools/vertiefung.mjs -> vertiefung.json für den Piloten. Schlüssel = Stellung mit dem Gegner am Zug: Englund 'd4 e5 dxe5' (Quellen englund, englund-nebenwege, zeig-london-autopilot); London gegen ...c5/...Db6 aus der Linie von zeig-london-db6, Schlüssel VOR ...Db6, damit Db6 unter den Antworten steht; London gegen ...Ld6 aus zeig-london-plan ('d4 d5 Bf4 Nf6 e3 e6 Nf3', vor ...Ld6); Caro-Kann Vorstoß 'e4 c6 d4 d5 e5' (vor ...Lf5). STOCKFISH=$HOME/.local/bin/stockfish, höchstens 16 Fäden, Tiefe >= 20. Antworten aus human.json (höchstens 5, ab 3 % oder beste Verteidigung), Gründe mit Vt.bausteine, Verwertung entlang der besten Verteidigung (<= 12 Halbzüge), Mattbilder (Matt in <= 5). Prüfen mit Vt.pruefe(E,key,{openings,human,traps,lektionen,folgen,person:[NAMEN,PERSON]}); Test tests/vertiefung-daten.test.mjs: jeder Pilotschlüssel hat einen Eintrag in human.json (sonst Lücke im Status). Vorher in vertiefung.js nachholen: anteilText gibt ab 95 % null, dann fehlt der Satz einer nicht-besten Antwort; festen Satz 'Fast immer spielt {gegner}: {zug}.' plus Test. Im wiring die Zahl der Clips (texte(json).length) nachtragen. Später (VT.3/4): vor dem Eintrag in sw.js TE.7 (Startgröße +60 kB) prüfen, vertiefung.json ggf. erst bei Bedarf laden.",
+  "next": "VT.3 Namen zeigen. Zuerst rein in vertiefung.js: nameNeu(O, zuege, zuletzt) -> Name nur, wenn er auf genau diesem Halbzug neu erreicht wird (nameVon(...).ply == Zahl der Züge) und nicht gleich zuletzt (kein Name zweimal hintereinander); karte(D, O, H, zuege) -> {name, versuch (aus dem Eintrag, falls vorhanden), beleg (Partien aus human.json an der Stellung, stumm), lage (satzLage nur aus vertiefung.json, sonst weglassen)}; neue feste Sätze in FEST. Tests in tests/vertiefung.test.mjs mit dem Englund-Gambit (nach 1.d4 e5 'Das ist das Englund-Gambit.', nach 2.dxe5 nicht noch einmal). Dann app.js (höchstens 20 Zeilen für VT insgesamt; be, ru, zg arbeiten dort auch: vorher main hereinholen, nichts umbauen): Namenszeile über dem Text in Lektion, 'Zeig mir', Sparring und Begleiter, einmal gesprochen. Daten: vertiefung.json/openings.json – vor dem Eintrag in sw.js TE.7 (Startgröße +60 kB) prüfen; openings.json ist groß (≈440 kB), Namen ggf. nur bei Bedarf laden. vertiefung.json neu erzeugen: STOCKFISH=$HOME/.local/bin/stockfish node tools/vertiefung.mjs (aus dem Zwischenspeicher vertiefung-wert.json in Sekunden). Neue Sätze -> wiring-Zahl (texte(json).length) nachtragen.",
   "round": {
-    "turns": 40,
-    "minutes": 45,
+    "turns": 45,
+    "minutes": 70,
     "account": "c3"
   }
 }
