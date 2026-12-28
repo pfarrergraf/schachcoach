@@ -147,7 +147,7 @@ Jeder Strang läuft auf einem eigenen Branch/Worktree unter `.worktrees/<kennung
 - [x] Z3 Bewertungsleiste neben dem Brett, Zeichen am Zielfeld, alle Züge und Sätze gegen Stockfish nachgeprüft, Zugnummern im Kofferpacken je Zugpaar (26.12.)
 - [x] Z4 `tools/film.mjs`: Folgen als hochkante Videos mit Stimme
 - [x] Z6 100 Drehbücher in zwei Büchern (London-System 52, Caro-Kann 48), langsameres Tempo, Notationszeile, Test `tests/filme.test.mjs` (27.12.)
-- [ ] Z7 (läuft als PW.1 und PW.2) Gezeigte Widerlegungen aller Lektionen (`w`, zweiter Eintrag) ganz mit Stockfish prüfen: `check.mjs` prüft nur den ersten Zug. Bei den Videos fielen zwei Lektionen auf, in denen beide Seiten danach patzten (behoben)
+- [x] Z7 (erledigt mit PW.1 und PW.2, 28.12.) Gezeigte Widerlegungen aller Lektionen (`w`, zweiter Eintrag) ganz mit Stockfish prüfen: `check.mjs` prüft nur den ersten Zug. Bei den Videos fielen zwei Lektionen auf, in denen beide Seiten danach patzten (behoben)
 - [x] Z8 Kapitel „Caro-Kann: Vorstoß“ als Probe in voller Tiefe: 10 Fallenmuster mit Zwillingen, Spiel mit beiden Farben, 9 Hauptwege, Prüfstellungen, 4 Partien (docs/kapitel.md)
 - [ ] Z9 Gefällt das Probekapitel: London, dann Slawisch nach demselben Muster
 - [ ] Z5 Kanal für die Videos (Name, Konto und Freigabe durch Benjamin)
