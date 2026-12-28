@@ -5,7 +5,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wl`
 ## Fortschritt
 
 WL.1 bis WL.7 fertig (7 von 7). Gate grün: `node --test tests/*.test.mjs` 587 von 587, `node tools/check.mjs` in Ordnung
-(3 Hinweise, schon auf `main`). Bereit: 2362695 (WL.7).
+(3 Hinweise, schon auf `main`). Bereit: 87bc113 (WL.7).
 
 ## WL.1: `widerlegung.js`
 
@@ -202,7 +202,7 @@ WL.1 bis WL.7 fertig (7 von 7). Gate grün: `node --test tests/*.test.mjs` 587 v
 
 ## Nächster Schritt
 
-Alle Punkte des Abschnitts WL sind fertig (WL.7 dazu, bereit 2362695). Einbau ist BE.12 und BE.19 (Integrator, Aufruf in
+Alle Punkte des Abschnitts WL sind fertig (WL.7 dazu, bereit 87bc113). Einbau ist BE.12 und BE.19 (Integrator, Aufruf in
 `docs/widerlegung.md`, „Aufruf für den Einbau (BE.19)“).
 
 ## Für den Einbau (BE.9, BE.10, BE.11, BE.12)

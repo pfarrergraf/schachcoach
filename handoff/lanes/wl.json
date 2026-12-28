@@ -1,6 +1,6 @@
 {
   "lane": "wl",
-  "ready": "2362695",
+  "ready": "87bc113",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -8,7 +8,7 @@
     "app.js (BE.19, Spur be): Rangliste und Gesamtlage hinter „Mehr“ aus K.w ohne Rechnung (Wl.rangliste(K.w, K.uci), Wl.gesamtlage(K.w)); Pointen in gezeigten Folgen mit Wl.pointen(F, rechne), Anzeige p.satz beim Schritt p.i; „Eigene Idee prüfen“ mit urteil/begruendung und rangliste(K.w, uci).ich.satz. Aufruf in docs/widerlegung.md, „Aufruf für den Einbau (BE.19)“. Neue FEST-Sätze (rang … pointe) brauchen saetze.js und Vertonung."
   ],
   "questions": [],
-  "next": "Warten, bis 2362695 (WL.7) in main ist; dann done:true setzen. Sonst nichts offen: WL.1–WL.7 abgehakt. Einbau BE.12/BE.19 macht der Integrator (wiring).",
+  "next": "Warten, bis 87bc113 (WL.7) in main ist; dann done:true setzen. Sonst nichts offen: WL.1–WL.7 abgehakt. Einbau BE.12/BE.19 macht der Integrator (wiring).",
   "round": {
     "turns": 40,
     "minutes": 35,
