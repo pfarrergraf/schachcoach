@@ -1060,14 +1060,16 @@ def cmd_profil(a):
         p['bericht'] = old['bericht']
     if muster:
         p['muster'] = muster
-    p['messung'] = messung(games)
     s = json.dumps(p, ensure_ascii=False, separators=(',', ':'))
-    # Größenbremse: Baum ausdünnen, bis < 1 MB
+    # Größenbremse: Baum ausdünnen, bis < 1 MB. Die Messwerte zählen nicht mit: Sie sind allein schon rund 1 MB,
+    # und mit ihnen in der Rechnung fiel am 28.12.2026 der ganze Baum weg.
     while len(s.encode('utf8')) > GRENZE and p['baum']:
         ks = sorted(p['baum'], key=lambda k: p['baum'][k]['n'])[:20]
         for k in ks:
             del p['baum'][k]
         s = json.dumps(p, ensure_ascii=False, separators=(',', ':'))
+    p['messung'] = messung(games)
+    s = json.dumps(p, ensure_ascii=False, separators=(',', ':'))
     open(PROF, 'w', encoding='utf8').write(s)
     if zk:
         print('Schwarm-Karten:', dict(zk))
