@@ -1,7 +1,7 @@
 {
   "lane": "be",
-  "ready": "33c886e",
-  "ready_base": "cc4b62e",
+  "ready": "e3cf13d",
+  "ready_base": "5d339cf",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -9,10 +9,10 @@
     "partien.js (Integrator, optional): ein Getter partie(id) (1 Zeile, IndexedDB get auf Store g) wäre schlanker als Pa.alle(X.F) in bfNaechste (app.js); BE.2 läuft auch ohne."
   ],
   "questions": [],
-  "next": "BE.3: Begleiter im Sparring und in der Partie gegen den Coach, Stufen Begleiten, Anstoßen, Still. Zuerst docs/begleiter.md (Aufrufe für den Einbau) und begleiter.js lesen, dann in app.js die Stelle nach dem Gegnerzug im Sparring und in der Partie gegen den Coach suchen. Reine Teile (Stufe, was gesagt wird) in lernen.js, Test in tests/be.test.mjs: nach jedem Gegnerzug mit Eintrag der richtige Eintrag, ohne Eintrag Schweigen, Einträge außerhalb des Baums mit x:1.",
+  "next": "BE.4: Nachbesprechung eigener Londoner Partien. In app.js liefert begl() den Begleiter G (nur Weiß). Für eigene beendete Partien mit Weiß (Pa.alle(X.F), Zugfolge aus der Partie) Bg.nachbesprechung(G, sans, {modus:'nachbesprechung'}) aufrufen (vorher Bg.darf('nachbesprechung')): Abzweig (abzweig: ply, gespielt, ueblich), eigener Zug (eigen: gespielt gegen soll) und „Du spielst hier meist …“ auf dem Gerät aus den eigenen Partien zählen (reine Funktion in lernen.js, z. B. Häufigkeit des eigenen Zugs je EPD über alle eigenen Partien). Einstieg suchen, wo eigene Partien gezeigt werden (grep 'Aus deinen Partien' in app.js). Test in tests/be.test.mjs nur mit erfundenen Partien.",
   "round": {
-    "turns": 40,
-    "minutes": 45,
+    "turns": 45,
+    "minutes": 50,
     "account": "c3"
   }
 }
