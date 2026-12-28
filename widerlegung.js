@@ -622,8 +622,8 @@ const Wl0=(f,R,w,ich,wert)=>f==R.fen?{t:w.t,z:[ich]}:wert(f);
 // deutlich schlechter, verloren (Grenzen LAGE_*; Matt zählt als gewonnen bzw. verloren)
 export function wort(cp){const a=Math.abs(cp),s=cp>0?'besser':'schlechter';
  return a>=K.LAGE_ENTSCHIEDEN_CP?(cp>0?'gewonnen':'verloren'):a>=K.LAGE_DEUTLICH_CP?'deutlich '+s:a>=K.LAGE_LEICHT_CP?'leicht '+s:'ausgeglichen'}
-// Zahl zu einem Wert: Bauern mit Vorzeichen („+1,2“, „-3,4“, „0,0“), Matt als „Matt in n“ oder „Matt gegen dich in n“ (n Züge)
-export const zahl=cp=>matt(cp)?fuell(cp>0?FEST.mattFuer:FEST.mattGegen,{n:Math.round((1e4-Math.abs(cp))/10)}):(cp>0?'+':'')+bauern(cp);
+// Zahl zu einem Wert: Bauern mit Vorzeichen („+1,2“, „-3,4“; was auf 0,0 rundet, ohne Vorzeichen), Matt als „Matt in n“ oder „Matt gegen dich in n“ (n Züge)
+export const zahl=cp=>{if(matt(cp))return fuell(cp>0?FEST.mattFuer:FEST.mattGegen,{n:Math.round((1e4-Math.abs(cp))/10)});const t=bauern(cp).replace(/^-(?=0,0$)/,'');return(cp>0&&t!='0,0'?'+':'')+t};
 // Platz eines Werts: 1 + Zahl der Züge mit höherem Wert (gleiche Werte teilen sich den Platz)
 const platz=(w,cp)=>1+w.z.filter(e=>e.cp>cp).length;
 const eintrag=(w,e)=>({platz:platz(w,e.cp),san:e.san,uci:e.uci,cp:e.cp,wort:wort(e.cp),zahl:zahl(e.cp)});

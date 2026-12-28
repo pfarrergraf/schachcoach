@@ -8,7 +8,7 @@ const echt=(werte,aendern=null)=>fen=>{const k=Wl.epd(fen),L=werte[k];if(!L)retu
 const r=echt(RANG.werte),wert=f=>{const x=r(f);return x?Wl.lies(f,x):null},W0=wert(RANG.fen);
 
 test('Wort und Zahl: Grenzen der Skala, Vorzeichen, Matt',()=>{
- const T=[[0,'ausgeglichen','0,0'],[49,'ausgeglichen','+0,5'],[-49,'ausgeglichen','-0,5'],[50,'leicht besser','+0,5'],[-50,'leicht schlechter','-0,5'],
+ const T=[[0,'ausgeglichen','0,0'],[4,'ausgeglichen','0,0'],[-4,'ausgeglichen','0,0'],[5,'ausgeglichen','+0,1'],[-5,'ausgeglichen','-0,1'],[49,'ausgeglichen','+0,5'],[-49,'ausgeglichen','-0,5'],[50,'leicht besser','+0,5'],[-50,'leicht schlechter','-0,5'],
   [149,'leicht besser','+1,5'],[150,'deutlich besser','+1,5'],[-150,'deutlich schlechter','-1,5'],[999,'deutlich besser','+10,0'],
   [1000,'gewonnen','+10,0'],[-1000,'verloren','-10,0'],[9970,'gewonnen','Matt in 3'],[-9990,'verloren','Matt gegen dich in 1']];
  for(const [cp,w,z] of T){assert.equal(Wl.wort(cp),w,String(cp));assert.equal(Wl.zahl(cp),z,String(cp))}});
