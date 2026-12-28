@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wa`
 
 ## Fortschritt
 
-WA.1 bis WA.3 fertig (3 von 4). Gate grün: `node --test tests/*.test.mjs` 435 von 435, `node tools/check.mjs` in
+WA.1 bis WA.4 fertig (4 von 4). Gate grün: `node --test tests/*.test.mjs` 455 von 455, `node tools/check.mjs` in
 Ordnung (3 Hinweise an Gambit-Zügen, schon auf `main`).
 
 ## WA.1: `warum.js`
@@ -98,20 +98,20 @@ Ordnung (3 Hinweise an Gambit-Zügen, schon auf `main`).
 - Sobald TE.10 `warum.json` einhängt: `warum.js` und `warum.json` in die Liste von `sw.js`, Cache-Version erhöhen.
   `warum.js` importiert `lernen.js`, `explain.js` und `begleiter.js`; `begleiter.js` muss dann ebenfalls im Cache stehen.
 
+## WA.4: `docs/warum.md`
+
+- Format der drei Dateien, Regeln (Auswahl inkl. zweitbester Zug nach wa-q2, Wortwahl, Matt-Sätze, Bausteine, Plan,
+  `pruefeEintrag`, die vier Regeln von `pruefeText`), Konstanten aus `K` mit Begründung, alle Sätze aus `FEST`, Hinweis
+  für die Stimme, Anleitung für die Reihe.
+- `tests/warum-doc.test.mjs`: jede Konstante mit Wert und jeder Satz wörtlich, in beide Richtungen; dazu Platzhalter,
+  Pilot, Bausteine, Regelnamen und die Aufrufe des Werkzeugs. Gegenprobe: ein geänderter Wert und ein geänderter Satz
+  fallen durch.
+- Lektionszüge je Paket (Stand 28.12.): zusammen 2088 Karten, ohne Doppelte 1957 Karten in 1897 Stellungen. Schätzung
+  aus dem Pilot: Engine etwa 3,5 bis 4 Stunden für die übrigen rund 1840 Stellungen, Notizen etwa 32 Runden plus halb so
+  viele für Ergänzungen.
+- Kommentar zu `plan()` in `warum.js` angeglichen (am Rundenende gilt die Notiz `p`, der Merksatz nur ohne Notiz).
+
 ## Nächster Schritt
 
-WA.4: `docs/warum.md` schreiben (neue Datei, in den Grenzen der Spur). Abnahme nach PLAN.md, Abschnitt 14: ein Test
-hält Dokument und Konstanten gleich (z. B. `tests/warum-doc.test.mjs`: jede Konstante aus `K` mit Wert und jeder Satz
-aus `FEST` steht wörtlich in `docs/warum.md`).
-- Format von `warum.json`, `warum-wert.json` und `tools/warum-notizen.json` (Kopf von `warum.js` und `tools/warum.mjs`).
-- Regeln: Auswahl der anderen Züge inklusive zweitbester Zug bei leerer Auswahl (wa-q2), Wortwahl nach Verlust
-  (spielbar < 50, kostet, objektiv stärker > 30, bester Zug ≤ 30), Matt-Sätze, Prüfungen aus `pruefeEintrag` und
-  `pruefeText` (die vier Regeln oben).
-- Konstanten aus `K` mit Begründung, Liste der festen Sätze aus `FEST`.
-- Anleitung für die Reihe: Lektionen in `PILOT` bzw. Liste, `node tools/warum.mjs --vorlage`, Notizen schreiben,
-  `node tools/warum.mjs --ohne-engine`, Tests.
-- Für die Stimme: `verhindert {z}`, `bereitet {z} vor` und der zweite Zug in „Plan: e3, dann Nf3“ stehen mitten im
-  Satz; die Stimme setzt Züge nur am Satzanfang oder nach Doppelpunkt zusammen.
-- Zahl der Lektionszüge je Paket für die Schätzung der Reihe (aus `lessons.js` zählen: `zugKarten` je Gruppe). Pilot:
-  59 Karten, 58 Stellungen, 7 Minuten Engine, Notizen für 59 Karten in einer Runde, danach 28 Ergänzungen.
-- Kommentar zu `plan()` in `warum.js` angleichen: am Rundenende gilt die Notiz `p`, der Merksatz nur ohne Notiz.
+Spur übergeben (`done: true`). Offen nur das Wiring für `sw.js` (erst mit TE.10) und die Reihe über alle Lektionen nach
+der Abnahme des Piloten (Anleitung in `docs/warum.md`).

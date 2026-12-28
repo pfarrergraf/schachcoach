@@ -342,4 +342,4 @@ PLAN.md, Abschnitt 14.
 - [x] WA.1 `warum.js`: Eintrag zur Karte (`z|<epd>|<SAN>`), Auswahl der naheliegenden anderen Züge, Bausteine für Sätze mit Prüfung gegen das Brett; Tests
 - [x] WA.2 `tools/warum.mjs` und Notizen: `warum.json` für den Piloten, jeder eigene Zug der drei Lektionen hat `warum`, `nicht` und `plan`; jede Folge in `nicht` mit Tiefe 18 oder mehr belegt
 - [x] WA.3 Tests: jeder Baustein stimmt auf dem Brett, jede Folge ist spielbar, kein „bester Zug“ bei mehr als 30 cp Abstand zum besten, keine Person
-- [ ] WA.4 `docs/warum.md`: Format, Regeln, Konstanten mit Begründung, Anleitung für die Reihe, Liste der festen Sätze, Zahl der Lektionszüge je Paket für die Schätzung der Reihe
+- [x] WA.4 `docs/warum.md`: Format, Regeln, Konstanten mit Begründung, Anleitung für die Reihe, Liste der festen Sätze, Zahl der Lektionszüge je Paket für die Schätzung der Reihe

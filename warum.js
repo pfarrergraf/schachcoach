@@ -48,7 +48,8 @@ export function runden(L){return[{line:L.line,at:0,n:'haupt'},...[].concat(L.alt
  return{runde:R.n,schritte:S}})}
 // Plan zur Karte: das erste Vorkommen in den Lektionen (Reihenfolge von `lessons`, je Lektion Hauptlinie vor `alt`), dort die
 // nächsten PLAN_EIGENE eigenen Züge der Runde. z = diese Züge, f = alle Halbzüge bis zum letzten davon (beginnt mit der Antwort
-// des Gegners), ende = die Runde hat weniger eigene Züge übrig (dann gilt der Merksatz der Lektion). null, wenn die Karte fehlt.
+// des Gegners), ende = die Runde hat weniger eigene Züge übrig. Ohne Züge gilt im Satz die Notiz p, der Merksatz der Lektion
+// (merksatz) nur ohne Notiz (tools/warum.mjs). null, wenn die Karte fehlt.
 export function plan(lessons,id){
  for(const L of lessons)for(const R of runden(L)){const i=R.schritte.findIndex(s=>s.eigen&&karte(s.fen,s.san)==id);if(i<0)continue;
   const rest=R.schritte.slice(i+1),z=[],f=[];
