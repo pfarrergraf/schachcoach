@@ -248,8 +248,17 @@ TE.1 bis TE.7 fertig (7 von 7). Mit dieser Runde: Prüfung als Ablauf, Form D �
 - Test B4: leerer Stand zehn Zeilen ohne Kanäle; eine Begegnung bzw. eine Prüfung schaltet die Kanäle der einen
   Kompetenz frei. Cache `sc-40`. Suite 434/0, check.mjs in Ordnung.
 
+## B5 (4e9e56e): Kurverlauf erst mit Daten
+
+- `kurve` (meine.js): Hat die Hauptklasse in keiner gezeigten Woche einen Wert, gibt es kein Diagramm (vorher leeres
+  SVG mit unbeschrifteter gestrichelter Linie). Der Text darunter sagt dann „Seit Kurbeginn noch keine Partie in
+  <Klasse>, die Kurve erscheint mit der ersten Woche mit Partien.“ Mit Daten trägt die gestrichelte Linie die
+  Beschriftung „Ausgangswert x“ (`<text class="bt">`, CSS `.kv .bt` in style.css).
+- Test B5: leere Daten und nur Schnellschach ohne Diagramm; mit Daten Linie samt Beschriftung. Cache `sc-41`.
+  Suite 435/0, check.mjs in Ordnung.
+
 ## Nächster Schritt
 
-TE.1 bis TE.9, te-q2, B1 bis B4 erledigt. Als Nächstes B5, dann B6 aus der Antwort te-browser (28.12. 09:56), je eine
-Scheibe mit Test. TE.10 erst, wenn warum.json auf main liegt; bleibt es als einziger Punkt offen, done setzen und
-TE.10 unter waits_on. Wiring `tools/meine.py`, `kette.js`, `baum.js` bleibt beim Integrator.
+TE.1 bis TE.9, te-q2, B1 bis B5 erledigt. Als Nächstes B6 (kürzere Kurtitel) aus der Antwort te-browser (28.12. 09:56),
+eine Scheibe mit Test. warum.json liegt inzwischen auf main (b396def, Spur wa): danach TE.10 als eigene Scheibe.
+Wiring `tools/meine.py`, `kette.js`, `baum.js` bleibt beim Integrator.
