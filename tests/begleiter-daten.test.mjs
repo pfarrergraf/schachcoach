@@ -1,0 +1,67 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {Chess} from '../chess.js';import * as Bm from '../baum.js';import * as Bg from '../begleiter.js';
+const lies=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
+const R=lies('repertoire.json'),D=lies('begleiter.json'),W=lies('begleiter-wert.json'),NOT=lies('tools/begleiter-notizen.json');
+const BW=Bm.baum(R,'weiss'),P=Bm.positionen(BW),G=Bg.begleiter(BW,D),K=Bg.KONST;
+const fenNach=s=>{const c=new Chess;for(const x of s.split(' '))c.move(x);return c.fen()};
+const nach=(fen,san)=>{const c=new Chess(fen);c.move(san);return c.fen()};
+
+test('Bausteine: von Hand geprüfte Stellungen',()=>{
+ const f=fenNach('d4 d5 Bf4 c5 e3');
+ assert.deepEqual(Bg.bausteine(f,'Qb6'),[{t:'a',f:'b6',z:'b2'}],'…Db6 greift b2 an, d4 ist gedeckt');
+ assert.deepEqual(Bg.bausteine(f,'cxd4'),[{t:'o',l:'c'}],'…cxd4 öffnet die c-Linie');
+ assert.ok(Bg.bausteine(f,'e6').some(b=>b.t=='f'&&b.f=='f8'),'…e6 gibt den Läufer f8 frei');
+ assert.ok(Bg.bausteine(f,'a6',['b5']).some(b=>b.t=='v'&&b.z=='b5'),'…a6 bereitet …b5 vor');
+ assert.ok(!Bg.bausteine(f,'a6').some(b=>b.t=='v'),'ohne Kandidat kein …b5');
+ const g=fenNach('d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2');
+ assert.ok(Bg.bausteine(g,'Nh5').some(b=>b.t=='a'&&b.f=='h5'&&b.z=='f4'),'…Sh5 greift den Läufer f4 an');
+ assert.ok(Bg.bausteine(g,'Be7').some(b=>b.t=='v'&&b.z=='O-O'),'…Le7 bereitet die Rochade vor');
+ // Gegenproben: falsche Bausteine stimmen nicht
+ assert.equal(Bg.pruefe(f,'Qb6',{t:'a',f:'b6',z:'d4'}),false,'d4 liegt hinter dem eigenen Bauern c5');
+ assert.equal(Bg.pruefe(f,'Qb6',{t:'o',l:'b'}),false);assert.equal(Bg.pruefe(f,'e6',{t:'f',f:'c8'}),false);
+ assert.equal(Bg.pruefe(f,'Qb6',{t:'a',f:'b6',z:'b2'}),true);
+ assert.deepEqual(Bg.bausteine(f,'Nh6'),[],'…Sh6 greift nichts an und gibt nichts frei');assert.deepEqual(Bg.bausteine(f,'Qxh1'),[],'illegaler Zug');
+ // Bauer gegen Bauer bei gleicher Deckung ist kein Angriff
+ assert.ok(!Bg.bausteine(fenNach('d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2'),'cxd4').some(b=>b.t=='a'&&b.z=='c3'));
+ assert.equal(Bg.nullzug(fenNach('e4 e5 Qh5 Nc6 Qxf7')),null,'im Schach kein Freizug');
+ assert.equal(Bg.nullzug(fenNach('d4 d5')).split(' ')[1],'b')});
+
+test('begleiter.json: unter 150 kB, Schlüssel = EPD eigener Stellungen der Region bis Halbzug 16',()=>{
+ assert.ok(fs.statSync(new URL('../begleiter.json',import.meta.url)).size<K.GROESSE_MAX);
+ assert.equal(D.aufbau,'london-c5');const keys=Object.keys(D.e);assert.ok(keys.length>=80,'zu wenige Einträge: '+keys.length);
+ for(const k of keys){const id=G.idx.get(k),r=D.e[k];assert.ok(id!=null&&G.region.has(id),'nicht in der Region: '+k);
+  assert.equal(k.split(' ')[1],'w');assert.equal(r.id,id);assert.ok(r.ply<=K.BIS&&r.ply==P.get(id).ply);assert.equal(Bg.epd(P.get(id).fen),k)}
+ // jede eigene Stellung der Region hat einen Eintrag
+ for(const id of G.region){const p=P.get(id);if(BW.K[id].e&&p.ply<=K.BIS)assert.ok(D.e[Bg.epd(p.fen)],'ohne Eintrag: '+p.pfad.join(' '))}});
+
+test('Jeder Gegnerzug ab 5 % mit Stellung im Baum führt zu einem Eintrag; Deckung steht in der Datei',()=>{
+ let n=0;for(const id of G.region){const nd=BW.K[id],p=P.get(id);if(!nd.g||p.ply>=K.BIS)continue;
+  for(const k of nd.g)if((k.a||0)>=K.ANTEIL_MIN&&k.n){n++;assert.ok(D.e[Bg.epd(nach(p.fen,k.m))],p.pfad.join(' ')+' '+k.m)}}
+ assert.ok(n>=40);assert.ok(D.deckung.zuege>0&&D.deckung.zuege<=1&&D.deckung.partien>0&&D.deckung.partien<=D.deckung.zuege)});
+
+test('Zug, Linie und Vorgänger: spielbar, aus dem Baum, ueblich wie im Modul',()=>{
+ for(const [k,r] of Object.entries(D.e)){const fen=P.get(r.id).fen,c=new Chess(fen);
+  assert.equal(r.zug,r.linie[0]);assert.ok(r.linie.length%2==1&&r.linie.length<=2*K.LINIE_EIGENE-1,k);
+  for(const s of r.linie)assert.equal(c.move(s).san,s,'Linie nicht spielbar: '+r.linie.join(' '));
+  // eigener Zug: Baumzug oder der bessere Zug aus begleiter-wert.json, höchstens MAX_VERLUST schlechter als der beste
+  const w=W[k].b||W[k],bz=new Chess(fen).move(BW.K[r.id].e.m).san,cz=(w.l.find(x=>x[0]==r.zug)||(r.zug==bz?w.z:null))?.[1];
+  assert.ok(cz!=null,'Zug ohne Wert: '+k);assert.ok(w.l[0][1]-cz<=K.MAX_VERLUST,'Zug zu schwach: '+P.get(r.id).pfad.join(' ')+' '+r.zug);
+  assert.ok(Object.keys(r.k).length>=1,'ohne Vorgänger: '+k);
+  for(const [san,x] of Object.entries(r.k)){
+   const q=[...Object.entries(BW.K)].find(([qid,n])=>(n.g||[]).some(e=>e.n==r.id&&new Chess(P.get(qid).fen).move(e.m).san==san));
+   assert.ok(q,'kein Vorgänger mit '+san+' für '+k);const u=Bg.ueblich(q[1]);assert.deepEqual(x.u,u?[u.m,u.a]:null);
+   assert.equal(Bg.epd(nach(P.get(q[0]).fen,san)),k);for(const b of x.er)assert.ok(Bg.pruefe(P.get(q[0]).fen,san,b),JSON.stringify(b))}
+  assert.ok(r.gegnerplan&&r.plaene.length<=K.PLAENE_MAX)}});
+
+test('Eintrag über das Modul: Zugumstellung, Lücke, Drohung nur ab 150 cp',()=>{
+ const e=Bg.eintrag(G,'d4 Nf6 Bf4 c5 e3 d5'.split(' ')),f=Bg.eintrag(G,'d4 d5 Bf4 c5 e3 Nf6'.split(' '));
+ assert.equal(e.epd,f.epd);assert.equal(e.gespielt,'d5');assert.equal(f.gespielt,'Nf6');assert.notDeepEqual(e.ueblich,f.ueblich);
+ const l=Bg.eintrag(G,'d4 d5 Bf4 c5 e3 Qb6'.split(' '));assert.ok(l.luecke);assert.ok(l.erkennen.some(b=>b.t=='a'&&b.z=='b2'));
+ assert.ok(l.droht&&l.droht.z[0]=='Qxb2'&&l.droht.cp>=K.DROHUNG_MIN&&l.droht.tiefe>=K.TIEFE_DROHUNG);
+ for(const r of Object.values(D.e))if(r.droht){assert.ok(r.droht.cp>=K.DROHUNG_MIN&&r.droht.tiefe>=K.TIEFE_DROHUNG);const c=new Chess(Bg.nullzug(P.get(r.id).fen));for(const s of r.droht.z)c.move(s)}});
+
+test('Notizen: jede Gruppe wird gebraucht, je ein Satz, Lektionen existieren',()=>{
+ const texte=new Set(Object.values(D.e).map(r=>r.gegnerplan)),lek=fs.readdirSync(new URL('../lessons/',import.meta.url)).filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(new URL('../lessons/'+f,import.meta.url),'utf8')).join('\n');
+ for(const g of NOT.gruppen){assert.ok(texte.has(g.gegnerplan),'Gruppe ungenutzt: '+g.id);
+  for(const t of [g.gegnerplan,...g.plaene.map(p=>p.t)])assert.equal(t.replace(/\.\.\./g,'').split(/[.!?](\s|$)/).filter(s=>s&&s.trim()).length,1,'mehr als ein Satz: '+t);
+  for(const p of g.plaene)if(p.l)assert.ok(lek.includes(`id:"${p.l}"`),'Lektion fehlt: '+p.l)}});

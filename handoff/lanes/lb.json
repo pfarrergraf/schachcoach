@@ -1,11 +1,11 @@
 {
   "lane": "lb",
-  "ready": "e73f8c5",
+  "ready": "0e8f5e4",
   "ready_base": "a0ddd59",
   "done": false,
   "waits_on": [],
   "wiring": [],
   "questions": [],
-  "next": "LB.2: tools/begleiter.mjs und tools/begleiter-notizen.json anlegen. Region aus begleiter.js (region(B, AUFBAUTEN[0]), 169 Knoten). Je eigener Stellung (Weiß am Zug, Halbzug <= 16) ein Eintrag unter epd(): zug und linie (eigener Zug + zwei weitere eigene gegen die häufigste Antwort) aus dem Baum, je eingehendem Gegnerzug k[san] = {u:[häufigster Zug, Anteil], er:[Bausteine]}. Zuerst Bausteine für erkennen (greift an, gibt frei, öffnet, bereitet vor) samt Prüffunktion gegen das Brett in begleiter.js ergänzen. droht über Freizug mit Stockfish ($HOME/.local/bin/stockfish, Tiefe >= 18, höchstens 16 Fäden, kein kai gpu nötig), Werte nach begleiter-wert.json. gegnerplan/plaene aus den Notizen. Danach Deckung >= 90 % und jeden Gegnerzug >= 5 % prüfen, Datei < 150 kB.",
-  "round": {"turns": 40, "minutes": 35, "account": "c3"}
+  "next": "LB.2: tools/begleiter.mjs und tools/begleiter-notizen.json anlegen. Das Werkzeug importiert epd(), region(), ueblich() und KONST aus begleiter.js (nicht nachbauen). Region = region(B, AUFBAUTEN[0]) (169 Knoten). Je eigener Stellung (Weiß am Zug, Halbzug <= 16) ein Eintrag unter epd(fen): zug = Baumzug (bzw. besserer Zug, Befund in den Statusbericht); linie = abwechselnd ab dem eigenen Zug mit der häufigsten Antwort, höchstens 5 Halbzüge, spielbar; k[san des eingehenden Gegnerzugs] = {u:[ueblich(Vorgänger).m, .a], er:[Bausteine]} für jeden Vorgängerknoten im Baum. Zuerst Bausteine für erkennen (greift an, gibt frei, öffnet, bereitet vor) mit Prüffunktion gegen das Brett in begleiter.js. droht über Freizug mit Stockfish ($HOME/.local/bin/stockfish, Tiefe >= 18, höchstens 16 Fäden, kein kai gpu nötig), nur ab 150 cp, Werte in begleiter-wert.json. gegnerplan/plaene je ein Satz aus den Notizen, neutral, ohne Person. Danach Deckung >= 90 % und jeden Gegnerzug >= 5 % prüfen, Datei < 150 kB. Datenvertrag steht in lanes/status/lb.md.",
+  "round": {"turns": 55, "minutes": 50, "account": "c3"}
 }
