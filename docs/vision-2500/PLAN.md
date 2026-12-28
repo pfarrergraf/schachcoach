@@ -468,3 +468,32 @@ Repertoires mit dem Plan. „Bester Zug“ steht nur dort, wo der Lektionszug h�
 | WA.4 | `docs/warum.md` mit Schätzung für die Reihe | Test hält Dokument und Konstanten gleich |
 
 Nach WA liest GL die Einträge gegen; nach der Abnahme des Piloten folgt die Reihe über alle Lektionen, danach die Stimme.
+
+## 15. Widerlegung als Folge mit Begründung (Eigentümer 28.12.2026)
+
+Rückmeldung des Eigentümers nach einer Taktikaufgabe am Handy: Auf den falschen Zug kam „Darauf kommt: Tg4 gewinnt
+Material im Wert von etwa 2 Bauern.“ Verlangt ist: die nächsten zwei bis vier Züge sehen und verstehen, warum sie
+erzwungen sind und warum der eigene Zug deshalb schlecht war. Ein einzelner Zug mit einer Zahl lässt ratlos zurück.
+
+Die Stelle zeigt auch einen Fehler im Bestand: Die Zahl stammt aus einer Rechnung von 250 Millisekunden. Tatsächlich
+sperrt der Turm die g-Linie, der König kommt nicht vor den h-Bauern, und der Bauer wird zur Dame (Stockfish, Tiefe 26:
+rund +9,8). Stellung nach dem falschen Zug, Weiß am Zug: `5k2/6R1/1p1p3P/p1n5/5n1K/P1P5/8/8 w - - 0 1`; Folge
+Tg4 Kf7, h7 Sg6+, Txg6 Kxg6, h8D. Sie ist Pflichtfall der Tests.
+
+Regeln für jede gezeigte Widerlegung:
+
+| Regel | Inhalt |
+|---|---|
+| Folge | Bis zu sechs Halbzüge, Schritt für Schritt auf dem Brett mit Pfeil; der Lernende tippt weiter. Ende, sobald der Gewinn auf dem Brett steht (Figur geschlagen, Bauer umgewandelt, Matt) |
+| Satz je Zug | Aus festen Bausteinen, was der Zug tut: schlägt, gibt Schach, greift an, fesselt, sperrt eine Linie, droht Matt oder Umwandlung. Jede genannte Figur und jedes Feld stimmt auf dem Brett |
+| Erzwungen | Bei jedem Zug des Verteidigers steht, warum er nichts Besseres hat: einziger legaler Zug; jeder andere Zug verliert mindestens 150 cp mehr; oder die Drohung ist nicht zu parieren (der Angreifer spielt nach jeder Antwort denselben Zug). Stimmt keines davon, heißt der Zug „beste Verteidigung“, nicht „erzwungen“ |
+| Ergebnis | Am Ende ein Satz, was auf dem Brett gewonnen ist (Dame, Figur, Qualität, Bauern, Matt), aus dem Vergleich des Materials vor und nach der Folge, nicht aus der Bewertung in cp |
+| Tiefe | Die Folge wird mit mindestens einer Sekunde oder Tiefe 14 je Stellung gerechnet (Stockfish im Browser), nicht mit 250 ms; wird sie nicht rechtzeitig fertig, zeigt die App die bisherigen Schritte und sagt das |
+| Gleich gute Züge | Hat der Angreifer mehrere gleich gute Züge (hier Tg3, Tg4, Tg5), nennt der Satz die Idee, nicht den einen Zug als einzig richtigen |
+
+| Paket | Inhalt | Abnahme |
+|---|---|---|
+| WL.1 | `widerlegung.js`: aus Stellung, falschem Zug und einer übergebenen Rechenfunktion die Folge mit Sätzen, Erzwungen-Angabe und Ergebnis; ohne DOM | Tests mit nachgestellter Rechenfunktion: der Pflichtfall, dazu Figurgewinn durch Gabel, Fesselung, Matt in zwei, unparierbare Drohung, einziger legaler Zug, „beste Verteidigung“ |
+| WL.2 | Prüfung an echten Stellungen | 40 falsche erste Züge aus Lichess-Aufgaben (CC0), Folge mit nativem Stockfish gerechnet; Test: jeder Satz stimmt auf dem Brett, jede Erzwungen-Angabe ist durch die gespeicherten Werte gedeckt, das Ergebnis stimmt mit dem Material überein |
+| WL.3 | `docs/widerlegung.md`: Bausteine, Konstanten mit Begründung, Aufrufe für den Einbau, Liste der festen Sätze | Test hält Dokument und Konstanten gleich |
+| BE.9 | Einbau: Taktik, Zugkarte, eigene Fehler, „Sicher oder Falle“ und Kontrast zeigen die Widerlegung als Folge mit „Weiter“ und „Nochmal zeigen“ | Test: nach einem falschen Zug stehen Folge, Begründung und Ergebnis da; der Pflichtfall nennt die Umwandlung, nicht „2 Bauern“ |

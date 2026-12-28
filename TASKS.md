@@ -327,6 +327,7 @@ und alter Export laden verlustfrei. Danach prüft der Integrator im Browser, dan
 - [x] BE.6 Antworten gehen ins Antwortprotokoll und in die Kompetenzen `drohung` und `sicherheit`
 - [ ] BE.7 `tools/meine.py` schreibt den Schlüssel `messung` ins Profil (Format und Grenzen: `docs/kompetenz.md`, Punkt 13; Wunsch der Spur TE). Test nur mit erfundenen Partien, keine echten Daten, kein Lauf gegen Lichess
 - [ ] BE.8 Nach einer Zugfrage steht die Erklärung im Bild (Befund der Browserprüfung vom 28.12.): Am Handy rollen nach der Antwort bis zu sechs Sprechblasen durch, und die wichtigste (warum dieser Zug, was der falsche kostet) verschwindet unter dem Brett. Zum ersten neuen Satz rollen und die Antwort so gliedern, dass Grund und Gegenzug ohne Rollen lesbar sind; Idee, Plan und Merksatz dürfen darunter folgen
+- [ ] BE.9 Widerlegung als Folge mit Begründung (Eigentümer 28.12., PLAN.md Abschnitt 15): Taktik, Zugkarte, eigene Fehler, „Sicher oder Falle“ und Kontrast zeigen nach einem falschen Zug die nächsten Züge Schritt für Schritt, je Zug mit Satz, bei Zügen des Verteidigers mit dem Grund, warum sie erzwungen sind, am Ende das Ergebnis auf dem Brett. Baut auf `widerlegung.js` (Abschnitt WL); erst beginnen, wenn die Datei auf `main` liegt, bis dahin die anderen Punkte
 
 ## WA – Warum dieser Zug, warum nicht die anderen (Eigentümer 28.12., Pilot)
 
@@ -363,3 +364,21 @@ und auflisten, nicht warten.
 - [x] LK.1 `london-main`, zweite Runde nach O-O: Der Springer e5 greift c6 an, nicht c5
 - [x] LK.2 `caro-vorstoss-schwarz`, Runde mit …Sge7: Der Läufer f8 kann erst nach dem Wegzug des Springers e7 nach b4 oder d6; Text zu …c6: Die Diagonale c8–h3 ist zunächst noch durch d7 versperrt
 - [x] LK.3 `evans-main`, Db3: Die Dame greift f7 nicht durch den Läufer c4 hindurch an; von einer Batterie sprechen statt von doppeltem Angriff (Frage, Tipp und Text)
+
+## WL – Widerlegung als Folge mit Begründung (Eigentümer 28.12.)
+
+**Ziel:** Das reine Modul aus PLAN.md, Abschnitt 15: Aus einer Stellung und einem falschen Zug wird eine Folge von
+bis zu sechs Halbzügen mit einem Satz je Zug, der Angabe, warum ein Zug des Verteidigers erzwungen ist, und dem
+Ergebnis auf dem Brett. Die Rechenfunktion (Stockfish) wird übergeben; das Modul selbst rechnet nicht und kennt kein DOM.
+**Grenzen:** nur neue Dateien `widerlegung.js`, `widerlegung-wert.json`, `tools/widerlegung.mjs`,
+`tests/widerlegung*.mjs`, `docs/widerlegung.md`, dazu `lanes/status/`, `handoff/` und Häkchen hier. `explain.js`,
+`coach.js` und `app.js` nur lesen; was dort schon Sätze baut (`gain` in `app.js`, Regeln in `explain.js`), als Vorbild
+nehmen, nicht ändern. Engine für WL.2: `STOCKFISH=$HOME/.local/bin/stockfish`, höchstens 16 Fäden; Aufgaben:
+`$HOME/.local/share/schachcoach/puzzle.csv`. Sätze nur aus festen Bausteinen, die ein Test gegen das Brett prüft.
+Kein Push, kein Nachvertonen, keine Namen. Nicht warten: Fehlt etwas, mit dem Erreichbaren liefern und es im Status sagen.
+**Fertig heißt:** `npm test` und `npm run check` grün; das Gate rechnet nichts neu; Abnahmen WL.1 bis WL.3 aus PLAN.md,
+Abschnitt 15.
+
+- [ ] WL.1 `widerlegung.js`: Folge, Satz je Zug, Erzwungen-Angabe nach den drei Regeln, Ergebnis aus dem Materialvergleich; Tests mit nachgestellter Rechenfunktion, darunter der Pflichtfall aus PLAN.md
+- [ ] WL.2 `tools/widerlegung.mjs`: 40 falsche erste Züge aus Lichess-Aufgaben mit nativem Stockfish gerechnet (`widerlegung-wert.json`); Test prüft Sätze, Erzwungen-Angaben und Ergebnis gegen Brett und Werte
+- [ ] WL.3 `docs/widerlegung.md`: Bausteine, Konstanten mit Begründung, Aufrufe für den Einbau (BE.9), Liste der festen Sätze
