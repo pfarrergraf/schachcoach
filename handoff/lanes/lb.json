@@ -1,15 +1,23 @@
 {
   "lane": "lb",
-  "ready": "dffb2d6",
-  "ready_base": "1e3da18",
+  "ready": "09719ea",
+  "ready_base": "fb2447b",
   "done": false,
   "waits_on": [
     "Integrator: Baum über tools/repertoire.py in der Region London gegen frühes …c5 bis Halbzug 16 fortsetzen. 79 Gegnerzüge ab 5 % haben keine Stellung im Baum (Liste nach verlorenen Partien geordnet in lanes/status/lb.md, voll über `node tools/begleiter.mjs --ohne-engine`). Für 90 % Deckung je Entscheidung sind mindestens 54 davon nötig; erst dann kann LB.2 abgehakt werden."
   ],
   "wiring": [],
   "questions": [
-    {"id": "lb-q1", "text": "Deckung LB.2: Einträge gibt es nur für Stellungen im Baum (78,7 % je Gegnerentscheidung, 48,7 % je Partie). Soll (a) der Baum über tools/repertoire.py erweitert werden (bevorzugt, siehe waits_on), oder (b) der Begleiter auch Stellungen nach Gegnerkanten ohne Ziel bekommen (Zug von Stockfish, Feld x:1, dann spricht er dort trotz BE.3 „außerhalb des Baums schweigt er“)? (b) kann LB allein umsetzen.", "since": "2026-12-28"}
+    {
+      "id": "lb-q1",
+      "text": "Deckung LB.2: Einträge gibt es nur für Stellungen im Baum (78,7 % je Gegnerentscheidung, 48,7 % je Partie). Soll (a) der Baum über tools/repertoire.py erweitert werden (bevorzugt, siehe waits_on), oder (b) der Begleiter auch Stellungen nach Gegnerkanten ohne Ziel bekommen (Zug von Stockfish, Feld x:1, dann spricht er dort trotz BE.3 „außerhalb des Baums schweigt er“)? (b) kann LB allein umsetzen.",
+      "since": "2026-12-28"
+    }
   ],
-  "next": "LB.3: tests/begleiter-pruefung.test.mjs (Name frei unter tests/begleiter*.mjs). Unabhängige Gegenprobe der Bausteine in begleiter.json mit chess.js statt pruefe(): a über attackers()/isAttacked() vor und nach dem Zug (Figur auf f greift z neu an), f über moves({square}) der freigegebenen Figur in der Stellung nach dem Zug mit Schwarz am Zug (mehr Ziele als vorher, Weg über das geräumte Feld), v über Legalität nach nullzug(), o über Bauern der Linie. Dazu: jede linie spielbar (steht schon in begleiter-daten.test.mjs), jede Drohung belegt (cp = W.l[0][1] − W.f[0] ≥ 150, Tiefe ≥ 18, z spielbar ab nullzug), keine Person in gegnerplan/plaene (keine Großbuchstaben-Namen außer Figuren/Feldern/Schwarz/Weiß, Liste erlaubter Wörter). Danach LB.3 abhaken. LB.2 erst abhaken, wenn lb-q1 beantwortet ist und die Deckung 90 % erreicht (Werkzeug neu laufen lassen).",
-  "round": {"turns": 70, "minutes": 75, "account": "c3"}
+  "next": "LB.4: Die neun Einträge mit lu (Lücke …Db6) haben in begleiter-wert.json schon Tiefe 20 (einer 22). In tests/begleiter*.mjs festhalten: jeder lu-Eintrag hat t ≥ 20 und höchstens 25 cp Verlust (W[k].b||W[k]). Dann den eigenen Zug je Lücke mit den Lektionen zu …Db6 in lessons/ vergleichen (london-c3-db6, london-b2, london-modern, london-queen-trap; grep 'id:\"…\"'), Widersprüche unter Befunde in lanes/status/lb.md (z. B. Db3 gegen Dc2), dann LB.4 abhaken. LB.2 erst abhaken, wenn lb-q1 beantwortet ist und die Deckung 90 % erreicht (Werkzeug neu laufen lassen).",
+  "round": {
+    "turns": 25,
+    "minutes": 25,
+    "account": "c3"
+  }
 }

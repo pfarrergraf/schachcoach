@@ -1,6 +1,6 @@
 # Spur LB – Status
 
-Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `lb` · bereit: `dffb2d6`
+Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `lb` · bereit: `09719ea`
 
 ## Fortschritt
 
