@@ -134,9 +134,13 @@ TE.1, TE.2, TE.3, TE.5 und TE.6 fertig (5 von 7). TE.4 ohne Prüfung eingebaut (
   weiterhin `status()` mit dem Vergleich seit Kurbeginn. Der Verlauf zeigt nur die Richtung.
 - Ausgangswert aus Browser-Daten und spätere Zählung aus dem Profil sind dank `deckel()` vergleichbar, aber nicht gleich.
 
+- Selbstauskunft `us` steht nur im IndexedDB-Store `e`, nicht im Export (Code mit `lz`). Auf einem neuen Gerät oder
+  nach gelöschtem Browserspeicher sind die Antworten weg; neu abgleichen bringt sie nicht zurück. Vor der Geräteprüfung
+  entscheiden, ob der Export sie mitnehmen soll.
+
 ## Nächster Schritt
 
-TE.4 Prüfung und TE.7 warten auf PW.3 (`pruef.json`, `kontrast.json` auf `main`). Dann: Prüfung als Ablauf in
+PW.3 liegt auf `main` (`pruef.json`, `kontrast.json`, `tools/kontrast.mjs`); nach dem Rebase: Prüfung als Ablauf in
 `app.js` (`pruef.json` erst beim Ziehen laden, `ziehe` → Paare spielen → `werte` → `mitPruefung`, Abbruch nach dem
 Ziehen speichert das Modell; Form D `kontrast` in `tue()`), `pruef.json`/`kontrast.json` nicht in `sw.js` vorladen,
 Startgrößen-Test (höchstens 60 kB mehr). Danach TE.4 und TE.7 abhaken.
