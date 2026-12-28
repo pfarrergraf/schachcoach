@@ -172,12 +172,12 @@ TE.1 bis TE.7 fertig (7 von 7). Mit dieser Runde: Prüfung als Ablauf, Form D �
   weiterhin `status()` mit dem Vergleich seit Kurbeginn. Der Verlauf zeigt nur die Richtung.
 - Ausgangswert aus Browser-Daten und spätere Zählung aus dem Profil sind dank `deckel()` vergleichbar, aber nicht gleich.
 
-- Selbstauskunft `us` steht nur im IndexedDB-Store `e`, nicht im Export (Code mit `lz`). Auf einem neuen Gerät oder
-  nach gelöschtem Browserspeicher sind die Antworten weg; neu abgleichen bringt sie nicht zurück. Vor der Geräteprüfung
-  entscheiden, ob der Export sie mitnehmen soll.
+- Selbstauskunft `us` geht seit b6467e9 mit Export und Import (te-q2). Auf dem zweiten Gerät wartet sie in `m:'us'`,
+  bis die Hintergrundauswertung den Fehler anlegt.
 
 ## Nächster Schritt
 
-Alle Punkte TE.1 bis TE.7 sind abgehakt. Offen bleiben nur Wiring für den Integrator (`tools/meine.py` schreibt
-`messung`, docs/kompetenz.md Punkt 13), die Entscheidung zum Export der Selbstauskunft `us` und die Browserprüfung von
-Prüfung und Form D. Neue Arbeit nur nach Rückmeldung in `handoff/answers/te.md`.
+TE.1 bis TE.7 abgehakt, te-q2 erledigt (b6467e9). Offen: Befunde B1 bis B6 der Browserprüfung (handoff/answers/te.md,
+28.12. 09:56), je einer eine Scheibe mit Test, Reihenfolge B1, B2, B3, dann B4 bis B6; danach done. Vorher TE.7 auf
+gzip umstellen (te-q1: die ausgelieferte Größe zählt); roh sind nur noch 99 Byte frei. Wiring `tools/meine.py` bleibt
+beim Integrator.
