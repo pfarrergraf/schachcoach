@@ -2,7 +2,9 @@
 const C='sc-49',AU='sc-ton-b',EN='sc-engine',F=['./','index.html','style.css','app.js','board.js','engine.js','explain.js','lessons.js','lichess.js','lernen.js','kompetenz.js','transfer.js','blickschule.js','blickschule.json','blickschule-wert.json','diagnose.js','profil.js','kette.js','linien.json','baum.js','repertoire.json','begleiter.js','begleiter.json','warum.json','widerlegung.js','faustregeln.js','partien.js','muster.js','meine.js','plan.js','plan.bin','matt.js','voice.js','coach.js','saetze.js','endspiele.js','varianten.js','folgen.js','folgen-wert.json','kapitel.js','kapitel/vorstoss.js','kapitel/vorstoss.json','kapitel/vorstoss-folgen.json',...['basis','offen','london','weiss-e4','sizi-drachen','sizi-klassisch','d4-schwarz','ergaenzung','plaene-london','plaene-italienisch','plaene-drachen','plaene-koenigsindisch'].map(n=>'lessons/'+n+'.js'),'chess.js','book.json','openings.json','puzzles.json','human.json','audio/index.json','traps.json','varianten.json','icon.svg','icon-192.png','manifest.webmanifest','engine/stockfish-19-lite-single.js','engine/stockfish-19-lite-single.wasm',...['chart','check','chevron-left','chevron-right','game','gear','openings','progress','speaker','speaker-off','tactics','tick','training','warning','x'].map(n=>`icons/${n}.svg`),...['w','b'].flatMap(c=>[...'KQRBNP'].map(p=>`pieces/${c+p}.svg`))];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F).then(()=>c.add('elite.json').catch(()=>{}))).then(()=>self.skipWaiting())));
 // Alte Sprachpakete: was nicht mehr im Tonindex steht, fliegt aus sc-ton-b. Ohne lesbaren Index bleibt alles liegen.
-const TI='audio/index.json',putzen=async x=>{const p=x?.packs;if(!Array.isArray(p)||!p.length)return;const c=await caches.open(AU);await Promise.all((await c.keys()).filter(r=>!p.includes(decodeURIComponent(new URL(r.url).pathname.split('/').pop()))).map(r=>c.delete(r)))};
+// alt: der bisher gespeicherte Index, dessen Pakete die offene Seite noch braucht, wenn sie ihn statt des neuen bekam.
+const TI='audio/index.json',putzen=async(x,alt)=>{const p=x?.packs;if(!Array.isArray(p)||!p.length)return;const q=new Set([...p,...(Array.isArray(alt?.packs)?alt.packs:[])]),c=await caches.open(AU);
+ await Promise.all((await c.keys()).filter(r=>!q.has(decodeURIComponent(new URL(r.url).pathname.split('/').pop()))).map(r=>c.delete(r)))};
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(async k=>{const alt=k.some(x=>/^sc-([1-9]|1[012])$/.test(x));await Promise.all(k.filter(x=>x!=C&&x!=AU&&x!=EN).map(x=>caches.delete(x)));await self.clients.claim();
  await caches.open(C).then(c=>c.match(TI)).then(r=>r?.json()).then(putzen).catch(()=>{});
  // Fassungen bis sc-11 laden sich nicht selbst neu und halten sonst den Partiespeicher fest
@@ -12,9 +14,10 @@ self.addEventListener('fetch',e=>{if(e.request.method!='GET'||!e.request.url.sta
  if(/\/engine\/voll\/.*(\.js|\.wasm\.\d+)$/.test(e.request.url))return e.respondWith(caches.open(EN).then(c=>c.match(e.request)).then(h=>h||fetch(e.request)));
  // Sprachpakete tragen ihren Inhalt im Namen: einmal geladen, bleiben sie gültig.
  if(/\/audio\/.*\.bin$/.test(e.request.url))return e.respondWith((async()=>{const c=await caches.open(AU),h=await c.match(e.request);if(h)return h;const r=await fetch(e.request);if(r.ok)c.put(e.request,r.clone());return r})());
- // Neu geladener Tonindex: danach die Pakete aufräumen, die er nicht mehr nennt.
+ // Neu geladener Tonindex: danach die Pakete aufräumen, die weder er noch der bisher gespeicherte nennt
+ // (die Seite kann nach 1,5 s den alten bekommen haben); was nur der alte nennt, geht beim nächsten Laden.
  const u=new URL(e.request.url),neu=u.pathname.endsWith('/'+TI);let ix;
- const net=caches.open(C).then(c=>fetch(e.request,{cache:'no-cache'}).then(r=>{if(r.ok&&!u.search){c.put(e.request,r.clone());if(neu)ix=r.clone().json()}return r}));net.catch(()=>{});
- if(neu)e.waitUntil(net.then(()=>ix).then(putzen).catch(()=>{}));
+ const net=caches.open(C).then(c=>fetch(e.request,{cache:'no-cache'}).then(async r=>{if(r.ok&&!u.search){if(neu){const alt=await c.match(e.request).then(h=>h?.json()).catch(()=>null);ix=r.clone().json().then(x=>putzen(x,alt))}c.put(e.request,r.clone())}return r}));net.catch(()=>{});
+ if(neu)e.waitUntil(net.then(()=>ix).catch(()=>{}));
  e.respondWith((async()=>{const hit=await caches.open(C).then(c=>c.match(e.request,{ignoreSearch:true}));
   if(!hit)return net;return Promise.race([net.catch(()=>hit),new Promise(r=>setTimeout(()=>r(hit),1500))])})())});

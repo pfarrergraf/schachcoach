@@ -449,6 +449,9 @@ darauf angepasst; `app.js` blieb unverändert.
   Aktivieren (Index aus dem frisch installierten App-Cache) und nach jedem erfolgreich aus dem Netz geladenen Tonindex
   (`e.waitUntil`, die Antwort an die Seite wartet nicht darauf). Ohne Netz, bei 404, unlesbarem Index oder leerer Paketliste wird
   nichts gelöscht. Der Netzabruf im App-Cache-Zweig startet jetzt parallel zum Cache-Treffer; Verhalten sonst gleich.
+- Nachtrag: Gewinnt beim Laden des Tonindex der gespeicherte alte Index das 1,5-s-Rennen, behält die Seite ihn für die Sitzung.
+  Deshalb bleiben nach einem neu geladenen Index auch die Pakete des bisher gespeicherten liegen; sie gehen beim nächsten
+  Laden, wenn gespeicherter und neuer Index übereinstimmen (eine Sitzung Verzug, sonst wäre der Coach in dieser Sitzung stumm).
 - Test `tests/be.test.mjs` „BE.24“: nachgestellter Cache, Netz und Ereignisse im `vm`; scheitert mit dem alten sw.js.
   Gültige Pakete kommen offline aus dem Cache, ein neues Paket wird nach dem Laden offline nachgereicht.
 - Gate: 647/647, check.mjs in Ordnung.

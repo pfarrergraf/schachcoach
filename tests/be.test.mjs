@@ -920,14 +920,14 @@ test('BE.23: Sätze aus warum.json und Begleiter haben Ton und sprechen; Faustre
 import vm from 'node:vm';
 test('BE.24: sw.js räumt alte Tonpakete aus sc-ton-b, gültige Pakete bleiben offline',async()=>{
  const O='https://sc.test/app/',TI=['audio','index.json'].join('/'),SW=datei('sw.js'),C=SW.match(/const C='([^']+)'/)[1],AU='sc-ton-b',
-  store=new Map(),netz={},L={},key=r=>new URL(typeof r=='string'?r:r.url,O+'sw.js').href,
+  store=new Map(),netz={},L={},bremse={},key=r=>new URL(typeof r=='string'?r:r.url,O+'sw.js').href,
   box=n=>{if(!store.has(n))store.set(n,new Map());return store.get(n)},
   cache=n=>{const m=box(n);return{match:async(r,o)=>{let k=key(r);if(o?.ignoreSearch)k=k.split('?')[0];return m.get(k)?.clone()},put:async(r,v)=>{m.set(key(r),v)},
    keys:async()=>[...m.keys()].map(u=>new Request(u)),delete:async r=>m.delete(key(r)),addAll:async()=>{},add:async()=>{}}},
   caches={open:async n=>cache(n),keys:async()=>[...store.keys()],delete:async n=>store.delete(n)},
-  fetch=async r=>{const b=netz[key(r)];if(b===undefined)throw TypeError('offline');return b===null?new Response('',{status:404}):new Response(b)},
+  fetch=async r=>{await bremse.p;const b=netz[key(r)];if(b===undefined)throw TypeError('offline');return b===null?new Response('',{status:404}):new Response(b)},
   self={location:new URL(O+'sw.js'),addEventListener:(t,f)=>L[t]=f,clients:{claim:async()=>{},matchAll:async()=>[]},registration:{scope:O},skipWaiting:()=>{}};
- vm.runInNewContext(SW,{self,caches,fetch,URL,Request,Response,setTimeout,console});
+ vm.runInNewContext(SW,{self,caches,fetch,URL,Request,Response,setTimeout:(f,ms)=>setTimeout(f,bremse.p&&ms==1500?0:ms),console});
  const pakete=async()=>(await cache(AU).keys()).map(r=>r.url.slice((O+'audio/').length)).sort(),
   index=p=>JSON.stringify({packs:p,clips:{},type:'audio/mp4'}),
   ereignis=async(t,url)=>{const w=[];let a;L[t]({request:url&&new Request(url),waitUntil:p=>w.push(p),respondWith:p=>a=p});const r=await a;await Promise.all(w);return r},
@@ -944,8 +944,13 @@ test('BE.24: sw.js räumt alte Tonpakete aus sc-ton-b, gültige Pakete bleiben o
  await ereignis('fetch',O+TI);netz[O+TI]='{kaputt';await ereignis('fetch',O+TI);netz[O+TI]=index([]);await ereignis('fetch',O+TI);
  netz[O+TI]=null;await ereignis('fetch',O+TI);
  assert.equal((await pakete()).length,3);
- // neu geladener Tonindex: was er nicht mehr nennt, fliegt; neue Pakete kommen beim Laden dazu
- netz[O+TI]=index(['coach.aaa11111.bin','zuege.eee55555.bin']);const r=await ereignis('fetch',O+TI);assert.ok(r.ok);
+ // langsames Netz: die Seite bekommt nach 1,5 s den alten Index und braucht dessen Pakete weiter; der neue wird gespeichert
+ const A=index(['coach.aaa11111.bin','coach~2.bbb22222.bin','zuege.ddd44444.bin']);await cache(C).put(O+TI,new Response(A));let los;bremse.p=new Promise(f=>los=f);
+ netz[O+TI]=index(['coach.aaa11111.bin','zuege.eee55555.bin']);const lauf=ereignis('fetch',O+TI);
+ const r=await new Promise(f=>setTimeout(f,50)).then(()=>{los();delete bremse.p;return lauf});assert.equal(await r.text(),A);
+ assert.equal((await pakete()).length,3);
+ // nächstes Laden, gespeicherter und neuer Index stimmen überein: was keiner nennt, fliegt; neue Pakete kommen beim Laden dazu
+ assert.ok((await ereignis('fetch',O+TI)).ok);
  assert.deepEqual(await pakete(),['coach.aaa11111.bin']);
  assert.deepEqual(JSON.parse(await (await cache(C).match(O+TI)).text()).packs,['coach.aaa11111.bin','zuege.eee55555.bin']);
  netz[O+'audio/zuege.eee55555.bin']='neu';assert.equal(await laden('zuege.eee55555.bin'),'neu');delete netz[O+'audio/zuege.eee55555.bin'];
