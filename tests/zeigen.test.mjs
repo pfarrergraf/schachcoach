@@ -108,11 +108,18 @@ test('Variante: Züge gelten nur im Satz, danach wieder die echte Stellung',()=>
 
 test('Nichts Falsches zeigen: jeder Zug regelgerecht, jeder Pfeil stimmt am Brett',()=>{
  const T=['Der Springer c6 hält e5 und d4. Nimmt der Läufer ihn, wird e5 ein guter Platz für deinen Springer. Nach 10...a6 tauschst du erst auf d6 (11.Lxd6 Dxd6) und ziehst den Läufer nach e2 zurück.',
-  'Der Läufer c4 zielt auf f7, der Springer f3 greift e5 an und der Läufer c5 hält f2.','1.e4 e5 2.Sf3 Sc6 3.Lb5 a6 4.La4 Sf6 5.0-0'];
- for(const[t,f]of[[T[0],PF],[T[1],ITAL],[T[2],START]])for(const s of schritte(t,f)){
+  'Der Läufer c4 zielt auf f7, der Springer f3 greift e5 an und der Läufer c5 hält f2.','1.e4 e5 2.Sf3 Sc6 3.Lb5 a6 4.La4 Sf6 5.0-0',
+  '2.Sf3 greift e5 an. Er hält auch d4.','Nimmt der Springer f3 den Bauern e5, greift er f7 an. Der Springer f3 hält d4.'];
+ for(const[t,f]of[[T[0],PF],[T[1],ITAL],[T[2],START],[T[3],E4E5],[T[4],ITAL]])for(const s of schritte(t,f)){
   for(const z of s.zuege){const c=new Chess(z.fenVor);assert.equal(c.move(z.san).after,z.fenNach)}
-  for(const p of s.pfeile){const fen=s.zuege.length?s.zuege[s.zuege.length-1].fenNach:f;assert.ok(beziehung(f,p.von,p.nach,p.art)||beziehung(fen,p.von,p.nach,p.art),p.von+p.nach)}}
- assert.deepEqual(pfeile(T[1],ITAL),['c4f7','f3e5','c5f2']);assert.deepEqual(zuege(T[2],START),['e4','e5','Nf3','Nc6','Bb5','a6','Ba4','Nf6','O-O'])});
+  // Marken gelten in genau der Stellung: Satzbeginn plus die ersten z Züge des Satzes
+  const bei=n=>n?s.zuege[n-1].fenNach:s.fen;if(s.zuege.length)assert.equal(s.zuege[0].fenVor,s.fen);
+  for(const p of s.pfeile)assert.ok(beziehung(bei(p.z),p.von,p.nach,p.art),p.von+p.nach);
+  for(const x of s.figuren){const g=new Chess(bei(x.z)).get(x.feld);assert.ok(g&&g.type==x.figur&&g.color==x.farbe,x.feld)}}
+ assert.deepEqual(pfeile(T[1],ITAL),['c4f7','f3e5','c5f2']);
+ // Satz 2 hat keine eigenen Züge: sein Pfeil gilt erst nach 2.Sf3 aus Satz 1, also ab s.fen
+ const S=schritte(T[3],E4E5);assert.deepEqual(S[1].pfeile.map(p=>[p.von+p.nach,p.z]),[['f3d4',0]]);assert.equal(S[1].fen,S[0].zuege[0].fenNach);
+ const V=schritte(T[4],ITAL);assert.deepEqual(V[0].pfeile.map(p=>[p.von+p.nach,p.z]),[['e5f7',1]]);assert.equal(V[1].fen,ITAL);assert.deepEqual(V[1].pfeile.map(p=>p.von+p.nach),['f3d4']);assert.deepEqual(zuege(T[2],START),['e4','e5','Nf3','Nc6','Bb5','a6','Ba4','Nf6','O-O'])});
 
 test('EPD ohne Zugnummern und zugNr',()=>{const epd=PF.split(' ').slice(0,4).join(' ');
  assert.deepEqual(zuege('Nach 10...a6 tauschst du erst auf d6.',epd),['Bxd6']);

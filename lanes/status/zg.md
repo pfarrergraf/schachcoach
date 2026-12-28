@@ -6,13 +6,18 @@
   20 Regeln mit je mindestens zwei Beispielen, die greifen, und zwei, die nicht greifen dürfen, Variante, „nichts Falsches
   zeigen“, EPD).
   - `schritte(text, fen, {seite, zugNr, letzter})` → je Satz
-    `{text, von, bis, variante, felder:[{feld, at, letzter?}], figuren:[{feld, figur, farbe, at}], pfeile:[{von, nach, art}],
-    zuege:[{san, von, nach, fenVor, fenNach, variante, at}]}`. `von`/`bis`/`at` sind Zeichenpositionen [Anfang, Ende) im
+    `{text, von, bis, fen, variante, felder:[{feld, at, z, letzter?}], figuren:[{feld, figur, farbe, at, z}],
+    pfeile:[{von, nach, art, z}], zuege:[{san, von, nach, fenVor, fenNach, variante, at}]}`. `fen` = Stellung zu Beginn des
+    Satzes (frühere Züge des Absatzes eingerechnet); `z` = Marke gilt nach den ersten `z` Zügen des Satzes. Wer einen Satz
+    einzeln zeigt (Antippen, ZG.3), startet bei `fen`, nicht bei der echten Stellung. `von`/`bis`/`at` sind Zeichenpositionen [Anfang, Ende) im
     ganzen Text (für Hervorhebung und Antippen in ZG.2/ZG.3). `san` englisch, Anzeige über `de()`. `art` der Pfeile:
     `hält` (auch kontrolliert), `deckt` (auch schützt), `greift` (auch bedroht), `fesselt`, `zielt`.
   - Weitere Exporte: `saetze(text)` (Satzgrenzen, `absatz:true` am letzten Satz eines Absatzes), `istVariante(satz)`,
     `beziehung(fen, von, nach, art)`, `wirkt(fen, von, nach)`.
-  - Probe über alle Texte in `warum.json` (warum, plan, nicht): 441 Sätze, 228 Züge, 55 Pfeile, 0 regelwidrige Züge, 0,2 s.
+  - Probe über alle Texte in `warum.json`: 441 Sätze, 228 Züge, 55 Pfeile, 0,2 s. Das ist **keine** Abdeckung: alle Texte
+    liefen mit der Stellung vor dem Lektionszug, auch `plan.s` (richtig wäre nach Zug und Antwort aus `f`). ZG.4 muss je
+    Text die richtige Stellung nehmen (`warum`, `nicht`: vor dem Zug; `plan`: nach Zug und Antwort) und prüfen, dass der
+    erste gespielte Zug eines `warum`-Textes der Zug des Schlüssels ist (Teil nach dem letzten `|`).
 
 ## Annahmen (ohne Rückfrage getroffen)
 

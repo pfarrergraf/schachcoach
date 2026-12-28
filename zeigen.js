@@ -1,7 +1,8 @@
 // ZG: jede Erklärung auch auf dem Brett (PLAN.md, Abschnitt 18). Rein: ohne DOM, Speicher und Engine.
 // schritte(text, fen, {seite, zugNr, letzter}) zerlegt einen Text in Sätze und liefert je Satz, was das Brett zeigt:
-//  {text, von, bis, variante, felder:[{feld,at}], figuren:[{feld,figur,farbe,at}], pfeile:[{von,nach,art}],
+//  {text, von, bis, fen, variante, felder:[{feld,at,z}], figuren:[{feld,figur,farbe,at,z}], pfeile:[{von,nach,art,z}],
 //   zuege:[{san,von,nach,fenVor,fenNach,variante,at}]}
+// fen: Stellung zu Beginn des Satzes (frühere Züge des Absatzes eingerechnet). z: Marke gilt nach den ersten z Zügen des Satzes.
 // felder[].letzter: der genannte Zug steht schon auf dem Brett (wird nicht noch einmal gespielt).
 // von/bis und at sind Zeichenpositionen [Anfang, Ende) im ganzen Text. san ist englisch (chess.js), Anzeige über de().
 // Grundsatz: Nichts Falsches zeigen. Ein Zug erscheint nur, wenn er regelgerecht und eindeutig ist, ein Pfeil nur,
@@ -106,11 +107,11 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
  nummer=opt.zugNr!=null||fen.trim().split(/\s+/).length>=6,out=[];let pos=null,hist=[],letzte=null;
  const farbe=k=>k.c||(k.du?seite:k.gegner?(seite=='w'?'b':'w'):null);
  for(const S of saetze(text)){if(!pos){pos=new Chess(f0);hist=[];letzte=null}
-  const sv=istVariante(S.text),stand=pos.fen(),hstand=hist.length,R={text:S.text,von:S.von,bis:S.bis,variante:sv,felder:[],figuren:[],pfeile:[],zuege:[]};
+  const sv=istVariante(S.text),stand=pos.fen(),hstand=hist.length,lstand=letzte,R={text:S.text,von:S.von,bis:S.bis,fen:stand,variante:sv,felder:[],figuren:[],pfeile:[],zuege:[]};
   const T=marken(S.text,S.von);let satz=[],echo=null,fehl=false;
-  const feld=(f,k)=>{if(f&&!R.felder.some(x=>x.feld==f))R.felder.push({feld:f,at:[k.a,k.b]})};
+  const feld=(f,k)=>{if(f&&!R.felder.some(x=>x.feld==f))R.felder.push({feld:f,at:[k.a,k.b],z:R.zuege.length})};
   const spiele=(m,k)=>{const vor=pos.fen();pos.move(m.san);const z={san:m.san,von:m.from,nach:m.to,fenVor:vor,fenNach:pos.fen(),variante:sv,at:[k.a,k.b]};
-   R.zuege.push(z);hist.push(z);return z};
+   R.zuege.push(z);hist.push(z);letzte={feld:m.to,typ:m.promotion||m.piece};return z};
   const schonDa=k=>{const s=san(k.s);if(hist.length){const l=hist[hist.length-1],m=probe(new Chess(l.fenVor),k.s);return!!m&&m.san==l.san}
    if(opt.letzter)return san(opt.letzter).replace(/[x+#]/g,'')==s.replace(/[x+#]/g,'');
    const z=zielVon(k.s),f=z&&pos.get(z),gegen=pos.turn()=='w'?'b':'w';if(!f||f.color!=gegen||f.type!=typVon(k.s))return false;
@@ -122,13 +123,13 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
    if(passt){const m=probe(pos,k.s);if(m)return spiele(m,k)}
    feld(zielVon(k.s),k);if(schonDa(k))R.felder.find(x=>x.feld==zielVon(k.s)).letzter=true;else fehl=true};
   // Figur mit Feld: nur, wenn sie dort steht; sonst Gattung ohne Feld und das Feld
-  const figur=k=>{const f=pos.get(k.feld);if(f&&f.type==k.typ){if(!R.figuren.some(x=>x.feld==k.feld))R.figuren.push({feld:k.feld,figur:k.typ,farbe:f.color,at:[k.a,k.b]});
+  const figur=k=>{const f=pos.get(k.feld);if(f&&f.type==k.typ){if(!R.figuren.some(x=>x.feld==k.feld))R.figuren.push({feld:k.feld,figur:k.typ,farbe:f.color,at:[k.a,k.b],z:R.zuege.length});
     letzte={feld:k.feld,typ:k.typ};return true}feld(k.feld,{a:k.sa,b:k.b});return false};
   // Gattung ohne Feld eindeutig machen: genau eine Figur dieser Art (und Farbe), die test() erfüllt
   const eine=(typ,c,test)=>{const o=[];for(const r of pos.board())for(const f of r)if(f&&f.type==typ&&(!c||f.color==c)&&test(f.square))o.push(f.square);return o.length==1?o[0]:null};
   const besitz=i=>{const v=T[i-1];return v&&v.t=='seite'&&v.poss&&/^\s*$/.test(text.slice(v.b,T[i].a))?farbe(v):null};
   const rel=i=>{const k=T[i];let j=i+1,sub=null,sc=null;
-   const nx=T[j];if(nx&&(nx.t=='fig'||nx.t=='figx')&&NOMINATIV.has(nx.vor)){sub=nx;j++}
+   const nx=T[j];if(nx&&((nx.t=='fig'||nx.t=='figx')&&NOMINATIV.has(nx.vor)||nx.t=='pron'&&/^(er|sie)$/i.test(S.text.slice(nx.a-S.von,nx.b-S.von)))){sub=nx;j++}
    const ziele=[];for(;j<T.length;j++){const x=T[j];if(x.t=='feld')ziele.push(x.feld);else if(x.t=='fig'){if(ziele.length&&NOMINATIV.has(x.vor)&&x.vor!='die'&&x.vor!='das')break;ziele.push(x.feld)}
     else if(x.t=='p'&&S.text[x.a-S.von]==','||x.t=='konj'&&x.und)continue;else break}
    if(!sub)for(let h=i-1;h>=0&&!sub;h--){const x=T[h];if(['fig','figx','zug','pron'].includes(x.t)&&!AKK.has(x.vor))sub=x;else if(x.t=='rel'){if(x.sc)sub={t:'erbe',sc:x.sc};break}}
@@ -136,7 +137,7 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
    if(sub.t=='fig')sc=pos.get(sub.feld)?.type==sub.typ?sub.feld:null;else if(sub.t=='pron')sc=letzte&&pos.get(letzte.feld)?.type==letzte.typ?letzte.feld:null;
    else if(sub.t=='zug')sc=sub.gespielt||null;else if(sub.t=='erbe')sc=sub.sc;
    else sc=eine(sub.typ,besitz(T.indexOf(sub)),s=>beziehung(pos,s,ziele[0],k.art));
-   if(!sc)return;k.sc=sc;for(const z of ziele)if(beziehung(pos,sc,z,k.art)&&!R.pfeile.some(p=>p.von==sc&&p.nach==z))R.pfeile.push({von:sc,nach:z,art:k.art})};
+   if(!sc)return;k.sc=sc;for(const z of ziele)if(beziehung(pos,sc,z,k.art)&&!R.pfeile.some(p=>p.von==sc&&p.nach==z))R.pfeile.push({von:sc,nach:z,art:k.art,z:R.zuege.length})};
   // Umschreibung am Ende ihres Teilsatzes: genau ein regelgerechter Zug muss passen
   const teil=()=>{const C=satz;satz=[];const v=C.find(x=>x.t=='verb');if(!v||C.some(x=>x.t=='zug'))return;
    let c=null;for(const x of C)if(x.t=='seite'&&!x.poss)c=farbe(x);if(!c&&v.du)c=seite;
@@ -164,6 +165,6 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
    if(k.t=='rel'){rel(i);continue}
    satz.push(k)}
   teil();
-  if(sv){pos=new Chess(stand);hist.length=hstand}
+  if(sv){pos=new Chess(stand);hist.length=hstand;letzte=lstand}
   out.push(R);if(S.absatz)pos=null}
  return out}
