@@ -58,3 +58,12 @@ test('Datenlage: Zahlen aus widerlegung-wert.json neu aufgebaut',async()=>{
  assert.deepEqual(tab('Ergebnis'),art);
  assert.ok(!e.drohung&&/`drohung` kommt in den 40 Stellungen nicht vor/.test(DOK));
  assert.ok(DOK.includes(art.nichts+' von '+D.faelle.length+' Folgen enden mit „'+Wl.FEST.nichts+'“'))});
+
+test('Datenlage der Begründung: Lage und verlockende Züge aus bwerte neu aufgebaut',async()=>{
+ const D=JSON.parse(fs.readFileSync(new URL('../widerlegung-wert.json',import.meta.url),'utf8'));
+ const lage={},verl={},stufe={},n=(o,k)=>{o[k]=(o[k]||0)+1};
+ const becht=c=>fen=>{const L=c.bwerte[Wl.epd(fen)];return L?L.map(([cp,depth,...pv])=>({cp,depth,pv})):null};
+ for(const c of D.faelle){const B=await Wl.begruendung(c.fen,c.loesung,becht(c),{frueher:c.falsch});n(lage,B.lage.t);n(verl,B.verlockend.length);n(stufe,B.stufe)}
+ const tab=k=>Object.fromEntries(zeilen(abschnitt(k,'#### ')).map(([a,b])=>[a,+b]));
+ assert.deepEqual(tab('Lage vor der Lösung'),lage);assert.deepEqual(tab('Verlockende Züge je Stellung'),verl);
+ assert.deepEqual(stufe,{3:D.faelle.length},'Text: alle 40 haben Stufe 3');assert.ok(/Alle 40 haben Stufe 3/.test(DOK))});

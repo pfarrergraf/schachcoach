@@ -14,6 +14,10 @@ const material=(fen,f)=>{let n=0;for(const z of new Chess(fen).board().flat())if
 const stueck=(fen,f,t)=>new Chess(fen).board().flat().filter(z=>z&&z.color==f&&z.type==t).length;
 const MATT=9000;
 const R={};for(const c of F)R[c.id]=await Wl.widerlegung(c.fen,c.falsch,echt(c));
+// WL.4: Begründung der Lösung an denselben Stellungen, der falsche Zug als früher gespielt; eigene Werte in bwerte
+const becht=c=>fen=>{const L=c.bwerte[Wl.epd(fen)];return L?L.map(([cp,depth,...pv])=>({cp,depth,pv})):null};
+const bwert=c=>fen=>{const L=becht(c)(fen);return L?Wl.lies(fen,L):null};
+const RB={};for(const c of F)RB[c.id]=await Wl.begruendung(c.fen,c.loesung,becht(c),{frueher:c.falsch});
 
 test('40 Fälle, gemischte Themen, feste Auswahl',()=>{
  assert.equal(F.length,40);assert.equal(new Set(F.map(c=>c.id)).size,40);
@@ -73,3 +77,39 @@ test('Jede Figur, die ein Satz auf einem Feld nennt, steht vor oder nach dem Zug
   const vor=new Chess(s.fen).get(f),nach=new Chess(s.nach).get(f);
   assert.ok(vor?.type==NAME[t]||nach?.type==NAME[t],c.id+' '+s.satz)}
  assert.ok(n>=20,'zu wenige Nennungen geprüft: '+n)});
+
+test('Begründung an den 40 Stellungen: wie bei der Erzeugung, vollständig, pruefeBegruendung leer',()=>{
+ for(const c of F){const B=RB[c.id],k=c.begruendung;
+  assert.ok(B.fertig,c.id+': Werte fehlen');assert.equal(B.zug,c.loesung,c.id);
+  assert.deepEqual({stufe:B.stufe,lage:B.lage.t,gleich:B.gleich?.z.length??0,folge:B.folge?.schritte.length??0,verlockend:B.verlockend.map(v=>v.san)},k,c.id);
+  assert.deepEqual(Wl.pruefeBegruendung(B,bwert(c)),[],c.id)}});
+
+test('Begründung: eigene Prädikate gegen Brett und gespeicherte Werte',()=>{
+ for(const c of F){const B=RB[c.id],wo=c.id+': ',L=c.bwerte[Wl.epd(c.fen)],legal=new Chess(c.fen).moves({verbose:true});
+  const u=m=>m.from+m.to+(m.promotion||''),cp=m=>L.find(l=>l[2]==u(m))?.[0],best=L[0][0],ich=cp(zug(c.fen,c.loesung));
+  assert.equal(L.length,legal.length,wo+'alle Züge vor dem Zug gerechnet');
+  // der Satz nennt immer den gespielten Zug und keinen anderen Zug am Anfang
+  assert.ok(B.satz.startsWith(c.loesung+' '),wo+B.satz);assert.ok(B.text.includes(B.satz),wo);
+  // gleich gut: genau die anderen Züge höchstens 50 cp hinter dem besten (ohne Matt), mit Namen
+  if(Math.abs(best)<MATT){const g=legal.filter(m=>m.san!=c.loesung&&best-cp(m)<=50).map(m=>m.san).sort();
+   assert.deepEqual([...(B.gleich?.z||[])].sort(),g,wo+'gleich gut')}
+  // einziger Zug: zweitbester mindestens 150 schlechter oder Matt gegen kein Matt; dann Folge ab dem gespielten Zug
+  const zweit=L[1]?.[0],ein=legal.length==1||L[0][2]==u(zug(c.fen,c.loesung))&&(best>=MATT&&!(zweit>=MATT)||best<MATT&&best-zweit>=150);
+  assert.equal(!!B.folge,ein,wo+'Folge nur beim einzigen Zug');
+  if(B.folge){assert.equal(B.folge.schritte[0].san,c.loesung,wo);assert.ok(B.folge.schritte.length<=5,wo)}
+  // verlockend: Schlagzug, Schach oder der frühere Zug; mindestens 150 schlechter (bzw. kein Matt, wo die Lösung matt setzt)
+  for(const v of B.verlockend){const m=zug(c.fen,v.san),x=cp(m);assert.notEqual(v.san,c.loesung,wo);
+   assert.ok(m.captured||/[+#]/.test(m.san)||v.san==c.falsch,wo+v.san);
+   assert.ok(best>=MATT?x<MATT:best-x>=150,wo+v.san+' '+x);assert.equal(v.widerlegung.falsch,v.san,wo)}
+  // der falsche Zug aus WL.2 verliert mindestens 150 und steht darum immer als früher gespielt da
+  const f=B.verlockend.find(v=>v.san==c.falsch);assert.ok(f?.frueher,wo+'früher gespielter Zug fehlt');
+  assert.ok(B.verlockend.length<=3,wo);assert.ok(B.verlockend.filter(v=>v.frueher).length==1,wo);
+  // Lage: Drohzug nach einem Nullzug legal; Angriff schlägt eine eigene Figur, die weniger gedeckt oder mehr wert ist
+  const n=c.fen.split(' ');n[1]=n[1]=='w'?'b':'w';n[3]='-';const N=n.join(' '),wn=c.bwerte[Wl.epd(N)];
+  if(new Chess(c.fen).inCheck())assert.equal(B.lage.t,'schach',wo);
+  else{assert.ok(wn,wo+'Nullzug gerechnet');const d=zug(N,wn[0][2]);
+   if(['angriff','matt','umwandlung','drohung'].includes(B.lage.t)){assert.equal(d.san,B.lage.d,wo);
+    if(B.lage.t=='angriff'){const g=new Chess(N);assert.ok(d.captured&&d.to==B.lage.z,wo);
+     assert.ok(WERT[d.captured]>WERT[d.piece]||g.attackers(d.to,d.color).length>g.attackers(d.to,d.color=='w'?'b':'w').length,wo+'hängt nicht')}
+    if(B.lage.t=='matt')assert.ok(d.san.endsWith('#'),wo);if(B.lage.t=='drohung')assert.ok(d.san.endsWith('+'),wo)}
+   else assert.ok(['chance','ruhig'].includes(B.lage.t),wo+B.lage.t)}}});

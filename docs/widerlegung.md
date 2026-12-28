@@ -133,7 +133,7 @@ gespielt hat (Fehlerkarte), sonst `null`. Die Teile in der Reihenfolge der Blick
 
 | Teil | Feld | Regel |
 |---|---|---|
-| Lage | `lage` | Im Schach: `schach`. Sonst Nullzug: kostet das Passen mindestens `DROHT_CP` (bester Wert plus bester Wert des Gegners nach dem Nullzug), droht der beste Zug des Gegners dort: `matt` (setzt matt), `angriff` (schlägt eine Figur auf `z`), `umwandlung` oder `drohung`. Ohne Drohung und beim einzigen Zug mit Gewinn in der Folge: `chance` (`art` `matt` oder `material`). Sonst `ruhig`. |
+| Lage | `lage` | Im Schach: `schach`. Sonst Nullzug: Kosten = Wert des besten Zugs (beim einzigen Zug: des zweitbesten, wie die Klasse `chance` in `blickschule.js`) plus bester Wert des Gegners nach dem Nullzug. Ab `DROHT_CP` droht dessen bester Zug `d`, wenn er matt setzt (`matt`), eine hängende Figur auf `z` schlägt (`angriff`; hängt: mehr wert als die schlagende Figur oder mehr Angreifer als Verteidiger, `haengt`), umwandelt (`umwandlung`) oder Schach gibt (`drohung`). Ein stiller Zug ist keine Drohung. Sonst beim einzigen Zug: `chance` mit `art` `matt` (Folge setzt matt oder nur dieser Zug führt zum Matt) oder `material` (Folge gewinnt Material). Sonst `ruhig`. |
 | Zug | `b`, `satz` | Immer der gespielte Zug, Bausteine wie oben, mit dem Drohzug der Lage (`rettet`, `verhindert`) |
 | Gleich gut | `gleich` | Alle anderen Züge höchstens `GLEICH_GUT_CP` hinter dem besten (beim Matt: gleich schnelles Matt), mit Namen, höchstens `GLEICH_GUT_MAX`; darüber „unter anderem“. Beim einzigen Zug dazu `einzig`: `legal` (einziger legaler Zug), `matt` (nur er setzt matt), `verlust` (jeder andere mindestens `ERZWUNGEN_CP` schlechter) |
 | Folge | `folge` | Nur beim einzigen Zug: `folge` ab der Stellung vor dem Zug (der gespielte Zug ist dort der beste und Schritt 1), höchstens `FOLGE_RICHTIG` Halbzüge, mit Erzwungen-Angaben und Ergebnis wie oben |
@@ -314,6 +314,33 @@ Werten neu aufgebaut; der Doku-Test vergleicht sie.
 | `dame` | 4 |
 | `turm` | 2 |
 
+### Begründung der Lösung (WL.4)
+
+Dieselben 40 Stellungen, die Lösung der Aufgabe als richtiger Zug, der falsche Zug aus WL.2 als früher gespielt
+(`tools/widerlegung.mjs --begruendung`, eigene Werte in `bwerte`, Tiefe 18, vor dem Zug alle Züge). Alle 40 haben Stufe 3:
+Der früher gespielte Zug verliert nach der Auswahlregel mindestens 150 cp und ist darum immer verlockend. Alle 40 Lösungen
+sind einzige Züge (Aufgaben), deshalb hat jede eine Folge und keine einen gleich guten Zug; gleich gute Züge belegt nur
+der Pflichtfall aus 15.1.
+
+#### Lage vor der Lösung
+
+| Lage | Fälle |
+|---|---|
+| `chance` | 16 |
+| `angriff` | 12 |
+| `drohung` | 5 |
+| `schach` | 4 |
+| `matt` | 2 |
+| `ruhig` | 1 |
+
+#### Verlockende Züge je Stellung
+
+| Anzahl | Fälle |
+|---|---|
+| `3` | 30 |
+| `2` | 3 |
+| `1` | 7 |
+
 ## Befunde vor dem Einbau
 
 - **Oft kein Material in sieben Halbzügen:**
@@ -323,4 +350,8 @@ Werten neu aufgebaut; der Doku-Test vergleicht sie.
 - **Schnitt mitten im Abtausch:** Aufgabe 5mwxu endet mit Qxf3 (schlägt die Dame), der Rückschlag fiele hinter
   `FOLGE_MAX`; „Schwarz gewinnt die Dame“ ist dann zu viel. Bei `ende: 'max'` sollte das Ergebnis den nächsten
   Rückschlag abwarten.
+- **Lage in Aufgaben (WL.4):** Passen kostet in Aufgaben fast immer viel, weil die eigene Chance verfällt. Der beste
+  Zug des Gegners nach dem Nullzug war in der ersten Rechnung oft still („Es drohte Kh1.“) oder schlug eine gedeckte
+  gleichwertige Figur. Deshalb gilt als Drohung nur Matt, Schach, Umwandlung oder das Schlagen einer hängenden Figur,
+  und beim einzigen Zug zählt der Freizug gegen den zweitbesten Zug. `verhindert` gilt nicht bei Schach.
 - **Lange „Ebenso gut“-Listen:** bis sieben Züge (Aufgabe RCtpR), wenn der Gewinn klein ist; eine Obergrenze fehlt.

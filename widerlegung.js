@@ -77,7 +77,8 @@ async function werte(rechne,fen,alle){let r;try{r=await rechne(fen,{alle})}catch
 // {t:'rettet', z}            nur in der Begründung, gegen die Drohung aus der Lage: die gezogene Figur stand auf z und war dort
 //                            angegriffen, auf dem Zielfeld greift sie keine gegnerische Figur an
 // {t:'verhindert', z}        nur in der Begründung: der Drohzug z (SAN) war nach einem Nullzug möglich und ist nach dem Zug
-//                            nicht mehr möglich (gleiche SAN mit Schach- oder Mattzeichen)
+//                            nicht mehr möglich (gleiche SAN mit Schach- oder Mattzeichen); nicht, wenn der Zug Schach gibt
+//                            (dann ist jeder andere Zug des Gegners ohnehin nicht möglich)
 // {t:'vor', z}               bereitet den eigenen Zug z vor (begleiter.js: erst jetzt möglich oder jetzt gestützt); nur als
 //                            Rückfall, wenn sonst kein Baustein stimmt, mit dem nächsten eigenen Zug der Folge
 const lage=(fen,san)=>{const m=zug(fen,san);if(!m)return null;return{fen,m,A:Bg.brett(fen),N:Bg.brett(m.after),ich:m.color,er:anders(m.color)}};
@@ -115,7 +116,7 @@ const PRUEF={
  greift:(x,b)=>x.N[b.z]?.t!='k'&&Bg.pruefe(x.fen,x.m.san,{t:'a',f:b.f,z:b.z}),
  vor:(x,b)=>Bg.pruefe(x.fen,x.m.san,{t:'v',z:b.z}),
  rettet:(x,b)=>b.z==x.m.from&&x.m.piece!='k'&&new Chess(x.fen).attackers(b.z,x.er).length>0&&!new Chess(x.m.after).attackers(x.m.to,x.er).length,
- verhindert:(x,b)=>{const n=Bg.nullzug(x.fen);return!!n&&new Chess(n).moves().includes(b.z)&&!new Chess(x.m.after).moves().includes(b.z)},
+ verhindert:(x,b)=>{const n=Bg.nullzug(x.fen);return!/[+#]/.test(x.m.san)&&!!n&&new Chess(n).moves().includes(b.z)&&!new Chess(x.m.after).moves().includes(b.z)},
 };
 export const ARTEN=Object.keys(PRUEF);
 // Stimmt der Baustein auf dem Brett?
@@ -309,15 +310,23 @@ export function einzig(fen,w,u){if(new Chess(fen).moves().length==1)return{t:'le
  const ab=b.cp-z.cp;return ab>=K.ERZWUNGEN_CP&&!matt(b.cp)?{t:'verlust',cp:ab}:null}
 const einzigSatz=e=>e.t=='legal'?FEST.einzigLegal:e.t=='matt'?FEST.einzigMatt:fuell(FEST.einzig,{cp:bauern(e.cp)});
 const gleichSatz=g=>g.length>K.GLEICH_GUT_MAX?fuell(FEST.gleichViele,{z:liste(g.slice(0,K.GLEICH_GUT_MAX))}):fuell(g.length==1?FEST.gleichEins:FEST.gleichMehr,{z:liste(g)});
-// Lage vor dem Zug. wn = Werte der Stellung nach einem Nullzug (Gegner am Zug), e = Ergebnis der Folge (nur beim einzigen Zug)
+// Lage vor dem Zug. wn = Werte der Stellung nach einem Nullzug (Gegner am Zug), e = Ergebnis der Folge und ein = einzig()
+// (beide nur beim einzigen Zug)
 // -> {t:'schach'} | {t:'angriff'|'matt'|'umwandlung'|'drohung', d (Drohzug, SAN), z?, kosten} | {t:'chance', art} | {t:'ruhig'}
-export function lageVon(fen,w,wn,e=null){const c=new Chess(fen);if(c.inCheck())return{t:'schach'};
- const n=Bg.nullzug(fen),d=wn?.z[0]&&zug(n,wn.z[0].uci),kosten=d?w.z[0].cp+wn.z[0].cp:null;
+// Eine Drohung braucht beides: der Freizug kostet mindestens DROHT_CP, und der beste Zug des Gegners nach dem Nullzug setzt
+// matt, schlägt eine hängende Figur (haengt), wandelt um oder gibt Schach. Ein stiller Zug ist keine Drohung: In Stellungen
+// mit eigener Chance kostet Passen schon deshalb viel, weil die Chance verfällt; beim einzigen Zug zählt der Freizug darum
+// gegen den zweitbesten Zug (wie die Klasse chance in blickschule.js). Chance: Matt, wenn die Folge matt setzt oder nur
+// dieser Zug zum Matt führt, sonst Material, wenn die Folge Material gewinnt.
+// Hängt: die geschlagene Figur ist mehr wert als die schlagende, oder es greifen mehr Figuren an, als sie decken (chess.js).
+export const haengt=(n,d)=>{const c=new Chess(n),er=c.turn(),ich=anders(er);return W[d.captured]>W[d.piece]||c.attackers(d.to,er).length>c.attackers(d.to,ich).length};
+export function lageVon(fen,w,wn,e=null,ein=null){const c=new Chess(fen);if(c.inCheck())return{t:'schach'};
+ const n=Bg.nullzug(fen),d=wn?.z[0]&&zug(n,wn.z[0].uci),kosten=d?(ein&&w.z[1]?w.z[1]:w.z[0]).cp+wn.z[0].cp:null;
  if(d&&kosten>=K.DROHT_CP){const L={d:d.san,kosten};
   if(d.san.endsWith('#'))return{t:'matt',...L};
-  if(d.captured&&!d.flags.includes('e'))return{t:'angriff',...L,z:d.to};
-  if(d.promotion)return{t:'umwandlung',...L};return{t:'drohung',...L}}
- if(e&&e.art!='nichts')return{t:'chance',art:e.art=='matt'?'matt':'material'};
+  if(d.captured&&!d.flags.includes('e')&&haengt(n,d))return{t:'angriff',...L,z:d.to};
+  if(d.promotion)return{t:'umwandlung',...L};if(d.san.endsWith('+'))return{t:'drohung',...L}}
+ if(e&&(e.art=='matt'||ein?.t=='matt'))return{t:'chance',art:'matt'};if(e&&e.art!='nichts')return{t:'chance',art:'material'};
  return{t:'ruhig'}}
 export function lageSatz(fen,L){if(L.t=='schach')return FEST.lageSchach;if(L.t=='ruhig')return FEST.lageRuhig;
  if(L.t=='chance')return L.art=='matt'?FEST.lageChanceMatt:FEST.lageChance;
@@ -352,7 +361,7 @@ export async function begruendung(fen,gespielt,rechne,{frueher=null}={}){const m
  const n=Bg.nullzug(fen),wn=n?await werte(rechne,n,false):null;t(wn);if(n&&!wn)fertig=false;
  const ein=einzig(fen,w,u),g=gleichGut(w,u);let F=null;
  if(ein){F=await folge(fen,rechne,{max:K.FOLGE_RICHTIG,w0:w});t(F);if(!F.fertig||F.schritte[0]?.uci!=u)fertig=false}
- const L=lageVon(fen,w,wn,F?.ergebnis);L.satz=lageSatz(fen,L);
+ const L=lageVon(fen,w,wn,F?.ergebnis,ein);L.satz=lageSatz(fen,L);
  const b=bausteine(fen,m.san,ich.pv[2]??null,true,L.d&&L.t!='schach'?L.d:null),zs=satz({fen,san:m.san,b});
  const gl=g.length||ein?{z:g,...(ein?{einzig:ein}:{}),satz:[g.length?gleichSatz(g):'',ein?einzigSatz(ein):''].filter(Boolean).join(' ')}:null;
  const V=[];for(const v of verlockende(fen,w,u,frueher)){const W=await widerlegung(fen,v.uci,rechne);t(W);if(!W.fertig)fertig=false;
@@ -369,7 +378,7 @@ export function pruefeBegruendung(B,wert){const F=[],m=zug(B.fen,B.uci);if(!m||m
  const w=wert(B.fen);if(!w)return[...F,'kein Wert'];const ich=w.z.find(e=>e.uci==B.uci);if(!ich)return[...F,'kein Wert für den Zug'];
  if(B.cp!=ich.cp||B.verlust!=w.z[0].cp-ich.cp)F.push('cp passt nicht');
  const n=Bg.nullzug(B.fen),wn=n?wert(n):null,ein=einzig(B.fen,w,B.uci),g=gleichGut(w,B.uci);
- const L={...lageVon(B.fen,w,wn,B.folge?.ergebnis)};L.satz=lageSatz(B.fen,L);
+ const L={...lageVon(B.fen,w,wn,B.folge?.ergebnis,ein)};L.satz=lageSatz(B.fen,L);
  if(JSON.stringify(L)!=JSON.stringify(B.lage))F.push('Lage nicht gedeckt: '+JSON.stringify(B.lage)+' statt '+JSON.stringify(L));
  if(L.d&&L.t!='schach'){const d=zug(n,L.d);if(!d)F.push('Drohzug nicht möglich');else if(L.t=='angriff'&&!(d.captured&&d.to==L.z))F.push('Drohzug schlägt nicht auf '+L.z)}
  if(JSON.stringify(B.gleich?.z||[])!=JSON.stringify(g))F.push('gleich gute Züge passen nicht');

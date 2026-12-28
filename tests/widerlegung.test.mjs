@@ -225,12 +225,16 @@ test('Begründung, einziger Zug: Folge ab dem gespielten Zug, Ergebnis auf dem B
  assert.deepEqual(B.folge.schritte[1].e,{t:'verlust',cp:289});
  assert.equal(B.folge.ergebnis.satz,'Weiß gewinnt einen Turm und einen Bauern für einen Springer.');
  assert.equal(B.satz,'Nxe6 schlägt den Bauern auf e6 und droht Matt mit Qd8#.');
+ // Bxc3 nach einem Nullzug: Läufer gegen Springer, c3 doppelt gedeckt, also keine Drohung; die Folge gewinnt Material
+ assert.deepEqual(B.lage,{t:'chance',art:'material',satz:'Hier war Material zu gewinnen.'});
  assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(echt(F))),[])});
 
 test('Begründung, zwei verlockende Schlagzüge: je mit Widerlegung als Folge',async()=>{
  const F=RICHTIG.verlockend,B=await lauf4(F);
- assert.equal(B.lage.satz,'Dein Springer auf f6 war angegriffen.');
- assert.equal(B.satz,'Nh5 bringt den Springer von f6 in Sicherheit, greift die Dame auf g3 an und greift mit dem Läufer auf g7 den Läufer auf e5 an.');
+ // Bxf6 nach einem Nullzug wäre gleichwertig und gedeckt (Lg7): keine Drohung; die Folge gewinnt einen Läufer
+ assert.deepEqual(B.lage,{t:'chance',art:'material',satz:'Hier war Material zu gewinnen.'});
+ assert.equal(B.satz,'Nh5 greift die Dame auf g3 an und greift mit dem Läufer auf g7 den Läufer auf e5 an.');
+ assert.equal(B.folge.ergebnis.satz,'Schwarz gewinnt einen Läufer.');
  assert.deepEqual(B.verlockend.map(v=>v.san),['Qxc3','Qxg2+']);assert.ok(B.verlockend.every(v=>Wl.zug(F.fen,v.san).captured));
  assert.deepEqual(B.verlockend.map(v=>v.widerlegung.ergebnis.art),['dame','figur']);
  assert.deepEqual(B.verlockend.map(v=>v.satz),['Qxc3 liegt nahe, kostet aber 15,3 Bauern.','Qxg2+ liegt nahe, kostet aber 13,1 Bauern.']);
@@ -249,9 +253,23 @@ test('Begründung: Lage, gleich gut, einziger Zug und Auswahl der verlockenden n
  assert.deepEqual(Wl.lageVon(r,w,L(n,[[-149,'Rb2']]),{art:'matt'}),{t:'chance',art:'matt'});
  assert.deepEqual(Wl.lageVon(r,w,L(n,[[9990,'Rb1#']])),{t:'matt',d:'Rb1#',kosten:9990});
  assert.equal(Wl.lageSatz(r,{t:'matt',d:'Rb1#'}),'Es drohte Matt mit Rb1#.');
+ // ein stiller Zug nach dem Nullzug ist keine Drohung, auch wenn Passen viel kostet; Schach schon
+ assert.deepEqual(Wl.lageVon(r,w,L(n,[[500,'Rb7']])),{t:'ruhig'});assert.deepEqual(Wl.lageVon(r,w,L(n,[[500,'Rb7']]),{art:'bauern'}),{t:'chance',art:'material'});
+ const q='4k3/8/8/8/8/8/1b6/R3K3 w - - 0 1',qn=Bg.nullzug(q),qw=L(q,[[0,'Ra8+']]);
+ assert.deepEqual(Wl.lageVon(q,qw,L(qn,[[500,'Ba3']])),{t:'ruhig'});
+ assert.deepEqual(Wl.lageVon(q,qw,L(qn,[[500,'Bxa1']])),{t:'angriff',d:'Bxa1',kosten:500,z:'a1'});
+ assert.deepEqual(Wl.lageVon(q,qw,L(qn,[[500,'Bc3+']])),{t:'drohung',d:'Bc3+',kosten:500});
+ assert.deepEqual(Wl.lageVon(q,qw,L(qn,[[149,'Bxa1']])),{t:'ruhig'});
+ assert.equal(Wl.lageSatz(q,{t:'angriff',z:'a1'}),'Dein Turm auf a1 war angegriffen.');
+ // hängt: gleichwertig und gedeckt nicht, ungedeckt schon
+ assert.ok(!Wl.haengt('4k3/8/8/8/8/2b5/1P1N4/4K3 b - - 0 1',Wl.zug('4k3/8/8/8/8/2b5/1P1N4/4K3 b - - 0 1','Bxd2+')));
+ assert.ok(Wl.haengt('4k3/8/8/8/8/2b5/3N4/7K b - - 0 1',Wl.zug('4k3/8/8/8/8/2b5/3N4/7K b - - 0 1','Bxd2')));
  // verhindert: nach h3 ist Rb1 kein Matt mehr, nach Kh1 schon; nur mit Drohung im Satz
  assert.ok(Wl.pruefe(r,'h3',{t:'verhindert',z:'Rb1#'}));assert.ok(!Wl.pruefe(r,'Kh1',{t:'verhindert',z:'Rb1#'}));
  assert.deepEqual(Wl.bausteine(r,'h3',null,true,'Rb1#'),[{t:'verhindert',z:'Rb1#'}]);assert.deepEqual(Wl.bausteine(r,'h3'),[]);
+ // mit Schach verhindert ein Zug nichts: der Gegner muss ohnehin auf das Schach antworten
+ const r2='1r4k1/5ppp/8/8/8/8/3Q1PPP/6K1 w - - 0 1';assert.ok(!new Chess(nach(r2,'Qd8+')).moves().includes('Rb1+'));
+ assert.ok(!Wl.pruefe(r2,'Qd8+',{t:'verhindert',z:'Rb1+'}));assert.ok(!Wl.bausteine(r2,'Qd8+',null,true,'Rb1+').some(b=>b.t=='verhindert'));
  assert.equal(Wl.satz({fen:r,san:'h3',b:[{t:'verhindert',z:'Rb1#'}]}),'h3 verhindert Rb1#.');
  // rettet: Feld vorher angegriffen, Zielfeld nicht
  const P1=RICHTIG.pflicht.fen;assert.ok(Wl.pruefe(P1,'Rf5+',{t:'rettet',z:'f1'}));assert.ok(!Wl.pruefe(P1,'Rf6',{t:'rettet',z:'f1'}));

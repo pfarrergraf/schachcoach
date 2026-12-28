@@ -11,6 +11,13 @@
 //    der zweitbeste Zug, wenn er das erfüllt, sonst der bestbewertete Schlagzug, der es erfüllt, sonst fällt die Aufgabe weg.
 // 4. widerlegung() aus widerlegung.js mit rechne(fen,{alle}) = analyse(fen,{depth:TIEFE, multi: alle ? alle Züge : 8}).
 //    Die Hauptzeilen werden auf PV Züge gekürzt, bevor das Modul sie sieht: Erzeugung und Test sehen dieselben Werte.
+//
+// WL.4, Begründung des richtigen Zugs an denselben 40 Stellungen:
+//   STOCKFISH=$HOME/.local/bin/stockfish node tools/widerlegung.mjs --begruendung > log
+// Liest widerlegung-wert.json und ergänzt je Fall nur zwei Felder: bwerte (eigene Werte, gleiches Format wie werte) und
+// begruendung (Kurzfassung zum Vergleich). begruendung(fen, loesung, rechne, {frueher: falsch}): die Lösung ist der
+// richtige Zug, der falsche Zug aus WL.2 gilt als früher gespielt. rechne(fen,{alle}) wie oben; vor dem Zug alle Züge.
+// Die übrigen Felder bleiben unverändert.
 import fs from 'fs';import os from 'os';import path from 'path';import readline from 'readline';import {fileURLToPath} from 'url';
 import {Chess} from '../chess.js';import * as Wl from '../widerlegung.js';import {pool,info} from './engine.mjs';
 
@@ -37,7 +44,28 @@ async function kandidaten(datei){const T=Object.fromEntries(A.THEMEN.map(t=>[t,[
 
 const kurz=L=>L.map(l=>[l.cp,l.depth,...l.pv.slice(0,A.PV)]);
 
+async function begruenden(){
+ const e=info();if(e.kind!='native')throw new Error('natives Stockfish nötig (STOCKFISH=...), gefunden: '+e.path);
+ const datei=path.join(ROOT,'widerlegung-wert.json'),D=JSON.parse(fs.readFileSync(datei,'utf8'));
+ const P=await pool(A.FAEDEN,{threads:1,hash:64});
+ const analyse=async(fen,multi)=>{const L=await P.analyse(fen,{depth:A.TIEFE,multi});
+  const flach=L.filter(l=>l.depth<A.TIEFE);if(flach.length)throw new Error('Tiefe '+flach[0].depth+' in '+fen);return L};
+ await Promise.all(D.faelle.map(async c=>{const bwerte={};
+  // eine Stellung mit alle=true braucht jeden legalen Zug; liegt sie nur mit MULTI Zeilen vor, wird sie neu gerechnet
+  const rechne=async(fen,{alle})=>{const k=Wl.epd(fen),n=new Chess(fen).moves().length;
+   if(!bwerte[k]||alle&&bwerte[k].length<n)bwerte[k]=kurz(await analyse(fen,alle?n:A.MULTI));
+   return bwerte[k].map(([cp,depth,...pv])=>({cp,depth,pv}))};
+  const B=await Wl.begruendung(c.fen,c.loesung,rechne,{frueher:c.falsch});
+  c.begruendung={stufe:B.stufe,lage:B.lage.t,gleich:B.gleich?.z.length??0,folge:B.folge?.schritte.length??0,verlockend:B.verlockend.map(v=>v.san)};c.bwerte=bwerte;
+  console.log(c.id,c.loesung,'· Stufe',B.stufe,'·',B.text,'· verlockend:',B.verlockend.map(v=>v.san).join(' ')||'–')}));
+ P.close();
+ D.kopf.begruendung='bwerte: Werte der Begründung (WL.4) im Format von werte, vor dem Zug alle Züge; begruendung: Kurzfassung';
+ fs.writeFileSync(datei,'{"kopf":'+JSON.stringify(D.kopf)+',\n"faelle":[\n'+D.faelle.map(c=>JSON.stringify(c)).join(',\n')+'\n]}\n');
+ console.log('ergänzt: widerlegung-wert.json');
+}
+
 async function main(){
+ if(process.argv.includes('--begruendung'))return begruenden();
  const e=info();if(e.kind!='native')throw new Error('natives Stockfish nötig (STOCKFISH=...), gefunden: '+e.path);
  const datei=process.argv[2]||path.join(os.homedir(),'.local/share/schachcoach/puzzle.csv');
  const {T,zeilen}=await kandidaten(datei);console.log('Aufgaben gelesen:',zeilen,Object.entries(T).map(([t,L])=>t+' '+L.length).join(', '));
