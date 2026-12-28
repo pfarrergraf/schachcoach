@@ -588,3 +588,26 @@ Was über die Abschnitte 15 bis 15.2 hinaus fehlt, ist das Wissen hinter der Reg
 | GL.5 | Gegenlesen des Katalogs: stimmt jede Regel und jede Bedingung schachlich, ist jeder Satz bei 1400 verständlich | Befundliste, behoben |
 | BE.17 | Einbau: Nach Urteil und Begründung der Absatz zur Faustregel mit Abwicklung und Knopf zum Weiterüben, in Fehlerkarte, Taktik, Zugkarte und Partie-Nachbesprechung | Test mit dem Pflichtfall und einem Fall, in dem die Regel gilt |
 | BE.18 | Kleinigkeiten aus der Browserprüfung: Urteil bei verpasster Chance heißt „lässt die Chance aus“, nicht „ist ein Fehler“; feste Sätze der Urteile und Wege sprechen, sobald ihre Clips auf `main` liegen | Test der Texte; `tests/voice.test.mjs` grün |
+
+### 16.1 Vorbild für die Tiefe der Erklärung (Eigentümer 28.12.2026)
+
+Der Eigentümer hat zu einer Fehlerkarte (Antwort der App: „Sxe3. Genau. Sxe3 greift den Turm an.“) eine ausführliche
+Analyse aus einem Sprachmodell vorgelegt, als Muster dafür, was er lernen will. Stellung vor dem Zug:
+`k2r3r/p5pp/PpN2p2/1P1n4/4p3/R1P1P3/6PP/5RK1 b - - 0 1`. Eigene Rechnung (Stockfish, Tiefe 26) bestätigt die Struktur
+der Analyse, nicht ihre Zahlen: Sxe3 −5,1, Tde8 −5,7, Tc8 −6,8, Sc7 −6,9; der Einfall …Td6 −8,1 wegen Td1 mit
+Fesselung; nach Sxe3 Sxd8 ist Txd8 (−4,8) besser als Sxf1 (−6,2), weil der Springer nach c6 zurückkehrt. Die App
+rechnet das selbst und kennt die genaue Stellung; ein Sprachmodell zur Laufzeit bleibt ausgeschlossen.
+
+Vier Bestandteile des Musters fehlen noch:
+
+| Bestandteil | Inhalt |
+|---|---|
+| Rangliste | Die drei bis vier besten Züge mit Bewertung, in Worten und als Zahl aus Sicht des Lernenden, auch wenn alle schlecht sind |
+| Gesamtlage | Ein ehrlicher Satz zur Stellung nach dem besten Zug: klar besser, leicht besser, ausgeglichen, schlechter, verloren |
+| Pointe in der Folge | Wo in der Folge der naheliegende Zug falsch ist, hält die Erklärung an und sagt es: „Schlag mit dem Turm zurück, nicht den Turm f1“, mit dem Grund aus der Widerlegung |
+| Eigene Idee prüfen | Nach jeder Karte kann der Lernende einen beliebigen anderen Zug aufs Brett ziehen und bekommt dafür dasselbe: Urteil, Absicht, Widerlegung als Folge, Platz in der Rangliste |
+
+| Paket | Inhalt | Abnahme |
+|---|---|---|
+| WL.7 | `widerlegung.js`: Rangliste, Gesamtlage, Pointe in der Folge (Schritt des Lernenden, bei dem ein verlockender Zug mindestens 100 cp schlechter ist als der beste) | Tests mit der Stellung oben: Rangliste nennt Sxe3 vor Tde8; Gesamtlage „deutlich schlechter“; Pointe bei Txd8 gegen Sxf1; …Td6 bekommt Td1 mit Fesselung als Widerlegung |
+| BE.19 | Einbau: Rangliste und Gesamtlage hinter „Mehr“; Pointe in der Folge; Knopf „Eigene Idee prüfen“ nach jeder Fehler-, Taktik- und Zugkarte | Test mit der Stellung oben und dem Zug …Td6 |

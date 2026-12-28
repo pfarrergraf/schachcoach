@@ -338,6 +338,7 @@ und alter Export laden verlustfrei. Danach prüft der Integrator im Browser, dan
 - [x] BE.16 Zugkarte mit geprüftem Eintrag aus `warum.json`: Der Eintrag (warum, nicht, plan) genügt als Antwort; der allgemeine Absatz aus `widerlegung.js` („Es drohte nichts … Gleich gut sind unter anderem …“) kommt dort nur auf „Mehr“, damit nicht zwei Erklärungen dasselbe sagen
 - [ ] BE.17 Faustregel-Absatz einbauen (PLAN.md Abschnitt 16): nach Urteil und Begründung der Gedanke hinter dem Zug, wann die Regel gilt, was hier herauskommt, mit Abwicklung und Knopf zum Weiterüben; Vorrang der Widerlegung, wenn der Zug taktisch scheitert. Braucht `faustregeln.js` (Abschnitt FR) auf `main`
 - [ ] BE.18 Kleinigkeiten: Urteil bei verpasster Chance heißt „<Zug> lässt die Chance aus.“; die festen Sätze der Urteile, der Wege und der verpassten Chance sprechen (kein `null` mehr), sobald ihre Clips auf `main` liegen (der Integrator meldet das in `handoff/answers/be.md`); bis dahin BE.17
+- [ ] BE.19 Rangliste, Gesamtlage, Pointe in der Folge und „Eigene Idee prüfen“ (PLAN.md Abschnitt 16.1): Rangliste und Gesamtlage hinter „Mehr“; die Folge hält an der Stelle an, an der der naheliegende Zug falsch ist; nach jeder Fehler-, Taktik- und Zugkarte kann der Lernende einen beliebigen anderen Zug ziehen und bekommt Urteil, Absicht, Widerlegung und Platz in der Rangliste. Braucht WL.7 auf `main`
 
 ## WA – Warum dieser Zug, warum nicht die anderen (Eigentümer 28.12., Pilot)
 
@@ -395,6 +396,7 @@ Abschnitt 15.
 - [x] WL.4 Begründung des richtigen Zugs (PLAN.md Abschnitt 15.1): Lage, Zug, gleich gute Züge, Folge, verlockende falsche Züge mit Widerlegung, dazu die Stufe für den Umfang; Tests mit den drei Fällen aus dem Plan; `docs/widerlegung.md` und die 40 Stellungen aus WL.2 um die Begründung ergänzen
 - [x] WL.5 Urteil in drei Stufen, Absicht des Zugs aus festen Mustern, Vergleich zweier Wege mit festen Merkmalen (PLAN.md Abschnitt 15.2); Tests mit dem Fall aus dem Plan in beiden Fassungen
 - [x] WL.6 Schnell antworten (Befund BE, 28.12.): `begruendung` und `urteil` liefern zuerst nur, was ohne weitere Rechnung feststeht (Lage, gespielter Zug, gleich gute Züge, Urteil), und rechnen Widerlegungen der verlockenden Züge und die beiden Wege erst auf Abruf (zweite Funktion oder Fortsetzung). Ziel: erster Absatz nach höchstens zwei Aufrufen der Rechenfunktion; Test zählt die Aufrufe. `docs/widerlegung.md` nachführen
+- [ ] WL.7 Rangliste der besten drei bis vier Züge mit Bewertung in Worten und Zahl, Gesamtlage nach dem besten Zug, Pointe in der Folge (PLAN.md Abschnitt 16.1); bestehende Aufrufe bleiben unverändert, Neues kommt als Zusatz; Tests mit der Stellung aus dem Plan; `docs/widerlegung.md` nachführen
 
 ## FR – Faustregeln mit Bedingungen (Eigentümer 28.12.)
 
