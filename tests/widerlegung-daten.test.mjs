@@ -15,7 +15,7 @@ const stueck=(fen,f,t)=>new Chess(fen).board().flat().filter(z=>z&&z.color==f&&z
 const MATT=9000;
 // Auf den ersten Blick gewinnend (PLAN 15.1 nach wl-q2), nur mit chess.js nachgebaut: (a) Schlagzug, dessen Figur mehr wert
 // ist als die schlagende oder mehr angegriffen als gedeckt; (b) Schach mit Schlag oder mit Angriff der ziehenden Figur auf
-// eine zweite Figur (kein Bauer), die mehr wert ist oder ungedeckt; (c) zwei Halbzüge Material (Gegner antwortet mit dem
+// eine zweite Figur (kein Bauer, kein König); (c) zwei Halbzüge Material (Gegner antwortet mit dem
 // besten Zug fürs Material) gewinnen etwas, und höchstens zwei Züge gewinnen mehr
 const KW={...WERT,k:100};
 const blick=fen=>{const c=new Chess(fen),me=c.turn(),op=me=='w'?'b':'w';
@@ -24,8 +24,7 @@ const blick=fen=>{const c=new Chess(fen),me=c.turn(),op=me=='w'?'b':'w';
   fl[m.lan]=!r.length?(c.isCheckmate()?100:bil(c)-b0):Math.min(...r.map(x=>{c.move(x);const g=bil(c)-b0;c.undo();return g}));c.undo()}
  return m=>{if(m.captured&&(KW[m.captured]>KW[m.piece]||c.attackers(m.to,me).length>c.attackers(m.to,op).length))return true;
   if(/[+#]/.test(m.san)){if(m.captured)return true;const d=new Chess(fen);d.move(m.san);
-   for(const z of d.board().flat())if(z&&z.color==op&&'nbrq'.includes(z.type)&&d.attackers(z.square,me).includes(m.to)&&
-    (KW[z.type]>KW[m.promotion||m.piece]||!d.attackers(z.square,op).length))return true}
+   for(const z of d.board().flat())if(z&&z.color==op&&'nbrq'.includes(z.type)&&d.attackers(z.square,me).includes(m.to))return true}
   const g=fl[m.lan];return g>0&&Object.values(fl).filter(x=>x>g).length<3}};
 const R={};for(const c of F)R[c.id]=await Wl.widerlegung(c.fen,c.falsch,echt(c));
 // WL.4: Begründung der Lösung an denselben Stellungen, der falsche Zug als früher gespielt; eigene Werte in bwerte

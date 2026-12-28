@@ -138,7 +138,7 @@ gespielt hat (Fehlerkarte), sonst `null`. Die Teile in der Reihenfolge der Blick
 | Zug | `b`, `satz` | Immer der gespielte Zug, Bausteine wie oben, mit dem Drohzug der Lage (`rettet`, `verhindert`) |
 | Gleich gut | `gleich` | Alle anderen Züge höchstens `GLEICH_GUT_CP` hinter dem besten (beim Matt: gleich schnelles Matt), mit Namen, höchstens `GLEICH_GUT_MAX`; darüber „unter anderem“. Beim einzigen Zug dazu `einzig`: `legal` (einziger legaler Zug), `matt` (nur er setzt matt), `verlust` (jeder andere mindestens `ERZWUNGEN_CP` schlechter) |
 | Folge | `folge` | Nur beim einzigen Zug: `folge` ab der Stellung vor dem Zug (der gespielte Zug ist dort der beste und Schritt 1), höchstens `FOLGE_RICHTIG` Halbzüge, mit Erzwungen-Angaben und Ergebnis wie oben |
-| Verlockend, aber schlechter | `verlockend` | Züge, die auf den ersten Blick etwas gewinnen (`naheliegend`) und mindestens `VERLOCKEND_CP` verlieren (beim Matt: jeder Zug ohne Matt). Auf den ersten Blick (Antwort wl-q2, 28.12.): **(a)** ein Schlagzug, dessen Figur nach einfachem Abzählen auf dem Feld hängt (`haengt`, wie bei der Lage: mehr wert als die schlagende oder mehr Angreifer als Verteidiger); **(b)** ein Schach, das zugleich schlägt oder mit der ziehenden Figur eine zweite Figur angreift, die hängt (mehr wert als die ziehende oder ungedeckt; Bauern zählen nicht als Figur); **(c)** ein Zug, den die flache Rechnung `flach` (eigener Zug, dann der Schlagzug des Gegners, der am meisten nimmt; nur Material, Matt = 100) mit Gewinn unter die besten `FLACH_PLATZ` setzt (höchstens zwei Züge gewinnen mehr). Ein beliebiges Schach (a4+ im Pflichtfall) oder ein Schlagzug in eine gedeckte Figur (Qxc3 bxc3 in d72l2) zählt nicht. Reihenfolge: Schlagzüge nach Wert der geschlagenen Figur, dann Schachs, dann die übrigen; bei Gleichstand der Zug, den Spieler von 1200 bis 1499 laut `human.json` häufiger spielen (`mensch`, soweit die Stellung dort vorkommt), danach der Wert. Dazu der früher gespielte Zug, wenn er ebenso viel verliert, auch ohne ersten Blick. Höchstens `VERLOCKEND_MAX`; der früher gespielte Zug behält immer seinen Platz, dafür fällt der letzte der übrigen weg (Entscheidung des Integrators zu wl-q1, 28.12.: er ist der Grund der Fehlerkarte). Je Zug `widerlegung` und der Schlusssatz `waere` (beim früher gespielten `fehler`) |
+| Verlockend, aber schlechter | `verlockend` | Züge, die auf den ersten Blick etwas gewinnen (`naheliegend`) und mindestens `VERLOCKEND_CP` verlieren (beim Matt: jeder Zug ohne Matt). Auf den ersten Blick (Antwort wl-q2, 28.12.): **(a)** ein Schlagzug, dessen Figur nach einfachem Abzählen auf dem Feld hängt (`haengt`, wie bei der Lage: mehr wert als die schlagende oder mehr Angreifer als Verteidiger); **(b)** ein Schach, das zugleich schlägt oder mit der ziehenden Figur eine zweite Figur angreift (wörtlich wie in der Antwort, ohne Abzählen; Bauern zählen nicht als Figur); **(c)** ein Zug, den die flache Rechnung `flach` (eigener Zug, dann der Schlagzug des Gegners, der am meisten nimmt; nur Material, Matt = 100) mit Gewinn unter die besten `FLACH_PLATZ` setzt (höchstens zwei Züge gewinnen mehr). Ein beliebiges Schach (a4+ im Pflichtfall) oder ein Schlagzug in eine gedeckte Figur (Qxc3 bxc3 in d72l2) zählt nicht. Reihenfolge: Schlagzüge nach Wert der geschlagenen Figur, dann Schachs, dann die übrigen; bei Gleichstand der Zug, den Spieler von 1200 bis 1499 laut `human.json` häufiger spielen (`mensch`, soweit die Stellung dort vorkommt), danach der Wert. Dazu der früher gespielte Zug, wenn er ebenso viel verliert, auch ohne ersten Blick. Höchstens `VERLOCKEND_MAX`; der früher gespielte Zug behält immer seinen Platz, dafür fällt der letzte der übrigen weg (Entscheidung des Integrators zu wl-q1, 28.12.: er ist der Grund der Fehlerkarte). Je Zug `widerlegung` und der Schlusssatz `waere` (beim früher gespielten `fehler`) |
 
 Stufe (`stufe`) und Teile (`teile`) für die Oberfläche: **1** Lage, Zug, gleich gut (mehrere gleich gute Züge, nichts
 Verlockendes); **2** dazu die Folge (einziger Zug); **3** dazu die verlockenden Züge. `teile` nennt nur Teile mit
@@ -160,10 +160,11 @@ Beispiel, Pflichtfall aus PLAN.md 15.1 mit echten Werten (Stockfish, Tiefe 18, `
 Dein Turm auf f1 war angegriffen. Rf5+ gibt Schach und bringt den Turm von f1 in Sicherheit. Rf2, Rf4 und Rf7 sind gleich gut.
 ```
 
-Rf2 (+6,7), Rf4, Rf5+ und Rf7 (+6,2) liegen innerhalb von 50 cp. Stufe 1: Rxc6, a4+ und Bd3+ verlieren zwar mindestens
-1,5 Bauern, gewinnen aber auf den ersten Blick nichts (Rxc6 schlägt einen von b7 gedeckten Springer mit dem Turm, a4+ ist
-ein beliebiges Schach, Bd3+ greift nur den gedeckten, gleichwertigen Läufer e2 an). Mit dem früher gespielten Zug Rf6
-wird es Stufe 3: „Rf6 liegt nahe, kostet aber 11,0 Bauern.“ mit der Widerlegung gxf6.
+Rf2 (+6,7), Rf4, Rf5+ und Rf7 (+6,2) liegen innerhalb von 50 cp. Stufe 3: Bd3+ und Rc5+ geben Schach und greifen je
+eine zweite Figur an (den Läufer e2, den Springer c6), verlieren aber („Bd3+ liegt nahe, kostet aber 1,9 Bauern.“ mit
+der Widerlegung Rxd3+ cxd3 Bxf1). Rxc6 (Turm in einen von b7 gedeckten Springer) und a4+ (beliebiges Schach) verlieren
+auch, gewinnen aber auf den ersten Blick nichts. Mit dem früher gespielten Zug Rf6 kommt „Rf6 liegt nahe, kostet aber
+11,0 Bauern.“ dazu, mit der Widerlegung gxf6.
 
 ## Konstanten (`K`)
 
@@ -345,16 +346,16 @@ Mit dem falschen Zug als früher gespieltem.
 
 | Anzahl | Fälle |
 |---|---|
-| `3` | 12 |
-| `2` | 10 |
-| `1` | 18 |
+| `3` | 14 |
+| `2` | 9 |
+| `1` | 17 |
 
 #### Stufe ohne früheren Zug
 
 | Stufe | Fälle |
 |---|---|
-| `3` | 25 |
-| `2` | 15 |
+| `3` | 26 |
+| `2` | 14 |
 
 ## Befunde vor dem Einbau
 
@@ -370,8 +371,14 @@ Mit dem falschen Zug als früher gespieltem.
   gleichwertige Figur. Deshalb gilt als Drohung nur Matt, Schach, Umwandlung oder das Schlagen einer hängenden Figur,
   und beim einzigen Zug zählt der Freizug gegen den zweitbesten Zug. `verhindert` gilt nicht bei Schach.
 - **Stufe nach der engeren Regel (wl-q2):** Vorher hatten der Pflichtfall und alle 40 Aufgaben Stufe 3, weil fast
-  immer ein Schlagzug oder Schach mindestens 150 cp verlor. Jetzt hat der Pflichtfall aus 15.1 Stufe 1, und ohne
-  früheren Zug haben 15 der 40 Aufgaben Stufe 2 (nur die Folge des einzigen Zugs) und 25 Stufe 3. In Aufgaben liegt
+  immer ein Schlagzug oder Schach mindestens 150 cp verlor. Ohne früheren Zug haben jetzt 14 der 40 Aufgaben Stufe 2
+  (nur die Folge des einzigen Zugs) und 26 Stufe 3. Der Pflichtfall aus 15.1 bleibt Stufe 3 (Bd3+ und Rc5+ greifen mit
+  Schach eine zweite Figur an); verlangte (b) zusätzlich, dass die angegriffene Figur hängt, hätte er Stufe 1 und die
+  Aufgaben 15 und 25. Der Text (Lage, Zug, gleich gut) ist in beiden Fällen derselbe. In Aufgaben liegt
   oft wirklich eine Falle: Meist hängt ein Bauer oder eine Figur, deren Schlagen die Lösung verpasst (z. B. w3UTG: Rxb7
   und Nxg4 nehmen je einen ungedeckten Bauern, statt Nf5+ den Turm e2 zu gewinnen).
+- **Abzählen in (a) zählt Köpfe, nicht Werte:** Ohne Schach lässt (a) in den 40 Aufgaben zehn Schlagzüge in eine
+  gedeckte, weniger wertvolle Figur zu, weil mehr Angreifer als Verteidiger da sind (z. B. 4HarR Bxd5 mit zwei
+  Angreifern gegen einen Verteidiger). Mit Werten gerechnet (Abtauschfolge) verlören sie; so locken sie aber auf den
+  ersten Blick.
 - **Lange „Ebenso gut“-Listen:** bis sieben Züge (Aufgabe RCtpR), wenn der Gewinn klein ist; eine Obergrenze fehlt.

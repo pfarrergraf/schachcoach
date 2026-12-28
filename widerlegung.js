@@ -350,14 +350,13 @@ export function flach(fen){const c=new Chess(fen),o={};
  return o}
 // Auf den ersten Blick gewinnt ein Zug etwas, wenn (a) er schlägt und die Figur nach einfachem Abzählen auf dem Feld hängt
 // (haengt: mehr wert als die schlagende oder mehr Angreifer als Verteidiger), (b) er Schach gibt und zugleich schlägt oder mit
-// der ziehenden Figur eine zweite Figur (kein Bauer) angreift, die hängt (mehr wert als die ziehende oder ungedeckt), oder
+// der ziehenden Figur eine zweite Figur angreift (kein Bauer, kein König; wie in der Antwort, ohne Abzählen), oder
 // (c) die flache Rechnung Material gewinnt und höchstens FLACH_PLATZ-1 Züge mehr gewinnen. Ein beliebiges Schach wie a4+
 // oder ein Schlagzug in eine gedeckte Figur zählt nicht.
 export function naheliegend(fen,u,fl=flach(fen)){const m=zug(fen,u);if(!m)return false;
  if(m.captured&&haengt(fen,m))return true;
  if(/[+#]$/.test(m.san)){if(m.captured)return true;const c=new Chess(fen);c.move(m);const B=Bg.brett(c.fen()),er=anders(m.color);
-  for(const [f,s] of Object.entries(B))if(s.c==er&&'nbrq'.includes(s.t)&&c.attackers(f,m.color).includes(m.to)&&
-   (W[s.t]>W[m.promotion||m.piece]||!c.attackers(f,er).length))return true}
+  for(const [f,s] of Object.entries(B))if(s.c==er&&'nbrq'.includes(s.t)&&c.attackers(f,m.color).includes(m.to))return true}
  const g=fl[u];return g>0&&Object.values(fl).filter(x=>x>g).length<K.FLACH_PLATZ}
 export function verlockende(fen,w,u,frueher=null,mensch=null){const b=w.z[0],fr=frueher&&zug(fen,frueher),fu=fr&&uci(fr),fl=flach(fen);
  const anteil=e=>mensch?.find(m=>m[0]==e.san)?.[1]??0;

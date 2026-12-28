@@ -116,18 +116,26 @@ Ordnung (3 Hinweise, schon auf `main`).
 
 ### Antwort wl-q2: verlockend heißt auf den ersten Blick gewinnend
 
-- `naheliegend(fen, uci)`: (a) Schlagzug in eine hängende Figur (`haengt`, wie bei der Lage), (b) Schach mit Schlag oder
-  mit Angriff der ziehenden Figur auf eine zweite Figur (kein Bauer), die mehr wert oder ungedeckt ist, (c) `flach`:
-  zwei Halbzüge Material, Gewinn > 0 und höchstens zwei Züge gewinnen mehr (`K.FLACH_PLATZ` = 3; ohne „Gewinn > 0“
-  wären in ruhigen Stellungen alle stillen Züge gleichauf unter den besten drei). Der früher gespielte Zug steht weiter
-  immer da (ohne ersten Blick, wenn er ≥ 150 cp verliert). Reihenfolge wie wl-q1.
-- Verteilung auf die Stufen: **Pflichtfall 15.1** Stufe 1 (Rxc6 in gedeckten Springer, a4+ beliebig, Bd3+ greift
-  gedeckten gleichwertigen Läufer an), mit früherem Zug Rf6 Stufe 3; **uiyAL** (einziger Zug) Stufe 2; **d72l2** Stufe 3
-  (nur noch Qxg2+, Qxc3 bxc3 fällt weg); **w3UTG** (neuer Fall mit zwei verlockenden Schlagzügen Rxb7, Nxg4) Stufe 3.
+- `naheliegend(fen, uci)`: (a) Schlagzug in eine hängende Figur (`haengt`, wie bei der Lage: mehr wert als die
+  schlagende oder mehr Angreifer als Verteidiger), (b) Schach mit Schlag oder mit Angriff der ziehenden Figur auf eine
+  zweite Figur (kein Bauer, kein König; wörtlich wie in der Antwort), (c) `flach`: zwei Halbzüge Material, Gewinn > 0
+  und höchstens zwei Züge gewinnen mehr (`K.FLACH_PLATZ` = 3; ohne „Gewinn > 0“ wären in ruhigen Stellungen alle
+  stillen Züge gleichauf unter den besten drei). Der früher gespielte Zug steht weiter immer da (ohne ersten Blick,
+  wenn er ≥ 150 cp verliert). Reihenfolge wie wl-q1.
+- Erste Fassung (c1760b8) verlangte in (b) zusätzlich, dass die angegriffene Figur hängt; das steht nicht in der Antwort,
+  darum in der nächsten Fassung wörtlich. Unterschied nur beim Pflichtfall und einer Aufgabe (siehe unten).
+- Verteilung auf die Stufen (wörtliche Regel): **Pflichtfall 15.1** Stufe 3 mit Bd3+ (greift Läufer e2 an, 1,9 Bauern)
+  und Rc5+ (greift Springer c6 an); Rxc6 (Turm in gedeckten Springer) und a4+ (beliebiges Schach) fallen weg; mit
+  früherem Zug Rf6 dazu Rf6. Text unverändert (Lage, Zug, gleich gut). **uiyAL** (einziger Zug) Stufe 2; **d72l2**
+  Stufe 3 (nur noch Qxg2+, Qxc3 bxc3 fällt weg); **w3UTG** (neuer Fall, zwei verlockende Schlagzüge Rxb7, Nxg4) Stufe 3.
   **40 Aufgaben** mit dem falschen Zug als früher gespieltem: 40 × Stufe 3 (er steht immer da); ohne früheren Zug:
-  Stufe 1: 0, Stufe 2: 15, Stufe 3: 25 (Aufgaben haben immer einen einzigen Zug, Stufe 1 gibt es dort nicht).
-- Daten: `tools/widerlegung.mjs --begruendung` nutzt vorhandene `bwerte` weiter und rechnet nur Fehlendes (20 neue
-  Stellungen, 158 nicht mehr gebrauchte entfallen, keine geänderte); übrige Felder unverändert.
+  Stufe 1: 0, Stufe 2: 14, Stufe 3: 26 (Aufgaben haben immer einen einzigen Zug). Mit „hängt“ in (b) wären es
+  Pflichtfall Stufe 1 und 15/25.
+- Befund (a): Abzählen nach Köpfen lässt ohne Schach zehn Schlagzüge in gedeckte, billigere Figuren zu (z. B. 4HarR
+  Bxd5, zwei Angreifer gegen einen Verteidiger); nach Werten verlören sie. Steht in docs/widerlegung.md unter Befunde.
+- Daten: `tools/widerlegung.mjs --begruendung` nutzt vorhandene `bwerte` weiter und rechnet nur Fehlendes (gegenüber
+  dem Stand vor wl-q2 34 neue Stellungen, 158 nicht mehr gebrauchte entfallen, keine geänderte); übrige Felder unverändert.
+  Pflichtfall-Fixture um die zwei Stellungen der Widerlegung von Rc5+ ergänzt (Stockfish, Tiefe 18).
 - Tests: Fixture `RICHTIG.verlockend` heißt jetzt `d72l2`, neu `RICHTIG.zwei` (w3UTG); Regeltests mit gebauter
   Stellung (zwei hängende Springer, Gabelschach Qh3+, beliebiges Schach Qd4+, Umwandlung für (c)); Datentest mit eigenem
   Prädikat `blick` in beide Richtungen (nichts zu viel, nichts fehlt; Gegenprobe: jedes Schach zählen fällt auf);

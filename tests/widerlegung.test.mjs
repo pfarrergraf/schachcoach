@@ -192,11 +192,14 @@ test('Begründung, Pflichtfall: Turm f1 angegriffen, Tf5+ rettet ihn mit Schach,
  assert.equal(de(B.text),'Dein Turm auf f1 war angegriffen. Tf5+ gibt Schach und bringt den Turm von f1 in Sicherheit. Tf2, Tf4 und Tf7 sind gleich gut.');
  assert.deepEqual(new Set(B.gleich.z),new Set(['Rf7','Rf4','Rf2']));assert.equal(B.gleich.einzig,undefined);
  assert.doesNotMatch(B.text,/gewinnt|Bauern/);assert.equal(B.folge,null);
- // Rxc6, a4+ und Bd3+ verlieren mindestens 1,5 Bauern, gewinnen aber auch auf den ersten Blick nichts (Antwort wl-q2):
- // Rxc6 schlägt einen gedeckten Springer mit dem Turm, a4+ ist ein beliebiges Schach, Bd3+ greift den gedeckten Läufer e2
- // nur gleichwertig an. Also Stufe 1: Lage, Zug, gleich gut (PLAN 15.1, Umfang nach Schwierigkeit)
- for(const z of ['Rxc6','a4+','Bd3+'])assert.ok(!Wl.naheliegend(F.fen,Wl.uci(Wl.zug(F.fen,z))),z);
- assert.deepEqual(B.verlockend,[]);assert.equal(B.stufe,1);assert.deepEqual(B.teile,['lage','zug','gleich']);
+ // verlockend nach Antwort wl-q2: Bd3+ (Schach, greift den Läufer e2 an) und Rc5+ (Schach, greift den Springer c6 an);
+ // Rxc6 (Turm in einen gedeckten Springer) und a4+ (beliebiges Schach) verlieren auch, gewinnen aber auf den ersten Blick nichts
+ for(const z of ['Rxc6','a4+'])assert.ok(!Wl.naheliegend(F.fen,Wl.uci(Wl.zug(F.fen,z))),z);
+ assert.deepEqual(B.verlockend.map(v=>v.san),['Bd3+','Rc5+']);assert.equal(B.stufe,3);assert.deepEqual(B.teile,['lage','zug','gleich','verlockend']);
+ assert.equal(B.verlockend[0].satz,'Bd3+ liegt nahe, kostet aber 1,9 Bauern.');assert.equal(B.verlockend[0].fehler,'Deshalb wäre Bd3+ ein Fehler.');
+ assert.deepEqual(B.verlockend[0].widerlegung.schritte.map(s=>s.san),['Rxd3+','cxd3','Bxf1']);
+ assert.equal(B.verlockend[0].widerlegung.ergebnis.satz,'Schwarz gewinnt einen Läufer.');
+ assert.ok(B.verlockend.every(v=>v.verlust>=Wl.K.VERLOCKEND_CP&&v.widerlegung.falsch==v.san&&v.widerlegung.fertig));
  assert.ok(B.fertig);assert.equal(B.tiefe,18);assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(echt(F))),[])});
 
 test('Begründung: der Satz nennt immer den gespielten Zug, die anderen gleich guten stehen als gleich gut da',async()=>{
@@ -208,16 +211,16 @@ test('Begründung: der Satz nennt immer den gespielten Zug, die anderen gleich g
 
 test('Begründung: der früher gespielte Zug steht unter den verlockenden, auch ohne ersten Blick',async()=>{
  const F=RICHTIG.pflicht,B=await lauf4(F,{frueher:F.frueher});
- assert.deepEqual(B.verlockend.map(v=>v.san),['Rf6']);assert.equal(B.verlockend[0].frueher,true);
- assert.equal(B.verlockend[0].satz,'Rf6 liegt nahe, kostet aber 11,0 Bauern. '+Wl.FEST.frueher);
- assert.equal(B.verlockend[0].fehler,'Deshalb war Rf6 ein Fehler.');assert.equal(B.stufe,3);
- assert.deepEqual(B.verlockend[0].widerlegung.schritte.map(s=>s.san),['gxf6']);assert.ok(B.verlockend[0].widerlegung.fertig);
+ assert.deepEqual(B.verlockend.map(v=>v.san),['Bd3+','Rc5+','Rf6']);assert.equal(B.verlockend[2].frueher,true);
+ assert.equal(B.verlockend[2].satz,'Rf6 liegt nahe, kostet aber 11,0 Bauern. '+Wl.FEST.frueher);
+ assert.equal(B.verlockend[2].fehler,'Deshalb war Rf6 ein Fehler.');assert.equal(B.stufe,3);assert.ok(!B.verlockend[0].frueher);
+ assert.deepEqual(B.verlockend[2].widerlegung.schritte.map(s=>s.san),['gxf6']);assert.ok(B.verlockend.every(v=>v.widerlegung.fertig));
  assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(echt(F))),[]);
  // ein früherer Zug, der nicht verliert, ist nicht verlockend
- const G=await lauf4(F,{frueher:'Rf2'});assert.deepEqual(G.verlockend,[]);assert.equal(G.stufe,1)});
+ const G=await lauf4(F,{frueher:'Rf2'});assert.deepEqual(G.verlockend.map(v=>v.san),['Bd3+','Rc5+'])});
 
 // Gebaute Stellung für die Auswahl der verlockenden Züge: zwei ungedeckte Springer (b5, f5) und ein ungedeckter Bauer (d7)
-// hängen an der Dame d3; Qh3+ gibt Schach und greift den Springer f5 an; Qd4+ ist ein beliebiges Schach in zwei Springer
+// hängen an der Dame d3; Qh3+ gibt Schach und greift den Springer f5 an; Qd4+ gibt Schach, greift aber nur den Bauern d7 an
 const VQ='7k/3p4/8/1n3n2/8/3Q4/8/4K3 w - - 0 1',LQ=z=>Wl.lies(VQ,z.map(([cp,...pv])=>({cp,pv})));
 const VW=LQ([[600,'Kd2'],[400,'Qxb5'],[390,'Qxf5'],[380,'Qxd7'],[300,'Qh3+'],[0,'Qd4+'],[-100,'Kf1']]);
 
@@ -227,11 +230,10 @@ test('Verlockend heißt auf den ersten Blick gewinnend (Antwort wl-q2): Abzähle
  assert.ok(nah(VQ,'Qxb5')&&nah(VQ,'Qxd7'));assert.ok(!nah(RICHTIG.pflicht.fen,'Rxc6'));
  // Dame schlägt einen vom Bauern gedeckten Springer (d72l2, Qxc3 bxc3): offensichtlich verlierend, zählt nicht
  assert.ok(!nah(RICHTIG.d72l2.fen,'Qxc3'));
- // (b) Schach, das schlägt (d72l2 Qxg2+) oder eine ungedeckte zweite Figur angreift (Qh3+ greift f5 an); beliebiges Schach nicht
+ // (b) Schach, das schlägt (d72l2 Qxg2+) oder eine zweite Figur angreift (Qh3+ greift f5 an, im Pflichtfall Bd3+ den Läufer
+ // e2 und Rc5+ den Springer c6, auch gedeckt); beliebiges Schach (a4+) und Schach, das nur einen Bauern angreift (Qd4+), nicht
  assert.ok(nah(RICHTIG.d72l2.fen,'Qxg2+'));assert.ok(nah(VQ,'Qh3+'));assert.ok(!nah(VQ,'Qd4+'));
- assert.ok(!nah(RICHTIG.pflicht.fen,'a4+'));
- // Bd3+ greift den Läufer e2 an, der gedeckt ist (Td2) und nicht mehr wert ist als der Läufer: zählt nicht
- assert.ok(!nah(RICHTIG.pflicht.fen,'Bd3+'));
+ assert.ok(!nah(RICHTIG.pflicht.fen,'a4+'));assert.ok(nah(RICHTIG.pflicht.fen,'Bd3+')&&nah(RICHTIG.pflicht.fen,'Rc5+'));
  // (c) flache Rechnung: Umwandlung ohne Schlag und ohne Angriff gewinnt Material und steht unter den besten drei
  const U='7k/P7/8/8/8/8/8/4K3 w - - 0 1';assert.deepEqual(Wl.flach(U).a7a8q,8);assert.ok(nah(U,'a8=Q+')&&nah(U,'a8=R+'));
  // stille Züge gewinnen nichts, auch wenn viele gleichauf liegen; ein Zug, nach dem die Dame fällt, verliert
@@ -257,8 +259,14 @@ test('Verlockende Züge: nach Wert der geschlagenen Figur, Gleichstand nach Häu
  const F=RICHTIG.pflicht,k=F.fen.split(' ').slice(0,4).join(' ');
  assert.deepEqual(Wl.menschVon({[k]:[500,[['a4+',0.5,0]]]},F.fen),[['a4+',0.5,0]]);assert.equal(Wl.menschVon({},F.fen),null);
  assert.equal(Wl.menschVon(null,F.fen),null);
- // begruendung reicht mensch durch, die Prüfung rechnet mit derselben Statistik nach
- const B=await lauf4(F,{frueher:F.frueher,mensch:[['Rc5+',0.2,0]]});assert.deepEqual(B.mensch,[['Rc5+',0.2,0]]);
+ // echter Pflichtfall: Bd3+ und Rc5+ sind beide Schachs; ohne Statistik nach Wert, mit Statistik der häufigere zuerst
+ let B=await lauf4(F,{mensch:[['Rc5+',0.2,0],['Bd3+',0.1,0]]});
+ assert.deepEqual(B.verlockend.map(v=>v.san),['Rc5+','Bd3+']);assert.deepEqual(B.mensch,[['Rc5+',0.2,0],['Bd3+',0.1,0]]);
+ assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(echt(F))),[]);
+ // die Prüfung rechnet mit derselben Statistik nach: ohne sie passt die Auswahl nicht mehr
+ assert.ok(Wl.pruefeBegruendung({...B,mensch:null},wertVon(echt(F))).includes('verlockende Züge passen nicht'));
+ // der früher gespielte Zug behält seinen Platz, die Statistik ordnet nur die Schachs davor
+ B=await lauf4(F,{frueher:F.frueher,mensch:[['Rc5+',0.2,0]]});assert.deepEqual(B.verlockend.map(v=>v.san),['Rc5+','Bd3+','Rf6']);
  assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(echt(F))),[])});
 
 test('Begründung, einziger Zug: Folge ab dem gespielten Zug, Ergebnis auf dem Brett, keine verlockenden Züge',async()=>{
@@ -358,7 +366,7 @@ test('Begründung: Prüfung findet fremde Sätze, Lage, gleich gute und verlocke
  X=kopie();X.lage={t:'ruhig',satz:Wl.FEST.lageRuhig};assert.match(Wl.pruefeBegruendung(X,w).join(),/Lage nicht gedeckt/);
  X=kopie();X.gleich.z=['Rf4'];assert.match(Wl.pruefeBegruendung(X,w).join(),/gleich gute/);
  X=kopie();X.verlockend.push({san:'Rxc6'});assert.match(Wl.pruefeBegruendung(X,w).join(),/verlockende Züge passen nicht/);
- X=kopie();X.stufe=3;assert.match(Wl.pruefeBegruendung(X,w).join(),/Stufe/);
+ X=kopie();X.stufe=1;assert.match(Wl.pruefeBegruendung(X,w).join(),/Stufe/);
  // Rechnung nicht rechtzeitig: der Zug mit Bausteinen aus dem Brett und der Hinweis
  const O=await Wl.begruendung(F.fen,'Rf5+',()=>{throw new Error('Zeit')});
  assert.equal(O.fertig,false);assert.equal(O.text,'Rf5+ gibt Schach. '+Wl.FEST.offen);assert.deepEqual(O.teile,['zug']);

@@ -9,6 +9,8 @@ const abschnitt=(kopf,ebene='## ')=>{const i=DOK.indexOf('\n'+ebene+kopf);assert
 // Tabellenzeilen „| `name` | …“ eines Abschnitts -> [[name, Spalte 2, …]]
 const zeilen=t=>t.split('\n').filter(l=>/^\| `/.test(l)).map(l=>l.split('|').slice(1,-1).map(x=>x.trim()))
  .map(([a,...r])=>[a.replace(/`/g,''),...r]);
+// Satz als Muster, das Zeilenumbrüche im Dokument zulässt
+const sp=s=>s.replace(/[+.()?*]/g,'\\$&').replace(/ /g,'\\s+');
 const echt=F=>fen=>{const L=F.werte[Wl.epd(fen)];return L?L.map(([cp,depth,...pv])=>({cp,depth,pv})):null};
 
 test('Konstanten: jede aus K mit ihrem Wert und einer Begründung, keine andere',()=>{
@@ -45,10 +47,12 @@ test('Beispiel im Dokument ist die echte Ausgabe des Pflichtfalls',async()=>{
 test('Beispiel der Begründung im Dokument ist die echte Ausgabe des Pflichtfalls aus 15.1',async()=>{
  const F=RICHTIG.pflicht,B=await Wl.begruendung(F.fen,F.zug,echt(F));
  assert.ok(DOK.includes('```\n'+B.text+'\n```'),'Beispiel veraltet:\n'+B.text);
- // nach wl-q2 ohne verlockende Züge: Stufe 1; mit dem früher gespielten Zug Stufe 3 mit seinem Satz
- assert.deepEqual(B.verlockend,[]);assert.ok(DOK.includes('Stufe '+B.stufe+': Rxc6, a4+ und Bd3+ verlieren zwar'));
- const G=await Wl.begruendung(F.fen,F.zug,echt(F),{frueher:F.frueher}),v=G.verlockend[0];
- assert.ok(DOK.includes('wird es Stufe '+G.stufe+': „'+v.satz.replace(' '+Wl.FEST.frueher,'')+'“ mit der Widerlegung '+v.widerlegung.schritte.map(s=>s.san).join(' ')+'.'))});
+ // nach wl-q2: die verlockenden Züge, der erste mit Satz und Widerlegung; mit dem früher gespielten Zug dessen Satz
+ const v0=B.verlockend[0];
+ assert.match(DOK,new RegExp(sp('Stufe '+B.stufe+': '+B.verlockend.map(v=>v.san).join(' und ')+' geben Schach')));
+ assert.match(DOK,new RegExp(sp('(„'+v0.satz+'“ mit der Widerlegung '+v0.widerlegung.schritte.map(s=>s.san).join(' ')+')')));
+ const G=await Wl.begruendung(F.fen,F.zug,echt(F),{frueher:F.frueher}),v=G.verlockend.at(-1);assert.ok(v.frueher);
+ assert.match(DOK,new RegExp(sp('„'+v.satz.replace(' '+Wl.FEST.frueher,'')+'“ dazu, mit der Widerlegung '+v.widerlegung.schritte.map(s=>s.san).join(' ')+'.')))});
 
 test('Datenlage: Zahlen aus widerlegung-wert.json neu aufgebaut',async()=>{
  const D=JSON.parse(fs.readFileSync(new URL('../widerlegung-wert.json',import.meta.url),'utf8'));
@@ -75,4 +79,4 @@ test('Datenlage der Begründung: Lage und verlockende Züge aus bwerte neu aufge
  assert.deepEqual(tab('Stufe ohne früheren Zug'),ohne);
  assert.deepEqual(stufe,{3:D.faelle.length},'Text: mit früherem Zug alle Stufe 3');
  assert.ok(DOK.includes('haben alle '+D.faelle.length+' Stufe 3'));
- assert.ok(DOK.includes('früheren Zug haben '+ohne[2]+' der '+D.faelle.length+' Aufgaben Stufe 2 (nur die Folge des einzigen Zugs) und '+ohne[3]+' Stufe 3'))});
+ assert.match(DOK,new RegExp(sp('früheren Zug haben jetzt '+ohne[2]+' der '+D.faelle.length+' Aufgaben Stufe 2 (nur die Folge des einzigen Zugs) und '+ohne[3]+' Stufe 3')))});
