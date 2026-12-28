@@ -219,7 +219,7 @@ Klartext.
 - [x] OS.4 `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`, Vorlage für Lektion und Aufgabe
 - [x] OS.5 Entwürfe für Issue-Vorlagen, PR-Vorlage und CI (`npm test`, `npm run check`)
 
-## TE – Einbau des ersten Kreislaufs (startet nach KM und PW)
+## TE – Einbau des ersten Kreislaufs
 
 **Ziel:** Der Kreislauf „Kontrolle vor dem Zug“ läuft in der App: Fehlerkarte fragt nach der Ursache, Fortschritt
 zeigt das Kompetenzprofil mit Bereich und Datenmenge, Heute bekommt Schritte aus der Empfehlung, Kur und Prüfung sind
@@ -229,6 +229,9 @@ spielbar, die Messung hält Ausgangswert und Verlauf fest. Einhängepunkte: `doc
 `shared_files`. Schmale Aufrufe, kein Umbau bestehender Abläufe, Oberfläche nach Apple HIG mit vorhandenen
 Bausteinen, Grafiken als SVG. `speak` und `norm` nicht ändern. Persönliche Diagnosetexte bleiben stumm. Kein
 Nachvertonen, kein Push.
+**Reihenfolge:** KM liegt auf `main`. TE.1, TE.2, TE.3, TE.5, TE.6 und aus TE.4 die Frage zur Ursache und die Kur
+brauchen PW nicht. Die Prüfung aus TE.4 und TE.7 erst, wenn `kontrast.json` und `pruef.json` auf `main` liegen (PW.3);
+bis dahin mit den Testdaten aus `tests/` arbeiten. Nie eine Datei in `sw.js` eintragen, die es auf `main` nicht gibt.
 **Fertig heißt:** `npm test` und `npm run check` grün; Abnahmen TE.1 bis TE.7 aus PLAN.md, Abschnitt 6; alter Stand und
 alter Export laden verlustfrei. Danach prüft der Integrator im Browser, dann der Eigentümer am Gerät.
 

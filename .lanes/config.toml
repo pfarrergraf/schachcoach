@@ -10,9 +10,10 @@ plan_file    = "TASKS.md"
 status_dir   = "lanes/status"
 sidecar_dir  = "handoff/lanes"
 answers_dir  = "handoff/answers"
-# Shared Files: lesbar für alle Spuren, ändern darf sie nur der Integrator (KAI) – bis der Abschnitt TE (Einbau) startet.
-# Dann nimmt KAI die Dateien heraus, die TE ändern darf.
-shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md", "app.js", "board.js", "style.css", "index.html", "sw.js", "explain.js", "voice.js", "saetze.js", "lernen.js", "kette.js", "profil.js", "engine.js", "coach.js", "lichess.js", "partien.js", "muster.js", "meine.js", "plan.js", "kapitel.js", "baum.js", "folgen.js", "matt.js", "endspiele.js", "manifest.webmanifest"]
+# Shared Files: lesbar für alle Spuren, ändern darf sie nur der Integrator (KAI).
+# Seit dem Start von TE (28.12.) fehlen hier die Dateien, die TE ändern darf: app.js, lernen.js, partien.js, meine.js,
+# index.html, style.css, sw.js, saetze.js. Andere Spuren ändern sie laut ihren Grenzen in TASKS.md nicht.
+shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md", "board.js", "explain.js", "voice.js", "kette.js", "profil.js", "engine.js", "coach.js", "lichess.js", "muster.js", "plan.js", "kapitel.js", "baum.js", "folgen.js", "matt.js", "endspiele.js", "manifest.webmanifest"]
 taboo_paths  = [".env", ".env.*", ".cache/", "_scratch/", "audio/", "plan.bin"]
 doc_paths    = ["TASKS.md", "lanes/", "handoff/", "docs/", "*.md"]
 
