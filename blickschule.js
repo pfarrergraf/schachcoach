@@ -3,11 +3,12 @@
 // rechnet chess.js; alles, was Stockfish braucht (Freizug, bester Zug, Verlust je Zug), kommt vorberechnet als `wert`.
 //
 // Aufgabe:  {id, fen, zug, k}      fen = Stellung VOR dem Gegnerzug, zug = sein Zug (SAN), k = Klasse
-// Wert:     {t, e, fz, dz:[uci], z:{uci:[cp, antwortUci]}, st?}
+// Wert:     {t, e, fz, dz:[uci], z:{uci:[cp, antwortUci, ...weitere Widerlegungen]}, st?}
 //           Sicht des Lernenden (am Zug nach dem Gegnerzug). t Tiefe, e Bewertung des besten Zugs, fz Kosten des
 //           Freizugs (e minus Bewertung, wenn der Lernende passt), dz Züge, mit denen der Gegner nach dem Freizug die
-//           Drohung ausführt (bester zuerst), z je eigener Zug Bewertung danach und beste Antwort, st: der beste Zug ist
-//           eine stille Drohung (weder Schach noch Schlagzug).
+//           Drohung ausführt (bester zuerst), z je eigener Zug Bewertung danach und beste Antwort; ist der Zug ein Fehler,
+//           folgen weitere Antworten, nach denen er immer noch mindestens FEHLER_CP verliert. st: Gewinn, wenn der Gegner
+//           nach dem besten Zug passt (nur bei stillem bestem Zug); ab STILL_CP ist der beste Zug eine stille Drohung.
 import {Chess} from './chess.js';
 export const V=1;
 
@@ -22,7 +23,11 @@ export const K={
  OFFEN_CP:150,        // Klassen drohung und ruhig: bei bestem Spiel zwischen -150 und +150
  DROHT_CP:150,        // Schritt 2 außerhalb der Klassen (eigene Partien): ab diesen Kosten des Freizugs droht etwas
  FEHLER_CP:200,       // Schritt 4: ab diesem Verlust ist der eigene Zug ein Fehler (wie partien.js und kontrast.json)
- OK_CP:50             // Schritt 3 ohne Chance: ein Zug bis zu diesem Verlust ist keine falsche Antwort
+ OK_CP:50,            // Schritt 3 ohne Chance: ein Zug bis zu diesem Verlust ist keine falsche Antwort
+ STILL_CP:150,        // Schritt 3: stille Drohung, wenn der Lernende nach seinem besten Zug und einem Passen des Gegners so viel gewinnt
+ BAND_VIEL:25,        // Ausgleich: ab so vielen Steinen auf dem Brett (mit Bauern und Königen) Band 1
+ BAND_WENIG:14,       // Ausgleich: bis zu so vielen Steinen Band 3, dazwischen Band 2
+ AUSGLEICH:10         // Ausgleich: Anteile von Schlagzug, Schach und jedem Band weichen zwischen den Klassen höchstens so viele Punkte ab
 };
 export const KLASSEN=['drohung','chance','ruhig'];
 export const SCHRITTE=[{n:1,id:'veraendert',frage:'Was hat sein Zug verändert?'},{n:2,id:'droht',frage:'Was spielt er, wenn ich nichts tue?'},
@@ -90,14 +95,15 @@ const rang=wert=>Object.entries(wert.z).sort((a,b)=>b[1][0]-a[1][0]);
 export function kann(fen,wert){const c=new Chess(fen),M=c.moves({verbose:true});
  const liste=M.filter(m=>m.captured||m.san.match(/[+#]/)).map(m=>({san:m.san,uci:uci(m),schach:/[+#]/.test(m.san),schlag:!!m.captured}));
  const r=rang(wert),b=r[0]&&M.find(m=>uci(m)==r[0][0]);let chance=null;
- if(b&&(r.length<2||r[0][1][0]-r[1][1][0]>=K.CHANCE_ABSTAND)){const art=/[+#]/.test(b.san)?'schach':b.captured?'schlag':wert.st?'drohung':null;if(art)chance={san:b.san,uci:uci(b),art}}
+ if(b&&(r.length<2||r[0][1][0]-r[1][1][0]>=K.CHANCE_ABSTAND)){const art=/[+#]/.test(b.san)?'schach':b.captured?'schlag':wert.st>=K.STILL_CP?'drohung':null;if(art)chance={san:b.san,uci:uci(b),art}}
  return{liste,chance}}
 
 // Schritt 4: der gewählte eigene Zug. verlust gegenüber dem besten; ab FEHLER_CP ist er ein Fehler, und die Antwort
-// des Gegners ist die Widerlegung. Ohne Wert für den Zug: verlust null (nicht wertbar).
+// des Gegners ist die Widerlegung (antwort die beste, antworten alle gleich guten). Ohne Wert für den Zug: verlust null.
 export function kontrolle(fen,wert,m){const x=zug(fen,m);if(!x)return null;const u=uci(x),v=wert.z[u];
- if(!v)return{san:x.san,uci:u,verlust:null,fehler:null,antwort:null};const verlust=Math.max(0,rang(wert)[0][1][0]-v[0]),fehler=verlust>=K.FEHLER_CP;
- const a=fehler&&v[1]?zug(x.after,v[1]):null;return{san:x.san,uci:u,verlust,fehler,antwort:a?{san:a.san,uci:uci(a)}:null}}
+ if(!v)return{san:x.san,uci:u,verlust:null,fehler:null,antwort:null,antworten:[]};const verlust=Math.max(0,rang(wert)[0][1][0]-v[0]),fehler=verlust>=K.FEHLER_CP;
+ const A=fehler?v.slice(1).map(a=>zug(x.after,a)).filter(Boolean).map(a=>({san:a.san,uci:uci(a)})):[];
+ return{san:x.san,uci:u,verlust,fehler,antwort:A[0]||null,antworten:A}}
 
 // Klasse aus den Werten (Bedingungen aus Abschnitt 13.1); null, wenn keine passt. Für Werkzeug und Test.
 // Für Klassen-Aufgaben trennt jede Grenze zwischen RUHIG_FREI und DROHUNG_FREI gleich; Schritt 2 nimmt DROHT_CP.
@@ -107,6 +113,17 @@ export function klasse(fen,wert){const r=rang(wert).map(x=>x[1][0]),e=i=>r[i]??-
  if(wert.fz<K.RUHIG_FREI&&kann(fen,wert).chance)return'chance';
  if(wert.fz<K.RUHIG_FREI&&r.length>=3&&e(0)-e(2)<=K.RUHIG_BAND&&offen)return'ruhig';
  return null}
+
+// Band nach Zahl der Steine (mit Bauern und Königen): 1 viele, 2 mittel, 3 wenige
+export function band(fen){const n=fen.split(' ')[0].replace(/[^a-z]/gi,'').length;return n>=K.BAND_VIEL?1:n<=K.BAND_WENIG?3:2}
+// Merkmale einer Aufgabe für den Ausgleich: Art des Gegnerzugs und Band der Stellung danach
+export function merkmale(a){const m=zug(a.fen,a.zug);return{schlag:!!m.captured,schach:/[+#]/.test(m.san),band:band(m.after)}}
+// Anteile je Klasse in Prozent und größte Abweichung zwischen den Klassen je Merkmal: {anteile:{k:{schlag,schach,b1,b2,b3}}, abstand:{…}}
+export function ausgleich(liste){const an={},ab={},keys=['schlag','schach','b1','b2','b3'];
+ for(const k of KLASSEN){const L=liste.filter(a=>a.k==k).map(merkmale),n=L.length||1;
+  an[k]=Object.fromEntries(keys.map(x=>[x,Math.round(1000*L.filter(m=>x[0]=='b'?m.band==+x[1]:m[x]).length/n)/10]))}
+ for(const x of keys){const v=KLASSEN.map(k=>an[k][x]);ab[x]=Math.round(10*(Math.max(...v)-Math.min(...v)))/10}
+ return{anteile:an,abstand:ab}}
 
 // Eine Aufgabe mit allen erwarteten Antworten (Schritt 4 hängt am gewählten Zug: kontrolle, werte(A,4,…)).
 export function aufgabe(a,wert){const s1=veraendert(a.fen,a.zug),f=s1.fen;
@@ -127,7 +144,7 @@ export function werte(A,n,antwort){const S=A.schritte;
  if(n==3){const c=S[3].chance;if(antwort==NICHTS)return{richtig:!c,chance:c};const k=kontrolle(A.fen,A.wert,antwort);if(!k)return null;
   return{richtig:c?k.uci==c.uci:k.verlust!=null&&k.verlust<=K.OK_CP,chance:c,verlust:k.verlust}}
  if(n==4){const k=kontrolle(A.fen,A.wert,antwort?.zug);if(!k||k.fehler==null)return null;const nichts=antwort.antwort==NICHTS;
-  return{richtig:k.fehler?!nichts&&!!k.antwort&&gleich(zug(A.fen,k.uci).after,antwort.antwort,[k.antwort.uci]):nichts,...k}}
+  return{richtig:k.fehler?!nichts&&gleich(zug(A.fen,k.uci).after,antwort.antwort,k.antworten.map(a=>a.uci)):nichts,...k}}
  return null}
 
 // Form F: welcher Schritt hätte den Fehler des gewählten Zugs gefunden? 3 verpasste Chance, 1 die Widerlegung nutzt,

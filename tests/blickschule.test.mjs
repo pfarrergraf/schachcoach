@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {K,KLASSEN,SCHRITTE,NICHTS,veraendert,droht,kann,kontrolle,klasse,aufgabe,werte,fehlerSchritt,zug,freiFen} from '../blickschule.js';
+import {K,KLASSEN,SCHRITTE,NICHTS,veraendert,droht,kann,kontrolle,klasse,aufgabe,werte,fehlerSchritt,zug,freiFen,band,merkmale,ausgleich} from '../blickschule.js';
 
 // 30 Stellungen, jede Erwartung von Hand am Brett bestimmt (nicht vom Modul abgeschrieben).
 // fen = Stellung vor dem Gegnerzug, zug = sein Zug. Geprüft wird `felder` (Antwort auf Schritt 1) und jedes weitere
@@ -108,18 +108,23 @@ test('Schritt 3: Chance nur, wenn der beste Zug klar vorn liegt und Schach, Schl
  assert.equal(werte(b,3,NICHTS).richtig,true);assert.equal(werte(b,3,'Nxe5').richtig,true);assert.equal(werte(b,3,'Nc3').richtig,false);
  assert.equal(werte(b,3,'Qh5'),null);   // kein legaler Zug
  // stille Drohung zählt nur mit Kennzeichen st
- const w={fz:0,dz:[],z:{a2a3:[300,'a7a6'],h2h3:[50,'a7a6']}};assert.equal(kann(b.fen,w).chance,null);assert.equal(kann(b.fen,{...w,st:true}).chance.art,'drohung');
+ const w={fz:0,dz:[],z:{a2a3:[300,'a7a6'],h2h3:[50,'a7a6']}};assert.equal(kann(b.fen,w).chance,null);assert.equal(kann(b.fen,{...w,st:150}).chance.art,'drohung');assert.equal(kann(b.fen,{...w,st:149}).chance,null);
  assert.equal(kann(b.fen,{fz:0,dz:[],z:{f3e5:[300,'d8e7'],h2h3:[101,'a7a6']}}).chance,null)});   // 199 cp Abstand reicht nicht
 
 test('Schritt 4: Verlust des gewählten Zugs, die Widerlegung ist die Antwort',()=>{
  const a=A(17,W18);
- assert.deepEqual(kontrolle(a.fen,W18,'Nf6'),{san:'Nf6',uci:'g8f6',verlust:10017,fehler:true,antwort:{san:'Qxf7#',uci:'h5f7'}});
- assert.deepEqual(kontrolle(a.fen,W18,'g6'),{san:'g6',uci:'g7g6',verlust:0,fehler:false,antwort:null});
+ assert.deepEqual(kontrolle(a.fen,W18,'Nf6'),{san:'Nf6',uci:'g8f6',verlust:10017,fehler:true,antwort:{san:'Qxf7#',uci:'h5f7'},antworten:[{san:'Qxf7#',uci:'h5f7'}]});
+ assert.deepEqual(kontrolle(a.fen,W18,'g6'),{san:'g6',uci:'g7g6',verlust:0,fehler:false,antwort:null,antworten:[]});
  assert.equal(werte(a,4,{zug:'Nf6',antwort:'Qxf7#'}).richtig,true);assert.equal(werte(a,4,{zug:'g8f6',antwort:'h5f7'}).richtig,true);
  assert.equal(werte(a,4,{zug:'Nf6',antwort:NICHTS}).richtig,false);assert.equal(werte(a,4,{zug:'Nf6',antwort:'Bxf7+'}).richtig,false);
  assert.equal(werte(a,4,{zug:'g6',antwort:NICHTS}).richtig,true);assert.equal(werte(a,4,{zug:'g6',antwort:'Qf3'}).richtig,false);
- assert.deepEqual(kontrolle(a.fen,W18,'d5'),{san:'d5',uci:'d7d5',verlust:204,fehler:true,antwort:{san:'Bxd5',uci:'c4d5'}});   // 27-(-177): ab FEHLER_CP ein Fehler
+ assert.deepEqual(kontrolle(a.fen,W18,'d5'),{san:'d5',uci:'d7d5',verlust:204,fehler:true,antwort:{san:'Bxd5',uci:'c4d5'},antworten:[{san:'Bxd5',uci:'c4d5'}]});   // 27-(-177): ab FEHLER_CP ein Fehler
  assert.equal(werte(a,4,{zug:'h6',antwort:NICHTS}),null);   // ohne Wert nicht wertbar
+ // weitere gleich gute Widerlegungen zählen auch; die erste bleibt die gezeigte
+ const W2={...W18,z:{...W18.z,d7d5:[-177,'c4d5','e4d5']}};
+ assert.deepEqual(kontrolle(a.fen,W2,'d5').antworten,[{san:'Bxd5',uci:'c4d5'},{san:'exd5',uci:'e4d5'}]);assert.equal(kontrolle(a.fen,W2,'d5').antwort.san,'Bxd5');
+ assert.equal(werte({...a,wert:W2},4,{zug:'d5',antwort:'exd5'}).richtig,true);assert.equal(werte({...a,wert:W2},4,{zug:'d5',antwort:'Bxd5'}).richtig,true);
+ assert.equal(werte({...a,wert:W2},4,{zug:'d5',antwort:'Qf3'}).richtig,false);
  assert.equal(kontrolle(a.fen,W18,'Kd7'),null)});
 
 test('Form F: welcher Schritt hätte den Fehler gefunden',()=>{
@@ -153,3 +158,13 @@ test('Züge in SAN, UCI und als Objekt; Freizug-Stellung; Konstanten',()=>{
  for(const [k,v] of Object.entries(K))assert.ok(Number.isFinite(v)&&v>0,k);
  assert.ok(K.RUHIG_FREI<K.DROHT_CP&&K.DROHT_CP<=K.DROHUNG_FREI,'Schritt 2 trennt die Klassen');
  assert.equal(K.TIEFE,20)});
+
+test('Bänder und Ausgleich der Klassen',()=>{
+ assert.equal(band('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'),1);
+ assert.equal(band('8/1P6/8/8/8/8/8/k1K5 w - - 0 1'),3);
+ assert.equal(band('r3k2r/ppp2ppp/8/8/8/8/PPP2PPP/R3K2R w KQkq - 0 1'),2);   // 18 Steine
+ const s='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+ assert.deepEqual(merkmale({fen:s,zug:'e4'}),{schlag:false,schach:false,band:1});
+ assert.deepEqual(merkmale({fen:'rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',zug:'exd5'}),{schlag:true,schach:false,band:1});
+ const L=[{k:'drohung',fen:s,zug:'e4'},{k:'chance',fen:s,zug:'e4'},{k:'ruhig',fen:s,zug:'e4'},{k:'ruhig',fen:'rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',zug:'exd5'}];
+ const g=ausgleich(L);assert.equal(g.anteile.ruhig.schlag,50);assert.equal(g.abstand.schlag,50);assert.equal(g.abstand.b1,0)});
