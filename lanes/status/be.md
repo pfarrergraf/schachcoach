@@ -251,8 +251,15 @@ darauf angepasst; `app.js` blieb unverändert.
 - Für die Browserprüfung (Integrator): Wartezeit nach einem nicht sicher richtigen Zug auf der Fehlerkarte am Handy (bis
   20 s, dazu bis 12 s für den Partiezug, wenn er nicht schon aus der Begründung kommt).
 
+## Runde 28.12. abends
+
+- `git merge main` (Konflikt TASKS.md: BE.11 abgehakt, BE.12 von main übernommen), Gate grün (568 Tests, check in Ordnung).
+- „Das reicht nicht.“ aus `saetze.js` entfernt (Antwort Integrator, Punkt 3).
+- Blickschule Frage 4: die App fragt schon über `Bs.BAUSTEINE.f4` mit dem Satz des Moduls; der Zusatz „Jetzt seine stärkste Antwort …“ passt zur neuen Frage, nichts zu ändern.
+
 ## Nächster Schritt
 
-BE.1 bis BE.11 sind erledigt; der Abschnitt BE hat keinen offenen Punkt mehr. Nächste Runde: prüfen, ob der bereit-Commit
-auf `main` liegt (`git branch -a --contains <SHA>` oder `git log main --oneline | grep BE.11`), dann im Beiblatt `done: true`. Offen ist nur die Verdrahtung beim Integrator
-(Beiblatt `wiring`): die Vertonung der Sätze aus WL.5 und BE.11 sowie der Satz in `blickschule.js`.
+BE.12 (Erklärung ohne Wartezeit) wartet auf WL.6 auf `main`. Nächste Runde: `git log main --oneline | grep WL.6` bzw. in TASKS.md
+prüfen, ob WL.6 abgehakt ist. Wenn ja: neue Schnittstelle in `widerlegung.js` lesen (erster Teil ohne Rechnung, Rest auf Abruf),
+in `richtigZeig`/Urteil in `app.js` den ersten Absatz sofort zeigen und Widerlegungen/Wege erst auf „Mehr“ rechnen, mit Hinweis
+„Ich rechne …“; Test in `tests/be.test.mjs`: nach einem richtigen Zug höchstens zwei Engine-Aufrufe bis zum ersten Absatz.

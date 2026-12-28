@@ -1,20 +1,19 @@
 {
   "lane": "be",
-  "ready": "0cbb55d8f5da60b09559aa5e26ddd98e77abdc7b",
+  "ready": null,
   "done": false,
-  "waits_on": [],
+  "waits_on": [
+    "Spur wl: WL.6 (begruendung/urteil zweistufig) auf main – Voraussetzung für BE.12"
+  ],
   "wiring": [
-    "blickschule.js (Integrator): Frage f4 nennt nur Schach oder Schlagen, werte(A,4) erwartet in 623 von 1652 Fehlerzügen eine ruhige Widerlegung; Satz anpassen oder Wertung beschränken (1 Zeile). Die App fragt bis dahin nach der stärksten Antwort.",
-    "partien.js (Integrator, optional): ein Getter partie(id) (1 Zeile, IndexedDB get auf Store g) wäre schlanker als Pa.alle(X.F) in bfNaechste (app.js); BE.2 läuft auch ohne.",
-    "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen (1 Zeile: for(const g of Object.values(json('begleiter.json')…))add('coach',…)); app.js spricht sie dann, sobald sie zusätzlich in saetze.js BE stehen oder der Aufruf sie freigibt. Bis dahin stumm.",
-    "tools/stimme.mjs und saetze.js (Integrator): Vertonung der festen Sätze aus WL.5 (FEST.urt*, abs*, faust*, besser, unterschied, u*, partie) und aus BE.11 in app.js ('Gesucht ist hier aber ein anderer Zug.', 'Dein Weg:', 'Der beste Weg:'); bis dahin stumm (say(…,null)). „Das reicht nicht.“ in saetze.js hat keinen Aufrufer mehr (1 Zeile, kann raus).",
-    "widerlegung.js (Spur wl, Wunsch): begruendung rechnet alle Widerlegungen der verlockenden Züge vor der Rückkehr (bis 15 s nach einem richtigen Zug); zweistufig (Absatz zuerst, Widerlegungen erst auf „Mehr“) wäre schneller. Gilt ähnlich für urteil: bei „geht“ beide Wege vor dem Absatz (bis 12 Aufrufe)."
+    "tools/stimme.mjs und saetze.js (Integrator, angekündigt): Vertonung der festen Sätze aus WL.5 (FEST.urt*, abs*, faust*, besser, unterschied, u*, partie) und aus BE.11 in app.js ('Gesucht ist hier aber ein anderer Zug.', 'Dein Weg:', 'Der beste Weg:'); bis dahin stumm (say(…,null)).",
+    "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen."
   ],
   "questions": [],
-  "next": "BE.1 bis BE.11 erledigt, Abschnitt BE ohne offenen Punkt. Nächste Runde: prüfen, ob 0cbb55d auf main liegt (git branch -a --contains 0cbb55d bzw. git log main --oneline | grep BE.11). Wenn ja und kein neuer BE-Punkt in TASKS.md und nichts Neues in handoff/answers/be.md: done:true setzen. Ist das Gate beim Merge rot, zuerst das beheben. Browserprüfung (Integrator): Wartezeit auf der Fehlerkarte nach einem nicht sicher richtigen Zug (bis 20 s plus bis 12 s Partiezug).",
+  "next": "BE.12 wartet auf WL.6 auf main. Prüfen: grep -n 'WL.6' TASKS.md (abgehakt?) bzw. git log main --oneline | grep -i 'WL.6'. Wenn ja: git merge main, neue zweistufige Schnittstelle in widerlegung.js lesen, in app.js (richtigZeig, Urteil in Fehlerkarte/Taktik/Zugkarte) ersten Absatz sofort zeigen, Widerlegungen und Wege erst auf „Mehr“ mit Hinweis, dass gerechnet wird; Test in tests/be.test.mjs: höchstens zwei Engine-Aufrufe bis zum ersten Absatz. Sonst nichts zu tun (ready bleibt gesetzt, wenn noch nicht auf main).",
   "round": {
-    "turns": 55,
-    "minutes": 45,
+    "turns": 15,
+    "minutes": 10,
     "account": "c3"
   }
 }
