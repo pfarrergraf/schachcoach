@@ -128,13 +128,25 @@ function wlFolge(fen,stark=null){const t0=Date.now();let n=0,schwach=false;
   if(!n++&&stark!=null&&r[0]?.cp<=stark){schwach=true;throw Error('schwach')}return r}).then(W=>({...W,schwach}))}
 // BE.10: vor = die Folge beginnt vor dem richtigen Zug m (Schritt 1 ist m, Pfeile ohne Rot); schluss = Satz nach dem Ergebnis statt
 // „Deshalb war … ein Fehler.“ (null: keiner)
-async function folgeZeig(m,W,back,knopf,{vor=false,schluss}={}){const S=W.schritte,Z=S.map(s=>Wl.zug(s.fen,s.uci)),gew=W.ergebnis.art!='nichts';
+async function folgeZeig(m,W,back,knopf,{vor=false,schluss}={}){const L=W.schritt?W:null;
  for(;;){if(vor)B.set(W.start);else{B.set(m.after,{last:m});B.flag(m.to)}
-  for(let i=0;i<S.length;i++){const z=Z[i],p=[[z.from,z.to,...S[i].seite=='a'&&!vor?[RED]:[]]];if(i){await choose([['Weiter',1,1]]);alive()}
-   B.arrows(p);ank=0;say(de(S[i].satz),'',null);await still(700);B.set(z.after,{last:z});tick();B.arrows(p)}
-  ank=0;say(de(W.ergebnis.satz),gew?vor?'good':'trap':'',null);const t=schluss===undefined?Wl.FEST.fehler.replace('{zug}',m.san):schluss;if(gew&&t)say(de(t),'',null);
+  for(let i=0;;i++){let s=L?L.da(i):W.schritte[i];if(s===undefined&&L){s=await rechnend(()=>L.schritt(i));alive()}if(!s)break;
+   const z=Wl.zug(s.fen,s.uci),p=[[z.from,z.to,...s.seite=='a'&&!vor?[RED]:[]]];if(i){await choose([['Weiter',1,1]]);alive()}
+   B.arrows(p);ank=0;say(de(s.satz),'',null);await still(700);B.set(z.after,{last:z});tick();B.arrows(p)}
+  const E=(L?L.W:W).ergebnis,gew=E.art!='nichts';
+  ank=0;say(de(E.satz),gew?vor?'good':'trap':'',null);const t=schluss===undefined?Wl.FEST.fehler.replace('{zug}',m.san):schluss;if(gew&&t)say(de(t),'',null);
   const k=await choose([['Nochmal zeigen','z'],[knopf||'Noch einmal versuchen','n',1]]);alive();if(k=='n')break}
  if(!knopf)B.set(back.fen,{last:back.last})}
+// BE.15: Folge Zug um Zug (start = Stellung nach dem falschen Zug). Im Hintergrund folge mit max = 1, 2, … über denselben Speicher
+// (rechner), also je Schritt nur ein neuer Aufruf; Schritt i steht, sobald er gerechnet ist, der Rest rechnet weiter, während der
+// Schüler liest. da(i): Schritt | null (Folge zu Ende, keiner mehr) | undefined (noch nicht gerechnet); schritt(i) wartet darauf.
+// halt=true beendet die Rechnung (die Karte ist fertig). W = die bisher gerechnete Folge, mit aus=true die ganze.
+function stueckweise(start,rechne){const F={start,W:null,aus:false,halt:false},warte=[],weck=()=>{for(const r of warte.splice(0))r()};
+ const R=(f,o)=>F.halt?Promise.reject(Error('halt')):rechne(f,o);
+ F.da=i=>F.W?.schritte.length>i?F.W.schritte[i]:F.aus?null:undefined;
+ F.schritt=async i=>{while(F.da(i)===undefined)await new Promise(r=>warte.push(r));return F.da(i)};
+ (async()=>{try{for(let k=1;;k++){F.W=await Wl.folge(start,R,{max:k});if(F.W.ende!='max'||k>=Wl.K.FOLGE_MAX)break;weck()}}catch{}F.aus=true;weck()})();
+ return F}
 // Falscher Zug m (Stellung davor: back): Folge rechnen und zeigen. stark: bis hierher gilt der Zug als „nicht schlecht“ (cp des
 // Angreifers). knopf: Schlussknopf, wo es keinen zweiten Versuch gibt (Kontrast, Sicher oder Falle); das Brett bleibt am Ende stehen.
 async function widerlegt(m,back,{stark=null,knopf=null,urteil=false,vorab=null}={}){if(urteil)return beurteilt(m,back,{knopf,anders:ANDERS,vorab});B.set(m.after,{last:m});B.flag(m.to);const W=await rechnend(()=>wlFolge(m.after,stark).catch(sonst(null)));alive();
@@ -143,7 +155,7 @@ async function widerlegt(m,back,{stark=null,knopf=null,urteil=false,vorab=null}=
  return folgeZeig(m,W,back,knopf)}
 // BE.11: Urteil in drei Stufen (Wl.urteilKurz/urteilMehr, PLAN.md Abschnitt 15.2) für einen Zug m, der nicht sicher richtig ist;
 // back.fen = Stellung davor. Zuerst der Absatz (Urteil, Absicht, Faustregel, „Besser ist …“) nach höchstens zwei Rechnungen (BE.12);
-// bei „Fehler“ danach gleich die Widerlegung, bei „geht“ der Unterschied und dein Weg und der beste Weg je als Folge ab der Stellung vor
+// bei „Fehler“ danach gleich die Widerlegung (BE.15: Zug um Zug, stueckweise), bei „geht“ der Unterschied und dein Weg und der beste Weg je als Folge ab der Stellung vor
 // dem Zug erst auf „Mehr“. „genau“ sagt nur den Absatz, mit anders dahinter, wo ein anderer Zug gesucht ist (Taktik, Zugkarte), dann neu
 // versuchen. Mit anders nennt der Absatz weder den besten Zug noch die Wege (die Aufgabe bliebe sonst ohne Lösung, die Zugkarte
 // behauptete einen „besten Zug“ statt des Lektionszugs): nur Urteil, Absicht und Faustregel. Ohne Urteil (Zeit um, Engine aus) wie
@@ -163,7 +175,7 @@ async function wegeZeig(R,back){const U=await urteilMehr(R);if(U?.unterschied){a
 async function beurteilt(m,back,{knopf=null,anders=null,vorab=null}={}){B.set(m.after,{last:m});B.flag(m.to);const R=await rechnend(()=>urteilRechne(back.fen,m));alive();
  const t=R?.urteil?.t;if(!t){if(vorab)say(...vorab);await widerlegt(m,back,{knopf});return null}
  ank=0;say(de(anders?[R.urteil.satz,R.absicht?.satz,R.faustregel?.satz].filter(Boolean).join(' '):R.text),{genau:'good',geht:'',fehler:'trap'}[t],vorab?vorab[2]??vorab[0]:null);
- if(t=='fehler'){const U=await urteilMehr(R);if(U?.widerlegung?.schritte.length){await folgeZeig(m,U.widerlegung,back,knopf);return t}}
+ if(t=='fehler'){let F=null;try{if(await rechnend(()=>(F=stueckweise(m.after,rechner(URTEIL_BIS))).schritt(0))){alive();await folgeZeig(m,F,back,knopf);return t}}finally{if(F)F.halt=true}alive()}
  else if(t=='geht'&&!anders){const k=await choose([['Mehr','m'],[knopf||'Weiter','w',1]]);alive();if(k!='m'){if(!knopf)B.set(back.fen,{last:back.last});return t}
   await wegeZeig(R,back);if(knopf){await choose([[knopf,1,1]]);alive()}return t}
  else if(t=='genau'){if(!anders)return t;say(anders,'',null)}

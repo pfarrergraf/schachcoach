@@ -462,11 +462,11 @@ test('BE.10: Taktik, Zugkarte, eigene Fehler und Blickschule begründen den rich
 // BE.11 (PLAN.md Abschnitt 15.2): drei Urteile, Absicht, zwei Wege, Partiezug. beurteilt, partieZeig und richtigZeig aus app.js mit
 // nachgestellter Engine aus den eingefrorenen Werten URTEIL (Dame c4 und g4, Tiefe 18); die Tests rechnen nichts.
 import {URTEIL} from './widerlegung-faelle.mjs';
-const u11=async(fall,{antworten=[],wirft=false}={})=>{const app=datei('app.js');
+const u11=async(fall,{antworten=[],wirft=false,langsam=false}={})=>{const app=datei('app.js');
  const code=app.slice(app.indexOf('// BE.9: Widerlegung als Folge'),app.indexOf('// ---------- Taktik'));
  const log=[],knoepfe=[],brett=[],gerechnet=[],kurz=[],q=[...antworten],rech=[];let doppelt=0;
  const B={set(f){brett.push(f)},flag(){},arrows(){}};
- const analyse=async(fen,{ms,multi})=>{gerechnet.push({fen,ms,multi});if(wirft)throw new Error('Stockfish antwortet nicht.');
+ const analyse=async(fen,{ms,multi})=>{gerechnet.push({fen,ms,multi});if(langsam)await new Promise(r=>setTimeout(r,1));if(wirft)throw new Error('Stockfish antwortet nicht.');
   return (fall.werte[Wl.epd(fen)]||[]).slice(0,multi).map(([cp,,...pv])=>({cp,pv}))};
  const F=new Function('Wl','Chess','B','RED','analyse','choose','alive','say','de','still','tick','wrongShow','sonst','ank','Date',code+'\nreturn {beurteilt,partieZeig,richtigZeig,ANDERS}')(
   Wl,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.shift()??'n'},()=>{},(t,c,v)=>{log.push([t,c,v,gerechnet.length]);const p={weg:false,remove(){p.weg=true},get isConnected(){return !p.weg}};
@@ -582,3 +582,19 @@ test('BE.13: „Ich rechne …“ verschwindet mit dem Ergebnis und steht nie do
  await r.F.richtigZeig(RICHTIG.pflicht.fen,m,{back:{fen:m.after,last:m}});assert.equal(r.doppelt(),0);assert.ok(r.rech.length>=2&&r.rech.every(p=>p.weg),'auch nach „Mehr“');
  const a=datei('app.js');assert.equal(a.match(/say\('Ich rechne die Stellung durch …','stat'\)/g).length,2,'nur rechnend() und die Fehlerführung (räumt den Verlauf ab) setzen die Zeile');
  assert.match(a,/\$\('#talk'\)\.replaceChildren\(\)/)});
+
+// BE.15: die Widerlegung wartet nicht – jede Stellung „dauert“ (langsam), der erste Schritt steht, bevor die ganze Folge gerechnet ist
+test('BE.15: Taktik nach falschem Zug: Urteil nach zwei Aufrufen, die Folge Zug um Zug, sobald der Schritt gerechnet ist',async()=>{
+ const fall=URTEIL.c4,W=await Wl.widerlegung(fall.fen,'Rd5',wie(fall));assert.ok(W.schritte.length>=3,'Folge mit mehreren Schritten');
+ const r=await u11(fall,{langsam:true});
+ assert.equal(await r.F.beurteilt(Wl.zug(fall.fen,'Rd5'),{fen:fall.fen},{anders:r.F.ANDERS}),'fehler');
+ assert.match(r.log[1][0],/^Td5 ist ein Fehler\./);assert.ok(r.log[1][3]<=2,'Aufrufe bis zum Urteil: '+r.log[1][3]);
+ const x=r.txt(),i=x.indexOf(de(W.schritte[0].satz));assert.ok(i>1,x.join(' | '));
+ assert.ok(r.log[i][3]<=r.log[1][3]+3,'erster Schritt nach höchstens drei weiteren Aufrufen: '+r.log[i][3]);
+ assert.ok(r.log[i][3]<r.gerechnet.length,'der erste Schritt kommt vor dem Ende der Rechnung');
+ assert.ok(folgt(x,W.schritte,i)>0,'alle Schritte in der Reihenfolge der ganzen Folge');assert.ok(x.includes(de(W.ergebnis.satz)),'Ergebnis der ganzen Folge');
+ assert.equal(new Set(r.gerechnet.map(g=>g.fen+g.multi)).size,r.gerechnet.length,'keine Stellung doppelt gerechnet');
+ assert.equal(r.doppelt(),0);assert.ok(r.rech.every(p=>p.weg),'keine Rechenzeile bleibt stehen');
+ const n=r.gerechnet.length;await new Promise(z=>setTimeout(z,20));assert.equal(r.gerechnet.length,n,'nach der Karte rechnet nichts weiter');
+ assert.doesNotMatch(datei('app.js').slice(datei('app.js').indexOf('async function beurteilt(')),/^.*t=='fehler'\)\{const U=await urteilMehr/m,'Fehler rechnet nicht die ganze Widerlegung vorab')});
+
