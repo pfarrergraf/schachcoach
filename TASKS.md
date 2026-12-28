@@ -346,3 +346,20 @@ PLAN.md, Abschnitt 14.
 - [x] WA.2 `tools/warum.mjs` und Notizen: `warum.json` für den Piloten, jeder eigene Zug der drei Lektionen hat `warum`, `nicht` und `plan`; jede Folge in `nicht` mit Tiefe 18 oder mehr belegt
 - [x] WA.3 Tests: jeder Baustein stimmt auf dem Brett, jede Folge ist spielbar, kein „bester Zug“ bei mehr als 30 cp Abstand zum besten, keine Person
 - [x] WA.4 `docs/warum.md`: Format, Regeln, Konstanten mit Begründung, Anleitung für die Reihe, Liste der festen Sätze, Zahl der Lektionszüge je Paket für die Schätzung der Reihe
+
+## LK – Lektionstexte, die nicht zur Stellung passen (Befund GL, 28.12.)
+
+**Ziel:** Das Gegenlesen hat in drei Lektionen Sätze gefunden, die auf dem Brett nicht stimmen. Sie werden berichtigt,
+nach der Regel aus AGENTS.md: Wer angegriffen, gedeckt oder gefesselt genannt wird, muss es auf dem Brett sein.
+**Grenzen:** nur die genannten Texte in `lessons/london.js`, `lessons/ergaenzung.js`, `lessons/basis.js`, dazu
+`tools/warum-notizen.json` und `warum.json` (neu erzeugen), wenn ein Eintrag denselben Fehler wiederholt, `tests/`,
+`lanes/status/`, `handoff/` und Häkchen hier. Züge, Reihenfolge und Kennungen der Lektionen bleiben gleich. Jeden
+Satz vor dem Ändern auf dem Brett prüfen (chess.js oder Stockfish, `STOCKFISH=$HOME/.local/bin/stockfish`). Kein
+Nachvertonen: die geänderten Sätze mit Lektion und altem Wortlaut in den Statusbericht, damit der Integrator die
+Stimme nach Freigabe nachführt. Findet sich beim Prüfen derselben Lektionen ein weiterer falscher Satz: mit beheben
+und auflisten, nicht warten.
+**Fertig heißt:** `npm test` und `npm run check` grün; je Befund ein Test, der die behauptete Beziehung auf dem Brett prüft.
+
+- [ ] LK.1 `london-main`, zweite Runde nach O-O: Der Springer e5 greift c6 an, nicht c5
+- [ ] LK.2 `caro-vorstoss-schwarz`, Runde mit …Sge7: Der Läufer f8 kann erst nach dem Wegzug des Springers e7 nach b4 oder d6; Text zu …c6: Die Diagonale c8–h3 ist zunächst noch durch d7 versperrt
+- [ ] LK.3 `evans-main`, Db3: Die Dame greift f7 nicht durch den Läufer c4 hindurch an; von einer Batterie sprechen statt von doppeltem Angriff (Frage, Tipp und Text)

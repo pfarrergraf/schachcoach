@@ -12,8 +12,9 @@ sidecar_dir  = "handoff/lanes"
 answers_dir  = "handoff/answers"
 # Shared Files: lesbar für alle Spuren, ändern darf sie nur der Integrator (KAI).
 # Seit dem Start von TE (28.12.) fehlen hier die Dateien, die TE ändern darf: app.js, lernen.js, partien.js, meine.js,
-# index.html, style.css, sw.js, saetze.js. Andere Spuren ändern sie laut ihren Grenzen in TASKS.md nicht.
-shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md", "board.js", "explain.js", "voice.js", "kette.js", "profil.js", "engine.js", "coach.js", "lichess.js", "muster.js", "plan.js", "kapitel.js", "baum.js", "folgen.js", "matt.js", "endspiele.js", "manifest.webmanifest"]
+# index.html, style.css, sw.js, saetze.js, seit dem Start von BE auch baum.js. Andere Spuren ändern sie laut ihren
+# Grenzen in TASKS.md nicht.
+shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md", "board.js", "explain.js", "voice.js", "kette.js", "profil.js", "engine.js", "coach.js", "lichess.js", "muster.js", "plan.js", "kapitel.js", "folgen.js", "matt.js", "endspiele.js", "manifest.webmanifest"]
 taboo_paths  = [".env", ".env.*", ".cache/", "_scratch/", "audio/", "plan.bin"]
 doc_paths    = ["TASKS.md", "lanes/", "handoff/", "docs/", "*.md"]
 
@@ -39,7 +40,7 @@ suite = { slots = 1 }
 base = 8960
 
 [progress]
-sections = ["G1", "S1", "D1", "O1", "O2", "E2", "O3", "KM", "PW", "OS", "TE", "BS", "LB", "GL", "BE", "WA"]
+sections = ["G1", "S1", "D1", "O1", "O2", "E2", "O3", "KM", "PW", "OS", "TE", "BS", "LB", "GL", "BE", "WA", "LK"]
 
 [roles.opus]
 tool = "claude"
@@ -149,6 +150,13 @@ budget = { rounds_per_day = 100 }
 role = "opus"
 section = "WA"
 port = 8973
+budget = { rounds_per_day = 100 }
+
+# Vier Sätze in Lektionen, die nicht zur Stellung passen (Befund des Gegenlesens).
+[lanes.lk]
+role = "opus"
+section = "LK"
+port = 8974
 budget = { rounds_per_day = 100 }
 
 [schedule]
