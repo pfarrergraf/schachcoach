@@ -1061,3 +1061,17 @@ test('BE.26: zeile statt gain: erster Zug mit Grund, Ergebnis vom Brett; kein Au
  assert.equal((fn('async function sicherKarte(','\nconst sicherFrei').match(/urteilErklaer\(/g)||[]).length,2,'Sicher oder Falle: Falle verkannt und sicher');
  assert.doesNotMatch(fn('async function paarFrage(','\nasync function')+fn('async function pruefung(','\nconst pruefKnoepfe'),/urteilErklaer/,'Prüfung: Ergebnis erst am Ende');
  assert.doesNotMatch(a,/Darauf kommt: \$\{|\$\{g\.text\}|\.text\}\./,'kein Satz aus dem Text von gain()')});
+
+test('BE.30: Fassung in den Einstellungen ist der Cache-Name aus sw.js, Knopf sucht nach neuer Fassung',async()=>{
+ const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)+1)),C=datei('sw.js').match(/const C='([^']+)'/)[1];
+ assert.equal(a.match(/const FASSUNG='([^']+)'/)[1],C,'FASSUNG in app.js = C in sw.js');
+ assert.match(datei('tools/check.mjs'),/const FASSUNG=.*const C=[\s\S]*a!=c\)\{bad\+\+;console\.log\('FEHLER Fassung/,'check.mjs meldet eine Abweichung als Fehler');
+ const neu=new Function(fn('async function neueFassung(','\nfunction setSheet(')+'\nreturn neueFassung')(),reg=(f={})=>({getRegistration:async()=>f.ohne?undefined:{installing:null,waiting:null,update(){if(f.netz)throw new TypeError('offline');if(f.neu)this.installing={};f.n=(f.n||0)+1}}});
+ const f={};assert.equal(await neu(reg(f)),'Du hast die neueste Fassung.');assert.equal(f.n,1,'update() wird gerufen');
+ assert.equal(await neu(reg({neu:true})),'Neue Fassung wird geladen …');
+ assert.equal(await neu(reg({netz:true})),'Gerade keine Verbindung. Versuch es später noch einmal.');
+ assert.match(await neu(reg({ohne:true})),/nicht installiert/);
+ const s=fn('function setSheet(','\n$(\'#voice\')');
+ assert.match(s,/Fassung: \$\{FASSUNG\.replace/);assert.match(s,/swOk='serviceWorker'in navigator&&isSecureContext/);
+ assert.match(s,/\$\{swOk\?`[^`]*Nach neuer Fassung suchen/,'ohne Service Worker nur die Fassung');assert.match(s,/role="status"/);
+ assert.match(a,/controllerchange[\s\S]{0,120}\$\('#stage'\)\.hidden&&!P\$\.schnell[\s\S]{0,40}location\.reload\(\)/,'Neuladen wie bisher erst ohne laufende Übung')});

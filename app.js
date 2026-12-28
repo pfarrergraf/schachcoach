@@ -1038,13 +1038,17 @@ function tonSheet(){sheet('Ton',()=>{const rate=TEMPO.reduce((a,t)=>Math.abs(t[1
   on('[data-vm]',b=>{S.vmode=+b.dataset.vm;save();paint()});
   on('[data-tick]',()=>{S.tick=!(S.tick??S.voice);save();vo();paint();if(S.tick)tick()});
   on('[data-probe]',()=>listen('Das ist meine Stimme. Sie liest dir Fragen und Erklärungen vor.'))})}
-function setSheet(){sheet('Einstellungen',()=>{const g=groups(),names=o=>Object.keys(g).filter(x=>g[x][0].side==o);
+// Fassung: dieselbe Kennung wie der Cache-Name C in sw.js (tools/check.mjs meldet, wenn sie abweichen)
+const FASSUNG='sc-50';
+async function neueFassung(sw){try{const r=await sw.getRegistration();if(!r)return'Die App ist hier nicht installiert. Lade die Seite neu.';await r.update();return r.installing||r.waiting?'Neue Fassung wird geladen …':'Du hast die neueste Fassung.'}catch{return'Gerade keine Verbindung. Versuch es später noch einmal.'}}
+function setSheet(){let fm='',such=false;const swOk='serviceWorker'in navigator&&isSecureContext;sheet('Einstellungen',()=>{const g=groups(),names=o=>Object.keys(g).filter(x=>g[x][0].side==o);
   return`<h3 class="sec">Tagesziel</h3><div class="seg" role="group" aria-label="Tagesziel">${[5,15,30].map(x=>`<button data-m="${x}" aria-pressed="${S.mins==x}" class="${S.mins==x?'on':''}">${x} Min.</button>`).join('')}</div><p class="soft" style="margin:8px 16px 0;font-size:13px">So viele Minuten am Tag zählen für deine Serie. Die Einheit füllt genau diese Zeit.</p>
   ${[['w','Mein Repertoire mit Weiß'],['b','Mein Repertoire mit Schwarz']].map(([s,t])=>`<h3 class="sec">${t}</h3><div class="list">${names(s).map(o=>sw(inRep(o),`data-g="${esc(o)}"`,esc(gname(o)))).join('')}</div>`).join('')}<p class="soft" style="margin:8px 16px 0;font-size:13px">Neue Lektionen kommen nur aus dem Repertoire. Die anderen Eröffnungen bleiben unter „Weitere Eröffnungen“ erreichbar.</p>
-  <h3 class="sec">Coach</h3><div class="list">${sw(S.elite!==false,'data-elite','Großmeister-Zeile','Zeigt nach deinem Zug, was Großmeister dort spielen.')}<button class="les" data-ton><span class="tx"><b>Ton</b><small>${S.voice?'Stimme an':'Stimme aus'}</small></span></button></div>`},(r,paint)=>{
+  <h3 class="sec">Coach</h3><div class="list">${sw(S.elite!==false,'data-elite','Großmeister-Zeile','Zeigt nach deinem Zug, was Großmeister dort spielen.')}<button class="les" data-ton><span class="tx"><b>Ton</b><small>${S.voice?'Stimme an':'Stimme aus'}</small></span></button></div>
+  <h3 class="sec">App</h3><p class="soft" style="margin:0 16px">Fassung: ${FASSUNG.replace(/^sc-/,'')}</p>${swOk?`<div class="list" style="margin-top:12px"><button class="act" data-upd${such?' disabled':''}>Nach neuer Fassung suchen</button></div><p class="soft" role="status" style="margin:8px 16px 0;font-size:13px">${fm}</p>`:''}`},(r,paint)=>{
   r.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mins=+b.dataset.m;save();paint()});
   r.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{setRep(b.dataset.g,!inRep(b.dataset.g));paint()});
-  r.querySelector('[data-elite]').onclick=()=>{S.elite=S.elite===false;save();paint()};r.querySelector('[data-ton]').onclick=()=>tonSheet()},()=>{if(cur=='home'||cur=='lessons')tab(cur,0)})}
+  r.querySelector('[data-elite]').onclick=()=>{S.elite=S.elite===false;save();paint()};r.querySelector('[data-ton]').onclick=()=>tonSheet();const u=r.querySelector('[data-upd]');if(u)u.onclick=async()=>{such=true;fm='Ich suche …';paint();fm=await neueFassung(navigator.serviceWorker);such=false;paint()}},()=>{if(cur=='home'||cur=='lessons')tab(cur,0)})}
 $('#voice').onclick=tonSheet;$('#set').onclick=setSheet;vo();
 // Profil vom PC liegt in IndexedDB: vor dem ersten Bild laden, sonst sähe ladeMeine/abgleich kein Profil (bisMs 0) und nähme gedeckte Partien wieder auf
 await Promise.race([Pr.laden(),wait(4e3)]).catch(()=>{});
