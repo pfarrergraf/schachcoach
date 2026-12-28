@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `bs`
 
 ## Fortschritt
 
-BS.1 und BS.2 fertig (2 von 5). BS.2 mit 30 je Klasse, nach Bändern ausgeglichen, nach der Entscheidung zu bs-q1.
+BS.1 bis BS.3 fertig (3 von 5). BS.2 mit 30 je Klasse, nach Bändern ausgeglichen, nach der Entscheidung zu bs-q1.
 
 ## BS.1: `blickschule.js`
 
@@ -67,10 +67,32 @@ Abstand zwischen den Klassen: Schlagzug 6,7, Schach 10, Bänder 0/0/0 Punkte; ke
 `blickschule.json` führt je Aufgabe `q` (`lichess:<Kennung>:<Halbzug>`) und `partie`; PW.3 muss diese Kennungen,
 Partien und Stellungen ausschließen, sonst schlägt der Trennungstest von BS an, sobald `kontrast.json` auf `main` liegt.
 
+## BS.3: Form Z, zwölf Folgen zum Zuschauen
+
+- `FOLGEN` in `blickschule.js`: `{drohung, chance, ruhig}` mit je vier festen ids aus `blickschule.json`. Von Hand
+  gewählt; Regel im Test festgehalten: jede Klasse in allen drei Bändern, Schritt 1 mit mindestens einem Feld,
+  chance mit Schach, Schlagzug und stiller Drohung, drohung einmal im Schach, Schritt 4 immer mit Widerlegung.
+- `folge(a, wert)` → `{id, k, bilder:[{s, fen, zug?, pfeile, saetze:[{b, p, t}]}]}`. Bild 0 Stellung vor seinem
+  Zug (Pfeil rot), Bild 1 bis 3 nach dem Zug, Schritt 4 in drei Bildern: geprüfter Zug, Brett spielt ihn und zeigt
+  die Antwort (rot), zurück und der beste Zug (grün). `zug` führt vom vorigen Bild hierher; Sätze und Pfeile gelten
+  in `fen`. Pfeile im Format von `folgen.js` (`'e2e4'` grün, `'e2e4r'` rot).
+- `BAUSTEINE` (45 feste Sätze mit Platzhaltern), `satz(b, p, fen)` füllt sie aus dem Brett (Figur und Possessiv im
+  Akkusativ, deutsche Notation über `de()` aus `explain.js`). Zahlen nur als „etwa n Bauern“ (gerundet, immer ≥ 2);
+  ab `K.MATT_CP` (neu, 5000) eigene Mattsätze.
+- `kandidat(A)`: Schritt 4 prüft den verlockendsten Fehler: Verlust ≥ `FEHLER_CP`, beste Antwort Schach oder
+  Schlagzug, kleinster Verlust, dann UCI. In Klasse chance gegen den **zweitbesten** Zug gemessen (der Abstand zum
+  besten ist die verpasste Chance aus Schritt 3). Nach der Notiz aus BS.2 baut Klasse chance keinen Satz aus `kosten`.
+- `tests/blickschule-folgen.test.mjs`: je Baustein ein eigener Prüfer, der die Aussage mit chess.js oder den Werten
+  nachrechnet und den Text aus eigenen Wörtern neu baut (unabhängig von `satz()`); Pfeile aus den geprüften Sätzen.
+  Läuft über die zwölf Folgen und alle 90 Aufgaben. Gegenprobe mit vier Mutationen (Zahl, Artikel, Fesselungspfeil,
+  Auswahlregel): jede wird gefunden.
+- Offen für GL.3 (Sprache): die vier Fragen bleiben in der Ich-Form aus `SCHRITTE` („wenn ich nichts tue“), die
+  Antworten in der du-Form; „etwa 9 Bauern“ statt „die Dame“.
+
 ## Prüfung
 
-`node --test tests/*.test.mjs`: 402 bestanden. `node tools/check.mjs`: in Ordnung (16 Hinweise aus Lektionen, schon auf
-`main`).
+`node --test tests/*.test.mjs`: 420 bestanden, 0 fehlgeschlagen. `node tools/check.mjs`: in Ordnung (3 Hinweise aus
+Lektionen, schon auf `main`).
 
 ## Befunde
 
@@ -78,6 +100,8 @@ Partien und Stellungen ausschließen, sonst schlägt der Trennungstest von BS an
 
 ## Nächster Schritt
 
-BS.3: zwölf Folgen zum Zuschauen, vier je Klasse, mit Pfeilen; jeder Satz aus festen Bausteinen im Modul, gegen das
-Brett geprüft (Test). Stellungen aus `blickschule.json` (über `id`, bleibt beim Neuerzeugen gleich). Danach BS.4
-(Stufen, Bestehen, Kompetenzen, vier Lernertypen) und BS.5 (`docs/blickschule.md`).
+BS.4: Stufen 1 bis 3 (1 = Form G alle Fragen, 2 = Form G nur Schritt 2 und 4, 3 = Form F mit Uhr, Ziel 15 s),
+Aufstieg ab 80 % bei mindestens acht Aufgaben je Klasse, Zuordnung der Schritte zu den Kompetenzen aus
+`kompetenz.js` (`drohung`, `sicherheit`), Simulation von vier Lernertypen (immer „Drohung“, immer „nichts“, Raten,
+gut) mit festem Startwert: nur der gute steigt auf. Danach BS.5 (`docs/blickschule.md`, Liste der festen Sätze aus
+`BAUSTEINE`, Test hält Dokument und Konstanten gleich).
