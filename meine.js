@@ -88,15 +88,16 @@ export function kurVerlauf(modell,{partien=[],fehler=[],profil=false}={},{jetzt=
  return{quelle:profil?'profil':'browser',komp}}
 const tagMon=t=>new Date(t).toLocaleDateString('de',{day:'numeric',month:'short'});
 // Kurve der Hauptklasse: Wochenwerte als Punkte (hohl unter VERLAUF.DUENN), Ausgangswert gestrichelt. Farben aus style.css.
-function kurve(k){const n=k.wochen.length,pts=k.wochen.map(w=>w.klassen[k.sp]),b=k.basis.je100;
+// Ohne Woche mit Partien keine Kurve: ein leeres Diagramm mit nur der gestrichelten Linie sagt nichts.
+function kurve(k){const n=k.wochen.length,pts=k.wochen.map(w=>w.klassen[k.sp]),b=k.basis.je100;if(pts.every(p=>p.je100==null))return'';
  const max=Math.max(2,Math.ceil(Math.max(b??0,...pts.map(p=>p.je100??0))*1.15)),X=i=>n>1?8+i*284/(n-1):150,Y=v=>(70-v/max*62).toFixed(1);
  const lab=`Fehler je 100 Züge je Woche in ${KLASSE[k.sp]||k.sp}`+(b!=null?`, Ausgangswert ${dz(b)}`:'');
  const linie=pts.map((p,i)=>p.je100==null?null:`${X(i).toFixed(1)},${Y(p.je100)}`),pfad=linie.filter(Boolean).join(' ');
- return`<svg class="kv" viewBox="0 0 300 78" role="img" aria-label="${lab}"><line class="ax" x1="0" x2="300" y1="70" y2="70"/>${b!=null?`<line class="ba" x1="0" x2="300" y1="${Y(b)}" y2="${Y(b)}"/>`:''}${pfad.includes(' ')?`<polyline class="li" points="${pfad}"/>`:''}${pts.map((p,i)=>p.je100==null?'':`<circle class="${p.zuege<VERLAUF.DUENN?'pd':'pv'}" cx="${X(i).toFixed(1)}" cy="${Y(p.je100)}" r="3"/>`).join('')}</svg>`}
+ return`<svg class="kv" viewBox="0 0 300 78" role="img" aria-label="${lab}"><line class="ax" x1="0" x2="300" y1="70" y2="70"/>${b!=null?`<line class="ba" x1="0" x2="300" y1="${Y(b)}" y2="${Y(b)}"/><text class="bt" x="2" y="${(Y(b)-3).toFixed(1)}">Ausgangswert ${dz(b)}</text>`:''}${pfad.includes(' ')?`<polyline class="li" points="${pfad}"/>`:''}${pts.map((p,i)=>p.je100==null?'':`<circle class="${p.zuege<VERLAUF.DUENN?'pd':'pv'}" cx="${X(i).toFixed(1)}" cy="${Y(p.je100)}" r="3"/>`).join('')}</svg>`}
 const wert=c=>c.zuege?`${dz(c.je100)} <small>(${dz(c.zuege,0)})</small>`:'–';
 export function kurVerlaufHtml(v){const L=Object.values(v?.komp||{});if(!L.length)return'';
  return`<p class="soft" style="margin:12px 0 4px;font-size:13px">Verlauf seit Kurbeginn: Fehler je 100 eigene Züge je Woche, gestrichelt der feste Ausgangswert. Hohle Punkte: unter ${VERLAUF.DUENN} Zügen, noch Zufall. Partien: ${v.quelle=='profil'?'aus deinem PC-Profil, jüngere aus dem Browser':'die im Browser ausgewerteten'}.</p>`+
   L.map(k=>{const b=k.basis,s=k.seit,kl=KLASSE[k.sp]||k.sp;
    return`<div class="kp"><b>${k.name}</b><small class="soft">Kur seit ${tagMon(k.start)} · gemessen in ${kl}</small>${kurve(k)}
-<small class="soft" style="display:block;font-size:13px;line-height:1.35">Ausgangswert ${b.je100==null?'–':dz(b.je100)} Fehler je 100 Züge (${dz(b.zuege,0)} Züge aus ${dz(b.partien,0)} Partien). Seit Kurbeginn ${s.zuege?`${dz(s.je100)} aus ${dz(s.zuege,0)} Zügen in ${dz(s.partien,0)} Partien`:'noch keine Partie'}. Training: ${dz(k.minuten,0)} Minuten.</small>
+<small class="soft" style="display:block;font-size:13px;line-height:1.35">Ausgangswert ${b.je100==null?'–':dz(b.je100)} Fehler je 100 Züge (${dz(b.zuege,0)} Züge aus ${dz(b.partien,0)} Partien). Seit Kurbeginn ${s.zuege?`${dz(s.je100)} aus ${dz(s.zuege,0)} Zügen in ${dz(s.partien,0)} Partien`:`noch keine Partie in ${kl}, die Kurve erscheint mit der ersten Woche mit Partien`}. Training: ${dz(k.minuten,0)} Minuten.</small>
 <details class="kvw"><summary><span>Je Woche</span></summary><table><thead><tr><th>Woche ab</th>${k.klassen.map(sp=>`<th>${KLASSE[sp]||sp}</th>`).join('')}<th>Min.</th></tr></thead><tbody>${k.wochen.map(w=>`<tr><th>${tagMon(w.von)}</th>${k.klassen.map(sp=>`<td>${wert(w.klassen[sp])}</td>`).join('')}<td>${dz(w.minuten,0)}</td></tr>`).join('')}</tbody></table></details></div>`}).join('')}

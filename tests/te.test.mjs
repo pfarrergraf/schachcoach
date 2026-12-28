@@ -209,10 +209,22 @@ test('TE.6: Kurverlauf als SVG mit Ausgangswert, dünne Wochen hohl, Tabelle je 
  assert.match(h,/<th>Blitz<\/th><th>Schnellschach<\/th><th>Min\.<\/th>/);assert.match(h,/Training: 42 Minuten/);assert.match(h,/Ausgangswert 5 Fehler je 100 Züge \(1\.600 Züge aus 40 Partien\)/);
  assert.equal(kurVerlaufHtml(kurVerlauf(null,{},{jetzt:T6})),'')});
 
+test('B5: ohne Partie seit Kurbeginn kein leeres Diagramm, Ausgangslinie beschriftet',()=>{
+ const leer=kurVerlaufHtml(kurVerlauf(kurModell(),{partien:[],fehler:[]},{jetzt:T6}));
+ assert.doesNotMatch(leer,/<svg/,'keine Woche mit Partien: kein Diagramm');
+ assert.match(leer,/Seit Kurbeginn noch keine Partie in Blitz, die Kurve erscheint mit der ersten Woche mit Partien\./);
+ assert.match(leer,/Ausgangswert 5 Fehler je 100 Züge/,'Ausgangswert steht weiter im Text');
+ // Nur Schnellschach seit Kurbeginn: die Hauptklasse Blitz hat keine Punkte, also auch kein Diagramm
+ const d=reihe6();d.partien=d.partien.filter(g=>g.at<START||g.sp=='rapid');
+ assert.doesNotMatch(kurVerlaufHtml(kurVerlauf(kurModell(),d,{jetzt:T6})),/<svg/);
+ const h=kurVerlaufHtml(kurVerlauf(kurModell(),reihe6(),{jetzt:T6}));
+ assert.match(h,/<line class="ba"[^>]*\/><text class="bt" x="2" y="[\d.]+">Ausgangswert 5<\/text>/,'gestrichelte Linie trägt ihre Beschriftung');
+ assert.match(datei('style.css'),/\.kv \.bt\{fill:var\(--sec\)/)});
+
 test('TE.6: Einbau auf Fortschritt, Offline',()=>{const a=datei('app.js'),sw=datei('sw.js');
  assert.match(a,/const kpd=\(\)=>KPD\.d&&mitProfil\(KPD\.d,Pr\.profil\(\)\);/,'Profil vom PC hat Vorrang, auch für Heute');
  assert.match(a,/\+kurVerlaufHtml\(kurVerlauf\(kmod\(\),d,\{minuten:\(von,bis\)=>LZ\?Ln\.minutenJeKompetenz\(LZ,\{von,bis\}\):\{\}\}\)\)/);
- assert.match(sw,/const C='sc-40'/)});
+ assert.match(sw,/const C='sc-41'/)});
 
 test('TE.6: Profil vom PC hat Vorrang je Partie, jüngere Browser-Partien kommen dazu',()=>{const {mitProfil}=M6;
  const browser={partien:[{id:'a',sp:'blitz',at:1,n:9,zn:30},{id:'neu',sp:'blitz',at:T6-DAY,n:1,zn:40}],fehler:[{id:'a',art:'einsteller'},{id:'neu',art:'drohung'}]};
