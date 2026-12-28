@@ -413,5 +413,5 @@ Abschnitt 16.
 
 - [ ] FR.1 `faustregeln.js`: Katalog mit zwölf Regeln, Erkennung der Absicht, Abwicklung, Anwendung; Tests je Regel und der Pflichtfall aus dem Plan
 - [ ] FR.2 `tools/faustregeln.mjs`: Beispielstellungen (je Regel zwei „gilt“, zwei „gilt nicht“) mit nativem Stockfish belegt, `faustregeln-wert.json`
-- [ ] FR.3 König und Bauer gegen König exakt als Funktion; Test gegen 200 Stellungen im Vergleich mit Stockfish
+- [x] FR.3 König und Bauer gegen König exakt als Funktion; Test gegen 200 Stellungen im Vergleich mit Stockfish
 - [ ] FR.4 `docs/faustregeln.md`: Katalog mit Begründung, Konstanten, Aufrufe für den Einbau (BE.17), Liste der festen Sätze
