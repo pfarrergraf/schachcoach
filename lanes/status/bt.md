@@ -46,3 +46,5 @@ Prozess nennt (`kill -0 <pid>`). Ist der Prozess tot und der Lauf nicht fertig, 
 fort): `setsid nohup env STOCKFISH=$HOME/.local/bin/stockfish uv run --no-project --with chess python tools/linien-pruef.py rechnen --motoren 6 --faeden 2 >> ~/.local/share/schachcoach/linien-pruef.log 2>&1 < /dev/null &`.
 Ist der Lauf fertig: `linien-pruef.py schreiben`, `node --test tests/linien-wert.test.mjs`, `linien-wert.json` in die
 Dateiliste von `sw.js`, `linien-pruef.py bericht` (BT.2), Spur-Gate, BT.1 und BT.2 abhaken, committen, `ready` setzen.
+BT.3 ist im Code vorbereitet (linien.py 6b3b267/76dccd5, repertoire.py 7580270): beide wählen Stockfish-Züge über
+`SF.wahl` aus dem Zwischenstand. Reihenfolge in BT.3: `linien.py bauen`, dann `repertoire.py bauen`, dann `rechnen`, `schreiben`.
