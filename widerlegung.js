@@ -568,8 +568,10 @@ export async function urteilMehr(R,rechne){if(!R.w)return R;let fertig=R.fertig,
  if(R.urteil.t=='fehler'){W=await widerlegung(R.fen,R.zug,rechne);t(W)}
  if(R.partieZug){P=await widerlegung(R.fen,R.partieZug,rechne);t(P);P.satz=fuell(FEST.partie,{zug:R.partieZug})}
  return{...R,wege,unterschied:un,widerlegung:W,partie:P,fertig,tiefe}}
-// Alles auf einmal (Werkzeug, Tests): urteilKurz, dann urteilMehr.
-export async function urteil(fen,gespielt,rechne,o={}){return urteilMehr(await urteilKurz(fen,gespielt,rechne,o),rechne)}
+// Alles auf einmal (Werkzeug, Tests, Aufrufer ohne „Mehr“): urteilKurz, dann urteilMehr; bei „geht“ steht der Unterschied in text
+// hinter „Besser ist …“, wie vor WL.6.
+export async function urteil(fen,gespielt,rechne,o={}){const R=await urteilMehr(await urteilKurz(fen,gespielt,rechne,o),rechne);
+ return R.unterschied?{...R,text:R.text.replace(fuell(FEST.besser,{z:R.best.san}),s=>s+' '+R.unterschied.satz)}:R}
 
 // Prüfung eines fertigen Urteils gegen Brett und Werte (wie pruefeFolge). Liste der Fehler.
 export function pruefeUrteil(R,wert){const F=[],m=zug(R.fen,R.uci);if(!m||m.san!=R.zug)return['Zug nicht legal'];

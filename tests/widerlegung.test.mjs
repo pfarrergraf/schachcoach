@@ -323,7 +323,9 @@ test('WL.6 Urteil: Kurz nach höchstens zwei Aufrufen, Mehr rechnet Wege, Widerl
   assert.ok(Z.n<=2,wo+': '+Z.n+' Aufrufe');assert.deepEqual(Z.alle,[true,false],wo);
   assert.equal(K.wege,null,wo);assert.equal(K.widerlegung,null,wo);assert.equal(K.partie,null,wo);assert.equal(K.unterschied,null,wo);
   const R=await Wl.urteilMehr(K,Z.r),A=await Wl.urteil(F.fen,z,echt(F),o);
-  for(const f of ['text','urteil','lage','absicht','faustregel','best'])assert.deepEqual(K[f],A[f],wo+' '+f);
+  for(const f of ['urteil','lage','absicht','faustregel','best'])assert.deepEqual(K[f],A[f],wo+' '+f);
+  // urteil() hängt den Unterschied an „Besser ist …“ (Aufrufer ohne „Mehr“), sonst derselbe erste Absatz
+  assert.equal(A.text,A.unterschied?K.text.replace(/Besser ist \w+\./,s=>s+' '+A.unterschied.satz):K.text,wo+' text');assert.equal(!!A.unterschied,K.urteil.t=='geht',wo);
   assert.deepEqual(R.urteil,K.urteil,wo);assert.equal(!!R.wege,K.urteil.t=='geht',wo);assert.equal(!!R.widerlegung,K.urteil.t=='fehler',wo);
   assert.equal(!!R.partie,!!o.partie,wo);if(K.urteil.t!='genau'||o.partie)assert.ok(Z.n>2,wo+': Mehr rechnet');
   assert.deepEqual(Wl.pruefeUrteil(R,wertVon(echt(F))),[],wo)}
@@ -431,8 +433,8 @@ for(const k of ['c4','g4'])test('Urteil, Fall aus dem Plan mit der Dame auf '+k+
  assert.deepEqual(R.faustregel,{n:1,satz:'Mit einem Mehrbauern zu tauschen ist eine gute Faustregel.'});
  assert.equal(R.best.san,'g3');assert.deepEqual(R.unterschied.m,[{t:'schwach',z:['b4','d6']},{t:'endspiel'},{t:'turm',z:'a2'}]);
  assert.equal(R.text,'Qd4 geht, aber es gab mehr. Du bietest den Damentausch an. Mit einem Mehrbauern zu tauschen ist eine gute Faustregel. '+
-  'Besser ist g3.');
- // der Unterschied braucht die beiden Wege und steht darum erst nach urteilMehr da (WL.6), nicht im ersten Absatz
+  'Besser ist g3. '+R.unterschied.satz);
+ // der Unterschied braucht die beiden Wege und steht darum erst nach urteilMehr da (WL.6); urteil() hängt ihn an „Besser ist …“
  assert.equal(R.unterschied.satz,'Der Unterschied: Mit den Damen auf dem Brett bleiben die einzelnen Bauern b4 und d6 schwach; dein Weg führt in ein '+
   'Turmendspiel mit einem Mehrbauern, und das ist oft nicht zu gewinnen; in deinem Weg greift der gegnerische Turm den Bauern auf a2 an.');
  assert.match(de(R.text),/^Dd4 geht, aber es gab mehr\. .* Besser ist g3\./);assert.doesNotMatch(R.text,/reicht nicht/);

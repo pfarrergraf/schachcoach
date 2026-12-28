@@ -217,7 +217,7 @@ Ergebnis:
 | `unterschied` | nur bei `geht`: `{m, satz}`, die Merkmale (unten) und ihr Satz |
 | `widerlegung` | nur bei `fehler`: `widerlegung(fen, gespielt)` wie in Abschnitt 15 |
 | `partie` | wenn `partie` gesetzt ist und vom gespielten Zug abweicht: `widerlegung(fen, partie)` mit `satz` („In der Partie kam …“) |
-| `text`, `fertig`, `tiefe` | Urteil, Absicht, Faustregel und „Besser ist …“ als ein Absatz (der Unterschied braucht die Wege und steht seit WL.6 nur in `unterschied.satz`); `fertig` und `tiefe` wie bei `folge` |
+| `text`, `fertig`, `tiefe` | Urteil, Absicht, Faustregel und „Besser ist …“ als ein Absatz (der Unterschied braucht die Wege: bei `urteilKurz`/`urteilMehr` nur in `unterschied.satz`, bei `urteil` zusätzlich in `text` hinter „Besser ist …“); `fertig` und `tiefe` wie bei `folge` |
 | `partieZug`, `w` | der Partiezug (SAN) oder `null`, und die Werte vor dem Zug; beide braucht `urteilMehr` |
 
 **Absicht** (`absicht`, das erste Muster, das stimmt; reine Geometrie, gegen das Brett geprüft):

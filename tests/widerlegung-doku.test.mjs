@@ -56,7 +56,8 @@ test('Beispiel der Begründung im Dokument ist die echte Ausgabe des Pflichtfall
 
 test('Urteil (WL.5): Beispiel ist die echte Ausgabe in beiden Fassungen, Abschnitt nennt jeden Satz aus FEST, Wege und Grenzzahlen stimmen',async()=>{
  const R={};for(const k of ['c4','g4'])R[k]=await Wl.urteil(URTEIL[k].fen,'Qd4',echt(URTEIL[k]),{partie:'Rd5'});
- assert.equal(R.c4.text,R.g4.text);assert.ok(DOK.includes('```\n'+R.c4.text+'\n```'),'Beispiel veraltet:\n'+R.c4.text);
+ const kurz=x=>x.text.replace(' '+x.unterschied.satz,'');
+ assert.equal(R.c4.text,R.g4.text);assert.ok(DOK.includes('```\n'+kurz(R.c4)+'\n```'),'Beispiel veraltet:\n'+kurz(R.c4));
  const T=abschnitt('Urteil in drei Stufen (WL.5)'),saetze=[...T.matchAll(/\| `(\w+)` \|$/gm)].map(m=>m[1]);
  for(const s of saetze)assert.ok(s in Wl.FEST,s);
  for(const k of Object.keys(Wl.FEST).filter(k=>/^(urt|abs|u[A-Z])/.test(k)))assert.ok(saetze.includes(k)||T.includes('`'+k+'`'),'nicht im Abschnitt: '+k);
