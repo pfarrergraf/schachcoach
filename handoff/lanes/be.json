@@ -1,18 +1,19 @@
 {
   "lane": "be",
-  "ready": "c8af106",
-  "ready_base": "e3cf13d",
+  "ready": "4fd67c6",
+  "ready_base": "c8af106",
   "done": false,
   "waits_on": [],
   "wiring": [
     "blickschule.js (Integrator): Frage f4 nennt nur Schach oder Schlagen, werte(A,4) erwartet in 623 von 1652 Fehlerzügen eine ruhige Widerlegung; Satz anpassen oder Wertung beschränken (1 Zeile). Die App fragt bis dahin nach der stärksten Antwort.",
-    "partien.js (Integrator, optional): ein Getter partie(id) (1 Zeile, IndexedDB get auf Store g) wäre schlanker als Pa.alle(X.F) in bfNaechste (app.js); BE.2 läuft auch ohne."
+    "partien.js (Integrator, optional): ein Getter partie(id) (1 Zeile, IndexedDB get auf Store g) wäre schlanker als Pa.alle(X.F) in bfNaechste (app.js); BE.2 läuft auch ohne.",
+    "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen (1 Zeile: for(const g of Object.values(json('begleiter.json')…))add('coach',…)); app.js spricht sie dann, sobald sie zusätzlich in saetze.js BE stehen oder der Aufruf sie freigibt. Bis dahin stumm."
   ],
   "questions": [],
-  "next": "BE.5: Feste Sätze in saetze.js. Die Sammlung steht im Statusbericht unter „Nachvertonen“ (BE.1 bis BE.4, bisher stumm mit say(t,cls,null)). Erst saetze.js und tests/voice.test.mjs lesen: wie satz(id) und Clips zusammenhängen. Feste Sätze (ohne Zug/Zahl) als Einträge in saetze.js aufnehmen und in app.js über satz('…') nutzen, Sätze mit Zug/Zahl bleiben stumm. sw.js: nur Dateien eintragen, die es auf main gibt (git ls-tree main). Liste zum Nachvertonen im Statusbericht pflegen, kein Nachvertonen. Danach BE.6 (Test: Blickschule zählt im Übungskanal von drohung und sicherheit), BE.7 (tools/meine.py messung), BE.8 (Erklärung nach Zugfrage im Bild).",
+  "next": "BE.6: Test, dass Antworten der Blickschule (kompetenzAntworten() in app.js, kp und y:'blick') ins Antwortprotokoll und in den Übungskanal der Kompetenzen drohung und sicherheit gehen (Übungskanal in kompetenz.js nachlesen, nur lesen). Erst prüfen, ob schon ein Test in tests/be.test.mjs oder tests/te.test.mjs das abdeckt. Danach BE.7 (tools/meine.py schreibt messung ins Profil, docs/kompetenz.md Punkt 13, nur erfundene Partien), BE.8 (Erklärung nach Zugfrage im Bild: zum ersten neuen Satz rollen, Grund und Gegenzug zuerst).",
   "round": {
-    "turns": 40,
-    "minutes": 45,
+    "turns": 30,
+    "minutes": 25,
     "account": "c3"
   }
 }
