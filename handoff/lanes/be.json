@@ -1,17 +1,22 @@
 {
   "lane": "be",
-  "ready": "2eba721",
-  "done": false,
+  "ready": "9d1de45ac0732f47dc170f9a76c4a268f9e5bbf9",
+  "done": true,
   "waits_on": [],
   "wiring": [
     "tools/stimme.mjs (Integrator, Nachlauf zu BE.18): die festen Sätze der Karten kommen jetzt über saetze.js alle() (KARTE, am Anfang von FEST). Neu zu vertonen: 'lässt die Chance aus.' (Rest nach dem Zug), 'Der Zug verliert nichts sofort, aber die Stellung bot mehr.', 'Gesucht ist hier aber ein anderer Zug.', 'Stockfish sieht hier einen anderen Zug vorn; die Lektion folgt ihrem Plan.', 'Zieh deine Idee aufs Brett.'. Die Zeile 'Dein Weg:','Der beste Weg:' in stimme.mjs:32 doppelt nun alle() und kann entfallen (1 Zeile).",
     "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen.",
     "widerlegung.js (Spur wl, ~3 Zeilen, optional): urteilKurz unterscheidet verpasste Chance und Widerlegung nicht (lage.t nie 'chance'). Vorschlag: Ergebnis der Zeile des gespielten Zugs ab m.after als R.gegner liefern und das Urteil '{zug} lässt die Chance aus.' als FEST.urtChance; app.js (verpasst(), BE.14/BE.18) rechnet das bis dahin selbst.",
     "tools/stimme.mjs (Integrator, Nachlauf zu BE.17): die Sätze zur Kontrolle aus faustregeln.js als feste Sätze aufnehmen, z. B. `import * as Fr from '../faustregeln.js'; for(const t of new Set(Fr.KATALOG.map(r=>Fr.kontrolle(r.id))))add('coach',t)` (2 Zeilen, fünf Sätze). Die drei Sätze der Anwendung enthalten Züge und bleiben stumm.",
-    "Knöpfe aus BE.19 und BE.17 ('Eigene Idee prüfen', 'Widerlegung zeigen', 'Zurück zur Folge', 'Weiterüben: <Titel>'): nur Text, keine Vertonung nötig."
+    "tools/stimme.mjs (Integrator, Nachlauf zu BE.20): die festen Sätze des Denkimpulses und der Wiedererkennung aus widerlegung.js aufnehmen, z. B. in der Liste stimme.mjs:29 `...Object.keys(WL).filter(k=>/^impuls(?!Angriff)|^merk/.test(k)).map(k=>WL[k])` (1 Zeile, 20 Sätze: sieben impuls…, 13 merk…). impulsAngriff und entFrage enthalten Feld oder Zug und bleiben stumm.",
+    "docs/kompetenz.md (Integrator, optional, 1 Zeile): neue Antwortart y 'folge' (Folgeentscheidung, BE.20) mit id 'fe:<epd>:<uci>', ohne kp und e; zählt nicht im Übungskanal.",
+    "Knöpfe aus BE.19, BE.17 und BE.20 ('Eigene Idee prüfen', 'Widerlegung zeigen', 'Zurück zur Folge', 'Weiterüben: <Titel>'): nur Text, keine Vertonung nötig.",
+    "faustregeln.js (Spur fr, FR.5): app.js behandelt eine Absicht aus erkenne() bzw. A.regel mit eindeutig:false als nicht erkannt (Funktion klar, BE.21). Bitte das Feld genau so nennen; fehlt es, gilt die Absicht als eindeutig.",
+    "Spur wl (WL.10 Teil 2): tests/be.test.mjs:424 akzeptiert für Tf6 jetzt 'kostet aber 11,0 Bauern' oder einen Satz ohne Ziffern (z. B. 'verliert aber entscheidend'); kein weiterer Eingriff in be.test.mjs nötig.",
+    "Integrator (offen, ohne Punkt): widerlegt() in app.js ohne Urteil (Kontrast, Sicher/Falle, partieZeig) rechnet die ganze Folge vorab und zeigt bei Ergebnis 'nichts' weiter stille Züge. Bei Bedarf als neuen BE-Punkt anlegen."
   ],
   "questions": [],
-  "next": "Falls das volle Gate auf 2eba721 grün ist und gemergt wurde: BE.20 (TASKS.md Abschnitt BE, PLAN.md Abschnitt 16.2) beginnen: WL.8 (Wl.denkimpuls, Wl.entscheidungen, Wl.wiedererkennung in widerlegung.js) und faustregeln.js liegen auf main. Denkimpuls als erste Tippstufe (Blickschule Stufe 1 von selbst), an der Pointe zieht der Lernende selbst weiter (höchstens zwei Folgeentscheidungen je Aufgabe, eigene Antworten im Protokoll), am Ende Merksatz zur Wiedererkennung (faustregel: Fr.REGEL[A.regel.id] aus der Anwendung von BE.17, siehe faustSag/faustRechne in app.js). Danach ist der Abschnitt BE fertig.",
+  "next": "Nichts offen im Abschnitt BE. Nur wenn neue BE-Punkte in TASKS.md stehen oder die Antwortdatei etwas verlangt, weiterarbeiten.",
   "round": {
     "turns": 12,
     "minutes": 8,
