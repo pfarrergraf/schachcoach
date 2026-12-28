@@ -60,7 +60,8 @@ test('Folgeentscheidung der Planstellung: bei Txd8 gegen Sxf1, das Brett spielt 
 test('Antwort an der Folgeentscheidung: richtig, gleich gut, verlockend, sonst Urteil mit „Besser ist …“',async()=>{
  const U=await Wl.ueberblick(RANG.fen,r),e=(await Wl.entscheidungen(U.folge,r)).e[0];
  const a=Wl.entscheide(e,'h8d8');assert.equal(a.t,'richtig');assert.equal(a.satz,'Rxd8 ist genau. '+e.grund);
- const v=Wl.entscheide(e,'Nxf1');assert.equal(v.t,'verlockend');assert.equal(v.satz,'Nxf1 ist ein Fehler. '+e.grund);assert.equal(v.widerlegung,e.widerlegung);
+ // Nxf1 verliert bei Tiefe 18 rund 9 Punkte Gewinnaussicht: Urteil „geht“ (wl-q3), aber an der Pointe trotzdem verlockend
+ const v=Wl.entscheide(e,'Nxf1');assert.equal(v.t,'verlockend');assert.equal(v.urteil.t,'geht');assert.equal(v.satz,'Nxf1 geht, aber es gab mehr. '+e.grund);assert.equal(v.widerlegung,e.widerlegung);
  const f=Wl.entscheide(e,'Kb8');assert.equal(f.t,'fehler');assert.equal(f.satz,'Kb8 ist ein Fehler. Besser ist Rxd8.');assert.equal(f.urteil.t,'fehler');
  assert.throws(()=>Wl.entscheide(e,'Ke2'));
  // ein gleich guter Zug gilt als richtig
@@ -68,6 +69,16 @@ test('Antwort an der Folgeentscheidung: richtig, gleich gut, verlockend, sonst U
  const U2=await Wl.ueberblick(RANG.fen,r2),e2=(await Wl.entscheidungen(U2.folge,r2)).e.find(x=>x.i==2);
  if(e2){assert.ok(e2.auch.includes('Nxf1'));const g=Wl.entscheide(e2,'Nxf1');assert.equal(g.t,'gleich');assert.equal(g.satz,'Nxf1 ist genau. Rxd8 ist gleich gut.')}
  else assert.ok(!U2.pointen.some(p=>p.i==2),'ohne verlockenden Zug keine Pointe')});
+
+test('Antwort nahe Matt: der verlockende Zug bleibt verlockend, ein anderer gewinnender Zug heißt nicht „genau“',()=>{
+ // Weiß setzt mit Rc8# matt; Rxa5 (+15) liegt nach der Gewinnaussicht keine 5 Punkte dahinter, h3 (+15) ebenso
+ const fen='1n4k1/5ppp/8/p7/8/8/5PPP/R1R3K1 w - - 0 1',w=Wl.lies(fen,[{cp:9990,pv:['Rc8#']},{cp:1500,pv:['Rxa5']},{cp:1500,pv:['h3']},{cp:1480,pv:['g3']}]);
+ assert.equal(Wl.urteilVon(w,'a1a5').t,'genau');
+ const E={fen,erwartet:{san:'Rc8#',uci:'c1c8'},auch:Wl.gleichGut(w,'c1c8'),nicht:{san:'Rxa5',uci:'a1a5'},grund:'Hier ist Rc8# richtig, nicht Rxa5.',widerlegung:null,w};
+ assert.deepEqual(E.auch,[]);
+ const v=Wl.entscheide(E,'Rxa5');assert.equal(v.t,'verlockend');assert.equal(v.satz,'Rxa5 geht, aber es gab mehr. '+E.grund);
+ const h=Wl.entscheide(E,'h3');assert.equal(h.t,'geht');assert.equal(h.satz,'h3 geht, aber es gab mehr. Besser ist Rc8#.');
+ assert.equal(Wl.entscheide(E,'Rc8#').t,'richtig')});
 
 test('Wiedererkennung der Planstellung: ein Merksatz zur Lage, Verweis als Kennung',async()=>{
  const I=await Wl.denkimpuls(RANG.fen,r),M=Wl.wiedererkennung(I,{pointe:true});

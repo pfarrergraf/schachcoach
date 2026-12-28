@@ -737,16 +737,18 @@ export async function entscheidungen(F,rechne,o={}){const P=await pointenW(F,rec
    frage:fuell(FEST.entFrage,{zug:v.san}),grund:p.satz,fehler:p.fehler,widerlegung:p.widerlegung,w:p.w}});
  return{e,fertig:P.fertig,tiefe:P.tiefe}}
 // Antwort des Lernenden an einer Folgeentscheidung E. Rechnet nichts (die Werte aller Züge liegen in E.w).
-// richtig: der erwartete Zug; gleich: ein gleich guter Zug oder einer, den urteilVon „genau“ nennt; verlockend: der Zug der Pointe
-// mit ihrer Widerlegung; sonst das Urteil in drei Stufen mit „Besser ist …“ (die Widerlegung rechnet der Aufrufer auf Abruf mit
-// widerlegung(E.fen, zug, rechne)). -> {t:'richtig'|'gleich'|'verlockend'|'geht'|'fehler', zug, uci, urteil:{t, abstand}, satz,
-// widerlegung (nur verlockend)}
+// richtig: der erwartete Zug; verlockend: der Zug der Pointe mit ihrer Widerlegung; gleich: ein gleich guter Zug (E.auch, wie
+// gleichGut: bei Matt nur dasselbe Matt); sonst das Urteil in drei Stufen mit „Besser ist …“ (die Widerlegung rechnet der
+// Aufrufer auf Abruf mit widerlegung(E.fen, zug, rechne)). Ein Zug außerhalb von E.auch heißt nie „genau“: Nahe Matt oder bei
+// großem Vorsprung liegen auch Hunderte cp unter GENAU_PKT; dann gilt „geht“, wie es der Satz der Pointe verlangt.
+// -> {t:'richtig'|'gleich'|'verlockend'|'geht'|'fehler', zug, uci, urteil:{t, abstand}, satz, widerlegung (nur verlockend)}
 export function entscheide(E,gespielt){const m=zug(E.fen,gespielt);if(!m)throw new Error('Zug nicht legal: '+gespielt);
  const u=uci(m),ich=E.w.z.find(e=>e.uci==u),U=ich?urteilVon(E.w,u,vorschau(E.fen,ich.pv,K.WEG_MAX).n):null,o={zug:m.san,uci:u,urteil:U};
+ const t=!U||U.t=='fehler'?'fehler':'geht',us=urteilSatz(t,m.san);
  if(u==E.erwartet.uci)return{t:'richtig',...o,satz:fuell(FEST.urtGenau,{zug:m.san})+' '+E.grund};
- if(E.auch.includes(m.san)||U?.t=='genau')return{t:'gleich',...o,satz:fuell(FEST.urtGenau,{zug:m.san})+' '+fuell(FEST.gleichEins,{z:E.erwartet.san})};
- if(u==E.nicht.uci)return{t:'verlockend',...o,satz:fuell(FEST.urtFehler,{zug:m.san})+' '+E.grund,widerlegung:E.widerlegung};
- const t=U?.t??'fehler';return{t,...o,satz:urteilSatz(t,m.san)+' '+fuell(FEST.besser,{z:E.erwartet.san})}}
+ if(u==E.nicht.uci)return{t:'verlockend',...o,satz:us+' '+E.grund,widerlegung:E.widerlegung};
+ if(E.auch.includes(m.san))return{t:'gleich',...o,satz:fuell(FEST.urtGenau,{zug:m.san})+' '+fuell(FEST.gleichEins,{z:E.erwartet.san})};
+ return{t,...o,satz:us+' '+fuell(FEST.besser,{z:E.erwartet.san})}}
 
 // Wiedererkennung: höchstens ein Merksatz je Aufgabe, aus festen Sätzen (MERK), nie frei erzeugt. Er beschreibt die Lage, nicht
 // den Zug, und verweist auf eine Frage der Blickschule (blickschule.js, SCHRITTE[].id), ein Motiv (Thema der Lichess-Aufgaben,
