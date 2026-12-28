@@ -400,7 +400,7 @@ test('BE.9: Taktik, Zugkarte, eigene Fehler, Sicher oder Falle und Kontrast rufe
 // BE.10 (PLAN.md Abschnitt 15.1): Begründung des richtigen Zugs. richtigZeig aus app.js mit nachgestellter Engine aus den eingefrorenen
 // Werten von tests/widerlegung-faelle.mjs (RICHTIG); die Tests rechnen nichts.
 import {RICHTIG} from './widerlegung-faelle.mjs';
-const rzLauf=async(fall,{antworten=[],frueher=fall.frueher??null,wirft=false,uhr=0,zug=fall.zug}={})=>{const app=datei('app.js');
+const rzLauf=async(fall,{antworten=[],frueher=fall.frueher??null,wirft=false,uhr=0,zug=fall.zug,eintrag=false}={})=>{const app=datei('app.js');
  const code=app.slice(app.indexOf('// BE.9: Widerlegung als Folge'),app.indexOf('// ---------- Taktik'));
  const log=[],knoepfe=[],brett=[],gerechnet=[],q=[...antworten];let T=0,dann=0;
  const B={set(f){brett.push(f)},flag(){},arrows(){}};
@@ -409,7 +409,7 @@ const rzLauf=async(fall,{antworten=[],frueher=fall.frueher??null,wirft=false,uhr
  const f=new Function('Wl','Chess','B','RED','analyse','choose','alive','say','de','still','tick','wrongShow','sonst','ank','Date',code+'\nreturn richtigZeig')(
   Wl,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.shift()??'n'},()=>{},(t,c,v)=>log.push([t,c,v,gerechnet.length]),de,async()=>{},()=>{},
   async()=>{},x=>e=>x,null,{now:()=>T});
- const m=Wl.zug(fall.fen,zug),R=await f(fall.fen,m,{frueher,back:{fen:m.after,last:m},dann:()=>{dann++;log.push(['dann'])}});
+ const m=Wl.zug(fall.fen,zug),R=await f(fall.fen,m,{frueher,back:{fen:m.after,last:m},dann:()=>{dann++;log.push(['dann'])},eintrag});
  return {R,log,txt:log.map(x=>x[0]),knoepfe,brett,gerechnet,dann}};
 
 test('BE.10: Pflichtfall: Text nennt Tf5+, die gleich guten Züge und keinen Bauerngewinn; Verlockendes erst hinter „Mehr“',async()=>{
@@ -458,6 +458,21 @@ test('BE.10: Taktik, Zugkarte, eigene Fehler und Blickschule begründen den rich
  assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/ok\?\?=true;zug=m\.san;/);assert.match(a,/res=await zugKarte\(k\);alive\(\);const m=res\.zug&&Wl\.zug\(k\.fen,res\.zug\);if\(m\)await richtigZeig\(k\.fen,m,/);
  assert.match(fn('async function bsGefuehrt(','\n// Schritt 4 und Form F'),/await bsKontrolle\(A,ant\[4\]\.zug\);if\(!w\.fehler\)\{const x=bsZug\(A\.fen,ant\[4\]\.zug\);await richtigZeig\(A\.fen,x,/);
  assert.match(fn('async function bsFrei(','\n// Ergebnis speichern'),/bsMerke\(r,sek\);if\(!r\.fehler\)\{const x=bsZug\(A\.fen,u\);await richtigZeig\(A\.fen,x,/,'erst speichern, dann rechnen')});
+
+test('BE.16: Zugkarte mit Eintrag aus warum.json: kein zweiter Absatz, der allgemeine kommt erst auf „Mehr“ und wird erst dann gerechnet',async()=>{
+ const satz='Dein Turm auf f1 war angegriffen. Tf5+ gibt Schach und bringt den Turm von f1 in Sicherheit. Tf2, Tf4 und Tf7 sind gleich gut.';
+ let r=await rzLauf(RICHTIG.pflicht,{eintrag:true});assert.equal(r.R,null);
+ assert.deepEqual(r.txt,['dann'],'nur die Sätze der Karte, kein „Ich rechne …“');assert.deepEqual(r.knoepfe,[['Mehr','Weiter']]);
+ assert.equal(r.gerechnet.length,0,'ohne „Mehr“ keine Rechnung');assert.deepEqual(r.brett,[]);
+ r=await rzLauf(RICHTIG.pflicht,{eintrag:true,antworten:['m']});assert.equal(r.R.stufe,3);assert.equal(r.dann,1,'die Sätze der Karte nur einmal');
+ assert.deepEqual(r.txt,['dann','Ich rechne die Stellung durch …',satz],'auf „Mehr“ der Absatz');
+ assert.deepEqual(r.knoepfe,[['Mehr','Weiter'],['Mehr','Weiter']],'dahinter wie bisher Folge und Verlockendes auf „Mehr“');
+ r=await rzLauf(RICHTIG.pflicht,{eintrag:true,antworten:['m','m']});assert.ok(r.txt.includes('Ld3+ liegt nahe, kostet aber 1,9 Bauern.'),r.txt.join(' | '));
+ // ohne Eintrag wie bisher (BE.10): Absatz sofort
+ r=await rzLauf(RICHTIG.pflicht);assert.deepEqual(r.txt,['Ich rechne die Stellung durch …',satz,'dann']);
+ const a=datei('app.js'),zk=a.slice(a.indexOf('async function zugKarte('),a.indexOf('\n// Sicher oder Falle?'));
+ assert.match(zk,/return\{ok,tipp,fehl:falsch,sek,zug,eintrag:!!W&&zug==k\.soll,/,'nur wenn der Eintrag den gespielten Zug erklärt (nicht bei „Auch gut“)');
+ assert.match(a,/res=await zugKarte\(k\);alive\(\);const m=res\.zug&&Wl\.zug\(k\.fen,res\.zug\);if\(m\)await richtigZeig\(k\.fen,m,\{back:\{fen:m\.after,last:m\},urteil:false,eintrag:res\.eintrag\}\)/)});
 
 // BE.11 (PLAN.md Abschnitt 15.2): drei Urteile, Absicht, zwei Wege, Partiezug. beurteilt, partieZeig und richtigZeig aus app.js mit
 // nachgestellter Engine aus den eingefrorenen Werten URTEIL (Dame c4 und g4, Tiefe 18); die Tests rechnen nichts.
@@ -523,7 +538,7 @@ test('BE.11: Fehlerkarte, Taktik und Zugkarte rufen das Urteil; „Das reicht ni
  assert.doesNotMatch(a,/Das reicht nicht/);const mi=fn('async function mistake(','\nconst faelligeFehler');
  assert.match(mi,/if\(u=='genau'\|\|u=='geht'\)\{ask\(''\);sek=\(t1-t0\)\/1e3;geht=u=='geht';dann\(\);break\}wrong\+\+/);
  assert.match(mi,/if\(!pz\)\{await partieZeig\(x\.fen,x\.san,pv\);alive\(\)\}/);assert.match(mi,/pv=rz\?\.verlockend\?\.find\(v=>v\.frueher\)\?\?null;if\(pv&&rz\.mehr\)pz=true;break\}/,'unter „Mehr“ schon gezeigt: nicht noch einmal');
- assert.match(a,/if\(m\)await richtigZeig\(k\.fen,m,\{back:\{fen:m\.after,last:m\},urteil:false\}\)/,'Zugkarte: kein Urteil über den Lektionszug');assert.match(mi,/\.\.\.\(geht&&!wrong\?\{note:2\}:\{\}\)/,'„geht“ zählt als gelöst mit Note 2');
+ assert.match(a,/if\(m\)await richtigZeig\(k\.fen,m,\{back:\{fen:m\.after,last:m\},urteil:false,/,'Zugkarte: kein Urteil über den Lektionszug');assert.match(mi,/\.\.\.\(geht&&!wrong\?\{note:2\}:\{\}\)/,'„geht“ zählt als gelöst mit Note 2');
  assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/wl\?widerlegt\(m,\{fen:k\.fen,last\},\{urteil:true,vorab:wl\}\)/);
  assert.match(a,/async function widerlegt\(m,back,\{stark=null,knopf=null,urteil=false,vorab=null\}=\{\}\)\{if\(urteil\)return beurteilt\(m,back,\{knopf,anders:ANDERS,vorab\}\)/)});
 

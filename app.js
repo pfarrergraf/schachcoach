@@ -200,8 +200,11 @@ async function partieZeig(fen,san,v=null){const pm=Wl.zug(fen,san);if(!pm)return
 // schon „Genau.“ gesagt hat (eigene Fehler: der schnelle Weg) und in der Zugkarte (dort gilt der Lektionszug, nicht der beste der Engine).
 // R.mehr: „Mehr“ wurde geöffnet (dann mit Folge und Widerlegungen). frueher: früher hier gespielter Zug (Fehlerkarte);
 // back: Stellung, auf der das Brett danach steht. Der alte gain()-Satz über den Zug der Engine statt des gespielten entfällt.
+// BE.16: eintrag: die Karte hat den Zug schon mit einem geprüften Eintrag aus warum.json erklärt (Zugkarte). Der genügt; der allgemeine
+// Absatz (Lage, Zug, gleich gut) kommt dann erst auf „Mehr“ und wird erst dann gerechnet, damit nicht zwei Erklärungen dasselbe sagen.
 const RICHTIG_BIS=15e3;
-async function richtigZeig(fen,m,{frueher=null,back=null,dann=null,urteil=true}={}){const c=new Map();
+async function richtigZeig(fen,m,{frueher=null,back=null,dann=null,urteil=true,eintrag=false}={}){const c=new Map();
+ if(eintrag){dann?.();dann=null;const k=await choose([['Mehr','m'],['Weiter','w',1]]);alive();if(k!='m')return null}
  let R=await rechnend(()=>Wl.begruendungKurz(fen,m.san,rechner(RICHTIG_BIS,c),{frueher}).catch(sonst(null)));alive();
  const ok=R?.lage&&R.verlust<=Wl.K.GLEICH_GUT_CP;if(ok)say(de([R.lage.satz,R.satz,R.gleich?.satz].filter(Boolean).join(' ')),'good',null);dann?.();
  if(!ok&&R?.lage&&urteil){const U=await urteilRechne(fen,m,c);alive();if(U?.urteil?.t=='geht'){ank=0;say(de(U.text),'',null);const k=await choose([['Mehr','m'],['Weiter','w',1]]);alive();if(k=='m')await wegeZeig(U,back)}return null}
@@ -631,7 +634,7 @@ async function stepItem(it,se){if(it.typ=='kapitel'){const t0=Date.now();await k
   if(v=='l'){const t1=Date.now();await Kt.kettenLauf(ctxK(),it.linie,{block:S.kblock||5});alive();se.zugabe((Date.now()-t1)/1e3);await choose([['Weiter','x',1]]);alive()}return{}}
  if(it.typ=='lektion'){const r=await lesson(LESSONS.find(l=>l.id==it.lektion));se.zugabe(r?.sek||0);return{}}
  const k=K.karten.get(it.id)||Ln.karteAus(K,LZ,it.id);if(!k)return{};let res;globalThis.scKarte=k;globalThis.scN=(globalThis.scN||0)+1;   // Prüfhaken für Browsertests
- if(it.typ=='zug'){res=await zugKarte(k);alive();const m=res.zug&&Wl.zug(k.fen,res.zug);if(m)await richtigZeig(k.fen,m,{back:{fen:m.after,last:m},urteil:false})}else if(it.typ=='fehler')res=await mistake(k);else if(it.typ=='sicher')res=await sicherKarte(k);
+ if(it.typ=='zug'){res=await zugKarte(k);alive();const m=res.zug&&Wl.zug(k.fen,res.zug);if(m)await richtigZeig(k.fen,m,{back:{fen:m.after,last:m},urteil:false,eintrag:res.eintrag})}else if(it.typ=='fehler')res=await mistake(k);else if(it.typ=='sicher')res=await sicherKarte(k);
  else if(it.typ=='taktik')res=await puzzle(null,[k.pid,k.fen,k.zuege.join(' '),k.rating,k.themen]);else if(it.typ=='endspiel')res=await ending(ENDSPIELE.find(e=>e.id==k.eid));
  alive();if(!res)return{};const a=se.antwort(it,res);if(a&&['zug','fehler','endspiel'].includes(it.typ))say(`${NOTE[a.note]}. ${wann(a)}`,'stat',null);return res}
 const inRep=g=>S.rep?!!S.rep[g]:REP.includes(g);
@@ -745,7 +748,7 @@ async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
   await (wl?widerlegt(m,{fen:k.fen,last},{urteil:true,vorab:wl}):wrongShow(m,ms,{fen:k.fen,last}));alive();if(zeig){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]])}
   if(E?.idee&&!idee){idee=true;say(`Die Idee der Lektion: ${E.idee}`,'stat',null)}
   if(falsch>=2){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]]);say(`Gesucht war ${de(k.soll)}.`,'',`Gesucht war: ${de(k.soll)}.`)}}
- return{ok,tipp,fehl:falsch,sek,zug,...(schwer&&ok?{note:2}:{})}}
+ return{ok,tipp,fehl:falsch,sek,zug,eintrag:!!W&&zug==k.soll,...(schwer&&ok?{note:2}:{})}}
 // Sicher oder Falle?: geplanter Zug als Pfeil, zwei große Knöpfe. Bei „Verliert etwas“ zieht der Nutzer die Widerlegung selbst.
 async function sicherKarte(k){Ln.stellung(k);const side=k.seite,opp=side=='w'?'b':'w',c=new Chess(k.fen),plan=c.move(k.san);
  B.set(k.fen,{side});B.arrows([[plan.from,plan.to,'#e8a800']]);ask(`${side=='w'?'Weiß':'Schwarz'} will ${de(k.san)} spielen. Ist das sicher oder verliert es etwas?`,'',null);
