@@ -61,8 +61,9 @@ test('Eintrag über das Modul: Zugumstellung, Lücke, Drohung nur ab 150 cp',()=
  for(const r of Object.values(D.e))if(r.droht){assert.ok(r.droht.cp>=K.DROHUNG_MIN&&r.droht.tiefe>=K.TIEFE_DROHUNG);const c=new Chess(Bg.nullzug(P.get(r.id).fen));for(const s of r.droht.z)c.move(s)}});
 
 test('Notizen: jede Gruppe wird gebraucht, je ein Satz, Lektionen existieren',()=>{
- const texte=new Set(Object.values(D.e).map(r=>r.gegnerplan)),lek=fs.readdirSync(new URL('../lessons/',import.meta.url)).filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(new URL('../lessons/'+f,import.meta.url),'utf8')).join('\n');
- for(const g of NOT.gruppen){assert.ok(texte.has(g.gegnerplan),'Gruppe ungenutzt: '+g.id);
+ const lek=fs.readdirSync(new URL('../lessons/',import.meta.url)).filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(new URL('../lessons/'+f,import.meta.url),'utf8')).join('\n');
+ const genutzt=new Set(Object.values(D.e).map(r=>JSON.stringify([r.gegnerplan,r.plaene])));
+ for(const g of NOT.gruppen){assert.ok(genutzt.has(JSON.stringify([g.gegnerplan,g.plaene.slice(0,K.PLAENE_MAX)])),'Gruppe ungenutzt: '+g.id);
   for(const t of [g.gegnerplan,...g.plaene.map(p=>p.t)])assert.equal(t.replace(/\.\.\./g,'').split(/[.!?](\s|$)/).filter(s=>s&&s.trim()).length,1,'mehr als ein Satz: '+t);
   for(const p of g.plaene)if(p.l)assert.ok(lek.includes(`id:"${p.l}"`),'Lektion fehlt: '+p.l)}});
 
@@ -72,3 +73,17 @@ test('Lücke …Db6 (LB.4): jeder lu-Eintrag mit Tiefe 20 geprüft, eigener Zug 
   assert.ok(w.t>=K.TIEFE_LUECKE,'zu flach: '+pf);const bz=new Chess(P.get(r.id).fen).move(BW.K[r.id].e.m).san;
   const cz=(w.l.find(x=>x[0]==r.zug)||(r.zug==bz?w.z:null))?.[1];assert.ok(cz!=null&&w.l[0][1]-cz<=K.MAX_VERLUST,'Zug zu schwach: '+pf+' '+r.zug)}
  assert.ok(n>=9,'zu wenige Lücken: '+n)});
+
+// Ein Plan-Satz empfiehlt einen Zug, wenn er mit „Mit <Zug>“ beginnt (ohne Bedingung „sobald“) oder einen Schlagzug nennt (vor einem
+// „nicht“, das vor dem Zug warnt). Ist dieser Zug in der Stellung des Eintrags legal, liegt er höchstens MAX_VERLUST hinter dem besten.
+test('Plan-Sätze: genannte eigene Züge sind höchstens MAX_VERLUST schlechter als der beste',()=>{
+ const DE={D:'Q',S:'N',L:'B',T:'R',K:'K'},ZUG='[KDTLS]?[a-h]?[1-8]?x?[a-h][1-8]';let n=0;
+ for(const [k,r] of Object.entries(D.e)){const fen=P.get(r.id).fen,pf=P.get(r.id).pfad.join(' ');
+  for(const p of r.plaene){const vor=p.t.split(/\bnicht\b/)[0],z=[];
+   const m=!/\bsobald\b/.test(p.t)&&p.t.match(new RegExp('^Mit ('+ZUG+')(?![\\w])'));if(m)z.push(m[1]);
+   for(const x of vor.matchAll(new RegExp('(?<![\\w.])('+ZUG+')(?![\\w])','g')))if(x[1].includes('x'))z.push(x[1]);
+   for(const t of new Set(z)){let san=null;try{san=new Chess(fen).move(t.replace(/^[KDTLS]/,c=>DE[c])).san}catch{}if(!san)continue;n++;
+    const w=[W[k].b,W[k]].find(w=>w&&(w.l.some(x=>x[0]==san)||w.z?.[0]==san));
+    assert.ok(w,'Zug ohne Wert: '+pf+' '+t);const cp=(w.l.find(x=>x[0]==san)||w.z)[1];
+    assert.ok(w.l[0][1]-cp<=K.MAX_VERLUST,`Plan-Satz nennt ${t}, ${w.l[0][1]-cp} cp hinter ${w.l[0][0]}: ${pf}`)}}}
+ assert.ok(n>=5,'zu wenige geprüfte Züge: '+n)});
