@@ -420,8 +420,7 @@ test('BE.10: Pflichtfall: Text nennt Tf5+, die gleich guten Züge und keinen Bau
  assert.ok(!txt.some(t=>/Bauern? gewinnt|gewinnt einen Bauern|Darauf kommt|Tf4 gewinnt/.test(t)),'der alte gain()-Satz entfällt');
  assert.deepEqual(knoepfe,[['Mehr','Weiter']]);assert.deepEqual(brett,[],'ohne „Mehr“ bleibt das Brett, wie es ist');
  ({txt,knoepfe,brett}=await rzLauf(RICHTIG.pflicht,{antworten:['m']}));
- // WL.10: jenseits von 9,9 Bauern darf die Differenz ein Wort statt der Zahl sein
- const v=['Ld3+ liegt nahe, kostet aber 1,9 Bauern.','Tc5+ liegt nahe, kostet aber 2,8 Bauern.',/^Tf6 liegt nahe, (kostet aber 11,0 Bauern|\D+)\. Diesen Zug hast du hier früher gespielt\.$/],i=v.map(s=>s.test?txt.findIndex(t=>s.test(t)):txt.indexOf(s));
+ const v=['Ld3+ liegt nahe, kostet aber 1,9 Bauern.','Tc5+ liegt nahe, kostet aber 2,8 Bauern.','Tf6 liegt nahe, verliert aber entscheidend. Diesen Zug hast du hier früher gespielt.'],i=v.map(s=>txt.indexOf(s));
  assert.ok(i.every((x,j)=>x>2&&(!j||x>i[j-1])),txt.join(' | '));
  assert.ok(txt.includes('Lxf1 schlägt den Turm auf f1.'),txt.join(' | '));
  assert.equal(txt[txt.indexOf('Deshalb wäre Ld3+ ein Fehler.')-1],'Schwarz gewinnt einen Läufer.');assert.ok(txt.includes('Deshalb wäre Tc5+ ein Fehler.'));
