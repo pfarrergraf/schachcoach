@@ -367,7 +367,7 @@ Jede Stellung gehört zu einer von drei Klassen. Sie sind gleich groß, damit �
 | Klasse | Bedingung (Stockfish, Tiefe 20, benannte Konstanten) |
 |---|---|
 | `drohung` | Der Freizug kostet mindestens 200 cp. Der beste Zug ist mindestens 150 cp besser als der drittbeste. Bei bestem Spiel steht es zwischen −150 und +150. |
-| `chance` | Der Freizug kostet weniger als 80 cp. Der beste Zug ist mindestens 200 cp besser als der zweitbeste und ist Schach, Schlagzug oder Drohung. |
+| `chance` | Der beste Zug ist mindestens 200 cp besser als der zweitbeste und ist Schach, Schlagzug oder Drohung. Es droht nichts: Passen ist weniger als 80 cp schlechter als der zweitbeste Zug (gegen den besten gemessen zählte die verpasste Chance selbst als Drohung). Der zweitbeste Zug steht über −150. |
 | `ruhig` | Der Freizug kostet weniger als 80 cp. Die drei besten Züge liegen innerhalb von 50 cp. Es steht zwischen −150 und +150. |
 
 Jede Stellung hat einen bekannten letzten Zug des Gegners, sonst gibt es Schritt 1 nicht. Die Klassen sind nach
