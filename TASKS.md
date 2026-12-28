@@ -297,7 +297,7 @@ PLAN.md, Abschnitt 13.3.
 ## GL – Gegenlesen von Blickschule und Begleiter (startet nach BS und LB)
 
 **Ziel:** Ein zweites Modell prüft Schach und Sprache, bevor etwas in die App kommt.
-**Grenzen:** die Dateien von BS und LB, dazu `lanes/status/`, `handoff/` und Häkchen hier. Befunde in den Notizen und
+**Grenzen:** die Dateien von BS, LB und WA, dazu `lanes/status/`, `handoff/` und Häkchen hier. Befunde in den Notizen und
 Bausteinen beheben und die Daten mit den Werkzeugen neu erzeugen, nie von Hand in den erzeugten Dateien.
 **Fertig heißt:** `npm test` und `npm run check` grün; Befundliste im Statusbericht, jeder Befund behoben oder
 begründet stehen gelassen.
@@ -305,12 +305,13 @@ begründet stehen gelassen.
 - [ ] GL.1 Blickschule: jede Folge nachspielen, jeden Satz gegen die Stellung halten, 20 Stellungen je Klasse mit eigener Rechnung nachprüfen
 - [ ] GL.2 Begleiter: jeden Eintrag des Piloten prüfen, vor allem `gegnerplan` und `plaene`; 20 Drohungen mit eigener Rechnung
 - [ ] GL.3 Sprache: du-Form, ein Gedanke je Satz, verständlich bei 1400, deutsche Notation in der Anzeige
+- [ ] GL.4 Warum-Einträge des Piloten (`warum.json`, Abschnitt WA, PLAN.md Abschnitt 14): jeden Eintrag gegen die Stellung halten, 20 Folgen aus `nicht` mit eigener Rechnung; zuletzt bearbeiten, wenn WA.4 abgehakt ist, sonst den Stand auf `main` prüfen und das im Status vermerken
 
 ## BE – Einbau von Blickschule und Begleiter (startet nach TE und GL)
 
 **Ziel:** Blickschule und Begleiter laufen in der App: eigene Seite und Schritt in „Heute“, eigene Fehler durch die
 geführte Routine, Begleiter im Sparring und in der Partie gegen den Coach, Nachbesprechung eigener Londoner Partien.
-**Grenzen:** `app.js`, `lernen.js`, `baum.js`, `saetze.js`, `index.html`, `style.css`, `sw.js`, `tests/`, `docs/`,
+**Grenzen:** `app.js`, `lernen.js`, `baum.js`, `saetze.js`, `index.html`, `style.css`, `sw.js`, `tools/meine.py`, `tests/`, `docs/`,
 `lanes/status/`, `handoff/` und Häkchen hier; der Integrator nimmt diese Dateien vor dem Start aus `shared_files`.
 Schmale Aufrufe, kein Umbau bestehender Abläufe, Oberfläche nach Apple HIG mit vorhandenen Bausteinen, Grafiken als
 SVG. `speak` und `norm` nicht ändern. Kein Nachvertonen, kein Push. Nie eine Datei in `sw.js` eintragen, die es auf
@@ -324,6 +325,7 @@ und alter Export laden verlustfrei. Danach prüft der Integrator im Browser, dan
 - [ ] BE.4 Nachbesprechung eigener Londoner Partien: Abzweig, gespielter Zug, Zug des Repertoires, „Du spielst hier meist …“
 - [ ] BE.5 Feste Sätze in `saetze.js`, neue Dateien in `sw.js`, Liste zum Nachvertonen im Statusbericht
 - [ ] BE.6 Antworten gehen ins Antwortprotokoll und in die Kompetenzen `drohung` und `sicherheit`
+- [ ] BE.7 `tools/meine.py` schreibt den Schlüssel `messung` ins Profil (Format und Grenzen: `docs/kompetenz.md`, Punkt 13; Wunsch der Spur TE). Test nur mit erfundenen Partien, keine echten Daten, kein Lauf gegen Lichess
 
 ## WA – Warum dieser Zug, warum nicht die anderen (Eigentümer 28.12., Pilot)
 

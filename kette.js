@@ -181,6 +181,7 @@ async function zugSpielen(ctx,s,x,block=false){const {B,say,ask,acts,input,choos
  bar?.(x.ply/endePly(a,s.ziel));acts([['Tipp',()=>{ctx.hint?.(x.lan.slice(0,2))}]]);
  const {m}=await input(side);alive();const r=s.antworte(m.san);if(r.ok)return;
  acts([]);const c=new Chess(x.fen),mm=c.move(r.soll);B.set(c.fen(),{side,last:mm});say(`Gesucht war ${de(r.soll)} (Zug ${r.n}).`,'trap',`Gesucht war: ${de(r.soll)}.`);
+ {const e=ctx.erklaere?.(x.fen,r.soll);if(e?.t)say(`${de(r.soll)}. ${e.t}`)}   // Warum dieser Zug (TE.8); bei richtigen Zügen bleibt die Kette ohne Text im Fluss
  const v=await choose([[r.von==1?'Von Zug 1 wiederholen':`Ab Zug ${r.von} wiederholen`,1,1],...(block?[['Block noch einmal zeigen',2]]:[])]);alive();
  if(v==2){s.zeigen();return}
  s.ab(r.von);B.set(a.fen[s.pos],{side});ask(`Noch einmal ab Zug ${r.von}.`)}

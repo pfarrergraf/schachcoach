@@ -431,7 +431,7 @@ const inRep=g=>S.rep?!!S.rep[g]:REP.includes(g);
 const gname=g=>g.replace(/ \((Weiß|Schwarz)\)$/,'');
 function setRep(g,v){S.rep??=Object.fromEntries([...new Set(LESSONS.map(l=>l.group))].map(x=>[x,REP.includes(x)]));S.rep[g]=v;save()}
 // ---------- Kofferpacken (kette.js): Eröffnungslinien in wachsenden Blöcken lernen
-const ctxK=()=>({B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere,idx:IDX,save,hint:sq=>B.hint(sq)});
+const ctxK=()=>({B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,idx:IDX,save,hint:sq=>B.hint(sq)});
 const SZ=g=>/^Sizilianisch: (Beschleunigter Drache|gegen Nebenvarianten)/.test(g);   // Sizilianisch im Kofferpacken = Beschleunigter Drache + Nebenvarianten
 const KS=g=>IDX?IDX.daten.systeme.filter(s=>SZ(g)?SZ(s.gruppe):s.gruppe==g).map(s=>s.id):[];
 function kk(g){const ids=KS(g);if(!ids.length)return'';const st=ids.map(i=>Kt.systemStand(LZ,IDX,i)),h=Kt.status(LZ,IDX,IDX.sys.get(ids[0]).linien[0].id),n=st.reduce((a,x)=>a+x.linien.length,0),ok=st.reduce((a,x)=>a+x.gesichert,0),f=st.reduce((a,x)=>a+x.faellig,0);
@@ -483,7 +483,7 @@ const BM={},FB={w:'weiss',b:'schwarz'},repDaten=()=>need('repertoire','repertoir
 // Lücken (London gegen frühes …Db6) sind standardmäßig im Sparring: genau diese Linien will Benjamin lernen; der Schalter bleibt
 const bOpt=()=>({mehr:false,zweig:'haupt',luecken:true,...(S.baum||{})});
 async function baumHol(farbe){await lernen();const d=await repDaten();if(!d)return null;if(!BM[farbe]){BM[farbe]=Bm.baum(d,farbe);Bm.registriere(K,BM[farbe])}return BM[farbe]}
-const ctxB=()=>({B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere,save,hint:sq=>B.hint(sq)});
+const ctxB=()=>({B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,save,hint:sq=>B.hint(sq)});
 function bmKnopf(side){const f=FB[side],st=LZ?Bm.baumStatus(LZ,f):null;
  return`<button class="les kk" data-bm="${f}"><span class="tx"><b>Mein Repertoire</b><small>${!st||st.neu?'Alle Antworten als Baum: Abweichungen, Fallen, Übergänge. Dazu Sparring.':`Letztes Sparring vor ${st.tage} ${st.tage==1?'Tag':'Tagen'}${st.quote!=null?`, ${Math.round(st.quote*100)} % richtig`:''}`}</small></span></button>`}
 function baumStart(farbe){start('Mein Repertoire',async()=>{const T=await baumHol(farbe);alive();if(!T){say('Der Repertoire-Baum ist nicht geladen.');await choose([['Zurück',1,1]]);alive();return tab('lessons')}
@@ -510,7 +510,7 @@ const train=(mins,weiter)=>start('Training',async()=>{await lernen();alive();let
 const NOTE=['','Nochmal','Schwer','Gut','Leicht'];
 function wann(a){if(!a?.faellig)return'';const d=a.faellig-Ln.tag();return d>1e6?'Erledigt.':d<=1?'Morgen wieder.':`Wieder in ${d} Tagen.`}
 // Warum und Plan zu einem Repertoirezug (TE.8) für Kofferpacken und Sparring: null, wenn keine Lektion den Zug führt.
-const erklaere=(fen,san)=>{const k=K?.karten.get(Ln.zugId(fen,san));return k?Ln.erklaerung(k,LESSONS):null};
+const erklaereZug=(fen,san)=>{const k=K?.karten.get(Ln.zugId(fen,san));return k?Ln.erklaerung(k,LESSONS):null};
 // Zugkarte: Stellung, Ziel, Zug eingeben. Die Note ergibt sich aus Richtigkeit und Zeit (Ln.antwort).
 async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
  if(v){B.set(v.fen,{side});const c=new Chess(v.fen);for(const z of v.zuege){await pause(450);last=c.move(z);B.set(c.fen(),{last});tick()}}else B.set(k.fen,{side});

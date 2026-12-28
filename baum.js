@@ -232,8 +232,8 @@ export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts
    acts([['Tipp',()=>{ctx.hint?.(x.lan.slice(0,2))}]]);
    const {m}=await input(side);alive();Br.can=null;const r=s.antworte(m.san);acts([]);
    if(!r.ok){const c=new Chess(x.fen),mm=c.move(r.soll);Br.set(c.fen(),{side,last:mm});
-    say(r.gut?`Gut, aber in deinem Repertoire spielst du ${de(r.soll)}.`:`Gesucht war ${de(r.soll)} (Zug ${x.n}).`,'trap',null);await choose([['Merken',1,1]]);alive()}
-   else{say('Richtig.','good',null);await pause(260)}
+    say(r.gut?`Gut, aber in deinem Repertoire spielst du ${de(r.soll)}.`:`Gesucht war ${de(r.soll)} (Zug ${x.n}).`,'trap',null);const e=ctx.erklaere?.(x.fen,r.soll);if(e?.t)say(`${de(r.soll)}. ${e.t}`);await choose([['Merken',1,1]]);alive()}
+   else{const e=ctx.erklaere?.(x.fen,m.san);say(e?.t?`${de(m.san)}. ${e.t}`:'Richtig.','good',e?.t?undefined:null);await pause(e?.t?900:260)}
    if(r.hinweise.length)await zeigeHinweise(r.hinweise);
    Br.set(s.fen,{side,last:s.last});continue}}
  acts([]);ask('');bar?.(null);
