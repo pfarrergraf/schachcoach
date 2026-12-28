@@ -74,7 +74,11 @@ Zugkarte nach ihrer Lektion misst also das Behalten und zählt nicht.
   zweiten eigenen Zug `dauer`. Neu aus der Diagnose: `ur` (Hypothese), `us` (Selbstauskunft).
 - Partie (Speicher `g`): `id, at, sp, v, mv, me, win, st, t0, inc, ck`. Gelesen werden zusätzlich, sobald vorhanden:
   `zn` (Zahl eigener Züge, TE.2, hat Vorrang vor `mv`), `ungenau` (genähert, TE.2), `mx` (höchster Vorteil in cp, für
-  `verspielt`).
+  `verspielt`), `fa` (gefundene Fehler je Art, `{<art>: n}` ohne `gut`, TE.2), `n` (Zahl gefundener Fehler; fehlt, solange
+  die Partie nicht ausgewertet ist). `pruefe()` liefert `zn` und `fa`, `eine()` speichert sie. Ältere ausgewertete
+  Partien (`n` gesetzt, kein `zn`) nähert `zaehlung()` beim Lesen: `zn` aus `mv` und `me`, `fa` aus dem Fehlervorrat,
+  dazu `ungenau:true`; der Vorrat speichert jede Stellung nur einmal. `alle()` liefert `v, n, mx, zn, fa, ungenau`.
+  Unausgewertete Partien (ohne `n`) gehören nicht in `partie()`, sonst zählen ihre Züge ohne Fehler.
 
 ### Planschritt (Ergebnis von `empfehlung`, KM.5)
 

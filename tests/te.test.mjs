@@ -58,3 +58,28 @@ test('TE.1: Minuten je Kompetenz aus dem Protokoll, Lektionen zählen zur Eröff
 test('TE.1: Kartenbildschirme melden Fehlversuche, kompetenz.js ist offline verfügbar',()=>{const app=datei('app.js'),sw=datei('sw.js');
  for(const r of ['fehl:bad','fehl:wrong','fehl:falsch','fehl:fz'])assert.ok(app.includes(r),r);
  assert.ok(sw.includes("'kompetenz.js'"));assert.match(datei('lernen.js'),/from '\.\/kompetenz\.js'/)});
+
+// TE.2: Partie-Zählung. Neue Auswertung speichert zn und fa, alte Partien werden beim Lesen genähert.
+import {pruefe,zaehlung,artenJePartie} from '../partien.js';import {Chess} from '../chess.js';import {partie,eigeneZuege} from '../kompetenz.js';
+const MV='e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2 Rf1 Qxe4+ Be2 Nf3#';
+test('TE.2: neu ausgewertete Partie liefert eigene Züge und Fehler je Art',async()=>{const c=new Chess();for(const s of MV.split(' '))c.move(s);
+ const nach=c.history({verbose:true})[6].after,rate=async fen=>({cp:fen==nach?400:0,pv:[]});
+ const r=await pruefe({id:'neu',at:1,sp:'blitz',me:'w',win:'b',mv:MV},rate);
+ assert.equal(r.zn,7);assert.equal(r.zn,eigeneZuege({mv:MV,me:'w'}));assert.equal(r.n,1,'Nxe5 als Fehler gefunden');
+ assert.deepEqual(r.fa,{[r.e.find(x=>x.art!='gut').art]:1});assert.equal(Object.values(r.fa).reduce((a,b)=>a+b,0),r.n);
+ const s=await pruefe({id:'s',at:1,sp:'blitz',me:'b',win:'b',mv:MV},async()=>({cp:0,pv:[]}));assert.equal(s.zn,7);assert.deepEqual(s.fa,{})});
+
+test('TE.2: alte Partie aus dem Vorrat genähert und ungenau, neue genau, unausgewertete ohne Zählung',()=>{
+ const E=[{id:'alt',art:'einsteller'},{id:'alt',art:'einsteller'},{id:'alt',art:'taktik'},{id:'alt',art:'gut'},{id:'neu',art:'einsteller'}],fa=artenJePartie(E);
+ assert.deepEqual(fa.alt,{einsteller:2,taktik:1});
+ const alt={id:'alt',sp:'rapid',v:'standard',me:'b',win:'w',mv:MV,n:4,mx:350},neu={id:'neu',sp:'blitz',v:'standard',me:'w',win:'b',mv:MV,n:1,mx:0,zn:7,fa:{einsteller:1}},offen={id:'o',sp:'blitz',v:'standard',me:'w',mv:MV,todo:5};
+ assert.deepEqual(zaehlung(alt,fa.alt),{zn:7,fa:{einsteller:2,taktik:1},ungenau:true});
+ assert.deepEqual(zaehlung({...alt,id:'leer'},fa.leer),{zn:7,fa:{},ungenau:true},'ausgewertet ohne Fehler im Vorrat');
+ assert.deepEqual(zaehlung(neu,fa.neu),{zn:7,fa:{einsteller:1}},'gespeicherte Zählung hat Vorrang vor dem Vorrat');
+ assert.deepEqual(zaehlung(offen,{}),{},'noch nicht ausgewertet: nichts genähert');
+ const P=partie([{...alt,...zaehlung(alt,fa.alt)},{...neu,...zaehlung(neu,fa.neu)}],[]);
+ assert.equal(P.sicherheit.klassen.rapid.ungenau,true);assert.equal(P.sicherheit.klassen.blitz.ungenau,false);assert.equal(P.sicherheit.klassen.rapid.zuege,7);
+ assert.deepEqual(P.verwerten.klassen.rapid.verspielt,{k:1,n:1},'mx aus alle() speist verspielt')});
+
+test('TE.2: eine() speichert zn und fa, alle() liefert zn, mx, n, v und ungenau',()=>{const p=datei('partien.js');
+ assert.match(p,/x\.zn=r\.zn;x\.fa=r\.fa/);const a=p.slice(p.indexOf('export const alle'));for(const k of['v:g.v','n:g.n','mx:g.mx','zaehlung(g,fa[g.id])'])assert.ok(a.includes(k),k)});

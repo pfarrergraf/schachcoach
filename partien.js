@@ -1,6 +1,6 @@
 // Eigene Lichess-Partien: vollständiger Import, Abgleich bei jedem Start, Auswertung im Hintergrund.
 // Liegt in IndexedDB (nicht im Trainingsstand), weil es viele tausend Partien sein können.
-import * as Li from './lichess.js';import {Chess} from './chess.js';import {analyse,quietFor,motor} from './engine.js';import{art,phase,lage,freizug} from'./muster.js';
+import * as Li from './lichess.js';import {Chess} from './chess.js';import {analyse,quietFor,motor} from './engine.js';import{art,phase,lage,freizug} from'./muster.js';import{eigeneZuege} from'./kompetenz.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const fin=t=>new Promise((ok,no)=>{t.oncomplete=ok;t.onabort=t.onerror=()=>no(t.error||Error('Der Speicher des Geräts ist voll.'))});
 let dbp;const db=()=>dbp??=new Promise((ok,no)=>{const r=indexedDB.open('sc-partien',2);
@@ -58,13 +58,15 @@ export async function pruefe(g,rate=rateNeben){const c=new Chess();for(const s o
     if(bad(a,b)){const f=freizug(m.before),F=f?await rate(f,3e4):null,ck=g.ck,x={fen:m.before,san:m.san,id:g.id,at:g.at,sp:g.sp,vor:a,nach:-b,art:art(m.before,m.san,A,R,F),ph:phase(m.before),lg:lage(a),zug:own+1,rk:rang(g)};if(ck?.[own]!=null){x.rest=ck[own];if(own)x.dauer=Math.max(0,ck[own-1]-ck[own]+(g.inc||0))}o.push(x)}}
    // ein guter eigener Zug je Partie, der riskant aussieht: für „Sicher oder Fehler?“
    else if(!gut&&i>14&&Math.abs(prev)<=200&&prev+cp<=20&&(m.captured||new Chess(m.after).isAttacked(m.to,he))){const A=await rate(m.before,12e4),R=await rate(m.after,12e4);if(A.cp+R.cp<=30)gut={fen:m.before,san:m.san,id:g.id,at:g.at,sp:g.sp,art:'gut',rk:rang(g)}}}prev=cp}
- return{e:gut?[...o,gut]:o,n:o.length,mx,vf:g.win==g.me?null:vf}}
+ // zn: eigene Züge, fa: gefundene Fehler je Art (TE.2)
+ const fa={};for(const x of o)fa[x.art]=(fa[x.art]|0)+1;
+ return{e:gut?[...o,gut]:o,n:o.length,mx,vf:g.win==g.me?null:vf,zn:k,fa}}
 // Nächste offene Partie, die nicht schon ein anderer Stockfish rechnet
 const dran=new Set();
 async function naechste(){const d=await db();return new Promise((ok,no)=>{const q=d.transaction('g').objectStore('g').index('todo').openCursor(null,'prev');q.onerror=()=>no(q.error);q.onsuccess=()=>{const c=q.result;if(!c)return ok(null);if(dran.has(c.value.id))return c.continue();dran.add(c.value.id);ok(c.value)}})}
 async function eine(rate,onfound){const g=await naechste();if(!g)return false;try{let r={e:[],n:0,mx:0,vf:null};
   try{r=await pruefe(g,rate)}catch(e){if(/Stockfish|Angehalten/.test(e?.message))throw e}
-  const t=(await db()).transaction(['g','e','m'],'readwrite'),G=t.objectStore('g'),q=G.get(g.id),E=t.objectStore('e'),M=t.objectStore('m');q.onsuccess=()=>{const x=q.result;if(!x)return;delete x.todo;delete x.ev;x.n=r.n;x.mx=r.mx;if(r.vf)x.vf=r.vf;G.put(x)};
+  const t=(await db()).transaction(['g','e','m'],'readwrite'),G=t.objectStore('g'),q=G.get(g.id),E=t.objectStore('e'),M=t.objectStore('m');q.onsuccess=()=>{const x=q.result;if(!x)return;delete x.todo;delete x.ev;x.n=r.n;x.mx=r.mx;if(r.vf)x.vf=r.vf;if(r.zn!=null){x.zn=r.zn;x.fa=r.fa}G.put(x)};
   r.e.forEach(x=>{const y=E.getKey(x.fen);y.onsuccess=()=>{if(y.result===undefined)E.put(x)}});const f=M.get('found');f.onsuccess=()=>M.put((f.result||0)+r.n,'found');await fin(t);await count();await onfound(Date.now()-g.at<7*864e5?r.n:0);return true}finally{dran.delete(g.id)}}
 export async function work(onfound=()=>{}){if(state.working)return;state.working=true;try{while(!state.schnell&&await eine(undefined,onfound));}catch(e){console.warn(e)}finally{state.working=false;tell()}}
 // Schnellmodus: mehrere Stockfish rechnen gleichzeitig, solange weiter() wahr ist
@@ -77,6 +79,11 @@ export const fehler=()=>'indexedDB'in window?read('e','rk',[3e3,3e3],x=>x):Promi
 // hb: mit halber Zeit begonnen (Berserk)
 const kopf=({id,at,sp,n,me,win,op,mx,st,vf,el,ge,v,inc,t0,ck})=>({id,at,sp,n,me,win,op,mx,st,vf,el,ge,v,inc,t0,hb:!!(t0>=60&&ck?.[0]<=t0*.55)});
 export const koepfe=()=>'indexedDB'in window?read('g','at',[4e3,4e3],kopf):Promise.resolve([]);
+// Zählung einer Partie (TE.2): neu ausgewertete tragen zn und fa. Ältere ausgewertete (n gesetzt, kein zn) werden genähert:
+// zn aus mv und me, fa aus dem Fehlervorrat. Der Vorrat speichert jede Stellung nur einmal, darum ungenau. Unausgewertete bleiben ohne.
+export const artenJePartie=E=>{const o={};for(const e of E)if(e?.id&&e.art!='gut'){const f=o[e.id]??={};f[e.art]=(f[e.art]|0)+1}return o};
+export function zaehlung(g,fa){if(g.zn!=null)return{zn:g.zn,fa:g.fa||{}};if(g.n==null)return{};return{zn:eigeneZuege(g),fa:fa||{},ungenau:true}}
 // Rohe Partien für den Export: bis zu 4000 langsame und 1500 Bulletpartien, neueste zuerst
-export const alle=()=>{let l=0,b=0;return read('g','at',[5500,4e4],g=>g.v!='standard'||!g.me||(schnell(g)?++b>1500:++l>4e3)?null:{id:g.id,at:g.at,sp:g.sp,me:g.me,win:g.win,st:g.st,op:g.op,mv:g.mv,ck:g.ck,inc:g.inc,t0:g.t0,el:g.el,ge:g.ge})};
+export const alle=async()=>{const fa=artenJePartie(await rq((await db()).transaction('e').objectStore('e').getAll()));let l=0,b=0;
+ return read('g','at',[5500,4e4],g=>g.v!='standard'||!g.me||(schnell(g)?++b>1500:++l>4e3)?null:{id:g.id,at:g.at,sp:g.sp,v:g.v,me:g.me,win:g.win,st:g.st,op:g.op,mv:g.mv,ck:g.ck,inc:g.inc,t0:g.t0,el:g.el,ge:g.ge,n:g.n,mx:g.mx,...zaehlung(g,fa[g.id])})};
 export const langsame=n=>read('g','at',[n,15e3],g=>schnell(g)||g.v!='standard'?null:g);
