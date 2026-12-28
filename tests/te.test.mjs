@@ -148,7 +148,7 @@ test('TE.5: Einbau in Heute, tue(), Export und Import, Offline',()=>{const a=dat
  assert.match(a,/async function tue\(\[a,k,f\]\)/);assert.match(a,/a=='kur'&&f=='C'\)return judge\(\)/);assert.match(a,/if\(a=='regel'\)/);
  assert.match(a,/a=='kur'&&f=='E'\)\{[^\n]*return game\(\{side:x\.fen\.split\(' '\)\[1\],fen:x\.fen\}\)/,'Ernstfall ohne play(): play springt zur Startseite und bräche die Einheit ab');
  assert.match(a,/\.\.\.\(km\?\{kz:km\}:\{\}\)/,'Export enthält sc-kompetenz');
- assert.match(a,/const kz=o\.kz;if\(kz!=null&&kmLade\(kz\)!==kz\)throw 0;delete o\.lz;delete o\.kz;if\(kz\)kspeichern\(kz\);/,'Import prüft kz, alter Export ohne kz lässt sc-kompetenz stehen');
+ assert.match(a,/const kz=o\.kz[^;]*;if\(kz!=null&&kmLade\(kz\)!==kz(\|\|[^)]*\))?\)throw 0;delete o\.lz;delete o\.kz;(delete o\.us;)?if\(kz\)kspeichern\(kz\);/,'Import prüft kz, alter Export ohne kz lässt sc-kompetenz stehen');
  assert.match(sw,/'transfer\.js'/)});
 
 // ---------- TE.6: Messung auf „Fortschritt“
@@ -200,7 +200,7 @@ test('TE.6: Kurverlauf als SVG mit Ausgangswert, dünne Wochen hohl, Tabelle je 
 test('TE.6: Einbau auf Fortschritt, Offline',()=>{const a=datei('app.js'),sw=datei('sw.js');
  assert.match(a,/const kpd=\(\)=>KPD\.d&&mitProfil\(KPD\.d,Pr\.profil\(\)\);/,'Profil vom PC hat Vorrang, auch für Heute');
  assert.match(a,/\+kurVerlaufHtml\(kurVerlauf\(kmod\(\),d,\{minuten:\(von,bis\)=>LZ\?Ln\.minutenJeKompetenz\(LZ,\{von,bis\}\):\{\}\}\)\)/);
- assert.match(sw,/const C='sc-33'/)});
+ assert.match(sw,/const C='sc-34'/)});
 
 test('TE.6: Profil vom PC hat Vorrang je Partie, jüngere Browser-Partien kommen dazu',()=>{const {mitProfil}=M6;
  const browser={partien:[{id:'a',sp:'blitz',at:1,n:9,zn:30},{id:'neu',sp:'blitz',at:T6-DAY,n:1,zn:40}],fehler:[{id:'a',art:'einsteller'},{id:'neu',art:'drohung'}]};
@@ -286,3 +286,33 @@ test('TE.7: Dateiliste ohne pruef.json und kontrast.json, Startgröße wächst u
  const b=f=>fs.statSync(new URL(f,root)).size;
  const mehr=Object.entries(GRUND).reduce((s,[f,g])=>s+b(f)-g,0)+['kompetenz.js','transfer.js','diagnose.js'].reduce((s,f)=>s+b(f),0);
  assert.ok(mehr<=60e3,`Startgröße +${mehr} Byte`)});
+
+// te-q2: Selbstauskunft us in Export und Import. Kleiner IndexedDB-Ersatz (nur was partien.js dafür braucht), je Gerät ein eigener.
+function geraet(){const S={},neu=(n,o={})=>S[n]={kp:o.keyPath,m:new Map,createIndex(){}};
+ const tx=()=>{let offen=0;const t={oncomplete:null,objectStore:n=>{const s=S[n],rq=f=>{const r={};offen++;setTimeout(()=>{r.result=f();r.onsuccess?.();offen--;setTimeout(()=>{if(!offen)t.oncomplete?.()})});return r};
+  return{get:k=>rq(()=>structuredClone(s.m.get(k))),getKey:k=>rq(()=>s.m.has(k)?k:undefined),getAll:()=>rq(()=>[...s.m.values()].map(v=>structuredClone(v))),put:(v,k)=>rq(()=>{s.m.set(s.kp?v[s.kp]:k,structuredClone(v))})}}};return t};
+ const d={transaction:tx,createObjectStore:neu};
+ return{S,indexedDB:{open(){const r={};setTimeout(()=>{r.result=d;r.transaction=tx();r.onupgradeneeded?.({oldVersion:0});r.onsuccess?.()});return r}}}}
+const F1='8/8/8/8/8/8/8/K1k5 w - - 0 1',F2='8/8/8/8/8/8/8/K2k4 w - - 0 1',F3='8/8/8/8/8/8/8/K3k3 w - - 0 1';
+const {auskunftGilt}=await import('../diagnose.js');
+test('te-q2: neuer Export bringt us auf das zweite Gerät, auch für Fehler, die dort erst später ausgewertet werden',async()=>{
+ const A=geraet();globalThis.indexedDB=A.indexedDB;const PA=await import('../partien.js?geraetA');await PA.auskunft();
+ A.S.e.m.set(F1,{fen:F1,id:'p1',art:'einsteller',us:'zeitnot'});A.S.e.m.set(F2,{fen:F2,id:'p1',art:'drohung'});
+ const us=(await PA.auskunft());assert.deepEqual(us,{[F1]:'zeitnot'},'nur Einträge mit Selbstauskunft');
+ const code=JSON.parse(JSON.stringify({r:1400,hist:[],us}));assert.ok(auskunftGilt(code.us));
+ const B=geraet();globalThis.indexedDB=B.indexedDB;const PB=await import('../partien.js?geraetB');await PB.auskunft();
+ B.S.e.m.set(F2,{fen:F2,id:'p1',art:'drohung'});await PB.setzeAuskunft({...code.us,[F2]:'vorschnell'});
+ assert.equal(B.S.e.m.get(F2).us,'vorschnell','vorhandener Eintrag bekommt us');assert.equal(B.S.e.m.has(F1),false);
+ assert.deepEqual(await PB.auskunft(),{[F1]:'zeitnot',[F2]:'vorschnell'},'noch nicht ausgewertet: us wartet und geht beim nächsten Export mit');
+ const neu=PB.mitUs({fen:F1,id:'p1',art:'einsteller'},B.S.m.m.get('us'));assert.equal(neu.us,'zeitnot','eine() legt den Eintrag mit us an');
+ assert.equal('us' in PB.mitUs({fen:F3,art:'chance'},B.S.m.m.get('us')),false);assert.equal('us' in PB.mitUs({fen:F3},undefined),false);
+ assert.deepEqual(PB.usAus([{fen:F1,us:'gier'},{fen:F3}],{[F1]:'zeitnot',[F2]:'vorschnell'}),{[F1]:'gier',[F2]:'vorschnell'},'Eintrag schlägt Warteliste');
+ delete globalThis.indexedDB});
+test('te-q2: alter Export ohne us lädt weiter, falsche Kennungen machen den Code ungültig, Einbau in app.js und eine()',()=>{
+ for(const o of [undefined,null,{},{[F1]:'nicht_gesehen'}])assert.ok(auskunftGilt(o),JSON.stringify(o));
+ for(const o of [[],'zeitnot',3,{[F1]:'erfunden'},{[F1]:null},{[F1]:'unbekannt'}])assert.ok(!auskunftGilt(o),JSON.stringify(o));
+ const a=datei('app.js'),p=datei('partien.js');
+ assert.match(a,/on\('#exp',async\(\)=>\{[^\n]*us=await Pa\.auskunft\(\)\.catch\(\(\)=>\(\{\}\)\)[^\n]*\.\.\.\(km\?\{kz:km\}:\{\}\),us\}/,'Export trägt us');
+ assert.match(a,/us=o\.us;if\([^\n]*!auskunftGilt\(us\)\)throw 0;[^\n]*delete o\.us;/,'Import prüft us und nimmt es aus S heraus');
+ assert.match(a,/save\(\);if\(us\)\{for\(const e of X\.F\)if\(us\[e\.fen\]\)e\.us=us\[e\.fen\];KPD\.t=0;Pa\.setzeAuskunft\(us\)/,'ohne us bleibt alles, wie es war');
+ assert.match(p,/const u=M\.get\('us'\);r\.e\.forEach\([^\n]*E\.put\(mitUs\(x,u\.result\)\)/,'neu ausgewertete Fehler übernehmen wartende us')});

@@ -146,6 +146,9 @@ Aktion je Form (`AKTION`): A `fehler`, B `antwort`, C `urteil`, D `kontrast`, E 
   lautet `ur` `unbekannt`, auch wenn eine spätere Regel passt. Sonst lieferte weniger Wissen eine andere bestimmte
   Ursache. Die passenden Regeln stehen trotzdem unter `hypothesen`.
 - Selbstauskunft `us` überstimmt die Hypothese. „Weiß nicht“ speichert nichts und löscht eine frühere Antwort.
+- `us` geht mit Export und Import (`us: {fen: id}` im Code; `auskunft`, `setzeAuskunft` in `partien.js`). Fehlt auf dem
+  zweiten Gerät der Eintrag noch, wartet `us` im Speicher `m` unter `us`, bis `eine()` ihn anlegt (`mitUs`). Ein Code
+  ohne `us` ändert nichts; eine Kennung außerhalb der Liste macht den Code ungültig (`auskunftGilt`).
 - `grund`-Texte sind persönlich (Zahlen aus der eigenen Partie): nie vertonen, nicht in `saetze.js`.
 - `falsch_bewertet`, `verwechselt`, `nicht_vorstellbar` kommen nur aus der Selbstauskunft.
 

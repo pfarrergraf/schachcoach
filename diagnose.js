@@ -72,6 +72,7 @@ export function selbst(e,id){const x={...e};delete x.us;if(id==null||id=='unbeka
 
 // Wirksame Ursache: Selbstauskunft, sonst gespeicherte Hypothese, sonst neu abgeleitet (auch, wenn `ur` noch `unbekannt` war).
 const gilt=u=>u&&u!='unbekannt'&&UIDS.includes(u);
+export const auskunftGilt=o=>o==null||o.constructor==Object&&Object.values(o).every(gilt);
 export const ursache=(e,g)=>gilt(e?.us)?e.us:gilt(e?.ur)?e.ur:diagnose(e,g).ur;
 
 // Zählung der Ursachen über Fehler und Partien (dieselben Partien wie der Partiekanal: ohne Bullet, nur Standard).

@@ -67,7 +67,7 @@ async function naechste(){const d=await db();return new Promise((ok,no)=>{const 
 async function eine(rate,onfound){const g=await naechste();if(!g)return false;try{let r={e:[],n:0,mx:0,vf:null};
   try{r=await pruefe(g,rate)}catch(e){if(/Stockfish|Angehalten/.test(e?.message))throw e}
   const t=(await db()).transaction(['g','e','m'],'readwrite'),G=t.objectStore('g'),q=G.get(g.id),E=t.objectStore('e'),M=t.objectStore('m');q.onsuccess=()=>{const x=q.result;if(!x)return;delete x.todo;delete x.ev;x.n=r.n;x.mx=r.mx;if(r.vf)x.vf=r.vf;if(r.zn!=null){x.zn=r.zn;x.fa=r.fa}G.put(x)};
-  r.e.forEach(x=>{const y=E.getKey(x.fen);y.onsuccess=()=>{if(y.result===undefined)E.put(x)}});const f=M.get('found');f.onsuccess=()=>M.put((f.result||0)+r.n,'found');await fin(t);await count();await onfound(Date.now()-g.at<7*864e5?r.n:0);return true}finally{dran.delete(g.id)}}
+  const u=M.get('us');r.e.forEach(x=>{const y=E.getKey(x.fen);y.onsuccess=()=>{if(y.result===undefined)E.put(mitUs(x,u.result))}});const f=M.get('found');f.onsuccess=()=>M.put((f.result||0)+r.n,'found');await fin(t);await count();await onfound(Date.now()-g.at<7*864e5?r.n:0);return true}finally{dran.delete(g.id)}}
 export async function work(onfound=()=>{}){if(state.working)return;state.working=true;try{while(!state.schnell&&await eine(undefined,onfound));}catch(e){console.warn(e)}finally{state.working=false;tell()}}
 // Schnellmodus: mehrere Stockfish rechnen gleichzeitig, solange weiter() wahr ist
 export async function schnellwerk(weiter,onfound=()=>{}){if(state.schnell)return;state.schnell=true;const n=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||4)-2)),M=[];
@@ -90,4 +90,9 @@ export const alleFehler=async()=>rq((await db()).transaction('e').objectStore('e
 export const zaehlDaten=async()=>{const fehler=await alleFehler();return{partien:await alle(fehler),fehler}};
 // Fehlereintrag ändern (TE.4, `us`); fehlt er: null.
 export async function aendereFehler(fen,f){const t=(await db()).transaction('e','readwrite'),E=t.objectStore('e'),q=E.get(fen);let y=null;q.onsuccess=()=>{if(q.result){y=f(q.result);E.put(y)}};await fin(t);return y}
+// Selbstauskunft im Export (te-q2): je Stellung us. Fehlt der Eintrag noch, wartet us in m:'us', bis eine() ihn anlegt.
+export const mitUs=(x,w)=>w?.[x.fen]?{...x,us:w[x.fen]}:x,usAus=(E,w)=>{const o={...w};for(const e of E)if(e.us)o[e.fen]=e.us;return o};
+export async function auskunft(){const t=(await db()).transaction(['e','m']);return usAus(...(await Promise.all([rq(t.objectStore('e').getAll()),rq(t.objectStore('m').get('us'))])))}
+export async function setzeAuskunft(us){const t=(await db()).transaction(['e','m'],'readwrite'),E=t.objectStore('e'),M=t.objectStore('m'),q=M.get('us');q.onsuccess=()=>M.put({...q.result,...us},'us');
+ for(const f in us){const g=E.get(f);g.onsuccess=()=>{if(g.result)E.put(mitUs(g.result,us))}}await fin(t)}
 export const langsame=n=>read('g','at',[n,15e3],g=>schnell(g)||g.v!='standard'?null:g);
