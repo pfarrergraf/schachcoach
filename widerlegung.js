@@ -3,9 +3,11 @@
 // Ende das Ergebnis auf dem Brett. Reines Modul: kein DOM, kein Speicher, keine eigene Rechnung. Stockfish kommt als übergebene
 // Funktion `rechne`. Beschreibung: docs/widerlegung.md.
 //
-// rechne(fen) -> [{cp, pv:[zug, ...], depth?}] (auch als Promise), eine Zeile je Kandidat (MultiPV), wie engine.js `analyse`
-//                und tools/engine.mjs: cp aus Sicht der Seite am Zug nach dem ersten Zug der Zeile, Matt = ±(10000-10n).
-//                Züge als UCI oder SAN. Wirft sie, liefert sie nichts oder ist die Zeit um, endet die Folge mit fertig:false.
+// rechne(fen, {alle}) -> [{cp, pv:[zug, ...], depth?}] (auch als Promise), eine Zeile je Kandidat (MultiPV), wie engine.js
+//                `analyse` und tools/engine.mjs: cp aus Sicht der Seite am Zug nach dem ersten Zug der Zeile, Matt = ±(10000-10n).
+//                Züge als UCI oder SAN. alle=true: Stellung des Verteidigers, die Erzwungen-Regeln brauchen eine Zeile für
+//                jeden legalen Zug; alle=false: Stellung des Angreifers, die besten Züge genügen (für „ebenso gut“).
+//                Wirft sie, liefert sie nichts oder ist die Zeit um, endet die Folge mit fertig:false.
 // Angreifer = die Seite, die nach dem falschen Zug am Zug ist; Verteidiger = die Seite, die den falschen Zug gespielt hat.
 import {Chess} from './chess.js';
 import * as Bg from './begleiter.js';
@@ -47,15 +49,17 @@ export function lies(fen,r){const zeilen=Array.isArray(r)?r:r?.lines;if(!zeilen?
   if(!pv.length||typeof l.cp!='number')throw new Error('Zeile ohne Zug oder Wert in '+fen);
   if(z.some(e=>e.uci==pv[0]))continue;z.push({uci:pv[0],san:zug(fen,pv[0]).san,cp:l.cp,pv});if(l.depth!=null)tiefen.push(l.depth)}
  z.sort((a,b)=>b.cp-a.cp);const t=r?.t??(tiefen.length?Math.min(...tiefen):null);return{t,z}}
-async function werte(rechne,fen){let r;try{r=await rechne(fen)}catch{return null}return lies(fen,r)}
+async function werte(rechne,fen,alle){let r;try{r=await rechne(fen,{alle})}catch{return null}return lies(fen,r)}
 
 // ---------- 2. Bausteine: was ein Zug auf dem Brett tut. Reine Geometrie aus der Stellung vor dem Zug (fen) und dem Zug.
 // {t:'matt'}                 setzt matt
 // {t:'schach'}               gibt Schach (ohne Matt)
 // {t:'schlaegt', z}          schlägt die Einheit auf z (en passant: das Feld des geschlagenen Bauern)
 // {t:'umwandlung'}           der Bauer wird umgewandelt (Figur aus dem Zug)
-// {t:'drohtMatt', z}         nach dem Zug wäre z (SAN) Matt, wenn die andere Seite nichts täte (Nullzug); nicht bei Schach
-// {t:'drohtUmwandlung', z}   nach dem Zug wäre die Umwandlung z (SAN) möglich, wenn die andere Seite nichts täte; nicht bei Schach
+// {t:'drohtMatt', z}         nach dem Zug wäre z (SAN) Matt, wenn die andere Seite nichts täte (Nullzug); nicht bei Schach und
+//                            nicht, wenn derselbe Zug (SAN) schon vor dem Zug Matt war
+// {t:'drohtUmwandlung', z}   nach dem Zug wäre die Umwandlung z (SAN) möglich, wenn die andere Seite nichts täte; nicht bei
+//                            Schach und nicht, wenn dieselbe Umwandlung schon vor dem Zug möglich war
 // {t:'fesselt', f, z, h}     der gezogene Läufer, Turm oder die Dame auf f fesselt die Einheit auf z an den König oder eine
 //                            wertvollere Figur auf h (z und h stehen auf einer Linie der Figur, dazwischen nichts)
 // {t:'sperrt', l}            stiller Zug (kein Schach, kein Schlagen, keine Umwandlung): der gezogene Turm oder die Dame steht auf der Linie l (a–h) oder Reihe l (1–8), der gegnerische
@@ -81,8 +85,11 @@ function sperren(x){const s=x.N[x.m.to],o=[];if(!'rq'.includes(s.t)||/[+#]/.test
  if(Math.abs(kx-x0)==1){const F=[-1,0,1].map(d=>feld(x0,ky+d)).filter(Boolean);if(F.every(f=>f!=x.m.to&&an.has(f)))o.push({t:'sperrt',l:x.m.to[0]})}
  if(Math.abs(ky-y0)==1){const F=[-1,0,1].map(d=>feld(kx+d,y0)).filter(Boolean);if(F.every(f=>f!=x.m.to&&an.has(f)))o.push({t:'sperrt',l:x.m.to[1]})}
  return o}
-const drohMatt=x=>/[+#]/.test(x.m.san)?[]:nullZuege(x).filter(g=>g.san.endsWith('#')).map(g=>g.san);
-const drohUmw=x=>/[+#]/.test(x.m.san)||x.m.promotion?[]:nullZuege(x).filter(g=>g.promotion=='q').map(g=>g.san);
+// Drohungen nur, wenn sie neu sind: ein Zug mit derselben SAN war vor dem Zug nicht schon Matt bzw. nicht schon möglich
+const vorher=x=>new Set(new Chess(x.fen).moves());
+const drohMatt=x=>{if(/[+#]/.test(x.m.san))return[];const alt=vorher(x);return nullZuege(x).filter(g=>g.san.endsWith('#')&&!alt.has(g.san)).map(g=>g.san)};
+const drohUmw=x=>{if(/[+#]/.test(x.m.san)||x.m.promotion)return[];const alt=new Set([...vorher(x)].map(t=>t.replace(/[+#]$/,'')));
+ return nullZuege(x).filter(g=>g.promotion=='q'&&!alt.has(g.san.replace(/[+#]$/,''))).map(g=>g.san)};
 const ziel=x=>x.m.flags.includes('e')?x.m.to[0]+x.m.from[1]:x.m.to;
 const PRUEF={
  matt:x=>x.m.san.endsWith('#'),
@@ -167,7 +174,8 @@ export function satz(s){const t=[...new Set(s.b.map(b=>teil(s.fen,s.san,b)))];if
 //                           Zug selbst ins Matt führt (Abstände zwischen Matts sind keine Bauern)
 // {t:'verlustMatt'}         wie 'verlust', jeder andere Zug führt zum Matt
 // {t:'drohung', z}          nach jeder Antwort spielt der Angreifer denselben Zug z (SAN nach dem gespielten Zug): Hauptzeile
-//                           jeder Antwort in den Werten der Stellung, beim gespielten Zug der nächste Zug der Folge
+//                           jeder Antwort in den Werten der Stellung, beim gespielten Zug der nächste Zug der Folge. z muss
+//                           schlagen, Schach geben oder umwandeln; ein stiller Zug ist keine Drohung
 // {t:'beste'}               sonst: beste Verteidigung, nicht erzwungen
 // 'verlust' und 'drohung' brauchen eine Zeile für jeden legalen Zug (MultiPV über alle Züge); fehlt einer, gelten sie nicht.
 export function erzwungen(fen,w,m,weiter=null){const legal=new Chess(fen).moves({verbose:true});if(legal.length==1)return{t:'einziger'};
@@ -175,8 +183,8 @@ export function erzwungen(fen,w,m,weiter=null){const legal=new Chess(fen).moves(
  const andere=z.filter(e=>e!==ich);
  if(ich.cp>-K.MATT_CP){if(andere.every(e=>e.cp<=-K.MATT_CP))return{t:'verlustMatt'};
   const ab=Math.min(...andere.map(e=>ich.cp-e.cp));if(ab>=K.ERZWUNGEN_CP)return{t:'verlust',cp:ab}}
- const ref=weiter&&zug(m.after,weiter)?uci(zug(m.after,weiter)):ich.pv[1];
- if(ref&&andere.every(e=>e.pv[1]==ref))return{t:'drohung',z:zug(m.after,ref).san};
+ const ref=weiter&&zug(m.after,weiter)?uci(zug(m.after,weiter)):ich.pv[1],d=ref&&zug(m.after,ref);
+ if(d&&(d.captured||d.promotion||/[+#]/.test(d.san))&&andere.every(e=>e.pv[1]==ref))return{t:'drohung',z:d.san};
  return{t:'beste'}}
 // Gleich gute Züge des Angreifers: höchstens GLEICH_CP hinter dem besten; ist der beste ein Matt, nur Matts in gleich vielen Zügen
 export const gleich=w=>{const [b,...r]=w.z;return r.filter(e=>matt(b.cp)?e.cp==b.cp:b.cp-e.cp<=K.GLEICH_CP).map(e=>e.san)};
@@ -205,13 +213,13 @@ export function ergebnis(start,ende,a,S=[]){const v=anders(a),sd=SEITE[a],c=new 
 // start = Stellung nach dem falschen Zug (Angreifer am Zug). Je Stellung ein Aufruf von rechne. Ende nach einem Zug des
 // Angreifers, der matt setzt oder Material gegenüber dem Start gewinnt, das der beste Zug des Verteidigers nicht zurückschlägt;
 // spätestens nach FOLGE_MAX Halbzügen. Schritt: {fen, san, uci, nach, seite:'a'|'v', cp, b:[Baustein], e?, gleich?, satz}
-export async function folge(start,rechne){const a=new Chess(start).turn(),S=[];let fen=start,w=await werte(rechne,fen),fertig=true,ende='max',tiefe=null;
+export async function folge(start,rechne){const a=new Chess(start).turn(),S=[];let fen=start,w=await werte(rechne,fen,false),fertig=true,ende='max',tiefe=null;
  const t=x=>{if(x?.t!=null)tiefe=tiefe==null?x.t:Math.min(tiefe,x.t)};t(w);
  for(let i=0;i<K.FOLGE_MAX;i++){const c=new Chess(fen);if(c.isGameOver()){ende='aus';break}
   if(!w?.z.length){fertig=false;ende='offen';break}
   const best=w.z[0],m=zug(fen,best.uci),seite=c.turn()==a?'a':'v',s={fen,san:m.san,uci:best.uci,nach:m.after,seite,cp:best.cp};
   if(m.promotion)s.umw=m.promotion;if(seite=='a'){const g=gleich(w);if(g.length)s.gleich=g}S.push(s);
-  const n=new Chess(m.after),wn=n.isGameOver()?null:await werte(rechne,m.after);t(wn);
+  const n=new Chess(m.after),wn=n.isGameOver()?null:await werte(rechne,m.after,seite=='a');t(wn);
   if(seite=='v')s.e=erzwungen(fen,w,m,wn?.z[0]?.uci);
   // Bausteine mit dem nächsten eigenen Zug der Folge (für Drohungen und 'vor')
   s.b=bausteine(fen,m.san,wn?.z[0]?.pv[1]??best.pv[2]??null,seite=='a');s.satz=satz(s);

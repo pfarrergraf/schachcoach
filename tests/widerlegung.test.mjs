@@ -23,7 +23,7 @@ const P=[P0];for(const m of LINIE)P.push(nach(P.at(-1),m));
 const PFLICHT={
  [Wl.epd(P[0])]:z([911,'Rg4','Kf7'],[909,'Rg5'],[890,'Rg3'],[850,'Rg1'],[527,'c4']),
  // beste Verteidigung: Ke7 ist fast gleich gut, nach Sg6+ folgt Txg6 statt h7
- [Wl.epd(P[1])]:alle(P[1],{Kf7:[-926,'h7'],Ke7:[-927,'h7'],'Nfg6':[-961,'Rxg6']},()=>[-1000]),
+ [Wl.epd(P[1])]:alle(P[1],{Kf7:[-926,'h7'],Ke7:[-927,'h7'],'Ng6+':[-961,'Rxg6']},()=>[-1000]),
  [Wl.epd(P[2])]:z([950,'h7','Ng6+'],[600,'Rf4']),
  // erzwungen durch Verlust: jeder andere Zug kostet mindestens 3,4 Bauern mehr
  [Wl.epd(P[3])]:alle(P[3],{'Ng6+':[-960,'Rxg6']},()=>[-1300]),
@@ -107,6 +107,8 @@ test('Erzwungen: Reihenfolge der drei Regeln, Matts, fehlende Züge',()=>{
  const f5=P[5],m5=Wl.zug(f5,'Kxg6'),Z5=(f,g)=>Wl.lies(f5,alle(f5,f,g));
  assert.deepEqual(Wl.erzwungen(f5,Z5({Kxg6:[-980,'h7h8q']},()=>[-990,'h7h8q']),m5),{t:'drohung',z:'h8=Q'});
  assert.deepEqual(Wl.erzwungen(f5,Z5({Kxg6:[-980,'h7h8q'],Ke7:[-990,'Rg7+']},()=>[-990,'h7h8q']),m5),{t:'beste'});
+ // ein stiller Zug nach jeder Antwort ist keine Drohung
+ assert.deepEqual(Wl.erzwungen(f5,Z5({},()=>[-990,'c4']),Wl.zug(f5,'Ke7'),'c3c4'),{t:'beste'});
  // die Referenz ist der nächste Zug der Folge, nicht die Hauptzeile des gespielten Zugs
  assert.deepEqual(Wl.erzwungen(f5,Z5({Kxg6:[-980,'h7h8q']},()=>[-990,'h7h8q']),m5,'h7h8n'),{t:'beste'});
  // fehlt ein legaler Zug in den Werten, gelten weder Verlust noch Drohung
@@ -127,14 +129,18 @@ test('Bausteine stimmen auf dem Brett, falsche nicht',()=>{
  assert.ok(!Wl.pruefe(P0,'Rf7+',{t:'sperrt',l:'7'}));
  const f=nach(FAELLE.fessel.fen,'Qe5');assert.ok(Wl.pruefe(f,'Re1',{t:'fesselt',f:'e1',z:'e5',h:'e8'}));
  assert.ok(!Wl.pruefe(f,'Rd1',{t:'fesselt',f:'d1',z:'e5',h:'e8'}));
- assert.ok(Wl.pruefe(P[2],'h7',{t:'drohtUmwandlung',z:'h8=Q'}));assert.ok(!Wl.pruefe(P[1],'Kf7',{t:'drohtUmwandlung',z:'h8=Q'}));
+ assert.ok(Wl.pruefe(P[2],'h7',{t:'drohtUmwandlung',z:'h8=Q'}));
+ // eine Drohung, die schon vor dem Zug bestand, ist nicht neu
+ const u='8/4k2P/8/8/8/8/8/R5K1 w - - 0 1';assert.ok(!Wl.pruefe(u,'Ra2',{t:'drohtUmwandlung',z:'h8=Q'}));assert.ok(!Wl.bausteine(u,'Ra2').some(b=>b.t=='drohtUmwandlung'));assert.ok(!Wl.pruefe(P[1],'Kf7',{t:'drohtUmwandlung',z:'h8=Q'}));
  // droht Matt: Grundreihe
- const g='6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1';assert.ok(Wl.pruefe(g,'Ra7',{t:'drohtMatt',z:'Ra8#'}));
- assert.ok(!Wl.pruefe('6k1/5pp1/7p/8/8/8/5PPP/R5K1 w - - 0 1','Ra7',{t:'drohtMatt',z:'Ra8#'}));
+ const g='6k1/5ppp/8/8/8/1P6/1R3PPP/6K1 w - - 0 1';assert.ok(Wl.pruefe(g,'Ra2',{t:'drohtMatt',z:'Ra8#'}));
+ assert.ok(!Wl.pruefe('6k1/5pp1/7p/8/8/1P6/1R3PPP/6K1 w - - 0 1','Ra2',{t:'drohtMatt',z:'Ra8#'}));
+ // schon vorher Matt: keine neue Drohung
+ const g0='6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1';assert.ok(!Wl.pruefe(g0,'Kf1',{t:'drohtMatt',z:'Ra8#'}));assert.ok(!Wl.pruefe(g0,'Ra7',{t:'drohtMatt',z:'Ra8#'}));
  const g2='6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1';assert.ok(Wl.pruefe(g2,'Rd7',{t:'greift',f:'d7',z:'f7'}));
- const g3='6k1/5ppp/8/8/8/8/1Q3PPP/6K1 w - - 0 1';assert.ok(Wl.pruefe(g3,'Qb7',{t:'drohtMatt',z:'Qb8#'}));
+ const g3='6k1/5ppp/8/8/8/4P3/4QPPP/6K1 w - - 0 1';assert.ok(Wl.pruefe(g3,'Qb5',{t:'drohtMatt',z:'Qe8#'}));
  // mehrere Matts: der nächste eigene Zug der Folge, sonst der erste nach dem Alphabet
- assert.deepEqual(Wl.bausteine(g3,'Qb7','b7b8').slice(0,1),[{t:'drohtMatt',z:'Qb8#'}]);assert.deepEqual(Wl.bausteine(g3,'Qb7').slice(0,1),[{t:'drohtMatt',z:'Qa8#'}]);
+ assert.deepEqual(Wl.bausteine(g3,'Qb5','b5e8').slice(0,1),[{t:'drohtMatt',z:'Qe8#'}]);assert.deepEqual(Wl.bausteine(g3,'Qb5').slice(0,1),[{t:'drohtMatt',z:'Qb8#'}]);
  assert.ok(Wl.pruefe(P[6],'h8=Q',{t:'umwandlung'}));assert.ok(Wl.pruefe(P[4],'Rxg6',{t:'schlaegt',z:'g6'}));assert.ok(!Wl.pruefe(P[4],'Rxg6',{t:'schlaegt',z:'g7'}));
  assert.ok(!Wl.pruefe(P0,'Rg4',{t:'gibtsnicht'}))});
 
@@ -144,6 +150,10 @@ test('Ergebnis nur aus dem Material: Qualität, Figur gegen Bauer, Bauern, nicht
  assert.deepEqual(Wl.ergebnis('4k3/ppp5/8/8/8/8/8/4K3 b - - 0 1','4k3/p7/8/8/8/8/8/4K3 w - - 0 1','b').art,'nichts');
  assert.deepEqual(Wl.ergebnis('4k3/ppp5/8/8/8/8/PPP5/4K3 w - - 0 1','4k3/p7/8/8/8/8/PPP5/4K3 b - - 0 1','w'),{art:'bauern',n:2,satz:'Weiß gewinnt zwei Bauern.'});
  assert.equal(Wl.ergebnis('4k3/ppp5/8/8/8/8/PPP5/4K3 w - - 0 1','4k3/pp6/8/8/8/8/PPP5/4K3 b - - 0 1','w').satz,'Weiß gewinnt einen Bauern.')});
+
+test('rechne erfährt, ob alle Züge gebraucht werden: nur in Stellungen des Verteidigers',async()=>{
+ const A=[];await Wl.folge(P0,(fen,o)=>{A.push([new Chess(fen).turn(),o.alle]);return PFLICHT[Wl.epd(fen)]});
+ assert.ok(A.length==8&&A.every(([t,alle])=>alle==(t=='b')),JSON.stringify(A))});
 
 test('Rechnung nicht rechtzeitig fertig: bisherige Schritte und der Hinweis; falscher Stub fällt auf',async()=>{
  const T={...PFLICHT};delete T[Wl.epd(P[4])];const W=await Wl.folge(P0,pflicht(T));
