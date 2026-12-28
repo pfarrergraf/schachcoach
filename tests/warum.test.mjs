@@ -149,6 +149,10 @@ test('Schwächerer Lektionszug: „stärker“ mit Vorsprung, nie „spielbar“
  assert.equal(Wa.nichtSatz('Qh5',0,9700,[300,9970]),'Qh5 ist stärker: Damit setzt du in 3 Zügen matt.');
  assert.equal(Wa.nichtSatz('g4',9800,0,[200,-9980]),'g4 lässt ein Matt zu.');
  assert.equal(Wa.nichtSatz('Kh1',20,0,[-9950,-9970]),'Kh1 ist spielbar.');
+ assert.equal(Wa.nichtSatz('Qh7',0,0,[9990,9990]),'Qh7 setzt ebenso schnell matt.');
+ assert.equal(Wa.nichtSatz('Qh7',10,0,[9980,9990]),'Qh7 ist stärker: Damit setzt du in einem Zug matt.');
+ assert.equal(Wa.nichtSatz('Rd8',10,0,[9990,9980]),'Rd8 setzt erst in 2 Zügen matt.');
+ assert.equal(Wa.nichtSatz('Kg1',0,9900,[-9960,40]),'Kg1 ist stärker und wehrt das Matt ab.');
  assert.equal(Wa.nichtSatz('e3',80,70,[10,-70]),'e3 kostet etwa 0,8 Bauern.');
  assert.deepEqual(Wa.roh({t:20,z:{Ng6:[9990],Qg6:[9960,'Qh4']}},'Ng6','Qg6'),[9990,9960]);
  const W70={...WL,z:{...WL.z,Bf4:[-30,'Nf6','e3','e6']}},o={fen:L0,soll:'Bf4',wert:W70,human:H,P:PL};

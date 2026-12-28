@@ -58,8 +58,8 @@ Ordnung (3 Hinweise an Gambit-Zügen, schon auf `main`).
   verlangt es. Kein neuer Engine-Lauf: `warum-wert.json` hatte alle Züge, alle Folgen lang genug. 28 neue Sätze in den
   Notizen. Unter 50 cp heißt der Zug „spielbar“, die Notiz begründet die Wahl mit dem Plan der Lektion.
 - Matt-Werte (±(10000−10n) aus `tools/engine.mjs`) ergaben Sätze wie „Nxc6 kostet etwa 98,0 Bauern.“ Neu:
-  `K.MATT_CP` = 9000 und vier feste Sätze `mattAus` („lässt das Matt aus“), `mattSpaeter` („setzt erst in n Zügen matt“),
-  `mattStaerker`, `mattZu`; `nichtSatz(m, cp, vSoll, roh)` mit den Rohwerten aus `roh(wert, soll, m)`. Im Piloten:
+  `K.MATT_CP` = 9000 und sechs feste Sätze: `mattAus` („lässt das Matt aus“), `mattSpaeter` („setzt erst in n Zügen
+  matt“), `mattEbenso`, `mattStaerker` (auch wenn der andere Zug schneller mattsetzt), `mattAbwehr`, `mattZu`; `nichtSatz(m, cp, vSoll, roh)` mit den Rohwerten aus `roh(wert, soll, m)`. Im Piloten:
   London, zweite Runde, Qh5 (Nxc6), Qxf7+ (Qxh7+) und Ng6# (Qg6 setzt erst in 4 Zügen matt).
 - `pruefeText(e, {fen, soll, ok, w})` in `warum.js`, vom Werkzeug beim Bau und in `tests/warum-pruefung.test.mjs`
   angewandt:
@@ -71,7 +71,7 @@ Ordnung (3 Hinweise an Gambit-Zügen, schon auf `main`).
   3. Kein „kostet“ für einen Zug, den die Lektion unter `ok` gelten lässt; kein „spielbar“ für einen Zug unter `w`.
      „bester Zug“ bis 30 cp war schon in `pruefeEintrag`.
   4. Keine Namen (feste Liste `NAMEN`), keine dritte Person für den Gegner (`PERSON`: „sein König“, „seine Dame“ …,
-     „Er“ am Satzanfang). „er“ und „ihn“ für eine Figur sind richtiges Deutsch und bleiben erlaubt.
+     „Er“ am Satzanfang, „er“ als zweites oder drittes Wort eines Satzes wie „Nimmt er auf g3“, „Also nimmt er.“). „er“ und „ihn“ für eine Figur sind richtiges Deutsch und bleiben erlaubt.
   Im Piloten 346 genannte Züge und 62 Figuren mit Feld, alle stimmen; Gegenproben im Test für jede Regel.
 
 ## Befunde (WA.2)

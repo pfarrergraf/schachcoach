@@ -15,7 +15,7 @@ test('Figur mit Feld und Züge werden aus dem freien Satz gelesen',()=>{
  assert.deepEqual(Wa.satzZuege('Nach Bauern d4 kommt nichts.'),[])});
 
 test('Person: Namen und der Gegner in der dritten Person fallen auf, „er“ für eine Figur nicht',()=>{
- for(const t of ['Sein König steht offen.','Du öffnest die Mitte, solange sein König noch dort steht.','Doppelte Drohung. Er muss tauschen.','Das ist Caro-Kann.','Wie bei Evans.'])
+ for(const t of ['Sein König steht offen.','Du öffnest die Mitte, solange sein König noch dort steht.','Doppelte Drohung. Er muss tauschen.','Das ist Caro-Kann.','Wie bei Evans.','Nimmt er auf g3, schlägst du zurück.','Der König muss weg. Also nimmt er.'])
   assert.ok(Wa.PERSON.test(t)||Wa.NAMEN.test(t),t);
  for(const t of ['Der Springer schaut auf e5, wo er später steht.','f4 stützt ihn.','Kann Schwarz nehmen? Nein.','Seine Wirkung bleibt.'])
   assert.ok(!Wa.PERSON.test(t)&&!Wa.NAMEN.test(t),t)});

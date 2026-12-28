@@ -155,8 +155,10 @@ export const FEST={
  plan:'Plan: {z}.',
  bester:'Das ist der beste Zug.',
  mattAus:'{zug} lässt das Matt aus.',
- mattSpaeter:'{zug} setzt erst in {n} Zügen matt.',
- mattStaerker:'{zug} ist stärker: Damit setzt du in {n} Zügen matt.',
+ mattSpaeter:'{zug} setzt erst in {n} matt.',
+ mattEbenso:'{zug} setzt ebenso schnell matt.',
+ mattStaerker:'{zug} ist stärker: Damit setzt du in {n} matt.',
+ mattAbwehr:'{zug} ist stärker und wehrt das Matt ab.',
  mattZu:'{zug} lässt ein Matt zu.',
 };
 const fuell=(t,v)=>t.replace(/\{(\w+)\}/g,(_,k)=>v[k]??'{'+k+'}');
@@ -179,11 +181,13 @@ export function satz(fen,san,bs){const s=zug(fen,san)?.san;if(!s||!bs?.length)re
 // heißt m „objektiv stärker“ mit dem Vorsprung, sonst nach dem eigenen Verlust „spielbar“ oder „kostet“.
 // roh = [Wert nach dem Lektionszug, Wert nach m] aus dem Wert: ist einer davon ein Matt, gilt ein Matt-Satz statt Bauern.
 export const staerker=(cp,vSoll)=>vSoll!=null&&vSoll-cp>K.BESTER_CP;
-const matt=cp=>Math.abs(cp)>=K.MATT_CP,zuege=cp=>Math.round((1e4-Math.abs(cp))/10);
-function mattSatz(m,[s,a]){
- if(matt(s)&&s>0)return matt(a)&&a>0?fuell(FEST.mattSpaeter,{zug:m,n:zuege(a)}):fuell(FEST.mattAus,{zug:m});
- if(matt(a)&&a>0)return fuell(FEST.mattStaerker,{zug:m,n:zuege(a)});
- if(matt(a)&&!(matt(s)&&s<0))return fuell(FEST.mattZu,{zug:m});
+// Beide werden matt gesetzt: kein Matt-Satz (Bauern wie sonst; im eigenen Lektionszug kommt das nicht vor).
+const matt=cp=>Math.abs(cp)>=K.MATT_CP,zuege=cp=>Math.round((1e4-Math.abs(cp))/10),inZ=n=>n==1?'einem Zug':n+' Zügen';
+function mattSatz(m,[s,a]){const S=matt(s)&&s>0,A=matt(a)&&a>0;
+ if(S&&A)return zuege(a)>zuege(s)?fuell(FEST.mattSpaeter,{zug:m,n:inZ(zuege(a))}):zuege(a)==zuege(s)?fuell(FEST.mattEbenso,{zug:m}):
+  fuell(FEST.mattStaerker,{zug:m,n:inZ(zuege(a))});
+ if(S)return fuell(FEST.mattAus,{zug:m});if(A)return fuell(FEST.mattStaerker,{zug:m,n:inZ(zuege(a))});
+ const s_=matt(s)&&s<0,a_=matt(a)&&a<0;if(s_&&!a_)return fuell(FEST.mattAbwehr,{zug:m});if(a_&&!s_)return fuell(FEST.mattZu,{zug:m});
  return null}
 export const nichtSatz=(m,cp,vSoll=0,roh=null)=>(roh&&mattSatz(m,roh))||(staerker(cp,vSoll)?fuell(FEST.staerker,{zug:m,cp:bauern(vSoll-cp)}):
  fuell(cp<K.SPIELBAR_CP?FEST.spielbar:FEST.kostet,{zug:m,cp:bauern(cp)}));
@@ -208,9 +212,10 @@ export const figurFelder=t=>[...(t||'').matchAll(FIGFELD)].map(a=>({t:FIG[a[1]],
 const ZUG=/(?<![\p{L}\d.…])(\.\.\.|…)?(O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|[a-h][1-8](?:=[QRBN])?)[+#]?(?![\p{L}\d-])/gu;
 export const satzZuege=t=>[...(t||'').matchAll(ZUG)].filter(a=>a[1]||!/^[a-h][1-8]/.test(a[2])).map(a=>a[2]);
 // Keine Person: keine Namen, keine dritte Person für den Gegner (Schwarz und Weiß heißen so). „er“ und „ihn“ für eine Figur sind
-// richtiges Deutsch; als Person zählen „sein König“, „seine Dame“ … (Figuren besitzen keine Figuren) und „Er“ am Satzanfang.
+// richtiges Deutsch; als Person zählen „sein König“, „seine Dame“ … (Figuren besitzen keine Figuren), „Er“ am Satzanfang und „er“
+// als zweites oder drittes Wort eines Satzes („Nimmt er auf g3, …“, „Also nimmt er.“), wie in den Texten `t` der Lektionen.
 export const NAMEN=/(?<!\p{L})(Evans|Caro|Philidor|Morphy|Steinitz|Nimzowitsch|Aljechin|Capablanca|Lasker|Petrosjan|Karpow|Kasparow|Kasparov|Carlsen|Fischer|Anand|Kramnik)(?!\p{L})/u;
-export const PERSON=/(?<!\p{L})[Ss]ein(e[mnrs]?)? (König|Dame|Damen|Turm|Türme|Läufer|Springer|Bauer|Bauern|Figur|Figuren|Stellung|Zug|Plan)(?!\p{L})|(?:^|[.!?:;] )(Er|Ihm|Ihn) /u;
+export const PERSON=/(?<!\p{L})[Ss]ein(e[mnrs]?)? (König|Dame|Damen|Turm|Türme|Läufer|Springer|Bauer|Bauern|Figur|Figuren|Stellung|Zug|Plan)(?!\p{L})|(?:^|[.!?:;] )(Er|Ihm|Ihn) |(?:^|[.!?:;] )(?:\p{L}+ )?\p{L}+ er(?!\p{L})/u;
 const ohne=s=>s.replace(/[+#]$/,'');
 // Stellungen entlang einer Zugfolge ab fen (fen selbst nicht)
 const linie=(fen,z)=>{const c=new Chess(fen),P=[];for(const m of z){try{c.move(m)}catch{break}P.push(c.fen())}return P};
