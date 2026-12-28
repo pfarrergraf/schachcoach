@@ -701,3 +701,50 @@ Musterkarten, Fehlerkarte, Taktik-Folge, Partieblick, Blickschule und Begleiter.
 
 Abnahmen: siehe TASKS.md, Abschnitt ZG.
 
+## 19. Vertiefung: Namen, Varianten, Verwertung (Eigentümer 28.12.2026, achte Rückmeldung)
+
+Rückmeldung zur Folge „Zeig mir“ im Englund-Gambit (Kapitel „Der Überraschungszug“): Die Erklärung des Vorgehens ist
+sehr gut. Sie kann tiefer gehen. Gewünscht:
+
+1. **Namen nennen.** Wie heißt die Eröffnung, die Variante, die Falle, das Motiv, das der Gegner versucht? Wer den
+   Namen kennt, erkennt die Stellung wieder und kann nachschlagen.
+2. **„Möchtest du mehr wissen?“** Ein Angebot am Ende, kein Zwang. Dahinter:
+   - **Was er versuchen kann.** Die Antworten des Gegners, geordnet nach Häufigkeit bei echten Spielern („in 6 von 10
+     Partien …“), und zu jeder die eigene Antwort mit Grund: „Kommt er mit dem Springer, spielst du …; kommt er mit
+     dem Läufer, …“.
+   - **Vorteil auskosten.** Der Weg vom Vorteil zum greifbaren Ergebnis, Schritt für Schritt mit Grund, bis das
+     Ergebnis auf dem Brett steht („zwei Bauern mehr, Damen getauscht“).
+   - **Fallen und Matts.** Die Falle, die er stellt, und die Mattbilder, die für die eigene Seite in der Stellung
+     liegen; jedes zum Zuschauen und zum Selberspielen.
+   - **Ausspielen.** Die Stellung gegen den Coach spielen; er wählt seine Antworten nach der Häufigkeit.
+3. **Ehrlich bleiben.** „Gewonnen“ heißt es nur, wenn die Bewertung es trägt; sonst „klarer Vorteil“ oder „bequemer
+   zu spielen“. Häufigkeiten stehen nur da, wenn Partien dahinterstehen, mit der Zahl der Partien.
+
+Alles ist vorab mit Stockfish gerechnet und liegt als Datei bei (ohne KI zur Laufzeit), wird gesprochen (feste Sätze)
+und auf dem Brett gezeigt (Format der Folgen „Zeig mir“). Pilot zuerst, Reihe nach der Abnahme.
+
+Abnahmen: siehe TASKS.md, Abschnitt VT.
+
+## 20. Buch und Engine: Herkunft, Tiefe, Gewissheit (Eigentümer 28.12.2026, neunte Rückmeldung)
+
+Rückmeldung zum Kofferpacken („Bis Zug 6 ist das Theorie. Danach schlägt die Engine den Zug vor“): Wie tief reicht
+das Buch? Wo endet es, und wie steht es dort? Und bei Zügen der Engine muss sicher sein, dass es wirklich ihre besten
+Züge sind.
+
+Stand beim Schreiben: `linien.json` kennt je Halbzug die Quelle (Vorspann, Lektion, Systemzug, Großmeisterpartien,
+Spieler der eigenen Stärke, Stockfish) und je Linie das Buchende `th`; das Buch endet je nach System im Mittel
+zwischen Zug 5 und Zug 7, die Linien laufen bis Zug 20. Die Engine-Züge sind mit Tiefe 18 gerechnet. Eigene Züge aus
+Lektion, System oder Großmeisterpartien dürfen bis zu 25 Hundertstel schlechter sein als der beste Zug. Die App zeigt
+davon nur den einen Satz.
+
+Grundsatz:
+
+1. **Herkunft sichtbar.** Jeder Zug einer Linie zeigt, woher er kommt. Das Buchende ist in der Zugliste markiert, mit
+   der Bewertung an dieser Stelle in Bauern und in Worten.
+2. **„Bester Zug“ nur, wenn es stimmt.** Ein Zug heißt Engine-Zug, wenn Stockfish ihn bei hoher Tiefe als besten
+   führt, und zwar stabil über mehrere Tiefen. Liegt ein zweiter Zug gleichauf, steht er dabei („gleichwertig“).
+   Ist ein Buch- oder Systemzug nicht der beste, steht ehrlich dabei, um wie viel.
+3. **Nachprüfbar.** Tiefe, Zahl der Varianten und Fassung der Engine stehen in der Datei und in der App.
+
+Abnahmen: siehe TASKS.md, Abschnitt BT und Punkt RU.9.
+

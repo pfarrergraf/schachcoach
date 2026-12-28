@@ -461,6 +461,7 @@ weiterarbeiten. Nach RU.3 und nach RU.6 jeweils `ready` setzen.
 - [ ] RU.6 Hörbar: Alle Sätze aus RU.1 bis RU.5 sind feste Sätze oder „fester Satz, dann Zug“ und werden gesprochen. Liste der neuen festen Sätze so bereitstellen, dass `tools/stimme.mjs` sie mit einer Zeile aufnehmen kann; Zahl der Sätze und der Aufruf unter `wiring`. Test: kein Satz dieser Schicht wird mit stummem dritten Argument ausgegeben.
 - [ ] RU.7 Ton-Lücken in der ganzen App (`tools/ton-luecken.mjs` → `docs/ton-luecken.md`): je Bildschirm und Übungsform auflisten, welche Coach-Texte gezeigt, aber nicht gesprochen werden (stummes drittes Argument von `say`, Text nur über `innerHTML`, zusammengesetzte Sätze ohne Sprechform), mit Zahl und Beispiel. Danach schließen, was in den eigenen Dateien ohne neue Technik geht: feste Texte sprechen lassen, zusammengesetzte Sätze in „fester Satz, dann Zug“ umformen. Was bleibt (etwa Berichte mit vielen Zahlen), mit Grund und Vorschlag in der Liste lassen. `npm run check` meldet künftig neue stumme Coach-Texte als Hinweis.
 - [ ] RU.8 `docs/unterschied.md`: Format, Maß für die Nähe mit Begründung, Konstanten, Regeln für die Sätze, Abdeckung je System, Anleitung zum Neuberechnen nach Änderungen am Repertoire, Liste der festen Sätze.
+- [ ] RU.9 Buch und Engine im Kofferpacken und Sparring sichtbar (PLAN.md, Abschnitt 20; nach RU.3 einschieben, sobald `linien-wert.json` der Spur bt auf main liegt, sonst mit dem, was `linien.json` schon hergibt – Quelle `q`, Buchende `th`, Bewertung `e`): (a) In der Zugliste ist das Buchende markiert („Buch endet nach Zug 6 · es steht +0,3, etwas besser für Weiß“). (b) Jeder Zug der Liste ist antippbar und nennt seine Herkunft (Lektion, Systemzug, Großmeisterpartien, Spieler deiner Stärke, Stockfish mit Tiefe) und die Bewertung; bei Engine-Zügen den zweitbesten Zug mit Abstand oder „gleichwertig“; bei Buch- und Systemzügen, die nicht der beste sind, den Abstand zum besten. (c) Der Satz zum Buchende nennt Tiefe und Bewertung statt nur „Danach schlägt die Engine den Zug vor“. (d) Übersicht je System in „Mein Repertoire“: Zahl der Linien, Buchtiefe (kürzeste, mittlere, längste), Bewertung am Buchende. Die Züge werden beim Antippen auf dem Brett gezeigt. Tests.
 
 ## ZG – Zeigen: jede Erklärung auch auf dem Brett (Eigentümer 28.12.)
 
@@ -487,4 +488,57 @@ Statusbericht nennen, weiterarbeiten. Nach ZG.3 `ready` setzen, damit der Integr
 - [ ] ZG.5 Erklärungen, die aus Daten mit eigener Folge kommen (Widerlegung, Warum, Faustregeln, Musterkarten, Taktik-Folge), führen diese Folge über dieselbe Vorführung vor, mit dem Grund je Zug als Satz zum Zug. Kein zweiter Mechanismus daneben: vorhandene Knöpfe wie „Zeig es“ nutzen die Schicht.
 - [ ] ZG.6 Prüfung im Browser in Handybreite (390×844) an fünf Stellen: Pflichtfall im Kofferpacken, eine Lektion, eine Fehlerkarte, eine Taktik-Folge, eine Musterkarte; Bildschirmfotos nach `docs/forschung/shots/` nicht nötig, Befund im Statusbericht. Dabei prüfen: Text und Brett sind gleichzeitig sichtbar, ohne zu scrollen (der laufende Satz steht direkt unter dem Brett).
 - [ ] ZG.7 `docs/zeigen.md`: Regeln mit Beispielen, was bewusst nicht gezeigt wird, Abdeckung, Hinweise für das Schreiben neuer Texte (so formulieren, dass die Schicht sie zeigen kann).
+
+## VT – Vertiefung: Namen, Varianten, Verwertung (Eigentümer 28.12., Pilot)
+
+**Ziel:** PLAN.md, Abschnitt 19. Zu einer Stellung der Lektionen und des Repertoires gibt es den Namen dessen, was
+gespielt wird, und auf Wunsch eine Vertiefung: was der Gegner versuchen kann (mit Häufigkeit) und die eigene Antwort
+darauf, der Weg zum greifbaren Vorteil, die Fallen und Mattbilder, und das Ausspielen gegen den Coach. Pilot: beide
+Lektionen zum Englund-Gambit samt der Folge „Zeig mir“ dazu, im Londoner System die Stellungen gegen ...c5 mit ...Db6
+und gegen ...Ld6, im Caro-Kann der Vorstoß mit 3...Lf5. Die Reihe über alle benannten Stellungen folgt nach der
+Abnahme.
+**Grenzen:** neue Dateien `vertiefung.js` (rein), `vertiefung-lauf.js` (Ablauf auf dem Bildschirm, bekommt wie
+`baum.js` einen Kontext übergeben), `vertiefung.json`, `vertiefung-wert.json`, `tools/vertiefung.mjs`,
+`tests/vertiefung*.mjs`, `docs/vertiefung.md`; in `app.js` höchstens 20 Zeilen (Knopf „Mehr wissen“ am Ende von
+Lektion und „Zeig mir“, Namenszeile, Aufruf des Ablaufs), `style.css`, `sw.js` (nur die Dateiliste), dazu
+`lanes/status/`, `handoff/` und Häkchen hier. In `app.js` arbeiten gleichzeitig die Spuren be, ru und zg: nichts
+umbauen, fremde Tests unverändert lassen, vor jedem `ready` main hereinholen und Konflikte selbst lösen.
+`openings.json` (Namen je Stellung), `traps.json`, `human.json`, `book.json`, `repertoire.json`, `lessons/`,
+`folgen.js`, `widerlegung.js`, `faustregeln.js`, `matt.js`, `explain.js` nur lesen und benutzen; die Texte der
+Lektionen bleiben, wie sie sind. Keine Daten aus dem Netz holen: fehlt ein Name oder eine Häufigkeit in den
+vorhandenen Dateien, entfällt die Angabe und steht als Lücke im Statusbericht. Engine:
+`STOCKFISH=$HOME/.local/bin/stockfish`, höchstens 16 Fäden; das Gate rechnet nichts neu. Neue feste Sätze so
+bereitstellen, dass `tools/stimme.mjs` sie mit einer Zeile aufnehmen kann (unter `wiring`, mit Zahl); `audio/` nicht
+anfassen. Kein Satz nennt eine Person. Kein Push. Nicht warten: Bleibt eine Frage offen, die sinnvollste Annahme
+treffen, im Statusbericht nennen, weiterarbeiten. Nach VT.4 `ready` setzen.
+**Fertig heißt:** `npm test` und `npm run check` grün; Abnahmen VT.1 bis VT.7.
+
+- [ ] VT.1 `vertiefung.js` und Format: Eintrag je Stellung (Schlüssel EPD) mit `name` (Eröffnung, Variante, gegebenenfalls Falle und Motiv, aus `openings.json`, `traps.json` und den Lektionen), `versuch` (ein Satz: was der Gegner hier will), `antworten` (Züge des Gegners mit Anteil und Zahl der Partien, dazu der eigene Zug, ein Grund und die Folge), `verwertung` (Schritte bis zum greifbaren Ergebnis, je Schritt Zug und Grund, am Ende das Ergebnis vom Brett gezählt), `matts` (Mattbilder und Fallen beider Seiten als kurze Folgen). Funktionen zum Abfragen und zum Bilden der Sätze; jeder Satz wird gegen das Brett geprüft. Tests.
+- [ ] VT.2 `tools/vertiefung.mjs` → `vertiefung.json` für den Piloten: Antworten des Gegners aus den Partien echter Spieler (höchstens fünf, ab 3 % Anteil oder wenn Stockfish sie für die beste hält; die beste Verteidigung ist immer dabei, auch wenn sie selten gespielt wird), eigene Antwort und Folge mit Tiefe 20 oder mehr; Verwertung entlang der besten Verteidigung, bis Material oder Bewertung eindeutig sind (Schwellen in `docs/vertiefung.md` begründen) oder höchstens zwölf Halbzüge; Mattbilder aus den Varianten, in denen ein Matt in höchstens fünf Zügen erzwungen ist. Wörter nach Bewertung gestaffelt („gewonnen“, „klarer Vorteil“, „bequemer“, „ausgeglichen“), nie stärker als die Rechnung. Tests: jede Folge spielbar, jede Zahl aus den Daten belegt, kein „gewonnen“ unter der Schwelle, keine Person.
+- [ ] VT.3 Namen zeigen: In Lektion, „Zeig mir“, Sparring und Begleiter steht beim ersten Erreichen einer benannten Stellung der Name als Zeile über dem Text und wird einmal gesprochen („Das ist das Englund-Gambit.“). Antippen öffnet eine kurze Karte: was es ist, was der Gegner will, wie oft es auf dieser Spielstärke vorkommt, wie es objektiv steht. Kein Name wird zweimal hintereinander angesagt.
+- [ ] VT.4 „Mehr wissen“ (`vertiefung-lauf.js`): Am Ende einer Lektion und einer Folge „Zeig mir“ sowie an der Namenskarte der Knopf „Möchtest du mehr wissen?“. Dahinter vier Wege, einzeln wählbar: „Was er versuchen kann“ (Antworten nacheinander, jede auf dem Brett vorgespielt, mit Anteil, eigener Antwort und Grund; danach als Frage „Er spielt …: Was jetzt?“), „Vorteil auskosten“ (Verwertung Schritt für Schritt vorgespielt, dann selbst gegen die beste Verteidigung spielen), „Fallen und Matts“ (zuschauen, dann selbst setzen), „Ausspielen“ (gegen den Coach, Antworten nach Häufigkeit gewichtet; nach der Partie die Stelle, an der vom Weg abgewichen wurde). Alles wird auf dem Brett gezeigt, im Format der Folgen aus `folgen.js` (Züge, Pfeile, Zeichen), und gesprochen. Jeder Weg lässt sich jederzeit verlassen; der Stand der Lektion bleibt. Tests je Weg mit dem Englund-Gambit.
+- [ ] VT.5 Lernstand: Gelöste und verfehlte Fragen der Vertiefung zählen als Übung der Stellung (vorhandene Karten nutzen, keine zweite Buchführung); verfehlte Antworten kommen als Karte wieder. Antwortart für `docs/kompetenz.md` unter `wiring` melden.
+- [ ] VT.6 Prüfung im Browser in Handybreite (390×844): Englund-Gambit von der Lektion über den Namen in alle vier Wege; Befund im Statusbericht. Prüfen: Brett und laufender Satz gleichzeitig sichtbar, kein Weg endet in einer Sackgasse.
+- [ ] VT.7 `docs/vertiefung.md`: Format, Schwellen mit Begründung, Abdeckung des Piloten, Schätzung für die Reihe (Zahl der benannten Stellungen, Rechenzeit), Liste der festen Sätze, Lücken (fehlende Namen oder Häufigkeiten).
+
+## BT – Buch und Engine: Tiefe und Gewissheit der Linien (Eigentümer 28.12.)
+
+**Ziel:** PLAN.md, Abschnitt 20. Für jede Linie in `linien.json` und jeden eigenen Zug in `repertoire.json` steht
+fest, belegt mit hoher Tiefe: Bewertung vor dem Zug, bester und zweitbester Zug, Verlust des gespielten Zugs, und ob
+ein als Engine-Zug geführter Zug wirklich der beste ist. Abweichungen werden behoben, nicht nur gemeldet.
+**Grenzen:** neue Dateien `tools/linien-pruef.py` (oder `.mjs`), `linien-wert.json`, `tests/linien-wert*.mjs`,
+`docs/buch-und-engine.md`; ändern darf die Spur `tools/linien.py`, `tools/repertoire.py`, `linien.json` und
+`repertoire.json` (nur über die Werkzeuge neu erzeugt, nie von Hand) und `sw.js` (nur die Dateiliste), dazu
+`lanes/status/`, `handoff/` und Häkchen hier. Keine Oberfläche: `app.js`, `kette.js`, `baum.js` nicht anfassen (die
+Anzeige baut die Spur ru in RU.9; ihr das Format unter `wiring` und in der Dokumentation nennen). Engine:
+`STOCKFISH=$HOME/.local/bin/stockfish`, höchstens 12 Fäden, lange Läufe fortsetzbar und in Teilen (Zwischenstand
+speichern); das Gate rechnet nichts neu. Kein Satz nennt eine Person. Kein Push. Nicht warten: Bleibt eine Frage
+offen, die sinnvollste Annahme treffen, im Statusbericht nennen, weiterarbeiten. Nach BT.2 `ready` setzen.
+**Fertig heißt:** `npm test` und `npm run check` grün; Abnahmen BT.1 bis BT.5.
+
+- [ ] BT.1 Prüfwerkzeug und `linien-wert.json`: für jeden Halbzug jeder Linie mit Stockfish, drei Varianten, Tiefe 26 (bei knappen Abständen unter 15 Hundertsteln zusätzlich Tiefe 30): Bewertung vor dem Zug, bester Zug, zweitbester Zug mit Abstand, Verlust des Zugs der Linie; dazu die Fassung der Engine und die Einstellungen. Einstufung je Zug: `bester` (stabil vorn über die gerechneten Tiefen), `gleichwertig` (innerhalb von 10 Hundertsteln zum besten, der beste steht dabei), `schwächer` (mit Abstand). Format so kompakt, dass die App es mitladen kann (Zielgröße unter 300 kB); Beschreibung in `docs/buch-und-engine.md`. Tests: jeder Zug spielbar, Einstufung folgt aus den Zahlen.
+- [ ] BT.2 Bericht (`docs/buch-und-engine.md`): je System die Buchtiefe in Zügen (kürzeste, mittlere, längste Linie), die Bewertung am Buchende je Linie, die Zahl der Züge je Quelle, und die Liste aller als Stockfish-Zug geführten Züge (`q` = S), die bei Tiefe 26 nicht `bester` oder `gleichwertig` sind – eigene und gegnerische getrennt. Ebenso die eigenen Züge im Baum `repertoire.json` mit Quelle Stockfish.
+- [ ] BT.3 Beheben: Die Linien mit der höheren Tiefe neu erzeugen (`tools/linien.py`, Vorgabe für die Tiefe anheben; Auswahlregel für Stockfish-Züge: der stabil beste; bei Gleichstand der Zug, der zum System passt, sonst der erste), danach erneut prüfen, bis kein als Stockfish geführter eigener Zug `schwächer` ist. Dasselbe für die Stockfish-Züge im Baum. Was sich ändert, im Statusbericht zählen (Linien, Züge, betroffene Etappen-Fragen in `tools/linien-fragen.json`, betroffene Stellungen im Baum); Fragen, deren Zug wegfällt, entfernen und melden, nicht umschreiben. Buch-, Lektions- und Systemzüge bleiben, auch wenn sie nicht die besten sind; ihr Abstand steht in `linien-wert.json`.
+- [ ] BT.4 Wächter: ein Test liest `linien.json` und `linien-wert.json` und schlägt fehl, wenn eine Linie ohne Werte ist, wenn ein als Stockfish geführter eigener Zug `schwächer` ist oder wenn die Dateien nicht zueinander passen (Prüfsumme der Linien in `linien-wert.json`). Der Test rechnet nichts.
+- [ ] BT.5 Vertonung und Folgen melden: Welche festen Sätze und Zugansagen durch geänderte Linien neu gebraucht werden, unter `wiring` für den Integrator (mit Zahl); ebenso, was sich für den Lernstand ändert (Karten zu Stellungen, deren Zug wechselt).
 
