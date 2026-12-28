@@ -30,7 +30,11 @@ export const K={
  STILL_CP:150,        // Schritt 3: stille Drohung, wenn der Lernende nach seinem besten Zug und einem Passen des Gegners so viel gewinnt
  BAND_VIEL:25,        // Ausgleich: ab so vielen Steinen auf dem Brett (mit Bauern und Königen) Band 1
  BAND_WENIG:14,       // Ausgleich: bis zu so vielen Steinen Band 3, dazwischen Band 2
- AUSGLEICH:10         // Ausgleich: Anteile von Schlagzug, Schach und jedem Band weichen zwischen den Klassen höchstens so viele Punkte ab
+ AUSGLEICH:10,        // Ausgleich: Anteile von Schlagzug, Schach und jedem Band weichen zwischen den Klassen höchstens so viele Punkte ab
+ AUFSTIEG:.8,         // Stufe bestanden: in jeder Klasse mindestens dieser Anteil richtig
+ MIN_JE_KLASSE:8,     // Stufe bestanden: in jeder Klasse mindestens so viele Aufgaben
+ FENSTER:10,          // Stufe bestanden: je Klasse zählen die letzten so vielen ersten Versuche
+ UHR_S:15             // Stufe 3 (Form F): Ziel und Grenze je Stellung in Sekunden
 };
 export const KLASSEN=['drohung','chance','ruhig'];
 export const SCHRITTE=[{n:1,id:'veraendert',frage:'Was hat sein Zug verändert?'},{n:2,id:'droht',frage:'Was spielt er, wenn ich nichts tue?'},
@@ -293,3 +297,41 @@ export function folge(a,wert){const A=aufgabe(a,wert),S=A.schritte,s1=S[1],f=A.f
   bild(4,x.after,e4,[k.antwort+'r'],k.uci);bild(4,f,[['zurueck'],['besser',{zug:best}],[sicher]],[best])}
  else bild(4,f,[['f4'],['spiel',{zug:best}],[sicher]],[best]);
  return{id:a.id,k:a.k,bilder:B}}
+
+// ---------- Stufen, Bestehen, Kompetenzen (BS.4)
+// Stufe 1 Form G mit allen vier Fragen, Stufe 2 Form G nur mit Schritt 2 und 4, Stufe 3 Form F mit Uhr.
+export const STUFEN=[{n:1,form:'G',schritte:[1,2,3,4]},{n:2,form:'G',schritte:[2,4]},{n:3,form:'F',schritte:[],uhr:K.UHR_S}];
+// Schritt -> Kompetenz aus kompetenz.js: Schritt 1 und 2 sehen auf den Gegner (drohung), Schritt 3 und 4 sind die
+// Kontrolle vor dem eigenen Zug (sicherheit). Begründung in docs/blickschule.md.
+export const SCHRITT_KOMPETENZ={1:'drohung',2:'drohung',3:'sicherheit',4:'sicherheit'};
+
+// Wertung einer Aufgabe A (aus aufgabe()) auf Stufe s. Form G: antworten {1,2,3,4} wie bei werte(); gelöst, wenn jeder
+// Schritt der Stufe richtig ist. Form F: antworten {zug}, sek Sekunden bis zum Zug; gelöst, wenn der Zug kein Fehler ist
+// und höchstens UHR_S dauert. Ergebnis {id, k, s, richtig, schritte:{n:richtig}} bzw. {id, k, s, richtig, zug, verlust,
+// fehler, schritt (fehlerSchritt), sek}; null, wenn eine Antwort nicht wertbar ist.
+export function loese(A,s,antworten={},sek=null){const st=STUFEN[s-1];if(!st)return null;const o={id:A.id,k:A.k,s};
+ if(st.form=='F'){const k=kontrolle(A.fen,A.wert,antworten.zug);if(!k||k.fehler==null)return null;
+  return{...o,richtig:!k.fehler&&sek!=null&&sek<=st.uhr,zug:k.uci,verlust:k.verlust,fehler:k.fehler,schritt:fehlerSchritt(A,k.uci),sek}}
+ const schritte={};for(const n of st.schritte){const w=werte(A,n,antworten[n]);if(!w)return null;schritte[n]=w.richtig}
+ return{...o,richtig:Object.values(schritte).every(Boolean),schritte}}
+
+// Bestehen einer Stufe aus ihren Ergebnissen in zeitlicher Folge: je Aufgabe zählt nur der erste Versuch (kein Auswendig-
+// lernen), je Klasse die letzten FENSTER davon. Bestanden, wenn jede Klasse mindestens MIN_JE_KLASSE hat und davon
+// mindestens den Anteil AUFSTIEG richtig. Ergebnis {bestanden, je:{k:{n, richtig, quote}}}.
+export function bestehen(ergebnisse){const erst=new Map;for(const e of ergebnisse)if(e&&!erst.has(e.id))erst.set(e.id,e);
+ const je={};for(const k of KLASSEN){const L=[...erst.values()].filter(e=>e.k==k).slice(-K.FENSTER),r=L.filter(e=>e.richtig).length;
+  je[k]={n:L.length,richtig:r,quote:L.length?r/L.length:null}}
+ return{bestanden:KLASSEN.every(k=>je[k].n>=K.MIN_JE_KLASSE&&je[k].quote>=K.AUFSTIEG),je}}
+
+// Aktuelle Stufe aus allen Ergebnissen (Feld s): die erste nicht bestandene; fertig, wenn alle bestanden sind.
+export function stufe(ergebnisse){for(const st of STUFEN)if(!bestehen(ergebnisse.filter(e=>e?.s==st.n)).bestanden)return{stufe:st.n,fertig:false};
+ return{stufe:STUFEN.length,fertig:true}}
+
+// Antworten für den Übungskanal von kompetenz.js ({t, id, y, o, kp}), je Kompetenz höchstens eine je Aufgabe (uebung()
+// zählt nur die erste Begegnung mit einer id). Form G: Kompetenz der gestellten Schritte, richtig, wenn alle ihre Schritte
+// richtig sind. Form F: ein Fehler zählt bei der Kompetenz des Schritts, der ihn gefunden hätte; ein Zug ohne Fehler bei
+// drohung in Klasse drohung, sonst bei sicherheit. Die Uhr zählt nur für das Bestehen, nicht für die Kompetenz.
+export function kompetenzAntworten(e,t){if(!e)return[];const o={};
+ if(e.schritte)for(const [n,r] of Object.entries(e.schritte)){const kp=SCHRITT_KOMPETENZ[n];o[kp]=(o[kp]??true)&&r}
+ else o[e.fehler?SCHRITT_KOMPETENZ[e.schritt]:e.k=='drohung'?'drohung':'sicherheit']=!e.fehler;
+ return Object.entries(o).map(([kp,r])=>({t,id:'bs:'+e.id+':'+kp,y:'blick',o:r?1:0,kp}))}
