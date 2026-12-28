@@ -1,5 +1,5 @@
 // Spur TE: Einbau des ersten Kreislaufs (docs/vision-2500/PLAN.md, Abschnitt 6, TE.1 bis TE.7).
-import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import zlib from 'node:zlib';
 import {kat,Ln,T0} from './lernen-daten.mjs';
 import {uebung} from '../kompetenz.js';
 const root=new URL('../',import.meta.url),datei=f=>fs.readFileSync(new URL(f,root),'utf8');
@@ -200,7 +200,7 @@ test('TE.6: Kurverlauf als SVG mit Ausgangswert, dünne Wochen hohl, Tabelle je 
 test('TE.6: Einbau auf Fortschritt, Offline',()=>{const a=datei('app.js'),sw=datei('sw.js');
  assert.match(a,/const kpd=\(\)=>KPD\.d&&mitProfil\(KPD\.d,Pr\.profil\(\)\);/,'Profil vom PC hat Vorrang, auch für Heute');
  assert.match(a,/\+kurVerlaufHtml\(kurVerlauf\(kmod\(\),d,\{minuten:\(von,bis\)=>LZ\?Ln\.minutenJeKompetenz\(LZ,\{von,bis\}\):\{\}\}\)\)/);
- assert.match(sw,/const C='sc-34'/)});
+ assert.match(sw,/const C='sc-35'/)});
 
 test('TE.6: Profil vom PC hat Vorrang je Partie, jüngere Browser-Partien kommen dazu',()=>{const {mitProfil}=M6;
  const browser={partien:[{id:'a',sp:'blitz',at:1,n:9,zn:30},{id:'neu',sp:'blitz',at:T6-DAY,n:1,zn:40}],fehler:[{id:'a',art:'einsteller'},{id:'neu',art:'drohung'}]};
@@ -244,7 +244,7 @@ test('TE.4: Einbau der Frage nach der Fehlerkarte, Speichern am Eintrag, Regel g
  assert.match(sw,/'diagnose\.js'/,'saetze.js und app.js laden diagnose.js, auch offline')});
 
 // TE.4 Prüfung und TE.7: Ablauf vom eigenen Fehler bis zum Prüfungsergebnis mit dem echten pruef.json; Laden erst bei Bedarf.
-const {ziehe,werte,mitPruefung,paar,R:TR}=await import('../transfer.js');const {stand:kStand}=await import('../kompetenz.js');
+const {ziehe,werte,mitPruefung,mitAntwort,paar,R:TR}=await import('../transfer.js');const {stand:kStand}=await import('../kompetenz.js');
 const zufall=n=>()=>(n=(n*16807)%2147483647)/2147483647;
 const PRUEF=JSON.parse(datei('pruef.json')),KONTRAST=JSON.parse(datei('kontrast.json'));
 test('TE.4: vom Fehler über die Kur bis zum Prüfungsergebnis, Abbruch nach dem Ziehen verbraucht die Paare',()=>{const d=reihe5(40);
@@ -252,11 +252,13 @@ test('TE.4: vom Fehler über die Kur bis zum Prüfungsergebnis, Abbruch nach dem
  const z=ziehe(k.modell,'sicherheit',PRUEF.paare,{jetzt:T5+DAY,rng:zufall(7)});assert.ok(z.ok);
  assert.equal(z.paare.filter(p=>p.urteil=='sicher').length,TR.PRUEF_JE_KLASSE);assert.equal(z.paare.filter(p=>p.urteil=='fehler').length,TR.PRUEF_JE_KLASSE);
  assert.equal(z.modell.gezogen.length,24);assert.equal(z.modell.ziehung.sicherheit,T5+DAY,'gespeichert schon beim Ziehen: Abbruch zählt');
- assert.equal(ziehe(z.modell,'sicherheit',PRUEF.paare,{jetzt:T5+2*DAY}).grund,'zu_frueh','abbrechen und neu ziehen geht nicht');
+ const z2=ziehe(z.modell,'sicherheit',PRUEF.paare,{jetzt:T5+2*DAY,rng:zufall(9)});assert.equal(z2.fort,true,'abbrechen und neu ziehen geht nicht: dieselbe Prüfung');
+ assert.deepEqual(z2.paare.map(p=>p.id),z.paare.map(p=>p.id));assert.equal(z2.modell.gezogen.length,24);
  // Antworten wie aus paarFrage: {id, urteil, strafe, ms}; bei „fehler“ der bestrafende Zug als SAN vom Brett (mit #)
  const A=z.paare.map((p,i)=>({id:p.id,urteil:p.urteil,strafe:p.strafe&&(i%2?p.strafe+'#':p.strafe),ms:4000}));A[0]={...A[0],urteil:A[0].urteil=='sicher'?'fehler':'sicher',strafe:'a3'};
  const w=werte(z.paare,A,{komp:'sicherheit',jetzt:T5+DAY+6e5});assert.equal(w.richtig,23);assert.equal(w.bestanden,true);assert.equal(w.ms,4000);
- const m=mitPruefung(z.modell,w);assert.equal(m.pruef.length,1);assert.equal('einzeln' in m.pruef[0],false);
+ const m=mitPruefung(z.modell,w);assert.equal(m.pruef.length,1);assert.equal('einzeln' in m.pruef[0],false);assert.deepEqual(m.offen,{},'nach dem Ergebnis nichts mehr offen');
+ assert.equal(ziehe(m,'sicherheit',PRUEF.paare,{jetzt:T5+2*DAY}).grund,'zu_frueh');
  const st=kStand(m,{...d,jetzt:T5+DAY+6e5}).komp.sicherheit.pruefung;assert.equal(st.n,1);assert.equal(st.bestanden,1);
  // falscher Strafzug zählt nicht, immer „sicher“ besteht nicht
  const s=werte(z.paare,z.paare.map(p=>({id:p.id,urteil:'sicher'})),{komp:'sicherheit'});assert.equal(s.richtig,12);assert.equal(s.bestanden,false);
@@ -268,22 +270,46 @@ test('TE.4: pruef.json und kontrast.json im Paarformat, jede Stellung von kontra
  for(const [fen,u] of F)assert.deepEqual(u.sort(),['fehler','sicher'],fen)});
 test('TE.4: Prüfung und Kontrast als Ablauf in app.js, feste Sätze, Prüfung ohne Übungsprotokoll',()=>{const a=datei('app.js'),o=new Set(SZ.alle());
  assert.match(a,/const J=\{\},ladePaare=n=>J\[n\]\?\?=fetch\(n\)/,'erst bei Bedarf laden, einmal je Datei');
- assert.match(a,/await ladePaare\('pruef\.json'\);alive\(\);if\(!P\)return weg\(\);const r=ziehe\(kmod\(\),komp,P\);/);
+ assert.match(a,/const P=kmLade\(kmod\(\)\)\.offen\?\.\[komp\]\?\[\]:await ladePaare\('pruef\.json'\);alive\(\);if\(!P\)return weg\(\);const r=ziehe\(kmod\(\),komp,P\);/,'offene Prüfung geht auch ohne Netz weiter');
  const pr=a.slice(a.indexOf('async function pruefung('),a.indexOf('const pruefKnoepfe='));
- assert.match(pr,/return tab\('me'\)\}\n kspeichern\(r\.modell\);say\(satz\('pruef_start'\)\);/,'Modell gleich nach dem Ziehen gespeichert, vor dem ersten Warten');
+ assert.match(pr,/return tab\('me'\)\}\n kspeichern\(r\.modell\);const A=\[\.\.\.r\.antworten\];say\(satz\(r\.fort\?'pruef_weiter':'pruef_start'\)\);/,'Modell gleich nach dem Ziehen gespeichert, vor dem ersten Warten');
  assert.match(pr,/const w=werte\(r\.paare,A,\{komp\}\);kspeichern\(mitPruefung\(kmod\(\),w\)\)/);
  assert.doesNotMatch(pr,/Ln\.log|bump\(|done\(|urteil_richtig/,'Prüfung: keine Rückmeldung je Paar, kein Übungskanal');
  assert.match(a,/if\(a=='kur'&&f=='D'\)return kontrast\(k\);/);assert.match(a,/Ln\.log\(LZ,\{k:'a',y:'blick',id:'kx\|'\+p\.id,o:\+ok,[^}]*kp:k/);
  assert.match(a,/on\('\[data-pk\]',d=>start\('Prüfung',\(\)=>pruefung\(d\.pk\)\)\)/);assert.match(a,/\$\{kpHtml\(\)\}<\/div>\$\{pruefKnoepfe\(\)\}/);
- for(const k of ['paar_strafe','paar_strafe_falsch','paare_netz','pruef_start','pruef_bestanden','pruef_nicht','pruef_zu_frueh','pruef_vorrat'])for(const t of SZ.SATZ[k])assert.ok(o.has(t),k)});
-// Startgröße: was der erste Start lädt (sw.js F), in Bytes, wie es im Cache liegt, gegen den Stand vor TE (f810524^). Gemessen werden
+ for(const k of ['paar_strafe','paar_strafe_falsch','paare_netz','pruef_start','pruef_weiter','pruef_bestanden','pruef_nicht','pruef_zu_frueh','pruef_vorrat'])for(const t of SZ.SATZ[k])assert.ok(o.has(t),k)});
+// B1 (Browserprüfung 28.12.): eine angefangene Prüfung bleibt offen (gezogene Paare und Antworten), geht beim nächsten Öffnen weiter,
+// wird nicht neu gezogen; Zurück fragt in der Seite nach.
+test('B1: angefangene Prüfung gespeichert, fortgesetzt, nicht neu gezogen; Zurück fragt nach',()=>{const d=reihe5(40);
+ const k=kurPlan(null,20,{daten:d,pool:d.fehler,jetzt:T5}),z=ziehe(k.modell,'sicherheit',PRUEF.paare,{jetzt:T5+DAY,rng:zufall(3)});assert.ok(z.ok);assert.equal(z.fort,undefined);
+ assert.equal(z.modell.offen.sicherheit.paare.length,24);assert.deepEqual(z.modell.offen.sicherheit.antworten,[]);
+ const antw=p=>({id:p.id,urteil:p.urteil,strafe:p.strafe,ms:3000});let m=z.modell;for(const p of z.paare.slice(0,5))m=mitAntwort(m,'sicherheit',antw(p));
+ m=mitAntwort(m,'sicherheit',{...antw(z.paare[0]),urteil:'x'});m=mitAntwort(m,'sicherheit',antw(z.paare[0]));assert.equal(m.offen.sicherheit.antworten.length,5,'je Paar die letzte Antwort');
+ assert.equal(mitAntwort(m,'drohung',antw(z.paare[0])),m,'ohne offene Prüfung bleibt das Modell');
+ m=JSON.parse(JSON.stringify(m));   // wie sc-kompetenz in localStorage
+ for(const vorrat of [PRUEF.paare,[]]){const f=ziehe(m,'sicherheit',vorrat,{jetzt:T5+3*DAY});assert.equal(f.ok,true);assert.equal(f.fort,true,'offen: fortsetzen statt neu ziehen oder zu früh');
+  assert.deepEqual(f.paare.map(p=>p.id),z.paare.map(p=>p.id));assert.deepEqual(f.paare[0],z.paare[0]);assert.equal(f.antworten.length,5);assert.equal(f.modell.gezogen.length,24)}
+ const A=[...m.offen.sicherheit.antworten,...z.paare.slice(5).map(antw)],w=werte(z.paare,A,{komp:'sicherheit',jetzt:T5+3*DAY});assert.equal(w.richtig,24);
+ const e=mitPruefung({...m,offen:{...m.offen,drohung:{t:1,paare:z.paare,antworten:[]}}},w);assert.deepEqual(Object.keys(e.offen),['drohung'],'nur die eigene Kompetenz abgeschlossen');
+ assert.equal(ziehe(mitPruefung(m,w),'sicherheit',PRUEF.paare,{jetzt:T5+4*DAY}).grund,'zu_frueh');
+ const a=datei('app.js'),pr=a.slice(a.indexOf('async function pruefung('),a.indexOf('const pruefKnoepfe='));
+ assert.match(pr,/if\(A\.some\(a=>a\.id==p\.id\)\)continue;/,'beantwortete Stellungen nicht noch einmal');
+ assert.match(pr,/const a=await paarFrage\(p\);A\.push\(a\);kspeichern\(mitAntwort\(kmod\(\),komp,a\)\)/,'jede Antwort sofort gespeichert');
+ assert.match(pr,/halt=\(\)=>verlassen\(A\.length,r\.paare\.length\);/);assert.match(pr,/halt=null;const w=werte/,'nach der letzten Antwort keine Rückfrage mehr');
+ assert.match(a,/const verlassen=\(n,von\)=>document\.querySelector\('dialog\.sh'\)\|\|sheet\('Prüfung unterbrechen\?'/,'Rückfrage nicht doppelt');assert.match(a,/<b>Später fortsetzen<\/b>/);assert.match(a,/data-v=s\]'\)\.onclick=\(\)=>\{zu\(\);tab\('me'\)\}/);
+ assert.match(a,/\$\('#back'\)\.onclick=\(\)=>halt\?halt\(\):tab\(cur\);/,'Zurück fragt in der Seite');
+ assert.match(a,/if\(!halt\)return tab\(cur\);try\{history\.pushState\(\{st:1\},''\)\}catch\{\}halt\(\)/,'Zurück-Geste ebenso');
+ assert.match(a,/function start\(title,fn\)\{const id=\+\+run;halt=null;/);assert.match(a,/flush\(\);run\+\+;halt=null;/);
+ assert.match(a,/AKTIV\.includes\(m\.kuren\[k\]\?\.status\)\|\|m\.offen\?\.\[k\]/,'Knopf auch für eine offene Prüfung');assert.match(a,/Prüfung\$\{o\?' fortsetzen':''\}/)});
+
+// Startgröße: was der erste Start lädt (sw.js F), ausgeliefert (gzip, zlib Stufe 6, je Datei), gegen den Stand vor TE (f810524^). Gemessen werden
 // die Dateien, die TE geändert hat, und die drei Module, die TE in F aufgenommen hat. Ändert eine spätere Spur diese Dateien, zieht sie GRUND nach.
-const GRUND={'app.js':127887,'meine.js':4826,'saetze.js':19676,'lernen.js':27781,'partien.js':11513,'index.html':2401,'style.css':27664,'sw.js':2968};
+const GRUND={'app.js':45703,'meine.js':2255,'saetze.js':7080,'lernen.js':11396,'partien.js':4915,'index.html':988,'style.css':7014,'sw.js':1430};
 test('TE.7: Dateiliste ohne pruef.json und kontrast.json, Startgröße wächst um höchstens 60 kB',()=>{const sw=datei('sw.js');
  const F=eval(sw.match(/F=(\[.*?\]);\n/s)[1]);for(const f of ['pruef.json','kontrast.json','kontrast-wert.json'])assert.ok(!F.includes(f),f);
  for(const f of ['kompetenz.js','transfer.js','diagnose.js','saetze.js','meine.js'])assert.ok(F.includes(f),f);
  for(const f of F.filter(f=>!/\/$/.test(f)&&!f.startsWith('audio/')&&f!='plan.bin'))assert.ok(fs.existsSync(new URL(f,root)),'fehlt auf der Platte: '+f);
- const b=f=>fs.statSync(new URL(f,root)).size;
+ const b=f=>zlib.gzipSync(fs.readFileSync(new URL(f,root))).length;
  const mehr=Object.entries(GRUND).reduce((s,[f,g])=>s+b(f)-g,0)+['kompetenz.js','transfer.js','diagnose.js'].reduce((s,f)=>s+b(f),0);
  assert.ok(mehr<=60e3,`Startgröße +${mehr} Byte`)});
 

@@ -309,6 +309,9 @@ export const SATZ={
  "pruef_start": [
   "Prüfung: vierundzwanzig neue Stellungen. Ich sage erst am Ende, wie es lief."
  ],
+ "pruef_weiter": [
+  "Die Prüfung geht weiter, wo du aufgehört hast. Ich sage erst am Ende, wie es lief."
+ ],
  "pruef_bestanden": [
   "Prüfung bestanden."
  ],

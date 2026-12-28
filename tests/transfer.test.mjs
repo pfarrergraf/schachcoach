@@ -117,10 +117,14 @@ test('Ziehen: 24 neue Paare, 12 je Klasse, je Stellung eines, nie ein schon gezo
  const z=p=>p.filter(x=>x.urteil=='sicher').length;assert.equal(z(a.paare),12);assert.equal(new Set(a.paare.map(p=>p.fen)).size,24);
  assert.deepEqual(a.modell.gezogen,a.paare.map(p=>p.id));assert.equal(a.modell.ziehung.sicherheit,T);
  assert.deepEqual(ziehe(neuesModell(),'sicherheit',VORRAT,{jetzt:T,rng:mulberry(1)}).paare,a.paare,'fester Startwert, gleiche Ziehung');
- assert.equal(ziehe(a.modell,'sicherheit',VORRAT,{jetzt:T+7*D-1,rng:mulberry(2)}).grund,'zu_frueh');
- const b=ziehe(a.modell,'sicherheit',VORRAT,{jetzt:T+7*D,rng:mulberry(2)});assert.equal(b.ok,true);
+ // offen (B1): solange die Prüfung nicht gewertet ist, kommt dieselbe zurück; danach sperrt das Ziehen 7 Tage
+ const o=ziehe(a.modell,'sicherheit',VORRAT,{jetzt:T+8*D,rng:mulberry(2)});assert.equal(o.fort,true);assert.deepEqual(o.paare,a.paare);
+ const fertig=(r,t)=>mitPruefung(r.modell,werte(r.paare,[],{komp:'sicherheit',jetzt:t})),af=fertig(a,T+D);
+ assert.equal(ziehe({...a.modell,offen:{}},'sicherheit',VORRAT,{jetzt:T+7*D-1,rng:mulberry(2)}).grund,'zu_frueh','das Ziehen zählt wie eine Prüfung');
+ assert.equal(ziehe(af,'sicherheit',VORRAT,{jetzt:T+7*D-1,rng:mulberry(2)}).grund,'zu_frueh');
+ const b=ziehe(af,'sicherheit',VORRAT,{jetzt:T+8*D,rng:mulberry(2)});assert.equal(b.ok,true);
  const altF=new Set(a.paare.map(p=>p.fen));for(const p of b.paare){assert.ok(!a.modell.gezogen.includes(p.id));assert.ok(!altF.has(p.fen),'keine gesehene Stellung')}
- const c=ziehe(b.modell,'sicherheit',VORRAT,{jetzt:T+14*D,rng:mulberry(3)});assert.equal(c.ok,false);assert.equal(c.grund,'vorrat');assert.ok(c.frei.sicher+c.frei.fehler<24);
+ const c=ziehe(fertig(b,T+8*D),'sicherheit',VORRAT,{jetzt:T+16*D,rng:mulberry(3)});assert.equal(c.ok,false);assert.equal(c.grund,'vorrat');assert.ok(c.frei.sicher+c.frei.fehler<24);
  // über viele Startwerte: nie ein gezogenes Paar, nie eine Stellung doppelt
  for(let s=1;s<=50;s++){const m={...neuesModell(),gezogen:VORRAT.slice(0,40).map(x=>x[0])},r=ziehe(m,'sicherheit',VORRAT,{jetzt:T,rng:mulberry(s)});
   assert.ok(r.ok);for(const p of r.paare)assert.ok(!m.gezogen.includes(p.id));assert.equal(new Set(r.paare.map(p=>p.fen)).size,24)}

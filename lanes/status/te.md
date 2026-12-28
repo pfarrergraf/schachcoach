@@ -161,7 +161,7 @@ TE.1 bis TE.7 fertig (7 von 7). Mit dieser Runde: Prüfung als Ablauf, Form D �
 - Ein noch offener alter Tab mit v1-Code baut beim nächsten Start aus dem alten Spielstand neu auf, wenn er den v2-Stand
   liest. Die App lädt sich bei neuer Fassung selbst neu (`controllerchange`, `app.js` letzte Zeile); Restrisiko nur bei
   gleichzeitig offenen Tabs.
-- Startgröße +58,8 kB von 60 kB, siehe TE.7; der Test misst nur TE und KM gegen den Stand vor TE.
+- Startgröße seit b91ad25 ausgeliefert gemessen (gzip je Datei, te-q1): +24,8 kB von 60 kB gegen den Stand vor TE.
 - Form C ist `judge()` (Partieblick, Karte `sicher`): passt für `sicherheit`, für `drohung` nur genähert.
 - Kurschritte starten die Kur automatisch, sobald Heute mit Partiedaten gezeichnet wird; eine Frage an den Nutzer gibt
   es dafür nicht (docs/kompetenz.md, Punkt 10).
@@ -175,9 +175,20 @@ TE.1 bis TE.7 fertig (7 von 7). Mit dieser Runde: Prüfung als Ablauf, Form D �
 - Selbstauskunft `us` geht seit b6467e9 mit Export und Import (te-q2). Auf dem zweiten Gerät wartet sie in `m:'us'`,
   bis die Hintergrundauswertung den Fehler anlegt.
 
+## B1: angefangene Prüfung bleibt offen (1072b5a, f370623)
+
+- `transfer.js`: `ziehe` legt `offen[komp]` {t, paare, antworten} an und gibt eine offene Prüfung mit `fort:true` zurück,
+  statt neu zu ziehen (auch in der 7-Tage-Sperre, auch ohne `pruef.json`). `mitAntwort` hält jede Antwort fest,
+  `mitPruefung` schließt ab. Format in docs/kompetenz.md.
+- `app.js`: Speichern nach jeder Antwort, beantwortete Stellungen übersprungen, Knopf „Prüfung fortsetzen: …“ mit
+  „n von 24 beantwortet“. Zurück und Zurück-Geste öffnen „Prüfung unterbrechen?“ mit „Später fortsetzen“ und „Weiter
+  prüfen“. Neuer Satz `pruef_weiter`, Cache `sc-35`.
+- Tests: B1 in tests/te.test.mjs; TE.4 und tests/transfer.test.mjs (Sperre nach dem Ziehen jetzt nach gewerteter
+  Prüfung) angepasst. Suite 394/0, check.mjs in Ordnung.
+- Für die Browser-Nachprüfung: Das Blatt „Prüfung unterbrechen?“ hat oben den allgemeinen Knopf „Fertig“ (schließt,
+  Prüfung geht weiter).
+
 ## Nächster Schritt
 
-TE.1 bis TE.7 abgehakt, te-q2 erledigt (b6467e9). Offen: Befunde B1 bis B6 der Browserprüfung (handoff/answers/te.md,
-28.12. 09:56), je einer eine Scheibe mit Test, Reihenfolge B1, B2, B3, dann B4 bis B6; danach done. Vorher TE.7 auf
-gzip umstellen (te-q1: die ausgelieferte Größe zählt); roh sind nur noch 99 Byte frei. Wiring `tools/meine.py` bleibt
-beim Integrator.
+TE.1 bis TE.7, te-q2, TE.7 auf gzip (b91ad25) und B1 erledigt. Offen: B2, B3, dann B4 bis B6 (handoff/answers/te.md,
+28.12. 09:56), je einer eine Scheibe mit Test; danach done. Wiring `tools/meine.py` bleibt beim Integrator.

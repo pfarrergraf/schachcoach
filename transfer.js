@@ -64,8 +64,11 @@ const san=s=>String(s??'').replace(/[+#!?\s]/g,'');
 
 // 24 neue Paare ziehen: kein schon gezogenes Paar, keine schon gesehene Stellung, je Stellung höchstens ein Paar, 12 je Klasse.
 // Die Kennungen kommen schon beim Ziehen nach `gezogen`, damit eine abgebrochene Prüfung nicht neu gewürfelt werden kann.
-// Ergebnis {ok, paare, modell} oder {ok:false, grund:'zu_frueh', ab} bzw. {ok:false, grund:'vorrat', frei:{sicher, fehler}}.
-export function ziehe(modell,komp,vorrat=[],{jetzt=Date.now(),rng=Math.random}={}){const m=ladeModell(modell);
+// Die gezogenen Paare liegen bis zum Ergebnis unter `offen[komp]` ({t, paare, antworten}); solange dort eine Prüfung steht,
+// wird nicht neu gezogen, sondern diese mit `fort:true` und den bisherigen Antworten fortgesetzt.
+// Ergebnis {ok, paare, antworten, modell, fort?} oder {ok:false, grund:'zu_frueh', ab} bzw. {ok:false, grund:'vorrat', frei:{sicher, fehler}}.
+export function ziehe(modell,komp,vorrat=[],{jetzt=Date.now(),rng=Math.random}={}){const m=ladeModell(modell),o=m.offen?.[komp];
+ if(o?.paare?.length)return{ok:true,fort:true,paare:o.paare.map(x=>Array.isArray(x)?paar(x):x),antworten:o.antworten??[],modell:m};
  const zuletzt=Math.max(-Infinity,m.ziehung?.[komp]??-Infinity,...m.pruef.filter(p=>p.komp==komp).map(p=>p.t));
  if(jetzt-zuletzt<R.PRUEF_ABSTAND_TAGE*TAG)return{ok:false,grund:'zu_frueh',ab:zuletzt+R.PRUEF_ABSTAND_TAGE*TAG};
  const alle=vorrat.map(x=>Array.isArray(x)?paar(x):x),ids=new Set(m.gezogen),fens=new Set(alle.filter(p=>ids.has(p.id)).map(p=>p.fen));
@@ -74,7 +77,10 @@ export function ziehe(modell,komp,vorrat=[],{jetzt=Date.now(),rng=Math.random}={
  const n={sicher:0,fehler:0},hier=new Set,wahl=[];
  for(const p of frei){if(n[p.urteil]>=R.PRUEF_JE_KLASSE||hier.has(p.fen))continue;hier.add(p.fen);n[p.urteil]++;wahl.push(p)}
  if(n.sicher<R.PRUEF_JE_KLASSE||n.fehler<R.PRUEF_JE_KLASSE)return{ok:false,grund:'vorrat',frei:n};
- return{ok:true,paare:wahl,modell:{...m,gezogen:[...m.gezogen,...wahl.map(p=>p.id)],ziehung:{...m.ziehung,[komp]:jetzt}}}}
+ return{ok:true,paare:wahl,antworten:[],modell:{...m,gezogen:[...m.gezogen,...wahl.map(p=>p.id)],ziehung:{...m.ziehung,[komp]:jetzt},offen:{...m.offen,[komp]:{t:jetzt,paare:wahl,antworten:[]}}}}}
+// Eine Antwort der offenen Prüfung festhalten (je Paar die letzte), damit ein Abbruch nichts verliert.
+export function mitAntwort(modell,komp,a){const m=ladeModell(modell),o=m.offen?.[komp];if(!o)return m;
+ return{...m,offen:{...m.offen,[komp]:{...o,antworten:[...(o.antworten??[]).filter(x=>x.id!=a.id),a]}}}}
 
 // Werten erst am Ende. antworten: [{id, urteil, strafe?, ms?}]. Eine Antwort „fehler“ zählt nur mit dem bestrafenden Zug;
 // fehlt eine Antwort, ist sie falsch. Ergebnis im Format von pruefung() in kompetenz.js, dazu Einzelheiten für die Anzeige.
@@ -84,8 +90,9 @@ export function werte(paare,antworten=[],{komp,jetzt=Date.now()}={}){const A=new
  const richtig=klassen.sicher[0]+klassen.fehler[0],ms=einzeln.map(e=>e.ms).filter(x=>x!=null);
  return{komp,t:jetzt,klassen,richtig,n:einzeln.length,bestanden:richtig>=R.BESTEHEN&&klassen.sicher[0]>=R.BESTEHEN_JE_KLASSE&&klassen.fehler[0]>=R.BESTEHEN_JE_KLASSE,
   ms:ms.length?Math.round(ms.reduce((s,x)=>s+x,0)/ms.length):null,einzeln}}
-// Ergebnis ins Modell übernehmen (ohne Einzelheiten).
-export function mitPruefung(modell,{komp,t,klassen,richtig,n,bestanden,ms}){const m=ladeModell(modell);return{...m,pruef:[...m.pruef,{komp,t,klassen,richtig,n,bestanden,ms}]}}
+// Ergebnis ins Modell übernehmen (ohne Einzelheiten); die offene Prüfung dieser Kompetenz ist damit abgeschlossen.
+export function mitPruefung(modell,{komp,t,klassen,richtig,n,bestanden,ms}){const m=ladeModell(modell),{[komp]:_,...offen}=m.offen??{};
+ return{...m,pruef:[...m.pruef,{komp,t,klassen,richtig,n,bestanden,ms}],offen}}
 
 // ---------- Status einer Schwäche (Tabelle in Abschnitt 5)
 // Übergang aus dem bisherigen Status und den Belegen: `behoben` bleibt, bis die Rückfallbedingung gilt; aus `rueckfall` führt
