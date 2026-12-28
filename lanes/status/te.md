@@ -93,6 +93,8 @@ TE.1, TE.2, TE.3 und TE.5 fertig (4 von 7).
 - Kurschritte starten die Kur automatisch, sobald Heute mit Partiedaten gezeichnet wird; eine Frage an den Nutzer gibt
   es dafür nicht (docs/kompetenz.md, Punkt 10).
 - Form E (Ernstfall) ist eine ganze Partie ab der Fehlerstellung und kann länger dauern als ihre geplanten Sekunden.
+- `ladeKp()` läuft jetzt auch auf Heute (Starttab): beim Öffnen der App liest sie alle Partien und Fehler aus IndexedDB
+  (ohne 3000er-Grenze), bisher nur auf Fortschritt. Bei der Geräteprüfung auf die Startzeit achten.
 
 ## Nächster Schritt
 
