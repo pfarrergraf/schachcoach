@@ -1,0 +1,13 @@
+{
+  "lane": "vr",
+  "ready": null,
+  "ready_base": null,
+  "done": false,
+  "waits_on": [],
+  "wiring": [
+    "Format vorrat/<system>.json und Abfragen in docs/vorrat.md (für co und vt): einordnen() gibt null, wenn der Zug nicht im Vorrat steht; dann rechnet der Browser wie bisher. Noch keine Änderung an Shared Files nötig."
+  ],
+  "questions": [],
+  "next": "VR.2: in tools/vorrat.mjs den Befehl 'rechnen london' bauen (pool(4,{threads:4}), nice -n 15, STOCKFISH=$HOME/.local/bin/stockfish, Zwischenstand je Stellung als JSONL unter $HOME/.cache/schachcoach-vorrat/london.jsonl, fortsetzbar; Tiefe 24 MultiPV 3, Tiefe 30 wo Abstand der zwei besten < 15 oder Falle; Linie endet ab ±300 oder Halbzug 28). Englund-Fallen aus lessons/basis.js und lessons/ergaenzung.js als Zwangslinien dazunehmen. Lauf im Hintergrund starten (≈25 h), danach Paketbau 'packen london' aus dem Zwischenstand und Abdeckungsmessung (Anteil der Partien aus human.json bis Zug 6, 8, 10) schreiben. Annahmen und Schätzung: lanes/status/vr.md.",
+  "round": {"turns": 40, "minutes": 45, "account": "c3"}
+}

@@ -1,0 +1,75 @@
+# Vorrat: tief vorausgerechneter Baum je System
+
+Plan: [PLAN.md, Abschnitt 22](vision-2500/PLAN.md). Aufgaben: TASKS.md, Abschnitt VR.
+Coach-Partie, Fallen-Runde, Vertiefung und „Zeig mir“ antworten aus vorgerechneten Daten. Stockfish im Browser rechnet
+nur noch Züge, die nicht im Vorrat stehen. Die Daten erzeugt `tools/vorrat.mjs` auf dem PC.
+
+## Format (`vorrat/<system>.json`, Fassung `v:1`)
+
+```js
+{v:1, id:'london', name:'Londoner System', seite:'w', erzeugt:'2026-12-29',
+ sf:{tiefe:24, schluessel:30, multi:3},
+ k:{'<epd>': {n?:'Englund-Gambit', e:[170,30], p?:33600, z:[Zug, …]}}}
+// Zug:
+{m:'dxe5', k:'b', d:0, t:30, a?:.084, n?:33600, f?:'Nc6 Nf3 Qe7', r?:'Ein Satz.', fa?:'Name der Falle', rep?:1}
+```
+
+- **Schlüssel** ist die EPD aus den ersten vier Feldern der FEN, en passant nur bei schlagbarem Bauern, genau wie in
+  `human.json` (`epd()` in `vorrat.js`).
+- `e`: Bewertung der Stellung **aus Sicht der eigenen Seite** (`seite`), dazu die Tiefe. Matt = ±(10000−10n) wie in
+  `book.json`.
+- `d`: Abstand eines Zugs zum besten Zug in Hundertsteln, aus Sicht des Ziehenden, nie negativ. `t`: Tiefe dieses Werts.
+- `k` (Art, gilt für beide Seiten): `b` bester, `g` gleich gut (unter 15), `s` spielbar (unter 50, wie `warum.js`),
+  `u` ungenau, `f` Fehler (ab 150, wie `repertoire.json`). Schwellen in `K` (`vorrat.js`).
+- `a`, `n`: Anteil und Zahl der Partien, nur mit Beleg aus `human.json` (1200 bis 1499). Ohne Beleg fehlen beide.
+- `f`: Folge nach dem Zug (SAN, beginnt mit der Antwort). Fehlt, wenn der Baum nach dem Zug weitergeht; dann ergibt
+  `weg()` die Folge aus dem Baum. `r`: Grund, ein Satz, am Brett geprüft. `fa`: Name der Falle. `rep:1`: Repertoirezug.
+- **Baum:** Nach jedem Gegnerzug mit Anteil, nach der besten Verteidigung und nach jedem Fallenzug geht es weiter; nach
+  eigenen Zügen nur mit dem besten oder dem Repertoirezug. Alle anderen eigenen Züge stehen mit Abstand, Folge und Grund
+  da, damit der Coach jeden naheliegenden Zug sofort einordnen kann.
+
+## Abfragen (`vorrat.js`, rein, nur `chess.js`)
+
+| Funktion | Ergebnis |
+|---|---|
+| `lade(id, {holen, basis})` | Paket, einmal je Sitzung; Fehler werden nicht gemerkt |
+| `stellung(P, fen)` | Knoten mit `epd`, `am`, `eigen` oder `null` |
+| `einordnen(P, fen, zug)` | `{m, k, art, d, t, a?, n?, f:[SAN], r?, fa?}` oder `null` (dann rechnet der Browser) |
+| `ziehe(P, fen, zufall, {min, ohneFehler})` | Gegnerzug nach Zahl der Partien; ohne Beleg der beste Zug |
+| `bester(P, fen)`, `weiter(P, fen)`, `weg(P, fen, zug, max)`, `name(P, fen)` | bester Zug, Äste des Baums, Folge, Name |
+
+Beispiel Coach-Partie (Spur co): Gegnerzug ziehen, eigenen Zug einordnen.
+
+```js
+import * as Vr from './vorrat.js';
+const P = await Vr.lade('london');
+const g = Vr.ziehe(P, fen);                    // {m:'d5', a:.511, n:…}
+const u = Vr.einordnen(P, fenNachher, 'Bg5');  // {k:'s', art:'spielbar', d:30, f:['h6','Bh4'], r:'…'} oder null
+```
+
+Beispiel Vertiefung (Spur vt): Name der Stellung und die Äste mit Anteil.
+
+```js
+Vr.name(P, fen);                               // 'Englund-Gambit'
+Vr.weiter(P, fen).map(z => [z.m, z.a, z.k]);   // Gegnerantworten mit Anteil und Art
+```
+
+## Umfang (Schätzung vom 29.12.2026, `node tools/vorrat.mjs schaetzen alle`)
+
+Gezählt ohne Engine aus `human.json`, `elite.json`, `book.json`, `repertoire.json` und `traps.json`. Ab Halbzug 16
+endet die Statistik (nur Stellungen ab 100 Partien); von dort läuft jede Linie mit bestem Spiel bis Zug 14 weiter.
+Größe aus einem Ersatzpaket gleicher Form mit zufälligen Folgen (echte Folgen packen eher besser).
+
+| System | mit Statistik | bis Zug 14 | gzip (Ersatz) |
+|---|---|---|---|
+| Londoner System samt Englund-Gambit | 1 546 | ≈ 14 600 | ≈ 580 kB |
+| Caro-Kann | 987 | ≈ 8 550 | ≈ 340 kB |
+| Slawisch | 214 | ≈ 1 360 | ≈ 60 kB |
+| Italienisch | 772 | ≈ 6 530 | ≈ 260 kB |
+
+Rechenzeit (Stichprobe 16 Stellungen, 4 Prozesse zu 4 Fäden, `nice -n 15`): Tiefe 24 mit drei Varianten ≈ 15 s je
+Stellung, Tiefe 30 ≈ 39 s. An 73 % der eigenen Stellungen liegen die beiden besten Züge weniger als 15 Hundertstel
+auseinander; dort gilt Tiefe 30. London ≈ 25 Stunden, alle vier Systeme ≈ 53 Stunden bei 16 Fäden. Stellungen ab
+±300 beenden eine Linie früher, das senkt beides.
+
+Abschnitte zu Abdeckung, tatsächlicher Größe, Nachrechnen und den festen Sätzen folgen mit VR.2 bis VR.6.
