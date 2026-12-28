@@ -1,7 +1,6 @@
 {
   "lane": "be",
-  "ready": "0b83462",
-  "ready_base": "b405a54",
+  "ready": null,
   "done": false,
   "waits_on": [
     "Spur wl: WL.4 auf main (BE.10)",
@@ -13,10 +12,10 @@
     "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen (1 Zeile: for(const g of Object.values(json('begleiter.json')…))add('coach',…)); app.js spricht sie dann, sobald sie zusätzlich in saetze.js BE stehen oder der Aufruf sie freigibt. Bis dahin stumm."
   ],
   "questions": [],
-  "next": "BE.10 sobald WL.4 auf main abgehakt ist (git show main:TASKS.md | grep 'WL.4'): nach einem richtigen Zug in Taktik, Zugkarte, eigenen Fehlern und Blickschule die Begründung zeigen (PLAN.md Abschnitt 15.1, Antwortdatei 28.12. 13:12). Danach BE.11 nach WL.5. BE.9 ist fertig (widerlegt/folgeZeig in app.js); bis dahin nichts offen, das nicht blockiert ist.",
+  "next": "BE.10 sobald WL.4 auf main abgehakt ist (git show main:TASKS.md | grep 'WL.4'): nach einem richtigen Zug in Taktik, Zugkarte, eigenen Fehlern und Blickschule die Begründung zeigen (PLAN.md Abschnitt 15.1, Antwortdatei 28.12. 13:12). Danach BE.11 nach WL.5. BE.1 bis BE.9 sind fertig und auf main (0b83462 gemergt); der Sofort-Wunsch aus 13:12 (kein gain()-Satz für fremden Zug nach „Genau.“) ist in app.js mistake() schon umgesetzt. Bis WL.4 nichts offen, das nicht blockiert ist.",
   "round": {
-    "turns": 40,
-    "minutes": 40,
+    "turns": 6,
+    "minutes": 3,
     "account": "c3"
   }
 }
