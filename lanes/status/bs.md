@@ -38,21 +38,23 @@ BS.1 fertig (1 von 5). BS.2 als Pilot geliefert (20 je Klasse), nicht abgehakt: 
   mindestens `FEHLER_CP` verliert (aus multi 4 nach dem Zug). `kontrolle()` liefert `antworten`, `werte(…,4)` nimmt
   jede davon. `st` ist jetzt eine Zahl: Gewinn, wenn der Gegner nach dem stillen besten Zug passt; ab `K.STILL_CP`
   (150) stille Drohung. Neu in `K`: `STILL_CP`, `BAND_VIEL` (25), `BAND_WENIG` (14), `AUSGLEICH` (10); neu
-  `band()`, `merkmale()`, `ausgleich()`. `t` = kleinste Tiefe aller Linien, die eine Bedingung tragen.
+  `band()`, `merkmale()`, `ausgleich()`. `t` = kleinste Tiefe aller Linien, die eine Bedingung tragen (Züge, Freizug, `st`).
+- Kennung `bs-` + fnv(Stellung vor dem Zug und Zug) in Basis 36: bleibt beim Neuerzeugen für dieselbe Stellung gleich.
 - `tests/blickschule-daten.test.mjs` liest nur die beiden Dateien: Anzahl (30, als Pilot 20 bis 30 mit Befund),
   Klasse aus den Werten, `t >= 20`, `z` deckt jeden legalen Zug, Widerlegung je Fehlerzug, Ausgleich, Trennung.
 
 ### Befund: Die Klasse `chance` gibt es nach 13.1 fast nur im Endspiel
 
 Bestätigt mit Tiefe 20 (Band 1/2/3 = ab 25 / 15–24 / bis 14 Steine): drohung 79/60/20, chance **0/0/61**,
-ruhig 60/11/29. Grund: `fz` = beste Bewertung minus Bewertung nach Passen. Passen ist fast immer mindestens so gut wie
-der zweitbeste Zug, also ist `fz >= e − e(2)`. `chance` verlangt `e − e(2) >= 200` und zugleich `fz < 80`; das geht
-nur, wenn Passen 120 cp besser ist als jeder andere Zug, also bei Zugzwang. Im Vorfilter hatten von 93 425
+ruhig 60/11/29. Grund: `fz` = beste Bewertung minus Bewertung nach Passen. Der zweitbeste Zug ist fast immer
+mindestens so gut wie Passen, also ist `fz` mindestens „bester minus zweitbester Zug“. `chance` verlangt, dass der
+beste Zug 200 cp vor dem zweitbesten liegt, und zugleich `fz < 80`; das geht nur, wenn Passen 120 cp besser ist als
+jeder andere Zug, also bei Zugzwang. Im Vorfilter hatten von 93 425
 Kandidaten nur 315 die Klasse chance. Die verpasste eigene Chance zählt so als Drohung des Gegners.
 Folge: Ausgeglichen nach Bändern geht nur fast ohne Band 1 und 2. Geliefert ist deshalb der Pilot: 20 je Klasse,
 je Klasse 18 oder 20 Stellungen mit wenigen Steinen; Abstand Schlagzug 10, Schach 10, Bänder 10/0/10 Punkte.
 Dazu enthält chance Stellungen, in denen der Lernende verloren steht und der beste Zug nur Schlimmeres verhindert
-(bs-023: −506, Freizug −503). Frage bs-q1 schlägt vor, den Freizug für chance gegen den zweitbesten Zug zu messen.
+(Ka7 bei −506, Freizug −503). Frage bs-q1 schlägt vor, den Freizug für chance gegen den zweitbesten Zug zu messen.
 
 ### Restrisiko Trennung von PW
 
@@ -72,6 +74,7 @@ Partien und Stellungen ausschließen, sonst schlägt der Trennungstest von BS an
 
 ## Nächster Schritt
 
-BS.3 (zwölf Folgen zum Zuschauen, vier je Klasse) auf dem Piloten aufbauen; die Folgen nur über Kennungen aus
-`blickschule.json` ansprechen, damit ein Neuerzeugen nach bs-q1 nur die Auswahl tauscht. Nach der Antwort auf bs-q1:
-`klasse()` anpassen, `tools/blickschule.mjs` neu laufen lassen (Zwischenspeicher bleibt), BS.2 mit 30 je Klasse abhaken.
+BS.4 (Stufen 1 bis 3, Regel für das Bestehen, Zuordnung zu den Kompetenzen, Simulation von vier Lernertypen): braucht
+nur Klassen und Anzahlen aus `blickschule.json` und übersteht das Neuerzeugen. BS.3 erst nach bs-q1, weil die
+Folgen an konkreten Stellungen hängen und chance dann neu gewählt wird. Nach der Antwort auf bs-q1: `klasse()`
+anpassen, `tools/blickschule.mjs` neu laufen lassen (Zwischenspeicher bleibt), BS.2 mit 30 je Klasse abhaken.

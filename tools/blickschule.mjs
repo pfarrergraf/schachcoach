@@ -68,7 +68,7 @@ async function wert(nach,depth,multi){const L=await ana(nach,depth,multi);if(!L.
  // t: kleinste erreichte Tiefe aller Linien, die eine Bedingung tragen (Zug, Freizug)
  const w={t:Math.min(...L.map(x=>x.d),...F.map(x=>x.d)),e,fz,dz,z};
  // st: bester Zug still -> Gewinn, wenn der Gegner danach passt
- const b=zug(nach,L[0].pv[0]);if(b&&!b.captured&&!/[+#]/.test(b.san)&&!new Chess(b.after).isCheck()){const G=await ana(freiFen(b.after),depth,1);if(G.length)w.st=G[0].cp-e}
+ const b=zug(nach,L[0].pv[0]);if(b&&!b.captured&&!/[+#]/.test(b.san)&&!new Chess(b.after).isCheck()){const G=await ana(freiFen(b.after),depth,1);if(G.length){w.st=G[0].cp-e;w.t=Math.min(w.t,G[0].d)}}
  return w}
 
 // --- 4 Auswahl mit Ausgleich ------------------------------------------------------------------------------------
@@ -150,9 +150,9 @@ for(let runde=1;;runde++){A=auswahl(P.filter(p=>!raus.has(p)));
  if(!neuRaus.length)break;neuRaus.forEach(c=>raus.add(c));if(runde>8)throw Error('Auswahl wird nicht stabil')}
 E.close();out.end();
 
-// Ausgabe: Reihenfolge Klasse, Band, Hash; Kennung bs-NNN
+// Ausgabe: Reihenfolge Klasse, Band, Hash; Kennung aus dem Inhalt (Stellung und Zug), bleibt beim Neuerzeugen gleich
 const L=KLASSEN.flatMap(k=>A.wahl[k].sort((a,b)=>a.m.band-b.m.band||fnv(a.q)-fnv(b.q)));
-const aufg=L.map((c,i)=>({id:'bs-'+String(i+1).padStart(3,'0'),fen:c.fen,zug:c.zug,k:c.k,q:c.q,partie:c.partie}));
+const aufg=L.map(c=>({id:'bs-'+fnv(K4(c.fen)+' '+c.zug).toString(36),fen:c.fen,zug:c.zug,k:c.k,q:c.q,partie:c.partie}));
 const W=Object.fromEntries(L.map((c,i)=>[aufg[i].id,c.w]));
 const heute=new Date().toISOString().slice(0,10),g=ausgleich(aufg),zahl=zaehl();
 const pilot=A.pilot?{pilot:true,abstand:g.abstand,befund:'Pilot mit '+A.N+' je Klasse: '+(A.ausgeglichen?'mehr Stellungen lassen sich aus den Quellen nicht nach Bändern ausgeglichen füllen':'die Bänder lassen sich aus den Quellen nicht ausgleichen')+'. Bestätigt je Klasse und Band (1 viele, 2 mittel, 3 wenige Steine): '+KLASSEN.map(k=>k+' '+zahl[k].join('/')).join(', ')+'.'}:{};
