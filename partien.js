@@ -79,16 +79,15 @@ export const fehler=()=>'indexedDB'in window?read('e','rk',[3e3,3e3],x=>x):Promi
 // hb: mit halber Zeit begonnen (Berserk)
 const kopf=({id,at,sp,n,me,win,op,mx,st,vf,el,ge,v,inc,t0,ck})=>({id,at,sp,n,me,win,op,mx,st,vf,el,ge,v,inc,t0,hb:!!(t0>=60&&ck?.[0]<=t0*.55)});
 export const koepfe=()=>'indexedDB'in window?read('g','at',[4e3,4e3],kopf):Promise.resolve([]);
-// Zählung einer Partie (TE.2): neu ausgewertete tragen zn und fa. Ältere ausgewertete (n gesetzt, kein zn) werden genähert:
-// zn aus mv und me, fa aus dem Fehlervorrat. Der Vorrat speichert jede Stellung nur einmal, darum ungenau. Unausgewertete bleiben ohne.
+// Zählung einer Partie (TE.2): neue tragen zn und fa, ältere ausgewertete werden genähert (ungenau).
 export const artenJePartie=E=>{const o={};for(const e of E)if(e?.id&&e.art!='gut'){const f=o[e.id]??={};f[e.art]=(f[e.art]|0)+1}return o};
 export function zaehlung(g,fa){if(g.zn!=null)return{zn:g.zn,fa:g.fa||{}};if(g.n==null)return{};return{zn:eigeneZuege(g),fa:fa||{},ungenau:true}}
 // Rohe Partien für den Export: bis zu 4000 langsame und 1500 Bulletpartien, neueste zuerst
 export const alle=async(E)=>{const fa=artenJePartie(E??await alleFehler());let l=0,b=0;
  return read('g','at',[5500,4e4],g=>g.v!='standard'||!g.me||(schnell(g)?++b>1500:++l>4e3)?null:{id:g.id,at:g.at,sp:g.sp,v:g.v,me:g.me,win:g.win,st:g.st,op:g.op,mv:g.mv,ck:g.ck,inc:g.inc,t0:g.t0,el:g.el,ge:g.ge,n:g.n,mx:g.mx,...zaehlung(g,fa[g.id])})};
-// Alle Fehlerstellungen ohne Obergrenze (fehler() hört bei 3000 auf); für das Kompetenzprofil müssen Partien und Fehler dieselbe Spanne decken
+// Alle Fehlerstellungen ohne Obergrenze, dieselbe Spanne wie die Partien
 export const alleFehler=async()=>rq((await db()).transaction('e').objectStore('e').getAll());
 export const zaehlDaten=async()=>{const fehler=await alleFehler();return{partien:await alle(fehler),fehler}};
-// Einen gespeicherten Fehlereintrag ändern (TE.4, Selbstauskunft `us`): f bekommt den Eintrag und liefert den neuen. Fehlt er, bleibt alles, wie es ist (null).
+// Fehlereintrag ändern (TE.4, `us`); fehlt er: null.
 export async function aendereFehler(fen,f){const t=(await db()).transaction('e','readwrite'),E=t.objectStore('e'),q=E.get(fen);let y=null;q.onsuccess=()=>{if(q.result){y=f(q.result);E.put(y)}};await fin(t);return y}
 export const langsame=n=>read('g','at',[n,15e3],g=>schnell(g)||g.v!='standard'?null:g);

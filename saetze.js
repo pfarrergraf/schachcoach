@@ -300,6 +300,9 @@ export const SATZ={
  "paar_strafe": [
   "Dann zieh den Zug, der ihn bestraft."
  ],
+ "paar_strafe_falsch": [
+  "Fehler erkannt, aber die Widerlegung ist eine andere. Schau."
+ ],
  "paare_netz": [
   "Diese Stellungen lade ich einmal aus dem Netz. Versuch es mit Verbindung noch einmal."
  ],

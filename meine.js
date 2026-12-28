@@ -27,13 +27,9 @@ export function regel(a,K,z,ab,jetzt=Date.now()){const tag=x=>new Date(x).toLoca
 const NAMEN={'Sicilian Defense':'Sizilianisch',"Queen's Pawn Game":'Damenbauernspiel','Benoni Defense':'Benoni','Italian Game':'Italienisch','Indian Defense':'Indisch','Caro-Kann Defense':'Caro-Kann','Englund Gambit':'Englund-Gambit','Englund Gambit Declined':'Englund-Gambit abgelehnt',"Petrov's Defense":'Russisch','Russian Game':'Russisch',"Bishop's Opening":'Läuferspiel','Ruy Lopez':'Spanisch','Philidor Defense':'Philidor','Slav Defense':'Slawisch','Scandinavian Defense':'Skandinavisch',"King's Pawn Game":'Königsbauernspiel','King’s Pawn Game':'Königsbauernspiel','Center Game':'Mittelgambit','London System':'London','French Defense':'Französisch','Scotch Game':'Schottisch','Four Knights Game':'Vierspringerspiel','Three Knights Opening':'Dreispringerspiel','Vienna Game':'Wiener Partie',"King's Gambit":'Königsgambit',"King's Gambit Accepted":'Königsgambit angenommen',"King's Gambit Declined":'Königsgambit abgelehnt',"Queen's Gambit":'Damengambit',"Queen's Gambit Declined":'Damengambit abgelehnt',"Queen's Gambit Accepted":'Damengambit angenommen',"King's Indian Defense":'Königsindisch',"Queen's Indian Defense":'Damenindisch','Nimzo-Indian Defense':'Nimzo-Indisch','Pirc Defense':'Pirc','Modern Defense':'Modern','Alekhine Defense':'Aljechin','English Opening':'Englisch','Dutch Defense':'Holländisch','Bird Opening':'Bird','Zukertort Opening':'Zukertort',"King's Knight Opening":'Königsspringerspiel','Horwitz Defense':'Horwitz','Nimzowitsch Defense':'Nimzowitsch','Owen Defense':'Owen','Grünfeld Defense':'Grünfeld','Trompowsky Attack':'Trompowsky','Hungarian Opening':'Ungarisch'};
 export const deName=k=>{const[f,n]=k.split(': ');return n?`${NAMEN[n]||n} mit ${f}`:NAMEN[k]||k||'unbekannt'};
 
-// ---------- Kompetenzprofil auf „Fortschritt“ (TE.3, docs/kompetenz.md). Drei Kanäle je Kompetenz, nie zu einer Zahl verrechnet.
-// Nur ausgewertete Partien (n gesetzt) zählen: partie() filtert unausgewertete nicht, ihre Züge zählten sonst ohne Fehler.
+// Kompetenzprofil (TE.3): nur ausgewertete Partien (n gesetzt); partie() filtert unausgewertete nicht.
 export const kompetenzStand=({antworten=[],partien=[],fehler=[],profil=false,modell=null,jetzt=Date.now()}={})=>stand(modell,{antworten,partien:partien.filter(g=>g&&g.n!=null),fehler,profil},{jetzt});
-// Profil vom PC (TE.6, docs/kompetenz.md Punkt 13): `messung` aus tools/meine.py, kompakt als Listen, Bedenkzeit wie im Browser.
-// {v:1, partien:[[id, at, sp, me, zn, win, st, mx]], fehler:[[id, zug, art, ph, vor, nach, ur]]}; ur nur 'zeitnot'|'vorschnell'|null.
-// Je Partie hat das Profil Vorrang; Browser-Partien, die es nicht kennt (meist jüngere), kommen samt Fehlern dazu. Ohne gültige
-// `messung` bleibt es bei den Browser-Daten (null, wenn es keine gibt).
+// Profil vom PC (TE.6): `messung` aus tools/meine.py hat je Partie Vorrang; Format in docs/kompetenz.md Punkt 13.
 const SP_PC={klassisch:'classical'};
 export function mitProfil(browser,prof){const m=prof?.messung;if(m?.v!==1||!Array.isArray(m.partien)||!Array.isArray(m.fehler))return browser||null;
  const n={},fehler=[];for(const [id,zug,art,ph,vor,nach,ur] of m.fehler){if(!id||!art)continue;n[id]=(n[id]||0)+1;fehler.push({id,zug,art,ph,vor,nach,...(ur?{ur}:{})})}
@@ -41,11 +37,8 @@ export function mitProfil(browser,prof){const m=prof?.messung;if(m?.v!==1||!Arra
  const ids=new Set(partien.map(g=>g.id));
  return{partien:[...partien,...(browser?.partien||[]).filter(g=>g&&!ids.has(g.id))],fehler:[...fehler,...(browser?.fehler||[]).filter(e=>e&&!ids.has(e.id))],profil:true}}
 
-// ---------- Kur im Tagesplan (TE.5, docs/kompetenz.md Punkte 9 bis 11). Mit Daten: Kuren neu einstufen und neue Kandidaten vor ihrem
-// ersten Schritt starten, sonst fließt Training in den Ausgangswert. Empfohlen werden danach nur laufende Kuren (empfehlung ohne
-// daten), also nie eine Kompetenz, deren Start am Ausgangswert scheiterte. Ohne Daten (noch nicht geladen): nur laufende Kuren.
-// Heraus fallen A, B, E ohne eigenen Fehler der Kompetenz in `pool`: deren Schritt fände nichts. C und D brauchen keine eigenen Fehler (kontrast.json).
-// Kurschritte bekommen x = ['kur', komp, form], die Regel x = ['regel', regel-id]; tue() in app.js kennt beides.
+// Kur im Tagesplan (TE.5, docs/kompetenz.md Punkte 9 bis 11): neue Kandidaten vor dem ersten Schritt starten, empfohlen nur
+// laufende Kuren; A, B, E nur mit eigenem Fehler in `pool`. x = ['kur', komp, form] bzw. ['regel', id] für tue().
 export function kurPlan(modell,minuten,{daten=null,pool=[],jetzt=Date.now()}={}){let m=ladeModell(modell);const vor=JSON.stringify(m);
  if(daten){daten={antworten:daten.antworten||[],partien:(daten.partien||[]).filter(g=>g&&g.n!=null),fehler:daten.fehler||[]};m=aktualisiere(m,daten,{jetzt}).modell;
   for(const komp of rang(stand(m,daten,{jetzt}),m).neu){const r=starteKur(m,komp,daten,{jetzt});if(r.ok)m=r.modell}}
@@ -73,12 +66,8 @@ export function kompetenzHtml(st,{nachProfil=false}={}){
  return`<p class="soft" style="margin:0 0 4px;font-size:13px">Drei getrennte Messungen je Kompetenz. Der Bereich zeigt, wie sicher ein Wert ist; unter der Mindestmenge gibt es keine Einstufung.${st.quelle=='profil'?' Partien: aus deinem PC-Profil, jüngere aus dem Browser.':nachProfil?' Partien: nur die im Browser ausgewerteten, nach deinem PC-Profil.':''}</p>`+
   Object.values(st.komp).map(k=>`<div class="kp"><b>${k.name}</b>${uebungZeile(k.uebung)}${partieZeile(k.partie)}${pruefZeile(k.pruefung)}</div>`).join('')}
 
-// ---------- Messung auf „Fortschritt“ (TE.6, docs/kompetenz.md Punkte 12 und 13). Je Kompetenz mit Kur (laufend oder früher):
-// Fehler je 100 eigene Züge je Kalenderwoche (ab Montag) und Bedenkzeitklasse mit zaehlung(), also denselben Regeln wie der
-// Partiekanal (Deckel, ohne Bullet, nur Standard). Der Ausgangswert kommt fest aus kuren[komp].basis und wird nie neu berechnet.
-// Die erste Woche beginnt erst mit der Kur, sonst mischten sich Partien des Ausgangszeitraums hinein. Minuten je Kompetenz liefert
-// `minuten(von, bis)` (in der App Ln.minutenJeKompetenz). Quelle egal: Wer das Profil vom PC hat, übergibt dessen Partien und
-// Fehler mit profil:true (Vorrang, wie stand()); sonst die im Browser ausgewerteten (nur Partien mit n).
+// Messung (TE.6, docs/kompetenz.md Punkte 12 und 13): je Kur Fehler je 100 Züge je Woche ab Montag und Klasse mit zaehlung(),
+// Ausgangswert fest aus kuren[komp].basis, Minuten aus `minuten(von, bis)`.
 export const VERLAUF={WOCHEN:12,   // zwölf Wochen passen lesbar in eine Zeile; die Summe seit Kurbeginn zählt trotzdem alles
  DUENN:200};                       // unter 200 eigenen Zügen (etwa fünf Partien) ist eine Wochenquote Zufall: hohl gezeichnet
 export const wochenStart=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);return+d};

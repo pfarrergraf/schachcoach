@@ -275,14 +275,14 @@ test('TE.4: Prüfung und Kontrast als Ablauf in app.js, feste Sätze, Prüfung o
  assert.doesNotMatch(pr,/Ln\.log|bump\(|done\(|urteil_richtig/,'Prüfung: keine Rückmeldung je Paar, kein Übungskanal');
  assert.match(a,/if\(a=='kur'&&f=='D'\)return kontrast\(k\);/);assert.match(a,/Ln\.log\(LZ,\{k:'a',y:'blick',id:'kx\|'\+p\.id,o:\+ok,[^}]*kp:k/);
  assert.match(a,/on\('\[data-pk\]',d=>start\('Prüfung',\(\)=>pruefung\(d\.pk\)\)\)/);assert.match(a,/\$\{kpHtml\(\)\}<\/div>\$\{pruefKnoepfe\(\)\}/);
- for(const k of ['paar_strafe','paare_netz','pruef_start','pruef_bestanden','pruef_nicht','pruef_zu_frueh','pruef_vorrat'])for(const t of SZ.SATZ[k])assert.ok(o.has(t),k)});
-// Startgröße: was der erste Start lädt (sw.js F), gemessen als gzip-Übertragung gegen den Stand vor TE (f810524^). Gemessen werden
+ for(const k of ['paar_strafe','paar_strafe_falsch','paare_netz','pruef_start','pruef_bestanden','pruef_nicht','pruef_zu_frueh','pruef_vorrat'])for(const t of SZ.SATZ[k])assert.ok(o.has(t),k)});
+// Startgröße: was der erste Start lädt (sw.js F), in Bytes, wie es im Cache liegt, gegen den Stand vor TE (f810524^). Gemessen werden
 // die Dateien, die TE geändert hat, und die drei Module, die TE in F aufgenommen hat. Ändert eine spätere Spur diese Dateien, zieht sie GRUND nach.
-const GRUND={'app.js':45675,'meine.js':2255,'saetze.js':7076,'lernen.js':11392,'partien.js':4914,'index.html':988,'style.css':6995,'sw.js':1430};
-test('TE.7: Dateiliste ohne pruef.json und kontrast.json, Startgröße wächst um höchstens 60 kB',async()=>{const sw=datei('sw.js'),{gzipSync}=await import('node:zlib');
+const GRUND={'app.js':127887,'meine.js':4826,'saetze.js':19676,'lernen.js':27781,'partien.js':11513,'index.html':2401,'style.css':27664,'sw.js':2968};
+test('TE.7: Dateiliste ohne pruef.json und kontrast.json, Startgröße wächst um höchstens 60 kB',()=>{const sw=datei('sw.js');
  const F=eval(sw.match(/F=(\[.*?\]);\n/s)[1]);for(const f of ['pruef.json','kontrast.json','kontrast-wert.json'])assert.ok(!F.includes(f),f);
  for(const f of ['kompetenz.js','transfer.js','diagnose.js','saetze.js','meine.js'])assert.ok(F.includes(f),f);
  for(const f of F.filter(f=>!/\/$/.test(f)&&!f.startsWith('audio/')&&f!='plan.bin'))assert.ok(fs.existsSync(new URL(f,root)),'fehlt auf der Platte: '+f);
- const gz=f=>gzipSync(fs.readFileSync(new URL(f,root)),{level:9}).length;
- const mehr=Object.entries(GRUND).reduce((s,[f,b])=>s+gz(f)-b,0)+['kompetenz.js','transfer.js','diagnose.js'].reduce((s,f)=>s+gz(f),0);
+ const b=f=>fs.statSync(new URL(f,root)).size;
+ const mehr=Object.entries(GRUND).reduce((s,[f,g])=>s+b(f)-g,0)+['kompetenz.js','transfer.js','diagnose.js'].reduce((s,f)=>s+b(f),0);
  assert.ok(mehr<=60e3,`Startgröße +${mehr} Byte`)});

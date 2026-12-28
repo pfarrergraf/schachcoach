@@ -128,21 +128,23 @@ TE.1 bis TE.7 fertig (7 von 7). Mit dieser Runde: Prüfung als Ablauf, Form D �
   „nicht bestanden“ mit Stimme, Zahlen stumm. Zu früh: Satz und Datum (stumm); Vorrat leer oder kein Netz: fester Satz.
   Kein Eintrag ins Antwortprotokoll, kein `bump`/`done`: Prüfung ist ein eigener Kanal.
 - Form D `kontrast(k)` in `tue()`: eine Stellung aus `kontrast.json` mit beiden Zügen in zufälliger Reihenfolge,
-  Rückmeldung sofort, beim Fehler wird die Widerlegung gezeigt. Antwort ins Protokoll `{k:'a', y:'blick', id:'kx|<Paar-id>',
+  Rückmeldung sofort (Fehler erkannt, aber falsche Widerlegung: eigener Satz), beim Fehler wird die Widerlegung gezeigt. Antwort ins Protokoll `{k:'a', y:'blick', id:'kx|<Paar-id>',
   o, s, kp, e?}`; gesehene Stellungen in `S.kx` (Paar-ids, höchstens 600). `kurPlan` (meine.js) lässt D jetzt durch.
 - `saetze.js`: neue feste Sätze `paar_strafe`, `paare_netz`, `pruef_start`, `pruef_bestanden`, `pruef_nicht`,
-  `pruef_zu_frueh`, `pruef_vorrat` (je ein Satz). **Zum Nachvertonen** (noch ohne Clip, Coach bleibt dort stumm):
+  `pruef_zu_frueh`, `pruef_vorrat`, `paar_strafe_falsch` (je ein Satz). **Zum Nachvertonen** (noch ohne Clip, Coach bleibt dort stumm):
   „Dann zieh den Zug, der ihn bestraft.“ · „Diese Stellungen lade ich einmal aus dem Netz. Versuch es mit Verbindung
   noch einmal.“ · „Prüfung: vierundzwanzig neue Stellungen. Ich sage erst am Ende, wie es lief.“ · „Prüfung bestanden.“ ·
   „Diesmal nicht bestanden. In sieben Tagen gibt es neue Stellungen.“ · „Diese Prüfung gibt es höchstens einmal in sieben
-  Tagen.“ · „Für eine neue Prüfung sind nicht mehr genug unbekannte Stellungen da.“ Dazu weiterhin die Sätze aus TE.4
+  Tagen.“ · „Für eine neue Prüfung sind nicht mehr genug unbekannte Stellungen da.“ · „Fehler erkannt, aber die Widerlegung ist eine
+  andere. Schau.“ Dazu weiterhin die Sätze aus TE.4
   (Regeln, Formen, Schritttitel, Ursachen, „Was war los?“).
 - `sw.js`: Cache `sc-33`, Dateiliste unverändert.
-- Startgröße (TE.7): gemessen als gzip-Übertragung gegen den Stand vor TE (`f810524^`): +25,8 kB für alles, was TE und
-  KM in den ersten Start bringen (`kompetenz.js`, `transfer.js`, `diagnose.js` neu; `app.js`, `meine.js`, `saetze.js`,
-  `lernen.js`, `partien.js`, `style.css`, `sw.js` gewachsen). Unkomprimiert sind es +61,8 kB, also knapp über 60 kB.
-  Der Test misst gzip, weil das die Übertragung beim ersten Start ist; sollte „Startgröße“ unkomprimiert gemeint sein,
-  ist die Grenze um 1,8 kB überschritten (größter Posten: die drei KM-Module mit 37,4 kB).
+- Startgröße (TE.7): in Bytes, wie die Dateien im Cache liegen, gegen den Stand vor TE (`f810524^`): +58,8 kB für alles,
+  was TE und KM in den ersten Start bringen (`kompetenz.js`, `transfer.js`, `diagnose.js` neu mit 37,4 kB; `app.js`,
+  `meine.js`, `saetze.js`, `lernen.js`, `partien.js`, `style.css`, `sw.js` gewachsen). Vor dieser Runde lag es bei
+  +61,8 kB; gekürzt wurden lange Kommentare in `meine.js`, `lernen.js`, `partien.js`, `app.js`, deren Inhalt in
+  `docs/kompetenz.md` steht. Spielraum noch etwa 1,2 kB: BE muss die Grundlinie `GRUND` im Test nachziehen, sobald es
+  dieselben Dateien ändert.
 - `docs/kompetenz.md`: Paarformat als festgelegt, Einbau von Prüfung und Form D vermerkt.
 - Tests: 4 neue in `tests/te.test.mjs` (Ablauf vom Fehler über Kur und Ziehen bis zum Prüfungsergebnis mit dem echten
   `pruef.json`, Abbruch nach dem Ziehen, falscher Strafzug, „immer sicher“; Daten im Paarformat und legal; Einbau in
@@ -159,7 +161,7 @@ TE.1 bis TE.7 fertig (7 von 7). Mit dieser Runde: Prüfung als Ablauf, Form D �
 - Ein noch offener alter Tab mit v1-Code baut beim nächsten Start aus dem alten Spielstand neu auf, wenn er den v2-Stand
   liest. Die App lädt sich bei neuer Fassung selbst neu (`controllerchange`, `app.js` letzte Zeile); Restrisiko nur bei
   gleichzeitig offenen Tabs.
-- Startgröße unkomprimiert +61,8 kB (gzip +25,8 kB), siehe TE.7.
+- Startgröße +58,8 kB von 60 kB, siehe TE.7; der Test misst nur TE und KM gegen den Stand vor TE.
 - Form C ist `judge()` (Partieblick, Karte `sicher`): passt für `sicherheit`, für `drohung` nur genähert.
 - Kurschritte starten die Kur automatisch, sobald Heute mit Partiedaten gezeichnet wird; eine Frage an den Nutzer gibt
   es dafür nicht (docs/kompetenz.md, Punkt 10).
