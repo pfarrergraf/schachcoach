@@ -260,11 +260,15 @@ test('FR.5 Sprache: „mit Dame und zwei Türmen“, „trotz des Materialrücks
  assert.equal(F.endspiel('3qkr2/8/8/8/8/8/8/R2QK2R w - - 0 1').name,'eine Stellung mit Dame und zwei Türmen gegen Dame und Turm');
  assert.equal(F.endspiel('2rqkr2/8/8/8/8/8/8/3QK1NN w - - 0 1').name,'eine Stellung mit Dame und zwei Springern gegen Dame und zwei Türme');
  assert.equal(F.endspiel('2bqkb2/8/8/8/8/8/8/3QK3 b - - 0 1').name,'eine Stellung mit Dame gegen Dame und zwei Läufer');
+ // Akkusativ statt Dativ im Teil mit „mit“ (Türmen, Springern, Läufern schließt \b aus)
+ const FALSCH=/mit (?:(?! gegen ).)*\b(zwei|drei|vier) (Türme|Springer|Läufer)\b(?:(?! gegen ).)* gegen /;
+ assert.match('eine Stellung mit Dame und zwei Türme gegen Dame',FALSCH);assert.doesNotMatch('eine Stellung mit Dame gegen Dame und zwei Türme',FALSCH);
+ for(const fen of ['3qk3/8/8/8/8/8/8/R2QK2R w - - 0 1','2rqkr2/8/8/8/8/8/8/3QK1NN w - - 0 1'])assert.doesNotMatch(F.endspiel(fen).name,FALSCH,fen);
  const U='8/8/8/2k1b3/1p1p4/1K6/6B1/8 w - - 0 1';
  assert.deepEqual(pr({id:'dame-offen'},ab(U,'w','remis',{nach:-1})),{gilt:true,grund:'dameDauerschach',v:{}});
  assert.deepEqual(pr({id:'dame-offen'},ab(U,'w','remis',{nach:0})),{gilt:true,grund:'dameHaelt',v:{}});
  assert.doesNotMatch(F.FEST.dameHaelt,/trotz/i);
  for(const [k,X] of Object.entries(BEISPIELE)){const A=await F.anwendung(X.fen,X.zug,anwendungRechne(D[k].werte)),t=A.saetze.join(' ');
   if(/Materialrückstand/.test(t))assert.ok(A.abwicklung.nach<0,k+': '+t);
-  assert.doesNotMatch(t,/mit (\w+ )*(zwei|drei|vier) (Türme|Springer|Läufer)\b(?! gegen)/,k)}
+  assert.doesNotMatch(t,FALSCH,k)}
 });

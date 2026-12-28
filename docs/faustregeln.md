@@ -414,7 +414,7 @@ Ergebnis von `anwendung`:
 | Feld | Inhalt |
 |---|---|
 | `fen`, `zug`, `uci` | Stellung vor dem Zug, Zug als SAN und UCI |
-| `regel` | `{id, …, eindeutig: true}` die erkannte Absicht (erste eindeutige Zug-Regel) oder, ohne Zug-Regel, die Endspiel-Regel; `null`: keine Regel, dann `text` leer, `saetze` leer, nichts zeigen |
+| `regel` | `{id, …, eindeutig: true}` die erkannte Absicht (erste eindeutige Zug-Regel) oder, ohne Zug-Regel, die Endspiel-Regel `{id}` (ohne Feld `eindeutig`, sie folgt allein aus dem Material; nicht auf `regel.eindeutig` prüfen); `null`: keine Regel, dann `text` leer, `saetze` leer, nichts zeigen |
 | `absicht` | alle eindeutig passenden Zug-Regeln in der Reihenfolge der Erkennung (`erkenne(fen, zug)`) |
 | `endRegel` | `{id}` der Endspiel-Regel am Ende der Abwicklung oder `null` |
 | `abwicklung` | wie oben |
