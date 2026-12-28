@@ -1,23 +1,15 @@
 {
   "lane": "lb",
-  "ready": "a33273d",
-  "ready_base": "7c7ae85",
+  "ready": "886719b",
+  "ready_base": "8019780",
   "done": false,
-  "waits_on": [
-    "Integrator: Baum über tools/repertoire.py in der Region London gegen frühes …c5 bis Halbzug 16 fortsetzen. 79 Gegnerzüge ab 5 % haben keine Stellung im Baum (Liste nach verlorenen Partien geordnet in lanes/status/lb.md, voll über `node tools/begleiter.mjs --ohne-engine`). Für 90 % Deckung je Entscheidung sind mindestens 54 davon nötig; erst dann kann LB.2 abgehakt werden."
-  ],
+  "waits_on": [],
   "wiring": [],
-  "questions": [
-    {
-      "id": "lb-q1",
-      "text": "Deckung LB.2: Einträge gibt es nur für Stellungen im Baum (78,7 % je Gegnerentscheidung, 48,7 % je Partie). Soll (a) der Baum über tools/repertoire.py erweitert werden (bevorzugt, siehe waits_on), oder (b) der Begleiter auch Stellungen nach Gegnerkanten ohne Ziel bekommen (Zug von Stockfish, Feld x:1, dann spricht er dort trotz BE.3 „außerhalb des Baums schweigt er“)? (b) kann LB allein umsetzen.",
-      "since": "2026-12-28"
-    }
-  ],
-  "next": "LB.5: docs/begleiter.md schreiben (neue Datei, nur LB). Inhalt: (1) Format von begleiter.json {v, aufbau, deckung:{zuege, partien}, e:{epd: {id, ply, zug, linie, droht?:{z, cp, tiefe}, gegnerplan, plaene[{t, l?}], lu?, k:{san:{u, er}}}}} und begleiter-wert.json {epd:{t, l, z?, f, b?}} (Abschnitte 'LB.1' und 'Datenvertrag' in lanes/status/lb.md). (2) Notizen tools/begleiter-notizen.json: Muster Figur@Feld, Groß = Weiß, * = Linie, ! = nicht, erste passende Gruppe gilt, je ein Satz, l = Lektion; Regel aus dem Test: Plan-Satz mit 'Mit <Zug>' oder Schlagzug höchstens MAX_VERLUST hinter dem besten. (3) Weiterer Aufbau: Eintrag in AUFBAUTEN (begleiter.js), tools/begleiter.mjs rechnen lassen (Stockfish, $STOCKFISH), dann --ohne-engine; Gate rechnet nichts. (4) Aufrufe für den Einbau: begleiter(B, D, aufbau), eintrag, gang, abzweig/abzweige, nachbesprechung(G, sans, {modus}), darf(modus), MODI. (5) Liste der festen Sätze = alle gegnerplan/plaene-Texte der Notizen je Gruppe-id (26 Gruppen, neu: db6-sf3, db6-c3-sc6, lf5-c5), am besten mit einem Test, der die Liste in der Doku gegen die Notizen hält. LB.2 erst abhaken, wenn lb-q1 beantwortet ist und die Deckung 90 % erreicht.",
+  "questions": [],
+  "next": "LB.2 nach Entscheidung (b) aus PLAN.md 13.3 (BE.3: Einträge außerhalb des Baums tragen x:1, Zug mit Stockfish gewählt): in tools/begleiter.mjs zusätzlich Einträge für die eigene Stellung nach jedem Gegnerzug ab KONST.ANTEIL_MIN in der Region, dessen Kante im Baum kein Ziel n hat (heute 79, Liste über `node tools/begleiter.mjs --ohne-engine`). zug = bester Stockfish-Zug (Tiefe 18, MultiPV 8, Wert in begleiter-wert.json), x:1, linie = [zug] (oder Stockfish-Hauptvariante im Wechsel, höchstens 5 Halbzüge), k = {san des Gegnerzugs: {u, er}} wie bisher, droht wie bisher, gegnerplan/plaene über die Notizen (fehlende Gruppen in tools/begleiter-notizen.json ergänzen, Satzliste in docs/begleiter.md nachziehen). Deckung neu rechnen (Stellungen mit x-Eintrag zählen als gedeckt). Tests in tests/begleiter-daten.test.mjs und tests/begleiter-pruefung.test.mjs anpassen (Schlüssel ohne Knoten im Baum erlaubt, wenn x:1; Region-Prüfung über den Vorgänger). docs/begleiter.md: Feld x im Format (der Doku-Test verlangt es). Befund im Status: 90 % je Partie war mit den Baumzügen allein nicht erreichbar, nach (b) neu messen und melden. LB.2 abhaken, wenn Gegnerzüge ab 5 % alle einen Eintrag haben und die Deckung 90 % erreicht. Achtung: Ein x-Eintrag deckt nur die Stellung direkt nach der fehlenden Kante; danach gibt es keinen Baum. deckung.zuege steigt, deckung.partien bleibt vermutlich weit unter 90 %. Beide Werte messen; verfehlt nur partien, das als neue Frage melden (LB.2 lässt offen, welches Maß gilt) und x-Einträge nicht eigenmächtig weiter vertiefen.",
   "round": {
-    "turns": 25,
-    "minutes": 35,
+    "turns": 22,
+    "minutes": 30,
     "account": "c3"
   }
 }
