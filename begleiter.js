@@ -112,3 +112,49 @@ export function nachbesprechung(G,sans,{modus='nachbesprechung'}={}){if(!darf(mo
   luecke:g.schritte.some(s=>s.nach!=null&&!!G.B.K[s.nach].lu),
   eintraege:g.schritte.filter(s=>s.eintrag).map(s=>s.eintrag),
   region:g.schritte.some(s=>s.nach!=null&&G.region.has(s.nach))}}
+
+// ---------- Bausteine für `erkennen`: was der letzte Gegnerzug auf dem Brett bewirkt. Reine Geometrie, aus der Stellung vor dem Zug
+// (fen) und dem Zug (san). Baustein: {t:'a', f, z} greift an (Figur auf f greift die Einheit auf z neu an; Schach, gleich- oder
+// höherwertige Figur, zu wenig gedeckte Figur oder Bauer, den eine Figur angreift, mit mindestens so vielen Angreifern wie Verteidigern) | {t:'o', l} öffnet die Linie l (letzter Bauer der Seite verlässt sie) |
+// {t:'f', f} gibt frei (Läufer oder Dame auf f bekommt über das geräumte Feld neue Felder) | {t:'v', z} bereitet vor (Zug z der
+// Seite wird nach einem Freizug möglich oder ist jetzt vom gezogenen Stein gestützt). kandidaten = mögliche Folgezüge für 'v'.
+export const WERT={p:1,n:3,b:3,r:5,q:9,k:100};
+const RICHT={b:[[1,1],[1,-1],[-1,1],[-1,-1]],r:[[1,0],[-1,0],[0,1],[0,-1]]};RICHT.q=[...RICHT.b,...RICHT.r];RICHT.k=RICHT.q;
+const SPR=[[1,2],[2,1],[2,-1],[1,-2],[-1,-2],[-2,-1],[-2,1],[-1,2]];
+const feld=(x,y)=>x>=0&&x<8&&y>=0&&y<8?String.fromCharCode(97+x)+(y+1):null;
+// Brett aus FEN: {e4:{t:'p', c:'w'}, …}
+export function brett(fen){const B={},r=fen.split(' ')[0].split('/');
+ r.forEach((z,i)=>{let x=0;for(const ch of z){if(/\d/.test(ch))x+=+ch;else{B[feld(x,7-i)]={t:ch.toLowerCase(),c:ch==ch.toLowerCase()?'b':'w'};x++}}});return B}
+// Felder, die der Stein auf sq angreift (Strahlen enden am ersten besetzten Feld, das mitzählt)
+export function angriffe(B,sq){const s=B[sq];if(!s)return[];const x=sq.charCodeAt(0)-97,y=+sq[1]-1,o=[];
+ if(s.t=='p'){const d=s.c=='w'?1:-1;for(const dx of[-1,1]){const f=feld(x+dx,y+d);if(f)o.push(f)}return o}
+ if(s.t=='n'){for(const [dx,dy] of SPR){const f=feld(x+dx,y+dy);if(f)o.push(f)}return o}
+ for(const [dx,dy] of RICHT[s.t]){let i=1,f;while((f=feld(x+dx*i,y+dy*i))){o.push(f);if(B[f]||s.t=='k')break;i++}}
+ return o}
+export const angreifer=(B,ziel,farbe)=>Object.keys(B).filter(q=>B[q].c==farbe&&angriffe(B,q).includes(ziel));
+export function nullzug(fen){if(new Chess(fen).inCheck())return null;const t=fen.split(' ');t[1]=t[1]=='w'?'b':'w';t[3]='-';return t.join(' ')}
+const legal=(fen,z)=>{try{return new Chess(fen).move(z).san}catch{return null}};
+export function bausteine(fen,san,kandidaten=[]){const c=new Chess(fen);let m;try{m=c.move(san)}catch{return[]}
+ const A=brett(fen),N=brett(c.fen()),g=m.color,w=g=='w'?'b':'w',o=[];
+ if(!m.flags.includes('k')&&!m.flags.includes('q')){
+  // greift an: neu angegriffene eigene Einheiten (gezogener Stein und Abzug)
+  for(const q of Object.keys(N)){if(N[q].c!=g)continue;const vor=q==m.to?m.from:q,alt=new Set(A[vor]?.c==g?angriffe(A,vor):[]);
+   for(const z of angriffe(N,q)){const e=N[z];if(!e||e.c!=w||alt.has(z)&&A[z]?.t==e.t&&A[z]?.c==w)continue;
+    const na=angreifer(N,z,g).length,nv=angreifer(N,z,w).length;
+    if(e.t=='k'||e.t!='p'&&WERT[e.t]>=WERT[N[q].t]||na>nv||e.t=='p'&&N[q].t!='p'&&na>=nv)o.push({t:'a',f:q,z})}}
+  // gibt frei: Läufer und Dame sehen über das geräumte Feld weiter
+  for(const q of Object.keys(N)){const s=N[q];if(s.c!=g||q==m.to||!'bq'.includes(s.t))continue;
+   const alt=new Set(angriffe(A,q));if(angriffe(N,q).some(f=>!alt.has(f))&&angriffe(N,q).includes(m.from))o.push({t:'f',f:q})}}
+ // öffnet: Linie ohne Bauern der ziehenden Seite
+ const linien=B=>new Set(Object.keys(B).filter(q=>B[q].t=='p'&&B[q].c==g).map(q=>q[0]));const la=linien(A),ln=linien(N);
+ for(const l of la)if(!ln.has(l))o.push({t:'o',l});
+ // bereitet vor: Folgezug nach einem Freizug der anderen Seite möglich
+ const nf=nullzug(c.fen());
+ if(nf)for(const k of new Set([...kandidaten,'O-O','O-O-O'])){const z=legal(nf,k);if(!z||o.some(b=>b.t=='v'&&b.z==z))continue;
+  const zm=new Chess(nf).move(k),vorher=legal(fen,k);
+  const stuetzt=!/^O-O/.test(z)&&zm.from!=m.to&&angriffe(N,m.to).includes(zm.to)&&!angriffe(A,m.from).includes(zm.to);
+  if(!vorher||stuetzt)o.push({t:'v',z})}
+ return o}
+const gleich=(a,b)=>Object.keys(a).length==Object.keys(b).length&&Object.keys(a).every(k=>a[k]===b[k]);
+// Stimmt der Baustein auf dem Brett? (Gegenprobe für Tests und Werkzeug)
+export const pruefe=(fen,san,b)=>bausteine(fen,san,b.t=='v'?[b.z]:[]).some(x=>gleich(x,b));
