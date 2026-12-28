@@ -10,20 +10,40 @@ const best=A=>Object.entries(A.wert.z).sort((a,b)=>b[1][0]-a[1][0])[0][0];
 // richtige Antworten je Schritt, so wie die App sie vom Brett liest (Felder, UCI, NICHTS, 'schach')
 const richtig=A=>{const S=A.schritte;return{1:S[1].felder,2:S[2].schach?'schach':S[2].droht?S[2].zuege[0]:Bs.NICHTS,3:S[3].chance?S[3].chance.uci:Bs.NICHTS,4:{zug:best(A),antwort:Bs.NICHTS}}};
 
-test('BE.1: Schritt in „Heute“ hinter dem letzten Kurschritt für drohung oder sicherheit',()=>{
- const k=(komp,form)=>({id:`k|${komp}|${form}`,komp,form,sek:120,x:['kur',komp,form]});
- const l=Ln.blickSchritt([k('drohung','A'),k('sicherheit','regel'),k('sicherheit','B'),k('taktik','A')]);
+test('BE.1: Schritt in „Heute“ hinter dem letzten Kurschritt für drohung oder sicherheit, Zeit aus deren Formen',()=>{
+ const k=(komp,form,sek=240)=>({id:`k|${komp}|${form}`,komp,form,sek,x:['kur',komp,form]});
+ const vor=[k('drohung','A'),k('sicherheit','regel',30),k('sicherheit','B',150),k('taktik','A')],l=Ln.blickSchritt(vor);
  assert.deepEqual(l.map(s=>s.id),['k|drohung|A','k|sicherheit|regel','k|sicherheit|B','k|blick','k|taktik|A']);
  const b=l[3];assert.deepEqual(b.x,['blick']);assert.equal(b.sek,Ln.BLICK.SEK);assert.equal(b.komp,'sicherheit');assert.equal(b.t,'Blickschule');
  assert.equal(b.art,undefined,'kein art und kein typ: plane() setzt typ plan, der im Übungskanal nie zählt');
+ assert.deepEqual(l.map(s=>s.sek),[60,30,150,180,240],'zuerst die längste Form, jede behält ihre Mindestzeit; Regel und andere Kompetenzen bleiben');
+ assert.deepEqual(vor.map(s=>s.sek),[240,30,150,240],'Eingabe bleibt unverändert');
  const ohne=[k('taktik','A'),k('endspiel','B')];assert.equal(Ln.blickSchritt(ohne),ohne,'ohne drohung und sicherheit kein Schritt');
  assert.deepEqual(Ln.blickSchritt([]),[]);assert.equal(Ln.blickSchritt([k('drohung','A')],{fertig:true}).length,1,'alle Stufen bestanden: kein Schritt');
+ assert.equal(Ln.blickSchritt([k('drohung','A',100)]).length,1,'unter einer Minute frei: kein Schritt');
  assert.deepEqual(Ln.BLICK.KOMP,[...new Set(Object.values(Bs.SCHRITT_KOMPETENZ))],'dieselben Kompetenzen wie die Schritte der Blickschule')});
 
-test('BE.1: Der Schritt läuft durch plane() und behält seine Länge',async()=>{const {kat}=await import('./lernen-daten.mjs');
- const s=Ln.blickSchritt([{id:'k|drohung|B',t:'Drohung: Antwort',x:['kur','drohung','B'],sek:120,komp:'drohung',form:'B'}]);
- const p=Ln.plane(Ln.neuerStand(),kat,{minuten:15,rng:zufall(3),schritte:s}),b=p.items.find(x=>x.id=='k|blick');
- assert.ok(b);assert.equal(b.typ,'plan');assert.deepEqual(b.x,['blick']);assert.equal(b.sek,Ln.BLICK.SEK)});
+test('BE.1: Die Kur samt Blickschule bleibt in ihrem Anteil der Einheit, der Schritt läuft durch plane()',async()=>{const {kat}=await import('./lernen-daten.mjs'),{EMPF}=await import('../transfer.js');
+ for(const min of [5,15,30])for(const komp of ['drohung','sicherheit']){const kur=Math.floor(min*60*EMPF.ANTEIL),a=Math.floor((kur-EMPF.REGEL_SEK)*.6),
+   s=[{id:`k|${komp}|regel`,komp,form:'regel',sek:EMPF.REGEL_SEK,x:['regel','r']},{id:`k|${komp}|A`,komp,form:'A',sek:a,x:['kur',komp,'A']},{id:`k|${komp}|B`,komp,form:'B',sek:kur-EMPF.REGEL_SEK-a,x:['kur',komp,'B']}].filter(x=>x.form=='regel'||x.sek>=EMPF.MIN_SEK);
+  const l=Ln.blickSchritt(s),sum=x=>x.reduce((a,y)=>a+y.sek,0),b=l.find(x=>x.id=='k|blick');
+  assert.equal(sum(l),sum(s),`${min} min: gleiche Kurzeit`);assert.ok(sum(l)<=min*60*EMPF.ANTEIL);assert.ok(l.every(x=>x.form=='regel'||x.sek>=EMPF.MIN_SEK),`${min} min: jede Form behält ihre Mindestzeit`);
+  if(min>=15)assert.ok(b,`${min} min: Blickschule im Plan`);
+  if(b){const p=Ln.plane(Ln.neuerStand(),kat,{minuten:min,rng:zufall(3),schritte:l}),i=p.items.find(x=>x.id=='k|blick');assert.equal(i.typ,'plan');assert.deepEqual(i.x,['blick']);assert.equal(i.sek,b.sek);
+   assert.ok(p.items.filter(x=>x.typ=='plan').reduce((a,x)=>a+x.sek,0)<=min*60*EMPF.ANTEIL)}}});
+
+test('BE.1: Rückmeldung zum eigenen Zug (Schritt 4, Form F): jeder Satz stimmt auf dem Brett, Matt nur bei Matt',()=>{let n=0,still=0;
+ for(const a of AUF){const A=Bs.aufgabe(a,W[a.id]),ch=A.schritte[3].chance;
+  for(const [u,v] of Object.entries(A.wert.z)){const R=Ln.blickRueck(A,u),k=Bs.kontrolle(A.fen,A.wert,u);assert.ok(R,`${a.id} ${u}`);assert.equal(R.fehler,k.fehler);
+   for(const [b,p,f] of R.saetze){Bs.satz(b,p,f);n++}const bs=R.saetze.map(z=>z[0]);
+   if(!R.fehler){assert.deepEqual(bs.length,1);assert.ok(['sicher','sicher_nichts'].includes(bs[0]));continue}
+   assert.ok(!bs.includes('sicher')&&!bs.includes('sicher_nichts'),'ein Fehler ist nie sicher');
+   if(bs.includes('verlust_matt'))assert.ok(v[0]<=-Bs.K.MATT_CP,`${a.id} ${u}: Matt nur, wenn der Zug ins Matt führt`);
+   for(const z of R.saetze)if(z[0]=='verlust')assert.ok(z[1].n>=Bs.K.FEHLER_CP/100&&z[1].n<Bs.K.MATT_CP/100,`${a.id} ${u}: ${z[1].n} Bauern`);
+   if(ch&&u!=ch.uci){assert.equal(R.zeig,ch.uci,'verpasste Chance: die Chance zeigen');assert.ok(bs.includes('vorsprung')||bs.includes('vorsprung_matt'))}else assert.equal(R.zeig,best(A));
+   if(R.antwort){assert.ok(k.antworten.some(x=>x.uci==R.antwort));const ref=ch?Object.values(A.wert.z).map(x=>x[0]).sort((x,y)=>y-x)[1]:Object.values(A.wert.z).map(x=>x[0]).sort((x,y)=>y-x)[0];assert.ok(ref-v[0]>=Bs.K.FEHLER_CP)}
+   else{assert.ok(!bs.includes('antwort')&&!bs.includes('verlust'));still++}}}
+ assert.ok(n>5000,`${n} Sätze`);assert.ok(still>0,'verpasste Chancen ohne weiteren Verlust zeigen keine Antwort');assert.equal(Ln.blickRueck(Bs.aufgabe(AUF[0],W[AUF[0].id]),'a1a1'),null)});
 
 test('BE.1: Nur der erste Versuch je Aufgabe und Stufe wird gemerkt',()=>{const l=[];
  assert.equal(Ln.blickMerke(l,{id:'a',k:'drohung',s:1,richtig:false,schritte:{1:false}}),true);

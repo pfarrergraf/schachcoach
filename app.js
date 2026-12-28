@@ -423,22 +423,22 @@ async function bsGefuehrt(D,s){const a=Ln.blickWahl(D.a,bsL(),s),A=Bs.aufgabe(a,
  say(`Stufe ${s}. ${Bs.satz('er_spielt',{zug:A.schritte[1].zug.uci},A.vor).t}`);
  for(const n of Bs.STUFEN[s-1].schritte){
   if(n==1){ask(Bs.BAUSTEINE.f1);say('Tippe deine Figuren an, die er jetzt angreift, und seine, die ungedeckt sind.','',null);ant[1]=await bsFelder();alive();const w=Bs.werte(A,1,ant[1]);bsUrteil(w.richtig,w.teil);B.hint(A.schritte[1].felder);erkl(1)}
-  if(n==2){ask(Bs.BAUSTEINE.f2);const d=A.schritte[2];if(d.schach){ant[2]=await choose([['Nichts droht',Bs.NICHTS],['Ich stehe im Schach','schach',1]]);alive()}
+  if(n==2){ask(Bs.BAUSTEINE.f2);const d=A.schritte[2];if(d.schach){ant[2]=await choose([['Nichts droht',Bs.NICHTS],['Ich stehe im Schach','schach']]);alive()}
    else{B.set(Bs.freiFen(A.fen));say('Zieh seinen Zug oder tippe auf „Nichts droht“.','',null);ant[2]=await bsZugOder(er,'Nichts droht',Bs.NICHTS);zurueck()}
    bsUrteil(Bs.werte(A,2,ant[2]).richtig);erkl(2)}
   if(n==3){ask(Bs.BAUSTEINE.f3);say('Zieh deinen stärksten Schach- oder Schlagzug oder deine Drohung. Sonst tippe auf „Nichts davon“.','',null);ant[3]=await bsZugOder(A.ich,'Nichts davon',Bs.NICHTS);zurueck();bsUrteil(!!Bs.werte(A,3,ant[3])?.richtig);erkl(3)}
   if(n==4){ask(Bs.BAUSTEINE.f4);let w=null;
    for(;;){say('Zieh deinen Zug.','',null);const z=Bs.uci((await input(A.ich)).m);alive();
-    say('Jetzt seine Antwort mit Schach oder Schlagen.','',null);const r=await bsZugOder(er,'Keine',Bs.NICHTS);ant[4]={zug:z,antwort:r};w=Bs.werte(A,4,ant[4]);if(w)break;
+    say('Jetzt seine stärkste Antwort. Schadet dir keine, tippe auf „Keine“.','',null);const r=await bsZugOder(er,'Keine',Bs.NICHTS);ant[4]={zug:z,antwort:r};w=Bs.werte(A,4,ant[4]);if(w)break;
     zurueck();say('Diesen Zug kann ich nicht prüfen. Nimm einen anderen.','',null)}
    bsUrteil(w.richtig);await bsKontrolle(A,ant[4].zug);zurueck()}
   await choose([['Weiter',1,1]]);alive();$('#talk').replaceChildren();B.arrows([]);B.hint([])}
  bsMerke(Bs.loese(A,s,ant),(performance.now()-t0)/1e3)}
-// Schritt 4 erklären: Widerlegung des Zugs auf dem Brett und der bessere Zug, sonst „sicher“
-async function bsKontrolle(A,u){const k=Bs.kontrolle(A.fen,A.wert,u),x=bsZug(A.fen,u);B.set(x.after,{last:x});
- if(k?.fehler&&k.antwort){await pause(500);const y=bsZug(x.after,k.antwort.uci);B.set(y.after,{last:y});tick();B.arrows([[y.from,y.to,'#d62b1f']]);say(Bs.satz('antwort',{zug:k.antwort.uci},x.after).t);
-  say(Bs.satz(k.verlust>=Bs.K.MATT_CP?'verlust_matt':'verlust',{n:Math.round(k.verlust/100)},x.after).t);await choose([['Weiter',1,1]]);alive();B.set(A.fen,{last:null});const b=bsBest(A);B.arrows([[b.slice(0,2),b.slice(2,4)]]);say(Bs.satz('besser',{zug:b},A.fen).t)}
- else say(Bs.satz(new Chess(x.after).moves({verbose:true}).some(m=>m.captured||/[+#]/.test(m.san))?'sicher':'sicher_nichts',{},x.after).t)}
+// Schritt 4 und Form F erklären (Ln.blickRueck): die Widerlegung des Zugs auf dem Brett, dann der bessere Zug; sonst „sicher“
+async function bsKontrolle(A,u){const R=Ln.blickRueck(A,u),x=bsZug(A.fen,u);B.set(x.after,{last:x});if(!R)return;const sag=l=>{for(const [b,p,f] of l)say(Bs.satz(b,p,f).t)};
+ if(!R.fehler)return sag(R.saetze);const vor=R.saetze.filter(z=>z[2]!=A.fen),nach=R.saetze.filter(z=>z[2]==A.fen);
+ if(R.antwort){await pause(500);const y=bsZug(x.after,R.antwort);B.set(y.after,{last:y});tick();B.arrows([[y.from,y.to,'#d62b1f']]);sag(vor);await choose([['Weiter',1,1]]);alive()}
+ B.set(A.fen);B.arrows([[R.zeig.slice(0,2),R.zeig.slice(2,4)]]);sag(nach)}
 // Form F: nur die Stellung und die Uhr; nach dem Zug, welche Frage den Fehler gefunden hätte
 async function bsFrei(D){const a=Ln.blickWahl(D.a,bsL(),3),A=Bs.aufgabe(a,D.w[a.id]);await bsAuf(A);ask('Dein Zug.','',null);timerStart(Bs.K.UHR_S,'Blickschule');const t0=performance.now();
  const {m}=await input(A.ich);timerStop();alive();const sek=Math.round((performance.now()-t0)/100)/10,u=Bs.uci(m),r=Bs.loese(A,3,{zug:u},sek),zeit=`${String(sek).replace('.',',')} Sekunden`;

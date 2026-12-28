@@ -104,17 +104,22 @@ Schüler vergisst nach dem Modell (wahre Stabilität je Karte zufällig), brauch
   (Klassen im Wechsel, gesehene in `S.bz`). G stellt die Fragen der Stufe (1: alle vier, 2: Frage 2 und 4): Schritt 1
   Felder antippen (eigener `pointerdown` am Brett, Auswahl als `hint`), Schritt 2 seinen Zug in der Stellung nach dem
   Passen ziehen oder „Nichts droht“, im Schach „Ich stehe im Schach“, Schritt 3 eigener Zug oder „Nichts davon“,
-  Schritt 4 eigener Zug und seine Antwort oder „Keine“. Nach jeder Antwort steht die Erklärung aus dem Bild dieses
-  Schritts der Folge; Schritt 4 zeigt die Widerlegung des eigenen Zugs und den besseren Zug. F: Stellung, Uhr
-  (`K.UHR_S`), ein Zug; bei einem Fehler die Frage aus `fehlerSchritt` und die Widerlegung.
+  Schritt 4 eigener Zug und seine stärkste Antwort oder „Keine“. Nach jeder Antwort steht die Erklärung aus dem Bild
+  dieses Schritts der Folge. F: Stellung, Uhr (`K.UHR_S`), ein Zug; bei einem Fehler die Frage aus `fehlerSchritt`.
+- **Rückmeldung zum eigenen Zug** (Schritt 4 und F): `Ln.blickRueck(A, u)` wählt die festen Sätze. Bezug wie `kandidat()`:
+  Gab es eine Chance, misst der Verlust gegen den zweitbesten Zug; die verpasste Chance erklären „besser“ und
+  „vorsprung“, die Antwort des Gegners erscheint nur, wenn der Zug auch danach mindestens `K.FEHLER_CP` verliert.
+  „verlust_matt“ nur, wenn der Zug selbst ins Matt führt; ein Fehler heißt nie „sicher“. Der Test hält jeden Satz aller
+  Züge der 90 Aufgaben gegen das Brett.
 - **Speicher:** `S.bs` = `[{id, k, s, richtig}]`, nur der erste Versuch je Aufgabe und Stufe (`Ln.blickMerke`), daraus
   `stufe()`. Höchstens 270 Einträge. `S.bz` = gesehene Folgen. Beide gehen mit dem Export mit; ein alter Stand ohne sie
   beginnt bei Stufe 1. Die Auswahl (`Ln.blickWahl`) nimmt zufällig eine noch nicht versuchte Aufgabe der Stufe.
 - **Protokoll:** jede Wertung schreibt die Antworten aus `kompetenzAntworten()` mit `kp` (`drohung`, `sicherheit`) und
   `y:'blick'` ins Protokoll; erste Begegnung (`e`) nur beim ersten Versuch einer Aufgabe.
-- **Heute:** `kurSchritte()` hängt mit `Ln.blickSchritt` einen Schritt `{id:'k|blick', x:['blick'], sek:BLICK.SEK}` hinter
-  den letzten Kurschritt, wenn die Empfehlung (`kurPlan` aus `empfehlung`) an `drohung` oder `sicherheit` arbeitet und
-  nicht alle Stufen bestanden sind. `tue(['blick'])` spielt beim ersten Mal eine Folge, dann `BLICK.JE_RUNDE` Aufgaben der
+- **Heute:** `kurSchritte()` hängt mit `Ln.blickSchritt` einen Schritt `{id:'k|blick', x:['blick']}` hinter den letzten
+  Kurschritt, wenn die Empfehlung (`kurPlan` aus `empfehlung`) an `drohung` oder `sicherheit` arbeitet und nicht alle
+  Stufen bestanden sind. Seine Zeit (bis `BLICK.SEK`) geben die Formen dieser Kompetenzen ab, jede behält
+  `EMPF.MIN_SEK`; so bleibt die Kur in ihrem Anteil `EMPF.ANTEIL`. Unter `EMPF.MIN_SEK` frei: kein Schritt. `tue(['blick'])` spielt beim ersten Mal eine Folge, dann `BLICK.JE_RUNDE` Aufgaben der
   aktuellen Stufe.
 
 ## Offene Punkte
