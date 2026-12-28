@@ -273,5 +273,5 @@ darauf angepasst; `app.js` blieb unverändert.
 
 ## Nächster Schritt
 
-Alle Punkte im Abschnitt BE sind abgehakt. Offen nur Wiring für den Integrator (Vertonung, siehe Beiblatt). Neue Punkte kommen über
+Alle Punkte im Abschnitt BE sind abgehakt und liegen auf main (BE.12 = 00b4449, geprüft 28.12.); Spur meldet `done`. Offen nur Wiring für den Integrator (Vertonung, siehe Beiblatt). Neue Punkte kommen über
 TASKS.md bzw. `handoff/answers/be.md`.

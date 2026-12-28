@@ -1,17 +1,17 @@
 {
   "lane": "be",
-  "ready": "00b4449ea9b544129f7b49a64a639bef51a3212e",
-  "done": false,
+  "ready": null,
+  "done": true,
   "waits_on": [],
   "wiring": [
     "tools/stimme.mjs und saetze.js (Integrator, angekündigt): Vertonung der festen Sätze aus WL.5 (FEST.urt*, abs*, faust*, besser, unterschied, u*, partie) und aus BE.11 in app.js ('Gesucht ist hier aber ein anderer Zug.', 'Dein Weg:', 'Der beste Weg:'); bis dahin stumm (say(…,null)). Seit BE.12 sagt die App den Unterschied der Wege (FEST.unterschied) als eigenen Satz nach „Mehr“.",
     "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen."
   ],
   "questions": [],
-  "next": "Prüfen, ob 00b4449 (BE.12) auf main liegt (git log main --oneline | grep 'BE.12'). War das volle Gate rot: Fehler triagieren und beheben. Sonst neue Punkte in TASKS.md Abschnitt BE und handoff/answers/be.md suchen; Abschnitt BE ist sonst vollständig.",
+  "next": "Abschnitt BE vollständig, BE.1–BE.12 liegen auf main (BE.12 = 00b4449). Neue Arbeit nur, wenn TASKS.md Abschnitt BE neue offene Punkte bekommt oder handoff/answers/be.md einen neuen Eintrag nach 28.12. 15:39 hat; dann Runner neu starten.",
   "round": {
-    "turns": 20,
-    "minutes": 25,
+    "turns": 6,
+    "minutes": 3,
     "account": "c3"
   }
 }
