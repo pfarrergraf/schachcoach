@@ -1,0 +1,23 @@
+{
+  "lane": "os",
+  "ready": null,
+  "ready_base": "7ae4d1d338b72294b40c6673686c831be0596047",
+  "done": true,
+  "waits_on": [
+    "Integrator: Bestehende 16 check-Hinweise prüfen; darunter Hinweise ohne gambit:true (z. B. london-main, ok Qxh7+). Die strengere Hinweisregel ist im Ausgangsstand nicht erfüllt. Außerhalb der OS-Dateigrenzen; OS.5 kann weiterlaufen."
+  ],
+  "wiring": [],
+  "questions": [
+    {
+      "id": "os-q1",
+      "text": "Bitte die Maßnahmen in docs/vision-2500/datenschutz.md entscheiden: persönliche Kontovorgabe entfernen (OS-D01), individuelle Wertungen und Einschätzungen neutral fassen (OS-D02 bis OS-D04), Namensbezüge neutral fassen (OS-D05 bis OS-D08), technische Projektadressen stehen lassen (OS-D09). Die Entscheidung blockiert OS.2 nicht. Bereinigung bestehender Dateien ist nicht Teil dieser Runde.",
+      "since": "2026-12-27"
+    }
+  ],
+  "next": "Keine offene OS-Scheibe mehr. Runner: Commit-Auftrag handoff/lanes/os.commit.json verarbeiten und erst danach neue SHA als ready eintragen. Integrator: 16 bestehende check-Hinweise einschließlich nicht als Gambit markierter Hinweise und Datenschutzfrage os-q1 klären. Vorlagen bleiben in docs/vision-2500/github/ inaktiv; spätere Aktivierung und Action-Versionsprüfung sind gesonderte Integrationsarbeit. Gate Exit 0: 291 bestanden, 2 Engine-Tests mangels Stockfish übersprungen, 0 Fehler; check 144 Lektionen mit 16 bekannten Hinweisen. Kein Netz, keine GPU, keine Tabu-Pfade.",
+  "round": {
+    "turns": 1,
+    "minutes": 10,
+    "account": "x2"
+  }
+}
