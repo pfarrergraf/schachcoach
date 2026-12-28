@@ -204,6 +204,10 @@ kommen nur Bausteinsätze mit Figur und Feld vor, dort bleibt es bei `null`.
   bis 15 s mit verlockenden Zügen). Bei der Zugkarte im Repertoire-Drill prüfen, ob die Rechnung nach jedem Zug zu sehr
   bremst.
 
+Gate-Fix 28.12. (992452b): Nach WL.4 (c1760b8, f13a58c) sind im Pflichtfall Ld3+ und Tc5+ statt Txc6 und a4+ verlockend
+(Ld3+ mit drei Schritten Txd3+ cxd3 Lxf1), und die Fixture `RICHTIG.verlockend` heißt `RICHTIG.d72l2`. Die BE.10-Tests sind
+darauf angepasst; `app.js` blieb unverändert.
+
 ## Nächster Schritt
 
 BE.1 bis BE.10 sind erledigt. BE.11 (drei Urteile, vernünftiger Zug, aber es gab mehr) wartet auf WL.5 auf `main`. Zu Beginn
