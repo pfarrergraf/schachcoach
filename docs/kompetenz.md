@@ -19,7 +19,8 @@ Alle Zeiten in Millisekunden (`t`, `at`, `start`, `ms`), Uhren und Bedenkzeiten 
  kuren:{<komp>:{start, sp, basis:{fehler, zuege, partien}, status}},
  pruef:[<Prüfeintrag>],
  gezogen:[<Paar-id>],
- ziehung:{<komp>:ms}}          // optional
+ ziehung:{<komp>:ms},          // optional
+ offen:{<komp>:{t, paare:[<Paar>], antworten:[{id, urteil, strafe, ms}]}}}   // optional
 ```
 
 - `v`: Version, `V` in `kompetenz.js`. `ladeModell(x)` liefert bei falscher Version oder fehlenden Feldern
@@ -27,6 +28,9 @@ Alle Zeiten in Millisekunden (`t`, `at`, `start`, `ms`), Uhren und Bedenkzeiten 
 - `kuren[komp].start`: Kurbeginn. `sp`: Bedenkzeitklasse, in der gemessen wird (Hauptklasse beim Start).
   `basis`: Ausgangswert, beim Start einmal festgehalten und nie neu berechnet. `status`: siehe „Status einer Schwäche“.
 - `pruef`: abgeschlossene Prüfungen. `gezogen`: Kennungen aller je gezogenen Prüfpaare, auch abgebrochener.
+- `offen[komp]`: angefangene Prüfung (B1). `ziehe` legt sie mit den gezogenen Paaren an, `mitAntwort` hält jede Antwort
+  fest (je Paar die letzte), `mitPruefung` löscht sie. Solange sie steht, liefert `ziehe` sie mit `fort:true` zurück,
+  statt neu zu ziehen; die Paare liegen vollständig im Modell, damit ein geändertes `pruef.json` sie nicht verliert.
 - `ziehung[komp]`: Zeitpunkt des letzten Ziehens. Zählt für die 7-Tage-Sperre wie eine abgeschlossene Prüfung,
   damit Abbrechen und neu Ziehen nicht neue Paare liefert. Fehlt das Feld (älteres Modell), gilt nur `pruef`.
 
@@ -158,7 +162,8 @@ Aktion je Form (`AKTION`): A `fehler`, B `antwort`, C `urteil`, D `kontrast`, E 
   sonst werden die Anteile der übrigen Formen hochgerechnet. Bei `uebung_sitzt` oder `hinweis` gilt `MISCHUNG.wechsel`
   (mehr B und E) und eine Regel für die nächsten Partien (`REGELN`).
 - Prüfung: 24 Paare, 12 je Urteilsklasse, kein Paar zweimal, keine schon gesehene Stellung, je Stellung ein Paar.
-  Die Kennungen kommen schon beim Ziehen nach `gezogen`. Gewertet wird erst am Ende; „fehler“ zählt nur mit dem
+  Die Kennungen kommen schon beim Ziehen nach `gezogen`. Eine abgebrochene Prüfung geht beim nächsten Öffnen weiter
+  (`offen`); „Zurück“ fragt in der Seite nach („Später fortsetzen“). Gewertet wird erst am Ende; „fehler“ zählt nur mit dem
   richtigen bestrafenden Zug; eine fehlende Antwort ist falsch.
 - Zählung im Kurfenster mit denselben Regeln wie der Partiekanal (`zaehlung`), nur Partien mit `at`.
 - Ob ein Rückgang belegt ist: bedingter Binomialtest, einseitig (`vergleich`). Bei gleicher wahrer Quote verteilen sich
@@ -254,7 +259,8 @@ Die Module sind fertig und getestet; der Einbau gehört TE. Je Punkt: wo, was, U
 ### Speicher und Migration (TE.1, TE.2)
 
 1. **`sc-kompetenz` anlegen** (`app.js`): Modell mit `ladeModell()` lesen, nach `starteKur`, `ziehe`, `mitPruefung`,
-   `aktualisiere` schreiben. Export und Import (`app.js`) um den Schlüssel ergänzen. Etwa 6 Zeilen.
+   `aktualisiere` schreiben. Export und Import (`app.js`) um den Schlüssel ergänzen, dazu die Selbstauskunft `us`
+   (te-q2). Etwa 6 Zeilen.
 2. **Antwortprotokoll** (`lernen.js`, TE.1): Einträge um `id`, `h`, Fehlversuche und `kp` ergänzen (Format oben).
    Stand Version 2 mit Migration; alte Einträge ohne `id` bleiben stehen und zählen im Übungskanal nicht.
 3. **Partie-Zählung** (`partien.js`, TE.2): je neu ausgewerteter Partie `zn` (eigene Züge) speichern, dazu `mx`.
@@ -356,7 +362,7 @@ Die Module sind fertig und getestet; der Einbau gehört TE. Je Punkt: wo, was, U
 
 | Datei | Was | Umfang |
 |---|---|---|
-| `app.js` | Speicher `sc-kompetenz` samt Export/Import, Fortschritt, Ursachenfrage, Kur- und Prüfablauf, `planNeu`, `tue()`, `TUN`, `SEK`, `planSchritte` | etwa 80 Zeilen |
+| `app.js` | Speicher `sc-kompetenz` und `us` samt Export/Import, Fortschritt, Ursachenfrage, Kur- und Prüfablauf, `planNeu`, `tue()`, `TUN`, `SEK`, `planSchritte` | etwa 80 Zeilen |
 | `lernen.js` | Antwortprotokoll v2 mit Migration | etwa 20 Zeilen |
 | `partien.js` | `zn`, `mx`, `ungenau`, `ur` je Partie bzw. Fehler; `alle()` liefert sie | etwa 10 Zeilen |
 | `saetze.js` | feste Sätze aus `REGELN`, `FORMEN`, `URSACHEN`, `SELBST`, Schritttitel | etwa 30 Einträge |
