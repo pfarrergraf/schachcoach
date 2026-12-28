@@ -18,7 +18,7 @@ TE.1, TE.2 und TE.3 fertig (3 von 7).
   Abfrage einer Zugkarte nach ihrer Lektion misst das Behalten und zählt nicht. Alle 8191 Aufgaben haben eine
   Kompetenz (keine unbekannten Themen). `minutenJeKompetenz(stand,{von,bis})`; Lektionen tragen `s` und `kp:'eroeffnung'`, aber keine `id`.
 - `app.js`: Aufgabe, Fehlerkarte, Zugkarte und Endspiel melden `fehl`; Import hebt `lz` statt v2 abzulehnen.
-- `sw.js`: `kompetenz.js` in der Liste (lernen.js importiert es), Cache `sc-28`.
+- `sw.js`: `kompetenz.js` in der Liste (lernen.js importiert es), Cache `sc-28`; mit TE.3 `sc-29` (neue Exporte in `meine.js`, `partien.js`).
 - `docs/kompetenz.md`: Antwortformat auf den eingebauten Stand gebracht.
 - Tests: `tests/te.test.mjs` (7 Tests: alter Stand, Speichern/Laden, alter Export, Felder, Übungskanal nach Kürzen,
   Minuten je Kompetenz, Einbau).
