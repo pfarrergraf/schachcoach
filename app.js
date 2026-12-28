@@ -23,7 +23,7 @@ const book=()=>need('book','book.json',{}),opens=()=>need('opens','openings.json
 const lade=(n,f,e)=>D[n]?Promise.resolve(D[n]):load(f).then(v=>D[n]=v,()=>e);
 const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return(h>>>0).toString(36)+s.length};
 const frei=()=>Promise.race([new Promise(r=>requestAnimationFrame(()=>setTimeout(r,20))),wait(400)]);
-async function zugCache(){try{const c=await caches.open('sc-katalog'),u='zugkarten-'+hash(JSON.stringify(LESSONS))+'.json',r=await c.match(u);return{k:r?await r.json():null,c,u}}catch{return{k:null}}}
+async function zugCache(){try{const c=await caches.open('sc-katalog'),u='zugkarten-v2-'+hash(JSON.stringify(LESSONS))+'.json',r=await c.match(u);return{k:r?await r.json():null,c,u}}catch{return{k:null}}}
 function lernen(){return LP??=(async()=>{const q=Promise.all([lade('puz','puzzles.json',[]),lade('book','book.json',{}),lade('human','human.json',{}),lade('linien','linien.json',null)]);await frei();const[P,Bk,H,Li0]=await q,z=await zugCache();
  K=Ln.katalog({lessons:LESSONS,pfad:PATH,puzzles:P,book:Bk,human:H,endspiele:ENDSPIELE,zug:z.k});
  if(!z.k&&z.c){const zs=JSON.stringify(K.nach.zug);z.c.keys().then(a=>Promise.all(a.map(x=>z.c.delete(x)))).then(()=>z.c.put(z.u,new Response(zs))).catch(()=>{})}
@@ -431,7 +431,7 @@ const inRep=g=>S.rep?!!S.rep[g]:REP.includes(g);
 const gname=g=>g.replace(/ \((Weiß|Schwarz)\)$/,'');
 function setRep(g,v){S.rep??=Object.fromEntries([...new Set(LESSONS.map(l=>l.group))].map(x=>[x,REP.includes(x)]));S.rep[g]=v;save()}
 // ---------- Kofferpacken (kette.js): Eröffnungslinien in wachsenden Blöcken lernen
-const ctxK=()=>({B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,idx:IDX,save,hint:sq=>B.hint(sq)});
+const ctxK=()=>({B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere,idx:IDX,save,hint:sq=>B.hint(sq)});
 const SZ=g=>/^Sizilianisch: (Beschleunigter Drache|gegen Nebenvarianten)/.test(g);   // Sizilianisch im Kofferpacken = Beschleunigter Drache + Nebenvarianten
 const KS=g=>IDX?IDX.daten.systeme.filter(s=>SZ(g)?SZ(s.gruppe):s.gruppe==g).map(s=>s.id):[];
 function kk(g){const ids=KS(g);if(!ids.length)return'';const st=ids.map(i=>Kt.systemStand(LZ,IDX,i)),h=Kt.status(LZ,IDX,IDX.sys.get(ids[0]).linien[0].id),n=st.reduce((a,x)=>a+x.linien.length,0),ok=st.reduce((a,x)=>a+x.gesichert,0),f=st.reduce((a,x)=>a+x.faellig,0);
@@ -483,7 +483,7 @@ const BM={},FB={w:'weiss',b:'schwarz'},repDaten=()=>need('repertoire','repertoir
 // Lücken (London gegen frühes …Db6) sind standardmäßig im Sparring: genau diese Linien will Benjamin lernen; der Schalter bleibt
 const bOpt=()=>({mehr:false,zweig:'haupt',luecken:true,...(S.baum||{})});
 async function baumHol(farbe){await lernen();const d=await repDaten();if(!d)return null;if(!BM[farbe]){BM[farbe]=Bm.baum(d,farbe);Bm.registriere(K,BM[farbe])}return BM[farbe]}
-const ctxB=()=>({B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,save,hint:sq=>B.hint(sq)});
+const ctxB=()=>({B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere,save,hint:sq=>B.hint(sq)});
 function bmKnopf(side){const f=FB[side],st=LZ?Bm.baumStatus(LZ,f):null;
  return`<button class="les kk" data-bm="${f}"><span class="tx"><b>Mein Repertoire</b><small>${!st||st.neu?'Alle Antworten als Baum: Abweichungen, Fallen, Übergänge. Dazu Sparring.':`Letztes Sparring vor ${st.tage} ${st.tage==1?'Tag':'Tagen'}${st.quote!=null?`, ${Math.round(st.quote*100)} % richtig`:''}`}</small></span></button>`}
 function baumStart(farbe){start('Mein Repertoire',async()=>{const T=await baumHol(farbe);alive();if(!T){say('Der Repertoire-Baum ist nicht geladen.');await choose([['Zurück',1,1]]);alive();return tab('lessons')}
@@ -503,22 +503,26 @@ const train=(mins,weiter)=>start('Training',async()=>{await lernen();alive();let
  const items=U.p,se=Ln.sitzung(LZ,K,{items:items.slice(U.i),budget:U.budget}),n=items.length;save();await puz();let it;
  while(it=se.weiter()){fin(false);$('#title').textContent=it.nochmal?`${lbl(it)} (noch einmal)`:`${lbl(it)} (${U.i+1} von ${n})`;$('#talk').replaceChildren();ask('');line('');bar(U.i/n);
   const res=await stepItem(it,se);alive();if(!it.nochmal)U.i++;save();bar(U.i/n);
-  if(res.ok&&(it.typ=='zug'||it.typ=='sicher')){await pause(1000);continue}
+  if(res.ok&&it.typ=='sicher'){await pause(1000);continue}
   const nx=items[U.i];await choose([[nx?`Weiter: ${lbl(nx)}`:se.rest?'Weiter: Fehler noch einmal':'Abschließen',1,1]]);alive()}
  S.unit=null;done('unit');line('');flush(1);const rest=Math.ceil(Math.max(0,S.mins*60-secToday())/60);say(`Einheit geschafft. ${rest?`Bis zum Tagesziel fehlen noch ${rest} ${rest==1?'Minute':'Minuten'}.`:'Tagesziel erreicht!'}`,'good','Einheit geschafft.');bar(1);const k=await choose([['Noch eine Partie','g'],['Fertig','x',1]]);alive();k=='g'?start('Partie',()=>play({side:rnd('wb'.split(''))})):tab('home')});
 // ---------- Neue Karten-Bildschirme (lernen.js): Zugkarte, Sicher oder Falle?, Musterblitz
 const NOTE=['','Nochmal','Schwer','Gut','Leicht'];
 function wann(a){if(!a?.faellig)return'';const d=a.faellig-Ln.tag();return d>1e6?'Erledigt.':d<=1?'Morgen wieder.':`Wieder in ${d} Tagen.`}
+// Warum und Plan zu einem Repertoirezug (TE.8) für Kofferpacken und Sparring: null, wenn keine Lektion den Zug führt.
+const erklaere=(fen,san)=>{const k=K?.karten.get(Ln.zugId(fen,san));return k?Ln.erklaerung(k,LESSONS):null};
 // Zugkarte: Stellung, Ziel, Zug eingeben. Die Note ergibt sich aus Richtigkeit und Zeit (Ln.antwort).
 async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
  if(v){B.set(v.fen,{side});const c=new Chess(v.fen);for(const z of v.zuege){await pause(450);last=c.move(z);B.set(c.fen(),{last});tick()}}else B.set(k.fen,{side});
- ask(Ln.zielText(k),'',null);const t0=performance.now();let tipp=false,ok=null,schwer=false,falsch=0,sek=null;
+ ask(Ln.zielText(k),'',null);const t0=performance.now(),E=Ln.erklaerung(k,LESSONS);let tipp=false,ok=null,schwer=false,falsch=0,sek=null,idee=false;
  for(;;){acts([['Tipp',()=>{tipp=true;B.hint(new Chess(k.fen).move(k.soll).from)}]]);const{m}=await input(side);alive();acts([]);sek??=(performance.now()-t0)/1e3;
   const r=Ln.bewerte(k,m.san,{book:D.book});
-  if(r.urteil=='richtig'||r.urteil=='ok'){ok??=true;ask('');say(r.urteil=='ok'?`${de(m.san)}. ${r.text||'Auch gut.'} Das Ziel hier: ${de(k.soll)}.`:`${de(m.san)}. Richtig.`,'good');break}
+  if(r.urteil=='richtig'||r.urteil=='ok'){ok??=true;ask('');if(r.urteil=='ok'){say(`${de(m.san)}. ${r.text||'Auch gut.'} Das Ziel hier: ${de(k.soll)}.`,'good');if(E?.t)say(`${de(k.soll)}. ${E.t}`)}else say(`${de(m.san)}. ${E?.t||'Richtig.'}`,'good');
+   if(E?.idee&&!idee)say(`Die Idee: ${E.idee}`,'stat',null);if(E?.plan.length)say(`Als Nächstes: ${E.plan.map(p=>p.replace(/^(\d+[.…])(.+)$/,(_,n,z)=>n+de(z))).join(', dann ')}.`,'stat',null);if(E?.ende)say(E.ende,'stat',null);break}
   if(r.urteil=='andereLinie'){ok??=true;schwer=true;say(`Das ist in einer anderen Lektion richtig. ${Ln.zielText(k)}`,'trap','Das ist in einer anderen Lektion richtig.');await choose([['Noch einmal',1,1]]);alive();B.set(k.fen,{side,last});continue}
   ok=false;falsch++;const ms=[];if(r.folge){const d=new Chess(m.after);for(const s of r.folge.split(' ').filter(Boolean)){try{ms.push(d.move(s))}catch{break}}}
   say(r.text||`${de(m.san)} ist es nicht.`,'trap',r.text||`${de(m.san)}. Das ist es nicht.`);await wrongShow(m,ms,{fen:k.fen,last});alive();
+  if(E?.idee&&!idee){idee=true;say(`Die Idee der Lektion: ${E.idee}`,'stat',null)}
   if(falsch>=2){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]]);say(`Gesucht war ${de(k.soll)}.`,'',`Gesucht war: ${de(k.soll)}.`)}}
  return{ok,tipp,fehl:falsch,sek,...(schwer&&ok?{note:2}:{})}}
 // Sicher oder Falle?: geplanter Zug als Pfeil, zwei große Knöpfe. Bei „Verliert etwas“ zieht der Nutzer die Widerlegung selbst.
