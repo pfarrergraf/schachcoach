@@ -385,4 +385,4 @@ Abschnitt 15.
 - [x] WL.2 `tools/widerlegung.mjs`: 40 falsche erste Züge aus Lichess-Aufgaben mit nativem Stockfish gerechnet (`widerlegung-wert.json`); Test prüft Sätze, Erzwungen-Angaben und Ergebnis gegen Brett und Werte
 - [x] WL.3 `docs/widerlegung.md`: Bausteine, Konstanten mit Begründung, Aufrufe für den Einbau (BE.9), Liste der festen Sätze
 - [x] WL.4 Begründung des richtigen Zugs (PLAN.md Abschnitt 15.1): Lage, Zug, gleich gute Züge, Folge, verlockende falsche Züge mit Widerlegung, dazu die Stufe für den Umfang; Tests mit den drei Fällen aus dem Plan; `docs/widerlegung.md` und die 40 Stellungen aus WL.2 um die Begründung ergänzen
-- [ ] WL.5 Urteil in drei Stufen, Absicht des Zugs aus festen Mustern, Vergleich zweier Wege mit festen Merkmalen (PLAN.md Abschnitt 15.2); Tests mit dem Fall aus dem Plan in beiden Fassungen
+- [x] WL.5 Urteil in drei Stufen, Absicht des Zugs aus festen Mustern, Vergleich zweier Wege mit festen Merkmalen (PLAN.md Abschnitt 15.2); Tests mit dem Fall aus dem Plan in beiden Fassungen

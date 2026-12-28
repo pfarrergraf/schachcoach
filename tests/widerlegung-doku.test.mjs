@@ -1,7 +1,7 @@
 // WL.3: docs/widerlegung.md bleibt gleich mit widerlegung.js (K, FEST, ARTEN), mit dem Beispiel des Pflichtfalls und mit
 // der Datenlage aus widerlegung-wert.json. Rechnet nichts.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'fs';
-import * as Wl from '../widerlegung.js';import {FAELLE,RICHTIG} from './widerlegung-faelle.mjs';
+import * as Wl from '../widerlegung.js';import {FAELLE,RICHTIG,URTEIL} from './widerlegung-faelle.mjs';
 
 const DOK=fs.readFileSync(new URL('../docs/widerlegung.md',import.meta.url),'utf8');
 const abschnitt=(kopf,ebene='## ')=>{const i=DOK.indexOf('\n'+ebene+kopf);assert.ok(i>=0,'Abschnitt fehlt: '+kopf);
@@ -53,6 +53,22 @@ test('Beispiel der Begründung im Dokument ist die echte Ausgabe des Pflichtfall
  assert.match(DOK,new RegExp(sp('(„'+v0.satz+'“ mit der Widerlegung '+v0.widerlegung.schritte.map(s=>s.san).join(' ')+')')));
  const G=await Wl.begruendung(F.fen,F.zug,echt(F),{frueher:F.frueher}),v=G.verlockend.at(-1);assert.ok(v.frueher);
  assert.match(DOK,new RegExp(sp('„'+v.satz.replace(' '+Wl.FEST.frueher,'')+'“ dazu, mit der Widerlegung '+v.widerlegung.schritte.map(s=>s.san).join(' ')+'.')))});
+
+test('Urteil (WL.5): Beispiel ist die echte Ausgabe in beiden Fassungen, Abschnitt nennt jeden Satz aus FEST, Wege und Anteile stimmen',async()=>{
+ const R={};for(const k of ['c4','g4'])R[k]=await Wl.urteil(URTEIL[k].fen,'Qd4',echt(URTEIL[k]),{partie:'Rd5'});
+ assert.equal(R.c4.text,R.g4.text);assert.ok(DOK.includes('```\n'+R.c4.text+'\n```'),'Beispiel veraltet:\n'+R.c4.text);
+ const T=abschnitt('Urteil in drei Stufen (WL.5)'),saetze=[...T.matchAll(/\| `(\w+)` \|$/gm)].map(m=>m[1]);
+ for(const s of saetze)assert.ok(s in Wl.FEST,s);
+ for(const k of Object.keys(Wl.FEST).filter(k=>/^(urt|abs|u[A-Z])/.test(k)))assert.ok(saetze.includes(k)||T.includes('`'+k+'`'),'nicht im Abschnitt: '+k);
+ const weg=W=>W.schritte.map(s=>s.san).join(' ');
+ assert.match(T,new RegExp(sp('Dein Weg: '+weg(R.c4.wege.dein)+'; bester Weg: '+weg(R.c4.wege.best)+' (Dame g4: '+weg(R.g4.wege.best)+')')));
+ assert.equal(weg(R.c4.wege.dein),weg(R.g4.wege.dein));
+ assert.match(T,new RegExp(sp('Widerlegung '+weg(R.c4.partie)+', „'+R.c4.partie.ergebnis.satz+'“')));
+ const pz=x=>Math.round(x*100)+' %';assert.match(T,new RegExp(sp('in Gewinnaussicht '+pz(R.c4.urteil.anteil))));assert.match(T,new RegExp(sp('Aussicht '+pz(R.g4.urteil.anteil))));
+ const X=await Wl.urteil(URTEIL.c4.fen,'Rd5',echt(URTEIL.c4)),Y=await Wl.urteil(URTEIL.g4.fen,'Rd5',echt(URTEIL.g4));
+ assert.match(T,new RegExp(sp('Td5 hält auf c4 '+pz(X.urteil.anteil)+' und auf g4 '+pz(Y.urteil.anteil))));
+ const A=await Wl.urteil(URTEIL.c4.fen,'Qa6',echt(URTEIL.c4));
+ assert.match(T,new RegExp(sp('Da6 liegt '+String(A.urteil.abstand).replace('.',',')+' Punkte hinter g3: „'+A.urteil.satz+'“')))});
 
 test('Datenlage: Zahlen aus widerlegung-wert.json neu aufgebaut',async()=>{
  const D=JSON.parse(fs.readFileSync(new URL('../widerlegung-wert.json',import.meta.url),'utf8'));

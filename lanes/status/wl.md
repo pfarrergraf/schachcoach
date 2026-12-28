@@ -4,8 +4,8 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wl`
 
 ## Fortschritt
 
-WL.1 bis WL.4 fertig (4 von 5). Gate grün: `node --test tests/*.test.mjs` 549 von 549, `node tools/check.mjs` in
-Ordnung (3 Hinweise, schon auf `main`).
+WL.1 bis WL.5 fertig (5 von 5). Gate grün: `node --test tests/*.test.mjs` 560 von 560, `node tools/check.mjs` in
+Ordnung (3 Hinweise, schon auf `main`). Offen: Frage wl-q3 (Schwelle „Hälfte des Vorteils“, siehe WL.5).
 
 ## WL.1: `widerlegung.js`
 
@@ -142,20 +142,36 @@ Ordnung (3 Hinweise, schon auf `main`).
   Doku-Test zählt die Stufen mit und ohne früheren Zug nach.
 - Neue feste Sätze (`rettet` … `waere`) sind nicht in `saetze.js` und nicht vertont (BE.10 und Stimme).
 
+## WL.5: Urteil in drei Stufen (`urteil`)
+
+- `urteil(fen, gespielt, rechne, {partie})` im selben Modul: Urteil aus der Gewinnaussicht (Formel wie
+  `tests/folgen.test.mjs`), Absicht aus festen Mustern (pariert, Tausch, Bauer, Rochade, Luft, entwickelt) mit
+  Faustregel „mit Mehrmaterial tauschen“, bei „geht“ zwei Wege mit `folge` und der Unterschied aus Merkmalen am Ende
+  (Material, schwache = vereinzelte Bauern bei Damen auf dem Brett, Turmendspiel mit einem Mehrbauern, angreifender
+  gegnerischer Turm, Grundreihe ohne Luft; höchstens drei). Bei „fehler“ die Widerlegung, mit `partie` auch der
+  Partiezug als Widerlegung. `pruefeUrteil` prüft alles gegen Brett und Werte.
+- Fall aus PLAN 15.2, Werte eingefroren (`tools/widerlegung.mjs --urteil`, natives Stockfish, Tiefe 18, 16 Fäden,
+  `URTEIL` in `tests/widerlegung-faelle.mjs`): Dame c4 und g4 – Dd4 „geht, aber es gab mehr“, „Du bietest den
+  Damentausch an.“, Faustregel, „Besser ist g3.“, Unterschied nennt b4 und d6, das Turmendspiel und den Turm gegen a2.
+  „Fehler“: Td5 (c4: Qa1+ Qf1 Qxa2, die Grundreihe). „Genau“: Da6 (0,2 Punkte hinter g3).
+- **Frage wl-q3:** „hält mindestens die Hälfte des Vorteils“ trifft der Fall selbst nicht: Dd4 hält bei Tiefe 18
+  auf c4 31 % der cp (35 % in Gewinnaussicht), auf g4 41 % (45 %); auch die Planzahlen (+1,7 gegen +4 bis +5) sind
+  34 bis 43 % der cp, in Gewinnaussicht 42 bis 48 % (knapp unter der Hälfte; der Anteil hängt an der Rechentiefe). Geliefert mit `GEHT_ANTEIL` = 0,33 in Gewinnaussicht; c4 liegt mit 0,35 knapp darüber.
+- `WEG_MAX` = 5 statt 6: Mit sechs Halbzügen endete der eigene Weg (Dame g4) mit …Txa2 vor Txb4 und zählte einen
+  Bauern Verlust; ungerade Länge endet nach dem eigenen Zug.
+- „Luft“ nur, wenn der König nicht mehr auf e1/e8 steht (sonst wäre e4 aus der Grundstellung „Luft“).
+- Neue feste Sätze (`urtGenau` … `partie`) sind nicht in `saetze.js` und nicht vertont (BE.11 und Stimme).
+
 ## Nächster Schritt
 
-WL.5 (PLAN.md 15.2): Urteil in drei Stufen („Genau“ ≤ 5 Punkte Gewinnaussicht hinter dem besten, „Geht, aber es gab
-mehr“: hält mindestens die Hälfte des Vorteils und verliert nichts, „Fehler“), Absicht des Zugs aus festen Mustern
-(bietet Abtausch an, gewinnt einen Bauern, pariert die Drohung, entwickelt, sichert den König; Faustregel „mit Mehrbauer
-tauschen“), Vergleich zweier Wege mit festen Merkmalen (Material, schwache Bauern, aktiver Turm, Grundreihe, Art des
-Endspiels). Fall: `1r4k1/5pp1/3p1q1p/8/1p6/1P2P3/P4PPP/3R2K1 w` mit weißer Dame auf c4 und auf g4 (beide Fassungen);
-Dd4 hält +1,7, mit Damen +4 bis +5. Im selben Modul `widerlegung.js`, Werte mit nativem Stockfish (Tiefe 18, höchstens
-16 Fäden) in `tests/widerlegung-faelle.mjs` einfrieren, `docs/widerlegung.md` nachziehen (Doku-Test).
+Alle Punkte des Abschnitts WL sind fertig. Offen ist nur die Antwort auf wl-q3 (Schwelle `GEHT_ANTEIL`): Kommt
+„Hälfte wörtlich“, wird der Fall aus dem Plan „Fehler“; dann braucht es einen anderen Fall oder eine andere Lesart
+des Vorteils. Ändert sich nur der Wert, genügt `K.GEHT_ANTEIL` und die Zeile in `docs/widerlegung.md`.
 
-## Für den Einbau (BE.9, BE.10)
+## Für den Einbau (BE.9, BE.10, BE.11)
 
 - BE.10 übergibt `mensch: menschVon(await human(), fen)` an `begruendung` (sonst ordnen nur die Werte).
-- Aufruf: siehe `docs/widerlegung.md`, Abschnitte „Aufruf für den Einbau (BE.9)“ und „(BE.10)“ (`multi` = Zahl der legalen Züge, wo `alle`).
+- Aufruf: siehe `docs/widerlegung.md`, Abschnitte „Aufruf für den Einbau (BE.9)“, „(BE.10)“ und „(BE.11)“ (`multi` = Zahl der legalen Züge, wo `alle`).
   `analyse` liefert keine Tiefe je Zeile; `tiefe` ist in der App dann `null`. Wirft `analyse`
   (Zeit um), liefert das Modul die bisherigen Schritte mit `fertig:false` und dem Satz `FEST.offen`.
 - Neue feste Sätze in `FEST` sind noch nicht in `saetze.js` und nicht vertont (gehört zu BE.9/BE.10 und zur Stimme).

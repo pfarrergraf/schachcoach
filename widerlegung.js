@@ -30,6 +30,13 @@ export const K={
  VERLOCKEND_MAX:3,   // höchstens so viele verlockende Züge, je mit Widerlegung
  FLACH_PLATZ:3,      // PLAN: „eine flache Rechnung (zwei Halbzüge) setzt ihn unter die besten drei“ (und sie gewinnt Material)
  FOLGE_RICHTIG:5,    // PLAN: „die nächsten drei bis vier Halbzüge“: der gespielte Zug und bis zu vier weitere
+ // Urteil in drei Stufen, Absicht, zwei Wege (PLAN 15.2)
+ AUSSICHT_F:0.00368208, // Gewinnaussicht in Prozent = 100/(1+exp(-F·cp)), wie Lichess und tests/folgen.test.mjs
+ GENAU_PKT:5,        // PLAN: „Genau“ = höchstens so viele Punkte Gewinnaussicht hinter dem besten Zug
+ GEHT_ANTEIL:0.33,   // „Geht, aber es gab mehr“: der Zug hält mindestens diesen Teil des Vorteils (Gewinnaussicht über 50), Frage wl-q3
+ WEG_MAX:5,          // PLAN: „bis zu sechs Halbzüge“ je Weg; ungerade, damit jeder Weg nach dem eigenen Zug endet und Material und
+                     // Merkmale nicht mitten in einem Tausch gezählt werden
+ UNTERSCHIED_MAX:3,  // höchstens so viele Merkmale im Satz des Unterschieds
 };
 
 const ART={p:'den Bauern',n:'den Springer',b:'den Läufer',r:'den Turm',q:'die Dame',k:'den König'},
@@ -196,6 +203,27 @@ export const FEST={
  verlockendMattGegen:'{zug} liegt nahe, führt aber ins Matt.',
  frueher:'Diesen Zug hast du hier früher gespielt.',
  waere:'Deshalb wäre {zug} ein Fehler.',
+ // Urteil in drei Stufen, Absicht, zwei Wege (PLAN 15.2)
+ urtGenau:'{zug} ist genau.',
+ urtGeht:'{zug} geht, aber es gab mehr.',
+ urtFehler:'{zug} ist ein Fehler.',
+ absTausch:'Du bietest {was} an.',
+ absBauer:'Du willst einen Bauern gewinnen.',
+ absPariert:'Du parierst die Drohung {z}.',
+ absEntwickelt:'Du entwickelst {art}.',
+ absRochade:'Du bringst deinen König in Sicherheit.',
+ absLuft:'Du gibst deinem König Luft.',
+ faustBauer:'Mit einem Mehrbauern zu tauschen ist eine gute Faustregel.',
+ faustMehr:'Mit mehr Material zu tauschen ist eine gute Faustregel.',
+ besser:'Besser ist {z}.',
+ unterschied:'Der Unterschied: {u}.',
+ uMaterial:'der beste Weg gewinnt Material im Wert von {n} mehr',
+ uSchwach:'mit den Damen auf dem Brett bleiben die einzelnen Bauern {z} schwach',
+ uEndspiel:'dein Weg führt in ein Turmendspiel mit einem Mehrbauern, und das ist oft nicht zu gewinnen',
+ uTurm:'in deinem Weg greift der gegnerische Turm den Bauern auf {z} an',
+ uGrundreihe:'in deinem Weg hat dein König auf der Grundreihe keine Luft',
+ uKeiner:'Der beste Weg ist um {cp} Bauern besser.',
+ partie:'In der Partie kam {zug}.',
 };
 // Teilsatz zu einem Baustein (setzt pruefe voraus; Figurennamen kommen vom Brett)
 export function teil(fen,san,b){const x=lage(fen,san);if(!x)return null;
@@ -421,3 +449,128 @@ export function pruefeBegruendung(B,wert){const F=[],m=zug(B.fen,B.uci);if(!m||m
  if(B.stufe!=stufe(ein,g,B.verlockend)||JSON.stringify(B.teile)!=JSON.stringify(teile(ein,g,B.verlockend)))F.push('Stufe passt nicht');
  for(const t of [B.text,B.lage.satz,...B.verlockend.map(v=>v.satz)])if(/\{\w+\}/.test(t))F.push('Platzhalter übrig: '+t);
  return F}
+
+// ---------- 9. Urteil in drei Stufen, Absicht des Zugs, Vergleich zweier Wege (PLAN 15.2)
+// Gewinnaussicht in Prozent aus Sicht der Seite am Zug (Matt = ±(10000-10n) ergibt fast 0 oder 100)
+export const aussicht=cp=>100/(1+Math.exp(-K.AUSSICHT_F*cp));
+const rund=x=>Math.round(x*10)/10;
+// Urteil aus den Werten vor dem Zug (alle Züge). n = Materialbilanz am Ende des eigenen Wegs aus Sicht des Ziehenden (ergebnis().n),
+// nur für „geht“ nötig; null = noch nicht gerechnet. -> {t:'genau'|'geht'|'fehler', abstand (Punkte), anteil (Teil des Vorteils)|null}
+// genau: höchstens GENAU_PKT Punkte hinter dem besten. geht: sonst, wenn der beste Zug einen Vorteil hat (Aussicht über 50), der
+// Zug mindestens GEHT_ANTEIL davon hält und auf dem eigenen Weg kein Material verliert (n >= 0). fehler: alles andere.
+export function urteilVon(w,u,n=null){const gb=aussicht(w.z[0].cp),gi=aussicht(w.z.find(e=>e.uci==u).cp),abstand=rund(gb-gi);
+ const anteil=gb>50?Math.round((gi-50)/(gb-50)*100)/100:null;
+ if(abstand<=K.GENAU_PKT)return{t:'genau',abstand,anteil};
+ return{t:anteil!=null&&anteil>=K.GEHT_ANTEIL&&(n==null||n>=0)?'geht':'fehler',abstand,anteil}}
+// Grundreihe ohne Luft: der König der Seite f steht auf der eigenen Grundreihe, jedes Feld vor ihm (Nachbarlinien eingeschlossen)
+// ist von eigenen Einheiten besetzt, und der Gegner hat Turm oder Dame
+export function grundreihe(fen,f){const B=Bg.brett(fen),k=Object.keys(B).find(q=>B[q].c==f&&B[q].t=='k');if(!k||k[1]!=(f=='w'?'1':'8'))return false;
+ const [x]=xy(k),vor=[x-1,x,x+1].map(i=>feld(i,f=='w'?1:6)).filter(Boolean);
+ return vor.every(q=>B[q]?.c==f)&&Object.values(B).some(s=>s.c==anders(f)&&'rq'.includes(s.t))}
+const START={w:['b1','c1','f1','g1'],b:['b8','c8','f8','g8']},TAUSCH={q:'den Damentausch',r:'den Turmtausch',b:'einen Figurentausch',n:'einen Figurentausch'};
+const gleichArt=(a,b)=>a==b||'nb'.includes(a)&&'nb'.includes(b);
+// Absicht des Zugs aus festen Mustern, das erste, das stimmt. L = Lage vor dem Zug (lageVon).
+// {t:'pariert', z}   es drohte z (Lage), der Zug rettet die angegriffene Figur oder verhindert z (Bausteine 'rettet', 'verhindert')
+// {t:'tausch', a}    die Figur a (Dame, Turm, Leichtfigur) zieht ohne zu schlagen auf ein Feld, das eine gegnerische Figur derselben
+//                    Art angreift und eine eigene Einheit deckt
+// {t:'bauer'}        schlägt einen Bauern, der nach einfachem Abzählen hängt (haengt)
+// {t:'rochade'}      rochiert
+// {t:'luft'}         Bauernzug, nach dem die Grundreihe nicht mehr ohne Luft ist (grundreihe vorher ja, nachher nein); der König
+//                    steht nicht mehr auf e1/e8 (sonst wäre jeder Zug des e-Bauern aus der Grundstellung „Luft“)
+// {t:'entwickelt', a} Springer oder Läufer verlässt sein Ausgangsfeld
+// -> Muster oder null
+export function absicht(fen,san,L=null){const x=lage(fen,san);if(!x)return null;const m=x.m;
+ if(L?.d&&L.t!='schach'&&bausteine(fen,m.san,null,false,L.d).some(b=>b.t=='rettet'||b.t=='verhindert'))return{t:'pariert',z:L.d};
+ if('nbrq'.includes(m.piece)&&!m.captured){const c=new Chess(m.after);
+  if(c.attackers(m.to,x.er).some(q=>gleichArt(x.N[q].t,m.piece))&&c.attackers(m.to,x.ich).length)return{t:'tausch',a:m.piece}}
+ if(m.captured=='p'&&haengt(fen,m))return{t:'bauer'};
+ if(/[kq]/.test(m.flags))return{t:'rochade'};
+ if(m.piece=='p'&&!m.captured&&x.A[x.ich=='w'?'e1':'e8']?.t!='k'&&grundreihe(fen,x.ich)&&!grundreihe(m.after,x.ich))return{t:'luft'};
+ if('nb'.includes(m.piece)&&START[x.ich].includes(m.from))return{t:'entwickelt',a:m.piece};
+ return null}
+// Faustregel zur Absicht: Tausch mit mehr Material. -> {t:'faust', n (Materialvorsprung vor dem Zug)} oder null
+export function faustregel(fen,A){if(A?.t!='tausch')return null;const ich=new Chess(fen).turn(),n=summe(zaehle(fen,ich))-summe(zaehle(fen,anders(ich)));return n>0?{n}:null}
+export function absichtSatz(A){if(!A)return null;
+ return A.t=='tausch'?fuell(FEST.absTausch,{was:TAUSCH[A.a]}):A.t=='pariert'?fuell(FEST.absPariert,A):A.t=='entwickelt'?fuell(FEST.absEntwickelt,{art:ART[A.a]})
+  :FEST[{bauer:'absBauer',rochade:'absRochade',luft:'absLuft'}[A.t]]}
+// Merkmale einer Stellung aus Sicht der Seite ich: Material (Vorsprung in Bauern), Damen (beide Seiten haben eine), schwach
+// (gegnerische Bauern ohne eigenen Bauern auf einer Nachbarlinie), turm (eigene Bauern, die ein gegnerischer Turm angreift),
+// grundreihe (eigene Grundreihe ohne Luft), endspiel ('turm': nur Türme und Bauern, jede Seite mit Turm; sonst null)
+export function merkmale(fen,ich){const er=anders(ich),B=Bg.brett(fen),A=zaehle(fen,ich),D=zaehle(fen,er),c=new Chess(fen);
+ const bauern=f=>Object.keys(B).filter(q=>B[q].c==f&&B[q].t=='p').sort(),P=bauern(er);
+ return{material:summe(A)-summe(D),damen:A.q>0&&D.q>0,schwach:P.filter(q=>!P.some(p=>Math.abs(p.charCodeAt(0)-q.charCodeAt(0))==1)),
+  turm:bauern(ich).filter(q=>c.attackers(q,er).some(a=>B[a].t=='r')),grundreihe:grundreihe(fen,ich),
+  endspiel:!A.q&&!D.q&&!A.b&&!D.b&&!A.n&&!D.n&&A.r&&D.r?'turm':null}}
+// Unterschied der beiden Wege aus den Merkmalen am Ende (M = dein Weg, B = bester Weg), in dieser Reihenfolge, höchstens
+// UNTERSCHIED_MAX: der beste Weg hat mehr Material; im besten Weg bleiben die Damen und es gibt schwache Bauern, in deinem sind
+// die Damen getauscht; dein Weg endet im Turmendspiel mit genau einem Mehrbauern, der beste nicht; in deinem Weg greift ein
+// gegnerischer Turm einen Bauern an, im besten nicht; in deinem Weg ist die Grundreihe ohne Luft, im besten nicht.
+// -> [{t, ...}] (leer: nur der Wert)
+export function unterschiede(M,B){const o=[];
+ if(B.material>M.material)o.push({t:'material',n:B.material-M.material});
+ if(B.damen&&!M.damen&&B.schwach.length)o.push({t:'schwach',z:B.schwach});
+ if(M.endspiel=='turm'&&M.material==1&&B.endspiel!='turm')o.push({t:'endspiel'});
+ if(M.turm.length&&!B.turm.length)o.push({t:'turm',z:M.turm[0]});
+ if(M.grundreihe&&!B.grundreihe)o.push({t:'grundreihe'});
+ return o.slice(0,K.UNTERSCHIED_MAX)}
+export function unterschiedSatz(U,cp){if(!U.length)return fuell(FEST.uKeiner,{cp:bauern(cp)});
+ const t=U.map(u=>u.t=='material'?fuell(FEST.uMaterial,{n:u.n==1?'einem Bauern':u.n+' Bauern'}):u.t=='schwach'?fuell(FEST.uSchwach,{z:liste(u.z)})
+  :u.t=='turm'?fuell(FEST.uTurm,u):FEST[{endspiel:'uEndspiel',grundreihe:'uGrundreihe'}[u.t]]).join('; ');
+ return fuell(FEST.unterschied,{u:t[0].toUpperCase()+t.slice(1)})}
+const urteilSatz=(t,san)=>fuell({genau:FEST.urtGenau,geht:FEST.urtGeht,fehler:FEST.urtFehler}[t],{zug:san});
+const endeVon=F=>F.schritte.length?F.schritte.at(-1).nach:F.start;
+
+// fen = Stellung vor dem Zug, gespielt = Zug des Lernenden, partie = Zug aus der Partie (Fehlerkarte), sonst null.
+// Vor dem Zug rechnet rechne mit alle=true, nach einem Nullzug mit alle=false; die Wege wie folge().
+// -> {fen, zug, uci, cp, best:{san, uci, cp}, urteil:{t, abstand, anteil, satz}, lage, absicht:{t, …, satz}|null,
+//     faustregel:{n, satz}|null, wege:{dein, best}|null (nur „geht“, je wie folge() ab fen, dein Weg beginnt mit dem gespielten Zug),
+//     unterschied:{m:[…], satz}|null, widerlegung (nur „fehler“, wie widerlegung())|null, partie (wie widerlegung(), mit satz)|null,
+//     text, fertig, tiefe}
+export async function urteil(fen,gespielt,rechne,{partie=null}={}){const m=zug(fen,gespielt);if(!m)throw new Error('Zug nicht legal: '+gespielt);
+ const u=uci(m),o={fen,zug:m.san,uci:u};
+ const w=await werte(rechne,fen,true),ich=w?.z.find(e=>e.uci==u);
+ if(!ich)return{...o,cp:null,best:null,urteil:null,lage:null,absicht:null,faustregel:null,wege:null,unterschied:null,widerlegung:null,partie:null,
+  text:FEST.offen,fertig:false,tiefe:w?.t??null};
+ let fertig=true,tiefe=w.t;const t=x=>{if(x?.t!=null)tiefe=tiefe==null?x.t:Math.min(tiefe,x.t)};
+ const n=Bg.nullzug(fen),wn=n?await werte(rechne,n,false):null;t(wn);if(n&&!wn)fertig=false;
+ const L=lageVon(fen,w,wn);L.satz=lageSatz(fen,L);
+ const A=absicht(fen,m.san,L),Fr=faustregel(fen,A);if(A)A.satz=absichtSatz(A);if(Fr)Fr.satz=Fr.n==1?FEST.faustBauer:FEST.faustMehr;
+ const b=w.z[0];let U=urteilVon(w,u),wege=null,un=null,W=null;
+ if(U.t=='geht'){const dein=await folge(fen,rechne,{max:K.WEG_MAX,w0:{t:w.t,z:[ich]}});t(dein);
+  U=urteilVon(w,u,dein.ergebnis.n);
+  if(U.t=='geht'){const best=await folge(fen,rechne,{max:K.WEG_MAX,w0:w});t(best);if(!dein.fertig||!best.fertig)fertig=false;wege={dein,best};
+   const mm=unterschiede(merkmale(endeVon(dein),m.color),merkmale(endeVon(best),m.color));un={m:mm,satz:unterschiedSatz(mm,b.cp-ich.cp)}}}
+ U.satz=urteilSatz(U.t,m.san);
+ if(U.t=='fehler'){W=await widerlegung(fen,m.san,rechne);t(W);if(!W.fertig)fertig=false}
+ let P=null;const pm=partie&&zug(fen,partie);
+ if(pm&&uci(pm)!=u){P=await widerlegung(fen,pm.san,rechne);t(P);if(!P.fertig)fertig=false;P.satz=fuell(FEST.partie,{zug:pm.san})}
+ const text=[U.satz,A?.satz,Fr?.satz,U.t=='geht'?fuell(FEST.besser,{z:b.san}):null,un?.satz].filter(Boolean).join(' ')+(fertig?'':' '+FEST.offen);
+ return{...o,cp:ich.cp,best:{san:b.san,uci:b.uci,cp:b.cp},urteil:U,lage:L,absicht:A,faustregel:Fr,wege,unterschied:un,widerlegung:W,partie:P,text,fertig,tiefe}}
+
+// Prüfung eines fertigen Urteils gegen Brett und Werte (wie pruefeFolge). Liste der Fehler.
+export function pruefeUrteil(R,wert){const F=[],m=zug(R.fen,R.uci);if(!m||m.san!=R.zug)return['Zug nicht legal'];
+ const w=wert(R.fen);if(!w)return['kein Wert'];const ich=w.z.find(e=>e.uci==R.uci);if(!ich)return['kein Wert für den Zug'];
+ if(R.cp!=ich.cp||R.best.uci!=w.z[0].uci||R.best.cp!=w.z[0].cp)F.push('cp passt nicht');
+ const n=Bg.nullzug(R.fen),L=lageVon(R.fen,w,n?wert(n):null);L.satz=lageSatz(R.fen,L);
+ if(JSON.stringify(L)!=JSON.stringify(R.lage))F.push('Lage nicht gedeckt');
+ const A=absicht(R.fen,R.zug,L);if(A)A.satz=absichtSatz(A);if(JSON.stringify(A)!=JSON.stringify(R.absicht))F.push('Absicht nicht gedeckt: '+JSON.stringify(R.absicht)+' statt '+JSON.stringify(A));
+ if(JSON.stringify(faustregel(R.fen,A)?.n??null)!=JSON.stringify(R.faustregel?.n??null))F.push('Faustregel nicht gedeckt');
+ const dein=R.wege?.dein,U=urteilVon(w,R.uci,dein?dein.ergebnis.n:null);
+ if(U.t!=R.urteil.t||U.abstand!=R.urteil.abstand||U.anteil!=R.urteil.anteil||R.urteil.satz!=urteilSatz(U.t,R.zug))F.push('Urteil nicht gedeckt: '+R.urteil.t+' statt '+U.t);
+ if(R.urteil.t=='geht'){if(!R.wege)return[...F,'Wege fehlen'];
+  const nur=f=>Wl0(f,R,w,ich,wert);
+  for(const [k,Wg] of Object.entries(R.wege)){if(Wg.start!=R.fen||Wg.angreifer!=m.color)F.push(k+': Weg beginnt nicht vor dem Zug');
+   if(Wg.schritte.length>K.WEG_MAX)F.push(k+': Weg zu lang');
+   F.push(...pruefeFolge(Wg,k=='dein'?nur:wert).map(f=>k+': '+f))}
+  if(dein.schritte[0]?.uci!=R.uci)F.push('dein Weg beginnt nicht mit dem gespielten Zug');
+  if(R.wege.best.schritte[0]?.uci!=w.z[0].uci)F.push('bester Weg beginnt nicht mit dem besten Zug');
+  const mm=unterschiede(merkmale(endeVon(dein),m.color),merkmale(endeVon(R.wege.best),m.color));
+  if(JSON.stringify(mm)!=JSON.stringify(R.unterschied.m)||R.unterschied.satz!=unterschiedSatz(mm,w.z[0].cp-ich.cp))F.push('Unterschied nicht gedeckt')}
+ else if(R.wege||R.unterschied)F.push('Wege ohne „geht“');
+ if(R.urteil.t=='fehler'){if(!R.widerlegung||R.widerlegung.falsch!=R.zug)F.push('Widerlegung fehlt');else F.push(...pruefeFolge(R.widerlegung,wert).map(f=>'Widerlegung: '+f))}
+ else if(R.widerlegung)F.push('Widerlegung ohne Fehler');
+ if(R.partie)F.push(...pruefeFolge(R.partie,wert).map(f=>'Partie: '+f));
+ for(const x of [R.text,R.absicht?.satz,R.unterschied?.satz,R.partie?.satz].filter(Boolean))if(/\{\w+\}/.test(x))F.push('Platzhalter übrig: '+x);
+ return F}
+// Werte für den eigenen Weg: in der Stellung vor dem Zug zählt nur die Zeile des gespielten Zugs (sie ist dort der „beste“)
+const Wl0=(f,R,w,ich,wert)=>f==R.fen?{t:w.t,z:[ich]}:wert(f);

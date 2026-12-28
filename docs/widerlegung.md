@@ -9,7 +9,9 @@ und den Daten aus WL.2 gleich.
 
 Seit WL.4 begründet dasselbe Modul auch den **richtigen** Zug (PLAN.md, Abschnitt 15.1): `begruendung` nutzt dieselben
 Bausteine, dieselbe `folge` und für verlockende falsche Züge dieselbe `widerlegung` (Abschnitt „Begründung des richtigen
-Zugs“ unten).
+Zugs“ unten). Seit WL.5 fällt es auch das **Urteil in drei Stufen** (PLAN.md, Abschnitt 15.2): `urteil` nennt die
+Absicht des Zugs und vergleicht bei „Geht, aber es gab mehr“ zwei Wege, beide mit `folge` (Abschnitt „Urteil in drei
+Stufen“ unten).
 
 Begriffe: **Angreifer** ist die Seite, die nach dem falschen Zug am Zug ist; **Verteidiger** ist die Seite, die den
 falschen Zug gespielt hat.
@@ -166,6 +168,89 @@ der Widerlegung Rxd3+ cxd3 Bxf1). Rxc6 (Turm in einen von b7 gedeckten Springer)
 auch, gewinnen aber auf den ersten Blick nichts. Mit dem früher gespielten Zug Rf6 kommt „Rf6 liegt nahe, kostet aber
 11,0 Bauern.“ dazu, mit der Widerlegung gxf6.
 
+## Urteil in drei Stufen (WL.5)
+
+```js
+import {urteil} from './widerlegung.js';
+const R = await urteil(fen, gespielt, rechne, {partie});  // fen = Stellung VOR dem Zug; partie = Zug aus der Partie (Fehlerkarte) oder null
+```
+
+Ablauf: die Stellung vor dem Zug mit allen Zügen, dazu die Stellung nach einem Nullzug (für die Lage und das Muster
+„pariert“). Das Urteil kommt aus der **Gewinnaussicht** `aussicht(cp) = 100 / (1 + e^(−AUSSICHT_F · cp))`, wie bei den
+Zugzeichen der Folgen (`tests/folgen.test.mjs`):
+
+| Urteil | Regel | Satz |
+|---|---|---|
+| `genau` | höchstens `GENAU_PKT` Punkte hinter dem besten Zug | `urtGenau` |
+| `geht` | sonst, wenn der beste Zug einen Vorteil hat (Aussicht über 50), der Zug mindestens `GEHT_ANTEIL` dieses Vorteils hält (`anteil` = (Aussicht des Zugs − 50) / (Aussicht des besten − 50)) und auf dem eigenen Weg kein Material verliert (`ergebnis.n >= 0`) | `urtGeht` |
+| `fehler` | alles andere; ohne Vorteil gibt es nur `genau` oder `fehler` | `urtFehler` |
+
+**Lesart „hält mindestens die Hälfte des Vorteils“ (Frage wl-q3):** Der Fall aus dem Plan erfüllt die Hälfte selbst
+nicht. Bei Tiefe 18 hält Dd4 mit der Dame auf c4 114 von 370 cp (31 %, in Gewinnaussicht 35 %), auf g4 136 von 329 cp
+(41 %, Aussicht 45 %); auch die Zahlen im Plan (+1,7 gegen +4 bis +5, Tiefe 24) sind 34 bis 43 % der cp und 42 bis 48 % in Gewinnaussicht
+(die Schwelle hängt also auch an der Rechentiefe). Damit der verlangte
+Fall „Geht“ heißt, zählt der Vorteil in Gewinnaussicht und `GEHT_ANTEIL` ist ein Drittel (0,33). „Verliert nichts“
+heißt: Am Ende des eigenen Wegs hat die ziehende Seite nicht weniger Material als vor dem Zug. Td5 hält auf c4 3 % und
+auf g4 19 % des Vorteils und verliert den Bauern a2: „Fehler“.
+
+Ergebnis:
+
+| Feld | Inhalt |
+|---|---|
+| `zug`, `uci`, `cp` | der gespielte Zug (SAN, UCI) und sein Wert |
+| `best` | `{san, uci, cp}` des besten Zugs |
+| `urteil` | `{t, abstand, anteil, satz}`: `t` ist `genau`, `geht` oder `fehler`; `abstand` in Punkten Gewinnaussicht (eine Nachkommastelle), `anteil` gehaltener Teil des Vorteils (zwei Nachkommastellen, `null` ohne Vorteil) |
+| `lage` | wie bei `begruendung` (`lageVon`) |
+| `absicht` | Muster mit `satz` oder `null` (unten) |
+| `faustregel` | `{n, satz}` oder `null`: nur beim Tauschangebot mit mehr Material (`n` = Vorsprung in Bauern vor dem Zug) |
+| `wege` | nur bei `geht`: `{dein, best}`, je wie `folge` ab der Stellung vor dem Zug, höchstens `WEG_MAX` Halbzüge. `dein` beginnt mit dem gespielten Zug, `best` mit dem besten. Beide enden nach einem eigenen Zug, damit Material und Merkmale nicht mitten im Tausch gezählt werden |
+| `unterschied` | nur bei `geht`: `{m, satz}`, die Merkmale (unten) und ihr Satz |
+| `widerlegung` | nur bei `fehler`: `widerlegung(fen, gespielt)` wie in Abschnitt 15 |
+| `partie` | wenn `partie` gesetzt ist und vom gespielten Zug abweicht: `widerlegung(fen, partie)` mit `satz` („In der Partie kam …“) |
+| `text`, `fertig`, `tiefe` | Urteil, Absicht, Faustregel, „Besser ist …“ und Unterschied als ein Absatz; `fertig` und `tiefe` wie bei `folge` |
+
+**Absicht** (`absicht`, das erste Muster, das stimmt; reine Geometrie, gegen das Brett geprüft):
+
+| Muster | Regel | Satz |
+|---|---|---|
+| `pariert` | Es drohte etwas (Lage), und der Zug rettet die angegriffene Figur oder verhindert den Drohzug (Bausteine `rettet`, `verhindert`) | `absPariert` |
+| `tausch` | Dame, Turm oder Leichtfigur zieht ohne zu schlagen auf ein Feld, das eine gegnerische Figur derselben Art angreift (Springer und Läufer gelten als gleich) und eine eigene Einheit deckt | `absTausch` |
+| `bauer` | schlägt einen Bauern, der nach einfachem Abzählen hängt (`haengt`) | `absBauer` |
+| `rochade` | rochiert | `absRochade` |
+| `luft` | Bauernzug, nach dem die eigene Grundreihe nicht mehr ohne Luft ist; der König steht nicht mehr auf e1/e8 | `absLuft` |
+| `entwickelt` | Springer oder Läufer verlässt sein Ausgangsfeld | `absEntwickelt` |
+
+Faustregel: Ist die Absicht ein Tausch und hat die ziehende Seite mehr Material, folgt `faustBauer` (genau ein Bauer
+mehr) oder `faustMehr`.
+
+**Merkmale** (`merkmale(fen, ich)`, am Ende jedes Wegs): `material` (Vorsprung in Bauern), `damen` (beide Seiten haben
+eine), `schwach` (gegnerische Bauern ohne Bauern derselben Farbe auf einer Nachbarlinie), `turm` (eigene Bauern, die ein
+gegnerischer Turm angreift), `grundreihe` (König auf der eigenen Grundreihe, alle Felder vor ihm mit eigenen Einheiten
+besetzt, Gegner hat Turm oder Dame), `endspiel` (`'turm'`: nur Türme und Bauern, jede Seite mit Turm).
+**Unterschied** (`unterschiede(M, B)`, M = dein Weg, B = bester Weg), in dieser Reihenfolge, höchstens
+`UNTERSCHIED_MAX`:
+
+| Merkmal | Regel | Satz |
+|---|---|---|
+| `material` | der beste Weg endet mit mehr Material | `uMaterial` |
+| `schwach` | im besten Weg bleiben die Damen und es gibt schwache Bauern, in deinem sind die Damen getauscht | `uSchwach` |
+| `endspiel` | dein Weg endet im Turmendspiel mit genau einem Mehrbauern, der beste nicht | `uEndspiel` |
+| `turm` | in deinem Weg greift ein gegnerischer Turm einen Bauern an, im besten nicht | `uTurm` |
+| `grundreihe` | in deinem Weg ist die Grundreihe ohne Luft, im besten nicht | `uGrundreihe` |
+
+Die Teile stehen mit Semikolon in `unterschied`; stimmt keines, steht `uKeiner` mit dem Abstand in Bauern.
+
+Beispiel, Fall aus PLAN.md 15.2 mit der weißen Dame auf c4 (Stockfish, Tiefe 18, `URTEIL` in
+`tests/widerlegung-faelle.mjs`); mit der Dame auf g4 ist der Text derselbe:
+
+```
+Qd4 geht, aber es gab mehr. Du bietest den Damentausch an. Mit einem Mehrbauern zu tauschen ist eine gute Faustregel. Besser ist g3. Der Unterschied: Mit den Damen auf dem Brett bleiben die einzelnen Bauern b4 und d6 schwach; dein Weg führt in ein Turmendspiel mit einem Mehrbauern, und das ist oft nicht zu gewinnen; in deinem Weg greift der gegnerische Turm den Bauern auf a2 an.
+```
+
+Dein Weg: Qd4 Qxd4 Rxd4 Ra8 Kf1; bester Weg: g3 Qd8 Rd5 Rb6 Ra5 (Dame g4: g3 Qd8 Qe4 Rb6 Rd4). Der Partiezug Td5
+(`partie: 'Rd5'`) kommt als Widerlegung Qa1+ Qf1 Qxa2, „Schwarz gewinnt einen Bauern.“ Da6 liegt 0,2 Punkte hinter g3:
+„Qa6 ist genau.“
+
 ## Konstanten (`K`)
 
 | Konstante | Wert | Begründung |
@@ -183,13 +268,19 @@ auch, gewinnen aber auf den ersten Blick nichts. Mit dem früher gespielten Zug 
 | `VERLOCKEND_MAX` | 3 | PLAN 15.1: „kommen sie alle dazu, höchstens drei“. Jede braucht eine eigene Widerlegung mit bis zu acht Rechnungen. |
 | `FLACH_PLATZ` | 3 | PLAN 15.1 (nach wl-q2): „ein Zug, den eine flache Rechnung (zwei Halbzüge) unter die besten drei setzt“. Dazu muss die Rechnung Material gewinnen, sonst wären in ruhigen Stellungen alle stillen Züge mit 0 gleichauf unter den besten drei. Gleichstand zählt mit. |
 | `FOLGE_RICHTIG` | 5 | PLAN 15.1: „die nächsten drei bis vier Halbzüge“. Lesart wie bei `FOLGE_MAX`: der gespielte Zug und bis zu vier weitere. |
+| `AUSSICHT_F` | 0.00368208 | Faktor der Gewinnaussicht wie bei Lichess und den Zugzeichen der Folgen (`tests/folgen.test.mjs`); +1 Bauer ist rund 59 %, +3,7 rund 80 %. |
+| `GENAU_PKT` | 5 | PLAN 15.2: „Genau“ heißt höchstens 5 Punkte Gewinnaussicht hinter dem besten Zug, wie das Zeichen `?!` ab 5 Punkten in `folgen.js`. |
+| `GEHT_ANTEIL` | 0.33 | PLAN 15.2 sagt „mindestens die Hälfte des Vorteils“; der verlangte Fall hält aber nur 35 % (c4) und 45 % (g4) in Gewinnaussicht; die Planzahlen (Tiefe 24) wären 42 bis 48 % in Gewinnaussicht (34 bis 43 % der cp). Ein Drittel, bis wl-q3 beantwortet ist. |
+| `WEG_MAX` | 5 | PLAN 15.2: je Weg „bis zu sechs Halbzüge“. Ungerade, damit jeder Weg nach dem eigenen Zug endet; mit sechs endete Dd4 (Dame g4) mit …Txa2 vor Txb4 und zählte einen Bauern zu wenig. |
+| `UNTERSCHIED_MAX` | 3 | PLAN 15.2: „der Unterschied in einem Satz“. Mehr als drei Merkmale sind nicht mehr ein Satz zum Vorlesen. |
 
 ## Feste Sätze (`FEST`)
 
 Wörtlich aus `widerlegung.js`. Platzhalter: `{art}` Figur mit Artikel vom Brett, `{z}` Feld oder Zug (SAN), `{f}` Feld
 der angreifenden Figur, `{mit}` Figur im Dativ, `{hinter}` Figur hinter der Fesselung, `{l}` Linie oder Reihe, `{cp}`
 Bauern mit Komma, `{seite}` Weiß/Schwarz, `{was}` und `{gegen}` Steine als Liste, `{zug}` der falsche Zug, `{n}` Bauern, `{wer}` eigene
-Figur mit „Dein“/„Deine“ vom Brett.
+Figur mit „Dein“/„Deine“ vom Brett. In WL.5: `{was}` auch die Art des Tauschs („den Damentausch“), `{u}` die Teilsätze
+des Unterschieds (der erste groß), `{zug}` auch der gespielte oder der Partiezug.
 Schrittsätze beginnen mit dem Zug (`Rg4 sperrt …`); mehrere Teile werden mit Komma und „und“ verbunden. Neue Sätze
 brauchen vor dem Hochladen eine Vertonung (PLAN.md, Abschnitt 6).
 
@@ -242,6 +333,26 @@ brauchen vor dem Hochladen eine Vertonung (PLAN.md, Abschnitt 6).
 - `verlockendMattGegen`: {zug} liegt nahe, führt aber ins Matt.
 - `frueher`: Diesen Zug hast du hier früher gespielt.
 - `waere`: Deshalb wäre {zug} ein Fehler.
+- `urtGenau`: {zug} ist genau.
+- `urtGeht`: {zug} geht, aber es gab mehr.
+- `urtFehler`: {zug} ist ein Fehler.
+- `absTausch`: Du bietest {was} an.
+- `absBauer`: Du willst einen Bauern gewinnen.
+- `absPariert`: Du parierst die Drohung {z}.
+- `absEntwickelt`: Du entwickelst {art}.
+- `absRochade`: Du bringst deinen König in Sicherheit.
+- `absLuft`: Du gibst deinem König Luft.
+- `faustBauer`: Mit einem Mehrbauern zu tauschen ist eine gute Faustregel.
+- `faustMehr`: Mit mehr Material zu tauschen ist eine gute Faustregel.
+- `besser`: Besser ist {z}.
+- `unterschied`: Der Unterschied: {u}.
+- `uMaterial`: der beste Weg gewinnt Material im Wert von {n} mehr
+- `uSchwach`: mit den Damen auf dem Brett bleiben die einzelnen Bauern {z} schwach
+- `uEndspiel`: dein Weg führt in ein Turmendspiel mit einem Mehrbauern, und das ist oft nicht zu gewinnen
+- `uTurm`: in deinem Weg greift der gegnerische Turm den Bauern auf {z} an
+- `uGrundreihe`: in deinem Weg hat dein König auf der Grundreihe keine Luft
+- `uKeiner`: Der beste Weg ist um {cp} Bauern besser.
+- `partie`: In der Partie kam {zug}.
 
 ## Aufruf für den Einbau (BE.9)
 
@@ -284,6 +395,21 @@ const B = await begruendung(fen, gespielt, rechne, {frueher: karte?.falsch ?? nu
   verlockendem Zug (höchstens rund 30 s mit `ms: 1000`). `begruendung` liefert erst, wenn alles gerechnet ist; die
   Lage `chance` braucht die Folge.
 - **Prüfung:** `pruefeBegruendung(B, wert)` wie `pruefeFolge`.
+
+## Aufruf für den Einbau (BE.11)
+
+```js
+const R = await urteil(fen, gespielt, rechne, {partie: karte?.partie ?? null});
+```
+
+- **Anzeige:** zuerst `de(R.text)`. Bei `geht` beide Wege nacheinander („Dein Weg“, „Der beste Weg“), je Schritte und
+  `ergebnis.satz` wie bei BE.9; der Unterschied steht schon im Text. Bei `fehler` die Schritte von `R.widerlegung` und
+  `R.widerlegung.fehler`. Auf der Fehlerkarte am Ende `R.partie.satz`, die Schritte von `R.partie` und
+  `R.partie.fehler` (Abnahme BE.11: „erklärt am Ende Td5“). Bei `genau` folgt die Begründung aus BE.10
+  (`begruendung`), `urteil` zeigt dann nur `R.urteil.satz`. „Das reicht nicht“ gibt es nicht mehr.
+- **Rechenzeit:** zwei Aufrufe für Urteil und Absicht; `geht` bis zu zehn weitere (zwei Wege), `fehler` bis zu acht,
+  der Partiezug bis zu acht.
+- **Prüfung:** `pruefeUrteil(R, wert)` wie `pruefeFolge`; der eigene Weg wird gegen die Zeile des gespielten Zugs geprüft.
 
 ## Datenlage aus WL.2 (`widerlegung-wert.json`)
 
@@ -360,8 +486,8 @@ Mit dem falschen Zug als früher gespieltem.
 ## Befunde vor dem Einbau
 
 - **Oft kein Material in sieben Halbzügen:**
-  23 von 40 Folgen enden mit „Auf dem Brett ist noch kein Material gewonnen.“ (alle mit `ende: 'max'`; `gewinn` setzt einen Materialgewinn voraus). Ein Fehler von mindestens 150 cp zeigt sich oft erst später als Material. Es fehlt ein
-  Schlusssatz aus der Bewertung (Urteil in drei Stufen, WL.5).
+  23 von 40 Folgen enden mit „Auf dem Brett ist noch kein Material gewonnen.“ (alle mit `ende: 'max'`; `gewinn` setzt einen Materialgewinn voraus). Ein Fehler von mindestens 150 cp zeigt sich oft erst später als Material. Für einen
+  Zug, der nicht falsch, aber schwächer ist, sagt jetzt `urteil` (WL.5) mit Absicht und zwei Wegen, warum.
 - **Dauerschach wird nicht erkannt** (Aufgabe vaIVJ, Kf2: Nh1+ Ke2 Ng3+ Kf2 …): Die Folge wiederholt sich bis `max`.
 - **Schnitt mitten im Abtausch:** Aufgabe 5mwxu endet mit Qxf3 (schlägt die Dame), der Rückschlag fiele hinter
   `FOLGE_MAX`; „Schwarz gewinnt die Dame“ ist dann zu viel. Bei `ende: 'max'` sollte das Ergebnis den nächsten
