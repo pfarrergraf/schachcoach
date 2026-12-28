@@ -9,8 +9,9 @@ const r=echt(RANG.werte),wert=f=>{const x=r(f);return x?Wl.lies(f,x):null},W0=we
 
 test('Wort und Zahl: Grenzen der Skala, Vorzeichen, Matt',()=>{
  const T=[[0,'ausgeglichen','0,0'],[4,'ausgeglichen','0,0'],[-4,'ausgeglichen','0,0'],[5,'ausgeglichen','+0,1'],[-5,'ausgeglichen','-0,1'],[49,'ausgeglichen','+0,5'],[-49,'ausgeglichen','-0,5'],[50,'leicht besser','+0,5'],[-50,'leicht schlechter','-0,5'],
-  [149,'leicht besser','+1,5'],[150,'deutlich besser','+1,5'],[-150,'deutlich schlechter','-1,5'],[999,'deutlich besser','+10,0'],
-  [1000,'gewonnen','+10,0'],[-1000,'verloren','-10,0'],[9970,'gewonnen','Matt in 3'],[-9990,'verloren','Matt gegen dich in 1']];
+  [149,'leicht besser','+1,5'],[150,'deutlich besser','+1,5'],[-150,'deutlich schlechter','-1,5'],[994,'deutlich besser','+9,9'],[-994,'deutlich schlechter','-9,9'],
+  // WL.10: jenseits von 9,9 Bauern keine Zahl, nur das Wort
+  [995,'gewonnen',null],[-995,'verloren',null],[996,'gewonnen',null],[999,'gewonnen',null],[1000,'gewonnen',null],[-1000,'verloren',null],[-3170,'verloren',null],[9970,'gewonnen','Matt in 3'],[-9990,'verloren','Matt gegen dich in 1']];
  for(const [cp,w,z] of T){assert.equal(Wl.wort(cp),w,String(cp));assert.equal(Wl.zahl(cp),z,String(cp))}});
 
 test('Rangliste der Planstellung: Sxe3 vor Tde8, alle in Worten und Zahl, auch wenn alle schlecht sind',()=>{
@@ -37,7 +38,17 @@ test('Gesamtlage nach dem besten Zug: „deutlich schlechter“ in der Planstell
  assert.equal(g(10),'Nach dem besten Zug h3 ist die Stellung ausgeglichen (+0,1).');
  assert.equal(g(-60),'Nach dem besten Zug h3 stehst du leicht schlechter (-0,6).');
  assert.equal(g(9990),'Nach dem besten Zug h3 ist die Partie für dich gewonnen (Matt in 1).');
- assert.equal(g(-1200),'Nach dem besten Zug h3 ist die Partie für dich verloren (-12,0).')});
+ assert.equal(g(-9990),'Nach dem besten Zug h3 ist die Partie für dich verloren (Matt gegen dich in 1).');
+ assert.equal(g(-1200),'Nach dem besten Zug h3 ist die Partie für dich verloren.');assert.equal(g(995),'Nach dem besten Zug h3 ist die Partie für dich gewonnen.');
+ assert.equal(g(994),'Nach dem besten Zug h3 stehst du deutlich besser (+9,9).')});
+
+test('WL.10: Rangliste und Platz des eigenen Zugs jenseits von 9,9 Bauern nur mit Wort, Matt bleibt Matt in n',()=>{
+ const fen='6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1',w=Wl.lies(fen,[{cp:9990,pv:['Ra8#']},{cp:1200,pv:['h3']},{cp:994,pv:['h4']},{cp:-3170,pv:['Ra2']}]);
+ const R=Wl.rangliste(w,'a1a2');
+ assert.deepEqual(R.z.map(x=>x.satz),['Ra8# (Matt in 1, gewonnen)','h3 (gewonnen)','h4 (+9,9, deutlich besser)','Ra2 (verloren)']);
+ assert.deepEqual(R.z.map(x=>x.zahl),['Matt in 1',null,'+9,9',null]);
+ assert.equal(R.ich.satz,'Dein Zug Ra2 steht auf Platz 4 von 4 (verloren).');
+ assert.ok(!/null|\{/.test(R.satz+R.ich.satz),R.satz)});
 
 test('Überblick der Planstellung: Folge des besten Zugs, Pointe bei Txd8 gegen Sxf1, alles gegen Brett und Werte geprüft',async()=>{
  const U=await Wl.ueberblick(RANG.fen,r,{gespielt:'Nxe3'});

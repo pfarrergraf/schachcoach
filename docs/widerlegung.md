@@ -284,9 +284,9 @@ PLAN.md 16.1: drei Bestandteile aus dem Muster des Eigentümers, als Zusatz. `fo
 | Teil | Regel | Sätze |
 |---|---|---|
 | Wort | Wert aus Sicht der Seite am Zug: unter `LAGE_LEICHT_CP` „ausgeglichen“, ab da „leicht besser/schlechter“, ab `LAGE_DEUTLICH_CP` „deutlich besser/schlechter“, ab `LAGE_ENTSCHIEDEN_CP` oder Matt „gewonnen/verloren“ | – |
-| Zahl | Bauern mit Vorzeichen und Komma („+1,2“, „-3,4“, „0,0“); Matt als Zahl der Züge | `mattFuer`, `mattGegen` |
-| Rangliste | `rangliste(w, u)` aus den Werten vor dem Zug mit allen Zügen (`B.w`, `R.w`, rechnet nichts): die besten `RANG_MAX` Züge mit Platz, Wort und Zahl, auch wenn alle schlecht sind. Platz = 1 + Zahl der Züge mit höherem Wert (gleiche Werte teilen ihn). Mit `u` der Platz des gespielten Zugs unter allen | `rang`, `rangliste`, `rangIch` |
-| Gesamtlage | `gesamtlage(w)`: das Wort zum Wert des besten Zugs | `gesamt`, `gesamtGleich`, `gesamtEnde` |
+| Zahl | Bauern mit Vorzeichen und Komma („+1,2“, „-3,4“, „0,0“); Matt als Zahl der Züge. WL.10: ab `LAGE_ENTSCHIEDEN_CP` ohne Matt keine Zahl (`zahl` liefert `null`), dann steht nur das Wort „gewonnen“ oder „verloren“ da | `mattFuer`, `mattGegen` |
+| Rangliste | `rangliste(w, u)` aus den Werten vor dem Zug mit allen Zügen (`B.w`, `R.w`, rechnet nichts): die besten `RANG_MAX` Züge mit Platz, Wort und Zahl, auch wenn alle schlecht sind. Platz = 1 + Zahl der Züge mit höherem Wert (gleiche Werte teilen ihn). Mit `u` der Platz des gespielten Zugs unter allen | `rang`, `rangWort`, `rangliste`, `rangIch`, `rangIchWort` (die zweiten ohne Zahl, WL.10) |
+| Gesamtlage | `gesamtlage(w)`: das Wort zum Wert des besten Zugs | `gesamt`, `gesamtGleich`, `gesamtEnde`, `gesamtEndeWort` (ohne Zahl, WL.10) |
 | Pointe | `pointen(F, rechne, {lernender})` auf einer fertigen Folge: an jedem Schritt des Lernenden außer dem ersten Zug der Folge (dessen verlockende Züge nennt die Begründung) die Stellung mit allen Zügen; ist der Zug der Folge dort der beste und liegt ein verlockender Zug (Regel aus WL.4, Grenze `POINTE_CP`) mindestens `POINTE_CP` dahinter, hält die Erklärung an: der verlockendste mit Satz, Widerlegung und „Deshalb wäre … ein Fehler.“ Lernender ohne Angabe: bei einer Widerlegung der Verteidiger, sonst die Seite, die die Folge beginnt | `pointe`, dazu `verlockend…` und `waere` |
 | Überblick | `ueberblick(fen, rechne, {w, gespielt})`: Rangliste, Gesamtlage, die Folge des besten Zugs (bis `FOLGE_RICHTIG` Halbzüge) und ihre Pointen; `text` = Gesamtlage, Rangliste, Platz des eigenen Zugs | – |
 
@@ -357,7 +357,7 @@ Merksatz ohne Pointe in den 40 Stellungen: `gegen` 11, `drohung` 7, `haengt` 4, 
 | `RANG_MAX` | 4 | PLAN 16.1: „die drei bis vier besten Züge“. Vier, solange es so viele legale Züge gibt; der Platz des eigenen Zugs kommt dazu, wenn er nicht darunter ist. |
 | `LAGE_LEICHT_CP` | 50 | Unter einem halben Bauern ist die Stellung „ausgeglichen“; das liegt bei Tiefe 14 bis 18 im Rauschen. Ab hier „leicht besser“ bzw. „leicht schlechter“. |
 | `LAGE_DEUTLICH_CP` | 150 | Ab anderthalb Bauern „deutlich besser/schlechter“, dieselbe Größe wie `ERZWUNGEN_CP` und `VERLOCKEND_CP`. Die Planstellung (−3,4 bei Tiefe 18, −5,1 bei Tiefe 26) liegt weit darüber: Abnahme „deutlich schlechter“. |
-| `LAGE_ENTSCHIEDEN_CP` | 1000 | Ab zehn Bauern oder Matt „gewonnen/verloren“ (Gewinnaussicht unter 3 %). So hoch, dass die Planstellung bei jeder Tiefe „deutlich schlechter“ bleibt und nicht „verloren“; `muster.js` zählt für die Statistik schon ab 250 als verloren, das ist kein Satz für den Lernenden. |
+| `LAGE_ENTSCHIEDEN_CP` | 995 | Ab zehn Bauern oder Matt „gewonnen/verloren“ (Gewinnaussicht unter 3 %). 995 statt 1000, weil ab 996 cp die Zahl schon als „10,0“ erschiene: WL.10 (Befund BE.22) zeigt jenseits von 9,9 Bauern keine Zahl mehr, nur das Wort, und 9,9 ist so noch „deutlich“. So hoch, dass die Planstellung bei jeder Tiefe „deutlich schlechter“ bleibt und nicht „verloren“; `muster.js` zählt für die Statistik schon ab 250 als verloren, das ist kein Satz für den Lernenden. |
 | `POINTE_CP` | 100 | PLAN 16.1: Pointe, wo ein verlockender Zug mindestens 100 cp schlechter ist als der beste. Niedriger als `VERLOCKEND_CP`, weil der Planfall Sxf1 gegen Txd8 bei Tiefe 26 nur 140 cp hinten liegt (Tiefe 18: 172). |
 | `ENTSCHEIDUNG_MAX` | 2 | PLAN 16.2: „höchstens zwei Folgeentscheidungen je Aufgabe“. Jede ist eine eigene Antwort im Protokoll; mehr würden aus einer Aufgabe eine Partie machen. In der Planstellung gibt es genau zwei (Txd8, f5). |
 
@@ -444,13 +444,16 @@ brauchen vor dem Hochladen eine Vertonung (PLAN.md, Abschnitt 6).
 - `uKeiner`: Der beste Weg ist um {cp} Bauern besser.
 - `partie`: In der Partie kam {zug}.
 - `rang`: {z} ({zahl}, {wort})
+- `rangWort`: {z} ({wort})
 - `rangliste`: Die besten Züge: {z}.
 - `rangIch`: Dein Zug {z} steht auf Platz {platz} von {n} ({zahl}, {wort}).
+- `rangIchWort`: Dein Zug {z} steht auf Platz {platz} von {n} ({wort}).
 - `mattFuer`: Matt in {n}
 - `mattGegen`: Matt gegen dich in {n}
 - `gesamt`: Nach dem besten Zug {z} stehst du {wort} ({zahl}).
 - `gesamtGleich`: Nach dem besten Zug {z} ist die Stellung ausgeglichen ({zahl}).
 - `gesamtEnde`: Nach dem besten Zug {z} ist die Partie für dich {wort} ({zahl}).
+- `gesamtEndeWort`: Nach dem besten Zug {z} ist die Partie für dich {wort}.
 - `pointe`: Hier ist {zug} richtig, nicht {nicht}.
 - `impulsSchach`: Dein König steht im Schach. Prüfe jede Antwort: wegziehen, dazwischenziehen, schlagen.
 - `impulsAngriff`: {wer} auf {z} ist angegriffen. Musst du {ihn} wegziehen, oder hast du eine eigene Drohung?
