@@ -29,7 +29,7 @@ Dieses Dokument hält `tests/blickschule-doku.test.mjs` gleich mit dem Modul: je
 | `fen` | Stellung **vor** dem Gegnerzug |
 | `zug` | der Gegnerzug (SAN) |
 | `k` | Klasse: `drohung`, `chance` oder `ruhig` |
-| `q` | Quelle: `lichess:<Aufgabe>:<Halbzug der Lösung>` oder `elite` (Stellungsbaum `elite.json`) |
+| `q` | Quelle: `lichess:<Aufgabe>:<Halbzug der Lösung>`, `elite` (Stellungsbaum `elite.json`) oder `repertoire` (`repertoire.json`) |
 | `partie` | Lichess-Partie (acht Zeichen) oder `null`. Höchstens eine Stellung je Partie. |
 
 Kopf der Datei: `{v, erzeugt, quelle, a}`. 90 Aufgaben, 30 je Klasse.
@@ -114,13 +114,13 @@ Kompetenz. Je Aufgabe und Kompetenz höchstens eine Antwort; `uebung()` zählt n
 Nach PLAN.md 13.1 (mit der Berichtigung aus bs-q1). `e0`, `e1`, `e2` sind die Bewertungen des besten, zweit- und
 drittbesten Zugs. Geprüft wird in dieser Reihenfolge:
 
-1. **Im Schach:** `drohung`, wenn `e0 − e2 ≥ DROHUNG_ABSTAND` und `|e0| ≤ OFFEN_CP`, sonst keine Klasse.
+1. **Im Schach:** `drohung`, wenn es mindestens drei Züge gibt, `e0 − e2 ≥ DROHUNG_ABSTAND` und `|e0| ≤ OFFEN_CP`, sonst keine Klasse.
 2. **chance:** Schritt 3 hat eine Chance (bester Zug mindestens `CHANCE_ABSTAND` vor dem zweitbesten und Schach,
    Schlagzug oder stille Drohung), es droht nichts (`fz − (e0 − e1) < RUHIG_FREI`, also Passen gegen den
    **zweitbesten** Zug gemessen) und `e1 > −CHANCE_ZWEIT`. Gegen den besten gemessen zählte die verpasste Chance
    selbst als Drohung; darum kommt chance vor drohung.
-3. **drohung:** `fz ≥ DROHUNG_FREI`, `e0 − e2 ≥ DROHUNG_ABSTAND`, `|e0| ≤ OFFEN_CP`.
-4. **ruhig:** `fz < RUHIG_FREI`, `e0 − e2 ≤ RUHIG_BAND`, `|e0| ≤ OFFEN_CP`.
+3. **drohung:** `fz ≥ DROHUNG_FREI`, `e0 − e2 ≥ DROHUNG_ABSTAND`, `|e0| ≤ OFFEN_CP`; ein fehlender zweit- oder drittbester Zug zählt hier als −10000, der Abstand ist dann erfüllt.
+4. **ruhig:** `fz < RUHIG_FREI`, mindestens drei Züge, `e0 − e2 ≤ RUHIG_BAND`, `|e0| ≤ OFFEN_CP`.
 
 Sonst `null`; solche Stellungen nimmt das Werkzeug nicht. In Klasse chance droht in Schritt 2 nie etwas
 (`aufgabe()` setzt die Grenze auf `Infinity`); in drohung und ruhig gilt `DROHT_CP`, das zwischen `RUHIG_FREI` und
@@ -136,7 +136,7 @@ Das Werkzeug wählt je Klasse dieselbe Zahl je Band.
 ### Form F: welcher Schritt hätte den Fehler gefunden (`fehlerSchritt`)
 
 Nur für Fehler (Verlust ab `FEHLER_CP`): 3, wenn es eine Chance gab und der Zug sie nicht ist; 1, wenn die
-Widerlegung von der gezogenen oder einer abgezogenen Figur kommt und auf ein Feld aus Schritt 1 geht; 2, wenn die
+Widerlegung von der gezogenen Figur oder einer Figur kommt, deren Linie sein Zug geöffnet hat (`offen[].von`), und auf ein Feld aus Schritt 1 geht; 2, wenn die
 Widerlegung die Drohung aus Schritt 2 ist; sonst 4.
 
 ### Stufen (`STUFEN`)
