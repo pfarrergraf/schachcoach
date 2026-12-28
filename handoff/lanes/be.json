@@ -1,18 +1,18 @@
 {
   "lane": "be",
-  "ready": "4234b4f",
-  "done": false,
+  "ready": "7e7534b",
+  "done": true,
   "waits_on": [],
   "wiring": [
-    "tools/stimme.mjs und saetze.js (Integrator, angekündigt): Vertonung der festen Sätze aus WL.5 (FEST.urt*, abs*, faust*, besser, unterschied, u*, partie) und aus BE.11 in app.js ('Gesucht ist hier aber ein anderer Zug.', 'Dein Weg:', 'Der beste Weg:', seit BE.14 CHANCE 'Der Zug verliert nichts sofort, lässt aber die Chance der Stellung aus.'); bis dahin stumm (say(…,null)). Seit BE.12 sagt die App den Unterschied der Wege (FEST.unterschied) als eigenen Satz nach „Mehr“.",
+    "tools/stimme.mjs und saetze.js (Integrator, angekündigt): Vertonung der festen Sätze aus WL.5 (FEST.urt*, abs*, faust*, besser, unterschied, u*, partie) und aus BE.11 in app.js ('Gesucht ist hier aber ein anderer Zug.', 'Dein Weg:', 'Der beste Weg:', seit BE.14 CHANCE 'Der Zug verliert nichts sofort, lässt aber die Chance der Stellung aus.'); bis dahin stumm (say(…,null)). Seit BE.12 sagt die App den Unterschied der Wege (FEST.unterschied) als eigenen Satz nach „Mehr“; seit BE.16 in app.js LEKTION_PLAN 'Stockfish sieht hier einen anderen Zug vorn; die Lektion folgt ihrem Plan.'.",
     "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen.",
     "widerlegung.js (Spur wl, ~3 Zeilen, optional): urteilKurz unterscheidet verpasste Chance und Widerlegung nicht (lageVon ohne e, lage.t nie 'chance'). Vorschlag: ergebnis der Zeile des gespielten Zugs ab m.after (vorschau(m.after, ich.pv.slice(1), FOLGE_MAX)) als R.gegner liefern und den Satz als FEST.chanceVerpasst; app.js (BE.14, verpasst()) rechnet das bis dahin selbst."
   ],
   "questions": [],
-  "next": "BE.14 fertig (8771de9 + 4234b4f, Gate grün): beurteilt sagt bei 'fehler' ohne Gewinn des Gegners (verpasst(R,m): Wl.vorschau auf ich.pv.slice(1), nur wenn der Zug selbst über -VERLOCKEND_CP liegt) den Satz CHANCE statt der Folge. Als Nächstes BE.16: Zugkarte (zugKarte in app.js) mit geprüftem Eintrag aus warum.json (W: warum, nicht, plan) – dann den allgemeinen Absatz aus widerlegung.js (richtigZeig/begruendungKurz: Lage, Satz, gleich gut) erst hinter „Mehr“ zeigen, ohne Eintrag wie bisher. Zuerst zugKarte und richtigZeig lesen (wo W gesetzt wird, Aufruf richtigZeig(k.fen,m,{…,urteil:false}) nach res=await zugKarte(k)), dann Test in tests/be.test.mjs mit rzLauf/u11-Harness. Offen für den Integrator (nicht BE): widerlegt() ohne Urteil (Kontrast, Sicher/Falle, partieZeig) rechnet die ganze Folge vorab und zeigt bei Ergebnis 'nichts' weiter stille Züge.",
+  "next": "Alle BE-Punkte (BE.1–BE.16) erledigt, Gate grün; neue Punkte vom Integrator. BE.16 (701ab7a, 7e7534b): Zugkarte mit warum.json-Eintrag für den gespielten Zug zeigt den allgemeinen Absatz aus widerlegung.js erst auf „Mehr“ (richtigZeig eintrag), „Mehr“ ohne Absatz sagt FEST.offen bzw. Lage + LEKTION_PLAN. Hinweis an den Integrator (keine BE-Aufgabe): widerlegt() ohne Urteil (Kontrast, Sicher/Falle, partieZeig) rechnet die ganze Folge vorab und zeigt bei Ergebnis 'nichts' weiter stille Züge.",
   "round": {
-    "turns": 25,
-    "minutes": 30,
+    "turns": 22,
+    "minutes": 20,
     "account": "c3"
   }
 }

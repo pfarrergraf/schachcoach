@@ -295,6 +295,18 @@ darauf angepasst; `app.js` blieb unverändert.
   Td5 und d72l2 b4 (−460) bleiben Widerlegung. Gegenprobe: auf dem alten Stand rot. Gate grün (577 Tests, check in Ordnung).
 - Nicht angefasst: `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle, Partiezug in `partieZeig`) zeigt bei Ergebnis „nichts“ weiter die Folge.
 
+## BE.16 Zugkarte mit Eintrag aus warum.json (701ab7a, 7e7534b)
+
+- `zugKarte` liefert `eintrag:!!W&&zug==k.soll` (nur wenn der Eintrag den gespielten Zug erklärt; „Auch gut“ und andere Mattzüge
+  behalten den Absatz sofort). Aufruf `richtigZeig(k.fen,m,{…,urteil:false,eintrag:res.eintrag})`.
+- `richtigZeig` mit `eintrag`: erst die Sätze der Karte (`dann`), dann „Mehr/Weiter“ ohne Rechnung; erst auf „Mehr“ `begruendungKurz`
+  und der Absatz (Lage, Zug, gleich gut), dahinter wie bisher ein zweites „Mehr“ für Folge und Verlockendes.
+- „Mehr“ bleibt nie leer: Engine aus → `FEST.offen`; Lektionszug mehr als GLEICH_GUT_CP hinter dem besten → Lage und
+  „Stockfish sieht hier einen anderen Zug vorn; die Lektion folgt ihrem Plan.“ (stumm, → wiring Stimme).
+- Test BE.16 (rzLauf, RICHTIG.pflicht): ohne „Mehr“ keine Rechnung und kein zweiter Absatz; mit „Mehr“ Absatz, Verlockendes auf dem
+  zweiten „Mehr“; Engine aus und Rf6 mit Ausweichzeile. Gegenprobe auf 701ab7a rot. Gate grün (578 Tests, check in Ordnung).
+
 ## Nächster Schritt
 
-BE.14 erledigt. Offen: BE.16 (Zugkarte mit geprüftem warum.json-Eintrag: allgemeiner Absatz aus widerlegung.js erst auf „Mehr“); Einzelheiten im Beiblatt unter `next`.
+Alle BE-Punkte (BE.1 bis BE.16) erledigt; neue Punkte kommen vom Integrator. Hinweis an den Integrator: `widerlegt()` ohne Urteil
+(Kontrast, Sicher/Falle, `partieZeig`) rechnet die ganze Folge vorab und zeigt bei Ergebnis „nichts“ weiter stille Züge.
