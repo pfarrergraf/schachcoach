@@ -1,6 +1,6 @@
 {
   "lane": "be",
-  "ready": "ffa2b16",
+  "ready": "df3e603",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -13,8 +13,8 @@
   "questions": [],
   "next": "BE.20 (TASKS.md Abschnitt BE, PLAN.md Abschnitt 16.2) beginnen: WL.8 (Wl.denkimpuls, Wl.entscheidungen, Wl.wiedererkennung in widerlegung.js) und faustregeln.js liegen auf main. Denkimpuls als erste Tippstufe (Blickschule Stufe 1 von selbst), an der Pointe zieht der Lernende selbst weiter (höchstens zwei Folgeentscheidungen je Aufgabe, eigene Antworten im Protokoll), am Ende Merksatz zur Wiedererkennung (faustregel: Fr.REGEL[A.regel.id] aus der Anwendung von BE.17, siehe faustSag/faustRechne in app.js). Danach ist der Abschnitt BE fertig.",
   "round": {
-    "turns": 60,
-    "minutes": 50,
+    "turns": 75,
+    "minutes": 65,
     "account": "c3"
   }
 }

@@ -348,32 +348,34 @@ darauf angepasst; `app.js` blieb unverändert.
   „Auswertung läuft.“, „Bereit?“ und „Finde den Zug.“ (Musterblitz läuft unter der Uhr). Die Folge staut die Stimme nicht:
   jeder Knopf (`acts`) ruft `hush()`.
 
-## BE.17 Faustregel nach Urteil und Begründung (ffa2b16)
+## BE.17 Faustregel nach Urteil und Begründung (ffa2b16, df3e603)
 
 - `Fr.anwendung` (faustregeln.js) über denselben Speicher `c` wie Urteil und Widerlegung (eine Zeile aus „alle“ ersetzt die vier Zeilen);
-  gerechnet nur, wenn `Fr.erkenne` eine Zug-Regel findet oder `Fr.endRegel` schon jetzt greift. Nie vor dem ersten Absatz oder dem
-  ersten Schritt der Folge: nach einem Fehler startet die Rechnung, wenn die Folge fertig gerechnet ist (`stueckweise().ende`), und
-  läuft, während der Lernende liest.
+  gerechnet nur, wenn `Fr.erkenne` eine Zug-Regel findet oder `Fr.endRegel` schon jetzt greift, und nur, wenn die Aufgabe gelöst ist.
+- **Regel: Vor der Lösung (Fehlerkarte, Taktik, Zugkarte, der Lernende versucht es neu) nur der Satz zur Kontrolle, ohne Rechnung**;
+  den Vorrang entscheidet dann die gezeigte Folge (`faustFolge`: erkannte Absicht und Ergebnis der Folge nicht „nichts“). Satz drei
+  der Anwendung kann den besten Zug nennen (`zugTeuer`), und die verpasste Chance rechnet weiter nichts (BE.14).
 - **Vorrang**: Scheitert der Zug taktisch, kommt nach „Deshalb war … ein Fehler.“ nur `A.kontrolle` (Blickschule, Frage 4), vor den
-  Knöpfen (neue Option `nach` in `folgeZeig`); keine zweite Widerlegung, kein „Weiterüben“ (Entscheidung zum Befund FR/GL: geübt wird
+  Knöpfen (neue Option `nach` in `folgeZeig`), auch nach der Lösung ohne Rechnung; keine zweite Widerlegung, kein „Weiterüben“ (Entscheidung zum Befund FR/GL: geübt wird
   dann die Kontrolle, nicht das Damenendspiel `sechste`).
 - **Ohne Vorrang** die drei Sätze, nur wenn alles gerechnet ist (`A.fertig`), sonst nichts. Hat das Urteil die Faustregel zum Tausch
-  schon gesagt (`urteilKurz.faustregel`), fehlt der erste Satz (doc: nur eine der beiden). Vor der Lösung (`anders`: Taktik, Zugkarte)
-  nur die Kontrolle, denn Satz drei nennt den besten Zug.
-- Wo: Fehler mit Folge und verpasste Chance (`beurteilt`: Fehlerkarte, Taktik, Zugkarte, eigene Idee), „geht“ auf „Mehr“ nach dem
-  Unterschied (`wegeZeig`), richtiger Zug auf „Mehr“ nach der Rangliste (`richtigZeig`, eine Zeitgrenze mit der Begründung), Partiezug
+  schon gesagt (`urteilKurz.faustregel`), fehlt der erste Satz (doc: nur eine der beiden).
+- Wo: Fehler mit Folge (`beurteilt`: Fehlerkarte, Taktik, Zugkarte nur Kontrolle; eigene Idee ganz, auch bei verpasster Chance), „geht“ auf
+  „Mehr“ nach dem Unterschied (`wegeZeig`), richtiger Zug auf „Mehr“ nach der Rangliste (`richtigZeig`, eine Zeitgrenze mit der
+  Begründung; die Faustregel steht dort vor Folge und verlockenden Zügen, sonst wäre die Zeitgrenze nach dem Lesen abgelaufen), Partiezug
   am Ende der Fehlerkarte (`partieZeig`, Pflichtfall …Td8). „Partie-Nachbesprechung“ ist hier der Partiezug der Fehlerkarte (auch
   aus der Auswertung eingefügter Partien); die Nachbesprechung des Begleiters (BE.4, `nbStart`) rechnet keine Engine und bleibt ohne.
 - **Weiterüben**: `A.verweis` merkt sich die Karte (`UEBEN`); `mitIdee` bietet am Kartenende „Weiterüben: <Titel>“, die Übung
   (`ending`/`lesson`) läuft in derselben Sitzung, danach wieder die Knöpfe der Karte. `start()` setzt es zurück.
 - `faustregeln.js` in `sw.js` (Cache `sc-49`). Tests: Pflichtfall als Partiezug und als Versuch (mit und ohne `anders`), Tc7 und
-  Lucena (gilt, drei Sätze auf „Mehr“, Weiterüben), Kd5 König und Bauer gegen König (gilt nicht, ohne Taktik), Einbau und Verweise.
+  Lucena (gilt, drei Sätze auf „Mehr“, Weiterüben), Kd5 König und Bauer gegen König (gilt nicht, ohne Taktik: drei Sätze bei der
+  eigenen Idee, vor der Lösung nichts), Einbau und Verweise; vor der Lösung wirft `anwendung` im Test, wird also nie gerufen.
 - Neu zu vertonen (Nachlauf, `tools/stimme.mjs`): die Sätze zur Kontrolle, `Fr.KATALOG.map(r=>Fr.kontrolle(r.id))`, fünf verschiedene
   („vor dem Tausch / dem Zug / dem Schach / dem Schlagen / der Rochade“). Die drei Sätze enthalten Züge und bleiben stumm.
 
 ## Nächster Schritt
 
-BE.17 erledigt (ffa2b16). Jetzt BE.20 (WL.8 und `faustregeln.js` liegen auf main): Denkimpuls als erste Tippstufe, Folgeentscheidungen an
+BE.17 erledigt (ffa2b16, df3e603). Jetzt BE.20 (WL.8 und `faustregeln.js` liegen auf main): Denkimpuls als erste Tippstufe, Folgeentscheidungen an
 der Pointe, Merksatz zur Wiedererkennung (`Wl.wiedererkennung(I,{faustregel:REGEL[A.regel.id]})`).
 Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle, `partieZeig`) rechnet die ganze Folge vorab
 und zeigt bei Ergebnis „nichts“ weiter stille Züge.
