@@ -451,7 +451,7 @@ je Zugkarte ein geprüfter Eintrag, der die Lücke im Inhalt schließt.
 | Feld | Inhalt | Beleg |
 |---|---|---|
 | `warum` | Was der Zug in dieser Stellung leistet: ein bis zwei Sätze, der erste aus festen Bausteinen (entwickelt, deckt, greift an, verhindert, bereitet vor) | Test prüft jede genannte Figur, jedes Feld, jeden Angriff auf dem Brett; freier Satz gegengelesen (GL) |
-| `nicht` | Bis zu drei naheliegende andere Züge: die häufigsten Züge bei 1200 bis 1499 (`human.json`, ab 8 % Anteil) und der beste Zug von Stockfish, falls er ein anderer ist. Je Zug: Verlust in cp, Folge, ein Satz | Stockfish, Tiefe 18 oder mehr, Werte in `warum-wert.json` |
+| `nicht` | Bis zu drei naheliegende andere Züge: die häufigsten Züge bei 1200 bis 1499 (`human.json`, ab 8 % Anteil) und der beste Zug von Stockfish, falls er ein anderer ist. Bleibt die Auswahl leer, der zweitbeste Zug von Stockfish: das Feld ist nie leer. Je Zug: Verlust in cp, Folge, ein Satz | Stockfish, Tiefe 18 oder mehr, Werte in `warum-wert.json` |
 | `plan` | Die nächsten zwei eigenen Züge der Lektion und ihr Ziel in einem Satz | Lektion; Züge spielbar |
 
 Ehrlichkeit: Verliert ein anderer Zug weniger als 50 cp, sagt der Eintrag „spielbar“ und begründet die Wahl des
