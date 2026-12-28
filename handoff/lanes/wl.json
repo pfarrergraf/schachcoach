@@ -1,15 +1,15 @@
 {
   "lane": "wl",
-  "ready": "a4f3794",
-  "ready_base": "b405a54",
+  "ready": "1d9e715",
+  "ready_base": "a4f3794",
   "done": false,
   "waits_on": [],
   "wiring": [],
   "questions": [],
-  "next": "WL.3: docs/widerlegung.md anlegen (Abschnitte: Zweck und Aufruf; Rechenfunktion rechne(fen,{alle}) mit Format; Bausteine – alle ARTEN aus widerlegung.js mit Regel; Erzwungen-Regeln in Reihenfolge einziger/verlust/verlustMatt/drohung/beste; Konstanten K mit Wert und Begründung (FOLGE_MAX 7 Lesart Pflichtfall, ERZWUNGEN_CP 150, GLEICH_CP 30, MATT_CP 9000, TIEFE_MIN 14, BAUSTEINE_MAX 3); FEST wörtlich als Liste 'schluessel: Satz'; Aufruf für BE.9: await widerlegung(fen,falsch,(fen,{alle})=>analyse(fen,{ms:1000,multi:alle?99:4})), engine.js analyse liefert keine Tiefe -> tiefe null, Zeit um -> fertig:false + FEST.offen; Datenlage WL.2 (ende max 27/gewinn 13; e.t beste 65, verlust 25, verlustMatt 4, einziger 2, drohung 0) und die Befunde aus lanes/status/wl.md: 21/40 'nichts', Dauerschach nicht erkannt, Schnitt mitten im Abtausch bei max, lange 'Ebenso gut'-Listen). Test tests/widerlegung-doku.test.mjs: jede K-Konstante steht mit ihrem Wert im Dokument, jeder FEST-Satz steht wörtlich drin, jede Art aus ARTEN ist genannt. Gate: node --test tests/*.test.mjs; node tools/check.mjs. Danach WL.4 (PLAN.md 15.1).",
+  "next": "WL.4 (PLAN.md 15.1): Begründung des richtigen Zugs in widerlegung.js mit denselben Bausteinen und derselben folge(): Lage (Drohung des Gegners per Nullzug / eigene Chance / nichts), Zug (immer der gespielte, Bausteine), gleich gut (<= 50 cp, höchstens vier, namentlich), Folge (3-4 Halbzüge nach Abschnitt 15), verlockend aber schlechter (>= 150 cp, zuerst Schlagzüge und Schachs, dann früher gespielter Zug als Parameter, höchstens drei, je mit widerlegung()), Stufe (nur Lage/Zug/Gleich gut bei mehreren gleich guten und keinem verlockenden; + Folge, wenn einziger Zug; + verlockende). Neue feste Sätze in FEST (dann docs/widerlegung.md Abschnitt Feste Sätze nachziehen, der Doku-Test erzwingt das). Tests: Pflichtfall 8/ppp3p1/2n3B1/1k6/1P6/2R3K1/P1Prb1PP/5R2 w - - 0 1 (Tf5+ gespielt, gleich gut Tf7 Tf4 Tf2, kein 'gewinnt einen Bauern'), einziger Zug mit Folge, zwei verlockende Schlagzüge; echte Werte mit nativem Stockfish wie tests/widerlegung-faelle.mjs einfrieren. Danach docs/widerlegung.md und die 40 Stellungen aus WL.2 um die Begründung ergänzen. Gate: node --test tests/*.test.mjs; node tools/check.mjs.",
   "round": {
     "turns": 30,
-    "minutes": 25,
+    "minutes": 30,
     "account": "c3"
   }
 }
