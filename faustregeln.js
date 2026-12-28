@@ -102,6 +102,7 @@ export function kpk(fen){
 //      Schlagzugs pariert (stille Schachs zählen nicht, sonst liefe jede Dauerschach-Folge mit); beim Tausch-Gedanken nimmt der Gegner zuerst auf dem angebotenen Feld (der gewünschte Tausch). Ende beim
 //      ersten stillen Zug oder nach ABWICKLUNG_MAX Halbzügen. Dann Endspiel und Ergebnis: König und Bauer gegen König exakt über
 //      kpk(), alles andere nach dem Wert der Rechenfunktion (Schwellen in K).
+//   Züge in Sätzen als englische SAN wie in widerlegung.js; der Aufrufer übersetzt mit de() aus explain.js.
 //   3. Regel prüfen: Endspiel-Regeln vergleichen ihre Vorhersage mit dem Ergebnis der Abwicklung, Zug-Regeln mit dem Abstand des
 //      Zugs zum besten (GUT_CP).
 import {Chess} from './chess.js';
@@ -370,6 +371,15 @@ export function pruefe(x){const {regel:r,ab,m}=x,e=ab.ergebnis,ich=ab.ich,er=and
  throw new Error('keine Regel '+r.id)}
 
 // ---------- Anwendung
+// Größter Materialgewinn des Angreifers entlang der Zeile pv ab start (kein weiterer Aufruf): an jedem seiner Züge, auf den der
+// nächste Zug der Zeile nicht zurückschlägt, die Bilanz aus widerlegung.ergebnis; höchstens FOLGE_MAX Halbzüge, Matt zuerst.
+// Eigene Hilfe, weil widerlegung.folge schon beim ersten Gewinn endet (im Pflichtfall nach Dxf5+ mit dem Bauern, vor Txd8+).
+// -> {art, n, satz, folge:[SAN]} oder null
+export function verlustLinie(start,pv,max=Wl.K.FOLGE_MAX){const c=new Chess(start),a=c.turn(),S=[];let best=null;
+ for(let i=0;i<Math.min(max,pv.length);i++){const seite=c.turn()==a?'a':'v',m=Wl.zug(c.fen(),pv[i]);if(!m)break;c.move(m.san);
+  S.push({seite,umw:m.promotion,san:m.san});if(seite!='a'||pv[i+1]&&Wl.zug(c.fen(),pv[i+1])?.captured)continue;
+  const e=Wl.ergebnis(start,c.fen(),a,S),x={...e,folge:S.map(q=>q.san)};if(e.art=='matt')return x;if(!best||e.n>best.n)best=x}
+ return best}
 const gross=t=>t[0].toUpperCase()+t.slice(1);
 // Drei Sätze zur Regel: Gedanke (bzw. Faustregel), Bedingung, was hier herauskommt und welche Bedingung fehlt.
 export function saetze(A){const r=REGEL[A.regel.id],P=A.pruefung,E=A.endPruefung,ab=A.abwicklung;
@@ -387,12 +397,14 @@ export const kontrolle=r=>fuell(FEST.vorrang,{vor:REGEL[r].vor,frage:SCHRITTE[3]
 
 // fen = Stellung vor dem Zug, zug = Zug des Lernenden (UCI oder SAN). Ohne passende Regel: regel null.
 // -> {fen, zug (SAN), uci, regel:{id, …}|null, absicht:[…alle passenden Zug-Regeln], endRegel:{id}|null, abwicklung, pruefung,
-//     endPruefung, verlust, best:{san, uci, cp}|null, vorrang (Widerlegung aus widerlegung.js)|null, kontrolle (Satz)|null,
+//     endPruefung, verlust, best:{san, uci, cp}|null, vorrang (Widerlegung aus widerlegung.js, dazu verlust = verlustLinie entlang
+//     der Zeile des Zugs)|null, kontrolle (Satz)|null,
 //     saetze:[drei], text, verweis, fertig}
 export async function anwendung(fen,zug,rechne){const m=Wl.zug(fen,zug);if(!m)throw new Error('Zug nicht legal: '+zug);
  const A=erkenne(fen,m.san),R=await Wl.urteilKurz(fen,m.san,rechne);let fertig=R.fertig;
  const verlust=R.best&&R.cp!=null?R.best.cp-R.cp:null;let vorrang=null;
- if(R.urteil?.t=='fehler'){const W=await Wl.widerlegung(fen,m.san,rechne);if(!W.fertig)fertig=false;if(W.ergebnis.art!='nichts')vorrang=W}
+ if(R.urteil?.t=='fehler'){const W=await Wl.widerlegung(fen,m.san,rechne);if(!W.fertig)fertig=false;
+  if(W.ergebnis.art!='nichts'){const z=R.w.z.find(e=>e.uci==Wl.uci(m));vorrang={...W,verlust:verlustLinie(m.after,z.pv.slice(1))}}}
  let regel=A[0]??null;
  const ab=await abwicklung(fen,m.san,rechne,{tausch:regel?.id=='figuren-tauschen'||regel?.id=='bauern-tauschen'});if(!ab.fertig)fertig=false;
  const end=endRegel(ab.ende,m.color);if(!regel&&end)regel=end;

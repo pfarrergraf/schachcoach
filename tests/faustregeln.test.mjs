@@ -159,6 +159,9 @@ test('Pflichtfall …Td8: Turmtausch mit Mehrbauer, Vorrang für die Widerlegung
  assert.deepEqual(A.regel,{id:'figuren-tauschen',a:'r',n:1});
  assert.ok(A.vorrang,'der Zug scheitert taktisch');
  assert.equal(A.vorrang.schritte[0].san,'Qg4+');assert.equal(A.vorrang.schritte[1].san,'f5');assert.notEqual(A.vorrang.ergebnis.art,'nichts');
+ // …Td8 verliert den Turm: entlang der Zeile Dg4+ f5 Dxf5+ Kb8 Txd8+ (widerlegung.folge endet schon beim Bauern)
+ assert.equal(A.vorrang.verlust.art,'turm');assert.equal(A.vorrang.verlust.n,6);assert.equal(A.vorrang.verlust.folge.at(-1),'Rxd8+');
+ assert.ok(A.vorrang.verlust.n>A.vorrang.ergebnis.n);
  assert.equal(A.kontrolle,F.kontrolle('figuren-tauschen'));assert.ok(A.kontrolle.includes(SCHRITTE[3].frage));assert.match(A.kontrolle,/vor dem Tausch/);
  assert.equal(A.text,A.kontrolle,'mit Vorrang nur der Satz zur Kontrolle; die Widerlegung bringt der Aufrufer zuerst');
  // Der gewünschte Tausch: Txd8+ Kxd8, Damenendspiel, der Mehrbauer bleibt, gewinnt aber nicht
@@ -171,6 +174,14 @@ test('Pflichtfall …Td8: Turmtausch mit Mehrbauer, Vorrang für die Widerlegung
  assert.deepEqual(A.verweis,{art:'endspiel',id:'sechste'});
  // Die Rechnung kommt ganz aus den eingefrorenen Werten: ohne sie ist nichts fertig
  const B=await F.anwendung(P.fen,P.zug,()=>{throw Error('keine Engine')});assert.equal(B.fertig,false);
+});
+
+test('verlustLinie: größter Gewinn entlang der Zeile, Rückschlag zählt nicht, Matt zuerst',()=>{
+ const f='4k3/8/8/3q4/8/8/3R4/3RK3 w - - 0 1';
+ assert.deepEqual(F.verlustLinie(f,['d2d5','e8e7']).folge,['Rxd5']);assert.equal(F.verlustLinie(f,['d2d5','e8e7']).art,'dame');
+ const g='3r2k1/8/8/8/8/8/3R4/3RK3 w - - 0 1';assert.equal(F.verlustLinie(g,['d2d8','g8f7']).n,5,'Txd8 ohne Rückschlag');
+ assert.equal(F.verlustLinie('6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1',['a1a8']).art,'matt');
+ assert.equal(F.verlustLinie(f,[]),null);
 });
 
 test('Anwendung ohne passende Regel und Sätze ohne offene Platzhalter',async()=>{

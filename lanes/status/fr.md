@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `fr`
 
 ## Fortschritt
 
-FR.3 und FR.1 fertig (2 von 4). Gate grün: `node --test tests/*.test.mjs` 592 von 592, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+FR.3 und FR.1 fertig (2 von 4). Gate grün: `node --test tests/*.test.mjs` 593 von 593, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## FR.3: König und Bauer gegen König exakt
 
@@ -43,12 +43,18 @@ FR.3 und FR.1 fertig (2 von 4). Gate grün: `node --test tests/*.test.mjs` 592 v
   bleibt, reicht hier aber nicht zum Gewinn.“
 - Tests `tests/faustregeln.test.mjs` (9): Katalog und Verweise, Erkennung je Zug-Regel passt/passt nicht, Endspiel-Regeln, Ergebnis,
   Prüfung je Regel gilt/gilt nicht mit Grund, Abwicklung mit Stub, Pflichtfall, Anwendung ohne Regel.
-- Beobachtung (nicht meine Datei): `widerlegung.folge` endet im Pflichtfall nach Dxf5+ mit „gewinnt einen Bauern“, weil der Bauerngewinn
-  schon als Materialgewinn zählt; der Turmverlust (Kb8 Txd8+) steht erst dahinter. Für WL oder BE.17 notiert.
+- `widerlegung.folge` endet im Pflichtfall nach Dxf5+ mit „gewinnt einen Bauern“ (Endregel: erster Materialgewinn ohne Rückschlag); der
+  Turmverlust (Kb8 Txd8+) steht dahinter. Eigene Hilfe `verlustLinie()` geht die schon gerechnete Zeile des Zugs bis FOLGE_MAX entlang und
+  nimmt den größten Gewinn: `vorrang.verlust` = Turm und Bauer (n 6, bis Txd8+). Unter `wiring` für WL gemeldet.
+- Abnahme FR.1 „Tests je Regel mit den vier belegten Stellungen“ schließt der Test aus FR.2 (anwendung() auf allen 48 Stellungen, Regel
+  und `pruefung.gilt`); FR.1 testet je Regel die Erkennung und gilt/gilt nicht mit erfundenem Ergebnis.
+- Für GL.5: Satz drei im Pflichtfall („Der Vorsprung bleibt, reicht hier aber nicht zum Gewinn.“) folgt der Zeile auf Tiefe 22 (Dauerschach
+  nach Dd4+); PLAN 16 nennt auf Tiefe 26 Dh4+ und Dxh7. Verweis 'sechste' beim Tausch in ein Damenendspiel passt schwach; mit Vorrang
+  wäre die Blickschule das natürlichere Weiterüben (BE.17).
 
 ## Nächster Schritt
 
 FR.2: In `tools/faustregeln.mjs` je Regel vier Beispielstellungen (zwei „gilt“, zwei „gilt nicht“, je `{fen, zug}`) neben
 `ANW_FAELLE` eintragen und mit `--pflicht` (umbenennen in `--anwendung`, rechnet alle Fälle) einfrieren; Test: `anwendung()` mit
 `anwendungRechne` ergibt für jede Stellung die Regel, `pruefung.gilt` wie erwartet und keine offenen Platzhalter. Vorher jede Stellung
-einmal mit Stockfish prüfen. Danach FR.4 (`docs/faustregeln.md`, Test hält `KATALOG`, `K` und `FEST` mit dem Dokument gleich).
+einmal mit Stockfish prüfen. Dieser Test schließt auch die Abnahme von FR.1. Danach FR.4 (`docs/faustregeln.md`, Test hält `KATALOG`, `K` und `FEST` mit dem Dokument gleich).
