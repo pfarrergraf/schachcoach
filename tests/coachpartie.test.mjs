@@ -42,6 +42,16 @@ test('Kurzfassung ohne Grund: der ehrliche Satz kommt erst mit der Folge',async(
  assert.equal(k.stufe,'ungenau');assert.equal(k.mehr,true);assert.equal(k.weg,null);assert.equal(k.satz,'Qh5 ist ungenau. Besser ist Nf3.');
  const m=await Co.urteilMehr(k,{rechne});assert.ok(m.gruende.some(g=>g.art=='abstand'))});
 
+test('Trägt die Folge nicht, bleibt der Grund der Kurzfassung; urteilMehr nennt nur Neues',async()=>{
+ // von Hand: 1.e4 d5 2.Dg4?: die Zeile zeigt …Lxg4 und Weiß schlägt nicht zurück; danach fehlen Werte, die Folge endet offen
+ const L={[epd(fen('e4 d5'))]:[{cp:30,pv:['e4d5','d8d5']},{cp:25,pv:['b1c3','g8f6']},{cp:20,pv:['g1f3','g8f6']}],
+  [epd(fen('e4 d5 Qg4'))]:[{cp:900,pv:['c8g4','g1f3']}]};
+ const q={wert:f=>L[epd(f)]??null},k=await Co.urteilKurz(fen('e4 d5'),'Qg4',q);
+ assert.equal(k.stufe,'fehler');assert.equal(k.weg.art,'dame');assert.equal(k.mehr,true);
+ const m=await Co.urteilMehr(k,q);assert.notEqual(m.folge.ende,'gewinn');assert.equal(m.fertig,false);
+ assert.ok(m.gruende.some(g=>g.quelle=='weg'&&g.text=='Schwarz gewinnt die Dame.'));
+ assert.ok(!/einfachen Grund/.test(m.satz),m.satz);assert.ok(!m.neu.some(g=>g.quelle=='weg'))});
+
 test('Kurzfassung: Baum und spielbar brauchen kein urteilMehr',async()=>{
  rufe=0;const b=await Co.urteilKurz(fen('d4 e5'),'dxe5',{baum,rechne:nie});assert.equal(b.mehr,false);
  const s=await Co.urteilKurz(fen('e4 e5 Nf3 Nc6'),'d4',{rechne});assert.equal(s.mehr,false);assert.ok(rufe<=1,'Aufrufe '+rufe);
@@ -51,9 +61,9 @@ test('Kurzfassung: Baum und spielbar brauchen kein urteilMehr',async()=>{
 test('Weg entlang der Zeile: Matt und Gewinn zählen, Abbruch mitten im Tausch nicht',()=>{
  // 1.f3 e5 2.g4: …Dh4# entlang der Zeile
  assert.equal(Co.weg(fen('f3 e5 g4'),['d8h4']).art,'matt');
- // 1.e4 e5 2.Sf3 Sc6 3.Lc4 Sd4 4.Sxe5: …Dg5 gabelt; ohne Fortsetzung der Zeile kein Grund
- assert.equal(Co.weg(fen('e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5'),['d8g5']),null);
- // Schlagzug, den die Zeile sofort zurückschlägt: kein Gewinn
+ // Schlagzug, den die Zeile sofort zurückschlägt: kein Gewinn (1.e4 d5, Weiß am Zug: exd5 Dxd5)
+ assert.equal(Co.weg(fen('e4 d5'),['e4d5','d8d5']),null);
+ // illegale Zeile: kein Grund
  assert.equal(Co.weg(fen('e4 d5'),['d5e4']),null);
  // 1.e4 d5 2.Dg4: …Lxg4, die Zeile schlägt nicht zurück -> Dame; endet die Zeile direkt nach dem Gewinn, bleibt es offen
  const d=Co.weg(fen('e4 d5 Qg4'),['c8g4','g1f3']);assert.equal(d.art,'dame');assert.equal(d.satz,'Schwarz gewinnt die Dame.');

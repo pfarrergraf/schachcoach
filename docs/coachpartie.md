@@ -19,7 +19,10 @@ Wie `widerlegung.js` (WL.6) in zwei Teilen, damit der Coach sofort antwortet:
   Folge; bei `ungenau` und `fehler` steht `weg` (Ergebnis entlang der schon gelieferten Zeile, siehe Gründe) und
   `mehr: true`, wenn es etwas zum Nachrechnen gibt.
 - `urteilMehr(r, quellen)`: rechnet die Folge (`widerlegung.js`, bis zu sieben Aufrufe), Gründe und Satz neu; die Stufe
-  bleibt. Ohne `mehr` gibt es `r` unverändert zurück. Der Ablauf ruft es erst, wenn er die Folge zeigt.
+  bleibt. Ohne `mehr` gibt es `r` unverändert zurück. Der Ablauf ruft es erst, wenn er die Folge zeigt, und sagt dann
+  nur die Folge und `neu` (Gründe, die die Kurzfassung noch nicht hatte), nie den ganzen Satz noch einmal. Was die
+  Kurzfassung gesagt hat, nimmt `urteilMehr` nicht zurück: trägt die Folge nicht (bricht ab oder bleibt offen), bleibt
+  `weg` der Grund.
 - `urteil` = beides nacheinander (Werkzeuge, Tests).
 
 - `baum`: Bäume aus `baum.js` (`Bm.baum(daten,'weiss'|'schwarz')`), auch ein einzelner Baum. Gesucht wird über den

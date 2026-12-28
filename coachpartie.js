@@ -102,7 +102,7 @@ export function weg(nach,pv,max=Wl.K.WEG_MAX){const c=new Chess(nach),a=c.turn()
 // fen = Stellung vor dem Zug, zug = SAN oder UCI, quellen siehe oben. ->
 // {fen, zug, uci, stufe, rang, abstand (cp, gekappt)|null, bester (SAN), haupt (SAN des Repertoires)|null, quelle:'baum'|'wert'|'rechnung',
 //  cp, bestCp, autopilot:{zug, gegen}|null, weg (Ergebnis entlang der Zeile, siehe weg)|null, folge (widerlegung.js)|null,
-//  mehr (urteilMehr hat noch etwas zu rechnen), gruende:[{art, text}], satz, fertig}
+//  mehr (urteilMehr hat noch etwas zu rechnen), gruende:[{art, text}], satz, fertig; nach urteilMehr dazu neu:[{art, text}]}
 export async function urteilKurz(fen,zug,quellen={}){const m=Wl.zug(fen,zug);if(!m)throw new Error('Zug nicht legal: '+zug);
  const q=quellen,u=Wl.uci(m),k=knoten(q.baum,fen),e=k?.n?.e,haupt=e?Wl.zug(fen,e.m)?.san??null:null,
   ok=(e?.ok||[]).map(s=>Wl.zug(fen,s)?.san).filter(Boolean);
@@ -126,10 +126,11 @@ export async function urteilKurz(fen,zug,quellen={}){const m=Wl.zug(fen,zug);if(
  if(schlecht){o.weg=ich?weg(m.after,ich.pv.slice(1)):null;o.mehr=!!rechneVon(q)}
  o.gruende=gruende(o,q);o.satz=satz(o);return o}
 const rechneVon=q=>q.rechne||(q.wert&&(f=>q.wert(f)));
-// Rest auf Abruf: bei ungenau und Fehler die Folge, was der Gegner jetzt tut (widerlegung.js); Gründe und Satz neu.
+// Rest auf Abruf: bei ungenau und Fehler die Folge, was der Gegner jetzt tut (widerlegung.js); Gründe und Satz neu, Stufe bleibt.
+// neu = Gründe, die die Kurzfassung noch nicht gesagt hat: der Ablauf sagt beim Zeigen der Folge nur sie, nie den Satz noch einmal.
 export async function urteilMehr(o,quellen={}){if(!o.mehr)return o;const r={...o,mehr:false};
  try{r.folge=await Wl.widerlegung(o.fen,o.zug,rechneVon(quellen));if(!r.folge.fertig)r.fertig=false}catch{r.folge=null}
- r.gruende=gruende(r,quellen);r.satz=satz(r);return r}
+ r.gruende=gruende(r,quellen);r.satz=satz(r);const alt=new Set(o.gruende.map(g=>g.text));r.neu=r.gruende.filter(g=>!alt.has(g.text));return r}
 // Alles auf einmal (Werkzeug, Tests): urteilKurz, dann urteilMehr.
 export async function urteil(fen,zug,quellen={}){return urteilMehr(await urteilKurz(fen,zug,quellen),quellen)}
 
@@ -141,7 +142,8 @@ function gruende(o,q){const G=[],x=Wa.eintrag(q.warum,o.fen,o.zug),y=o.bester&&o
  if(o.stufe=='bester'||o.stufe=='gleich'){if(x?.warum)G.push({art:'warum',text:x.warum});return G}
  const nicht=y?.nicht?.find(n=>n.m==o.zug)?.s;if(nicht)G.push({art:'warum',text:nicht});
  // vor urteilMehr (oder wenn die Folge nicht zu rechnen war) zählt der Weg entlang der schon gelieferten Zeile
- if(o.folge){if(FOLGE_ENDE.includes(o.folge.ende)&&o.folge.ergebnis.art!='nichts')G.push({art:'folge',text:o.folge.ergebnis.satz})}
+ // (trägt die Folge nicht, bleibt der Weg Grund: was die Kurzfassung gesagt hat, nimmt urteilMehr nicht zurück)
+ if(o.folge&&FOLGE_ENDE.includes(o.folge.ende)&&o.folge.ergebnis.art!='nichts')G.push({art:'folge',text:o.folge.ergebnis.satz});
  else if(o.weg)G.push({art:'folge',quelle:'weg',text:o.weg.satz});
  if(o.stufe!='spielbar')for(const r of Fr.erkenne(o.fen,o.zug))if(Fr.REGEL[r.id]?.art=='warnung')G.push({art:'faustregel',id:r.id,text:Fr.REGEL[r.id].regel});
  const un=q.unterschied?.(o.fen,o.zug,o.bester);if(un)G.push({art:'unterschied',text:un});

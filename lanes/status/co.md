@@ -13,7 +13,8 @@
 - **CO.2 Teil 1** (39025eb): `urteilKurz` (Stufe, Satz, höchstens zwei Aufrufe von `rechne`, keine Folge) und
   `urteilMehr` (Folge aus `widerlegung.js` auf Abruf, Gründe und Satz neu, Stufe bleibt); `urteil` = beides. Die
   Kurzfassung nimmt als Grund den Weg entlang der schon gelieferten Zeile (`weg`: Matt oder Gewinn, den die Zeile nicht
-  zurückschlägt), so steht „Schwarz gewinnt einen Läufer.“ beim Pflichtfall schon ohne Folge. 19 Tests.
+  zurückschlägt), so steht „Schwarz gewinnt einen Läufer.“ beim Pflichtfall schon ohne Folge. `urteilMehr` nimmt nichts
+  zurück (trägt die Folge nicht, bleibt `weg` Grund) und liefert `neu`: nur das sagt der Ablauf beim Zeigen der Folge. 20 Tests.
 - Vorrat (Spur vr, Antwort 29.12.): wird als Quelle `wert` übergeben – die Werte kommen an einer Stelle herein
   (`zeilen()` in `coachpartie.js`: erst `wert`, dann `rechne`); gerechnet wird nur, was der Vorrat nicht kennt.
 
