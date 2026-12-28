@@ -47,8 +47,9 @@ ohne `einzeln`. `ms` ist die mittlere Antwortzeit oder `null`. `pruefung()` in `
 ```
 
 `paar()` macht daraus ein Objekt. Beim Vergleich des bestrafenden Zugs werden `+ # ! ?` und Leerzeichen entfernt.
-Ein Paar `fehler` ohne `strafe` wird nie gezogen. PW (PW.3, `tools/kontrast.mjs`) hat noch kein Format festgelegt; die
-Tests benutzen eigene Beispieldaten in diesem Format. Weicht PW ab, wird `paar()` angepasst, nicht der Rest.
+Ein Paar `fehler` ohne `strafe` wird nie gezogen. `pruef.json` und `kontrast.json` aus PW.3 (`tools/kontrast.mjs`) haben
+genau dieses Format unter `paare` (dazu `v`, `quelle`; `pruef.json` zusätzlich `aufgaben`, von der App nicht gelesen).
+Beide lädt `app.js` erst bei Bedarf (`ladePaare`), keine steht in `sw.js`.
 
 ### Antwort (Übungskanal, eingebaut mit TE.1, Stand `lernen.js` Version 2)
 
@@ -267,6 +268,9 @@ Die Module sind fertig und getestet; der Einbau gehört TE. Je Punkt: wo, was, U
    Eingebaut (TE.4): `ursacheFragen` in `uebe()`, Speichern über `aendereFehler` in `partien.js`.
 7. **Kur und Prüfung als Ablauf** (`app.js`): `pruef.json` erst beim Ziehen laden (TE.7), `ziehe` → Paare spielen →
    `werte` → `mitPruefung`. Abbruch nach dem Ziehen speichert das Modell trotzdem (Paare sind verbraucht).
+   Eingebaut (TE.4): `pruefung(komp)` in `app.js`, Knopf auf „Fortschritt“ je laufender Kur aus `MIT_PAAREN`;
+   `paarFrage` stellt ein Paar (Sicher oder Fehler, bei Fehler der bestrafende Zug), dieselbe Frage nutzt Form D.
+   In der Prüfung keine Rückmeldung je Paar und kein Eintrag ins Antwortprotokoll: sie ist ein eigener Kanal.
 8. **Feste Sätze** (`saetze.js`, TE.4): `REGELN`-Texte, Formnamen und -inhalte (`FORMEN`), Schritttitel aus
    `empfehlung` (`'Regel für die nächsten Partien'`, `'<Name>: <Form>'`), Texte aus `URSACHEN` und `SELBST`.
    Persönliche Texte (`grund` aus `diagnose()`) bleiben stumm. Eingebaut (TE.4) in `alle()`, dazu `URSACHE_FRAGE`.
@@ -286,7 +290,8 @@ Die Module sind fertig und getestet; der Einbau gehört TE. Je Punkt: wo, was, U
     - `antwort`: ignoriert `x[1]`, nimmt Drohungs- und Einstellerfehler; passt für `sicherheit` und `drohung`, für
       andere Kompetenzen nach Art filtern.
     - `urteil`: `judge()` ignoriert `x[1]`; passt für `sicherheit` (Karte `sicher`).
-    - `kontrast` (Form D): fehlt; braucht `kontrast.json` aus PW.3.
+    - `kontrast` (Form D): eingebaut (TE.4) als `kontrast(k)` in `app.js`: eine Stellung aus `kontrast.json` mit
+      beiden Zügen, Rückmeldung sofort, Antwort ins Protokoll mit `id` `kx|<Paar-id>` und `kp`.
     - `coach` (Form E): `tue()` liest `x[1]` als Lektions-id oder `w`/`b` und spielt sonst von der Grundstellung.
       Form E soll die Stellung eines eigenen Fehlers ausspielen: `play({side, fen})` mit `fen` aus dem Fehlervorrat
       der Kompetenz. Dazu filtert `planSchritte` `coach` heraus und `TUN`/`SEK` kennen die Aktion als Planschritt nicht.

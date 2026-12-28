@@ -44,12 +44,12 @@ export function mitProfil(browser,prof){const m=prof?.messung;if(m?.v!==1||!Arra
 // ---------- Kur im Tagesplan (TE.5, docs/kompetenz.md Punkte 9 bis 11). Mit Daten: Kuren neu einstufen und neue Kandidaten vor ihrem
 // ersten Schritt starten, sonst fließt Training in den Ausgangswert. Empfohlen werden danach nur laufende Kuren (empfehlung ohne
 // daten), also nie eine Kompetenz, deren Start am Ausgangswert scheiterte. Ohne Daten (noch nicht geladen): nur laufende Kuren.
-// Heraus fallen D (kontrast.json fehlt noch) und A, B, E ohne eigenen Fehler der Kompetenz in `pool`: deren Schritt fände nichts.
+// Heraus fallen A, B, E ohne eigenen Fehler der Kompetenz in `pool`: deren Schritt fände nichts. C und D brauchen keine eigenen Fehler (kontrast.json).
 // Kurschritte bekommen x = ['kur', komp, form], die Regel x = ['regel', regel-id]; tue() in app.js kennt beides.
 export function kurPlan(modell,minuten,{daten=null,pool=[],jetzt=Date.now()}={}){let m=ladeModell(modell);const vor=JSON.stringify(m);
  if(daten){daten={antworten:daten.antworten||[],partien:(daten.partien||[]).filter(g=>g&&g.n!=null),fehler:daten.fehler||[]};m=aktualisiere(m,daten,{jetzt}).modell;
   for(const komp of rang(stand(m,daten,{jetzt}),m).neu){const r=starteKur(m,komp,daten,{jetzt});if(r.ok)m=r.modell}}
- const eigen=new Set(pool.flatMap(kompetenzenFehler)),da=s=>s.form=='regel'||s.form=='C'||['A','B','E'].includes(s.form)&&eigen.has(s.komp);
+ const eigen=new Set(pool.flatMap(kompetenzenFehler)),da=s=>['regel','C','D'].includes(s.form)||['A','B','E'].includes(s.form)&&eigen.has(s.komp);
  const schritte=empfehlung(m,minuten,{jetzt}).filter(da).map(s=>({...s,x:s.form=='regel'?s.x:['kur',s.komp,s.form]}));
  return{modell:m,schritte,geaendert:JSON.stringify(m)!=vor}}
 const KLASSE={blitz:'Blitz',rapid:'Schnellschach',classical:'Klassisch',correspondence:'Fernschach'},

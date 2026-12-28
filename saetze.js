@@ -297,6 +297,27 @@ export const SATZ={
   "Der Zug ist in Ordnung. Nicht jede Drohung ist echt.",
   "Doch, der Zug ist spielbar."
  ],
+ "paar_strafe": [
+  "Dann zieh den Zug, der ihn bestraft."
+ ],
+ "paare_netz": [
+  "Diese Stellungen lade ich einmal aus dem Netz. Versuch es mit Verbindung noch einmal."
+ ],
+ "pruef_start": [
+  "Prüfung: vierundzwanzig neue Stellungen. Ich sage erst am Ende, wie es lief."
+ ],
+ "pruef_bestanden": [
+  "Prüfung bestanden."
+ ],
+ "pruef_nicht": [
+  "Diesmal nicht bestanden. In sieben Tagen gibt es neue Stellungen."
+ ],
+ "pruef_zu_frueh": [
+  "Diese Prüfung gibt es höchstens einmal in sieben Tagen."
+ ],
+ "pruef_vorrat": [
+  "Für eine neue Prüfung sind nicht mehr genug unbekannte Stellungen da."
+ ],
  "urteil_falsch_fehler": [
   "Leider ein Fehler. Schau, was folgt.",
   "Nein, der Zug verliert etwas. Schau, was folgt."
