@@ -16,9 +16,9 @@ const alterStand=()=>({v:1,
 
 test('TE.1: Stand Version 1 lädt verlustfrei als Version 2',()=>{const a=alterStand(),st=speicher();st.setItem(Ln.KEY,JSON.stringify(a));
  const b=Ln.laden(st);assert.equal(b.v,2);assert.equal(Ln.V,2);
- const {v,karten,...rest}=b,{v:_,karten:ka,...restA}=a;assert.deepEqual(rest,restA,'alles außer Version und Karten bleibt gleich');
- for(const [id,c] of Object.entries(ka)){const {a:m,...ohne}=karten[id];assert.deepEqual(ohne,c,id)}
- assert.equal(karten[kat.nach.zug[0].id].a,1,'geübte Zugkarte gilt als schon begegnet');assert.equal(karten['f|'+FEN.split(' ').slice(0,4).join(' ')].a,undefined,'nie geübte Fehlerkarte nicht');
+ const {v,...rest}=b,{v:_,...restA}=a;assert.deepEqual(rest,restA,'alles außer der Version bleibt gleich');
+ Ln.antwort(b,kat.nach.zug[0],{ok:true,sek:5,jetzt:T0});assert.equal(b.log.at(-1).e,undefined,'geübte Zugkarte aus v1 gilt als schon begegnet');
+ Ln.antwort(b,{id:'f|'+FEN.split(' ').slice(0,4).join(' '),typ:'fehler',fen:FEN,san:'Nxe5',art:'einsteller'},{ok:true,sek:5,jetzt:T0});assert.equal(b.log.at(-1).e,1,'nie geübte Fehlerkarte schon');
  assert.equal(Ln.hebe({v:3,karten:{},log:[]}),null);assert.equal(Ln.hebe(null),null);assert.equal(Ln.hebe({v:1}),null);
  const n=Ln.neuerStand();assert.equal(n.v,2);assert.equal(Ln.hebe(n),n)});
 
@@ -38,6 +38,8 @@ test('TE.1: Antwort trägt Karte, Tipp, Fehlversuche, Kompetenz und erste Begegn
  const fk=Ln.fehlerHinzu(s,FEN,'Nxe5',{art:'einsteller',jetzt:T0});Ln.antwort(s,fk,{ok:true,tipp:true,sek:12,jetzt:T0});const f=s.log.at(-1);assert.deepEqual([f.y,f.h,f.kp,f.art,f.e],['fehler',1,'sicherheit','einsteller',1]);
  Ln.antwort(s,fk,{ok:true,sek:8,jetzt:T0+2*DAY});assert.equal(s.log.at(-1).e,undefined);
  const z=kat.nach.zug[3];Ln.antwort(s,z,{ok:true,sek:4,jetzt:T0});assert.equal(s.log.at(-1).kp,'eroeffnung');assert.equal(s.log.at(-1).e,1);
+ const L=kat.lessons.find(l=>(kat.lek.get(l.id)||[]).length>1&&!kat.lek.get(l.id).includes(z));Ln.lektionFertig(s,kat,L.id,{jetzt:T0});Ln.antwort(s,kat.lek.get(L.id)[0],{ok:true,sek:4,jetzt:T0+DAY});
+ assert.equal(s.log.at(-1).e,undefined,'erste Abfrage nach der Lektion misst das Behalten, keine erste Begegnung');
  const unb=Ln.log(s,{t:T0,k:'a',y:'blick',o:1,s:2});assert.equal(unb.id,undefined,'Partieblick hat keine Karte');assert.equal(Ln.kompetenzVon({typ:'blick'}),null)});
 
 test('TE.1: Übungskanal zählt nur erste Begegnungen ohne Tipp, auch wenn das Protokoll gekürzt ist',()=>{const s=Ln.neuerStand(),ks=kat.nach.sicher.slice(0,3);

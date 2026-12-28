@@ -79,11 +79,9 @@ export const karteAus=(kat,stand,id)=>kat.karten.get(id)||(stand.karten[id]?.fen
 // Version 2 (TE.1): Antworten tragen Karte, Tipp, Fehlversuche, Kompetenz und erste Begegnung. Ältere Einträge bleiben unverändert stehen.
 export const V=2;
 export const neuerStand=()=>({v:V,karten:{},lek:{},g:[],tg:{},log:[],pt:[],dz:{},tempo:{z:null,limit:P.limits[0],runden:[],zuletzt:[]},th:{},r:null,neuStopp:false,alt:{}});
-// Stand auf die aktuelle Version heben (Speicher und Import): v1 bekommt nur die neue Nummer und als bekannt markierte Karten, sonst bleibt alles stehen. Unbekannt: null.
+// Stand auf die aktuelle Version heben (Speicher und Import): v1 bekommt nur die neue Nummer, sonst bleibt alles stehen. Unbekannt: null.
 export function hebe(s){if(!s||typeof s!='object'||!s.karten||!Array.isArray(s.log))return null;if(s.v==V)return s;if(s.v!=1)return null;
- bekannt(s);s.v=V;return s}
-// Karten mit Zeitplan gelten als schon begegnet (Feld `a`), sonst zählte ihre nächste Antwort als erste Begegnung. Übungskarten kennt `g`.
-function bekannt(st){for(const c of Object.values(st.karten))if(c&&!LEITER_TYP.has(c.typ)&&c.n>0)c.a=1;return st}
+ s.v=V;return s}
 export const laden=(st=globalThis.localStorage)=>{try{return hebe(JSON.parse(st.getItem(KEY)))}catch{return null}};
 export const speichern=(stand,st=globalThis.localStorage)=>{stand.g=stand.g.slice(-P.seenMax);stand.log=stand.log.slice(-P.logMax);stand.pt=stand.pt.slice(-100);stand.tempo.zuletzt=stand.tempo.zuletzt.slice(-300);stand.tempo.runden=stand.tempo.runden.slice(-60);
  const keep=tag()-120;for(const d in stand.tg)if(+d<keep)delete stand.tg[d];try{st.setItem(KEY,JSON.stringify(stand))}catch{}};
@@ -103,6 +101,7 @@ export function minutenJeKompetenz(stand,{von=0,bis=Infinity}={}){const o={};
  for(const e of stand.log){if(!(e.t>=von&&e.t<bis)||!(e.s>0)||e.k!='a'&&e.k!='l')continue;const k=e.kp||(e.k=='a'?kompetenzVon({typ:e.y,art:e.art}):null);if(k)o[k]=(o[k]||0)+e.s/60}
  for(const k in o)o[k]=Math.round(o[k]*10)/10;return o}
 // Erste Begegnungen mit Karten für den Übungskanal (kompetenz.js uebung): das Protokoll ist gekürzt, darum zählt die Markierung `e` statt des frühesten Eintrags.
+// `e` heißt: Übungskarte (taktik, sicher) weder in `g` noch in `karten`, jede andere Karte noch ohne Zeitplan (`n` 0). Lektion, Migration und jede Antwort setzen `n`.
 export const ersteAntworten=stand=>stand.log.filter(e=>e.k=='a'&&e.id&&e.e);
 export const tempoZahl=stand=>({zahl:stand.tempo.z,limit:stand.tempo.limit,medianSek:stand.tempo.runden.at(-1)?.med??null,runden:stand.tempo.runden.length});
 export const zeitBisZug20=(stand,{letzte=10}={})=>{const a=stand.pt.slice(-letzte).map(p=>p.z20).filter(x=>x!=null);return{n:a.length,sek:med(a)}};
@@ -134,10 +133,10 @@ function stapel(c,g,heute,sek){const neu=!c.n;if(neu){c.n=0;c.x=0;c.w=0;c.wf=0;c
  c.f=heute+P.leiter[c.st];return c}
 // Antwort verbuchen. karte = Katalogkarte oder Fehlerkarte. Rückgabe: {note, sofort, ende, faellig}. `sofort`: gleich noch einmal fragen, `ende`: am Ende der Einheit noch einmal.
 export function antwort(stand,karte,{ok,tipp=false,fehl=0,sek=0,jetzt=Date.now(),note:n=null,u=null}={}){const heute=tag(jetzt),typ=karte.typ,g=n??note(stand,typ,{ok,tipp,sek});
- let c=stand.karten[karte.id];const erst=LEITER_TYP.has(typ)?!c&&!stand.g.includes(karte.id):!c?.a,kp=kompetenzVon(karte);
+ let c=stand.karten[karte.id];const erst=LEITER_TYP.has(typ)?!c&&!stand.g.includes(karte.id):!(c?.n>0),kp=kompetenzVon(karte);
  log(stand,{t:jetzt,k:'a',id:karte.id,y:typ,o:ok&&g>=2?1:0,s:Math.round(sek*10)/10,...(tipp?{h:1}:{}),...(fehl>0?{f:fehl}:{}),...(kp?{kp}:{}),...(typ=='fehler'&&karte.art?{art:karte.art}:{}),...(erst?{e:1}:{}),...(u?{u}:{})});messeDauer(stand,typ,sek);
  if(LEITER_TYP.has(typ)){stand.g.push(karte.id);if(!c&&g>=3)return{note:g,sofort:false,ende:false,faellig:null};c??=stand.karten[karte.id]={typ};stapel(c,g,heute,sek)}
- else{c??=stand.karten[karte.id]={typ};c.a=1;if(typ=='fehler'||typ=='endspiel'&&karte.fen){c.fen??=karte.fen;c.san??=karte.san;if(karte.best)c.best??=karte.best;if(karte.motiv)c.motiv??=karte.motiv;if(karte.art)c.art??=karte.art}if(typ=='fehler')c.run=ok&&g>=2?(c.run||0)+1:0;lerne(c,g,heute)}
+ else{c??=stand.karten[karte.id]={typ};if(typ=='fehler'||typ=='endspiel'&&karte.fen){c.fen??=karte.fen;c.san??=karte.san;if(karte.best)c.best??=karte.best;if(karte.motiv)c.motiv??=karte.motiv;if(karte.art)c.art??=karte.art}if(typ=='fehler')c.run=ok&&g>=2?(c.run||0)+1:0;lerne(c,g,heute)}
  if(typ=='zug'){const b=behaltensquote(stand);if(b.n>=30){if(b.quote<.8)stand.neuStopp=true;else if(b.quote>.85)stand.neuStopp=false}}
  const lt=LEITER_TYP.has(typ);return{note:g,sofort:g==1&&!lt,ende:g==1&&!lt,faellig:c.f}}
 // Lektion beendet (erstes Lernen oder Ansehen): alle ihre Zugkarten bekommen einen Zeitplan. fehler = Karten-IDs falscher Züge oder Anzahl.
@@ -236,5 +235,5 @@ export function migriere(S,kat,{jetzt=Date.now()}={}){const st=neuerStand(),heut
  st.g=(S.seen||[]).map(i=>'t|'+i).slice(-P.seenMax);st.th=JSON.parse(JSON.stringify(S.th||{}));st.r=S.r??null;
  if(S.ju)st.alt.sicher=[...S.ju];
  for(const [t,bad,n] of S.gb||[])st.pt.push({t,einst:bad,zuege:n,z20:null,uhr:null,verbrauch:null,alt:1});
- st.migriert=jetzt;return bekannt(st)}
+ st.migriert=jetzt;return st}
 export function ladeOderMigriere(S,kat,{storage=globalThis.localStorage,jetzt=Date.now()}={}){let st=laden(storage);if(!st){st=migriere(S,kat,{jetzt});speichern(st,storage)}return st}

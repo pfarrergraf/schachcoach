@@ -64,8 +64,9 @@ Einträge aus Version 1 (`{t,k,y,o,s,u?}`) bleiben stehen und zählen im Übungs
 
 Das Protokoll ist auf `P.logMax` Einträge gekürzt. Deshalb bekommt `uebung()` nur `ersteAntworten(stand)` (Einträge mit
 `e`), sonst gälte eine Wiederholung als erste Begegnung, sobald die erste aus dem Protokoll gefallen ist. Erste Begegnung
-heißt: Übungskarten (`taktik`, `sicher`) stehen weder in `g` noch in `karten`, alle anderen Karten tragen noch kein `a`.
-Die Migration auf Version 2 (`hebe`) setzt `a` an jeder Karte mit Zeitplan (`n > 0`).
+heißt: Übungskarten (`taktik`, `sicher`) stehen weder in `g` noch in `karten`, alle anderen Karten haben noch keinen
+Zeitplan (`n` ist 0). Eine gelernte Lektion, die Migration und jede frühere Antwort setzen `n`; die erste Abfrage einer
+Zugkarte nach ihrer Lektion misst also das Behalten und zählt nicht.
 
 ### Fehlereintrag und Partie (Bestand, Datenvertrag aus PLAN.md, Abschnitt 1)
 
