@@ -159,9 +159,9 @@ test('Pflichtfall …Td8: Turmtausch mit Mehrbauer, Vorrang für die Widerlegung
  assert.deepEqual(A.regel,{id:'figuren-tauschen',a:'r',n:1});
  assert.ok(A.vorrang,'der Zug scheitert taktisch');
  assert.equal(A.vorrang.schritte[0].san,'Qg4+');assert.equal(A.vorrang.schritte[1].san,'f5');assert.notEqual(A.vorrang.ergebnis.art,'nichts');
- // …Td8 verliert den Turm: entlang der Zeile Dg4+ f5 Dxf5+ Kb8 Txd8+ (widerlegung.folge endet schon beim Bauern)
+ // …Td8 verliert den Turm: entlang der Zeile Dg4+ f5 Dxf5+ Kb8 Txd8+ (vor WL.9 endete widerlegung.folge schon beim Bauern; seit WL.9 nennt sie den Turm ebenfalls)
  assert.equal(A.vorrang.verlust.art,'turm');assert.equal(A.vorrang.verlust.n,6);assert.equal(A.vorrang.verlust.folge.at(-1),'Rxd8+');
- assert.ok(A.vorrang.verlust.n>A.vorrang.ergebnis.n);
+ assert.ok(A.vorrang.verlust.n>=A.vorrang.ergebnis.n);
  assert.equal(A.kontrolle,F.kontrolle('figuren-tauschen'));assert.ok(A.kontrolle.includes(SCHRITTE[3].frage));assert.match(A.kontrolle,/vor dem Tausch/);
  assert.equal(A.text,A.kontrolle,'mit Vorrang nur der Satz zur Kontrolle; die Widerlegung bringt der Aufrufer zuerst');
  // Der gewünschte Tausch: Txd8+ Kxd8, Damenendspiel, der Mehrbauer bleibt, gewinnt aber nicht
