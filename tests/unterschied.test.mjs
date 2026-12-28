@@ -46,7 +46,7 @@ test('RU.1 Verwandtschaft ist für beide Farben und alle Systeme berechenbar',()
 test('RU.1 Laufzeit über den ganzen Baum beider Farben unter 5 s',()=>{const t=Date.now();for(const f of['weiss','schwarz'])U.alleVerwandte(Bm.baum(R,f));const ms=Date.now()-t;assert.ok(ms<5000,ms+' ms')});
 
 test('RU.1 Modul ist rein: kein DOM, kein Speicher, keine Engine',()=>{const s=fs.readFileSync(new URL('../unterschied.js',import.meta.url),'utf8');
- assert.doesNotMatch(s,/document\.|window\.|localStorage|indexedDB|Worker\(|fetch\(|engine\.js/);const imp=[...s.matchAll(/from '([^']+)'/g)].map(m=>m[1]).sort();assert.deepEqual(imp,['./baum.js','./chess.js'])});
+ assert.doesNotMatch(s,/document\.|window\.|localStorage|indexedDB|Worker\(|fetch\(|engine\.js/);const imp=[...s.matchAll(/from '([^']+)'/g)].map(m=>m[1]).sort();assert.deepEqual(imp,['./baum.js','./begleiter.js','./chess.js','./warum.js','./widerlegung.js'])});
 
 test('RU.1 docs/unterschied.md beschreibt das Maß mit den Konstanten aus dem Modul',()=>{const d=fs.readFileSync(new URL('../docs/unterschied.md',import.meta.url),'utf8');
  for(const [k,v] of Object.entries(U.MASS))assert.ok(d.includes(`\`${k}\``)&&d.includes(String(v).replace(/^0/,'')),`${k}=${v} fehlt in docs/unterschied.md`)});

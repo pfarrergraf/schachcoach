@@ -2,8 +2,12 @@
 // Reine Funktionen ohne DOM, Speicher und Engine. Eingabe ist ein Baum aus baum.js (`Bm.baum(daten,farbe)`).
 // verwandte(B,id) -> die nächsten Stellungen mit fast gleichem eigenen Aufbau, in denen das Repertoire einen anderen Zug vorsieht,
 // unterschied(hier,dort) -> der sichtbare Unterschied als Liste von Feldern mit einem Satz je Eintrag (höchstens drei).
+// gruende(D,B,id) -> Merkmal, warum der Zug jetzt geht, und je Verwandter beide Gründe, aus unterschied.json (D; RU.2).
 import {Chess} from './chess.js';
 import {positionen} from './baum.js';
+import * as Bg from './begleiter.js';
+import * as Wl from './widerlegung.js';
+import * as Wa from './warum.js';
 
 // Maß für die Nähe (Begründung in docs/unterschied.md). Summe der Gewichte = 1, dazu der Bonus für Ankerstellungen.
 export const MASS={eigen:.45,gegner:.15,bauern:.2,pfad:.2,minEigen:.6,minNaehe:.6,n:3,karten:2,minKarte:.7};
@@ -87,3 +91,155 @@ export function unterschied(hier,dort,{seite='w',max=3}={}){const H=hier.b||bret
  const eig=r.find(x=>x.farbe==seite);if(eig&&!w.some(x=>x.farbe==seite)&&w.length==max)w[max-1]=eig;
  return w.map(({wert,wer,rang,...x})=>x)}
 export {FELD,IDX};
+
+// ---------- RU.2 Gründe (Daten aus tools/unterschied.mjs in unterschied.json, Engine-Werte eingefroren in unterschied-wert.json)
+// Eintrag je Stellung (Schlüssel: EPD, je Farbe): {z: eigener Zug als Von-Nach, m: Merkmal-Baustein, j: [Bausteine für „jetzt“],
+// r: [[Zug der Verwandten als Von-Nach, dortHier, hierDort], …]}. dortHier/hierDort: 'a' (geht auch: Abstand unter AUCH_CP oder
+// Zug in `ok`), [cp] (Verlust gegen den Repertoire-Zug), [cp, 'uci uci …'] (dazu die Folge nach widerlegung.js ab der Stellung
+// nach dem Zug), ['n', Grund?] (Zug dort nicht spielbar; Grund {t:'weg'|'besetzt'|'gesperrt', f}).
+export const GRUND={AUCH_CP:30,TIEFE:18,SATZ_MAX:220,JETZT_MAX:2,W_MAX:3};
+export const epd=fen=>fen.split(' ').slice(0,4).join(' ');
+const anders=f=>f=='w'?'b':'w',WB={p:1,n:3,b:3,r:5,q:9,k:100};
+const AKK={p:'den Bauern',n:'den Springer',b:'den Läufer',r:'den Turm',q:'die Dame',k:'den König'},
+ NOM={p:'der Bauer',n:'der Springer',b:'der Läufer',r:'der Turm',q:'die Dame',k:'der König'},
+ DAT={p:'dem Bauern',n:'dem Springer',b:'dem Läufer',r:'dem Turm',q:'der Dame',k:'dem König'},
+ EIN={p:'einen Bauern',n:'einen Springer',b:'einen Läufer',r:'einen Turm',q:'die Dame'},
+ DEIN={p:'dein Bauer',n:'dein Springer',b:'dein Läufer',r:'dein Turm',q:'deine Dame',k:'dein König'},
+ KEIN={p:'kein Bauer',n:'kein Springer',b:'kein Läufer',r:'kein Turm',q:'keine Dame',k:'kein König'};
+const fuell=(t,v)=>t.replace(/\{(\w+)\}/g,(_,k)=>v[k]??'{'+k+'}');
+const zugIn=(fen,m)=>Wl.zug(fen,m);
+const ziel=m=>m.flags.includes('e')?m.to[0]+m.from[1]:m.to;
+// Felder strikt zwischen a und b auf Linie, Reihe oder Diagonale (sonst leer)
+export function zwischen(a,b){const ax=a.charCodeAt(0)-97,ay=+a[1]-1,bx=b.charCodeAt(0)-97,by=+b[1]-1,dx=Math.sign(bx-ax),dy=Math.sign(by-ay),o=[];
+ if(!(ax==bx||ay==by||Math.abs(bx-ax)==Math.abs(by-ay)))return o;for(let x=ax+dx,y=ay+dy;x!=bx||y!=by;x+=dx,y+=dy)o.push(String.fromCharCode(97+x)+(y+1));return o}
+
+// Feste Sätze. Der Zug ({zug}, englische SAN; Anzeige übersetzt mit de()) steht am Satzanfang oder am Satzende.
+export const SATZ={
+ // Merkmal: woran man die Stellung erkennt (verrät den eigenen Zug nicht)
+ mStart:'Die Partie beginnt, du hast Weiß.',
+ mZug:'Sein letzter Zug war {zug}.',
+ mTeil:'Sein letzter Zug {zug} {teil}.',
+ mSchach:'Er hat dir gerade Schach gegeben.',
+ mGeschlagen:'Er hat gerade {ein} geschlagen.',
+ mFigur:'Er hat gerade mit {dat} gezogen.',
+ // jetzt: welche Bedingung den Zug genau jetzt möglich oder nötig macht
+ jZurueck:'{zug} schlägt zurück: Er hat gerade auf {z} geschlagen.',
+ jRettet:'{zug} bringt {akk} von {z} in Sicherheit, sein letzter Zug greift dort an.',
+ jDeckt:'{zug} deckt {akk} auf {z}, sein letzter Zug greift dort an.',
+ jFrei:'{zug} geht erst jetzt: Er hat das Feld {f} geräumt.',
+ jGeraeumt:'{zug} geht jetzt, weil {dein} das Feld {f} geräumt hat.',
+ jHebel:'{zug} setzt den Hebel gegen den Bauern auf {z}.',
+ jGedeckt:'Auf {z} ist {nom} gedeckt.',
+ jSicher:'Auf {z} greift keine Figur {akk} an.',
+ // dortHier: der Zug der Verwandten in dieser Stellung; hierDort: der Zug von hier in der Verwandten
+ hAuch:'{zug} geht hier auch.',
+ hKostet:'{zug} kostet hier {cp} Bauern.',
+ hEntscheidend:'{zug} verliert hier entscheidend.',
+ dAuch:'{zug} geht dort auch.',
+ dKostet:'{zug} kostet dort {cp} Bauern.',
+ dEntscheidend:'{zug} verliert dort entscheidend.',
+ dNicht:'{zug} geht dort nicht.',
+ dWeg:'{zug} geht dort nicht: Auf {f} steht dort {kein}.',
+ dBesetzt:'{zug} geht dort nicht: Auf {f} steht dort schon eine eigene Figur.',
+ dGesperrt:'{zug} geht dort nicht: Der Weg über {f} ist dort versperrt.',
+ folge:'Es folgt {folge}.',
+};
+
+// Kontext einer Stellung mit eigenem Zug: {fen, san, m, p:{fen,san,m} (Stellung vor seinem letzten Zug), g:{…} (vor deinem letzten Zug)}
+export function kontext(B,id){const P=positionen(B),x=P.get(id),n=B.K[id];if(!x||!n?.e)return null;const m=zugIn(x.fen,n.e.m);if(!m)return null;
+ const vor=k=>{const y=k!=null&&P.get(k);if(!y)return null;return y};const p=vor(x.eltern),g=p&&vor(p.eltern);
+ const schritt=(y,san)=>{const mm=y&&zugIn(y.fen,san);return mm?{fen:y.fen,san:mm.san,m:mm}:null};
+ return{fen:x.fen,san:m.san,m,seite:B.seite,p:p?schritt(p,x.pfad.at(-1)):null,g:g?schritt(g,x.pfad.at(-2)):null}}
+
+const bedroht=(fen,z,f)=>Bg.angreifer(Bg.brett(fen),z,f).length>0;
+// Merkmal-Bausteine. teil: ein Baustein aus widerlegung.js für seinen letzten Zug (Stellung davor), begleiter: Text aus begleiter.json
+export const PRUEF_M={
+ start:k=>!k.p&&k.seite=='w'&&k.fen.split(' ')[0]=='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR',
+ zug:k=>!!k.p,
+ teil:(k,b)=>!!k.p&&b.b?.t!='vor'&&Wl.pruefe(k.p.fen,k.p.san,b.b),
+ schach:k=>!!k.p&&/[+#]$/.test(k.p.san),
+ geschlagen:(k,b)=>!!k.p&&k.p.m.captured==b.a,
+ figur:(k,b)=>!!k.p&&k.p.m.piece==b.a,
+ begleiter:(k,b)=>typeof b.text=='string'&&b.text.length>0,
+};
+export function merkmalSatz(k,b){const p=k.p;
+ switch(b.t){case'start':return SATZ.mStart;case'zug':return fuell(SATZ.mZug,{zug:p.san});case'schach':return SATZ.mSchach;
+  case'teil':return fuell(SATZ.mTeil,{zug:p.san,teil:Wl.teil(p.fen,p.san,b.b)});case'geschlagen':return fuell(SATZ.mGeschlagen,{ein:EIN[b.a]});
+  case'figur':return fuell(SATZ.mFigur,{dat:DAT[b.a]});case'begleiter':return b.text}return null}
+// Merkmal-Kandidaten in der Reihenfolge der Wahl (das Werkzeug nimmt den ersten, der den eigenen Zug nicht verrät)
+export function merkmale(k,{begleiter=null}={}){const o=[];if(begleiter)o.push({t:'begleiter',text:begleiter});
+ if(k.p){for(const b of Wl.bausteine(k.p.fen,k.p.san,null,false))o.push({t:'teil',b});o.push({t:'zug'});if(/[+#]$/.test(k.p.san))o.push({t:'schach'});
+  if(k.p.m.captured)o.push({t:'geschlagen',a:k.p.m.captured});o.push({t:'figur',a:k.p.m.piece})}else o.push({t:'start'});
+ return o.filter(b=>PRUEF_M[b.t](k,b))}
+
+// jetzt-Bausteine: Bedingungen am Brett, dazu {t:'w', b:[…]}: was der Zug tut, Bausteine aus warum.js (Satz über Wa.satz)
+export const PRUEF_J={
+ zurueck:(k,b)=>!!k.p?.m.captured&&ziel(k.p.m)==b.z&&!!k.m.captured&&ziel(k.m)==b.z,
+ rettet:(k,b)=>{if(!k.p||k.m.from!=b.z||k.m.piece=='k')return false;const er=anders(k.m.color);
+  return bedroht(k.fen,b.z,er)&&Bg.brett(k.p.fen)[b.z]?.c==k.m.color&&!bedroht(k.p.fen,b.z,er)&&!bedroht(k.m.after,k.m.to,er)},
+ deckt:(k,b)=>{if(!k.p||b.z==k.m.from)return false;const er=anders(k.m.color),A=Bg.brett(k.fen),N=Bg.brett(k.m.after),s=A[b.z];
+  return!!s&&s.c==k.m.color&&s.t!='k'&&bedroht(k.fen,b.z,er)&&Bg.brett(k.p.fen)[b.z]?.c==k.m.color&&!bedroht(k.p.fen,b.z,er)&&
+   Bg.angriffe(N,k.m.to).includes(b.z)&&!Bg.angriffe(A,k.m.from).includes(b.z)},
+ frei:(k,b)=>!!k.p&&k.p.m.from==b.f&&(b.f==k.m.to&&!k.m.captured||zwischen(k.m.from,k.m.to).includes(b.f)&&k.m.piece!='n'),
+ geraeumt:(k,b)=>!!k.g&&k.g.m.from==b.f&&k.g.m.to!=k.m.from&&k.m.piece!='n'&&zwischen(k.m.from,k.m.to).includes(b.f),
+ hebel:(k,b)=>{if(k.m.piece!='p'||k.m.captured)return false;const N=Bg.brett(k.m.after),s=N[b.z];return!!s&&s.t=='p'&&s.c!=k.m.color&&Bg.angriffe(N,k.m.to).includes(b.z)},
+ gedeckt:(k,b)=>{if(b.z!=k.m.to||!'nbrq'.includes(k.m.piece))return false;const N=Bg.brett(k.m.after),A=Bg.angreifer(N,b.z,anders(k.m.color)),D=Bg.angreifer(N,b.z,k.m.color);
+  return A.length>0&&D.length>=A.length&&Math.min(...A.map(q=>WB[N[q].t]))>=WB[k.m.piece]},
+ sicher:(k,b)=>b.z==k.m.to&&'nbrq'.includes(k.m.piece)&&!bedroht(k.m.after,b.z,anders(k.m.color)),
+ w:(k,b)=>Array.isArray(b.b)&&b.b.length>0&&b.b.length<=GRUND.W_MAX&&b.b.every(x=>Wa.pruefe(k.fen,k.san,x)),
+};
+export const pruefeJ=(k,b)=>!!PRUEF_J[b?.t]&&!!PRUEF_J[b.t](k,b);
+export function jetztSatz(k,b){const m=k.m,N=Bg.brett(m.after),A=Bg.brett(k.fen);
+ switch(b.t){case'zurueck':return fuell(SATZ.jZurueck,{zug:k.san,z:b.z});case'rettet':return fuell(SATZ.jRettet,{zug:k.san,akk:AKK[A[b.z].t],z:b.z});
+  case'deckt':return fuell(SATZ.jDeckt,{zug:k.san,akk:AKK[A[b.z].t],z:b.z});case'frei':return fuell(SATZ.jFrei,{zug:k.san,f:b.f});
+  case'geraeumt':return fuell(SATZ.jGeraeumt,{zug:k.san,dein:DEIN[k.g.m.piece],f:b.f});case'hebel':return fuell(SATZ.jHebel,{zug:k.san,z:b.z});
+  case'gedeckt':return fuell(SATZ.jGedeckt,{z:b.z,nom:NOM[N[b.z].t]});case'sicher':return fuell(SATZ.jSicher,{z:b.z,akk:AKK[N[b.z].t]});
+  case'w':return Wa.satz(k.fen,k.san,b.b)}return null}
+// Alle jetzt-Bausteine, die stimmen, in der Reihenfolge der Wahl: Drohung und Schlagen zuerst, dann geräumte Felder und Hebel
+// (das macht den Zug „genau jetzt“ möglich), dann was der Zug tut (warum.js), zuletzt, ob das Zielfeld sicher ist.
+// weiter = nächster eigener Zug im Repertoire (für „bereitet … vor“).
+export function jetztKandidaten(k,{weiter=null,w=null}={}){const o=[],m=k.m,push=b=>{if(pruefeJ(k,b)&&!o.some(x=>JSON.stringify(x)==JSON.stringify(b)))o.push(b)};
+ if(m.captured)push({t:'zurueck',z:ziel(m)});push({t:'rettet',z:m.from});
+ const A=Bg.brett(k.fen);for(const z of Object.keys(A).sort())if(A[z].c==m.color)push({t:'deckt',z});
+ for(const f of[m.to,...zwischen(m.from,m.to)]){push({t:'frei',f});push({t:'geraeumt',f})}
+ const N=Bg.brett(m.after);for(const z of Bg.angriffe(N,m.to).sort())push({t:'hebel',z});
+ // aus warum.js: „deckt“ nur, wo der Gegner angreift (sonst nennt der Satz Selbstverständliches wie „deckt den Bauern auf h2“)
+ const zur=o.some(b=>b.t=='zurueck'),er=anders(m.color);
+ const wb=(w||Wa.bausteine(k.fen,k.san,weiter?[weiter]:[]).filter(b=>b.t!='deckt'||bedroht(m.after,b.z,er))).filter(b=>!(zur&&b.t=='schlaegt')).slice(0,GRUND.W_MAX);if(wb.length)push({t:'w',b:wb});
+ // Zielfeld sicher oder gedeckt: nur in der Hälfte des Gegners erwähnenswert
+ if(m.color=='w'?+m.to[1]>=5:+m.to[1]<=4){push({t:'gedeckt',z:m.to});push({t:'sicher',z:m.to})}return o}
+
+// Grund, warum ein Zug (Von-Nach) in fen nicht spielbar ist: {t:'weg', f} (eigene Figur nicht auf dem Ausgangsfeld),
+// {t:'besetzt', f} (Zielfeld mit eigener Figur besetzt), {t:'gesperrt', f} (Weg versperrt), sonst null
+export function nichtGrund(fen,zt,figur){const B=Bg.brett(fen),f=new Chess(fen).turn(),von=zt.slice(0,2),nach=zt.slice(2,4);
+ if(B[von]?.c!=f||B[von].t!=figur)return{t:'weg',f:von,a:figur};if(B[nach]?.c==f)return{t:'besetzt',f:nach};
+ if(figur!='n'){const s=zwischen(von,nach).find(q=>B[q]);if(s)return{t:'gesperrt',f:s}}return null}
+export function pruefeNicht(fen,zt,figur,g){if(!g)return true;const x=nichtGrund(fen,zt,figur);return!!x&&x.t==g.t&&x.f==g.f}
+
+const entsch=cp=>Math.abs(cp)>=Wl.K.LAGE_ENTSCHIEDEN_CP;
+// Folge ab der Stellung nach dem Zug zt: {san:[SAN], ergebnis} (Ergebnis auf dem Brett aus widerlegung.js; Angreifer ist, wer nach
+// dem Zug am Zug ist); null, wenn ein Zug nicht spielbar ist
+export function folgeVon(fen,zt,uciListe){const m=zugIn(fen,zt);if(!m)return null;const c=new Chess(m.after),a=c.turn(),S=[],san=[];
+ for(const u of uciListe){const seite=c.turn()==a?'a':'v';let x;try{x=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})}catch{return null}san.push(x.san);S.push({seite,umw:x.promotion})}
+ return{san,ergebnis:Wl.ergebnis(m.after,c.fen(),a,S)}}
+export const folgeSan=(fen,zt,L)=>folgeVon(fen,zt,L)?.san??null;
+// Sätze zu einem Grund: {saetze, folge?:[SAN]}. wo='hier' (dortHier: Zug der Verwandten hier) oder 'dort' (hierDort: Zug von hier dort).
+// san0 = Zug als SAN aus der Stellung, in der er gespielt wird (für nicht spielbare Züge)
+export function grundSaetze(fen,zt,g,wo,san0=null){const m=zugIn(fen,zt),san=m?.san||san0||zt,H=wo=='hier';
+ if(g=='a')return{saetze:[fuell(H?SATZ.hAuch:SATZ.dAuch,{zug:san})]};
+ if(g?.[0]=='n'){const x=g[1];if(!x)return{saetze:[fuell(SATZ.dNicht,{zug:san})]};
+  return{saetze:[fuell(x.t=='weg'?SATZ.dWeg:x.t=='besetzt'?SATZ.dBesetzt:SATZ.dGesperrt,{zug:san,f:x.f,kein:KEIN[x.a]})]}}
+ const [cp,f]=g,o=[fuell(entsch(cp)?(H?SATZ.hEntscheidend:SATZ.dEntscheidend):(H?SATZ.hKostet:SATZ.dKostet),{zug:san,cp:Wl.bauern(cp)})];
+ const F=f?folgeVon(fen,zt,f.split(' ')):null;
+ if(F?.san.length){o.push(fuell(SATZ.folge,{folge:F.san.join(' ')}));if(F.ergebnis.art!='nichts')o.push(F.ergebnis.satz)}
+ return F?{saetze:o,folge:F.san}:{saetze:o}}
+
+// Alles zu einer Stellung (Knoten-ID) aus den Daten D (unterschied.json): {merkmal, jetzt:[Satz], verwandte:[{…verwandte(), dortHier, hierDort}]}.
+// dortHier/hierDort: {art:'auch'|'kostet'|'nicht', cp?, folge?:[SAN], saetze:[Satz]}. null, wenn die Daten nicht zur Stellung passen.
+export function gruende(D,B,id){const S=stellungen(B),a=S.ix.get(id),E=a&&D?.[B.farbe]?.[epd(a.fen)];if(!E||E.z!=a.zt)return null;const k=kontext(B,id);
+ const art=g=>g=='a'?'auch':g?.[0]=='n'?'nicht':'kostet';
+ const grund=(fen,zt,g,wo,san)=>{if(g==null)return null;const x=grundSaetze(fen,zt,g,wo,san),o={art:art(g),saetze:x.saetze};
+  if(typeof g[0]=='number')o.cp=g[0];if(x.folge)o.folge=x.folge;return o};
+ const R=new Map((E.r||[]).map(r=>[r[0],r]));
+ const verw=verwandte(B,id).map(v=>{const d=S.ix.get(v.id),r=R.get(d.zt);return{...v,dortHier:r?grund(a.fen,d.zt,r[1],'hier',d.zug):null,hierDort:r?grund(d.fen,a.zt,r[2],'dort',a.zug):null}});
+ return{merkmal:E.m?merkmalSatz(k,E.m):null,jetzt:(E.j||[]).map(b=>jetztSatz(k,b)).filter(Boolean),verwandte:verw}}
