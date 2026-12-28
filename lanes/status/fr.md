@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `fr`
 
 ## Fortschritt
 
-FR.3, FR.1 und FR.2 fertig (3 von 4). Gate grün: `node --test tests/*.test.mjs` 603 von 603, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+FR.1 bis FR.4 fertig (4 von 4), Spur übergeben. Gate grün: `node --test tests/*.test.mjs` 624 von 624, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## FR.3: König und Bauer gegen König exakt
 
@@ -74,9 +74,18 @@ FR.3, FR.1 und FR.2 fertig (3 von 4). Gate grün: `node --test tests/*.test.mjs`
   `anwendung()` mit `anwendungRechne` fertig, Regel, `pruefung.gilt`, Absicht bzw. Endregel, Verlust gegen `GUT_CP`, KPK exakt, drei Sätze
   ohne Platzhalter. Damit ist auch die Abnahme von FR.1 („vier belegte Stellungen je Regel“) erfüllt.
 
+## FR.4: docs/faustregeln.md
+
+- `docs/faustregeln.md`: Zweck und Aufruf, Rechenfunktion und Aufwand, Rechenweg (Erkennung, Vorrang, Abwicklung, Endspiel-Regel,
+  Prüfung, drei Sätze), Katalog je Regel (Titel, Regel, gilt, gilt nicht, Art, Prüfung, Weiterüben, Erkennung, Beispiele, Begründung),
+  Prüfung je Regel mit Gründen, `kpk()`, `abwicklung()` mit Feldern, `K` mit Bedeutung, `FEST` wörtlich, Aufruf für den Einbau (BE.17)
+  mit allen Feldern von `anwendung()`, echte Beispiele (Pflichtfall, tl1, ft3, kpk3, tm1), Daten, Befunde vor dem Einbau.
+- `tests/faustregeln-doc.test.mjs` (7 Tests, rechnet nichts): Katalog-Felder wörtlich und in Reihenfolge, Beispiel-IDs je Regel, `K` mit
+  Wert, `FEST` wörtlich und vollständig, Gründe der Prüfung gegen `FEST`, Reihenfolgen `ZUG_REGELN`/`END_REGELN`, KPK-Tabelle, Beispiele =
+  echte Ausgabe aus `faustregeln-wert.json`.
+- Befund: `K.RAND_FELDER` wird von keinem Rechenweg benutzt (im Dokument vermerkt, nicht geändert).
+
 ## Nächster Schritt
 
-FR.4: `docs/faustregeln.md` schreiben – Katalog mit Begründung je Regel (aus `KATALOG`: titel, regel, gilt, nicht, art, pruefung,
-verweis), Konstanten `K` mit Bedeutung, Aufrufe für den Einbau (BE.17: `anwendung(fen, zug, rechne)`, Felder des Ergebnisses, Vorrang
-und `text`, `kpk(fen)`, `abwicklung`), Liste der festen Sätze `FEST`. Dazu Test (`tests/faustregeln-doc.test.mjs`), der jede Regel-ID,
-jeden Schlüssel aus `K` mit Wert und jeden Satz aus `FEST` wörtlich im Dokument findet. Danach `done: true`.
+Keiner in dieser Spur (`done: true`). Offen für andere: WL-Wiring zu `widerlegung.folge` (Beiblatt), GL.5 Gegenlesen des Katalogs,
+BE.17 Einbau nach `docs/faustregeln.md`, Abschnitt „Aufruf für den Einbau (BE.17)“.
