@@ -501,9 +501,48 @@ darauf angepasst; `app.js` blieb unverändert.
   BE.25-Prüfungen auf die neue Form umgestellt.
 - Gate: 653/653, check.mjs in Ordnung.
 
+## BE.29 Profilübernahme zeigt, dass sie geklappt hat
+
+- `profil.js` (nicht mehr in `shared_files` laut `.lanes/config.toml`; die Liste im Runner-Prompt nennt es noch):
+  - Speicher: IndexedDB `sc-profil` (eigene Datenbank, Store `p`; `sc-partien` unverändert). `laden()` holt das Profil; ein
+    altes `sc-profil` aus `localStorage` zieht einmalig um und wird **erst nach geglücktem Schreiben** entfernt (schlägt das
+    Schreiben fehl, bleibt es dort und gilt weiter). `profil()` bleibt synchron. `speichern()` und `loeschen()` sind jetzt
+    async und werfen einen Satz („Auf diesem Gerät ist nicht genug Platz für das Profil …“ bei `QuotaExceededError`).
+  - `kopf()`: Anfang von Fortschritt. Mit Profil Statuszeile „Profil vom PC: Stand 20.12.2026, 321 Partien, 1.234
+    Fehlstellungen“ (Stand = `erstellt`, sonst `stand.bis`), Knöpfe „Aktualisieren“ und „Entfernen“; ohne Profil ein Satz und
+    „Profil vom PC übernehmen“. Darunter „Mit Code statt Datei“ (aufklappbar). Meldungen (`#pm`, `role=status`) stehen in der
+    Karte der Statuszeile. `abschnitt()` zeigt nur noch die Auswertung, keine Knöpfe.
+  - `binden()`: sofort „Profil wird gelesen …“, alle drei Knöpfe gesperrt bis zum Ergebnis; Dateifeld vor dem Öffnen geleert
+    (dieselbe Datei geht wieder); ins Fehlertraining erst nach geglücktem Speichern; Fehler oben in einem Satz, Knöpfe wieder frei.
+- `app.js`: vor `tab('home',0)` wird `Pr.laden()` abgewartet (höchstens 4 s), sonst sähen `ladeMeine`/`abgleich` kein Profil
+  (`profilBis(0)` nähme gedeckte Partien wieder in die Auswertung). `${Pr.kopf()}` direkt nach der Überschrift Fortschritt.
+  `save()`: Schlägt `localStorage` fehl, erscheint einmal ein Hinweis (`role=alert`, unten über der Leiste); beim nächsten
+  geglückten Speichern verschwindet er.
+- `tools/meine.py`: Anleitungssatz nennt den neuen Knopf.
+- Tests (`tests/profil.test.mjs`, sechs „BE.29“): Umzug eines 2-MB-Profils aus `localStorage`, nächster Start liest aus IndexedDB,
+  Entfernen; fehlgeschlagener Umzug behält das alte Profil; voller Speicher; Übernahme von 2 MB mit Leseanzeige, gesperrten
+  Knöpfen, Meldung und zweimaliger Wahl derselben Datei; Fehlertexte oben; Quellprüfung app.js.
+- Browser (headless Chrome, 390×844, Port 8972): Umzug aus `localStorage`, Statuszeile oben (104 px), Entfernen bleibt nach
+  Neuladen, dieselbe 2,2-MB-Datei zweimal gewählt, beide Male übernommen, Seite oben, keine Konsolenfehler. Zweiter Lauf
+  (frisches Profil): Datei gewählt, dann zweimal echt neu geladen; beide Male Statuszeile mit 500 Partien und 4.000
+  Fehlstellungen aus IndexedDB, `sc-profil` in `localStorage` leer.
+- Grenzfall (nicht geändert): Gewinnt beim Start die 4-s-Grenze gegen `laden()` (sehr langsames Gerät), sieht diese eine Sitzung
+  kein Profil; `profilBis(0)` nimmt gedeckte Partien vorübergehend in die Auswertung, der nächste Start macht das rückgängig.
+- **Befund (alt, wichtig vor BE.28):** `save()` kürzt `S.mist` auf die letzten 400. Ein Profil mit mehr Fehlstellungen
+  verdrängt dabei **alle** eigenen früheren Einträge des Fehlertrainings, und die Übernahme meldet „4.000 neue
+  Fehlstellungen“, behalten werden 400 (eine zweite Übernahme derselben Datei meldet wieder 3.600). BE.28 ruft denselben Weg
+  bei jeder neuen PC-Fassung selbst auf; der Integrator muss vorher entscheiden, wie das Fehlertraining begrenzt wird.
+- Keine Vertonung nötig: die neuen Texte sind Anzeige (Statuszeile, Meldungen, Knöpfe).
+- Gate: 659/659, check.mjs in Ordnung.
+
 ## Nächster Schritt
 
-BE.26 erledigt. Offen: BE.27 (`messung` im Profil verdichten, gepackt < 250 kB; `tools/meine.py`, `meine.js`).
+Merge-Notiz zu f65203a erledigt: Der Runner führt `profil.js` noch als geschützt. Der profil.js-Teil von BE.29 (IndexedDB,
+Statuszeile `kopf()`, `laden()`, Leseanzeige in `binden()`, samt Test und Text in `tools/meine.py`) liegt jetzt als
+`handoff/lanes/be-profil.patch` bei; der Integrator wendet ihn mit `git apply` an. `app.js` ruft `Pr.kopf?.()` und
+`Pr.laden?.()` optional auf und läuft mit altem und neuem `profil.js`; der sichtbare Speicherfehler in `save()` ist drin.
+Bis der Patch auf main liegt, zeigt Fortschritt die alte Übernahme (unten, „Profil übernehmen (Datei)“).
+Weiter in der Reihenfolge des Integrators: BE.30, dann BE.28 (braucht `profil.js` frei; vorher Antwort auf be-q1 prüfen),
+dann BE.27.
 Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (jetzt nur noch `partieZeig` und Zugkarte ohne Urteil,
-Engine aus) rechnet die ganze Folge vorab und zeigt bei Ergebnis „nichts“ weiter stille Züge. Die Karten „sicher oder Fehler“
-sind davon nicht mehr betroffen (BE.26).
+Engine aus) rechnet die ganze Folge vorab und zeigt bei Ergebnis „nichts“ weiter stille Züge.
