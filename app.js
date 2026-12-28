@@ -322,21 +322,26 @@ function zeile(fen,pv,{nichts=false}={}){const m=pv?.length?Wl.zug(fen,pv[0]):nu
  return[de(Wl.satz({fen,san:m.san,b:Wl.bausteine(fen,m.san,pv[2]??null,true)})),nichts||E.art!='nichts'?de(E.satz):''].filter(Boolean).join(' ')}
 // BE.26: Erklärung nach jeder Karte „sicher oder Fehler“ (Partieblick, auch mit eigenen Zügen; Kontrast; Sicher oder Falle), ohne
 // eigenes Urteil: das sagt die Karte (sonst doppelt, BE.13). m = Zug auf fen, fehler = der Zug verliert etwas (laut Karte).
-// Fehler: die Widerlegung Zug um Zug mit Begründung und Ergebnis (stueckweise, erster Schritt nach einer Rechnung, BE.15).
-// Sicher: die stärkste Antwort des Gegners auf dem Brett (antwortZeig, BE.25), dann der Grund, warum der Zug hält: die Antwort, die
-// gefährlich aussieht (Wl.verlockende nach dem Zug), und ihre Widerlegung als Folge; gibt es keine, Grund und Ergebnis der stärksten
-// Antwort entlang ihrer Zeile. stat: Satz der Karte danach (Quelle, Monat). Hinter „Mehr“ Gesamtlage und Rangliste vor dem Zug und
-// „Eigene Idee prüfen“. Ist die Partie nach dem Zug vorbei, gibt es nichts zu erklären (BE.25).
+// Fehler: die Widerlegung Zug um Zug mit Begründung und Ergebnis (stueckweise, erster Schritt nach einer Rechnung, BE.15). Gewinnt
+// der Gegner entlang der Zeile des Zugs nichts (verpasste Chance, Stellung verschlechtert; verpasst wie BE.14), keine Folge stiller
+// Züge, sondern KARTE.chanceGrund und der beste Weg als Zeile mit Pfeil; dafür vorab alle Züge vor dem Zug (dieselbe Rechnung wie „Mehr“).
+// Sicher: eine Rechnung mit allen Zügen nach dem Zug; daraus die stärkste Antwort des Gegners auf dem Brett (antwortZeig, BE.25) und
+// der Grund, warum der Zug hält: die Antwort, die gefährlich aussieht (Wl.verlockende), mit ihrer Widerlegung als Folge; gibt es
+// keine, Grund und Ergebnis der stärksten Antwort entlang ihrer Zeile. stat: Satz der Karte danach (Quelle, Monat). Hinter „Mehr“
+// Gesamtlage und Rangliste vor dem Zug und „Eigene Idee prüfen“. Ist die Partie nach dem Zug vorbei, gibt es nichts zu erklären.
 async function urteilErklaer(fen,m,fehler,{stat=null,c=new Map()}={}){const halt=F=>{if(F)F.halt=true},back={fen,last:null};
+ const alle=f=>rechnend(()=>rechner(URTEIL_BIS,c)(f,{alle:true})).catch(sonst(null)).then(r=>(alive(),r?.length?{r,w:Wl.lies(f,r)}:null));
  const folgeAb=async(z,o,b)=>{let F=null;try{if(await rechnend(()=>(F=stueckweise(z.after,rechner(URTEIL_BIS,c))).schritt(0))){alive();await folgeZeig(z,F,b,'Weiter',o);return true}}finally{halt(F)}alive();return false};
  if(new Chess(m.after).isGameOver()){if(stat)say(stat,'stat',null);return}
- if(fehler){if(!await folgeAb(m,{},back))await antwortZeig(m.after)}
- else{await antwortZeig(m.after);const r=await rechnend(()=>rechner(URTEIL_BIS,c)(m.after,{alle:true})).catch(sonst(null));alive();const w=r&&Wl.lies(m.after,r);
-  if(w?.z.length){const v=Wl.verlockende(m.after,w,w.z[0].uci)[0],vm=v&&Wl.zug(m.after,v.uci);ank=0;
+ if(fehler){const V=await alle(fen),b=V&&verpasst({w:V.w,uci:Wl.uci(m)},m)&&Wl.zug(fen,V.w.z[0].uci);
+  if(b){ank=0;say(KARTE.chanceGrund,'');say(KARTE.best,'stat');say(zeile(fen,V.w.z[0].pv,{nichts:true}),'');B.set(fen);B.arrows([[b.from,b.to]])}
+  else if(!await folgeAb(m,{},back))await antwortZeig(m.after)}
+ else{const A=await alle(m.after);await antwortZeig(m.after,A?.r[0]);
+  if(A?.w.z.length){const w=A.w,v=Wl.verlockende(m.after,w,w.z[0].uci)[0],vm=v&&Wl.zug(m.after,v.uci);ank=0;
    if(vm){say(de(Wl.verlockendSatz(w,v)),'');await folgeAb(vm,{schluss:Wl.FEST.waere.replace('{zug}',vm.san)},{fen:m.after,last:m})}else say(zeile(m.after,w.z[0].pv,{nichts:true}),'')}}
  if(stat)say(stat,'stat',null);
  if(await choose([['Mehr','m'],['Weiter','w',1]])!='m'){alive();return}alive();
- const r0=await rechnend(()=>rechner(URTEIL_BIS,c)(fen,{alle:true})).catch(sonst(null));alive();B.set(fen);rangZeig(r0&&Wl.lies(fen,r0),Wl.uci(m));
+ const V=await alle(fen);B.set(fen);rangZeig(V?.w,Wl.uci(m));
  await mitIdee({fen,last:null,c},[['Weiter',1,1]]);alive()}
 // ---------- Taktik (Lichess-Aufgaben: [id,fen,züge,wertung,themen])
 // BE.20: Folgeentscheidungen einer Aufgabe (folgeZeig). gesehen: Stellungen, an denen der Lernende in der Aufgabe schon gezogen hat.
@@ -476,9 +481,10 @@ function ernstHTML(r,kopf,side){const card=f=>{const m=new Chess(f.fen).move(f.s
  ${r.fehler.length?`<h3 class="sec">${r.fehler.length==1?'Dein teuerster Fehler':'Deine teuersten Fehler'}</h3>${r.fehler.map(card).join('')}`:'<p class="soft" style="margin-top:12px">Kein grober Fehler gefunden. Das ist ein gutes Zeichen, aber nur bei den ersten 40 Zügen geprüft.</p>'}</div>`}
 // ---------- Kurze Übungen für den Partieblick
 // BE.25: Urteilsfrage in drei kurzen Sätzen (wessen Zug, Frage, Methode), der Zug nach dem Doppelpunkt. Nach der Antwort steht die
-// stärkste Antwort des Gegners auf dem Brett: bei einem Fehler als erster Schritt der Widerlegung, bei einem sicheren Zug über antwortZeig (BE.26: urteilErklaer).
+// stärkste Antwort des Gegners auf dem Brett: bei einem Fehler als erster Schritt der Widerlegung, bei einem sicheren Zug über antwortZeig (BE.26: urteilErklaer,
+// mit r = erste Zeile einer Rechnung, die es schon gibt).
 const urteilFrage=san=>`Dein Zug: ${de(san)}. ${satz('uebung_urteil')}`;
-async function antwortZeig(fen){if(!new Chess(fen).moves().length)return;const[r]=await analyse(fen,{ms:300});alive();const u=r?.pv?.[0],m=u&&new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)return;say(`Stärkste Antwort deines Gegners: ${de(m.san)}.`);await show([m])}
+async function antwortZeig(fen,r=null){if(!new Chess(fen).moves().length)return;if(!r){[r]=await analyse(fen,{ms:300});alive()}const u=r?.pv?.[0],m=u&&new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)return;say(`Stärkste Antwort deines Gegners: ${de(m.san)}.`);await show([m])}
 // Sicher oder Fehler? Echte Züge aus der Statistik beurteilen
 async function judge(){await lernen();alive();const G=X.F.filter(x=>x.art=='gut'),E=X.F.filter(x=>x.art!='gut'&&x.lg!='verloren');if(G.length>=5&&E.length>=5)return urteil(G,E);const H=await human();alive();const want=Math.random()<.5,P=Object.keys(H),top=h=>h[1].reduce((a,m)=>m[2]!=null&&(!a||m[2]>a[2])?m:a,null);let f,q,bm;
  for(let i=0;i<4e3;i++){f=P[Math.random()*P.length|0];const h=H[f],b=top(h);if(h[0]<150||!b||Math.abs(b[2])>250)continue;const l=h[1].filter(m=>m[2]!=null&&m[1]>=.06&&(want?b[2]-m[2]>=180:b[2]-m[2]<=30));if(l.length){q=rnd(l);bm=b;break}}

@@ -478,10 +478,14 @@ darauf angepasst; `app.js` blieb unverändert.
   Kontrast (`kontrast`) und „Sicher oder Falle?“ (`sicherKarte`: Falle verkannt und sicher). Er sagt kein eigenes Urteil (das
   sagt die Karte, sonst doppelt wie in BE.13).
   - **Fehler:** Widerlegung Zug um Zug mit Begründung, Ergebnis vom Brett und „Deshalb war … ein Fehler.“ (`stueckweise` +
-    `folgeZeig`, erster Schritt nach einer Rechnung; ohne Engine nur die stärkste Antwort). Kontrast und Sicher/Falle gingen
-    vorher über `widerlegt` (ganze Folge vorab gerechnet).
-  - **Sicher („spielbar“):** zuerst die stärkste Antwort auf dem Brett (`antwortZeig`, BE.25), dann der Grund: die Antwort,
-    die gefährlich aussieht (`Wl.verlockende` nach dem Zug, eine Rechnung mit allen Zügen), mit „cxd5 liegt nahe, kostet aber
+    `folgeZeig`; ohne Engine nur die stärkste Antwort). Kontrast und Sicher/Falle gingen vorher über `widerlegt` (ganze Folge
+    vorab gerechnet). Gewinnt der Gegner entlang der Zeile des Zugs nichts (verpasste Chance, Stellung verschlechtert; `verpasst`
+    wie BE.14, aus den Werten aller Züge vor dem Zug), keine Folge stiller Züge: „Der Zug verliert nichts sofort, aber die
+    Stellung bot mehr.“, „Der beste Weg:“, Zeile des besten Zugs mit Ergebnis und Pfeil. Höchstens zwei Rechnungen vor dem
+    ersten Satz; die erste ist zugleich die Rangliste hinter „Mehr“.
+  - **Sicher („spielbar“):** eine Rechnung mit allen Zügen nach dem Zug; daraus zuerst die stärkste Antwort auf dem Brett
+    (`antwortZeig(fen, r)`, BE.25, Brett und Text aus derselben Rechnung), dann der Grund: die Antwort, die gefährlich aussieht
+    (`Wl.verlockende`), mit „cxd5 liegt nahe, kostet aber
     6,0 Bauern.“, ihrer Widerlegung als Folge und „Deshalb wäre cxd5 ein Fehler.“; gibt es keine, Grund und Ergebnis der
     stärksten Antwort entlang ihrer Zeile.
   - Dann der Satz der Karte (Monat, Quelle, „Er sah riskant aus …“), danach **„Mehr“**: Gesamtlage und Rangliste vor dem Zug,
@@ -493,12 +497,13 @@ darauf angepasst; `app.js` blieb unverändert.
 - `saetze.js`: fester Satz „Darauf kommt:“ entfernt (kein Aufrufer mehr). „Darauf kommt“ als Einleitung des Fehlerstopps
   (`fehler_stopp_stufe2_dann_zug`) bleibt. **Nicht neu zu vertonen**: alle neuen Sätze kommen aus `widerlegung.js` (FEST) oder
   enthalten Züge.
-- Tests: `tests/be.test.mjs` „BE.26“ (drei, mit `urteilErklaer` und `zeile` aus app.js und erfundenen Werten), BE.9- und
+- Tests: `tests/be.test.mjs` „BE.26“ (vier, mit `urteilErklaer` und `zeile` aus app.js und erfundenen Werten), BE.9- und
   BE.25-Prüfungen auf die neue Form umgestellt.
-- Gate: 652/652, check.mjs in Ordnung.
+- Gate: 653/653, check.mjs in Ordnung.
 
 ## Nächster Schritt
 
 BE.26 erledigt. Offen: BE.27 (`messung` im Profil verdichten, gepackt < 250 kB; `tools/meine.py`, `meine.js`).
-Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (jetzt nur noch `partieZeig` und Zugkarte ohne Urteil)
-rechnet die ganze Folge vorab und zeigt bei Ergebnis „nichts“ weiter stille Züge.
+Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (jetzt nur noch `partieZeig` und Zugkarte ohne Urteil,
+Engine aus) rechnet die ganze Folge vorab und zeigt bei Ergebnis „nichts“ weiter stille Züge. Die Karten „sicher oder Fehler“
+sind davon nicht mehr betroffen (BE.26).
