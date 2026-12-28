@@ -555,3 +555,36 @@ Regeln:
 |---|---|---|
 | WL.5 | `widerlegung.js`: Urteil in drei Stufen, Absicht des Zugs, Vergleich zweier Wege mit Merkmalen | Tests: der Fall oben in beiden Fassungen (Dame c4, Dame g4): Urteil „Geht, aber es gab mehr“, Absicht „bietet Damentausch an“, Unterschied nennt die schwachen Bauern b4 und d6 und das Turmendspiel; dazu je ein Fall „Genau“ und „Fehler“ |
 | BE.11 | Einbau des dreistufigen Urteils und des Vergleichs in Fehlerkarte, Taktik und Zugkarte; „Das reicht nicht“ entfällt | Test mit dem Fall oben: Text erkennt den Tausch an, zeigt beide Wege und erklärt am Ende Td5 |
+
+## 16. Faustregeln mit Bedingungen (Eigentümer 28.12.2026, vierte Rückmeldung)
+
+Fehlerkarte, Schwarz mit Mehrbauer, Dame und Turm gegen Dame und Turm. In der Partie kam …Td8, mit dem Gedanken:
+Ich habe einen Bauern mehr, also tausche ich ab; König und Bauer gegen König gewinnt. Der Eigentümer verlangt
+allgemein, nicht für dieses Beispiel: Die App soll den Gedanken hinter einem Zug aufnehmen und sagen, wann die Regel
+gilt, wann nicht, und was das in dieser Stellung heißt, bis zum Ende der Abwicklung („klack, klack, klack“).
+
+Der Fall selbst (`2k4r/1qp2p1p/1p6/8/Q7/1P6/2P4P/2KR4 b - - 0 1`, Stockfish Tiefe 26): Die Stellung ist trotz
+Mehrbauer ausgeglichen (0,0), ein halbes Dutzend Züge sind gleich gut. …Td8 verliert sofort den Turm: Dg4+ f5,
+Dxf5+ Kb8, Txd8+. Der Abtausch scheitert also an einem Schach, nicht am Endspiel. Und selbst der gewünschte Tausch
+Txd8+ Kxd8 gibt nach Dh4+ und Dxh7 den Bauern zurück. Die alte Antwort „f5. Genau. Df3 ist hier der stärkste Zug.“
+nannte wieder einen anderen Zug als den gespielten; das ist seit BE.10 behoben. Pflichtfall der Tests.
+
+Was über die Abschnitte 15 bis 15.2 hinaus fehlt, ist das Wissen hinter der Regel:
+
+| Teil | Inhalt | Beleg |
+|---|---|---|
+| Katalog | Die Faustregeln, nach denen ein Spieler um 1400 zieht, je mit Erkennung, Regelsatz, „gilt, wenn“, „gilt nicht, wenn“ und Verweis auf eine Lektion oder ein Endspiel der App. Erste Fassung, zwölf Regeln: mit Mehrmaterial Figuren tauschen; im Nachteil Bauern tauschen; König und Bauer gegen König (König vor dem Bauern, Opposition, Randbauer); Quadratregel; Turmendspiel mit einem Mehrbauern (Philidor hält, Lucena gewinnt); ungleichfarbige Läufer; Dame und offener König (Dauerschach, Material zählt weniger); Springer am Rand; Turm auf die offene Linie und die siebte Reihe; Entwicklung vor Bauernraub; früh rochieren; Schach nur mit Zweck | Sätze von Hand, gegengelesen (GL); jede Regel mit mindestens zwei Stellungen, in denen sie gilt, und zwei, in denen sie nicht gilt, mit Stockfish belegt |
+| Abwicklung | Folgt dem gewünschten Tausch bis zum Ende: alle Schlagzüge der besten Folge, bis keine Figur mehr getauscht wird; benennt das Endspiel, das entsteht (Bauernendspiel, Turmendspiel, Dame gegen Dame, …), und sein Ergebnis | Stockfish; König und Bauer gegen König exakt nach den Regeln aus `endspiele.js` |
+| Anwendung | Drei Sätze: dein Gedanke (Regel), wann sie gilt, was hier herauskommt und welche Bedingung fehlt | Bausteine; jede Aussage über die Stellung gegen Brett und Werte geprüft |
+| Vorrang | Scheitert der Zug schon taktisch (wie hier am Schach), kommt zuerst die Widerlegung nach Abschnitt 15, dann ein Satz zur Regel: Der Gedanke war vertretbar, aber vor dem Tausch steht die Kontrolle aus der Blickschule, Frage 4 | |
+| Weiterüben | Knopf zur passenden Lektion oder zum Endspiel, wenn die Regel eines nennt | |
+
+| Paket | Inhalt | Abnahme |
+|---|---|---|
+| FR.1 | `faustregeln.js`: Katalog, Erkennung der Absicht aus Zug und Stellung, Abwicklung, Anwendung; ohne DOM, Rechenfunktion wird übergeben | Tests je Regel mit den vier belegten Stellungen; der Pflichtfall: Absicht „Turmtausch mit Mehrbauer“, Vorrang für die Widerlegung, Satz zur Kontrolle |
+| FR.2 | `tools/faustregeln.mjs` und `faustregeln-wert.json`: die Beispielstellungen mit nativem Stockfish belegt | Test: jede „gilt“- und „gilt nicht“-Stellung stimmt mit dem Ergebnis der Abwicklung überein |
+| FR.3 | Bauernendspiel König und Bauer gegen König: Ergebnis exakt (König vor dem Bauern, Opposition, Randbauer, Quadrat), als Funktion für die Abwicklung | Test gegen 200 zufällige Stellungen, Vergleich mit Stockfish |
+| FR.4 | `docs/faustregeln.md`: Katalog mit Begründung, Konstanten, Aufrufe für den Einbau, feste Sätze | Test hält Dokument und Katalog gleich |
+| GL.5 | Gegenlesen des Katalogs: stimmt jede Regel und jede Bedingung schachlich, ist jeder Satz bei 1400 verständlich | Befundliste, behoben |
+| BE.17 | Einbau: Nach Urteil und Begründung der Absatz zur Faustregel mit Abwicklung und Knopf zum Weiterüben, in Fehlerkarte, Taktik, Zugkarte und Partie-Nachbesprechung | Test mit dem Pflichtfall und einem Fall, in dem die Regel gilt |
+| BE.18 | Kleinigkeiten aus der Browserprüfung: Urteil bei verpasster Chance heißt „lässt die Chance aus“, nicht „ist ein Fehler“; feste Sätze der Urteile und Wege sprechen, sobald ihre Clips auf `main` liegen | Test der Texte; `tests/voice.test.mjs` grün |

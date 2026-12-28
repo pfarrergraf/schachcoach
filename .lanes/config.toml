@@ -40,7 +40,7 @@ suite = { slots = 1 }
 base = 8960
 
 [progress]
-sections = ["G1", "S1", "D1", "O1", "O2", "E2", "O3", "KM", "PW", "OS", "TE", "BS", "LB", "GL", "BE", "WA", "LK", "WL"]
+sections = ["G1", "S1", "D1", "O1", "O2", "E2", "O3", "KM", "PW", "OS", "TE", "BS", "LB", "GL", "BE", "WA", "LK", "WL", "FR"]
 
 [roles.opus]
 tool = "claude"
@@ -164,6 +164,13 @@ budget = { rounds_per_day = 100 }
 role = "opus"
 section = "WL"
 port = 8975
+budget = { rounds_per_day = 100 }
+
+# Faustregeln mit Bedingungen (PLAN.md, Abschnitt 16): nur neue Dateien.
+[lanes.fr]
+role = "opus"
+section = "FR"
+port = 8976
 budget = { rounds_per_day = 100 }
 
 [schedule]
