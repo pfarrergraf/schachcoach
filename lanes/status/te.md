@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `te`
 
 ## Fortschritt
 
-TE.1, TE.2, TE.3, TE.5 und TE.6 fertig (5 von 7). TE.4 ohne Prüfung eingebaut (Ursachenfrage, feste Sätze, Regel gesprochen); die Prüfung wartet auf `pruef.json`/`kontrast.json` aus PW.3. TE.6 im Browser vollständig; das Profil vom PC fließt ein, sobald `tools/meine.py` den Schlüssel `messung` schreibt (Wiring).
+TE.1 bis TE.7 fertig (7 von 7). Mit dieser Runde: Prüfung als Ablauf, Form D „Kontrast“ in der Kur, `pruef.json` und `kontrast.json` erst bei Bedarf geladen, Startgrößen-Test. TE.6 im Browser vollständig; das Profil vom PC fließt ein, sobald `tools/meine.py` den Schlüssel `messung` schreibt (Wiring). Danach: Browserprüfung durch den Integrator, dann Gerät.
 
 ## TE.1: Antwortprotokoll und Stand Version 2
 
@@ -114,16 +114,54 @@ TE.1, TE.2, TE.3, TE.5 und TE.6 fertig (5 von 7). TE.4 ohne Prüfung eingebaut (
 - `sw.js`: `diagnose.js` in der Liste (saetze.js und app.js laden es), Cache `sc-32`.
 - Tests: 3 neue in `tests/te.test.mjs`.
 
+## TE.4 (Prüfung) und TE.7: Prüfung, Kontrast, Laden bei Bedarf
+
+- Paarformat: `pruef.json` und `kontrast.json` (PW.3) haben unter `paare` genau `[id, partie, fen, zug, urteil, strafe]`;
+  `paar()` bleibt unverändert, kein Adapter. `aufgaben` in `pruef.json` liest die App nicht.
+- `app.js`: `ladePaare(n)` holt eine der beiden Dateien beim ersten Bedarf (einmal, bei Fehler beim nächsten Mal neu);
+  keine steht in `sw.js`. Der Laufzeit-Cache von `sw.js` hebt sie nach dem ersten Laden für offline auf.
+- `paarFrage(p)`: Stellung, Zug, „Sicher“ oder „Fehler“; bei „Fehler“ zieht man den bestrafenden Zug auf dem Brett.
+  Antwort im Format von `werte()` (`{id, urteil, strafe, ms}`).
+- `pruefung(komp)`: Knopf „Prüfung: <Kompetenz>“ auf „Fortschritt“ unter dem Kompetenzprofil, je laufender Kur aus
+  `MIT_PAAREN` (`sicherheit`, `drohung`). `ziehe` → Modell **sofort** speichern (Abbruch verbraucht die Paare, 7-Tage-Sperre
+  ab dem Ziehen) → 24 Paare ohne Rückmeldung, „3 von 24“ stumm → `werte` → `mitPruefung` speichern → „bestanden“ /
+  „nicht bestanden“ mit Stimme, Zahlen stumm. Zu früh: Satz und Datum (stumm); Vorrat leer oder kein Netz: fester Satz.
+  Kein Eintrag ins Antwortprotokoll, kein `bump`/`done`: Prüfung ist ein eigener Kanal.
+- Form D `kontrast(k)` in `tue()`: eine Stellung aus `kontrast.json` mit beiden Zügen in zufälliger Reihenfolge,
+  Rückmeldung sofort (Fehler erkannt, aber falsche Widerlegung: eigener Satz), beim Fehler wird die Widerlegung gezeigt. Antwort ins Protokoll `{k:'a', y:'blick', id:'kx|<Paar-id>',
+  o, s, kp, e?}`; gesehene Stellungen in `S.kx` (Paar-ids, höchstens 600). `kurPlan` (meine.js) lässt D jetzt durch.
+- `saetze.js`: neue feste Sätze `paar_strafe`, `paare_netz`, `pruef_start`, `pruef_bestanden`, `pruef_nicht`,
+  `pruef_zu_frueh`, `pruef_vorrat`, `paar_strafe_falsch` (je ein Satz). **Zum Nachvertonen** (noch ohne Clip, Coach bleibt dort stumm):
+  „Dann zieh den Zug, der ihn bestraft.“ · „Diese Stellungen lade ich einmal aus dem Netz. Versuch es mit Verbindung
+  noch einmal.“ · „Prüfung: vierundzwanzig neue Stellungen. Ich sage erst am Ende, wie es lief.“ · „Prüfung bestanden.“ ·
+  „Diesmal nicht bestanden. In sieben Tagen gibt es neue Stellungen.“ · „Diese Prüfung gibt es höchstens einmal in sieben
+  Tagen.“ · „Für eine neue Prüfung sind nicht mehr genug unbekannte Stellungen da.“ · „Fehler erkannt, aber die Widerlegung ist eine
+  andere. Schau.“ Dazu weiterhin die Sätze aus TE.4
+  (Regeln, Formen, Schritttitel, Ursachen, „Was war los?“).
+- `sw.js`: Cache `sc-33`, Dateiliste unverändert.
+- Startgröße (TE.7): in Bytes, wie die Dateien im Cache liegen, gegen den Stand vor TE (`f810524^`): +58,8 kB für alles,
+  was TE und KM in den ersten Start bringen (`kompetenz.js`, `transfer.js`, `diagnose.js` neu mit 37,4 kB; `app.js`,
+  `meine.js`, `saetze.js`, `lernen.js`, `partien.js`, `style.css`, `sw.js` gewachsen). Vor dieser Runde lag es bei
+  +61,8 kB; gekürzt wurden lange Kommentare in `meine.js`, `lernen.js`, `partien.js`, `app.js`, deren Inhalt in
+  `docs/kompetenz.md` steht. Spielraum noch etwa 1,2 kB: BE muss die Grundlinie `GRUND` im Test nachziehen, sobald es
+  dieselben Dateien ändert.
+- `docs/kompetenz.md`: Paarformat als festgelegt, Einbau von Prüfung und Form D vermerkt.
+- Tests: 4 neue in `tests/te.test.mjs` (Ablauf vom Fehler über Kur und Ziehen bis zum Prüfungsergebnis mit dem echten
+  `pruef.json`, Abbruch nach dem Ziehen, falscher Strafzug, „immer sicher“; Daten im Paarformat und legal; Einbau in
+  `app.js`; Dateiliste und Startgröße); TE.5 und TE.6 an D und `sc-33` angepasst.
+
 ## Prüfung
 
-- `node --test tests/*.test.mjs`: 351 bestanden, 0 Fehler (nach TE.4 ohne Prüfung); `node --check app.js` ohne Fehler.
-- `node tools/check.mjs`: alles in Ordnung, 144 Lektionen, 16 bekannte Hinweise (unverändert, keine Lektion geändert).
+- `node --test tests/*.test.mjs`: 379 bestanden, 0 Fehler; `node --check app.js` ohne Fehler.
+- `node tools/check.mjs`: alles in Ordnung, 144 Lektionen, 3 Hinweise (keine Lektion geändert).
+- Kein Browser-Lauf in dieser Spur (kein Browserwerkzeug im Repo); Prüfung und Kontrast im Browser prüft der Integrator.
 
 ## Offen, nicht blockierend
 
 - Ein noch offener alter Tab mit v1-Code baut beim nächsten Start aus dem alten Spielstand neu auf, wenn er den v2-Stand
   liest. Die App lädt sich bei neuer Fassung selbst neu (`controllerchange`, `app.js` letzte Zeile); Restrisiko nur bei
   gleichzeitig offenen Tabs.
+- Startgröße +58,8 kB von 60 kB, siehe TE.7; der Test misst nur TE und KM gegen den Stand vor TE.
 - Form C ist `judge()` (Partieblick, Karte `sicher`): passt für `sicherheit`, für `drohung` nur genähert.
 - Kurschritte starten die Kur automatisch, sobald Heute mit Partiedaten gezeichnet wird; eine Frage an den Nutzer gibt
   es dafür nicht (docs/kompetenz.md, Punkt 10).
@@ -140,8 +178,6 @@ TE.1, TE.2, TE.3, TE.5 und TE.6 fertig (5 von 7). TE.4 ohne Prüfung eingebaut (
 
 ## Nächster Schritt
 
-PW.3 liegt auf `main` (`pruef.json`, `kontrast.json`, `tools/kontrast.mjs`); nach dem Rebase: Prüfung als Ablauf in
-`app.js` (`pruef.json` erst beim Ziehen laden, `ziehe` → Paare spielen → `werte` → `mitPruefung`, Abbruch nach dem
-Ziehen speichert das Modell; Form D `kontrast` in `tue()`), `pruef.json`/`kontrast.json` nicht in `sw.js` vorladen,
-Startgrößen-Test (höchstens 60 kB mehr). Danach TE.4 und TE.7 abhaken.
-Wiring offen: `tools/meine.py` schreibt `messung` (docs/kompetenz.md, Punkt 13).
+Alle Punkte TE.1 bis TE.7 sind abgehakt. Offen bleiben nur Wiring für den Integrator (`tools/meine.py` schreibt
+`messung`, docs/kompetenz.md Punkt 13), die Entscheidung zum Export der Selbstauskunft `us` und die Browserprüfung von
+Prüfung und Form D. Neue Arbeit nur nach Rückmeldung in `handoff/answers/te.md`.

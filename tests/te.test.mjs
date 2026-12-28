@@ -122,12 +122,13 @@ test('TE.5: neue Kandidaten starten ihre Kur vor dem ersten Schritt, empfohlen w
  const r=kurPlan(null,20,{daten:d,pool:d.fehler,jetzt:T5});
  assert.equal(r.geaendert,true);assert.equal(r.modell.kuren.sicherheit.status,'training');assert.deepEqual(r.modell.kuren.sicherheit.basis,{fehler:80,zuege:1600,partien:40});
  assert.ok(r.schritte.length>0);
- for(const s of r.schritte){assert.equal(s.komp,'sicherheit');assert.deepEqual(s.x,['kur','sicherheit',s.form]);assert.ok(['A','B','C','E'].includes(s.form),'kein Kontrast: kontrast.json fehlt')}
+ for(const s of r.schritte){assert.equal(s.komp,'sicherheit');assert.deepEqual(s.x,['kur','sicherheit',s.form]);assert.ok(['A','B','C','D','E'].includes(s.form))}
+ assert.ok(r.schritte.some(s=>s.form=='D'),'Kontrast mit kontrast.json aus PW.3');
  assert.ok(r.schritte.reduce((a,s)=>a+s.sek,0)<=20*60/2,'höchstens die Hälfte der Einheit');
  // Ohne Daten (noch nicht geladen): dieselbe laufende Kur, nichts zu speichern
  const o=kurPlan(r.modell,20,{daten:null,pool:d.fehler,jetzt:T5});assert.equal(o.geaendert,false);assert.deepEqual(o.schritte.map(s=>s.id),r.schritte.map(s=>s.id));
- // Ohne eigene Fehler der Kompetenz fallen A, B und E heraus; C (Sicher oder Falle?) bleibt
- assert.deepEqual(kurPlan(r.modell,20,{jetzt:T5}).schritte.map(s=>s.form),['C']);
+ // Ohne eigene Fehler der Kompetenz fallen A, B und E heraus; C (Sicher oder Falle?) und D (Kontrast) bleiben
+ assert.deepEqual(kurPlan(r.modell,20,{jetzt:T5}).schritte.map(s=>s.form),['C','D']);
  // Zu wenig Zeit nach den Planschritten: keine Kurschritte
  assert.deepEqual(kurPlan(r.modell,1,{jetzt:T5}).schritte,[])});
 
@@ -199,7 +200,7 @@ test('TE.6: Kurverlauf als SVG mit Ausgangswert, dünne Wochen hohl, Tabelle je 
 test('TE.6: Einbau auf Fortschritt, Offline',()=>{const a=datei('app.js'),sw=datei('sw.js');
  assert.match(a,/const kpd=\(\)=>KPD\.d&&mitProfil\(KPD\.d,Pr\.profil\(\)\);/,'Profil vom PC hat Vorrang, auch für Heute');
  assert.match(a,/\+kurVerlaufHtml\(kurVerlauf\(kmod\(\),d,\{minuten:\(von,bis\)=>LZ\?Ln\.minutenJeKompetenz\(LZ,\{von,bis\}\):\{\}\}\)\)/);
- assert.match(sw,/const C='sc-32'/)});
+ assert.match(sw,/const C='sc-33'/)});
 
 test('TE.6: Profil vom PC hat Vorrang je Partie, jüngere Browser-Partien kommen dazu',()=>{const {mitProfil}=M6;
  const browser={partien:[{id:'a',sp:'blitz',at:1,n:9,zn:30},{id:'neu',sp:'blitz',at:T6-DAY,n:1,zn:40}],fehler:[{id:'a',art:'einsteller'},{id:'neu',art:'drohung'}]};
@@ -237,6 +238,51 @@ test('TE.4: Einbau der Frage nach der Fehlerkarte, Speichern am Eintrag, Regel g
  assert.match(a,/ask\(URSACHE_FRAGE\);const id=await choose\(SELBST\.map\(s=>\[s\.text,s\.id\]\)\)/);
  assert.match(a,/Pa\.aendereFehler\(e\.fen,y=>selbstAuskunft\(y,id\)\)/);assert.match(a,/if\(id==null\)return;/,'„weiß nicht“ schreibt nichts');
  assert.match(p,/export async function aendereFehler\(fen,f\)\{const t=\(await db\(\)\)\.transaction\('e','readwrite'\)/);
- assert.doesNotMatch(a,/\.grund\b/,'persönliche Gründe werden nicht gezeigt oder gesprochen');
+ // ziehe() meldet mit grund nur zu_frueh oder vorrat; das ist kein persönlicher Text
+ assert.doesNotMatch(a.replace("r.grund=='zu_frueh'",''),/\.grund\b/,'persönliche Gründe werden nicht gezeigt oder gesprochen');
  assert.match(a,/if\(a=='regel'\)\{say\(\(Object\.values\(REGELN\)\.find\(r=>r\.id==k\)\|\|REGELN\._\)\.text\);/,'Regel mit fester Stimme');
  assert.match(sw,/'diagnose\.js'/,'saetze.js und app.js laden diagnose.js, auch offline')});
+
+// TE.4 Prüfung und TE.7: Ablauf vom eigenen Fehler bis zum Prüfungsergebnis mit dem echten pruef.json; Laden erst bei Bedarf.
+const {ziehe,werte,mitPruefung,paar,R:TR}=await import('../transfer.js');const {stand:kStand}=await import('../kompetenz.js');
+const zufall=n=>()=>(n=(n*16807)%2147483647)/2147483647;
+const PRUEF=JSON.parse(datei('pruef.json')),KONTRAST=JSON.parse(datei('kontrast.json'));
+test('TE.4: vom Fehler über die Kur bis zum Prüfungsergebnis, Abbruch nach dem Ziehen verbraucht die Paare',()=>{const d=reihe5(40);
+ const k=kurPlan(null,20,{daten:d,pool:d.fehler,jetzt:T5});assert.equal(k.modell.kuren.sicherheit.status,'training');
+ const z=ziehe(k.modell,'sicherheit',PRUEF.paare,{jetzt:T5+DAY,rng:zufall(7)});assert.ok(z.ok);
+ assert.equal(z.paare.filter(p=>p.urteil=='sicher').length,TR.PRUEF_JE_KLASSE);assert.equal(z.paare.filter(p=>p.urteil=='fehler').length,TR.PRUEF_JE_KLASSE);
+ assert.equal(z.modell.gezogen.length,24);assert.equal(z.modell.ziehung.sicherheit,T5+DAY,'gespeichert schon beim Ziehen: Abbruch zählt');
+ assert.equal(ziehe(z.modell,'sicherheit',PRUEF.paare,{jetzt:T5+2*DAY}).grund,'zu_frueh','abbrechen und neu ziehen geht nicht');
+ // Antworten wie aus paarFrage: {id, urteil, strafe, ms}; bei „fehler“ der bestrafende Zug als SAN vom Brett (mit #)
+ const A=z.paare.map((p,i)=>({id:p.id,urteil:p.urteil,strafe:p.strafe&&(i%2?p.strafe+'#':p.strafe),ms:4000}));A[0]={...A[0],urteil:A[0].urteil=='sicher'?'fehler':'sicher',strafe:'a3'};
+ const w=werte(z.paare,A,{komp:'sicherheit',jetzt:T5+DAY+6e5});assert.equal(w.richtig,23);assert.equal(w.bestanden,true);assert.equal(w.ms,4000);
+ const m=mitPruefung(z.modell,w);assert.equal(m.pruef.length,1);assert.equal('einzeln' in m.pruef[0],false);
+ const st=kStand(m,{...d,jetzt:T5+DAY+6e5}).komp.sicherheit.pruefung;assert.equal(st.n,1);assert.equal(st.bestanden,1);
+ // falscher Strafzug zählt nicht, immer „sicher“ besteht nicht
+ const s=werte(z.paare,z.paare.map(p=>({id:p.id,urteil:'sicher'})),{komp:'sicherheit'});assert.equal(s.richtig,12);assert.equal(s.bestanden,false);
+ const f=werte(z.paare,z.paare.map(p=>({id:p.id,urteil:p.urteil,strafe:p.urteil=='fehler'?'Kxx':null})),{komp:'sicherheit'});assert.equal(f.klassen.fehler[0],0)});
+test('TE.4: pruef.json und kontrast.json im Paarformat, jede Stellung von kontrast.json mit beiden Zügen',()=>{
+ for(const j of [PRUEF,KONTRAST]){assert.equal(j.v,1);for(const x of j.paare){const p=paar(x);assert.ok(['sicher','fehler'].includes(p.urteil));assert.equal(!!p.strafe,p.urteil=='fehler',p.id);
+  const c=new Chess(p.fen);assert.ok(c.move(p.zug),p.id);if(p.strafe)assert.ok(c.move(p.strafe),p.id)}}
+ const F=new Map;for(const x of KONTRAST.paare.map(paar))(F.get(x.fen)??F.set(x.fen,[]).get(x.fen)).push(x.urteil);
+ for(const [fen,u] of F)assert.deepEqual(u.sort(),['fehler','sicher'],fen)});
+test('TE.4: Prüfung und Kontrast als Ablauf in app.js, feste Sätze, Prüfung ohne Übungsprotokoll',()=>{const a=datei('app.js'),o=new Set(SZ.alle());
+ assert.match(a,/const J=\{\},ladePaare=n=>J\[n\]\?\?=fetch\(n\)/,'erst bei Bedarf laden, einmal je Datei');
+ assert.match(a,/await ladePaare\('pruef\.json'\);alive\(\);if\(!P\)return weg\(\);const r=ziehe\(kmod\(\),komp,P\);/);
+ const pr=a.slice(a.indexOf('async function pruefung('),a.indexOf('const pruefKnoepfe='));
+ assert.match(pr,/return tab\('me'\)\}\n kspeichern\(r\.modell\);say\(satz\('pruef_start'\)\);/,'Modell gleich nach dem Ziehen gespeichert, vor dem ersten Warten');
+ assert.match(pr,/const w=werte\(r\.paare,A,\{komp\}\);kspeichern\(mitPruefung\(kmod\(\),w\)\)/);
+ assert.doesNotMatch(pr,/Ln\.log|bump\(|done\(|urteil_richtig/,'Prüfung: keine Rückmeldung je Paar, kein Übungskanal');
+ assert.match(a,/if\(a=='kur'&&f=='D'\)return kontrast\(k\);/);assert.match(a,/Ln\.log\(LZ,\{k:'a',y:'blick',id:'kx\|'\+p\.id,o:\+ok,[^}]*kp:k/);
+ assert.match(a,/on\('\[data-pk\]',d=>start\('Prüfung',\(\)=>pruefung\(d\.pk\)\)\)/);assert.match(a,/\$\{kpHtml\(\)\}<\/div>\$\{pruefKnoepfe\(\)\}/);
+ for(const k of ['paar_strafe','paar_strafe_falsch','paare_netz','pruef_start','pruef_bestanden','pruef_nicht','pruef_zu_frueh','pruef_vorrat'])for(const t of SZ.SATZ[k])assert.ok(o.has(t),k)});
+// Startgröße: was der erste Start lädt (sw.js F), in Bytes, wie es im Cache liegt, gegen den Stand vor TE (f810524^). Gemessen werden
+// die Dateien, die TE geändert hat, und die drei Module, die TE in F aufgenommen hat. Ändert eine spätere Spur diese Dateien, zieht sie GRUND nach.
+const GRUND={'app.js':127887,'meine.js':4826,'saetze.js':19676,'lernen.js':27781,'partien.js':11513,'index.html':2401,'style.css':27664,'sw.js':2968};
+test('TE.7: Dateiliste ohne pruef.json und kontrast.json, Startgröße wächst um höchstens 60 kB',()=>{const sw=datei('sw.js');
+ const F=eval(sw.match(/F=(\[.*?\]);\n/s)[1]);for(const f of ['pruef.json','kontrast.json','kontrast-wert.json'])assert.ok(!F.includes(f),f);
+ for(const f of ['kompetenz.js','transfer.js','diagnose.js','saetze.js','meine.js'])assert.ok(F.includes(f),f);
+ for(const f of F.filter(f=>!/\/$/.test(f)&&!f.startsWith('audio/')&&f!='plan.bin'))assert.ok(fs.existsSync(new URL(f,root)),'fehlt auf der Platte: '+f);
+ const b=f=>fs.statSync(new URL(f,root)).size;
+ const mehr=Object.entries(GRUND).reduce((s,[f,g])=>s+b(f)-g,0)+['kompetenz.js','transfer.js','diagnose.js'].reduce((s,f)=>s+b(f),0);
+ assert.ok(mehr<=60e3,`Startgröße +${mehr} Byte`)});

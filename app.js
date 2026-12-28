@@ -1,5 +1,5 @@
 import * as Pr from './profil.js';import * as Ln from './lernen.js';import * as Kt from './kette.js';import * as Bm from './baum.js';import * as Fo from './folgen.js';import * as Kp from './kapitel.js';
-import * as Li from './lichess.js';import * as Pa from './partien.js';import * as Pl from './plan.js';import {verdichte,quote,regel,deName,denkName,kompetenzStand,kompetenzHtml,kurPlan,kurVerlauf,kurVerlaufHtml,mitProfil} from './meine.js';import {kompetenzenFehler,ladeModell as kmLade} from './kompetenz.js';import {REGELN} from './transfer.js';import {ART} from './muster.js';import {MATTS,zufall,reicht} from './matt.js';
+import * as Li from './lichess.js';import * as Pa from './partien.js';import * as Pl from './plan.js';import {verdichte,quote,regel,deName,denkName,kompetenzStand,kompetenzHtml,kurPlan,kurVerlauf,kurVerlaufHtml,mitProfil} from './meine.js';import {kompetenzenFehler,ladeModell as kmLade,AKTIV,KOMPETENZEN} from './kompetenz.js';import {REGELN,ziehe,werte,mitPruefung,paar,MIT_PAAREN} from './transfer.js';import {ART} from './muster.js';import {MATTS,zufall,reicht} from './matt.js';
 import {Chess} from './chess.js';import {Board,tick,opt as BO} from './board.js';import {analyse as rechne,warm} from './engine.js';
 import * as V from './voice.js';import {repertoire,endgame,pieces,planKeys,endKeys,critical,tipKey,summary} from './coach.js';import {satz,URSACHE_FRAGE} from './saetze.js';import {SELBST,selbst as selbstAuskunft} from './diagnose.js';import {ENDSPIELE} from './endspiele.js';
 import {LESSONS,PATH,REP} from './lessons.js';import * as Vr from './varianten.js';import {de,gain,principle,line as pvLine,mv,THEME,NAME} from './explain.js';
@@ -137,8 +137,7 @@ const faelligeFehler=()=>{const h=Ln.tag();return Object.entries(LZ.karten).filt
 function addMistake(fen,san,art){if(LZ){const k=Ln.fehlerHinzu(LZ,fen,san,{art});save();return k}}
 // Fehlerkarte außerhalb einer Einheit üben und verbuchen
 async function uebe(x){const r=await mistake(x);alive();Ln.antwort(LZ,x,r);save();await ursacheFragen(x);return r}
-// Frage zur Ursache (TE.4): nur bei Fehlern aus eigenen Partien im Browser, einmal je Fehler, solange keine Selbstauskunft gespeichert ist.
-// „Weiß nicht“ speichert nichts; in dieser Sitzung wird trotzdem nicht noch einmal gefragt.
+// Frage zur Ursache (TE.4): eigene Fehler im Browser, einmal je Fehler; „weiß nicht“ speichert nichts.
 const GEFRAGT=new Set;
 async function ursacheFragen(x){const e=X.F.find(y=>y.fen==x.fen&&y.art!='gut');if(!e||e.us||GEFRAGT.has(e.fen)||!('indexedDB'in window))return;GEFRAGT.add(e.fen);
  ask(URSACHE_FRAGE);const id=await choose(SELBST.map(s=>[s.text,s.id]));alive();ask('');if(id==null)return;
@@ -324,15 +323,14 @@ function muster(){const p=X.p;if(!p||p.n<5)return'';const z=[],proz=(a,b)=>Math.
  if(p.verspielt[1]>=3&&p.verspielt[0])z.push(`<button class="les" data-ue="verwerten"><span class="tx"><b>Gewinn verspielt</b><small>${p.verspielt[0]} von ${p.verspielt[1]} klar besseren Stellungen nicht gewonnen</small></span></button>`);
  const h=[];if(p.hastig[1]>=10)h.push(`${proz(...p.hastig)} deiner Fehler passieren in höchstens 5 Sekunden, obwohl du noch über eine Minute hast.`);if(p.zeit[1]>=5&&p.zeit[0]/p.zeit[1]>.15)h.push(`${proz(...p.zeit)} deiner Niederlagen verlierst du auf Zeit.`);const o=p.oeff[0];if(o&&o.p/o.n<.45)h.push(`Schwächste Eröffnung: ${deName(o.k)}, ${proz(o.p,o.n)} der Punkte aus ${o.n} Partien.`);
  return`<h3 class="sec">Woran es bei dir hakt</h3><p class="soft" style="margin:-6px 16px 8px;font-size:13px">Aus den letzten ${p.n} Partien ohne Bullet${Pr.bisMs()?', die nach deinem PC-Profil entstanden sind':''}.</p><div class="list">${z.join('')}</div>${h.length?`<p class="soft" style="margin:8px 16px 0">${esc(h.join(' '))}</p>`:''}`}
-// Kompetenzprofil (TE.3): Übung aus den ersten Begegnungen, Partie aus allen ausgewerteten Partien im Browser. Die Partiedaten sind teuer
-// (bis 5500 Partien samt Zügen) und gelten 20 s; der Stand selbst wird bei jedem Zeichnen neu berechnet. Darunter der Kurverlauf (TE.6).
+// Kompetenzprofil (TE.3) und Kurverlauf (TE.6); die teuren Partiedaten gelten 20 s.
 let KPD={t:0,d:null,p:null};const kmod=()=>{try{return JSON.parse(localStorage.getItem('sc-kompetenz'))}catch{return null}};
-// Profil vom PC hat Vorrang (TE.6): je Partie dessen Zählung, jüngere Browser-Partien kommen dazu. Ohne Browser-Daten wartet die Anzeige trotzdem auf sie.
+// Profil vom PC hat Vorrang (TE.6).
 const kpd=()=>KPD.d&&mitProfil(KPD.d,Pr.profil());
 const kpHtml=(d=kpd())=>d?kompetenzHtml(kompetenzStand({antworten:LZ?Ln.ersteAntworten(LZ):[],...d,modell:kmod()}),{nachProfil:!!Pr.bisMs()})+kurVerlaufHtml(kurVerlauf(kmod(),d,{minuten:(von,bis)=>LZ?Ln.minutenJeKompetenz(LZ,{von,bis}):{}})):'<p class="soft" style="margin:0">Wird berechnet …</p>';
 function ladeKp(){if(KPD.p||(KPD.d&&Date.now()-KPD.t<2e4))return;KPD.p=('indexedDB'in window?Pa.zaehlDaten():Promise.resolve({})).catch(()=>({})).then(d=>{KPD={t:Date.now(),d,p:null};const e=$('#kp');if(e)e.innerHTML=kpHtml();
  if(cur=='home'&&$('#stage').hidden&&LZ&&!offen()){const v=KUR;PC=null;plan();if(KUR!=v)tab('home',0,$('main').scrollTop)}})}
-// Kur im Tagesplan (TE.5): sc-kompetenz nur hier und beim Import schreiben. Daten wie auf „Fortschritt“; ohne sie nur laufende Kuren.
+// Kur im Tagesplan (TE.5): sc-kompetenz nur hier und beim Import schreiben.
 let KUR='';const kspeichern=m=>{try{localStorage.setItem('sc-kompetenz',JSON.stringify(m))}catch{}};
 function kurSchritte(mins){if(!LZ)return[];const d=kpd(),r=kurPlan(kmod(),mins,{daten:d&&{antworten:Ln.ersteAntworten(LZ),...d},pool:X.F});if(r.geaendert)kspeichern(r.modell);KUR=r.schritte.map(s=>s.id).join();return r.schritte}
 // Ein Ort für alle eigenen Partien auf „Fortschritt“: Lichess (Handy-Weg), Woche, Fehlerarten. Das PC-Profil steht direkt darunter (Pr.abschnitt) und hat Vorrang.
@@ -368,8 +366,8 @@ const PN={matt:'Mattprüfung',stellungen:'Schlüsselstellung',heim:'Gewinn verwe
 // Aktive Schritte als Einträge der Einheit. Fehler und Antworten nur, wenn genug eigene Fehler da sind; Gewinn verwerten nur bei verspielten Partien.
 function planSchritte(mins){if(!PL||!PS())return[];const eigen=X.F.length>=10||faelligeFehler().length>=5,V=verspielt().length;
  return aktiv().map(i=>PL.s[i]).filter(s=>TUN[s.x[0]]&&s.x[0]!='coach'&&(s.x[0]!='verwerten'||V)&&(eigen||!['fehler','antwort'].includes(s.x[0]))).slice(0,mins<10?1:mins<20?2:3).map(s=>({id:'p|'+s.t,t:PN[s.x[0]]||s.t,x:s.x,sek:SEK[s.x[0]]||120}))}
-// Kurschritte (TE.5): x = ['kur', Kompetenz, Form], Formen wie transfer.js FORMEN; die Fehler der Kompetenz nach kompetenzenFehler.
-async function tue([a,k,f]){const kp=a=='kur'?x=>kompetenzenFehler(x).includes(k):null;if(a=='kur'&&f=='C')return judge();
+// Kurschritte (TE.5): x = ['kur', Kompetenz, Form].
+async function tue([a,k,f]){const kp=a=='kur'?x=>kompetenzenFehler(x).includes(k):null;if(a=='kur'&&f=='C')return judge();if(a=='kur'&&f=='D')return kontrast(k);
  if(a=='regel'){say((Object.values(REGELN).find(r=>r.id==k)||REGELN._).text);await choose([['Weiter',1,1]]);return alive()}
  if(a=='kur'&&f=='E'){const l=X.F.filter(kp),z=S.ez??=[],x=l.find(x=>!z.includes(x.fen))||rnd(l);if(!x)return leer();S.ez=[...z.filter(q=>q!=x.fen),x.fen].slice(-400);return game({side:x.fen.split(' ')[1],fen:x.fen})}
  if(a=='fehler'||a=='kur'&&f=='A'){const[x]=vorrat(kp||k,1);return x?uebe(x):leer()}if(a=='antwort'||a=='kur'&&f=='B'){const l=X.F.filter(kp||(x=>['drohung','einsteller','aufgemacht','matt'].includes(x.art))),z=S.az??=[],x=l.find(x=>!z.includes(x.fen))||rnd(l)||(kp?null:faelligeFehler()[0]);if(!x)return leer();S.az=[...z.filter(f=>f!=x.fen),x.fen].slice(-400);return punish(x)}
@@ -377,6 +375,23 @@ async function tue([a,k,f]){const kp=a=='kur'?x=>kompetenzenFehler(x).includes(k
  if(a=='heim'){const l=PL?.st?.[k]||[],z=S.vz||[],x=l.find(x=>!z.includes(x.id))||l.slice().sort((a,b)=>z.indexOf(a.id)-z.indexOf(b.id))[0];if(!x)return leer();await verwerten({...x,vf:x.fen});const h=S.hm??={};h[x.id]=(h[x.id]||0)+1;return save()}if(a=='urteil')return judge();if(a=='verwerten'){const[x]=verspielt();return x?verwerten(x):leer()}
  if(a=='matt'){const l=k.split(',').map(id=>MATTS.find(m=>m.id==id)).filter(Boolean);return matt(l.find(m=>!sitzt(m.id))||l.sort((a,b)=>mtS(a.id).n-mtS(b.id).n)[0])}
  if(a=='endspiel'){const E=ENDSPIELE.find(e=>e.id==k)||rnd(ENDSPIELE),r=await ending(E);alive();Ln.antwort(LZ,K.karten.get('e|'+E.id),r);save();return r}if(a=='lektion')return lesson(LESSONS.find(l=>l.id==k)||nextLesson());if(a=='coach'){const x=LESSONS.find(l=>l.id==k);return play({side:x?.side||(/^[wb]$/.test(k)?k:rnd(['w','b'])),fen:x?endFen(x):undefined})}}
+// Ja-Nein-Paare (pruef.json, kontrast.json), erst bei Bedarf geladen, nicht in sw.js
+const J={},ladePaare=n=>J[n]??=fetch(n).then(r=>r.json()).then(j=>j.paare.map(paar)).catch(()=>{delete J[n];return null});
+async function paarFrage(p){const c=new Chess(p.fen),side=c.turn();B.set(p.fen,{side});await pause(600);const m=c.move(p.zug);B.set(c.fen(),{last:m});tick();ask(satz('uebung_urteil'));const t0=performance.now(),v=await choose([['Sicher','sicher'],['Fehler','fehler']]);alive();let s=null;
+ if(v=='fehler'){ask(satz('paar_strafe'));s=(await input(c.turn())).m.san;alive()}ask('');return{id:p.id,urteil:v,strafe:s,ms:Math.round(performance.now()-t0)}}
+// Form D: eine Stellung mit sicherem und fehlerhaftem Zug, Rückmeldung sofort
+async function kontrast(k){const P=await ladePaare('kontrast.json');alive();if(!P)return weg();const z=S.kx??=[],l=P.filter(p=>p.urteil=='sicher'),f=l.filter(p=>!z.includes(p.id)),x=rnd(f.length?f:l),neu=f.includes(x);S.kx=[...z.filter(q=>q!=x.id),x.id].slice(-600);
+ for(const p of P.filter(p=>p.fen==x.fen).sort(()=>Math.random()-.5)){$('#talk').replaceChildren();const a=await paarFrage(p),ok=werte([p],[a]).richtig==1;LZ&&Ln.log(LZ,{k:'a',y:'blick',id:'kx|'+p.id,o:+ok,s:Math.round(a.ms/100)/10,kp:k,...(neu?{e:1}:{})});save();
+  say(satz(ok?'urteil_richtig':p.urteil=='sicher'?'urteil_falsch_sicher':a.urteil=='fehler'?'paar_strafe_falsch':'urteil_falsch_fehler'),ok?'good':'trap');if(p.urteil=='fehler'){const c=new Chess(p.fen),m=c.move(p.zug);B.set(c.fen(),{last:m});await show([c.move(p.strafe)])}await choose([['Weiter',1,1]]);alive()}}
+async function weg(){say(satz('paare_netz'));await choose([['Zurück',1,1]]);alive();tab(cur);await new Promise(()=>{})}
+// Prüfung: nach dem Ziehen sofort speichern (Abbruch verbraucht die Paare), gewertet erst am Ende
+async function pruefung(komp){const P=await ladePaare('pruef.json');alive();if(!P)return weg();const r=ziehe(kmod(),komp,P);
+ if(!r.ok){say(satz(r.grund=='zu_frueh'?'pruef_zu_frueh':'pruef_vorrat'));if(r.ab)say(`Wieder ab ${new Date(r.ab).toLocaleDateString('de',{weekday:'long',day:'numeric',month:'long'})}.`,'stat',null);await choose([['Zurück',1,1]]);alive();return tab('me')}
+ kspeichern(r.modell);say(satz('pruef_start'));await choose([['Los',1,1]]);alive();const A=[];
+ for(const [i,p] of r.paare.entries()){$('#talk').replaceChildren();say(`${i+1} von ${r.paare.length}`,'stat',null);A.push(await paarFrage(p))}
+ const w=werte(r.paare,A,{komp});kspeichern(mitPruefung(kmod(),w));$('#talk').replaceChildren();say(satz(w.bestanden?'pruef_bestanden':'pruef_nicht'),w.bestanden?'good':'trap');
+ say(`${w.richtig} von ${w.n} richtig: sichere Züge ${w.klassen.sicher[0]} von ${w.klassen.sicher[1]}, Fehler mit Widerlegung ${w.klassen.fehler[0]} von ${w.klassen.fehler[1]}.`,'stat',null);await choose([['Fertig',1,1]]);alive();tab('me')}
+const pruefKnoepfe=()=>{const m=kmLade(kmod()),l=MIT_PAAREN.filter(k=>AKTIV.includes(m.kuren[k]?.status));return l.length?`<div class="list" style="margin-top:12px">${l.map(k=>`<button class="les" data-pk="${k}"><span class="tx"><b>Prüfung: ${KOMPETENZEN.find(x=>x.id==k).name}</b><small>24 neue Stellungen, das Ergebnis erst am Ende. Einmal in sieben Tagen.</small></span></button>`).join('')}</div>`:''};
 const endFen=L=>{const c=new Chess();for(const x of L.line)c.move(typeof x=='string'?x:Array.isArray(x)?x[0]:x.m);if(c.turn()==L.side)return c.fen();c.undo();return c.turn()==L.side?c.fen():undefined};
 async function leer(){say('Dafür sind noch nicht genug deiner Partien ausgewertet. Lass die App ein paar Minuten offen.');await choose([['Zurück',1,1]]);alive();tab(cur);await new Promise(()=>{})}
 const ueb=(x,titel)=>start(titel||'Mein Training',async()=>{await lernen();alive();for(;;){$('#talk').replaceChildren();ask('');line('');await tue(x);alive();pruefPlan();if(x[0]=='coach')return;const k=await choose([['Weiter',1,1],['Fertig','x']]);alive();if(k=='x')return tab(cur)}});
@@ -584,7 +599,7 @@ ${S.hist.length?'':`<h3 class="sec">Wie gut löst du Taktikaufgaben?</h3><div cl
  me(){const t=Object.entries(S.th).filter(([,v])=>v[1]>=3).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).slice(0,10);return`<div class="pg"><h2 class="lt">Fortschritt</h2><div class="card"><div class="big" style="margin-top:0"><span><b>${S.r}</b>Taktikzahl</span><span><b>${S.hist.length}</b>Aufgaben</span><span><b>${fehlerStand()}</b>Fehler verlernt</span></div></div><h3 class="sec">Verlauf</h3><div class="card"><svg id="gr" viewBox="0 0 600 150" role="img" aria-labelledby="gt gd">${graph()}</svg></div><p class="soft" style="margin:8px 16px 0;font-size:13px">Die Taktikzahl misst nur Aufgaben. Deine Partiewertung liegt meist deutlich darunter.</p><h3 class="sec">Trefferquote nach Motiv</h3><div class="card" style="padding-top:8px;padding-bottom:8px">${t.length?t.map(([k,v])=>`<div class="meter"><span>${THEME[k][0]}</span><i style="--v:${v[0]/v[1]*100}%"></i><span>${pct(v[0]/v[1])}</span></div>`).join(''):'<p class="soft" style="margin:8px 0">Erscheint nach den ersten Aufgaben.</p>'}</div>
  ${kofferBericht()}${baumBericht()}
  ${lernBericht()}
- <h3 class="sec">Kompetenzen</h3><div class="card" id="kp">${kpHtml()}</div>
+ <h3 class="sec">Kompetenzen</h3><div class="card" id="kp">${kpHtml()}</div>${pruefKnoepfe()}
  <h3 class="sec">Meine Partien</h3><div id="mp">${meinInhalt()}</div>
  ${Pr.abschnitt(Pr.profil(),extraDenk())}
  ${planListe()}
@@ -596,7 +611,7 @@ function streak(){let n=0,d=new Date();if(!kept(today()))d.setDate(d.getDate()-1
 function graph(){const h=S.hist.map(x=>x[1]);if(h.length<2)return'<text x="0" y="80" fill="currentColor" font-size="16">Der Verlauf beginnt mit deinen ersten Aufgaben.</text>';const a=Math.min(...h)-20,b=Math.max(...h)+20,y=v=>140-(v-a)/(b-a)*125;return`<polyline fill="none" stroke="#ff6a4d" stroke-width="4" points="${h.map((v,i)=>`${i/(h.length-1)*560},${y(v).toFixed(1)}`).join(' ')}"/><text x="0" y="14" fill="currentColor" font-size="14">${b}</text><text x="0" y="150" fill="currentColor" font-size="14">${a}</text>`}
 function knoepfe(){const on=(q,f)=>document.querySelectorAll('#page '+q).forEach(b=>b.onclick=()=>f(b.dataset)),neu=()=>{const y=$('main').scrollTop;tab(cur,0);$('main').scrollTop=y};
  on('[data-ue]',d=>ueb([d.ue,d.k||''],d.k?ART[d.k][0]:undefined));on('[data-w]',d=>{const s=PL.s[d.w];PS().b[s.t]??={at:Date.now(),n:S.px?.[kn(s.x)]||0};save();ueb(s.x,PN[s.x[0]])});on('[data-sw]',()=>start('Auswertung',schnell));on('[data-mt]',d=>ueb(['matt',d.mt],'Mattprüfung'));on('[data-n]',d=>{S.pn=+d.n;save();neu()});
- on('[data-ok]',d=>{PS().done[PL.s[d.ok].t]=today();aktiv();save();neu()});on('[data-auf]',d=>{delete PS().done[PL.s[d.auf].t];save();neu()});on('#ber',bericht);on('#mine',()=>abgleich());on('#fue',()=>start('Eigene Fehler',eigene))}
+ on('[data-ok]',d=>{PS().done[PL.s[d.ok].t]=today();aktiv();save();neu()});on('[data-auf]',d=>{delete PS().done[PL.s[d.auf].t];save();neu()});on('#ber',bericht);on('#mine',()=>abgleich());on('#fue',()=>start('Eigene Fehler',eigene));on('[data-pk]',d=>start('Prüfung',()=>pruefung(d.pk)))}
 // Auswertung als Datei, damit Trainer oder Assistent damit weiterarbeiten können
 async function bericht(){const e=$('#ber');e.textContent='Datei wird erstellt …';const g=await Pa.alle();const b=new Blob([JSON.stringify({stand:today(),profil:X.p,fehler:X.F.filter(x=>x.art!='gut').slice(0,2000),partien:g,pcProfil:Pr.profil()?.stand||null,plan:S.pl||null,geuebt:S.px||null})],{type:'application/json'});const f=new File([b],`schachcoach-auswertung-${today()}.json`,{type:b.type}),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();e.textContent='Auswertung als Datei speichern';bump('export');pruefPlan();save();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
 let cur='home',skip=0;addEventListener('popstate',()=>{if(skip){skip=0;return}if(!$('#stage').hidden)tab(cur)});

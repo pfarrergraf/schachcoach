@@ -87,8 +87,7 @@ export const speichern=(stand,st=globalThis.localStorage)=>{stand.g=stand.g.slic
  const keep=tag()-120;for(const d in stand.tg)if(+d<keep)delete stand.tg[d];try{st.setItem(KEY,JSON.stringify(stand))}catch{}};
 
 // ---------- Ereignisprotokoll und Messgrößen
-// k: 'a' Antwort {id Karte, y typ, o 0/1, s Sekunden, h 1 = mit Tipp, f Fehlversuche, kp Kompetenz, art Fehlerart, e 1 = erste Begegnung}, 'l' Lektion {l, e, s, kp}, 'b' Blitzrunde, 'p' Partie.
-// Nur 'a' trägt `id`: kompetenz.js uebung() zählt jeden Eintrag mit `id`. Felder mit 0 entfallen, damit der Stand klein bleibt. Tageswerte bleiben 120 Tage, Rohereignisse die letzten 1200.
+// k: 'a' Antwort (Format docs/kompetenz.md; nur sie trägt `id`), 'l' Lektion, 'b' Blitzrunde, 'p' Partie. Felder mit 0 entfallen.
 export function log(stand,ev){const e={t:Date.now(),...ev};stand.log.push(e);if(stand.log.length>P.logMax*1.25)stand.log=stand.log.slice(-P.logMax);
  if(e.k=='a'){const d=stand.tg[tag(e.t)]??={},q=d[e.y]??=[0,0,0];q[0]++;q[1]+=e.o;q[2]+=e.s||0}return e}
 export function trefferquote(stand,{typ,tage=30,jetzt=Date.now()}={}){let n=0,ok=0,s=0;const von=tag(jetzt)-tage+1;for(const [d,v] of Object.entries(stand.tg))if(+d>=von&&v[typ]){n+=v[typ][0];ok+=v[typ][1];s+=v[typ][2]}return{n,ok,quote:n?ok/n:null,mittelSek:n?s/n:null}}
@@ -100,8 +99,7 @@ export const kompetenzVon=karte=>{try{return kompetenzKarte({typ:karte.typ,theme
 export function minutenJeKompetenz(stand,{von=0,bis=Infinity}={}){const o={};
  for(const e of stand.log){if(!(e.t>=von&&e.t<bis)||!(e.s>0)||e.k!='a'&&e.k!='l')continue;const k=e.kp||(e.k=='a'?kompetenzVon({typ:e.y,art:e.art}):null);if(k)o[k]=(o[k]||0)+e.s/60}
  for(const k in o)o[k]=Math.round(o[k]*10)/10;return o}
-// Erste Begegnungen mit Karten für den Übungskanal (kompetenz.js uebung): das Protokoll ist gekürzt, darum zählt die Markierung `e` statt des frühesten Eintrags.
-// `e` heißt: Übungskarte (taktik, sicher) weder in `g` noch in `karten`, jede andere Karte noch ohne Zeitplan (`n` 0). Lektion, Migration und jede Antwort setzen `n`.
+// Erste Begegnungen für den Übungskanal: das Protokoll ist gekürzt, darum zählt die Markierung `e` (Regel in docs/kompetenz.md).
 export const ersteAntworten=stand=>stand.log.filter(e=>e.k=='a'&&e.id&&e.e);
 export const tempoZahl=stand=>({zahl:stand.tempo.z,limit:stand.tempo.limit,medianSek:stand.tempo.runden.at(-1)?.med??null,runden:stand.tempo.runden.length});
 export const zeitBisZug20=(stand,{letzte=10}={})=>{const a=stand.pt.slice(-letzte).map(p=>p.z20).filter(x=>x!=null);return{n:a.length,sek:med(a)}};
