@@ -592,7 +592,7 @@ darauf angepasst; `app.js` blieb unverändert.
 - Tests „be-q1 …“ in `tests/profil.test.mjs` (3), BE.29/BE.31-Tests auf `save(alt)` umgestellt. Gate grün (668 Tests,
   check.mjs in Ordnung). Im Browser nicht geprüft.
 
-## BE.28 Profil vom PC kommt von selbst aufs Gerät (f7f30e3)
+## BE.28 Profil vom PC kommt von selbst aufs Gerät (f7f30e3, aa178a1)
 
 - `tools/profil-bin.mjs <profil.json> <schlüsseldatei> [zielordner]`: prüft das Profil (`pruefen`), gzip, dann AES-GCM mit
   12 Byte IV vorn, Schlüssel 22 Zeichen base64url (wie `tools/plan.mjs`). Schreibt erst `profil.bin`, dann `profil.ver`
@@ -620,9 +620,11 @@ darauf angepasst; `app.js` blieb unverändert.
   falscher Schlüssel, Netz weg beim Link, Prüfsumme passt nicht, Werkzeug ohne Schlüsseldatei, async `save` in `binden`.
 - Für den Integrator: echte Datei bauen mit `node tools/profil-bin.mjs <profil.json> <schlüsseldatei außerhalb des Repos>`,
   `profil.bin` und `profil.ver` committen, Link `<App-Adresse>#profil=<Inhalt der Schlüsseldatei>` einmal am Handy öffnen.
-  „Entfernen“ in Fortschritt löscht nur das Profil, nicht den Schlüssel: eine neue Fassung kommt danach wieder von selbst.
+  „Entfernen“ in Fortschritt löscht nur das Profil, nicht den Schlüssel: dieselbe Fassung kommt danach nicht von selbst
+  zurück, eine neue schon. Der Link übernimmt immer (auch eine schon gesehene Fassung) und bestätigt mit der Zeile; nur ein
+  älteres Profil übernimmt er nicht und sagt das („Das Profil vom PC ist älter als das auf diesem Gerät. Das vorhandene bleibt.“).
 
 ## Nächster Schritt
 
-BE.28 bereit (f7f30e3). Weiter: BE.27 (`messung` im Profil verdichten, gepackt unter 250 kB; `mitProfil` liest altes
+BE.28 bereit (f7f30e3, aa178a1). Weiter: BE.27 (`messung` im Profil verdichten, gepackt unter 250 kB; `mitProfil` liest altes
 und neues Format).
