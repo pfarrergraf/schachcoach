@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wl`
 
 ## Fortschritt
 
-WL.1 und WL.2 fertig (2 von 5). Gate grün: `node --test tests/*.test.mjs` 527 von 527, `node tools/check.mjs` in
+WL.1 bis WL.3 fertig (3 von 5). Gate grün: `node --test tests/*.test.mjs` 533 von 533, `node tools/check.mjs` in
 Ordnung (3 Hinweise, schon auf `main`).
 
 ## WL.1: `widerlegung.js`
@@ -61,22 +61,37 @@ Ordnung (3 Hinweise, schon auf `main`).
 
 ### Befunde aus den echten Stellungen (für WL.4/WL.5 bzw. vor BE.9)
 
-- 21 von 40 Folgen enden mit „Auf dem Brett ist noch kein Material gewonnen.“ (meist `max`): Ein Fehler von ≥ 150 cp
+- 23 von 40 Folgen enden mit „Auf dem Brett ist noch kein Material gewonnen.“ (neu gezählt in WL.3 über `ergebnis.art`) (alle mit `ende: 'max'`): Ein Fehler von ≥ 150 cp
   zeigt sich oft nicht in sieben Halbzügen als Material. Es fehlt ein Schlusssatz aus der Bewertung (z. B. Urteil aus WL.5).
 - Dauerschach wird nicht erkannt (vaIVJ, Kf2: Nh1+ Ke2 Ng3+ Kf2 …): Die Folge wiederholt sich bis `max`.
 - Schnitt mitten im Abtausch: 5mwxu endet mit Qxf3 (schlägt die Dame), der Rückschlag fällt hinter `FOLGE_MAX`;
   „Schwarz gewinnt die Dame“ ist dann zu viel. Bei `ende:'max'` sollte das Ergebnis den nächsten Rückschlag abwarten.
 - „Ebenso gut“ wird lang (bis sieben Züge, RCtpR), wenn der Gewinn klein ist; eine Obergrenze fehlt.
 
+## WL.3: `docs/widerlegung.md`
+
+- Aufruf und Ergebnisformat, Rechenfunktion `rechne(fen,{alle})`, Bausteine (alle `ARTEN` mit Regel und Satz),
+  Erzwungen-Regeln in der Reihenfolge des Codes (einziger, **verlustMatt vor verlust**, drohung, beste; der Kommentar in
+  `widerlegung.js` nennt verlust zuerst, geprüft wird verlustMatt zuerst), Ergebnis, Konstanten `K` mit Wert und
+  Begründung, `FEST` wörtlich, Aufruf für BE.9, Datenlage WL.2, Befunde.
+- Aufruf für BE.9 jetzt mit `multi: alle ? new Chess(fen).moves().length : 4` statt `99` (sonst fehlen bei mehr als
+  99 legalen Zügen Zeilen und alles wird „beste Verteidigung“).
+- `tests/widerlegung-doku.test.mjs` (6 Tests): K-Tabelle = `K` (Name, Wert, Begründung), FEST-Liste = `FEST` wörtlich
+  und in Reihenfolge, Bausteine-Tabelle = `ARTEN`, Erzwungen-Reihenfolge (mit Fall verlustMatt vor verlust), Beispiel im
+  Dokument = echte Ausgabe des Pflichtfalls, Datenlage-Tabellen = aus `widerlegung-wert.json` neu gezählt.
+  Gegenprobe: geänderter Wert, geänderter Satz und geänderte Zahl fallen je auf.
+
 ## Nächster Schritt
 
-WL.3 `docs/widerlegung.md`: Bausteine, Konstanten aus `K` mit Begründung, `FEST` wörtlich, Aufruf für BE.9 mit
-`{alle}` (engine.js `analyse` liefert keine Tiefe, `tiefe` ist in der App `null`), Datenlage aus WL.2 und die Befunde
-oben; Test `tests/widerlegung-doku.test.mjs` hält Dokument, `K` und `FEST` gleich. Danach WL.4.
+WL.4 (PLAN.md 15.1): Begründung des richtigen Zugs in `widerlegung.js` mit denselben Bausteinen und derselben `folge`:
+Lage, Zug (immer der gespielte), gleich gut (≤ 50 cp, höchstens vier), Folge, verlockend aber schlechter (≥ 150 cp,
+Schlagzüge und Schachs zuerst, dann früher gespielter Zug, höchstens drei, je mit Widerlegung), Stufe. Tests: Pflichtfall
+`8/ppp3p1/2n3B1/1k6/1P6/2R3K1/P1Prb1PP/5R2 w - - 0 1` (Tf5+, gleich gut Tf7 Tf4 Tf2, kein Bauerngewinn), einziger Zug mit
+Folge, zwei verlockende Schlagzüge. Danach `docs/widerlegung.md` und die 40 Stellungen aus WL.2 ergänzen.
 
 ## Für den Einbau (BE.9)
 
-- Aufruf: `await widerlegung(fen, falsch, (fen,{alle})=>analyse(fen,{ms:1000,multi:alle?99:4}))` oder mit `depth:14`.
+- Aufruf: siehe `docs/widerlegung.md`, Abschnitt „Aufruf für den Einbau (BE.9)“ (`multi` = Zahl der legalen Züge beim Verteidiger).
   `analyse` liefert keine Tiefe je Zeile; `tiefe` ist in der App dann `null`. Wirft `analyse`
   (Zeit um), liefert das Modul die bisherigen Schritte mit `fertig:false` und dem Satz `FEST.offen`.
 - Neue feste Sätze in `FEST` sind noch nicht in `saetze.js` und nicht vertont (gehört zu BE.9 und zur Stimme).
