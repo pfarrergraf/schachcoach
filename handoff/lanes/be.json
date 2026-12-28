@@ -1,6 +1,6 @@
 {
   "lane": "be",
-  "ready": "00b9e8593ef21d10ca0397daf18633a745697a5b",
+  "ready": "f65203a0779c0e27a77d2bcd99a4fd6437d5a63a",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -11,13 +11,16 @@
     "Knöpfe aus BE.19, BE.17 und BE.20 ('Eigene Idee prüfen', 'Widerlegung zeigen', 'Zurück zur Folge', 'Weiterüben: <Titel>'): nur Text, keine Vertonung nötig.",
     "faustregeln.js (Spur fr, FR.5): app.js behandelt eine Absicht aus erkenne() bzw. A.regel mit eindeutig:false als nicht erkannt (Funktion klar, BE.21). Bitte das Feld genau so nennen; fehlt es, gilt die Absicht als eindeutig.",
     "Integrator (offen, ohne Punkt): widerlegt() ohne Urteil (nur noch partieZeig und Zugkarte ohne Urteil bzw. Engine aus) rechnet die ganze Folge vorab und zeigt bei Ergebnis 'nichts' weiter stille Züge. Die Karten 'sicher oder Fehler' sind seit BE.26 nicht mehr betroffen.",
-    "explain.js (Integrator, optional): gain() hat in app.js keinen Aufrufer mehr (nur noch tests/explain.test.mjs); kann bei Gelegenheit samt Test entfallen."
+    "explain.js (Integrator, optional): gain() hat in app.js keinen Aufrufer mehr (nur noch tests/explain.test.mjs); kann bei Gelegenheit samt Test entfallen.",
+    "Runner-Prompt (Integrator): profil.js steht dort noch unter Shared Files; .lanes/config.toml und die Antwort be-be28 haben es herausgenommen. BE.29 hat profil.js geändert.",
+    "BE.29 (Integrator, Hinweis): neue Texte (Statuszeile, 'Profil wird gelesen …', 'Profil übernommen. …', Knöpfe 'Profil vom PC übernehmen'/'Aktualisieren'/'Entfernen'/'Code übernehmen', Speicher-voll-Hinweis) sind nur Anzeige, keine Vertonung nötig. Bitte im Browser am Handy prüfen: Statuszeile oben in Fortschritt, Übernahme einer echten Profildatei, zweite Wahl derselben Datei.",
+    "app.js save() (Befund, alt): S.mist wird auf 400 gekürzt; die Übernahme meldet aber alle neuen Fehlstellungen des Profils (z. B. 4.000) und eine zweite Übernahme derselben Datei wieder 3.600. Ob Fehlstellungen aus dem Profil über 400 hinaus behalten werden sollen, entscheidet der Integrator; bis dahin unverändert."
   ],
   "questions": [],
-  "next": "BE.26 erledigt (5247733, 00b9e85). Offen im Abschnitt BE nur noch BE.27: messung im Profil verdichten (Partien per Index statt Kennung, Fehler je Partie gezählt, nur was meine.js liest), gepacktes Profil < 250 kB, mitProfil liest altes und neues Format; Test mit erfundenen Partien (Baum bleibt, Größe unter der Grenze, Kennzahlen gleich). Dateien tools/meine.py, meine.js; der Integrator hat in 6d08f43 die Größenbremse vorerst ohne messung rechnen lassen. Zuerst lesen, was meine.js aus messung liest.",
+  "next": "BE.29 erledigt (f65203a, ready). Nächster Punkt laut Integrator: BE.28 (Profil vom PC verschlüsselt über #profil=<22 Zeichen>): tools/profil-bin.mjs nach dem Muster tools/plan.mjs (gzip, AES-GCM, IV vorangestellt) schreibt profil.bin und profil.ver; App holt profil.ver höchstens stündlich ohne Cache, bei neuer Fassung profil.bin entschlüsseln und über Pr.speichern + Pr.uebernehmen übernehmen (wie binden() in profil.js), Meldung 'Neue Auswertung vom PC übernommen (Stand …)' oben in #pm bzw. Statuszeile (Pr.kopf). Schlüssel in localStorage sc-profil-key. Nicht in sw.js. Zuerst plan.js und tools/plan.mjs lesen. Danach BE.27 (messung verdichten, gepackt < 250 kB; tools/meine.py, meine.js).",
   "round": {
-    "turns": 60,
-    "minutes": 45,
+    "turns": 45,
+    "minutes": 40,
     "account": "c3"
   }
 }
