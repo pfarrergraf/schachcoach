@@ -22,6 +22,11 @@ py -3 -m http.server 8765 --bind 127.0.0.1   # dann http://127.0.0.1:8765
 - **Partie mit Begleitcoach** (Begleiten, Anstoßen, Still): warnt ohne die Lösung zu verraten, erinnert gestuft an die Eröffnung, meldet Chancen und nennt Pläne; wer kritische Stellen allein löst, bekommt automatisch weniger Hilfe
 - **Partieblick** (Reiter Taktik): echte Züge aus der Statistik beurteilen, sicher oder Fehler?
 - **12 Endspiel-Grundstellungen** (Reiter Taktik) gegen Stockfish
+- **Erklärung nach jedem Zug:** warum der Zug richtig ist, welche gleich gut sind, die nächsten Züge mit Grund, was verlockende andere Züge kostet; drei Urteile („Genau“, „Geht, aber es gab mehr“, „Fehler“); „Eigene Idee prüfen“ für jeden anderen Zug
+- **Blickschule** (Reiter Taktik): vier Fragen nach jedem Gegnerzug, zum Zuschauen, geführt oder frei mit Uhr
+- **Eröffnungsbegleiter** im Sparring (Pilot: Londoner System gegen frühes …c5): was der Gegnerzug bedeutet, die Linie dagegen, Drohung, Pläne
+- **Faustregeln mit Bedingungen:** erkennt den Gedanken hinter einem Zug (zum Beispiel Abtausch mit Mehrbauer) und zeigt, wann die Regel gilt und was hier herauskommt
+- **Kompetenzen, Kur und Prüfung** (Fortschritt): Messung in Übung, Prüfung und eigenen Partien, getrennt ausgewiesen
 - **Eigene Partien:** mit Lichess anmelden (OAuth/PKCE, nur Leserechte, Schlüssel nur auf dem Gerät); alle Partien werden importiert, bei jedem Start kommen neue dazu, die Auswertung läuft im Hintergrund. Oder PGN einfügen; der Coach macht aus den Wendepunkten Übungen
 
 Der Fortschritt liegt nur im Browser des Geräts (unter „Fortschritt“ übertragbar). Oberfläche nach Apple HIG
@@ -49,6 +54,13 @@ Der Fortschritt liegt nur im Browser des Geräts (unter „Fortschritt“ übert
 | `openings.json` | Deutsche Eröffnungsnamen (Lichess chess-openings, CC0) |
 | `puzzles.json` | Taktikaufgaben aus der Lichess-Datenbank (CC0), 900–2500 |
 | `human.json`, `traps.json` | Zugstatistik echter Partien 1200–1499 und daraus Fallen und zu verwertende Vorteile (`type`, `cum`, `punish`, `gain`, `motiv`) |
+| `kompetenz.js`, `diagnose.js`, `transfer.js` | Kompetenzmodell, Ursache eines Fehlers, Kur und Prüfung (`docs/kompetenz.md`) |
+| `widerlegung.js` | Begründung, Urteil, Widerlegung als Folge, Rangliste, Denkimpuls (`docs/widerlegung.md`) |
+| `faustregeln.js` | Katalog der Faustregeln, Abwicklung, Anwendung (`docs/faustregeln.md`) |
+| `blickschule.js`, `blickschule.json` | Blickschule mit geprüften Stellungen (`docs/blickschule.md`) |
+| `begleiter.js`, `begleiter.json` | Eröffnungsbegleiter (`docs/begleiter.md`) |
+| `warum.js`, `warum.json` | Geprüfte Einträge „warum dieser Zug, warum nicht die anderen“ (`docs/warum.md`) |
+| `kontrast.json`, `pruef.json`, `wider-wert.json` | Übungspaare, Prüfaufgaben, Belege der Widerlegungen |
 | `sw.js` | Offline-Betrieb (Netz zuerst, Zwischenspeicher; bei neuen Dateien Version `C` erhöhen und Liste ergänzen) |
 
 ## Werkzeuge (`tools/`)

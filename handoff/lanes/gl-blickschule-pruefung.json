@@ -1,7 +1,7 @@
 {
   "v": 1,
   "datum": "2026-12-28T10:29:43.161Z",
-  "engine": "/home/benjamin_graf/.local/bin/stockfish",
+  "engine": "$HOME/.local/bin/stockfish",
   "tiefe": 20,
   "multi": 3,
   "methode": "Frische Prozesse, ucinewgame je Rechnung, acht Prozesse mit je einem Faden; kein BS-Cache. Alle zwölf Folgen und 16 weitere Aufgaben je Klasse. Drei beste Züge, Freizug und stille Drohung neu gerechnet.",

@@ -1,7 +1,7 @@
 {
   "v": 1,
   "datum": "2026-12-28T10:35:35.095Z",
-  "engine": "/home/benjamin_graf/.local/bin/stockfish",
+  "engine": "$HOME/.local/bin/stockfish",
   "tiefe": 20,
   "multi": 1,
   "methode": "20 nach Kosten verteilte Drohungen einschließlich beider Extreme; frische Stockfish-Prozesse, acht Fäden insgesamt, ucinewgame je Rechnung. Eigene Stellung und Freizug Tiefe 20, angegebener Drohzug separat Tiefe 19 nachgerechnet. Kein Zugriff auf begleiter-wert.json.",

@@ -50,4 +50,4 @@ node tools/check.mjs
 
 Das entspricht `npm test` und `npm run check`. Beide müssen grün sein; die Regeln zu Hinweisen stehen in
 AGENTS.md. Eine Meldung selbst braucht keinen Testlauf. Veröffentlichung und Hochladen einer Korrektur
-brauchen Benjamins ausdrücklichen Auftrag.
+brauchen den ausdrücklichen Auftrag des Eigentümers.

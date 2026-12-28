@@ -82,7 +82,7 @@ mit Tastatur. Notiere im Beitrag, was du geprüft hast und was noch offen ist.
 
 Ein Pull Request beschreibt das Problem, die Änderung und die Prüfungen. Nenne benötigte Einträge in gemeinsamen
 Dateien ausdrücklich. Ein grünes Gate erteilt keine Freigabe zum Veröffentlichen; Push, Veröffentlichung und
-Hochladen erfolgen nur nach Benjamins ausdrücklichem Auftrag.
+Hochladen erfolgen nur nach ausdrücklichem Auftrag des Eigentümers.
 
 Für unbeaufsichtigte Spuren gilt zusätzlich der jeweilige Runner-Auftrag: eine Scheibe pro Runde, nur zugewiesene
 Dateien, keine Tabu-Pfade, keine Live-Aufrufe. Gemeinsame Dateien ändert der Integrator. Die eigene
