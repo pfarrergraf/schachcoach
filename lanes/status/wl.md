@@ -9,8 +9,12 @@ mit Schach oder Schlagzug weiterzieht, und nennt den ganzen Gewinn (Pflichtfall 
 `faustregeln-wert.json` neu eingefroren: pflicht, ft1–ft3 und die elf Vorrang-Fälle (bt3, sr1, sr2, tl3, tl4, br1, br2,
 ro3, ro4, sc1, sc2), denen die Werte der Verlängerung fehlten; 0 Abweichungen, ro3 endet jetzt mit fxg7.
 Gate: `node --test tests/*.test.mjs` 625 von 626, `node tools/check.mjs` in Ordnung. Rot nur
-`tests/faustregeln.test.mjs:164` (Datei von FR), die den alten Fehler festhält (`verlust.n > ergebnis.n`); Bitte an den
+`tests/faustregeln.test.mjs:164` (Datei von FR), die den alten Fehler festhält (`verlust.n > ergebnis.n`); Bitte um `>=` an den
 Integrator unter `waits_on`. Darum `ready: null`.
+Eigene eingefrorene Werte: Fehlt in der Verlängerung ein Wert, gilt der alte Gewinn, darum bleiben sie grün. In
+`widerlegung-wert.json` könnten zwei der 40 Fälle mit echter Engine länger werden (zXsxW: nach Nxe3 Kd2 Txc7; QRyyo: nach
+Kh8 Le6 fxe4), weil dort der nächste Angreiferzug der Zeile schlägt; die Werte dahinter sind nicht eingefroren. Neu
+erzeugen bräuchte die ganze WL.2-Rechnung (puzzle.csv); nicht gemacht. `tests/widerlegung-faelle.mjs`: kein Fall betroffen.
 
 ## WL.1: `widerlegung.js`
 
@@ -222,7 +226,7 @@ Integrator unter `waits_on`. Darum `ready: null`.
 
 ## Nächster Schritt
 
-Warten auf den Integrator: `tests/faustregeln.test.mjs:164` auf Gleichheit ändern (beide n = 6), Kommentar Zeile 162
+Warten auf den Integrator: `tests/faustregeln.test.mjs:164` von `>` auf `>=` ändern (auf main vor WL.9 6 ≥ 1, danach 6 ≥ 6, also ohne Reihenfolge), Kommentar Zeile 162
 anpassen. Danach rebasen, Gate laufen lassen, `ready` = SHA mit WL.9 (28cb8a0 oder Nachfolger), `done: true`.
 Einbau BE.12/BE.19/BE.20 bleibt beim Integrator bzw. Spur be (siehe Beiblatt `wiring`).
 
