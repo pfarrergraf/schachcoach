@@ -1,0 +1,13 @@
+{
+  "lane": "lk",
+  "ready": "c99e315",
+  "ready_base": "a98d265",
+  "done": false,
+  "waits_on": [],
+  "wiring": [
+    "Stimme (nach Freigabe): zwei geänderte Lektionssätze in london-main nachvertonen; alter und neuer Wortlaut in lanes/status/lk.md, Abschnitt „Geänderte Sätze“."
+  ],
+  "questions": [],
+  "next": "LK.2 caro-vorstoss-schwarz in lessons/ergaenzung.js: Runde mit ...Nge7 – Lf8 kommt erst nach Wegzug von Se7 nach b4/d6; Text zu ...c6 – Diagonale c8–h3 zunächst durch d7 versperrt. Alle Sätze der Lektion mit chess.js prüfen (Runden über at/line nachspielen wie nach() in tests/lk.test.mjs), Test in tests/lk.test.mjs ergänzen, tools/warum-notizen.json auf denselben Fehler prüfen (bei Änderung: node tools/warum.mjs --ohne-engine), geänderte Sätze in die Tabelle im Statusbericht. Danach LK.3 evans-main Db3 in lessons/basis.js.",
+  "round": {"turns": 20, "minutes": 15, "account": "c3"}
+}
