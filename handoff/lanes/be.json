@@ -1,21 +1,20 @@
 {
   "lane": "be",
-  "ready": "eb5f3b4f85f482cdaf2fd1b88b43a4fad3d49e0e",
-  "done": false,
-  "waits_on": [
-    "Spur wl: WL.5 auf main (BE.11)"
-  ],
+  "ready": "51fc8bd5053195c7984dbdc99db583d271f1244e",
+  "done": true,
+  "waits_on": [],
   "wiring": [
     "blickschule.js (Integrator): Frage f4 nennt nur Schach oder Schlagen, werte(A,4) erwartet in 623 von 1652 Fehlerzügen eine ruhige Widerlegung; Satz anpassen oder Wertung beschränken (1 Zeile). Die App fragt bis dahin nach der stärksten Antwort.",
     "partien.js (Integrator, optional): ein Getter partie(id) (1 Zeile, IndexedDB get auf Store g) wäre schlanker als Pa.alle(X.F) in bfNaechste (app.js); BE.2 läuft auch ohne.",
     "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen (1 Zeile: for(const g of Object.values(json('begleiter.json')…))add('coach',…)); app.js spricht sie dann, sobald sie zusätzlich in saetze.js BE stehen oder der Aufruf sie freigibt. Bis dahin stumm.",
-    "widerlegung.js (Spur wl, Wunsch): begruendung rechnet alle Widerlegungen der verlockenden Züge, bevor sie zurückkehrt; der erste Absatz nach einem richtigen Zug kommt darum erst nach rund 2 s plus bis zu 8 s je verlockendem Zug (App deckelt bei 15 s). Zweistufig wäre besser: Absatz (Lage, Zug, gleich gut, Folge) zuerst, Widerlegungen erst auf „Mehr“ (z. B. Option {widerlegen:false} und eine Funktion für die Widerlegungen). app.js richtigZeig würde dann nur nach „Mehr“ rechnen."
+    "tools/stimme.mjs und saetze.js (Integrator): Vertonung der festen Sätze aus WL.5 (FEST.urt*, abs*, faust*, besser, unterschied, u*, partie) und aus BE.11 in app.js ('Gesucht ist hier aber ein anderer Zug.', 'Dein Weg:', 'Der beste Weg:'); bis dahin stumm (say(…,null)). „Das reicht nicht.“ in saetze.js hat keinen Aufrufer mehr (1 Zeile, kann raus).",
+    "widerlegung.js (Spur wl, Wunsch): begruendung rechnet alle Widerlegungen der verlockenden Züge vor der Rückkehr (bis 15 s nach einem richtigen Zug); zweistufig (Absatz zuerst, Widerlegungen erst auf „Mehr“) wäre schneller. Gilt ähnlich für urteil: bei „geht“ beide Wege vor dem Absatz (bis 12 Aufrufe)."
   ],
   "questions": [],
-  "next": "Gate-Fix nach WL.4 ist drin (992452b: BE.10-Tests auf Ld3+/Tc5+ und Fixture RICHTIG.d72l2). BE.11 sobald WL.5 auf main abgehakt ist (git show main:TASKS.md | grep 'WL.5'): drei Urteile, Absicht des Zugs anerkennen, deinen und den besten Weg vergleichen, auf der Fehlerkarte am Ende den Partiezug erklären; „Das reicht nicht“ ohne Begründung entfällt (PLAN.md 15.2). Anknüpfen an richtigZeig in app.js: dort schweigt die App heute, wenn der Zug mehr als GLEICH_GUT_CP hinter dem besten liegt. BE.1 bis BE.10 sind fertig.",
+  "next": "BE.1 bis BE.11 erledigt, Abschnitt BE ohne offenen Punkt. Neue Runde nur, wenn der Integrator in TASKS.md einen neuen BE-Punkt anlegt oder in handoff/answers/be.md etwas verlangt. Browserprüfung (Integrator): Wartezeit auf der Fehlerkarte nach einem nicht sicher richtigen Zug (bis 20 s plus bis 12 s Partiezug), und ob „geht“ in der Taktik die Lösung zu früh nennt.",
   "round": {
-    "turns": 14,
-    "minutes": 10,
+    "turns": 40,
+    "minutes": 35,
     "account": "c3"
   }
 }
