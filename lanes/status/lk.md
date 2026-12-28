@@ -20,7 +20,7 @@ Tabelle unten, nach Freigabe durch den Integrator.
 | evans-main | Hauptlinie, Frage zu Db3 | Wie greifen Dame und Läufer gemeinsam f7 an? | Wie stellst du Dame und Läufer hintereinander gegen f7? |
 | evans-main | Hauptlinie, Tipp zu Db3 | Dame und Läufer gemeinsam gegen f7. | Die Dame stellt sich hinter den Läufer c4. |
 | evans-main | Hauptlinie, Text zu Db3 | Doppelter Angriff auf f7. | Eine Batterie: Der Läufer c4 greift f7 an, die Dame steht dahinter. Schlägt der Läufer auf f7, deckt ihn die Dame. |
-| evans-main | zweite Runde (alt 0), Frage zu Db3 | Welche Figur greift zugleich den Läufer b4 und das Feld f7 an? | Welche Figur greift den Läufer b4 an, den keine schwarze Figur deckt? |
+| evans-main | zweite Runde (alt 0), Frage zu Db3 | Welche Figur greift zugleich den Läufer b4 und das Feld f7 an? | Welcher Zug greift den ungedeckten Läufer b4 an und deckt zugleich deinen Läufer c4? |
 | evans-main | zweite Runde (alt 0), Tipp zu Db3 | Die Dame auf die Diagonale zu f7. | Die Dame zieht nach b3. |
 | evans-main | zweite Runde (alt 0), Text zu Db3 | Doppelte Drohung. Er muss tauschen. | Der Läufer b4 hängt. Zieht er zurück, öffnet d6 die Diagonale des Läufers c4 nach f7. Am besten tauscht er. |
 | evans-main | zweite Runde (alt 0), Schluss | Du hast einen Bauern weniger, aber Raum, das Läuferpaar und den Druck auf f7. Merke: … | Du hast einen Bauern weniger, aber Raum und das Läuferpaar. Merke: … |
@@ -40,6 +40,8 @@ frei), „zwei Bauern weniger“ nach Sxc3.
 warum-notizen: Karte …1bB1P3/5N2/P2N1PPP/R1BQK2R w KQkq -|Qb3 sagte „steht zugleich auf der Diagonale nach f7“ →
 „greift den Läufer b4 an, den keine schwarze Figur deckt. Weicht der Läufer aus, öffnet d6 die Diagonale von c4 nach
 f7.“ warum.json neu erzeugt (nur dieser Eintrag). Die Hauptlinien-Karten beschreiben die Batterie schon richtig.
+Die neue Frage hat genau eine Antwort: Auf „greift b4 an“ allein passen auch a3, Tb1, La3 und Da4; nur Db3 deckt mit
+derselben Figur zugleich c4 (im Test über alle legalen Züge geprüft).
 Tests: zwei neue in tests/lk.test.mjs. Gate: 477 Tests grün, check grün.
 
 ## LK.2 – caro-vorstoss-schwarz (28.12.2026)

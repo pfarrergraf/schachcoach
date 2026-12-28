@@ -44,7 +44,7 @@ export const LESSONS = [
   {m:"d5",q:"Dein Bauer e4 ist angegriffen. Wie gewinnst du dabei ein Tempo?",h:"Ein Bauer greift den Springer c6 an.",t:"Der Springer muss weichen. Dein Zentrum gewinnt Raum.",
    w:{e5:["Der Vorstoß sieht stark aus, aber ...d5 trifft deinen Läufer. Danach steht Schwarz gut.","d5 Bd3 Nh5"]}},
   ["Ne7","Der Springer zieht sich zurück."],
-  {m:"Qb3",q:"Welche Figur greift den Läufer b4 an, den keine schwarze Figur deckt?",h:"Die Dame zieht nach b3.",t:"Der Läufer b4 hängt. Zieht er zurück, öffnet d6 die Diagonale des Läufers c4 nach f7. Am besten tauscht er.",ok:{"O-O":"Genauso gut. Die Dame kommt dann einen Zug später.",Bb2:"Auch gut."}},
+  {m:"Qb3",q:"Welcher Zug greift den ungedeckten Läufer b4 an und deckt zugleich deinen Läufer c4?",h:"Die Dame zieht nach b3.",t:"Der Läufer b4 hängt. Zieht er zurück, öffnet d6 die Diagonale des Läufers c4 nach f7. Am besten tauscht er.",ok:{"O-O":"Genauso gut. Die Dame kommt dann einen Zug später.",Bb2:"Auch gut."}},
   ["Bxd2+","Er tauscht."],{m:"Nxd2",t:"Mit dem Springer zurück, der Läufer c1 bleibt für La3 oder Lb2."},"O-O",
   {m:"O-O",q:"Was fehlt dir noch?",h:"Dein König.",t:"König in Sicherheit. Dann Lb2 und Te1, und deine Läufer zielen auf seinen König."}],
   end:"Du hast einen Bauern weniger, aber Raum und das Läuferpaar. Merke: Nach ...Lb4+ den Springer dazwischen, nicht den Läufer."},

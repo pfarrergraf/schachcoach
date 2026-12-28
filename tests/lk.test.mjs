@@ -90,4 +90,10 @@ test('LK.3 evans-main, zweite Runde mit Db3: d5 versperrt die Diagonale, f7 ist 
  const s=new Chess(c.fen());s.move('Ba5');s.move('d6');
  assert.ok(s.attackers('f7','w').includes('c4'));
  assert.match(x.t,/d6/);
+ // Die Frage hat genau eine Antwort: Nur nach Db3 greift dieselbe Figur b4 an und deckt c4.
+ c.undo();const fen=c.fen();
+ const treffer=c.moves({verbose:true}).filter(m=>{const t=new Chess(fen);t.move(m.san);
+  return t.attackers('b4','w').includes(m.to)&&t.attackers('c4','w').includes(m.to);}).map(m=>m.san);
+ assert.deepEqual(treffer,['Qb3']);
+ assert.match(x.q,/deckt zugleich deinen Läufer c4/);
 });
