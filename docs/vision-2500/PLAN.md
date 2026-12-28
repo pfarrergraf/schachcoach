@@ -317,3 +317,119 @@ Codex hat Fassung 1 gegen den Code geprüft, danach folgte eine zweite eigene Pr
 
 Nicht übernommen: die Gemeinschaftsarbeit ganz zurückzustellen. OS läuft auf einem anderen Konto nebenher, hält den
 Piloten nicht auf und liefert mit OS.1 und OS.2 Grundlagen für offene Entscheidungen.
+
+## 13. Blickschule und Eröffnungsbegleiter (Eigentümer 28.12.2026)
+
+Wunsch des Eigentümers: Der Coach zeigt Zug um Zug, wie man eine Stellung prüft, und er begleitet in der Eröffnung.
+Beispiel: „Üblich ist hier …e6, aber der Gegner hat …c5 gespielt. Dafür gibt es diese Linie. Das droht in den nächsten
+Zügen, das hat er vor, das sind die typischen Pläne.“ Beides zieht Teile aus dem Fahrplan vor (Drohungs-Labor, Kapitel
+London) und gehört zum ersten Kreislauf, weil es die Kontrolle vor dem Zug lehrt statt nur abfragt.
+
+**Bestand.** „Zeig mir“-Folgen und das Kapitel `vorstoss` zum Zuschauen; Partie mit Begleitcoach (`coach.js`: Gefahr,
+Chance, einziger Zug, Pläne aus der Stellung, gestufte Erinnerung an den Lektionszug); Repertoire-Baum
+(`repertoire.json`: je Stellung alle Gegnerzüge mit Anteil bei 1200 bis 1499, ein eigener Zug, Notizen, Lücken `lu`
+bei frühem …Db6 im Londoner System); 13 Londoner Lektionen und das Paket `plaene-london`.
+
+**Lücke.** Kein Baustein lehrt die Reihenfolge des Hinsehens. Kein Satz des Coachs deutet den Zug des Gegners
+(„er hat …c5 gespielt, das bedeutet …“) und verbindet ihn mit Linie, Drohung und Plan.
+
+**Fairness.** Begleitung gibt es nur im Spiel gegen den Coach und in der Nachbesprechung beendeter Partien. Die App
+hilft nie während einer laufenden Partie gegen Menschen, auf keiner Plattform. Es gibt dafür kein Fenster, keine
+Einblendung und keine Schnittstelle.
+
+### 13.1 Blickschule
+
+Eine feste Routine nach jedem Zug des Gegners, immer in dieser Reihenfolge:
+
+| Schritt | Frage | Richtige Antwort kommt aus |
+|---|---|---|
+| 1 Verändert | Was hat sein Zug verändert? Was greift die Figur jetzt an, was deckt sie nicht mehr, welche Linie ist offen? | `chess.js` (Angriffe vor und nach dem Zug) |
+| 2 Droht | Was spielt er, wenn ich nichts tue? | Stockfish, vorberechnet: Freizug (Nullzug) und beste Folge |
+| 3 Kann ich | Welche Schachs, Schlagzüge und Drohungen habe ich? | `chess.js` (alle Schachs und Schlagzüge), Stockfish für den besten |
+| 4 Kontrolle | Mein Zug: Was antwortet er darauf mit Schach oder Schlagen? | Stockfish, vorberechnet: Verlust des gewählten Zugs |
+
+Die Reihenfolge ist Trainererfahrung (Stufe T aus Abschnitt 9), kein Studienbefund. Ob sie wirkt, zeigt der
+Partiekanal der Kompetenzen `drohung` und `sicherheit` nach den Regeln aus Abschnitt 5.
+
+Drei Formen:
+
+| Form | Ablauf |
+|---|---|
+| Z Zuschauen | Der Coach geht die vier Schritte an einer Stellung laut durch, mit Pfeilen. Der Lernende tippt nur weiter. |
+| G Geführt | Der Coach stellt die vier Fragen, der Lernende antwortet auf dem Brett: Felder antippen, Zug zeigen oder „nichts droht“. |
+| F Frei | Nur die Stellung nach dem Gegnerzug und eine Uhr. Nach dem Zug zeigt der Coach, welcher Schritt den Fehler gefunden hätte. |
+
+Stufe 1 ist Form G mit allen Fragen, Stufe 2 Form G nur mit Schritt 2 und 4, Stufe 3 Form F mit Uhr (Ziel: höchstens
+15 Sekunden je Stellung).
+
+Jede Stellung gehört zu einer von drei Klassen. Sie sind gleich groß, damit „es droht immer etwas“ nicht zum Ziel führt:
+
+| Klasse | Bedingung (Stockfish, Tiefe 20, benannte Konstanten) |
+|---|---|
+| `drohung` | Der Freizug kostet mindestens 200 cp. Der beste Zug ist mindestens 150 cp besser als der drittbeste. Bei bestem Spiel steht es zwischen −150 und +150. |
+| `chance` | Der Freizug kostet weniger als 80 cp. Der beste Zug ist mindestens 200 cp besser als der zweitbeste und ist Schach, Schlagzug oder Drohung. |
+| `ruhig` | Der Freizug kostet weniger als 80 cp. Die drei besten Züge liegen innerhalb von 50 cp. Es steht zwischen −150 und +150. |
+
+Jede Stellung hat einen bekannten letzten Zug des Gegners, sonst gibt es Schritt 1 nicht. Die Klassen sind nach
+Figurenzahl (drei Bänder) und nach Art des Gegnerzugs (Schlagzug, Schach) auf zehn Punkte ausgeglichen, damit die
+Klasse nicht am Aussehen zu erkennen ist. Quellen: Lichess-Aufgaben außerhalb von `puzzles.json`, `kontrast.json`
+und `pruef.json` (Stellung nach dem ersten Zug und tiefer in der Lösung), der Stellungsbaum `repertoire.json` und
+versionierte Meisterpartien. Getrennt nach Aufgabe, Partie und Stellung wie in Abschnitt 5.
+
+Im Einbau gehen eigene Partiefehler der Art „Drohung übersehen“ durch dieselbe geführte Routine; die Drohung
+rechnet dort Stockfish im Browser wie schon in `critical()`.
+
+### 13.2 Eröffnungsbegleiter
+
+Eine Schicht über `repertoire.json`. Je eigener Stellung im Baum ein Eintrag:
+
+| Feld | Inhalt | Beleg |
+|---|---|---|
+| `ueblich` | Der häufigste Gegnerzug an dieser Stelle und sein Anteil | `repertoire.json` (Anteile aus `human.json`) |
+| `erkennen` | Was der gespielte Zug bedeutet, aus festen Bausteinen: greift an, gibt frei, öffnet, bereitet vor | Test prüft jede genannte Figur, jedes Feld und jeden Angriff auf dem Brett |
+| `zug`, `linie` | Der eigene Zug und die nächsten zwei eigenen Züge gegen die häufigsten Antworten | Baum; jeder Zug höchstens 25 cp schlechter als der beste |
+| `droht` | Die Drohung der nächsten Züge, nur wenn der Freizug mindestens 150 cp kostet | Stockfish, Tiefe 18 oder mehr, Werte in `begleiter-wert.json` |
+| `gegnerplan` | Was der Gegner mit seinem Aufbau vorhat, ein Satz | von Hand, gegengelesen (GL) |
+| `plaene` | Höchstens zwei typische eigene Pläne, mit Verweis auf eine Lektion, wenn es eine gibt | von Hand, gegengelesen (GL) |
+
+Ohne Drohung fehlt das Feld `droht`; der Coach erfindet keine. Texte nennen keine Person und sind neutral gefasst.
+
+Zwei Anwendungen: im Spiel gegen den Coach (Sparring aus `baum.js`: nach jedem Gegnerzug im Baum spricht der Coach
+den Eintrag; Stufe „Anstoßen“ zeigt nur `erkennen` und fragt nach dem Zug) und in der Nachbesprechung eigener
+Partien (die Stelle, an der der Gegner den häufigsten Weg verließ; gespielter Zug gegen den Zug des Repertoires).
+„Du spielst hier meist …“ rechnet die App auf dem Gerät aus den eigenen Partien.
+
+Pilot: Londoner System mit Weiß gegen frühes …c5 (bis Halbzug 8), mit und ohne …Db6, bis Halbzug 16. Das ist die
+bekannte Lücke des Repertoires. Weitere Aufbauten (…Lf5, …g6, …e6 mit …Ld6, …Sc6) und die Systeme mit Schwarz
+folgen erst nach der Abnahme des Piloten.
+
+### 13.3 Arbeitspakete mit Abnahme
+
+| Paket | Inhalt | Abnahme |
+|---|---|---|
+| BS.1 | `blickschule.js`: die vier Schritte einer Aufgabe mit erwarteten Antworten, Wertung einer Antwort | Test an 30 von Hand geprüften Stellungen, darunter Abzugsangriff, Fesselung, en passant, Umwandlung, Rochade |
+| BS.2 | `tools/blickschule.mjs` erzeugt `blickschule.json` und `blickschule-wert.json` | 90 Stellungen, 30 je Klasse, jede Bedingung mit Tiefe 20 belegt; Test prüft Klassen, Ausgleich und Trennung von den anderen Dateien |
+| BS.3 | Zwölf Folgen zum Zuschauen, vier je Klasse, Sätze aus festen Bausteinen | Test prüft jeden Satz gegen das Brett; kein Satz ohne Baustein |
+| BS.4 | Stufen, Bestehen, Zuordnung zu den Kompetenzen aus `kompetenz.js` | Aufstieg ab 80 % bei mindestens acht je Klasse; Simulation: wer immer „Drohung“ oder immer „nichts“ sagt oder rät, steigt nicht auf |
+| BS.5 | `docs/blickschule.md`: Formate, Regeln, Konstanten mit Begründung, Liste der Aufrufe für den Einbau, Liste der festen Sätze | Test hält Dokument und Konstanten gleich |
+| LB.1 | `begleiter.js`: Eintrag zur Stellung, Abzweig vom häufigsten Weg, Nachbesprechung einer Zugfolge | Tests mit Zugumstellungen, Lücken `lu` und Zügen außerhalb des Baums |
+| LB.2 | `tools/begleiter.mjs` und `tools/begleiter-notizen.json` erzeugen `begleiter.json` und `begleiter-wert.json` für den Piloten | Jeder Gegnerzug ab 5 % Anteil hat einen Eintrag; die Einträge decken mindestens 90 % der Partien der Region; Datei unter 150 kB |
+| LB.3 | Prüfung der Einträge | Test: jede `linie` ist spielbar, jede Drohung belegt, jeder Baustein stimmt auf dem Brett, kein Eintrag nennt eine Person |
+| LB.4 | Lücke …Db6: eigener Zug mit Tiefe 20 geprüft | Verlust höchstens 25 cp; Widersprüche zu den Lektionen `london-b2`, `london-c3-db6`, `london-sf6-db6`, `london-c5` stehen im Statusbericht |
+| LB.5 | `docs/begleiter.md`: Format, Anleitung für weitere Aufbauten, Liste der Aufrufe für den Einbau, Liste der festen Sätze | Test hält Dokument und Konstanten gleich |
+| GL.1 | Gegenlesen Blickschule: jede Folge nachspielen, jeden Satz gegen die Stellung halten | Befundliste; jeder Befund behoben oder begründet stehen gelassen; Gate grün |
+| GL.2 | Gegenlesen Begleiter: jeder Eintrag des Piloten, vor allem `gegnerplan` und `plaene` | wie GL.1; dazu Stichprobe von 20 Drohungen mit eigener Rechnung |
+| GL.3 | Sprache: du-Form, ein Gedanke je Satz, verständlich bei 1400, deutsche Notation | Befundliste, behoben |
+| BE.1 | Blickschule in der App: eigene Seite, Schritt in „Heute“ über `empfehlung` | Ablauf aller drei Formen ohne Konsolenfehler; alter Stand lädt verlustfrei |
+| BE.2 | Eigene Fehler der Art „Drohung übersehen“ laufen durch die geführte Routine | Test mit Beispielfehlern |
+| BE.3 | Begleiter im Sparring und in der Partie gegen den Coach, Stufen Begleiten, Anstoßen, Still | Test: nach jedem Gegnerzug im Baum der richtige Eintrag; außerhalb des Baums schweigt er |
+| BE.4 | Nachbesprechung eigener Londoner Partien: Abzweig, gespielter Zug, Zug des Repertoires | Test mit erfundenen Partien |
+| BE.5 | Feste Sätze in `saetze.js`, neue Dateien in `sw.js`, Liste zum Nachvertonen | `tests/voice.test.mjs` grün; kein Nachvertonen ohne Freigabe |
+| BE.6 | Antworten gehen ins Antwortprotokoll und in die Kompetenzen | Test: Blickschule zählt im Übungskanal von `drohung` und `sicherheit` |
+
+### 13.4 Reihenfolge
+
+BS und LB laufen sofort und gleichzeitig; sie legen nur neue Dateien an. GL beginnt, wenn beide auf `main` sind. BE
+beginnt, wenn TE und GL auf `main` sind, und ist dann die einzige Spur an `app.js`, `lernen.js`, `baum.js`,
+`saetze.js`, `index.html`, `style.css` und `sw.js`. Danach prüft der Integrator im Browser, dann folgt die Abnahme
+am Gerät. Erst nach der Abnahme kommen weitere Aufbauten, mehr Stellungen und die Stimme.

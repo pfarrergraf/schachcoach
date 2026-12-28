@@ -79,6 +79,17 @@ merged nach grünem vollem Gate selbst nach `main`. KAI darf nach Absprache mit 
 Spuren anlegen und starten (Benjamin 24.12.2026). Push, Veröffentlichen und Senden bleiben bei Benjamin.
 Commits: einzelne Dateien stagen, nie `git add -A`.
 
+Gegen Leerlauf (Eigentümer 28.12.2026):
+
+- Eine Spur wartet nie auf den Integrator, solange ein anderer Punkt ihres Abschnitts ohne die Antwort geht. Sie
+  schreibt die Frage ins Beiblatt und arbeitet am nächsten Punkt weiter.
+- Befunde außerhalb der eigenen Grenzen, die schon auf `main` bestehen, hindern `ready` nicht. Sie kommen ins Beiblatt
+  unter `wiring`; die Spur setzt `ready`, sobald ihr eigenes Gate grün ist.
+- Scheitert ein Test nur an der Sandbox (zum Beispiel `spawnSync EPERM`), im Status vermerken und `ready` setzen. Der
+  Runner fährt das volle Gate vor dem Merge selbst.
+- Engine für Spuren: `STOCKFISH=$HOME/.local/bin/stockfish` (liegt außerhalb der Tabu-Pfade), höchstens 16 Fäden.
+  Lichess-Aufgaben (CC0): `$HOME/.local/share/schachcoach/puzzle.csv`.
+
 ## Stimme und Begleitcoach
 
 Dateien: `voice.js` (Wiedergabe), `coach.js` (reine Auslöser-Funktionen), `saetze.js` (fester Satzvorrat `SATZ`, `FEST`, `alle()`), `endspiele.js`. In `app.js` erzeugt `say(text,klasse,gesprochen)` Sprechblasen, `ask(...)` = `say(...,'task …')` die feste Aufgabenzeile; der dritte Parameter ist die gesprochene Fassung (`null` = stumm, z. B. Zahlen). Ein Satz aus festen Bausteinen wird aus Clips zusammengesetzt, sonst bleibt er stumm. Neue feste Sätze deshalb in `saetze.js` (`SATZ`/`FEST`) eintragen und Stimme neu erzeugen. Der Ton ist standardmäßig aus (Schalter oben rechts).

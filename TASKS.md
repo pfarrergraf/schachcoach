@@ -242,3 +242,82 @@ alter Export laden verlustfrei. Danach prüft der Integrator im Browser, dann de
 - [ ] TE.5 Heute: Schritte aus `empfehlung` in den Tagesplan
 - [ ] TE.6 Messung: Verlauf je Woche und Bedenkzeitklasse, fester Ausgangswert, Minuten je Kompetenz; Profil vom PC hat Vorrang
 - [ ] TE.7 Neue Dateien in `sw.js`; `pruef.json` erst zur Prüfung laden
+
+## Blickschule und Eröffnungsbegleiter (Eigentümer 28.12.)
+
+Plan: [docs/vision-2500/PLAN.md](docs/vision-2500/PLAN.md), Abschnitt 13. BS und LB laufen gleichzeitig und legen nur
+neue Dateien an. GL startet der Integrator, wenn beide auf `main` sind, BE, wenn TE und GL auf `main` sind. Für alle
+gilt: kein Push, kein Veröffentlichen, keine GPU, kein Nachvertonen, keine persönlichen Daten und keine Namen in
+Dateien des Repositorys, Schwellen als benannte Konstanten. Begleitung nie für laufende Partien gegen Menschen.
+Engine: `STOCKFISH=$HOME/.local/bin/stockfish`, höchstens 16 Fäden. Lichess-Aufgaben (CC0):
+`$HOME/.local/share/schachcoach/puzzle.csv`. Kein Warten auf den Integrator, solange ein anderer Punkt des
+Abschnitts geht (AGENTS.md, „Spuren“).
+
+## BS – Blickschule (reines Modul und geprüfte Stellungen)
+
+**Ziel:** Die Routine aus PLAN.md, Abschnitt 13.1, als reines Modul mit geprüften Stellungen: vier Schritte nach jedem
+Gegnerzug, drei Formen (Zuschauen, Geführt, Frei), drei gleich große Klassen (`drohung`, `chance`, `ruhig`).
+**Grenzen:** nur neue Dateien `blickschule.js`, `blickschule.json`, `blickschule-wert.json`, `tools/blickschule.mjs`,
+`tests/blickschule*.mjs`, `docs/blickschule.md`, dazu `lanes/status/`, `handoff/` und Häkchen hier. Keine andere
+Datei ändern, kein DOM, kein Speicherzugriff im Modul, keine neuen Abhängigkeiten. Sätze nur aus festen Bausteinen,
+die ein Test gegen das Brett prüft; die Bausteine stehen bis zum Einbau im Modul. Lässt sich eine Klasse aus den
+Quellen nicht ausgeglichen füllen: Pilot mit mindestens 20 Stellungen je Klasse liefern und den Befund in den
+Statusbericht schreiben, nicht warten.
+**Fertig heißt:** `npm test` und `npm run check` grün; das Gate rechnet nichts neu, es liest die Wertedatei; Abnahmen
+BS.1 bis BS.5 aus PLAN.md, Abschnitt 13.3; Zufall in Tests nur mit festem Startwert.
+
+- [ ] BS.1 `blickschule.js`: die vier Schritte einer Aufgabe mit erwarteten Antworten und Wertung, Test an 30 von Hand geprüften Stellungen
+- [ ] BS.2 `tools/blickschule.mjs`: `blickschule.json` mit 90 Stellungen, 30 je Klasse, jede mit letztem Gegnerzug, jede Bedingung mit Tiefe 20 belegt, Klassen ausgeglichen, getrennt von `puzzles.json`, `kontrast.json`, `pruef.json`
+- [ ] BS.3 Zwölf Folgen zum Zuschauen, vier je Klasse, mit Pfeilen; jeder Satz aus Bausteinen und gegen das Brett geprüft
+- [ ] BS.4 Stufen 1 bis 3, Regel für das Bestehen, Zuordnung zu den Kompetenzen; Simulation von vier Lernertypen
+- [ ] BS.5 `docs/blickschule.md`: Formate, Regeln, Konstanten mit Begründung, Aufrufe für den Einbau, Liste der festen Sätze
+
+## LB – London-Begleiter (reines Modul und geprüfte Einträge, Pilot)
+
+**Ziel:** Der Eröffnungsbegleiter aus PLAN.md, Abschnitt 13.2, für den Piloten: Londoner System mit Weiß gegen frühes
+…c5 (bis Halbzug 8), mit und ohne …Db6, bis Halbzug 16. Je eigener Stellung ein Eintrag mit `ueblich`, `erkennen`,
+`zug`, `linie`, `droht`, `gegnerplan`, `plaene`.
+**Grenzen:** nur neue Dateien `begleiter.js`, `begleiter.json`, `begleiter-wert.json`, `tools/begleiter.mjs`,
+`tools/begleiter-notizen.json`, `tests/begleiter*.mjs`, `docs/begleiter.md`, dazu `lanes/status/`, `handoff/` und
+Häkchen hier. `repertoire.json`, `baum.js`, `lessons/` und `human.json` nur lesen. Weicht der Baum von einer Lektion
+ab oder ist ein Zug des Baums schlechter als erlaubt: im Statusbericht melden, mit dem besseren Zug im Eintrag
+weiterarbeiten, nicht warten. `gegnerplan` und `plaene` je ein Satz, neutral, ohne Person.
+**Fertig heißt:** `npm test` und `npm run check` grün; das Gate rechnet nichts neu; Abnahmen LB.1 bis LB.5 aus
+PLAN.md, Abschnitt 13.3.
+
+- [ ] LB.1 `begleiter.js`: Eintrag zur Stellung, Abzweig vom häufigsten Weg, Nachbesprechung einer Zugfolge; Tests mit Zugumstellungen und Lücken
+- [ ] LB.2 `tools/begleiter.mjs` und Notizen: `begleiter.json` für den Piloten, jeder Gegnerzug ab 5 % Anteil hat einen Eintrag, mindestens 90 % der Partien der Region gedeckt, unter 150 kB
+- [ ] LB.3 Tests: jede `linie` spielbar, jede Drohung mit Tiefe 18 oder mehr belegt, jeder Baustein stimmt auf dem Brett, keine Person
+- [ ] LB.4 Lücke …Db6: eigener Zug mit Tiefe 20 geprüft, Widersprüche zu den vier Lektionen im Statusbericht
+- [ ] LB.5 `docs/begleiter.md`: Format, Anleitung für weitere Aufbauten, Aufrufe für den Einbau, Liste der festen Sätze
+
+## GL – Gegenlesen von Blickschule und Begleiter (startet nach BS und LB)
+
+**Ziel:** Ein zweites Modell prüft Schach und Sprache, bevor etwas in die App kommt.
+**Grenzen:** die Dateien von BS und LB, dazu `lanes/status/`, `handoff/` und Häkchen hier. Befunde in den Notizen und
+Bausteinen beheben und die Daten mit den Werkzeugen neu erzeugen, nie von Hand in den erzeugten Dateien.
+**Fertig heißt:** `npm test` und `npm run check` grün; Befundliste im Statusbericht, jeder Befund behoben oder
+begründet stehen gelassen.
+
+- [ ] GL.1 Blickschule: jede Folge nachspielen, jeden Satz gegen die Stellung halten, 20 Stellungen je Klasse mit eigener Rechnung nachprüfen
+- [ ] GL.2 Begleiter: jeden Eintrag des Piloten prüfen, vor allem `gegnerplan` und `plaene`; 20 Drohungen mit eigener Rechnung
+- [ ] GL.3 Sprache: du-Form, ein Gedanke je Satz, verständlich bei 1400, deutsche Notation in der Anzeige
+
+## BE – Einbau von Blickschule und Begleiter (startet nach TE und GL)
+
+**Ziel:** Blickschule und Begleiter laufen in der App: eigene Seite und Schritt in „Heute“, eigene Fehler durch die
+geführte Routine, Begleiter im Sparring und in der Partie gegen den Coach, Nachbesprechung eigener Londoner Partien.
+**Grenzen:** `app.js`, `lernen.js`, `baum.js`, `saetze.js`, `index.html`, `style.css`, `sw.js`, `tests/`, `docs/`,
+`lanes/status/`, `handoff/` und Häkchen hier; der Integrator nimmt diese Dateien vor dem Start aus `shared_files`.
+Schmale Aufrufe, kein Umbau bestehender Abläufe, Oberfläche nach Apple HIG mit vorhandenen Bausteinen, Grafiken als
+SVG. `speak` und `norm` nicht ändern. Kein Nachvertonen, kein Push. Nie eine Datei in `sw.js` eintragen, die es auf
+`main` nicht gibt.
+**Fertig heißt:** `npm test` und `npm run check` grün; Abnahmen BE.1 bis BE.6 aus PLAN.md, Abschnitt 13.3; alter Stand
+und alter Export laden verlustfrei. Danach prüft der Integrator im Browser, dann der Eigentümer am Gerät.
+
+- [ ] BE.1 Blickschule als Seite mit den drei Formen; Schritt in „Heute“ über `empfehlung`
+- [ ] BE.2 Eigene Fehler der Art „Drohung übersehen“ laufen durch die geführte Routine
+- [ ] BE.3 Begleiter im Sparring und in der Partie gegen den Coach, Stufen Begleiten, Anstoßen, Still
+- [ ] BE.4 Nachbesprechung eigener Londoner Partien: Abzweig, gespielter Zug, Zug des Repertoires, „Du spielst hier meist …“
+- [ ] BE.5 Feste Sätze in `saetze.js`, neue Dateien in `sw.js`, Liste zum Nachvertonen im Statusbericht
+- [ ] BE.6 Antworten gehen ins Antwortprotokoll und in die Kompetenzen `drohung` und `sicherheit`
