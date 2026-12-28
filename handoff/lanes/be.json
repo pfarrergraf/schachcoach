@@ -1,17 +1,18 @@
 {
   "lane": "be",
-  "ready": "ceed226",
-  "ready_base": "a98d265",
+  "ready": "33c886e",
+  "ready_base": "cc4b62e",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "blickschule.js (Integrator): Frage f4 nennt nur Schach oder Schlagen, werte(A,4) erwartet in 623 von 1652 Fehlerzügen eine ruhige Widerlegung; Satz anpassen oder Wertung beschränken (1 Zeile). Die App fragt bis dahin nach der stärksten Antwort."
+    "blickschule.js (Integrator): Frage f4 nennt nur Schach oder Schlagen, werte(A,4) erwartet in 623 von 1652 Fehlerzügen eine ruhige Widerlegung; Satz anpassen oder Wertung beschränken (1 Zeile). Die App fragt bis dahin nach der stärksten Antwort.",
+    "partien.js (Integrator, optional): ein Getter partie(id) (1 Zeile, IndexedDB get auf Store g) wäre schlanker als Pa.alle(X.F) in bfNaechste (app.js); BE.2 läuft auch ohne."
   ],
   "questions": [],
-  "next": "BE.2: Eigene Fehler der Art drohung (X.F, art=='drohung') durch die geführte Routine schicken. Aus Fehlerstellung (fen vor dem eigenen Fehlzug) und dem letzten Gegnerzug eine Aufgabe bauen; wert (fz, dz, z) mit Stockfish im Browser wie critical() rechnen, dann bsGefuehrt-Ablauf aus app.js (Abschnitt Blickschule) wiederverwenden. Reine Teile in lernen.js, Test mit erfundenen Beispielfehlern in tests/be.test.mjs. Vorher prüfen, ob die Fehlereinträge den letzten Gegnerzug kennen (partien.js Format e).",
+  "next": "BE.3: Begleiter im Sparring und in der Partie gegen den Coach, Stufen Begleiten, Anstoßen, Still. Zuerst docs/begleiter.md (Aufrufe für den Einbau) und begleiter.js lesen, dann in app.js die Stelle nach dem Gegnerzug im Sparring und in der Partie gegen den Coach suchen. Reine Teile (Stufe, was gesagt wird) in lernen.js, Test in tests/be.test.mjs: nach jedem Gegnerzug mit Eintrag der richtige Eintrag, ohne Eintrag Schweigen, Einträge außerhalb des Baums mit x:1.",
   "round": {
-    "turns": 80,
-    "minutes": 95,
+    "turns": 40,
+    "minutes": 45,
     "account": "c3"
   }
 }
