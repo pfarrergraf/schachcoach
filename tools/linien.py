@@ -147,13 +147,18 @@ class SF:
 
     def zug(self, b, san):
         """cp des Zugs san (Sicht des Ziehenden), außerhalb der besten drei mit eigener Suche gleicher Tiefe"""
-        e = self.eintrag(b); u = b.parse_san(san).uci()
-        for x, cp in self.liste(e):
-            if x == u:
-                return cp
-        if u not in e['x']:
-            e['x'][u] = self.motor().suche(b.fen(), e['t'][-1], 1, [u])[0][0][1]
-            self.gerechnet()
+        u = b.parse_san(san).uci()
+        for frisch in (False, True):
+            e = self.eintrag(b)
+            for x, cp in self.liste(e):
+                if x == u:
+                    return cp
+            if u in e['x']:
+                return e['x'][u]
+            if not frisch:
+                self.motor()   # der erste Start lädt den Zwischenstand nach der Sperre neu: Eintrag neu holen
+        e['x'][u] = self.m.suche(b.fen(), e['t'][-1], 1, [u])[0][0][1]
+        self.gerechnet()
         return e['x'][u]
 
     def wahl(self, b, praef=()):
