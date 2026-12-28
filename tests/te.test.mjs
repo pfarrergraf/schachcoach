@@ -200,7 +200,7 @@ test('TE.6: Kurverlauf als SVG mit Ausgangswert, dünne Wochen hohl, Tabelle je 
 test('TE.6: Einbau auf Fortschritt, Offline',()=>{const a=datei('app.js'),sw=datei('sw.js');
  assert.match(a,/const kpd=\(\)=>KPD\.d&&mitProfil\(KPD\.d,Pr\.profil\(\)\);/,'Profil vom PC hat Vorrang, auch für Heute');
  assert.match(a,/\+kurVerlaufHtml\(kurVerlauf\(kmod\(\),d,\{minuten:\(von,bis\)=>LZ\?Ln\.minutenJeKompetenz\(LZ,\{von,bis\}\):\{\}\}\)\)/);
- assert.match(sw,/const C='sc-35'/)});
+ assert.match(sw,/const C='sc-36'/)});
 
 test('TE.6: Profil vom PC hat Vorrang je Partie, jüngere Browser-Partien kommen dazu',()=>{const {mitProfil}=M6;
  const browser={partien:[{id:'a',sp:'blitz',at:1,n:9,zn:30},{id:'neu',sp:'blitz',at:T6-DAY,n:1,zn:40}],fehler:[{id:'a',art:'einsteller'},{id:'neu',art:'drohung'}]};
@@ -342,3 +342,15 @@ test('te-q2: alter Export ohne us lädt weiter, falsche Kennungen machen den Cod
  assert.match(a,/us=o\.us;if\([^\n]*!auskunftGilt\(us\)\)throw 0;[^\n]*delete o\.us;/,'Import prüft us und nimmt es aus S heraus');
  assert.match(a,/save\(\);if\(us\)\{for\(const e of X\.F\)if\(us\[e\.fen\]\)e\.us=us\[e\.fen\];KPD\.t=0;Pa\.setzeAuskunft\(us\)/,'ohne us bleibt alles, wie es war');
  assert.match(p,/const u=M\.get\('us'\);r\.e\.forEach\([^\n]*E\.put\(mitUs\(x,u\.result\)\)/,'neu ausgewertete Fehler übernehmen wartende us')});
+
+// B2 (Browserprüfung 28.12.): Die Frage nennt den Zug (Prüfung und Form D über paarFrage, Form C über judge und urteil), deutsche
+// Notation, Zug am Satzanfang; die Stimme setzt den Satz aus Zugansage und festem Satz zusammen.
+import {segments,moveParts,norm} from '../voice.js';import {de} from '../explain.js';
+test('B2: Urteilsfrage nennt den Zug am Satzanfang, vertonbar aus Zugansage und festem Satz',()=>{const a=datei('app.js');
+ assert.doesNotMatch(a,/ask\(satz\('uebung_urteil'\)\)/,'keine Urteilsfrage ohne Zug');
+ for(const f of ['async function judge(','async function urteil(','async function paarFrage(']){const s=a.slice(a.indexOf(f),a.indexOf('\nasync function',a.indexOf(f)+1));
+  assert.match(s,/const m=c\.move\([^)]*\);B\.set\(c\.fen\(\),\{last:m\}\);tick\(\);ask\(`\$\{de\(m\.san\)\}: \$\{satz\('uebung_urteil'\)\}`\)/,f)}
+ const fest=new Set(SZ.alle().map(norm));
+ for(const san of ['Nf3','exd5','O-O','O-O-O','Qxf7#','e8=Q+','Rad1'])for(const t of SZ.SATZ.uebung_urteil){const z=`${de(san)}: ${t}`,teile=moveParts(de(san)).parts.map(norm);
+  assert.doesNotMatch(de(san),/[NBRQO]/,'deutsche Notation: '+de(san));
+  const seg=segments(z,k=>fest.has(k)||teile.includes(k));assert.ok(seg,z);assert.deepEqual(seg.slice(0,teile.length),teile,z);assert.equal(seg.slice(teile.length).join(' '),norm(t),z)}});
