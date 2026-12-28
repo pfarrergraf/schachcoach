@@ -36,5 +36,7 @@ for(const t of [...['lageSchach','lageChanceMatt','lageChance','lageRuhig','einz
 // Kontrollsatz je Faustregel und die festen Sätze von Denkimpuls und Wiedererkennung; was Feld oder Zug enthält, bleibt stumm
 for(const t of new Set(KATALOG.map(r=>kontrolle(r.id))))neu('wl',t);
 for(const[k,t]of Object.entries(WL))if(/^(impuls|merk)/.test(k)&&!t.includes('{'))neu('wl',t);
+// Blickschule, geführte Form: auch die Sätze der übrigen Aufgaben stehen durch Aufgabe und Wert fest
+for(const a of bsA)if(bsW[a.id])for(const b of bsFolge(a,bsW[a.id]).bilder)for(const x of b.saetze)neu('blickschule',x.t);
 export const TEXTE=P;
 if(process.argv[1]?.endsWith('stimme.mjs')){fs.writeFileSync(process.argv[2],JSON.stringify(P));if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify(R));const v=Object.values(P).flatMap(Object.values);console.log(v.length,'Clips',v.join('').length,'Zeichen')}
