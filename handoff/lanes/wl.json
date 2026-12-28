@@ -1,15 +1,15 @@
 {
   "lane": "wl",
-  "ready": "1d9e715",
-  "ready_base": "a4f3794",
+  "ready": "ecb4abe",
+  "ready_base": "3a322e4",
   "done": false,
   "waits_on": [],
   "wiring": [],
   "questions": [],
-  "next": "WL.4 (PLAN.md 15.1): Begründung des richtigen Zugs in widerlegung.js mit denselben Bausteinen und derselben folge(): Lage (Drohung des Gegners per Nullzug / eigene Chance / nichts), Zug (immer der gespielte, Bausteine), gleich gut (<= 50 cp, höchstens vier, namentlich), Folge (3-4 Halbzüge nach Abschnitt 15), verlockend aber schlechter (>= 150 cp, zuerst Schlagzüge und Schachs, dann früher gespielter Zug als Parameter, höchstens drei, je mit widerlegung()), Stufe (nur Lage/Zug/Gleich gut bei mehreren gleich guten und keinem verlockenden; + Folge, wenn einziger Zug; + verlockende). Neue feste Sätze in FEST (dann docs/widerlegung.md Abschnitt Feste Sätze nachziehen, der Doku-Test erzwingt das). Tests: Pflichtfall 8/ppp3p1/2n3B1/1k6/1P6/2R3K1/P1Prb1PP/5R2 w - - 0 1 (Tf5+ gespielt, gleich gut Tf7 Tf4 Tf2, kein 'gewinnt einen Bauern'), einziger Zug mit Folge, zwei verlockende Schlagzüge; echte Werte mit nativem Stockfish wie tests/widerlegung-faelle.mjs einfrieren. Danach docs/widerlegung.md und die 40 Stellungen aus WL.2 um die Begründung ergänzen. Gate: node --test tests/*.test.mjs; node tools/check.mjs.",
+  "next": "WL.4 Rest: die 40 Stellungen aus WL.2 um die Begründung ergänzen (tools/widerlegung.mjs Modus --begruendung: je Fall begruendung(fen, loesung, rechne, {frueher: falsch}) mit nativem Stockfish Tiefe 18, Werte in eigenem Feld bwerte, bestehende Felder nicht anfassen), Test in tests/widerlegung-daten.test.mjs (pruefeBegruendung leer, frueher immer unter den verlockenden, eigene Prädikate), Datenlage der Begründung in docs/widerlegung.md; dann WL.4 in TASKS.md abhaken.",
   "round": {
-    "turns": 30,
-    "minutes": 30,
+    "turns": 40,
+    "minutes": 45,
     "account": "c3"
   }
 }
