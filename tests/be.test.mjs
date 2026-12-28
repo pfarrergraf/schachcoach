@@ -407,7 +407,7 @@ const rzLauf=async(fall,{antworten=[],frueher=fall.frueher??null,wirft=false,uhr
  const analyse=async(fen,{ms,multi})=>{gerechnet.push({fen,ms,multi});T+=uhr;if(wirft)throw new Error('Stockfish antwortet nicht.');
   return (fall.werte[Wl.epd(fen)]||[]).slice(0,multi).map(([cp,,...pv])=>({cp,pv}))};
  const f=new Function('Wl','Chess','B','RED','analyse','choose','alive','say','de','still','tick','wrongShow','sonst','ank','Date',code+'\nreturn richtigZeig')(
-  Wl,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.shift()??'n'},()=>{},(t,c,v)=>log.push([t,c,v]),de,async()=>{},()=>{},
+  Wl,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.shift()??'n'},()=>{},(t,c,v)=>log.push([t,c,v,gerechnet.length]),de,async()=>{},()=>{},
   async()=>{},x=>e=>x,null,{now:()=>T});
  const m=Wl.zug(fall.fen,zug),R=await f(fall.fen,m,{frueher,back:{fen:m.after,last:m},dann:()=>{dann++;log.push(['dann'])}});
  return {R,log,txt:log.map(x=>x[0]),knoepfe,brett,gerechnet,dann}};
@@ -441,7 +441,8 @@ test('BE.10: Zeit um, Engine aus, Zug zu weit hinter dem besten: kein falscher A
  // dem Urteil (BE.11) ein Fehler: der stumm bleibt, weil die Karte den Zug schon angenommen hat
  r=await rzLauf(RICHTIG.pflicht,{zug:'Rf6'});assert.equal(r.R,null);assert.deepEqual(r.txt,['Ich rechne die Stellung durch …','dann']);
  // jede Stellung „dauert“ 4 s: Absatz steht, ohne „nicht rechtzeitig fertig“; die abgebrochenen Folgen sagen es selbst
- r=await rzLauf(RICHTIG.d72l2,{uhr:4000,antworten:['m']});assert.ok(r.gerechnet.length<=5,String(r.gerechnet.length));
+ r=await rzLauf(RICHTIG.d72l2,{uhr:4000,antworten:['m']});assert.ok(r.log[1][3]<=2,String(r.log[1][3]));
+ assert.ok(r.gerechnet.length<=6,'„Mehr“ hat eine eigene Zeitgrenze: höchstens vier weitere Stellungen zu je 4 s, '+r.gerechnet.length);
  assert.ok(!r.txt[1].includes(Wl.FEST.offen),r.txt[1]);assert.ok(r.txt.some(t=>t.endsWith(Wl.FEST.offen)),r.txt.join(' | '));
  for(const g of r.gerechnet){assert.ok(g.ms>=1000);if(g.multi>4)assert.equal(g.multi,new Chess(g.fen).moves().length)}
  assert.equal(r.gerechnet[0].multi,new Chess(RICHTIG.d72l2.fen).moves().length,'vor dem Zug eine Zeile je legalem Zug')});
@@ -468,7 +469,7 @@ const u11=async(fall,{antworten=[],wirft=false}={})=>{const app=datei('app.js');
  const analyse=async(fen,{ms,multi})=>{gerechnet.push({fen,ms,multi});if(wirft)throw new Error('Stockfish antwortet nicht.');
   return (fall.werte[Wl.epd(fen)]||[]).slice(0,multi).map(([cp,,...pv])=>({cp,pv}))};
  const F=new Function('Wl','Chess','B','RED','analyse','choose','alive','say','de','still','tick','wrongShow','sonst','ank','Date',code+'\nreturn {beurteilt,partieZeig,richtigZeig,ANDERS}')(
-  Wl,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.shift()??'n'},()=>{},(t,c,v)=>log.push([t,c,v]),de,async()=>{},()=>{},
+  Wl,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.shift()??'n'},()=>{},(t,c,v)=>log.push([t,c,v,gerechnet.length]),de,async()=>{},()=>{},
   async(m,ms,back)=>kurz.push([m.san,ms,back.fen]),x=>e=>x,null,{now:()=>0});
  return {F,log,txt:()=>log.map(x=>x[0]),knoepfe,brett,gerechnet,kurz}};
 // rechnet wie die App: vor dem Zug und beim Verteidiger alle Zeilen, sonst vier
@@ -477,12 +478,14 @@ const urteilVon=(fall,zug,o)=>Wl.urteil(fall.fen,zug,wie(fall),o);
 const folgt=(txt,S,ab=0)=>{let i=ab;for(const s of S){const j=txt.indexOf(de(s.satz),i);if(j<0)return -1;i=j+1}return i};
 
 test('BE.11: Fehlerkarte Dd4 (Dame c4 und g4): Text erkennt den Tausch an, zeigt beide Wege und erklärt am Ende Td5',async()=>{
- for(const k of ['c4','g4']){const fall=URTEIL[k],R=await urteilVon(fall,'Qd4'),r=u11(fall);const {F,log,knoepfe,brett,kurz}=await r;
+ for(const k of ['c4','g4']){const fall=URTEIL[k],R=await urteilVon(fall,'Qd4'),r=u11(fall,{antworten:['m']});const {F,log,knoepfe,brett,kurz}=await r;
   const m=Wl.zug(fall.fen,'Qd4'),u=await F.beurteilt(m,{fen:fall.fen});assert.equal(u,'geht',k);
   await F.partieZeig(fall.fen,'Rd5');const txt=log.map(x=>x[0]);
   assert.equal(txt[0],'Ich rechne die Stellung durch …');const a=txt[1];
-  assert.match(a,/^Dd4 geht, aber es gab mehr\. Du bietest den Damentausch an\. Mit einem Mehrbauern zu tauschen ist eine gute Faustregel\. Besser ist g3\./,k+': '+a);
-  assert.match(a,/b4 und d6 schwach/);assert.match(a,/Turmendspiel mit einem Mehrbauern/);assert.equal(log[1][2],null,'Absatz bleibt stumm, bis er vertont ist');
+  assert.equal(a,'Dd4 geht, aber es gab mehr. Du bietest den Damentausch an. Mit einem Mehrbauern zu tauschen ist eine gute Faustregel. Besser ist g3.',k);
+  assert.ok(log[1][3]<=2,'erster Absatz nach höchstens zwei Rechnungen');assert.deepEqual(knoepfe[0],['Mehr','Weiter'],'Unterschied und Wege erst auf „Mehr“');
+  assert.equal(txt[2],'Ich rechne die Stellung durch …');assert.equal(txt[3],de(R.unterschied.satz));
+  assert.match(txt[3],/b4 und d6 schwach/);assert.match(txt[3],/Turmendspiel mit einem Mehrbauern/);assert.equal(log[1][2],null,'Absatz bleibt stumm, bis er vertont ist');assert.equal(log[3][2],null);
   assert.ok(!txt.some(t=>/reicht nicht/.test(t)),'„Das reicht nicht“ gibt es nicht mehr');
   const d=txt.indexOf('Dein Weg:'),b=txt.indexOf('Der beste Weg:');assert.ok(d>1&&b>d,txt.join(' | '));
   const e1=folgt(txt,R.wege.dein.schritte,d);assert.ok(e1>d&&e1<=b,k+': dein Weg vor dem besten');assert.ok(folgt(txt,R.wege.best.schritte,b)>b,k+': bester Weg');
@@ -507,9 +510,9 @@ test('BE.11: Fehler zeigt Urteil und Widerlegung; genau mit „anders“ (Taktik
  ({F,txt,kurz}=await u11(fall,{wirft:true}));assert.equal(await F.beurteilt(Wl.zug(fall.fen,'Qd4'),{fen:fall.fen}),null);assert.deepEqual(kurz,[['Qd4',[],fall.fen]],'ohne Engine wie bisher')});
 
 test('BE.11: Richtiger Zug mehr als 50 cp hinter dem besten: statt Schweigen das Urteil „geht“ mit beiden Wegen',async()=>{
- const fall=URTEIL.c4,m=Wl.zug(fall.fen,'Qd4');let {F,txt}=await u11(fall);
+ const fall=URTEIL.c4,m=Wl.zug(fall.fen,'Qd4');let {F,txt,log,knoepfe}=await u11(fall,{antworten:['m']});
  await F.richtigZeig(fall.fen,m,{back:{fen:m.after,last:m}});let t=txt();
- assert.ok(t.some(x=>/^Dd4 geht, aber es gab mehr\./.test(x)),t.join(' | '));assert.ok(t.includes('Dein Weg:')&&t.includes('Der beste Weg:'));
+ const a=log.find(x=>/^Dd4 geht, aber es gab mehr\./.test(x[0]));assert.ok(a,t.join(' | '));assert.equal(a[3],2,'Urteil ohne neue Rechnung nach der Begründung');assert.deepEqual(knoepfe[0],['Mehr','Weiter']);assert.ok(t.includes('Dein Weg:')&&t.includes('Der beste Weg:'));
  ({F,txt}=await u11(fall));await F.richtigZeig(fall.fen,m,{back:{fen:m.after,last:m},urteil:false});
  assert.ok(!txt().some(x=>/geht, aber/.test(x)),'nach „Genau.“ der Fehlerkarte kein zweites Urteil')});
 
@@ -522,11 +525,35 @@ test('BE.11: Fehlerkarte, Taktik und Zugkarte rufen das Urteil; „Das reicht ni
  assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/wl\?widerlegt\(m,\{fen:k\.fen,last\},\{urteil:true\}\)/);
  assert.match(a,/async function widerlegt\(m,back,\{stark=null,knopf=null,urteil=false\}=\{\}\)\{if\(urteil\)return beurteilt\(m,back,\{knopf,anders:ANDERS\}\)/)});
 
-test('BE.11: Partiezug nach dem schnellen „Genau.“: schon unter „Mehr“ gezeigt, sonst ohne neue Rechnung aus der Begründung',async()=>{
+test('BE.11: Partiezug nach dem schnellen „Genau.“: schon unter „Mehr“ gezeigt, sonst erst jetzt gerechnet (BE.12)',async()=>{
  const fall=RICHTIG.pflicht,m=Wl.zug(fall.fen,fall.zug);let {F,txt,gerechnet}=await u11(fall,{antworten:['m']});
  let R=await F.richtigZeig(fall.fen,m,{frueher:'Rf6',back:{fen:m.after,last:m},urteil:false});const v=R.verlockend.find(v=>v.frueher);
  assert.equal(R.mehr,true);assert.equal(v.san,'Rf6');assert.equal(txt().filter(t=>t=='Deshalb war Tf6 ein Fehler.').length,1,'unter „Mehr“ einmal; mistake überspringt dann den Partiezug');
  ({F,txt,gerechnet}=await u11(fall));R=await F.richtigZeig(fall.fen,m,{frueher:'Rf6',back:{fen:m.after,last:m},urteil:false});assert.equal(R.mehr,undefined);
- const n=gerechnet.length;await F.partieZeig(fall.fen,'Rf6',R.verlockend.find(v=>v.frueher));const t=txt();
- assert.equal(gerechnet.length,n,'keine neue Rechnung');assert.ok(t.indexOf('In der Partie kam Tf6.')>0);assert.equal(t.at(-1),'Deshalb war Tf6 ein Fehler.');
+ const n=gerechnet.length;assert.equal(n,2,'ohne „Mehr“ keine Widerlegung im Voraus');assert.equal(R.verlockend.find(v=>v.frueher).widerlegung,undefined);
+ await F.partieZeig(fall.fen,'Rf6',R.verlockend.find(v=>v.frueher));const t=txt();
+ assert.ok(gerechnet.length>n,'die Widerlegung des Partiezugs wird erst jetzt gerechnet');assert.ok(t.indexOf('In der Partie kam Tf6.')>0);assert.equal(t.at(-1),'Deshalb war Tf6 ein Fehler.');
  assert.equal(t.filter(x=>x=='Deshalb war Tf6 ein Fehler.').length,1)});
+
+// BE.12: Erklärung ohne Wartezeit (WL.6). Der erste Absatz steht nach höchstens zwei Aufrufen der Engine (alle Züge vor dem Zug und der
+// Nullzug); Folge, Widerlegungen und Wege rechnet die App erst auf „Mehr“, mit „Ich rechne …“ davor.
+test('BE.12: Nach einem richtigen Zug höchstens zwei Aufrufe der Engine bis zum ersten Absatz, der Rest erst auf „Mehr“',async()=>{
+ const rechnen='Ich rechne die Stellung durch …';let n=0;
+ for(const [k,fall] of Object.entries(RICHTIG)){if(!fall.zug)continue;
+  let r=await rzLauf(fall);const a=r.log.find(x=>x[1]=='good');if(!a)continue;
+  assert.ok(a[3]<=2,k+': '+a[3]+' Aufrufe bis zum Absatz');assert.equal(r.gerechnet.length,a[3],k+': mit „Weiter“ nichts weiter gerechnet');
+  if(r.R.stufe<2)continue;r=await rzLauf(fall,{antworten:['m']});const i=r.txt.indexOf(rechnen,2);
+  assert.ok(i>2,k+': sichtbarer Hinweis nach „Mehr“');assert.equal(r.log[i][3],r.log[1][3],k+': der Hinweis steht vor der Rechnung');assert.ok(r.gerechnet.length>r.log[1][3],k+': „Mehr“ rechnet');n++}
+ assert.ok(n>=3,'Fälle mit „Mehr“: '+n);
+ // Zug mehr als 50 cp hinter dem besten (Urteil „geht“): das Urteil nimmt die Werte der Begründung, die Wege kommen auf „Mehr“
+ const fall=URTEIL.c4,m=Wl.zug(fall.fen,'Qd4');let {F,log,gerechnet,knoepfe}=await u11(fall);
+ await F.richtigZeig(fall.fen,m,{back:{fen:m.after,last:m}});assert.equal(gerechnet.length,2);assert.deepEqual(knoepfe,[['Mehr','Weiter']]);
+ assert.ok(!log.some(x=>x[0]=='Dein Weg:'))});
+
+test('BE.12: Falscher Zug: Urteil nach zwei Aufrufen, „Fehler“ rechnet die Widerlegung danach mit Hinweis, „geht“ ohne „Mehr“ endet ohne Rechnung',async()=>{
+ const fall=URTEIL.c4;let {F,log,gerechnet,brett,knoepfe}=await u11(fall);
+ assert.equal(await F.beurteilt(Wl.zug(fall.fen,'Rd5'),{fen:fall.fen}),'fehler');assert.match(log[1][0],/^Td5 ist ein Fehler\./);assert.equal(log[1][3],2);
+ assert.equal(log[2][0],'Ich rechne die Stellung durch …');assert.equal(log[2][3],2);assert.ok(gerechnet.length>2);
+ ({F,log,gerechnet,brett,knoepfe}=await u11(fall));assert.equal(await F.beurteilt(Wl.zug(fall.fen,'Qd4'),{fen:fall.fen}),'geht');
+ assert.equal(gerechnet.length,2);assert.deepEqual(knoepfe,[['Mehr','Weiter']]);assert.equal(brett.at(-1),fall.fen,'danach die Stellung vor dem Zug');
+ const a=datei('app.js');assert.doesNotMatch(a,/Wl\.begruendung\(|Wl\.urteil\(/,'die App rechnet nie alles auf einmal')});

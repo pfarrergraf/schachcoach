@@ -138,42 +138,52 @@ async function widerlegt(m,back,{stark=null,knopf=null,urteil=false}={}){if(urte
  const kurz=async()=>{if(!knopf)return wrongShow(m,[],back);await choose([[knopf,1,1]]);alive()};
  if(W?.schwach){say('Das ist nicht schlecht, aber es gibt etwas deutlich Stärkeres.');return kurz()}if(!W?.schritte.length)return kurz();
  return folgeZeig(m,W,back,knopf)}
-// BE.11: Urteil in drei Stufen (Wl.urteil, PLAN.md Abschnitt 15.2) für einen Zug m, der nicht sicher richtig ist; back.fen = Stellung
-// davor. Rechnet wie wlFolge, zusammen höchstens URTEIL_BIS. Zuerst der Absatz (Urteil, Absicht, Faustregel, „Besser ist …“,
-// Unterschied); bei „geht“ dein Weg und der beste Weg je als Folge ab der Stellung vor dem Zug, bei „Fehler“ die Widerlegung. „genau“
-// sagt nur den Absatz, mit anders dahinter, wo ein anderer Zug gesucht ist (Taktik, Zugkarte), dann neu versuchen. Mit anders nennt der
-// Absatz weder den besten Zug noch die Wege (die Aufgabe bliebe sonst ohne Lösung, die Zugkarte behauptete einen „besten Zug“ statt des
-// Lektionszugs): nur Urteil, Absicht und Faustregel. Ohne Urteil (Zeit um, Engine aus) wie widerlegt. Der Absatz bleibt stumm, bis die
-// Sätze vertont sind. -> 'genau' | 'geht' | 'fehler' | null
+// BE.11: Urteil in drei Stufen (Wl.urteilKurz/urteilMehr, PLAN.md Abschnitt 15.2) für einen Zug m, der nicht sicher richtig ist;
+// back.fen = Stellung davor. Zuerst der Absatz (Urteil, Absicht, Faustregel, „Besser ist …“) nach höchstens zwei Rechnungen (BE.12);
+// bei „Fehler“ danach gleich die Widerlegung, bei „geht“ der Unterschied und dein Weg und der beste Weg je als Folge ab der Stellung vor
+// dem Zug erst auf „Mehr“. „genau“ sagt nur den Absatz, mit anders dahinter, wo ein anderer Zug gesucht ist (Taktik, Zugkarte), dann neu
+// versuchen. Mit anders nennt der Absatz weder den besten Zug noch die Wege (die Aufgabe bliebe sonst ohne Lösung, die Zugkarte
+// behauptete einen „besten Zug“ statt des Lektionszugs): nur Urteil, Absicht und Faustregel. Ohne Urteil (Zeit um, Engine aus) wie
+// widerlegt. Der Absatz bleibt stumm, bis die Sätze vertont sind. -> 'genau' | 'geht' | 'fehler' | null
 const URTEIL_BIS=20e3,ANDERS='Gesucht ist hier aber ein anderer Zug.';
-function urteilRechne(fen,m){const t0=Date.now();
- return Wl.urteil(fen,m.san,async(f,{alle})=>{if(Date.now()-t0>URTEIL_BIS)throw Error('Zeit');return analyse(f,{ms:FOLGE_MS,multi:alle?new Chess(f).moves().length:4})}).catch(sonst(null))}
+// BE.12: Rechenfunktion für widerlegung.js wie wlFolge, Zeitgrenze bis ab jetzt (jeder Teil, auch „Mehr“, bekommt eine neue). c merkt
+// sich die Werte je Stellung, damit urteilKurz nach begruendungKurz nichts doppelt rechnet.
+function rechner(bis,c=new Map()){const t0=Date.now();
+ return async(f,{alle})=>{const k=f+(alle?' alle':'');if(c.has(k))return c.get(k);if(Date.now()-t0>bis)throw Error('Zeit');
+  const r=await analyse(f,{ms:FOLGE_MS,multi:alle?new Chess(f).moves().length:4});c.set(k,r);return r}}
+function urteilRechne(fen,m,c){return Wl.urteilKurz(fen,m.san,rechner(URTEIL_BIS,c)).catch(sonst(null))}
+async function urteilMehr(R){say('Ich rechne die Stellung durch …','stat');const U=await Wl.urteilMehr(R,rechner(URTEIL_BIS)).catch(sonst(null));alive();return U}
 async function urteilWege(R,back){for(const [k,W] of [['Dein Weg:',R.wege.dein],['Der beste Weg:',R.wege.best]])if(W.schritte.length){ank=0;say(k,'stat',null);await folgeZeig(null,W,back,'Weiter',{vor:true,schluss:null})}
  if(back)B.set(back.fen,{last:back.last})}
+// „geht“ auf „Mehr“: Unterschied der beiden Wege, dann die Wege
+async function wegeZeig(R,back){const U=await urteilMehr(R);if(U?.unterschied){ank=0;say(de(U.unterschied.satz),'',null)}if(U?.wege)await urteilWege(U,back)}
 async function beurteilt(m,back,{knopf=null,anders=null}={}){B.set(m.after,{last:m});B.flag(m.to);say('Ich rechne die Stellung durch …','stat');const R=await urteilRechne(back.fen,m);alive();
  const t=R?.urteil?.t;if(!t){await widerlegt(m,back,{knopf});return null}
  ank=0;say(de(anders?[R.urteil.satz,R.absicht?.satz,R.faustregel?.satz].filter(Boolean).join(' '):R.text),{genau:'good',geht:'',fehler:'trap'}[t],null);
- if(t=='geht'&&!anders)await urteilWege(R,back);else if(t=='fehler'&&R.widerlegung.schritte.length){await folgeZeig(m,R.widerlegung,back,knopf);return t}
+ if(t=='fehler'){const U=await urteilMehr(R);if(U?.widerlegung?.schritte.length){await folgeZeig(m,U.widerlegung,back,knopf);return t}}
+ else if(t=='geht'&&!anders){const k=await choose([['Mehr','m'],[knopf||'Weiter','w',1]]);alive();if(k!='m'){if(!knopf)B.set(back.fen,{last:back.last});return t}
+  await wegeZeig(R,back);if(knopf){await choose([[knopf,1,1]]);alive()}return t}
  else if(t=='genau'){if(!anders)return t;say(anders,'',null)}
- if(knopf){await choose([[knopf,1,1]]);alive()}else if(t!='geht'||anders)await wrongShow(m,[],back);return t}
+ if(knopf){await choose([[knopf,1,1]]);alive()}else await wrongShow(m,[],back);return t}
 // BE.11: Zug aus der Partie (san, Stellung davor fen) am Ende der Fehlerkarte als Widerlegung. v: derselbe Zug als verlockender Zug
-// aus richtigZeig (Wl.begruendung mit frueher), dann ohne neue Rechnung
+// aus richtigZeig (mit frueher); mit Widerlegung (unter „Mehr“ gerechnet) ohne neue Rechnung, sonst wie widerlegt
 async function partieZeig(fen,san,v=null){const pm=Wl.zug(fen,san);if(!pm)return;say(de(Wl.FEST.partie.replace('{zug}',pm.san)),'',null);
- if(!v)return widerlegt(pm,{fen},{knopf:'Weiter'});if(v.widerlegung.schritte.length)return folgeZeig(pm,v.widerlegung,{fen},'Weiter',{schluss:v.fehler});say(de(v.fehler),'',null)}
-// BE.10: Begründung des richtigen Zugs m (fen = Stellung davor; Wl.begruendung, PLAN.md Abschnitt 15.1). Zuerst Lage, Zug und gleich
-// gute Züge als ein Absatz, dann dann() (eigene Sätze der Karte), Folge (einziger Zug) und verlockende Züge hinter „Mehr“. Rechnet wie
-// wlFolge, zusammen höchstens RICHTIG_BIS; was dann fehlt, sagt die jeweilige Folge selbst, nicht der Absatz. Liegt der Zug mehr als
-// GLEICH_GUT_CP hinter dem besten, kommt das Urteil (BE.11), aber nur bei „geht“: dein Weg und der beste Weg; ein Fehler bleibt stumm,
-// denn die Karte hat den Zug schon angenommen. urteil:false, wo die Karte schon „Genau.“ gesagt hat (eigene Fehler: der schnelle Weg)
-// und in der Zugkarte (dort gilt der Lektionszug, nicht der beste der Engine).
-// R.mehr: „Mehr“ wurde geöffnet. frueher: früher hier gespielter Zug (Fehlerkarte);
+ if(!v?.widerlegung)return widerlegt(pm,{fen},{knopf:'Weiter'});if(v.widerlegung.schritte.length)return folgeZeig(pm,v.widerlegung,{fen},'Weiter',{schluss:v.fehler});say(de(v.fehler),'',null)}
+// BE.10: Begründung des richtigen Zugs m (fen = Stellung davor; Wl.begruendungKurz/begruendungMehr, PLAN.md Abschnitt 15.1). Zuerst
+// Lage, Zug und gleich gute Züge als ein Absatz nach höchstens zwei Rechnungen (BE.12), dann dann() (eigene Sätze der Karte); Folge
+// (einziger Zug) und verlockende Züge werden erst auf „Mehr“ gerechnet, mit Hinweis. Je Teil höchstens RICHTIG_BIS; was dann fehlt,
+// sagt die jeweilige Folge selbst, nicht der Absatz. Liegt der Zug mehr als GLEICH_GUT_CP hinter dem besten, kommt das Urteil (BE.11),
+// aber nur bei „geht“, Wege auf „Mehr“; ein Fehler bleibt stumm, denn die Karte hat den Zug schon angenommen. urteil:false, wo die Karte
+// schon „Genau.“ gesagt hat (eigene Fehler: der schnelle Weg) und in der Zugkarte (dort gilt der Lektionszug, nicht der beste der Engine).
+// R.mehr: „Mehr“ wurde geöffnet (dann mit Folge und Widerlegungen). frueher: früher hier gespielter Zug (Fehlerkarte);
 // back: Stellung, auf der das Brett danach steht. Der alte gain()-Satz über den Zug der Engine statt des gespielten entfällt.
 const RICHTIG_BIS=15e3;
-async function richtigZeig(fen,m,{frueher=null,back=null,dann=null,urteil=true}={}){say('Ich rechne die Stellung durch …','stat');const t0=Date.now();
- const R=await Wl.begruendung(fen,m.san,async(f,{alle})=>{if(Date.now()-t0>RICHTIG_BIS)throw Error('Zeit');return analyse(f,{ms:FOLGE_MS,multi:alle?new Chess(f).moves().length:4})},{frueher}).catch(sonst(null));alive();
+async function richtigZeig(fen,m,{frueher=null,back=null,dann=null,urteil=true}={}){say('Ich rechne die Stellung durch …','stat');const c=new Map();
+ let R=await Wl.begruendungKurz(fen,m.san,rechner(RICHTIG_BIS,c),{frueher}).catch(sonst(null));alive();
  const ok=R?.lage&&R.verlust<=Wl.K.GLEICH_GUT_CP;if(ok)say(de([R.lage.satz,R.satz,R.gleich?.satz].filter(Boolean).join(' ')),'good',null);dann?.();
- if(!ok&&R?.lage&&urteil){const U=await urteilRechne(fen,m);alive();if(U?.urteil?.t=='geht'){ank=0;say(de(U.text),'',null);await urteilWege(U,back)}return null}
- if(!ok||R.stufe<2)return ok?R:null;if(await choose([['Mehr','m'],['Weiter','w',1]])!='m'){alive();return R}alive();R.mehr=true;
+ if(!ok&&R?.lage&&urteil){const U=await urteilRechne(fen,m,c);alive();if(U?.urteil?.t=='geht'){ank=0;say(de(U.text),'',null);const k=await choose([['Mehr','m'],['Weiter','w',1]]);alive();if(k=='m')await wegeZeig(U,back)}return null}
+ if(!ok||R.stufe<2)return ok?R:null;const k=await choose([['Mehr','m'],['Weiter','w',1]]);alive();if(k!='m')return R;
+ say('Ich rechne die Stellung durch …','stat');const M=await Wl.begruendungMehr(R,rechner(RICHTIG_BIS,c)).catch(sonst(null));alive();if(!M)return R;R={...M,mehr:true};
  if(R.folge?.schritte.length)await folgeZeig(m,R.folge,back,'Weiter',{vor:true,schluss:null});
  for(const v of R.verlockend){ank=0;say(de(v.satz),'trap',null);if(v.widerlegung.schritte.length)await folgeZeig(Wl.zug(fen,v.uci),v.widerlegung,back,'Weiter',{schluss:v.fehler});else say(de(v.fehler),'',null)}
  if(back)B.set(back.fen,{last:back.last});return R}

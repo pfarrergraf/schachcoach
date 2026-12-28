@@ -257,9 +257,21 @@ darauf angepasst; `app.js` blieb unverändert.
 - „Das reicht nicht.“ aus `saetze.js` entfernt (Antwort Integrator, Punkt 3).
 - Blickschule Frage 4: die App fragt schon über `Bs.BAUSTEINE.f4` mit dem Satz des Moduls; der Zusatz „Jetzt seine stärkste Antwort …“ passt zur neuen Frage, nichts zu ändern.
 
+## BE.12: Erklärung ohne Wartezeit
+
+- `app.js` nimmt die zweistufige Schnittstelle aus WL.6 und ruft `Wl.begruendung`/`Wl.urteil` nicht mehr auf (Test prüft das).
+- `rechner(bis,c)`: Rechenfunktion wie bisher (1 s je Stellung), Zeitgrenze ab Aufruf; jeder Teil, auch „Mehr“, bekommt eine neue,
+  sonst wäre nach 15 s Lesen jede Rechnung unter „Mehr“ sofort „Zeit“. `c` merkt sich Werte je Stellung, damit `urteilKurz` nach
+  `begruendungKurz` (Zug mehr als 50 cp hinter dem besten) nichts doppelt rechnet.
+- `richtigZeig`: Absatz nach `begruendungKurz` (höchstens zwei Aufrufe), dann `dann()`; auf „Mehr“ „Ich rechne die Stellung
+  durch …“, `begruendungMehr`, Folge und verlockende Züge. Urteil „geht“: Absatz sofort, Unterschied und Wege auf „Mehr“.
+- `beurteilt`: Absatz nach `urteilKurz`. „Fehler“ rechnet danach gleich die Widerlegung (mit Hinweis) – nach einem falschen Zug ist
+  sie der Kern der Rückmeldung (BE.9). „geht“ (ohne anders): [Mehr | Weiter], „Mehr“ sagt den Unterschied (stumm) und zeigt die Wege.
+- `partieZeig`: verlockender Zug ohne Widerlegung (kein „Mehr“) → wie `widerlegt`, rechnet erst jetzt.
+- Tests: zwei neue BE.12-Tests (Aufrufe bis zum Absatz in allen RICHTIG-Fällen, Hinweis vor der Rechnung, falscher Zug); BE.10/BE.11
+  an „Mehr“ angepasst. Gate grün (575 Tests, check in Ordnung).
+
 ## Nächster Schritt
 
-BE.12 (Erklärung ohne Wartezeit) wartet auf WL.6 auf `main`. Nächste Runde: `git log main --oneline | grep WL.6` bzw. in TASKS.md
-prüfen, ob WL.6 abgehakt ist. Wenn ja: neue Schnittstelle in `widerlegung.js` lesen (erster Teil ohne Rechnung, Rest auf Abruf),
-in `richtigZeig`/Urteil in `app.js` den ersten Absatz sofort zeigen und Widerlegungen/Wege erst auf „Mehr“ rechnen, mit Hinweis
-„Ich rechne …“; Test in `tests/be.test.mjs`: nach einem richtigen Zug höchstens zwei Engine-Aufrufe bis zum ersten Absatz.
+Alle Punkte im Abschnitt BE sind abgehakt. Offen nur Wiring für den Integrator (Vertonung, siehe Beiblatt). Neue Punkte kommen über
+TASKS.md bzw. `handoff/answers/be.md`.
