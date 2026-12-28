@@ -420,7 +420,8 @@ test('BE.10: Pflichtfall: Text nennt Tf5+, die gleich guten Züge und keinen Bau
  assert.ok(!txt.some(t=>/Bauern? gewinnt|gewinnt einen Bauern|Darauf kommt|Tf4 gewinnt/.test(t)),'der alte gain()-Satz entfällt');
  assert.deepEqual(knoepfe,[['Mehr','Weiter']]);assert.deepEqual(brett,[],'ohne „Mehr“ bleibt das Brett, wie es ist');
  ({txt,knoepfe,brett}=await rzLauf(RICHTIG.pflicht,{antworten:['m']}));
- const v=['Ld3+ liegt nahe, kostet aber 1,9 Bauern.','Tc5+ liegt nahe, kostet aber 2,8 Bauern.','Tf6 liegt nahe, kostet aber 11,0 Bauern. Diesen Zug hast du hier früher gespielt.'],i=v.map(s=>txt.indexOf(s));
+ // WL.10: jenseits von 9,9 Bauern darf die Differenz ein Wort statt der Zahl sein
+ const v=['Ld3+ liegt nahe, kostet aber 1,9 Bauern.','Tc5+ liegt nahe, kostet aber 2,8 Bauern.',/^Tf6 liegt nahe, (kostet aber 11,0 Bauern|\D+)\. Diesen Zug hast du hier früher gespielt\.$/],i=v.map(s=>s.test?txt.findIndex(t=>s.test(t)):txt.indexOf(s));
  assert.ok(i.every((x,j)=>x>2&&(!j||x>i[j-1])),txt.join(' | '));
  assert.ok(txt.includes('Lxf1 schlägt den Turm auf f1.'),txt.join(' | '));
  assert.equal(txt[txt.indexOf('Deshalb wäre Ld3+ ein Fehler.')-1],'Schwarz gewinnt einen Läufer.');assert.ok(txt.includes('Deshalb wäre Tc5+ ein Fehler.'));
@@ -738,6 +739,17 @@ test('BE.22: Rangliste und „Eigene Idee prüfen“ rechnen die Stellung einmal
  const i=u19({antworten:['Eigene Idee prüfen'],zuege:[z2.san]});assert.equal(await i.F.mitIdee({fen:RANG.fen,c},[['Weiter','w',1]]),'w');
  assert.ok(!i.gerechnet.some(g=>g.startsWith(RANG.fen+' ')),'die Idee rechnet die Stellung der Karte nicht neu: '+i.gerechnet.join(' | '));
  assert.ok(i.txt().includes(de(L.ich.satz)),i.txt().join(' | '))});
+
+test('BE.22: Gesamtlage, Rangliste und Platz jenseits von 9,9 Bauern nur mit dem Wort, Matt als „Matt in n“ (WL.10)',()=>{
+ const a=datei('app.js'),code=a.slice(a.indexOf('function rangZeig('),a.indexOf('// „geht“ auf „Mehr“')),log=[];
+ const zeig=new Function('Wl','say','de','ank',code+'\nreturn rangZeig')(Wl,(t,c,v)=>log.push([t,c,v]),de,0);
+ const roh=RANG.werte[Wl.epd(RANG.fen)],w=cps=>Wl.lies(RANG.fen,roh.map(([,,...pv],i)=>({cp:cps(i),pv}))),td6=W19.z.find(e=>e.san=='Rd6').uci;
+ // Befund vom 28.12.: alles verloren, der beste Zug -31,7
+ zeig(w(i=>-3170-i),td6);assert.deepEqual(log.map(x=>x[0]),['Nach dem besten Zug Sxe3 ist die Partie für dich verloren.',
+  'Die besten Züge: Sxe3 (verloren), Tde8 (verloren), Sc7 (verloren) und Tc8 (verloren).','Dein Zug Td6 steht auf Platz 6 von 21 (verloren).']);
+ log.length=0;zeig(w(i=>[9970,3170,120,-340][i]??-3170-i),td6);assert.deepEqual(log.map(x=>x[0]),['Nach dem besten Zug Sxe3 ist die Partie für dich gewonnen (Matt in 3).',
+  'Die besten Züge: Sxe3 (Matt in 3, gewonnen), Tde8 (gewonnen), Sc7 (+1,2, leicht besser) und Tc8 (-3,4, deutlich schlechter).','Dein Zug Td6 steht auf Platz 6 von 21 (verloren).']);
+ assert.ok(log.every(x=>x[1]=='stat'&&x[2]===null&&!/null|undefined|\d\d,\d/.test(x[0])),'Sätze mit Zahl bleiben stumm, nie eine Zahl über 9,9')});
 
 // BE.17 (PLAN.md Abschnitt 16): Faustregel nach Urteil und Begründung, Werte aus faustregeln-wert.json (eingefroren, Tiefe 22)
 const FRW=J('faustregeln-wert.json').anwendung,KONTROLLE_TAUSCH='Der Gedanke war vertretbar, aber vor dem Tausch steht die Kontrolle. Mein Zug: Was ist seine stärkste Antwort? Erst Schachs, dann Schlagzüge, dann Drohungen.';

@@ -430,7 +430,9 @@ darauf angepasst; `app.js` blieb unverändert.
 
 ## Nächster Schritt
 
-BE.22 Teil a erledigt. Teil b wartet auf die Spur wl (`zahl()` in widerlegung.js, siehe Beiblatt wiring). Liegt das auf
-main: Test in tests/be.test.mjs (Rangliste mit −31,7 → nur „verloren“) ergänzen und BE.22 abhaken. Sonst ist der Abschnitt BE fertig.
+Abschnitt BE fertig (done). BE.22 abgehakt: WL.10 Teil 1 liegt auf main (d8a0ee6); neuer Test in tests/be.test.mjs prüft über
+`rangZeig()` aus app.js, dass Gesamtlage, Rangliste und Platz ab 9,95 Bauern nur „verloren“/„gewonnen“ zeigen und Matt als
+„Matt in n“ (Fall −31,7 aus der Browserprüfung). Für WL.10 Teil 2 (Differenzen als Wort) nimmt der BE.10-Test zu Tf6 jetzt
+„kostet aber 11,0 Bauern“ oder einen Satz ohne Ziffern an; die Spur wl ist dort nicht mehr blockiert.
 Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle, `partieZeig`) rechnet die ganze Folge vorab
 und zeigt bei Ergebnis „nichts“ weiter stille Züge.
