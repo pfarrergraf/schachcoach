@@ -205,8 +205,25 @@ TE.1 bis TE.7 fertig (7 von 7). Mit dieser Runde: Prüfung als Ablauf, Form D �
 - Test B3 in tests/te.test.mjs läuft den echten Text von `input`, `choose` und `paarFrage` mit Attrappen (Doch sicher,
   Strafzug, Sicher). Suite 417/0, check.mjs in Ordnung.
 
+## TE.8: Warum und Plan nach jeder Zugfrage (bccef54)
+
+- `lernen.js`: Jeder Eintrag in `k.ziel` trägt `t` (Erklärung des Lektionszugs) und `plan` (nächste zwei eigene Züge
+  derselben Runde, auch in Nebenrunden). `erklaerung(k, lessons)` → `{t, idee, plan, ende, titel}`, Plan mit Zugnummer,
+  `ende` = Schluss der Runde, wenn weniger als zwei Züge folgen. Alle 1957 Zugkarten haben eine Erklärung.
+- `app.js`, `zugKarte`: Nach der Lösung „Zug. t“ (derselbe Text wie in der Lektion, also derselbe Clip), dann „Die Idee: …“
+  und „Als Nächstes: 5.d3, dann 6.0-0.“ stumm. Bei `ok` zusätzlich „Sollzug. t“. Nach einem falschen Zug kommt sofort
+  nur die Idee der Lektion (einmal): `t` nennt meist den Zug und würde den zweiten Versuch verraten; die Karte endet erst
+  mit dem richtigen Zug, dann steht die Erklärung da. „Richtig.“ allein gibt es nicht mehr.
+- `train`: Eine richtige Zugkarte springt nicht mehr nach einer Sekunde weiter (der Text würde verschwinden), es kommt
+  der Knopf „Weiter“. Zwischenspeicher der Zugkarten heißt jetzt `zugkarten-v2-…`, sonst fehlten am Handy `t` und `plan`.
+- `erklaere(fen,san)` in `ctxK` und `ctxB` für Kofferpacken und Sparring; die Texte dort liegen in `kette.js`/`baum.js`
+  (Shared Files), Einbau unter `wiring`. Cache `sc-38`.
+- Tests TE.8 (Daten, Nebenrunde, Schwarz mit „…“, Zwischenspeicher; `zugKarte` mit Attrappen richtig sowie falsch dann
+  richtig). Suite 419/0, check.mjs in Ordnung.
+
 ## Nächster Schritt
 
-TE.1 bis TE.7, te-q2, B1 bis B3 erledigt. Reihenfolge laut Antwort te-warum (28.12. 10:26): TE.8, TE.9, dann B4 bis
-B6, je eine Scheibe mit Test. TE.10 erst, wenn warum.json auf main liegt; bleibt es als einziger Punkt offen, done
-setzen und TE.10 unter waits_on. Wiring `tools/meine.py` bleibt beim Integrator.
+TE.1 bis TE.8, te-q2, B1 bis B3 erledigt. Als Nächstes TE.9 (falscher Zug ohne `w`-Text: Widerlegung mit Stockfish im
+Browser, Satz aus `explain.js`, unter 50 cp „Spielbar. …“), dann B4 bis B6, je eine Scheibe mit Test. TE.10 erst, wenn
+warum.json auf main liegt; bleibt es als einziger Punkt offen, done setzen und TE.10 unter waits_on. Wiring
+`tools/meine.py`, `kette.js`, `baum.js` bleibt beim Integrator.
