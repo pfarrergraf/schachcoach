@@ -100,7 +100,9 @@ Ordnung (3 Hinweise an Gambit-Zügen, schon auf `main`).
 
 ## Nächster Schritt
 
-WA.4: `docs/warum.md` schreiben (neue Datei, in den Grenzen der Spur):
+WA.4: `docs/warum.md` schreiben (neue Datei, in den Grenzen der Spur). Abnahme nach PLAN.md, Abschnitt 14: ein Test
+hält Dokument und Konstanten gleich (z. B. `tests/warum-doc.test.mjs`: jede Konstante aus `K` mit Wert und jeder Satz
+aus `FEST` steht wörtlich in `docs/warum.md`).
 - Format von `warum.json`, `warum-wert.json` und `tools/warum-notizen.json` (Kopf von `warum.js` und `tools/warum.mjs`).
 - Regeln: Auswahl der anderen Züge inklusive zweitbester Zug bei leerer Auswahl (wa-q2), Wortwahl nach Verlust
   (spielbar < 50, kostet, objektiv stärker > 30, bester Zug ≤ 30), Matt-Sätze, Prüfungen aus `pruefeEintrag` und

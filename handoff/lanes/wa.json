@@ -1,19 +1,17 @@
 {
   "lane": "wa",
-  "ready": "b396def",
-  "ready_base": "8019780",
+  "ready": "1485ad4",
+  "ready_base": "f39d5c2",
   "done": false,
   "waits_on": [],
   "wiring": [
     "Erst mit TE.10: sw.js – warum.js, warum.json und (falls noch nicht drin) begleiter.js in die Cache-Liste, Cache-Version C erhöhen (3 Zeilen). warum-wert.json braucht die App nicht."
   ],
-  "questions": [
-    {"id": "wa-q2", "since": "2026-12-28 11:10", "text": "28 von 59 Karten des Piloten haben ein leeres „nicht“: Der Lektionszug ist dort auch der beste, und human.json kennt keinen anderen Zug ab 8 % (meist späte Züge, z. B. London ab Bg3 und beide Angriffsrunden). (a) Regel aus PLAN.md, Abschnitt 14 bleibt: dort erklärt der Eintrag nur warum und plan. (b) Ist die Auswahl leer, kommt der zweitbeste Zug von Stockfish dazu. Preis von (b): kein neuer Engine-Lauf (warum-wert.json hat schon alle Züge mit Tiefe 20), nur eine kleine Änderung in andere()/pruefeEintrag (warum.js) und 28 neue Sätze in den Notizen. Ohne Antwort bleibt es bei (a)."}
-  ],
-  "next": "WA.3: Prüfung aller Einträge in tests/warum-daten.test.mjs ausbauen (Schritte 1–4 in lanes/status/wa.md, Nächster Schritt): im freien Satz genannte Figur+Feld steht auf dem Brett vor oder nach dem Zug; genannte SAN-Züge spielbar in Stellung, Folge oder Plan (Züge in plan.s am Rundenende wie Ba3, Bb2, h3, …Qb6 als spätere Absicht zulassen); kein „bester Zug“ über 30 cp (vorhanden); nicht widerspricht ok/w der Karte nicht; keine Person (Namensliste, Muster Caro-Kann statt Kann). Werkzeug: node tools/warum.mjs --ohne-engine baut warum.json aus tools/warum-notizen.json neu (Engine nur ohne den Schalter). Antwort auf wa-q2 vorher in handoff/answers/wa.md prüfen: bei (b) zuerst andere() erweitern und 28 Notizen ergänzen. Für WA.4 vormerken: Kommentar zu plan() in warum.js (am Rundenende gilt jetzt die Notiz p statt des Merksatzes) angleichen.",
+  "questions": [],
+  "next": "WA.4: docs/warum.md anlegen (Inhalt siehe lanes/status/wa.md, Nächster Schritt): Format der drei Dateien, Regeln (Auswahl inkl. zweitbester Zug bei leerer Auswahl nach wa-q2, Wortwahl spielbar/kostet/objektiv stärker/bester Zug, Matt-Sätze, pruefeEintrag und pruefeText mit den vier Regeln), alle Konstanten aus K mit Begründung, alle festen Sätze aus FEST, Anleitung für die Reihe (--vorlage, Notizen, --ohne-engine, Tests), Hinweis für die Stimme (Züge mitten im Satz), Zahl der Lektionszüge je Paket aus lessons.js (zugKarten je Gruppe zählen) mit Schätzung aus dem Pilot. Abnahme: Test (z. B. tests/warum-doc.test.mjs) prüft, dass jede Konstante aus K mit ihrem Wert und jeder Satz aus FEST wörtlich im Dokument steht. Dazu den Kommentar zu plan() in warum.js angleichen (am Rundenende gilt die Notiz p, Merksatz nur ohne Notiz). Danach TASKS.md WA.4 abhaken und done: true.",
   "round": {
-    "turns": 30,
-    "minutes": 40,
+    "turns": 35,
+    "minutes": 45,
     "account": "c3"
   }
 }
