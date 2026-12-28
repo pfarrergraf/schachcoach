@@ -538,5 +538,5 @@ export function alle(){const o=[...Object.values(SATZ).flat(),...FEST],W='kqrbn'
  for(let n=0;n<=20;n++){o.push(zuegeRichtig(n));if(n)o.push(`Noch einmal ab Zug ${n}.`,`Spiele alles von vorn bis Zug ${n}.`,`Bis Zug ${n} ist das Theorie.`);if(n&&n%5==0)o.push(`Zug ${n}:`)}
  // Kreislauf (TE.4): Regeln, Übungsformen, Schritttitel aus empfehlung, Ursachen. Persönliche Gründe aus diagnose() gehören nie hierher.
  o.push(URSACHE_FRAGE,REGEL_TITEL,...Object.values(REGELN).map(r=>r.text),...URSACHEN.map(u=>u.text),...SELBST.map(s=>s.text));
- for(const f of FORMEN)o.push(f.name+'.',f.inhalt+'.');for(const k of KOMPETENZEN)for(const f of FORMEN)o.push(`${k.name}: ${f.name}`);
+ for(const f of FORMEN)o.push(f.name+'.',f.inhalt+'.');for(const k of KOMPETENZEN)for(const f of FORMEN)o.push(`${k.kurz}: ${f.name}`);
  return o}

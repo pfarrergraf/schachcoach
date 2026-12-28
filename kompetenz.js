@@ -25,18 +25,18 @@ export const K={
  BELEGT_P:.10             // Rückgang gilt als belegt bis 10 % Irrtumswahrscheinlichkeit (einseitig): 1 von 10 Kuren darf zu Unrecht `behoben` heißen
 };
 
-// Zehn Kompetenzen, Reihenfolge wie im Plan. `voraus`: setzt voraus.
+// Zehn Kompetenzen, Reihenfolge wie im Plan. `kurz`: Name in Schritttiteln (390 px breit). `voraus`: setzt voraus.
 export const KOMPETENZEN=[
- {id:'sicherheit',name:'Kontrolle vor dem Zug',voraus:[]},
- {id:'drohung',name:'Drohungen des Gegners erkennen',voraus:['sicherheit']},
- {id:'taktik',name:'Eigene Möglichkeiten nutzen',voraus:['sicherheit']},
- {id:'matt',name:'Mattbilder',voraus:[]},
- {id:'rechnen',name:'Varianten berechnen',voraus:['taktik']},
- {id:'eroeffnung',name:'Repertoire verstehen und behalten',voraus:[]},
- {id:'plan',name:'Pläne im Mittelspiel',voraus:[]},
- {id:'verwerten',name:'Vorteil verwerten',voraus:['sicherheit']},
- {id:'endspiel',name:'Endspieltechnik',voraus:[]},
- {id:'zeit',name:'Zeit einteilen, unter Druck entscheiden',voraus:[]}];
+ {id:'sicherheit',name:'Kontrolle vor dem Zug',kurz:'Kontrolle',voraus:[]},
+ {id:'drohung',name:'Drohungen des Gegners erkennen',kurz:'Drohungen',voraus:['sicherheit']},
+ {id:'taktik',name:'Eigene Möglichkeiten nutzen',kurz:'Chancen',voraus:['sicherheit']},
+ {id:'matt',name:'Mattbilder',kurz:'Mattbilder',voraus:[]},
+ {id:'rechnen',name:'Varianten berechnen',kurz:'Rechnen',voraus:['taktik']},
+ {id:'eroeffnung',name:'Repertoire verstehen und behalten',kurz:'Repertoire',voraus:[]},
+ {id:'plan',name:'Pläne im Mittelspiel',kurz:'Pläne',voraus:[]},
+ {id:'verwerten',name:'Vorteil verwerten',kurz:'Verwerten',voraus:['sicherheit']},
+ {id:'endspiel',name:'Endspieltechnik',kurz:'Endspiel',voraus:[]},
+ {id:'zeit',name:'Zeit einteilen, unter Druck entscheiden',kurz:'Zeit',voraus:[]}];
 export const IDS=KOMPETENZEN.map(k=>k.id);
 const VORAUS=Object.fromEntries(KOMPETENZEN.map(k=>[k.id,k.voraus]));
 

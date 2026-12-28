@@ -187,3 +187,10 @@ test('Empfehlung: zwei Kuren teilen die Zeit, ohne C und D ohne Paare; ohne Foku
  const neu=empfehlung(neuesModell(),30,{daten:BASIS,jetzt:T});assert.ok(neu.length&&neu.every(x=>x.komp=='sicherheit'&&x.status==null&&x.form!='regel'),'Kandidat aus den Partien ohne Kur');
  assert.deepEqual(empfehlung(START.modell,1,{jetzt:J}),[]);assert.deepEqual(empfehlung(START.modell,0,{jetzt:J}),[]);
  assert.equal(planMit(15,[]).items.filter(i=>i.art=='plan').length,0)});
+test('B6: kurze Schritttitel ohne doppelten Doppelpunkt, Kennungen bleiben',async()=>{const {KOMPETENZEN}=await import('../kompetenz.js');
+ const l=empfehlung(setze(START.modell,'training'),60,{jetzt:T}),t=Object.fromEntries(l.map(x=>[x.id,x.t]));
+ assert.equal(t['k|sicherheit|D'],'Kontrolle: Kontrast');assert.equal(t['k|sicherheit|C'],'Kontrolle: Neue Stellungen');
+ assert.ok(l.every(x=>/^k\|sicherheit\|(regel|[A-E])$/.test(x.id)),'Kennungen der Schritte unverändert');
+ for(const k of KOMPETENZEN)for(const f of FORMEN){const s=`${k.kurz}: ${f.name}`;assert.ok(s.length<=28,s);assert.equal(s.split(':').length,2,s)}
+ const app=(await import('node:fs')).readFileSync(new URL('../app.js',import.meta.url),'utf8');
+ assert.match(app,/e\.typ=='plan'\?\(e\.komp\?e\.t:'Dein Plan: '\+e\.t\)/,'Kurschritte in Heute ohne „Dein Plan:“')});
