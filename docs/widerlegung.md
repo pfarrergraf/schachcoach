@@ -105,7 +105,7 @@ Bei jedem Zug des Verteidigers gilt die **erste** Regel, die stimmt, in dieser R
 |---|---|---|---|
 | 1 | `einziger` | einziger legaler Zug | `einziger` |
 | 2 | `verlustMatt` | der Zug führt nicht ins Matt, jeder andere schon (vor `verlust` geprüft, weil Abstände zu Matts keine Bauern sind) | `verlustMatt` |
-| 3 | `verlust` | jeder andere Zug verliert mindestens `ERZWUNGEN_CP` mehr; `cp` = kleinster Abstand; nicht, wenn der Zug selbst ins Matt führt | `verlust` |
+| 3 | `verlust` | jeder andere Zug verliert mindestens `ERZWUNGEN_CP` mehr; `cp` = kleinster Abstand; nicht, wenn der Zug selbst ins Matt führt. Ab `LAGE_ENTSCHIEDEN_CP` steht statt der Zahl `verlustEntscheidend` (WL.10) | `verlust` |
 | 4 | `drohung` | nach jeder Antwort spielt der Angreifer denselben Zug `z`: Hauptzeile jeder Antwort aus derselben MultiPV-Rechnung, beim gespielten Zug der nächste Zug der Folge; `z` muss schlagen, Schach geben oder umwandeln | `drohung` |
 | 5 | `beste` | sonst: beste Verteidigung, nicht „erzwungen“ | `beste` |
 
@@ -183,8 +183,10 @@ Dein Turm auf f1 war angegriffen. Rf5+ gibt Schach und bringt den Turm von f1 in
 Rf2 (+6,7), Rf4, Rf5+ und Rf7 (+6,2) liegen innerhalb von 50 cp. Stufe 3: Bd3+ und Rc5+ geben Schach und greifen je
 eine zweite Figur an (den Läufer e2, den Springer c6), verlieren aber („Bd3+ liegt nahe, kostet aber 1,9 Bauern.“ mit
 der Widerlegung Rxd3+ cxd3 Bxf1). Rxc6 (Turm in einen von b7 gedeckten Springer) und a4+ (beliebiges Schach) verlieren
-auch, gewinnen aber auf den ersten Blick nichts. Mit dem früher gespielten Zug Rf6 kommt „Rf6 liegt nahe, kostet aber
-11,0 Bauern.“ dazu, mit der Widerlegung gxf6.
+auch, gewinnen aber auf den ersten Blick nichts. Mit dem früher gespielten Zug Rf6 kommt „Rf6 liegt nahe, verliert aber
+entscheidend.“ dazu, mit der Widerlegung gxf6. Rf6 kostet 11,0 Bauern; jenseits von 9,9 Bauern nennt der Satz
+keine Zahl mehr (`verlockendEntscheidend`, WL.10), ebenso `einzigEntscheidend` für „Jeder andere Zug ist mindestens …
+schlechter“.
 
 ## Urteil in drei Stufen (WL.5)
 
@@ -258,7 +260,8 @@ besetzt, Gegner hat Turm oder Dame), `endspiel` (`'turm'`: nur Türme und Bauern
 | `turm` | in deinem Weg greift ein gegnerischer Turm einen Bauern an, im besten nicht | `uTurm` |
 | `grundreihe` | in deinem Weg ist die Grundreihe ohne Luft, im besten nicht | `uGrundreihe` |
 
-Die Teile stehen mit Semikolon in `unterschied`; stimmt keines, steht `uKeiner` mit dem Abstand in Bauern.
+Die Teile stehen mit Semikolon in `unterschied`; stimmt keines, steht `uKeiner` mit dem Abstand in Bauern, ab
+`LAGE_ENTSCHIEDEN_CP` `uKeinerEntscheidend` ohne Zahl (WL.10).
 
 Beispiel, Fall aus PLAN.md 15.2 mit der weißen Dame auf c4 (Stockfish, Tiefe 18, `URTEIL` in
 `tests/widerlegung-faelle.mjs`); mit der Dame auf g4 ist der Text derselbe:
@@ -389,6 +392,7 @@ brauchen vor dem Hochladen eine Vertonung (PLAN.md, Abschnitt 6).
 - `still`: ist ein stiller Zug
 - `einziger`: ist der einzige legale Zug
 - `verlust`: ist erzwungen: Jeder andere Zug kostet mindestens {cp} Bauern mehr
+- `verlustEntscheidend`: ist erzwungen: Jeder andere Zug verliert entscheidend
 - `verlustMatt`: ist erzwungen: Jeder andere Zug führt zum Matt
 - `drohung`: ist erzwungen: Gegen {z} hilft kein Zug
 - `beste`: ist die beste Verteidigung
@@ -416,9 +420,11 @@ brauchen vor dem Hochladen eine Vertonung (PLAN.md, Abschnitt 6).
 - `gleichMehr`: {z} sind gleich gut.
 - `gleichViele`: Gleich gut sind unter anderem {z}.
 - `einzig`: Jeder andere Zug ist mindestens {cp} Bauern schlechter.
+- `einzigEntscheidend`: Jeder andere Zug verliert entscheidend.
 - `einzigMatt`: Nur dieser Zug führt zum Matt.
 - `einzigLegal`: Es war der einzige legale Zug.
 - `verlockend`: {zug} liegt nahe, kostet aber {cp} Bauern.
+- `verlockendEntscheidend`: {zug} liegt nahe, verliert aber entscheidend.
 - `verlockendMatt`: {zug} liegt nahe, lässt aber das Matt aus.
 - `verlockendMattGegen`: {zug} liegt nahe, führt aber ins Matt.
 - `frueher`: Diesen Zug hast du hier früher gespielt.
@@ -442,6 +448,7 @@ brauchen vor dem Hochladen eine Vertonung (PLAN.md, Abschnitt 6).
 - `uTurm`: in deinem Weg greift der gegnerische Turm den Bauern auf {z} an
 - `uGrundreihe`: in deinem Weg hat dein König auf der Grundreihe keine Luft
 - `uKeiner`: Der beste Weg ist um {cp} Bauern besser.
+- `uKeinerEntscheidend`: Der beste Weg ist entscheidend besser.
 - `partie`: In der Partie kam {zug}.
 - `rang`: {z} ({zahl}, {wort})
 - `rangWort`: {z} ({wort})

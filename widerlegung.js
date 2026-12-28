@@ -43,7 +43,7 @@ export const K={
  LAGE_LEICHT_CP:50,  // Gesamtlage und Wort je Zug: ab diesem Betrag „leicht besser/schlechter“, darunter „ausgeglichen“
  LAGE_DEUTLICH_CP:150, // ab diesem Betrag „deutlich besser/schlechter“
  LAGE_ENTSCHIEDEN_CP:995, // ab diesem Betrag (oder Matt) „gewonnen/verloren“; so viel rundet nicht mehr auf 9,9 Bauern. Ab hier
-                     // keine Zahl, nur das Wort (WL.10)
+                     // keine Zahl, nur das Wort, und Differenzen „entscheidend“ statt Bauern (WL.10)
  POINTE_CP:100,      // PLAN: Pointe, wo ein verlockender Zug des Lernenden mindestens so viel schlechter ist als der beste
  // Denkimpuls, Folgeentscheidung, Wiedererkennung (PLAN 16.2)
  ENTSCHEIDUNG_MAX:2, // PLAN: „höchstens zwei Folgeentscheidungen je Aufgabe“
@@ -62,7 +62,7 @@ const UCI=/^[a-h][1-8][a-h][1-8][qrbn]?$/;
 export function zug(fen,m){try{return new Chess(fen).move(typeof m=='string'&&UCI.test(m)?{from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]}:m)}catch{return null}}
 export const uci=m=>m.from+m.to+(m.promotion||'');
 const matt=cp=>Math.abs(cp)>=K.MATT_CP;
-// WL.10: ab LAGE_ENTSCHIEDEN_CP ist ein Wert keine Bauernzahl mehr (zahl)
+// WL.10: ab LAGE_ENTSCHIEDEN_CP ist ein Wert (zahl) oder eine Differenz keine Bauernzahl mehr, sondern „entscheidend“
 const entschieden=cp=>Math.abs(cp)>=K.LAGE_ENTSCHIEDEN_CP;
 export const bauern=cp=>(cp/100).toFixed(1).replace('.',',');
 const fuell=(t,v)=>t.replace(/\{(\w+)\}/g,(_,k)=>v[k]??'{'+k+'}');
@@ -180,6 +180,7 @@ export const FEST={
  still:'ist ein stiller Zug',
  einziger:'ist der einzige legale Zug',
  verlust:'ist erzwungen: Jeder andere Zug kostet mindestens {cp} Bauern mehr',
+ verlustEntscheidend:'ist erzwungen: Jeder andere Zug verliert entscheidend',
  verlustMatt:'ist erzwungen: Jeder andere Zug führt zum Matt',
  drohung:'ist erzwungen: Gegen {z} hilft kein Zug',
  beste:'ist die beste Verteidigung',
@@ -208,9 +209,11 @@ export const FEST={
  gleichMehr:'{z} sind gleich gut.',
  gleichViele:'Gleich gut sind unter anderem {z}.',
  einzig:'Jeder andere Zug ist mindestens {cp} Bauern schlechter.',
+ einzigEntscheidend:'Jeder andere Zug verliert entscheidend.',
  einzigMatt:'Nur dieser Zug führt zum Matt.',
  einzigLegal:'Es war der einzige legale Zug.',
  verlockend:'{zug} liegt nahe, kostet aber {cp} Bauern.',
+ verlockendEntscheidend:'{zug} liegt nahe, verliert aber entscheidend.',
  verlockendMatt:'{zug} liegt nahe, lässt aber das Matt aus.',
  verlockendMattGegen:'{zug} liegt nahe, führt aber ins Matt.',
  frueher:'Diesen Zug hast du hier früher gespielt.',
@@ -235,6 +238,7 @@ export const FEST={
  uTurm:'in deinem Weg greift der gegnerische Turm den Bauern auf {z} an',
  uGrundreihe:'in deinem Weg hat dein König auf der Grundreihe keine Luft',
  uKeiner:'Der beste Weg ist um {cp} Bauern besser.',
+ uKeinerEntscheidend:'Der beste Weg ist entscheidend besser.',
  partie:'In der Partie kam {zug}.',
  // Rangliste, Gesamtlage, Pointe in der Folge (PLAN 16.1)
  rang:'{z} ({zahl}, {wort})',
@@ -283,7 +287,7 @@ export function teil(fen,san,b){const x=lage(fen,san);if(!x)return null;
  if(b.t=='greift')return b.f==x.m.to?fuell(FEST.greift,{art:ART[x.N[b.z].t],z:b.z}):fuell(FEST.abzug,{mit:DAT[x.N[b.f].t],f:b.f,art:ART[x.N[b.z].t],z:b.z});
  return fuell(FEST[b.t],b)}
 // Teilsatz zur Erzwungen-Angabe
-export const erzTeil=e=>e.t=='verlust'?fuell(FEST.verlust,{cp:bauern(e.cp)}):e.t=='drohung'?fuell(FEST.drohung,{z:e.z}):FEST[e.t];
+export const erzTeil=e=>e.t=='verlust'?(entschieden(e.cp)?FEST.verlustEntscheidend:fuell(FEST.verlust,{cp:bauern(e.cp)})):e.t=='drohung'?fuell(FEST.drohung,{z:e.z}):FEST[e.t];
 // Satz eines Schritts: „Tg4 sperrt die g-Linie und greift den Springer auf f4 an. Ebenso gut: Tg3, Tg5.“
 export function satz(s){const t=[...new Set(s.b.map(b=>teil(s.fen,s.san,b)))];if(s.e)t.push(erzTeil(s.e));if(!t.length)t.push(FEST.still);
  return s.san+' '+liste(t)+'.'+(s.gleich?.length?' '+fuell(FEST.ebenso,{z:s.gleich.join(', ')}):'')}
@@ -401,7 +405,7 @@ export const gleichGut=(w,u)=>{const b=w.z[0];return w.z.filter(e=>e.uci!=u&&(ma
 export function einzig(fen,w,u){if(new Chess(fen).moves().length==1)return{t:'legal'};const [b,z]=w.z;if(b.uci!=u)return null;
  if(!z)return null;if(matt(b.cp)&&b.cp>0&&!(matt(z.cp)&&z.cp>0))return{t:'matt'};
  const ab=b.cp-z.cp;return ab>=K.ERZWUNGEN_CP&&!matt(b.cp)?{t:'verlust',cp:ab}:null}
-const einzigSatz=e=>e.t=='legal'?FEST.einzigLegal:e.t=='matt'?FEST.einzigMatt:fuell(FEST.einzig,{cp:bauern(e.cp)});
+const einzigSatz=e=>e.t=='legal'?FEST.einzigLegal:e.t=='matt'?FEST.einzigMatt:entschieden(e.cp)?FEST.einzigEntscheidend:fuell(FEST.einzig,{cp:bauern(e.cp)});
 const gleichSatz=g=>g.length>K.GLEICH_GUT_MAX?fuell(FEST.gleichViele,{z:liste(g.slice(0,K.GLEICH_GUT_MAX))}):fuell(g.length==1?FEST.gleichEins:FEST.gleichMehr,{z:liste(g)});
 // Lage vor dem Zug. wn = Werte der Stellung nach einem Nullzug (Gegner am Zug), e = Ergebnis entlang der besten Zeile
 // (vorschau, seit WL.6 statt der gerechneten Folge) und ein = einzig()
@@ -458,7 +462,7 @@ export function verlockende(fen,w,u,frueher=null,mensch=null,grenze=K.VERLOCKEND
  const f=fu&&w.z.find(e=>e.uci==fu&&schlecht(e)),o=f?[...N.slice(0,K.VERLOCKEND_MAX-1),f]:N.slice(0,K.VERLOCKEND_MAX);
  return o.map(e=>({san:e.san,uci:e.uci,cp:e.cp,verlust:b.cp-e.cp,...(e===f?{frueher:true}:{})}))}
 export function verlockendSatz(w,v){const b=w.z[0];
- const t=matt(v.cp)&&v.cp<0?fuell(FEST.verlockendMattGegen,{zug:v.san}):matt(b.cp)&&b.cp>0?fuell(FEST.verlockendMatt,{zug:v.san}):fuell(FEST.verlockend,{zug:v.san,cp:bauern(v.verlust)});
+ const t=matt(v.cp)&&v.cp<0?fuell(FEST.verlockendMattGegen,{zug:v.san}):matt(b.cp)&&b.cp>0?fuell(FEST.verlockendMatt,{zug:v.san}):fuell(entschieden(v.verlust)?FEST.verlockendEntscheidend:FEST.verlockend,{zug:v.san,cp:bauern(v.verlust)});
  return v.frueher?t+' '+FEST.frueher:t}
 // Teile in der Reihenfolge der Anzeige und Stufe: 1 Lage, Zug, gleich gut; 2 dazu die Folge (einziger Zug); 3 dazu die
 // verlockenden Züge. teile nennt nur, was etwas zu sagen hat.
@@ -586,7 +590,7 @@ export function unterschiede(M,B){const o=[];
  if(M.turm.length&&!B.turm.length)o.push({t:'turm',z:M.turm[0]});
  if(M.grundreihe&&!B.grundreihe)o.push({t:'grundreihe'});
  return o.slice(0,K.UNTERSCHIED_MAX)}
-export function unterschiedSatz(U,cp){if(!U.length)return fuell(FEST.uKeiner,{cp:bauern(cp)});
+export function unterschiedSatz(U,cp){if(!U.length)return entschieden(cp)?FEST.uKeinerEntscheidend:fuell(FEST.uKeiner,{cp:bauern(cp)});
  const t=U.map(u=>u.t=='material'?fuell(FEST.uMaterial,{n:u.n==1?'einem Bauern':u.n+' Bauern'}):u.t=='schwach'?fuell(FEST.uSchwach,{z:liste(u.z)})
   :u.t=='turm'?fuell(FEST.uTurm,u):FEST[{endspiel:'uEndspiel',grundreihe:'uGrundreihe'}[u.t]]).join('; ');
  return fuell(FEST.unterschied,{u:t[0].toUpperCase()+t.slice(1)})}
