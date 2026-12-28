@@ -449,7 +449,7 @@ test('BE.10: Zeit um, Engine aus, Zug zu weit hinter dem besten: kein falscher A
 test('BE.10: Taktik, Zugkarte, eigene Fehler und Blickschule begründen den richtigen Zug',()=>{
  const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)));
  const mi=fn('async function mistake(','\nconst faelligeFehler');
- assert.match(mi,/say\(`\$\{de\(m\.san\)\}\. Genau\.`,'good'\);await richtigZeig\(x\.fen,m,\{frueher:x\.san,/);assert.doesNotMatch(mi,/gain\(/,'kein Satz über den Zug der Engine');
+ assert.match(mi,/say\(`\$\{de\(m\.san\)\}\. Genau\.`,'good'\);const rz=await richtigZeig\(x\.fen,m,\{frueher:x\.san,/);assert.doesNotMatch(mi,/gain\(/,'kein Satz über den Zug der Engine');
  assert.match(mi,/if\(loss<=50\)\{ask\(''\);sek=\(performance\.now\(\)-t0\)\/1e3;say\(/,'Zeit beim richtigen Zug, ohne Rechnung und „Mehr“ (zählt für die Note)');assert.match(mi,/return\{ok:!wrong,tipp:h>0,fehl:wrong,sek,/);
  const pu=fn('async function puzzle(','\nasync function tactics(');
  assert.match(pu,/\{k1\?\?=\{f,a,m\};c\.move\(a\.san\)/);assert.match(pu,/if\(k1\)\{B\.set\(k1\.f,\{last:k1\.m\}\);B\.arrows\(\[\[k1\.a\.from,k1\.a\.to\]\]\);await richtigZeig\(k1\.f,k1\.a,/);
@@ -500,6 +500,9 @@ test('BE.11: Fehler zeigt Urteil und Widerlegung; genau mit „anders“ (Taktik
  assert.ok(t.includes(de('Qa1+ gibt Schach')+'.')||t.some(x=>x.startsWith('Da1+')),t.join(' | '));
  ({F,txt,kurz}=await u11(fall));m=Wl.zug(fall.fen,'Qa6');assert.equal(await F.beurteilt(m,{fen:fall.fen},{anders:F.ANDERS}),'genau');
  t=txt();assert.match(t[1],/^Da6 ist genau\./);assert.equal(t[2],'Gesucht ist hier aber ein anderer Zug.');assert.deepEqual(kurz,[['Qa6',[],fall.fen]],'dann neu versuchen');
+ ({F,txt,kurz}=await u11(fall));const d4=Wl.zug(fall.fen,'Qd4');assert.equal(await F.beurteilt(d4,{fen:fall.fen},{anders:F.ANDERS}),'geht');
+ assert.deepEqual(txt().slice(1),['Dd4 geht, aber es gab mehr. Du bietest den Damentausch an. Mit einem Mehrbauern zu tauschen ist eine gute Faustregel.'],'Taktik, Zugkarte: ohne besten Zug und ohne Wege');
+ assert.deepEqual(kurz,[['Qd4',[],fall.fen]],'dann neu versuchen');
  ({F,txt,kurz}=await u11(fall));assert.equal(await F.beurteilt(m,{fen:fall.fen}),'genau');assert.deepEqual(kurz,[],'eigene Fehler: genau löst die Karte');
  ({F,txt,kurz}=await u11(fall,{wirft:true}));assert.equal(await F.beurteilt(Wl.zug(fall.fen,'Qd4'),{fen:fall.fen}),null);assert.deepEqual(kurz,[['Qd4',[],fall.fen]],'ohne Engine wie bisher')});
 
@@ -514,6 +517,16 @@ test('BE.11: Fehlerkarte, Taktik und Zugkarte rufen das Urteil; „Das reicht ni
  const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)));
  assert.doesNotMatch(a,/Das reicht nicht/);const mi=fn('async function mistake(','\nconst faelligeFehler');
  assert.match(mi,/if\(u=='genau'\|\|u=='geht'\)\{ask\(''\);sek=\(t1-t0\)\/1e3;geht=u=='geht';dann\(\);break\}wrong\+\+/);
- assert.match(mi,/if\(!pz\)\{await partieZeig\(x\.fen,x\.san\);alive\(\)\}/);assert.match(mi,/\.\.\.\(geht&&!wrong\?\{note:2\}:\{\}\)/,'„geht“ zählt als gelöst mit Note 2');
+ assert.match(mi,/if\(!pz\)\{await partieZeig\(x\.fen,x\.san,pv\);alive\(\)\}/);assert.match(mi,/pv=rz\?\.verlockend\?\.find\(v=>v\.frueher\)\?\?null;if\(pv&&rz\.mehr\)pz=true;break\}/,'unter „Mehr“ schon gezeigt: nicht noch einmal');
+ assert.match(a,/if\(m\)await richtigZeig\(k\.fen,m,\{back:\{fen:m\.after,last:m\},urteil:false\}\)/,'Zugkarte: kein Urteil über den Lektionszug');assert.match(mi,/\.\.\.\(geht&&!wrong\?\{note:2\}:\{\}\)/,'„geht“ zählt als gelöst mit Note 2');
  assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/wl\?widerlegt\(m,\{fen:k\.fen,last\},\{urteil:true\}\)/);
  assert.match(a,/async function widerlegt\(m,back,\{stark=null,knopf=null,urteil=false\}=\{\}\)\{if\(urteil\)return beurteilt\(m,back,\{knopf,anders:ANDERS\}\)/)});
+
+test('BE.11: Partiezug nach dem schnellen „Genau.“: schon unter „Mehr“ gezeigt, sonst ohne neue Rechnung aus der Begründung',async()=>{
+ const fall=RICHTIG.pflicht,m=Wl.zug(fall.fen,fall.zug);let {F,txt,gerechnet}=await u11(fall,{antworten:['m']});
+ let R=await F.richtigZeig(fall.fen,m,{frueher:'Rf6',back:{fen:m.after,last:m},urteil:false});const v=R.verlockend.find(v=>v.frueher);
+ assert.equal(R.mehr,true);assert.equal(v.san,'Rf6');assert.equal(txt().filter(t=>t=='Deshalb war Tf6 ein Fehler.').length,1,'unter „Mehr“ einmal; mistake überspringt dann den Partiezug');
+ ({F,txt,gerechnet}=await u11(fall));R=await F.richtigZeig(fall.fen,m,{frueher:'Rf6',back:{fen:m.after,last:m},urteil:false});assert.equal(R.mehr,undefined);
+ const n=gerechnet.length;await F.partieZeig(fall.fen,'Rf6',R.verlockend.find(v=>v.frueher));const t=txt();
+ assert.equal(gerechnet.length,n,'keine neue Rechnung');assert.ok(t.indexOf('In der Partie kam Tf6.')>0);assert.equal(t.at(-1),'Deshalb war Tf6 ein Fehler.');
+ assert.equal(t.filter(x=>x=='Deshalb war Tf6 ein Fehler.').length,1)});
