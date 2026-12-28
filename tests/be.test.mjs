@@ -566,9 +566,10 @@ test('BE.13: Taktik und Zugkarte sagen nur das dreistufige Urteil; ohne Urteil (
  assert.doesNotMatch(fn('async function puzzle(','\nasync function tactics('),/say\(`\$\{de\(a\.san\)\}\. Das ist es nicht\.`\)/,'Taktik: kein Urteil vor dem Urteil');
  assert.doesNotMatch(fn('async function zugKarte(','\n// Sicher oder Falle?'),/wl=true;say\(/,'Zugkarte: kein Urteil vor dem Urteil');
  const fall=URTEIL.c4,vorab=['Td5. Das ist es nicht.'];
- for(const [zug,t] of [['Rd5','fehler'],['Qd4','geht'],['Qa6','genau']]){const {F,txt}=await u11(fall);
+ for(const [zug,t] of [['Rd5','fehler'],['Qd4','geht'],['Qa6','genau']]){const {F,txt,log}=await u11(fall);
   assert.equal(await F.beurteilt(Wl.zug(fall.fen,zug),{fen:fall.fen},{anders:F.ANDERS,vorab}),t);const x=txt();
-  assert.ok(!x.includes(vorab[0]),zug+': nur das dreistufige Urteil');assert.equal(x.filter(s=>/ist es nicht|^\S+ (ist ein Fehler|geht, aber|ist genau)/.test(s)).length,1,zug+': '+x.join(' | '))}
+  assert.ok(!x.includes(vorab[0]),zug+': nur das dreistufige Urteil');
+  const u=log.find(l=>/^\S+ (ist ein Fehler|geht, aber|ist genau)/.test(l[0]));assert.equal(u[2],vorab[0],zug+': das Urteil spricht den alten Clip, bis es vertont ist');assert.equal(x.filter(s=>/ist es nicht|^\S+ (ist ein Fehler|geht, aber|ist genau)/.test(s)).length,1,zug+': '+x.join(' | '))}
  const {F,txt,kurz}=await u11(fall,{wirft:true});assert.equal(await F.beurteilt(Wl.zug(fall.fen,'Rd5'),{fen:fall.fen},{anders:F.ANDERS,vorab}),null);
  assert.equal(txt().filter(s=>s==vorab[0]).length,1,'ohne Urteil der alte Satz');assert.deepEqual(kurz,[['Rd5',[],fall.fen]])});
 

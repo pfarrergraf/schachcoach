@@ -147,7 +147,7 @@ async function widerlegt(m,back,{stark=null,knopf=null,urteil=false,vorab=null}=
 // dem Zug erst auf „Mehr“. „genau“ sagt nur den Absatz, mit anders dahinter, wo ein anderer Zug gesucht ist (Taktik, Zugkarte), dann neu
 // versuchen. Mit anders nennt der Absatz weder den besten Zug noch die Wege (die Aufgabe bliebe sonst ohne Lösung, die Zugkarte
 // behauptete einen „besten Zug“ statt des Lektionszugs): nur Urteil, Absicht und Faustregel. Ohne Urteil (Zeit um, Engine aus) wie
-// widerlegt. Der Absatz bleibt stumm, bis die Sätze vertont sind. -> 'genau' | 'geht' | 'fehler' | null
+// widerlegt. Der Absatz bleibt stumm, bis die Sätze vertont sind; mit vorab (BE.13: Satz für den Fall ohne Urteil) spricht er dessen Clip. -> 'genau' | 'geht' | 'fehler' | null
 const URTEIL_BIS=20e3,ANDERS='Gesucht ist hier aber ein anderer Zug.';
 // BE.12: Rechenfunktion für widerlegung.js wie wlFolge, Zeitgrenze bis ab jetzt (jeder Teil, auch „Mehr“, bekommt eine neue). c merkt
 // sich die Werte je Stellung, damit urteilKurz nach begruendungKurz nichts doppelt rechnet.
@@ -162,7 +162,7 @@ async function urteilWege(R,back){for(const [k,W] of [['Dein Weg:',R.wege.dein],
 async function wegeZeig(R,back){const U=await urteilMehr(R);if(U?.unterschied){ank=0;say(de(U.unterschied.satz),'',null)}if(U?.wege)await urteilWege(U,back)}
 async function beurteilt(m,back,{knopf=null,anders=null,vorab=null}={}){B.set(m.after,{last:m});B.flag(m.to);const R=await rechnend(()=>urteilRechne(back.fen,m));alive();
  const t=R?.urteil?.t;if(!t){if(vorab)say(...vorab);await widerlegt(m,back,{knopf});return null}
- ank=0;say(de(anders?[R.urteil.satz,R.absicht?.satz,R.faustregel?.satz].filter(Boolean).join(' '):R.text),{genau:'good',geht:'',fehler:'trap'}[t],null);
+ ank=0;say(de(anders?[R.urteil.satz,R.absicht?.satz,R.faustregel?.satz].filter(Boolean).join(' '):R.text),{genau:'good',geht:'',fehler:'trap'}[t],vorab?vorab[2]??vorab[0]:null);
  if(t=='fehler'){const U=await urteilMehr(R);if(U?.widerlegung?.schritte.length){await folgeZeig(m,U.widerlegung,back,knopf);return t}}
  else if(t=='geht'&&!anders){const k=await choose([['Mehr','m'],[knopf||'Weiter','w',1]]);alive();if(k!='m'){if(!knopf)B.set(back.fen,{last:back.last});return t}
   await wegeZeig(R,back);if(knopf){await choose([[knopf,1,1]]);alive()}return t}
