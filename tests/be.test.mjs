@@ -425,7 +425,8 @@ test('BE.10: Pflichtfall: Text nennt Tf5+, die gleich guten Züge und keinen Bau
  assert.ok(txt.includes('Lxf1 schlägt den Turm auf f1.'),txt.join(' | '));
  assert.equal(txt[txt.indexOf('Deshalb wäre Ld3+ ein Fehler.')-1],'Schwarz gewinnt einen Läufer.');assert.ok(txt.includes('Deshalb wäre Tc5+ ein Fehler.'));
  assert.equal(txt.at(-1),'Deshalb war Tf6 ein Fehler.','der früher gespielte Zug war ein Fehler, die anderen wären es');
- assert.deepEqual(knoepfe,[['Mehr','Weiter'],['Weiter'],['Weiter'],...Array(3).fill(['Nochmal zeigen','Weiter'])],'Ld3+ Txd3+ cxd3 Lxf1: drei Schritte');assert.equal(brett.at(-1),Wl.zug(RICHTIG.pflicht.fen,'Rf5+').after,'danach wieder die Stellung nach dem Zug')});
+ assert.deepEqual(knoepfe,[['Mehr','Weiter'],['Weiter'],['Widerlegung zeigen','Weiter'],['Weiter'],...Array(3).fill(['Nochmal zeigen','Weiter'])],'Ld3+ Txd3+ cxd3 Lxf1: drei Schritte, BE.19: Pointe vor cxd3');
+ assert.ok(txt.indexOf('Hier ist cxd3 richtig, nicht Txd3. Txd3 liegt nahe, kostet aber 1,4 Bauern.')<txt.indexOf('cxd3 schlägt den Turm auf d3 und ist die beste Verteidigung.'),txt.join(' | '));assert.equal(brett.at(-1),Wl.zug(RICHTIG.pflicht.fen,'Rf5+').after,'danach wieder die Stellung nach dem Zug')});
 
 test('BE.10: Einziger Zug: die Folge beginnt vor dem Zug mit dem gespielten Zug und endet ohne „Fehler“',async()=>{
  const F=RICHTIG.einzig,{R,log,txt,knoepfe,brett}=await rzLauf(F,{antworten:['m']});assert.equal(R.stufe,2);
@@ -648,14 +649,14 @@ test('BE.14: Fehler ohne Gewinn des Gegners: „verliert nichts sofort, lässt a
 // BE.19 (PLAN.md 16.1): Rangliste und Gesamtlage hinter „Mehr“, Pointe in der Folge, „Eigene Idee prüfen“. Planstellung
 // k2r3r/p5pp/PpN2p2/1P1n4/4p3/R1P1P3/6PP/5RK1 b mit den Werten aus tests/widerlegung-rang.mjs (Tiefe 18); die Tests rechnen nichts.
 import {RANG} from './widerlegung-rang.mjs';
-const u19=({antworten=[],zuege=[]}={})=>{const app=datei('app.js'),code=app.slice(app.indexOf('// BE.9: Widerlegung als Folge'),app.indexOf('// ---------- Taktik'));
+const u19=({antworten=[],zuege=[],uhr=0}={})=>{let T=0;const app=datei('app.js'),code=app.slice(app.indexOf('// BE.9: Widerlegung als Folge'),app.indexOf('// ---------- Taktik'));
  const log=[],knoepfe=[],brett=[],gerechnet=[],fragen=[],q=[...antworten],z=[...zuege];
  const B={set(f){brett.push(f)},flag(){},arrows(){}};
- const analyse=async(fen,{multi})=>{gerechnet.push(fen);return (RANG.werte[Wl.epd(fen)]||[]).slice(0,multi).map(([cp,,...pv])=>({cp,pv}))};
+ const analyse=async(fen,{multi})=>{gerechnet.push(fen+' '+multi);T+=uhr;return (RANG.werte[Wl.epd(fen)]||[]).slice(0,multi).map(([cp,,...pv])=>({cp,pv}))};
  const F=new Function('Wl','Chess','B','RED','analyse','choose','alive','say','ask','input','de','still','tick','wrongShow','sonst','ank','Date',code+'\nreturn {richtigZeig,beurteilt,mitIdee,ANDERS,IDEE,IDEE_ZUG}')(
   Wl,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.length?q.shift():(l.find(x=>x[2])||l[0])[1]},()=>{},
   (t,c,v)=>{log.push([t,c,v,gerechnet.length]);return{remove(){},isConnected:false}},(t,c,v)=>{if(t)fragen.push([t,v])},async()=>({m:Wl.zug(RANG.fen,z.shift())}),
-  de,async()=>{},()=>{},async()=>{},x=>e=>x,null,{now:()=>0});
+  de,async()=>{},()=>{},async()=>{},x=>e=>x,null,{now:()=>T});
  return {F,log,txt:()=>log.map(x=>x[0]),knoepfe,brett,gerechnet,fragen}};
 const W19=Wl.lies(RANG.fen,RANG.werte[Wl.epd(RANG.fen)].map(([cp,,...pv])=>({cp,pv})));
 const wieRang=(fen,{alle})=>(RANG.werte[Wl.epd(fen)]||[]).slice(0,alle?new Chess(fen).moves().length:4).map(([cp,,...pv])=>({cp,pv}));
@@ -664,7 +665,7 @@ test('BE.19: Sxe3 in der Planstellung: „Mehr“ bringt Gesamtlage und Ranglist
  const m=Wl.zug(RANG.fen,'Nxe3'),back={fen:m.after,last:m};
  let r=u19();await r.F.richtigZeig(RANG.fen,m,{back});assert.deepEqual(r.knoepfe,[['Mehr','Weiter']],'einziger Zug: „Mehr“ wie bisher');
  assert.ok(!r.txt().some(t=>/^Nach dem besten Zug|^Die besten Züge/.test(t)),'ohne „Mehr“ keine Rangliste');
- r=u19({antworten:['m']});const R=await r.F.richtigZeig(RANG.fen,m,{back}),t=r.txt();assert.equal(R.stufe,2);assert.ok(R.gleich.einzig,'Sxe3 ist der einzige Zug');
+ r=u19({antworten:['m'],uhr:1000});const R=await r.F.richtigZeig(RANG.fen,m,{back}),t=r.txt();assert.equal(R.stufe,2);assert.ok(R.gleich.einzig,'Sxe3 ist der einzige Zug');
  const G='Nach dem besten Zug Sxe3 stehst du deutlich schlechter (-3,4).',i=t.indexOf(G);assert.ok(i>0,t.join(' | '));
  assert.equal(t[i+1],de(Wl.rangliste(W19).satz));assert.match(t[i+1],/^Die besten Züge: Sxe3 \(-3,4, deutlich schlechter\), Tde8 /);
  assert.ok(!t.some(x=>/steht auf Platz/.test(x)),'der eigene Zug steht schon in der Liste');
@@ -672,6 +673,7 @@ test('BE.19: Sxe3 in der Planstellung: „Mehr“ bringt Gesamtlage und Ranglist
  const S=R.folge.schritte,P1=t.indexOf('Hier ist Txd8 richtig, nicht Sxf1. Sxf1 liegt nahe, kostet aber 1,7 Bauern.');
  assert.deepEqual(S.slice(0,3).map(s=>s.san),['Nxe3','Nxd8','Rxd8']);
  assert.ok(P1>t.indexOf(de(S[1].satz))&&P1<t.indexOf(de(S[2].satz)),'Pointe nach Sxd8, vor dem Zug Txd8: '+t.join(' | '));
+ assert.ok(r.log[P1][3]-r.log[t.indexOf(de(S[1].satz))][3]<=1,'bis zur Pointe höchstens eine Rechnung (die Stellung vor Txd8 mit allen Zügen), ihre Widerlegung erst auf Wunsch');
  assert.ok(t.indexOf('Hier ist f5 richtig, nicht Td1+. Td1+ liegt nahe, kostet aber 3,0 Bauern.')>t.indexOf(de(S[3].satz)),'zweite Pointe vor f5');
  assert.ok(r.knoepfe.some(k=>k.join()=='Widerlegung zeigen,Weiter'));assert.ok(!t.includes('Deshalb wäre Sxf1 ein Fehler.'),'Widerlegung nur auf Wunsch');
  // auf Wunsch die Widerlegung von Sxf1 (Sc6 …), danach steht das Brett wieder vor Txd8 und die Folge geht weiter
@@ -691,6 +693,9 @@ test('BE.19: Eigene Idee …Td6: Urteil, Widerlegung Td1 mit Fesselung als Folge
  assert.equal(t[a+1],'Dein Zug Td6 steht auf Platz 6 von 21 (-7,1, deutlich schlechter).');assert.equal(t[a+1],de(ich.satz));assert.equal(r.log[a+1][2],null);
  const W=await Wl.widerlegung(RANG.fen,'Rd6',wieRang);assert.equal(W.schritte[0].san,'Rd1');
  const f=t.findIndex(x=>x.startsWith('Td1 fesselt den Springer auf d5 an den Turm'));assert.ok(f>a+1,t.join(' | '));assert.ok(folgt(t,W.schritte,a)>f);
+ // Pointe in der Widerlegung, Zug um Zug: der Lernende verteidigt, Tc8 statt Sxe3; die Stellung lag schon mit allen Zügen im Speicher
+ const p=t.indexOf('Hier ist Tc8 richtig, nicht Sxe3. Sxe3 liegt nahe, führt aber ins Matt.');assert.ok(p>f&&p<t.indexOf(de(W.schritte[1].satz)),t.join(' | '));
+ assert.ok(r.knoepfe.some(x=>x.join()=='Widerlegung zeigen,Weiter'));assert.equal(new Set(r.gerechnet).size,r.gerechnet.length,'keine Stellung doppelt gerechnet');
  assert.equal(t.at(-1),'Deshalb war Td6 ein Fehler.');
  assert.deepEqual(r.knoepfe[0],['Eigene Idee prüfen','Weiter']);assert.deepEqual(r.knoepfe.at(-1),['Eigene Idee prüfen','Weiter'],'danach wieder die Knöpfe der Karte');
  assert.ok(r.knoepfe.some(x=>x.join()=='Nochmal zeigen,Weiter'),'kein „Noch einmal versuchen“: die Idee ist kein Versuch');
@@ -700,7 +705,7 @@ test('BE.19: Eigene Idee …Td6: Urteil, Widerlegung Td1 mit Fesselung als Folge
 
 test('BE.19: Solange die Aufgabe offen ist (anders), nennt das Urteil weder Rangliste noch Gesamtlage noch Platz',async()=>{
  const r=u19();await r.F.beurteilt(Wl.zug(RANG.fen,'Rd6'),{fen:RANG.fen},{anders:r.F.ANDERS,rang:true});
- assert.ok(!r.txt().some(t=>/Nach dem besten Zug|Die besten Züge|steht auf Platz|Sxe3/.test(t)),r.txt().join(' | '))});
+ assert.ok(!r.txt().some(t=>/Nach dem besten Zug|Die besten Züge|steht auf Platz|Hier ist|Sxe3/.test(t)),r.txt().join(' | '))});
 
 test('BE.19: Taktik, eigene Fehler und Zugkarte bieten nach der Karte „Eigene Idee prüfen“; Note und Protokoll bleiben unberührt',()=>{
  const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)));
@@ -712,4 +717,5 @@ test('BE.19: Taktik, eigene Fehler und Zugkarte bieten nach der Karte „Eigene 
  assert.match(fn('async function eigene(','\n'),/const r=await uebe\(x\);alive\(\);const k=await mitIdee\(r\.idee,\[\['Weiter',1,1\],\['Fertig','x'\]\]\)/);
  assert.equal((a.match(/await mitIdee\(\w+\.idee,\[\['Weiter',1,1\]\]\)/g)||[]).length,2,'Fehler aus der Partie und aus der Auswertung');
  const id=fn('async function ideeZeig(','\n// ---------- Taktik');assert.doesNotMatch(id,/Ln\.|addMistake|bump|done\(|S\.(r|th|hist)/,'die Idee zählt nicht');
+ assert.match(a,/r=await tue\(it\.x\);alive\(\);se\.zugabe\(\(performance\.now\(\)-t0\)\/1e3\);pruefPlan\(\);return\{idee:r\?\.idee\}\}/,'Fehlerkarte der Kur (tue → uebe)');
  assert.match(id,/beurteilt\(m,\{fen:I\.fen,last:I\.last\},\{knopf:'Weiter',rang:true,c:I\.c\}\)/,'ohne anders: die Aufgabe ist gelöst')});
