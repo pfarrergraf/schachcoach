@@ -2,7 +2,7 @@
 export const LESSONS = [
 {id:"caro-vorstoss-schwarz",kind:"main",side:"b",level:2,opening:"Caro-Kann",group:"Caro-Kann (Schwarz)",title:"Caro-Kann gegen den Vorstoß: Läufer raus, dann ...c5",
  idea:"Nach 3.e5 darfst du deinen Läufer c8 nicht einsperren. Erst Läufer nach f5, dann ...e6 und mit ...c5 gegen die Basis der weißen Kette.",
- line:["e4",{m:"c6",q:"Du hast Schwarz und willst ...d5 spielen, ohne den Läufer c8 einzusperren. Welcher Bauernzug bereitet das vor?",h:"Ein kleiner Zug mit dem c-Bauern.",t:"Caro-Kann. Anders als im Französischen bleibt die Diagonale c8 bis h3 offen."},
+ line:["e4",{m:"c6",q:"Du hast Schwarz und willst ...d5 spielen, ohne den Läufer c8 einzusperren. Welcher Bauernzug bereitet das vor?",h:"Ein kleiner Zug mit dem c-Bauern.",t:"Caro-Kann. Anders als im Französischen sperrt kein Bauer e6 den Läufer c8 ein. Sobald der Bauer d7 nach d5 zieht, ist die Diagonale c8 bis h3 offen."},
  "d4",{m:"d5",q:"Jetzt der Hebel gegen e4.",h:"Der d-Bauer greift an.",t:"Du stellst dich ins Zentrum. Weiß muss sich entscheiden."},
  ["e5","Der Vorstoß. Weiß gewinnt Raum, aber sein Bauer e5 will gedeckt sein."],
  {m:"Bf5",q:"Dein Läufer c8 ist deine beste Figur. Was tust du mit ihm, solange ...e6 ihn noch nicht einsperrt?",h:"Vor die Bauernkette, auf die helle Diagonale.",t:"Der Läufer ist draußen, bevor die Bauernkette ihn einmauert. Das ist der ganze Sinn dieses Aufbaus."},
@@ -19,7 +19,7 @@ export const LESSONS = [
  {at:8,intro:"Zweite Runde: Weiß tauscht deinen schönen Läufer sofort. Das passiert bei Gegnern deiner Stärke am häufigsten.",line:[["Bd3","Er will deinen Läufer tauschen."],
   {m:"Bxd3",q:"Weiß bietet den Tausch an. Nimmst du an?",h:"Der Tausch hilft dir, weil du weniger Raum hast.",t:"Tausche ruhig. Weiß hat mehr Raum, und jeder Tausch macht dir das Leben leichter.",ok:{Bg6:"Geht auch. Nach Lxg6 hxg6 ist deine Bauernstellung etwas gelockert, die h-Linie aber offen."}},
   "Qxd3",{m:"Qa5+",q:"Welcher Zug mit Schach gewinnt ein Tempo und bereitet den Damentausch vor?",h:"Die Dame geht auf die offene Diagonale a5 bis e1.",t:"Das Schach kostet Weiß ein Tempo. Danach bietest du auf a6 den Damentausch an."},"c3",
-  {m:"Qa6",q:"Wie bietest du den Damentausch an, ohne ein Feld preiszugeben?",h:"Die Dame bleibt auf der Diagonale und geht zurück.",t:"Nach dem Damentausch hat Weiß seinen Raumvorteil kaum genutzt, und du stehst solide."}],
+  {m:"Qa6",q:"Wie bietest du den Damentausch an, ohne ein Feld preiszugeben?",h:"Die Dame geht ein Feld zurück und stellt sich der weißen Dame auf der Diagonale a6 bis d3 gegenüber.",t:"Nach dem Damentausch hat Weiß seinen Raumvorteil kaum genutzt, und du stehst solide."}],
   end:"Gegen Ld3 bist du froh über den Tausch. Du hast den Läufer vor die Kette gebracht und tauschst ihn gegen den weißen Läufer, der sonst Druck gemacht hätte."},
  {at:6,intro:"Zweite Runde: Weiß spielt 4.h4. Auf dieses Muster fallen viele herein.",line:[["h4","Er droht h5 und dann g4."],
   {m:"h5",q:"Weiß will mit g4 deinen Läufer einfangen. Achtung, Falle: Welcher Bauernzug nimmt ihm das Feld g4?",h:"Du brauchst den Bauern h5.",t:"Jetzt kann Weiß nicht mit g4 den Läufer vertreiben. Merke dir: Auf h4 immer ...h5, nie ...e6.",w:{e6:["Nach g4 ist der Läufer verloren. Er geht nach g6, der Bauer h5 treibt ihn weiter, und du verlierst eine Figur für einen Bauern.","g4 Bg6 h5 Bxc2 Qxc2"]}},
@@ -29,8 +29,8 @@ export const LESSONS = [
  {at:10,intro:"Zweite Runde: Weiß deckt mit c3 und bleibt flexibel. Das ist der Zug, den Gegner um 1300 am häufigsten spielen.",line:[["c3","Er stützt d4 und e5."],
   {m:"Nc6",q:"Du greifst die Basis d4 weiter an. Welche Figur hilft dem Bauern c5?",h:"Der Springer von b8.",t:"Dein Springer drückt auf d4. Später kommt ...Db6 dazu, dann wird der Druck groß."},"O-O",
   {m:"cxd4",q:"Jetzt lösen wir die Spannung. Wie?",h:"Schlagen.",t:"Der Tausch öffnet die c-Linie. Dein Springer c6 sitzt gut."},"cxd4",
-  {m:"Nge7",q:"Welcher Springer geht nach e7, damit dein Läufer f5 gedeckt bleibt und ...Sf5 vorbereitet ist?",h:"Der Königsspringer.",t:"Von e7 aus deckt der Springer d5 und den Läufer f5. Beide Springer sind entwickelt. Dein Läufer f8 geht als Nächstes nach b4 oder d6, dann rochierst du."}],
-  end:"Mit c3 steht d4 sicherer. Du spielst jetzt ...Lb4 oder ...Ld6, Rochade und ...Db6 und stehst solide."}]},
+  {m:"Nge7",q:"Welcher Springer geht nach e7, damit d5 und dein Läufer f5 gedeckt sind?",h:"Der Königsspringer.",t:"Von e7 aus deckt der Springer d5 und den Läufer f5. Beide Springer sind entwickelt. Der Springer e7 steht aber deinem Läufer f8 im Weg: Erst wenn er weiterzieht, etwa nach g6, kann der Läufer nach e7 oder b4. Dann rochierst du."}],
+  end:"Mit c3 steht d4 sicherer. Du ziehst den Springer e7 weiter, entwickelst den Läufer f8 nach e7 oder b4, rochierst, spielst ...Db6 und stehst solide. Nach d6 darf der Läufer nicht, dort schlägt ihn der Bauer e5."}]},
 
 {id:"caro-bajonett",kind:"main",side:"b",level:2,opening:"Caro-Kann, Vorstoßvariante",group:"Caro-Kann (Schwarz)",title:"Caro-Kann Vorstoß: 4.Sc3 und der Bajonett-Angriff 5.g4",
  idea:"Nach 4.Sc3 e6 5.g4 jagt Weiß deinen Läufer mit den Bauern. Der Läufer geht nach g6 und später nach h7. Du schlägst mit ...c5 und ...h5 zurück, und deine Dame zielt am Ende auf b2 und f2.",

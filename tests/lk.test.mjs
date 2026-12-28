@@ -28,3 +28,34 @@ test('LK.1 london-main, dritte Runde nach Dh5: f7 ist angegriffen, aber gedeckt,
  assert.deepEqual(angreifer(c,'f7','b'),['f8','g8']);
  assert.doesNotMatch(x.t,/hängt/);assert.match(x.t,/Dame und Springer f7 an/);
 });
+
+test('LK.2 caro-vorstoss-schwarz, Text zu ...c6: d7 versperrt die Diagonale c8–h3 noch, erst nach ...d5 ist sie offen',()=>{
+ const {c,x}=nach('caro-vorstoss-schwarz','main','c6');
+ assert.equal(c.get('d7')?.type,'p');
+ const s=new Chess(c.fen());s.setTurn('b');
+ assert.equal(s.moves({square:'c8'}).length,0);
+ assert.doesNotMatch(x.t,/bleibt die Diagonale/);assert.match(x.t,/Sobald der Bauer d7 nach d5 zieht/);
+ const {c:d}=nach('caro-vorstoss-schwarz','main','d5');
+ for(const f of ['d7','e6','f5','g4','h3'])assert.ok(!d.get(f),f);
+});
+
+test('LK.2 caro-vorstoss-schwarz, Runde mit ...Sge7: Lf8 kommt erst nach dem Wegzug von Se7 heraus, d6 deckt e5',()=>{
+ const L=LESSONS.find(l=>l.id==='caro-vorstoss-schwarz');
+ const {c,x}=nach('caro-vorstoss-schwarz',2,'Nge7');
+ const s=new Chess(c.fen());s.setTurn('b');
+ assert.equal(s.moves({square:'f8'}).length,0);
+ assert.ok(c.attackers('d6','w').includes('e5'));
+ assert.equal(c.get('f5')?.type,'b');
+ for(const t of [x.q,x.t,L.alt[2].end])assert.doesNotMatch(t,/nach b4 oder d6|Ld6|Sf5/);
+ // Nach dem Wegzug des Springers (…Sg6) kann der Läufer nach e7 und b4.
+ s.move('Ng6');s.setTurn('b');
+ const z=s.moves({square:'f8'});assert.ok(z.includes('Be7')&&z.includes('Bb4'));
+ assert.match(x.t,/Erst wenn er weiterzieht/);assert.match(L.alt[2].end,/Bauer e5/);
+});
+
+test('LK.2 caro-vorstoss-schwarz, Tipp zu ...Da6: a6 liegt nicht auf der Diagonale a5–e1, sondern gegenüber der Dame d3',()=>{
+ const {c,x}=nach('caro-vorstoss-schwarz',0,'Qa6');
+ assert.equal(c.get('d3')?.type,'q');
+ assert.ok(c.attackers('d3','b').includes('a6'));
+ assert.doesNotMatch(x.h,/bleibt auf der Diagonale/);
+});
