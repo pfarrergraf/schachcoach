@@ -2,10 +2,51 @@
 
 ## Nächster Schritt
 
-GL.3: Sprache der Blickschule und des Begleiter-Piloten prüfen: du-Form, ein Gedanke je Satz,
-verständlich bei 1400, deutsche Notation in der Anzeige. Nur diese Scheibe bearbeiten.
-Vorher `handoff/lanes/gl.json` und, wenn vorhanden, `/mnt/c/ai/Schachcoach/handoff/answers/gl.md` lesen.
-GL.4 erst danach und nach dem im Plan verlangten WA-Stand bearbeiten.
+GL.4: Warum-Einträge des Piloten zuletzt prüfen. WA.4 ist im aktuellen TASKS.md abgehakt (28.12.2026 geprüft). Zuerst handoff/lanes/gl.json, im Status nur Nächster Schritt, Abschnitt GL und /mnt/c/ai/Schachcoach/handoff/answers/gl.md lesen. Danach jeden Warum-Eintrag gegen die Stellung halten und 20 Folgen aus nicht mit eigener Rechnung prüfen. Integratorhinweis gl-hinweis vom 28.12. 11:36 beachten: evans-main/Sc3 nennt h3, Lb2, Türme in die Mitte; Lektionsende nennt La3 gegen die Rochade und Türme d1/e1. Bei jedem Eintrag plan mit Fahrplan und Idee der Lektion vergleichen; Bedingungen für unterschiedliche Wege nennen. Notizen korrigieren, warum.json nur mit Werkzeug neu erzeugen. Genau diese eine Scheibe bearbeiten.
+
+## GL.3 – Sprache (28.12.2026)
+
+Abgeschlossen. Alle 90 erzeugbaren Blickschule-Folgen (618 Bilder, 1690 Sätze) und alle 160 Begleiter-Einträge
+mit 36 Textgruppen sprachlich gegengelesen: du-Form, kurze Gedanken, Verständlichkeit bei etwa 1400,
+deutsche Figurenbuchstaben in den ausgegebenen Texten.
+
+### Befunde und Korrekturen
+
+1. **Mehrere Gedanken in langen Sätzen:** 32 Textfelder in 27 Begleiter-Gruppen überarbeitet. Handlung und Folge
+   stehen jetzt überwiegend in eigenen kurzen Sätzen. Bedingungen und Warnungen bleiben beim zugehörigen Zug.
+   Betroffen sind 130 der 160 Einträge; `begleiter.json` ausschließlich mit
+   `node tools/begleiter.mjs --ohne-engine` neu erzeugt. Alle Züge, Drohungen, Bewertungen, Textgruppen-Muster und
+   Lektionsverweise bleiben unverändert (zusätzlicher Strukturvergleich gegen HEAD).
+2. **Abstrakte Begriffe:** „Bauernhebel“ durch vorbereitete Bauernvorstöße mit konkreten Angriffszielen ersetzt,
+   „Pyramide“ durch die stützenden Bauern auf e3/c3. „Mit Tempo“ beim Damenangriff konkret beschrieben.
+   Die zuvor festgestellten Voraussetzungen, insbesondere die Vorbereitung von b3/e4, bleiben erhalten.
+3. **„Stiller Zug“ ohne Erklärung:** Der Blickschule-Baustein `chance_still` lautet nun
+   „Du stellst eine Drohung auf: {zug}.“ Die unmittelbar folgenden Sätze erklären wie bisher den Vorteil und
+   die Drohung. Kein neuer Zug und keine Änderung an den Stellungsdaten.
+4. **Alte Satzregel widersprach dem Sprachziel:** Zwei bestehende Tests und docs/begleiter.md verlangten genau
+   einen Satz je Plan/Gegnerplan. Jetzt ein bis drei kurze Sätze mit je einem Gedanken. Die unabhängige Prüfung
+   auf fremde Namen bleibt erhalten; ihre Wortliste ist um die tatsächlich neuen deutschen Wörter ergänzt.
+5. **Notation:** Keine englischen Züge in den fertigen Lehrtexten gefunden. `tests/gl-sprache.test.mjs` prüft
+   alle 1690 Blickschule-Sätze und sämtliche Begleitertexte auf englische SAN, UCI, ungelöste Platzhalter und
+   fremde Anrede. Interne SAN bleibt englisch; vor dem späteren BE-Einbau gelten weiter die dokumentierten
+   Anforderungen an die Anzeige dynamischer Begleiter-Züge.
+
+### Prüfung und Übergabe GL.3
+
+- Gezielte Daten-, Brett-, Folgen-, Dokumentations- und Sprachprüfungen grün; auch die unabhängige
+  Begleiter-Gegenprobe mit allen 160 Einträgen und den gespeicherten 20 Drohungsrechnungen besteht.
+- Vorgeschriebenes Gate: `node tools/check.mjs` Exit 0, 144 Lektionen, drei bekannte Gambit-Hinweise.
+- Vorgeschriebenes Gate: `node --test tests/*.test.mjs` Exit 1, **48/50 Testdateien grün**. Ausschließlich die
+  bekannten Sandboxfehler `syntax.test.mjs` (spawnSync /usr/bin/node EPERM) und `varianten.test.mjs`
+  (Kindprozess ohne Ausgabe) bleiben. Beide anschließend direkt bestätigt. Bereit nach ausdrücklicher
+  Sandbox-Ausnahme; der Runner führt das volle Gate aus.
+- Protokolle: `/tmp/gl-tests-gl3-final.log`, `/tmp/gl-check-gl3-final.log`, `/tmp/gl-syntax-gl3.log`,
+  `/tmp/gl-varianten-gl3.log`. `git diff --check` grün.
+- Dokumentation mit beiden Satzlisten synchronisiert. Shared Files nicht geändert, außer dem erlaubten Häkchen GL.3.
+  BE/Stimme muss die aktuellen Satzlisten bei der Einbindung übernehmen; siehe wiring im Beiblatt.
+- Antwortdatei gelesen. Hinweis zu evans-main gehört zu GL.4 und ist im nächsten Schritt aufgenommen.
+  WA.4 ist im aktuellen Plan bereits abgehakt; keine Wartefrage nötig. Keine GPU, keine Live-Aufrufe,
+  keine Tabu-Pfade direkt gelesen oder geändert. Keine Nachinstallation erforderlich.
 
 ## GL.2 – Begleiter (28.12.2026)
 

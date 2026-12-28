@@ -1,16 +1,16 @@
 {
   "lane": "gl",
-  "ready": "e07ece7442242ef1d2eee54b8256b5c5be810602",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
-    "BE/Stimme: Die neun geänderten festen Sätze aus tools/begleiter-notizen.json sind in docs/begleiter.md nachgeführt. Bei der geplanten Begleiter-Einbindung die Satzliste in saetze.js entsprechend übernehmen (etwa neun Texte); Nachvertonung nur nach Freigabe. Kein Blocker für diese Scheibe."
+    "BE/Stimme: Bei der geplanten Einbindung die aktuellen festen Texte aus tools/begleiter-notizen.json und docs/begleiter.md übernehmen (GL.2 neun Textänderungen; GL.3 weitere 32 Textfelder in 27 Gruppen, 130 Einträge), außerdem den Blickschule-Baustein chance_still aus blickschule.js/docs/blickschule.md: „Du stellst eine Drohung auf: {zug}.“. Satzbausteine in saetze.js entsprechend nachführen; Nachvertonung nur nach Freigabe. Etwa 33 Satz-/Textdefinitionen für GL.3, kein Blocker. Dynamische Begleiter-SAN bei Anzeige weiterhin über de() umsetzen; Rohdaten sind absichtlich englisch."
   ],
   "questions": [],
-  "next": "GL.3: Sprache der Blickschule und des Begleiter-Piloten prüfen: du-Form, ein Gedanke je Satz, verständlich bei 1400, deutsche Notation in der Anzeige. Nur diese eine Scheibe bearbeiten. GL.2 abgeschlossen: alle 160 Einträge/36 Gruppen gegengelesen, neun Texte in acht Gruppen korrigiert (48 Einträge), 53 Alternativen frisch gerechnet, 20/20 Drohungen bestätigt (19 mit Tiefe 20, ein Grenzfall mit Tiefe 24/MultiPV 8). Belege: gl-begleiter-pruefung.json, gl-begleiter-planproben.json, lanes/status/gl.md. Produktionsdaten nur mit tools/begleiter.mjs --ohne-engine erzeugt. Gate: check Exit 0; Gesamttests 47/49, ausschließlich bekannte Sandboxfehler syntax/varianten (spawnSync EPERM/leere Ausgabe); bereit gemäß Sandbox-Ausnahme. Antwortdatei war nicht vorhanden; vor GL.3 erneut prüfen. GL.4 zuletzt und erst nach dem verlangten WA-Stand.",
+  "next": "GL.4: Warum-Einträge des Piloten zuletzt prüfen. WA.4 ist im aktuellen TASKS.md abgehakt (28.12.2026 geprüft). Zuerst handoff/lanes/gl.json, im Status nur Nächster Schritt, Abschnitt GL und /mnt/c/ai/Schachcoach/handoff/answers/gl.md lesen. Danach jeden Warum-Eintrag gegen die Stellung halten und 20 Folgen aus nicht mit eigener Rechnung prüfen. Integratorhinweis gl-hinweis vom 28.12. 11:36 beachten: evans-main/Sc3 nennt h3, Lb2, Türme in die Mitte; Lektionsende nennt La3 gegen die Rochade und Türme d1/e1. Bei jedem Eintrag plan mit Fahrplan und Idee der Lektion vergleichen; Bedingungen für unterschiedliche Wege nennen. Notizen korrigieren, warum.json nur mit Werkzeug neu erzeugen. Genau diese eine Scheibe bearbeiten.",
   "round": {
     "turns": 1,
-    "minutes": 22,
+    "minutes": 12,
     "account": "x2"
   }
 }

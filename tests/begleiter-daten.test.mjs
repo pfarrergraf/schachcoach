@@ -90,11 +90,11 @@ test('Eintrag über das Modul: Zugumstellung, Lücke, Drohung nur ab 150 cp',()=
  assert.ok(l.droht&&l.droht.z[0]=='Qxb2'&&l.droht.cp>=K.DROHUNG_MIN&&l.droht.tiefe>=K.TIEFE_DROHUNG);
  for(const [k,r] of Object.entries(D.e))if(r.droht){assert.ok(r.droht.cp>=K.DROHUNG_MIN&&r.droht.tiefe>=K.TIEFE_DROHUNG);const c=new Chess(Bg.nullzug(fenK(k)));for(const s of r.droht.z)c.move(s)}});
 
-test('Notizen: jede Gruppe wird gebraucht, je ein Satz, Lektionen existieren',()=>{
+test('Notizen: jede Gruppe wird gebraucht, kurze Sätze, Lektionen existieren',()=>{
  const lek=fs.readdirSync(new URL('../lessons/',import.meta.url)).filter(f=>f.endsWith('.js')).map(f=>fs.readFileSync(new URL('../lessons/'+f,import.meta.url),'utf8')).join('\n');
  const genutzt=new Set(Object.values(D.e).map(r=>JSON.stringify([r.gegnerplan,r.plaene])));
  for(const g of NOT.gruppen){assert.ok(genutzt.has(JSON.stringify([g.gegnerplan,g.plaene.slice(0,K.PLAENE_MAX)])),'Gruppe ungenutzt: '+g.id);
-  for(const t of [g.gegnerplan,...g.plaene.map(p=>p.t)])assert.equal(t.replace(/\.\.\./g,'').split(/[.!?](\s|$)/).filter(s=>s&&s.trim()).length,1,'mehr als ein Satz: '+t);
+  for(const t of [g.gegnerplan,...g.plaene.map(p=>p.t)]){const saetze=t.replace(/\.\.\./g,'').split(/[.!?](?:\s|$)/).filter(s=>s.trim());assert.ok(saetze.length>=1&&saetze.length<=3,'ein bis drei kurze Sätze: '+t)};
   for(const p of g.plaene)if(p.l)assert.ok(lek.includes(`id:"${p.l}"`),'Lektion fehlt: '+p.l)}});
 
 test('Lücke …Db6 (LB.4): jeder lu-Eintrag mit Tiefe 20 geprüft, eigener Zug höchstens 25 cp schlechter',()=>{

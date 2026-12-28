@@ -88,13 +88,15 @@ test('Jede Drohung ist mit Tiefe 18 oder mehr belegt und auf dem Brett spielbar;
  assert.ok(n>=10,'zu wenige Drohungen: '+n)});
 
 // Großgeschriebene Wörter in gegnerplan und plaene: nur Figuren, Brettbegriffe, Satzanfänge und deutsche Züge, keine Personen
-const ERLAUBT=new Set(`Angreifer Aufbau Bauer Bauern Bauernhebel Bauernkette Bereite Dame Damenflügel Decke Deckung Der Diagonale Die Druck Du Entwickle Entwicklung Feld
+const ERLAUBT=new Set(`Stütze Deshalb Bauernvorstöße So Türme Dein Oft Gegen Angriffe Springern Dir Verfügung Bringe Danach Er Eine Auf Zugleich Weiche Damentausch Dadurch Am Deine
+ Angreifer Aufbau Bauer Bauern Bauernhebel Bauernkette Bereite Dame Damenflügel Decke Deckung Der Diagonale Die Druck Du Entwickle Entwicklung Feld
  Figuren Fuß Greif Halte Kette König Linie Läufer Läuferpaar Mit Mitte Nach Nimm Nimmt Pyramide Raum Rochade Schlagen Schlägt Schwarz
  Sicherheit Spannung Spitze Springer Stelle Tausch Tempo Turm Türmen Weg Weicht Weiß Zeit Zentrum`.split(/\s+/).filter(Boolean));
 const ZUG=/^[KDTLS][a-h1-8]?x?[a-h][1-8]$/;
-test('gegnerplan und plaene: je ein Satz, ohne Person',()=>{
+test('gegnerplan und plaene: kurze Sätze, ohne Person',()=>{
  const fremd=new Set;for(const r of Object.values(D.e)){assert.ok(r.gegnerplan,'ohne gegnerplan: '+r.id);
   for(const t of [r.gegnerplan,...r.plaene.map(p=>p.t)]){
-   assert.equal(t.replace(/\.\.\./g,'').split(/[.!?](\s|$)/).filter(s=>s&&s.trim()).length,1,'mehr als ein Satz: '+t);
+   const saetze=t.replace(/\.\.\./g,'').split(/[.!?](?:\s|$)/).filter(s=>s.trim());
+   assert.ok(saetze.length>=1&&saetze.length<=3,'ein bis drei kurze Sätze: '+t);
    for(const w of t.match(/[A-ZÄÖÜ][A-Za-zÄÖÜäöüß0-9]*/g)||[])if(!ERLAUBT.has(w)&&!ZUG.test(w))fremd.add(w)}}
  assert.deepEqual([...fremd],[],'unbekannte großgeschriebene Wörter (Person?)')});

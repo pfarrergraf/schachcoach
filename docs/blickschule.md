@@ -290,7 +290,7 @@ zwölf Folgen und aller 90 Aufgaben gegen das Brett.
 | `liste` | Du hast {n} Schachs und Schlagzüge: {zuege}. |
 | `liste_viele` | Du hast {n} Schachs und Schlagzüge. |
 | `chance` | Der stärkste ist {zug}. |
-| `chance_still` | Der stärkste Zug ist still: {zug}. |
+| `chance_still` | Du stellst eine Drohung auf: {zug}. |
 | `still_droht` | Danach drohst du etwas, das dir etwa {n} Bauern bringt. |
 | `still_matt` | Danach drohst du Matt. |
 | `vorsprung` | Dieser Zug ist etwa {n} Bauern besser als jeder andere. |
