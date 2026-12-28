@@ -107,6 +107,18 @@ test('TE.3: ab der Mindestmenge Bereich und Datenmenge je Kanal, genäherte Part
  assert.match(h,/nach deinem PC-Profil/);
  const dro=h.split('<div class="kp">')[2];assert.match(dro,/Drohungen/);assert.match(dro,/Partie<\/span><small>zu wenig Daten|Fehler je 100 Züge/)});
 
+test('B4: Kompetenzen ohne Daten in je einer Zeile, die drei Kanäle erst mit Daten',async()=>{
+ const leer=meine.kompetenzHtml(meine.kompetenzStand({jetzt:T0}));
+ assert.equal((leer.match(/<div class="kp ko"><b>[^<]+<\/b><small>noch keine Daten[^<]*<\/small><\/div>/g)||[]).length,10,'zehn Zeilen, je Name und „noch keine Daten“');
+ assert.doesNotMatch(leer,/zu wenig Daten|<div class="kz">|noch keine Prüfung/,'ohne Daten keine Kanäle');
+ assert.match(leer,/<b>Kontrolle vor dem Zug<\/b><small>noch keine Daten<\/small>/);assert.match(leer,/noch keine Daten \(Partie: erst in Stufe 2 messbar\)/);
+ const eine=meine.kompetenzHtml(meine.kompetenzStand({antworten:[{t:T0-DAY,id:'t|1',y:'sicher',o:1,e:1}],jetzt:T0}));
+ const sich=eine.split('<div class="kp">')[1];assert.match(sich,/Kontrolle vor dem Zug/);assert.match(sich,/1 von 20 ersten Begegnungen/);assert.match(sich,/Partie<\/span>/);assert.match(sich,/noch keine Prüfung/);
+ assert.equal((eine.match(/class="kp ko"/g)||[]).length,9,'die übrigen bleiben einzeilig');
+ const pr=meine.kompetenzHtml(meine.kompetenzStand({modell:{...(await import('../kompetenz.js')).neuesModell(),pruef:[{komp:'drohung',t:T0,klassen:{},bestanden:true}]},jetzt:T0}));
+ assert.match(pr.split('<div class="kp">')[1],/Drohungen.*1 von 1 bestanden/s,'eine Prüfung reicht für die Kanäle');
+ assert.match(datei('style.css'),/\.kp\.ko\{display:flex/)});
+
 test('TE.3: Fortschritt zeigt das Profil, Partien und Fehler aus derselben ungedeckelten Spanne',()=>{const a=datei('app.js'),p=datei('partien.js');
  assert.match(a,/id="kp">\$\{kpHtml\(\)\}/);assert.match(a,/Pa\.zaehlDaten\(\)/);assert.match(a,/Ln\.ersteAntworten\(LZ\)/);assert.match(a,/if\(t=='me'\)ladeKp\(\)/);
  assert.match(p,/export const zaehlDaten=async\(\)=>\{const fehler=await alleFehler\(\);return\{partien:await alle\(fehler\),fehler\}\}/)});
@@ -200,7 +212,7 @@ test('TE.6: Kurverlauf als SVG mit Ausgangswert, dünne Wochen hohl, Tabelle je 
 test('TE.6: Einbau auf Fortschritt, Offline',()=>{const a=datei('app.js'),sw=datei('sw.js');
  assert.match(a,/const kpd=\(\)=>KPD\.d&&mitProfil\(KPD\.d,Pr\.profil\(\)\);/,'Profil vom PC hat Vorrang, auch für Heute');
  assert.match(a,/\+kurVerlaufHtml\(kurVerlauf\(kmod\(\),d,\{minuten:\(von,bis\)=>LZ\?Ln\.minutenJeKompetenz\(LZ,\{von,bis\}\):\{\}\}\)\)/);
- assert.match(sw,/const C='sc-39'/)});
+ assert.match(sw,/const C='sc-40'/)});
 
 test('TE.6: Profil vom PC hat Vorrang je Partie, jüngere Browser-Partien kommen dazu',()=>{const {mitProfil}=M6;
  const browser={partien:[{id:'a',sp:'blitz',at:1,n:9,zn:30},{id:'neu',sp:'blitz',at:T6-DAY,n:1,zn:40}],fehler:[{id:'a',art:'einsteller'},{id:'neu',art:'drohung'}]};

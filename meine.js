@@ -62,9 +62,12 @@ function partieZeile(p){if(p.quelle===null)return zeile('Partie','',p.text);
  const [a,b]=h.bereich,lab=`${dz(h.je100)} Fehler je 100 Züge, Bereich ${dz(a)} bis ${dz(b)}`;
  return zeile('Partie',balken(h.je100,h.bereich,Math.max(2,Math.ceil(b)),lab),`${lab} · ${dz(h.zuege,0)} Züge aus ${dz(h.partien,0)} Partien${kl}${un}`)}
 const pruefZeile=x=>zeile('Prüfung','',x.n?`${x.bestanden} von ${x.n} bestanden`:'noch keine Prüfung');
+// Ohne eine einzige Messung in einem Kanal steht die Kompetenz in einer Zeile statt dreimal „zu wenig Daten“ (Browserprüfung B4).
+const hatDaten=k=>k.uebung.n>0||k.pruefung.n>0||k.partie.quelle!==null&&(k.partie.klassen[k.partie.haupt]?.zuege??0)>0;
 export function kompetenzHtml(st,{nachProfil=false}={}){
  return`<p class="soft" style="margin:0 0 4px;font-size:13px">Drei getrennte Messungen je Kompetenz. Der Bereich zeigt, wie sicher ein Wert ist; unter der Mindestmenge gibt es keine Einstufung.${st.quelle=='profil'?' Partien: aus deinem PC-Profil, jüngere aus dem Browser.':nachProfil?' Partien: nur die im Browser ausgewerteten, nach deinem PC-Profil.':''}</p>`+
-  Object.values(st.komp).map(k=>`<div class="kp"><b>${k.name}</b>${uebungZeile(k.uebung)}${partieZeile(k.partie)}${pruefZeile(k.pruefung)}</div>`).join('')}
+  Object.values(st.komp).map(k=>hatDaten(k)?`<div class="kp"><b>${k.name}</b>${uebungZeile(k.uebung)}${partieZeile(k.partie)}${pruefZeile(k.pruefung)}</div>`
+   :`<div class="kp ko"><b>${k.name}</b><small>noch keine Daten${k.partie.quelle===null?` (Partie: ${k.partie.text})`:''}</small></div>`).join('')}
 
 // Messung (TE.6, docs/kompetenz.md Punkte 12 und 13): je Kur Fehler je 100 Züge je Woche ab Montag und Klasse mit zaehlung(),
 // Ausgangswert fest aus kuren[komp].basis, Minuten aus `minuten(von, bis)`.

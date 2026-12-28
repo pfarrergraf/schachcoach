@@ -194,6 +194,7 @@ dialog.sh .sheet{max-height:88dvh;overflow:auto;overscroll-behavior:contain;padd
 .kft table{width:100%;border-collapse:collapse;font-size:15px}.kft th{text-align:left;font-weight:400;padding:9px 8px 9px 0}.kft thead th{color:var(--sec);font-size:13px;padding-top:0}.kft td{padding:9px 0;color:var(--sec);width:62px}.kft tbody tr{border-top:.5px solid var(--sep)}.kft .k2{color:var(--green-tx);font-weight:600}.kft .k1{color:inherit}
 /* Kompetenzprofil (TE.3): je Kompetenz drei Kanäle mit Bereich als SVG */
 .kp{padding:10px 0}.kp+.kp{border-top:.5px solid var(--sep)}.kp>b{display:block;font-size:17px;font-weight:600;margin-bottom:4px}
+.kp.ko{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.kp.ko>b{margin:0}.kp.ko>small{color:var(--sec);font-size:13px;text-align:right}
 .kz{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:2px 12px;align-items:center;padding:3px 0;font-size:15px}.kz>span{color:var(--sec)}.kz small{grid-column:2;color:var(--sec);font-size:13px;line-height:1.3}
 .kz svg{display:block;width:100%;height:8px}.kz .sp{fill:var(--fill)}.kz .br{fill:var(--tint);opacity:.35}.kz .kw{fill:var(--tint)}
 .kv{display:block;width:100%;height:auto;margin:6px 0 4px}.kv .ax{stroke:var(--sep);stroke-width:1}.kv .ba{stroke:var(--sec);stroke-width:1;stroke-dasharray:4 3}.kv .li{fill:none;stroke:var(--tint);stroke-width:1.5}.kv .pv{fill:var(--tint)}.kv .pd{fill:var(--card);stroke:var(--tint);stroke-width:1.5}
