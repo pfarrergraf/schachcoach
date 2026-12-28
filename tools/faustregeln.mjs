@@ -2,6 +2,11 @@
 //
 // FR.3, König und Bauer gegen König:
 //   STOCKFISH=$HOME/.local/bin/stockfish node tools/faustregeln.mjs --kpk > log
+// FR.1, Pflichtfall der Anwendung (PLAN 16):
+//   STOCKFISH=$HOME/.local/bin/stockfish node tools/faustregeln.mjs --pflicht > log
+// Führt anwendung() aus faustregeln.js mit Stockfish als Rechenfunktion aus und friert jede Stellung ein, nach der sie fragt
+// (MultiPV über alle legalen Züge, Tiefe ANW.TIEFE). Gespeichert: anwendung.<fall> = {fen, zug, werte:{epd:[[cp, tiefe, ...pv]]}}.
+// Der Test spielt die Anwendung mit diesen Werten nach (anwendungRechne) und rechnet nichts neu.
 // Auswahl, vor jeder Rechnung festgelegt: ZAHL Stellungen aus einem Zufallsgenerator (mulberry32, Startwert FNV-1a(SAAT)).
 // Je Stellung: Farbe des Bauern, Seite am Zug, Bauernfeld (Reihen 2 bis 7, alle Linien), beide Könige gleichverteilt;
 // verworfen wird nur, was nicht legal ist (Felder doppelt, Könige nebeneinander, die Seite nicht am Zug steht im Schach) und
@@ -9,7 +14,8 @@
 // Bauern zwischen REMIS_CP und GEWINN_CP (weder klar remis noch klar gewonnen), rechnet er sie noch einmal auf TIEFE_NACH.
 // Keine Stellung fällt nach dem Ergebnis weg. Gespeichert: kpk.stellungen = [[fen, cp, tiefe], ...], cp aus Sicht der Seite am Zug.
 import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
-import {pool,info} from './engine.mjs';
+import {pool,open,info} from './engine.mjs';
+import {anwendung} from '../faustregeln.js';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),DATEI=path.join(ROOT,'faustregeln-wert.json');
 export const KPK={SAAT:'fr-kpk-2026-12-28',ZAHL:200,TIEFE:26,TIEFE_NACH:40,REMIS_CP:50,GEWINN_CP:300,FAEDEN:16};
@@ -49,8 +55,27 @@ async function kpk(){
  console.log('kpk',stellungen.length,'Stellungen, nachgerechnet',nach);
 }
 
+export const ANW={TIEFE:22,PV:8,FAEDEN:16,HASH:1024};
+export const ANW_FAELLE={pflicht:{fen:'2k4r/1qp2p1p/1p6/8/Q7/1P6/2P4P/2KR4 b - - 0 1',zug:'Rd8'}};
+const epd=fen=>fen.split(' ').slice(0,4).join(' ');
+// Rechenfunktion aus eingefrorenen Werten (Tests): unbekannte Stellung wirft, die Anwendung endet dann mit fertig:false
+export const anwendungRechne=werte=>fen=>{const z=werte[epd(fen)];if(!z)throw Error('kein Wert: '+fen);return z.map(([cp,depth,...pv])=>({cp,depth,pv}))};
+async function pflicht(){
+ if(info().kind!='native')throw Error('natives Stockfish nötig: STOCKFISH=$HOME/.local/bin/stockfish');
+ const e=await open({threads:ANW.FAEDEN,hash:ANW.HASH}),alt=fs.existsSync(DATEI)?JSON.parse(fs.readFileSync(DATEI,'utf8')):{},aus={};
+ for(const [k,F] of Object.entries(ANW_FAELLE)){const werte={};
+  const rechne=async fen=>{const key=epd(fen);if(!werte[key]){const L=await e.analyse(fen,{depth:ANW.TIEFE,multi:99});werte[key]=L.map(l=>[l.cp,l.depth,...l.pv.slice(0,ANW.PV)])}
+   return werte[key].map(([cp,depth,...pv])=>({cp,depth,pv}))};
+  const A=await anwendung(F.fen,F.zug,rechne);aus[k]={...F,werte};
+  console.log(k,Object.keys(werte).length,'Stellungen;',A.regel?.id,A.vorrang?A.vorrang.schritte.map(s=>s.san).join(' '):'kein Vorrang','|',A.abwicklung.schritte.map(s=>s.san).join(' '),'|',A.text,'|',A.saetze.join(' '))}
+ e.close();
+ alt.anwendung={auswahl:ANW,hinweis:'werte: epd -> [[cp, tiefe, ...pv]] je legalem Zug, cp aus Sicht der Seite am Zug; Rechenweg: anwendung() in faustregeln.js',...aus};
+ fs.writeFileSync(DATEI,JSON.stringify(alt,null,0).replace(/\],\[/g,'],\n[')+'\n');
+}
+
 if(process.argv[1]&&path.resolve(process.argv[1])==fileURLToPath(import.meta.url)){
  const a=process.argv.slice(2);
  if(a.includes('--kpk'))await kpk();
- else{console.error('Aufruf: node tools/faustregeln.mjs --kpk');process.exit(2)}
+ else if(a.includes('--pflicht'))await pflicht();
+ else{console.error('Aufruf: node tools/faustregeln.mjs --kpk | --pflicht');process.exit(2)}
 }
