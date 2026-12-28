@@ -987,4 +987,6 @@ test('BE.25: nach der Antwort steht die stärkste Antwort des Gegners auf dem Br
  const fen='rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
  assert.deepEqual(await lauf({cp:-30,pv:['g8f6','e4e5']},fen),{log:['Stärkste Antwort deines Gegners: Sf6.'],brett:['Nf6']});
  assert.deepEqual(await lauf(null,fen),{log:[],brett:[]});
+ const matt='r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 0 4',f=new Function('analyse','alive','Chess','say','show','de',code+'\nreturn antwortZeig')(async()=>{throw new Error('Stockfish rechnet nach Matt')},()=>{},Chess,()=>assert.fail('say nach Matt'),async()=>assert.fail('show nach Matt'),de);
+ await f(matt);
  const pr='8/1P6/8/8/8/8/6k1/K7 w - - 0 1';assert.deepEqual((await lauf({cp:900,pv:['b7b8q']},pr)).brett,['b8=Q'])});

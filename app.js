@@ -456,7 +456,7 @@ function ernstHTML(r,kopf,side){const card=f=>{const m=new Chess(f.fen).move(f.s
 // BE.25: Urteilsfrage in drei kurzen Sätzen (wessen Zug, Frage, Methode), der Zug nach dem Doppelpunkt. Nach der Antwort steht die
 // stärkste Antwort des Gegners auf dem Brett: bei einem Fehler über Widerlegung bzw. „Darauf kommt“, bei einem sicheren Zug über antwortZeig.
 const urteilFrage=san=>`Dein Zug: ${de(san)}. ${satz('uebung_urteil')}`;
-async function antwortZeig(fen){const[r]=await analyse(fen,{ms:300});alive();const u=r?.pv?.[0],m=u&&new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)return;say(`Stärkste Antwort deines Gegners: ${de(m.san)}.`);await show([m])}
+async function antwortZeig(fen){if(!new Chess(fen).moves().length)return;const[r]=await analyse(fen,{ms:300});alive();const u=r?.pv?.[0],m=u&&new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)return;say(`Stärkste Antwort deines Gegners: ${de(m.san)}.`);await show([m])}
 // Sicher oder Fehler? Echte Züge aus der Statistik beurteilen
 async function judge(){await lernen();alive();const G=X.F.filter(x=>x.art=='gut'),E=X.F.filter(x=>x.art!='gut'&&x.lg!='verloren');if(G.length>=5&&E.length>=5)return urteil(G,E);const H=await human();alive();const want=Math.random()<.5,P=Object.keys(H),top=h=>h[1].reduce((a,m)=>m[2]!=null&&(!a||m[2]>a[2])?m:a,null);let f,q,bm;
  for(let i=0;i<4e3;i++){f=P[Math.random()*P.length|0];const h=H[f],b=top(h);if(h[0]<150||!b||Math.abs(b[2])>250)continue;const l=h[1].filter(m=>m[2]!=null&&m[1]>=.06&&(want?b[2]-m[2]>=180:b[2]-m[2]<=30));if(l.length){q=rnd(l);bm=b;break}}

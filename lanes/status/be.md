@@ -464,7 +464,7 @@ darauf angepasst; `app.js` blieb unverändert.
   Knöpfe überall „Sicher“ / „Verliert etwas“ (vorher „Fehler“), Überschrift „Partieblick: sicher oder verliert er etwas?“.
 - Nach der Antwort steht die stärkste Antwort des Gegners auf dem Brett: bei einem Fehler wie bisher über „Darauf kommt“ bzw.
   die Widerlegung; bei einem sicheren Zug neu `antwortZeig(fen)` (300 ms Rechnung, „Stärkste Antwort deines Gegners: Sf6.“,
-  Zug aufs Brett; ohne Antwort, etwa nach Matt, still). Die Prüfung zeigt sie bewusst nicht: Ergebnis erst am Ende.
+  Zug aufs Brett; nach Matt oder Patt ohne Rechnung und still). Die Prüfung zeigt sie bewusst nicht: Ergebnis erst am Ende.
 - `saetze.js`: `uebung_urteil` alt („Ist dieser Zug sicher oder ein Fehler?“, „Sicher oder Fehler? Prüf die Antwort deines
   Gegners.“) entfernt. **Neu zu vertonen** (2 Sätze, Zug steht davor bzw. danach und kommt aus den Zugclips; „Dein Zug“ hat schon Ton):
   - „Ist er sicher, oder verliert er etwas? Überlege, was dein Gegner darauf antworten kann.“ (`SATZ.uebung_urteil`)
