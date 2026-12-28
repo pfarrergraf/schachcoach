@@ -320,7 +320,7 @@ SVG. `speak` und `norm` nicht ändern. Kein Nachvertonen, kein Push. Nie eine Da
 und alter Export laden verlustfrei. Danach prüft der Integrator im Browser, dann der Eigentümer am Gerät.
 
 - [x] BE.1 Blickschule als Seite mit den drei Formen; Schritt in „Heute“ über `empfehlung`
-- [ ] BE.2 Eigene Fehler der Art „Drohung übersehen“ laufen durch die geführte Routine
+- [x] BE.2 Eigene Fehler der Art „Drohung übersehen“ laufen durch die geführte Routine
 - [ ] BE.3 Begleiter im Sparring und in der Partie gegen den Coach, Stufen Begleiten, Anstoßen, Still; wo es keinen Eintrag gibt, schweigt er
 - [ ] BE.4 Nachbesprechung eigener Londoner Partien: Abzweig, gespielter Zug, Zug des Repertoires, „Du spielst hier meist …“
 - [ ] BE.5 Feste Sätze in `saetze.js`, neue Dateien in `sw.js`, Liste zum Nachvertonen im Statusbericht

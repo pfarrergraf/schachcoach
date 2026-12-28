@@ -283,3 +283,34 @@ export function blickWahl(aufgaben,liste,s,{rng=Math.random}={}){const da=new Se
 export function blickFolge(folgen,gesehen){const ks=Object.keys(folgen),n=Math.max(...ks.map(k=>folgen[k].length)),l=[];
  for(let i=0;i<n;i++)for(const k of ks)if(folgen[k][i])l.push(folgen[k][i]);
  return l.find(id=>!gesehen.includes(id))||l.slice().sort((a,b)=>gesehen.indexOf(a)-gesehen.indexOf(b))[0]||null}
+
+// ---------- Eigene Fehler „Drohung übersehen“ in der geführten Routine (BE.2, Ablauf in app.js)
+// Ein Fehlereintrag aus partien.js kennt nur die Stellung vor dem eigenen Fehlzug (fen), den Zug (san), die Partie (id) und
+// den wievielten eigenen Zug (zug). Den letzten Gegnerzug liefert die Partie g ({id, me, mv}): Die Züge werden nachgespielt,
+// bis die Stellung vor einem eigenen Zug gleich fen ist. Rückgabe eine Aufgabe wie in blickschule.json ({id, fen, zug, k})
+// mit fen VOR seinem Zug und k null (keine Klasse: zählt nicht für die Stufen), dazu san des eigenen Fehlzugs; null, wenn
+// der Fehler im ersten Zug der Partie liegt oder die Stellung in der Partie nicht vorkommt.
+export function fehlerAufgabe(e,g){if(!e?.fen||!g?.mv||e.id!=g.id)return null;const c=new Chess();
+ for(const s of g.mv.split(' ')){try{c.move(s)}catch{return null}}const v=c.history({verbose:true});
+ const i=v.findIndex(m=>m.before==e.fen&&m.color==g.me);if(i<1)return null;
+ return{id:'bf:'+g.id+':'+(e.zug??i),fen:v[i-1].before,zug:v[i-1].san,k:null,san:e.san}}
+// Wert wie in tools/blickschule.mjs aus Stockfish-Linien ([{cp, pv:[uci]}], Matt ±10000): r die Linien der Stellung nach
+// seinem Zug (Sicht des Lernenden, MultiPV über alle Züge), f nach dem Passen des Lernenden (Sicht des Gegners, MultiPV 3;
+// im Schach leer), s nach dem besten Zug und einem Passen des Gegners (Sicht des Lernenden; nur bei stillem bestem Zug,
+// sonst leer). Ohne Tiefe t: der Browser rechnet mit fester Knotenzahl. null ohne Linien.
+export function fehlerWert(r,f=[],s=[]){if(!r?.length||!r[0].pv?.length)return null;const e=r[0].cp,z={};
+ for(const x of r)if(x.pv?.[0]&&!z[x.pv[0]])z[x.pv[0]]=x.pv[1]?[x.cp,x.pv[1]]:[x.cp];
+ const w=f.length?{e,fz:e+f[0].cp,dz:f.filter(x=>e+x.cp>=Bs.K.DROHT_CP).map(x=>x.pv[0]),z}:{e,fz:null,dz:[],z};
+ if(s.length)w.st=s[0].cp-e;return w}
+// Aus Aufgabe und Wert die geführte Routine ({A, F} für bsGefuehrt) oder null, wenn die Stellung nicht passt: Schritt 2 muss
+// eine Drohung (oder ein Schach) erwarten, sonst widerspräche die Routine der Fehlerart; jeder Zug des Lernenden braucht
+// einen Wert, sonst lehnt Schritt 4 ihn ab; der Zug aus der Partie (san) muss auch nach dieser Rechnung ein Fehler sein, sonst
+// hieße die Rückmeldung danach „sicher“; und die Folge mit den Erklärungen muss sich bauen lassen.
+export function fehlerFuehrung(a,wert){if(!a||!wert)return null;let A,F;try{A=Bs.aufgabe(a,wert);F=Bs.folge(a,wert)}catch{return null}
+ const M=new Chess(A.fen).moves({verbose:true});if(M.length<2||!A.schritte[2].droht||M.some(m=>!wert.z[Bs.uci(m)]))return null;
+ if(a.san&&!Bs.kontrolle(A.fen,wert,a.san)?.fehler)return null;
+ return{A,F}}
+// Nächster eigener Fehler der Art drohung: der erste noch nicht gesehene (die Liste kommt neueste zuerst), sonst der am längsten
+// nicht gesehene. gesehen: fen, zuletzt gesehen hinten.
+export function fehlerWahl(fehler,gesehen){const l=fehler.filter(x=>x.art=='drohung');
+ return l.find(x=>!gesehen.includes(x.fen))||l.slice().sort((a,b)=>gesehen.indexOf(a.fen)-gesehen.indexOf(b.fen))[0]||null}

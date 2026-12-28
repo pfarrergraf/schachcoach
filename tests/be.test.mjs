@@ -95,3 +95,64 @@ test('BE.1: Einbau in app.js, Offline in sw.js, alter Export bleibt gültig',()=
  const ty=x=>Array.isArray(x)?'a':x===null?'n':typeof x,S={r:1400,hist:[],bs:[{id:'x',k:'ruhig',s:1,richtig:true}]},alt={r:1300,hist:[]},neu={r:1300,hist:[],bs:[],bz:['bs-1']};
  const ok=o=>!Object.keys(o).some(k=>k in S&&ty(o[k])!=ty(S[k]));assert.ok(ok(alt)&&ok(neu));
  assert.match(a,/Object\.keys\(o\)\.some\(k=>k in S&&ty\(o\[k\]\)!=ty\(S\[k\]\)\)/,'Import prüft so wie hier')});
+
+// BE.2: erfundene Partien und erfundene Stockfish-Linien, keine echten Daten
+import {Chess} from '../chess.js';
+const vorZug=(mv,n)=>{const c=new Chess();for(const s of mv.split(' ').slice(0,n))c.move(s);return c.fen()};
+// Schwarz übersieht nach 3.Lc4 das Matt auf f7 und spielt 3…Sf6??
+const SPIEL={id:'erf1',me:'b',mv:'e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7#'},FEHL={fen:vorZug(SPIEL.mv,5),san:'Nf6',id:'erf1',zug:3,art:'drohung',at:0};
+// Linien der Stellung nach 3.Lc4 (Schwarz am Zug): alle Züge, g6 und De7 halten, alles andere verliert gegen Dxf7#
+const linien=fen=>{const c=new Chess(fen),gut={g7g6:[0,'c4b3'],d8e7:[-30,'g1f3'],d8f6:[-60,'g1f3']};
+ return c.moves({verbose:true}).map(m=>{const u=m.from+m.to+(m.promotion||''),g=gut[u];return{cp:g?g[0]:-9990,pv:[u,g?g[1]:'h5f7']}}).sort((a,b)=>b.cp-a.cp)};
+const FREI=[{cp:9990,pv:['h5f7']},{cp:250,pv:['c4f7']},{cp:60,pv:['h5e5']}],STILL=[{cp:40,pv:['d7d6']}];
+
+test('BE.2: Aufgabe aus eigenem Fehler: Stellung vor dem letzten Gegnerzug, dieser Zug, keine Klasse',()=>{
+ const a=Ln.fehlerAufgabe(FEHL,SPIEL);
+ assert.deepEqual(a,{id:'bf:erf1:3',fen:vorZug(SPIEL.mv,4),zug:'Bc4',k:null,san:'Nf6'});
+ // Weiß: 1.e4 e5 2.Sf3 Sc6 3.Lc4 Sd4 4.Sxe5 Dg5 5.Sxf7?? Dxg2
+ const W={id:'erf2',me:'w',mv:'e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5 Qg5 Nxf7 Qxg2'},e={fen:vorZug(W.mv,8),san:'Nxf7',id:'erf2',zug:5,art:'drohung'};
+ assert.deepEqual(Ln.fehlerAufgabe(e,W),{id:'bf:erf2:5',fen:vorZug(W.mv,7),zug:'Qg5',k:null,san:'Nxf7'});
+ assert.equal(Ln.fehlerAufgabe({...e,zug:undefined},W).id,'bf:erf2:8','ohne Zugnummer: Halbzug');
+ assert.equal(Ln.fehlerAufgabe({fen:new Chess().fen(),san:'e4',id:'erf2',zug:1},W),null,'erster Zug der Partie: kein Gegnerzug');
+ assert.equal(Ln.fehlerAufgabe({...e,fen:vorZug(W.mv,7)},W),null,'Stellung vor einem Zug des Gegners zählt nicht');
+ assert.equal(Ln.fehlerAufgabe({...e,fen:vorZug('d4 d5',2)},W),null,'Stellung kommt in der Partie nicht vor');
+ assert.equal(Ln.fehlerAufgabe(e,{...W,id:'andere'}),null,'falsche Partie');assert.equal(Ln.fehlerAufgabe(e,undefined),null,'Partie fehlt');
+ assert.equal(Ln.fehlerAufgabe(e,{...W,mv:'e4 e5 Kf3'}),null,'kaputte Züge')});
+
+test('BE.2: Wert aus Stockfish-Linien wie tools/blickschule.mjs (Freizug, Drohzüge, stille Drohung)',()=>{
+ const r=linien(FEHL.fen),w=Ln.fehlerWert(r,FREI,STILL);
+ assert.equal(w.e,0);assert.equal(w.fz,9990,'Freizug: Bewertung des besten Zugs minus Bewertung nach dem Passen');
+ assert.deepEqual(w.dz,['h5f7','c4f7'],'Drohzüge ab DROHT_CP, bester zuerst; h5e5 kostet nur 60');
+ assert.equal(w.st,40);assert.deepEqual(w.z.g7g6,[0,'c4b3']);assert.deepEqual(w.z.g8f6,[-9990,'h5f7']);
+ assert.equal(Object.keys(w.z).length,r.length,'jeder Zug hat einen Wert');
+ const s=Ln.fehlerWert([{cp:30,pv:['e1e2']}]);assert.deepEqual(s,{e:30,fz:null,dz:[],z:{e1e2:[30]}},'im Schach: kein Freizug');
+ assert.equal(Ln.fehlerWert([]),null);assert.equal(Ln.fehlerWert(null),null);assert.equal(Ln.fehlerWert([{cp:0,pv:[]}]),null)});
+
+test('BE.2: Eigener Fehler „Drohung übersehen“ läuft durch die geführte Routine',()=>{
+ const a=Ln.fehlerAufgabe(FEHL,SPIEL),w=Ln.fehlerWert(linien(FEHL.fen),FREI,STILL),x=Ln.fehlerFuehrung(a,w);assert.ok(x);const {A,F}=x;
+ assert.equal(A.fen,FEHL.fen,'die Routine prüft die Stellung, in der der Fehler fiel');assert.equal(A.k,null);assert.equal(A.ich,'b');
+ for(const n of Bs.STUFEN[0].schritte)assert.ok(F.bilder.some(b=>b.s==n),`Erklärung zu Schritt ${n}`);
+ assert.deepEqual(A.schritte[1].felder,['f7'],'Schritt 1: Lc4 greift f7 an');assert.equal(Bs.werte(A,1,['f7']).richtig,true);
+ assert.equal(Bs.werte(A,2,'h5f7').richtig,true,'Schritt 2: die Drohung ist Dxf7');assert.equal(Bs.werte(A,2,Bs.NICHTS).richtig,false);
+ assert.equal(Bs.werte(A,4,{zug:'g8f6',antwort:'h5f7'}).richtig,true,'Schritt 4: Sf6 widerlegt Dxf7');
+ assert.equal(Bs.werte(A,4,{zug:'g8f6',antwort:Bs.NICHTS}).richtig,false);assert.equal(Bs.werte(A,4,{zug:'g7g6',antwort:Bs.NICHTS}).richtig,true);
+ const k=Bs.kontrolle(A.fen,A.wert,a.san);assert.equal(k.fehler,true,'der Zug aus der Partie ist ein Fehler');
+ const R=Ln.blickRueck(A,k.uci);for(const [b,p,f] of R.saetze)Bs.satz(b,p,f);assert.ok(R.saetze.some(z=>z[0]=='antwort_matt'));
+ for(const s of [1,2]){const L=Bs.STUFEN[s-1].schritte,ant={1:A.schritte[1].felder,2:'h5f7',3:A.schritte[3].chance?.uci||Bs.NICHTS,4:{zug:'g7g6',antwort:Bs.NICHTS}};
+  const e=Bs.loese(A,s,Object.fromEntries(L.map(n=>[n,ant[n]])));assert.equal(e.richtig,true,`Stufe ${s}`);assert.equal(e.id,'bf:erf1:3');
+  const P=Bs.kompetenzAntworten(e,1);assert.ok(P.length&&P.every(p=>p.id.startsWith('bs:bf:')&&p.y=='blick'),'eigene ids, nie die einer Aufgabe aus blickschule.json')}
+});
+
+test('BE.2: Unpassende Stellungen kommen nicht in die Routine',()=>{const a=Ln.fehlerAufgabe(FEHL,SPIEL),r=linien(FEHL.fen);
+ assert.equal(Ln.fehlerFuehrung(a,Ln.fehlerWert(r,[{cp:100,pv:['h5e5']}])),null,'Freizug unter DROHT_CP: Schritt 2 erwartete „nichts“');
+ assert.equal(Ln.fehlerFuehrung(a,Ln.fehlerWert(r.filter(x=>x.pv[0]!='g8f6'),FREI)),null,'ein Zug ohne Wert: Schritt 4 lehnte ihn ab');
+ const sanft=r.map(x=>x.pv[0]=='g8f6'?{cp:-30,pv:['g8f6','g1f3']}:x).sort((x,y)=>y.cp-x.cp);
+ assert.equal(Ln.fehlerFuehrung(a,Ln.fehlerWert(sanft,FREI)),null,'Zug aus der Partie ist nach dieser Rechnung kein Fehler: die Rückmeldung hieße „sicher“');
+ assert.ok(Ln.fehlerFuehrung({...a,san:undefined},Ln.fehlerWert(sanft,FREI)),'ohne Zug aus der Partie nur die übrigen Bedingungen');
+ assert.equal(Ln.fehlerFuehrung(a,null),null);assert.equal(Ln.fehlerFuehrung(null,{}),null);
+ assert.equal(Ln.fehlerFuehrung({...a,zug:'Kd3'},Ln.fehlerWert(r,FREI)),null,'Zug geht nicht: keine Routine')});
+
+test('BE.2: Auswahl: nur drohung, zuerst ungesehen, sonst der am längsten nicht gesehene',()=>{
+ const F=[{fen:'a',art:'drohung'},{fen:'b',art:'einsteller'},{fen:'c',art:'drohung'},{fen:'d',art:'gut'}];
+ assert.equal(Ln.fehlerWahl(F,[]).fen,'a');assert.equal(Ln.fehlerWahl(F,['a']).fen,'c');assert.equal(Ln.fehlerWahl(F,['c','a']).fen,'c');
+ assert.equal(Ln.fehlerWahl(F,['a','c']).fen,'a');assert.equal(Ln.fehlerWahl([{fen:'b',art:'einsteller'}],[]),null)});
