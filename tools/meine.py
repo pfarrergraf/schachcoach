@@ -5,7 +5,7 @@ Läuft auf dem PC (WSL2, native Stockfish), das Ergebnis wird privat aufs Handy 
 Alle persönlichen Daten liegen nur unter .cache/meine/ (git-ignoriert), Ordner änderbar mit MEINE_DIR.
 
 Aufruf (WSL2, aus dem Repo-Wurzelordner):
-  uv run --no-project --with chess python tools/meine.py holen    [--name PfGraf]   # 1. Partien -> partien.ndjson (inkrementell)
+  uv run --no-project --with chess python tools/meine.py holen    [--name <Lichess-Name>]   # 1. Partien -> partien.ndjson (inkrementell); der Name wird privat gemerkt
   uv run --no-project --with chess python tools/meine.py analyse  [--tiefe 14] [--prozesse 36] [--max N]   # 2. -> analyse.jsonl
   uv run --no-project --with chess python tools/meine.py profil                    # 3. -> profil.json (< 1 MB)
   uv run --no-project --with chess python tools/meine.py bericht  [bericht.md]     # 4. ohne Datei: Kennzahlen als Text; mit Datei: Bericht ins Profil
@@ -1128,7 +1128,7 @@ def main():
     sp = ap.add_subparsers(dest='cmd', required=True)
     for n in ('holen', 'analyse'):
         q = sp.add_parser(n)
-        q.add_argument('--name', default=os.environ.get('LICHESS_USER', 'PfGraf'))
+        q.add_argument('--name', default=None)
     sp.choices['analyse'].add_argument('--tiefe', type=int, default=14)
     sp.choices['analyse'].add_argument('--prozesse', type=int, default=36)
     sp.choices['analyse'].add_argument('--max', type=int, default=0)
@@ -1142,6 +1142,15 @@ def main():
     q.add_argument('--name', required=True)
     q.add_argument('--max', type=int, default=0)
     a = ap.parse_args()
+    if a.cmd in ('holen', 'analyse'):
+        # Der Lichess-Name steht nie im Repository: Parameter, Umgebung oder die private Datei .cache/meine/name.
+        nf = os.path.join(DIR, 'name')
+        a.name = a.name or os.environ.get('LICHESS_USER') or (open(nf, encoding='utf8').read().strip() if os.path.isfile(nf) else '')
+        if not a.name:
+            print('Lichess-Name fehlt: einmal mit --name <Name> aufrufen, er wird privat gemerkt.')
+            sys.exit(2)
+        os.makedirs(DIR, exist_ok=True)
+        open(nf, 'w', encoding='utf8').write(a.name + '\n')
     sys.exit({'holen': cmd_holen, 'analyse': cmd_analyse, 'profil': cmd_profil, 'aufgaben': cmd_aufgaben, 'bericht': cmd_bericht, 'teilen': cmd_teilen, 'pgn': cmd_pgn}[a.cmd](a))
 
 

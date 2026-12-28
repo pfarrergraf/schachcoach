@@ -748,3 +748,43 @@ Grundsatz:
 
 Abnahmen: siehe TASKS.md, Abschnitt BT und Punkt RU.9.
 
+## 21. Coach statt Auswendiglernen (Eigentümer 29.12.2026, zehnte Rückmeldung)
+
+Rückmeldung: „Ich weiß ja nie von 20 Linien, in welcher wir gerade sind.“ Das Üben einer Eröffnung soll sich wie die
+Arbeit mit einem Trainer anfühlen, nicht wie das Abfragen einer exakten Zugfolge. Dazu: Keine Übung mit dem Coach, in
+der nur Text steht; überall vorspulen können, wenn etwas schon sitzt; an allen Stellen das Angebot, zu vertiefen und
+Varianten zu üben. Und ein Fehler: „Selbst üben“ nach einer Folge „Zeig mir“ führt nicht in ein Üben der gezeigten
+Falle.
+
+Grundsatz:
+
+1. **Urteil statt richtig oder falsch.** Bei jedem eigenen Zug ordnet der Coach ihn unter den Möglichkeiten ein:
+   bester Zug, gleich gut, spielbar (zweit- oder drittbeste Möglichkeit), ungenau, Fehler. Er sagt den Rang und den
+   Grund: „Du hast die zweitbeste Möglichkeit gewählt. Noch besser ist …, weil …. Dein Zug geht auch.“
+2. **Wahl lassen.** Nach einem spielbaren Zug: „In deiner Variante weiterspielen“ oder „Zurück zur Hauptvariante“.
+   Beides führt weiter; es gibt keine Sackgasse und keinen Zwang zur einen Linie.
+3. **Orientierung geben.** Niemand muss wissen, in welcher Linie er ist. Der Coach sagt, wo man steht: Name der
+   Stellung, was der Gegner gerade getan hat und was das ändert.
+4. **Der Gegner spielt wie echte Gegner.** Seine Antworten folgen der Häufigkeit bei Spielern der eigenen Stärke,
+   Fallen eingeschlossen, und wechseln von Runde zu Runde. Am Ende: „Möchtest du eine andere Variante sehen?“
+5. **Fallen als geführte Runde.** „Selbst üben“ heißt: eine Runde ab dem ersten Zug. Der Coach sagt nicht den Zug
+   vor, er stellt die Falle. Wer gewohnheitsmäßig den Systemzug spielt, hört es („Jetzt bist du in den Autopiloten
+   gefallen“), sieht die Folge, nimmt zurück und versucht es neu. Nach dem Erfolg kommt die nächste Variante des
+   Gegners.
+6. **Vertiefen überall.** Nach jeder Erklärung dieselben Angebote: Warum? Andere Variante. Was wäre, wenn? Selbst
+   spielen. Weiter.
+7. **Tempo in der Hand des Lernenden.** Vor, zurück, Pause, überspringen, schneller. Was sitzt, wird kurz; nach
+   einem Fehler wieder ausführlich.
+8. **Rechnen statt behaupten.** Außerhalb des vorbereiteten Baums rechnet Stockfish im Browser. Der Coach sagt nur,
+   was Rechnung und Regeln hergeben; fehlt ein einfacher Grund, sagt er das („Stockfish zieht … vor, um 0,3 Bauern;
+   der Unterschied ist klein“).
+
+Pflichtfall: Englund-Gambit. Runde ab 1.d4; der Coach spielt 1...e5. 2.Lf4 wird als Autopilot benannt, 2.dxe5 ist
+richtig. Danach stellt er die Falle mit ...De7 und ...Db4+; der Lernende findet Ld2, lässt ...Dxb2 zu, spielt Sc3
+und hält c2 je nach Angriff (Springer nach b4, Läufer nach b4). Jede Abzweigung ist eine eigene Runde.
+
+Fairness wie in Abschnitt 13: nur gegen den Coach und in der Nachbesprechung, nie in laufenden Partien gegen
+Menschen.
+
+Abnahmen: siehe TASKS.md, Abschnitt CO und Punkte ZG.8 bis ZG.10.
+

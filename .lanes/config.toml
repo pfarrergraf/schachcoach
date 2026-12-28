@@ -199,6 +199,12 @@ section = "BT"
 port = 8980
 budget = { rounds_per_day = 100 }
 
+[lanes.co]
+role = "opus"
+section = "CO"
+port = 8981
+budget = { rounds_per_day = 100 }
+
 [schedule]
 safety_net = "3h"
 poll = "5m"
