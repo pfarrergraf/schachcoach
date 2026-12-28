@@ -5,13 +5,13 @@
   "done": false,
   "waits_on": [],
   "wiring": [
-    "tools/stimme.mjs: Sätze der Vertiefung (119 Stück, Stand VT.2): in die Importzeile import {texte as vtTexte} from '../vertiefung.js'; und eine Zeile neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); (texte() liefert schon mit de()). 1 Zeile + Import."
+    "tools/stimme.mjs: Sätze der Vertiefung (116 Stück, Stand VT.2): in die Importzeile import {texte as vtTexte} from '../vertiefung.js'; und eine Zeile neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); (texte() liefert schon mit de()). 1 Zeile + Import."
   ],
   "questions": [],
-  "next": "VT.3 Namen zeigen. Zuerst rein in vertiefung.js: nameNeu(O, zuege, zuletzt) -> Name nur, wenn er auf genau diesem Halbzug neu erreicht wird (nameVon(...).ply == Zahl der Züge) und nicht gleich zuletzt (kein Name zweimal hintereinander); karte(D, O, H, zuege) -> {name, versuch (aus dem Eintrag, falls vorhanden), beleg (Partien aus human.json an der Stellung, stumm), lage (satzLage nur aus vertiefung.json, sonst weglassen)}; neue feste Sätze in FEST. Tests in tests/vertiefung.test.mjs mit dem Englund-Gambit (nach 1.d4 e5 'Das ist das Englund-Gambit.', nach 2.dxe5 nicht noch einmal). Dann app.js (höchstens 20 Zeilen für VT insgesamt; be, ru, zg arbeiten dort auch: vorher main hereinholen, nichts umbauen): Namenszeile über dem Text in Lektion, 'Zeig mir', Sparring und Begleiter, einmal gesprochen. Daten: vertiefung.json/openings.json – vor dem Eintrag in sw.js TE.7 (Startgröße +60 kB) prüfen; openings.json ist groß (≈440 kB), Namen ggf. nur bei Bedarf laden. vertiefung.json neu erzeugen: STOCKFISH=$HOME/.local/bin/stockfish node tools/vertiefung.mjs (aus dem Zwischenspeicher vertiefung-wert.json in Sekunden). Neue Sätze -> wiring-Zahl (texte(json).length) nachtragen.",
+  "next": "VT.3 Namen zeigen. Zuerst rein in vertiefung.js: nameNeu(O, zuege, zuletzt) -> Name nur, wenn er auf genau diesem Halbzug neu erreicht wird (nameVon(...).ply == Zahl der Züge) und nicht gleich zuletzt (kein Name zweimal hintereinander); karte(D, O, H, zuege) -> {name, versuch (aus dem Eintrag, falls vorhanden), beleg (Partien aus human.json an der Stellung, stumm), lage (satzLage nur aus vertiefung.json, sonst weglassen)}; neue feste Sätze in FEST. Tests in tests/vertiefung.test.mjs mit dem Englund-Gambit (nach 1.d4 e5 'Das ist das Englund-Gambit.', nach 2.dxe5 nicht noch einmal). Dann app.js (höchstens 20 Zeilen für VT insgesamt; be, ru, zg arbeiten dort auch: vorher main hereinholen, nichts umbauen): Namenszeile über dem Text in Lektion, 'Zeig mir', Sparring und Begleiter, einmal gesprochen. Daten: vertiefung.json/openings.json – vor dem Eintrag in sw.js TE.7 (Startgröße +60 kB) prüfen; openings.json ist groß (≈440 kB), Namen ggf. nur bei Bedarf laden. vertiefung.json neu erzeugen: STOCKFISH=$HOME/.local/bin/stockfish node tools/vertiefung.mjs (aus dem Zwischenspeicher vertiefung-wert.json in Sekunden). Für VT.4 vormerken: Weg 'Vorteil auskosten' ausblenden oder anders nennen, wenn verwertung.cp < K.BEQUEM_CP (London, Caro-Kann enden ausgeglichen). Neue Sätze -> wiring-Zahl (texte(json).length) nachtragen.",
   "round": {
-    "turns": 45,
-    "minutes": 70,
+    "turns": 55,
+    "minutes": 85,
     "account": "c3"
   }
 }

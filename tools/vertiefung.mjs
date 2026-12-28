@@ -18,9 +18,10 @@
 // 5. matts: auf allen Wegen ab der Stellung (Antworten mit Folge, Verwertung, Fortsetzungen und falsche Züge der Lektionen aus
 //    `quellen`) jede Stellung, in der die Seite am Zug Matt in höchstens MATT_ZUEGE Zügen erzwingt; Folge = Hauptvariante bis
 //    zum Matt (auf dem Brett geprüft), Titel „Matt auf <Feld>“. Je Weg zählt nur das früheste Matt, dieselbe Mattstellung einmal.
-//    Fallen (art 'falle', Titel = Titel der Lektion): in einer Lektion aus `quellen` ein Zug des Gegners, der die Bewertung um
-//    mindestens KLAR_CP für den Lernenden verbessert (Falle des Lernenden), oder ein falscher Zug des Lernenden aus der Lektion
-//    (Feld `w`), der mindestens KLAR_CP kostet (Falle des Gegners). Höchstens MATTS_MAX Einträge: eigene zuerst, darin Matts vor Fallen, dann der kürzere Weg.
+//    Fallen (art 'falle', Titel = Titel der Lektion): in einer Lektion aus `quellen` der Art 'set' ein Zug des Gegners, der die
+//    Bewertung um mindestens KLAR_CP für den Lernenden verbessert (Falle des Lernenden), oder in einer Lektion der Art 'avoid' ein
+//    falscher Zug des Lernenden (Feld `w`), der mindestens KLAR_CP kostet (Falle des Gegners). Ein Matt, das in derselben Stellung
+//    endet wie eine Falle, entfällt (die Falle zeigt es schon); jeder Titel einmal je Eintrag. Höchstens MATTS_MAX Einträge: eigene zuerst, darin Matts vor Fallen, dann der kürzere Weg.
 // 6. versuch: Hat der Lernende zuletzt geschlagen und greift eine Antwort das Feld an: zurück. Sonst die erste Antwort ohne
 //    Schlag, deren Stein einen eigenen Stein angreift (der wertvollste): Angriff. Sonst die erste Falle des Gegners. Sonst keiner.
 import fs from 'fs';import path from 'path';import {fileURLToPath,pathToFileURL} from 'url';
@@ -91,11 +92,11 @@ export async function main(){
   for(const x of lektionsWege().filter(x=>e.quellen.lektionen.includes(x.L.id))){const i0=durch(x.zuege,key),rest=x.zuege.slice(i0).map(ruhe);wege.push(rest);
    // Falle des Lernenden: erster Zug des Gegners auf dem Weg, der KLAR_CP schenkt
    let fen=s0,gefunden=false;for(const [j,z] of rest.entries()){const m=Wl.zug(fen,z);if(!m)break;
-    if(!gefunden&&m.color==er){const v=await lv(fen),nach=await lv(m.after);if(v<Vt.K.GEWONNEN_CP&&nach-v>=Vt.K.KLAR_CP){let f=rest.slice(j,j+Vt.K.VERWERTUNG_MAX);
+    if(!gefunden&&m.color==er&&x.L.kind=='set'){const v=await lv(fen),nach=await lv(m.after);if(v<Vt.K.GEWONNEN_CP&&nach-v>=Vt.K.KLAR_CP){let f=rest.slice(j,j+Vt.K.VERWERTUNG_MAX);
       while(f.length%2)f=f.slice(0,-1);// endet mit dem Zug des Lernenden (der Gegner beginnt: gerade Länge)
       if(f.length>1)fallen.push({titel:x.L.title,seite:ich,art:'falle',ab:rest.slice(0,j).join(' '),folge:f.join(' ')});gefunden=true}}
     // Falle des Gegners: falscher Zug des Lernenden aus der Lektion
-    const wf=x.w[i0+j];if(wf&&m.color==ich)for(const [falsch,[,wid]] of Object.entries(wf)){const mf=Wl.zug(fen,falsch);if(!mf)continue;
+    const wf=x.w[i0+j];if(wf&&m.color==ich&&x.L.kind=='avoid')for(const [falsch,[,wid]] of Object.entries(wf)){const mf=Wl.zug(fen,falsch);if(!mf)continue;
      const v=await lv(fen),nach=await lv(mf.after);if(v-nach<Vt.K.KLAR_CP)continue;let f=[falsch,...(wid||'').split(' ').filter(Boolean).map(ruhe)];
      wege.push([...rest.slice(0,j),...f]);while(f.length%2)f=f.slice(0,-1);// endet mit dem Zug des Gegners (der Lernende beginnt)
      if(f.length&&Vt.spiele(f,fen))fallen.push({titel:x.L.title,seite:er,art:'falle',ab:rest.slice(0,j).join(' '),folge:f.join(' ')})}
@@ -106,9 +107,11 @@ export async function main(){
    const r=await an(fen);if(r&&matt(r.cp)){const cc=new Chess(fen),f=[];let mz=null;for(const u of r.pv){const m=Wl.zug(cc.fen(),u);if(!m)break;cc.move(m.san);f.push(m.san);mz=m}
     const k=Vt.epd(cc.fen());if(cc.isCheckmate()&&!gesehen.has(k)){gesehen.add(k);const s=c.turn();matts.push({titel:'Matt auf '+mz.to,seite:s,art:'matt',ab:weg.slice(0,j).join(' '),folge:f.join(' ')})}if(cc.isCheckmate())break}
    if(j==weg.length)break;const m=Wl.zug(fen,weg[j]);if(!m)break;fen=m.after}}
-  const alle=[...matts,...fallen.filter((F,i)=>fallen.findIndex(G=>G.ab==F.ab&&G.folge==F.folge)==i)];
+  const ende=M=>Vt.epd(Vt.spiele(M.folge,Vt.spiele(M.ab,s0).fen).fen),fallenEnde=new Set(fallen.map(ende));
+  const alle=[...matts.filter(M=>!fallenEnde.has(ende(M))),...fallen];
   alle.sort((a,b)=>(a.seite!=ich)-(b.seite!=ich)||(a.art!='matt')-(b.art!='matt')||(a.ab?a.ab.split(' ').length:0)-(b.ab?b.ab.split(' ').length:0));
-  if(alle.length)e.matts=alle.slice(0,R.MATTS_MAX);
+  const titel=new Set,einmal=alle.filter(M=>!titel.has(M.titel)&&titel.add(M.titel));
+  if(einmal.length)e.matts=einmal.slice(0,R.MATTS_MAX);
   // Versuch
   const last=g0.zuege.at(-1);
   if(last.captured&&A.some(a=>new Chess(Wl.zug(s0,a.zug).after).attackers(last.to,er).length))e.versuch={t:'zurueck',z:last.to};

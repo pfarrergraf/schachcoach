@@ -17,7 +17,8 @@
 //  antworten  [{zug, anteil?, partien?, beste?, cp?, antwort, b:[Baustein], folge}]  Züge des Gegners, häufigste zuerst.
 //             anteil und partien nur aus human.json (partien = round(n·anteil)); beste:true = beste Verteidigung (höchstens
 //             einmal). antwort = eigener Zug, b = Bausteine seines Grunds (am Brett geprüft), folge = SAN danach (darf leer sein).
-//             cp = Bewertung nach der Folge aus Sicht des Lernenden (Stockfish, tools/vertiefung.mjs).
+//             cp = Bewertung aus Sicht des Lernenden in der Stellung nach dem Zug des Gegners (Lernender am Zug; Stockfish,
+//             tools/vertiefung.mjs); Antwort und Folge sind die Hauptvariante dieser Rechnung.
 //  verwertung {schritte:[{zug, b:[Baustein]}], cp?, tiefe?}  ab der Stellung entlang der besten Verteidigung, erster Zug vom
 //             Gegner; das Ergebnis wird am Ende vom Brett gezählt (ergebnis), cp aus Sicht des Lernenden nach dem letzten Schritt.
 //  matts      [{titel, seite, art:'matt'|'falle', ab?, folge}]  seite = wer mattsetzt bzw. die Falle stellt; ab = SAN von der

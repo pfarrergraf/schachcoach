@@ -53,11 +53,12 @@ test('VT.2 Wörter nie stärker als die Rechnung: „gewonnen“ nur ab der Schw
   for(const c of cps){const w=Vt.wortVon(c);if(w=='gewonnen')assert.ok(c>=Vt.K.GEWONNEN_CP);if(c<=-Vt.K.BEQUEM_CP)assert.equal(w,null)}
   assert.ok(!S.some(x=>/gewonnen/.test(x.t)&&x.art!='lage'))}});
 
-test('VT.2 Matts: erzwungen (Stockfish meldet Matt in höchstens fünf Zügen), auf dem Brett geprüft; Fallen aus den Lektionen',()=>{
+test('VT.2 Matts: erzwungen (Stockfish meldet Matt in höchstens fünf Zügen), auf dem Brett geprüft; Fallen aus Lektionen der passenden Art',()=>{
  for(const [,e] of E)for(const M of e.matts||[]){const s0=Vt.start(e),a=Vt.spiele(M.ab||'',s0);assert.ok(a,M.titel);
   if(M.art=='matt'){const w=wert(a.fen);assert.ok(w.cp>=1e4-10*Vt.K.MATT_ZUEGE,M.titel);assert.equal(new Chess(a.fen).turn(),M.seite);
    assert.match(M.titel,/^Matt auf [a-h][1-8]$/)}
-  else assert.ok(LESSONS.some(L=>L.title==M.titel&&e.quellen.lektionen.includes(L.id)),M.titel)}});
+  else assert.ok(LESSONS.some(L=>L.title==M.titel&&e.quellen.lektionen.includes(L.id)&&L.kind==(M.seite==e.seite?'set':'avoid')),'Titel aus einer Lektion der passenden Art: '+M.titel)}
+ for(const [,e] of E){const t=(e.matts||[]).map(M=>M.titel);assert.equal(new Set(t).size,t.length,'jeder Titel einmal: '+e.zuege)}});
 
 test('VT.2 Quellen: alle Lektionen und Folgen der Seite, deren Weg durch die Stellung führt; die Pilotquellen sind dabei',()=>{
  for(const [k,e] of E)assert.deepEqual(e.quellen,quellen(k,e.seite));

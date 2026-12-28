@@ -28,9 +28,14 @@ hereinholen, nichts umbauen. Die neuen festen Sätze unter `wiring` (mit Zahl).
 - Beste Verteidigung je Schlüssel: Sc6 (Englund), cxd4 (London ...c5), c5 (London vor ...Ld6), Sf3 (Caro-Kann); jede war schon
   unter den häufigen Zügen. Verwertung überall zwölf Halbzüge (keine Stellung wurde vorher eindeutig): Englund endet mit
   klarem Vorteil (+155), die drei anderen ausgeglichen.
-- Matts: erzwungen nur, wo Stockfish Matt in ≤ 5 meldet (Englund Dc1#, Läuferopfer auf h7 mit Dh8#). Die übrigen Linien der
-  Lektionen stehen als Fallen mit dem Titel der Lektion.
-- Schwellen mit Begründung: `docs/vertiefung.md` (Rest der Datei mit VT.7). 119 gesprochene Sätze (`texte`), siehe `wiring`.
+- Matts: erzwungen nur, wo Stockfish Matt in ≤ 5 meldet (Läuferopfer auf h7 mit Dh8#). Fallen mit dem Titel der Lektion, eigene
+  nur aus Lektionen der Art `set`, die des Gegners nur aus `avoid` (sonst sagte ein Satz „Die Falle von Schwarz: … Wer b2 frisst,
+  verliert.“); jeder Titel einmal je Eintrag; ein Matt, das wie eine Falle endet, entfällt (Englund: Dc1# steht in der Falle).
+  Englund: Falle von Schwarz (Lc3?? Lb4 … Dc1#). London ...c5: Falle von Weiß (...Db6 Sc3 Dxb2 Sxd5 … Sxa8), zwei Fallen von
+  Schwarz. London ...Ld6: Matt auf h8, London-Falle (Ld6 hängt), Griechisches Geschenk. Caro-Kann: keine (Lücke).
+- Schwellen mit Begründung: `docs/vertiefung.md` (Rest der Datei mit VT.7). 116 gesprochene Sätze (`texte`), siehe `wiring`.
+- Für VT.4: Die Verwertung endet bei London und Caro-Kann ausgeglichen (+9, +22, −31). Den Weg „Vorteil auskosten“ dort
+  ausblenden oder anders nennen, wenn `verwertung.cp < K.BEQUEM_CP`.
 - Tests: `tests/vertiefung-daten.test.mjs` (9), Gegenprobe: eine verfälschte Bewertung und ein falscher Schritt machen drei Tests rot.
 
 ## VT.1: Format und reines Modul (`vertiefung.js`)
@@ -71,7 +76,10 @@ hereinholen, nichts umbauen. Die neuen festen Sätze unter `wiring` (mit Zahl).
 ## Lücken
 
 - Nach 1.d4 d5 2.Lf4 c5 3.e3 Db6 4.Sc3 kennt `human.json` keine Häufigkeiten; deshalb dort kein eigener Schlüssel.
-- Caro-Kann 4.h4 (4,2 %) und die Falle 4...e6?? 5.g4: kein Titel in `traps.json` oder einer Lektion mit Schwarz; fehlt.
+- Caro-Kann 4.h4 (4,2 %) und die Falle 4...e6?? 5.g4: kein Titel in `traps.json` oder einer Lektion mit Schwarz; fehlt. Die
+  Caro-Lektionen durch den Schlüssel sind alle von der Art `main`: Der Caro-Eintrag hat keine Falle und kein Matt.
+- Lektionen der Art `main` (z. B. „Hauptaufbau: Pyramide und Springer nach e5“) liefern keine Fallen, auch wenn der Gegner
+  dort einen Fehler macht.
 - Die Namen der London-Stellungen kommen aus `openings.json` und heißen „Damenbauernspiel, beschleunigt London-System(,
   Steinitz Gegengambit)“; einen Namen „Londoner System“ gibt es dort für diese Stellungen nicht.
 

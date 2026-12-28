@@ -207,13 +207,6 @@
    },
    "matts": [
     {
-     "titel": "Matt auf c1",
-     "seite": "b",
-     "art": "matt",
-     "ab": "Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2 Bxc3 Qxc3",
-     "folge": "Qc1#"
-    },
-    {
      "titel": "Englund-Gambit: nicht in die Mattfalle laufen",
      "seite": "b",
      "art": "falle",
@@ -468,17 +461,17 @@
     },
     {
      "titel": "Gegen ...c5 und ...Db6: der Angriff auf b2",
-     "seite": "w",
-     "art": "falle",
-     "ab": "Nc6 Nf3 Nf6 Nbd2 Qb6 dxc5 Qxb2 Rb1 Qxa2 Bb5",
-     "folge": "e6 Nb3 Qa3 Qd4 Qa2 O-O"
-    },
-    {
-     "titel": "Moderne Zugfolge 2.Lf4: Wer b2 frisst, verliert",
      "seite": "b",
      "art": "falle",
-     "ab": "Qb6 Nc3 Qxb2",
-     "folge": "Rb1 Qxc3+"
+     "ab": "Nc6 Nf3 Nf6 Nbd2 Qb6",
+     "folge": "b3 cxd4 exd4 Nxd4"
+    },
+    {
+     "titel": "Der vergiftete Läufer auf f5",
+     "seite": "b",
+     "art": "falle",
+     "ab": "Nc6 Nf3 Nf6 c3 Qb6 Qb3 c4",
+     "folge": "Qd1 Qxb2 Nbd2 Qxc3"
     }
    ],
    "versuch": {
@@ -713,11 +706,11 @@
      "folge": "Bd6 Qxb6 axb6 Bxd6"
     },
     {
-     "titel": "Hauptaufbau: Pyramide und Springer nach e5",
+     "titel": "Griechisches Geschenk: Läuferopfer auf h7",
      "seite": "w",
      "art": "falle",
-     "ab": "c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3 Qe7 Ne5 Bd7 f4",
-     "folge": "Rac8 Bh4 Rfd8 Ng4 Nxg4 Bxe7 Nxe7 Qxg4"
+     "ab": "c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3 b6 e4 Be7 e5 Nd7 h4",
+     "folge": "Bb7 Bxh7+ Kxh7 Ng5+ Bxg5 hxg5+ Kg8 Qh5 f5 g6 Re8 Qh8#"
     }
    ],
    "versuch": {
@@ -931,29 +924,6 @@
     "cp": -31,
     "tiefe": 22
    },
-   "matts": [
-    {
-     "titel": "Caro-Kann Vorstoß: 4.Sc3 und der Bajonett-Angriff 5.g4",
-     "seite": "w",
-     "art": "falle",
-     "ab": "Nc3 e6 g4",
-     "folge": "Be4 Nxe4 dxe4 Bg2 c5 Bxe4"
-    },
-    {
-     "titel": "Caro-Kann Vorstoß: 4.Sc3 und der Bajonett-Angriff 5.g4",
-     "seite": "w",
-     "art": "falle",
-     "ab": "Nc3 e6 g4",
-     "folge": "Ne7 gxf5 Nxf5 Nf3 c5 Bb5+"
-    },
-    {
-     "titel": "Muster: der Springer über e7 nach f5",
-     "seite": "w",
-     "art": "falle",
-     "ab": "Nf3 e6 Bd3 Bxd3 Qxd3 c5 c3 Nc6 O-O Nge7 Be3 cxd4 cxd4 Nf5 Nc3",
-     "folge": "Qb6 Nxd5 Qa5 Nf4"
-    }
-   ],
    "versuch": {
     "t": "angriff",
     "z": "f5"
