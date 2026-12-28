@@ -306,7 +306,28 @@ darauf angepasst; `app.js` blieb unverändert.
 - Test BE.16 (rzLauf, RICHTIG.pflicht): ohne „Mehr“ keine Rechnung und kein zweiter Absatz; mit „Mehr“ Absatz, Verlockendes auf dem
   zweiten „Mehr“; Engine aus und Rf6 mit Ausweichzeile. Gegenprobe auf 701ab7a rot. Gate grün (578 Tests, check in Ordnung).
 
+## BE.19 Rangliste, Gesamtlage, Pointe, Eigene Idee (abd81c7)
+
+- **Rangliste und Gesamtlage** (`rangZeig`): auf „Mehr“ nach einem richtigen Zug (`richtigZeig`, jetzt immer mit „Mehr“, wenn
+  es einen Absatz gibt, auch bei Stufe 1) und bei „geht“ (`wegeZeig`), aus `R.w` ohne Rechnung, stumm (Zahlen). Nie mit
+  `anders` (Aufgabe offen): sie nennen den besten Zug.
+- **Pointe** (`pointenLauf`, `pointeZeig`): `Wl.pointen` einer *fertigen* Folge im Hintergrund mit eigener Zeitgrenze
+  (`RICHTIG_BIS`) und dem Speicher der Karte; `folgeZeig` wartet nur am Schritt des Lernenden darauf, hält vor dem Zug an, sagt
+  den Pointensatz, „Widerlegung zeigen“ spielt die Widerlegung (Knopf „Zurück zur Folge“), dann zurück auf die Stellung. Für
+  Folge des einzigen Zugs, Widerlegungen verlockender Züge, besten Weg und Partiezug. **Nicht** in der Widerlegung nach einem
+  falschen Zug (`stueckweise`, Zug um Zug): dort gäbe es die Pointe nur mit Wartezeit (bis zu acht Rechnungen für ihre
+  Widerlegung). Abgebrochene Folgen bekommen keine Pointe.
+- **Eigene Idee prüfen** (`mitIdee`, `ideeZeig`): ersetzt den Schlussknopf nach Taktik (`tactics`, Training), Fehlerkarte
+  (Training, „Eigene Fehler“, nach der Partie gegen den Coach und der Ernstpartie) und Zugkarte. Karten geben `idee:{fen,last}` zurück. Beurteilt ohne
+  `anders`, mit Platz in der Rangliste (`rang`), Schlussknopf „Weiter“, danach wieder die Knöpfe der Karte. Zählt nicht.
+  Nicht im Kur-Schritt `fehler` aus `tue()` (der läuft als `plan`-Schritt ohne Kartenergebnis).
+- Tests mit der Planstellung (`tests/widerlegung-rang.mjs`): Sxe3 einziger Zug, Gesamtlage „deutlich schlechter (-3,4)“,
+  Pointen bei Txd8 (gegen Sxf1, Widerlegung Sc6 …) und f5; Idee …Td6: „Td6 ist ein Fehler.“, Platz 6 von 21, Folge mit „Td1
+  fesselt den Springer auf d5 an den Turm“. Sxf1 kostet Stellung, kein Material: ohne „Deshalb wäre …“ wie jede Folge ohne Gewinn.
+- Im Browser nicht geprüft.
+
 ## Nächster Schritt
 
-Alle BE-Punkte (BE.1 bis BE.16) erledigt; neue Punkte kommen vom Integrator. Hinweis an den Integrator: `widerlegt()` ohne Urteil
+BE.19 erledigt. Offen und blockiert: BE.17 (wartet auf `docs/faustregeln.md` aus FR.4), BE.18 (Clips der festen Sätze),
+BE.20 (WL.8). Sobald eins frei ist, das nehmen. Hinweis an den Integrator: `widerlegt()` ohne Urteil
 (Kontrast, Sicher/Falle, `partieZeig`) rechnet die ganze Folge vorab und zeigt bei Ergebnis „nichts“ weiter stille Züge.
