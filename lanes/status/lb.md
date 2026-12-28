@@ -4,7 +4,8 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `lb` · bereit: si
 
 ## Fortschritt
 
-LB.1, LB.3, LB.4 und LB.5 fertig, LB.2 gebaut, Abnahme offen (Deckung unter 90 %). 4 von 5 abgehakt. lb-q1 ist über PLAN.md 13.3 (BE.3) entschieden: Einträge außerhalb des Baums mit `x:1`.
+LB.1 bis LB.5 fertig, 5 von 5 abgehakt. LB.2 nach Entscheidung lb-q1 (b): Einträge mit `x:1` für Stellungen nach Gegnerzügen ohne
+Ziel im Baum. Deckung je Gegnerentscheidung **91,2 %** (Abnahme), je Partie 53,3 % (nur gemeldet).
 
 ## LB.1: `begleiter.js`
 
@@ -29,69 +30,146 @@ LB.1, LB.3, LB.4 und LB.5 fertig, LB.2 gebaut, Abnahme offen (Deckung unter 90 %
 - Tests: `tests/begleiter.test.mjs` (10 Tests: Konstanten, EPD, Region, Zugumstellungen, kein erfundener Eintrag, Lücke
   …Db6, Abzweig, Züge außerhalb des Baums samt Kante ohne Ziel und Baumende, Nachbesprechung, Fairness).
 
-## LB.2: `tools/begleiter.mjs` (gebaut, Häkchen offen)
+## LB.2: `tools/begleiter.mjs` (fertig)
 
-- `node tools/begleiter.mjs` erzeugt `begleiter.json` (90 Einträge, 39,7 kB, 29 Drohungen) und `begleiter-wert.json`. Fehlende Werte
-  rechnet es mit `$HOME/.local/bin/stockfish` (ein Pool, 4 × 4 Fäden), `--ohne-engine` bricht stattdessen ab. Ein zweiter Lauf
-  ergibt dieselben Dateien. Das Gate rechnet nichts.
-- Einträge nur für eigene Stellungen **im Baum** (Region, Weiß am Zug, Halbzug ≤ 16). Für Gegnerzüge ohne Stellung im Baum gibt es
-  keinen Eintrag: Der Begleiter soll außerhalb des Baums schweigen (BE.3), und `repertoire.json` ist für LB nur zum Lesen da.
-- `zug`: Baumzug, solange er höchstens 25 cp hinter dem besten liegt (Tiefe 18, in Lücken 20, MultiPV 8). Liegt er weiter
-  zurück, entscheidet eine Rechnung mit Tiefe 22 (`KONST.TIEFE_BESTAETIGUNG`, Feld `b` in `begleiter-wert.json`).
-  `linie`: eigener Zug und häufigste Antwort im Wechsel, höchstens 5 Halbzüge, endet mit eigenem Zug; nach einem ersetzten Zug
-  endet sie dort.
-- `k[san]`: je eingehender Gegnerkante im Baum (auch Zugumstellungen), SAN von chess.js. `u` = `ueblich(Vorgänger)`, `er` =
-  `bausteine(fen, san, [linie[1], linie[3]])`.
-- Neu in `begleiter.js`: `brett`, `angriffe`, `angreifer`, `nullzug`, `bausteine`, `pruefe`, `WERT`. Bausteine: `a` greift an
-  (neu angegriffene Einheit: Schach, gleich- oder höherwertige Figur, zu wenig gedeckt, Bauer unter Figurendruck),
-  `o` öffnet (letzter Bauer verlässt die Linie), `f` gibt frei (nur Läufer und Dame), `v` bereitet vor (Folgezug wird nach einem
-  Freizug legal oder ist jetzt gestützt; Kandidaten: Rochaden und die Antworten der Linie).
-- `droht`: Freizug (Seite tauschen, en passant streichen, nicht im Schach). Kosten = Wert der Stellung − Wert nach dem Freizug
-  (Sicht von Weiß), nur ab 150 cp; `z` = erste drei Halbzüge der Hauptvariante nach dem Freizug.
-- `gegnerplan`/`plaene` aus `tools/begleiter-notizen.json`: 23 Brettmuster (erste passende Gruppe gilt), je ein Satz, Lektionen
-  `london-*` und `plaene-london-*`. Fehlt für eine Stellung ein Muster, bricht das Werkzeug ab.
-- `gang()`: `soll` ist jetzt der Zug des Eintrags, sonst der Baumzug; der ersetzte Baumzug gilt als `alternative`.
-- Tests: `tests/begleiter-daten.test.mjs` (6 Tests: Bausteine an Hand geprüften Stellungen, Schlüssel und Region, Gegnerzüge
-  ab 5 % mit Stellung im Baum, Zug und Linie samt Verlust und Vorgängern, Eintrag über das Modul, Notizen) und ein neuer Test in
-  `tests/begleiter.test.mjs` (ersetzter Baumzug).
+- `node tools/begleiter.mjs` erzeugt `begleiter.json` (160 Einträge: 90 im Baum, 70 mit `x`; 74 kB; 52 Drohungen) und
+  `begleiter-wert.json`. Fehlende Werte rechnet es mit `$HOME/.local/bin/stockfish` (ein Pool, 4 × 4 Fäden), `--ohne-engine` bricht
+  stattdessen ab. Ein zweiter Lauf ergibt byte-gleiche Dateien (geprüft). Das Gate rechnet nichts.
+- Einträge im Baum wie bisher (Region, Weiß am Zug, Halbzug ≤ 16; `zug` = Baumzug bis 25 cp hinter dem besten, sonst Tiefe 22).
+  Die Erweiterung hat keinen dieser 90 Einträge verändert (Vergleich alt/neu), nur sieben bekamen einen Vorgänger in `k` dazu.
+- **Einträge mit `x`** (Entscheidung lb-q1): für jede eigene Stellung nach einem Gegnerzug ab 5 % aus einem Gegnerknoten der Region
+  (Halbzug < 16), dessen Kante im Baum kein Ziel hat. 79 solche Züge: 7 führen über Zugumstellung in eine Stellung des Baums
+  (dort nur `k` ergänzt), zwei Stellungen werden über je zwei Züge erreicht, also 70 Einträge. Kein `id`; `x:1`, `q` = Quelle.
+  - `zug`: Tiefe 20 (`KONST.TIEFE_AUSSERHALB`), MultiPV 8. Kandidaten in dieser Reihenfolge: Baumzug der Geschwisterstellungen
+    (andere Gegnerzüge desselben Knotens, häufigster zuerst), dann Baumzug und `ok`-Züge der Elternstellung (eigene Stellung vor
+    dem Gegnerknoten), soweit legal. Der erste Kandidat höchstens 25 cp hinter dem besten gilt, sonst der beste Zug.
+    Kandidaten außerhalb der acht besten rechnet das Werkzeug einzeln (Feld `c` in `begleiter-wert.json`).
+    **Quellen: 18 geschwister, 20 eltern, 32 stockfish.** „Elternstellung“ heißt hier die eigene Stellung vor dem Gegnerknoten.
+    Ihr Baumzug ist dort schon gespielt, also tragen nur ihre `ok`-Züge bei.
+  - `linie`: Anfang der Hauptvariante von Stockfish nach `zug`, höchstens 5 Halbzüge, endet mit eigenem Zug. Danach kein Eintrag mehr.
+  - `k`: alle Kanten ohne Ziel dorthin (auch unter 5 %), `droht` wie im Baum, `gegnerplan`/`plaene` über die Notizen.
+- `begleiter.js`: `eintrag()` liefert zusätzlich `ausserhalb` (Eintrag mit `x`, dann `id` null) und `quelle`. `gang()` setzt bei
+  einem eigenen Zug aus einer Stellung mit `x` das `soll` auf den Zug des Eintrags (`art` bleibt `ausserhalb`).
+- Notizen: zehn neue Gruppen nur für Stellungen mit `x` (`lxf4`, `c4-dc1`, `damen-b3`, `db6-sh5`, `db6-sc6`, `sh5-c5`, `ld6-d4`,
+  `ld6-dc7`, `la6-f1`, `lb7`). `db6-sf3` gilt jetzt nur mit …e6 und …d5 (genau die Baumstellung). Anlass waren Sätze, die zur neuen
+  Stellung nicht passten:
+  - Nach 5.Db3 Sc6 u. ä. stand „…greift b2 an, den kein Läufer mehr deckt“, obwohl die Dame b3 b2 deckt.
+  - Nach …Lxf4 hieß es „hält die Spannung“.
+  - Nach …cxd4 mit Ld6 hieß es „Nimm mit dem e-Bauern zurück“, aber exd4 verliert dort die Figur f4: Lg3 −392, exd4 nicht unter den acht besten.
+  - „Der Läufer weicht nach g3 aus“ stand auch nach …Sh5 ohne c3 und …e6, wo Lg3 45 cp verliert.
+  - „Mit dxc5“ stand nach 4.Sf3 Sc6 Db6, wo dxc5 182 cp verliert, nach …g6 (32 cp) und nach 1.d4 Sf6 (47 cp).
+  - „Läufer a6 gegen Läufer d3“ stand, obwohl der Läufer noch auf f1 steht.
+  - „Mit …b6 bereitet Schwarz Lb7 vor“ stand, obwohl der Läufer schon auf b7 steht.
+- Tests: `tests/begleiter-daten.test.mjs`. Schlüssel mit `x` haben keinen Knoten, Region und Halbzug prüft der Test über den
+  Vorgänger. Jeder Gegnerzug ab 5 % führt zu einem Eintrag, `deckung.zuege` ≥ 0,9. Zug und Quelle rechnet der Test unabhängig nach,
+  ebenso die Linie als Anfang der Hauptvariante und `k` gleich allen Kanten ohne Ziel.
+  `tests/begleiter-pruefung.test.mjs`: Vorgänger über die EPD, auch über Kanten ohne Ziel. `tests/begleiter.test.mjs`: neuer Test
+  für Einträge mit `x` (`ausserhalb`, `quelle`, `soll`, danach Schweigen).
 
-### Deckung (Abnahme LB.2 nicht erfüllt)
+### Deckung
 
-Partien fließen von der Wurzel durch den Baum (eigener Zug ganz, Gegnerzüge nach Anteil; bei Summe über 1 normiert).
-- je Gegnerentscheidung in der Region, gewichtet nach Ankunft: **78,7 %** führen in eine Stellung mit Eintrag;
-- je Partie (Region betreten und bis Halbzug 16 in Stellungen mit Eintrag geblieben): **48,7 %**.
-Beide Werte stehen in `begleiter.json` unter `deckung`. Alle Gegnerzüge ab 5 %, deren Stellung im Baum steht, haben einen
-Eintrag. **79 Gegnerzüge ab 5 % haben aber keine Stellung im Baum.** Die Lücken bilden einen langen Schwanz (je etwa 0,2 bis
-0,3 % der Region): Für 90 % je Entscheidung wären 54 Erweiterungen nötig, 90 % je Partie sind allein mit den aufgeführten Zügen
-nicht erreichbar. Die 25 größten Lücken (Anteil an der Region, in Klammern der Anteil des Zugs):
+Partien fließen von der Wurzel durch den Baum (eigener Zug ganz, Gegnerzüge nach Anteil; Kanten ohne Ziel, die über Zugumstellung in
+den Baum führen, fließen dort weiter).
+- je Gegnerentscheidung in der Region, gewichtet nach Ankunft: **91,2 %** (vorher 78,7 %). Der Rest sind Züge unter 5 % (größter
+  Rest 0,3 % der Region: 1.d4 d5 2.Lf4 e6 3.e3 c5 4.Sf3 Sc6 5.c3 Sge7, 4,8 %) und Züge, die der Baum nicht aufführt (5,5 %).
+- je Partie (Region betreten und bis Halbzug 16 in Stellungen mit Eintrag geblieben): **53,3 %** (vorher 48,7 %). Nach einem
+  Eintrag mit `x` gibt es keinen Baum mehr. Vor Halbzug 16 zählt die Partie dort als verlassen.
 
-- 0.3 % d4 e6 Bf4 c5 e3 cxd4 exd4 d5 (16 %)
-- 0.3 % d4 d5 Bf4 Nf6 e3 c5 c3 Qb6 Qb3 Nc6 (70 %)
-- 0.3 % d4 d5 Bf4 e6 e3 c5 Nf3 cxd4 exd4 Bd6 (11 %)
-- 0.3 % d4 d5 Bf4 c5 e3 cxd4 exd4 Bf5 (14 %)
-- 0.3 % d4 d5 Bf4 c5 e3 cxd4 exd4 Nf6 (14 %)
-- 0.3 % d4 d5 Bf4 c5 e3 cxd4 exd4 Nc6 c3 Bf5 Qb3 Qb6 (39 %)
-- 0.3 % d4 d5 Bf4 e6 e3 c5 Nf3 Nc6 c3 Bd6 Bg3 Nge7 (75 %)
-- 0.3 % d4 d5 Bf4 e6 e3 c5 Nf3 Nc6 c3 Nge7 (5 %)
-- 0.3 % d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nf3 Qb6 Qb3 c4 Qc2 Bf5 Qc1 e6 (47 %)
-- 0.3 % d4 d5 Bf4 e6 e3 c5 Nf3 c4 c3 Nf6 (17 %)
-- 0.3 % d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nf3 Bf5 (11 %)
-- 0.3 % d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Nh5 Bg3 Qb6 (19 %)
-- 0.2 % d4 d5 Bf4 c5 e3 Nc6 Nf3 a6 (6 %)
-- 0.2 % d4 d5 Bf4 Nf6 e3 c5 c3 cxd4 exd4 Nc6 Bd3 Bg4 (51 %)
-- 0.2 % d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 c4 (5 %)
-- 0.2 % d4 d5 Bf4 c5 e3 Nc6 Nf3 Qb6 (6 %)
-- 0.2 % d4 d5 Bf4 c5 e3 cxd4 exd4 Nc6 c3 f6 (18 %)
-- 0.2 % d4 d5 Bf4 Nf6 e3 c5 c3 c4 (5 %)
-- 0.2 % d4 d5 Bf4 c5 e3 Nc6 Nf3 Nf6 Nbd2 cxd4 (31 %)
-- 0.2 % d4 e6 Bf4 c5 e3 cxd4 exd4 Qb6 (11 %)
-- 0.2 % d4 d5 Bf4 Nf6 e3 c5 c3 Nc6 Nf3 Qb6 Qb3 c4 Qc2 Bf5 Qc1 Nh5 (37 %)
-- 0.2 % d4 Nf6 Bf4 c5 e3 cxd4 exd4 Qb6 (21 %)
-- 0.2 % d4 d5 Bf4 e6 e3 c5 Nf3 c4 c3 Nc6 (14 %)
-- 0.2 % d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Nh5 Bg3 Nxg3 hxg3 g6 (29 %)
-- 0.2 % d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Qb6 Qb3 Bd7 (28 %)
+### Befunde zu den Einträgen mit `x` (für GL.2)
 
-Die volle Liste gibt `node tools/begleiter.mjs --ohne-engine` aus.
+- 1.d4 d5 2.Lf4 e6 3.e3 c5 4.Sf3 Sc6 5.c3 cxd4 6.exd4 Db6: Kein Kandidat aus dem Baum hält die Schwelle (Sbd2, Lg3, Ld3). Stockfish
+  nimmt b4 (38), Db3 ist gleich gut (38). **Widerspruch im selben Eintrag:** Der Zug b4 zieht den Bauern von b2 weg, der
+  Plan-Satz der Gruppe `db6-c3` sagt „Decke b2 mit der Dame von b3 oder c2“. Behebung für GL.2: engere Gruppe für diese Stellung
+  (zum Beispiel `q@b6`, `P@c3`, `!P@e*`, `n@c6`) mit einem Satz zu b4, oder die Regel um einen Gleichstand mit einem Zug des Plans erweitern.
+- Gruppe `lf5` empfiehlt „Mit Db3“ auch dort, wo Db3 noch nicht legal ist (c-Bauer auf c2). Nach dem Eintragszug c3 ist Db3 möglich.
+  In 1.d4 d5 2.Lf4 c5 3.e3 Sc6 4.Sf3 cxd4 5.exd4 Lf5 ist der Zug Ld3.
+
+### Liste für die Erweiterung des Baums (79 Gegnerzüge ab 5 % ohne Ziel im Baum)
+
+Gegnerzug, Anteil im Knoten, Zug des Eintrags (Quelle; Abstand zum besten Zug, wenn nicht der beste). `--ohne-engine` gibt die
+Liste ebenfalls aus.
+
+| Zugfolge | Anteil | Eintrag |
+|---|---|---|
+| 1.d4 d5 2.Lf4 c5 3.e3 cxd4 4.exd4 Lf5 | 14 % | c3 (geschwister, 13 cp hinter c4) |
+| 1.d4 d5 2.Lf4 c5 3.e3 cxd4 4.exd4 Sf6 | 14 % | Zugumstellung in den Baum (Eintrag Sf3) |
+| 1.d4 d5 2.Lf4 c5 3.e3 cxd4 4.exd4 e6 | 6 % | c3 (geschwister, 4 cp hinter Sf3) |
+| 1.d4 d5 2.Lf4 c5 3.e3 Sc6 4.Sf3 a6 | 6 % | c3 (geschwister, 3 cp hinter c4) |
+| 1.d4 d5 2.Lf4 c5 3.e3 Sc6 4.Sf3 Db6 | 6 % | Sc3 (eltern) |
+| 1.d4 e6 2.Lf4 c5 3.e3 cxd4 4.exd4 d5 | 16 % | c3 (geschwister, 4 cp hinter Sf3) |
+| 1.d4 e6 2.Lf4 c5 3.e3 cxd4 4.exd4 Db6 | 11 % | Sf3 (geschwister, 2 cp hinter Sc3) |
+| 1.d4 Sf6 2.Lf4 c5 3.e3 cxd4 4.exd4 Db6 | 21 % | Sf3 (geschwister, 4 cp hinter Sa3) |
+| 1.d4 Sf6 2.Lf4 c5 3.e3 cxd4 4.exd4 g6 | 13 % | Sf3 (geschwister) |
+| 1.d4 Sf6 2.Lf4 c5 3.e3 g6 4.Sf3 Lg7 | 73 % | c3 (eltern, 1 cp hinter Le2) |
+| 1.d4 Sf6 2.Lf4 c5 3.e3 g6 4.Sf3 Db6 | 17 % | c3 (eltern, 12 cp hinter Sc3) |
+| 1.d4 Sf6 2.Lf4 c5 3.e3 g6 4.Sf3 cxd4 | 10 % | exd4 (stockfish) |
+| 1.d4 Sf6 2.Lf4 c5 3.e3 Sd5 4.Lg3 Db6 | 98 % | c4 (stockfish) |
+| 1.d4 Sf6 2.Lf4 e6 3.Sf3 c5 4.e3 Db6 | 7 % | Sc3 (eltern, 17 cp hinter Sa3) |
+| 1.d4 d5 2.Lf4 c5 3.e3 cxd4 4.exd4 Sc6 5.c3 f6 | 18 % | Sf3 (eltern) |
+| 1.d4 d5 2.Lf4 c5 3.e3 cxd4 4.exd4 Sc6 5.c3 Sf6 | 11 % | Zugumstellung in den Baum (Eintrag Ld3) |
+| 1.d4 d5 2.Lf4 c5 3.e3 Sc6 4.Sf3 cxd4 5.exd4 Lg4 | 43 % | c3 (stockfish) |
+| 1.d4 d5 2.Lf4 c5 3.e3 Sc6 4.Sf3 cxd4 5.exd4 Lf5 | 20 % | Ld3 (stockfish) |
+| 1.d4 d5 2.Lf4 c5 3.e3 Sc6 4.Sf3 cxd4 5.exd4 Sf6 | 15 % | c3 (eltern) |
+| 1.d4 d5 2.Lf4 c5 3.e3 Sc6 4.Sf3 cxd4 5.exd4 e6 | 9 % | Zugumstellung in den Baum (Eintrag c3) |
+| 1.d4 d5 2.Lf4 c5 3.e3 Sc6 4.Sf3 Sf6 5.Sbd2 cxd4 | 31 % | exd4 (stockfish) |
+| 1.d4 d5 2.Lf4 c5 3.e3 Sc6 4.Sf3 Sf6 5.Sbd2 Lg4 | 23 % | c3 (eltern) |
+| 1.d4 d5 2.Lf4 c5 3.e3 Sc6 4.Sf3 Sf6 5.Sbd2 e6 | 21 % | c3 (eltern) |
+| 1.d4 d5 2.Lf4 c5 3.e3 Sc6 4.Sf3 Sf6 5.Sbd2 Sh5 | 13 % | dxc5 (stockfish) |
+| 1.d4 d5 2.Lf4 c5 3.e3 Sc6 4.Sf3 Sf6 5.Sbd2 Db6 | 10 % | dxc5 (stockfish) |
+| 1.d4 d5 2.Lf4 e6 3.e3 c5 4.Sf3 c4 5.c3 Sf6 | 17 % | Zugumstellung in den Baum (Eintrag Se5) |
+| 1.d4 d5 2.Lf4 e6 3.e3 c5 4.Sf3 c4 5.c3 Sc6 | 14 % | a4 (geschwister, 18 cp hinter b3) |
+| 1.d4 d5 2.Lf4 e6 3.e3 c5 4.Sf3 c4 5.c3 Ld6 | 11 % | a4 (geschwister, 19 cp hinter Lxd6) |
+| 1.d4 d5 2.Lf4 e6 3.e3 c5 4.Sf3 cxd4 5.exd4 Ld6 | 11 % | Lxd6 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 Sc6 5.Sf3 Lf5 | 11 % | dxc5 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 Sc6 5.Sf3 cxd4 | 7 % | exd4 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 Db6 5.Db3 Sc6 | 70 % | Sd2 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 Db6 5.Db3 c4 | 30 % | Dc2 (stockfish) |
+| 1.d4 Sf6 2.Lf4 c5 3.e3 cxd4 4.exd4 d5 5.Sf3 Sc6 | 36 % | c3 (eltern) |
+| 1.d4 Sf6 2.Lf4 c5 3.e3 cxd4 4.exd4 d5 5.Sf3 Lg4 | 30 % | c3 (eltern) |
+| 1.d4 Sf6 2.Lf4 c5 3.e3 cxd4 4.exd4 d5 5.Sf3 e6 | 15 % | Zugumstellung in den Baum (Eintrag c3) |
+| 1.d4 Sf6 2.Lf4 c5 3.e3 cxd4 4.exd4 d5 5.Sf3 Lf5 | 12 % | c3 (eltern, 5 cp hinter Se5) |
+| 1.d4 Sf6 2.Lf4 e6 3.Sf3 c5 4.e3 cxd4 5.exd4 Le7 | 16 % | c3 (geschwister, 5 cp hinter h3) |
+| 1.d4 Sf6 2.Lf4 e6 3.Sf3 c5 4.e3 Sc6 5.c3 d5 | 49 % | Zugumstellung in den Baum (Eintrag Sbd2) |
+| 1.d4 Sf6 2.Lf4 e6 3.Sf3 c5 4.e3 Sc6 5.c3 h6 | 17 % | Sbd2 (eltern, 2 cp hinter Lg3) |
+| 1.d4 Sf6 2.Lf4 e6 3.Sf3 c5 4.e3 Sc6 5.c3 Sh5 | 16 % | Lg5 (stockfish) |
+| 1.d4 d5 2.Lf4 c5 3.e3 cxd4 4.exd4 Sc6 5.c3 Lf5 6.Db3 Db6 | 39 % | Sf3 (geschwister, 1 cp hinter h4) |
+| 1.d4 d5 2.Lf4 e6 3.e3 c5 4.Sf3 Sc6 5.c3 Ld6 6.Lg3 Sge7 | 75 % | Ld3 (stockfish) |
+| 1.d4 d5 2.Lf4 e6 3.e3 c5 4.Sf3 Sc6 5.c3 Ld6 6.Lg3 Sf6 | 14 % | Sbd2 (stockfish) |
+| 1.d4 d5 2.Lf4 e6 3.e3 c5 4.Sf3 Sc6 5.c3 cxd4 6.exd4 Ld7 | 9 % | Sbd2 (geschwister) |
+| 1.d4 d5 2.Lf4 e6 3.e3 c5 4.Sf3 Sc6 5.c3 cxd4 6.exd4 Db6 | 9 % | b4 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 cxd4 5.exd4 Sc6 6.Ld3 Lg4 | 51 % | Sf3 (eltern, 10 cp hinter Db3) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 cxd4 5.exd4 Sc6 6.Ld3 e6 | 26 % | Sf3 (eltern, 14 cp hinter Sd2) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 cxd4 5.exd4 Sc6 6.Ld3 Db6 | 9 % | Db3 (eltern) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Ld6 6.Sbd2 Dc7 | 16 % | Lxd6 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Ld6 6.Sbd2 Lxf4 | 14 % | exf4 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Ld6 6.Sbd2 Sc6 | 10 % | Zugumstellung in den Baum (Eintrag Lg3) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Ld6 6.Sbd2 cxd4 | 10 % | Lxd6 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 cxd4 6.exd4 Db6 | 5 % | Sbd2 (geschwister, 22 cp hinter Sa3) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Sc6 6.Sbd2 c4 | 5 % | Lg3 (geschwister, 20 cp hinter e4) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Db6 6.Db3 Sc6 | 36 % | Dc2 (eltern, 22 cp hinter Sbd2) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Db6 6.Db3 Ld7 | 32 % | Dc2 (eltern, 19 cp hinter Le2) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Db6 6.Db3 c4 | 18 % | Dc2 (eltern) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Db6 6.Db3 Le7 | 14 % | Dc2 (eltern, 12 cp hinter Sbd2) |
+| 1.d4 Sf6 2.Lf4 e6 3.Sf3 c5 4.e3 cxd4 5.exd4 b6 6.c3 Lb7 | 22 % | Sbd2 (geschwister, 15 cp hinter h3) |
+| 1.d4 Sf6 2.Lf4 e6 3.Sf3 c5 4.e3 cxd4 5.exd4 b6 6.c3 La6 | 9 % | Sbd2 (geschwister, 6 cp hinter Lxa6) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Ld6 6.Sbd2 O-O 7.Ld3 Lxf4 | 33 % | exf4 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Ld6 6.Sbd2 O-O 7.Ld3 Dc7 | 31 % | Lxd6 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Ld6 6.Sbd2 O-O 7.Ld3 b6 | 21 % | Lg3 (eltern, 14 cp hinter Lxd6) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Sc6 6.Sbd2 Sh5 7.Lg3 Db6 | 19 % | Lh4 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Sc6 6.Sbd2 Sh5 7.Lg3 Le7 | 12 % | dxc5 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Sc6 6.Sbd2 Sh5 7.Lg3 g6 | 10 % | Lh4 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Sc6 6.Sbd2 Db6 7.Db3 Ld7 | 28 % | h3 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Sc6 6.Sbd2 Db6 7.Db3 Le7 | 20 % | h3 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Sc6 6.Sbd2 Db6 7.Db3 Sh5 | 12 % | Dxb6 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 Sc6 5.Sf3 Db6 6.Db3 c4 7.Dc2 Lf5 8.Dc1 e6 | 47 % | h3 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 Sc6 5.Sf3 Db6 6.Db3 c4 7.Dc2 Lf5 8.Dc1 Sh5 | 37 % | Lg3 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 Sc6 5.Sf3 Db6 6.Db3 c4 7.Dc2 Lf5 8.Dc1 h6 | 14 % | Sbd2 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Sc6 6.Sbd2 Le7 7.Ld3 Sh5 8.Lg3 O-O | 22 % | O-O (geschwister, 3 cp hinter dxc5) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Sc6 6.Sbd2 Le7 7.Ld3 Sh5 8.Lg3 Sxg3 | 19 % | hxg3 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Sc6 6.Sbd2 Le7 7.Ld3 Sh5 8.Lg3 Db6 | 11 % | Tb1 (stockfish) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Sc6 6.Sbd2 Sh5 7.Lg3 Sxg3 8.hxg3 g6 | 29 % | Db3 (geschwister, 19 cp hinter Lb5) |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Sc6 6.Sbd2 Sh5 7.Lg3 Sxg3 8.hxg3 Ld7 | 15 % | Db3 (geschwister, 16 cp hinter Lb5) |
+| 1.d4 Sf6 2.Lf4 e6 3.Sf3 c5 4.e3 cxd4 5.exd4 b6 6.c3 Le7 7.Sbd2 O-O 8.Ld3 Lb7 | 11 % | Lg3 (eltern, 14 cp hinter h3) |
 
 ## LB.3: unabhängige Gegenprobe (`tests/begleiter-pruefung.test.mjs`)
 
@@ -198,22 +276,29 @@ einer Lektion; die übrigen sind nach Bauernbild verglichen (mit c3 / ohne c3):
 
 ## Prüfung
 
-`node --test tests/*.test.mjs`: 417 bestanden, 0 fehlgeschlagen. `node tools/check.mjs`: alles in Ordnung (3 Hinweise, nicht aus LB).
+`node --test tests/*.test.mjs`: 424 bestanden, 0 fehlgeschlagen. `node tools/check.mjs`: alles in Ordnung (3 Hinweise, nicht aus LB).
 
 ## Datenvertrag für LB.2 und LB.3
 
 - `tools/begleiter.mjs` importiert `epd()`, `region()`, `ueblich()` und `KONST` aus `begleiter.js` und rechnet sie nicht
   nach. Passen die Schlüssel nicht, liefert `eintrag()` immer null, und die Tests mit Vorlage bleiben trotzdem grün.
 - `linie`: Züge abwechselnd ab dem eigenen Zug (eigener Zug, häufigste Antwort, eigener Zug, …), höchstens
-  2·`LINIE_EIGENE`−1 = 5 Halbzüge, als Folge spielbar; `zug` = `linie[0]`.
-- `begleiter.json` = `{v, aufbau, deckung:{zuege, partien}, e:{epd: Eintrag}}`; `begleiter-wert.json` = `{epd: {t, l:[[san, cp]], z?, f, b?}}`.
-- LB.3 prüft: jeder Schlüssel führt über `G.idx` zu einem Knoten in `G.region`, Weiß am Zug, Halbzug ≤ 16; jeder
-  Schlüssel in `k` ist ein legaler Zug aus einem Vorgängerknoten im Baum, der zu dieser EPD führt, und `u` gleicht
-  `ueblich()` dieses Vorgängers.
+  2·`LINIE_EIGENE`−1 = 5 Halbzüge, als Folge spielbar; `zug` = `linie[0]`. Bei Einträgen mit `x`: Anfang der Hauptvariante von Stockfish.
+- `begleiter.json` = `{v, aufbau, deckung:{zuege, partien}, e:{epd: Eintrag}}`; `begleiter-wert.json` = `{epd: {t, l:[[san, cp, pv?]], z?, c?, f, b?}}` (`pv`, `c` nur bei Stellungen mit `x`).
+- LB.3 prüft: jeder Schlüssel ohne `x` führt über `G.idx` zu einem Knoten in `G.region`, jeder mit `x` hat keinen Knoten und
+  einen Vorgänger (Gegnerknoten der Region, Kante ohne Ziel); Weiß am Zug, Halbzug ≤ 16; jeder Schlüssel in `k` ist ein legaler
+  Zug aus einem Vorgängerknoten im Baum (auch über eine Kante ohne Ziel), der zu dieser EPD führt, und `u` gleicht `ueblich()`
+  dieses Vorgängers.
 
 ## Nächster Schritt
 
-LB.2 nach Entscheidung (b) (PLAN.md 13.3, BE.3): Einträge auch für eigene Stellungen nach Gegnerzügen ab 5 % in der Region, die im
-Baum keine Stellung haben (Kante ohne `n`). Zug von Stockfish (Tiefe 18, MultiPV), Feld `x:1`, `linie` nur aus Stockfish-Zügen
-oder nur `[zug]`, `k` mit dem einen Gegnerzug, Notizen-Gruppen für diese Stellungen. Deckung neu rechnen (Einträge mit `x` zählen),
-Tests und `docs/begleiter.md` (Feld `x`) nachziehen; der Doku-Test verlangt das Feld im Format. Dann LB.2 abhaken, wenn 90 % erreicht.
+LB ist fertig. Für GL.2 bereit (Einträge mit `x` und die zehn neuen Gruppen besonders prüfen). Die Erweiterung des Baums über
+`tools/repertoire.py` macht der Integrator mit der Liste oben. Danach werden aus Einträgen mit `x` Baumeinträge. Dafür
+`node tools/begleiter.mjs` neu laufen lassen.
+
+**Die Erweiterung des Baums und die Neuerzeugung des Begleiters gehören in dieselbe Scheibe, sonst wird das Gate rot.** Gründe:
+- Ein neuer Lauf von `tools/repertoire.py` vergibt neue Knoten-IDs, `r.id` passt dann nicht mehr (Test „Schlüssel = EPD …“).
+- Frühere Schlüssel mit `x` werden zu Knoten, der Test meldet dann „x, aber im Baum“.
+- `node tools/begleiter.mjs` muss mit Stockfish laufen, weil neue Baumstellungen Werte mit Tiefe 18 bzw. 20 brauchen.
+- Das Werkzeug kann mit „Ohne passende Notiz“ abbrechen. Oder eine frühere x-Stellung bekommt jetzt eine andere erste Gruppe.
+  Dann die Notizen anpassen und die Liste „Feste Sätze“ in `docs/begleiter.md` nachziehen; der Doku-Test verlangt das.

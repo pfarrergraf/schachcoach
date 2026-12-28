@@ -1,23 +1,15 @@
 {
   "lane": "lb",
-  "ready": "a33273d",
-  "ready_base": "7c7ae85",
-  "done": false,
-  "waits_on": [
-    "Integrator: Baum über tools/repertoire.py in der Region London gegen frühes …c5 bis Halbzug 16 fortsetzen. 79 Gegnerzüge ab 5 % haben keine Stellung im Baum (Liste nach verlorenen Partien geordnet in lanes/status/lb.md, voll über `node tools/begleiter.mjs --ohne-engine`). Für 90 % Deckung je Entscheidung sind mindestens 54 davon nötig; erst dann kann LB.2 abgehakt werden."
-  ],
+  "ready": "875b21a",
+  "ready_base": "c52c31d",
+  "done": true,
+  "waits_on": [],
   "wiring": [],
-  "questions": [
-    {
-      "id": "lb-q1",
-      "text": "Deckung LB.2: Einträge gibt es nur für Stellungen im Baum (78,7 % je Gegnerentscheidung, 48,7 % je Partie). Soll (a) der Baum über tools/repertoire.py erweitert werden (bevorzugt, siehe waits_on), oder (b) der Begleiter auch Stellungen nach Gegnerkanten ohne Ziel bekommen (Zug von Stockfish, Feld x:1, dann spricht er dort trotz BE.3 „außerhalb des Baums schweigt er“)? (b) kann LB allein umsetzen.",
-      "since": "2026-12-28"
-    }
-  ],
-  "next": "LB.5: docs/begleiter.md schreiben (neue Datei, nur LB). Inhalt: (1) Format von begleiter.json {v, aufbau, deckung:{zuege, partien}, e:{epd: {id, ply, zug, linie, droht?:{z, cp, tiefe}, gegnerplan, plaene[{t, l?}], lu?, k:{san:{u, er}}}}} und begleiter-wert.json {epd:{t, l, z?, f, b?}} (Abschnitte 'LB.1' und 'Datenvertrag' in lanes/status/lb.md). (2) Notizen tools/begleiter-notizen.json: Muster Figur@Feld, Groß = Weiß, * = Linie, ! = nicht, erste passende Gruppe gilt, je ein Satz, l = Lektion; Regel aus dem Test: Plan-Satz mit 'Mit <Zug>' oder Schlagzug höchstens MAX_VERLUST hinter dem besten. (3) Weiterer Aufbau: Eintrag in AUFBAUTEN (begleiter.js), tools/begleiter.mjs rechnen lassen (Stockfish, $STOCKFISH), dann --ohne-engine; Gate rechnet nichts. (4) Aufrufe für den Einbau: begleiter(B, D, aufbau), eintrag, gang, abzweig/abzweige, nachbesprechung(G, sans, {modus}), darf(modus), MODI. (5) Liste der festen Sätze = alle gegnerplan/plaene-Texte der Notizen je Gruppe-id (26 Gruppen, neu: db6-sf3, db6-c3-sc6, lf5-c5), am besten mit einem Test, der die Liste in der Doku gegen die Notizen hält. LB.2 erst abhaken, wenn lb-q1 beantwortet ist und die Deckung 90 % erreicht.",
+  "questions": [],
+  "next": "LB fertig (LB.1 bis LB.5 abgehakt). LB.2 nach lb-q1 (b): 70 Einträge mit x, Deckung je Gegnerentscheidung 91,2 %, je Partie 53,3 %. Für GL.2 die Einträge mit x und die zehn neuen Notizgruppen prüfen (Befunde im Statusbericht unter LB.2). Integrator: Erweiterung des Baums über tools/repertoire.py mit der Liste der 79 Züge im Statusbericht, danach node tools/begleiter.mjs neu laufen lassen.",
   "round": {
-    "turns": 25,
-    "minutes": 35,
+    "turns": 45,
+    "minutes": 60,
     "account": "c3"
   }
 }

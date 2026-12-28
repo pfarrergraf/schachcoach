@@ -289,7 +289,7 @@ weiterarbeiten, nicht warten. `gegnerplan` und `plaene` je ein Satz, neutral, oh
 PLAN.md, Abschnitt 13.3.
 
 - [x] LB.1 `begleiter.js`: Eintrag zur Stellung, Abzweig vom häufigsten Weg, Nachbesprechung einer Zugfolge; Tests mit Zugumstellungen und Lücken
-- [ ] LB.2 `tools/begleiter.mjs` und Notizen: `begleiter.json` für den Piloten, jeder Gegnerzug ab 5 % Anteil hat einen Eintrag, mindestens 90 % der Partien der Region gedeckt, unter 150 kB
+- [x] LB.2 `tools/begleiter.mjs` und Notizen: `begleiter.json` für den Piloten, jeder Gegnerzug ab 5 % Anteil hat einen Eintrag, mindestens 90 % der Partien der Region gedeckt, unter 150 kB
 - [x] LB.3 Tests: jede `linie` spielbar, jede Drohung mit Tiefe 18 oder mehr belegt, jeder Baustein stimmt auf dem Brett, keine Person
 - [x] LB.4 Lücke …Db6: eigener Zug mit Tiefe 20 geprüft, Widersprüche zu den vier Lektionen im Statusbericht
 - [x] LB.5 `docs/begleiter.md`: Format, Anleitung für weitere Aufbauten, Aufrufe für den Einbau, Liste der festen Sätze

@@ -16,6 +16,7 @@ export const KONST={
  TIEFE_DROHUNG:18,    // Mindesttiefe für Drohungen
  TIEFE_LUECKE:20,     // Mindesttiefe für eigene Züge in der Lücke …Db6
  TIEFE_BESTAETIGUNG:22, // verliert ein Baumzug mehr als MAX_VERLUST, entscheidet eine Rechnung mit dieser Tiefe
+ TIEFE_AUSSERHALB:20,  // Tiefe für den eigenen Zug in Stellungen außerhalb des Baums (Einträge mit x)
  LINIE_EIGENE:3,      // `linie`: der eigene Zug und die nächsten zwei eigenen Züge
  PLAENE_MAX:2,        // höchstens zwei typische Pläne
  GROESSE_MAX:150000,  // begleiter.json in Byte
@@ -47,7 +48,8 @@ export function region(B,aufbau){const voll=(1<<aufbau.eigen.length)-1,R=new Set
  return R}
 
 // begleiter(B, daten, aufbauId) -> G. B = baum(repertoire,'weiss'); daten = begleiter.json ({v, aufbau, e:{epd: Eintrag}}) oder null.
-// Eintrag (Rohform): {id, ply, zug, linie[san], droht?:{z[san], cp, tiefe}, gegnerplan, plaene[{t, l?}], lu?, k:{san: {u:[san, anteil], er:[Baustein]}}}
+// Eintrag (Rohform): {id?, ply, zug, linie[san], droht?:{z[san], cp, tiefe}, gegnerplan, plaene[{t, l?}], lu?, x?, q?, k:{san: {u:[san, anteil], er:[Baustein]}}}
+// x:1 = Stellung außerhalb des Baums (nach einem Gegnerzug ohne Ziel im Baum), dann ohne id; q = Quelle des Zugs: geschwister, eltern, stockfish.
 export function begleiter(B,daten,aufbauId=daten?.aufbau||AUFBAUTEN[0].id){const aufbau=AUFBAUTEN.find(a=>a.id==aufbauId);
  if(!aufbau)throw new Error('Unbekannter Aufbau '+aufbauId);if(aufbau.farbe!=B.farbe)throw new Error('Aufbau passt nicht zur Farbe '+B.farbe);
  const idx=new Map;for(const [id,p] of positionen(B))idx.set(epd(p.fen),id);
@@ -59,19 +61,21 @@ export const knotenZu=(G,fen)=>G.idx.get(epd(fen))??null;
 export function ueblich(n){let b=null;for(const k of n?.g||[])if(k.a!=null&&(!b||k.a>b.a))b=k;return b?{m:b.m,a:b.a}:null}
 
 // Eintrag zur Stellung nach einer Zugfolge ab Grundstellung. Zugumstellungen über die EPD. null, wenn die Stellung keinen
-// Eintrag hat (außerhalb der Region, außerhalb des Baums, Gegner am Zug, nach Halbzug `bis`). Kein Eintrag wird erfunden.
+// Eintrag hat (außerhalb der Region, außerhalb des Baums ohne Eintrag mit x, Gegner am Zug, nach Halbzug `bis`). Kein Eintrag wird erfunden.
+// ausserhalb = Eintrag mit x (kein Knoten im Baum, id null), quelle = woher der Zug kommt.
 export function eintrag(G,sans){const c=new Chess;let last=null;
  for(const s of sans){try{last=c.move(s)}catch{return null}}
  const ply=sans.length;if(ply>G.aufbau.bis||c.turn()!=G.B.seite)return null;
  const e=epd(c.fen()),r=G.daten.e?.[e];if(!r)return null;
  const k=last?r.k?.[last.san]||null:null;
  return{epd:e,id:G.idx.get(e)??r.id??null,ply,fen:c.fen(),gespielt:last?.san||null,ueblich:k?.u?{m:k.u[0],a:k.u[1]}:null,erkennen:k?.er||[],
-  zug:r.zug,linie:r.linie||[r.zug],droht:r.droht||null,gegnerplan:r.gegnerplan||null,plaene:r.plaene||[],luecke:!!r.lu}}
+  zug:r.zug,linie:r.linie||[r.zug],droht:r.droht||null,gegnerplan:r.gegnerplan||null,plaene:r.plaene||[],luecke:!!r.lu,
+  ausserhalb:!!r.x,quelle:r.q||null}}
 
 // Gang durch eine Zugfolge: je Halbzug ein Schritt {ply, san, seite, von, nach, art, soll?, ueblich?, anteil?, eintrag}.
 // Eigene Züge: soll = Zug des Eintrags (begleiter.json), sonst der Baumzug; art 'repertoire' | 'alternative' (Baumzug, wenn der Eintrag
 // einen besseren Zug nennt, oder e.ok) | 'zweig' (n.a) | 'abweichung' | 'unbekannt' (der Baum hat hier keinen
-// eigenen Zug). Gegnerzüge: art 'haeufigst' | 'selten' (im Baum, nicht der häufigste) | 'luecke' (führt in eine Lücke lu) |
+// eigenen Zug; liegt die Stellung außerhalb des Baums, art 'ausserhalb' und soll = Zug des Eintrags mit x oder null). Gegnerzüge: art 'haeufigst' | 'selten' (im Baum, nicht der häufigste) | 'luecke' (führt in eine Lücke lu) |
 // 'ausserhalb' (nicht unter den Gegnerzügen des Baums). Liegt schon die Stellung vor dem Zug außerhalb des Baums: art 'ausserhalb'.
 // Nach jedem Zug wird die Stellung über die EPD gesucht; der Gang läuft auch außerhalb des Baums weiter, so dass eine Rückkehr
 // über Zugumstellung erkannt wird (zurueck: Halbzüge der Rückkehr).
@@ -85,7 +89,7 @@ export function gang(G,sans){const c=new Chess,B=G.B,schritte=[],zurueck=[];let 
   const n=id!=null?B.K[id]:null,eigenZug=c.turn()==B.seite,vor=c.fen();
   let m;try{m=c.move(sans[i])}catch{ende={ply:i,grund:'illegal'};break}
   const san=m.san,nach=knotenZu(G,c.fen()),s={ply,san,seite:eigenZug?'eigen':'gegner',von:id,nach};
-  if(!n){s.art='ausserhalb';if(eigenZug)s.soll=null;else{s.ueblich=null;s.anteil=null}}
+  if(!n){s.art='ausserhalb';if(eigenZug)s.soll=G.daten.e?.[epd(vor)]?.zug||null;else{s.ueblich=null;s.anteil=null}}
   else if(eigenZug){
    if(!n.e){s.art='unbekannt';s.soll=null}
    else{const soll=G.daten.e?.[epd(vor)]?.zug||n.e.m;s.soll=soll;

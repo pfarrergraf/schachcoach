@@ -1,7 +1,8 @@
 # Eröffnungsbegleiter (`begleiter.js`, `begleiter.json`)
 
 Eine Schicht über dem Repertoire-Baum (`repertoire.json`, siehe [baum.md](baum.md)), wie in
-`docs/vision-2500/PLAN.md`, Abschnitt 13.2, beschrieben. Für jede eigene Stellung im Baum gibt es einen Eintrag. Er sagt:
+`docs/vision-2500/PLAN.md`, Abschnitt 13.2, beschrieben. Für jede eigene Stellung im Baum gibt es einen Eintrag, dazu einen Eintrag
+mit `x` für jede eigene Stellung nach einem Gegnerzug ab `ANTEIL_MIN`, den der Baum ohne Folgestellung führt. Ein Eintrag sagt:
 
 - was der Gegner meist spielt (`ueblich`);
 - was sein Zug auf dem Brett bewirkt (`erkennen`);
@@ -33,12 +34,15 @@ Für den Einbau gilt:
 ## Format von `begleiter.json`
 
 ```json
-{"v":1,"aufbau":"london-c5","deckung":{"zuege":0.787,"partien":0.487},"e":{
+{"v":1,"aufbau":"london-c5","deckung":{"zuege":0.912,"partien":0.533},"e":{
 "rnbqkb1r/pp1ppppp/5n2/2p5/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq -":{"id":"16","ply":4,"zug":"e3",
  "linie":["e3","cxd4","exd4","d5","Nf3"],"droht":{"z":["Qb6","e3","Nd5"],"cp":162,"tiefe":18},
  "gegnerplan":"Mit ...c5 greift Schwarz sofort deinen Bauern d4 an.",
  "plaene":[{"t":"Halte d4 mit der Pyramide aus e3 und c3 und entwickle deine Springer.","l":"london-main"}],
- "k":{"c5":{"u":["g6",0.31],"er":[{"t":"f","f":"d8"},{"t":"v","z":"cxd4"}]}}}
+ "k":{"c5":{"u":["g6",0.31],"er":[{"t":"f","f":"d8"},{"t":"v","z":"cxd4"}]}}},
+"r1b1k2r/pp2bppp/1qn1p3/2pp3n/3P4/2PBPNB1/PP1N1PPP/R2QK2R w KQkq -":{"ply":16,"zug":"Rb1","linie":["Rb1","Nxg3","hxg3","Bd7","O-O"],
+ "droht":{"z":["c4","Bxc4","Nxg3"],"cp":311,"tiefe":20},"gegnerplan":"Die Dame b6 greift den Bauern b2 an, und der Springer h5 wartet auf deinen Läufer g3.",
+ "plaene":[{"t":"Decke b2 mit dem Turm von b1 oder mit der Dame von c2."}],"x":1,"q":"stockfish","k":{"Qb6":{"u":["g6",0.417],"er":[{"t":"a","f":"b6","z":"b2"}]}}}
 }}
 ```
 
@@ -48,14 +52,14 @@ Kopf:
 |---|---|
 | `v` | Formatversion (1) |
 | `aufbau` | `id` aus `AUFBAUTEN` |
-| `deckung` | `zuege`: Anteil der Gegnerentscheidungen in der Region (gewichtet nach Ankunft), die in eine Stellung mit Eintrag führen. `partien`: Anteil der Partien, die die Region betreten und bis Halbzug `bis` in Stellungen mit Eintrag bleiben |
+| `deckung` | `zuege`: Anteil der Gegnerentscheidungen in der Region (gewichtet nach Ankunft), die in eine Stellung mit Eintrag führen (Einträge mit `x` zählen; das ist das Maß der Abnahme). `partien`: Anteil der Partien, die die Region betreten und bis Halbzug `bis` in Stellungen mit Eintrag bleiben. Nach einem Eintrag mit `x` gibt es keinen Baum mehr: Vor Halbzug `bis` zählt die Partie dort als verlassen |
 | `e` | Einträge, Schlüssel = **EPD** der eigenen Stellung (siehe `epd`), nicht die Knoten-ID (die ändert sich bei jedem Lauf von `tools/repertoire.py`) |
 
 Eintrag (Rohform):
 
 | Feld | Inhalt |
 |---|---|
-| `id` | Knoten-ID im Baum beim Erzeugen (nur zur Kontrolle, zur Laufzeit gilt die EPD) |
+| `id` | Knoten-ID im Baum beim Erzeugen (nur zur Kontrolle, zur Laufzeit gilt die EPD). Fehlt bei Einträgen mit `x` |
 | `ply` | Halbzug der Stellung (gerade, höchstens `BIS`) |
 | `zug` | eigener Zug = `linie[0]`. Der Baumzug, solange er höchstens `MAX_VERLUST` hinter dem besten liegt. Liegt er weiter zurück, entscheidet eine Rechnung mit `TIEFE_BESTAETIGUNG`, und der bessere Zug kommt in den Eintrag |
 | `linie` | eigener Zug und häufigste Antwort im Wechsel, höchstens 2·`LINIE_EIGENE`−1 Halbzüge, endet mit eigenem Zug. Nach einem ersetzten Zug endet sie dort |
@@ -63,7 +67,9 @@ Eintrag (Rohform):
 | `gegnerplan` | ein Satz aus den Notizen |
 | `plaene` | höchstens `PLAENE_MAX` Sätze `{t, l?}`, `l` = Lektion (`id` in `lessons/*.js`) |
 | `lu` | `1` in der Lücke …Db6 (Knoten mit `lu` im Baum). Zug dort mit mindestens `TIEFE_LUECKE` geprüft |
-| `k` | je eingehendem Gegnerzug im Baum (auch über Zugumstellung) `{u, er}`: `u` = `[san, anteil]` des häufigsten Zugs im Vorgänger (also `ueblich`), `er` = höchstens vier Bausteine für `erkennen` |
+| `x` | `1` = Stellung außerhalb des Baums: eigene Stellung nach einem Gegnerzug ab `ANTEIL_MIN` aus einem Gegnerknoten der Region (Halbzug < `BIS`), dessen Kante im Baum kein Ziel hat. Führt die Kante über Zugumstellung in eine Stellung des Baums, gibt es keinen Eintrag mit `x`; der Eintrag dort bekommt den Zug in `k`. `zug` mit `TIEFE_AUSSERHALB` gewählt: der erste Kandidat, der höchstens `MAX_VERLUST` hinter dem besten liegt, sonst der beste Zug. Kandidaten in dieser Reihenfolge: der Baumzug der Geschwisterstellungen (die anderen Gegnerzüge desselben Knotens, häufigster zuerst), dann Baumzug und `ok`-Züge der Elternstellung (die eigene Stellung vor dem Gegnerknoten), soweit legal. Bei mehreren Vorgängern erst alle Kandidaten des ersten (nach Halbzug und Zugfolge). `linie` = Anfang der Hauptvariante von Stockfish nach diesem Zug (höchstens 2·`LINIE_EIGENE`−1 Halbzüge, endet mit eigenem Zug). Danach weiß der Begleiter nichts mehr: Die nächste Stellung hat keinen Eintrag |
+| `q` | nur mit `x`: woher `zug` kommt, `geschwister`, `eltern` oder `stockfish` |
+| `k` | je eingehendem Gegnerzug im Baum (auch über Zugumstellung, auch über eine Kante ohne Ziel) `{u, er}`: `u` = `[san, anteil]` des häufigsten Zugs im Vorgänger (also `ueblich`), `er` = höchstens vier Bausteine für `erkennen` |
 
 **Schreibweise.** `zug`, `linie`, `droht.z`, `u` und die Schlüssel von `k` sind englische SAN von chess.js (`Nf3`, `Qb6`).
 Die Sätze in `gegnerplan` und `plaene` schreiben deutsche Figurenbuchstaben (`Sf3`, `Db6`). Die Oberfläche muss die Züge für
@@ -92,9 +98,10 @@ Zwischenspeicher des Werkzeugs, Schlüssel = EPD. Er wird nicht ausgeliefert.
 
 | Feld | Inhalt |
 |---|---|
-| `t` | Tiefe (`TIEFE_DROHUNG`, in der Lücke `TIEFE_LUECKE`) |
-| `l` | beste Züge `[san, cp]` (MultiPV 8, cp aus Sicht von Weiß) |
+| `t` | Tiefe (`TIEFE_DROHUNG`, in der Lücke `TIEFE_LUECKE`, mit `x` `TIEFE_AUSSERHALB`) |
+| `l` | beste Züge `[san, cp]` (MultiPV 8, cp aus Sicht von Weiß). Bei Stellungen mit `x` `[san, cp, pv]`, `pv` = der Zug und die Hauptvariante danach in SAN |
 | `z` | Baumzug `[san, cp]`, wenn er nicht unter `l` steht |
+| `c` | nur bei Stellungen mit `x`: Kandidaten `[san, cp, pv]`, die nicht unter `l` stehen (eine Tiefe weniger nach dem Zug gerechnet) |
 | `f` | Freizug: `[cp aus Sicht von Weiß, Tiefe, Hauptvariante in SAN]`, `0`, wenn Weiß im Schach steht. Kosten = `l[0][1]` − `f[0]` |
 | `b` | Bestätigung mit `TIEFE_BESTAETIGUNG` (`{t, l, z?}`), nur wenn der Baumzug mehr als `MAX_VERLUST` verliert |
 
@@ -113,6 +120,7 @@ Ein Test hält diese Tabelle gleich mit `KONST`.
 | `TIEFE_DROHUNG` | 18 | Mindesttiefe für Werte und Drohungen |
 | `TIEFE_LUECKE` | 20 | Mindesttiefe für eigene Züge in der Lücke …Db6 |
 | `TIEFE_BESTAETIGUNG` | 22 | Tiefe der Nachrechnung, wenn ein Baumzug mehr als `MAX_VERLUST` verliert |
+| `TIEFE_AUSSERHALB` | 20 | Tiefe für den eigenen Zug in Stellungen außerhalb des Baums (Einträge mit `x`) |
 | `LINIE_EIGENE` | 3 | eigene Züge in `linie` (der Zug und die nächsten zwei) |
 | `PLAENE_MAX` | 2 | höchstens so viele Pläne |
 | `GROESSE_MAX` | 150000 | Größe von `begleiter.json` in Byte |
@@ -156,13 +164,14 @@ Regeln für die Sätze (Tests in `tests/begleiter-daten.test.mjs` und `tests/beg
 
    ```bash
    node tools/begleiter.mjs                 # rechnet fehlende Werte mit $HOME/.local/bin/stockfish (oder $STOCKFISH)
-   node tools/begleiter.mjs --ohne-engine   # bricht ab, wenn ein Wert fehlt; gibt Deckung und Lücken aus
+   node tools/begleiter.mjs --ohne-engine   # bricht ab, wenn ein Wert fehlt; gibt Deckung, Einträge mit x und Lücken aus
    ```
 
    Nur fehlende Werte werden gerechnet, entfallene fliegen aus `begleiter-wert.json`. Ein zweiter Lauf ergibt dieselben
    Dateien. Das Gate rechnet nichts.
-5. Abnahme wie beim Piloten: Jeder Gegnerzug ab `ANTEIL_MIN` hat einen Eintrag, die Deckung erreicht `DECKUNG_MIN`, und die
-   Datei bleibt unter `GROESSE_MAX`. Fehlen Stellungen im Baum, wird zuerst der Baum über `tools/repertoire.py` erweitert.
+5. Abnahme wie beim Piloten: Jeder Gegnerzug ab `ANTEIL_MIN` hat einen Eintrag (im Baum oder mit `x`), `deckung.zuege`
+   erreicht `DECKUNG_MIN`, und die Datei bleibt unter `GROESSE_MAX`. Fehlen Stellungen im Baum, legt das Werkzeug Einträge mit
+   `x` an; besser ist es, den Baum über `tools/repertoire.py` zu erweitern (die Liste gibt `--ohne-engine` aus).
 
 ## Aufrufe für den Einbau
 
@@ -175,7 +184,7 @@ const G=Bg.begleiter(baum(repertoire,'weiss'),begleiterDaten);   // begleiterDat
 | Aufruf | Ergebnis |
 |---|---|
 | `begleiter(B, daten, aufbauId?)` | `G = {B, aufbau, daten, idx, region}`. `idx`: EPD → Knoten-ID, `region`: Menge der Knoten-IDs. Wirft bei unbekanntem Aufbau oder falscher Farbe |
-| `eintrag(G, sans)` | Eintrag zur Stellung nach der Zugfolge ab Grundstellung oder `null` (außerhalb, Gegner am Zug, nach `bis`, kein Eintrag, illegaler Zug). Form: `{epd, id, ply, fen, gespielt, ueblich:{m, a}, erkennen:[Baustein], zug, linie, droht, gegnerplan, plaene, luecke}`. `ueblich` und `erkennen` hängen am letzten Gegnerzug |
+| `eintrag(G, sans)` | Eintrag zur Stellung nach der Zugfolge ab Grundstellung oder `null` (außerhalb, Gegner am Zug, nach `bis`, kein Eintrag, illegaler Zug). Form: `{epd, id, ply, fen, gespielt, ueblich:{m, a}, erkennen:[Baustein], zug, linie, droht, gegnerplan, plaene, luecke, ausserhalb, quelle}`. `ueblich` und `erkennen` hängen am letzten Gegnerzug. `ausserhalb` = Eintrag mit `x` (dann `id` `null`), `quelle` = `q` |
 | `gang(G, sans)` | `{schritte, verlassen, zurueck, ende}`. Je Halbzug `{ply, san, seite:'eigen' \| 'gegner', von, nach, art, soll?, ueblich?, anteil?, eintrag}` |
 | `abzweige(G, sans)` | alle Stellen, an denen der Gegner den häufigsten Weg verließ: `[{ply, gespielt, ueblich, art, anteil, eintrag}]` |
 | `abzweig(G, sans)` | die erste solche Stelle oder `null` |
@@ -195,7 +204,8 @@ const G=Bg.begleiter(baum(repertoire,'weiss'),begleiterDaten);   // begleiterDat
   nennt, oder `e.ok`), `zweig` (`n.a`), `abweichung`, `unbekannt` (der Baum hat hier keinen eigenen Zug).
 - Gegnerzüge: `haeufigst`, `selten` (im Baum, nicht der häufigste), `luecke` (führt in eine Lücke `lu`), `ausserhalb`
   (nicht unter den Gegnerzügen des Baums), `unbekannt` (der Baum kennt hier keine Gegnerzüge).
-- Liegt schon die Stellung vor dem Zug außerhalb des Baums, heißt `art` `ausserhalb`.
+- Liegt schon die Stellung vor dem Zug außerhalb des Baums, heißt `art` `ausserhalb`. Bei einem eigenen Zug aus einer Stellung
+  mit Eintrag `x` steht dessen Zug in `soll`, sonst ist `soll` `null`.
 
 `verlassen` beim ersten Verlassen des Baums: `{ply, grund}`, `grund` `baumende` (bekannter Zug, der Baum geht dort nicht
 weiter) oder `ausserhalb` (Zug nicht im Baum). `zurueck`: Halbzüge, an denen die Partie über Zugumstellung in den Baum
@@ -216,6 +226,13 @@ Einbau-Checkliste (Spur BE):
 Alle Sätze aus `tools/begleiter-notizen.json`, je Gruppe in der Reihenfolge der Notizen, mit Muster und Lektion.
 Ein Test in `tests/begleiter-daten.test.mjs` hält diese Liste gleich mit den Notizen.
 
+### `lxf4`
+
+wenn: `b@f4`
+
+- gegnerplan: Schwarz tauscht auf f4 die Läufer und nimmt dir so deinen aktivsten Läufer.
+- plan: Nimm mit dem e-Bauern zurück, dann hält der Bauer f4 das Feld e5 fest.
+
 ### `springer-g3`
 
 wenn: `n@g3`
@@ -229,6 +246,13 @@ wenn: `p@c4` `Q@b3`
 
 - gegnerplan: Mit ...c4 vertreibt Schwarz deine Dame von b3 und schließt den Damenflügel.
 - plan (`london-c3-db6`): Die Dame weicht nach c2 aus und deckt von dort weiter den Bauern b2.
+
+### `c4-dc1`
+
+wenn: `p@c4` `Q@c1`
+
+- gegnerplan: Mit ...c4 und ...Lf5 hat Schwarz deine Dame nach c1 zurückgedrängt und am Damenflügel Raum gewonnen.
+- plan: Die Dame c1 deckt jetzt b2, danach entwickelst du Springer b1 und Läufer f1.
 
 ### `dame-c2-lf5`
 
@@ -244,12 +268,26 @@ wenn: `p@c4` `p@d5`
 - gegnerplan: Mit ...c4 legt Schwarz die Kette c4 und d5 fest und will am Damenflügel mit ...b5 Raum gewinnen.
 - plan (`plaene-london-c4`): Greif die Kette an: b3 trifft die Spitze c4, e4 trifft den Fuß d5.
 
+### `damen-b3`
+
+wenn: `q@b6` `Q@b3`
+
+- gegnerplan: Die Dame b6 bleibt deiner Dame b3 gegenüber stehen und wartet, ob du auf b6 tauschst.
+- plan: Nach dem Tausch auf b6 nimmt der a-Bauer zurück, und der Turm a8 bekommt die halboffene a-Linie.
+
 ### `db6-c3-sc6`
 
 wenn: `q@b6` `P@c3` `n@c6` `!p@e6` `N@f3`
 
 - gegnerplan: Die Dame b6 greift den Bauern b2 an, und der Bauer c5 steht bereit, eine Dame auf b3 mit ...c4 zu vertreiben.
 - plan (`london-c3-db6`): Decke b2 mit der Dame von c2, denn auf b3 jagt ...c4 sie mit Tempo weiter.
+
+### `db6-sh5`
+
+wenn: `q@b6` `P@c3` `n@h5` `B@g3`
+
+- gegnerplan: Die Dame b6 greift den Bauern b2 an, und der Springer h5 wartet auf deinen Läufer g3.
+- plan: Decke b2 mit dem Turm von b1 oder mit der Dame von c2.
 
 ### `db6-c3`
 
@@ -258,9 +296,16 @@ wenn: `q@b6` `P@c3`
 - gegnerplan: Die Dame b6 greift den Bauern b2 an, den kein Läufer mehr deckt.
 - plan (`london-c3-db6`): Decke b2 mit der Dame von b3 oder c2; zurück nach d1 darf sie nicht.
 
+### `db6-sc6`
+
+wenn: `q@b6` `n@c6` `!P@c3` `N@b1`
+
+- gegnerplan: Die Dame b6 greift den Bauern b2 an, und der Springer c6 verstärkt den Druck auf d4.
+- plan (`london-modern`): Du musst b2 nicht passiv decken: Nimmt die Dame dort, gewinnen deine Springer und dein Turm Zeit gegen sie.
+
 ### `db6-sf3`
 
-wenn: `q@b6` `!P@c3` `N@f3`
+wenn: `q@b6` `!P@c3` `N@f3` `p@e6` `p@d5`
 
 - gegnerplan: Die Dame b6 greift den Bauern b2 an, den dein Läufer seit Lf4 nicht mehr deckt.
 - plan (`london-modern`): Du musst b2 nicht passiv decken: Nimmt die Dame dort, gewinnen deine Springer und dein Turm Zeit gegen sie.
@@ -272,6 +317,13 @@ wenn: `q@b6` `!P@c3`
 
 - gegnerplan: Die Dame b6 greift den Bauern b2 an, den dein Läufer seit Lf4 nicht mehr deckt.
 - plan (`london-modern`): Du musst b2 nicht passiv decken: Nimmt die Dame dort, gewinnen deine Springer und dein Turm Zeit gegen sie.
+
+### `sh5-c5`
+
+wenn: `n@h5` `B@f4` `p@c5` `p@e7` `!P@c3`
+
+- gegnerplan: Der Springer h5 jagt deinen Läufer f4, um ihn abzutauschen.
+- plan: Mit dxc5 nimmst du zuerst den Bauern c5, denn der Läufer f8 deckt ihn noch nicht.
 
 ### `sh5-f4`
 
@@ -294,6 +346,20 @@ wenn: `n@d5` `B@f4`
 - gegnerplan: Der Springer d5 greift deinen Läufer f4 an.
 - plan: Der Läufer weicht nach g3 aus und bleibt auf der Diagonale nach b8.
 
+### `ld6-d4`
+
+wenn: `p@d4` `b@d6` `B@f4`
+
+- gegnerplan: Schwarz tauscht auf d4, und nach exd4 wäre dein Läufer f4 ungedeckt gegen den Läufer d6.
+- plan: Mit Lxd6 tauschst du zuerst die Läufer und nimmst erst danach auf d4 zurück.
+
+### `ld6-dc7`
+
+wenn: `b@d6` `q@c7` `B@f4`
+
+- gegnerplan: Läufer d6 und Dame c7 zielen gemeinsam auf deinen Läufer f4.
+- plan: Mit Lxd6 tauschst du selbst, bevor Schwarz auf f4 nimmt.
+
 ### `ld6-tausch`
 
 wenn: `b@d6` `B@f4`
@@ -308,6 +374,13 @@ wenn: `b@d6` `B@g3`
 - gegnerplan: Der Läufer d6 steht deinem Läufer g3 gegenüber, und Schwarz kann jederzeit auf g3 tauschen.
 - plan (`plaene-london-e5`): Stelle einen Springer nach e5 und stütze ihn mit f4.
 - plan (`london-main`): Mit e4 öffnest du die Mitte, sobald Läufer d3 und Springer d2 bereitstehen.
+
+### `la6-f1`
+
+wenn: `b@a6` `B@f1`
+
+- gegnerplan: Der Läufer a6 will deinen Läufer f1 abtauschen, bevor er nach d3 kommt.
+- plan: Mit Lxa6 tauschst du selbst, und der Springer b8 muss auf a6 zurückschlagen.
 
 ### `la6`
 
@@ -350,6 +423,13 @@ wenn: `b@g4` `N@f3`
 
 - gegnerplan: Der Läufer g4 fesselt deinen Springer f3 an die Dame.
 - plan: Nach Sbd2 nimmst du einen Tausch auf f3 mit dem Springer zurück, und deine Bauern bleiben heil.
+
+### `lb7`
+
+wenn: `b@b7` `p@b6` `!p@c*`
+
+- gegnerplan: Der Läufer b7 zielt über die lange Diagonale auf das Feld e4 und deinen Springer f3.
+- plan: Die halboffene e-Linie und das Feld e5 gehören dir: Stelle einen Springer nach e5.
 
 ### `fianchetto-b6`
 
