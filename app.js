@@ -521,7 +521,14 @@ async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
    if(E?.idee&&!idee)say(`Die Idee: ${E.idee}`,'stat',null);if(E?.plan.length)say(`Als Nächstes: ${E.plan.map(p=>p.replace(/^(\d+[.…])(.+)$/,(_,n,z)=>n+de(z))).join(', dann ')}.`,'stat',null);if(E?.ende)say(E.ende,'stat',null);break}
   if(r.urteil=='andereLinie'){ok??=true;schwer=true;say(`Das ist in einer anderen Lektion richtig. ${Ln.zielText(k)}`,'trap','Das ist in einer anderen Lektion richtig.');await choose([['Noch einmal',1,1]]);alive();B.set(k.fen,{side,last});continue}
   ok=false;falsch++;const ms=[];if(r.folge){const d=new Chess(m.after);for(const s of r.folge.split(' ').filter(Boolean)){try{ms.push(d.move(s))}catch{break}}}
-  say(r.text||`${de(m.san)} ist es nicht.`,'trap',r.text||`${de(m.san)}. Das ist es nicht.`);await wrongShow(m,ms,{fen:k.fen,last});alive();
+  let zeig=false;if(r.text)say(r.text,'trap');
+  else{// TE.9: kein Lektionstext, Stockfish vergleicht mit dem Sollzug. Nie „bester Zug“ behaupten.
+   const SPIELBAR=50,FEHLER=150,MATT=8500,s=new Chess(k.fen).move(k.soll),[a,b]=new Chess(m.after).isGameOver()?[[],[]]:await Promise.all([m.after,s.after].map(f=>analyse(f,{ms:300}).catch(sonst([]))));alive();
+   const x=a[0],y=b[0],loss=x&&y?x.cp-y.cp:null,g=x?gain(m.after,x.pv,x.cp):{text:''};
+   if(loss!=null&&loss<SPIELBAR){zeig=true;say(`${de(m.san)}. Spielbar${loss<=-30?', Stockfish wertet ihn sogar höher':''}. Das Repertoire nimmt hier: ${de(k.soll)}.`);if(E?.t)say(`${de(k.soll)}. ${E.t}`)}
+   else if(g.text){ms.push(...g.moves.slice(0,loss>=FEHLER?3:1));say(`${de(m.san)} ist es nicht. Darauf kommt: ${g.text}.${loss!=null&&Math.abs(x.cp)<MATT&&Math.abs(y.cp)<MATT?` Gegenüber dem Lektionszug kostet das etwa ${(loss/100).toFixed(1).replace('.',',')} Bauern.`:''}`,'trap',`${de(m.san)}. Das ist es nicht. Darauf kommt: ${g.text}.`)}
+   else say(`${de(m.san)} ist es nicht.`,'trap',`${de(m.san)}. Das ist es nicht.`)}
+  await wrongShow(m,ms,{fen:k.fen,last});alive();if(zeig){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]])}
   if(E?.idee&&!idee){idee=true;say(`Die Idee der Lektion: ${E.idee}`,'stat',null)}
   if(falsch>=2){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]]);say(`Gesucht war ${de(k.soll)}.`,'',`Gesucht war: ${de(k.soll)}.`)}}
  return{ok,tipp,fehl:falsch,sek,...(schwer&&ok?{note:2}:{})}}

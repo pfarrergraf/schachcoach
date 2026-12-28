@@ -200,7 +200,7 @@ test('TE.6: Kurverlauf als SVG mit Ausgangswert, dünne Wochen hohl, Tabelle je 
 test('TE.6: Einbau auf Fortschritt, Offline',()=>{const a=datei('app.js'),sw=datei('sw.js');
  assert.match(a,/const kpd=\(\)=>KPD\.d&&mitProfil\(KPD\.d,Pr\.profil\(\)\);/,'Profil vom PC hat Vorrang, auch für Heute');
  assert.match(a,/\+kurVerlaufHtml\(kurVerlauf\(kmod\(\),d,\{minuten:\(von,bis\)=>LZ\?Ln\.minutenJeKompetenz\(LZ,\{von,bis\}\):\{\}\}\)\)/);
- assert.match(sw,/const C='sc-38'/)});
+ assert.match(sw,/const C='sc-39'/)});
 
 test('TE.6: Profil vom PC hat Vorrang je Partie, jüngere Browser-Partien kommen dazu',()=>{const {mitProfil}=M6;
  const browser={partien:[{id:'a',sp:'blitz',at:1,n:9,zn:30},{id:'neu',sp:'blitz',at:T6-DAY,n:1,zn:40}],fehler:[{id:'a',art:'einsteller'},{id:'neu',art:'drohung'}]};
@@ -371,7 +371,7 @@ test('B3: nach „Fehler“ bietet die Prüfung „Doch sicher“ an, bis der St
  assert.match(a,/acts\(\[\['Doch sicher',\(\)=>pend\(\{sicher:1\}\)\]\]\);const a=await input\(c\.turn\(\)\)/,'Knopf erst nach „Fehler“, zusammen mit dem Brett')});
 
 // TE.8 (PLAN.md Abschnitt 14): Nach jeder Zugfrage der Wiederholung stehen Erklärung, Idee und die nächsten zwei eigenen Züge da.
-import {LESSONS} from '../lessons.js';import {de as deZ} from '../explain.js';
+import {LESSONS} from '../lessons.js';import {de as deZ,gain as gainZ} from '../explain.js';
 const eigen=x=>typeof x=='object'&&!Array.isArray(x);
 test('TE.8: Zugkarte trägt Erklärung und Plan der Lektion, auch in Nebenrunden',()=>{const L=LESSONS.find(l=>l.id=='ital-main'),own=L.line.filter(eigen);
  const k=kat.nach.zug.find(k=>k.soll=='c3'&&k.ziel[0].l=='ital-main'),i=own.findIndex(x=>x.m=='c3'),e=Ln.erklaerung(k,LESSONS);
@@ -387,8 +387,8 @@ test('TE.8: Wiederholung zeigt nach richtiger und nach falscher Antwort Erkläru
  const code=a.slice(a.indexOf('async function zugKarte('),a.indexOf('\n// Sicher oder Falle?'));
  const k=kat.nach.zug.find(k=>k.soll=='c3'&&k.ziel[0].l=='ital-main'),e=Ln.erklaerung(k,LESSONS);
  const lauf=async(...zuege)=>{const log=[],B={set(){},hint(){},arrows(){}},q=[...zuege];
-  const f=new Function('B','pause','tick','ask','say','acts','input','alive','de','wrongShow','Chess','Ln','D','LESSONS','performance',code+'\nreturn zugKarte')(
-   B,async()=>{},()=>{},()=>{},(t,c,v)=>log.push([t,c,v]),()=>{},async()=>({m:new Chess(k.fen).move(q.shift())}),()=>{},deZ,async()=>{},Chess,Ln,{book:{}},LESSONS,performance);
+  const f=new Function('B','pause','tick','ask','say','acts','input','alive','de','wrongShow','Chess','Ln','D','LESSONS','performance','analyse','gain','sonst',code+'\nreturn zugKarte')(
+   B,async()=>{},()=>{},()=>{},(t,c,v)=>log.push([t,c,v]),()=>{},async()=>({m:new Chess(k.fen).move(q.shift())}),()=>{},deZ,async()=>{},Chess,Ln,{book:{}},LESSONS,performance,async()=>[],gainZ,x=>()=>x);
   return {r:await f(k),log,txt:log.map(x=>x[0])}};
  let {r,log,txt}=await lauf('c3');assert.equal(r.ok,true);
  assert.ok(txt.includes(`c3. ${e.t}`),'Erklärung wie in der Lektion (gleicher Clip)');assert.ok(!txt.some(t=>/^\S+\. Richtig\.$/.test(t)),'„Richtig.“ allein gibt es nicht mehr');
@@ -402,6 +402,33 @@ test('TE.8: Wiederholung zeigt nach richtiger und nach falscher Antwort Erkläru
 const L8=()=>LESSONS.find(l=>l.id=='ital-main');
 test('TE.8: Plan für Schwarz in deutscher Notation',async()=>{const a=datei('app.js'),code=a.slice(a.indexOf('async function zugKarte('),a.indexOf('\n// Sicher oder Falle?'));
  const k=kat.nach.zug.find(k=>k.seite=='b'&&k.ziel[0].plan.length==2&&k.ziel[0].plan.some(s=>/^[NBRQ]|O-O/.test(s))),log=[];assert.ok(k,'schwarze Karte mit Figurenzug im Plan');
- const f=new Function('B','pause','tick','ask','say','acts','input','alive','de','wrongShow','Chess','Ln','D','LESSONS','performance',code+'\nreturn zugKarte')(
-  {set(){},hint(){},arrows(){}},async()=>{},()=>{},()=>{},t=>log.push(t),()=>{},async()=>({m:new Chess(k.fen).move(k.soll)}),()=>{},deZ,async()=>{},Chess,Ln,{book:{}},LESSONS,performance);
+ const f=new Function('B','pause','tick','ask','say','acts','input','alive','de','wrongShow','Chess','Ln','D','LESSONS','performance','analyse','gain','sonst',code+'\nreturn zugKarte')(
+  {set(){},hint(){},arrows(){}},async()=>{},()=>{},()=>{},t=>log.push(t),()=>{},async()=>({m:new Chess(k.fen).move(k.soll)}),()=>{},deZ,async()=>{},Chess,Ln,{book:{}},LESSONS,performance,async()=>[],gainZ,x=>()=>x);
  await f(k);const p=log.find(t=>t.startsWith('Als Nächstes: '));assert.ok(p);assert.doesNotMatch(p.slice(14),/[NBRQ]|O-O/,p);assert.match(p,/^Als Nächstes: \d+…/,p)});
+// TE.9 (PLAN.md Abschnitt 14): Falscher Zug ohne Lektionstext. Stockfish (hier Attrappe) widerlegt ihn auf dem Brett, ein Satz sagt, was er kostet.
+const L9=async(zuege,werte)=>{const a=datei('app.js'),code=a.slice(a.indexOf('async function zugKarte('),a.indexOf('\n// Sicher oder Falle?'));
+ const k=kat.nach.zug.find(k=>k.soll=='c3'&&k.ziel[0].l=='ital-main'),log=[],pfeile=[],zeige=[],gefragt=[],q=[...zuege];
+ const f=new Function('B','pause','tick','ask','say','acts','input','alive','de','wrongShow','Chess','Ln','D','LESSONS','performance','analyse','gain','sonst',code+'\nreturn zugKarte')(
+  {set(){},hint(){},arrows(p){pfeile.push(p)}},async()=>{},()=>{},()=>{},(t,c,v)=>log.push([t,c,v]),()=>{},async()=>({m:new Chess(k.fen).move(q.shift())}),()=>{},deZ,async(m,ms)=>zeige.push([m.san,ms.map(x=>x.san)]),
+  Chess,Ln,{book:{}},LESSONS,performance,async fen=>{gefragt.push(fen);return werte[fen]?[werte[fen]]:[]},gainZ,x=>()=>x);
+ const r=await f(k);return {k,r,log,txt:log.map(x=>x[0]),pfeile,zeige,gefragt}};
+const nach=(fen,san)=>new Chess(fen).move(san).after;
+test('TE.9: Zug, der eine Figur verliert: Widerlegung auf dem Brett und Satz, was er kostet',async()=>{const k=kat.nach.zug.find(k=>k.soll=='c3'&&k.ziel[0].l=='ital-main');
+ assert.ok(!k.w.Ba6&&!k.ok.Ba6,'Ba6 hat keinen Lektionstext');const fa=nach(k.fen,'Ba6'),fs_=nach(k.fen,'c3'),pv=['b7a6','d2d3'];
+ const {r,txt,log,zeige,gefragt}=await L9(['Ba6','c3'],{[fa]:{cp:300,pv},[fs_]:{cp:-30,pv:['g8f6']}});
+ assert.equal(r.ok,false);assert.equal(r.fehl,1);assert.deepEqual(gefragt.sort(),[fa,fs_].sort(),'Stockfish rechnet den falschen Zug und den Sollzug');
+ const g=gainZ(fa,pv,300);assert.match(g.text,/gewinnt den Läufer/);
+ const s=`${deZ('Ba6')} ist es nicht. Darauf kommt: ${g.text}. Gegenüber dem Lektionszug kostet das etwa 3,3 Bauern.`;assert.ok(txt.includes(s),txt.join(' | '));
+ assert.equal(log.find(x=>x[0]==s)[2],`${deZ('Ba6')}. Das ist es nicht. Darauf kommt: ${g.text}.`,'Stimme: Zug am Satzanfang, ohne Zahl');
+ assert.deepEqual(zeige[0],['Ba6',['bxa6','d3']],'Widerlegung mit Folge auf dem Brett (ab 150 cp drei Halbzüge)');
+ assert.ok(!txt.some(t=>/bester Zug|Spielbar/.test(t)));assert.ok(!txt.some(t=>t==deZ('Ba6')+' ist es nicht.'),'nicht mehr nur „ist es nicht“')});
+test('TE.9: spielbarer Zug unter 50 cp: „Spielbar. Das Repertoire nimmt …“ mit Erklärung, ohne Widerlegung',async()=>{const k=kat.nach.zug.find(k=>k.soll=='c3'&&k.ziel[0].l=='ital-main'),e=Ln.erklaerung(k,LESSONS);
+ assert.ok(!k.w.Nc3&&!k.ok.Nc3&&!k.andere.some(o=>o.soll=='Nc3'));const fo=nach(k.fen,'Nc3'),fs_=nach(k.fen,'c3');let {r,txt,zeige,pfeile}=await L9(['Nc3','c3'],{[fo]:{cp:-20,pv:['g8f6']},[fs_]:{cp:-30,pv:['g8f6']}});
+ assert.equal(r.ok,false);const s=`${deZ('Nc3')}. Spielbar. Das Repertoire nimmt hier: c3.`;assert.ok(txt.includes(s),txt.join(' | '));
+ assert.ok(txt.indexOf(`c3. ${e.t}`)>txt.indexOf(s),'Erklärung des Repertoirezugs folgt');assert.deepEqual(zeige[0],['Nc3',[]],'keine Widerlegung, der Zug ist spielbar');
+ assert.deepEqual(pfeile[0],[['c2','c3']],'Pfeil auf den Repertoirezug');assert.ok(!txt.some(t=>/Darauf kommt|bester Zug|kostet/.test(t)));
+ ({txt}=await L9(['Nc3','c3'],{[fo]:{cp:-80,pv:['g8f6']},[fs_]:{cp:-30,pv:['g8f6']}}));
+ assert.ok(txt.includes(`${deZ('Nc3')}. Spielbar, Stockfish wertet ihn sogar höher. Das Repertoire nimmt hier: c3.`),'Stockfish höher: ehrlich sagen')});
+test('TE.9: Lektionstext geht vor, ohne Engine; ohne Engine bleibt der kurze Satz',async()=>{let {txt,gefragt}=await L9(['Nxe5','c3'],{});
+ const k=kat.nach.zug.find(k=>k.soll=='c3'&&k.ziel[0].l=='ital-main');assert.ok(txt.includes(k.w.Nxe5[0]));assert.deepEqual(gefragt,[]);
+ ({txt}=await L9(['Ba6','c3'],{}));assert.ok(txt.includes(deZ('Ba6')+' ist es nicht.'))});

@@ -243,7 +243,7 @@ alter Export laden verlustfrei. Danach prüft der Integrator im Browser, dann de
 - [x] TE.6 Messung: Verlauf je Woche und Bedenkzeitklasse, fester Ausgangswert, Minuten je Kompetenz; Profil vom PC hat Vorrang
 - [x] TE.7 Neue Dateien in `sw.js`; `pruef.json` erst zur Prüfung laden
 - [x] TE.8 Warum und Plan nach jeder Zugfrage (Eigentümer 28.12., PLAN.md Abschnitt 14): In der Wiederholung zeigt die Zugkarte nach jeder Antwort, richtig wie falsch, die Erklärung der Lektion (`t`), die Idee der Lektion und die nächsten zwei eigenen Züge. „Richtig.“ allein gibt es nicht mehr. Dasselbe in Kofferpacken und Sparring, soweit `app.js` die Texte hat; was eine Änderung in `kette.js` oder `baum.js` braucht, unter `wiring` melden
-- [ ] TE.9 Falscher Zug ohne `w`-Text: Stockfish im Browser zeigt die Widerlegung auf dem Brett wie in der Lektion, dazu ein Satz aus `explain.js`, was der Zug kostet. Kostet er unter 50 cp: „Spielbar. Das Repertoire nimmt …“ mit der Erklärung. Nie „bester Zug“ behaupten, wenn Stockfish einen anderen höher wertet
+- [x] TE.9 Falscher Zug ohne `w`-Text: Stockfish im Browser zeigt die Widerlegung auf dem Brett wie in der Lektion, dazu ein Satz aus `explain.js`, was der Zug kostet. Kostet er unter 50 cp: „Spielbar. Das Repertoire nimmt …“ mit der Erklärung. Nie „bester Zug“ behaupten, wenn Stockfish einen anderen höher wertet
 - [ ] TE.10 `warum.json` aus dem Abschnitt WA einhängen, sobald die Datei auf `main` liegt: ihre Einträge (`warum`, `nicht`, `plan`) gehen vor `t`; Eintrag in `sw.js` erst dann
 
 ## Blickschule und Eröffnungsbegleiter (Eigentümer 28.12.)
