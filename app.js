@@ -127,16 +127,29 @@ function wlFolge(fen,stark=null){const t0=Date.now();let n=0,schwach=false;
  return Wl.folge(fen,async(f,{alle})=>{if(Date.now()-t0>FOLGE_BIS)throw Error('Zeit');const r=await analyse(f,{ms:FOLGE_MS,multi:alle?new Chess(f).moves().length:4});
   if(!n++&&stark!=null&&r[0]?.cp<=stark){schwach=true;throw Error('schwach')}return r}).then(W=>({...W,schwach}))}
 // BE.10: vor = die Folge beginnt vor dem richtigen Zug m (Schritt 1 ist m, Pfeile ohne Rot); schluss = Satz nach dem Ergebnis statt
-// „Deshalb war … ein Fehler.“ (null: keiner)
-async function folgeZeig(m,W,back,knopf,{vor=false,schluss}={}){const L=W.schritt?W:null;
- for(;;){if(vor)B.set(W.start);else{B.set(m.after,{last:m});B.flag(m.to)}
+// „Deshalb war … ein Fehler.“ (null: keiner). BE.19: pointen = pointenLauf(W, …): an einem Schritt des Lernenden hält die Folge vor dem Zug an
+// und sagt die Pointe (wartet nur dort auf die Rechnung im Hintergrund); am Ende wird sie beendet.
+async function folgeZeig(m,W,back,knopf,{vor=false,schluss,pointen:P=null}={}){const L=W.schritt?W:null;
+ try{for(;;){if(vor)B.set(W.start);else{B.set(m.after,{last:m});B.flag(m.to)}
   for(let i=0;;i++){let s=L?L.da(i):W.schritte[i]??null;if(s===null)break;if(i){await choose([['Weiter',1,1]]);alive()}
-   if(s===undefined){s=await rechnend(()=>L.schritt(i));alive();if(!s)break}const z=Wl.zug(s.fen,s.uci),p=[[z.from,z.to,...s.seite=='a'&&!vor?[RED]:[]]];
+   if(s===undefined){s=await rechnend(()=>L.schritt(i));alive();if(!s)break}
+   if(P&&i&&s.seite==P.seite){const p=(P.da??await rechnend(()=>P)).p.find(x=>x.i==i);alive();if(p)await pointeZeig(p,s)}const z=Wl.zug(s.fen,s.uci),p=[[z.from,z.to,...s.seite=='a'&&!vor?[RED]:[]]];
    B.arrows(p);ank=0;say(de(s.satz),'',null);await still(700);B.set(z.after,{last:z});tick();B.arrows(p)}
   const E=(L?L.W:W).ergebnis,gew=E.art!='nichts';
   ank=0;say(de(E.satz),gew?vor?'good':'trap':'',null);const t=schluss===undefined?Wl.FEST.fehler.replace('{zug}',m.san):schluss;if(gew&&t)say(de(t),'',null);
-  const k=await choose([['Nochmal zeigen','z'],[knopf||'Noch einmal versuchen','n',1]]);alive();if(k=='n')break}
+  const k=await choose([['Nochmal zeigen','z'],[knopf||'Noch einmal versuchen','n',1]]);alive();if(k=='n')break}}finally{P?.halt()}
  if(!knopf)B.set(back.fen,{last:back.last})}
+// BE.19: Pointen einer fertigen Folge F (Wl.pointen, PLAN.md 16.1) im Hintergrund, während der Lernende die ersten Schritte liest; eigene
+// Zeitgrenze, Werte aus c (die Stellungen einer Widerlegung sind dort oft schon mit allen Zügen gerechnet). Nicht für abgebrochene
+// Folgen: Reichte die Zeit schon für die Folge nicht, fehlt sie erst recht für die Pointe. seite: 'a' oder 'v', die Seite des Lernenden
+// in der Folge (bei einer Widerlegung der Verteidiger). halt() beendet die Rechnung, P.da steht, sobald sie fertig ist.
+function pointenLauf(F,c=new Map()){if(!F?.fertig||F.schritte.length<2)return null;const r=rechner(RICHTIG_BIS,c);let aus=false;
+ const P=Wl.pointen(F,(f,o)=>aus?Promise.reject(Error('halt')):r(f,o)).catch(sonst({p:[]})).then(x=>P.da=x);
+ P.seite=F.falsch?'v':'a';P.halt=()=>{aus=true};return P}
+// Pointe p vor dem Schritt s: Satz („Hier ist … richtig, nicht …“), auf Wunsch die Widerlegung des verlockenden Zugs, dann weiter in der Folge
+async function pointeZeig(p,s){ank=0;say(de(p.satz),'trap',null);const W=p.widerlegung;
+ if(!W.schritte.length){say(de(p.fehler),'',null);return}const k=await choose([['Widerlegung zeigen','z'],['Weiter','w',1]]);alive();if(k!='z')return;
+ await folgeZeig(Wl.zug(s.fen,p.nicht.uci),W,{fen:s.fen},'Zurück zur Folge',{schluss:p.fehler});B.set(s.fen)}
 // BE.15: Folge Zug um Zug (start = Stellung nach dem falschen Zug). Im Hintergrund folge mit max = 1, 2, … über denselben Speicher
 // (rechner), also je Schritt nur ein neuer Aufruf; Schritt i steht, sobald er gerechnet ist, der Rest rechnet weiter, während der
 // Schüler liest; „Weiter“ steht vor dem Warten, die Lesezeit deckt so die Rechnung. da(i): Schritt | null (Folge zu Ende, keiner mehr) | undefined (noch nicht gerechnet); schritt(i) wartet darauf.
@@ -175,13 +188,19 @@ function rechner(bis,c=new Map()){const t0=Date.now();
   const r=await analyse(f,{ms:FOLGE_MS,multi:alle?new Chess(f).moves().length:4});c.set(k,r);return r}}
 function urteilRechne(fen,m,c){return Wl.urteilKurz(fen,m.san,rechner(URTEIL_BIS,c)).catch(sonst(null))}
 async function urteilMehr(R){const U=await rechnend(()=>Wl.urteilMehr(R,rechner(URTEIL_BIS)).catch(sonst(null)));alive();return U}
-async function urteilWege(R,back){for(const [k,W] of [['Dein Weg:',R.wege.dein],['Der beste Weg:',R.wege.best]])if(W.schritte.length){ank=0;say(k,'stat',null);await folgeZeig(null,W,back,'Weiter',{vor:true,schluss:null})}
+async function urteilWege(R,back){for(const [k,W] of [['Dein Weg:',R.wege.dein],['Der beste Weg:',R.wege.best]])if(W.schritte.length){ank=0;say(k,'stat',null);await folgeZeig(null,W,back,'Weiter',{vor:true,schluss:null,pointen:W==R.wege.best?pointenLauf(W):null})}
  if(back)B.set(back.fen,{last:back.last})}
-// „geht“ auf „Mehr“: Unterschied der beiden Wege, dann die Wege
-async function wegeZeig(R,back){const U=await urteilMehr(R);if(U?.unterschied){ank=0;say(de(U.unterschied.satz),'',null)}if(U?.wege)await urteilWege(U,back)}
-async function beurteilt(m,back,{knopf=null,anders=null,vorab=null}={}){B.set(m.after,{last:m});B.flag(m.to);const R=await rechnend(()=>urteilRechne(back.fen,m));alive();
+// BE.19: Gesamtlage und Rangliste aus den Werten vor dem Zug (w, rechnet nichts), hinter „Mehr“; nennt den besten Zug, darum nie, solange
+// die Aufgabe offen ist (anders). Der Platz des Zugs u nur, wenn er nicht schon in der Liste steht.
+function rangZeig(w,u){if(!w?.z.length)return;const G=Wl.gesamtlage(w),L=Wl.rangliste(w,u);ank=0;say(de(G.satz),'stat',null);say(de(L.satz),'stat',null);
+ if(L.ich&&!L.z.some(x=>x.uci==u))say(de(L.ich.satz),'stat',null)}
+// „geht“ auf „Mehr“: Gesamtlage und Rangliste, Unterschied der beiden Wege, dann die Wege
+async function wegeZeig(R,back){rangZeig(R.w,R.uci);const U=await urteilMehr(R);if(U?.unterschied){ank=0;say(de(U.unterschied.satz),'',null)}if(U?.wege)await urteilWege(U,back)}
+// BE.19: rang: nach dem Absatz der Platz des Zugs unter allen Zügen („Eigene Idee prüfen“); c: Werte der Stellung aus früheren Rechnungen
+async function beurteilt(m,back,{knopf=null,anders=null,vorab=null,rang=false,c}={}){B.set(m.after,{last:m});B.flag(m.to);const R=await rechnend(()=>urteilRechne(back.fen,m,c));alive();
  const t=R?.urteil?.t;if(!t){if(vorab)say(...vorab);await widerlegt(m,back,{knopf});return null}
  ank=0;say(de(anders?[R.urteil.satz,R.absicht?.satz,R.faustregel?.satz].filter(Boolean).join(' '):R.text),{genau:'good',geht:'',fehler:'trap'}[t],vorab?vorab[2]??vorab[0]:null);
+ if(rang&&!anders){const L=Wl.rangliste(R.w,R.uci);if(L.ich)say(de(L.ich.satz),'stat',null)}
  if(t=='fehler'&&verpasst(R,m)){ank=0;say(CHANCE,'',null)}
  else if(t=='fehler'){let F=null;try{if(await rechnend(()=>(F=stueckweise(m.after,rechner(URTEIL_BIS))).schritt(0))){alive();await folgeZeig(m,F,back,knopf);return t}}finally{if(F)F.halt=true}alive()}
  else if(t=='geht'&&!anders){const k=await choose([['Mehr','m'],[knopf||'Weiter','w',1]]);alive();if(k!='m'){if(!knopf)B.set(back.fen,{last:back.last});return t}
@@ -191,7 +210,7 @@ async function beurteilt(m,back,{knopf=null,anders=null,vorab=null}={}){B.set(m.
 // BE.11: Zug aus der Partie (san, Stellung davor fen) am Ende der Fehlerkarte als Widerlegung. v: derselbe Zug als verlockender Zug
 // aus richtigZeig (mit frueher); mit Widerlegung (unter „Mehr“ gerechnet) ohne neue Rechnung, sonst wie widerlegt
 async function partieZeig(fen,san,v=null){const pm=Wl.zug(fen,san);if(!pm)return;say(de(Wl.FEST.partie.replace('{zug}',pm.san)),'',null);
- if(!v?.widerlegung)return widerlegt(pm,{fen},{knopf:'Weiter'});if(v.widerlegung.schritte.length)return folgeZeig(pm,v.widerlegung,{fen},'Weiter',{schluss:v.fehler});say(de(v.fehler),'',null)}
+ if(!v?.widerlegung)return widerlegt(pm,{fen},{knopf:'Weiter'});if(v.widerlegung.schritte.length)return folgeZeig(pm,v.widerlegung,{fen},'Weiter',{schluss:v.fehler,pointen:pointenLauf(v.widerlegung)});say(de(v.fehler),'',null)}
 // BE.10: Begründung des richtigen Zugs m (fen = Stellung davor; Wl.begruendungKurz/begruendungMehr, PLAN.md Abschnitt 15.1). Zuerst
 // Lage, Zug und gleich gute Züge als ein Absatz nach höchstens zwei Rechnungen (BE.12), dann dann() (eigene Sätze der Karte); Folge
 // (einziger Zug) und verlockende Züge werden erst auf „Mehr“ gerechnet, mit Hinweis. Je Teil höchstens RICHTIG_BIS; was dann fehlt,
@@ -211,11 +230,20 @@ async function richtigZeig(fen,m,{frueher=null,back=null,dann=null,urteil=true,e
  const ok=R?.lage&&R.verlust<=Wl.K.GLEICH_GUT_CP;if(ok)say(de([R.lage.satz,R.satz,R.gleich?.satz].filter(Boolean).join(' ')),'good',null);dann?.();
  if(eintrag&&!ok){say(R?.lage?`${de(R.lage.satz)} ${LEKTION_PLAN}`:Wl.FEST.offen,'',null);return null}
  if(!ok&&R?.lage&&urteil){const U=await urteilRechne(fen,m,c);alive();if(U?.urteil?.t=='geht'){ank=0;say(de(U.text),'',null);const k=await choose([['Mehr','m'],['Weiter','w',1]]);alive();if(k=='m')await wegeZeig(U,back)}return null}
- if(!ok||R.stufe<2)return ok?R:null;const k=await choose([['Mehr','m'],['Weiter','w',1]]);alive();if(k!='m')return R;
+ if(!ok)return null;const k=await choose([['Mehr','m'],['Weiter','w',1]]);alive();if(k!='m')return R;
+ rangZeig(R.w,R.uci);if(R.stufe<2)return{...R,mehr:true};   // BE.19: Gesamtlage und Rangliste auf jedem „Mehr“, ohne Rechnung
  const M=await rechnend(()=>Wl.begruendungMehr(R,rechner(RICHTIG_BIS,c)).catch(sonst(null)));alive();if(!M)return R;R={...M,mehr:true};
- if(R.folge?.schritte.length)await folgeZeig(m,R.folge,back,'Weiter',{vor:true,schluss:null});
- for(const v of R.verlockend){ank=0;say(de(v.satz),'trap',null);if(v.widerlegung.schritte.length)await folgeZeig(Wl.zug(fen,v.uci),v.widerlegung,back,'Weiter',{schluss:v.fehler});else say(de(v.fehler),'',null)}
+ if(R.folge?.schritte.length)await folgeZeig(m,R.folge,back,'Weiter',{vor:true,schluss:null,pointen:pointenLauf(R.folge,c)});
+ for(const v of R.verlockend){ank=0;say(de(v.satz),'trap',null);if(v.widerlegung.schritte.length)await folgeZeig(Wl.zug(fen,v.uci),v.widerlegung,back,'Weiter',{schluss:v.fehler,pointen:pointenLauf(v.widerlegung,c)});else say(de(v.fehler),'',null)}
  if(back)B.set(back.fen,{last:back.last});return R}
+// BE.19: „Eigene Idee prüfen“ (PLAN.md 16.1) nach einer Fehler-, Taktik- oder Zugkarte, wenn die Karte bewertet ist (zählt nicht für die
+// Note). I = {fen, last, c}: Stellung der Karte vor dem Zug, c merkt sich die Werte über mehrere Ideen. Der Lernende zieht einen
+// beliebigen Zug und bekommt Urteil, Absicht, Widerlegung als Folge und seinen Platz in der Rangliste (beurteilt ohne anders: die
+// Aufgabe ist gelöst, der beste Zug darf fallen). l: die Knöpfe, die sonst nach der Karte kämen; mitIdee gibt den gewählten Wert zurück.
+const IDEE='Eigene Idee prüfen',IDEE_ZUG='Zieh deine Idee aufs Brett.';
+async function mitIdee(I,l){for(;;){const k=await choose(I?[[IDEE,IDEE],...l]:l);alive();if(k!==IDEE)return k;await ideeZeig(I)}}
+async function ideeZeig(I){I.c??=new Map();B.set(I.fen,{last:I.last});ask(IDEE_ZUG,'',null);const{m}=await input(new Chess(I.fen).turn());alive();ask('');
+ await beurteilt(m,{fen:I.fen,last:I.last},{knopf:'Weiter',rang:true,c:I.c});alive();B.set(I.fen,{last:I.last})}
 // ---------- Taktik (Lichess-Aufgaben: [id,fen,züge,wertung,themen])
 async function pickPuzzle(theme){const P=await puz();if(!P.length)return null;const seen=new Set(S.seen),weak=Object.entries(S.th).filter(([,v])=>v[1]>=5).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).slice(0,4).map(v=>v[0]),t=theme||(weak.length&&Math.random()<.45?rnd(weak):null);
  const aim=S.r-60+Math.random()*120;for(const span of [80,160,300,700,3e3]){const l=P.filter(p=>Math.abs(p[3]-aim)<span&&!seen.has(p[0])&&(!t||p[4].split(' ').includes(t)));if(l.length)return rnd(l)}const alt=theme?P.filter(p=>p[4].split(' ').includes(theme)):P;return rnd(alt.sort((a,b)=>Math.abs(a[3]-S.r)-Math.abs(b[3]-S.r)).slice(0,25))}
@@ -230,8 +258,8 @@ async function puzzle(theme,fixed){const p=fixed||await pickPuzzle(theme);alive(
  acts([]);ask('');const e=1/(1+10**((rt-S.r)/400)),K=S.hist.length<40?40:20,d=Math.round(K*((clean?1:0)-e));S.r+=d;S.hist.push([Date.now(),S.r]);S.seen.push(id);for(const t of themes)if(THEME[t]){const q=S.th[t]??=[0,0];q[1]++;if(clean)q[0]++}done('puz');
  say(`${clean?rnd(['Richtig!','Sauber gelöst!','Genau so!']):'Gelöst, aber mit Hilfe.'} ${T?`${THEME[T][0]}. ${THEME[T][1]}`:''}`,'good');say(`Aufgabe ${rt}, deine Taktikzahl ${S.r} (${d>=0?'+':''}${d})`,'stat',null);const sek=(performance.now()-t0)/1e3;if(prev?.t1!=null)say(`Wiedersehen: Letztes Mal ${Math.round(prev.tl??prev.t1)} s, jetzt ${Math.round(sek)} s.`,'stat',null);
  // BE.10: Begründung des ersten Zugs erst nach der Lösung (sonst nähme „Mehr“ den Rest der Aufgabe vorweg), auf der Stellung davor
- if(k1){B.set(k1.f,{last:k1.m});B.arrows([[k1.a.from,k1.a.to]]);await richtigZeig(k1.f,k1.a,{back:{fen:k1.f,last:k1.m}});alive()}return{ok:!bad,tipp:tp>0,fehl:bad,sek,clean,id}}
-async function tactics(theme){await lernen();alive();for(;;){const r=await puzzle(theme);alive();if(r){Ln.antwort(LZ,K.karten.get('t|'+r.id),r);save()}await choose([['Nächste Aufgabe',1,1]]);alive()}}
+ if(k1){B.set(k1.f,{last:k1.m});B.arrows([[k1.a.from,k1.a.to]]);await richtigZeig(k1.f,k1.a,{back:{fen:k1.f,last:k1.m}});alive()}return{ok:!bad,tipp:tp>0,fehl:bad,sek,clean,id,idee:k1&&{fen:k1.f,last:k1.m}}}
+async function tactics(theme){await lernen();alive();for(;;){const r=await puzzle(theme);alive();if(r){Ln.antwort(LZ,K.karten.get('t|'+r.id),r);save()}await mitIdee(r?.idee,[['Nächste Aufgabe',1,1]]);alive()}}
 // ---------- Eigene Fehler
 // Erklärkarte aus dem Profil: erst die Frage, Tipp auf Knopfdruck, nach Lösung oder Fehlversuch Erklärung und Merksatz
 function erklaere(d){say(d.warum);if(d.uebersehen)say(d.uebersehen);if(d.merksatz)say(d.merksatz,'good');const k=[d.denkfehler,d.motiv&&d.motiv!='keins'?d.motiv:''].filter(Boolean).join(' · ');if(k)say(k,'stat',null)}
@@ -245,7 +273,7 @@ async function mistake(x){const c=new Chess(x.fen),side=c.turn(),d=Pr.karte(x.fe
   if(u=='genau'||u=='geht'){ask('');sek=(t1-t0)/1e3;geht=u=='geht';dann();break}wrong++;if(d?.warum&&!erk){erk=true;erklaere(d)}}
  // BE.11: am Ende der Partiezug als Widerlegung (PLAN.md 15.2), wenn er hier noch nicht gezeigt wurde (selbst gespielt oder unter „Mehr“)
  if(!pz){await partieZeig(x.fen,x.san,pv);alive()}
- bump('fehler');if(x.art)bump('fehler:'+x.art);done('mist');return{ok:!wrong,tipp:h>0,fehl:wrong,sek,...(geht&&!wrong?{note:2}:{})}}
+ bump('fehler');if(x.art)bump('fehler:'+x.art);done('mist');return{ok:!wrong,tipp:h>0,fehl:wrong,sek,...(geht&&!wrong?{note:2}:{}),idee:{fen:x.fen}}}
 const faelligeFehler=()=>{const h=Ln.tag();return Object.entries(LZ.karten).filter(([,c])=>c.typ=='fehler'&&!c.fertig&&c.f<=h).map(([id,c])=>({id,typ:'fehler',fen:c.fen,san:c.san,seite:c.fen.split(' ')[1],best:c.best,motiv:c.motiv,art:c.art}))};
 function addMistake(fen,san,art){if(LZ){const k=Ln.fehlerHinzu(LZ,fen,san,{art});save();return k}}
 // Fehlerkarte außerhalb einer Einheit üben und verbuchen
@@ -307,7 +335,7 @@ async function game({side,fen,lvl=S.lvl,ernst}){if(ernst)return ernstGame({side,
  acts([]);done('game');const won=c.isCheckmate()&&c.turn()!=side;say(quit?'Partie beendet.':c.isCheckmate()?(won?'Matt! Gewonnen.':'Matt. Diesmal hat es dich erwischt.'):'Remis.','good');
  const played=Math.ceil(c.history().length/2);if(played>=8){const z=summary({bad,crit:g.crit,solved:g.solved,help});z.keys.forEach(k=>say(satz(k)));S.help=z.help;(S.gb??=[]).push([Date.now(),bad.length,played]);S.gb=S.gb.slice(-60);LZ.pt.push({t:Date.now(),einst:bad.length,zuege:played,z20:null,uhr:null,verbrauch:null,coach:1});bump('coach');bump('coach:'+side);save()}
  if(bad.length){bad.sort((a,b)=>b.loss-a.loss);say(`${bad.length==1?'Eine Stelle liegt':bad.length+' Stellen liegen'} jetzt in deinem Fehlertraining. Die teuerste: Nach ${de(bad[0].san)} gilt: ${bad[0].text}.`,'stat',satz('rueckblick_uebergang'))}
- const k=await choose([bad.length?['Fehler jetzt üben','m',1]:['Fertig','x',1],bad.length&&['Später','x']].filter(Boolean));alive();if(k=='m')for(const{f,san}of bad.slice(0,5)){await uebe(Ln.fehlerKarte(f,san));alive();await choose([['Weiter',1,1]]);alive()}}
+ const k=await choose([bad.length?['Fehler jetzt üben','m',1]:['Fertig','x',1],bad.length&&['Später','x']].filter(Boolean));alive();if(k=='m')for(const{f,san}of bad.slice(0,5)){const r=await uebe(Ln.fehlerKarte(f,san));alive();await mitIdee(r.idee,[['Weiter',1,1]]);alive()}}
 // Zug des Gegners: in der Eröffnung wie echte Spieler (human.json), sonst Stockfish auf der gewählten Stufe. Rückgabe: UCI
 async function gegner(c,H,lvl){const f=c.fen(),hm=H[key(f)];let u;
  if(hm&&hm[0]>=100&&Math.random()<.85){let z=Math.random();const q=hm[1].find(m=>(z-=m[1])<0)||hm[1][0];u=c.moves({verbose:true}).find(m=>m.san==q[0])?.lan}
@@ -335,7 +363,7 @@ async function ernstGame({side,ernst:name,lvl=S.lvl}){await lernen();const c=new
  const r=Ln.ernstfallAbschluss(LZ,{seite:side,uhr:name,ergebnis:erg,zuege});save();
  fin(true);$('#talk').innerHTML=ernstHTML(r,kopf,side);$('#talk').scrollTop=0;ask('');line('');
  const k=await choose([r.karten.length?['Fehler jetzt üben','m',1]:['Fertig','x',1],r.karten.length&&['Später','x']].filter(Boolean));alive();
- if(k=='m'){fin(false);for(const x of r.karten){$('#talk').replaceChildren();await uebe(Ln.fehlerKarte(x.fen,x.san));alive();await choose([['Weiter',1,1]]);alive()}}}
+ if(k=='m'){fin(false);for(const x of r.karten){$('#talk').replaceChildren();const u=await uebe(Ln.fehlerKarte(x.fen,x.san));alive();await mitIdee(u.idee,[['Weiter',1,1]]);alive()}}}
 function ernstHTML(r,kopf,side){const card=f=>{const m=new Chess(f.fen).move(f.san);return`<div class="card stp">${mini(f.fen,side,m)}<div><p><b>Zug ${f.nr}:</b> du hast ${esc(de(f.san))} gespielt. Das kostet etwa ${(f.verlust/100).toFixed(1).replace('.',',')} Bauern${f.sek!=null?`, nach ${Math.round(f.sek)} Sekunden`:''}.</p></div></div>`};
  const n=[r.schnellschuesse&&`${r.schnellschuesse} davon in unter 3 Sekunden gezogen`,r.zeitnotFehler&&`${r.zeitnotFehler} in Zeitnot (unter 20 Sekunden)`].filter(Boolean).join(', ');
  return`<div class="sum"><p class="cap">Ernstfall ${esc(r.uhr)}</p><h2>${esc(kopf)}</h2><p class="soft">${r.zuege} eigene Züge, im Schnitt ${String(r.mittelProZug).replace('.',',')} Sekunden.</p>
@@ -612,7 +640,7 @@ const pruefKnoepfe=()=>{const m=kmLade(kmod()),l=MIT_PAAREN.filter(k=>AKTIV.incl
 const endFen=L=>{const c=new Chess();for(const x of L.line)c.move(typeof x=='string'?x:Array.isArray(x)?x[0]:x.m);if(c.turn()==L.side)return c.fen();c.undo();return c.turn()==L.side?c.fen():undefined};
 async function leer(){say('Dafür sind noch nicht genug deiner Partien ausgewertet. Lass die App ein paar Minuten offen.');await choose([['Zurück',1,1]]);alive();tab(cur);await new Promise(()=>{})}
 const ueb=(x,titel)=>start(titel||'Mein Training',async()=>{await lernen();alive();for(;;){$('#talk').replaceChildren();ask('');line('');await tue(x);alive();pruefPlan();if(x[0]=='coach')return;const k=await choose([['Weiter',1,1],['Fertig','x']]);alive();if(k=='x')return tab(cur)}});
-async function eigene(){await lernen();alive();for(const x of faelligeFehler().slice(0,20)){$('#talk').replaceChildren();await uebe(x);alive();const k=await choose([['Weiter',1,1],['Fertig','x']]);alive();if(k=='x')break}pruefPlan();tab(cur)}
+async function eigene(){await lernen();alive();for(const x of faelligeFehler().slice(0,20)){$('#talk').replaceChildren();const r=await uebe(x);alive();const k=await mitIdee(r.idee,[['Weiter',1,1],['Fertig','x']]);alive();if(k=='x')break}pruefPlan();tab(cur)}
 // Die drei Schritte, die gerade dran sind
 function jetzt(){const f=PF?`<p class="soft" role="alert" style="margin:20px 16px 0">${esc(PF)}</p>`:'',p=PS();if(!p)return f;const A=aktiv(),d=PL.s.filter(x=>p.done[x.t]).length;return`<h3 class="sec"><span>Jetzt dran</span><span>${d} von ${PL.s.length} geschafft</span></h3>${f}${A.map(i=>{const s=PL.s[i],[n,z,t]=stand(i);return`<div class="card st"><b>${i+1}. ${esc(s.t)}</b><p>${esc(s.d||'')}</p>${t?`<div class="pz"><i style="--v:${Math.min(100,n/z*100)}%"></i><span>${esc(t)}</span></div>`:''}<div class="kn">${TUN[s.x[0]]?`<button class="p" data-w="${i}">${TUN[s.x[0]]}</button>`:''}<button data-ok="${i}">Abhaken</button></div></div>`}).join('')}`}
 function planListe(){const p=PS();if(!p)return'';const n=S.pn||10,l=PL.s.slice(0,n);return`<h3 class="sec">Dein Plan zu 2000</h3>${PL.s.length>10?`<div class="seg" id="pn" role="group" aria-label="Länge des Plans" style="margin-top:0">${[10,20,50,100].filter(x=>x<=PL.s.length||x==10).map(x=>`<button data-n="${x}" aria-pressed="${n==x}" class="${n==x?'on':''}">${x}</button>`).join('')}</div>`:''}<div class="list" style="margin-top:12px">${l.map((s,i)=>`<details class="${p.done[s.t]?'ok':''}"><summary><span>${i+1}. ${esc(s.t)}</span></summary><p>${esc(s.d||'')}</p>${s.w?`<p class="soft">Warum: ${esc(s.w)}</p>`:''}${p.done[s.t]?`<button data-auf="${i}">Wieder öffnen</button>`:`${stand(i)[2]?`<p class="soft">Stand: ${esc(stand(i)[2])}</p>`:''}<div class="kn">${TUN[s.x[0]]?`<button class="p" data-w="${i}">${TUN[s.x[0]]}</button>`:''}<button data-ok="${i}">Abhaken</button></div>`}</details>`).join('')}</div>
@@ -721,7 +749,7 @@ const train=(mins,weiter)=>start('Training',async()=>{await lernen();alive();let
  while(it=se.weiter()){fin(false);$('#title').textContent=it.nochmal?`${lbl(it)} (noch einmal)`:`${lbl(it)} (${U.i+1} von ${n})`;$('#talk').replaceChildren();ask('');line('');bar(U.i/n);
   const res=await stepItem(it,se);alive();if(!it.nochmal)U.i++;save();bar(U.i/n);
   if(res.ok&&it.typ=='sicher'){await pause(1000);continue}
-  const nx=items[U.i];await choose([[nx?`Weiter: ${lbl(nx)}`:se.rest?'Weiter: Fehler noch einmal':'Abschließen',1,1]]);alive()}
+  const nx=items[U.i];await mitIdee(res.idee,[[nx?`Weiter: ${lbl(nx)}`:se.rest?'Weiter: Fehler noch einmal':'Abschließen',1,1]]);alive()}
  S.unit=null;done('unit');line('');flush(1);const rest=Math.ceil(Math.max(0,S.mins*60-secToday())/60);say(`Einheit geschafft. ${rest?`Bis zum Tagesziel fehlen noch ${rest} ${rest==1?'Minute':'Minuten'}.`:'Tagesziel erreicht!'}`,'good','Einheit geschafft.');bar(1);const k=await choose([['Noch eine Partie','g'],['Fertig','x',1]]);alive();k=='g'?start('Partie',()=>play({side:rnd('wb'.split(''))})):tab('home')});
 // ---------- Neue Karten-Bildschirme (lernen.js): Zugkarte, Sicher oder Falle?, Musterblitz
 const NOTE=['','Nochmal','Schwer','Gut','Leicht'];
@@ -751,7 +779,7 @@ async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
   await (wl?widerlegt(m,{fen:k.fen,last},{urteil:true,vorab:wl}):wrongShow(m,ms,{fen:k.fen,last}));alive();if(zeig){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]])}
   if(E?.idee&&!idee){idee=true;say(`Die Idee der Lektion: ${E.idee}`,'stat',null)}
   if(falsch>=2){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]]);say(`Gesucht war ${de(k.soll)}.`,'',`Gesucht war: ${de(k.soll)}.`)}}
- return{ok,tipp,fehl:falsch,sek,zug,eintrag:!!W&&zug==k.soll,...(schwer&&ok?{note:2}:{})}}
+ return{ok,tipp,fehl:falsch,sek,zug,eintrag:!!W&&zug==k.soll,...(schwer&&ok?{note:2}:{}),idee:{fen:k.fen,last}}}
 // Sicher oder Falle?: geplanter Zug als Pfeil, zwei große Knöpfe. Bei „Verliert etwas“ zieht der Nutzer die Widerlegung selbst.
 async function sicherKarte(k){Ln.stellung(k);const side=k.seite,opp=side=='w'?'b':'w',c=new Chess(k.fen),plan=c.move(k.san);
  B.set(k.fen,{side});B.arrows([[plan.from,plan.to,'#e8a800']]);ask(`${side=='w'?'Weiß':'Schwarz'} will ${de(k.san)} spielen. Ist das sicher oder verliert es etwas?`,'',null);
