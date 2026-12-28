@@ -1,17 +1,17 @@
 {
   "lane": "be",
-  "ready": null,
-  "done": true,
+  "ready": "1d59771",
+  "done": false,
   "waits_on": [],
   "wiring": [
     "tools/stimme.mjs und saetze.js (Integrator, angekündigt): Vertonung der festen Sätze aus WL.5 (FEST.urt*, abs*, faust*, besser, unterschied, u*, partie) und aus BE.11 in app.js ('Gesucht ist hier aber ein anderer Zug.', 'Dein Weg:', 'Der beste Weg:'); bis dahin stumm (say(…,null)). Seit BE.12 sagt die App den Unterschied der Wege (FEST.unterschied) als eigenen Satz nach „Mehr“.",
     "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen."
   ],
   "questions": [],
-  "next": "Abschnitt BE vollständig, BE.1–BE.12 liegen auf main (BE.12 = 00b4449). Neue Arbeit nur, wenn TASKS.md Abschnitt BE neue offene Punkte bekommt oder handoff/answers/be.md einen neuen Eintrag nach 28.12. 15:39 hat; dann Runner neu starten.",
+  "next": "BE.13 fertig (842a5ee + 1d59771, Gate grün). Als Nächstes BE.15, dann BE.14, dann BE.16 (Reihenfolge des Integrators, answers/be.md 28.12. 16:19). BE.15: In der Taktik (puzzle → beurteilt mit anders) kommt das Urteil schon nach 2 Engine-Aufrufen (urteilKurz); die rund 10 s Wartezeit entstehen danach bei t=='fehler', weil urteilMehr (rechnend) die ganze Widerlegung (Wl.widerlegung, FOLGE_MS=1 s je Stellung) rechnet, bevor folgeZeig den ersten Schritt zeigt. Lösung: Schritte zeigen, sobald der jeweilige gerechnet ist (Wl.folge schrittweise/Callback prüfen, widerlegung.js nur lesen) oder die Folge erst auf „Warum?“ rechnen. Test in tests/be.test.mjs (Harness u11, log[i][3] = Aufrufe bis zum Satz): Aufrufe bis zum Urteil ≤ 2, erster Schritt ohne vorher die ganze Folge zu rechnen.",
   "round": {
-    "turns": 6,
-    "minutes": 3,
+    "turns": 25,
+    "minutes": 25,
     "account": "c3"
   }
 }

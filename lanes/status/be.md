@@ -273,5 +273,7 @@ darauf angepasst; `app.js` blieb unverändert.
 
 ## Nächster Schritt
 
-Alle Punkte im Abschnitt BE sind abgehakt und liegen auf main (BE.12 = 00b4449, geprüft 28.12.); Spur meldet `done`. Offen nur Wiring für den Integrator (Vertonung, siehe Beiblatt). Neue Punkte kommen über
-TASKS.md bzw. `handoff/answers/be.md`.
+BE.13 erledigt (842a5ee, Stimme 1d59771): Taktik und Zugkarte zeigen nur das dreistufige Urteil, der alte Satz „… ist es nicht.“
+nur noch, wenn das Urteil fehlt (Engine aus); das Urteil spricht bis zur Vertonung den alten Clip. „Ich rechne …“ setzt nur noch
+`rechnend()`, verschwindet mit dem Ergebnis und steht nie doppelt. Offen: BE.15 (Widerlegung ohne Wartezeit), dann BE.14, BE.16;
+Einzelheiten im Beiblatt unter `next`.
