@@ -200,7 +200,7 @@ test('TE.6: Kurverlauf als SVG mit Ausgangswert, dünne Wochen hohl, Tabelle je 
 test('TE.6: Einbau auf Fortschritt, Offline',()=>{const a=datei('app.js'),sw=datei('sw.js');
  assert.match(a,/const kpd=\(\)=>KPD\.d&&mitProfil\(KPD\.d,Pr\.profil\(\)\);/,'Profil vom PC hat Vorrang, auch für Heute');
  assert.match(a,/\+kurVerlaufHtml\(kurVerlauf\(kmod\(\),d,\{minuten:\(von,bis\)=>LZ\?Ln\.minutenJeKompetenz\(LZ,\{von,bis\}\):\{\}\}\)\)/);
- assert.match(sw,/const C='sc-37'/)});
+ assert.match(sw,/const C='sc-38'/)});
 
 test('TE.6: Profil vom PC hat Vorrang je Partie, jüngere Browser-Partien kommen dazu',()=>{const {mitProfil}=M6;
  const browser={partien:[{id:'a',sp:'blitz',at:1,n:9,zn:30},{id:'neu',sp:'blitz',at:T6-DAY,n:1,zn:40}],fehler:[{id:'a',art:'einsteller'},{id:'neu',art:'drohung'}]};
@@ -369,3 +369,34 @@ test('B3: nach „Fehler“ bietet die Prüfung „Doch sicher“ an, bis der St
  ({p,a:e,k}=await lauf('Fehler',{zug:FP.strafe}));assert.equal(e.urteil,'fehler');assert.equal(e.strafe,p.strafe);assert.deepEqual(k.acts,[],'„Doch sicher“ nach dem Zug weg');
  ({a:e}=await lauf('Sicher'));assert.equal(e.urteil,'sicher');assert.equal(e.strafe,null);
  assert.match(a,/acts\(\[\['Doch sicher',\(\)=>pend\(\{sicher:1\}\)\]\]\);const a=await input\(c\.turn\(\)\)/,'Knopf erst nach „Fehler“, zusammen mit dem Brett')});
+
+// TE.8 (PLAN.md Abschnitt 14): Nach jeder Zugfrage der Wiederholung stehen Erklärung, Idee und die nächsten zwei eigenen Züge da.
+import {LESSONS} from '../lessons.js';import {de as deZ} from '../explain.js';
+const eigen=x=>typeof x=='object'&&!Array.isArray(x);
+test('TE.8: Zugkarte trägt Erklärung und Plan der Lektion, auch in Nebenrunden',()=>{const L=LESSONS.find(l=>l.id=='ital-main'),own=L.line.filter(eigen);
+ const k=kat.nach.zug.find(k=>k.soll=='c3'&&k.ziel[0].l=='ital-main'),i=own.findIndex(x=>x.m=='c3'),e=Ln.erklaerung(k,LESSONS);
+ assert.equal(e.t,own[i].t);assert.equal(e.idee,L.idea);assert.deepEqual(e.plan,own.slice(i+1,i+3).map((x,j)=>(k.ziel[0].nr+j+1)+'.'+x.m));assert.equal(e.ende,'');
+ const letzte=kat.nach.zug.find(k=>k.ziel[0].l=='ital-main'&&k.soll==own.at(-1).m&&k.ziel[0].runde=='haupt'),el=Ln.erklaerung(letzte,LESSONS);
+ assert.deepEqual(el.plan,[]);assert.equal(el.ende,L.end,'am Ende der Runde steht der Schluss der Lektion');
+ const ak=kat.nach.zug.find(k=>/^alt\d+$/.test(k.ziel[0].runde)&&k.ziel[0].plan.length==2),AL=LESSONS.find(l=>l.id==ak.ziel[0].l),alt=[].concat(AL.alt)[+ak.ziel[0].runde.slice(3)-1];
+ const ao=alt.line.filter(eigen),j=ao.findIndex(x=>x.m==ak.soll&&x.t==ak.ziel[0].t);assert.ok(j>=0,'Erklärung aus der Nebenrunde');assert.deepEqual(ak.ziel[0].plan,ao.slice(j+1,j+3).map(x=>x.m),'Plan aus der Nebenrunde, nicht aus der Hauptlinie');
+ const sk=kat.nach.zug.find(k=>k.seite=='b'&&k.ziel[0].plan.length);assert.match(Ln.erklaerung(sk,LESSONS).plan[0],/^\d+…/);
+ assert.ok(kat.nach.zug.every(k=>k.ziel.every(z=>z.t)),'jede Zugkarte hat eine Erklärung');assert.equal(Ln.erklaerung({ziel:[]},LESSONS),null);
+ assert.match(datei('app.js'),/u='zugkarten-v2-'\+hash/,'Zwischenspeicher der Zugkarten mit neuer Fassung, sonst fehlt am Handy die Erklärung')});
+test('TE.8: Wiederholung zeigt nach richtiger und nach falscher Antwort Erklärung, Idee und Plan',async()=>{const a=datei('app.js');
+ const code=a.slice(a.indexOf('async function zugKarte('),a.indexOf('\n// Sicher oder Falle?'));
+ const k=kat.nach.zug.find(k=>k.soll=='c3'&&k.ziel[0].l=='ital-main'),e=Ln.erklaerung(k,LESSONS);
+ const lauf=async(...zuege)=>{const log=[],B={set(){},hint(){},arrows(){}},q=[...zuege];
+  const f=new Function('B','pause','tick','ask','say','acts','input','alive','de','wrongShow','Chess','Ln','D','LESSONS','performance',code+'\nreturn zugKarte')(
+   B,async()=>{},()=>{},()=>{},(t,c,v)=>log.push([t,c,v]),()=>{},async()=>({m:new Chess(k.fen).move(q.shift())}),()=>{},deZ,async()=>{},Chess,Ln,{book:{}},LESSONS,performance);
+  return {r:await f(k),log,txt:log.map(x=>x[0])}};
+ let {r,log,txt}=await lauf('c3');assert.equal(r.ok,true);
+ assert.ok(txt.includes(`c3. ${e.t}`),'Erklärung wie in der Lektion (gleicher Clip)');assert.ok(!txt.some(t=>/^\S+\. Richtig\.$/.test(t)),'„Richtig.“ allein gibt es nicht mehr');
+ assert.ok(txt.includes(`Die Idee: ${L8().idea}`));assert.ok(txt.includes(`Als Nächstes: ${e.plan.map(deZ).join(', dann ')}.`));
+ assert.ok(log.filter(x=>x[1]=='stat').every(x=>x[2]===null),'Idee und Plan bleiben stumm (keine neuen Clips)');
+ const falsch=new Chess(k.fen).moves().find(s=>s!=k.soll&&!k.ok[s]&&!k.w[s]&&!(k.andere||[]).some(o=>o.soll==s));
+ ({r,txt}=await lauf(falsch,'c3'));assert.equal(r.ok,false);assert.equal(r.fehl,1);
+ const iF=txt.indexOf(`Die Idee der Lektion: ${L8().idea}`);assert.ok(iF>0,'nach dem falschen Zug kommt sofort die Idee');assert.ok(txt.indexOf(`c3. ${e.t}`)>iF,'Erklärung nach der Lösung');
+ assert.ok(txt.includes(`Als Nächstes: ${e.plan.map(deZ).join(', dann ')}.`));assert.equal(txt.filter(t=>t.startsWith('Die Idee')).length,1,'Idee nur einmal');
+ assert.doesNotMatch(a,/it\.typ=='zug'\|\|it\.typ=='sicher'\)\)\{await pause/,'Wiederholung springt nicht nach einer Sekunde weiter, die Erklärung bleibt stehen')});
+const L8=()=>LESSONS.find(l=>l.id=='ital-main');

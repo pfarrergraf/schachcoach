@@ -28,16 +28,22 @@ export const zugId=(fen,san)=>'z|'+epd(fen)+'|'+san;
 export function zugKarten(lessons){const K=new Map,pos=new Map;
  for(const L of lessons){const parts=[{line:L.line,at:0,n:'haupt'},...[].concat(L.alt||[]).map((a,i)=>({...a,n:'alt'+(i+1)}))];
   for(const Pt of parts){const c=new Chess,F=[c.fen()],S=[];L.line.slice(0,Pt.at).forEach(x=>{S.push(c.move(M(x)).san);F.push(c.fen())});
-   for(const x of Pt.line){const mine=typeof x=='object'&&!Array.isArray(x);
+   for(const [i,x] of Pt.line.entries()){const mine=typeof x=='object'&&!Array.isArray(x);
     if(mine){const fen=c.fen(),n=S.length,m=c.move(x.m),id=zugId(fen,m.san);let k=K.get(id);
      if(!k){k={id,typ:'zug',fen,epd:epd(fen),soll:m.san,lan:m.lan,seite:L.side,ok:{},w:{},ziel:[],vor:n>=2?{fen:F[n-2],zuege:S.slice(n-2)}:null};K.set(id,k);(pos.get(k.epd)||pos.set(k.epd,[]).get(k.epd)).push(k)}
      Object.assign(k.ok,x.ok);for(const [s,w] of Object.entries(x.w||{}))k.w[s]=w;
-     if(!k.ziel.some(z=>z.l==L.id))k.ziel.push({l:L.id,art:L.kind,titel:L.title,gruppe:L.group,runde:Pt.n,nr:Math.ceil((n+1)/2)});
+     if(!k.ziel.some(z=>z.l==L.id))k.ziel.push({l:L.id,art:L.kind,titel:L.title,gruppe:L.group,runde:Pt.n,nr:Math.ceil((n+1)/2),t:x.t||'',plan:Pt.line.slice(i+1).filter(y=>typeof y=='object'&&!Array.isArray(y)).slice(0,2).map(y=>y.m)});
      S.push(m.san);F.push(c.fen())}
     else{const m=c.move(M(x));S.push(m.san);F.push(c.fen())}}}}
  for(const a of pos.values())if(a.length>1)for(const k of a){k.mehrdeutig=true;k.andere=a.filter(o=>o!==k).map(o=>({soll:o.soll,ziel:o.ziel}))}
  for(const k of K.values())k.gruppe=k.ziel[0].gruppe;
  return [...K.values()]}
+// Warum und Plan zur Zugkarte (TE.8, PLAN.md Abschnitt 14): Erklärung `t` der ersten Lektion, ihre nächsten zwei eigenen Züge
+// mit Zugnummer (englische SAN, die App übersetzt), die Idee der Lektion und, wo weniger als zwei Züge folgen,
+// der Schluss (`end`) der Runde, falls `lessons` mitkommt.
+export function erklaerung(k,lessons){const z=k?.ziel?.[0];if(!z)return null;const L=lessons?.find(l=>l.id==z.l);
+ const alt=/^alt(\d+)$/.exec(z.runde||''),ende=(alt?[].concat(L?.alt||[])[alt[1]-1]?.end:L?.end)||'';
+ return{t:z.t||'',idee:L?.idea||'',plan:(z.plan||[]).map((s,j)=>(z.nr+j+1)+(k.seite=='w'?'.':'…')+s),ende:(z.plan||[]).length<2?ende:'',titel:z.titel}}
 export const zielText=k=>{const t=z=>`${z.titel} (${ART[z.art]||z.art})`,zl=k.ziel.length>2?`${k.ziel.slice(0,2).map(t).join(' und ')} und ${k.ziel.length-2} weitere`:k.ziel.map(t).join(' und ');return k.mehrdeutig?`Ziel: ${zl}. In anderen Lektionen ist hier ${k.andere.map(o=>o.soll).join(' oder ')} das Ziel.`:`Ziel: ${zl}`};
 // Antwort auf eine Zugkarte: richtig | ok (eigene Alternative oder Buchzug) | andereLinie (Sollzug einer anderen Lektion) | falsch
 export function bewerte(k,san,{book}={}){const mate=s=>s.endsWith('#');
