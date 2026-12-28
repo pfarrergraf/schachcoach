@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wl`
 
 ## Fortschritt
 
-WL.1 bis WL.3 fertig (3 von 5). Gate grün: `node --test tests/*.test.mjs` 533 von 533, `node tools/check.mjs` in
+WL.1 bis WL.4 fertig (4 von 5). Gate grün: `node --test tests/*.test.mjs` 548 von 548, `node tools/check.mjs` in
 Ordnung (3 Hinweise, schon auf `main`).
 
 ## WL.1: `widerlegung.js`
@@ -81,17 +81,43 @@ Ordnung (3 Hinweise, schon auf `main`).
   Dokument = echte Ausgabe des Pflichtfalls, Datenlage-Tabellen = aus `widerlegung-wert.json` neu gezählt.
   Gegenprobe: geänderter Wert, geänderter Satz und geänderte Zahl fallen je auf.
 
+## WL.4: Begründung des richtigen Zugs (`begruendung`)
+
+- `begruendung(fen, gespielt, rechne, {frueher})` im selben Modul, mit denselben Bausteinen, derselben `folge` und für
+  verlockende Züge derselben `widerlegung`. Teile: Lage, Zug (immer der gespielte), gleich gut (≤ 50 cp, höchstens vier
+  mit Namen), Folge (nur beim einzigen Zug, der gespielte Zug und bis zu vier weitere), verlockend aber schlechter
+  (Schlagzüge und Schachs ≥ 150 cp schlechter, dann der früher gespielte Zug, höchstens drei, je mit Widerlegung),
+  `stufe` 1/2/3 und `teile` für die Oberfläche, `text` = Lage + Zug + gleich gut. `pruefeBegruendung(B, wert)`.
+- Neue Bausteine nur mit Drohung aus der Lage: `rettet` („bringt den Turm von f1 in Sicherheit“) und `verhindert`
+  (nicht bei Schach). Die Folgen aus WL.1–WL.3 sind unverändert (Beispiel und Datenlage gleich).
+- Pflichtfall 15.1 mit echten Werten (Tiefe 18): „Dein Turm auf f1 war angegriffen. Rf5+ gibt Schach und bringt den
+  Turm von f1 in Sicherheit. Rf2, Rf4 und Rf7 sind gleich gut.“ (`de()`: Tf5+, Tf2 …); kein Bauerngewinn. Rf7 liegt
+  genau 50 cp hinter Rf2. Stufe 3: Rxc6, a4+, Bd3+ verlieren ≥ 1,5 Bauern.
+- **Lesart 3, Lage:** Freizug (Nullzug) kostet ≥ 150 cp, und der beste Zug des Gegners setzt matt, schlägt eine
+  hängende Figur (mehr wert als die schlagende oder mehr Angreifer als Verteidiger), wandelt um oder gibt Schach. Beim
+  einzigen Zug gegen den zweitbesten gemessen (wie die Klasse `chance` in `blickschule.js`). Grund: In den 40 Aufgaben
+  stand sonst „Es drohte Kh1.“ – Passen kostet dort schon, weil die eigene Chance verfällt.
+- **Lesart 4, früherer Zug:** PLAN nennt die Reihenfolge (erst Schlagzüge und Schachs, dann der früher gespielte Zug),
+  nicht, was bei mehr als drei wegfällt. Der früher gespielte Zug behält immer einen Platz (er ist der Grund der
+  Fehlerkarte). Frage wl-q1.
+- Tests: `tests/widerlegung.test.mjs` +7 (Pflichtfall, jeder gleich gute Zug als gespielter, früherer Zug, einziger
+  Zug mit Folge [Lichess uiyAL], zwei verlockende Schlagzüge [d72l2], Regeln einzeln, Prüfung findet Fälschungen und
+  Abbruch). Daten: die 40 Stellungen aus WL.2 mit der Lösung als richtigem Zug und dem falschen als früher gespieltem
+  (`tools/widerlegung.mjs --begruendung`, eigenes Feld `bwerte`, alte Felder unverändert geprüft); Datentest +2 mit
+  eigenen Prädikaten; Doku-Test +2 (Beispiel, Datenlage). Alle 40: Stufe 3, einziger Zug; Lage chance 16, angriff 12,
+  drohung 5, schach 4, matt 2, ruhig 1.
+- Neue feste Sätze (`rettet` … `waere`) sind nicht in `saetze.js` und nicht vertont (BE.10 und Stimme).
+
 ## Nächster Schritt
 
-WL.4 (PLAN.md 15.1): Begründung des richtigen Zugs in `widerlegung.js` mit denselben Bausteinen und derselben `folge`:
-Lage, Zug (immer der gespielte), gleich gut (≤ 50 cp, höchstens vier), Folge, verlockend aber schlechter (≥ 150 cp,
-Schlagzüge und Schachs zuerst, dann früher gespielter Zug, höchstens drei, je mit Widerlegung), Stufe. Tests: Pflichtfall
-`8/ppp3p1/2n3B1/1k6/1P6/2R3K1/P1Prb1PP/5R2 w - - 0 1` (Tf5+, gleich gut Tf7 Tf4 Tf2, kein Bauerngewinn), einziger Zug mit
-Folge, zwei verlockende Schlagzüge. Danach `docs/widerlegung.md` und die 40 Stellungen aus WL.2 ergänzen.
+WL.5 (PLAN.md 15.2): Urteil in drei Stufen, Absicht des Zugs aus festen Mustern, Vergleich zweier Wege mit festen
+Merkmalen. Fall: `1r4k1/5pp1/3p1q1p/8/1p6/1P2P3/P4PPP/3R2K1 w` mit weißer Dame auf c4 und auf g4 (beide Fassungen);
+Dd4 hält +1,7, mit Damen +4 bis +5. Erst PLAN.md 15.2 lesen, dann wie WL.4 im selben Modul, Werte mit nativem
+Stockfish einfrieren.
 
-## Für den Einbau (BE.9)
+## Für den Einbau (BE.9, BE.10)
 
-- Aufruf: siehe `docs/widerlegung.md`, Abschnitt „Aufruf für den Einbau (BE.9)“ (`multi` = Zahl der legalen Züge beim Verteidiger).
+- Aufruf: siehe `docs/widerlegung.md`, Abschnitte „Aufruf für den Einbau (BE.9)“ und „(BE.10)“ (`multi` = Zahl der legalen Züge, wo `alle`).
   `analyse` liefert keine Tiefe je Zeile; `tiefe` ist in der App dann `null`. Wirft `analyse`
   (Zeit um), liefert das Modul die bisherigen Schritte mit `fertig:false` und dem Satz `FEST.offen`.
-- Neue feste Sätze in `FEST` sind noch nicht in `saetze.js` und nicht vertont (gehört zu BE.9 und zur Stimme).
+- Neue feste Sätze in `FEST` sind noch nicht in `saetze.js` und nicht vertont (gehört zu BE.9/BE.10 und zur Stimme).

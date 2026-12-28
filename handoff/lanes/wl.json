@@ -1,15 +1,21 @@
 {
   "lane": "wl",
-  "ready": "ecb4abe",
+  "ready": "27fe7e3",
   "ready_base": "3a322e4",
   "done": false,
   "waits_on": [],
   "wiring": [],
-  "questions": [],
-  "next": "WL.4 Rest: die 40 Stellungen aus WL.2 um die Begründung ergänzen (tools/widerlegung.mjs Modus --begruendung: je Fall begruendung(fen, loesung, rechne, {frueher: falsch}) mit nativem Stockfish Tiefe 18, Werte in eigenem Feld bwerte, bestehende Felder nicht anfassen), Test in tests/widerlegung-daten.test.mjs (pruefeBegruendung leer, frueher immer unter den verlockenden, eigene Prädikate), Datenlage der Begründung in docs/widerlegung.md; dann WL.4 in TASKS.md abhaken.",
+  "questions": [
+    {
+      "id": "wl-q1",
+      "text": "WL.4 verlockende Züge: PLAN 15.1 nennt die Reihenfolge (erst Schlagzüge und Schachs, dann der früher gespielte Zug, höchstens drei), aber nicht, was bei mehr als drei wegfällt. Umgesetzt: Der früher gespielte Zug behält immer einen Platz, dafür fällt der dritte Schlagzug/Schach weg. Passt das?",
+      "since": "2026-12-28"
+    }
+  ],
+  "next": "WL.5 (PLAN.md 15.2): Urteil in drei Stufen, Absicht des Zugs aus festen Mustern, Vergleich zweier Wege mit festen Merkmalen; Fall 1r4k1/5pp1/3p1q1p/8/1p6/1P2P3/P4PPP/3R2K1 w mit weißer Dame auf c4 und auf g4 (beide Fassungen). Erst PLAN.md 15.2 lesen, im selben Modul widerlegung.js wie WL.4, Werte mit nativem Stockfish (Tiefe 18) in tests/widerlegung-faelle.mjs einfrieren, docs/widerlegung.md nachziehen (Doku-Test). Gate: node --test tests/*.test.mjs; node tools/check.mjs.",
   "round": {
-    "turns": 40,
-    "minutes": 45,
+    "turns": 60,
+    "minutes": 75,
     "account": "c3"
   }
 }
