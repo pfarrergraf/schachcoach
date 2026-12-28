@@ -218,7 +218,7 @@ Stufe 1 (30 Tage). Abnahme heißt immer auch: Gate grün, keine neuen Hinweise i
 | TE.4 | Fehlerkarte: Frage zur Ursache; Kur und Prüfung als Ablauf | Ablauf vom Fehler bis zum Prüfungsergebnis im Test; feste Texte in `saetze.js`, persönliche Texte stumm |
 | TE.5 | Heute: `empfehlung` speist `plane` | Test: zwei verschiedene Profile ergeben verschiedene Tagespläne |
 | TE.6 | Messung: Verlauf je Woche und Bedenkzeitklasse, Ausgangswert, Minuten je Kompetenz | Kennzahlen je Klasse getrennt; Ausgangswert bleibt fest; Profil vom PC hat Vorrang |
-| TE.7 | Offline: neue Dateien in `sw.js`, `pruef.json` erst zur Prüfung laden | Test der Dateiliste; Startgröße wächst um höchstens 60 kB |
+| TE.7 | Offline: neue Dateien in `sw.js`, `pruef.json` erst zur Prüfung laden | Test der Dateiliste; Startgröße wächst um höchstens 60 kB (ausgeliefert, gzip) |
 
 Reihenfolge: KM, PW und OS laufen gleichzeitig (getrennte Dateien, die Module der App sind für sie nur lesbar). TE
 beginnt, wenn KM und PW auf `main` sind, und ist die einzige Spur, die `app.js`, `lernen.js`, `partien.js`,
