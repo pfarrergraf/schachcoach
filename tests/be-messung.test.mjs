@@ -15,7 +15,7 @@ const GAMES=[
 // spawnSync liefert in der Worker-Sandbox EPERM (tests/wider-cli.test.mjs): spawn mit Dateiausgabe.
 function lauf(ein,aus){const log=aus+'.log',fd=fs.openSync(log,'w');
  const py=`import sys,json;sys.path.insert(0,'tools');import meine;json.dump(meine.messung(json.load(open(sys.argv[1],encoding='utf8'))),open(sys.argv[2],'w',encoding='utf8'),ensure_ascii=False)`;
- return new Promise(res=>{const c=spawn('uv',['run','--no-project','--with','chess','python','-c',py,ein,aus],{cwd:ROOT,stdio:['ignore',fd,fd]});
+ return new Promise(res=>{const c=spawn('uv',['run','--no-project','--with','chess','python','-B','-c',py,ein,aus],{cwd:ROOT,stdio:['ignore',fd,fd]});
   c.on('error',e=>{fs.closeSync(fd);res({fehlt:e.code=='ENOENT',fehler:e})});c.on('close',code=>{fs.closeSync(fd);res({code,log:fs.readFileSync(log,'utf8')})})})}
 
 test('BE.7: meine.py messung – Format Punkt 13, ohne Bullet, je Partie höchstens 5 Fehler, matt nur beim Mattzug',async t=>{
