@@ -84,6 +84,9 @@ export const koepfe=()=>'indexedDB'in window?read('g','at',[4e3,4e3],kopf):Promi
 export const artenJePartie=E=>{const o={};for(const e of E)if(e?.id&&e.art!='gut'){const f=o[e.id]??={};f[e.art]=(f[e.art]|0)+1}return o};
 export function zaehlung(g,fa){if(g.zn!=null)return{zn:g.zn,fa:g.fa||{}};if(g.n==null)return{};return{zn:eigeneZuege(g),fa:fa||{},ungenau:true}}
 // Rohe Partien für den Export: bis zu 4000 langsame und 1500 Bulletpartien, neueste zuerst
-export const alle=async()=>{const fa=artenJePartie(await rq((await db()).transaction('e').objectStore('e').getAll()));let l=0,b=0;
+export const alle=async(E)=>{const fa=artenJePartie(E??await alleFehler());let l=0,b=0;
  return read('g','at',[5500,4e4],g=>g.v!='standard'||!g.me||(schnell(g)?++b>1500:++l>4e3)?null:{id:g.id,at:g.at,sp:g.sp,v:g.v,me:g.me,win:g.win,st:g.st,op:g.op,mv:g.mv,ck:g.ck,inc:g.inc,t0:g.t0,el:g.el,ge:g.ge,n:g.n,mx:g.mx,...zaehlung(g,fa[g.id])})};
+// Alle Fehlerstellungen ohne Obergrenze (fehler() hört bei 3000 auf); für das Kompetenzprofil müssen Partien und Fehler dieselbe Spanne decken
+export const alleFehler=async()=>rq((await db()).transaction('e').objectStore('e').getAll());
+export const zaehlDaten=async()=>{const fehler=await alleFehler();return{partien:await alle(fehler),fehler}};
 export const langsame=n=>read('g','at',[n,15e3],g=>schnell(g)||g.v!='standard'?null:g);

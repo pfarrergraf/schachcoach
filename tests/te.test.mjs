@@ -83,3 +83,30 @@ test('TE.2: alte Partie aus dem Vorrat genähert und ungenau, neue genau, unausg
 
 test('TE.2: eine() speichert zn und fa, alle() liefert zn, mx, n, v und ungenau',()=>{const p=datei('partien.js');
  assert.match(p,/x\.zn=r\.zn;x\.fa=r\.fa/);const a=p.slice(p.indexOf('export const alle'));for(const k of['v:g.v','n:g.n','mx:g.mx','zaehlung(g,fa[g.id])'])assert.ok(a.includes(k),k)});
+
+// ---------- TE.3 Kompetenzprofil auf „Fortschritt“
+const meine=await import('../meine.js');
+const partieTE3=(i,o={})=>({id:'g'+i,sp:'blitz',v:'standard',me:'w',n:1,zn:40,mv:'e4 e5',win:'w',...o});
+test('TE.3: unausgewertete Partien zählen nicht, unter der Mindestmenge keine Einstufung',()=>{
+ const partien=[partieTE3(1),partieTE3(2,{n:null,zn:undefined,mv:Array(200).fill('e4').join(' ')})],fehler=[{id:'g1',art:'einsteller',fen:'x',vor:200,nach:-200,zug:10}];
+ const st=meine.kompetenzStand({partien,fehler,jetzt:T0}),k=st.komp.sicherheit.partie;
+ assert.equal(k.klassen.blitz.zuege,40,'nur die ausgewertete Partie');assert.equal(k.klassen.blitz.partien,1);
+ const h=meine.kompetenzHtml(st);
+ assert.match(h,/Kontrolle vor dem Zug/);assert.match(h,/zu wenig Daten · 40 von 1\.500 eigenen Zügen \(Blitz\)/);assert.match(h,/0 von 20 ersten Begegnungen/);
+ assert.doesNotMatch(h,/Fehler je 100 Züge|beim ersten Mal richtig|<svg/,'ohne Einstufung kein Wert und kein Bereich');
+ assert.match(h,/erst in Stufe 2 messbar/,'rechnen hat seinen eigenen Text');assert.match(h,/noch keine Prüfung/)});
+
+test('TE.3: ab der Mindestmenge Bereich und Datenmenge je Kanal, genäherte Partien als ungenau',()=>{
+ const partien=Array.from({length:40},(_,i)=>partieTE3(i,i==3?{ungenau:true}:{})),fehler=partien.slice(0,24).map(g=>({id:g.id,art:'einsteller',fen:g.id,vor:150,nach:-150,zug:12}));
+ const antworten=Array.from({length:25},(_,i)=>({t:T0-i*DAY,k:'a',id:'t|'+i,y:'sicher',o:i%5?1:0,e:1}));
+ const st=meine.kompetenzStand({antworten,partien,fehler,jetzt:T0}),h=meine.kompetenzHtml(st,{nachProfil:true});
+ const sich=h.split('<div class="kp">')[1];
+ assert.match(sich,/80 % beim ersten Mal richtig, Bereich \d+ % bis \d+ % · 25 erste Begegnungen/);
+ assert.match(sich,/1,5 Fehler je 100 Züge, Bereich \d,\d+ bis \d,\d+ · 1\.600 Züge aus 40 Partien \(Blitz\) · teils genähert, darum ungenau/);
+ assert.equal((sich.match(/<svg [^>]*role="img" aria-label="[^"]+"/g)||[]).length,2,'zwei Bereiche als SVG mit Beschriftung');
+ assert.match(h,/nach deinem PC-Profil/);
+ const dro=h.split('<div class="kp">')[2];assert.match(dro,/Drohungen/);assert.match(dro,/Partie<\/span><small>zu wenig Daten|Fehler je 100 Züge/)});
+
+test('TE.3: Fortschritt zeigt das Profil, Partien und Fehler aus derselben ungedeckelten Spanne',()=>{const a=datei('app.js'),p=datei('partien.js');
+ assert.match(a,/id="kp">\$\{kpHtml\(\)\}/);assert.match(a,/Pa\.zaehlDaten\(\)/);assert.match(a,/Ln\.ersteAntworten\(LZ\)/);assert.match(a,/if\(t=='me'\)ladeKp\(\)/);
+ assert.match(p,/export const zaehlDaten=async\(\)=>\{const fehler=await alleFehler\(\);return\{partien:await alle\(fehler\),fehler\}\}/)});

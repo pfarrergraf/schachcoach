@@ -1,5 +1,5 @@
 import * as Pr from './profil.js';import * as Ln from './lernen.js';import * as Kt from './kette.js';import * as Bm from './baum.js';import * as Fo from './folgen.js';import * as Kp from './kapitel.js';
-import * as Li from './lichess.js';import * as Pa from './partien.js';import * as Pl from './plan.js';import {verdichte,quote,regel,deName,denkName} from './meine.js';import {ART} from './muster.js';import {MATTS,zufall,reicht} from './matt.js';
+import * as Li from './lichess.js';import * as Pa from './partien.js';import * as Pl from './plan.js';import {verdichte,quote,regel,deName,denkName,kompetenzStand,kompetenzHtml} from './meine.js';import {ART} from './muster.js';import {MATTS,zufall,reicht} from './matt.js';
 import {Chess} from './chess.js';import {Board,tick,opt as BO} from './board.js';import {analyse as rechne,warm} from './engine.js';
 import * as V from './voice.js';import {repertoire,endgame,pieces,planKeys,endKeys,critical,tipKey,summary} from './coach.js';import {satz} from './saetze.js';import {ENDSPIELE} from './endspiele.js';
 import {LESSONS,PATH,REP} from './lessons.js';import * as Vr from './varianten.js';import {de,gain,principle,line as pvLine,mv,THEME,NAME} from './explain.js';
@@ -318,6 +318,11 @@ function muster(){const p=X.p;if(!p||p.n<5)return'';const z=[],proz=(a,b)=>Math.
  if(p.verspielt[1]>=3&&p.verspielt[0])z.push(`<button class="les" data-ue="verwerten"><span class="tx"><b>Gewinn verspielt</b><small>${p.verspielt[0]} von ${p.verspielt[1]} klar besseren Stellungen nicht gewonnen</small></span></button>`);
  const h=[];if(p.hastig[1]>=10)h.push(`${proz(...p.hastig)} deiner Fehler passieren in höchstens 5 Sekunden, obwohl du noch über eine Minute hast.`);if(p.zeit[1]>=5&&p.zeit[0]/p.zeit[1]>.15)h.push(`${proz(...p.zeit)} deiner Niederlagen verlierst du auf Zeit.`);const o=p.oeff[0];if(o&&o.p/o.n<.45)h.push(`Schwächste Eröffnung: ${deName(o.k)}, ${proz(o.p,o.n)} der Punkte aus ${o.n} Partien.`);
  return`<h3 class="sec">Woran es bei dir hakt</h3><p class="soft" style="margin:-6px 16px 8px;font-size:13px">Aus den letzten ${p.n} Partien ohne Bullet${Pr.bisMs()?', die nach deinem PC-Profil entstanden sind':''}.</p><div class="list">${z.join('')}</div>${h.length?`<p class="soft" style="margin:8px 16px 0">${esc(h.join(' '))}</p>`:''}`}
+// Kompetenzprofil (TE.3): Übung aus den ersten Begegnungen, Partie aus allen ausgewerteten Partien im Browser. Die Partiedaten sind teuer
+// (bis 5500 Partien samt Zügen) und gelten 20 s; der Stand selbst wird bei jedem Zeichnen neu berechnet.
+let KPD={t:0,d:null,p:null};const kmod=()=>{try{return JSON.parse(localStorage.getItem('sc-kompetenz'))}catch{return null}};
+const kpHtml=()=>KPD.d?kompetenzHtml(kompetenzStand({antworten:LZ?Ln.ersteAntworten(LZ):[],...KPD.d,modell:kmod()}),{nachProfil:!!Pr.bisMs()}):'<p class="soft" style="margin:0">Wird berechnet …</p>';
+function ladeKp(){if(KPD.p||(KPD.d&&Date.now()-KPD.t<2e4))return;KPD.p=('indexedDB'in window?Pa.zaehlDaten():Promise.resolve({})).catch(()=>({})).then(d=>{KPD={t:Date.now(),d,p:null};const e=$('#kp');if(e)e.innerHTML=kpHtml()})}
 // Ein Ort für alle eigenen Partien auf „Fortschritt“: Lichess (Handy-Weg), Woche, Fehlerarten. Das PC-Profil steht direkt darunter (Pr.abschnitt) und hat Vorrang.
 function meinInhalt(){const pc=Pr.profil(),a=Li.account();
  return`${a||P$.msg?`<div class="card"><p id="ls" class="soft" style="margin:0">${esc(liText())}</p>${pc?`<p class="soft" style="margin:8px 0 0;font-size:13px">Dein PC-Profil deckt die Partien bis ${esc(pc.stand.bis)} ab. Der Browser wertet nur neuere aus und führt dieselben Stellungen nicht doppelt.</p>`:''}</div>`:''}
@@ -563,6 +568,7 @@ ${S.hist.length?'':`<h3 class="sec">Wie gut löst du Taktikaufgaben?</h3><div cl
  me(){const t=Object.entries(S.th).filter(([,v])=>v[1]>=3).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).slice(0,10);return`<div class="pg"><h2 class="lt">Fortschritt</h2><div class="card"><div class="big" style="margin-top:0"><span><b>${S.r}</b>Taktikzahl</span><span><b>${S.hist.length}</b>Aufgaben</span><span><b>${fehlerStand()}</b>Fehler verlernt</span></div></div><h3 class="sec">Verlauf</h3><div class="card"><svg id="gr" viewBox="0 0 600 150" role="img" aria-labelledby="gt gd">${graph()}</svg></div><p class="soft" style="margin:8px 16px 0;font-size:13px">Die Taktikzahl misst nur Aufgaben. Deine Partiewertung liegt meist deutlich darunter.</p><h3 class="sec">Trefferquote nach Motiv</h3><div class="card" style="padding-top:8px;padding-bottom:8px">${t.length?t.map(([k,v])=>`<div class="meter"><span>${THEME[k][0]}</span><i style="--v:${v[0]/v[1]*100}%"></i><span>${pct(v[0]/v[1])}</span></div>`).join(''):'<p class="soft" style="margin:8px 0">Erscheint nach den ersten Aufgaben.</p>'}</div>
  ${kofferBericht()}${baumBericht()}
  ${lernBericht()}
+ <h3 class="sec">Kompetenzen</h3><div class="card" id="kp">${kpHtml()}</div>
  <h3 class="sec">Meine Partien</h3><div id="mp">${meinInhalt()}</div>
  ${Pr.abschnitt(Pr.profil(),extraDenk())}
  ${planListe()}
@@ -590,6 +596,7 @@ function tab(t,f=1,keep=0){timerStop();$('#clocks').hidden=true;flush();run++;al
  on('#imp',()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($('#code').value.trim()))));const ty=x=>Array.isArray(x)?'a':x===null?'n':typeof x;if(typeof o.r!='number'||!Array.isArray(o.hist)||Object.keys(o).some(k=>k in S&&ty(o[k])!=ty(S[k])))throw 0;const lz=o.lz&&Ln.hebe(o.lz);if(o.lz&&!lz)throw 0;delete o.lz;Object.assign(S,o);if(K){LZ=lz||Ln.migriere(S,K)}else{LZ=null;LP=null;try{lz?localStorage.setItem(Ln.KEY,JSON.stringify(lz)):localStorage.removeItem(Ln.KEY)}catch{}}save();vo();tab('me',0);$('#imp').focus();cm('Übernommen.')}catch{$('#code').setAttribute('aria-invalid','true');cm('Dieser Code ist nicht gültig.')}});
  Pr.binden($('#page'),{S,save:()=>{if(LZ)syncMist();save()},neu:t=>{if('indexedDB'in window)Pa.profilBis(Pr.bisMs()).then(()=>ladeMeine(1)).catch(()=>{});tab('me',0);setTimeout(()=>{const e=$('#pm');if(e)e.textContent=t},90)}});
  if(!LZ&&t!='game'&&t!='me')lernen().then(()=>{if(cur==t&&$('#stage').hidden)tab(t,0,$('main').scrollTop)}).catch(()=>{});
+ if(t=='me')ladeKp();
  if(t=='me'&&!LZ)lernen().then(()=>{if(cur==t&&$('#stage').hidden)tab(t,0,$('main').scrollTop)}).catch(()=>{});
  if(t=='home'||(t=='lessons'&&og=='#fallen'))traps().then(T=>{if(cur!=t||!T.length||!$('#tr'))return;if(t=='lessons')$('#tr').innerHTML=T.map(trapRow).join('');else{const i=Math.floor(Date.now()/DAY)%Math.min(12,T.length);$('#tr').innerHTML=`<h3 class="sec">Falle des Tages</h3><div class="list">${trapRow(T[i],i)}</div>`}on('[data-x]',d=>start('Chance',()=>chance(T[d.x])))})}
 // Statistische Falle: Zugfolge ansehen, dann den typischen Fehler bestrafen. p = alle groben Fehler zusammen, badp = nur der häufigste (bad).
