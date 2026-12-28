@@ -4,7 +4,8 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `bs`
 
 ## Fortschritt
 
-BS.1 bis BS.4 fertig (4 von 5). BS.2 mit 30 je Klasse, nach Bändern ausgeglichen, nach der Entscheidung zu bs-q1.
+BS.1 bis BS.5 fertig (5 von 5). BS.2 mit 30 je Klasse, nach Bändern ausgeglichen, nach der Entscheidung zu bs-q1.
+Die Spur ist übergeben (`done: true`).
 
 ## BS.1: `blickschule.js`
 
@@ -110,9 +111,19 @@ Partien und Stellungen ausschließen, sonst schlägt der Trennungstest von BS an
   drohung/chance/ruhig: immer „Drohung“ 17/30, 0/30, 0/30; immer „nichts“ 0/30, 0/30, 12/30; Raten 0/30 überall.
   Der gute Lerner besteht alle drei Stufen. Jede Form G hält die drei schwachen Typen auch allein auf.
 
+## BS.5: `docs/blickschule.md`
+
+- Formate (Aufgabe, Wert, Aufgabe mit Antworten, Antworten je Schritt, Ergebnis Form G/F, Folge, Kompetenz-Antwort),
+  Regeln (Klassen in Prüfreihenfolge, Ausgleich, `fehlerSchritt`, Stufen, Bestehen, Kompetenzen), Tabelle aller
+  20 Konstanten aus `K` mit Wert, Einheit und Begründung, Aufrufe (Einbau / Werkzeug und Tests), 48 feste Sätze mit
+  erklärten Platzhaltern, Auswahl der zwölf Folgen.
+- `tests/blickschule-doku.test.mjs`: Konstanten, Bausteine, Exporte und `FOLGEN` in beide Richtungen; jeder
+  Platzhalter erklärt; Stufen, `SCHRITT_KOMPETENZ` und `SCHRITTE` wie im Modul. Gegenprobe mit fünf Mutationen
+  (Wert, Text, fehlender Export, fehlende Konstante, falsche id): jede wird gefunden.
+
 ## Prüfung
 
-`node --test tests/*.test.mjs`: 428 bestanden, 0 fehlgeschlagen. `node tools/check.mjs`: in Ordnung (3 Hinweise aus
+`node --test tests/*.test.mjs`: 444 bestanden, 0 fehlgeschlagen. `node tools/check.mjs`: in Ordnung (3 Hinweise aus
 Lektionen, schon auf `main`).
 
 ## Befunde
@@ -121,6 +132,5 @@ Lektionen, schon auf `main`).
 
 ## Nächster Schritt
 
-BS.5: `docs/blickschule.md` mit Formaten (Aufgabe, Wert, Ergebnis, Kompetenz-Antwort), Regeln, allen Konstanten aus `K`
-mit Begründung (neu: `AUFSTIEG`, `MIN_JE_KLASSE`, `FENSTER`, `UHR_S`), Aufrufen für den Einbau und der Liste der festen
-Sätze aus `BAUSTEINE`; ein Test hält Dokument, `K` und `BAUSTEINE` gleich.
+Keiner in dieser Spur. Für den Einbau (BE.1 bis BE.6) steht alles in `docs/blickschule.md`; offen bleiben GL.1/GL.3
+(Gegenlesen) und die Trennung von PW (PW.3 muss `q`/`partie` aus `blickschule.json` ausschließen, siehe oben).

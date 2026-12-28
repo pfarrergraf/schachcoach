@@ -273,7 +273,7 @@ BS.1 bis BS.5 aus PLAN.md, Abschnitt 13.3; Zufall in Tests nur mit festem Startw
 - [x] BS.2 `tools/blickschule.mjs`: `blickschule.json` mit 90 Stellungen, 30 je Klasse, jede mit letztem Gegnerzug, jede Bedingung mit Tiefe 20 belegt, Klassen ausgeglichen, getrennt von `puzzles.json`, `kontrast.json`, `pruef.json`
 - [x] BS.3 Zwölf Folgen zum Zuschauen, vier je Klasse, mit Pfeilen; jeder Satz aus Bausteinen und gegen das Brett geprüft
 - [x] BS.4 Stufen 1 bis 3, Regel für das Bestehen, Zuordnung zu den Kompetenzen; Simulation von vier Lernertypen
-- [ ] BS.5 `docs/blickschule.md`: Formate, Regeln, Konstanten mit Begründung, Aufrufe für den Einbau, Liste der festen Sätze
+- [x] BS.5 `docs/blickschule.md`: Formate, Regeln, Konstanten mit Begründung, Aufrufe für den Einbau, Liste der festen Sätze
 
 ## LB – London-Begleiter (reines Modul und geprüfte Einträge, Pilot)
 
