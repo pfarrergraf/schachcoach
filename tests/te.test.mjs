@@ -224,7 +224,7 @@ test('B5: ohne Partie seit Kurbeginn kein leeres Diagramm, Ausgangslinie beschri
 test('TE.6: Einbau auf Fortschritt, Offline',()=>{const a=datei('app.js'),sw=datei('sw.js');
  assert.match(a,/const kpd=\(\)=>KPD\.d&&mitProfil\(KPD\.d,Pr\.profil\(\)\);/,'Profil vom PC hat Vorrang, auch für Heute');
  assert.match(a,/\+kurVerlaufHtml\(kurVerlauf\(kmod\(\),d,\{minuten:\(von,bis\)=>LZ\?Ln\.minutenJeKompetenz\(LZ,\{von,bis\}\):\{\}\}\)\)/);
- assert.match(sw,/const C='sc-43'/)});
+ assert.ok(+sw.match(/const C='sc-(\d+)'/)[1]>=43,'Cache-Version mindestens sc-43')});
 
 test('TE.6: Profil vom PC hat Vorrang je Partie, jüngere Browser-Partien kommen dazu',()=>{const {mitProfil}=M6;
  const browser={partien:[{id:'a',sp:'blitz',at:1,n:9,zn:30},{id:'neu',sp:'blitz',at:T6-DAY,n:1,zn:40}],fehler:[{id:'a',art:'einsteller'},{id:'neu',art:'drohung'}]};

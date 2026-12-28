@@ -95,6 +95,28 @@ Schüler vergisst nach dem Modell (wahre Stabilität je Karte zufällig), brauch
 - **Fortschritt:** `lernBericht()` aus `Ln.bericht` (Einsteller pro Partie, Tempozahl, Behalten, Trefferquote je Kartentyp, Zeit bis Zug 20, Specht-Quote, Fehlalarm/übersehene Falle). `antwort(…, {u})` speichert das Urteil des Nutzers bei „Sicher oder Falle?“.
 - **Prüfhaken für Browsertests:** `globalThis.scKarte` und `scN` (aktuelle Karte, Zähler); Zeitmarken `sc-heute`, `sc-plan` in der Performance-Zeitleiste.
 
+## Blickschule in `app.js` (Spur BE, BE.1)
+
+- **Seite:** Taktik › „Blickschule“ (`og='#blick'`, `bsSeite()`): aktuelle Stufe aus `stufe()` mit Stand je Klasse, die drei
+  Formen Zuschauen (Z), Geführt (G) und Frei mit Uhr (F), die vier Fragen. Regeln, Sätze und Wertung kommen aus
+  `blickschule.js` (docs/blickschule.md); die Daten (`blickschule.json`, `blickschule-wert.json`) lädt `bsDaten()` beim Start.
+- **Formen:** Z spielt die Bilder von `folge()` mit Pfeilen (`r` am Ende = rot) ab, die Reihenfolge wählt `Ln.blickFolge`
+  (Klassen im Wechsel, gesehene in `S.bz`). G stellt die Fragen der Stufe (1: alle vier, 2: Frage 2 und 4): Schritt 1
+  Felder antippen (eigener `pointerdown` am Brett, Auswahl als `hint`), Schritt 2 seinen Zug in der Stellung nach dem
+  Passen ziehen oder „Nichts droht“, im Schach „Ich stehe im Schach“, Schritt 3 eigener Zug oder „Nichts davon“,
+  Schritt 4 eigener Zug und seine Antwort oder „Keine“. Nach jeder Antwort steht die Erklärung aus dem Bild dieses
+  Schritts der Folge; Schritt 4 zeigt die Widerlegung des eigenen Zugs und den besseren Zug. F: Stellung, Uhr
+  (`K.UHR_S`), ein Zug; bei einem Fehler die Frage aus `fehlerSchritt` und die Widerlegung.
+- **Speicher:** `S.bs` = `[{id, k, s, richtig}]`, nur der erste Versuch je Aufgabe und Stufe (`Ln.blickMerke`), daraus
+  `stufe()`. Höchstens 270 Einträge. `S.bz` = gesehene Folgen. Beide gehen mit dem Export mit; ein alter Stand ohne sie
+  beginnt bei Stufe 1. Die Auswahl (`Ln.blickWahl`) nimmt zufällig eine noch nicht versuchte Aufgabe der Stufe.
+- **Protokoll:** jede Wertung schreibt die Antworten aus `kompetenzAntworten()` mit `kp` (`drohung`, `sicherheit`) und
+  `y:'blick'` ins Protokoll; erste Begegnung (`e`) nur beim ersten Versuch einer Aufgabe.
+- **Heute:** `kurSchritte()` hängt mit `Ln.blickSchritt` einen Schritt `{id:'k|blick', x:['blick'], sek:BLICK.SEK}` hinter
+  den letzten Kurschritt, wenn die Empfehlung (`kurPlan` aus `empfehlung`) an `drohung` oder `sicherheit` arbeitet und
+  nicht alle Stufen bestanden sind. `tue(['blick'])` spielt beim ersten Mal eine Folge, dann `BLICK.JE_RUNDE` Aufgaben der
+  aktuellen Stufe.
+
 ## Offene Punkte
 
 - Parameter des Zeitplans sind Rundwerte; mit echten Antworten (Protokoll) nachführen oder gegen trainiertes FSRS tauschen.

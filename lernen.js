@@ -242,3 +242,24 @@ export function migriere(S,kat,{jetzt=Date.now()}={}){const st=neuerStand(),heut
  for(const [t,bad,n] of S.gb||[])st.pt.push({t,einst:bad,zuege:n,z20:null,uhr:null,verbrauch:null,alt:1});
  st.migriert=jetzt;return st}
 export function ladeOderMigriere(S,kat,{storage=globalThis.localStorage,jetzt=Date.now()}={}){let st=laden(storage);if(!st){st=migriere(S,kat,{jetzt});speichern(st,storage)}return st}
+
+// ---------- Blickschule im Tagesplan (BE.1, Ablauf in app.js, Regeln in blickschule.js und docs/blickschule.md)
+// SEK: Länge des Schritts in „Heute“ (etwa drei Aufgaben der Form G oder eine Folge und zwei Aufgaben). JE_RUNDE: so viele
+// Aufgaben spielt der Schritt. KOMP: Die Blickschule übt drohung und sicherheit (SCHRITT_KOMPETENZ), darum kommt sie in
+// den Tagesplan, wenn die Empfehlung an einer dieser beiden arbeitet.
+export const BLICK={SEK:180,JE_RUNDE:3,KOMP:['drohung','sicherheit']};
+// Schritt der Blickschule hinter den letzten Kurschritt für drohung oder sicherheit; nichts, wenn alle Stufen bestanden sind
+export function blickSchritt(schritte,{fertig=false}={}){const i=schritte.findLastIndex(s=>BLICK.KOMP.includes(s.komp));if(fertig||i<0)return schritte;
+ return[...schritte.slice(0,i+1),{id:'k|blick',t:'Blickschule',d:'Vier Fragen nach jedem Zug des Gegners',x:['blick'],sek:BLICK.SEK,komp:schritte[i].komp},...schritte.slice(i+1)]}
+// Ergebnis merken: nur der erste Versuch je Aufgabe und Stufe zählt (bestehen() in blickschule.js), darum nur er.
+// liste: [{id, k, s, richtig}] in zeitlicher Folge. Rückgabe true, wenn es der erste Versuch war.
+export function blickMerke(liste,e){if(!e||liste.some(x=>x.id==e.id&&x.s==e.s))return false;liste.push({id:e.id,k:e.k,s:e.s,richtig:!!e.richtig});return true}
+// Nächste Aufgabe auf Stufe s: zufällig unter den noch nicht versuchten (so bleiben die Klassen ausgeglichen und die Reihenfolge
+// verrät keine Klasse), sonst zufällig unter allen (zählt dann nicht mehr).
+export function blickWahl(aufgaben,liste,s,{rng=Math.random}={}){const da=new Set(liste.filter(x=>x.s==s).map(x=>x.id)),neu=aufgaben.filter(a=>!da.has(a.id));
+ return(neu.length?rnd(rng,neu):rnd(rng,aufgaben))||null}
+// Nächste Folge zum Zuschauen: die Klassen im Wechsel, zuerst die noch nicht gesehenen, sonst die am längsten nicht gesehene.
+// folgen: FOLGEN aus blickschule.js, gesehen: ids, zuletzt gesehen hinten.
+export function blickFolge(folgen,gesehen){const ks=Object.keys(folgen),n=Math.max(...ks.map(k=>folgen[k].length)),l=[];
+ for(let i=0;i<n;i++)for(const k of ks)if(folgen[k][i])l.push(folgen[k][i]);
+ return l.find(id=>!gesehen.includes(id))||l.slice().sort((a,b)=>gesehen.indexOf(a)-gesehen.indexOf(b))[0]||null}
