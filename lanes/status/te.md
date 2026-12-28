@@ -205,7 +205,7 @@ TE.1 bis TE.7 fertig (7 von 7). Mit dieser Runde: Prüfung als Ablauf, Form D �
 - Test B3 in tests/te.test.mjs läuft den echten Text von `input`, `choose` und `paarFrage` mit Attrappen (Doch sicher,
   Strafzug, Sicher). Suite 417/0, check.mjs in Ordnung.
 
-## TE.8: Warum und Plan nach jeder Zugfrage (bccef54)
+## TE.8: Warum und Plan nach jeder Zugfrage (bccef54, 43125b5)
 
 - `lernen.js`: Jeder Eintrag in `k.ziel` trägt `t` (Erklärung des Lektionszugs) und `plan` (nächste zwei eigene Züge
   derselben Runde, auch in Nebenrunden). `erklaerung(k, lessons)` → `{t, idee, plan, ende, titel}`, Plan mit Zugnummer,
@@ -219,7 +219,7 @@ TE.1 bis TE.7 fertig (7 von 7). Mit dieser Runde: Prüfung als Ablauf, Form D �
 - `erklaere(fen,san)` in `ctxK` und `ctxB` für Kofferpacken und Sparring; die Texte dort liegen in `kette.js`/`baum.js`
   (Shared Files), Einbau unter `wiring`. Cache `sc-38`.
 - Tests TE.8 (Daten, Nebenrunde, Schwarz mit „…“, Zwischenspeicher; `zugKarte` mit Attrappen richtig sowie falsch dann
-  richtig). Suite 419/0, check.mjs in Ordnung.
+  richtig; Plan für Schwarz in deutscher Notation). Suite 420/0, check.mjs in Ordnung.
 
 ## Nächster Schritt
 
