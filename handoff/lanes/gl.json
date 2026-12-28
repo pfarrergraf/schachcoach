@@ -1,10 +1,14 @@
 {
   "lane": "gl",
-  "ready": null,
+  "ready": "ed28ed49b2f3a437fde6a2fb66b35063d5ad7f56",
   "done": false,
   "waits_on": [],
   "wiring": [],
   "questions": [],
   "next": "GL.2: Jeden Eintrag des Begleiter-Piloten in tools/begleiter-notizen.json und begleiter.json gegen die Stellung prüfen, besonders gegnerplan und plaene; 20 Drohungen unabhängig nachrechnen. Nur diese eine Scheibe bearbeiten. GL.1 abgeschlossen: 12 Folgen mit 234 Sätzen gegengelesen, alle 90 Folgen offline geprüft, 60/60 Klassen mit frischer Stockfish-Tiefe-20-Gegenrechnung bestätigt. Belege in gl-blickschule-pruefung.json und lanes/status/gl.md. Gate: check Exit 0; Gesamttests 45/47, ausschließlich Sandboxfehler in syntax/varianten (spawnSync EPERM/leere Ausgabe); Runner führt volles Gate aus. Antwortdatei war bei Rundenbeginn nicht vorhanden; vor GL.2 erneut prüfen.",
-  "round": {"turns": 1, "minutes": 12, "account": "x2"}
+  "round": {
+    "turns": 1,
+    "minutes": 12,
+    "account": "x2"
+  }
 }
