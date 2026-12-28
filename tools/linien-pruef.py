@@ -213,7 +213,8 @@ def fehlend(st, z):
     jobs = []
     for k, (fen, zuege) in st.items():
         e = z['p'].get(k)
-        if e is None or 'p' not in e:
+        # fehlt, alt (ohne Iterationstiefen) oder mit zu kurzer Liste der Endtiefe: ganz neu rechnen
+        if e is None or 'p' not in e or len(e['r'][str(e['t'][-1])]) < min(MULTIPV, chess.Board(fen).legal_moves.count()):
             jobs.append((k, fen, sorted(zuege), None))
             continue
         drin = {u for u, _ in e['r'][str(e['t'][-1])]} | set(e['x'])
@@ -348,7 +349,7 @@ def worte(cp):
     """Bewertung (Weiß-Sicht) in Worten"""
     a = abs(cp); f = 'Weiß' if cp > 0 else 'Schwarz'
     if a >= MATT - 100: return f'Matt für {f}'
-    if a <= 30: return 'ausgeglichen'
+    if a < 25: return 'ausgeglichen'
     if a <= 80: return f'etwas besser für {f}'
     if a <= 200: return f'deutlich besser für {f}'
     return f'klar besser für {f}'

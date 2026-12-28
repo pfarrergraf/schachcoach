@@ -91,6 +91,8 @@ Was die Anzeige braucht, steht so in der Datei:
   S Stockfish). Bei S: Tiefe `h[i][0]`, zweitbester `h[i][3]` mit Abstand `h[i][4]`, oder „gleichwertig“ (`k` = `g`).
   Bei Buch- und Systemzügen, die nicht der beste sind (`k` ≠ `b`): Abstand `v` zum besten `b`.
 - **Nachprüfbar:** `motor` und `einst` aus dem Kopf.
+- **In Worten** (so im Bericht): Betrag unter 25 ausgeglichen, bis 80 etwas besser, bis 200 deutlich besser, darüber
+  klar besser für die Seite mit dem Vorteil.
 
 ## Bericht (BT.2)
 
