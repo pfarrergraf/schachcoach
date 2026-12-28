@@ -10,6 +10,7 @@
 //           folgen weitere Antworten, nach denen er immer noch mindestens FEHLER_CP verliert. st: Gewinn, wenn der Gegner
 //           nach dem besten Zug passt (nur bei stillem bestem Zug); ab STILL_CP ist der beste Zug eine stille Drohung.
 import {Chess} from './chess.js';
+import {NAME,de} from './explain.js';
 export const V=1;
 
 // Schwellen an einer Stelle (Annahmen aus dem Plan, Begründung in docs/blickschule.md).
@@ -25,6 +26,7 @@ export const K={
  DROHT_CP:150,        // Schritt 2 außerhalb der Klassen (eigene Partien): ab diesen Kosten des Freizugs droht etwas
  FEHLER_CP:200,       // Schritt 4: ab diesem Verlust ist der eigene Zug ein Fehler (wie partien.js und kontrast.json)
  OK_CP:50,            // Schritt 3 ohne Chance: ein Zug bis zu diesem Verlust ist keine falsche Antwort
+ MATT_CP:5000,        // Form Z: ab diesem Betrag ist eine Bewertung Matt (Stockfish-Werte um 10000)
  STILL_CP:150,        // Schritt 3: stille Drohung, wenn der Lernende nach seinem besten Zug und einem Passen des Gegners so viel gewinnt
  BAND_VIEL:25,        // Ausgleich: ab so vielen Steinen auf dem Brett (mit Bauern und Königen) Band 1
  BAND_WENIG:14,       // Ausgleich: bis zu so vielen Steinen Band 3, dazwischen Band 2
@@ -158,3 +160,136 @@ export function fehlerSchritt(A,m){const k=kontrolle(A.fen,A.wert,m);if(!k?.fehl
  const s1=S[1],quelle=new Set([s1.zug.nach,...s1.offen.map(o=>o.von)]);
  if(quelle.has(w.slice(0,2))&&s1.felder.includes(w.slice(2,4)))return 1;
  if(S[2].droht&&S[2].zuege.includes(w))return 2;return 4}
+
+// ---------- Form Z: Folgen zum Zuschauen (BS.3)
+// Zwölf feste Aufgaben aus blickschule.json, vier je Klasse, von Hand gewählt: jede Klasse in allen drei Bändern, Schritt 1
+// mit mindestens einem Feld, Schritt 4 mit Widerlegung, kein Satz mit einer Mattbewertung als Zahl; chance mit Schach,
+// Schlagzug und stiller Drohung, drohung auch einmal im Schach (Begründung in docs/blickschule.md). Eine Folge ist eine
+// Liste von Bildern {s, fen, zug?, pfeile, saetze}: s Schritt (0 Einstieg, 1 bis 4), fen die gezeigte Stellung, zug ein
+// Zug (UCI), den das Brett zu Beginn des Bildes spielt, pfeile wie folgen.js ('e2e4' grün, 'e2e4r' rot), saetze
+// [{b, p, t}] mit b Baustein, p Werte (Felder, Züge in UCI, Zahlen) und t dem fertigen Satz. Jeder Satz kommt aus
+// BAUSTEINE; tests/blickschule-folgen.test.mjs prüft jeden gegen das Brett.
+export const FOLGEN={
+ drohung:['bs-162kpe1','bs-ai9o3p','bs-4a0xr1','bs-13doamm'],
+ chance:['bs-1nb2lom','bs-xqnjbn','bs-3cnrbt','bs-1yzhsg5'],
+ ruhig:['bs-6k7hjx','bs-1jgeazv','bs-es2kyg','bs-qox8d8']
+};
+const AKK={p:'Bauern',n:'Springer',b:'Läufer',r:'Turm',q:'Dame',k:'König'};
+// Figur mit Possessiv im Akkusativ: deinen Läufer auf c4, seine Dame auf d8
+const akk=(pos,t,f)=>(t=='q'?pos+'e':pos+'en')+' '+AKK[t]+(f?' auf '+f:'');
+const nom=(pos,t,f)=>(t=='q'?pos+'e':pos)+' '+NAME[t]+(f?' auf '+f:'');
+const gross=s=>s[0].toUpperCase()+s.slice(1);
+const reihe=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' und '+L.at(-1);
+// Platzhalter: zug/zuege UCI in der Stellung des Bildes (droht: nach dem Passen), figur/ziele Felder mit Figuren der
+// Stellung des Bildes, n Zahl. Die Possessive hängen am Baustein, nicht an den Werten.
+export const BAUSTEINE={
+ start:'Geh mit mir die vier Fragen durch.',
+ er_spielt:'Er spielt {zug}.',
+ er_schlaegt:'Er schlägt {dein}.',
+ er_schach:'Er gibt Schach.',
+ f1:SCHRITTE[0].frage,f2:SCHRITTE[1].frage,f3:SCHRITTE[2].frage,f4:SCHRITTE[3].frage,
+ greift:'{Sein} greift {ziele} an.',
+ offen:'Jetzt greift auch {sein} {ziele} an.',
+ fesselt:'{Sein} fesselt {dein} an {hinter}.',
+ ungedeckt:'{Seinen} deckt jetzt niemand mehr.',
+ du_greifst:'Du greifst {ihn} an.',
+ nichts_neu:'Er greift damit nichts Neues an.',
+ im_schach:'Du stehst im Schach.',
+ schach_abwehren:'Zuerst musst du das Schach abwehren.',
+ droht:'Wenn du nichts tust, spielt er {zug}.',
+ droht_schlag:'Damit schlägt er {dein}.',
+ droht_schach:'Das ist Schach.',
+ droht_matt:'Das ist matt.',
+ kosten:'Danach stehst du etwa {n} Bauern schlechter.',
+ kosten_matt:'Danach setzt er dich bald matt.',
+ nichts_droht:'Wenn du nichts tust, droht dir nichts Ernstes.',
+ liste_keine:'Du hast kein Schach und keinen Schlagzug.',
+ liste_eins:'Du hast genau einen Schach- oder Schlagzug: {zuege}.',
+ liste:'Du hast {n} Schachs und Schlagzüge: {zuege}.',
+ liste_viele:'Du hast {n} Schachs und Schlagzüge.',
+ chance:'Der stärkste ist {zug}.',
+ chance_still:'Der stärkste Zug ist still: {zug}.',
+ still_droht:'Danach drohst du etwas, das dir etwa {n} Bauern bringt.',
+ still_matt:'Danach drohst du Matt.',
+ vorsprung:'Dieser Zug ist etwa {n} Bauern besser als jeder andere.',
+ vorsprung_matt:'Jeder andere Zug verliert die Partie.',
+ keine_chance:'Keiner davon ist deutlich besser als ein ruhiger Zug.',
+ besser_als_ruhig_eins:'{zuege} ist deutlich besser als jeder ruhige Zug.',
+ besser_als_ruhig:'{zuege} sind deutlich besser als jeder ruhige Zug.',
+ angenommen:'Angenommen, du spielst {zug}.',
+ antwort:'Dann antwortet er {zug}.',
+ antwort_schlag:'Er schlägt {dein}.',
+ antwort_schach:'Das ist Schach.',
+ antwort_matt:'Das ist matt.',
+ verlust:'Damit stehst du etwa {n} Bauern schlechter.',
+ verlust_matt:'Danach setzt er dich bald matt.',
+ zurueck:'Nimm den Zug zurück.',
+ besser:'Spiel lieber {zug}.',
+ spiel:'Du spielst {zug}.',
+ sicher:'Seine Schachs und Schlagzüge danach schaden dir nicht.',
+ sicher_nichts:'Danach hat er kein Schach und keinen Schlagzug.'
+};
+const ZUGFEN={droht:freiFen};
+// Satz aus Baustein b mit Werten p in der Stellung fen. Wirft, wenn ein Platzhalter fehlt oder ein Zug nicht geht.
+export function satz(b,p,fen){const T=BAUSTEINE[b];if(T==null)throw Error('kein Baustein '+b);
+ const c=new Chess(fen),fig=f=>{const x=c.get(f);if(!x)throw Error(b+': kein Stein auf '+f);return x.type};
+ const san=m=>{const x=zug((ZUGFEN[b]||(f=>f))(fen),m);if(!x)throw Error(b+': Zug '+m+' geht nicht');return de(x.san)};
+ const V={zug:()=>san(p.zug),zuege:()=>reihe(p.zuege.map(san)),n:()=>String(p.n),
+  dein:()=>akk('dein',fig(p.dein),p.dein),Sein:()=>gross(nom('sein',fig(p.sein),p.sein)),sein:()=>nom('sein',fig(p.sein),p.sein),
+  Seinen:()=>gross(akk('sein',fig(p.sein),p.sein)),ziele:()=>reihe(p.ziele.map(f=>akk('dein',fig(f),f))),
+  hinter:()=>akk('dein',fig(p.hinter),fig(p.hinter)=='k'?null:p.hinter),ihn:()=>fig(p.sein)=='q'?'sie':'ihn'};
+ const t=T.replace(/\{(\w+)\}/g,(_,k)=>{if(!V[k])throw Error(b+': Platzhalter '+k);return V[k]()});
+ return{b,p,t}}
+
+const bauern=cp=>Math.round(cp/100);
+// Schritt 4 in Form Z: der Zug, den der Coach prüft. Ein Fehler, dessen beste Antwort Schach oder Schlagzug ist; von
+// allen solchen der mit dem kleinsten Verlust (der verlockendste), bei Gleichstand nach UCI. Verlust gegen den besten
+// Zug, in Klasse chance gegen den zweitbesten (der Abstand zum besten ist die verpasste Chance aus Schritt 3).
+export function kandidat(A){const r=rang(A.wert),ref=r[A.k=='chance'?1:0]?.[1][0];if(ref==null)return null;
+ const L=[];for(const [u,v] of r){const x=zug(A.fen,u);if(!x||v.length<2||ref-v[0]<K.FEHLER_CP)continue;const y=zug(x.after,v[1]);
+  if(y&&(y.captured||/[+#]/.test(y.san)))L.push({uci:u,antwort:uci(y),verlust:ref-v[0],wert:v[0]})}
+ L.sort((a,b)=>a.verlust-b.verlust||a.uci.localeCompare(b.uci));return L[0]||null}
+
+// Die Folge zu einer Aufgabe a mit Wert wert (Form Z)
+export function folge(a,wert){const A=aufgabe(a,wert),S=A.schritte,s1=S[1],f=A.fen,B=[];
+ const bild=(s,fen,saetze,pfeile=[],zug)=>B.push({s,fen,...(zug?{zug}:{}),pfeile,saetze:saetze.map(([b,p])=>satz(b,p||{},fen))});
+ // 0 Einstieg: Stellung vor seinem Zug, der Zug als Pfeil
+ const z=s1.zug,e0=[['start'],['er_spielt',{zug:z.uci}]];if(z.geschlagen)e0.push(['er_schlaegt',{dein:z.geschlagen.feld}]);
+ bild(0,a.fen,e0,[z.von+z.nach+'r']);
+ // 1 Verändert: das Brett spielt seinen Zug
+ const e1=[['f1']],p1=[];if(z.schach)e1.push(['er_schach']);
+ if(s1.greift.length){e1.push(['greift',{sein:z.nach,ziele:s1.greift}]);p1.push(...s1.greift.map(s=>z.nach+s+'r'))}
+ const off={};for(const o of s1.offen)(off[o.von]||=[]).push(o.auf);
+ for(const [von,ziele] of Object.entries(off)){e1.push(['offen',{sein:von,ziele}]);p1.push(...ziele.map(s=>von+s+'r'))}
+ for(const x of s1.fesselt){e1.push(['fesselt',{sein:x.von,dein:x.auf,hinter:x.hinter}]);p1.push(x.von+x.hinter+'r')}
+ const c=new Chess(f);for(const s of s1.ungedeckt.filter(s=>s1.felder.includes(s))){e1.push(['ungedeckt',{sein:s}],['du_greifst',{sein:s}]);p1.push(...c.attackers(s,A.ich).map(v=>v+s))}
+ if(e1.length==1||e1.length==2&&z.schach)e1.push(['nichts_neu']);
+ bild(1,f,e1,[...new Set(p1)],z.uci);
+ // 2 Droht
+ const d=S[2],e2=[['f2']];let p2=[];
+ if(d.schach){e2.push(['im_schach'],['schach_abwehren']);p2=d.zuege.map(u=>u+'r')}
+ else if(d.droht){const u=d.zuege[0],x=zug(freiFen(f),u);e2.push(['droht',{zug:u}]);if(x.captured)e2.push(['droht_schlag',{dein:x.to}]);
+  if(x.san.endsWith('#'))e2.push(['droht_matt']);else if(x.san.endsWith('+'))e2.push(['droht_schach']);
+  e2.push(d.kosten>=K.MATT_CP?['kosten_matt']:['kosten',{n:bauern(d.kosten)}]);p2=[u+'r']}
+ else e2.push(['nichts_droht']);
+ bild(2,f,e2,p2);
+ // 3 Kann ich
+ const L=S[3].liste,ch=S[3].chance,e3=[['f3']],r=rang(wert);
+ e3.push(!L.length?['liste_keine']:L.length==1?['liste_eins',{zuege:[L[0].uci]}]:L.length<=6?['liste',{n:L.length,zuege:L.map(m=>m.uci)}]:['liste_viele',{n:L.length}]);
+ if(ch){e3.push(ch.art=='drohung'?['chance_still',{zug:ch.uci}]:['chance',{zug:ch.uci}]);
+  e3.push(r[1][1][0]<=-K.MATT_CP?['vorsprung_matt']:['vorsprung',{n:bauern(r[0][1][0]-r[1][1][0])}]);
+  if(ch.art=='drohung')e3.push(wert.st>=K.MATT_CP?['still_matt']:['still_droht',{n:bauern(wert.st)}])}
+ else if(L.length){const z=u=>wert.z[u][0],ruhig=r.filter(([u])=>!L.some(m=>m.uci==u));
+  // ohne Chance: sind Schachs oder Schlagzüge (etwa Zurückschlagen) deutlich besser als jeder ruhige Zug, sag welche
+  if(ruhig.length){const top=ruhig[0][1][0],gut=L.filter(m=>z(m.uci)-top>=K.CHANCE_ABSTAND).map(m=>m.uci);
+   e3.push(!gut.length?['keine_chance']:[gut.length==1?'besser_als_ruhig_eins':'besser_als_ruhig',{zuege:gut}])}}
+ bild(3,f,e3,ch?[ch.uci]:[]);
+ // 4 Kontrolle: der geprüfte Zug, das Brett spielt ihn, seine Antwort, zurück und der beste Zug
+ const k=kandidat(A),best=r[0][0],sicher=new Chess(zug(f,best).after).moves({verbose:true}).some(m=>m.captured||/[+#]/.test(m.san))?'sicher':'sicher_nichts';
+ if(k){bild(4,f,[['f4'],['angenommen',{zug:k.uci}]],[k.uci]);const x=zug(f,k.uci),y=zug(x.after,k.antwort),e4=[['antwort',{zug:k.antwort}]];
+  if(y.captured)e4.push(['antwort_schlag',{dein:y.flags.includes('e')?y.to[0]+y.from[1]:y.to}]);
+  if(y.san.endsWith('#'))e4.push(['antwort_matt']);else if(y.san.endsWith('+'))e4.push(['antwort_schach']);
+  e4.push(k.wert<=-K.MATT_CP?['verlust_matt']:['verlust',{n:bauern(k.verlust)}]);
+  bild(4,x.after,e4,[k.antwort+'r'],k.uci);bild(4,f,[['zurueck'],['besser',{zug:best}],[sicher]],[best])}
+ else bild(4,f,[['f4'],['spiel',{zug:best}],[sicher]],[best]);
+ return{id:a.id,k:a.k,bilder:B}}
