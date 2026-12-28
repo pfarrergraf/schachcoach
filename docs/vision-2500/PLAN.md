@@ -518,7 +518,7 @@ Begründung des richtigen Zugs, in dieser Reihenfolge (sie folgt der Blickschule
 | Zug | Was der gespielte Zug tut. Immer der gespielte Zug, nie ein anderer | Bausteine, gegen das Brett geprüft |
 | Gleich gut | Alle Züge innerhalb von 50 cp, namentlich, höchstens vier | MultiPV |
 | Folge | Die nächsten drei bis vier Halbzüge mit Satz je Zug und dem Ergebnis auf dem Brett, nach den Regeln aus Abschnitt 15 | wie dort |
-| Verlockend, aber schlechter | Die Züge, die naheliegen und mindestens 150 cp verlieren: zuerst Schlagzüge und Schachs, dann der Zug, den der Lernende früher an dieser Stelle gespielt hat (Fehlerkarte). Je Zug die Widerlegung als Folge | wie Abschnitt 15 |
+| Verlockend, aber schlechter | Züge, die auf den ersten Blick etwas gewinnen und mindestens 150 cp verlieren. Auf den ersten Blick heißt: ein Schlagzug, der nach einfachem Abzählen auf dem Feld Material gewinnt oder eine ungedeckt wirkende Figur nimmt; ein Schach, das zugleich schlägt oder eine zweite Figur angreift; oder ein Zug, den eine flache Rechnung (zwei Halbzüge) unter die besten drei setzt. Ein beliebiges Schach oder ein offensichtlich verlierender Schlagzug zählt nicht. Dazu immer der Zug, den der Lernende früher an dieser Stelle gespielt hat (Fehlerkarte). Je Zug die Widerlegung als Folge | wie Abschnitt 15 |
 
 Umfang nach Schwierigkeit: Gibt es mehrere gleich gute Züge und keinen verlockenden falschen, genügen Lage, Zug und
 Gleich gut. Ist der Zug der einzige (zweitbester mindestens 150 cp schlechter), kommt die Folge dazu. Gibt es
