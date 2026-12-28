@@ -467,14 +467,14 @@ const LW=async(k,zuege,{warum=WJ,werte={}}={})=>{const a=datei('app.js'),code=a.
   Chess,Ln,{book:{},warum},LESSONS,performance,async fen=>{gefragt.push(fen);return werte[fen]?[werte[fen]]:[]},gainZ,x=>()=>x,async(m,back,o)=>zeige.push([m.san,'folge',back.fen,o?.vorab]));
  const r=await f(k);return {r,log,txt:log.map(x=>x[0]),pfeile,zeige,gefragt}};
 const karteW=(pruef)=>kat.nach.zug.find(k=>WJ.e[k.id]&&pruef(k,WJ.e[k.id]));
-test('TE.10: richtige Antwort zeigt warum statt t, die anderen Züge und den Plan-Satz, stumm',async()=>{
+test('TE.10: richtige Antwort zeigt warum statt t, die anderen Züge und den Plan-Satz; sie sprechen (BE.23)',async()=>{
  const k=karteW((k,e)=>e.nicht.length>=2&&e.plan.s&&!k.ziel[0].t.startsWith(e.warum)),e=WJ.e[k.id],E=Ln.erklaerung(k,LESSONS,WJ);assert.ok(k,'Karte mit Eintrag');
  assert.equal(E.w,e,'Eintrag hängt an der Erklärung');assert.equal(E.t,k.ziel[0].t,'t bleibt erhalten');assert.equal(Ln.erklaerung(k,LESSONS).w,null,'ohne Datei kein Eintrag');
  const {r,log,txt}=await LW(k,[k.soll]);assert.equal(r.ok,true);
  assert.ok(txt.includes(deZ(e.warum)),'warum in deutscher Notation');assert.ok(!txt.some(t=>t.includes(k.ziel[0].t)),'t tritt zurück');
  assert.ok(!txt.some(t=>t.startsWith(deZ(k.soll)+'. '+deZ(k.soll))),'kein doppelter Zug am Anfang');
  for(const n of e.nicht)assert.ok(txt.includes(deZ(n.s)),n.m);assert.ok(txt.includes(deZ(e.plan.s)));assert.ok(!txt.some(t=>t.startsWith('Als Nächstes')),'Plan-Satz ersetzt „Als Nächstes“');
- for(const s of [e.warum,e.plan.s,...e.nicht.map(n=>n.s)])assert.equal(log.find(x=>x[0]==deZ(s))[2],null,'stumm, bis vertont');
+ for(const s of [e.warum,e.plan.s,...e.nicht.map(n=>n.s)])assert.notEqual(log.find(x=>x[0]==deZ(s))[2],null,'BE.23: vertont, spricht');
  assert.ok(txt.indexOf(deZ(e.warum))<txt.indexOf(deZ(e.plan.s)))});
 test('TE.10: falscher Zug aus `nicht`: Satz und Folge aus dem Eintrag, keine Engine',async()=>{
  const frei=(k,s)=>!k.ok[s]&&!k.w[s]&&!(k.andere||[]).some(o=>o.soll==s);

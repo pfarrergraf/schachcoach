@@ -271,7 +271,7 @@ test('BE.5: feste Sätze aus Blickschule, Begleiter und Nachbesprechung haben ei
  for(const t of BE)assert.doesNotMatch(t,/\d|…\S/,'ohne Zug und Zahl: '+t);
  // feste Sätze, die lernen.js an begleitung und nachSchritte hängt, stehen in BE (sonst blieben sie stumm)
  const L=[...datei('lernen.js').matchAll(/\bt:'([^'$`{]+[.?!])'/g)].map(m=>m[1]);assert.ok(L.length>=3);for(const t of L)assert.ok(BE.includes(t),t);
- const a=datei('app.js');assert.match(a,/for\(const x of bg\)say\(x\.t,x\.cls,BE\.includes\(x\.t\)\?x\.t:null\)/);assert.match(a,/for\(const x of s\.saetze\)say\(x\.t,'',BE\.includes\(x\.t\)\?x\.t:null\)/);
+ const a=datei('app.js');assert.match(a,/for\(const x of bg\)say\(x\.t,x\.cls,x\.v\)/);assert.match(a,/v:BGV\.has\(x\.k\)\|\|BE\.includes\(x\.t\)\?x\.t:null/);assert.match(a,/for\(const x of s\.saetze\)say\(x\.t,'',BE\.includes\(x\.t\)\?x\.t:null\)/);
  assert.match(a,/say\(ok\?'Richtig\.':teil\?'Teilweise richtig\.':'Nicht ganz\.',ok\?'good':'trap'\)/)});
 
 test('BE.6: Antworten der Blickschule gehen ins Antwortprotokoll und zählen im Übungskanal von drohung und sicherheit',async()=>{
@@ -794,8 +794,9 @@ test('BE.17/BE.21: Regel gilt (Turm auf die siebte Reihe, Lucena), Zug richtig: 
 test('BE.17: Regel gilt nicht, ohne Taktik (König und Bauer gegen König, Opposition): drei Sätze bei der eigenen Idee, vor der Lösung nichts',async()=>{
  const fall=FRW.kpk3,m=Wl.zug(fall.fen,fall.zug),A=await Fr.anwendung(fall.fen,fall.zug,wie(fall));assert.equal(A.pruefung.gilt,false);assert.equal(A.vorrang,null);
  let r=u17(fall);assert.equal(await r.F.beurteilt(m,{fen:fall.fen},{knopf:'Weiter',rang:true}),'fehler');let t=r.txt();
- assert.ok(t.includes(de(A.text)),t.join(' | '));assert.ok(de(A.text).endsWith(' '+Fr.FEST.kpkOpposition),'Grund: der andere König hält den Bauern');assert.deepEqual(r.F.ueben(),A.verweis);
- assert.ok(t.indexOf(de(A.text))>0,'nach dem Urteil');assert.ok(ENDSPIELE.some(e=>e.id==A.verweis.id));
+ const i=t.indexOf(de(A.saetze[0]));assert.deepEqual(t.slice(i,i+3),A.saetze.map(de),t.join(' | '));assert.ok(de(A.saetze[2]).endsWith(' '+Fr.FEST.kpkOpposition),'Grund: der andere König hält den Bauern');assert.deepEqual(r.F.ueben(),A.verweis);
+ assert.deepEqual(r.log.filter(x=>x[0]!=RECHNEN).slice(i,i+3).map(x=>x[2]),[de(A.saetze[0]),de(A.saetze[1]),null],'BE.23: Sätze 1 und 2 sprechen, Satz 3 (mit Zügen) bleibt stumm');
+ assert.ok(i>0,'nach dem Urteil');assert.ok(ENDSPIELE.some(e=>e.id==A.verweis.id));
  for(const o of [{},{anders:true}]){r=u17(fall,{fr:FR_NIE});assert.equal(await r.F.beurteilt(m,{fen:fall.fen},o.anders?{anders:r.F.ANDERS}:{}),'fehler');t=r.txt();
   assert.ok(!t.some(x=>/^Dein Gedanke|Das gilt, wenn|^Der Gedanke war/.test(x)),'vor der Lösung (Fehlerkarte, Taktik): Satz drei nennt den besten Zug');
   assert.ok(!t.some(x=>x.includes(de(A.best.san))),t.join(' | '));assert.equal(r.F.ueben(),null)}});
@@ -894,3 +895,22 @@ test('BE.20: Einbau: Taktik und Fehlerkarte mit Speicher, Tipp, Folgeentscheidun
  const E={fen:RANG.fen,erwartet:{san:'Nxe3',uci:'d5e3'}};e.log(E,{t:'richtig'},4.24);e.log(E,{t:'verlockend'},2);e.log(E,{t:'gleich'},1);
  assert.deepEqual(LZ.log.map(x=>[x.k,x.y,x.id,x.o,x.s]),[['a','folge','fe:'+Wl.epd(RANG.fen)+':d5e3',1,4.2],['a','folge','fe:'+Wl.epd(RANG.fen)+':d5e3',0,2],['a','folge','fe:'+Wl.epd(RANG.fen)+':d5e3',1,1]]);
  assert.equal(n,3);assert.deepEqual(Ln.trefferquote(LZ,{typ:'folge'}).n,3);assert.deepEqual(Ln.minutenJeKompetenz(LZ),{},'keine Kompetenz: zählt nicht als Übungszeit einer Karte')});
+
+// ---------- BE.23 Sprechen, was Ton hat: warum.json (warum, nicht, plan), Gegnerplan und Pläne des Begleiters, Faustregel-Sätze 1 und 2
+test('BE.23: Sätze aus warum.json und Begleiter haben Ton und sprechen; Faustregel-Absatz in drei Sätzen',async()=>{
+ const {TEXTE}=await import('../tools/stimme.mjs'),{segments,hash}=await import('../voice.js'),{BE}=await import('../saetze.js');
+ const h=new Set(Object.values(TEXTE).flatMap(p=>Object.keys(p))),da=k=>h.has(hash(k)),j=f=>JSON.parse(datei(f));let n=0;
+ for(const e of Object.values(j('warum.json').e))for(const t of [e.warum,...(e.nicht||[]).map(x=>x.s),e.plan?.s])if(t){n++;assert.ok(segments(de(t),da),'warum.json ohne Ton: '+t)}
+ for(const e of Object.values(j('begleiter.json').e))for(const t of [e.gegnerplan,...(e.plaene||[]).map(p=>p.t)])if(t){n++;assert.ok(segments(t,da),'begleiter.json ohne Ton: '+t)}
+ assert.ok(n>=300,n+' Sätze');
+ const a=datei('app.js');assert.doesNotMatch(a,/say\(de\((W\.warum|n\.s|W\.plan\.s)\),'\w*',null\)/,'Zugkarte: warum.json-Sätze ohne null');assert.doesNotMatch(a,/say\(E\.ende,'stat',null\)/);
+ // begleite aus app.js mit dem echten Begleiter: Gegnerplan und Pläne mit Stimme, Sätze mit Zug oder Zahl stumm
+ const z=a.slice(a.indexOf('const BGK='),a.indexOf('\n',a.indexOf('const BGK='))),begleite=new Function('Ln','Bg','de','BE',z+'\nreturn begleite')(Ln,Bg,de,BE);
+ const s=['d4','Nf6','Bf4','c5'],x=begleite(GB,s,{stufe:0,gesagt:new Set}),e=Bg.eintrag(GB,s);
+ assert.ok(x.some(y=>y.t==e.gegnerplan&&y.v==e.gegnerplan),JSON.stringify(x));for(const p of e.plaene)assert.ok(x.some(y=>y.t==p.t&&y.v==p.t),p.t);
+ for(const y of x)if(/Im Repertoire folgt|droht|Meist kommt/.test(y.t))assert.equal(y.v,null,y.t);else if(y.v!=null)assert.ok(segments(y.v,da),y.v);
+ assert.match(datei('baum.js'),/say\(b\.t,b\.cls,b\.v\?\?null\)/);
+ // Faustregel: Sätze 1 und 2 stehen je Regel fest (ohne Zug und Zahl), Satz 3 nicht; app.js gibt sie einzeln aus
+ for(const r of Object.values(Fr.REGEL))for(const t of [(r.art=='rat'?Fr.FEST.gedanke:Fr.FEST.faustregel).replace('{regel}',r.regel),Fr.FEST.bedingung.replace('{gilt}',r.gilt).replace('{nicht}',r.nicht)]){
+  assert.doesNotMatch(t,/[{}]|…\S/,t);assert.equal(de(t),t)}
+ assert.match(a,/S\.forEach\(\(t,i\)=>say\(de\(t\),'',i<S\.length-1\?de\(t\):null\)\)/)});
