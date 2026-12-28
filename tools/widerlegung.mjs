@@ -17,7 +17,7 @@
 // Liest widerlegung-wert.json und ergänzt je Fall nur zwei Felder: bwerte (eigene Werte, gleiches Format wie werte) und
 // begruendung (Kurzfassung zum Vergleich). begruendung(fen, loesung, rechne, {frueher: falsch}): die Lösung ist der
 // richtige Zug, der falsche Zug aus WL.2 gilt als früher gespielt. rechne(fen,{alle}) wie oben; vor dem Zug alle Züge.
-// Die übrigen Felder bleiben unverändert.
+// Die übrigen Felder bleiben unverändert; schon vorhandene bwerte werden wiederverwendet, Stockfish rechnet nur, was fehlt.
 import fs from 'fs';import os from 'os';import path from 'path';import readline from 'readline';import {fileURLToPath} from 'url';
 import {Chess} from '../chess.js';import * as Wl from '../widerlegung.js';import {pool,info} from './engine.mjs';
 
@@ -50,9 +50,11 @@ async function begruenden(){
  const P=await pool(A.FAEDEN,{threads:1,hash:64});
  const analyse=async(fen,multi)=>{const L=await P.analyse(fen,{depth:A.TIEFE,multi});
   const flach=L.filter(l=>l.depth<A.TIEFE);if(flach.length)throw new Error('Tiefe '+flach[0].depth+' in '+fen);return L};
- await Promise.all(D.faelle.map(async c=>{const bwerte={};
-  // eine Stellung mit alle=true braucht jeden legalen Zug; liegt sie nur mit MULTI Zeilen vor, wird sie neu gerechnet
+ await Promise.all(D.faelle.map(async c=>{const bwerte={},alt=c.bwerte||{};
+  // eine Stellung mit alle=true braucht jeden legalen Zug; liegt sie nur mit MULTI Zeilen vor, wird sie neu gerechnet.
+  // Schon gerechnete Stellungen (alt) werden übernommen, gespeichert wird nur, was die Begründung braucht.
   const rechne=async(fen,{alle})=>{const k=Wl.epd(fen),n=new Chess(fen).moves().length;
+   if(!bwerte[k]&&alt[k]&&!(alle&&alt[k].length<n))bwerte[k]=alt[k];
    if(!bwerte[k]||alle&&bwerte[k].length<n)bwerte[k]=kurz(await analyse(fen,alle?n:A.MULTI));
    return bwerte[k].map(([cp,depth,...pv])=>({cp,depth,pv}))};
   const B=await Wl.begruendung(c.fen,c.loesung,rechne,{frueher:c.falsch});

@@ -112,16 +112,37 @@ Ordnung (3 Hinweise, schon auf `main`).
   drohung 5, schach 4, matt 2, ruhig 1.
 - `verhindert` vergleicht Von- und Zielfeld des Drohzugs (nicht die SAN): Fällt nur das Schachzeichen weg, ist nichts
   verhindert; aus Matt wird Nicht-Matt zählt. Nicht bei Schach.
-- Befund: Pflichtfall und alle 40 Aufgaben haben Stufe 3 (fast immer verliert ein Schlagzug oder Schach ≥ 150 cp);
-  die Oberfläche zeigt dann immer „Mehr“. Frage wl-q2, Regel bis zur Antwort wie im Plan.
+- Befund vor wl-q2: Pflichtfall und alle 40 Aufgaben hatten Stufe 3. Frage wl-q2, beantwortet 28.12.: enger fassen.
+
+### Antwort wl-q2: verlockend heißt auf den ersten Blick gewinnend
+
+- `naheliegend(fen, uci)`: (a) Schlagzug in eine hängende Figur (`haengt`, wie bei der Lage), (b) Schach mit Schlag oder
+  mit Angriff der ziehenden Figur auf eine zweite Figur (kein Bauer), die mehr wert oder ungedeckt ist, (c) `flach`:
+  zwei Halbzüge Material, Gewinn > 0 und höchstens zwei Züge gewinnen mehr (`K.FLACH_PLATZ` = 3; ohne „Gewinn > 0“
+  wären in ruhigen Stellungen alle stillen Züge gleichauf unter den besten drei). Der früher gespielte Zug steht weiter
+  immer da (ohne ersten Blick, wenn er ≥ 150 cp verliert). Reihenfolge wie wl-q1.
+- Verteilung auf die Stufen: **Pflichtfall 15.1** Stufe 1 (Rxc6 in gedeckten Springer, a4+ beliebig, Bd3+ greift
+  gedeckten gleichwertigen Läufer an), mit früherem Zug Rf6 Stufe 3; **uiyAL** (einziger Zug) Stufe 2; **d72l2** Stufe 3
+  (nur noch Qxg2+, Qxc3 bxc3 fällt weg); **w3UTG** (neuer Fall mit zwei verlockenden Schlagzügen Rxb7, Nxg4) Stufe 3.
+  **40 Aufgaben** mit dem falschen Zug als früher gespieltem: 40 × Stufe 3 (er steht immer da); ohne früheren Zug:
+  Stufe 1: 0, Stufe 2: 15, Stufe 3: 25 (Aufgaben haben immer einen einzigen Zug, Stufe 1 gibt es dort nicht).
+- Daten: `tools/widerlegung.mjs --begruendung` nutzt vorhandene `bwerte` weiter und rechnet nur Fehlendes (20 neue
+  Stellungen, 158 nicht mehr gebrauchte entfallen, keine geänderte); übrige Felder unverändert.
+- Tests: Fixture `RICHTIG.verlockend` heißt jetzt `d72l2`, neu `RICHTIG.zwei` (w3UTG); Regeltests mit gebauter
+  Stellung (zwei hängende Springer, Gabelschach Qh3+, beliebiges Schach Qd4+, Umwandlung für (c)); Datentest mit eigenem
+  Prädikat `blick` in beide Richtungen (nichts zu viel, nichts fehlt; Gegenprobe: jedes Schach zählen fällt auf);
+  Doku-Test zählt die Stufen mit und ohne früheren Zug nach.
 - Neue feste Sätze (`rettet` … `waere`) sind nicht in `saetze.js` und nicht vertont (BE.10 und Stimme).
 
 ## Nächster Schritt
 
-WL.5 (PLAN.md 15.2): Urteil in drei Stufen, Absicht des Zugs aus festen Mustern, Vergleich zweier Wege mit festen
-Merkmalen. Fall: `1r4k1/5pp1/3p1q1p/8/1p6/1P2P3/P4PPP/3R2K1 w` mit weißer Dame auf c4 und auf g4 (beide Fassungen);
-Dd4 hält +1,7, mit Damen +4 bis +5. Erst PLAN.md 15.2 lesen, dann wie WL.4 im selben Modul, Werte mit nativem
-Stockfish einfrieren.
+WL.5 (PLAN.md 15.2): Urteil in drei Stufen („Genau“ ≤ 5 Punkte Gewinnaussicht hinter dem besten, „Geht, aber es gab
+mehr“: hält mindestens die Hälfte des Vorteils und verliert nichts, „Fehler“), Absicht des Zugs aus festen Mustern
+(bietet Abtausch an, gewinnt einen Bauern, pariert die Drohung, entwickelt, sichert den König; Faustregel „mit Mehrbauer
+tauschen“), Vergleich zweier Wege mit festen Merkmalen (Material, schwache Bauern, aktiver Turm, Grundreihe, Art des
+Endspiels). Fall: `1r4k1/5pp1/3p1q1p/8/1p6/1P2P3/P4PPP/3R2K1 w` mit weißer Dame auf c4 und auf g4 (beide Fassungen);
+Dd4 hält +1,7, mit Damen +4 bis +5. Im selben Modul `widerlegung.js`, Werte mit nativem Stockfish (Tiefe 18, höchstens
+16 Fäden) in `tests/widerlegung-faelle.mjs` einfrieren, `docs/widerlegung.md` nachziehen (Doku-Test).
 
 ## Für den Einbau (BE.9, BE.10)
 
