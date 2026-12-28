@@ -4,9 +4,13 @@
   "done": false,
   "waits_on": [],
   "wiring": [
-    {"datei": "widerlegung.js", "was": "folge(): Die Endregel stoppt beim ersten Materialgewinn ohne Rückschlag, auch wenn innerhalb FOLGE_MAX ein größerer folgt. Pflichtfall 2k4r/1qp2p1p/1p6/8/Q7/1P6/2P4P/2KR4 b, …Td8: Ende nach Dxf5+ mit „gewinnt einen Bauern“, der Turm (Kb8 Txd8+) fehlt. Vorschlag: nach einem Gewinn weiterrechnen, solange der Angreifer mit Schach oder Schlagzug mehr gewinnt. Etwa 3–5 Zeilen. Zuständig: WL. FR umgeht es mit verlustLinie() in faustregeln.js (vorrang.verlust).", "zeilen": 5}
+    "widerlegung.js, folge(): Endregel stoppt beim ersten Materialgewinn ohne Rückschlag, auch wenn innerhalb FOLGE_MAX ein größerer folgt (Pflichtfall …Td8: Ende nach Dxf5+ mit Bauer, Turm via Kb8 Txd8+ fehlt). Vorschlag: nach einem Gewinn weiterrechnen, solange der Angreifer mit Schach oder Schlagzug mehr gewinnt; etwa 3–5 Zeilen; zuständig WL. FR umgeht es mit verlustLinie() in faustregeln.js (vorrang.verlust)."
   ],
   "questions": [],
   "next": "FR.2: In tools/faustregeln.mjs je Regel vier Beispielstellungen (zwei gilt, zwei gilt nicht, je {fen, zug, gilt}) neben ANW_FAELLE eintragen, Modus --pflicht zu --anwendung verallgemeinern (rechnet alle Fälle, schreibt anwendung.<fall> in faustregeln-wert.json; Pflichtfall bleibt). Vorher jede Stellung einmal mit nativem Stockfish (STOCKFISH=$HOME/.local/bin/stockfish, 16 Fäden) prüfen. Test in tests/faustregeln.test.mjs: anwendung() mit anwendungRechne ergibt für jede der 48 Stellungen die Regel (regel.id), pruefung.gilt wie eingetragen, drei Sätze ohne Platzhalter. Dieser Test schließt auch die Abnahme von FR.1. Danach FR.4 (docs/faustregeln.md, Test hält KATALOG, K und FEST mit dem Dokument gleich).",
-  "round": {"turns": 45, "minutes": 60, "account": "c3"}
+  "round": {
+    "turns": 45,
+    "minutes": 60,
+    "account": "c3"
+  }
 }
