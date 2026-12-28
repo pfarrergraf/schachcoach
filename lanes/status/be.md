@@ -344,10 +344,12 @@ darauf angepasst; `app.js` blieb unverändert.
 - **Neu zu vertonen** (Nachlauf des Integrators): „lässt die Chance aus.“ (nach dem Zug), „Der Zug verliert nichts sofort, aber
   die Stellung bot mehr.“, „Gesucht ist hier aber ein anderer Zug.“, „Stockfish sieht hier einen anderen Zug vorn; die Lektion
   folgt ihrem Plan.“, „Zieh deine Idee aufs Brett.“ (alle über `alle()`; „Dein Weg:“, „Der beste Weg:“ hat stimme.mjs schon).
+- Bewusst stumm bleiben die Literale außerhalb der Karten, die nicht in `alle()` stehen: „Ich sehe die Partie durch …“,
+  „Auswertung läuft.“, „Bereit?“ und „Finde den Zug.“ (Musterblitz läuft unter der Uhr). Die Folge staut die Stimme nicht:
+  jeder Knopf (`acts`) ruft `hush()`.
 
 ## Nächster Schritt
 
-BE.18 erledigt. Offen: BE.17 (wartet auf `docs/faustregeln.md` aus FR.4), BE.20 (WL.8 liegt auf main, braucht noch
-`faustregeln.js` vollständig; WL.8 liefert den Verweis notfalls als Kennung – prüfen, ob BE.20 ohne FR.4 gehen kann).
+BE.18 erledigt (bd748b9). Jetzt BE.20 (WL.8 und `faustregeln.js` liegen auf main). BE.17 wartet auf `docs/faustregeln.md` (FR.4).
 Hinweis an den Integrator: `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle, `partieZeig`) rechnet die ganze Folge vorab
 und zeigt bei Ergebnis „nichts“ weiter stille Züge.
