@@ -50,4 +50,7 @@ if(!process.env.LF)try{
   for(const error of inspectPairs(data,values,{exam})){bad++;console.log('FEHLER',file,error)}
  }
 }catch(error){bad++;console.log('FEHLER Kontrastbelege',error.message)}
+// Fassung in den Einstellungen (FASSUNG in app.js) = Cache-Name C in sw.js, sonst zeigt die App eine falsche Fassung
+if(!process.env.LF){const a=fs.readFileSync('app.js','utf8').match(/const FASSUNG='([^']+)'/)?.[1],c=fs.readFileSync('sw.js','utf8').match(/const C='([^']+)'/)?.[1];
+ if(!a||a!=c){bad++;console.log('FEHLER Fassung: app.js',a,'sw.js',c,'(FASSUNG in app.js wie C in sw.js setzen)')}}
 console.log(bad?bad+' Fehler':'alles in Ordnung',warn?'('+warn+' Hinweise)':'',ids.size,'Lektionen');process.exit(bad?1:0)

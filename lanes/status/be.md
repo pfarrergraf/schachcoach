@@ -535,14 +535,28 @@ darauf angepasst; `app.js` blieb unverändert.
 - Keine Vertonung nötig: die neuen Texte sind Anzeige (Statuszeile, Meldungen, Knöpfe).
 - Gate: 659/659, check.mjs in Ordnung.
 
+## BE.30 Fassung sichtbar
+
+- `app.js`: `const FASSUNG='sc-49'` steht direkt vor `setSheet()`; Einstellungen haben unten einen Abschnitt „App“ mit
+  „Fassung: 49“ und (nur mit Service Worker im sicheren Kontext) dem Knopf „Nach neuer Fassung suchen“. Der Knopf ruft
+  `neueFassung()`: `registration.update()`, danach „Neue Fassung wird geladen …“ (wenn ein Worker installiert oder wartet)
+  oder „Du hast die neueste Fassung.“; offline „Gerade keine Verbindung. Versuch es später noch einmal.“. Meldung in
+  `role=status`, Knopf gesperrt, solange gesucht wird. Das Neuladen bleibt das bisherige (`controllerchange`, erst ohne
+  laufende Übung).
+- Eine Stelle: Die Kennung ist der Cache-Name `C` in `sw.js` (der wird ohnehin hochgezählt). `sw.js` wird als klassischer
+  Worker ohne Import geladen und im BE.24-Test über `const C=` ausgewertet; ein gemeinsamer Import hätte den Update-Weg
+  verändert. Deshalb steht die Kennung zusätzlich in `app.js`, und `tools/check.mjs` meldet einen **Fehler**, wenn
+  `FASSUNG` und `C` abweichen (Kommentar in `sw.js` sagt, dass beide mitzuziehen sind).
+- Test „BE.30“ in `tests/be.test.mjs`: gleiche Kennung, Prüfung in `check.mjs`, `neueFassung()` mit erfundenen
+  Registrierungen (aktuell, neu, offline, keine), ohne Service Worker nur die Fassung, Neuladen wie bisher.
+- Browser (headless Chromium, 390×844, Port 8972, Testserver liefert `sw.js` auf Wunsch mit `sc-50`): „Fassung: 49“,
+  Knopf → „Du hast die neueste Fassung.“; mit geänderter `sw.js` → „Neue Fassung wird geladen …“, Cache `sc-50`, Seite lädt
+  einmal neu; keine Konsolenfehler.
+- Keine Vertonung nötig (nur Anzeige).
+
 ## Nächster Schritt
 
-Merge-Notiz zu f65203a erledigt: Der Runner führt `profil.js` noch als geschützt. Der profil.js-Teil von BE.29 (IndexedDB,
-Statuszeile `kopf()`, `laden()`, Leseanzeige in `binden()`, samt Test und Text in `tools/meine.py`) liegt jetzt als
-`handoff/lanes/be-profil.patch` bei; der Integrator wendet ihn mit `git apply` an. `app.js` ruft `Pr.kopf?.()` und
-`Pr.laden?.()` optional auf und läuft mit altem und neuem `profil.js`; der sichtbare Speicherfehler in `save()` ist drin.
-Bis der Patch auf main liegt, zeigt Fortschritt die alte Übernahme (unten, „Profil übernehmen (Datei)“).
-Weiter in der Reihenfolge des Integrators: BE.30, dann BE.28 (braucht `profil.js` frei; vorher Antwort auf be-q1 prüfen),
-dann BE.27.
-Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (jetzt nur noch `partieZeig` und Zugkarte ohne Urteil,
-Engine aus) rechnet die ganze Folge vorab und zeigt bei Ergebnis „nichts“ weiter stille Züge.
+BE.30 fertig und bereit. Weiter: BE.28 (Profil vom PC über `profil.bin`/`profil.ver`, `#profil=<Schlüssel>`) zusammen mit
+der Entscheidung zu be-q1 aus der Antwortdatei (28.12. 23:47): Profil-Fehlstellungen getrennt von `S.mist` halten,
+Übungsstand je Profil-Stellung in eigener kleiner Tabelle (Schlüssel EPD), alte kopierte Profil-Einträge in `S.mist` beim
+Umzug nur bei sicherer Herkunft entfernen. Danach BE.27.
