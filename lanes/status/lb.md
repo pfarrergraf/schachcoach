@@ -1,10 +1,10 @@
 # Spur LB – Status
 
-Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `lb` · bereit: `dffb2d6`
+Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `lb` · bereit: siehe Beiblatt
 
 ## Fortschritt
 
-LB.1 und LB.3 fertig, LB.2 gebaut, Abnahme offen (Deckung unter 90 %, wartet auf den Baum). 2 von 5 abgehakt.
+LB.1, LB.3 und LB.4 fertig, LB.2 gebaut, Abnahme offen (Deckung unter 90 %, wartet auf den Baum). 3 von 5 abgehakt.
 
 ## LB.1: `begleiter.js`
 
@@ -109,6 +109,50 @@ Die volle Liste gibt `node tools/begleiter.mjs --ohne-engine` aus.
   4.Sf3 Sc6 5.c3 Ld7: „gibt die Dame d8 frei“ (sie sieht c8 und b8 neu, verliert d7 und d6). Für GL.3 prüfen, ob der Satz dazu
   für 1400 so stimmt.
 
+## LB.4: Lücke …Db6 (fertig)
+
+Test `tests/begleiter-daten.test.mjs`, „Lücke …Db6 (LB.4)“: `lu` im Eintrag genau dann, wenn der Baum die Stellung als Lücke
+markiert; jede Lücke hat …Db6 als Vorgänger, einen Wert mit Tiefe ≥ `TIEFE_LUECKE` (20) und einen eigenen Zug höchstens
+`MAX_VERLUST` (25 cp) hinter dem besten; mindestens neun Lücken. Die Werte stehen schon in `begleiter-wert.json`, das Gate
+rechnet nichts. Neun Lücken, alle Tiefe 20, eine mit Bestätigung Tiefe 22:
+
+| Stellung (Weiß am Zug) | Eintrag | bester Zug (cp) | Verlust |
+|---|---|---|---|
+| 1.d4 d5 2.Lf4 c5 3.e3 Db6 | Sc3 | Sc3 (72) | 0 |
+| 1.d4 e6 2.Lf4 c5 3.e3 Db6 | Sf3 | Sc3 (4) | 5 |
+| 1.d4 Sf6 2.Lf4 c5 3.e3 Db6 | Sf3 | Sa3 (5) | 5 |
+| 1.d4 d5 2.Lf4 e6 3.e3 c5 4.Sf3 Db6 | Sbd2 | c4 (14) | 7 |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 Db6 | Db3 | Dc2 (9) | 8 |
+| 1.d4 d5 2.Lf4 e6 3.e3 c5 4.Sf3 Sc6 5.c3 Db6 | Db3 | Dc2 (16) | 5 |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 Sc6 5.Sf3 Db6 | **Dc2** (Baum: Db3) | Dc2 (1, Tiefe 22) | 0 |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Db6 | Db3 | Db3 (11) | 0 |
+| 1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Sc6 6.Sbd2 Db6 | Db3 | Tb1 (26) | 15 |
+
+Abgleich mit den Lektionen aus PLAN.md 13.3 (`london-b2`, `london-c3-db6`, `london-sf6-db6`, `london-c5`), dazu
+`london-modern`, `london-queen-trap` und `london-trap`, die genau eine Lücke treffen. Nur drei Lücken stehen wörtlich in
+einer Lektion; die übrigen sind nach Bauernbild verglichen (mit c3 / ohne c3):
+
+- **Plan-Satz „Mit dxc5 …“ widerspricht dem Wert (Widerspruch in den eigenen Notizen).** Die Gruppe `db6-frueh` (…Db6 ohne
+  c3) übernimmt aus `london-b2` „Mit dxc5 schlägst du den Bauern, der die Dame stützt, und gewinnst Tempo gegen sie.“ Das
+  steht in allen vier Lücken ohne c3, dxc5 verliert dort aber 72 cp (1.d4 d5 2.Lf4 c5 3.e3 Db6), 73 cp (1.d4 Sf6 …
+  3.e3 Db6), 21 cp (1.d4 e6 …) und 11 cp (…4.Sf3 Db6). `london-b2` lehrt dxc5 erst nach Sc6, Sf3, Sf6 und Sbd2; diese
+  Stellung ist nicht im Baum. In den beiden frühen Lücken nach …d5 bzw. …Sf6 ist der Satz falsch. Behebung: nächste Scheibe.
+- **`london-c3-db6`** (Db3 als Hauptzug, „Dc2 genauso gut“): Nach 4.c3 Sc6 5.Sf3 Db6 (die Lektion spielt ohne Sf3) ist
+  Db3 bei Tiefe 22 30 cp hinter Dc2, weil …c4 die Dame mit Tempo weiter jagt (Db3 c4 Dc2: −29 bei Tiefe 18). Der Eintrag nimmt Dc2. Der
+  Plan-Satz der Gruppe `db6-c3` sagt dort aber weiter „von b3 oder c2“: ebenfalls nächste Scheibe. In 4.c3 Db6 und
+  5.c3 Db6 (mit …e6, Sc6) ist Dc2 5–8 cp besser als der Baumzug Db3; innerhalb der Grenze, kein Widerspruch.
+- **`london-queen-trap`** spielt in genau dieser Stellung (5.Sf3 Db6) Db3 als Hauptzug, Dc2 nur unter `ok`, außerdem
+  Sbd2 unter `ok` (Tiefe 20: 36 cp hinter Dc2). Widerspruch Lektion gegen Wert; `lessons/` ändert LB nicht.
+- **`london-sf6-db6`** (1.d4 Sf6 2.Lf4 c5 3.e3 Db6): Lektion Sc3 (ok Sa3), Eintrag Baumzug Sf3. Sa3 5, Sc3 0, Sf3 0:
+  Abweichung, kein Fehler. Der Plan-Satz aus `london-modern` („Du musst b2 nicht passiv decken …“) passt zu beiden.
+- **`london-modern`** (1.d4 d5 2.Lf4 c5 3.e3 Db6 4.Sc3): gleich dem Eintrag. **`london-trap`** (…5.c3 Db6 6.Db3, ok Dc2):
+  gleich dem Eintrag.
+- **Tb1 nach 6.Sbd2 Db6** (mit c3) ist bester Zug, 15 cp vor Db3. Das widerspricht nicht `london-b2` („nicht mit b3 oder
+  Tb1 verkriechen“), denn diese Regel gilt ohne c3, wo d4 nach Tb1 fällt.
+- **`london-c5`** enthält kein …Db6, auch nicht in den Nebenlinien: kein Vergleich möglich.
+- Späte …Db6 (1.d4 d5 2.Lf4 Sf6 3.e3 e6 4.Sf3 c5 5.c3 Sc6 6.Sbd2 Sh5 7.Lg3 Sxg3 8.hxg3 Db6) ist im Baum keine Lücke und
+  hat deshalb nur Tiefe 18.
+
 ## Befunde
 
 - Baumzüge über 25 cp, mit Tiefe 22 bestätigt; der Eintrag nimmt den besseren Zug:
@@ -125,7 +169,7 @@ Die volle Liste gibt `node tools/begleiter.mjs --ohne-engine` aus.
 
 ## Prüfung
 
-`node --test tests/*.test.mjs`: 391 bestanden, 0 fehlgeschlagen. `node tools/check.mjs`: alles in Ordnung (3 Hinweise, nicht aus LB).
+`node --test tests/*.test.mjs`: 394 bestanden, 0 fehlgeschlagen. `node tools/check.mjs`: alles in Ordnung (3 Hinweise, nicht aus LB).
 
 ## Datenvertrag für LB.2 und LB.3
 
@@ -140,8 +184,11 @@ Die volle Liste gibt `node tools/begleiter.mjs --ohne-engine` aus.
 
 ## Nächster Schritt
 
-LB.4 (nicht blockiert): Die neun Einträge mit `lu` (Lücke …Db6) stehen in `begleiter-wert.json` schon mit Tiefe 20 (einer mit 22).
-Im Test (`tests/begleiter*.mjs`) festhalten: jeder `lu`-Eintrag hat Wert mit `t` ≥ 20 und höchstens 25 cp Verlust. Dann den eigenen
-Zug je Lücke mit den vier Lektionen zu …Db6 vergleichen (`london-c3-db6`, `london-b2`, `london-modern`, `london-queen-trap` in
-`lessons/`), Widersprüche hier unter Befunde (z. B. Db3 gegen Dc2), danach LB.4 abhaken.
-LB.2 abhaken, sobald der Baum in der Region erweitert ist und die Deckung 90 % erreicht (Werkzeug neu laufen lassen).
+Notizen nach LB.4 berichtigen (`tools/begleiter-notizen.json`, dann `node tools/begleiter.mjs --ohne-engine`):
+1. Gruppe `db6-frueh` teilen: mit `N@f3` (…Db6 nach Sf3) beide Sätze behalten; ohne Sf3 nur den Satz aus `london-modern`,
+   den dxc5-Satz streichen (dxc5 verliert dort bis 73 cp).
+2. Für 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 Sc6 5.Sf3 Db6 eine eigene Gruppe vor `db6-c3` (etwa `q@b6, P@c3, n@c6, !p@e6, N@f3`,
+   vorher prüfen, welche Einträge sie trifft), Satz nur mit Dc2, weil …c4 die Dame auf b3 mit Tempo vertreibt.
+3. Test dazu in `tests/begleiter-daten.test.mjs`: nennt ein Plan-Satz eines Eintrags einen eigenen Zug in Langschreibweise
+   (z. B. `dxc5`), liegt dieser im Wert höchstens `MAX_VERLUST` hinter dem besten.
+Danach LB.5 (`docs/begleiter.md`). LB.2 abhaken, sobald der Baum in der Region erweitert ist und die Deckung 90 % erreicht.

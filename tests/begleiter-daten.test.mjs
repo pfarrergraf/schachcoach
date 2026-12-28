@@ -65,3 +65,10 @@ test('Notizen: jede Gruppe wird gebraucht, je ein Satz, Lektionen existieren',()
  for(const g of NOT.gruppen){assert.ok(texte.has(g.gegnerplan),'Gruppe ungenutzt: '+g.id);
   for(const t of [g.gegnerplan,...g.plaene.map(p=>p.t)])assert.equal(t.replace(/\.\.\./g,'').split(/[.!?](\s|$)/).filter(s=>s&&s.trim()).length,1,'mehr als ein Satz: '+t);
   for(const p of g.plaene)if(p.l)assert.ok(lek.includes(`id:"${p.l}"`),'Lektion fehlt: '+p.l)}});
+
+test('Lücke …Db6 (LB.4): jeder lu-Eintrag mit Tiefe 20 geprüft, eigener Zug höchstens 25 cp schlechter',()=>{
+ let n=0;for(const [k,r] of Object.entries(D.e)){assert.equal(!!r.lu,!!BW.K[r.id].lu,'lu wie im Baum: '+k);if(!r.lu)continue;n++;
+  assert.ok(r.k.Qb6,'Lücke ohne …Db6 davor: '+k);const w=W[k].b||W[k],pf=P.get(r.id).pfad.join(' ');
+  assert.ok(w.t>=K.TIEFE_LUECKE,'zu flach: '+pf);const bz=new Chess(P.get(r.id).fen).move(BW.K[r.id].e.m).san;
+  const cz=(w.l.find(x=>x[0]==r.zug)||(r.zug==bz?w.z:null))?.[1];assert.ok(cz!=null&&w.l[0][1]-cz<=K.MAX_VERLUST,'Zug zu schwach: '+pf+' '+r.zug)}
+ assert.ok(n>=9,'zu wenige Lücken: '+n)});
