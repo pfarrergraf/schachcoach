@@ -21,19 +21,34 @@
   Stufen (`S.bs` bleibt unberührt), geht aber mit ids `bs:bf:<partie>:<zug>:<kompetenz>` ins Protokoll. Neuer Schlüssel
   `S.bf` (gesehene Fehlerstellungen, höchstens 400), lazy, alter Stand und Export laden unverändert.
   Fehler aus dem PC-Profil sind nicht dabei (anderes Format, ohne `art`). Im Browser nicht geprüft.
+- **BE.3 erledigt**: Begleiter (`begleiter.js`, `begleiter.json`, beide auf `main`) in der Partie gegen den Coach (`game()`)
+  und im Sparring (`Bm.baumSparring`). Stufe aus `S.help` (0 Begleiten, 1 Anstoßen, 2 Still). Was gesagt wird, rechnet
+  `Ln.begleitung(eintrag, {stufe, modus, darf, de, zug, gesagt})` (rein, ohne Import von `begleiter.js`); ohne Eintrag `null`,
+  der Coach schweigt. Begleiten: üblicher Zug (nur wenn der Gegner abwich), `erkennen` als Sätze (`Ln.bgBaustein`), Drohung,
+  Gegnerplan, Repertoirezug (bei `x:1`: „Das steht nicht in deinem Repertoire. Gut ist hier …“), Pläne; Gegnerplan und Pläne
+  einmal je Partie. Anstoßen: nur `erkennen` und „Was ist dein Zug?“. Partie: nur Weiß ab Grundstellung (`!fen`), einmal je
+  Stellung (auch nach „Zurück“), der 8-s-Eröffnungstipp entfällt dann. Sparring: über `ctx.begleite(farbe, sans)` aus `ctxB`,
+  ohne Zug und Pläne (das Sparring fragt selbst danach). Laden in `baumHol('weiss')` und `game()` über
+  `need('begleiter','begleiter.json',null)`. `sw.js`: `sc-45`, `begleiter.js` und `begleiter.json` (nicht `begleiter-wert.json`).
+  Test: alle Gegnerzüge der Region (auch Kanten ohne Ziel) gegen die Rohdaten, Bausteinsätze auf dem Brett, Sparring mit
+  Attrappe. Im Browser nicht geprüft.
 - Speicher: `S.bs` (nur erste Versuche je Aufgabe und Stufe, höchstens 270 Einträge), `S.bz` (gesehene Folgen). Alter
   Stand und alter Export laden unverändert (Import prüft nur Typen vorhandener Schlüssel; Test in `tests/be.test.mjs`).
 - Protokoll: Antworten aus `kompetenzAntworten()` gehen schon mit `kp` und `y:'blick'` ins Protokoll (Grundlage für BE.6;
   der dort verlangte Test zum Übungskanal steht noch aus).
 - `sw.js`: `sc-44`, dazu `blickschule.js`, `blickschule.json`, `blickschule-wert.json` (alle auf `main`).
 - `tests/te.test.mjs`: Prüfung der Cache-Version von „genau sc-43“ auf „mindestens sc-43“ gelockert.
-- Gate: `node --test tests/*.test.mjs` 479/479 grün, `node tools/check.mjs` grün (3 bekannte Hinweise an Gambits).
+- Gate: `node --test tests/*.test.mjs` 495/495 grün, `node tools/check.mjs` grün (3 bekannte Hinweise an Gambits).
 
 ## Für den Integrator (Browser)
 
 - Ablauf aller drei Formen ohne Konsolenfehler ist **nicht** im Browser geprüft (kein Browserplatz in dieser Runde).
   Bitte prüfen: Taktik › Blickschule › Zuschauen, Geführt (Schritt 1 Felder antippen, Schritt 2 Zug des Gegners ziehen),
   Frei mit Uhr; „Heute“ mit laufender Kur für drohung oder sicherheit.
+- BE.3 im Browser prüfen: Partie mit Weiß (Stufe Begleiten und Anstoßen) mit 1.d4 Sf6 2.Lf4 c5 und Sparring Weiß. Möglicher
+  Widerspruch: Der Begleiter nennt den Zug aus dem Baum (bei `x:1` oder ersetztem Baumzug aus Stockfish), die
+  Eröffnungsreaktion in `game()` vergleicht mit dem Lektionszug `lx.x.m`. Weichen beide ab, hört man nach dem Zug des
+  Begleiters „Abweichung“ (wegen der 25-cp-Grenze meist die milde Form).
 - Bekannte Lücke: Schritt 1 (Felder antippen) geht nur mit Zeiger, nicht mit der Tastatur (das Brett aus `board.js`
   meldet ohne Zugrecht „nicht am Zug“).
 
@@ -51,10 +66,9 @@ Internet.“, „Tippe deine Figuren an, die er jetzt angreift, und seine, die u
 auf „Nichts droht“.“, „Zieh deinen stärksten Schach- oder Schlagzug oder deine Drohung. Sonst tippe auf „Nichts
 davon“.“, „Zieh deinen Zug.“, „Jetzt seine stärkste Antwort. Schadet dir keine, tippe auf „Keine“.“, „Diesen Zug kann ich nicht prüfen. Nimm
 einen anderen.“, „Richtig.“, „Teilweise richtig.“, „Nicht ganz.“, „Dein Zug.“; dazu alle `BAUSTEINE` aus
-`blickschule.js` (Fragen f1 bis f4 und die Sätze der Folgen); aus BE.2: „Ich rechne die Stellung durch …“, „Gerade passt keiner deiner Fehler „Drohung übersehen“ zu den vier Fragen.“, „Aus deiner Partie vom …“ (mit Datum), „In der Partie hast du … gespielt.“ (mit Zug).
+`blickschule.js` (Fragen f1 bis f4 und die Sätze der Folgen); aus BE.2: „Ich rechne die Stellung durch …“, „Gerade passt keiner deiner Fehler „Drohung übersehen“ zu den vier Fragen.“, „Aus deiner Partie vom …“ (mit Datum), „In der Partie hast du … gespielt.“ (mit Zug); aus BE.3 (stumm, `null`): „Was ist dein Zug?“, „Meist kommt hier … (… %).“, „Ohne Gegenwehr droht …. Das kostet etwa … Bauern.“, „Das steht nicht in deinem Repertoire. Gut ist hier ….“, „Diese Linie kennst du noch nicht. Im Repertoire folgt ….“, „Im Repertoire folgt ….“, die Bausteinsätze aus `Ln.bgBaustein` („Der … greift deinen … an.“, „… gibt Schach.“, „Die …-Linie ist jetzt offen.“, „Schwarz hat jetzt die halboffene …-Linie.“, „… sieht jetzt weiter.“, „Das bereitet … vor.“) sowie Gegnerplan und Pläne aus `begleiter.json` (feste Sätze, Liste in `docs/begleiter.md`).
 
 ## Nächster Schritt
 
-BE.3: Begleiter im Sparring und in der Partie gegen den Coach mit den Stufen Begleiten, Anstoßen, Still. Vorher
-`docs/begleiter.md` (Liste der Aufrufe für den Einbau) lesen; ohne Eintrag schweigt er. Test: nach jedem Gegnerzug mit
-Eintrag der richtige Eintrag, Einträge außerhalb des Baums tragen `x:1`.
+BE.4: Nachbesprechung eigener Londoner Partien mit `Bg.nachbesprechung(G, sans)`: Abzweig, gespielter Zug, Zug des
+Repertoires, „Du spielst hier meist …“ (auf dem Gerät aus den eigenen Partien, `Pa.alle`). `begl()` in `app.js` lädt G.

@@ -148,7 +148,7 @@ export const musterAlle=B=>B.muster.map(m=>musterKarte(B,m));
 export function musterZufall(B,{rng=Math.random,n=null,ausser=[]}={}){const a=B.muster.filter(m=>!ausser.includes(m.id));for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return(n?a.slice(0,n):a).map(m=>musterKarte(B,m))}
 export const musterPruefe=(k,san)=>!k.eigenerZug||norm(san)==norm(k.sollZug);
 
-// ---------- 6. Oberfläche. ctx = {B (Brett), say, ask, acts, input, choose, pause, alive, bar, line, de, talk (Element #talk), stand, kat, save, hint?}
+// ---------- 6. Oberfläche. ctx = {B (Brett), say, ask, acts, input, choose, pause, alive, bar, line, de, talk (Element #talk), stand, kat, save, hint?, begleite?(farbe, sans) -> [{t, cls}]}
 const IC={plan:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
  falle:'<path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17v.5"/>',
  uebergang:'<path d="M4 7h12l-3-3M20 17H8l3 3"/>',umstellung:'<path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/>',
@@ -227,7 +227,9 @@ export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts
  for(let guard=0;guard<80;guard++){const x=s.schritt();
   if(x.art=='aus')break;
   if(x.art=='ende'){say(x.text,'',null);await pause(500);break}
-  if(x.art=='coach'){await pause(520);alive();Br.set(x.nach,{side,last:s.last});bar?.(Math.min(1,s.ply/20));if(x.hinweise.length)await zeigeHinweise(x.hinweise);continue}
+  if(x.art=='coach'){await pause(520);alive();Br.set(x.nach,{side,last:s.last});bar?.(Math.min(1,s.ply/20));
+   for(const b of ctx.begleite?.(B.farbe,s.hist.map(h=>h.san))||[])say(b.t,b.cls,null);// Begleiter (BE.3): nach dem Gegnerzug, ohne Eintrag still
+   if(x.hinweise.length)await zeigeHinweise(x.hinweise);continue}
   if(x.art=='du'){bar?.(Math.min(1,s.ply/20));ask(x.zweig?`Dein Zug (${x.zweig})?`:`Dein Zug im Repertoire? (Zug ${x.n})`,'',null);
    acts([['Tipp',()=>{ctx.hint?.(x.lan.slice(0,2))}]]);
    const {m}=await input(side);alive();Br.can=null;const r=s.antworte(m.san);acts([]);

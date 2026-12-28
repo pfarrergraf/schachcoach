@@ -314,3 +314,23 @@ export function fehlerFuehrung(a,wert){if(!a||!wert)return null;let A,F;try{A=Bs
 // nicht gesehene. gesehen: fen, zuletzt gesehen hinten.
 export function fehlerWahl(fehler,gesehen){const l=fehler.filter(x=>x.art=='drohung');
  return l.find(x=>!gesehen.includes(x.fen))||l.slice().sort((a,b)=>gesehen.indexOf(a.fen)-gesehen.indexOf(b.fen))[0]||null}
+// BE.3 Begleiter (begleiter.js, PLAN.md 13.3): was der Coach nach einem Gegnerzug sagt. e = Bg.eintrag(), stufe = S.help
+// (0 Begleiten, 1 Anstoßen, 2 Still), darf = Bg.darf (nur gegen den Coach). zug:false im Sparring, das selbst nach dem Zug fragt (dann auch ohne Frage).
+// gesagt: Gegnerplan und Pläne einmal je Partie. Ohne Eintrag null: der Coach schweigt. Rückgabe {saetze:[{k, t}], ausserhalb}.
+const BG_NOM={p:'Bauer',n:'Springer',b:'Läufer',r:'Turm',q:'Dame',k:'König'},BG_ART={p:'deinen Bauern',n:'deinen Springer',b:'deinen Läufer',r:'deinen Turm',q:'deine Dame',k:'deinen König'};
+export function bgBaustein(fen,b,de=s=>s){const c=new Chess(fen),p=c.turn()=='w'?'…':'',st=q=>c.get(q)||{},nom=q=>`${st(q).type=='q'?'Die':'Der'} ${BG_NOM[st(q).type]} ${q}`;
+ if(b.t=='a')return st(b.z).type=='k'?`${nom(b.f)} gibt Schach.`:`${nom(b.f)} greift ${BG_ART[st(b.z).type]} ${b.z} an.`;
+ if(b.t=='o')return[1,2,3,4,5,6,7,8].some(r=>st(b.l+r).type=='p'&&st(b.l+r).color==c.turn())?`${c.turn()=='w'?'Schwarz':'Weiß'} hat jetzt die halboffene ${b.l}-Linie.`:`Die ${b.l}-Linie ist jetzt offen.`;
+ if(b.t=='f')return`${nom(b.f)} sieht jetzt weiter.`;
+ if(b.t=='v')return b.z=='O-O'?'Das bereitet die kurze Rochade vor.':b.z=='O-O-O'?'Das bereitet die lange Rochade vor.':`Das bereitet ${p}${de(b.z)} vor.`;
+ return null}
+export function begleitung(e,{stufe=0,modus='coach',darf=()=>false,de=s=>s,zug=true,gesagt=new Set}={}){
+ if(!e||stufe>=2||!darf(modus))return null;const o=[],p=new Chess(e.fen).turn()=='w'?'…':'',neu=t=>t&&!gesagt.has(t)&&gesagt.add(t),er=e.erkennen.map(b=>bgBaustein(e.fen,b,de)).filter(Boolean);
+ if(stufe==1){if(er.length)o.push({k:'erkennen',t:er.join(' ')});if(zug)o.push({k:'frage',t:'Was ist dein Zug?'});return o.length?{saetze:o,ausserhalb:e.ausserhalb}:null}
+ if(e.ueblich&&e.gespielt&&e.ueblich.m!=e.gespielt)o.push({k:'ueblich',t:`Meist kommt hier ${p}${de(e.ueblich.m)} (${Math.round(e.ueblich.a*100)} %).`});
+ if(er.length)o.push({k:'erkennen',t:er.join(' ')});
+ if(e.droht)o.push({k:'droht',t:`Ohne Gegenwehr droht ${p}${de(e.droht.z[0])}. Das kostet etwa ${(e.droht.cp/100).toFixed(1).replace('.',',')} Bauern.`});
+ if(neu(e.gegnerplan))o.push({k:'gegnerplan',t:e.gegnerplan});
+ if(zug){o.push({k:'zug',t:e.ausserhalb?`Das steht nicht in deinem Repertoire. Gut ist hier ${de(e.zug)}.`:e.luecke?`Diese Linie kennst du noch nicht. Im Repertoire folgt ${de(e.zug)}.`:`Im Repertoire folgt ${de(e.zug)}.`});
+  for(const p of e.plaene)if(neu(p.t))o.push({k:'plan',t:p.t})}
+ return o.length?{saetze:o,ausserhalb:e.ausserhalb}:null}

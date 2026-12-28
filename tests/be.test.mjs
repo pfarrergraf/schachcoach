@@ -156,3 +156,57 @@ test('BE.2: Auswahl: nur drohung, zuerst ungesehen, sonst der am längsten nicht
  const F=[{fen:'a',art:'drohung'},{fen:'b',art:'einsteller'},{fen:'c',art:'drohung'},{fen:'d',art:'gut'}];
  assert.equal(Ln.fehlerWahl(F,[]).fen,'a');assert.equal(Ln.fehlerWahl(F,['a']).fen,'c');assert.equal(Ln.fehlerWahl(F,['c','a']).fen,'c');
  assert.equal(Ln.fehlerWahl(F,['a','c']).fen,'a');assert.equal(Ln.fehlerWahl([{fen:'b',art:'einsteller'}],[]),null)});
+
+// BE.3: Begleiter im Sparring und in der Partie gegen den Coach (begleiter.js, begleiter.json; nur lesen)
+import * as Bm from '../baum.js';import * as Bg from '../begleiter.js';
+const RB=J('repertoire.json'),DB=J('begleiter.json'),BW=Bm.baum(RB,'weiss'),PW=Bm.positionen(BW),GB=Bg.begleiter(BW,DB);
+const nach=sans=>{const c=new Chess();for(const s of sans)c.move(s);return c.fen()};
+const bgOpt=o=>({darf:Bg.darf,gesagt:new Set,...o});
+// alle Gegnerzüge der Region, auch Kanten ohne Ziel im Baum
+const gegnerZuege=()=>{const o=[];for(const id of GB.region){const n=BW.K[id],p=PW.get(id);if(!p||p.ply%2!=1)continue;for(const k of n.g||[])o.push({sans:[...p.pfad,k.m],k})}return o};
+test('BE.3: Nach jedem Gegnerzug mit Eintrag der richtige Eintrag, ohne Eintrag Schweigen, außerhalb des Baums x:1',()=>{let mit=0,ohne=0,aus=0;
+ for(const {sans,k} of gegnerZuege()){const fen=nach(sans),r=sans.length<=Bg.KONST.BIS?DB.e[Bg.epd(fen)]:null,e=Bg.eintrag(GB,sans),b=Ln.begleitung(e,bgOpt());
+  if(!r){assert.equal(e,null,sans.join(' '));assert.equal(b,null,'schweigt: '+sans.join(' '));ohne++;continue}
+  mit++;assert.equal(e.zug,r.zug);assert.equal(e.gespielt,k.m);assert.equal(e.ausserhalb,!!r.x);assert.equal(b.ausserhalb,!!r.x);
+  if(Bg.knotenZu(GB,fen)==null){assert.equal(r.x,1,'außerhalb des Baums ohne x: '+sans.join(' '));assert.ok(!k.n);assert.equal(r.id,undefined);aus++}
+  else assert.equal(r.x,undefined,'im Baum mit x: '+sans.join(' '));
+  const t=b.saetze,kind=x=>t.filter(s=>s.k==x),er=r.k?.[k.m]?.er||[];
+  assert.equal(kind('zug').length,1);assert.ok(kind('zug')[0].t.includes(r.zug+'.'));if(r.x)assert.match(kind('zug')[0].t,/nicht in deinem Repertoire/);
+  assert.equal(kind('erkennen').length,er.length?1:0);assert.equal(kind('droht').length,r.droht?1:0);if(r.droht)assert.ok(kind('droht')[0].t.includes('…'+r.droht.z[0]+'.'));
+  assert.deepEqual(kind('gegnerplan').map(s=>s.t),r.gegnerplan?[r.gegnerplan]:[]);assert.deepEqual(kind('plan').map(s=>s.t),(r.plaene||[]).map(p=>p.t));
+  const u=r.k?.[k.m]?.u;assert.equal(kind('ueblich').length,u&&u[0]!=k.m?1:0);
+  // Anstoßen: nur erkennen, dann die Frage nach dem Zug; Still und Modi ohne Begleitung: nichts
+  const a=Ln.begleitung(e,bgOpt({stufe:1})).saetze;assert.deepEqual(a.map(s=>s.k),[...(er.length?['erkennen']:[]),'frage']);assert.ok(!a.some(s=>s.t.includes(r.zug)));
+  assert.equal(Ln.begleitung(e,bgOpt({stufe:2})),null);assert.equal(Ln.begleitung(e,bgOpt({modus:'ernst'})),null);
+  // Sparring fragt selbst nach dem Zug: kein Zug und kein Plan vorweg
+  assert.ok(!(Ln.begleitung(e,bgOpt({zug:false}))?.saetze||[]).some(s=>s.k=='zug'||s.k=='plan'));
+  assert.deepEqual(Ln.begleitung(e,bgOpt({stufe:1,zug:false}))?.saetze.map(s=>s.k)??[],er.length?['erkennen']:[],'Sparring: keine zweite Frage')}
+ assert.ok(mit>=100&&aus>=5,`${mit} mit Eintrag, ${aus} außerhalb`);
+ for(const s of [['e4','e5'],['d4','d5'],['d4','Nf6','Bf4','c5','e3','Qb6','Nc3','Qxb2','Nb5','Qb4','c3','Qa5','a4','a6','Nd6','exd6','Bxd6']])assert.equal(Ln.begleitung(Bg.eintrag(GB,s),bgOpt()),null,s.join(' '))});
+test('BE.3: Sätze zu den Bausteinen stimmen auf dem Brett; Gegnerplan und Pläne einmal je Partie',()=>{const N={Bauer:'p',Springer:'n',Läufer:'b',Turm:'r',Dame:'q',König:'k'};let n=0,o=0;
+ for(const [x,r] of Object.entries(DB.e))for(const [san,{er}] of Object.entries(r.k||{}))for(const b of er||[]){const t=Ln.bgBaustein(x+' 0 1',b),c=new Chess(x+' 0 1');n++;
+  if(b.t=='a'){const m=t.match(/^(?:Der|Die) (\p{L}+) ([a-h][1-8]) (?:gibt Schach|greift (?:deinen|deine) (\p{L}+) ([a-h][1-8]) an)\.$/u);assert.ok(m,t);
+   assert.equal(c.get(m[2]).type,N[m[1]]);assert.notEqual(c.get(m[2]).color,c.turn());if(m[4]){assert.equal(m[4],b.z);assert.equal(c.get(b.z).type,N[m[3].replace(/n$/,'')]);assert.equal(c.get(b.z).color,c.turn())}else assert.equal(c.get(b.z).type,'k')}
+  else if(b.t=='f'){const m=t.match(/^(?:Der|Die) (\p{L}+) ([a-h][1-8]) sieht jetzt weiter\.$/u);assert.ok(m,t);assert.equal(c.get(m[2]).type,N[m[1]])}
+  else if(b.t=='o'){const p=f=>[1,2,3,4,5,6,7,8].filter(r=>c.get(b.l+r)?.type=='p'&&c.get(b.l+r).color==f).length;assert.equal(p(c.turn()=='w'?'b':'w'),0);o++;
+   assert.equal(t,p(c.turn())?`${c.turn()=='w'?'Schwarz':'Weiß'} hat jetzt die halboffene ${b.l}-Linie.`:`Die ${b.l}-Linie ist jetzt offen.`)}
+  else if(b.t=='v')assert.ok(/^Das bereitet (die (kurze|lange) Rochade|…\S+) vor\.$/.test(t),t);else assert.fail('Baustein '+b.t)}
+ assert.ok(n>=50&&o>=1,n+' Bausteine, '+o+' Linien');
+ const s=['d4','Nf6','Bf4','c5'],gesagt=new Set,a=Ln.begleitung(Bg.eintrag(GB,s),bgOpt({gesagt})),b=Ln.begleitung(Bg.eintrag(GB,s),bgOpt({gesagt}));
+ assert.ok(a.saetze.some(x=>x.k=='gegnerplan'));assert.ok(!b.saetze.some(x=>x.k=='gegnerplan'||x.k=='plan'));assert.ok(b.saetze.some(x=>x.k=='zug'))});
+test('BE.3: Sparring mit Weiß: nach jedem Gegnerzug fragt es den Begleiter mit der ganzen Zugfolge und sagt seine Sätze',async()=>{const idx=new Map([...PW].map(([id,p])=>[Bg.epd(p.fen),id]));let gesagt=0,gefragt=0,treffer=0;
+ for(let seed=1;seed<=12;seed++){const log=[],Br={fen:null,set(f){this.fen=f},can:null};
+  const ctx={B:Br,say:(t,c,v)=>{log.push(t);assert.equal(v,null)},ask(){},acts(){},pause:async()=>{},alive(){},bar(){},de:s=>s,talk:{innerHTML:'',querySelectorAll:()=>[],querySelector:()=>null},
+   stand:Ln.neuerStand(),kat:null,save(){},choose:async l=>l[0][1],input:async()=>{const id=idx.get(Bg.epd(Br.fen));return{m:new Chess(Br.fen).move(BW.K[id].e.m)}},
+   begleite:(farbe,sans)=>{gefragt++;assert.equal(farbe,'weiss');assert.equal(sans.length%2,0);assert.equal(Bg.epd(nach(sans)),Bg.epd(Br.fen),'ganze Zugfolge bis zum Gegnerzug');
+    const b=Ln.begleitung(Bg.eintrag(GB,sans),bgOpt({zug:false}));if(b)treffer++;return(b?.saetze||[]).map(x=>({t:x.t,cls:''}))}};
+  const vorher=log.length;await Bm.baumSparring({...ctx,kat:{nach:{zug:[]},karten:new Map}},BW,{rng:zufall(seed),zweig:'haupt',luecken:true});gesagt+=log.length-vorher}
+ assert.ok(gefragt>=12&&treffer>=3&&gesagt>0,`${gefragt} gefragt, ${treffer} mit Eintrag`)});
+test('BE.3: Einbau in app.js und baum.js, Offline in sw.js',()=>{const a=datei('app.js'),bm=datei('baum.js'),sw=datei('sw.js');
+ assert.match(a,/import \* as Bg from '\.\/begleiter\.js'/);for(const f of ['begleiter.js','begleiter.json'])assert.ok(sw.includes(`'${f}'`),f);assert.ok(!sw.includes("'begleiter-wert.json'"));
+ for(const n of new Set([...a.matchAll(/\bBg\.(\w+)/g)].map(m=>m[1])))assert.ok(n in Bg,'Bg.'+n);
+ assert.match(a,/G=side=='w'&&!fen&&help<2\?await begl\(\):null/,'Partie: nur Weiß ab Grundstellung, nicht Still');
+ assert.match(a,/once\('bg'\+key\(f\)\)\?begleite\(G,c\.history\(\),\{stufe:help,gesagt:g\.bg\}\)/,'nach dem Gegnerzug, einmal je Stellung (auch nach Zurück)');
+ assert.match(a,/Ln\.begleitung\(Bg\.eintrag\(G,sans\),\{modus:'coach',darf:Bg\.darf/,'nur gegen den Coach');
+ assert.match(a,/need\('begleiter','begleiter\.json',null\)/);assert.match(a,/farbe=='weiss'&&BG\?begleite\(BG,sans,\{stufe:S\.help,zug:false,gesagt\}\)/,'Sparring fragt selbst nach dem Zug');
+ assert.match(bm,/ctx\.begleite\?\.\(B\.farbe,s\.hist\.map\(h=>h\.san\)\)/)});

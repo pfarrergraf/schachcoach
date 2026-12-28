@@ -1,4 +1,4 @@
-import * as Pr from './profil.js';import * as Ln from './lernen.js';import * as Kt from './kette.js';import * as Bm from './baum.js';import * as Fo from './folgen.js';import * as Kp from './kapitel.js';import * as Bs from './blickschule.js';
+import * as Pr from './profil.js';import * as Ln from './lernen.js';import * as Kt from './kette.js';import * as Bm from './baum.js';import * as Fo from './folgen.js';import * as Kp from './kapitel.js';import * as Bs from './blickschule.js';import * as Bg from './begleiter.js';
 import * as Li from './lichess.js';import * as Pa from './partien.js';import * as Pl from './plan.js';import {verdichte,quote,regel,deName,denkName,kompetenzStand,kompetenzHtml,kurPlan,kurVerlauf,kurVerlaufHtml,mitProfil} from './meine.js';import {kompetenzenFehler,ladeModell as kmLade,AKTIV,KOMPETENZEN} from './kompetenz.js';import {REGELN,ziehe,werte,mitPruefung,mitAntwort,paar,MIT_PAAREN} from './transfer.js';import {ART} from './muster.js';import {MATTS,zufall,reicht} from './matt.js';
 import {Chess} from './chess.js';import {Board,tick,opt as BO} from './board.js';import {analyse as rechne,warm} from './engine.js';
 import * as V from './voice.js';import {repertoire,endgame,pieces,planKeys,endKeys,critical,tipKey,summary} from './coach.js';import {satz,URSACHE_FRAGE} from './saetze.js';import {SELBST,selbst as selbstAuskunft,auskunftGilt} from './diagnose.js';import {ENDSPIELE} from './endspiele.js';
@@ -146,8 +146,8 @@ async function ursacheFragen(x){const e=X.F.find(y=>y.fen==x.fen&&y.art!='gut');
 const HILFE=['Begleiten','Anstoßen','Still'];
 const rep=()=>repertoire(LESSONS,L=>(inRep(L.group)?2:0)+(gel(L)?1:0));
 const play=async o=>{await game(o);tab('home')};
-async function game({side,fen,lvl=S.lvl,ernst}){if(ernst)return ernstGame({side,ernst,lvl});await lernen();alive();const c=new Chess(fen||undefined),names=await opens(),H=await human(),R=rep(),help=S.help;alive();
- let prev=null,bad=[],name='',quit=false;const g={say:0,lastPraise:-9,lastPlan:-9,back:0,crit:0,solved:0,row:0,fast:0,used:new Set,inBook:null,good:0,tries:{},counted:new Set};
+async function game({side,fen,lvl=S.lvl,ernst}){if(ernst)return ernstGame({side,ernst,lvl});await lernen();alive();const c=new Chess(fen||undefined),names=await opens(),H=await human(),R=rep(),help=S.help,G=side=='w'&&!fen&&help<2?await begl():null;alive();
+ let prev=null,bad=[],name='',quit=false;const g={bg:new Set,say:0,lastPraise:-9,lastPlan:-9,back:0,crit:0,solved:0,row:0,fast:0,used:new Set,inBook:null,good:0,tries:{},counted:new Set};
  const no=()=>Math.floor(c.history().length/2),last=()=>c.history({verbose:true}).at(-1),nm=()=>{const n=names[c.fen().split(' ').slice(0,3).join(' ')];if(n&&n!=name){name=n;$('#title').textContent=n.slice(4)}};
  const once=k=>!g.used.has(k)&&g.used.add(k);
  const tell=(k,cls='',must)=>{if(help==2||(!must&&g.say>=10))return false;g.say++;say(satz(k),cls);return true};
@@ -155,6 +155,7 @@ async function game({side,fen,lvl=S.lvl,ernst}){if(ernst)return ernstGame({side,
  while(!c.isGameOver()&&!quit){
   if(c.turn()!=side){acts([]);const u=await gegner(c,H,lvl);alive();await still(350);const m=mv(c,u);B.set(c.fen(),{last:m});tick();nm();continue}
   const f=c.fen(),lx=R[side+key(f)],t0=Date.now(),moves=c.moves().length;let gone=false,crit=null,tip=0,timer;
+  const bg=G&&c.history().length&&once('bg'+key(f))?begleite(G,c.history(),{stufe:help,gesagt:g.bg}):[];for(const x of bg)say(x.t,x.cls,null);
   if(!lx&&g.inBook&&c.history().length<30&&once('buch')){const L=g.inBook;if(!g.dev&&c.history().length>3&&tell('buch_ende')&&c.history().length>=8&&L.kind=='main'&&help==0){say(satz('plan_aus_lektion'));say(L.idea)}}
   g.inBook=lx?lx.L:null;if(help<2&&!lx){const t=Pr.hinweis(f);if(t&&once('pr'+key(f)))say(t,'stat',null)}
   const pre=analyse(f,{ms:400,multi:3});pre.catch(()=>{});line(`Zug ${no()+1}`,c);const flip=()=>{const p=f.split(' ');p[1]=p[1]=='w'?'b':'w';p[3]='-';return p.join(' ')};
@@ -162,7 +163,7 @@ async function game({side,fen,lvl=S.lvl,ernst}){if(ernst)return ernstGame({side,
    crit=lx?null:critical({r,thr,prev,fen:f,moves});const k0=key(f);if(crit&&!g.counted.has(k0)){g.counted.add(k0);g.crit++;crit.first=true}if(gone)return;
    if(crit){if(crit.kind!='einzig'||g.lastCrit==null||no()-g.lastCrit>=3){if(once(crit.key+k0)){g.lastCrit=no();tell(help==1?'einziger_zug':crit.key,'trap',crit.kind!='einzig')}}return}
    const st=await people(f,'selbst');if(gone)return;if((/Falle/.test(lx?.x.q||'')||st)&&once('f'+k0)&&tell('falle_warnung','trap')){if(st&&help==0)say(st,'stat',null);return}
-   if(lx){if(help==0&&c.history().length>1)timer=setTimeout(()=>{if(!gone&&!tip&&once('e'+k0))tell('eroeffnung_stufe1')},8000);return}
+   if(lx){if(help==0&&c.history().length>1&&!bg.length)timer=setTimeout(()=>{if(!gone&&!tip&&once('e'+k0))tell('eroeffnung_stufe1')},8000);return}
    if(help)return;const e=r[0].cp;
    if(endgame(c)){if(once('endspiel_einstieg'))return void tell('endspiel_einstieg');const k=endKeys(c,side,e).find(k=>!g.used.has(k));if(k&&once(k))tell(k);return}
    if(no()>=11&&no()-g.lastPlan>=8&&r[2]&&e-r[2].cp<40&&(!thr?.[0]||thr[0].cp+e<130)){const k=planKeys(c,side,e).find(k=>!g.used.has(k));if(k&&once(k)){g.lastPlan=no();tell(k)}}
@@ -570,8 +571,12 @@ function kofferBericht(){if(!LZ||!IDX)return'';const sy=IDX.daten.systeme.filter
 const BM={},FB={w:'weiss',b:'schwarz'},repDaten=()=>need('repertoire','repertoire.json',null);
 // Lücken (London gegen frühes …Db6) sind standardmäßig im Sparring: genau diese Linien will Benjamin lernen; der Schalter bleibt
 const bOpt=()=>({mehr:false,zweig:'haupt',luecken:true,...(S.baum||{})});
-async function baumHol(farbe){await lernen();const d=await repDaten();if(!d)return null;if(!BM[farbe]){BM[farbe]=Bm.baum(d,farbe);Bm.registriere(K,BM[farbe])}return BM[farbe]}
-const ctxB=()=>({B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,save,hint:sq=>B.hint(sq)});
+async function baumHol(farbe){await lernen();const d=await repDaten();if(!d)return null;if(!BM[farbe]){BM[farbe]=Bm.baum(d,farbe);Bm.registriere(K,BM[farbe])}if(farbe=='weiss')await begl();return BM[farbe]}
+// Begleiter (BE.3, begleiter.js): nur Weiß (Aufbau london-c5), nur gegen den Coach (Bg.darf). Ohne Daten oder ohne Eintrag schweigt er.
+let BG=null;const begl=async()=>{if(BG)return BG;const d=await repDaten(),b=await need('begleiter','begleiter.json',null);if(d&&b)BG=Bg.begleiter(BM.weiss||Bm.baum(d,'weiss'),b);return BG};
+const BGK={droht:'trap',ueblich:'stat'},begleite=(G,sans,o)=>Ln.begleitung(Bg.eintrag(G,sans),{modus:'coach',darf:Bg.darf,de,...o})?.saetze.map(x=>({t:x.t,cls:BGK[x.k]||''}))||[];
+const ctxB=()=>{const gesagt=new Set;return{B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,save,hint:sq=>B.hint(sq),
+ begleite:(farbe,sans)=>farbe=='weiss'&&BG?begleite(BG,sans,{stufe:S.help,zug:false,gesagt}):[]}};
 function bmKnopf(side){const f=FB[side],st=LZ?Bm.baumStatus(LZ,f):null;
  return`<button class="les kk" data-bm="${f}"><span class="tx"><b>Mein Repertoire</b><small>${!st||st.neu?'Alle Antworten als Baum: Abweichungen, Fallen, Übergänge. Dazu Sparring.':`Letztes Sparring vor ${st.tage} ${st.tage==1?'Tag':'Tagen'}${st.quote!=null?`, ${Math.round(st.quote*100)} % richtig`:''}`}</small></span></button>`}
 function baumStart(farbe){start('Mein Repertoire',async()=>{const T=await baumHol(farbe);alive();if(!T){say('Der Repertoire-Baum ist nicht geladen.');await choose([['Zurück',1,1]]);alive();return tab('lessons')}
