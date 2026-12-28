@@ -27,6 +27,38 @@ test('Pflichtfall 1.d4 e5: Lf4 ist Autopilot, Fehler, mit Folge …exf4',async()
  assert.ok(r.satz.startsWith(Co.FEST.autopilot+' Gegen …d5, …Nf6 und …e6 ist Bf4 dein Zug, hier nicht.'),r.satz);
  assert.ok(r.satz.includes('Bf4 ist ein Fehler. Richtig ist dxe5.'),r.satz)});
 
+test('Kurzfassung: höchstens zwei Rechnungen, keine Folge; der Läufer fehlt schon entlang der Zeile',async()=>{
+ rufe=0;const k=await Co.urteilKurz(fen('d4 e5'),'Bf4',{baum,rechne});
+ assert.ok(rufe<=2,'Aufrufe '+rufe);assert.equal(k.folge,null);assert.equal(k.mehr,true);assert.equal(k.stufe,'fehler');assert.equal(k.autopilot.zug,'Bf4');
+ assert.ok(k.gruende.some(g=>g.art=='folge'&&g.quelle=='weg'&&g.text=='Schwarz gewinnt einen Läufer.'),JSON.stringify(k.gruende));
+ assert.ok(!/einfachen Grund/.test(k.satz),k.satz);
+ rufe=0;const m=await Co.urteilMehr(k,{baum,rechne});assert.ok(rufe>0);assert.equal(m.mehr,false);assert.equal(m.folge.schritte[0].san,'exf4');
+ assert.equal(m.stufe,k.stufe);assert.ok(m.gruende.some(g=>g.art=='folge'&&!g.quelle));
+ // ein zweites urteilMehr rechnet nichts mehr
+ rufe=0;assert.equal(await Co.urteilMehr(m,{baum,rechne}),m);assert.equal(rufe,0)});
+
+test('Kurzfassung ohne Grund: der ehrliche Satz kommt erst mit der Folge',async()=>{
+ rufe=0;const k=await Co.urteilKurz(fen('e4 e5'),'Qh5',{rechne});assert.ok(rufe<=2,'Aufrufe '+rufe);
+ assert.equal(k.stufe,'ungenau');assert.equal(k.mehr,true);assert.equal(k.weg,null);assert.equal(k.satz,'Qh5 ist ungenau. Besser ist Nf3.');
+ const m=await Co.urteilMehr(k,{rechne});assert.ok(m.gruende.some(g=>g.art=='abstand'))});
+
+test('Kurzfassung: Baum und spielbar brauchen kein urteilMehr',async()=>{
+ rufe=0;const b=await Co.urteilKurz(fen('d4 e5'),'dxe5',{baum,rechne:nie});assert.equal(b.mehr,false);
+ const s=await Co.urteilKurz(fen('e4 e5 Nf3 Nc6'),'d4',{rechne});assert.equal(s.mehr,false);assert.ok(rufe<=1,'Aufrufe '+rufe);
+ // ohne Rechnung (nur Baum) gibt es nichts nachzurechnen
+ const w=f=>WERTE[epd(f)+'|']??null,o=await Co.urteilKurz(fen('e4 e5 Nf3 Nc6'),'a3',{wert:w});assert.equal(o.mehr,true)});
+
+test('Weg entlang der Zeile: Matt und Gewinn zählen, Abbruch mitten im Tausch nicht',()=>{
+ // 1.f3 e5 2.g4: …Dh4# entlang der Zeile
+ assert.equal(Co.weg(fen('f3 e5 g4'),['d8h4']).art,'matt');
+ // 1.e4 e5 2.Sf3 Sc6 3.Lc4 Sd4 4.Sxe5: …Dg5 gabelt; ohne Fortsetzung der Zeile kein Grund
+ assert.equal(Co.weg(fen('e4 e5 Nf3 Nc6 Bc4 Nd4 Nxe5'),['d8g5']),null);
+ // Schlagzug, den die Zeile sofort zurückschlägt: kein Gewinn
+ assert.equal(Co.weg(fen('e4 d5'),['d5e4']),null);
+ // 1.e4 d5 2.Dg4: …Lxg4, die Zeile schlägt nicht zurück -> Dame; endet die Zeile direkt nach dem Gewinn, bleibt es offen
+ const d=Co.weg(fen('e4 d5 Qg4'),['c8g4','g1f3']);assert.equal(d.art,'dame');assert.equal(d.satz,'Schwarz gewinnt die Dame.');
+ assert.equal(Co.weg(fen('e4 d5 Qg4'),['c8g4']),null)});
+
 test('System des Baums: nach 1.d4 ist Lf4 der Zug gegen …d5, …Sf6, …e6',()=>{
  const B=baum.weiss,s=Co.systemZug(B,Bm.finde(B,['d4','e5']));assert.equal(s.zug,'Bf4');assert.ok(s.gegen.length>=Co.K.AUTOPILOT_MIN);
  assert.equal(Co.systemZug(B,B.wurzel),null)});

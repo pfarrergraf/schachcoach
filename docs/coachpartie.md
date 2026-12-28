@@ -9,8 +9,18 @@ bis CO.8; vollständig wird es mit CO.8.
 ```js
 import * as Co from './coachpartie.js';
 const r = await Co.urteil(fen, 'Bf4', {baum: {weiss, schwarz}, wert, rechne, warum, unterschied});
-// r = {stufe, rang, abstand, bester, haupt, quelle, cp, bestCp, autopilot, folge, gruende:[{art, text}], satz, fertig}
+// r = {stufe, rang, abstand, bester, haupt, quelle, cp, bestCp, autopilot, weg, folge, mehr, gruende:[{art, text}], satz, fertig}
 ```
+
+Wie `widerlegung.js` (WL.6) in zwei Teilen, damit der Coach sofort antwortet:
+
+- `urteilKurz(fen, zug, quellen)`: Stufe, Rang, Abstand, Autopilot, Gründe und Satz nach **höchstens zwei** Aufrufen von
+  `rechne` (Varianten vor dem Zug; ist der Zug nicht darunter, die Stellung danach), aus dem Baum ohne Aufruf. Keine
+  Folge; bei `ungenau` und `fehler` steht `weg` (Ergebnis entlang der schon gelieferten Zeile, siehe Gründe) und
+  `mehr: true`, wenn es etwas zum Nachrechnen gibt.
+- `urteilMehr(r, quellen)`: rechnet die Folge (`widerlegung.js`, bis zu sieben Aufrufe), Gründe und Satz neu; die Stufe
+  bleibt. Ohne `mehr` gibt es `r` unverändert zurück. Der Ablauf ruft es erst, wenn er die Folge zeigt.
+- `urteil` = beides nacheinander (Werkzeuge, Tests).
 
 - `baum`: Bäume aus `baum.js` (`Bm.baum(daten,'weiss'|'schwarz')`), auch ein einzelner Baum. Gesucht wird über den
   FEN-Schlüssel, also auch nach Zugumstellung und ab einer benannten Stellung; genommen wird der Baum der Seite am Zug.
@@ -73,11 +83,15 @@ In dieser Reihenfolge, jeder höchstens einmal:
    einen Läufer.“) ist nur dann ein Grund, wenn die Folge mit Matt oder gesichertem Gewinn endet (`ende` `matt` oder
    `gewinn`). Bei stillen Zügen bricht sie nach sieben Halbzügen ab, oft mitten in einem Tausch; dieses Material zu nennen
    wäre falsch (1.e4 e5 2.Sf3 Sc6 3.a3 endete so mit „gewinnt einen Springer“).
+   Vor `urteilMehr` gilt stattdessen `weg`: die Zeile, die die Rechnung zum eigenen Zug schon geliefert hat, bis zu fünf
+   Halbzüge; ein Grund nur bei Matt oder einem Gewinn, den der nächste Zug der Zeile nicht zurückschlägt. Endet die
+   Zeile direkt nach dem Gewinn, bleibt es offen (kein Grund), weil das Zurückschlagen nicht zu prüfen ist.
 3. `faustregel`: Warnregeln aus `faustregeln.js` (`erkenne`, Art `warnung`), nicht bei `spielbar`.
 4. `unterschied`: Satz der Spur ru, wenn übergeben.
 5. `warum` des besseren Zugs.
 6. Sonst ehrlich der Abstand: „Stockfish zieht … vor, um 0,2 Bauern; der Unterschied ist klein.“ (bis 40 Hundertstel),
    „…; einen einfachen Grund dafür gibt es hier nicht.“ (darüber), „…; der Unterschied ist entscheidend.“ (ab 10 Bauern).
+   Steht die Folge noch aus (`mehr`), sagt die Kurzfassung das nicht: erst `urteilMehr` weiß, ob es keinen Grund gibt.
 
 ### Tests
 

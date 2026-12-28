@@ -23,8 +23,8 @@ export const K={
  SPIELBAR_RANG:3,
  FEHLER_CP:150,      // ab hier „Fehler“ (wie `sf.fehler` in repertoire.json); darunter „ungenau“
  KAPPE_CP:1000,      // Werte über ±10 Bauern (und Matt) gelten als entschieden; dazwischen zählt kein Abstand
- AUTOPILOT_MIN:2,
- AUTOPILOT_NENNEN:3, // so viele dieser Stellungen nennt der Satz (die häufigsten Gegnerzüge zuerst, Reihenfolge des Baums)    // so viele verwandte Stellungen müssen denselben eigenen Zug haben, damit er „Zug des Systems“ heißt
+ AUTOPILOT_MIN:2,    // so viele verwandte Stellungen müssen denselben eigenen Zug haben, damit er „Zug des Systems“ heißt
+ AUTOPILOT_NENNEN:3, // so viele dieser Stellungen nennt der Satz (die häufigsten Gegnerzüge zuerst, Reihenfolge des Baums)
 };
 export const STUFEN=['bester','gleich','spielbar','ungenau','fehler'];
 
@@ -85,19 +85,34 @@ export function stufeVon(rang,d,n){if(rang==1)return'bester';if(d<=K.GLEICH_CP)r
  if((rang==null||rang<=K.SPIELBAR_RANG)&&d<=K.SPIELBAR_CP&&!(n<0))return'spielbar';
  return d<K.FEHLER_CP?'ungenau':'fehler'}
 
+// Weg des Gegners nach dem eigenen Zug entlang der Zeile, die die Rechnung schon geliefert hat (kein weiterer Aufruf). Ein Grund nur,
+// wenn er mit Matt endet oder mit einem Gewinn, den der nächste Zug der Zeile nicht zurückschlägt; endet die Zeile mitten im Tausch
+// oder nach max Halbzügen ohne solchen Gewinn -> null. nach = Stellung nach dem eigenen Zug, pv = Zeile ab dem Gegnerzug (UCI)
+export function weg(nach,pv,max=Wl.K.WEG_MAX){const c=new Chess(nach),a=c.turn(),S=[],n=Math.min(max,pv?.length||0);
+ for(let i=0;i<n;i++){const seite=c.turn()==a?'a':'v';let m;try{m=c.move({from:pv[i].slice(0,2),to:pv[i].slice(2,4),promotion:pv[i][4]})}catch{return null}
+  S.push({seite,umw:m.promotion});if(seite=='v')continue;
+  const r=Wl.ergebnis(nach,c.fen(),a,S);if(r.art=='matt')return r;if(r.art=='nichts'||!(r.n>=1))continue;
+  if(c.isGameOver())return r;if(i+1>=pv.length)return null;
+  const z=Wl.zug(c.fen(),pv[i+1]);if(z&&!z.captured)return r}
+ return null}
+
 // ---------- Urteil
+// Wie widerlegung.js WL.6 in zwei Teilen: urteilKurz steht nach höchstens zwei Aufrufen von rechne fest (Varianten vor dem Zug und,
+// wenn der Zug nicht darunter ist, die Stellung danach), ohne Folge; urteilMehr rechnet bei ungenau und Fehler die Folge auf Abruf.
 // fen = Stellung vor dem Zug, zug = SAN oder UCI, quellen siehe oben. ->
 // {fen, zug, uci, stufe, rang, abstand (cp, gekappt)|null, bester (SAN), haupt (SAN des Repertoires)|null, quelle:'baum'|'wert'|'rechnung',
-//  cp, bestCp, autopilot:{zug, gegen}|null, folge (widerlegung.js)|null, gruende:[{art, text}], satz, fertig}
-export async function urteil(fen,zug,quellen={}){const m=Wl.zug(fen,zug);if(!m)throw new Error('Zug nicht legal: '+zug);
+//  cp, bestCp, autopilot:{zug, gegen}|null, weg (Ergebnis entlang der Zeile, siehe weg)|null, folge (widerlegung.js)|null,
+//  mehr (urteilMehr hat noch etwas zu rechnen), gruende:[{art, text}], satz, fertig}
+export async function urteilKurz(fen,zug,quellen={}){const m=Wl.zug(fen,zug);if(!m)throw new Error('Zug nicht legal: '+zug);
  const q=quellen,u=Wl.uci(m),k=knoten(q.baum,fen),e=k?.n?.e,haupt=e?Wl.zug(fen,e.m)?.san??null:null,
   ok=(e?.ok||[]).map(s=>Wl.zug(fen,s)?.san).filter(Boolean);
- const o={fen,zug:m.san,uci:u,stufe:null,rang:null,abstand:null,bester:haupt,haupt,quelle:null,cp:null,bestCp:null,autopilot:null,folge:null,gruende:[],satz:'',fertig:true};
+ const o={fen,zug:m.san,uci:u,stufe:null,rang:null,abstand:null,bester:haupt,haupt,quelle:null,cp:null,bestCp:null,autopilot:null,weg:null,folge:null,mehr:false,gruende:[],satz:'',fertig:true};
+ let ich=null;
  if(haupt&&(m.san==haupt||ok.includes(m.san))){o.quelle='baum';o.stufe=m.san==haupt?'bester':'gleich';o.rang=m.san==haupt?1:null;o.abstand=m.san==haupt?0:null}
  else{const w=await zeilen(q,fen,{alle:false,multi:K.MULTI});
   if(!w?.z.length){o.fertig=false;o.satz=FEST.offen;return o}
   o.quelle=w.quelle;
-  let i=w.z.findIndex(x=>x.uci==u),ich=w.z[i];if(i<0){ich=await nachher(q,m);if(!ich){o.fertig=false;o.satz=FEST.offen;return o}}
+  const i=w.z.findIndex(x=>x.uci==u);ich=w.z[i];if(i<0){ich=await nachher(q,m);if(!ich){o.fertig=false;o.satz=FEST.offen;return o}}
   const b=w.z[0];o.rang=i<0?null:i+1;o.cp=ich.cp;o.bestCp=b.cp;
   // gleich bewertete Züge vor dem gespielten zählen nicht als „besser“
   if(i>0&&ich.cp==b.cp)o.rang=1;
@@ -105,12 +120,18 @@ export async function urteil(fen,zug,quellen={}){const m=Wl.zug(fen,zug);if(!m)t
   // jeder Vergleichssatz nennt den Zug, an dem Rang und Abstand gemessen sind; der Zug des Repertoires steht in haupt
   o.bester=o.rang==1?m.san:b.san;
   o.stufe=stufeVon(o.rang,o.abstand,Wl.vorschau(fen,ich.pv,Wl.K.WEG_MAX).n)}
+ const schlecht=['ungenau','fehler'].includes(o.stufe);
  // Autopilot: der gespielte Zug ist der Zug des Systems aus den verwandten Stellungen, hier aber schlechter als der Zug des Baums
- if(k&&haupt&&m.san!=haupt&&['ungenau','fehler'].includes(o.stufe)){const s=systemZug(k.B,k.id);if(s&&s.zug==m.san)o.autopilot=s}
- // Folge: bei ungenau und Fehler, was der Gegner jetzt tut (widerlegung.js)
- const rechne=q.rechne||(q.wert&&(f=>q.wert(f)));
- if(['ungenau','fehler'].includes(o.stufe)&&rechne){try{o.folge=await Wl.widerlegung(fen,m.san,rechne);if(!o.folge.fertig)o.fertig=false}catch{o.folge=null}}
+ if(k&&haupt&&m.san!=haupt&&schlecht){const s=systemZug(k.B,k.id);if(s&&s.zug==m.san)o.autopilot=s}
+ if(schlecht){o.weg=ich?weg(m.after,ich.pv.slice(1)):null;o.mehr=!!rechneVon(q)}
  o.gruende=gruende(o,q);o.satz=satz(o);return o}
+const rechneVon=q=>q.rechne||(q.wert&&(f=>q.wert(f)));
+// Rest auf Abruf: bei ungenau und Fehler die Folge, was der Gegner jetzt tut (widerlegung.js); Gründe und Satz neu.
+export async function urteilMehr(o,quellen={}){if(!o.mehr)return o;const r={...o,mehr:false};
+ try{r.folge=await Wl.widerlegung(o.fen,o.zug,rechneVon(quellen));if(!r.folge.fertig)r.fertig=false}catch{r.folge=null}
+ r.gruende=gruende(r,quellen);r.satz=satz(r);return r}
+// Alles auf einmal (Werkzeug, Tests): urteilKurz, dann urteilMehr.
+export async function urteil(fen,zug,quellen={}){return urteilMehr(await urteilKurz(fen,zug,quellen),quellen)}
 
 // ---------- Gründe aus den vorhandenen Bausteinen
 // Die Folge ist nur dann ein Grund, wenn sie mit Matt oder einem gesicherten Gewinn endet. Bei stillen Zügen bricht sie nach
@@ -119,12 +140,14 @@ const FOLGE_ENDE=['gewinn','matt'];
 function gruende(o,q){const G=[],x=Wa.eintrag(q.warum,o.fen,o.zug),y=o.bester&&o.bester!=o.zug?Wa.eintrag(q.warum,o.fen,o.bester):null;
  if(o.stufe=='bester'||o.stufe=='gleich'){if(x?.warum)G.push({art:'warum',text:x.warum});return G}
  const nicht=y?.nicht?.find(n=>n.m==o.zug)?.s;if(nicht)G.push({art:'warum',text:nicht});
- if(o.folge&&FOLGE_ENDE.includes(o.folge.ende)&&o.folge.ergebnis.art!='nichts')G.push({art:'folge',text:o.folge.ergebnis.satz});
+ // vor urteilMehr (oder wenn die Folge nicht zu rechnen war) zählt der Weg entlang der schon gelieferten Zeile
+ if(o.folge){if(FOLGE_ENDE.includes(o.folge.ende)&&o.folge.ergebnis.art!='nichts')G.push({art:'folge',text:o.folge.ergebnis.satz})}
+ else if(o.weg)G.push({art:'folge',quelle:'weg',text:o.weg.satz});
  if(o.stufe!='spielbar')for(const r of Fr.erkenne(o.fen,o.zug))if(Fr.REGEL[r.id]?.art=='warnung')G.push({art:'faustregel',id:r.id,text:Fr.REGEL[r.id].regel});
  const un=q.unterschied?.(o.fen,o.zug,o.bester);if(un)G.push({art:'unterschied',text:un});
  if(y?.warum)G.push({art:'warum',text:y.warum});
- // ehrlich: kein einfacher Grund, nur der Abstand aus der Rechnung
- if(!G.length&&o.abstand!=null&&o.bester){const t=o.abstand>=K.KAPPE_CP?FEST.entschieden:o.abstand<=K.SPIELBAR_CP?FEST.klein:FEST.ohneGrund;
+ // ehrlich: kein einfacher Grund, nur der Abstand aus der Rechnung; steht die Folge noch aus (mehr), sagt das erst urteilMehr
+ if(!G.length&&!o.mehr&&o.abstand!=null&&o.bester){const t=o.abstand>=K.KAPPE_CP?FEST.entschieden:o.abstand<=K.SPIELBAR_CP?FEST.klein:FEST.ohneGrund;
   G.push({art:'abstand',text:fuell(t,{best:o.bester,cp:Wl.bauern(o.abstand)})})}
  return G}
 
