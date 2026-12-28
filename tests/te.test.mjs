@@ -200,7 +200,7 @@ test('TE.6: Kurverlauf als SVG mit Ausgangswert, dünne Wochen hohl, Tabelle je 
 test('TE.6: Einbau auf Fortschritt, Offline',()=>{const a=datei('app.js'),sw=datei('sw.js');
  assert.match(a,/const kpd=\(\)=>KPD\.d&&mitProfil\(KPD\.d,Pr\.profil\(\)\);/,'Profil vom PC hat Vorrang, auch für Heute');
  assert.match(a,/\+kurVerlaufHtml\(kurVerlauf\(kmod\(\),d,\{minuten:\(von,bis\)=>LZ\?Ln\.minutenJeKompetenz\(LZ,\{von,bis\}\):\{\}\}\)\)/);
- assert.match(sw,/const C='sc-36'/)});
+ assert.match(sw,/const C='sc-37'/)});
 
 test('TE.6: Profil vom PC hat Vorrang je Partie, jüngere Browser-Partien kommen dazu',()=>{const {mitProfil}=M6;
  const browser={partien:[{id:'a',sp:'blitz',at:1,n:9,zn:30},{id:'neu',sp:'blitz',at:T6-DAY,n:1,zn:40}],fehler:[{id:'a',art:'einsteller'},{id:'neu',art:'drohung'}]};
@@ -354,3 +354,18 @@ test('B2: Urteilsfrage nennt den Zug am Satzanfang, vertonbar aus Zugansage und 
  for(const san of ['Nf3','exd5','O-O','O-O-O','Qxf7#','e8=Q+','Rad1'])for(const t of SZ.SATZ.uebung_urteil){const z=`${de(san)}: ${t}`,teile=moveParts(de(san)).parts.map(norm);
   assert.doesNotMatch(de(san),/[NBRQO]/,'deutsche Notation: '+de(san));
   const seg=segments(z,k=>fest.has(k)||teile.includes(k));assert.ok(seg,z);assert.deepEqual(seg.slice(0,teile.length),teile,z);assert.equal(seg.slice(teile.length).join(' '),norm(t),z)}});
+
+// B3 (Browserprüfung 28.12.): Nach „Fehler“ führt „Doch sicher“ zurück, solange kein Zug gezogen ist. Läuft den echten Text von
+// input, choose und paarFrage aus app.js mit Attrappen für Brett, Knöpfe und Stimme.
+test('B3: nach „Fehler“ bietet die Prüfung „Doch sicher“ an, bis der Strafzug gezogen ist',async()=>{const a=datei('app.js'),FP=PRUEF.paare.map(paar).find(p=>p.urteil=='fehler');
+ const teil=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von))),code=teil('let pend;function input(','async function pause(')+teil('async function paarFrage(','\nasync function');
+ const lauf=async(...klicks)=>{const B={set(){},can:undefined},log=[],k={acts:[]},acts=l=>{k.acts=l};
+  const f=new Function('B','acts','hush','Chess','pause','tick','ask','de','satz','alive','performance',code+'\nreturn paarFrage')(B,acts,()=>{},Chess,async()=>{},()=>{},t=>log.push(t),s=>s,s=>'«'+s+'»',()=>{},performance);
+  const p=FP,r=f(p);for(const x of klicks){await new Promise(r=>setTimeout(r,0));
+   if(x.zug){assert.ok(B.can,'Brett nimmt den Strafzug an');const c=new Chess(p.fen);c.move(p.zug);B.onmove(c.move(x.zug))}else{const b=k.acts.find(b=>b[0]==x);assert.ok(b,x+' fehlt: '+k.acts.map(b=>b[0]));b[1]()}}
+  return {p,a:await r,B,log,k}};
+ let {p,a:e,B,log,k}=await lauf('Fehler','Doch sicher');assert.equal(e.urteil,'sicher');assert.equal(e.strafe,null);assert.equal(B.can,null,'Brett wieder gesperrt');
+ assert.deepEqual(k.acts,[]);assert.ok(log.includes('«paar_strafe»'));assert.equal(log.at(-1),'');
+ ({p,a:e,k}=await lauf('Fehler',{zug:FP.strafe}));assert.equal(e.urteil,'fehler');assert.equal(e.strafe,p.strafe);assert.deepEqual(k.acts,[],'„Doch sicher“ nach dem Zug weg');
+ ({a:e}=await lauf('Sicher'));assert.equal(e.urteil,'sicher');assert.equal(e.strafe,null);
+ assert.match(a,/acts\(\[\['Doch sicher',\(\)=>pend\(\{sicher:1\}\)\]\]\);const a=await input\(c\.turn\(\)\)/,'Knopf erst nach „Fehler“, zusammen mit dem Brett')});
