@@ -422,7 +422,7 @@ folgen erst nach der Abnahme des Piloten.
 | GL.3 | Sprache: du-Form, ein Gedanke je Satz, verständlich bei 1400, deutsche Notation | Befundliste, behoben |
 | BE.1 | Blickschule in der App: eigene Seite, Schritt in „Heute“ über `empfehlung` | Ablauf aller drei Formen ohne Konsolenfehler; alter Stand lädt verlustfrei |
 | BE.2 | Eigene Fehler der Art „Drohung übersehen“ laufen durch die geführte Routine | Test mit Beispielfehlern |
-| BE.3 | Begleiter im Sparring und in der Partie gegen den Coach, Stufen Begleiten, Anstoßen, Still | Test: nach jedem Gegnerzug im Baum der richtige Eintrag; außerhalb des Baums schweigt er |
+| BE.3 | Begleiter im Sparring und in der Partie gegen den Coach, Stufen Begleiten, Anstoßen, Still | Test: nach jedem Gegnerzug mit Eintrag der richtige Eintrag; ohne Eintrag schweigt er. Einträge außerhalb des Baums tragen `x:1` (Zug nicht aus dem Repertoire-Baum, sondern mit Stockfish gewählt) |
 | BE.4 | Nachbesprechung eigener Londoner Partien: Abzweig, gespielter Zug, Zug des Repertoires | Test mit erfundenen Partien |
 | BE.5 | Feste Sätze in `saetze.js`, neue Dateien in `sw.js`, Liste zum Nachvertonen | `tests/voice.test.mjs` grün; kein Nachvertonen ohne Freigabe |
 | BE.6 | Antworten gehen ins Antwortprotokoll und in die Kompetenzen | Test: Blickschule zählt im Übungskanal von `drohung` und `sicherheit` |

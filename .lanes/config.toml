@@ -116,7 +116,7 @@ budget = { rounds_per_day = 8 }
 role = "opus"
 section = "TE"
 port = 8968
-budget = { rounds_per_day = 30 }
+budget = { rounds_per_day = 100 }
 
 # Blickschule und Eröffnungsbegleiter (PLAN.md, Abschnitt 13). BS und LB laufen gleichzeitig (nur neue Dateien);
 # GL startet KAI nach BS und LB, BE nach TE und GL (vorher die BE-Dateien aus shared_files nehmen).
@@ -124,32 +124,32 @@ budget = { rounds_per_day = 30 }
 role = "opus"
 section = "BS"
 port = 8969
-budget = { rounds_per_day = 30 }
+budget = { rounds_per_day = 100 }
 
 [lanes.lb]
 role = "opus"
 section = "LB"
 port = 8970
-budget = { rounds_per_day = 30 }
+budget = { rounds_per_day = 100 }
 
 [lanes.gl]
 role = "codex"
 section = "GL"
 port = 8971
-budget = { rounds_per_day = 30 }
+budget = { rounds_per_day = 100 }
 
 [lanes.be]
 role = "opus"
 section = "BE"
 port = 8972
-budget = { rounds_per_day = 30 }
+budget = { rounds_per_day = 100 }
 
 # Warum dieser Zug (PLAN.md, Abschnitt 14): nur neue Dateien, läuft neben den anderen.
 [lanes.wa]
 role = "opus"
 section = "WA"
 port = 8973
-budget = { rounds_per_day = 30 }
+budget = { rounds_per_day = 100 }
 
 [schedule]
 safety_net = "3h"
