@@ -308,13 +308,13 @@ test('BE.6: Antworten der Blickschule gehen ins Antwortprotokoll und zählen im 
 
 // BE.8: say, input und pause aus app.js mit einem kleinen Ersatz für #talk (Höhen je Blase, Rollen wie im Browser begrenzt)
 const talkLauf=()=>{const app=datei('app.js'),teil=(von,bis)=>app.slice(app.indexOf(von),app.indexOf(bis,app.indexOf(von)));
- const code=teil('function say(','const ask=')+teil('let ank=null;','const choose=')+teil('async function pause(','\n');
+ const code=teil('function say(','const ask=')+teil('let ank=null;','const choose=')+teil('async function pause(','\n')+'\n'+app.slice(app.indexOf('async function wrongShow('),app.indexOf('gilt danach weiter'));
  const H=200,kids=[],k={clientHeight:H,s:0,children:kids,append(p){kids.push(p)},get firstChild(){return kids[0]},
   get scrollHeight(){return 12+kids.reduce((a,p)=>a+p.offsetHeight+8,0)},get scrollTop(){return this.s},set scrollTop(v){this.s=Math.min(Math.max(0,v),Math.max(0,this.scrollHeight-H))}};
  const el=()=>{const p={textContent:'',className:'',offsetHeight:60,get offsetTop(){return 12+kids.slice(0,kids.indexOf(p)).reduce((a,q)=>a+q.offsetHeight+8,0)},
   get isConnected(){return kids.includes(p)},remove(){kids.splice(kids.indexOf(p),1)},classList:{remove(c){p.className=p.className.split(' ').filter(x=>x!=c).join(' ')}}};return p};
- const doc={createElement:el,querySelectorAll:()=>kids.filter(p=>p.className.split(' ').includes('now'))},B={};
- const f=new Function('$','document','S','V','B','hush','wait','alive',code+'\nreturn {say,input,pause}')(s=>s=='#talk'?k:null,doc,{vmode:0},{quiet:async()=>{}},B,()=>{},async()=>{},()=>()=>{});
+ const doc={createElement:el,querySelectorAll:()=>kids.filter(p=>p.className.split(' ').includes('now'))},B={set(){},flag(){},arrows(){}};
+ const f=new Function('$','document','S','V','B','hush','wait','alive','RED','tick','choose',code+'\nreturn {say,input,pause,wrongShow}')(s=>s=='#talk'?k:null,doc,{vmode:0},{quiet:async()=>{}},B,()=>{},async()=>{},()=>()=>{},'red',()=>{},async()=>'n');
  const unten=()=>Math.max(0,k.scrollHeight-H),zug=async()=>{const r=f.input('w');B.onmove({san:'e4'});await r};
  return {...f,k,kids,unten,zug}};
 const jetzt=kids=>kids.filter(p=>p.className.split(' ').includes('now'));
@@ -331,6 +331,13 @@ test('BE.8: Nach einem Zug bleibt die erste neue Blase oben im Bild, ohne Zug ro
  t.input('w');t.say('Neue Frage');assert.equal(t.k.scrollTop,t.unten(),'eine neue Frage löst den Anker');
  await t.zug();t.say('Anker');t.kids.splice(0);t.say('Neu');assert.equal(t.k.scrollTop,0,'Anker entfernt: zurück zur alten Regel');
  for(let i=0;i<20;i++)t.say('x'+i);assert.equal(t.kids.length,14,'höchstens 14 Blasen')});
+
+test('BE.8: Nach einem falschen Zug bleibt der Gegenzug oben, auch nachdem die Widerlegung auf dem Brett lief',async()=>{
+ const t=talkLauf();t.say('Frage');await t.zug();t.say('Sb5 ist es nicht. Darauf kommt: a6.','trap');const a=t.kids.at(-1);
+ await t.wrongShow({after:'f',to:'b5'},[{from:'a7',to:'a6',after:'g'}],{fen:'f0'});
+ for(const s of ['Die Idee der Lektion: …','Gesucht war Sc3.','Noch etwas','Und noch etwas','Ende'])t.say(s,'stat',null);
+ assert.equal(t.k.scrollTop,a.offsetTop-10,'Gegenzug bleibt oben im Bild');assert.deepEqual(jetzt(t.kids),[a]);
+ await t.zug();t.say('Neue Antwort','good');assert.deepEqual(jetzt(t.kids),[t.kids.at(-1)],'der nächste Zug setzt einen neuen Anker')});
 
 test('BE.8: Eigene Fehler nennen nach „Genau.“ nur dann die Folge der Engine, wenn der gespielte Zug ihr erster ist (BE.10-Vorgriff)',()=>{
  assert.match(datei('app.js'),/Genau\. \$\{d\?\.warum\|\|m\.lan!=b\.pv\[0\]\?'':gain\(x\.fen,b\.pv,b\.cp\)\.text\+'\.'\}/)});

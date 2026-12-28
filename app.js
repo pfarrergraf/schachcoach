@@ -112,9 +112,9 @@ async function userMove(c,x,L,quiz,again){const fen=c.fen();let clean=true,h=0,T
   await wrongShow(m,ms,{fen,last:c.history({verbose:true}).at(-1)});alive()}}
 // Fehlzug: rotes Feld mit Kreuz, Widerlegung mit rotem Pfeil, dann beliebig oft zeigen oder neu versuchen
 const RED='#d62b1f';
-async function wrongShow(m,ms,back){for(;;){B.set(m.after,{last:m});B.flag(m.to);let r=null;for(r of ms){await pause(900);B.arrows([[r.from,r.to,RED]]);await pause(800);B.set(r.after,{last:r});tick()}
+async function wrongShow(m,ms,back){const a=ank;for(;;){B.set(m.after,{last:m});B.flag(m.to);let r=null;for(r of ms){await pause(900);B.arrows([[r.from,r.to,RED]]);await pause(800);B.set(r.after,{last:r});tick()}
   if(r)B.arrows([[r.from,r.to,RED]]);const k=await choose([r&&['Nochmal zeigen','z'],['Noch einmal versuchen','n',1]].filter(Boolean));alive();if(k=='n')break}
- B.set(back.fen,{last:back.last})}
+ ank=a;B.set(back.fen,{last:back.last})}// BE.8: die Widerlegung pausiert, der Anker (Grund, Gegenzug) gilt danach weiter
 // ---------- Taktik (Lichess-Aufgaben: [id,fen,züge,wertung,themen])
 async function pickPuzzle(theme){const P=await puz();if(!P.length)return null;const seen=new Set(S.seen),weak=Object.entries(S.th).filter(([,v])=>v[1]>=5).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).slice(0,4).map(v=>v[0]),t=theme||(weak.length&&Math.random()<.45?rnd(weak):null);
  const aim=S.r-60+Math.random()*120;for(const span of [80,160,300,700,3e3]){const l=P.filter(p=>Math.abs(p[3]-aim)<span&&!seen.has(p[0])&&(!t||p[4].split(' ').includes(t)));if(l.length)return rnd(l)}const alt=theme?P.filter(p=>p[4].split(' ').includes(theme)):P;return rnd(alt.sort((a,b)=>Math.abs(a[3]-S.r)-Math.abs(b[3]-S.r)).slice(0,25))}
