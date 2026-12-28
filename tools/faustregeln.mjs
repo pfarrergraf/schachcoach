@@ -19,6 +19,7 @@
 import fs from 'fs';import path from 'path';import {fileURLToPath} from 'url';
 import {pool,info} from './engine.mjs';
 import {anwendung} from '../faustregeln.js';
+import {Chess} from '../chess.js';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),DATEI=path.join(ROOT,'faustregeln-wert.json');
 export const KPK={SAAT:'fr-kpk-2026-12-28',ZAHL:200,TIEFE:26,TIEFE_NACH:40,REMIS_CP:50,GEWINN_CP:300,FAEDEN:16};
@@ -113,6 +114,23 @@ export const BEISPIELE={
  sc4:{regel:'schach',gilt:false,fen:'r3k3/5ppp/8/8/8/3Q4/5PPP/6K1 w - - 0 1',zug:'Qe4+'},
 };
 export const ANW_FAELLE={pflicht:{fen:'2k4r/1qp2p1p/1p6/8/Q7/1P6/2P4P/2KR4 b - - 0 1',zug:'Rd8'},...BEISPIELE};
+// GL.5: unabhängige Kontrollrechnung vor und nach jedem Beispielzug, jeweils nur die beste Linie.
+// Sie benutzt weder anwendung() noch dessen eingefrorene MultiPV-Werte.
+export const GEGENLESEN={TIEFE:26,FAEDEN:16,HASH:64};
+async function gegenlesen(){
+ if(info().kind!='native')throw Error('natives Stockfish nötig: STOCKFISH=$HOME/.local/bin/stockfish');
+ const e=await pool(GEGENLESEN.FAEDEN,{threads:1,hash:GEGENLESEN.HASH});let faelle;
+ try{faelle=await Promise.all(Object.entries(BEISPIELE).map(async([id,F])=>{
+  const c=new Chess(F.fen);c.move(F.zug);const after=c.fen();
+  const [vor]=await e.analyse(F.fen,{depth:GEGENLESEN.TIEFE});
+  const [nach]=await e.analyse(after,{depth:GEGENLESEN.TIEFE});
+  console.log('gegenlesen',id,'vor',vor.cp,'nach',-nach.cp);
+  return[id,{...F,after,vor,nach}]}))}finally{e.close()}
+ const alt=JSON.parse(fs.readFileSync(DATEI,'utf8'));
+ alt.gegenlesen={auswahl:GEGENLESEN,hinweis:'Unabhängige GL.5-Kontrolle: vor und nach aus Sicht der jeweiligen Seite am Zug; MultiPV 1.',faelle:Object.fromEntries(faelle)};
+ fs.writeFileSync(DATEI,JSON.stringify(alt,null,0).replace(/\],\[/g,'],\n[')+'\n');
+ console.log('gegenlesen',faelle.length,'Beispiele gerechnet');
+}
 const epd=fen=>fen.split(' ').slice(0,4).join(' ');
 // Rechenfunktion aus eingefrorenen Werten (Tests): unbekannte Stellung wirft, die Anwendung endet dann mit fertig:false
 export const anwendungRechne=werte=>fen=>{const z=werte[epd(fen)];if(!z)throw Error('kein Wert: '+fen);return z.map(([cp,depth,...pv])=>({cp,depth,pv}))};
@@ -138,6 +156,7 @@ async function anwendungAlle(nur){
 if(process.argv[1]&&path.resolve(process.argv[1])==fileURLToPath(import.meta.url)){
  const a=process.argv.slice(2);
  if(a.includes('--kpk'))await kpk();
+ else if(a.includes('--gegenlesen'))await gegenlesen();
  else if(a.includes('--anwendung')){const n=a.indexOf('--nur');await anwendungAlle(n>=0?a[n+1].split(','):null)}
- else{console.error('Aufruf: node tools/faustregeln.mjs --kpk | --anwendung [--nur fall,fall]');process.exit(2)}
+ else{console.error('Aufruf: node tools/faustregeln.mjs --kpk | --anwendung [--nur fall,fall] | --gegenlesen');process.exit(2)}
 }

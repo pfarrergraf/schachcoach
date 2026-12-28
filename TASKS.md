@@ -306,7 +306,7 @@ begründet stehen gelassen.
 - [x] GL.2 Begleiter: jeden Eintrag des Piloten prüfen, vor allem `gegnerplan` und `plaene`; 20 Drohungen mit eigener Rechnung
 - [x] GL.3 Sprache: du-Form, ein Gedanke je Satz, verständlich bei 1400, deutsche Notation in der Anzeige
 - [x] GL.4 Warum-Einträge des Piloten (`warum.json`, Abschnitt WA, PLAN.md Abschnitt 14): jeden Eintrag gegen die Stellung halten, 20 Folgen aus `nicht` mit eigener Rechnung; zuletzt bearbeiten, wenn WA.4 abgehakt ist, sonst den Stand auf `main` prüfen und das im Status vermerken
-- [ ] GL.5 Faustregeln (PLAN.md Abschnitt 16, startet nach FR): Katalog schachlich prüfen (jede Regel, jede Bedingung, jede Beispielstellung mit eigener Rechnung), Sprache bei 1400 verständlich; Befunde im Katalog beheben und Werte neu erzeugen
+- [x] GL.5 Faustregeln (PLAN.md Abschnitt 16, startet nach FR): Katalog schachlich prüfen (jede Regel, jede Bedingung, jede Beispielstellung mit eigener Rechnung), Sprache bei 1400 verständlich; Befunde im Katalog beheben und Werte neu erzeugen
 
 ## BE – Einbau von Blickschule und Begleiter (startet nach TE und GL)
 

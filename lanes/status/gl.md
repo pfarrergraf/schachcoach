@@ -2,7 +2,76 @@
 
 ## Nächster Schritt
 
-Alle Punkte GL.1–GL.4 abgeschlossen. Runner: Commit-Auftrag übernehmen und außerhalb der Sandbox das volle Gate ausführen; Lektions- und Stimmhinweise im Beiblatt weiterreichen.
+GL.1–GL.5 abgeschlossen. Runner: gl.commit.json übernehmen, volles Gate vor dem Merge ausführen und die Stimm-/Einbauhinweise im Beiblatt weiterreichen.
+
+## GL.5 – Faustregeln (28.12.2026)
+
+FR.1–FR.4 sind im aktuellen TASKS.md abgehakt. Grundlage ist docs/vision-2500/PLAN.md,
+Abschnitt 16 (die im Auftrag genannte PLAN.md liegt dort). Alle zwölf Regeln, jede Bedingung,
+alle 48 Beispiele und der Pflichtfall sind geprüft. Katalog und FEST in faustregeln.js korrigiert,
+docs/faustregeln.md einschließlich echter Beispielausgaben synchronisiert.
+
+Befunde und Behandlung, je Regel:
+
+1. Figurentausch: Mehrmaterial macht nicht jeden Tausch gut. Regelsatz als Empfehlung;
+   Materialbilanz und gewinnbares Endspiel bleiben Voraussetzung.
+2. Bauerntausch: Materialnachteil rechtfertigt keinen beliebigen Tausch. Haltbare Verteidigung
+   und gefährliche Freibauern/offene Linien ausdrücklich berücksichtigen.
+3. KPK: König vor dem Bauern allein genügt nicht; ein Randbauer kann gewinnen. Allein laufender
+   Bauer als Gewinnweg ergänzt. kpk3 hat Könige a8/d5, keine aktuelle Opposition: falsche
+   Stellungsbehauptung entfernt. Bei remis gehaltenem Randbauern keine feste Königsroute behaupten.
+4. Quadrat: freier Bauernweg und Zugrecht ergänzt. Blockade/Deckung durch andere Bauern und
+   Könige bleiben Ausnahmen; q3/q4 bestätigen das rechnerisch.
+5. Turmmehrbauer: abgeschnittener König allein ist kein Lucena-Beweis. Lucena/Philidor sauber
+   erklärt, automatische Sätze nennen nur das Rechnungsergebnis. Die vorhandenen Schlüssel sind
+   keine vollständige Erkennung dieser Grundstellungen.
+6. Ungleichfarbige Läufer: Könige und Bauern gehören zur Bedingung. Weite Freibauern bzw.
+   zusätzliche Angriffsfiguren können die Verteidigung überfordern, garantieren aber keinen Gewinn.
+7. Dame/offener König: fehlende Bauern garantieren kein Dauerschach. Flucht und erzwungener
+   Damentausch ergänzen; aus Remiswerten keine bestimmte Dauerschachfolge behaupten.
+8. Springer am Rand: beliebiger Angriff macht keinen Zug gut. Wichtige Aufgabe als Ausnahme;
+   geometrische Angriffsfelder als Obergrenze, nicht als Zahl legaler Züge formuliert.
+9. Turmlinie/siebte Reihe: umkämpfte Linie oder angegriffener gedeckter Turm widerlegen den Zug
+   nicht. Eindringen, konkrete Ziele und dringendere Aufgaben als Bedingungen.
+10. Bauernraub: anhand der vier Beispiele bestätigt. Guter Bewertungsabstand belegt nur einen
+    konkurrenzfähigen Zug; automatisches „ohne Gefahr“ durch diesen belegten Satz ersetzt.
+11. Rochade: offene Mitte allein macht sie nicht gut. Sicherer Stand und notwendiger Zwischenzug
+    in der Bedingung; aus kleinem Bewertungsabstand keine Königssicherheit ableiten.
+12. Schach: kann Angriff verstärken oder Gleichgewicht halten, ohne Material zu gewinnen.
+    Keine unbelegte Verbesserung des gegnerischen Königs bzw. eigener Materialgewinn behauptet.
+
+Eigene Rechnung (kein Netz, keine GPU, höchstens 16 Stockfish-Fäden):
+
+- Alle 49 Anwendungsfälle mit dem bestehenden Erzeuger neu gerechnet: Tiefe 22, MultiPV alle,
+  null Abweichungen. Keine erzeugten Werte von Hand bearbeitet.
+- Alle 48 Beispiele zusätzlich unabhängig vor und nach dem Zug auf Tiefe 26, MultiPV 1;
+  keine Werte aus anwendung() benutzt. Null Abweichungen in der Einordnung. Wiederholbar mit
+  STOCKFISH=$HOME/.local/bin/stockfish node tools/faustregeln.mjs --gegenlesen.
+- Dauerhafte Belege: faustregeln-wert.json unter gegenlesen. Neues tests/faustregeln-gl.test.mjs
+  prüft Vollständigkeit, Legalität sämtlicher gespeicherter PVs, Tiefe, Bewertungsabstände und
+  Ergebnisse gegen die unabhängige Rechnung sowie die KPK-Gegenbeispiele.
+- Die vier Faustregel-Testdateien sind grün. Bestehende 200 KPK-Vergleiche bleiben grün.
+- Schwellwerte unverändert: gute Beispielzüge höchstens 23 cp zurück, teure mindestens 173 cp;
+  gewonnene Endspiele ab 483 cp, verlorene bis −542 cp, ausgeglichene bis 44 cp Betrag.
+- Pflichtfall: Mehrbauer bleibt unmittelbar nach Txd8+ Kxd8 erhalten, nicht notwendig nach
+  weiteren Damenschachs. Das erklärt den Satz; die taktische Widerlegung hat ohnehin Vorrang.
+  Der nur allgemein passende Übungsverweis sechste bleibt als BE.17-Einbauhinweis dokumentiert.
+
+Spur-Gate (exakt vorgegebene Befehle):
+
+- node --test tests/*.test.mjs: 60/63 Testdateien grün, darunter alle vier Faustregel-Dateien.
+  Drei ausschließlich durch die Sandbox bedingte Fehler, jeweils isoliert wiederholt:
+  tests/syntax.test.mjs: spawnSync /usr/bin/node EPERM;
+  tests/varianten.test.mjs: derselbe Fixture-Aufruf bestätigt status=1, error=EPERM,
+  stdout/stderr leer (/tmp/gl-varianten-spawn.log);
+  tests/be-messung.test.mjs: uv kann den Lock im schreibgeschützten Benutzer-Cache nicht anlegen
+  (EROFS/os error 30); auch mit UV_OFFLINE=1 identisch. Keine fachliche Testabweichung.
+- node tools/check.mjs: Exit 0, 144 Lektionen, drei vorhandene Gambit-Hinweise
+  (damiano, fishing-pole, kg-trap).
+
+Gemäß ausdrücklicher Sandbox-Ausnahme bereit; der Runner muss vor dem Merge das volle Gate fahren.
+Logs: /tmp/gl-gate-tests.log, /tmp/gl-gate-check.log; Rechnungen /tmp/gl-faust-neu.log,
+/tmp/gl-faust-kontrolle.log. Keine neuen Abhängigkeiten, keine Vertonung, kein eigener Commit.
 
 ## GL.4 – Warum-Pilot (28.12.2026)
 
