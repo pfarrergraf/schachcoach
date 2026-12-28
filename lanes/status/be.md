@@ -329,8 +329,25 @@ darauf angepasst; `app.js` blieb unverändert.
   doppelt gerechnet. Sxf1 kostet Stellung, kein Material: ohne „Deshalb wäre …“ wie jede Folge ohne Gewinn.
 - Im Browser nicht geprüft.
 
+## BE.18 Verpasste Chance im Urteil, feste Sätze sprechen
+
+- Urteil bei verpasster Chance (BE.14, `verpasst(R,m)`): „<Zug> lässt die Chance aus.“ statt „<Zug> ist ein Fehler.“, im Absatz
+  mit und ohne `anders`; danach „Der Zug verliert nichts sofort, aber die Stellung bot mehr.“ (vorher „…, lässt aber die Chance
+  der Stellung aus.“, das hätte das Urteil wiederholt).
+- Die festen Sätze der Karten stehen jetzt in `saetze.js` als `KARTE` und am Anfang von `FEST` (also in `alle()`, ohne `{zug}`);
+  `app.js` nimmt sie von dort (ANDERS, Wege, Chance, LEKTION_PLAN, IDEE_ZUG). Test „BE.18“ prüft, dass keiner mehr als Text in
+  `app.js` steht.
+- Kein `null` mehr bei Urteil, Absatz nach richtigem Zug, Folge (Schritte, Ergebnis, „Deshalb war …“), Pointe, verlockenden
+  Zügen, Unterschied der Wege, „Dein Weg:“/„Der beste Weg:“, Partiezug, Chance, LEKTION_PLAN, „Zieh deine Idee aufs Brett.“.
+  `voice.js` spricht nur, wenn alle Teile einen Clip haben, sonst bleibt der Satz stumm. Stumm (`null`) bleiben bewusst Sätze mit
+  Zahl: Gesamtlage, Rangliste, Platz des Zugs, Taktikzahl. Mit `vorab` (Taktik) spricht der Absatz weiter den Vorab-Satz.
+- **Neu zu vertonen** (Nachlauf des Integrators): „lässt die Chance aus.“ (nach dem Zug), „Der Zug verliert nichts sofort, aber
+  die Stellung bot mehr.“, „Gesucht ist hier aber ein anderer Zug.“, „Stockfish sieht hier einen anderen Zug vorn; die Lektion
+  folgt ihrem Plan.“, „Zieh deine Idee aufs Brett.“ (alle über `alle()`; „Dein Weg:“, „Der beste Weg:“ hat stimme.mjs schon).
+
 ## Nächster Schritt
 
-BE.19 erledigt. Offen und blockiert: BE.17 (wartet auf `docs/faustregeln.md` aus FR.4), BE.18 (Clips der festen Sätze),
-BE.20 (WL.8). Sobald eins frei ist, das nehmen. Hinweis an den Integrator: `widerlegt()` ohne Urteil
-(Kontrast, Sicher/Falle, `partieZeig`) rechnet die ganze Folge vorab und zeigt bei Ergebnis „nichts“ weiter stille Züge.
+BE.18 erledigt. Offen: BE.17 (wartet auf `docs/faustregeln.md` aus FR.4), BE.20 (WL.8 liegt auf main, braucht noch
+`faustregeln.js` vollständig; WL.8 liefert den Verweis notfalls als Kennung – prüfen, ob BE.20 ohne FR.4 gehen kann).
+Hinweis an den Integrator: `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle, `partieZeig`) rechnet die ganze Folge vorab
+und zeigt bei Ergebnis „nichts“ weiter stille Züge.

@@ -369,7 +369,18 @@ export const SATZ={
   "Schau auf einen deiner Bauern."
  ]
 };
+// BE.18: feste Sätze der Zug-, Fehler- und Taktikkarte (app.js). {zug} steht für den Zug; vertont wird der Rest ohne ihn.
+export const KARTE={
+ anders:'Gesucht ist hier aber ein anderer Zug.',
+ dein:'Dein Weg:',
+ best:'Der beste Weg:',
+ chance:'{zug} lässt die Chance aus.',
+ chanceGrund:'Der Zug verliert nichts sofort, aber die Stellung bot mehr.',
+ lektionPlan:'Stockfish sieht hier einen anderen Zug vorn; die Lektion folgt ihrem Plan.',
+ ideeZug:'Zieh deine Idee aufs Brett.'
+};
 export const FEST=[
+ ...Object.values(KARTE).map(s=>s.replace('{zug} ','')),
  "Partie beendet.",
  "Matt. Diesmal hat es dich erwischt.",
  "Matt! Gewonnen.",
