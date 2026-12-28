@@ -1,6 +1,6 @@
 // Lehr-Systematik: Karten, Planer, Musterblitz, Ernstfall, Messgrößen, Migration. Reine Logik, kein DOM.
 // Alle Zeiten kommen als Parameter (`jetzt` in ms), Zufall als `rng`; so ist alles in Node testbar. Beschreibung: docs/lernen.md
-import {Chess} from './chess.js';import {kompetenzKarte} from './kompetenz.js';
+import {Chess} from './chess.js';import {kompetenzKarte} from './kompetenz.js';import {EMPF} from './transfer.js';import * as Bs from './blickschule.js';
 export const DAY=864e5;
 export const KEY='schachcoach-lernen';
 const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;
@@ -242,3 +242,44 @@ export function migriere(S,kat,{jetzt=Date.now()}={}){const st=neuerStand(),heut
  for(const [t,bad,n] of S.gb||[])st.pt.push({t,einst:bad,zuege:n,z20:null,uhr:null,verbrauch:null,alt:1});
  st.migriert=jetzt;return st}
 export function ladeOderMigriere(S,kat,{storage=globalThis.localStorage,jetzt=Date.now()}={}){let st=laden(storage);if(!st){st=migriere(S,kat,{jetzt});speichern(st,storage)}return st}
+
+// ---------- Blickschule im Tagesplan (BE.1, Ablauf in app.js, Regeln in blickschule.js und docs/blickschule.md)
+// SEK: Länge des Schritts in „Heute“ (etwa drei Aufgaben der Form G oder eine Folge und zwei Aufgaben). JE_RUNDE: so viele
+// Aufgaben spielt der Schritt. KOMP: Die Blickschule übt drohung und sicherheit (SCHRITT_KOMPETENZ), darum kommt sie in
+// den Tagesplan, wenn die Empfehlung an einer dieser beiden arbeitet.
+export const BLICK={SEK:180,JE_RUNDE:3,KOMP:['drohung','sicherheit']};
+// Schritt der Blickschule hinter den letzten Kurschritt für drohung oder sicherheit; nichts, wenn alle Stufen bestanden sind.
+// Die Zeit kommt aus den Formen dieser Kompetenzen (die längste zuerst, jede behält EMPF.MIN_SEK), damit die Kur ihren Anteil
+// an der Einheit (EMPF.ANTEIL) nicht überschreitet; bleibt weniger als EMPF.MIN_SEK übrig, kein Schritt.
+export function blickSchritt(schritte,{fertig=false}={}){const i=schritte.findLastIndex(s=>BLICK.KOMP.includes(s.komp));if(fertig||i<0)return schritte;
+ const l=schritte.map(s=>({...s})),geber=l.filter(s=>BLICK.KOMP.includes(s.komp)&&s.form!='regel').sort((a,b)=>b.sek-a.sek);let sek=0;
+ for(const s of geber){const g=Math.max(0,Math.min(BLICK.SEK-sek,s.sek-EMPF.MIN_SEK));s.sek-=g;sek+=g}
+ if(sek<EMPF.MIN_SEK)return schritte;
+ return[...l.slice(0,i+1),{id:'k|blick',t:'Blickschule',d:'Vier Fragen nach jedem Zug des Gegners',x:['blick'],sek,komp:l[i].komp},...l.slice(i+1)]}
+// Erklärung zum eigenen Zug u (UCI) in Schritt 4 und Form F, aus den festen Sätzen der Blickschule. Rückgabe {fehler, zug, antwort,
+// zeig, saetze:[[baustein, p, fen]]} oder null (kein Wert). Bezug wie kandidat(): Gab es eine Chance (Schritt 3), misst der Verlust
+// gegen den zweitbesten Zug, denn die verpasste Chance erklärt der Satz zur Chance; die Antwort des Gegners zeigt die App nur,
+// wenn der Zug auch danach mindestens K.FEHLER_CP verliert. Matt nur, wenn der eigene Zug selbst ins Matt führt.
+export function blickRueck(A,u){const k=Bs.kontrolle(A.fen,A.wert,u);if(!k||k.fehler==null)return null;const x=Bs.zug(A.fen,u),K=Bs.K;
+ const r=Object.entries(A.wert.z).sort((a,b)=>b[1][0]-a[1][0]),v=A.wert.z[k.uci][0],ch=A.schritte[3].chance,cp=n=>Math.round(n/100),o=[];
+ if(!k.fehler){o.push([x.after&&new Chess(x.after).moves({verbose:true}).some(m=>m.captured||/[+#]/.test(m.san))?'sicher':'sicher_nichts',{},x.after]);return{fehler:false,zug:k.uci,antwort:null,zeig:null,saetze:o}}
+ const ref=ch?r[1][1][0]:r[0][1][0],verlust=ref-v,besser=ch?ch.uci:r[0][0];let antwort=null;
+ if(verlust>=K.FEHLER_CP&&k.antwort){const y=Bs.zug(x.after,k.antwort.uci);antwort=k.antwort.uci;o.push(['antwort',{zug:antwort},x.after]);
+  if(y.captured)o.push(['antwort_schlag',{dein:y.flags.includes('e')?y.to[0]+y.from[1]:y.to},x.after]);
+  if(y.san.endsWith('#'))o.push(['antwort_matt',{},x.after]);else if(y.san.endsWith('+'))o.push(['antwort_schach',{},x.after]);
+  if(v<=-K.MATT_CP)o.push(['verlust_matt',{},x.after]);else if(verlust<K.MATT_CP)o.push(['verlust',{n:cp(verlust)},x.after])}
+ o.push(['besser',{zug:besser},A.fen]);
+ if(ch&&k.uci!=ch.uci)o.push(r[1][1][0]<=-K.MATT_CP?['vorsprung_matt',{},A.fen]:['vorsprung',{n:cp(r[0][1][0]-r[1][1][0])},A.fen]);
+ return{fehler:true,zug:k.uci,antwort,zeig:besser,saetze:o}}
+// Ergebnis merken: nur der erste Versuch je Aufgabe und Stufe zählt (bestehen() in blickschule.js), darum nur er.
+// liste: [{id, k, s, richtig}] in zeitlicher Folge. Rückgabe true, wenn es der erste Versuch war.
+export function blickMerke(liste,e){if(!e||liste.some(x=>x.id==e.id&&x.s==e.s))return false;liste.push({id:e.id,k:e.k,s:e.s,richtig:!!e.richtig});return true}
+// Nächste Aufgabe auf Stufe s: zufällig unter den noch nicht versuchten (so bleiben die Klassen ausgeglichen und die Reihenfolge
+// verrät keine Klasse), sonst zufällig unter allen (zählt dann nicht mehr).
+export function blickWahl(aufgaben,liste,s,{rng=Math.random}={}){const da=new Set(liste.filter(x=>x.s==s).map(x=>x.id)),neu=aufgaben.filter(a=>!da.has(a.id));
+ return(neu.length?rnd(rng,neu):rnd(rng,aufgaben))||null}
+// Nächste Folge zum Zuschauen: die Klassen im Wechsel, zuerst die noch nicht gesehenen, sonst die am längsten nicht gesehene.
+// folgen: FOLGEN aus blickschule.js, gesehen: ids, zuletzt gesehen hinten.
+export function blickFolge(folgen,gesehen){const ks=Object.keys(folgen),n=Math.max(...ks.map(k=>folgen[k].length)),l=[];
+ for(let i=0;i<n;i++)for(const k of ks)if(folgen[k][i])l.push(folgen[k][i]);
+ return l.find(id=>!gesehen.includes(id))||l.slice().sort((a,b)=>gesehen.indexOf(a)-gesehen.indexOf(b))[0]||null}
