@@ -592,7 +592,37 @@ darauf angepasst; `app.js` blieb unverändert.
 - Tests „be-q1 …“ in `tests/profil.test.mjs` (3), BE.29/BE.31-Tests auf `save(alt)` umgestellt. Gate grün (668 Tests,
   check.mjs in Ordnung). Im Browser nicht geprüft.
 
+## BE.28 Profil vom PC kommt von selbst aufs Gerät (f7f30e3)
+
+- `tools/profil-bin.mjs <profil.json> <schlüsseldatei> [zielordner]`: prüft das Profil (`pruefen`), gzip, dann AES-GCM mit
+  12 Byte IV vorn, Schlüssel 22 Zeichen base64url (wie `tools/plan.mjs`). Schreibt erst `profil.bin`, dann `profil.ver`
+  (eine Zeile `<erstellt> <sha256 des Klartexts>`). Die Schlüsseldatei wird nur angelegt, solange es noch keine `profil.bin`
+  gibt; fehlt sie bei vorhandener `profil.bin`, bricht das Werkzeug ab (ein neuer Schlüssel sperrte alle Geräte aus).
+  Der Schlüssel steht nie in der Ausgabe. `.gitignore` nimmt `*.key` auf.
+- `profil.js`: `linkLesen()` nimmt `#profil=<22>` sofort beim Start aus der Adresse (`history.replaceState`), noch vor
+  `laden()`. `abholen()` holt höchstens einmal je Stunde (`sc-profil-zeit`; mit Link sofort) `profil.ver` mit
+  `cache:'no-store'`. Ist die Fassung gleich der gemerkten (`sc-profil-ver`), wird `profil.bin` nicht geholt. Sonst:
+  holen, entschlüsseln, entpacken, Prüfsumme gegen `profil.ver` (passt sie nicht, etwa neue ver zu alter bin, wird nichts
+  gemerkt, und beim nächsten Start versucht die App es gleich wieder). Ist das Profil älter (`aelter`), wird es still
+  übersprungen, die Fassung aber gemerkt. Sonst `speichern(o,'link')` (Liste „Übernahmen“, Weg Link). Der Schlüssel wird
+  erst nach geglücktem Entschlüsseln gespeichert, bei einem reinen Netzfehler nach dem Link aber auch (sonst wäre er weg,
+  weil die Adresse schon bereinigt ist). Fehler bleiben still, außer direkt nach dem Link.
+- `app.js`: `abholen` erst, wenn `laden()` wirklich fertig ist (nicht nach den 4 s), beim Start und beim Zurückkehren in
+  die App (Stundenbremse in `profil.js`). Danach wie bei der Datei: `pcKarten(alt)` (wartet jetzt auf `lernen()`, damit das
+  bisherige Profil beim Abgleich nicht verloren geht; gilt auch für Datei und Code) und `Pa.profilBis`. Die Zeile „Neue
+  Auswertung vom PC übernommen (Stand …)“ steht auf Heute (unter „Jetzt dran“) bzw. oben in Fortschritt; mitten in einer
+  Übung wird nichts neu aufgebaut.
+- `sw.js`: `profil.bin` und `profil.ver` stehen nicht in der Liste und werden im fetch-Handler vor jedem Zwischenspeicher
+  durchgereicht (der Handler hätte sonst jede Datei gleicher Herkunft zwischengespeichert und nach 1,5 s die alte gezeigt).
+  C nicht hochgezählt, weil keine Datei dazukommt.
+- Tests (`tests/profil.test.mjs`, BE.28): Hin- und Rückweg Werkzeug → App, Stundenbremse auch nach Neustart, unveränderte
+  Fassung ohne Abruf von `profil.bin`, neueres übernommen, älteres still übersprungen und nicht stündlich neu geladen,
+  falscher Schlüssel, Netz weg beim Link, Prüfsumme passt nicht, Werkzeug ohne Schlüsseldatei, async `save` in `binden`.
+- Für den Integrator: echte Datei bauen mit `node tools/profil-bin.mjs <profil.json> <schlüsseldatei außerhalb des Repos>`,
+  `profil.bin` und `profil.ver` committen, Link `<App-Adresse>#profil=<Inhalt der Schlüsseldatei>` einmal am Handy öffnen.
+  „Entfernen“ in Fortschritt löscht nur das Profil, nicht den Schlüssel: eine neue Fassung kommt danach wieder von selbst.
+
 ## Nächster Schritt
 
-be-q1 bereit (08709e1). Weiter: BE.28 (tools/profil-bin.mjs, profil.bin/profil.ver, `#profil=`, höchstens stündlich;
-Übernahme über `speichern(o,'link')` und danach `profilKarten(alt)` wie bei der Datei), dann BE.27.
+BE.28 bereit (f7f30e3). Weiter: BE.27 (`messung` im Profil verdichten, gepackt unter 250 kB; `mitProfil` liest altes
+und neues Format).
