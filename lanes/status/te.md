@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `te`
 
 ## Fortschritt
 
-TE.1, TE.2, TE.3, TE.5 und TE.6 fertig (5 von 7). TE.6 im Browser vollständig; das Profil vom PC fließt ein, sobald `tools/meine.py` den Schlüssel `messung` schreibt (Wiring).
+TE.1, TE.2, TE.3, TE.5 und TE.6 fertig (5 von 7). TE.4 ohne Prüfung eingebaut (Ursachenfrage, feste Sätze, Regel gesprochen); die Prüfung wartet auf `pruef.json`/`kontrast.json` aus PW.3. TE.6 im Browser vollständig; das Profil vom PC fließt ein, sobald `tools/meine.py` den Schlüssel `messung` schreibt (Wiring).
 
 ## TE.1: Antwortprotokoll und Stand Version 2
 
@@ -96,9 +96,27 @@ TE.1, TE.2, TE.3, TE.5 und TE.6 fertig (5 von 7). TE.6 im Browser vollständig; 
 - `style.css`: `.kv` (Kurve), `.kvw` (Wochentabelle). `sw.js`: Cache `sc-31`.
 - Tests: 4 neue in `tests/te.test.mjs` (Wochenbeginn, Verlauf, Darstellung, Profil-Vorrang) plus Einbau.
 
+## TE.4 (ohne Prüfung): Frage zur Ursache, feste Sätze, Regel gesprochen
+
+- `app.js` `uebe()`: nach jeder Fehlerkarte `ursacheFragen(x)`. Gefragt wird nur bei Fehlern aus eigenen Partien im
+  Browser (`X.F`, nicht `gut`), einmal je Fehler, solange kein `us` gespeichert ist; in einer Sitzung nie zweimal
+  (`GEFRAGT`). Frage `URSACHE_FRAGE` („Was war los?“) mit Stimme, Antworten aus `SELBST`. „Weiß nicht“ schreibt
+  nichts. Sonst `Pa.aendereFehler(fen, y=>selbst(y, id))`, danach `us` am Eintrag in `X.F` und `KPD.t=0`, damit
+  Fortschritt neu zählt. Karten aus dem PC-Profil und Schlüsselstellungen des persönlichen Plans haben keinen Eintrag
+  und werden nicht gefragt.
+- `partien.js`: `aendereFehler(fen, f)` ändert einen Eintrag in Store `e` (Schlüssel `fen`); fehlt er, `null`.
+  `eine()` schreibt vorhandene Einträge nicht über, `us` bleibt also bei neuer Auswertung stehen.
+- `saetze.js`: `URSACHE_FRAGE`, `REGEL_TITEL`; `alle()` erzeugt aus den Quellmodulen (kein Abschreiben): `REGELN`,
+  `URSACHEN`, `SELBST`, `FORMEN` (Name und Inhalt mit Punkt), Schritttitel `<Kompetenz>: <Form>` für alle Paare.
+  Persönliche Gründe aus `diagnose()` stehen nicht darin und werden nirgends gezeigt. Clips gibt es dafür noch nicht
+  (kein Nachvertonen); ohne Clip bleibt der Coach stumm.
+- `tue()` `regel`: Regeltext jetzt mit Stimme.
+- `sw.js`: `diagnose.js` in der Liste (saetze.js und app.js laden es), Cache `sc-32`.
+- Tests: 3 neue in `tests/te.test.mjs`.
+
 ## Prüfung
 
-- `node --test tests/*.test.mjs`: 330 bestanden, 0 Fehler (nach TE.6); `node --check app.js` ohne Fehler.
+- `node --test tests/*.test.mjs`: 351 bestanden, 0 Fehler (nach TE.4 ohne Prüfung); `node --check app.js` ohne Fehler.
 - `node tools/check.mjs`: alles in Ordnung, 144 Lektionen, 16 bekannte Hinweise (unverändert, keine Lektion geändert).
 
 ## Offen, nicht blockierend
@@ -118,7 +136,8 @@ TE.1, TE.2, TE.3, TE.5 und TE.6 fertig (5 von 7). TE.6 im Browser vollständig; 
 
 ## Nächster Schritt
 
-TE.4: Fehlerkarte mit Frage zur Ursache (`SELBST`, `selbst(e, id)` aus `diagnose.js`, Antwort am Fehler als `us`),
-Kur als Ablauf, feste Sätze in `saetze.js` (`REGELN`, Formnamen `FORMEN`, `URSACHEN`, Schritttitel), danach `regel`
-in `tue()` sprechen. Die Prüfung aus TE.4 und TE.7 erst, wenn `kontrast.json`/`pruef.json` auf `main` liegen.
+TE.4 Prüfung und TE.7 warten auf PW.3 (`pruef.json`, `kontrast.json` auf `main`). Dann: Prüfung als Ablauf in
+`app.js` (`pruef.json` erst beim Ziehen laden, `ziehe` → Paare spielen → `werte` → `mitPruefung`, Abbruch nach dem
+Ziehen speichert das Modell; Form D `kontrast` in `tue()`), `pruef.json`/`kontrast.json` nicht in `sw.js` vorladen,
+Startgrößen-Test (höchstens 60 kB mehr). Danach TE.4 und TE.7 abhaken.
 Wiring offen: `tools/meine.py` schreibt `messung` (docs/kompetenz.md, Punkt 13).

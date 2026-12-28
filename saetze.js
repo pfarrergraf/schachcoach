@@ -1,5 +1,5 @@
 // Fester Satzvorrat des Coachs. Aus diesen Sätzen entstehen die Sprachclips (tools/stimme.mjs).
-import {ENDSPIELE} from './endspiele.js';import {MATTS} from './matt.js';
+import {ENDSPIELE} from './endspiele.js';import {MATTS} from './matt.js';import {KOMPETENZEN} from './kompetenz.js';import {FORMEN,REGELN} from './transfer.js';import {URSACHEN,SELBST} from './diagnose.js';
 export const SATZ={
  "partie_start": [
   "Los geht es. Ich melde mich nur, wenn es wichtig wird.",
@@ -488,6 +488,9 @@ export const FEST=[
  "Das ist ein guter Zug.",
  "Beste Antwort:"
 ];
+// Frage nach einer Fehlerkarte aus eigener Partie (TE.4); die Antworten stehen in SELBST (diagnose.js).
+export const URSACHE_FRAGE='Was war los?';
+export const REGEL_TITEL='Regel für die nächsten Partien';
 export const zuegeRichtig=n=>n==0?'Noch kein Zug richtig.':n==1?'Ein Zug richtig.':`${n} Züge richtig.`;
 const letzte={};
 // Zufällige Variante, aber nie zweimal dieselbe hintereinander
@@ -506,4 +509,7 @@ export function alle(){const o=[...Object.values(SATZ).flat(),...FEST],W='kqrbn'
  for(const M of MATTS)o.push(M.titel+'.',`Setz in höchstens ${M.zuege} Zügen matt, mit höchstens ${M.sek} Sekunden eigener Bedenkzeit.`,'Die Uhr läuft nur, wenn du dran bist.',M.tipp);
  // Kofferpacken (kette.js): Linien haben höchstens 20 Züge
  for(let n=0;n<=20;n++){o.push(zuegeRichtig(n));if(n)o.push(`Noch einmal ab Zug ${n}.`,`Spiele alles von vorn bis Zug ${n}.`,`Bis Zug ${n} ist das Theorie.`);if(n&&n%5==0)o.push(`Zug ${n}:`)}
+ // Kreislauf (TE.4): Regeln, Übungsformen, Schritttitel aus empfehlung, Ursachen. Persönliche Gründe aus diagnose() gehören nie hierher.
+ o.push(URSACHE_FRAGE,REGEL_TITEL,...Object.values(REGELN).map(r=>r.text),...URSACHEN.map(u=>u.text),...SELBST.map(s=>s.text));
+ for(const f of FORMEN)o.push(f.name+'.',f.inhalt+'.');for(const k of KOMPETENZEN)for(const f of FORMEN)o.push(`${k.name}: ${f.name}`);
  return o}

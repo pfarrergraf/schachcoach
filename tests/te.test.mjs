@@ -199,7 +199,7 @@ test('TE.6: Kurverlauf als SVG mit Ausgangswert, dünne Wochen hohl, Tabelle je 
 test('TE.6: Einbau auf Fortschritt, Offline',()=>{const a=datei('app.js'),sw=datei('sw.js');
  assert.match(a,/const kpd=\(\)=>KPD\.d&&mitProfil\(KPD\.d,Pr\.profil\(\)\);/,'Profil vom PC hat Vorrang, auch für Heute');
  assert.match(a,/\+kurVerlaufHtml\(kurVerlauf\(kmod\(\),d,\{minuten:\(von,bis\)=>LZ\?Ln\.minutenJeKompetenz\(LZ,\{von,bis\}\):\{\}\}\)\)/);
- assert.match(sw,/const C='sc-31'/)});
+ assert.match(sw,/const C='sc-32'/)});
 
 test('TE.6: Profil vom PC hat Vorrang je Partie, jüngere Browser-Partien kommen dazu',()=>{const {mitProfil}=M6;
  const browser={partien:[{id:'a',sp:'blitz',at:1,n:9,zn:30},{id:'neu',sp:'blitz',at:T6-DAY,n:1,zn:40}],fehler:[{id:'a',art:'einsteller'},{id:'neu',art:'drohung'}]};
@@ -215,3 +215,28 @@ test('TE.6: Profil vom PC hat Vorrang je Partie, jüngere Browser-Partien kommen
  // Verlauf und Stand lesen die Quelle: Zeitnot zählt zu zeit, die Partie aus dem Profil zählt in der Kurwoche
  const v=kurVerlauf(kurModell(),d,{jetzt:T6});assert.equal(v.quelle,'profil');assert.equal(v.komp.sicherheit.wochen[0].klassen.blitz.fehler,1);
  const st=M6.kompetenzStand({...d,jetzt:T6});assert.equal(st.quelle,'profil');assert.equal(M6.kompetenzHtml(st).includes('aus deinem PC-Profil'),true)});
+
+// ---------- TE.4: Frage zur Ursache, feste Sätze, Regel mit Stimme
+import {SELBST,URSACHEN,selbst,zaehle} from '../diagnose.js';import {FORMEN,REGELN} from '../transfer.js';import {KOMPETENZEN} from '../kompetenz.js';
+import * as SZ from '../saetze.js';
+test('TE.4: Selbstauskunft überstimmt die Hypothese, „weiß nicht“ speichert nichts',()=>{
+ const g={id:'p1',at:T0,sp:'rapid',v:'standard'},e={id:'p1',fen:FEN,zug:12,art:'einsteller',san:'Nxe5',vor:80,nach:-250,ur:'nicht_gesehen'};
+ assert.equal(zaehle([e],[g]).ursachen.nicht_gesehen.n,1);
+ const s=selbst(e,'falsch_bewertet');assert.equal(s.us,'falsch_bewertet');assert.equal(e.us,undefined,'Eingabe bleibt unverändert');
+ const z=zaehle([s],[g]);assert.equal(z.ursachen.falsch_bewertet.n,1);assert.equal(z.ursachen.nicht_gesehen.n,0);
+ const w=SELBST.find(x=>x.id==null);assert.ok(w,'„weiß nicht“ steht in der Frage');assert.equal('us'in selbst(s,w.id),false,'löscht eine frühere Antwort');
+ for(const x of SELBST)if(x.id)assert.ok(URSACHEN.some(u=>u.id==x.id),x.id)});
+test('TE.4: feste Sätze für Regeln, Formen, Schritttitel, Ursachen und die Frage, keine persönlichen Gründe',()=>{const o=new Set(SZ.alle());
+ for(const r of Object.values(REGELN))assert.ok(o.has(r.text),r.id);for(const u of URSACHEN)assert.ok(o.has(u.text),u.id);for(const s of SELBST)assert.ok(o.has(s.text),s.text);
+ for(const f of FORMEN){assert.ok(o.has(f.name+'.'),f.id);assert.ok(o.has(f.inhalt+'.'),f.id);for(const k of KOMPETENZEN)assert.ok(o.has(`${k.name}: ${f.name}`),k.id+f.id)}
+ assert.ok(o.has(SZ.URSACHE_FRAGE));assert.ok(o.has(SZ.REGEL_TITEL));assert.ok(o.has('Regel für die nächsten Partien'),'Titel wie in empfehlung (transfer.js)');
+ assert.ok(![...o].some(t=>/Restzeit|Zugzeit|Fehlerart \w+:/.test(t)),'Gründe aus diagnose() bleiben draußen')});
+test('TE.4: Einbau der Frage nach der Fehlerkarte, Speichern am Eintrag, Regel gesprochen, Offline',()=>{const a=datei('app.js'),p=datei('partien.js'),sw=datei('sw.js');
+ assert.match(a,/async function uebe\(x\)\{[^\n]*Ln\.antwort\(LZ,x,r\);save\(\);await ursacheFragen\(x\);return r\}/,'nach jeder Fehlerkarte');
+ assert.match(a,/X\.F\.find\(y=>y\.fen==x\.fen&&y\.art!='gut'\);if\(!e\|\|e\.us\|\|GEFRAGT\.has\(e\.fen\)/,'nur eigene Fehler, einmal, ohne frühere Antwort');
+ assert.match(a,/ask\(URSACHE_FRAGE\);const id=await choose\(SELBST\.map\(s=>\[s\.text,s\.id\]\)\)/);
+ assert.match(a,/Pa\.aendereFehler\(e\.fen,y=>selbstAuskunft\(y,id\)\)/);assert.match(a,/if\(id==null\)return;/,'„weiß nicht“ schreibt nichts');
+ assert.match(p,/export async function aendereFehler\(fen,f\)\{const t=\(await db\(\)\)\.transaction\('e','readwrite'\)/);
+ assert.doesNotMatch(a,/\.grund\b/,'persönliche Gründe werden nicht gezeigt oder gesprochen');
+ assert.match(a,/if\(a=='regel'\)\{say\(\(Object\.values\(REGELN\)\.find\(r=>r\.id==k\)\|\|REGELN\._\)\.text\);/,'Regel mit fester Stimme');
+ assert.match(sw,/'diagnose\.js'/,'saetze.js und app.js laden diagnose.js, auch offline')});

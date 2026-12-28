@@ -264,11 +264,12 @@ Die Module sind fertig und getestet; der Einbau gehört TE. Je Punkt: wo, was, U
 5. **Fortschritt** (`app.js`, `index.html`): `stand()` zeigen, je Kanal Bereich und Datenmenge; bei `text` keine
    Einstufung.
 6. **Fehlerkarte** (`app.js`): nach der Karte die Frage aus `SELBST`, Antwort mit `selbst(e, id)` speichern.
+   Eingebaut (TE.4): `ursacheFragen` in `uebe()`, Speichern über `aendereFehler` in `partien.js`.
 7. **Kur und Prüfung als Ablauf** (`app.js`): `pruef.json` erst beim Ziehen laden (TE.7), `ziehe` → Paare spielen →
    `werte` → `mitPruefung`. Abbruch nach dem Ziehen speichert das Modell trotzdem (Paare sind verbraucht).
 8. **Feste Sätze** (`saetze.js`, TE.4): `REGELN`-Texte, Formnamen und -inhalte (`FORMEN`), Schritttitel aus
    `empfehlung` (`'Regel für die nächsten Partien'`, `'<Name>: <Form>'`), Texte aus `URSACHEN` und `SELBST`.
-   Persönliche Texte (`grund` aus `diagnose()`) bleiben stumm.
+   Persönliche Texte (`grund` aus `diagnose()`) bleiben stumm. Eingebaut (TE.4) in `alle()`, dazu `URSACHE_FRAGE`.
 
 ### Heute (TE.5)
 
