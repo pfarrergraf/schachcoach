@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `bs`
 
 ## Fortschritt
 
-BS.1 bis BS.3 fertig (3 von 5). BS.2 mit 30 je Klasse, nach Bändern ausgeglichen, nach der Entscheidung zu bs-q1.
+BS.1 bis BS.4 fertig (4 von 5). BS.2 mit 30 je Klasse, nach Bändern ausgeglichen, nach der Entscheidung zu bs-q1.
 
 ## BS.1: `blickschule.js`
 
@@ -95,9 +95,24 @@ Partien und Stellungen ausschließen, sonst schlägt der Trennungstest von BS an
 - Offen für GL.3 (Sprache): die vier Fragen bleiben in der Ich-Form aus `SCHRITTE` („wenn ich nichts tue“), die
   Antworten in der du-Form; „etwa 9 Bauern“ statt „die Dame“.
 
+## BS.4: Stufen, Bestehen, Kompetenzen
+
+- `STUFEN`: 1 = Form G mit Schritt 1 bis 4, 2 = Form G mit Schritt 2 und 4, 3 = Form F mit Uhr (`K.UHR_S` 15).
+- `loese(A, s, antworten, sek)`: Form G gelöst, wenn jeder Schritt der Stufe richtig ist (`werte`); Form F gelöst,
+  wenn der Zug kein Fehler ist und höchstens 15 s dauert, dazu `schritt` aus `fehlerSchritt`.
+- `bestehen(ergebnisse)`: je Aufgabe nur der erste Versuch, je Klasse die letzten `K.FENSTER` (10) davon; bestanden,
+  wenn jede Klasse mindestens `K.MIN_JE_KLASSE` (8) hat und mindestens `K.AUFSTIEG` (80 %) richtig. `FENSTER` ist eine
+  eigene Ergänzung: frühe Fehler verfallen, ohne dass Wiederholen derselben Aufgabe zählt.
+- `stufe(ergebnisse)`: erste nicht bestandene Stufe. `SCHRITT_KOMPETENZ`: 1, 2 → `drohung`; 3, 4 → `sicherheit`
+  (Plan nennt nur diese beiden). `kompetenzAntworten(e, t)` → `{t, id:'bs:<id>:<kp>', y:'blick', o, kp}` für
+  `uebung()` aus `kompetenz.js`; `kp` muss im Einbau (BE.6) mitgehen, `blick` steht nicht in `KARTE_KOMPETENZ`.
+- Simulation (`tests/blickschule-stufen.test.mjs`, Startwert 20261228 und 1 bis 3): Stufe 1, richtig je Klasse
+  drohung/chance/ruhig: immer „Drohung“ 17/30, 0/30, 0/30; immer „nichts“ 0/30, 0/30, 12/30; Raten 0/30 überall.
+  Der gute Lerner besteht alle drei Stufen. Jede Form G hält die drei schwachen Typen auch allein auf.
+
 ## Prüfung
 
-`node --test tests/*.test.mjs`: 420 bestanden, 0 fehlgeschlagen. `node tools/check.mjs`: in Ordnung (3 Hinweise aus
+`node --test tests/*.test.mjs`: 428 bestanden, 0 fehlgeschlagen. `node tools/check.mjs`: in Ordnung (3 Hinweise aus
 Lektionen, schon auf `main`).
 
 ## Befunde
@@ -106,8 +121,6 @@ Lektionen, schon auf `main`).
 
 ## Nächster Schritt
 
-BS.4: Stufen 1 bis 3 (1 = Form G alle Fragen, 2 = Form G nur Schritt 2 und 4, 3 = Form F mit Uhr, Ziel 15 s),
-Aufstieg ab 80 % bei mindestens acht Aufgaben je Klasse, Zuordnung der Schritte zu den Kompetenzen aus
-`kompetenz.js` (`drohung`, `sicherheit`), Simulation von vier Lernertypen (immer „Drohung“, immer „nichts“, Raten,
-gut) mit festem Startwert: nur der gute steigt auf. Danach BS.5 (`docs/blickschule.md`, Liste der festen Sätze aus
-`BAUSTEINE`, Test hält Dokument und Konstanten gleich).
+BS.5: `docs/blickschule.md` mit Formaten (Aufgabe, Wert, Ergebnis, Kompetenz-Antwort), Regeln, allen Konstanten aus `K`
+mit Begründung (neu: `AUFSTIEG`, `MIN_JE_KLASSE`, `FENSTER`, `UHR_S`), Aufrufen für den Einbau und der Liste der festen
+Sätze aus `BAUSTEINE`; ein Test hält Dokument, `K` und `BAUSTEINE` gleich.
