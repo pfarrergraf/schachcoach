@@ -143,7 +143,10 @@ test('BE.28 Hin- und Rückweg: Werkzeug verschlüsselt, App entschlüsselt über
   const v2=await s.setze(mit('2026-02-01'));s.null();assert.equal(await P.abholen({holen:s.holen,jetzt:T0+4*H}),null,'älteres Profil still übersprungen');
   assert.equal(P.profil().erstellt,'2026-03-08');assert.equal(g.st.get('p').erstellt,'2026-03-08');assert.equal(P.uebernahmen().n,2);assert.equal(g.ls.get('sc-profil-ver'),v2.ver.trim(),'gesehene Fassung gemerkt');
   s.null();assert.equal(await P.abholen({holen:s.holen,jetzt:T0+5*H}),null);assert.deepEqual(s.n,{'profil.ver':1},'älteres wird nicht stündlich neu geladen');
-  const Q=await import('../profil.js?be28a2');await Q.laden();s.null();assert.equal(await Q.abholen({holen:s.holen,jetzt:T0+5*H+1}),null);assert.deepEqual(s.n,{},'Stundenbremse gilt auch nach dem Neustart')}finally{raeume()}});
+  const Q=await import('../profil.js?be28a2');await Q.laden();s.null();assert.equal(await Q.abholen({holen:s.holen,jetzt:T0+5*H+1}),null);assert.deepEqual(s.n,{},'Stundenbremse gilt auch nach dem Neustart');
+  await s.setze(mit('2026-03-08'));assert.ok(await Q.abholen({holen:s.holen,jetzt:T0+6*H}));await Q.loeschen();assert.equal(await Q.abholen({holen:s.holen,jetzt:T0+8*H}),null,'nach Entfernen kommt dieselbe Fassung nicht von selbst');assert.equal(Q.profil(),null);
+  Q.linkLesen('#profil='+KEY);const r3=await Q.abholen({holen:s.holen,jetzt:T0+8*H+1});assert.match(r3.satz,/Stand 8\.3\.2026/,'der Link bringt sie zurück');assert.equal(Q.profil().erstellt,'2026-03-08');assert.equal(Q.uebernahmen().l[0].weg,'link');
+  await s.setze(mit('2026-02-01'));Q.linkLesen('#profil='+KEY);assert.deepEqual(await Q.abholen({holen:s.holen,jetzt:T0+9*H}),{fehler:'Das Profil vom PC ist älter als das auf diesem Gerät. Das vorhandene bleibt.'},'nach dem Link sagt die App, warum nichts kam');assert.equal(Q.profil().erstellt,'2026-03-08')}finally{raeume()}});
 test('BE.28 falscher Schlüssel: Meldung nur direkt nach dem Link, nichts gespeichert, nichts gemerkt',async()=>{const g=geraet();setze(g);
  try{const P=await import('../profil.js?be28b');await P.laden();const s=server();await s.setze(mit('2026-03-01'));P.linkLesen('#profil='+FALSCH);
   const r=await P.abholen({holen:s.holen,jetzt:T0});assert.deepEqual(r,{fehler:'Das Profil vom PC ließ sich nicht öffnen. Prüf den Link und deine Internetverbindung.'});

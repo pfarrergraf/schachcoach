@@ -103,7 +103,7 @@ let LK=null;
 export function linkLesen(h=globalThis.location?.hash||''){const m=/^#profil=([\w-]{22})$/.exec(h);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch{}return LK=m[1]}
 // Erst nach laden() aufrufen, sonst hielte aelter() ein älteres profil.bin für neu. Rückgabe: null (nichts Neues, Fehler still),
 // {fehler} nur direkt nach dem Link, {alt,o,satz} nach der Übernahme (alt = bisheriges Profil, für das Fehlertraining).
-// Ein falscher Schlüssel wird nicht gespeichert; ist nur das Netz weg, bleibt der Schlüssel aus dem Link für den nächsten Versuch.
+// Der Link übernimmt auch eine schon gesehene Fassung (etwa nach „Entfernen“), nur kein älteres Profil. Ein falscher Schlüssel wird nicht gespeichert; ist nur das Netz weg, bleibt der Schlüssel aus dem Link für den nächsten Versuch.
 export async function abholen({link=LK,holen=globalThis.fetch,jetzt=Date.now()}={}){LK=null;const k=link||lg(KK);if(!k)return null;
  if(!link&&jetzt-(+lg(KZ)||0)<STUNDE)return null;ls(KZ,String(jetzt));
  const fehl=t=>link?{fehler:t||'Das Profil vom PC ließ sich nicht öffnen. Prüf den Link und deine Internetverbindung.'}:null,netz=()=>{if(link)ls(KK,link);return fehl()};
@@ -113,7 +113,7 @@ export async function abholen({link=LK,holen=globalThis.fetch,jetzt=Date.now()}=
  try{const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']),d=await entpacken(new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));
   ls(KK,k);if(v.split(' ')[1]!=await sha(d)){ls(KZ,'0');return fehl('Die Auswertung vom PC ist noch nicht ganz hochgeladen. Sie kommt beim nächsten Öffnen der App.')}
   o=pruefen(JSON.parse(new TextDecoder().decode(d)))}catch{return fehl()}
- if(v==lg(KV)||aelter(o)){ls(KV,v);return null}
+ if(!link&&v==lg(KV)||aelter(o)){ls(KV,v);return aelter(o)?fehl('Das Profil vom PC ist älter als das auf diesem Gerät. Das vorhandene bleibt.'):null}
  const alt=profil();try{await speichern(o,'link')}catch(e){return fehl(e.message)}
  ls(KV,v);return{alt,o,satz:`Neue Auswertung vom PC übernommen (Stand ${tag(o.erstellt||o.stand.bis)}).`}}
 export{key as fenKey,THEME};
