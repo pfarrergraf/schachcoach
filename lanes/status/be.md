@@ -474,6 +474,6 @@ darauf angepasst; `app.js` blieb unverändert.
 
 ## Nächster Schritt
 
-Nichts offen im Abschnitt BE (BE.25 erledigt). Nur wenn neue BE-Punkte in TASKS.md stehen oder die Antwortdatei etwas verlangt, weiterarbeiten.
+main in be gemergt (28.12.). Offen: BE.26 (Partieblick und jede Urteilskarte mit voller Erklärung aus `widerlegung.js` statt Einzeiler aus `gain`), danach BE.27 (`messung` im Profil verdichten, gepackt < 250 kB).
 Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle, `partieZeig`) rechnet die ganze Folge vorab
 und zeigt bei Ergebnis „nichts“ weiter stille Züge.
