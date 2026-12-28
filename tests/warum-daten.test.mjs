@@ -8,7 +8,7 @@ const P=Wa.PILOT.map(id=>LESSONS.find(l=>l.id==id)),KA=Wa.karten(P);
 test('jeder eigene Zug der drei Lektionen hat warum, nicht und plan',()=>{
  assert.equal(D.v,Wa.V);assert.equal(KA.length,59);assert.deepEqual(Object.keys(D.e).sort(),KA.map(k=>k.id).sort());
  for(const k of KA){const e=Wa.eintrag(D,k.fen,k.soll);assert.ok(e,k.id);
-  assert.ok(e.warum?.length>0,k.id+': warum');assert.ok(Array.isArray(e.nicht),k.id+': nicht');assert.ok(e.plan?.s,k.id+': plan')}});
+  assert.ok(e.warum?.length>0,k.id+': warum');assert.ok(Array.isArray(e.nicht)&&e.nicht.length>=1,k.id+': nicht (nie leer, wa-q2)');assert.ok(e.plan?.s,k.id+': plan')}});
 
 test('jeder Eintrag besteht die Prüfung gegen Brett, Wert und Lektion',()=>{
  for(const k of KA){const F=Wa.pruefeEintrag(Wa.eintrag(D,k.fen,k.soll),{fen:k.fen,soll:k.soll,wert:W.e[k.epd],human:H,P:Wa.plan(P,k.id)});

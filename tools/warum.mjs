@@ -51,23 +51,23 @@ if(VORLAGE){for(const k of KA){const p=Wa.plan(P,k.id),w=wert(k.fen),L=P.find(l=
  for(const x of Wa.andere(k.fen,k.soll,{human:H,wert:w}))console.log(` nicht ${x.quelle} ${(x.a*100).toFixed(0)} %: ${fmt(k.fen,x.m)}`);
  console.log(` plan: ${p.z.join(', ')} · Folge ${p.f.join(' ')}${p.ende?' · Ende':''}`);console.log(' t:',texte(L,k.soll).join(' | '))}}
 
-// ---------- Einträge aus Notizen und Werten; jeder Eintrag muss pruefeEintrag leer bestehen
-const e={},fehlt=[],fehler=[],befunde=[],leer=[];
+// ---------- Einträge aus Notizen und Werten; jeder Eintrag muss pruefeEintrag und pruefeText leer bestehen
+const e={},fehlt=[],fehler=[],befunde=[];
 for(const k of KA){const N=NOT[k.id],w=wert(k.fen),p=Wa.plan(P,k.id),vs=Wa.verlust(w,k.soll);
  if(Wa.melden(w,k.soll))befunde.push(`${p.l}: ${k.soll} liegt ${vs} cp hinter ${Wa.bester(w)} (Tiefe ${w.t})`);
  if(!N){fehlt.push(k.id);continue}
- const an=Wa.andere(k.fen,k.soll,{human:H,wert:w});if(!an.length)leer.push(`${p.l}: ${k.soll}`);
+ const an=Wa.andere(k.fen,k.soll,{human:H,wert:w});if(!an.length)fehler.push(`${k.id}: kein anderer Zug`);
  const r={b:N.b,warum:[Wa.satz(k.fen,k.soll,N.b||[]),N.w].filter(Boolean).join(' '),
   nicht:an.map(({m})=>{const cp=Wa.verlust(w,m),s=N.n?.[m];if(!s)fehler.push(`${k.id}: Satz zu ${m} fehlt`);
-   return{m,cp,f:w.z[m].slice(1,1+K.FOLGE_MAX),s:[Wa.nichtSatz(m,cp,vs),s].filter(Boolean).join(' ')}}),
+   return{m,cp,f:w.z[m].slice(1,1+K.FOLGE_MAX),s:[Wa.nichtSatz(m,cp,vs,Wa.roh(w,k.soll,m)),s].filter(Boolean).join(' ')}}),
   plan:{z:p.z,f:p.f,s:p.z.length?[Wa.planSatz(p.z),N.p].filter(Boolean).join(' '):N.p||p.merksatz}};
  for(const m of Object.keys(N.n||{}))if(!an.some(x=>x.m==m))fehler.push(`${k.id}: Satz zu ${m}, der nicht ausgewählt ist`);
  if(!N.w)fehler.push(`${k.id}: w fehlt`);if(p.z.length&&!N.p)fehler.push(`${k.id}: p fehlt`);
  for(const f of Wa.pruefeEintrag(r,{fen:k.fen,soll:k.soll,wert:w,human:H,P:p}))fehler.push(`${k.id}: ${f}`);
+ for(const f of Wa.pruefeText(r,{fen:k.fen,soll:k.soll,ok:k.ok,w:k.w}))fehler.push(`${k.id}: ${f}`);
  e[k.id]=r}
 console.log(JSON.stringify({karten:KA.length,eintraege:Object.keys(e).length,ohneNotiz:fehlt.length,stellungen:new Set(KA.map(k=>k.epd)).size}));
 if(befunde.length)console.log(`Lektionszüge mehr als ${K.MELDEN_CP} cp hinter dem besten:\n `+befunde.join('\n '));
-if(leer.length)console.log(`Karten ohne anderen Zug (Lektionszug ist der beste, kein Zug ab ${K.ANTEIL_MIN*100} % in human.json): ${leer.length}\n `+leer.join('\n '));
 if(fehlt.length&&!VORLAGE)console.log('Ohne Notiz:\n '+fehlt.join('\n '));
 if(fehler.length){console.log('Fehler:\n '+fehler.join('\n '));process.exit(1)}
 if(fehlt.length){if(!VORLAGE)process.exit(1)}

@@ -77,6 +77,9 @@ test('Andere Züge: bester Zug von Stockfish zuerst, dann human.json ab 8 %, hö
  const WH={t:20,z:{h4:[60,'Nf6'],Bf4:[25,'Nf6']}};assert.deepEqual(Wa.andere(L0,'Bf4',{human:H,wert:WH}).map(x=>x.m),['h4','c4','Nf3']);
  // ist der Lektionszug der beste, kommt kein Engine-Zug dazu; seltene Züge (< 8 %) nie
  assert.deepEqual(Wa.andere(L0,'Nf3',{human:H,wert:WL}).map(x=>x.m),['c4','Bf4','e3']);
+ // bleibt die Auswahl leer (Lektionszug der beste, nichts in human.json), kommt der zweitbeste Zug dazu (wa-q2)
+ assert.deepEqual(Wa.andere('8/8/8/4k3/8/8/4P3/4K3 w - - 0 1','Kd2',{human:H,wert:{t:20,z:{Kd2:[300],e4:[100],Kf2:[280]}}}).map(x=>[x.m,x.quelle]),[['Kf2','zweiter']]);
+ assert.deepEqual(Wa.andere('8/8/8/4k3/8/8/4P3/4K3 w - - 0 1','Kd2',{human:H}),[]);
  const selten=hp.filter(x=>x.a<.08).map(x=>x.m);for(const m of selten)assert.ok(!Wa.andere(L0,'Bf4',{human:H}).some(x=>x.m==m));
  // tiefe Stellung ohne human.json: nur der Engine-Zug
  assert.deepEqual(Wa.andere('8/8/8/4k3/8/8/4P3/4K3 w - - 0 1','e4',{human:H,wert:{t:20,z:{Kd2:[300],e4:[100]}}}).map(x=>x.m),['Kd2']);
@@ -140,6 +143,14 @@ test('Schwächerer Lektionszug: „stärker“ mit Vorsprung, nie „spielbar“
  assert.equal(Wa.nichtSatz('c3',60,150),'c3 ist objektiv stärker, etwa 0,9 Bauern.');
  assert.equal(Wa.nichtSatz('Nf3',0,30),'Nf3 ist spielbar.');assert.equal(Wa.nichtSatz('Nf3',0,31),'Nf3 ist objektiv stärker, etwa 0,3 Bauern.');
  assert.equal(Wa.nichtSatz('e3',80,70),'e3 kostet etwa 0,8 Bauern.');
+ // Matt-Werte (±(10000-10n)): kein Abstand in Bauern, sondern ein Matt-Satz
+ assert.equal(Wa.nichtSatz('Nxc6',9804,0,[9960,156]),'Nxc6 lässt das Matt aus.');
+ assert.equal(Wa.nichtSatz('Qg6',30,0,[9990,9960]),'Qg6 setzt erst in 4 Zügen matt.');
+ assert.equal(Wa.nichtSatz('Qh5',0,9700,[300,9970]),'Qh5 ist stärker: Damit setzt du in 3 Zügen matt.');
+ assert.equal(Wa.nichtSatz('g4',9800,0,[200,-9980]),'g4 lässt ein Matt zu.');
+ assert.equal(Wa.nichtSatz('Kh1',20,0,[-9950,-9970]),'Kh1 ist spielbar.');
+ assert.equal(Wa.nichtSatz('e3',80,70,[10,-70]),'e3 kostet etwa 0,8 Bauern.');
+ assert.deepEqual(Wa.roh({t:20,z:{Ng6:[9990],Qg6:[9960,'Qh4']}},'Ng6','Qg6'),[9990,9960]);
  const W70={...WL,z:{...WL.z,Bf4:[-30,'Nf6','e3','e6']}},o={fen:L0,soll:'Bf4',wert:W70,human:H,P:PL};
  assert.equal(Wa.verlust(W70,'Bf4'),70);assert.ok(Wa.melden(W70,'Bf4'));
  const e=gut();e.nicht[0].s='Nf3 ist objektiv stärker, etwa 0,7 Bauern. Lf4 kommt dann einen Zug später.';
