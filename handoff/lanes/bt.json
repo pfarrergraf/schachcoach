@@ -1,0 +1,13 @@
+{
+  "lane": "bt",
+  "ready": null,
+  "done": false,
+  "waits_on": [],
+  "wiring": [
+    "Spur ru (RU.9): Format von linien-wert.json steht in docs/buch-und-engine.md (Abschnitte Format und Anzeige): linien.<id>.h[i] = [t Tiefe, e Bewertung vor dem Zug (Weiß-Sicht, cp), b bester, z zweitbester, d Abstand, v Verlust des Linienzugs, k b|g|s, u stabil], ez Endbewertung; Buchende = h[th][1] bzw. ez; Kopf motor/einst für die Nachprüfbarkeit. Datei folgt nach dem ersten Lauf.",
+    "sw.js: Die Spur trägt linien-wert.json in die Dateiliste ein, sobald die Datei da ist; Cache-Version C erhöht der Integrator (1 Zeichen)."
+  ],
+  "questions": [],
+  "next": "BT.1 abschließen. Lauf läuft losgelöst seit 29.12. 00:12 (Prozess 2298526, Sperrdatei ~/.local/share/schachcoach/linien-pruef.json.lock, Protokoll ~/.local/share/schachcoach/linien-pruef.log, Ende gegen 05:30). Prüfen: 'uv run --no-project --with chess python tools/linien-pruef.py stand'. KEINEN zweiten Lauf starten, solange der Prozess lebt (kill -0). Ist er tot und nicht fertig: denselben Befehl aus lanes/status/bt.md (Nächster Schritt) neu starten, er setzt fort. Fertig: 'linien-pruef.py schreiben', node --test tests/linien-wert.test.mjs, linien-wert.json in die Dateiliste von sw.js, 'linien-pruef.py bericht' (BT.2 in docs/buch-und-engine.md, Befunde prüfen und kurz einordnen), Spur-Gate, BT.1 und BT.2 abhaken, committen, ready setzen. Danach BT.3: Engine-Klasse in tools/linien.py auf den Zwischenstand von linien-pruef.py umstellen (Plan im Statusbericht, Abschnitt Annahmen).",
+  "round": {"turns": 45, "minutes": 25, "account": "c3"}
+}
