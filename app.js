@@ -130,8 +130,8 @@ function wlFolge(fen,stark=null){const t0=Date.now();let n=0,schwach=false;
 // „Deshalb war … ein Fehler.“ (null: keiner)
 async function folgeZeig(m,W,back,knopf,{vor=false,schluss}={}){const L=W.schritt?W:null;
  for(;;){if(vor)B.set(W.start);else{B.set(m.after,{last:m});B.flag(m.to)}
-  for(let i=0;;i++){let s=L?L.da(i):W.schritte[i];if(s===undefined&&L){s=await rechnend(()=>L.schritt(i));alive()}if(!s)break;
-   const z=Wl.zug(s.fen,s.uci),p=[[z.from,z.to,...s.seite=='a'&&!vor?[RED]:[]]];if(i){await choose([['Weiter',1,1]]);alive()}
+  for(let i=0;;i++){let s=L?L.da(i):W.schritte[i]??null;if(s===null)break;if(i){await choose([['Weiter',1,1]]);alive()}
+   if(s===undefined){s=await rechnend(()=>L.schritt(i));alive();if(!s)break}const z=Wl.zug(s.fen,s.uci),p=[[z.from,z.to,...s.seite=='a'&&!vor?[RED]:[]]];
    B.arrows(p);ank=0;say(de(s.satz),'',null);await still(700);B.set(z.after,{last:z});tick();B.arrows(p)}
   const E=(L?L.W:W).ergebnis,gew=E.art!='nichts';
   ank=0;say(de(E.satz),gew?vor?'good':'trap':'',null);const t=schluss===undefined?Wl.FEST.fehler.replace('{zug}',m.san):schluss;if(gew&&t)say(de(t),'',null);
@@ -139,7 +139,7 @@ async function folgeZeig(m,W,back,knopf,{vor=false,schluss}={}){const L=W.schrit
  if(!knopf)B.set(back.fen,{last:back.last})}
 // BE.15: Folge Zug um Zug (start = Stellung nach dem falschen Zug). Im Hintergrund folge mit max = 1, 2, … über denselben Speicher
 // (rechner), also je Schritt nur ein neuer Aufruf; Schritt i steht, sobald er gerechnet ist, der Rest rechnet weiter, während der
-// Schüler liest. da(i): Schritt | null (Folge zu Ende, keiner mehr) | undefined (noch nicht gerechnet); schritt(i) wartet darauf.
+// Schüler liest; „Weiter“ steht vor dem Warten, die Lesezeit deckt so die Rechnung. da(i): Schritt | null (Folge zu Ende, keiner mehr) | undefined (noch nicht gerechnet); schritt(i) wartet darauf.
 // halt=true beendet die Rechnung (die Karte ist fertig). W = die bisher gerechnete Folge, mit aus=true die ganze.
 function stueckweise(start,rechne){const F={start,W:null,aus:false,halt:false},warte=[],weck=()=>{for(const r of warte.splice(0))r()};
  const R=(f,o)=>F.halt?Promise.reject(Error('halt')):rechne(f,o);

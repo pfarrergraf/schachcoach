@@ -595,6 +595,8 @@ test('BE.15: Taktik nach falschem Zug: Urteil nach zwei Aufrufen, die Folge Zug 
  assert.ok(folgt(x,W.schritte,i)>0,'alle Schritte in der Reihenfolge der ganzen Folge');assert.ok(x.includes(de(W.ergebnis.satz)),'Ergebnis der ganzen Folge');
  assert.equal(new Set(r.gerechnet.map(g=>g.fen+g.multi)).size,r.gerechnet.length,'keine Stellung doppelt gerechnet');
  assert.equal(r.doppelt(),0);assert.ok(r.rech.every(p=>p.weg),'keine Rechenzeile bleibt stehen');
+ const a=datei('app.js'),fz=a.slice(a.indexOf('async function folgeZeig('),a.indexOf('\n// BE.15'));
+ assert.ok(fz.indexOf("choose([['Weiter'")<fz.indexOf('rechnend('),'erst „Weiter“, dann (nur falls nötig) warten: die Lesezeit deckt die Rechnung');
  const n=r.gerechnet.length;await new Promise(z=>setTimeout(z,20));assert.equal(r.gerechnet.length,n,'nach der Karte rechnet nichts weiter');
  assert.doesNotMatch(datei('app.js').slice(datei('app.js').indexOf('async function beurteilt(')),/^.*t=='fehler'\)\{const U=await urteilMehr/m,'Fehler rechnet nicht die ganze Widerlegung vorab')});
 
