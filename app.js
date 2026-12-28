@@ -41,16 +41,19 @@ function wert(w){const e=$('#wert');e.hidden=w==null;if(w==null)return;const{t,p
 // t: Text im Verlauf. v: gesprochene Fassung (Standard: derselbe Text, null: stumm).
 // c enthält 'task': aktuelle Aufgabe, steht fest über den Knöpfen (leerer Text räumt sie ab); sonst Verlauf in #talk
 function say(t,c='',v=t){const tk=/\btask\b/.test(c);if(tk){const e=$('#task');e.hidden=!t;e.textContent=t||'';e.className=c.replace('task','').trim();e.title=t&&v?'Antippen: noch einmal hören':'';e.onclick=t&&v?()=>{if(S.voice){V.hush();V.talk(v)}}:null}if(!t)return;
- if(!tk){const p=document.createElement('p');p.textContent=t;document.querySelectorAll('#talk .now').forEach(n=>n.classList.remove('now'));p.className='now '+c;if(v){p.title='Antippen: noch einmal hören';p.onclick=()=>{if(S.voice){V.hush();V.talk(v)}}}const k=$('#talk');k.append(p);while(k.children.length>14)k.firstChild.remove();k.scrollTop=p.offsetHeight>k.clientHeight-16?Math.max(0,p.offsetTop-10):k.scrollHeight}
+ // BE.8: Die erste Blase nach einem Zug (Grund, Gegenzug) bleibt oben im Bild und hervorgehoben; was folgt, rollt höchstens bis zu ihr
+ if(!tk){const p=document.createElement('p'),k=$('#talk'),fest=ank&&ank.isConnected;p.textContent=t;if(!fest)document.querySelectorAll('#talk .now').forEach(n=>n.classList.remove('now'));p.className=(fest?'':'now ')+c;if(v){p.title='Antippen: noch einmal hören';p.onclick=()=>{if(S.voice){V.hush();V.talk(v)}}}k.append(p);if(ank===0)ank=p;while(k.children.length>14)k.firstChild.remove();k.scrollTop=Math.max(0,(ank?.isConnected?ank:p).offsetTop-10)}
  if(v&&(tk||(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)))V.talk(v)}
 // aktuelle Frage: bleibt angeheftet, bis sie beantwortet ist
 const ask=(t,c='',v=t)=>say(t,'task '+c,v);
 function line(where,c){$('#line').hidden=!where;if(where){const h=c?c.history({verbose:true}):[],sw=h[0]?.color=='b'?1:0,n=h.length+sw,o=[];for(let i=Math.max(sw,n-6-(n%2));i<n;i++){const m=h[i-sw],z=m.before.split(' ')[5];o.push((m.color=='w'?z+'.':o.length?'':z+'…')+de(m.san))}$('#line').innerHTML=`<b>${esc(where)}</b> ${esc(o.join(' '))}`}}
 const hush=()=>V.hush();
 function acts(l){$('#acts').classList.remove('gross');$('#acts').replaceChildren(...l.filter(Boolean).map(([t,fn,p])=>{const b=document.createElement('button');b.textContent=t;if(p)b.className='p';b.onclick=()=>{hush();Promise.resolve(fn(b)).catch(e=>{if(!(e instanceof Stop))say(e.message)})};return b}))}
-let pend;function input(side){return new Promise(r=>{pend=r;B.can=side;B.onmove=m=>{hush();r({m})}})}
+// ank (BE.8): null aus, 0 scharf (nächste Blase wird Anker), sonst die Ankerblase. Der Zug schärft, neue Frage und Pause lösen.
+let ank=null;
+let pend;function input(side){ank=null;return new Promise(r=>{pend=r;B.can=side;B.onmove=m=>{hush();ank=0;r({m})}})}
 const choose=l=>new Promise(r=>acts(l.map(([t,v,p])=>[t,()=>{acts([]);r(v)},p])));
-async function pause(ms){const a=alive;await Promise.all([wait(ms),V.quiet()]);a()}
+async function pause(ms){ank=null;const a=alive;await Promise.all([wait(ms),V.quiet()]);a()}
 // kurze Pause, ohne auf die Stimme zu warten
 async function still(ms){const a=alive;await wait(ms);a()}
 async function show(moves,ms=850){for(const m of moves){await pause(ms);B.set(m.after,{last:m});tick()}}
@@ -109,9 +112,9 @@ async function userMove(c,x,L,quiz,again){const fen=c.fen();let clean=true,h=0,T
   await wrongShow(m,ms,{fen,last:c.history({verbose:true}).at(-1)});alive()}}
 // Fehlzug: rotes Feld mit Kreuz, Widerlegung mit rotem Pfeil, dann beliebig oft zeigen oder neu versuchen
 const RED='#d62b1f';
-async function wrongShow(m,ms,back){for(;;){B.set(m.after,{last:m});B.flag(m.to);let r=null;for(r of ms){await pause(900);B.arrows([[r.from,r.to,RED]]);await pause(800);B.set(r.after,{last:r});tick()}
+async function wrongShow(m,ms,back){const a=ank;for(;;){B.set(m.after,{last:m});B.flag(m.to);let r=null;for(r of ms){await pause(900);B.arrows([[r.from,r.to,RED]]);await pause(800);B.set(r.after,{last:r});tick()}
   if(r)B.arrows([[r.from,r.to,RED]]);const k=await choose([r&&['Nochmal zeigen','z'],['Noch einmal versuchen','n',1]].filter(Boolean));alive();if(k=='n')break}
- B.set(back.fen,{last:back.last})}
+ ank=a;B.set(back.fen,{last:back.last})}// BE.8: die Widerlegung pausiert, der Anker (Grund, Gegenzug) gilt danach weiter
 // ---------- Taktik (Lichess-Aufgaben: [id,fen,züge,wertung,themen])
 async function pickPuzzle(theme){const P=await puz();if(!P.length)return null;const seen=new Set(S.seen),weak=Object.entries(S.th).filter(([,v])=>v[1]>=5).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).slice(0,4).map(v=>v[0]),t=theme||(weak.length&&Math.random()<.45?rnd(weak):null);
  const aim=S.r-60+Math.random()*120;for(const span of [80,160,300,700,3e3]){const l=P.filter(p=>Math.abs(p[3]-aim)<span&&!seen.has(p[0])&&(!t||p[4].split(' ').includes(t)));if(l.length)return rnd(l)}const alt=theme?P.filter(p=>p[4].split(' ').includes(theme)):P;return rnd(alt.sort((a,b)=>Math.abs(a[3]-S.r)-Math.abs(b[3]-S.r)).slice(0,25))}
@@ -131,7 +134,7 @@ async function tactics(theme){await lernen();alive();for(;;){const r=await puzzl
 function erklaere(d){say(d.warum);if(d.uebersehen)say(d.uebersehen);if(d.merksatz)say(d.merksatz,'good');const k=[d.denkfehler,d.motiv&&d.motiv!='keins'?d.motiv:''].filter(Boolean).join(' · ');if(k)say(k,'stat',null)}
 async function mistake(x){const c=new Chess(x.fen),side=c.turn(),d=Pr.karte(x.fen);let erk=false;B.set(x.fen,{side});ask(d?.frage?`Aus deiner Partie: ${de(x.san)} war nicht gut. ${d.frage}`:`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`,'',`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`);const[b]=await analyse(x.fen,{ms:500});alive();let wrong=0,h=0;const t0=performance.now();
  for(;;){acts([['Tipp',()=>{h++;if(d?.tipp&&h==1)say(d.tipp);else h<=(d?.tipp?2:1)?B.hint(b.pv[0].slice(0,2)):B.arrows([[b.pv[0].slice(0,2),b.pv[0].slice(2,4)]])}],['Was droht?',()=>threat(x.fen)]]);const{m}=await input(side);alive();acts([]);const[r]=m.san.endsWith('#')?[{cp:-1e4,pv:[]}]:await analyse(m.after,{ms:350});alive();const loss=b.cp+(r?.cp??0);
-  if(loss<=50){ask('');say(`${de(m.san)}. Genau. ${d?.warum?'':gain(x.fen,b.pv,b.cp).text+'.'}`,'good');if(d&&!erk)erklaere(d);else if(x.motiv&&THEME[x.motiv])say(THEME[x.motiv][0]+': '+THEME[x.motiv][1],'',null);break}wrong++;const g=gain(m.after,r.pv,r.cp);say(`${de(m.san)}. Das reicht nicht. Darauf kommt: ${g.text}.`);if(d?.warum&&!erk){erk=true;erklaere(d)}await wrongShow(m,g.moves.slice(0,1),{fen:x.fen});alive()}
+  if(loss<=50){ask('');say(`${de(m.san)}. Genau. ${d?.warum||m.lan!=b.pv[0]?'':gain(x.fen,b.pv,b.cp).text+'.'}`,'good');if(d&&!erk)erklaere(d);else if(x.motiv&&THEME[x.motiv])say(THEME[x.motiv][0]+': '+THEME[x.motiv][1],'',null);break}wrong++;const g=gain(m.after,r.pv,r.cp);say(`${de(m.san)}. Das reicht nicht. Darauf kommt: ${g.text}.`);if(d?.warum&&!erk){erk=true;erklaere(d)}await wrongShow(m,g.moves.slice(0,1),{fen:x.fen});alive()}
  bump('fehler');if(x.art)bump('fehler:'+x.art);done('mist');return{ok:!wrong,tipp:h>0,fehl:wrong,sek:(performance.now()-t0)/1e3}}
 const faelligeFehler=()=>{const h=Ln.tag();return Object.entries(LZ.karten).filter(([,c])=>c.typ=='fehler'&&!c.fertig&&c.f<=h).map(([id,c])=>({id,typ:'fehler',fen:c.fen,san:c.san,seite:c.fen.split(' ')[1],best:c.best,motiv:c.motiv,art:c.art}))};
 function addMistake(fen,san,art){if(LZ){const k=Ln.fehlerHinzu(LZ,fen,san,{art});save();return k}}
