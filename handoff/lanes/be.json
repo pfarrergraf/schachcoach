@@ -1,6 +1,6 @@
 {
  "lane": "be",
- "ready": "3f397b62be2c56ab72323f85fc0808c6c235793b",
+ "ready": "8a31da244d740d4114c80e29122af182c6eaef9e",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -14,13 +14,14 @@
   "explain.js (Integrator, optional): gain() hat in app.js keinen Aufrufer mehr (nur noch tests/explain.test.mjs); kann bei Gelegenheit samt Test entfallen.",
   "BE.29/BE.31 (Integrator, Hinweis): neue Texte (Statuszeile mit Zeitraum, erstellt, übernommen; Liste 'Übernahmen'; Rückfrage 'Dieses Profil ist älter als das vorhandene. Trotzdem übernehmen?'; 'Nicht übernommen. Das vorhandene Profil bleibt.'; Knöpfe aus BE.29, Speicher-voll-Hinweis) sind nur Anzeige, keine Vertonung nötig. Bitte im Browser am Handy prüfen: Statuszeile oben in Fortschritt antippen öffnet 'Übernahmen'; Übernahme einer echten Profildatei; zweite Wahl derselben Datei; ältere Datei löst die Rückfrage aus.",
   "BE.31 (Integrator, Hinweis): die Rückfrage bei älterem Profil nutzt das native confirm() (sonst nirgends in der App; binden() nimmt eine eigene Funktion über ctx.frage, falls ein In-Page-Dialog gewünscht ist).",
-  "be-q1 (Integrator, Hinweis): Übungsstand der Profil-Stellungen liegt im Planer (LZ.karten['f|<EPD>']), keine zweite Tabelle; widersprechen, falls doch eine eigene IndexedDB-Tabelle gewünscht ist. Neuer Satz 'Profil übernommen. Die Fehlstellungen kommen gleich ins Fehlertraining.' ist nur Anzeige."
+  "be-q1 (Integrator, Hinweis): Übungsstand der Profil-Stellungen liegt im Planer (LZ.karten['f|<EPD>']), keine zweite Tabelle; widersprechen, falls doch eine eigene IndexedDB-Tabelle gewünscht ist.",
+  "BE.28 (Integrator): echte Dateien bauen mit `node tools/profil-bin.mjs <profil.json> <schlüsseldatei außerhalb des Repos>` und profil.bin + profil.ver committen (.gitignore hat jetzt *.key). Neue Sätze ('Neue Auswertung vom PC übernommen (Stand …).', 'Das Profil vom PC ließ sich nicht öffnen. Prüf den Link und deine Internetverbindung.', 'Die Auswertung vom PC ist noch nicht ganz hochgeladen. Sie kommt beim nächsten Öffnen der App.', 'Das Profil vom PC ist älter als das auf diesem Gerät. Das vorhandene bleibt.') sind nur Anzeige, keine Vertonung. Am Handy prüfen: Link öffnen → Adresszeile ohne #profil=, Zeile auf Heute, in Fortschritt unter Übernahmen 'Link'; Link ein zweites Mal; Link offline (Meldung, danach online klappt es ohne Link beim nächsten Start); Entfernen, dann Link erneut. sw.js geändert, C nicht hochgezählt (keine neue Datei)."
  ],
  "questions": [],
- "next": "be-q1 bereit (08709e1 + Statusbericht 2ee5b56, Gate grün: 668 Tests, check.mjs in Ordnung). Nächster Punkt: BE.28. (1) tools/profil-bin.mjs <profil.json> <schlüsseldatei>: gzip, dann AES-GCM mit IV vorn, Byte-Layout genau wie tools/plan.mjs (IV-Länge, Schlüssel = 22 Zeichen base64url → 16 Byte); profil.ver = eine Zeile Stand + Prüfsumme des Klartexts; Schlüsseldatei bei Bedarf anlegen; ohne Schlüsseldatei profil.bin nicht überschreiben. (2) profil.js: Entschlüsseln (Helfer aus plan.js importieren, falls exportiert, sonst die wenigen Zeilen duplizieren – plan.js ist Shared). (3) app.js: #profil=<22> lesen, nach localStorage sc-profil-key, mit history.replaceState aus der Adresse entfernen, bevor ein Hash-Router (#plan= u. a.) es sieht; höchstens stündlich profil.ver mit cache:'no-store' holen; bei Abweichung profil.bin holen, entschlüsseln, entpacken; aelter() → still überspringen, aber gesehenen Stand merken (sc-profil-ver), sonst stündlich neu laden; nach geglücktem speichern(o,'link') Stand merken, dann profilKarten(alt) und Zeile 'Neue Auswertung vom PC übernommen (Stand …)'; Fehler still außer direkt nach dem Link. (4) sw.js: profil.bin/profil.ver nicht in die Liste UND im fetch-Handler ausdrücklich durchreichen (prüfen, ob er gleiche Herkunft allgemein cacht). (5) Tests: Hin- und Rückweg, falscher Schlüssel, unveränderte Fassung nicht neu geladen, älteres überschreibt kein neueres. (6) Fallen: a) ctx.save in app.js verwirft alt, wenn LZ noch null ist – beim Link-Weg der Normalfall (profil.ver beim Start, Katalog später). ctx.save async machen, vorher await lernen(), dann profilKarten(alt); in binden const n=await save(alt); der null-Zweig samt Satz kann dann weg. b) Der BE.29-Test prüft !/localStorage[^;]*sc-profil/ in app.js: sc-profil-key und sc-profil-ver samt Stand- und Altersprüfung daher in profil.js halten, app.js ruft nur eine Funktion mit dem Hash auf (so auch in Node testbar). Danach BE.27.",
+ "next": "BE.28 bereit (f7f30e3 + aa178a1, Statusbericht 8a31da2; Gate grün: 674 Tests, check.mjs in Ordnung). Nächster Punkt: BE.27 (TASKS.md): `messung` im Profil verdichten, damit das gepackte Profil wieder unter 250 kB liegt (Partien per Index statt Kennung, Fehler je Partie gezählt statt einzeln, nur was meine.js wirklich liest). Erzeugt in tools/meine.py (dort sucht man 'messung' und die Größenbremse), gelesen in meine.js über mitProfil (altes und neues Format lesen). Test mit erfundenen Partien: Baum bleibt erhalten, Größe unter der Grenze, Kennzahlen gleich wie mit dem alten Format. Vorher prüfen, ob meine.py/meine.js in shared_files stehen (meine.js nicht, meine.py nicht in der Liste). Danach done setzen, falls nichts mehr offen.",
  "round": {
-  "turns": 30,
-  "minutes": 25,
+  "turns": 32,
+  "minutes": 35,
   "account": "c3"
  }
 }
