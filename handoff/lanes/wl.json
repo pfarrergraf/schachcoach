@@ -1,22 +1,14 @@
 {
   "lane": "wl",
-  "ready": null,
+  "ready": "08e2f68",
   "done": false,
-  "waits_on": [
-    "Mensch/Integrator: Antwort auf wl-q3 (Schwelle GEHT_ANTEIL) in handoff/answers/wl.md"
-  ],
+  "waits_on": [],
   "wiring": [],
-  "questions": [
-    {
-      "id": "wl-q3",
-      "since": "2026-12-28",
-      "text": "WL.5, Schwelle für „Geht, aber es gab mehr“: PLAN 15.2 sagt „hält mindestens die Hälfte des Vorteils“, der verlangte Fall erreicht das selbst nicht. Dd4 hält bei Tiefe 18 auf c4 31 % der cp (114 von 370) bzw. 35 % in Gewinnaussicht, auf g4 41 % (136 von 329) bzw. 45 %; die Planzahlen (Tiefe 24, +1,7 gegen +4 bis +5) sind 34–43 % der cp bzw. 42–48 % in Gewinnaussicht. Geliefert ist (a): ein Drittel in Gewinnaussicht (K.GEHT_ANTEIL = 0.33; c4 liegt mit 0,35 knapp darüber), dazu „verliert nichts“ = kein Materialverlust am Ende des eigenen Wegs (Td5 verliert a2 und hält 3 % bzw. 19 %: Fehler). Optionen: (a) so lassen; (b) Hälfte wörtlich – dann ist der Planfall bei Tiefe 18 „Fehler“ und es braucht einen anderen Geht-Fall; (c) Hälfte in Gewinnaussicht bei Plantiefe – passt etwa zu den Planzahlen, aber die App rechnet im Browser 1 s und bekommt andere Werte. Welche?"
-    }
-  ],
-  "next": "WL.1–WL.5 fertig und in main (d08314a gemergt, 6e27516). Offen nur wl-q3: handoff/answers/wl.md auf eine Antwort prüfen. Keine Antwort: nichts tun, Beiblatt lassen. Bei (a): done:true setzen. Bei einem anderen Wert: K.GEHT_ANTEIL in widerlegung.js, Zeile GEHT_ANTEIL und Absatz „Lesart …“ in docs/widerlegung.md (Abschnitt „Urteil in drei Stufen (WL.5)“), Zusicherung anteil<0.5 bzw. >=GEHT_ANTEIL im Test „Urteil, Fall aus dem Plan …“ in tests/widerlegung.test.mjs. Wird der Planfall dadurch „Fehler“ (Option b), braucht es einen neuen Geht-Fall: Stellung mit tools/widerlegung.mjs --urteil (URTEIL_FAELLE, Zugliste in urteile()) einfrieren, Tests und Doku-Beispiel anpassen. Gate: node --test tests/*.test.mjs; node tools/check.mjs.",
+  "questions": [],
+  "next": "wl-q3 umgesetzt in 08e2f68 (K.GEHT_PUNKTE=10, K.GEHT_CP=80, GEHT_ANTEIL und urteil.anteil entfallen; Doku, Tests, Status angepasst). Nächste Runde: prüfen, ob 08e2f68 in main ist (git branch -r --contains 08e2f68 bzw. git merge-base --is-ancestor 08e2f68 main). Ja: ready:null, done:true setzen, Beiblatt committen. Nein: nichts tun.",
   "round": {
-    "turns": 4,
-    "minutes": 2,
+    "turns": 14,
+    "minutes": 10,
     "account": "c3"
   }
 }
