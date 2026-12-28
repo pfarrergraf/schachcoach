@@ -8,7 +8,7 @@ from pathlib import Path
 
 HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
-from texte import SAETZE, sprechtext, kanon
+from texte import SAETZE, sprechtext, kanon, fehlende_felder
 
 OUT = HIER.parent.parent / ".cache" / "tts-probe"
 REFTEXT = "Willkommen am Brett. Ich zeige dir heute, wie du deine Figuren sinnvoll entwickelst und dem Gegner keine Chance lässt."
@@ -58,7 +58,10 @@ def main():
         erg[p.name] = {"text": t, "wer": round(wer(spoken, t), 3)}
         print(p.name, erg[p.name], flush=True)
     for name, e in erg.items():
-        e["wer"] = round(wer(sprechtext(SAETZE[int(name.split("_")[1]) - 1]), e["text"]), 3)
+        soll = sprechtext(SAETZE[int(name.split("_")[1]) - 1])
+        e["wer"] = round(wer(soll, e["text"]), 3)
+        if fehlende_felder(soll, e["text"]):  # zusammengezogener Feldname fällt durch
+            e["wer"] = max(e["wer"], SCHWELLE + 0.01)
     ziel.write_text(json.dumps(erg, indent=1, ensure_ascii=False), encoding="utf-8")
 
     best, neu = {}, []

@@ -2,18 +2,20 @@
 
   serie.py <stimme b|c> [--batch 16] [--limit N] [--versuche 3]
   serie.py <stimme> --nachbessern     auffällige Clips (verschliffene Feldnamen) mit anderer Schreibung neu sprechen
+  --nur DATEI                         nur die Clips mit den Hashes aus DATEI (durch Leerraum getrennt); gilt für beide Läufe
 
 Läuft mit ~/parakeet_uv/.venv/bin/python (faster-whisper), startet qwen_worker.py im Qwen-Venv als Unterprozess.
 Fortsetzbar: fertige Clips (<cache>/<stimme>/m4a/<hash>.m4a) werden übersprungen. Protokoll: <cache>/log.jsonl.
 Eingabe <cache>/texte.json (Paket -> Hash -> gesprochener Text der App) und roh.json (Hash -> Originaltext) aus
 `node tools/stimme.mjs texte.json roh.json`. Ausgabe je Clip: eigenständige M4A (AAC-LC, mono, 24 kHz, 36 kbit/s, -18 LUFS).
 """
-import json, math, os, re, shutil, subprocess, sys, time
+import json, math, os, re, shutil, subprocess, sys, time, wave
 from pathlib import Path
+import numpy as np
 
 HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
-from texte import sprech_app, kanon
+from texte import sprech_app, kanon, aussprache, fehlende_felder, ZUGANSAGE
 
 WURZEL = HIER.parent.parent
 CACHE = Path(os.environ.get("TTS_CACHE", next((p / ".cache" for p in (WURZEL, WURZEL.parent.parent) if (p / ".cache" / "tts-serie").exists()), WURZEL / ".cache")))  # <Repo>/.cache (Worktree: gemeinsamer Cache im Hauptrepo)
@@ -48,6 +50,31 @@ def wer(ref, hyp):
 
 def dauer_ok(sek, zeichen):
     return 0.3 + 0.03 * zeichen <= sek <= 1.5 + 0.13 * zeichen
+
+
+PAUSE_MS = 120  # Zugansage "…, Zeh, fünf.": so lang muss die längste Sprechpause sein (zusammengezogen: meist unter 100 ms)
+
+
+def pause_ms(wav):
+    """Längste leise Strecke (25 dB unter Spitze) innerhalb des Gesprochenen."""
+    with wave.open(str(wav)) as f:
+        x, n = np.frombuffer(f.readframes(f.getnframes()), dtype="<i2").astype("float32"), f.getframerate() // 100
+    r = np.array([np.sqrt(np.mean(x[i:i + n] ** 2)) for i in range(0, len(x) - n + 1, n)])
+    laut = r > r.max() * 10 ** (-25 / 20)
+    i = np.where(laut)[0]
+    best = lauf = 0
+    for q in laut[i[0]:i[-1] + 1] if len(i) else []:
+        lauf = 0 if q else lauf + 1
+        best = max(best, lauf)
+    return best * 10
+
+
+def feldfehler(ref, hyp, wav):
+    """Fehlende/zusammengezogene Feldnamen laut Abschrift; bei Zugansagen zusätzlich die Pause vor der Ziffer."""
+    n = fehlende_felder(ref, hyp)
+    if re.match(ZUGANSAGE, ref) and pause_ms(wav) < PAUSE_MS:
+        n += 1
+    return n
 
 
 TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,"
@@ -92,6 +119,7 @@ class Worker:
         assert r.get("bereit"), r
 
     def run(self, voice, texts, out, seed):
+        texts = [aussprache(t) for t in texts]
         mx = int(12.5 * min(40, max(4, max(len(t) for t in texts) / 8 + 2)))
         self.p.stdin.write(json.dumps({"voice": voice, "texts": texts, "out": [str(o) for o in out], "seed": seed, "max_tokens": mx}) + "\n")
         self.p.stdin.flush()
@@ -117,16 +145,16 @@ def genau(ref, hyp):
     return lev(r, h) / max(len(r), 1)
 
 
-SPRICH = {"be": ("B", "Beh", "Bee"), "ze": ("C", "Zeh", "Zee"), "de": ("D", "Deh", "Dee"), "ge": ("G", "Geh", "Gee"),
-          "a": ("A", "Ah", "A"), "e": ("E", "Eh", "E"), "ha": ("H", "Haa", "Ha"), "eff": ("F", "Eff", "Ef")}
+SPRICH = {"Beh": ("Beh", "B", "Bee"), "Zeh": ("Zeh", "C", "Zee"), "Deh": ("Deh", "D", "Dee"), "Geh": ("Geh", "G", "Gee"),
+          "Ah": ("Ah", "A", "Aah"), "Eh": ("Eh", "E", "Ehh"), "Hah": ("Hah", "H", "Haa"), "Eff": ("Eff", "F", "Ef")}
 
 
 def schreibweise(t, i):
-    """Sprechtext mit anderer Schreibung der Feldbuchstaben (i = 0 bis 2), z. B. „B drei“, „Beh drei“, „Bee drei“."""
-    return re.sub(r"\b(be|ze|de|ge|a|e|ha|eff)(?= (?:eins|zwei|drei|vier|fünf|sechs|sieben|acht)\b)", lambda m: SPRICH[m[1]][i], t)
+    """Modelltext (nach aussprache()) mit anderer Schreibung der Feldbuchstaben (i = 0 bis 2): „Beh drei“, „B drei“, „Bee drei“."""
+    return re.sub(r"\b(Beh|Zeh|Deh|Geh|Ah|Eh|Hah|Eff)(?=,? (?:eins|zwei|drei|vier|fünf|sechs|sieben|acht)\b)", lambda m: SPRICH[m[1]][i], t)
 
 
-def nachbessern(voice, grenze=0.1, runden=6):
+def nachbessern(voice, grenze=0.1, runden=6, nur=None):
     """Auffällige Clips neu sprechen (Zugansagen schon ab 0,03, sonst ab `grenze`), bester Versuch ersetzt den alten nur, wenn er besser ist."""
     texte = json.loads((SERIE / "texte.json").read_text(encoding="utf-8"))
     alt = {}
@@ -137,9 +165,10 @@ def nachbessern(voice, grenze=0.1, runden=6):
     todo = {}
     for p, l in texte.items():
         for h in l:
-            if h in alt:
-                e = genau(alt[h]["text"], alt[h]["gehoert"])
-                if e > (0.03 if p == "zuege" else grenze):
+            if h in alt and (nur is None or h in nur):
+                fehlt = fehlende_felder(alt[h]["text"], alt[h]["gehoert"])
+                e = genau(alt[h]["text"], alt[h]["gehoert"]) + fehlt
+                if fehlt or e > (0.03 if p == "zuege" else grenze):
                     todo[h] = e
     print(f"Nachbessern {voice}: {len(todo)} Clips", flush=True)
     if not todo:
@@ -156,13 +185,13 @@ def nachbessern(voice, grenze=0.1, runden=6):
             for i in range(0, len(offen), 12):
                 teil = offen[i:i + 12]
                 outs = [raw / f"{h}_{runde}.wav" for h in teil]
-                r = w.run(voice, [schreibweise(alt[h]["text"], runde % 3) for h in teil], outs, 4000 + 97 * runde + i)
+                r = w.run(voice, [schreibweise(aussprache(alt[h]["text"]), runde % 3) for h in teil], outs, 4000 + 97 * runde + i)
                 if not r["ok"]:
                     raise RuntimeError(r["err"])
                 for h, o, sek in zip(teil, outs, r["sek"]):
                     segs, _ = wm.transcribe(str(o), language="de", beam_size=5, vad_filter=False)
                     t = " ".join(q.text.strip() for q in segs)
-                    e = genau(alt[h]["text"], t) + (0 if dauer_ok(sek, len(alt[h]["text"])) else 1)
+                    e = genau(alt[h]["text"], t) + feldfehler(alt[h]["text"], t, o) + (0 if dauer_ok(sek, len(alt[h]["text"])) else 1)
                     if e < best.get(h, (todo[h],))[0]:
                         best[h] = (e, o, t, sek, runde)
             offen = [h for h in offen if best.get(h, (1,))[0] > 0]
@@ -182,8 +211,9 @@ def nachbessern(voice, grenze=0.1, runden=6):
 def main():
     a = sys.argv[1:]
     voice = a[0]
+    nur = set(Path(a[a.index("--nur") + 1]).read_text(encoding="utf-8").split()) if "--nur" in a else None
     if "--nachbessern" in a:
-        return nachbessern(voice)
+        return nachbessern(voice, nur=nur)
     basis = int(a[a.index("--batch") + 1]) if "--batch" in a else 16
     limit = int(a[a.index("--limit") + 1]) if "--limit" in a else None
     versuche = int(a[a.index("--versuche") + 1]) if "--versuche" in a else 3
@@ -194,7 +224,7 @@ def main():
     raw.mkdir(parents=True, exist_ok=True); (vd / "m4a").mkdir(parents=True, exist_ok=True)
     for f in raw.glob("*"):  # Reste eines abgebrochenen Laufs
         f.unlink()
-    clips = {h: sprech_app(roh[h]) for p in texte.values() for h in p}
+    clips = {h: sprech_app(roh[h]) for p in texte.values() for h in p if nur is None or h in nur}
     todo = sorted((h for h in clips if not (vd / "m4a" / f"{h}.m4a").exists()), key=lambda h: (len(clips[h]), h))
     if limit:
         todo = todo[:limit]
@@ -218,7 +248,7 @@ def main():
             # Stapel aus ähnlich langen Clips
             batch = todo[i:i + n]
             i += n
-            best = {h: None for h in batch}  # (wer, wav, text, sek)
+            best = {h: None for h in batch}  # (rang, wav, text, sek, wer); rang zählt Feldfehler voll
             nv = {}
             offen = list(batch)
             for versuch in range(versuche):
@@ -244,17 +274,18 @@ def main():
                 for h, o, sek in zip(offen, outs, r["sek"]):
                     t = abschrift(o)
                     e = wer(clips[h], t)
-                    gut = e <= SCHWELLE and dauer_ok(sek, len(clips[h]))
+                    fehlt = feldfehler(clips[h], t, o)
+                    gut = not fehlt and e <= SCHWELLE and dauer_ok(sek, len(clips[h]))
                     if not gut and e <= SCHWELLE:
-                        e = max(e, SCHWELLE + 0.01)  # Dauer unplausibel
-                    if best[h] is None or e < best[h][0]:
-                        best[h] = (e, o, t, sek)
+                        e = max(e, SCHWELLE + 0.01)  # Dauer unplausibel oder Feldname verschliffen
+                    if best[h] is None or fehlt + e < best[h][0]:
+                        best[h] = (fehlt + e, o, t, sek, e)
                     if not gut:
                         neu.append(h)
                     nv[h] = versuch + 1
                 offen = neu
             for h in batch:
-                e, o, t, sek = best[h]
+                _, o, t, sek, e = best[h]
                 ziel = vd / "m4a" / f"{h}.m4a"
                 try:
                     kodieren(o, ziel)

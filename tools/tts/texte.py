@@ -4,6 +4,7 @@ Ausgangspunkt ist speak() in explain.js ("Sf3" -> "Springer f 3"). Fürs TTS bes
 Ziffern als Wörter ("drei"), Buchstaben als Lautnamen ("eff", "de", "ge"), Rochade und "schlägt" ausgeschrieben.
 """
 import re
+from collections import Counter
 
 SAETZE = [
     "Du hast Weiß. Womit nimmst du dir sofort Raum in der Mitte und öffnest zugleich Dame und Läufer?",
@@ -42,9 +43,39 @@ def sprechtext(t, buchstaben="laut"):
     return t
 
 
+# Feldnamen: gesprochener Buchstabenname, sonst verschmelzen Buchstabe und Ziffer ("ze fünf" klang wie "Zippe")
+NAME = {"be": "Beh", "ze": "Zeh", "de": "Deh", "ge": "Geh", "a": "Ah", "e": "Eh", "ha": "Hah", "eff": "Eff"}
+_ZAHLWORT = "(?:eins|zwei|drei|vier|fünf|sechs|sieben|acht)"
+_FELD = r"\b(be|ze|de|ge|a|e|ha|eff) (?=" + _ZAHLWORT + r"\b)"
+ZUGANSAGE = r"^((?:Springer|Läufer|Turm|Dame|König|Bauer) (?:nach|schlägt) )(be|ze|de|ge|a|e|ha|eff) (" + _ZAHLWORT + r"\.)$"
+
+# Aussprachehilfen nur für das Modell (Muster, Ersatz). Prüftext, Protokoll und Clip-Schlüssel behalten die richtige Schreibung.
+AUSSPRACHE = [
+    (ZUGANSAGE, lambda m: f"{m[1]}{NAME[m[2]]}, {m[3]}"),  # Zugansage allein: hörbare Pause zwischen Buchstabe und Ziffer
+    (_FELD, lambda m: NAME[m[1]] + " "),  # im Satz ohne Komma, damit der Satz nicht zerhackt wird
+    (r"([Mm])att(?!h)", r"\1atth"),  # "Matt" am Satzanfang liest Qwen3-TTS englisch ("Mät"); "Matth" (wie Matthias) bleibt beim a
+]
+
+
+def aussprache(t):
+    """Letzter Schritt vor dem Sprachmodell: AUSSPRACHE anwenden."""
+    for muster, ersatz in AUSSPRACHE:
+        t = re.sub(muster, ersatz, t)
+    return t
+
+
+def fehlende_felder(ref, hyp):
+    """Anzahl der Feldnamen aus ref, die in der Abschrift hyp nicht als Buchstabe + Ziffer getrennt und richtig stehen."""
+    def felder(t):
+        w = kanon(t)
+        return Counter((a, b) for a, b in zip(w, w[1:]) if a in "abcdefgh" and len(a) == 1 and b in ZIFFERN.values())
+    hyp = re.sub(r"(?i)([a-h]\s?[1-8])(?=[a-h]\s?[1-8])", r"\1 ", hyp)  # Diagonalen: Whisper schreibt "C8H3"
+    return sum((felder(ref) - felder(hyp)).values())
+
+
 # Zur Prüfung: Lautnamen und Buchstaben auf eine Form bringen, Ziffern als Wörter
 KANON = {"eff": "f", "ef": "f", "be": "b", "bee": "b", "beh": "b", "ze": "c", "zee": "c", "zeh": "c", "de": "d", "dee": "d", "deh": "d",
-         "ge": "g", "geh": "g", "ha": "h", "eh": "e", "ah": "a"}
+         "ge": "g", "geh": "g", "ha": "h", "hah": "h", "haa": "h", "eh": "e", "ah": "a"}
 ZIFFERN = {"1": "eins", "2": "zwei", "3": "drei", "4": "vier", "5": "fünf", "6": "sechs", "7": "sieben", "8": "acht"}
 
 
