@@ -22,13 +22,21 @@ export const K={
  MATT_CP:9000,       // ab diesem Betrag ist ein Wert ein Matt; Abstände zwischen zwei Matts sind keine Bauern
  TIEFE_MIN:14,       // PLAN: mindestens Tiefe 14 oder eine Sekunde je Stellung (die App rechnet, das Modul meldet nur `tiefe`)
  BAUSTEINE_MAX:3,    // höchstens so viele Bausteine im Satz eines Zugs
+ // Begründung des richtigen Zugs (PLAN 15.1)
+ GLEICH_GUT_CP:50,   // ein anderer Zug liegt höchstens so weit hinter dem besten: „gleich gut“
+ GLEICH_GUT_MAX:4,   // höchstens so viele gleich gute Züge mit Namen
+ DROHT_CP:150,       // Lage: ab diesen Kosten des Freizugs (Nullzug) droht etwas (wie DROHT_CP in blickschule.js)
+ VERLOCKEND_CP:150,  // ein Schlagzug, Schach oder früher gespielter Zug verliert mindestens so viel: „verlockend, aber schlechter“
+ VERLOCKEND_MAX:3,   // höchstens so viele verlockende Züge, je mit Widerlegung
+ FOLGE_RICHTIG:5,    // PLAN: „die nächsten drei bis vier Halbzüge“: der gespielte Zug und bis zu vier weitere
 };
 
 const ART={p:'den Bauern',n:'den Springer',b:'den Läufer',r:'den Turm',q:'die Dame',k:'den König'},
  DAT={p:'dem Bauern',n:'dem Springer',b:'dem Läufer',r:'dem Turm',q:'der Dame',k:'dem König'},
  EIN={p:'einen Bauern',n:'einen Springer',b:'einen Läufer',r:'einen Turm',q:'eine Dame'},
  MEHR={p:'Bauern',n:'Springer',b:'Läufer',r:'Türme',q:'Damen'},ZAHL=['','ein','zwei','drei','vier','fünf','sechs','sieben','acht'],
- ZU={q:'Dame',r:'Turm',b:'Läufer',n:'Springer'},SEITE={w:'Weiß',b:'Schwarz'},W=Bg.WERT;
+ ZU={q:'Dame',r:'Turm',b:'Läufer',n:'Springer'},SEITE={w:'Weiß',b:'Schwarz'},W=Bg.WERT,
+ DEIN={p:'Dein Bauer',n:'Dein Springer',b:'Dein Läufer',r:'Dein Turm',q:'Deine Dame'};
 const anders=f=>f=='w'?'b':'w';
 export const epd=fen=>fen.split(' ').slice(0,4).join(' ');
 const UCI=/^[a-h][1-8][a-h][1-8][qrbn]?$/;
@@ -66,6 +74,10 @@ async function werte(rechne,fen,alle){let r;try{r=await rechne(fen,{alle})}catch
 //                            König steht auf der Nachbarlinie, und jedes Feld von l neben dem König ist von der Figur angegriffen
 // {t:'greift', f, z}         die Figur auf f greift die Einheit auf z neu an (Regel aus begleiter.js: gleich- oder höherwertige
 //                            Figur, zu wenig gedeckte Einheit; auch Abzug); nicht der König (das ist Schach)
+// {t:'rettet', z}            nur in der Begründung, gegen die Drohung aus der Lage: die gezogene Figur stand auf z und war dort
+//                            angegriffen, auf dem Zielfeld greift sie keine gegnerische Figur an
+// {t:'verhindert', z}        nur in der Begründung: der Drohzug z (SAN) war nach einem Nullzug möglich und ist nach dem Zug
+//                            nicht mehr möglich (gleiche SAN mit Schach- oder Mattzeichen)
 // {t:'vor', z}               bereitet den eigenen Zug z vor (begleiter.js: erst jetzt möglich oder jetzt gestützt); nur als
 //                            Rückfall, wenn sonst kein Baustein stimmt, mit dem nächsten eigenen Zug der Folge
 const lage=(fen,san)=>{const m=zug(fen,san);if(!m)return null;return{fen,m,A:Bg.brett(fen),N:Bg.brett(m.after),ich:m.color,er:anders(m.color)}};
@@ -102,16 +114,22 @@ const PRUEF={
  sperrt:(x,b)=>sperren(x).some(p=>p.l==b.l),
  greift:(x,b)=>x.N[b.z]?.t!='k'&&Bg.pruefe(x.fen,x.m.san,{t:'a',f:b.f,z:b.z}),
  vor:(x,b)=>Bg.pruefe(x.fen,x.m.san,{t:'v',z:b.z}),
+ rettet:(x,b)=>b.z==x.m.from&&x.m.piece!='k'&&new Chess(x.fen).attackers(b.z,x.er).length>0&&!new Chess(x.m.after).attackers(x.m.to,x.er).length,
+ verhindert:(x,b)=>{const n=Bg.nullzug(x.fen);return!!n&&new Chess(n).moves().includes(b.z)&&!new Chess(x.m.after).moves().includes(b.z)},
 };
 export const ARTEN=Object.keys(PRUEF);
 // Stimmt der Baustein auf dem Brett?
 export function pruefe(fen,san,b){const x=lage(fen,san);return!!x&&!!PRUEF[b?.t]&&!!PRUEF[b.t](x,b)}
 // Alle Bausteine in der Reihenfolge des Satzes. weiter = nächster eigener Zug der Folge (SAN oder UCI), bevorzugt bei Drohungen
-// und Rückfall für 'vor' (nur mit vor=true; die Folge nutzt ihn beim Angreifer).
-export function bausteine(fen,san,weiter=null,vor=true){const x=lage(fen,san);if(!x)return[];const m=x.m,o=[];
+// und Rückfall für 'vor' (nur mit vor=true; die Folge nutzt ihn beim Angreifer). drohung = Drohzug des Gegners aus der Lage
+// (SAN nach einem Nullzug vor dem Zug), nur in der Begründung: dann 'rettet' oder 'verhindert'.
+export function bausteine(fen,san,weiter=null,vor=true,drohung=null){const x=lage(fen,san);if(!x)return[];const m=x.m,o=[];
  const nw=weiter&&nullStellung(x)?zug(nullStellung(x),weiter)?.san:null,wahl=a=>a.includes(nw)?nw:[...a].sort()[0];
  if(PRUEF.matt(x))o.push({t:'matt'});else if(PRUEF.schach(x))o.push({t:'schach'});
  if(m.captured)o.push({t:'schlaegt',z:ziel(x)});if(m.promotion)o.push({t:'umwandlung'});
+ if(drohung){const n=Bg.nullzug(fen),d=n&&zug(n,drohung);
+  if(d?.captured&&d.to==m.from&&PRUEF.rettet(x,{z:m.from}))o.push({t:'rettet',z:m.from});
+  else if(d&&PRUEF.verhindert(x,{z:d.san}))o.push({t:'verhindert',z:d.san})}
  const dm=drohMatt(x);if(dm.length)o.push({t:'drohtMatt',z:wahl(dm)});
  const du=drohUmw(x);if(du.length&&!dm.length)o.push({t:'drohtUmwandlung',z:wahl(du)});
  const fs=fesselungen(x);o.push(...fs);o.push(...sperren(x));
@@ -153,6 +171,28 @@ export const FEST={
  nichts:'Auf dem Brett ist noch kein Material gewonnen.',
  offen:'Die Rechnung ist nicht rechtzeitig fertig geworden. Bis hierher reicht sie.',
  fehler:'Deshalb war {zug} ein Fehler.',
+ // Begründung des richtigen Zugs (PLAN 15.1)
+ rettet:'bringt {art} von {z} in Sicherheit',
+ verhindert:'verhindert {z}',
+ lageSchach:'Dein König stand im Schach.',
+ lageAngriff:'{wer} auf {z} war angegriffen.',
+ lageMatt:'Es drohte Matt mit {z}.',
+ lageUmwandlung:'Es drohte die Umwandlung mit {z}.',
+ lageDrohung:'Es drohte {z}.',
+ lageChanceMatt:'Hier gab es ein Matt.',
+ lageChance:'Hier war Material zu gewinnen.',
+ lageRuhig:'Es drohte nichts.',
+ gleichEins:'{z} ist gleich gut.',
+ gleichMehr:'{z} sind gleich gut.',
+ gleichViele:'Gleich gut sind unter anderem {z}.',
+ einzig:'Jeder andere Zug ist mindestens {cp} Bauern schlechter.',
+ einzigMatt:'Nur dieser Zug führt zum Matt.',
+ einzigLegal:'Es war der einzige legale Zug.',
+ verlockend:'{zug} liegt nahe, kostet aber {cp} Bauern.',
+ verlockendMatt:'{zug} liegt nahe, lässt aber das Matt aus.',
+ verlockendMattGegen:'{zug} liegt nahe, führt aber ins Matt.',
+ frueher:'Diesen Zug hast du hier früher gespielt.',
+ waere:'Deshalb wäre {zug} ein Fehler.',
 };
 // Teilsatz zu einem Baustein (setzt pruefe voraus; Figurennamen kommen vom Brett)
 export function teil(fen,san,b){const x=lage(fen,san);if(!x)return null;
@@ -160,6 +200,7 @@ export function teil(fen,san,b){const x=lage(fen,san);if(!x)return null;
  if(b.t=='umwandlung')return fuell(FEST.umwandlung,{art:EIN[x.m.promotion]});
  if(b.t=='fesselt')return fuell(FEST.fesselt,{art:ART[x.N[b.z].t],z:b.z,hinter:ART[x.N[b.h].t]});
  if(b.t=='sperrt')return fuell(/\d/.test(b.l)?FEST.sperrtReihe:FEST.sperrt,b);
+ if(b.t=='rettet')return fuell(FEST.rettet,{art:ART[x.N[x.m.to].t],z:b.z});
  if(b.t=='greift')return b.f==x.m.to?fuell(FEST.greift,{art:ART[x.N[b.z].t],z:b.z}):fuell(FEST.abzug,{mit:DAT[x.N[b.f].t],f:b.f,art:ART[x.N[b.z].t],z:b.z});
  return fuell(FEST[b.t],b)}
 // Teilsatz zur Erzwungen-Angabe
@@ -212,10 +253,11 @@ export function ergebnis(start,ende,a,S=[]){const v=anders(a),sd=SEITE[a],c=new 
 // ---------- 6. Die Folge
 // start = Stellung nach dem falschen Zug (Angreifer am Zug). Je Stellung ein Aufruf von rechne. Ende nach einem Zug des
 // Angreifers, der matt setzt oder Material gegenüber dem Start gewinnt, das der beste Zug des Verteidigers nicht zurückschlägt;
-// spätestens nach FOLGE_MAX Halbzügen. Schritt: {fen, san, uci, nach, seite:'a'|'v', cp, b:[Baustein], e?, gleich?, satz}
-export async function folge(start,rechne){const a=new Chess(start).turn(),S=[];let fen=start,w=await werte(rechne,fen,false),fertig=true,ende='max',tiefe=null;
+// spätestens nach max (FOLGE_MAX) Halbzügen. Schritt: {fen, san, uci, nach, seite:'a'|'v', cp, b:[Baustein], e?, gleich?, satz}
+// o.w0 = schon gelesene Werte der Startstellung (lies), dann kein zweiter Aufruf für sie.
+export async function folge(start,rechne,o={}){const a=new Chess(start).turn(),S=[],max=o.max??K.FOLGE_MAX;let fen=start,w=o.w0??await werte(rechne,fen,false),fertig=true,ende='max',tiefe=null;
  const t=x=>{if(x?.t!=null)tiefe=tiefe==null?x.t:Math.min(tiefe,x.t)};t(w);
- for(let i=0;i<K.FOLGE_MAX;i++){const c=new Chess(fen);if(c.isGameOver()){ende='aus';break}
+ for(let i=0;i<max;i++){const c=new Chess(fen);if(c.isGameOver()){ende='aus';break}
   if(!w?.z.length){fertig=false;ende='offen';break}
   const best=w.z[0],m=zug(fen,best.uci),seite=c.turn()==a?'a':'v',s={fen,san:m.san,uci:best.uci,nach:m.after,seite,cp:best.cp};
   if(m.promotion)s.umw=m.promotion;if(seite=='a'){const g=gleich(w);if(g.length)s.gleich=g}S.push(s);
@@ -251,4 +293,97 @@ export function pruefeFolge(W,wert){const F=[];let fen=W.start;
  if(W.schritte.length>K.FOLGE_MAX)F.push('Folge zu lang');
  const e=ergebnis(W.start,fen,W.angreifer,W.schritte);if(!W.fertig)e.satz+=' '+FEST.offen;
  if(JSON.stringify(e)!=JSON.stringify(W.ergebnis))F.push('Ergebnis passt nicht zum Material: '+W.ergebnis.satz+' statt '+e.satz);
+ return F}
+
+// ---------- 8. Begründung des richtigen Zugs (PLAN 15.1): Lage, Zug, gleich gut, Folge, verlockend aber schlechter, Stufe
+// fen = Stellung vor dem Zug, gespielt = der richtige Zug des Lernenden (SAN oder UCI), frueher = Zug, den der Lernende an
+// dieser Stelle früher gespielt hat (Fehlerkarte), sonst null. rechne wie oben; die Stellung vor dem Zug wird mit alle=true
+// gerechnet (gleich gute und verlockende Züge brauchen jeden legalen Zug), die Stellung nach einem Nullzug mit alle=false.
+
+// Gleich gute Züge: alle anderen höchstens GLEICH_GUT_CP hinter dem besten (ist der beste ein Matt: gleich schnelles Matt)
+export const gleichGut=(w,u)=>{const b=w.z[0];return w.z.filter(e=>e.uci!=u&&(matt(b.cp)?e.cp==b.cp:b.cp-e.cp<=K.GLEICH_GUT_CP)).map(e=>e.san)};
+// Einziger Zug: der gespielte ist der beste und jeder andere mindestens ERZWUNGEN_CP schlechter (oder kein Matt, wo er matt setzt)
+// -> null | {t:'legal'} | {t:'matt'} | {t:'verlust', cp}
+export function einzig(fen,w,u){if(new Chess(fen).moves().length==1)return{t:'legal'};const [b,z]=w.z;if(b.uci!=u)return null;
+ if(!z)return null;if(matt(b.cp)&&b.cp>0&&!(matt(z.cp)&&z.cp>0))return{t:'matt'};
+ const ab=b.cp-z.cp;return ab>=K.ERZWUNGEN_CP&&!matt(b.cp)?{t:'verlust',cp:ab}:null}
+const einzigSatz=e=>e.t=='legal'?FEST.einzigLegal:e.t=='matt'?FEST.einzigMatt:fuell(FEST.einzig,{cp:bauern(e.cp)});
+const gleichSatz=g=>g.length>K.GLEICH_GUT_MAX?fuell(FEST.gleichViele,{z:liste(g.slice(0,K.GLEICH_GUT_MAX))}):fuell(g.length==1?FEST.gleichEins:FEST.gleichMehr,{z:liste(g)});
+// Lage vor dem Zug. wn = Werte der Stellung nach einem Nullzug (Gegner am Zug), e = Ergebnis der Folge (nur beim einzigen Zug)
+// -> {t:'schach'} | {t:'angriff'|'matt'|'umwandlung'|'drohung', d (Drohzug, SAN), z?, kosten} | {t:'chance', art} | {t:'ruhig'}
+export function lageVon(fen,w,wn,e=null){const c=new Chess(fen);if(c.inCheck())return{t:'schach'};
+ const n=Bg.nullzug(fen),d=wn?.z[0]&&zug(n,wn.z[0].uci),kosten=d?w.z[0].cp+wn.z[0].cp:null;
+ if(d&&kosten>=K.DROHT_CP){const L={d:d.san,kosten};
+  if(d.san.endsWith('#'))return{t:'matt',...L};
+  if(d.captured&&!d.flags.includes('e'))return{t:'angriff',...L,z:d.to};
+  if(d.promotion)return{t:'umwandlung',...L};return{t:'drohung',...L}}
+ if(e&&e.art!='nichts')return{t:'chance',art:e.art=='matt'?'matt':'material'};
+ return{t:'ruhig'}}
+export function lageSatz(fen,L){if(L.t=='schach')return FEST.lageSchach;if(L.t=='ruhig')return FEST.lageRuhig;
+ if(L.t=='chance')return L.art=='matt'?FEST.lageChanceMatt:FEST.lageChance;
+ if(L.t=='angriff')return fuell(FEST.lageAngriff,{wer:DEIN[Bg.brett(fen)[L.z].t],z:L.z});
+ return fuell({matt:FEST.lageMatt,umwandlung:FEST.lageUmwandlung,drohung:FEST.lageDrohung}[L.t],{z:L.d})}
+// Verlockend, aber schlechter: Schlagzüge und Schachs, die mindestens VERLOCKEND_CP verlieren (Schlagzüge nach Wert der
+// geschlagenen Figur, dann Schachs, je nach Wert), danach der früher gespielte Zug, wenn er ebenso viel verliert. Höchstens
+// VERLOCKEND_MAX; der früher gespielte Zug behält immer seinen Platz. -> [{san, uci, cp, verlust, frueher?}]
+export function verlockende(fen,w,u,frueher=null){const b=w.z[0],fr=frueher&&zug(fen,frueher),fu=fr&&uci(fr);
+ const schlecht=e=>e.uci!=u&&(matt(b.cp)&&b.cp>0?!(matt(e.cp)&&e.cp>0):b.cp-e.cp>=K.VERLOCKEND_CP);
+ const art=e=>{const m=zug(fen,e.uci);return m.captured?W[m.captured]*10:/[+#]$/.test(m.san)?1:0};
+ const N=w.z.filter(e=>e.uci!=fu&&schlecht(e)&&art(e)>0).sort((x,y)=>art(y)-art(x)||y.cp-x.cp||x.san.localeCompare(y.san));
+ const f=fu&&w.z.find(e=>e.uci==fu&&schlecht(e)),o=f?[...N.slice(0,K.VERLOCKEND_MAX-1),f]:N.slice(0,K.VERLOCKEND_MAX);
+ return o.map(e=>({san:e.san,uci:e.uci,cp:e.cp,verlust:b.cp-e.cp,...(e===f?{frueher:true}:{})}))}
+export function verlockendSatz(w,v){const b=w.z[0];
+ const t=matt(v.cp)&&v.cp<0?fuell(FEST.verlockendMattGegen,{zug:v.san}):matt(b.cp)&&b.cp>0?fuell(FEST.verlockendMatt,{zug:v.san}):fuell(FEST.verlockend,{zug:v.san,cp:bauern(v.verlust)});
+ return v.frueher?t+' '+FEST.frueher:t}
+// Teile in der Reihenfolge der Anzeige und Stufe: 1 Lage, Zug, gleich gut; 2 dazu die Folge (einziger Zug); 3 dazu die
+// verlockenden Züge. teile nennt nur, was etwas zu sagen hat.
+export const stufe=(ein,g,v)=>v.length?3:ein?2:1;
+export const teile=(ein,g,v)=>['lage','zug',...(g.length||ein?['gleich']:[]),...(ein?['folge']:[]),...(v.length?['verlockend']:[])];
+
+// -> {fen, zug (SAN), uci, cp, verlust, lage:{…, satz}, b:[Baustein], satz, gleich:{z:[SAN], einzig?, satz}|null,
+//     folge (wie folge(), nur beim einzigen Zug)|null, verlockend:[{san, uci, cp, verlust, frueher?, satz, widerlegung, fehler}],
+//     stufe, teile, text (Lage, Zug, gleich gut als ein Absatz), fertig, tiefe}
+export async function begruendung(fen,gespielt,rechne,{frueher=null}={}){const m=zug(fen,gespielt);if(!m)throw new Error('Zug nicht legal: '+gespielt);
+ const u=uci(m),o={fen,zug:m.san,uci:u,frueher:frueher&&zug(fen,frueher)?.san||null};
+ const w=await werte(rechne,fen,true),ich=w?.z.find(e=>e.uci==u);
+ if(!ich){o.b=bausteine(fen,m.san);o.satz=satz({fen,san:m.san,b:o.b});
+  return{...o,cp:null,verlust:null,lage:null,gleich:null,folge:null,verlockend:[],stufe:null,teile:['zug'],text:o.satz+' '+FEST.offen,fertig:false,tiefe:w?.t??null}}
+ let fertig=true,tiefe=w.t;const t=x=>{if(x?.t!=null)tiefe=tiefe==null?x.t:Math.min(tiefe,x.t)};
+ const n=Bg.nullzug(fen),wn=n?await werte(rechne,n,false):null;t(wn);if(n&&!wn)fertig=false;
+ const ein=einzig(fen,w,u),g=gleichGut(w,u);let F=null;
+ if(ein){F=await folge(fen,rechne,{max:K.FOLGE_RICHTIG,w0:w});t(F);if(!F.fertig||F.schritte[0]?.uci!=u)fertig=false}
+ const L=lageVon(fen,w,wn,F?.ergebnis);L.satz=lageSatz(fen,L);
+ const b=bausteine(fen,m.san,ich.pv[2]??null,true,L.d&&L.t!='schach'?L.d:null),zs=satz({fen,san:m.san,b});
+ const gl=g.length||ein?{z:g,...(ein?{einzig:ein}:{}),satz:[g.length?gleichSatz(g):'',ein?einzigSatz(ein):''].filter(Boolean).join(' ')}:null;
+ const V=[];for(const v of verlockende(fen,w,u,frueher)){const W=await widerlegung(fen,v.uci,rechne);t(W);if(!W.fertig)fertig=false;
+  V.push({...v,satz:verlockendSatz(w,v),widerlegung:W,fehler:fuell(v.frueher?FEST.fehler:FEST.waere,{zug:v.san})})}
+ return{...o,cp:ich.cp,verlust:w.z[0].cp-ich.cp,lage:L,b,satz:zs,gleich:gl,folge:F,verlockend:V,stufe:stufe(ein,g,V),teile:teile(ein,g,V),
+  text:[L.satz,zs,gl?.satz].filter(Boolean).join(' ')+(fertig?'':' '+FEST.offen),fertig,tiefe}}
+
+// Prüfung einer fertigen Begründung gegen Brett und Werte (wie pruefeFolge). Liste der Fehler.
+export function pruefeBegruendung(B,wert){const F=[],m=zug(B.fen,B.uci);if(!m||m.san!=B.zug)return['Zug nicht legal'];
+ for(const b of B.b)if(!pruefe(B.fen,B.zug,b))F.push('Baustein stimmt nicht: '+JSON.stringify(b));
+ if(B.b.length>K.BAUSTEINE_MAX)F.push('zu viele Bausteine');
+ if(B.satz!=satz({fen:B.fen,san:B.zug,b:B.b}))F.push('Satz nicht aus den Bausteinen');
+ if(!B.satz.startsWith(B.zug+' '))F.push('Satz nennt nicht den gespielten Zug');
+ const w=wert(B.fen);if(!w)return[...F,'kein Wert'];const ich=w.z.find(e=>e.uci==B.uci);if(!ich)return[...F,'kein Wert für den Zug'];
+ if(B.cp!=ich.cp||B.verlust!=w.z[0].cp-ich.cp)F.push('cp passt nicht');
+ const n=Bg.nullzug(B.fen),wn=n?wert(n):null,ein=einzig(B.fen,w,B.uci),g=gleichGut(w,B.uci);
+ const L={...lageVon(B.fen,w,wn,B.folge?.ergebnis)};L.satz=lageSatz(B.fen,L);
+ if(JSON.stringify(L)!=JSON.stringify(B.lage))F.push('Lage nicht gedeckt: '+JSON.stringify(B.lage)+' statt '+JSON.stringify(L));
+ if(L.d&&L.t!='schach'){const d=zug(n,L.d);if(!d)F.push('Drohzug nicht möglich');else if(L.t=='angriff'&&!(d.captured&&d.to==L.z))F.push('Drohzug schlägt nicht auf '+L.z)}
+ if(JSON.stringify(B.gleich?.z||[])!=JSON.stringify(g))F.push('gleich gute Züge passen nicht');
+ if(JSON.stringify(B.gleich?.einzig||null)!=JSON.stringify(ein||null))F.push('einziger Zug nicht gedeckt');
+ if(ein){if(!B.folge)F.push('Folge fehlt');else{if(B.folge.schritte[0]?.uci!=B.uci)F.push('Folge beginnt nicht mit dem gespielten Zug');
+  if(B.folge.start!=B.fen)F.push('Folge beginnt nicht vor dem Zug');if(B.folge.schritte.length>K.FOLGE_RICHTIG)F.push('Folge zu lang');
+  F.push(...pruefeFolge(B.folge,wert).map(f=>'Folge: '+f))}}
+ else if(B.folge)F.push('Folge ohne einzigen Zug');
+ const V=verlockende(B.fen,w,B.uci,B.frueher);
+ if(JSON.stringify(V.map(v=>v.uci))!=JSON.stringify(B.verlockend.map(v=>v.uci)))F.push('verlockende Züge passen nicht');
+ for(const v of B.verlockend){const s=V.find(x=>x.uci==v.uci);if(!s)continue;
+  if(v.satz!=verlockendSatz(w,s)||!!v.frueher!=!!s.frueher||v.verlust!=s.verlust)F.push(v.san+': Satz oder Verlust passt nicht');
+  if(v.widerlegung.fen!=B.fen||v.widerlegung.falsch!=v.san)F.push(v.san+': Widerlegung zu einem anderen Zug');
+  F.push(...pruefeFolge(v.widerlegung,wert).map(f=>v.san+': '+f))}
+ if(B.stufe!=stufe(ein,g,B.verlockend)||JSON.stringify(B.teile)!=JSON.stringify(teile(ein,g,B.verlockend)))F.push('Stufe passt nicht');
+ for(const t of [B.text,B.lage.satz,...B.verlockend.map(v=>v.satz)])if(/\{\w+\}/.test(t))F.push('Platzhalter übrig: '+t);
  return F}

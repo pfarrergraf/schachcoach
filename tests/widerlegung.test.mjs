@@ -3,7 +3,7 @@
 // (tests/widerlegung-faelle.mjs). Kein Test rechnet.
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Chess} from '../chess.js';import {de} from '../explain.js';import {NAMEN,PERSON} from '../warum.js';
-import * as Wl from '../widerlegung.js';import {FAELLE} from './widerlegung-faelle.mjs';
+import * as Wl from '../widerlegung.js';import * as Bg from '../begleiter.js';import {FAELLE,RICHTIG} from './widerlegung-faelle.mjs';
 
 const nach=(fen,...z)=>{const c=new Chess(fen);for(const m of z)c.move(m);return c.fen()};
 // Eingefrorene Werte: Zeilen [cp, Tiefe, ...pv]
@@ -180,3 +180,115 @@ test('Feste Sätze: keine Namen, keine dritte Person, jeder Zug im Satz ist auf 
    const F=[s.fen,s.nach,W.schritte[i+1]?.nach].filter(Boolean),N=F.flatMap(f=>{const n=f.split(' ');n[1]=n[1]=='w'?'b':'w';n[3]='-';return[f,n.join(' ')]});
    const geht=t=>N.some(f=>Wl.zug(f,t.replace(/[+#]$/,'')));
    for(const a of s.satz.matchAll(ZUG))if(/[KQRBNx=]/.test(a[1])||/^[a-h][1-8]$/.test(a[1])&&a.index==0)assert.ok(geht(a[1]),s.satz+': '+a[1])}});
+
+// ---------- WL.4: Begründung des richtigen Zugs (PLAN.md 15.1), eingefrorene Werte aus RICHTIG
+const lauf4=(F,o={})=>Wl.begruendung(F.fen,o.zug??F.zug,echt(F),{frueher:o.frueher??null});
+
+test('Begründung, Pflichtfall: Turm f1 angegriffen, Tf5+ rettet ihn mit Schach, drei gleich gute Züge, kein Bauerngewinn',async()=>{
+ const F=RICHTIG.pflicht,B=await lauf4(F);
+ assert.equal(B.zug,'Rf5+');assert.deepEqual(B.lage,{t:'angriff',d:'Bxf1',kosten:1216,z:'f1',satz:'Dein Turm auf f1 war angegriffen.'});
+ assert.deepEqual(B.b,[{t:'schach'},{t:'rettet',z:'f1'}]);
+ assert.equal(B.text,'Dein Turm auf f1 war angegriffen. Rf5+ gibt Schach und bringt den Turm von f1 in Sicherheit. Rf2, Rf4 und Rf7 sind gleich gut.');
+ assert.equal(de(B.text),'Dein Turm auf f1 war angegriffen. Tf5+ gibt Schach und bringt den Turm von f1 in Sicherheit. Tf2, Tf4 und Tf7 sind gleich gut.');
+ assert.deepEqual(new Set(B.gleich.z),new Set(['Rf7','Rf4','Rf2']));assert.equal(B.gleich.einzig,undefined);
+ assert.doesNotMatch(B.text,/gewinnt|Bauern/);assert.equal(B.folge,null);
+ // vier Schlagzüge und Schachs verlieren mindestens 1,5 Bauern: der Schlagzug zuerst, dann Schachs nach Wert, höchstens drei
+ assert.deepEqual(B.verlockend.map(v=>v.san),['Rxc6','a4+','Bd3+']);assert.equal(B.stufe,3);assert.deepEqual(B.teile,['lage','zug','gleich','verlockend']);
+ assert.equal(B.verlockend[0].satz,'Rxc6 liegt nahe, kostet aber 6,9 Bauern.');assert.equal(B.verlockend[0].fehler,'Deshalb wäre Rxc6 ein Fehler.');
+ assert.deepEqual(B.verlockend[0].widerlegung.schritte.map(s=>s.satz),['Bxf1 schlägt den Turm auf f1.']);
+ assert.ok(B.verlockend.every(v=>v.verlust>=Wl.K.VERLOCKEND_CP&&v.widerlegung.falsch==v.san&&v.widerlegung.fertig));
+ assert.ok(B.fertig);assert.equal(B.tiefe,18);assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(echt(F))),[])});
+
+test('Begründung: der Satz nennt immer den gespielten Zug, die anderen gleich guten stehen als gleich gut da',async()=>{
+ const F=RICHTIG.pflicht;
+ for(const z of ['Rf2','Rf4','Rf5+','Rf7']){const B=await lauf4(F,{zug:z});
+  assert.ok(B.satz.startsWith(z+' '),B.satz);assert.ok(!B.gleich.z.includes(z),z);
+  assert.deepEqual(new Set([...B.gleich.z,z]),new Set(['Rf2','Rf4','Rf5+','Rf7']),z);
+  assert.ok(B.b.some(b=>b.t=='rettet'),z+': '+B.satz);assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(echt(F))),[],z)}});
+
+test('Begründung: der früher gespielte Zug behält seinen Platz unter den verlockenden',async()=>{
+ const F=RICHTIG.pflicht,B=await lauf4(F,{frueher:F.frueher});
+ assert.deepEqual(B.verlockend.map(v=>v.san),['Rxc6','a4+','Rf6']);assert.equal(B.verlockend[2].frueher,true);
+ assert.equal(B.verlockend[2].satz,'Rf6 liegt nahe, kostet aber 11,0 Bauern. '+Wl.FEST.frueher);
+ assert.equal(B.verlockend[2].fehler,'Deshalb war Rf6 ein Fehler.');assert.ok(!B.verlockend[0].frueher);
+ assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(echt(F))),[]);
+ // ein früherer Zug, der nicht verliert, ist nicht verlockend
+ const G=await lauf4(F,{frueher:'Rf2'});assert.deepEqual(G.verlockend.map(v=>v.san),['Rxc6','a4+','Bd3+'])});
+
+test('Begründung, einziger Zug: Folge ab dem gespielten Zug, Ergebnis auf dem Brett, keine verlockenden Züge',async()=>{
+ const F=RICHTIG.einzig,B=await lauf4(F);
+ assert.equal(B.zug,'Nxe6');assert.deepEqual(B.gleich,{z:[],einzig:{t:'verlust',cp:466},satz:'Jeder andere Zug ist mindestens 4,7 Bauern schlechter.'});
+ assert.equal(B.stufe,2);assert.deepEqual(B.teile,['lage','zug','gleich','folge']);assert.deepEqual(B.verlockend,[]);
+ assert.equal(B.folge.start,F.fen);assert.equal(B.folge.angreifer,'w');assert.equal(B.folge.schritte[0].san,'Nxe6');
+ assert.ok(B.folge.schritte.length<=Wl.K.FOLGE_RICHTIG);
+ assert.deepEqual(B.folge.schritte.map(s=>s.san),['Nxe6','fxe6','Qd8+','Kf7','Qxh8']);
+ assert.deepEqual(B.folge.schritte[1].e,{t:'verlust',cp:289});
+ assert.equal(B.folge.ergebnis.satz,'Weiß gewinnt einen Turm und einen Bauern für einen Springer.');
+ assert.equal(B.satz,'Nxe6 schlägt den Bauern auf e6 und droht Matt mit Qd8#.');
+ assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(echt(F))),[])});
+
+test('Begründung, zwei verlockende Schlagzüge: je mit Widerlegung als Folge',async()=>{
+ const F=RICHTIG.verlockend,B=await lauf4(F);
+ assert.equal(B.lage.satz,'Dein Springer auf f6 war angegriffen.');
+ assert.equal(B.satz,'Nh5 bringt den Springer von f6 in Sicherheit, greift die Dame auf g3 an und greift mit dem Läufer auf g7 den Läufer auf e5 an.');
+ assert.deepEqual(B.verlockend.map(v=>v.san),['Qxc3','Qxg2+']);assert.ok(B.verlockend.every(v=>Wl.zug(F.fen,v.san).captured));
+ assert.deepEqual(B.verlockend.map(v=>v.widerlegung.ergebnis.art),['dame','figur']);
+ assert.deepEqual(B.verlockend.map(v=>v.satz),['Qxc3 liegt nahe, kostet aber 15,3 Bauern.','Qxg2+ liegt nahe, kostet aber 13,1 Bauern.']);
+ assert.equal(B.stufe,3);assert.deepEqual(B.teile,['lage','zug','gleich','folge','verlockend']);
+ assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(echt(F))),[])});
+
+test('Begründung: Lage, gleich gut, einziger Zug und Auswahl der verlockenden nach den Regeln',()=>{
+ const L=(fen,z)=>Wl.lies(fen,z.map(([cp,...pv])=>({cp,pv})));
+ // im Schach gibt es keinen Nullzug
+ const s=nach(FAELLE.matt2.fen,'Rcc8','Rxd8+');assert.deepEqual(Wl.lageVon(s,L(s,[[-9990,'Rxd8']]),null),{t:'schach'});
+ assert.equal(Wl.lageSatz(s,{t:'schach'}),'Dein König stand im Schach.');
+ // Freizug unter DROHT_CP: ruhig; mit gewonnener Folge: Chance
+ const r='1r4k1/5ppp/8/8/8/8/5PPP/6K1 w - - 0 1',n=Bg.nullzug(r),w=L(r,[[0,'h3'],[-9990,'Kf1']]);
+ assert.deepEqual(Wl.lageVon(r,w,L(n,[[-149,'Rb2']])),{t:'ruhig'});
+ assert.deepEqual(Wl.lageVon(r,w,L(n,[[-149,'Rb2']]),{art:'figur'}),{t:'chance',art:'material'});
+ assert.deepEqual(Wl.lageVon(r,w,L(n,[[-149,'Rb2']]),{art:'matt'}),{t:'chance',art:'matt'});
+ assert.deepEqual(Wl.lageVon(r,w,L(n,[[9990,'Rb1#']])),{t:'matt',d:'Rb1#',kosten:9990});
+ assert.equal(Wl.lageSatz(r,{t:'matt',d:'Rb1#'}),'Es drohte Matt mit Rb1#.');
+ // verhindert: nach h3 ist Rb1 kein Matt mehr, nach Kh1 schon; nur mit Drohung im Satz
+ assert.ok(Wl.pruefe(r,'h3',{t:'verhindert',z:'Rb1#'}));assert.ok(!Wl.pruefe(r,'Kh1',{t:'verhindert',z:'Rb1#'}));
+ assert.deepEqual(Wl.bausteine(r,'h3',null,true,'Rb1#'),[{t:'verhindert',z:'Rb1#'}]);assert.deepEqual(Wl.bausteine(r,'h3'),[]);
+ assert.equal(Wl.satz({fen:r,san:'h3',b:[{t:'verhindert',z:'Rb1#'}]}),'h3 verhindert Rb1#.');
+ // rettet: Feld vorher angegriffen, Zielfeld nicht
+ const P1=RICHTIG.pflicht.fen;assert.ok(Wl.pruefe(P1,'Rf5+',{t:'rettet',z:'f1'}));assert.ok(!Wl.pruefe(P1,'Rf6',{t:'rettet',z:'f1'}));
+ assert.ok(!Wl.pruefe(P1,'Rxc6',{t:'rettet',z:'c3'}));assert.ok(!Wl.pruefe(P1,'Rf5+',{t:'rettet',z:'c3'}));
+ // gleich gut: höchstens GLEICH_GUT_CP hinter dem besten; mehr als GLEICH_GUT_MAX: „unter anderem“
+ const z=x=>({z:x.map(([san,cp])=>({san,uci:san,cp}))});
+ assert.deepEqual(Wl.gleichGut(z([['a',500],['b',450],['c',449]]),'a'),['b']);
+ assert.deepEqual(Wl.gleichGut(z([['a',500],['b',450],['c',449]]),'b'),['a']);
+ assert.deepEqual(Wl.gleichGut(z([['a',9980],['b',9970],['c',9980]]),'a'),['c']);
+ const P2=RICHTIG.pflicht.fen,v=L(P2,[[600,'Rf2'],[590,'Rf4'],[580,'Rf5+'],[570,'Rf7'],[560,'Rf8'],[555,'Rb1']]);
+ const B5=Wl.gleichGut(v,'f1f2');assert.equal(B5.length,5);
+ // einziger Zug: der beste, alle anderen mindestens ERZWUNGEN_CP schlechter; Matt gegen kein Matt
+ assert.deepEqual(Wl.einzig(P2,L(P2,[[600,'Rf2'],[450,'Rf4']]),'f1f2'),{t:'verlust',cp:150});
+ assert.equal(Wl.einzig(P2,L(P2,[[600,'Rf2'],[451,'Rf4']]),'f1f2'),null);assert.equal(Wl.einzig(P2,L(P2,[[600,'Rf2'],[450,'Rf4']]),'f1f4'),null);
+ assert.deepEqual(Wl.einzig(P2,L(P2,[[9990,'Rf2'],[1500,'Rf4']]),'f1f2'),{t:'matt'});
+ assert.equal(Wl.einzig(P2,L(P2,[[9990,'Rf2'],[9970,'Rf4']]),'f1f2'),null);
+ assert.deepEqual(Wl.einzig(s,null,'c8d8'),{t:'legal'});
+ // verlockend: nur Schlagzüge und Schachs (und der frühere Zug), mindestens VERLOCKEND_CP schlechter, Schlagzug nach Wert zuerst
+ const vw=L(P2,[[600,'Rf2'],[451,'a4+'],[450,'Bd3+'],[440,'Rf6'],[0,'Rxc6'],[-100,'Kf2']]);
+ assert.deepEqual(Wl.verlockende(P2,vw,'f1f2').map(x=>x.san),['Rxc6','Bd3+']);
+ assert.deepEqual(Wl.verlockende(P2,vw,'f1f2','Kf2').map(x=>[x.san,!!x.frueher]),[['Rxc6',false],['Bd3+',false],['Kf2',true]]);
+ assert.deepEqual(Wl.verlockende(P2,vw,'f1f2','Rf6').map(x=>x.san),['Rxc6','Bd3+','Rf6']);
+ // ist der beste ein Matt, ist jeder Zug ohne Matt schlechter; „lässt das Matt aus“
+ const mw=L(P2,[[9990,'Rf2'],[800,'Rxc6'],[9970,'Bd3+']]);assert.deepEqual(Wl.verlockende(P2,mw,'f1f2').map(x=>x.san),['Rxc6']);
+ assert.equal(Wl.verlockendSatz(mw,Wl.verlockende(P2,mw,'f1f2')[0]),'Rxc6 liegt nahe, lässt aber das Matt aus.');
+ assert.equal(Wl.verlockendSatz(vw,{san:'Kf2',cp:-9990,verlust:10590}),'Kf2 liegt nahe, führt aber ins Matt.');
+ assert.deepEqual([Wl.stufe(null,['a'],[]),Wl.stufe({t:'matt'},[],[]),Wl.stufe(null,[],[{}])],[1,2,3])});
+
+test('Begründung: Prüfung findet fremde Sätze, Lage, gleich gute und verlockende Züge; Rechnung fehlt',async()=>{
+ const F=RICHTIG.pflicht,B=await lauf4(F),w=wertVon(echt(F)),kopie=()=>structuredClone(B);
+ let X=kopie();X.satz='Rf5+ gewinnt einen Bauern.';assert.match(Wl.pruefeBegruendung(X,w).join(),/Satz nicht aus den Bausteinen/);
+ X=kopie();X.b=[{t:'schach'},{t:'rettet',z:'c3'}];X.satz=Wl.satz({fen:X.fen,san:X.zug,b:X.b});assert.match(Wl.pruefeBegruendung(X,w).join(),/Baustein stimmt nicht/);
+ X=kopie();X.lage={t:'ruhig',satz:Wl.FEST.lageRuhig};assert.match(Wl.pruefeBegruendung(X,w).join(),/Lage nicht gedeckt/);
+ X=kopie();X.gleich.z=['Rf4'];assert.match(Wl.pruefeBegruendung(X,w).join(),/gleich gute/);
+ X=kopie();X.verlockend.pop();assert.match(Wl.pruefeBegruendung(X,w).join(),/verlockende Züge passen nicht/);
+ X=kopie();X.stufe=1;assert.match(Wl.pruefeBegruendung(X,w).join(),/Stufe/);
+ // Rechnung nicht rechtzeitig: der Zug mit Bausteinen aus dem Brett und der Hinweis
+ const O=await Wl.begruendung(F.fen,'Rf5+',()=>{throw new Error('Zeit')});
+ assert.equal(O.fertig,false);assert.equal(O.text,'Rf5+ gibt Schach. '+Wl.FEST.offen);assert.deepEqual(O.teile,['zug']);
+ await assert.rejects(Wl.begruendung(F.fen,'Rh8',echt(F)),/nicht legal/)});

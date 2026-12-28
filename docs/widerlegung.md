@@ -7,6 +7,10 @@ keine eigene Rechnung. Stockfish kommt als übergebene Funktion `rechne`. `app.j
 Dokument ist die Grundlage für den Einbau (BE.9). `tests/widerlegung-doku.test.mjs` hält es mit `K`, `FEST`, `ARTEN`
 und den Daten aus WL.2 gleich.
 
+Seit WL.4 begründet dasselbe Modul auch den **richtigen** Zug (PLAN.md, Abschnitt 15.1): `begruendung` nutzt dieselben
+Bausteine, dieselbe `folge` und für verlockende falsche Züge dieselbe `widerlegung` (Abschnitt „Begründung des richtigen
+Zugs“ unten).
+
 Begriffe: **Angreifer** ist die Seite, die nach dem falschen Zug am Zug ist; **Verteidiger** ist die Seite, die den
 falschen Zug gespielt hat.
 
@@ -82,6 +86,11 @@ jeden Baustein gegen das Brett; `bausteine(fen, san, weiter, vor)` liefert sie i
 | `sperrt` | stiller Turm- oder Damenzug (kein Schach, kein Schlagen, keine Umwandlung) auf Linie oder Reihe `l`; der gegnerische König steht daneben, und jedes Feld von `l` neben ihm ist angegriffen | `sperrt`, `sperrtReihe` |
 | `greift` | die Figur auf `f` greift die Einheit auf `z` neu an (Regel aus `begleiter.js`: gleich- oder höherwertige Figur oder zu wenig gedeckte Einheit; auch Abzug); nie der König; Bauern nur, wenn sonst nichts zu sagen ist; Figuren nach Wert | `greift`, `abzug` |
 | `vor` | bereitet den eigenen nächsten Zug `z` der Folge vor (`begleiter.js`: erst jetzt möglich oder jetzt gestützt); nur beim Angreifer und nur, wenn kein anderer Baustein stimmt | `vor` |
+| `rettet` | nur in der Begründung, wenn der Drohzug der Lage die gezogene Figur schlägt: sie stand auf `z` und war dort angegriffen, auf dem Zielfeld greift sie keine gegnerische Figur an; nie der König | `rettet` |
+| `verhindert` | nur in der Begründung, sonst wie `rettet`: der Drohzug `z` (SAN mit Schach- oder Mattzeichen) war nach einem Nullzug möglich und ist nach dem Zug nicht mehr möglich (aus Matt wird z. B. Schach) | `verhindert` |
+
+`rettet` und `verhindert` stehen hinter Schach, Schlagen und Umwandlung; `bausteine(fen, san, weiter, vor, drohung)`
+bildet sie nur, wenn `drohung` gesetzt ist. Die Folgen aus WL.1 bis WL.3 bleiben darum unverändert.
 
 Bei Drohungen wählt `bausteine` den nächsten eigenen Zug der Folge, wenn er unter den Drohungen ist, sonst die erste
 in Buchstabenfolge. Ohne Baustein und ohne Erzwungen-Angabe heißt der Zug `still`.
@@ -112,6 +121,47 @@ Ende der Folge nach einem Zug des Angreifers, der matt setzt oder Material gegen
 des Verteidigers nicht zurückschlägt (wie `gain` in `explain.js`); spätestens nach `FOLGE_MAX` Halbzügen. Im Pflichtfall
 endet sie darum nicht bei Txg6, sondern mit der Umwandlung.
 
+## Begründung des richtigen Zugs (WL.4)
+
+```js
+import {begruendung} from './widerlegung.js';
+const B = await begruendung(fen, gespielt, rechne, {frueher});  // fen = Stellung VOR dem richtigen Zug
+```
+
+`gespielt` ist der Zug des Lernenden (SAN oder UCI). `frueher` ist der Zug, den der Lernende an dieser Stelle früher
+gespielt hat (Fehlerkarte), sonst `null`. Die Teile in der Reihenfolge der Blickschule (PLAN.md 13.1):
+
+| Teil | Feld | Regel |
+|---|---|---|
+| Lage | `lage` | Im Schach: `schach`. Sonst Nullzug: kostet das Passen mindestens `DROHT_CP` (bester Wert plus bester Wert des Gegners nach dem Nullzug), droht der beste Zug des Gegners dort: `matt` (setzt matt), `angriff` (schlägt eine Figur auf `z`), `umwandlung` oder `drohung`. Ohne Drohung und beim einzigen Zug mit Gewinn in der Folge: `chance` (`art` `matt` oder `material`). Sonst `ruhig`. |
+| Zug | `b`, `satz` | Immer der gespielte Zug, Bausteine wie oben, mit dem Drohzug der Lage (`rettet`, `verhindert`) |
+| Gleich gut | `gleich` | Alle anderen Züge höchstens `GLEICH_GUT_CP` hinter dem besten (beim Matt: gleich schnelles Matt), mit Namen, höchstens `GLEICH_GUT_MAX`; darüber „unter anderem“. Beim einzigen Zug dazu `einzig`: `legal` (einziger legaler Zug), `matt` (nur er setzt matt), `verlust` (jeder andere mindestens `ERZWUNGEN_CP` schlechter) |
+| Folge | `folge` | Nur beim einzigen Zug: `folge` ab der Stellung vor dem Zug (der gespielte Zug ist dort der beste und Schritt 1), höchstens `FOLGE_RICHTIG` Halbzüge, mit Erzwungen-Angaben und Ergebnis wie oben |
+| Verlockend, aber schlechter | `verlockend` | Schlagzüge und Schachs, die mindestens `VERLOCKEND_CP` verlieren (beim Matt: jeder Zug ohne Matt), Schlagzüge nach Wert der geschlagenen Figur, dann Schachs, je nach Wert; danach der früher gespielte Zug, wenn er ebenso viel verliert. Höchstens `VERLOCKEND_MAX`; der früher gespielte Zug behält immer seinen Platz (Lesart: er ist der Grund der Fehlerkarte). Je Zug `widerlegung` und der Schlusssatz `waere` (beim früher gespielten `fehler`) |
+
+Stufe (`stufe`) und Teile (`teile`) für die Oberfläche: **1** Lage, Zug, gleich gut (mehrere gleich gute Züge, nichts
+Verlockendes); **2** dazu die Folge (einziger Zug); **3** dazu die verlockenden Züge. `teile` nennt nur Teile mit
+Inhalt, in der Reihenfolge der Anzeige. `text` ist Lage, Zug und gleich gut als ein Absatz. Die Oberfläche zeigt `text`
+zuerst und legt Folge und verlockende Züge hinter „Mehr“.
+
+Ergebnis: `{fen, zug, uci, frueher, cp, verlust, lage, b, satz, gleich, folge, verlockend, stufe, teile, text, fertig,
+tiefe}`. `verlust` ist der Abstand zum besten Zug (beim richtigen Zug höchstens `GLEICH_GUT_CP`). Fehlen die Werte der
+Stellung, stehen nur der Zug mit Bausteinen vom Brett und `FEST.offen` da (`fertig: false`, `teile: ['zug']`).
+
+Rechnungen: die Stellung vor dem Zug mit `alle = true` (gleich gute und verlockende Züge brauchen jeden legalen Zug), die
+Stellung nach dem Nullzug mit `alle = false`, dazu die Folge (bis `FOLGE_RICHTIG` Aufrufe, die erste Stellung wird
+nicht neu gerechnet) und je verlockendem Zug eine Widerlegung (bis `FOLGE_MAX` + 1 Aufrufe). `pruefeBegruendung(B, wert)`
+prüft alles gegen Brett und Werte.
+
+Beispiel, Pflichtfall aus PLAN.md 15.1 mit echten Werten (Stockfish, Tiefe 18, `tests/widerlegung-faelle.mjs`), `text`:
+
+```
+Dein Turm auf f1 war angegriffen. Rf5+ gibt Schach und bringt den Turm von f1 in Sicherheit. Rf2, Rf4 und Rf7 sind gleich gut.
+```
+
+Rf2 (+6,7), Rf4, Rf5+ und Rf7 (+6,2) liegen innerhalb von 50 cp. Stufe 3: Rxc6, a4+ und Bd3+ verlieren mindestens
+1,5 Bauern (Rxc6: „Bxf1 schlägt den Turm auf f1. Schwarz gewinnt einen Turm.“).
+
 ## Konstanten (`K`)
 
 | Konstante | Wert | Begründung |
@@ -122,12 +172,19 @@ endet sie darum nicht bei Txg6, sondern mit der Umwandlung.
 | `MATT_CP` | 9000 | Matt wird als ±(10000 − 10·n) gemeldet; ab 9000 ist ein Wert ein Matt (bis Matt in 100). Abstände zwischen zwei Matts sind keine Bauern und zählen nicht für `verlust`. |
 | `TIEFE_MIN` | 14 | PLAN: mindestens Tiefe 14 oder eine Sekunde je Stellung. Das Modul rechnet nicht; es meldet `tiefe`, die App entscheidet. |
 | `BAUSTEINE_MAX` | 3 | Ein Satz je Zug muss vorlesbar bleiben; mit der Erzwungen-Angabe sind es höchstens vier Teilsätze. |
+| `GLEICH_GUT_CP` | 50 | PLAN 15.1: „Alle Züge innerhalb von 50 cp“. Weiter als `GLEICH_CP`, weil hier ein richtiger Zug neben anderen guten steht, nicht eine Widerlegung. Im Pflichtfall liegt Rf7 genau 50 hinter Rf2 und zählt. |
+| `GLEICH_GUT_MAX` | 4 | PLAN 15.1: „namentlich, höchstens vier“. Darüber heißt es „unter anderem“. |
+| `DROHT_CP` | 150 | Lage: ab so viel Kosten des Freizugs droht etwas; derselbe Wert wie `DROHT_CP` in `blickschule.js` (Schritt 2 für eigene Partien). |
+| `VERLOCKEND_CP` | 150 | PLAN 15.1: verlockende Züge „verlieren mindestens 150 cp“; gleich `ERZWUNGEN_CP`, damit der zweitbeste Zug beim einzigen Zug immer schon verlockend sein kann. |
+| `VERLOCKEND_MAX` | 3 | PLAN 15.1: „kommen sie alle dazu, höchstens drei“. Jede braucht eine eigene Widerlegung mit bis zu acht Rechnungen. |
+| `FOLGE_RICHTIG` | 5 | PLAN 15.1: „die nächsten drei bis vier Halbzüge“. Lesart wie bei `FOLGE_MAX`: der gespielte Zug und bis zu vier weitere. |
 
 ## Feste Sätze (`FEST`)
 
 Wörtlich aus `widerlegung.js`. Platzhalter: `{art}` Figur mit Artikel vom Brett, `{z}` Feld oder Zug (SAN), `{f}` Feld
 der angreifenden Figur, `{mit}` Figur im Dativ, `{hinter}` Figur hinter der Fesselung, `{l}` Linie oder Reihe, `{cp}`
-Bauern mit Komma, `{seite}` Weiß/Schwarz, `{was}` und `{gegen}` Steine als Liste, `{zug}` der falsche Zug, `{n}` Bauern.
+Bauern mit Komma, `{seite}` Weiß/Schwarz, `{was}` und `{gegen}` Steine als Liste, `{zug}` der falsche Zug, `{n}` Bauern, `{wer}` eigene
+Figur mit „Dein“/„Deine“ vom Brett.
 Schrittsätze beginnen mit dem Zug (`Rg4 sperrt …`); mehrere Teile werden mit Komma und „und“ verbunden. Neue Sätze
 brauchen vor dem Hochladen eine Vertonung (PLAN.md, Abschnitt 6).
 
@@ -159,6 +216,27 @@ brauchen vor dem Hochladen eine Vertonung (PLAN.md, Abschnitt 6).
 - `nichts`: Auf dem Brett ist noch kein Material gewonnen.
 - `offen`: Die Rechnung ist nicht rechtzeitig fertig geworden. Bis hierher reicht sie.
 - `fehler`: Deshalb war {zug} ein Fehler.
+- `rettet`: bringt {art} von {z} in Sicherheit
+- `verhindert`: verhindert {z}
+- `lageSchach`: Dein König stand im Schach.
+- `lageAngriff`: {wer} auf {z} war angegriffen.
+- `lageMatt`: Es drohte Matt mit {z}.
+- `lageUmwandlung`: Es drohte die Umwandlung mit {z}.
+- `lageDrohung`: Es drohte {z}.
+- `lageChanceMatt`: Hier gab es ein Matt.
+- `lageChance`: Hier war Material zu gewinnen.
+- `lageRuhig`: Es drohte nichts.
+- `gleichEins`: {z} ist gleich gut.
+- `gleichMehr`: {z} sind gleich gut.
+- `gleichViele`: Gleich gut sind unter anderem {z}.
+- `einzig`: Jeder andere Zug ist mindestens {cp} Bauern schlechter.
+- `einzigMatt`: Nur dieser Zug führt zum Matt.
+- `einzigLegal`: Es war der einzige legale Zug.
+- `verlockend`: {zug} liegt nahe, kostet aber {cp} Bauern.
+- `verlockendMatt`: {zug} liegt nahe, lässt aber das Matt aus.
+- `verlockendMattGegen`: {zug} liegt nahe, führt aber ins Matt.
+- `frueher`: Diesen Zug hast du hier früher gespielt.
+- `waere`: Deshalb wäre {zug} ein Fehler.
 
 ## Aufruf für den Einbau (BE.9)
 
@@ -186,6 +264,21 @@ const W = await widerlegung(fen, falsch, rechne);
   „2 Bauern“ (Abnahme BE.9).
 - **Prüfung:** `pruefeFolge(W, wert)` prüft eine fertige Folge gegen Brett und gespeicherte Werte; für Tests des Einbaus
   mit nachgestellter Rechenfunktion wie in `tests/widerlegung.test.mjs`.
+
+## Aufruf für den Einbau (BE.10)
+
+```js
+const rechne = (fen, {alle}) => analyse(fen, {ms: 1000, multi: alle ? new Chess(fen).moves().length : 4});
+const B = await begruendung(fen, gespielt, rechne, {frueher: karte?.falsch ?? null});
+```
+
+- **Anzeige:** zuerst `de(B.text)`. Bei `B.teile.includes('folge')` die Schritte von `B.folge` wie oben, dann
+  `B.folge.ergebnis.satz`. Hinter „Mehr“ je verlockendem Zug `de(v.satz)`, die Schritte von `v.widerlegung`, ihr
+  Ergebnissatz und `v.fehler`. Der alte Satz aus `gain` für einen anderen Zug entfällt (Abnahme BE.10).
+- **Rechenzeit:** zwei Aufrufe für Lage, Zug und gleich gut; Stufe 2 bis zu fünf weitere, Stufe 3 bis zu acht je
+  verlockendem Zug (höchstens rund 30 s mit `ms: 1000`). `begruendung` liefert erst, wenn alles gerechnet ist; die
+  Lage `chance` braucht die Folge.
+- **Prüfung:** `pruefeBegruendung(B, wert)` wie `pruefeFolge`.
 
 ## Datenlage aus WL.2 (`widerlegung-wert.json`)
 

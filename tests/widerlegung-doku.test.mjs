@@ -1,7 +1,7 @@
 // WL.3: docs/widerlegung.md bleibt gleich mit widerlegung.js (K, FEST, ARTEN), mit dem Beispiel des Pflichtfalls und mit
 // der Datenlage aus widerlegung-wert.json. Rechnet nichts.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'fs';
-import * as Wl from '../widerlegung.js';import {FAELLE} from './widerlegung-faelle.mjs';
+import * as Wl from '../widerlegung.js';import {FAELLE,RICHTIG} from './widerlegung-faelle.mjs';
 
 const DOK=fs.readFileSync(new URL('../docs/widerlegung.md',import.meta.url),'utf8');
 const abschnitt=(kopf,ebene='## ')=>{const i=DOK.indexOf('\n'+ebene+kopf);assert.ok(i>=0,'Abschnitt fehlt: '+kopf);
@@ -41,6 +41,11 @@ test('Beispiel im Dokument ist die echte Ausgabe des Pflichtfalls',async()=>{
  const F=FAELLE.pflicht,W=await (F.falsch?Wl.widerlegung(F.fen,F.falsch,echt(F)):Wl.folge(F.fen,echt(F)));
  const soll=[...W.schritte.map(s=>s.satz),W.ergebnis.satz].join('\n');
  assert.ok(DOK.includes('```\n'+soll+'\n```'),'Beispiel veraltet:\n'+soll)});
+
+test('Beispiel der Begründung im Dokument ist die echte Ausgabe des Pflichtfalls aus 15.1',async()=>{
+ const F=RICHTIG.pflicht,B=await Wl.begruendung(F.fen,F.zug,echt(F));
+ assert.ok(DOK.includes('```\n'+B.text+'\n```'),'Beispiel veraltet:\n'+B.text);
+ assert.ok(DOK.includes('Stufe '+B.stufe+': '+B.verlockend.map(v=>v.san).slice(0,-1).join(', ')+' und '+B.verlockend.at(-1).san+' verlieren'))});
 
 test('Datenlage: Zahlen aus widerlegung-wert.json neu aufgebaut',async()=>{
  const D=JSON.parse(fs.readFileSync(new URL('../widerlegung-wert.json',import.meta.url),'utf8'));
