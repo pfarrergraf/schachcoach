@@ -362,4 +362,4 @@ und auflisten, nicht warten.
 
 - [x] LK.1 `london-main`, zweite Runde nach O-O: Der Springer e5 greift c6 an, nicht c5
 - [x] LK.2 `caro-vorstoss-schwarz`, Runde mit …Sge7: Der Läufer f8 kann erst nach dem Wegzug des Springers e7 nach b4 oder d6; Text zu …c6: Die Diagonale c8–h3 ist zunächst noch durch d7 versperrt
-- [ ] LK.3 `evans-main`, Db3: Die Dame greift f7 nicht durch den Läufer c4 hindurch an; von einer Batterie sprechen statt von doppeltem Angriff (Frage, Tipp und Text)
+- [x] LK.3 `evans-main`, Db3: Die Dame greift f7 nicht durch den Läufer c4 hindurch an; von einer Batterie sprechen statt von doppeltem Angriff (Frage, Tipp und Text)

@@ -59,3 +59,35 @@ test('LK.2 caro-vorstoss-schwarz, Tipp zu ...Da6: a6 liegt nicht auf der Diagona
  assert.ok(c.attackers('d3','b').includes('a6'));
  assert.doesNotMatch(x.h,/bleibt auf der Diagonale/);
 });
+
+test('LK.3 evans-main, Db3: Batterie hinter dem Läufer c4, kein doppelter Angriff auf f7',()=>{
+ const L=LESSONS.find(l=>l.id==='evans-main');
+ const {c,x}=nach('evans-main','main','Qb3');
+ assert.deepEqual(angreifer(c,'f7','w'),['c4']);
+ const s=new Chess(c.fen());s.remove('c4');
+ assert.ok(s.attackers('f7','w').includes('b3'));
+ // Schlägt der Läufer auf f7, deckt ihn die Dame.
+ const b=new Chess(c.fen());b.setTurn('w');b.move('Bxf7+');
+ assert.ok(b.attackers('f7','w').includes('b3'));
+ for(const t of [x.q,x.h,x.t])assert.doesNotMatch(t,/Doppelte|gemeinsam/);
+ assert.match(x.t,/Batterie/);
+ // Auch der früher erlaubte Zug Db3 (statt O-O) steht hinter dem Läufer, nicht direkt gegen f7.
+ const o=L.line.find(y=>y.m==='O-O'&&y.ok?.Qb3);
+ assert.doesNotMatch(o.ok.Qb3,/direkt/);
+ const {c:v}=nach('evans-main','main','O-O');v.undo();v.move('Qb3');
+ assert.deepEqual(angreifer(v,'f7','w'),['c4']);
+});
+
+test('LK.3 evans-main, zweite Runde mit Db3: d5 versperrt die Diagonale, f7 ist nicht angegriffen, der Läufer b4 hängt',()=>{
+ const L=LESSONS.find(l=>l.id==='evans-main');
+ const {c,x}=nach('evans-main',0,'Qb3');
+ assert.deepEqual(angreifer(c,'f7','w'),[]);
+ assert.equal(c.get('d5')?.color,'w');assert.equal(c.get('d5')?.type,'p');
+ assert.ok(c.attackers('b4','w').includes('b3'));
+ assert.deepEqual(c.attackers('b4','b'),[]);
+ for(const t of [x.q,x.h,x.t,L.alt[0].end])assert.doesNotMatch(t,/f7 an|Druck auf f7|Doppelte/);
+ // Nach einem Rückzug öffnet d6 die Diagonale c4–f7.
+ const s=new Chess(c.fen());s.move('Ba5');s.move('d6');
+ assert.ok(s.attackers('f7','w').includes('c4'));
+ assert.match(x.t,/d6/);
+});
