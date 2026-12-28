@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wl`
 
 ## Fortschritt
 
-WL.1 bis WL.5 fertig (5 von 5), wl-q3 umgesetzt. Gate grün: `node --test tests/*.test.mjs` 563 von 563,
+WL.1 bis WL.6 fertig (6 von 6), wl-q3 umgesetzt. Gate grün: `node --test tests/*.test.mjs` 566 von 566,
 `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). Nichts offen.
 
 ## WL.1: `widerlegung.js`
@@ -165,11 +165,37 @@ WL.1 bis WL.5 fertig (5 von 5), wl-q3 umgesetzt. Gate grün: `node --test tests/
 - „Luft“ nur, wenn der König nicht mehr auf e1/e8 steht (sonst wäre e4 aus der Grundstellung „Luft“).
 - Neue feste Sätze (`urtGenau` … `partie`) sind nicht in `saetze.js` und nicht vertont (BE.11 und Stimme).
 
+## WL.6: Schnell antworten (`begruendungKurz`/`Mehr`, `urteilKurz`/`Mehr`)
+
+- `begruendungKurz` und `urteilKurz` rufen `rechne` höchstens zweimal auf (alle Züge vor dem Zug, dann der Nullzug; im
+  Schach einmal). Danach stehen Lage, Zug, gleich gut, verlockende Züge mit Sätzen, Stufe bzw. Urteil, Absicht,
+  Faustregel und „Besser ist …“ fest. `begruendungMehr`/`urteilMehr` rechnen auf Abruf Folge, Widerlegungen, beide Wege
+  mit Unterschied und den Partiezug. `begruendung`/`urteil` sind beides nacheinander (Werkzeug, alte Tests unverändert).
+- Damit der erste Absatz nach „Mehr“ nicht kippt, lesen Lage `chance` und Urteil „ohne Materialverlust“ jetzt die Zeile,
+  die der erste Aufruf schon liefert (`vorschau`, Endregeln wie `folge`), nicht die gerechnete Folge. `pruefeBegruendung`
+  und `pruefeUrteil` prüfen dieselbe Regel. Tests: `text`, `lage`, `urteil` sind nach Kurz und nach Mehr gleich.
+- Folge davon in den gespeicherten Daten (Zeilen nur vier Züge lang): zXsxW, uiyAL, oE9a5 haben jetzt Lage `ruhig`
+  statt `chance` (Gewinn erst im fünften Halbzug; Lage-Tabelle 13/4 statt 16/1, `begruendung.lage` in
+  `widerlegung-wert.json` nachgeführt). Der Fixture-Fall `einzig` (= uiyAL) hat seine beste Zeile um den fünften Halbzug
+  verlängert (Qxh8, bester Zug der gespeicherten Stellung danach), damit er wie in der App aussieht; `be.test.mjs` bleibt
+  damit unverändert grün. Ein Test kürzt die Zeile wieder und zeigt `ruhig`.
+- Preis des festen Absatzes: Die Lage liest die Zeile des ersten Aufrufs, die Folge hinter „Mehr“ rechnet jede Stellung
+  neu und kann anders enden (in der Probe an den 43 Fällen mehrfach andere Züge, meist dasselbe Ergebnis). Selten sagt
+  der Absatz dann „Hier war Material zu gewinnen“, und die Folge endet mit „noch kein Material gewonnen“. Das Werkzeug
+  (`--begruendung`) rechnet die Kurzfassung aus den gekürzten Zeilen; neu erzeugt bleibt `ruhig` bei den drei Fällen.
+- Der Unterschied der Wege steht nicht mehr in `urteil.text`, sondern nur in `unterschied.satz` (braucht die Wege).
+- `tiefe` nimmt jetzt auch die Tiefe der Folgen mit (vorher nur die beiden ersten Aufrufe; die Doku sagte schon „alle
+  Stellungen“).
+
 ## Nächster Schritt
 
-Alle Punkte des Abschnitts WL sind fertig, wl-q3 ist umgesetzt. Nichts mehr zu tun; Einbau ist BE.11 (Integrator).
+Alle Punkte des Abschnitts WL sind fertig (WL.6 dazu). Nichts mehr zu tun; Einbau ist BE.12 (Integrator).
 
-## Für den Einbau (BE.9, BE.10, BE.11)
+## Für den Einbau (BE.9, BE.10, BE.11, BE.12)
+
+- BE.12: `richtigZeig` in `app.js` auf `begruendungKurz` umstellen, Absatz sofort zeigen, bei „Mehr“ erst
+  `begruendungMehr(R, rechne)` mit „Ich rechne …“; für BE.11 ebenso `urteilKurz`/`urteilMehr`. Aufrufe in
+  `docs/widerlegung.md`, „Aufruf für den Einbau (BE.10, seit WL.6 für BE.12)“ und „(BE.11, …)“.
 
 - BE.10 übergibt `mensch: menschVon(await human(), fen)` an `begruendung` (sonst ordnen nur die Werte).
 - Aufruf: siehe `docs/widerlegung.md`, Abschnitte „Aufruf für den Einbau (BE.9)“, „(BE.10)“ und „(BE.11)“ (`multi` = Zahl der legalen Züge, wo `alle`).

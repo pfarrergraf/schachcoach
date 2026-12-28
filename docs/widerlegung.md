@@ -136,7 +136,7 @@ gespielt hat (Fehlerkarte), sonst `null`. Die Teile in der Reihenfolge der Blick
 
 | Teil | Feld | Regel |
 |---|---|---|
-| Lage | `lage` | Im Schach: `schach`. Sonst Nullzug: Kosten = Wert des besten Zugs (beim einzigen Zug: des zweitbesten, wie die Klasse `chance` in `blickschule.js`) plus bester Wert des Gegners nach dem Nullzug. Ab `DROHT_CP` droht dessen bester Zug `d`, wenn er matt setzt (`matt`), eine hängende Figur auf `z` schlägt (`angriff`; hängt: mehr wert als die schlagende Figur oder mehr Angreifer als Verteidiger, `haengt`), umwandelt (`umwandlung`) oder Schach gibt (`drohung`). Ein stiller Zug ist keine Drohung. Sonst beim einzigen Zug: `chance` mit `art` `matt` (Folge setzt matt oder nur dieser Zug führt zum Matt) oder `material` (Folge gewinnt Material). Sonst `ruhig`. |
+| Lage | `lage` | Im Schach: `schach`. Sonst Nullzug: Kosten = Wert des besten Zugs (beim einzigen Zug: des zweitbesten, wie die Klasse `chance` in `blickschule.js`) plus bester Wert des Gegners nach dem Nullzug. Ab `DROHT_CP` droht dessen bester Zug `d`, wenn er matt setzt (`matt`), eine hängende Figur auf `z` schlägt (`angriff`; hängt: mehr wert als die schlagende Figur oder mehr Angreifer als Verteidiger, `haengt`), umwandelt (`umwandlung`) oder Schach gibt (`drohung`). Ein stiller Zug ist keine Drohung. Sonst beim einzigen Zug: `chance` mit `art` `matt` (die beste Zeile setzt matt oder nur dieser Zug führt zum Matt) oder `material` (die beste Zeile gewinnt Material). „Beste Zeile“ ist seit WL.6 die Zeile, die `rechne` für den besten Zug schon geliefert hat (`vorschau`, Endregeln wie `folge`, höchstens `FOLGE_RICHTIG` Halbzüge), nicht die gerechnete Folge. Sonst `ruhig`. |
 | Zug | `b`, `satz` | Immer der gespielte Zug, Bausteine wie oben, mit dem Drohzug der Lage (`rettet`, `verhindert`) |
 | Gleich gut | `gleich` | Alle anderen Züge höchstens `GLEICH_GUT_CP` hinter dem besten (beim Matt: gleich schnelles Matt), mit Namen, höchstens `GLEICH_GUT_MAX`; darüber „unter anderem“. Beim einzigen Zug dazu `einzig`: `legal` (einziger legaler Zug), `matt` (nur er setzt matt), `verlust` (jeder andere mindestens `ERZWUNGEN_CP` schlechter) |
 | Folge | `folge` | Nur beim einzigen Zug: `folge` ab der Stellung vor dem Zug (der gespielte Zug ist dort der beste und Schritt 1), höchstens `FOLGE_RICHTIG` Halbzüge, mit Erzwungen-Angaben und Ergebnis wie oben |
@@ -148,13 +148,22 @@ Inhalt, in der Reihenfolge der Anzeige. `text` ist Lage, Zug und gleich gut als 
 zuerst und legt Folge und verlockende Züge hinter „Mehr“.
 
 Ergebnis: `{fen, zug, uci, frueher, mensch, cp, verlust, lage, b, satz, gleich, folge, verlockend, stufe, teile, text, fertig,
-tiefe}`. `verlust` ist der Abstand zum besten Zug (beim richtigen Zug höchstens `GLEICH_GUT_CP`). Fehlen die Werte der
+tiefe, w}` (`w`: Werte vor dem Zug für `begruendungMehr`). `verlust` ist der Abstand zum besten Zug (beim richtigen Zug höchstens `GLEICH_GUT_CP`). Fehlen die Werte der
 Stellung, stehen nur der Zug mit Bausteinen vom Brett und `FEST.offen` da (`fertig: false`, `teile: ['zug']`).
 
-Rechnungen: die Stellung vor dem Zug mit `alle = true` (gleich gute und verlockende Züge brauchen jeden legalen Zug), die
-Stellung nach dem Nullzug mit `alle = false`, dazu die Folge (bis `FOLGE_RICHTIG` Aufrufe, die erste Stellung wird
-nicht neu gerechnet) und je verlockendem Zug eine Widerlegung (bis `FOLGE_MAX` + 1 Aufrufe). `pruefeBegruendung(B, wert)`
-prüft alles gegen Brett und Werte.
+Rechnungen in zwei Schritten (WL.6, Befund BE: die Erklärung kam erst nach allen Folgen):
+
+- `begruendungKurz(fen, gespielt, rechne, {frueher, mensch})`: höchstens **zwei** Aufrufe, die Stellung vor dem Zug mit
+  `alle = true` (gleich gute und verlockende Züge brauchen jeden legalen Zug) und die Stellung nach dem Nullzug mit
+  `alle = false` (im Schach gibt es keinen Nullzug: ein Aufruf). Danach stehen Lage, Zug, gleich gut, `text`, die Auswahl
+  der verlockenden Züge mit ihren Sätzen, `stufe` und `teile` fest; `folge` ist `null`, `verlockend[].widerlegung` fehlt.
+- `begruendungMehr(B, rechne)`: auf Abruf die Folge (bis `FOLGE_RICHTIG` Aufrufe, die erste Stellung wird nicht neu
+  gerechnet) und je verlockendem Zug eine Widerlegung (bis `FOLGE_MAX` + 1 Aufrufe). `text`, `lage`, `stufe` und `teile`
+  ändern sich dadurch nicht; was nicht fertig wird, sagt der Ergebnissatz der jeweiligen Folge (`FEST.offen`), `fertig`
+  wird `false`.
+- `begruendung(…)` ist beides nacheinander (Werkzeug, Tests).
+
+`pruefeBegruendung(B, wert)` prüft eine vollständige Begründung gegen Brett und Werte.
 
 Beispiel, Pflichtfall aus PLAN.md 15.1 mit echten Werten (Stockfish, Tiefe 18, `tests/widerlegung-faelle.mjs`), `text`:
 
@@ -182,7 +191,7 @@ Zugzeichen der Folgen (`tests/folgen.test.mjs`):
 | Urteil | Regel | Satz |
 |---|---|---|
 | `genau` | höchstens `GENAU_PKT` Punkte hinter dem besten Zug | `urtGenau` |
-| `geht` | sonst, wenn der Zug höchstens `GEHT_PUNKTE` Punkte verliert **oder** selbst noch mindestens `GEHT_CP` wert ist (der Lernende steht danach so viel besser), jeweils ohne Materialverlust auf dem eigenen Weg (`ergebnis.n >= 0`) | `urtGeht` |
+| `geht` | sonst, wenn der Zug höchstens `GEHT_PUNKTE` Punkte verliert **oder** selbst noch mindestens `GEHT_CP` wert ist (der Lernende steht danach so viel besser), jeweils ohne Materialverlust auf dem eigenen Weg (`ergebnis.n >= 0`; seit WL.6 aus der Zeile des gespielten Zugs, `vorschau`, höchstens `WEG_MAX` Halbzüge) | `urtGeht` |
 | `fehler` | alles andere | `urtFehler` |
 
 **Regel nach wl-q3:** Die erste Fassung im Plan („hält mindestens die Hälfte des Vorteils“) traf den eigenen Beispielfall
@@ -190,7 +199,8 @@ nicht, und ein Anteil knapp über dem Fall kippt im Browser bei anderer Tiefe. D
 `GEHT_PUNKTE` (10) Punkte Gewinnaussicht verloren, oder der Zug ist noch mindestens `GEHT_CP` (80) cp wert. Bei Tiefe 18
 verliert Dd4 auf c4 19,3 Punkte und hält 114 cp, auf g4 14,8 Punkte und 136 cp (Tiefe 24 laut Plan: bis 197 cp); beides ist
 über die cp-Grenze sicher „Geht“. „Verliert nichts“ heißt: Am Ende des eigenen Wegs hat die ziehende Seite nicht weniger
-Material als vor dem Zug. Td5 hält nur 10 cp (c4) bzw. 55 cp (g4), verliert 28,7 bzw. 22 Punkte und dazu den Bauern a2:
+Material als vor dem Zug; der Weg ist dafür die Zeile, die `rechne` für den gespielten Zug schon geliefert hat (WL.6),
+damit das Urteil im ersten Absatz feststeht und nach „Mehr“ nicht kippt. Td5 hält nur 10 cp (c4) bzw. 55 cp (g4), verliert 28,7 bzw. 22 Punkte und dazu den Bauern a2:
 „Fehler“.
 
 Ergebnis:
@@ -207,7 +217,8 @@ Ergebnis:
 | `unterschied` | nur bei `geht`: `{m, satz}`, die Merkmale (unten) und ihr Satz |
 | `widerlegung` | nur bei `fehler`: `widerlegung(fen, gespielt)` wie in Abschnitt 15 |
 | `partie` | wenn `partie` gesetzt ist und vom gespielten Zug abweicht: `widerlegung(fen, partie)` mit `satz` („In der Partie kam …“) |
-| `text`, `fertig`, `tiefe` | Urteil, Absicht, Faustregel, „Besser ist …“ und Unterschied als ein Absatz; `fertig` und `tiefe` wie bei `folge` |
+| `text`, `fertig`, `tiefe` | Urteil, Absicht, Faustregel und „Besser ist …“ als ein Absatz (der Unterschied braucht die Wege und steht seit WL.6 nur in `unterschied.satz`); `fertig` und `tiefe` wie bei `folge` |
+| `partieZug`, `w` | der Partiezug (SAN) oder `null`, und die Werte vor dem Zug; beide braucht `urteilMehr` |
 
 **Absicht** (`absicht`, das erste Muster, das stimmt; reine Geometrie, gegen das Brett geprüft):
 
@@ -244,8 +255,12 @@ Beispiel, Fall aus PLAN.md 15.2 mit der weißen Dame auf c4 (Stockfish, Tiefe 18
 `tests/widerlegung-faelle.mjs`); mit der Dame auf g4 ist der Text derselbe:
 
 ```
-Qd4 geht, aber es gab mehr. Du bietest den Damentausch an. Mit einem Mehrbauern zu tauschen ist eine gute Faustregel. Besser ist g3. Der Unterschied: Mit den Damen auf dem Brett bleiben die einzelnen Bauern b4 und d6 schwach; dein Weg führt in ein Turmendspiel mit einem Mehrbauern, und das ist oft nicht zu gewinnen; in deinem Weg greift der gegnerische Turm den Bauern auf a2 an.
+Qd4 geht, aber es gab mehr. Du bietest den Damentausch an. Mit einem Mehrbauern zu tauschen ist eine gute Faustregel. Besser ist g3.
 ```
+
+Nach `urteilMehr` dazu `unterschied.satz`: „Der Unterschied: Mit den Damen auf dem Brett bleiben die einzelnen Bauern b4
+und d6 schwach; dein Weg führt in ein Turmendspiel mit einem Mehrbauern, und das ist oft nicht zu gewinnen; in deinem Weg
+greift der gegnerische Turm den Bauern auf a2 an.“
 
 Dein Weg: Qd4 Qxd4 Rxd4 Ra8 Kf1; bester Weg: g3 Qd8 Rd5 Rb6 Ra5 (Dame g4: g3 Qd8 Qe4 Rb6 Rd4). Der Partiezug Td5
 (`partie: 'Rd5'`) kommt als Widerlegung Qa1+ Qf1 Qxa2, „Schwarz gewinnt einen Bauern.“ Da6 liegt 0,2 Punkte hinter g3:
@@ -382,35 +397,43 @@ const W = await widerlegung(fen, falsch, rechne);
 - **Prüfung:** `pruefeFolge(W, wert)` prüft eine fertige Folge gegen Brett und gespeicherte Werte; für Tests des Einbaus
   mit nachgestellter Rechenfunktion wie in `tests/widerlegung.test.mjs`.
 
-## Aufruf für den Einbau (BE.10)
+## Aufruf für den Einbau (BE.10, seit WL.6 für BE.12)
 
 ```js
 const rechne = (fen, {alle}) => analyse(fen, {ms: 1000, multi: alle ? new Chess(fen).moves().length : 4});
-const B = await begruendung(fen, gespielt, rechne, {frueher: karte?.falsch ?? null, mensch: menschVon(await human(), fen)});
+const K = await begruendungKurz(fen, gespielt, rechne, {frueher: karte?.falsch ?? null, mensch: menschVon(await human(), fen)});
+// sofort: de(K.text); bei K.stufe >= 2 „Mehr“ anbieten
+const B = await begruendungMehr(K, rechne);   // erst nach „Mehr“, mit sichtbarem „Ich rechne …“
 ```
 
-- **Anzeige:** zuerst `de(B.text)`. Bei `B.teile.includes('folge')` die Schritte von `B.folge` wie oben, dann
-  `B.folge.ergebnis.satz`. Hinter „Mehr“ je verlockendem Zug `de(v.satz)`, die Schritte von `v.widerlegung`, ihr
-  Ergebnissatz und `v.fehler`. Der alte Satz aus `gain` für einen anderen Zug entfällt (Abnahme BE.10).
-- **Rechenzeit:** zwei Aufrufe für Lage, Zug und gleich gut; Stufe 2 bis zu fünf weitere, Stufe 3 bis zu acht je
-  verlockendem Zug (höchstens rund 30 s mit `ms: 1000`). `begruendung` liefert erst, wenn alles gerechnet ist; die
-  Lage `chance` braucht die Folge.
-- **Prüfung:** `pruefeBegruendung(B, wert)` wie `pruefeFolge`.
+- **Anzeige:** zuerst `de(K.text)` (Lage, Zug, gleich gut), sobald `begruendungKurz` zurück ist. Nach „Mehr“
+  `begruendungMehr`: bei `B.teile.includes('folge')` die Schritte von `B.folge` wie oben, dann `B.folge.ergebnis.satz`;
+  je verlockendem Zug `de(v.satz)`, die Schritte von `v.widerlegung`, ihr Ergebnissatz und `v.fehler`. Der alte Satz aus
+  `gain` für einen anderen Zug entfällt (Abnahme BE.10).
+- **Rechenzeit:** `begruendungKurz` höchstens zwei Aufrufe (im Schach einer); `begruendungMehr` bei Stufe 2 bis zu fünf,
+  bei Stufe 3 dazu bis zu acht je verlockendem Zug (höchstens rund 30 s mit `ms: 1000`). Die Lage `chance` kommt aus der
+  Zeile des besten Zugs, die der erste Aufruf schon liefert; der Absatz steht darum vor jeder Folge fest.
+- **Prüfung:** `pruefeBegruendung(B, wert)` wie `pruefeFolge`, auf der vollständigen Begründung.
 
-## Aufruf für den Einbau (BE.11)
+## Aufruf für den Einbau (BE.11, seit WL.6 für BE.12)
 
 ```js
-const R = await urteil(fen, gespielt, rechne, {partie: karte?.partie ?? null});
+const K = await urteilKurz(fen, gespielt, rechne, {partie: karte?.partie ?? null});
+// sofort: de(K.text)
+const R = await urteilMehr(K, rechne);        // erst nach „Mehr“ bzw. für die Fehlerkarte
 ```
 
-- **Anzeige:** zuerst `de(R.text)`. Bei `geht` beide Wege nacheinander („Dein Weg“, „Der beste Weg“), je Schritte und
-  `ergebnis.satz` wie bei BE.9; der Unterschied steht schon im Text. Bei `fehler` die Schritte von `R.widerlegung` und
-  `R.widerlegung.fehler`. Auf der Fehlerkarte am Ende `R.partie.satz`, die Schritte von `R.partie` und
-  `R.partie.fehler` (Abnahme BE.11: „erklärt am Ende Td5“). Bei `genau` folgt die Begründung aus BE.10
-  (`begruendung`), `urteil` zeigt dann nur `R.urteil.satz`. „Das reicht nicht“ gibt es nicht mehr.
-- **Rechenzeit:** zwei Aufrufe für Urteil und Absicht; `geht` bis zu zehn weitere (zwei Wege), `fehler` bis zu acht,
-  der Partiezug bis zu acht.
-- **Prüfung:** `pruefeUrteil(R, wert)` wie `pruefeFolge`; der eigene Weg wird gegen die Zeile des gespielten Zugs geprüft.
+- **Anzeige:** zuerst `de(K.text)` (Urteil, Absicht, Faustregel, „Besser ist …“). Nach „Mehr“ `urteilMehr`: bei `geht`
+  beide Wege nacheinander („Dein Weg“, „Der beste Weg“), je Schritte und `ergebnis.satz` wie bei BE.9, danach
+  `de(R.unterschied.satz)`. Bei `fehler` die Schritte von `R.widerlegung` und `R.widerlegung.fehler`. Auf der
+  Fehlerkarte am Ende `R.partie.satz`, die Schritte von `R.partie` und `R.partie.fehler` (Abnahme BE.11: „erklärt am Ende
+  Td5“). Bei `genau` folgt die Begründung aus BE.10, `urteil` zeigt dann nur `K.urteil.satz` (kein `urteilMehr` nötig,
+  außer für den Partiezug). „Das reicht nicht“ gibt es nicht mehr.
+- **Rechenzeit:** `urteilKurz` höchstens zwei Aufrufe (im Schach einer); `urteilMehr` bei `geht` bis zu zehn (zwei Wege),
+  bei `fehler` bis zu acht, der Partiezug bis zu acht. Das Urteil steht nach `urteilKurz` fest: „ohne Materialverlust“
+  liest es aus der Zeile des gespielten Zugs.
+- **Prüfung:** `pruefeUrteil(R, wert)` wie `pruefeFolge`, auf dem vollständigen Urteil; der eigene Weg wird gegen die
+  Zeile des gespielten Zugs geprüft.
 
 ## Datenlage aus WL.2 (`widerlegung-wert.json`)
 
@@ -460,12 +483,12 @@ in `human.json` (die Statistik reicht bis Halbzug 16), die Auswahl der verlocken
 
 | Lage | Fälle |
 |---|---|
-| `chance` | 16 |
+| `chance` | 13 |
 | `angriff` | 12 |
 | `drohung` | 5 |
 | `schach` | 4 |
 | `matt` | 2 |
-| `ruhig` | 1 |
+| `ruhig` | 4 |
 
 #### Verlockende Züge je Stellung
 
@@ -486,6 +509,14 @@ Mit dem falschen Zug als früher gespieltem.
 
 ## Befunde vor dem Einbau
 
+- **Lage aus der Zeile statt aus der Folge (WL.6):** Damit der erste Absatz nach zwei Aufrufen feststeht, liest die Lage
+  `chance` und das Urteil „ohne Materialverlust“ die Zeile, die `rechne` schon geliefert hat (`vorschau`). In der App ist
+  die Zeile von Stockfish lang genug. Die gespeicherten Werte (`widerlegung-wert.json`, `tests/widerlegung-faelle.mjs`)
+  halten aber nur vier Züge je Zeile; liegt der Gewinn erst im fünften Halbzug, steht dort `ruhig` statt `chance`
+  (zXsxW, uiyAL, oE9a5: vorher 16 `chance` und ein `ruhig`). Die Folge hinter „Mehr“ zeigt den Gewinn wie vorher. Im
+  Fall `einzig` (uiyAL) in `tests/widerlegung-faelle.mjs` ist die beste Zeile darum um den fünften Halbzug verlängert
+  (Qxh8, der beste Zug der gespeicherten Stellung nach Kf7), so wie die App sie bekommt; ein Test kürzt sie wieder und
+  zeigt `ruhig`.
 - **Oft kein Material in sieben Halbzügen:**
   23 von 40 Folgen enden mit „Auf dem Brett ist noch kein Material gewonnen.“ (alle mit `ende: 'max'`; `gewinn` setzt einen Materialgewinn voraus). Ein Fehler von mindestens 150 cp zeigt sich oft erst später als Material. Für einen
   Zug, der nicht falsch, aber schwächer ist, sagt jetzt `urteil` (WL.5) mit Absicht und zwei Wegen, warum.

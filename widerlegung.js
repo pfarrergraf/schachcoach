@@ -305,6 +305,14 @@ export async function folge(start,rechne,o={}){const a=new Chess(start).turn(),S
   fen=m.after;w=wn}
  const e=ergebnis(start,S.length?S.at(-1).nach:start,a,S);if(!fertig)e.satz+=' '+FEST.offen;
  return{start,angreifer:a,schritte:S,ergebnis:e,fertig,ende,tiefe}}
+// WL.6: Ergebnis entlang der Zeile pv, die die Rechenfunktion schon geliefert hat (kein weiterer Aufruf), mit den Endregeln von
+// folge: Ende nach einem Zug des Angreifers, der matt setzt oder Material gewinnt, das der nächste Zug der Zeile nicht
+// zurückschlägt; spätestens nach max Halbzügen oder am Ende der Zeile. Für Lage (Chance) und Urteil (eigener Weg) im ersten Absatz.
+export function vorschau(start,pv,max){const a=new Chess(start).turn(),c=new Chess(start),S=[];
+ for(let i=0;i<Math.min(max,pv.length);i++){const seite=c.turn()==a?'a':'v',m=c.move({from:pv[i].slice(0,2),to:pv[i].slice(2,4),promotion:pv[i][4]});
+  S.push({seite,umw:m.promotion});if(seite=='v')continue;if(c.isCheckmate())break;
+  if(ergebnis(start,c.fen(),a,S).n>=1){if(c.isGameOver()||i+1>=pv.length)break;if(!zug(c.fen(),pv[i+1]).captured)break}}
+ return ergebnis(start,c.fen(),a,S)}
 // Aus der Stellung vor dem falschen Zug: wie folge, dazu falsch (SAN) und der Schlusssatz „Deshalb war … ein Fehler.“
 export async function widerlegung(fen,falsch,rechne){const m=zug(fen,falsch);if(!m)throw new Error('Zug nicht legal: '+falsch);
  const r=await folge(m.after,rechne);return{fen,falsch:m.san,...r,fehler:fuell(FEST.fehler,{zug:m.san})}}
@@ -341,14 +349,15 @@ export function einzig(fen,w,u){if(new Chess(fen).moves().length==1)return{t:'le
  const ab=b.cp-z.cp;return ab>=K.ERZWUNGEN_CP&&!matt(b.cp)?{t:'verlust',cp:ab}:null}
 const einzigSatz=e=>e.t=='legal'?FEST.einzigLegal:e.t=='matt'?FEST.einzigMatt:fuell(FEST.einzig,{cp:bauern(e.cp)});
 const gleichSatz=g=>g.length>K.GLEICH_GUT_MAX?fuell(FEST.gleichViele,{z:liste(g.slice(0,K.GLEICH_GUT_MAX))}):fuell(g.length==1?FEST.gleichEins:FEST.gleichMehr,{z:liste(g)});
-// Lage vor dem Zug. wn = Werte der Stellung nach einem Nullzug (Gegner am Zug), e = Ergebnis der Folge und ein = einzig()
+// Lage vor dem Zug. wn = Werte der Stellung nach einem Nullzug (Gegner am Zug), e = Ergebnis entlang der besten Zeile
+// (vorschau, seit WL.6 statt der gerechneten Folge) und ein = einzig()
 // (beide nur beim einzigen Zug)
 // -> {t:'schach'} | {t:'angriff'|'matt'|'umwandlung'|'drohung', d (Drohzug, SAN), z?, kosten} | {t:'chance', art} | {t:'ruhig'}
 // Eine Drohung braucht beides: der Freizug kostet mindestens DROHT_CP, und der beste Zug des Gegners nach dem Nullzug setzt
 // matt, schlägt eine hängende Figur (haengt), wandelt um oder gibt Schach. Ein stiller Zug ist keine Drohung: In Stellungen
 // mit eigener Chance kostet Passen schon deshalb viel, weil die Chance verfällt; beim einzigen Zug zählt der Freizug darum
-// gegen den zweitbesten Zug (wie die Klasse chance in blickschule.js). Chance: Matt, wenn die Folge matt setzt oder nur
-// dieser Zug zum Matt führt, sonst Material, wenn die Folge Material gewinnt.
+// gegen den zweitbesten Zug (wie die Klasse chance in blickschule.js). Chance: Matt, wenn die beste Zeile matt setzt oder nur
+// dieser Zug zum Matt führt, sonst Material, wenn die beste Zeile Material gewinnt.
 // Hängt: die geschlagene Figur ist mehr wert als die schlagende, oder es greifen mehr Figuren an, als sie decken (chess.js).
 export const haengt=(n,d)=>{const c=new Chess(n),er=c.turn(),ich=anders(er);return W[d.captured]>W[d.piece]||c.attackers(d.to,er).length>c.attackers(d.to,ich).length};
 export function lageVon(fen,w,wn,e=null,ein=null){const c=new Chess(fen);if(c.inCheck())return{t:'schach'};
@@ -402,26 +411,36 @@ export function verlockendSatz(w,v){const b=w.z[0];
 export const stufe=(ein,g,v)=>v.length?3:ein?2:1;
 export const teile=(ein,g,v)=>['lage','zug',...(g.length||ein?['gleich']:[]),...(ein?['folge']:[]),...(v.length?['verlockend']:[])];
 
+// WL.6: zuerst nur, was ohne weitere Rechnung feststeht (begruendungKurz, höchstens zwei Aufrufe von rechne: alle Züge vor dem
+// Zug und der Nullzug), dann auf Abruf die Folge des einzigen Zugs und die Widerlegungen (begruendungMehr). Die Lage „Chance“
+// kommt aus der Zeile des besten Zugs (vorschau), nicht aus der Folge; text ändert sich durch begruendungMehr nicht.
 // mensch: Zugliste der Stellung aus human.json (menschVon) für den Gleichstand unter den verlockenden Zügen, sonst null.
-// -> {fen, zug (SAN), uci, mensch, cp, verlust, lage:{…, satz}, b:[Baustein], satz, gleich:{z:[SAN], einzig?, satz}|null,
-//     folge (wie folge(), nur beim einzigen Zug)|null, verlockend:[{san, uci, cp, verlust, frueher?, satz, widerlegung, fehler}],
-//     stufe, teile, text (Lage, Zug, gleich gut als ein Absatz), fertig, tiefe}
-export async function begruendung(fen,gespielt,rechne,{frueher=null,mensch=null}={}){const m=zug(fen,gespielt);if(!m)throw new Error('Zug nicht legal: '+gespielt);
+// -> {fen, zug (SAN), uci, frueher, mensch, cp, verlust, lage:{…, satz}, b:[Baustein], satz, gleich:{z:[SAN], einzig?, satz}|null,
+//     folge:null, verlockend:[{san, uci, cp, verlust, frueher?, satz, fehler}], stufe, teile, text (Lage, Zug, gleich gut als ein
+//     Absatz), fertig, tiefe, w (Werte vor dem Zug, für begruendungMehr)}
+export async function begruendungKurz(fen,gespielt,rechne,{frueher=null,mensch=null}={}){const m=zug(fen,gespielt);if(!m)throw new Error('Zug nicht legal: '+gespielt);
  const u=uci(m),o={fen,zug:m.san,uci:u,frueher:frueher&&zug(fen,frueher)?.san||null,mensch};
  const w=await werte(rechne,fen,true),ich=w?.z.find(e=>e.uci==u);
  if(!ich){o.b=bausteine(fen,m.san);o.satz=satz({fen,san:m.san,b:o.b});
-  return{...o,cp:null,verlust:null,lage:null,gleich:null,folge:null,verlockend:[],stufe:null,teile:['zug'],text:o.satz+' '+FEST.offen,fertig:false,tiefe:w?.t??null}}
- let fertig=true,tiefe=w.t;const t=x=>{if(x?.t!=null)tiefe=tiefe==null?x.t:Math.min(tiefe,x.t)};
- const n=Bg.nullzug(fen),wn=n?await werte(rechne,n,false):null;t(wn);if(n&&!wn)fertig=false;
- const ein=einzig(fen,w,u),g=gleichGut(w,u);let F=null;
- if(ein){F=await folge(fen,rechne,{max:K.FOLGE_RICHTIG,w0:w});t(F);if(!F.fertig||F.schritte[0]?.uci!=u)fertig=false}
- const L=lageVon(fen,w,wn,F?.ergebnis,ein);L.satz=lageSatz(fen,L);
+  return{...o,cp:null,verlust:null,lage:null,gleich:null,folge:null,verlockend:[],stufe:null,teile:['zug'],text:o.satz+' '+FEST.offen,fertig:false,tiefe:w?.t??null,w:null}}
+ let fertig=true,tiefe=w.t;
+ const n=Bg.nullzug(fen),wn=n?await werte(rechne,n,false):null;if(wn?.t!=null)tiefe=tiefe==null?wn.t:Math.min(tiefe,wn.t);if(n&&!wn)fertig=false;
+ const ein=einzig(fen,w,u),g=gleichGut(w,u),L=lageVon(fen,w,wn,ein?vorschau(fen,w.z[0].pv,K.FOLGE_RICHTIG):null,ein);L.satz=lageSatz(fen,L);
  const b=bausteine(fen,m.san,ich.pv[2]??null,true,L.d&&L.t!='schach'?L.d:null),zs=satz({fen,san:m.san,b});
  const gl=g.length||ein?{z:g,...(ein?{einzig:ein}:{}),satz:[g.length?gleichSatz(g):'',ein?einzigSatz(ein):''].filter(Boolean).join(' ')}:null;
- const V=[];for(const v of verlockende(fen,w,u,frueher,mensch)){const W=await widerlegung(fen,v.uci,rechne);t(W);if(!W.fertig)fertig=false;
-  V.push({...v,satz:verlockendSatz(w,v),widerlegung:W,fehler:fuell(v.frueher?FEST.fehler:FEST.waere,{zug:v.san})})}
- return{...o,cp:ich.cp,verlust:w.z[0].cp-ich.cp,lage:L,b,satz:zs,gleich:gl,folge:F,verlockend:V,stufe:stufe(ein,g,V),teile:teile(ein,g,V),
-  text:[L.satz,zs,gl?.satz].filter(Boolean).join(' ')+(fertig?'':' '+FEST.offen),fertig,tiefe}}
+ const V=verlockende(fen,w,u,frueher,mensch).map(v=>({...v,satz:verlockendSatz(w,v),fehler:fuell(v.frueher?FEST.fehler:FEST.waere,{zug:v.san})}));
+ return{...o,cp:ich.cp,verlust:w.z[0].cp-ich.cp,lage:L,b,satz:zs,gleich:gl,folge:null,verlockend:V,stufe:stufe(ein,g,V),teile:teile(ein,g,V),
+  text:[L.satz,zs,gl?.satz].filter(Boolean).join(' ')+(fertig?'':' '+FEST.offen),fertig,tiefe,w}}
+// Rest auf Abruf: Folge (nur beim einzigen Zug, bis FOLGE_RICHTIG Halbzüge ab dem gespielten Zug) und je verlockendem Zug die
+// Widerlegung. Stufe 2 bis zu fünf, Stufe 3 bis zu acht Aufrufe je verlockendem Zug. Was nicht fertig wird, sagt die jeweilige
+// Folge in ihrem Ergebnissatz (FEST.offen); fertig ist dann false. -> wie begruendungKurz, mit folge und verlockend[].widerlegung
+export async function begruendungMehr(B,rechne){if(!B.w)return B;let fertig=B.fertig,tiefe=B.tiefe;
+ const t=x=>{if(!x.fertig)fertig=false;if(x.tiefe!=null)tiefe=tiefe==null?x.tiefe:Math.min(tiefe,x.tiefe)};
+ let F=null;if(B.gleich?.einzig){F=await folge(B.fen,rechne,{max:K.FOLGE_RICHTIG,w0:B.w});t(F);if(F.schritte[0]?.uci!=B.uci)fertig=false}
+ const V=[];for(const v of B.verlockend){const W=await widerlegung(B.fen,v.uci,rechne);t(W);V.push({...v,widerlegung:W})}
+ return{...B,folge:F,verlockend:V,fertig,tiefe}}
+// Alles auf einmal (Werkzeug, Tests): begruendungKurz, dann begruendungMehr.
+export async function begruendung(fen,gespielt,rechne,o={}){return begruendungMehr(await begruendungKurz(fen,gespielt,rechne,o),rechne)}
 
 // Prüfung einer fertigen Begründung gegen Brett und Werte (wie pruefeFolge). Liste der Fehler.
 export function pruefeBegruendung(B,wert){const F=[],m=zug(B.fen,B.uci);if(!m||m.san!=B.zug)return['Zug nicht legal'];
@@ -432,7 +451,7 @@ export function pruefeBegruendung(B,wert){const F=[],m=zug(B.fen,B.uci);if(!m||m
  const w=wert(B.fen);if(!w)return[...F,'kein Wert'];const ich=w.z.find(e=>e.uci==B.uci);if(!ich)return[...F,'kein Wert für den Zug'];
  if(B.cp!=ich.cp||B.verlust!=w.z[0].cp-ich.cp)F.push('cp passt nicht');
  const n=Bg.nullzug(B.fen),wn=n?wert(n):null,ein=einzig(B.fen,w,B.uci),g=gleichGut(w,B.uci);
- const L={...lageVon(B.fen,w,wn,B.folge?.ergebnis,ein)};L.satz=lageSatz(B.fen,L);
+ const L={...lageVon(B.fen,w,wn,ein?vorschau(B.fen,w.z[0].pv,K.FOLGE_RICHTIG):null,ein)};L.satz=lageSatz(B.fen,L);
  if(JSON.stringify(L)!=JSON.stringify(B.lage))F.push('Lage nicht gedeckt: '+JSON.stringify(B.lage)+' statt '+JSON.stringify(L));
  if(L.d&&L.t!='schach'){const d=zug(n,L.d);if(!d)F.push('Drohzug nicht möglich');else if(L.t=='angriff'&&!(d.captured&&d.to==L.z))F.push('Drohzug schlägt nicht auf '+L.z)}
  if(JSON.stringify(B.gleich?.z||[])!=JSON.stringify(g))F.push('gleich gute Züge passen nicht');
@@ -455,8 +474,8 @@ export function pruefeBegruendung(B,wert){const F=[],m=zug(B.fen,B.uci);if(!m||m
 // Gewinnaussicht in Prozent aus Sicht der Seite am Zug (Matt = ±(10000-10n) ergibt fast 0 oder 100)
 export const aussicht=cp=>100/(1+Math.exp(-K.AUSSICHT_F*cp));
 const rund=x=>Math.round(x*10)/10;
-// Urteil aus den Werten vor dem Zug (alle Züge). n = Materialbilanz am Ende des eigenen Wegs aus Sicht des Ziehenden (ergebnis().n),
-// nur für „geht“ nötig; null = noch nicht gerechnet. -> {t:'genau'|'geht'|'fehler', abstand (Punkte)}
+// Urteil aus den Werten vor dem Zug (alle Züge). n = Materialbilanz am Ende des eigenen Wegs aus Sicht des Ziehenden
+// (vorschau entlang der Zeile des gespielten Zugs, seit WL.6), nur für „geht“ nötig; null = nicht bekannt. -> {t:'genau'|'geht'|'fehler', abstand (Punkte)}
 // genau: höchstens GENAU_PKT Punkte hinter dem besten. geht: sonst, wenn der Zug höchstens GEHT_PUNKTE verliert oder selbst
 // mindestens GEHT_CP wert ist, und auf dem eigenen Weg kein Material verliert (n >= 0). fehler: alles andere.
 export function urteilVon(w,u,n=null){const cp=w.z.find(e=>e.uci==u).cp,abstand=rund(aussicht(w.z[0].cp)-aussicht(cp));
@@ -521,31 +540,36 @@ const urteilSatz=(t,san)=>fuell({genau:FEST.urtGenau,geht:FEST.urtGeht,fehler:FE
 const endeVon=F=>F.schritte.length?F.schritte.at(-1).nach:F.start;
 
 // fen = Stellung vor dem Zug, gespielt = Zug des Lernenden, partie = Zug aus der Partie (Fehlerkarte), sonst null.
-// Vor dem Zug rechnet rechne mit alle=true, nach einem Nullzug mit alle=false; die Wege wie folge().
-// -> {fen, zug, uci, cp, best:{san, uci, cp}, urteil:{t, abstand, satz}, lage, absicht:{t, …, satz}|null,
-//     faustregel:{n, satz}|null, wege:{dein, best}|null (nur „geht“, je wie folge() ab fen, dein Weg beginnt mit dem gespielten Zug),
-//     unterschied:{m:[…], satz}|null, widerlegung (nur „fehler“, wie widerlegung())|null, partie (wie widerlegung(), mit satz)|null,
-//     text, fertig, tiefe}
-export async function urteil(fen,gespielt,rechne,{partie=null}={}){const m=zug(fen,gespielt);if(!m)throw new Error('Zug nicht legal: '+gespielt);
- const u=uci(m),o={fen,zug:m.san,uci:u};
+// WL.6: urteilKurz ruft rechne höchstens zweimal auf (alle Züge vor dem Zug, dann der Nullzug) und liefert Urteil, Lage,
+// Absicht, Faustregel und „Besser ist …“; der eigene Weg für „ohne Materialverlust“ kommt aus der Zeile des gespielten Zugs
+// (vorschau). urteilMehr rechnet auf Abruf die beiden Wege und ihren Unterschied („geht“), die Widerlegung („fehler“) und den
+// Partiezug, je wie folge(); text ändert sich dadurch nicht.
+// -> {fen, zug, uci, partieZug (SAN)|null, cp, best:{san, uci, cp}, urteil:{t, abstand, satz}, lage, absicht:{t, …, satz}|null,
+//     faustregel:{n, satz}|null, wege:null, unterschied:null, widerlegung:null, partie:null, text, fertig, tiefe,
+//     w (Werte vor dem Zug, für urteilMehr)}
+export async function urteilKurz(fen,gespielt,rechne,{partie=null}={}){const m=zug(fen,gespielt);if(!m)throw new Error('Zug nicht legal: '+gespielt);
+ const u=uci(m),pm=partie&&zug(fen,partie),o={fen,zug:m.san,uci:u,partieZug:pm&&uci(pm)!=u?pm.san:null};
  const w=await werte(rechne,fen,true),ich=w?.z.find(e=>e.uci==u);
  if(!ich)return{...o,cp:null,best:null,urteil:null,lage:null,absicht:null,faustregel:null,wege:null,unterschied:null,widerlegung:null,partie:null,
-  text:FEST.offen,fertig:false,tiefe:w?.t??null};
- let fertig=true,tiefe=w.t;const t=x=>{if(x?.t!=null)tiefe=tiefe==null?x.t:Math.min(tiefe,x.t)};
- const n=Bg.nullzug(fen),wn=n?await werte(rechne,n,false):null;t(wn);if(n&&!wn)fertig=false;
+  text:FEST.offen,fertig:false,tiefe:w?.t??null,w:null};
+ let fertig=true,tiefe=w.t;
+ const n=Bg.nullzug(fen),wn=n?await werte(rechne,n,false):null;if(wn?.t!=null)tiefe=tiefe==null?wn.t:Math.min(tiefe,wn.t);if(n&&!wn)fertig=false;
  const L=lageVon(fen,w,wn);L.satz=lageSatz(fen,L);
  const A=absicht(fen,m.san,L),Fr=faustregel(fen,A);if(A)A.satz=absichtSatz(A);if(Fr)Fr.satz=Fr.n==1?FEST.faustBauer:FEST.faustMehr;
- const b=w.z[0];let U=urteilVon(w,u),wege=null,un=null,W=null;
- if(U.t=='geht'){const dein=await folge(fen,rechne,{max:K.WEG_MAX,w0:{t:w.t,z:[ich]}});t(dein);
-  U=urteilVon(w,u,dein.ergebnis.n);
-  if(U.t=='geht'){const best=await folge(fen,rechne,{max:K.WEG_MAX,w0:w});t(best);if(!dein.fertig||!best.fertig)fertig=false;wege={dein,best};
-   const mm=unterschiede(merkmale(endeVon(dein),m.color),merkmale(endeVon(best),m.color));un={m:mm,satz:unterschiedSatz(mm,b.cp-ich.cp)}}}
- U.satz=urteilSatz(U.t,m.san);
- if(U.t=='fehler'){W=await widerlegung(fen,m.san,rechne);t(W);if(!W.fertig)fertig=false}
- let P=null;const pm=partie&&zug(fen,partie);
- if(pm&&uci(pm)!=u){P=await widerlegung(fen,pm.san,rechne);t(P);if(!P.fertig)fertig=false;P.satz=fuell(FEST.partie,{zug:pm.san})}
- const text=[U.satz,A?.satz,Fr?.satz,U.t=='geht'?fuell(FEST.besser,{z:b.san}):null,un?.satz].filter(Boolean).join(' ')+(fertig?'':' '+FEST.offen);
- return{...o,cp:ich.cp,best:{san:b.san,uci:b.uci,cp:b.cp},urteil:U,lage:L,absicht:A,faustregel:Fr,wege,unterschied:un,widerlegung:W,partie:P,text,fertig,tiefe}}
+ const b=w.z[0],U=urteilVon(w,u,vorschau(fen,ich.pv,K.WEG_MAX).n);U.satz=urteilSatz(U.t,m.san);
+ const text=[U.satz,A?.satz,Fr?.satz,U.t=='geht'?fuell(FEST.besser,{z:b.san}):null].filter(Boolean).join(' ')+(fertig?'':' '+FEST.offen);
+ return{...o,cp:ich.cp,best:{san:b.san,uci:b.uci,cp:b.cp},urteil:U,lage:L,absicht:A,faustregel:Fr,wege:null,unterschied:null,widerlegung:null,partie:null,text,fertig,tiefe,w}}
+// Rest auf Abruf: „geht“ zwei Wege (bis zu zehn Aufrufe), „fehler“ die Widerlegung (bis zu acht), der Partiezug (bis zu acht).
+export async function urteilMehr(R,rechne){if(!R.w)return R;let fertig=R.fertig,tiefe=R.tiefe,wege=null,un=null,W=null,P=null;
+ const t=x=>{if(!x.fertig)fertig=false;if(x.tiefe!=null)tiefe=tiefe==null?x.tiefe:Math.min(tiefe,x.tiefe)};
+ const w=R.w,ich=w.z.find(e=>e.uci==R.uci),f=new Chess(R.fen).turn();
+ if(R.urteil.t=='geht'){const dein=await folge(R.fen,rechne,{max:K.WEG_MAX,w0:{t:w.t,z:[ich]}}),best=await folge(R.fen,rechne,{max:K.WEG_MAX,w0:w});t(dein);t(best);
+  wege={dein,best};const mm=unterschiede(merkmale(endeVon(dein),f),merkmale(endeVon(best),f));un={m:mm,satz:unterschiedSatz(mm,w.z[0].cp-ich.cp)}}
+ if(R.urteil.t=='fehler'){W=await widerlegung(R.fen,R.zug,rechne);t(W)}
+ if(R.partieZug){P=await widerlegung(R.fen,R.partieZug,rechne);t(P);P.satz=fuell(FEST.partie,{zug:R.partieZug})}
+ return{...R,wege,unterschied:un,widerlegung:W,partie:P,fertig,tiefe}}
+// Alles auf einmal (Werkzeug, Tests): urteilKurz, dann urteilMehr.
+export async function urteil(fen,gespielt,rechne,o={}){return urteilMehr(await urteilKurz(fen,gespielt,rechne,o),rechne)}
 
 // Prüfung eines fertigen Urteils gegen Brett und Werte (wie pruefeFolge). Liste der Fehler.
 export function pruefeUrteil(R,wert){const F=[],m=zug(R.fen,R.uci);if(!m||m.san!=R.zug)return['Zug nicht legal'];
@@ -555,7 +579,7 @@ export function pruefeUrteil(R,wert){const F=[],m=zug(R.fen,R.uci);if(!m||m.san!
  if(JSON.stringify(L)!=JSON.stringify(R.lage))F.push('Lage nicht gedeckt');
  const A=absicht(R.fen,R.zug,L);if(A)A.satz=absichtSatz(A);if(JSON.stringify(A)!=JSON.stringify(R.absicht))F.push('Absicht nicht gedeckt: '+JSON.stringify(R.absicht)+' statt '+JSON.stringify(A));
  if(JSON.stringify(faustregel(R.fen,A)?.n??null)!=JSON.stringify(R.faustregel?.n??null))F.push('Faustregel nicht gedeckt');
- const dein=R.wege?.dein,U=urteilVon(w,R.uci,dein?dein.ergebnis.n:null);
+ const dein=R.wege?.dein,U=urteilVon(w,R.uci,vorschau(R.fen,ich.pv,K.WEG_MAX).n);
  if(U.t!=R.urteil.t||U.abstand!=R.urteil.abstand||R.urteil.satz!=urteilSatz(U.t,R.zug))F.push('Urteil nicht gedeckt: '+R.urteil.t+' statt '+U.t);
  if(R.urteil.t=='geht'){if(!R.wege)return[...F,'Wege fehlen'];
   const nur=f=>Wl0(f,R,w,ich,wert);

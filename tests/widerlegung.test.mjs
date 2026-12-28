@@ -279,9 +279,56 @@ test('Begründung, einziger Zug: Folge ab dem gespielten Zug, Ergebnis auf dem B
  assert.deepEqual(B.folge.schritte[1].e,{t:'verlust',cp:289});
  assert.equal(B.folge.ergebnis.satz,'Weiß gewinnt einen Turm und einen Bauern für einen Springer.');
  assert.equal(B.satz,'Nxe6 schlägt den Bauern auf e6 und droht Matt mit Qd8#.');
- // Bxc3 nach einem Nullzug: Läufer gegen Springer, c3 doppelt gedeckt, also keine Drohung; die Folge gewinnt Material
+ // Bxc3 nach einem Nullzug: Läufer gegen Springer, c3 doppelt gedeckt, also keine Drohung. Die Chance liest die Lage seit
+ // WL.6 aus der Zeile des besten Zugs (Nxe6 fxe6 Qd8+ Kf7 Qxh8), ohne weiteren Aufruf
  assert.deepEqual(B.lage,{t:'chance',art:'material',satz:'Hier war Material zu gewinnen.'});
  assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(echt(F))),[])});
+
+test('Begründung, einziger Zug mit zu kurzer Zeile: ohne den Gewinn in der Zeile keine Chance, die Folge zeigt ihn trotzdem (WL.6)',async()=>{
+ // dieselben Werte, nur die Zeile des besten Zugs auf vier Halbzüge gekürzt (so liegt uiyAL in widerlegung-wert.json)
+ const F=RICHTIG.einzig,k=Wl.epd(F.fen),kurz=f=>{const L=echt(F)(f);return Wl.epd(f)!=k?L:L.map(l=>({...l,pv:l.pv.slice(0,4)}))};
+ assert.equal(Wl.vorschau(F.fen,['d4e6','f7e6','d2d8','e8f7','d8h8'],Wl.K.FOLGE_RICHTIG).art,'turm');
+ assert.equal(Wl.vorschau(F.fen,['d4e6','f7e6','d2d8','e8f7'],Wl.K.FOLGE_RICHTIG).art,'nichts');
+ let n=0;const K=await Wl.begruendungKurz(F.fen,F.zug,f=>{n++;return kurz(f)});
+ assert.equal(n,2);assert.deepEqual(K.lage,{t:'ruhig',satz:'Es drohte nichts.'});
+ const B=await Wl.begruendungMehr(K,kurz);assert.equal(B.folge.ergebnis.art,'turm');assert.equal(B.text,K.text);
+ assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(kurz)),[])});
+
+// ---------- WL.6: erster Absatz nach höchstens zwei Aufrufen, der Rest auf Abruf
+const zaehler=r=>{const o={n:0,alle:[]};o.r=(f,x)=>{o.n++;o.alle.push(x.alle);return r(f,x)};return o};
+test('WL.6 Begründung: Kurz nach höchstens zwei Aufrufen, Mehr rechnet Folge und Widerlegungen, Text und Lage bleiben',async()=>{
+ for(const [k,o] of [['pflicht',{}],['pflicht',{frueher:RICHTIG.pflicht.frueher}],['einzig',{}],['zwei',{}],['d72l2',{}]]){const F=RICHTIG[k],Z=zaehler(echt(F));
+  const K=await Wl.begruendungKurz(F.fen,F.zug,Z.r,o);
+  assert.ok(Z.n<=2,k+': '+Z.n+' Aufrufe');assert.deepEqual(Z.alle,[true,false],k);
+  assert.equal(K.folge,null,k);assert.ok(K.verlockend.every(v=>!v.widerlegung&&v.satz&&v.fehler),k);
+  const B=await Wl.begruendungMehr(K,Z.r);assert.ok(Z.n>2||B.stufe==1,k+': Mehr rechnet');
+  const A=await Wl.begruendung(F.fen,F.zug,echt(F),o);
+  for(const f of ['text','lage','stufe','teile','gleich','satz'])assert.deepEqual(K[f],A[f],k+' '+f);
+  assert.deepEqual(B.verlockend.map(v=>v.widerlegung.schritte.map(s=>s.san)),A.verlockend.map(v=>v.widerlegung.schritte.map(s=>s.san)),k);
+  assert.deepEqual(B.folge?.schritte.map(s=>s.san)??null,A.folge?.schritte.map(s=>s.san)??null,k);
+  assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(echt(F))),[],k)}
+ // Stufe 3 mit verlockenden Zügen und Stufe 2 mit Folge sind dabei
+ assert.equal((await Wl.begruendungKurz(RICHTIG.zwei.fen,RICHTIG.zwei.zug,echt(RICHTIG.zwei))).stufe,3);
+ assert.equal((await Wl.begruendungKurz(RICHTIG.einzig.fen,RICHTIG.einzig.zug,echt(RICHTIG.einzig))).stufe,2);
+ // im Schach gibt es keinen Nullzug: ein Aufruf
+ const S='4k3/8/8/8/8/8/3q4/4K3 w - - 0 1',Zs=zaehler(f=>new Chess(f).moves({verbose:true}).map((m,i)=>({cp:-900-i,pv:[m.from+m.to],depth:20})));
+ const KS=await Wl.begruendungKurz(S,'Kxd2',Zs.r);assert.equal(Zs.n,1);assert.equal(KS.lage.t,'schach');
+ // fehlen die Werte, bleibt Mehr ohne Aufruf
+ const O=await Wl.begruendungKurz(RICHTIG.pflicht.fen,'Rf5+',()=>{throw new Error('Zeit')}),Zo=zaehler(echt(RICHTIG.pflicht));
+ assert.equal(await Wl.begruendungMehr(O,Zo.r),O);assert.equal(Zo.n,0)});
+
+test('WL.6 Urteil: Kurz nach höchstens zwei Aufrufen, Mehr rechnet Wege, Widerlegung und Partiezug, Urteil kippt nicht',async()=>{
+ for(const k of ['c4','g4'])for(const [z,o] of [['Qd4',{partie:'Rd5'}],['Qd4',{}],['Rd5',{}],...(k=='c4'?[['Qa6',{}]]:[])]){const F=URTEIL[k],Z=zaehler(echt(F)),wo=k+' '+z;
+  const K=await Wl.urteilKurz(F.fen,z,Z.r,o);
+  assert.ok(Z.n<=2,wo+': '+Z.n+' Aufrufe');assert.deepEqual(Z.alle,[true,false],wo);
+  assert.equal(K.wege,null,wo);assert.equal(K.widerlegung,null,wo);assert.equal(K.partie,null,wo);assert.equal(K.unterschied,null,wo);
+  const R=await Wl.urteilMehr(K,Z.r),A=await Wl.urteil(F.fen,z,echt(F),o);
+  for(const f of ['text','urteil','lage','absicht','faustregel','best'])assert.deepEqual(K[f],A[f],wo+' '+f);
+  assert.deepEqual(R.urteil,K.urteil,wo);assert.equal(!!R.wege,K.urteil.t=='geht',wo);assert.equal(!!R.widerlegung,K.urteil.t=='fehler',wo);
+  assert.equal(!!R.partie,!!o.partie,wo);if(K.urteil.t!='genau'||o.partie)assert.ok(Z.n>2,wo+': Mehr rechnet');
+  assert.deepEqual(Wl.pruefeUrteil(R,wertVon(echt(F))),[],wo)}
+ // Td5 verliert den Bauern a2 und mehr als GEHT_PUNKTE: schon im ersten Absatz „Fehler“
+ assert.equal((await Wl.urteilKurz(URTEIL.c4.fen,'Rd5',echt(URTEIL.c4))).urteil.t,'fehler')});
 
 test('Begründung, zwei verlockende Schlagzüge: je mit Widerlegung als Folge (Lichess w3UTG)',async()=>{
  const F=RICHTIG.zwei,B=await lauf4(F);
@@ -384,7 +431,9 @@ for(const k of ['c4','g4'])test('Urteil, Fall aus dem Plan mit der Dame auf '+k+
  assert.deepEqual(R.faustregel,{n:1,satz:'Mit einem Mehrbauern zu tauschen ist eine gute Faustregel.'});
  assert.equal(R.best.san,'g3');assert.deepEqual(R.unterschied.m,[{t:'schwach',z:['b4','d6']},{t:'endspiel'},{t:'turm',z:'a2'}]);
  assert.equal(R.text,'Qd4 geht, aber es gab mehr. Du bietest den Damentausch an. Mit einem Mehrbauern zu tauschen ist eine gute Faustregel. '+
-  'Besser ist g3. Der Unterschied: Mit den Damen auf dem Brett bleiben die einzelnen Bauern b4 und d6 schwach; dein Weg führt in ein '+
+  'Besser ist g3.');
+ // der Unterschied braucht die beiden Wege und steht darum erst nach urteilMehr da (WL.6), nicht im ersten Absatz
+ assert.equal(R.unterschied.satz,'Der Unterschied: Mit den Damen auf dem Brett bleiben die einzelnen Bauern b4 und d6 schwach; dein Weg führt in ein '+
   'Turmendspiel mit einem Mehrbauern, und das ist oft nicht zu gewinnen; in deinem Weg greift der gegnerische Turm den Bauern auf a2 an.');
  assert.match(de(R.text),/^Dd4 geht, aber es gab mehr\. .* Besser ist g3\./);assert.doesNotMatch(R.text,/reicht nicht/);
  // zwei Wege ab der Stellung vor dem Zug, je nach dem eigenen Zug zu Ende: Turmendspiel mit Mehrbauer gegen Damen mit schwachen Bauern
