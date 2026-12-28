@@ -161,6 +161,12 @@ async function widerlegt(m,back,{stark=null,knopf=null,urteil=false,vorab=null}=
 // behauptete einen „besten Zug“ statt des Lektionszugs): nur Urteil, Absicht und Faustregel. Ohne Urteil (Zeit um, Engine aus) wie
 // widerlegt. Der Absatz bleibt stumm, bis die Sätze vertont sind; mit vorab (BE.13: Satz für den Fall ohne Urteil) spricht er dessen Clip. -> 'genau' | 'geht' | 'fehler' | null
 const URTEIL_BIS=20e3,ANDERS='Gesucht ist hier aber ein anderer Zug.';
+// BE.14: Chance verpasst ist keine Widerlegung. Gewinnt der Gegner entlang der Zeile des gespielten Zugs (schon in urteilKurz
+// gerechnet, Wl.vorschau mit den Endregeln der Folge) weder Material noch setzt er matt (auch nicht später laut Wert), zeigt die App keine Folge stiller Züge,
+// sondern sagt CHANCE und lässt neu versuchen; die Lösung bleibt verdeckt, nach dem Lösen zeigt richtigZeig, was möglich war.
+// Ohne Zeile (pv nur der Zug selbst) gilt das nicht. widerlegung.js unterscheidet die beiden Fälle (noch) nicht (wiring).
+const CHANCE='Der Zug verliert nichts sofort, lässt aber die Chance der Stellung aus.';
+function verpasst(R,m){const ich=R.w?.z.find(e=>e.uci==R.uci);return ich?.pv.length>=2&&ich.cp>-Wl.K.MATT_CP&&Wl.vorschau(m.after,ich.pv.slice(1),Wl.K.FOLGE_MAX).art=='nichts'}
 // BE.12: Rechenfunktion für widerlegung.js wie wlFolge, Zeitgrenze bis ab jetzt (jeder Teil, auch „Mehr“, bekommt eine neue). c merkt
 // sich die Werte je Stellung, damit urteilKurz nach begruendungKurz nichts doppelt rechnet.
 function rechner(bis,c=new Map()){const t0=Date.now();
@@ -175,7 +181,8 @@ async function wegeZeig(R,back){const U=await urteilMehr(R);if(U?.unterschied){a
 async function beurteilt(m,back,{knopf=null,anders=null,vorab=null}={}){B.set(m.after,{last:m});B.flag(m.to);const R=await rechnend(()=>urteilRechne(back.fen,m));alive();
  const t=R?.urteil?.t;if(!t){if(vorab)say(...vorab);await widerlegt(m,back,{knopf});return null}
  ank=0;say(de(anders?[R.urteil.satz,R.absicht?.satz,R.faustregel?.satz].filter(Boolean).join(' '):R.text),{genau:'good',geht:'',fehler:'trap'}[t],vorab?vorab[2]??vorab[0]:null);
- if(t=='fehler'){let F=null;try{if(await rechnend(()=>(F=stueckweise(m.after,rechner(URTEIL_BIS))).schritt(0))){alive();await folgeZeig(m,F,back,knopf);return t}}finally{if(F)F.halt=true}alive()}
+ if(t=='fehler'&&verpasst(R,m)){ank=0;say(CHANCE,'',null)}
+ else if(t=='fehler'){let F=null;try{if(await rechnend(()=>(F=stueckweise(m.after,rechner(URTEIL_BIS))).schritt(0))){alive();await folgeZeig(m,F,back,knopf);return t}}finally{if(F)F.halt=true}alive()}
  else if(t=='geht'&&!anders){const k=await choose([['Mehr','m'],[knopf||'Weiter','w',1]]);alive();if(k!='m'){if(!knopf)B.set(back.fen,{last:back.last});return t}
   await wegeZeig(R,back);if(knopf){await choose([[knopf,1,1]]);alive()}return t}
  else if(t=='genau'){if(!anders)return t;say(anders,'',null)}

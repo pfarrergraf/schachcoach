@@ -600,3 +600,20 @@ test('BE.15: Taktik nach falschem Zug: Urteil nach zwei Aufrufen, die Folge Zug 
  const n=r.gerechnet.length;await new Promise(z=>setTimeout(z,20));assert.equal(r.gerechnet.length,n,'nach der Karte rechnet nichts weiter');
  assert.doesNotMatch(datei('app.js').slice(datei('app.js').indexOf('async function beurteilt(')),/^.*t=='fehler'\)\{const U=await urteilMehr/m,'Fehler rechnet nicht die ganze Widerlegung vorab')});
 
+
+// BE.14: Chance verpasst ist keine Widerlegung. f3 (370 → 66) verliert auf der eigenen Zeile kein Material (…De5 Dc1 Ta8): Urteil, dann der
+// Satz statt einer Folge stiller Züge, keine weitere Rechnung, neu versuchen; die Lösung (g3) bleibt verdeckt. Td5 bleibt eine Widerlegung.
+test('BE.14: Fehler ohne Gewinn des Gegners: „verliert nichts sofort, lässt aber die Chance aus“ statt Folge, Lösung verdeckt',async()=>{
+ const fall=URTEIL.c4,CH='Der Zug verliert nichts sofort, lässt aber die Chance der Stellung aus.';
+ for(const [zug,o] of [['f3',{anders:true}],['f3',{}],['f4',{anders:true}],['Qf4',{}]]){const r=await u11(fall),m=Wl.zug(fall.fen,zug);
+  assert.equal(await r.F.beurteilt(m,{fen:fall.fen},o.anders?{anders:r.F.ANDERS}:{}),'fehler',zug);const x=r.txt();
+  assert.match(x[1],new RegExp('^'+de(m.san)+' ist ein Fehler\\.'),zug);assert.equal(x[2],CH,zug+': '+x.join(' | '));
+  assert.equal(r.gerechnet.length,2,zug+': keine Folge gerechnet');assert.ok(!x.includes(de('Deshalb war '+m.san+' ein Fehler.')),zug);
+  assert.deepEqual(r.kurz,[[m.san,[],fall.fen]],zug+': neu versuchen');
+  if(o.anders)assert.ok(!x.some(s=>/\bg3\b/.test(s)),zug+': Lösung verdeckt');assert.equal(r.doppelt(),0);assert.ok(r.rech.every(p=>p.weg))}
+ const r=await u11(fall);await r.F.beurteilt(Wl.zug(fall.fen,'Rd5'),{fen:fall.fen});assert.ok(!r.txt().includes(CH),'Td5 gewinnt einen Bauern: Widerlegung');
+ assert.equal(r.txt().at(-1),'Deshalb war Td5 ein Fehler.');
+ const p=FAELLE.pflicht,k=await u11(p);assert.equal(await k.F.beurteilt(Wl.zug(p.fen,'Kg3'),{fen:p.fen},{anders:k.F.ANDERS}),'fehler');
+ assert.ok(k.txt().includes(CH),'Kg3 statt Tg4: Springerschachs gewinnen nichts');assert.ok(!k.txt().some(s=>/Tg4/.test(s)),'Lösung verdeckt');
+ const a=datei('app.js'),bt=a.slice(a.indexOf('async function beurteilt('),a.indexOf('\n// BE.11: Zug aus der Partie'));
+ assert.ok(bt.indexOf('verpasst(R,m)')<bt.indexOf('stueckweise('),'erst entscheiden, dann rechnen')});
