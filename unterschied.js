@@ -26,7 +26,8 @@ function praefix(a,b){let i=0;while(i<a.length&&i<b.length&&a[i]==b[i])i++;retur
 export function stellungen(B){if(B.ru)return B.ru;const P=positionen(B),o=[],ich=B.seite,er=ich=='w'?'b':'w',karten=new Set(B.muster.map(m=>m.pfad));
  for(const [id,p] of P){const n=B.K[id];if(!n?.e)continue;const b=brett(p.fen),v=p.eltern!=null?brett(P.get(p.eltern).fen):null,letzt=[];
   if(v)for(let i=0;i<64;i++)if(v[i]!=b[i])letzt.push(FELD(i));
-  o.push({id,fen:p.fen,pfad:p.pfad,ply:p.ply,zug:n.e.m,ok:(n.e.ok||[]).map(norm),b,letzt,eig:codes(b,ich),geg:codes(b,er),bau:[...codes(b,'w',true),...codes(b,'b',true)].sort((x,y)=>x-y),
+  let zt=null;try{const m=new Chess(p.fen).move(n.e.m);zt=m.from+m.to+(m.promotion||'')}catch{}
+  o.push({id,fen:p.fen,pfad:p.pfad,ply:p.ply,zug:n.e.m,zt,ok:(n.e.ok||[]).map(norm),b,letzt,eig:codes(b,ich),geg:codes(b,er),bau:[...codes(b,'w',true),...codes(b,'b',true)].sort((x,y)=>x-y),
    karte:karten.has(p.pfad.join(' ')),sys:n.s})}
  const ix=new Map(o.map(x=>[x.id,x]));return B.ru={liste:o,ix}}
 
@@ -34,17 +35,19 @@ export function stellungen(B){if(B.ru)return B.ru;const P=positionen(B),o=[],ich
 export function naehe(a,b,{min=0}={}){const eigen=jac(a.eig,b.eig);if(eigen<min)return null;const gegner=jac(a.geg,b.geg),bauern=jac(a.bau,b.bau),pfad=praefix(a.pfad,b.pfad)/Math.max(a.ply,b.ply,1);
  const n=MASS.eigen*eigen+MASS.gegner*gegner+MASS.bauern*bauern+MASS.pfad*pfad;return{naehe:n,eigen,gegner,bauern,pfad}}
 
-const legal=(fen,san)=>{try{return new Chess(fen).move(san).san}catch{return null}};
+// Zug als Von-Nach (e2e4, e7e8q) in einer anderen Stellung spielbar? (SAN allein genügt nicht: Sbd2 hier ist dort vielleicht Sd2)
+const legal=(fen,zt)=>{if(!zt)return null;try{return new Chess(fen).move({from:zt.slice(0,2),to:zt.slice(2,4),promotion:zt[4]}).san}catch{return null}};
 // Die nächsten Verwandten einer Stellung (Knoten-ID): anderer Repertoire-Zug, eigener Aufbau fast gleich (Nähe ≥ minNaehe).
 // Auswahl: zuerst bis zu `karten` Musterkarten mit Nähe ≥ minKarte, dann die nächsten übrigen; je Zug der Verwandten nur eine Stellung
-// (sonst füllen Geschwister mit demselben Zug die Liste). legalHier = Zug der Verwandten ist hier spielbar (Verwechslung möglich),
+// (sonst füllen Geschwister mit demselben Zug die Liste; gleicher Zug = gleiches Von- und Nach-Feld;
+// derselbe SAN-Text gilt ebenfalls als gleicher Zug, weil der Lernende ihn nicht unterscheiden kann). legalHier = Zug der Verwandten ist hier spielbar (Verwechslung möglich),
 // legalDort = Zug von hier ist dort spielbar.
 export function verwandte(B,id,{n=MASS.n}={}){const S=stellungen(B),a=S.ix.get(id);if(!a)return[];const alle=[];
- for(const b of S.liste){if(b===a||norm(b.zug)==norm(a.zug))continue;const z=naehe(a,b,{min:MASS.minEigen});if(z&&z.naehe>=MASS.minNaehe)alle.push({id:b.id,zug:b.zug,...z,karte:b.karte})}
- alle.sort((x,y)=>y.naehe-x.naehe||x.id.localeCompare(y.id));const o=[],zuege=new Set,nimm=v=>{const k=norm(v.zug);if(o.length>=n||zuege.has(k))return;zuege.add(k);o.push(v)};
+ for(const b of S.liste){if(b===a||b.zt==a.zt||norm(b.zug)==norm(a.zug))continue;const z=naehe(a,b,{min:MASS.minEigen});if(z&&z.naehe>=MASS.minNaehe)alle.push({id:b.id,zug:b.zug,...z,karte:b.karte})}
+ alle.sort((x,y)=>y.naehe-x.naehe||x.id.localeCompare(y.id));const o=[],zuege=new Set,nimm=v=>{const k=S.ix.get(v.id).zt;if(o.length>=n||zuege.has(k))return;zuege.add(k);o.push(v)};
  for(const v of alle)if(v.karte&&v.naehe>=MASS.minKarte&&o.length<MASS.karten)nimm(v);
  for(const v of alle)nimm(v);
- return o.map(v=>{const d=S.ix.get(v.id);return{...v,legalHier:!!legal(a.fen,v.zug),legalDort:!!legal(d.fen,a.zug),unterschied:unterschied(a,d,{seite:B.seite})}})}
+ return o.map(v=>{const d=S.ix.get(v.id);return{...v,legalHier:!!legal(a.fen,d.zt),legalDort:!!legal(d.fen,a.zt),unterschied:unterschied(a,d,{seite:B.seite})}})}
 
 // Verwandte für alle Stellungen: Map id -> Liste
 export function alleVerwandte(B,opt={}){const o=new Map;for(const s of stellungen(B).liste)o.set(s.id,verwandte(B,s.id,opt));return o}

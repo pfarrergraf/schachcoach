@@ -17,7 +17,7 @@ test('RU.1 Pflichtfall: Springer e5 und f4 findet Pyramide und Läuferopfer, mit
 
 test('RU.1 Unterschied: jede genannte Figur steht wirklich dort, über den ganzen Baum beider Farben',()=>{let n=0;
  for(const f of['weiss','schwarz']){const B=Bm.baum(R,f),S=U.stellungen(B);
-  for(const a of S.liste)for(const v of U.verwandte(B,a.id)){const d=S.ix.get(v.id),H=U.brett(a.fen),D=U.brett(d.fen);assert.notEqual(v.zug,a.zug);assert.ok(v.unterschied.length<=3);
+  for(const a of S.liste)for(const v of U.verwandte(B,a.id)){const d=S.ix.get(v.id),H=U.brett(a.fen),D=U.brett(d.fen);assert.notEqual(v.zug,a.zug);assert.ok(a.zt&&d.zt);assert.notEqual(d.zt,a.zt,`${a.id}→${v.id}: gleicher Zug (Von-Nach)`);assert.ok(v.unterschied.length<=3);
    for(const u of v.unterschied){const c=u.farbe+u.figur;n++;
     if(u.hier)assert.equal(H[U.IDX(u.hier)],c,`${a.id}→${v.id}: ${u.text} (hier)`);else assert.notEqual(H[U.IDX(u.dort)],c,u.text);
     if(u.dort)assert.equal(D[U.IDX(u.dort)],c,`${a.id}→${v.id}: ${u.text} (dort)`);
