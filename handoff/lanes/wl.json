@@ -1,0 +1,15 @@
+{
+  "lane": "wl",
+  "ready": "8ab0a79",
+  "ready_base": "32dfd52",
+  "done": false,
+  "waits_on": [],
+  "wiring": [],
+  "questions": [],
+  "next": "WL.2: tools/widerlegung.mjs anlegen. Aus $HOME/.local/share/schachcoach/puzzle.csv (PuzzleId,FEN,Moves,...; Stellung = FEN nach Moves[0], Lernender am Zug, Lösung = Moves[1]) 40 Aufgaben wählen (fester Startwert, gemischte Themen), je ein falscher erster Zug: nicht der Lösungszug, mindestens 150 cp schlechter als der beste, naheliegend (zweitbester Zug oder Schlagzug). Mit nativem Stockfish (STOCKFISH=$HOME/.local/bin/stockfish, tools/engine.mjs pool, höchstens 16 Fäden, Tiefe 18, MultiPV über alle legalen Züge) widerlegung(fen, falsch, rechne) aus widerlegung.js laufen lassen und je Fall {id, fen, falsch, werte:{epd:[[cp,tiefe,...pv]]}} nach widerlegung-wert.json schreiben (Muster: tests/widerlegung-faelle.mjs, das Rec-Skript dazu war /tmp/wl/rec.mjs). Test tests/widerlegung-daten.test.mjs: 40 Fälle, jede Folge neu aus den gespeicherten Werten aufgebaut, pruefeFolge leer, Ergebnis passt zum Material, nichts gerechnet. Danach WL.3 docs/widerlegung.md mit Test gegen K und FEST.",
+  "round": {
+    "turns": 40,
+    "minutes": 50,
+    "account": "c3"
+  }
+}
