@@ -178,8 +178,8 @@ function stueckweise(start,rechne){const F={start,W:null,aus:false,halt:false},w
  return F}
 // Falscher Zug m (Stellung davor: back): Folge rechnen und zeigen. stark: bis hierher gilt der Zug als „nicht schlecht“ (cp des
 // Angreifers). knopf: Schlussknopf, wo es keinen zweiten Versuch gibt (Kontrast, Sicher oder Falle); das Brett bleibt am Ende stehen.
-// faust (BE.17, Partiezug): Speicher der Werte; nach der Folge der Absatz zur Faustregel (faustFolge, die Aufgabe ist gelöst).
-async function widerlegt(m,back,{stark=null,knopf=null,urteil=false,vorab=null,faust=null}={}){if(urteil)return beurteilt(m,back,{knopf,anders:ANDERS,vorab});B.set(m.after,{last:m});B.flag(m.to);const W=await rechnend(()=>wlFolge(m.after,stark,faust).catch(sonst(null)));alive();
+// c: Speicher der Karte für das Urteil (BE.22). faust (BE.17, Partiezug): Speicher der Werte; nach der Folge der Absatz zur Faustregel (faustFolge, die Aufgabe ist gelöst).
+async function widerlegt(m,back,{stark=null,knopf=null,urteil=false,vorab=null,faust=null,c=new Map()}={}){if(urteil)return beurteilt(m,back,{knopf,anders:ANDERS,vorab,c});B.set(m.after,{last:m});B.flag(m.to);const W=await rechnend(()=>wlFolge(m.after,stark,faust).catch(sonst(null)));alive();
  const kurz=async()=>{if(!knopf)return wrongShow(m,[],back);await choose([[knopf,1,1]]);alive()};
  if(W?.schwach){say('Das ist nicht schlecht, aber es gibt etwas deutlich Stärkeres.');return kurz()}if(!W?.schritte.length)return kurz();
  return folgeZeig(m,W,back,knopf,{nach:faust&&(()=>faustFolge(back.fen,m,W.ergebnis,faust,{voll:true}))})}
@@ -286,7 +286,7 @@ async function richtigZeig(fen,m,{frueher=null,back=null,dann=null,urteil=true,e
  for(const v of R.verlockend){ank=0;say(de(v.satz),'trap');if(v.widerlegung.schritte.length)await folgeZeig(Wl.zug(fen,v.uci),v.widerlegung,back,'Weiter',{schluss:v.fehler,pointe:c});else say(de(v.fehler),'')}
  if(back)B.set(back.fen,{last:back.last});return R}
 // BE.19: „Eigene Idee prüfen“ (PLAN.md 16.1) nach einer Fehler-, Taktik- oder Zugkarte, wenn die Karte bewertet ist (zählt nicht für die
-// Note). I = {fen, last, c}: Stellung der Karte vor dem Zug, c merkt sich die Werte über mehrere Ideen. Der Lernende zieht einen
+// Note). I = {fen, last, c}: Stellung der Karte vor dem Zug, c der Speicher der Karte (BE.22: eine Rechnung, derselbe Zug hat in Rangliste und Idee denselben Wert), auch über mehrere Ideen. Der Lernende zieht einen
 // beliebigen Zug und bekommt Urteil, Absicht, Widerlegung als Folge und seinen Platz in der Rangliste (beurteilt ohne anders: die
 // Aufgabe ist gelöst, der beste Zug darf fallen). l: die Knöpfe, die sonst nach der Karte kämen; mitIdee gibt den gewählten Wert zurück.
 const IDEE='Eigene Idee prüfen',IDEE_ZUG=KARTE.ideeZug;
@@ -335,7 +335,7 @@ async function puzzle(theme,fixed){const p=fixed||await pickPuzzle(theme);alive(
  say(`${clean?rnd(['Richtig!','Sauber gelöst!','Genau so!']):'Gelöst, aber mit Hilfe.'} ${T?`${THEME[T][0]}. ${THEME[T][1]}`:''}`,'good');say(`Aufgabe ${rt}, deine Taktikzahl ${S.r} (${d>=0?'+':''}${d})`,'stat',null);const sek=(performance.now()-t0)/1e3;if(prev?.t1!=null)say(`Wiedersehen: Letztes Mal ${Math.round(prev.tl??prev.t1)} s, jetzt ${Math.round(sek)} s.`,'stat',null);
  // BE.10: Begründung des ersten Zugs erst nach der Lösung (sonst nähme „Mehr“ den Rest der Aufgabe vorweg), auf der Stellung davor
  // BE.20: in der Folge nur dort Folgeentscheidungen, wo die Aufgabe nicht schon gefragt hat; am Ende der Merksatz
- if(k1){B.set(k1.f,{last:k1.m});B.arrows([[k1.a.from,k1.a.to]]);const ent=entNeu(von);await richtigZeig(k1.f,k1.a,{back:{fen:k1.f,last:k1.m},c:wc,ent});alive();await merkSag(k1.f,wc,{pointe:ent.pointe,regel:MERK_REGEL});alive()}return{ok:!bad,tipp:tp>0,fehl:bad,sek,clean,id,idee:k1&&{fen:k1.f,last:k1.m}}}
+ if(k1){B.set(k1.f,{last:k1.m});B.arrows([[k1.a.from,k1.a.to]]);const ent=entNeu(von);await richtigZeig(k1.f,k1.a,{back:{fen:k1.f,last:k1.m},c:wc,ent});alive();await merkSag(k1.f,wc,{pointe:ent.pointe,regel:MERK_REGEL});alive()}return{ok:!bad,tipp:tp>0,fehl:bad,sek,clean,id,idee:k1&&{fen:k1.f,last:k1.m,c:wc}}}
 async function tactics(theme){await lernen();alive();for(;;){const r=await puzzle(theme);alive();if(r){Ln.antwort(LZ,K.karten.get('t|'+r.id),r);save()}await mitIdee(r?.idee,[['Nächste Aufgabe',1,1]]);alive()}}
 // ---------- Eigene Fehler
 // Erklärkarte aus dem Profil: erst die Frage, Tipp auf Knopfdruck, nach Lösung oder Fehlversuch Erklärung und Merksatz
@@ -354,7 +354,7 @@ async function mistake(x){const c=new Chess(x.fen),side=c.turn(),d=Pr.karte(x.fe
  if(!pz){await partieZeig(x.fen,x.san,pv,ent);alive()}
  // BE.20: Merksatz zur Wiedererkennung, außer die Karte aus dem Profil hat schon ihren eigenen gesagt (höchstens einer je Aufgabe)
  if(!d?.merksatz){await merkSag(x.fen,wc,{pointe:ent.pointe,regel:MERK_REGEL});alive()}
- bump('fehler');if(x.art)bump('fehler:'+x.art);done('mist');return{ok:!wrong,tipp:h>0,fehl:wrong,sek,...(geht&&!wrong?{note:2}:{}),idee:{fen:x.fen}}}
+ bump('fehler');if(x.art)bump('fehler:'+x.art);done('mist');return{ok:!wrong,tipp:h>0,fehl:wrong,sek,...(geht&&!wrong?{note:2}:{}),idee:{fen:x.fen,c:wc}}}
 const faelligeFehler=()=>{const h=Ln.tag();return Object.entries(LZ.karten).filter(([,c])=>c.typ=='fehler'&&!c.fertig&&c.f<=h).map(([id,c])=>({id,typ:'fehler',fen:c.fen,san:c.san,seite:c.fen.split(' ')[1],best:c.best,motiv:c.motiv,art:c.art}))};
 function addMistake(fen,san,art){if(LZ){const k=Ln.fehlerHinzu(LZ,fen,san,{art});save();return k}}
 // Fehlerkarte außerhalb einer Einheit üben und verbuchen
@@ -749,7 +749,7 @@ async function stepItem(it,se){if(it.typ=='kapitel'){const t0=Date.now();await k
   if(v=='l'){const t1=Date.now();await Kt.kettenLauf(ctxK(),it.linie,{block:S.kblock||5});alive();se.zugabe((Date.now()-t1)/1e3);await choose([['Weiter','x',1]]);alive()}return{}}
  if(it.typ=='lektion'){const r=await lesson(LESSONS.find(l=>l.id==it.lektion));se.zugabe(r?.sek||0);return{}}
  const k=K.karten.get(it.id)||Ln.karteAus(K,LZ,it.id);if(!k)return{};let res;globalThis.scKarte=k;globalThis.scN=(globalThis.scN||0)+1;   // Prüfhaken für Browsertests
- if(it.typ=='zug'){res=await zugKarte(k);alive();const m=res.zug&&Wl.zug(k.fen,res.zug);if(m)await richtigZeig(k.fen,m,{back:{fen:m.after,last:m},urteil:false,eintrag:res.eintrag})}else if(it.typ=='fehler')res=await mistake(k);else if(it.typ=='sicher')res=await sicherKarte(k);
+ if(it.typ=='zug'){res=await zugKarte(k);alive();const m=res.zug&&Wl.zug(k.fen,res.zug);if(m)await richtigZeig(k.fen,m,{back:{fen:m.after,last:m},urteil:false,eintrag:res.eintrag,c:res.idee.c})}else if(it.typ=='fehler')res=await mistake(k);else if(it.typ=='sicher')res=await sicherKarte(k);
  else if(it.typ=='taktik')res=await puzzle(null,[k.pid,k.fen,k.zuege.join(' '),k.rating,k.themen]);else if(it.typ=='endspiel')res=await ending(ENDSPIELE.find(e=>e.id==k.eid));
  alive();if(!res)return{};const a=se.antwort(it,res);if(a&&['zug','fehler','endspiel'].includes(it.typ))say(`${NOTE[a.note]}. ${wann(a)}`,'stat',null);return res}
 const inRep=g=>S.rep?!!S.rep[g]:REP.includes(g);
@@ -843,7 +843,7 @@ const erklaereZug=(fen,san)=>{const k=K?.karten.get(Ln.zugId(fen,san));return k?
 // Zugkarte: Stellung, Ziel, Zug eingeben. Die Note ergibt sich aus Richtigkeit und Zeit (Ln.antwort).
 async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
  if(v){B.set(v.fen,{side});const c=new Chess(v.fen);for(const z of v.zuege){await pause(450);last=c.move(z);B.set(c.fen(),{last});tick()}}else B.set(k.fen,{side});
- ask(Ln.zielText(k),'',null);const t0=performance.now(),E=Ln.erklaerung(k,LESSONS,D.warum),W=E?.w,nz=new Set;let tipp=false,ok=null,schwer=false,falsch=0,sek=null,idee=false,zug=null;
+ ask(Ln.zielText(k),'',null);const t0=performance.now(),E=Ln.erklaerung(k,LESSONS,D.warum),W=E?.w,nz=new Set;let tipp=false,ok=null,schwer=false,falsch=0,sek=null,idee=false,zug=null;const wc=new Map();
  for(;;){acts([['Tipp',()=>{tipp=true;B.hint(new Chess(k.fen).move(k.soll).from)}]]);const{m}=await input(side);alive();acts([]);sek??=(performance.now()-t0)/1e3;
   const r=Ln.bewerte(k,m.san,{book:D.book});
   if(r.urteil=='richtig'||r.urteil=='ok'){ok??=true;zug=m.san;ask('');if(r.urteil=='ok'){say(`${de(m.san)}. ${r.text||'Auch gut.'} Das Ziel hier: ${de(k.soll)}.`,'good');if(W)say(de(W.warum),'',null);else if(E?.t)say(`${de(k.soll)}. ${E.t}`)}else if(W)say(de(W.warum),'good',null);else say(`${de(m.san)}. ${E?.t||'Richtig.'}`,'good');
@@ -860,10 +860,10 @@ async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
    if(loss!=null&&loss<SPIELBAR){zeig=true;say(`${de(m.san)}. Spielbar${loss<=-30?', Stockfish wertet ihn sogar höher':''}. Das Repertoire nimmt hier: ${de(k.soll)}.`);if(W)say(de(W.warum),'',null);else if(E?.t)say(`${de(k.soll)}. ${E.t}`)}
    else if(x)wl=[`${de(m.san)} ist es nicht.${loss!=null&&Math.abs(x.cp)<MATT&&Math.abs(y.cp)<MATT?` Gegenüber dem Lektionszug kostet das etwa ${(loss/100).toFixed(1).replace('.',',')} Bauern.`:''}`,'trap',`${de(m.san)}. Das ist es nicht.`]
    else say(`${de(m.san)} ist es nicht.`,'trap',`${de(m.san)}. Das ist es nicht.`)}
-  await (wl?widerlegt(m,{fen:k.fen,last},{urteil:true,vorab:wl}):wrongShow(m,ms,{fen:k.fen,last}));alive();if(zeig){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]])}
+  await (wl?widerlegt(m,{fen:k.fen,last},{urteil:true,vorab:wl,c:wc}):wrongShow(m,ms,{fen:k.fen,last}));alive();if(zeig){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]])}
   if(E?.idee&&!idee){idee=true;say(`Die Idee der Lektion: ${E.idee}`,'stat',null)}
   if(falsch>=2){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]]);say(`Gesucht war ${de(k.soll)}.`,'',`Gesucht war: ${de(k.soll)}.`)}}
- return{ok,tipp,fehl:falsch,sek,zug,eintrag:!!W&&zug==k.soll,...(schwer&&ok?{note:2}:{}),idee:{fen:k.fen,last}}}
+ return{ok,tipp,fehl:falsch,sek,zug,eintrag:!!W&&zug==k.soll,...(schwer&&ok?{note:2}:{}),idee:{fen:k.fen,last,c:wc}}}
 // Sicher oder Falle?: geplanter Zug als Pfeil, zwei große Knöpfe. Bei „Verliert etwas“ zieht der Nutzer die Widerlegung selbst.
 async function sicherKarte(k){Ln.stellung(k);const side=k.seite,opp=side=='w'?'b':'w',c=new Chess(k.fen),plan=c.move(k.san);
  B.set(k.fen,{side});B.arrows([[plan.from,plan.to,'#e8a800']]);ask(`${side=='w'?'Weiß':'Schwarz'} will ${de(k.san)} spielen. Ist das sicher oder verliert es etwas?`,'',null);
