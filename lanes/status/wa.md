@@ -4,8 +4,8 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wa`
 
 ## Fortschritt
 
-WA.1 fertig (1 von 4). Gate grün: `node --test tests/*.test.mjs` 414 von 414, `node tools/check.mjs` in Ordnung
-(3 Hinweise an Gambit-Zügen, schon auf `main`).
+WA.1 fertig (1 von 4), dazu die Korrektur „objektiv stärker“ (2eddc72). Gate grün: `node --test tests/*.test.mjs`
+416 von 416, `node tools/check.mjs` in Ordnung (3 Hinweise an Gambit-Zügen, schon auf `main`).
 
 ## WA.1: `warum.js`
 
@@ -30,13 +30,16 @@ WA.1 fertig (1 von 4). Gate grün: `node --test tests/*.test.mjs` 414 von 414, `
 - `pruefeEintrag(e, {fen, soll, wert, human, P})`: Bausteine auf dem Brett, erster Satz aus den Bausteinen, Auswahl wie
   `andere`, Verlust aus dem Wert, Folge spielbar und aus dem Wert, „spielbar“ genau unter 50 cp, „bester Zug“ nur bei
   höchstens 30 cp Abstand, Tiefe ab 18, Plan wie in der Lektion. WA.3 wendet das auf alle Einträge an.
+- Schwächerer Lektionszug: `nicht[].cp` ist der Verlust gegen den besten Zug. Liegt der Lektionszug mehr als 30 cp
+  hinter einem anderen Zug, heißt dieser „X ist objektiv stärker, etwa {Vorsprung} Bauern.“ (`nichtSatz(m, cp, vSoll)`);
+  `pruefeEintrag` verlangt das dann und lehnt „spielbar“ im Satz ab. Sonst „spielbar“ unter 50 cp, „kostet“ ab 50 cp.
 - `melden(wert, soll)`: Lektionszug mehr als 60 cp hinter dem besten (für diesen Bericht, WA.2).
-- Tests: `tests/warum.test.mjs` (12 Tests, Stellungen aus allen drei Lektionen, Verfälschungen jeder Prüfregel).
+- Tests: `tests/warum.test.mjs` (13 Tests, Stellungen aus allen drei Lektionen, Verfälschungen jeder Prüfregel).
 
 ## Entscheidungen ohne Rückfrage
 
-- Caro-Kann-Lektion des Piloten: `caro-vorstoss-schwarz` (Schwarz, gehört zum Repertoire). Andere Kandidaten:
-  `caro-vorstoss` (Weiß gegen Caro-Kann), `caro-vorstoss-plaene`, `caro-bajonett`. Steht als Frage wa-q1 im Beiblatt.
+- Caro-Kann-Lektion des Piloten: `caro-vorstoss-schwarz` (Schwarz, gehört zum Repertoire). Bestätigt am 28.12.
+  (Antwort auf wa-q1).
 
 ## Wiring (für später, nichts davon jetzt nötig)
 
@@ -53,6 +56,13 @@ WA.2: `tools/warum.mjs` und `tools/warum-notizen.json`.
    rechnen; Schalter `--ohne-engine` baut nur aus vorhandenen Werten.
 2. Notizen je Karten-ID: `b` (gewählte Bausteine, höchstens drei, aus `Wa.bausteine` mit den Planzügen als Kandidaten),
    `w` (freier zweiter Satz zu `warum`), `n:{san: freier Satz}` für `nicht`, `p` (Ziel des Plans in einem Satz).
-3. `warum.json` aus Notizen und Werten bauen: `warum` = `Wa.satz` + `w`, `nicht[].s` = `Wa.nichtSatz` + Notiz,
-   `plan.s` = `Wa.planSatz` + `p` (bei `ende` der Merksatz). Jeder Eintrag muss `Wa.pruefeEintrag` leer bestehen.
+3. `warum.json` aus Notizen und Werten bauen: `warum` = `Wa.satz` + `w`, `nicht[].s` = `Wa.nichtSatz(m, cp, vSoll)` +
+   Notiz (vSoll = `Wa.verlust(wert, Lektionszug)`), `plan.s` = `Wa.planSatz` + `p` (bei `ende` der Merksatz). Jeder
+   Eintrag muss `Wa.pruefeEintrag` leer bestehen.
 4. Lektionszüge mit `Wa.melden` hier unter „Befunde“ nennen und den Eintrag ehrlich fassen.
+
+Vorgemerkt:
+- Für WA.3: `nicht` darf `ok` und `andere` der Karte nicht widersprechen (London Lf4 nennt Sf3 „geht genauso“). Karte an
+  `pruefeEintrag` geben; echter Widerspruch kommt unter „Befunde“, die Lektion bleibt.
+- Für WA.4: `verhindert {z}`, `bereitet {z} vor` und der zweite Zug in „Plan: e3, dann Nf3“ stehen mitten im Satz; die
+  Stimme setzt Züge nur am Satzanfang oder nach Doppelpunkt zusammen. In `docs/warum.md` für die Stimme notieren.

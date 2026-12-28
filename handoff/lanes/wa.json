@@ -1,0 +1,23 @@
+{
+  "lane": "wa",
+  "ready": "f0dfeab",
+  "ready_base": "b786c91",
+  "done": false,
+  "waits_on": [],
+  "wiring": [
+    "Erst mit TE.10: sw.js – warum.js, warum.json und (falls noch nicht drin) begleiter.js in die Cache-Liste, Cache-Version C erhöhen (3 Zeilen)"
+  ],
+  "questions": [
+    {
+      "id": "wa-q1",
+      "text": "Caro-Kann-Lektion des Piloten: gewählt ist caro-vorstoss-schwarz (Schwarz, Repertoire, 17 Karten). Soll stattdessen caro-vorstoss (Weiß gegen Caro-Kann), caro-vorstoss-plaene oder caro-bajonett in den Piloten? Sonst bleibt es dabei.",
+      "since": "2026-12-28"
+    }
+  ],
+  "next": "Zuerst (vor jeder Engine): in warum.js „spielbar“ für den Fall richtigstellen, dass der Lektionszug hinter dem anderen Zug liegt – fester Satz `staerker`, nichtSatz(m, cp, vSoll), Regel in pruefeEintrag, Test mit 70 cp Rückstand (Einzelheiten lanes/status/wa.md, Nächster Schritt 0, 0b, 0c). Dann WA.2: tools/warum.mjs und tools/warum-notizen.json, warum.json und warum-wert.json für die 59 Karten des Piloten. API: warum.js (karten, plan, andere, bausteine, satz, nichtSatz, planSatz, pruefeEintrag, melden), Engine über tools/engine.mjs mit STOCKFISH=$HOME/.local/bin/stockfish, höchstens 16 Fäden, Tiefe 20.",
+  "round": {
+    "turns": 40,
+    "minutes": 45,
+    "account": "c3"
+  }
+}
