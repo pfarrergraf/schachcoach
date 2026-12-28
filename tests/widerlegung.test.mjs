@@ -269,7 +269,11 @@ test('Begründung: Lage, gleich gut, einziger Zug und Auswahl der verlockenden n
  assert.deepEqual(Wl.bausteine(r,'h3',null,true,'Rb1#'),[{t:'verhindert',z:'Rb1#'}]);assert.deepEqual(Wl.bausteine(r,'h3'),[]);
  // mit Schach verhindert ein Zug nichts: der Gegner muss ohnehin auf das Schach antworten
  const r2='1r4k1/5ppp/8/8/8/8/3Q1PPP/6K1 w - - 0 1';assert.ok(!new Chess(nach(r2,'Qd8+')).moves().includes('Rb1+'));
- assert.ok(!Wl.pruefe(r2,'Qd8+',{t:'verhindert',z:'Rb1+'}));assert.ok(!Wl.bausteine(r2,'Qd8+',null,true,'Rb1+').some(b=>b.t=='verhindert'));
+ assert.ok(!Wl.pruefe(r2,'Qd8+',{t:'verhindert',z:'Rb1+'}));
+ // fällt nur das Schachzeichen weg, ist nichts verhindert: nach Kg1 ist Rxa2 noch möglich, nur ohne Schach
+ const r3='r5k1/8/8/8/8/8/R5K1/8 w - - 0 1';assert.ok(new Chess(Bg.nullzug(r3)).moves().includes('Rxa2+'));
+ assert.ok(new Chess(nach(r3,'Kg1')).moves().includes('Rxa2'));assert.ok(!Wl.pruefe(r3,'Kg1',{t:'verhindert',z:'Rxa2+'}));
+ assert.ok(!Wl.bausteine(r3,'Kg1',null,true,'Rxa2+').some(b=>b.t=='verhindert'));assert.ok(!Wl.bausteine(r2,'Qd8+',null,true,'Rb1+').some(b=>b.t=='verhindert'));
  assert.equal(Wl.satz({fen:r,san:'h3',b:[{t:'verhindert',z:'Rb1#'}]}),'h3 verhindert Rb1#.');
  // rettet: Feld vorher angegriffen, Zielfeld nicht
  const P1=RICHTIG.pflicht.fen;assert.ok(Wl.pruefe(P1,'Rf5+',{t:'rettet',z:'f1'}));assert.ok(!Wl.pruefe(P1,'Rf6',{t:'rettet',z:'f1'}));

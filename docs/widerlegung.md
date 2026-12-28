@@ -86,8 +86,8 @@ jeden Baustein gegen das Brett; `bausteine(fen, san, weiter, vor)` liefert sie i
 | `sperrt` | stiller Turm- oder Damenzug (kein Schach, kein Schlagen, keine Umwandlung) auf Linie oder Reihe `l`; der gegnerische König steht daneben, und jedes Feld von `l` neben ihm ist angegriffen | `sperrt`, `sperrtReihe` |
 | `greift` | die Figur auf `f` greift die Einheit auf `z` neu an (Regel aus `begleiter.js`: gleich- oder höherwertige Figur oder zu wenig gedeckte Einheit; auch Abzug); nie der König; Bauern nur, wenn sonst nichts zu sagen ist; Figuren nach Wert | `greift`, `abzug` |
 | `vor` | bereitet den eigenen nächsten Zug `z` der Folge vor (`begleiter.js`: erst jetzt möglich oder jetzt gestützt); nur beim Angreifer und nur, wenn kein anderer Baustein stimmt | `vor` |
-| `rettet` | nur in der Begründung, wenn der Drohzug der Lage die gezogene Figur schlägt: sie stand auf `z` und war dort angegriffen, auf dem Zielfeld greift sie keine gegnerische Figur an; nie der König | `rettet` |
-| `verhindert` | nur in der Begründung, sonst wie `rettet`: der Drohzug `z` (SAN mit Schach- oder Mattzeichen) war nach einem Nullzug möglich und ist nach dem Zug nicht mehr möglich (aus Matt wird z. B. Schach) | `verhindert` |
+| `rettet` | nur in der Begründung, wenn der Drohzug der Lage die gezogene Figur schlägt: sie stand auf `z` und war dort angegriffen, auf dem Zielfeld ist sie nicht angegriffen; nie der König | `rettet` |
+| `verhindert` | nur in der Begründung, sonst wie `rettet`: der Drohzug `z` war nach einem Nullzug möglich; nach dem Zug gibt es keinen Zug mit demselben Von- und Zielfeld mehr, oder `z` setzte matt und derselbe Zug setzt nicht mehr matt; nicht, wenn der Zug Schach gibt. Fällt nur das Schachzeichen weg, ist nichts verhindert | `verhindert` |
 
 `rettet` und `verhindert` stehen hinter Schach, Schlagen und Umwandlung; `bausteine(fen, san, weiter, vor, drohung)`
 bildet sie nur, wenn `drohung` gesetzt ist. Die Folgen aus WL.1 bis WL.3 bleiben darum unverändert.
@@ -354,4 +354,7 @@ der Pflichtfall aus 15.1.
   Zug des Gegners nach dem Nullzug war in der ersten Rechnung oft still („Es drohte Kh1.“) oder schlug eine gedeckte
   gleichwertige Figur. Deshalb gilt als Drohung nur Matt, Schach, Umwandlung oder das Schlagen einer hängenden Figur,
   und beim einzigen Zug zählt der Freizug gegen den zweitbesten Zug. `verhindert` gilt nicht bei Schach.
+- **Stufe 1 und 2 kommen in echten Stellungen kaum vor (WL.4):** Der Pflichtfall und alle 40 Aufgaben haben Stufe 3,
+  weil fast immer ein Schlagzug oder Schach mindestens 150 cp verliert. Die Oberfläche zeigt dann jedes Mal „Mehr“.
+  Ob „naheliegend“ enger sein soll (z. B. nur Schlagzüge, die Material zu gewinnen scheinen), ist Frage wl-q2.
 - **Lange „Ebenso gut“-Listen:** bis sieben Züge (Aufgabe RCtpR), wenn der Gewinn klein ist; eine Obergrenze fehlt.

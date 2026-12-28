@@ -75,10 +75,10 @@ async function werte(rechne,fen,alle){let r;try{r=await rechne(fen,{alle})}catch
 // {t:'greift', f, z}         die Figur auf f greift die Einheit auf z neu an (Regel aus begleiter.js: gleich- oder höherwertige
 //                            Figur, zu wenig gedeckte Einheit; auch Abzug); nicht der König (das ist Schach)
 // {t:'rettet', z}            nur in der Begründung, gegen die Drohung aus der Lage: die gezogene Figur stand auf z und war dort
-//                            angegriffen, auf dem Zielfeld greift sie keine gegnerische Figur an
-// {t:'verhindert', z}        nur in der Begründung: der Drohzug z (SAN) war nach einem Nullzug möglich und ist nach dem Zug
-//                            nicht mehr möglich (gleiche SAN mit Schach- oder Mattzeichen); nicht, wenn der Zug Schach gibt
-//                            (dann ist jeder andere Zug des Gegners ohnehin nicht möglich)
+//                            angegriffen, auf dem Zielfeld ist sie nicht angegriffen
+// {t:'verhindert', z}        nur in der Begründung: der Drohzug z (SAN) war nach einem Nullzug möglich; nach dem Zug gibt es
+//                            keinen Zug mit demselben Von- und Zielfeld mehr, oder z setzte matt und derselbe Zug setzt nicht
+//                            mehr matt. Nicht, wenn der Zug Schach gibt (dann ist jeder andere Zug des Gegners ohnehin nicht möglich)
 // {t:'vor', z}               bereitet den eigenen Zug z vor (begleiter.js: erst jetzt möglich oder jetzt gestützt); nur als
 //                            Rückfall, wenn sonst kein Baustein stimmt, mit dem nächsten eigenen Zug der Folge
 const lage=(fen,san)=>{const m=zug(fen,san);if(!m)return null;return{fen,m,A:Bg.brett(fen),N:Bg.brett(m.after),ich:m.color,er:anders(m.color)}};
@@ -116,7 +116,8 @@ const PRUEF={
  greift:(x,b)=>x.N[b.z]?.t!='k'&&Bg.pruefe(x.fen,x.m.san,{t:'a',f:b.f,z:b.z}),
  vor:(x,b)=>Bg.pruefe(x.fen,x.m.san,{t:'v',z:b.z}),
  rettet:(x,b)=>b.z==x.m.from&&x.m.piece!='k'&&new Chess(x.fen).attackers(b.z,x.er).length>0&&!new Chess(x.m.after).attackers(x.m.to,x.er).length,
- verhindert:(x,b)=>{const n=Bg.nullzug(x.fen);return!/[+#]/.test(x.m.san)&&!!n&&new Chess(n).moves().includes(b.z)&&!new Chess(x.m.after).moves().includes(b.z)},
+ verhindert:(x,b)=>{const n=Bg.nullzug(x.fen);if(/[+#]/.test(x.m.san)||!n)return false;const d=new Chess(n).moves({verbose:true}).find(m=>m.san==b.z);if(!d)return false;
+  const g=new Chess(x.m.after).moves({verbose:true}).find(m=>m.from==d.from&&m.to==d.to&&m.promotion==d.promotion);return!g||d.san.endsWith('#')&&!g.san.endsWith('#')},
 };
 export const ARTEN=Object.keys(PRUEF);
 // Stimmt der Baustein auf dem Brett?
