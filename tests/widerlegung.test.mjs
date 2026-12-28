@@ -182,7 +182,7 @@ test('Feste Sätze: keine Namen, keine dritte Person, jeder Zug im Satz ist auf 
    for(const a of s.satz.matchAll(ZUG))if(/[KQRBNx=]/.test(a[1])||/^[a-h][1-8]$/.test(a[1])&&a.index==0)assert.ok(geht(a[1]),s.satz+': '+a[1])}});
 
 // ---------- WL.4: Begründung des richtigen Zugs (PLAN.md 15.1), eingefrorene Werte aus RICHTIG
-const lauf4=(F,o={})=>Wl.begruendung(F.fen,o.zug??F.zug,echt(F),{frueher:o.frueher??null});
+const lauf4=(F,o={})=>Wl.begruendung(F.fen,o.zug??F.zug,echt(F),{frueher:o.frueher??null,mensch:o.mensch??null});
 
 test('Begründung, Pflichtfall: Turm f1 angegriffen, Tf5+ rettet ihn mit Schach, drei gleich gute Züge, kein Bauerngewinn',async()=>{
  const F=RICHTIG.pflicht,B=await lauf4(F);
@@ -214,6 +214,21 @@ test('Begründung: der früher gespielte Zug behält seinen Platz unter den verl
  assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(echt(F))),[]);
  // ein früherer Zug, der nicht verliert, ist nicht verlockend
  const G=await lauf4(F,{frueher:'Rf2'});assert.deepEqual(G.verlockend.map(v=>v.san),['Rxc6','a4+','Bd3+'])});
+
+test('Begründung: verlockende Schachs bei Gleichstand nach der Häufigkeit bei 1200 bis 1499 (human.json), sonst nach Wert',async()=>{
+ const F=RICHTIG.pflicht;
+ // Schachs a4+, Bd3+, Rc5+: ohne Statistik nach Wert, mit Statistik der häufigere zuerst; der Schlagzug bleibt vorn
+ let B=await lauf4(F,{mensch:[['Rc5+',0.2,0],['Bd3+',0.1,0]]});
+ assert.deepEqual(B.verlockend.map(v=>v.san),['Rxc6','Rc5+','Bd3+']);assert.deepEqual(B.mensch,[['Rc5+',0.2,0],['Bd3+',0.1,0]]);
+ assert.deepEqual(Wl.pruefeBegruendung(B,wertVon(echt(F))),[]);
+ // die Prüfung rechnet mit derselben Statistik nach: ohne sie passt die Auswahl nicht mehr
+ assert.ok(Wl.pruefeBegruendung({...B,mensch:null},wertVon(echt(F))).includes('verlockende Züge passen nicht'));
+ // der früher gespielte Zug behält seinen Platz, die Statistik ordnet nur die Schachs davor
+ B=await lauf4(F,{frueher:F.frueher,mensch:[['Rc5+',0.2,0]]});assert.deepEqual(B.verlockend.map(v=>v.san),['Rxc6','Rc5+','Rf6']);
+ // menschVon liest die Stellung über die ersten vier Felder der FEN
+ const k=F.fen.split(' ').slice(0,4).join(' ');
+ assert.deepEqual(Wl.menschVon({[k]:[500,[['a4+',0.5,0]]]},F.fen),[['a4+',0.5,0]]);assert.equal(Wl.menschVon({},F.fen),null);
+ assert.equal(Wl.menschVon(null,F.fen),null)});
 
 test('Begründung, einziger Zug: Folge ab dem gespielten Zug, Ergebnis auf dem Brett, keine verlockenden Züge',async()=>{
  const F=RICHTIG.einzig,B=await lauf4(F);

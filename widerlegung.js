@@ -334,12 +334,16 @@ export function lageSatz(fen,L){if(L.t=='schach')return FEST.lageSchach;if(L.t==
  if(L.t=='angriff')return fuell(FEST.lageAngriff,{wer:DEIN[Bg.brett(fen)[L.z].t],z:L.z});
  return fuell({matt:FEST.lageMatt,umwandlung:FEST.lageUmwandlung,drohung:FEST.lageDrohung}[L.t],{z:L.d})}
 // Verlockend, aber schlechter: Schlagzüge und Schachs, die mindestens VERLOCKEND_CP verlieren (Schlagzüge nach Wert der
-// geschlagenen Figur, dann Schachs, je nach Wert), danach der früher gespielte Zug, wenn er ebenso viel verliert. Höchstens
-// VERLOCKEND_MAX; der früher gespielte Zug behält immer seinen Platz. -> [{san, uci, cp, verlust, frueher?}]
-export function verlockende(fen,w,u,frueher=null){const b=w.z[0],fr=frueher&&zug(fen,frueher),fu=fr&&uci(fr);
+// geschlagenen Figur, dann Schachs; bei Gleichstand der Zug, den Spieler von 1200 bis 1499 häufiger spielen, laut `mensch`,
+// danach der Wert), danach der früher gespielte Zug, wenn er ebenso viel verliert. Höchstens VERLOCKEND_MAX; der früher
+// gespielte Zug behält immer seinen Platz. mensch: Zugliste der Stellung aus human.json ([[san, anteil, cp]]) oder null.
+// -> [{san, uci, cp, verlust, frueher?}]
+export const menschVon=(H,fen)=>H?.[fen.split(' ').slice(0,4).join(' ')]?.[1]??null;
+export function verlockende(fen,w,u,frueher=null,mensch=null){const b=w.z[0],fr=frueher&&zug(fen,frueher),fu=fr&&uci(fr);
+ const anteil=e=>mensch?.find(m=>m[0]==e.san)?.[1]??0;
  const schlecht=e=>e.uci!=u&&(matt(b.cp)&&b.cp>0?!(matt(e.cp)&&e.cp>0):b.cp-e.cp>=K.VERLOCKEND_CP);
  const art=e=>{const m=zug(fen,e.uci);return m.captured?W[m.captured]*10:/[+#]$/.test(m.san)?1:0};
- const N=w.z.filter(e=>e.uci!=fu&&schlecht(e)&&art(e)>0).sort((x,y)=>art(y)-art(x)||y.cp-x.cp||x.san.localeCompare(y.san));
+ const N=w.z.filter(e=>e.uci!=fu&&schlecht(e)&&art(e)>0).sort((x,y)=>art(y)-art(x)||anteil(y)-anteil(x)||y.cp-x.cp||x.san.localeCompare(y.san));
  const f=fu&&w.z.find(e=>e.uci==fu&&schlecht(e)),o=f?[...N.slice(0,K.VERLOCKEND_MAX-1),f]:N.slice(0,K.VERLOCKEND_MAX);
  return o.map(e=>({san:e.san,uci:e.uci,cp:e.cp,verlust:b.cp-e.cp,...(e===f?{frueher:true}:{})}))}
 export function verlockendSatz(w,v){const b=w.z[0];
@@ -350,11 +354,12 @@ export function verlockendSatz(w,v){const b=w.z[0];
 export const stufe=(ein,g,v)=>v.length?3:ein?2:1;
 export const teile=(ein,g,v)=>['lage','zug',...(g.length||ein?['gleich']:[]),...(ein?['folge']:[]),...(v.length?['verlockend']:[])];
 
-// -> {fen, zug (SAN), uci, cp, verlust, lage:{…, satz}, b:[Baustein], satz, gleich:{z:[SAN], einzig?, satz}|null,
+// mensch: Zugliste der Stellung aus human.json (menschVon) für den Gleichstand unter den verlockenden Zügen, sonst null.
+// -> {fen, zug (SAN), uci, mensch, cp, verlust, lage:{…, satz}, b:[Baustein], satz, gleich:{z:[SAN], einzig?, satz}|null,
 //     folge (wie folge(), nur beim einzigen Zug)|null, verlockend:[{san, uci, cp, verlust, frueher?, satz, widerlegung, fehler}],
 //     stufe, teile, text (Lage, Zug, gleich gut als ein Absatz), fertig, tiefe}
-export async function begruendung(fen,gespielt,rechne,{frueher=null}={}){const m=zug(fen,gespielt);if(!m)throw new Error('Zug nicht legal: '+gespielt);
- const u=uci(m),o={fen,zug:m.san,uci:u,frueher:frueher&&zug(fen,frueher)?.san||null};
+export async function begruendung(fen,gespielt,rechne,{frueher=null,mensch=null}={}){const m=zug(fen,gespielt);if(!m)throw new Error('Zug nicht legal: '+gespielt);
+ const u=uci(m),o={fen,zug:m.san,uci:u,frueher:frueher&&zug(fen,frueher)?.san||null,mensch};
  const w=await werte(rechne,fen,true),ich=w?.z.find(e=>e.uci==u);
  if(!ich){o.b=bausteine(fen,m.san);o.satz=satz({fen,san:m.san,b:o.b});
   return{...o,cp:null,verlust:null,lage:null,gleich:null,folge:null,verlockend:[],stufe:null,teile:['zug'],text:o.satz+' '+FEST.offen,fertig:false,tiefe:w?.t??null}}
@@ -365,7 +370,7 @@ export async function begruendung(fen,gespielt,rechne,{frueher=null}={}){const m
  const L=lageVon(fen,w,wn,F?.ergebnis,ein);L.satz=lageSatz(fen,L);
  const b=bausteine(fen,m.san,ich.pv[2]??null,true,L.d&&L.t!='schach'?L.d:null),zs=satz({fen,san:m.san,b});
  const gl=g.length||ein?{z:g,...(ein?{einzig:ein}:{}),satz:[g.length?gleichSatz(g):'',ein?einzigSatz(ein):''].filter(Boolean).join(' ')}:null;
- const V=[];for(const v of verlockende(fen,w,u,frueher)){const W=await widerlegung(fen,v.uci,rechne);t(W);if(!W.fertig)fertig=false;
+ const V=[];for(const v of verlockende(fen,w,u,frueher,mensch)){const W=await widerlegung(fen,v.uci,rechne);t(W);if(!W.fertig)fertig=false;
   V.push({...v,satz:verlockendSatz(w,v),widerlegung:W,fehler:fuell(v.frueher?FEST.fehler:FEST.waere,{zug:v.san})})}
  return{...o,cp:ich.cp,verlust:w.z[0].cp-ich.cp,lage:L,b,satz:zs,gleich:gl,folge:F,verlockend:V,stufe:stufe(ein,g,V),teile:teile(ein,g,V),
   text:[L.satz,zs,gl?.satz].filter(Boolean).join(' ')+(fertig?'':' '+FEST.offen),fertig,tiefe}}
@@ -388,7 +393,7 @@ export function pruefeBegruendung(B,wert){const F=[],m=zug(B.fen,B.uci);if(!m||m
   if(B.folge.start!=B.fen)F.push('Folge beginnt nicht vor dem Zug');if(B.folge.schritte.length>K.FOLGE_RICHTIG)F.push('Folge zu lang');
   F.push(...pruefeFolge(B.folge,wert).map(f=>'Folge: '+f))}}
  else if(B.folge)F.push('Folge ohne einzigen Zug');
- const V=verlockende(B.fen,w,B.uci,B.frueher);
+ const V=verlockende(B.fen,w,B.uci,B.frueher,B.mensch);
  if(JSON.stringify(V.map(v=>v.uci))!=JSON.stringify(B.verlockend.map(v=>v.uci)))F.push('verlockende Züge passen nicht');
  for(const v of B.verlockend){const s=V.find(x=>x.uci==v.uci);if(!s)continue;
   if(v.satz!=verlockendSatz(w,s)||!!v.frueher!=!!s.frueher||v.verlust!=s.verlust)F.push(v.san+': Satz oder Verlust passt nicht');

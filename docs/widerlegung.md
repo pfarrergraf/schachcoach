@@ -125,7 +125,8 @@ endet sie darum nicht bei Txg6, sondern mit der Umwandlung.
 
 ```js
 import {begruendung} from './widerlegung.js';
-const B = await begruendung(fen, gespielt, rechne, {frueher});  // fen = Stellung VOR dem richtigen Zug
+const B = await begruendung(fen, gespielt, rechne, {frueher, mensch});  // fen = Stellung VOR dem richtigen Zug
+// mensch = menschVon(human, fen): Zugliste der Stellung aus human.json oder null (nur für den Gleichstand der verlockenden Züge)
 ```
 
 `gespielt` ist der Zug des Lernenden (SAN oder UCI). `frueher` ist der Zug, den der Lernende an dieser Stelle früher
@@ -137,14 +138,14 @@ gespielt hat (Fehlerkarte), sonst `null`. Die Teile in der Reihenfolge der Blick
 | Zug | `b`, `satz` | Immer der gespielte Zug, Bausteine wie oben, mit dem Drohzug der Lage (`rettet`, `verhindert`) |
 | Gleich gut | `gleich` | Alle anderen Züge höchstens `GLEICH_GUT_CP` hinter dem besten (beim Matt: gleich schnelles Matt), mit Namen, höchstens `GLEICH_GUT_MAX`; darüber „unter anderem“. Beim einzigen Zug dazu `einzig`: `legal` (einziger legaler Zug), `matt` (nur er setzt matt), `verlust` (jeder andere mindestens `ERZWUNGEN_CP` schlechter) |
 | Folge | `folge` | Nur beim einzigen Zug: `folge` ab der Stellung vor dem Zug (der gespielte Zug ist dort der beste und Schritt 1), höchstens `FOLGE_RICHTIG` Halbzüge, mit Erzwungen-Angaben und Ergebnis wie oben |
-| Verlockend, aber schlechter | `verlockend` | Schlagzüge und Schachs, die mindestens `VERLOCKEND_CP` verlieren (beim Matt: jeder Zug ohne Matt), Schlagzüge nach Wert der geschlagenen Figur, dann Schachs, je nach Wert; danach der früher gespielte Zug, wenn er ebenso viel verliert. Höchstens `VERLOCKEND_MAX`; der früher gespielte Zug behält immer seinen Platz (Lesart: er ist der Grund der Fehlerkarte). Je Zug `widerlegung` und der Schlusssatz `waere` (beim früher gespielten `fehler`) |
+| Verlockend, aber schlechter | `verlockend` | Schlagzüge und Schachs, die mindestens `VERLOCKEND_CP` verlieren (beim Matt: jeder Zug ohne Matt), zuerst die, die am meisten locken: Schlagzüge nach Wert der geschlagenen Figur, dann Schachs; bei Gleichstand der Zug, den Spieler von 1200 bis 1499 laut `human.json` häufiger spielen (`mensch`, soweit die Stellung dort vorkommt), danach der Wert. Danach der früher gespielte Zug, wenn er ebenso viel verliert. Höchstens `VERLOCKEND_MAX`; der früher gespielte Zug behält immer seinen Platz, dafür fällt der letzte Schlagzug oder das letzte Schach weg (Entscheidung des Integrators zu wl-q1, 28.12.: er ist der Grund der Fehlerkarte). Je Zug `widerlegung` und der Schlusssatz `waere` (beim früher gespielten `fehler`) |
 
 Stufe (`stufe`) und Teile (`teile`) für die Oberfläche: **1** Lage, Zug, gleich gut (mehrere gleich gute Züge, nichts
 Verlockendes); **2** dazu die Folge (einziger Zug); **3** dazu die verlockenden Züge. `teile` nennt nur Teile mit
 Inhalt, in der Reihenfolge der Anzeige. `text` ist Lage, Zug und gleich gut als ein Absatz. Die Oberfläche zeigt `text`
 zuerst und legt Folge und verlockende Züge hinter „Mehr“.
 
-Ergebnis: `{fen, zug, uci, frueher, cp, verlust, lage, b, satz, gleich, folge, verlockend, stufe, teile, text, fertig,
+Ergebnis: `{fen, zug, uci, frueher, mensch, cp, verlust, lage, b, satz, gleich, folge, verlockend, stufe, teile, text, fertig,
 tiefe}`. `verlust` ist der Abstand zum besten Zug (beim richtigen Zug höchstens `GLEICH_GUT_CP`). Fehlen die Werte der
 Stellung, stehen nur der Zug mit Bausteinen vom Brett und `FEST.offen` da (`fertig: false`, `teile: ['zug']`).
 
@@ -269,7 +270,7 @@ const W = await widerlegung(fen, falsch, rechne);
 
 ```js
 const rechne = (fen, {alle}) => analyse(fen, {ms: 1000, multi: alle ? new Chess(fen).moves().length : 4});
-const B = await begruendung(fen, gespielt, rechne, {frueher: karte?.falsch ?? null});
+const B = await begruendung(fen, gespielt, rechne, {frueher: karte?.falsch ?? null, mensch: menschVon(await human(), fen)});
 ```
 
 - **Anzeige:** zuerst `de(B.text)`. Bei `B.teile.includes('folge')` die Schritte von `B.folge` wie oben, dann
@@ -320,7 +321,8 @@ Dieselben 40 Stellungen, die Lösung der Aufgabe als richtiger Zug, der falsche 
 (`tools/widerlegung.mjs --begruendung`, eigene Werte in `bwerte`, Tiefe 18, vor dem Zug alle Züge). Alle 40 haben Stufe 3:
 Der früher gespielte Zug verliert nach der Auswahlregel mindestens 150 cp und ist darum immer verlockend. Alle 40 Lösungen
 sind einzige Züge (Aufgaben), deshalb hat jede eine Folge und keine einen gleich guten Zug; gleich gute Züge belegt nur
-der Pflichtfall aus 15.1.
+der Pflichtfall aus 15.1. Keine der 40 Stellungen steht in `human.json` (die Statistik reicht bis Halbzug 16), die
+Auswahl der verlockenden Züge rechnet dort also ohne `mensch`.
 
 #### Lage vor der Lösung
 

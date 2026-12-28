@@ -106,6 +106,10 @@ Ordnung (3 Hinweise, schon auf `main`).
   (`tools/widerlegung.mjs --begruendung`, eigenes Feld `bwerte`, alte Felder unverändert geprüft); Datentest +2 mit
   eigenen Prädikaten; Doku-Test +2 (Beispiel, Datenlage). Alle 40: Stufe 3, einziger Zug; Lage chance 16, angriff 12,
   drohung 5, schach 4, matt 2, ruhig 1.
+- `verhindert` vergleicht Von- und Zielfeld des Drohzugs (nicht die SAN): Fällt nur das Schachzeichen weg, ist nichts
+  verhindert; aus Matt wird Nicht-Matt zählt. Nicht bei Schach.
+- Befund: Pflichtfall und alle 40 Aufgaben haben Stufe 3 (fast immer verliert ein Schlagzug oder Schach ≥ 150 cp);
+  die Oberfläche zeigt dann immer „Mehr“. Frage wl-q2, Regel bis zur Antwort wie im Plan.
 - Neue feste Sätze (`rettet` … `waere`) sind nicht in `saetze.js` und nicht vertont (BE.10 und Stimme).
 
 ## Nächster Schritt
