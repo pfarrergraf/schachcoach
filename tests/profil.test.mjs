@@ -118,7 +118,54 @@ test('be-q1 neues Profil ersetzt die Fehlstellungen, der Übungsstand gleicher S
 test('be-q1 app.js: keine Kopie mehr nach S.mist, alte pf-Kopien fallen erst nach ladeOderMigriere weg, Übernahme reicht das bisherige Profil durch',()=>{const a=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8'),p=fs.readFileSync(new URL('../profil.js',import.meta.url),'utf8');
  assert.ok(!/pf:1/.test(a+p),'niemand schreibt pf:1');assert.ok(!/syncMist|uebernehmen\(S/.test(a+p));assert.match(a,/LZ=Ln\.ladeOderMigriere\(S,K\);profilKarten\(\);fuelle\(\);/);
  const f=a.slice(a.indexOf('function profilKarten('),a.indexOf('\n',a.indexOf('function profilKarten(')));assert.match(f,/S\.mist=S\.mist\.filter\(x=>!x\.pf\)/);assert.match(f,/Ln\.profilAbgleich\(LZ,Pr\.profil\(\),alt,\{eigen:/);
- assert.match(a,/Pr\.binden\(\$\('#page'\),\{save:alt=>\{const n=LZ\?profilKarten\(alt\):null;save\(\);return n\}/)});
+ assert.match(a,/Pr\.binden\(\$\('#page'\),\{save:pcKarten,/);assert.match(a,/const pcKarten=async alt=>\{await lernen\(\)\.catch\(\(\)=>\{\}\);const n=LZ\?profilKarten\(alt\):null;save\(\);return n\}/)});
 test('be-q1 Fehlertraining noch nicht geladen: Meldung ohne Zahl',async()=>{const g=geraet();setze(g);
  try{const P=await import('../profil.js?beq1');await P.laden();const{e,root}=seite();let meld;const fertig=new Promise(r=>P.binden(root,{save:()=>null,neu:t=>{meld=t;r()}}));
   e['#pdat'].files=[{text:async()=>JSON.stringify(demo())}];e['#pdat'].l.change({target:e['#pdat']});await fertig;assert.equal(meld,'Profil übernommen. Die Fehlstellungen kommen gleich ins Fehlertraining.')}finally{raeume()}});
+
+// BE.28: Profil vom PC verschlüsselt über profil.bin/profil.ver, Schlüssel einmalig über den Link #profil=…
+import {verpacken} from '../tools/profil-bin.mjs';import {spawnSync} from 'node:child_process';import os from 'node:os';import path from 'node:path';
+const KEY='AAECAwQFBgcICQoLDA0ODw',FALSCH='DwAODQwLCgkIBwYFBAMCAQ',H=36e5,T0=Date.UTC(2026,11,29,8);
+// Erfundener Server: liefert profil.ver/profil.bin, zählt Abrufe und merkt sich die Optionen
+const server=()=>{const s={ver:null,bin:null,n:{},opt:[],weg:false,holen:async(u,o)=>{s.n[u]=(s.n[u]||0)+1;s.opt.push(o);if(s.weg)throw new TypeError('offline');const d=u=='profil.ver'?s.ver:u=='profil.bin'?s.bin:null;
+ return{ok:d!=null,text:async()=>String(d),arrayBuffer:async()=>{const b=Buffer.from(d);return b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}}},
+ setze:async(o,k=KEY)=>{const r=await verpacken(JSON.stringify(o),k);s.ver=r.ver;s.bin=r.bin;return r},null:()=>{s.n={}}};return s};
+test('BE.28 Hin- und Rückweg: Werkzeug verschlüsselt, App entschlüsselt über den Link, danach höchstens stündlich und nur bei neuer Fassung',async()=>{const g=geraet();setze(g);
+ try{const P=await import('../profil.js?be28a');await P.laden();const s=server(),r0=await s.setze(mit('2026-03-01'));
+  assert.match(r0.ver,/^2026-03-01 [0-9a-f]{64}\n$/);assert.ok(!r0.bin.includes(Buffer.from('"fehler"')),'kein Klartext in profil.bin');
+  assert.equal(P.linkLesen('#plan=AAECAwQFBgcICQoLDA0ODw'),null);assert.equal(P.linkLesen('#profil='+KEY),KEY);
+  const r=await P.abholen({holen:s.holen,jetzt:T0});assert.equal(r.satz,'Neue Auswertung vom PC übernommen (Stand 1.3.2026).');assert.equal(r.alt,null);
+  assert.equal(P.profil().erstellt,'2026-03-01');assert.equal(g.st.get('p').fehler.length,2);assert.equal(P.uebernahmen().l[0].weg,'link');assert.ok(s.opt.every(o=>o.cache=='no-store'),'ohne Zwischenspeicher');
+  assert.equal(g.ls.get('sc-profil-key'),KEY);assert.equal(g.ls.get('sc-profil-ver'),r0.ver.trim());
+  s.null();assert.equal(await P.abholen({holen:s.holen,jetzt:T0+10*6e4}),null);assert.deepEqual(s.n,{},'innerhalb der Stunde kein Abruf');
+  s.null();assert.equal(await P.abholen({holen:s.holen,jetzt:T0+2*H}),null);assert.deepEqual(s.n,{'profil.ver':1},'unveränderte Fassung: profil.bin wird nicht geholt');assert.equal(P.uebernahmen().n,1);
+  await s.setze(mit('2026-03-08'));s.null();const r2=await P.abholen({holen:s.holen,jetzt:T0+3*H});assert.equal(r2.alt.erstellt,'2026-03-01');assert.match(r2.satz,/Stand 8\.3\.2026/);assert.equal(P.uebernahmen().n,2);
+  const v2=await s.setze(mit('2026-02-01'));s.null();assert.equal(await P.abholen({holen:s.holen,jetzt:T0+4*H}),null,'älteres Profil still übersprungen');
+  assert.equal(P.profil().erstellt,'2026-03-08');assert.equal(g.st.get('p').erstellt,'2026-03-08');assert.equal(P.uebernahmen().n,2);assert.equal(g.ls.get('sc-profil-ver'),v2.ver.trim(),'gesehene Fassung gemerkt');
+  s.null();assert.equal(await P.abholen({holen:s.holen,jetzt:T0+5*H}),null);assert.deepEqual(s.n,{'profil.ver':1},'älteres wird nicht stündlich neu geladen');
+  const Q=await import('../profil.js?be28a2');await Q.laden();s.null();assert.equal(await Q.abholen({holen:s.holen,jetzt:T0+5*H+1}),null);assert.deepEqual(s.n,{},'Stundenbremse gilt auch nach dem Neustart')}finally{raeume()}});
+test('BE.28 falscher Schlüssel: Meldung nur direkt nach dem Link, nichts gespeichert, nichts gemerkt',async()=>{const g=geraet();setze(g);
+ try{const P=await import('../profil.js?be28b');await P.laden();const s=server();await s.setze(mit('2026-03-01'));P.linkLesen('#profil='+FALSCH);
+  const r=await P.abholen({holen:s.holen,jetzt:T0});assert.deepEqual(r,{fehler:'Das Profil vom PC ließ sich nicht öffnen. Prüf den Link und deine Internetverbindung.'});
+  assert.equal(P.profil(),null);assert.ok(!g.ls.has('sc-profil-key'),'falscher Schlüssel bleibt nicht');assert.ok(!g.ls.has('sc-profil-ver'));assert.equal(g.st.has('p'),false);
+  g.ls.set('sc-profil-key',FALSCH);assert.equal(await P.abholen({holen:s.holen,jetzt:T0+2*H}),null,'ohne Link still');assert.ok(!g.ls.has('sc-profil-ver'));assert.equal(P.profil(),null);
+  g.ls.delete('sc-profil-key');s.null();assert.equal(await P.abholen({holen:s.holen,jetzt:T0+4*H}),null);assert.deepEqual(s.n,{},'ohne Schlüssel kein Abruf')}finally{raeume()}});
+test('BE.28 Netz weg beim Link: Meldung, Schlüssel bleibt für den nächsten Versuch; neue profil.ver zu alter profil.bin wird nicht gemerkt',async()=>{const g=geraet();setze(g);
+ try{const P=await import('../profil.js?be28c');await P.laden();const s=server();await s.setze(mit('2026-03-01'));s.weg=true;P.linkLesen('#profil='+KEY);
+  assert.match((await P.abholen({holen:s.holen,jetzt:T0})).fehler,/Internetverbindung/);assert.equal(g.ls.get('sc-profil-key'),KEY);
+  const alt=s.bin;await s.setze(mit('2026-03-08'));s.bin=alt;s.weg=false;assert.equal(await P.abholen({holen:s.holen,jetzt:T0+2*H}),null,'Prüfsumme passt nicht: still');
+  assert.equal(P.profil(),null);assert.ok(!g.ls.has('sc-profil-ver'));assert.equal(g.ls.get('sc-profil-zeit'),'0','beim nächsten Start gleich wieder');
+  await s.setze(mit('2026-03-08'));const r=await P.abholen({holen:s.holen,jetzt:T0+2*H+6e4});assert.match(r.satz,/Stand 8\.3\.2026/);assert.equal(P.profil().erstellt,'2026-03-08')}finally{raeume()}});
+test('BE.28 Werkzeug: ohne Schlüsseldatei wird profil.bin nicht überschrieben; ohne profil.bin wird der Schlüssel angelegt',()=>{const d=fs.mkdtempSync(path.join(os.tmpdir(),'be28-')),src=path.join(d,'p.json'),kf=path.join(d,'k.txt'),tool=new URL('../tools/profil-bin.mjs',import.meta.url).pathname;
+ try{fs.writeFileSync(src,JSON.stringify(mit('2026-03-01')));let r=spawnSync(process.execPath,[tool,src,kf,d],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);
+  assert.match(fs.readFileSync(kf,'utf8'),/^[\w-]{22}$/);assert.ok(!r.stdout.includes(fs.readFileSync(kf,'utf8')),'Schlüssel nicht in der Ausgabe');assert.match(fs.readFileSync(path.join(d,'profil.ver'),'utf8'),/^2026-03-01 [0-9a-f]{64}\n$/);
+  const bin=fs.readFileSync(path.join(d,'profil.bin'));fs.rmSync(kf);r=spawnSync(process.execPath,[tool,src,kf,d],{encoding:'utf8'});assert.equal(r.status,1);assert.match(r.stderr,/Schlüsseldatei fehlt/);
+  assert.ok(fs.readFileSync(path.join(d,'profil.bin')).equals(bin),'profil.bin unverändert');assert.ok(!fs.existsSync(kf));
+  fs.writeFileSync(src,'{"v":2}');fs.writeFileSync(kf,KEY);r=spawnSync(process.execPath,[tool,src,kf,d],{encoding:'utf8'});assert.notEqual(r.status,0,'kein Profil: nichts geschrieben');assert.ok(fs.readFileSync(path.join(d,'profil.bin')).equals(bin))}
+ finally{fs.rmSync(d,{recursive:true,force:true})}});
+test('BE.28 binden wartet auf ein async save (Fehlertraining erst geladen)',async()=>{const g=geraet();setze(g);
+ try{const P=await import('../profil.js?be28d');await P.laden();const{e,root}=seite();let meld;const f=new Promise(r=>P.binden(root,{save:async()=>{await pause(30);return 3},neu:t=>{meld=t;r()}}));
+  e['#pdat'].files=[{text:async()=>JSON.stringify(demo())}];e['#pdat'].l.change({target:e['#pdat']});await f;assert.match(meld,/^Profil übernommen\. 3 neue Fehlstellungen liegen im Fehlertraining\./)}finally{raeume()}});
+test('BE.28 app.js und sw.js: Link vor allem anderen gelesen, Abholen erst nach laden(), profil.bin/profil.ver nie zwischengespeichert',()=>{const a=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8'),w=fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+ assert.ok(a.indexOf('Pr.linkLesen()')>0&&a.indexOf('Pr.linkLesen()')<a.indexOf('Pr.laden()'));assert.match(a,/PRL\.then\(\(\)=>Pr\.abholen\(\)\)/);assert.match(a,/save:pcKarten/);assert.match(a,/const pcKarten=async alt=>\{await lernen\(\)\.catch/);
+ assert.ok(!/profil\.(bin|ver)/.test(w.match(/const C=.*\n/)[0]),'nicht in der Liste von sw.js');const i=w.indexOf("/\\/profil\\.(bin|ver)$/");assert.ok(i>0&&i<w.indexOf('caches.open(EN)')&&i<w.indexOf('c.put(e.request,r.clone())'),'vor jedem Zwischenspeicher durchgereicht')});

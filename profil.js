@@ -28,8 +28,8 @@ export function pruefen(o){if(!o||typeof o!='object'||o.v!==1||typeof o.stand?.p
 export async function lesen(text){const t=String(text).trim();if(t[0]=='{')return pruefen(JSON.parse(t));
  if(!t.startsWith('SCP1:'))throw Error('Das ist weder eine Profildatei noch ein Profilcode.');
  if(typeof DecompressionStream=='undefined')throw Error('Dieses Gerät kann den Code nicht entpacken. Nimm die Datei.');
- const bin=Uint8Array.from(atob(t.slice(5).replace(/\s+/g,'')),c=>c.charCodeAt(0)),s=new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'));
- return pruefen(JSON.parse(await new Response(s).text()))}
+ return pruefen(JSON.parse(new TextDecoder().decode(await entpacken(Uint8Array.from(atob(t.slice(5).replace(/\s+/g,'')),c=>c.charCodeAt(0))))))}
+const entpacken=async b=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 // Ende der vom Profil abgedeckten Zeit in ms (Ende des Tages `stand.bis`); 0 ohne Profil. Der Browser wertet nur Partien danach aus.
 export const bisMs=(o=profil())=>{const t=Date.parse(o?.stand?.bis);return t?t+864e5:0};
 // Profil und Vermerk in der Liste „Übernahmen“ gemeinsam schreiben; weg: datei, code oder link
@@ -79,17 +79,41 @@ export function abschnitt(o=profil(),extra=[]){if(!o)return'';
  ${kl.length?`<h3 class="sec">Fehlerarten im Blitz</h3><div class="card" style="padding-top:8px;padding-bottom:8px">${kl.map(([k,n])=>`<div class="meter"><span>${KL[k]||k}</span><i style="--v:${n/sum*100}%"></i><span>${pc(n/sum*100)}</span></div>`).join('')}</div>`:''}
  ${aufgaben(o)}${denk(o,extra)}${muster(o)}${o.bericht?`<h3 class="sec">Dein Coachingbericht</h3><div class="card">${md(o.bericht)}</div>`:''}
  ${bilanz(o)?`<h3 class="sec">Eröffnungen mit schwacher Bilanz</h3><div class="card">${bilanz(o)}</div>`:''}`}
-// Knöpfe aus kopf() verdrahten. ctx: {save, neu, frage}. save(alt) nach dem Speichern: Fehlstellungen ins Fehlertraining (alt = bisheriges Profil),
-// Rückgabe Zahl neuer Fehlerkarten oder null, wenn das Fehlertraining noch nicht geladen ist (be-q1: nicht mehr nach S.mist); neu = Seite neu aufbauen und Meldung oben zeigen
+// Knöpfe aus kopf() verdrahten. ctx: {save, neu, frage}. save(alt) nach dem Speichern (darf async sein): Fehlstellungen ins Fehlertraining (alt = bisheriges Profil),
+// Rückgabe Zahl neuer Fehlerkarten oder null, wenn das Fehlertraining sich nicht laden ließ (be-q1: nicht mehr nach S.mist); neu = Seite neu aufbauen und Meldung oben zeigen
 // Sofort „Profil wird gelesen …“ und Knöpfe gesperrt; das Dateifeld wird vor dem Öffnen geleert, damit dieselbe Datei wieder wählbar ist.
 export function binden(root,{save,neu,frage=t=>globalThis.confirm?globalThis.confirm(t):true}){const q=s=>root.querySelector(s),m=t=>{const e=q('#pm');if(e){e.textContent='';setTimeout(()=>{e.textContent=t},60)}};if(!q('#pfile'))return;
  const sperr=b=>{for(const s of['#pfile','#pcode','#pdel']){const e=q(s);if(e)e.disabled=b}};
  const nimm=async(lies,code)=>{sperr(true);m('Profil wird gelesen …');q('#pcd')?.removeAttribute('aria-invalid');
   try{const o=await lesen(await lies());if(aelter(o)&&!frage('Dieses Profil ist älter als das vorhandene. Trotzdem übernehmen?')){sperr(false);m('Nicht übernommen. Das vorhandene Profil bleibt.');return}
-   const alt=profil();await speichern(o,code?'code':'datei');const n=save(alt);neu(`Profil übernommen. ${n==null?'Die Fehlstellungen kommen gleich ins Fehlertraining.':n?`${n.toLocaleString('de')} ${n==1?'neue Fehlstellung liegt':'neue Fehlstellungen liegen'} im Fehlertraining.`:'Keine neuen Fehlstellungen, alle lagen schon im Fehlertraining.'}`)}
+   const alt=profil();await speichern(o,code?'code':'datei');const n=await save(alt);neu(`Profil übernommen. ${n==null?'Die Fehlstellungen kommen gleich ins Fehlertraining.':n?`${n.toLocaleString('de')} ${n==1?'neue Fehlstellung liegt':'neue Fehlstellungen liegen'} im Fehlertraining.`:'Keine neuen Fehlstellungen, alle lagen schon im Fehlertraining.'}`)}
   catch(e){sperr(false);if(code)q('#pcd')?.setAttribute('aria-invalid','true');m(e instanceof SyntaxError?'Das lässt sich nicht lesen. Nimm die Profildatei oder den Code, den der PC erstellt hat.':e.message||'Das hat nicht geklappt.')}};
  q('#pfile').addEventListener('click',()=>{const i=q('#pdat');i.value='';i.click()});
  q('#pdat').addEventListener('change',e=>{const f=e.target.files?.[0];if(f)nimm(()=>f.text())});
  q('#pcode')?.addEventListener('click',()=>nimm(()=>q('#pcd').value,1));
  q('#pdel')?.addEventListener('click',async()=>{sperr(true);try{await loeschen();neu('Profil entfernt.')}catch(e){sperr(false);m(e.message)}})}
+// BE.28: Profil vom PC kommt verschlüsselt als profil.bin (tools/profil-bin.mjs); profil.ver nennt Stand und Prüfsumme des Klartexts.
+// Der Schlüssel kommt einmalig über den Link #profil=<22 Zeichen> und bleibt in localStorage. Ohne Link höchstens einmal je Stunde nachsehen.
+const KK='sc-profil-key',KV='sc-profil-ver',KZ='sc-profil-zeit',STUNDE=36e5;
+const lg=k=>{try{return localStorage.getItem(k)}catch{return null}},ls=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+const sha=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
+let LK=null;
+// Sofort beim Start, vor allem anderen: Schlüssel aus der Adresse nehmen und die Adresse bereinigen. Rückgabe: Schlüssel oder null
+export function linkLesen(h=globalThis.location?.hash||''){const m=/^#profil=([\w-]{22})$/.exec(h);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch{}return LK=m[1]}
+// Erst nach laden() aufrufen, sonst hielte aelter() ein älteres profil.bin für neu. Rückgabe: null (nichts Neues, Fehler still),
+// {fehler} nur direkt nach dem Link, {alt,o,satz} nach der Übernahme (alt = bisheriges Profil, für das Fehlertraining).
+// Ein falscher Schlüssel wird nicht gespeichert; ist nur das Netz weg, bleibt der Schlüssel aus dem Link für den nächsten Versuch.
+export async function abholen({link=LK,holen=globalThis.fetch,jetzt=Date.now()}={}){LK=null;const k=link||lg(KK);if(!k)return null;
+ if(!link&&jetzt-(+lg(KZ)||0)<STUNDE)return null;ls(KZ,String(jetzt));
+ const fehl=t=>link?{fehler:t||'Das Profil vom PC ließ sich nicht öffnen. Prüf den Link und deine Internetverbindung.'}:null,netz=()=>{if(link)ls(KK,link);return fehl()};
+ let v,b,o;try{const r=await holen('profil.ver',{cache:'no-store'});if(!r.ok)throw 0;v=(await r.text()).trim()}catch{return netz()}
+ if(!link&&v==lg(KV))return null;
+ try{const r=await holen('profil.bin',{cache:'no-store'});if(!r.ok)throw 0;b=new Uint8Array(await r.arrayBuffer())}catch{return netz()}
+ try{const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']),d=await entpacken(new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12))));
+  ls(KK,k);if(v.split(' ')[1]!=await sha(d)){ls(KZ,'0');return fehl('Die Auswertung vom PC ist noch nicht ganz hochgeladen. Sie kommt beim nächsten Öffnen der App.')}
+  o=pruefen(JSON.parse(new TextDecoder().decode(d)))}catch{return fehl()}
+ if(v==lg(KV)||aelter(o)){ls(KV,v);return null}
+ const alt=profil();try{await speichern(o,'link')}catch(e){return fehl(e.message)}
+ ls(KV,v);return{alt,o,satz:`Neue Auswertung vom PC übernommen (Stand ${tag(o.erstellt||o.stand.bis)}).`}}
 export{key as fenKey,THEME};

@@ -11,6 +11,8 @@ self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(async k=>{con
  // Fassungen bis sc-11 laden sich nicht selbst neu und halten sonst den Partiespeicher fest
  if(alt)for(const c of await self.clients.matchAll({type:'window'}))c.navigate(self.registration.scope).catch(()=>{})})));
 self.addEventListener('fetch',e=>{if(e.request.method!='GET'||!e.request.url.startsWith(self.location.origin))return;
+ // Profil vom PC (BE.28): profil.ver und profil.bin nie zwischenspeichern, immer frisch aus dem Netz (die Seite fragt ohne Zwischenspeicher)
+ if(/\/profil\.(bin|ver)$/.test(new URL(e.request.url).pathname))return;
  // Große Engine (engine/voll/): engine.js lädt sie nach Wahl in den Cache sc-engine; von dort, sonst direkt aus dem Netz, nie in den App-Cache.
  if(/\/engine\/voll\/.*(\.js|\.wasm\.\d+)$/.test(e.request.url))return e.respondWith(caches.open(EN).then(c=>c.match(e.request)).then(h=>h||fetch(e.request)));
  // Sprachpakete tragen ihren Inhalt im Namen: einmal geladen, bleiben sie gültig.
