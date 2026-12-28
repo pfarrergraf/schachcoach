@@ -4,8 +4,8 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wl`
 
 ## Fortschritt
 
-WL.1 bis WL.8 fertig (8 von 8). Gate grün: `node --test tests/*.test.mjs` 611 von 611, `node tools/check.mjs` in Ordnung
-(3 Hinweise, schon auf `main`). Bereit: f3423a2 (WL.8).
+WL.1 bis WL.8 fertig (8 von 8). Gate grün: `node --test tests/*.test.mjs` 612 von 612, `node tools/check.mjs` in Ordnung
+(3 Hinweise, schon auf `main`). Bereit: de0dcbb (WL.8).
 
 ## WL.1: `widerlegung.js`
 
@@ -207,7 +207,9 @@ WL.1 bis WL.8 fertig (8 von 8). Gate grün: `node --test tests/*.test.mjs` 611 v
   Musst du ihn wegziehen, oder hast du eine eigene Drohung?“
 - `entscheidungen(F, rechne)`: an den Pointen (höchstens `ENTSCHEIDUNG_MAX` = 2), mit `vorher`, `erwartet`, `auch` (gleich gut),
   `nicht`, Grund, Widerlegung, `w`. Planstellung: nach Nxd8 Rxd8 statt Nxf1, nach Rc1 f5 statt Rd1+. `entscheide(E, zug)`
-  rechnet nichts (richtig, gleich, verlockend, geht, fehler).
+  rechnet nichts (richtig, verlockend, gleich nur aus `auch`, sonst geht oder fehler; nahe Matt heißt kein anderer Zug „genau“).
+  Der verlockende Zug bekommt das Urteil in drei Stufen: Nxf1 in der Planstellung „geht“ (rund 9 Punkte, wl-q3), bleibt aber
+  an der Pointe verlockend.
 - `wiedererkennung(I, {pointe, faustregel})`: genau ein Merksatz aus `MERK` (feste Sätze `merk…`), Verweis als Kennung auf
   Blickschule, Lichess-Thema oder Faustregel (kein Import von `faustregeln.js`, das importiert schon `widerlegung.js`).
 - 40 Stellungen aus WL.2: kein Impuls und kein Merksatz verrät die Lösung; Verteilungen in `docs/widerlegung.md`.
@@ -215,7 +217,7 @@ WL.1 bis WL.8 fertig (8 von 8). Gate grün: `node --test tests/*.test.mjs` 611 v
 
 ## Nächster Schritt
 
-Spur fertig (done): WL.1–WL.8 abgehakt; WL.8 bereit als f3423a2. Einbau ist BE.12, BE.19 und BE.20 (Integrator bzw. Spur be,
+WL.8 bereit als de0dcbb; nach dem Merge Spur fertig (done). Einbau ist BE.12, BE.19 und BE.20 (Integrator bzw. Spur be,
 Aufrufe in `docs/widerlegung.md`, „Aufruf für den Einbau (BE.19)“ und „(BE.20)“).
 
 ## Für den Einbau (BE.9, BE.10, BE.11, BE.12)

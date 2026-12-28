@@ -1,7 +1,7 @@
 {
   "lane": "wl",
-  "ready": "f3423a2",
-  "done": true,
+  "ready": "de0dcbb",
+  "done": false,
   "waits_on": [],
   "wiring": [
     "app.js (BE.12, etwa 5 bis 8 Zeilen): richtigZeig auf Wl.begruendungKurz umstellen (Absatz sofort), bei „Mehr“ erst Wl.begruendungMehr(R, rechne) mit sichtbarem „Ich rechne …“; Urteil (BE.11) ebenso mit Wl.urteilKurz/Wl.urteilMehr, Unterschied aus R.unterschied.satz statt aus R.text. Aufrufe in docs/widerlegung.md, „Aufruf für den Einbau (BE.10, seit WL.6 für BE.12)“ und „(BE.11, …)“. Bis dahin liefert Wl.urteil (alles auf einmal) den Unterschied weiter in R.text hinter „Besser ist …“.",
@@ -9,7 +9,7 @@
     "app.js (BE.20, Spur be): Denkimpuls als erste Stufe des Tipps (Wl.denkimpuls(fen, rechne), Anzeige I.satz; Blickschule Stufe 1 von selbst); Folgeentscheidungen mit Wl.entscheidungen(F, rechne): Brett spielt e.vorher, zeigt e.frage, wartet; Antwort mit Wl.entscheide(e, zug), je als eigene Antwort im Protokoll; am Ende Wl.wiedererkennung(I, {pointe}) mit M.satz und Knopf nach M.verweis. Aufruf in docs/widerlegung.md, „Aufruf für den Einbau (BE.20)“. Neue FEST-Sätze (impuls…, entFrage, merk…) brauchen saetze.js und Vertonung."
   ],
   "questions": [],
-  "next": "Nichts offen: WL.1–WL.8 abgehakt; WL.8 bereit als f3423a2 (Gate grün). Einbau BE.12/BE.19/BE.20 macht der Integrator bzw. Spur be (wiring).",
+  "next": "WL.8 bereit als de0dcbb (Gate grün, 612 Tests). Nach dem Merge nach main: done=true setzen (WL.1–WL.8 abgehakt). Einbau BE.12/BE.19/BE.20 macht der Integrator bzw. Spur be (wiring).",
   "round": {
     "turns": 30,
     "minutes": 25,
