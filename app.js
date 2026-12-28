@@ -1,7 +1,7 @@
 import * as Pr from './profil.js';import * as Ln from './lernen.js';import * as Kt from './kette.js';import * as Bm from './baum.js';import * as Fo from './folgen.js';import * as Kp from './kapitel.js';
 import * as Li from './lichess.js';import * as Pa from './partien.js';import * as Pl from './plan.js';import {verdichte,quote,regel,deName,denkName,kompetenzStand,kompetenzHtml,kurPlan,kurVerlauf,kurVerlaufHtml,mitProfil} from './meine.js';import {kompetenzenFehler,ladeModell as kmLade} from './kompetenz.js';import {REGELN} from './transfer.js';import {ART} from './muster.js';import {MATTS,zufall,reicht} from './matt.js';
 import {Chess} from './chess.js';import {Board,tick,opt as BO} from './board.js';import {analyse as rechne,warm} from './engine.js';
-import * as V from './voice.js';import {repertoire,endgame,pieces,planKeys,endKeys,critical,tipKey,summary} from './coach.js';import {satz} from './saetze.js';import {ENDSPIELE} from './endspiele.js';
+import * as V from './voice.js';import {repertoire,endgame,pieces,planKeys,endKeys,critical,tipKey,summary} from './coach.js';import {satz,URSACHE_FRAGE} from './saetze.js';import {SELBST,selbst as selbstAuskunft} from './diagnose.js';import {ENDSPIELE} from './endspiele.js';
 import {LESSONS,PATH,REP} from './lessons.js';import * as Vr from './varianten.js';import {de,gain,principle,line as pvLine,mv,THEME,NAME} from './explain.js';
 const $=s=>document.querySelector(s),key=f=>f.split(' ').slice(0,4).join(' '),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>ymd(new Date()),rnd=a=>a[Math.random()*a.length|0];
@@ -136,7 +136,13 @@ async function mistake(x){const c=new Chess(x.fen),side=c.turn(),d=Pr.karte(x.fe
 const faelligeFehler=()=>{const h=Ln.tag();return Object.entries(LZ.karten).filter(([,c])=>c.typ=='fehler'&&!c.fertig&&c.f<=h).map(([id,c])=>({id,typ:'fehler',fen:c.fen,san:c.san,seite:c.fen.split(' ')[1],best:c.best,motiv:c.motiv,art:c.art}))};
 function addMistake(fen,san,art){if(LZ){const k=Ln.fehlerHinzu(LZ,fen,san,{art});save();return k}}
 // Fehlerkarte außerhalb einer Einheit üben und verbuchen
-async function uebe(x){const r=await mistake(x);alive();Ln.antwort(LZ,x,r);save();return r}
+async function uebe(x){const r=await mistake(x);alive();Ln.antwort(LZ,x,r);save();await ursacheFragen(x);return r}
+// Frage zur Ursache (TE.4): nur bei Fehlern aus eigenen Partien im Browser, einmal je Fehler, solange keine Selbstauskunft gespeichert ist.
+// „Weiß nicht“ speichert nichts; in dieser Sitzung wird trotzdem nicht noch einmal gefragt.
+const GEFRAGT=new Set;
+async function ursacheFragen(x){const e=X.F.find(y=>y.fen==x.fen&&y.art!='gut');if(!e||e.us||GEFRAGT.has(e.fen)||!('indexedDB'in window))return;GEFRAGT.add(e.fen);
+ ask(URSACHE_FRAGE);const id=await choose(SELBST.map(s=>[s.text,s.id]));alive();ask('');if(id==null)return;
+ const n=await Pa.aendereFehler(e.fen,y=>selbstAuskunft(y,id)).catch(()=>null);if(n){e.us=n.us;KPD.t=0}}
 // ---------- Partie mit Begleitcoach. S.help: 0 begleiten, 1 anstoßen, 2 still
 const HILFE=['Begleiten','Anstoßen','Still'];
 const rep=()=>repertoire(LESSONS,L=>(inRep(L.group)?2:0)+(gel(L)?1:0));
@@ -364,7 +370,7 @@ function planSchritte(mins){if(!PL||!PS())return[];const eigen=X.F.length>=10||f
  return aktiv().map(i=>PL.s[i]).filter(s=>TUN[s.x[0]]&&s.x[0]!='coach'&&(s.x[0]!='verwerten'||V)&&(eigen||!['fehler','antwort'].includes(s.x[0]))).slice(0,mins<10?1:mins<20?2:3).map(s=>({id:'p|'+s.t,t:PN[s.x[0]]||s.t,x:s.x,sek:SEK[s.x[0]]||120}))}
 // Kurschritte (TE.5): x = ['kur', Kompetenz, Form], Formen wie transfer.js FORMEN; die Fehler der Kompetenz nach kompetenzenFehler.
 async function tue([a,k,f]){const kp=a=='kur'?x=>kompetenzenFehler(x).includes(k):null;if(a=='kur'&&f=='C')return judge();
- if(a=='regel'){say((Object.values(REGELN).find(r=>r.id==k)||REGELN._).text,'',null);await choose([['Weiter',1,1]]);return alive()}
+ if(a=='regel'){say((Object.values(REGELN).find(r=>r.id==k)||REGELN._).text);await choose([['Weiter',1,1]]);return alive()}
  if(a=='kur'&&f=='E'){const l=X.F.filter(kp),z=S.ez??=[],x=l.find(x=>!z.includes(x.fen))||rnd(l);if(!x)return leer();S.ez=[...z.filter(q=>q!=x.fen),x.fen].slice(-400);return game({side:x.fen.split(' ')[1],fen:x.fen})}
  if(a=='fehler'||a=='kur'&&f=='A'){const[x]=vorrat(kp||k,1);return x?uebe(x):leer()}if(a=='antwort'||a=='kur'&&f=='B'){const l=X.F.filter(kp||(x=>['drohung','einsteller','aufgemacht','matt'].includes(x.art))),z=S.az??=[],x=l.find(x=>!z.includes(x.fen))||rnd(l)||(kp?null:faelligeFehler()[0]);if(!x)return leer();S.az=[...z.filter(f=>f!=x.fen),x.fen].slice(-400);return punish(x)}
  if(a=='stellungen'){const l=(PL?.st?.[k]||[]).map(x=>fkarte(Ln.fehlerHinzu(LZ,x.fen,x.san))),[x]=l.sort((p,q)=>(LZ.karten[p.id].run||0)-(LZ.karten[q.id].run||0)||LZ.karten[p.id].f-LZ.karten[q.id].f);save();return x?uebe(x):leer()}

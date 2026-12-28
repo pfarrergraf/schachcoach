@@ -89,4 +89,6 @@ export const alle=async(E)=>{const fa=artenJePartie(E??await alleFehler());let l
 // Alle Fehlerstellungen ohne Obergrenze (fehler() hört bei 3000 auf); für das Kompetenzprofil müssen Partien und Fehler dieselbe Spanne decken
 export const alleFehler=async()=>rq((await db()).transaction('e').objectStore('e').getAll());
 export const zaehlDaten=async()=>{const fehler=await alleFehler();return{partien:await alle(fehler),fehler}};
+// Einen gespeicherten Fehlereintrag ändern (TE.4, Selbstauskunft `us`): f bekommt den Eintrag und liefert den neuen. Fehlt er, bleibt alles, wie es ist (null).
+export async function aendereFehler(fen,f){const t=(await db()).transaction('e','readwrite'),E=t.objectStore('e'),q=E.get(fen);let y=null;q.onsuccess=()=>{if(q.result){y=f(q.result);E.put(y)}};await fin(t);return y}
 export const langsame=n=>read('g','at',[n,15e3],g=>schnell(g)||g.v!='standard'?null:g);
