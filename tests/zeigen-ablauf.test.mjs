@@ -1,0 +1,70 @@
+// ZG.2: Ablauf der Vorführung (zeigen.js) und Vorführung auf dem Brett (board.js, mit einem kleinen Ersatz-DOM).
+import test from 'node:test';import assert from 'node:assert/strict';
+import {Chess} from '../chess.js';import {schritte,ablauf,ZFARBE} from '../zeigen.js';
+
+const PF='r2q1rk1/1p3ppp/p1nbpn2/1B1p1b2/P2P4/2P2NB1/1P1N1PPP/R2QK2R w KQ - 0 11',START=new Chess().fen();
+const T='Der Springer c6 hält e5 und d4. Nimmt der Läufer ihn, wird e5 ein guter Platz für deinen Springer. Nach 10...a6 tauschst du erst auf d6 (11.Lxd6 Dxd6) und ziehst den Läufer nach e2 zurück.';
+
+test('Ablauf Pflichtfall: Marken je Satz, Variante, Zugfolge Zug um Zug',()=>{
+ const S=schritte(T,PF,{seite:'w'}),A=ablauf(S,{last:{from:'a7',to:'a6'}});
+ assert.deepEqual(A.map(b=>[b.satz,b.zug]),[[0,null],[1,null],[1,'Bxc6'],[2,null],[2,'Bxd6'],[2,'Qxd6'],[2,'Be2']]);
+ assert.deepEqual(A[0].figuren,['c6']);assert.deepEqual(A[0].pfeile,[['c6','e5',ZFARBE['hält']],['c6','d4',ZFARBE['hält']]]);
+ assert.ok(!A[0].felder.includes('c6'),'Figur nicht zugleich als Feld');assert.deepEqual(A[0].last,{from:'a7',to:'a6'});
+ // Variante: Kennzeichen an beiden Bildern; der nächste Satz beginnt wieder bei der echten Stellung
+ assert.ok(A[1].variante&&A[2].variante);assert.deepEqual(A[2].last,{from:'b5',to:'c6'});assert.equal(A[3].fen,PF);assert.equal(A[3].variante,false);
+ assert.deepEqual(A[3].letzt,['a6'],'der Zug, der schon steht, ist als letzter Zug markiert');
+ // Zug um Zug: jedes Bild ist die Stellung nach seinem Zug, sichtbarer letzter Zug, etwa 1,2 s
+ const z=S[2].zuege;for(let k=0;k<3;k++){const b=A[4+k];assert.equal(b.fen,z[k].fenNach);assert.deepEqual(b.last,{from:z[k].von,to:z[k].nach});assert.equal(b.ms,1200)}
+ assert.equal(A[1].fen,PF,'die Variante startet bei der Stellung zu Satzbeginn')});
+
+test('Ablauf: Marken erscheinen ab ihrem Zug und bleiben im Satz stehen',()=>{
+ const A=ablauf(schritte('Nach 1.e4 e5 2.Sf3 greift der Springer e5 an.',START));
+ assert.deepEqual(A.map(b=>b.zug),[null,'e4','e5','Nf3']);
+ assert.deepEqual(A.map(b=>b.felder.includes('e5')),[false,false,false,true]);
+ const S=schritte(T,PF,{seite:'w'}),B=ablauf(S);
+ for(let i=1;i<B.length;i++)if(B[i].satz==B[i-1].satz)for(const k of ['felder','figuren','letzt'])for(const x of B[i-1][k])assert.ok(B[i][k].includes(x),k+' '+x)});
+
+test('Ablauf: Zeit je Satz nach Länge, Züge mit fester Dauer; Text ohne Brettbezug ergibt nichts',()=>{
+ const S=schritte(T,PF,{seite:'w'}),A=ablauf(S),dauer=i=>A.filter(b=>b.satz==i).reduce((s,b)=>s+b.ms,0);
+ for(let i=0;i<3;i++)assert.ok(dauer(i)>=Math.max(1800,S[i].text.length*62)-1,'Satz '+i);
+ const L=ablauf(S,{msZeichen:124});assert.ok(L[0].ms>A[0].ms,'langsamere Stimme, längere Sätze');assert.equal(L[4].ms,1200);
+ assert.deepEqual(ablauf(schritte('Gut gemacht. Weiter so!',START)),[]);
+ assert.equal(ablauf(schritte('Gut gemacht. Der Springer c6 hält e5.',PF)).length,2,'auch der leere Satz bekommt seine Zeit')});
+
+// --- Brett mit Ersatz-DOM ---
+class N{constructor(t){this.tagName=t;this.children=[];this.style={};this.dataset={};this.attrs={};this.className='';this.parent=null;this.ls={}}
+ has(c){return this.className.split(/\s+/).includes(c)}
+ get classList(){const n=this,add=c=>{if(!n.has(c))n.className=(n.className+' '+c).trim()},rm=c=>{n.className=n.className.split(/\s+/).filter(x=>x&&x!=c).join(' ')};
+  return{add,remove:rm,toggle:(c,on)=>(on??!n.has(c))?add(c):rm(c),contains:c=>n.has(c)}}
+ setAttribute(k,v){this.attrs[k]=v}addEventListener(t,f){(this.ls[t]??=[]).push(f)}after(){}focus(){}matches(){return false}
+ append(...c){for(const x of c){x.parent=this;this.children.push(x)}}prepend(...c){for(const x of c){x.parent=this;this.children.unshift(x)}}
+ remove(){if(this.parent)this.parent.children=this.parent.children.filter(c=>c!==this);this.parent=null}
+ querySelectorAll(s){return this.children.filter(c=>s[0]=='.'?c.has(s.slice(1)):c.tagName==s)}querySelector(s){return this.querySelectorAll(s)[0]||null}}
+globalThis.document={createElement:t=>new N(t),createElementNS:(n,t)=>new N(t)};globalThis.requestAnimationFrame=()=>0;
+const {Board}=await import('../board.js');
+const brett=()=>new Board(new N('div'));
+const figuren=B=>Object.keys(B.pcs).sort().join(),soll=f=>{const o=[];for(const r of new Chess(f).board())for(const p of r)if(p)o.push(p.square);return o.sort().join()};
+const marken=(B,c)=>B.el.querySelectorAll('.mk').filter(m=>m.has(c)).length;
+
+test('Brett ohne Vorführung: Stellung, Pfeile, Zeichen wie bisher',()=>{
+ const B=brett();B.set(START);assert.equal(figuren(B),soll(START));B.arrows([['e2','e4']]);assert.equal(B.el.querySelector('svg').children.length,1);
+ B.badge('e4','!','good');assert.equal(B.el.querySelector('.bdg').dataset.t,'!');B.set(PF);assert.equal(B.el.querySelector('svg'),null);assert.equal(B.el.querySelector('.bdg'),null);assert.equal(figuren(B),soll(PF))});
+
+test('Vorführung: zeigt fremde Bilder, der echte Stand bleibt; Aufrufe von außen gelten danach',()=>{
+ const B=brett(),m=new Chess(START).move('e4');B.set(m.after,{last:m});B.can='b';B.arrows([['d7','d5']]);B.badge('e4','!','good');B.hint('g8');
+ const A=ablauf(schritte(T,PF,{seite:'w'}));B.zeig(A[0]);
+ assert.equal(B.can,null,'Eingaben gesperrt');assert.equal(B.game.fen(),m.after,'Stand der Übung unverändert');assert.ok(B.el.has('vf'));
+ assert.equal(figuren(B),soll(PF));assert.equal(B.el.querySelector('svg').children.length,2);assert.equal(B.el.querySelector('.bdg'),null);
+ assert.equal(marken(B,'zp'),1);assert.equal(marken(B,'zf'),2);assert.equal(marken(B,'hint'),0);
+ B.zeig(A[2]);assert.ok(B.el.has('zv'),'Kennzeichen Variante');B.zeig(A[3]);assert.ok(!B.el.has('zv'));assert.equal(marken(B,'last'),1);B.zeig(A[4]);assert.equal(marken(B,'last'),3);
+ // Die Übung zieht während der Vorführung weiter: nur der echte Stand ändert sich
+ const r=new Chess(m.after).move('c5');B.set(r.after,{last:r});B.arrows([['g1','f3']]);B.badge('c5','?!','trap');
+ assert.equal(B.game.fen(),r.after);assert.equal(figuren(B),soll(A[4].fen));assert.equal(B.el.querySelector('.bdg'),null);
+ B.zeig(null);assert.equal(B.can,'b');assert.ok(!B.el.has('vf'));assert.equal(figuren(B),soll(r.after));
+ assert.equal(B.el.querySelector('svg').children.length,1);assert.equal(B.el.querySelector('.bdg').dataset.t,'?!');assert.equal(marken(B,'zf')+marken(B,'zp'),0);assert.equal(marken(B,'last'),2)});
+
+test('Vorführung: Antippen oder eine Taste beendet sie, ohne zu ziehen oder auszuwählen',()=>{
+ const B=brett();B.set(START);B.can='w';let n=0;B.onstop=()=>{n++;B.zeig(null)};const A=ablauf(schritte(T,PF,{seite:'w'}));
+ B.zeig(A[0]);B.down({preventDefault(){}});assert.equal(n,1);assert.equal(B.sel,null);assert.equal(B.vf,null);
+ B.zeig(A[0]);B.key({key:'Enter',preventDefault(){}});assert.equal(n,2);assert.equal(B.vf,null);
+ B.onstop=null;B.zeig(A[0]);B.down({preventDefault(){}});assert.equal(B.vf,null,'ohne onstop endet sie selbst');assert.equal(B.can,'w')});

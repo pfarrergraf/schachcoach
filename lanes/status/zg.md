@@ -19,6 +19,23 @@
     Text die richtige Stellung nehmen (`warum`, `nicht`: vor dem Zug; `plan`: nach Zug und Antwort) und prüfen, dass der
     erste gespielte Zug eines `warum`-Textes der Zug des Schlüssels ist (Teil nach dem letzten `|`).
 
+- **ZG.2 erledigt**: Vorführung auf dem Brett, Tests in `tests/zeigen-ablauf.test.mjs` (Ablauf und Brett mit Ersatz-DOM).
+  - `zeigen.js`: `ablauf(schritte, {last, msZeichen=62, msZug=1200, min=1800})` → Bilder
+    `{satz, fen, last, zug, felder, figuren, letzt, pfeile:[[von,nach,farbe]], variante, ms}`: je Satz ein Bild der Stellung
+    zu Satzbeginn mit den Marken `z=0`, dann je Zug ein Bild nach dem Zug (letzter Zug sichtbar, 1,2 s); Marken ab ihrem Zug.
+    Satzdauer = max(min, Zeichen × msZeichen). Zeigt der Text nichts, ist der Ablauf leer (dann keine Vorführung, Brett
+    bleibt frei). Farben der Pfeile: `ZFARBE` (hält blau, deckt grün, greift rot, fesselt violett, zielt gelb).
+  - `board.js` (ergänzt): `zeig(bild)` / `zeig(null)`. Der echte Stand (`game`, `last`, Pfeile, Zeichen, Hinweise) bleibt
+    immer aktuell; während der Vorführung ändern `set`/`arrows`/`badge`/`hint`/`flag` nur ihn und werden am Ende gezeigt.
+    `can` liest während der Vorführung `null` (gesperrt, `input()` darf es trotzdem setzen). Antippen oder eine Taste ruft
+    `onstop` (sonst `zeig(null)`), ohne auszuwählen. Klassen am Brett: `vf` (Rahmen), `zv` (Kennzeichen „Variante“).
+  - `app.js`: `vorfuehren(t, {p, fen, ton})` spielt den Ablauf; `p` = Blase aus `say()`, deren Text in Satz-Spans geteilt
+    wird (`.zs`, laufender Satz `.an`, Variante `.zv` kursiv). Beendet durch Antippen, jeden Knopf (`hush()` in `acts`),
+    `start()`/`tab()` und den nächsten Aufruf. Mit Ton Takt nach geschätzter Sprechdauer (62 ms/Zeichen ÷ Tempo) und am
+    Ende Warten auf `V.quiet()`. Noch **nicht** an `say()` angeschlossen – das ist ZG.3.
+  - `prefers-reduced-motion`: die vorhandene Regel in `style.css` schaltet alle Übergänge ab, die Züge springen.
+  - `sw.js`: `zeigen.js` in der Liste, `C`/`FASSUNG` = `sc-51`.
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Züge eines Satzes ohne Variante gelten für die folgenden Sätze desselben Absatzes; Züge einer Variante nur im eigenen
@@ -37,10 +54,16 @@
 
 ## Nächster Schritt
 
-ZG.2: Vorführung auf dem Brett. `board.js` nur ergänzen (Markierungen für Felder/Figuren, Pfeile mit `art`, Kennzeichen
-„Variante“; vorhandenes Verhalten bleibt), Ablauf in `app.js`: je Satz aus `schritte()` Markierungen und Pfeile, `zuege`
-Zug um Zug (`fenVor` → `fenNach`, letzter Zug sichtbar, etwa 1,2 s ohne Ton), danach echte Stellung; Brett während der
-Vorführung gesperrt, „Weiter“ oder Antippen des Bretts beendet sie; Stand der Übung unverändert; prefers-reduced-motion
-springt. Vorher `board.js` und `say()` in `app.js` lesen; die Stellen der Spuren be und ru nicht umbauen. `zeigen.js` dann
-in die Dateiliste von `sw.js` (Cache-Version `C` erhöhen). Für ein Satzende-Signal aus `voice.js` unter `wiring` melden,
-bis dahin geschätzte Dauer je Satz.
+ZG.3: `vorfuehren` an einer Stelle einbauen: in `say()` (nicht `task`) nach dem Anhängen der Blase
+`vorfuehren(t,{p,ton:!!v&&S.voice&&…})`, Stellung vom Aufrufer (neuer optionaler Parameter, sonst Brett). Prüfen, dass
+`pause()` die Vorführung abwartet (sonst führt das Brett noch vor, während die Übung schon weiterzieht; deren `B.set` wird erst danach sichtbar):
+`pause()` auf `V.quiet()` **und** Ende der Vorführung warten lassen, `still()` nicht. Mehrere `say()` hintereinander:
+nur der letzte Text mit Brettbezug wird vorgeführt oder sie reihen sich (entscheiden, Annahme notieren). Sätze, Feldnamen
+und Züge antippbar (Spans aus `zeigText` erweitern), Knopf „Zeig es mir“, Einstellung „Erklärungen vorführen“ (von selbst |
+nur auf Tippen; Stelle der Spur be in den Einstellungen nicht umbauen). Tests je Übungsform mit echtem Text aus den Daten.
+Danach `ready` setzen.
+
+Regeln für ZG.3 (sonst bricht die Abnahme): Tipps verraten nichts (bei ausstehender Eingabe keine Züge der Seite am Zug aus
+der aktuellen Stellung, Marken und Pfeile ja); keine automatische Vorführung, solange eine Uhr oder Zeitmessung läuft;
+kommt die Stellung vom Aufrufer, gehören `B.last` und `letzter` nicht dazu. Erster Schritt: `board.js` einmal im echten
+Browser (Port 8978) prüfen, bevor `say()` angeschlossen wird – bisher nur mit Ersatz-DOM getestet.

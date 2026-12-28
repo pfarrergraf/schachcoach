@@ -199,3 +199,9 @@ dialog.sh .sheet{max-height:88dvh;overflow:auto;overscroll-behavior:contain;padd
 .kz svg{display:block;width:100%;height:8px}.kz .sp{fill:var(--fill)}.kz .br{fill:var(--tint);opacity:.35}.kz .kw{fill:var(--tint)}
 .kv{display:block;width:100%;height:auto;margin:6px 0 4px}.kv .ax{stroke:var(--sep);stroke-width:1}.kv .ba{stroke:var(--sec);stroke-width:1;stroke-dasharray:4 3}.kv .bt{fill:var(--sec);font-size:10px}.kv .li{fill:none;stroke:var(--tint);stroke-width:1.5}.kv .pv{fill:var(--tint)}.kv .pd{fill:var(--card);stroke:var(--tint);stroke-width:1.5}
 .kp>small.soft{display:block;font-size:13px}.kvw{padding:0;border-top:.5px solid var(--sep);margin-top:6px}.kvw summary{min-height:44px;font-size:15px}.kvw table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}.kvw th,.kvw td{text-align:left;font-weight:400;padding:5px 8px 5px 0}.kvw thead th{color:var(--sec)}.kvw tbody tr{border-top:.5px solid var(--sep)}.kvw td{color:var(--sec)}
+/* ZG.2 Vorführung: Felder und Figuren markiert, Rahmen am Brett, Kennzeichen „Variante“, laufender Satz im Text */
+.mk.zf{background:#1f6fd638;box-shadow:inset 0 0 0 2px #1f6fd6a0}.mk.zp{box-shadow:inset 0 0 0 4px #1f6fd6e6;border-radius:50%}
+#board.vf{outline:3px solid #1f6fd6;outline-offset:-3px}
+#board.zv::after{content:"Variante";position:absolute;left:2%;top:2%;z-index:7;padding:2px 8px;border-radius:99px;background:#8a3ffc;color:#fff;font:700 12px/1.4 system-ui,sans-serif;pointer-events:none}
+#talk .zs.an{background:#1f6fd626;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#talk .zs.zv{font-style:italic}

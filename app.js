@@ -3,6 +3,7 @@ import * as Li from './lichess.js';import * as Pa from './partien.js';import * a
 import {Chess} from './chess.js';import {Board,tick,opt as BO} from './board.js';import {analyse as rechne,warm} from './engine.js';
 import * as V from './voice.js';import {repertoire,endgame,pieces,planKeys,endKeys,critical,tipKey,summary} from './coach.js';import {satz,URSACHE_FRAGE,BE,KARTE} from './saetze.js';import {SELBST,selbst as selbstAuskunft,auskunftGilt} from './diagnose.js';import {ENDSPIELE} from './endspiele.js';
 import {LESSONS,PATH,REP} from './lessons.js';import * as Vr from './varianten.js';import {de,principle,line as pvLine,mv,THEME,NAME} from './explain.js';
+import * as Zg from './zeigen.js';
 const $=s=>document.querySelector(s),key=f=>f.split(' ').slice(0,4).join(' '),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>ymd(new Date()),rnd=a=>a[Math.random()*a.length|0];
 const DAY=864e5,datum=()=>{const d=new Date();return`${['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()]}, ${d.getDate()}. ${['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][d.getMonth()]}`.toUpperCase()};let K=null,LZ=null,PC=null,LP=null,IDX=null;
@@ -38,7 +39,7 @@ const pcKarten=async alt=>{await lernen().catch(()=>{});const n=LZ?profilKarten(
 function profilKarten(alt){const m=S.mist.length;S.mist=S.mist.filter(x=>!x.pf);const n=Ln.profilAbgleich(LZ,Pr.profil(),alt,{eigen:new Set(S.mist.map(x=>key(x.fen)))});if(n||m!=S.mist.length)save();return n}
 // ---------- Bühne
 const B=new Board($('#board')),fin=on=>$('#stage').classList.toggle('fin',on);
-function start(title,fn){const id=++run;halt=null;UEBEN=null;Vr.aus();if(!since)since=Date.now();fin(false);V.hush();B.can=null;wert(null);ask('');line('');try{if(!history.state?.st)history.pushState({st:1},'')}catch{}alive=()=>{if(id!==run)throw new Stop};$('#page').hidden=true;$('#stage').hidden=false;$('#back').hidden=false;$('#nav').hidden=true;$('#title').textContent=title;$('#talk').replaceChildren();acts([]);bar(null);warm();$('#title').focus({preventScroll:true});
+function start(title,fn){const id=++run;halt=null;UEBEN=null;Vr.aus();if(!since)since=Date.now();fin(false);V.hush();vfAus();B.can=null;wert(null);ask('');line('');try{if(!history.state?.st)history.pushState({st:1},'')}catch{}alive=()=>{if(id!==run)throw new Stop};$('#page').hidden=true;$('#stage').hidden=false;$('#back').hidden=false;$('#nav').hidden=true;$('#title').textContent=title;$('#talk').replaceChildren();acts([]);bar(null);warm();$('#title').focus({preventScroll:true});
  return (async()=>{try{await fn();}catch(e){if(!(e instanceof Stop)){console.error(e);ask('');say(e.message||'Da ist etwas schiefgelaufen.','trap',null);acts([['Erneut versuchen',()=>start(title,fn),1],['Zurück',()=>tab(cur)]])}}})()}
 function bar(v){$('#bar').hidden=v==null;if(v!=null){$('#bar i').style.width=Math.round(v*100)+'%';$('#bar').setAttribute('aria-valuenow',Math.round(v*100))}}
 // Bewertungsleiste neben dem Brett. w: Bauern-Hundertstel aus Sicht von Weiß, Matt = ±(10000-10n), null: ausblenden
@@ -51,8 +52,22 @@ function say(t,c='',v=t){const tk=/\btask\b/.test(c);if(tk){const e=$('#task');e
  if(v&&(tk||(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)))V.talk(v);return p}
 // aktuelle Frage: bleibt angeheftet, bis sie beantwortet ist
 const ask=(t,c='',v=t)=>say(t,'task '+c,v);
+// ZG.2: Erklärung t Satz für Satz auf dem Brett vorführen (zeigen.js). p: Blase, deren laufender Satz hervorgehoben wird; fen: Stellung,
+// auf die sich der Text bezieht (Standard: das Brett); ton: der Text wird gesprochen (Takt nach geschätzter Sprechdauer, bis voice.js das Satzende meldet).
+// Stand und Wertung der Übung bleiben unberührt (board.js zeigt nur Bilder); Antippen des Bretts, ein Knopf, hush() oder der nächste Text beenden sie.
+let VF=null;const vfAus=()=>VF?.();
+async function vorfuehren(t,{p=null,fen=B.game.fen(),ton=false}={}){vfAus();const sch=Zg.schritte(t,fen,{seite:B.side,letzter:B.last?.san}),
+ P=Zg.ablauf(sch,{last:B.last&&{from:B.last.from,to:B.last.to},msZeichen:ton?62/(S.rate||1):62});if(!P.length)return;
+ let aus=false,weck=()=>{};const sp=p?zeigText(p,sch):[],ende=()=>{if(aus)return;aus=true;if(VF==ende)VF=null;B.onstop=null;B.zeig(null);sp.forEach(x=>x.classList.remove('an'));weck()};
+ VF=ende;B.onstop=ende;
+ for(const b of P){if(aus)return;B.zeig(b);sp.forEach((x,j)=>x.classList.toggle('an',j==b.satz));await new Promise(r=>{weck=r;setTimeout(r,b.ms)})}
+ if(ton&&!aus)await Promise.race([V.quiet(),new Promise(r=>weck=r)]);ende()}
+// Blase in Sätze teilen (der Text bleibt gleich), Varianten gekennzeichnet
+function zeigText(p,sch){const t=p.textContent,o=[];let a=0;p.replaceChildren();
+ for(const s of sch){if(s.von>a)p.append(t.slice(a,s.von));const e=document.createElement('span');e.className='zs'+(s.variante?' zv':'');e.textContent=t.slice(s.von,s.bis);p.append(e);o.push(e);a=s.bis}
+ if(a<t.length)p.append(t.slice(a));return o}
 function line(where,c){$('#line').hidden=!where;if(where){const h=c?c.history({verbose:true}):[],sw=h[0]?.color=='b'?1:0,n=h.length+sw,o=[];for(let i=Math.max(sw,n-6-(n%2));i<n;i++){const m=h[i-sw],z=m.before.split(' ')[5];o.push((m.color=='w'?z+'.':o.length?'':z+'…')+de(m.san))}$('#line').innerHTML=`<b>${esc(where)}</b> ${esc(o.join(' '))}`}}
-const hush=()=>V.hush();
+const hush=()=>{V.hush();vfAus()};
 function acts(l){$('#acts').classList.remove('gross');$('#acts').replaceChildren(...l.filter(Boolean).map(([t,fn,p])=>{const b=document.createElement('button');b.textContent=t;if(p)b.className='p';b.onclick=()=>{hush();Promise.resolve(fn(b)).catch(e=>{if(!(e instanceof Stop))say(e.message)})};return b}))}
 // ank (BE.8): null aus, 0 scharf (nächste Blase wird Anker), sonst die Ankerblase. Der Zug schärft, neue Frage und Pause lösen.
 let ank=null;
@@ -1042,7 +1057,7 @@ function tonSheet(){sheet('Ton',()=>{const rate=TEMPO.reduce((a,t)=>Math.abs(t[1
   on('[data-tick]',()=>{S.tick=!(S.tick??S.voice);save();vo();paint();if(S.tick)tick()});
   on('[data-probe]',()=>listen('Das ist meine Stimme. Sie liest dir Fragen und Erklärungen vor.'))})}
 // Fassung: dieselbe Kennung wie der Cache-Name C in sw.js (tools/check.mjs meldet, wenn sie abweichen)
-const FASSUNG='sc-50';
+const FASSUNG='sc-51';
 async function neueFassung(sw){try{const r=await sw.getRegistration();if(!r)return'Die App ist hier nicht installiert. Lade die Seite neu.';await r.update();return r.installing||r.waiting?'Neue Fassung wird geladen …':'Du hast die neueste Fassung.'}catch{return'Gerade keine Verbindung. Versuch es später noch einmal.'}}
 function setSheet(){let fm='',such=false;const swOk='serviceWorker'in navigator&&isSecureContext;sheet('Einstellungen',()=>{const g=groups(),names=o=>Object.keys(g).filter(x=>g[x][0].side==o);
   return`<h3 class="sec">Tagesziel</h3><div class="seg" role="group" aria-label="Tagesziel">${[5,15,30].map(x=>`<button data-m="${x}" aria-pressed="${S.mins==x}" class="${S.mins==x?'on':''}">${x} Min.</button>`).join('')}</div><p class="soft" style="margin:8px 16px 0;font-size:13px">So viele Minuten am Tag zählen für deine Serie. Die Einheit füllt genau diese Zeit.</p>
