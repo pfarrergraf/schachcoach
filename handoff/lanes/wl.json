@@ -1,14 +1,14 @@
 {
   "lane": "wl",
-  "ready": "08e2f68",
-  "done": false,
+  "ready": null,
+  "done": true,
   "waits_on": [],
   "wiring": [],
   "questions": [],
-  "next": "wl-q3 umgesetzt in 08e2f68 (K.GEHT_PUNKTE=10, K.GEHT_CP=80, GEHT_ANTEIL und urteil.anteil entfallen; Doku, Tests, Status angepasst). Nächste Runde: prüfen, ob 08e2f68 in main ist (git branch -r --contains 08e2f68 bzw. git merge-base --is-ancestor 08e2f68 main). Ja: ready:null, done:true setzen, Beiblatt committen. Nein: nichts tun.",
+  "next": "Nichts mehr zu tun: WL.1 bis WL.5 abgehakt, 08e2f68 ist in main. Einbau ist BE.9 bis BE.11 (Integrator).",
   "round": {
-    "turns": 14,
-    "minutes": 10,
+    "turns": 4,
+    "minutes": 2,
     "account": "c3"
   }
 }
