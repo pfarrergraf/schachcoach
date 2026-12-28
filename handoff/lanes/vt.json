@@ -1,0 +1,13 @@
+{
+  "lane": "vt",
+  "ready": null,
+  "ready_base": null,
+  "done": false,
+  "waits_on": [],
+  "wiring": [
+    "tools/stimme.mjs: nach VT.2 eine Zeile für die festen Sätze der Vertiefung: import {texte as vtTexte} from '../vertiefung.js' (in die Importzeile) und for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); (1 Zeile + Import)"
+  ],
+  "questions": [],
+  "next": "VT.2: tools/vertiefung.mjs -> vertiefung.json für den Piloten (Englund nach 1.d4 e5 2.dxe5, Quellen englund, englund-nebenwege, zeig-london-autopilot; London gegen ...c5 mit ...Db6 und gegen ...Ld6; Caro-Kann Vorstoß mit 3...Lf5). STOCKFISH=$HOME/.local/bin/stockfish, höchstens 16 Fäden, Tiefe >= 20. Antworten aus human.json (höchstens 5, ab 3 % oder beste Verteidigung), Gründe mit Vt.bausteine, Verwertung entlang der besten Verteidigung (<= 12 Halbzüge), Mattbilder (Matt in <= 5). Prüfen mit Vt.pruefe(E,key,{openings,human,traps,lektionen,folgen,person:[NAMEN,PERSON]}); Test tests/vertiefung-daten.test.mjs. Format und Annahmen: lanes/status/vt.md.",
+  "round": {"turns": 40, "minutes": 45, "account": "c3"}
+}
