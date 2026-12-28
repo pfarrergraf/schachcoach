@@ -191,6 +191,10 @@ WL.1 bis WL.6 fertig (6 von 6), wl-q3 umgesetzt. Gate grün: `node --test tests/
 
 Alle Punkte des Abschnitts WL sind fertig (WL.6 dazu). Nichts mehr zu tun; Einbau ist BE.12 (Integrator).
 
+28.12.: Volles Gate auf 76d4b3ccd0 war rot (BE.11 erwartet den Unterschied in `Wl.urteil(...).text`). Behoben in 9acda80:
+`urteil()` hängt `unterschied.satz` wieder an „Besser ist …“; `urteilKurz`/`urteilMehr` bleiben wie beschrieben (BE.12 nimmt
+den Unterschied aus `R.unterschied.satz`). Spur-Gate grün (571/571, check in Ordnung).
+
 ## Für den Einbau (BE.9, BE.10, BE.11, BE.12)
 
 - BE.12: `richtigZeig` in `app.js` auf `begruendungKurz` umstellen, Absatz sofort zeigen, bei „Mehr“ erst
