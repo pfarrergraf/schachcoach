@@ -23,6 +23,7 @@ export const K={
  SPIELBAR_CP:50,   // verliert ein anderer Zug weniger, heißt er „spielbar“
  BESTER_CP:30,     // „bester Zug“ nur, wenn der Lektionszug höchstens so weit hinter dem besten liegt
  MELDEN_CP:60,     // liegt der Lektionszug weiter zurück, meldet das Werkzeug ihn im Statusbericht
+ MATT_CP:9000,     // ab diesem Betrag ist ein Wert ein Matt (tools/engine.mjs: ±(10000-10n)); Abstände in Bauern ergeben dort keinen Sinn
  PLAN_EIGENE:2,    // `plan`: die nächsten zwei eigenen Züge der Lektion
  BAUSTEINE_MAX:3,  // höchstens so viele Bausteine im ersten Satz
  FOLGE_MIN:2,      // jede Folge in `nicht` hat mindestens so viele Halbzüge (Antwort und eigener Zug)
@@ -65,12 +66,15 @@ export const bester=w=>rang(w)[0]?.[0]??null;
 // Verlust eines Zugs gegenüber dem besten (cp, nie negativ); null ohne Wert für den Zug
 export function verlust(w,san){const r=rang(w),x=r.find(e=>e[0]==san);return x?Math.max(0,r[0][1]-x[1]):null}
 // Auswahl: der beste Zug von Stockfish, falls er nicht der Lektionszug ist, dann die Züge aus human.json ab ANTEIL_MIN nach
-// Anteil (bei Gleichstand nach SAN), ohne den Lektionszug, zusammen höchstens NICHT_MAX. Ergebnis [{m, a, quelle}].
+// Anteil (bei Gleichstand nach SAN), ohne den Lektionszug, zusammen höchstens NICHT_MAX; bleibt sie leer, der zweitbeste Zug von
+// Stockfish. Ergebnis [{m, a, quelle}], quelle 'engine', 'partien' oder 'zweiter'.
 export function andere(fen,soll,{human=null,wert=null}={}){const s=zug(fen,soll)?.san;if(!s)throw new Error('Lektionszug nicht spielbar: '+soll);
  const o=[],hat=m=>o.some(x=>x.m==m),P=partien(human,fen),anteil=m=>P.find(x=>x.m==m)?.a??0;
  const b=bester(wert);if(b&&b!=s&&zug(fen,b))o.push({m:b,a:anteil(b),quelle:'engine'});
  for(const x of [...P].filter(x=>x.a>=K.ANTEIL_MIN).sort((p,q)=>q.a-p.a||p.m.localeCompare(q.m))){
   if(o.length>=K.NICHT_MAX)break;const m=zug(fen,x.m)?.san;if(!m||m==s||hat(m))continue;o.push({m,a:x.a,quelle:'partien'})}
+ // „nicht“ ist nie leer (Eigentümer 28.12., wa-q2): ist die Auswahl leer, kommt der zweitbeste Zug von Stockfish dazu
+ if(!o.length){const z=rang(wert).find(e=>e[0]!=s&&zug(fen,e[0]));if(z)o.push({m:z[0],a:anteil(z[0]),quelle:'zweiter'})}
  return o}
 
 // ---------- 3. Bausteine: was der Zug auf dem Brett leistet. Reine Geometrie aus der Stellung vor dem Zug (fen) und dem Zug.
@@ -150,6 +154,12 @@ export const FEST={
  kostet:'{zug} kostet etwa {cp} Bauern.',
  plan:'Plan: {z}.',
  bester:'Das ist der beste Zug.',
+ mattAus:'{zug} lässt das Matt aus.',
+ mattSpaeter:'{zug} setzt erst in {n} matt.',
+ mattEbenso:'{zug} setzt ebenso schnell matt.',
+ mattStaerker:'{zug} ist stärker: Damit setzt du in {n} matt.',
+ mattAbwehr:'{zug} ist stärker und wehrt das Matt ab.',
+ mattZu:'{zug} lässt ein Matt zu.',
 };
 const fuell=(t,v)=>t.replace(/\{(\w+)\}/g,(_,k)=>v[k]??'{'+k+'}');
 export const bauern=cp=>(cp/100).toFixed(1).replace('.',',');
@@ -169,9 +179,20 @@ export function satz(fen,san,bs){const s=zug(fen,san)?.san;if(!s||!bs?.length)re
  return s+' '+liste([...new Set(bs.map(b=>teil(fen,san,b)))])+'.'}
 // m = anderer Zug, cp = sein Verlust, vSoll = Verlust des Lektionszugs. Liegt der Lektionszug mehr als BESTER_CP hinter m,
 // heißt m „objektiv stärker“ mit dem Vorsprung, sonst nach dem eigenen Verlust „spielbar“ oder „kostet“.
+// roh = [Wert nach dem Lektionszug, Wert nach m] aus dem Wert: ist einer davon ein Matt, gilt ein Matt-Satz statt Bauern.
 export const staerker=(cp,vSoll)=>vSoll!=null&&vSoll-cp>K.BESTER_CP;
-export const nichtSatz=(m,cp,vSoll=0)=>staerker(cp,vSoll)?fuell(FEST.staerker,{zug:m,cp:bauern(vSoll-cp)}):
- fuell(cp<K.SPIELBAR_CP?FEST.spielbar:FEST.kostet,{zug:m,cp:bauern(cp)});
+// Beide werden matt gesetzt: kein Matt-Satz (Bauern wie sonst; im eigenen Lektionszug kommt das nicht vor).
+const matt=cp=>Math.abs(cp)>=K.MATT_CP,zuege=cp=>Math.round((1e4-Math.abs(cp))/10),inZ=n=>n==1?'einem Zug':n+' Zügen';
+function mattSatz(m,[s,a]){const S=matt(s)&&s>0,A=matt(a)&&a>0;
+ if(S&&A)return zuege(a)>zuege(s)?fuell(FEST.mattSpaeter,{zug:m,n:inZ(zuege(a))}):zuege(a)==zuege(s)?fuell(FEST.mattEbenso,{zug:m}):
+  fuell(FEST.mattStaerker,{zug:m,n:inZ(zuege(a))});
+ if(S)return fuell(FEST.mattAus,{zug:m});if(A)return fuell(FEST.mattStaerker,{zug:m,n:inZ(zuege(a))});
+ const s_=matt(s)&&s<0,a_=matt(a)&&a<0;if(s_&&!a_)return fuell(FEST.mattAbwehr,{zug:m});if(a_&&!s_)return fuell(FEST.mattZu,{zug:m});
+ return null}
+export const nichtSatz=(m,cp,vSoll=0,roh=null)=>(roh&&mattSatz(m,roh))||(staerker(cp,vSoll)?fuell(FEST.staerker,{zug:m,cp:bauern(vSoll-cp)}):
+ fuell(cp<K.SPIELBAR_CP?FEST.spielbar:FEST.kostet,{zug:m,cp:bauern(cp)}));
+// Rohwerte für nichtSatz aus dem Wert der Stellung
+export const roh=(w,soll,m)=>[w?.z?.[soll]?.[0],w?.z?.[m]?.[0]];
 export const planSatz=z=>fuell(FEST.plan,{z:z.join(', dann ')});
 // Für die Anzeige: Notation deutsch
 export const zeige=t=>de(t);
@@ -181,6 +202,43 @@ export const eintrag=(daten,fen,san)=>daten?.e?.[karte(fen,san)]||null;
 // Folge ab einer Stellung spielbar? Liefert die SAN, wie chess.js sie schreibt, oder null
 export function spielbar(fen,f){const c=new Chess(fen),o=[];for(const s of f){try{o.push(c.move(s).san)}catch{return null}}return o}
 const BESTER=/\bbeste[rn]?\s+Zug/i;
+// ---------- Freie Sätze gegen das Brett (WA.3)
+// Figur mit Feld („Läufer f5“, „Springer d2“): die Figur steht vor oder nach dem Lektionszug auf dem Feld, gleich welcher Farbe;
+// beim Satz zu einem anderen Zug auch entlang dessen Folge, beim Plan-Satz auch entlang des Plans. „Dame auf f7“ ist ein Ziel, kein Standort, und wird nicht geprüft.
+const FIG={Bauer:'p',Springer:'n','Läufer':'b',Turm:'r',Dame:'q','König':'k'};
+const FIGFELD=/(?<!\p{L})(Bauer|Springer|Läufer|Turm|Dame|König)(?:s|n|es)? ([a-h][1-8])(?![\p{L}\d])/gu;
+export const figurFelder=t=>[...(t||'').matchAll(FIGFELD)].map(a=>({t:FIG[a[1]],f:a[2],text:a[0]}));
+// Züge im Satz: Figurenzüge, Schlagzüge, Rochaden und Bauernzüge mit „...“. Ein bloßes „d4“ ist auch ein Feld und zählt nicht.
+const ZUG=/(?<![\p{L}\d.…])(\.\.\.|…)?(O-O-O|O-O|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?|[a-h][1-8](?:=[QRBN])?)[+#]?(?![\p{L}\d-])/gu;
+export const satzZuege=t=>[...(t||'').matchAll(ZUG)].filter(a=>a[1]||!/^[a-h][1-8]/.test(a[2])).map(a=>a[2]);
+// Keine Person: keine Namen, keine dritte Person für den Gegner (Schwarz und Weiß heißen so). „er“ und „ihn“ für eine Figur sind
+// richtiges Deutsch; als Person zählen „sein König“, „seine Dame“ … (Figuren besitzen keine Figuren), „Er“ am Satzanfang und „er“
+// als zweites oder drittes Wort eines Satzes („Nimmt er auf g3, …“, „Also nimmt er.“), wie in den Texten `t` der Lektionen.
+export const NAMEN=/(?<!\p{L})(Evans|Caro|Philidor|Morphy|Steinitz|Nimzowitsch|Aljechin|Capablanca|Lasker|Petrosjan|Karpow|Kasparow|Kasparov|Carlsen|Fischer|Anand|Kramnik)(?!\p{L})/u;
+export const PERSON=/(?<!\p{L})[Ss]ein(e[mnrs]?)? (König|Dame|Damen|Turm|Türme|Läufer|Springer|Bauer|Bauern|Figur|Figuren|Stellung|Zug|Plan)(?!\p{L})|(?:^|[.!?:;] )(Er|Ihm|Ihn) |(?:^|[.!?:;] )(?:\p{L}+ )?\p{L}+ er(?!\p{L})/u;
+const ohne=s=>s.replace(/[+#]$/,'');
+// Stellungen entlang einer Zugfolge ab fen (fen selbst nicht)
+const linie=(fen,z)=>{const c=new Chess(fen),P=[];for(const m of z){try{c.move(m)}catch{break}P.push(c.fen())}return P};
+// Alle Züge, die in einer Stellung der Karte geometrisch möglich sind: vor und nach dem Lektionszug, nach jeder Antwort darauf
+// („nimmt Schwarz auf g3, öffnet hxg3 …“), entlang des Plans und jeder Folge in `nicht`, je für beide Seiten (Nullzug). Eine
+// spätere Absicht („Bb2“ am Rundenende) muss dort wenigstens ziehbar sein.
+function moeglich(e,fen,s){const nach=zug(fen,s).after,P=[fen,...linie(fen,[s,...(e.plan?.f||[])])];
+ for(const a of new Chess(nach).moves())P.push(...linie(nach,[a]));for(const n of e.nicht||[])P.push(...linie(fen,[n.m,...(n.f||[])]));
+ const o=new Set;for(const f of P)for(const g of[f,Bg.nullzug(f)])if(g)for(const m of new Chess(g).moves())o.add(ohne(m));return o}
+// Prüfung der freien Sätze eines Eintrags; ok/w = Urteile der Lektion zur Karte (lernen.js zugKarten). Liste der Fehler.
+export function pruefeText(e,{fen,soll,ok={},w={}}){const F=[],m0=zug(fen,soll);if(!m0)return['Lektionszug nicht spielbar'];
+ const B=[Bg.brett(fen),Bg.brett(m0.after)],steht=(b,x)=>b.some(X=>X[x.f]?.t==x.t),Z=moeglich(e,fen,m0.san),br=P=>P.map(f=>Bg.brett(f));
+ const saetze=[['warum',e.warum,B],['plan',e.plan?.s,[...B,...br(linie(m0.after,e.plan?.f||[]))]],
+  ...(e.nicht||[]).map(n=>[n.m,n.s,[...B,...br(linie(fen,[n.m,...(n.f||[])]))]])];
+ for(const [wo,t,b] of saetze){
+  for(const x of figurFelder(t))if(!steht(b,x))F.push(wo+': „'+x.text+'“ steht nicht auf dem Brett');
+  for(const z of satzZuege(t))if(!Z.has(ohne(z)))F.push(wo+': Zug '+z+' passt zu keiner Stellung der Karte');
+  if(NAMEN.test(t||''))F.push(wo+': Name im Satz');if(PERSON.test(t||''))F.push(wo+': dritte Person im Satz');
+  if(/\{\w+\}/.test(t||''))F.push(wo+': Platzhalter übrig')}
+ // Urteil der Lektion: was sie unter ok gelten lässt, „kostet“ nicht; was sie unter w als falsch führt, ist nicht „spielbar“
+ for(const n of e.nicht||[]){if(ok[n.m]!=null&&/ kostet /.test(n.s||''))F.push(n.m+': Lektion lässt den Zug gelten, Eintrag sagt „kostet“');
+  if(w[n.m]!=null&&/ ist spielbar/.test(n.s||''))F.push(n.m+': Lektion führt den Zug als falsch, Eintrag sagt „spielbar“')}
+ return F}
 // Prüfung eines Eintrags gegen Brett, Wert und Lektion: Liste der Fehler (leer = in Ordnung).
 // fen/soll = Karte, wert = Wert der Stellung, human = human.json, P = plan(...) der Karte
 export function pruefeEintrag(e,{fen,soll,wert,human=null,P=null}){const F=[],s=zug(fen,soll)?.san;if(!s)return['Lektionszug nicht spielbar'];
@@ -198,7 +256,7 @@ export function pruefeEintrag(e,{fen,soll,wert,human=null,P=null}){const F=[],s=
   if(v==null||n.cp!==v)F.push(n.m+': Verlust '+n.cp+' statt '+v);
   if(!m||!n.f||n.f.length<K.FOLGE_MIN||n.f.length>K.FOLGE_MAX||!spielbar(m.after,n.f))F.push(n.m+': Folge nicht spielbar');
   const w=wert?.z?.[n.m];if(!w||JSON.stringify(w.slice(1,1+(n.f||[]).length))!=JSON.stringify(n.f||[]))F.push(n.m+': Folge nicht aus dem Wert');
-  if(!n.s?.startsWith(nichtSatz(n.m,n.cp,vs)))F.push(n.m+': Satz passt nicht zum Verlust');
+  if(!n.s?.startsWith(nichtSatz(n.m,n.cp,vs,roh(wert,s,n.m))))F.push(n.m+': Satz passt nicht zum Verlust');
   if(staerker(n.cp,vs)&&/spielbar/i.test(n.s||''))F.push(n.m+': „spielbar“, obwohl stärker als der Lektionszug');
   if(BESTER.test(n.s||'')&&n.m!=bester(wert))F.push(n.m+': „bester Zug“ ohne Beleg')}
  // plan: Züge aus der Lektion, spielbar

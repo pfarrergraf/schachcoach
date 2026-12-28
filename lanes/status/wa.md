@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wa`
 
 ## Fortschritt
 
-WA.1 und WA.2 fertig (2 von 4). Gate grün: `node --test tests/*.test.mjs` 420 von 420, `node tools/check.mjs` in
+WA.1 bis WA.3 fertig (3 von 4). Gate grün: `node --test tests/*.test.mjs` 435 von 435, `node tools/check.mjs` in
 Ordnung (3 Hinweise an Gambit-Zügen, schon auf `main`).
 
 ## WA.1: `warum.js`
@@ -51,12 +51,35 @@ Ordnung (3 Hinweise an Gambit-Zügen, schon auf `main`).
 - Test `tests/warum-daten.test.mjs`: alle 59 Karten mit drei Feldern, Prüfung je Eintrag, Tiefe ab 18, jede gespeicherte
   Folge spielbar, keine Notiz ohne Karte, keine Namen.
 
+## WA.3: Prüfung aller Einträge, „nicht“ nie leer
+
+- Antwort auf wa-q2 umgesetzt: Bleibt die Auswahl leer, setzt `andere()` den zweitbesten Zug von Stockfish ein (`quelle:
+  'zweiter'`). Damit hat jede der 59 Karten mindestens einen anderen Zug; das Werkzeug bricht sonst ab, der Test
+  verlangt es. Kein neuer Engine-Lauf: `warum-wert.json` hatte alle Züge, alle Folgen lang genug. 28 neue Sätze in den
+  Notizen. Unter 50 cp heißt der Zug „spielbar“, die Notiz begründet die Wahl mit dem Plan der Lektion.
+- Matt-Werte (±(10000−10n) aus `tools/engine.mjs`) ergaben Sätze wie „Nxc6 kostet etwa 98,0 Bauern.“ Neu:
+  `K.MATT_CP` = 9000 und sechs feste Sätze: `mattAus` („lässt das Matt aus“), `mattSpaeter` („setzt erst in n Zügen
+  matt“), `mattEbenso`, `mattStaerker` (auch wenn der andere Zug schneller mattsetzt), `mattAbwehr`, `mattZu`; `nichtSatz(m, cp, vSoll, roh)` mit den Rohwerten aus `roh(wert, soll, m)`. Im Piloten:
+  London, zweite Runde, Qh5 (Nxc6), Qxf7+ (Qxh7+) und Ng6# (Qg6 setzt erst in 4 Zügen matt).
+- `pruefeText(e, {fen, soll, ok, w})` in `warum.js`, vom Werkzeug beim Bau und in `tests/warum-pruefung.test.mjs`
+  angewandt:
+  1. Figur mit Feld im freien Satz („Läufer f5“) steht vor oder nach dem Lektionszug dort; beim Satz zu einem anderen Zug
+     auch entlang dessen Folge, beim Plan-Satz entlang des Plans. „Dame auf f7“ ist ein Ziel und wird nicht geprüft.
+  2. Jeder genannte Figuren-, Schlag- und Rochadezug und jeder Bauernzug mit „...“ ist in einer Stellung der Karte
+     ziehbar (vor und nach dem Zug, nach jeder Antwort, entlang Plan und Folgen, beide Seiten). Ein bloßes „d4“ ist
+     auch ein Feld und bleibt ungeprüft.
+  3. Kein „kostet“ für einen Zug, den die Lektion unter `ok` gelten lässt; kein „spielbar“ für einen Zug unter `w`.
+     „bester Zug“ bis 30 cp war schon in `pruefeEintrag`.
+  4. Keine Namen (feste Liste `NAMEN`), keine dritte Person für den Gegner (`PERSON`: „sein König“, „seine Dame“ …,
+     „Er“ am Satzanfang, „er“ als zweites oder drittes Wort eines Satzes wie „Nimmt er auf g3“, „Also nimmt er.“). „er“ und „ihn“ für eine Figur sind richtiges Deutsch und bleiben erlaubt.
+  Im Piloten 346 genannte Züge und 62 Figuren mit Feld, alle stimmen; Gegenproben im Test für jede Regel.
+
 ## Befunde (WA.2)
 
 - Kein Lektionszug liegt mehr als 60 cp hinter dem besten (Tiefe 20). Über 30 cp, Eintrag sagt deshalb „objektiv
   stärker“ statt „spielbar“: `evans-main` 7.O-O (36 cp hinter Qb3) und `caro-vorstoss-schwarz`, dritte Runde
   …Be7 (36 cp hinter …dxc4).
-- 28 von 59 Karten haben ein leeres `nicht`: Der Lektionszug ist dort auch der beste, und `human.json` kennt die
+- (Erledigt mit WA.3, wa-q2 (b).) 28 von 59 Karten hatten ein leeres `nicht`: Der Lektionszug ist dort auch der beste, und `human.json` kennt die
   Stellung nicht (35 Karten ohne Eintrag) oder keinen anderen Zug ab 8 %. Betroffen sind vor allem die späten Züge
   (London ab Bg3, beide Angriffsrunden). Die Auswahl folgt PLAN.md, Abschnitt 14; der Eintrag erklärt dort nur
   `warum` und `plan`. Für die Beschwerde „warum die anderen nicht“ wäre ein zweitbester Zug von Stockfish als Ersatz
@@ -77,20 +100,16 @@ Ordnung (3 Hinweise an Gambit-Zügen, schon auf `main`).
 
 ## Nächster Schritt
 
-WA.3: Tests über alle Einträge in `tests/warum-daten.test.mjs` (oder `tests/warum-pruefung.test.mjs`) ausbauen:
-1. Jeder Baustein stimmt auf dem Brett (deckt `pruefeEintrag` schon ab, aber zusätzlich: jede im freien Satz genannte
-   Figur mit Feld, z. B. „Läufer f8“, „Springer h7“, steht auf dem Brett vor oder nach dem Zug – Muster
-   `(Bauer|Springer|Läufer|Turm|Dame|König) [a-h][1-8]`).
-2. Jede Folge in `nicht` und `plan.f` spielbar (vorhanden), jeder in einem freien Satz genannte SAN-Zug ist in der
-   Stellung, in der Folge oder im Plan spielbar.
-3. „bester Zug“ nirgends bei mehr als 30 cp Abstand (vorhanden); dazu kein „spielbar“ für einen Zug, der der
-   Lektion unter `ok` mit anderem Urteil widerspricht – Karte mit `ok`/`w` an die Prüfung geben (London Bf4: Nf3
-   ist dort „Geht genauso“, Eintrag sagt „spielbar … nur eine andere Reihenfolge“, passt).
-4. Keine Person: Liste der Namen aus `docs/` bzw. eine feste Liste, dazu keine Anrede in der dritten Person
-   („er“, „ihm“) für den Gegner.
-
-Vorgemerkt für WA.4:
-- `verhindert {z}`, `bereitet {z} vor` und der zweite Zug in „Plan: e3, dann Nf3“ stehen mitten im Satz; die
-  Stimme setzt Züge nur am Satzanfang oder nach Doppelpunkt zusammen. In `docs/warum.md` für die Stimme notieren.
-- Zahl der Lektionszüge je Paket für die Schätzung der Reihe: Pilot 59 Karten, 58 Stellungen, 7 Minuten Engine,
-  Notizen für alle 59 Karten in einer Runde von Hand, danach Gegenlesen durch GL.
+WA.4: `docs/warum.md` schreiben (neue Datei, in den Grenzen der Spur):
+- Format von `warum.json`, `warum-wert.json` und `tools/warum-notizen.json` (Kopf von `warum.js` und `tools/warum.mjs`).
+- Regeln: Auswahl der anderen Züge inklusive zweitbester Zug bei leerer Auswahl (wa-q2), Wortwahl nach Verlust
+  (spielbar < 50, kostet, objektiv stärker > 30, bester Zug ≤ 30), Matt-Sätze, Prüfungen aus `pruefeEintrag` und
+  `pruefeText` (die vier Regeln oben).
+- Konstanten aus `K` mit Begründung, Liste der festen Sätze aus `FEST`.
+- Anleitung für die Reihe: Lektionen in `PILOT` bzw. Liste, `node tools/warum.mjs --vorlage`, Notizen schreiben,
+  `node tools/warum.mjs --ohne-engine`, Tests.
+- Für die Stimme: `verhindert {z}`, `bereitet {z} vor` und der zweite Zug in „Plan: e3, dann Nf3“ stehen mitten im
+  Satz; die Stimme setzt Züge nur am Satzanfang oder nach Doppelpunkt zusammen.
+- Zahl der Lektionszüge je Paket für die Schätzung der Reihe (aus `lessons.js` zählen: `zugKarten` je Gruppe). Pilot:
+  59 Karten, 58 Stellungen, 7 Minuten Engine, Notizen für 59 Karten in einer Runde, danach 28 Ergänzungen.
+- Kommentar zu `plan()` in `warum.js` angleichen: am Rundenende gilt die Notiz `p`, der Merksatz nur ohne Notiz.
