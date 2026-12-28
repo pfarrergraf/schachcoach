@@ -1,7 +1,7 @@
 {
   "lane": "lb",
-  "ready": "21c4d18",
-  "ready_base": "19d1693",
+  "ready": "a33273d",
+  "ready_base": "7c7ae85",
   "done": false,
   "waits_on": [
     "Integrator: Baum über tools/repertoire.py in der Region London gegen frühes …c5 bis Halbzug 16 fortsetzen. 79 Gegnerzüge ab 5 % haben keine Stellung im Baum (Liste nach verlorenen Partien geordnet in lanes/status/lb.md, voll über `node tools/begleiter.mjs --ohne-engine`). Für 90 % Deckung je Entscheidung sind mindestens 54 davon nötig; erst dann kann LB.2 abgehakt werden."
@@ -14,10 +14,10 @@
       "since": "2026-12-28"
     }
   ],
-  "next": "Notizen nach LB.4 berichtigen (tools/begleiter-notizen.json, dann node tools/begleiter.mjs --ohne-engine): (1) Gruppe db6-frueh teilen: mit N@f3 beide Sätze, ohne Sf3 nur den london-modern-Satz (dxc5 verliert dort bis 73 cp). (2) Eigene Gruppe vor db6-c3 für 1.d4 d5 2.Lf4 Sf6 3.e3 c5 4.c3 Sc6 5.Sf3 Db6 (etwa q@b6,P@c3,n@c6,!p@e6,N@f3; vorher prüfen, welche Einträge sie trifft), Satz nur mit Dc2. (3) Test: nennt ein Plan-Satz einen eigenen Zug in Langschreibweise (z. B. dxc5), liegt er höchstens MAX_VERLUST hinter dem besten. Details unter 'Nächster Schritt' in lanes/status/lb.md. Danach LB.5 (docs/begleiter.md). LB.2 erst abhaken, wenn lb-q1 beantwortet ist und die Deckung 90 % erreicht.",
+  "next": "LB.5: docs/begleiter.md schreiben (neue Datei, nur LB). Inhalt: (1) Format von begleiter.json {v, aufbau, deckung:{zuege, partien}, e:{epd: {id, ply, zug, linie, droht?:{z, cp, tiefe}, gegnerplan, plaene[{t, l?}], lu?, k:{san:{u, er}}}}} und begleiter-wert.json {epd:{t, l, z?, f, b?}} (Abschnitte 'LB.1' und 'Datenvertrag' in lanes/status/lb.md). (2) Notizen tools/begleiter-notizen.json: Muster Figur@Feld, Groß = Weiß, * = Linie, ! = nicht, erste passende Gruppe gilt, je ein Satz, l = Lektion; Regel aus dem Test: Plan-Satz mit 'Mit <Zug>' oder Schlagzug höchstens MAX_VERLUST hinter dem besten. (3) Weiterer Aufbau: Eintrag in AUFBAUTEN (begleiter.js), tools/begleiter.mjs rechnen lassen (Stockfish, $STOCKFISH), dann --ohne-engine; Gate rechnet nichts. (4) Aufrufe für den Einbau: begleiter(B, D, aufbau), eintrag, gang, abzweig/abzweige, nachbesprechung(G, sans, {modus}), darf(modus), MODI. (5) Liste der festen Sätze = alle gegnerplan/plaene-Texte der Notizen je Gruppe-id (26 Gruppen, neu: db6-sf3, db6-c3-sc6, lf5-c5), am besten mit einem Test, der die Liste in der Doku gegen die Notizen hält. LB.2 erst abhaken, wenn lb-q1 beantwortet ist und die Deckung 90 % erreicht.",
   "round": {
-    "turns": 30,
-    "minutes": 30,
+    "turns": 25,
+    "minutes": 35,
     "account": "c3"
   }
 }
