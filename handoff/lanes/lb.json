@@ -1,11 +1,15 @@
 {
   "lane": "lb",
-  "ready": "0e8f5e4",
-  "ready_base": "a0ddd59",
+  "ready": "dffb2d6",
+  "ready_base": "1e3da18",
   "done": false,
-  "waits_on": [],
+  "waits_on": [
+    "Integrator: Baum über tools/repertoire.py in der Region London gegen frühes …c5 bis Halbzug 16 fortsetzen. 79 Gegnerzüge ab 5 % haben keine Stellung im Baum (Liste nach verlorenen Partien geordnet in lanes/status/lb.md, voll über `node tools/begleiter.mjs --ohne-engine`). Für 90 % Deckung je Entscheidung sind mindestens 54 davon nötig; erst dann kann LB.2 abgehakt werden."
+  ],
   "wiring": [],
-  "questions": [],
-  "next": "LB.2: tools/begleiter.mjs und tools/begleiter-notizen.json anlegen. Das Werkzeug importiert epd(), region(), ueblich() und KONST aus begleiter.js (nicht nachbauen). Region = region(B, AUFBAUTEN[0]) (169 Knoten). Je eigener Stellung (Weiß am Zug, Halbzug <= 16) ein Eintrag unter epd(fen): zug = Baumzug (bzw. besserer Zug, Befund in den Statusbericht); linie = abwechselnd ab dem eigenen Zug mit der häufigsten Antwort, höchstens 5 Halbzüge, spielbar; k[san des eingehenden Gegnerzugs] = {u:[ueblich(Vorgänger).m, .a], er:[Bausteine]} für jeden Vorgängerknoten im Baum. Zuerst Bausteine für erkennen (greift an, gibt frei, öffnet, bereitet vor) mit Prüffunktion gegen das Brett in begleiter.js. droht über Freizug mit Stockfish ($HOME/.local/bin/stockfish, Tiefe >= 18, höchstens 16 Fäden, kein kai gpu nötig), nur ab 150 cp, Werte in begleiter-wert.json. gegnerplan/plaene je ein Satz aus den Notizen, neutral, ohne Person. Danach Deckung >= 90 % und jeden Gegnerzug >= 5 % prüfen, Datei < 150 kB. Datenvertrag steht in lanes/status/lb.md.",
-  "round": {"turns": 55, "minutes": 50, "account": "c3"}
+  "questions": [
+    {"id": "lb-q1", "text": "Deckung LB.2: Einträge gibt es nur für Stellungen im Baum (78,7 % je Gegnerentscheidung, 48,7 % je Partie). Soll (a) der Baum über tools/repertoire.py erweitert werden (bevorzugt, siehe waits_on), oder (b) der Begleiter auch Stellungen nach Gegnerkanten ohne Ziel bekommen (Zug von Stockfish, Feld x:1, dann spricht er dort trotz BE.3 „außerhalb des Baums schweigt er“)? (b) kann LB allein umsetzen.", "since": "2026-12-28"}
+  ],
+  "next": "LB.3: tests/begleiter-pruefung.test.mjs (Name frei unter tests/begleiter*.mjs). Unabhängige Gegenprobe der Bausteine in begleiter.json mit chess.js statt pruefe(): a über attackers()/isAttacked() vor und nach dem Zug (Figur auf f greift z neu an), f über moves({square}) der freigegebenen Figur in der Stellung nach dem Zug mit Schwarz am Zug (mehr Ziele als vorher, Weg über das geräumte Feld), v über Legalität nach nullzug(), o über Bauern der Linie. Dazu: jede linie spielbar (steht schon in begleiter-daten.test.mjs), jede Drohung belegt (cp = W.l[0][1] − W.f[0] ≥ 150, Tiefe ≥ 18, z spielbar ab nullzug), keine Person in gegnerplan/plaene (keine Großbuchstaben-Namen außer Figuren/Feldern/Schwarz/Weiß, Liste erlaubter Wörter). Danach LB.3 abhaken. LB.2 erst abhaken, wenn lb-q1 beantwortet ist und die Deckung 90 % erreicht (Werkzeug neu laufen lassen).",
+  "round": {"turns": 70, "minutes": 75, "account": "c3"}
 }
