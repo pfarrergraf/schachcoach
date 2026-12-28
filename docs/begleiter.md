@@ -16,7 +16,8 @@ Für den Einbau gilt:
 
 - **Reines Modul.** Kein DOM, kein Speicher, keine Engine, kein Zufall.
 - **Fairness.** Begleitung gibt es nur im Spiel gegen den Coach und in der Nachbesprechung beendeter Partien (`MODI`,
-  `darf`). Nie in Lichess-Partien und nie in gewerteten Partien.
+  `darf`). Während einer laufenden Partie gibt es Hinweise nur gegen den Coach. Eigene beendete Partien, auch importierte, dürfen
+  nachbesprochen werden.
 - **Kein erfundener Eintrag.** Ohne Eintrag liefert `eintrag()` `null`, und der Coach schweigt.
 
 ## Dateien
