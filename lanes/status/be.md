@@ -382,7 +382,9 @@ darauf angepasst; `app.js` blieb unverändert.
   Pfeil wie bisher), Fehlerkarte (danach Tipp der Profilkarte, Figur, Pfeil). Kein Impuls (Engine aus, `Wl.verraet` findet einen guten Zug
   im Satz): der Tipp beginnt mit der alten ersten Stufe. Zieht der Lernende während der Rechnung, schweigt er. **Zugkarte bewusst ohne**:
   ihr Ziel ist der Lektionszug, nicht der beste Zug der Engine; der Impuls könnte in die falsche Richtung zeigen.
-- **Blickschule Stufe 1 von selbst**: ab Start der Aufgabe im Hintergrund gerechnet, gesagt vor Frage 4 („Zieh deinen Zug“), nicht früher,
+- **Blickschule von selbst**: PLAN 16.2 „in der Blickschule Stufe 1 von selbst“ gelesen als erste Stufe *des Tipps*, also in der geführten
+  Form auf beiden Stufen (1 und 2), nie in Form F (frei mit Uhr). Soll es nur Stufe 1 der Blickschule sein: in `bsGefuehrt`
+  `imp=s==1?impuls(…):null` (1 Zeile). Ab Start der Aufgabe im Hintergrund gerechnet, gesagt vor Frage 4 („Zieh deinen Zug“), nicht früher,
   weil `impulsAngriff` die angegriffene Figur nennt (Antwort auf Frage 1). `blickschule-wert.json` hat keine Zeilen und keinen Nullzug,
   darum Engine mit Zeitgrenze (`IMPULS_BIS` 8 s); ohne Ergebnis nichts.
 - **Folgeentscheidung** in `folgeZeig` (Option `ent`, `entNeu`): an einer Pointe holt `pointeBei` mit derselben Rechnung `Wl.entscheidungen`
@@ -390,7 +392,8 @@ darauf angepasst; `app.js` blieb unverändert.
   `Wl.entscheide` (ohne Rechnung), bei verlockend/Fehler die Widerlegung auf Wunsch (Zug um Zug, „Zurück zur Folge“), dann spielt die
   Folge den erwarteten Zug. Höchstens `ENTSCHEIDUNG_MAX` (2) je Aufgabe, nie an Stellungen, an denen der Lernende schon gezogen hat
   (Taktik: die Züge der Aufgabe; „Nochmal zeigen“ fragt nicht noch einmal); danach und ohne `ent` (eigene Idee, Zugkarte, Kontrast)
-  erklärt die Folge wie BE.19. Wo: Folge auf „Mehr“ nach dem richtigen Zug (Taktik, Fehlerkarte) und die Widerlegung des Partiezugs.
+  erklärt die Folge wie BE.19. Wo: Folge auf „Mehr“ nach dem richtigen Zug (Taktik, Fehlerkarte); `partieZeig` reicht `ent` nur im
+  seltenen Zweig mit vorab gerechneter Widerlegung durch, der übliche Weg (`widerlegt`) hat keine Pointen.
   Die Folge steht weiter erst auf „Mehr“ (BE.12: höchstens zwei Rechnungen bis zum ersten Absatz). Planstellung: nach Sxe3 spielt das
   Brett Sxd8 und wartet; Txd8 „ist genau“ mit dem Grund der Pointe, Td1+ an der zweiten Stelle verlockend.
 - **Protokoll**: jede Folgeentscheidung als eigene Antwort `{k:'a', y:'folge', id:'fe:<epd>:<erwarteter uci>', o, s}` (o = 1 bei

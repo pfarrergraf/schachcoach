@@ -638,9 +638,10 @@ async function bsZugOder(side,knopf,wert){const a=await new Promise(r=>{pend=r;B
 const bsUrteil=(ok,teil)=>say(ok?'Richtig.':teil?'Teilweise richtig.':'Nicht ganz.',ok?'good':'trap');
 // Form G auf Stufe s: die Fragen der Stufe nacheinander, nach jeder Antwort die Erklärung aus der Folge
 // x (BE.2): vorbereitete Aufgabe {A, F, merke, titel} statt einer aus blickschule.json
-// BE.20: auf Stufe 1 vor dem eigenen Zug (Frage 4) von selbst der Denkimpuls, ab dem Start der Aufgabe im Hintergrund gerechnet; nicht
-// früher, denn er nennt die angegriffene Figur (Antwort auf Frage 1). Ohne Engine oder wenn er die Lösung nennt: nichts.
-async function bsGefuehrt(D,s,x){const a=x?null:Ln.blickWahl(D.a,bsL(),s),A=x?.A||Bs.aufgabe(a,D.w[a.id]),F=x?.F||Bs.folge(a,D.w[a.id]),er=A.ich=='w'?'b':'w',ant={},t0=performance.now(),imp=s==1?impuls(A.fen,new Map()):null;
+// BE.20: in der geführten Form (PLAN.md 16.2: „in der Blickschule Stufe 1 [des Tipps] von selbst“) vor dem eigenen Zug (Frage 4) der
+// Denkimpuls, ab dem Start der Aufgabe im Hintergrund gerechnet; nicht früher, denn er nennt die angegriffene Figur (Antwort auf Frage 1).
+// Nie in Form F (frei mit Uhr, ohne Hilfe). Ohne Engine oder wenn er die Lösung nennt: nichts.
+async function bsGefuehrt(D,s,x){const a=x?null:Ln.blickWahl(D.a,bsL(),s),A=x?.A||Bs.aufgabe(a,D.w[a.id]),F=x?.F||Bs.folge(a,D.w[a.id]),er=A.ich=='w'?'b':'w',ant={},t0=performance.now(),imp=impuls(A.fen,new Map());
  const m0=await bsAuf(A),zurueck=()=>B.set(A.fen,{last:m0}),erkl=n=>{const b=F.bilder.find(b=>b.s==n);B.arrows(bsPf(b.pfeile));for(const x of b.saetze.slice(1))say(x.t)};
  say(`${x?.titel||`Stufe ${s}.`} ${Bs.satz('er_spielt',{zug:A.schritte[1].zug.uci},A.vor).t}`);
  for(const n of Bs.STUFEN[s-1].schritte){

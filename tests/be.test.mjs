@@ -851,7 +851,7 @@ test('BE.20: An Stellungen, an denen der Lernende schon gezogen hat, und nach zw
  assert.deepEqual(r.fragen.map(f=>f[0]),['Nach Tc1 bist du wieder am Zug.']);assert.deepEqual(e.l.map(x=>x[1]),[Wl.entscheide((await Wl.entscheidungen(S.length?R.folge:null,wieRang)).e[1],'Rd1').t]);
  const voll={...ent20(),n:Wl.K.ENTSCHEIDUNG_MAX};r=u20({antworten:['m']});await r.F.richtigZeig(RANG.fen,m,{back,ent:voll});assert.deepEqual(r.fragen,[]);assert.ok(r.txt().some(x=>x.startsWith('Hier ist f5 richtig')))});
 
-test('BE.20: Einbau: Taktik und Fehlerkarte mit Speicher, Tipp, Folgeentscheidung und Merksatz; Blickschule Stufe 1 vor Frage 4; Protokoll',()=>{
+test('BE.20: Einbau: Taktik und Fehlerkarte mit Speicher, Tipp, Folgeentscheidung und Merksatz; Blickschule geführt vor Frage 4; Protokoll',()=>{
  const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)));
  const pu=fn('async function puzzle(','\nasync function tactics('),mi=fn('async function mistake(','\nconst faelligeFehler'),bs=fn('async function bsGefuehrt(','\n// Schritt 4 und Form F');
  assert.match(pu,/if\(i==1\)return\(tp1\?\?=tippMitImpuls\(f,wc,st,\(\)=>c\.fen\(\)==f\)\)\(\);st\(h\+\+\)/,'Taktik: Impuls nur beim ersten Zug');
@@ -859,7 +859,7 @@ test('BE.20: Einbau: Taktik und Fehlerkarte mit Speicher, Tipp, Folgeentscheidun
  assert.match(mi,/const tipp=tippMitImpuls\(x\.fen,wc,k=>\{if\(d\?\.tipp&&!k\)say\(d\.tipp\);/);assert.match(mi,/\['Tipp',\(\)=>\{h\+\+;tipp\(\)\}\]/);
  assert.match(mi,/richtigZeig\(x\.fen,m,\{frueher:x\.san,back:\{fen:m\.after,last:m\},dann,urteil:false,c:wc,ent\}\)/);
  assert.match(mi,/if\(!d\?\.merksatz\)\{await merkSag\(x\.fen,wc,\{pointe:ent\.pointe,regel:MERK_REGEL\}\);alive\(\)\}/,'höchstens ein Merksatz');
- assert.match(bs,/imp=s==1\?impuls\(A\.fen,new Map\(\)\):null/);assert.ok(bs.indexOf('impulsSatz(A.fen')>bs.indexOf('if(n==4)')&&bs.indexOf('impulsSatz(A.fen')<bs.indexOf("say('Zieh deinen Zug.')"),'vor dem eigenen Zug, nach Frage 1 bis 3');
+ assert.match(bs,/imp=impuls\(A\.fen,new Map\(\)\);/);assert.doesNotMatch(fn('async function bsFrei(','\n// Ergebnis speichern'),/impuls/,'Form F ohne Hilfe');assert.ok(bs.indexOf('impulsSatz(A.fen')>bs.indexOf('if(n==4)')&&bs.indexOf('impulsSatz(A.fen')<bs.indexOf("say('Zieh deinen Zug.')"),'vor dem eigenen Zug, nach Frage 1 bis 3');
  assert.doesNotMatch(fn('async function ideeZeig(','\n// BE.20 (PLAN.md 16.2)'),/ent/,'die eigene Idee fragt nicht und zählt nicht');
  assert.doesNotMatch(fn('async function zugKarte(','\n// Sicher oder Falle?'),/tippMitImpuls|merkSag/,'Zugkarte: Ziel ist der Lektionszug, nicht der beste der Engine');
  // Protokoll: entNeu aus app.js, jede Antwort mit eigener Art, die Note der Karte bleibt
