@@ -635,3 +635,69 @@ Eigentümers.
 |---|---|---|
 | WL.8 | `widerlegung.js`: Denkimpuls aus der Lage; Folgeentscheidung (Stelle, erwarteter Zug, verlockender Zug, Grund); Wiedererkennung als Verweis in den Katalog der Faustregeln und Motive | Tests mit der Stellung aus 16.1: Denkimpuls nennt den angegriffenen Turm und nicht Sxe3; Folgeentscheidung bei Txd8 gegen Sxf1; ein Merksatz |
 | BE.20 | Einbau: Denkimpuls als erste Stufe des Tipps; Folgeentscheidungen als Züge des Lernenden; Merksatz am Ende | Test: Tipp zeigt erst den Denkimpuls; nach Sxe3 spielt das Brett Sxd8 und wartet auf den Zug |
+
+## 17. Repertoire: Stellung wiedererkennen und unterscheiden (Eigentümer 28.12.2026, sechste Rückmeldung)
+
+Rückmeldung nach den Übungen in „Mein Repertoire“: Die Stellung zu erkennen und zu wissen, welcher Zug jetzt dran ist,
+ist sehr schwer. Die Stellungen sehen einander ähnlich. Es fehlt die Erinnerung, warum diese Stellung etwas anderes ist
+als die vielen verwandten Varianten und warum genau jetzt dieser Zug kommt. Dazu: Im Repertoire und in Teilen des
+Coachings gibt es keinen Ton, man muss lesen.
+
+Pflichtfall (Bildschirmfoto): Musterkarte „Springer e5 und f4“, Stellung nach
+`d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3 Qe7`, Weiß am Zug. Die Karte fragt „Welcher Zug passt zum
+Muster?“ und sagt nach einem anderen Zug nur „Gesucht war Se5.“ Es fehlt: woran man die Stellung erkennt, warum Se5
+genau jetzt geht, was der gespielte Zug stattdessen bewirkt und worin sich die Stellung von den verwandten Karten
+(Pyramide, Läuferopfer auf h7, b2 nicht passiv decken) unterscheidet.
+
+Grundsatz, allgemein und nicht für diese eine Karte: Wo das Repertoire einen Zug erwartet, gehören drei Dinge dazu.
+
+1. **Erkennen.** Ein Merkmal, an dem man die Stellung festmacht: der letzte Zug des Gegners und das, was er verändert
+   hat (ein Feld freigegeben, eine Figur gestellt, einen Hebel angesetzt). Das Merkmal verrät den Zug nicht.
+2. **Unterscheiden.** Die ein bis drei nächsten Verwandten im Repertoire, also Stellungen mit fast gleichem eigenen
+   Aufbau, in denen ein anderer Zug richtig ist. Dazu der sichtbare Unterschied in Worten („hier steht seine Dame auf
+   e7, dort auf b6“) und in beiden Richtungen der Grund: warum der Zug der Verwandten hier nicht geht, und warum der
+   Zug von hier dort nicht geht. Beide Gründe sind als Folge mit Stockfish belegt, nicht behauptet.
+3. **Verwechslung benennen.** Spielt der Lernende den Zug, der in einer Verwandten richtig wäre, sagt die App genau
+   das: „Sc3 ist der Zug aus der Stellung mit ...Db6. Hier steht die Dame auf e7, b2 ist nicht angegriffen.“ Das Paar
+   wird gemerkt und später zusammen wiederholt (Zwillinge), bis beide sicher sitzen.
+
+Alle Sätze dieser Schicht sind feste Sätze aus einer Datendatei oder „fester Satz, dann Zug“. So lassen sie sich
+vertonen; ein Satz, der nur gelesen werden kann, gilt als Lücke. Dieselbe Regel gilt für alle Coach-Texte der App:
+Ein Werkzeug listet je Bildschirm, was gezeigt, aber nicht gesprochen wird.
+
+Fairness wie in Abschnitt 13: nie während laufender Partien gegen Menschen.
+
+Abnahmen: siehe TASKS.md, Abschnitt RU.
+
+## 18. Zeigen: jede Erklärung auch auf dem Brett (Eigentümer 28.12.2026, siebte Rückmeldung)
+
+Rückmeldung: „Die Erklärung, so richtig sie sein mag, will ich auch gezeigt bekommen.“ Wer Notation noch nicht im Kopf
+durchspielt, kann einem Satz mit drei Feldern und einer Zugfolge nicht folgen.
+
+Pflichtfall (Bildschirmfoto, Kofferpacken): Stellung
+`r2q1rk1/1p3ppp/p1nbpn2/1B1p1b2/P2P4/2P2NB1/1P1N1PPP/R2QK2R w KQ - 0 11`, Text: „Der Springer c6 hält e5 und d4.
+Nimmt der Läufer ihn, wird e5 ein guter Platz für deinen Springer. Nach 10...a6 tauschst du erst auf d6
+(11.Lxd6 Dxd6) und ziehst den Läufer nach e2 zurück.“ Der Text steht nur da; auf dem Brett passiert nichts.
+
+Grundsatz, für alle Erklärungen der App und nicht nur für diese Übung:
+
+1. **Satz für Satz.** Eine Erklärung wird in Sätze zerlegt. Zu jedem Satz zeigt das Brett, wovon er spricht, während
+   er gesprochen oder gelesen wird; der Satz ist im Text hervorgehoben.
+2. **Felder und Figuren markieren.** Jedes genannte Feld und jede genannte Figur („der Springer c6“) wird markiert.
+3. **Beziehungen als Pfeile.** „hält“, „deckt“, „greift an“, „fesselt“, „droht“ werden als Pfeil von der Figur zum
+   Ziel gezeigt, wenn die Beziehung nach den Regeln wirklich besteht.
+4. **Züge vorspielen.** Jede genannte Zugfolge wird auf dem Brett gespielt, Zug um Zug, im Tempo des Satzes. Das gilt
+   für Notation („11.Lxd6 Dxd6“) und für Umschreibungen („nimmt der Läufer ihn“, „tauschst auf d6“, „ziehst den
+   Läufer nach e2 zurück“), sofern genau ein regelgerechter Zug gemeint sein kann. Eine gedachte Variante ist als
+   solche erkennbar; danach steht wieder die echte Stellung.
+5. **Nichts Falsches zeigen.** Was sich nicht eindeutig und regelgerecht auflösen lässt, wird höchstens als Feld
+   markiert. Ein gezeigter Zug ist immer spielbar, ein Pfeil immer wahr.
+6. **In der Hand des Lernenden.** Antippen eines Satzes, eines Feldnamens oder eines Zugs im Text zeigt ihn noch
+   einmal. Die Vorführung läuft von selbst mit dem Ton oder auf Tippen (Einstellung); sie verändert den Stand der
+   Übung nicht.
+
+Die Schicht sitzt an einer Stelle (Ausgabe der Coach-Texte) und gilt damit für Lektion, Kofferpacken, Sparring,
+Musterkarten, Fehlerkarte, Taktik-Folge, Partieblick, Blickschule und Begleiter. Neue Texte müssen nichts dafür tun.
+
+Abnahmen: siehe TASKS.md, Abschnitt ZG.
+

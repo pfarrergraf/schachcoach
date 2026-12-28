@@ -14,7 +14,7 @@ answers_dir  = "handoff/answers"
 # Seit dem Start von TE (28.12.) fehlen hier die Dateien, die TE ändern darf: app.js, lernen.js, partien.js, meine.js,
 # index.html, style.css, sw.js, saetze.js, seit dem Start von BE auch baum.js, seit BE.28 auch profil.js. Andere Spuren ändern sie laut ihren
 # Grenzen in TASKS.md nicht.
-shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md", "board.js", "explain.js", "voice.js", "kette.js", "engine.js", "coach.js", "lichess.js", "muster.js", "plan.js", "kapitel.js", "folgen.js", "matt.js", "endspiele.js", "manifest.webmanifest"]
+shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md", "explain.js", "voice.js", "engine.js", "coach.js", "lichess.js", "muster.js", "plan.js", "kapitel.js", "folgen.js", "matt.js", "endspiele.js", "manifest.webmanifest"]
 taboo_paths  = [".env", ".env.*", ".cache/", "_scratch/", "audio/", "plan.bin"]
 doc_paths    = ["TASKS.md", "lanes/", "handoff/", "docs/", "*.md"]
 
@@ -171,6 +171,20 @@ budget = { rounds_per_day = 100 }
 role = "opus"
 section = "FR"
 port = 8976
+budget = { rounds_per_day = 100 }
+
+# RU läuft neben BE; kette.js ist dafür aus shared_files genommen.
+[lanes.ru]
+role = "opus"
+section = "RU"
+port = 8977
+budget = { rounds_per_day = 100 }
+
+# ZG läuft neben BE und RU; board.js ist dafür aus shared_files genommen.
+[lanes.zg]
+role = "opus"
+section = "ZG"
+port = 8978
 budget = { rounds_per_day = 100 }
 
 [schedule]
