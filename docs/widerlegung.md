@@ -266,6 +266,34 @@ Dein Weg: Qd4 Qxd4 Rxd4 Ra8 Kf1; bester Weg: g3 Qd8 Rd5 Rb6 Ra5 (Dame g4: g3 Qd8
 (`partie: 'Rd5'`) kommt als Widerlegung Qa1+ Qf1 Qxa2, „Schwarz gewinnt einen Bauern.“ Da6 liegt 0,2 Punkte hinter g3:
 „Qa6 ist genau.“
 
+## Rangliste, Gesamtlage, Pointe (WL.7)
+
+PLAN.md 16.1: drei Bestandteile aus dem Muster des Eigentümers, als Zusatz. `folge`, `widerlegung`, `begruendung*` und
+`urteil*` antworten unverändert; neu sind `wort`, `zahl`, `rangliste`, `gesamtlage`, `pointen`, `ueberblick` und
+`pruefeUeberblick`. `verlockende` hat einen sechsten Parameter `grenze` (ohne Angabe `VERLOCKEND_CP` wie bisher).
+
+| Teil | Regel | Sätze |
+|---|---|---|
+| Wort | Wert aus Sicht der Seite am Zug: unter `LAGE_LEICHT_CP` „ausgeglichen“, ab da „leicht besser/schlechter“, ab `LAGE_DEUTLICH_CP` „deutlich besser/schlechter“, ab `LAGE_ENTSCHIEDEN_CP` oder Matt „gewonnen/verloren“ | – |
+| Zahl | Bauern mit Vorzeichen und Komma („+1,2“, „-3,4“, „0,0“); Matt als Zahl der Züge | `mattFuer`, `mattGegen` |
+| Rangliste | `rangliste(w, u)` aus den Werten vor dem Zug mit allen Zügen (`B.w`, `R.w`, rechnet nichts): die besten `RANG_MAX` Züge mit Platz, Wort und Zahl, auch wenn alle schlecht sind. Platz = 1 + Zahl der Züge mit höherem Wert (gleiche Werte teilen ihn). Mit `u` der Platz des gespielten Zugs unter allen | `rang`, `rangliste`, `rangIch` |
+| Gesamtlage | `gesamtlage(w)`: das Wort zum Wert des besten Zugs | `gesamt`, `gesamtGleich`, `gesamtEnde` |
+| Pointe | `pointen(F, rechne, {lernender})` auf einer fertigen Folge: an jedem Schritt des Lernenden außer dem ersten Zug der Folge (dessen verlockende Züge nennt die Begründung) die Stellung mit allen Zügen; ist der Zug der Folge dort der beste und liegt ein verlockender Zug (Regel aus WL.4, Grenze `POINTE_CP`) mindestens `POINTE_CP` dahinter, hält die Erklärung an: der verlockendste mit Satz, Widerlegung und „Deshalb wäre … ein Fehler.“ Lernender ohne Angabe: bei einer Widerlegung der Verteidiger, sonst die Seite, die die Folge beginnt | `pointe`, dazu `verlockend…` und `waere` |
+| Überblick | `ueberblick(fen, rechne, {w, gespielt})`: Rangliste, Gesamtlage, die Folge des besten Zugs (bis `FOLGE_RICHTIG` Halbzüge) und ihre Pointen; `text` = Gesamtlage, Rangliste, Platz des eigenen Zugs | – |
+
+Planstellung `k2r3r/p5pp/PpN2p2/1P1n4/4p3/R1P1P3/6PP/5RK1 b`, Tiefe 18 (`tests/widerlegung-rang.mjs`, gerechnet mit
+`tools/widerlegung.mjs --rang`), `ueberblick(fen, rechne, {gespielt: 'Rd6'})`:
+
+```
+Nach dem besten Zug Nxe3 stehst du deutlich schlechter (-3,4). Die besten Züge: Nxe3 (-3,4, deutlich schlechter), Rde8 (-5,0, deutlich schlechter), Nc7 (-5,4, deutlich schlechter) und Rc8 (-6,4, deutlich schlechter). Dein Zug Rd6 steht auf Platz 6 von 21 (-7,1, deutlich schlechter).
+```
+
+Folge des besten Zugs: Nxe3 Nxd8 Rxd8 Rc1 f5. Pointe beim dritten Halbzug: „Hier ist Rxd8 richtig, nicht Nxf1. Nxf1 liegt
+nahe, kostet aber 1,7 Bauern.“ mit der Widerlegung Nc6 Ne3 Ra4 Nd5 Rxe4 Nxc3 Re7 (der Springer kehrt nach c6 zurück und
+greift a7 an; Material gewinnt die Folge nicht, der Wert kommt aus der Stellung). Pointe beim fünften: f5 statt Rd1+.
+…Td6 wird mit Rd1 widerlegt: „Rd1 fesselt den Springer auf d5 an den Turm.“ Ab Platz drei weicht Tiefe 18 vom Plan ab (Tiefe
+26: Tc8 vor Sc7); die Tests prüfen nur, was bei beiden Tiefen gilt.
+
 ## Konstanten (`K`)
 
 | Konstante | Wert | Begründung |
@@ -289,6 +317,11 @@ Dein Weg: Qd4 Qxd4 Rxd4 Ra8 Kf1; bester Weg: g3 Qd8 Rd5 Rb6 Ra5 (Dame g4: g3 Qd8
 | `GEHT_CP` | 80 | PLAN 15.2 nach wl-q3: oder der Lernende steht danach noch mindestens 80 cp besser. Der Planfall liegt mit 114 bis 197 cp bei Tiefe 18 wie 24 sicher darüber; 79 cp mit mehr als 10 Punkten Verlust ist „Fehler“ (Test). |
 | `WEG_MAX` | 5 | PLAN 15.2: je Weg „bis zu sechs Halbzüge“. Ungerade, damit jeder Weg nach dem eigenen Zug endet; mit sechs endete Dd4 (Dame g4) mit …Txa2 vor Txb4 und zählte einen Bauern zu wenig. |
 | `UNTERSCHIED_MAX` | 3 | PLAN 15.2: „der Unterschied in einem Satz“. Mehr als drei Merkmale sind nicht mehr ein Satz zum Vorlesen. |
+| `RANG_MAX` | 4 | PLAN 16.1: „die drei bis vier besten Züge“. Vier, solange es so viele legale Züge gibt; der Platz des eigenen Zugs kommt dazu, wenn er nicht darunter ist. |
+| `LAGE_LEICHT_CP` | 50 | Unter einem halben Bauern ist die Stellung „ausgeglichen“; das liegt bei Tiefe 14 bis 18 im Rauschen. Ab hier „leicht besser“ bzw. „leicht schlechter“. |
+| `LAGE_DEUTLICH_CP` | 150 | Ab anderthalb Bauern „deutlich besser/schlechter“, dieselbe Größe wie `ERZWUNGEN_CP` und `VERLOCKEND_CP`. Die Planstellung (−3,4 bei Tiefe 18, −5,1 bei Tiefe 26) liegt weit darüber: Abnahme „deutlich schlechter“. |
+| `LAGE_ENTSCHIEDEN_CP` | 1000 | Ab zehn Bauern oder Matt „gewonnen/verloren“ (Gewinnaussicht unter 3 %). So hoch, dass die Planstellung bei jeder Tiefe „deutlich schlechter“ bleibt und nicht „verloren“; `muster.js` zählt für die Statistik schon ab 250 als verloren, das ist kein Satz für den Lernenden. |
+| `POINTE_CP` | 100 | PLAN 16.1: Pointe, wo ein verlockender Zug mindestens 100 cp schlechter ist als der beste. Niedriger als `VERLOCKEND_CP`, weil der Planfall Sxf1 gegen Txd8 bei Tiefe 26 nur 140 cp hinten liegt (Tiefe 18: 172). |
 
 ## Feste Sätze (`FEST`)
 
@@ -296,7 +329,9 @@ Wörtlich aus `widerlegung.js`. Platzhalter: `{art}` Figur mit Artikel vom Brett
 der angreifenden Figur, `{mit}` Figur im Dativ, `{hinter}` Figur hinter der Fesselung, `{l}` Linie oder Reihe, `{cp}`
 Bauern mit Komma, `{seite}` Weiß/Schwarz, `{was}` und `{gegen}` Steine als Liste, `{zug}` der falsche Zug, `{n}` Bauern, `{wer}` eigene
 Figur mit „Dein“/„Deine“ vom Brett. In WL.5: `{was}` auch die Art des Tauschs („den Damentausch“), `{u}` die Teilsätze
-des Unterschieds (der erste groß), `{zug}` auch der gespielte oder der Partiezug.
+des Unterschieds (der erste groß), `{zug}` auch der gespielte oder der Partiezug. In WL.7: `{zahl}` Wert als Zahl
+(`zahl`), `{wort}` Wort der Skala (`wort`), `{platz}` Platz, `{n}` auch die Zahl der legalen Züge oder der Züge bis Matt,
+`{nicht}` der verlockende Zug der Pointe, `{z}` in `rangliste` die Liste der Einträge.
 Schrittsätze beginnen mit dem Zug (`Rg4 sperrt …`); mehrere Teile werden mit Komma und „und“ verbunden. Neue Sätze
 brauchen vor dem Hochladen eine Vertonung (PLAN.md, Abschnitt 6).
 
@@ -369,6 +404,15 @@ brauchen vor dem Hochladen eine Vertonung (PLAN.md, Abschnitt 6).
 - `uGrundreihe`: in deinem Weg hat dein König auf der Grundreihe keine Luft
 - `uKeiner`: Der beste Weg ist um {cp} Bauern besser.
 - `partie`: In der Partie kam {zug}.
+- `rang`: {z} ({zahl}, {wort})
+- `rangliste`: Die besten Züge: {z}.
+- `rangIch`: Dein Zug {z} steht auf Platz {platz} von {n} ({zahl}, {wort}).
+- `mattFuer`: Matt in {n}
+- `mattGegen`: Matt gegen dich in {n}
+- `gesamt`: Nach dem besten Zug {z} stehst du {wort} ({zahl}).
+- `gesamtGleich`: Nach dem besten Zug {z} ist die Stellung ausgeglichen ({zahl}).
+- `gesamtEnde`: Nach dem besten Zug {z} ist die Partie für dich {wort} ({zahl}).
+- `pointe`: Hier ist {zug} richtig, nicht {nicht}.
 
 ## Aufruf für den Einbau (BE.9)
 
@@ -434,6 +478,23 @@ const R = await urteilMehr(K, rechne);        // erst nach „Mehr“ bzw. für 
   liest es aus der Zeile des gespielten Zugs.
 - **Prüfung:** `pruefeUrteil(R, wert)` wie `pruefeFolge`, auf dem vollständigen Urteil; der eigene Weg wird gegen die
   Zeile des gespielten Zugs geprüft.
+
+## Aufruf für den Einbau (BE.19)
+
+```js
+// hinter „Mehr“ einer Karte: K = begruendungKurz(…) oder urteilKurz(…) hat die Werte vor dem Zug schon (K.w)
+const R = rangliste(K.w, K.uci), G = gesamtlage(K.w);          // sofort, ohne Rechnung: de(G.satz), de(R.satz), de(R.ich.satz)
+const U = await ueberblick(fen, rechne, {w: K.w, gespielt: K.uci}); // Folge des besten Zugs mit Pointen, „Ich rechne …“
+const P = await pointen(F, rechne);   // Pointen in einer schon gezeigten Folge F (R.widerlegung, B.folge, R.wege.best)
+```
+
+- **Anzeige:** Rangliste und Gesamtlage hinter „Mehr“. In einer Folge hält die Anzeige beim Schritt `F.schritte[p.i]` an
+  und zeigt `de(p.satz)`, auf Wunsch die Schritte von `p.widerlegung`, ihr Ergebnissatz und `p.fehler`; dann geht die
+  Folge weiter. „Eigene Idee prüfen“: Zug des Lernenden auf dem Brett, dann `urteil`/`begruendung` für diesen Zug wie bei
+  BE.10/BE.11 und `rangliste(K.w, uci).ich.satz` für seinen Platz.
+- **Rechenzeit:** `rangliste` und `gesamtlage` keine. `pointen` ein Aufruf mit allen Zügen je Schritt des Lernenden
+  (höchstens drei bei `FOLGE_MAX`) und bis zu acht je Pointe. `ueberblick` dazu bis zu fünf für die Folge.
+- **Prüfung:** `pruefeUeberblick(U, wert)` wie `pruefeFolge`; sie findet auch fehlende oder überzählige Pointen.
 
 ## Datenlage aus WL.2 (`widerlegung-wert.json`)
 

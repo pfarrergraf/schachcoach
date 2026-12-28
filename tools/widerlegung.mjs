@@ -23,6 +23,11 @@
 //   STOCKFISH=$HOME/.local/bin/stockfish node tools/widerlegung.mjs --urteil
 // Rechnet je Fassung urteil() für Dd4 (mit Partiezug Td5), Td5 und (nur c4) Da6 (Werte gemeinsam, vor dem Zug und beim Verteidiger
 // alle Züge, sonst MULTI) und schreibt den Block URTEIL am Ende von tests/widerlegung-faelle.mjs neu.
+//
+// WL.7, Rangliste, Gesamtlage, Pointe in der Folge (PLAN.md 16.1), Stellung aus dem Plan:
+//   STOCKFISH=$HOME/.local/bin/stockfish node tools/widerlegung.mjs --rang
+// Rechnet ueberblick() mit dem gespielten Zug Sxe3 und widerlegung() für Td6 (Werte gemeinsam, mit allen Zügen, wo das Modul sie
+// verlangt, sonst MULTI) und schreibt tests/widerlegung-rang.mjs neu.
 import fs from 'fs';import os from 'os';import path from 'path';import readline from 'readline';import {fileURLToPath} from 'url';
 import {Chess} from '../chess.js';import * as Wl from '../widerlegung.js';import {pool,info} from './engine.mjs';
 
@@ -95,7 +100,27 @@ async function urteile(){
  fs.writeFileSync(datei,(i<0?alt.replace(/\n*$/,'\n'):alt.slice(0,i+1))+block.slice(1));console.log('geschrieben: tests/widerlegung-faelle.mjs');
 }
 
+export const RANG_FEN='k2r3r/p5pp/PpN2p2/1P1n4/4p3/R1P1P3/6PP/5RK1 b - - 0 1';
+async function rang(){
+ const e=info();if(e.kind!='native')throw new Error('natives Stockfish nötig (STOCKFISH=...), gefunden: '+e.path);
+ const P=await pool(A.FAEDEN,{threads:1,hash:64}),werte={};
+ const rechne=async(f,{alle})=>{const k=Wl.epd(f),n=new Chess(f).moves().length,multi=alle?n:A.MULTI;
+  if(!werte[k]||alle&&werte[k].length<n){const L=await P.analyse(f,{depth:A.TIEFE,multi});
+   const flach=L.filter(l=>l.depth<A.TIEFE);if(flach.length)throw new Error('Tiefe '+flach[0].depth+' in '+f);werte[k]=kurz(L)}
+  return werte[k].map(([cp,depth,...pv])=>({cp,depth,pv}))};
+ const U=await Wl.ueberblick(RANG_FEN,rechne,{gespielt:'Nxe3'}),W=await Wl.widerlegung(RANG_FEN,'Rd6',rechne);P.close();
+ console.log(U.text);console.log('Folge:',U.folge.schritte.map(s=>s.san).join(' '));
+ for(const p of U.pointen)console.log('Pointe',p.i,p.satz,'·',p.widerlegung.schritte.map(s=>s.san).join(' '),'·',p.widerlegung.ergebnis.satz);
+ console.log('Td6:',W.schritte.map(s=>s.satz).join(' '),W.ergebnis.satz);
+ const datei=path.join(ROOT,'tests/widerlegung-rang.mjs');
+ fs.writeFileSync(datei,'// WL.7: Werte für Rangliste, Gesamtlage und Pointe (PLAN.md 16.1), gerechnet mit tools/widerlegung.mjs --rang: natives Stockfish,\n'+
+  '// Tiefe '+A.TIEFE+', alle Züge, wo das Modul sie verlangt, sonst '+A.MULTI+'; Zeilen [cp, Tiefe, ...Hauptzeile in UCI, höchstens '+A.PV+' Züge]. Die Tests rechnen nichts neu.\n'+
+  'export const RANG={fen:'+JSON.stringify(RANG_FEN)+',werte:{\n'+Object.entries(werte).map(([k,L])=>' '+JSON.stringify(k)+':'+JSON.stringify(L)).join(',\n')+'}};\n');
+ console.log('geschrieben: tests/widerlegung-rang.mjs');
+}
+
 async function main(){
+ if(process.argv.includes('--rang'))return rang();
  if(process.argv.includes('--begruendung'))return begruenden();
  if(process.argv.includes('--urteil'))return urteile();
  const e=info();if(e.kind!='native')throw new Error('natives Stockfish nötig (STOCKFISH=...), gefunden: '+e.path);

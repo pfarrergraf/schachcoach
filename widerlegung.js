@@ -38,6 +38,12 @@ export const K={
  WEG_MAX:5,          // PLAN: „bis zu sechs Halbzüge“ je Weg; ungerade, damit jeder Weg nach dem eigenen Zug endet und Material und
                      // Merkmale nicht mitten in einem Tausch gezählt werden
  UNTERSCHIED_MAX:3,  // höchstens so viele Merkmale im Satz des Unterschieds
+ // Rangliste, Gesamtlage, Pointe in der Folge (PLAN 16.1)
+ RANG_MAX:4,         // PLAN: „die drei bis vier besten Züge“
+ LAGE_LEICHT_CP:50,  // Gesamtlage und Wort je Zug: ab diesem Betrag „leicht besser/schlechter“, darunter „ausgeglichen“
+ LAGE_DEUTLICH_CP:150, // ab diesem Betrag „deutlich besser/schlechter“
+ LAGE_ENTSCHIEDEN_CP:1000, // ab diesem Betrag (oder Matt) „gewonnen/verloren“
+ POINTE_CP:100,      // PLAN: Pointe, wo ein verlockender Zug des Lernenden mindestens so viel schlechter ist als der beste
 };
 
 const ART={p:'den Bauern',n:'den Springer',b:'den Läufer',r:'den Turm',q:'die Dame',k:'den König'},
@@ -225,6 +231,16 @@ export const FEST={
  uGrundreihe:'in deinem Weg hat dein König auf der Grundreihe keine Luft',
  uKeiner:'Der beste Weg ist um {cp} Bauern besser.',
  partie:'In der Partie kam {zug}.',
+ // Rangliste, Gesamtlage, Pointe in der Folge (PLAN 16.1)
+ rang:'{z} ({zahl}, {wort})',
+ rangliste:'Die besten Züge: {z}.',
+ rangIch:'Dein Zug {z} steht auf Platz {platz} von {n} ({zahl}, {wort}).',
+ mattFuer:'Matt in {n}',
+ mattGegen:'Matt gegen dich in {n}',
+ gesamt:'Nach dem besten Zug {z} stehst du {wort} ({zahl}).',
+ gesamtGleich:'Nach dem besten Zug {z} ist die Stellung ausgeglichen ({zahl}).',
+ gesamtEnde:'Nach dem besten Zug {z} ist die Partie für dich {wort} ({zahl}).',
+ pointe:'Hier ist {zug} richtig, nicht {nicht}.',
 };
 // Teilsatz zu einem Baustein (setzt pruefe voraus; Figurennamen kommen vom Brett)
 export function teil(fen,san,b){const x=lage(fen,san);if(!x)return null;
@@ -373,7 +389,7 @@ export function lageSatz(fen,L){if(L.t=='schach')return FEST.lageSchach;if(L.t==
  if(L.t=='angriff')return fuell(FEST.lageAngriff,{wer:DEIN[Bg.brett(fen)[L.z].t],z:L.z});
  return fuell({matt:FEST.lageMatt,umwandlung:FEST.lageUmwandlung,drohung:FEST.lageDrohung}[L.t],{z:L.d})}
 // Verlockend, aber schlechter (Antwort wl-q2): Züge, die auf den ersten Blick etwas gewinnen (naheliegend) und mindestens
-// VERLOCKEND_CP verlieren. Schlagzüge nach Wert der geschlagenen Figur, dann Schachs, dann die übrigen; bei Gleichstand der
+// grenze (VERLOCKEND_CP, für die Pointe POINTE_CP) verlieren. Schlagzüge nach Wert der geschlagenen Figur, dann Schachs, dann die übrigen; bei Gleichstand der
 // Zug, den Spieler von 1200 bis 1499 häufiger spielen, laut `mensch`, danach der Wert. Dazu der früher gespielte Zug, wenn er
 // ebenso viel verliert, auch ohne ersten Blick. Höchstens VERLOCKEND_MAX; der früher gespielte Zug behält immer seinen Platz.
 // mensch: Zugliste der Stellung aus human.json ([[san, anteil, cp]]) oder null.
@@ -396,9 +412,9 @@ export function naheliegend(fen,u,fl=flach(fen)){const m=zug(fen,u);if(!m)return
  if(/[+#]$/.test(m.san)){if(m.captured)return true;const c=new Chess(fen);c.move(m);const B=Bg.brett(c.fen()),er=anders(m.color);
   for(const [f,s] of Object.entries(B))if(s.c==er&&'nbrq'.includes(s.t)&&c.attackers(f,m.color).includes(m.to))return true}
  const g=fl[u];return g>0&&Object.values(fl).filter(x=>x>g).length<K.FLACH_PLATZ}
-export function verlockende(fen,w,u,frueher=null,mensch=null){const b=w.z[0],fr=frueher&&zug(fen,frueher),fu=fr&&uci(fr),fl=flach(fen);
+export function verlockende(fen,w,u,frueher=null,mensch=null,grenze=K.VERLOCKEND_CP){const b=w.z[0],fr=frueher&&zug(fen,frueher),fu=fr&&uci(fr),fl=flach(fen);
  const anteil=e=>mensch?.find(m=>m[0]==e.san)?.[1]??0;
- const schlecht=e=>e.uci!=u&&(matt(b.cp)&&b.cp>0?!(matt(e.cp)&&e.cp>0):b.cp-e.cp>=K.VERLOCKEND_CP);
+ const schlecht=e=>e.uci!=u&&(matt(b.cp)&&b.cp>0?!(matt(e.cp)&&e.cp>0):b.cp-e.cp>=grenze);
  const art=e=>{const m=zug(fen,e.uci);return m.captured?W[m.captured]*10:/[+#]$/.test(m.san)?1:0};
  const N=w.z.filter(e=>e.uci!=fu&&schlecht(e)&&naheliegend(fen,e.uci,fl)).sort((x,y)=>art(y)-art(x)||anteil(y)-anteil(x)||y.cp-x.cp||x.san.localeCompare(y.san));
  const f=fu&&w.z.find(e=>e.uci==fu&&schlecht(e)),o=f?[...N.slice(0,K.VERLOCKEND_MAX-1),f]:N.slice(0,K.VERLOCKEND_MAX);
@@ -600,3 +616,64 @@ export function pruefeUrteil(R,wert){const F=[],m=zug(R.fen,R.uci);if(!m||m.san!
  return F}
 // Werte für den eigenen Weg: in der Stellung vor dem Zug zählt nur die Zeile des gespielten Zugs (sie ist dort der „beste“)
 const Wl0=(f,R,w,ich,wert)=>f==R.fen?{t:w.t,z:[ich]}:wert(f);
+
+// ---------- 10. Rangliste, Gesamtlage, Pointe in der Folge (PLAN 16.1). Neu dazu; die Aufrufe oben bleiben, wie sie sind.
+// Wort zu einem Wert aus Sicht der Seite am Zug: gewonnen, deutlich besser, leicht besser, ausgeglichen, leicht schlechter,
+// deutlich schlechter, verloren (Grenzen LAGE_*; Matt zählt als gewonnen bzw. verloren)
+export function wort(cp){const a=Math.abs(cp),s=cp>0?'besser':'schlechter';
+ return a>=K.LAGE_ENTSCHIEDEN_CP?(cp>0?'gewonnen':'verloren'):a>=K.LAGE_DEUTLICH_CP?'deutlich '+s:a>=K.LAGE_LEICHT_CP?'leicht '+s:'ausgeglichen'}
+// Zahl zu einem Wert: Bauern mit Vorzeichen („+1,2“, „-3,4“; was auf 0,0 rundet, ohne Vorzeichen), Matt als „Matt in n“ oder „Matt gegen dich in n“ (n Züge)
+export const zahl=cp=>{if(matt(cp))return fuell(cp>0?FEST.mattFuer:FEST.mattGegen,{n:Math.round((1e4-Math.abs(cp))/10)});const t=bauern(cp).replace(/^-(?=0,0$)/,'');return(cp>0&&t!='0,0'?'+':'')+t};
+// Platz eines Werts: 1 + Zahl der Züge mit höherem Wert (gleiche Werte teilen sich den Platz)
+const platz=(w,cp)=>1+w.z.filter(e=>e.cp>cp).length;
+const eintrag=(w,e)=>({platz:platz(w,e.cp),san:e.san,uci:e.uci,cp:e.cp,wort:wort(e.cp),zahl:zahl(e.cp)});
+// Rangliste aus den Werten vor dem Zug (alle Züge, wie in begruendungKurz/urteilKurz: B.w, R.w): die besten RANG_MAX Züge mit
+// Wort und Zahl aus Sicht des Lernenden, auch wenn alle schlecht sind; mit u (gespielter Zug) dazu sein Platz unter allen Zügen.
+// Rechnet nichts. -> {z:[{platz, san, uci, cp, wort, zahl, satz}], ich:{…, n, satz}|null, satz}
+export function rangliste(w,u=null){const z=w.z.slice(0,K.RANG_MAX).map(e=>{const x=eintrag(w,e);return{...x,satz:fuell(FEST.rang,{z:x.san,zahl:x.zahl,wort:x.wort})}});
+ const e=u&&w.z.find(x=>x.uci==u),ich=e?{...eintrag(w,e),n:w.z.length}:null;if(ich)ich.satz=fuell(FEST.rangIch,{z:ich.san,platz:ich.platz,n:ich.n,zahl:ich.zahl,wort:ich.wort});
+ return{z,ich,satz:fuell(FEST.rangliste,{z:liste(z.map(x=>x.satz))})}}
+// Gesamtlage nach dem besten Zug, aus denselben Werten. Rechnet nichts. -> {t (Wort), san, cp, zahl, satz}
+export function gesamtlage(w){const b=w.z[0],t=wort(b.cp),v={z:b.san,wort:t,zahl:zahl(b.cp)};
+ return{t,san:b.san,cp:b.cp,zahl:v.zahl,satz:fuell(t=='ausgeglichen'?FEST.gesamtGleich:/gewonnen|verloren/.test(t)?FEST.gesamtEnde:FEST.gesamt,v)}}
+// Pointe in einer fertigen Folge F (folge, widerlegung, Wege des Urteils): an jedem Schritt des Lernenden außer dem ersten Zug der
+// Folge (dessen verlockende Züge nennt schon die Begründung) die Stellung mit allen Zügen rechnen; liegt dort ein verlockender
+// Zug (verlockende mit grenze POINTE_CP) mindestens POINTE_CP hinter dem Zug der Folge, hält die Erklärung an: der
+// verlockendste mit Satz und Widerlegung (wie folge). Der Zug der Folge muss in diesen Werten der beste sein, sonst keine Pointe.
+// lernender: Farbe; ohne Angabe bei einer Widerlegung (F.falsch) der Verteidiger, sonst der Angreifer (die Seite, die beginnt).
+// Je Schritt des Lernenden ein Aufruf, je Pointe dazu bis zu acht. -> {p:[{i, san, nicht:{san, uci, cp, verlust}, satz, fehler,
+// widerlegung}], fertig, tiefe}
+export async function pointen(F,rechne,{lernender=null}={}){const l=lernender??(F.falsch?anders(F.angreifer):F.angreifer),p=[];let fertig=true,tiefe=null;
+ const t=x=>{if(x?.tiefe!=null)tiefe=tiefe==null?x.tiefe:Math.min(tiefe,x.tiefe)};
+ for(const [i,s] of F.schritte.entries()){if(!i||new Chess(s.fen).turn()!=l)continue;
+  const w=await werte(rechne,s.fen,true);if(!w){fertig=false;continue}t({tiefe:w.t});if(w.z[0].uci!=s.uci)continue;
+  const v=verlockende(s.fen,w,s.uci,null,null,K.POINTE_CP)[0];if(!v)continue;
+  const W=await widerlegung(s.fen,v.uci,rechne);t(W);if(!W.fertig)fertig=false;
+  p.push({i,san:s.san,nicht:{san:v.san,uci:v.uci,cp:v.cp,verlust:v.verlust},satz:fuell(FEST.pointe,{zug:s.san,nicht:v.san})+' '+verlockendSatz(w,v),
+   fehler:fuell(FEST.waere,{zug:v.san}),widerlegung:W})}
+ return{p,fertig,tiefe}}
+// Alles für „Mehr“ an einer Stellung (fen vor dem Zug): Rangliste und Gesamtlage aus w (ohne w: ein Aufruf mit allen Zügen),
+// die Folge des besten Zugs (bis FOLGE_RICHTIG Halbzüge) und ihre Pointen. gespielt: Zug des Lernenden für seinen Platz.
+// -> {fen, rangliste, gesamtlage, folge, pointen:[…], text (Gesamtlage, Rangliste, Platz), fertig, tiefe}
+export async function ueberblick(fen,rechne,{w=null,gespielt=null}={}){const m=gespielt&&zug(fen,gespielt);if(gespielt&&!m)throw new Error('Zug nicht legal: '+gespielt);
+ w=w??await werte(rechne,fen,true);if(!w?.z.length)return{fen,rangliste:null,gesamtlage:null,folge:null,pointen:[],text:FEST.offen,fertig:false,tiefe:w?.t??null};
+ const R=rangliste(w,m?uci(m):null),G=gesamtlage(w),F=await folge(fen,rechne,{max:K.FOLGE_RICHTIG,w0:w}),P=await pointen(F,rechne);
+ const tiefe=[w.t,F.tiefe,P.tiefe].filter(x=>x!=null).reduce((a,b)=>Math.min(a,b),Infinity),fertig=F.fertig&&P.fertig;
+ return{fen,rangliste:R,gesamtlage:G,folge:F,pointen:P.p,text:[G.satz,R.satz,R.ich?.satz].filter(Boolean).join(' ')+(fertig?'':' '+FEST.offen),
+  fertig,tiefe:tiefe==Infinity?null:tiefe}}
+// Prüfung eines fertigen Überblicks gegen Brett und Werte (wie pruefeFolge). Liste der Fehler.
+export function pruefeUeberblick(U,wert){const F=[],w=wert(U.fen);if(!w)return['kein Wert'];
+ const u=U.rangliste.ich?.uci??null;if(JSON.stringify(rangliste(w,u))!=JSON.stringify(U.rangliste))F.push('Rangliste nicht gedeckt');
+ if(JSON.stringify(gesamtlage(w))!=JSON.stringify(U.gesamtlage))F.push('Gesamtlage nicht gedeckt');
+ if(U.folge.start!=U.fen||U.folge.schritte[0]?.uci!=w.z[0].uci)F.push('Folge beginnt nicht mit dem besten Zug');
+ if(U.folge.schritte.length>K.FOLGE_RICHTIG)F.push('Folge zu lang');F.push(...pruefeFolge(U.folge,wert).map(f=>'Folge: '+f));
+ const l=U.folge.angreifer,soll=U.folge.schritte.map((s,i)=>{if(!i||new Chess(s.fen).turn()!=l)return-1;const ws=wert(s.fen);
+  return ws&&ws.z[0].uci==s.uci&&verlockende(s.fen,ws,s.uci,null,null,K.POINTE_CP).length?i:-1}).filter(i=>i>=0);
+ if(JSON.stringify(soll)!=JSON.stringify(U.pointen.map(P=>P.i)))F.push('Pointen an den falschen Schritten: '+U.pointen.map(P=>P.i)+' statt '+soll);
+ for(const P of U.pointen){const s=U.folge.schritte[P.i],wo='Pointe '+P.san+': ';if(!s||!P.i||s.san!=P.san||new Chess(s.fen).turn()!=l){F.push(wo+'kein Schritt des Lernenden');continue}
+  const ws=wert(s.fen),v=ws&&verlockende(s.fen,ws,s.uci,null,null,K.POINTE_CP)[0];
+  if(!v||ws.z[0].uci!=s.uci||v.uci!=P.nicht.uci||v.verlust!=P.nicht.verlust)F.push(wo+'nicht gedeckt');
+  else if(P.satz!=fuell(FEST.pointe,{zug:s.san,nicht:v.san})+' '+verlockendSatz(ws,v))F.push(wo+'Satz nicht aus den Werten');
+  if(P.widerlegung.fen!=s.fen||P.widerlegung.falsch!=P.nicht.san)F.push(wo+'Widerlegung passt nicht');else F.push(...pruefeFolge(P.widerlegung,wert).map(f=>wo+f))}
+ for(const x of [U.text,...U.pointen.map(P=>P.satz)])if(/\{\w+\}/.test(x))F.push('Platzhalter übrig: '+x);
+ return F}
