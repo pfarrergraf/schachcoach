@@ -2,14 +2,68 @@
 
 ## Nächster Schritt
 
-Nach Übernahme des Commitauftrags mit PW.3 beginnen: `tools/kontrast.mjs`, `kontrast.json`, `pruef.json`.
-Datenvertrag: `docs/vision-2500/PLAN.md`, Abschnitt 5 „Geprüfte Stellungen“ und Abschnitt 6, PW.3/PW.4.
-Je Datei mindestens 600 Stellungen mit beiden Urteilen; zusätzlich 600 Prüfaufgaben in `pruef.json`.
-Quelle ausschließlich Lichess-Aufgabentabelle (CC0), Rohdaten nach `/tmp/schachcoach-pw/`.
-Verschiedene Partien, keine geteilte Stellung mit Prüfdatei oder `puzzles.json`; Anteile Schlagzug/Schach je Klasse
-höchstens zehn Prozentpunkte auseinander. Jede Angabe mit nativer Tiefe 20 belegen.
-Immer `STOCKFISH=$HOME/.local/bin/stockfish` setzen, insgesamt höchstens 16 Fäden. Keine Tabu-Pfade öffnen.
-PW.1/PW.2 sind in dieser Runde abgeschlossen und gemeinsam zur Übernahme vorbereitet. PW.4 folgt nach PW.3.
+PW.3 ist fertig. Der Runner soll `handoff/lanes/pw.commit.json` übernehmen; `ready` bleibt bis zur
+Erzeugung dieses Commits `null`. Danach genau PW.4: Trennung und Merkmalsanteile als Regressionstest
+prüfen, einschließlich absichtlich geteilter Aufgabe/Partie/Stellung und verschobener Anteile.
+Datenvertrag: `docs/vision-2500/PLAN.md`, Abschnitte 5/6. Keine Neuberechnung nötig.
+
+Für PW.4: `tools/kontrast.mjs` exportiert `positions`, `features`, `game`, `inspectPairs`.
+`kontrast.json` und `pruef.json` enthalten `{v,quelle,paare}`; nur `pruef.json` enthält zusätzlich
+`aufgaben` im Format von `puzzles.json`. `kontrast-wert.json` enthält native Tiefe-20-Belege unter
+`positions`, Quellaufgaben unter `aufgaben` und die aus der ganzen CSV ermittelten ursprünglichen
+Aufgaben/Partien unter `bestand.{ids,partien}`. Partie = normalisierte achtstellige Lichess-Kennung.
+Bei der Trennung auch die Stellungen innerhalb der Lösungen und nach dem sicheren Zug beachten;
+Halbzug-/Zugzähler ignorieren. Nur `STOCKFISH=$HOME/.local/bin/stockfish`, maximal 16 Fäden.
+
+## Runde 28.12.2026, Konto x2 – PW.3
+
+- `tools/kontrast.mjs` erzeugt die drei neuen Dateien fortsetzbar. Rohkandidaten, Arbeitsstand und Logs
+  ausschließlich in `/tmp/schachcoach-pw/`. Quelle: lokale Lichess-Aufgabentabelle (CC0), kein Netz.
+- Alle 8.191 vorhandenen Aufgaben in der gesamten CSV nachgeschlagen und ihre Partien ausgeschlossen.
+  Auswahl aus 2.536.336 kurzen Aufgaben (900–2499, Popularität mindestens 80); keine Änderung an `puzzles.json`.
+- `kontrast.json`: **600 Stellungen, 1.200 Einträge** (je sicher/fehler).
+- `pruef.json`: **600 weitere Stellungen, 1.200 Einträge und 600 Prüfaufgaben**.
+- Beide Dateien: 38 Stellungen je 100er-Band 900–1699, 37 je Band 1700–2499. Die Wertung gehört zur
+  Quellaufgabe und wird ausdrücklich nicht als Schwierigkeit der Sicherheitsfrage ausgegeben.
+- Native Stockfish-Tiefe 20, maximal 16 Prozesse mit je einem Faden. **4.722 Stellungsbelege** in
+  `kontrast-wert.json`, mit FEN, Tiefe, cp aus Sicht der ziehenden Seite und Hauptvariante.
+  Tiefe 8 dient nur der Vorauswahl und erscheint nicht in den ausgegebenen Belegen.
+- Die Ursprungsstellung liegt zwischen −300 und +300 cp; der Fehler verliert mindestens 200 cp;
+  der sichere Zug höchstens 30 cp und bleibt über −150 cp. Er schlägt oder zieht auf ein vorher
+  angegriffenes Feld. Die erste Bestrafung und alle späteren eigenen Lösungszüge der Prüfaufgabe
+  sind native Bestzüge in Tiefe 20. Nicht passende Quelllösungen werden verworfen.
+- Sichtbare Merkmale sind sogar je Paar gleich: Training je Klasse 202 Schlagzüge / 6 Schachgebote,
+  Prüfung je Klasse 204 Schlagzüge / 8 Schachgebote. Differenz der Anteile jeweils 0 Prozentpunkte.
+- Partien werden vor der Auswahl deterministisch einer Datei zugeordnet. Vollständige Lösungsstellungen
+  und sichere Folgestellungen werden gegen Bestand und andere Datei gesperrt. Der allgemeine
+  Regressionstest mit Fehler-Injektionen ist bewusst die nächste Scheibe PW.4.
+- `tools/check.mjs` prüft nun auch beide Dateien allein anhand der Belege und meldet fehlende Werte
+  als Fehler. Isolierte Lektionsfixtures mit `LF` bleiben eigenständig prüfbar.
+- Neue Werkzeugtests: Grenzwerte und Vorzeichen, angegriffene Felder vor dem Zug, Partiekennungen,
+  vollständige Lösungsstellungen, falsche Bestrafung, fehlende/zu flache Belege, Quellbelege und Paarvollständigkeit.
+  Produktionsdatentest prüft sämtliche Angaben und weist einen absichtlich entfernten Beleg zurück.
+- Ausschließlich PW.3 in TASKS.md abgehakt. Keine Änderungen an Shared-JS-Dateien und keine neuen Stimmtexte.
+
+### Gate PW.3
+
+- `STOCKFISH=$HOME/.local/bin/stockfish W=16 npm run precompute`: Exit 0, 0 neue Stellungen,
+  1.901 insgesamt; `book.json` unverändert.
+- `node --test tests/kontrast-tool.test.mjs tests/kontrast-data.test.mjs`: beide Dateisuiten grün.
+- `node --test tests/*.test.mjs`: **32 von 33 Dateisuiten grün**; ausschließlich die bekannte
+  `tests/varianten.test.mjs`-Sandbox-Ausnahme. Direkter Lauf: 5/6 Einzeltests grün, nur die
+  `spawnSync`-Ausgabeprüfung scheitert an leerem stdout. Minimale Reproduktion bestätigt `error.code=EPERM`
+  bei leerem stdout/stderr. Integratorantwort vom 28.12., 08:35 erlaubt die Übergabe mit dieser Ausnahme;
+  der Runner prüft das volle Gate vor dem Merge außerhalb der Sandbox.
+- `node tools/check.mjs`: Exit 0, 144 Lektionen; ausschließlich die drei bereits markierten
+  Gambit-Hinweise (damiano, fishing-pole, kg-trap).
+- `git diff --check`: grün. Kein eigener Commit, Merge oder Push. Commitauftrag liegt bei.
+
+### Einbindung durch andere Spuren
+
+Für TE stehen `kontrast.json` und `pruef.json` bereit: Paare liegen im Feld `paare`, Prüfaufgaben in
+`pruef.json.aufgaben`; `pruef.json` erst zur Prüfung laden. `kontrast-wert.json` ist ein reiner
+Werkzeugbeleg und braucht keinen Laufzeit-/Service-Worker-Eintrag. Einbindung in Shared Files bleibt beim Integrator/TE.
+Die bereits offene Nachvertonung aus PW.2 bleibt unverändert (siehe unten).
 
 ## Runde 28.12.2026, Konto x2 – PW.1 und PW.2
 

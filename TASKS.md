@@ -197,7 +197,7 @@ gehen zusammen nach `main`.
 
 - [x] PW.1 Werkzeug rechnet jede Stellung aller Widerlegungen vor (`wider-wert.json`), `check.mjs` prüft damit jeden Zug des Bestrafenden (höchstens 60 cp Verlust gegenüber dem besten)
 - [x] PW.2 Belegte Fehler in den Lektionen beheben; Liste der Folgen mit schwächerer Verteidigung in den Statusbericht
-- [ ] PW.3 `tools/kontrast.mjs`: `kontrast.json` und `pruef.json` aus Lichess-Aufgaben, die nicht in `puzzles.json` stehen, jede Angabe mit Tiefe 20 belegt
+- [x] PW.3 `tools/kontrast.mjs`: `kontrast.json` und `pruef.json` aus Lichess-Aufgaben, die nicht in `puzzles.json` stehen, jede Angabe mit Tiefe 20 belegt
 - [ ] PW.4 Test der Trennung (Aufgabe, Partie, Stellung) und der Anteile von Schlagzug und Schach je Urteilsklasse
 
 ## OS – Offenes Projekt: Schutz, Lizenzen, Beitragsregeln

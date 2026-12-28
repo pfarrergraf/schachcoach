@@ -1,17 +1,18 @@
 {
   "lane": "pw",
   "ready": null,
-  "ready_base": "af7603f8ca35bd0c77d95a93653f35156dae7690",
+  "ready_base": "32aff38d935733ef7aa9d5cfc5cb91f45b533afe",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "audio/: neun geänderte w-Erklärungen aus acht Lektionen nachvertonen; genaue Liste in lanes/status/pw.md. Zugriff ist für PW tabu. Keine Änderung an Shared-JS-Dateien nötig."
+    "audio/: neun geänderte w-Erklärungen aus acht Lektionen nachvertonen; genaue Liste in lanes/status/pw.md. Zugriff ist für PW tabu. Keine Änderung an Shared-JS-Dateien nötig.",
+    "TE/Integrator: kontrast.json und pruef.json sind verfügbar ({v,quelle,paare}, pruef.json zusätzlich aufgaben). Laufzeiteinbindung in app.js/sw.js gemäß TE; Prüfdatei erst zur Prüfung laden. kontrast-wert.json ist nur für Werkzeuge/Gate, kein Service-Worker-Eintrag nötig."
   ],
   "questions": [],
-  "next": "PW.1/PW.2 sind vollständig vorbereitet: 170 Widerlegungen, 708 aktuelle Stellungen, neun Fehler in acht Lektionen behoben; check liest alle Belege. Commitauftrag handoff/lanes/pw.commit.json vom Runner committen lassen und danach bereit-SHA setzen. Voll-Gate erneut außerhalb der Sandbox: lokal 30/31 Dateisuiten grün, ausschließlich bekannte varianten.test.mjs/spawnSync-EPERM-Ausnahme; check Exit 0, drei bereits markierte Gambit-Hinweise. Danach genau PW.3: tools/kontrast.mjs, kontrast.json und pruef.json nach docs/vision-2500/PLAN.md Abschnitte 5/6. Quelle Lichess CC0, Rohdaten nur /tmp/schachcoach-pw/, strikt getrennte Aufgaben/Partien/Stellungen und ausgeglichene Schlag-/Schachanteile; je Datei 600 Stellungen mit beiden Urteilen, dazu 600 Prüfaufgaben in pruef.json. Jede Angabe native Tiefe 20, STOCKFISH=$HOME/.local/bin/stockfish, höchstens 16 Fäden. PW.4 später. Integrator-Nacharbeit: neun geänderte Erklärungen nachvertonen (Liste im Status).",
+  "next": "PW.3 fertig: Commitauftrag handoff/lanes/pw.commit.json vom Runner übernehmen lassen. Danach genau PW.4: Regressionstest für getrennte Aufgaben, normalisierte GameUrl-Partien und sämtliche Stellungen zwischen kontrast.json, pruef.json und puzzles.json; absichtliche Überschneidungen und Merkmalsverschiebungen müssen scheitern. kontrast-wert.json liefert bestand.ids/partien für die 8191 bisherigen Aufgaben sowie aufgaben-Quellbelege und 4722 native Tiefe-20-Stellungsbelege. Beide Dateien enthalten 600 Stellungen mit beiden Urteilen; pruef.json zusätzlich 600 Prüfaufgaben über 16 Wertungsbänder. Werte sind vollständig; keine Neuberechnung nötig. Gate: 32/33 Dateisuiten grün, allein bekannte varianten.test.mjs/spawnSync-EPERM-Sandbox-Ausnahme (Integratorantwort); check Exit 0, nur drei markierte Gambit-Hinweise. Details und Format in lanes/status/pw.md. Danach PW.4 abhaken und neue Übergabe. Nur STOCKFISH=$HOME/.local/bin/stockfish, maximal 16 Fäden; Tabu-Pfade nie öffnen.",
   "round": {
     "turns": 1,
-    "minutes": 30,
+    "minutes": 25,
     "account": "x2"
   }
 }
