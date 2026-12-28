@@ -1,0 +1,75 @@
+// WL.2: 40 falsche erste Züge aus Lichess-Aufgaben, Widerlegung mit nativem Stockfish gerechnet (tools/widerlegung.mjs,
+// eingefroren in widerlegung-wert.json). Der Test rechnet nichts: er baut jede Folge aus den gespeicherten Werten neu auf,
+// prüft sie mit pruefeFolge und zusätzlich mit eigenen Prädikaten, die nur chess.js nutzen, weil pruefeFolge dieselben
+// Funktionen wie die Erzeugung verwendet.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'fs';
+import {Chess} from '../chess.js';import * as Wl from '../widerlegung.js';import {AUSWAHL,falscherZug} from '../tools/widerlegung.mjs';
+
+const D=JSON.parse(fs.readFileSync(new URL('../widerlegung-wert.json',import.meta.url),'utf8')),F=D.faelle;
+const echt=c=>fen=>{const L=c.werte[Wl.epd(fen)];return L?L.map(([cp,depth,...pv])=>({cp,depth,pv})):null};
+const wert=c=>fen=>{const L=echt(c)(fen);return L?Wl.lies(fen,L):null};
+const zug=(fen,m)=>{try{return new Chess(fen).move(/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(m)?{from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]}:m)}catch{return null}};
+const WERT={p:1,n:3,b:3,r:5,q:9,k:0};
+const material=(fen,f)=>{let n=0;for(const z of new Chess(fen).board().flat())if(z&&z.color==f)n+=WERT[z.type];return n};
+const stueck=(fen,f,t)=>new Chess(fen).board().flat().filter(z=>z&&z.color==f&&z.type==t).length;
+const MATT=9000;
+const R={};for(const c of F)R[c.id]=await Wl.widerlegung(c.fen,c.falsch,echt(c));
+
+test('40 Fälle, gemischte Themen, feste Auswahl',()=>{
+ assert.equal(F.length,40);assert.equal(new Set(F.map(c=>c.id)).size,40);
+ assert.deepEqual(D.kopf.auswahl,AUSWAHL,'Auswahlregel im Werkzeug und in den Daten gleich');
+ for(const t of AUSWAHL.THEMEN)assert.equal(F.filter(c=>c.thema==t).length,AUSWAHL.JE,t);
+ for(const c of F){assert.ok(c.themen.includes(c.thema),c.id);assert.ok(c.rating>=AUSWAHL.RATING[0]&&c.rating<=AUSWAHL.RATING[1],c.id)}});
+
+test('Falscher Zug nach der Regel: nicht die Lösung, mindestens 150 schlechter, zweitbester oder Schlagzug',()=>{
+ for(const c of F){const legal=new Chess(c.fen).moves({verbose:true}),u=zug(c.fen,c.falsch),l=zug(c.fen,c.loesung);
+  assert.ok(u&&l,c.id);assert.equal(c.wahl.length,legal.length,c.id+': Rechnung über alle legalen Züge');
+  const f=c.wahl.find(x=>x[2]==u.from+u.to+(u.promotion||''));assert.ok(f,c.id);
+  assert.notEqual(u.san,l.san,c.id);assert.ok(c.wahl[0][0]-f[0]>=150,c.id+': Abstand '+(c.wahl[0][0]-f[0]));assert.ok(f[0]<MATT,c.id);
+  assert.ok(f===c.wahl[1]||u.captured,c.id+': naheliegend');
+  assert.equal(falscherZug(c.fen,c.wahl,l.from+l.to+(l.promotion||'')),f[2],c.id);
+  for(const x of c.wahl)assert.ok(x[1]>=18,c.id+': Tiefe der Aufgabenstellung')}});
+
+test('Jede gespeicherte Zeile: Tiefe >= 18, Züge legal',()=>{
+ for(const c of F)for(const [k,L] of Object.entries(c.werte))for(const [cp,t,...pv] of L){
+  assert.ok(t>=18,c.id+' '+k+': Tiefe '+t);assert.equal(typeof cp,'number');
+  const g=new Chess(k+' 0 1');for(const m of pv)assert.ok(zug(g.fen(),m)&&g.move({from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]}),c.id+' '+k+' '+m)}});
+
+test('Folge aus den gespeicherten Werten: wie bei der Erzeugung, vollständig, pruefeFolge leer',()=>{
+ for(const c of F){const W=R[c.id];
+  assert.equal(W.ende,c.ende,c.id);assert.equal(W.schritte.length,c.schritte,c.id);assert.ok(W.fertig,c.id+': Werte fehlen');
+  assert.ok(W.schritte.length>=1&&W.schritte.length<=Wl.K.FOLGE_MAX,c.id);
+  assert.deepEqual(Wl.pruefeFolge(W,wert(c)),[],c.id)}});
+
+test('Erzwungen-Angaben gegen die gespeicherten Werte (eigene Prädikate)',()=>{
+ for(const c of F){const W=R[c.id];W.schritte.forEach((s,i)=>{if(s.seite!='v')return;const wo=c.id+' '+(i+1)+' '+s.san+': ';
+  const legal=new Chess(s.fen).moves({verbose:true}),L=c.werte[Wl.epd(s.fen)]||[],zeile=m=>L.find(l=>l[2]==m.from+m.to+(m.promotion||''));
+  const ich=zeile(zug(s.fen,s.uci)),andere=legal.filter(m=>m.san!=s.san).map(zeile);
+  if(s.e.t=='einziger')return assert.equal(legal.length,1,wo);
+  if(s.e.t=='beste')return;
+  assert.ok(legal.length>1,wo);assert.ok(andere.every(Boolean)&&ich,wo+'Zeile für jeden legalen Zug');
+  if(s.e.t=='verlust'){const ab=Math.min(...andere.map(l=>ich[0]-l[0]));assert.ok(ab>=150,wo+ab);assert.equal(s.e.cp,ab,wo);assert.ok(ich[0]>-MATT,wo);return}
+  if(s.e.t=='verlustMatt'){assert.ok(andere.every(l=>l[0]<=-MATT),wo);assert.ok(ich[0]>-MATT,wo);return}
+  assert.equal(s.e.t,'drohung',wo);const n=W.schritte[i+1];assert.ok(n,wo+'Folge geht weiter');
+  const ref=n.uci;for(const l of andere)assert.equal(l[3],ref,wo+'Antwort nach '+l[2]);
+  for(const m of legal)assert.ok(zug(m.after,ref),wo+ref+' legal nach '+m.san);
+  const d=zug(s.nach,ref);assert.equal(d.san,s.e.z,wo);assert.ok(d.captured||d.promotion||/[+#]/.test(d.san),wo+'Drohung schlägt, gibt Schach oder wandelt um')})}});
+
+test('Ergebnis stimmt mit dem Material auf dem Brett überein (eigene Zählung)',()=>{
+ for(const c of F){const W=R[c.id],a=W.angreifer,v=a=='w'?'b':'w',s0=W.start,s1=W.schritte.at(-1).nach,e=W.ergebnis,g=new Chess(s1);
+  const n=material(s1,a)-material(s0,a)-(material(s1,v)-material(s0,v));
+  if(g.isCheckmate()&&g.turn()==v){assert.equal(e.art,'matt',c.id);continue}
+  assert.notEqual(e.art,'matt',c.id);assert.equal(e.n,n,c.id);
+  if(e.art=='nichts'){assert.ok(n<=0||material(s1,v)>=material(s0,v),c.id+': '+n);continue}
+  assert.ok(n>0,c.id+': '+e.satz);
+  const T={dame:'q',turm:'r',qualitaet:'r',bauern:'p'}[e.art];
+  if(T)assert.ok(stueck(s1,v,T)<stueck(s0,v,T),c.id+': '+e.satz);
+  if(e.art=='figur')assert.ok(stueck(s1,v,'n')+stueck(s1,v,'b')<stueck(s0,v,'n')+stueck(s0,v,'b'),c.id+': '+e.satz);
+  if(e.art=='umwandlung')assert.ok(W.schritte.some(s=>s.seite=='a'&&s.umw),c.id)}});
+
+test('Jede Figur, die ein Satz auf einem Feld nennt, steht vor oder nach dem Zug dort',()=>{
+ const NAME={Bauern:'p',Springer:'n',Läufer:'b',Turm:'r',Dame:'q',König:'k'},RE=/(?:den|die|dem|der) (Bauern|Springer|Läufer|Turm|Dame|König) auf ([a-h][1-8])/g;let n=0;
+ for(const c of F)for(const s of R[c.id].schritte)for(const [,t,f] of s.satz.matchAll(RE)){n++;
+  const vor=new Chess(s.fen).get(f),nach=new Chess(s.nach).get(f);
+  assert.ok(vor?.type==NAME[t]||nach?.type==NAME[t],c.id+' '+s.satz)}
+ assert.ok(n>=20,'zu wenige Nennungen geprüft: '+n)});

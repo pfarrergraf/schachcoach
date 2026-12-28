@@ -1,0 +1,77 @@
+// WL.2: 40 falsche erste Züge aus Lichess-Aufgaben (CC0), Widerlegung mit nativem Stockfish gerechnet und eingefroren.
+//   STOCKFISH=$HOME/.local/bin/stockfish node tools/widerlegung.mjs [puzzle.csv] > log
+// Schreibt widerlegung-wert.json; tests/widerlegung-daten.test.mjs baut daraus jede Folge neu auf und rechnet nichts.
+//
+// Auswahl, vor jeder Rechnung festgelegt (nicht nach dem Ausgang der Widerlegung):
+// 1. Aufgaben: Rating RATING, Beliebtheit >= POP, mindestens SPIELE Lösungen, Abweichung <= ABW. Je Thema in der Reihenfolge
+//    THEMEN zählt eine Aufgabe nur für das erste Thema, das sie trägt. Startwert: FNV-1a(SAAT+PuzzleId); je Thema die
+//    VORRAT Aufgaben mit dem kleinsten Wert, in dieser Reihenfolge abgearbeitet, bis JE Fälle stehen.
+// 2. Stellung = FEN nach Moves[0] (der Lernende ist am Zug), Lösung = Moves[1]. Rechnung über alle legalen Züge, Tiefe TIEFE.
+// 3. Falscher Zug: nicht die Lösung, mindestens ABSTAND cp schlechter als der beste Zug, kein Matt (cp < MATT); naheliegend:
+//    der zweitbeste Zug, wenn er das erfüllt, sonst der bestbewertete Schlagzug, der es erfüllt, sonst fällt die Aufgabe weg.
+// 4. widerlegung() aus widerlegung.js mit rechne(fen,{alle}) = analyse(fen,{depth:TIEFE, multi: alle ? alle Züge : 8}).
+//    Die Hauptzeilen werden auf PV Züge gekürzt, bevor das Modul sie sieht: Erzeugung und Test sehen dieselben Werte.
+import fs from 'fs';import os from 'os';import path from 'path';import readline from 'readline';import {fileURLToPath} from 'url';
+import {Chess} from '../chess.js';import * as Wl from '../widerlegung.js';import {pool,info} from './engine.mjs';
+
+const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
+export const AUSWAHL={SAAT:'wl-2026-12-28',THEMEN:['fork','pin','skewer','discoveredAttack','hangingPiece','mateIn2','backRankMate','promotion'],
+ JE:5,VORRAT:20,RATING:[1000,2000],POP:80,SPIELE:500,ABW:90,TIEFE:18,MULTI:8,PV:4,ABSTAND:150,MATT:9000,FAEDEN:16};
+const A=AUSWAHL;
+export const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h};
+const zug=(fen,u)=>new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
+
+// Regel 3 auf den Zeilen [cp, Tiefe, uci, ...] der Aufgabenstellung (beste zuerst) -> uci oder null
+export function falscherZug(fen,zeilen,loesung){const best=zeilen[0][0],ok=l=>l[2]!=loesung&&best-l[0]>=A.ABSTAND&&l[0]<A.MATT;
+ if(zeilen[1]&&ok(zeilen[1]))return zeilen[1][2];
+ const s=zeilen.find(l=>ok(l)&&zug(fen,l[2]).captured);return s?s[2]:null}
+
+async function kandidaten(datei){const T=Object.fromEntries(A.THEMEN.map(t=>[t,[]]));let n=0;
+ const rl=readline.createInterface({input:fs.createReadStream(datei),crlfDelay:Infinity});
+ for await(const l of rl){if(!n++)continue;const [id,fen,moves,rating,abw,pop,spiele,themen]=l.split(',');
+  if(+rating<A.RATING[0]||+rating>A.RATING[1]||+pop<A.POP||+spiele<A.SPIELE||+abw>A.ABW)continue;
+  const th=themen.split(' '),t=A.THEMEN.find(x=>th.includes(x));if(!t)continue;
+  const h=fnv(A.SAAT+id),L=T[t];if(L.length==A.VORRAT&&h>=L.at(-1).h)continue;
+  L.push({h,id,fen,moves:moves.split(' '),rating:+rating,themen:th});L.sort((a,b)=>a.h-b.h);if(L.length>A.VORRAT)L.pop()}
+ return{T,zeilen:n-1}}
+
+const kurz=L=>L.map(l=>[l.cp,l.depth,...l.pv.slice(0,A.PV)]);
+
+async function main(){
+ const e=info();if(e.kind!='native')throw new Error('natives Stockfish nötig (STOCKFISH=...), gefunden: '+e.path);
+ const datei=process.argv[2]||path.join(os.homedir(),'.local/share/schachcoach/puzzle.csv');
+ const {T,zeilen}=await kandidaten(datei);console.log('Aufgaben gelesen:',zeilen,Object.entries(T).map(([t,L])=>t+' '+L.length).join(', '));
+ const P=await pool(A.FAEDEN,{threads:1,hash:64});
+ const analyse=async(fen,multi)=>{const L=await P.analyse(fen,{depth:A.TIEFE,multi});
+  const flach=L.filter(l=>l.depth<A.TIEFE);if(flach.length)throw new Error('Tiefe '+flach[0].depth+' in '+fen);return L};
+ const anzahl=fen=>new Chess(fen).moves().length;
+ // je Thema: Aufgaben der Reihe nach, bis JE Fälle stehen (Kandidaten parallel in Blöcken, Reihenfolge bleibt)
+ const faelle=[],weg=[];
+ await Promise.all(A.THEMEN.map(async t=>{const L=T[t],genommen=[];
+  for(let i=0;i<L.length&&genommen.length<A.JE;){
+   const block=L.slice(i,i+A.JE-genommen.length);i+=block.length;
+   const r=await Promise.all(block.map(async q=>{const fen=zug(q.fen,q.moves[0]).after,loesung=q.moves[1];
+    const wahl=kurz(await analyse(fen,anzahl(fen))).map(l=>l.slice(0,3)),falsch=falscherZug(fen,wahl,loesung);
+    return{q,fen,loesung,wahl,falsch}}));
+   for(const x of r){if(x.falsch)genommen.push(x);else weg.push(x.q.id+' ('+t+')')}}
+  for(const x of genommen)faelle.push({...x,thema:t})}));
+ faelle.sort((a,b)=>A.THEMEN.indexOf(a.thema)-A.THEMEN.indexOf(b.thema)||a.q.h-b.q.h);
+ console.log('Fälle:',faelle.length,'· ohne passenden falschen Zug:',weg.length,weg.join(' '));
+ const out=await Promise.all(faelle.map(async x=>{const werte={};
+  const rechne=async(fen,{alle})=>{const k=Wl.epd(fen);if(!werte[k])werte[k]=kurz(await analyse(fen,alle?anzahl(fen):A.MULTI));
+   return werte[k].map(([cp,depth,...pv])=>({cp,depth,pv}))};
+  const falsch=zug(x.fen,x.falsch).san,W=await Wl.widerlegung(x.fen,falsch,rechne);
+  console.log(x.q.id,x.thema,falsch,'→',W.schritte.map(s=>s.san).join(' '),'·',W.ende,W.ergebnis.art);
+  return{id:x.q.id,thema:x.thema,themen:x.q.themen,rating:x.q.rating,fen:x.fen,loesung:zug(x.fen,x.loesung).san,falsch,
+   wahl:x.wahl,ende:W.ende,schritte:W.schritte.length,erz:W.schritte.filter(s=>s.e).map(s=>s.e.t),werte}}));
+ P.close();
+ const z=(f,a)=>a.reduce((o,k)=>(o[f(k)]=(o[f(k)]||0)+1,o),{});
+ console.log('ende:',JSON.stringify(z(c=>c.ende,out)));
+ console.log('Erzwungen (e.t):',JSON.stringify(z(x=>x,out.flatMap(c=>c.erz))));
+ for(const c of out)delete c.erz;
+ const kopf={quelle:'Lichess-Aufgaben (CC0), puzzle.csv',engine:'natives Stockfish, Tiefe '+A.TIEFE+', MultiPV alle Züge beim Verteidiger, sonst '+A.MULTI,
+  hinweis:'werte: je Stellung (EPD) [cp, Tiefe, ...Hauptzeile in UCI, höchstens '+A.PV+' Züge], cp aus Sicht der Seite am Zug; wahl: Aufgabenstellung [cp, Tiefe, Zug]',auswahl:A};
+ fs.writeFileSync(path.join(ROOT,'widerlegung-wert.json'),'{"kopf":'+JSON.stringify(kopf)+',\n"faelle":[\n'+out.map(c=>JSON.stringify(c)).join(',\n')+'\n]}\n');
+ console.log('geschrieben: widerlegung-wert.json');
+}
+if(process.argv[1]&&path.resolve(process.argv[1])==fileURLToPath(import.meta.url))main().catch(x=>{console.error(x);process.exit(1)});

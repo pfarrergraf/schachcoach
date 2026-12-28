@@ -4,8 +4,8 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `wl`
 
 ## Fortschritt
 
-WL.1 fertig (1 von 3). Gate grün: `node --test tests/*.test.mjs` 516 von 516, `node tools/check.mjs` in Ordnung
-(3 Hinweise, schon auf `main`).
+WL.1 und WL.2 fertig (2 von 5). Gate grün: `node --test tests/*.test.mjs` 527 von 527, `node tools/check.mjs` in
+Ordnung (3 Hinweise, schon auf `main`).
 
 ## WL.1: `widerlegung.js`
 
@@ -42,13 +42,37 @@ WL.1 fertig (1 von 3). Gate grün: `node --test tests/*.test.mjs` 516 von 516, `
 - Befund: Mit echten Werten spielt Stockfish im Pflichtfall Tg4 Ke7 h7 Sfe6 h8D (Kf7 liegt 1 cp dahinter); auch diese
   Folge endet mit der Umwandlung, und Tg5, Tg1, Tg3 stehen als gleich gut daneben.
 
+## WL.2: 40 echte Stellungen (`tools/widerlegung.mjs`, `widerlegung-wert.json`)
+
+- Auswahl vor jeder Rechnung festgelegt (`AUSWAHL` im Werkzeug, in den Daten mitgespeichert und im Test verglichen):
+  `puzzle.csv` zeilenweise (6 217 718 Aufgaben), Rating 1000–2000, Beliebtheit ≥ 80, ≥ 500 Lösungen, Abweichung ≤ 90;
+  acht Themen zu je fünf (fork, pin, skewer, discoveredAttack, hangingPiece, mateIn2, backRankMate, promotion), eine
+  Aufgabe zählt nur für ihr erstes Thema; Startwert FNV-1a(`wl-2026-12-28` + PuzzleId), kleinste Werte zuerst.
+- Falscher Zug: nicht die Lösung, ≥ 150 cp schlechter als der beste, kein Matt; der zweitbeste Zug, sonst der beste
+  passende Schlagzug. Alle 40 ersten Kandidaten hatten einen; keiner fiel weg. Nicht nach dem Ausgang gefiltert.
+- Natives Stockfish, 16 Prozesse zu einem Faden, Tiefe 18, MultiPV über alle Züge beim Verteidiger, sonst 8;
+  Hauptzeilen auf 4 Züge gekürzt, bevor das Modul sie sieht (Erzeugung und Test sehen dieselben Werte). Lauf ≈ 4 Minuten.
+- Verteilung: `ende` max 27, gewinn 13 (kein matt, kein offen). Erzwungen-Angaben: beste 65, verlust 25,
+  verlustMatt 4, einziger 2, **drohung 0** (die Regel ist nur durch die Handfälle aus WL.1 belegt).
+- `tests/widerlegung-daten.test.mjs` (7 Tests, rechnet nichts): Auswahlregel gegen `wahl`, Tiefe ≥ 18 und Legalität
+  jeder Zeile, Folge neu aufgebaut gleich der Erzeugung und `pruefeFolge` leer, dazu eigene Prädikate nur mit chess.js:
+  einziger, Verlust (kleinster Abstand selbst gerechnet), Verlust-Matt, Drohung (UCI-Vergleich wie im Modul), Material
+  selbst gezählt, jede Figur „den/die/dem/der … auf Feld“ steht vor oder nach dem Zug dort.
+
+### Befunde aus den echten Stellungen (für WL.4/WL.5 bzw. vor BE.9)
+
+- 21 von 40 Folgen enden mit „Auf dem Brett ist noch kein Material gewonnen.“ (meist `max`): Ein Fehler von ≥ 150 cp
+  zeigt sich oft nicht in sieben Halbzügen als Material. Es fehlt ein Schlusssatz aus der Bewertung (z. B. Urteil aus WL.5).
+- Dauerschach wird nicht erkannt (vaIVJ, Kf2: Nh1+ Ke2 Ng3+ Kf2 …): Die Folge wiederholt sich bis `max`.
+- Schnitt mitten im Abtausch: 5mwxu endet mit Qxf3 (schlägt die Dame), der Rückschlag fällt hinter `FOLGE_MAX`;
+  „Schwarz gewinnt die Dame“ ist dann zu viel. Bei `ende:'max'` sollte das Ergebnis den nächsten Rückschlag abwarten.
+- „Ebenso gut“ wird lang (bis sieben Züge, RCtpR), wenn der Gewinn klein ist; eine Obergrenze fehlt.
+
 ## Nächster Schritt
 
-WL.2 (Einzelheiten im Beiblatt unter `next`): `tools/widerlegung.mjs` wählt 40 falsche erste Züge aus
-`puzzle.csv` (zeilenweise lesen, feste Auswahlregel, gemischte Themen, nicht nach Ausgang filtern), rechnet mit nativem
-Stockfish (Tiefe 18, MultiPV über alle Züge nur beim Verteidiger) und schreibt `widerlegung-wert.json`. Der Datentest
-nutzt `pruefeFolge` und zusätzlich eigene Prädikate (einziger, Verlust ≥ 150, Drohung, Material, Tiefe ≥ 18,
-Figur auf Feld im Satz), weil `pruefeFolge` dieselben Funktionen wie die Erzeugung nutzt.
+WL.3 `docs/widerlegung.md`: Bausteine, Konstanten aus `K` mit Begründung, `FEST` wörtlich, Aufruf für BE.9 mit
+`{alle}` (engine.js `analyse` liefert keine Tiefe, `tiefe` ist in der App `null`), Datenlage aus WL.2 und die Befunde
+oben; Test `tests/widerlegung-doku.test.mjs` hält Dokument, `K` und `FEST` gleich. Danach WL.4.
 
 ## Für den Einbau (BE.9)
 
