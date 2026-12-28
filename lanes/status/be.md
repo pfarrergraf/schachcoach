@@ -123,8 +123,28 @@ lesen. Sie gehören in `tools/stimme.mjs` (Wiring im Beiblatt), bis dahin stumm.
 Stimme je Satz: `say(x.t,…,BE.includes(x.t)?x.t:null)` (Partie gegen den Coach, Nachbesprechung). Im Sparring (`baum.js`)
 kommen nur Bausteinsätze mit Figur und Feld vor, dort bleibt es bei `null`.
 
+## BE.8: Erklärung nach einer Zugfrage im Bild (b78c553)
+
+- `say()` in `app.js`: Nach einem Zug des Nutzers (`input` → `B.onmove`) wird die nächste Sprechblase zum Anker. Weitere
+  Blasen rollen den Verlauf höchstens so weit, dass der Anker oben steht (`scrollTop = Anker.offsetTop − 10`, der Browser
+  begrenzt; passt alles, steht das Ende im Bild). Der Anker bleibt hervorgehoben (`.now`), die folgenden Blasen (Idee,
+  Plan, Merksatz, Zahlen) bekommen kein `.now` und bleiben klein.
+- Gelöst wird der Anker durch eine neue Frage (`input`) und durch `pause()`: Wo das Brett weiterläuft (Widerlegung,
+  Lektion), rollt der Verlauf wieder mit. Ohne Zug (Lektionstext, Begrüßung) bleibt alles wie bisher.
+- Keine neuen Sätze, keine geänderten Texte und keine Änderung an `kette.js`/`baum.js`: Kofferpacken und Sparring
+  bekommen das Verhalten über dasselbe `input`.
+- Wunsch des Integrators (BE.10, 28.12. 13:12): In `mistake()` steht nach „Genau.“ die Folge aus `gain()` nur noch,
+  wenn der gespielte Zug der erste Zug der Engine ist. Sonst bleibt „Zug. Genau.“ plus Erklärkarte bzw. Motiv.
+- Tests `tests/be.test.mjs` (BE.8): `say`/`input`/`pause` aus `app.js` mit einem Ersatz für `#talk`. Geprüft werden das Ende
+  ohne Zug, der Anker bei sechs Blasen, das Lösen nach einer Pause und einer neuen Frage sowie der Rückfall auf die alte
+  Regel bei entferntem Anker. Mit der alten Rollregel schlägt der Test fehl. Der Schnitt `let pend;function input(` aus
+  `te.test.mjs` bleibt gültig. Cache `sc-46`. Suite 505/0, `check.mjs` in Ordnung.
+- Für die Browserprüfung (Integrator): Am Handy in der Wiederholung einen Zug richtig und einen falsch spielen. Die
+  erste Antwortblase muss oben im Verlauf sichtbar bleiben.
+
 ## Nächster Schritt
 
-BE.8 (Erklärung nach Zugfrage im Bild): Nach der Antwort zum ersten neuen Satz rollen und die Antwort so gliedern, dass
-Grund und Gegenzug ohne Rollen lesbar sind; Idee, Plan und Merksatz darunter. Erst die Stelle in `app.js` finden, die nach
-einer Zugfrage die Sprechblasen anhängt (`explain.js`/`coach.js` sind Shared Files, Änderungen dort nur über `wiring`).
+BE.1 bis BE.8 sind erledigt. BE.9 (Widerlegung als Folge) wartet auf `widerlegung.js` auf `main` (Spur WL), BE.10
+(Begründung des richtigen Zugs) auf WL.4. Zu Beginn jeder Runde prüfen: `git ls-tree main --name-only | grep widerlegung`.
+Liegt die Datei da, mit BE.9 beginnen (PLAN.md Abschnitt 15, Antwortdatei 28.12. 13:10: Kostenangabe aus `gain` bei
+Umwandlung beachten).

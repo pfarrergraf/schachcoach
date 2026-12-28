@@ -1,19 +1,22 @@
 {
   "lane": "be",
-  "ready": "bfdb3d6",
-  "ready_base": "4601067",
+  "ready": "b78c553",
+  "ready_base": "3abcc73",
   "done": false,
-  "waits_on": [],
+  "waits_on": [
+    "Spur wl: widerlegung.js auf main (BE.9)",
+    "Spur wl: WL.4 auf main (BE.10)"
+  ],
   "wiring": [
     "blickschule.js (Integrator): Frage f4 nennt nur Schach oder Schlagen, werte(A,4) erwartet in 623 von 1652 Fehlerzügen eine ruhige Widerlegung; Satz anpassen oder Wertung beschränken (1 Zeile). Die App fragt bis dahin nach der stärksten Antwort.",
     "partien.js (Integrator, optional): ein Getter partie(id) (1 Zeile, IndexedDB get auf Store g) wäre schlanker als Pa.alle(X.F) in bfNaechste (app.js); BE.2 läuft auch ohne.",
     "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen (1 Zeile: for(const g of Object.values(json('begleiter.json')…))add('coach',…)); app.js spricht sie dann, sobald sie zusätzlich in saetze.js BE stehen oder der Aufruf sie freigibt. Bis dahin stumm."
   ],
   "questions": [],
-  "next": "BE.8: Nach einer Zugfrage steht die Erklärung im Bild. Erst in app.js die Stelle finden, die nach einer Zugfrage die Sprechblasen anhängt (explain.js/coach.js sind Shared Files, nur über wiring). Zum ersten neuen Satz rollen, Grund und Gegenzug zuerst, Idee/Plan/Merksatz darunter; Test in tests/be.test.mjs. Danach ist der Abschnitt BE abgearbeitet (done prüfen).",
+  "next": "BE.9 sobald widerlegung.js auf main liegt (git ls-tree main --name-only | grep widerlegung): Taktik, Zugkarte, eigene Fehler, Sicher oder Falle und Kontrast zeigen nach falschem Zug die Folge Schritt für Schritt mit Satz je Zug (PLAN.md Abschnitt 15; Antwortdatei 13:10). BE.10 erst nach WL.4. Bis dahin nichts offen, das nicht blockiert ist.",
   "round": {
-    "turns": 40,
-    "minutes": 35,
+    "turns": 30,
+    "minutes": 30,
     "account": "c3"
   }
 }
