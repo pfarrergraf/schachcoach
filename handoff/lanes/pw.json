@@ -1,0 +1,18 @@
+{
+  "lane": "pw",
+  "ready": null,
+  "ready_base": "82c285057be10b33f730b619bdeae53502306fd4",
+  "done": true,
+  "waits_on": [],
+  "wiring": [
+    "audio/: neun geänderte w-Erklärungen aus acht Lektionen nachvertonen; genaue Liste in lanes/status/pw.md. Zugriff ist für PW tabu. Keine Änderung an Shared-JS-Dateien nötig.",
+    "TE/Integrator: kontrast.json und pruef.json sind verfügbar ({v,quelle,paare}, pruef.json zusätzlich aufgaben). Laufzeiteinbindung in app.js/sw.js gemäß TE; Prüfdatei erst zur Prüfung laden. kontrast-wert.json ist nur für Werkzeuge/Gate, kein Service-Worker-Eintrag nötig."
+  ],
+  "questions": [],
+  "next": "PW.1 bis PW.4 abgeschlossen. Runner: handoff/lanes/pw.commit.json übernehmen, Commit erzeugen und dessen SHA als ready setzen; volles Gate außerhalb der Sandbox vor Merge. Lokal 35/36 Dateisuiten grün, ausschließlich bekannte varianten.test.mjs/spawnSync-EPERM-Ausnahme; check Exit 0 mit drei bekannten markierten Gambit-Hinweisen. Offene wiring-Hinweise durch Integrator/TE übernehmen. Keine weitere PW-Scheibe offen.",
+  "round": {
+    "turns": 1,
+    "minutes": 10,
+    "account": "x2"
+  }
+}

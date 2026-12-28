@@ -99,7 +99,7 @@ export const LESSONS = [
  ["h6","Er fragt den Läufer."],
  {m:"Bh4",q:"Dein Läufer ist angegriffen. Hältst du die Fesselung?",h:"Ein Feld zurück auf derselben Diagonale.",t:"Die Fesselung bleibt. Jetzt kann Schwarz mit ...g5 antworten, weil sein König noch in der Mitte steht.",ok:{Bxf6:"Gleichwertig. Du gibst den Läufer für den Springer und vermeidest ...g5."}},
  ["g5","Er vertreibt den Läufer mit dem g-Bauern."],
- {m:"Bg3",q:"Der Läufer h4 ist angegriffen. Opferst du auf g5 oder gehst du zurück?",h:"Das Opfer bringt nicht genug. Der Läufer hat ein sicheres Feld.",t:"Der Läufer steht auf g3 und schaut auf e5. Sein König kann jetzt nicht mehr sicher kurz rochieren.",w:{Nxg5:["Zu viel. Nach ...hxg5 Lxg5 hast du nur zwei Bauern für den Springer, und ...Tg8 bringt den Turm auf die offene Linie.","hxg5 Bxg5 Rg8 h4 Bg4"]}},
+ {m:"Bg3",q:"Der Läufer h4 ist angegriffen. Opferst du auf g5 oder gehst du zurück?",h:"Das Opfer bringt nicht genug. Der Läufer hat ein sicheres Feld.",t:"Der Läufer steht auf g3 und schaut auf e5. Sein König kann jetzt nicht mehr sicher kurz rochieren.",w:{Nxg5:["Nach ...hxg5 ist Lxg5 die beste Verteidigung. Du hast nur zwei Bauern für den Springer. ...Tg8 h4 Lb4 hält Schwarz leicht im Vorteil.","hxg5 Bxg5 Rg8 h4 Bb4"]}},
  ["Bg4","Er fesselt seinerseits deinen Springer f3."],
  {m:"h3",q:"Dein Springer f3 ist gefesselt. Was fragst du den Läufer?",h:"Der h-Bauer.",t:"Der Läufer muss sich entscheiden: Tausch auf f3 oder Rückzug nach h5.",ok:{Na4:"Auch gut. Der Springer tauscht den Läufer c5.",Bb5:"Auch gut. Der Läufer fesselt den Springer c6."}},
  ["Bh5","Er hält die Fesselung."],

@@ -1,0 +1,505 @@
+{
+  "complete": true,
+  "lines": 170,
+  "positions": 708,
+  "stored": 724,
+  "errors": [],
+  "defenders": [
+    {
+      "line": "evans-main~1:16:e5",
+      "san": "Bd3",
+      "fen": "r1bqk2r/ppp2ppp/2n2n2/3pP3/1bBP4/5N2/P2N1PPP/R1BQK2R w KQkq d6 0 10",
+      "cp": -88,
+      "best": -87,
+      "loss": 1,
+      "alternatives": [
+        "Bb5"
+      ]
+    },
+    {
+      "line": "fried-liver~1:14:Ba4",
+      "san": "Nf3",
+      "fen": "r1bqkb1r/p4pp1/2p2n1p/n3p1N1/B7/8/PPPP1PPP/RNBQK2R w KQkq - 0 9",
+      "cp": -260,
+      "best": -167,
+      "loss": 93,
+      "alternatives": [
+        "Nh3"
+      ]
+    },
+    {
+      "line": "blackburne~0:6:Nxe5",
+      "san": "Nxf7",
+      "fen": "r1b1kbnr/pppp1ppp/8/4N1q1/2BnP3/8/PPPP1PPP/RNBQK2R w KQkq - 1 5",
+      "cp": -808,
+      "best": -52,
+      "loss": 756,
+      "alternatives": [
+        "O-O"
+      ]
+    },
+    {
+      "line": "blackburne~0:6:Nxe5",
+      "san": "Rf1",
+      "fen": "r1b1kbnr/pppp1Npp/8/8/2BnP3/8/PPPP1PqP/RNBQK2R w KQkq - 0 6",
+      "cp": -936,
+      "best": -775,
+      "loss": 161,
+      "alternatives": [
+        "d3"
+      ]
+    },
+    {
+      "line": "blackburne~0:6:Nxe5",
+      "san": "Be2",
+      "fen": "r1b1kbnr/pppp1Npp/8/8/2Bnq3/8/PPPP1P1P/RNBQKR2 w Qkq - 0 7",
+      "cp": -9990,
+      "best": -984,
+      "loss": 9006,
+      "alternatives": [
+        "Qe2"
+      ]
+    },
+    {
+      "line": "ital-d3-main~0:8:Ng5",
+      "san": "Nxf7",
+      "fen": "r1bq1rk1/pppp1ppp/2n2n2/2b1p1N1/2B1P3/3P4/PPP2PPP/RNBQK2R w KQ - 3 6",
+      "cp": -260,
+      "best": -30,
+      "loss": 230,
+      "alternatives": [
+        "Nc3"
+      ]
+    },
+    {
+      "line": "ital-d3-main~2:14:gxf3",
+      "san": "Kg2",
+      "fen": "r3k2r/pppq1ppp/2np1n2/2b1p3/2B1P3/2PP1P1P/PP3P2/RNBQ1RK1 w kq - 1 9",
+      "cp": -149,
+      "best": -114,
+      "loss": 35,
+      "alternatives": [
+        "Kh2"
+      ]
+    },
+    {
+      "line": "traxler~1:10:O-O",
+      "san": "d4",
+      "fen": "r1bq3r/ppppkBp1/2n2n1p/2b1p1N1/4P3/8/PPPP1PPP/RNBQ1RK1 w - - 0 7",
+      "cp": -499,
+      "best": -498,
+      "loss": 1,
+      "alternatives": [
+        "Bc4",
+        "Nc3"
+      ]
+    },
+    {
+      "line": "london-greek~0:20:Bxh7+",
+      "san": "Ng5+",
+      "fen": "r1bq1r2/p2nbppk/1pn1p3/2ppP3/3P4/2P2NB1/PP1N1PPP/R2QK2R w KQ - 0 12",
+      "cp": -754,
+      "best": -437,
+      "loss": 317,
+      "alternatives": [
+        "Qc2+"
+      ]
+    },
+    {
+      "line": "london-greek~0:20:Bxh7+",
+      "san": "Qh5+",
+      "fen": "r1bq1r2/p2n1ppk/1pn1p3/2ppP1b1/3P4/2P3B1/PP1N1PPP/R2QK2R w KQ - 0 13",
+      "cp": -818,
+      "best": -757,
+      "loss": 61,
+      "alternatives": [
+        "Nf3"
+      ]
+    },
+    {
+      "line": "london-queen-trap~0:14:Qxf5",
+      "san": "Qh3",
+      "fen": "r3kb1r/pp2pppp/2n2n2/3p1Q2/2pP1B2/2P1PN2/Pq3PPP/RN2KB1R w KQkq - 0 9",
+      "cp": -715,
+      "best": -522,
+      "loss": 193,
+      "alternatives": [
+        "Bxc4"
+      ]
+    },
+    {
+      "line": "london-c3-db6~0:10:Qa4",
+      "san": "Nf3",
+      "fen": "r1b1kbnr/pp2pppp/2n5/3p4/Q1pP1B2/2P1P3/Pq3PPP/RN2KBNR w KQkq - 0 7",
+      "cp": -658,
+      "best": -652,
+      "loss": 6,
+      "alternatives": [
+        "e4"
+      ]
+    },
+    {
+      "line": "london-sf6-db6~2:8:Qxd4",
+      "san": "Rb1",
+      "fen": "rnb1kb1r/pp1ppppp/5n2/8/3Q1B2/2N1P3/PqP2PPP/R3KBNR w KQkq - 0 6",
+      "cp": -60,
+      "best": -56,
+      "loss": 4,
+      "alternatives": [
+        "Nb5"
+      ]
+    },
+    {
+      "line": "london-c5~0:6:Qxd4",
+      "san": "Qa4",
+      "fen": "r1bqkbnr/pp2pppp/2n5/3p4/3Q1B2/4P3/PPP2PPP/RN2KBNR w KQkq - 1 5",
+      "cp": -106,
+      "best": -100,
+      "loss": 6,
+      "alternatives": [
+        "Bb5"
+      ]
+    },
+    {
+      "line": "london-lf5~0:6:Qb3",
+      "san": "Qxb7",
+      "fen": "r2qkbnr/ppp2ppp/2n1p3/3p1b2/2PP1B2/1Q6/PP2PPPP/RN2KBNR w KQkq - 2 5",
+      "cp": -233,
+      "best": -44,
+      "loss": 189,
+      "alternatives": [
+        "Nf3"
+      ]
+    },
+    {
+      "line": "schottisch-main~0:10:Nc3",
+      "san": "Bxd4",
+      "fen": "r1b1k1nr/pppp1ppp/2n2q2/8/3bP3/2N1B3/PPP2PPP/R2QKB1R w KQkq - 0 7",
+      "cp": -590,
+      "best": -449,
+      "loss": 141,
+      "alternatives": [
+        "Nd5"
+      ]
+    },
+    {
+      "line": "schottisch-main~0:10:Nc3",
+      "san": "Qxd4",
+      "fen": "r1b1k1nr/pppp1ppp/2n5/8/3qP3/2N5/PPP2PPP/R2QKB1R w KQkq - 0 8",
+      "cp": -599,
+      "best": -584,
+      "loss": 15,
+      "alternatives": [
+        "Bd3"
+      ]
+    },
+    {
+      "line": "englund~0:10:Bc3",
+      "san": "Qd2",
+      "fen": "r1b1k1nr/pppp1ppp/2n5/4P3/1b6/2B2N2/PqP1PPPP/RN1QKB1R w KQkq - 2 7",
+      "cp": -743,
+      "best": -550,
+      "loss": 193,
+      "alternatives": [
+        "Bd2"
+      ]
+    },
+    {
+      "line": "englund~0:10:Bc3",
+      "san": "Qxc3",
+      "fen": "r1b1k1nr/pppp1ppp/2n5/4P3/8/2b2N2/PqPQPPPP/RN2KB1R w KQkq - 0 8",
+      "cp": -9990,
+      "best": -777,
+      "loss": 9213,
+      "alternatives": [
+        "Nxc3"
+      ]
+    },
+    {
+      "line": "lasker-trap~0:6:e3",
+      "san": "Bxb4",
+      "fen": "rnbqk1nr/ppp2ppp/8/4P3/1bP5/4p3/PP1B1PPP/RN1QKBNR w KQkq - 0 6",
+      "cp": -606,
+      "best": -2,
+      "loss": 604,
+      "alternatives": [
+        "fxe3"
+      ]
+    },
+    {
+      "line": "stafford~0:10:Bg5",
+      "san": "Bxd8",
+      "fen": "r1bqk2r/ppp2ppp/2p5/2b3B1/4n3/3P4/PPP2PPP/RN1QKB1R w KQkq - 0 7",
+      "cp": -9980,
+      "best": -519,
+      "loss": 9461,
+      "alternatives": [
+        "Qe2"
+      ]
+    },
+    {
+      "line": "stafford~0:12:O-O",
+      "san": "h3",
+      "fen": "r1bqk2r/ppp2pp1/2p5/2b4p/4P1n1/3P4/PPP1BPPP/RNBQ1RK1 w kq - 2 8",
+      "cp": 15,
+      "best": 52,
+      "loss": 37,
+      "alternatives": [
+        "Bxg4"
+      ]
+    },
+    {
+      "line": "petrov-main~1:10:Qe2",
+      "san": "Qxe4+",
+      "fen": "rn2kb1r/ppp2ppp/3p1n2/5b2/3Pq3/5N2/PPP1QPPP/RNB1KB1R w KQkq - 2 7",
+      "cp": -5,
+      "best": 11,
+      "loss": 16,
+      "alternatives": [
+        "c3"
+      ]
+    },
+    {
+      "line": "offen-wiener~0:5:Nc6",
+      "san": "Nc6",
+      "fen": "r1bqkb1r/pppp1ppp/5n2/4n3/3PP3/2N5/PPP3PP/R1BQKBNR b KQkq - 0 5",
+      "cp": -208,
+      "best": -148,
+      "loss": 60,
+      "alternatives": [
+        "Ng6"
+      ]
+    },
+    {
+      "line": "ital-sg5-rochade~0:9:d5",
+      "san": "Nxd5",
+      "fen": "r1bqk2r/ppp2ppp/2n2n2/2bPp1N1/2B5/3P4/PPP2PPP/RNBQK2R b KQkq - 0 6",
+      "cp": -180,
+      "best": -36,
+      "loss": 144,
+      "alternatives": [
+        "Na5"
+      ]
+    },
+    {
+      "line": "sizi-drachen-jugoslawisch~0:11:Ng4",
+      "san": "Bd7",
+      "fen": "rnbqkb1r/pp2pp1p/3p2p1/1B6/3NP1n1/2N1B3/PPP2PPP/R2QK2R b KQkq - 3 7",
+      "cp": -679,
+      "best": -527,
+      "loss": 152,
+      "alternatives": [
+        "Nc6"
+      ]
+    },
+    {
+      "line": "sizi-drachen-lb5~1:11:Ng4",
+      "san": "Bd7",
+      "fen": "rnbqkb1r/pp2pp1p/3p2p1/1B6/3NP1n1/2N1B3/PPP2PPP/R2QK2R b KQkq - 3 7",
+      "cp": -679,
+      "best": -527,
+      "loss": 152,
+      "alternatives": [
+        "Nc6"
+      ]
+    },
+    {
+      "line": "sweschnikow-falle~0:17:a6",
+      "san": "Bd7",
+      "fen": "r1bqkb1r/1p2nppp/p2p4/1N1Pp3/Q1P5/8/PP3PPP/R1B1KB1R b KQkq - 1 10",
+      "cp": -9990,
+      "best": -310,
+      "loss": 9680,
+      "alternatives": [
+        "axb5"
+      ]
+    },
+    {
+      "line": "caro-vorstoss-schwarz~2:7:e6",
+      "san": "Bg6",
+      "fen": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P2PP/8/PPP2P2/RNBQKBNR b KQkq - 0 5",
+      "cp": -460,
+      "best": -433,
+      "loss": 27,
+      "alternatives": [
+        "Be4"
+      ]
+    },
+    {
+      "line": "caro-vorstoss-schwarz~2:7:e6",
+      "san": "Bxc2",
+      "fen": "rn1qkbnr/pp3ppp/2p1p1b1/3pP2P/3P2P1/8/PPP2P2/RNBQKBNR b KQkq - 0 6",
+      "cp": -524,
+      "best": -481,
+      "loss": 43,
+      "alternatives": [
+        "Be4"
+      ]
+    },
+    {
+      "line": "caro-bajonett~1:11:cxd4",
+      "san": "Ne7",
+      "fen": "rn1qkbnr/pp3ppp/4p1b1/3pP3/3N1P2/2N1B3/PPP3PP/R2QKB1R b KQkq - 0 8",
+      "cp": -128,
+      "best": -53,
+      "loss": 75,
+      "alternatives": [
+        "Nc6"
+      ]
+    },
+    {
+      "line": "caro-abtausch~1:9:Nc6",
+      "san": "Qxd5",
+      "fen": "r1bqkb1r/pp3ppp/8/1N1QP3/6n1/8/PPP2PPP/R3KBNR b KQkq - 0 9",
+      "cp": -171,
+      "best": -127,
+      "loss": 44,
+      "alternatives": [
+        "Bb4+"
+      ]
+    },
+    {
+      "line": "caro-panow~0:9:Bf5",
+      "san": "g6",
+      "fen": "rn1qkb1r/pp2pppp/5n2/3p1b2/2PP4/1QN5/PP3PPP/R1B1KBNR b KQkq - 4 6",
+      "cp": -125,
+      "best": -124,
+      "loss": 1,
+      "alternatives": [
+        "Qb6"
+      ]
+    },
+    {
+      "line": "caro-panow~1:23:Qd7",
+      "san": "Qxd5",
+      "fen": "Q4b1r/p2qkppp/4p3/1n1N4/8/5P2/PP3P1P/R1B1K2R b KQ - 0 14",
+      "cp": -573,
+      "best": -531,
+      "loss": 42,
+      "alternatives": [
+        "exd5"
+      ]
+    },
+    {
+      "line": "caro-fantasy~0:7:c5",
+      "san": "exd5",
+      "fen": "rnbqkbnr/pp3ppp/4p3/2pP4/3P4/2N2P2/PPP3PP/R1BQKBNR b KQkq - 0 5",
+      "cp": -122,
+      "best": -113,
+      "loss": 9,
+      "alternatives": [
+        "Nf6"
+      ]
+    },
+    {
+      "line": "slav-main~2:5:Qxd5",
+      "san": "Qa5",
+      "fen": "rnb1kbnr/pp2pppp/2p5/3q4/3P4/2N5/PP2PPPP/R1BQKBNR b KQkq - 1 4",
+      "cp": -170,
+      "best": -166,
+      "loss": 4,
+      "alternatives": [
+        "Qd8"
+      ]
+    },
+    {
+      "line": "slav-trap-c4~0:11:a6",
+      "san": "axb5",
+      "fen": "rnbqkb1r/4pppp/p4n2/1N6/2pP4/4PN2/1P3PPP/R1BQKB1R b KQkq - 0 8",
+      "cp": -236,
+      "best": -180,
+      "loss": 56,
+      "alternatives": [
+        "e6"
+      ]
+    },
+    {
+      "line": "slav-trap-c4~1:19:Be7",
+      "san": "Ke8",
+      "fen": "rnbq3r/p3bkpp/4p3/1p2P3/2pP4/2P2Q2/5PPP/R1B1KB1R b KQ - 1 12",
+      "cp": -538,
+      "best": -504,
+      "loss": 34,
+      "alternatives": [
+        "Kg8"
+      ]
+    },
+    {
+      "line": "muster-laeufer~0:11:Qb6",
+      "san": "Qxb3",
+      "fen": "rn2kb1r/pp2pppp/1q3n2/3N1b2/8/1Q2PN2/PP1P1PPP/R1B1KB1R b KQkq - 0 7",
+      "cp": -142,
+      "best": -138,
+      "loss": 4,
+      "alternatives": [
+        "Nxd5"
+      ]
+    },
+    {
+      "line": "nimzo-trap-g5~0:15:Qxa2",
+      "san": "Qa5",
+      "fen": "rnb1k2r/pp1p1ppp/4p3/2p3N1/1bPP4/2N1P3/qP1Q1PPP/2R1KB1R b Kkq - 1 9",
+      "cp": -8,
+      "best": 0,
+      "loss": 8,
+      "alternatives": [
+        "Qa6"
+      ]
+    },
+    {
+      "line": "vs-london-trap-b2~0:17:Qxa1",
+      "san": "e6",
+      "fen": "r3kb1r/pp2pppp/2n2n2/3p4/2pP1B2/2P1PN2/P1Q1BPPP/qN2K2R b Kkq - 1 10",
+      "cp": -518,
+      "best": -208,
+      "loss": 310,
+      "alternatives": [
+        "e5"
+      ]
+    },
+    {
+      "line": "vs-london-trap-b2~0:17:Qxa1",
+      "san": "Be7",
+      "fen": "r3kb1r/pp3ppp/2n1pn2/3p4/2pP1B2/2P1PN2/P1Q1BPPP/qN3RK1 b kq - 1 11",
+      "cp": -520,
+      "best": -502,
+      "loss": 18,
+      "alternatives": [
+        "Nh5"
+      ]
+    },
+    {
+      "line": "vs-london-trap-b2~0:17:Qxa1",
+      "san": "Qxa2",
+      "fen": "r3k2r/pp2bppp/2n1pn2/3p4/2pP1B2/2P1PN2/P1QNBPPP/q4RK1 b kq - 3 12",
+      "cp": -812,
+      "best": -515,
+      "loss": 297,
+      "alternatives": [
+        "Qxf1+"
+      ]
+    },
+    {
+      "line": "vs-london-trap-b2~2:7:Nc6",
+      "san": "cxd4",
+      "fen": "r1bqkb1r/pp2pppp/2n2n2/1Npp4/3P1B2/4P3/PPP2PPP/R2QKBNR b KQkq - 3 5",
+      "cp": -347,
+      "best": -175,
+      "loss": 172,
+      "alternatives": [
+        "e5"
+      ]
+    },
+    {
+      "line": "plaene-drachen-h5~0:23:Nc4",
+      "san": "h5",
+      "fen": "3q1rk1/pp1bppbp/3p1np1/8/2rNP1PP/2N1BP2/PPPQ4/2KR3R b - - 0 14",
+      "cp": -102,
+      "best": -101,
+      "loss": 1,
+      "alternatives": [
+        "b5"
+      ]
+    }
+  ]
+}

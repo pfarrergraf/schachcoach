@@ -2,8 +2,11 @@
 // Harte Fehler (Exit 1): doppelte Kennung, Seite, illegal, SAN, fehlt in book.json, falsche Widerlegung.
 // Nur Hinweis: SCHWACH/ok schwach bis 150 cp, ok-Zug mit klarem Vorteil (ab +2,5), oder an Zügen mit gambit:true.
 // w-Zug (gezeigte Widerlegung) muss mindestens 25 cp schlechter sein als der Bestzug.
+// Die ganze w-Folge braucht native Tiefe-20-Belege; jeder Bestrafungszug darf höchstens 60 cp verlieren.
 // Ab ±4 Bauern zählt der Unterschied nur zu 30 % (W): zwischen +5,5 und +8,6 liegt kein Lernunterschied, und das große Netz (Tiefe 20) bewertet Gewinnstellungen höher als das kleine.
 import {Chess} from '../chess.js'; const {LESSONS}=await import(process.env.LF||'../lessons.js'); import fs from 'fs';
+import {collect,inspect} from './wider.mjs';
+import {inspectPairs} from './kontrast.mjs';
 const bk=JSON.parse(fs.readFileSync(process.env.BF||'book.json')),M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m,only=process.argv.slice(2);let bad=0,warn=0;const W=v=>Math.abs(v)>=9000||Math.abs(v)<=400?v:Math.sign(v)*(400+(Math.abs(v)-400)*.3);const ids=new Set;
 for(const L of LESSONS){if(ids.has(L.id)){console.log('DOPPELT',L.id);bad++}ids.add(L.id);if(only.length&&!only.includes(L.id))continue;const e=(...a)=>{bad++;console.log('FEHLER',L.id,...a)},hint=(...a)=>{warn++;console.log('Hinweis',L.id,...a)};
  for(const P of [{line:L.line,at:0},...[].concat(L.alt||[])]){const c=new Chess();try{L.line.slice(0,P.at).forEach(x=>c.move(M(x)))}catch(z){e('ALT',z.message);continue}
@@ -32,4 +35,19 @@ for(const L of LESSONS){if(ids.has(L.id)){console.log('DOPPELT',L.id);bad++}ids.
      if(v.art=='falle'&&!(v.d<=-150)||v.art=='fehler'&&!(v.d>=150)||v.art=='linie'&&!(v.d>=-60))e('varianten.json d passt nicht zur Art',key,v.art,v.d)}}}
    try{c.move(M(x))}catch{}})})}
  if(!only.length)for(const k of frei){warn++;console.log('Hinweis varianten.json ohne Lektion',k)}}
+// Nur lesen, niemals im Gate rechnen. Schwächere Verteidigungen stehen im PW-Bericht,
+// damit sie nicht als zusätzliche Hinweise des Gates erscheinen.
+try{
+ const data=JSON.parse(fs.readFileSync(process.env.WF||'wider-wert.json','utf8'));
+ const report=inspect(collect(LESSONS.filter(L=>!only.length||only.includes(L.id))),data);
+ for(const error of report.errors){bad++;console.log('FEHLER',error)}
+}catch(error){bad++;console.log('FEHLER Widerlegungen',error.message)}
+// Isolierte Lektionsfixtures (LF) brauchen keine fachfremden Produktionsdateien.
+if(!process.env.LF)try{
+ const values=JSON.parse(fs.readFileSync('kontrast-wert.json','utf8'));
+ for(const [file,exam] of [['kontrast.json',false],['pruef.json',true]]){
+  const data=JSON.parse(fs.readFileSync(file,'utf8'));
+  for(const error of inspectPairs(data,values,{exam})){bad++;console.log('FEHLER',file,error)}
+ }
+}catch(error){bad++;console.log('FEHLER Kontrastbelege',error.message)}
 console.log(bad?bad+' Fehler':'alles in Ordnung',warn?'('+warn+' Hinweise)':'',ids.size,'Lektionen');process.exit(bad?1:0)

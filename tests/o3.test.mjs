@@ -1,6 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {Chess} from '../chess.js';import {LESSONS,REP} from '../lessons.js';
 import fs from 'node:fs';
+import {validPosition,key as widerKey} from '../tools/wider.mjs';
+const WIDER=JSON.parse(fs.readFileSync(new URL('../wider-wert.json',import.meta.url)));
 // Spur O3: Benjamins echtes Repertoire (Caro-Kann, London gegen ...Db6, Slawisch).
 const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;
 const play=(L,line=L.line,at=0)=>{const c=new Chess();L.line.slice(0,at).forEach(x=>c.move(M(x)));line.forEach(x=>c.move(M(x)));return c};
@@ -8,6 +10,9 @@ const get=id=>{const L=LESSONS.find(l=>l.id==id);assert.ok(L,id);return L};
 const mat=(c,s)=>c.board().flat().filter(p=>p&&p.color==s).reduce((a,p)=>a+{p:1,n:3,b:3,r:5,q:9,k:0}[p.type],0);
 const at=(L,line,lineAt,san)=>{const c=new Chess();L.line.slice(0,lineAt).forEach(x=>c.move(M(x)));for(const x of line){if(M(x)==san&&typeof x=='object'&&!Array.isArray(x))return [c,x];c.move(M(x))}assert.fail(san+' fehlt')};
 const swing=(c,z,san)=>{const d=new Chess(c.fen()),s=d.turn(),o=s=='w'?'b':'w',v=mat(d,s)-mat(d,o);d.move(san);z.w[san][1].split(' ').forEach(m=>d.move(m));return v-(mat(d,s)-mat(d,o))};
+// Die beste Verteidigung kann Material noch halten. Dann zählt der belegte
+// Vorteil des Gegners am Ende der Folge statt eines sofortigen Materialgewinns.
+const widerVorteil=(c,z,san)=>{const d=new Chess(c.fen());d.move(san);z.w[san][1].split(' ').forEach(m=>d.move(m));const v=WIDER.positions[widerKey(d.fen())];assert.ok(validPosition(d.fen(),v),'vollständiger D20-Beleg');return(d.turn()==c.turn()?-1:1)*Math.max(...Object.values(v.moves))};
 test('O3.1 Bajonett: Schwarz, Caro-Kann-Gruppe, 4.Sc3 e6 5.g4 Lg6 bis ...Db6, Runde 5.Sf3 spielbar',()=>{const L=get('caro-bajonett');assert.equal(L.side,'b');assert.equal(L.group,'Caro-Kann (Schwarz)');
  const h=play(L).history();assert.deepEqual(h.slice(6,12),['Nc3','e6','g4','Bg6','Nge2','c5']);assert.equal(h[15],'Bh7');assert.equal(h.at(-1),'Qb6');assert.ok(h.length/2>=10,'mindestens 10 Züge');
  for(const a of L.alt)play(L,a.line,a.at);assert.equal(M(L.alt[0].line[0]),'Nf3')});
@@ -71,7 +76,7 @@ test('O3.4 Slawisch-Gruppe: Hauptlinie, Tschebanenko, Abtausch-Falle und London;
  for(const id of ids){const L=get(id);play(L);for(const a of [L.alt??[]].flat())play(L,a.line,a.at)}});
 test('O3.4 Krause 6.Se5: ...Sbd7, ...Dc7, ...e5, ...Sfd7 gegen die Fesselung, ...f6, ...Le6; Fallen ...De7/...Sfg4/...Ld6',()=>{const L=get('slav-main'),a=L.alt.find(r=>M(r.line[0])=='Ne5');assert.ok(a);assert.equal(a.at,10);
  const h=play(L,a.line,a.at).history();for(const s of ['Nbd7','Nxc4','Qc7','e5','Nfd7','f6','Be6'])assert.ok(h.includes(s),s);assert.ok(h.length>=26);
- const [c,d7]=at(L,a.line,a.at,'Nfd7');assert.match(d7.q,/Falle/);assert.ok(swing(c,d7,'Qe7')>=3);assert.ok(swing(c,d7,'Nfg4')>=3);
+ const [c,d7]=at(L,a.line,a.at,'Nfd7');assert.match(d7.q,/Falle/);assert.ok(swing(c,d7,'Qe7')>=3);assert.ok(widerVorteil(c,d7,'Nfg4')>=300,'auch nach bester Verteidigung ...Td8 klarer Nachteil');
  const [c2,f6]=at(L,a.line,a.at,'f6');assert.ok(swing(c2,f6,'Bd6')>=6,'...Ld6 kostet beide Läufer')});
 test('O3.4 Tschebanenko 4...a6: ...b5, ...Lg4xf3, ...e5, ...Lb4; Weißfehler 10.exf6/10.Lb2; Runde 5.c5 mit ...b6',()=>{const L=get('slav-tschebanenko');
  const h=play(L).history();assert.equal(h[7],'a6');for(const s of ['b5','Bxf3','e5','Bb4','Ne4','Qb6'])assert.ok(h.includes(s),s);assert.ok(h.length/2>=12);
@@ -97,7 +102,7 @@ test('O3.5 Panow ins Damengambit: ...e6, ...Le7, ...Sxd5 (Isolani), Blockade mit
  const h=play(L).history();assert.deepEqual(h.slice(6,14),['c4','Nf6','Nc3','e6','Nf3','Be7','cxd5','Nxd5']);assert.equal(h.at(-1),'h6');assert.ok(h.length/2>=13);
  const [,e7]=at(L,L.line,0,'Be7');assert.ok('Bb4' in e7.ok,'Verweis auf ...Lb4');
  const [c1,f6]=at(L,L.line,0,'Bf6');assert.doesNotMatch(f6.q,/Falle/,'D20 nur ~70 cp');assert.match(f6.w.b6[1],/^Nxd5 exd5 Qc2/);assert.ok(swing(c1,f6,'b6')>=1,'...b6 kostet h7');
- const [c2,h6]=at(L,L.line,0,'h6');assert.match(h6.q,/Falle/);assert.ok(swing(c2,h6,'Bxe5')>=3,'...Lxe5 kostet eine Figur')});
+ const [c2,h6]=at(L,L.line,0,'h6');assert.match(h6.q,/Falle/);assert.ok(widerVorteil(c2,h6,'Bxe5')>=300,'auch nach bester Verteidigung ...Kh8 klarer Nachteil')});
 test('O3.5 Panow, Runde 7.c5: ...b6 und ...a5 gegen die Kette, erst nach a3 axb4 dann ...bxc5 und ...e5',()=>{const L=get('ueb-panow'),a=L.alt;assert.equal(a.at,12);assert.equal(M(a.line[0]),'c5');
  const h=play(L,a.line,a.at).history();for(const s of ['b6','a5','axb4','bxc5'])assert.ok(h.includes(s),s);assert.ok(h.indexOf('bxc5')>h.indexOf('axb4'));assert.equal(h.at(-1),'e5')});
 test('O3.5 1.c4 c6 2.e4 d5: ...Sf6 statt ...Dxd5, gegen Lb5+ ...Sbd7 (...Sc6?? und ...Dd7?? widerlegt), d5 kommt zurück',()=>{const L=get('ueb-englisch-c6');

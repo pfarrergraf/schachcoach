@@ -682,7 +682,7 @@ export const LESSONS = [
  end:"Dein Plan: g4 und Le3 und dann auf der offenen d-Linie Druck machen. Gegen die Dame d6 hast du nie Eile: Entwickle, rochiere und nimm dir Raum. Gegen ...Sc6 gewinnt Sb5 dagegen Zeit (siehe die zweite Runde).",
  alt:[
  {at:7,intro:"Zweite Runde: 4...Sc6. Jetzt kannst du mit Sb5 die Dame d6 angreifen und Tempo gewinnen.",line:["Nc6",
-  {m:"Nb5",q:"Achtung, Falle: Der Springer c3 kann die Dame d6 mit Tempo angreifen. Welcher Zug tut das?",h:"Der Springer von c3.",t:"Der Springer greift die Dame an und droht Sxc7+ mit Gabel auf König und Turm. Die Dame muss ziehen, und Schwarz verliert Zeit.",w:{Nf3:["Zu ruhig. Schwarz tauscht mit ...Lg4.","Bg4"]}},
+  {m:"Nb5",q:"Achtung, Falle: Der Springer c3 kann die Dame d6 mit Tempo angreifen. Welcher Zug tut das?",h:"Der Springer von c3.",t:"Der Springer greift die Dame an und droht Sxc7+ mit Gabel auf König und Turm. Die Dame muss ziehen, und Schwarz verliert Zeit.",w:{Nf3:["Hier ist Sb5 genauer. Nach dem ruhigen Sf3 entwickelt Schwarz seinen Springer mit ...Sf6.","Nf6"]}},
   "Qd8",{m:"Bf4",q:"Welcher Läufer entwickelt sich mit Drohung auf c7?",h:"Der Läufer von c1.",t:"Der Läufer greift c7 an. Zusammen mit dem Springer b5 gibt das gefährliche Drohungen."},"e5",
   {m:"dxe5",q:"Schwarz stößt e5. Wie nimmst du?",h:"Der d-Bauer schlägt.",t:"Du gewinnst einen Bauern."},"Bb4+",
   {m:"c3",q:"Das Schach ist unbequem. Wie antwortest du?",h:"Ein Bauer deckt das Feld.",t:"Der Bauer deckt das Schach und greift den Läufer an."},"Ba5",
