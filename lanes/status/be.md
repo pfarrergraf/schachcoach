@@ -123,14 +123,16 @@ lesen. Sie gehören in `tools/stimme.mjs` (Wiring im Beiblatt), bis dahin stumm.
 Stimme je Satz: `say(x.t,…,BE.includes(x.t)?x.t:null)` (Partie gegen den Coach, Nachbesprechung). Im Sparring (`baum.js`)
 kommen nur Bausteinsätze mit Figur und Feld vor, dort bleibt es bei `null`.
 
-## BE.8: Erklärung nach einer Zugfrage im Bild (b78c553)
+## BE.8: Erklärung nach einer Zugfrage im Bild (b78c553, 08ae613)
 
 - `say()` in `app.js`: Nach einem Zug des Nutzers (`input` → `B.onmove`) wird die nächste Sprechblase zum Anker. Weitere
   Blasen rollen den Verlauf höchstens so weit, dass der Anker oben steht (`scrollTop = Anker.offsetTop − 10`, der Browser
   begrenzt; passt alles, steht das Ende im Bild). Der Anker bleibt hervorgehoben (`.now`), die folgenden Blasen (Idee,
   Plan, Merksatz, Zahlen) bekommen kein `.now` und bleiben klein.
-- Gelöst wird der Anker durch eine neue Frage (`input`) und durch `pause()`: Wo das Brett weiterläuft (Widerlegung,
-  Lektion), rollt der Verlauf wieder mit. Ohne Zug (Lektionstext, Begrüßung) bleibt alles wie bisher.
+- Gelöst wird der Anker durch eine neue Frage (`input`) und durch `pause()`: Wo das Brett weitererzählt (Lektion,
+  Partie), rollt der Verlauf wieder mit. Ausnahme ist `wrongShow`: Die Widerlegung pausiert zwar, setzt den Anker am
+  Ende aber zurück. Nach einem falschen Zug bleibt der Gegenzug deshalb oben, auch wenn danach „Die Idee der Lektion“
+  und „Gesucht war …“ folgen. Ohne Zug (Lektionstext, Begrüßung) bleibt alles wie bisher.
 - Keine neuen Sätze, keine geänderten Texte und keine Änderung an `kette.js`/`baum.js`: Kofferpacken und Sparring
   bekommen das Verhalten über dasselbe `input`.
 - Wunsch des Integrators (BE.10, 28.12. 13:12): In `mistake()` steht nach „Genau.“ die Folge aus `gain()` nur noch,
@@ -138,7 +140,11 @@ kommen nur Bausteinsätze mit Figur und Feld vor, dort bleibt es bei `null`.
 - Tests `tests/be.test.mjs` (BE.8): `say`/`input`/`pause` aus `app.js` mit einem Ersatz für `#talk`. Geprüft werden das Ende
   ohne Zug, der Anker bei sechs Blasen, das Lösen nach einer Pause und einer neuen Frage sowie der Rückfall auf die alte
   Regel bei entferntem Anker. Mit der alten Rollregel schlägt der Test fehl. Der Schnitt `let pend;function input(` aus
-  `te.test.mjs` bleibt gültig. Cache `sc-46`. Suite 505/0, `check.mjs` in Ordnung.
+  `te.test.mjs` bleibt gültig. Zweiter Test: falscher Zug, `wrongShow` aus `app.js`, danach fünf Blasen. Cache `sc-46`. Suite 506/0, `check.mjs` in Ordnung.
+- Für BE.10 notiert: `chance()` (Chancenkarte, „Stark! …“) beschreibt mit `gain(f,b.pv,…)` ebenfalls die Folge der Engine,
+  auch wenn der angenommene Zug bis zu 60 cp davon abweicht, und zeigt sie mit `show(g.moves)`. Das bleibt bis BE.10 so.
+- In der Partie gegen den Coach und im Sparring gilt der Anker ebenfalls bis zur nächsten Pause oder Frage. Bitte im
+  Browser darauf achten, ob ein Hinweis des Begleiters (Stufe Anstoßen) unter einer langen ersten Blase verschwindet.
 - Für die Browserprüfung (Integrator): Am Handy in der Wiederholung einen Zug richtig und einen falsch spielen. Die
   erste Antwortblase muss oben im Verlauf sichtbar bleiben.
 
