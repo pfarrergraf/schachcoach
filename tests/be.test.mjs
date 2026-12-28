@@ -449,6 +449,7 @@ test('BE.10: Taktik, Zugkarte, eigene Fehler und Blickschule begründen den rich
  const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)));
  const mi=fn('async function mistake(','\nconst faelligeFehler');
  assert.match(mi,/say\(`\$\{de\(m\.san\)\}\. Genau\.`,'good'\);await richtigZeig\(x\.fen,m,\{frueher:x\.san,/);assert.doesNotMatch(mi,/gain\(/,'kein Satz über den Zug der Engine');
+ assert.match(mi,/if\(loss<=50\)\{ask\(''\);sek=\(performance\.now\(\)-t0\)\/1e3;say\(/,'Zeit beim richtigen Zug, ohne Rechnung und „Mehr“ (zählt für die Note)');assert.match(mi,/return\{ok:!wrong,tipp:h>0,fehl:wrong,sek\}/);
  const pu=fn('async function puzzle(','\nasync function tactics(');
  assert.match(pu,/\{k1\?\?=\{f,a,m\};c\.move\(a\.san\)/);assert.match(pu,/if\(k1\)\{B\.set\(k1\.f,\{last:k1\.m\}\);B\.arrows\(\[\[k1\.a\.from,k1\.a\.to\]\]\);await richtigZeig\(k1\.f,k1\.a,/);
  assert.ok(pu.indexOf('richtigZeig(')>pu.indexOf('Sauber gelöst!'),'erst nach der Lösung');
