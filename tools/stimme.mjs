@@ -1,7 +1,7 @@
 // Sammelt alle festen Coach-Texte -> texte.json {paket:{hash:gesprochener Text}}.  node tools/stimme.mjs <ausgabe.json> [roh.json = Hash -> Originaltext, für tools/tts/serie.py]
 import fs from 'fs';import {PATH as LESSONS} from '../lessons.js';import {THEME,speak,de} from '../explain.js';import {hash,norm} from '../voice.js';
 import * as F from '../saetze.js';import {vVon} from '../varianten.js';import {FOLGEN,texte as folgenTexte} from '../folgen.js';
-import {FOLGEN as BS_FOLGEN,folge as bsFolge} from '../blickschule.js';import {FEST as WL} from '../widerlegung.js';import {FEST as WA} from '../warum.js';import {texte as kapitelTexte} from '../kapitel.js';
+import {FOLGEN as BS_FOLGEN,folge as bsFolge} from '../blickschule.js';import {FEST as WL} from '../widerlegung.js';import {FEST as WA} from '../warum.js';import {KATALOG,kontrolle} from '../faustregeln.js';import {texte as kapitelTexte} from '../kapitel.js';
 const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
 const P={coach:{},zuege:{}},R={},seen={};const add=(p,t)=>{if(!t)return;const s=speak(t),k=hash(norm(t));if(!norm(t))return;if(seen[k]&&seen[k]!=p){if(seen[k]!='zuege'){delete P[seen[k]][k];p='coach'}else p='zuege'}seen[k]=p;(P[p]??={})[k]=s;R[k]=t.replace(/(^|[^\p{L}\d])\d*…(?=[SLTDKa-h0][a-h1-8x-])/gu,'$1')};
 const FIG={S:'Springer',L:'Läufer',T:'Turm',D:'Dame',K:'König'};
@@ -29,9 +29,12 @@ const fuell=(t,k,l)=>l.map(x=>t.replace('{'+k+'}',x)),ohneZug=t=>t.replace(/^\{(
 for(const t of [...['lageSchach','lageChanceMatt','lageChance','lageRuhig','einzigMatt','einzigLegal','frueher','nichts','offen','absBauer','absRochade','absLuft','faustBauer','faustMehr'].map(k=>WL[k]),
  ...fuell(WL.absEntwickelt,'art',figur),...fuell(WL.absTausch,'was',['den Damentausch','den Turmtausch','einen Figurentausch']),
  ...fuell(WL.ergMatt,'seite',['Weiß','Schwarz']),...fuell(WL.qualitaet,'seite',['Weiß','Schwarz']),...fuell(WL.ergUmwandlung,'art',['Dame','Turm','Läufer','Springer']),
- 'Dein Weg:','Der beste Weg:',WA.bester,
+ WA.bester,
  ...['urtGenau','urtGeht','urtFehler','verlockendMatt','verlockendMattGegen','gleichEins'].map(k=>ohneZug(WL[k])),
  ...['spielbar','mattAus','mattEbenso','mattAbwehr','mattZu'].map(k=>ohneZug(WA[k])),
  ...['matt','schach','still','einziger','beste','verlustMatt'].map(k=>WL[k]+'.')])neu('wl',t);
+// Kontrollsatz je Faustregel und die festen Sätze von Denkimpuls und Wiedererkennung; was Feld oder Zug enthält, bleibt stumm
+for(const t of new Set(KATALOG.map(r=>kontrolle(r.id))))neu('wl',t);
+for(const[k,t]of Object.entries(WL))if(/^(impuls|merk)/.test(k)&&!t.includes('{'))neu('wl',t);
 export const TEXTE=P;
 if(process.argv[1]?.endsWith('stimme.mjs')){fs.writeFileSync(process.argv[2],JSON.stringify(P));if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify(R));const v=Object.values(P).flatMap(Object.values);console.log(v.length,'Clips',v.join('').length,'Zeichen')}
