@@ -1,6 +1,7 @@
 // Sammelt alle festen Coach-Texte -> texte.json {paket:{hash:gesprochener Text}}.  node tools/stimme.mjs <ausgabe.json> [roh.json = Hash -> Originaltext, für tools/tts/serie.py]
-import fs from 'fs';import {PATH as LESSONS} from '../lessons.js';import {THEME,speak} from '../explain.js';import {hash,norm} from '../voice.js';
-import * as F from '../saetze.js';import {vVon} from '../varianten.js';import {FOLGEN,texte as folgenTexte} from '../folgen.js';import {texte as kapitelTexte} from '../kapitel.js';
+import fs from 'fs';import {PATH as LESSONS} from '../lessons.js';import {THEME,speak,de} from '../explain.js';import {hash,norm} from '../voice.js';
+import * as F from '../saetze.js';import {vVon} from '../varianten.js';import {FOLGEN,texte as folgenTexte} from '../folgen.js';
+import {FOLGEN as BS_FOLGEN,folge as bsFolge} from '../blickschule.js';import {FEST as WL} from '../widerlegung.js';import {FEST as WA} from '../warum.js';import {texte as kapitelTexte} from '../kapitel.js';
 const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
 const P={coach:{},zuege:{}},R={},seen={};const add=(p,t)=>{if(!t)return;const s=speak(t),k=hash(norm(t));if(!norm(t))return;if(seen[k]&&seen[k]!=p){if(seen[k]!='zuege'){delete P[seen[k]][k];p='coach'}else p='zuege'}seen[k]=p;(P[p]??={})[k]=s;R[k]=t.replace(/(^|[^\p{L}\d])\d*…(?=[SLTDKa-h0][a-h1-8x-])/gu,'$1')};
 const FIG={S:'Springer',L:'Läufer',T:'Turm',D:'Dame',K:'König'};
@@ -16,5 +17,21 @@ for(const[k,e]of Object.entries(json('varianten.json').k))for(const v of e.v)add
 for(const F of FOLGEN)for(const t of folgenTexte(F))add(F.id,t);
 // Kapitel (kapitel/*.js): Texte und Folgen, auch die aus den Drehbüchern übernommenen
 for(const id of ['vorstoss']){const{KAPITEL}=await import('../kapitel/'+id+'.js');for(const t of kapitelTexte(KAPITEL))add('kap-'+id,t);for(const F of [...KAPITEL.folgen,...json('kapitel/'+id+'-folgen.json').folgen])for(const t of [F.titel+'.',...folgenTexte(F)])add('kap-'+id,t)}
+// Feste Sätze aus Daten und Modulen, die die App zum Teil erst später spricht. Schon Gesammeltes bleibt in seinem Paket.
+const neu=(p,t)=>{if(t&&!seen[hash(norm(t))])add(p,t)};
+for(const e of Object.values(json('warum.json').e))for(const t of [e.warum,...(e.nicht||[]).map(n=>n.s),e.plan?.s])neu('warum',t&&de(t));
+for(const e of Object.values(json('begleiter.json').e))for(const t of [e.gegnerplan,...(e.plaene||[]).map(p=>p.t)])neu('begleiter',t);
+// Blickschule: die zwölf Zuschau-Folgen (Sätze stehen durch Aufgabe und Wert fest)
+const bsA=json('blickschule.json').a,bsW=json('blickschule-wert.json').w;
+for(const id of Object.values(BS_FOLGEN).flat())for(const b of bsFolge(bsA.find(a=>a.id==id),bsW[id]).bilder)for(const x of b.saetze)neu('blickschule',x.t);
+// Widerlegung und Warum: ganze Sätze aus FEST (auch mit endlich vielen Werten) und Satzreste, die segments() an eine Zugansage hängt
+const fuell=(t,k,l)=>l.map(x=>t.replace('{'+k+'}',x)),ohneZug=t=>t.replace(/^\{(zug|z)\} /,''),figur=['den Springer','den Läufer','den Turm','die Dame'];
+for(const t of [...['lageSchach','lageChanceMatt','lageChance','lageRuhig','einzigMatt','einzigLegal','frueher','nichts','offen','absBauer','absRochade','absLuft','faustBauer','faustMehr'].map(k=>WL[k]),
+ ...fuell(WL.absEntwickelt,'art',figur),...fuell(WL.absTausch,'was',['den Damentausch','den Turmtausch','einen Figurentausch']),
+ ...fuell(WL.ergMatt,'seite',['Weiß','Schwarz']),...fuell(WL.qualitaet,'seite',['Weiß','Schwarz']),...fuell(WL.ergUmwandlung,'art',['Dame','Turm','Läufer','Springer']),
+ 'Dein Weg:','Der beste Weg:',WA.bester,
+ ...['urtGenau','urtGeht','urtFehler','verlockendMatt','verlockendMattGegen','gleichEins'].map(k=>ohneZug(WL[k])),
+ ...['spielbar','mattAus','mattEbenso','mattAbwehr','mattZu'].map(k=>ohneZug(WA[k])),
+ ...['matt','schach','still','einziger','beste','verlustMatt'].map(k=>WL[k]+'.')])neu('wl',t);
 export const TEXTE=P;
 if(process.argv[1]?.endsWith('stimme.mjs')){fs.writeFileSync(process.argv[2],JSON.stringify(P));if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify(R));const v=Object.values(P).flatMap(Object.values);console.log(v.length,'Clips',v.join('').length,'Zeichen')}
