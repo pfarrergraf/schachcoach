@@ -110,10 +110,12 @@ export const BEISPIELE={
  ro4:{regel:'rochade',gilt:false,fen:'r1bqkbnr/pppp1ppp/8/n3p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4',zug:'O-O'},
  sc1:{regel:'schach',gilt:true,fen:'rnbqkbnr/1pp2ppp/p2p4/4p3/3PP3/5N2/PPP2PPP/RNBQKB1R w KQkq - 0 4',zug:'Bb5+'},
  sc2:{regel:'schach',gilt:true,fen:'rnbqkb1r/ppp1pppp/5n2/1N1p4/8/8/PPPPPPPP/R1BQKBNR w KQkq - 2 3',zug:'Nd6+'},
- sc3:{regel:'schach',gilt:false,fen:'r3k3/5ppp/8/1N6/8/8/5PPP/6K1 w - - 0 1',zug:'Nc7+'},
- sc4:{regel:'schach',gilt:false,fen:'r3k3/5ppp/8/8/8/3Q4/5PPP/6K1 w - - 0 1',zug:'Qe4+'},
+ // FR.5: ein Schach, das sichtbar Material holt (Gabel), meldet die Erkennung nicht mehr; „gilt nicht“ heißt hier ein Schach ins Matt
+ sc3:{regel:'schach',gilt:false,fen:'6k1/5p1p/4p1p1/3nQqPP/8/8/5PK1/8 w - - 1 48',zug:'Qb8+'},
+ sc4:{regel:'schach',gilt:false,fen:'R7/5ppk/6p1/8/1B2r3/2P3P1/1q1r1PK1/R7 w - - 4 35',zug:'Rh1+'},
 };
-export const ANW_FAELLE={pflicht:{fen:'2k4r/1qp2p1p/1p6/8/Q7/1P6/2P4P/2KR4 b - - 0 1',zug:'Rd8'},...BEISPIELE};
+// dc5 (FR.5): Aufgabe 1380 aus puzzles.json, das Damenschach gabelt König und Turm e7: keine Absicht (regel null)
+export const ANW_FAELLE={pflicht:{fen:'2k4r/1qp2p1p/1p6/8/Q7/1P6/2P4P/2KR4 b - - 0 1',zug:'Rd8'},dc5:{fen:'5rk1/p3R3/1pp2pP1/8/2q1n2Q/8/P6P/5RK1 b - - 2 42',zug:'Qc5+'},...BEISPIELE};
 // GL.5: unabhängige Kontrollrechnung vor und nach jedem Beispielzug, jeweils nur die beste Linie.
 // Sie benutzt weder anwendung() noch dessen eingefrorene MultiPV-Werte.
 export const GEGENLESEN={TIEFE:26,FAEDEN:16,HASH:64};

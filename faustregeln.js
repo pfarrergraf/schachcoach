@@ -224,6 +224,7 @@ export const FEST={
  laeuferHaelt:'Mit den ungleichfarbigen Läufern hält der Verteidiger.',
  laeuferGewinnt:'Trotz ungleichfarbiger Läufer reicht der Vorsprung hier.',
  dameDauerschach:'Nach der Rechnung hältst du die Stellung trotz des Materialrückstands.',
+ dameHaelt:'Nach der Rechnung hältst du die Stellung.',
  dameReichtNicht:'Nach der Rechnung rettet das Damenschach die Stellung nicht.',
  randWenig:'Von {z} aus kann ein Springer höchstens {n} Felder angreifen.',
  randAngriff:'Von {z} aus greift der Springer {art} an.',
@@ -259,8 +260,9 @@ const wegB=s=>{const r=s.c=='w'?rg(s.q):7-rg(s.q);return r==1?5:7-r},zielB=s=>fe
 
 // ---------- Endspiel aus dem Material
 // -> {art, name}. art: 'kpk' | 'bauern' | 'turm' | 'dame' | 'laeufer-ungleich' | 'laeufer' | 'springer' | 'figuren' | 'koenige'
-const FIGUR={q:['Dame','Damen'],r:['Turm','Türme'],b:['Läufer','Läufer'],n:['Springer','Springer']},ZAHLW=['','ein','zwei','drei','vier'];
-const satzFiguren=(S,c)=>{const t=['q','r','b','n'].filter(x=>zahl(S,c,x)).map(x=>{const n=zahl(S,c,x);return n==1?FIGUR[x][0]:ZAHLW[n]+' '+FIGUR[x][1]});
+// Einzahl, Mehrzahl nach „gegen“ (Akkusativ), Mehrzahl nach „mit“ (Dativ): „mit Dame und zwei Türmen gegen Dame und zwei Türme“
+const FIGUR={q:['Dame','Damen','Damen'],r:['Turm','Türme','Türmen'],b:['Läufer','Läufer','Läufern'],n:['Springer','Springer','Springern']},ZAHLW=['','ein','zwei','drei','vier'];
+const satzFiguren=(S,c,mit=false)=>{const t=['q','r','b','n'].filter(x=>zahl(S,c,x)).map(x=>{const n=zahl(S,c,x);return n==1?FIGUR[x][0]:ZAHLW[n]+' '+FIGUR[x][mit?2:1]});
  return t.length?t.length<2?t[0]:t.slice(0,-1).join(', ')+' und '+t.at(-1):'König'};
 export function endspiel(fen){const S=stuecke(fen),F=S.filter(s=>'qrbn'.includes(s.t)),P=S.filter(s=>s.t=='p');
  const sig=c=>['q','r','b','n'].map(t=>zahl(S,c,t)).join('');
@@ -269,7 +271,7 @@ export function endspiel(fen){const S=stuecke(fen),F=S.filter(s=>'qrbn'.includes
   if(s=='0100')return{art:'turm',name:'ein Turmendspiel'};if(s=='1000')return{art:'dame',name:'ein Damenendspiel'};
   if(s=='0010'){const [a,b]=F;return farbe(a.q)!=farbe(b.q)?{art:'laeufer-ungleich',name:'ein Endspiel mit ungleichfarbigen Läufern'}:{art:'laeufer',name:'ein Läuferendspiel'}}
   if(s=='0001')return{art:'springer',name:'ein Springerendspiel'}}
- return{art:'figuren',name:'eine Stellung mit '+satzFiguren(S,'w')+' gegen '+satzFiguren(S,'b')}}
+ return{art:'figuren',name:'eine Stellung mit '+satzFiguren(S,'w',true)+' gegen '+satzFiguren(S,'b')}}
 
 // Ergebnis aus Sicht von ich. cp aus Sicht der Seite am Zug in fen (null: nichts gerechnet). -> {t:'gewinn'|'remis'|'verlust'|'offen', cp, quelle}
 export function ergebnisVon(fen,ich,cp){const c=new Chess(fen);
@@ -287,24 +289,46 @@ export const unentwickelt=(fen,f)=>{const S=stuecke(fen);return START[f].filter(
 export function schild(fen,f){const S=stuecke(fen),k=S.find(s=>s.c==f&&s.t=='k'),v=f=='w'?1:-1;
  return S.filter(s=>s.c==f&&s.t=='p'&&Math.abs(fl(s.q)-fl(k.q))<=1&&[1,2].includes((rg(s.q)-rg(k.q))*v)).length}
 const nurBauern=S=>S.every(s=>'kp'.includes(s.t));
-// Zug-Regeln, die zum Zug passen, in der Reihenfolge ZUG_REGELN -> [{id, ...}]
-export function erkenne(fen,zug){const m=Wl.zug(fen,zug);if(!m)return[];const ich=m.color,er=anders(ich),S=stuecke(fen),N=stuecke(m.after),o=[];
- const vor=material(fen,ich),c=new Chess(m.after),schach=/\+$/.test(m.san);
+// FR.5 Eindeutig (nur Brett): Holt der Zug sichtbar Material, meint er eine Taktik und keine Faustregel. -> 'matt' | 'gabel' (die
+// gezogene Figur steht sicher und greift mindestens zwei Ziele an: das Schach, gegnerische Figuren (keine Bauern), die ungedeckt oder
+// mehr wert sind als sie) | 'schlag' (Schlagzug, auf den nichts legal zurückschlägt, oder eine billigere Figur nimmt eine teurere) | null
+const gedeckt=(c,q,f)=>c.attackers(q,f).length>0,nimmt=(c,q)=>c.moves({verbose:true}).some(x=>x.to==q&&x.captured);
+function gewinnt(m){const c=new Chess(m.after),ich=m.color,er=anders(ich),A=c.attackers(m.to,er);
+ if(m.san.endsWith('#'))return'matt';
+ const sicher=A.every(q=>c.get(q).type=='k')&&(!A.length||gedeckt(c,m.to,ich));
+ const Z=stuecke(m.after).filter(s=>s.c==er&&'nbrq'.includes(s.t)&&c.attackers(s.q,ich).includes(m.to)&&(WERT[s.t]>WERT[m.piece]||!gedeckt(c,s.q,er)));
+ if(sicher&&Z.length+(/\+$/.test(m.san)?1:0)>=2)return'gabel';
+ return m.captured&&(WERT[m.captured]>WERT[m.piece]||!nimmt(c,m.to))?'schlag':null}
+// Zug-Regeln, die zum Zug passen, in der Reihenfolge ZUG_REGELN -> [{id, ..., eindeutig:true}]. Gemeldet wird eine Absicht nur, wenn
+// das Muster eindeutig ist; mit o.alle auch die übrigen mit eindeutig:false und warum (Grund, Liste in docs/faustregeln.md).
+export function erkenne(fen,zug,{alle=false}={}){const m=Wl.zug(fen,zug);if(!m)return[];const ich=m.color,er=anders(ich),S=stuecke(fen),N=stuecke(m.after),o=[];
+ const vor=material(fen,ich),c=new Chess(m.after),c0=new Chess(fen),schach=/\+$/.test(m.san),g=gewinnt(m),art=q=>c.get(q)?.type;
+ const neu=(r,w)=>o.push(w?{...r,eindeutig:false,warum:w}:{...r,eindeutig:true}),taktik=g=='matt'||g=='gabel'?g:null;
  const tausch=Wl.absicht(fen,m.san)?.t=='tausch'||m.captured&&m.captured!='p'&&WERT[m.captured]==WERT[m.piece]&&c.attackers(m.to,er).length>0;
  const bauernTausch=m.piece=='p'&&(m.captured=='p'||!m.captured&&(c.attackers(m.to,er).some(q=>N.find(s=>s.q==q)?.t=='p')||[-1,1].some(d=>{const z=feld(fl(m.to)+d,rg(m.to)+(ich=='w'?1:-1));return fl(m.to)+d>=0&&fl(m.to)+d<8&&N.some(s=>s.q==z&&s.t=='p'&&s.c==er)})));
- if(tausch&&vor>=1)o.push({id:'figuren-tauschen',a:m.piece,n:vor});
- if(bauernTausch&&vor<=-1)o.push({id:'bauern-tauschen',n:-vor});
- if(m.piece=='q'&&schach&&vor<=-1&&schild(m.after,er)<=K.SCHILD_MAX)o.push({id:'dame-offen',n:-vor});
+ // Tausch: eine billigere Figur nimmt die angebotene (kein Tausch), oder nichts kann legal nehmen (etwa gefesselt)
+ if(tausch&&vor>=1)neu({id:'figuren-tauschen',a:m.piece,n:vor},taktik||(!m.captured&&c.attackers(m.to,er).some(q=>art(q)!='k'&&WERT[art(q)]<WERT[m.piece])?'billiger'
+  :!nimmt(c,m.to)?'nimmtNicht':null));
+ // Bauerntausch: greift der Bauer danach eine Figur an oder gibt er Schach, ist das der Zweck
+ if(bauernTausch&&vor<=-1)neu({id:'bauern-tauschen',n:-vor},taktik||(schach?'schach':N.some(s=>s.c==er&&'nbrq'.includes(s.t)&&c.attackers(s.q,ich).includes(m.to))?'greift':null));
+ // Damenschach: holt es Material, ist es kein Dauerschach-Gedanke
+ if(m.piece=='q'&&schach&&vor<=-1&&schild(m.after,er)<=K.SCHILD_MAX)neu({id:'dame-offen',n:-vor},g);
  if(nurBauern(S)){const s=N.find(x=>x.q==m.to);
-  if(m.piece=='p'&&frei(N,s))o.push({id:'quadrat',rolle:'laeufer',z:m.to});
-  else if(m.piece=='k'){const P=N.filter(x=>x.t=='p'&&x.c==er&&frei(N,x));if(P.length)o.push({id:'quadrat',rolle:'jaeger',z:P.sort((a,b)=>wegB(a)-wegB(b))[0].q})}}
- if(m.captured=='p'&&+fen.split(' ')[5]<=K.EROEFFNUNG_ZUG&&unentwickelt(fen,ich)>=K.UNENTWICKELT_MIN)o.push({id:'bauernraub',n:unentwickelt(fen,ich)});
- if(/[kq]/.test(m.flags))o.push({id:'rochade'});
- if(m.piece=='r'&&!m.captured){const P=S.filter(s=>s.t=='p'&&fl(s.q)==fl(m.to)),sieb=rg(m.to)==(ich=='w'?6:1);
-  if(!P.some(s=>s.c==ich)||sieb)o.push({id:'turm-linie',l:m.to[0],offen:!P.length,siebte:sieb,z:m.to})}
- if(m.piece=='n'&&'ah'.includes(m.to[0])&&!m.captured)o.push({id:'springer-rand',z:m.to});
- if(schach&&!o.some(x=>x.id=='dame-offen'||x.id=='figuren-tauschen'))o.push({id:'schach'});
- return o}
+  // Läufer: ohne Schlagzug (das ist ein Tausch) und ohne den König vor dem Bauern (der sperrt, das Quadrat zählt nicht)
+  if(m.piece=='p'&&frei(N,s))neu({id:'quadrat',rolle:'laeufer',z:m.to},m.captured?'tausch':N.some(k=>k.t=='k'&&k.c==er&&fl(k.q)==fl(s.q)&&(rg(k.q)-rg(s.q))*(ich=='w'?1:-1)>0)?'gesperrt':null);
+  // Jäger: nur, wenn der König dem Umwandlungsfeld näher kommt
+  else if(m.piece=='k'){const P=N.filter(x=>x.t=='p'&&x.c==er&&frei(N,x));if(P.length){const p=P.sort((a,b)=>wegB(a)-wegB(b))[0];
+   neu({id:'quadrat',rolle:'jaeger',z:p.q},dist(m.to,zielB(p))<dist(m.from,zielB(p))?null:'weg')}}}
+ if(m.captured=='p'&&+fen.split(' ')[5]<=K.EROEFFNUNG_ZUG&&unentwickelt(fen,ich)>=K.UNENTWICKELT_MIN)neu({id:'bauernraub',n:unentwickelt(fen,ich)},taktik||(schach?'schach':null));
+ // Rochade: ohne gegnerische Dame ist es ein Endspiel, da gilt „früh rochieren“ nicht
+ if(/[kq]/.test(m.flags))neu({id:'rochade'},taktik||(schach?'schach':!N.some(s=>s.c==er&&s.t=='q')?'endspiel':null));
+ // Turm: weicht er einem Angriff (billigere Figur oder ungedeckt) auf eine andere Linie aus, ist die Linie nicht der Gedanke
+ if(m.piece=='r'&&!m.captured){const P=S.filter(s=>s.t=='p'&&fl(s.q)==fl(m.to)),sieb=rg(m.to)==(ich=='w'?6:1),A0=c0.attackers(m.from,er);
+  if(!P.some(s=>s.c==ich)||sieb)neu({id:'turm-linie',l:m.to[0],offen:!P.length,siebte:sieb,z:m.to},taktik||(schach?'schach'
+   :m.from[0]!=m.to[0]&&(A0.some(q=>c0.get(q).type!='k'&&WERT[c0.get(q).type]<WERT.r)||A0.length&&!gedeckt(c0,m.from,ich))?'flucht':null))}
+ if(m.piece=='n'&&'ah'.includes(m.to[0])&&!m.captured)neu({id:'springer-rand',z:m.to},taktik);
+ if(schach&&!o.some(x=>x.eindeutig&&(x.id=='dame-offen'||x.id=='figuren-tauschen')))neu({id:'schach'},g);
+ return alle?o:o.filter(x=>x.eindeutig)}
 // Endspiel-Regel zur Stellung (nach dem Zug oder am Ende der Abwicklung) aus Sicht von ich -> {id, ...} oder null
 export function endRegel(fen,ich){const e=endspiel(fen),n=material(fen,ich);
  if(e.art=='kpk'&&n>0)return{id:'kpk'};
@@ -355,7 +379,7 @@ export function pruefe(x){const {regel:r,ab,m}=x,e=ab.ergebnis,ich=ab.ich,er=and
    const k=E.find(q=>q.t=='k'&&q.c==er),vor=!P.length||vorDem(E,P[0],k),g=e.t=='gewinn';
    return o(g,vor?(g?'turmVorGewinn':'philidor'):(g?'lucena':'turmAbgeschnittenRemis'))}
   case'ungleiche-laeufer':{if(endOffen)return o(null,'offen');const gilt=e.t=='remis';return o(gilt,gilt?'laeuferHaelt':'laeuferGewinnt')}
-  case'dame-offen':{if(endOffen)return o(null,'offen');const gilt=e.t!='verlust';return o(gilt,gilt?'dameDauerschach':'dameReichtNicht')}
+  case'dame-offen':{if(endOffen)return o(null,'offen');const gilt=e.t!='verlust';return o(gilt,gilt?(ab.nach<0?'dameDauerschach':'dameHaelt'):'dameReichtNicht')}
  }
  if(zugGut==null)return o(null,'offen');
  const gilt=REGEL[r.id].art=='rat'?zugGut:!zugGut;
