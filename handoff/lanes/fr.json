@@ -1,16 +1,16 @@
 {
   "lane": "fr",
-  "ready": "479009f",
+  "ready": "94ddda4",
   "done": false,
   "waits_on": [],
   "wiring": [
     "widerlegung.js, folge(): Endregel stoppt beim ersten Materialgewinn ohne Rückschlag, auch wenn innerhalb FOLGE_MAX ein größerer folgt (Pflichtfall …Td8: Ende nach Dxf5+ mit Bauer, Turm via Kb8 Txd8+ fehlt). Vorschlag: nach einem Gewinn weiterrechnen, solange der Angreifer mit Schach oder Schlagzug mehr gewinnt; etwa 3–5 Zeilen; zuständig WL. FR umgeht es mit verlustLinie() in faustregeln.js (vorrang.verlust)."
   ],
   "questions": [],
-  "next": "FR.2: In tools/faustregeln.mjs je Regel vier Beispielstellungen (zwei gilt, zwei gilt nicht, je {fen, zug, gilt}) neben ANW_FAELLE eintragen, Modus --pflicht zu --anwendung verallgemeinern (rechnet alle Fälle, schreibt anwendung.<fall> in faustregeln-wert.json; Pflichtfall bleibt). Vorher jede Stellung einmal mit nativem Stockfish (STOCKFISH=$HOME/.local/bin/stockfish, 16 Fäden) prüfen. Test in tests/faustregeln.test.mjs: anwendung() mit anwendungRechne ergibt für jede der 48 Stellungen die Regel (regel.id), pruefung.gilt wie eingetragen, drei Sätze ohne Platzhalter. Dieser Test schließt auch die Abnahme von FR.1. Danach FR.4 (docs/faustregeln.md, Test hält KATALOG, K und FEST mit dem Dokument gleich).",
+  "next": "FR.4: docs/faustregeln.md schreiben – Katalog mit Begründung je Regel (aus KATALOG in faustregeln.js: titel, regel, gilt, nicht, art, pruefung, verweis), Konstanten K mit Bedeutung, Aufrufe für den Einbau (BE.17: anwendung(fen, zug, rechne), Felder des Ergebnisses, Vorrang und text, kpk(fen), abwicklung), Liste der festen Sätze FEST. Dazu tests/faustregeln-doc.test.mjs: jede Regel-ID, jeder Schlüssel aus K mit Wert und jeder Satz aus FEST wörtlich im Dokument. FR.4 in TASKS.md abhaken, Gate, dann done: true.",
   "round": {
-    "turns": 45,
-    "minutes": 60,
+    "turns": 40,
+    "minutes": 55,
     "account": "c3"
   }
 }
