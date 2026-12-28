@@ -175,7 +175,36 @@ kommen nur Bausteinsätze mit Figur und Feld vor, dort bleibt es bei `null`.
 - Offen für später: Lektionen (`userMove`), Partie gegen den Coach und Chancenkarte zeigen noch `gain` mit einem Zug.
   Sie gehören nicht zu BE.9.
 
+## BE.10: Begründung des richtigen Zugs
+
+- `app.js`: `richtigZeig(fen,m,{frueher,back,dann})` rechnet `Wl.begruendung` (widerlegung.js, WL.4) wie `wlFolge`: 1000 ms je
+  Stellung, vor dem Zug eine Zeile je legalem Zug, zusammen höchstens `RICHTIG_BIS` = 15 s. Zuerst steht ein Absatz aus Lage,
+  Zug und gleich guten Zügen (stumm, Züge mit `de()`). Danach kommt `dann()`, das sind die eigenen Sätze der Karte (Erklärkarte,
+  Motiv). Bei Stufe 2 oder 3 folgt „Mehr“ / „Weiter“. „Mehr“ zeigt die Folge des einzigen Zugs ab der Stellung vor dem Zug,
+  ohne rote Pfeile und ohne „Fehler“. Danach kommt jeder verlockende Zug mit Satz und Widerlegung; am Ende steht „Deshalb wäre
+  … ein Fehler.“, beim früher gespielten Zug „Deshalb war …“.
+- Den Absatz baut die App aus `lage.satz`, `satz` und `gleich.satz`, nicht aus `text`. `text` hängt „nicht rechtzeitig
+  fertig“ an, sobald irgendeine Widerlegung fehlt. Jede abgebrochene Folge sagt das selbst. Liegt der Zug mehr als
+  `GLEICH_GUT_CP` hinter dem besten oder fehlt sein Wert, sagt die App nichts. Diesen Fall übernimmt BE.11.
+- `folgeZeig` hat zwei neue Optionen: `vor` (die Folge beginnt vor dem Zug) und `schluss` (eigener Schlusssatz, `null` heißt
+  keiner). Ohne die Optionen verhält es sich wie in BE.9.
+- Eingebaut an vier Stellen:
+  - Eigene Fehler: „Genau.“, dann die Begründung mit `frueher` = Partiezug. Der `gain()`-Satz entfällt.
+  - Taktik: Begründung des ersten Zugs erst nach der Lösung, auf der Stellung davor mit Pfeil. Sonst nähme „Mehr“ den Rest
+    der Aufgabe vorweg.
+  - Zugkarte: `zugKarte` gibt `zug` (SAN) zurück, die Begründung zeigt der Aufrufer in `heute`. So bleiben die TE-Tests mit
+    ihrem nachgebauten `zugKarte` unberührt.
+  - Blickschule: Form G Schritt 4 und Form F, wenn der Zug kein Fehler ist. In Form F wird erst gespeichert, dann gerechnet.
+- Tests: vier neue in `tests/be.test.mjs`, die den BE.8-Vorgriff ersetzen.
+  - Pflichtfall: Der Text nennt Tf5+ sowie Tf2, Tf4 und Tf7 und keinen Bauerngewinn. Stufe 3 zeigt Txc6, a4+ und Tf6 (früher).
+  - Einziger Zug mit Folge.
+  - Zeit um, Engine aus, Zug zu weit hinter dem besten.
+  - Die vier Aufrufe.
+- Für die Browserprüfung (Integrator): Wartezeit nach einem richtigen Zug am Handy messen (mindestens zwei Stellungen à 1 s,
+  bis 15 s mit verlockenden Zügen). Bei der Zugkarte im Repertoire-Drill prüfen, ob die Rechnung nach jedem Zug zu sehr
+  bremst.
+
 ## Nächster Schritt
 
-BE.1 bis BE.9 sind erledigt. BE.10 (Begründung des richtigen Zugs) wartet auf WL.4 auf `main`, BE.11 auf WL.5. Zu Beginn
-jeder Runde in `TASKS.md` auf `main` prüfen, ob WL.4 abgehakt ist (`git show main:TASKS.md | grep "WL.4"`).
+BE.1 bis BE.10 sind erledigt. BE.11 (drei Urteile, vernünftiger Zug, aber es gab mehr) wartet auf WL.5 auf `main`. Zu Beginn
+jeder Runde in `TASKS.md` auf `main` prüfen, ob WL.5 abgehakt ist (`git show main:TASKS.md | grep "WL.5"`).

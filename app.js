@@ -123,11 +123,13 @@ const FOLGE_MS=1000,FOLGE_BIS=12e3;
 function wlFolge(fen,stark=null){const t0=Date.now();let n=0,schwach=false;
  return Wl.folge(fen,async(f,{alle})=>{if(Date.now()-t0>FOLGE_BIS)throw Error('Zeit');const r=await analyse(f,{ms:FOLGE_MS,multi:alle?new Chess(f).moves().length:4});
   if(!n++&&stark!=null&&r[0]?.cp<=stark){schwach=true;throw Error('schwach')}return r}).then(W=>({...W,schwach}))}
-async function folgeZeig(m,W,back,knopf){const S=W.schritte,Z=S.map(s=>Wl.zug(s.fen,s.uci)),gew=W.ergebnis.art!='nichts';
- for(;;){B.set(m.after,{last:m});B.flag(m.to);
-  for(let i=0;i<S.length;i++){const z=Z[i],p=[[z.from,z.to,...S[i].seite=='a'?[RED]:[]]];if(i){await choose([['Weiter',1,1]]);alive()}
+// BE.10: vor = die Folge beginnt vor dem richtigen Zug m (Schritt 1 ist m, Pfeile ohne Rot); schluss = Satz nach dem Ergebnis statt
+// „Deshalb war … ein Fehler.“ (null: keiner)
+async function folgeZeig(m,W,back,knopf,{vor=false,schluss}={}){const S=W.schritte,Z=S.map(s=>Wl.zug(s.fen,s.uci)),gew=W.ergebnis.art!='nichts';
+ for(;;){if(vor)B.set(W.start);else{B.set(m.after,{last:m});B.flag(m.to)}
+  for(let i=0;i<S.length;i++){const z=Z[i],p=[[z.from,z.to,...S[i].seite=='a'&&!vor?[RED]:[]]];if(i){await choose([['Weiter',1,1]]);alive()}
    B.arrows(p);ank=0;say(de(S[i].satz),'',null);await still(700);B.set(z.after,{last:z});tick();B.arrows(p)}
-  ank=0;say(de(W.ergebnis.satz),gew?'trap':'',null);if(gew)say(Wl.FEST.fehler.replace('{zug}',de(m.san)),'',null);
+  ank=0;say(de(W.ergebnis.satz),gew?vor?'good':'trap':'',null);const t=schluss===undefined?Wl.FEST.fehler.replace('{zug}',m.san):schluss;if(gew&&t)say(de(t),'',null);
   const k=await choose([['Nochmal zeigen','z'],[knopf||'Noch einmal versuchen','n',1]]);alive();if(k=='n')break}
  if(!knopf)B.set(back.fen,{last:back.last})}
 // Falscher Zug m (Stellung davor: back): Folge rechnen und zeigen. stark: bis hierher gilt der Zug als „nicht schlecht“ (cp des
@@ -136,26 +138,41 @@ async function widerlegt(m,back,{stark=null,knopf=null}={}){B.set(m.after,{last:
  const kurz=async()=>{if(!knopf)return wrongShow(m,[],back);await choose([[knopf,1,1]]);alive()};
  if(W?.schwach){say('Das ist nicht schlecht, aber es gibt etwas deutlich Stärkeres.');return kurz()}if(!W?.schritte.length)return kurz();
  return folgeZeig(m,W,back,knopf)}
+// BE.10: Begründung des richtigen Zugs m (fen = Stellung davor; Wl.begruendung, PLAN.md Abschnitt 15.1). Zuerst Lage, Zug und gleich
+// gute Züge als ein Absatz, dann dann() (eigene Sätze der Karte), Folge (einziger Zug) und verlockende Züge hinter „Mehr“. Rechnet wie
+// wlFolge, zusammen höchstens RICHTIG_BIS; was dann fehlt, sagt die jeweilige Folge selbst, nicht der Absatz. Liegt der Zug mehr als
+// GLEICH_GUT_CP hinter dem besten, schweigt sie (vernünftig, aber es gab mehr: BE.11). frueher: früher hier gespielter Zug (Fehlerkarte);
+// back: Stellung, auf der das Brett danach steht. Der alte gain()-Satz über den Zug der Engine statt des gespielten entfällt.
+const RICHTIG_BIS=15e3;
+async function richtigZeig(fen,m,{frueher=null,back=null,dann=null}={}){say('Ich rechne die Stellung durch …','stat');const t0=Date.now();
+ const R=await Wl.begruendung(fen,m.san,async(f,{alle})=>{if(Date.now()-t0>RICHTIG_BIS)throw Error('Zeit');return analyse(f,{ms:FOLGE_MS,multi:alle?new Chess(f).moves().length:4})},{frueher}).catch(sonst(null));alive();
+ const ok=R?.lage&&R.verlust<=Wl.K.GLEICH_GUT_CP;if(ok)say(de([R.lage.satz,R.satz,R.gleich?.satz].filter(Boolean).join(' ')),'good',null);dann?.();
+ if(!ok||R.stufe<2)return ok?R:null;if(await choose([['Mehr','m'],['Weiter','w',1]])!='m'){alive();return R}alive();
+ if(R.folge?.schritte.length)await folgeZeig(m,R.folge,back,'Weiter',{vor:true,schluss:null});
+ for(const v of R.verlockend){ank=0;say(de(v.satz),'trap',null);if(v.widerlegung.schritte.length)await folgeZeig(Wl.zug(fen,v.uci),v.widerlegung,back,'Weiter',{schluss:v.fehler});else say(de(v.fehler),'',null)}
+ if(back)B.set(back.fen,{last:back.last});return R}
 // ---------- Taktik (Lichess-Aufgaben: [id,fen,züge,wertung,themen])
 async function pickPuzzle(theme){const P=await puz();if(!P.length)return null;const seen=new Set(S.seen),weak=Object.entries(S.th).filter(([,v])=>v[1]>=5).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).slice(0,4).map(v=>v[0]),t=theme||(weak.length&&Math.random()<.45?rnd(weak):null);
  const aim=S.r-60+Math.random()*120;for(const span of [80,160,300,700,3e3]){const l=P.filter(p=>Math.abs(p[3]-aim)<span&&!seen.has(p[0])&&(!t||p[4].split(' ').includes(t)));if(l.length)return rnd(l)}const alt=theme?P.filter(p=>p[4].split(' ').includes(theme)):P;return rnd(alt.sort((a,b)=>Math.abs(a[3]-S.r)-Math.abs(b[3]-S.r)).slice(0,25))}
 async function puzzle(theme,fixed){const p=fixed||await pickPuzzle(theme);alive();if(!p){say('Die Taktikaufgaben sind noch nicht geladen. Öffne die App einmal mit Internet.');return}const[id,fen,ms,rt,th]=p,c=new Chess(fen),u=ms.split(' '),side=c.turn()=='w'?'b':'w';let clean=true,h=0,bad=0,tp=0;const prev=LZ?.karten['t|'+id],themes=th.split(' '),T=themes.find(t=>THEME[t]&&!/^mateIn|sacrifice/.test(t))||themes.find(t=>THEME[t]);
  B.set(fen,{side});await pause(550);let m=mv(c,u[0]);B.set(c.fen(),{last:m});tick();ask(`${side=='w'?'Weiß':'Schwarz'} am Zug. ${themes.includes('hangingPiece')?'Welche gegnerische Figur ist ungedeckt?':/mate|Mate/.test(th)?'Schau zuerst nach Schachs, dann Schlagzügen, dann Drohungen.':rnd(['Schau zuerst nach Schachs, dann Schlagzügen, dann Drohungen.','Was hat der letzte Zug deines Gegners aufgegeben?'])}`);
- const t0=performance.now();for(let i=1;i<u.length;i+=2){h=0;for(;;){const f=c.fen(),g=new Chess(f),want=mv(g,u[i]);
+ const t0=performance.now();let k1=null;for(let i=1;i<u.length;i+=2){h=0;for(;;){const f=c.fen(),g=new Chess(f),want=mv(g,u[i]);
    acts([['Tipp',()=>{clean=false;tp++;if(!h&&T)say(`Motiv: ${THEME[T][0]}. ${THEME[T][1]}`);else if(h<2)B.hint(want.from);else B.arrows([[want.from,want.to]]);h++}],['Lösung',()=>{clean=false;bad++;B.arrows([[want.from,want.to]])}]]);
    const{m:a}=await input(side);alive();
-   if(a.lan==want.lan||a.san.endsWith('#')){c.move(a.san);if(a.san.endsWith('#'))i=u.length;break}
+   if(a.lan==want.lan||a.san.endsWith('#')){k1??={f,a,m};c.move(a.san);if(a.san.endsWith('#'))i=u.length;break}
    clean=false;bad++;acts([]);say(`${de(a.san)}. Das ist es nicht.`);await widerlegt(a,{fen:f,last:m},{stark:-80});alive()}
   if(i+1<u.length){await pause(450);m=mv(c,u[i+1]);B.set(c.fen(),{last:m});tick()}}
  acts([]);ask('');const e=1/(1+10**((rt-S.r)/400)),K=S.hist.length<40?40:20,d=Math.round(K*((clean?1:0)-e));S.r+=d;S.hist.push([Date.now(),S.r]);S.seen.push(id);for(const t of themes)if(THEME[t]){const q=S.th[t]??=[0,0];q[1]++;if(clean)q[0]++}done('puz');
- say(`${clean?rnd(['Richtig!','Sauber gelöst!','Genau so!']):'Gelöst, aber mit Hilfe.'} ${T?`${THEME[T][0]}. ${THEME[T][1]}`:''}`,'good');say(`Aufgabe ${rt}, deine Taktikzahl ${S.r} (${d>=0?'+':''}${d})`,'stat',null);const sek=(performance.now()-t0)/1e3;if(prev?.t1!=null)say(`Wiedersehen: Letztes Mal ${Math.round(prev.tl??prev.t1)} s, jetzt ${Math.round(sek)} s.`,'stat',null);return{ok:!bad,tipp:tp>0,fehl:bad,sek,clean,id}}
+ say(`${clean?rnd(['Richtig!','Sauber gelöst!','Genau so!']):'Gelöst, aber mit Hilfe.'} ${T?`${THEME[T][0]}. ${THEME[T][1]}`:''}`,'good');say(`Aufgabe ${rt}, deine Taktikzahl ${S.r} (${d>=0?'+':''}${d})`,'stat',null);const sek=(performance.now()-t0)/1e3;if(prev?.t1!=null)say(`Wiedersehen: Letztes Mal ${Math.round(prev.tl??prev.t1)} s, jetzt ${Math.round(sek)} s.`,'stat',null);
+ // BE.10: Begründung des ersten Zugs erst nach der Lösung (sonst nähme „Mehr“ den Rest der Aufgabe vorweg), auf der Stellung davor
+ if(k1){B.set(k1.f,{last:k1.m});B.arrows([[k1.a.from,k1.a.to]]);await richtigZeig(k1.f,k1.a,{back:{fen:k1.f,last:k1.m}});alive()}return{ok:!bad,tipp:tp>0,fehl:bad,sek,clean,id}}
 async function tactics(theme){await lernen();alive();for(;;){const r=await puzzle(theme);alive();if(r){Ln.antwort(LZ,K.karten.get('t|'+r.id),r);save()}await choose([['Nächste Aufgabe',1,1]]);alive()}}
 // ---------- Eigene Fehler
 // Erklärkarte aus dem Profil: erst die Frage, Tipp auf Knopfdruck, nach Lösung oder Fehlversuch Erklärung und Merksatz
 function erklaere(d){say(d.warum);if(d.uebersehen)say(d.uebersehen);if(d.merksatz)say(d.merksatz,'good');const k=[d.denkfehler,d.motiv&&d.motiv!='keins'?d.motiv:''].filter(Boolean).join(' · ');if(k)say(k,'stat',null)}
 async function mistake(x){const c=new Chess(x.fen),side=c.turn(),d=Pr.karte(x.fen);let erk=false;B.set(x.fen,{side});ask(d?.frage?`Aus deiner Partie: ${de(x.san)} war nicht gut. ${d.frage}`:`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`,'',`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`);const[b]=await analyse(x.fen,{ms:500});alive();let wrong=0,h=0;const t0=performance.now();
  for(;;){acts([['Tipp',()=>{h++;if(d?.tipp&&h==1)say(d.tipp);else h<=(d?.tipp?2:1)?B.hint(b.pv[0].slice(0,2)):B.arrows([[b.pv[0].slice(0,2),b.pv[0].slice(2,4)]])}],['Was droht?',()=>threat(x.fen)]]);const{m}=await input(side);alive();acts([]);const[r]=m.san.endsWith('#')?[{cp:-1e4,pv:[]}]:await analyse(m.after,{ms:350});alive();const loss=b.cp+(r?.cp??0);
-  if(loss<=50){ask('');say(`${de(m.san)}. Genau. ${d?.warum||m.lan!=b.pv[0]?'':gain(x.fen,b.pv,b.cp).text+'.'}`,'good');if(d&&!erk)erklaere(d);else if(x.motiv&&THEME[x.motiv])say(THEME[x.motiv][0]+': '+THEME[x.motiv][1],'',null);break}wrong++;say(`${de(m.san)}. Das reicht nicht.`);if(d?.warum&&!erk){erk=true;erklaere(d)}await widerlegt(m,{fen:x.fen});alive()}
+  if(loss<=50){ask('');say(`${de(m.san)}. Genau.`,'good');await richtigZeig(x.fen,m,{frueher:x.san,back:{fen:m.after,last:m},dann:()=>{if(d&&!erk)erklaere(d);else if(x.motiv&&THEME[x.motiv])say(THEME[x.motiv][0]+': '+THEME[x.motiv][1],'',null)}});alive();break}wrong++;say(`${de(m.san)}. Das reicht nicht.`);if(d?.warum&&!erk){erk=true;erklaere(d)}await widerlegt(m,{fen:x.fen});alive()}
  bump('fehler');if(x.art)bump('fehler:'+x.art);done('mist');return{ok:!wrong,tipp:h>0,fehl:wrong,sek:(performance.now()-t0)/1e3}}
 const faelligeFehler=()=>{const h=Ln.tag();return Object.entries(LZ.karten).filter(([,c])=>c.typ=='fehler'&&!c.fertig&&c.f<=h).map(([id,c])=>({id,typ:'fehler',fen:c.fen,san:c.san,seite:c.fen.split(' ')[1],best:c.best,motiv:c.motiv,art:c.art}))};
 function addMistake(fen,san,art){if(LZ){const k=Ln.fehlerHinzu(LZ,fen,san,{art});save();return k}}
@@ -457,7 +474,7 @@ async function bsGefuehrt(D,s,x){const a=x?null:Ln.blickWahl(D.a,bsL(),s),A=x?.A
    for(;;){say('Zieh deinen Zug.');const z=Bs.uci((await input(A.ich)).m);alive();
     say('Jetzt seine stärkste Antwort. Schadet dir keine, tippe auf „Keine“.');const r=await bsZugOder(er,'Keine',Bs.NICHTS);ant[4]={zug:z,antwort:r};w=Bs.werte(A,4,ant[4]);if(w)break;
     zurueck();say('Diesen Zug kann ich nicht prüfen. Nimm einen anderen.')}
-   bsUrteil(w.richtig);await bsKontrolle(A,ant[4].zug);zurueck()}
+   bsUrteil(w.richtig);await bsKontrolle(A,ant[4].zug);if(!w.fehler){const x=bsZug(A.fen,ant[4].zug);await richtigZeig(A.fen,x,{back:{fen:x.after,last:x}})}zurueck()}
   await choose([['Weiter',1,1]]);alive();$('#talk').replaceChildren();B.arrows([]);B.hint([])}
  (x?.merke||bsMerke)(Bs.loese(A,s,ant),(performance.now()-t0)/1e3)}
 // Schritt 4 und Form F erklären (Ln.blickRueck): die Widerlegung des Zugs auf dem Brett, dann der bessere Zug; sonst „sicher“
@@ -471,7 +488,7 @@ async function bsFrei(D){const a=Ln.blickWahl(D.a,bsL(),3),A=Bs.aufgabe(a,D.w[a.
  if(!r){say('Diesen Zug kann ich nicht prüfen.');return}
  if(r.fehler){say(`Das ist ein Fehler. Frage ${r.schritt} hätte ihn gefunden: ${Bs.SCHRITTE[r.schritt-1].frage}`,'trap');await bsKontrolle(A,u)}
  else say(r.richtig?`Gut, kein Fehler, ${zeit}.`:`Kein Fehler, aber ${zeit}. Ziel: höchstens ${Bs.K.UHR_S}.`,r.richtig?'good':'',null);
- bsMerke(r,sek)}
+ bsMerke(r,sek);if(!r.fehler){const x=bsZug(A.fen,u);await richtigZeig(A.fen,x,{back:{fen:x.after,last:x}})}}
 // Ergebnis speichern: der erste Versuch je Aufgabe und Stufe zählt für die Stufe; ins Protokoll jede Antwort, als erste Begegnung (e)
 // nur die erste je Antwort-id (Ln.blickLog). S.bse: diese ids, beim ersten Mal aus Protokoll und S.bs befüllt
 function bsMerke(r,sek){if(!r)return;if(LZ)Ln.blickLog(LZ,bsG(),r,sek);Ln.blickMerke(bsL(),r);save()}
@@ -548,7 +565,7 @@ async function stepItem(it,se){if(it.typ=='kapitel'){const t0=Date.now();await k
   if(v=='l'){const t1=Date.now();await Kt.kettenLauf(ctxK(),it.linie,{block:S.kblock||5});alive();se.zugabe((Date.now()-t1)/1e3);await choose([['Weiter','x',1]]);alive()}return{}}
  if(it.typ=='lektion'){const r=await lesson(LESSONS.find(l=>l.id==it.lektion));se.zugabe(r?.sek||0);return{}}
  const k=K.karten.get(it.id)||Ln.karteAus(K,LZ,it.id);if(!k)return{};let res;globalThis.scKarte=k;globalThis.scN=(globalThis.scN||0)+1;   // Prüfhaken für Browsertests
- if(it.typ=='zug')res=await zugKarte(k);else if(it.typ=='fehler')res=await mistake(k);else if(it.typ=='sicher')res=await sicherKarte(k);
+ if(it.typ=='zug'){res=await zugKarte(k);alive();const m=res.zug&&Wl.zug(k.fen,res.zug);if(m)await richtigZeig(k.fen,m,{back:{fen:m.after,last:m}})}else if(it.typ=='fehler')res=await mistake(k);else if(it.typ=='sicher')res=await sicherKarte(k);
  else if(it.typ=='taktik')res=await puzzle(null,[k.pid,k.fen,k.zuege.join(' '),k.rating,k.themen]);else if(it.typ=='endspiel')res=await ending(ENDSPIELE.find(e=>e.id==k.eid));
  alive();if(!res)return{};const a=se.antwort(it,res);if(a&&['zug','fehler','endspiel'].includes(it.typ))say(`${NOTE[a.note]}. ${wann(a)}`,'stat',null);return res}
 const inRep=g=>S.rep?!!S.rep[g]:REP.includes(g);
@@ -642,10 +659,10 @@ const erklaereZug=(fen,san)=>{const k=K?.karten.get(Ln.zugId(fen,san));return k?
 // Zugkarte: Stellung, Ziel, Zug eingeben. Die Note ergibt sich aus Richtigkeit und Zeit (Ln.antwort).
 async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
  if(v){B.set(v.fen,{side});const c=new Chess(v.fen);for(const z of v.zuege){await pause(450);last=c.move(z);B.set(c.fen(),{last});tick()}}else B.set(k.fen,{side});
- ask(Ln.zielText(k),'',null);const t0=performance.now(),E=Ln.erklaerung(k,LESSONS,D.warum),W=E?.w,nz=new Set;let tipp=false,ok=null,schwer=false,falsch=0,sek=null,idee=false;
+ ask(Ln.zielText(k),'',null);const t0=performance.now(),E=Ln.erklaerung(k,LESSONS,D.warum),W=E?.w,nz=new Set;let tipp=false,ok=null,schwer=false,falsch=0,sek=null,idee=false,zug=null;
  for(;;){acts([['Tipp',()=>{tipp=true;B.hint(new Chess(k.fen).move(k.soll).from)}]]);const{m}=await input(side);alive();acts([]);sek??=(performance.now()-t0)/1e3;
   const r=Ln.bewerte(k,m.san,{book:D.book});
-  if(r.urteil=='richtig'||r.urteil=='ok'){ok??=true;ask('');if(r.urteil=='ok'){say(`${de(m.san)}. ${r.text||'Auch gut.'} Das Ziel hier: ${de(k.soll)}.`,'good');if(W)say(de(W.warum),'',null);else if(E?.t)say(`${de(k.soll)}. ${E.t}`)}else if(W)say(de(W.warum),'good',null);else say(`${de(m.san)}. ${E?.t||'Richtig.'}`,'good');
+  if(r.urteil=='richtig'||r.urteil=='ok'){ok??=true;zug=m.san;ask('');if(r.urteil=='ok'){say(`${de(m.san)}. ${r.text||'Auch gut.'} Das Ziel hier: ${de(k.soll)}.`,'good');if(W)say(de(W.warum),'',null);else if(E?.t)say(`${de(k.soll)}. ${E.t}`)}else if(W)say(de(W.warum),'good',null);else say(`${de(m.san)}. ${E?.t||'Richtig.'}`,'good');
    // TE.10: Eintrag aus warum.json geht vor t; seine Sätze bleiben stumm, bis sie vertont sind
    if(W)for(const n of W.nicht||[])if(!nz.has(n.m))say(de(n.s),'stat',null);
    if(E?.idee&&!idee)say(`Die Idee: ${E.idee}`,'stat',null);if(W?.plan?.s)say(de(W.plan.s),'stat',null);else if(E?.plan.length)say(`Als Nächstes: ${E.plan.map(p=>p.replace(/^(\d+[.…])(.+)$/,(_,n,z)=>n+de(z))).join(', dann ')}.`,'stat',null);if(E?.ende)say(E.ende,'stat',null);break}
@@ -662,7 +679,7 @@ async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
   await (wl?widerlegt(m,{fen:k.fen,last}):wrongShow(m,ms,{fen:k.fen,last}));alive();if(zeig){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]])}
   if(E?.idee&&!idee){idee=true;say(`Die Idee der Lektion: ${E.idee}`,'stat',null)}
   if(falsch>=2){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]]);say(`Gesucht war ${de(k.soll)}.`,'',`Gesucht war: ${de(k.soll)}.`)}}
- return{ok,tipp,fehl:falsch,sek,...(schwer&&ok?{note:2}:{})}}
+ return{ok,tipp,fehl:falsch,sek,zug,...(schwer&&ok?{note:2}:{})}}
 // Sicher oder Falle?: geplanter Zug als Pfeil, zwei große Knöpfe. Bei „Verliert etwas“ zieht der Nutzer die Widerlegung selbst.
 async function sicherKarte(k){Ln.stellung(k);const side=k.seite,opp=side=='w'?'b':'w',c=new Chess(k.fen),plan=c.move(k.san);
  B.set(k.fen,{side});B.arrows([[plan.from,plan.to,'#e8a800']]);ask(`${side=='w'?'Weiß':'Schwarz'} will ${de(k.san)} spielen. Ist das sicher oder verliert es etwas?`,'',null);

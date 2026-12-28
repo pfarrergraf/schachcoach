@@ -303,7 +303,7 @@ test('BE.6: Antworten der Blickschule gehen ins Antwortprotokoll und zählen im 
  assert.match(app,/function bsMerke\(r,sek\)\{if\(!r\)return;if\(LZ\)Ln\.blickLog\(LZ,bsG\(\),r,sek\);Ln\.blickMerke\(bsL\(\),r\);save\(\)\}/);
  assert.match(app,/function bfMerke\(r,sek,neu\)\{if\(!r\|\|!LZ\)return;Ln\.blickLog\(LZ,bsG\(\),r,sek,\{neu\}\);save\(\)\}/);
  assert.match(app,/const bsG=\(\)=>S\.bse\?\?=Ln\.blickGesehen\(LZ,bsL\(\)\);/);assert.match(app,/const neu=!\(S\.bf\|\|\[\]\)\.includes\(x\.e\.fen\),/);assert.match(app,/merke:\(r,sek\)=>bfMerke\(r,sek,neu\)\}/);
- assert.match(app,/\(x\?\.merke\|\|bsMerke\)\(Bs\.loese\(A,s,ant\)/);assert.match(app,/bsMerke\(r,sek\)\}/,'Form F');
+ assert.match(app,/\(x\?\.merke\|\|bsMerke\)\(Bs\.loese\(A,s,ant\)/);assert.match(app,/bsMerke\(r,sek\);if\(!r\.fehler\)/,'Form F');
  assert.doesNotMatch(app,/Bs\.kompetenzAntworten/,'nur blickLog setzt die erste Begegnung')});
 
 // BE.8: say, input und pause aus app.js mit einem kleinen Ersatz für #talk (Höhen je Blase, Rollen wie im Browser begrenzt)
@@ -339,8 +339,6 @@ test('BE.8: Nach einem falschen Zug bleibt der Gegenzug oben, auch nachdem die W
  assert.equal(t.k.scrollTop,a.offsetTop-10,'Gegenzug bleibt oben im Bild');assert.deepEqual(jetzt(t.kids),[a]);
  await t.zug();t.say('Neue Antwort','good');assert.deepEqual(jetzt(t.kids),[t.kids.at(-1)],'der nächste Zug setzt einen neuen Anker')});
 
-test('BE.8: Eigene Fehler nennen nach „Genau.“ nur dann die Folge der Engine, wenn der gespielte Zug ihr erster ist (BE.10-Vorgriff)',()=>{
- assert.match(datei('app.js'),/Genau\. \$\{d\?\.warum\|\|m\.lan!=b\.pv\[0\]\?'':gain\(x\.fen,b\.pv,b\.cp\)\.text\+'\.'\}/)});
 
 // BE.9 (PLAN.md Abschnitt 15): Widerlegung als Folge. folgeZeig und widerlegt aus app.js mit nachgestellter Engine aus den
 // eingefrorenen Werten von tests/widerlegung-faelle.mjs; die Tests rechnen nichts.
@@ -398,3 +396,62 @@ test('BE.9: Taktik, Zugkarte, eigene Fehler, Sicher oder Falle und Kontrast rufe
  assert.match(fn('async function kontrast(','\nasync function weg('),/if\(p\.urteil=='fehler'\)await widerlegt\(new Chess\(p\.fen\)\.move\(p\.zug\),\{fen:p\.fen\},\{knopf:'Weiter'\}\)/);
  for(const [v,b] of [['async function puzzle(','\nasync function tactics('],['async function mistake(','\nconst faelligeFehler'],['async function zugKarte(','\n// Sicher oder Falle?'],['async function sicherKarte(','\nconst sicherFrei'],['async function kontrast(','\nasync function weg(']])
   assert.doesNotMatch(fn(v,b),/Darauf kommt/,v)});
+
+// BE.10 (PLAN.md Abschnitt 15.1): Begründung des richtigen Zugs. richtigZeig aus app.js mit nachgestellter Engine aus den eingefrorenen
+// Werten von tests/widerlegung-faelle.mjs (RICHTIG); die Tests rechnen nichts.
+import {RICHTIG} from './widerlegung-faelle.mjs';
+const rzLauf=async(fall,{antworten=[],frueher=fall.frueher??null,wirft=false,uhr=0,zug=fall.zug}={})=>{const app=datei('app.js');
+ const code=app.slice(app.indexOf('// BE.9: Widerlegung als Folge'),app.indexOf('// ---------- Taktik'));
+ const log=[],knoepfe=[],brett=[],gerechnet=[],q=[...antworten];let T=0,dann=0;
+ const B={set(f){brett.push(f)},flag(){},arrows(){}};
+ const analyse=async(fen,{ms,multi})=>{gerechnet.push({fen,ms,multi});T+=uhr;if(wirft)throw new Error('Stockfish antwortet nicht.');
+  return (fall.werte[Wl.epd(fen)]||[]).slice(0,multi).map(([cp,,...pv])=>({cp,pv}))};
+ const f=new Function('Wl','Chess','B','RED','analyse','choose','alive','say','de','still','tick','wrongShow','sonst','ank','Date',code+'\nreturn richtigZeig')(
+  Wl,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.shift()??'n'},()=>{},(t,c,v)=>log.push([t,c,v]),de,async()=>{},()=>{},
+  async()=>{},x=>e=>x,null,{now:()=>T});
+ const m=Wl.zug(fall.fen,zug),R=await f(fall.fen,m,{frueher,back:{fen:m.after,last:m},dann:()=>{dann++;log.push(['dann'])}});
+ return {R,log,txt:log.map(x=>x[0]),knoepfe,brett,gerechnet,dann}};
+
+test('BE.10: Pflichtfall: Text nennt Tf5+, die gleich guten Züge und keinen Bauerngewinn; Verlockendes erst hinter „Mehr“',async()=>{
+ let {R,log,txt,knoepfe,brett}=await rzLauf(RICHTIG.pflicht);assert.equal(R.stufe,3);
+ const satz='Dein Turm auf f1 war angegriffen. Tf5+ gibt Schach und bringt den Turm von f1 in Sicherheit. Tf2, Tf4 und Tf7 sind gleich gut.';
+ assert.deepEqual(txt,['Ich rechne die Stellung durch …',satz,'dann'],'erst der Absatz, dann die Sätze der Karte');
+ assert.equal(log[1][1],'good');assert.equal(log[1][2],null,'Satz mit Zug bleibt stumm');
+ assert.ok(!txt.some(t=>/Bauern? gewinnt|gewinnt einen Bauern|Darauf kommt|Tf4 gewinnt/.test(t)),'der alte gain()-Satz entfällt');
+ assert.deepEqual(knoepfe,[['Mehr','Weiter']]);assert.deepEqual(brett,[],'ohne „Mehr“ bleibt das Brett, wie es ist');
+ ({txt,knoepfe,brett}=await rzLauf(RICHTIG.pflicht,{antworten:['m']}));
+ const v=['Txc6 liegt nahe, kostet aber 6,9 Bauern.','a4+ liegt nahe, kostet aber 1,8 Bauern.','Tf6 liegt nahe, kostet aber 11,0 Bauern. Diesen Zug hast du hier früher gespielt.'],i=v.map(s=>txt.indexOf(s));
+ assert.ok(i.every((x,j)=>x>2&&(!j||x>i[j-1])),txt.join(' | '));
+ assert.ok(txt.includes('Lxf1 schlägt den Turm auf f1.'),txt.join(' | '));
+ assert.equal(txt[txt.indexOf('Deshalb wäre Txc6 ein Fehler.')-1],'Schwarz gewinnt einen Turm.');assert.ok(txt.includes('Deshalb wäre a4+ ein Fehler.'));
+ assert.equal(txt.at(-1),'Deshalb war Tf6 ein Fehler.','der früher gespielte Zug war ein Fehler, die anderen wären es');
+ assert.deepEqual(knoepfe,[['Mehr','Weiter'],...Array(3).fill(['Nochmal zeigen','Weiter'])]);assert.equal(brett.at(-1),Wl.zug(RICHTIG.pflicht.fen,'Rf5+').after,'danach wieder die Stellung nach dem Zug')});
+
+test('BE.10: Einziger Zug: die Folge beginnt vor dem Zug mit dem gespielten Zug und endet ohne „Fehler“',async()=>{
+ const F=RICHTIG.einzig,{R,log,txt,knoepfe,brett}=await rzLauf(F,{antworten:['m']});assert.equal(R.stufe,2);
+ assert.equal(txt[1],'Hier war Material zu gewinnen. Sxe6 schlägt den Bauern auf e6 und droht Matt mit Dd8#. Jeder andere Zug ist mindestens 4,7 Bauern schlechter.');
+ assert.equal(brett[0],F.fen,'die Folge beginnt auf der Stellung vor dem Zug');
+ const S=R.folge.schritte;assert.equal(S[0].san,'Nxe6');assert.ok(S.map(s=>de(s.satz)).every((s,j,a)=>txt.indexOf(s)>2&&(!j||txt.indexOf(s)>txt.indexOf(a[j-1]))),txt.join(' | '));
+ const e=log.find(x=>x[0]==de(R.folge.ergebnis.satz));assert.equal(e[1],'good');assert.ok(!txt.some(t=>/Fehler/.test(t)),'der richtige Zug ist kein Fehler');
+ assert.deepEqual(knoepfe,[['Mehr','Weiter'],...Array(S.length-1).fill(['Weiter']),['Nochmal zeigen','Weiter']])});
+
+test('BE.10: Zeit um, Engine aus, Zug zu weit hinter dem besten: kein falscher Absatz, die Sätze der Karte kommen trotzdem',async()=>{
+ let r=await rzLauf(RICHTIG.pflicht,{wirft:true});assert.equal(r.R,null);assert.deepEqual(r.txt,['Ich rechne die Stellung durch …','dann']);assert.deepEqual(r.knoepfe,[]);
+ // Rf4 liegt 12 cp hinter Rf2: gleich gut; ein Zug ohne Wert oder mehr als 50 cp dahinter bekommt keine Begründung (BE.11)
+ r=await rzLauf(RICHTIG.pflicht,{zug:'Rf6'});assert.equal(r.R,null);assert.deepEqual(r.txt,['Ich rechne die Stellung durch …','dann']);
+ // jede Stellung „dauert“ 4 s: Absatz steht, ohne „nicht rechtzeitig fertig“; die abgebrochenen Folgen sagen es selbst
+ r=await rzLauf(RICHTIG.verlockend,{uhr:4000,antworten:['m']});assert.ok(r.gerechnet.length<=5,String(r.gerechnet.length));
+ assert.ok(!r.txt[1].includes(Wl.FEST.offen),r.txt[1]);assert.ok(r.txt.some(t=>t.endsWith(Wl.FEST.offen)),r.txt.join(' | '));
+ for(const g of r.gerechnet){assert.ok(g.ms>=1000);if(g.multi>4)assert.equal(g.multi,new Chess(g.fen).moves().length)}
+ assert.equal(r.gerechnet[0].multi,new Chess(RICHTIG.verlockend.fen).moves().length,'vor dem Zug eine Zeile je legalem Zug')});
+
+test('BE.10: Taktik, Zugkarte, eigene Fehler und Blickschule begründen den richtigen Zug',()=>{
+ const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)));
+ const mi=fn('async function mistake(','\nconst faelligeFehler');
+ assert.match(mi,/say\(`\$\{de\(m\.san\)\}\. Genau\.`,'good'\);await richtigZeig\(x\.fen,m,\{frueher:x\.san,/);assert.doesNotMatch(mi,/gain\(/,'kein Satz über den Zug der Engine');
+ const pu=fn('async function puzzle(','\nasync function tactics(');
+ assert.match(pu,/\{k1\?\?=\{f,a,m\};c\.move\(a\.san\)/);assert.match(pu,/if\(k1\)\{B\.set\(k1\.f,\{last:k1\.m\}\);B\.arrows\(\[\[k1\.a\.from,k1\.a\.to\]\]\);await richtigZeig\(k1\.f,k1\.a,/);
+ assert.ok(pu.indexOf('richtigZeig(')>pu.indexOf('Sauber gelöst!'),'erst nach der Lösung');
+ assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/ok\?\?=true;zug=m\.san;/);assert.match(a,/res=await zugKarte\(k\);alive\(\);const m=res\.zug&&Wl\.zug\(k\.fen,res\.zug\);if\(m\)await richtigZeig\(k\.fen,m,/);
+ assert.match(fn('async function bsGefuehrt(','\n// Schritt 4 und Form F'),/await bsKontrolle\(A,ant\[4\]\.zug\);if\(!w\.fehler\)\{const x=bsZug\(A\.fen,ant\[4\]\.zug\);await richtigZeig\(A\.fen,x,/);
+ assert.match(fn('async function bsFrei(','\n// Ergebnis speichern'),/bsMerke\(r,sek\);if\(!r\.fehler\)\{const x=bsZug\(A\.fen,u\);await richtigZeig\(A\.fen,x,/,'erst speichern, dann rechnen')});
