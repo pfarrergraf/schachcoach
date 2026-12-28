@@ -4,6 +4,3 @@ node_modules/
 .worktrees/
 .env
 .env.*
-
-# Schlüsseldateien (tools/plan.mjs, tools/profil-bin.mjs) nie ins Repository
-*.key
