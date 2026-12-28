@@ -443,10 +443,18 @@ darauf angepasst; `app.js` blieb unverändert.
 - Tests: neuer BE.23-Test (Ton für warum/begleiter über tools/stimme.mjs, `begleite` mit dem echten Begleiter, Faustregel-Sätze ohne
   Zug), BE.17-Test prüft die drei Blasen und ihre Stimme, TE.10-Test erwartet jetzt Stimme statt `null`.
 
+## BE.24 Alte Tonpakete aus sc-ton-b aufräumen
+
+- `sw.js`: `putzen(index)` löscht aus `sc-ton-b` jeden Eintrag, dessen Dateiname nicht in `packs` des Tonindex steht. Läuft beim
+  Aktivieren (Index aus dem frisch installierten App-Cache) und nach jedem erfolgreich aus dem Netz geladenen Tonindex
+  (`e.waitUntil`, die Antwort an die Seite wartet nicht darauf). Ohne Netz, bei 404, unlesbarem Index oder leerer Paketliste wird
+  nichts gelöscht. Der Netzabruf im App-Cache-Zweig startet jetzt parallel zum Cache-Treffer; Verhalten sonst gleich.
+- Test `tests/be.test.mjs` „BE.24“: nachgestellter Cache, Netz und Ereignisse im `vm`; scheitert mit dem alten sw.js.
+  Gültige Pakete kommen offline aus dem Cache, ein neues Paket wird nach dem Laden offline nachgereicht.
+- Gate: 647/647, check.mjs in Ordnung.
+
 ## Nächster Schritt
 
-BE.24 (Tonpakete im Cache `sc-ton-b` aufräumen): sw.js beim Aktivieren und nach neu geladenem Tonindex alles aus `sc-ton-b`
-löschen, was nicht mehr im Index steht; Test mit nachgestelltem Cache; gültige Pakete bleiben offline. Achtung: der Hook blockt
-jeden Bash-Befehl, der den Pfad des Tonverzeichnisses enthält – den Index nicht lesen, nur sw.js/app.js und Tests.
+Nichts offen im Abschnitt BE. Nur wenn neue BE-Punkte in TASKS.md stehen oder die Antwortdatei etwas verlangt, weiterarbeiten.
 Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle, `partieZeig`) rechnet die ganze Folge vorab
 und zeigt bei Ergebnis „nichts“ weiter stille Züge.

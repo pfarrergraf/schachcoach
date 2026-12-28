@@ -914,3 +914,40 @@ test('BE.23: Sätze aus warum.json und Begleiter haben Ton und sprechen; Faustre
  for(const r of Object.values(Fr.REGEL))for(const t of [(r.art=='rat'?Fr.FEST.gedanke:Fr.FEST.faustregel).replace('{regel}',r.regel),Fr.FEST.bedingung.replace('{gilt}',r.gilt).replace('{nicht}',r.nicht)]){
   assert.doesNotMatch(t,/[{}]|…\S/,t);assert.equal(de(t),t)}
  assert.match(a,/S\.forEach\(\(t,i\)=>say\(de\(t\),'',i<S\.length-1\?de\(t\):null\)\)/)});
+
+// BE.24: Der Service Worker räumt Tonpakete auf, die der Tonindex nicht mehr nennt (beim Aktivieren und nach neu geladenem
+// Index); gültige Pakete bleiben offline. Nachgestellter Cache, Netz und Ereignisse; der echte Tonindex wird nicht gelesen.
+import vm from 'node:vm';
+test('BE.24: sw.js räumt alte Tonpakete aus sc-ton-b, gültige Pakete bleiben offline',async()=>{
+ const O='https://sc.test/app/',TI=['audio','index.json'].join('/'),SW=datei('sw.js'),C=SW.match(/const C='([^']+)'/)[1],AU='sc-ton-b',
+  store=new Map(),netz={},L={},key=r=>new URL(typeof r=='string'?r:r.url,O+'sw.js').href,
+  box=n=>{if(!store.has(n))store.set(n,new Map());return store.get(n)},
+  cache=n=>{const m=box(n);return{match:async(r,o)=>{let k=key(r);if(o?.ignoreSearch)k=k.split('?')[0];return m.get(k)?.clone()},put:async(r,v)=>{m.set(key(r),v)},
+   keys:async()=>[...m.keys()].map(u=>new Request(u)),delete:async r=>m.delete(key(r)),addAll:async()=>{},add:async()=>{}}},
+  caches={open:async n=>cache(n),keys:async()=>[...store.keys()],delete:async n=>store.delete(n)},
+  fetch=async r=>{const b=netz[key(r)];if(b===undefined)throw TypeError('offline');return b===null?new Response('',{status:404}):new Response(b)},
+  self={location:new URL(O+'sw.js'),addEventListener:(t,f)=>L[t]=f,clients:{claim:async()=>{},matchAll:async()=>[]},registration:{scope:O},skipWaiting:()=>{}};
+ vm.runInNewContext(SW,{self,caches,fetch,URL,Request,Response,setTimeout,console});
+ const pakete=async()=>(await cache(AU).keys()).map(r=>r.url.slice((O+'audio/').length)).sort(),
+  index=p=>JSON.stringify({packs:p,clips:{},type:'audio/mp4'}),
+  ereignis=async(t,url)=>{const w=[];let a;L[t]({request:url&&new Request(url),waitUntil:p=>w.push(p),respondWith:p=>a=p});const r=await a;await Promise.all(w);return r},
+  laden=async n=>(await ereignis('fetch',O+'audio/'+n)).text();
+ for(const n of ['coach.aaa11111.bin','coach~2.bbb22222.bin','zuege.ccc33333.bin','zuege.ddd44444.bin'])await cache(AU).put(O+'audio/'+n,new Response(n));
+ await cache('sc-1').put(O+'app.js','alt');await cache(C).put(O+TI,new Response(index(['coach.aaa11111.bin','coach~2.bbb22222.bin','zuege.ddd44444.bin'])));
+ // Aktivieren: altes Paket weg, alter App-Cache weg, die drei gültigen bleiben
+ await ereignis('activate');
+ assert.deepEqual(await pakete(),['coach.aaa11111.bin','coach~2.bbb22222.bin','zuege.ddd44444.bin']);
+ assert.ok(!store.has('sc-1')&&store.has(AU)&&store.has(C));
+ // offline: gültige Pakete kommen aus dem Cache
+ assert.equal(await laden('coach~2.bbb22222.bin'),'coach~2.bbb22222.bin');assert.equal(await laden('zuege.ddd44444.bin'),'zuege.ddd44444.bin');
+ // Tonindex ohne Netz oder unlesbar: nichts wird gelöscht
+ await ereignis('fetch',O+TI);netz[O+TI]='{kaputt';await ereignis('fetch',O+TI);netz[O+TI]=index([]);await ereignis('fetch',O+TI);
+ netz[O+TI]=null;await ereignis('fetch',O+TI);
+ assert.equal((await pakete()).length,3);
+ // neu geladener Tonindex: was er nicht mehr nennt, fliegt; neue Pakete kommen beim Laden dazu
+ netz[O+TI]=index(['coach.aaa11111.bin','zuege.eee55555.bin']);const r=await ereignis('fetch',O+TI);assert.ok(r.ok);
+ assert.deepEqual(await pakete(),['coach.aaa11111.bin']);
+ assert.deepEqual(JSON.parse(await (await cache(C).match(O+TI)).text()).packs,['coach.aaa11111.bin','zuege.eee55555.bin']);
+ netz[O+'audio/zuege.eee55555.bin']='neu';assert.equal(await laden('zuege.eee55555.bin'),'neu');delete netz[O+'audio/zuege.eee55555.bin'];
+ assert.equal(await laden('zuege.eee55555.bin'),'neu');assert.equal(await laden('coach.aaa11111.bin'),'coach.aaa11111.bin');
+ assert.deepEqual(await pakete(),['coach.aaa11111.bin','zuege.eee55555.bin'])});
