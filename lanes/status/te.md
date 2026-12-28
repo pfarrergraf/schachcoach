@@ -221,9 +221,26 @@ TE.1 bis TE.7 fertig (7 von 7). Mit dieser Runde: Prüfung als Ablauf, Form D �
 - Tests TE.8 (Daten, Nebenrunde, Schwarz mit „…“, Zwischenspeicher; `zugKarte` mit Attrappen richtig sowie falsch dann
   richtig; Plan für Schwarz in deutscher Notation). Suite 420/0, check.mjs in Ordnung.
 
+## TE.9 (3aff27c)
+
+- `zugKarte`, falscher Zug ohne `w`-Text: Stockfish rechnet den Zug und den Sollzug (je 300 ms, parallel). Verlust
+  = Wert für den Gegner nach dem Zug minus nach dem Sollzug. Ab 50 cp: „X ist es nicht. Darauf kommt: <Satz aus
+  `gain()`>. Gegenüber dem Lektionszug kostet das etwa n,n Bauern.“ und die Widerlegung auf dem Brett (`wrongShow`,
+  ab 150 cp drei Halbzüge, sonst einer). Bei Mattwerten keine Bauernzahl. Unter 50 cp: „X. Spielbar. Das Repertoire
+  nimmt hier: Sc3.“ (bei mindestens 30 cp Vorsprung für den Zug ehrlich „Stockfish wertet ihn sogar höher“), danach
+  die Erklärung `t` und ein Pfeil auf den Repertoirezug. „Bester Zug“ wird nie behauptet. Ohne Engine bleibt
+  „X ist es nicht.“, mit `w`-Text läuft alles wie bisher ohne Engine. Schwellen als Konstanten in `zugKarte`.
+- Stimme: Zug am Satzanfang bzw. nach dem Doppelpunkt; die Bauernzahl steht nur im Text, nicht in der gesprochenen
+  Fassung. Für die neuen festen Sätze gibt es noch keine Clips (wie bei den übrigen Engine-Sätzen der Lektion).
+- Bekannt: Im Zweig „Spielbar“ steht `t` des Repertoirezugs, beim anschließenden richtigen Zug noch einmal (gewollt
+  laut Auftrag, die Karte endet erst mit dem Repertoirezug).
+- Tests TE.9 (Attrappe für `analyse`): Ba6 verliert den Läufer (Satz, Kosten 3,3 Bauern, Folge bxa6 d3 auf dem
+  Brett, Stimme ohne Zahl), Sc3 spielbar (Satz, Erklärung, Pfeil, keine Widerlegung; Variante „sogar höher“),
+  `w`-Text ohne Engine, Engine aus. Die `zugKarte`-Tests reichen jetzt `analyse`, `gain`, `sonst` per
+  `new Function` herein. Cache `sc-39`. Suite 429/0, check.mjs in Ordnung.
+
 ## Nächster Schritt
 
-TE.1 bis TE.8, te-q2, B1 bis B3 erledigt. Als Nächstes TE.9 (falscher Zug ohne `w`-Text: Widerlegung mit Stockfish im
-Browser, Satz aus `explain.js`, unter 50 cp „Spielbar. …“), dann B4 bis B6, je eine Scheibe mit Test. TE.10 erst, wenn
-warum.json auf main liegt; bleibt es als einziger Punkt offen, done setzen und TE.10 unter waits_on. Wiring
-`tools/meine.py`, `kette.js`, `baum.js` bleibt beim Integrator.
+TE.1 bis TE.9, te-q2, B1 bis B3 erledigt. Als Nächstes B4, B5, B6 aus der Antwort te-browser (28.12. 09:56), je eine
+Scheibe mit Test. TE.10 erst, wenn warum.json auf main liegt; bleibt es als einziger Punkt offen, done setzen und
+TE.10 unter waits_on. Wiring `tools/meine.py`, `kette.js`, `baum.js` bleibt beim Integrator.
