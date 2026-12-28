@@ -1,14 +1,16 @@
 {
   "lane": "wl",
-  "ready": null,
-  "done": true,
+  "ready": "58dc9f1",
+  "done": false,
   "waits_on": [],
-  "wiring": [],
+  "wiring": [
+    "app.js (BE.12, etwa 5 bis 8 Zeilen): richtigZeig auf Wl.begruendungKurz umstellen (Absatz sofort), bei „Mehr“ erst Wl.begruendungMehr(R, rechne) mit sichtbarem „Ich rechne …“; Urteil (BE.11) ebenso mit Wl.urteilKurz/Wl.urteilMehr, Unterschied aus R.unterschied.satz statt aus R.text. Aufrufe in docs/widerlegung.md, „Aufruf für den Einbau (BE.10, seit WL.6 für BE.12)“ und „(BE.11, …)“"
+  ],
   "questions": [],
-  "next": "Nichts mehr zu tun: WL.1 bis WL.5 abgehakt, 08e2f68 ist in main. Einbau ist BE.9 bis BE.11 (Integrator).",
+  "next": "WL.6 fertig in 58dc9f1 (Gate grün: 566/566, check in Ordnung). Nächste Runde: prüfen, ob 58dc9f1 in main ist (git merge-base --is-ancestor 58dc9f1 main). Ja: ready:null, done:true setzen, Beiblatt committen. Nein: nichts tun.",
   "round": {
-    "turns": 4,
-    "minutes": 2,
+    "turns": 45,
+    "minutes": 40,
     "account": "c3"
   }
 }
