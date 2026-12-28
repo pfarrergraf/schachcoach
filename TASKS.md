@@ -379,6 +379,6 @@ Kein Push, kein Nachvertonen, keine Namen. Nicht warten: Fehlt etwas, mit dem Er
 **Fertig heißt:** `npm test` und `npm run check` grün; das Gate rechnet nichts neu; Abnahmen WL.1 bis WL.3 aus PLAN.md,
 Abschnitt 15.
 
-- [ ] WL.1 `widerlegung.js`: Folge, Satz je Zug, Erzwungen-Angabe nach den drei Regeln, Ergebnis aus dem Materialvergleich; Tests mit nachgestellter Rechenfunktion, darunter der Pflichtfall aus PLAN.md
+- [x] WL.1 `widerlegung.js`: Folge, Satz je Zug, Erzwungen-Angabe nach den drei Regeln, Ergebnis aus dem Materialvergleich; Tests mit nachgestellter Rechenfunktion, darunter der Pflichtfall aus PLAN.md
 - [ ] WL.2 `tools/widerlegung.mjs`: 40 falsche erste Züge aus Lichess-Aufgaben mit nativem Stockfish gerechnet (`widerlegung-wert.json`); Test prüft Sätze, Erzwungen-Angaben und Ergebnis gegen Brett und Werte
 - [ ] WL.3 `docs/widerlegung.md`: Bausteine, Konstanten mit Begründung, Aufrufe für den Einbau (BE.9), Liste der festen Sätze
