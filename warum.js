@@ -5,6 +5,7 @@
 //
 // Daten (warum.json):  {v, e:{<Karten-ID>: Eintrag}}            Karten-ID = `z|<epd>|<SAN>` wie lernen.js (zugId)
 // Eintrag:             {b:[Baustein], warum, nicht:[{m, cp, f:[san], s}], plan:{z:[san], f:[san], s}}
+//                      nicht[].cp = Verlust des anderen Zugs gegen den besten Zug (cp, nie negativ), keine Bewertung
 //                      b = Bausteine des ersten Satzes von `warum`; f in `nicht` = Folge nach dem anderen Zug (beginnt mit
 //                      der Antwort des Gegners); plan.f = Züge bis zum letzten Zug aus plan.z (beginnt mit der Antwort)
 // Wert (je EPD):       {t, z:{san:[cp, ...folge]}}   t Tiefe, cp Bewertung nach dem Zug aus Sicht des Ziehenden
@@ -144,6 +145,7 @@ export const FEST={
  oeffnet:'öffnet die {l}-Linie',
  vor:'bereitet {z} vor',
  spielbar:'{zug} ist spielbar.',
+ staerker:'{zug} ist objektiv stärker, etwa {cp} Bauern.',
  kostet:'{zug} kostet etwa {cp} Bauern.',
  plan:'Plan: {z}.',
  bester:'Das ist der beste Zug.',
@@ -164,7 +166,11 @@ const liste=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' und '+a.at(-1);
 // Doppelte Teilsätze (zweimal Schach) fallen weg.
 export function satz(fen,san,bs){const s=zug(fen,san)?.san;if(!s||!bs?.length)return null;
  return s+' '+liste([...new Set(bs.map(b=>teil(fen,san,b)))])+'.'}
-export const nichtSatz=(m,cp)=>fuell(cp<K.SPIELBAR_CP?FEST.spielbar:FEST.kostet,{zug:m,cp:bauern(cp)});
+// m = anderer Zug, cp = sein Verlust, vSoll = Verlust des Lektionszugs. Liegt der Lektionszug mehr als BESTER_CP hinter m,
+// heißt m „objektiv stärker“ mit dem Vorsprung, sonst nach dem eigenen Verlust „spielbar“ oder „kostet“.
+export const staerker=(cp,vSoll)=>vSoll!=null&&vSoll-cp>K.BESTER_CP;
+export const nichtSatz=(m,cp,vSoll=0)=>staerker(cp,vSoll)?fuell(FEST.staerker,{zug:m,cp:bauern(vSoll-cp)}):
+ fuell(cp<K.SPIELBAR_CP?FEST.spielbar:FEST.kostet,{zug:m,cp:bauern(cp)});
 export const planSatz=z=>fuell(FEST.plan,{z:z.join(', dann ')});
 // Für die Anzeige: Notation deutsch
 export const zeige=t=>de(t);
@@ -191,7 +197,8 @@ export function pruefeEintrag(e,{fen,soll,wert,human=null,P=null}){const F=[],s=
   if(v==null||n.cp!==v)F.push(n.m+': Verlust '+n.cp+' statt '+v);
   if(!m||!n.f||n.f.length<K.FOLGE_MIN||!spielbar(m.after,n.f))F.push(n.m+': Folge nicht spielbar');
   const w=wert?.z?.[n.m];if(!w||JSON.stringify(w.slice(1,1+(n.f||[]).length))!=JSON.stringify(n.f||[]))F.push(n.m+': Folge nicht aus dem Wert');
-  if(!n.s?.startsWith(nichtSatz(n.m,n.cp)))F.push(n.m+': Satz passt nicht zum Verlust');
+  if(!n.s?.startsWith(nichtSatz(n.m,n.cp,vs)))F.push(n.m+': Satz passt nicht zum Verlust');
+  if(staerker(n.cp,vs)&&/spielbar/i.test(n.s||''))F.push(n.m+': „spielbar“, obwohl stärker als der Lektionszug');
   if(BESTER.test(n.s||'')&&n.m!=bester(wert))F.push(n.m+': „bester Zug“ ohne Beleg')}
  // plan: Züge aus der Lektion, spielbar
  if(!e.plan)F.push('plan fehlt');

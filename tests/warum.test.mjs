@@ -135,6 +135,20 @@ test('Prüfung eines Eintrags: gültig, und jede Verfälschung fällt auf',()=>{
  assert.ok(Wa.pruefeEintrag(gut(),{fen:L0,soll:'Bf4',wert:{...WL,t:16},human:H,P:PL}).some(x=>/zu flach/.test(x)));
  assert.deepEqual(Wa.pruefeEintrag(gut(),{fen:L0,soll:'Qh7',wert:WL}),['Lektionszug nicht spielbar'])});
 
+// Lektionszug schwächer: Bf4 liegt 70 cp hinter Nf3, also heißen Nf3 und c4 „objektiv stärker“ statt „spielbar“
+test('Schwächerer Lektionszug: „stärker“ mit Vorsprung, nie „spielbar“',()=>{
+ assert.equal(Wa.nichtSatz('c3',60,150),'c3 ist objektiv stärker, etwa 0,9 Bauern.');
+ assert.equal(Wa.nichtSatz('Nf3',0,30),'Nf3 ist spielbar.');assert.equal(Wa.nichtSatz('Nf3',0,31),'Nf3 ist objektiv stärker, etwa 0,3 Bauern.');
+ assert.equal(Wa.nichtSatz('e3',80,70),'e3 kostet etwa 0,8 Bauern.');
+ const W70={...WL,z:{...WL.z,Bf4:[-30,'Nf6','e3','e6']}},o={fen:L0,soll:'Bf4',wert:W70,human:H,P:PL};
+ assert.equal(Wa.verlust(W70,'Bf4'),70);assert.ok(Wa.melden(W70,'Bf4'));
+ const e=gut();e.nicht[0].s='Nf3 ist objektiv stärker, etwa 0,7 Bauern. Lf4 kommt dann einen Zug später.';
+ e.nicht[1].s='c4 ist objektiv stärker, etwa 0,6 Bauern. Das ist ein anderes System.';
+ assert.deepEqual(Wa.pruefeEintrag(e,o),[]);
+ assert.ok(Wa.pruefeEintrag(gut(),o).some(x=>/Nf3: Satz passt nicht/.test(x)));
+ const f=gut();f.nicht[0].s='Nf3 ist objektiv stärker, etwa 0,7 Bauern. Nf3 ist spielbar.';f.nicht[1].s=e.nicht[1].s;
+ assert.deepEqual(Wa.pruefeEintrag(f,o),['Nf3: „spielbar“, obwohl stärker als der Lektionszug'])});
+
 test('Eintrag zur Karte: nach ID, ohne Daten null',()=>{
  const D={v:Wa.V,e:{[Wa.karte(L0,'Bf4')]:gut()}};assert.equal(Wa.eintrag(D,L0,'Bf4').warum,gut().warum);
  assert.equal(Wa.eintrag(D,L0,'Nf3'),null);assert.equal(Wa.eintrag(null,L0,'Bf4'),null)});
