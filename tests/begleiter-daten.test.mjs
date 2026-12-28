@@ -44,7 +44,7 @@ test('Zug, Linie und Vorgänger: spielbar, aus dem Baum, ueblich wie im Modul',(
   assert.equal(r.zug,r.linie[0]);assert.ok(r.linie.length%2==1&&r.linie.length<=2*K.LINIE_EIGENE-1,k);
   for(const s of r.linie)assert.equal(c.move(s).san,s,'Linie nicht spielbar: '+r.linie.join(' '));
   // eigener Zug: Baumzug oder der bessere Zug aus begleiter-wert.json, höchstens MAX_VERLUST schlechter als der beste
-  const w=W[k],bz=new Chess(fen).move(BW.K[r.id].e.m).san,cz=(w.l.find(x=>x[0]==r.zug)||(r.zug==bz?w.z:null))?.[1];
+  const w=W[k].b||W[k],bz=new Chess(fen).move(BW.K[r.id].e.m).san,cz=(w.l.find(x=>x[0]==r.zug)||(r.zug==bz?w.z:null))?.[1];
   assert.ok(cz!=null,'Zug ohne Wert: '+k);assert.ok(w.l[0][1]-cz<=K.MAX_VERLUST,'Zug zu schwach: '+P.get(r.id).pfad.join(' ')+' '+r.zug);
   assert.ok(Object.keys(r.k).length>=1,'ohne Vorgänger: '+k);
   for(const [san,x] of Object.entries(r.k)){

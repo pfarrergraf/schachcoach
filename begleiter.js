@@ -15,6 +15,7 @@ export const KONST={
  DROHUNG_MIN:150,     // `droht` nur, wenn der Freizug mindestens 150 cp kostet
  TIEFE_DROHUNG:18,    // Mindesttiefe für Drohungen
  TIEFE_LUECKE:20,     // Mindesttiefe für eigene Züge in der Lücke …Db6
+ TIEFE_BESTAETIGUNG:22, // verliert ein Baumzug mehr als MAX_VERLUST, entscheidet eine Rechnung mit dieser Tiefe
  LINIE_EIGENE:3,      // `linie`: der eigene Zug und die nächsten zwei eigenen Züge
  PLAENE_MAX:2,        // höchstens zwei typische Pläne
  GROESSE_MAX:150000,  // begleiter.json in Byte
@@ -68,7 +69,8 @@ export function eintrag(G,sans){const c=new Chess;let last=null;
   zug:r.zug,linie:r.linie||[r.zug],droht:r.droht||null,gegnerplan:r.gegnerplan||null,plaene:r.plaene||[],luecke:!!r.lu}}
 
 // Gang durch eine Zugfolge: je Halbzug ein Schritt {ply, san, seite, von, nach, art, soll?, ueblich?, anteil?, eintrag}.
-// Eigene Züge: art 'repertoire' | 'alternative' (e.ok) | 'zweig' (n.a) | 'abweichung' | 'unbekannt' (der Baum hat hier keinen
+// Eigene Züge: soll = Zug des Eintrags (begleiter.json), sonst der Baumzug; art 'repertoire' | 'alternative' (Baumzug, wenn der Eintrag
+// einen besseren Zug nennt, oder e.ok) | 'zweig' (n.a) | 'abweichung' | 'unbekannt' (der Baum hat hier keinen
 // eigenen Zug). Gegnerzüge: art 'haeufigst' | 'selten' (im Baum, nicht der häufigste) | 'luecke' (führt in eine Lücke lu) |
 // 'ausserhalb' (nicht unter den Gegnerzügen des Baums). Liegt schon die Stellung vor dem Zug außerhalb des Baums: art 'ausserhalb'.
 // Nach jedem Zug wird die Stellung über die EPD gesucht; der Gang läuft auch außerhalb des Baums weiter, so dass eine Rückkehr
@@ -80,13 +82,14 @@ const BEKANNT=new Set(['repertoire','alternative','zweig','haeufigst','selten','
 export function gang(G,sans){const c=new Chess,B=G.B,schritte=[],zurueck=[];let id=B.wurzel,ende=null,verlassen=null;
  for(let i=0;i<sans.length;i++){const ply=i+1;
   if(ply>G.aufbau.bis){ende={ply:i,grund:'bis'};break}
-  const n=id!=null?B.K[id]:null,eigenZug=c.turn()==B.seite;
+  const n=id!=null?B.K[id]:null,eigenZug=c.turn()==B.seite,vor=c.fen();
   let m;try{m=c.move(sans[i])}catch{ende={ply:i,grund:'illegal'};break}
   const san=m.san,nach=knotenZu(G,c.fen()),s={ply,san,seite:eigenZug?'eigen':'gegner',von:id,nach};
   if(!n){s.art='ausserhalb';if(eigenZug)s.soll=null;else{s.ueblich=null;s.anteil=null}}
   else if(eigenZug){
    if(!n.e){s.art='unbekannt';s.soll=null}
-   else{s.soll=n.e.m;s.art=norm(san)==norm(n.e.m)?'repertoire':(n.e.ok||[]).some(o=>norm(o)==norm(san))?'alternative':(n.a||[]).some(a=>norm(a.m)==norm(san))?'zweig':'abweichung'}}
+   else{const soll=G.daten.e?.[epd(vor)]?.zug||n.e.m;s.soll=soll;
+    s.art=norm(san)==norm(soll)?'repertoire':norm(san)==norm(n.e.m)||(n.e.ok||[]).some(o=>norm(o)==norm(san))?'alternative':(n.a||[]).some(a=>norm(a.m)==norm(san))?'zweig':'abweichung'}}
   else if(!n.g){s.art='unbekannt';s.ueblich=null;s.anteil=null}
   else{const u=ueblich(n),k=n.g.find(x=>norm(x.m)==norm(san));s.ueblich=u;s.anteil=k?.a??null;
    s.art=!k?'ausserhalb':nach!=null&&B.K[nach].lu?'luecke':u&&norm(u.m)==norm(san)?'haeufigst':'selten'}

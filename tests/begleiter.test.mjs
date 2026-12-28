@@ -109,6 +109,15 @@ test('Nachbesprechung: gespielter Zug gegen den Zug des Repertoires, Alternative
  // Partie, die den Baum nie erreicht
  n=Bg.nachbesprechung(G,z('b3 d5'));assert.equal(n.eigen.art,'abweichung');assert.equal(n.region,false);assert.deepEqual(n.eintraege,[])});
 
+test('Ersetzter Baumzug: Soll ist der Zug des Eintrags, der Baumzug gilt als Alternative',()=>{
+ const vor='d4 d5 Bf4 c5 e3 Nc6 Nf3 Bf5',G2=Bg.begleiter(BW,{v:1,aufbau:'london-c5',e:{[Bg.epd(fenNach(z(vor)))]:{zug:'Bb5',linie:['Bb5'],gegnerplan:'x',plaene:[],k:{}}}});
+ assert.equal(BW.K[id(vor)].e.m,'c3','Baumzug');
+ let s=Bg.gang(G2,z(vor+' Bb5')).schritte.at(-1);assert.equal(s.soll,'Bb5');assert.equal(s.art,'repertoire');
+ s=Bg.gang(G2,z(vor+' c3')).schritte.at(-1);assert.equal(s.soll,'Bb5');assert.equal(s.art,'alternative');
+ assert.equal(Bg.nachbesprechung(G2,z(vor+' c3')).eigen,null);assert.equal(Bg.nachbesprechung(G2,z(vor+' a3')).eigen.soll,'Bb5');
+ // ohne Eintrag bleibt der Baumzug das Soll
+ assert.equal(Bg.gang(G,z(vor+' c3')).schritte.at(-1).art,'repertoire')});
+
 test('Fairness: Begleitung nur gegen den Coach und nach der Partie; Modul ohne DOM und Speicher',()=>{
  assert.ok(Bg.darf('coach'));assert.ok(Bg.darf('nachbesprechung'));for(const m of ['mensch','online','live','',undefined])assert.ok(!Bg.darf(m));
  assert.throws(()=>Bg.nachbesprechung(G,z('d4 d5'),{modus:'online'}),/Coach/);
