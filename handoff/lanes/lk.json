@@ -1,13 +1,13 @@
 {
   "lane": "lk",
-  "ready": "134db8e",
-  "ready_base": "c99e315",
-  "done": false,
+  "ready": "29bd9cf",
+  "ready_base": "9397db3",
+  "done": true,
   "waits_on": [],
   "wiring": [
-    "Stimme (nach Freigabe): geänderte Lektionssätze in london-main (2) und caro-vorstoss-schwarz (5) nachvertonen; alter und neuer Wortlaut in lanes/status/lk.md, Abschnitt „Geänderte Sätze“."
+    "Stimme (nach Freigabe): geänderte Lektionssätze in london-main (2), caro-vorstoss-schwarz (5) und evans-main (8) nachvertonen; alter und neuer Wortlaut in lanes/status/lk.md, Abschnitt „Geänderte Sätze“."
   ],
   "questions": [],
-  "next": "LK.3 evans-main in lessons/basis.js, Db3: Die Dame greift f7 nicht durch den Läufer c4 hindurch an; von Batterie sprechen statt doppeltem Angriff (q, h und t). Alle Sätze der Lektion mit chess.js prüfen (Runden über at/line nachspielen wie nach() in tests/lk.test.mjs), Test in tests/lk.test.mjs ergänzen, tools/warum-notizen.json auf denselben Fehler prüfen (bei Änderung: node tools/warum.mjs --ohne-engine), geänderte Sätze in die Tabelle im Statusbericht, LK.3 in TASKS.md abhaken. Danach done: true.",
-  "round": {"turns": 18, "minutes": 20, "account": "c3"}
+  "next": "Nichts mehr. LK.1–LK.3 erledigt und abgehakt. Offen nur die Nachvertonung (siehe wiring), Sache des Integrators.",
+  "round": {"turns": 22, "minutes": 25, "account": "c3"}
 }
