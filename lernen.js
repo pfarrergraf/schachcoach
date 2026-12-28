@@ -41,9 +41,10 @@ export function zugKarten(lessons){const K=new Map,pos=new Map;
 // Warum und Plan zur Zugkarte (TE.8, PLAN.md Abschnitt 14): Erklärung `t` der ersten Lektion, ihre nächsten zwei eigenen Züge
 // mit Zugnummer (englische SAN, die App übersetzt), die Idee der Lektion und, wo weniger als zwei Züge folgen,
 // der Schluss (`end`) der Runde, falls `lessons` mitkommt.
-export function erklaerung(k,lessons){const z=k?.ziel?.[0];if(!z)return null;const L=lessons?.find(l=>l.id==z.l);
+// TE.10: w = Eintrag aus warum.json zur Karte (warum, nicht, plan), geht vor t; ohne Datei null
+export function erklaerung(k,lessons,warum=null){const z=k?.ziel?.[0];if(!z)return null;const L=lessons?.find(l=>l.id==z.l);
  const alt=/^alt(\d+)$/.exec(z.runde||''),ende=(alt?[].concat(L?.alt||[])[alt[1]-1]?.end:L?.end)||'';
- return{t:z.t||'',idee:L?.idea||'',plan:(z.plan||[]).map((s,j)=>(z.nr+j+1)+(k.seite=='w'?'.':'…')+s),ende:(z.plan||[]).length<2?ende:'',titel:z.titel}}
+ return{t:z.t||'',idee:L?.idea||'',plan:(z.plan||[]).map((s,j)=>(z.nr+j+1)+(k.seite=='w'?'.':'…')+s),ende:(z.plan||[]).length<2?ende:'',titel:z.titel,w:warum?.e?.[k.id]||null}}
 export const zielText=k=>{const t=z=>`${z.titel} (${ART[z.art]||z.art})`,zl=k.ziel.length>2?`${k.ziel.slice(0,2).map(t).join(' und ')} und ${k.ziel.length-2} weitere`:k.ziel.map(t).join(' und ');return k.mehrdeutig?`Ziel: ${zl}. In anderen Lektionen ist hier ${k.andere.map(o=>o.soll).join(' oder ')} das Ziel.`:`Ziel: ${zl}`};
 // Antwort auf eine Zugkarte: richtig | ok (eigene Alternative oder Buchzug) | andereLinie (Sollzug einer anderen Lektion) | falsch
 export function bewerte(k,san,{book}={}){const mate=s=>s.endsWith('#');

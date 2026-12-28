@@ -224,7 +224,7 @@ test('B5: ohne Partie seit Kurbeginn kein leeres Diagramm, Ausgangslinie beschri
 test('TE.6: Einbau auf Fortschritt, Offline',()=>{const a=datei('app.js'),sw=datei('sw.js');
  assert.match(a,/const kpd=\(\)=>KPD\.d&&mitProfil\(KPD\.d,Pr\.profil\(\)\);/,'Profil vom PC hat Vorrang, auch für Heute');
  assert.match(a,/\+kurVerlaufHtml\(kurVerlauf\(kmod\(\),d,\{minuten:\(von,bis\)=>LZ\?Ln\.minutenJeKompetenz\(LZ,\{von,bis\}\):\{\}\}\)\)/);
- assert.match(sw,/const C='sc-42'/)});
+ assert.match(sw,/const C='sc-43'/)});
 
 test('TE.6: Profil vom PC hat Vorrang je Partie, jüngere Browser-Partien kommen dazu',()=>{const {mitProfil}=M6;
  const browser={partien:[{id:'a',sp:'blitz',at:1,n:9,zn:30},{id:'neu',sp:'blitz',at:T6-DAY,n:1,zn:40}],fehler:[{id:'a',art:'einsteller'},{id:'neu',art:'drohung'}]};
@@ -456,3 +456,37 @@ test('TE.9: spielbarer Zug unter 50 cp: „Spielbar. Das Repertoire nimmt …“
 test('TE.9: Lektionstext geht vor, ohne Engine; ohne Engine bleibt der kurze Satz',async()=>{let {txt,gefragt}=await L9(['Nxe5','c3'],{});
  const k=kat.nach.zug.find(k=>k.soll=='c3'&&k.ziel[0].l=='ital-main');assert.ok(txt.includes(k.w.Nxe5[0]));assert.deepEqual(gefragt,[]);
  ({txt}=await L9(['Ba6','c3'],{}));assert.ok(txt.includes(deZ('Ba6')+' ist es nicht.'))});
+// TE.10 (PLAN.md Abschnitt 14): Der Eintrag aus warum.json geht vor t: warum statt der Lektionserklärung, die Sätze zu den
+// anderen Zügen, der Plan-Satz statt „Als Nächstes“. Ein falscher Zug aus `nicht` bekommt seinen Satz und seine Folge ohne
+// Engine. Ohne Datei läuft alles wie in TE.8 (die Tests oben laufen ohne D.warum).
+const WJ=JSON.parse(datei('warum.json'));
+const LW=async(k,zuege,{warum=WJ,werte={}}={})=>{const a=datei('app.js'),code=a.slice(a.indexOf('async function zugKarte('),a.indexOf('\n// Sicher oder Falle?'));
+ const log=[],pfeile=[],zeige=[],gefragt=[],q=[...zuege];
+ const f=new Function('B','pause','tick','ask','say','acts','input','alive','de','wrongShow','Chess','Ln','D','LESSONS','performance','analyse','gain','sonst',code+'\nreturn zugKarte')(
+  {set(){},hint(){},arrows(p){pfeile.push(p)}},async()=>{},()=>{},()=>{},(t,c,v)=>log.push([t,c,v]),()=>{},async()=>({m:new Chess(k.fen).move(q.shift())}),()=>{},deZ,async(m,ms)=>zeige.push([m.san,ms.map(x=>x.san)]),
+  Chess,Ln,{book:{},warum},LESSONS,performance,async fen=>{gefragt.push(fen);return werte[fen]?[werte[fen]]:[]},gainZ,x=>()=>x);
+ const r=await f(k);return {r,log,txt:log.map(x=>x[0]),pfeile,zeige,gefragt}};
+const karteW=(pruef)=>kat.nach.zug.find(k=>WJ.e[k.id]&&pruef(k,WJ.e[k.id]));
+test('TE.10: richtige Antwort zeigt warum statt t, die anderen Züge und den Plan-Satz, stumm',async()=>{
+ const k=karteW((k,e)=>e.nicht.length>=2&&e.plan.s&&!k.ziel[0].t.startsWith(e.warum)),e=WJ.e[k.id],E=Ln.erklaerung(k,LESSONS,WJ);assert.ok(k,'Karte mit Eintrag');
+ assert.equal(E.w,e,'Eintrag hängt an der Erklärung');assert.equal(E.t,k.ziel[0].t,'t bleibt erhalten');assert.equal(Ln.erklaerung(k,LESSONS).w,null,'ohne Datei kein Eintrag');
+ const {r,log,txt}=await LW(k,[k.soll]);assert.equal(r.ok,true);
+ assert.ok(txt.includes(deZ(e.warum)),'warum in deutscher Notation');assert.ok(!txt.some(t=>t.includes(k.ziel[0].t)),'t tritt zurück');
+ assert.ok(!txt.some(t=>t.startsWith(deZ(k.soll)+'. '+deZ(k.soll))),'kein doppelter Zug am Anfang');
+ for(const n of e.nicht)assert.ok(txt.includes(deZ(n.s)),n.m);assert.ok(txt.includes(deZ(e.plan.s)));assert.ok(!txt.some(t=>t.startsWith('Als Nächstes')),'Plan-Satz ersetzt „Als Nächstes“');
+ for(const s of [e.warum,e.plan.s,...e.nicht.map(n=>n.s)])assert.equal(log.find(x=>x[0]==deZ(s))[2],null,'stumm, bis vertont');
+ assert.ok(txt.indexOf(deZ(e.warum))<txt.indexOf(deZ(e.plan.s)))});
+test('TE.10: falscher Zug aus `nicht`: Satz und Folge aus dem Eintrag, keine Engine',async()=>{
+ const frei=(k,s)=>!k.ok[s]&&!k.w[s]&&!(k.andere||[]).some(o=>o.soll==s);
+ const k=karteW((k,e)=>e.nicht.some(n=>n.cp>=50&&n.f.length&&frei(k,n.m))),e=WJ.e[k.id],n=e.nicht.find(n=>n.cp>=50&&frei(k,n.m));assert.ok(k,'Karte mit teurem anderen Zug');
+ let {r,txt,zeige,gefragt}=await LW(k,[n.m,k.soll]);assert.equal(r.ok,false);assert.equal(r.fehl,1);assert.deepEqual(gefragt,[],'keine Engine');
+ assert.ok(txt.includes(deZ(n.s)));assert.deepEqual(zeige[0],[n.m,n.f],'Folge aus dem Eintrag auf dem Brett');
+ assert.equal(txt.filter(t=>t==deZ(n.s)).length,1,'Satz zum gespielten Zug nur einmal');assert.ok(txt.includes(deZ(e.warum)),'nach der Lösung kommt warum');
+ const ks=karteW((k,e)=>e.nicht.some(n=>n.cp<50&&frei(k,n.m))),ns=WJ.e[ks.id].nicht.find(n=>n.cp<50&&frei(ks,n.m));assert.ok(ks,'Karte mit spielbarem anderen Zug');
+ const t=new Chess(ks.fen).move(ks.soll);({txt,zeige,gefragt}=await LW(ks,[ns.m,ks.soll]));assert.deepEqual(gefragt,[]);assert.ok(txt.includes(deZ(ns.s)));
+ assert.deepEqual(zeige[0],[ns.m,[]],'spielbar: keine Widerlegung')});
+test('TE.10: ohne Eintrag oder ohne Datei wie TE.8; Offline und Laden',async()=>{const k=kat.nach.zug.find(k=>k.soll=='c3'&&k.ziel[0].l=='ital-main'),e=Ln.erklaerung(k,LESSONS);
+ assert.equal(WJ.e[k.id],undefined,'ital-main c3 hat keinen Eintrag');for(const w of [WJ,null]){const {txt}=await LW(k,['c3'],{warum:w});assert.ok(txt.includes(`c3. ${e.t}`))}
+ const a=datei('app.js'),sw=datei('sw.js');assert.match(a,/lade\('warum','warum\.json',null\)/,'erst mit den Lernkarten laden, ohne Datei null');
+ assert.match(sw,/'warum\.json'/);assert.doesNotMatch(sw,/warum-wert\.json|'warum\.js'/,'Werte nur für Werkzeuge, warum.js lädt die App nicht');
+ assert.doesNotMatch(a,/from '\.\/warum\.js'/)});
