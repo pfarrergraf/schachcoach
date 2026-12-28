@@ -39,7 +39,7 @@ suite = { slots = 1 }
 base = 8960
 
 [progress]
-sections = ["G1", "S1", "D1", "O1", "O2", "E2", "O3", "KM", "PW", "OS", "TE", "BS", "LB", "GL", "BE"]
+sections = ["G1", "S1", "D1", "O1", "O2", "E2", "O3", "KM", "PW", "OS", "TE", "BS", "LB", "GL", "BE", "WA"]
 
 [roles.opus]
 tool = "claude"
@@ -142,6 +142,13 @@ budget = { rounds_per_day = 30 }
 role = "opus"
 section = "BE"
 port = 8972
+budget = { rounds_per_day = 30 }
+
+# Warum dieser Zug (PLAN.md, Abschnitt 14): nur neue Dateien, läuft neben den anderen.
+[lanes.wa]
+role = "opus"
+section = "WA"
+port = 8973
 budget = { rounds_per_day = 30 }
 
 [schedule]

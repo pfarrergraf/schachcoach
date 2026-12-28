@@ -433,3 +433,38 @@ BS und LB laufen sofort und gleichzeitig; sie legen nur neue Dateien an. GL begi
 beginnt, wenn TE und GL auf `main` sind, und ist dann die einzige Spur an `app.js`, `lernen.js`, `baum.js`,
 `saetze.js`, `index.html`, `style.css` und `sw.js`. Danach prüft der Integrator im Browser, dann folgt die Abnahme
 am Gerät. Erst nach der Abnahme kommen weitere Aufbauten, mehr Stellungen und die Stimme.
+
+## 14. Warum dieser Zug (Eigentümer 28.12.2026)
+
+Rückmeldung des Eigentümers nach einer Wiederholung am Handy: Auf einen falschen Zug kam nur „Le3 ist es nicht“, auf
+den richtigen nur „Sc3. Richtig.“ Verlangt ist: Wo die App einen bestimmten Zug erwartet, erklärt sie immer, warum
+dieser Zug, warum die anderen nicht, und wie der Plan weitergeht.
+
+**Bestand.** Alle 2461 eigenen Züge der Lektionen haben eine Erklärung `t`, jede Lektion eine Idee und einen
+Merksatz. Die Wiederholung zeigt nichts davon. Für falsche Züge gibt es nur dort einen Text, wo die Lektion den Zug
+unter `w` führt. Viele `t` beschreiben die Stellung, begründen den Zug aber nicht gegen die Alternativen.
+
+**Zwei Stufen.** Sofort (TE.8, TE.9): vorhandene Erklärung, Idee und nächste Züge nach jeder Antwort zeigen; einen
+falschen Zug ohne Text widerlegt Stockfish im Browser, dazu ein Satz aus festen Regeln, was er kostet. Danach (WA):
+je Zugkarte ein geprüfter Eintrag, der die Lücke im Inhalt schließt.
+
+| Feld | Inhalt | Beleg |
+|---|---|---|
+| `warum` | Was der Zug in dieser Stellung leistet: ein bis zwei Sätze, der erste aus festen Bausteinen (entwickelt, deckt, greift an, verhindert, bereitet vor) | Test prüft jede genannte Figur, jedes Feld, jeden Angriff auf dem Brett; freier Satz gegengelesen (GL) |
+| `nicht` | Bis zu drei naheliegende andere Züge: die häufigsten Züge bei 1200 bis 1499 (`human.json`, ab 8 % Anteil) und der beste Zug von Stockfish, falls er ein anderer ist. Je Zug: Verlust in cp, Folge, ein Satz | Stockfish, Tiefe 18 oder mehr, Werte in `warum-wert.json` |
+| `plan` | Die nächsten zwei eigenen Züge der Lektion und ihr Ziel in einem Satz | Lektion; Züge spielbar |
+
+Ehrlichkeit: Verliert ein anderer Zug weniger als 50 cp, sagt der Eintrag „spielbar“ und begründet die Wahl des
+Repertoires mit dem Plan. „Bester Zug“ steht nur dort, wo der Lektionszug höchstens 30 cp hinter dem besten liegt.
+
+| Paket | Inhalt | Abnahme |
+|---|---|---|
+| TE.8 | Erklärung, Idee und nächste Züge nach jeder Zugfrage in Wiederholung, Kofferpacken, Sparring | Test: nach richtiger und nach falscher Antwort steht die Erklärung da |
+| TE.9 | Falscher Zug ohne Text: Widerlegung auf dem Brett und Satz, was er kostet | Test mit einem Zug, der eine Figur verliert, und einem spielbaren Zug |
+| TE.10 | `warum.json` einhängen | Test: Eintrag geht vor `t`; ohne Datei läuft alles wie in TE.8 |
+| WA.1 | `warum.js`: Eintrag zur Karte, Auswahl der anderen Züge, Bausteine | Tests mit Stellungen aus den drei Lektionen |
+| WA.2 | `tools/warum.mjs`, Notizen, `warum.json` für den Piloten | Jeder eigene Zug der drei Lektionen hat alle drei Felder; jede Folge belegt |
+| WA.3 | Prüfung der Einträge | Bausteine stimmen auf dem Brett, Folgen spielbar, keine falsche Behauptung „bester Zug“, keine Person |
+| WA.4 | `docs/warum.md` mit Schätzung für die Reihe | Test hält Dokument und Konstanten gleich |
+
+Nach WA liest GL die Einträge gegen; nach der Abnahme des Piloten folgt die Reihe über alle Lektionen, danach die Stimme.

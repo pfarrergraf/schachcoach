@@ -242,6 +242,9 @@ alter Export laden verlustfrei. Danach prüft der Integrator im Browser, dann de
 - [x] TE.5 Heute: Schritte aus `empfehlung` in den Tagesplan
 - [x] TE.6 Messung: Verlauf je Woche und Bedenkzeitklasse, fester Ausgangswert, Minuten je Kompetenz; Profil vom PC hat Vorrang
 - [x] TE.7 Neue Dateien in `sw.js`; `pruef.json` erst zur Prüfung laden
+- [ ] TE.8 Warum und Plan nach jeder Zugfrage (Eigentümer 28.12., PLAN.md Abschnitt 14): In der Wiederholung zeigt die Zugkarte nach jeder Antwort, richtig wie falsch, die Erklärung der Lektion (`t`), die Idee der Lektion und die nächsten zwei eigenen Züge. „Richtig.“ allein gibt es nicht mehr. Dasselbe in Kofferpacken und Sparring, soweit `app.js` die Texte hat; was eine Änderung in `kette.js` oder `baum.js` braucht, unter `wiring` melden
+- [ ] TE.9 Falscher Zug ohne `w`-Text: Stockfish im Browser zeigt die Widerlegung auf dem Brett wie in der Lektion, dazu ein Satz aus `explain.js`, was der Zug kostet. Kostet er unter 50 cp: „Spielbar. Das Repertoire nimmt …“ mit der Erklärung. Nie „bester Zug“ behaupten, wenn Stockfish einen anderen höher wertet
+- [ ] TE.10 `warum.json` aus dem Abschnitt WA einhängen, sobald die Datei auf `main` liegt: ihre Einträge (`warum`, `nicht`, `plan`) gehen vor `t`; Eintrag in `sw.js` erst dann
 
 ## Blickschule und Eröffnungsbegleiter (Eigentümer 28.12.)
 
@@ -321,3 +324,22 @@ und alter Export laden verlustfrei. Danach prüft der Integrator im Browser, dan
 - [ ] BE.4 Nachbesprechung eigener Londoner Partien: Abzweig, gespielter Zug, Zug des Repertoires, „Du spielst hier meist …“
 - [ ] BE.5 Feste Sätze in `saetze.js`, neue Dateien in `sw.js`, Liste zum Nachvertonen im Statusbericht
 - [ ] BE.6 Antworten gehen ins Antwortprotokoll und in die Kompetenzen `drohung` und `sicherheit`
+
+## WA – Warum dieser Zug, warum nicht die anderen (Eigentümer 28.12., Pilot)
+
+**Ziel:** Zu jedem eigenen Zug der Lektionen ein geprüfter Eintrag nach PLAN.md, Abschnitt 14: warum dieser Zug, warum
+die naheliegenden anderen nicht, wie der Plan weitergeht. Pilot: die Lektionen `evans-main`, `london-main` und eine
+Lektion zum Caro-Kann-Vorstoß. Die Reihe über alle Lektionen folgt erst nach der Abnahme.
+**Grenzen:** nur neue Dateien `warum.js`, `warum.json`, `warum-wert.json`, `tools/warum.mjs`,
+`tools/warum-notizen.json`, `tests/warum*.mjs`, `docs/warum.md`, dazu `lanes/status/`, `handoff/` und Häkchen hier.
+`lessons/`, `human.json`, `book.json` und `repertoire.json` nur lesen; die Texte `t` der Lektionen bleiben, wie sie
+sind (ihre Clips hängen daran). Engine: `STOCKFISH=$HOME/.local/bin/stockfish`, höchstens 16 Fäden. Kein Push, kein
+Nachvertonen, keine Namen. Fällt auf, dass ein Lektionszug mehr als 60 cp schlechter ist als der beste: im
+Statusbericht melden und den Eintrag ehrlich fassen, nicht warten.
+**Fertig heißt:** `npm test` und `npm run check` grün; das Gate rechnet nichts neu; Abnahmen WA.1 bis WA.4 aus
+PLAN.md, Abschnitt 14.
+
+- [ ] WA.1 `warum.js`: Eintrag zur Karte (`z|<epd>|<SAN>`), Auswahl der naheliegenden anderen Züge, Bausteine für Sätze mit Prüfung gegen das Brett; Tests
+- [ ] WA.2 `tools/warum.mjs` und Notizen: `warum.json` für den Piloten, jeder eigene Zug der drei Lektionen hat `warum`, `nicht` und `plan`; jede Folge in `nicht` mit Tiefe 18 oder mehr belegt
+- [ ] WA.3 Tests: jeder Baustein stimmt auf dem Brett, jede Folge ist spielbar, kein „bester Zug“ bei mehr als 30 cp Abstand zum besten, keine Person
+- [ ] WA.4 `docs/warum.md`: Format, Regeln, Konstanten mit Begründung, Anleitung für die Reihe, Liste der festen Sätze, Zahl der Lektionszüge je Paket für die Schätzung der Reihe
