@@ -182,16 +182,16 @@ Zugzeichen der Folgen (`tests/folgen.test.mjs`):
 | Urteil | Regel | Satz |
 |---|---|---|
 | `genau` | höchstens `GENAU_PKT` Punkte hinter dem besten Zug | `urtGenau` |
-| `geht` | sonst, wenn der beste Zug einen Vorteil hat (Aussicht über 50), der Zug mindestens `GEHT_ANTEIL` dieses Vorteils hält (`anteil` = (Aussicht des Zugs − 50) / (Aussicht des besten − 50)) und auf dem eigenen Weg kein Material verliert (`ergebnis.n >= 0`) | `urtGeht` |
-| `fehler` | alles andere; ohne Vorteil gibt es nur `genau` oder `fehler` | `urtFehler` |
+| `geht` | sonst, wenn der Zug höchstens `GEHT_PUNKTE` Punkte verliert **oder** selbst noch mindestens `GEHT_CP` wert ist (der Lernende steht danach so viel besser), jeweils ohne Materialverlust auf dem eigenen Weg (`ergebnis.n >= 0`) | `urtGeht` |
+| `fehler` | alles andere | `urtFehler` |
 
-**Lesart „hält mindestens die Hälfte des Vorteils“ (Frage wl-q3):** Der Fall aus dem Plan erfüllt die Hälfte selbst
-nicht. Bei Tiefe 18 hält Dd4 mit der Dame auf c4 114 von 370 cp (31 %, in Gewinnaussicht 35 %), auf g4 136 von 329 cp
-(41 %, Aussicht 45 %); auch die Zahlen im Plan (+1,7 gegen +4 bis +5, Tiefe 24) sind 34 bis 43 % der cp und 42 bis 48 % in Gewinnaussicht
-(die Schwelle hängt also auch an der Rechentiefe). Damit der verlangte
-Fall „Geht“ heißt, zählt der Vorteil in Gewinnaussicht und `GEHT_ANTEIL` ist ein Drittel (0,33). „Verliert nichts“
-heißt: Am Ende des eigenen Wegs hat die ziehende Seite nicht weniger Material als vor dem Zug. Td5 hält auf c4 3 % und
-auf g4 19 % des Vorteils und verliert den Bauern a2: „Fehler“.
+**Regel nach wl-q3:** Die erste Fassung im Plan („hält mindestens die Hälfte des Vorteils“) traf den eigenen Beispielfall
+nicht, und ein Anteil knapp über dem Fall kippt im Browser bei anderer Tiefe. Deshalb zwei feste Grenzen: höchstens
+`GEHT_PUNKTE` (10) Punkte Gewinnaussicht verloren, oder der Zug ist noch mindestens `GEHT_CP` (80) cp wert. Bei Tiefe 18
+verliert Dd4 auf c4 19,3 Punkte und hält 114 cp, auf g4 14,8 Punkte und 136 cp (Tiefe 24 laut Plan: bis 197 cp); beides ist
+über die cp-Grenze sicher „Geht“. „Verliert nichts“ heißt: Am Ende des eigenen Wegs hat die ziehende Seite nicht weniger
+Material als vor dem Zug. Td5 hält nur 10 cp (c4) bzw. 55 cp (g4), verliert 28,7 bzw. 22 Punkte und dazu den Bauern a2:
+„Fehler“.
 
 Ergebnis:
 
@@ -199,7 +199,7 @@ Ergebnis:
 |---|---|
 | `zug`, `uci`, `cp` | der gespielte Zug (SAN, UCI) und sein Wert |
 | `best` | `{san, uci, cp}` des besten Zugs |
-| `urteil` | `{t, abstand, anteil, satz}`: `t` ist `genau`, `geht` oder `fehler`; `abstand` in Punkten Gewinnaussicht (eine Nachkommastelle), `anteil` gehaltener Teil des Vorteils (zwei Nachkommastellen, `null` ohne Vorteil) |
+| `urteil` | `{t, abstand, satz}`: `t` ist `genau`, `geht` oder `fehler`; `abstand` in Punkten Gewinnaussicht (eine Nachkommastelle) |
 | `lage` | wie bei `begruendung` (`lageVon`) |
 | `absicht` | Muster mit `satz` oder `null` (unten) |
 | `faustregel` | `{n, satz}` oder `null`: nur beim Tauschangebot mit mehr Material (`n` = Vorsprung in Bauern vor dem Zug) |
@@ -270,7 +270,8 @@ Dein Weg: Qd4 Qxd4 Rxd4 Ra8 Kf1; bester Weg: g3 Qd8 Rd5 Rb6 Ra5 (Dame g4: g3 Qd8
 | `FOLGE_RICHTIG` | 5 | PLAN 15.1: „die nächsten drei bis vier Halbzüge“. Lesart wie bei `FOLGE_MAX`: der gespielte Zug und bis zu vier weitere. |
 | `AUSSICHT_F` | 0.00368208 | Faktor der Gewinnaussicht wie bei Lichess und den Zugzeichen der Folgen (`tests/folgen.test.mjs`); +1 Bauer ist rund 59 %, +3,7 rund 80 %. |
 | `GENAU_PKT` | 5 | PLAN 15.2: „Genau“ heißt höchstens 5 Punkte Gewinnaussicht hinter dem besten Zug, wie das Zeichen `?!` ab 5 Punkten in `folgen.js`. |
-| `GEHT_ANTEIL` | 0.33 | PLAN 15.2 sagt „mindestens die Hälfte des Vorteils“; der verlangte Fall hält aber nur 35 % (c4) und 45 % (g4) in Gewinnaussicht; die Planzahlen (Tiefe 24) wären 42 bis 48 % in Gewinnaussicht (34 bis 43 % der cp). Ein Drittel, bis wl-q3 beantwortet ist. |
+| `GEHT_PUNKTE` | 10 | PLAN 15.2 nach wl-q3: „Geht, aber es gab mehr“, wenn der Zug höchstens 10 Punkte Gewinnaussicht verliert (doppelt so viel wie `GENAU_PKT`). |
+| `GEHT_CP` | 80 | PLAN 15.2 nach wl-q3: oder der Lernende steht danach noch mindestens 80 cp besser. Der Planfall liegt mit 114 bis 197 cp bei Tiefe 18 wie 24 sicher darüber; 79 cp mit mehr als 10 Punkten Verlust ist „Fehler“ (Test). |
 | `WEG_MAX` | 5 | PLAN 15.2: je Weg „bis zu sechs Halbzüge“. Ungerade, damit jeder Weg nach dem eigenen Zug endet; mit sechs endete Dd4 (Dame g4) mit …Txa2 vor Txb4 und zählte einen Bauern zu wenig. |
 | `UNTERSCHIED_MAX` | 3 | PLAN 15.2: „der Unterschied in einem Satz“. Mehr als drei Merkmale sind nicht mehr ein Satz zum Vorlesen. |
 

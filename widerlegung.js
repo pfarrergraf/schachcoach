@@ -33,7 +33,8 @@ export const K={
  // Urteil in drei Stufen, Absicht, zwei Wege (PLAN 15.2)
  AUSSICHT_F:0.00368208, // Gewinnaussicht in Prozent = 100/(1+exp(-F·cp)), wie Lichess und tests/folgen.test.mjs
  GENAU_PKT:5,        // PLAN: „Genau“ = höchstens so viele Punkte Gewinnaussicht hinter dem besten Zug
- GEHT_ANTEIL:0.33,   // „Geht, aber es gab mehr“: der Zug hält mindestens diesen Teil des Vorteils (Gewinnaussicht über 50), Frage wl-q3
+ GEHT_PUNKTE:10,     // „Geht, aber es gab mehr“: der Zug verliert höchstens so viele Punkte Gewinnaussicht (Antwort wl-q3) …
+ GEHT_CP:80,         // … oder der Lernende steht danach noch mindestens so viele cp besser; beides ohne Materialverlust am Ende des eigenen Wegs
  WEG_MAX:5,          // PLAN: „bis zu sechs Halbzüge“ je Weg; ungerade, damit jeder Weg nach dem eigenen Zug endet und Material und
                      // Merkmale nicht mitten in einem Tausch gezählt werden
  UNTERSCHIED_MAX:3,  // höchstens so viele Merkmale im Satz des Unterschieds
@@ -455,13 +456,12 @@ export function pruefeBegruendung(B,wert){const F=[],m=zug(B.fen,B.uci);if(!m||m
 export const aussicht=cp=>100/(1+Math.exp(-K.AUSSICHT_F*cp));
 const rund=x=>Math.round(x*10)/10;
 // Urteil aus den Werten vor dem Zug (alle Züge). n = Materialbilanz am Ende des eigenen Wegs aus Sicht des Ziehenden (ergebnis().n),
-// nur für „geht“ nötig; null = noch nicht gerechnet. -> {t:'genau'|'geht'|'fehler', abstand (Punkte), anteil (Teil des Vorteils)|null}
-// genau: höchstens GENAU_PKT Punkte hinter dem besten. geht: sonst, wenn der beste Zug einen Vorteil hat (Aussicht über 50), der
-// Zug mindestens GEHT_ANTEIL davon hält und auf dem eigenen Weg kein Material verliert (n >= 0). fehler: alles andere.
-export function urteilVon(w,u,n=null){const gb=aussicht(w.z[0].cp),gi=aussicht(w.z.find(e=>e.uci==u).cp),abstand=rund(gb-gi);
- const anteil=gb>50?Math.round((gi-50)/(gb-50)*100)/100:null;
- if(abstand<=K.GENAU_PKT)return{t:'genau',abstand,anteil};
- return{t:anteil!=null&&anteil>=K.GEHT_ANTEIL&&(n==null||n>=0)?'geht':'fehler',abstand,anteil}}
+// nur für „geht“ nötig; null = noch nicht gerechnet. -> {t:'genau'|'geht'|'fehler', abstand (Punkte)}
+// genau: höchstens GENAU_PKT Punkte hinter dem besten. geht: sonst, wenn der Zug höchstens GEHT_PUNKTE verliert oder selbst
+// mindestens GEHT_CP wert ist, und auf dem eigenen Weg kein Material verliert (n >= 0). fehler: alles andere.
+export function urteilVon(w,u,n=null){const cp=w.z.find(e=>e.uci==u).cp,abstand=rund(aussicht(w.z[0].cp)-aussicht(cp));
+ if(abstand<=K.GENAU_PKT)return{t:'genau',abstand};
+ return{t:(abstand<=K.GEHT_PUNKTE||cp>=K.GEHT_CP)&&(n==null||n>=0)?'geht':'fehler',abstand}}
 // Grundreihe ohne Luft: der König der Seite f steht auf der eigenen Grundreihe, jedes Feld vor ihm (Nachbarlinien eingeschlossen)
 // ist von eigenen Einheiten besetzt, und der Gegner hat Turm oder Dame
 export function grundreihe(fen,f){const B=Bg.brett(fen),k=Object.keys(B).find(q=>B[q].c==f&&B[q].t=='k');if(!k||k[1]!=(f=='w'?'1':'8'))return false;
@@ -522,7 +522,7 @@ const endeVon=F=>F.schritte.length?F.schritte.at(-1).nach:F.start;
 
 // fen = Stellung vor dem Zug, gespielt = Zug des Lernenden, partie = Zug aus der Partie (Fehlerkarte), sonst null.
 // Vor dem Zug rechnet rechne mit alle=true, nach einem Nullzug mit alle=false; die Wege wie folge().
-// -> {fen, zug, uci, cp, best:{san, uci, cp}, urteil:{t, abstand, anteil, satz}, lage, absicht:{t, …, satz}|null,
+// -> {fen, zug, uci, cp, best:{san, uci, cp}, urteil:{t, abstand, satz}, lage, absicht:{t, …, satz}|null,
 //     faustregel:{n, satz}|null, wege:{dein, best}|null (nur „geht“, je wie folge() ab fen, dein Weg beginnt mit dem gespielten Zug),
 //     unterschied:{m:[…], satz}|null, widerlegung (nur „fehler“, wie widerlegung())|null, partie (wie widerlegung(), mit satz)|null,
 //     text, fertig, tiefe}
@@ -556,7 +556,7 @@ export function pruefeUrteil(R,wert){const F=[],m=zug(R.fen,R.uci);if(!m||m.san!
  const A=absicht(R.fen,R.zug,L);if(A)A.satz=absichtSatz(A);if(JSON.stringify(A)!=JSON.stringify(R.absicht))F.push('Absicht nicht gedeckt: '+JSON.stringify(R.absicht)+' statt '+JSON.stringify(A));
  if(JSON.stringify(faustregel(R.fen,A)?.n??null)!=JSON.stringify(R.faustregel?.n??null))F.push('Faustregel nicht gedeckt');
  const dein=R.wege?.dein,U=urteilVon(w,R.uci,dein?dein.ergebnis.n:null);
- if(U.t!=R.urteil.t||U.abstand!=R.urteil.abstand||U.anteil!=R.urteil.anteil||R.urteil.satz!=urteilSatz(U.t,R.zug))F.push('Urteil nicht gedeckt: '+R.urteil.t+' statt '+U.t);
+ if(U.t!=R.urteil.t||U.abstand!=R.urteil.abstand||R.urteil.satz!=urteilSatz(U.t,R.zug))F.push('Urteil nicht gedeckt: '+R.urteil.t+' statt '+U.t);
  if(R.urteil.t=='geht'){if(!R.wege)return[...F,'Wege fehlen'];
   const nur=f=>Wl0(f,R,w,ich,wert);
   for(const [k,Wg] of Object.entries(R.wege)){if(Wg.start!=R.fen||Wg.angreifer!=m.color)F.push(k+': Weg beginnt nicht vor dem Zug');

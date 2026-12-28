@@ -38,7 +38,7 @@ export const K={
 };
 export const KLASSEN=['drohung','chance','ruhig'];
 export const SCHRITTE=[{n:1,id:'veraendert',frage:'Was hat sein Zug verändert?'},{n:2,id:'droht',frage:'Was spielt er, wenn ich nichts tue?'},
- {n:3,id:'kann',frage:'Welche Schachs, Schlagzüge und Drohungen habe ich?'},{n:4,id:'kontrolle',frage:'Mein Zug: Was antwortet er darauf mit Schach oder Schlagen?'}];
+ {n:3,id:'kann',frage:'Welche Schachs, Schlagzüge und Drohungen habe ich?'},{n:4,id:'kontrolle',frage:'Mein Zug: Was ist seine stärkste Antwort? Erst Schachs, dann Schlagzüge, dann Drohungen.'}];
 export const NICHTS='nichts';
 
 const W={p:1,n:3,b:3,r:5,q:9,k:100},FELDER=[...'abcdefgh'].flatMap(f=>[1,2,3,4,5,6,7,8].map(r=>f+r));

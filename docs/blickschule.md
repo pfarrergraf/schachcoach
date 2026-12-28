@@ -9,7 +9,7 @@ Schritte, immer in dieser Reihenfolge:
 | 1 | `veraendert` | Was hat sein Zug verändert? | chess.js: Angriffe vor und nach dem Zug |
 | 2 | `droht` | Was spielt er, wenn ich nichts tue? | Wert: Freizug (`fz`, `dz`) |
 | 3 | `kann` | Welche Schachs, Schlagzüge und Drohungen habe ich? | chess.js für die Liste, Wert für den besten Zug |
-| 4 | `kontrolle` | Mein Zug: Was antwortet er darauf mit Schach oder Schlagen? | Wert: Verlust und Widerlegung je Zug (`z`) |
+| 4 | `kontrolle` | Mein Zug: Was ist seine stärkste Antwort? Erst Schachs, dann Schlagzüge, dann Drohungen. | Wert: Verlust und Widerlegung je Zug (`z`) |
 
 Das Modul ist rein: kein DOM, kein Speicher, keine Engine. Es braucht nur `chess.js` und `NAME`, `de` aus `explain.js`.
 Dieses Dokument hält `tests/blickschule-doku.test.mjs` gleich mit dem Modul: jede Konstante aus `K`, jeder Satz aus
@@ -269,7 +269,7 @@ zwölf Folgen und aller 90 Aufgaben gegen das Brett.
 | `f1` | Was hat sein Zug verändert? |
 | `f2` | Was spielt er, wenn ich nichts tue? |
 | `f3` | Welche Schachs, Schlagzüge und Drohungen habe ich? |
-| `f4` | Mein Zug: Was antwortet er darauf mit Schach oder Schlagen? |
+| `f4` | Mein Zug: Was ist seine stärkste Antwort? Erst Schachs, dann Schlagzüge, dann Drohungen. |
 | `greift` | {Sein} greift {ziele} an. |
 | `offen` | Jetzt greift auch {sein} {ziele} an. |
 | `fesselt` | {Sein} fesselt {dein} an {hinter}. |

@@ -54,7 +54,7 @@ test('Beispiel der Begründung im Dokument ist die echte Ausgabe des Pflichtfall
  const G=await Wl.begruendung(F.fen,F.zug,echt(F),{frueher:F.frueher}),v=G.verlockend.at(-1);assert.ok(v.frueher);
  assert.match(DOK,new RegExp(sp('„'+v.satz.replace(' '+Wl.FEST.frueher,'')+'“ dazu, mit der Widerlegung '+v.widerlegung.schritte.map(s=>s.san).join(' ')+'.')))});
 
-test('Urteil (WL.5): Beispiel ist die echte Ausgabe in beiden Fassungen, Abschnitt nennt jeden Satz aus FEST, Wege und Anteile stimmen',async()=>{
+test('Urteil (WL.5): Beispiel ist die echte Ausgabe in beiden Fassungen, Abschnitt nennt jeden Satz aus FEST, Wege und Grenzzahlen stimmen',async()=>{
  const R={};for(const k of ['c4','g4'])R[k]=await Wl.urteil(URTEIL[k].fen,'Qd4',echt(URTEIL[k]),{partie:'Rd5'});
  assert.equal(R.c4.text,R.g4.text);assert.ok(DOK.includes('```\n'+R.c4.text+'\n```'),'Beispiel veraltet:\n'+R.c4.text);
  const T=abschnitt('Urteil in drei Stufen (WL.5)'),saetze=[...T.matchAll(/\| `(\w+)` \|$/gm)].map(m=>m[1]);
@@ -64,9 +64,10 @@ test('Urteil (WL.5): Beispiel ist die echte Ausgabe in beiden Fassungen, Abschni
  assert.match(T,new RegExp(sp('Dein Weg: '+weg(R.c4.wege.dein)+'; bester Weg: '+weg(R.c4.wege.best)+' (Dame g4: '+weg(R.g4.wege.best)+')')));
  assert.equal(weg(R.c4.wege.dein),weg(R.g4.wege.dein));
  assert.match(T,new RegExp(sp('Widerlegung '+weg(R.c4.partie)+', „'+R.c4.partie.ergebnis.satz+'“')));
- const pz=x=>Math.round(x*100)+' %';assert.match(T,new RegExp(sp('in Gewinnaussicht '+pz(R.c4.urteil.anteil))));assert.match(T,new RegExp(sp('Aussicht '+pz(R.g4.urteil.anteil))));
+ const pk=x=>String(x).replace('.',',');
+ assert.match(T,new RegExp(sp('verliert Dd4 auf c4 '+pk(R.c4.urteil.abstand)+' Punkte und hält '+R.c4.cp+' cp, auf g4 '+pk(R.g4.urteil.abstand)+' Punkte und '+R.g4.cp+' cp')));
  const X=await Wl.urteil(URTEIL.c4.fen,'Rd5',echt(URTEIL.c4)),Y=await Wl.urteil(URTEIL.g4.fen,'Rd5',echt(URTEIL.g4));
- assert.match(T,new RegExp(sp('Td5 hält auf c4 '+pz(X.urteil.anteil)+' und auf g4 '+pz(Y.urteil.anteil))));
+ assert.match(T,new RegExp(sp('Td5 hält nur '+X.cp+' cp (c4) bzw. '+Y.cp+' cp (g4), verliert '+pk(X.urteil.abstand)+' bzw. '+pk(Y.urteil.abstand)+' Punkte')));
  const A=await Wl.urteil(URTEIL.c4.fen,'Qa6',echt(URTEIL.c4));
  assert.match(T,new RegExp(sp('Da6 liegt '+String(A.urteil.abstand).replace('.',',')+' Punkte hinter g3: „'+A.urteil.satz+'“')))});
 

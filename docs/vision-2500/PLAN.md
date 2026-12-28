@@ -346,7 +346,7 @@ Eine feste Routine nach jedem Zug des Gegners, immer in dieser Reihenfolge:
 | 1 Verändert | Was hat sein Zug verändert? Was greift die Figur jetzt an, was deckt sie nicht mehr, welche Linie ist offen? | `chess.js` (Angriffe vor und nach dem Zug) |
 | 2 Droht | Was spielt er, wenn ich nichts tue? | Stockfish, vorberechnet: Freizug (Nullzug) und beste Folge |
 | 3 Kann ich | Welche Schachs, Schlagzüge und Drohungen habe ich? | `chess.js` (alle Schachs und Schlagzüge), Stockfish für den besten |
-| 4 Kontrolle | Mein Zug: Was antwortet er darauf mit Schach oder Schlagen? | Stockfish, vorberechnet: Verlust des gewählten Zugs |
+| 4 Kontrolle | Mein Zug: Was ist seine stärkste Antwort? Erst Schachs, dann Schlagzüge, dann Drohungen. | Stockfish, vorberechnet: Verlust des gewählten Zugs |
 
 Die Reihenfolge ist Trainererfahrung (Stufe T aus Abschnitt 9), kein Studienbefund. Ob sie wirkt, zeigt der
 Partiekanal der Kompetenzen `drohung` und `sicherheit` nach den Regeln aus Abschnitt 5.
@@ -546,7 +546,7 @@ Regeln:
 
 | Regel | Inhalt |
 |---|---|
-| Drei Urteile statt zwei | „Genau“ (höchstens 5 Punkte Gewinnaussicht hinter dem besten, wie bei den Folgen in AGENTS.md), „Geht, aber es gab mehr“ (der Zug hält mindestens die Hälfte des Vorteils und verliert nichts) und „Fehler“. „Das reicht nicht“ ohne Begründung gibt es nicht mehr |
+| Drei Urteile statt zwei | „Genau“ (höchstens 5 Punkte Gewinnaussicht hinter dem besten, wie bei den Folgen in AGENTS.md), „Geht, aber es gab mehr“ (der Zug verliert höchstens 10 Punkte Gewinnaussicht, oder der Lernende steht danach noch mindestens 80 cp besser; in beiden Fällen ohne Materialverlust am Ende des eigenen Wegs) und „Fehler“. Die erste Fassung „mindestens die Hälfte des Vorteils“ traf den eigenen Beispielfall nicht (Befund WL). „Das reicht nicht“ ohne Begründung gibt es nicht mehr |
 | Absicht anerkennen | Die App benennt, was der Zug will, aus festen Mustern: bietet Abtausch an, gewinnt einen Bauern, pariert die Drohung, entwickelt, sichert den König. Ist das Muster eine gültige Faustregel (mit Mehrbauer tauschen), sagt sie das |
 | Zwei Wege vergleichen | Dein Weg und der beste Weg je als Folge von bis zu sechs Halbzügen mit dem Ergebnis auf dem Brett; dazu der Unterschied in einem Satz aus festen Merkmalen: Material, schwache Bauern, die fallen; aktiver gegnerischer Turm; Grundreihe; Art des Endspiels (Turmendspiel mit einem Mehrbauern ist oft nicht zu gewinnen) |
 | Partiezug | Auf einer Fehlerkarte wird am Ende auch der Zug aus der Partie erklärt, als Widerlegung nach Abschnitt 15 |
