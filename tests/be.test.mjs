@@ -291,6 +291,9 @@ test('BE.6: Antworten der Blickschule gehen ins Antwortprotokoll und zählen im 
  // eigener Fehler (BE.2): eigene ids, eigene erste Begegnung
  const e=Bs.loese(A,1,R);Ln.blickLog(s,g,{...e,id:'bf:erf1:3'},8,{jetzt:T+240e3});assert.deepEqual(s.log.slice(-2).map(x=>[x.id,x.e]),[['bs:bf:erf1:3:drohung',1],['bs:bf:erf1:3:sicherheit',1]]);
  assert.deepEqual(Ln.blickLog(s,g,null,5),[]);
+ // eigener Fehler, der schon in S.bf steht (alter Stand, Protokoll gekürzt): keine erste Begegnung, die ids gelten danach als gesehen
+ Ln.blickLog(s,g,{...e,id:'bf:erf2:5'},8,{jetzt:T,neu:false});assert.deepEqual(s.log.slice(-2).map(x=>[x.id,x.e]),[['bs:bf:erf2:5:drohung',undefined],['bs:bf:erf2:5:sicherheit',undefined]]);
+ assert.ok(g.includes('bs:bf:erf2:5:drohung')&&g.includes('bs:bf:erf2:5:sicherheit'));
  // Erstbefüllung aus dem alten Stand: erste Antworten im Protokoll und beide Kompetenzen jeder versuchten Aufgabe
  const alt=Ln.neuerStand();Ln.log(alt,{k:'a',y:'blick',id:'bs:bf:x:1:drohung',o:1,s:5,kp:'drohung',e:1});Ln.log(alt,{k:'a',y:'blick',o:1,s:3});Ln.log(alt,{k:'a',y:'taktik',id:'p1',o:1,s:9,e:1});
  assert.deepEqual(Ln.blickGesehen(alt,[{id:'d01',s:1},{id:'d01',s:2}]),['bs:bf:x:1:drohung','bs:d01:drohung','bs:d01:sicherheit']);
@@ -298,7 +301,7 @@ test('BE.6: Antworten der Blickschule gehen ins Antwortprotokoll und zählen im 
  // die App schreibt beide Formen und die eigenen Fehler über blickLog
  const app=datei('app.js');
  assert.match(app,/function bsMerke\(r,sek\)\{if\(!r\)return;if\(LZ\)Ln\.blickLog\(LZ,bsG\(\),r,sek\);Ln\.blickMerke\(bsL\(\),r\);save\(\)\}/);
- assert.match(app,/function bfMerke\(r,sek\)\{if\(!r\|\|!LZ\)return;Ln\.blickLog\(LZ,bsG\(\),r,sek\);save\(\)\}/);
- assert.match(app,/const bsG=\(\)=>S\.bse\?\?=Ln\.blickGesehen\(LZ,bsL\(\)\);/);assert.match(app,/merke:bfMerke\}/);
+ assert.match(app,/function bfMerke\(r,sek,neu\)\{if\(!r\|\|!LZ\)return;Ln\.blickLog\(LZ,bsG\(\),r,sek,\{neu\}\);save\(\)\}/);
+ assert.match(app,/const bsG=\(\)=>S\.bse\?\?=Ln\.blickGesehen\(LZ,bsL\(\)\);/);assert.match(app,/const neu=!\(S\.bf\|\|\[\]\)\.includes\(x\.e\.fen\),/);assert.match(app,/merke:\(r,sek\)=>bfMerke\(r,sek,neu\)\}/);
  assert.match(app,/\(x\?\.merke\|\|bsMerke\)\(Bs\.loese\(A,s,ant\)/);assert.match(app,/bsMerke\(r,sek\)\}/,'Form F');
  assert.doesNotMatch(app,/Bs\.kompetenzAntworten/,'nur blickLog setzt die erste Begegnung')});

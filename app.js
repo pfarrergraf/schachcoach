@@ -468,8 +468,8 @@ async function bfNaechste(){BFG??=new Map((await Pa.alle(X.F).catch(()=>[])).map
 const bfStart=()=>start('Deine Fehler',async()=>{await lernen();alive();BFG=null;
  for(;;){const x=await bfNaechste();alive();
   if(!x){say('Gerade passt keiner deiner Fehler „Drohung übersehen“ zu den vier Fragen.');await choose([['Zurück',1,1]]);alive();return tab('tactics')}
-  const d=new Date(x.e.at),u=Bs.uci(Bs.zug(x.A.fen,x.a.san));S.bf=[...(S.bf||[]).filter(f=>f!=x.e.fen),x.e.fen].slice(-400);save();
-  await bsGefuehrt(null,Math.min(2,bsStufe().stufe),{A:x.A,F:x.F,titel:`Aus deiner Partie vom ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}.`,merke:bfMerke});alive();
+  const neu=!(S.bf||[]).includes(x.e.fen),d=new Date(x.e.at),u=Bs.uci(Bs.zug(x.A.fen,x.a.san));S.bf=[...(S.bf||[]).filter(f=>f!=x.e.fen),x.e.fen].slice(-400);save();
+  await bsGefuehrt(null,Math.min(2,bsStufe().stufe),{A:x.A,F:x.F,titel:`Aus deiner Partie vom ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}.`,merke:(r,sek)=>bfMerke(r,sek,neu)});alive();
   if(u){$('#talk').replaceChildren();say(`In der Partie hast du ${de(x.a.san)} gespielt.`,'',null);await bsKontrolle(x.A,u);alive()}
   if(await choose([['Fertig','x'],['Nächster Fehler','n',1]])=='x'){alive();return tab('tactics')}alive()}});
 // BE.4 Nachbesprechung eigener Londoner Partien (Bg.nachbesprechung, Ln.nachSchritte): neueste zuerst, nur Partien durch die
@@ -482,8 +482,8 @@ const nbStart=()=>start('Nachbesprechung',async()=>{await lernen();alive();const
  for(let i=0;;i=(i+1)%L.length){const{g,l}=L[i],d=new Date(g.at);$('#talk').replaceChildren();say(`Deine Partie vom ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}.`,'stat',null);
   for(let j=0;j<l.length;j++){const s=l[j];if(j){await choose([['Weiter',1,1]]);alive()}B.set(s.fen,{side:'w',last:s.last});if(s.pfeil)B.arrows([[s.pfeil.from,s.pfeil.to]]);for(const x of s.saetze)say(x.t,'',BE.includes(x.t)?x.t:null)}
   if(await choose([['Fertig','x'],...(L.length>1?[['Nächste Partie','n',1]]:[])])=='x'){alive();return tab('tactics')}alive()}});
-// wie bsMerke, aber ohne S.bs; erste Begegnung (e) nur beim ersten Mal mit diesem Fehler (id bs:bf:…)
-function bfMerke(r,sek){if(!r||!LZ)return;Ln.blickLog(LZ,bsG(),r,sek);save()}
+// wie bsMerke, aber ohne S.bs; erste Begegnung (e) nur beim ersten Mal mit diesem Fehler (S.bf, ids bs:bf:…)
+function bfMerke(r,sek,neu){if(!r||!LZ)return;Ln.blickLog(LZ,bsG(),r,sek,{neu});save()}
 // Prüfung: nach dem Ziehen und nach jeder Antwort speichern (offen in sc-kompetenz), gewertet erst am Ende; eine offene Prüfung geht beim
 // nächsten Öffnen weiter. Zurück fragt in der Seite nach.
 const verlassen=(n,von)=>document.querySelector('dialog.sh')||sheet('Prüfung unterbrechen?',()=>`<p class="soft" style="margin:0 16px">${n} von ${von} beantwortet. Deine Antworten bleiben gespeichert, beim nächsten Öffnen geht es mit der nächsten Stellung weiter.</p><div class="list" style="margin-top:12px"><button class="les" data-v="s"><span class="tx"><b>Später fortsetzen</b></span></button><button class="les" data-v="w"><span class="tx"><b>Weiter prüfen</b></span></button></div>`,

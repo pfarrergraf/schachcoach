@@ -277,8 +277,9 @@ export function blickMerke(liste,e){if(!e||liste.some(x=>x.id==e.id&&x.s==e.s))r
 // Ergebnis ins Antwortprotokoll (BE.6): je Kompetenz eine Antwort aus kompetenzAntworten() mit kp, die Sekunden geteilt.
 // Erste Begegnung (e) je Antwort-id, nicht je Aufgabe: Form F liefert nur eine Kompetenz, Form G danach beide; sonst
 // zählte die zweite nie im Übungskanal. gesehen: ids mit e, dauerhaft (das Protokoll ist gekürzt), höchstens BLICK.GESEHEN.
-export function blickLog(stand,gesehen,e,sek,{jetzt=Date.now()}={}){const l=Bs.kompetenzAntworten(e,jetzt);
- for(const x of l){const neu=!gesehen.includes(x.id);if(neu)gesehen.push(x.id);log(stand,{t:x.t,k:'a',y:'blick',id:x.id,o:x.o,s:Math.round(sek/l.length*10)/10,kp:x.kp,...(neu?{e:1}:{})})}
+// neu=false: die Aufgabe lief schon (eigener Fehler in S.bf), dann keine erste Begegnung, die ids kommen nach gesehen.
+export function blickLog(stand,gesehen,e,sek,{jetzt=Date.now(),neu:auch=true}={}){const l=Bs.kompetenzAntworten(e,jetzt);
+ for(const x of l){const neu=auch&&!gesehen.includes(x.id);if(!auch&&!gesehen.includes(x.id))gesehen.push(x.id);if(neu)gesehen.push(x.id);log(stand,{t:x.t,k:'a',y:'blick',id:x.id,o:x.o,s:Math.round(sek/l.length*10)/10,kp:x.kp,...(neu?{e:1}:{})})}
  if(gesehen.length>BLICK.GESEHEN)gesehen.splice(0,gesehen.length-BLICK.GESEHEN);return l}
 // Erstbefüllung von gesehen aus dem alten Stand: erste Antworten im Protokoll und alle Kompetenzen der Aufgaben, die schon
 // einen Versuch haben (liste wie blickMerke), damit eine Wiederholung nach dem Kürzen nicht als erste Begegnung gilt.

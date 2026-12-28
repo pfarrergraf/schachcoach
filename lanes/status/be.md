@@ -43,13 +43,15 @@
   Nur Partien durch die Region des Begleiters (`r.region`, Londoner gegen …c5), und nur Abzweige aus Knoten der Region
   (`imRegion`): `abzweig` aus `begleiter.js` wäre sonst fast immer schon 1…Sf6 (12 %, meist 1…d5). Die eigene Abweichung
   zählt auch vor der Region. Partien ganz nach Repertoire kommen nicht vor. Im Browser nicht geprüft.
-- Speicher: `S.bs` (nur erste Versuche je Aufgabe und Stufe, höchstens 270 Einträge), `S.bz` (gesehene Folgen). Alter
+- Speicher: `S.bs` (nur erste Versuche je Aufgabe und Stufe, höchstens 270 Einträge), `S.bz` (gesehene Folgen), `S.bse`
+  (Antwort-ids mit erster Begegnung, höchstens 2000). Alter
   Stand und alter Export laden unverändert (Import prüft nur Typen vorhandener Schlüssel; Test in `tests/be.test.mjs`).
 - **BE.6 erledigt**: Antworten der Blickschule (Form G, Form F, eigene Fehler) gehen über `Ln.blickLog` mit `kp` und
   `y:'blick'` ins Protokoll und zählen im Übungskanal von `drohung` und `sicherheit` (Test in `tests/be.test.mjs`).
   Behobener Fehler: Die erste Begegnung (`e`) galt je Aufgabe statt je Antwort-id. Lief eine Aufgabe zuerst in Form F (nur
   eine Kompetenz), zählte die andere später in Form G nie. Jetzt je id, gemerkt in `S.bse` (höchstens 2000), beim ersten
   Mal befüllt aus den ersten Antworten im Protokoll und beiden Kompetenzen jeder Aufgabe in `S.bs` (`Ln.blickGesehen`).
+  Eigene Fehler, die schon in `S.bf` stehen, bekommen weiter kein `e` (`blickLog(…,{neu:false})`).
   Nicht meins und unverändert: `judge`/`urteil` (TE) schreiben ebenfalls `y:'blick'`, aber ohne `id` und `kp`; sie zählen
   weder im Übungskanal noch in den Minuten.
 - `sw.js`: `sc-44`, dazu `blickschule.js`, `blickschule.json`, `blickschule-wert.json` (alle auf `main`).
