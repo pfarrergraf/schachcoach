@@ -389,8 +389,8 @@ test('BE.9: Zeit um, Engine aus, Zug nicht schlecht',async()=>{
 test('BE.9: Taktik, Zugkarte, eigene Fehler, Sicher oder Falle und Kontrast rufen die Folge auf; widerlegung.js ist offline',()=>{
  const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)));
  assert.match(a,/import \* as Wl from '\.\/widerlegung\.js'/);assert.match(datei('sw.js'),/'widerlegung\.js'/);
- assert.match(fn('async function puzzle(','\nasync function tactics('),/await beurteilt\(a,\{fen:f,last:m\},\{anders:ANDERS,vorab:\[`\$\{de\(a\.san\)\}\. Das ist es nicht\.`\]\}\)/);
- assert.match(fn('async function mistake(','\nconst faelligeFehler'),/u=await beurteilt\(m,\{fen:x\.fen\}\)/);
+ assert.match(fn('async function puzzle(','\nasync function tactics('),/await beurteilt\(a,\{fen:f,last:m\},\{anders:ANDERS,vorab:\[`\$\{de\(a\.san\)\}\. Das ist es nicht\.`\],c:wc\}\)/);
+ assert.match(fn('async function mistake(','\nconst faelligeFehler'),/u=await beurteilt\(m,\{fen:x\.fen\},\{c:wc\}\)/);
  assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/wl\?widerlegt\(m,\{fen:k\.fen,last\}/);
  assert.match(fn('async function sicherKarte(','\nconst sicherFrei'),/Das war eine Falle\. Der Zug verliert etwas\.','trap'\);await widerlegt\(plan,\{fen:k\.fen\},\{knopf:'Weiter'\}\)/);
  assert.match(fn('async function kontrast(','\nasync function weg('),/if\(p\.urteil=='fehler'\)await widerlegt\(new Chess\(p\.fen\)\.move\(p\.zug\),\{fen:p\.fen\},\{knopf:'Weiter'\}\)/);
@@ -454,7 +454,7 @@ test('BE.10: Taktik, Zugkarte, eigene Fehler und Blickschule begründen den rich
  assert.match(mi,/say\(`\$\{de\(m\.san\)\}\. Genau\.`,'good'\);const rz=await richtigZeig\(x\.fen,m,\{frueher:x\.san,/);assert.doesNotMatch(mi,/gain\(/,'kein Satz über den Zug der Engine');
  assert.match(mi,/if\(loss<=50\)\{ask\(''\);sek=\(performance\.now\(\)-t0\)\/1e3;say\(/,'Zeit beim richtigen Zug, ohne Rechnung und „Mehr“ (zählt für die Note)');assert.match(mi,/return\{ok:!wrong,tipp:h>0,fehl:wrong,sek,/);
  const pu=fn('async function puzzle(','\nasync function tactics(');
- assert.match(pu,/\{k1\?\?=\{f,a,m\};c\.move\(a\.san\)/);assert.match(pu,/if\(k1\)\{B\.set\(k1\.f,\{last:k1\.m\}\);B\.arrows\(\[\[k1\.a\.from,k1\.a\.to\]\]\);await richtigZeig\(k1\.f,k1\.a,/);
+ assert.match(pu,/\{k1\?\?=\{f,a,m\};von\.push\(f\);c\.move\(a\.san\)/);assert.match(pu,/if\(k1\)\{B\.set\(k1\.f,\{last:k1\.m\}\);B\.arrows\(\[\[k1\.a\.from,k1\.a\.to\]\]\);const ent=entNeu\(von\);await richtigZeig\(k1\.f,k1\.a,/);
  assert.ok(pu.indexOf('richtigZeig(')>pu.indexOf('Sauber gelöst!'),'erst nach der Lösung');
  assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/ok\?\?=true;zug=m\.san;/);assert.match(a,/res=await zugKarte\(k\);alive\(\);const m=res\.zug&&Wl\.zug\(k\.fen,res\.zug\);if\(m\)await richtigZeig\(k\.fen,m,/);
  assert.match(fn('async function bsGefuehrt(','\n// Schritt 4 und Form F'),/await bsKontrolle\(A,ant\[4\]\.zug\);if\(!w\.fehler\)\{const x=bsZug\(A\.fen,ant\[4\]\.zug\);await richtigZeig\(A\.fen,x,/);
@@ -549,7 +549,7 @@ test('BE.11: Fehlerkarte, Taktik und Zugkarte rufen das Urteil; „Das reicht ni
  const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)));
  assert.doesNotMatch(a,/Das reicht nicht/);const mi=fn('async function mistake(','\nconst faelligeFehler');
  assert.match(mi,/if\(u=='genau'\|\|u=='geht'\)\{ask\(''\);sek=\(t1-t0\)\/1e3;geht=u=='geht';dann\(\);break\}wrong\+\+/);
- assert.match(mi,/if\(!pz\)\{await partieZeig\(x\.fen,x\.san,pv\);alive\(\)\}/);assert.match(mi,/pv=rz\?\.verlockend\?\.find\(v=>v\.frueher\)\?\?null;if\(pv&&rz\.mehr\)pz=true;break\}/,'unter „Mehr“ schon gezeigt: nicht noch einmal');
+ assert.match(mi,/if\(!pz\)\{await partieZeig\(x\.fen,x\.san,pv,ent\);alive\(\)\}/);assert.match(mi,/pv=rz\?\.verlockend\?\.find\(v=>v\.frueher\)\?\?null;if\(pv&&rz\.mehr\)pz=true;break\}/,'unter „Mehr“ schon gezeigt: nicht noch einmal');
  assert.match(a,/if\(m\)await richtigZeig\(k\.fen,m,\{back:\{fen:m\.after,last:m\},urteil:false,/,'Zugkarte: kein Urteil über den Lektionszug');assert.match(mi,/\.\.\.\(geht&&!wrong\?\{note:2\}:\{\}\)/,'„geht“ zählt als gelöst mit Note 2');
  assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/wl\?widerlegt\(m,\{fen:k\.fen,last\},\{urteil:true,vorab:wl\}\)/);
  assert.match(a,/async function widerlegt\(m,back,\{stark=null,knopf=null,urteil=false,vorab=null,faust=null\}=\{\}\)\{if\(urteil\)return beurteilt\(m,back,\{knopf,anders:ANDERS,vorab\}\)/)});
@@ -790,3 +790,81 @@ test('BE.17: Einbau: Fehlerkarte, Taktik, Zugkarte und Partiezug rufen die Faust
  assert.doesNotMatch(a,/start\([^)]*ending\(uebung/,'Weiterüben verlässt die Karte nicht');
  for(const r of Fr.KATALOG)if(r.verweis)assert.ok(r.verweis.art=='endspiel'?ENDSPIELE.some(e=>e.id==r.verweis.id):LESSONS.some(l=>l.id==r.verweis.id),r.id);
  for(const id of ['quadrat','schluesselfelder','opposition','randbauer','halten','philidor'])assert.ok(ENDSPIELE.some(e=>e.id==id),id)});
+
+// BE.20 (PLAN.md 16.2): Denkimpuls als erste Stufe des Tipps, Folgeentscheidungen in der Folge, Merksatz am Ende. Planstellung und
+// Werte wie BE.19 (tests/widerlegung-rang.mjs, Tiefe 18); input zieht auf der Stellung, die das Brett zuletzt zeigt.
+const u20=({antworten=[],zuege=[]}={})=>{const app=datei('app.js'),code=app.slice(app.indexOf('// BE.9: Widerlegung als Folge'),app.indexOf('// ---------- Taktik'));
+ const log=[],knoepfe=[],brett=[],gerechnet=[],fragen=[],q=[...antworten],z=[...zuege];
+ const B={set(f){brett.push(f)},flag(){},arrows(){}};
+ const analyse=async(fen,{multi})=>{gerechnet.push(fen+' '+multi);return (RANG.werte[Wl.epd(fen)]||[]).slice(0,multi).map(([cp,,...pv])=>({cp,pv}))};
+ const F=new Function('KARTE','Wl','Fr','Chess','B','RED','analyse','choose','alive','say','ask','input','de','still','tick','wrongShow','sonst','ank','Date',code+'\nreturn {richtigZeig,tippMitImpuls,merkSag,impulsSatz}')(
+  KARTE,Wl,Fr,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.length?q.shift():(l.find(x=>x[2])||l[0])[1]},()=>{},
+  (t,c,v)=>{log.push([t,c,v,gerechnet.length]);return{remove(){},isConnected:false}},(t,c,v)=>{if(t)fragen.push([t,v,brett.at(-1)])},async()=>({m:Wl.zug(brett.at(-1),z.shift())}),
+  de,async()=>{},()=>{},async()=>{},x=>e=>x,null,Date);
+ return {F,log,txt:()=>log.map(x=>x[0]),knoepfe,brett,gerechnet,fragen}};
+const ent20=(gesehen=[])=>{const l=[];return{n:0,pointe:false,gesehen:new Set(gesehen),log:(E,r,sek)=>l.push([E.erwartet.san,r.t,sek>=0]),l}};
+const IMPULS='Dein Turm auf d8 ist angegriffen. Musst du ihn wegziehen, oder hast du eine eigene Drohung?';
+
+test('BE.20: Tipp zeigt erst den Denkimpuls (angegriffener Turm, nicht Sxe3), dann die alten Stufen; Urteil und Begründung rechnen ihn nicht neu',async()=>{
+ const r=u20(),c=new Map(),st=[],t=r.F.tippMitImpuls(RANG.fen,c,k=>st.push(k));
+ await t();assert.deepEqual(r.txt().filter(x=>!x.startsWith('Ich rechne')),[IMPULS]);assert.deepEqual(st,[],'erste Stufe: nur der Impuls');
+ const L=r.log.find(x=>x[0]==IMPULS);assert.equal(L[2],null,'Satz mit Feld bleibt stumm');assert.doesNotMatch(IMPULS,/Sxe3|Nxe3|\be3\b/);
+ assert.equal(r.gerechnet.length,2,'zwei Rechnungen: alle Züge und Nullzug');
+ await t();await t();assert.deepEqual(st,[0,1],'dann die alten Stufen ab 0');assert.equal(r.gerechnet.length,2);
+ // derselbe Speicher: die Begründung nach dem richtigen Zug braucht für den ersten Absatz keine neue Rechnung, der Merksatz am Ende auch nicht
+ const m=Wl.zug(RANG.fen,'Nxe3');await r.F.richtigZeig(RANG.fen,m,{back:{fen:m.after,last:m},c});assert.equal(r.gerechnet.length,2,r.gerechnet.join(' | '));
+ const M=await r.F.merkSag(RANG.fen,c,{pointe:true});assert.equal(r.gerechnet.length,2);
+ assert.equal(M.satz,'Wird eine Figur angegriffen, prüfe zuerst den Gegenangriff. Rechne bis zum Ende des Schlagabtauschs.');assert.deepEqual(r.log.at(-1).slice(0,2),[M.satz,'good']);
+ assert.equal((await r.F.merkSag(RANG.fen,c)).satz,Wl.FEST.merkGegen,'ohne Pointe ohne den zweiten Satz');assert.equal(r.gerechnet.length,2)});
+
+test('BE.20: Ohne Denkimpuls (Engine aus) beginnt der Tipp mit der alten ersten Stufe; zieht der Lernende während der Rechnung, schweigt er',async()=>{
+ const fen='8/8/8/4k3/8/8/3PK3/8 w - - 0 1',r=u20(),st=[],t=r.F.tippMitImpuls(fen,new Map(),k=>st.push(k));await t();assert.deepEqual(st,[0]);await t();assert.deepEqual(st,[0,1]);
+ assert.ok(!r.txt().some(x=>/angegriffen|droht/.test(x)));
+ const s=u20(),st2=[];let steht=false;const t2=s.F.tippMitImpuls(RANG.fen,new Map(),k=>st2.push(k),()=>steht);await t2();
+ assert.ok(!s.txt().includes(IMPULS),'Stellung steht nicht mehr: kein Impuls');assert.deepEqual(st2,[]);steht=true;await t2();assert.deepEqual(st2,[0]);
+ assert.equal(s.F.impulsSatz(RANG.fen,null),null)});
+
+test('BE.20: Nach Sxe3 spielt das Brett Sxd8 und wartet auf den Zug; Txd8 ist genau, Td1+ verlockend; höchstens zwei Entscheidungen, beide im Protokoll',async()=>{
+ const m=Wl.zug(RANG.fen,'Nxe3'),back={fen:m.after,last:m},ent=ent20(),r=u20({antworten:['m'],zuege:['Rxd8','Rd1+']});
+ const R=await r.F.richtigZeig(RANG.fen,m,{back,ent}),S=R.folge.schritte,t=r.txt();
+ assert.deepEqual(S.slice(0,5).map(s=>s.san),['Nxe3','Nxd8','Rxd8','Rc1','f5']);
+ assert.deepEqual(r.fragen.map(f=>f.slice(0,2)),[['Nach Sxd8 bist du wieder am Zug.',null],['Nach Tc1 bist du wieder am Zug.',null]]);
+ assert.equal(r.fragen[0][2],S[2].fen,'das Brett steht nach Sxd8, vor dem Zug des Lernenden');assert.equal(r.fragen[1][2],S[4].fen);
+ assert.ok(t.indexOf(de(S[1].satz))<t.findIndex(x=>x.startsWith('Txd8 ist genau.')),'erst spielt das Brett Sxd8');
+ const g=r.log.find(x=>x[0].startsWith('Txd8 ist genau.'));assert.ok(g,t.join(' | '));assert.equal(g[0],'Txd8 ist genau. Hier ist Txd8 richtig, nicht Sxf1. Sxf1 liegt nahe, kostet aber 1,7 Bauern.');
+ assert.equal(g[1],'good');assert.equal(g[2],null);
+ const v=r.log.find(x=>x[0].includes('Hier ist f5 richtig, nicht Td1+'));assert.ok(v,t.join(' | '));assert.equal(v[1],'trap');assert.ok(!v[0].startsWith('Hier ist'),'erst das Urteil über den eigenen Zug');
+ assert.ok(t.indexOf(v[0])<t.lastIndexOf(de(S[4].satz)),'danach spielt die Folge den erwarteten Zug');
+ assert.deepEqual(ent.l,[['Rxd8','richtig',true],['f5','verlockend',true]]);assert.equal(ent.n,2);assert.equal(ent.pointe,true);
+ assert.ok(r.knoepfe.some(k=>k.join()=='Widerlegung zeigen,Weiter'),'verlockend: Widerlegung auf Wunsch');
+ assert.ok(!t.includes('Hier ist Txd8 richtig, nicht Sxf1. Sxf1 liegt nahe, kostet aber 1,7 Bauern.'),'keine Erklärung vorab an der gefragten Stelle');
+ assert.equal(r.brett.at(-1),back.fen,'am Ende wieder die Stellung der Karte');
+ // „Nochmal zeigen“ fragt nicht noch einmal
+ const r2=u20({antworten:['m','z'],zuege:['Rxd8','f5']}),e2=ent20();await r2.F.richtigZeig(RANG.fen,m,{back,ent:e2});assert.equal(e2.n,2);assert.equal(r2.fragen.length,2);
+ assert.deepEqual(e2.l.map(x=>x[1]),['richtig','richtig'])});
+
+test('BE.20: An Stellungen, an denen der Lernende schon gezogen hat, und nach zwei Entscheidungen erklärt die Folge wie BE.19; ohne ent fragt sie nie',async()=>{
+ const m=Wl.zug(RANG.fen,'Nxe3'),back={fen:m.after,last:m};let r=u20({antworten:['m']});const R=await r.F.richtigZeig(RANG.fen,m,{back}),S=R.folge.schritte;
+ assert.deepEqual(r.fragen,[]);assert.ok(r.txt().includes('Hier ist Txd8 richtig, nicht Sxf1. Sxf1 liegt nahe, kostet aber 1,7 Bauern.'));
+ const e=ent20([S[2].fen]);r=u20({antworten:['m'],zuege:['Rd1']});await r.F.richtigZeig(RANG.fen,m,{back,ent:e});const t=r.txt();
+ assert.ok(t.includes('Hier ist Txd8 richtig, nicht Sxf1. Sxf1 liegt nahe, kostet aber 1,7 Bauern.'),'schon gezogen: erklärt');
+ assert.deepEqual(r.fragen.map(f=>f[0]),['Nach Tc1 bist du wieder am Zug.']);assert.deepEqual(e.l.map(x=>x[1]),[Wl.entscheide((await Wl.entscheidungen(S.length?R.folge:null,wieRang)).e[1],'Rd1').t]);
+ const voll={...ent20(),n:Wl.K.ENTSCHEIDUNG_MAX};r=u20({antworten:['m']});await r.F.richtigZeig(RANG.fen,m,{back,ent:voll});assert.deepEqual(r.fragen,[]);assert.ok(r.txt().some(x=>x.startsWith('Hier ist f5 richtig')))});
+
+test('BE.20: Einbau: Taktik und Fehlerkarte mit Speicher, Tipp, Folgeentscheidung und Merksatz; Blickschule geführt vor Frage 4; Protokoll',()=>{
+ const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)));
+ const pu=fn('async function puzzle(','\nasync function tactics('),mi=fn('async function mistake(','\nconst faelligeFehler'),bs=fn('async function bsGefuehrt(','\n// Schritt 4 und Form F');
+ assert.match(pu,/if\(i==1\)return\(tp1\?\?=tippMitImpuls\(f,wc,st,\(\)=>c\.fen\(\)==f\)\)\(\);st\(h\+\+\)/,'Taktik: Impuls nur beim ersten Zug');
+ assert.match(pu,/richtigZeig\(k1\.f,k1\.a,\{back:\{fen:k1\.f,last:k1\.m\},c:wc,ent\}\);alive\(\);await merkSag\(k1\.f,wc,\{pointe:ent\.pointe,regel:MERK_REGEL\}\)/);
+ assert.match(mi,/const tipp=tippMitImpuls\(x\.fen,wc,k=>\{if\(d\?\.tipp&&!k\)say\(d\.tipp\);/);assert.match(mi,/\['Tipp',\(\)=>\{h\+\+;tipp\(\)\}\]/);
+ assert.match(mi,/richtigZeig\(x\.fen,m,\{frueher:x\.san,back:\{fen:m\.after,last:m\},dann,urteil:false,c:wc,ent\}\)/);
+ assert.match(mi,/if\(!d\?\.merksatz\)\{await merkSag\(x\.fen,wc,\{pointe:ent\.pointe,regel:MERK_REGEL\}\);alive\(\)\}/,'höchstens ein Merksatz');
+ assert.match(bs,/imp=impuls\(A\.fen,new Map\(\)\);/);assert.doesNotMatch(fn('async function bsFrei(','\n// Ergebnis speichern'),/impuls/,'Form F ohne Hilfe');assert.ok(bs.indexOf('impulsSatz(A.fen')>bs.indexOf('if(n==4)')&&bs.indexOf('impulsSatz(A.fen')<bs.indexOf("say('Zieh deinen Zug.')"),'vor dem eigenen Zug, nach Frage 1 bis 3');
+ assert.doesNotMatch(fn('async function ideeZeig(','\n// BE.20 (PLAN.md 16.2)'),/ent/,'die eigene Idee fragt nicht und zählt nicht');
+ assert.doesNotMatch(fn('async function zugKarte(','\n// Sicher oder Falle?'),/tippMitImpuls|merkSag/,'Zugkarte: Ziel ist der Lektionszug, nicht der beste der Engine');
+ // Protokoll: entNeu aus app.js, jede Antwort mit eigener Art, die Note der Karte bleibt
+ const src=a.slice(a.indexOf('const entNeu='),a.indexOf('}});',a.indexOf('const entNeu='))+4),LZ=Ln.neuerStand();let n=0;
+ const entNeu=new Function('LZ','Ln','Wl','save',src+'\nreturn entNeu')(LZ,Ln,Wl,()=>n++),e=entNeu(['x']);assert.ok(e.gesehen.has('x'));assert.equal(e.n,0);
+ const E={fen:RANG.fen,erwartet:{san:'Nxe3',uci:'d5e3'}};e.log(E,{t:'richtig'},4.24);e.log(E,{t:'verlockend'},2);e.log(E,{t:'gleich'},1);
+ assert.deepEqual(LZ.log.map(x=>[x.k,x.y,x.id,x.o,x.s]),[['a','folge','fe:'+Wl.epd(RANG.fen)+':d5e3',1,4.2],['a','folge','fe:'+Wl.epd(RANG.fen)+':d5e3',0,2],['a','folge','fe:'+Wl.epd(RANG.fen)+':d5e3',1,1]]);
+ assert.equal(n,3);assert.deepEqual(Ln.trefferquote(LZ,{typ:'folge'}).n,3);assert.deepEqual(Ln.minutenJeKompetenz(LZ),{},'keine Kompetenz: zählt nicht als Übungszeit einer Karte')});

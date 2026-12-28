@@ -373,9 +373,40 @@ darauf angepasst; `app.js` blieb unverändert.
 - Neu zu vertonen (Nachlauf, `tools/stimme.mjs`): die Sätze zur Kontrolle, `Fr.KATALOG.map(r=>Fr.kontrolle(r.id))`, fünf verschiedene
   („vor dem Tausch / dem Zug / dem Schach / dem Schlagen / der Rochade“). Die drei Sätze enthalten Züge und bleiben stumm.
 
+## BE.20 Denkimpuls, Folgeentscheidung, Wiedererkennung
+
+- **Ein Speicher je Aufgabe** (`wc` in `puzzle` und `mistake`), durchgereicht an Tipp, `beurteilt`, `richtigZeig` (neue Option `c`):
+  `Wl.denkimpuls` rechnet dieselben zwei Stellungen (alle Züge, Nullzug) wie `urteilKurz`/`begruendungKurz`. Nach einem Tipp kostet der
+  erste Absatz keine Rechnung, der Merksatz am Ende nie (Test zählt die Aufrufe).
+- **Denkimpuls als erste Stufe des Tipps** (`tippMitImpuls`), auf Knopfdruck gerechnet: Taktik nur beim ersten Zug (danach Motiv, Figur,
+  Pfeil wie bisher), Fehlerkarte (danach Tipp der Profilkarte, Figur, Pfeil). Kein Impuls (Engine aus, `Wl.verraet` findet einen guten Zug
+  im Satz): der Tipp beginnt mit der alten ersten Stufe. Zieht der Lernende während der Rechnung, schweigt er. **Zugkarte bewusst ohne**:
+  ihr Ziel ist der Lektionszug, nicht der beste Zug der Engine; der Impuls könnte in die falsche Richtung zeigen.
+- **Blickschule von selbst**: PLAN 16.2 „in der Blickschule Stufe 1 von selbst“ gelesen als erste Stufe *des Tipps*, also in der geführten
+  Form auf beiden Stufen (1 und 2), nie in Form F (frei mit Uhr). Soll es nur Stufe 1 der Blickschule sein: in `bsGefuehrt`
+  `imp=s==1?impuls(…):null` (1 Zeile). Ab Start der Aufgabe im Hintergrund gerechnet, gesagt vor Frage 4 („Zieh deinen Zug“), nicht früher,
+  weil `impulsAngriff` die angegriffene Figur nennt (Antwort auf Frage 1). `blickschule-wert.json` hat keine Zeilen und keinen Nullzug,
+  darum Engine mit Zeitgrenze (`IMPULS_BIS` 8 s); ohne Ergebnis nichts.
+- **Folgeentscheidung** in `folgeZeig` (Option `ent`, `entNeu`): an einer Pointe holt `pointeBei` mit derselben Rechnung `Wl.entscheidungen`
+  statt `Wl.pointen`; `entscheidZeig` lässt das Brett nach dem Gegnerzug stehen, fragt („Nach Sxd8 bist du wieder am Zug.“), urteilt mit
+  `Wl.entscheide` (ohne Rechnung), bei verlockend/Fehler die Widerlegung auf Wunsch (Zug um Zug, „Zurück zur Folge“), dann spielt die
+  Folge den erwarteten Zug. Höchstens `ENTSCHEIDUNG_MAX` (2) je Aufgabe, nie an Stellungen, an denen der Lernende schon gezogen hat
+  (Taktik: die Züge der Aufgabe; „Nochmal zeigen“ fragt nicht noch einmal); danach und ohne `ent` (eigene Idee, Zugkarte, Kontrast)
+  erklärt die Folge wie BE.19. Wo: Folge auf „Mehr“ nach dem richtigen Zug (Taktik, Fehlerkarte); `partieZeig` reicht `ent` nur im
+  seltenen Zweig mit vorab gerechneter Widerlegung durch, der übliche Weg (`widerlegt`) hat keine Pointen.
+  Die Folge steht weiter erst auf „Mehr“ (BE.12: höchstens zwei Rechnungen bis zum ersten Absatz). Planstellung: nach Sxe3 spielt das
+  Brett Sxd8 und wartet; Txd8 „ist genau“ mit dem Grund der Pointe, Td1+ an der zweiten Stelle verlockend.
+- **Protokoll**: jede Folgeentscheidung als eigene Antwort `{k:'a', y:'folge', id:'fe:<epd>:<erwarteter uci>', o, s}` (o = 1 bei
+  genau oder gleich gut), ohne `kp` und `e`: getrennt von Note und Übungskanal der Karte, `trefferquote({typ:'folge'})` zählt sie.
+- **Merksatz** (`merkSag`, `Wl.wiedererkennung`) am Ende von Taktik und Fehlerkarte, höchstens einer: in der Fehlerkarte nicht, wenn die
+  Profilkarte schon ihren `merksatz` gesagt hat. `faustregel` nur, wenn die Anwendung in der Aufgabe ganz gezeigt wurde und die Regel
+  galt (`MERK_REGEL` aus `faustSag`, `pruefung.gilt===true`).
+- Neu zu vertonen (Nachlauf, `tools/stimme.mjs` sammelt `WL` nur nach Liste): `impulsSchach`, `impulsMatt`, `impulsUmwandlung`,
+  `impulsDrohung`, `impulsChanceMatt`, `impulsChance`, `impulsRuhig` und die 13 `merk…`-Sätze aus `Wl.FEST`. `impulsAngriff` und
+  `entFrage` enthalten Feld oder Zug und bleiben stumm, ebenso die Urteile der Entscheidung.
+
 ## Nächster Schritt
 
-BE.17 erledigt (ffa2b16, df3e603). Jetzt BE.20 (WL.8 und `faustregeln.js` liegen auf main): Denkimpuls als erste Tippstufe, Folgeentscheidungen an
-der Pointe, Merksatz zur Wiedererkennung (`Wl.wiedererkennung(I,{faustregel:REGEL[A.regel.id]})`).
+BE.20 erledigt; damit ist der Abschnitt BE in TASKS.md vollständig abgehakt. Offen nur Wiring für den Integrator (Beiblatt).
 Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle, `partieZeig`) rechnet die ganze Folge vorab
 und zeigt bei Ergebnis „nichts“ weiter stille Züge.
