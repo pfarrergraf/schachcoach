@@ -42,7 +42,8 @@ export const K={
  RANG_MAX:4,         // PLAN: „die drei bis vier besten Züge“
  LAGE_LEICHT_CP:50,  // Gesamtlage und Wort je Zug: ab diesem Betrag „leicht besser/schlechter“, darunter „ausgeglichen“
  LAGE_DEUTLICH_CP:150, // ab diesem Betrag „deutlich besser/schlechter“
- LAGE_ENTSCHIEDEN_CP:1000, // ab diesem Betrag (oder Matt) „gewonnen/verloren“
+ LAGE_ENTSCHIEDEN_CP:995, // ab diesem Betrag (oder Matt) „gewonnen/verloren“; so viel rundet nicht mehr auf 9,9 Bauern. Ab hier
+                     // keine Zahl, nur das Wort (WL.10)
  POINTE_CP:100,      // PLAN: Pointe, wo ein verlockender Zug des Lernenden mindestens so viel schlechter ist als der beste
  // Denkimpuls, Folgeentscheidung, Wiedererkennung (PLAN 16.2)
  ENTSCHEIDUNG_MAX:2, // PLAN: „höchstens zwei Folgeentscheidungen je Aufgabe“
@@ -61,6 +62,8 @@ const UCI=/^[a-h][1-8][a-h][1-8][qrbn]?$/;
 export function zug(fen,m){try{return new Chess(fen).move(typeof m=='string'&&UCI.test(m)?{from:m.slice(0,2),to:m.slice(2,4),promotion:m[4]}:m)}catch{return null}}
 export const uci=m=>m.from+m.to+(m.promotion||'');
 const matt=cp=>Math.abs(cp)>=K.MATT_CP;
+// WL.10: ab LAGE_ENTSCHIEDEN_CP ist ein Wert keine Bauernzahl mehr (zahl)
+const entschieden=cp=>Math.abs(cp)>=K.LAGE_ENTSCHIEDEN_CP;
 export const bauern=cp=>(cp/100).toFixed(1).replace('.',',');
 const fuell=(t,v)=>t.replace(/\{(\w+)\}/g,(_,k)=>v[k]??'{'+k+'}');
 const liste=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' und '+a.at(-1);
@@ -235,13 +238,16 @@ export const FEST={
  partie:'In der Partie kam {zug}.',
  // Rangliste, Gesamtlage, Pointe in der Folge (PLAN 16.1)
  rang:'{z} ({zahl}, {wort})',
+ rangWort:'{z} ({wort})',
  rangliste:'Die besten Züge: {z}.',
  rangIch:'Dein Zug {z} steht auf Platz {platz} von {n} ({zahl}, {wort}).',
+ rangIchWort:'Dein Zug {z} steht auf Platz {platz} von {n} ({wort}).',
  mattFuer:'Matt in {n}',
  mattGegen:'Matt gegen dich in {n}',
  gesamt:'Nach dem besten Zug {z} stehst du {wort} ({zahl}).',
  gesamtGleich:'Nach dem besten Zug {z} ist die Stellung ausgeglichen ({zahl}).',
  gesamtEnde:'Nach dem besten Zug {z} ist die Partie für dich {wort} ({zahl}).',
+ gesamtEndeWort:'Nach dem besten Zug {z} ist die Partie für dich {wort}.',
  pointe:'Hier ist {zug} richtig, nicht {nicht}.',
  // Denkimpuls, Folgeentscheidung, Wiedererkennung (PLAN 16.2)
  impulsSchach:'Dein König steht im Schach. Prüfe jede Antwort: wegziehen, dazwischenziehen, schlagen.',
@@ -654,20 +660,21 @@ const Wl0=(f,R,w,ich,wert)=>f==R.fen?{t:w.t,z:[ich]}:wert(f);
 // deutlich schlechter, verloren (Grenzen LAGE_*; Matt zählt als gewonnen bzw. verloren)
 export function wort(cp){const a=Math.abs(cp),s=cp>0?'besser':'schlechter';
  return a>=K.LAGE_ENTSCHIEDEN_CP?(cp>0?'gewonnen':'verloren'):a>=K.LAGE_DEUTLICH_CP?'deutlich '+s:a>=K.LAGE_LEICHT_CP?'leicht '+s:'ausgeglichen'}
-// Zahl zu einem Wert: Bauern mit Vorzeichen („+1,2“, „-3,4“; was auf 0,0 rundet, ohne Vorzeichen), Matt als „Matt in n“ oder „Matt gegen dich in n“ (n Züge)
-export const zahl=cp=>{if(matt(cp))return fuell(cp>0?FEST.mattFuer:FEST.mattGegen,{n:Math.round((1e4-Math.abs(cp))/10)});const t=bauern(cp).replace(/^-(?=0,0$)/,'');return(cp>0&&t!='0,0'?'+':'')+t};
+// Zahl zu einem Wert: Bauern mit Vorzeichen („+1,2“, „-3,4“; was auf 0,0 rundet, ohne Vorzeichen), Matt als „Matt in n“ oder „Matt gegen dich in n“ (n Züge);
+// ab LAGE_ENTSCHIEDEN_CP ohne Matt null (WL.10: dort nur das Wort „gewonnen“ oder „verloren“)
+export const zahl=cp=>{if(matt(cp))return fuell(cp>0?FEST.mattFuer:FEST.mattGegen,{n:Math.round((1e4-Math.abs(cp))/10)});if(entschieden(cp))return null;const t=bauern(cp).replace(/^-(?=0,0$)/,'');return(cp>0&&t!='0,0'?'+':'')+t};
 // Platz eines Werts: 1 + Zahl der Züge mit höherem Wert (gleiche Werte teilen sich den Platz)
 const platz=(w,cp)=>1+w.z.filter(e=>e.cp>cp).length;
 const eintrag=(w,e)=>({platz:platz(w,e.cp),san:e.san,uci:e.uci,cp:e.cp,wort:wort(e.cp),zahl:zahl(e.cp)});
 // Rangliste aus den Werten vor dem Zug (alle Züge, wie in begruendungKurz/urteilKurz: B.w, R.w): die besten RANG_MAX Züge mit
 // Wort und Zahl aus Sicht des Lernenden, auch wenn alle schlecht sind; mit u (gespielter Zug) dazu sein Platz unter allen Zügen.
 // Rechnet nichts. -> {z:[{platz, san, uci, cp, wort, zahl, satz}], ich:{…, n, satz}|null, satz}
-export function rangliste(w,u=null){const z=w.z.slice(0,K.RANG_MAX).map(e=>{const x=eintrag(w,e);return{...x,satz:fuell(FEST.rang,{z:x.san,zahl:x.zahl,wort:x.wort})}});
- const e=u&&w.z.find(x=>x.uci==u),ich=e?{...eintrag(w,e),n:w.z.length}:null;if(ich)ich.satz=fuell(FEST.rangIch,{z:ich.san,platz:ich.platz,n:ich.n,zahl:ich.zahl,wort:ich.wort});
+export function rangliste(w,u=null){const z=w.z.slice(0,K.RANG_MAX).map(e=>{const x=eintrag(w,e);return{...x,satz:fuell(x.zahl==null?FEST.rangWort:FEST.rang,{z:x.san,zahl:x.zahl,wort:x.wort})}});
+ const e=u&&w.z.find(x=>x.uci==u),ich=e?{...eintrag(w,e),n:w.z.length}:null;if(ich)ich.satz=fuell(ich.zahl==null?FEST.rangIchWort:FEST.rangIch,{z:ich.san,platz:ich.platz,n:ich.n,zahl:ich.zahl,wort:ich.wort});
  return{z,ich,satz:fuell(FEST.rangliste,{z:liste(z.map(x=>x.satz))})}}
 // Gesamtlage nach dem besten Zug, aus denselben Werten. Rechnet nichts. -> {t (Wort), san, cp, zahl, satz}
 export function gesamtlage(w){const b=w.z[0],t=wort(b.cp),v={z:b.san,wort:t,zahl:zahl(b.cp)};
- return{t,san:b.san,cp:b.cp,zahl:v.zahl,satz:fuell(t=='ausgeglichen'?FEST.gesamtGleich:/gewonnen|verloren/.test(t)?FEST.gesamtEnde:FEST.gesamt,v)}}
+ return{t,san:b.san,cp:b.cp,zahl:v.zahl,satz:fuell(t=='ausgeglichen'?FEST.gesamtGleich:/gewonnen|verloren/.test(t)?(v.zahl==null?FEST.gesamtEndeWort:FEST.gesamtEnde):FEST.gesamt,v)}}
 // Pointe in einer fertigen Folge F (folge, widerlegung, Wege des Urteils): an jedem Schritt des Lernenden außer dem ersten Zug der
 // Folge (dessen verlockende Züge nennt schon die Begründung) die Stellung mit allen Zügen rechnen; liegt dort ein verlockender
 // Zug (verlockende mit grenze POINTE_CP) mindestens POINTE_CP hinter dem Zug der Folge, hält die Erklärung an: der
