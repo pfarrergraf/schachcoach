@@ -285,7 +285,7 @@ weiterarbeiten, nicht warten. `gegnerplan` und `plaene` je ein Satz, neutral, oh
 **Fertig heißt:** `npm test` und `npm run check` grün; das Gate rechnet nichts neu; Abnahmen LB.1 bis LB.5 aus
 PLAN.md, Abschnitt 13.3.
 
-- [ ] LB.1 `begleiter.js`: Eintrag zur Stellung, Abzweig vom häufigsten Weg, Nachbesprechung einer Zugfolge; Tests mit Zugumstellungen und Lücken
+- [x] LB.1 `begleiter.js`: Eintrag zur Stellung, Abzweig vom häufigsten Weg, Nachbesprechung einer Zugfolge; Tests mit Zugumstellungen und Lücken
 - [ ] LB.2 `tools/begleiter.mjs` und Notizen: `begleiter.json` für den Piloten, jeder Gegnerzug ab 5 % Anteil hat einen Eintrag, mindestens 90 % der Partien der Region gedeckt, unter 150 kB
 - [ ] LB.3 Tests: jede `linie` spielbar, jede Drohung mit Tiefe 18 oder mehr belegt, jeder Baustein stimmt auf dem Brett, keine Person
 - [ ] LB.4 Lücke …Db6: eigener Zug mit Tiefe 20 geprüft, Widersprüche zu den vier Lektionen im Statusbericht
