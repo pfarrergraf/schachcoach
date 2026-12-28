@@ -14,10 +14,16 @@
     "explain.js (Integrator, optional): gain() hat in app.js keinen Aufrufer mehr (nur noch tests/explain.test.mjs); kann bei Gelegenheit samt Test entfallen.",
     "Runner-Prompt (Integrator): profil.js steht dort noch unter Shared Files; .lanes/config.toml und die Antwort be-be28 haben es herausgenommen. BE.29 hat profil.js geändert.",
     "BE.29 (Integrator, Hinweis): neue Texte (Statuszeile, 'Profil wird gelesen …', 'Profil übernommen. …', Knöpfe 'Profil vom PC übernehmen'/'Aktualisieren'/'Entfernen'/'Code übernehmen', Speicher-voll-Hinweis) sind nur Anzeige, keine Vertonung nötig. Bitte im Browser am Handy prüfen: Statuszeile oben in Fortschritt, Übernahme einer echten Profildatei, zweite Wahl derselben Datei.",
-    "app.js save() (Befund, alt): S.mist wird auf 400 gekürzt; die Übernahme meldet aber alle neuen Fehlstellungen des Profils (z. B. 4.000) und eine zweite Übernahme derselben Datei wieder 3.600. Ob Fehlstellungen aus dem Profil über 400 hinaus behalten werden sollen, entscheidet der Integrator; bis dahin unverändert."
+    "app.js save() (Befund, alt, Entscheidung vor BE.28): S.mist wird auf die letzten 400 gekürzt. Ein Profil mit mehr Fehlstellungen verdrängt so ALLE eigenen früheren Einträge des Fehlertrainings; die Übernahme meldet trotzdem alle (z. B. '4.000 neue', behalten 400; zweite Übernahme derselben Datei wieder '3.600 neue'). BE.28 ruft speichern+uebernehmen bei jeder neuen PC-Fassung selbst auf, der Verlust träte dann ohne Zutun auf. Bitte entscheiden: Grenze anheben, Profil-Fehlstellungen getrennt halten oder nur bis zur Grenze übernehmen."
   ],
-  "questions": [],
-  "next": "BE.29 erledigt (f65203a, ready). Nächster Punkt laut Integrator: BE.28 (Profil vom PC verschlüsselt über #profil=<22 Zeichen>): tools/profil-bin.mjs nach dem Muster tools/plan.mjs (gzip, AES-GCM, IV vorangestellt) schreibt profil.bin und profil.ver; App holt profil.ver höchstens stündlich ohne Cache, bei neuer Fassung profil.bin entschlüsseln und über Pr.speichern + Pr.uebernehmen übernehmen (wie binden() in profil.js), Meldung 'Neue Auswertung vom PC übernommen (Stand …)' oben in #pm bzw. Statuszeile (Pr.kopf). Schlüssel in localStorage sc-profil-key. Nicht in sw.js. Zuerst plan.js und tools/plan.mjs lesen. Danach BE.27 (messung verdichten, gepackt < 250 kB; tools/meine.py, meine.js).",
+  "questions": [
+    {
+      "id": "be-q1",
+      "text": "Fehlertraining S.mist ist auf 400 begrenzt; ein PC-Profil mit mehr Fehlstellungen verdrängt bei der Übernahme alle eigenen früheren Einträge. Vor BE.28 (automatische Übernahme) entscheiden: Grenze anheben, Profil-Fehlstellungen getrennt halten oder nur bis zur Grenze übernehmen?",
+      "since": "2026-12-28"
+    }
+  ],
+  "next": "BE.29 erledigt (ready, im Browser auch nach Neustart aus IndexedDB geprüft). VOR BE.28: Antwort auf be-q1 (400er-Grenze von S.mist) in handoff/answers/be.md prüfen; fehlt sie, BE.28 so bauen, dass die automatische Übernahme keine eigenen Einträge des Fehlertrainings verdrängt (z. B. nur so viele Profil-Fehlstellungen aufnehmen, wie unter der Grenze Platz ist), und das im Statusbericht nennen. BE.28: tools/profil-bin.mjs nach dem Muster tools/plan.mjs (gzip, AES-GCM, IV vorangestellt) schreibt profil.bin und profil.ver; App holt profil.ver höchstens stündlich ohne Cache, bei neuer Fassung profil.bin entschlüsseln und über Pr.speichern + Pr.uebernehmen übernehmen (wie binden() in profil.js), Meldung 'Neue Auswertung vom PC übernommen (Stand …)' oben (#pm in Pr.kopf). Schlüssel in localStorage sc-profil-key, über #profil=<22 Zeichen>. Nicht in sw.js. Zuerst plan.js und tools/plan.mjs lesen. Danach BE.27 (messung verdichten, gepackt < 250 kB; tools/meine.py, meine.js).",
   "round": {
     "turns": 45,
     "minutes": 40,

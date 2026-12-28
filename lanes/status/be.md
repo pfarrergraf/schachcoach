@@ -523,15 +523,22 @@ darauf angepasst; `app.js` blieb unverändert.
   Entfernen; fehlgeschlagener Umzug behält das alte Profil; voller Speicher; Übernahme von 2 MB mit Leseanzeige, gesperrten
   Knöpfen, Meldung und zweimaliger Wahl derselben Datei; Fehlertexte oben; Quellprüfung app.js.
 - Browser (headless Chrome, 390×844, Port 8972): Umzug aus `localStorage`, Statuszeile oben (104 px), Entfernen bleibt nach
-  Neuladen, dieselbe 2,2-MB-Datei zweimal gewählt, beide Male übernommen, Seite oben, keine Konsolenfehler.
-- Befund (alt, nicht geändert): `save()` kürzt `S.mist` auf 400. Bei einem Profil mit mehr Fehlstellungen meldet die Übernahme
-  „4.000 neue Fehlstellungen“, behalten werden 400; eine zweite Übernahme derselben Datei meldet wieder 3.600 neue.
+  Neuladen, dieselbe 2,2-MB-Datei zweimal gewählt, beide Male übernommen, Seite oben, keine Konsolenfehler. Zweiter Lauf
+  (frisches Profil): Datei gewählt, dann zweimal echt neu geladen; beide Male Statuszeile mit 500 Partien und 4.000
+  Fehlstellungen aus IndexedDB, `sc-profil` in `localStorage` leer.
+- Grenzfall (nicht geändert): Gewinnt beim Start die 4-s-Grenze gegen `laden()` (sehr langsames Gerät), sieht diese eine Sitzung
+  kein Profil; `profilBis(0)` nimmt gedeckte Partien vorübergehend in die Auswertung, der nächste Start macht das rückgängig.
+- **Befund (alt, wichtig vor BE.28):** `save()` kürzt `S.mist` auf die letzten 400. Ein Profil mit mehr Fehlstellungen
+  verdrängt dabei **alle** eigenen früheren Einträge des Fehlertrainings, und die Übernahme meldet „4.000 neue
+  Fehlstellungen“, behalten werden 400 (eine zweite Übernahme derselben Datei meldet wieder 3.600). BE.28 ruft denselben Weg
+  bei jeder neuen PC-Fassung selbst auf; der Integrator muss vorher entscheiden, wie das Fehlertraining begrenzt wird.
 - Keine Vertonung nötig: die neuen Texte sind Anzeige (Statuszeile, Meldungen, Knöpfe).
 - Gate: 659/659, check.mjs in Ordnung.
 
 ## Nächster Schritt
 
-BE.29 erledigt (ready). Offen in der Reihenfolge des Integrators: BE.28 (Profil verschlüsselt über `#profil=…`, `profil.bin`/
+BE.29 erledigt (ready). Vor BE.28 die Entscheidung zur 400er-Grenze von `S.mist` abwarten bzw. in BE.28 nur die Fehlstellungen
+übernehmen, die das Fehlertraining nicht verdrängen (siehe Befund oben). Offen in der Reihenfolge des Integrators: BE.28 (Profil verschlüsselt über `#profil=…`, `profil.bin`/
 `profil.ver`, nach dem Muster von `plan.js`/`tools/plan.mjs`; legt das Profil mit `Pr.speichern` am selben Ort ab und zeigt
 dieselbe Statuszeile), dann BE.27 (`messung` verdichten, gepackt < 250 kB).
 Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (jetzt nur noch `partieZeig` und Zugkarte ohne Urteil,
