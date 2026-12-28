@@ -1,21 +1,20 @@
 {
   "lane": "be",
-  "ready": "bd748b9",
+  "ready": "ffa2b16",
   "done": false,
-  "waits_on": [
-    "FR (Spur fr): docs/faustregeln.md mit den Aufrufen (FR.4) für BE.17"
-  ],
+  "waits_on": [],
   "wiring": [
     "tools/stimme.mjs (Integrator, Nachlauf zu BE.18): die festen Sätze der Karten kommen jetzt über saetze.js alle() (KARTE, am Anfang von FEST). Neu zu vertonen: 'lässt die Chance aus.' (Rest nach dem Zug), 'Der Zug verliert nichts sofort, aber die Stellung bot mehr.', 'Gesucht ist hier aber ein anderer Zug.', 'Stockfish sieht hier einen anderen Zug vorn; die Lektion folgt ihrem Plan.', 'Zieh deine Idee aufs Brett.'. Die Zeile 'Dein Weg:','Der beste Weg:' in stimme.mjs:32 doppelt nun alle() und kann entfallen (1 Zeile).",
     "tools/stimme.mjs (Integrator, optional): Gegnerplan und Pläne aus begleiter.json als feste Sätze aufnehmen.",
     "widerlegung.js (Spur wl, ~3 Zeilen, optional): urteilKurz unterscheidet verpasste Chance und Widerlegung nicht (lage.t nie 'chance'). Vorschlag: Ergebnis der Zeile des gespielten Zugs ab m.after als R.gegner liefern und das Urteil '{zug} lässt die Chance aus.' als FEST.urtChance; app.js (verpasst(), BE.14/BE.18) rechnet das bis dahin selbst.",
-    "Knöpfe aus BE.19 ('Eigene Idee prüfen', 'Widerlegung zeigen', 'Zurück zur Folge'): nur Text, keine Vertonung nötig."
+    "tools/stimme.mjs (Integrator, Nachlauf zu BE.17): die Sätze zur Kontrolle aus faustregeln.js als feste Sätze aufnehmen, z. B. `import * as Fr from '../faustregeln.js'; for(const t of new Set(Fr.KATALOG.map(r=>Fr.kontrolle(r.id))))add('coach',t)` (2 Zeilen, fünf Sätze). Die drei Sätze der Anwendung enthalten Züge und bleiben stumm.",
+    "Knöpfe aus BE.19 und BE.17 ('Eigene Idee prüfen', 'Widerlegung zeigen', 'Zurück zur Folge', 'Weiterüben: <Titel>'): nur Text, keine Vertonung nötig."
   ],
   "questions": [],
-  "next": "BE.20 (TASKS.md Abschnitt BE, PLAN.md Abschnitt 16.2) beginnen: WL.8 (Denkimpuls, Folgeentscheidung, Wiedererkennung in widerlegung.js) und faustregeln.js liegen auf main. Denkimpuls als erste Tippstufe (Blickschule Stufe 1 von selbst), an der Pointe zieht der Lernende selbst weiter (höchstens zwei Folgeentscheidungen je Aufgabe, eigene Antworten im Protokoll), am Ende Merksatz zur Wiedererkennung. BE.17 erst, wenn docs/faustregeln.md (FR.4) auf main liegt.",
+  "next": "BE.20 (TASKS.md Abschnitt BE, PLAN.md Abschnitt 16.2) beginnen: WL.8 (Wl.denkimpuls, Wl.entscheidungen, Wl.wiedererkennung in widerlegung.js) und faustregeln.js liegen auf main. Denkimpuls als erste Tippstufe (Blickschule Stufe 1 von selbst), an der Pointe zieht der Lernende selbst weiter (höchstens zwei Folgeentscheidungen je Aufgabe, eigene Antworten im Protokoll), am Ende Merksatz zur Wiedererkennung (faustregel: Fr.REGEL[A.regel.id] aus der Anwendung von BE.17, siehe faustSag/faustRechne in app.js). Danach ist der Abschnitt BE fertig.",
   "round": {
-    "turns": 45,
-    "minutes": 35,
+    "turns": 60,
+    "minutes": 50,
     "account": "c3"
   }
 }
