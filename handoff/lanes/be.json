@@ -1,6 +1,6 @@
 {
   "lane": "be",
-  "ready": "b78c553",
+  "ready": "08ae613",
   "ready_base": "3abcc73",
   "done": false,
   "waits_on": [
@@ -15,8 +15,8 @@
   "questions": [],
   "next": "BE.9 sobald widerlegung.js auf main liegt (git ls-tree main --name-only | grep widerlegung): Taktik, Zugkarte, eigene Fehler, Sicher oder Falle und Kontrast zeigen nach falschem Zug die Folge Schritt für Schritt mit Satz je Zug (PLAN.md Abschnitt 15; Antwortdatei 13:10). BE.10 erst nach WL.4. Bis dahin nichts offen, das nicht blockiert ist.",
   "round": {
-    "turns": 30,
-    "minutes": 30,
+    "turns": 45,
+    "minutes": 45,
     "account": "c3"
   }
 }

@@ -123,14 +123,16 @@ lesen. Sie gehören in `tools/stimme.mjs` (Wiring im Beiblatt), bis dahin stumm.
 Stimme je Satz: `say(x.t,…,BE.includes(x.t)?x.t:null)` (Partie gegen den Coach, Nachbesprechung). Im Sparring (`baum.js`)
 kommen nur Bausteinsätze mit Figur und Feld vor, dort bleibt es bei `null`.
 
-## BE.8: Erklärung nach einer Zugfrage im Bild (b78c553)
+## BE.8: Erklärung nach einer Zugfrage im Bild (b78c553, 08ae613)
 
 - `say()` in `app.js`: Nach einem Zug des Nutzers (`input` → `B.onmove`) wird die nächste Sprechblase zum Anker. Weitere
   Blasen rollen den Verlauf höchstens so weit, dass der Anker oben steht (`scrollTop = Anker.offsetTop − 10`, der Browser
   begrenzt; passt alles, steht das Ende im Bild). Der Anker bleibt hervorgehoben (`.now`), die folgenden Blasen (Idee,
   Plan, Merksatz, Zahlen) bekommen kein `.now` und bleiben klein.
-- Gelöst wird der Anker durch eine neue Frage (`input`) und durch `pause()`: Wo das Brett weiterläuft (Widerlegung,
-  Lektion), rollt der Verlauf wieder mit. Ohne Zug (Lektionstext, Begrüßung) bleibt alles wie bisher.
+- Gelöst wird der Anker durch eine neue Frage (`input`) und durch `pause()`: Wo das Brett weitererzählt (Lektion,
+  Partie), rollt der Verlauf wieder mit. Ausnahme ist `wrongShow`: Die Widerlegung pausiert zwar, setzt den Anker am
+  Ende aber zurück. Nach einem falschen Zug bleibt der Gegenzug deshalb oben, auch wenn danach „Die Idee der Lektion“
+  und „Gesucht war …“ folgen. Ohne Zug (Lektionstext, Begrüßung) bleibt alles wie bisher.
 - Keine neuen Sätze, keine geänderten Texte und keine Änderung an `kette.js`/`baum.js`: Kofferpacken und Sparring
   bekommen das Verhalten über dasselbe `input`.
 - Wunsch des Integrators (BE.10, 28.12. 13:12): In `mistake()` steht nach „Genau.“ die Folge aus `gain()` nur noch,
@@ -138,13 +140,42 @@ kommen nur Bausteinsätze mit Figur und Feld vor, dort bleibt es bei `null`.
 - Tests `tests/be.test.mjs` (BE.8): `say`/`input`/`pause` aus `app.js` mit einem Ersatz für `#talk`. Geprüft werden das Ende
   ohne Zug, der Anker bei sechs Blasen, das Lösen nach einer Pause und einer neuen Frage sowie der Rückfall auf die alte
   Regel bei entferntem Anker. Mit der alten Rollregel schlägt der Test fehl. Der Schnitt `let pend;function input(` aus
-  `te.test.mjs` bleibt gültig. Cache `sc-46`. Suite 505/0, `check.mjs` in Ordnung.
+  `te.test.mjs` bleibt gültig. Zweiter Test: falscher Zug, `wrongShow` aus `app.js`, danach fünf Blasen. Cache `sc-46`. Suite 506/0, `check.mjs` in Ordnung.
+- Für BE.10 notiert: `chance()` (Chancenkarte, „Stark! …“) beschreibt mit `gain(f,b.pv,…)` ebenfalls die Folge der Engine,
+  auch wenn der angenommene Zug bis zu 60 cp davon abweicht, und zeigt sie mit `show(g.moves)`. Das bleibt bis BE.10 so.
+- In der Partie gegen den Coach und im Sparring gilt der Anker ebenfalls bis zur nächsten Pause oder Frage. Bitte im
+  Browser darauf achten, ob ein Hinweis des Begleiters (Stufe Anstoßen) unter einer langen ersten Blase verschwindet.
 - Für die Browserprüfung (Integrator): Am Handy in der Wiederholung einen Zug richtig und einen falsch spielen. Die
   erste Antwortblase muss oben im Verlauf sichtbar bleiben.
 
+## BE.9: Widerlegung als Folge mit Begründung
+
+- `app.js`: `widerlegt(m,back,{stark,knopf})` rechnet mit `Wl.folge` (widerlegung.js) ab der Stellung nach dem falschen Zug.
+  Stockfish bekommt je Stellung 1000 ms (PLAN: mindestens eine Sekunde statt 250 ms). In Stellungen des Verteidigers gibt es
+  eine Zeile je legalem Zug (`multi`), sonst 4. Alle Stellungen zusammen dürfen höchstens `FOLGE_BIS` = 12 s brauchen.
+  Danach endet die Folge mit den bisherigen Schritten, und der Ergebnissatz sagt „nicht rechtzeitig fertig“.
+  `folgeZeig` zeigt einen Schritt je „Weiter“. Der Pfeil ist rot beim Angreifer und neutral beim Verteidiger. Jeder
+  Schrittsatz wird zum Anker (BE.8). Am Ende stehen das Ergebnis aus dem Material und „Deshalb war … ein Fehler.“; der
+  zweite Satz nur, wenn Material gewonnen ist. Danach „Nochmal zeigen“ und „Noch einmal versuchen“.
+- Eingebaut in Taktik, Zugkarte (nur der Stockfish-Zweig von TE.9; Lektionstexte und `warum.json` bleiben), eigene Fehler,
+  „Sicher oder Falle“ (Fehlurteil) und Kontrast. Kontrast und „Sicher oder Falle“ enden mit „Weiter“, weil es dort keinen
+  zweiten Versuch gibt; das Brett bleibt dann stehen. Taktik behält „nicht schlecht, aber …“ ab −80 cp. Das entscheidet die App nach der ersten
+  Stellung, also nach 1 s, ohne den Rest der Folge zu rechnen. Ohne Engine oder ohne Schritte bleibt `wrongShow` wie bisher.
+- Bitte im Browser prüfen (Integrator): `engine.js analyse` meldet keine Tiefe, `W.tiefe` bleibt in der App `null`. In
+  Stellungen des Verteidigers verteilt sich die eine Sekunde auf alle legalen Züge (MultiPV). Dort ist die Rechnung also
+  flacher als eine Sekunde auf einer Zeile. Hält „kostet mindestens … Bauern mehr“ am Handy, oder braucht es dort mehr Zeit?
+- Pflichtfall mit den eingefrorenen Werten: Tg4, Ke7, h7, Sfe6, h8=D. Ergebnis: „Der Bauer ist zur Dame geworden. Weiß hat
+  jetzt Material im Wert von 8 Bauern mehr als vor der Folge.“ Kein „2 Bauern“ und kein „Darauf kommt“ mehr an diesen
+  fünf Stellen. Stumm bleiben alle Sätze mit Zug; nur „Ich rechne die Stellung durch …“ (schon in `BE`) ist hörbar.
+- `sw.js`: `widerlegung.js` ergänzt, Cache `sc-47`. Tests: vier neue in `tests/be.test.mjs`. Geprüft werden der Pflichtfall
+  im Ablauf der App, „Nochmal zeigen“, der Schlussknopf „Weiter“, Zeit um, Engine aus, `stark` und die fünf Aufrufe.
+  `te.test.mjs` TE.9: Die Zugkarte ruft `widerlegt` auf, der Kostensatz zum Lektionszug bleibt.
+- Für die Browserprüfung (Integrator): Taktikaufgabe am Handy falsch lösen. Gemessen werden soll die Wartezeit bis zum
+  ersten Schritt (bis zu 8 × 1 s). Danach mit „Weiter“ durchtippen; jeder Satz muss oben im Bild stehen.
+- Offen für später: Lektionen (`userMove`), Partie gegen den Coach und Chancenkarte zeigen noch `gain` mit einem Zug.
+  Sie gehören nicht zu BE.9.
+
 ## Nächster Schritt
 
-BE.1 bis BE.8 sind erledigt. BE.9 (Widerlegung als Folge) wartet auf `widerlegung.js` auf `main` (Spur WL), BE.10
-(Begründung des richtigen Zugs) auf WL.4. Zu Beginn jeder Runde prüfen: `git ls-tree main --name-only | grep widerlegung`.
-Liegt die Datei da, mit BE.9 beginnen (PLAN.md Abschnitt 15, Antwortdatei 28.12. 13:10: Kostenangabe aus `gain` bei
-Umwandlung beachten).
+BE.1 bis BE.9 sind erledigt. BE.10 (Begründung des richtigen Zugs) wartet auf WL.4 auf `main`, BE.11 auf WL.5. Zu Beginn
+jeder Runde in `TASKS.md` auf `main` prüfen, ob WL.4 abgehakt ist (`git show main:TASKS.md | grep "WL.4"`).
