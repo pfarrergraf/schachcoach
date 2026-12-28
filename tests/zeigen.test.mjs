@@ -1,0 +1,119 @@
+// ZG.1: zeigen.js zerlegt Erklärungen in Sätze und liefert, was das Brett je Satz zeigt (PLAN.md, Abschnitt 18).
+// Je Regel zwei Beispiele, die greifen, und zwei, die nicht greifen dürfen.
+import test from 'node:test';import assert from 'node:assert/strict';
+import {Chess} from '../chess.js';import {schritte,saetze,istVariante,beziehung} from '../zeigen.js';
+const nach=s=>{const c=new Chess;for(const m of s.split(' ').filter(Boolean))c.move(m);return c.fen()};
+const PF='r2q1rk1/1p3ppp/p1nbpn2/1B1p1b2/P2P4/2P2NB1/1P1N1PPP/R2QK2R w KQ - 0 11';
+const START=nach(''),E4E5=nach('e4 e5'),NF3=nach('e4 e5 Nf3'),ITAL=nach('e4 e5 Nf3 Nc6 Bc4 Bc5'),SPAN=nach('e4 e5 Nf3 Nc6 Bb5'),
+ SPAN6=nach('e4 e5 Nf3 Nc6 Bb5 a6'),FESSEL=nach('e4 e5 Nf3 Nc6 Bb5 d6'),DAME=nach('d4 d5 c4 e6 Nc3 Nf6 Bg5'),
+ SKAND=nach('e4 d5 exd5 Nf6 Nc3'),VOR_A6=nach('e4 e5 Nf3 Nc6 Bb5'),LON=nach('d4 d5 Nf3 Nf6 e3 e6');
+// Kurzform je Satz
+const kurz=(t,f,o)=>schritte(t,f,o).map(s=>({v:s.variante,f:s.felder.map(x=>x.feld),fi:s.figuren.map(x=>x.feld),
+ p:s.pfeile.map(p=>p.von+p.nach),z:s.zuege.map(z=>z.san),l:s.felder.filter(x=>x.letzter).map(x=>x.feld)}));
+const zuege=(t,f,o)=>kurz(t,f,o).flatMap(s=>s.z),pfeile=(t,f,o)=>kurz(t,f,o).flatMap(s=>s.p),figuren=(t,f,o)=>kurz(t,f,o).flatMap(s=>s.fi);
+
+test('Pflichtfall aus PLAN 18 (Kofferpacken)',()=>{
+ const T='Der Springer c6 hält e5 und d4. Nimmt der Läufer ihn, wird e5 ein guter Platz für deinen Springer. Nach 10...a6 tauschst du erst auf d6 (11.Lxd6 Dxd6) und ziehst den Läufer nach e2 zurück.';
+ const S=schritte(T,PF,{seite:'w'});assert.equal(S.length,3);
+ assert.deepEqual(S[0].figuren.map(x=>x.feld),['c6']);assert.deepEqual(S[0].pfeile.map(p=>[p.von,p.nach]),[['c6','e5'],['c6','d4']]);assert.deepEqual(S[0].zuege,[]);
+ assert.equal(S[1].variante,true);assert.deepEqual(S[1].zuege.map(z=>[z.san,z.variante]),[['Bxc6',true]]);assert.ok(S[1].felder.some(x=>x.feld=='e5'));
+ assert.deepEqual(S[2].zuege.map(z=>z.san),['Bxd6','Qxd6','Be2']);assert.equal(S[2].variante,false);
+ // Satz 3 baut auf der echten Stellung auf, nicht auf der Variante aus Satz 2; 10...a6 steht schon auf dem Brett
+ assert.equal(S[2].zuege[0].fenVor,PF);assert.deepEqual(S[2].felder.find(x=>x.feld=='a6').letzter,true);
+ assert.equal(S[2].zuege[2].fenVor,S[2].zuege[1].fenNach);
+ // Zeichenpositionen: Sätze und Marken lassen sich im Text wiederfinden
+ for(const s of S)assert.equal(T.slice(s.von,s.bis),s.text);
+ assert.equal(T.slice(...S[0].figuren[0].at),'Springer c6');assert.equal(T.slice(...S[2].zuege[1].at),'Dxd6');assert.equal(T.slice(...S[0].felder[1].at),'d4')});
+
+test('Sätze: Zugnummern, „...“, Klammern und Abkürzungen beenden keinen Satz',()=>{
+ const t=s=>saetze(s).map(x=>x.text);
+ assert.deepEqual(t('Bc4 bereitet O-O vor. f7 ist schwach.'),['Bc4 bereitet O-O vor.','f7 ist schwach.']);
+ assert.deepEqual(t('Nach 10...a6 tauschst du (11.Lxd6 Dxd6). Dann kommt 1. e4 c5 2. Sf3 d6.'),['Nach 10...a6 tauschst du (11.Lxd6 Dxd6).','Dann kommt 1. e4 c5 2. Sf3 d6.']);
+ assert.deepEqual(t('Der Springer geht nach e5. Dort steht er gut! Was nun?'),['Der Springer geht nach e5.','Dort steht er gut!','Was nun?']);
+ assert.deepEqual(t('Nach 11.Lxd6? folgt Dxd6. Gut.'),['Nach 11.Lxd6? folgt Dxd6.','Gut.']);
+ assert.deepEqual(t('Spiel z. B. Sf3. Erst dann d4.'),['Spiel z. B. Sf3.','Erst dann d4.']);
+ const a=saetze('1.e4.\n1.d4.');assert.equal(a.length,2);assert.equal(a[0].absatz,true)});
+
+const REGELN={
+ 'Notation mit und ohne Zugnummer, deutsch und englisch':{
+  greift:[[()=>zuege('1.e4 e5 2.Sf3',START),['e4','e5','Nf3']],[()=>zuege('Nach 2...Nc6 3.Bb5 a6 ist alles normal.',NF3),['Nc6','Bb5','a6']]],
+  nicht:[[()=>zuege('5.Sf3 kommt später.',START),[]],[()=>zuege('Hier wäre Sf6 schön.',START),[]]]},
+ 'Notation mit „...“ und in Klammern':{
+  greift:[[()=>zuege('Schwarz antwortet ...Sc6.',NF3),['Nc6']],[()=>zuege('Weiß entwickelt sich (2.Sf3 Sc6).',E4E5),['Nf3','Nc6']]],
+  nicht:[[()=>zuege('Schwarz antwortet ...Sc6.',E4E5),[]],[()=>zuege('Das zeigt (7.Lg5 h3) später.',START),[]]]},
+ 'Rochade, Schach- und Mattzeichen':{
+  greift:[[()=>zuege('Weiß spielt 4.0-0 und dann Lxf7+.',ITAL),['O-O']],[()=>zuege('Jetzt kommt Lxf7+.',ITAL),['Bxf7+']]],
+  nicht:[[()=>zuege('Weiß spielt 0-0.',START),[]],[()=>zuege('Später kommt 0-0-0.',ITAL),[]]]},
+ 'Matt':{
+  greift:[[()=>zuege('4.Dxf7# ist matt.',nach('e4 e5 Bc4 Nc6 Qh5 Nf6')),['Qxf7#']],[()=>zuege('Dxf7#',nach('e4 e5 Bc4 Nc6 Qh5 Nf6')),['Qxf7#']]],
+  nicht:[[()=>zuege('4.Dxf7# ist matt.',nach('e4 e5 Bc4 Nc6 Qh5')),[]],[()=>zuege('Dxf7#',START),[]]]},
+ 'Nacktes Feld ist kein Zug':{
+  greift:[[()=>zuege('1.d4 d5 2.c4',START),['d4','d5','c4']],[()=>zuege('Nach 1.e4 e5 kommt Sf3.',START),['e4','e5','Nf3']]],
+  nicht:[[()=>zuege('e4 besetzt das Zentrum.',START),[]],[()=>zuege('Der Springer c6 hält e5 und d4.',PF),[]]]},
+ 'Figur mit Feld':{
+  greift:[[()=>figuren('Der Läufer f1 und die Dame auf d1 warten.',START),['f1','d1']],[()=>figuren('Der Springer c6 hält e5.',PF),['c6']]],
+  nicht:[[()=>figuren('Der Springer e4 fehlt.',START),[]],[()=>figuren('Der Läufer soll nach c4.',START),[]]]},
+ 'hält / kontrolliert':{
+  greift:[[()=>pfeile('Der Springer g1 hält f3 und h3.',START),['g1f3','g1h3']],[()=>pfeile('Der Bauer e4 kontrolliert d5 und f5.',nach('e4')),['e4d5','e4f5']]],
+  nicht:[[()=>pfeile('Der Läufer c1 hält h6.',START),[]],[()=>pfeile('Der Bauer e4 kontrolliert e5.',nach('e4')),[]]]},
+ 'deckt / schützt':{
+  greift:[[()=>pfeile('Der Springer g1 deckt e2.',START),['g1e2']],[()=>pfeile('Der Läufer c4 schützt d5.',ITAL),['c4d5']]],
+  nicht:[[()=>pfeile('Der Springer f3 deckt e5.',ITAL),[]],[()=>pfeile('Die Dame d1 schützt d3.',START),[]]]},
+ 'greift an / bedroht':{
+  greift:[[()=>pfeile('Der Springer f3 greift den Bauern auf e5 an.',ITAL),['f3e5']],[()=>pfeile('Der Läufer c4 bedroht f7.',ITAL),['c4f7']]],
+  nicht:[[()=>pfeile('Der Springer f3 greift e4 an.',ITAL),[]],[()=>pfeile('Der Läufer c4 bedroht a6.',ITAL),[]]]},
+ 'fesselt':{
+  greift:[[()=>pfeile('Der Läufer b5 fesselt den Springer c6.',FESSEL),['b5c6']],[()=>pfeile('Der Läufer g5 fesselt den Springer f6.',DAME),['g5f6']]],
+  nicht:[[()=>pfeile('Der Läufer b5 fesselt den Springer c6.',SPAN),[]],[()=>pfeile('Der Springer f3 fesselt e5.',ITAL),[]]]},
+ 'zielt auf':{
+  greift:[[()=>pfeile('Der Läufer c4 zielt auf f7.',ITAL),['c4f7']],[()=>pfeile('Der Läufer c5 zielt auf f2.',ITAL),['c5f2']]],
+  nicht:[[()=>pfeile('Der Läufer f1 zielt auf c4.',START),[]],[()=>pfeile('Der Läufer c4 zielt auf f8.',ITAL),[]]]},
+ 'Subjekt als Zug, Pronomen oder Gattung':{
+  greift:[[()=>pfeile('Lc4 greift f7 an.',nach('e4 e5 Nf3 Nc6')),['c4f7']],[()=>pfeile('Der Springer g1 ist stark. Er hält f3.',START),['g1f3']],
+   [()=>pfeile('Qb3 greift den Bauern auf b7 an und deckt den Läufer auf c4.',nach('e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6')),['b3b7','b3c4']]],
+  nicht:[[()=>pfeile('Er hält f3.',START),[]],[()=>pfeile('Der Läufer greift f7 an.',START),[]]]},
+ 'nimmt / schlägt':{
+  greift:[[()=>zuege('Der Springer f3 nimmt den Bauern e5.',ITAL),['Nxe5']],[()=>zuege('Schwarz schlägt auf e4.',nach('e4 d5 Nc3')),['dxe4']]],
+  nicht:[[()=>zuege('Schwarz nimmt auf d5.',SKAND),[]],[()=>zuege('Der Springer f3 nimmt den Bauern d4.',ITAL),[]]]},
+ 'Pronomen nach „nimmt“':{
+  greift:[[()=>zuege('Der Springer c6 steht gut. Nimmt der Läufer ihn, bleibt e5 frei.',PF),['Bxc6']],[()=>zuege('Der Springer c6 hängt. Der Läufer nimmt ihn.',SPAN6),['Bxc6']]],
+  nicht:[[()=>zuege('Nimmt der Läufer ihn, ist alles klar.',START),[]],[()=>zuege('Der Springer g1 steht gut. Nimmt der Läufer ihn, …',START),[]]]},
+ 'tauscht auf':{
+  greift:[[()=>zuege('Du tauschst auf c6.',SPAN6),['Bxc6']],[()=>zuege('Nach 10...a6 tauschst du erst auf d6.',PF),['Bxd6']]],
+  nicht:[[()=>zuege('Du tauschst auf d5.',DAME.replace(' b ',' w ')).length,0],[()=>zuege('Du tauschst auf e6.',SPAN6),[]]]},
+ 'zieht nach … zurück':{
+  greift:[[()=>zuege('Der Läufer zieht nach b3 zurück.',nach('e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6')),['Bb3']],[()=>zuege('Du ziehst den Springer nach e2.',E4E5),['Ne2']]],
+  nicht:[[()=>zuege('Du ziehst den Springer nach d2.',LON),[]],[()=>zuege('Der Läufer zieht nach d5 zurück.',nach('e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6')),[]]]},
+ 'rochiert':{
+  greift:[[()=>zuege('Weiß rochiert.',ITAL),['O-O']],[()=>zuege('Du rochierst kurz.',ITAL),['O-O']]],
+  nicht:[[()=>zuege('Weiß rochiert.',START),[]],[()=>zuege('Weiß rochiert lang.',ITAL),[]]]},
+ 'genannter Zug steht schon auf dem Brett':{
+  greift:[[()=>kurz('Nach 10...a6 ist e5 frei.',PF)[0].l,['a6']],[()=>kurz('Nach ...a6 zieht der Läufer nach a4 zurück.',SPAN6).map(s=>[s.l,s.z])[0],[['a6'],['Ba4']]]],
+  nicht:[[()=>kurz('Nach 3...a6 kommt Lxc6.',VOR_A6).map(s=>[s.l,s.z])[0],[[],['a6','Bxc6']]],[()=>kurz('Nach 10...h6 ist e5 frei.',PF)[0].l,[]]]},
+ 'Zugfolge baut auf Satz und Absatz auf':{
+  greift:[[()=>zuege('Weiß spielt 1.e4. Schwarz antwortet 1...e5.',START),['e4','e5']],[()=>zuege('2.Sf3 greift e5 an. Dann folgt 2...Sc6.',E4E5),['Nf3','Nc6']]],
+  nicht:[[()=>zuege('Weiß spielt 1.e4.\nSchwarz antwortet 1...e5.',START),['e4']],[()=>zuege('Nimmt der Springer f3 den Bauern e5, wird es scharf. Dann folgt Sxe5.',ITAL),['Nxe5','Nxe5']]]},
+ 'Varianten':{
+  greift:[[()=>[istVariante('Nimmt der Läufer ihn, wird e5 frei.'),istVariante('Nach 3...a6?'),istVariante('Würde Schwarz a6 spielen, folgt Lxc6.')],[true,true,true]],
+   [()=>kurz('Nach 3...a6? kommt Lxc6.',VOR_A6)[0].v,true]],
+  nicht:[[()=>[istVariante('Nach 10...a6 tauschst du auf d6.'),istVariante('Jetzt tauscht Weiß, dann kommt Sf3.')],[false,false]],[()=>istVariante('Der Springer c6 hält e5 und d4.'),false]]},
+};
+for(const[name,{greift,nicht}]of Object.entries(REGELN))test('Regel: '+name,()=>{
+ assert.ok(greift.length>=2&&nicht.length>=2);
+ greift.forEach(([f,soll],i)=>assert.deepEqual(f(),soll,`greift ${i+1}`));nicht.forEach(([f,soll],i)=>assert.deepEqual(f(),soll,`nicht ${i+1}`))});
+
+test('Variante: Züge gelten nur im Satz, danach wieder die echte Stellung',()=>{
+ const S=schritte('Nimmt der Springer f3 den Bauern e5, wird es scharf. Dann folgt Sxe5.',ITAL);
+ assert.equal(S[0].zuege[0].variante,true);assert.equal(S[1].zuege[0].variante,false);assert.equal(S[1].zuege[0].fenVor,ITAL)});
+
+test('Nichts Falsches zeigen: jeder Zug regelgerecht, jeder Pfeil stimmt am Brett',()=>{
+ const T=['Der Springer c6 hält e5 und d4. Nimmt der Läufer ihn, wird e5 ein guter Platz für deinen Springer. Nach 10...a6 tauschst du erst auf d6 (11.Lxd6 Dxd6) und ziehst den Läufer nach e2 zurück.',
+  'Der Läufer c4 zielt auf f7, der Springer f3 greift e5 an und der Läufer c5 hält f2.','1.e4 e5 2.Sf3 Sc6 3.Lb5 a6 4.La4 Sf6 5.0-0'];
+ for(const[t,f]of[[T[0],PF],[T[1],ITAL],[T[2],START]])for(const s of schritte(t,f)){
+  for(const z of s.zuege){const c=new Chess(z.fenVor);assert.equal(c.move(z.san).after,z.fenNach)}
+  for(const p of s.pfeile){const fen=s.zuege.length?s.zuege[s.zuege.length-1].fenNach:f;assert.ok(beziehung(f,p.von,p.nach,p.art)||beziehung(fen,p.von,p.nach,p.art),p.von+p.nach)}}
+ assert.deepEqual(pfeile(T[1],ITAL),['c4f7','f3e5','c5f2']);assert.deepEqual(zuege(T[2],START),['e4','e5','Nf3','Nc6','Bb5','a6','Ba4','Nf6','O-O'])});
+
+test('EPD ohne Zugnummern und zugNr',()=>{const epd=PF.split(' ').slice(0,4).join(' ');
+ assert.deepEqual(zuege('Nach 10...a6 tauschst du erst auf d6.',epd),['Bxd6']);
+ assert.deepEqual(kurz('Nach 10...a6 ist e5 frei.',epd,{zugNr:11})[0].l,['a6']);assert.deepEqual(kurz('Nach 10...a6 ist e5 frei.',epd,{zugNr:12})[0].l,[])});

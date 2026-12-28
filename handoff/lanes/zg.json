@@ -1,0 +1,11 @@
+{
+  "lane": "zg",
+  "ready": null,
+  "ready_base": null,
+  "done": false,
+  "waits_on": [],
+  "wiring": [],
+  "questions": [],
+  "next": "ZG.2 (ZG.1 fertig, ready erst nach ZG.3 laut Abschnitt): board.js ergänzen (Feld-/Figurmarken, Pfeile mit art hält|deckt|greift|fesselt|zielt, Kennzeichen Variante) und Ablauf in app.js: je Satz aus schritte(text, fen, {seite}) in zeigen.js Marken und Pfeile setzen, zuege[] Zug um Zug von fenVor nach fenNach spielen (letzter Zug sichtbar, ohne Ton ~1,2 s), danach echte Stellung; Brett während der Vorführung gesperrt, Weiter/Antippen beendet; Übungsstand unverändert; prefers-reduced-motion ohne Animation. Rückgabeformat und Annahmen: lanes/status/zg.md. zeigen.js in sw.js-Dateiliste, C erhöhen. Stellen der Spuren be/ru in app.js nicht umbauen.",
+  "round": {"turns": 30, "minutes": 50, "account": "c3"}
+}
