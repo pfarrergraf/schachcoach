@@ -598,7 +598,8 @@ darauf angepasst; `app.js` blieb unverändert.
   12 Byte IV vorn, Schlüssel 22 Zeichen base64url (wie `tools/plan.mjs`). Schreibt erst `profil.bin`, dann `profil.ver`
   (eine Zeile `<erstellt> <sha256 des Klartexts>`). Die Schlüsseldatei wird nur angelegt, solange es noch keine `profil.bin`
   gibt; fehlt sie bei vorhandener `profil.bin`, bricht das Werkzeug ab (ein neuer Schlüssel sperrte alle Geräte aus).
-  Der Schlüssel steht nie in der Ausgabe. `.gitignore` nimmt `*.key` auf.
+  Der Schlüssel steht nie in der Ausgabe. Die Zeile `*.key` in `.gitignore` ist wieder zurückgenommen (geschützte Datei,
+  12d9a5f); sie steht als wiring beim Integrator.
 - `profil.js`: `linkLesen()` nimmt `#profil=<22>` sofort beim Start aus der Adresse (`history.replaceState`), noch vor
   `laden()`. `abholen()` holt höchstens einmal je Stunde (`sc-profil-zeit`; mit Link sofort) `profil.ver` mit
   `cache:'no-store'`. Ist die Fassung gleich der gemerkten (`sc-profil-ver`), wird `profil.bin` nicht geholt. Sonst:
@@ -626,5 +627,5 @@ darauf angepasst; `app.js` blieb unverändert.
 
 ## Nächster Schritt
 
-BE.28 bereit (f7f30e3, aa178a1). Weiter: BE.27 (`messung` im Profil verdichten, gepackt unter 250 kB; `mitProfil` liest altes
+BE.28 bereit (f7f30e3, aa178a1; ohne `.gitignore`, 12d9a5f). Weiter: BE.27 (`messung` im Profil verdichten, gepackt unter 250 kB; `mitProfil` liest altes
 und neues Format).
