@@ -262,3 +262,14 @@ test('BE.4: „Du spielst hier meist …“ aus den eigenen Partien, über Zugum
 test('BE.4: Einbau in app.js: erst Bg.darf, dann Nachbesprechung; Knopf unter „Aus deinen Partien“',()=>{const a=datei('app.js');
  assert.match(a,/Bg\.darf\('nachbesprechung'\)\?await begl\(\):null[\s\S]{0,600}Bg\.nachbesprechung\(G,sans,\{modus:'nachbesprechung'\}\),l=r\.region\?Ln\.nachSchritte\(r,sans,\{Z,epd:Bg\.epd,de,imRegion:id=>G\.region\.has\(id\)\}\)/);
  assert.match(a,/id="nbs"/);assert.match(a,/on\('#nbs',nbStart\)/);assert.match(a,/Ln\.eigeneZuegeJe\(P,\{epd:Bg\.epd/)});
+test('BE.5: feste Sätze aus Blickschule, Begleiter und Nachbesprechung haben einen Text für die Stimme, Sätze mit Zug oder Zahl nicht',async()=>{
+ const {TEXTE}=await import('../tools/stimme.mjs'),{segments,hash}=await import('../voice.js'),{BE,alle}=await import('../saetze.js');
+ const h=new Set(Object.values(TEXTE).flatMap(p=>Object.keys(p))),da=k=>h.has(hash(k)),A=new Set(alle());
+ const fest=Object.values(Bs.BAUSTEINE).filter(t=>!t.includes('{'));assert.ok(fest.includes(Bs.SCHRITTE[0].frage)&&fest.length>=20);
+ for(const t of [...BE,...fest,'Richtig.','Nicht ganz.','Diesen Zug kann ich nicht prüfen. Nimm einen anderen.'])assert.ok(segments(t,da),t);
+ for(const t of [...BE,...fest])assert.ok(A.has(t),t);
+ for(const t of BE)assert.doesNotMatch(t,/\d|…\S/,'ohne Zug und Zahl: '+t);
+ // feste Sätze, die lernen.js an begleitung und nachSchritte hängt, stehen in BE (sonst blieben sie stumm)
+ const L=[...datei('lernen.js').matchAll(/\bt:'([^'$`{]+[.?!])'/g)].map(m=>m[1]);assert.ok(L.length>=3);for(const t of L)assert.ok(BE.includes(t),t);
+ const a=datei('app.js');assert.match(a,/for\(const x of bg\)say\(x\.t,x\.cls,BE\.includes\(x\.t\)\?x\.t:null\)/);assert.match(a,/for\(const x of s\.saetze\)say\(x\.t,'',BE\.includes\(x\.t\)\?x\.t:null\)/);
+ assert.match(a,/say\(ok\?'Richtig\.':teil\?'Teilweise richtig\.':'Nicht ganz\.',ok\?'good':'trap'\)/)});

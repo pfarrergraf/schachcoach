@@ -1,5 +1,5 @@
 // Fester Satzvorrat des Coachs. Aus diesen Sätzen entstehen die Sprachclips (tools/stimme.mjs).
-import {ENDSPIELE} from './endspiele.js';import {MATTS} from './matt.js';import {KOMPETENZEN} from './kompetenz.js';import {FORMEN,REGELN} from './transfer.js';import {URSACHEN,SELBST} from './diagnose.js';
+import {ENDSPIELE} from './endspiele.js';import {MATTS} from './matt.js';import {KOMPETENZEN} from './kompetenz.js';import {FORMEN,REGELN} from './transfer.js';import {URSACHEN,SELBST} from './diagnose.js';import {BAUSTEINE} from './blickschule.js';
 export const SATZ={
  "partie_start": [
   "Los geht es. Ich melde mich nur, wenn es wichtig wird.",
@@ -515,6 +515,24 @@ export const FEST=[
  "Das ist ein guter Zug.",
  "Beste Antwort:"
 ];
+// Blickschule, Begleiter und Nachbesprechung (BE.5): feste Sätze ohne Zug und Zahl. Sätze mit Zug oder Zahl bleiben stumm.
+export const BE=[
+ "Dafür fehlen die Daten. Öffne die App einmal mit Internet.",
+ "Tippe deine Figuren an, die er jetzt angreift, und seine, die ungedeckt sind.",
+ "Zieh seinen Zug oder tippe auf „Nichts droht“.",
+ "Zieh deinen stärksten Schach- oder Schlagzug oder deine Drohung. Sonst tippe auf „Nichts davon“.",
+ "Zieh deinen Zug.",
+ "Jetzt seine stärkste Antwort. Schadet dir keine, tippe auf „Keine“.",
+ "Diesen Zug kann ich nicht prüfen.",
+ "Nimm einen anderen.",
+ "Teilweise richtig.",
+ "Ich rechne die Stellung durch …",
+ "Gerade passt keiner deiner Fehler „Drohung übersehen“ zu den vier Fragen.",
+ "Ich finde keine eigene Londoner Partie mit Weiß, zu der es etwas zu besprechen gibt.",
+ "Was ist dein Zug?",
+ "Damit verließ die Partie dein Repertoire.",
+ "Diese Linie kennst du noch nicht."
+];
 // Frage nach einer Fehlerkarte aus eigener Partie (TE.4); die Antworten stehen in SELBST (diagnose.js).
 export const URSACHE_FRAGE='Was war los?';
 export const REGEL_TITEL='Regel für die nächsten Partien';
@@ -539,4 +557,5 @@ export function alle(){const o=[...Object.values(SATZ).flat(),...FEST],W='kqrbn'
  // Kreislauf (TE.4): Regeln, Übungsformen, Schritttitel aus empfehlung, Ursachen. Persönliche Gründe aus diagnose() gehören nie hierher.
  o.push(URSACHE_FRAGE,REGEL_TITEL,...Object.values(REGELN).map(r=>r.text),...URSACHEN.map(u=>u.text),...SELBST.map(s=>s.text));
  for(const f of FORMEN)o.push(f.name+'.',f.inhalt+'.');for(const k of KOMPETENZEN)for(const f of FORMEN)o.push(`${k.kurz}: ${f.name}`);
+ o.push(...BE,...Object.values(BAUSTEINE).filter(t=>!t.includes('{')));
  return o}

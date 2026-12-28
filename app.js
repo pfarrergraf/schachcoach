@@ -1,7 +1,7 @@
 import * as Pr from './profil.js';import * as Ln from './lernen.js';import * as Kt from './kette.js';import * as Bm from './baum.js';import * as Fo from './folgen.js';import * as Kp from './kapitel.js';import * as Bs from './blickschule.js';import * as Bg from './begleiter.js';
 import * as Li from './lichess.js';import * as Pa from './partien.js';import * as Pl from './plan.js';import {verdichte,quote,regel,deName,denkName,kompetenzStand,kompetenzHtml,kurPlan,kurVerlauf,kurVerlaufHtml,mitProfil} from './meine.js';import {kompetenzenFehler,ladeModell as kmLade,AKTIV,KOMPETENZEN} from './kompetenz.js';import {REGELN,ziehe,werte,mitPruefung,mitAntwort,paar,MIT_PAAREN} from './transfer.js';import {ART} from './muster.js';import {MATTS,zufall,reicht} from './matt.js';
 import {Chess} from './chess.js';import {Board,tick,opt as BO} from './board.js';import {analyse as rechne,warm} from './engine.js';
-import * as V from './voice.js';import {repertoire,endgame,pieces,planKeys,endKeys,critical,tipKey,summary} from './coach.js';import {satz,URSACHE_FRAGE} from './saetze.js';import {SELBST,selbst as selbstAuskunft,auskunftGilt} from './diagnose.js';import {ENDSPIELE} from './endspiele.js';
+import * as V from './voice.js';import {repertoire,endgame,pieces,planKeys,endKeys,critical,tipKey,summary} from './coach.js';import {satz,URSACHE_FRAGE,BE} from './saetze.js';import {SELBST,selbst as selbstAuskunft,auskunftGilt} from './diagnose.js';import {ENDSPIELE} from './endspiele.js';
 import {LESSONS,PATH,REP} from './lessons.js';import * as Vr from './varianten.js';import {de,gain,principle,line as pvLine,mv,THEME,NAME} from './explain.js';
 const $=s=>document.querySelector(s),key=f=>f.split(' ').slice(0,4).join(' '),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>ymd(new Date()),rnd=a=>a[Math.random()*a.length|0];
@@ -155,7 +155,7 @@ async function game({side,fen,lvl=S.lvl,ernst}){if(ernst)return ernstGame({side,
  while(!c.isGameOver()&&!quit){
   if(c.turn()!=side){acts([]);const u=await gegner(c,H,lvl);alive();await still(350);const m=mv(c,u);B.set(c.fen(),{last:m});tick();nm();continue}
   const f=c.fen(),lx=R[side+key(f)],t0=Date.now(),moves=c.moves().length;let gone=false,crit=null,tip=0,timer;
-  const bg=G&&c.history().length&&once('bg'+key(f))?begleite(G,c.history(),{stufe:help,gesagt:g.bg}):[];for(const x of bg)say(x.t,x.cls,null);
+  const bg=G&&c.history().length&&once('bg'+key(f))?begleite(G,c.history(),{stufe:help,gesagt:g.bg}):[];for(const x of bg)say(x.t,x.cls,BE.includes(x.t)?x.t:null);
   if(!lx&&g.inBook&&c.history().length<30&&once('buch')){const L=g.inBook;if(!g.dev&&c.history().length>3&&tell('buch_ende')&&c.history().length>=8&&L.kind=='main'&&help==0){say(satz('plan_aus_lektion'));say(L.idea)}}
   g.inBook=lx?lx.L:null;if(help<2&&!lx){const t=Pr.hinweis(f);if(t&&once('pr'+key(f)))say(t,'stat',null)}
   const pre=analyse(f,{ms:400,multi:3});pre.catch(()=>{});line(`Zug ${no()+1}`,c);const flip=()=>{const p=f.split(' ');p[1]=p[1]=='w'?'b':'w';p[3]='-';return p.join(' ')};
@@ -392,7 +392,7 @@ const bsDaten=async()=>{const a=await need('bs','blickschule.json'),w=await need
 const bsL=()=>S.bs??=[],bsStufe=()=>Bs.stufe(S.bs||[]),bsPf=l=>l.map(p=>[p.slice(0,2),p.slice(2,4),p.endsWith('r')?'#d62b1f':'#15781b']),
  bsZug=(fen,u)=>new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}),bsBest=A=>Object.entries(A.wert.z).sort((a,b)=>b[1][0]-a[1][0])[0][0],
  BSK={drohung:'Drohung',chance:'Chance',ruhig:'Ruhig'},BSF=[['Z','Zuschauen','Der Coach geht die vier Fragen an einer Stellung durch. Du tippst nur weiter.'],['G','Geführt','Du beantwortest die Fragen auf dem Brett: Felder antippen, Zug zeigen oder „nichts“.'],['F','Frei mit Uhr',`Nur die Stellung und ${Bs.K.UHR_S} Sekunden. Danach zeigt der Coach, welche Frage deinen Fehler gefunden hätte.`]];
-async function bsNetz(){say('Dafür fehlen die Daten. Öffne die App einmal mit Internet.','trap',null);await choose([['Weiter',1,1]]);alive()}
+async function bsNetz(){say('Dafür fehlen die Daten. Öffne die App einmal mit Internet.','trap');await choose([['Weiter',1,1]]);alive()}
 function bsSeite(){const st=bsStufe(),b=Bs.bestehen(bsL().filter(e=>e.s==st.stufe)).je,n=(S.bz||[]).length,z=Object.values(Bs.FOLGEN).flat().length;
  return`<div class="pg"><button class="bk" id="bsk"><i></i>Taktik</button><h2 class="lt">Blickschule</h2><p class="soft">Nach jedem Zug des Gegners vier Fragen, immer in derselben Reihenfolge.</p>
  <div class="card"><p><b>${st.fertig?'Alle drei Stufen bestanden':`Stufe ${st.stufe} von ${Bs.STUFEN.length}`}</b></p><p class="soft" style="margin:0">${st.fertig?'Übe weiter mit der Uhr, damit der Blick schnell bleibt.':`Aufstieg: je Art mindestens ${Bs.K.MIN_JE_KLASSE} Stellungen, davon ${Math.round(Bs.K.AUFSTIEG*100)} % richtig. Bisher: ${Bs.KLASSEN.map(k=>`${BSK[k]} ${b[k].richtig} von ${b[k].n}`).join(', ')}.`}</p></div>
@@ -417,22 +417,22 @@ function bsFelder(){const id=run;return new Promise(r=>{const l=[],h=e=>{if(id!=
  B.can=null;B.el.addEventListener('pointerdown',h);const ende=v=>{B.el.removeEventListener('pointerdown',h);acts([]);r(v)};acts([['Nichts verändert',()=>ende([])],['Fertig',()=>ende([...l]),1]])})}
 // Zug auf dem Brett oder ein Knopf (Rückgabe UCI oder der Wert des Knopfs)
 async function bsZugOder(side,knopf,wert){const a=await new Promise(r=>{pend=r;B.can=side;B.onmove=m=>{hush();r({m})};acts([[knopf,()=>{acts([]);B.can=null;r({x:wert})}]])});alive();acts([]);return a.m?Bs.uci(a.m):a.x}
-const bsUrteil=(ok,teil)=>say(ok?'Richtig.':teil?'Teilweise richtig.':'Nicht ganz.',ok?'good':'trap',null);
+const bsUrteil=(ok,teil)=>say(ok?'Richtig.':teil?'Teilweise richtig.':'Nicht ganz.',ok?'good':'trap');
 // Form G auf Stufe s: die Fragen der Stufe nacheinander, nach jeder Antwort die Erklärung aus der Folge
 // x (BE.2): vorbereitete Aufgabe {A, F, merke, titel} statt einer aus blickschule.json
 async function bsGefuehrt(D,s,x){const a=x?null:Ln.blickWahl(D.a,bsL(),s),A=x?.A||Bs.aufgabe(a,D.w[a.id]),F=x?.F||Bs.folge(a,D.w[a.id]),er=A.ich=='w'?'b':'w',ant={},t0=performance.now();
  const m0=await bsAuf(A),zurueck=()=>B.set(A.fen,{last:m0}),erkl=n=>{const b=F.bilder.find(b=>b.s==n);B.arrows(bsPf(b.pfeile));for(const x of b.saetze.slice(1))say(x.t)};
  say(`${x?.titel||`Stufe ${s}.`} ${Bs.satz('er_spielt',{zug:A.schritte[1].zug.uci},A.vor).t}`);
  for(const n of Bs.STUFEN[s-1].schritte){
-  if(n==1){ask(Bs.BAUSTEINE.f1);say('Tippe deine Figuren an, die er jetzt angreift, und seine, die ungedeckt sind.','',null);ant[1]=await bsFelder();alive();const w=Bs.werte(A,1,ant[1]);bsUrteil(w.richtig,w.teil);B.hint(A.schritte[1].felder);erkl(1)}
+  if(n==1){ask(Bs.BAUSTEINE.f1);say('Tippe deine Figuren an, die er jetzt angreift, und seine, die ungedeckt sind.');ant[1]=await bsFelder();alive();const w=Bs.werte(A,1,ant[1]);bsUrteil(w.richtig,w.teil);B.hint(A.schritte[1].felder);erkl(1)}
   if(n==2){ask(Bs.BAUSTEINE.f2);const d=A.schritte[2];if(d.schach){ant[2]=await choose([['Nichts droht',Bs.NICHTS],['Ich stehe im Schach','schach']]);alive()}
-   else{B.set(Bs.freiFen(A.fen));say('Zieh seinen Zug oder tippe auf „Nichts droht“.','',null);ant[2]=await bsZugOder(er,'Nichts droht',Bs.NICHTS);zurueck()}
+   else{B.set(Bs.freiFen(A.fen));say('Zieh seinen Zug oder tippe auf „Nichts droht“.');ant[2]=await bsZugOder(er,'Nichts droht',Bs.NICHTS);zurueck()}
    bsUrteil(Bs.werte(A,2,ant[2]).richtig);erkl(2)}
-  if(n==3){ask(Bs.BAUSTEINE.f3);say('Zieh deinen stärksten Schach- oder Schlagzug oder deine Drohung. Sonst tippe auf „Nichts davon“.','',null);ant[3]=await bsZugOder(A.ich,'Nichts davon',Bs.NICHTS);zurueck();bsUrteil(!!Bs.werte(A,3,ant[3])?.richtig);erkl(3)}
+  if(n==3){ask(Bs.BAUSTEINE.f3);say('Zieh deinen stärksten Schach- oder Schlagzug oder deine Drohung. Sonst tippe auf „Nichts davon“.');ant[3]=await bsZugOder(A.ich,'Nichts davon',Bs.NICHTS);zurueck();bsUrteil(!!Bs.werte(A,3,ant[3])?.richtig);erkl(3)}
   if(n==4){ask(Bs.BAUSTEINE.f4);let w=null;
-   for(;;){say('Zieh deinen Zug.','',null);const z=Bs.uci((await input(A.ich)).m);alive();
-    say('Jetzt seine stärkste Antwort. Schadet dir keine, tippe auf „Keine“.','',null);const r=await bsZugOder(er,'Keine',Bs.NICHTS);ant[4]={zug:z,antwort:r};w=Bs.werte(A,4,ant[4]);if(w)break;
-    zurueck();say('Diesen Zug kann ich nicht prüfen. Nimm einen anderen.','',null)}
+   for(;;){say('Zieh deinen Zug.');const z=Bs.uci((await input(A.ich)).m);alive();
+    say('Jetzt seine stärkste Antwort. Schadet dir keine, tippe auf „Keine“.');const r=await bsZugOder(er,'Keine',Bs.NICHTS);ant[4]={zug:z,antwort:r};w=Bs.werte(A,4,ant[4]);if(w)break;
+    zurueck();say('Diesen Zug kann ich nicht prüfen. Nimm einen anderen.')}
    bsUrteil(w.richtig);await bsKontrolle(A,ant[4].zug);zurueck()}
   await choose([['Weiter',1,1]]);alive();$('#talk').replaceChildren();B.arrows([]);B.hint([])}
  (x?.merke||bsMerke)(Bs.loese(A,s,ant),(performance.now()-t0)/1e3)}
@@ -442,9 +442,9 @@ async function bsKontrolle(A,u){const R=Ln.blickRueck(A,u),x=bsZug(A.fen,u);B.se
  if(R.antwort){await pause(500);const y=bsZug(x.after,R.antwort);B.set(y.after,{last:y});tick();B.arrows([[y.from,y.to,'#d62b1f']]);sag(vor);await choose([['Weiter',1,1]]);alive()}
  B.set(A.fen);B.arrows([[R.zeig.slice(0,2),R.zeig.slice(2,4)]]);sag(nach)}
 // Form F: nur die Stellung und die Uhr; nach dem Zug, welche Frage den Fehler gefunden hätte
-async function bsFrei(D){const a=Ln.blickWahl(D.a,bsL(),3),A=Bs.aufgabe(a,D.w[a.id]);await bsAuf(A);ask('Dein Zug.','',null);timerStart(Bs.K.UHR_S,'Blickschule');const t0=performance.now();
+async function bsFrei(D){const a=Ln.blickWahl(D.a,bsL(),3),A=Bs.aufgabe(a,D.w[a.id]);await bsAuf(A);ask('Dein Zug.');timerStart(Bs.K.UHR_S,'Blickschule');const t0=performance.now();
  const {m}=await input(A.ich);timerStop();alive();const sek=Math.round((performance.now()-t0)/100)/10,u=Bs.uci(m),r=Bs.loese(A,3,{zug:u},sek),zeit=`${String(sek).replace('.',',')} Sekunden`;
- if(!r){say('Diesen Zug kann ich nicht prüfen.','',null);return}
+ if(!r){say('Diesen Zug kann ich nicht prüfen.');return}
  if(r.fehler){say(`Das ist ein Fehler. Frage ${r.schritt} hätte ihn gefunden: ${Bs.SCHRITTE[r.schritt-1].frage}`,'trap');await bsKontrolle(A,u)}
  else say(r.richtig?`Gut, kein Fehler, ${zeit}.`:`Kein Fehler, aber ${zeit}. Ziel: höchstens ${Bs.K.UHR_S}.`,r.richtig?'good':'',null);
  bsMerke(r,sek)}
@@ -462,11 +462,11 @@ async function bfWert(fen){const c=new Chess(fen),r=await rechne(fen,{nodes:BFN.
 // Nächster passender Fehler; höchstens fünf Versuche, damit niemand lange auf Stockfish wartet
 async function bfNaechste(){BFG??=new Map((await Pa.alle(X.F).catch(()=>[])).map(g=>[g.id,g]));alive();
  for(let i=0;i<5;i++){const e=Ln.fehlerWahl(bfVorrat(),S.bf||[]);if(!e)return null;const a=Ln.fehlerAufgabe(e,BFG.get(e.id));
-  if(a){say('Ich rechne die Stellung durch …','stat',null);const x=Ln.fehlerFuehrung(a,await bfWert(e.fen).catch(()=>null));alive();$('#talk').replaceChildren();if(x)return{e,a,...x}}
+  if(a){say('Ich rechne die Stellung durch …','stat');const x=Ln.fehlerFuehrung(a,await bfWert(e.fen).catch(()=>null));alive();$('#talk').replaceChildren();if(x)return{e,a,...x}}
   BFX.add(e.fen)}return null}
 const bfStart=()=>start('Deine Fehler',async()=>{await lernen();alive();BFG=null;
  for(;;){const x=await bfNaechste();alive();
-  if(!x){say('Gerade passt keiner deiner Fehler „Drohung übersehen“ zu den vier Fragen.','',null);await choose([['Zurück',1,1]]);alive();return tab('tactics')}
+  if(!x){say('Gerade passt keiner deiner Fehler „Drohung übersehen“ zu den vier Fragen.');await choose([['Zurück',1,1]]);alive();return tab('tactics')}
   const neu=!(S.bf||[]).includes(x.e.fen),d=new Date(x.e.at),u=Bs.uci(Bs.zug(x.A.fen,x.a.san));S.bf=[...(S.bf||[]).filter(f=>f!=x.e.fen),x.e.fen].slice(-400);save();
   await bsGefuehrt(null,Math.min(2,bsStufe().stufe),{A:x.A,F:x.F,titel:`Aus deiner Partie vom ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}.`,merke:(r,sek)=>bfMerke(r,sek,neu)});alive();
   if(u){$('#talk').replaceChildren();say(`In der Partie hast du ${de(x.a.san)} gespielt.`,'',null);await bsKontrolle(x.A,u);alive()}
@@ -477,9 +477,9 @@ const nbStart=()=>start('Nachbesprechung',async()=>{await lernen();alive();const
  const P=G?(await Pa.alle(X.F).catch(()=>[])).filter(g=>g.me=='w'&&g.mv&&Ln.londoner(g.mv.split(' '),G.aufbau)):[],L=[];alive();
  if(G){const Z=Ln.eigeneZuegeJe(P,{epd:Bg.epd,bis:G.aufbau.bis,aufbau:G.aufbau});
   for(const g of P){if(L.length>=Ln.NACH.MAX)break;const sans=g.mv.split(' '),r=Bg.nachbesprechung(G,sans,{modus:'nachbesprechung'}),l=r.region?Ln.nachSchritte(r,sans,{Z,epd:Bg.epd,de,imRegion:id=>G.region.has(id)}):[];if(l.length)L.push({g,l})}}
- if(!L.length){say('Ich finde keine eigene Londoner Partie mit Weiß, zu der es etwas zu besprechen gibt.','',null);await choose([['Zurück',1,1]]);alive();return tab('tactics')}
+ if(!L.length){say('Ich finde keine eigene Londoner Partie mit Weiß, zu der es etwas zu besprechen gibt.');await choose([['Zurück',1,1]]);alive();return tab('tactics')}
  for(let i=0;;i=(i+1)%L.length){const{g,l}=L[i],d=new Date(g.at);$('#talk').replaceChildren();say(`Deine Partie vom ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}.`,'stat',null);
-  for(let j=0;j<l.length;j++){const s=l[j];if(j){await choose([['Weiter',1,1]]);alive()}B.set(s.fen,{side:'w',last:s.last});if(s.pfeil)B.arrows([[s.pfeil.from,s.pfeil.to]]);for(const x of s.saetze)say(x.t,'',null)}
+  for(let j=0;j<l.length;j++){const s=l[j];if(j){await choose([['Weiter',1,1]]);alive()}B.set(s.fen,{side:'w',last:s.last});if(s.pfeil)B.arrows([[s.pfeil.from,s.pfeil.to]]);for(const x of s.saetze)say(x.t,'',BE.includes(x.t)?x.t:null)}
   if(await choose([['Fertig','x'],...(L.length>1?[['Nächste Partie','n',1]]:[])])=='x'){alive();return tab('tactics')}alive()}});
 // wie bsMerke, aber ohne S.bs; erste Begegnung (e) nur beim ersten Mal mit diesem Fehler
 function bfMerke(r,sek,neu){if(!r||!LZ)return;const l=Bs.kompetenzAntworten(r,Date.now());for(const x of l)Ln.log(LZ,{k:'a',y:'blick',id:x.id,o:x.o,s:Math.round(sek/l.length*10)/10,kp:x.kp,...(neu?{e:1}:{})});save()}

@@ -49,7 +49,11 @@
   der dort verlangte Test zum Übungskanal steht noch aus).
 - `sw.js`: `sc-44`, dazu `blickschule.js`, `blickschule.json`, `blickschule-wert.json` (alle auf `main`).
 - `tests/te.test.mjs`: Prüfung der Cache-Version von „genau sc-43“ auf „mindestens sc-43“ gelockert.
-- Gate: `node --test tests/*.test.mjs` 500/500 grün, `node tools/check.mjs` grün (3 bekannte Hinweise an Gambits).
+- **BE.5 erledigt**: feste Sätze in `saetze.js` (Liste `BE`, dazu die `BAUSTEINE` ohne Platzhalter über `alle()`), in `app.js`
+  hörbar (ohne `null`); Liste unten unter „Nachvertonen“. `sw.js` unverändert: BE.5 bringt keine neue Datei. Test in
+  `tests/be.test.mjs` (jeder neu hörbare Satz hat einen Text für die Stimme, `BE` ohne Zug und Zahl, jeder feste Satz aus
+  `lernen.js` steht in `BE`).
+- Gate: `node --test tests/*.test.mjs` 501/501 grün, `node tools/check.mjs` grün (3 bekannte Hinweise an Gambits).
 
 ## Für den Integrator (Browser)
 
@@ -72,16 +76,38 @@
   90 Aufgaben ein ruhiger Zug. Die App fragt darum nach „seiner stärksten Antwort“ und lässt jeden Zug des Gegners zu.
   Vorschlag: f4 auf „Was ist seine stärkste Antwort?“ ändern oder `werte` auf Schachs und Schlagzüge beschränken.
 
-## Nachvertonen (Sammlung für BE.5)
+## Nachvertonen (BE.5)
 
-Neue feste Texte in `app.js`, bisher stumm (`null`) oder ohne Clip: „Dafür fehlen die Daten. Öffne die App einmal mit
-Internet.“, „Tippe deine Figuren an, die er jetzt angreift, und seine, die ungedeckt sind.“, „Zieh seinen Zug oder tippe
-auf „Nichts droht“.“, „Zieh deinen stärksten Schach- oder Schlagzug oder deine Drohung. Sonst tippe auf „Nichts
-davon“.“, „Zieh deinen Zug.“, „Jetzt seine stärkste Antwort. Schadet dir keine, tippe auf „Keine“.“, „Diesen Zug kann ich nicht prüfen. Nimm
-einen anderen.“, „Richtig.“, „Teilweise richtig.“, „Nicht ganz.“, „Dein Zug.“; dazu alle `BAUSTEINE` aus
-`blickschule.js` (Fragen f1 bis f4 und die Sätze der Folgen); aus BE.2: „Ich rechne die Stellung durch …“, „Gerade passt keiner deiner Fehler „Drohung übersehen“ zu den vier Fragen.“, „Aus deiner Partie vom …“ (mit Datum), „In der Partie hast du … gespielt.“ (mit Zug); aus BE.3 (stumm, `null`): „Was ist dein Zug?“, „Meist kommt hier … (… %).“, „Ohne Gegenwehr droht …. Das kostet etwa … Bauern.“, „Das steht nicht in deinem Repertoire. Gut ist hier ….“, „Diese Linie kennst du noch nicht. Im Repertoire folgt ….“, „Im Repertoire folgt ….“, die Bausteinsätze aus `Ln.bgBaustein` („Der … greift deinen … an.“, „… gibt Schach.“, „Die …-Linie ist jetzt offen.“, „Schwarz hat jetzt die halboffene …-Linie.“, „… sieht jetzt weiter.“, „Das bereitet … vor.“) sowie Gegnerplan und Pläne aus `begleiter.json` (feste Sätze, Liste in `docs/begleiter.md`). Aus BE.4 (stumm): „Deine Partie vom ….“, „Im … Zug spielte Schwarz … (… %). Meist kommt hier … (… %).“, „Damit verließ die Partie dein Repertoire.“, „Diese Linie kennst du noch nicht.“, „Im Repertoire folgt …. So hast du auch gespielt.“ / „Du hast … gespielt.“, „Im … Zug hast du … gespielt. Im Repertoire steht ….“, „Du spielst hier meist … (… von … Partien).“, „Ich finde keine eigene Londoner Partie mit Weiß, zu der es etwas zu besprechen gibt.“
+Nicht nachvertont (Grenze der Spur). Bis die Clips da sind, bleibt die Stimme bei diesen Sätzen still (`voice.js` überspringt
+fehlende Clips). `node tools/stimme.mjs` sammelt jetzt **35 neue Clips** (10414 → 10449), keiner entfällt:
+
+- Aus `saetze.js`, Liste `BE` (feste Sätze aus `app.js` und `lernen.js`): „Dafür fehlen die Daten. Öffne die App einmal mit
+  Internet.“, „Tippe deine Figuren an, die er jetzt angreift, und seine, die ungedeckt sind.“, „Zieh seinen Zug oder tippe auf
+  „Nichts droht“.“, „Zieh deinen stärksten Schach- oder Schlagzug oder deine Drohung. Sonst tippe auf „Nichts davon“.“, „Zieh
+  deinen Zug.“, „Jetzt seine stärkste Antwort. Schadet dir keine, tippe auf „Keine“.“, „Diesen Zug kann ich nicht prüfen.“,
+  „Nimm einen anderen.“, „Teilweise richtig.“, „Ich rechne die Stellung durch …“, „Gerade passt keiner deiner Fehler „Drohung
+  übersehen“ zu den vier Fragen.“, „Ich finde keine eigene Londoner Partie mit Weiß, zu der es etwas zu besprechen gibt.“,
+  „Was ist dein Zug?“, „Damit verließ die Partie dein Repertoire.“, „Diese Linie kennst du noch nicht.“
+- Aus `blickschule.js`, alle `BAUSTEINE` ohne Platzhalter (20, `alle()` liest sie direkt, keine Kopie): „Geh mit mir die vier
+  Fragen durch.“, die Fragen f1 bis f4, „Er gibt Schach.“, „Er greift damit nichts Neues an.“, „Du stehst im Schach.“,
+  „Zuerst musst du das Schach abwehren.“, „Das ist Schach.“, „Das ist matt.“, „Danach setzt er dich bald matt.“, „Wenn du
+  nichts tust, droht dir nichts Ernstes.“, „Du hast kein Schach und keinen Schlagzug.“, „Danach drohst du Matt.“, „Jeder
+  andere Zug verliert die Partie.“, „Keiner davon ist deutlich besser als ein ruhiger Zug.“, „Nimm den Zug zurück.“, „Seine
+  Schachs und Schlagzüge danach schaden dir nicht.“, „Danach hat er kein Schach und keinen Schlagzug.“
+- Schon vorhanden und jetzt hörbar: „Richtig.“, „Nicht ganz.“, „Dein Zug.“
+
+Bleiben stumm (`null`, Zug, Zahl oder Datum im Satz): „Stufe ….“, „Er spielt ….“, „In der Partie hast du … gespielt.“,
+„Aus deiner Partie vom …“, „Deine Partie vom ….“, „Gut, kein Fehler, …“ / „Kein Fehler, aber …“, die übrigen Bausteine
+mit Platzhalter, aus BE.3 „Meist kommt hier … (… %).“, „Ohne Gegenwehr droht ….“, „Das steht nicht in deinem Repertoire.
+Gut ist hier ….“, „Diese Linie kennst du noch nicht. Im Repertoire folgt ….“, „Im Repertoire folgt ….“, die Sätze aus
+`Ln.bgBaustein`; aus BE.4 Abzweig, „Im Repertoire folgt ….“, „Im … Zug hast du … gespielt. …“, „Du spielst hier meist ….“.
+Gegnerplan und Pläne aus `begleiter.json` sind feste Sätze, liegen aber in JSON; `saetze.js` kann sie im Browser nicht
+lesen. Sie gehören in `tools/stimme.mjs` (Wiring im Beiblatt), bis dahin stumm. In der Schleife wählen die Aufrufe die
+Stimme je Satz: `say(x.t,…,BE.includes(x.t)?x.t:null)` (Partie gegen den Coach, Nachbesprechung). Im Sparring (`baum.js`)
+kommen nur Bausteinsätze mit Figur und Feld vor, dort bleibt es bei `null`.
 
 ## Nächster Schritt
 
-BE.5: Feste Sätze in `saetze.js` (Sammlung oben unter „Nachvertonen“), neue Dateien in `sw.js` (nur, was auf `main` liegt),
-Liste zum Nachvertonen hier im Statusbericht; `tests/voice.test.mjs` grün halten, kein Nachvertonen.
+BE.6: Test, dass Antworten der Blickschule ins Antwortprotokoll und in den Übungskanal der Kompetenzen `drohung` und
+`sicherheit` gehen (`kompetenzAntworten()` in `app.js`, `kp` und `y:'blick'`; Übungskanal in `kompetenz.js`). Danach BE.7
+(`tools/meine.py` Schlüssel `messung`, `docs/kompetenz.md` Punkt 13), BE.8 (Erklärung nach Zugfrage im Bild).
