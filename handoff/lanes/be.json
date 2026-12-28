@@ -1,6 +1,6 @@
 {
  "lane": "be",
- "ready": "95c4ce8f266882daf51cc0eb893defa7ebb1d3e0",
+ "ready": "385b0b00b430d1792f9789c0aff1ca7ab1692ed7",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -15,10 +15,10 @@
   "BE.29 (Integrator, Hinweis): neue Texte (Statuszeile, 'Profil wird gelesen …', 'Profil übernommen. …', Knöpfe 'Profil vom PC übernehmen'/'Aktualisieren'/'Entfernen'/'Code übernehmen', Speicher-voll-Hinweis) sind nur Anzeige, keine Vertonung nötig. Bitte im Browser am Handy prüfen: Statuszeile oben in Fortschritt, Übernahme einer echten Profildatei, zweite Wahl derselben Datei."
  ],
  "questions": [],
- "next": "BE.30 bereit (Fassung in den Einstellungen; check.mjs prüft FASSUNG in app.js gegen C in sw.js). Die Merge-Notiz im Runner-Prompt zu f65203a ist laut Antwortdatei (28.12. 23:47) überholt: nichts zurücknehmen, profil.js ist frei. Nächster Punkt: BE.28 (tools/profil-bin.mjs, profil.bin/profil.ver, Schlüssel über #profil=, Abruf höchstens stündlich) und darin die Entscheidung zu be-q1: Profil-Fehlstellungen getrennt von S.mist, Übungsstand je Profil-Stellung in eigener Tabelle (Schlüssel EPD), alte kopierte Profil-Einträge in S.mist nur bei sicherer Herkunft entfernen, sonst beim Lesen zusammenlegen. Danach BE.27.",
+ "next": "BE.30 bereit (Merge mit main sc-50 aufgelöst, FASSUNG='sc-50' in app.js gleich C in sw.js; Gate grün). Nächster Punkt laut Plan: BE.31 (Statuszeile mit Zeitraum, Partien, Fehlstellungen, erstellt, übernommen; Liste 'Übernahmen' in IndexedDB neben dem Profil; Rückfrage bei älterem Profil), danach BE.28 (tools/profil-bin.mjs, profil.bin/profil.ver, #profil=, höchstens stündlich; be-q1-Entscheidung: Profil-Fehlstellungen getrennt von S.mist), dann BE.27.",
  "round": {
-  "turns": 30,
-  "minutes": 25,
+  "turns": 8,
+  "minutes": 6,
   "account": "c3"
  }
 }

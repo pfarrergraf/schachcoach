@@ -556,7 +556,7 @@ darauf angepasst; `app.js` blieb unverändert.
 
 ## Nächster Schritt
 
-BE.30 fertig und bereit. Weiter: BE.28 (Profil vom PC über `profil.bin`/`profil.ver`, `#profil=<Schlüssel>`) zusammen mit
-der Entscheidung zu be-q1 aus der Antwortdatei (28.12. 23:47): Profil-Fehlstellungen getrennt von `S.mist` halten,
-Übungsstand je Profil-Stellung in eigener kleiner Tabelle (Schlüssel EPD), alte kopierte Profil-Einträge in `S.mist` beim
-Umzug nur bei sicherer Herkunft entfernen. Danach BE.27.
+BE.30 bereit als Merge-Commit 385b0b0 (main mit sc-50 und BE.31 eingemischt; Konflikte in TASKS.md und sw.js gelöst,
+FASSUNG in app.js auf sc-50; Gate grün: 660 Tests, check.mjs in Ordnung). Weiter laut Plan: BE.31 (Statuszeile mit
+Zeitraum, Partien, Fehlstellungen, erstellt, übernommen; Liste „Übernahmen“ in IndexedDB; Rückfrage bei älterem Profil),
+danach BE.28 (profil.bin/profil.ver, `#profil=`; be-q1: Profil-Fehlstellungen getrennt von `S.mist`), dann BE.27.
