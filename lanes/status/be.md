@@ -159,8 +159,11 @@ kommen nur Bausteinsätze mit Figur und Feld vor, dort bleibt es bei `null`.
   zweite Satz nur, wenn Material gewonnen ist. Danach „Nochmal zeigen“ und „Noch einmal versuchen“.
 - Eingebaut in Taktik, Zugkarte (nur der Stockfish-Zweig von TE.9; Lektionstexte und `warum.json` bleiben), eigene Fehler,
   „Sicher oder Falle“ (Fehlurteil) und Kontrast. Kontrast und „Sicher oder Falle“ enden mit „Weiter“, weil es dort keinen
-  zweiten Versuch gibt; das Brett bleibt dann stehen. Taktik behält „nicht schlecht, aber …“ ab −80 cp. Ohne Engine oder
-  ohne Schritte bleibt `wrongShow` wie bisher.
+  zweiten Versuch gibt; das Brett bleibt dann stehen. Taktik behält „nicht schlecht, aber …“ ab −80 cp. Das entscheidet die App nach der ersten
+  Stellung, also nach 1 s, ohne den Rest der Folge zu rechnen. Ohne Engine oder ohne Schritte bleibt `wrongShow` wie bisher.
+- Bitte im Browser prüfen (Integrator): `engine.js analyse` meldet keine Tiefe, `W.tiefe` bleibt in der App `null`. In
+  Stellungen des Verteidigers verteilt sich die eine Sekunde auf alle legalen Züge (MultiPV). Dort ist die Rechnung also
+  flacher als eine Sekunde auf einer Zeile. Hält „kostet mindestens … Bauern mehr“ am Handy, oder braucht es dort mehr Zeit?
 - Pflichtfall mit den eingefrorenen Werten: Tg4, Ke7, h7, Sfe6, h8=D. Ergebnis: „Der Bauer ist zur Dame geworden. Weiß hat
   jetzt Material im Wert von 8 Bauern mehr als vor der Folge.“ Kein „2 Bauern“ und kein „Darauf kommt“ mehr an diesen
   fünf Stellen. Stumm bleiben alle Sätze mit Zug; nur „Ich rechne die Stellung durch …“ (schon in `BE`) ist hörbar.

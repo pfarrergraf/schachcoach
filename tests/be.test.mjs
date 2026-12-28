@@ -384,7 +384,9 @@ test('BE.9: Zeit um, Engine aus, Zug nicht schlecht',async()=>{
  assert.ok(r.txt.includes('Tg4 sperrt die g-Linie und greift den Springer auf f4 an. Ebenso gut: Tg5, Tg1, Tg3.'));assert.ok(r.gerechnet.length<=4);
  r=await wlLauf({wirft:true});assert.deepEqual(r.kurz,[['Kf8',[],'vorher']],'ohne Engine wie bisher: Zug markieren, neu versuchen');
  r=await wlLauf({wirft:true,opt:{knopf:'Weiter'}});assert.deepEqual(r.kurz,[]);assert.deepEqual(r.knoepfe,[['Weiter']]);
- r=await wlLauf({opt:{stark:1000}});assert.ok(r.txt.includes('Das ist nicht schlecht, aber es gibt etwas deutlich Stärkeres.'));assert.equal(r.kurz.length,1)});
+ r=await wlLauf({opt:{stark:1000}});assert.ok(r.txt.includes('Das ist nicht schlecht, aber es gibt etwas deutlich Stärkeres.'));assert.equal(r.kurz.length,1);
+ assert.equal(r.gerechnet.length,1,'„nicht schlecht“ nach der ersten Stellung, ohne die ganze Folge zu rechnen');
+ r=await wlLauf({opt:{stark:-80}});assert.ok(!r.txt.includes('Das ist nicht schlecht, aber es gibt etwas deutlich Stärkeres.'));assert.ok(r.gerechnet.length>1)});
 
 test('BE.9: Taktik, Zugkarte, eigene Fehler, Sicher oder Falle und Kontrast rufen die Folge auf; widerlegung.js ist offline',()=>{
  const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)));

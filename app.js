@@ -119,7 +119,10 @@ async function wrongShow(m,ms,back){const a=ank;for(;;){B.set(m.after,{last:m});
 // FOLGE_BIS; was bis dahin fehlt, sagt die Folge selbst (Wl.FEST.offen). Ein Schritt je „Weiter“, der Satz des Schritts wird zum Anker
 // (BE.8), am Ende Ergebnis aus dem Material und „Deshalb war … ein Fehler.“. Ohne Schritte (Engine aus, Partie zu Ende) wie bisher.
 const FOLGE_MS=1000,FOLGE_BIS=12e3;
-function wlFolge(fen){const t0=Date.now();return Wl.folge(fen,(f,{alle})=>{if(Date.now()-t0>FOLGE_BIS)throw Error('Zeit');return analyse(f,{ms:FOLGE_MS,multi:alle?new Chess(f).moves().length:4})})}
+// stark: liegt schon der erste Wert des Angreifers darunter, bricht die Folge nach dieser Stellung ab (schwach:true)
+function wlFolge(fen,stark=null){const t0=Date.now();let n=0,schwach=false;
+ return Wl.folge(fen,async(f,{alle})=>{if(Date.now()-t0>FOLGE_BIS)throw Error('Zeit');const r=await analyse(f,{ms:FOLGE_MS,multi:alle?new Chess(f).moves().length:4});
+  if(!n++&&stark!=null&&r[0]?.cp<=stark){schwach=true;throw Error('schwach')}return r}).then(W=>({...W,schwach}))}
 async function folgeZeig(m,W,back,knopf){const S=W.schritte,Z=S.map(s=>Wl.zug(s.fen,s.uci)),gew=W.ergebnis.art!='nichts';
  for(;;){B.set(m.after,{last:m});B.flag(m.to);
   for(let i=0;i<S.length;i++){const z=Z[i],p=[[z.from,z.to,...S[i].seite=='a'?[RED]:[]]];if(i){await choose([['Weiter',1,1]]);alive()}
@@ -129,9 +132,9 @@ async function folgeZeig(m,W,back,knopf){const S=W.schritte,Z=S.map(s=>Wl.zug(s.
  if(!knopf)B.set(back.fen,{last:back.last})}
 // Falscher Zug m (Stellung davor: back): Folge rechnen und zeigen. stark: bis hierher gilt der Zug als „nicht schlecht“ (cp des
 // Angreifers). knopf: Schlussknopf, wo es keinen zweiten Versuch gibt (Kontrast, Sicher oder Falle); das Brett bleibt am Ende stehen.
-async function widerlegt(m,back,{stark=null,knopf=null}={}){B.set(m.after,{last:m});B.flag(m.to);say('Ich rechne die Stellung durch …','stat');const W=await wlFolge(m.after).catch(sonst(null));alive();
- const kurz=async()=>{if(!knopf)return wrongShow(m,[],back);await choose([[knopf,1,1]]);alive()};if(!W?.schritte.length)return kurz();
- if(stark!=null&&W.schritte[0].cp<=stark){say('Das ist nicht schlecht, aber es gibt etwas deutlich Stärkeres.');return kurz()}
+async function widerlegt(m,back,{stark=null,knopf=null}={}){B.set(m.after,{last:m});B.flag(m.to);say('Ich rechne die Stellung durch …','stat');const W=await wlFolge(m.after,stark).catch(sonst(null));alive();
+ const kurz=async()=>{if(!knopf)return wrongShow(m,[],back);await choose([[knopf,1,1]]);alive()};
+ if(W?.schwach){say('Das ist nicht schlecht, aber es gibt etwas deutlich Stärkeres.');return kurz()}if(!W?.schritte.length)return kurz();
  return folgeZeig(m,W,back,knopf)}
 // ---------- Taktik (Lichess-Aufgaben: [id,fen,züge,wertung,themen])
 async function pickPuzzle(theme){const P=await puz();if(!P.length)return null;const seen=new Set(S.seen),weak=Object.entries(S.th).filter(([,v])=>v[1]>=5).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).slice(0,4).map(v=>v[0]),t=theme||(weak.length&&Math.random()<.45?rnd(weak):null);
