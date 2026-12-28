@@ -196,7 +196,17 @@ TE.1 bis TE.7 fertig (7 von 7). Mit dieser Runde: Prüfung als Ablauf, Form D �
 - Test B2 in tests/te.test.mjs (Wortlaut in allen drei Funktionen, vertonbar für Figurenzug, Schlag, Rochaden, Matt,
   Umwandlung mit Schach). Suite 396/0, check.mjs in Ordnung.
 
+### B3 (bb4f526)
+
+- `app.js`, `paarFrage` (Prüfung und Form D): Nach „Fehler“ steht neben dem Brett der Knopf „Doch sicher“, solange
+  kein Strafzug gezogen ist (Muster `pend` wie „Neu beginnen“). Antippen sperrt das Brett und wertet als „sicher“
+  ohne Strafzug; nach dem Zug verschwindet der Knopf. Form C (`judge`, `urteil`) verlangt nach „Fehler“ keinen Zug,
+  dort nichts nötig. Cache `sc-37`.
+- Test B3 in tests/te.test.mjs läuft den echten Text von `input`, `choose` und `paarFrage` mit Attrappen (Doch sicher,
+  Strafzug, Sicher). Suite 417/0, check.mjs in Ordnung.
+
 ## Nächster Schritt
 
-TE.1 bis TE.7, te-q2, TE.7 auf gzip (b91ad25), B1 und B2 erledigt. Offen: B3, dann B4 bis B6 (handoff/answers/te.md,
-28.12. 09:56), je einer eine Scheibe mit Test; danach done. Wiring `tools/meine.py` bleibt beim Integrator.
+TE.1 bis TE.7, te-q2, B1 bis B3 erledigt. Reihenfolge laut Antwort te-warum (28.12. 10:26): TE.8, TE.9, dann B4 bis
+B6, je eine Scheibe mit Test. TE.10 erst, wenn warum.json auf main liegt; bleibt es als einziger Punkt offen, done
+setzen und TE.10 unter waits_on. Wiring `tools/meine.py` bleibt beim Integrator.
