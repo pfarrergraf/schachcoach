@@ -479,7 +479,7 @@ test('BE.16: Zugkarte mit Eintrag aus warum.json: kein zweiter Absatz, der allge
  r=await rzLauf(RICHTIG.pflicht);assert.deepEqual(r.txt,['Ich rechne die Stellung durch …',satz,'dann']);
  const a=datei('app.js'),zk=a.slice(a.indexOf('async function zugKarte('),a.indexOf('\n// Sicher oder Falle?'));
  assert.match(zk,/return\{ok,tipp,fehl:falsch,sek,zug,eintrag:!!W&&zug==k\.soll,/,'nur wenn der Eintrag den gespielten Zug erklärt (nicht bei „Auch gut“)');
- assert.match(a,/res=await zugKarte\(k\);alive\(\);const m=res\.zug&&Wl\.zug\(k\.fen,res\.zug\);if\(m\)await richtigZeig\(k\.fen,m,\{back:\{fen:m\.after,last:m\},urteil:false,eintrag:res\.eintrag\}\)/)});
+ assert.match(a,/res=await zugKarte\(k\);alive\(\);const m=res\.zug&&Wl\.zug\(k\.fen,res\.zug\);if\(m\)await richtigZeig\(k\.fen,m,\{back:\{fen:m\.after,last:m\},urteil:false,eintrag:res\.eintrag,c:res\.idee\.c\}\)/)});
 
 // BE.11 (PLAN.md Abschnitt 15.2): drei Urteile, Absicht, zwei Wege, Partiezug. beurteilt, partieZeig und richtigZeig aus app.js mit
 // nachgestellter Engine aus den eingefrorenen Werten URTEIL (Dame c4 und g4, Tiefe 18); die Tests rechnen nichts.
@@ -551,8 +551,9 @@ test('BE.11: Fehlerkarte, Taktik und Zugkarte rufen das Urteil; „Das reicht ni
  assert.match(mi,/if\(u=='genau'\|\|u=='geht'\)\{ask\(''\);sek=\(t1-t0\)\/1e3;geht=u=='geht';dann\(\);break\}wrong\+\+/);
  assert.match(mi,/if\(!pz\)\{await partieZeig\(x\.fen,x\.san,pv,ent\);alive\(\)\}/);assert.match(mi,/pv=rz\?\.verlockend\?\.find\(v=>v\.frueher\)\?\?null;if\(pv&&rz\.mehr\)pz=true;break\}/,'unter „Mehr“ schon gezeigt: nicht noch einmal');
  assert.match(a,/if\(m\)await richtigZeig\(k\.fen,m,\{back:\{fen:m\.after,last:m\},urteil:false,/,'Zugkarte: kein Urteil über den Lektionszug');assert.match(mi,/\.\.\.\(geht&&!wrong\?\{note:2\}:\{\}\)/,'„geht“ zählt als gelöst mit Note 2');
- assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/wl\?widerlegt\(m,\{fen:k\.fen,last\},\{urteil:true,vorab:wl\}\)/);
- assert.match(a,/async function widerlegt\(m,back,\{stark=null,knopf=null,urteil=false,vorab=null,faust=null\}=\{\}\)\{if\(urteil\)return beurteilt\(m,back,\{knopf,anders:ANDERS,vorab\}\)/)});
+ assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/wl\?widerlegt\(m,\{fen:k\.fen,last\},\{urteil:true,vorab:wl,c:wc\}\)/);
+ assert.match(a,/async function widerlegt\(m,back,\{stark=null,knopf=null,urteil=false,vorab=null,faust=null,c=new Map\(\)\}=\{\}\)\{if\(urteil\)return beurteilt\(m,back,\{knopf,anders:ANDERS,vorab,c\}\)/);
+ assert.match(a,/if\(m\)await richtigZeig\(k\.fen,m,\{back:\{fen:m\.after,last:m\},urteil:false,eintrag:res\.eintrag,c:res\.idee\.c\}\)\}/,'BE.22: Zugkarte, Begründung und Idee mit einem Speicher')});
 
 test('BE.11: Partiezug nach dem schnellen „Genau.“: schon unter „Mehr“ gezeigt, sonst erst jetzt gerechnet (BE.12)',async()=>{
  const fall=RICHTIG.pflicht,m=Wl.zug(fall.fen,fall.zug);let {F,txt,gerechnet}=await u11(fall,{antworten:['m']});
@@ -719,16 +720,24 @@ test('BE.19: Solange die Aufgabe offen ist (anders), nennt das Urteil weder Rang
 
 test('BE.19: Taktik, eigene Fehler und Zugkarte bieten nach der Karte „Eigene Idee prüfen“; Note und Protokoll bleiben unberührt',()=>{
  const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)));
- assert.match(fn('async function puzzle(','\nasync function tactics('),/return\{ok:!bad,tipp:tp>0,fehl:bad,sek,clean,id,idee:k1&&\{fen:k1\.f,last:k1\.m\}\}/);
+ assert.match(fn('async function puzzle(','\nasync function tactics('),/return\{ok:!bad,tipp:tp>0,fehl:bad,sek,clean,id,idee:k1&&\{fen:k1\.f,last:k1\.m,c:wc\}\}/);
  assert.match(a,/if\(r\)\{Ln\.antwort\(LZ,K\.karten\.get\('t\|'\+r\.id\),r\);save\(\)\}await mitIdee\(r\?\.idee,\[\['Nächste Aufgabe',1,1\]\]\)/,'erst bewerten, dann die Idee');
- assert.match(fn('async function mistake(','\nconst faelligeFehler'),/idee:\{fen:x\.fen\}\}\}$/);
- assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/idee:\{fen:k\.fen,last\}\}\}$/);
+ assert.match(fn('async function mistake(','\nconst faelligeFehler'),/idee:\{fen:x\.fen,c:wc\}\}\}$/);
+ assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/idee:\{fen:k\.fen,last,c:wc\}\}\}$/);
  const tr=fn('const train=','\n// ---------- Neue Karten');assert.ok(tr.indexOf('mitIdee(res.idee,')>tr.indexOf('await stepItem(it,se)'));
  assert.match(fn('async function eigene(','\n'),/const r=await uebe\(x\);alive\(\);const k=await mitIdee\(r\.idee,\[\['Weiter',1,1\],\['Fertig','x'\]\]\)/);
  assert.equal((a.match(/await mitIdee\(\w+\.idee,\[\['Weiter',1,1\]\]\)/g)||[]).length,2,'Fehler aus der Partie und aus der Auswertung');
  const id=fn('async function ideeZeig(','\n// ---------- Taktik');assert.doesNotMatch(id,/Ln\.|addMistake|bump|done\(|S\.(r|th|hist)/,'die Idee zählt nicht');
  assert.match(a,/r=await tue\(it\.x\);alive\(\);se\.zugabe\(\(performance\.now\(\)-t0\)\/1e3\);pruefPlan\(\);return\{idee:r\?\.idee\}\}/,'Fehlerkarte der Kur (tue → uebe)');
  assert.match(id,/beurteilt\(m,\{fen:I\.fen,last:I\.last\},\{knopf:'Weiter',rang:true,c:I\.c\}\)/,'ohne anders: die Aufgabe ist gelöst')});
+
+test('BE.22: Rangliste und „Eigene Idee prüfen“ rechnen die Stellung einmal (Speicher der Karte): derselbe Zug, derselbe Wert',async()=>{
+ const m=Wl.zug(RANG.fen,'Nxe3'),z2=W19.z[1],c=new Map(),r=u19({antworten:['m']}),L=Wl.rangliste(W19,z2.uci),alle=RANG.fen+' '+new Chess(RANG.fen).moves().length;
+ await r.F.richtigZeig(RANG.fen,m,{back:{fen:m.after,last:m},c});assert.ok(r.txt().includes(de(L.satz)),r.txt().join(' | '));
+ assert.equal(r.gerechnet.filter(g=>g==alle).length,1);assert.ok(L.z.some(x=>x.uci==z2.uci&&x.zahl==L.ich.zahl));
+ const i=u19({antworten:['Eigene Idee prüfen'],zuege:[z2.san]});assert.equal(await i.F.mitIdee({fen:RANG.fen,c},[['Weiter','w',1]]),'w');
+ assert.ok(!i.gerechnet.some(g=>g.startsWith(RANG.fen+' ')),'die Idee rechnet die Stellung der Karte nicht neu: '+i.gerechnet.join(' | '));
+ assert.ok(i.txt().includes(de(L.ich.satz)),i.txt().join(' | '))});
 
 // BE.17 (PLAN.md Abschnitt 16): Faustregel nach Urteil und Begründung, Werte aus faustregeln-wert.json (eingefroren, Tiefe 22)
 const FRW=J('faustregeln-wert.json').anwendung,KONTROLLE_TAUSCH='Der Gedanke war vertretbar, aber vor dem Tausch steht die Kontrolle. Mein Zug: Was ist seine stärkste Antwort? Erst Schachs, dann Schlagzüge, dann Drohungen.';

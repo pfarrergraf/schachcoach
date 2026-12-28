@@ -415,8 +415,22 @@ darauf angepasst; `app.js` blieb unverändert.
 - Merksatz (BE.20): `MERK_REGEL` kommt damit nur noch aus einem gezeigten Absatz zu einem abweichenden Zug.
 - Tests: BE.17 „Regel gilt“ prüft jetzt, dass nach dem richtigen Zug auch auf „Mehr“ nichts kommt und nichts gerechnet wird; neuer Test BE.21 (mehrdeutige Absicht).
 
+## BE.22: Zahlen in Rangliste und eigener Idee (Teil a)
+
+- Ursache des doppelten Werts (Dd4+ einmal −3,9, einmal −8,1): Rangliste (`begruendungKurz`) und Idee (`urteilKurz`) lesen beide
+  `werte(rechne,fen,true)`, also denselben Schlüssel `fen+' alle'` im Speicher. Die Idee bekam aber einen leeren Speicher
+  (`idee` ohne `c`, `ideeZeig` legt dann einen neuen an) und rechnete die Stellung mit allen Zügen bei `FOLGE_MS` neu – je Lauf
+  ein anderer Wert. Die Zugkarte rechnete auch ihre Begründung (stepItem) über einen eigenen neuen Speicher.
+- Jetzt: `puzzle()`, `mistake()`, `zugKarte()` geben `c:wc` in `idee` mit; die Zugkarte rechnet Urteil (über `widerlegt(…,{c})`) und
+  Begründung (`richtigZeig(…,{c:res.idee.c})`) über denselben Speicher. Test: die Idee rechnet die Stellung der Karte nicht neu,
+  Platz und Zahl stimmen mit der Rangliste überein.
+- Teil b (Wort statt Zahl jenseits von 9,9 Bauern) liegt in `widerlegung.js` (`zahl`, `FEST.rang`/`rangIch`/`gesamt…`), Spur wl;
+  als wiring beschrieben. „Matt in n“ macht `zahl()` schon. app.js formatiert diese Zahlen nicht selbst. BE.22 bleibt offen, bis
+  das auf main liegt; dann nur noch prüfen und abhaken.
+
 ## Nächster Schritt
 
-BE.21 erledigt. Als Nächstes BE.22 (Zahlen der Rangliste und der eigenen Idee: jenseits von 9,9 Bauern nur das Wort, Matt als „Matt in n“, derselbe Zug mit einem Wert).
+BE.22 Teil a erledigt. Teil b wartet auf die Spur wl (`zahl()` in widerlegung.js, siehe Beiblatt wiring). Liegt das auf
+main: Test in tests/be.test.mjs (Rangliste mit −31,7 → nur „verloren“) ergänzen und BE.22 abhaken. Sonst ist der Abschnitt BE fertig.
 Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (Kontrast, Sicher/Falle, `partieZeig`) rechnet die ganze Folge vorab
 und zeigt bei Ergebnis „nichts“ weiter stille Züge.
