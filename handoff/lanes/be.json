@@ -1,6 +1,6 @@
 {
   "lane": "be",
-  "ready": "f7fe39f5a5f60031b58ed64af4a1ae80fa002f76",
+  "ready": "eb5f3b4f85f482cdaf2fd1b88b43a4fad3d49e0e",
   "done": false,
   "waits_on": [
     "Spur wl: WL.5 auf main (BE.11)"
@@ -12,10 +12,10 @@
     "widerlegung.js (Spur wl, Wunsch): begruendung rechnet alle Widerlegungen der verlockenden Züge, bevor sie zurückkehrt; der erste Absatz nach einem richtigen Zug kommt darum erst nach rund 2 s plus bis zu 8 s je verlockendem Zug (App deckelt bei 15 s). Zweistufig wäre besser: Absatz (Lage, Zug, gleich gut, Folge) zuerst, Widerlegungen erst auf „Mehr“ (z. B. Option {widerlegen:false} und eine Funktion für die Widerlegungen). app.js richtigZeig würde dann nur nach „Mehr“ rechnen."
   ],
   "questions": [],
-  "next": "BE.11 sobald WL.5 auf main abgehakt ist (git show main:TASKS.md | grep 'WL.5'): drei Urteile, Absicht des Zugs anerkennen, deinen und den besten Weg vergleichen, auf der Fehlerkarte am Ende den Partiezug erklären; „Das reicht nicht“ ohne Begründung entfällt (PLAN.md 15.2). Anknüpfen an richtigZeig in app.js: dort schweigt die App heute, wenn der Zug mehr als GLEICH_GUT_CP hinter dem besten liegt. BE.1 bis BE.10 sind fertig (BE.10: d05ca6d, f7fe39f).",
+  "next": "Gate-Fix nach WL.4 ist drin (992452b: BE.10-Tests auf Ld3+/Tc5+ und Fixture RICHTIG.d72l2). BE.11 sobald WL.5 auf main abgehakt ist (git show main:TASKS.md | grep 'WL.5'): drei Urteile, Absicht des Zugs anerkennen, deinen und den besten Weg vergleichen, auf der Fehlerkarte am Ende den Partiezug erklären; „Das reicht nicht“ ohne Begründung entfällt (PLAN.md 15.2). Anknüpfen an richtigZeig in app.js: dort schweigt die App heute, wenn der Zug mehr als GLEICH_GUT_CP hinter dem besten liegt. BE.1 bis BE.10 sind fertig.",
   "round": {
-    "turns": 45,
-    "minutes": 40,
+    "turns": 14,
+    "minutes": 10,
     "account": "c3"
   }
 }
