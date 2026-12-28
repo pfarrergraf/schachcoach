@@ -4,7 +4,7 @@ Stand: 28. Dezember 2026 · Konto c3 (claude, opus) · Branch `te`
 
 ## Fortschritt
 
-TE.1 fertig (1 von 7).
+TE.1 und TE.2 fertig (2 von 7).
 
 ## TE.1: Antwortprotokoll und Stand Version 2
 
@@ -23,9 +23,22 @@ TE.1 fertig (1 von 7).
 - Tests: `tests/te.test.mjs` (7 Tests: alter Stand, Speichern/Laden, alter Export, Felder, Übungskanal nach Kürzen,
   Minuten je Kompetenz, Einbau).
 
+## TE.2: Partie-Zählung
+
+- `partien.js`: `pruefe()` liefert zusätzlich `zn` (eigene Züge) und `fa` (gefundene Fehler je Art, ohne `gut`);
+  `eine()` speichert beide neben `n` und `mx`. Keine neue IndexedDB-Fassung: der Upgrade-Zweig setzt Fassung 1 voraus
+  und würde bei 2→3 werfen.
+- Alte Partien werden beim Lesen genähert, nicht gespeichert: `zaehlung(g, fa)` gibt bei vorhandenem `zn` die
+  gespeicherte Zählung zurück, bei `n` ohne `zn` `zn` aus `mv`/`me` (`eigeneZuege`), `fa` aus dem Fehlervorrat
+  (`artenJePartie`, einmal über Speicher `e`) und `ungenau:true`; unausgewertete Partien (ohne `n`) bekommen nichts.
+  Fiel `pruefe()` aus (Ersatz `n:0` ohne `zn`), gilt die Partie ebenfalls als genähert.
+- `alle()` liefert jetzt auch `v, n, mx, zn, fa, ungenau` (Auswahl unverändert, auch für den Export).
+- Tests: 3 neue in `tests/te.test.mjs` (pruefe mit Bewertungsattrappe für beide Farben, Näherung alt/neu/offen samt
+  `partie()` mit `ungenau` und `verspielt`, Einbau).
+
 ## Prüfung
 
-- `node --test tests/*.test.mjs`: 316 bestanden, 0 Fehler.
+- `node --test tests/*.test.mjs`: 319 bestanden, 0 Fehler.
 - `node tools/check.mjs`: alles in Ordnung, 144 Lektionen, 16 bekannte Hinweise (unverändert, keine Lektion geändert).
 
 ## Offen, nicht blockierend
@@ -37,6 +50,7 @@ TE.1 fertig (1 von 7).
 
 ## Nächster Schritt
 
-TE.2: in `partien.js` je neu ausgewerteter Partie `zn` (eigene Züge), `mx` (höchster Vorteil) und Fehler je Art
-speichern; `alle()` liefert `zn`, `mx`, `n`, `v`, `ungenau`. Alte Partien ohne `zn` aus `mv`/`me` und dem Fehlervorrat
-nähern und `ungenau:true` setzen, ohne Neuauswertung. Test mit alter und neuer Partie in `tests/te.test.mjs`.
+TE.3: Fortschritt zeigt `stand()` aus `kompetenz.js` (Übung aus `Ln.ersteAntworten(stand)`, Partie aus `Pa.alle()`
+und `Pa.fehler()`, mit PC-Profil dessen Partien und Fehler samt `profil:true`), je Kanal Bereich und Datenmenge, unter
+der Mindestmenge „zu wenig Daten“. Wichtig: nur Partien mit `n != null` an `stand()` geben, denn `zaehlt()` filtert
+unausgewertete Partien nicht und ihre Züge würden ohne Fehler zählen.
