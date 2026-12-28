@@ -8,7 +8,14 @@ ausführen. Keine Suche unter `.cache/`, kein npm-Rückfall. Anschließend die B
 `lanes/status/pw-wider.json` prüfen, PW.1 in `tools/check.mjs` aktivieren und PW.2 gemeinsam abschließen;
 beide Punkte gehen gemäß TASKS.md zusammen nach main. Noch kein Häkchen setzen, noch nicht bereit melden.
 
-## Stand dieser Runde
+## Stand dieser Runde (28.12.2026, 06:03 MEZ, x1)
+
+- Antwortdatei im Haupt-Checkout fehlt weiterhin.
+- `STOCKFISH` ist nicht gesetzt; `command -v stockfish` findet keine Engine. Die sechs geprüften Programmdateipfade liefern keine ausführbare Datei.
+- PW.1/PW.2 bleiben blockiert; auch PW.3/PW.4 benötigen native Enginebelege. Keine Lektionen oder Wertedateien geändert, keine Häkchen gesetzt.
+- Gate nicht wiederholt, da nur Übergabe und Status geändert wurden. `ready` bleibt `null`.
+
+## Bisheriger Arbeitsstand
 
 - PW.1 vorbereitet: `tools/wider.mjs` sammelt alle 170 Widerlegungen, 553 tatsächlich gezeigte Halbzüge und
   715 verschiedene Stellungen einschließlich der Endstellungen. Das historische Format `w[1] == Fehlzug`
