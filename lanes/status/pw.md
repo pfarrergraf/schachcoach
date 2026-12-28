@@ -93,3 +93,14 @@ belegten Textkorrekturen oder Vorher/Nachher-Werte für PW.2.
 - `node tools/check.mjs`: Wiederholung Exit 0, 144 Lektionen, 16 bestehende Hinweise.
   Der erste Lauf hatte denselben positiven Schluss, aber einen widersprüchlichen Prozessstatus (Exit 1).
 - `ready` bleibt `null`. Nur Status und Beiblatt aktualisiert; Commitauftrag an den Runner.
+
+## Prüfung dieser Runde (28.12.2026, 03:02 MEZ)
+
+- Antwortdatei im Haupt-Checkout fehlt weiterhin; `STOCKFISH` ist nicht gesetzt, im PATH steht kein Stockfish.
+  Auch `/usr/games/stockfish`, `/usr/bin/stockfish`, `/usr/local/bin/stockfish`,
+  `/opt/stockfish/stockfish` und `/tmp/schachcoach-pw/stockfish` sind nicht vorhanden.
+- Damit weiterhin kein offener PW-Punkt vollständig ausführbar. Benötigt wird ein ausführbarer nativer
+  Stockfish außerhalb der Tabu-Pfade mit absolutem Pfad in der Antwortdatei.
+- Keine Code- oder Datenänderungen, keine Häkchen, keine erneuten Gate-Läufe.
+  Der zuletzt protokollierte Testfehler bleibt ungeklärt; frühere Gate-Ergebnisse gelten nicht als neue Prüfung.
+- `ready` bleibt `null`, `done` bleibt `false`. Nur Status und Beiblatt aktualisiert; Commitauftrag an den Runner.

@@ -4,14 +4,14 @@
   "ready_base": null,
   "done": false,
   "waits_on": [
-    "Integrator: absoluten Pfad zu nativem Stockfish außerhalb der Tabu-Pfade bereitstellen; STOCKFISH ist nicht gesetzt, PATH und die bisher benannten Programmdateipfade liefern keine Engine. Antwortdatei /mnt/c/ai/Schachcoach/handoff/answers/pw.md fehlt weiterhin (28.12.2026, 00:02 MEZ). PW.1/PW.2 und PW.3 brauchen echte Enginebelege; PW.4 braucht PW.3."
+    "Integrator: absoluten Pfad zu ausführbarem nativem Stockfish außerhalb der Tabu-Pfade bereitstellen; STOCKFISH ist nicht gesetzt, PATH und die sechs geprüften Programmdateipfade liefern keine Engine. Antwortdatei /mnt/c/ai/Schachcoach/handoff/answers/pw.md fehlt weiterhin (28.12.2026, 03:02 MEZ). Alle offenen PW-Punkte benötigen echte Enginebelege."
   ],
   "wiring": [],
   "questions": [],
-  "next": "Antwortdatei nur lesen. Sobald ein nativer Stockfish außerhalb der Tabu-Pfade bereitsteht: STOCKFISH=/absoluter/pfad node tools/wider.mjs --workers=8 ausführen (maximal 16 Fäden). wider-wert.json und lanes/status/pw-wider.json prüfen. inspect()/collect() aus tools/wider.mjs in tools/check.mjs einbinden: fehlende Belege und >60 cp Verlust des Bestrafenden sind harte Fehler, Verteidigerbefunde nur im Statusbericht. PW.2-Korrekturen anhand echter Werte machen, jede Änderung belegen, npm run precompute nur mit expliziter Engine und maximal 16 Fäden. PW.1/PW.2 erst gemeinsam abhaken und bereit melden. Werkzeug und sieben Tests sind vorbereitet. Keine Wertedatei erzeugt, keine Lektion geändert. Aktuelle Runde (28.12.2026): node --test tests/*.test.mjs vollständig wiederholt, Exit 1, 27 von 28 Dateisuiten grün, nur tests/varianten.test.mjs scheitert mit ERR_TEST_FAILURE. node tools/check.mjs nach widersprüchlichem ersten Prozessstatus wiederholt: Exit 0, 144 Lektionen, 16 bestehende Hinweise. Keine Code- oder Datenänderungen. Vor bereit das volle Gate erfüllen.",
+  "next": "Zuerst /mnt/c/ai/Schachcoach/handoff/answers/pw.md nur lesen. Sobald ein nativer Stockfish außerhalb der Tabu-Pfade bereitsteht: STOCKFISH=/absoluter/pfad node tools/wider.mjs --workers=8 ausführen (maximal 16 Fäden). wider-wert.json und lanes/status/pw-wider.json prüfen. inspect()/collect() aus tools/wider.mjs in tools/check.mjs einbinden: fehlende Belege und >60 cp Verlust des Bestrafenden sind harte Fehler, Verteidigerbefunde nur im Statusbericht. PW.2-Korrekturen anhand echter Werte machen, jede Änderung belegen, npm run precompute nur mit expliziter Engine und maximal 16 Fäden. PW.1/PW.2 erst gemeinsam abhaken und bereit melden. Werkzeug und sieben Tests sind vorbereitet. Keine Wertedatei erzeugt, keine Lektion geändert. Runde 28.12.2026, 03:02 MEZ: weiterhin blockiert; nur Status und Beiblatt aktualisiert, keine Tests wiederholt. Letztes protokolliertes Gate: Tests Exit 1 (varianten.test.mjs), check Exit 0. Vor bereit das volle Gate erfüllen.",
   "round": {
     "turns": 1,
-    "minutes": 3,
+    "minutes": 2,
     "account": "x2"
   }
 }
