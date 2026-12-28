@@ -72,6 +72,11 @@ export const fehlerKarte=(fen,san,{best,motiv,art}={})=>({id:'f|'+epd(fen),typ:'
 export function fehlerHinzu(stand,fen,san,{best,motiv,art,jetzt=Date.now()}={}){const k=fehlerKarte(fen,san,{best,motiv,art}),heute=tag(jetzt),c=stand.karten[k.id];
  if(c){if(best&&!c.best)c.best=best;if(motiv&&!c.motiv)c.motiv=motiv;if(art&&!c.art)c.art=art;return k}
  stand.karten[k.id]={typ:'fehler',fen,san,s:.4,d:6,n:0,x:0,l:heute,f:heute,...(best?{best}:{}),...(motiv?{motiv}:{}),...(art?{art}:{})};k.neu=true;return k}
+// Fehlstellungen des PC-Profils als Fehlerkarten (be-q1). Der Übungsstand je Stellung liegt nur hier (stand.karten['f|<EPD>']), nicht im Profil und nicht in S.mist.
+// alt = bisheriges Profil: dessen Stellungen, die im neuen fehlen, fallen weg, wenn nie geübt und nicht eigen (art gesetzt oder EPD in eigen). Rückgabe: Zahl neuer Karten
+export function profilAbgleich(stand,neu,alt=null,{eigen=new Set,jetzt=Date.now()}={}){const da=new Set((neu?.fehler||[]).map(f=>epd(f.fen)));
+ for(const f of alt?.fehler||[]){const e=epd(f.fen),c=stand.karten['f|'+e];if(c&&!da.has(e)&&!c.n&&!c.art&&!eigen.has(e))delete stand.karten['f|'+e]}
+ let n=0;for(const f of neu?.fehler||[])if(fehlerHinzu(stand,f.fen,f.san,{best:f.best,motiv:f.mo,jetzt}).neu)n++;return n}
 
 export function katalog({lessons=[],pfad=null,puzzles=[],book=null,human=null,endspiele=[],zug=null}={}){
  const karten=new Map,nach={zug:[],taktik:[],sicher:[],endspiel:[]},lek=new Map;

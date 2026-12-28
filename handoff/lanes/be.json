@@ -1,6 +1,6 @@
 {
  "lane": "be",
- "ready": "385b0b00b430d1792f9789c0aff1ca7ab1692ed7",
+ "ready": "2ee5b562225e8cabcd76d9cb18628ceece0c4d5b",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -12,13 +12,15 @@
   "faustregeln.js (Spur fr, FR.5): app.js behandelt eine Absicht aus erkenne() bzw. A.regel mit eindeutig:false als nicht erkannt (Funktion klar, BE.21). Bitte das Feld genau so nennen; fehlt es, gilt die Absicht als eindeutig.",
   "Integrator (offen, ohne Punkt): widerlegt() ohne Urteil (nur noch partieZeig und Zugkarte ohne Urteil bzw. Engine aus) rechnet die ganze Folge vorab und zeigt bei Ergebnis 'nichts' weiter stille Züge. Die Karten 'sicher oder Fehler' sind seit BE.26 nicht mehr betroffen.",
   "explain.js (Integrator, optional): gain() hat in app.js keinen Aufrufer mehr (nur noch tests/explain.test.mjs); kann bei Gelegenheit samt Test entfallen.",
-  "BE.29 (Integrator, Hinweis): neue Texte (Statuszeile, 'Profil wird gelesen …', 'Profil übernommen. …', Knöpfe 'Profil vom PC übernehmen'/'Aktualisieren'/'Entfernen'/'Code übernehmen', Speicher-voll-Hinweis) sind nur Anzeige, keine Vertonung nötig. Bitte im Browser am Handy prüfen: Statuszeile oben in Fortschritt, Übernahme einer echten Profildatei, zweite Wahl derselben Datei."
+  "BE.29/BE.31 (Integrator, Hinweis): neue Texte (Statuszeile mit Zeitraum, erstellt, übernommen; Liste 'Übernahmen'; Rückfrage 'Dieses Profil ist älter als das vorhandene. Trotzdem übernehmen?'; 'Nicht übernommen. Das vorhandene Profil bleibt.'; Knöpfe aus BE.29, Speicher-voll-Hinweis) sind nur Anzeige, keine Vertonung nötig. Bitte im Browser am Handy prüfen: Statuszeile oben in Fortschritt antippen öffnet 'Übernahmen'; Übernahme einer echten Profildatei; zweite Wahl derselben Datei; ältere Datei löst die Rückfrage aus.",
+  "BE.31 (Integrator, Hinweis): die Rückfrage bei älterem Profil nutzt das native confirm() (sonst nirgends in der App; binden() nimmt eine eigene Funktion über ctx.frage, falls ein In-Page-Dialog gewünscht ist).",
+  "be-q1 (Integrator, Hinweis): Übungsstand der Profil-Stellungen liegt im Planer (LZ.karten['f|<EPD>']), keine zweite Tabelle; widersprechen, falls doch eine eigene IndexedDB-Tabelle gewünscht ist. Neuer Satz 'Profil übernommen. Die Fehlstellungen kommen gleich ins Fehlertraining.' ist nur Anzeige."
  ],
  "questions": [],
- "next": "BE.30 bereit (Merge mit main sc-50 aufgelöst, FASSUNG='sc-50' in app.js gleich C in sw.js; Gate grün). Nächster Punkt laut Plan: BE.31 (Statuszeile mit Zeitraum, Partien, Fehlstellungen, erstellt, übernommen; Liste 'Übernahmen' in IndexedDB neben dem Profil; Rückfrage bei älterem Profil), danach BE.28 (tools/profil-bin.mjs, profil.bin/profil.ver, #profil=, höchstens stündlich; be-q1-Entscheidung: Profil-Fehlstellungen getrennt von S.mist), dann BE.27.",
+ "next": "be-q1 bereit (08709e1 + Statusbericht 2ee5b56, Gate grün: 668 Tests, check.mjs in Ordnung). Nächster Punkt: BE.28. (1) tools/profil-bin.mjs <profil.json> <schlüsseldatei>: gzip, dann AES-GCM mit IV vorn, Byte-Layout genau wie tools/plan.mjs (IV-Länge, Schlüssel = 22 Zeichen base64url → 16 Byte); profil.ver = eine Zeile Stand + Prüfsumme des Klartexts; Schlüsseldatei bei Bedarf anlegen; ohne Schlüsseldatei profil.bin nicht überschreiben. (2) profil.js: Entschlüsseln (Helfer aus plan.js importieren, falls exportiert, sonst die wenigen Zeilen duplizieren – plan.js ist Shared). (3) app.js: #profil=<22> lesen, nach localStorage sc-profil-key, mit history.replaceState aus der Adresse entfernen, bevor ein Hash-Router (#plan= u. a.) es sieht; höchstens stündlich profil.ver mit cache:'no-store' holen; bei Abweichung profil.bin holen, entschlüsseln, entpacken; aelter() → still überspringen, aber gesehenen Stand merken (sc-profil-ver), sonst stündlich neu laden; nach geglücktem speichern(o,'link') Stand merken, dann profilKarten(alt) und Zeile 'Neue Auswertung vom PC übernommen (Stand …)'; Fehler still außer direkt nach dem Link. (4) sw.js: profil.bin/profil.ver nicht in die Liste UND im fetch-Handler ausdrücklich durchreichen (prüfen, ob er gleiche Herkunft allgemein cacht). (5) Tests: Hin- und Rückweg, falscher Schlüssel, unveränderte Fassung nicht neu geladen, älteres überschreibt kein neueres. Danach BE.27.",
  "round": {
-  "turns": 8,
-  "minutes": 6,
+  "turns": 30,
+  "minutes": 25,
   "account": "c3"
  }
 }

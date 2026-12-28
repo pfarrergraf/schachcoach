@@ -572,7 +572,27 @@ darauf angepasst; `app.js` blieb unverändert.
 - Tests „BE.31 …“ in `tests/profil.test.mjs` (5), BE.29-Erwartungen an die neue Statuszeile angepasst. Gate grün
   (665 Tests, check.mjs in Ordnung). Keine Vertonung nötig (nur Anzeige). Im Browser nicht geprüft.
 
+## be-q1 Profil-Fehlstellungen getrennt von S.mist (08709e1, eigener Punkt vor BE.28)
+
+- Entscheidung des Integrators (answers 28.12. 23:47) umgesetzt. Die „eigene kleine Tabelle, Schlüssel EPD“ ist der
+  bestehende Übungsstand des Planers: `LZ.karten['f|<EPD>']` (lernen.js). Dort lag der Übungsstand aller Fehlerkarten
+  schon vorher; eine zweite Tabelle hätte für dieselbe Stellung zwei Wiederholungsstände bedeutet. Weder im Profil noch
+  in `S.mist`. Bitte widersprechen, falls eine getrennte IndexedDB-Tabelle gewünscht ist.
+- `profil.js`: `uebernehmen(S,o)` entfällt, keine Kopien mit `pf:1` mehr. `binden(root,{save,neu,frage})`: `save(alt)`
+  bekommt das bisherige Profil und liefert die Zahl neuer Fehlerkarten (oder `null`, wenn das Fehlertraining noch nicht
+  geladen ist → „Profil übernommen. Die Fehlstellungen kommen gleich ins Fehlertraining.“, nur Anzeige).
+- `lernen.js` `profilAbgleich(stand, neu, alt, {eigen})`: legt fehlende Karten für die Profil-Stellungen an
+  (best, motiv aus `mo`, wie vorher). Stellungen des alten Profils, die im neuen fehlen, fallen weg, wenn nie geübt
+  (`!n`), ohne `art` (eigene Partien) und nicht in `S.mist`; geübte behalten ihren Stand.
+- `app.js` `profilKarten(alt)` (ersetzt `syncMist`): nach `ladeOderMigriere` werden `pf`-Einträge aus `S.mist` entfernt
+  (sicher an `pf` erkennbar; `migriere()` liest ein altes `S.mist` vorher noch einmal), dann Abgleich mit `Pr.profil()`.
+  Eigene Einträge in `S.mist` bleiben (Grenze 400). Doppelte Stellungen gibt es nicht (eine Karte je EPD).
+- Keine Portionierung: `lehrreichste` liefert höchstens 150, die Schwarmkarten (ersetzen sie, wenn vorhanden) haben keine
+  Obergrenze. Wie vorher (`syncMist`) kommen alle Profil-Stellungen auf einmal in den Planer; keine Verschlechterung.
+- Tests „be-q1 …“ in `tests/profil.test.mjs` (3), BE.29/BE.31-Tests auf `save(alt)` umgestellt. Gate grün (668 Tests,
+  check.mjs in Ordnung). Im Browser nicht geprüft.
+
 ## Nächster Schritt
 
-BE.31 bereit (ee04858). Weiter laut Plan: BE.28 (tools/profil-bin.mjs, profil.bin/profil.ver, `#profil=`, höchstens
-stündlich; Übernahme über `speichern(o,'link')`; be-q1: Profil-Fehlstellungen getrennt von `S.mist`), dann BE.27.
+be-q1 bereit (08709e1). Weiter: BE.28 (tools/profil-bin.mjs, profil.bin/profil.ver, `#profil=`, höchstens stündlich;
+Übernahme über `speichern(o,'link')` und danach `profilKarten(alt)` wie bei der Datei), dann BE.27.
