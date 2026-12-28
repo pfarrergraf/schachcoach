@@ -1,9 +1,10 @@
 {
  "lane": "be",
- "ready": "8a31da244d740d4114c80e29122af182c6eaef9e",
+ "ready": "a9084fdce2cc5ef5edd80dbdc6f09963999efff1",
  "done": false,
  "waits_on": [],
  "wiring": [
+  ".gitignore (Integrator, 2 Zeilen, BE.28): '# Schlüsseldateien (tools/plan.mjs, tools/profil-bin.mjs) nie ins Repository' und '*.key' anhängen, damit eine versehentlich im Repo angelegte Schlüsseldatei nicht committet wird. Die Spur hat die Zeilen auf ihrem Branch zurückgenommen (12d9a5f).",
   "tools/stimme.mjs (Integrator, Nachlauf zu BE.25): zwei neue feste Sätze vertonen, beide kommen schon über saetze.js alle(): 'Ist er sicher, oder verliert er etwas? Überlege, was dein Gegner darauf antworten kann.' (SATZ.uebung_urteil) und 'Stärkste Antwort deines Gegners:' (FEST). Die alten Clips 'Ist dieser Zug sicher oder ein Fehler?' und 'Sicher oder Fehler? Prüf die Antwort deines Gegners.' werden nicht mehr gebraucht.",
   "saetze.js/tools/stimme.mjs (Integrator, Nachlauf zu BE.26): der feste Satz 'Darauf kommt:' (FEST) ist entfernt, kein Aufrufer mehr; sein Clip wird nicht mehr gebraucht. 'Darauf kommt' als Einleitung in SATZ.fehler_stopp_stufe2_dann_zug bleibt. Keine neuen Sätze zu vertonen: alles Neue kommt aus widerlegung.js (FEST, KARTE) oder enthält Züge.",
   "widerlegung.js (Spur wl, ~3 Zeilen, optional): urteilKurz unterscheidet verpasste Chance und Widerlegung nicht (lage.t nie 'chance'). Vorschlag: Ergebnis der Zeile des gespielten Zugs ab m.after als R.gegner liefern und das Urteil '{zug} lässt die Chance aus.' als FEST.urtChance; app.js (verpasst(), BE.14/BE.18) rechnet das bis dahin selbst.",
@@ -15,13 +16,13 @@
   "BE.29/BE.31 (Integrator, Hinweis): neue Texte (Statuszeile mit Zeitraum, erstellt, übernommen; Liste 'Übernahmen'; Rückfrage 'Dieses Profil ist älter als das vorhandene. Trotzdem übernehmen?'; 'Nicht übernommen. Das vorhandene Profil bleibt.'; Knöpfe aus BE.29, Speicher-voll-Hinweis) sind nur Anzeige, keine Vertonung nötig. Bitte im Browser am Handy prüfen: Statuszeile oben in Fortschritt antippen öffnet 'Übernahmen'; Übernahme einer echten Profildatei; zweite Wahl derselben Datei; ältere Datei löst die Rückfrage aus.",
   "BE.31 (Integrator, Hinweis): die Rückfrage bei älterem Profil nutzt das native confirm() (sonst nirgends in der App; binden() nimmt eine eigene Funktion über ctx.frage, falls ein In-Page-Dialog gewünscht ist).",
   "be-q1 (Integrator, Hinweis): Übungsstand der Profil-Stellungen liegt im Planer (LZ.karten['f|<EPD>']), keine zweite Tabelle; widersprechen, falls doch eine eigene IndexedDB-Tabelle gewünscht ist.",
-  "BE.28 (Integrator): echte Dateien bauen mit `node tools/profil-bin.mjs <profil.json> <schlüsseldatei außerhalb des Repos>` und profil.bin + profil.ver committen (.gitignore hat jetzt *.key). Neue Sätze ('Neue Auswertung vom PC übernommen (Stand …).', 'Das Profil vom PC ließ sich nicht öffnen. Prüf den Link und deine Internetverbindung.', 'Die Auswertung vom PC ist noch nicht ganz hochgeladen. Sie kommt beim nächsten Öffnen der App.', 'Das Profil vom PC ist älter als das auf diesem Gerät. Das vorhandene bleibt.') sind nur Anzeige, keine Vertonung. Am Handy prüfen: Link öffnen → Adresszeile ohne #profil=, Zeile auf Heute, in Fortschritt unter Übernahmen 'Link'; Link ein zweites Mal; Link offline (Meldung, danach online klappt es ohne Link beim nächsten Start); Entfernen, dann Link erneut. sw.js geändert, C nicht hochgezählt (keine neue Datei)."
+  "BE.28 (Integrator): echte Dateien bauen mit `node tools/profil-bin.mjs <profil.json> <schlüsseldatei außerhalb des Repos>` und profil.bin + profil.ver committen. Neue Sätze ('Neue Auswertung vom PC übernommen (Stand …).', 'Das Profil vom PC ließ sich nicht öffnen. Prüf den Link und deine Internetverbindung.', 'Die Auswertung vom PC ist noch nicht ganz hochgeladen. Sie kommt beim nächsten Öffnen der App.', 'Das Profil vom PC ist älter als das auf diesem Gerät. Das vorhandene bleibt.') sind nur Anzeige, keine Vertonung. Am Handy prüfen: Link öffnen → Adresszeile ohne #profil=, Zeile auf Heute, in Fortschritt unter Übernahmen 'Link'; Link ein zweites Mal; Link offline (Meldung, danach online klappt es ohne Link beim nächsten Start); Entfernen, dann Link erneut. sw.js geändert, C nicht hochgezählt (keine neue Datei)."
  ],
  "questions": [],
- "next": "BE.28 bereit (f7f30e3 + aa178a1, Statusbericht 8a31da2; Gate grün: 674 Tests, check.mjs in Ordnung). Nächster Punkt: BE.27 (TASKS.md): `messung` im Profil verdichten, damit das gepackte Profil wieder unter 250 kB liegt (Partien per Index statt Kennung, Fehler je Partie gezählt statt einzeln, nur was meine.js wirklich liest). Erzeugt in tools/meine.py (dort sucht man 'messung' und die Größenbremse), gelesen in meine.js über mitProfil (altes und neues Format lesen). Test mit erfundenen Partien: Baum bleibt erhalten, Größe unter der Grenze, Kennzahlen gleich wie mit dem alten Format. Vorher prüfen, ob meine.py/meine.js in shared_files stehen (meine.js nicht, meine.py nicht in der Liste). Danach done setzen, falls nichts mehr offen.",
+ "next": "BE.28 bereit ohne .gitignore (a9084fd; Gate grün: 674 Tests, check.mjs in Ordnung). Nächster Punkt: BE.27 (TASKS.md): `messung` im Profil verdichten, damit das gepackte Profil wieder unter 250 kB liegt (Partien per Index statt Kennung, Fehler je Partie gezählt statt einzeln, nur was meine.js wirklich liest). Erzeugt in tools/meine.py (dort 'messung' und die Größenbremse suchen), gelesen in meine.js über mitProfil (altes und neues Format lesen). Test mit erfundenen Partien: Baum bleibt erhalten, Größe unter der Grenze, Kennzahlen gleich wie mit dem alten Format. Vorher prüfen, ob meine.py/meine.js in shared_files stehen (laut Prompt nicht). Danach done setzen, falls nichts mehr offen.",
  "round": {
-  "turns": 32,
-  "minutes": 35,
+  "turns": 8,
+  "minutes": 6,
   "account": "c3"
  }
 }
