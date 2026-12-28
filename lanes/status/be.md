@@ -537,9 +537,12 @@ darauf angepasst; `app.js` blieb unverändert.
 
 ## Nächster Schritt
 
-BE.29 erledigt (ready). Vor BE.28 die Entscheidung zur 400er-Grenze von `S.mist` abwarten bzw. in BE.28 nur die Fehlstellungen
-übernehmen, die das Fehlertraining nicht verdrängen (siehe Befund oben). Offen in der Reihenfolge des Integrators: BE.28 (Profil verschlüsselt über `#profil=…`, `profil.bin`/
-`profil.ver`, nach dem Muster von `plan.js`/`tools/plan.mjs`; legt das Profil mit `Pr.speichern` am selben Ort ab und zeigt
-dieselbe Statuszeile), dann BE.27 (`messung` verdichten, gepackt < 250 kB).
+Merge-Notiz zu f65203a erledigt: Der Runner führt `profil.js` noch als geschützt. Der profil.js-Teil von BE.29 (IndexedDB,
+Statuszeile `kopf()`, `laden()`, Leseanzeige in `binden()`, samt Test und Text in `tools/meine.py`) liegt jetzt als
+`handoff/lanes/be-profil.patch` bei; der Integrator wendet ihn mit `git apply` an. `app.js` ruft `Pr.kopf?.()` und
+`Pr.laden?.()` optional auf und läuft mit altem und neuem `profil.js`; der sichtbare Speicherfehler in `save()` ist drin.
+Bis der Patch auf main liegt, zeigt Fortschritt die alte Übernahme (unten, „Profil übernehmen (Datei)“).
+Weiter in der Reihenfolge des Integrators: BE.30, dann BE.28 (braucht `profil.js` frei; vorher Antwort auf be-q1 prüfen),
+dann BE.27.
 Hinweis an den Integrator (weiter offen): `widerlegt()` ohne Urteil (jetzt nur noch `partieZeig` und Zugkarte ohne Urteil,
 Engine aus) rechnet die ganze Folge vorab und zeigt bei Ergebnis „nichts“ weiter stille Züge.
