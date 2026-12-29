@@ -1,5 +1,6 @@
 // Sammelt alle festen Coach-Texte -> texte.json {paket:{hash:gesprochener Text}}.  node tools/stimme.mjs <ausgabe.json> [roh.json = Hash -> Originaltext, für tools/tts/serie.py]
-import fs from 'fs';import {PATH as LESSONS} from '../lessons.js';import {THEME,speak,de} from '../explain.js';import {hash,norm} from '../voice.js';
+import fs from 'fs';import {PATH as LESSONS} from '../lessons.js';import {THEME,speak,de} from '../explain.js';import {hash,norm,sentences} from '../voice.js';
+import * as KI from '../kinder/lauf.js';import * as KA from '../kinder/ansicht.js';import * as KP from '../kinder/pruefung.js';import * as KS from '../kinder/stufen.js';
 import * as F from '../saetze.js';import {vVon} from '../varianten.js';import {FOLGEN,texte as folgenTexte,bilder} from '../folgen.js';
 import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js';import {FEST as CO} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {baum} from '../baum.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
 import {FOLGEN as BS_FOLGEN,folge as bsFolge} from '../blickschule.js';import {FEST as WL} from '../widerlegung.js';import {FEST as WA} from '../warum.js';import {KATALOG,kontrolle,FEST as FA} from '../faustregeln.js';import {texte as kapitelTexte} from '../kapitel.js';
@@ -59,5 +60,18 @@ for(const t of RU9_SAETZE)neu('ru',t);
 for(const t of RU11_NAMEN(json('linien.json')))neu('ru',t);
 // Vorrat-Folgen (vorrat/<system>-folgen.json, Format wie folgen.js)
 for(const f of fs.readdirSync(new URL('../vorrat/',import.meta.url)).filter(f=>f.endsWith('-folgen.json')).sort())for(const F of json('vorrat/'+f).folgen)for(const t of folgenTexte(F))neu(F.id,t);
+// Coach-Partie (CO.12): was der Gegner will (absicht.json)
+for(const e of Object.values(json('absicht.json')))neu('co',e.t&&de(e.t));
+// Kinderzugang: eigene Pakete (kinder = Oberfläche, Prüfung, Partie; kinder-k8/k5/k11/k14 = Lektionen je Altersgruppe), damit die Erwachsenen
+// sie nicht laden. Die Liste liefert festeSaetze() in kinder/lauf.js, schon so zerlegt, wie voice.js sucht.
+const kind=(p,t)=>{for(const x of sentences(String(t??'')))neu(p,x)};
+const S=await KA.ladeStufen(KS,n=>json(KS.DATEIEN[n])),PJ=json('kinder/pruefung.json');
+for(const g of ['k8','k5','k11','k14']){const{bereiche}=await KI.festeSaetze({S,pruefung:PJ},g,Object.keys(KS.DATEIEN).map(Number));
+ for(const[b,l]of Object.entries(bereiche))for(const t of l)neu(g=='k8'&&!b.startsWith('stufe')?'kinder':'kinder-'+g,t)}
+// Dazu, was festeSaetze() der Gerätestimme überlässt, aber fest steht: die Themenliste im Ergebnis der Prüfung
+// Ergebnis der Prüfung: ergebnis().satz für jede Zweier-Aufzählung der Prüfungsthemen und jede Stufe
+const th=Object.keys(PJ.t),erg=(v,ent={})=>KP.ergebnis({verlauf:v,ent,fertig:true,s:0}).satz.k8,ok=t=>({thema:t,ok:true});
+for(let n=0;n<8;n++)kind('kinder',erg([],n?{[n-1]:'ja'}:{0:'nein'}));
+for(const a of th){kind('kinder',erg([ok(a)]));for(const b of th)if(a!=b)kind('kinder',erg([ok(a),ok(b)]))}
 export const TEXTE=P;
 if(process.argv[1]?.endsWith('stimme.mjs')){fs.writeFileSync(process.argv[2],JSON.stringify(P));if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify(R));const v=Object.values(P).flatMap(Object.values);console.log(v.length,'Clips',v.join('').length,'Zeichen')}
