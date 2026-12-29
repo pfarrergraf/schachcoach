@@ -49,6 +49,19 @@
   Zug, Mitschreiben im Schnellschach, frühem Remisangebot, Handy. `tests/kg-regeln.test.mjs`: Form wie kl-stufen,
   Sprachregeln wie KL, jede mit chess.js prüfbare Lösung über das Feld `regel` (lektionen() entfernt es) nachgerechnet.
 
+- **KG.5 erledigt**: `plan({heute, turnier, minuten, stand})` in `kinder/turnier.js` → `[{tag, bausteine:[{typ, thema,
+  minuten}]}]`, von heute bis zum Tag vor dem Turnier, `[]` bei vorbei oder kaputtem Datum; Minuten 10/15/20 (sonst 15).
+  Rein und fest (UTC, keine Uhrzeit): die Woche hängt am Turniertag (`rest % 7`: 2 frei, 0 und 5 Partie mit Uhr ab vier
+  Wochen vorher und erst nach der Uhr-Lektion, 6 Rätsel, sonst neue Lektion), davor fünf Minuten Wiederholung oder
+  Turnierwissen (`regeln`, uhr zuerst, alle fünf vor der letzten Woche; reichen die Plätze nicht, weicht eine Lektion).
+  Letzte Woche fünf Minuten kürzer ohne Neues, am Tag davor `leicht` (höchstens 10 min). Lektionen in der Reihenfolge der
+  App ab `stand.stufe`, mit geladenen Stufen je Lektion, sonst je Thema (fertig = `<thema>-<n>` in `stand.fertig`);
+  Rätselthemen nur aus `kinder/aufgaben.json` und erst nach der letzten Lektion des Themas. Aufholen ohne Druck: fehlende
+  Tage kürzen nur neue Lektionen am Ende; nach drei Tagen ohne `stand.zeit` ein leichter Wiedereinstieg (10 min). Übt das
+  Kind wie geplant, ist der Plan von morgen gleich dem Rest von heute (Test über 40 Tage). `typ` nur aus `TYP` in
+  `kinder/ansicht.js`. Tests `tests/kg-plan.test.mjs` (14/30/61/92 Tage × vier Stände, Grenzfälle, Aufholen,
+  geladene Stufen). Weil `turnierPlan()` in ansicht.js jetzt `plan` nimmt, läuft auch kz6 damit (grün).
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - `zug` liefert bis Stärke 5 sofort einen UCI-String, ab 6 mit `rechne` ein Promise: Aufrufer immer `await`.
@@ -68,7 +81,7 @@
 
 ## Nächster Schritt
 
-KG.5 `plan({heute, turnier, minuten, stand})` in `kinder/turnier.js` → `[{tag, bausteine:[{typ, thema, minuten}]}]`:
-Trainingsplan vom heutigen Tag bis zum Turnier (zwei Wochen bis drei Monate, 10–20 Minuten je Tag, ein freier Tag je
-Woche): Aufbau, Wiederholung, Partien mit Uhr, letzte Woche ruhiger, am Tag davor nur Leichtes; Aufholen ohne Druck, wenn
-Tage ausfallen (`stand`). Tests `tests/kg-plan.test.mjs` mit vier Terminen. Danach KG.6 `docs/kinder-gegner.md`.
+KG.6 `docs/kinder-gegner.md`: Aufbau, gemessene Stärken, Quellen, Zahl der festen Sätze. Tabellen (Turnier, Messung)
+stehen schon dort; prüfen gegen `tests/kg-turnier-ergebnis.mjs`/`tests/kg-messung-ergebnis.mjs`, ergänzen um Aufbau von
+`gegner.js` (Stärken 1–5 ohne Engine, 6–8 mit `rechne`), `warnung` (21 feste Sätze), Aufgaben (Quelle Lichess CC0,
+Filter, Eindeutigkeit), `REGELN` (Quelle FIDE-Regeln in eigenen Worten) und `plan`. Nichts neu rechnen. Danach `done: true`.

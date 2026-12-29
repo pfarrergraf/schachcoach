@@ -1,7 +1,7 @@
 {
  "lane": "kg",
- "ready": "2a7dc02",
- "ready_base": "af90f69",
+ "ready": "dfe2543",
+ "ready_base": "cd8014b",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -10,13 +10,15 @@
   "TASKS.md, Schnittstelle der Kinder-Spuren, 1 Zeile Zusatz zu kinder/aufgaben.json: fen und zuege wie puzzles.json – fen ist die Stellung vor dem Zug des Gegners, zuege (UCI, Leerzeichen) beginnt mit diesem Zug, das Kind zieht zuege[1] und ggf. zuege[3]; je Thema 150, nach schwierigkeit geordnet. Themen: matt1 ungedeckt gabel fesselung spiess abzug grundreihe schaefermatt.",
   "sw.js (Dateiliste, durch KZ oder Integrator): kinder/gegner.js, kinder/aufgaben.json und kinder/turnier.js aufnehmen, sobald die Kinderansicht sie lädt.",
   "kinder/ansicht.js (KZ), stufen() Zeile 34: heute lädt niemand die Stufen-Daten (kein Aufruf von S.laden in *.js/*.html/*.mjs außer Tests), darum zeigt die Ansicht überall Probelektionen. Nötig nach dem import von stufen.js: je n in S.DATEIEN fetch + m.laden(n, json), dazu für Stufe 6 `import {REGELN} from './turnier.js'` und `m.laden(6, {l: REGELN})` (etwa 3 Zeilen). Stufe 6 nicht in stufen.js selbst laden: tests/kl-stufen.test.mjs erwartet S.lektionen(6) ohne Daten als []. Lektions-IDs uhr-1, beruehrt-1/2, notation-1/2, remis-1/2, ruhe-1/2 kollidieren mit keiner ID der Stufen 0–4.",
-  "TASKS.md, Schnittstelle der Kinder-Spuren (und docs/kinder.md durch KZ), 1 Zeile Zusatz zu kinder/turnier.js: REGELN ist Rohform wie kinder/stufen/<n>.json (.l) – Texte {k8}, Schritte mit aufgabe/ziel/hilfe/warum/wahl, dazu nur für Tests regel und je Lektion inhalt; Aufrufer gehen über S.laden(6,{l:REGELN}) und S.lektionen(6, gruppe), nie direkt."
+  "TASKS.md, Schnittstelle der Kinder-Spuren (und docs/kinder.md durch KZ), 1 Zeile Zusatz zu kinder/turnier.js: REGELN ist Rohform wie kinder/stufen/<n>.json (.l) – Texte {k8}, Schritte mit aufgabe/ziel/hilfe/warum/wahl, dazu nur für Tests regel und je Lektion inhalt; Aufrufer gehen über S.laden(6,{l:REGELN}) und S.lektionen(6, gruppe), nie direkt.",
+  "kinder/ansicht.js (KZ), themaName Zeile 129, 1 Zeile: Rückfall auf NAMEN aus kinder/stufen.js (t=>PROBE_TITEL[t]||NAMEN[t]||t). plan() nennt jetzt Themen aller Stufen (lektion), der Stufe 6 (regeln) und der Rätsel (aufgaben: gabel, ungedeckt, …); PROBE_TITEL kennt nur Stufe 0–1, darum zeigt bausteinText sonst rohe Kennungen wie schwarz_e4 oder beruehrt.",
+  "docs/kinder.md (KZ), Zeile 101–103, 2 Zeilen: „bis dahin aus probePlan“ ersetzen – turnierPlan() nimmt jetzt plan() aus kinder/turnier.js; Regeln dort im Kopfkommentar (Woche am Turniertag, r%7: 2 frei, 0/5 Partie mit Uhr ab vier Wochen vorher, Turnierwissen vor der letzten Woche, letzte Woche kürzer ohne Neues, Aufholen kürzt nur neue Lektionen). probePlan kann danach weg (kz6 testet ihn noch)."
  ],
  "questions": [],
- "next": "KG.5 plan({heute, turnier, minuten, stand}) in kinder/turnier.js -> [{tag, bausteine:[{typ, thema, minuten}]}]: Trainingsplan bis zum Turnier (zwei Wochen bis drei Monate, 10–20 min je Tag, ein freier Tag je Woche): Aufbau, Wiederholung, Partien mit Uhr, letzte Woche ruhiger, am Tag davor nur Leichtes; Aufholen ohne Druck bei ausgefallenen Tagen (stand). Tests tests/kg-plan.test.mjs mit vier Terminen. Themen aus S.STUFEN (kinder/stufen.js), Turnierthemen aus REGELN. Danach KG.6 docs/kinder-gegner.md (Aufbau, gemessene Stärken, Quellen, Zahl der festen Sätze; Tabellen stehen schon dort, prüfen und ergänzen). Aufgaben/Turnier/Messung nicht neu rechnen, solange gegner.js und die Auswahl unverändert sind.",
+ "next": "KG.6 docs/kinder-gegner.md: Aufbau (gegner.js Stärken 1–5 ohne Engine, 6–8 mit rechne; warnung mit 21 festen Sätzen; aufgaben.json Quelle Lichess CC0, Filter, Eindeutigkeit; REGELN nach FIDE-Regeln in eigenen Worten; plan), gemessene Stärken (Tabellen stehen schon dort, gegen tests/kg-turnier-ergebnis.mjs und tests/kg-messung-ergebnis.mjs prüfen), Quellen, Zahl der festen Sätze. Nichts neu rechnen. Häkchen KG.6 in TASKS.md im selben Commit, danach done: true.",
  "round": {
-  "turns": 45,
-  "minutes": 50,
+  "turns": 30,
+  "minutes": 35,
   "account": "c1"
  }
 }
