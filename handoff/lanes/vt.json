@@ -1,16 +1,17 @@
 {
   "lane": "vt",
-  "ready": null,
-  "ready_base": null,
+  "ready": "18b38f642b4f1b2ddb020c62809f3a7db98ebd94",
+  "ready_base": "80e80a820fb82aea51f03708747e18056849d6c8",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "tools/stimme.mjs: Sätze der Vertiefung und Namen (Stand VT.4: 208 + 334 Sätze). Import: import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js'; und bilder zum vorhandenen Import aus '../folgen.js'. Zwei Zeilen neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t); (LESSONS ist dort PATH; texte() liefert schon mit de(), Namen enthalten keine Züge)."
+    "tools/stimme.mjs: Sätze der Vertiefung und Namen (Stand VT.4: 208 + 334 Sätze). Import: import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js'; und bilder zum vorhandenen Import aus '../folgen.js'. Zwei Zeilen neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t); (LESSONS ist dort PATH; texte() liefert schon mit de(), Namen enthalten keine Züge).",
+    "docs/kompetenz.md, Abschnitt „Antwort (Übungskanal)“, 1 Satz: Antworten der Vertiefung (VT.5, vertiefung-lauf.js uebergabe) sind gewöhnliche Zugkarten-Antworten {k:'a', y:'zug', id:'z|<epd>|<SAN>', o, s:3, kp:'eroeffnung'?(aus kompetenzVon), e?} – keine neue Antwortart, kein u; Herkunft nur am Ziel der Karte (ziel.runde='vertiefung', ziel.l='vt:<zuege>')."
   ],
   "questions": [],
-  "next": "VT.4 Teil 2: Einbau in app.js (9 Zeilen frei). import * as Vl from './vertiefung-lauf.js'; Knopf 'Möchtest du mehr wissen?' am Ende von Lektion und 'Zeig mir' (E=Vt.fuer(d,{lektion:L.id}|{folge:F.id})[0]?.[1], d per need('vt','vertiefung.json',{})), Aufruf await Vl.mehrWissen({B,say,ask,acts,choose,input,pause,tick,alive,line,bar,talk:$('#talk'),hush:V.hush,quiet:V.quiet},E), danach Endbildschirm wiederherstellen; Knopf in der Namenskarte (sheet in der B.set-Hülle, Zeile 46) wenn Vt.eintragZu(d,fen,seite). Vorher main auf neue app.js-Zeilen (be, ru, zg) prüfen. Dann VT.4 in TASKS.md abhaken, Gate, ready setzen. Vorrat (vr) -> Vt.daten, Coach-Partie (co) -> Vl.ausspielen, sobald auf main.",
+  "next": "VT.6 Browser 390x844 (Port 8979, Browser-Platz über die Ressourcenklasse): Englund-Gambit von der Lektion über die Namenszeile in alle vier Wege; prüfen: Brett und laufender Satz gleichzeitig sichtbar, keine Sackgasse, Zur Auswahl/Zurück führen in die Lektion mit Stand zurück, Namenskarte mitten in der Lektion (Knopf nur bei B.can), keine Namenszeile während der Vertiefung, nach verfehltem Zug Karte z|… im localStorage schachcoach-lernen. Befund in lanes/status/vt.md. Danach VT.7 (docs/vertiefung.md). Vorrat (vr) -> Vt.daten, Coach-Partie (co) -> Vl.ausspielen, sobald auf main.",
   "round": {
-    "turns": 30,
+    "turns": 40,
     "minutes": 45,
     "account": "c3"
   }
