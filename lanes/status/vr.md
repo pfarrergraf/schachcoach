@@ -256,11 +256,11 @@
 
 ## Nächster Schritt
 
-`ready` steht auf 15441ee: Caro-Kann, Slawisch und Italienisch Stufe 2 samt Folgen und Schnitt-Fix (Gate 1127/1127,
+`ready` steht auf 95ad72b (VR.6: Rechenzeit Stufe 1/2 je System und neu gezählte Sätze in `docs/vorrat.md`, abgehakt), darunter 15441ee: Caro-Kann, Slawisch und Italienisch Stufe 2 samt Folgen und Schnitt-Fix (Gate 1127/1127,
 check ok, auf main 7ec0e8e). Die Antwort `vr-frei` (08:58) hat die Textsperre aufgehoben, die Frage `vr-texte-alle`
 ist damit erledigt (Annahme: die Sätze aus dem Schnitt-Fix gehen in die nächste Fassung). Neu unter questions:
 `vr-ital` – die zwei Italienisch-Stellungen nach 4.c3 (…Lg4: d3 +0,45 gegen Db3 +1,16; …Sf6: d3 +0,23 gegen Sg5 +0,80,
 Tiefe 30) mit Häufigkeit und Begründung für den Eigentümer.
-Danach: VR.6 (Rechenzeit Stufe 2 je System, Zahl der festen Sätze in `docs/vorrat.md`), dann `ander` für VR.3 vorbereiten
+Danach: `ander` für VR.3 vorbereiten
 (in `SYSTEME`, Umfang messen, rechnen erst nach Antwort `vr-rest`).
 Kette nie aus dem Worktree neu starten; prüfen nur verankert: `pgrep -af '^node tools/vorrat.mjs rechnen'`.
