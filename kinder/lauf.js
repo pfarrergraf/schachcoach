@@ -5,7 +5,9 @@
 // S (Stufen), gruppe, seite(renderer, satz), rate(), st?, daten?}. st und daten geben Tests mit; im Browser localStorage und pruefung.json.
 import * as Zu from '../zugang.js';
 import {Chess} from '../chess.js';
-import {tx,lesen,STAND,leisteHtml} from './ansicht.js';
+import * as Ln from '../lernen.js';
+import {richtig} from './pruefung.js';
+import {tx,lesen,STAND,leisteHtml,naechster,baldHtml,BALD} from './ansicht.js';
 
 // Höchstens so viele Sekunden zählt eine Aufgabe: Wer weggeht, beendet sonst die Prüfung (ZEIT in pruefung.js) und landet zu tief.
 export const SEK=60;
@@ -16,7 +18,11 @@ export const SATZ={frage:'Weißt du schon, wie man Schach spielt?',
  weiter:'Schön, dass du wieder da bist. Hier geht es weiter.',
  spaeter:'Gut, wir machen später genau hier weiter.',
  richtig:'Richtig.',falsch:'Nicht ganz.',loesung:'Richtig ist:',
- fehlt:'Die Aufgaben laden gerade nicht. Versuch es gleich noch einmal.'};
+ fehlt:'Die Aufgaben laden gerade nicht. Versuch es gleich noch einmal.',
+ // Lektion (KZ.4)
+ nochmal:'Nicht ganz. Versuch es noch einmal.',hilfe:'Ich helfe dir ein bisschen.',zeigen:'Schau, so geht es.',
+ gleich:'Das üben wir am Ende noch einmal.',frueher:'Zuerst schauen wir kurz auf etwas von vorher.',neu:'Jetzt kommt etwas Neues.',
+ gelernt:'Heute hast du gelernt:',abbruch:'Gut, wir machen die Lektion später noch einmal.'};
 export const KNOPF={ja:'Ja',bisschen:'Ein bisschen',nein:'Noch nicht',los:'Los geht’s',tipp:'Tipp',spaeter:'Später weiter',fertig:'Fertig',weiter:'Weiter',start:'Zum Start'};
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -85,3 +91,87 @@ export function ergebnisHtml({e,S,gruppe,namen={},rate=1}){const st=t=>S.STUFEN.
  ${kann.length?`<h3 class="sec">Das klappt schon</h3><ul class="kz-kann">${kann.map(k=>`<li>${esc(k)}</li>`).join('')}</ul>`:''}
  ${s?`<h3 class="sec">Hier geht es los</h3><p class="kz-hier">${esc(tx(s.titel,gruppe))}</p>`:''}
  <button class="kz-los" data-kz="heim"><b>${KNOPF.start}</b></button>${leisteHtml(rate)}</div>`}
+
+// ---------- Lektion (KZ.4): zeigen, zusammen, allein, kleines Spiel. Die Lektion ist die erste offene der aktuellen Stufe (naechster()).
+// Schritt {art:'zeig'|'zusammen'|'allein'|'spiel', fen, seite, text, zuege?, pfeile?, felder?, ziel?, hilfe?, warum?, aufgabe?, wahl?}.
+// aufgabe ('zug'|'felder'|'wahl') nennt die Art der Eingabe; fehlt sie: Zahl als ziel → wahl, lauter Züge der Stellung → zug, sonst felder.
+// allein: erster Fehlversuch „noch einmal“, nach dem zweiten Hilfe (Satz, beim Zug die Figur markiert), nach dem dritten zeigen und am Ende
+// der Lektion noch einmal. Was Hilfe brauchte, wird eine Wiederholungskarte (lernen.js, eigener Stand unter Zu.sk(KARTEN)); fällige Karten
+// kommen zu Beginn der nächsten Lektion, höchstens WDH auf einmal, nur die eine Stelle. Ab GRENZE Minuten fallen Spiel und Nachholen weg.
+export const KARTEN='sc-kinder-karten',WDH=2,GRENZE=10,SPIEL=6;
+export const kartenLesen=st=>{try{return Ln.hebe(JSON.parse(st.getItem(Zu.sk(KARTEN))))||Ln.neuerStand()}catch{return Ln.neuerStand()}};
+const kartenSchreiben=(st,k)=>{k.log=k.log.slice(-300);st.setItem(Zu.sk(KARTEN),JSON.stringify(k))};
+const datum=t=>{const d=new Date(t),z=n=>String(n).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`};
+export function eingabeArt(s){if(s.aufgabe)return s.aufgabe;if(typeof s.ziel=='number'||s.wahl)return'wahl';
+ try{const m=new Chess(s.fen).moves(),o=x=>String(x).replace(/[+#?!]/g,'');if(s.ziel?.length&&s.ziel.every(z=>m.some(x=>o(x)==o(z))))return'zug'}catch{}return'felder'}
+// Aufgabe in der Form der Prüfung (ohne Tipp-Knopf: die Hilfe kommt hier nach Fehlversuchen)
+const alsAufgabe=s=>({...s,art:eingabeArt(s),hilfe:null});
+const zugVon=(fen,san)=>{try{return new Chess(fen).move(san)}catch{return null}};
+// Lösung auf dem Brett: Pfeil für den Zug, die Felder, bei „wählen“ im Satz
+function loesung(c,a,g){const B=c.B;B.set(a.fen,{side:a.seite});
+ if(a.art==='zug'){const m=zugVon(a.fen,a.ziel[0]);if(m)B.arrows([[m.from,m.to]])}
+ if(a.art==='felder')B.hint(a.ziel);return a.art==='wahl'?' '+SATZ.loesung+' '+tx(a.wahl[a.ziel],g)+'.':''}
+// Pfeile und Felder eines Schritts zeigen, Züge vorführen
+async function vorfuehren(c,s){const B=c.B;B.set(s.fen,{side:s.seite});if(s.pfeile?.length)B.arrows(s.pfeile);if(s.felder?.length)B.hint(s.felder);
+ if(!s.zuege?.length)return;const g=new Chess(s.fen);await c.pause(900);c.alive();
+ for(const z of s.zuege){let m;try{m=g.move(z)}catch{break}B.set(g.fen(),{side:s.seite,last:m});await c.pause(900);c.alive()}}
+const weiterOder=async c=>{const w=await c.choose([[KNOPF.spaeter,'x'],[KNOPF.weiter,1,1]]);c.alive();c.B.arrows([]);c.B.hint([]);c.talk?.replaceChildren();return w!=='x'};
+
+// Allein mit Hilfe in Stufen → {fehl, hilfe, gezeigt, sek} oder {abbruch}
+export async function allein(c,s,g){const a=alsAufgabe(s);let fehl=0,sek=0;
+ for(;;){const p=aufgabe(c,a,g);
+  if(fehl>=2&&a.art==='zug'){const m=zugVon(a.fen,a.ziel[0]);if(m)c.B.hint([m.from])}
+  const r=await p;c.alive();if(r.abbruch)return r;sek+=r.sek;
+  if(richtig(a,r.eingabe)){c.say(SATZ.richtig+(s.warum?' '+tx(s.warum,g):''),'good');return{fehl,hilfe:fehl>=2,gezeigt:false,sek}}
+  fehl++;
+  if(fehl>=3){const l=loesung(c,a,g);c.say(SATZ.zeigen+l+(s.warum?' '+tx(s.warum,g):''));return{fehl,hilfe:true,gezeigt:true,sek}}
+  // Hilfe und Lösung ruhig (ohne Warnzeichen), nur der Fehlversuch selbst als solcher markiert
+  fehl==2?c.say(SATZ.hilfe+(s.hilfe?' '+tx(s.hilfe,g):'')):c.say(SATZ.nochmal,'trap')}}
+
+// Zusammen: erst zeigen, dann macht das Kind es selbst, bis es klappt (zählt nicht)
+async function zusammen(c,s,g){c.say(tx(s.text,g));if(s.ziel==null){await vorfuehren(c,s);return{}}
+ const a=alsAufgabe(s);loesung(c,a,g);await c.pause(1500);c.alive();
+ for(;;){const r=await aufgabe(c,a,g);c.alive();if(r.abbruch)return r;
+  if(richtig(a,r.eingabe)){c.say(SATZ.richtig+(s.warum?' '+tx(s.warum,g):''),'good');return{}}
+  loesung(c,a,g);c.say(SATZ.nochmal,'trap');await c.pause(1500);c.alive()}}
+
+// Kleines Spiel: das Kind zieht, die Antworten kommen aus zuege (der Reihe nach), sonst ein Zufallszug; höchstens SPIEL Züge oder „Fertig“
+async function spiel(c,s,g,rng=Math.random){const B=c.B,G=new Chess(s.fen),antw=[...(s.zuege||[])];B.set(s.fen,{side:s.seite});c.say(tx(s.text,g));
+ for(let n=0;n<SPIEL&&!G.isGameOver();n++){if(G.turn()!==s.seite){const m=gegenzug(G,antw,rng);if(!m)break;B.set(G.fen(),{side:s.seite,last:m});continue}
+  const r=await new Promise(res=>{c.acts([[KNOPF.spaeter,()=>res({abbruch:true})],[KNOPF.fertig,()=>res({fertig:true}),1]]);c.input(s.seite).then(x=>res(x))});
+  c.alive();c.acts([]);B.can=null;if(r.abbruch)return r;if(r.fertig)break;
+  try{G.move(r.m.san)}catch{break}
+  if(G.isGameOver())break;await c.pause(600);c.alive();const m=gegenzug(G,antw,rng);if(!m)break;B.set(G.fen(),{side:s.seite,last:m})}
+ return{}}
+function gegenzug(G,antw,rng){while(antw.length){try{return G.move(antw.shift())}catch{}}const l=G.moves();return l.length?G.move(l[Math.floor(rng()*l.length)]):null}
+
+// Wiederholungskarte verbuchen; die Karte trägt die Stelle selbst (bleibt gültig, auch wenn sich die Lektion ändert)
+function verbuchen(k,id,s,r,jetzt){Ln.antwort(k,{id,typ:'kind'},{ok:!r.gezeigt,tipp:r.hilfe,fehl:r.fehl,sek:r.sek,jetzt});
+ const{fen,seite,text,ziel,hilfe,warum,aufgabe:au,wahl}=s;k.karten[id].a={art:'allein',fen,seite,text,ziel,hilfe,warum,aufgabe:au??eingabeArt(s),wahl}}
+export function faellige(k,jetzt,ohne=''){const heute=Ln.tag(jetzt);
+ return Object.entries(k.karten).filter(([id,c])=>c.typ==='kind'&&c.a&&c.f<=heute&&!id.startsWith('k|'+ohne+'|')).sort((x,y)=>x[1].f-y[1].f).slice(0,WDH)}
+
+export const lektion=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??Date.now(),n=naechster(lesen(st),h.S,g);
+ const L=n.art==='lektion'&&h.S.lektionen(n.stufe,g).find(x=>x.id===n.id);
+ // Probelektionen (KL liefert die Stufe noch nicht): ruhiger Satz statt einer leeren Lektion; nichts wird abgehakt
+ if(!L||L.probe){h.seite(()=>baldHtml({titel:n.titel||'Lektion',satz:BALD.lektion,rate:h.rate?.()??1}),BALD.lektion);return h.app().tab('home')}
+ return h.app().start(tx(L.titel,g),async()=>{const c=h.app(),t0=jetzt(),vorbei=()=>jetzt()-t0>=GRENZE*60e3;let k=kartenLesen(st);
+  const raus=async()=>{c.ask('');c.say(SATZ.abbruch);await c.pause?.(1200);c.alive();return c.tab('home')};
+  // 1. Wiederholung: nur die fälligen Stellen, höchstens WDH
+  const wdh=faellige(k,jetzt(),L.id);if(wdh.length)c.say(SATZ.frueher);
+  for(const[id,kt]of wdh){const r=await allein(c,kt.a,g);if(r.abbruch)return raus();verbuchen(k,id,kt.a,r,jetzt());kartenSchreiben(st,k);if(!await weiterOder(c))return raus()}
+  if(wdh.length)c.say(SATZ.neu);
+  // 2. Die Schritte; was gezeigt werden musste, kommt am Ende noch einmal
+  const nach=[];
+  for(const[i,s]of L.schritte.map((s,i)=>[i,s])){if(s.art==='spiel'&&vorbei())continue;
+   let r;
+   if(s.art==='zeig'){c.say(tx(s.text,g));await vorfuehren(c,s);r={}}
+   else if(s.art==='zusammen')r=await zusammen(c,s,g);
+   else if(s.art==='spiel')r=await spiel(c,s,g,h.rng);
+   else{r=await allein(c,s,g);if(!r.abbruch){const id='k|'+L.id+'|'+i;if(r.fehl||k.karten[id]){verbuchen(k,id,s,r,jetzt());kartenSchreiben(st,k)}if(r.gezeigt){nach.push(s);c.say(SATZ.gleich)}}}
+   if(r.abbruch)return raus();if(!await weiterOder(c))return raus()}
+  for(const s of nach){if(vorbei())break;const r=await allein(c,s,g);if(r.abbruch)return raus();if(!await weiterOder(c))return raus()}
+  // 3. Abschluss: abhaken, ein Satz, was gelernt wurde
+  const o=lesen(st);schreiben(st,{...o,fertig:{...o.fertig,[L.id]:datum(jetzt())}});
+  const ziel=tx(L.ziel,g).replace(/[.!]$/,'');c.B.arrows([]);c.B.hint([]);c.ask('');c.say(SATZ.gelernt+' '+ziel+'.','good');
+  await c.choose([[KNOPF.start,1,1]]);c.alive();return c.tab('home')})};

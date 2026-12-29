@@ -25,7 +25,8 @@ const PROBE_TITEL={turm:'Der Turm',laeufer:'Der Läufer',dame:'Die Dame',koenig:
  matt1:'Matt in einem Zug',mattdame:'Matt mit der Dame',mattturm:'Matt mit zwei Türmen',grundreihe:'Die Grundreihe',schaefermatt:'Das Schäfermatt',gabel:'Die Gabel',fesselung:'Die Fesselung',spiess:'Der Spieß',abzug:'Der Abzug',
  mitte:'Die Mitte',entwicklung:'Figuren raus',italienisch:'Italienisch',schwarz_e4:'Mit Schwarz gegen e4',schwarz_d4:'Mit Schwarz gegen d4',fallen:'Fallen',
  uhr:'Die Uhr',beruehrt:'Berührt, geführt',notation:'Züge aufschreiben',remis:'Remis',ruhe:'Ruhig bleiben'};
-const probeLektionen=(ST,stufe)=>(ST.find(s=>s.id===stufe)?.themen||[]).map(th=>({id:stufe+'-'+th,stufe,thema:th,titel:T(PROBE_TITEL[th]||th),ziel:T(PROBE_TITEL[th]||th),
+// probe:true: die Lektion (kinder/lauf.js) zeigt dann nur einen ruhigen Satz und hakt nichts ab
+const probeLektionen=(ST,stufe)=>(ST.find(s=>s.id===stufe)?.themen||[]).map(th=>({id:stufe+'-'+th,stufe,thema:th,probe:true,titel:T(PROBE_TITEL[th]||th),ziel:T(PROBE_TITEL[th]||th),
   schritte:[{art:'zeig',fen:'8/8/8/8/8/8/8/8 w - - 0 1',seite:'w',text:T('Schau mal.')}]}));
 export const PROBE={STUFEN:PROBE_STUFEN,lektionen:(stufe,gruppe)=>probeLektionen(PROBE_STUFEN,stufe)};
 // Echte Stufen von KL, je Stufe ohne Lektionen die Probelektionen; fehlt das Modul, die Probedaten. Ein fehlendes Modul ist kein Fehler.
@@ -84,7 +85,7 @@ export function wegHtml({weg:w,rate=1}){const satz=w.some(s=>s.zustand==='jetzt'
  <ol class="kz-weg">${w.map(s=>`<li class="kz-${s.zustand}"${s.zustand==='jetzt'?' aria-current="step"':''}><i>${s.zustand==='fertig'?ic('fertig',22):''}</i><b>${esc(s.titel)}</b>${s.zustand==='jetzt'?'<small>Hier bist du</small>':''}</li>`).join('')}</ol>
  ${leisteHtml(rate)}</div>`}
 // Abläufe in kinder/lauf.js (je Art eine Funktion); was noch nicht fertig ist (KZ.4 bis KZ.6), zeigt einen ruhigen Satz statt eines Fehlers
-export const LAEUFE=['einstieg','pruefung'];
+export const LAEUFE=['einstieg','pruefung','lektion'];
 // Was noch nicht fertig ist (KZ.3 bis KZ.6), zeigt einen ruhigen Satz statt eines Fehlers
 export const BALD={los:'Das kommt sehr bald. Dann fangen wir hier zusammen an.',pruefung:'Das kommt sehr bald. Dann machen wir hier weiter.',lektion:'Das kommt sehr bald. Dann lernst du hier Schritt für Schritt.',
  spielen:'Bald spielst du hier gegen einen freundlichen Gegner.',aufgaben:'Bald gibt es hier kleine Rätsel für dich.'};
