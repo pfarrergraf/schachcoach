@@ -157,6 +157,31 @@
   4 bewusst nicht gezeigt (Widerlegung). Vorher 678 offen + 250 Fragen als Ausnahme. Commit d87c5bb, Gate grün auf Merge 2b0a909
   (main 1d461cc, 1040 Tests).
 
+- **ZG.10 dritter Teil** (noch nicht abgehakt): Tipp mit gesuchtem Zug. `app.js` gibt bei `x.h` den Zug als `{ziel}` an `say()`
+  (Aufgabe ohne Frage über `ask(…,{ziel:x.h&&x.m})`, Knopf „Tipp“, `hint()` in der Partie mit Lektion); `say` → `zgText` →
+  `zgBezug` (`d.ziel`) → `vorfuehrung` → `schritte(opt.ziel)`. In `zeigen.js` `gesucht(k)` vor `bestimmt(k)`: Startfeld des Zugs,
+  wenn Art/Linie passen und der Satz die ziehende Figur nennt (`ZIEHT`: Nominativ oder bloßer Name am Satzanfang, dein…, „mit dem
+  …“, Akkusativ nur nach Bring/Entwickle/Zieh/Stell/Setz/Hol/Opfere/Führ); nie nach Greif, Verneinung (`NEGVOR`), Nebensatz
+  (`ZWEIT`), Mehrzahl, fremder Farbe; Geschlecht des Begleitworts geprüft. Gilt auch in Sätzen, die den Zug umschreiben (Marke z 0,
+  `verdeckt()` nimmt nur den Zug). Fragen nie. Werkzeug: `texte()` gibt `ziel` bei h, `pruefen`/`zeigtEtwas` reichen es weiter.
+  Alle 167 aufgelösten Texte und alle übrigen geänderten Marken (369 Zeilen) von Hand geprüft. Stand: 521 offen (Lektion 492:
+  Fragen 304, Tipps 119; Kofferpacken 27), 4 bewusst nicht gezeigt. Commit 13cdf29, Gate grün auf Merge 201c6ef (main 6a4aa02,
+  1052 Tests). Nicht verdrahtet: `say(x.h)` nach falschem Zug (`userMove`) – dort steht das Brett schon anders; mit `{fen}` würde
+  die Vorführung ohne `eingabe` den Lösungszug zeigen, deshalb bewusst ohne `ziel`.
+
+- **ZG.10 vierter Teil** (Commit b782c3a, Gate grün auf Merge d997772, 1067 Tests): `bestimmt()` in `zeigen.js` klärt eine Figur
+  ohne Farbe über die Beziehung im Satz. Nominativ: „ist angegriffen/bedroht/hängt“ → von der anderen Farbe angegriffen, „gibt
+  Schach“ → greift den König an. Sonst das letzte Verb vor der Figur im Teilsatz, wenn der Lernende handelt (Befehl ohne -t, du-Form
+  auf -st, „Welcher Zug …“), nur Füllwörter dazwischen (`WIRKT`, `handelt`, `LUECKE`): bring/zieh/stell/entwickle … eigen, greif/jag/
+  frag/vertreib gegnerisch, nimm/schlag/hol dir|zurück → schlagbare gegnerische (nicht direkt nach eigenem Schlagzug); „mit dem …“
+  eigen, „gegen die …“ gegnerisch (nicht beim Tausch); Ziel „nach f3“ nur für eine Figur, die dorthin kann. 145 Texte mit neuen
+  Marken, alle von Hand geprüft (dabei sieben Fehlgriffe gefunden und per Regel samt Test ausgeschlossen: „Holt Schwarz …“,
+  „Schlägt er …“, „Stellt er …“, „Nimmt“ als „Nimm“, „gegen“ beim Tausch, „Du nimmst den Läufer.“ nach Kxf7, „nach b8“
+  unerreichbar). Ausnahme im Werkzeug (`ausnahme()`): Frage einer Lektion ohne Feld/Zug, deren Figuren in beiden Farben doppelt
+  stehen. Stand: 308 offen (Lektion 281: Fragen 104, Tipps 109; Kofferpacken 27), 153 bewusst nicht gezeigt (149 Fragen, 4
+  Materialbilanz). In der App erreichen Marken auf Fragen das Brett nur über Antippen und „Zeig es mir“: `zgFrei` sperrt die
+  Vorführung von selbst, solange das Brett wartet (`B._can`).
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Züge eines Satzes ohne Variante gelten für die folgenden Sätze desselben Absatzes; Züge einer Variante nur im eigenen
@@ -208,15 +233,11 @@
 
 ## Nächster Schritt
 
-ZG.10 dritter Teil: Tipps und Fragen der Lektionen, deren Figur zweimal in derselben Farbe steht („Der Springer geht über den
-Rand.“). Der Tipp-Aufruf in `app.js` (`userMove`, Knopf „Tipp“: `say(x.h)`; ebenso `hint` um Zeile 556) übergibt den gesuchten
-Zug als Option über `say` → `zgText`/`zgBezug` → `vorfuehrung` → `schritte` (`opt.ziel`, SAN). In `bestimmt()` gilt dann:
-nur Nominativ („Der Springer …“) oder „dein“, Art = Figur des gesuchten Zugs → deren Startfeld. Nie der Akkusativ („Greif den
-Springer an.“ meint den gegnerischen). Nur Tipps, nicht Fragen: Bei „Und jetzt der Springer?“ verriete die Marke die Wahl.
-Fragen nur aus dem Text klären (Beziehung, etwa „ist angegriffen“), den Rest als enge Ausnahme mit Grund und Test. Kein neuer
-`say(`-Aufruf und kein dritter `zgText(` (Tests zählen). `texte()` gibt für `h` den Zug `M(x)` mit, damit das Werkzeug dasselbe
-sieht. Befund: Bei Frage und Tipp ist `B._can` schon gesetzt, `zgFrei` verhindert die Vorführung von selbst; sie läuft nur auf
-Antippen oder „Zeig es mir“ (dann verdeckt). Prüfen, ob bei wartendem Brett wenigstens Marken ohne Züge von selbst erscheinen.
-Die erste Tippstufe wird so zur zweiten („Diese Figur ist gefragt“): in `docs/zeigen.md` begründen, Zähler `h`/`clean` nicht
-anfassen. Danach `--ohne --schreiben`, Rest bewerten; ZG.10 erst bei 0 offenen in geführten Abläufen abhaken. Dann ZG.5
-(`warumFrage` in `kette.js` übergibt die Stellung vor dem gefragten Zug an `say()`), ZG.7, ZG.6 (Leiste `#zgl` in 390 px ansehen).
+ZG.10 fünfter Teil. (1) `zgFrei` bei wartendem Brett: prüfen, ob reine Marken (ohne Züge) von selbst erscheinen sollen, damit die
+Marken auf Fragen ohne Antippen sichtbar sind, und dabei den Befund „erster Tipp während einer Vorführung verlor den Zug“ erneut testen.
+(2) Übrige offene Fragen (104): 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“), den `verdeckt()`
+herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern); König/Dame ohne
+prüfbare Beziehung („Der König ist noch in der Mitte.“), Mehrzahl („Die Damen stehen sich gegenüber.“ → beide Damen?), „ist weg“.
+(3) Tipps (109, `node tools/zeigen-abdeckung.mjs --ohne | grep " h –"`) und Kofferpacken (27) sichten. ZG.10 erst bei 0 offenen
+abhaken. Zwei Lücken der Tipp-Verdrahtung: `say(x.h)` nach falschem Zug (vermutlich erst nach `wrongShow` sagen) und `zgAusf`
+(„Ausführlich“, ohne `ziel`). Dann ZG.5 (`warumFrage` in `kette.js`), ZG.7, ZG.6 (Leiste `#zgl` in 390 px).

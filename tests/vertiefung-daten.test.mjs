@@ -23,7 +23,7 @@ const sicht=(fen,seite)=>{const c=new Chess(fen);if(c.isCheckmate())return c.tur
 test('VT.2 Pilot: genau die vier Stellungen, jede besteht alle Prüfungen gegen Brett und Daten',()=>{
  assert.deepEqual(E.map(([k])=>k).sort(),PILOT.map(P=>Vt.epd(Vt.start(P))).sort());
  assert.equal(D.v,Vt.V);
- for(const [k,e] of E)assert.deepEqual(Vt.pruefe(e,k,Q),[],e.zuege)});
+ for(const [k,e] of E)assert.deepEqual(Vt.pruefe(e,k,{...Q,vorrat:paket(e)}),[],e.zuege)});
 
 test('VT.2 Tiefe 20 oder mehr; jede Bewertung steht in vertiefung-wert.json mit derselben Tiefe',()=>{
  assert.ok(D.sf.tiefe>=Vt.K.TIEFE_MIN);assert.equal(W.tiefe,D.sf.tiefe);assert.equal(R.TIEFE,D.sf.tiefe);
@@ -108,3 +108,21 @@ test('VT.8 a moegl: je Frage alle legalen Züge mit Wert und Folge, wie in verti
   for(const [i,[z,cp,f]] of x.z.entries()){assert.equal(cp,L[i].cp,k+' '+z);assert.equal(Wl.zug(fen,L[i].pv[0]).san,z);
    const g=new Chess(fen);g.move(z);for(const s of f?f.split(' '):[])g.move(s);if(i)assert.ok(cp<=x.z[i-1][1],'beste zuerst')}}
  assert.ok(n>=20,'Fragen: '+n)});
+
+test('VT.8 d Fehlerfolgen (Feld fehler) belegt: Folge des Vorrats, dann die Züge von Stockfish; cp und gegen aus vertiefung-wert.json',()=>{
+ let n=0;
+ for(const [,e] of E)for(const x of e.fehler||[]){const w=e.zuege+' | '+x.ab+' '+x.zug,P=paket(e),s0=Vt.start(e),vor=Vt.spiele(x.ab,s0).fen,f1=Wl.zug(vor,x.zug).after,f=x.folge.split(' ');n++;
+  // nur, wo der Vorrat keinen Gewinn liefert, und nur für Fehler der Art 'f'
+  const offen=[];Vt.fehler(P,{...e,fehler:undefined},{offen});assert.ok(offen.some(o=>o.k=='f'&&o.ab.join(' ')==x.ab&&o.zug==x.zug),w+': steht nicht offen');
+  // Folge = Folge des Vorrats, dann linie wie im Werkzeug; höchstens einmal weicht ein Zug des Gegners ab: das Zurückschlagen auf
+  // dem Feld des eigenen Schlagzugs davor, danach wieder linie
+  const zv=offen.find(o=>o.ab.join(' ')==x.ab&&o.zug==x.zug).f,MAX=Vt.K.FEHLER_FOLGE_MAX,soll=(ab,fen,n)=>{const o=[];
+   for(const z of zv.slice(ab.length)){if(ab.length+o.length>=MAX||!Wl.zug(fen,z))break;o.push(z);fen=Wl.zug(fen,z).after}return[...o,...linie(e,fen,MAX-ab.length-o.length)]};
+  const S=soll([],f1,MAX);let k=f.findIndex((z,i)=>z!=S[i]),fen=f1;
+  if(k>=0){assert.equal(k%2,1,w+': ein eigener Zug weicht ab ('+k+')');const g=Vt.spiele(f.slice(0,k+1),f1).zuege;
+   assert.ok(g[k].captured&&g[k].to==g[k-1].to&&g[k-1].captured,w+': Abweichung ist kein Zurückschlagen');
+   const vor2=Vt.spiele(f.slice(0,k+1),f1).fen,L=linie(e,vor2,MAX-k-1);assert.deepEqual(f.slice(k+1),L.slice(0,f.length-k-1),w+': nach dem Zurückschlagen nicht linie')}
+  for(const z of f)fen=Wl.zug(fen,z).after;
+  const c=new Chess(fen);
+  if(c.isCheckmate())assert.equal(x.cp,Vt.K.MATT_CP,w);else{assert.equal(x.cp,-wert(fen).cp,w+': cp');assert.equal(x.gegen,sanU(fen,wert(fen).pv[0]),w+': gegen')}}
+ assert.ok(n>=1,'Pilot hat Fehlerfolgen aus Stockfish (Englund 4...Sxe5)')});

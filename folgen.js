@@ -201,7 +201,7 @@ const FARBE={'!!':'good','!':'good','?!':'trap','?':'trap','??':'trap'};
 // Abspielen. ctx: {B,say,ask,acts,bar,line,tick,alive,talk,hush,quiet}. Liefert 'fertig' oder wird durch alive() abgebrochen.
 export async function zeige(ctx,F,warte=ms=>new Promise(r=>setTimeout(r,ms))){const{B,say,acts,bar,line,tick,alive,talk,hush,quiet}=ctx,P=bilder(F);let i=0,aus=false,weck=()=>{};
  const anf=n=>{while(n>0&&!P[n-1].text)n--;return n},geh=n=>{hush();i=n;weck('sprung')};   // anf: erstes Bild des Schritts
- const zurueck=()=>geh(anf(Math.max(0,anf(i)-1))),vor=()=>{let n=P[i].text?i+1:i;if(aus||!P[i].text)while(n<P.length-1&&!P[n].text)n++;geh(n)};
+ const zurueck=()=>geh(anf(Math.max(0,anf(i)-1))),vor=()=>{if(!P[i])return;let n=P[i].text?i+1:i;if(aus||!P[i].text)while(n<P.length-1&&!P[n].text)n++;geh(n)};
  const knoepfe=()=>acts([['Zurück',zurueck],aus?['Weiter',()=>{aus=false;knoepfe();weck('sprung')},1]:['Pause',()=>{aus=true;hush();knoepfe();weck('halt')}],['Vor',vor]]);
  knoepfe();
  while(i<P.length){alive();const b=P[i],n=i;B.set(b.fen,{side:F.side,last:b.last});if(b.zug)tick();if(b.a.length)B.arrows(b.a);if(b.m)B.badge(b.last.to,b.m,FARBE[b.m]);ctx.wert?.(b.fen);bar((i+1)/P.length);line(b.k,null);

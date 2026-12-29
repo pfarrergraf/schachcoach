@@ -87,9 +87,9 @@ test('spielbar: drittbeste Möglichkeit, Satz mit Rang, besserem Zug und „geht
  const r=await urteil('e4 e5 Nf3 Nc6','d4',{rechne});
  assert.equal(r.stufe,'spielbar');assert.equal(r.rang,3);assert.equal(r.bester,'Bb5');
  assert.ok(r.abstand>Co.K.GLEICH_CP&&r.abstand<=Co.K.SPIELBAR_CP);
- assert.ok(r.satz.startsWith(Co.FEST.rang3+' Noch besser ist Bb5.'),r.satz);assert.ok(r.satz.endsWith(Co.FEST.gehtAuch));
- // kein einfacher Grund: der Satz sagt es ehrlich mit dem Abstand
- assert.ok(r.gruende.some(g=>g.art=='abstand'&&g.text.includes('der Unterschied ist klein')));assert.equal(r.folge,null)});
+ assert.ok(r.satz.startsWith(Co.FEST.rang3+' Stockfish zieht Bb5 vor'),r.satz);assert.ok(r.satz.endsWith(Co.FEST.gehtAuch));
+ // kein einfacher Grund: der Satz sagt es ehrlich mit dem Abstand, der den besseren Zug schon nennt – „Noch besser ist …“ fehlt (CO.7)
+ assert.ok(r.gruende.some(g=>g.art=='abstand'&&g.text.includes('der Unterschied ist klein')));assert.ok(!r.satz.includes(Co.fuell(Co.FEST.nochBesser,{best:'Bb5'})),r.satz);assert.equal(r.folge,null)});
 
 test('vorgerechnete Werte gehen vor der Rechnung',async()=>{
  const wert=f=>WERTE[epd(f)+'|']??null;
@@ -101,7 +101,8 @@ test('Vergleich nur mit dem gemessenen Zug: Repertoirezug Lf4 schwächer als der
  const r=await urteil('d4 d5','Nc3',{baum,wert:f=>L[epd(f)]??null,rechne:nie});
  assert.equal(r.stufe,'spielbar');assert.equal(r.rang,2);assert.equal(r.bester,'c4');assert.equal(r.haupt,'Bf4');assert.equal(r.abstand,20);
  assert.ok(!/Noch besser ist Bf4|zieht Bf4/.test(r.satz),r.satz);
- assert.ok(r.satz.includes('Noch besser ist c4. Dein Repertoire spielt hier Bf4.'),r.satz)});
+ // der Abstand nennt c4 schon, „Noch besser ist c4.“ fehlt darum (CO.7)
+ assert.ok(r.satz.includes('Dein Repertoire spielt hier Bf4. Stockfish zieht c4 vor, um 0,2 Bauern'),r.satz);assert.equal(r.satz.split('c4').length-1,1,r.satz)});
 
 test('gleich: höchstens zehn Hundertstel hinter dem besten',async()=>{
  const r=await urteil('e4 c5','Nc3',{rechne});assert.equal(r.stufe,'gleich');assert.ok(r.abstand<=Co.K.GLEICH_CP);

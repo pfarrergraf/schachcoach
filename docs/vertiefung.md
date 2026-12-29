@@ -75,16 +75,28 @@ Weiß, der Material kostet, gibt es hier nicht.“). Fehler im ersten Zug, die s
 der Liste der Stimme), Einleitung, Lage und der Satz ohne Fehler werden gesprochen.
 
 - Schluss der Folge: nach dem eigenen Zug, an dem der Vorteil greifbar ist (wie der Schluss der Verwertung), sonst an der letzten
-  ruhigen Stelle in höchstens zwölf Halbzügen. Ruhig heißt: Der nächste Zug des Gegners (Folge, sonst der beste des Vorrats)
-  schlägt nichts; kennt der Vorrat keinen, darf der Gegner nichts schlagen können. Sonst stünde ein Gewinn da, den der Gegner
-  sofort zurückholt (Englund 4...Sxe5 5.Sxe5: fxe5).
+  ruhigen Stelle in höchstens 15 Halbzügen (`K.FEHLER_FOLGE_MAX`; die Verwertung bleibt bei zwölf: Dort reicht ein greifbarer
+  Vorteil, hier soll das Ergebnis auf dem Brett stehen, und London ...Db6 gewinnt den Bauern erst im 13. Halbzug). Ruhig heißt:
+  Der nächste Zug des Gegners (Folge, sonst der beste des Vorrats) schlägt nichts; kennt der Vorrat keinen, darf der Gegner
+  nichts schlagen können. Sonst stünde ein Gewinn da, den der Gegner sofort zurückholt.
 - Gewinn = Materialsaldo am Ende minus vor dem Fehler (in Bauern), oder Matt.
+- Zweite Quelle (`fehler` im Eintrag, Regel 9 in `tools/vertiefung.mjs`): Endet die Folge des Vorrats vor dem Gewinn, rechnet das
+  Werkzeug für Fehler der Art `f` weiter: Folge des Vorrats, dann Repertoirezug bzw. Hauptvariante von Stockfish (Tiefe 22, Cache
+  `vertiefung-wert.json`), gleicher Schluss, `gegen` = bester Zug des Gegners an der ruhigen Stelle. Endet die Folge mit einem
+  eigenen Schlagzug, den der Gegner zurückschlagen könnte, zeigt sie das Zurückschlagen (billigster Stein) und die Strafe, wenn
+  danach noch eine ruhige Stelle mit Gewinn kommt: Englund 4...Sxe5 5.Sxe5 ist nach Stockfish schon ruhig (der beste Zug von
+  Schwarz schlägt nicht), aber der Lernende soll sehen, warum fxe5 nicht geht. Ungenauigkeiten (`u`) rechnet das Werkzeug nicht
+  nach (Eröffnungsungenauigkeiten ohne Gewinn sollen fehlen). `Vt.fehler` liest das Feld nur, wenn der Vorrat keinen Gewinn
+  liefert, und meldet sonst offene Fälle (`opt.offen`). Dieselbe Stellung nach dem Fehler (Zugumstellung) steht einmal da, mit dem
+  häufigeren Weg. `pruefe` prüft Weg, Folge (endet mit dem eigenen Zug), ruhigen Schluss, Gewinn und die Antwort des Vorrats.
 
-Stand (29.12.): drei Fehler über zwei Einträge. Englund: 2...Lc5 3.Sf3 Lxf2+ 4.Kxf2 (0,9 % der Partien aus der Stellung; Läufer
-gegen Bauern, greifbar), 2...f6 3.Sf3 fxe5 4.Sxe5 Df6 (0,7 %; ein Bauer mehr nach elf Halbzügen); London-Hauptlinie ...Lb4+ c3
-La5 (2,1 %; ein Bauer mehr). London 2...c5 3.e3 und Caro-Kann-Vorstoß: keiner. Nicht dabei, weil der Baum vor dem Gewinn endet:
-Englund 2...f6 3.Sf3 Sc6 4.e4 Sxe5 (5.Sxe5 fxe5 6.Dh5+ gewinnt den Turm; der Vorrat rechnet nach 5.Sxe5 nicht weiter) und London
-2...c5 3.e3 Sc6 4.Sf3 Db6 (189 cp, die Folge endet mitten im Abtausch).
+Stand (29.12., vorher drei Fehler über zwei Einträge): fünf Fehler über drei Einträge. Englund: 2...f6 3.Sf3 Sc6 4.e4 Sxe5 (0,95 %
+der Partien aus der Stellung, auch über 2...Sc6 3.Sf3 f6 4.e4; 5.Sxe5 fxe5 6.Dh5+ g6 7.Dxe5+ De7 8.Dxh8, ein Turm mehr, aus
+`fehler`), 2...Lc5 3.Sf3 Lxf2+ 4.Kxf2 (0,9 %; Läufer gegen Bauern, greifbar), 2...f6 3.Sf3 fxe5 4.Sxe5 Df6 (0,7 %; ein Bauer
+mehr nach elf Halbzügen); London 2...c5 3.e3 Sc6 4.Sf3 Db6 (2,6 %; nach 13 Halbzügen ...Sxd5 Dxd5 ein Bauer mehr, aus dem
+Vorrat); London-Hauptlinie ...Lb4+ c3 La5 (2,1 %; ein Bauer mehr nach 15 Halbzügen, nicht greifbar). Caro-Kann-Vorstoß: keiner.
+Geprüft gegen die Daten in `tests/vertiefung-daten.test.mjs` (Folge des Vorrats, dann die Züge von Stockfish, cp und `gegen` aus
+`vertiefung-wert.json`).
 
 ### Repertoirezug als Antwort (vt-q1, Entscheidung 29.12.)
 
