@@ -51,7 +51,7 @@ export const FEST={
  entschieden:'Stockfish zieht {best} vor; der Unterschied ist entscheidend.',
  offen:'Die Rechnung ist hier noch nicht fertig.',
 };
-const fuell=(t,v)=>t.replace(/\{(\w+)\}/g,(_,k)=>v[k]??'{'+k+'}');
+export const fuell=(t,v)=>t.replace(/\{(\w+)\}/g,(_,k)=>v[k]??'{'+k+'}');
 const liste=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' und '+a.at(-1);
 const kappe=cp=>Math.max(-K.KAPPE_CP,Math.min(K.KAPPE_CP,cp));
 export const epd=fen=>fen.split(' ').slice(0,4).join(' ');
@@ -207,6 +207,7 @@ Object.assign(FEST,{
 // Knöpfe der Wahl bei „spielbar“ (Beschriftung, nicht gesprochen)
 export const WAHL={meine:'In meiner Variante weiter',haupt:'Zurück zur Hauptvariante'};
 export const schluessel=(fen,san)=>epd(fen)+'|'+san;
+const HINWEIS=['uebergang','umstellung','falle','falle-gegen'];
 
 // Knoten zu einer Stellung im Baum einer Farbe, gleich wer am Zug ist -> {B, id, n} oder null
 function knotenBei(B,fen){if(!B?.K)return null;const id=index(B).get(epd(fen));return id==null?null:{B,id,n:B.K[id]}}
@@ -238,12 +239,14 @@ export async function gegnerZug(fen,q={},{rng=Math.random,gesehen=new Set,...o}=
 
 // Wo man steht, vor dem eigenen Zug: Name (wenn er neu ist), letzter Zug des Gegners, was er ändert. Nennt nie den erwarteten Zug:
 // ein Hinweis des Baums, der ihn (englisch oder deutsch) enthält, und die Hinweise zu Fehlern des Gegners („bestrafen: dxe5“) entfallen.
-function enthaelt(t,san,de){if(!san)return false;const w=new Set(t.split(/[\s.,;:!?()…\/–-]+/).map(x=>x.replace(/[+#]/g,'')));
+export function enthaelt(t,san,de=deStd){if(!san)return false;const w=new Set(t.split(/[\s.,;:!?()…\/–-]+/).map(x=>x.replace(/[+#]/g,'')));
  return[san,de(san)].some(s=>w.has(s.replace(/[+#]/g,'')))}
-export function lage({name=null,nameNeu=false,zug=null,kante=null,imBaum=true,warImBaum=true,soll=null},de=deStd){const t=[];
+// zusatz = weitere Texte zur Stelle (Hinweise des Baums, Begleiter): durch denselben Filter, jeder Text einmal
+export function lage({name=null,nameNeu=false,zug=null,kante=null,imBaum=true,warImBaum=true,soll=null,zusatz=[]},de=deStd){const t=[];
  if(name&&nameNeu)t.push(fuell(FEST.lageName,{name}));if(zug)t.push(fuell(FEST.lageZug,{zug}));
  if(!imBaum&&warImBaum)t.push(FEST.lageAussen);else if(imBaum&&!warImBaum)t.push(FEST.lageZurueck);
  if(kante?.k=='f')t.push(FEST.lageFehler);else{if(kante?.k=='a')t.push(FEST.lageAbweichung);if(kante?.h&&!enthaelt(kante.h,soll,de))t.push(kante.h)}
+ for(const z of zusatz)if(z&&!t.includes(z)&&!enthaelt(z,soll,de))t.push(z);
  return t}
 
 // Beim Zeigen der Folge (ungenau, Fehler) nur das sagen, was die Kurzfassung noch nicht gesagt hat: m = urteilMehr(kurz)
@@ -252,7 +255,8 @@ export const mehrSaetze=m=>({schritte:m.folge?.schritte||[],ergebnis:m.folge?.er
 // runde(start, quellen, optionen) -> Zustand s
 //  start   {system} (Zug 1 eines Systems; Farbe aus dem Baum) oder {farbe, pfad:[SAN] | fen} (Lektion, Falle, benannte Stellung)
 //  quellen wie urteil (baum = {weiss, schwarz}, wert, rechne, warum …) und für den Gegner: vorrat, mensch (human.json), buch (book.json),
-//          spiele(fen) -> Zug (Stockfish auf der Stufe), name(fen) -> Name außerhalb des Baums (openings.json)
+//          spiele(fen) -> Zug (Stockfish auf der Stufe), name(fen) -> Name außerhalb des Baums (openings.json),
+//          begleite(farbe, sans) -> [{t}|Text] (Begleiter nach dem Gegnerzug; nur gegen den Coach, entscheidet der Aufrufer)
 //  optionen rng, gesehen (Menge von schluessel), ende (Zugnummer; sonst 12 bis 15 per Zufall), mehr, luecken
 // Ablauf: await s.schritt() -> {art:'gegner', san, fen, nach, quelle, anteil, neu} | {art:'du', fen, nr, lage:[Sätze], soll} |
 //  {art:'ende', grund, text}; await s.antworte(san) -> {urteil (urteilKurz), aktion:'weiter'|'wahl'|'nochmal'|'zeigen', versuch, zug};
@@ -261,7 +265,7 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
  const q=quellen,system=start.system??null;let farbe=start.farbe??null;
  if(!farbe&&system)farbe=['weiss','schwarz'].find(f=>q.baum?.[f]?.systeme?.some(x=>x.id==system))??null;
  if(!farbe)throw new Error('Farbe oder System fehlt');
- const B=q.baum?.[farbe],seite=farbe=='weiss'?'w':'b',c=new Chess(start.fen||undefined);if(!start.fen)for(const z of start.pfad||[])c.move(z);
+ const B=q.baum?.[farbe],seite=farbe=='weiss'?'w':'b',c=new Chess(start.fen||undefined),vor=[];if(!start.fen)for(const z of start.pfad||[])vor.push(c.move(z).san);
  const s={farbe,system,seite,fen:c.fen(),hist:[],zuege:[],gesehen:new Set(gesehen),neuGesehen:[],ende:null,endeZug:ende??K.ENDE_VON+Math.floor(rng()*(K.ENDE_BIS-K.ENDE_VON+1)),
   name:null,imBaum:!!knotenBei(B,c.fen()),wert:null,offen:null,letzter:null};
  const uq={...q,system},nr=()=>+s.fen.split(' ')[5];
@@ -278,7 +282,10 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
    ziehen(g.san,'gegner');s.letzter=g;return{art:'gegner',san:g.san,fen,nach:s.fen,quelle:g.quelle,anteil:g.anteil,neu:g.neu,kante:g.kante}}
   if(nr()>s.endeZug)return aus('zug',FEST.endeZug);
   const k=knotenBei(B,s.fen),imBaum=!!k,name=k?Bm.positionen(B).get(k.id)?.name??null:q.name?.(s.fen)??null,soll=sollAn(s.fen);
-  const l=lage({name,nameNeu:!!name&&name!=s.name,zug:s.letzter?.san??null,kante:s.letzter?.kante??null,imBaum,warImBaum:s.imBaum,soll});
+  // was der Gegnerzug ändert: Hinweise des Baums zur Stelle (ohne den zum Gegnerfehler, den sagt lageFehler) und der Begleiter
+  const zusatz=[...(k?Bm.hinweise(B,k.id).filter(h=>HINWEIS.includes(h.art)).map(h=>h.text):[]),
+   ...(q.begleite?.(farbe,[...vor,...s.hist.map(h=>h.san)])||[]).map(b=>b?.t??b)];
+  const l=lage({name,nameNeu:!!name&&name!=s.name,zug:s.letzter?.san??null,kante:s.letzter?.kante??null,imBaum,warImBaum:s.imBaum,soll,zusatz});
   if(name)s.name=name;s.imBaum=imBaum;s.letzter=null;
   s.offen={fen:s.fen,nr:nr(),ply:s.hist.length,soll,versuche:[],urteil:null,wahl:null,gezeigt:false,gespielt:null};
   return{art:'du',fen:s.fen,nr:nr(),lage:l,soll}};
@@ -286,7 +293,8 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
  s.antworte=async san=>{const x=s.offen;if(!x||x.wahlUrteil&&!x.wahl)throw new Error('Kein Zug erwartet');
   const r=await urteilKurz(x.fen,san,uq);x.versuche.push({san:r.zug,stufe:r.stufe});if(!x.urteil)x.urteil=r;
   const best=r.haupt??r.bester,wertVon=z=>z==r.zug?r.cp:z==r.bester&&r.bestCp!=null?r.bestCp:null;
-  if(r.stufe=='spielbar'){x.wahlUrteil=r;return{urteil:r,aktion:'wahl',versuch:x.versuche.length,zug:best}}
+  // spielbar außerhalb des Baums: keine Hauptvariante, zu der es zurückginge, also weiter
+  if(r.stufe=='spielbar'&&r.haupt){x.wahlUrteil=r;return{urteil:r,aktion:'wahl',versuch:x.versuche.length,zug:best}}
   if(r.stufe=='ungenau'||r.stufe=='fehler'){
    if(x.versuche.filter(v=>v.stufe=='ungenau'||v.stufe=='fehler').length<K.VERSUCHE||!best)return{urteil:r,aktion:'nochmal',versuch:x.versuche.length,zug:null};
    x.gezeigt=true;fertig(best,wertVon(best));return{urteil:r,aktion:'zeigen',versuch:x.versuche.length,zug:best}}

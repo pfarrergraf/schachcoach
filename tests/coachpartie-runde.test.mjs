@@ -144,3 +144,20 @@ test('Ende auf Wunsch und ohne Gegnerzug; Fehlbedienung wirft',async()=>{
 
 test('Feste Sätze der Runde ohne Platzhalter nennen keine Person',()=>{
  for(const t of Object.values(Co.FEST))assert.ok(!/\b(Magnus|Carlsen|Kasparov|Fischer)\b/.test(t),t)});
+
+test('Spielbar außerhalb des Baums: keine Wahl, weiter',async()=>{
+ const f=fen('a3 a6'),L={[epd(f)]:[{cp:20,pv:['e2e4']},{cp:5,pv:['d2d4']},{cp:0,pv:['g1f3']}]};
+ const s=Co.runde({farbe:'weiss',fen:f},{baum,wert:x=>L[epd(x)]??null},{rng:()=>0});assert.equal((await s.schritt()).art,'du');
+ const r=await s.antworte('d4');assert.equal(r.urteil.stufe,'spielbar');assert.equal(r.urteil.haupt,null);
+ assert.equal(r.aktion,'weiter');assert.equal(r.zug,'d4');assert.equal(s.hist.at(-1).san,'d4');assert.equal(s.offen,null);assert.throws(()=>s.waehle('haupt'))});
+
+test('Was der Gegnerzug ändert: Hinweise des Baums und Begleiter, ohne den erwarteten Zug',async()=>{
+ const B=baum.weiss,P=Bm.positionen(B),p=[...P.values()].find(x=>{const n=B.K[x.id];return n.e&&n.u&&x.pfad.length&&!Co.enthaelt(n.u,Co.eigenZug(B,n).m)});
+ assert.ok(p,'Knoten mit Übergang');const soll=Co.eigenZug(B,B.K[p.id]).m;let sans=null;
+ const begleite=(farbe,h)=>{sans=h;return[{t:'Er will Sg4 spielen.'},{t:'Jetzt spielst du '+de(soll)+'.'},'Er will Sg4 spielen.']};
+ const s=Co.runde({farbe:'weiss',pfad:p.pfad},{baum,begleite,rechne:nie},{rng:()=>0}),d=await s.schritt();
+ assert.equal(d.art,'du');assert.equal(d.soll,soll);assert.deepEqual(sans,p.pfad);
+ assert.ok(d.lage.includes(B.K[p.id].u),d.lage.join(' | '));
+ assert.equal(d.lage.filter(t=>t=='Er will Sg4 spielen.').length,1);assert.ok(!d.lage.some(t=>t.startsWith('Jetzt spielst du')),d.lage.join(' | '));
+ // der Hinweis zum Gegnerfehler kommt nicht doppelt: lageFehler steht dafür
+ assert.deepEqual(Co.lage({zug:'Bc5',kante:{k:'f',h:'Fehler.'},zusatz:['Plan.','Plan.','Jetzt Lxf7+.'],soll:'Bxf7+'}),['Der Gegner spielt Bc5.',Co.FEST.lageFehler,'Plan.'])});
