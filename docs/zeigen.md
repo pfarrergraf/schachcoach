@@ -3,7 +3,148 @@
 Die Schicht `zeigen.js` (PLAN.md, Abschnitt 18) zerlegt jeden Coach-Text in Sätze und zeigt je Satz Felder, Figuren,
 Beziehungen als Pfeile und genannte Züge auf dem Brett. Grundsatz: nichts Falsches zeigen. Ein Zug erscheint nur, wenn er
 regelgerecht und eindeutig ist, ein Pfeil nur, wenn die Beziehung am Brett besteht; sonst bleibt höchstens das Feld markiert.
-Regeln, Grenzen und Hinweise für neue Texte folgen mit ZG.7.
+
+Inhalt: Regeln mit Beispielen (ZG.1), Vorführung und Einbau (ZG.2, ZG.3), was bewusst nicht gezeigt wird, Hinweise für neue
+Texte (ZG.7), Tempo und Vorspulen (ZG.8), Kurzfassung (ZG.9), Kein Text ohne Brett (ZG.10), Abdeckung (ZG.4). Jede Regel hat
+in `tests/zeigen.test.mjs` mindestens zwei Beispiele, die greifen, und zwei, die nicht greifen dürfen. Die Beispiele unten
+stammen von dort.
+
+## Regeln (ZG.1)
+
+`schritte(text, fen, {seite, zugNr, letzter, ziel})` liefert je Satz `felder`, `figuren`, `pfeile`, `zuege`, `variante` und die
+Stellung `fen`, in der der Satz beginnt. Jede Marke trägt ihre Zeichenstelle im Text (`at`) und die Zahl der Züge des Satzes,
+nach denen sie gilt (`z`).
+
+**Sätze.** Ein Satz endet an `.`, `!`, `?` oder `…`, gefolgt von einem Großbuchstaben, einer Zahl, einem Anführungszeichen, einer
+Klammer oder einem Feld. Nicht nach Zugnummern („1. e4“, „10...a6“), nicht in Klammern und nicht nach Abkürzungen („z. B.“,
+„bzw.“, „vgl.“). Ein Zeilenwechsel beendet den Satz und den Absatz.
+
+**Züge in Notation.** Deutsch und englisch (S/N, L/B, T/R, D/Q), mit und ohne Zugnummer, mit „...“ oder „…“ für Schwarz, in
+Klammern, Rochade als `0-0` oder `O-O`, Umwandlung, Schach- und Mattzeichen, Bewertungszeichen („!?“).
+
+- greift: „1.e4 e5 2.Sf3“ in der Grundstellung; „Schwarz antwortet ...Sc6.“ nach 1.e4 e5 2.Sf3; „Weiß entwickelt sich
+  (2.Sf3 Sc6).“; „Weiß spielt 4.0-0 und dann Lxf7+.“ in der Italienischen Partie; „4.Dxf7# ist matt.“
+- nicht: „5.Sf3 kommt später.“ in der Grundstellung (die Zugnummer passt nicht); „Hier wäre Sf6 schön.“ mit Weiß am Zug; ein Zug,
+  der in der Stellung nicht regelgerecht ist („Weiß spielt 0-0.“ in der Grundstellung).
+
+**Nacktes Feld.** Ein Feld allein ist kein Zug, sondern eine Feldmarke: „e4 besetzt das Zentrum.“ markiert e4. Ein Bauernzug wird
+es nur, wenn es ohne Wort dazwischen neben anderen Zügen steht: „1.d4 d5 2.c4“, „Nach 1.e4 e5 kommt Sf3.“
+
+**Figur mit Feld.** „Springer c6“, „Dame auf d1“, „der Läufer f1“, Kurzform „den Sc6“: Marke auf der Figur, wenn sie dort steht.
+„Der Springer e4 fehlt.“ (dort steht keiner) markiert nichts; „Der Läufer soll nach c4.“ ist eine Feldmarke, keine Figur.
+
+**Beziehungen als Pfeil.** Nur wenn sie am Brett stimmen (`beziehung()`): die Figur wirkt auf das Feld (Linie frei, Bauer
+schräg vorwärts), dazu je Art:
+
+| Verb | Pfeil | Bedingung |
+|---|---|---|
+| hält, kontrolliert | blau | wirkt auf das Feld |
+| deckt, schützt | grün | Feld leer oder eigene Figur |
+| greift an, bedroht | rot | gegnerische Figur auf dem Feld |
+| fesselt | violett | Langschrittler, gegnerische Figur, dahinter auf derselben Linie König oder wertvollere Figur |
+| zielt auf | gelb | wirkt auf das Feld |
+
+- greift: „Der Springer c6 hält e5 und d4.“ (zwei Pfeile); „Der Läufer c4 bedroht f7.“; „Der Läufer b5 fesselt den Springer c6.“
+  nach 3...d6; „Qb3 greift den Bauern auf b7 an und deckt den Läufer auf c4.“ (zwei Pfeile, ein Subjekt).
+- nicht: „Der Läufer c1 hält h6.“ in der Grundstellung (d2 steht im Weg); „Der Springer f3 greift e4 an.“ (eigener Bauer);
+  „Der Läufer b5 fesselt den Springer c6.“ ohne d6 (dahinter steht nichts Wertvolleres auf der Linie).
+
+**Subjekt der Beziehung.** Figur mit Feld, ein Zug („Lc4 greift f7 an.“), ein Pronomen nach einer genannten Figur („Der Springer
+g1 ist stark. Er hält f3.“) oder nach einem Zug, der schon auf dem Brett steht („Sf6. Er greift e4 an.“). Ohne Feld zeigt
+„Der Läufer greift f7 an.“ nichts, ebenso „Er hält f3.“ ohne Figur davor. Beginnt der Satz mit der Beziehung („Deckt e5.“), ist das Subjekt der letzte Zug oder die Figur des vorigen
+Satzes, nicht in Fragen („Wer deckt e5?“). Verneinte Beziehungen („deckt e5 nicht mehr“, „Kein Läufer deckt b2.“) bekommen keinen
+Pfeil. Ziel als Gattung („Er greift die Dame an.“, „Der Läufer b5 greift den Springer an.“) nur, wenn
+genau eine Figur dieser Art die Beziehung erfüllt; „Der Springer f3 greift den Läufer an.“ ohne angegriffenen Läufer zeigt keinen
+Pfeil.
+
+**Umschreibungen als Zug.** Nur, wenn genau ein regelgerechter Zug passt:
+
+- nimmt, schlägt: „Der Springer f3 nimmt den Bauern e5.“, „Schwarz schlägt auf e4.“; auch mit Pronomen („Nimmt der Läufer ihn,
+  …“ nach „Der Springer c6 …“). Nicht, wenn zwei Figuren nehmen können („Schwarz nimmt auf d5.“ nach 1.e4 d5 2.exd5 Sf6 3.Sc3:
+  Dame und Springer).
+- tauscht auf: „Du tauschst auf c6.“ nach 3...a6 (nur der Läufer kann).
+- zieht nach … (zurück): „Der Läufer zieht nach b3 zurück.“, „Du ziehst den Springer nach e2.“; nicht, wenn zwei Springer
+  hinkönnen.
+- rochiert: „Weiß rochiert.“, „Du rochierst kurz.“; nicht, wenn die Rochade nicht erlaubt ist oder „lang“ nicht geht.
+
+**Zug steht schon auf dem Brett.** Ist ein genannter Zug der letzte Zug des Bretts, wird er nicht noch einmal gespielt, sondern
+als „steht schon“ markiert: „Nach 10...a6 ist e5 frei.“ markiert a6. Steht er nicht auf dem Brett, wird er gespielt
+(„Nach 3...a6 kommt Lxc6.“ vor a6: a6, dann Lxc6).
+
+**Zugfolge.** Züge bauen auf der Stellung auf, die die vorigen Züge desselben Satzes und Absatzes ergeben: „Weiß spielt 1.e4.
+Schwarz antwortet 1...e5.“ spielt beide. Ein neuer Absatz beginnt wieder in der echten Stellung. Scheitert ein Zug, fällt der
+Rest seiner Folge weg.
+
+**Varianten.** Als Variante gilt ein Satz mit Verb am Anfang und Komma („Nimmt der Läufer ihn, wird e5 frei.“), mit „Wenn“,
+„Falls“, „Angenommen“, eine Frage („Nach 3...a6?“), Konjunktiv oder „kann“ („Würde Schwarz a6 spielen, folgt Lxc6.“). Ihre Züge
+gelten nur im Satz, danach steht wieder die echte Stellung. Am Brett tragen sie das Kennzeichen „Variante“, im Text ist der Satz
+abgesetzt. Keine Varianten: „Nach 10...a6 tauschst du auf d6.“, „Jetzt tauscht Weiß, dann kommt Sf3.“
+
+**Plan einer Seite.** Eine Liste von Zügen derselben Seite, getrennt nur durch Komma, „und“, „dann“ („Danach folgen Sf3, Lc4 und
+0-0.“): Die andere Seite setzt dazwischen aus, die Züge ab dem zweiten tragen das Kennzeichen Variante. „Sf3 oder Lc4“ zeigt nur
+den ersten, denn „oder“ ist keine Folge.
+
+**Drohung und Plan des Gegners.** „Jetzt droht ...a6.“, „Gegen ...Db6 brauchst du einen Plan.“: Der Zug des Gegners wird als
+Variante gezeigt, auch wenn er nicht am Zug ist. Nicht, wenn der Zug schon steht oder nicht geht.
+
+**Bestimmte Figur ohne Feld** („Der Turm.“, „Sein König“, „Greif den Springer an.“, Tipp mit gesuchtem Zug): siehe
+„Kein Text ohne Brett (ZG.10)“ unten.
+
+## Vorführung und Einbau (ZG.2, ZG.3)
+
+Jeder Text aus `say()` in `app.js` geht durch `zgText()`; einen zweiten Weg gibt es nicht. Die Stellung kommt vom Aufrufer
+(`say(t, c, v, {fen})`), sonst ist es die des Bretts beim Erscheinen. `vorfuehrung()` in `zeigen.js` macht daraus Bilder
+(`ablauf()`): je Satz ein Bild mit Marken, danach je Zug ein Bild mit sichtbarem letztem Zug, am Ende wieder die echte Stellung.
+
+- Takt: ohne Ton etwa 62 ms je Zeichen, mindestens 1,8 s je Satz, 1,2 s je Zug. Mit Ton wechselt der Satz, wenn die Stimme beim
+  nächsten ist. Bei „weniger Bewegung“ springen die Züge ohne Animation.
+- Der laufende Satz ist im Text hervorgehoben. Sätze, Felder und Züge im Text sind antippbar und zeigen sich erneut; „Zeig es
+  mir“ führt die ganze Erklärung noch einmal vor.
+- Von selbst läuft sie nur bei freiem Brett: Einstellung „Erklärungen vorführen“ an, keine Uhr, die Übung zeigt keine eigenen
+  Pfeile, Zeichen oder Hinweise, das Brett steht noch in der Stellung des Texts. Steht ein Zug aus, nur reine Marken (ZG.10).
+- Während der Vorführung zeigt `board.js` nur Bilder: Stand der Übung, Zähler und Wertung bleiben unberührt. Ein erwarteter Zug,
+  ein neuer Stand, Antippen des Bretts, jeder Knopf und `hush()` beenden sie.
+- Steht ein Zug aus, fallen Züge der Seite am Zug aus dieser Stellung heraus, samt allem, was auf ihnen aufbaut (`verdeckt()`).
+  Fragen und Tipps verraten so nichts.
+
+## Bewusst nicht gezeigt
+
+- **Verneinte Beziehungen**: „Der Springer c6 deckt e5 nicht mehr.“ Ein Pfeil sähe aus wie das Gegenteil.
+- **Linien und Flügel**: „die h-Linie“, „am Damenflügel“. Eine Marke auf acht Feldern zeigt nichts Bestimmtes.
+- **Zusammengesetzte Wörter und unbestimmte Figuren**: „Damentausch“, „Läuferpaar“, „gewinnt einen Springer“, „eine Figur“.
+- **Mehrzahl**: „Die Damen stehen sich gegenüber.“, „Die Türme gehören zusammen.“
+- **Mehrdeutige Umschreibungen**: „Schwarz nimmt auf d5.“, wenn zwei Figuren nehmen können. Lieber nichts als die falsche.
+- **Züge, die in der Stellung des Texts nicht gehen**: „Nach 5.0-0 Lc5 6.e5 …“ im Schluss einer Lektion, wenn das Brett schon
+  weiter ist. Das Feld bleibt markiert, gespielt wird nichts.
+- **Lösungszüge, solange die Aufgabe offen ist**: In Frage und Tipp nimmt `verdeckt()` Züge der Seite am Zug heraus. Eine Frage,
+  die einen eigenen künftigen Zug nennt („Welcher Turmzug bereitet ...e5 vor?“), zeigt deshalb weniger, als sie sagt.
+- **Fragen mit doppelten Figuren** und **die Materialbilanz am Ende der Widerlegung**: siehe ZG.10 unten.
+- **Figuren, die laut Satz weg sind** („Schwarz gewinnt die Dame.“, „Dein Springer ist weg.“).
+
+## Neue Texte schreiben (so, dass die Schicht sie zeigen kann)
+
+1. **Figur mit Feld nennen**: „Der Springer c6 hält e5 und d4.“ statt „Der Springer hält das Zentrum.“ Kurzform „den Sc6“ geht
+   auch.
+2. **Beziehung mit einem der Verben** hält, kontrolliert, deckt, schützt, greift an, bedroht, fesselt, zielt auf, Subjekt vorn:
+   „Der Läufer c4 zielt auf f7.“ Mehrere Ziele mit „und“ an dasselbe Subjekt: „hält e5 und d4“.
+3. **Züge in Notation mit Nummer**: „Nach 10...a6“, „(11.Lxd6 Dxd6)“. Schwarze Züge mit „...“. Der erste Zug muss in der
+   Stellung spielbar sein, auf die sich der Text bezieht. Gilt der Text für eine andere Stellung als die des Bretts, gibt der
+   Aufrufer sie an `say()` mit (`{fen}`).
+4. **Pläne als Liste derselben Seite**: „Sbd2, Sf1 und Sg3, dann d4.“ „oder“ trennt Alternativen; gezeigt wird nur die erste.
+5. **Varianten erkennbar machen**: „Nimmt der Läufer ihn, …“, „Wenn …“, Frage, Konjunktiv. Dann spielt das Brett sie als
+   Variante und kehrt zurück.
+6. **Pronomen nur direkt nach der Figur oder dem Zug**, auf die sie sich beziehen: „Sf6. Er greift e4 an.“ Steht zwischen „er“
+   Ohne Figur oder Zug davor zeigt „Er hält f3.“ nichts.
+7. **Umschreibung nur, wenn sie eindeutig ist**: „Der Springer f3 nimmt den Bauern e5.“ statt „Schwarz nimmt auf d5.“ bei zwei
+   möglichen Schlägern.
+8. **Ohne Feld die Farbe nennen**: „dein Turm“, „sein König“, „der weiße Läufer“. Im Tipp die ziehende Figur im Nominativ oder mit
+   „dein“, „mit dem …“, „Bring/Entwickle/Zieh den …“ (ZG.10).
+9. **Keine Linien, Flügel, Mehrzahl oder zusammengesetzten Wörter**, wenn etwas gezeigt werden soll: „Der Turm d1 steht auf der
+   offenen Linie.“ statt „Die Türme gehören auf die d-Linie.“
+10. **Fragen verraten nichts**: Eine Frage nennt nicht den Zug, nach dem sie fragt. Felder, die der Lernende sehen soll, darf sie
+    nennen („Wie deckst du e4?“).
+11. **Prüfen**: `node tools/zeigen-abdeckung.mjs --ohne` listet Texte, die etwas nennen und nichts zeigen; `npm run check` meldet
+    neue Fälle als Hinweis.
 
 ## Tempo und Vorspulen (ZG.8)
 
