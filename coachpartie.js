@@ -210,7 +210,9 @@ export const ohneAnkuendigung=t=>(t||'').match(/[^.!?]+(?:[.!?]+|$)/g)?.map(x=>x
 export function satz(o,bekannt=null){const t=[],v={zug:o.zug,best:o.bester},gut=o.stufe=='bester'||o.stufe=='gleich';
  if(o.stufe=='bester')t.push(o.quelle=='baum'?FEST.haupt:o.quelle=='linie'?FEST.linie:FEST.bester);
  else if(o.stufe=='gleich')t.push(fuell(o.quelle=='baum'?FEST.gleichBaum:o.quelle=='linie'?FEST.gleichLinie:FEST.gleich,v));
- else if(o.stufe=='spielbar')t.push(o.rang==3?FEST.rang3:o.rang==2?FEST.rang2:FEST.rangWeiter,fuell(FEST.nochBesser,v));
+ // spielbar: nennt der Abstand den besseren Zug schon („Stockfish zieht … vor, um … Bauern“), fehlt „Noch besser ist …“ – sonst stünde er
+ // doppelt da, und der Satz vor der Wahl wäre zu lang für die Handybreite (CO.7)
+ else if(o.stufe=='spielbar'){t.push(o.rang==3?FEST.rang3:o.rang==2?FEST.rang2:FEST.rangWeiter);if(!o.gruende.some(g=>g.art=='abstand'))t.push(fuell(FEST.nochBesser,v))}
  else if(o.stufe){if(o.autopilot)t.push(FEST.autopilot,fuell(FEST.autopilotWo,{zug:o.zug,gegen:liste(o.autopilot.gegen.slice(0,K.AUTOPILOT_NENNEN).map(s=>'…'+s))}));
   t.push(fuell(o.stufe=='fehler'?FEST.fehler:FEST.ungenau,v))}
  if(o.quelle!='baum'&&o.quelle!='linie'&&o.haupt&&o.haupt!=o.zug&&o.haupt!=o.bester)t.push(fuell(o.hauptQuelle=='linie'?FEST.linieHier:FEST.repertoire,{haupt:o.haupt}));
@@ -628,6 +630,7 @@ Object.assign(K,{
  FOLGE_HALB:6,       // so viele Halbzüge der Folge nach dem eigenen Zug zeigt „Warum?“ auf dem Brett
  VERLOCKEND_MIN:.04, // verlockend: ein Zug, den mindestens so viele Menschen (1200 bis 1499) hier spielen und der mehr als spielbar kostet
  VERLOCKEND_MAX:2,   // höchstens so viele verlockende Züge (die häufigsten), ohne Vorrat je einer Rechnung im Browser
+ VERLOCKEND_RECHNE:1, // davon ohne Vorrat höchstens so viele mit einer Rechnung im Browser (je eine Sekunde): „Warum?“ antwortet so in unter drei Sekunden (CO.7)
  ANDERE_HALB:4,      // „Andere Variante“: Gegnerzug, deine Antwort und so weiter, so viele Halbzüge
  SELBST_ZUEGE:3,     // „Selbst spielen“: so viele eigene Züge ab der Stelle, dann zurück
 });
@@ -655,7 +658,7 @@ const UCI_=/^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const sans=(fen,pv,max)=>{const c=new Chess(fen),o=[];for(const x of(pv||[]).slice(0,max)){let m;try{m=c.move(UCI_.test(x)?{from:x.slice(0,2),to:x.slice(2,4),promotion:x[4]}:x)}catch{m=null}if(!m)break;o.push(m.san)}return o};
 const proz=a=>a>=.005&&a<.995?String(Math.round(a*100)):null;
 // „Warum?“ (CO.5): die ganze Kette zum eigenen Zug, der steht. fen = Stellung davor, zug = SAN. Quellen wie urteil (Vorrat zuerst,
-// sonst Rechnung; ohne Vorrat rechnet sie höchstens 2 + VERLOCKEND_MAX Stellungen). mass = 'baum' | 'linie', wenn der Zug der des Repertoires
+// sonst Rechnung; ohne Vorrat rechnet sie höchstens 2 + VERLOCKEND_RECHNE Stellungen). mass = 'baum' | 'linie', wenn der Zug der des Repertoires
 // bzw. der Übung ist: dann kein Platz, sondern ehrlich der Abstand (wie urteil: der Zug des Repertoires ist der Maßstab). ->
 // {zug, folge:[SAN ab zug]|[], rang:[{san, cp, abstand}], platz (gleich bewertete davor zählen nicht)|null, verlockend:[{san, anteil, abstand, grund}], saetze}
 export async function kette(fen,zug,q={},{mass=null}={}){const m=Wl.zug(fen,zug);if(!m)return null;
@@ -669,7 +672,7 @@ export async function kette(fen,zug,q={},{mass=null}={}){const m=Wl.zug(fen,zug)
  for(const e of q.einordnen?.(fen)||[])if(e.a!=null)an.set(e.m,e.a);
  await waLaden(q);const nicht=b?Wa?.eintrag(q.warum,fen,b.san)?.nicht??[]:[],verlockend=[];let rn=0;
  for(const [s,a] of[...an].filter(([s,a])=>a>=K.VERLOCKEND_MIN&&s!=m.san&&s!=b?.san).sort((x,y)=>y[1]-x[1])){if(verlockend.length>=K.VERLOCKEND_MAX)break;
-  const mm=Wl.zug(fen,s);let x=Z.find(z=>z.san==s);if(!x&&b&&!q.einordnen?.(fen,s)&&rn<K.VERLOCKEND_MAX){rn++;x=await nachher(q,mm)}if(!x)continue;
+  const mm=Wl.zug(fen,s);let x=Z.find(z=>z.san==s);if(!x&&b&&!q.einordnen?.(fen,s)&&rn<K.VERLOCKEND_RECHNE){rn++;x=await nachher(q,mm)}if(!x)continue;
   const d=ab(x);if(d==null||d<=K.SPIELBAR_CP)continue;const e=q.einordnen?.(fen,s),wg=weg(mm.after,x.pv.slice(1));
   const grund=e?.r??(e?.fa?fuell(FEST.kFalle,{zug:s,name:e.fa}):null)??nicht.find(n=>n.m==s)?.s??wg?.satz??null;
   verlockend.push({san:s,anteil:a,abstand:d,grund})}
