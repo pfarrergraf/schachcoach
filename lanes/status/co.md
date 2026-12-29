@@ -304,10 +304,15 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   ohne Rangliste mit Abständen davor; Systemzug ohne Verlust `systemWo` + `systemMehr`/`planMehr` statt `kNicht`. In der Übung
   (`soll`, `mass` linie) bleibt alles wie bisher (wie der Autopilot in `urteil`). `planZug(baum, fen, san, {abstand, pv})` prüft
   Repertoire-/Systemzug ohne Verlust; die Zugkarte (TE.9-Zweig) nennt einen solchen Zug „Das ist dein Plan.“ + „Das Ziel hier: …“
-  statt „… ist es nicht“ (über `planKarte`, mit typeof wie `ruKarte`, weil te.test.mjs zugKarte losgelöst prüft). Keine Zugkarte
-  steht auf einer Tafelstellung. Musterkarten: der Systemzug läuft dort als Verwechslung (`verwandte`, „Gesucht war“) – das ist die
-  Übung, wie `soll`, unverändert. Vertiefung läuft über `coachLauf`/`vertiefen`, also über `satz` und `kette`; VT.8 `fehlerU` nicht
-  geändert. Keine neuen festen Sätze. Tests: `tests/coachpartie-abwaegen-kette.test.mjs` (8, darunter alle Vorratspakete: kein
+  statt „… ist es nicht“ (über `planKarte`, mit typeof wie `ruKarte`, weil te.test.mjs zugKarte losgelöst prüft). Gezählt
+  (1957 Zugkarten, 443 im Baum, 157 mit einem Systemzug neben dem Lektionszug): 90 nimmt `Ln.bewerte` als „ok“, 11 als andere
+  Linie, 6 haben einen Lektionstext, 40 fängt RU.4 als Verwechslung („… ist der Zug aus einer ähnlichen Stellung.“, nicht
+  abwertend), nur 10 erreichen den TE.9-Zweig. Dort zählt die Karte weiter als Fehlversuch mit rotem Feld, wie beim schon
+  vorhandenen „Spielbar“ – die Karte fragt nach dem Lektionszug; Randfall, ohne eigenen Test (die Sandbox in te.test.mjs kennt
+  `planKarte` nicht). Keine Zugkarte steht auf einer Tafelstellung. Musterkarten: der Systemzug läuft dort als Verwechslung (`verwandte`, „Gesucht war“) – das ist die
+  Übung, wie `soll`, unverändert. Vertiefung: „Weg ausspielen“ läuft über `coachLauf`/`vertiefen`, also über `satz` und `kette`; ihre Fragen
+  (vertiefung-lauf.js `urteil`, ohne Baum) fragen nach dem Zug der Linie, „Gesucht war“ ist dort die Übung wie `soll`; VT.8 `fehlerU`
+  nicht geändert. Keine neuen festen Sätze. Tests: `tests/coachpartie-abwaegen-kette.test.mjs` (8, darunter alle Vorratspakete: kein
   Repertoirezug und kein Systemzug abwertend), `coachpartie-co5` angepasst (kRep → Plan).
 - Offen: (d) Absicht des Gegners mit Abdeckung; Browserprüfung 390×800; docs/coachpartie.md.
 
