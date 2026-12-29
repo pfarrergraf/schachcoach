@@ -10,15 +10,18 @@
 - Browser (tests/kz1-sicht.mjs, 390×800, hell und dunkel): 24/24 Prüfpunkte, darunter erster Stand bytegleich,
   getrennter Stand des Kindes, Hürde, Löschen räumt Schlüssel und Datenbanken.
 
-- KZ.2 erledigt (2b170c8, nicht bereit: `ready` erst nach KZ.3). `kinder/ansicht.js` + `kinder/kinder.css`: Startseite für
+- KZ.2 erledigt (2b170c8 + Fix, nicht bereit: `ready` erst nach KZ.3). `kinder/ansicht.js` + `kinder/kinder.css`: Startseite für
   Kinderzugänge statt „Heute“ (über `PAGES.home`, damit jeder Weg nach „Heute“ dort landet; `tab()` unberührt), großer
   nächster Schritt, Weg, Spielen, Aufgaben, Für Eltern, immer „Nochmal hören“ und „Tempo“. Weg-Seite als Pfad ohne Zahlen.
+  Eine offene Unterseite bleibt stehen, wenn „Heute“ neu gezeichnet wird (lernen(), Einstellungen). Zahnrad im Kinderzugang verborgen.
   Gate grün: 1174/1174, check ohne Fehler (3 Hinweise wie auf main).
-- Browser (tests/kz2-sicht.mjs): 390×800 hell und dunkel, 820×1180 hell je 13/13 Prüfpunkte (Tippflächen ≥ 56 px, Start ohne
-  Scrollen, Nav verborgen, nach den Einstellungen wieder Kinderansicht, Für Eltern hinter der Hürde, Erwachsene wie bisher).
+- Browser (tests/kz2-sicht.mjs): 390×800 und 820×1180, je hell und dunkel, 15/15 Prüfpunkte (Tippflächen ≥ 56 px, Start ohne
+  Scrollen, Nav und Zahnrad verborgen, Unterseite übersteht Neuzeichnen, Für Eltern hinter der Hürde, Erwachsene wie bisher).
 
 ## Annahmen (KZ.2)
 
+- Einstellungen der Erwachsenen (Zahnrad) im Kinderzugang verborgen: dort stehen Repertoire und „Serie“; Ton bleibt über den
+  Lautsprecher, Zugänge über „Für Eltern“ (Hürde).
 - Container-Klasse `.kd` (nicht `.kz`: `.kz` gibt es schon in style.css, Kompetenzzeilen).
 - Stimme im Kinderzugang an, solange im Zugang nichts gespeichert ist. Sätze ohne vorab gesprochenen Clip bleiben stumm
   (voice.js hat keinen Rückfall auf die Sprachausgabe des Browsers); der Text steht immer da. Siehe Frage kz-q1.

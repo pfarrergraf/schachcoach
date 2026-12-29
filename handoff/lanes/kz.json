@@ -10,9 +10,13 @@
     "Ton: Sätze der Kinderansicht (kinder/ansicht.js: naechster(), BALD, wegHtml) brauchen Clips im Tonindex, sonst stumm"
   ],
   "questions": [
-    {"id": "kz-q1", "text": "„Alles gesprochen“: voice.js spielt nur vorab gesprochene Clips. Sollen Kinderzugänge für Sätze ohne Clip auf die Sprachausgabe des Browsers (speechSynthesis) zurückfallen, oder werden alle Kindersätze als Clips gerendert? Bis zur Antwort: Clips, sonst stumm, Text immer sichtbar.", "since": "2026-12-29"}
+    {
+      "id": "kz-q1",
+      "text": "„Alles gesprochen“: voice.js spielt nur vorab gesprochene Clips. Sollen Kinderzugänge für Sätze ohne Clip auf die Sprachausgabe des Browsers (speechSynthesis) zurückfallen, oder werden alle Kindersätze als Clips gerendert? Bis zur Antwort: Clips, sonst stumm, Text immer sichtbar.",
+      "since": "2026-12-29"
+    }
   ],
-  "next": "KZ.3 Einstieg und Prüfung in kinder/lauf.js (DOM-Abläufe): Frage „Weißt du schon, wie man Schach spielt?“ (Ja / Ein bisschen / Noch nicht) schreibt stand.einstieg in Zu.sk('sc-kinder'); Ja/Ein bisschen → Prüfung über kinder/pruefung.js (KL; bis es auf main liegt Probedaten in der Form start/naechste/antwort/ergebnis aus TASKS.md, Rückfall per import wie stufen() in kinder/ansicht.js), Noch nicht → stufe 's0'. Aufgaben am Brett (zug/felder/wahl), Rückmeldung mit Erklärung auf dem Brett, abbrechen/fortsetzen (stand.pruefung.z), Ergebnis-Seite mit Knopf zum Start. Einhängen über ctx.abl={los,pruefung} in Ki.einrichten (app.js, bestehende Zeile nach vo()); Brett/say/choose aus app.js als ctx übergeben. Vor ready main hereinholen; ready nach KZ.3.",
+  "next": "KZ.3 Einstieg und Prüfung in kinder/lauf.js (DOM-Abläufe): Frage „Weißt du schon, wie man Schach spielt?“ (Ja / Ein bisschen / Noch nicht) schreibt stand.einstieg in Zu.sk('sc-kinder'); Ja/Ein bisschen → Prüfung über kinder/pruefung.js (KL; bis es auf main liegt Probedaten in der Form start/naechste/antwort/ergebnis aus TASKS.md, Rückfall per import wie stufen() in kinder/ansicht.js), Noch nicht → stufe 's0'. Aufgaben am Brett (zug/felder/wahl), Rückmeldung mit Erklärung auf dem Brett, abbrechen/fortsetzen (stand.pruefung.z), Ergebnis-Seite mit Knopf zum Start. Einhängen über ctx.abl={los,pruefung} in Ki.einrichten (app.js, bestehende Zeile nach vo()); Brett/say/choose aus app.js als ctx übergeben. Vor ready main hereinholen; ready nach KZ.3. Achtung: tests/kz2.test.mjs nagelt die app.js-Zeile `PAGES.home=Ki.einrichten({S,save,vo,V})` per Regex fest – beim Hinzufügen von abl mitziehen. Seiten in #page über zeig(html,satz,renderer) in einrichten, damit tab('home') sie nicht wegwirft.",
   "round": {
     "turns": 40,
     "minutes": 45,
