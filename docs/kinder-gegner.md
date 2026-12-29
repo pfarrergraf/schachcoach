@@ -92,8 +92,8 @@ Stand 2026-12-29. Verstöße gegen die Geschenkregel: 0.
 - Jede Stärke gewinnt zwei Drittel bis vier Fünftel ihrer Partien gegen die nächstschwächere (Ziel: mindestens 60 %).
 - Ab Stärke 3 rochiert er in mehr als der Hälfte der Partien, ab Stärke 4 in drei von vier bis neun von zehn.
 - Remis entstehen unten vor allem durch Patt und abgetauschtes Material, wie bei Kindern.
-- Antwortzeit ohne Engine (Stärke 1 bis 5) in Node: im Mittel 5 bis 10 ms, selten bis etwa 70 ms; der Test verlangt
-  unter einer Sekunde.
+- Antwortzeit ohne Engine (Stärke 1 bis 5) in Node auf dem PC: im Mittel 5 bis 10 ms, selten bis etwa 70 ms; der Test
+  verlangt unter einer Sekunde. Ein Handy kann zehnmal langsamer sein; das prüft KZ.7 im Browser (390×800).
 
 ## Unabhängige Messung mit Stockfish
 
@@ -123,9 +123,13 @@ Stand 2026-12-29, Tiefe 10.
   Zuordnung zu einer Wertungszahl ist das nicht.
 - Die Stufen 1 bis 5 liegen dicht beieinander und verlieren deutlich mehr als 6 bis 8: Bis 5 entscheidet, was das Kind sieht, ab 6 die
   Engine mit Streuung. Der Sprung zwischen 5 und 6 ist der größte, im Turnier gewinnt 6 trotzdem nur drei von vier.
-- Doppelgeschenke nach der Engine gibt es bis Stärke 5 in wenigen Partien (siehe Tabelle). Es sind Verluste, die eine
-  Rechnung über zwei Halbzüge nicht sieht (Matt in mehreren Zügen, ein durchlaufender Bauer, eine Figur, die erst nach
-  drei Zügen fällt). Eine hängende Figur oder eine einfache Gabel verschenkt der Gegner nie zweimal in vier Zügen.
+- Doppelgeschenke nach der Engine gibt es bis Stärke 5 in wenigen Partien (siehe Tabelle). Eine Durchsicht von 42
+  Partien (Stärke 3 bis 5, je 14 gegen Stärke 4) fand fünf solche Stellen. Alle hatten eine tiefere Ursache, die eine
+  Rechnung über zwei Halbzüge nicht sieht: zweimal ein durchlaufender Bauer, einmal ein Mattnetz um den König, zweimal
+  eine Drohung, bei der das Ausweichen erst nach mehreren Zügen etwas kostet. Beispiel: Nach
+  `r3q2r/p1p2p1p/b1pkp2p/4N3/3PP3/P1P5/P5PP/R2QK2R w KQ - 0 13` greift Da4 den Läufer a6 an. Er könnte weg, aber dann
+  folgt Db4+ mit Mattangriff; also bleibt der Läufer stehen und fällt. Eine Lücke in der Rechnung über einen oder zwei
+  Halbzüge (etwa eine übersehene Fesselung) war nicht darunter. Im Turnier zählt die Rechnung des Moduls keinen Verstoß.
 
 Die Messung lief mit dem großen Stockfish auf dem PC. In der App rechnet `analyse()` mit der Engine, die gerade aktiv ist
 (oft die kleine); bei so geringer Tiefe unterscheiden sie sich wenig, die Abstände bei Stärke 6 bis 8 können sich

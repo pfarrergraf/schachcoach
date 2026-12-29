@@ -13,7 +13,9 @@
 - Unabhängige Messung (`--messung 40`, Stockfish Tiefe 10, gegen Stärke 4, nur offene Stellungen): mittlerer Verlust
   224 / 193 / 173 / 147 / 133 / 67 / 53 / 42 Hundertstel, grobe Fehler je Zug 0,255 … 0,013. Erste Fassung von 6–8
   (Tiefe 4–8) war viel zu stark (Stärke 8: 13 Hundertstel) und ist ersetzt. Doppelgeschenke nach der Engine bis
-  Stärke 5 in 2 bis 6 von 40 Partien: tiefere Verluste (mehrzügige Matts, Freibauern), die zwei Halbzüge nicht sehen.
+  Stärke 5 in 2 bis 6 von 40 Partien. Durchsicht von 42 Partien (Stärke 3–5): fünf Stellen, alle tiefer als zwei
+  Halbzüge (Freibauer 2×, Mattnetz 1×, Drohung mit teurem Ausweichen 2×), keine Fesselungs- oder Abtauschlücke.
+- Antwortzeit auf dem Handy ist nicht gemessen (PC: höchstens etwa 70 ms); gehört zu KZ.7 (Browser 390×800).
 - Ergebnisse in `tests/kg-turnier-ergebnis.mjs` und `tests/kg-messung-ergebnis.mjs`, Tabellen in `docs/kinder-gegner.md`;
   `tests/kg-gegner.test.mjs` prüft die Zahlen, rechnet aber nichts. Antwortzeit Stärke 1–5 in Node höchstens etwa 70 ms
   (Zwei-Halbzug-Rechnung über `_moves/_makeMove/_undoMove` von chess.js).
