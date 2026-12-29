@@ -3,7 +3,7 @@
 //  fen = Stellung, auf die sich der Text bezieht; letzter = Zug, der dort schon auf dem Brett steht (SAN), sonst fehlt er.
 // messen(T): je Satz, ob er ein Feld oder einen Zug nennt und ob das Brett etwas zeigt; offene Stellen (genannter Zug,
 //  Beziehung oder Umschreibung ohne Bild) als Wendungen gezählt; Verstöße (Zug nicht regelgerecht, Pfeil stimmt nicht).
-// Aufruf: node tools/zeigen-abdeckung.mjs [--schreiben]  (--schreiben ersetzt den Abschnitt „Abdeckung“ in docs/zeigen.md)
+// Aufruf: node tools/zeigen-abdeckung.mjs [--schreiben]  (--schreiben ersetzt den Abschnitt „Abdeckung“ in docs/zeigen.md); --ohne: ZG.10, siehe unten
 import fs from 'node:fs';
 import {Chess} from '../chess.js';import {schritte,marken,saetze,beziehung} from '../zeigen.js';
 import {de} from '../explain.js';import {LESSONS} from '../lessons.js';import * as Kt from '../kette.js';
@@ -88,6 +88,32 @@ export function messen(T){const je={},offen=new Map,verstoesse=[];let alle=0;
  return{texte:T.length,saetze:alle,je,sum,anteil:sum.nennen?sum.zeigen/sum.nennen:1,vollAnteil:sum.nennen?sum.voll/sum.nennen:1,
   offen:[...offen].map(([k,o])=>({wendung:k,n:o.n,bsp:o.bsp})).sort((a,b)=>b.n-a.n||a.wendung.localeCompare(b.wendung)),verstoesse}}
 
+// ZG.10 Kein Text ohne Brett: Texte, die ein Feld, einen Zug oder eine bestimmte Figur nennen („den Turm“, „deinen e-Bauern“,
+// „Sein König“) und auf dem Brett nichts zeigen – wie zgText() in app.js: keine Marke, kein Pfeil, kein Zug in schritte().
+// Unbestimmte Figuren („gewinnt einen Springer“, „etwa 3 Bauern schlechter“, „eine Figur“) und Wörter wie „Damentausch“ zählen nicht.
+const FIGUR=/(?<![\p{L}\d])(?:(?:der|die|das|den|dem|des|dein|deine|deinen|deinem|deiner|deines|sein|seine|seinen|seinem|seiner|seines|ihr|ihre|ihren|ihrem|ihres)\s+(?:(?:weiß|schwarz|eigen|gegnerisch|letzt|ander|beid|zweit)\p{L}*\s+)?(?:Königs?|Damen?|Turms?|Türmen?|Läufer[sn]?|Springer[sn]?|Bauer[ns]?)|[a-h]-Bauer[ns]?)(?![\p{L}\d])/iu;
+const ZUGNAME=/(?<![\p{L}\d])(?:[KDTLSQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8])/u;
+export const nenntBrett=s=>NENNT.test(s)||ZUGNAME.test(s)||FIGUR.test(s);
+// Bewusst nicht gezeigt (docs/zeigen.md): die Frage einer Lektion vor dem eigenen Zug – jedes Bild verriete die Antwort; die
+// Materialbilanz am Ende der vorgeführten Widerlegung („Schwarz gewinnt die Dame.“) – die Figur ist dann schon geschlagen.
+export function ausnahme(t){
+ if(t.form=='Lektion'&&/ q$/.test(t.quelle)&&/\?\s*$/.test(t.text))return'Frage vor dem eigenen Zug';
+ if(t.form=='Widerlegung'&&/ ergebnis$/.test(t.quelle))return'Materialbilanz nach der Folge';
+ return null}
+export const zeigtEtwas=t=>schritte(t.text,t.fen,{seite:t.seite,letzter:t.letzter}).some(R=>R.felder.length||R.figuren.length||R.pfeile.length||R.zuege.length);
+// je Text, der etwas nennt und nichts zeigt: {form, quelle, text, grund?}; grund = Ausnahme, sonst offen
+export function ohne(T){const o=[];for(const t of T){if(!nenntBrett(t.text)||zeigtEtwas(t))continue;const g=ausnahme(t);o.push({form:t.form,quelle:t.quelle,text:t.text,...(g?{grund:g}:{})})}return o}
+// Liste der bekannten offenen Fälle (tools/zeigen-ohne.json, {Form: [Text, …]}); neu() liefert die offenen, die dort fehlen
+export const OHNE_DATEI=new URL('./zeigen-ohne.json',import.meta.url);
+export const liste=O=>{const L={};for(const f of FORMEN)L[f]=[];for(const x of O)if(!x.grund)(L[x.form]??=[]).push(x.text);for(const f in L)L[f]=[...new Set(L[f])].sort();return L};
+export const neu=(O,L)=>O.filter(x=>!x.grund&&!(L[x.form]||[]).includes(x.text));
+// Abschnitt „Stand“ in docs/zeigen.md
+export function ohneBericht(O,{bsp=3}={}){const z=[],n=f=>O.filter(x=>x.form==f),zl=f=>n(f).filter(x=>!x.grund).length,au=f=>n(f).filter(x=>x.grund).length;
+ z.push(`Stand ${new Date().toISOString().slice(0,10)}, \`node tools/zeigen-abdeckung.mjs --ohne\`: ${O.filter(x=>!x.grund).length} offene Texte, ${O.filter(x=>x.grund).length} bewusst nicht gezeigt.`,'',
+  '| Übungsform | offen | bewusst nicht gezeigt | Beispiele (offen) |','|---|--:|--:|---|');
+ for(const f of FORMEN)z.push(`| ${f} | ${zl(f)} | ${au(f)} | ${n(f).filter(x=>!x.grund).slice(0,bsp).map(x=>'„'+x.text.replace(/\|/g,'\\|')+'“').join(' ')||'–'} |`);
+ return z.join('\n')}
+
 const pz=x=>(100*x).toFixed(1).replace('.',',')+' %';
 export function bericht(E,{top=25}={}){const z=[];
  z.push(`Stand ${new Date().toISOString().slice(0,10)}, \`node tools/zeigen-abdeckung.mjs\`: ${E.texte} Texte, ${E.saetze} Sätze.`,'',
@@ -100,8 +126,17 @@ export function bericht(E,{top=25}={}){const z=[];
  for(const o of E.offen.slice(0,top))z.push(`| ${o.n} | ${o.wendung.replace(/\|/g,'\\|')} | ${o.bsp.replace(/\|/g,'\\|')} |`);
  return z.join('\n')}
 
-if(import.meta.url==`file://${process.argv[1]}`){const E=messen(await texte()),B=bericht(E);
- if(process.argv.includes('--schreiben')){const p=new URL('../docs/zeigen.md',import.meta.url),alt=fs.existsSync(p)?fs.readFileSync(p,'utf8'):'# Zeigen: jede Erklärung auch auf dem Brett\n';
-  const a='<!-- abdeckung:anfang -->',e='<!-- abdeckung:ende -->',neu=`${a}\n${B}\n${e}`;
-  fs.writeFileSync(p,alt.includes(a)?alt.slice(0,alt.indexOf(a))+neu+alt.slice(alt.indexOf(e)+e.length):alt.trimEnd()+'\n\n## Abdeckung (ZG.4)\n\n'+neu+'\n')}
- console.log(B);for(const v of E.verstoesse.slice(0,20))console.log('VERSTOSS',v);process.exitCode=E.verstoesse.length?1:0}
+// Abschnitt zwischen <!-- name:anfang --> und <!-- name:ende --> in docs/zeigen.md ersetzen (fehlt er: mit Überschrift anhängen)
+function abschnitt(name,titel,B){const p=new URL('../docs/zeigen.md',import.meta.url),alt=fs.existsSync(p)?fs.readFileSync(p,'utf8'):'# Zeigen: jede Erklärung auch auf dem Brett\n';
+ const a=`<!-- ${name}:anfang -->`,e=`<!-- ${name}:ende -->`,neu=`${a}\n${B}\n${e}`;
+ fs.writeFileSync(p,alt.includes(a)?alt.slice(0,alt.indexOf(a))+neu+alt.slice(alt.indexOf(e)+e.length):alt.trimEnd()+`\n\n## ${titel}\n\n`+neu+'\n')}
+
+// Aufruf: node tools/zeigen-abdeckung.mjs [--ohne] [--schreiben]
+//  --ohne: Liste ZG.10 (offene Texte je Übungsform, neue gegenüber tools/zeigen-ohne.json); mit --schreiben Stand in docs/zeigen.md
+//  und tools/zeigen-ohne.json neu schreiben
+if(import.meta.url==`file://${process.argv[1]}`){const T=await texte(),schreib=process.argv.includes('--schreiben');
+ if(process.argv.includes('--ohne')){const O=ohne(T),B=ohneBericht(O),L=fs.existsSync(OHNE_DATEI)?JSON.parse(fs.readFileSync(OHNE_DATEI,'utf8')):{},N=neu(O,L);
+  if(schreib){abschnitt('ohne','Kein Text ohne Brett (ZG.10)',B);fs.writeFileSync(OHNE_DATEI,JSON.stringify(liste(O),null,1)+'\n')}
+  console.log(B);for(const x of O.filter(x=>!x.grund))console.log('OFFEN',x.form,x.quelle,'–',x.text);for(const x of N)console.log('NEU',x.form,x.quelle,'–',x.text)}
+ else{const E=messen(T),B=bericht(E);if(schreib)abschnitt('abdeckung','Abdeckung (ZG.4)',B);
+  console.log(B);for(const v of E.verstoesse.slice(0,20))console.log('VERSTOSS',v);process.exitCode=E.verstoesse.length?1:0}}

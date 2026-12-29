@@ -51,6 +51,59 @@ Aufgabenkasten und Statistik zählen nicht mit.
   gesprochen und vorgeführt. Er hält auch beim nächsten Schritt des Lernenden (Zug oder Knopf). Andere Erklärungen und
   Antworten bucht er nicht, und den Stand der Übung ändert er nicht.
 
+## Kein Text ohne Brett (ZG.10)
+
+`node tools/zeigen-abdeckung.mjs --ohne` geht über dieselben Texte wie die Abdeckung (unten). Es listet je Übungsform die
+Texte, die etwas auf dem Brett nennen und trotzdem nichts zeigen: kein Feld markiert, keine Figur, kein Pfeil, kein Zug.
+Das ist dieselbe Bedingung, unter der `zgText()` in `app.js` weder Marken noch „Zeig es mir“ anbringt.
+
+Als genannt zählen:
+
+- ein Feld, ein Zug oder eine Rochade, wie in der Abdeckung;
+- eine bestimmte Figur mit Artikel oder Besitzwort: „den Turm“, „Sein König“, „deine Dame“, „der andere Springer“, „deinen
+  e-Bauern“.
+
+Nicht als genannt zählen:
+
+- unbestimmte Figuren: „gewinnt einen Springer“, „eine Figur“, „etwa 3 Bauern schlechter“;
+- zusammengesetzte Wörter: „Damentausch“, „Läuferpaar“;
+- Linien: „die h-Linie“.
+
+Bewusst nicht gezeigt, mit Grund in der Liste:
+
+- **Frage einer Lektion vor dem eigenen Zug** („Welche Drohung kannst du gegen den Läufer aufstellen?“): Jedes Bild verriete
+  die Antwort. Der Tipp dazu zählt nicht als Ausnahme, denn Zeigen ist sein Zweck.
+- **Materialbilanz am Ende der Widerlegung** („Schwarz gewinnt die Dame.“): Die Folge wurde gerade vorgeführt, und die Figur ist
+  geschlagen.
+
+`npm run check` (`tools/check.mjs`) meldet jeden offenen Fall als Hinweis, der nicht in `tools/zeigen-ohne.json` steht. Ein
+Fehler ist das nicht. Die Datei ist die vollständige Liste der bekannten offenen Fälle je Übungsform. Liste und Stand hier
+schreibt `node tools/zeigen-abdeckung.mjs --ohne --schreiben` neu. Ziel in den geführten Abläufen: keine offenen Fälle.
+
+Nicht erfasst sind Texte, die erst zur Laufzeit entstehen, nämlich Taktik-Folge, Fehlerkarte, Coach-Partie, Vertiefung,
+Mattbilder, Endspiele und Sparring. Ebenso fehlen Texte, die nicht über `say()` laufen: die Zusammenfassungen am Ende
+(`sumHTML`, `ernstHTML`) und die Zeile unter der Liste in `baum.js`. Für sie behauptet die Liste nichts.
+
+Offene Fälle bisher sind fast nur bestimmte Figuren ohne Feld, vor allem in den Tipps der Lektionen („Der Turm.“, „Der
+a-Bauer.“, „Greif den Springer an.“). Felder und Züge zeigt die Schicht schon überall. Nächster Schritt in `zeigen.js`:
+Eine bestimmte Figur bekommt eine Marke, wenn ihre Farbe aus dem Text oder aus dem Ablauf folgt und genau eine solche Figur
+passt. Im Tipp ist das die Seite am Zug, nach einem Zug der Gegner.
+
+<!-- ohne:anfang -->
+Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 678 offene Texte, 254 bewusst nicht gezeigt.
+
+| Übungsform | offen | bewusst nicht gezeigt | Beispiele (offen) |
+|---|--:|--:|---|
+| Lektion | 642 | 250 | „Ein Doppelschritt vor dem König.“ „Stell den Turm hinter deinen e-Bauern.“ „Der b-Bauer greift ihn an.“ |
+| Warum | 1 | 0 | „Du hast die Dame gegen einen Läufer gewonnen. Bring den König in Sicherheit und tausche bei günstigem Materialverhältnis weitere Figuren.“ |
+| Kofferpacken | 34 | 0 | „Die Dame verhindert die schwarze Rochade.“ „Dein König steht in der Mitte unsicher; die lange Rochade bringt ihn weg und den Turm auf die d-Linie.“ „Du öffnest die h-Linie für deinen Turm.“ |
+| Repertoire | 0 | 0 | – |
+| Musterkarten | 0 | 0 | – |
+| Begleiter | 1 | 0 | „Nimm mit dem h-Bauern zurück. Dein Turm bekommt dadurch die halboffene h-Linie.“ |
+| Blickschule | 0 | 0 | – |
+| Widerlegung | 0 | 4 | – |
+<!-- ohne:ende -->
+
 ## Abdeckung (ZG.4)
 
 `tools/zeigen-abdeckung.mjs` läuft über alle festen Texte mit der Stellung, in der die App sie zeigt: Lektionen (Titel und
