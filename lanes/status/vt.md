@@ -5,14 +5,32 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `vt`
 ## Fortschritt
 
 VT.1 bis VT.9 fertig (9 von 9; in TASKS.md abgehakt), vt-q1 nach Entscheidung (A) umgesetzt. Gate grün im Worktree:
-`node --test tests/*.test.mjs` 1125 von 1125, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+`node --test tests/*.test.mjs` 1127 von 1127, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-Textfreigabe (vt-frei) ist da. Nächste Scheibe: Namen der nächsten Fassung (161 von 3330 `openings.json`-Namen mit englischen
-Wörtern: King's 56, Bishop 36, Queen 16, Double 8, English 7; dazu „Polnische-Eröffnung“, „Lettisches-Gambit“,
-„Königsindischer-Angriff“ ohne Bindestrich gebeugt; `WORT_DE`/`ABSCHNITT_DE` in `vertiefung.js`). Danach lange Fragen der
-Vertiefung kürzen (co-q5: Verlauf mindestens 180 px bei 390×760) und `node tests/vt-sicht.mjs "<Weg>"` für alle vier Wege bei 390×760.
+Lange Fragen der Vertiefung kürzen (co-q5: Verlauf mindestens 180 px bei 390×760) und `node tests/vt-sicht.mjs "<Weg>"` für alle
+vier Wege bei 390×760. Danach, kein Muss: übrige englische Reste in Namen (Nationalitäten wie Hungarian, Swedish, German, Austrian,
+Eastern/Western; Deferred/Delayed; Kingside/Queenside; „umgekehrt Dragon/Sicilian“ ungebeugt; nur mit „-Variante“ ergänzt, nicht
+übersetzt: „zentrale Break-Variante“, „sizilianische Invitation-Variante“; Phantasienamen wie Pterodactyl, Lion,
+Rat bleiben als Eigennamen).
+
+## Namen der nächsten Fassung (46ef7fb)
+
+- `vertiefung.js`: `WENDUNG_DE` (Wendungen vor der Zerlegung in Wörter): King's Indian → königsindisch, Queen's Indian →
+  damenindisch, King's English (1.c4 e5, kein fester deutscher Name) → Königsbauernvariante, Possessiv-„'s“ weg (Anderssen-Eröffnung,
+  From-Gambit), „and“ → „und“, „-English/-Dutch/-Indian“ in Bindestrichwörtern, Double Fianchetto → Doppelfianchetto.
+- `WORT_DE`: Vorderglieder King/Queen/Bishop/Pawns/Bauer/Poisoned/Springer/Zwei/Drei/Three/Vier/Six (Vierbauernangriff,
+  Giftbauernvariante, Dreispringerpartie, Königsbauernlinie, Läufergambit), Sacrifice als Kopfwort Opfer (Springeropferlinie);
+  Sicilian, Indian als Adjektive. `ADJ_DE`: polnisch, lettisch, königsindisch, damenindisch, anglo-indisch, benoni-indisch,
+  ultra-symmetrisch, semi-klassisch, dzindzi-indisch (Großschreibung der Daten bleibt: „die Polnische Eröffnung“).
+- Fehler behoben: Leck „v:“ bei gemischten Vordergliedern („Queen's-v:Springer-Verteidigung“, „v:Doppel-Duck-Formation“);
+  Vorderglieder ab dem zweiten klein („Vierspringervariante“ statt „VierSpringer…“); Kopfwort mit Bindestrich bleibt getrennt.
+- Ohne Kopfwort mit Adjektiv oder übersetztem Vorderglied → „…-Variante“ (Doppel-Grob-Variante, Englische Orangutan-Variante).
+  Ein großes ungebeugtes Adjektiv allein bleibt Eröffnungsname („Königsindisch“, „Damenindisch mit e3“).
+- 377 von 3330 vollen Namen geändert. Die 191 ansagbaren Namenssätze (`namenTexte`) sind unverändert: keine neue Arbeit für die Stimme.
+- Test über alle 3330 Namen: kein „v:“, kein King/King's/Queen/Queen's/Bishop/Bishop's/Knight's/Pawns/Double, kein
+  „Polnische-/Lettisches-/Königsindischer-/Indische-/Symmetrische-/Klassische-“; neun feste Beispiele.
 
 ## Ausspielen nur noch als Coach-Partie (9424c10)
 
