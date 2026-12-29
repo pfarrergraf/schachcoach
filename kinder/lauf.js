@@ -183,12 +183,14 @@ async function zusammen(c,s,g){if(s.ziel==null){c.say(tx(s.text,g));await vorfue
  const a={...alsAufgabe(s),gefragt:true};loesung(c,a,g);c.ask(tx(a.text,g));await c.pause(1500);c.alive();
  for(;;){const r=await aufgabe(c,a,g);c.alive();if(r.abbruch)return r;
   if(richtig(a,r.eingabe)){c.ask('');c.say(mitLob(tx(s.warum,g)),'good');return{}}
-  loesung(c,a,g);const gr=grund(a,r.eingabe,g);c.say(gr?SATZ.falsch+' '+gr+' '+SATZ.nochmalKurz:SATZ.nochmal);await c.pause(1500);c.alive()}}
+  loesung(c,a,g);const gr=grund(a,r.eingabe,g),hi=tx(s.hilfe,g);
+  if(hi){c.say(gr?SATZ.falsch+' '+gr:SATZ.falsch);c.say(hi)}else c.say(gr?SATZ.falsch+' '+gr+' '+SATZ.nochmalKurz:SATZ.nochmal);await c.pause(1500);c.alive()}}
 
 // Kleines Spiel (KZ.9): das Kind zieht, die Antworten kommen aus zuege (der Reihe nach), danach vom Gegner der Kinder (Stärke SPIEL_GEGNER,
 // schlägt also meist zurück); höchstens grenze (sonst SPIEL) Züge des Kindes oder „Ich höre auf“. Im Aufgabenkasten stehen das Ziel und der
-// Zählerstand (geholt, verloren, übrige Züge); nach jedem Schlag ein Satz, was gewonnen oder verloren ist. Am Ende ein Satz zum Ergebnis
-// und, wenn ein Zug deutlich mehr gebracht hätte (BESSER Punkte nach G.einschaetzen), dieser Zug als Pfeil auf dem Brett.
+// Zählerstand (geholt, verloren, übrige Züge); nach jedem Schlag ein Satz, was gewonnen oder verloren ist. Auf den letzten Zug antwortet
+// der Gegner noch (ein Schlag auf ein gedecktes Feld zählt sonst voll), nach „Ich höre auf“ nicht. Am Ende ein Satz zum Ergebnis und, wenn
+// ein Zug deutlich mehr gebracht oder weniger gekostet hätte (BESSER Punkte nach G.einschaetzen), dieser Zug als Pfeil auf dem Brett.
 export const SPIEL_GEGNER=3,BESSER=2;
 export const SSATZ={holt:{p:'Bauer, das ist 1.',n:'Springer, das sind 3.',b:'Läufer, das sind 3.',r:'Turm, das sind 5.',q:'Dame, das sind 9.'},
  weg:{p:'Er hat deinen Bauern geschlagen. Das ist 1.',n:'Er hat deinen Springer geschlagen. Das sind 3.',b:'Er hat deinen Läufer geschlagen. Das sind 3.',
@@ -203,6 +205,8 @@ export function figurenListe(l){const n={};for(const t of l)n[t]=(n[t]||0)+1;
  const teile=Object.keys(FIG).filter(t=>n[t]).map(t=>n[t]===1?FIG[t][0]:(ZAHL[n[t]]||n[t])+' '+FIG[t][1]);
  return teile.length>1?teile.slice(0,-1).join(', ')+' und '+teile.at(-1):teile[0]||''}
 const summe=l=>l.reduce((s,t)=>s+WERT[t],0);
+// besserer Zug: mehr netto, dann mehr geschlagen, dann dieselbe Figur wie das Kind (der Pfeil zeigt, was sie hätte tun sollen)
+const besserAls=(y,a,von)=>(y.netto-a.netto||y.gewinn-a.gewinn||(y.von===von)-(a.von===von))>0;
 // Zählerstand für den Aufgabenkasten (Zeilenumbruch: kinder.css, white-space:pre-line; umbrochen wird nur zwischen den Teilen)
 export const spielStand=(geholt,verloren,rest)=>[`Geholt: ${summe(geholt)}`,`Verloren: ${summe(verloren)}`,rest>0&&`Noch ${rest===1?'1 Zug':rest+' Züge'}`]
  .filter(Boolean).map(t=>t.replace(/ /g,'\u00a0')).join(' · ');
@@ -223,12 +227,12 @@ async function spiel(c,s,g,rng=Math.random){const B=c.B,P=new Chess(s.fen),antw=
   const r=await new Promise(res=>{c.acts([[KNOPF.spaeter,()=>res({abbruch:true})],[KNOPF.aufhoeren,()=>res({fertig:true}),1]]);c.input(s.seite).then(x=>res(x))});
   c.alive();c.acts([]);B.can=null;if(r.abbruch)return r;if(r.fertig)break;
   const vor=P.fen();let m;try{m=P.move(r.m.san)}catch{break}n++;
-  const l=G.einschaetzen(vor),x=l.find(y=>y.uci===m.from+m.to+(m.promotion||'')),best=l.reduce((a,y)=>y.netto>a.netto?y:a,l[0]);
+  const l=G.einschaetzen(vor),x=l.find(y=>y.uci===m.from+m.to+(m.promotion||'')),best=l.reduce((a,y)=>besserAls(y,a,m.from)?y:a,l[0]);
   if(x&&best)zuege.push({fen:vor,best,luecke:best.netto-x.netto});
   if(m.captured){geholt.push(m.captured);c.say(SSATZ.holt[m.captured])}
-  kasten();if(P.isGameOver()||n>=grenze)break;await c.pause(600);c.alive();if(!gegner())break;kasten()}
+  kasten();if(P.isGameOver())break;await c.pause(600);c.alive();if(!gegner())break;kasten()}
  c.ask('');c.say(spielErgebnis(geholt,verloren,s.ziel));
- const b=zuege.filter(z=>z.luecke>=BESSER&&z.best.netto>=1).sort((a,b)=>b.luecke-a.luecke)[0];
+ const b=zuege.filter(z=>z.luecke>=BESSER&&z.best.netto>=0).sort((a,b)=>b.luecke-a.luecke)[0];
  if(b){await c.pause(1200);c.alive();B.set(b.fen,{side:s.seite});B.arrows([[b.best.von,b.best.nach]]);c.say(SSATZ.besser)}
  return{geholt,verloren}}
 

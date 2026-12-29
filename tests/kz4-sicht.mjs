@@ -34,7 +34,7 @@ const kn=await p.locator('#acts button').allInnerTexts();ok(kn.join('|')=='Spät
 const hk=await p.locator('#acts button').evaluateAll(a=>a.map(e=>Math.round(e.getBoundingClientRect().height)));ok(hk.every(h=>h>=56),'Knöpfe >= 56 px ('+hk.join(',')+')');
 await weiter();await warte(1800);ok(/Zieh den Turm nach a4/.test(await task()),'zusammen: Aufgabe steht');
 await zug('a1','a3');ok(/Nicht ganz/.test(await talk()),'zusammen: falsch, noch einmal');await warte(1800);await zug('a1','a4');ok(/Richtig/.test(await talk()),'zusammen: richtig');await weiter();
-ok(/neben den König/.test(await task()),'allein: Aufgabe');await zug('a1','b1');ok(/Nicht ganz\. Versuch es noch einmal\./.test(await talk()),'erster Fehlversuch');
+ok(/neben den König/.test(await task()),'allein: Aufgabe');await zug('a1','b1');ok(/Nicht ganz\.\s*Der Turm bleibt unten\./.test(await talk()),'erster Fehlversuch: Hinweis des Schritts (KZ.9)');
 await zug('a1','c1');ok(/Ich helfe dir ein bisschen\. Der Turm bleibt unten\./.test(await talk()),'zweiter Fehlversuch: Hilfe');await bild('hilfe');
 await zug('a1','d1');ok(/Richtig\. Dort steht er neben dem König\./.test(await talk()),'mit Hilfe richtig, mit Warum');await weiter();
 for(const f of ['b1','c1','d1'])await tippe(f);await p.click('#acts button:has-text("Prüfen")');await warte(500);ok(/Richtig/.test(await talk()),'Felder antippen');await weiter();

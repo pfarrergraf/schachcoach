@@ -55,12 +55,13 @@ test('KZ.9 (d) kleines Spiel: nach jedem Schlag, was gewonnen oder verloren ist;
  assert.ok(b.log.ask.includes('Gewinne möglichst viel Wert.\nGeholt: 5 · Verloren: 0 · Noch 5 Züge'),'sichtbar mitgezählt');
  assert.ok(b.log.ask.includes('Gewinne möglichst viel Wert.\nGeholt: 8 · Verloren: 9 · Noch 4 Züge'));
  assert.ok(s.includes('Du hast 8 Punkte geholt: einen Turm und einen Springer. Verloren hast du 9 Punkte: eine Dame.'),s.join(' | '));
- assert.ok(!s.includes(L.SSATZ.besser),'kein Pfeil, wenn nirgends mehr zu holen war (der Pfeil zeigt nur echten Gewinn)');
+ assert.ok(s.includes(L.SSATZ.besser),'die Dame zu behalten war deutlich besser');
+ assert.ok(b.log.arrows.some(a=>a.length===1&&a[0][0]==='d5'&&a[0][1]!=='c6'),'Pfeil: die Dame zieht woanders hin '+JSON.stringify(b.log.arrows.at(-1)));
  assert.ok(b.log.acts.some(k=>k.includes('Ich höre auf')&&!k.includes('Fertig')),'„Ich höre auf“ statt „Fertig“')});
 
 test('KZ.9 (d) verpasster Schlag: der bessere Zug als Pfeil; ohne Schlag ein ehrlicher Satz',async()=>{
  const b=buehne([{art:'spiel',fen:SPIEL,seite:'w',text:T('Gewinne möglichst viel Wert.'),ziel:'mehr',grenze:1,zuege:[]}],[{san:'Ke2'}]);
- await L.lektion(b.h);assert.ok(b.log.say.includes(L.SSATZ.nichts));assert.ok(b.log.say.includes(L.SSATZ.besser));
+ await L.lektion(b.h);assert.ok(b.log.say.some(t=>t.startsWith(L.SSATZ.nichts)),b.log.say.join(' | '));assert.ok(b.log.say.includes(L.SSATZ.besser));
  assert.ok(b.log.arrows.some(a=>a.length===1&&a[0][0]==='d1'&&a[0][1]==='d5'),'Pfeil Dame nach d5');
  const h=buehne([{art:'spiel',fen:SPIEL,seite:'w',text:T('Verlier nichts.'),ziel:'halten',grenze:1,zuege:[]}],[{san:'Qxd5'}]);
  await L.lektion(h.h);assert.ok(h.log.say.includes('Du hast 5 Punkte geholt: einen Turm. '+L.SSATZ.heil));
@@ -79,3 +80,16 @@ test('KZ.9 (f) nach dem ersten Fehlversuch: „Nicht ganz.“ mit Grund und eine
  await L.lektion(f.h);const j=f.log.say.findIndex(t=>t.startsWith(L.SATZ.falsch+' '));assert.ok(j>=0&&/e8/.test(f.log.say[j]),'Grund vom Brett: '+f.log.say.join(' | '));assert.equal(f.log.say[j+1],'Weiß steht unten.');
  const o=buehne([{art:'allein',fen:F,seite:'w',text:T('Zieh den Turm nach d1.'),ziel:['Rd1']}],[{san:'Ra4'},{san:'Rd1'}]);
  await L.lektion(o.h);assert.ok(o.log.say.includes(L.SATZ.nochmal),'ohne Hinweis bleibt es bei „noch einmal“')});
+
+test('KZ.9 (f) auch bei „zusammen“: nach einem Fehlversuch der Hinweis des Schritts als eigene Blase',async()=>{
+ const b=buehne([{art:'zusammen',fen:F,seite:'w',text:T('Zieh den Turm nach a4.'),ziel:['Ra4'],hilfe:T('Der Turm bleibt auf der a-Linie.')}],[{san:'Rb1'},{san:'Ra4'}]);
+ await L.lektion(b.h);const s=b.log.say,i=s.indexOf(L.SATZ.falsch);assert.ok(i>=0,s.join(' | '));assert.equal(s[i+1],'Der Turm bleibt auf der a-Linie.');assert.ok(!s.includes(L.SATZ.nochmal))});
+
+test('KZ.9 (d) auf den letzten Zug antwortet der Gegner noch; nach „Ich höre auf“ nicht',async()=>{
+ const F2='4k3/8/2p5/3n4/8/8/3Q4/4K3 w - - 0 1';
+ const b=buehne([{art:'spiel',fen:F2,seite:'w',text:T('Schlag nichts, was gedeckt ist.'),ziel:'mehr',grenze:1,zuege:['cxd5']}],[{san:'Qxd5'}]);
+ await L.lektion(b.h);assert.ok(b.log.say.includes(L.SSATZ.weg.q),'der Bauer schlägt zurück');
+ assert.ok(b.log.say.includes('Du hast 3 Punkte geholt: einen Springer. Verloren hast du 9 Punkte: eine Dame.'),b.log.say.join(' | '));
+ const n=buehne([{art:'spiel',fen:F2,seite:'w',text:T('Schlag nichts, was gedeckt ist.'),ziel:'mehr',grenze:6,zuege:['Ke7']}],[{san:'Qd3'},'fertig']);
+ await L.lektion(n.h);assert.equal(n.log.fens.filter(f=>f.startsWith('8/4k3/')).length>=1,true,'Antwort auf den ersten Zug');
+ assert.ok(!n.log.say.some(t=>/^Er hat/.test(t)));assert.ok(n.log.say.includes(L.SSATZ.nichts))});
