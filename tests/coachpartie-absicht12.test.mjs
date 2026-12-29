@@ -18,7 +18,7 @@ const ZIEL={
   'e4 e6 d4 d5 e5 c5','e4 d6','e4 e5 Nf3 d6 d4 exd4','e4 d5 exd5 Qxd5 Nc3 Qa5','e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6','e4 d5 exd5 Qxd5 Nc3 Qd8','e4 g6'],
  bdrachen:['e4 c5 Nf3','e4 c5 Bc4','e4 c5 Nf3 Nc6 d4','e4 c5 Nf3 Nc6 Bc4','e4 c5 d4','e4 c5 Nc3','e4 c5 Nf3 Nc6 Bb5','e4 c5 c3',
   'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6','e4 c5 Nf3 Nc6 Nc3','e4 c5 Nf3 Nc6 c3']};
-const FERTIG=['london','caro','slav','ital'];
+const FERTIG=['london','caro','slav','ital','bdrachen'];
 
 // Prüfeintrag je Pfad: wege = Züge des Gegners (englisch), der Reihe nach legal; jeder Zug „...X“ im Satz steht in einem Weg.
 // felder = alle Felder des Satzes außerhalb der Züge; pruef(st) prüft sie am Brett (st(weg) = Stellung nach den Zügen des Weges).
@@ -132,7 +132,29 @@ const PRUEF={
   assert.ok(tausch(c).moves({square:'c8'}).length>0,'Weg frei');const d=st(['Bg4']);assert.ok(deck(d,'f3','b').includes('g4'));
   assert.equal(d.get('e2'),undefined);assert.deepEqual(d.get('d1'),{type:'q',color:'w'},'Fesselung an die Dame')}},
  'e4 d5 exd5 Qxd5 Nc3 Qd8':{wege:[['Nf6'],['e6']],felder:['d8'],pruef:st=>assert.deepEqual(st([]).get('d8'),{type:'q',color:'b'})},
- 'e4 g6':{wege:[['Bg7','d6']],felder:[],pruef:st=>{assert.ok(deck(st(['Bg7']),'e5','b').includes('g7'),'lange Diagonale')}}};
+ 'e4 g6':{wege:[['Bg7','d6']],felder:[],pruef:st=>{assert.ok(deck(st(['Bg7']),'e5','b').includes('g7'),'lange Diagonale')}},
+ // Sizilianisch (Beschleunigter Drache): Gegner ist Weiß, Züge ohne Punkte
+ 'e4 c5 Nf3':{wege:[['d4'],['Bc4']],felder:['f3'],pruef:st=>{assert.ok(deck(st([]),'d4','w').includes('f3'));
+  assert.ok(deck(st(['d4']),'d4','b').includes('c5'),'d4 trifft auf c5: die Mitte öffnet sich')}},
+ 'e4 c5 Bc4':{wege:[['Nf3'],['d3']],felder:['c4'],pruef:st=>{const c=st([]);assert.equal(c.get('c4')?.type,'b');
+  for(const f of ['b1','g1'])assert.deepEqual(c.get(f),{type:'n',color:'w'},f+': Springer noch zu Hause')}},
+ 'e4 c5 Nf3 Nc6 d4':{wege:[['Nc3','Be3']],felder:[],pruef:st=>{const c=st(['Nc3','Be3']);for(const f of ['c3','e3'])assert.equal(c.get(f)?.color,'w',f)}},
+ 'e4 c5 Nf3 Nc6 Bc4':{wege:[['d3'],['d4'],['c3']],felder:['f3','c4'],pruef:st=>{const c=st([]);
+  for(const [f,t] of [['f3','n'],['c4','b']])assert.equal(c.get(f)?.type,t,f);assert.ok(tausch(c).moves().includes('O-O'),'Rochade möglich')}},
+ 'e4 c5 d4':{wege:[['c3']],felder:['c1'],pruef:st=>{const c=st([]);assert.ok(tausch(c).moves({square:'c1'}).includes('Bh6'),'Diagonale c1–h6 frei');
+  assert.ok(deck(st(['c3']),'d4','w').includes('c3'))}},
+ 'e4 c5 Nc3':{wege:[['Nf3'],['Bc4'],['f4']],felder:['c3'],pruef:st=>{const c=st([]);assert.equal(c.get('c3')?.type,'n');
+  for(const f of ['d2','f2'])assert.deepEqual(c.get(f),{type:'p',color:'w'},f+': in der Mitte noch nichts festgelegt')}},
+ 'e4 c5 Nf3 Nc6 Bb5':{wege:[['Bxc6']],felder:['b5','c6','d4','e5'],pruef:st=>{const c=st([]);assert.ok(deck(c,'c6','w').includes('b5'));
+  for(const f of ['d4','e5'])assert.ok(deck(c,f,'b').includes('c6'),f);assert.ok(tausch(c).moves().includes('O-O'),'Rochade möglich')}},
+ 'e4 c5 c3':{wege:[['d4']],felder:['c3'],pruef:st=>{assert.deepEqual(st([]).get('c3'),{type:'p',color:'w'});
+  assert.ok(deck(st(['d4']),'d4','w').includes('c3'),'c3 stützt d4')}},
+ 'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6':{wege:[['Nc3'],['Bc4'],['Qd4']],felder:['h8'],pruef:st=>{const c=st(['Qd4']);
+  assert.ok(deck(c,'h8','w').includes('d4'),'lange Diagonale d4–h8');assert.ok(schwach(c,'h8','w'),'Turm h8 ungedeckt');assert.equal(c.get('g7'),undefined)}},
+ 'e4 c5 Nf3 Nc6 Nc3':{wege:[],felder:['c3','d5','e4','f1'],pruef:st=>{const c=st([]);for(const f of ['d5','e4'])assert.ok(deck(c,f,'w').includes('c3'),f);
+  const lz=tausch(c).moves({square:'f1'});for(const m of ['Bc4','Bb5','Be2'])assert.ok(lz.includes(m),m)}},
+ 'e4 c5 Nf3 Nc6 c3':{wege:[['d4'],['d3']],felder:['c3'],pruef:st=>{assert.deepEqual(st([]).get('c3'),{type:'p',color:'w'});
+  assert.ok(deck(st(['d4']),'d4','w').includes('c3'),'c3 stützt d4')}}};
 
 const ENG={S:'N',L:'B',T:'R',D:'Q',K:'K'},engl=z=>ENG[z[0]]?ENG[z[0]]+z.slice(1):z;
 // Züge im Satz: Schwarz als Gegner mit „...X“; Weiß als Gegner ohne Punkte (wie die Notizen des Baums: „mit e3 und Lxc4“) – Figurenzüge,

@@ -47,5 +47,16 @@
 "rnb1kbnr/ppp1pppp/8/q7/8/2N5/PPPP1PPP/R1BQKBNR w KQkq -":{"t":"Die Dame a5 ist dem Springer ausgewichen. Am häufigsten folgen ...c6 und ...Sf6, danach bringt Schwarz den Läufer c8 vor die Bauern.","s":"ital"},
 "r1bqk1nr/ppp2ppp/2np4/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq -":{"t":"Der Bauer d6 deckt e5 und öffnet dem Läufer c8 den Weg. Am häufigsten fesselt Schwarz mit ...Lg4 deinen Springer f3 an die Dame, oft folgt ...Sf6.","s":"ital"},
 "rnbqkbnr/ppp1pppp/8/8/8/2N5/PPPP1PPP/R1BQKBNR w KQkq -":{"t":"Die Dame ist ganz nach d8 zurückgegangen. Am häufigsten folgt ...Sf6, oft auch ...e6.","s":"ital"},
-"rnbqkbnr/pppppp1p/6p1/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":{"t":"Schwarz spielt Modern: Meist folgt sofort ...Lg7, der Läufer blickt dann über die lange Diagonale; oft kommt danach ...d6.","s":"ital"}
+"rnbqkbnr/pppppp1p/6p1/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":{"t":"Schwarz spielt Modern: Meist folgt sofort ...Lg7, der Läufer blickt dann über die lange Diagonale; oft kommt danach ...d6.","s":"ital"},
+"rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq -":{"t":"Weiß entwickelt zuerst den Springer f3 und bereitet den Vorstoß d4 vor, der die Mitte öffnet; ebenso oft folgt Lc4.","s":"bdrachen"},
+"rnbqkbnr/pp1ppppp/8/2p5/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq -":{"t":"Der Läufer c4 kommt noch vor den Springern heraus; am häufigsten folgt Sf3, seltener d3.","s":"bdrachen"},
+"r1bqkbnr/pp1ppppp/2n5/2p5/3PP3/5N2/PPP2PPP/RNBQKB1R b KQkq -":{"t":"Weiß setzt auf schnelle Entwicklung: Sc3 und Le3 bringen rasch weitere Figuren ins Spiel.","s":"bdrachen"},
+"r1bqkbnr/pp1ppppp/2n5/2p5/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq -":{"t":"Weiß hat Springer f3 und Läufer c4 entwickelt und ist bereit zur Rochade; in der Mitte folgt oft d3, seltener d4 oder c3.","s":"bdrachen"},
+"rnbqkbnr/pp1ppppp/8/2p5/3PP3/8/PPP2PPP/RNBQKBNR b KQkq -":{"t":"Weiß öffnet dem Läufer c1 den Weg und will sich schnell entwickeln; oft folgt c3.","s":"bdrachen"},
+"rnbqkbnr/pp1ppppp/8/2p5/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq -":{"t":"Weiß entwickelt zuerst den Springer c3 und legt sich in der Mitte noch nicht fest; am häufigsten folgt Sf3, seltener Lc4 oder f4.","s":"bdrachen"},
+"r1bqkbnr/pp1ppppp/2n5/1Bp5/4P3/5N2/PPPP1PPP/RNBQK2R b KQkq -":{"t":"Der Läufer b5 greift deinen Springer c6 an, der d4 und e5 deckt; am häufigsten tauscht Weiß mit Lxc6, oft rochiert er zuerst.","s":"bdrachen"},
+"rnbqkbnr/pp1ppppp/8/2p5/4P3/2P5/PP1P1PPP/RNBQKBNR b KQkq -":{"t":"Der Bauer c3 bereitet den Vorstoß d4 vor, den Weiß mit dem c-Bauern stützen will.","s":"bdrachen"},
+"r1bqkbnr/pp1ppp1p/2N3p1/8/4P3/8/PPP2PPP/RNBQKB1R b KQkq -":{"t":"Am häufigsten entwickelt sich Weiß mit Sc3, oft mit Lc4; seltener kommt Dd4, die über die lange Diagonale deinen Turm h8 angreift.","s":"bdrachen"},
+"r1bqkbnr/pp1ppppp/2n5/2p5/4P3/2N2N2/PPPP1PPP/R1BQKB1R b KQkq -":{"t":"Der Springer c3 deckt d5 und e4 und erschwert dir damit den Gegenstoß in der Mitte; Weiß hält sich offen, wohin der Läufer f1 geht.","s":"bdrachen"},
+"r1bqkbnr/pp1ppppp/2n5/2p5/4P3/2P2N2/PP1P1PPP/RNBQKB1R b KQkq -":{"t":"Weiß legt mit dem Bauern c3 eine Stütze für d4 an und lässt offen, ob danach d4 oder das ruhigere d3 folgt.","s":"bdrachen"}
 }

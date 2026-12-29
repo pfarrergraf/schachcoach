@@ -422,12 +422,24 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   ...Le7 die Sicherheit des Königs zu, jetzt nur die Folge ...Sf6, ...Le7, ...O-O mit Anteilen. Giuoco Piano 4...Sf6 und
   Skandinavisch 3...Dd8 nennen nur die Folge mit Anteilen, ohne Plan: angesehen und so gelassen (der Angriff auf e4 verriete d3).
 - **Abdeckung nach Scheibe 4b:** 63/390, gewichtet **70,7 %** (Absicht 49, Baum 4, Begleiter 10); Italienisch 23/141.
+- **Scheibe 5: Sizilianisch 11 von 11** (Gegner ist Weiß, Züge ohne Punkte): 2.Sf3, Bowdler 2.Lc4, offen 3.d4, Old Sicilian 3.Lc4,
+  3.Sc3 und 3.c3, Smith-Morra 2.d4, geschlossen 2.Sc3, Rossolimo 3.Lb5, Alapin 2.c3, Beschleunigter Drache Abtausch 5.Sxc6. Eine
+  Vorrat-Datei gibt es für Sizilianisch nicht, Anteile darum aus `human.json` nach dem erwarteten eigenen Zug (2.Sf3 Sc6: d4 31, Lc4 30 %;
+  2.Lc4 e6: Sf3 35, d3 19 %; 3.Lc4 e6: O-O 22, d3 20, d4 17, c3 14 %; 2.Sc3 Sc6: Sf3 45, Lc4 17, f4 11 %; 3.Lb5 g6: Lxc6 43, O-O 23 %;
+  5.Sxc6 bxc6: Sc3 41, Lc4 20, Dd4 11 %; 2.d4 cxd4: Dxd4 60, c3 25 %). Schwelle einheitlich: ab 20 % „oft“, darunter „seltener“. Ohne
+  Anteil, weil der erwartete Zug die Antwort bestimmt: 3.d4 (cxd4, dann fast nur Sxd4) und beide c3-Stellungen (nach ...Sf6 meist e5,
+  das verriete den Springer). Nicht verraten: kein Feld d4 nach 2.d4 und 3.d4 (soll cxd4) und kein „öffnet die Mitte“ dort, kein c6 nach
+  5.Sxc6, kein Wort zum fehlenden Sc3 in den c3-Stellungen (verriete den Angriff ...Sf6 auf e4), kein f7 beim Bowdler (verriete ...e6).
+  Dd4 nach 5.Sxc6 greift h8 an und h8 ist ungedeckt (geprüft). Gegenproben (Weg-Zug f4 bei 2.Sc3 fehlt, Feld e5 bei Rossolimo fehlt)
+  schlagen fehl. Untergrenze 63 → 74. Wiederholung zwei Halbzüge davor geprüft (auch der Caro-Satz zu 1.e4, der an derselben EPD steht):
+  3.d4, 3.Sc3 und 3.c3 wiederholten den Satz zu 2.Sf3 (d4 vorbereiten, Lc4 gleich oft), 2.d4 und 2.c3 den zu 1.e4 („zwei Bauern in der
+  Mitte“); umgeschrieben. Zweiter Durchgang: Wortstellung „entwickelt sich Weiß“, Häufigkeitswörter auf die Schwelle gebracht.
+- **Abdeckung nach Scheibe 5:** 74/390, gewichtet **81,8 %** (Absicht 60, Baum 4, Begleiter 10); Sizilianisch 11/35.
 - **Offen:** Sparring (`baum.js`) ruft `gegnerAufbau` bisher nicht auf, eine „Namenskarte“ gibt es im Code nicht (gemeint ist
   vermutlich die Ansage des Namens in Sparring oder Musterkarte); der Zugriff dort kommt in einer späteren Scheibe. CO.12 bleibt
   offen, bis alle 60 Sätze stehen und der Zugriff überall läuft.
 
 ## Nächster Schritt
 
-CO.12 Scheibe 5: Sizilianisch/bdrachen, 11 Sätze (`ZIEL.bdrachen` in `tests/coachpartie-absicht12.test.mjs`, Gegner ist Weiß, Züge
-ohne Punkte), je mit Prüfeintrag in `PRUEF`, dann `FERTIG` um 'bdrachen' ergänzen und Untergrenze auf 74; zuletzt Sparring und
-Namensansage an `gegnerAufbau` anschließen. Genaueres im Beiblatt unter `next`.
+CO.12 Scheibe 6: Sparring (`baum.js`) und die Namensansage (Sparring/Musterkarte) an `Co.gegnerAufbau` mit `absicht` anschließen, mit
+Tests; erst dann CO.12 in TASKS.md abhaken. Genaueres im Beiblatt unter `next`.

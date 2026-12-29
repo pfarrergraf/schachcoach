@@ -460,11 +460,11 @@ Coach stellt sie nebeneinander und lehrt das Abwägen (Entscheidung des Eigentü
   höchstens 200 Zeichen. Die Ziel-Liste der 60 Lücken (Stand vor CO.12) steht fest in `tests/coachpartie-absicht12.test.mjs`; dort
   hat jeder Satz einen Prüfeintrag: jede genannte Figur steht auf ihrem Feld, jeder genannte Zug des Gegners ist der Reihe nach
   legal (die eigenen Züge dazwischen übersprungen), jedes genannte Feld wird am Brett geprüft, und kein Schlüssel überschneidet
-  sich mit Tafel, Begleiter oder Baum (darum ist der Platz in der Reihenfolge gleichgültig). Stand: London 12 von 12, Caro-Kann 9 von 9, Slawisch 5 von 5, Italienisch 23 von 23.
+  sich mit Tafel, Begleiter oder Baum (darum ist der Platz in der Reihenfolge gleichgültig). Stand: London 12 von 12, Caro-Kann 9 von 9, Slawisch 5 von 5, Italienisch 23 von 23, Sizilianisch 11 von 11.
 - **Abdeckung zählen:** `node tools/co-absicht.mjs [n]` geht alle benannten Stellungen der Bäume durch (wie der Ablauf: Name neu
   gegenüber der eigenen Stellung davor), fragt `gegnerAufbau` und gewichtet mit der Wahrscheinlichkeit, mit der die Stellung
   erreicht wird (Produkt der Anteile der Gegnerzüge im Baum). Stand vor CO.12: 390 benannte Stellungen, 14 mit Satz (Baum 4, Begleiter
-  10), gewichtet 2,2 %; nach London (CO.12 Scheibe 1): 26 mit Satz (Absicht 12), gewichtet 19,4 %; nach Caro-Kann (Scheibe 2): 35 mit Satz (Absicht 21), gewichtet 38,6 %; nach Slawisch (Scheibe 3): 40 mit Satz (Absicht 26), gewichtet 44,2 %; nach Italienisch, erste Hälfte (Scheibe 4a): 52 mit Satz (Absicht 38), gewichtet 65,7 %; nach Italienisch (Scheibe 4b): 63 mit Satz (Absicht 49), gewichtet 70,7 %; dazu die `n` wahrscheinlichsten Lücken als Liste. `abdeckung()` liefert dieselbe Liste für Tests und
+  10), gewichtet 2,2 %; nach London (CO.12 Scheibe 1): 26 mit Satz (Absicht 12), gewichtet 19,4 %; nach Caro-Kann (Scheibe 2): 35 mit Satz (Absicht 21), gewichtet 38,6 %; nach Slawisch (Scheibe 3): 40 mit Satz (Absicht 26), gewichtet 44,2 %; nach Italienisch, erste Hälfte (Scheibe 4a): 52 mit Satz (Absicht 38), gewichtet 65,7 %; nach Italienisch (Scheibe 4b): 63 mit Satz (Absicht 49), gewichtet 70,7 %; nach Sizilianisch (Scheibe 5): 74 mit Satz (Absicht 60), gewichtet 81,8 %; dazu die `n` wahrscheinlichsten Lücken als Liste. `abdeckung()` liefert dieselbe Liste für Tests und
   `tools/stimme.mjs`.
 - **Browserprüfung 390×800** (29.12., Playwright, Chromium headless, Port 8981, Gegnerzüge im Test erzwungen): Coach-Partie
   Italienisch gegen 4…Lg4 (mit d3 und mit Db3 weiter) und gegen 4…Sf6, London gegen …Lf5, …e6, …c5 (Sbd2 / Lxb8), Sparring über
