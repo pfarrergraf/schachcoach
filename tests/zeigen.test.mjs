@@ -174,6 +174,17 @@ const REGELN={
    [()=>figuren('Zieh den Springer nach b8 zurück.','4k3/8/8/5n2/8/8/8/4K3 b - - 0 1',{seite:'b'}),[]],
    [()=>figuren('Du nimmst und gibst den Bauern nicht zurück.',nach('e4 d5'),{seite:'w'}),[]],
    [()=>figuren('Hol die Dame aus der Ecke.',nach('e4 e5 Qh5 Nc6'),{seite:'w'}),[]]]},
+ // ZG.10: Angriff durch den Zug – im Tipp der gesuchte (ziel), nach dem eigenen Zug dieser (letzter): die gegnerische Figur der Art,
+ // die er angreift, auch unter zwei gleichen (Lektionen evans-main, blackburne, london-c5); nur wenn es genau eine ist
+ 'Angriff durch den Zug („Greif den Läufer an.“, „Du vertreibst den Springer.“)':{
+  greift:[[()=>figuren('Greif den Läufer an.',nach('e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4'),{seite:'w',letzter:'Bxb4',ziel:'c3'}),['b4']],
+   [()=>figuren('Auch gut: Du vertreibst den Springer.',nach('e4 e5 Nf3 Nc6 Bc4 Nd4 c3'),{seite:'w',letzter:'c3'}),['d4']],
+   [()=>figuren('Der Springer wird vertrieben.',nach('e4 Nf6 e5'),{seite:'w',letzter:'e5'}),['f6']],
+   [()=>figuren('Auch gut: Du stellst den Läufer gleich zur Rede.',nach('d4 d5 Nf3 Nf6 Bf4 Bg4 h3'),{seite:'w',letzter:'h3'}),['g4']]],
+  // ohne gesuchten Zug (Frage), nach dem Zug des Gegners, und wenn der Zug zwei Figuren der Art angreift: nichts
+  nicht:[[()=>figuren('Greif den Läufer an.',nach('e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4'),{seite:'w',letzter:'Bxb4'}),[]],
+   [()=>figuren('Der Springer wird vertrieben.',nach('e4 Nf6 e5'),{seite:'b',letzter:'e5'}),[]],
+   [()=>figuren('Du vertreibst den Springer.','4k3/8/3n1n2/4P3/8/8/8/4K3 b - - 0 1',{seite:'w',letzter:'e5'}),[]]]},
  // ZG.10: Drohung oder Plan des Gegners mit ausgesetztem Zug und ein verworfener Zug („war nicht gut“, „Statt Lc5“) gelten nur
  // im Satz: der nächste beginnt wieder in der Stellung davor (Zieltext im Kofferpacken, Frage der Fehlerkarte)
  'Gedachter oder verworfener Zug: der nächste Satz beginnt in der Stellung davor':{
@@ -194,7 +205,7 @@ const REGELN={
     return[S[0].variante,S[0].zuege.map(z=>z.san),S[1].fen==f,verdeckt(S,f,'b')[1].figuren.map(x=>x.feld)]},[true,['d5'],true,['c8']]]],
   // Vorspann mit Füllwort statt Verb, „geht nicht“ ohne Zug am Satzanfang: kein Konditional, die Züge gelten weiter
   nicht:[[()=>kurz('Merke: Jetzt tauscht Weiß, dann kommt Sf3.',E4E5,{seite:'w'}).map(x=>[x.v,x.z]),[[false,['Nf3']]]],
-   [()=>kurz('Nach 4.c3 geht ...d5 nicht mehr.',ITAL,{seite:'w'}).map(x=>[x.v,x.z]),[[false,['c3','d5']]]]]},
+   [()=>kurz('Nach 4.c3 geht ...d5 nicht mehr.',ITAL,{seite:'w'}).map(x=>[x.v,x.z[0]]),[[false,'c3']]]]},
  'Ziele anderer Lektionen („In anderen Lektionen ist hier …“: nur Zielfelder, Stellung der Karte)':{
   greift:[[()=>{const S=schritte('Ziel: Zweispringer mit 4.d3: der ruhige Weg (Hauptvariante). In anderen Lektionen ist hier Ng5 oder d4 das Ziel.',SF6,{seite:'w'});return[S[0].zuege.map(z=>z.san),S[1].fen==SF6,S[1].zuege.length,S[1].felder.map(x=>x.feld)]},[['d3'],true,0,['g5','d4']]],
    [()=>kurz('In anderen Lektionen ist hier 0-0 das Ziel.',ITAL,{seite:'w'}).map(x=>[x.z,x.f]),[[[],['g1']]]]],

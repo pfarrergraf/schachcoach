@@ -132,7 +132,7 @@ const NEGVOR=/(?<![\p{L}])(nicht|kein\p{L}*)\s+(?:mit\s+)?\p{L}+\s+(?:\p{L}+\s+)
 // Hauptwörter („Stellung“, „Sicherheit“). „mit dem …“ ist das Werkzeug (eigen), „gegen die …“ das Ziel (gegnerisch).
 const VEND=String.raw`(?:e|e?st|e?t|en|n)?(?![\p{L}])`;
 const WIRKT=new RegExp(String.raw`(?<![\p{L}])(?:(?<e>(?:bring|zieh|stell|setz|führ|sicher|aktivier|verbind|schaff|rett|behalt)${VEND}|entwick(?:le|elst|elt|eln)|behält|behältst)|`+
- String.raw`(?<g>(?:greif|jag|frag|befrag|vertreib|fessel)${VEND}|triff|triffst|trifft|treffen)|(?<n>nimm|nimmst|nimmt|nehmen|schlag|schlage|schlägst|schlägt|schlagen)|(?<h>hol${VEND}))(?![\p{L}])`,'giu');
+ String.raw`(?<g>(?:greif|jag|frag|befrag|vertreib|verjag|fessel)${VEND}|triff|triffst|trifft|treffen)|(?<n>nimm|nimmst|nimmt|nehmen|schlag|schlage|schlägst|schlägt|schlagen)|(?<h>hol${VEND}))(?![\p{L}])`,'giu');
 const DU=/(?<![\p{L}])du(?![\p{L}])/iu,ER=/(?<![\p{L}])(?:er|sie|Weiß|Schwarz)(?![\p{L}])/iu,ZUGFRAGE=/^\s*Welche[rs]?\s+(?:\p{L}*zug|Schach)(?![\p{L}])/iu,
  BEFEHL=/^\s*(?:(?:erst|zuerst|jetzt|nun|dann|noch|also|lieber)\s+)?$/iu,
  LUECKE=/^\s*(?:(?:du|dir|jetzt|erst|zuerst|noch|wieder|erneut|zugleich|gleich|gleichzeitig|dann|nun|auch|sofort|zügig|einfach|also|lieber|danach|dabei|ruhig|endlich|nur)\s+)*$/iu;
@@ -140,6 +140,8 @@ const handelt=(v,cl,satz)=>{const w=v[0],vor=cl.slice(0,v.index);
  return BEFEHL.test(vor)&&!/st$/i.test(w)&&(!/t$/i.test(w)||/^(rett|behalt)$/i.test(w))||DU.test(cl)&&/st$/i.test(w)||ZUGFRAGE.test(satz)&&/[^s]t$/i.test(w)};
 // Beziehung nach einer Figur im Nominativ: „Der Läufer ist angegriffen.“ (vom Gegner angegriffen), „Der Läufer gibt Schach.“
 const ANGEGR=/^\s*(?:(?:ist|wird|steht|bleibt)\s+(?:(?!nicht|kein)\p{L}+\s+){0,2}(?:angegriffen|bedroht)|hängt)(?![\p{L}])/iu,SCHACH=/^\s*gibt\s+(?:\p{L}+\s+)?Schach(?![\p{L}])/iu;
+// ZG.10 Angriff durch den eigenen Zug, nach der Figur: „Der Springer wird vertrieben.“, „Die Dame muss wieder ziehen.“, „stellst den Läufer zur Rede“
+const NACHJAGT=/^\s*(?:(?:ist|wird|muss)\s+(?:\p{L}+\s+){0,2}(?:vertrieben|verjagt|gejagt|angegriffen|ziehen|weichen)|(?:\p{L}+\s+){0,2}zur\s+Rede)(?![\p{L}])/iu;
 const ALTERN=/(?<![\p{L}])gegen(?![\p{L}])[^]*?(?<![\p{L}])gegen(?![\p{L}])/iu;
 // ZG.10 verworfener Zug („Sg5 war nicht gut.“, „Statt Lc5 …“, nicht „Statt zu nehmen …“, „...d5 geht vorerst nicht.“): der Satz ist eine
 // Variante, der nächste beginnt wieder in der Stellung davor. „geht nicht“ nur, wenn der Satz mit dem Zug beginnt (nicht „Nach 5.d4 geht …“)
@@ -207,6 +209,14 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
    else if(nom&&!li&&l0&&l0.typ==k.typ&&pos.get(l0.feld)?.type==k.typ&&pos.get(l0.feld).color==seite)return l0.feld;
    else if(nom&&!vt.slice(0,m.index).trim()&&/^\s*[.!]?\s*$/.test(S.text.slice(k.b-S.von)))c=seite;
    if(WEG.test(S.text))return null;
+   // ZG.10 Angriff durch den Zug: im Tipp der gesuchte Zug (opt.ziel), nach dem eigenen Zug dieser (opt.letzter) – „Greif den Läufer an.“,
+   // „Du vertreibst den Springer.“, „Die Dame muss ziehen.“ meinen die gegnerische Figur dieser Art, die er angreift, wenn es genau eine ist.
+   // Nur in der Stellung, in der der Satz beginnt, und nicht als Werkzeug („mit dem Läufer“).
+   {const tl=vt.slice(0,m.index),cl=tl.slice(tl.search(/[^,;:]*$/)),v=[...cl.matchAll(WIRKT)].at(-1),nach=S.text.slice(k.b-S.von);
+    const zr=lage(stand)!=lage(f0)?null:zm?(()=>{const p=new Chess(f0);p.move(zm.san);return{p,von:zm.to,f:zm.color}})():l0&&basis.turn()!=seite?{p:pos,von:l0.feld,f:seite}:null;
+    if(zr&&!/(?<![\p{L}])mit\s*$/iu.test(cl)&&(v?.groups.g&&LUECKE.test(cl.slice(v.index+v[0].length))||NACHJAGT.test(nach))){
+     const o=zr.p.board().flat().filter(f=>f&&f.type==k.typ&&f.color!=zr.f&&(!c||f.color==c)&&an(f.square)&&zr.p.attackers(f.square,zr.f).includes(zr.von));
+     if(o.length==1)return o[0].square}}
    // ZG.10 vierter Teil: Beziehung im Satz statt Farbe. Im Nominativ das, was der Satz über die Figur sagt (angegriffen, gibt Schach);
    // sonst das Verb, mit dem der Lernende auf sie wirkt. Unter zwei gleichen entscheidet nur eine Beziehung, die am Brett stimmt.
    const geg=x=>x=='w'?'b':'w',nach=S.text.slice(k.b-S.von);let rb=null,muss=false;
