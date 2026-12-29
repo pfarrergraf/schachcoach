@@ -10,13 +10,17 @@
   Doku `docs/mitdenken.md`. Gate grün (1375 Tests, check in Ordnung).
 - `mitdenken.pub` gibt es noch nicht (legt MP an); die App blendet die Funktion bis dahin aus. Kein Eintrag in `sw.js`
   nötig, solange niemand das Modul lädt.
-- **MA.2 erledigt** (9ecc55c): `mitdenken-lauf.js` – `darf`/`angeboten`/`knopf` (nur mit Schlüssel, nie im Kinderzugang,
+- **MA.2 erledigt** (9ecc55c, Nachbesserung 5a68aa7): `mitdenken-lauf.js` – `darf`/`angeboten`/`knopf` (nur mit Schlüssel, nie im Kinderzugang,
   Mikrofon erst nach Antippen), `aufnahme()` (mono, Echounterdrückung, 24 kbit/s, Typ aus `MIMES`, Ton über AudioContext
   in eigenen Zielstrom → Mikrofon neu anschließbar, eine Datei; Stücke alle 3 s sofort mit Kopf in DB `sc-mitdenken`;
   `fertig` erst nach letztem Stück; Lücken für Hintergrund/mute/ended mit ehrlicher Meldung; Wake Lock, neu nach
   Rückkehr), `anzeige()` (fest über dem Kopf, Dauer, Pause/Weiter, Stopp, Meldungen), `speicher()` (liste, eine, stuecke,
-  ton, loeschen). Tests `tests/ma-aufnahme.test.mjs` (10) mit Fakes. CSS `.md-*` in `style.css`. Gate grün (1392 Tests).
-- Offen für MA.6 (Browser): ob Hintergrund auf iOS den AudioContext anhält und die Tonachse dann zur Wanduhr passt.
+  ton, loeschen). Nachbesserung: nur „läuft/pausiert“ ist Live-Region, AudioContext schon im Antippen (läuft er nicht: direkt vom Mikrofon),
+  keine Hintergrund-Meldung in der Pause, Speicherfehler einmal gemeldet. Tests `tests/ma-aufnahme.test.mjs` (11) mit Fakes.
+  CSS `.md-*` in `style.css`. Gate grün (1393 Tests).
+- Offen für MA.6 (Browser): ob Hintergrund auf iOS den AudioContext anhält und die Tonachse dann zur Wanduhr passt
+  (Doku markiert es als ungeprüft); bei 390 px liegt das Zeichen über dem Titel zwischen Zurück und Ton – breitester Fall
+  „Aufnahme pausiert 12:34“ prüfen.
 
 ## Nächster Schritt
 
