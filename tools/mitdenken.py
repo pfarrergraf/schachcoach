@@ -10,6 +10,7 @@ Aufruf (WSL2, aus dem Repo-Wurzelordner):
   uv run --no-project --with chess python tools/mitdenken.py abschrift [--paket NAME] [--neu]
   uv run --no-project --with chess python tools/mitdenken.py zuordnen [--paket NAME] [--neu] [--tiefe 14]
   uv run --no-project --with chess python tools/mitdenken.py pruefen [ANTWORT.json …] [--paket NAME] [--neu]
+  uv run --no-project --with cryptography --with chess python tools/mitdenken.py alles [--ordner PFAD] [--tiefe 14]
 
 Stufen
   schluessel  Schlüsselpaar P-256 anlegen. Privat (PKCS#8, PEM) nach <Ordner>/mitdenken.key, nur für den Nutzer lesbar;
@@ -32,6 +33,9 @@ Stufen
   pruefen     Die Antwort von Claude zum Arbeitsblatt gegen zuordnung.json prüfen (Zitate wörtlich, Züge möglich, Engine-
               Aussagen stimmig); angenommen → angenommen.json, sonst Gründe in pruefung.json. Alles Angenommene wird zu
               denken.json in der Ablage zusammengefasst und über meine.py als Feld `denken` ins Profil gelegt.
+  alles       holen, abschrift und zuordnen nacheinander, bis zum Arbeitsblatt, mit der Dauer je Stufe. Fehlt Ordner oder
+              Schlüssel (holen gibt 2), endet der Aufruf; sonst laufen alle Stufen für das, was geht. pruefen bleibt ein
+              eigener Schritt, weil die Antwort erst von Claude kommt.
 
 Private Daten liegen nur in <Ordner> = ~/.kai/schachcoach (änderbar mit MITDENKEN_DIR, z. B. für Tests) und unter
 .cache/meine/denken/. Ton, Abschrift, Befunde, Schlüssel und Ordnerpfade nie ins Repository.
@@ -1097,6 +1101,22 @@ def cmd_pruefen(a):
     return 1 if zurueck else 0
 
 
+def cmd_alles(a):
+    import time
+    a.paket, a.neu = None, False
+    rc, zeiten = 0, []
+    for name, f in (('holen', cmd_holen), ('abschrift', cmd_abschrift), ('zuordnen', cmd_zuordnen)):
+        t0 = time.monotonic()
+        r = f(a)
+        zeiten.append(f'{name} {time.monotonic() - t0:.1f} s')
+        if r == 2:
+            print(f'alles: abgebrochen bei {name}.', file=sys.stderr)
+            return 2
+        rc = max(rc, r)
+    print('alles: ' + ', '.join(zeiten) + ('.' if not rc else ' – nicht alles gelungen, Meldungen oben.'))
+    return rc
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog='mitdenken.py', description=__doc__.split('\n')[0])
     sub = p.add_subparsers(dest='cmd', required=True)
@@ -1120,6 +1140,10 @@ def main(argv=None):
     q.add_argument('--paket', help='nur dieses Paket (Ordnername in der Ablage)')
     q.add_argument('--neu', action='store_true', help='auch schon Geprüftes neu prüfen')
     q.set_defaults(f=cmd_pruefen)
+    al = sub.add_parser('alles', help='holen, abschrift, zuordnen nacheinander bis zum Arbeitsblatt')
+    al.add_argument('--ordner', help='Eingangsordner statt des Eintrags in mitdenken.json')
+    al.add_argument('--tiefe', type=int, default=TIEFE, help=f'Suchtiefe (Standard {TIEFE})')
+    al.set_defaults(f=cmd_alles)
     r = sub.add_parser('_asr')  # intern, läuft im ASR-Venv
     r.add_argument('auftrag')
     r.set_defaults(f=cmd_asr)
