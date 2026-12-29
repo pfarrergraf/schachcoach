@@ -42,9 +42,10 @@
 - **KG.4 erledigt**: `kinder/turnier.js` exportiert `REGELN`, neun Lektionen der Stufe 6 in der Form von
   `kinder/stufen/<n>.json` (`.l`), also `S.laden(6, {l: REGELN})`: uhr-1 Schachuhr und Zeitregel, beruehrt-1 berührt –
   geführt (auch Rochade: König zuerst), beruehrt-2 unmöglicher Zug und Schiedsrichter, notation-1/2 Aufschreiben mit
-  Übung am Brett (Zettel in deutscher Schreibweise, `ziel` SAN von chess.js), remis-1 Patt und zu wenig Material, remis-2
+  Übung am Brett in beide Richtungen (Zettel lesen und Zug nachspielen, `ziel` SAN von chess.js; Zug sehen und
+  die Schreibweise wählen), uhr-1 zeigt die Zeitregel mit K+D gegen K (der Gegner kann nicht matt setzen); remis-1 Patt und zu wenig Material, remis-2
   Remis anbieten und dreifache Wiederholung, ruhe-1 Ruhe vor dem Zug und Spielsaal, ruhe-2 Hand geben, Streit, nach einer
-  Niederlage. 65 Schritte, kein `spiel` (lauf.js läuft ohne). „Frag vor dem Turnier nach“ bei Bedenkzeit, unmöglichem
+  Niederlage. 67 Schritte, kein `spiel` (lauf.js läuft ohne). „Frag vor dem Turnier nach“ bei Bedenkzeit, unmöglichem
   Zug, Mitschreiben im Schnellschach, frühem Remisangebot, Handy. `tests/kg-regeln.test.mjs`: Form wie kl-stufen,
   Sprachregeln wie KL, jede mit chess.js prüfbare Lösung über das Feld `regel` (lektionen() entfernt es) nachgerechnet.
 
