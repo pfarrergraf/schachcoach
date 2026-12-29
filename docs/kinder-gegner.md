@@ -153,7 +153,8 @@ ein Halbzug weit: Gabeln, Fesselungen und Abzüge bleiben stumm, damit kein Text
 sehen ist (`geschenkt` sieht zwei Halbzüge weit und meldet mehr). Ein Angriff durch eine gefesselte Figur zählt nicht,
 ebenso ein Schlag, nach dem das Kind selbst in einem Zug mattsetzt (Opfer statt Fehler). Bauern lösen keine Warnung aus.
 
-Der Text nennt den Grund, nie den besseren Zug, und keine Felder; die zeigt `felder` am Brett. Höchstens drei Warnungen
+Der Text nennt den Grund, nie den besseren Zug, und keine Felder; die zeigt `felder` am Brett. Angreifer und „kleinere
+Figur“ kommen nur aus legalen Schlägen, eine gefesselte Figur wird nie genannt. Höchstens drei Warnungen
 je Partie: Das Gedächtnis zählt nur ausgesprochene Warnungen. Dieselbe Frage (gleiche Stellung, gleicher Zug) bekommt
 dieselbe Antwort und zählt nicht neu; zieht das Kind nach der Warnung trotzdem, führt die App den Zug ohne neue Frage
 aus. Ohne Gedächtnis gibt es keine Grenze. Rechenzeit in Node etwa 15 ms je Frage.
@@ -168,5 +169,6 @@ Der Gegner spricht nicht. Die Warnung hat 21 feste Sätze, alle höchstens zwöl
 - `k8`, kleinere Figur greift an (7: Bauer gegen Springer, Läufer, Turm, Dame; kleinere Figur gegen Turm, Dame; Turm
   gegen Dame): „Achtung! Ein Bauer kann deinen Turm schlagen.“, „Achtung! Eine kleinere Figur kann deine Dame
   schlagen.“, „Achtung! Ein Turm kann deine Dame schlagen.“
-- `k8`, öfter angegriffen als gedeckt (4): „Achtung! Dein Turm wird öfter angegriffen als gedeckt.“
+- `k8`, sonst (4; gedeckt, aber nach dem Abtausch verloren, auch über Batterien oder gefesselte Verteidiger):
+  „Achtung! Dein Turm ist nicht sicher. Er kann verloren gehen.“
 - `k5`, Matt (1): „Halt! Pass auf deinen König auf.“ – sonst (4): „Halt! Dein Springer ist in Gefahr.“

@@ -28,12 +28,15 @@ test('schweigt bei guten, gleichen und unvermeidbaren Zügen',()=>{
  assert.equal(art('7r/2k5/2Q5/p3NP2/P7/4B1R1/4KP1P/RN3B2 b - - 4 43','c7b8'),null,'jeder Zug lässt Matt zu');
  assert.equal(art(nach(''),'e2e5'),null,'unmöglicher Zug');assert.equal(art('7k/6Q1/6K1/8/8/8/8/8 b - - 0 1','h8g8'),null)});
 
-test('nur ein Halbzug: keine Gabeln, keine Scheinangriffe, keine Fallen',()=>{
+test('nur ein Halbzug und nur legale Schläge: keine Gabeln, keine gefesselten Angreifer, keine Fallen',()=>{
  // 10…c5 erlaubt Sc7+ mit Gabel (geschenkt sieht das nach zwei Halbzügen) – keine ungedeckte Figur, also keine Warnung.
  const gabel='rn1qkbnr/1b1ppp1p/pPp5/3N2p1/3P4/1P5N/2PBPPPP/R2QKB1R b KQkq - 1 10';
  assert.equal(geschenkt(gabel,'c6c5'),true);assert.equal(art(gabel,'c6c5'),null);
  // Lc5 wird nur vom gefesselten Springer d7 „angegriffen“.
  assert.equal(art('4k3/3n4/8/1B6/8/8/5B2/4K3 w - - 0 1','f2c5'),null);
+ // De6: der Bauer d7 ist gefesselt (Lb5), schlagen kann nur der Turm h6 – der Text nennt den Turm, nicht den Bauern.
+ const w=warnung('4k3/3pp3/7r/1B3Q2/8/8/8/4R1K1 w - - 0 1','f5e6');assert.deepEqual(w.felder,['e6','h6']);
+ assert.equal(w.text.k8,'Achtung! Ein Turm kann deine Dame schlagen.');
  // Dc6: Txc6 erlaubt Td8# – ein Opfer, kein Fehler.
  assert.equal(art('2r3k1/5ppp/8/8/Q7/8/5PPP/3R2K1 w - - 0 1','a4c6'),null)});
 
@@ -53,6 +56,6 @@ test('in Kinderpartien: jede Warnung stimmt am Brett, kurzer Text ohne Felder un
    for(const s of Object.values(w.text)){assert.ok(s.split(/\s+/).length<=12,s);assert.doesNotMatch(s,/[a-h][1-8]|besser|zieh/i,s)}
    const antwort=c.moves({verbose:true});
    if(w.art=='matt')assert.ok(antwort.some(m=>{if(m.to!=w.felder[0])return false;c.move(m);const t=c.isCheckmate();c.undo();return t}),fen+' '+u);
-   else{assert.ok(antwort.some(m=>m.to==w.felder[0]&&m.captured),fen+' '+u);assert.equal(c.get(w.felder[0]).type=='q',w.art=='dame')}}}
+   else{for(const a of w.felder.slice(1))assert.ok(antwort.some(m=>m.from==a&&m.to==w.felder[0]),fen+' '+u+' '+a);assert.equal(c.get(w.felder[0]).type=='q',w.art=='dame')}}}
  assert.ok(n>=15,'nur '+n+' Warnungen');assert.ok(arten.has('figur')&&arten.has('dame'),[...arten].join());
  assert.ok(max<300,'langsamste Warnung '+max.toFixed(0)+' ms')});

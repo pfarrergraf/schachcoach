@@ -177,7 +177,7 @@ export function anpassen(staerke,ergebnis){const roh=+staerke||1,s=Math.max(1,Ma
 // - dame / figur: danach gewinnt der Gegner durch einen legalen Schlag mindestens zwei Einheiten an Dame, Turm, Läufer
 //   oder Springer (Bauern nicht), der Zug kostet netto mindestens zwei, und ein anderer Zug ohne Matt kostet zwei weniger.
 //   Kein Schlag zählt, nach dem das Kind selbst in einem Zug mattsetzt (Falle).
-// Der Text nennt den Grund (ungedeckt, kleinere Figur greift an, öfter angegriffen als gedeckt), nie den besseren Zug,
+// Der Text nennt den Grund (ungedeckt, kleinere Figur kann schlagen, sonst „nicht sicher“), nie den besseren Zug,
 // und keine Felder: die zeigt `felder` am Brett (gefährdete Figur und Angreifer, beim Matt Mattfeld und König).
 // Gedächtnis je Partie und Seite: höchstens drei Warnungen; dieselbe Frage (gleiche Stellung, gleicher Zug) bekommt
 // dieselbe Antwort und zählt nicht neu. Ohne Gedächtnis wird ohne Grenze gewarnt.
@@ -188,7 +188,7 @@ function warnText(art,typ,grund,billig){if(art=='matt')return{k8:'Achtung! Dann 
  const[nom,akk]=NAME[typ],sie=typ=='q'?'Sie':'Er',k5='Halt! '+nom+' ist in Gefahr.';
  if(grund=='ungedeckt')return{k8:'Achtung! '+nom+' ist nicht gedeckt. '+sie+' kann geschlagen werden.',k5};
  if(grund=='billiger')return{k8:'Achtung! '+ANGREIFER[billig]+' kann '+akk+' schlagen.',k5};
- return{k8:'Achtung! '+nom+' wird öfter angegriffen als gedeckt.',k5}}
+ return{k8:'Achtung! '+nom+' ist nicht sicher. '+sie+' kann verloren gehen.',k5}}
 const zieh=(c,u)=>{try{return c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})}catch{return null}};
 function mattIn1(c){for(const m of c._moves()){c._makeMove(m);const t=c.inCheck()&&!c._moves().length;c._undoMove();if(t)return m}return null}
 // Gefährdete Figur nach dem Zug: höchster Verlust durch einen legalen Schlag, der dem Kind kein Matt in einem Zug erlaubt.
@@ -197,9 +197,11 @@ function gefahr(c,wir){const sie=wir=='w'?'b':'w',B=c.board(),schlaege=c.moves({
   const v=abtausch(B,r,f,sie),feld=FELD(r,f);if(v<2||best&&(v<best.v||v==best.v&&p.type!='q'))continue;
   const echt=schlaege.filter(m=>m.to==feld).some(m=>{c.move(m);const falle=!!mattIn1(c);c.undo();return!falle});
   if(echt)best={v,feld,typ:p.type,r,f}}
- if(!best)return null;const a=angreifer(B,best.r,best.f,sie).sort((x,y)=>x[2]-y[2]),billig=a[0][2];
- best.grund=!angreifer(B,best.r,best.f,wir).length?'ungedeckt':billig<WERT[best.typ]?'billiger':'mehr';
- best.billig=billig>=5?5:billig>=3?3:1;best.angreifer=a.map(([i,j])=>FELD(i,j));return best}
+ if(!best)return null;
+ // Angreifer nur aus legalen Schlägen (keine gefesselten Figuren), die billigste zuerst.
+ const a=schlaege.filter(m=>m.to==best.feld).sort((x,y)=>WERT[x.piece]-WERT[y.piece]),billig=WERT[a[0].piece];
+ best.grund=!angreifer(B,best.r,best.f,wir).length?'ungedeckt':billig<WERT[best.typ]?'billiger':'unsicher';
+ best.billig=billig>=5?5:billig>=3?3:1;best.angreifer=[...new Set(a.map(m=>m.from))];return best}
 export function warnung(fen,uci,{gedaechtnis:g}={}){const schluessel=fen+' '+uci;
  if(g?.letzte?.schluessel==schluessel)return g.letzte.w;if(g&&(g.warnungen||0)>=3)return null;
  const w=pruefeWarnung(fen,uci);if(w&&g){g.warnungen=(g.warnungen||0)+1;g.letzte={schluessel,w}}return w}
