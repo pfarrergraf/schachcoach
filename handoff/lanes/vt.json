@@ -1,17 +1,18 @@
 {
   "lane": "vt",
-  "ready": "4cedc426c4e26b1e64327881888ceb3dca85fb1d",
-  "ready_base": "aed5dafa75009ff146dbad4e1817065ff242a10a",
+  "ready": "18b38f642b4f1b2ddb020c62809f3a7db98ebd94",
+  "ready_base": "80e80a820fb82aea51f03708747e18056849d6c8",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "tools/stimme.mjs: Sätze der Vertiefung und Namen (Stand VT.4: 208 + 334 Sätze). Import: import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js'; und bilder zum vorhandenen Import aus '../folgen.js'. Zwei Zeilen neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t); (LESSONS ist dort PATH; texte() liefert schon mit de(), Namen enthalten keine Züge)."
+    "tools/stimme.mjs: Sätze der Vertiefung und Namen (Stand VT.4: 208 + 334 Sätze). Import: import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js'; und bilder zum vorhandenen Import aus '../folgen.js'. Zwei Zeilen neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t); (LESSONS ist dort PATH; texte() liefert schon mit de(), Namen enthalten keine Züge).",
+    "docs/kompetenz.md, Abschnitt „Antwort (Übungskanal)“, 1 Satz: Antworten der Vertiefung (VT.5, vertiefung-lauf.js uebergabe) sind gewöhnliche Zugkarten-Antworten {k:'a', y:'zug', id:'z|<epd>|<SAN>', o, s:3, kp:'eroeffnung'?(aus kompetenzVon), e?} – keine neue Antwortart, kein u; Herkunft nur am Ziel der Karte (ziel.runde='vertiefung', ziel.l='vt:<zuege>')."
   ],
   "questions": [],
-  "next": "VT.5 Lernstand: Ergebnisse von Vl.mehrWissen ({weg,gefragt,richtig,verfehlt:[{fen,soll,ist}]}) an die vorhandenen Zugkarten geben (lernen.js, Karte z|<epd>|<SAN>, Vorbild Bm.uebergabe in baum.js), keine zweite Buchführung; verfehlte Antworten kommen als Karte wieder. Reine Funktion in vertiefung-lauf.js mit Test, in app.js nur der Aufruf in vtMehr (16 von 20 Zeilen belegt, 4 frei). Antwortart für docs/kompetenz.md unter wiring. Danach VT.6 (Browser 390x844, auch Namenskarte mitten in der Lektion) und VT.7 (Doku). Vorrat (vr) -> Vt.daten, Coach-Partie (co) -> Vl.ausspielen, sobald auf main. Dabei mitnehmen: Die Hülle um B.set (app.js Zeile 44) sagt während der Vertiefung weiter Namen an und bindet vtEl.onclick neu; Wächter um ||VTL ergänzen (keine neue Zeile).",
+  "next": "VT.6 Browser 390x844 (Port 8979, Browser-Platz über die Ressourcenklasse): Englund-Gambit von der Lektion über die Namenszeile in alle vier Wege; prüfen: Brett und laufender Satz gleichzeitig sichtbar, keine Sackgasse, Zur Auswahl/Zurück führen in die Lektion mit Stand zurück, Namenskarte mitten in der Lektion (Knopf nur bei B.can), keine Namenszeile während der Vertiefung, nach verfehltem Zug Karte z|… im localStorage schachcoach-lernen. Befund in lanes/status/vt.md. Danach VT.7 (docs/vertiefung.md). Vorrat (vr) -> Vt.daten, Coach-Partie (co) -> Vl.ausspielen, sobald auf main.",
   "round": {
-    "turns": 60,
-    "minutes": 80,
+    "turns": 40,
+    "minutes": 45,
     "account": "c3"
   }
 }
