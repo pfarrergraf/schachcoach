@@ -4,17 +4,36 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (a) und (b) erledigt, (c) bis (g) offen. Gate grün im Worktree:
-`node --test tests/*.test.mjs` 887 von 887, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). `app.js`: eine
-Zeile geändert (rechne im Kontext von „Mehr wissen“), keine neue.
+VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (a), (b), (f), (g) erledigt, (c) bis (e) offen. Gate grün im Worktree:
+`node --test tests/*.test.mjs` 938 von 938, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-VT.8 (f): Der Name bleibt innerhalb eines Eintrags (Zugweg) – „Englund-Gambit“ springt durch Zugumstellung zu „Nimzowitsch-
-Verteidigung, Kennedy Variante, Hammer Gambit“; Namen in `vertiefung.js` (nameText/namenTexte) und im Werkzeug an den Zugweg des
-Eintrags binden, Test. Danach (c) zweite Ebene „Hier weiter vertiefen“ (Vorrat, sonst eigene Rechnung im Werkzeug), (d) häufige
-Fehler des Gegners in der Verwertung, (e) eigene Fallen und Mattbilder zuerst; dann VT.6 (Browser), VT.7 (Doku).
+VT.8 (c): zweite Ebene „Hier weiter vertiefen“ – je Antwort des Gegners nach dem eigenen Zug seine zwei, drei wahrscheinlichsten
+nächsten Züge und die eigene Antwort, bis Zug 8 bis 10 oder bis der Vorteil greifbar ist (Quelle: Vorrat der Spur vr, wenn auf
+`main`, sonst eigene Rechnung im Werkzeug). Namen tieferer Einträge mit `Vt.nameImEintrag(O, <Weg des Elterneintrags>, <Weg>)`.
+Danach (d) häufige Fehler des Gegners in der Verwertung, (e) eigene Fallen und Mattbilder zuerst; dann VT.6 (Browser), VT.7 (Doku).
 `Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe nach VT.8. VT.8 erst abhaken, wenn (a)–(g) fertig sind.
+
+## VT.8 (f) Name bleibt im Eintrag (`vertiefung.js` nameImEintrag, `tools/vertiefung.mjs`)
+
+- Ursache: `nameVon`/`nameNeu` nehmen die letzte bzw. die aktuelle benannte Stellung. Im Englund-Eintrag führt die Antwort f6
+  (Soller Gambit) mit e4 Nc6 und `moegl` e4 Nc6 per Zugumstellung zu „B00 Nimzowitsch-Verteidigung, Kennedy Variante, Hammer
+  Gambit“ bzw. „Bielefelder Gambit“, Nc3/e4 zu „Keres Angriff“.
+- Zeitlinie: Die Browserprüfung des Integrators (497c84f, 01:41) lag vor dem Guard `if(VTL)return;` in der Namenszeile von `app.js`
+  (18b38f6, 01:48). Der Guard friert die Zeile im Lauf nur ein; er bindet den Namen nicht an den Eintrag.
+- Jetzt: `Vt.nameImEintrag(O, basis, zuege)` – am Weg des Eintrags wie `nameVon`; dahinter ersetzt eine benannte Stellung den
+  Namen nur bei derselben Eröffnung („Englund-Gambit, Soller Gambit“ ja, Nimzowitsch nie). Das Werkzeug setzt `name` damit
+  (am eigenen Weg gleiches Ergebnis wie vorher, Daten unverändert); (c) gibt den Weg des Elterneintrags als basis.
+- Im Browser verhindert der Guard den Sprung (Test sichert ihn per Textvergleich in `app.js`); `nameImEintrag` ist die Bindung für
+  die tieferen Einträge aus (c).
+- `app.js` unverändert: Den Namen des Eintrags im Lauf über die Namenszeile zu zeigen kostete 40 Byte über der Startgrenze aus
+  TE.7 (`tests/te.test.mjs` GRUND); verworfen, die Zeile bleibt im Lauf wie bisher stehen.
+- Tests: Pflichtfall 1.d4 e5 2.dxe5 Sc6 3.Lf4 → Englund-Gambit; d4 e5 dxe5 f6 e4 Nc6 bleibt Englund (nameVon sagt dort
+  Nimzowitsch); Lauf über alle Linien aller Einträge in `vertiefung.json` (Antworten mit Folge, Verwertung, Matts, `moegl`, über
+  100 Stellungen) behält die Eröffnung des Eintrags, und derselbe Lauf mit `nameVon` hätte Sprünge (sonst prüft er nichts).
+- Beobachtung, nicht Teil von (f): In Lektionen mit Nebenlinien wechselt die Namenszeile über Zugumstellung die Familie
+  (ital-gabeltrick → Vierspringerspiel, two-knights-d4-main → Schottische Partie); dort ist jede Nebenlinie ein eigener Weg.
 
 ## VT.8 (g) Überschrift über den Fragen (`vertiefung-lauf.js`, sitzung und rahmen)
 
