@@ -461,6 +461,13 @@ Coach stellt sie nebeneinander und lehrt das Abwägen (Entscheidung des Eigentü
   hat jeder Satz einen Prüfeintrag: jede genannte Figur steht auf ihrem Feld, jeder genannte Zug des Gegners ist der Reihe nach
   legal (die eigenen Züge dazwischen übersprungen), jedes genannte Feld wird am Brett geprüft, und kein Schlüssel überschneidet
   sich mit Tafel, Begleiter oder Baum (darum ist der Platz in der Reihenfolge gleichgültig). Stand: London 12 von 12, Caro-Kann 9 von 9, Slawisch 5 von 5, Italienisch 23 von 23, Sizilianisch 11 von 11.
+- **Absicht im Sparring und auf der Namenskarte (CO.12 Scheibe 6):** Im Sparring (`baum.js`, `baumSparring`) fragt der Coach an jeder
+  eigenen Stelle, deren Name im Baum neu ist, `Co.sparAufbau` (dieselbe Reihenfolge wie `gegnerAufbau`, `soll` = erwarteter eigener
+  Zug) und sagt den Satz vor der Frage nach dem Zug; was der Lauf schon gezeigt hat (Begleiter, Hinweise des Baums), kommt nicht
+  noch einmal, und kam der Satz von der Tafel, lässt `abwaegenUeben` ihn danach weg. app.js lädt `absicht.json` vor beiden Einstiegen ins
+  Sparring (Heute, Mein Repertoire) und gibt sie mit `begleiter` in `ctxB` mit. Die Namenskarte (Antippen des Namens in der Kopfzeile,
+  `Vt.karte(…, {absicht})`) zeigt den Satz als Zeile `absicht` gleich nach Zug und Anteil. Die Muster-Karte sagt keinen Namen an und
+  bleibt ohne. Tests: `tests/coachpartie-sparring12.test.mjs`.
 - **Abdeckung zählen:** `node tools/co-absicht.mjs [n]` geht alle benannten Stellungen der Bäume durch (wie der Ablauf: Name neu
   gegenüber der eigenen Stellung davor), fragt `gegnerAufbau` und gewichtet mit der Wahrscheinlichkeit, mit der die Stellung
   erreicht wird (Produkt der Anteile der Gegnerzüge im Baum). Stand vor CO.12: 390 benannte Stellungen, 14 mit Satz (Baum 4, Begleiter
