@@ -124,12 +124,25 @@ export const versuch=(ctx,E,opt={})=>rahmen(ctx,E,'versuch',opt,async(S,zaehle)=
   zaehle(m1.after,a.antwort,await S.selbst(m1.after,a.antwort,side,{frage:Vt.satzFrage(a,side),grund:g,auch:a.staerker?[a.staerker.zug]:[],auchSatz:Vt.staerkerZeile(m1.after,a)}));
   const P=await VP;S.alive();const L=P&&Vt.ebene(P,zugIn(m1.after,a.antwort).after,side);
   if(L&&!L.ende&&await S.choose([[Vt.FEST.tiefer,1,1],['Weiter',0]]))await zweige(S,P,L,side)}});
-// „Vorteil auskosten“ (unter K.BEQUEM_CP „Wie es weitergeht“): Verwertung vorgespielt, dann selbst gegen die beste Verteidigung
-export const auskosten=(ctx,E,opt={})=>rahmen(ctx,E,'auskosten',opt,async(S,zaehle)=>{const W=Vt.daten(E),Vw=W.verwertung,side=E.seite;
+// VT.8 d: häufige Fehler des Gegners (Vt.fehler) auf dem Brett: Weg bis vor den Fehler, Fehler mit Anteil und Art, eigene Antwort
+// mit Grund, Folge bis zum Gewinn (ohne Fehler mit Gewinn ein Satz, fehlerKeine). Sätze mit Zug und das gezählte Ergebnis bleiben stumm (wie die zweite Ebene: Der Vorrat steht
+// nicht in der Liste der Stimme), Einleitung und Lage werden gesprochen. Nach jedem Fehler „Weiter“.
+async function fehlerZeigen(S,E,L){const side=E.seite,s0=Vt.start(E);S.sag(Vt.FEST.fehlerEin.replace('{gegner}',side=='w'?'Schwarz':'Weiß'));
+ for(const f of L){let fen=s0;S.setze(fen,side);for(const z of f.ab)fen=(await S.ziehe(fen,z,side)).after;
+  fen=(await S.ziehe(fen,f.zug,side)).after;S.sag(Vt.satzFehler(f,side),'trap',true);
+  fen=(await S.ziehe(fen,f.folge[0],side)).after;S.sag(Vt.FEST.antwort.replace('{zug}',f.folge[0])+(f.grund?' '+f.grund:''),'',true);
+  for(const z of f.folge.slice(1))fen=(await S.ziehe(fen,z,side)).after;
+  S.sag(f.ergebnis.satz,'',true);const l=Vt.satzLage(f.cp);if(l)S.sag(l,f.greifbar?'good':'');
+  await S.choose([['Weiter',1,1]])}}
+// „Vorteil auskosten“ (unter K.BEQUEM_CP „Wie es weitergeht“): Verwertung vorgespielt, dann selbst gegen die beste Verteidigung,
+// danach (VT.8 d) die häufigen Fehler des Gegners aus dem Vorrat zum Zuschauen
+export const auskosten=(ctx,E,opt={})=>rahmen(ctx,E,'auskosten',opt,async(S,zaehle)=>{const W=Vt.daten(E),Vw=W.verwertung,side=E.seite,VP=vorratZu(E,opt);
  await S.zeige(folgeVerwertung(E));S.sag(Vt.vorteil(Vw)?Vt.FEST.selbstAuskosten:Vt.FEST.selbstWeiter);let fen=W.start;S.setze(fen,side);
  for(const [i,x] of Vw.schritte.entries()){if(i%2==0){fen=(await S.ziehe(fen,x.zug,side)).after;continue}
   const r=await S.selbst(fen,x.zug,side);zaehle(fen,x.zug,r);fen=r.m.after}
- const l=Vt.satzLage(Vw.cp);S.sag(Vt.ergebnis(fen,side,W.start).satz+(l?' '+l:''))});
+ const l=Vt.satzLage(Vw.cp);S.sag(Vt.ergebnis(fen,side,W.start).satz+(l?' '+l:''));
+ const P=await VP;S.alive();if(!P)return;const L=Vt.fehler(P,E);await S.choose([['Weiter',1,1]]);
+ if(L.length)await fehlerZeigen(S,E,L);else S.sag(Vt.FEST.fehlerKeine.replace('{gegner}',side=='w'?'Schwarz':'Weiß'))});
 // „Fallen und Matts“: zuschauen, dann die Züge der Seite, die mattsetzt oder die Falle stellt, selbst spielen (Brett aus ihrer Sicht)
 export const fallen=(ctx,E,opt={})=>rahmen(ctx,E,'fallen',opt,async(S,zaehle)=>{const W=Vt.daten(E);
  await S.zeige(folgeMatts(E));
