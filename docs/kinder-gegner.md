@@ -28,8 +28,9 @@ const neu = anpassen(staerke, ['sieg', 'sieg']);   // → staerke + 1
   `staerke = anpassen(staerke, ergebnis)` zu speichern; `zug` rundet, die Anzeige rundet ebenso. Statt eines
   Ergebnisses darf auch die Liste der Partien seit der letzten Änderung kommen.
 - `einschaetzen(fen)`: jeder legale Zug mit dem, was er am Brett bedeutet (Gewinn, Verlust nach Abtausch, Schach, Matt).
-  `geschenkt(fen, uci)`: verschenkt der Zug vermeidbar eine Figur (siehe unten)? Beides für Tests, das Turnier und die
-  Warnung (KG.2).
+  `geschenkt(fen, uci)`: verschenkt der Zug vermeidbar eine Figur (siehe unten)? Beides für Tests und das Turnier.
+- `warnung(fen, uci, {gedaechtnis})` → `null` oder `{art, felder, text: {k8, k5}}`, bevor der Zug des Kindes ausgeführt
+  wird (siehe „Warnung“). `gedaechtnis` ist ein eigenes leeres Objekt je Partie für das Kind (nicht das des Gegners).
 
 ## Aufbau
 
@@ -135,6 +136,37 @@ Die Messung lief mit dem großen Stockfish auf dem PC. In der App rechnet `analy
 (oft die kleine); bei so geringer Tiefe unterscheiden sie sich wenig, die Abstände bei Stärke 6 bis 8 können sich
 dort aber etwas verschieben.
 
+## Warnung (KG.2)
+
+Die App fragt vor jedem Zug des Kindes `warnung(fen, uci, {gedaechtnis})`. Gewarnt wird nur vor drei groben Fehlern, und
+nur, wenn ein anderer Zug sie vermeidet:
+
+| `art` | wann | `felder` |
+|---|---|---|
+| `matt` | Danach setzt der Gegner in einem Zug matt; ein anderer Zug verhindert das. | Mattfeld, eigener König |
+| `dame` | Danach gewinnt der Gegner durch einen legalen Schlag die Dame (mindestens zwei Einheiten nach Abtausch). | Dame, Angreifer |
+| `figur` | Ebenso für Turm, Läufer oder Springer, die neu eingestellt sind oder angegriffen stehen bleiben. | Figur, Angreifer |
+
+Für `dame` und `figur` muss der Zug netto mindestens zwei Einheiten kosten (ein gleicher Tausch oder ein Schlag, der
+mehr gewinnt, schweigt), und ein anderer Zug, der kein Matt zulässt, kostet zwei Einheiten weniger. Gerechnet wird nur
+ein Halbzug weit: Gabeln, Fesselungen und Abzüge bleiben stumm, damit kein Text etwas behauptet, was am Brett nicht zu
+sehen ist (`geschenkt` sieht zwei Halbzüge weit und meldet mehr). Ein Angriff durch eine gefesselte Figur zählt nicht,
+ebenso ein Schlag, nach dem das Kind selbst in einem Zug mattsetzt (Opfer statt Fehler). Bauern lösen keine Warnung aus.
+
+Der Text nennt den Grund, nie den besseren Zug, und keine Felder; die zeigt `felder` am Brett. Höchstens drei Warnungen
+je Partie: Das Gedächtnis zählt nur ausgesprochene Warnungen. Dieselbe Frage (gleiche Stellung, gleicher Zug) bekommt
+dieselbe Antwort und zählt nicht neu; zieht das Kind nach der Warnung trotzdem, führt die App den Zug ohne neue Frage
+aus. Ohne Gedächtnis gibt es keine Grenze. Rechenzeit in Node etwa 15 ms je Frage.
+
 ## Feste Sätze
 
-Keine: Der Gegner spricht nicht. Die Warnung (KG.2) bringt eigene Sätze mit.
+Der Gegner spricht nicht. Die Warnung hat 21 feste Sätze, alle höchstens zwölf Wörter:
+
+- `k8`, Matt (1): „Achtung! Dann kann dich dein Gegner sofort mattsetzen.“
+- `k8`, nicht gedeckt (4, je Springer, Läufer, Turm, Dame): „Achtung! Dein Läufer ist nicht gedeckt. Er kann geschlagen
+  werden.“
+- `k8`, kleinere Figur greift an (7: Bauer gegen Springer, Läufer, Turm, Dame; kleinere Figur gegen Turm, Dame; Turm
+  gegen Dame): „Achtung! Ein Bauer kann deinen Turm schlagen.“, „Achtung! Eine kleinere Figur kann deine Dame
+  schlagen.“, „Achtung! Ein Turm kann deine Dame schlagen.“
+- `k8`, öfter angegriffen als gedeckt (4): „Achtung! Dein Turm wird öfter angegriffen als gedeckt.“
+- `k5`, Matt (1): „Halt! Pass auf deinen König auf.“ – sonst (4): „Halt! Dein Springer ist in Gefahr.“

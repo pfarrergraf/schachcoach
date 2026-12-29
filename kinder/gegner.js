@@ -169,3 +169,46 @@ export function anpassen(staerke,ergebnis){const roh=+staerke||1,s=Math.max(1,Ma
  if(e==1)return offen>0||s==STAERKEN?Math.min(STAERKEN,s+(offen>0)):s+.25;
  if(e==0)return offen<0||s==1?Math.max(1,s-(offen<0)):s-.25;
  return s}
+
+// --- Warnung vor groben Fehlern des Kindes (KG.2) ---
+// warnung(fen, uci, {gedaechtnis}) → null oder {art:'matt'|'dame'|'figur', felder, text:{k8, k5}}. Gewarnt wird nur, wenn
+// der Zug vermeidbar etwas Großes kostet, und nur nach einem Halbzug (keine Gabeln, Fesselungen, Abzüge):
+// - matt: danach setzt der Gegner in einem Zug matt, ein anderer Zug verhindert es;
+// - dame / figur: danach gewinnt der Gegner durch einen legalen Schlag mindestens zwei Einheiten an Dame, Turm, Läufer
+//   oder Springer (Bauern nicht), der Zug kostet netto mindestens zwei, und ein anderer Zug ohne Matt kostet zwei weniger.
+//   Kein Schlag zählt, nach dem das Kind selbst in einem Zug mattsetzt (Falle).
+// Der Text nennt den Grund (ungedeckt, kleinere Figur greift an, öfter angegriffen als gedeckt), nie den besseren Zug,
+// und keine Felder: die zeigt `felder` am Brett (gefährdete Figur und Angreifer, beim Matt Mattfeld und König).
+// Gedächtnis je Partie und Seite: höchstens drei Warnungen; dieselbe Frage (gleiche Stellung, gleicher Zug) bekommt
+// dieselbe Antwort und zählt nicht neu. Ohne Gedächtnis wird ohne Grenze gewarnt.
+const NAME={n:['Dein Springer','deinen Springer'],b:['Dein Läufer','deinen Läufer'],
+ r:['Dein Turm','deinen Turm'],q:['Deine Dame','deine Dame']};
+const ANGREIFER={1:'Ein Bauer',3:'Eine kleinere Figur',5:'Ein Turm'};
+function warnText(art,typ,grund,billig){if(art=='matt')return{k8:'Achtung! Dann kann dich dein Gegner sofort mattsetzen.',k5:'Halt! Pass auf deinen König auf.'};
+ const[nom,akk]=NAME[typ],sie=typ=='q'?'Sie':'Er',k5='Halt! '+nom+' ist in Gefahr.';
+ if(grund=='ungedeckt')return{k8:'Achtung! '+nom+' ist nicht gedeckt. '+sie+' kann geschlagen werden.',k5};
+ if(grund=='billiger')return{k8:'Achtung! '+ANGREIFER[billig]+' kann '+akk+' schlagen.',k5};
+ return{k8:'Achtung! '+nom+' wird öfter angegriffen als gedeckt.',k5}}
+const zieh=(c,u)=>{try{return c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})}catch{return null}};
+function mattIn1(c){for(const m of c._moves()){c._makeMove(m);const t=c.inCheck()&&!c._moves().length;c._undoMove();if(t)return m}return null}
+// Gefährdete Figur nach dem Zug: höchster Verlust durch einen legalen Schlag, der dem Kind kein Matt in einem Zug erlaubt.
+function gefahr(c,wir){const sie=wir=='w'?'b':'w',B=c.board(),schlaege=c.moves({verbose:true}).filter(m=>m.captured);let best=null;
+ for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=B[r][f];if(!p||p.color!=wir||!NAME[p.type])continue;
+  const v=abtausch(B,r,f,sie),feld=FELD(r,f);if(v<2||best&&(v<best.v||v==best.v&&p.type!='q'))continue;
+  const echt=schlaege.filter(m=>m.to==feld).some(m=>{c.move(m);const falle=!!mattIn1(c);c.undo();return!falle});
+  if(echt)best={v,feld,typ:p.type,r,f}}
+ if(!best)return null;const a=angreifer(B,best.r,best.f,sie).sort((x,y)=>x[2]-y[2]),billig=a[0][2];
+ best.grund=!angreifer(B,best.r,best.f,wir).length?'ungedeckt':billig<WERT[best.typ]?'billiger':'mehr';
+ best.billig=billig>=5?5:billig>=3?3:1;best.angreifer=a.map(([i,j])=>FELD(i,j));return best}
+export function warnung(fen,uci,{gedaechtnis:g}={}){const schluessel=fen+' '+uci;
+ if(g?.letzte?.schluessel==schluessel)return g.letzte.w;if(g&&(g.warnungen||0)>=3)return null;
+ const w=pruefeWarnung(fen,uci);if(w&&g){g.warnungen=(g.warnungen||0)+1;g.letzte={schluessel,w}}return w}
+function pruefeWarnung(fen,uci){let c;try{c=new Chess(fen)}catch{return null}const wir=c.turn();
+ if(!uci||!zieh(c,uci)||c.isCheckmate())return null;
+ const liste=einschaetzen(fen),x=liste.find(y=>y.uci==uci);if(!x||liste.length<2)return null;
+ const andere=liste.filter(y=>y.uci!=uci),k=koenig(c.board(),wir),
+  matt=c.moves({verbose:true}).find(m=>{c.move(m);const t=c.isCheckmate();c.undo();return t});
+ if(matt)return andere.some(y=>!gegnerMatt(fen,y.uci))?{art:'matt',felder:[matt.to,FELD(k[0],k[1])],text:warnText('matt')}:null;
+ if(x.netto>-2)return null;const h=gefahr(c,wir);
+ if(!h||!andere.some(y=>y.netto>=x.netto+2&&!gegnerMatt(fen,y.uci)))return null;
+ return{art:h.typ=='q'?'dame':'figur',felder:[h.feld,...h.angreifer],text:warnText('',h.typ,h.grund,h.billig)}}
