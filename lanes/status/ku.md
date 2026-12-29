@@ -1,6 +1,6 @@
 # Spur ku – Meisterkurse: Format, Prüfung, Abspieler (Abschnitt KU)
 
-Stand 29.12.2026, Runde 2 (Konto c1).
+Stand 30.12.2026, Runde 4 (Konto c1).
 
 ## Erledigt
 
@@ -14,6 +14,17 @@ Stand 29.12.2026, Runde 2 (Konto c1).
   `kurs-pruef` zeigt Hinweise (kursübergreifend bei `alle`). Probekurs `kurse/probe-m.json`, `probe-e.json` mit Falle, `stat`-Schritt und `tiefer`-Teil,
   Probedaten `kurse/probe-stufen.json`, `kurse/probe-merksprueche.json`. `format.md` nachgetragen. Tests `tests/kurse-nachtrag.test.mjs` (12; der Werkzeug-Test läuft je Probekurs, damit Entwürfe anderer Spuren ihn nicht berühren).
   KU.7 bleibt offen, bis (b) im Abspieler fertig ist. Gate: 1553/1553 grün, check in Ordnung.
+- **KU.2, Scheibe 1** (bereit `046c337`): `kurse-lauf.js` mit `spiele(ctx, K, {ab, warte})` auf `Ku.bilder(K)`: Film wie „Zeig mir“ (Pfeile, Felder über `B.hint`,
+  Zeichen, Leiste über `ctx.wert(fen)`, Zugzeile, Zurück/Pause/Vor; Frage und Antwort sind je eine Einheit für Zurück/Vor), Halt an jeder Frage mit Knöpfen
+  Zurück/Tipp/Lösung, Zug über `ctx.input(seite)` (wie in app.js). `m` → „Richtig.“ und Antwortbild; `ok` → Text, dann Antwortbild; `w` → Grund, Widerlegung ab der
+  Stellung nach dem falschen Zug vorgespielt, zurück zur Frage; sonst → `sonst`. Nach zwei Fehlversuchen Tipp `h`, nach dem dritten die Lösung. Nebenteile und
+  `stat`-Schritte laufen als Text mit. Ergebnis `{fertig, fragen:[{nr, versuche, fehl, tipp, erst, geloest}]}`, dazu `ctx.frage(e)` und `ctx.stelle(nr)` (für KU.4).
+  `app.js` (nur angefügt): fester Link `#kurs=<id>&zug=<nr>` beim ersten Besuch und bei offener App (`hashchange`); Abspieler und Kurs werden erst dann
+  nachgeladen (`import()`, nicht in der Startliste, `sw.js` unberührt), Kurs direkt aus `kurse/<id>.json` (Index ist leer). Tests `tests/kurse-lauf.test.mjs` (8).
+  Browser: `tests/kurse-sicht.mjs` (Port 8990), probe-n und probe-e bei 390×800 und 1280×800, hell und dunkel, alles sichtbar (Brett, letzte Blase, Knöpfe,
+  kein waagrechtes Scrollen). Bilder angesehen: `/tmp/kurse-sicht/<kurs>-<B>x<H>-<schema>-{film,frage}.png`, bei probe-n dazu `-fehler` und `-widerlegung`.
+  Dabei gefunden und behoben: ein neuer Link bei offener App ließ den alten Film weiterlaufen (`alive` des Laufs wird jetzt festgehalten).
+  Gate: eigene Tests 33/33 und `check` in Ordnung (Anweisung des Integrators 30.12. 00:14); dazu das Spur-Gate aus dem Prompt bei Last 22: 1595/1595 grün.
 
 ## Annahmen (selbst entschieden)
 
@@ -35,11 +46,12 @@ Stand 29.12.2026, Runde 2 (Konto c1).
 - `haeufig` an der Falle optional (Hinweis, bis `kurse/stufen.json` da ist); Partie-Quelle: `weiss, schwarz, ort, jahr, ergebnis, url` Pflicht.
 - `kurse/merksprueche.json` und `kurse/stufen.json` nicht angelegt (KA bzw. SF); Probekurse lesen `probe-merksprueche.json`/`probe-stufen.json`.
   Alter Satz in `merksatz` gilt weiter (Hinweis). Probedaten (Häufigkeiten, Stufenzahlen) sind erfunden und als Probe gekennzeichnet.
+- KU.2: Der Zug kommt über `ctx.input(seite)` (gibt `{m}` wie app.js), nicht über ein neues `ctx.zug()`. `ok` zählt als richtig beim ersten Versuch;
+  `erst` ist falsch, sobald Tipp oder Lösung genutzt wurden. Wiederholt der Lernende eine Frage (Zurück), zählt nur der erste Durchgang.
+  Eigene Sätze des Abspielers (`SAETZE`: „Richtig.“, „Ich zeige dir die Lösung.“) laufen ohne Stimme (KU.6). Der Link verschwindet nach dem Öffnen aus der Adresse, damit Zurück nicht wieder in den Kurs führt.
 
 ## Nächster Schritt
 
-KU.2: `kurse-lauf.js` mit `spiele(ctx, K, {ab, wert})` auf `Ku.bilder(K)`; Film wie `Fo.zeige`, Halt an Fragen, Antwort über `ctx.zug()`,
-`m`/`ok`/`w` (Widerlegung vorspielen, zurück zur Frage)/`sonst`, nach zwei Fehlversuchen Tipp, dann Auflösung; „Ab hier selbst spielen“
-gegen `baum`, sonst eine hereingereichte Engine, Rückweg an dieselbe `nr`. Tests `tests/kurse-lauf.test.mjs` mit gedachtem `ctx`.
-Statistik-Schritte (`b.stat`) im Film vorerst nur mit Text durchlaufen; Tafel, Vertiefungsfrage, Fallen-Kennzeichen, Verweise und Mischung folgen in KU.7b
-(nach KU.6). Einzelheiten im Beiblatt (`next`).
+KU.2, Scheibe 2 (Reihenfolge des Integrators, 30.12. 00:07): „Ab hier selbst spielen“ (gegen `baum`, sonst hereingereichte Engine, Rückweg an dieselbe `nr`;
+danach KU.2 abhaken), Wiederholung (Kartentyp `kurs` in `lernen.js`, Fortschritt je Kurs), Tafel für `{stat}`, Frage vor `tiefer`-Teilen, gemischte Übung
+„Geht das hier?“, dann `ready`. Danach KU.3, KU.5, KU.6 und der Rest von KU.7b. Einzelheiten im Beiblatt (`next`).

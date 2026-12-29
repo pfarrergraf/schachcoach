@@ -878,7 +878,7 @@ Nicht: Dateien von st, `folgen.js`, `zeigen.js`, `board.js` (nur lesen und benut
   Herkunft je Zug, Zugzeichen gegen `<id>.wert.json`, Aussagen „greift an/deckt/fesselt/Matt/Schach“ über `zeigen.js` gegen die Stellung, wo es geht; Eröffnung: Hauptfilm
   erreicht Matt oder Zug 30; Endspiel: Vorführung endet in Matt, Umwandlung oder Tablebase-Remis) und zwei Probekurse `kurse/probe-e.json`, `kurse/probe-n.json`
   (kurz, mit je zwei Fragen; als Probe gekennzeichnet). `docs/meisterkurse/format.md`. Tests. **Danach sofort `ready`** (KF, KA warten auf `kurse.js`).
-- [ ] KU.2 Abspieler `kurse-lauf.js`: Film läuft wie „Zeig mir“ (Pfeile, Felder, Zeichen, Leiste, Zurück/Pause/Vor); an einer Frage hält er an, der Lernende zieht auf dem
+- [x] KU.2 Abspieler `kurse-lauf.js`: Film läuft wie „Zeig mir“ (Pfeile, Felder, Zeichen, Leiste, Zurück/Pause/Vor); an einer Frage hält er an, der Lernende zieht auf dem
   Brett; richtige Antwort, gleich gute (`ok`), bekannte falsche (`w`: Grund, Widerlegung wird vorgespielt, dann zurück zur Frage) und jeder andere Zug (`sonst`) werden erklärt;
   nach zwei Fehlversuchen Tipp, dann Auflösung. Jederzeit „Ab hier selbst spielen“: gegen `baum`, sonst Stockfish, mit Rückweg in den Film an dieselbe Stelle. Tests mit gedachtem `ctx`.
 - [ ] KU.3 Einbau: Eintrag „Meisterkurse“ (Liste aus `kurse/index.json`, Eröffnungen und Endspiele getrennt, Stand je Kurs), Start eines Kurses, fester Link
