@@ -240,6 +240,9 @@
 
 ## Nächster Schritt
 
+(29.12.) main hereingeholt (b75de0b auf 06ee1c4): Konflikt in `vorfuehren` mit BE.35 (Takt der Stimme) gelöst – Kopf von main
+(seit, takt, satzSt) plus die eigene Prüfung `zgFrei(d,P)` mit neu berechnetem P bei ausstehendem Zug. Gate grün (1092 Tests, check ok).
+
 ZG.10 sechster Teil (ZG.10 bleibt offen bis 0 offene). (1) Browser 390×844 (Port 8978): Frage mit Marken in einer Lektion –
 erscheinen die Marken von selbst, nimmt der erste Tipp die Figur, die Taste ebenso. (2) Übrige offene Fragen (104): 45 nennen
 einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“), den `verdeckt()` herausnimmt – entscheiden, ob dann nur das
