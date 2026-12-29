@@ -177,7 +177,7 @@ export function elternHtml(m){const N=m.naechster,T=m.turnier,sum=m.minuten.redu
  ${m.wdh?`<p class="ke-satz">${plural(m.wdh,'Aufgabe brauchte','Aufgaben brauchten')} beim ersten Mal Hilfe. Die App fragt sie in den nächsten Tagen noch einmal ab, höchstens zwei vor jeder Lektion.</p>`:''}
  <h3 class="sec">Was als Nächstes kommt</h3><p class="ke-satz">${naechst}</p>
  <h3 class="sec">Am echten Brett helfen</h3><ul class="ke-liste">${m.hilfe.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
- <h3 class="sec">Übungszeit</h3><p class="ke-satz">So lange hat Ihr Kind an den letzten sieben Tagen in der App geübt, vom Start einer Lektion, Prüfung oder Partie bis zur Rückkehr zum Start (höchstens 30 Minuten je Mal). Zusammen ${plural(sum,'Minute','Minuten')}; gut sind 10 bis 20 Minuten an den meisten Tagen.</p>
+ <h3 class="sec">Übungszeit</h3><p class="ke-satz">So lange hat Ihr Kind an den letzten sieben Tagen in der App geübt, vom Start einer Lektion, Prüfung, Partie oder Rätselrunde bis zur Rückkehr zum Start (höchstens 30 Minuten je Mal). Zusammen ${plural(sum,'Minute','Minuten')}; gut sind 10 bis 20 Minuten an den meisten Tagen.</p>
  <ul class="ke-tage">${m.minuten.map(x=>`<li><b>${x.wt} ${kurz(x.tag)}</b> ${x.min?plural(x.min,'Minute','Minuten'):x.sek?'weniger als eine Minute':'nicht geübt'}</li>`).join('')}</ul>
  <h3 class="sec">Turnier</h3><p class="ke-satz">Steht ein Turnier an, plant die App die Tage bis dahin: zwei Wochen bis drei Monate vorher, ein freier Tag je Woche, die letzte Woche ruhiger, am Tag davor nur Leichtes.</p>
  <label for="ke-datum">Tag des Turniers</label><input id="ke-datum" type="date" min="${T.min}" max="${T.max}" value="${esc(T.datum)}">

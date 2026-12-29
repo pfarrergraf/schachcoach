@@ -130,7 +130,7 @@ Danach eine Seite für Erwachsene, nicht gesprochen (braucht keine Clips). Jede 
 - Was schon sitzt: je Stufe „x von y Lektionen abgeschlossen“ mit Titeln, dazu was die erste Prüfung gezeigt hat (`ergebnis.kann`) und wie viele
   Aufgaben beim ersten Mal Hilfe brauchten (Karten in `sc-kinder-karten`).
 - Was als Nächstes kommt (`naechster()`), Hilfe am echten Brett (`HILFE` je Stufe, eigene Texte, dazu zwei Sätze, die immer gelten).
-- Übungszeit der letzten sieben Tage aus `zeit`: ein Ablauf (Einstieg, Prüfung, Lektion, Partie) zählt vom Start bis zur Rückkehr zum Start
+- Übungszeit der letzten sieben Tage aus `zeit`: ein Ablauf (Einstieg, Prüfung, Lektion, Partie, Rätsel) zählt vom Start bis zur Rückkehr zum Start
   (`home()`), höchstens 30 Minuten je Mal, unter fünf Sekunden nicht, nach dem Tag auf dem Gerät; 60 Tage bleiben. Wird die App mitten im
   Ablauf geschlossen, zählt dieser nicht.
 - Turnier: Tag (bis drei Monate voraus) und Minuten je Tag; der Plan kommt aus `kinder/turnier.js` `plan()` (KG.5), bis dahin aus
