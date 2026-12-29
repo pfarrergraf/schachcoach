@@ -1,19 +1,17 @@
 {
-  "lane": "bt",
-  "ready": null,
-  "done": false,
-  "waits_on": [
-    "Integrator (optional): 'linien.py bauen --threads 16' läuft seit 04:03 im Hintergrund der Runde (nohup, Prozessnummer in ~/.local/share/schachcoach/linien-pruef.json.lock); ein abgelöster Neustart mit setsid wurde vom Auto-Modus abgelehnt. Wer ihn in tmux weiterführen will: Runner anhalten, Prozess beenden, im Worktree bt neu starten (setzt fort)."
-  ],
-  "wiring": [
-    "Spur ru (RU.9): linien-wert.json liegt jetzt vor (213 kB, 103 Linien, 2350 Baumknoten). Format in docs/buch-und-engine.md (Abschnitte Format und Anzeige): linien.<id>.h[i] = [t Tiefe, e Bewertung vor dem Zug (Weiß-Sicht, cp), b bester, z zweitbester, d Abstand, v Verlust des Linienzugs, k b|g|s, u stabil], ez Endbewertung; Buchende = h[th][1] bzw. ez; Baum unter baum.<farbe>.<Knoten-ID>; Kopf motor/einst.",
-    "sw.js: linien-wert.json steht schon in der Dateiliste (Commit 9ec2843); der Integrator erhöht nur die Cache-Version C von 'sc-53' auf den nächsten Stand (1 Zeichen)."
-  ],
-  "questions": [],
-  "next": "BT.3 läuft seit 29.12. 04:03: 'linien.py bauen --threads 16' (nohup, Log ~/.local/share/schachcoach/linien-bauen.log, Sperre ~/.local/share/schachcoach/linien-pruef.json.lock mit Prozessnummer). Etwa 3-5 Suchen je Minute (Kandidatenzüge außerhalb der besten drei bekommen je eine Suche Tiefe 26/30); London allein über 170 Suchen, Gesamtdauer geschätzt 4-8 h. Jede Suche landet im Zwischenstand, ein Neustart setzt fort. Läuft beim Rundenstart kein Prozess (pgrep -f 'linien.py bauen') und steht im Log keine Zeile 'geschrieben'/letztes System 'kid:': neu starten (gleicher Befehl, STOCKFISH=$HOME/.local/bin/stockfish). Danach: repertoire.py bauen --prozesse 12 (SF auf 16 Fäden, Tiefe-12-Speicher jetzt ~/.local/share/schachcoach/repertoire-sf12.json, beginnt leer; Commit 20880e4), linien-pruef.py rechnen --motoren 8 --faeden 2, schreiben, bericht, Einordnung, Änderungen zählen. Wächtertest BT.4 liegt fertig unter ~/.local/share/schachcoach/bt4-waechter.mjs.txt (an tests/linien-wert.test.mjs anhängen, sobald die neuen Daten da sind; auf den alten Daten rot, 100 Treffer). Vergleich mit dem alten Stand über git show 20880e4:linien.json (Fragen nach Zugfolge bis zur Marke vergleichen, nicht nach Linien-ID: IDs sind nach Wahrscheinlichkeit gereiht).",
-  "round": {
-    "turns": 20,
-    "minutes": 20,
-    "account": "c3"
-  }
+ "lane": "bt",
+ "ready": null,
+ "done": false,
+ "waits_on": [],
+ "wiring": [
+  "Spur ru (RU.9): linien-wert.json liegt jetzt vor (213 kB, 103 Linien, 2350 Baumknoten). Format in docs/buch-und-engine.md (Abschnitte Format und Anzeige): linien.<id>.h[i] = [t Tiefe, e Bewertung vor dem Zug (Weiß-Sicht, cp), b bester, z zweitbester, d Abstand, v Verlust des Linienzugs, k b|g|s, u stabil], ez Endbewertung; Buchende = h[th][1] bzw. ez; Baum unter baum.<farbe>.<Knoten-ID>; Kopf motor/einst.",
+  "sw.js: linien-wert.json steht schon in der Dateiliste (Commit 9ec2843); der Integrator erhöht nur die Cache-Version C von 'sc-53' auf den nächsten Stand (1 Zeichen)."
+ ],
+ "questions": [],
+ "next": "Antwort bt-gezielt und geändertes BT.3 auf main lesen: gezielt ersetzen, kein Neubau. Danach BT.4, BT.5.",
+ "round": {
+  "turns": 20,
+  "minutes": 20,
+  "account": "c3"
+ }
 }
