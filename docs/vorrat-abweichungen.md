@@ -1,14 +1,13 @@
 # Vorrat: Abweichungen vom Repertoire (für die Spur bt)
 
 Eigene Stellungen im Paket, an denen der Repertoirezug aus `repertoire.json` (Tiefe 16) nach dem Vorrat (Tiefe 20 bis 30)
-nicht der beste ist und auch nicht „gleich gut“ (Abstand ab 15 Hundertstel). Erzeugt mit `abweichungen(P)` aus
-`tools/vorrat.mjs` am gepackten Paket; `node tools/vorrat.mjs pruefen <system>` nennt die Zahl. Sortiert nach Abstand,
+nicht der beste ist und auch nicht „gleich gut“ (Abstand ab 15 Hundertstel). Erzeugt mit `node tools/vorrat.mjs pruefen <system>` (Zeilen aus `abweichungen(P)`) am gepackten Paket. Sortiert nach Abstand,
 `p` = Partien an der Stellung (`human.json`, 0 = ohne Statistik). Art: `s` spielbar (15 bis 49), `u` ungenau (50 bis 149),
 `f` Fehler (ab 150).
 
 ## Londoner System (Stufe 1, gepackt am 29.12.2026)
 
-101 Abweichungen, alle `s` (spielbar); keine ungenau, kein Fehler. Tiefe: 80 × 20, 17 × 24, 4 × 30. Stufe 2 (Tiefe 24
+99 Abweichungen, alle `s` (spielbar); keine ungenau, kein Fehler. Tiefe: 78 × 20, 17 × 24, 4 × 30. Stufe 2 (Tiefe 24
 und 30) kann die Liste noch verschieben.
 
 | Stellung (EPD) | p | Repertoire | Vorrat bester | Abstand | Tiefe | Art |
@@ -23,7 +22,6 @@ und 30) kann die Liste noch verschieben.
 | `rnbqk1nr/ppp1bppp/3pp3/8/3P1B2/5N2/PPP1PPPP/RN1QKB1R w KQkq -` | 0 | Nbd2 | c4 | 37 | 20 | s |
 | `rn1qkb1r/pp2pppp/2p2n2/3p1b2/3P1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq -` | 463 | c3 | c4 | 35 | 20 | s |
 | `r1bqkbnr/pp1npppp/2pp4/8/3P1B2/5N2/PPP1PPPP/RN1QKB1R w KQkq -` | 0 | e3 | e4 | 35 | 20 | s |
-| `rn1qkbnr/ppp2ppp/8/3pP3/6b1/5N2/PPP1PPPP/RNBQKB1R w KQkq -` | 0 | h3 | Nc3 | 34 | 20 | s |
 | `rnbqkbnr/pp2ppp1/2pp3p/8/3P1B2/5N2/PPP1PPPP/RN1QKB1R w KQkq -` | 0 | Nbd2 | e4 | 34 | 20 | s |
 | `rnbqk1nr/pppp1ppp/8/2b1P3/8/8/PPP1PPPP/RNBQKBNR w KQkq -` | 3325 | Nf3 | Nc3 | 33 | 30 | s |
 | `r2qkbnr/ppp1pppp/2n5/3p1b2/3P1B2/4P3/PPP2PPP/RN1QKBNR w KQkq -` | 3870 | Nf3 | c4 | 32 | 24 | s |
@@ -88,7 +86,6 @@ und 30) kann die Liste noch verschieben.
 | `rnbqk1nr/ppp2pbp/3pp1p1/8/3PP3/2P2N2/PP3PPP/RNBQKB1R w KQkq -` | 0 | Bf4 | a4 | 19 | 20 | s |
 | `r2qkb1r/ppp1pppp/2n2n2/8/2pP1Bb1/4PN2/PP3PPP/RN1QKB1R w KQkq -` | 0 | h3 | Nc3 | 19 | 20 | s |
 | `rnbqk2r/ppp1ppbp/3p1np1/8/3PP3/2P2N2/PP3PPP/RNBQKB1R w KQkq -` | 323 | Nbd2 | Bd3 | 18 | 20 | s |
-| `rnbqkbnr/p2p1ppp/2p1p3/1p6/3P1B2/5N2/PPP1PPPP/RN1QKB1R w KQkq -` | 0 | Nbd2 | e4 | 18 | 20 | s |
 | `rn1qkb1r/ppp2pp1/4pn1p/3p1b2/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -` | 0 | Nbd2 | Qb3 | 18 | 20 | s |
 | `rnbqkbnr/ppp1pppp/8/3p4/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -` | 200264 | Bf4 | c4 | 17 | 30 | s |
 | `r1bqk1nr/pp1pppbp/2n3p1/8/3PP3/5N2/PP3PPP/RNBQKB1R w KQkq -` | 423 | h3 | Nc3 | 17 | 20 | s |

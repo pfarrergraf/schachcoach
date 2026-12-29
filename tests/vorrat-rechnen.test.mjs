@@ -125,4 +125,4 @@ test('Kürzen (VR.3): seltene Gegnerzüge verlieren nur den Teilbaum, Zug bleibt
  const ziel=Math.round((gzVon(V0)+gzVon(packe('london',D,M,{schwelle:1})))/2),r=kuerze('london',D,M,{ziel});
  assert.ok(r.schwelle>0&&r.gzip<=ziel);assert.equal(r.P.kurz.p,r.schwelle);assert.deepEqual(pruefe(r.P,D),[]);
  assert.ok(voll>G(r.s))});
-function gzVon(P){return zlib.gzipSync(JSON.stringify(P),{level:9}).length}
+function gzVon(P){return zlib.gzipSync(JSON.stringify(P)).length}

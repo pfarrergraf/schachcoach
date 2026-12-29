@@ -282,7 +282,7 @@ async function rechnen(id,{grenze=MAXPLY,stufe=1,min=0,stunden=0,prozesse=16,fae
 // nie Fallen- und Lektionslinien). kuerze sucht die kleinste Schwelle p, bei der das Paket unter ZIEL bleibt (Reserve für
 // Neupacken nach Änderungen am Repertoire) -> {P, s (JSON), gzip, schwelle}.
 export const GRENZE=600000,ZIEL=590000;
-const gz=s=>zlib.gzipSync(s,{level:9}).length;
+const gz=s=>zlib.gzipSync(s).length;// Standardstufe 6 wie beim Ausliefern (Stufe 9 wäre 2 % kleiner und zu optimistisch)
 export function kuerze(id,D,M,{ziel=ZIEL,luecken=[],...o}={}){const mit=p=>{const L=[],P=packe(id,D,M,{...o,luecken:L,schwelle:p}),s=JSON.stringify(P);return{P,s,gzip:gz(s),schwelle:p,L}};
  let r=mit(0);if(r.gzip>ziel){let lo=-9,hi=0,best=null;// log10(p)
   for(let i=0;i<20&&hi-lo>.02;i++){const m=(lo+hi)/2,x=mit(+(10**m).toPrecision(2));if(x.gzip<=ziel){best=x;hi=m}else lo=m}
@@ -301,7 +301,8 @@ async function pruefen(ids){const D=await daten();let schlecht=0;
  for(const id of ids){const f=path.join(ROOT,'vorrat',id+'.json');if(!fs.existsSync(f)){console.log(id,'kein Paket');continue}
   const P=JSON.parse(fs.readFileSync(f,'utf8')),b=pruefe(P,D),a=abweichungen(P);schlecht+=b.length;
   console.log(id,JSON.stringify({befunde:b.length,abweichungen:a.length,lueckenBeimPacken:P.rep?.offen}));for(const x of b.slice(0,20))console.log('  Befund:',x);
-  for(const x of a)console.log('  Abweichung:',JSON.stringify(x))}
+  // Zeilen für docs/vorrat-abweichungen.md: Stellung, p, Repertoire, bester, Abstand, Tiefe, Art
+  for(const x of a.sort((u,v)=>v.d-u.d||(P.k[v.e].p||0)-(P.k[u.e].p||0)))console.log('| `'+x.e+'` | '+(P.k[x.e].p||0)+' | '+x.rep+' | '+x.best+' | '+x.d+' | '+x.t+' | '+x.k+' |')}
  if(schlecht)process.exitCode=1}
 
 async function stichprobe(Z,n,m){const {pool}=await import('./engine.mjs');const E=await pool(PROZESSE,{threads:FADEN/PROZESSE,hash:256});

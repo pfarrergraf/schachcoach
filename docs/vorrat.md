@@ -136,9 +136,10 @@ node tools/vorrat.mjs packen london   # schreibt vorrat/london.json, misst gzip 
   früheren Läufen), eine abgebrochene letzte Zeile wird ignoriert. `<id>.lock` enthält die PID; ein
   zweiter Start bricht ab, solange der Prozess lebt.
 - **Packen:** liest nur den Zwischenstand, rechnet nichts. Ein Paket aus einem laufenden Lauf ist ein Teilbaum.
-- **Kürzen (VR.3):** höchstens 600 kB gzip je Paket. Ist es größer, kürzt `packen` zuerst seltene Gegnerzüge: die
+- **Kürzen (VR.3):** höchstens 600 kB gzip je Paket (gemessen in der Standardstufe 6, wie ausgeliefert). Ist es größer, kürzt `packen` zuerst seltene Gegnerzüge: die
   Erreichenswahrscheinlichkeit `p` jeder Stellung wird beim Packen wie beim Rechnen bestimmt, und ein Gegnerzug, dessen
-  Folgestellung unter der Schwelle liegt, verliert seinen Teilbaum. Der Zug selbst bleibt in `z` (Wert und Tiefe aus
+  Weg (`p` der Stellung davor mal Anteil des Zugs) unter der Schwelle liegt, verliert seinen Teilbaum (erreicht eine
+  Stellung auf einem anderen Weg das Paket, bleibt sie). Der Zug selbst bleibt in `z` (Wert und Tiefe aus
   dem gerechneten Kind, Folge `f` aus dessen Variante), `einordnen()` kennt ihn also weiter; `weiter()` geht dort nicht
   mehr weiter. Nie gekürzt: Fallen- und Lektionslinien, eigene Züge, Züge in Stellungen, die ohnehin im Paket stehen.
   Die Schwelle sucht `kuerze()` (kleinste, bei der das Paket unter 590 kB bleibt, Reserve fürs Neupacken nach Änderungen
@@ -166,7 +167,8 @@ Repertoirezug, `sf` passt zu den Knoten und die **Prüfsumme** stimmt.
   Lücken sind eine Auskunft, kein Fehler.
 - **Abweichungen für bt** (`abweichungen(P)`): eigene Stellungen, an denen der Repertoirezug nach dem Vorrat (Tiefe 20
   bis 30, `repertoire.json` rechnete mit 16) spielbar, ungenau oder ein Fehler ist, mit bestem Zug, Abstand und Tiefe.
-  „Gleich gut“ zählt nicht. `pruefen` gibt die Liste aus; sie geht unter `wiring` an die Spur bt.
+  „Gleich gut“ zählt nicht. `pruefen <system>` gibt die Liste als Tabellenzeilen für
+  [vorrat-abweichungen.md](vorrat-abweichungen.md) aus (nach Abstand); sie geht unter `wiring` an die Spur bt.
 
 ## Pakete: Größe und Abdeckung
 
@@ -176,9 +178,9 @@ Repertoire); in Klammern Linien, die vorher entschieden sind (±300). Alle Werte
 
 | System | Stufe | gerechnet | im Paket | gekürzt | gzip | Zug 6 | Zug 8 | Zug 10 | Abweichungen für bt |
 |---|---|---|---|---|---|---|---|---|---|
-| Londoner System samt Englund-Gambit | 1 (52 min, 16 Prozesse) | 11 174 | 9 655 | 89 Gegnerzüge unter p = 1,3 · 10⁻⁴ | 588 kB | 73,9 % (0,4 %) | 72,6 % (1,3 %) | 72,5 % (1,5 %) | 101, alle spielbar |
+| Londoner System samt Englund-Gambit | 1 (52 min, 16 Prozesse) | 11 174 | 9 291 | 108 Gegnerzüge unter p = 1,5 · 10⁻⁴ | 578 kB | 73,7 % (0,4 %) | 72,4 % (1,3 %) | 72,2 % (1,5 %) | 99, alle spielbar |
 
-Ungekürzt hätte London 677 kB (Abdeckung 74,5 / 73,3 / 73,1 %); das Kürzen kostet also etwa 0,6 Prozentpunkte.
+Ungekürzt hätte London 691 kB (Abdeckung 74,5 / 73,3 / 73,1 %); das Kürzen kostet also etwa 0,8 Prozentpunkte.
 Liste der Abweichungen: [vorrat-abweichungen.md](vorrat-abweichungen.md).
 
 Abschnitte zu den übrigen Systemen und den festen Sätzen folgen mit VR.3, VR.4 und VR.6.
