@@ -4,18 +4,42 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1 und VT.2 fertig (2 von 7). Gate grün: `node --test tests/*.test.mjs` 687 von 687, `node tools/check.mjs` in Ordnung
-(3 Hinweise, schon auf `main`). `ready` bleibt `null` bis VT.4 (Auftrag: „Nach VT.4 `ready` setzen“).
+VT.1, VT.2 und VT.3 fertig (3 von 7). Gate grün auf `c9986f2` (nach Rebase auf `main`): `node --test tests/*.test.mjs` 699 von
+699, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). `ready` bleibt `null` bis VT.4 (Auftrag: „Nach VT.4
+`ready` setzen“).
 
 ## Nächster Schritt
 
-VT.3 Namen zeigen. Zuerst rein in `vertiefung.js`: `nameNeu(O, zuege, zuletzt)` → Name der Stellung nach den Zügen (über
-`nameVon`, nur wenn der Name auf genau diesem Halbzug neu erreicht wird und nicht gleich `zuletzt` ist; kein Name zweimal
-hintereinander), dazu `karte(D, O, H, zuege)` → {name, was (Satz aus FEST), versuch (aus dem Eintrag, wenn es einen gibt), wie oft
-(Partien in `human.json` an der benannten Stellung, stumme Zeile), wie es steht (`satzLage`, nur aus `vertiefung.json`, sonst
-entfällt es)}. Tests mit dem Englund-Gambit (1.d4 e5 → „Das ist das Englund-Gambit.“, nach 2.dxe5 kein zweites Mal). Dann in
-`app.js` (höchstens 20 Zeilen für VT insgesamt) die Namenszeile in Lektion, „Zeig mir“, Sparring und Begleiter; vorher main
-hereinholen, nichts umbauen. Die neuen festen Sätze unter `wiring` (mit Zahl).
+VT.4 „Mehr wissen“ in neuer Datei `vertiefung-lauf.js` (bekommt wie `baum.js` einen Kontext: `{B,say,ask,acts,choose,pause,
+tick,alive,input,line,wert,sheet,hush,quiet}`). Zuerst die vier Wege als Funktionen mit Englund-Tests (Kontext als Attrappe wie
+in den Tests zu `baum.js`/`folgen.js`): „Was er versuchen kann“ (je Antwort vorspielen, `satzAnteil`, `Deine Antwort`, Grund;
+danach Frage „Schwarz spielt …: Was jetzt?“ mit `input`), „Vorteil auskosten“ (Schritte der Verwertung vorspielen, dann selbst
+gegen die beste Verteidigung; ausblenden oder anders nennen, wenn `verwertung.cp < K.BEQUEM_CP`, z. B. London, Caro-Kann),
+„Fallen und Matts“ (zuschauen, dann selbst setzen), „Ausspielen“ (gegen den Coach, Antworten nach Anteil gewichtet; nach der
+Partie die Stelle der Abweichung; die Coach-Partie der Spur co nutzen, sobald sie auf `main` liegt). Jeder Weg mit „Zurück“
+verlassbar, Stand der Lektion bleibt. Dann in `app.js` (bisher 6 Zeilen von 20 verbraucht: Import, 4 Zeilen Hülle um `B.set`,
+dazu `vtAn()` in 5 vorhandenen Zeilen): Knopf „Möchtest du mehr wissen?“ am Ende von Lektion und „Zeig mir“ (über
+`Vt.fuer(D,{lektion|folge})`) und in der Namenskarte (`sheet`, `bind`). Der Vorrat der Spur vr (`vorrat.js`) als erste Quelle,
+sobald er auf `main` liegt: Zugriff auf Werte an einer Stelle halten.
+
+## VT.3: Namen zeigen
+
+- `vertiefung.js`: `nameNeu(O, fen, schon)` – Name der Stellung selbst (Schlüssel drei FEN-Felder wie `openings.json`), `null`,
+  wenn er in `schon` (Set des Laufs) steht oder gleich dem zuletzt angesagten ist. `karte(D, O, H, fen, {last, seite})` – Zeilen:
+  durch welchen Zug die Stellung entsteht, Anteil dieses Zugs (`human.json` an der Stellung davor), Zahl der Partien an der
+  Stellung (stumm), was der Gegner will und wie es objektiv steht (beides nur aus `vertiefung.json`, Lage = `cp` der besten
+  Verteidigung). `eintragZu` findet den Eintrag an der Stellung oder einen eigenen Zug weiter, nur für die Seite des Lernenden
+  (die Sätze sagen „du“). `lektionFens`, `namenTexte` für die Stimme.
+- `app.js`: eine Hülle um `B.set` (jede Stellung läuft dort durch, auch in `folgen.js` und `baum.js`, die VT nicht ändern
+  darf). Wirkt nur in Läufen, die `vtAn()` einschalten: Lektion, „Zeig mir“ (auch im Kapitel), Sparring/Ansehen im Repertoire,
+  Partie (mit Begleiter). Eigene Zeile `#vtname` über `#talk` (nicht als Blase: `Fo.zeige` leert `#talk` bei jedem Bild), Text =
+  Name, gesprochen einmal „Das ist …“ (nach dem Zug, damit `hush()` beim eigenen Zug ihn nicht abschneidet). Antippen öffnet
+  die Karte über `sheet()`.
+- Browser (Chromium headless, 390×844, Port 8979): „Zeig mir“ `zeig-london-autopilot` zeigt nach 1.d4 „Damenbauernspiel“, nach
+  1...e5 „Englund-Gambit“; die Karte zeigt: „Es entsteht durch den Zug von Schwarz: e5.“, „In acht von hundert Partien spielt
+  Schwarz: e5.“, „Auf dieser Spielstärke kam die Stellung in 33.016 Partien vor.“, „Schwarz will den Bauern auf e5
+  zurückgewinnen.“, „Deine Stellung ist bequemer zu spielen.“ Keine Konsolenfehler. Brett, Namenszeile und laufender Satz
+  gleichzeitig sichtbar.
 
 ## VT.2: `vertiefung.json` für den Piloten (`tools/vertiefung.mjs`)
 
@@ -73,7 +97,17 @@ hereinholen, nichts umbauen. Die neuen festen Sätze unter `wiring` (mit Zahl).
   festen Sätzen „Weiß“ oder „Schwarz“, nie „er“ (auch in der Frage: „Schwarz spielt: Sc6. Was jetzt?“ statt „Er spielt …“).
 - Die Muster werden `pruefe` übergeben, damit die App `warum.js` (nicht im Service Worker, zieht `lernen.js` nach) nicht mitlädt.
 
+- **Namen ab dem ersten Zug:** Nach 1.e4 bzw. 1.d4 steht „Königsbauernspiel“ bzw. „Damenbauernspiel“ (openings.json hat dort
+  einen Namen; die Aufgabe sagt „beim ersten Erreichen einer benannten Stellung“). Kein Filter; je Lauf jeder Name nur einmal.
+- **Karte stumm:** Gesprochen wird nur der Name. Die Karte ist zum Lesen (keine neuen Clips nötig).
+- **Lage in der Karte nur auf der eigenen Seite:** Spielt der Lernende die andere Farbe (Sparring), entfallen Versuch und Lage.
+
 ## Lücken
+
+- Stimme für Namen: `namenTexte` deckt die Stellungen der Lektionen und Folgen ab (334 Sätze). Namen, die nur im Sparring oder
+  in der Partie erreicht werden, stehen da, bleiben aber stumm, bis sie gerendert sind (`voice.js` spielt nur vorhandene Clips).
+- Einige Namen in `openings.json` sind holprig übersetzt (z. B. „Königsspringerspiel, normal Variante“); VT zeigt sie wie
+  vorhanden.
 
 - Nach 1.d4 d5 2.Lf4 c5 3.e3 Db6 4.Sc3 kennt `human.json` keine Häufigkeiten; deshalb dort kein eigener Schlüssel.
 - Caro-Kann 4.h4 (4,2 %) und die Falle 4...e6?? 5.g4: kein Titel in `traps.json` oder einer Lektion mit Schwarz; fehlt. Die
