@@ -36,9 +36,10 @@ function pruefe(p,{tage,min,st,name}){const n=`${name}, ${tage} Tage, ${min} min
  const letzte=p.slice(-7,-1).filter(x=>x.bausteine.length),davor=p.slice(0,-7).filter(x=>x.bausteine.length),schnitt=a=>a.reduce((s,x)=>s+summe(x),0)/a.length;
  assert.ok(!letzte.some(x=>typen(x).includes('lektion')),n+': letzte Woche nichts Neues');
  if(davor.length)assert.ok(schnitt(letzte)<schnitt(davor),`${n}: letzte Woche ruhiger (${schnitt(letzte)} gegen ${schnitt(davor)})`);
- const reg=p.flatMap((x,i)=>x.bausteine.filter(b=>b.typ=='regeln').map(b=>({t:b.thema,i})));
- const offen=REG.filter(t=>REGELN.some(L=>L.thema==t&&!st?.fertig?.[L.id]));
- assert.deepEqual(reg.map(r=>r.t),offen,n+': jedes offene Turnierthema genau einmal, uhr zuerst');
+ // Turnierwissen je Lektion: ein Baustein von fünf Minuten je Lektion der Stufe 6
+ const reg=p.flatMap((x,i)=>x.bausteine.filter(b=>b.typ=='regeln').flatMap(b=>{assert.equal(b.minuten%5,0,n);return Array(b.minuten/5).fill({t:b.thema,i})}));
+ const offen=REGELN.filter(L=>!st?.fertig?.[L.id]).map(L=>L.thema);
+ assert.deepEqual(reg.map(r=>r.t),offen,n+': jede offene Lektion Turnierwissen genau einmal, in der Reihenfolge von REGELN');
  if(tage>=14)assert.ok(reg.every(r=>r.i<tage-7),n+': Turnierwissen vor der letzten Woche');
  const partie=p.findIndex(x=>typen(x).includes('partie'));
  if(tage>=14)assert.ok(partie>=0,n+': Partien mit Uhr');
@@ -66,12 +67,13 @@ test('KG.5 Grenzfälle: vorbei oder kaputt -> [], wenige Tage, fremde Minuten, f
  assert.deepEqual(a,plan({heute:'2027-03-20',turnier:'2027-04-10',minuten:15,stand:STAENDE.stufe2()}),'dieselbe Eingabe, derselbe Plan');
  assert.deepEqual(a.slice(7,10).map(x=>x.tag),['2027-03-27','2027-03-28','2027-03-29'],'die Zeitumstellung verschluckt keinen Tag')});
 
-test('KG.5 Übt das Kind wie geplant, bleibt der Plan für die übrigen Tage derselbe',()=>{
- let st={v:1,stufe:1,fertig:{},zeit:{}},heute=HEUTE,p=plan({heute,turnier:plus(HEUTE,45),minuten:15,stand:st});
- for(let i=0;i<40;i++){const x=p[0],f={...st.fertig};
-  for(const b of x.bausteine){if(b.typ=='lektion')f[b.thema+'-1']=heute;if(b.typ=='regeln')for(const L of REGELN)if(L.thema==b.thema)f[L.id]=heute}
+test('KG.5 Übt das Kind wie geplant (eine Lektion je Baustein), bleibt der Plan für die übrigen Tage derselbe',()=>{
+ for(const[tage,min]of TERMINE){let st={v:1,stufe:1,fertig:{},zeit:{}},heute=HEUTE,p=plan({heute,turnier:plus(HEUTE,tage),minuten:min,stand:st});
+ for(let i=0;i<tage-1;i++){const x=p[0],f={...st.fertig};
+  for(const b of x.bausteine){if(b.typ=='lektion')f[b.thema+'-1']=heute;
+   if(b.typ=='regeln')for(let k=0;k<b.minuten/5;k++)f[REGELN.find(L=>L.thema==b.thema&&!f[L.id]).id]=heute}
   st={...st,fertig:f,zeit:x.bausteine.length?{...st.zeit,[heute]:summe(x)*60}:st.zeit};heute=plus(heute,1);
-  const q=plan({heute,turnier:plus(HEUTE,45),minuten:15,stand:st});assert.deepEqual(q,p.slice(1),`Tag ${heute}`);p=q}});
+  const q=plan({heute,turnier:plus(HEUTE,tage),minuten:min,stand:st});assert.deepEqual(q,p.slice(1),`${tage} Tage, ${min} min, Tag ${heute}`);p=q}}});
 
 test('KG.5 Aufholen ohne Druck: ausgefallene Tage kürzen nur neue Lektionen am Ende, der erste Tag ist leicht',()=>{
  for(const[tage,min]of TERMINE){const turnier=plus(HEUTE,tage);
@@ -84,9 +86,12 @@ test('KG.5 Aufholen ohne Druck: ausgefallene Tage kürzen nur neue Lektionen am 
   assert.ok(summe(erster)<=Math.min(10,summe(A.find(x=>x.bausteine.length))),n+': Wiedereinstieg nicht länger als sonst');
   assert.ok(!typen(erster).includes('lektion'),n+': Wiedereinstieg ohne Neues');
   const zahl=(P,t)=>P.flatMap(x=>x.bausteine).filter(b=>b.typ==t).length;
-  assert.equal(zahl(B,'regeln'),zahl(A,'regeln'),n+': Turnierwissen bleibt');
+  const reg=P=>P.flatMap(x=>x.bausteine).filter(b=>b.typ=='regeln').reduce((a,b)=>a+b.minuten/5,0);
+  assert.equal(reg(B),reg(A),n+': Turnierwissen bleibt');
   assert.ok(zahl(B,'partie')>=zahl(A,'partie')-1,n+': Partien bleiben');
   assert.ok(B.filter(x=>x.bausteine.length&&x!==B.at(-1)).every(x=>typen(x).some(t=>t=='wiederholung'||t=='regeln'||t=='partie'||t=='aufgaben')),n+': jeder Übungstag festigt etwas');
+  const C=plan({heute:HEUTE,turnier,minuten:min,stand:{...zurueck,zeit:{...zurueck.zeit,[HEUTE]:300}}});
+  assert.deepEqual(C[0],B[0],n+': der Wiedereinstieg bleibt den ganzen Tag, auch nach dem Üben');
   const lek=B.flatMap(x=>x.bausteine.filter(b=>b.typ=='lektion').map(b=>b.thema)),offen=LERN.filter(s=>s.id>=2).flatMap(s=>s.themen).filter(t=>t!='wert');
   assert.deepEqual(lek,offen.slice(0,lek.length),n+': gekürzt wird hinten')}});
 
