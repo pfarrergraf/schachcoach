@@ -382,12 +382,21 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   an und setzt auf schnelle Entwicklung mit ...Sc6 und ...Lc5.“ (vorher ...De7 „bringt die Figuren ins Spiel“ – falsch, sie verstellt
   Lf8; kein Wort zum Bauernangebot oder zur Damenfalle, sonst verriete der Satz dxe5).
 - **Abdeckung nach Scheibe 1:** 26/390, gewichtet **19,4 %** (Absicht 12, Baum 4, Begleiter 10); London 23/57.
+- **Scheibe 2: Caro-Kann 9 von 9** (Gegner ist Weiß). Züge des Gegners ohne Punkte wie in den Notizen des Baums („mit Sf3 und c3“);
+  der Test erkennt sie jetzt nach Farbe: Figurenzüge, Schlagzüge, Rochaden immer, ein bloßes Feld nur, wenn es als Bauernzug in einem
+  Weg steht (sonst Feld); kein „...“ und keine englische Figur bei Weiß. Folgezüge aus `vorrat/caro.json` geprüft (z. B. nach 2.Nf3 d5
+  ist exd5 häufiger als Sc3, darum kein „oft Sc3“; nach 2.Sc3 d5 ebenso kein „oft Sf3 und d4“, nur „hält er sich offen“). In der
+  Hauptvariante „kurz rochieren“ gestrichen: der Vorrat sagt dazu nichts Eindeutiges, und nach Sg3, h4, h5 rochiert Weiß oft lang. Nicht verraten: kein d5 in den vier Stellungen vor ...d5, kein Läufer c8 vor
+  ...e6 in Vorstoß und Hauptvariante, kein Wort zum Zurücknehmen im Abtausch. Ziele auf f7 (Hillbilly, Apocalypse) erst mit Dh5/Df3
+  im Weg schwach (2:1). Gegenproben (Weg ohne genannten Zug, Feld fehlt) schlagen fehl. Zweiter Durchgang: Dativ („der Dame und dem
+  Läufer f1“), „Der Springer e5 steht schon früh in der Mitte“ statt „springt“, „f7, das nur dein König deckt“.
+- **Abdeckung nach Scheibe 2:** 35/390, gewichtet **38,6 %** (Absicht 21, Baum 4, Begleiter 10); Caro-Kann 10/40.
 - **Offen:** Sparring (`baum.js`) ruft `gegnerAufbau` bisher nicht auf, eine „Namenskarte“ gibt es im Code nicht (gemeint ist
   vermutlich die Ansage des Namens in Sparring oder Musterkarte); der Zugriff dort kommt in einer späteren Scheibe. CO.12 bleibt
   offen, bis alle 60 Sätze stehen und der Zugriff überall läuft.
 
 ## Nächster Schritt
 
-CO.12 Scheibe 2: Caro-Kann, 9 Sätze für `ZIEL.caro` in `tests/coachpartie-absicht12.test.mjs` (Gegner ist Weiß), je mit Prüfeintrag
-in `PRUEF`, dann `FERTIG` um 'caro' ergänzen; danach Slawisch (5), Italienisch (23), Sizilianisch (11); zuletzt Sparring und
-Namensansage an `gegnerAufbau` anschließen. Genaueres im Beiblatt unter `next`.
+CO.12 Scheibe 3: Slawisch, 5 Sätze für `ZIEL.slav` in `tests/coachpartie-absicht12.test.mjs` (Gegner ist Weiß, Züge ohne Punkte), je
+mit Prüfeintrag in `PRUEF`, dann `FERTIG` um 'slav' ergänzen; danach Italienisch (23, Gegner Schwarz), Sizilianisch (11); zuletzt
+Sparring und Namensansage an `gegnerAufbau` anschließen. Genaueres im Beiblatt unter `next`.

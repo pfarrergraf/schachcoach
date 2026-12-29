@@ -18,7 +18,7 @@ const ZIEL={
   'e4 e6 d4 d5 e5 c5','e4 d6','e4 e5 Nf3 d6 d4 exd4','e4 d5 exd5 Qxd5 Nc3 Qa5','e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6','e4 d5 exd5 Qxd5 Nc3 Qd8','e4 g6'],
  bdrachen:['e4 c5 Nf3','e4 c5 Bc4','e4 c5 Nf3 Nc6 d4','e4 c5 Nf3 Nc6 Bc4','e4 c5 d4','e4 c5 Nc3','e4 c5 Nf3 Nc6 Bb5','e4 c5 c3',
   'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6','e4 c5 Nf3 Nc6 Nc3','e4 c5 Nf3 Nc6 c3']};
-const FERTIG=['london'];
+const FERTIG=['london','caro'];
 
 // Prüfeintrag je Pfad: wege = Züge des Gegners (englisch), der Reihe nach legal; jeder Zug „...X“ im Satz steht in einem Weg.
 // felder = alle Felder des Satzes außerhalb der Züge; pruef(st) prüft sie am Brett (st(weg) = Stellung nach den Zügen des Weges).
@@ -53,10 +53,32 @@ const PRUEF={
  'd4 d6':{wege:[['e5'],['Nf6','Nbd7','e5'],['g6','Bg7']],felder:['d4'],pruef:st=>{assert.ok(deck(st(['e5']),'d4','b').includes('e5'));
   assert.ok(deck(st(['Nf6','Nbd7','e5']),'e5','b').includes('d7'))}},
  'd4 c5':{wege:[['cxd4']],felder:['c5','d4'],pruef:st=>{assert.ok(deck(st([]),'d4','b').includes('c5'));
-  const c=st(['cxd4']);assert.ok(!'12345678'.split('').some(r=>c.get('c'+r)?.type=='p'&&c.get('c'+r)?.color=='b'),'c-Linie halboffen')}}};
+  const c=st(['cxd4']);assert.ok(!'12345678'.split('').some(r=>c.get('c'+r)?.type=='p'&&c.get('c'+r)?.color=='b'),'c-Linie halboffen')}},
+ // Caro-Kann: Gegner ist Weiß, Züge ohne Punkte
+ 'e4':{wege:[['d4']],felder:['e4','f1'],pruef:st=>{const c=tausch(st([]));assert.ok(c.moves({square:'d1'}).includes('Qh5'),'Dame frei');
+  assert.ok(c.moves({square:'f1'}).includes('Ba6'),'Läufer frei');const d=st(['d4']);for(const f of ['d4','e4'])assert.equal(d.get(f)?.type,'p',f)}},
+ 'e4 c6 d4':{wege:[['Nc3','Nf3','Bd3']],felder:['d4','e4'],pruef:st=>{const c=st([]);for(const f of ['d4','e4'])assert.deepEqual(c.get(f),{type:'p',color:'w'},f)}},
+ 'e4 c6 Nf3':{wege:[['d4'],['d3'],['Nc3']],felder:['f3'],pruef:st=>assert.deepEqual(st([]).get('d2'),{type:'p',color:'w'})},
+ 'e4 c6 d4 d5 e5':{wege:[['Nf3','c3']],felder:['d4','e5','f6','g8'],pruef:st=>{assert.ok(deck(st([]),'f6','w').includes('e5'));
+  const d=st(['Nf3','c3']);for(const f of ['c3','f3'])assert.ok(deck(d,'d4','w').includes(f),'d4 '+f);
+  for(const f of ['d4','f3'])assert.ok(deck(d,'e5','w').includes(f),'e5 '+f)}},
+ 'e4 c6 Nf3 d5 exd5 cxd5 Ne5':{wege:[['Qh5'],['Qf3'],['Bb5']],felder:['e5','f7'],pruef:st=>{assert.ok(deck(st([]),'f7','w').includes('e5'));
+  for(const q of ['Qh5','Qf3']){const c=st([q]);assert.ok(schwach(c,'f7','w'),q+': f7 öfter angegriffen als gedeckt')}
+  assert.ok(st(['Bb5']).inCheck(),'Lb5+')}},
+ 'e4 c6 Bc4':{wege:[['Qh5'],['Qf3']],felder:['c4','f7'],pruef:st=>{const c=st([]);assert.deepEqual(deck(c,'f7','w'),['c4']);
+  assert.deepEqual(deck(c,'f7','b'),['e8']);for(const q of ['Qh5','Qf3'])assert.deepEqual(deck(st([q]),'f7','w').sort(),['c4',q.slice(1)].sort(),q)}},
+ 'e4 c6 d4 d5 exd5':{wege:[['Nf3','Nc3','Bd3']],felder:[],pruef:st=>{const c=st([]);assert.ok(!'12345678'.split('').some(r=>c.get('e'+r)?.type=='p'&&c.get('e'+r)?.color=='w'),'kein weißer e-Bauer');
+  assert.deepEqual(c.get('e7'),{type:'p',color:'b'},'e-Linie halboffen für Weiß')}},
+ 'e4 c6 Nc3':{wege:[['Nf3'],['d4']],felder:['c3'],pruef:st=>assert.deepEqual(st([]).get('d2'),{type:'p',color:'w'})},
+ 'e4 c6 d4 d5 Nc3 dxe4 Nxe4':{wege:[['Nf3','Bd3'],['Nf3','Bc4']],felder:['d4','e4'],pruef:st=>{
+  const c=st([]);assert.equal(c.get('e4')?.color,'w');for(const f of ['f1','g1'])assert.ok(c.get(f),f+' noch nicht entwickelt')}}};
 
 const ENG={S:'N',L:'B',T:'R',D:'Q',K:'K'},engl=z=>ENG[z[0]]?ENG[z[0]]+z.slice(1):z;
-const zuegeIm=t=>[...t.matchAll(/\.\.\.([SLTDK]?[a-h]?[1-8]?x?[a-h][1-8]|O-O(?:-O)?)/g)].map(m=>engl(m[1]));
+// Züge im Satz: Schwarz als Gegner mit „...X“; Weiß als Gegner ohne Punkte (wie die Notizen des Baums: „mit e3 und Lxc4“) – Figurenzüge,
+// Schlagzüge und Rochaden immer, ein bloßes Feld nur, wenn es als Bauernzug in einem Weg steht (sonst ist es ein Feld)
+const ZUG_S=/\.\.\.([SLTDK]?[a-h]?[1-8]?x?[a-h][1-8]|O-O(?:-O)?)/g,ZUG_W=/(?<![\w.])([SLTDK][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|O-O(?:-O)?|[a-h][1-8])(?![\w])/g;
+const zugTreffer=(t,geg,alle)=>geg=='b'?[...t.matchAll(ZUG_S)]:[...t.matchAll(ZUG_W)].filter(m=>!/^[a-h][1-8]$/.test(m[1])||alle.includes(m[1]));
+const zuegeIm=(t,geg='b',alle=[])=>zugTreffer(t,geg,alle).map(m=>engl(m[1]));
 const FIG={Läufer:'b',Springer:'n',Turm:'r',Dame:'q',König:'k',Bauer:'p',Bauern:'p'};
 // eigene Züge überspringen: Zugseite tauschen, kein En passant
 const tausch=c=>{const f=c.fen().split(' ');f[1]=f[1]=='w'?'b':'w';f[3]='-';return new Chess(f.join(' '))};
@@ -69,7 +91,8 @@ test('absicht.json: Schlüssel sind EPDs benannter Lücken, nie von Tafel, Begle
   assert.equal(v.s,x.system,k);assert.ok(v.t.length<=200,v.t.length+': '+v.t);assert.match(v.t,/^[A-ZÄÖÜ].*[.]$/,v.t);
   assert.ok((v.t.match(/[.!](\s|$)/g)||[]).length<=2,'höchstens zwei Sätze: '+v.t);
   assert.doesNotMatch(v.t,/\?|Falle|Achtung|Moment|Autopilot|deine Hand|Halt|\bkann\b|Wege/,v.t);
-  assert.doesNotMatch(v.t,/\.\.\.[NBRQ]/,'deutsche Notation: '+v.t);assert.ok(!Co.enthaelt(v.t,x.soll,de),v.t+' / '+x.soll)}});
+  assert.doesNotMatch(v.t,/\.\.\.[NBRQ]|\b[NBRQ][a-h]?[1-8]?x?[a-h][1-8]/,'deutsche Notation: '+v.t);
+  if(Co.epd(k+' 0 1').split(' ')[1]=='b')assert.doesNotMatch(v.t,/\.\.\./,'Weiß als Gegner: Züge ohne Punkte: '+v.t);assert.ok(!Co.enthaelt(v.t,x.soll,de),v.t+' / '+x.soll)}});
 
 test('Jede fertige Gruppe der Ziel-Liste hat ihre Sätze; jeder Satz hat einen Prüfeintrag',()=>{
  const pfadVon={};for(const [s,l] of Object.entries(ZIEL))for(const p of l)pfadVon[Co.epd(fen(p))]=p;
@@ -78,15 +101,16 @@ test('Jede fertige Gruppe der Ziel-Liste hat ihre Sätze; jeder Satz hat einen P
  for(const k of Object.keys(A)){assert.ok(pfadVon[k],'nicht in der Ziel-Liste: '+k);assert.ok(PRUEF[pfadVon[k]],'kein Prüfeintrag: '+pfadVon[k])}});
 
 test('Jeder Satz am Brett: Figuren auf ihrem Feld, Züge des Gegners der Reihe nach legal, jedes Feld geprüft',()=>{
- for(const [p,P] of Object.entries(PRUEF)){const k=Co.epd(fen(p)),t=A[k]?.t;if(!t)continue;const c0=new Chess(fen(p)),ich=c0.turn();
+ for(const [p,P] of Object.entries(PRUEF)){const k=Co.epd(fen(p)),t=A[k]?.t;if(!t)continue;const c0=new Chess(fen(p)),ich=c0.turn(),geg=ich=='w'?'b':'w';
   // Züge: jeder genannte steht in einem Weg, jeder Weg ist legal
-  const im=zuegeIm(t),alle=P.wege.flat();for(const m of im)assert.ok(alle.includes(m),p+': '+m+' in keinem Weg');
+  const alle=P.wege.flat(),im=zuegeIm(t,geg,alle);for(const m of im)assert.ok(alle.includes(m),p+': '+m+' in keinem Weg');
   for(const m of alle)assert.ok(im.includes(m),p+': Weg-Zug '+m+' steht nicht im Satz');for(const w of P.wege)stellungNach(p,w);
   // Figur vor Feld: steht dort (mit „dein“ in der eigenen Farbe)
   for(const m of t.matchAll(/(\bdein\w*\s+)?\b(Läufer|Springer|Turm|Dame|König|Bauern?)\s+([a-h][1-8])\b/g)){const x=c0.get(m[3]);
    assert.equal(x?.type,FIG[m[2]],p+': '+m[0]);if(m[1])assert.equal(x.color,ich,p+': '+m[0])}
   // Felder außerhalb der Züge = felder des Eintrags
-  const f=[...new Set([...t.replace(/\.\.\.\S+/g,'').matchAll(/\b[a-h][1-8]\b/g)].map(m=>m[0]))].sort();
+  let ohne=t;for(const m of zugTreffer(t,geg,alle).reverse())ohne=ohne.slice(0,m.index)+' '+ohne.slice(m.index+m[0].length);
+  const f=[...new Set([...ohne.matchAll(/\b[a-h][1-8]\b/g)].map(m=>m[0]))].sort();
   assert.deepEqual(f,[...P.felder].sort(),p+': Felder im Satz');P.pruef(w=>stellungNach(p,w))}});
 
 test('Ablauf: gegnerAufbau nimmt absicht.json, wenn keine andere Quelle etwas sagt; ohne Datei bleibt es still',()=>{

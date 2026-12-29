@@ -10,5 +10,14 @@
 "rnbqkbnr/pp1ppppp/2p5/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -":{"t":"Schwarz bereitet ...d5 vor und will den Läufer c8 vor ...e6 entwickeln, mit ...Lf5 oder ...Lg4.","s":"london"},
 "rnbqkb1r/pppppp1p/5np1/8/3P1B2/8/PPP1PPPP/RN1QKBNR w KQkq -":{"t":"Schwarz plant ...Lg7 und ...O-O, danach ...d6 und den Hebel ...e5 gegen d4. Achte auf ...Sh5, das deinen Läufer f4 jagt.","s":"london"},
 "rnbqkbnr/ppp1pppp/3p4/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -":{"t":"Schwarz will mit ...e5 gegen deinen Bauern d4 vorgehen; oft kommen vorher ...Sf6 und ...Sbd7 oder ...g6 und ...Lg7.","s":"london"},
-"rnbqkbnr/pp1ppppp/8/2p5/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -":{"t":"Schwarz greift mit dem Bauern c5 sofort deinen Bauern d4 an; nach ...cxd4 hätte er die halboffene c-Linie.","s":"london"}
+"rnbqkbnr/pp1ppppp/8/2p5/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -":{"t":"Schwarz greift mit dem Bauern c5 sofort deinen Bauern d4 an; nach ...cxd4 hätte er die halboffene c-Linie.","s":"london"},
+"rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -":{"t":"Weiß besetzt mit dem Bauern e4 das Zentrum und öffnet der Dame und dem Läufer f1 den Weg; oft folgt d4 mit zwei Bauern in der Mitte.","s":"caro"},
+"rnbqkbnr/pp1ppppp/2p5/8/3PP3/8/PPP2PPP/RNBQKBNR b KQkq -":{"t":"Weiß hat mit den Bauern e4 und d4 die Mitte besetzt und will sich mit Sc3, Sf3 und Ld3 rasch entwickeln.","s":"caro"},
+"rnbqkbnr/pp1ppppp/2p5/8/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq -":{"t":"Weiß entwickelt zuerst den Springer f3 und hält sich offen, ob er mit d4 ins Zentrum geht, mit d3 zurückhaltend bleibt oder Sc3 folgen lässt.","s":"caro"},
+"rnbqkbnr/pp2pppp/2p5/3pP3/3P4/8/PPP2PPP/RNBQKBNR b KQkq -":{"t":"Weiß gewinnt mit dem Bauern e5 Raum und nimmt deinem Springer g8 das Feld f6; mit Sf3 und c3 stützt er die Bauernkette d4–e5.","s":"caro"},
+"rnbqkbnr/pp2pppp/8/3pN3/8/8/PPPP1PPP/RNBQKB1R b KQkq -":{"t":"Der Springer e5 steht schon früh in der Mitte; mit Dh5 oder Df3 und Lb5+ will Weiß schnell gegen f7 und deinen König spielen.","s":"caro"},
+"rnbqkbnr/pp1ppppp/2p5/8/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq -":{"t":"Der Läufer c4 blickt auf f7, das nur dein König deckt; mit Dh5 oder Df3 käme ein zweiter Angreifer dazu.","s":"caro"},
+"rnbqkbnr/pp2pppp/2p5/3P4/3P4/8/PPP2PPP/RNBQKBNR b KQkq -":{"t":"Weiß löst die Spannung im Zentrum und hat damit die halboffene e-Linie; danach entwickelt er sich meist mit Sf3, Sc3 und Ld3.","s":"caro"},
+"rnbqkbnr/pp1ppppp/2p5/8/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq -":{"t":"Weiß entwickelt zuerst den Springer c3 und lässt den d-Bauern noch stehen; Sf3 und d4 hält er sich offen.","s":"caro"},
+"rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq -":{"t":"Weiß hat mit dem Bauern d4 und dem Springer e4 die Mitte besetzt und will sich mit Sf3 und Ld3 oder Lc4 schnell entwickeln.","s":"caro"}
 }
