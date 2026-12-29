@@ -266,10 +266,8 @@
 
 ## Nächster Schritt
 
-`ready` steht auf dem Commit „VR.3 Rest vorbereitet“ (System `ander` in `tools/vorrat.mjs`, Tests, Umfang in
-`docs/vorrat.md`; Gate 1134/1134, check ok). 95ad72b ist auf main. Offen: `vr-rest` (Freigabe und Tiefe für `ander`,
-Schätzung jetzt im Text der Frage) und `vr-ital` (Eigentümer). Nach Freigabe: Stufe 1 rechnen
-(`setsid nohup nice -n 15 env STOCKFISH=$HOME/.local/bin/stockfish node tools/vorrat.mjs rechnen ander --stufe 1 --min 0.00001
-[--grenze 14] >> $HOME/.cache/schachcoach-vorrat/ander.log 2>&1 < /dev/null &`), dann packen; vor `folgen ander` braucht
-`ander` eine `gruppe` (Lektionsgruppe in lessons.js) und einen Eintrag in `FOLGEN_VON` (vorrat.js), sonst wird
-`tests/be-vorrat-folgen.test.mjs` rot. Prüfen nur verankert: `pgrep -af '^node tools/vorrat.mjs rechnen'`.
+28af0be (VR.3 Rest vorbereitet) ist auf main. `vr-rest` ist beantwortet (09:53: `ander` bis Halbzug 28, Stufe 1 dann
+Stufe 2, 16 Prozesse, nice 15). Die Kette `~/.cache/schachcoach-vorrat/ander.sh` läuft seit 08:55Z aus dem festen Abzug
+`code-a088b92` (Log `ander.log`, Fortschritt `ander-kette.log`). Nach `ende ander stufe 2`: `packen ander`, dann
+`SYSTEME.ander.gruppe` (Vorschlag „Übergänge (Schwarz)“) und `FOLGEN_VON` in vorrat.js, `folgen ander`, Gate,
+VR.3 und VR.6 abhaken, ready. `vr-ital` liegt beim Eigentümer; nicht darauf warten.
