@@ -63,7 +63,7 @@
   (`SYSTEM_DER_GRUPPE`: london, ital, caro, slav, bdrachen; Test gegen `lessons.js` und `repertoire.json`). „Selbst üben“ jetzt am
   Ende **jeder** Lektion (alle 144 Zeilen geben eine Übung; ohne Falle spielt der Coach die Gegenseite, Kopf ohne „Falle“, kein
   „Nächste Variante?“-Satz). „Heute“: Baustein Coach-Partie (`Co.heuteItems`, `typ:'coach'`, 240 s, ab 15 min Budget, höchstens
-  einer), Quellen an einer Stelle (`coLauf` in `app.js`). app.js +11/−7 (zusammen mit CO.3 18 von 40). 5 Tests
+  einer), Quellen an einer Stelle (`coLauf` in `app.js`). app.js +10/−7 (zusammen mit CO.3 etwa 17 von 40). 6 Tests
   (`tests/coachpartie-einstieg.test.mjs`). main (CO.9) hereingeholt, Gate grün (872, check ok).
 
 ## Annahmen (ohne Rückfrage getroffen)
@@ -94,6 +94,9 @@
 - CO.4 „fällig“ für den Heute-Baustein: solange CO.6 keinen eigenen Lernstand bringt, ist ein System fällig, wenn eine seiner
   Kofferpacken-Linien fällig ist. `ander` (Gegen Nebenzüge) hat keine Lektionsgruppe und darum keinen Einstieg auf der
   Gruppenseite. „Mein Repertoire“ als Baum (`baum.js`) bleibt unberührt; der Einstieg je System ist die Gruppenseite.
+- TE.7 (Startgröße, `tests/te.test.mjs`): main hatte nur noch 29 Byte Luft. CO.4 in `app.js` von +280 auf +98 Byte gzip verdichtet
+  (Quellen in `coLauf`, Abschnitt „Üben“ in `coachKnopf`, Heute-Baustein aus den Kofferpacken-Einträgen des Plans) und GRUND
+  um +98 nachgezogen, wie es der Testkommentar verlangt (Vorbild BE.32). Der Plantext nennt die Coach-Partie nicht (gespart).
 - CO.9 kam während CO.4 auf main („vor CO.4“); CO.4 war da schon fertig. CO.9 ist der nächste Punkt.
 
 ## Nächster Schritt
