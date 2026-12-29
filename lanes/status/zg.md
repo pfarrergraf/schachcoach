@@ -102,6 +102,27 @@
     diese Dateien, zieht sie GRUND nach“) `GRUND['app.js']` um +469 (gzip-Wachstum dieser Scheibe) nachgezogen, sonst nichts geändert.
   - Nicht im Browser nachgeprüft (Ersatz-DOM-Test bildet den Ablauf nach); Prüfung im Browser gehört zu ZG.6.
 
+- **ZG.8 erledigt** (Tempo und Vorspulen): Leiste `#zgl` (aus `app.js` erzeugt, über `#line`/`#talk` direkt unter dem Brett) mit
+  Zurück, Pause/Weiter, Vor, Tempo (1× → 1,5× → 2×) und „Überspringen“; sichtbar, solange `pause()` wartet oder eine Vorführung
+  läuft bzw. angehalten ist (600 ms Nachlauf gegen Flackern). Eine Stelle für alle Abläufe: `pause()`/`still()` warten jetzt mit
+  `zgWarte` (Tempo teilt die Zeit, `zgWeck` beendet sie, `zgHalt` hält bei Pause an); `baum.js`/`kette.js` bekommen `pause` aus
+  `app.js`. Überspringen setzt `zgSpr=alive`: bis zum nächsten `input()` oder Knopf (`acts` mit Einträgen) enden alle Wartezeiten
+  sofort, `say()` spricht nicht (außer Aufgabenkasten) und führt nicht von selbst vor; eine neue Übung (`alive`) beendet es.
+  Zurück/Vor satzweise in der laufenden Vorführung (`Zg.sprung`), ohne Vorführung beendet Vor die Wartezeit, Zurück zeigt den
+  letzten Satz der letzten Vorführung noch einmal. Tempo als Einstellung unter „Ton“ (`TEMPO=Zg.TEMPI`, vorher 0,8/1/1,25) und
+  als Schalter; gilt für Stimme (`V.setRate`), Bilder der Vorführung und Wartezeiten. `start()` hebt eine Pause auf.
+  Tests: `tests/zeigen-tempo.test.mjs` (Tempo, Schritte, Überspringen mit Ersatz-Uhr: Ablauf läuft bis zum nächsten Schritt,
+  Stand unverändert, nur in derselben Übung; Pause hält Ablauf und Vorführung; je geführtem Ablauf keine eigene Uhr). Doku:
+  `docs/zeigen.md`, „Tempo und Vorspulen“. TE.7: `GRUND` app.js +1152 (gegen main 0a1b8c9) und +27 für VT.8 (dort nicht nachgezogen), style.css +56.
+  - Browser (390×844, Port 8978, Lektion Italienisch): Leiste direkt unter dem Brett, Knöpfe 44 px, Tempo schaltet auf 1,5×,
+    Pause → „Weiter“. Vergleich zweier Läufe nach 1.e4 (Antwort des Coachs mit Erklärung und Pausen bis zur nächsten Frage):
+    ohne Überspringen 7,6 s, mit Überspringen (getippt nach 1,3 s) 1,4 s; beim nächsten Zug des Lernenden dieselbe Stellung,
+    dieselbe Aufgabe, gleich viele Blasen, Vorführung beendet, keine Konsolenfehler (Skript `/tmp/zgpw/z8b.mjs`, nicht im Repo).
+    Lage: Die Leiste schiebt `#talk` beim Erscheinen und beim Verschwinden um ihre Höhe (im Lauf ohne Überspringen zweimal je
+    Erklärung, innerhalb einer Pausenkette kein Flackern dank 600 ms Nachlauf); `zgRoll` hält den laufenden Satz dabei im Bild.
+  - Überspringen endet auch, wenn ein Ablauf ohne `input()` auf einen Zug wartet: `board.js` meldet jedes `can` an `onwarte`
+    (nur ergänzt). Gespeicherte alte Tempi (0,8/1,25) rundet `vo()` beim Laden auf 1×/1,5×.
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Züge eines Satzes ohne Variante gelten für die folgenden Sätze desselben Absatzes; Züge einer Variante nur im eigenen
@@ -126,10 +147,14 @@
   enthält schon heute Stimme und Pausen.
 - ZG.3: Grenzwert der Vorführung ohne Ton = Lesedauer (62 ms je Zeichen, mindestens 1,8 s je Satz); Lektionen werden dadurch
   ruhiger, weil `pause()` die Vorführung abwartet.
+- ZG.8: „Schritte“ für Zurück/Vor sind die Sätze der laufenden Erklärung, nicht die Schritte der Übung (eine Lektion
+  zurückzuspulen hieße Sondercode je Ablauf und änderte den Stand). Pause lässt die Stimme verstummen (voice.js kann nicht
+  anhalten, Verdrahtung gemeldet); nach Weiter läuft die Vorführung still. Überspringen geht bis zum nächsten Schritt des
+  Lernenden, nicht nur bis zum Ende der einen Wartezeit (sonst einmal tippen je Zug einer gezeigten Folge).
 
 ## Nächster Schritt
 
-Befund zg-tipp behoben (Tipp beendet Vorführung und wählt die Figur; neuester Satz ganz im Bild), bereit. Weiter nach der
-Reihenfolge des Integrators (zg-gut): ZG.8 (Tempo 1×/1,5×/2×, Zurück/Pause/Vor, „Überspringen“ in allen geführten Abläufen,
-`S.rate` aus voice.js nutzen), dann ZG.9, ZG.10, danach ZG.5. Für ZG.5 notiert: `warumFrage` (`kette.js`, Spur ru) soll die
-Stellung vor dem gefragten Zug an `say()` übergeben; häufigste offene Wendungen in `docs/zeigen.md`.
+ZG.8 erledigt (Leiste mit Zurück/Pause/Vor, Tempo, Überspringen; bereit). Weiter nach der Reihenfolge des Integrators (zg-gut):
+ZG.9 (Kurzfassung für Bekanntes: Zähler beim vorhandenen Lernstand, erster Satz + „Ausführlich“, „Das kann ich schon“), dann
+ZG.10, danach ZG.5. Für ZG.5 notiert: `warumFrage` (`kette.js`, Spur ru) soll die Stellung vor dem gefragten Zug an `say()`
+übergeben; häufigste offene Wendungen in `docs/zeigen.md`.

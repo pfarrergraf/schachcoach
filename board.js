@@ -58,7 +58,7 @@ export class Board{
  halt(){this.onstop?.();if(this.vf)this.zeig(null)}
  get can(){return this.vf?null:this._can}
  // ZG.3: wird ein Zug erwartet, endet eine laufende Vorführung (das Brett ist dann nie gesperrt, Zeitmessungen zählen sie nicht)
- set can(v){this._can=v;if(v&&this.vf)this.halt()}
+ set can(v){this._can=v;if(v&&this.vf)this.halt();if(v)this.onwarte?.()}
  mine(s){const p=s&&this.game.get(s);return this.can&&p&&p.color==this.game.turn()&&p.color==this.can}
  // ZG-Befund: steht ein Zug aus, beendet der erste Tipp die Vorführung und gilt zugleich als Eingabe (Figur wählen, ziehen)
  down(e){this.kb=false;if(this.vf){this.halt();if(!this.can){e.preventDefault();return}}const s=this.at(e);if(!s||!this.can)return;e.preventDefault();

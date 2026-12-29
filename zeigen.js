@@ -235,3 +235,12 @@ export function verdeckt(sch,fen,seite){const ziel=lage(fen);let weg=false;
  return sch.map(R=>{if(lage(R.fen)!=ziel)return weg?{...R,felder:[],figuren:[],pfeile:[],zuege:[]}:R;weg=false;
   const j=R.zuege.findIndex(m=>lage(m.fenVor)==ziel&&m.fenVor.split(' ')[1]==seite);if(j<0)return R;weg=!R.variante;
   const bis=x=>x.z<=j;return{...R,zuege:R.zuege.slice(0,j),felder:R.felder.filter(bis),figuren:R.figuren.filter(bis),pfeile:R.pfeile.filter(bis)}})}
+// ZG.8 Tempo und Schritte. TEMPI: Tempo der Vorführung und der Stimme; naechstesTempo schaltet vom nächstgelegenen weiter (alte
+// Werte wie 0,8 oder 1,25 gehen so in die Reihe über). sprung(P, k, r): Bild, bei dem die Vorführung nach Vor (r>0) bzw. Zurück
+// (r<0) von Bild k aus weitermacht. Vor: Anfang des nächsten Satzes, P.length heißt zu Ende. Zurück: Anfang des laufenden Satzes,
+// steht sie schon dort, Anfang des vorigen.
+export const TEMPI=[1,1.5,2];
+export const naechstesTempo=r=>{const i=TEMPI.reduce((a,t,j)=>Math.abs(t-(r||1))<Math.abs(TEMPI[a]-(r||1))?j:a,0);return TEMPI[(i+1)%TEMPI.length]};
+export function sprung(P,k,r){const s=P[k]?.satz,an=x=>P.findIndex(b=>b.satz==x);
+ if(r>0){const j=P.findIndex((b,i)=>i>k&&b.satz!=s);return j<0?P.length:j}
+ const a=an(s);return k>a?a:a>0?an(P[a-1].satz):0}
