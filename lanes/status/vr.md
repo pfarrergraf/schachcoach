@@ -271,3 +271,6 @@ Stufe 2, 16 Prozesse, nice 15). Die Kette `~/.cache/schachcoach-vorrat/ander.sh`
 `code-a088b92` (Log `ander.log`, Fortschritt `ander-kette.log`). Nach `ende ander stufe 2`: `packen ander`, dann
 `SYSTEME.ander.gruppe` (Vorschlag „Übergänge (Schwarz)“) und `FOLGEN_VON` in vorrat.js, `folgen ander`, Gate,
 VR.3 und VR.6 abhaken, ready. `vr-ital` liegt beim Eigentümer; nicht darauf warten.
+
+09:08Z: Stufe 1 bei 4 138 Stellungen (12 min). Kein Test vergleicht `a`/`p` aller Pakete direkt mit human.json –
+`packen ander` kann ohne Testanpassung folgen. Pause bis `ende ander stufe 2` (spätestens etwa 13:55Z) unter questions.

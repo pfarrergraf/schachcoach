@@ -3,7 +3,7 @@
  "ready": null,
  "done": false,
  "waits_on": [
-  "Lauf: ende ander stufe 2 in ~/.cache/schachcoach-vorrat/ander-kette.log (Stufe 1 gestartet 08:55Z, Kette aus code-a088b92, danach Stufe 2; je höchstens 2 bzw. 3 Stunden)"
+  "Lauf: ende ander stufe 2 in ~/.cache/schachcoach-vorrat/ander-kette.log (Stufe 1 seit 08:55Z, um 09:07Z 4 138 Stellungen; Stufe 1 spätestens 10:55Z, Stufe 2 spätestens 13:55Z)"
  ],
  "wiring": [
   "Format vorrat/<system>.json und Abfragen in docs/vorrat.md (für co und vt): einordnen() gibt null, wenn der Zug nicht im Vorrat steht; dann rechnet der Browser wie bisher. Erstes echtes Paket: vorrat/london.json (Stufe 2: 585 kB gzip, 9 415 Stellungen). Offline: sw.js legt vorrat/<id>.json beim ersten Abruf in sc-vorrat ab (C unverändert). vorrat.js selbst steht noch nicht in F: sobald co oder vt es aus app.js importieren, muss der Integrator 'vorrat.js' in F von sw.js aufnehmen und C zusammen mit FASSUNG in app.js hochzählen (je 1 Zeile).",
@@ -18,12 +18,17 @@
    "id": "vr-ital",
    "since": "2026-12-29T10:30",
    "text": "Für den Eigentümer (Antwort vr-frei): zwei Repertoirezüge in Italienisch nach 1.e4 e5 2.Sf3 Sc6 3.Lc4 d6 4.c3, Stufe 2, Stockfish Tiefe 30, Werte aus Sicht von Weiß, Häufigkeit aus human.json (zu den Stellungen nach 5.Db3 und 5.Sg5 gibt es dort und im Paket keine Daten, die Folgen stammen aus der Hauptvariante). (1) Nach 4…Lg4 (432 Partien): Repertoire 5.d3 +0,45 (18 % der Partien) gegen Vorrat 5.Db3 +1,16 (10 %); die häufigsten Züge d4 +0,54 (29 %) und h3 +0,53 (25 %) liegen dazwischen. Db3: der Läufer hat c8 verlassen, die Dame greift b7 und f7 zugleich an; in der besten Folge der Rechnung gibt Schwarz f7 (5…Sa5 6.Lxf7+ Ke7 7.Da3 Kxf7 8.Dxa5). d3: ruhig und solide, stützt e4 und öffnet den Läufer c1, lässt Schwarz aber die Fesselung ohne Zugeständnis behalten. (2) Nach 4…Sf6 (330 Partien): Repertoire 5.d3 +0,23 (34 %) gegen Vorrat 5.Sg5 +0,80 (9 %). Sg5: greift f7 zusammen mit dem Läufer c4 doppelt an; die beste Antwort laut Rechnung, 5…d5 6.exd5, kostet Schwarz zunächst einen Bauern. d3: hält e4 und den ruhigen Aufbau des Repertoires zusammen, gibt aber den Druck auf f7 her. Frage: je Stellung d3 behalten oder auf Db3 bzw. Sg5 umstellen? Umstellen macht die Spur bt in repertoire.json; danach packt vr neu (ohne Rechnung)."
+  },
+  {
+   "id": "vr-pause",
+   "since": "2026-12-29T09:08Z",
+   "text": "Pause bis ende ander stufe 2 (spätestens etwa 13:55Z, Stufe 1 bis 10:55Z, Stufe 2 bis 3 Stunden). Sonst ist in VR nichts offen; Runner bitte bis dahin anhalten."
   }
  ],
- "next": "Kette ~/.cache/schachcoach-vorrat/ander.sh läuft (Antwort vr-rest 09:53: Halbzug 28, Stufe 1 dann Stufe 2, 16 Prozesse nice 15), aus festem Abzug code-a088b92, Log ander.log, Fortschritt ander-kette.log. Prüfen nur verankert: pgrep -af '^node tools/vorrat.mjs rechnen'. Nicht im Minutentakt nachsehen. Steht in ander-kette.log 'ende ander stufe 2': vorher tests/ nach Prüfungen durchsuchen, die a oder p aller vorrat/*.json direkt mit human.json vergleichen; dann node tools/vorrat.mjs packen ander (Wurzel = Grundstellung, p = Partien des Systems statt 1 644 008, unter wiring nennen). Vor 'folgen ander': SYSTEME.ander.gruppe setzen – Vorschlag 'Übergänge (Schwarz)' (lessons/d4-schwarz.js: ueb-englisch-c6 1.c4 c6, ueb-reti 1.Sf3/c4), und FOLGEN_VON in vorrat.js um {'Übergänge (Schwarz)':'ander'} ergänzen (tests/be-vorrat-folgen.test.mjs); dann node tools/vorrat.mjs folgen ander, Gate, VR.3 und VR.6 in TASKS.md abhaken, ready. Endet Stufe 1 mit Fehler oder bricht die Kette ab ('anderer Lauf aktiv'): Log lesen, Stufe einzeln mit demselben Befehl neu starten (setzt auf ander.jsonl auf). vr-ital: Eigentümer entscheidet, nicht darauf warten; bei Antwort stellt bt repertoire.json um, dann packen ital und folgen ital.",
+ "next": "Kette ~/.cache/schachcoach-vorrat/ander.sh läuft (Antwort vr-rest 09:53: Halbzug 28, Stufe 1 dann Stufe 2, 16 Prozesse nice 15), aus festem Abzug code-a088b92, Log ander.log, Fortschritt ander-kette.log. Prüfen nur verankert: pgrep -af '^node tools/vorrat.mjs rechnen'. Nicht im Minutentakt nachsehen. Steht in ander-kette.log 'ende ander stufe 2': (Vorprüfung 09:08Z erledigt: kein Test vergleicht a oder p aller vorrat/*.json mit human.json; nur vorrat-ander.test.mjs prüft die Teilsystem-Wurzel) dann node tools/vorrat.mjs packen ander (Wurzel = Grundstellung, p = Partien des Systems statt 1 644 008, unter wiring nennen). Vor 'folgen ander': SYSTEME.ander.gruppe setzen – Vorschlag 'Übergänge (Schwarz)' (lessons/d4-schwarz.js: ueb-englisch-c6 1.c4 c6, ueb-reti 1.Sf3/c4), und FOLGEN_VON in vorrat.js um {'Übergänge (Schwarz)':'ander'} ergänzen (tests/be-vorrat-folgen.test.mjs); dann node tools/vorrat.mjs folgen ander, Gate, VR.3 und VR.6 in TASKS.md abhaken, ready. Endet Stufe 1 mit Fehler oder bricht die Kette ab ('anderer Lauf aktiv'): Log lesen, Stufe einzeln mit demselben Befehl neu starten (setzt auf ander.jsonl auf). vr-ital: Eigentümer entscheidet, nicht darauf warten; bei Antwort stellt bt repertoire.json um, dann packen ital und folgen ital.",
  "round": {
-  "turns": 10,
-  "minutes": 8,
+  "turns": 6,
+  "minutes": 4,
   "account": "c3"
  }
 }
