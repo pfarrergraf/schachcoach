@@ -62,17 +62,21 @@
 - **Nicht bestanden** (Prüfung „Sätze einer Runde wiederholen sich nicht“): In „Selbst üben“ beginnt jede Antwort auf einen eigenen Zug mit
   „Das ist der Zug deines Repertoires.“ (9-mal in einer Variante, /tmp-Lauf ab Zug 2). Die Sperre aus Nachprüfung 1 vergleicht ganze
   Sprechfassungen; der Satz hängt jedes Mal an einer anderen Erklärung. Nach ST.2 („wiederholte Sätze höchstens einmal je Runde“) ein Verstoß,
-  schon vor a2933c1 so. Nächste Scheibe.
+  schon vor a2933c1 so. Behoben in Nachprüfung 3 (f241c3c).
 - Beobachtet: In „Selbst üben“ heißt es „Eröffnung: Königsspringerspiel: normal Variante.“ (doppelter Doppelpunkt, ungebeugt), in der Lektion
   „Das ist das Königsspringerspiel, Normalvariante.“ – Testfall für ST.3. In der Lektion kommt der Name nach der Aufgabenfrage
   (`app.js` Kopfzeilenname über `queueMicrotask`), in „Selbst üben“ zuerst.
 
+- Nachprüfung 3 zu ST.2 erledigt (bereit f241c3c): satzweise Sperre in `coachpartie-lauf.js` `aufbau().sag`. Ein fester Satz (FESTE, also
+  `Co.FEST` ohne {…}) in einer längeren Sprechfassung spricht nur beim ersten Mal je Runde, danach die Fassung ohne ihn; die Schrift bleibt.
+  Bei eigener Stimme (v) nichts herausgeschnitten. Test `ST.2 Fallen: der feste Satz zum eigenen Zug spricht einmal je Variante …` (Englund,
+  alle Varianten): rot ohne, grün mit der Korrektur; die Prüfhilfe `einmalJeRunde` bildet die Satzregel nach. Browser
+  (`node tests/st-browser.mjs fallen`): in „Selbst üben“ einmal „Das ist der Zug deines Repertoires. …“, danach nur noch die Erklärungen,
+  keine Konsolenfehler. Gate grün: 1506/1506, check ohne Fehler.
+
 ## Nächster Schritt
 
-1. Satzweise Sperre je Runde in `coachpartie-lauf.js` `aufbau().sag`: einen festen Satz wie „Das ist der Zug deines Repertoires.“ /
-   „Das ist der Zug dieser Übung.“ nur beim ersten Mal sprechen, danach die Sprechfassung ohne ihn (Schrift unverändert). Test in
-   `tests/st2.test.mjs`: Fallen-Runde mit mehreren eigenen Zügen, der Satz einmal im Ton. Gegenprobe `node tests/st-browser.mjs fallen`.
-2. Abwägung im Sparring wiederholt FEST.selbst/selbstEnde/abwFrage (`abwaegenUeben` baut je Aufruf ein eigenes `aufbau`; baum.js 342/425):
+1. Abwägung im Sparring wiederholt FEST.selbst/selbstEnde/abwFrage (`abwaegenUeben` baut je Aufruf ein eigenes `aufbau`; baum.js 342/425):
    `opt.sag` wie `vertiefen` annehmen oder über `baum` einmal leiten, Test mit zwei Abwägungen im Sparring.
-3. Im Browser co-q4 (vonSelbst): wartet nach einem stummen Wiederholungssatz die Lesezeit ab.
-4. Danach ST.3 (Eröffnungsnamen beugen: „Beschleunigtes London-System“, „Königsspringerspiel, Normalvariante“), dann ST.4.
+2. Im Browser co-q4 (vonSelbst): wartet nach einem stummen Wiederholungssatz die Lesezeit ab.
+3. Danach ST.3 (Eröffnungsnamen beugen: „Beschleunigtes London-System“, „Königsspringerspiel, Normalvariante“), dann ST.4.
