@@ -1280,3 +1280,12 @@ tab('home',0);performance.mark('sc-heute');ladeMeine(1);pcHol();Pl.open().then(x
 addEventListener('visibilitychange',()=>{if(document.hidden)return;if(Date.now()-P$.at>6e5)abgleich();pcHol()});
 // Neue Fassung: auf einer Übersichtsseite gleich neu laden, mitten in einer Übung erst danach
 if('serviceWorker'in navigator&&isSecureContext){const alt=navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!alt)return;const T=setInterval(()=>{if($('#stage').hidden&&!P$.schnell){clearInterval(T);location.reload()}},1500)});navigator.serviceWorker.register('sw.js').catch(()=>{});addEventListener('visibilitychange',()=>{if(!document.hidden)navigator.serviceWorker.getRegistration().then(r=>r?.update()).catch(()=>{})})}
+// KU.2: Meisterkurs über den festen Link #kurs=<id>&zug=<nr>, auch beim ersten Besuch und bei offener App. Abspieler und Kurs werden erst hier
+// nachgeladen (nicht in der Startliste); der Link verschwindet aus der Adresse, damit Zurück nicht wieder in den Kurs führt
+// a = alive dieses Laufs (nicht das jeweils aktuelle): ein neuer Link bei offener App beendet den alten Film
+function kursStart(id,ab=1){start('Meisterkurs',async()=>{const a=alive,[Kl,Ku]=await Promise.all([import('./kurse-lauf.js'),import('./kurse.js')]),K=await load('kurse/'+id+'.json').catch(()=>null);a();
+ if(!K?.teile)throw new Error('Diesen Kurs gibt es nicht.');$('#title').textContent=K.titel;const W=await load('kurse/'+id+'.wert.json').catch(()=>null);a();
+ for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:f=>wert(Ku.wertVon(W,f))},K,{ab});a();ab=1;
+  const v=await choose([['Noch einmal','w',1],['Fertig','x']]);a();if(v=='x')return tab('lessons')}})}
+const kursLink=()=>{const m=/^#kurs=([a-z0-9-]+)(?:&zug=(\d+))?$/.exec(location.hash);if(!m)return;try{history.replaceState(null,'',location.pathname+location.search)}catch{}kursStart(m[1],+(m[2]||1))};
+kursLink();addEventListener('hashchange',kursLink);
