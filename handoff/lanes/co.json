@@ -1,25 +1,23 @@
 {
-  "lane": "co",
-  "ready": "74fb6ab",
-  "ready_base": "d8827e1",
-  "done": false,
-  "waits_on": [
-    "zg: neuester Satz ganz sichtbar (zg-q1) – CO.7-Befund in lanes/status/co.md: (1) Ende Fallen-Variante, Anker bleibt auf älterer Vorführung „Die Falle war Lc3.“, scrollTop 746 von 842, letzter Satz unter den Knöpfen; (2) Wahl in London: Blase des Urteils ist selbst Anker, passt (174 in 184 px), steht 56 px zu hoch (scrollTop 312 von 368); (3) „Warum?“ 5 von 8 Malen, Anker „Verlockend ist …“. Danach CO.7 wiederholen und abhaken."
-  ],
-  "wiring": [
-    "docs/kompetenz.md, Abschnitt „Antwort (Übungskanal …)“, 2–3 Zeilen: neue Antwortart der Coach-Partie (CO.6) `{t, k:'a', id:'co|<epd>|<SAN des Gegners>', y:'coach', o, s, kp:'eroeffnung', e?}` – je Variante eines Systems mit Ergebnis (o 1 = Abschnitt bis zur nächsten Variante ohne ungenauen Zug, Fehler oder gezeigten Zug), s = Dauer der Runde geteilt durch die Abschnitte, e = erste Begegnung der Variante. kp steht immer dabei, kompetenzKarte wird nicht gefragt; wer will, ergänzt in kompetenz.js KARTE_KOMPETENZ coach:'eroeffnung' (1 Eintrag, optional). Verfehlte Züge laufen zusätzlich als y 'zug' (Zugkarte) bzw. Fehlerkarte durch die vorhandenen Karten. Zu entscheiden: ein verfehlter Zug zählt damit zweimal (co|… und z|…, beide eroeffnung), und die Behaltensquote sieht aus Coach-Runden nur Fehler; lernen.js kennt kein Fälligmachen ohne Protokoll."
-  ],
-  "questions": [
-    {
-      "id": "co-q4",
-      "text": "Klicklast der CO.5-Zeile: in Coach-Partie und Fallen-Runde braucht jeder eigene Zug genau ein „Weiter“ (12–15 je Runde, Englund 8 je Variante; gemessen in CO.7). CO.2 sagt „bei bester und gleich kurz weiter“. Vorschlag: bei bester/gleich ohne Klick weiter (Gegnerzug nach kurzer Pause), die Zeile „Warum? / Andere Variante / …“ bleibt bis zum nächsten eigenen Zug für den letzten Zug erreichbar; bei spielbar/ungenau/fehler wie jetzt. Soll ich das so bauen?",
-      "since": "2026-12-29T07:00"
-    }
-  ],
-  "next": "CO.8 docs/coachpartie.md vervollständigen: Ablauf (Runde, Fallen-Runde, Vertiefen), Schwellen mit Begründung (K in coachpartie.js inkl. VERLOCKEND_RECHNE 1 = unter drei Sekunden bei 1 s je Rechnung, SICHER 2), Quellen der Gegnerzüge (Baum nach Häufigkeit, Vorrat, human.json, book.json, Stockfish), was der Coach sagen darf und was nicht (kein Zug vor dem eigenen Zug, keine Person, ehrlicher Abstand ohne einfachen Grund), Liste der festen Sätze (FEST ohne Platzhalter = mit Stimme). Dabei prüfen: FEST.treu („im Repertoire geblieben“) steht auch, wenn der Gegner den Baum verlassen hat. CO.7 erst abhaken, wenn zg geliefert hat: Skripte /tmp/co7/englund.mjs, londonh.mjs, ital.mjs (Server: python3 -m http.server 8981 --bind 127.0.0.1) neu laufen lassen; fehlt /tmp/co7, nach dem Muster in lanes/status/co.md neu bauen. Vor ready main hereinholen; bei tests/te.test.mjs Fassung von main.",
-  "round": {
-    "turns": 70,
-    "minutes": 95,
-    "account": "c3"
+ "lane": "co",
+ "ready": "74fb6ab",
+ "ready_base": "d8827e1",
+ "done": false,
+ "waits_on": [],
+ "wiring": [
+  "docs/kompetenz.md, Abschnitt „Antwort (Übungskanal …)“, 2–3 Zeilen: neue Antwortart der Coach-Partie (CO.6) `{t, k:'a', id:'co|<epd>|<SAN des Gegners>', y:'coach', o, s, kp:'eroeffnung', e?}` – je Variante eines Systems mit Ergebnis (o 1 = Abschnitt bis zur nächsten Variante ohne ungenauen Zug, Fehler oder gezeigten Zug), s = Dauer der Runde geteilt durch die Abschnitte, e = erste Begegnung der Variante. kp steht immer dabei, kompetenzKarte wird nicht gefragt; wer will, ergänzt in kompetenz.js KARTE_KOMPETENZ coach:'eroeffnung' (1 Eintrag, optional). Verfehlte Züge laufen zusätzlich als y 'zug' (Zugkarte) bzw. Fehlerkarte durch die vorhandenen Karten. Zu entscheiden: ein verfehlter Zug zählt damit zweimal (co|… und z|…, beide eroeffnung), und die Behaltensquote sieht aus Coach-Runden nur Fehler; lernen.js kennt kein Fälligmachen ohne Protokoll."
+ ],
+ "questions": [
+  {
+   "id": "co-q4",
+   "text": "Klicklast der CO.5-Zeile: in Coach-Partie und Fallen-Runde braucht jeder eigene Zug genau ein „Weiter“ (12–15 je Runde, Englund 8 je Variante; gemessen in CO.7). CO.2 sagt „bei bester und gleich kurz weiter“. Vorschlag: bei bester/gleich ohne Klick weiter (Gegnerzug nach kurzer Pause), die Zeile „Warum? / Andere Variante / …“ bleibt bis zum nächsten eigenen Zug für den letzten Zug erreichbar; bei spielbar/ungenau/fehler wie jetzt. Soll ich das so bauen?",
+   "since": "2026-12-29T07:00"
   }
+ ],
+ "next": "Antwort co-q4 lesen und bauen. CO.8 docs/coachpartie.md vervollständigen: Ablauf (Runde, Fallen-Runde, Vertiefen), Schwellen mit Begründung (K in coachpartie.js inkl. VERLOCKEND_RECHNE 1 = unter drei Sekunden bei 1 s je Rechnung, SICHER 2), Quellen der Gegnerzüge (Baum nach Häufigkeit, Vorrat, human.json, book.json, Stockfish), was der Coach sagen darf und was nicht (kein Zug vor dem eigenen Zug, keine Person, ehrlicher Abstand ohne einfachen Grund), Liste der festen Sätze (FEST ohne Platzhalter = mit Stimme). Dabei prüfen: FEST.treu („im Repertoire geblieben“) steht auch, wenn der Gegner den Baum verlassen hat. CO.7 erst abhaken, wenn zg geliefert hat: Skripte /tmp/co7/englund.mjs, londonh.mjs, ital.mjs (Server: python3 -m http.server 8981 --bind 127.0.0.1) neu laufen lassen; fehlt /tmp/co7, nach dem Muster in lanes/status/co.md neu bauen. Vor ready main hereinholen; bei tests/te.test.mjs Fassung von main.",
+ "round": {
+  "turns": 70,
+  "minutes": 95,
+  "account": "c3"
+ }
 }
