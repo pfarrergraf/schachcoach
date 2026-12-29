@@ -1022,7 +1022,7 @@ function kofferBericht(){if(!LZ||!IDX)return'';const sy=IDX.daten.systeme.filter
  return`<h3 class="sec">Eröffnungslinien (Kofferpacken)</h3><div class="card kt">${sy.map(x=>{const st=Kt.systemStand(LZ,IDX,x.id),h=st.linien[0];return`<div style="margin:0 0 14px"><b>${esc(x.name)}</b>${Kt.balkenHTML(h.laenge,{gelernt:h.gelernt,tiefe:h.rekord})}<span class="soft" style="font-size:14px">${st.gesichert} von ${st.linien.length} Linien gesichert · Rekord Hauptlinie ${h.rekord} von ${h.laenge}${st.faellig?` · ${st.faellig} fällig`:''}</span></div>`}).join('')}</div>`}
 // ---------- Mein Repertoire (baum.js): Entscheidungsbaum je Farbe – Baum ansehen, Sparring, Muster-Karten
 const BM={},FB={w:'weiss',b:'schwarz'},repDaten=()=>need('repertoire','repertoire.json',null);
-// Lücken (London gegen frühes …Db6) sind standardmäßig im Sparring: genau diese Linien will Benjamin lernen; der Schalter bleibt
+// Lücken (London gegen frühes …Db6) sind standardmäßig im Sparring: genau diese Linien sollen gelernt werden; der Schalter bleibt
 const bOpt=()=>({mehr:false,zweig:'haupt',luecken:true,...(S.baum||{})});
 async function baumHol(farbe){await lernen();const d=await repDaten();await lwert();if(!d)return null;if(!BM[farbe]){BM[farbe]=Bm.baum(d,farbe);Bm.registriere(K,BM[farbe])}if(farbe=='weiss')await begl();await need('absicht','absicht.json',null);return BM[farbe]}   // CO.12: absicht.json für Sparring (ctxB)
 // RU.4: unterschied.js (erst bei Bedarf; lädt es nicht, etwa offline ohne warum.js, bleibt alles wie bisher), unterschied.json und die Bäume beider Farben für Tipp in Stufen, Verwechslung und kurzen Unterschied (Sparring, Kofferpacken,
