@@ -45,10 +45,8 @@ rechenQuelle und mu-londonAbgleich gleich bleiben. Keine Lehrtexte.
 
 ## Nächster Schritt
 
-Je Seite eine Falle mit belegter Häufigkeit im 16-Halbzug-Fenster suchen.
-Regel: Knoten mit n ≥ 100 auf Kernfolge, Hauptfolge und den drei
-Abweichungslinien; ein Zug mit echtem Anteil, der in Tiefe 22 mindestens
-10 Punkte verliert. Dann Strafe, Verteidigung und gesund in Tiefe 26 wie
-bisher, als zusätzliche fallen-Einträge. Ohne Kandidaten: Regel und Befund
-melden. Erst danach die übrigen 19 Eröffnungen in einem fortsetzbaren
-Sammelskript unter ~/.local/share/schachcoach/kurse/. Höchstens 8 Fäden, nice 15.
+Angehalten gemäß ke-pause1 (Integrator 30.12. 00:28): KE.4 London ist gemergt
+(2c5f887), waits_on „Integrator: Pilot“. Nichts rechnen, bis in
+handoff/answers/ke.md „Pilot steht“ steht. Danach zuerst die Fallen mit belegter
+Häufigkeit für London (Regel im Beiblatt unter next), dann die übrigen
+19 Eröffnungen in einem fortsetzbaren Sammelskript.

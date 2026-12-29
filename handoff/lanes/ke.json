@@ -2,7 +2,9 @@
   "lane": "ke",
   "ready": "2c5f887150f7c1a0b4f6f68c535817249a8ac0e0",
   "done": false,
-  "waits_on": [],
+  "waits_on": [
+    "Integrator: Pilot"
+  ],
   "questions": [],
   "wiring": [
     "Keine Shared Files geändert. TASKS.md KE.2–KE.5 bleiben offen (übrige 19 Eröffnungen).",
@@ -12,10 +14,10 @@
     "mu: kurse[0].muster trägt id m-griechisches-geschenk; muStelle markiert die mit mu identische FEN (geht). Das mu-Gegenstück gehtNicht (h3 statt h4) ist als dritte Stelle gerechnet (Lxh7+ -511 cp, Tiefe 26). Der KE-Test hält die beiden e-london-FEN aus muster.json fest; bei Neuerzeugung von muster.json bitte beibehalten oder KE Bescheid geben.",
     "sf: stat hat zusätzlich art=abweichung mit k.kern (1.d4 d5 2.Lf4, 51.717 Besuche); stat[0] art=kern bleibt die Filmstellung nach 1.d4 Sf6 2.Lf4."
   ],
-  "next": "London noch nicht ganz fertig: je Seite eine Falle mit belegter Häufigkeit im 16-Halbzug-Fenster von human.json suchen. Regel: Knoten mit n ≥ 100 auf Kernfolge, Hauptfolge und den drei Abweichungslinien; ein Zug mit echtem Anteil, der in Tiefe 22 mindestens 10 Punkte verliert. Fallen, die Weiß stellt: ein schwarzer Fehlzug; Fallen, in die Weiß tappt: ein weißer Fehlzug. Dann Strafe und Verteidigung in Tiefe 26 und gesund wie bei den vorhandenen Fallen, als zusätzliche Einträge in fallen (fortsetzbarer externer Cache). Gibt es keinen Kandidaten: Suchregel und Ergebnis melden. Erst danach die übrigen 19 Eröffnungen in einem fortsetzbaren Sammelskript (ein Lauf für alle Hauptfolgen, KE.2/3/4 mit den London-Regeln). Native Engine höchstens 8 Fäden, nice 15. Eigene Tests tests/kurs-plan-e*.mjs und node tools/check.mjs; kein Gesamttest in der Spur.",
+  "next": "ANGEHALTEN gemäß ke-pause1 (Integrator 30.12. 00:28): nichts rechnen, bis in handoff/answers/ke.md 'Pilot steht' steht. Danach zuerst London abschließen: je Seite eine Falle mit belegter Häufigkeit im 16-Halbzug-Fenster von human.json suchen. Regel: Knoten mit n ≥ 100 auf Kernfolge, Hauptfolge und den drei Abweichungslinien; ein Zug mit echtem Anteil, der in Tiefe 22 mindestens 10 Punkte verliert. Fallen, die Weiß stellt: ein schwarzer Fehlzug; Fallen, in die Weiß tappt: ein weißer Fehlzug. Dann Strafe und Verteidigung in Tiefe 26 und gesund wie bei den vorhandenen Fallen, als zusätzliche Einträge in fallen (fortsetzbarer externer Cache). Gibt es keinen Kandidaten: Suchregel und Ergebnis melden. Erst danach die übrigen 19 Eröffnungen in einem fortsetzbaren Sammelskript (ein Lauf für alle Hauptfolgen, KE.2/3/4 mit den London-Regeln, Zwischenstand unter ~/.local/share/schachcoach/kurse/). Native Engine höchstens 8 Fäden, nice 15. Eigene Tests tests/kurs-plan-e*.mjs und node tools/check.mjs; kein Gesamttest in der Spur.",
   "round": {
-    "turns": 40,
-    "minutes": 45,
+    "turns": 6,
+    "minutes": 3,
     "account": "c3"
   }
 }
