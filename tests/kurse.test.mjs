@@ -81,14 +81,15 @@ test('Bilder: Fragen ohne Verrat, Antwort mit Zug, laufende Nummer',()=>{const P
 
 test('Schritte, Kapitel, Link, Kurzfassung',()=>{const S=Ku.schritte(E);assert.equal(S.length,Ku.anzahl(E));assert.deepEqual(S.map(s=>s.nr),S.map((_,i)=>i+1));
  assert.equal(S[8].x,E.teile[1].z[3]);assert.equal(S[9].x.m,'Bxh7+!!');
- assert.deepEqual(Ku.kapitel(E),[{k:'Der Aufbau',nr:1},{k:'Der Fehler des Gegners',nr:6},{k:'Der Überraschungszug',nr:10},{k:'Hier darfst du nicht hineintappen',nr:13}]);
+ assert.deepEqual(Ku.kapitel(E),[{k:'Der Aufbau',nr:1},{k:'Der Fehler des Gegners',nr:6},{k:'Der Überraschungszug',nr:10},{k:'Hier darfst du nicht hineintappen',nr:13},{k:'Die Falle mit b6',nr:16,falle:true},{k:'Was ein Meister hier sieht',nr:19,tiefer:true}]);
  assert.equal(Ku.link(E,10),'#kurs=probe-e&zug=10');assert.equal(Ku.link(E,1),'#kurs=probe-e&zug=1');assert.equal(Ku.link(E),'#kurs=probe-e&zug=1');assert.deepEqual(Ku.ausLink('#kurs=probe-e'),{id:'probe-e',nr:1});assert.deepEqual(Ku.ausLink('#kurs=probe-e&zug=10'),{id:'probe-e',nr:10});
  assert.deepEqual(Ku.ausLink(Ku.link(N)),{id:'probe-n',nr:1});assert.equal(Ku.ausLink('#lektion=x'),null);assert.equal(Ku.ausLink('#kurs=../x'),null);assert.deepEqual(Ku.ausLink('kurs=e-x&zug=-3'),{id:'e-x',nr:1});
  const k=Ku.kurz(E);assert.equal(k.teile.length,1);assert.equal(k.kurzfassung,undefined);assert.equal(k.teile[0].fen,Ku.bilder(E).find(b=>b.nr==10).fen);
  assert.deepEqual(pe(k),[]);assert.equal(Ku.kurz(N),N)});
 
-test('Sätze für die Stimme und Wiederholungskarten',()=>{const T=Ku.texte(E);assert.equal(new Set(T).size,T.length);
- for(const t of['Was spielst du jetzt?',E.teile[1].z[2].t,E.teile[1].z[2].h,E.teile[1].z[2].sonst,E.teile[1].z[2].w['Bxh7+'][0],E.merksatz,E.ueben[0].text])assert.ok(T.includes(t),t);
+test('Sätze für die Stimme und Wiederholungskarten',()=>{const sprueche=lies('kurse/probe-merksprueche.json'),T=Ku.texte(E,{sprueche});assert.equal(new Set(T).size,T.length);
+ for(const t of['Was spielst du jetzt?',E.teile[1].z[2].t,E.teile[1].z[2].h,E.teile[1].z[2].sonst,E.teile[1].z[2].w['Bxh7+'][0],sprueche['probe-e'].text,E.ueben[0].text])assert.ok(T.includes(t),t);
+ assert.ok(!Ku.texte(E).includes('probe-e'),'eine Kennung ist kein Satz');
  assert.ok(Ku.texte(N).includes(N.teile[0].z[1].ok.Rh7));
  const C=Ku.karten(E);assert.equal(C.length,1);assert.equal(C[0].san,'Bxh7+');assert.equal(C[0].id,'kurs|probe-e|'+Ku.epd(C[0].fen)+'|Bxh7+');assert.equal(C[0].nr,10);assert.equal(Ku.karten(N)[0].san,'Rh8#')});
 
@@ -100,4 +101,7 @@ test('Werte: Schlüssel als EPD, Matt aus Sicht von Weiß, Stellungen vollständ
 
 test('Index: jeder Eintrag hat eine gültige Datei',()=>{const p=new URL('../kurse/index.json',import.meta.url);if(!fs.existsSync(p))return;const I=JSON.parse(fs.readFileSync(p,'utf8'));
  for(const e of I){const K=lies(`kurse/${e.id}.json`),wp=new URL(`../kurse/${e.id}.wert.json`,import.meta.url);assert.equal(K.id,e.id);assert.ok(['plan','entwurf','geprueft'].includes(e.stand));
-  if(e.stand=='geprueft')assert.deepEqual(Ku.pruefe(K,{wert:JSON.parse(fs.readFileSync(wp,'utf8')),buch}),[],e.id)}});
+  if(e.stand=='geprueft'){assert.deepEqual(Ku.pruefe(K,{wert:JSON.parse(fs.readFileSync(wp,'utf8')),buch}),[],e.id);
+   // geprüft heißt auch: keine Hinweise des Nachtrags (Merkspruch, Fallen, Muster, Statistik, Partie)
+   const kann=f=>fs.existsSync(new URL('../kurse/'+f,import.meta.url))?lies('kurse/'+f):undefined,kurse=Object.fromEntries(I.map(x=>[x.id,lies(`kurse/${x.id}.json`)]));
+   assert.deepEqual(Ku.hinweise(K,{sprueche:kann('merksprueche.json'),stufen:kann('stufen.json'),kurse}),[],e.id)}}});

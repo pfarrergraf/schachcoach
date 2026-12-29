@@ -4,11 +4,13 @@
  "probe": true,
  "art": "eroeffnung",
  "rang": 1,
+ "stufe": 1400,
  "titel": "Probe: London und das Opfer auf h7",
  "kurz": "Probekurs für Prüfung und Abspieler, kein Lehrinhalt",
  "seite": "w",
  "gruppe": "Londoner System (Weiß)",
- "merksatz": "Läufer auf d3, Springer auf e5, Turm auf der h-Linie: Erst wenn alle drei da sind, schlägt es auf h7 ein.",
+ "merksatz": "probe-e",
+ "muster": ["probe-m"],
  "quellen": [
   {"k": "buch", "art": "buch", "text": "Eröffnungsbuch der App (book.json)"},
   {"k": "sf", "art": "engine", "text": "Stockfish, Werte in probe-e.wert.json"}
@@ -31,7 +33,7 @@
   ]},
   {"k": "Der Überraschungszug", "z": [
    {"q": "Siehst du den Zug?", "m": "Bxh7+!!", "t": "Läufer schlägt h7! Du gibst eine Figur, damit der König keinen Schutz mehr hat.", "h": "Schau auf das Feld h7.",
-    "sonst": "Damit lässt du Schwarz Zeit zur Verteidigung. Jetzt passt alles für ein Opfer.", "hk": "E", "karte": true},
+    "sonst": "Damit lässt du Schwarz Zeit zur Verteidigung. Jetzt passt alles für ein Opfer.", "hk": "E", "karte": true, "muster": ["probe-m"]},
    ["Nxh7 Qh5", "Die Dame kommt dazu. Es droht sofort Matt auf h7.", {"a": "h5h7", "h": "EE"}],
    ["Re8 Qxf7+ Kh8 Ng6#", "Und Springer nach g6 ist matt. Der König hat kein Feld mehr.", {"m": "!", "a": "g6h8 f7g8", "h": "EEEE"}]
   ]},
@@ -39,6 +41,17 @@
    "Zurück zum Moment nach dem Tausch. Die Versuchung ist groß, sofort zu opfern.",
    ["Bxh7+", "Zu früh! Dein Springer steht noch nicht auf e5, und die Dame kommt nicht nach h5.", {"m": "??", "h": "E"}],
    ["Nxh7", "Du hast einfach eine Figur weniger. Erst alle Angreifer sammeln, dann opfern.", {"h": "E"}]
+  ]},
+  {"k": "Die Falle mit b6", "art": "falle", "fuer": "w", "gesund": true, "haeufig": {"n": 240, "anteil": 0.12, "stufe": 1400}, "s": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 O-O Bd3 Bxg3 hxg3 c5 c3 Nc6 Nbd2",
+   "verteidigung": {"s": "h6", "t": "Richtig ist h6. Dann steht auf h7 nichts mehr, das du opfern kannst, und g5 ist für deinen Springer gesperrt."}, "z": [
+   {"stat": true, "text": "So spielen die Stufen in dieser Stellung. Die Zahlen sind hier nur Probedaten."},
+   ["b6", "Schwarz will seinen Läufer nach b7 stellen. Genau darauf wartet die Falle.", {"m": "??", "h": "S"}],
+   ["Ne5 Bb7 Bxh7+", "Jetzt schnappt die Falle zu: Springer, Läufer und Turm stehen bereit.", {"m": "!", "h": "EEE"}]
+  ]},
+  {"k": "Was ein Meister hier sieht", "art": "abweichung", "tiefer": true, "stufe": 2000, "s": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 O-O Bd3 Bxg3 hxg3 c5 c3 Nc6 Nbd2 b6 Ne5 Bb7 Bxh7+", "z": [
+   "Schwarz muss den Läufer gar nicht nehmen. Die zäheste Verteidigung ist Kh8.",
+   ["Kh8", "Der König geht in die Ecke und lässt den Läufer stehen.", {"h": "E"}],
+   ["Bg6+ Kg8 Bxf7+ Rxf7 Rh8+ Kxh8 Nxf7+", "Der Turm opfert sich auf h8, und der Springer gabelt König und Dame. Du gewinnst die Dame.", {"a": "f7h8 f7d8", "f": "h8 d8", "h": "EEEEEEE"}]
   ]}
  ],
  "ueben": [

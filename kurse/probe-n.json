@@ -4,13 +4,14 @@
  "probe": true,
  "art": "endspiel",
  "rang": 1,
+ "stufe": 1400,
  "titel": "Probe: Zwei Türme setzen matt",
  "kurz": "Probekurs für Prüfung und Abspieler, kein Lehrinhalt",
  "seite": "w",
  "gruppe": "Mattbilder",
  "fen": "4k3/8/8/8/8/8/8/R3K2R w - - 0 1",
  "ziel": "gewinn",
- "merksatz": "Ein Turm sperrt eine Reihe, der andere setzt auf der nächsten matt.",
+ "merksatz": "probe-n",
  "quellen": [
   {"k": "sf", "art": "engine", "text": "Stockfish, Werte in probe-n.wert.json"}
  ],
