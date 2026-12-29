@@ -17,7 +17,7 @@ export const V=1;
 
 // Schwellen an einer Stelle (docs/vorrat.md)
 export const K={
- GLEICH_CP:15,    // Abstand darunter: gleich gut; an solchen Stellen rechnet das Werkzeug tiefer (TASKS.md, VR.2)
+ GLEICH_CP:15,    // Abstand darunter: gleich gut (kein Grund für mehr Tiefe, TASKS.md VR.2)
  SPIELBAR_CP:50,  // wie warum.js
  FEHLER_CP:150,   // wie repertoire.json (sf.fehler)
  ANTEIL_MIN:.02,  // Gegnerzüge ab diesem Anteil (human.json)

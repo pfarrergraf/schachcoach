@@ -8,7 +8,7 @@ nur noch Züge, die nicht im Vorrat stehen. Die Daten erzeugt `tools/vorrat.mjs`
 
 ```js
 {v:1, id:'london', name:'Londoner System', seite:'w', erzeugt:'2026-12-29',
- sf:{tiefe:24, schluessel:30, multi:3},
+ sf:{tiefe:20, schluessel:24, multi:3},   // kleinste und größte Tiefe im Paket (Stufe 1: 20 und 24)
  k:{'<epd>': {n?:'Englund-Gambit', e:[170,30], p?:33600, z:[Zug, …]}}}
 // Zug:
 {m:'dxe5', k:'b', d:0, t:30, a?:.084, n?:33600, f?:'Nc6 Nf3 Qe7', r?:'Ein Satz.', fa?:'Name der Falle', rep?:1}
@@ -81,27 +81,53 @@ Linien ohne Statistik angesetzt), und an Fallen.
 | Italienisch | 30 s | 96 s | 37 % | ≈ 1 300 | 20,5 |
 
 Zusammen etwa 85 Stunden bei 16 Fäden. Die Stichprobe ist klein (je System etwa 13 bis 19 eigene Stellungen, 6 mit
-Tiefe 30), die Zahlen sind also grob. Linien ab ±300 enden früher, das senkt die Zeit.
+Tiefe 30), die Zahlen sind also grob. Linien ab ±300 enden früher, das senkt die Zeit. Das war zu lang; seit 29.12.
+rechnet das Werkzeug in zwei Stufen (nächster Abschnitt).
+
+### Zwei Stufen (seit 29.12.2026)
+
+Messung 29.12. (32 Stellungen aus dem London-Zwischenstand, Tiefe 20, drei Varianten, `nice -n 15`, Last um 40 durch
+andere Spuren): 16 Prozesse zu je 1 Faden 0,2 s je Stellung (Durchsatz), 4 Prozesse zu 4 Fäden 0,53 s. Tiefe 24 mit 16
+Prozessen etwa 0,7 s. Deshalb 16 Prozesse zu je 1 Faden.
+
+Stellungen nach Erreichenswahrscheinlichkeit `p` (Anteil der Partien aus `human.json`, gezählt ohne Engine):
+
+| System | p ≥ 1 % | ≥ 10⁻³ | ≥ 10⁻⁴ | ≥ 10⁻⁵ | alle |
+|---|---|---|---|---|---|
+| Londoner System | 438 | 3 554 | 11 562 | 14 672 | 14 892 |
+| Caro-Kann | 178 | 2 993 | 7 610 | 8 661 | 8 675 |
+| Slawisch | 673 | 2 180 | 2 676 | 2 676 | 2 676 |
+| Italienisch | 1 305 | 5 780 | 7 883 | 8 105 | 8 105 |
+
+Fallenlinien zählen immer mit. Stufe 1 rechnet mit `--min 0.00001` und einer harten Zeitgrenze je System
+(London 3 h, Caro-Kann 2 h, Slawisch 1 h, Italienisch 2 h); erwartet etwa 1 bis 2 Stunden für London.
 
 ## Rechnen und Packen (`tools/vorrat.mjs`)
 
 ```bash
-# Hintergrund, überlebt die Sitzung; Zwischenstand und Log unter $HOME/.cache/schachcoach-vorrat
+# Stufe 1, Hintergrund, überlebt die Sitzung; Zwischenstand und Log unter $HOME/.cache/schachcoach-vorrat
 setsid nohup nice -n 15 env STOCKFISH=$HOME/.local/bin/stockfish node tools/vorrat.mjs rechnen london \
-  >> $HOME/.cache/schachcoach-vorrat/london.log 2>&1 < /dev/null &
+  --stufe 1 --min 0.00001 --stunden 3 >> $HOME/.cache/schachcoach-vorrat/london.log 2>&1 < /dev/null &
+# Stufe 2 (unterbrechbar, nimmt alles aus Stufe 1 mit): --stufe 2; mehr Fäden: --prozesse 32
 node tools/vorrat.mjs packen london   # schreibt vorrat/london.json, misst gzip und Abdeckung
 ```
 
-- **Rechnen:** Breitensuche Halbzug für Halbzug, je EPD einmal. Eigene Stellung: Repertoirezug, sonst bester Zug.
-  Gegner: alle Züge ab 2 % und die beste Verteidigung. Tiefe 24 mit drei Varianten; Tiefe 30 an eigenen Stellungen,
-  deren zwei beste Züge weniger als 15 auseinanderliegen, und an jeder Stellung einer Fallenlinie. Häufige eigene Züge
-  außerhalb der drei Varianten rechnet das Werkzeug in der Stellung nach dem Zug (Tiefe 23). Eine Linie endet ab ±300
-  (eigene Sicht) und bei Halbzug 28; Fallen- und Lektionslinien laufen bis zu ihrem Ende.
+- **Rechnen:** wahrscheinlichste Stellung zuerst (Max-Heap über `p`, je EPD einmal; Zugumstellungen addieren ihr `p`).
+  `p` ist das Produkt der Anteile: eigener Zug 1, Gegnerzug sein Anteil, die beste Verteidigung mindestens 2 %; ohne
+  Statistik (ab Halbzug 16) trägt der Zug des Baums alles weiter. Stellungen unter `--min` entfallen, Fallenlinien nie
+  (sie kommen zuerst). Eigene Stellung: Repertoirezug, sonst bester Zug. Gegner: alle Züge ab 2 % und die beste
+  Verteidigung. Drei Varianten. **Stufe 1:** Tiefe 20, an Schlüsselstellen 24; **Stufe 2:** 24 und 30. Schlüsselstellen:
+  Fallenlinien, die Hauptlinie (Repertoirezug und häufigster Gegnerzug) und Stellungen mit `p` ab 1 %. Ein knapper
+  Abstand ist kein Grund für mehr Tiefe: dann heißt der Zug „gleich gut“. Häufige eigene Züge außerhalb der drei
+  Varianten rechnet das Werkzeug in der Stellung nach dem Zug (Tiefe − 1). Eine Linie endet ab ±300 (eigene Sicht) und
+  bei Halbzug 28; Fallen- und Lektionslinien laufen bis zu ihrem Ende. `--stunden H`: danach keine neue Stellung mehr
+  (Log `abgebrochen (Zeit)`), fortsetzbar.
 - **Fallen:** `traps.json` und alle Lektionen außer `main`, deren Hauptlinie mit `vor` beginnt und deren erste eigene
   Züge dem Repertoire folgen (London: `englund`, `englund-nebenwege`; Caro-Kann 1, Slawisch 1, Italienisch 8 Lektionen). Aus einer Lektion zählen Hauptlinie, Nebenlinien (`alt`) und jeder falsche
   Zug (`w`) samt Strafe. `fa` steht nur am Fallenzug und den Zügen danach.
-- **Zwischenstand:** `<id>.jsonl`, je fertige Stellung eine Zeile mit den rohen Engine-Werten. Beim Fortsetzen werden
-  fertige Stellungen übersprungen, eine abgebrochene letzte Zeile wird ignoriert. `<id>.lock` enthält die PID; ein
+- **Zwischenstand:** `<id>.jsonl`, je fertige Stellung eine Zeile mit den rohen Engine-Werten; je EPD gilt die tiefste
+  Zeile. Beim Fortsetzen werden Stellungen mit gespeicherter Zeile ab der nötigen Tiefe übersprungen (auch tiefere aus
+  früheren Läufen), eine abgebrochene letzte Zeile wird ignoriert. `<id>.lock` enthält die PID; ein
   zweiter Start bricht ab, solange der Prozess lebt.
 - **Packen:** liest nur den Zwischenstand, rechnet nichts. Ein Paket aus einem laufenden Lauf ist ein Teilbaum.
 - **Abdeckung:** Anteil der Partien aus `human.json`, die bis Zug N im Baum bleiben. Eigene Züge tragen alles weiter

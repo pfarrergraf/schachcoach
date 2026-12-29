@@ -1,12 +1,13 @@
 // VR.2: Rechnen des Baums ohne echte Engine (Ersatz-Engine), Fortsetzen, Sperrdatei, Fallen aus den Lektionen.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 import {Chess} from '../chess.js';import * as Vr from '../vorrat.js';const {epd}=Vr;
-import {packe,abdeckung,daten,lektionsLinien,zwangslinien,kinder,stelle,rechne,lies,sperre,entsperre,repertoire,SYSTEME,TIEFE,TIEF,MULTI,ENTSCHIEDEN} from '../tools/vorrat.mjs';
+import {packe,abdeckung,daten,lektionsLinien,zwangslinien,kinder,gewichte,stelle,rechne,lies,sperre,entsperre,repertoire,SYSTEME,STUFEN,HOCH,TIEFE,MULTI,ENTSCHIEDEN} from '../tools/vorrat.mjs';
+const {basis:B1,schluessel:S1}=STUFEN[1];
 const D=await daten();
 const fenNach=s=>{const c=new Chess;for(const m of s.split(' ').filter(Boolean))c.move(m);return c.fen()};
 const tmp=()=>fs.mkdtempSync(path.join(os.tmpdir(),'vorrat-'));
 // Ersatz-Engine: die ersten `multi` legalen Züge mit festen Werten; zählt Aufrufe je Tiefe
-const ersatzEngine=(cp=[20,10,-5])=>{const n={};return{n,analyse:async(fen,{depth,multi=1})=>{n[depth]=(n[depth]||0)+1;
+const ersatzEngine=(cp=[20,10,-5],size)=>{const n={},folge=[];return{n,folge,size,analyse:async(fen,{depth,multi=1})=>{n[depth]=(n[depth]||0)+1;if(multi>1)folge.push(epd(fen));
  const L=new Chess(fen).moves({verbose:true}).slice(0,multi);return L.map((m,i)=>({cp:cp[i]??-50,pv:[m.lan],depth}))}}};
 
 test('Lektionslinien: Englund-Gambit mit Hauptlinie, falschem Zug samt Strafe und Nebenlinien, alle legal',()=>{
@@ -33,26 +34,48 @@ test('Kinder: Linie endet ab ±ENTSCHIEDEN und am Halbzug-Ende, Fallenlinien lau
  const geg=fenNach('d4');const k=kinder(geg,r(-20),{...ctx,ply:1});// Gegner: alle Züge ab 2 % und die beste Verteidigung
  for(const [m,a] of D.H[epd(geg)][1])if(a>=.02)assert.ok(k.includes(m),m);assert.ok(k.includes('Nf6'))});
 
-test('Rechnen mit Ersatz-Engine: Tiefe 30 an Fallen, Fortsetzen ohne neue Rechnung, abgebrochene Zeile wird übersprungen',async()=>{
+test('Rechnen mit Ersatz-Engine: Schlüsseltiefe an Fallen, Fortsetzen ohne neue Rechnung, abgebrochene Zeile wird übersprungen',async()=>{
  const dir=tmp(),datei=path.join(dir,'london.jsonl'),E=ersatzEngine();
- const a=await rechne('london',D,{E,datei,maxply:3});assert.ok(a.neu>10);assert.ok(E.n[TIEF]>0,'keine Tiefe 30 an Fallen');
+ const a=await rechne('london',D,{E,datei,maxply:4});assert.ok(a.neu>10);assert.ok(E.n[S1]>0,'Fallen nicht mit Schlüsseltiefe');assert.ok(E.n[B1]>0);
+ assert.ok(!E.n[30],'Tiefe 30 gehört zu Stufe 2');
  const M=lies(datei);assert.equal(M.size,a.neu);
- for(const r of M.values()){assert.ok(r.t==TIEFE||r.t==TIEF);assert.ok(r.l.length<=MULTI);assert.equal(typeof r.ply,'number')}
+ for(const r of M.values()){assert.ok(r.t==B1||r.t==S1);assert.ok(r.l.length<=MULTI);assert.equal(typeof r.ply,'number')}
  assert.ok(M.has(epd(fenNach('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2'))),'Fallenlinie nicht bis zum Ende gerechnet');
+ assert.equal(M.get(epd(fenNach('d4 e5 dxe5 Nc6'))).t,S1);
  fs.appendFileSync(datei,'{"v":1,"e":"rnbqkbnr/pp');// Abbruch mitten in der Zeile
- const E2=ersatzEngine(),b=await rechne('london',D,{E:E2,datei,maxply:3});assert.equal(b.neu,0);assert.equal(Object.keys(E2.n).length,0);
- // Stellung, die erst später auf eine Fallenlinie kommt: mit Tiefe 24 gespeichert -> neu mit Tiefe 30
- const fe=epd(fenNach('d4 e5 dxe5 Nc6')),alt={...lies(datei).get(fe),t:TIEFE};fs.appendFileSync(datei,'\n'+JSON.stringify(alt)+'\n');
- assert.equal(lies(datei).get(fe).t,TIEFE);const E3=ersatzEngine(),c=await rechne('london',D,{E:E3,datei,maxply:3});
- assert.equal(c.neu,1);assert.equal(E3.n[TIEF],1);assert.equal(lies(datei).get(fe).t,TIEF);
+ const E2=ersatzEngine(),b=await rechne('london',D,{E:E2,datei,maxply:4});assert.equal(b.neu,0);assert.equal(Object.keys(E2.n).length,0);
+ // Fallenstellung, nur mit Grundtiefe gespeichert -> neu mit Schlüsseltiefe; tiefere Zeile (Tiefe 30) bleibt
+ const fe=epd(fenNach('d4 e5 dxe5 Nc6'));fs.writeFileSync(datei,[...lies(datei).values()].map(r=>JSON.stringify(r.e==fe?{...r,t:B1}:r)).join('\n')+'\n');
+ const ru=epd(fenNach('d4 d5')),tief={...lies(datei).get(ru),t:30};fs.appendFileSync(datei,JSON.stringify(tief)+'\n'+JSON.stringify({...tief,t:B1})+'\n');
+ assert.equal(lies(datei).get(fe).t,B1);assert.equal(lies(datei).get(ru).t,30,'flachere spätere Zeile verdrängt die tiefere');
+ const E3=ersatzEngine(),c=await rechne('london',D,{E:E3,datei,maxply:4});
+ assert.equal(c.neu,1);assert.equal(E3.n[S1],1);assert.equal(lies(datei).get(fe).t,S1);assert.equal(lies(datei).get(ru).t,30);
  fs.rmSync(dir,{recursive:true})});
 
-test('Knappe eigene Stellung: Tiefe 30; klarer Abstand bleibt bei Tiefe 24; häufige Züge außerhalb der Varianten nachgerechnet',async()=>{
+test('Gewichte: eigener Zug trägt alles, Gegner seinen Anteil, beste Verteidigung mindestens 2 %, ohne Statistik der beste Zug',()=>{
+ const S=SYSTEME.london,rep=repertoire(D.R.weiss),ctx={S,rep,H:D.H},r=uci=>({l:[{cp:0,pv:[uci],depth:20}]});
+ const g=gewichte(fenNach('d4'),r('g8f6'),['d5','Nf6','a6'],ctx);
+ assert.deepEqual(g.map(x=>x.m),['d5','Nf6','a6']);assert.equal(g[0].w,D.H[epd(fenNach('d4'))][1][0][1]);assert.ok(g[0].haupt&&!g[1].haupt);
+ assert.equal(g[2].w,0);const h=gewichte(fenNach('d4'),r('a7a6'),['a6'],ctx);assert.equal(h[0].w,.02);
+ const own=gewichte(fenNach('d4 d5'),r('c2c4'),[rep.get(epd(fenNach('d4 d5')))],ctx);assert.equal(own[0].w,1);assert.ok(own[0].haupt);
+ const leer=fenNach('d4 Nf6 Bf4 g6 e3 Bg7 Nf3 O-O Be2 d6 h3 Nbd7 O-O');assert.ok(!D.H[epd(leer)]);
+ const o=gewichte(leer,r('c7c5'),['c5','e5'],ctx);assert.deepEqual(o.map(x=>x.w),[1,0]);assert.ok(o[0].haupt)});
+
+test('Reihenfolge nach Wahrscheinlichkeit, seltene Stellungen entfallen unter min, Fallenlinien nie, Zeitgrenze',async()=>{
+ const dir=tmp(),datei=path.join(dir,'london.jsonl'),E=ersatzEngine(undefined,1);
+ const a=await rechne('london',D,{E,datei,maxply:3,min:.05});const M=lies(datei),i=s=>E.folge.indexOf(epd(fenNach(s)));
+ assert.ok(a.ausgelassen>0);assert.ok(a.schwelle>=.05);
+ assert.ok(i('d4 Nf6')>=0&&i('d4 e6')>=0&&i('d4 Nf6')<i('d4 e6'),'häufigere Antwort nicht zuerst');assert.ok(!M.has(epd(fenNach('d4 c5'))),'2,7 % unter min trotzdem gerechnet');
+ assert.ok(i('d4 e5')>=0&&i('d4 e5')<i('d4 Nf6'),'Fallenlinie nicht zuerst');assert.ok(M.has(epd(fenNach('d4 e5 dxe5'))));
+ const E2=ersatzEngine(),b=await rechne('london',D,{E:E2,datei:path.join(dir,'b.jsonl'),maxply:3,bis:Date.now()});
+ assert.equal(b.neu,0);assert.ok(b.zeit);fs.rmSync(dir,{recursive:true})});
+
+test('Stellung rechnen: angegebene Tiefe, knapper Abstand rechnet nicht tiefer; häufige Züge außerhalb der Varianten mit Tiefe -1',async()=>{
  const S=SYSTEME.london,rep=repertoire(D.R.weiss),{zwang}=zwangslinien('london',D),ctx={S,rep,H:D.H,zwang},fen=fenNach('d4 Nf6');
- const E=ersatzEngine([20,15,0]),r=await stelle(E,fen,ctx);assert.equal(r.t,TIEF);assert.equal(E.n[TIEF],1);
- const F=ersatzEngine([60,10,0]),q=await stelle(F,fen,ctx);assert.equal(q.t,TIEFE);assert.equal(F.n[TIEF]||0,0);
+ const E=ersatzEngine([20,15,0]),r=await stelle(E,fen,ctx);assert.equal(r.t,B1);assert.deepEqual(Object.keys(E.n).map(Number).sort(),[B1-1,B1]);
+ const F=ersatzEngine([60,10,0]),q=await stelle(F,fen,ctx,S1);assert.equal(q.t,S1);
  const haeufig=D.H[epd(fen)][1].filter(([m,a])=>a>=.02&&m!=rep.get(epd(fen))).map(([m])=>m);assert.ok(haeufig.length);
- for(const m of haeufig)assert.ok(q.x?.[m]&&q.x[m].depth==TIEFE-1,m);
+ for(const m of haeufig)assert.ok(q.x?.[m]&&q.x[m].depth==S1-1,m);
  const g=ersatzEngine([20,15,0]),o=await stelle(g,fenNach('d4'),ctx);assert.equal(o.x,undefined)});
 
 test('Sperrdatei: lebender Prozess sperrt, toter wird übernommen',()=>{

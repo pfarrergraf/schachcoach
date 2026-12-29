@@ -91,18 +91,23 @@ export function ersatz(Z,D){let n=7;const rnd=()=>(n=(n*1103515245+12345)%214748
   const e=epd(c.fen());if(k[e]||i+1>=MAXPLY)continue;const nx=c.moves();if(!nx.length)break;knoten(e,c.turn()==SYSTEME[Z.id].seite,[pick(nx)],0,0,null)}}
  const s=JSON.stringify({v:1,id:Z.id,k});return{stellungen:Object.keys(k).length,roh:s.length,gzip:zlib.gzipSync(s,{level:9}).length}}
 
-// ---- Rechnen (VR.2, VR.3) ----
+// ---- Rechnen (VR.2, VR.3) in zwei Stufen ----
 // Zwischenstand: $CACHE/<id>.jsonl, je fertige Stellung eine Zeile, roh wie die Engine sie liefert (packen rechnet um):
 //   {v, e: EPD, ply, t: Tiefe, multi, l:[{cp, pv:[uci], depth}], x?:{SAN:{cp, pv, depth}}}
 //   cp in l aus Sicht der Seite am Zug; x = häufige eigene Züge außerhalb der drei Varianten, gerechnet in der Stellung
-//   nach dem Zug (Tiefe TIEFE-1), cp also aus Sicht des Gegners.
-// Baum Halbzug für Halbzug (Breitensuche, je EPD einmal): eigene Stellung folgt dem Repertoirezug, sonst dem besten Zug;
-// Gegner mit allen Zügen ab 2 % (human.json) und der besten Verteidigung. Fallen- und Lektionslinien laufen immer bis zu
-// ihrem Ende. Sonst endet eine Linie ab ±ENTSCHIEDEN (eigene Sicht) und bei Halbzug MAXPLY.
-export const RV=1;
+//   nach dem Zug (Tiefe t-1), cp also aus Sicht des Gegners.
+// Baum: eigene Stellung folgt dem Repertoirezug, sonst dem besten Zug; Gegner mit allen Zügen ab 2 % (human.json) und der
+// besten Verteidigung. Fallen- und Lektionslinien laufen immer bis zu ihrem Ende. Sonst endet eine Linie ab ±ENTSCHIEDEN
+// (eigene Sicht) und bei Halbzug MAXPLY.
+// Reihenfolge nach Erreichenswahrscheinlichkeit p (Produkt der Anteile; eigener Zug 1; beste Verteidigung mindestens 2 %;
+// ohne Statistik trägt der Zug des Baums alles weiter). Stellungen unter `min` entfallen, Fallenlinien nie.
+// Stufe 1: Tiefe 20, Schlüsselstellen 24; Stufe 2: 24 und 30. Schlüssel: Fallenlinien, Hauptlinie (Repertoirezug und
+// häufigster Gegnerzug), p ab HOCH. Ein knapper Abstand ist kein Grund für mehr Tiefe: dann heißt es „gleich gut“.
+export const RV=1,STUFEN={1:{basis:20,schluessel:24},2:{basis:24,schluessel:30}},HOCH=.01;
+// Je EPD die tiefste Zeile (bei gleicher Tiefe die letzte)
 export function lies(datei){const M=new Map;if(!fs.existsSync(datei))return M;
  for(const z of fs.readFileSync(datei,'utf8').split('\n')){if(!z.trim())continue;let r;try{r=JSON.parse(z)}catch{continue}// abgebrochene letzte Zeile
-  if(r?.v===RV&&r.multi===MULTI&&r.e&&Array.isArray(r.l))M.set(r.e,r)}return M}
+  if(r?.v===RV&&r.multi===MULTI&&r.e&&Array.isArray(r.l)&&!(M.get(r.e)?.t>r.t))M.set(r.e,r)}return M}
 
 // Sperrdatei mit PID: false, wenn ein anderer lebender Prozess sie hält; sonst übernehmen
 const lebt=pid=>{try{process.kill(pid,0);return true}catch(x){return x.code=='EPERM'}};
@@ -120,30 +125,56 @@ export function kinder(fen,r,{S,rep,H,zwang,ply,maxply=MAXPLY}){const e=epd(fen)
  const best=sanVon(fen,r.l[0].pv[0]),L=eigen?[rep.get(e)||best]:[...(H[e]?.[1]||[]).filter(([,a])=>a>=K.ANTEIL_MIN).map(([m])=>m),best];
  for(const m of L)if(m&&!z.includes(m))z.push(m);return z}
 
-// Eine Stellung rechnen: Tiefe TIEFE mit MULTI Varianten, Tiefe TIEF an knappen eigenen Stellungen und an Fallen,
-// dazu häufige eigene Züge außerhalb der Varianten, die nicht ohnehin als Kind gerechnet werden
-export async function stelle(E,fen,{S,rep,H,zwang}){const e=epd(fen),eigen=fen.split(' ')[1]==S.seite;
- let l=await E.analyse(fen,{depth:TIEFE,multi:MULTI}),t=TIEFE;
- if(zwang.has(e)||(eigen&&l[1]&&l[0].cp-l[1].cp<K.GLEICH_CP)){l=await E.analyse(fen,{depth:TIEF,multi:MULTI});t=TIEF}
- const r={v:RV,e,t,multi:MULTI,l:l.map(({cp,pv,depth})=>({cp,pv:pv.slice(0,16),depth}))};
+// Gewicht je Kind (Anteil der Partien, die von hier aus dorthin gehen) und ob es auf der Hauptlinie liegt (rein).
+// Eigener Zug 1. Gegner: Anteil aus human.json, die beste Verteidigung mindestens ANTEIL_MIN; ohne Statistik trägt der
+// beste Zug alles. Fallenzüge ihren Anteil, mindestens 0 (sie entfallen nie). Hauptlinie: eigener Zug des Baums,
+// beim Gegner der häufigste Zug, ohne Statistik der beste.
+export function gewichte(fen,r,L,{S,rep,H}){const e=epd(fen),eigen=fen.split(' ')[1]==S.seite,h=H[e]?.[1]||[],best=r.l[0]&&sanVon(fen,r.l[0].pv[0]);
+ const statistik=h.some(([,a])=>a>=K.ANTEIL_MIN),haupt=eigen?(rep.get(e)||best):statistik?h[0][0]:best;
+ return L.map(m=>{const a=h.find(y=>y[0]==m)?.[1]||0;
+  const w=eigen?(m==(rep.get(e)||best)?1:0):!statistik?(m==best?1:0):a>=K.ANTEIL_MIN?a:m==best?Math.max(a,K.ANTEIL_MIN):a;
+  return{m,w,haupt:m==haupt}})}
+
+// Eine Stellung rechnen: Tiefe `tiefe` mit MULTI Varianten, dazu häufige eigene Züge außerhalb der Varianten, die nicht
+// ohnehin als Kind gerechnet werden (Tiefe tiefe-1)
+export async function stelle(E,fen,{S,rep,H,zwang},tiefe=STUFEN[1].basis){const e=epd(fen),eigen=fen.split(' ')[1]==S.seite;
+ const l=await E.analyse(fen,{depth:tiefe,multi:MULTI});
+ const r={v:RV,e,t:tiefe,multi:MULTI,l:l.map(({cp,pv,depth})=>({cp,pv:pv.slice(0,16),depth}))};
  if(eigen){const pv=new Set(r.l.map(x=>sanVon(fen,x.pv[0]))),kind=new Set([rep.get(e),...(zwang.get(e)?.keys()||[])]),x={};
   for(const [m,a] of H[e]?.[1]||[])if(a>=K.ANTEIL_MIN&&!pv.has(m)&&!kind.has(m)){const f=nach(fen,m);if(!f)continue;
-   const y=(await E.analyse(f,{depth:TIEFE-1,multi:1}))[0];if(y)x[m]={cp:y.cp,pv:y.pv.slice(0,16),depth:y.depth}}
+   const y=(await E.analyse(f,{depth:tiefe-1,multi:1}))[0];if(y)x[m]={cp:y.cp,pv:y.pv.slice(0,16),depth:y.depth}}
   if(Object.keys(x).length)r.x=x}
  return r}
 
-// Ganzen Baum rechnen. E: Engine (analyse), datei: Zwischenstand. Fertige Stellungen werden übersprungen, außer eine
-// Stellung liegt inzwischen auf einer Fallenlinie und hat noch nicht Tiefe TIEF (die neue Zeile gilt, lies() nimmt die letzte).
-export async function rechne(id,D,{E,datei,maxply=MAXPLY,log=()=>{}}){const S=SYSTEME[id],rep=repertoire(D.R[S.rep]),{zwang}=zwangslinien(id,D,rep),ctx={S,rep,H:D.H,zwang};
- const fertig=lies(datei),seen=new Set,t0=Date.now();let ebene=[],neu=0;
- const c=new Chess;for(const m of S.vor?S.vor.split(' '):[])c.move(m);ebene.push(c.fen());seen.add(epd(c.fen()));let ply=c.history().length;
- fs.mkdirSync(path.dirname(datei),{recursive:true});
- while(ebene.length){const naechste=[];
-  await Promise.all(ebene.map(async fen=>{const e=epd(fen);let r=fertig.get(e);if(r&&zwang.has(e)&&r.t<TIEF)r=null;// erst später zur Falle geworden
-   if(!r){r={...await stelle(E,fen,ctx),ply};fs.appendFileSync(datei,JSON.stringify(r)+'\n');fertig.set(e,r);neu++}
-   for(const m of kinder(fen,r,{...ctx,ply,maxply})){const f=nach(fen,m);if(!f)continue;const k=epd(f);if(seen.has(k))continue;seen.add(k);naechste.push(f)}}));
-  log(`Halbzug ${ply}: ${ebene.length} Stellungen, neu gerechnet ${neu}, ${((Date.now()-t0)/6e4).toFixed(1)} min`);ebene=naechste;ply++}
- return{stellungen:seen.size,neu}}
+// Baum rechnen, wahrscheinlichste Stellungen zuerst. E: Engine (analyse, size), datei: Zwischenstand. Eine Stellung mit
+// gespeicherter Zeile ab der nötigen Tiefe wird nicht neu gerechnet (tiefere Werte aus früheren Läufen gelten weiter).
+// min: Stellungen mit kleinerem p entfallen (Fallenlinien nie); bis: Zeitpunkt (ms), danach keine neue Stellung mehr.
+// -> {stellungen (gerechnet oder übernommen), neu, ausgelassen (unter min), schwelle (kleinstes p im Baum), zeit (true: bis erreicht)}
+export async function rechne(id,D,{E,datei,maxply=MAXPLY,stufe=1,min=0,bis=Infinity,log=()=>{}}){const S=SYSTEME[id],rep=repertoire(D.R[S.rep]),{zwang}=zwangslinien(id,D,rep),ctx={S,rep,H:D.H,zwang};
+ const {basis,schluessel}=STUFEN[stufe],fertig=lies(datei),t0=Date.now(),offen=new Map,fertigJetzt=new Set,heap=[];
+ let neu=0,ausgelassen=0,schwelle=1,zeit=false,aktiv=0,warten=[],zuletzt=0;
+ // Max-Heap über [Rang, EPD]; Fallenlinien zuerst (Rang 2 + p), veraltete Einträge werden beim Ziehen übersprungen
+ const rang=x=>(x.falle?2:0)+x.p,hoch=(i,j)=>heap[i][0]>heap[j][0]||heap[i][0]==heap[j][0]&&heap[i][1]<heap[j][1];
+ const push=x=>{heap.push([rang(x),x.e]);let i=heap.length-1;while(i&&hoch(i,(i-1)>>1)){[heap[i],heap[(i-1)>>1]]=[heap[(i-1)>>1],heap[i]];i=(i-1)>>1}};
+ const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&hoch(l,m))m=l;if(r<heap.length&&hoch(r,m))m=r;if(m==i)break;[heap[i],heap[m]]=[heap[m],heap[i]];i=m}}return top};
+ const neuOffen=(fen,p,ply,falle,haupt)=>{const e=epd(fen);if(fertigJetzt.has(e))return;const x=offen.get(e);
+  if(x){x.p+=p;x.ply=Math.min(x.ply,ply);x.falle||=falle;x.haupt||=haupt;push(x);return}
+  if(!falle&&p<min){ausgelassen++;return}const y={e,fen,p,ply,falle,haupt};offen.set(e,y);push(y)};
+ const nimm=()=>{while(heap.length){const [rg,e]=pop(),x=offen.get(e);if(x&&rang(x)==rg){offen.delete(e);fertigJetzt.add(e);return x}}return null};
+ const c=new Chess;for(const m of S.vor?S.vor.split(' '):[])c.move(m);
+ fs.mkdirSync(path.dirname(datei),{recursive:true});neuOffen(c.fen(),1,c.history().length,zwang.has(epd(c.fen())),true);
+ const bearbeite=async x=>{const soll=x.falle||x.haupt||x.p>=HOCH?schluessel:basis;let r=fertig.get(x.e);
+  if(!r||r.t<soll){r={...await stelle(E,x.fen,ctx,soll),ply:x.ply};fs.appendFileSync(datei,JSON.stringify(r)+'\n');fertig.set(x.e,r);neu++}
+  if(!x.falle)schwelle=Math.min(schwelle,x.p);
+  const L=kinder(x.fen,r,{...ctx,ply:x.ply,maxply});
+  for(const {m,w,haupt} of gewichte(x.fen,r,L,ctx)){const f=nach(x.fen,m);if(!f)continue;const fa=zwang.get(x.e)?.has(m)||false;
+   if(w>0||fa)neuOffen(f,x.p*w,x.ply+1,fa,x.haupt&&haupt)}
+  if(Date.now()-zuletzt>6e4){zuletzt=Date.now();log(`${fertigJetzt.size} Stellungen, neu gerechnet ${neu}, offen ${offen.size}, p bis ${schwelle.toExponential(2)}, ${((Date.now()-t0)/6e4).toFixed(1)} min`)}};
+ const arbeiter=async()=>{for(;;){if(Date.now()>=bis){zeit=true;return}const x=nimm();
+  if(!x){if(!aktiv)return;await new Promise(ok=>warten.push(ok));continue}
+  aktiv++;try{await bearbeite(x)}finally{aktiv--;warten.splice(0).forEach(ok=>ok())}}};
+ await Promise.all(Array.from({length:E.size||4},arbeiter));
+ return{stellungen:fertigJetzt.size,neu,ausgelassen,offen:offen.size,schwelle,zeit}}
 
 // ---- Packen (VR.2, VR.3): Paket vorrat/<id>.json aus dem Zwischenstand (Format: Kopf von vorrat.js) ----
 // Baum wie beim Rechnen; Stellungen ohne Rechnung fehlen (ein Paket aus einem laufenden Lauf ist ein Teilbaum).
@@ -168,7 +199,8 @@ export function packe(id,D,M,{erzeugt=new Date().toISOString().slice(0,10)}={}){
   for(const [m,kk] of im){const y=M.get(kk);if(y?.l[0])add(m,-y.l[0].cp,y.t,null)}
   for(const [m,y] of Object.entries(r.x||{}))add(m,-y.cp,y.depth,y.pv);
   const v=eigen?best:-best,n=namen.get(e);k[e]={...(n?{n}:{}),e:[v,r.t],...(p?{p}:{}),z}}
- return{v:V,id,name:S.name,seite:S.seite,erzeugt,sf:{tiefe:TIEFE,schluessel:TIEF,multi:MULTI},k}}
+ const T=[...fens.keys()].map(e=>M.get(e)?.t).filter(Boolean);
+ return{v:V,id,name:S.name,seite:S.seite,erzeugt,sf:{tiefe:T.length?Math.min(...T):0,schluessel:T.length?Math.max(...T):0,multi:MULTI},k}}
 
 // Abdeckung (VR.2): Anteil der Partien aus human.json, die bis Zug N im Baum bleiben. Eigene Stellung: alles folgt dem
 // Zug des Baums (folgezug, die Annahme: der Schüler spielt sein Repertoire). Gegner: je Zug im Baum dessen Anteil `a`;
@@ -189,13 +221,14 @@ export function abdeckung(P,zuege=[6,8,10],start){const c=new Chess(start||undef
 export async function daten(){const L=[...(await import('../lessons/basis.js')).LESSONS,...(await import('../lessons/ergaenzung.js')).LESSONS];
  return{H:J('human.json'),E:J('elite.json'),B:J('book.json'),T:J('traps.json'),R:J('repertoire.json'),O:J('openings.json'),L}}
 
-async function rechnen(id,{grenze=MAXPLY}={}){const datei=path.join(CACHE,id+'.jsonl'),lock=path.join(CACHE,id+'.lock');
- if(!SYSTEME[id])throw Error('Unbekanntes System: '+id);
+async function rechnen(id,{grenze=MAXPLY,stufe=1,min=0,stunden=0,prozesse=16,faeden=1}={}){const datei=path.join(CACHE,id+'.jsonl'),lock=path.join(CACHE,id+'.lock');
+ if(!SYSTEME[id])throw Error('Unbekanntes System: '+id);if(!STUFEN[stufe])throw Error('Stufe 1 oder 2');
  if(!sperre(lock)){console.log('Läuft schon (PID '+fs.readFileSync(lock,'utf8').trim()+'), nicht neu gestartet.');return}
  const frei=()=>entsperre(lock);process.on('exit',frei);for(const s of['SIGTERM','SIGINT','SIGHUP'])process.on(s,()=>process.exit(1));
- const {pool}=await import('./engine.mjs');const E=await pool(PROZESSE,{threads:FADEN/PROZESSE,hash:256});
- console.log(new Date().toISOString(),'rechnen',id,'Engine',E.kind,E.path,'Prozesse',PROZESSE,'Fäden',FADEN,'bis Halbzug',grenze);
- try{const r=await rechne(id,await daten(),{E,datei,maxply:grenze,log:s=>console.log(new Date().toISOString(),s)});console.log('fertig',JSON.stringify(r))}
+ const {pool}=await import('./engine.mjs');const E=await pool(prozesse,{threads:faeden,hash:faeden>1?256:64});
+ console.log(new Date().toISOString(),'rechnen',id,'Stufe',stufe,JSON.stringify(STUFEN[stufe]),'Engine',E.kind,E.path,'Prozesse',prozesse,'Fäden je Prozess',faeden,'bis Halbzug',grenze,'min',min,'Stunden',stunden||'ohne Grenze');
+ try{const r=await rechne(id,await daten(),{E,datei,maxply:grenze,stufe,min,bis:stunden?Date.now()+stunden*36e5:Infinity,log:s=>console.log(new Date().toISOString(),s)});
+  console.log(new Date().toISOString(),r.zeit?'abgebrochen (Zeit)':'fertig',JSON.stringify(r))}
  finally{E.close()}}
 
 async function packen(id){const D=await daten(),M=lies(path.join(CACHE,id+'.jsonl')),P=packe(id,D,M),s=JSON.stringify(P);
@@ -226,7 +259,7 @@ async function schaetzen(ids,{zeit=0,tief=0}={}){const D=await daten();const aus
  fs.writeFileSync(f,JSON.stringify({aus:alt},null,1));return aus}
 
 if(process.argv[1]&&fileURLToPath(import.meta.url)==path.resolve(process.argv[1])){const [cmd,sys]=process.argv.slice(2),o=n=>{const i=process.argv.indexOf(n);return i>0?+process.argv[i+1]:0};
- if(cmd=='rechnen'&&sys)await rechnen(sys,{grenze:o('--grenze')||MAXPLY});
+ if(cmd=='rechnen'&&sys)await rechnen(sys,{grenze:o('--grenze')||MAXPLY,stufe:o('--stufe')||1,min:o('--min'),stunden:o('--stunden'),prozesse:o('--prozesse')||16,faeden:o('--faeden')||1});
  else if(cmd=='packen'&&sys)await packen(sys);
  else if(cmd=='schaetzen')await schaetzen(sys=='alle'||!sys?Object.keys(SYSTEME):[sys],{zeit:o('--zeit'),tief:o('--tief')});
- else{console.log('Aufruf: node tools/vorrat.mjs schaetzen <system|alle> [--zeit N] [--tief M] | rechnen <system> [--grenze PLY] | packen <system>');process.exit(1)}}
+ else{console.log('Aufruf: node tools/vorrat.mjs schaetzen <system|alle> [--zeit N] [--tief M] | rechnen <system> [--stufe 1|2] [--min P] [--stunden H] [--prozesse N] [--faeden T] [--grenze PLY] | packen <system>');process.exit(1)}}

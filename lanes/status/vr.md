@@ -14,12 +14,16 @@
   `abdeckung()`. Englund-Fallen aus den Lektionen `englund` und `englund-nebenwege` (Hauptlinie, Nebenlinien, falsche
   Züge samt Strafe) laufen als Zwangslinien mit Tiefe 30 und ignorieren die Grenze ±300 bis zu ihrem Ende.
   Tests: `tests/vorrat-rechnen.test.mjs` (Ersatz-Engine, kein Stockfish im Gate).
-- **Lauf London** gestartet 29.12. 01:15 (PID in `london.lock`, Log `london.log`). Danach rechnet `kette.sh` im selben
-  Ordner Caro-Kann, Slawisch und Italienisch nacheinander, aber nur, wenn `london.log` mit `fertig` endet.
-  Fallen-Lektionen findet das Werkzeug je System selbst (Caro-Kann 1, Slawisch 1, Italienisch 8); eine gespeicherte
-  Stellung, die erst später auf eine Fallenlinie fällt, rechnet es mit Tiefe 30 nach.
-  Gemessen nach 12 Minuten: etwa 480 Stellungen je Stunde, das spricht eher für 30 als für 37 Stunden.
-  Vor jedem Neustart prüfen: `pgrep -af "vorrat.mjs rechnen"`, damit nie zwei Läufe zu je 16 Fäden gleichzeitig rechnen.
+- **Erster Lauf London** (Tiefe 24/30, Breitensuche) am 29.12. um 01:29 MEZ vom Integrator beendet (zu lang, etwa 30 h);
+  seine 105 Stellungen gelten weiter (tiefere Werte werden übernommen).
+- **Stufe 1** (TASKS.md VR.2/VR.3 neu, 29.12.): `rechnen <id> --stufe 1 --min P --stunden H --prozesse N --faeden T`.
+  Wahrscheinlichste Stellung zuerst (Erreichenswahrscheinlichkeit p, Max-Heap), Fallenlinien zuerst und nie gekürzt,
+  Tiefe 20, an Schlüsselstellen 24 (Fallen, Hauptlinie, p ab 1 %), kein Tiefe 30 wegen knappen Abstands; je EPD gilt die
+  tiefste gespeicherte Zeile. Messung: 16 Prozesse zu 1 Faden 0,2 s je Stellung gegen 0,53 s bei 4 zu 4 → 16×1.
+- **Kette Stufe 1** gestartet 29.12. 01:45 MEZ (`$HOME/.cache/schachcoach-vorrat/stufe1.sh`, Log `stufe1.log`):
+  London (`--min 0.00001`, höchstens 3 h), dann Caro-Kann (2 h), Slawisch (1 h), Italienisch (2 h), je 16×1, `nice -n 15`.
+  Nach 5 Minuten 511 Stellungen, etwa 130 je Minute; London (≈ 14 700 Stellungen) also gegen 03:45 MEZ, spätestens 04:45.
+  Vor jedem Neustart prüfen: `pgrep -af "vorrat.mjs rechnen|stufe1.sh"`.
 
 ## Umfang vor dem Rechnen (gemessen 29.12.2026)
 
@@ -65,10 +69,9 @@
 
 ## Nächster Schritt
 
-Lauf London beobachten: `tail -3 $HOME/.cache/schachcoach-vorrat/london.log`, Fortschritt `wc -l london.jsonl`.
-Zwischendurch `node tools/vorrat.mjs packen london` (Teilbaum, gzip, Abdeckung). Ist der Lauf fertig (letzte Logzeile
-`fertig`): packen, Größe gegen 600 kB prüfen (sonst seltene Gegnerzüge kürzen), Abdeckung bis Zug 6, 8, 10 hier und in
-`docs/vorrat.md` eintragen, `vorrat/london.json` committen, VR.2 abhaken, `ready` setzen. Zeiten: Log in UTC, Statusbericht und
-Beiblatt in MEZ (Start 29.12. 01:15 MEZ = 00:15 UTC). Restzeit aus `wc -l london.jsonl` (Ziel etwa 14 600) und dem Takt.
-Ohne fertigen Baum möglich: Gründe `r` in `packe()` aus `warum.js` (`bausteine`, `satz`, am Brett geprüft) für eigene
-Züge ab „ungenau“ gegen ein Teilpaket; erst danach die Größe gegen 600 kB messen.
+Kette Stufe 1 beobachten: `tail -2 $HOME/.cache/schachcoach-vorrat/london.log`, `cat $HOME/.cache/schachcoach-vorrat/stufe1.log`
+(Zeiten dort in UTC, MEZ = UTC + 1). Endet `london.log` mit `fertig` oder `abgebrochen (Zeit)`: `node tools/vorrat.mjs packen london`,
+gzip gegen 600 kB (sonst seltene Gegnerzüge kürzen), Abdeckung bis Zug 6, 8, 10 hier und in `docs/vorrat.md`, Paket
+`vorrat/london.json` committen, `ready` setzen (VR.2 erst nach Stufe 2 abhaken). Dasselbe für caro, slaw, ital.
+Währenddessen VR.5 (Wächter-Test ohne Rechnung), dann VR.4 und `sw.js`. Ab etwa 03:45 MEZ (bt fertig) dürfen es bis 36
+Fäden sein: für Stufe 2 `--prozesse 32`.
