@@ -9,6 +9,7 @@ Aufruf (WSL2, aus dem Repo-Wurzelordner):
   uv run --no-project --with cryptography python tools/mitdenken.py holen [--ordner PFAD]
   uv run --no-project --with chess python tools/mitdenken.py abschrift [--paket NAME] [--neu]
   uv run --no-project --with chess python tools/mitdenken.py zuordnen [--paket NAME] [--neu] [--tiefe 14]
+  uv run --no-project --with chess python tools/mitdenken.py pruefen [ANTWORT.json …] [--paket NAME] [--neu]
 
 Stufen
   schluessel  Schlüsselpaar P-256 anlegen. Privat (PKCS#8, PEM) nach <Ordner>/mitdenken.key, nur für den Nutzer lesbar;
@@ -28,6 +29,9 @@ Stufen
   zuordnen    Jeden Satz dem eigenen Zug zuordnen, vor dem er fiel; je eigenem Zug Stellung, gespielter Zug, Bedenkzeit (ohne
               Lücken) und Stockfish (~/sf19 oder SF=…, ein Thread, feste Tiefe): drei beste Züge, Verlust, Drohung des
               Gegners (Nullzug). Ergebnis: zuordnung.json (für die Prüfung) und arbeitsblatt.md (für die Einordnung) im Paket.
+  pruefen     Die Antwort von Claude zum Arbeitsblatt gegen zuordnung.json prüfen (Zitate wörtlich, Züge möglich, Engine-
+              Aussagen stimmig); angenommen → angenommen.json, sonst Gründe in pruefung.json. Alles Angenommene wird zu
+              denken.json in der Ablage zusammengefasst und über meine.py als Feld `denken` ins Profil gelegt.
 
 Private Daten liegen nur in <Ordner> = ~/.kai/schachcoach (änderbar mit MITDENKEN_DIR, z. B. für Tests) und unter
 .cache/meine/denken/. Ton, Abschrift, Befunde, Schlüssel und Ordnerpfade nie ins Repository.
@@ -751,10 +755,13 @@ def arbeitsblatt(z, paket):
          '- Schweigen heißt „nichts gesagt“, nie „nicht gesehen“. Stellen ohne Gesagtes bekommen keine Ursache.',
          '- Jede Ursache braucht ein wörtliches Zitat: eine zusammenhängende Wortfolge, Zeichen für Zeichen aus dem '
          '„Wortlaut“ eines Satzes genau dieser Stelle (nicht aus „gelesen“), mit der Satz-ID (`satz`).',
-         '- `nicht_gesehen` nur, wenn der Spieler über genau die Sache spricht und das Entscheidende darin fehlt.',
+         '- `nicht_gesehen` nur, wenn der Spieler über genau die Sache spricht und das Entscheidende darin fehlt, und nur, '
+         'wenn das Blatt eine Drohung des Gegners oder einen Verlust ab 10 Prozentpunkten zeigt.',
+         '- `richtig_gedacht` nicht bei einem Verlust ab 10 Prozentpunkten. `nicht_getraut` nur mit einem Zug in `besser`.',
          '- Lässt das Gesagte keine Ursache erkennen, ist `ursachen` leer.',
-         '- Züge nur in deutscher Kurzschrift (Sf3, Lxe5, O-O) und nur Züge, die in der Stellung der Stelle möglich sind. '
-         '`besser` ist einer der besten Züge der Engine oder null.',
+         '- Züge nur in deutscher Kurzschrift (Sf3, Lxe5, O-O) und nur Züge, die in der Stellung der Stelle möglich sind, '
+         'dazu die Drohung des Gegners. `besser` ist einer der besten Züge der Engine, der mehr bringt als der gespielte, '
+         'oder null.',
          '- Engine-Aussagen (Bewertung, Verlust, Drohung) nur aus diesem Blatt, nichts selbst rechnen.',
          '- `satz`: ein kurzer Satz an den Spieler, in Du-Form, ohne Fachjargon.', '',
          '### Ursachen', '']
@@ -834,6 +841,262 @@ def cmd_zuordnen(a):
     return 1 if fehler else 0
 
 
+# ------------------------------------------------------------------ pruefen
+NICHT_ROT = 10.0  # Verlust (Prozentpunkte), ab dem richtig_gedacht nicht mehr gilt und nicht_gesehen erlaubt ist
+ZUG_WORT = re.compile(r'(?<![\wÄÖÜäöüß])(?:([KDTLSNBRQ])([a-h])?([1-8])?(x)?([a-h][1-8])|([a-h])x([a-h][1-8])'
+                      r'|O-O(?:-O)?|0-0(?:-0)?)(?:=[DTLSQRBN])?[+#]?(?![\wÄÖÜäöüß-])')
+MUSTER_AB = 3     # Belege, ab denen eine Ursache als Muster gilt
+MUSTER_SATZ = {
+    'nicht_gesehen': 'Du übersiehst öfter, was der Gegner vorhat, obwohl du über die Stelle sprichst.',
+    'falsch_bewertet': 'Du siehst das Richtige, schätzt es aber öfter falsch ein.',
+    'falsch_gerechnet': 'Du rechnest Folgen voraus, dabei schleichen sich öfter Fehler ein.',
+    'nicht_getraut': 'Du findest den besseren Zug, traust dich aber öfter nicht, ihn zu spielen.',
+    'ohne_plan': 'Du ziehst öfter ohne Ziel, nur abwartend oder ratend.',
+    'richtig_gedacht': 'Dein lautes Denken passt oft zur Engine: Bewertung und Rechnung stimmen.',
+}
+STELLEN_MAX = 60  # so viele eingeordnete Stellen höchstens im Profil (die neuesten)
+
+
+def _norm(s):
+    import unicodedata
+    return ' '.join(unicodedata.normalize('NFC', s).split())
+
+
+def _zitat_in(zitat, wortlaut):
+    """Zitat als zusammenhängende Teilfolge des Wortlauts, nach Leerraum-Normalisierung, an Wortgrenzen."""
+    z, w = _norm(zitat), _norm(wortlaut)
+    if not z:
+        return False
+    vor = r'(?<!\w)' if z[0].isalnum() else ''
+    nach = r'(?!\w)' if z[-1].isalnum() else ''
+    return re.search(vor + re.escape(z) + nach, w) is not None
+
+
+def _zug_oder_none(board, san):
+    try:
+        return _zug(board, san)
+    except ValueError:
+        return None
+
+
+def _genannt(text):
+    """Zugmarken im Text: nur eindeutige (Figurbuchstabe, Schlag, Rochade); ein bloßes Feld wie „e5“ zählt nicht."""
+    return [m.group(0) for m in ZUG_WORT.finditer(text or '')]
+
+
+def _zug_erlaubt(san, st):
+    """Ein genannter Zug ist erlaubt, wenn er in der Stellung geht oder nach einem Nullzug (ein Zug des Gegners wie die
+    Drohung im Blatt). Gespielter Zug und beste Züge gehen in der Stellung. Englische Figurbuchstaben werden nicht genommen."""
+    import chess
+    if re.match(r'^[NBRQ]', san):
+        return False
+    b = chess.Board(st['fen'])
+    roh = san.replace('0', 'O')
+    if _zug_oder_none(b, roh) is not None:
+        return True
+    if b.is_check():
+        return False
+    b.push(chess.Move.null())
+    return _zug_oder_none(b, roh) is not None
+
+
+def pruefe(z, antwort, paket):
+    """Antwort gegen zuordnung.json prüfen. Gibt [(nr|None, grund)] zurück, leer = angenommen. Gründe ohne Inhalt aus dem Ton."""
+    import chess
+    g = []
+    if not isinstance(antwort, dict) or antwort.get('v') != 1:
+        return [(None, 'Version fehlt oder ist nicht 1')]
+    if antwort.get('paket') != paket:
+        g.append((None, 'Paketname passt nicht'))
+    liste = antwort.get('stellen')
+    if not isinstance(liste, list):
+        return g + [(None, 'stellen fehlt')]
+    stellen = {st['nr']: st for st in z['stellen']}
+    gesehen = set()
+    for a in liste:
+        if not isinstance(a, dict):
+            g.append((None, 'Stelle ist kein Objekt'))
+            continue
+        nr = a.get('nr')
+        st = stellen.get(nr) if isinstance(nr, int) and not isinstance(nr, bool) else None
+        if st is None:
+            g.append((nr, 'keine solche Stelle'))
+            continue
+        if not st['saetze']:
+            g.append((nr, 'Stelle ohne Gesagtes eingeordnet (Schweigen heißt nichts gesagt)'))
+            continue
+        if nr in gesehen:
+            g.append((nr, 'Stelle doppelt'))
+            continue
+        gesehen.add(nr)
+        b = chess.Board(st['fen'])
+        m = _zug_oder_none(b, a.get('zug')) if isinstance(a.get('zug'), str) else None
+        if m is None or m.uci() != st['uci']:
+            g.append((nr, 'zug ist nicht der gespielte Zug'))
+        ursachen = a.get('ursachen')
+        if not isinstance(ursachen, list):
+            g.append((nr, 'ursachen fehlt'))
+            ursachen = []
+        if len(ursachen) > 2:
+            g.append((nr, 'mehr als zwei Ursachen'))
+        arten = []
+        saetze = {s['id']: s for s in st['saetze']}
+        for u in ursachen:
+            if not isinstance(u, dict) or u.get('art') not in URSACHEN:
+                g.append((nr, 'unbekannte Ursache'))
+                continue
+            if u['art'] in arten:
+                g.append((nr, f'Ursache {u["art"]} doppelt'))
+            arten.append(u['art'])
+            s = saetze.get(u.get('satz'))
+            if s is None:
+                g.append((nr, f'{u["art"]}: Satz gehört nicht zu dieser Stelle'))
+            elif not isinstance(u.get('zitat'), str) or not _zitat_in(u['zitat'], s['wortlaut']):
+                g.append((nr, f'{u["art"]}: Zitat steht nicht wörtlich im Wortlaut von {s["id"]}'))
+        beste = st.get('beste')
+        besser = a.get('besser')
+        if besser is not None:
+            mb = _zug_oder_none(b, besser) if isinstance(besser, str) else None
+            werte = {x['uci']: x['cp'] for x in beste or []}
+            if not beste:
+                g.append((nr, 'besser ohne Engine-Befund (Partie zu Ende)'))
+            elif mb is None:
+                g.append((nr, 'besser geht in der Stellung nicht'))
+            elif mb.uci() == st['uci']:
+                g.append((nr, 'besser ist der gespielte Zug'))
+            elif mb.uci() not in werte:
+                g.append((nr, 'besser ist keiner der besten Engine-Züge'))
+            elif werte[mb.uci()] <= st['cp_zug']:
+                g.append((nr, 'besser bringt laut Engine nicht mehr als der gespielte Zug'))
+        if beste:
+            verlust = st['verlust']
+            if 'nicht_getraut' in arten and besser is None:
+                g.append((nr, 'nicht_getraut ohne besser'))
+            if 'richtig_gedacht' in arten and verlust >= NICHT_ROT:
+                g.append((nr, f'richtig_gedacht bei Verlust ab {NICHT_ROT:.0f}'))
+            if 'nicht_gesehen' in arten and verlust < NICHT_ROT and not (st['drohung'] or {}).get('ernst'):
+                g.append((nr, 'nicht_gesehen ohne Drohung und ohne Verlust'))
+        if not isinstance(a.get('satz'), str) or not a['satz'].strip():
+            g.append((nr, 'satz fehlt'))
+        texte = [a.get('satz') if isinstance(a.get('satz'), str) else '']
+        for san in _genannt(' '.join(texte)):
+            if not _zug_erlaubt(san, st):
+                g.append((nr, 'satz nennt einen Zug, der in der Stellung nicht geht oder nicht deutsch ist'))
+                break
+    for nr in sorted(n for n, st in stellen.items() if st['saetze'] and n not in gesehen):
+        g.append((nr, 'Stelle mit Gesagtem fehlt'))
+    return g
+
+
+def angenommen(z, antwort):
+    """Angenommene Antwort mit dem, was das Profil braucht (Stellung, Zug, besser deutsch, Tag)."""
+    import chess
+    stellen = {st['nr']: st for st in z['stellen']}
+    aus = []
+    for a in antwort['stellen']:
+        st = stellen[a['nr']]
+        mb = _zug(chess.Board(st['fen']), a['besser']) if a.get('besser') else None
+        aus.append({'nr': a['nr'], 'fen': st['fen'], 'zug': st['zug'],
+                    'besser': deutsch_san(chess.Board(st['fen']), mb) if mb else None,
+                    'verlust': st.get('verlust'), 'ursachen': [{k: u[k] for k in ('art', 'satz', 'zitat')}
+                                                              for u in a['ursachen']], 'satz': a['satz'].strip()})
+    return {'v': 1, 'paket': antwort['paket'], 'tag': (z.get('beginn') or '')[:10] or None, 'stellen': aus}
+
+
+def zusammenfassen(liste):
+    """Angenommenes aller Partien → Feld denken fürs Profil. Muster erst ab drei Belegen (Stellen je Ursache)."""
+    zahl, stellen = {}, []
+    for an in liste:
+        for st in an['stellen']:
+            for u in st['ursachen']:
+                zahl[u['art']] = zahl.get(u['art'], 0) + 1
+            if st['ursachen']:
+                u = st['ursachen'][0]
+                stellen.append({'fen': st['fen'], 'zug': st['zug'], 'besser': st['besser'], 'ursache': u['art'],
+                                'gesagt': u['zitat'], 'satz': st['satz'], 'tag': an.get('tag')})
+    stellen.sort(key=lambda s: s['tag'] or '')
+    ursachen = [{'art': k, 'n': n, 'satz': MUSTER_SATZ[k]}
+                for k, n in sorted(zahl.items(), key=lambda x: (-x[1], list(URSACHEN).index(x[0]))) if n >= MUSTER_AB]
+    return {'v': 1, 'partien': len(liste), 'ursachen': ursachen, 'stellen': stellen[-STELLEN_MAX:]}
+
+
+def _lies_antwort(pfad):
+    """Antwort-JSON; ein Codezaun (```json … ```) drumherum wird abgestreift, sonst nichts."""
+    with open(pfad, encoding='utf-8') as f:
+        t = f.read().strip()
+    m = re.fullmatch(r'```(?:json)?\s*\n(.*)\n\s*```', t, re.S)
+    return json.loads(m.group(1) if m else t)
+
+
+def cmd_pruefen(a):
+    import shutil
+    auftraege = []  # (Paketordner, Antwortdatei)
+    if a.datei:
+        for p in a.datei:
+            try:
+                name = _lies_antwort(p).get('paket')
+            except (ValueError, OSError, AttributeError) as e:
+                print(f'nicht lesbar: {os.path.basename(p)} ({type(e).__name__})', file=sys.stderr)
+                return 1
+            d = os.path.join(ABLAGE, str(name))
+            if not isinstance(name, str) or '/' in name or name.startswith('.') or not os.path.isfile(
+                    os.path.join(d, 'zuordnung.json')):
+                print(f'kein zugeordnetes Paket zur Antwort: {os.path.basename(p)}', file=sys.stderr)
+                return 1
+            if os.path.abspath(p) != os.path.abspath(os.path.join(d, 'antwort.json')):
+                shutil.copyfile(p, os.path.join(d, 'antwort.json'))
+            auftraege.append(d)
+    else:
+        for k in sorted(glob.glob(os.path.join(glob.escape(ABLAGE), '*', 'antwort.json'))):
+            d = os.path.dirname(k)
+            if a.paket and os.path.basename(d) != a.paket:
+                continue
+            pr = os.path.join(d, 'pruefung.json')  # auch neu, wenn die Antwort nach der letzten Prüfung geändert wurde
+            if a.neu or not os.path.exists(pr) or os.path.getmtime(k) > os.path.getmtime(pr):
+                auftraege.append(d)
+    zurueck = 0
+    for d in auftraege:
+        name = os.path.basename(d)
+        try:
+            with open(os.path.join(d, 'zuordnung.json'), encoding='utf-8') as f:
+                z = json.load(f)
+            antwort = _lies_antwort(os.path.join(d, 'antwort.json'))
+        except (ValueError, OSError) as e:
+            gruende = [(None, f'Antwort nicht lesbar ({type(e).__name__})')]
+        else:
+            try:
+                gruende = pruefe(z, antwort, name)
+            except (TypeError, KeyError, AttributeError) as e:  # Felder mit falschem Typ: zurückweisen, nicht abbrechen
+                gruende = [(None, f'Antwort fehlerhaft ({type(e).__name__})')]
+        _schreibe(os.path.join(d, 'pruefung.json'), json.dumps(
+            {'v': 1, 'angenommen': not gruende, 'gruende': [{'nr': n, 'grund': t} for n, t in gruende]},
+            ensure_ascii=False, indent=1).encode('utf-8'))
+        if gruende:
+            zurueck += 1
+            print(f'zurückgewiesen: {name} – {len(gruende)} Gründe')
+            for n, t in gruende:
+                print(f'  {"Stelle " + str(n) if n is not None else "Antwort"}: {t}')
+            continue
+        an = angenommen(z, antwort)
+        _schreibe(os.path.join(d, 'angenommen.json'), json.dumps(an, ensure_ascii=False, indent=1).encode('utf-8'))
+        print(f'angenommen: {name} – {len(an["stellen"])} Stellen, '
+              f'{sum(len(s["ursachen"]) for s in an["stellen"])} Ursachen')
+    alle = []
+    for k in sorted(glob.glob(os.path.join(glob.escape(ABLAGE), '*', 'angenommen.json'))):
+        with open(k, encoding='utf-8') as f:
+            alle.append(json.load(f))
+    if alle:
+        dk = zusammenfassen(alle)
+        _schreibe(os.path.join(ABLAGE, 'denken.json'), json.dumps(dk, ensure_ascii=False, indent=1).encode('utf-8'))
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import meine
+        im = meine.denken_ins_profil()
+        print(f'denken: {dk["partien"]} Partien, {len(dk["ursachen"])} Muster, {len(dk["stellen"])} Stellen'
+              + ('; ins Profil gelegt' if im else '; kommt beim nächsten „meine.py profil“ ins Profil'))
+    print(f'pruefen: {len(auftraege) - zurueck} angenommen, {zurueck} zurückgewiesen.')
+    return 1 if zurueck else 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog='mitdenken.py', description=__doc__.split('\n')[0])
     sub = p.add_subparsers(dest='cmd', required=True)
@@ -852,6 +1115,11 @@ def main(argv=None):
     z.add_argument('--neu', action='store_true', help='auch schon Zugeordnetes neu zuordnen')
     z.add_argument('--tiefe', type=int, default=TIEFE, help=f'Suchtiefe (Standard {TIEFE})')
     z.set_defaults(f=cmd_zuordnen)
+    q = sub.add_parser('pruefen', help='Antwort der Einordnung prüfen, Angenommenes zu denken zusammenfassen, ins Profil')
+    q.add_argument('datei', nargs='*', help='Antwort-JSON (Paket aus dem Feld paket); ohne: antwort.json je Paket')
+    q.add_argument('--paket', help='nur dieses Paket (Ordnername in der Ablage)')
+    q.add_argument('--neu', action='store_true', help='auch schon Geprüftes neu prüfen')
+    q.set_defaults(f=cmd_pruefen)
     r = sub.add_parser('_asr')  # intern, läuft im ASR-Venv
     r.add_argument('auftrag')
     r.set_defaults(f=cmd_asr)
