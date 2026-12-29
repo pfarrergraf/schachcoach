@@ -256,8 +256,23 @@ Hinweis für vt: Der Name (`#vtname`) steht jetzt in der Kopfzeile und liegt unt
 (er ist antippbar, sobald sie ruht, 600 ms nach dem Ende). `tests/vt-sicht.mjs` klickt `#vtname` beim wartenden Zug; das
 sollte passen, sonst dort auf `#zgl[hidden]` warten.
 
+## CO.11 Plan und Engine abwägen (29.12., in Arbeit)
+
+- **Scheibe 1 (845b337):** Kern in `coachpartie.js`. `abwaegung(fen, quellen, plan)` erkennt die Abwägestellung aus dem Vorrat
+  (bester Zug mindestens 40 Hundertstel vor dem Planzug, Planzug höchstens 100 und ohne Materialverlust), ohne Vorrat aus der
+  Tafel `ABWAEGEN`. **Zahl (a): 4 Stellungen** erfüllen „mindestens 40 Hundertstel stärker und in `human.json`“ – die beiden
+  Piloten (4…Lg4: d3 / Db3, 71; 4…Sf6: d3 / Sg5, 57) und zwei im Londoner System (…Lf5 …e6 …c5: Sbd2 / Lxb8, 45; …Lf5 …h6:
+  Sbd2 / c4, 40). Caro-Kann, Slawisch und Nebenzüge haben keine (ihre „u“-Zeilen stehen ohne Partien).
+- Urteil: beide Züge `bester`; am Planzug „Das ist dein Plan.“ + „Stockfish sieht noch mehr in …, weil …“ + Beitrag des Zugs;
+  am stärkeren Zug „Dein Plan ist … Beide Züge sind richtig.“ Zug des Systems ohne Verlust (bis 100): `spielbar` mit
+  `urteil.plan`, nie „ungenau“ / „nicht unter den drei besten“ (der Wächter fand 1.d4 g6 Lf4 mit „nicht unter den drei besten“).
+- Vorrat Italienisch ist jetzt Quelle der Coach-Partie.
+- **Annahme:** Die zwei London-Stellungen bekommen dieselbe Behandlung wie die Piloten; ihr Merkmal (b7 ungedeckt, Diagonale a4–e8)
+  ist am Brett geprüft, Aussagen über Materialgewinn stehen nicht im Text, weil der Vorrat dort keinen zeigt.
+- Offen: (b) Ablauf (Frage, Wahl) in Coach-Partie, Sparring, Musterkarten, Vertiefung; (c) Sprache in „Warum?“ (`kNicht`),
+  Zugkarten, Vertiefung; (d) Absicht des Gegners mit Abdeckung; Browserprüfung 390×800.
+
 ## Nächster Schritt
 
-Alle Punkte CO.1 bis CO.10 erledigt und auf main (CO.10: 68a5121, Häkchen nach Antwort co-q5). Offen bleibt nur die
-Verdrahtung im Beiblatt (docs/kompetenz.md, Satz `FEST.treuAussen` für audio/) beim Integrator. Neue Arbeit erst mit einem
-neuen Punkt im Abschnitt CO.
+CO.11 Scheibe 2: der Ablauf der Abwägung (Frage mit drei Antworten, Begründung, Wahl, womit man weiterspielt) als Funktion in
+`coachpartie-lauf.js`, zuerst in der Coach-Partie. Genaueres im Beiblatt unter `next`.
