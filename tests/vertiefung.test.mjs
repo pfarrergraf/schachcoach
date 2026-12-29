@@ -387,3 +387,21 @@ test('VT.9 Namen: deutsch, gebeugt, Artikel passt, Ansage kurz, Karte voll',()=>
   const m=s.match(/^Das ist (der|die|das) ([^,.]+)/);if(m)assert.match(m[2].toLowerCase().replace(/ (im nachzug|mit .*)$/,''),KOPF[m[1]],'Artikel passt: '+s);
   assert.ok(s.split(',').length<=2,'Ansage höchstens Eröffnung und eine Variante: '+s);
   assert.ok(v.startsWith(t),'Karte enthält die Namenszeile: '+v)}});
+
+// Namen der nächsten Fassung: über alle Namen in openings.json (Karte, Titel), nicht nur die ansagbaren
+test('VT Namen: King’s/Queen’s/Bishop’s, Pawns, Double übersetzt, gebeugte Adjektive ohne Bindestrich, kein v:',()=>{
+ const N=s=>{const m=s.match(/^([A-E]\d\d) ([^:]+?)(?:: (.+))?$/);return m&&{eco:m[1],eroeffnung:m[2],...(m[3]?{variante:m[3]}:{})}};
+ for(const [roh,satz,voll] of [['A00 Polnische Eröffnung','Das ist die Polnische Eröffnung.','Polnische Eröffnung'],
+  ['C40 Lettisches Gambit','Das ist das Lettische Gambit.','Lettisches Gambit'],
+  ['A07 Königsindischer Angriff: Double Fianchetto','Das ist der Königsindische Angriff, Doppelfianchetto.','Königsindischer Angriff, Doppelfianchetto'],
+  ['A00 Polnische Eröffnung: King\'s Indian Variante','Das ist die Polnische Eröffnung, königsindische Variante.','Polnische Eröffnung, königsindische Variante'],
+  ['C33 Königsgambit angenommen: Bishop\'s Gambit','Das ist das angenommene Königsgambit, Läufergambit.','Angenommenes Königsgambit, Läufergambit'],
+  ['C00 Französisch: Queen\'s Knight','Das ist Französisch, Damenspringervariante.','Französisch, Damenspringervariante'],
+  ['B03 Aljechin-Verteidigung: Vier Pawns Angriff','Das ist die Aljechin-Verteidigung, Vierbauernangriff.','Aljechin-Verteidigung, Vierbauernangriff'],
+  ['A15 Englische Eröffnung: Anglo-Indische Verteidigung, King\'s Knight Variante','Das ist die Englische Eröffnung, Anglo-Indische Verteidigung.','Englische Eröffnung, Anglo-Indische Verteidigung, Königsspringervariante'],
+  ['A61 Königsindisch','Das ist Königsindisch.','Königsindisch']]){
+  assert.equal(Vt.satzName(N(roh)),satz,roh);assert.equal(Vt.nameVoll(N(roh)),voll,roh)}
+ const alle=[...new Set(Object.values(Q.openings))].map(N).filter(Boolean);assert.ok(alle.length>3000,'alle Namen: '+alle.length);
+ for(const n of alle)for(const x of [Vt.satzName(n),Vt.nameVoll(n),Vt.nameText(n)]){
+  assert.doesNotMatch(x,/v:|\b(King|King's|Queen|Queen's|Bishop|Bishop's|Knight's|Pawns|Double)\b/,n.eroeffnung+': '+(n.variante||'')+' -> '+x);
+  assert.doesNotMatch(x,/\b(Polnische|Lettisches|Königsindischer|Indische|Symmetrische|Klassische)-/,n.eroeffnung+': '+(n.variante||'')+' -> '+x)}});
