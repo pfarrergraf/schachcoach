@@ -292,9 +292,24 @@ check.mjs in Ordnung). `ready` = f34ee8834a.
   `say()`-Befund, wiring). **Nicht** im Browser geprüft: Zwillinge durchspielen, Kofferpacken mit RU.11-Namen, erste Zugkarte,
   Ladezeit vor der ersten Zugkarte.
 
+## Schlussprüfung im Browser (29.12., `tests/ru-zw-sicht.mjs`, 390×844, Port 8977)
+
+- **Ähnliche Stellungen unterscheiden** (Mein Repertoire → Weiß): Liste nach 0,3 s, 3 Paare (Sbd2 · Db3, Sf3 · Sc3, Se5 · e4)
+  mit Unterschied in einer Zeile. Erstes Paar durchgespielt: Frage richtig („Richtig.“), Frage absichtlich falsch („Gesucht
+  war: Sbd2.“ mit „Weiter“), „Der Unterschied:“, Wechsel mit beiden „Hier spielst du: …“, Schluss „Noch nicht fehlerfrei. Das
+  Paar kommt bald wieder.“ Keine Seitenfehler.
+- **Befund und Behebung:** „Gesucht war: …“ blieb beim Messpunkt 450 ms 16 px unter dem Rand (in zwei Läufen): erscheint
+  „Weiter“, schrumpft `#talk` um 50 px, und niemand rollt nach. `zwillingLauf` hält jetzt wie `musterLauf` (RU.10) den
+  neuesten Satz per ResizeObserver im Bild (Kopf `data-zw`, abgemeldet am Ende). Danach 0 von 5 Sätzen unsichtbar. Das
+  erste Bild nach einer Änderung zählt nicht (sanftes Rollen läuft noch; `ROH=1` zeigt alle Messungen).
+- **Kofferpacken Weiß** (Italienisch und Evans-Gambit): Auswahl nach 0,1–0,3 s, 11 Linien, Namen eindeutig, längster 32
+  Zeichen, jede mit Abzweig („ab 6…a5“). Kopf der Übung = Name der Auswahl, darunter „Italienisch · ab 6…a5“. Angetippter Zug
+  der Liste zeigt Herkunft und Bewertung sichtbar (RU.9). Der Kopf ragt 10 px über `#talk` – nur der leere Rand der
+  Info-Zeile, kein Inhalt.
+- **Erste Zugkarte**: nach „Ich habe sie“ in 0,02–0,4 s, dreimal „Tipp“ (Stufen), danach 1. e4 angenommen. Von der Wahl der
+  Linie bis zur ersten Zugkarte 7,5 s, davon 6,5 s der vorgespielte Block (10 Halbzüge × 650 ms, gewollt); Laden selbst
+  unter 0,4 s.
+
 ## Nächster Schritt
 
-Alle Punkte RU.1 bis RU.11 abgehakt. Letzte Scheibe: Browserprüfung, die noch fehlt (Skript `tests/ru-zw-sicht.mjs` nach dem
-Muster von `tests/ru4-sicht.mjs`, Server `python3 -m http.server 8977 --bind 127.0.0.1`): „Ähnliche Stellungen unterscheiden“ einmal
-durchspielen (Frage, Antwort, Unterschied, Wechsel, letzte Zeile sichtbar), Kofferpacken Weiß mit RU.11-Namen in Auswahl und Kopf,
-erste Zugkarte mit Hilfe, Ladezeit bis zur ersten Zugkarte. Befund hier eintragen, dann `done: true`.
+Spur fertig (`done: true`). Offen ist nur Verdrahtung des Integrators (Beiblatt `wiring`).
