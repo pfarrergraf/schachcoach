@@ -299,11 +299,14 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
    if(v.art=='nimmt'||v.art=='tauscht')L=L.filter(m=>m.captured&&(!ziel||m.to==ziel)&&(!zt||m.captured==zt));
    if(v.art=='zieht'){L=L.filter(m=>m.to==ziel);if(zur)L=L.filter(m=>(xy(m.to)[1]-xy(m.from)[1])*(m.color=='w'?1:-1)<0)}
    if(v.art=='rochiert'){const kz=C.some(x=>x.t=='kurz'),lg=C.some(x=>x.t=='lang');L=L.filter(m=>/^O-O/.test(m.san)&&(!kz||!/O-O-O/.test(m.san))&&(!lg||/O-O-O/.test(m.san)))}
+   // „Txf7 schlägt den Springer auf f7.“: die Umschreibung beschreibt den eben genannten Zug desselben Teilsatzes (gleiches Ziel,
+   // kein anderes Subjekt, keine andere Seite, kein „zurück“), sonst spielte sie den Zurückschlag Lxf7 dazu
+   if(!zur&&!wer&&ziel&&C.some(x=>x.t=='gz'&&x.nach==ziel&&(!c||c==x.farbe)))return;
    if(L.length!=1)return;const z=spiele(L[0],{a:v.a,b:C[C.length-1].b});echo=z};
   for(let i=0;i<T.length;i++){const k=T[i];
    if(k.t=='p'||k.t=='konj'&&!k.und||k.t=='konj'&&k.und&&satz.some(x=>x.t=='verb')){teil();if(k.t=='konj'&&k.und)continue;continue}
    if(k.t=='konj')continue;
-   if(k.t=='zug'){teil();const z=zug(k);if(z)k.gespielt=z.nach;continue}
+   if(k.t=='zug'){teil();const z=zug(k);if(z)k.gespielt=z.nach;const n=z?.nach||zielVon(k.s);if(n)satz.push({t:'gz',nach:n,farbe:z?.fenVor?.split(' ')[1]||null,a:k.a,b:k.b});continue}
    if(k.t=='fig'&&!figur(k)){k.t='figx';k.kaputt=true;satz.push(k);satz.push({t:'feld',feld:k.feld,vor:k.fp||null,ausFig:true,a:k.sa,b:k.b});continue}
    if(k.t=='feld')feld(k.feld,k);
    if(k.t=='rel'){rel(i);continue}

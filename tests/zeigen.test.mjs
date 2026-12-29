@@ -75,6 +75,11 @@ const REGELN={
  'nimmt / schlägt':{
   greift:[[()=>zuege('Der Springer f3 nimmt den Bauern e5.',ITAL),['Nxe5']],[()=>zuege('Schwarz schlägt auf e4.',nach('e4 d5 Nc3')),['dxe4']]],
   nicht:[[()=>zuege('Schwarz nimmt auf d5.',SKAND),[]],[()=>zuege('Der Springer f3 nimmt den Bauern d4.',ITAL),[]]]},
+ // ZG.5 (Satz zum Zug aus Wl.satz): „Txf7 schlägt den Springer auf f7.“ beschreibt den genannten Zug, kein Zurückschlag Lxf7 dazu
+ 'schlägt nach einem genannten Zug desselben Teilsatzes':{
+  greift:[[()=>zuege('Lxc6 und der Bauer d7 schlägt zurück.',SPAN6),['Bxc6','dxc6']],[()=>zuege('Nach Lxc6 schlägt der Bauer d7 auf c6.',SPAN6),['Bxc6','dxc6']]],
+  nicht:[[()=>zuege('Txf7 schlägt den Springer auf f7.',nach('e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 Ng5 O-O Nxf7')),['Rxf7']],
+   [()=>kurz('Dxd5 schlägt den Bauern auf d5 und greift den Springer auf e4 an.',nach('d4 d5 Bf4 Nc6 Nc3 Nf6 Nb5 e5 dxe5 Ne4')).map(s=>[s.z,s.p])[0],[['Qxd5'],['d5e4']]]]},
  'Pronomen nach „nimmt“':{
   greift:[[()=>zuege('Der Springer c6 steht gut. Nimmt der Läufer ihn, bleibt e5 frei.',PF),['Bxc6']],[()=>zuege('Der Springer c6 hängt. Der Läufer nimmt ihn.',SPAN6),['Bxc6']]],
   nicht:[[()=>zuege('Nimmt der Läufer ihn, ist alles klar.',START),[]],[()=>zuege('Der Springer g1 steht gut. Nimmt der Läufer ihn, …',START),[]]]},
