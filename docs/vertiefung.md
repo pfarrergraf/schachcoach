@@ -1,0 +1,34 @@
+# Vertiefung: Namen, Varianten, Verwertung
+
+Stand: VT.2 (29. Dezember 2026). Format, Abdeckung, Schätzung für die Reihe, Liste der festen Sätze und Lücken folgen mit VT.7.
+Das Format steht bis dahin im Kopf von `vertiefung.js`, die Regeln der Erzeugung im Kopf von `tools/vertiefung.mjs`.
+
+## Erzeugung
+
+```
+STOCKFISH=$HOME/.local/bin/stockfish node tools/vertiefung.mjs > log
+```
+
+Ein Stockfish-Prozess mit 16 Fäden, Tiefe 22, eine Hauptvariante je Stellung. Jede Rechnung landet in `vertiefung-wert.json`
+(Schlüssel EPD, `cp` aus Sicht der Seite am Zug, Hauptvariante in UCI). Ein zweiter Lauf rechnet nur, was fehlt. Der Test
+`tests/vertiefung-daten.test.mjs` rechnet nichts: Er schlägt jeden besten Zug und jede Bewertung dort nach, jede Häufigkeit in
+`human.json` und prüft jeden Grund und jede Folge auf dem Brett.
+
+## Schwellen und warum
+
+Alle Werte stehen an einer Stelle: `K` in `vertiefung.js` (Wörter, Anteile, Längen) und `R` in `tools/vertiefung.mjs`
+(Rechnung).
+
+| Schwelle | Wert | Begründung |
+|---|---|---|
+| „gewonnen“ | ab 995 cp oder Matt | Dieselbe Skala wie die Widerlegung (`widerlegung.js`, WL.10): Die App hat nur eine Skala. Unter knapp zehn Bauerneinheiten sagt kein Satz „gewonnen“, weil eine Stellung mit einer Figur mehr auf dieser Spielstärke noch oft verloren wird. |
+| „klarer Vorteil“ | ab 150 cp | Anderthalb Bauern: mehr als ein gesunder Mehrbauer, auch nach Ungenauigkeiten noch spürbar. |
+| „bequemer zu spielen“ | ab 50 cp | Ein halber Bauer: messbar, aber kein Material. Darunter „ausgeglichen“. |
+| kein Wort | unter −50 cp | Steht der Lernende schlechter, lobt kein Wort die Stellung. |
+| Antworten | ab 3 %, höchstens fünf | Seltener als in drei von hundert Partien lohnt die Vorbereitung nicht; die beste Verteidigung ist immer dabei, auch selten. |
+| Tiefe | 22 (mindestens 20) | Auftrag. Auf 16 Fäden zwei bis drei Sekunden je Stellung. |
+| Folge nach der eigenen Antwort | vier Halbzüge | Die ersten Züge der Hauptvariante sind auf Tiefe 22 belastbar, spätere nicht mehr. |
+| Verwertung, höchstens | zwölf Halbzüge | Auftrag. Sechs eigene Züge lassen sich noch vorspielen und nachspielen. |
+| Verwertung, Schluss vorher | Matt; oder ab 995 cp; oder ab drei Bauerneinheiten mehr Material und ab 150 cp | „Bewertung eindeutig“ heißt dieselbe Schwelle wie „gewonnen“. „Material eindeutig“ heißt eine Figur mehr (drei Bauerneinheiten), und die Rechnung bestätigt es mit klarem Vorteil, damit kein Scheingewinn zählt, der gleich zurückgeht. Geschlossen wird nur nach einem eigenen Zug und nur, wenn der beste Zug des Gegners danach nichts schlägt (ruhig): Sonst stünde am Ende „eine Figur mehr“, und im nächsten Zug ist sie weg. |
+| Matt | höchstens fünf Züge, von Stockfish erzwungen | Auftrag. Gezeigt wird ein Matt nur ab der Stellung, in der Stockfish es für die Seite am Zug meldet; Linien aus den Lektionen mit freiwilligen Fehlern des Verteidigers stehen als Falle, nicht als Matt. |
+| Falle | Zug, der mindestens 150 cp kostet | Dieselbe Schwelle wie „klarer Vorteil“: Erst dann ist eine Falle mehr als eine Ungenauigkeit. Titel nur aus `traps.json` oder dem Titel der Lektion, aus der die Linie stammt. |
