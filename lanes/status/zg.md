@@ -224,8 +224,8 @@
   Züge sind Wahlen und werden nur als Zielfeld markiert (Rochade: Feld des Königs). Vorher war der Satz bei ausstehendem Zug in
   68 Zieltexten leer (verdeckt, weil eigene Züge aus der Kartenstellung oder nach dem verdeckten Titelzug), jetzt 0. Vergleich
   alt/neu über alle `texte()` und Zieltexte: nur diese 73 Sätze ändern sich; Lösungszug nie vorgespielt (Prüfung A 0, B 2 wie
-  bisher). Test: neue Regel mit je zwei greift/nicht, der Fall „Gegen ...c5 und ...Db6 … c4 oder Nf3“ erwartet jetzt c4, f3 als
-  Felder statt Nf3 als Zug. Kein Satz geändert.
+  bisher). Test: neue Regel mit je zwei greift/nicht, im Test „Gedachter Zug“ prüft der Fall „Gegen ...c5 und ...Db6 …“ den
+  Rückweg jetzt mit „Wer deckt b2?“ (schlägt vor 590063f fehl), weil „In anderen Lektionen …“ nun die eigene Regel trifft. Kein Satz geändert.
 
 ## Annahmen (ohne Rückfrage getroffen)
 

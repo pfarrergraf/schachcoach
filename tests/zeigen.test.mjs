@@ -177,7 +177,7 @@ const REGELN={
  // ZG.10: Drohung oder Plan des Gegners mit ausgesetztem Zug und ein verworfener Zug („war nicht gut“, „Statt Lc5“) gelten nur
  // im Satz: der nächste beginnt wieder in der Stellung davor (Zieltext im Kofferpacken, Frage der Fehlerkarte)
  'Gedachter oder verworfener Zug: der nächste Satz beginnt in der Stellung davor':{
-  greift:[[()=>{const f=nach('d4 d5'),S=schritte('Gegen ...c5 und ...Db6: der Angriff auf b2. In anderen Lektionen ist hier c4 oder Nf3 das Ziel.',f,{seite:'w'});return[S[0].zuege.map(z=>z.san),S[1].fen==f,S[1].zuege.map(z=>z.san),S[1].felder.map(x=>x.feld)]},[['c5','Qb6'],true,[],['c4','f3']]],
+  greift:[[()=>{const f=nach('d4 d5'),S=schritte('Gegen ...c5 und ...Db6: der Angriff auf b2. Wer deckt b2?',f,{seite:'w'});return[S[0].zuege.map(z=>z.san),S[1].fen==f,S[1].felder.map(x=>x.feld)]},[['c5','Qb6'],true,['b2']]],
    [()=>{const S=schritte('Sg5 war nicht gut. Was greift der Springer f6 an?',SF6,{seite:'w'});return[S[0].variante,S[0].zuege.map(z=>z.san),S[1].fen==SF6,S[1].figuren.map(x=>x.feld)]},[true,['Ng5'],true,['f6']]],
    [()=>{const f=nach('e4 e5 Nf3 Nc6 Bc4'),S=schritte('Statt Lc5 spielst du jetzt etwas Aktives. Welche Figur greift den Bauern e4 an?',f,{seite:'b'});return[S[0].variante,S[1].fen==f]},[true,true]],
    [()=>{const f=nach('d4 d5'),S=schritte('Gegen ...Sc6: die häufigste Antwort. Wer deckt d4?',f,{seite:'w'});return S[1].fen==f},true]],

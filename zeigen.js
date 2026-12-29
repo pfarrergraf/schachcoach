@@ -287,7 +287,7 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
   for(const k of T){if(k.t!='figx'||k.kaputt)continue;const g=gesucht(k),f=g||(R.zuege.length?null:bestimmt(k));
    if(f&&!R.figuren.some(x=>x.feld==f)&&!R.pfeile.some(p=>p.von==f||p.nach==f))R.figuren.push({feld:f,figur:k.typ,farbe:g?zm.color:pos.get(f).color,at:[k.a,k.b],z:0})}
   // Drohung oder Plan des Gegners mit ausgesetztem Zug („Gegen ...Db6“, „Jetzt droht ...a6“) ist gedacht: der nächste Satz
-  // („Wer deckt?“, „In anderen Lektionen ist hier c4 das Ziel.“) spricht wieder von der Stellung davor
+  // („Wer deckt b2?“, „Wie wehrst du mit Tempo ab?“) spricht wieder von der Stellung davor
   if(gedacht&&!sv)gp={pos,hist:[...hist],letzte};
   if(sv||gedacht){pos=new Chess(stand);hist.length=hstand;letzte=lstand}
   out.push(R);if(S.absatz)pos=null}
