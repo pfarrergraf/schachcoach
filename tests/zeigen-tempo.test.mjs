@@ -22,7 +22,7 @@ test('ZG.8 Schritte: Vor zum nächsten Satz, Zurück zum Anfang des Satzes bzw. 
  assert.equal(Zg.sprung([{satz:0}],0,1),1)});
 
 // Steuerung aus app.js mit Ersatz für Brett, Stimme und Uhr: Zeiten werden nur auf Abruf abgelaufen (tick), Zeit 0 sofort
-function lauf({rate=1}={}){
+function lauf({rate=1,talk=null,ank=null}={}){
  const code=teil('let VF=null','\n// Antippen: Satz')+teil('async function pause(','\n')+'\n'+teil('async function still(','\n')+'\n'
   +teil('let pend;function input(','\n')+'\n'+teil('function zgSchritt(','let zgZu;');
  const uhr=[],T={set:(f,ms)=>{const x={f,ms,an:true};if(ms===0)queueMicrotask(()=>x.an&&f());else uhr.push(x);return x},clear:x=>{if(x)x.an=false}};
@@ -30,7 +30,7 @@ function lauf({rate=1}={}){
  const S={zv:'auto',rate},log=[];
  const f=new Function('$','B','S','V','Zg','ank','hush','setTimeout','clearTimeout','save','vo',
   'let alive=()=>true;'+code+'\nreturn {neu:()=>{alive=()=>true},pause,still,input,vorZeig,vfAus,zgSkip,zgPause,zgSchritt,zgTempo,zust:()=>({zgP,zgSpr,zgN,zgL})}')(
-  ()=>({hidden:true}),B,S,V,Zg,null,()=>{V.hush();f.vfAus()},T.set,T.clear,()=>log.push('save'),()=>log.push('vo'));
+  s=>talk&&s=='#talk'?talk:{hidden:true},B,S,V,Zg,ank,()=>{V.hush();f.vfAus()},T.set,T.clear,()=>log.push('save'),()=>log.push('vo'));
  return {f,B,V,S,uhr,log,tick:()=>{const l=uhr.splice(0);for(const x of l)if(x.an)x.f()}}}
 const ruhe=()=>new Promise(r=>setImmediate(r));
 const fertig=async p=>{let ok=false;p.then(()=>ok=true);for(let i=0;i<5;i++)await ruhe();return ok};
@@ -80,3 +80,14 @@ test('ZG.8 alle geführten Abläufe warten über die zentrale Steuerung',()=>{
  for(const n of ['zgSkip','zgPause','zgSchritt']){const b=teil(`function ${n}(`,'\n');assert.doesNotMatch(b,/save\(|B\.set\(|S\.\w+=|wert\(|done\(/,n)}
  assert.match(app,/function acts\(l\)\{if\(l\.some\(Boolean\)\)zgSpr=null;/);assert.match(app,/function input\(side\)\{ank=null;zgSpr=null;/);
  assert.match(app,/V\.hush\(\);vfAus\(\);zgP=false;zgWeck\(\);/,'neue Übung: keine Pause mehr')});
+
+// Befund co (CO.9 f) und zg-q1: Die Vorführung einer älteren Blase rollt zu ihrem Satz; an ihrem Ende steht wieder die neueste Blase
+// im Bild (sonst blieb der letzte Satz unter den Knöpfen). Mit Anker (BE.8) höchstens bis zu ihm.
+test('Sichtbarkeit: nach der Vorführung einer älteren Blase wieder die neueste im Bild, BE.8 bleibt',async()=>{
+ const run=async ank=>{const k={clientHeight:200,scrollTop:368},blase=(offsetTop)=>({offsetTop,offsetHeight:60,offsetParent:k,isConnected:true,closest:s=>s=='#talk'?k:null});
+  const alt=blase(12),neu=blase(500);k.lastElementChild=neu;if(ank)ank=alt;
+  const satz={offsetTop:0,offsetHeight:30,offsetParent:alt,isConnected:true,closest:s=>s=='#talk'?k:null,classList:{toggle(){},remove(){}}};
+  const {f,tick}=lauf({talk:k,ank});f.vorZeig({t:'',brett:'X'},{sp:[satz],P:[{satz:0,ms:10,n:0}]});await ruhe();
+  const waehrend=k.scrollTop;tick();await ruhe();return [waehrend,k.scrollTop]};
+ assert.deepEqual(await run(false),[4,368],'während: der vorgeführte Satz; danach: die neueste Blase ganz');
+ assert.deepEqual(await run(true),[4,2],'mit Anker: danach höchstens bis zur ersten neuen Blase')});

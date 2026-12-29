@@ -329,8 +329,8 @@ test('B1: angefangene Prüfung gespeichert, fortgesetzt, nicht neu gezogen; Zur�
 // Startgröße: was der erste Start lädt (sw.js F), ausgeliefert (gzip, zlib Stufe 6, je Datei), gegen den Stand vor TE (f810524^). Gemessen werden
 // die Dateien, die TE geändert hat, und die drei Module, die TE in F aufgenommen hat. Ändert eine spätere Spur diese Dateien, zieht sie GRUND nach.
 // BE.32 (be): app.js +1343, saetze.js +249 nachgezogen. CO.4 (co): app.js +98 nachgezogen. Befund zg-tipp (zg): app.js +470 nachgezogen. RU.9/RU.10 (ru): app.js +301 nachgezogen.
-// VT.8 (vt): app.js +27 nachgezogen (von zg beim Hereinholen). ZG.8 (zg): app.js +1152, style.css +56 nachgezogen. RU.4 (ru): app.js +613 nachgezogen.
-const GRUND={'app.js':49707,'meine.js':2255,'saetze.js':7329,'lernen.js':11396,'partien.js':4915,'index.html':988,'style.css':7070,'sw.js':1430};
+// VT.8 (vt): app.js +27 nachgezogen (von zg beim Hereinholen). ZG.8 (zg): app.js +1152, style.css +56 nachgezogen. RU.4 (ru): app.js +613 nachgezogen. zg-q1 (zg): app.js +163 nachgezogen.
+const GRUND={'app.js':49870,'meine.js':2255,'saetze.js':7329,'lernen.js':11396,'partien.js':4915,'index.html':988,'style.css':7070,'sw.js':1430};
 test('TE.7: Dateiliste ohne pruef.json und kontrast.json, Startgröße wächst um höchstens 60 kB',()=>{const sw=datei('sw.js');
  const F=eval(sw.match(/F=(\[.*?\]);\n/s)[1]);for(const f of ['pruef.json','kontrast.json','kontrast-wert.json'])assert.ok(!F.includes(f),f);
  for(const f of ['kompetenz.js','transfer.js','diagnose.js','saetze.js','meine.js'])assert.ok(F.includes(f),f);
