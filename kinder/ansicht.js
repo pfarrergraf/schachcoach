@@ -33,9 +33,13 @@ export const PROBE={STUFEN:PROBE_STUFEN,lektionen:(stufe,gruppe)=>probeLektionen
 export const mitProbe=m=>({STUFEN:m.STUFEN,lektionen:(stufe,gruppe)=>{const l=m.lektionen(stufe,gruppe);return l?.length?l:probeLektionen(m.STUFEN,stufe)}});
 // Lektionen von KL: kinder/stufen/<n>.json je Stufe (m.DATEIEN), die Stufe des Kindes zuerst angefragt, alle geladen, bevor es weitergeht
 // (sonst stünde nach der Prüfung eine Probestufe da). lies(n) → Promise<Daten>; eine Datei, die nicht lädt, lässt nur ihre Stufe bei den
-// Probelektionen. PROBE bleibt für die Stufen ohne Datei (heute 4 bis 6) und solange das Modul fehlt.
+// Probelektionen. Stufe 6 „Dein erstes Turnier“ hat keine Datei: ihre Lektionen sind REGELN aus kinder/turnier.js (KZ.11 a). PROBE bleibt
+// für Stufen ohne Lektionen und solange das Modul fehlt.
+export const REGEL_STUFE=6;
 export async function ladeStufen(m,lies,erst=null){const ids=Object.keys(m.DATEIEN||{}).map(Number).sort((a,b)=>(b===erst)-(a===erst)||a-b);
- await Promise.allSettled(ids.map(async n=>{try{m.laden(n,await lies(n))}catch(e){console.warn('Kinder: Stufe',n,'lädt nicht',e?.message||e)}}));return mitProbe(m)}
+ await Promise.allSettled(ids.map(async n=>{try{m.laden(n,await lies(n))}catch(e){console.warn('Kinder: Stufe',n,'lädt nicht',e?.message||e)}}));
+ if(!m.DATEIEN?.[REGEL_STUFE])try{const T=await import('./turnier.js');if(T.REGELN?.length)m.laden(REGEL_STUFE,{l:T.REGELN})}catch(e){console.warn('Kinder: Turnierwissen lädt nicht',e?.message||e)}
+ return mitProbe(m)}
 const holen=p=>fetch(new URL('../'+p,import.meta.url)).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
 let ST=null;export const stufen=()=>ST??=import('./stufen.js').then(m=>m?.STUFEN&&m.lektionen?ladeStufen(m,n=>holen(m.DATEIEN[n]),lesen().stufe):PROBE,()=>PROBE);
 
@@ -53,13 +57,28 @@ export function weg(stand,S,gruppe){const jetzt=aktStufe(stand,S,gruppe);let vor
 function aktStufe(stand,S,gruppe){const ids=S.STUFEN.map(s=>s.id);let i=Math.max(0,ids.indexOf(stand.stufe));
  for(;i<ids.length;i++)if(S.lektionen(ids[i],gruppe).some(x=>!stand.fertig[x.id]))return ids[i];return null}
 
-// Der eine große nächste Schritt. art: einstieg | pruefung | lektion | spielen
-export function naechster(stand,S,gruppe){
+// Turnierwissen vor einem Turnier (KZ.11 a): ab REGEL_TAGE vor dem eingetragenen Tag je eine offene Lektion der Stufe 6 zwischen den
+// anderen, gleich, wie weit der Weg ist (die Stufe des Kindes bleibt). Abwechselnd: seit Beginn dieses Fensters so viele Lektionen
+// Turnierwissen wie andere oder weniger, dann Turnierwissen. Reichen die Tage nicht mehr für alle offenen, nur noch Turnierwissen.
+// Ohne Termin, am Turniertag und danach: der Weg wie immer. → Lektion der Stufe 6 oder null; heute 'JJJJ-MM-TT'.
+export const REGEL_TAGE=28;
+export function regelDran(stand,S,gruppe,heute){const d=stand.turnier?.datum;if(!d||!heute)return null;const rest=tageBis(heute,d);
+ const R=S.lektionen(REGEL_STUFE,gruppe).filter(x=>!x.probe),offen=R.filter(x=>!stand.fertig[x.id]);
+ if(!offen.length||rest<1||rest>REGEL_TAGE&&offen.length<rest)return null;
+ const ab=plusTage(d,-Math.max(REGEL_TAGE,offen.length)),seit=Object.entries(stand.fertig).filter(([,t])=>typeof t=='string'&&t>=ab).map(([id])=>id),
+  regel=new Set(R.map(x=>x.id)),r=seit.filter(id=>regel.has(id)).length,andere=seit.length-r;
+ return offen.length>=rest||r<=andere||!S.STUFEN.some(s=>s.id!==REGEL_STUFE&&S.lektionen(s.id,gruppe).some(x=>!stand.fertig[x.id]))?offen[0]:null}
+
+// Der eine große nächste Schritt. art: einstieg | pruefung | lektion | spielen. heute ('JJJJ-MM-TT', sonst der heutige Tag) zählt nur für
+// das Turnierwissen; alle, die denselben Schritt meinen (Startseite, Knopf, Lektion, Elternseite), geben denselben Tag mit.
+export function naechster(stand,S,gruppe,heute=tagVon(Date.now())){
  if(!stand.einstieg)return{art:'einstieg',klein:'Los geht’s',titel:tx(T('Wir fangen an','Los geht’s'),gruppe),satz:tx(T('Tipp auf den großen Knopf, dann fangen wir an.'),gruppe)};
  if(stand.pruefung&&!stand.pruefung.ergebnis)return{art:'pruefung',klein:'Weiter mit',titel:tx(T('Was kannst du schon?'),gruppe),satz:tx(T('Du warst mitten in den ersten Aufgaben. Tipp auf den großen Knopf, dann machen wir dort weiter.'),gruppe)};
+ const R=regelDran(stand,S,gruppe,heute);if(R)return lektionSchritt(S,REGEL_STUFE,R,gruppe);
  const sid=aktStufe(stand,S,gruppe);
  if(sid==null)return{art:'spielen',klein:'Weiter mit',titel:tx(T('Eine Partie spielen'),gruppe),satz:tx(T('Du hast den ganzen Weg geschafft. Spiel eine Partie und zeig, was du kannst.'),gruppe)};
- const s=S.STUFEN.find(x=>x.id===sid),l=S.lektionen(sid,gruppe).find(x=>!stand.fertig[x.id]),st=tx(s.titel,gruppe),lt=tx(l.titel,gruppe);
+ return lektionSchritt(S,sid,S.lektionen(sid,gruppe).find(x=>!stand.fertig[x.id]),gruppe)}
+function lektionSchritt(S,sid,l,gruppe){const s=S.STUFEN.find(x=>x.id===sid),st=tx(s.titel,gruppe),lt=tx(l.titel,gruppe);
  return{art:'lektion',klein:'Weiter mit',titel:st,unter:lt!==st?lt:'',id:l.id,stufe:sid,satz:`Weiter mit: ${punkt(st)}${lt!==st?` Heute: ${punkt(lt)}`:''} Tipp auf den großen Knopf.`}}
 // Satzende nur, wenn der Titel keins hat („Was ist eine Figur wert?“)
 const punkt=t=>/[.!?…]$/.test(t)?t:t+'.';
@@ -139,7 +158,7 @@ export const HILFE_IMMER=['Loben Sie, was Ihr Kind gesehen hat, nicht das Ergebn
 // Modell der Seite (rein). karten: Lernstand der Wiederholungen (sc-kinder-karten), plan: fertiger Plan oder null.
 export function elternDaten({stand,S,gruppe,karten=null,heute,plan=null}){
  const ST=S.STUFEN.map(s=>{const l=S.lektionen(s.id,gruppe).filter(x=>!x.probe);return{id:s.id,titel:tx(s.titel,gruppe),gesamt:l.length,fertig:l.filter(x=>stand.fertig[x.id]).map(x=>tx(x.titel,gruppe))}}).filter(s=>s.fertig.length);
- const e=stand.pruefung?.ergebnis,n=naechster(stand,S,gruppe),jetzt=S.STUFEN.find(s=>s.id===(n.stufe??stand.stufe))||S.STUFEN[0];
+ const e=stand.pruefung?.ergebnis,n=naechster(stand,S,gruppe,heute),jetzt=S.STUFEN.find(s=>s.id===(n.stufe??stand.stufe))||S.STUFEN[0];
  const t=stand.turnier||null,rest=t?.datum?tageBis(heute,t.datum):null;
  return{sitzt:ST,pruefung:e?.kann?.length?e.kann.map(themaName):null,naechster:n,hilfe:[...(HILFE[n.art==='spielen'?6:jetzt?.id]||HILFE[0]),...HILFE_IMMER],
   wdh:karten?Object.values(karten.karten||{}).filter(c=>c?.typ==='kind').length:0,minuten:minutenJeTag(stand,heute),

@@ -309,7 +309,7 @@ export function faellige(k,jetzt,ohne=''){const heute=Ln.tag(jetzt);
 
 // Schluss der Lektion: „Heute hast du gelernt: …“ mit dem Ziel; endet es auf „?“ oder „!“, kein Punkt dahinter
 export const gelerntSatz=ziel=>{const z=String(ziel).trim();return SATZ.gelernt+' '+(/[?!]$/.test(z)?z:z.replace(/\.$/,'')+'.')};
-export const lektion=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??Date.now(),n=naechster(lesen(st),h.S,g);
+export const lektion=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??Date.now(),n=naechster(lesen(st),h.S,g,datum(jetzt()));
  const L=n.art==='lektion'&&h.S.lektionen(n.stufe,g).find(x=>x.id===n.id);
  // Probelektionen (KL liefert die Stufe noch nicht): ruhiger Satz statt einer leeren Lektion; nichts wird abgehakt
  if(!L||L.probe){h.seite(()=>baldHtml({titel:n.titel||'Lektion',satz:BALD.lektion,rate:h.rate?.()??1}),BALD.lektion);return h.app().tab('home')}

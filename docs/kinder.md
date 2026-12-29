@@ -34,6 +34,13 @@ Die Abläufe (`kinder/lauf.js`, KZ.3 ff.) schreiben ihn; die Ansicht schreibt nu
 Stufe noch keine Lektionen, stehen ihre Themen als Probelektionen da (`mitProbe`), sonst gälte der Weg als geschafft. Probelektionen
 tragen `probe:true`; die Lektion zeigt dann nur einen ruhigen Satz und hakt nichts ab.
 
+Stufe 6 „Dein erstes Turnier“ hat keine Datei unter `kinder/stufen/`: `ladeStufen()` übergibt ihr `REGELN` aus `kinder/turnier.js`
+(KG.4) als Lektionen (KZ.11 a). Ist bei den Eltern ein Turnier eingetragen, setzt `regelDran()` das Turnierwissen von selbst zwischen die
+anderen Lektionen, gleich, wie weit der Weg ist: ab `REGEL_TAGE` (28) Tagen vorher abwechselnd, seit Beginn dieses Fensters also nie
+mehr Lektionen Turnierwissen als andere, in der Reihenfolge von `REGELN`; bleiben weniger Tage als offene Lektionen Turnierwissen, nur
+noch diese. Die Stufe des Kindes und sein Weg bleiben, wie sie sind. Ohne Termin, am Turniertag und danach gilt der Weg wie immer.
+`naechster(stand, S, gruppe, heute)` bekommt dafür den Tag; Startseite, großer Knopf, Lektion und Elternseite geben denselben mit.
+
 ## Einstieg und Prüfung (KZ.3, `kinder/lauf.js`)
 
 Der große Knopf führt beim ersten Mal auf die Bühne: „Weißt du schon, wie man Schach spielt?“. „Noch nicht“ setzt Stufe 0,
