@@ -23,7 +23,7 @@ function buehne({st=speicher(),zuege=[],weiter=()=>1,jetzt=()=>Date.UTC(2026,11,
  const B={el:{addEventListener:(t,f)=>{B.tip=f},removeEventListener:()=>{B.tip=null}},set(fen,o={}){B.fen=fen;log.fens.push(fen)},arrows:l=>log.arrows.push(l),hint:l=>log.hints.push(l),at:e=>e.sq,draw(){},can:null};
  const druecke=t=>knoepfe.find(x=>x[0]===t)[1]();
  const kind=()=>{const w=zuege.shift();assert.ok(w!==undefined,'keine Antwort mehr vorgesehen: '+log.ask.at(-1));
-  if(w==='x')return druecke(L.KNOPF.spaeter);if(w==='fertig')return druecke(L.KNOPF.fertig);
+  if(w==='x')return druecke(L.KNOPF.spaeter);if(w==='fertig')return druecke(L.KNOPF.aufhoeren);
   if(w.san)return zug({m:{san:w.san}});
   if(w.felder){for(const sq of w.felder)B.tip({sq,preventDefault(){}});return druecke(L.KNOPF.pruefen)}
   return knoepfe[w.wahl][1]()};
@@ -40,14 +40,14 @@ test('KZ.4 Lektion ohne Fehler: zeigen, zusammen, allein, Spiel; abgehakt mit Da
  assert.ok(b.log.say.includes('Der Turm zieht gerade.'),'Erklärung über say');
  assert.ok(!b.log.say.includes('Zieh den Turm nach a4.')&&b.log.ask.filter(t=>t==='Zieh den Turm nach a4.').length===1,'zusammen: Satz nur einmal, als Aufgabe (KZ.7)');assert.deepEqual(b.log.arrows[0],[['a1','a8']]);
  assert.ok(b.log.fens.includes('4k3/8/8/8/8/8/8/R3K3 w - - 0 1')&&b.log.fens.some(f=>f.startsWith('4k3/8/8/R7/8/8/8/4K3')),'Zug vorgeführt');
- assert.equal(b.log.say.at(-1),L.SATZ.gelernt+' Der Turm zieht gerade.');assert.ok(b.log.say.includes('Jetzt spielen wir ein bisschen.'));
+ assert.equal(b.log.say.at(-1),L.SATZ.gelernt+' Der Turm zieht gerade.');assert.ok(b.log.ask.some(t=>t.startsWith('Jetzt spielen wir ein bisschen.\n')),'Spiel: das Ziel im Aufgabenkasten (KZ.9)');
  assert.ok(b.log.fens.some(f=>f.startsWith('8/3k4/')),'im Spiel antwortet der Gegner');
  assert.equal(Object.keys(L.kartenLesen(st).karten).length,0,'ohne Fehler keine Wiederholungskarte');
  assert.equal(K.naechster(s,S,'k8').id,'t-2','danach die nächste Lektion')});
 
 test('KZ.4 Hilfe in Stufen: erst „noch einmal“, nach zwei Fehlversuchen Hilfe mit markierter Figur, Karte für die Wiederholung',async()=>{const st=speicher({[Zu.sk(K.STAND)]:STAND({})});
  const b=buehne({st,zuege:[{san:'Ra4'},{san:'Rb1'},{san:'Rc1'},{san:'Rd1'},{felder:['b1','c1','d1']},{wahl:1},'fertig']});
- await L.lektion(b.h);assert.ok(b.log.say.includes(L.SATZ.nochmal));assert.ok(b.log.say.includes(L.SATZ.hilfe+' Der Turm bleibt unten.'));
+ await L.lektion(b.h);assert.ok(b.log.say.includes(L.SATZ.falsch)&&b.log.say.includes('Der Turm bleibt unten.'),'erster Fehlversuch: Hinweis (KZ.9)');assert.ok(b.log.say.includes(L.SATZ.hilfe+' Der Turm bleibt unten.'));
  assert.deepEqual(b.log.hints.find(x=>x.length===1&&x[0]==='a1'),['a1'],'die Figur ist markiert');
  const k=L.kartenLesen(st);assert.deepEqual(Object.keys(k.karten),['k|t-1|2']);const kt=k.karten['k|t-1|2'];assert.equal(kt.a.fen,F);assert.equal(kt.a.aufgabe,'zug');
  assert.equal(kt.f,Ln.tag(b.h.jetzt())+1,'morgen wieder');assert.equal(k.log.at(-1).f,2,'zwei Fehlversuche im Protokoll');
@@ -75,7 +75,7 @@ test('KZ.4 abbrechen: nichts abgehakt, zurück zum Start, beim nächsten Mal die
  b=buehne({st,weiter:()=>'x'});await L.lektion(b.h);assert.deepEqual(K.lesen(st).fertig,{},'„Später weiter“ nach dem Zeigen');assert.equal(K.naechster(K.lesen(st),S,'k8').id,'t-1')});
 
 test('KZ.4 nach zehn Minuten kein Spiel mehr',async()=>{const st=speicher({[Zu.sk(K.STAND)]:STAND({})});let t=Date.UTC(2026,11,29,9);
- const b=buehne({st,zuege:ALLES.slice(0,4),jetzt:()=>(t+=6*60e3)});await L.lektion(b.h);assert.ok(!b.log.say.includes('Jetzt spielen wir ein bisschen.'));assert.ok(K.lesen(st).fertig['t-1'])});
+ const b=buehne({st,zuege:ALLES.slice(0,4),jetzt:()=>(t+=6*60e3)});await L.lektion(b.h);assert.ok(!b.log.ask.some(t=>t.startsWith('Jetzt spielen wir ein bisschen.')));assert.ok(K.lesen(st).fertig['t-1'])});
 
 test('KZ.4 Probelektionen (KL liefert die Stufe noch nicht): ruhiger Satz, nichts abgehakt',async()=>{const st=speicher({[Zu.sk(K.STAND)]:STAND({})}),P=K.mitProbe({STUFEN:S.STUFEN,lektionen:()=>[]});
  assert.ok(P.lektionen(0,'k8').every(l=>l.probe));const b=buehne({st,S:P});await L.lektion(b.h);assert.equal(b.log.start,null);assert.equal(b.log.tab,'home');

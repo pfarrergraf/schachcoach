@@ -52,6 +52,7 @@ body.kind #nav,body.kind #set{display:none}
 @media(max-width:859px) and (orientation:portrait){body.kind #board{width:calc(min(100vw,max(300px,66dvh)) - var(--wb))}}
 body.kind #acts button{min-height:56px;font-size:18px}
 body.kind #talk p.now,body.kind #task{font-size:20px}
+body.kind #task{white-space:pre-line}
 /* KZ.8 Wählen: die Antworten groß untereinander, Tipp und Später klein und abgesetzt darunter */
 body.kind #acts.kz-wahl{flex-wrap:wrap}
 body.kind #acts.kz-wahl button{flex:1 1 0;min-height:56px;font-size:16px;font-weight:500;background:none;color:var(--sec);box-shadow:inset 0 0 0 1px var(--sep)}
