@@ -926,3 +926,40 @@ aufnehmen kann oder eine eigene Website leichter ist.
    App startet am Handy so schnell wie bisher. Rechnen: Stockfish mit festen Tiefen, Zwischenstände fortsetzbar
    außerhalb des Repositorys.
 9. **Stand.** Wird am Ende der Nacht hier nachgetragen (fertige und geprüfte Kurse, offene mit Häkchen).
+10. **Nachtrag des Eigentümers (29.12., gilt vorrangig für Auswahl und Drehbuch).** Wortlaut: „Wichtig ist, auf
+    effiziente lerngewinne zu ziehen, zmj. Muster die [man] verfolgt und die man am verschieden stellen einbringen
+    kann, schwäche f7,greek gift u.a. Ziel ist Aufbau zu elo 2500. Wir benötigen in den videos one auch fallen für
+    beide Seiten, Statistiken für elo 1400 bis 3000,rekurs auf berühmte Spieler oder Partien... es soll lehrreich und
+    gleichzeitig unterhaltsam sein. Mit merksprüchem“
+11. **Übertragbare Muster sind das Rückgrat.** Ein Katalog von 30 bis 40 Mustern (`kurse/plan/muster.json`, Kurse
+    `kurse/m-<name>.json`): Erkennungszeichen, Bedingungen („geht nur, wenn …“), Plan dorthin, Stellungen, in denen es
+    geht, und ähnliche, in denen es nicht geht, Merkspruch. Jeder Eröffnungsfilm und jedes passende Endspiel verweist
+    auf seine Muster („Das kennst du aus …“), jedes Muster nennt mindestens drei Eröffnungen. Geübt wird gemischt:
+    dieselbe Idee an wechselnden Stellungen, auch dort, wo sie scheitert (Übertragung statt Auswendiglernen).
+12. **Reihenfolge nach Lerngewinn.** Rang = Häufigkeit der Stellung × verlorene Gewinnaussicht bei 1200–1800 ×
+    Übertragbarkeit (in wie vielen Eröffnungen und Partiephasen dieselbe Idee wiederkehrt; 1 bis 3). Häufigkeit aus
+    `human.json` und `kurse/stufen.json`; verlorene Gewinnaussicht = Unterschied zwischen dem Wert des besten Zugs und
+    dem, was die Stufe im Mittel spielt (Stockfish, Gewinnaussicht statt Bauern); wo nicht gezählt werden kann, steht
+    der Wert als Schätzung gekennzeichnet in den Listen. Gebaut wird in dieser Reihenfolge, nicht nach
+    Vollständigkeit. **Stufen:** 1400, 1600, 1800, 2000, 2200, 2500. Jeder Kurs hat einen Kern für 1400 und freiwillige
+    Vertiefungen höherer Stufen im selben Film („Willst du wissen, was ein Meister hier sieht?“).
+13. **Ehrlich zum Ziel 2500.** Filme allein bringen niemanden auf 2500. Der Anteil, den dieser Plan ansetzt: bis 1600
+    etwa ein Drittel Lernen (Kurse, Muster), zwei Drittel Üben und eigene Partien mit Auswertung; ab 1800 höchstens
+    ein Fünftel neue Inhalte, der Rest gemischte Übung, Rechnen, lange Partien und deren Auswertung (Abschnitte 1
+    bis 12 und 25). Die Kurse liefern dafür die Sprache: Muster mit Namen, Bedingungen und Gegenbeispielen, auf die
+    Diagnose und Auswertung verweisen können. Das ist eine Planannahme, keine Messung; gemessen wird am Fortschritt
+    in der App.
+14. **Fallen, Statistik, Partien, Sprüche.** Je Eröffnung mindestens eine Falle, die die eigene Seite stellt, und eine,
+    in die sie tappt, mit Häufigkeit, richtiger Verteidigung und der Angabe, ob der Zug gesund ist oder nur auf den
+    Fehler hofft. Statistik nach Stufen (`kurse/stufen.json`): 1400 bis 2200 aus gewerteten Lichess-Partien, 2500+
+    online, Großmeister am Brett getrennt; keine Prozente unter n = 100; „3000“ heißt immer „online“. Je Eröffnung und
+    Musterfamilie ein belegter Bezug auf eine echte Partie oder einen prägenden Spieler (Quelle, legal nachgespielt;
+    keine erfundenen Zitate, Legenden als Legende). Je Muster, Eröffnung und Endspiel genau ein Merkspruch in
+    `kurse/merksprueche.json`, von einem zweiten Modell geprüft.
+15. **Unterhaltsam und lehrreich.** Einstieg mit Frage oder Schockmoment, vor jeder Auflösung raten lassen, ein
+    Hauptgedanke je Kapitel, Kapitel von ein bis zwei Minuten, Kern 8 bis 15 Minuten, trockener Humor ohne Albernheit
+    und nie auf Kosten des Lernenden. Der Wächter prüft, was sich prüfen lässt (Falle je Seite, Muster, Statistik,
+    Partie, Spruch, gleiche Satzanfänge über Kurse hinweg).
+16. **Pilot nach dem Nachtrag:** Londoner System mit dem griechischen Geschenk (einmal geht es, einmal nicht), je einer
+    Falle für jede Seite, der Tafel nach Stufen, einem belegten Partiebezug und einem Merkspruch; der Musterkurs
+    `m-griechisches-geschenk`; drei Endspiele. Spuren: MU (Musterkatalog), SF (Statistik nach Stufen).

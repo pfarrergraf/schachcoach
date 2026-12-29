@@ -835,6 +835,34 @@ und tauscht sie aus, sobald die echten auf main liegen. Änderungen an der Form 
   warum dieser Zug, warum der verlockende andere nicht, was der Plan ist, was der Gegner will; der Plan geht vor dem Engine-Zug (ist etwas deutlich
   stärker: beides nennen und abwägen); Stellung wiedererkennen statt auswendig lernen; ein Gedanke pro Satz, du-Form, keine Textbausteine;
   Fehler des Gegners heißen Fehler, zuerst die beste Verteidigung zeigen, nie ein Matt als erzwungen ausgeben, das es nicht ist.
+- **Nachtrag des Eigentümers (29.12., gilt vorrangig; Wortlaut in PLAN.md, Abschnitt 26, Punkt 10): übertragbare Muster als Rückgrat, Stufen bis 2500,
+  Fallen für beide Seiten, Statistik 1400 bis 3000, belegte Partien, Dramaturgie, Merksprüche.** Die Form wächst so (alles zusätzlich, nichts Altes ändert sich):
+  - **Stufe:** Kurs und Teil tragen `stufe` (`1400|1600|1800|2000|2200|2500`; fehlt sie am Teil, gilt die des Kurses). Der Kern jedes Kurses ist für 1400 verständlich.
+    Teil mit `tiefer:true` = freiwillige Vertiefung einer höheren Stufe: Die App fragt davor („Willst du wissen, was ein Meister hier sieht?“; Ja spielt den Teil, Nein springt
+    weiter), das Video zeigt nur den Kern und nennt den Link. Keine getrennten Filme je Stufe.
+  - **Muster:** dritte Kursart `art:'muster'`, Datei `kurse/m-<name>.json`, zusätzlich zu den Kursfeldern: `zeichen:['Erkennungszeichen, ein Satz', …]`,
+    `bedingungen:[{k, text, f?, a?}]` („geht nur, wenn …“, mit Feldern und Pfeilen), `geht:[Stelle]`, `gehtNicht:[Stelle]`, `in:[mindestens drei Kennungen e-…]`.
+    **Stelle** = `{fen, s?:'SAN vom Anfang bis zur Stellung', aus:'e-<id>' oder Name der Eröffnung, m:'Schlüsselzug', folge:[SAN…], warum, fehlt?:'k der verletzten Bedingung', besser?:'SAN'}`.
+    Verweis: `muster:['m-…']` an Kurs, Teil und im Objekt eines Schritts oder einer Frage; der Abspieler zeigt dort „Das kennst du aus …“ mit Sprung in den Musterkurs.
+    `kurse.js`: `mischung(M, n, zufall)` → gemischte Übung „Geht das hier?“ aus `geht` und `gehtNicht` (erst Ja/Nein, dann der Zug beziehungsweise der bessere Zug; Begründung über die
+    verletzte Bedingung). Übertragung statt Auswendiglernen: nie zweimal hintereinander dieselbe Eröffnung.
+  - **Falle:** Teil `art:'falle'` mit `fuer:'w'|'b'` (wer sie stellt), `haeufig:{n, anteil, stufe}` (wie oft der Fehlzug in den Daten kommt; unter n = 100 kein Anteil),
+    `gesund:true|false` (`true`: der Zug ist auch gegen die beste Antwort gut; `false`: er hofft nur auf den Fehler) und der richtigen Verteidigung als Folge. Jeder
+    Eröffnungskurs hat mindestens eine Falle, die die Seite des Lernenden stellt, und eine, in die sie selbst tappen kann.
+  - **Statistik nach Stufen:** Schritt `{stat:'<EPD>'|true, text?}` (`true` = die Stellung, die gerade auf dem Brett steht): Tafel „So spielen es 1400 … 2500+ … Großmeister“
+    unter oder neben dem Brett, Daten aus `kurse/stufen.json` (Spur sf; Form im Abschnitt SF). Kein Satz nennt eine Häufigkeit, die nicht dort oder in `human.json` steht.
+  - **Partiebezug:** `quellen`-Eintrag `{k, art:'partie', weiss, schwarz, ort, jahr, ergebnis, url, zuege?:'SAN der ganzen Partie', legende?:true}`. Spieler, Ort, Jahr und Züge müssen
+    belegt und legal nachgespielt sein (Test); ohne Beleg weglassen. Keine erfundenen Zitate oder Anekdoten; was nur überliefert ist, trägt `legende:true` und heißt im Text
+    „der Überlieferung nach“. Lebende Personen sachlich. Fremde Kommentare nie übernehmen.
+  - **Merksprüche:** eine gemeinsame Datei `kurse/merksprueche.json` `{<kennung>:{text, fuer:'<kurs-id>'}}`; `merksatz` im Kurs ist die Kennung dort (üblich: die Kurskennung).
+    Genau ein Spruch je Muster, Eröffnung und Endspiel: kurz, bildhaft, richtig, gern mit Rhythmus, kein erzwungener Reim; er kehrt in Film, Übung und Karte wieder.
+    Die Datei schreibt in der Pilotphase nur KA, in der Serie nur das Spruch-Paket (eine Spur, damit kein Spruch doppelt vorkommt); ein zweites Modell prüft Deutsch und Sinn.
+  - **Dramaturgie:** Der erste Teil beginnt mit einer Frage oder einem Schockmoment (höchstens drei Sätze bis dahin). Vor jeder Auflösung erst raten lassen. Höchstens ein neuer
+    Hauptgedanke je Kapitel, Kapitel von ein bis zwei Minuten, Hauptfilm 8 bis 15 Minuten (Kern). Trockener Humor ist erlaubt, nie albern, nie auf Kosten des Lernenden.
+  - **Die Prüfung meldet zusätzlich** (als Fehler bei Kursen mit `stand:'geprueft'`, sonst als Hinweis): Merkspruch fehlt oder doppelt; derselbe Satzanfang (erste vier Wörter) in mehr als
+    drei Kursen; Eröffnungskurs ohne Falle für jede Seite, ohne Muster, ohne Statistik-Schritt, ohne belegte Partie; Musterkurs mit weniger als zwei `geht` oder zwei `gehtNicht`
+    oder aus weniger als drei Eröffnungen; `muster`-Verweis auf eine Kennung, die es nicht gibt; `stat` ohne Eintrag in `kurse/stufen.json`; Kapitel mit mehr als einer Frage vor dem ersten Zug.
+
 
 ## KU – Meisterkurse: Format, Prüfung, Abspieler mit Mitmachen (Nachtauftrag 29.12.)
 
@@ -862,6 +890,16 @@ Nicht: Dateien von st, `folgen.js`, `zeigen.js`, `board.js` (nur lesen und benut
   falscher Antwort mit Widerlegung, Selberspielen und Link-Einstieg; Bilder ansehen (nichts überlappt, Text ohne Scrollen lesbar, Brett nicht verdeckt). Pfade der Bilder im Status.
 - [ ] KU.6 Stimme vorbereiten: `texte(K)` so, dass `voice.js` jeden Satz zerlegen kann (Zug am Satzanfang oder nach Doppelpunkt); Liste der Sätze je Kurs für den Integrator
   (`node tools/kurs-pruef.mjs <id> --texte`), Zahl unter `wiring`. Ohne Clips läuft der Film stumm mit Lesezeit.
+- [ ] KU.7 **Nachtrag (Schnittstelle, letzter Punkt). Reihenfolge: KU.1 → `ready` → KU.7a → `ready` → KU.2 und weiter.**
+  (a) `kurse.js`: `pruefe`, `bilder`, `schritte`, `texte`, `karten`, `kurz` kennen `stufe`, `tiefer`, `muster`, `art:'muster'` (`zeichen`, `bedingungen`, `geht`, `gehtNicht`, `in`),
+  `art:'falle'` (`fuer`, `haeufig`, `gesund`), Schritt `{stat}`, Quelle `art:'partie'`, `merksatz` als Kennung in `kurse/merksprueche.json`; neu `mischung(M, n, zufall)` und `kern(K)`
+  (Kurs ohne `tiefer`-Teile, für das Video). `tools/kurs-pruef.mjs` mit den zusätzlichen Meldungen der Schnittstelle (kursübergreifende Prüfungen bei `alle`). Probekurs `kurse/probe-m.json`
+  (Muster, mit je zwei `geht`/`gehtNicht`), in `probe-e.json` ein `tiefer`-Teil, eine Falle und ein `stat`-Schritt (mit Probedaten, als Probe gekennzeichnet). `format.md` nachtragen. Tests.
+  (b) Abspieler: Frage vor einem `tiefer`-Teil (Ja/Nein, Wahl je Kurs merken), Tafel für `{stat}` (Stufen als Zeilen, je Stufe die zwei bis drei häufigsten Züge mit Anteil und Punkten,
+  `n` klein darunter; unter 100 „zu wenig Partien“; Online- und Brett-Wertung sichtbar getrennt), Kennzeichen einer Falle (wer stellt sie, gesund oder nicht), Verweis „Das kennst du aus …“
+  mit Sprung in den Musterkurs und zurück, gemischte Übung „Geht das hier?“ (Ja/Nein, dann Zug; Ergebnis je Muster im Stand der App, falsche kommen früher wieder), Merkspruch als
+  Schlusstafel und auf der Karte. Sichtprüfung dieser Teile in `tests/kurse-sicht.mjs` (Tafel bei 390×800 ohne Scrollen neben dem Brett lesbar).
+
 
 ## KF – Meisterkurse: Film quer und hochkant, Metadaten, Kursübersicht (Nachtauftrag 29.12.)
 
@@ -887,6 +925,12 @@ Fragen hat dieselbe Form), danach auf `kurse.bilder` umstellen. Stockfish nicht 
   Website werden können: je Kurs eine eigene Adresse (`kurse.html?k=<id>`), Titel und Beschreibung im Kopf. Browserprüfung bei 390×800 und 1280×800, Bilder im Status.
 - [ ] KF.5 Umstellen auf `kurse.bilder`/`kurz` und die Probekurse von KU, sobald sie auf main liegen; `docs/meisterkurse/film.md` (Aufruf, Formate, Dauer je Film, Größe, Reihenfolge der Schritte bis
   zum fertigen Video samt Ton vom Integrator).
+- [ ] KF.6 **Nachtrag (Schnittstelle, letzter Punkt):** Das Video zeigt den Kern (`kurse.kern(K)`, ohne `tiefer`-Teile; an deren Stelle zwei Sekunden „Vertiefung für Stufe <n>: Link in der
+  Beschreibung“). Tafel für `{stat}` im Bild (quer rechts unter dem Satz, hochkant unter dem Brett; groß genug für das Handy), Kennzeichen „Falle“ mit Seite, Merkspruch als Schlusstafel
+  (drei Sekunden, quer und hochkant), Musterverweis als kleine Zeile („Muster: griechisches Geschenk“). Metadaten: Stufe im Titel oder in der ersten Zeile, Muster als Stichwörter,
+  Partiebezug mit Quelle in der Beschreibung, Kapitelmarken auch für Fallen. Kursübersicht: dritte Gruppe „Muster“, Filter nach Stufe, je Kurs der Merkspruch. Dauer des Kerns im Status
+  nennen (Ziel 8 bis 15 Minuten; liegt ein Kurs darüber oder darunter, meldet `tools/kurs-film.mjs` es).
+
 
 ## KE – Meisterkurse: die 20 Eröffnungen, Zugfolgen und Rechnungen (Nachtauftrag 29.12.)
 
@@ -910,6 +954,17 @@ feste Tiefe, Zwischenstand fortsetzbar außerhalb des Repos.
 - [ ] KE.4 Abweichungen: je Eröffnung die zwei bis drei häufigsten Züge des Gegners, die von der Hauptfolge abweichen (Anteil aus `human.json`), mit der Antwort des Repertoires oder der Strafe
   (Folge bis zum greifbaren Vorteil, gerechnet), dazu je Eröffnung zwei bis vier Stellen, die sich als Frage eignen (ein klar bester oder plantypischer Zug, ein verlockender falscher mit
   gerechneter Widerlegung). Test: alle Folgen legal, jede Stellung mit Wert und Tiefe, jede Häufigkeit belegt, Hauptfolge erreicht Matt oder Zug 30.
+- [ ] KE.5 **Nachtrag (Schnittstelle, letzter Punkt), zuerst London, zusammen mit KE.2:** je Eröffnung in `kurse/plan/eroeffnungen.json`
+  (a) `fallen`: mindestens eine Falle, die die Seite des Lernenden stellt, und eine, in die sie tappen kann (aus `traps.json`, `lessons/`, `human.json`; sonst selbst gefunden und gerechnet):
+  Stellung, Fehlzug, Häufigkeit des Fehlzugs (`n`, Anteil aus `human.json`; unter n = 100 kein Anteil), Strafe als gerechnete Folge, die richtige Verteidigung als Folge, `gesund` (Wert nach der
+  besten Antwort gegen den Wert des besten anderen Zugs; Schwelle nennen);
+  (b) `muster`: Kennungen aus `kurse/plan/muster.json` (Spur mu), die in Hauptfolge, Abweichungen oder Fallen vorkommen, mit Halbzug; für London Pflicht: eine Stellung, in der Lxh7+ geht,
+  und eine ähnliche, in der es nicht geht (mit mu abstimmen: gleiche Stellungen verwenden, Wunsch unter `wiring`);
+  (c) `partie`: ein belegter Bezug je Eröffnung (Spieler, Ort, Jahr, Ergebnis, Adresse, Züge legal nachgespielt), bevorzugt die Partie der Hauptfolge; dazu, wenn belegbar, wer die Eröffnung
+  geprägt hat (ein Satz Tatsache mit Quelle, kein Zitat). Ohne Beleg weglassen;
+  (d) `stat`: die EPD der Stellen, an denen der Film die Stufen-Tafel zeigen soll (Kernstellung, erste echte Weggabelung, Fallenstellung), damit sf sie zählt;
+  (e) `stufe` je Abschnitt der Hauptfolge (Kern 1400; was erst ab 1800 oder 2200 verständlich ist, als Vertiefung vormerken).
+
 
 ## KN – Meisterkurse: die 200 Endspiele, Stellungen und geprüftes Urteil (Nachtauftrag 29.12.)
 
@@ -935,12 +990,18 @@ nach ihrem üblichen Namen heißen (Lucena, Philidor, Vancura, Réti-Studie …)
   oder Opposition; ein Turmendspiel: Lucena), dann `ready`.
 - [ ] KN.4 Test: jede FEN legal, höchstens ein Eintrag je Stellung (auch gespiegelt), Urteil = Ziel, jede Folge legal und endet wie angegeben, jede Stellung mit Quelle des Urteils, Rang lückenlos 1 bis 200.
   `docs/meisterkurse/endspiele.md`: Tabelle (Rang, Name, Gruppe, Ziel, Urteil, Steine), Gewichtung, Zahl der Tablebase-Abfragen.
+- [ ] KN.5 **Nachtrag und Befund des Gegenlesens:** (a) Rang 14 (Bauerndurchbruch) hat acht Steine: Urteil mit Stockfish Tiefe 30, Folge 1.b6 mit **beiden** Schlagantworten durchgerechnet,
+  Vermerk `engine` („berechnet“) statt Tablebase. Dasselbe für jede Stellung über sieben Steinen. (b) Je Eintrag `stufe` (1400 bis 2500: ab welcher Spielstärke man das braucht und versteht) und,
+  wo es passt, `muster:[Kennungen aus kurse/plan/muster.json]` (zum Beispiel Turm auf der siebten Reihe, Abzug, Patt als Rettung). (c) Die Reihenfolge ist Lerngewinn: Häufigkeit in der Praxis
+  mal verlorene halbe und ganze Punkte bei 1200–1800 mal Übertragbarkeit; die Rechnung steht in `docs/meisterkurse/endspiele.md` (Schätzwerte als solche kennzeichnen).
+
 
 ## KA – Meisterkurse: Pilot (London und drei Endspiele) – startet der Integrator, sobald KU.1 und die Pilotdaten auf main liegen
 
-**Ziel:** Vier fertige Kurse als Maßstab für die Serie. **Grenzen:** neu `kurse/e-london.json`, `kurse/n-turmmatt.json`, `kurse/n-schluesselfelder.json`, `kurse/n-lucena.json` (Kennungen wie in der Liste von KN),
+**Ziel:** Fünf fertige Kurse als Maßstab für die Serie (London, das Muster „griechisches Geschenk“, drei Endspiele). **Grenzen:** neu `kurse/m-griechisches-geschenk.json`,
+`kurse/merksprueche.json`, `kurse/e-london.json`, `kurse/n-turmmatt.json`, `kurse/n-schluesselfelder.json`, `kurse/n-lucena.json` (Kennungen wie in der Liste von KN),
 je `<id>.wert.json` (erzeugt), `tests/kurse-pilot*.mjs`. Nur lesen: alles andere, vor allem `kurse/plan/*.json`, `folgen.js` (Ton der vorhandenen Folgen), `lessons/`, `endspiele.js`.
-Nichts aus dem Netz. Stockfish höchstens 6 Fäden. Maßstab für Texte: Schnittstelle oben.
+Nichts aus dem Netz. Stockfish höchstens 4 Fäden. Maßstab für Texte: Schnittstelle oben, samt Nachtrag (letzter Punkt).
 
 - [ ] KA.1 `e-london`: Hauptfilm aus der Folge von KE bis Matt oder Zug 30+: Absicht der Eröffnung, Plan beider Seiten, Mittelspiel, Übergang, Verwertung bis zum Ende; Kapitel so, dass jedes für sich
   verständlich ist; mindestens sechs Fragen an Entscheidungen (davon vier mit `karte`), zwei bis drei Abweichungen (`art:'abweichung'`) mit Strafe oder Antwort; `kurzfassung` (ein Gedanke, höchstens drei
@@ -949,3 +1010,65 @@ Nichts aus dem Netz. Stockfish höchstens 6 Fäden. Maßstab für Texte: Schnitt
   Übung gegen beste Gegenwehr (`baum` von KN). Die vorhandenen Texte aus `endspiele.js` (Titel, Tipps) aufnehmen, nicht widersprechen.
 - [ ] KA.3 Eigene Durchsicht am Brett: jeden Kurs in der App durchspielen (Playwright, 390×800 und 1280×800), jede Frage einmal richtig und einmal mit dem verlockenden Fehler; Bilder im Status.
   Liste der Schwächen, die das Werkzeug betreffen (für KU, KF), unter `wiring`. Dann `ready`.
+- [ ] KA.4 **Nachtrag (Schnittstelle, letzter Punkt), gilt für KA.1 bis KA.3 mit:** `e-london` beginnt mit einer Frage oder einem Schockmoment und enthält: das Muster „griechisches Geschenk“
+  einmal, wo es geht, und einmal in einer ähnlichen Stellung, wo es nicht geht (Stellungen von mu und ke), je eine Falle für jede Seite (`art:'falle'`, mit Häufigkeit, richtiger Verteidigung,
+  `gesund`), mindestens zwei Statistik-Schritte (`{stat}`; Sätze dazu nennen nur Zahlen aus `kurse/stufen.json`), einen belegten Partiebezug (aus `kurse/plan/eroeffnungen.json`), genau einen
+  Merkspruch, einen Kern für 1400 von 8 bis 15 Minuten in Kapiteln von ein bis zwei Minuten und ein bis zwei Vertiefungen (`tiefer:true`, Stufe 1800 oder höher). Dazu der Musterkurs
+  `m-griechisches-geschenk` (Erkennungszeichen, Bedingungen am Brett, je mindestens drei `geht` und `gehtNicht` aus mindestens drei Eröffnungen, Merkspruch, belegte Partie, gemischte Übung).
+  Die drei Endspiele verweisen auf Muster, wo es passt, und tragen je einen Merkspruch. Fünf Sprüche in `kurse/merksprueche.json`. Fehlen Daten von sf, mu oder ke noch: mit dem bauen, was auf
+  main liegt, die Lücke unter `wiring` nennen, nichts erfinden (keine Zahl, keine Partie ohne Quelle).
+
+## MU – Meisterkurse: Musterkatalog (Nachtrag des Eigentümers 29.12.)
+
+**Ziel:** Ein Katalog von 30 bis 40 übertragbaren Mustern, geordnet nach Lerngewinn, jedes mit Erkennungszeichen, Bedingungen, Stellungen, in denen es geht, und ähnlichen, in denen es
+**nicht** geht. Nur Auswahl, Stellungen, Zugfolgen, Bedingungen als Stichpunkte und Rechnungen; **keine ausformulierten Lehrtexte und keine Merksprüche** (die schreibt KA beziehungsweise die Serie).
+**Grenzen:** neu `kurse/plan/muster.json`, `docs/meisterkurse/muster.md`, `tools/kurs-muster.mjs`, `tests/kurs-plan-m*.mjs`. Nur lesen: `muster.js`, `traps.json`, `lessons/`, `folgen.js`,
+`matt.js`, `faustregeln.js`, `human.json`, `linien.json`, `vorrat/`, `kurse/plan/eroeffnungen.json`, `kurse/plan/endspiele.json`. Netz nur lesend und sparsam: Meister-Explorer von Lichess
+(`explorer.lichess.ovh/masters`, eine Abfrage je Sekunde, zwischenspeichern, bei 429 eine Minute Pause) und für ältere Partien eine belegbare öffentliche Seite (zum Beispiel der Wikipedia-Artikel
+der Partie; nur Tatsachen: Spieler, Ort, Jahr, Züge; keine Kommentare übernehmen). Kein Schlüssel, keine Anmeldung, nichts herunterladen. Stockfish höchstens 4 Fäden, `nice -n 15`, Zwischenstand
+fortsetzbar unter `$HOME/.local/share/schachcoach/kurse/muster/` (sonst `/tmp/schachcoach-kurse/muster/`). Schnittstelle Meisterkurse gilt (Regeln für alle, Nachtrag).
+**Fertig heißt:** `npm test` und `npm run check` grün; Abnahmen MU.1 bis MU.5.
+
+- [ ] MU.1 Katalog in `kurse/plan/muster.json`: 30 bis 40 Einträge `{id:'m-<name>', rang, name, familie, stufe, zeichen:[Stichpunkte], bedingungen:[{k, kurz}], in:[mindestens drei Eröffnungen,
+  als Kennung e-… aus der Liste oder mit Namen], lerngewinn:{haeufig, verlust, uebertragbar, geschaetzt:true|false}}`. Pflicht darin: Schwäche f7/f2, griechisches Geschenk (Lxh7+), Grundreihe,
+  Abzug und Doppelschach, Turm auf der siebten Reihe, Fesselung auf der e-Linie, Springervorposten, Minoritätsangriff, isolierter Damenbauer, schlechter Läufer, offene h-Linie, Königsangriff bei
+  ungleichen Rochaden, Gabel, Spieß, Überlastung, Ablenkung, Hinlenkung, ersticktes Matt, Läuferpaar, Freibauer, Bauernhebel, schwache Felderfarbe, Zwischenzug, Opfer auf e6/f7, Dauerschach als Rettung.
+  Rang = Häufigkeit mal verlorene Gewinnaussicht bei 1200–1800 mal Übertragbarkeit; wo sich die Häufigkeit zählen lässt (`human.json`, `traps.json`), zählen, sonst schätzen und `geschaetzt:true`.
+  Stufen 1400 bis 2500 ehrlich vergeben. `docs/meisterkurse/muster.md` mit Tabelle und Rechnung. **Zuerst die Liste, dann sofort MU.2, dann `ready`.**
+- [ ] MU.2 **Pilotmuster `m-griechisches-geschenk` vollständig:** Bedingungen als prüfbare Stichpunkte (Läufer auf der Diagonale b1–h7, Springer kann nach g5, Dame kann nach h5, kein Verteidiger auf f6,
+  das Feld g5 ist nicht gedeckt beziehungsweise Lxg5 kostet nichts, Fluchtweg des Königs über g6/f5, Rolle des Bauern e5 und des Läufers c1/f4 …), mindestens fünf Stellungen `geht` und fünf
+  `gehtNicht` aus mindestens vier Eröffnungen, **davon je eine aus dem Londoner System** (für den Pilotfilm; mit ke abstimmen, was in dessen Hauptfolge und Abweichungen vorkommt: lies
+  `kurse/plan/eroeffnungen.json` auf main) und weitere etwa aus Französisch, Colle, Damengambit, Sizilianisch-Alapin. Jede Stellung mit `s` (legale Zugfolge vom Anfang), Schlüsselzug, Folge gegen die
+  **beste** Verteidigung (Kg6 und Kg8 beide), Stockfish Tiefe 26 mit drei Varianten; `geht` nur, wenn das Opfer der beste Zug ist oder höchstens 0,3 Bauern hinter dem besten liegt und klar gewinnt;
+  `gehtNicht` nur, wenn das Opfer mindestens 1,5 Bauern verliert, mit Widerlegung, verletzter Bedingung (`fehlt`) und dem besseren Zug. Jede `gehtNicht`-Stellung soll einer `geht`-Stellung
+  ähnlich sehen (ein Unterschied, der die Bedingung verletzt). Dazu der Partiebezug (MU.4) für dieses Muster. **Dann `ready`.**
+- [ ] MU.3 Die übrigen Muster in der Reihenfolge des Rangs: je mindestens zwei `geht` und zwei `gehtNicht` (bei Strukturmustern wie Minoritätsangriff oder isolierter Bauer: „Plan trägt“ / „Plan trägt
+  nicht“, mit gerechnetem Abstand) aus mindestens drei Eröffnungen, gerechnet wie in MU.2. Nach je fünf Mustern `ready`.
+- [ ] MU.4 Partiebezug je Musterfamilie: eine echte Partie, in der das Muster entscheidet, mit Weiß, Schwarz, Ort, Jahr, Ergebnis, Adresse der Quelle und allen Zügen bis zur Musterstellung
+  (legal nachgespielt im Test). Was nur überliefert ist, als `legende:true`. Findet sich kein Beleg: Feld weglassen und in `muster.md` nennen. Keine Zitate, keine Anekdoten.
+- [ ] MU.5 Test: jede FEN legal und über `s` erreichbar, jede Folge legal, jedes Urteil mit Wert und Tiefe, `geht`/`gehtNicht` halten die Schwellen, jedes Muster in mindestens drei Eröffnungen, Rang lückenlos,
+  keine Stellung doppelt. Wünsche an die Form unter `wiring` (für KU).
+
+## SF – Meisterkurse: Statistik nach Stufen, 1400 bis Großmeister (Nachtrag des Eigentümers 29.12.)
+
+**Ziel:** `kurse/stufen.json`: was jede Spielstärke in den Stellungen der Kurse spielt und wie oft sie damit gewinnt. Rohdaten liegen auf dem PC, **nichts herunterladen:**
+`$HOME/.local/share/schachcoach/roh/lichess_head.pgn.zst` (gewertete Lichess-Partien, alle Wertungen; Vorbild `tools/human.py`) und `$HOME/.local/share/schachcoach/roh/elite/`
+(Online ab 2500 und Großmeister am Brett; Vorbild `tools/elite.py`, dort stehen Quellen und Lizenzen).
+**Grenzen:** neu `tools/stufen.py` (oder `.mjs`), `kurse/stufen.json`, `docs/meisterkurse/stufen.md`, `tests/kurs-stufen*.mjs`. Nur lesen: `tools/human.py`, `tools/elite.py`, `human.json`, `elite.json`,
+`kurse/plan/*.json`, `kurse/*.json`. `human.json` und `elite.json` bleiben unverändert. Zwischenstand (Zugbaum je Stufe) nur unter `$HOME/.local/share/schachcoach/kurse/stufen/`
+(sonst `/tmp/schachcoach-kurse/stufen/`), nie `.cache/`. Python über `uv run --no-project --with chess --with zstandard` (ist der uv-Zwischenspeicher nicht beschreibbar: `UV_CACHE_DIR=/tmp/uv-sf`);
+läuft das nicht, in Node zählen. Kein Stockfish. Nichts ins Netz. Schnittstelle Meisterkurse gilt.
+**Fertig heißt:** `npm test` und `npm run check` grün; Abnahmen SF.1 bis SF.3.
+
+- [ ] SF.1 Stufen festlegen und zählen: `1400` (Lichess 1300–1499), `1600` (1500–1699), `1800` (1700–1899), `2000` (1900–2099), `2200` (2100–2399), `2500+` (online ab 2500, aus `elite/`; im Text immer
+  „online“; „3000“ gibt es fast nur dort) und `GM` (Großmeister am Brett, FIDE, aus den Broadcasts). Lichess-Wertung und FIDE-Wertung nie in einer Stufe mischen; in `stufen.md` nennen, dass Lichess-Zahlen
+  höher liegen als FIDE-Zahlen. Gezählt wird der Zug des Spielers der Stufe (wie `elite.py`), Bullet ausgelassen, Bedenkzeit nennen. Ein Durchlauf baut je Stufe einen Zugbaum bis Halbzug 40
+  (Stellungen ab n = 20 behalten) als fortsetzbaren Zwischenstand außerhalb des Repos; `tools/stufen.py baum`. Zahl der Partien je Stufe in `stufen.md`.
+- [ ] SF.2 `tools/stufen.py bauen` schreibt `kurse/stufen.json` `{v:1, stufen:[{k, von, bis, art:'online'|'brett', quelle, partien}], k:{<EPD>:{<stufe>:[n, [[san, anteil, punkte], …]]}}}`
+  (EPD = erste vier FEN-Felder wie in `human.json`; höchstens vier Züge je Stufe, Anteil ab 3 %; `punkte` = Ergebnis des Ziehenden mit diesem Zug, 0 bis 1; **unter n = 100 nur `[n]` ohne Züge**).
+  Stellungen: die Kernstellungen und jede Stellung der Hauptfolgen, Abweichungen, Fallen und `stat`-Stellen aus `kurse/plan/eroeffnungen.json`, die `s`-Stellungen aus `kurse/plan/muster.json`, alle
+  `{stat:'<EPD>'}` in `kurse/*.json`, dazu je Kernstellung die Stellungen nach den drei häufigsten Antworten. Der Lauf ist wiederholbar (neue Stellungen kommen dazu, sobald ke und mu liefern; der
+  Integrator ruft ihn später selbst auf). Datei höchstens 600 kB. **Erste Fassung mit den 20 Kernstellungen und allem, was für London auf main liegt, dann sofort `ready`.**
+- [ ] SF.3 `docs/meisterkurse/stufen.md`: Quellen, Lizenzen, Stufen, Partien je Stufe, Grenzen (Monat der Daten, Online gegen Brett, kleine Mengen), drei Beispiele „wo sich das Spiel der Starken
+  unterscheidet“ (Stellungen, in denen der häufigste Zug von 1400 und von 2200+ auseinanderfallen, mit Zahlen). Test: jede EPD gültig, Anteile je Stufe höchstens 1, kein Zug unter n = 100, jeder
+  Zug in der Stellung legal, jede Kernstellung der Liste vorhanden, Stufen vollständig beschrieben.

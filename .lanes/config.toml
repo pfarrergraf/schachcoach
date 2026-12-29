@@ -305,6 +305,19 @@ section = "KA"
 port = 8997
 budget = { rounds_per_day = 100 }
 
+# Nachtrag des Eigentümers (29.12.): Musterkatalog und Statistik nach Stufen, nur neue Dateien.
+[lanes.mu]
+role = "kurscodex"
+section = "MU"
+port = 8998
+budget = { rounds_per_day = 100 }
+
+[lanes.sf]
+role = "kurscodex"
+section = "SF"
+port = 8999
+budget = { rounds_per_day = 30 }
+
 [schedule]
 safety_net = "3h"
 poll = "5m"
