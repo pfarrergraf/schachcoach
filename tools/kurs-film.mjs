@@ -78,14 +78,14 @@ export function dateiFuerURL(url){
  if(!['/tools/kurs-film.html','/board.js','/chess.js','/explain.js','/style.css'].includes(name)&&!/^\/pieces\/[wb][KQRBNP]\.svg$/.test(name))return null;
  const p=path.join(ROOT,name);return fs.realpathSync(p)===p?p:null;
 }
-async function server(){
+export async function filmserver(){
  const srv=http.createServer((q,r)=>{try{const p=dateiFuerURL(q.url);if(!p){r.writeHead(404);return r.end()}
   const type={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
   r.writeHead(200,{'content-type':type[path.extname(p)]});r.end(fs.readFileSync(p));
  }catch{r.writeHead(404);r.end()}});
  await new Promise((ok,no)=>{srv.once('error',no);srv.listen(8992,'127.0.0.1',ok)});return srv;
 }
-function browser(profil){
+export function filmbrowser(profil){
  const chrome=process.env.CHROME||['/usr/bin/chromium','/usr/bin/google-chrome','/home/benjamin_graf/.local/bin/chromium'].find(p=>fs.existsSync(p));
  if(!chrome)throw Error('Chrome/Chromium fehlt (CHROME setzen).');
  // CDP über Pipes, damit kein weiterer lokaler Serverport belegt wird. Software-Rendering ohne GPU.
@@ -142,7 +142,7 @@ export async function render(F,P,opt){
  const plan=drehplan(P,{format:opt.format,dauer:text=>ton(text).length/2/HZ});
  const tmp=fs.mkdtempSync(path.join(out,'render-'));let srv,ch;
  try{
-  srv=await server();ch=browser(path.join(tmp,'profil'));
+  srv=await filmserver();ch=filmbrowser(path.join(tmp,'profil'));
   const {targetId}=await ch.cdp('Target.createTarget',{url:'about:blank'}),{sessionId}=await ch.cdp('Target.attachToTarget',{targetId,flatten:true});
   const c=(m,p)=>ch.cdp(m,p,sessionId),js=async expression=>{const r=await c('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||'Browser-JavaScript fehlgeschlagen');return r.result.value};
   await c('Emulation.setDeviceMetricsOverride',{...FORMATE[opt.format],deviceScaleFactor:1,mobile:false});

@@ -4,14 +4,15 @@
   "done": false,
   "waits_on": [],
   "wiring": [
-    "Runner: Volles Gate außerhalb der Sandbox fahren. KF-Tests grün (9 Einzeltests sowie beide KF-Dateien im Gesamt-Gate), tools/check.mjs grün mit drei bestehenden Hinweisen. Gesamt-Gate zuletzt 149/154: bekannte Bestandsfehler in be-messung/profil/syntax/varianten und zusätzlich kg-warnung; kg-warnung danach isoliert 5/5 grün. Alle fünf Testdateien unverändert gegenüber main. Details und Logs: lanes/status/kf.md. Bereitmeldung nach den Regeln für Sandbox-/Bestandsbefunde.",
-    "Integrator: Für späteren echten Ton einen separaten Stimme-B-Packexport außerhalb von Repository, audio/, .cache/ und _scratch/ bereitstellen. Format wie voice.js, index.json zusätzlich stimme:B; CLI --clips-dir. Dokumentiert in docs/meisterkurse/film.md. KF.2 und KF.4 sind davon unabhängig. Keine Shared-File-Änderung für KF.1 nötig."
+    "Runner: Volles Gate außerhalb der Sandbox fahren. KF vollständig 16/16 grün einschließlich echter Browser-Bildabnahme. Vorgeschriebenes Gesamt-Gate beendet: 153/158, fünf Sandbox-/Bestandsbefunde (Browser-Listener sowie be-messung/profil/syntax/varianten, letztere vier unverändert gegenüber main). tools/check.mjs grün mit drei bestehenden Gambit-Hinweisen. Logs und Diagnosen: lanes/status/kf.md.",
+    "Integrator: Erneuerte stumme Probevideos unter /tmp/schachcoach-kurse/film/kf-probe/zeig-london-plan.{quer,hoch}.mp4, jeweils 146 s; können wie angekündigt kopiert werden. Sechs tatsächlich angesehene Standbilder unter /tmp/schachcoach-kurse/film/kf-bildtest/. Rückmeldungen kf-sicht umgesetzt bzw. Pfeile browsergeprüft.",
+    "Integrator: Für späteren echten Ton einen separaten Stimme-B-Packexport außerhalb von Repository, audio/, .cache/ und _scratch/ bereitstellen. Format wie voice.js, index.json zusätzlich stimme:B; CLI --clips-dir. Dokumentiert in docs/meisterkurse/film.md. KF.4 ist davon unabhängig."
   ],
   "questions": [],
-  "next": "KF.2: Automatisierten Browser-Bildtest unter tests/kurs-film*.mjs bauen: drei Einzelbilder je Format aus einer vorhandenen Folge, Maße/Textüberlauf/vollständiges Brett prüfen, bei fehlendem ffmpeg ausdrücklich überspringen. Probevideos und vier bereits angesehene Bilder liegen unter /tmp/schachcoach-kurse/film/kf-probe/ (siehe Status). Je Format drei Bilder erzeugen, ansehen und dokumentieren; KF.2 ist noch offen. Server nur Port 8992. Zuerst Antwortdatei /mnt/c/ai/Schachcoach/handoff/answers/kf.md prüfen (fehlte bisher). KF.1 und KF.3 sind abgeschlossen; danach KF.4, KU-Umstellung erst KF.5.",
+  "next": "KF.4: Kursübersicht kurse.html und kurse-seite.js mit Tests unter tests/kurs-seite*.mjs erstellen; nur kurse/index.json laden, hell/dunkel, Handy zuerst, Eröffnungen/Endspiele, eigene Kursadresse ?k=<id> samt Kopfmetadaten, Mitspiellinks und optionales Video. Browserabnahme auf Port 8992 bei 390×800 und 1280×800, Bilder ansehen und Status dokumentieren. Zuerst Antwortdatei /mnt/c/ai/Schachcoach/handoff/answers/kf.md lesen. Danach KF.5 und KF.6 in eigenen Scheiben. KF.1–KF.3 abgeschlossen.",
   "round": {
     "turns": 1,
-    "minutes": 35,
+    "minutes": 14,
     "account": "x2"
   }
 }

@@ -43,7 +43,7 @@ Bei `alle` werden alle Eingaben geprüft, bevor die erste Metadatendatei geschri
 Es wird nichts hochgeladen.
 
 Prüfung mit synthetischen Kursen und Zeitleisten: `node --test tests/kurs-film-meta.test.mjs`.
-Der Renderablauf steht unten. Die Bildabnahme folgt mit KF.2, die Umstellung auf KU mit KF.5.
+Der Renderablauf und die Bildabnahme stehen unten. Die Umstellung auf KU folgt mit KF.5.
 
 ## Rendern (KF.1)
 
@@ -78,8 +78,7 @@ Kurzfassung abgelehnt; das Werkzeug beschleunigt keine Texte und schneidet keine
 
 Die Filmseite prüft bei jedem Bild die Bildgrenzen und den Textüberlauf. Lange Texte werden bis
 auf 30 Pixel verkleinert; passen sie weiterhin nicht vollständig, stoppt der Lauf mit einer
-Fehlermeldung. Titel und Kapitel werden ebenfalls auf Überlauf geprüft. Ein fertiger Lauf ist
-noch keine Bildabnahme nach KF.2: Die drei Standbilder pro Format und Probevideos folgen dort.
+Fehlermeldung. Titel und Kapitel werden ebenfalls auf Überlauf geprüft. Die automatisierte Bildabnahme ergänzt diese Prüfung durch echte Browserbilder (siehe unten).
 
 ### Stimme B außerhalb der Tabu-Pfade
 
@@ -103,3 +102,26 @@ Prüfung ohne Browser: `node tests/kurs-film.test.mjs` (Ablauf, Zeiten, Fragen,
 Drei-Minuten-Grenze, Notation, begrenzter Assetserver, externer Stimme-B-Export und Videoabnahme).
 Ein zusätzlicher Regressionstest encodiert ein kleines synthetisches Standbildvideo und prüft
 dessen echte Dauer. Fehlen ffmpeg/ffprobe, überspringt er diese Prüfung mit einem Hinweis.
+
+## Bildabnahme (KF.2)
+
+```sh
+node --test tests/kurs-film-bild.test.mjs
+```
+
+Der Test nutzt denselben begrenzten Assetserver und denselben Software-Browser wie der Renderer,
+ausschließlich Port 8992. Aus der ersten vorhandenen Folge entstehen je drei PNG-Bilder: erstes
+Pfeilbild, längster Lehrtext, Merksatz. Ausgabe:
+`/tmp/schachcoach-kurse/film/kf-bildtest/<id>.<quer|hoch>.<1|2|3>.png`.
+Er prüft die tatsächlichen PNG-Maße, Bildgrenzen und Überlauf aller Textkästen, das quadratische
+vollständige Brett einschließlich Figuren und Koordinaten sowie Anzahl und gültige Geometrie
+der Folgenpfeile. Ein absichtlich überlanger Text muss den Überlaufwächter auslösen.
+Eine zusätzliche Frage aus einem echten Folgenzug prüft die Seite am Zug, den Pausenbalken und
+das Verbergen der Lösungspfeile bis zur Auflösung, jeweils in beiden Formaten.
+Fehlen ffmpeg oder Chromium, wird die Bildabnahme ausdrücklich mit Grund übersprungen.
+Sandboxfehler beim lokalen Listener sind Fehler und werden im Spurstatus dokumentiert;
+der Runner muss die Prüfung dann außerhalb dieser Einschränkung fahren.
+
+Hochkant steht das Brett näher am Titel; der Lehrtext beginnt mit 49 Pixeln und passt sich
+bei Bedarf bis 30 Pixel an. Die sechs Standbilder müssen zusätzlich tatsächlich angesehen werden.
+Probevideos und Bildabnahme mit Pfaden stehen in `lanes/status/kf.md`.

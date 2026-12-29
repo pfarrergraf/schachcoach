@@ -19,10 +19,10 @@ body{display:block;position:relative;width:1920px;height:1080px}
 #pause{height:16px;background:#364350;border-radius:8px;overflow:hidden;flex:none}#pause i{display:block;height:100%;background:#9ec1ff;width:100%}
 #hinweis{position:absolute;left:1010px;right:52px;bottom:52px;font-size:27px;color:#bbc6cf;line-height:1.3}
 body.hoch{width:1080px;height:1920px}
-.hoch #kopf{left:36px;right:36px;top:68px;height:194px}.hoch #titel{white-space:normal;text-align:left;overflow:visible;text-overflow:clip;flex:none;font-size:49px}.hoch #kopf small{font-size:30px}
-.hoch #brett{left:36px;top:280px;width:1008px}.hoch #board{width:936px!important;height:936px!important}.hoch #wert{width:60px}
-.hoch #inhalt{left:36px;right:74px;top:1250px;bottom:140px;gap:16px}.hoch #kapitel{flex:none;padding-bottom:3px;font-size:32px}
-.hoch #zugzeile{flex:none;font-size:29px;min-height:42px}.hoch #phase{flex:none;font-size:34px;min-height:42px}.hoch #text{font-size:41px}
+.hoch #kopf{left:36px;right:36px;top:30px;height:180px}.hoch #titel{white-space:normal;text-align:left;overflow:visible;text-overflow:clip;flex:none;font-size:49px}.hoch #kopf small{font-size:30px}
+.hoch #brett{left:36px;top:210px;width:1008px}.hoch #board{width:936px!important;height:936px!important}.hoch #wert{width:60px}
+.hoch #inhalt{left:36px;right:74px;top:1180px;bottom:140px;gap:16px}.hoch #kapitel{flex:none;padding-bottom:3px;font-size:32px}
+.hoch #zugzeile{flex:none;font-size:29px;min-height:42px}.hoch #phase{flex:none;font-size:34px;min-height:42px}.hoch #text{font-size:49px}
 .hoch #hinweis{left:36px;right:74px;bottom:55px;font-size:27px}
 </style></head><body>
 <header id="kopf"><small>Schachcoach · Meisterkurs</small><h1 id="titel"></h1></header>
@@ -43,9 +43,9 @@ window.bild=async (b,rest=1)=>{
  if(b.m&&b.last)B.badge(b.last.to,b.m,b.m.includes('?')?'trap':'good');
  const wert=$('#wert'),zahl=wert.querySelector('b'),we=b.weiss,dr=F.side==='b';wert.classList.toggle('dreh',dr);
  wert.style.setProperty('--w',b.wert.p+'%');zahl.textContent=b.wert.t;zahl.className=(we!==dr?'u ':'o ')+(we?'we':'sw');
- $('#kapitel').textContent=b.k;$('#zugzeile').textContent=b.zeile;$('#phase').textContent=b.phase==='frage'?'Was spielst du?':b.phase==='antwort'?'Auflösung':'';
+ $('#kapitel').textContent=b.k;$('#zugzeile').textContent=b.zeile;$('#phase').textContent=b.phase==='frage'?'Was spielst du? · '+(b.fen.split(' ')[1]==='w'?'Weiß':'Schwarz')+' am Zug':b.phase==='antwort'?'Auflösung':'';
  $('#text').textContent=b.text||'';$('#pause').style.visibility=b.phase==='frage'?'visible':'hidden';$('#pause i').style.width=Math.max(0,Math.min(1,rest))*100+'%';
- passe($('#text'),F.format==='hoch'?41:42,30);passe($('#zugzeile'),F.format==='hoch'?29:31,23);
+ passe($('#text'),F.format==='hoch'?49:42,30);passe($('#zugzeile'),F.format==='hoch'?29:31,23);
  still();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));still();
  const fehler=window.pruefe();if(fehler.length)throw Error(fehler.join('; '));return true;
 };
