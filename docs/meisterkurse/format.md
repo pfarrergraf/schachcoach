@@ -89,7 +89,7 @@ Gegenlesen und der Zeigen-Schicht im Abspieler. Fragen werden in der Stellung vo
 | `merkspruch(K, sprueche)` | Text des Merkspruchs: Kennung in `sprueche`, ein alter Satz in `merksatz` gilt weiter; `null`, wenn er fehlt |
 | `mischung(M, n, zufall)` | „Geht das hier?“ aus `geht` und `gehtNicht` eines Musterkurses: höchstens `n` Stellen (fehlt `n`: alle), nie zweimal hintereinander dieselbe Eröffnung (`aus`), solange es geht; `zufall()` wie `Math.random`. Jede Stelle `{…Stelle, id:'<muster>|geht|<i>'` bzw. `'<muster>|nicht|<i>', muster, geht, seite, bedingung}` (`bedingung` = die verletzte bei `gehtNicht`) |
 | `kern(K)` | Kurs ohne `tiefer`-Teile (für das Video); weiterlaufende Teile bekommen ihre Startstellung als `fen`, `kurzfassung` zeigt auf die neuen Teilnummern |
-| `bilder(K)` | je Zug ein Bild wie `Fo.bilder` (`k, anfang, fen, last, zug, text, m, neben, h, a`), dazu `nr`, `teil`, `abweichung`, `felder`, `hk`, `vor` (Stellung vor dem Schritt), `roh`; seit dem Nachtrag `haupt` (gehört zum Hauptfilm), `stufe` (des Teils, sonst des Kurses), `tiefer`, `falle:{fuer, haeufig, gesund, verteidigung}` oder `null`, `stat` (EPD der Tafel) oder `null`, `muster` (Verweise des Schritts, beim Bild mit dem Text; bei einer Frage beim Antwortbild). Eine Frage gibt zwei Bilder: `frage:{…Frage, fen, seite, nr}` ohne Zug und ohne Pfeile (nichts verrät die Antwort), dann die Antwort mit `zug`, `text:t`, `a`, `felder`, `antwort:true`. |
+| `bilder(K)` | je Zug ein Bild wie `Fo.bilder` (`k, anfang, fen, last, zug, text, m, neben, h, a`), dazu `nr`, `teil`, `abweichung`, `felder`, `hk`, `vor` (Stellung vor dem Schritt), `roh`; seit dem Nachtrag `haupt` (gehört zum Hauptfilm), `stufe` (des Teils, sonst des Kurses), `tiefer`, `falle:{fuer, haeufig, gesund, verteidigung, fehlzug}` oder `null`, `stat` (EPD der Tafel) oder `null`, `muster` (Verweise des Schritts, beim Bild mit dem Text; bei einer Frage beim Antwortbild). Eine Frage gibt zwei Bilder: `frage:{…Frage, fen, seite, nr}` ohne Zug und ohne Pfeile (nichts verrät die Antwort), dann die Antwort mit `zug`, `text:t`, `a`, `felder`, `antwort:true`. |
 | `schritte(K)` | `[{nr, teil, k, abweichung, x, fen}]`, `x` = Schritt wie im Kurs, `fen` = Stellung davor |
 | `kapitel(K)` | `[{k, nr}]` – erste Schrittnummer je Teil, dazu `tiefer:true` bzw. `falle:true` |
 | `texte(K, {sprueche})` | alle Sätze für die Stimme ohne Doppelte (Schritte, Fragen mit `q h t ok w sonst`, Text der Statistik-Schritte, Verteidigung der Fallen, Merkspruch, Übungen; beim Musterkurs `zeichen`, Bedingungen und `warum` der Stellen) |
@@ -111,9 +111,10 @@ Verweise auf `probe-m`), `probe-m.json` (Musterkurs), `probe-merksprueche.json` 
   nicht zum Hauptfilm, und der nächste Teil ohne `fen` und `s` geht am Ende des letzten Hauptteils weiter. Darum landet „Nein, weiter“ in der App
   dort, wo der Kern weitergeht. `kern(K)` lässt die Vertiefungen weg (Video).
 - **Falle** Teil `art:'falle'`, ebenfalls ein Nebenteil: `fuer:'w'|'b'` (wer sie stellt), `gesund:true|false`, `haeufig?:{n, anteil?, stufe}`
-  (`anteil` 0 bis 1 erst ab `n` = 100; fehlt `haeufig`, ist das ein Hinweis) und **`verteidigung:{s:'SAN-Folge', t:'warum'}`**. Der Teil beginnt
-  in der Stellung, in der der Gegner der stellenden Seite zieht: Der erste Zug des Teils ist der Fehlzug, `verteidigung.s` die richtige Folge ab
-  derselben Stellung, mit einem anderen ersten Zug.
+  (`anteil` 0 bis 1 erst ab `n` = 100; `stufe` wie am Kurs oder als Schlüssel aus `kurse/stufen.json`, also auch `'2500+'`, `'GM'`; fehlt `haeufig`,
+  ist das ein Hinweis) und **`verteidigung:{s:'SAN-Folge', t:'warum'}`**. **Fehlzug** ist der erste Zug im Teil von der Seite, die hineintappt
+  (davor darf der Köder der stellenden Seite stehen); `verteidigung.s` ist die richtige Folge ab der Stellung vor dem Fehlzug, mit einem anderen
+  ersten Zug. `bilder()` liefert dazu `falle.fehlzug:{nr, san, fen}` (`fen` = Stellung davor).
 - **Statistik-Schritt** `{stat:true|'<EPD>', text?, muster?}`: Tafel „So spielen es die Stufen“ für die Stellung auf dem Brett (`true`) oder die genannte;
   kein Zug, die Nummer zählt wie jeder Schritt. Daten aus `kurse/stufen.json` (Spur sf).
 - **Verweis** `muster:['m-<name>', …]` an Kurs, Teil, Schritt (im Objekt `{…}` des Schritts), Frage und Statistik-Schritt.
@@ -126,8 +127,8 @@ Verweise auf `probe-m`), `probe-m.json` (Musterkurs), `probe-merksprueche.json` 
 - **Merkspruch** `merksatz` ist die Kennung in `kurse/merksprueche.json` `{<kennung>:{text, fuer:'<kurs-id>'}}` (üblich: die Kurskennung).
   Ein alter Satz in `merksatz` gilt weiter (Hinweis). Die Datei schreibt in der Pilotphase nur KA.
 
-**Fehler** (`pruefe`): falsche Form dieser Felder, `tiefer` ohne höhere Stufe, Falle ohne `fuer`, `gesund` oder `verteidigung`, Fehlzug der
-stellenden Seite, Verteidigung nicht regelgerecht oder mit dem Fehlzug, `anteil` unter `n` = 100, Partie ohne Spieler, Ort, Jahr, Ergebnis,
+**Fehler** (`pruefe`): falsche Form dieser Felder, `tiefer` ohne höhere Stufe, Falle ohne `fuer`, `gesund` oder `verteidigung`,
+Falle ohne Zug der Seite, die hineintappt, Verteidigung nicht regelgerecht oder mit dem Fehlzug, `anteil` unter `n` = 100, Partie ohne Spieler, Ort, Jahr, Ergebnis,
 Beleg oder mit falschen Zügen, Stelle mit falscher Folge oder falschem `fehlt`.
 
 **Hinweise** (`hinweise`, `quer`; Fehler bei Kursen, die `kurse/index.json` als `geprueft` führt): `stufe` fehlt; Merkspruch fehlt, gehört zu

@@ -10,6 +10,8 @@ export const ANFANG='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 export const HERKUNFT={B:'Buch/Theorie',M:'Meisterpartie',S:'Statistik',E:'Stockfish',T:'Tablebase'};
 export const ZEICHEN=['!!','!','!?','?!','?','??'];
 export const STUFEN=[1400,1600,1800,2000,2200,2500];
+// Schlüssel der Stufen in kurse/stufen.json (Spur sf); haeufig.stufe darf auch so heißen
+const STUFEN_DATEN=['1400','1600','1800','2000','2200','2500+','GM'];
 const ARTEN={eroeffnung:'e',endspiel:'n',muster:'m'},QUELLEN=['buch','partie','statistik','engine','tablebase'],ZIELE=['matt','gewinn','remis','umwandlung'];
 export const epd=f=>f.split(' ').slice(0,4).join(' ');
 const ohne=s=>s.replace(/[!?]+$/,''),zeichen=s=>s.match(/[!?]+$/)?.[0]||'';
@@ -35,7 +37,7 @@ const stand=c=>{const L=c.history({verbose:true});return{f0:L[0]?.before||c.fen(
 // damit nichts die Antwort verrät) und die Antwort m mit Erklärung t, Pfeilen a und Feldern f. h = Züge bis hierher, hk = Herkunft des Zugs,
 // vor = Stellung vor dem Schritt, roh = Zug wie im Kurs geschrieben. Wirft bei einem Zug, der nicht regelgerecht ist.
 // haupt = gehört zum Hauptfilm; stufe = Stufe des Teils (sonst des Kurses); tiefer, falle {fuer, haeufig, gesund, verteidigung} vom Teil;
-// stat = EPD der Statistik-Tafel; muster = Verweise des Schritts (beim Bild mit dem Text).
+// fehlzug {nr, san, fen davor} = erster Zug dessen, der in die Falle tappt; stat = EPD der Statistik-Tafel; muster = Verweise des Schritts (beim Bild mit dem Text).
 export function bilder(K){const o=[];let nr=0,haupt=null;
  for(const[ti,T]of K.teile.entries()){const ab=T.art=='abweichung',nb=nebenteil(T),c=brett(K,T,haupt),neu=o.length;let last=c.history({verbose:true}).at(-1)||null;
   const fa=T.art=='falle'?{fuer:T.fuer,haeufig:T.haeufig??null,gesund:T.gesund,verteidigung:T.verteidigung}:null;
@@ -50,6 +52,7 @@ export function bilder(K){const o=[];let nr=0,haupt=null;
    if(!Z.length){bild({text:t,vor,a:pfeile(e.a),felder:felder(e.f),muster:e.muster||[]});continue}
    for(const[i,s]of Z.entries()){const m=zieh(s,'hier'),ende=i==L1,sagt=e.v?!i:ende;
     bild({zug:m,roh:s,text:sagt?t:'',m:ende&&e.m||zeichen(s),neben:e.v?i?-1:L1:0,a:ende?pfeile(e.a):[],felder:ende?felder(e.f):[],hk:e.h?.[i]||'',vor,muster:sagt&&e.muster||[]})}}
+  if(fa){const b=o.slice(neu).find(b=>b.zug&&b.zug.color!=T.fuer);fa.fehlzug=b?{nr:b.nr,san:b.zug.san,fen:b.zug.before}:null}
   if(!nb)haupt=stand(c)}
  return o}
 
@@ -162,7 +165,7 @@ export function pruefe(K,{wert,buch}={}){const F=[],f=t=>F.push(t);
   if(T.tiefer!=null&&typeof T.tiefer!='boolean')f(`Teil „${T.k}“: tiefer true oder false`);
   if(T.tiefer===true&&!(stufeOk(T.stufe)&&T.stufe>(K.stufe??0)))f(`Teil „${T.k}“: tiefer braucht eine stufe über der des Kurses`);
   if(T.art=='falle'){if(!['w','b'].includes(T.fuer))f(`Falle „${T.k}“: fuer w oder b`);if(typeof T.gesund!='boolean')f(`Falle „${T.k}“: gesund true oder false`);
-   const H=T.haeufig;if(H!=null){if(!obj(H)||!Number.isInteger(H.n)||H.n<0||!stufeOk(H.stufe))f(`Falle „${T.k}“: haeufig {n, anteil, stufe}`);
+   const H=T.haeufig;if(H!=null){if(!obj(H)||!Number.isInteger(H.n)||H.n<0||!(stufeOk(H.stufe)||STUFEN_DATEN.includes(H.stufe)))f(`Falle „${T.k}“: haeufig {n, anteil, stufe}`);
     else if(H.n<100?H.anteil!=null:!(typeof H.anteil=='number'&&H.anteil>0&&H.anteil<=1))f(`Falle „${T.k}“: anteil ${H.n<100?'erst ab n = 100':'zwischen 0 und 1'}`)}
    if(!obj(T.verteidigung)||!str(T.verteidigung.s)||!str(T.verteidigung.t))f(`Falle „${T.k}“: verteidigung {s:'SAN-Folge', t:'warum'} fehlt`)}
   else for(const k of['fuer','gesund','haeufig','verteidigung'])if(T[k]!=null)f(`Teil „${T.k}“: ${k} nur bei art falle`);
@@ -196,12 +199,13 @@ export function pruefe(K,{wert,buch}={}){const F=[],f=t=>F.push(t);
    if(fo!=null&&(typeof fo!='string'||!folge(a.after,fo)))f(`${wo}: Widerlegung zu ${s} nicht regelgerecht: ${fo}`)}
   if(Q.a&&!PF.test(Q.a.trim()))f(`${wo}: Pfeile ${Q.a}`);
   if(Q.f&&!FF.test(Q.f.trim()))f(`${wo}: Felder ${Q.f}`)}
- // Fallen: der erste Zug des Teils ist der Fehlzug dessen, der hineintappt; die Verteidigung beginnt in derselben Stellung mit einem anderen Zug
- for(const[ti,T]of K.teile.entries()){if(T.art!='falle')continue;const B=P.filter(b=>b.teil==ti),start=B[0].vor,z1=B.find(b=>b.zug)?.zug,wo=`Falle „${T.k}“`;
-  if(z1&&z1.color==T.fuer)f(`${wo}: der erste Zug ${z1.san} gehört dem, der die Falle stellt`);
-  const V=folge(start,T.verteidigung.s);if(!V)f(`${wo}: verteidigung ${T.verteidigung.s} nicht regelgerecht`);
-  else{if(V[0]&&z1&&V[0].san==z1.san)f(`${wo}: verteidigung beginnt mit dem Fehlzug ${z1.san}`);if(V[0]&&V[0].color==T.fuer)f(`${wo}: verteidigung beginnt mit dem Zug dessen, der die Falle stellt`);
-   for(const e of aussagen(T.verteidigung.t,start,V.at(-1)?.after||start))f(`${wo}, Verteidigung: ${e}`)}}
+ // Fallen: Fehlzug = erster Zug im Teil von dem, der hineintappt (davor darf der Köder der stellenden Seite stehen);
+ // die Verteidigung beginnt in der Stellung vor dem Fehlzug mit einem anderen Zug
+ for(const T of K.teile){if(T.art!='falle')continue;const fz=P.find(b=>b.falle?.verteidigung===T.verteidigung)?.falle.fehlzug,wo=`Falle „${T.k}“`;
+  if(!fz){f(`${wo}: kein Zug dessen, der hineintappt`);continue}
+  const V=folge(fz.fen,T.verteidigung.s);if(!V)f(`${wo}: verteidigung ${T.verteidigung.s} nicht regelgerecht`);
+  else{if(V[0]?.san==fz.san)f(`${wo}: verteidigung beginnt mit dem Fehlzug ${fz.san}`);
+   for(const e of aussagen(T.verteidigung.t,fz.fen,V.at(-1)?.after||fz.fen))f(`${wo}, Verteidigung: ${e}`)}}
  // Herkunft je Zug: ohne h nur, solange der Zug im Buch steht. M braucht eine Partie, T eine Tablebase in quellen.
  for(const b of P.filter(x=>x.zug)){const ib=!!buch?.[epd(b.zug.before)]?.[b.zug.san];
   if(!b.hk&&!ib)f(`Schritt ${b.nr}: ${b.zug.san} ohne Herkunft (h, bei Fragen hk)`);

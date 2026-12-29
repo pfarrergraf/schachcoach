@@ -53,7 +53,12 @@ test('Prüfung: Falle',()=>{let K=kopie(E);delete K.teile[4].fuer;delete K.teile
  K=kopie(E);delete K.teile[4].verteidigung;hat(pe(K),/verteidigung .* fehlt/);
  K=kopie(E);K.teile[4].verteidigung.s='h6 Ne5 Qc7';assert.deepEqual(pe(K),[]);K.teile[4].verteidigung.s='Ke3';hat(pe(K),/verteidigung Ke3 nicht regelgerecht/);
  K=kopie(E);K.teile[4].verteidigung.s='b6';hat(pe(K),/verteidigung beginnt mit dem Fehlzug b6/);
- K=kopie(E);K.teile[4].fuer='b';hat(pe(K),/erste Zug b6 gehört dem, der die Falle stellt/);
+ // der Köder der stellenden Seite darf vor dem Fehlzug stehen; die Verteidigung beginnt vor dem Fehlzug
+ K=kopie(E);K.teile[4].s=K.teile[4].s.replace(/ Nbd2$/,'');K.teile[4].z.splice(1,0,['Nbd2','Weiß entwickelt ruhig und lädt zum Fehler ein.',{h:'B'}]);assert.deepEqual(pe(K),[]);
+ const fz=Ku.bilder(K).find(b=>b.teil==4).falle.fehlzug;assert.equal(fz.san,'b6');assert.equal(fz.fen,Ku.bilder(E).find(b=>b.stat).vor);assert.equal(fz.nr,18);
+ K=kopie(E);K.teile[4].fuer='b';hat(pe(K),/verteidigung h6 nicht regelgerecht/);
+ K=kopie(E);K.teile[4].z=[K.teile[4].z[0]];hat(pe(K),/kein Zug dessen, der hineintappt/);
+ K=kopie(E);K.teile[4].haeufig={n:240,anteil:.1,stufe:'2500+'};assert.deepEqual(pe(K),[]);
  K=kopie(E);K.teile[4].verteidigung.t='Das ist matt.';hat(pe(K),/Verteidigung: .*nicht matt/);
  // ohne haeufig nur ein Hinweis
  K=kopie(E);delete K.teile[4].haeufig;assert.deepEqual(pe(K),[]);hat(hw(K),/ohne haeufig/)});
@@ -113,6 +118,7 @@ test('Sätze und Karten: Statistik, Verteidigung, Musterkurs, Merkspruch',()=>{c
  const TM=Ku.texte(M,{sprueche});for(const t of[...M.zeichen,M.bedingungen[0].text,M.geht[0].warum,M.gehtNicht[1].warum,sprueche['probe-m'].text])assert.ok(TM.includes(t),t);
  assert.equal(Ku.karten(E)[0].merk,'probe-e');assert.equal(Ku.karten(M)[0].san,'Bxh7+')});
 
-test('Werkzeug: alle Probekurse ohne Fehler, Hinweise sichtbar, Probedaten sind keine Kurse',()=>{const o=execFileSync(process.execPath,[new URL('../tools/kurs-pruef.mjs',import.meta.url).pathname,'alle'],{encoding:'utf8'});
- assert.match(o,/^probe-e: gut .*2 Hinweise$/m);assert.match(o,/^probe-m: gut/m);assert.match(o,/^probe-n: gut \(4 Schritte, 2 Fragen\)$/m);assert.match(o,/Hinweis: keine belegte Partie/);
- assert.doesNotMatch(o,/probe-stufen|probe-merksprueche/)});
+// je Probekurs einzeln: fremde Kurse unter kurse/ (Entwürfe anderer Spuren) dürfen diesen Test nicht berühren
+test('Werkzeug: Probekurse ohne Fehler, Hinweise sichtbar',()=>{const lauf=id=>execFileSync(process.execPath,[new URL('../tools/kurs-pruef.mjs',import.meta.url).pathname,id],{encoding:'utf8'});
+ const e=lauf('probe-e');assert.match(e,/^probe-e: gut .*2 Hinweise$/m);assert.match(e,/Hinweis: keine belegte Partie/);
+ assert.match(lauf('probe-m'),/^probe-m: gut .*1 Hinweise$/m);assert.match(lauf('probe-n'),/^probe-n: gut \(4 Schritte, 2 Fragen\)$/m)});
