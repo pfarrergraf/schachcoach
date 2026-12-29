@@ -4,16 +4,34 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (a), (b), (f), (g) erledigt, (c) bis (e) offen. Gate grün im Worktree:
-`node --test tests/*.test.mjs` 938 von 938, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (a), (b), (c) im Ablauf, (f), (g) erledigt, (d) und (e) offen; (c)
+hat eine offene Frage (vt-q1, Antworten gegen Repertoire). Gate grün im Worktree: `node --test tests/*.test.mjs` 968 von 968,
+`node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-VT.8 (c): zweite Ebene „Hier weiter vertiefen“ – je Antwort des Gegners nach dem eigenen Zug seine zwei, drei wahrscheinlichsten
-nächsten Züge und die eigene Antwort, bis Zug 8 bis 10 oder bis der Vorteil greifbar ist (Quelle: Vorrat der Spur vr, wenn auf
-`main`, sonst eigene Rechnung im Werkzeug). Namen tieferer Einträge mit `Vt.nameImEintrag(O, <Weg des Elterneintrags>, <Weg>)`.
-Danach (d) häufige Fehler des Gegners in der Verwertung, (e) eigene Fallen und Mattbilder zuerst; dann VT.6 (Browser), VT.7 (Doku).
-`Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe nach VT.8. VT.8 erst abhaken, wenn (a)–(g) fertig sind.
+VT.8 (d): „Vorteil auskosten“ zeigt neben der besten Verteidigung auch, was bei den häufigen Fehlern des Gegners zu gewinnen ist,
+bis das Ergebnis auf dem Brett steht (Quelle: Vorrat, Gegnerzüge mit Anteil und Art 'u'/'f' entlang der Verwertung; Zugriff nur in
+`vertiefung.js` wie `ebene`). Danach (e) eigene Fallen und Mattbilder zuerst; dann VT.6 (Browser), VT.7 (Doku). Antwortet jemand
+auf vt-q1 mit „Repertoirezug“: `tools/vertiefung.mjs` nimmt als Antwort den Repertoirezug des Vorrats, wenn er gleich gut ist
+(neue Rechnung, `moegl` und Stimme ziehen nach). `Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe nach VT.8.
+
+## VT.8 (c) Zweite Ebene „Hier weiter vertiefen“ (`vertiefung.js` Abschnitt 6c, `vertiefung-lauf.js` versuch)
+
+- Quelle ist der Vorrat der Spur vr (liegt auf `main`). Nur `vertiefung.js` liest ihn: `ebene(P, fen, seite)` (Paket als
+  Argument), `greifbar`, `vorratVon` (Tabelle `VORRAT`, Seite und erste Züge wie `SYSTEME` in `tools/vorrat.mjs`).
+  `vertiefung-lauf.js` lädt das Paket erst beim Weg „Was … versuchen kann“ (`Vr.lade`; Tests geben `opt.vorrat` mit).
+  `vorrat.js` neu in der Dateiliste von `sw.js` (sonst bräche die App offline am Import).
+- Je Ebene: die häufigsten Züge des Gegners ab 3 %, höchstens drei, dazu immer die beste Verteidigung; eigene Antwort = Zug des
+  Baums; Grund vom Brett (`satzZug`, der Vorrat hat keine Gründe), Lage aus `e`. Schluss nach dem eigenen Zug Nummer 10 oder
+  bei greifbarem Vorteil (wie der Schluss der Verwertung, `K.MATERIAL_MIN` jetzt an einer Stelle, `tools/vertiefung.mjs`
+  liest ihn von dort). Pflichtfall Englund 2…Sc6 3.Sf3: De7 (64 %) Lf4, d6 (10 %) Lg5, Lc5 (10 %) Lf4, d5 (beste) Lf4.
+- Keine neuen Fragen, nichts für VT.5; Sätze mit Zug stumm. Feste Sätze neu: `tieferVorteil`, `tieferZug` (in `laufSaetze`
+  mit den vier Lage-Sätzen): `texte()` 213 → 216.
+- Abdeckung: 12 von 20 Antworten haben eine zweite Ebene (Caro-Kann 5/5, Englund 3/5, London 4 von 10).
+  Die übrigen 8 sind Antworten, die vom Repertoirezug im Vorrat abweichen (Frage vt-q1).
+- Namen: Tiefere Ebenen zeigen keinen neuen Namen (VT.8 f: im Eintrag bleibt der Name des Zugwegs).
+- Tests: `tests/vertiefung.test.mjs` (VT.8 c, vier Tests), `tests/vertiefung-lauf.test.mjs` (Ablauf bis Zug 10).
 
 ## VT.8 (f) Name bleibt im Eintrag (`vertiefung.js` nameImEintrag, `tools/vertiefung.mjs`)
 

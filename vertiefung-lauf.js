@@ -10,6 +10,7 @@ import * as Vt from './vertiefung.js';
 import * as Ln from './lernen.js';
 import * as Co from './coachpartie.js';
 import * as Wl from './widerlegung.js';
+import * as Vr from './vorrat.js';
 
 const RAUS_T='Zur Auswahl';
 class Raus extends Error{}
@@ -99,12 +100,25 @@ async function rahmen(ctx,E,weg,opt,f){const titel=de(Vt.wege(E).find(w=>w.id==w
  S.ende();return R}
 
 // ---------- 4. Die vier Wege
-// „Was Schwarz versuchen kann“: jede Antwort vorgespielt (Anteil, eigene Antwort, Grund, Lage), danach als Frage
-export const versuch=(ctx,E,opt={})=>rahmen(ctx,E,'versuch',opt,async(S,zaehle)=>{const W=Vt.daten(E),side=E.seite;
+// Zweite Ebene (VT.8 c): Paket des Vorrats zum Eintrag (opt.vorrat: Paket oder null für Tests, sonst vorrat.js lade); ohne -> null
+const vorratZu=(E,opt)=>opt.vorrat!==undefined?Promise.resolve(opt.vorrat):Promise.resolve(Vt.vorratVon(E)).then(id=>id?Vr.lade(id):null).catch(()=>null);
+// Zweige einer Ebene zum Zuschauen: Zug des Gegners mit Anteil, eigene Antwort mit Grund, Lage (Sätze mit Zug stumm). Danach
+// „Hier weiter vertiefen“ in diesen Zweig, solange der Vorrat ihn kennt und weder der Vorteil greifbar noch EBENE_BIS_ZUG erreicht ist.
+async function zweige(S,P,L,side){
+ for(const z of L.zweige){S.setze(L.fen,side);const m1=await S.ziehe(L.fen,z.zug,side);const t=Vt.satzAnteil(z,side);if(t)S.sag(t,'',true);
+  await S.ziehe(m1.after,z.antwort,side);S.sag(Vt.FEST.antwort.replace('{zug}',z.antwort)+(z.grund?' '+z.grund:''),'',true);
+  const l=Vt.satzLage(z.cp);if(l)S.sag(l);if(z.ende)S.sag(z.ende=='vorteil'?Vt.FEST.tieferVorteil:Vt.FEST.tieferZug,z.ende=='vorteil'?'good':'');
+  const N=!z.ende&&Vt.ebene(P,z.fen,side);
+  if(await S.choose(N?[[Vt.FEST.tiefer,1,1],['Weiter',0]]:[['Weiter',0,1]]))await zweige(S,P,N,side)}}
+// „Was Schwarz versuchen kann“: jede Antwort vorgespielt (Anteil, eigene Antwort, Grund, Lage), danach als Frage, dann auf Wunsch
+// eine Ebene tiefer (VT.8 c)
+export const versuch=(ctx,E,opt={})=>rahmen(ctx,E,'versuch',opt,async(S,zaehle)=>{const W=Vt.daten(E),side=E.seite,VP=vorratZu(E,opt);
  await S.zeige(folgeVersuch(E));S.sag(Vt.FEST.selbstFrage);
  for(const a of W.antworten){const m1=zugIn(W.start,a.zug);S.setze(W.start,side);await S.ziehe(W.start,a.zug,side);
   const g=Vt.satzZug(m1.after,a.antwort,a.b,Vt.weg(a)[2]);
-  zaehle(m1.after,a.antwort,await S.selbst(m1.after,a.antwort,side,{frage:Vt.satzFrage(a,side),grund:g}))}});
+  zaehle(m1.after,a.antwort,await S.selbst(m1.after,a.antwort,side,{frage:Vt.satzFrage(a,side),grund:g}));
+  const P=await VP;S.alive();const L=P&&Vt.ebene(P,zugIn(m1.after,a.antwort).after,side);
+  if(L&&!L.ende&&await S.choose([[Vt.FEST.tiefer,1,1],['Weiter',0]]))await zweige(S,P,L,side)}});
 // „Vorteil auskosten“ (unter K.BEQUEM_CP „Wie es weitergeht“): Verwertung vorgespielt, dann selbst gegen die beste Verteidigung
 export const auskosten=(ctx,E,opt={})=>rahmen(ctx,E,'auskosten',opt,async(S,zaehle)=>{const W=Vt.daten(E),Vw=W.verwertung,side=E.seite;
  await S.zeige(folgeVerwertung(E));S.sag(Vt.vorteil(Vw)?Vt.FEST.selbstAuskosten:Vt.FEST.selbstWeiter);let fen=W.start;S.setze(fen,side);
