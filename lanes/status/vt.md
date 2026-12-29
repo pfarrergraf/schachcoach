@@ -1,18 +1,66 @@
 # Spur VT – Status
 
-Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `vt`
+Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
 VT.1 bis VT.9 fertig (9 von 9; in TASKS.md abgehakt), vt-q1 nach Entscheidung (A) umgesetzt. Gate grün im Worktree:
-`node --test tests/*.test.mjs` 1125 von 1125, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+`node --test tests/*.test.mjs` 1130 von 1130, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). co-q5 (Verlauf
+mindestens 180 px bei 390×760) erfüllt, siehe unten.
 
 ## Nächster Schritt
 
-Textfreigabe (vt-frei) ist da. Nächste Scheibe: Namen der nächsten Fassung (161 von 3330 `openings.json`-Namen mit englischen
-Wörtern: King's 56, Bishop 36, Queen 16, Double 8, English 7; dazu „Polnische-Eröffnung“, „Lettisches-Gambit“,
-„Königsindischer-Angriff“ ohne Bindestrich gebeugt; `WORT_DE`/`ABSCHNITT_DE` in `vertiefung.js`). Danach lange Fragen der
-Vertiefung kürzen (co-q5: Verlauf mindestens 180 px bei 390×760) und `node tests/vt-sicht.mjs "<Weg>"` für alle vier Wege bei 390×760.
+(1) „Das erlaubt Schwarz: …“ nach einem falschen Zug liegt bei 760 während der Folge unter dem Rand (siehe unten, in 2 von 2
+Läufen): prüfen, ob die Urteilssätze in `vertiefung-lauf.js` `selbst` als eine Blase statt drei kommen können (ohne neue Sätze).
+(2) Kein Muss: übrige englische Reste in Namen (Nationalitäten wie Hungarian, Swedish, German, Austrian, Eastern/Western;
+Deferred/Delayed; Kingside/Queenside; „umgekehrt Dragon/Sicilian“ ungebeugt; nur mit „-Variante“ ergänzt, nicht übersetzt:
+„zentrale Break-Variante“, „sizilianische Invitation-Variante“; Phantasienamen wie Pterodactyl, Lion, Rat bleiben als Eigennamen).
+
+## co-q5: Verlauf bei 390×760 (Brett der Lektion an der Auswahl gesperrt)
+
+Ursache der 142 px aus CO.10 war keine lange Frage der Vertiefung, sondern ein Leck: In „Mehr wissen“ blieb `B.can` der wartenden
+Lektion stehen (`'w'` an „Was möchtest du sehen?“, im Browser gemessen). Ein Zug auf dem Brett an der Auswahl oder beim ersten
+Zuschauen ging an die Lektion darunter; sie lief weiter und stellte ihre Fragen mit ihren Knöpfen (Tipp, Was droht?) mitten in die
+Vertiefung. Die dreizeilige Frage war `lessons/basis.js` Zeile 303 („Achtung, hier wartet die Falle. Du könntest mit dem Läufer …
+Was dann?“). Behoben in `vertiefung-lauf.js` `mehrWissen`: `ctx.B.can=null` vor jeder Auswahl (app.js stellt `can` danach wie
+bisher zurück). Test in `tests/vertiefung-lauf.test.mjs` (Auswahl der Wege: `can` an der Auswahl null, auch wenn vorher `'w'`).
+
+Fragen der Vertiefung selbst sind kurz: alle Texte an `ask` (22 verschiedene `satzFrage` über alle Einträge, `FEST.wahl`,
+`FEST.deinZug`, aus coachLauf „Dein Zug? (Zug N)“ und „Was wäre, wenn …?“) haben höchstens 32 Zeichen („Schwarz spielt: cxd4. Was
+jetzt?“), eine Zeile. Gekürzt werden musste nichts; keine neuen festen Sätze.
+
+Messung (co-Skript aus CO.10, Höhe von `#talk` minus Überdeckung durch `#zgl`, 180 s, Knopf Pause ausgenommen, damit Fragen
+erreicht werden): bei 760 Minimum **184 px** mit sichtbarer Frage („Schwarz spielt: Sc6. Was jetzt?“, `#task` 43 px, Knöpfe 66,
+Zeile 25); vorher 142. `tests/vt-sicht.mjs` hat jetzt `H=<Höhe>` (Standard 844). Alle vier Wege bei 760 bis zurück in die
+Auswahl, keine Sackgasse, Brett immer ganz sichtbar:
+
+| Weg | zurück nach Takten | Verlauf mit Leiste min (vt-sicht, ohne Abzug der Leiste) | Befund (nach einmaligem Wiederholen) |
+|---|---|---|---|
+| Was Schwarz versuchen kann | 313 / 318 | 184 | „Das erlaubt Schwarz: …“ nach falschem Zug unter dem Rand, beide Läufe |
+| Vorteil auskosten | 248 / 221 | 186 | erster Lauf „Das erlaubt …“, Wiederholung sauber |
+| Fallen und Matts | 48 | 210 | keiner |
+| Ausspielen (Coach-Partie) | 174 / 62 | 90 | Sätze der Coach-Partie („Sc6 droht …Sxe5“, „f6 droht …fxe5“) unter dem Rand, beide Läufe; Datei von co |
+
+„Das erlaubt Schwarz“: Der Verlauf folgt dem gesprochenen ersten Urteilssatz (Bild `/tmp/vt6/…-unsicht-282.png`: Urteil 3 Zeilen
+plus Knopf, „Abstand zum besten Zug“, darunter die stumme dritte Blase halb sichtbar, während die Folge auf dem Brett läuft).
+Bekannt seit VT.6/CO.10; nächster Schritt (1).
+
+## Namen der nächsten Fassung (46ef7fb)
+
+- `vertiefung.js`: `WENDUNG_DE` (Wendungen vor der Zerlegung in Wörter): King's Indian → königsindisch, Queen's Indian →
+  damenindisch, King's English (1.c4 e5, kein fester deutscher Name) → Königsbauernvariante, Possessiv-„'s“ weg (Anderssen-Eröffnung,
+  From-Gambit), „and“ → „und“, „-English/-Dutch/-Indian“ in Bindestrichwörtern, Double Fianchetto → Doppelfianchetto.
+- `WORT_DE`: Vorderglieder King/Queen/Bishop/Pawns/Bauer/Poisoned/Springer/Zwei/Drei/Three/Vier/Six (Vierbauernangriff,
+  Giftbauernvariante, Dreispringerpartie, Königsbauernlinie, Läufergambit), Sacrifice als Kopfwort Opfer (Springeropferlinie);
+  Sicilian, Indian als Adjektive. `ADJ_DE`: polnisch, lettisch, königsindisch, damenindisch, anglo-indisch, benoni-indisch,
+  ultra-symmetrisch, semi-klassisch, dzindzi-indisch (Großschreibung der Daten bleibt: „die Polnische Eröffnung“).
+- Fehler behoben: Leck „v:“ bei gemischten Vordergliedern („Queen's-v:Springer-Verteidigung“, „v:Doppel-Duck-Formation“);
+  Vorderglieder ab dem zweiten klein („Vierspringervariante“ statt „VierSpringer…“); Kopfwort mit Bindestrich bleibt getrennt.
+- Ohne Kopfwort mit Adjektiv oder übersetztem Vorderglied → „…-Variante“ (Doppel-Grob-Variante, Englische Orangutan-Variante).
+  Ein großes ungebeugtes Adjektiv allein bleibt Eröffnungsname („Königsindisch“, „Damenindisch mit e3“).
+- 377 von 3330 vollen Namen geändert. Die 191 ansagbaren Namenssätze (`namenTexte`) sind unverändert: keine neue Arbeit für die Stimme.
+- Test über alle 3330 Namen: kein „v:“, kein King/King's/Queen/Queen's/Bishop/Bishop's/Knight's/Pawns/Double, kein
+  „Polnische-/Lettisches-/Königsindischer-/Indische-/Symmetrische-/Klassische-“; neun feste Beispiele.
 
 ## Ausspielen nur noch als Coach-Partie (9424c10)
 
