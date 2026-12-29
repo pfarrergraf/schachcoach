@@ -90,8 +90,8 @@ const PRUEF={
   const t=tausch(c);assert.ok(t.moves({square:'d8'}).includes('Qh4'),'Dame frei');assert.ok(t.moves({square:'f8'}).includes('Bc5'),'Läufer frei')}},
  'e4 e5 Nf3 Nc6':{wege:[['Nf6','Bc5','O-O']],felder:['c6','e5','f3'],pruef:st=>{const c=st([]);assert.ok(deck(c,'e5','w').includes('f3'));
   assert.ok(deck(c,'e5','b').includes('c6'));assert.equal(st(['Nf6','Bc5','O-O']).get('g8')?.type,'k')}},
- 'e4 c5':{wege:[['Nc6'],['d6'],['e6']],felder:[],pruef:st=>{const c=st([]);// Flügelbauer c5 gegen Mittelbauer e4
-  assert.deepEqual(c.get('c5'),{type:'p',color:'b'});assert.deepEqual(c.get('e4'),{type:'p',color:'w'});assert.deepEqual(c.get('e7'),{type:'p',color:'b'})}},
+ 'e4 c5':{wege:[['Nc6'],['d6'],['e6']],felder:[],pruef:st=>{const c=st([]);// nicht symmetrisch: Flügelbauer c5 statt e5
+  assert.deepEqual(c.get('c5'),{type:'p',color:'b'});assert.equal(c.get('e5'),undefined);assert.deepEqual(c.get('e7'),{type:'p',color:'b'})}},
  'e4 e5 Nf3 Nc6 Bc4 Nf6':{wege:[['Bc5','O-O'],['d5']],felder:[],pruef:st=>{const c=st([]);for(const f of ['b8','g8'])assert.equal(c.get(f),undefined,f);
   assert.equal(st(['Bc5','O-O']).get('g8')?.type,'k');assert.ok(deck(st(['d5']),'e4','b').includes('d5'),'...d5 greift die Mitte an')}},
  'e4 d5':{wege:[],felder:['e4','c8','h3'],pruef:st=>{const c=st([]);assert.ok(deck(c,'e4','b').includes('d5'));
@@ -108,8 +108,8 @@ const PRUEF={
  'e4 e5 Nf3 d6':{wege:[['Bg4']],felder:['d6','e5','f8','e7','f3'],pruef:st=>{const c=st([]);assert.ok(deck(c,'e5','b').includes('d6'));
   assert.deepEqual(tausch(c).moves({square:'f8'}),['Be7']);const d=st(['Bg4']);assert.ok(deck(d,'f3','b').includes('g4'));
   assert.equal(d.get('e2'),undefined);assert.deepEqual(d.get('d1'),{type:'q',color:'w'},'Fesselung an die Dame')}},
- 'e4 e5 Nf3 Nc6 Bc4 h6':{wege:[['Nf6'],['Bc5']],felder:['h6','f3','c1','g5'],pruef:st=>{const c=st([]);assert.ok(deck(c,'g5','b').includes('h6'));
-  assert.ok(c.moves({square:'f3'}).includes('Ng5'),'g5 im Weg des Springers');assert.deepEqual(c.get('c1'),{type:'b',color:'w'})}},
+ 'e4 e5 Nf3 Nc6 Bc4 h6':{wege:[['Nf6'],['Bc5']],felder:['h6','f3','g5'],pruef:st=>{const c=st([]);assert.ok(deck(c,'g5','b').includes('h6'));
+  assert.ok(c.moves({square:'f3'}).includes('Ng5'),'g5 im Weg des Springers')}},
  'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5':{wege:[['O-O','d6','a6']],felder:['c5','f6','a7'],pruef:st=>{const c=st([]);
   for(const [a,b] of [['c4','c5'],['f3','f6']])assert.equal(c.get(a)?.type,c.get(b)?.type,a+'/'+b);
   assert.ok(tausch(st(['O-O','d6','a6'])).moves({square:'c5'}).includes('Ba7'),'Rückzug a7')}}};

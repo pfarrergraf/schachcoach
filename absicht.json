@@ -27,7 +27,7 @@
 "rnbqkbnr/pp2pppp/2p5/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq -":{"t":"Der Springer c3 greift zusammen mit dem Bauern c4 deinen Bauern d5 an und deckt das Feld e4; am häufigsten folgt Sf3.","s":"slav"},
 "rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":{"t":"Schwarz hält mit dem Bauern e5 dagegen und öffnet der Dame und dem Läufer f8 den Weg; meist folgt ...Sc6, danach ...Lc5 oder ...Sf6.","s":"ital"},
 "r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq -":{"t":"Der Springer c6 deckt den Bauern e5 gegen deinen Springer f3. Schwarz will sich mit ...Sf6 und ...Lc5 entwickeln und mit ...O-O den König sichern.","s":"ital"},
-"rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":{"t":"Schwarz spielt Sizilianisch und setzt einen Flügelbauern gegen deinen Mittelbauern; meist folgen ...Sc6, ...d6 oder ...e6.","s":"ital"},
+"rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":{"t":"Schwarz spielt Sizilianisch und antwortet nicht symmetrisch, sondern mit einem Flügelbauern; meist folgen ...Sc6, ...d6 oder ...e6.","s":"ital"},
 "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq -":{"t":"Schwarz hat beide Springer draußen; am häufigsten folgt ...Lc5, danach ...O-O. Seltener öffnet er mit ...d5 sofort die Mitte.","s":"ital"},
 "rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":{"t":"Schwarz spielt Skandinavisch: Er greift sofort deinen Bauern e4 an und öffnet dem Läufer c8 die Diagonale bis h3.","s":"ital"},
 "r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq -":{"t":"Der Läufer c5 steht spiegelbildlich zu deinem und blickt auf f2. Schwarz will mit ...Sf6 und ...O-O folgen oder erst ...d6 spielen.","s":"ital"},
@@ -35,6 +35,6 @@
 "rnbqkbnr/pp1ppppp/2p5/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":{"t":"Schwarz bereitet ...d5 vor, gestützt vom Bauern c6; danach hat sein Läufer c8 freie Bahn nach f5 oder g4.","s":"ital"},
 "rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR w KQkq -":{"t":"Die Dame d5 ist schon im Spiel. Schwarz will mit ...Sf6, ...Lf5, ...c6 und ...e6 fest aufbauen, den Läufer vor der Bauernkette.","s":"ital"},
 "rnbqkbnr/ppp2ppp/3p4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq -":{"t":"Der Bauer d6 deckt e5, lässt dem Läufer f8 aber nur das Feld e7. Mit ...Lg4 fesselt Schwarz gern deinen Springer f3 an die Dame.","s":"ital"},
-"r1bqkbnr/pppp1pp1/2n4p/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq -":{"t":"Der Bauer h6 nimmt deinem Springer f3 und dem Läufer c1 das Feld g5, kostet aber Zeit; ...Sf6 und ...Lc5 stehen noch aus.","s":"ital"},
-"r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq -":{"t":"Läufer c5 und Springer f6 stehen spiegelbildlich zu deinen. Meist folgen ...O-O und ...d6; ...a6 schafft dem Läufer das Rückzugsfeld a7.","s":"ital"}
+"r1bqkbnr/pppp1pp1/2n4p/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq -":{"t":"Der Bauer h6 hält deinen Springer f3 von g5 fern; ...Sf6 und ...Lc5 stehen noch aus.","s":"ital"},
+"r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq -":{"t":"Läufer c5 und Springer f6 stehen spiegelbildlich zu deinen. Oft folgen ...O-O oder ...d6; ...a6 schafft dem Läufer das Rückzugsfeld a7.","s":"ital"}
 }
