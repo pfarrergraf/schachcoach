@@ -70,7 +70,7 @@ export async function vertiefen(ctx,stelle,quellen={},opt={}){const {B:Br,choose
     await halt()}}
   else if(w=='selbst'){sag(Co.FEST.selbst);const nr=+stelle.fen.split(' ')[5];
    const s=Co.runde({farbe:stelle.farbe,system:stelle.system??null,fen:stelle.fen},q,{rng:opt.rng,ende:nr+Co.K.SELBST_ZUEGE-1});
-   await spiele(ctx,s,sag,ton,new Set,q,{zeile:false,raus:KNOPF.stelle,endeZug:Co.FEST.selbstEnde})}
+   await spiele({...ctx,md:null},s,sag,ton,new Set,q,{zeile:false,raus:KNOPF.stelle,endeZug:Co.FEST.selbstEnde})}   // MA.3: keine Züge der Partie
   zurueck()}}
 
 // CO.11 (b): Plan und stärkerer Zug nebeneinander; A = urteil.abwaegen mit Tafel (A.text). Plan (eigener Aufbau, Aufbau des Gegners, was der
@@ -144,7 +144,7 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
  for(let guard=0;guard<300;guard++){const x=await s.schritt();alive();
   if(x.art=='aus')return;
   if(x.art=='ende'){offen=null;acts([]);sag(x.grund=='zug'&&o.endeZug||x.text);await pause(500);alive();return}
-  if(x.art=='gegner'){await pause(520);alive();Br.set(x.nach,{side,last:zugVon(x.fen,x.san)});bar?.(Math.min(1,s.hist.length/(2*s.endeZug)));continue}
+  if(x.art=='gegner'){await pause(520);alive();ctx.md?.zug({san:x.san,vor:x.fen});Br.set(x.nach,{side,last:zugVon(x.fen,x.san)});bar?.(Math.min(1,s.hist.length/(2*s.endeZug)));continue}
   // du: ein Angebot, das während des Gegnerzugs angetippt wurde; dann wo man steht (nie der erwartete Zug), dann der eigene Zug, bis er steht
   if(gew)await halte(gew);
   for(const t of x.lage){const b=ton.get(t);if(b)sag(t,b.cls||'',b.v??undefined);else sag(t)}
@@ -156,6 +156,7 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
     if(!m?.angebot)break;ask('');await halte(m.angebot)}
    offen=null;
    if(!m){s.beende();ask('');if(!o.raus)sag(Co.FEST.endeWunsch);return}
+   ctx.md?.zug({san:m.san,vor:x.fen});   // MA.3: der eingegebene Zug, auch ein Versuch, den der nächste ersetzt
    ask('');const r=await s.antworte(m.san);alive();const u=r.urteil;
    // das Urteil jeder Antwort genau einmal; zeigt der Coach nach dem zweiten Versuch den Zug, nicht denselben Satz noch einmal
    // nach einem Fehlversuch an der Stelle alles, sonst ohne die schon gesagten Gründe guter Züge
@@ -215,7 +216,8 @@ export async function coachLauf(ctx,start,quellen={},opt={}){const {ask,acts,cho
  const alle=[],bekannt=new Set,liste=st&&start.system?Co.systemVarianten(start.system,q):null;let gesehen=new Set([...(opt.gesehen||[]),...Co.gesehenAus(st)]),u=null;
  for(;;){const s=Co.runde(start,q,{abwaegen:true,...opt,gesehen}),t0=Date.now();
   kopf(talk,opt.titel||'Mit dem Coach spielen',`Du spielst ${s.farbe=='weiss'?'Weiß':'Schwarz'}. Der Coach ordnet jeden deiner Züge ein.`);
-  await mitEnde(ctx,s,sag,c=>spiele(c,s,sag,ton,bekannt,q,{rng:opt.rng}));
+  await ctx.md?.an({art:'coach',seite:s.seite,fen:s.fen});alive();   // MA.3: eine Aufnahme je Runde
+  await mitEnde(ctx,s,sag,c=>spiele(c,s,sag,ton,bekannt,q,{rng:opt.rng}));await ctx.md?.aus();
   const a=s.abschluss();alle.push(a);acts([]);ask('');bar?.(null);sagAbschluss(sag,a);
   if(st){merke(ctx,a,liste,(Date.now()-t0)/1e3);if(liste?.length){u=Co.uebersicht(st,liste);Co.systemVerbuchen(st,start.system,u);sag(Co.uebersichtSatz(systemName(q,start.system),u),'',null)}ctx.save?.()}
   gesehen=st?new Set([...s.gesehen].filter(k=>st.co.g[k]?.[3]!==0)):s.gesehen;const v=await choose([[KNOPF.nochEine,1,1],[KNOPF.fertig,0]],'paar');alive();
@@ -235,7 +237,8 @@ export async function fallenLauf(ctx,falle,quellen={},opt={}){const {ask,acts,ch
  const fertig=()=>({varianten:V.length,reihenfolge:V.map(v=>v.zug),bestanden:bestanden.map(b=>b===undefined?null:b),alle,gesehen:[...gesehen]});
  while(i<V.length){const s=Co.runde(Co.falleStart(falle,V[i]),q,{...opt,gesehen});
   kopf(talk,falle.titel||'Falle',`Variante ${i+1} von ${V.length}. Du spielst ${s.farbe=='weiss'?'Weiß':'Schwarz'}, ${uebung?'der Coach spielt die Züge der Gegenseite':'der Coach stellt die Falle'}.`);
-  const t0=Date.now();await mitEnde(ctx,s,sag,c=>spiele(c,s,sag,ton,bekannt,q,{rng:opt.rng}));
+  await ctx.md?.an({art:'coach',seite:s.seite,fen:s.fen});alive();
+  const t0=Date.now();await mitEnde(ctx,s,sag,c=>spiele(c,s,sag,ton,bekannt,q,{rng:opt.rng}));await ctx.md?.aus();
   const a=s.abschluss();alle.push(a);acts([]);ask('');bar?.(null);sagAbschluss(sag,a);gesehen=s.gesehen;
   if(st){merke(ctx,a,null,(Date.now()-t0)/1e3);Co.falleVerbuchen(st,falle,V[i],a.bestanden);ctx.save?.()}
   if(bestanden[i]!==true)bestanden[i]=a.bestanden;

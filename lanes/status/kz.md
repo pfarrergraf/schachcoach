@@ -322,9 +322,10 @@ Browser geprüft: Der Ablauf und die Knöpfe des kleinen Spiels sind unveränder
   derselbe (Startseite, Knopf, Lektion über `h.jetzt`, Elternseite). Ohne neues Feld im Stand: abgeleitet aus den Daten in `fertig`.
   Tests: tests/kz11.test.mjs (7, darunter eine Lektion Turnierwissen über die Bühne bis zum Ende), tests/kz8.test.mjs angepasst
   (Stufe 6 ist keine Probe mehr). Satzliste: `festeSaetze(…, [6])` liefert die Sätze der Stufe 6; tools/stimme.mjs nimmt bisher nur
-  0 bis 5 (wiring). Browserprüfung kommt mit (b) bis (d) zusammen.
+  0 bis 5 (wiring). Browserprüfung kommt mit (b) bis (d) zusammen. Gate nach Merge von main: 1402 bestanden, 0 fehlgeschlagen; check ok.
 
 ## Nächster Schritt
 
-KZ.11 (b) Rätsel: auf der Startseite „Rätsel“ (Kachel „Aufgaben“ führt heute zu BALD.aufgaben) mit fünf Aufgaben aus
-kinder/aufgaben.json am Stück, passend zum Gelernten, Schwierigkeit adaptiv, falsch Gelöstes kommt wieder. Danach (c) Tagesplan, (d) Uhr.
+KZ.11 (b) Rätsel ist bereit (3a6cbc8): Kachel „Rätsel“, fünf Aufgaben am Stück aus kinder/aufgaben.json, nur Gelerntes,
+Schwierigkeit adaptiv, Karten r|… für falsch Gelöstes. Weiter mit (c) Tagesplan für den großen Knopf, dann (d) Partie mit Uhr,
+danach Browserprüfung für (a) bis (d) und KZ.11 abhaken.

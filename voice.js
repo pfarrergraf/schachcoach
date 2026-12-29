@@ -41,12 +41,13 @@ export function segments(text,has,at=[]){const s=sentences(text),o=[],st=[];for(
   const t=teile(s[i],st[i],has);if(!t)return null;dazu(t);i++}
  at.push(...A);return o}
 // opt.onseg(text, pos) (BE.35): beim Start jedes Clips die Zeichenposition im Text; pos = Länge des Texts: zu Ende gesprochen oder übersprungen
-let idx=null,packs={},q=[],busy=false,idle=[],gen=0;export const miss=new Set;export const opt={on:false,rate:1,onseg:null};
+let idx=null,packs={},q=[],busy=false,idle=[],gen=0;export const miss=new Set;export const opt={on:false,rate:1,onseg:null,spricht:null};
 const el=typeof Audio=='undefined'?null:new Audio();const kann=!!el?.canPlayType('audio/mp4; codecs="mp4a.40.2"');
 const load=()=>idx??=kann?fetch('audio/index.json').then(r=>r.ok?r.json():null).then(x=>x?.type=='audio/mp4'?x:null).catch(()=>null):Promise.resolve(null);
 const pack=n=>packs[n]??=fetch('audio/'+n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete packs[n];return null});
 export async function preload(name){if(!opt.on)return;const x=await load();for(const n of x?.packs||[])if([name,'zuege'].includes(n.split(/[~.]/)[0]))pack(n)}
-const play=(src,g)=>new Promise(r=>{const end=()=>{el.onended=el.onerror=el.onpause=null;r()};el.src=src;el.preservesPitch=true;el.defaultPlaybackRate=el.playbackRate=opt.rate;el.onended=el.onerror=end;el.onpause=()=>{if(g!=gen)end()};el.play().catch(end)});
+// opt.spricht(an) (MA.3): Beginn und Ende jedes Clips, auch beim Abbruch über hush (onpause), für die Zeiten des Coachs in der Aufnahme
+const play=(src,g)=>new Promise(r=>{const end=()=>{el.onended=el.onerror=el.onpause=null;opt.spricht?.(false);r()};el.src=src;el.preservesPitch=true;el.defaultPlaybackRate=el.playbackRate=opt.rate;el.onended=el.onerror=end;el.onpause=()=>{if(g!=gen)end()};opt.spricht?.(true);el.play().catch(end)});
 async function pump(){if(busy)return;busy=true;const g=gen;
  while(q.length&&g==gen){const t=q.shift(),x=await load();if(g!=gen)break;const at=[],seg=x&&segments(t,k=>hash(k)in x.clips,at);if(!seg){if(x)miss.add(t);if(opt.ersatz){opt.onseg?.(t,0);await opt.ersatz(t);if(g!=gen)break}opt.onseg?.(t,t.length);continue}
   const bufs=await Promise.all(seg.map(k=>pack(x.packs[x.clips[hash(k)][0]])));if(g!=gen)break;if(!bufs.every(Boolean)){if(opt.ersatz){opt.onseg?.(t,0);await opt.ersatz(t);if(g!=gen)break}opt.onseg?.(t,t.length);continue}

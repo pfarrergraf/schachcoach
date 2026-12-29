@@ -14,7 +14,7 @@
 - Gate grün: `node --test tests/*.test.mjs` 1369/1369, `node tools/check.mjs` ohne Fehler (3 Hinweise wie auf main).
 - `docs/mitdenken-pc.md` angelegt (Ablage, Schlüssel); wird mit jeder Stufe ergänzt.
 
-- MP.2 erledigt (bereit 24e3196). `tools/mitdenken.py holen`: Eingangsordner aus `mitdenken.json` im privaten Ordner
+- MP.2 erledigt (bereit dd96bd4; Zeiten dürfen Bruchteile von ms haben). `tools/mitdenken.py holen`: Eingangsordner aus `mitdenken.json` im privaten Ordner
   (oder `--ordner`), jede `*.scm` entschlüsselt (ECDH P-256 → HKDF-SHA-256, Salz leer, Info laut Schnittstelle → AES-256-GCM,
   ohne AAD), als SCM1 geprüft (Kennung, Kopflänge, alle Kopffelder, Ton nicht leer) und je Paket als `kopf.json` + Ton in der
   privaten Ablage abgelegt (Ordnername aus Dateiname und Hash, nie aus dem Kopf). Bekanntes über SHA-256 übersprungen,

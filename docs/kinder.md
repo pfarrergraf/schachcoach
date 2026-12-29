@@ -16,11 +16,11 @@ Dieses Dokument beschreibt, was KZ daraus baut. Keine Namen, kein Alter, kein Fo
   Weg zurück nach „Heute“ landet damit dort; das Hauptmenü der Erwachsenen ist verborgen (`body.kind`).
 - Oben ein großer nächster Schritt: ohne Einstieg „Wir fangen an“, bei angefangener Prüfung „Was kannst du schon?“, sonst
   „Weiter mit: <Stufe>“ mit der ersten offenen Lektion darunter, am Ende des Wegs „Eine Partie spielen“.
-- Darunter Weg, Spielen, Aufgaben, Für Eltern; ganz unten immer „Nochmal hören“ und „Tempo“.
+- Darunter Weg, Spielen, Rätsel, Für Eltern; ganz unten immer „Nochmal hören“ und „Tempo“.
 - Weg: die Stufen als Pfad, fertig, „Hier bist du“ oder später. Keine Zahlen, keine Punkte, keine Serie, kein Vergleich.
 - Tippflächen mindestens 56 px, nur Farben der App, hell und dunkel. Hochkant auf dem Handy wird das Brett größer.
-- Für Eltern öffnet die Elternseite hinter der Rechenfrage (KZ.6). Was noch nicht gebaut ist (Aufgaben), zeigt einen
-  ruhigen Satz mit „Zurück“.
+- Für Eltern öffnet die Elternseite hinter der Rechenfrage (KZ.6). Was es noch nicht gibt (Rätsel, solange kein
+  Rätselthema gelernt ist), zeigt einen ruhigen Satz mit „Zurück“.
 
 ### Stand des Kindes
 
@@ -101,6 +101,27 @@ nächsten Lektion kommen die fälligen Karten, höchstens zwei, nur diese eine S
 - Stand: `partie: {staerke, farbe (die letzte), warnen}` im Stand des Kindes. Stärke 6 bis 8 rechnen mit der Engine
   (`analyse` aus app.js); ohne sie spielt der Gegner wie Stärke 5.
 
+## Rätsel (KZ.11 b, `aufgaben` in `kinder/lauf.js`)
+
+Die Kachel „Rätsel“ (Schlüssel `aufgaben`) startet fünf Aufgaben aus `kinder/aufgaben.json` (KG.3) am Stück.
+
+- Nur Themen, die schon gelernt sind (`raetselThemen`, wie `plan()` in `kinder/turnier.js`): Stufe unter der des Kindes,
+  in der Prüfung gekonnt oder alle echten Lektionen des Themas fertig. Ist keins gelernt, kommt `BALD.aufgaben` statt eines Bretts.
+- Ablauf je Rätsel: Auftrag im Aufgabenkasten (`RSATZ.auftrag` je Thema), der Gegner zieht `zuege[0]` vor, das Kind zieht
+  `zuege[1]` und gegebenenfalls `zuege[3]` (dazwischen zieht der Gegner). Beim letzten Zug eines Mattthemas (`matt1`,
+  `grundreihe`, `schaefermatt`) gilt jeder Mattzug. Erster Fehlversuch an einem Zug: „Nicht ganz. Ich helfe dir ein bisschen.“
+  und die Figur ist markiert; zweiter: ruhig „Schau, so geht es.“ mit dem Warum, Pfeil auf den Zug, dann der Rest vorgespielt.
+  Richtig: „Richtig.“ und das Warum des Themas (`RSATZ.warum`). „Später weiter“ beendet die Runde ruhig.
+- Auswahl (`raetselWahl`): je Rätsel das Thema, das in der Runde am seltensten dran war, darin das erste noch nicht gesehene
+  der aktuellen Schwierigkeit (die Datei ordnet wenige Figuren zuerst). Schwierigkeit im Stand `raetsel: {stufe 1…5, gesehen}`
+  (Beginn 1, höchstens 400 Kennungen): gleich gelöst +1, mit Hilfe gleich, gezeigt −1 (`neueStufe`), nach jeder Antwort gespeichert.
+- Falsch Gelöstes kommt wieder: Was Hilfe brauchte, wird eine Karte `r|<id>` mit `typ: 'raetsel'` und der Stellung im
+  Speicher `sc-kinder-karten` (lernen.js-Zeitplan, falsch: morgen). Fällige kommen zu Beginn der nächsten Runde, höchstens
+  zwei, und ändern die Schwierigkeit nicht. Lektionswiederholung (`faellige`) und Elternseite zählen nur `typ: 'kind'`.
+- Schluss ohne Zahl: „Das waren fünf Rätsel.“, nach einem Fehler dazu „Was nicht geklappt hat, kommt bald noch einmal.“;
+  dann „Noch fünf Rätsel“ oder „Zum Start“. Alle Sätze sind fest (`festeSaetze`, Bereich `raetsel`).
+- `h.thema` (für den Tagesplan, KZ.11 c) beschränkt die Runde auf ein Thema. Tests: `tests/kz11b.test.mjs`.
+
 ## Für Eltern (KZ.6, `elternDaten`, `elternHtml` in `kinder/ansicht.js`)
 
 „Für Eltern“ stellt zuerst die Rechenfrage auf die Seite (`Zu.frageHuerde`); falsch: „Das stimmt nicht.“, „Zurück“ führt zum Start.
@@ -109,7 +130,7 @@ Danach eine Seite für Erwachsene, nicht gesprochen (braucht keine Clips). Jede 
 - Was schon sitzt: je Stufe „x von y Lektionen abgeschlossen“ mit Titeln, dazu was die erste Prüfung gezeigt hat (`ergebnis.kann`) und wie viele
   Aufgaben beim ersten Mal Hilfe brauchten (Karten in `sc-kinder-karten`).
 - Was als Nächstes kommt (`naechster()`), Hilfe am echten Brett (`HILFE` je Stufe, eigene Texte, dazu zwei Sätze, die immer gelten).
-- Übungszeit der letzten sieben Tage aus `zeit`: ein Ablauf (Einstieg, Prüfung, Lektion, Partie) zählt vom Start bis zur Rückkehr zum Start
+- Übungszeit der letzten sieben Tage aus `zeit`: ein Ablauf (Einstieg, Prüfung, Lektion, Partie, Rätsel) zählt vom Start bis zur Rückkehr zum Start
   (`home()`), höchstens 30 Minuten je Mal, unter fünf Sekunden nicht, nach dem Tag auf dem Gerät; 60 Tage bleiben. Wird die App mitten im
   Ablauf geschlossen, zählt dieser nicht.
 - Turnier: Tag (bis drei Monate voraus) und Minuten je Tag; der Plan kommt aus `kinder/turnier.js` `plan()` (KG.5), bis dahin aus

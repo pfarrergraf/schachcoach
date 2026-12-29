@@ -242,7 +242,7 @@ const cls={falle:'falle','falle-gegen':'falle',fehler:'fehler',uebergang:'ueberg
 // RU.9 (d): Buch und Engine je System (Zahl der Linien, Buchtiefe, Bewertung am Buchende bzw. Linienende)
 export const ubHTML=u=>u.length?`<h3>Buch und Engine je System</h3><div class="ub">${u.map(x=>`<div><b>${esc(x.name)}</b><br>${esc(x.text)}</div>`).join('')}</div>`:'';
 // Baum-Menü „Mein Repertoire“: Modus und Optionen. Rückgabe {modus:'ansehen'|'sparring'|'muster'|'zwillinge', mehr, zweig, luecken} oder null (zurück).
-export async function baumWahl(ctx,B,{vorgabe={}}={}){stil();const {talk,stand,acts}=ctx,st=statistik(B),bs=baumStatus(stand,B.farbe);const o={mehr:!!vorgabe.mehr,zweig:vorgabe.zweig||'haupt',luecken:!!vorgabe.luecken};
+export async function baumWahl(ctx,B,{vorgabe={}}={}){stil();const {talk,stand,acts}=ctx,md=ctx.md?.bietet?.()?ctx.md:null,st=statistik(B),bs=baumStatus(stand,B.farbe);const o={mehr:!!vorgabe.mehr,zweig:vorgabe.zweig||'haupt',luecken:!!vorgabe.luecken};
  const alt=Object.values(B.K).find(n=>n.a?.length)?.a[0]?.t,zo=zwOffen(stand,B.farbe).length;
  return new Promise(res=>{const z=()=>{talk.innerHTML=`<div class="bm"><h3>Mein Repertoire: ${esc(B.name)}</h3><div class="sub">${st.knoten} Stellungen, bis Zug ${Math.ceil(st.tiefe/2)}, ${st.fallen} Fallen, ${st.uebergaenge} Übergänge. ${bs.neu?'Noch kein Sparring.':`Letztes Sparring vor ${bs.tage} Tagen${bs.quote!=null?`, ${Math.round(bs.quote*100)} % richtig`:''}.`}</div>
    <div class="zg"><button class="mv" data-m="ansehen"><b>Baum ansehen</b><span class="tx">Jeden Zug und jede Antwort ansehen, mit Plänen und Fallen.</span>${ic('weiter')}</button>
@@ -250,9 +250,9 @@ export async function baumWahl(ctx,B,{vorgabe={}}={}){stil();const {talk,stand,a
    <button class="mv" data-m="muster"><b>Muster-Karten</b><span class="tx">${st.muster} typische Muster der ersten Züge.</span>${ic('weiter')}</button>
    <button class="mv" data-m="zwillinge"><b>Ähnliche Stellungen unterscheiden</b><span class="tx">${zo?`${zo} ${zo==1?'Paar':'Paare'}, die du verwechselt hast, im Wechsel üben.`:'Stellungen, die fast gleich aussehen, im Wechsel üben.'}</span>${ic('weiter')}</button></div>
    <h3>Sparring-Einstellungen</h3><div class="tg"><button data-o="mehr" class="${o.mehr?'on':''}" aria-pressed="${o.mehr}">Mehr Abweichungen</button><button data-o="luecken" class="${o.luecken?'on':''}" aria-pressed="${o.luecken}">Auch Linien, die ich noch nicht kenne</button>
-   ${alt?`<button data-o="zweig" class="${o.zweig!='haupt'?'on':''}" aria-pressed="${o.zweig!='haupt'}">Auch: ${esc(alt)}</button>`:''}</div>${ubHTML(buchUebersicht(ctx,B))}</div>`;
+   ${alt?`<button data-o="zweig" class="${o.zweig!='haupt'?'on':''}" aria-pressed="${o.zweig!='haupt'}">Auch: ${esc(alt)}</button>`:''}${md?`<button data-o="md" class="${md.gewaehlt()?'on':''}" aria-pressed="${md.gewaehlt()}">Laut mitdenken</button>`:''}</div>${ubHTML(buchUebersicht(ctx,B))}</div>`;
    talk.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>res({modus:b.dataset.m,...o}));
-   talk.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const k=b.dataset.o;if(k=='zweig')o.zweig=o.zweig=='haupt'?'zufall':'haupt';else o[k]=!o[k];z()})};
+   talk.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const k=b.dataset.o;if(k=='zweig')o.zweig=o.zweig=='haupt'?'zufall':'haupt';else if(k=='md')md.merke(!md.gewaehlt());else o[k]=!o[k];z()})};
   z();acts([['Zurück',()=>res(null)]])})}
 
 const fzSpielen=async(ctx,B,fen,folge,side)=>{const {B:Br,pause,alive}=ctx;for(const f of folge){await pause(750);alive();Br.set(f.fen,{side,last:f.last})}};
@@ -314,7 +314,7 @@ export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts
  const Co=await import('./coachpartie.js').catch(()=>null);alive();
  const kopf=txt=>{talk.innerHTML=`<div class="bm"><h3>Sparring: ${esc(B.name)}</h3><div class="sub">${txt||''}</div></div>`};
  kopf(`${B.name==='Weiß'?'Du eröffnest.':'Der Coach eröffnet.'} Antworte mit deinem Repertoire-Zug.${opt.mehr?' Mehr Abweichungen sind aktiv.':''}`);
- Br.set(s.fen,{side});acts([]);let letzte=null,buchGesagt=false,nameAlt=null;const gs=new Set;   // CO.12: gs = gezeigte Texte (Begleiter, Hinweise), nameAlt für Co.sparAufbau
+ Br.set(s.fen,{side});acts([]);await ctx.md?.an({art:'sparring',seite:side,fen:s.fen});alive();let letzte=null,buchGesagt=false,nameAlt=null;const gs=new Set;   // MA.3: Aufnahme, wenn gewählt   // CO.12: gs = gezeigte Texte (Begleiter, Hinweise), nameAlt für Co.sparAufbau
  // ST.2: jede Meldung spricht (lange Zugfolgen gekürzt: voice.js sprechfassung), dieselbe Sprechfassung („Dein Zug?“, „Richtig.“, die
  // gekürzte Zugumstellung) höchstens einmal je Lauf, die Zugnummer nie; Buchende spricht über die Aufgabenzeile (be.sprich), die Statistik bleibt stumm
  const gesprochen=new Set,einmal=v=>v&&!gesprochen.has(v)?(gesprochen.add(v),v):null;
@@ -324,7 +324,7 @@ export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts
  for(let guard=0;guard<80;guard++){const x=s.schritt();
   if(x.art=='aus')break;
   if(x.art=='ende'){say(x.text,'',einmal(sprechfassung(x.text)));await pause(500);break}
-  if(x.art=='coach'){letzte=x.kante;await pause(520);alive();Br.set(x.nach,{side,last:s.last});bar?.(Math.min(1,s.ply/20));
+  if(x.art=='coach'){letzte=x.kante;await pause(520);alive();ctx.md?.zug({san:s.last.san,vor:s.last.before});Br.set(x.nach,{side,last:s.last});bar?.(Math.min(1,s.ply/20));
    for(const b of ctx.begleite?.(B.farbe,s.hist.map(h=>h.san))||[]){gs.add(b.t);say(b.t,b.cls,einmal(b.v??sprechfassung(b.t)))}// Begleiter (BE.3, BE.23: v aus app.js): nach dem Gegnerzug, ohne Eintrag still
    if(x.hinweise.length)await zeigeHinweise(x.hinweise);continue}
   if(x.art=='du'){bar?.(Math.min(1,s.ply/20));
@@ -335,7 +335,7 @@ export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts
    // RU.4: Tipp in Stufen (Merkmal, Figur, Zug), Verwechslung nach falschem Zug, kurzer Unterschied nach dem richtigen
    const H=Ur?.hilfe(D,B,x.fen,x.soll)||null,hf=ruHilfe(ctx,Ur,H,{side,fen:x.fen,von:x.lan.slice(0,2)});
    acts([['Tipp',()=>hf.tipp()]]);
-   const {m}=await input(side);alive();Br.can=null;
+   const {m}=await input(side);alive();Br.can=null;ctx.md?.zug({san:m.san,vor:x.fen});
    // CO.11: in einer Abwägestellung (Tafel) sind Planzug und stärkerer Zug richtig; beide nebeneinander, dann die Wahl (coachpartie-lauf.js)
    const A=!x.zweig&&Co?Co.abwaegung(x.fen,{},x.soll):null,amA=!!A?.text&&(m.san==A.plan||m.san==A.stark),vorZug=s.last;
    const r=s.antworte(m.san,{auch:amA?A.stark:null});acts([]);
@@ -345,7 +345,7 @@ export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts
    else{const e=ctx.erklaere?.(x.fen,m.san);say(e?.t?`${de(m.san)}. ${e.t}`:'Richtig.','good',e?.t?undefined:einmal('Richtig.'));hf.nah();await pause(e?.t?900:260);alive();hf.nah();await hf.richtig(stand,B.farbe+' '+Ur?.epd(x.fen))}
    if(r.hinweise.length)await zeigeHinweise(r.hinweise);
    Br.set(s.fen,{side,last:s.last});continue}}
- acts([]);ask('');bar?.(null);
+ acts([]);ask('');bar?.(null);await ctx.md?.aus();
  const b=s.bilanz(de),erg=s.ergebnis(),zl=sparZuege(B,s.hist,{W:ctx.wert||null,de});if(erg.gesamt){uebergabe(stand,kat,B,erg,{sek:(Date.now()-t0)/1e3/Math.max(1,erg.gesamt)});save?.()}
  talk.innerHTML=`<div class="bm"><h3>Sparring beendet</h3><div class="er"><div><b>${b.richtig} von ${b.gesamt}</b>Züge richtig</div><div><b>${b.neu.length}</b>neu gelernt</div></div>
   <div class="nt plan">${ic('plan')}<div>${esc(b.text)}${b.fehler.length?'<br>Die Züge kommen als Karten in „Heute“ wieder.':''}</div></div>${sparListeHTML(zl,de)}</div>`;
