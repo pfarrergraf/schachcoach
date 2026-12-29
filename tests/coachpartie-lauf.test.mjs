@@ -47,8 +47,9 @@ test('Pflichtfall 1.d4 e5 Lf4, Lf4: Urteil einmal, Folge, zurück vor den Zug, n
  assert.ok(brett(ctx).some(x=>x.fen==fen('d4 e5 dxe5')&&x.last=='dxe5'));
  assert.equal(L.filter(x=>x.art=='input').length,2);
  assert.equal(e.runden,1);assert.deepEqual(e.abschluss.karten.map(k=>k.san),['dxe5']);
- assert.ok(S.includes('Abgewichen bist du in Zug 2.'));assert.ok(S.includes(Co.FEST.karten));assert.equal(S.at(-1),Co.FEST.nochEine);
- assert.ok(S.includes('Schwarz gewinnt einen Läufer.'),'was merken')});
+ assert.ok(S.includes('Zug 2, Lf4: Schwarz gewinnt einen Läufer; richtig war dxe5.'),S.join('\n'));assert.ok(S.includes(Co.FEST.karten));assert.equal(S.at(-1),Co.FEST.nochEine);
+ // CO.9 (d): die Folge Zug für Zug mit Satz, dann was der Zug übersehen hat
+ assert.ok(S.includes('exf4 schlägt den Läufer auf f4.'),S.join('\n'));assert.ok(S.includes('Lf4 übersieht …exf4.'),S.join('\n'))});
 
 // 1.d4 d5: der Zug des Repertoires ist am besten, c4 zweitbeste mit 20 Hundertsteln Abstand -> spielbar
 const wahlQ=()=>{const f=fen('d4 d5'),h=Co.eigenZug(baum.weiss,Co.knoten(baum,f).n,'london').m;
@@ -86,5 +87,5 @@ test('Fallen-Notiz des Baums: nach dem Urteil gesagt, nicht in der Lage davor',a
  const B=baum.weiss,P=Bm.positionen(B),[id,k]=Object.entries(B.K).find(([i,x])=>x.e&&x.no?.f&&P.get(i).pfad.length<=8);
  const soll=Co.eigenZug(B,k).m,ctx=schein([soll],[KNOPF.fertig]);
  await coachLauf(ctx,{farbe:'weiss',pfad:P.get(id).pfad},{baum,rechne:nie},{rng:()=>0,ende:+P.get(id).fen.split(' ')[5]});
- const S=gesagt(ctx),i=S.indexOf(deText(k.no.f,de)),j=S.indexOf(Co.FEST.haupt);
+ const S=gesagt(ctx),i=S.indexOf(deText(k.no.f,de)),j=S.findIndex(t=>t.startsWith(Co.FEST.haupt));
  assert.ok(j>=0,S.join('\n'));assert.ok(i>j,'Notiz nach dem Urteil: '+S.join('\n'));assert.equal(S.filter(t=>t==deText(k.no.f,de)).length,1)});

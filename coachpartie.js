@@ -13,6 +13,7 @@ import {Chess} from './chess.js';
 import * as Bm from './baum.js';
 import * as Wl from './widerlegung.js';
 import * as Fr from './faustregeln.js';
+import * as Bg from './begleiter.js';
 import {de as deStd} from './explain.js';
 // warum.js erst bei Bedarf (nur mit quellen.warum): so lädt die App es nicht beim Start mit (TE.10); fehlt es offline, fehlen nur seine Gründe
 let Wa=null;const waLaden=q=>q?.warum&&!Wa?import('./warum.js').then(m=>{Wa=m},()=>{}):null;
@@ -151,7 +152,9 @@ export async function urteil(fen,zug,quellen={}){return urteilMehr(await urteilK
 // FOLGE_MAX Halbzügen ab (ende 'max'), oft mitten in einem Tausch; deren Material ist kein Grund.
 const FOLGE_ENDE=['gewinn','matt'];
 function gruende(o,q){const G=[],x=Wa?.eintrag(q.warum,o.fen,o.zug)??null,y=o.bester&&o.bester!=o.zug?Wa?.eintrag(q.warum,o.fen,o.bester)??null:null;
- if(o.stufe=='bester'||o.stufe=='gleich'){if(x?.warum)G.push({art:'warum',text:x.warum});return G}
+ // CO.9 (a): auch der richtige Zug bekommt einen Grund – Notiz der Übung (Lektion, Folge), Warum, sonst was der Zug auf dem Brett tut
+ if(o.stufe=='bester'||o.stufe=='gleich'){const n=q.notiz?.(o.fen,o.zug);if(n)G.push({art:'notiz',text:n});if(x?.warum&&x.warum!=n)G.push({art:'warum',text:x.warum});
+  if(!G.length){const t=zugSatz(o.fen,o.zug);if(t)G.push({art:'zug',text:t})}return G}
  const nicht=y?.nicht?.find(n=>n.m==o.zug)?.s;if(nicht)G.push({art:'warum',text:nicht});
  // vor urteilMehr (oder wenn die Folge nicht zu rechnen war) zählt der Weg entlang der schon gelieferten Zeile
  // (trägt die Folge nicht, bleibt der Weg Grund: was die Kurzfassung gesagt hat, nimmt urteilMehr nicht zurück)
@@ -165,15 +168,45 @@ function gruende(o,q){const G=[],x=Wa?.eintrag(q.warum,o.fen,o.zug)??null,y=o.be
   G.push({art:'abstand',text:fuell(t,{best:o.bester,cp:Wl.bauern(o.abstand)})})}
  return G}
 
+// ---------- CO.9: was ein Zug auf dem Brett tut (Rückfall, wenn Lektion, Folge und Warum nichts sagen)
+Object.assign(FEST,{
+ droht:'{zug} droht {z}.',
+ uebersieht:'{zug} übersieht {z}.',
+ uebersiehtDrohung:'{zug} übersieht die Drohung {z}.',
+ falleWar:'Die Falle war {zug}.',
+ abwGrund:'Zug {nr}, {zug}: {was}; richtig war {best}.',
+ abwUngenau:'Zug {nr}: {zug} war ungenau, richtig war {best}.',
+ abwFehler:'Zug {nr}: {zug} war ein Fehler, richtig war {best}.',
+ abwSpielbar:'Zug {nr}: {zug} geht auch, besser ist {best}.',
+ abwGleich:'Zug {nr}: {zug} ist so gut wie {best}.',
+});
+// Eigener Zug: Bausteine (Schach, Schlag, Angriff, Fesselung …) als Satz, sonst der stille Satz (deckt, rettet, bereitet vor) -> Text oder null
+export function zugSatz(fen,san){const m=Wl.zug(fen,san);if(!m)return null;const b=Wl.bausteine(fen,m.san,null,false);
+ return b.length?Wl.satz({fen,san:m.san,b}):Wl.stillSatz(fen,m.san)}
+// Drohung nach einem Zug (Stellung nach, der Gegner des Ziehenden ist am Zug): was der Ziehende als Nächstes spielte, wenn die andere
+// Seite nichts täte – Matt, Schlag auf eine hängende Einheit (mit Schach vor ohne), sonst null. -> SAN oder null
+export function drohung(nach){const n=Bg.nullzug(nach);if(!n)return null;let best=null,bw=0;
+ for(const d of new Chess(n).moves({verbose:true})){const w=d.san.endsWith('#')?99:d.captured&&Wl.haengt(n,d)?Bg.WERT[d.captured]+(d.san.endsWith('+')?.5:0):0;
+  if(w>bw){bw=w;best=d.san}}
+ return best}
+// Absicht eines Gegnerzugs (fen = Stellung davor): die Drohung, sonst die Bausteine des Zugs -> Text oder null. Nennt nie den eigenen Zug.
+export function gegnerSatz(fen,san){const m=Wl.zug(fen,san);if(!m)return null;const d=drohung(m.after),schwarz=m.color=='b';
+ if(d)return fuell(FEST.droht,{zug:m.san,z:(schwarz?'…':'')+d});const b=Wl.bausteine(fen,m.san,null,false);return b.length?Wl.satz({fen,san:m.san,b}):null}
+// Notizen zu Gegnerzügen aus Lektion und Folge verraten oft, dass eine Falle kommt („stellt dabei eine Falle“, „Musst du wirklich weg?“):
+// der Coach stellt die Falle, er kündigt sie nicht an (PLAN 21.5). Solche Sätze fallen weg, der Rest bleibt.
+const VERRAET=/\?|Falle|Achtung|Moment|Autopilot|deine Hand|Halt/;
+export const ohneAnkuendigung=t=>(t||'').match(/[^.!?]+(?:[.!?]+|$)/g)?.map(x=>x.trim()).filter(x=>!VERRAET.test(x)).join(' ')||null;
+
 // ---------- Der Satz des Coachs: Rang, Grund, Urteil (PLAN 21.1)
-export function satz(o){const t=[],v={zug:o.zug,best:o.bester};
+// bekannt = Gründe, die schon gesagt sind (CO.9: bei Wiederholung kurz); gilt nur für gute Züge, nach einem Fehler alles
+export function satz(o,bekannt=null){const t=[],v={zug:o.zug,best:o.bester},gut=o.stufe=='bester'||o.stufe=='gleich';
  if(o.stufe=='bester')t.push(o.quelle=='baum'?FEST.haupt:o.quelle=='linie'?FEST.linie:FEST.bester);
  else if(o.stufe=='gleich')t.push(fuell(o.quelle=='baum'?FEST.gleichBaum:o.quelle=='linie'?FEST.gleichLinie:FEST.gleich,v));
  else if(o.stufe=='spielbar')t.push(o.rang==3?FEST.rang3:o.rang==2?FEST.rang2:FEST.rangWeiter,fuell(FEST.nochBesser,v));
  else if(o.stufe){if(o.autopilot)t.push(FEST.autopilot,fuell(FEST.autopilotWo,{zug:o.zug,gegen:liste(o.autopilot.gegen.slice(0,K.AUTOPILOT_NENNEN).map(s=>'…'+s))}));
   t.push(fuell(o.stufe=='fehler'?FEST.fehler:FEST.ungenau,v))}
  if(o.quelle!='baum'&&o.quelle!='linie'&&o.haupt&&o.haupt!=o.zug&&o.haupt!=o.bester)t.push(fuell(o.hauptQuelle=='linie'?FEST.linieHier:FEST.repertoire,{haupt:o.haupt}));
- for(const g of o.gruende)if(!t.includes(g.text))t.push(g.text);
+ for(const g of o.gruende)if(!t.includes(g.text)&&!(gut&&bekannt?.has(g.text)))t.push(g.text);
  if(o.stufe=='spielbar')t.push(FEST.gehtAuch);
  if(!o.fertig)t.push(FEST.offen);
  return t.join(' ')}
@@ -204,7 +237,6 @@ Object.assign(FEST,{
  endeWunsch:'Du hast die Runde beendet.',
  endeOffen:'Hier kennt der Coach keinen Zug mehr. Die Runde endet.',
  treu:'Du bist die ganze Partie im Repertoire geblieben.',
- abgewichen:'Abgewichen bist du in Zug {nr}.',
  karten:'Diese Stellungen kommen als Karten wieder.',
  nochEine:'Noch eine Runde mit anderer Variante?',
 });
@@ -247,22 +279,35 @@ export async function gegnerZug(fen,q={},{rng=Math.random,gesehen=new Set,...o}=
 // ein Hinweis des Baums, der ihn (englisch oder deutsch) enthält, und die Hinweise zu Fehlern des Gegners („bestrafen: dxe5“) entfallen.
 export function enthaelt(t,san,de=deStd){if(!san)return false;const w=new Set(t.split(/[\s.,;:!?()…\/–-]+/).map(x=>x.replace(/[+#]/g,'')));
  return[san,de(san)].some(s=>w.has(s.replace(/[+#]/g,'')))}
-// zusatz = weitere Texte zur Stelle (Hinweise des Baums, Begleiter): durch denselben Filter, jeder Text einmal
-export function lage({name=null,nameNeu=false,zug=null,kante=null,imBaum=true,warImBaum=true,soll=null,zusatz=[]},de=deStd){const t=[];
+// absicht = Satz zur Drohung oder Absicht des letzten Gegnerzugs (gegnerSatz oder Notiz der Übung); zusatz = weitere Texte zur Stelle (Hinweise des Baums, Begleiter): durch denselben Filter, jeder Text einmal
+export function lage({name=null,nameNeu=false,zug=null,absicht=null,kante=null,imBaum=true,warImBaum=true,soll=null,zusatz=[]},de=deStd){const t=[];
  if(name&&nameNeu)t.push(fuell(FEST.lageName,{name}));if(zug)t.push(fuell(FEST.lageZug,{zug}));
+ // CO.9 (b): was der Gegnerzug will oder droht, gleich hinter dem Zug
+ if(absicht&&!enthaelt(absicht,soll,de))t.push(absicht);
  if(!imBaum&&warImBaum)t.push(FEST.lageAussen);else if(imBaum&&!warImBaum)t.push(FEST.lageZurueck);
  if(kante?.k=='f')t.push(FEST.lageFehler);else{if(kante?.k=='a')t.push(FEST.lageAbweichung);if(kante?.h&&!enthaelt(kante.h,soll,de))t.push(kante.h)}
  for(const z of zusatz)if(z&&!t.includes(z)&&!enthaelt(z,soll,de))t.push(z);
  return t}
 
-// Beim Zeigen der Folge (ungenau, Fehler) nur das sagen, was die Kurzfassung noch nicht gesagt hat: m = urteilMehr(kurz)
-export const mehrSaetze=m=>({schritte:m.folge?.schritte||[],ergebnis:m.folge?.ergebnis||null,saetze:(m.neu||[]).map(g=>g.text)});
+// Beim Zeigen der Folge (ungenau, Fehler) nur das sagen, was die Kurzfassung noch nicht gesagt hat: m = urteilMehr(kurz). CO.9 (d): dazu,
+// was der Zug übersehen hat – den ersten Zug des Gegners in der Folge, und war er schon vorher gedroht (drohung, s.offen), die Drohung.
+// Die Schritte tragen ihren Satz (widerlegung.js), den der Ablauf beim Zug auf dem Brett sagt.
+export const mehrSaetze=(m,drohung=null)=>{const S=m.folge?.schritte||[],a=S.find(x=>x.seite=='a'),
+  z=a&&(m.folge.angreifer=='b'?'…':'')+a.san,u=!z?null:fuell(z==drohung?FEST.uebersiehtDrohung:FEST.uebersieht,{zug:m.zug,z});
+ return{schritte:S,ergebnis:m.folge?.ergebnis||null,saetze:[...(m.neu||[]).map(g=>g.text),...(u?[u]:[])]}};
+
+// Ein Satz je Abweichung im Abschluss (CO.9 e): Zug, was geschah (der erste Grund, der kein bloßer Abstand ist), was richtig war
+export function abwSatz(a){const v={nr:a.nr,zug:a.zug,best:a.haupt??a.bester};
+ if(a.stufe=='ungenau'||a.stufe=='fehler')return a.was?fuell(FEST.abwGrund,{...v,was:a.was.replace(/[.!]+$/,'')}):fuell(a.stufe=='fehler'?FEST.abwFehler:FEST.abwUngenau,v);
+ return fuell(a.stufe=='spielbar'?FEST.abwSpielbar:FEST.abwGleich,v)}
 
 // runde(start, quellen, optionen) -> Zustand s
 //  start   {system} (Zug 1 eines Systems; Farbe aus dem Baum) oder {farbe, pfad:[SAN] | fen} (Lektion, Falle, benannte Stellung);
 //          Fallen-Runde (CO.3): dazu linie:[SAN] ab der Grundstellung (beide Seiten, siehe varianten) und ok {epd: [SAN]}: solange
 //          die Partie der Linie folgt, spielt der Coach ihre Züge (quelle 'falle') und der eigene Zug der Linie ist der Maßstab;
-//          uebung: true (Zeile ohne Falle, CO.4): Wahl „Zurück zur Hauptvariante“ statt „Zurück zur Falle“, Abschluss ohne „Falle“
+//          uebung: true (Zeile ohne Falle, CO.4): Wahl „Zurück zur Hauptvariante“ statt „Zurück zur Falle“, Abschluss ohne „Falle“;
+//          notiz {schluessel(fen, SAN): Text} (CO.9: Grund des eigenen Zugs, Absicht des Gegnerzugs aus Lektion oder Folge),
+//          war {fen (epd), san, text} (worin die Falle bestand; nach dem Bestehen gesagt, wenn die Runde an der Stelle vorbeikam)
 //  quellen wie urteil (baum = {weiss, schwarz}, wert, rechne, warum …) und für den Gegner: vorrat, mensch (human.json), buch (book.json),
 //          spiele(fen) -> Zug (Stockfish auf der Stufe), name(fen) -> Name außerhalb des Baums (openings.json),
 //          begleite(farbe, sans) -> [{t}|Text] (Begleiter nach dem Gegnerzug; nur gegen den Coach, entscheidet der Aufrufer)
@@ -282,7 +327,8 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   name:null,imBaum:!!knotenBei(B,c.fen()),wert:null,offen:null,letzter:null,
   linie,aufLinie:!!linie,falle:linie?{gezeigt:false,ungeprueft:false,verlassen:false}:null};
  const ply=()=>vor.length+s.hist.length,linienZug=()=>s.aufLinie?linie[ply()]??null:null;
- const uq={...q,system,soll:linie?f=>{const z=linienZug();return z&&epd(f)==epd(s.fen)?{m:z,ok:start.ok?.[epd(f)]||[]}:null}:q.soll},nr=()=>+s.fen.split(' ')[5];
+ const notiz=(f,san)=>start.notiz?.[schluessel(f,san)]??q.notiz?.(f,san)??null;
+ const uq={...q,system,notiz,soll:linie?f=>{const z=linienZug();return z&&epd(f)==epd(s.fen)?{m:z,ok:start.ok?.[epd(f)]||[]}:null}:q.soll},nr=()=>+s.fen.split(' ')[5];
  const ziehen=(san,wer)=>{const ch=new Chess(s.fen),m=ch.move(san);if(s.aufLinie&&ply()<linie.length&&linie[ply()]!=m.san)s.aufLinie=false;s.hist.push({fen:s.fen,san:m.san,wer});s.fen=ch.fen();return m};
  const aus=(grund,text)=>{s.ende=grund;return{art:'ende',grund,text}};
  const sollAn=fen=>{const z=linienZug();if(z)return z;const k=knoten(q.baum,fen),e=k&&eigenZug(k.B,k.n,system);return e?Wl.zug(fen,e.m)?.san??null:null};
@@ -302,9 +348,13 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   // (der geht den Weg ab Grundstellung: ohne ihn, also bei Start ab bloßer Stellung, schweigt er)
   const hw=k?Bm.hinweise(B,k.id):[],zusatz=[...hw.filter(h=>HINWEIS.includes(h.art)).map(h=>h.text),
    ...(start.fen?[]:q.begleite?.(farbe,[...vor,...s.hist.map(h=>h.san)])||[]).map(b=>b?.t??b)];
-  const l=lage({name,nameNeu:!!name&&name!=s.name,zug:s.letzter?.san??null,kante:s.letzter?.kante??null,imBaum,warImBaum:s.imBaum,soll,zusatz});
+  // CO.9 (b): Absicht des Gegnerzugs – Notiz der Übung ohne Ankündigung der Falle, sonst Drohung oder Bausteine; die Drohung merkt
+  // sich die Stelle für den Fehler (d: „… übersieht …“)
+  const gv=s.letzter&&s.hist.at(-1),dr=gv?drohung(s.fen):null,
+   absicht=gv?ohneAnkuendigung(notiz(gv.fen,gv.san))??gegnerSatz(gv.fen,gv.san):null;
+  const l=lage({name,nameNeu:!!name&&name!=s.name,zug:s.letzter?.san??null,absicht,kante:s.letzter?.kante??null,imBaum,warImBaum:s.imBaum,soll,zusatz});
   if(name)s.name=name;s.imBaum=imBaum;s.letzter=null;
-  s.offen={fen:s.fen,nr:nr(),ply:s.hist.length,soll,linie:linienZug(),versuche:[],urteil:null,wahl:null,gezeigt:false,gespielt:null,
+  s.offen={fen:s.fen,nr:nr(),ply:s.hist.length,soll,linie:linienZug(),versuche:[],urteil:null,wahl:null,gezeigt:false,gespielt:null,drohung:dr&&(seite=='w'?'…':'')+dr,
    hinweise:hw.filter(h=>NACHHER.includes(h.art)).map(h=>h.text)};
   return{art:'du',fen:s.fen,nr:nr(),lage:l,soll}};
  const fertig=(san,wert)=>{const x=s.offen;ziehen(san,'ich');x.gespielt=Wl.zug(x.fen,san).san;s.wert=wert;s.zuege.push(x);s.offen=null};
@@ -325,20 +375,25 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   fertig(r.zug,r.cp);return{urteil:r,aktion:'weiter',versuch:x.versuche.length,zug:r.zug,hinweise:x.hinweise}};
  s.waehle=w=>{const x=s.offen,r=x?.wahlUrteil;if(!r)throw new Error('Keine Wahl offen');if(w!='meine'&&w!='haupt')throw new Error('Wahl: meine oder haupt');
   x.wahl=w;const z=w=='meine'?r.zug:x.zurueck??r.haupt??r.bester;if(w=='meine'&&x.zurueck)s.falle.verlassen=true;fertig(z,z==r.zug?r.cp:z==r.bester?r.bestCp:null);return{zug:z,hinweise:x.hinweise}};
- s.mehr=r=>urteilMehr(r,uq);
+ // die Folge gehört zum Urteil der Stelle: der Abschluss nennt sie (CO.9 e)
+ s.mehr=async r=>{const m=await urteilMehr(r,uq);if(s.offen?.urteil===r)s.offen.urteil=m;return m};
  s.beende=()=>{if(!s.ende){s.ende='wunsch';s.offen=null}return{art:'ende',grund:'wunsch',text:FEST.endeWunsch}};
- // Abschluss: wo abgewichen wurde (erster Versuch nicht der Zug des Repertoires bzw. nicht der beste), was merken (Gründe der
- // ungenauen Züge und Fehler), welche Stellen als Karten wiederkommen (Schlüssel wie baum.js: z|<epd>|<SAN>)
+ // Abschluss: wo abgewichen wurde (erster Versuch nicht der Zug des Repertoires bzw. nicht der beste; CO.9 e: je Abweichung ein Satz
+ // mit Zug, was geschah, was richtig war), was merken (Gründe der ungenauen Züge und Fehler), welche Stellen als Karten wiederkommen
+ // (Schlüssel wie baum.js: z|<epd>|<SAN>)
  s.abschluss=()=>{const ab=[],merk=[],karten=[];
   for(const x of s.zuege){const r=x.urteil;if(!r)continue;const soll=r.haupt??r.bester;
-   if(r.stufe!='bester'&&!(r.stufe=='gleich'&&!r.haupt))ab.push({nr:x.nr,ply:x.ply,fen:x.fen,zug:r.zug,stufe:r.stufe,bester:r.bester,haupt:r.haupt,wahl:x.wahl,gezeigt:x.gezeigt});
+   if(r.stufe!='bester'&&!(r.stufe=='gleich'&&!r.haupt))ab.push({nr:x.nr,ply:x.ply,fen:x.fen,zug:r.zug,stufe:r.stufe,bester:r.bester,haupt:r.haupt,wahl:x.wahl,gezeigt:x.gezeigt,
+    was:r.gruende.find(g=>!['abstand','zug'].includes(g.art))?.text??null});
    if(r.stufe=='ungenau'||r.stufe=='fehler'){if(soll)karten.push({id:'z|'+epd(x.fen)+'|'+soll,fen:x.fen,san:soll,nr:x.nr});
     for(const g of r.gruende)if(g.art!='abstand'&&!merk.includes(g.text))merk.push(g.text)}}
-  const t=[ab.length?fuell(FEST.abgewichen,{nr:liste([...new Set(ab.map(a=>a.nr))].map(String))}):FEST.treu];
+  const t=ab.length?ab.map(abwSatz):[FEST.treu];
   if(karten.length)t.push(FEST.karten);
   // Fallen-Runde: bestanden, wenn die Linie zu Ende gespielt ist und der Coach keinen Zug zeigen musste; null = per Wahl verlassen
   // (endet die Linie mit Matt oder Remis, steht dieses Ende da, die Linie ist trotzdem gespielt)
   const f=s.falle,bestanden=!f?undefined:f.verlassen?null:!f.gezeigt&&!f.ungeprueft&&(s.ende=='falle'||s.aufLinie&&ply()>=linie.length&&['matt','remis'].includes(s.ende));
+  // CO.9 (b): nach dem Bestehen, worin die Falle bestand – wenn die Runde an ihrer Stelle vorbeikam
+  const w=start.war;if(bestanden&&w&&s.hist.some(h=>epd(h.fen)==w.fen))t.push(fuell(FEST.falleWar,{zug:w.san}),...(w.text?[w.text]:[]));
   t.push(!f?FEST.nochEine:bestanden?FEST.bestanden:bestanden===null?(uebung?FEST.linieVerlassen:FEST.umgangen):FEST.nichtBestanden);
   return{ende:s.ende,zuege:s.zuege.length,abweichungen:ab,merken:merk.slice(0,3),karten,gesehen:s.neuGesehen,bestanden,saetze:t,satz:t.join(' ')}};
  return s}
@@ -375,32 +430,45 @@ function linienGegner(fen,san,B,gesehen){const k=knotenBei(B,fen),kante=(k?.n.g|
 //  dazugehören, etwa der beste Zug aus traps.json)}
 // Lektion (kind avoid oder „Falle“ in einer Frage): Abzweigung nach dem kritischen eigenen Zug (der mit `w` oder „Falle“ in `q`)
 export const istFallenLektion=L=>L?.kind=='avoid'||(L?.line||[]).some(x=>x&&typeof x=='object'&&!Array.isArray(x)&&/Falle/.test(x.q||''));
-export function falleAusLektion(L){const pfad=[],ok={},c=new Chess;let krit=null;
- for(const x of L.line){const eigen=x&&typeof x=='object'&&!Array.isArray(x),m=eigen?x.m:Array.isArray(x)?x[0]:x;
-  if(eigen){if(x.ok)ok[epd(c.fen())]=Object.keys(x.ok);if(krit==null&&(x.w||/Falle/.test(x.q||'')||(x.v||[]).some(v=>v.art=='falle')))krit=pfad.length}
-  pfad.push(c.move(m).san)}
+export function falleAusLektion(L){const pfad=[],ok={},notiz={},c=new Chess;let krit=null,war=null;
+ for(const x of L.line){const eigen=x&&typeof x=='object'&&!Array.isArray(x),m=eigen?x.m:Array.isArray(x)?x[0]:x,fen=c.fen();
+  if(eigen){if(x.ok)ok[epd(fen)]=Object.keys(x.ok);if(krit==null&&(x.w||/Falle/.test(x.q||'')||(x.v||[]).some(v=>v.art=='falle'))){krit=pfad.length;
+   const [z,w]=Object.entries(x.w||{})[0]||[],f=z&&Wl.zug(fen,z);if(f)war={fen:epd(fen),san:f.san,text:(Array.isArray(w)?w[0]:w)||null}}}
+  const san=c.move(m).san;pfad.push(san);
+  // CO.9: Notizen je Zug (Erklärung t deines Zugs, Satz zum Gegnerzug); nie q und h, die fragen oder verraten
+  const t=eigen?x.t:Array.isArray(x)?x[1]:null;if(t)notiz[schluessel(fen,san)]=t}
  const alt=(Array.isArray(L.alt)?L.alt:L.alt?[L.alt]:[]).map(a=>{try{return sanLinie([...pfad.slice(0,a.at),...a.line.map(y=>typeof y=='string'?y:Array.isArray(y)?y[0]:y.m)])}catch{return null}}).filter(Boolean);
- return{id:'lektion:'+L.id,titel:L.title,farbe:L.side=='b'?'schwarz':'weiss',quelle:'lektion',pfad,ab:krit==null?null:krit+1,ok,alt,extra:[]}}
+ return{id:'lektion:'+L.id,titel:L.title,farbe:L.side=='b'?'schwarz':'weiss',quelle:'lektion',pfad,ab:krit==null?null:krit+1,ok,alt,extra:[],notiz,war}}
 // Folge „Zeig mir“: die Teile als Ketten (neu ab jedem `s` oder `fen`; Teile mit `fen` beginnen nicht beim ersten Zug und entfallen).
-// Pfad ist die längste Kette, auf der jeder eigene Zug im Baum steht (Zug des Baums oder gleichwertig): Teile, die einen Fehler
+// Gewählt wird die längste Kette, auf der jeder eigene Zug im Baum steht (Zug des Baums oder gleichwertig), weiter bis zur Pointe: Teile, die einen Fehler
 // vorführen („Bc3??“), fallen so von selbst weg. Abzweigung nach dem eigenen Zug an der letzten Stelle, an der eine Kette einen
 // eigenen Fehler zeigt (?, ??, ?!); gibt es keine, nach dem ersten eigenen Zug mit „!“ oder „!!“ hinter dem Startweg.
 export function falleAusFolge(F,baum){const seite=F.side=='b'?'b':'w',farbe=seite=='w'?'weiss':'schwarz',K_=[];let k=null;
  for(const T of F.teile){if(T.fen){k=null;continue}
-  if(T.s!=null||!k){k={pfad:[],marke:[],start:0,c:new Chess};for(const z of (T.s||'').split(' ').filter(Boolean)){k.pfad.push(k.c.move(z).san);k.marke.push(null)}k.start=k.pfad.length;K_.push(k)}
+  if(T.s!=null||!k){k={pfad:[],marke:[],text:[],start:0,c:new Chess};for(const z of (T.s||'').split(' ').filter(Boolean)){k.pfad.push(k.c.move(z).san);k.marke.push(null);k.text.push(null)}k.start=k.pfad.length;K_.push(k)}
   for(const z of T.z){if(!Array.isArray(z))continue;const t=z[0].split(' ').filter(Boolean);
-   t.forEach((w,i)=>{const mk=w.match(/[!?]+$/)?.[0]||(i==t.length-1?z[2]?.m:null)||null;k.pfad.push(k.c.move(w.replace(/[!?]+$/,'')).san);k.marke.push(mk)})}}
- const fehlerStellen=new Set,imBaum=(fen,san)=>{const kn=knoten(baum,fen),e=kn&&eigenZug(kn.B,kn.n,null);return!!e&&[e.m,...e.ok].some(m=>Wl.zug(fen,m)?.san==san)};
+   // der Satz eines Stücks gehört zu seinem letzten Zug (CO.9: Notiz je Zug)
+   t.forEach((w,i)=>{const mk=w.match(/[!?]+$/)?.[0]||(i==t.length-1?z[2]?.m:null)||null;k.pfad.push(k.c.move(w.replace(/[!?]+$/,'')).san);k.marke.push(mk);k.text.push(i==t.length-1?z[1]||null:null)})}}
+ const fehlerStellen=new Set,fehlerZug=new Map,imBaum=(fen,san)=>{const kn=knoten(baum,fen),e=kn&&eigenZug(kn.B,kn.n,null);return!!e&&[e.m,...e.ok].some(m=>Wl.zug(fen,m)?.san==san)};
  const ketten=K_.map(k=>{const c=new Chess;let n=0;
   for(let i=0;i<k.pfad.length;i++){const fen=c.fen(),eigen=c.turn()==seite;
-   if(eigen&&i>=k.start&&/\?/.test(k.marke[i]||''))fehlerStellen.add(epd(fen));
+   if(eigen&&i>=k.start&&/\?/.test(k.marke[i]||'')){fehlerStellen.add(epd(fen));if(!fehlerZug.has(epd(fen)))fehlerZug.set(epd(fen),{fen:epd(fen),san:k.pfad[i],text:[k.text[i],k.text[i+1]].filter(Boolean).join(' ')||null})}
    if(eigen&&!imBaum(fen,k.pfad[i]))break;c.move(k.pfad[i]);n=i+1}
   return{...k,n}});
- const best=ketten.reduce((a,b)=>b.n>(a?.n??-1)?b:a,null);if(!best)return null;const pfad=best.pfad.slice(0,best.n),c=new Chess;let krit=null,erst=null;
- // der Pfad endet mit deinem Zug (ein Gegnerzug am Ende verlangte eine Antwort, die die Folge nicht im Baum zeigt)
- const eigenAm=i=>(i%2==0)==(seite=='w');while(pfad.length>best.start&&!eigenAm(pfad.length-1))pfad.pop();
+ const best=ketten.reduce((a,b)=>b.n>(a?.n??-1)?b:a,null);if(!best)return null;const eigenAm=i=>(i%2==0)==(seite=='w');
+ // CO.9 (c): hinter dem Baum geht die Kette weiter bis zur Pointe (Sdb5, a3 im Pflichtfall), bis zu einem eigenen Zug, den sie als
+ // Fehler vorführt; diese Züge misst die Runde an der Übung (Quelle 'linie'), nicht am Baum
+ let ende=best.n;while(ende<best.pfad.length&&!(eigenAm(ende)&&/\?/.test(best.marke[ende]||'')))ende++;
+ const pfad=best.pfad.slice(0,ende),c=new Chess;let krit=null,erst=null;
+ // der Pfad endet mit deinem Zug (ein Gegnerzug am Ende verlangte eine Antwort, die die Folge nicht zeigt)
+ while(pfad.length>best.start&&!eigenAm(pfad.length-1))pfad.pop();
+ // Notizen aus allen Ketten (die gewählte zuerst), je Stellung und Zug: auch die Teile mit eigenem Startweg erklären so die Züge davor;
+ // eigene Züge, die eine Kette als Fehler vorführt, bekommen keine
+ const notiz={};for(const k of [best,...K_.filter(x=>x!=best)]){const c2=new Chess;
+  k.pfad.forEach((z,i)=>{const sl=schluessel(c2.fen(),z);if(k.text[i]&&!(c2.turn()==seite&&/\?/.test(k.marke[i]||''))&&!(sl in notiz))notiz[sl]=k.text[i];c2.move(z)})}
  for(let i=0;i<pfad.length;i++){const eigen=c.turn()==seite;if(eigen&&fehlerStellen.has(epd(c.fen())))krit=i;if(eigen&&erst==null&&i>=best.start&&/!/.test(best.marke[i]||''))erst=i;c.move(pfad[i])}
- krit??=erst;return{id:'folge:'+F.id,titel:F.titel,farbe,quelle:'folge',pfad,ab:krit==null?null:krit+1,ok:{},alt:[],extra:[]}}
+ const war=krit==null?null:fehlerZug.get(epd(fenNach(pfad.slice(0,krit))))??null;
+ krit??=erst;return{id:'folge:'+F.id,titel:F.titel,farbe,quelle:'folge',pfad,ab:krit==null?null:krit+1,ok:{},alt:[],extra:[],notiz,war}}
 // traps.json: line endet vor dem Fehler des Gegners (bad), du bestrafst ihn (punish); side = deine Farbe. Abzweigung am Fehler:
 // statt bad spielt der Gegner den besten Zug (best) oder was echte Gegner dort sonst spielen.
 export function falleAusTrap(t){const pfad=sanLinie([...t.line.split(' '),t.bad,t.punish]),n=t.line.split(' ').length;
@@ -430,7 +498,7 @@ export function varianten(f,q={},{tiefe=K.FALLE_TIEFE}={}){const out=[],pfad=san
  if(!out.length&&pfad.length)dazu(pfad,f.quelle,null); // kennt niemand eine Antwort an der Abzweigung, bleibt der Pfad selbst
  return out.slice(0,K.VARIANTEN_MAX)}
 // Start der Runde zu einer Variante: runde(falleStart(f, v), quellen, optionen)
-export const falleStart=(f,v)=>({farbe:f.farbe,linie:v.linie,ok:f.ok||{},...(f.ab==null?{uebung:true}:{})});
+export const falleStart=(f,v)=>({farbe:f.farbe,linie:v.linie,ok:f.ok||{},notiz:f.notiz||{},war:f.war||null,...(f.ab==null?{uebung:true}:{})});
 
 // ---------- Einstiege (CO.4): Gruppe der Lektionen -> System des Baums, Baustein für „Heute“
 // lessons.js und repertoire.json benennen ihre Systeme verschieden (und linien.json noch einmal anders: carovor, slaw …); die
