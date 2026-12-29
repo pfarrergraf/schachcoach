@@ -1,7 +1,7 @@
 // VT.1: Format und reines Modul der Vertiefung (vertiefung.js). Pilotfall Englund-Gambit nach 1.d4 e5 2.dxe5 mit den echten
 // Anteilen aus human.json; Bewertungen erfindet der Test nicht (die rechnet tools/vertiefung.mjs, VT.2).
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {Chess} from '../chess.js';import * as Vt from '../vertiefung.js';import {LESSONS} from '../lessons.js';import {FOLGEN} from '../folgen.js';
+import {Chess} from '../chess.js';import * as Vt from '../vertiefung.js';import {LESSONS} from '../lessons.js';import {FOLGEN,bilder} from '../folgen.js';
 import {NAMEN,PERSON} from '../warum.js';import {de} from '../explain.js';
 const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
 const Q={openings:json('openings.json'),human:json('human.json'),traps:json('traps.json'),lektionen:LESSONS,folgen:FOLGEN,person:[NAMEN,PERSON]};
@@ -175,7 +175,7 @@ test('VT.3 Namen: beim ersten Erreichen, nie zweimal hintereinander, nur an der 
  assert.equal(sag('d4 e5'),null,'derselbe Lauf: kein zweites Mal');
  assert.equal(Vt.nameNeu(O,nach('d4 d5').fen,'Damenbauernspiel'),null,'gleicher Name wie zuletzt: nicht noch einmal');
  assert.deepEqual(Vt.nameNeu(O,nach('d4 d5').fen,'Englund-Gambit'),{eco:'D00',eroeffnung:'Damenbauernspiel'});
- assert.equal(Vt.satzName(Vt.nameNeu(O,nach('d4 d5 Bf4').fen,'Damenbauernspiel')),'Das ist das Damenbauernspiel, beschleunigt London-System.');
+ assert.equal(Vt.satzName(Vt.nameNeu(O,nach('d4 d5 Bf4').fen,'Damenbauernspiel')),'Das ist das Damenbauernspiel, beschleunigtes London-System.');
  assert.equal(Vt.nameNeu(O,new Chess().fen()),null);assert.equal(Vt.nameNeu(null,nach('d4').fen),null);
  assert.deepEqual(Vt.nameVon(O,'d4 e5 dxe5'),{eco:'A40',eroeffnung:'Englund-Gambit',ply:2},'nameVon bleibt beim Namen des Wegs')});
 
@@ -357,3 +357,33 @@ test('VT.8 d: Ende der Folge, sobald der Vorteil greifbar ist; Fehler unter FEHL
  assert.deepEqual([L[0].ab.join(' '),L[0].zug,L[0].k,L[0].folge.join(' ')],['Nc6 Bc4','Qg5','f','Nxg5']);
  assert.ok(Math.abs(L[0].gewicht-0.05)<1e-12);assert.equal(L[0].cp,940,'Wert vor dem Fehler plus Abstand');assert.equal(L[0].greifbar,true);
  assert.equal(L[0].ergebnis.satz,'Am Ende hast du eine Dame mehr.')});
+
+// VT.9: Eröffnungsnamen in richtigem Deutsch – über alle Namen, die die App ansagen kann (dieselben Stellungen wie tools/stimme.mjs)
+test('VT.9 Namen: deutsch, gebeugt, Artikel passt, Ansage kurz, Karte voll',()=>{
+ const N=s=>{const m=s.match(/^([A-E]\d\d) ([^:]+?)(?:: (.+))?$/);return{eco:m[1],eroeffnung:m[2],...(m[3]?{variante:m[3]}:{})}};
+ for(const [roh,satz,voll] of [['A40 Englund-Gambit','Das ist das Englund-Gambit.','Englund-Gambit'],
+  ['D35 Abgelehntes Damengambit: Abtauschvariante','Das ist das abgelehnte Damengambit, Abtauschvariante.','Abgelehntes Damengambit, Abtauschvariante'],
+  ['B90 Sizilianisch: Najdorf Variante, English Angriff','Das ist Sizilianisch, Najdorf-Variante.','Sizilianisch, Najdorf-Variante, Englischer Angriff'],
+  ['C57 Italienische Partie: Zweispringerspiel, Knight Angriff, normal Variante','Das ist das Zweispringerspiel im Nachzug, Springerangriff.','Zweispringerspiel im Nachzug, Springerangriff, Normalvariante'],
+  ['C51 Italienische Partie: Evans-Gambit angenommen','Das ist das angenommene Evans-Gambit.','Angenommenes Evans-Gambit'],
+  ['C70 Spanische Partie: Noah\'s Ark Falle','Das ist die Spanische Partie, Noahs Arche.','Spanische Partie, Noahs Arche'],
+  ['B13 Caro-Kann: Panov Angriff','Das ist Caro-Kann, Panow-Angriff.','Caro-Kann, Panow-Angriff'],
+  ['B20 Sizilianisch: Rare Defenses','Das ist Sizilianisch, seltene Verteidigungen.','Sizilianisch, seltene Verteidigungen'],
+  ['C44 Königsbauernspiel: Wayward Queen Angriff','Das ist das Königsbauernspiel, früher Damenausfall.','Königsbauernspiel, früher Damenausfall'],
+  ['B32 Sizilianisch: Beschleunigter Drache, modern Variante','Das ist Sizilianisch, beschleunigter Drache.','Sizilianisch, beschleunigter Drache, moderne Variante'],
+  ['D02 London-System, mit Le2','Das ist das London-System, mit Le2.','London-System, mit Le2']]){
+  assert.equal(Vt.satzName(N(roh)),satz,roh);assert.equal(Vt.nameVoll(N(roh)),voll,roh)}
+ assert.equal(Vt.nameText(N('D35 Abgelehntes Damengambit: Abtauschvariante')),'Abgelehntes Damengambit, Abtauschvariante','Namenszeile groß, ohne Artikel');
+ const O=Q.openings,F=[...LESSONS.flatMap(Vt.lektionFens),...FOLGEN.flatMap(f=>bilder(f).map(b=>b.fen))];
+ const roh=[...new Set(F.map(f=>O[f.split(' ').slice(0,3).join(' ')]).filter(Boolean))];assert.ok(roh.length>300,'alle ansagbaren Namen: '+roh.length);
+ const ENGLISCH=/\b(Variation|Variations|Defen[cs]es?|Attack|Line|Old|Modern|Traditional|Yugoslav|English|French|Italian|Dutch|Knight|Knight's|Queen|Queen's|King's|Bishop|Retreat|Check|Sacrifice|Counterattack|Compromised|Wayward|Fishing|Pole|Three|Rare|Early|Deviations|Development|Central|Center|Double|Hedgehog|Quiet|Positional|Long|Siberian|Valencian|Czech|Carlsbad|Bind|Fried|Liver|Ark|Noah's|Accepted|Declined|Opening|Game|Gambit Accepted|normal|Standard|Trap|Formation Line|Variante Variante)\b/;
+ const ADJ=/\b(modern|klassisch|beschleunigt|normal|orthodox|offen|geschlossen|abgelehnt|angenommen|symmetrisch|traditionell|flexibel|neo-?orthodox|neo-?klassisch)\s/i;
+ const GEB=/\b(Abgelehnt|Angenommen|Beschleunigt|Klassisch|Offen|Geschlossen|Symmetrisch)e[sr]?\b/;
+ const KOPF={der:/(angriff|drache|abtausch|aufbau|ausfall)$/,die:/(variante|verteidigung|partie|eröffnung|linie|falle|formation|leber|arche|varianten|verteidigungen|abweichungen)$/,das:/(gambit|system|spiel|spiel im nachzug)$/};
+ for(const r of roh){const n=N(r),s=Vt.satzName(n),v=Vt.nameVoll(n),t=Vt.nameText(n);
+  for(const x of [s,v,t]){assert.doesNotMatch(x,ENGLISCH,r+' -> '+x);assert.doesNotMatch(x,ADJ,r+' -> '+x)}
+  assert.doesNotMatch(s,/\b(das|die|der) \S+(es|er)\b(?! Gambit| Partie| Verteidigung)/,'nach dem Artikel schwach gebeugt: '+s);
+  assert.doesNotMatch(s.replace(/^Das ist /,''),GEB,'groß gebeugtes Adjektiv mit Artikel: '+s);
+  const m=s.match(/^Das ist (der|die|das) ([^,.]+)/);if(m)assert.match(m[2].toLowerCase().replace(/ im nachzug$/,''),KOPF[m[1]],'Artikel passt: '+s);
+  assert.ok(s.split(',').length<=2,'Ansage höchstens Eröffnung und eine Variante: '+s);
+  assert.ok(v.startsWith(t),'Karte enthält die Namenszeile: '+v)}});

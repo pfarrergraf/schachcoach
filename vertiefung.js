@@ -187,11 +187,59 @@ export function nameNeu(O,fen,schon=null){const N=zerlege(O?.[schl(fen)]);if(!N)
 // traps.json: Fallen, deren Linie durch diese Stellung führt (die Stellung liegt auf der Linie oder die Linie endet hier)
 export const fallenVon=(T,zuege)=>{const w=san(zuege).join(' ');return(T||[]).filter(t=>t.line==w||t.line.startsWith(w+' ')).map(t=>({name:t.name,...(t.motiv?{motiv:t.motiv}:{})}))};
 
-// Artikel nach dem Grundwort; ohne bekanntes Grundwort keiner („Caro-Kann“)
-export function artikel(s){const w=s.split(/[\s-]/).at(-1).toLowerCase();
- return /gambit$|system$|spiel$/.test(w)?'das ':/verteidigung$|eröffnung$|partie$|variante$/.test(w)?'die ':/angriff$/.test(w)?'der ':''}
-export const nameText=N=>N.eroeffnung+(N.variante?', '+N.variante:'');
-export const satzName=N=>fuell(FEST.name,{name:artikel(N.eroeffnung)+nameText(N)});
+// VT.9: Eröffnungsnamen auf Deutsch. openings.json bleibt (Schlüssel, Vergleiche über nameVon/nameImEintrag); nur die Ausgabe
+// wird übersetzt. Jeder Abschnitt („Najdorf Variante“, „Abgelehntes Damengambit“) wird eine Nominalgruppe {g, a, k}: Geschlecht
+// des Kopfworts (m, f, n, p = Mehrzahl; null = ohne Kopfwort, bleibt wie es ist: „Sizilianisch“), Adjektivstämme davor
+// (gebeugt nach Geschlecht und Artikel), Kopfwort mit Personennamen per Bindestrich („Najdorf-Variante“).
+// Ansage und Namenszeile: Eröffnung und höchstens eine Variante; der volle Name nur auf der Karte (nameVoll).
+const NAMEN_DE={Alekhine:'Aljechin',Chigorin:'Tschigorin',Chebanenko:'Tschebanenko',Nyezhmetdinov:'Njeschmetdinow',Sveshnikov:'Sweschnikow',
+ Taimanov:'Taimanow',Averbakh:'Awerbach',Karpov:'Karpow',Kholmov:'Cholmow',Levenfish:'Lewenfisch',Petrosian:'Petrosjan',Spassky:'Spasski',
+ Botvinnik:'Botwinnik',Gurevich:'Gurewitsch',Bastrikov:'Bastrikow',Chelyabinsk:'Tscheljabinsk',Opocensky:'Opočenský',Trifunovic:'Trifunović',
+ Gligoric:'Gligorić',Panov:'Panow',Arkhangelsk:'Archangelsk',Lipnitsky:'Lipnizki',Gubinsky:'Gubinski'};
+const RE_NAMEN=new RegExp('\\b('+Object.keys(NAMEN_DE).join('|')+')\\b','g');
+// ganze Abschnitte: 'Geschlecht|Adjektive|Kopf'
+const ABSCHNITT_DE={'Compromised Verteidigung':'f||Kompromissverteidigung','Old Sicilian':'f|alt|Variante','Caro-Kann Defensive System':'n||Caro-Kann-Verteidigungssystem',
+ 'Paulsen Angriff Variante':'f||Paulsen-Angriffsvariante','West Indische Verteidigung':'f|Westindisch|Verteidigung','St. Petersburg Variante':'f||Sankt-Petersburg-Variante',
+ 'Fishing Pole Variante':'f||Angelrutenvariante','Three Springer Variante':'f||Dreispringervariante','Zwei Springer Angriff':'m||Zweispringerangriff',
+ 'Italian Vier Springer Variante':'f|italienisch|Vierspringervariante',"Queen's Knight Variante":'f||Damenspringervariante','Wayward Queen Angriff':'m|früh|Damenausfall',
+ "Noah's Ark Falle":'f||Noahs Arche',"King's Knight's Gambit":'n||Königsspringergambit',"Sokolov's Linie":'f||Sokolow-Linie',"Greco's Angriff":'m||Greco-Angriff',
+ 'Anti-Fried Liver Verteidigung':'f||Verteidigung gegen die Gebratene Leber','Bishop Check Linie':'f||Läuferschachlinie','Bishop Sacrifice Linie':'f||Läuferopferlinie',
+ 'Monster abgelehnt':'n|abgelehnt|Monster-Gambit','Standard Development':'f||Standardentwicklung','Anglo-Slav Variante':'f|anglo-slawisch|Variante',
+ 'Franco-Sicilian Variante':'f|französisch-sizilianisch|Variante','Fried Liver':'f|Gebraten|Leber'};
+// einzelne Wörter: a = Adjektivstamm (=… ungebeugt), v = Vorderglied eines zusammengesetzten Kopfworts, k = Kopfwort
+const WORT_DE={Yugoslav:'a:Jugoslawisch',English:'a:Englisch',Italian:'a:italienisch',French:'a:französisch',Dutch:'a:holländisch',Siberian:'a:sibirisch',
+ Valencian:'a:valencianisch',Traditional:'a:traditionell',Old:'a:alt',Quiet:'a:ruhig',Positional:'a:positionell',Long:'a:lang',Rare:'a:selten',Early:'a:früh',
+ Central:'a:zentral',Czech:'a:tschechisch',Carlsbad:'a:=Karlsbader',Flexible:'a:flexibel',Budapest:'a:=Budapester',Berliner:'a:=Berliner',Wiener:'a:=Wiener',
+ normal:'v:Normal',Standard:'v:Standard',Knight:'v:Springer',Retreat:'v:Rückzugs',Abtausch:'v:Abtausch',Center:'v:Zentrums',Double:'v:Doppel',Hedgehog:'v:Igel',Vorstoß:'v:Vorstoß',
+ Variations:'k:p:Varianten',Defenses:'k:p:Verteidigungen',Deviations:'k:p:Abweichungen',Counterattack:'k:m:Gegenangriff',Bind:'k:m:Aufbau'};
+// deutsche Adjektive, die in openings.json schon stehen (gebeugt oder als Stamm); KLEIN: immer klein, die übrigen behalten die
+// Schreibung der Daten („Italienische Partie“, „Moderne Verteidigung“)
+const ADJ_DE={abgelehnt:0,angenommen:0,klassisch:0,beschleunigt:0,symmetrisch:0,offen:0,geschlossen:0,orthodox:0,'neo-orthodox':'neoorthodox','neo-klassisch':'neoklassisch',
+ modern:1,gebraten:1,schottisch:1,italienisch:1,spanisch:1,russisch:1,englisch:1,indisch:1,nordisch:1,flexibl:'flexibel'};
+const adjDe=t=>{const l=t.toLowerCase();for(const s of [l,l.replace(/(e|er|es|en)$/,'')])if(s in ADJ_DE){const v=ADJ_DE[s],st=typeof v=='string'?v:s;
+ return v===1&&/^[A-ZÄÖÜ]/.test(t)?st[0].toUpperCase()+st.slice(1):st}return null};
+const geschlecht=t=>{const w=t.split('-').at(-1).toLowerCase();
+ return /(variante|verteidigung|partie|eröffnung|linie|falle|formation|leber|arche)$/.test(w)?'f':/(gambit|system|spiel)$/.test(w)?'n':/(angriff|drache|abtausch|aufbau|ausfall)$/.test(w)?'m':null};
+function abschnitt(s){if(ABSCHNITT_DE[s]){const[g,a,k]=ABSCHNITT_DE[s].split('|');return{g,a:a?a.split(' '):[],k}}
+ const w=s.replace(RE_NAMEN,m=>NAMEN_DE[m]).split(' '),a=[],vor=[];let g=null,k=null,post=null;
+ if(w.length>1&&/^(angenommen|abgelehnt)$/.test(w.at(-1)))post=w.pop();
+ const W=WORT_DE[w.at(-1)];if(W?.startsWith('k:'))[,g,k]=W.split(':'),w.pop();else if(w.length>1||!adjDe(w[0])&&!WORT_DE[w[0]]){g=geschlecht(w.at(-1));if(g)k=w.pop()}
+ for(const t of w){const A=adjDe(t),X=WORT_DE[t];if(!vor.length&&(A||X?.startsWith('a:')))a.push(A||X.slice(2));else vor.push(X?.startsWith('v:')?X:t)}
+ if(!k){if(post){g='n';k='Gambit'}else if(vor.every(x=>x.startsWith('v:'))&&(a.length||vor.length)){g='f';k='Variante'}else return{g:null,a:[],k:s.replace(RE_NAMEN,m=>NAMEN_DE[m])}}
+ if(vor.length)k=vor.every(x=>x.startsWith('v:'))?vor.map(x=>x.slice(2)).join('')+k.toLowerCase():[...vor,k].join('-');
+ if(post)a.unshift(post);return{g,a,k}}
+const beuge=(s,g,art)=>s[0]=='='?s.slice(1):s.replace(/el$/,'l')+(art?(g=='p'?'en':'e'):{m:'er',f:'e',n:'es',p:'e'}[g]);
+const gruppe=(P,art)=>P.g?(art?{m:'der ',f:'die ',n:'das ',p:'die '}[P.g]:'')+[...P.a.map(s=>beuge(s,P.g,art)),P.k].join(' ')+(P.n||''):P.k;
+// -> [Eröffnung, ...Varianten] als Nominalgruppen; „Italienische Partie, Zweispringerspiel …“ heißt deutsch „Zweispringerspiel im Nachzug“
+function teile(N){const T=[...N.eroeffnung.split(', '),...(N.variante?N.variante.split(', '):[])].map(abschnitt);
+ if(N.eroeffnung=='Italienische Partie'&&/^(Zweispringerspiel|Evans-Gambit)$/.test(T[1]?.k)){T.shift();if(T[0].k=='Zweispringerspiel')T[0].n=' im Nachzug'}
+ return T}
+const gross=s=>s&&s[0].toUpperCase()+s.slice(1);
+// Artikel nach dem Kopfwort; ohne Kopfwort keiner („Caro-Kann“)
+export function artikel(s){const g=abschnitt(s).g;return g?{m:'der ',f:'die ',n:'das ',p:'die '}[g]:''}
+export const nameText=N=>gross(teile(N).slice(0,2).map(P=>gruppe(P,false)).join(', '));
+export const nameVoll=N=>gross(teile(N).map(P=>gruppe(P,false)).join(', '));
+export const satzName=N=>{const[E,V]=teile(N);return fuell(FEST.name,{name:gruppe(E,true)+(V?', '+gruppe(V,false):'')})};
 
 // ---------- 2. Abfragen
 export const eintrag=(D,fen)=>D?.e?.[epd(fen)]??null;
@@ -459,7 +507,7 @@ export function karte(D,O,H,fen,{last=null,seite=null}={}){const N=zerlege(O?.[s
  const n=H?.[epd(fen)]?.[0];add('oft',n?fuell(FEST.karteOft,{n:zahlDe(n)}):null,{stumm:true});
  const E=eintragZu(D,fen,seite)?.[1];
  if(E){add('versuch',satzVersuch(E));add('lage',satzLage(E.antworten?.find(a=>a.beste)?.cp))}
- return{name:satzName(N),titel:nameText(N),zeilen:o}}
+ return{name:satzName(N),titel:nameVoll(N),zeilen:o}}
 // Stellungen einer Lektion (Hauptlinie und Nebenlinien ab `at`), für die Namen der Stimme
 export function lektionFens(L){const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m,o=[];
  for(const P of [{line:L.line,at:0},...[].concat(L.alt||[])]){const c=new Chess;try{for(const x of [...L.line.slice(0,P.at),...P.line].map(M)){c.move(x);o.push(c.fen())}}catch{}}
