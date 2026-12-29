@@ -625,7 +625,31 @@ darauf angepasst; `app.js` blieb unverändert.
   zurück, eine neue schon. Der Link übernimmt immer (auch eine schon gesehene Fassung) und bestätigt mit der Zeile; nur ein
   älteres Profil übernimmt er nicht und sagt das („Das Profil vom PC ist älter als das auf diesem Gerät. Das vorhandene bleibt.“).
 
+## BE.27 Messwerte im Profil kompakt (f89803a)
+
+- `tools/meine.py messung()` schreibt Version 2: Spalten (`t0`, `dt`, `s`, `zn`, `f`) statt Zeilen, ohne Lichess-Kennungen,
+  je Fehler ein kurzes Wort (Art, Phase, Ursache, Verwertungsfehler, gedeckelter Verlust), Format in
+  `docs/kompetenz.md` Punkt 13. Bei 9 000 erfundenen Partien (7 228 ohne Bullet): 216 statt 966 KB roh, 80 statt 218 KB
+  gepackt (Version 1 aus demselben Satz mit der alten `meine.py` gemessen). Die Kennungen allein wären gepackt rund 60 KB.
+- Zweite Bremse `messung_bremse()`: nach der Baum-Bremse (ohne `messung`, wie vom Integrator gesetzt) wird `messung`
+  eingesetzt; liegt der Code zum Einfügen (genau wie `cmd_teilen`: `SCP1:` + base64(gzip 9)) über `CODE_MAX`, gehen je
+  Schritt ein Zehntel der ältesten Partien aus `messung`. Der Baum bleibt. Die Zeile `profil.json: …` nennt jetzt
+  `Code … KB (höchstens 250)`, die Zahl der Partien in `messung` und ggf. „die ältesten … weggelassen“.
+- `meine.js mitProfil` liest Version 1 und 2. Version 2: Profilpartien bekommen die Kennung `'pc'+at`, Browser-Partien
+  gleichen über `at` ab (beide Lichess `createdAt` in ms; samt ihren Fehlern). `vor`/`nach` werden so gesetzt, dass
+  `partie()` Verlust und Verwertungsfehler wie mit Version 1 rechnet (Grenzwerte aus `K` in `kompetenz.js`; `meine.py`
+  hat dieselben Zahlen als `VORTEIL_CP`, `VERWERTET_UNTER_CP`, `VERLUST_DECKEL`). Unvollständige Version 2 (z. B.
+  `{v:2,partien:[],fehler:[]}` aus `tests/te.test.mjs`) gilt als ungültig: Browser-Daten unverändert.
+- Tests (`tests/be-messung.test.mjs`): genaue Ausgabe von `meine.py profil` für die vier Beispielpartien; 3 000 erfundene
+  Partien (Verlust über 1000, mx genau 300 und 299, auf Zeit, Remis, ohne Fehler) in Version 1 und 2: `partie()` und
+  `kurVerlauf()` mit laufender Kur je Klasse und Kompetenz gleich; Abgleich mit Browser-Partien; 9 000 erfundene Partien
+  durch `meine.py profil`: Code ≤ 250 000, Baum nicht leer, nichts weggelassen, `partie()` gleich wie Version 1; Bremse
+  mit aufgeblähtem Profil: Baum unverändert, Code unter der Grenze, genau die ältesten fehlen.
+- Für den Integrator: Ob das echte Profil ohne Kürzen passt, zeigt erst der Neubau mit den echten Daten (`.cache/` ist für
+  die Spur tabu). Die Zeile `profil.json: …` sagt es; steht dort „weggelassen“, ist der Rest des Profils (Baum, Karten,
+  Verlauf) schon nahe an der Grenze. Danach `profil.bin` neu bauen (BE.28).
+
 ## Nächster Schritt
 
-BE.28 bereit (f7f30e3, aa178a1; ohne `.gitignore`, 12d9a5f). Weiter: BE.27 (`messung` im Profil verdichten, gepackt unter 250 kB; `mitProfil` liest altes
-und neues Format).
+BE.27 bereit (f89803a). Alle Punkte des Abschnitts BE sind abgehakt; offen sind nur die wiring-Punkte im Beiblatt
+(Integrator).
