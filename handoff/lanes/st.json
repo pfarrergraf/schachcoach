@@ -1,0 +1,10 @@
+{
+ "lane": "st",
+ "ready": "2dbc451",
+ "done": false,
+ "waits_on": [],
+ "wiring": [],
+ "questions": [],
+ "next": "ST.2 Coach-Runde zuerst: in coachpartie-lauf.js (aufbau(): sag() gibt Sätzen mit Zug/Zahl/Name v=null) jeder Meldung eine Sprechfassung geben. Quellen: Co.FEST.lageName 'Eröffnung: {name}.' und lageZug 'Der Gegner spielt {zug}.' (coachpartie.js:342f), baum.js:81 'Diese Stellung kennst du auch über …' (gesprochen bei mehr als vier Halbzügen kürzen: 'Diese Stellung kennst du auch aus einer anderen Zugfolge.'), ask('Dein Zug? (Zug N)') in coachpartie-lauf.js:106 und :150 -> gesprochen 'Dein Zug?' höchstens einmal je Runde. voice.js segments() zerlegt seit ST.1 Sätze in Satzteil + Zugansage + Zahl (teile()); Test mit gedachtem Index wie tests/st1.test.mjs (Satzteile als Menge von norm()-Schlüsseln). Danach Sparring, Kofferpacken, Fallen, Vertiefung, Lektion. Hinweis: speak() liest 'a.'/'b.' direkt vor einem Punkt nicht als Buchstaben (norm('b.')=='b'); ein Satzteil 'b' passt dort also nicht.",
+ "round": {"turns": 25, "minutes": 25, "account": "c1"}
+}
