@@ -30,18 +30,25 @@
   „Geschafft: x von y Zügen.“ steht nur im Kopf (Statistik). Zahlen („bis Zug 8“) bleiben gesprochen (ST.1-Bausteine). Test in
   `tests/st2.test.mjs` (zwei Fehler am selben Zug). Gate grün: 1444/1444, check ohne Fehler.
 - Beobachtet für ST.3: „Eröffnung: Damenbauernspiel: beschleunigt London-System.“
-- ST.2 abgeschlossen (bereit 2a618a5): Browserprüfung mit Chromium (headless, Port 8988, `voice.js` `talk`/`hush` im Server
+- ST.2 abgehakt (bereit 2a618a5), mit offenen Nachprüfungen (siehe Nächster Schritt): Browserprüfung mit Chromium (headless, Port 8988, `voice.js` `talk`/`hush` im Server
   mitgeschnitten, `audio/` nicht ausgeliefert). Coach-Runde „Mit dem Coach spielen“ (8 Züge, dreimal „Selbst spielen“) und Lektion
   ital-main (als gelernt, 9 Züge, ein Fehlzug): Ton in der Reihenfolge der Schrift („Eröffnung: …“, „Der Gegner spielt …“, Absicht),
   jeder eigene Zug ruft `hush` (Ton bricht ab), keine Konsolenfehler. Gefunden und behoben: nach „Selbst spielen“ (`vertiefen`,
   `abwaegenUeben`) kam „Dein Zug?“ noch einmal, direkt nach „Spiel von hier aus selbst weiter.“; jetzt nur in der Schrift
   (`spiele` o.zugGesagt). Danach im Browser einmal „Dein Zug?“ je Runde. Dauer der Clips nicht messbar (keine Clips, `audio/` tabu):
-  die Hörprobe mit echten Clips macht der Integrator nach dem Einsprechen (ST.4). Gate grün: 1483/1483, check ohne Fehler.
+  die Hörprobe mit echten Clips macht der Integrator nach dem Einsprechen (ST.4). Ohne Index läuft `pump` sofort durch: geprüft sind Reihenfolge und der Aufruf von `hush`, nicht der Abbruch eines laufenden Clips. Gate grün: 1483/1483, check ohne Fehler.
 - Beobachtet in der Lektion (nicht ST): ein bewusst falscher erster Zug (a3 statt e4) zählt als „Weiter geht es mit: e4“, am Ende
   „Fehlerfrei. Stark!“; gesprochen wird dabei „a3.“ allein.
 
 ## Nächster Schritt
 
-ST.3: Eröffnungsnamen in Schrift und Ton richtig beugen („Beschleunigtes London-System“ statt „beschleunigt London-System“, gesehen als
-„Eröffnung: Damenbauernspiel: beschleunigt London-System.“). Regel in `vertiefung.js` für Beugung vor dem Nomen, über alle Namen des
-Repertoires und des Vorrats geprüft; Liste der Namen, die in den Übungen vorkommen können, für die Vertonung. Danach ST.4.
+Vor ST.3 drei Nachprüfungen zu ST.2:
+1. Coach-Runde, Wiederholungen: im Browserlauf einer Runde kamen „Die Rechnung ist hier noch nicht fertig.“ 4×, „Spiel von hier aus selbst
+   weiter. Der Coach antwortet.“ 3×, dasselbe Urteil über d4 3×, „Diese Stellung steht nicht mehr in deinem Repertoire.“ 2× im Ton. Regel wie
+   in Sparring/Kofferpacken: dieselbe Sprechfassung höchstens einmal je Runde (`coachpartie-lauf.js` `aufbau`/`sag`). Achtung: wird FEST.selbst
+   stumm, darf „Dein Zug?“ in „Selbst spielen“ nicht auch stumm bleiben (`zugGesagt:true` nur, wenn FEST.selbst gesprochen wurde).
+2. Dauer und Abbruch mit gedachtem Index: im Prüfserver `voice.js` `load`/`pack` auf einen erfundenen Index mit kurzem stillen AAC
+   (ffmpeg nach /tmp) umbiegen, nie `audio/`; dann prüfen, dass ein laufender Clip beim Ziehen abbricht und `quiet()` wartet.
+3. Den Fall des Eigentümers fahren: „Selbst üben“ (`fallenLauf`, über das Menü am Ende einer Lektion, app.js `[data-l]`), nicht nur
+   „Mit dem Coach spielen“; im Lektionslauf blieb `#acts` am Ende 40 s leer (Ursache klären). Gekürzte Zugumstellung kam in keinem Lauf vor.
+Danach ST.3 (Eröffnungsnamen beugen, „Beschleunigtes London-System“).
