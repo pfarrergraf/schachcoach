@@ -34,7 +34,8 @@
   Auswahl reihum über 5 Wertungsstufen × 5 Figurenbänder, damit nicht nur Endspiele mit drei Figuren kommen.
   Eindeutigkeit: chess.js (genau ein Mattzug am Ende) und Stockfish (MultiPV 2, Tiefe 18, 8 Fäden, nice 15) für jeden
   Zug des Kindes: bester Zug = Lösung, zweiter setzt nicht matt bzw. ≥ 200 cp schlechter. Je Thema 160 geprüft, 150
-  behalten (Lichess-Aufgaben sind schon fast immer eindeutig). Lauf etwa 5 min:
+  behalten (Lichess-Aufgaben sind schon fast immer eindeutig). Bei Taktik muss der letzte Zug des Kindes schlagen,
+  Schach geben oder umwandeln (sonst kamen stille Königszüge im Endspiel, die mit dem Thema nichts zu tun haben). Lauf etwa 5 min:
   `STOCKFISH=$HOME/.local/bin/stockfish nice -n 15 node tools/kinder-aufgaben.mjs`. Gate-Test `tests/kg-aufgaben.test.mjs`
   ohne Engine und ohne CSV. Lizenzzeile in `docs/lizenzen.md` (Lichess-Aufgaben, CC0).
 

@@ -1,6 +1,6 @@
 {
  "lane": "kg",
- "ready": "ae2cc40",
+ "ready": "5636f10",
  "ready_base": "7a56349",
  "done": false,
  "waits_on": [],
@@ -13,8 +13,8 @@
  "questions": [],
  "next": "KG.4 Turnierwissen: kinder/turnier.js exportiert REGELN im Lektionsformat von kinder/stufen.js ([{id, stufe, thema, titel, ziel, schritte}], Schritt {art:'zeig'|'zusammen'|'allein'|'spiel', fen, seite, text:{k8}, ziel?, hilfe?}), Themen uhr beruehrt notation remis ruhe; Inhalte laut TASKS.md KG.4 (Schachuhr, berührt–geführt, Aufschreiben mit Übung am Brett, Remis und Patt, unmöglicher Zug, Schiedsrichter, Hand geben, Ruhe, nach einer Niederlage; FIDE-Grundsätze in eigenen Worten, Abweichungen: „Frag vor dem Turnier nach“). Tests tests/kg-regeln.test.mjs nach dem Muster von tests/kl-stufen.test.mjs (Stellungen legal, richtig() aus stufen.js). Aufgaben neu bauen nur bei Änderung der Auswahl: STOCKFISH=$HOME/.local/bin/stockfish nice -n 15 node tools/kinder-aufgaben.mjs (etwa 5 min). Turnier/Messung nur neu rechnen, wenn KIND/ENGINE in gegner.js geändert werden (node tests/kg-turnier.mjs --partien 200 --aus tests/kg-turnier-ergebnis.mjs, dann --messung 40 --aus tests/kg-messung-ergebnis.mjs).",
  "round": {
-  "turns": 35,
-  "minutes": 40,
+  "turns": 42,
+  "minutes": 50,
   "account": "c1"
  }
 }
