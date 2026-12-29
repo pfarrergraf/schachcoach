@@ -1,11 +1,11 @@
 # Spur RU – Status
 
-Stand: 29. Dezember 2026, 03:00 · Konto c3 (claude, opus) · Branch `ru`
+Stand: 29. Dezember 2026, 05:00 · Konto c3 (claude, opus) · Branch `ru`
 
 ## Fortschritt
 
-RU.1 bis RU.3 fertig (3 von 9). Gate grün: `node --test tests/*.test.mjs` 699 von 699, `node tools/check.mjs` in Ordnung
-(3 Hinweise, schon auf `main`). `ready` steht auf dem RU.3-Commit (Abschnitt RU: ready nach RU.3 und nach RU.6).
+RU.1 bis RU.3 und RU.9 fertig (4 von 9). Gate grün: `node --test tests/*.test.mjs` 715 von 715, `node tools/check.mjs` in
+Ordnung (3 Hinweise, schon auf `main`). `ready` bleibt `null` bis RU.6 (RU.3 ist gemergt).
 
 ## RU.1: Verwandte finden (`unterschied.js`, Commit 73aa53a)
 
@@ -72,7 +72,24 @@ RU.1 bis RU.3 fertig (3 von 9). Gate grün: `node --test tests/*.test.mjs` 699 v
 - Neue ctx-Felder für `musterLauf`: `ru` (unterschied.json, app.js lädt sie vor der Karte mit `need`) und
   `widerlege(fen, san)` (in `ctxB`). Feste Sätze der Karte: `KARTE` in `unterschied.js` (für RU.6).
 
+## RU.9: Buch und Engine (`kette.js` 5a, `baum.js` 3a, Commit 9f15560)
+
+- **Daten.** `linien-wert.json` (Spur bt) lag am 29.12. nicht auf `main`. app.js lädt sie freiwillig (`lwert()`, 404 → `null`,
+  nicht in `sw.js`). Format nach bt `docs/buch-und-engine.md`: `h[th]` = Bewertung und Tiefe am Buchende, `ez` am Linienende,
+  Einstufung `k`. Werte einer Linie gelten nur, wenn `h.length` gleich der Zahl der Halbzüge ist (sonst veraltet → ignoriert).
+- **Ohne bt-Daten** (heute): Buchende aus `th` (geprüft: `q.indexOf('S') == th` für alle Linien), Bewertung nur am
+  **Linienende** (`e`, Tiefe `sf.tiefe` 18) und so benannt; je Zug nur Herkunft, bei eigenen Buchzügen „höchstens `v` schwächer
+  als der beste Zug“. Sparring: `repertoire.json` (`e.q`, `e.v`, `e.ok`, Gegnerkante `a`, `b`, `c`, Tiefe 16).
+- **Anzeige.** Kofferpacken: Zugliste des Blocks antippbar (erst nach dem Vorspielen; in der Prüfung erst auf dem
+  Ergebnisbildschirm), Marke „Buch endet nach Zug n · …“, Satz zum Buchende statt „Danach schlägt die Engine…“ allein.
+  Sparring: Buchende vor dem ersten eigenen Stockfish-Zug (Blase still, gesprochen über die Aufgabenzeile, weil BE.3 alle
+  `say` im Sparring stumm verlangt), Zugliste der Partie am Ende antippbar. Mein Repertoire: „Buch und Engine je System“
+  (Linien, Buchtiefe kürzeste/mittlere/längste, Bewertung), nur Systeme im Repertoire.
+- **Gesprochen.** Text mit Zahlen sichtbar, gesprochen nur feste Sätze: `Kt.RU9_SAETZE` (28) plus die schon vertonten
+  „Bis Zug n ist das Theorie.“ und „Danach schlägt die Engine den Zug vor: …“.
+- Annahme: Bewertung je Zug „danach“ = Bewertung vor dem Zug minus Verlust `v` (Sicht des Ziehenden).
+
 ## Nächster Schritt
 
-RU.9 (nach RU.3 einschieben): `linien-wert.json` der Spur bt liegt noch nicht auf main, also mit `linien.json` (Quelle `q`,
-Buchende `th`, Bewertung `e`) beginnen. Danach RU.4. Einzelheiten im Beiblatt unter `next`.
+RU.4: Sparring, Kofferpacken und Zugkarten des Repertoires – Tipp in Stufen (Merkmal → Figur → Zug), Verwechslung nach falschem
+Zug über `unterschied.js` (in baum.js nur dynamisch laden), kurzer Unterschied-Satz nach richtigem Zug. Einzelheiten im Beiblatt.
