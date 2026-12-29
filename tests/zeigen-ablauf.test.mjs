@@ -86,4 +86,7 @@ test('Vorführung: steht ein Zug aus, beendet der erste Tipp sie und wählt die 
  // ohne onstop (oder wenn onstop die Vorführung nicht selbst beendet) endet sie trotzdem und der Tipp zählt
  const C=brett();C.set(g.fen());C.can='w';C.onstop=()=>{};C.zeig(A[0]);tipp(C,'c1');assert.equal(C.vf,null);assert.equal(C.sel,'c1');
  // ohne ausstehenden Zug wählt der Tipp nichts
- const D=brett();D.set(g.fen());D.zeig(A[0]);tipp(D,'c1');assert.equal(D.vf,null);assert.equal(D.sel,null)});
+ const D=brett();D.set(g.fen());D.zeig(A[0]);tipp(D,'c1');assert.equal(D.vf,null);assert.equal(D.sel,null);
+ // ebenso die Tastatur: die erste Taste beendet sie und wirkt (Feld e2 vorgewählt), ohne ausstehenden Zug wählt sie nichts
+ const E=brett();E.set(g.fen());E.can='w';E.zeig(A[0]);E.key({key:'Enter',preventDefault(){}});assert.equal(E.vf,null);assert.equal(E.sel,'e2');
+ const F=brett();F.set(g.fen());F.zeig(A[0]);F.key({key:'Enter',preventDefault(){}});assert.equal(F.vf,null);assert.equal(F.sel,null)});
