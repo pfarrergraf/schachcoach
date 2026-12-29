@@ -271,8 +271,8 @@ Aus der Browserprüfung (London 6 „Nicht im Autopilot spielen“ → „Selbst
   übersehen hat (`mehrSaetze(m, drohung)`: „h3 übersieht die Drohung …Sxc2+.“, war der Zug vorher nicht gedroht: „… übersieht …“).
 - **Abschluss.** Je Abweichung ein Satz (`abwSatz`): „Zug 7, h3: Schwarz gewinnt die Dame und einen Bauern für einen Springer;
   richtig war Sd4.“ Die Folge aus „Zurücknehmen“ bleibt am Urteil der Stelle (`s.mehr`).
-- **Neuester Satz ganz sichtbar.** `say` rollt bis zur ersten Blase nach dem Zug (BE.8); der Ablauf rollt danach die neueste Blase
-  mit `scrollIntoView({block:'nearest'})` ins Bild, auch nachdem Knöpfe erscheinen (`zeigeGanz`).
+- **Neuester Satz ganz sichtbar.** Leistet `say` selbst für alle Abläufe (`zgRoll` in `app.js`, Spur zg: die neueste Blase steht
+  ganz im Bild von `#talk`, BE.8 bleibt, solange alles passt, auch wenn danach Knöpfe die Höhe ändern); der Ablauf ändert nichts.
 
 Tests: `tests/coachpartie-vertiefen.test.mjs` (Werte für h3 aus `tests/coachpartie-faelle.mjs`, Fall `autopilot-h3`).
 

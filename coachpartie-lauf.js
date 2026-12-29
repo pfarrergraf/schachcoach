@@ -64,19 +64,16 @@ async function spiele(ctx,s,sag,ton,bekannt){const {B:Br,ask,acts,choose,pause,a
 // -> {runden, abschluss (der letzten Runde), alle:[abschluss], gesehen:[schluessel]}
 // sag (deutsche Notation, feste Sätze mit Stimme), Begleiter (wie baumSparring: Klasse und Stimme bleiben am Satz, die Lage filtert
 // ihn wie die übrigen) und die Quellen mit diesem Begleiter
-// CO.9 (f): der neueste Satz ist immer ganz zu sehen – auch wenn danach Knöpfe erscheinen und den Platz darüber verkleinern
-// (say rollt bis zur ersten Blase nach dem Zug, BE.8; was dann noch folgt, rollt hier nach, nur so weit wie nötig)
-export const zeigeGanz=p=>{try{p?.scrollIntoView?.({block:'nearest'})}catch{}};
-function aufbau(ctx,quellen){const de=ctx.de||(t=>t);let neu=null;const sag=(t,cls='',v)=>{neu=ctx.say(deText(t,de),cls,v!==undefined?v:FESTE.has(t)?t:null)??null;zeigeGanz(neu);return neu};
- const knopf=f=>(...a)=>{const r=f(...a);zeigeGanz(neu);return r};ctx={...ctx,acts:knopf(ctx.acts),choose:knopf(ctx.choose)};
+// CO.9 (f), neuester Satz ganz sichtbar: das leistet say selbst (zgRoll in app.js, Spur zg, auch wenn danach Knöpfe erscheinen)
+function aufbau(ctx,quellen){const de=ctx.de||(t=>t),sag=(t,cls='',v)=>ctx.say(deText(t,de),cls,v!==undefined?v:FESTE.has(t)?t:null);
  const ton=new Map,begleite=ctx.begleite?(f,sans)=>{const a=ctx.begleite(f,sans)||[];for(const b of a)if(b?.t)ton.set(b.t,b);return a}:quellen.begleite;
- return{ctx,sag,ton,q:{...quellen,begleite}}}
+ return{sag,ton,q:{...quellen,begleite}}}
 const kopf=(talk,titel,sub)=>{if(talk)talk.innerHTML=`<div class="bm"><h3>${esc(titel)}</h3><div class="sub">${esc(sub)}</div></div>`};
 // Abschluss: je Abweichung ein Satz (Zug, was geschah, was richtig war), welche Stellen als Karten wiederkommen, worin die Falle bestand
 // (der letzte Satz ist das Ergebnis)
 const sagAbschluss=(sag,a)=>{for(const t of a.saetze)sag(t)};
 
-export async function coachLauf(ctx0,start,quellen={},opt={}){const {ctx,sag,ton,q}=aufbau(ctx0,quellen),{ask,acts,choose,alive,bar,talk}=ctx;
+export async function coachLauf(ctx,start,quellen={},opt={}){const {ask,acts,choose,alive,bar,talk}=ctx,{sag,ton,q}=aufbau(ctx,quellen);
  const alle=[],bekannt=new Set;let gesehen=new Set(opt.gesehen||[]);
  for(;;){const s=Co.runde(start,q,{...opt,gesehen});
   kopf(talk,opt.titel||'Mit dem Coach spielen',`Du spielst ${s.farbe=='weiss'?'Weiß':'Schwarz'}. Der Coach ordnet jeden deiner Züge ein.`);
@@ -90,7 +87,7 @@ export async function coachLauf(ctx0,start,quellen={},opt={}){const {ctx,sag,ton
 // ausgewichen: „Diese Variante noch einmal“ zuerst. Ohne Abzweigung (ab null: eine Lektion ohne Falle, CO.4) ist es die Übung der
 // Zeile selbst: der Kopf nennt keine Falle, und es fehlt der Satz „Er kann auch anders angreifen“. opt wie coachLauf, dazu varianten (sonst Co.varianten(falle, quellen)).
 // -> {varianten, bestanden:[true|false|null je Variante; true bleibt, wenn sie einmal bestanden ist], alle:[abschluss], gesehen}
-export async function fallenLauf(ctx0,falle,quellen={},opt={}){const {ctx,sag,ton,q}=aufbau(ctx0,quellen),{ask,acts,choose,alive,bar,talk}=ctx,bekannt=new Set;
+export async function fallenLauf(ctx,falle,quellen={},opt={}){const {ask,acts,choose,alive,bar,talk}=ctx,{sag,ton,q}=aufbau(ctx,quellen),bekannt=new Set;
  const V=opt.varianten||Co.varianten(falle,quellen),uebung=falle.ab==null,bestanden=V.map(()=>undefined),alle=[];let gesehen=new Set(opt.gesehen||[]),i=0;
  const fertig=()=>({varianten:V.length,bestanden:bestanden.map(b=>b===undefined?null:b),alle,gesehen:[...gesehen]});
  while(i<V.length){const s=Co.runde(Co.falleStart(falle,V[i]),q,{...opt,gesehen});

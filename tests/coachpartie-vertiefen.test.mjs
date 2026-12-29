@@ -2,7 +2,7 @@
 // Variante 1 (Springer nach b4): dxe5, Sf3, Lf4, Ld2, Sc3, Sd4, Tb1, bis zur Pointe Sdb5 und a3; Fehler h3 statt Sd4.
 // Werte für h3 aus tests/coachpartie-faelle.mjs (Fall autopilot-h3), sonst keine Rechnung.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {Chess} from '../chess.js';import * as Bm from '../baum.js';import * as Co from '../coachpartie.js';import {fallenLauf,KNOPF,zeigeGanz} from '../coachpartie-lauf.js';
+import {Chess} from '../chess.js';import * as Bm from '../baum.js';import * as Co from '../coachpartie.js';import {fallenLauf,KNOPF} from '../coachpartie-lauf.js';
 import {de} from '../explain.js';import {FOLGEN} from '../folgen.js';import {LESSONS} from '../lessons.js';import {WERTE} from './coachpartie-faelle.mjs';
 const lade=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
 const D=lade('repertoire.json'),mensch=lade('human.json');
@@ -72,16 +72,16 @@ test('Abschluss: je Abweichung ein Satz, auch ohne Grund und bei spielbaren Züg
  assert.equal(Co.abwSatz({nr:3,zug:'c4',stufe:'spielbar',bester:'Bf4',haupt:'Bf4'}),'Zug 3: c4 geht auch, besser ist Bf4.');
  assert.equal(Co.abwSatz({nr:2,zug:'Bf4',stufe:'fehler',bester:'dxe5',haupt:'dxe5',was:'Schwarz gewinnt einen Läufer.'}),'Zug 2, Bf4: Schwarz gewinnt einen Läufer; richtig war dxe5.')});
 
-// Schein-Kontext wie tests/coachpartie-fallenlauf.test.mjs; say liefert eine Blase mit scrollIntoView (CO.9 f)
+// Schein-Kontext wie tests/coachpartie-fallenlauf.test.mjs
 function schein(zuege,knoepfe){const log=[],Q=[...zuege],K=[...knoepfe];
  const ctx={log,talk:{innerHTML:''},B:{can:null,set(f,o={}){log.push({art:'set',fen:f,last:o.last?.san??null})}},
-  say:(t,c='',v=t)=>{const p={t,scrollIntoView(o){log.push({art:'scroll',t,o})}};log.push({art:'say',t,c,v});return p},
+  say:(t,c='',v=t)=>{log.push({art:'say',t,c,v})},
   ask:()=>{},bar:()=>{},pause:async()=>{},alive:()=>true,de,acts:()=>{},
   input:()=>{const z=Q.shift();if(z===undefined)throw new Error('kein Zug mehr');log.push({art:'input',z});return Promise.resolve({m:{san:z}})},
   choose:async l=>{const k=K.shift();const x=l.find(y=>y[0]==k);if(!x)throw new Error(`Knopf „${k}“ fehlt: `+l.map(y=>y[0]).join(', '));log.push({art:'choose',k});return x[1]}};
  return ctx}
 
-test('CO.9 im Ablauf: Folge auf dem Brett mit Sätzen, „übersieht“, bei Wiederholung kurz, neuester Satz ganz sichtbar',async()=>{
+test('CO.9 im Ablauf: Folge auf dem Brett mit Sätzen, „übersieht“, bei Wiederholung kurz',async()=>{
  const z=eigene(v1),i=z.indexOf('Nd4'),W=Co.KNOPF_FALLE.nochmal;
  const ctx=schein([...z.slice(0,i),'h3',...z.slice(i),...z],[KNOPF.zurueck,W,KNOPF.fertig]);
  const e=await fallenLauf(ctx,falle,{baum,mensch,rechne},{rng:()=>0,varianten:[v1]});
@@ -97,7 +97,4 @@ test('CO.9 im Ablauf: Folge auf dem Brett mit Sätzen, „übersieht“, bei Wie
  assert.ok(S.includes('Die Falle war Lc3.'));
  // Gründe guter Züge nur beim ersten Mal; in der zweiten Runde nur der Kopf
  assert.equal(S.filter(t=>t.includes('Der Springer deckt c2.')).length,1);
- assert.ok(S.filter(t=>t==Co.FEST.haupt).length>=5,'zweite Runde kurz');
- // nach jeder Blase und nach jedem Knopf wird die neueste Blase ganz ins Bild gerollt
- L.forEach((x,j)=>{if(x.art=='say'||x.art=='choose'){const y=L[j+1];assert.equal(y?.art,'scroll',JSON.stringify(x));assert.deepEqual(y.o,{block:'nearest'})}});
- assert.doesNotThrow(()=>{zeigeGanz(null);zeigeGanz({})})});
+ assert.ok(S.filter(t=>t==Co.FEST.haupt).length>=5,'zweite Runde kurz')});
