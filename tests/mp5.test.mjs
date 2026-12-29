@@ -133,6 +133,22 @@ test('MP.5: pruefen – angenommen.json, Gründe in pruefung.json, denken.json i
  for(const geheim of ['e vier','Läufer c vier','droht nichts','ange mi','Lc4 war besser'])assert.ok(!r.log.includes(geheim),'Ausgabe enthält '+geheim);
 });
 
+test('MP.5: pruefen – kaputte Antwort wird zurückgewiesen statt abzubrechen, geänderte Antwort neu geprüft',async t=>{
+ const r=await lauf(d=>{fs.writeFileSync(path.join(d,'gut.json'),JSON.stringify(GUT));
+   return ['-c','import sys,subprocess,time,shutil; a=[sys.executable,"-B","tools/mitdenken.py","pruefen"]\n'+
+    'r1=subprocess.run(a).returncode; r2=subprocess.run(a).returncode; time.sleep(0.05)\n'+
+    'shutil.copyfile(sys.argv[1],sys.argv[2]); r3=subprocess.run(a).returncode; print("rc",r1,r2,r3)',
+    path.join(d,'gut.json'),path.join(d,'meine','denken','paket-1','antwort.json')]},
+  d=>({MEINE_DIR:path.join(d,'meine'),MITDENKEN_DIR:path.join(d,'privat')}),d=>{
+   PAKET(d,'paket-1',mit(a=>st(a,1).ursachen[0].art=['x']));PAKET(d,'paket-2',GUT)});
+ if(skip(t,r))return;
+ assert.match(r.log,/zurückgewiesen: paket-1 – 1 Gründe\n  Antwort: Antwort fehlerhaft \(TypeError\)/,r.log);
+ assert.match(r.log,/angenommen: paket-2/,'das andere Paket läuft weiter');
+ assert.match(r.log,/pruefen: 0 angenommen, 0 zurückgewiesen\./,'zweiter Lauf: nichts Neues');
+ assert.match(r.log,/rc 1 0 0/);assert.equal(r.dateien['paket-1/pruefung.json'].angenommen,true,'korrigierte Antwort ohne --neu geprüft');
+ assert.equal(r.dateien['denken/denken.json'].partien,2);
+});
+
 test('MP.5: pruefen mit Antwortdatei – Paket aus dem Feld paket, Zurückweisung lässt Angenommenes stehen',async t=>{
  const r=await lauf(d=>{fs.writeFileSync(path.join(d,'falsch.json'),JSON.stringify(mit(a=>st(a,2).besser='h3')));
    fs.writeFileSync(path.join(d,'gut.json'),JSON.stringify(GUT));

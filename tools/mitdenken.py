@@ -918,7 +918,7 @@ def pruefe(z, antwort, paket):
             g.append((None, 'Stelle ist kein Objekt'))
             continue
         nr = a.get('nr')
-        st = stellen.get(nr) if isinstance(nr, int) else None
+        st = stellen.get(nr) if isinstance(nr, int) and not isinstance(nr, bool) else None
         if st is None:
             g.append((nr, 'keine solche Stelle'))
             continue
@@ -1051,7 +1051,8 @@ def cmd_pruefen(a):
             d = os.path.dirname(k)
             if a.paket and os.path.basename(d) != a.paket:
                 continue
-            if a.neu or not os.path.exists(os.path.join(d, 'pruefung.json')):
+            pr = os.path.join(d, 'pruefung.json')  # auch neu, wenn die Antwort nach der letzten Prüfung geändert wurde
+            if a.neu or not os.path.exists(pr) or os.path.getmtime(k) > os.path.getmtime(pr):
                 auftraege.append(d)
     zurueck = 0
     for d in auftraege:
@@ -1063,7 +1064,10 @@ def cmd_pruefen(a):
         except (ValueError, OSError) as e:
             gruende = [(None, f'Antwort nicht lesbar ({type(e).__name__})')]
         else:
-            gruende = pruefe(z, antwort, name)
+            try:
+                gruende = pruefe(z, antwort, name)
+            except (TypeError, KeyError, AttributeError) as e:  # Felder mit falschem Typ: zurückweisen, nicht abbrechen
+                gruende = [(None, f'Antwort fehlerhaft ({type(e).__name__})')]
         _schreibe(os.path.join(d, 'pruefung.json'), json.dumps(
             {'v': 1, 'angenommen': not gruende, 'gruende': [{'nr': n, 'grund': t} for n, t in gruende]},
             ensure_ascii=False, indent=1).encode('utf-8'))

@@ -138,7 +138,8 @@ belegt ist.
     uv run --no-project --with chess python tools/mitdenken.py pruefen [ANTWORT.json …] [--paket NAME] [--neu]
 
 - Mit Datei: das Paket steht im Feld `paket` der Antwort; die Datei wird als `antwort.json` ins Paket kopiert. Ohne Datei:
-  jedes Paket mit `antwort.json`, aber ohne `pruefung.json` (`--neu`: alle). Ein Codezaun (```` ```json … ``` ````) um das
+  jedes Paket mit `antwort.json`, aber ohne `pruefung.json` oder mit einer Antwort, die nach der letzten Prüfung
+  geändert wurde (`--neu`: alle). Eine Antwort mit Feldern falschen Typs wird zurückgewiesen, die übrigen Pakete laufen weiter. Ein Codezaun (```` ```json … ``` ````) um das
   JSON wird abgestreift, sonst muss die Datei reines JSON sein.
 - Geprüft wird gegen `zuordnung.json`, nicht gegen das Blatt, und ohne neue Engine-Suche (die Werte stehen dort). Die
   Antwort wird als Ganzes angenommen oder zurückgewiesen; die Gründe stehen je Stelle in `pruefung.json`
