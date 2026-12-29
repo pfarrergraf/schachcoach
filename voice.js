@@ -1,5 +1,5 @@
 // Trainerstimme: eine einzige Stimme aus vorab erzeugten Clips (audio/, Qwen3-TTS Stimme B). Fehlt ein Clip, bleibt der Coach stumm:
-// nie eine zweite Stimme, nie die Sprachausgabe des Geräts. Tempo ohne Tonhöhenänderung.
+// nie eine zweite Stimme. Ausnahme: die Sprachausgabe des Geräts, nur im Kinderzugang (opt.ersatz, gesetzt von kinder/ansicht.js). Tempo ohne Tonhöhenänderung.
 import {speak} from './explain.js';
 const PC={S:'Springer',L:'Läufer',T:'Turm',D:'Dame',K:'König'};
 const MV=/^(?:\.\.\.)?(?:(0-0-0|0-0)|([SLTDK]?)([a-h]?[1-8]?)(x?)([a-h][1-8])(?:=([SLTD]))?)([+#])?(?![\wäöü])/;
@@ -27,13 +27,13 @@ const pack=n=>packs[n]??=fetch('audio/'+n).then(r=>{if(!r.ok)throw 0;return r.ar
 export async function preload(name){if(!opt.on)return;const x=await load();for(const n of x?.packs||[])if([name,'zuege'].includes(n.split(/[~.]/)[0]))pack(n)}
 const play=(src,g)=>new Promise(r=>{const end=()=>{el.onended=el.onerror=el.onpause=null;r()};el.src=src;el.preservesPitch=true;el.defaultPlaybackRate=el.playbackRate=opt.rate;el.onended=el.onerror=end;el.onpause=()=>{if(g!=gen)end()};el.play().catch(end)});
 async function pump(){if(busy)return;busy=true;const g=gen;
- while(q.length&&g==gen){const t=q.shift(),x=await load();if(g!=gen)break;const at=[],seg=x&&segments(t,k=>hash(k)in x.clips,at);if(!seg){if(x)miss.add(t);opt.onseg?.(t,t.length);continue}
-  const bufs=await Promise.all(seg.map(k=>pack(x.packs[x.clips[hash(k)][0]])));if(g!=gen)break;if(!bufs.every(Boolean)){opt.onseg?.(t,t.length);continue}
+ while(q.length&&g==gen){const t=q.shift(),x=await load();if(g!=gen)break;const at=[],seg=x&&segments(t,k=>hash(k)in x.clips,at);if(!seg){if(x)miss.add(t);if(opt.ersatz){opt.onseg?.(t,0);await opt.ersatz(t);if(g!=gen)break}opt.onseg?.(t,t.length);continue}
+  const bufs=await Promise.all(seg.map(k=>pack(x.packs[x.clips[hash(k)][0]])));if(g!=gen)break;if(!bufs.every(Boolean)){if(opt.ersatz){opt.onseg?.(t,0);await opt.ersatz(t);if(g!=gen)break}opt.onseg?.(t,t.length);continue}
   for(let i=0;i<seg.length&&g==gen;i++){const[,o,l]=x.clips[hash(seg[i])],u=URL.createObjectURL(new Blob([bufs[i].slice(o,o+l)],{type:x.type}));opt.onseg?.(t,at[i]);await play(u,g);URL.revokeObjectURL(u)}
   if(g==gen)opt.onseg?.(t,t.length)}
  if(g==gen){busy=false;idle.splice(0).forEach(f=>f())}}
 export function talk(t){if(!opt.on||!t)return;q.push(t);pump()}
-export function hush(){gen++;q=[];busy=false;el?.pause();idle.splice(0).forEach(f=>f())}
+export function hush(){gen++;q=[];busy=false;el?.pause();opt.ersatzStopp?.();idle.splice(0).forEach(f=>f())}
 // wartet, bis der Coach ausgesprochen hat
 export const quiet=()=>opt.on&&(busy||q.length)?new Promise(r=>idle.push(r)):Promise.resolve();
 export function setRate(r){opt.rate=r;if(el)el.playbackRate=r}
