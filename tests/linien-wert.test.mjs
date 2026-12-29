@@ -55,3 +55,26 @@ test('linien-wert: jeder eigene Zug im Baum repertoire.json hat Werte, Einstufun
    for(const g of [...(k.g||[]),...(k.a||[]),...(k.e?[k.e]:[])])if(g.n!=null){const d=new Chess(c.fen());d.move(g.m);stack.push([g.n,d])}}
   assert.equal(Object.keys(W.baum[f]||{}).length,n,f+': Werte ohne Knoten');assert.ok(n>1000,f)}
  assert.deepEqual(fehler.slice(0,20),[])});
+
+// BT.4 Wächter: kein als Stockfish geführter eigener Zug ist „schwächer“ – weder in den Linien noch im Baum.
+// Buch-, Lektions- und Systemzüge dürfen schwächer sein; ihr Abstand steht in linien-wert.json.
+function schwaechereS(W){
+ const aus=[];
+ for(const s of L.systeme){const eigen=s.seite=='w'?0:1;
+  for(const l of s.linien){const w=W.linien[l.id];if(!w)continue;const z=l.z.split(' ');
+   for(let i=eigen;i<z.length;i+=2)if(l.q[i]=='S'&&w.h[i][6]=='s')aus.push(`${l.id} Halbzug ${i} ${z[i]} (Verlust ${w.h[i][5]})`)}}
+ for(const f of ['schwarz','weiss'])for(const [id,r] of Object.entries(W.baum[f]||{})){const e=R[f].k[id]?.e;
+  if(e&&e.q=='S'&&r[6]=='s')aus.push(`Baum ${f} ${id} ${e.m} (Verlust ${r[5]})`)}
+ return aus}
+
+test('linien-wert: kein eigener Stockfish-Zug (q = S) ist schwächer, in den Linien und im Baum',()=>{
+ assert.deepEqual(schwaechereS(W),[],'eigene Stockfish-Züge schwächer: tools/linien.py bzw. tools/repertoire.py bauen, dann tools/linien-pruef.py rechnen und schreiben')});
+
+test('linien-wert: Gegenprobe – ein künstlich verschlechterter eigener Stockfish-Zug fällt auf, in der Linie und im Baum',()=>{
+ let linie=null,knoten=null;
+ for(const s of L.systeme){const eigen=s.seite=='w'?0:1;for(const l of s.linien){const i=[...l.q].findIndex((q,j)=>q=='S'&&j%2==eigen);if(i>=0&&!linie)linie=[l.id,i]}}
+ for(const f of ['schwarz','weiss'])for(const id of Object.keys(W.baum[f]||{}))if(!knoten&&R[f].k[id]?.e?.q=='S')knoten=[f,id];
+ assert.ok(linie&&knoten,'eigener Stockfish-Zug in Linie und Baum vorhanden');
+ const V=structuredClone(W);V.linien[linie[0]].h[linie[1]][6]='s';V.baum[knoten[0]][knoten[1]][6]='s';
+ const aus=schwaechereS(V);
+ assert.equal(aus.length,2,aus.join('; '));assert.match(aus[0],new RegExp('^'+linie[0]+' Halbzug '+linie[1]+' '));assert.match(aus[1],new RegExp('^Baum '+knoten[0]+' '+knoten[1]+' '))});

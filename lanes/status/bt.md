@@ -63,6 +63,17 @@
     Mit Tiefe 26 verliert z. B. der Systemzug 7.Te1 in `ital-v5` 65 Hundertstel; neu gerechnet risse `v` die Grenze 25
     aus `tests/linien.test.mjs:33`, obwohl der Vorlauf unverändert bleiben soll.
 
+- **BT.3-Folgen erledigt (29.12., ready ca8cb04), Gate grün** (Antwort bt-folgen, Freigabe für diese Dateien).
+  - `tests/linien.test.mjs`: Warum-Fragen Pflicht nur bei Zug 5 und 10 und an Abzweigen, ab Zug 15 freiwillig.
+  - Fünf neue Fragen bei Zug 10 in `tools/linien-fragen.json` (bdrachen-v7 …Sb6, carovor-v7 …cxb3, ital-v9 Tg1,
+    morra-v1 …Le7, morra-v4 …e5), Behauptungen der richtigen und falschen Antworten mit python-chess am Brett geprüft;
+    `linien.py fragen` eingetragen. Eine Antwort umformuliert, weil `check.mjs` „Text ohne Brett“ meldete.
+  - `unterschied.json`/`-wert.json` neu (42 neue Werte, 211 neue Folgen, 16 Fäden), Tests grün.
+  - Vorrat caro und ital neu gepackt; dazu `vorrat.mjs folgen caro|ital`, sonst blieb „neu erzeugt gleich“ rot.
+    Achtung für den Lernstand: die 8 caro-Folgen sind andere bzw. anders nummeriert (vr-caro-1 … 8). Packen meldet
+    Lücken (Repertoirezug ohne gerechnetes Kind): caro 1 (Knoten 1nr …Lxf3), ital 2 (Lxf7+, Dd3).
+  - Gate: `node --test` 1075 grün, `check.mjs` grün (3 Hinweise, alt).
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Werte stehen je Linie vollständig (auch der gemeinsame Vorlauf der Varianten), damit jede Linie für sich lesbar ist.
@@ -81,8 +92,6 @@
 
 ## Nächster Schritt
 
-BT.3 wartet auf den Integrator (Beiblatt `waits_on`/`wiring`): neue Etappenfragen für 59 Schlüssel oder ein
-gelockerter Test, `unterschied.json` neu (Spur ru), Pakete caro/ital neu packen (Spur vr). Danach Gate laufen lassen,
-`ready` setzen. Bis dahin BT.4: Wächter in `tests/linien-wert.test.mjs` (Entwurf
-`~/.local/share/schachcoach/bt4-waechter.mjs.txt`: kein eigener Stockfish-Zug `schwächer`, Linien und Baum).
-Danach BT.5: Vertonung und Lernstand melden (Protokolle siehe oben; Kartenschlüssel `Ln.zugId(fen, san)`).
+BT.4: Wächter in `tests/linien-wert.test.mjs` (Entwurf `~/.local/share/schachcoach/bt4-waechter.mjs.txt`: kein eigener
+Stockfish-Zug `schwächer`, Linien und Baum), Gegenprobe mit künstlich verschlechtertem Wert. Danach BT.5: Vertonung
+und Lernstand melden (Protokolle siehe oben; Kartenschlüssel `Ln.zugId(fen, san)`; dazu die neu nummerierten caro-Folgen).
