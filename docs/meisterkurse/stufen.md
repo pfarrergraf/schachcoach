@@ -42,7 +42,7 @@ Aus `kurse/plan/eroeffnungen.json`: jede Stellung auf dem Weg `z` zu den 20 Kern
 
 ## Grenzen
 
-- Monat und Zeitraum: siehe Tabelle. Die Stufen 1400 bis 2200 stammen aus dem Anfang einer Monatsdatei (Partie-Datum oben), 2500+ online und GM aus anderen Zeiträumen.
+- Monat und Zeitraum: siehe Tabelle. Die Stufen 1400 bis 2200 stammen aus dem Anfang der Lichess-Monatsdatei November 2026 und decken damit nur den in der Tabelle genannten Tag ab; 2500+ online und GM stammen aus anderen, längeren Zeiträumen.
 - Online gegen Brett: andere Bedenkzeiten, andere Gegnerauswahl. Unterschiede zwischen 2500+ online und GM sind keine reine Stärkefrage.
 - Kleine Mengen: unter n = 100 keine Anteile. Auch darüber ist ein Punktwert nur ein Ergebnis, keine Bewertung des Zuges.
 - n zählt Stellungsbesuche, nicht Personen; Zugumstellungen landen in derselben Stellung, Wiederholungen zählen erneut.
@@ -56,4 +56,4 @@ node tools/stufen.mjs schluessel > /tmp/schluessel.json  # nur die Stellungslist
 node tools/stufen.mjs bauen --schluessel /tmp/schluessel.json --worker 8
 ```
 
-Braucht Node.js, `zstd` und `unzip`. Zwischenstände (eine kleine Datei je Quelle und Stellungsliste) liegen nur unter `/tmp/schachcoach-kurse/stufen/` oder `~/.local/share/schachcoach/kurse/stufen/`, nie im Repo; ein abgebrochener Lauf zählt nur die fehlenden Quellen nach. Diese Fassung: aus den Zählchargen eines vollständigen Rohdatenlaufs (gleiche Filter und Zählregeln, 98 Quelldateien).
+Braucht Node.js, `zstd` und `unzip`. Zwischenstände (eine kleine Datei je Quelle und Stellungsliste) liegen nur unter `/tmp/schachcoach-kurse/stufen/` oder `~/.local/share/schachcoach/kurse/stufen/`, nie im Repo; ein abgebrochener Lauf zählt nur die fehlenden Quellen nach. Diese Fassung: direkt aus den Rohdaten, 92 Teilläufe.

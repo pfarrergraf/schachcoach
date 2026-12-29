@@ -6,7 +6,6 @@ import path from 'node:path';
 import os from 'node:os';
 import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
-import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {Worker, isMainThread, parentPort, workerData} from 'node:worker_threads';
 import {fileURLToPath} from 'node:url';
@@ -231,19 +230,20 @@ export function schluessel(root=ROOT) {
     ...fs.readdirSync(path.join(root,'kurse')).filter(f=>/^[enm]-[a-z0-9-]+\.json$/.test(f)&&!f.endsWith('.wert.json')).sort().map(f=>'kurse/'+f)];
   for (const file of files) {
     const id=path.basename(file,'.json');
-    const walk=(o,von)=>{
-      if (Array.isArray(o)) return o.forEach(x=>walk(x,von));
+    // verteidigung.s beginnt vor dem Fehlzug, nicht in der Grundstellung: auslassen.
+    const walk=(o,von,parent)=>{
+      if (Array.isArray(o)) return o.forEach(x=>walk(x,von,parent));
       if (!o || typeof o!=='object') return;
       const here=typeof o.id==='string'?o.id:von;
       try {
-        if (typeof o.s==='string' && o.s.trim()) folge(sans(o.s),here);
+        if (typeof o.s==='string' && o.s.trim() && parent!=='verteidigung') folge(sans(o.s),here);
         if (typeof o.stat==='string') add(key(new Chess(o.stat.split(' ').length===4?o.stat+' 0 1':o.stat)),here+' stat','');
         if (typeof o.fen==='string' && /^\S+ [wb] /.test(o.fen)) {
           const ply=plyOf(o.fen);
           if (ply===null || ply<PLY) add(key(new Chess(o.fen)),here,'');
         }
       } catch (error) { fehler.push(`${file} ${here}: ${error.message}`); }
-      for (const [k,v] of Object.entries(o)) if (v && typeof v==='object' && k!=='kandidaten') walk(v,here);
+      for (const [k,v] of Object.entries(o)) if (v && typeof v==='object' && k!=='kandidaten') walk(v,here,k);
     };
     walk(readJSON(path.join(root,file)),id);
   }
@@ -252,7 +252,7 @@ export function schluessel(root=ROOT) {
 }
 export const keyHash = keys => createHash('sha256').update([...keys.keys()].sort().join('\n')).digest('hex').slice(0,16);
 
-// ---------- Zählen: Rohdaten oder fertige Chargen ----------
+// ---------- Zählen ----------
 
 function serialize(tree) {
   return Object.fromEntries(Object.entries(tree).map(([k,t])=>[k,{...t,nodes:[...t.nodes]}]));
@@ -297,19 +297,6 @@ export async function scan({file,source,keys,part=0,parts=1}) {
   const truncated=source==='human' && code!==0 && /premature end/i.test(err);
   if (code!==0 && !truncated) throw new Error(`${path.basename(file)}: ${err || code}`);
   return {file,source,part,parts,scanned,truncated,tree:serialize(tree)};
-}
-
-// Fertige, ungefilterte Chargen eines früheren Laufs (eine Quelle) auf die Schlüssel filtern.
-// Chargen-Dateien: [[EPD, {SAN:[n, doppelte Punkte]}]] je Stufe und 5000 Partien.
-export function chargen({folder,keys}) {
-  keys=new Set(keys);
-  const meta=readJSON(path.join(folder,'source.json')), tree={};
-  for (const batch of meta.batches) for (const entry of batch.entries) {
-    const rows=JSON.parse(gunzipSync(fs.readFileSync(path.join(folder,entry.file))));
-    const {stage,file:_f,besucht:_b,...counts}=entry;
-    mergeInto(tree,{[stage]:{...counts,nodes:rows.filter(([epd])=>keys.has(epd))}});
-  }
-  return {file:meta.file,source:meta.source,scanned:meta.scanned,truncated:!!meta.truncated,tree:serialize(tree)};
 }
 
 async function pool(tasks,workers) {
@@ -359,28 +346,8 @@ export async function zaehlen({raw=DEFAULT_RAW,state=DEFAULT_STATE,workers=8,key
   const id=t=>{const st=fs.statSync(t.file);return createHash('sha256').update(JSON.stringify([2,path.resolve(t.file),st.size,st.mtimeMs,PLY,t.part,t.parts])).digest('hex').slice(0,20);};
   const todo=tasks.filter(t=>!fs.existsSync(path.join(folder,id(t)+'.json')));
   console.log(`${tasks.length-todo.length}/${tasks.length} Quellen schon gezählt, ${list.length} Stellungen`);
-  await pool(todo.map(t=>({kind:'scan',...t,keys:list,out:path.join(folder,id(t)+'.json')})),workers);
+  await pool(todo.map(t=>({...t,keys:list,out:path.join(folder,id(t)+'.json')})),workers);
   return tasks.map(t=>readJSON(path.join(folder,id(t)+'.json')));
-}
-
-// Chargen eines früheren vollständigen Laufs: jede Quelle muss fertig sein, der
-// Kopf vollständig aufgeteilt, jede Elite- und Broadcast-Datei genau einmal vorhanden.
-export async function ausChargen({raw=DEFAULT_RAW,state=DEFAULT_STATE,workers=8,keys}) {
-  state=checkState(state);
-  const dirs=fs.readdirSync(state).filter(d=>/^[0-9a-f]{20}$/.test(d)&&fs.existsSync(path.join(state,d,'source.json')));
-  const metas=dirs.map(d=>({d,m:readJSON(path.join(state,d,'source.json'))})).filter(({m})=>m.done);
-  const split=fs.readdirSync(state).filter(d=>d.startsWith('kopf-')).map(d=>readJSON(path.join(state,d,'split.json')));
-  if (split.length!==1) throw new Error(`genau eine Kopf-Aufteilung erwartet, gefunden ${split.length}`);
-  const want=[...split[0].files,...rawSources(raw).filter(s=>s.source!=='human').map(s=>s.file)].sort();
-  const have=metas.map(({m})=>m.file).sort();
-  if (JSON.stringify(want)!==JSON.stringify(have)) throw new Error('Chargen unvollständig oder doppelt');
-  for (const {m} of metas) {
-    const seen=new Set(m.batches.flatMap(b=>b.entries.map(e=>b.batch+'/'+e.stage)));
-    if (seen.size!==m.batches.reduce((n,b)=>n+b.entries.length,0)) throw new Error(`doppelte Charge in ${m.file}`);
-  }
-  const list=[...keys.keys()];
-  const results=await pool(metas.map(({d})=>({kind:'chargen',folder:path.join(state,d),keys:list})),workers);
-  return results.map(r=>({...r,kopf:split[0]}));
 }
 
 // ---------- kurse/stufen.json ----------
@@ -479,7 +446,7 @@ export function dokument(out, plan, quellen) {
     `Kommen Abweichungen, Fallen oder neue Kurse dazu, denselben Befehl wiederholen.\n\n`+
     `## Wo sich das Spiel der Starken unterscheidet\n\n${ex || 'Noch keine Stellung mit genug Partien in beiden Stufen.'}\n\n`+
     `## Grenzen\n\n`+
-    `- Monat und Zeitraum: siehe Tabelle. Die Stufen 1400 bis 2200 stammen aus dem Anfang einer Monatsdatei (Partie-Datum oben), 2500+ online und GM aus anderen Zeiträumen.\n`+
+    `- Monat und Zeitraum: siehe Tabelle. Die Stufen 1400 bis 2200 stammen aus dem Anfang der Lichess-Monatsdatei November 2026 und decken damit nur den in der Tabelle genannten Tag ab; 2500+ online und GM stammen aus anderen, längeren Zeiträumen.\n`+
     `- Online gegen Brett: andere Bedenkzeiten, andere Gegnerauswahl. Unterschiede zwischen 2500+ online und GM sind keine reine Stärkefrage.\n`+
     `- Kleine Mengen: unter n = ${MIN_N} keine Anteile. Auch darüber ist ein Punktwert nur ein Ergebnis, keine Bewertung des Zuges.\n`+
     `- n zählt Stellungsbesuche, nicht Personen; Zugumstellungen landen in derselben Stellung, Wiederholungen zählen erneut.\n`+
@@ -499,9 +466,8 @@ export function dokument(out, plan, quellen) {
 // ---------- Aufruf ----------
 
 if (!isMainThread) {
-  const {kind,out,...task}=workerData;
-  if (kind==='chargen') parentPort.postMessage(chargen(task));
-  else scan(task).then(result=>{atomic(out,JSON.stringify(result));parentPort.postMessage({file:task.file});}).catch(error=>{throw error});
+  const {out,...task}=workerData;
+  scan(task).then(result=>{atomic(out,JSON.stringify(result));parentPort.postMessage({file:task.file});}).catch(error=>{throw error});
 } else if (process.argv[1] && path.resolve(process.argv[1])===SELF) {
   const [command,...args]=process.argv.slice(2);
   const opt=name=>{const i=args.indexOf('--'+name);return i<0?undefined:args[i+1];};
@@ -515,20 +481,18 @@ if (!isMainThread) {
     for (const f of plan.fehler) console.error('Hinweis',f);
     const o={raw:opt('roh'),state:opt('zwischen'),workers:Number(opt('worker')||8),keys:plan.keys};
     for (const k of Object.keys(o)) if (o[k]===undefined) delete o[k];
-    const results=args.includes('--chargen')?await ausChargen(o):await zaehlen(o);
+    const results=await zaehlen(o);
     const total={};
     for (const r of results) mergeInto(total,r.tree);
     const out=bauen(total,plan), text=schreiben(out);
     if (Buffer.byteLength(text)>MAX_BYTES) throw new Error(`kurse/stufen.json zu groß: ${Buffer.byteLength(text)} Bytes`);
     atomic(path.join(ROOT,'kurse/stufen.json'),text);
-    const how=args.includes('--chargen')?
-      `aus den Zählchargen eines vollständigen Rohdatenlaufs (gleiche Filter und Zählregeln, ${results.length} Quelldateien)`:
-      `direkt aus den Rohdaten (${results.length} Teilläufe)`;
+    const how=`direkt aus den Rohdaten, ${results.length} Teilläufe`;
     atomic(path.join(ROOT,'docs/meisterkurse/stufen.md'),dokument(out,plan,how));
     for (const s of out.stufen) console.log(`${label(s.k)}: ${s.partien} Partien`);
     console.log(`kurse/stufen.json: ${Object.keys(out.k).length} Stellungen, ${Buffer.byteLength(text)} Bytes`);
   } else {
-    console.error('Aufruf: node tools/stufen.mjs schluessel | bauen [--schluessel datei] [--roh dir] [--zwischen dir] [--worker n] [--chargen]');
+    console.error('Aufruf: node tools/stufen.mjs schluessel | bauen [--schluessel datei] [--roh dir] [--zwischen dir] [--worker n]');
     process.exitCode=1;
   }
 }

@@ -254,3 +254,18 @@ test('SF.2: Rohdatei in Teilen gelesen ergibt dieselbe Zählung wie am Stück',a
     assert.deepEqual(sum,Object.fromEntries(Object.entries(whole.tree).map(([s,t])=>[s,t.partien])));
   } finally { fs.rmSync(dir,{recursive:true,force:true}); }
 });
+
+test('SF.2: Kursdateien mit Falle: s vom Anfang zählt, relative verteidigung.s nicht',()=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'sf-root-'));
+  try {
+    fs.mkdirSync(path.join(dir,'kurse/plan'),{recursive:true});
+    for(const f of ['eroeffnungen','muster'])fs.copyFileSync(new URL(`../kurse/plan/${f}.json`,import.meta.url),path.join(dir,`kurse/plan/${f}.json`));
+    fs.copyFileSync(new URL('../kurse/probe-e.json',import.meta.url),path.join(dir,'kurse/e-probe.json'));
+    const K=read('kurse/probe-e.json'), plan=schluessel(dir);
+    assert.deepEqual(plan.fehler,[]);
+    const teil=K.teile.find(t=>t.verteidigung&&t.s), b=new Chess();
+    for(const m of teil.s.split(' ').filter(Boolean))b.move(m);
+    assert.ok(plan.keys.has(key(b)),'Stellung am Ende von s');
+    assert.ok(plan.keys.size>schluessel().keys.size);
+  } finally { fs.rmSync(dir,{recursive:true,force:true}); }
+});
