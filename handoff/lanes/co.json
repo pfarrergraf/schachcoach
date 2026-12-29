@@ -1,7 +1,7 @@
 {
  "lane": "co",
- "ready": "efc076a",
- "ready_base": "563262b",
+ "ready": "7f7577a",
+ "ready_base": "e2fa995",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -10,10 +10,10 @@
   "CO.11 audio: 2 neue feste Sätze in Co.FEST (plan, abwFrage) sammelt tools/stimme.mjs schon (Zeile 48). Dazu 37 feste Sätze der Tafel ABWAEGEN mit Zügen in SAN: in tools/stimme.mjs nach Zeile 48 `import {abwaegenTexte} from '../coachpartie.js'` (oben zum vorhandenen Import) und `for(const t of abwaegenTexte())neu('co',de(t));` – mit de() wie die Faustregel-Sätze mit Zügen, damit der Schlüssel zur gesprochenen Form passt. Zusammen 39 Sätze."
  ],
  "questions": [],
- "next": "CO.11 Scheibe 3: abwaegenZeigen(ctx, urteil.abwaegen, {sag, schon, rng, last}) aus coachpartie-lauf.js (rein, ändert keinen Zustand, liefert 'plan'|'stark') auch in baum.js baumSparring (Zeile ~310; eigene runde in baum.js, s.antworte synchron; der stärkere Zug gilt dort heute als !ok – vorher mit Co.abwaegung(x.fen, {baum:{[farbe]:B}, system, ...Vorrat}, x.soll) prüfen und wie richtig behandeln), musterLauf (Zeile ~385) und vertiefung-lauf.js. OFFEN, mit dem Code vor Augen entscheiden und im Statusbericht nennen: was ‚Mit {stark} weiter‘ im Sparring/Musterlauf heißt, da TASKS (b) die Wahl in allen vier Abläufen will – z. B. Folge des stärkeren Zugs ausspielen und zurück in den Baum, oder außerhalb des Baums spielen, bis er wieder erreicht ist. Zuerst prüfen: In der Vertiefung läuft die Abwägung schon (vertiefung-lauf.js ‚Weg ausspielen‘ ruft coachLauf, der abwaegen:true setzt); der ctx aus app.js:53 (mehrWissen) macht mit vtArt aus drei Knöpfen ein ‚paar‘ und hat kein de im Literal – Anordnung und Notation dort testen/richten. baum.js importiert coachpartie-lauf.js nur dynamisch (wie unterschied.js), weil coachpartie.js baum.js statisch importiert. Tests mit Pilot 4…Lg4 (Vorrat ital, Tafel ABWAEGEN) je Ablauf. Danach Scheibe 4: Sprache (c) in kette(): an den Abwägestellungen statt FEST.kRep die Abwägung (Co.abwaegung); FEST.kNicht nicht für Systemzüge; app.js:238 Zugkarten, unterschied.js zugUrteil bei Repertoire-/Systemzug – nur wo der bewertete Zug der eigene System-/Repertoirezug ist, VT.8 fehlerU nicht pauschal; Scheibe 5: (d) Absicht des Gegners in benannten Stellungen (Begleiter, Baum-Notizen) mit Abdeckung und Lückenliste, Browserprüfung 390×800 (Platz über kai; zuerst die drei langen Antworten in #acts.reihe, rollen seitlich), docs/coachpartie.md ergänzen, dann Häkchen CO.11 in TASKS.md.",
+ "next": "CO.11 Scheibe 4: Sprache (c). In coachpartie.js kette(): an den Abwägestellungen (Co.abwaegung(fen, q, Repertoire-Zug) mit text) statt FEST.kRep die Abwägung (Plan im ersten Satz, T.mehr bzw. planStark+bringt wie abwaegenUeben in coachpartie-lauf.js); FEST.kNicht nicht für Systemzüge (systemZug, PLAN_MAX_CP). Dann Zugkarten (app.js:238) und unterschied.js zugUrteil: nur wo der bewertete Zug der eigene System-/Repertoirezug ist und nichts verliert, kein abwertendes Wort; VT.8 fehlerU nicht pauschal ändern. Tests: Pilot 4…Lg4/4…Sf6, kein Systemzug mit ABWERTEND (Regex wie tests/coachpartie-abwaegen-baum.test.mjs). Scheibe 5: (d) Absicht des Gegners in benannten Stellungen (Begleiter, Baum-Notizen) mit Abdeckung und Lückenliste, Browserprüfung 390×800 (Platz über kai; zuerst die drei langen Antworten in #acts.reihe rollen seitlich, Sparring über Zweig alt mit 1.e4 bis 4…Lg4), docs/coachpartie.md ergänzen, dann Häkchen CO.11 in TASKS.md. Vor ready main hereinholen (co-kz).",
  "round": {
-  "turns": 30,
-  "minutes": 40,
+  "turns": 40,
+  "minutes": 45,
   "account": "c1"
  }
 }

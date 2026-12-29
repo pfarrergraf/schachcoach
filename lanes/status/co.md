@@ -284,10 +284,23 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
 - Für die Browserprüfung zuerst: Die drei Antworten (je etwa 70 Zeichen) stehen in `#acts.reihe` ohne Umbruch und rollen
   seitlich (nicht abgeschnitten). In der Vertiefung („Weg ausspielen“ ruft `coachLauf`) läuft die Abwägung schon mit; dort macht
   `vtArt` aus drei Knöpfen ein ‚paar‘ – Anordnung und Notation dort prüfen.
-- Offen: (b) Sparring, Musterkarten, Vertiefung; (c) Sprache in „Warum?“ (`kRep`, `kNicht`), Zugkarten, Vertiefung; (d) Absicht
-  des Gegners mit Abdeckung; Browserprüfung 390×800.
+- **Scheibe 3 (7f7577a):** (b) auch in Sparring, Musterkarten und Vertiefung. `abwaegenUeben(ctx, A, zug, {rng, last})` in
+  `coachpartie-lauf.js`: Urteil wie in der Coach-Partie, dann `abwaegenZeigen`. `baum.js` lädt `coachpartie.js` dynamisch
+  (Ring beim Laden) und prüft nur die Tafel (`Co.abwaegung(fen, {}, Repertoire-Zug)`; `ctx.wert` ist dort linien-wert nach
+  Knoten-ID, passt nicht). Beide Züge zählen als richtig (`s.antworte(san, {auch})`: keine Fehlerkarte, kein „Gesucht war“).
+  **Entschieden: „Mit {stark} weiter“ in Sparring und Musterkarte** = der stärkere Zug steht auf dem Brett, man spielt die
+  eigenen Züge seiner Folge (Tafel, 2–3 Züge) selbst gegen die Züge der Folge, ein anderer Zug wird gezeigt, dann „Genug
+  probiert. Zurück zur Stelle.“ und der Baum bzw. die Karte geht mit dem Planzug weiter. Grund: nach dem stärkeren Zug hat der
+  Baum keine Stellung, und das Sparring soll weiter das Repertoire abfragen; geübt wird so genau „was man danach können muss“.
+  Feste Sätze nur vorhandene (`FEST.selbst`, `selbstEnde`; `zeigen` stumm). Im Sparring liegt 4…Lg4 auf dem Nebenzug 1.e4
+  (Zweig „alt“/„zufall“); keine Musterkarte steht auf einer Tafelstellung (Test mit eigener Karte). Vertiefung: lief schon über
+  `coachLauf`; `S.fremd()` gibt `de` mit, und weil „Zur Auswahl“ angehängt wird, stehen die drei Antworten als Reihe (4 Knöpfe),
+  die Wahl als Paar (3) – keine Änderung in app.js nötig; „Zur Auswahl“ mitten in der Frage verlässt sauber. Tests:
+  `tests/coachpartie-abwaegen-baum.test.mjs` (5, darunter Ausspielen ab London 5…c5 mit Sbd2/Lxb8).
+- Offen: (c) Sprache in „Warum?“ (`kRep`, `kNicht`), Zugkarten, Vertiefung; (d) Absicht des Gegners mit Abdeckung;
+  Browserprüfung 390×800.
 
 ## Nächster Schritt
 
-CO.11 Scheibe 3: `abwaegenZeigen` auch in `baum.js` baumSparring und musterLauf sowie in `vertiefung-lauf.js`. Genaueres im
-Beiblatt unter `next`.
+CO.11 Scheibe 4: Sprache (c) – an den Abwägestellungen in `kette()` die Abwägung statt `FEST.kRep`, `FEST.kNicht` nicht für
+Systemzüge, Zugkarten (app.js:238) und `unterschied.js` zugUrteil bei Repertoire-/Systemzug. Genaueres im Beiblatt unter `next`.
