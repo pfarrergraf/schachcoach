@@ -1,14 +1,14 @@
 {
  "lane": "st",
- "ready": "618d543",
+ "ready": "1f9e728",
  "done": false,
  "waits_on": [],
  "wiring": [],
  "questions": [],
- "next": "ST.2 Sparring: baum.js baumSparring (ab ~Zeile 317) jeder Meldung eine Sprechfassung geben, wie coachpartie-lauf.js aufbau() es seit 618d543 tut: v = sprechfassung(de(text)) aus voice.js statt null. Stellen: zeigeHinweise say(h.text,…,null) (Zugumstellung läuft durch sprechfassung -> KURZ_UMSTELLUNG bei >4 Halbzügen), Ende say(x.text,'',null), Buchende say(be.text,'',null) (Achtung: be.sprich spricht schon über ask – nicht doppelt), Begleiter b.v??null -> Sprechfassung, Zeile 340 'Gesucht war … (Zug N).' (gesprochen ohne Zugnummer, z. B. 'Gesucht war Lf4.'), Zeile 330 ask('Dein Zug im Repertoire? (Zug N)') -> gesprochen 'Dein Zug?' höchstens einmal je Lauf, Zeile 349 Statistik darf stumm bleiben. Test tests/st2.test.mjs erweitern (Attrappe wie tests/coachpartie-abwaegen-baum.test.mjs attrappe(), ask mitprotokollieren). Danach Kofferpacken (kette.js), Fallen (fallenLauf nutzt schon aufbau – prüfen), Vertiefung (vertiefung-lauf.js; tests/vertiefung-lauf.test.mjs:207/229 verlangen dort noch 'Sätze mit Zug stumm' – nach ST-Regel anpassen), Lektion (app.js userMove). ST.2 erst abhaken, wenn alle Abläufe fertig und Reihenfolge/Dauer im Browser (Port 8988) geprüft sind. KURZ_UMSTELLUNG und 'Dein Zug?' in ST.4 in tools/stimme.mjs aufnehmen ('Dein Zug?' steht schon über vertiefung.js deinZug).",
+ "next": "ST.2 Kofferpacken (kette.js, ab ~Zeile 285): viele Sätze sprechen schon mit eigener Fassung (Zeile 293, 317, 325, 338, 350). Offen prüfen: Zeile 295 ask('Spiele alles von vorn bis Zug N.') und 321 ask('Noch einmal ab Zug N.') sprechen v=t (Zahl über segments, ok? sonst kürzen), 301 'Geschafft: x von y Zügen.' im Kopf, 333 Warum-Frage 'Zug N: …' (Zugnummer gesprochen weglassen), 'Dein Zug?'-artige Wiederholungen einmal je Lauf (Muster: baum.js baumSparring einmal()/gesprochen seit 1f9e728). Test in tests/st2.test.mjs. Danach Fallen (fallenLauf nutzt aufbau – prüfen), Vertiefung (vertiefung-lauf.js; tests/vertiefung-lauf.test.mjs:207/229 verlangen 'Sätze mit Zug stumm' – nach ST-Regel anpassen, wie be.test.mjs/ru9.test.mjs in 1f9e728), Lektion (app.js userMove). ST.2 erst abhaken, wenn alle Abläufe fertig und Reihenfolge/Dauer im Browser (Port 8988) geprüft sind. ST.4: KURZ_UMSTELLUNG, 'Dein Zug?', 'Richtig.' und 'Gesucht war' (Satzteil) in tools/stimme.mjs aufnehmen.",
  "round": {
   "turns": 30,
-  "minutes": 30,
+  "minutes": 25,
   "account": "c1"
  }
 }

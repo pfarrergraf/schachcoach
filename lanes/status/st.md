@@ -19,10 +19,14 @@
   `KURZ_UMSTELLUNG`. `MV`/`ZN` kennen jetzt auch „…“ (deText schreibt `…exf4`; vorher blieben solche Sätze stumm).
   Abbruch beim Ziehen: `app.js` `input` ruft schon `hush()` (B.onmove), nichts zu ändern.
   Test `tests/st2.test.mjs`. Gate grün: 1413/1413, `node tools/check.mjs` ohne Fehler (3 Hinweise wie auf main).
+- ST.2 Teil Sparring (bereit 1f9e728): `baum.js` `baumSparring` spricht Hinweise, Ende und Begleiter ohne `v` über `sprechfassung`;
+  „Gesucht war X (Zug N).“ gesprochen „Gesucht war X.“; „Dein Zug im Repertoire? (Zug N)“ gesprochen „Dein Zug?“; „Richtig.“ spricht.
+  Dieselbe Sprechfassung („Dein Zug?“, „Richtig.“, gekürzte Zugumstellung, im Weiß-Baum zweimal hintereinander) höchstens einmal je Lauf.
+  Buchende weiter über die Aufgabenzeile, Statistik stumm. Alte Tests BE.3/BE.23 (`tests/be.test.mjs`) und RU.9 (`tests/ru9.test.mjs`)
+  verlangten „stumm“ bzw. genau eine gesprochene Aufgabe: auf die ST-Regel angepasst. Gate grün: 1415/1415, check ohne Fehler.
 - Beobachtet für ST.3: „Eröffnung: Damenbauernspiel: beschleunigt London-System.“
 
 ## Nächster Schritt
 
-ST.2 Sparring (`baum.js` baumSparring, ab Zeile ~317): Hinweise, Ende, Buchende, Begleiter, „Gesucht war …“, „Dein Zug im
-Repertoire? (Zug N)“ bekommen Sprechfassungen (siehe Beiblatt `next`). Danach Kofferpacken, Fallen, Vertiefung, Lektion; zuletzt
-Browser-Prüfung von Reihenfolge und Dauer.
+ST.2 Kofferpacken (`kette.js`, ab ~Zeile 285; vieles spricht schon, siehe Beiblatt `next`), danach Fallen, Vertiefung, Lektion;
+zuletzt Browser-Prüfung von Reihenfolge und Dauer (Port 8988).
