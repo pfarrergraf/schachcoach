@@ -175,6 +175,12 @@
   (wird still übergangen). Später: Adresse trotzdem bereinigen und auf den ersten Zugang verweisen.
 - Nur Stockfish läuft in Workern; app-Module mit Speicher werden dort nicht geladen (sonst fiele zugang.js auf den ersten Zugang zurück).
 
+## Merge mit main (29.12.2026)
+
+`git merge main` → c1e28c8. Konflikt nur in sw.js, F: KZ.8-Einträge kinder/stufen/0–3.json behalten, dazu absicht.json (main) und
+kinder/stufen/4.json (KL hat Stufe 4 in DATEIEN ergänzt). tests/kz8.test.mjs liest die Stufen jetzt aus M.DATEIEN statt fest 0–3;
+Stufe 4 besteht dieselben Prüfungen (Prüfung → erste Lektion, Reihenfolge). Spur-Gate grün: 1309 bestanden, 0 fehlgeschlagen; check ok.
+
 ## Nächster Schritt
 
 KZ.7 (TASKS.md, Abschnitt KZ): Prüfung im Browser, Handy 390×800 und Tablet 820×1180, hell und dunkel, vom ersten Öffnen bis zum Ende
