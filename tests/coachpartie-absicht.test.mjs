@@ -53,4 +53,5 @@ test('London 2…c5 3.e3 e6: der Gegnerplan steht in der Runde nur einmal, auch 
  const s=Co.runde({farbe:'weiss',pfad:['d4','d5','Bf4']},{baum,rechne:nie,begleiter:BG,vorrat:f=>Z[Co.epd(f)]?[{san:Z[Co.epd(f)],a:1}]:null},{rng:()=>0});
  await s.schritt();const a=await s.schritt();assert.ok(a.lage.includes(gp),a.lage.join('\n'));
  await s.antworte('e3');assert.equal((await s.schritt()).san,'e6');const b=await s.schritt();
- assert.ok(b.lage.some(x=>x.startsWith('Eröffnung')),'der Name wechselt: '+b.lage.join('\n'));assert.ok(!b.lage.includes(gp),b.lage.join('\n'))});
+ // ST.3: roh wechselt nur die Untervariante (Steinitz Gegengambit -> ohne), angesagt wird Eröffnung und eine Variante: keine zweite Zeile
+ assert.ok(!b.lage.some(x=>x.startsWith('Eröffnung')),'derselbe Name zweimal: '+b.lage.join('\n'));assert.ok(!b.lage.includes(gp),b.lage.join('\n'))});

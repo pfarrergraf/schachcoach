@@ -2,7 +2,7 @@
 import fs from 'fs';import {PATH as LESSONS} from '../lessons.js';import {THEME,speak,de} from '../explain.js';import {hash,norm,sentences,KURZ_UMSTELLUNG} from '../voice.js';
 import * as KI from '../kinder/lauf.js';import * as KA from '../kinder/ansicht.js';import * as KP from '../kinder/pruefung.js';import * as KS from '../kinder/stufen.js';
 import * as F from '../saetze.js';import {vVon} from '../varianten.js';import {FOLGEN,texte as folgenTexte,bilder} from '../folgen.js';
-import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js';import {FEST as CO} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {baum} from '../baum.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
+import {texte as vtTexte,namenTexte,namenDe,lektionFens} from '../vertiefung.js';import {FEST as CO} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {baum} from '../baum.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
 import {FOLGEN as BS_FOLGEN,folge as bsFolge} from '../blickschule.js';import {FEST as WL} from '../widerlegung.js';import {FEST as WA} from '../warum.js';import {KATALOG,kontrolle,FEST as FA} from '../faustregeln.js';import {texte as kapitelTexte} from '../kapitel.js';
 const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
 const P={coach:{},zuege:{}},R={},seen={};const add=(p,t)=>{if(!t)return;const s=speak(t),k=hash(norm(t));if(!norm(t))return;if(seen[k]&&seen[k]!=p){if(seen[k]!='zuege'){delete P[seen[k]][k];p='coach'}else p='zuege'}seen[k]=p;(P[p]??={})[k]=s;R[k]=t.replace(/(^|[^\p{L}\d])\d*…(?=[SLTDKa-h0][a-h1-8x-])/gu,'$1')};
@@ -51,6 +51,7 @@ for(const t of Object.values(CO))if(!t.includes('{'))neu('co',t);
 for(const t of Object.values(CO))if(t.includes('{'))for(const x of t.split(/\{\w+\}/).flatMap(sentences))neu('co',x.replace(/^[\s.,:;!?–]+|[\s,:;–]+$/g,''));
 neu('co',KURZ_UMSTELLUNG);neu('co','Gut, aber in deinem Repertoire spielst du'); // baum.js, Sparring
 for(let n=1;n<=40;n++)neu('co',String(n)); // Zahlen als eigene Bausteine (ST.1: „Zug“ + „3“)
+for(const n of namenDe(json('repertoire.json')))neu('co',n+'.'); // ST.3: „Eröffnung:“ + Name, wie die Coach-Runde ihn ansagt
 // Unterschiede (RU.6): je Eröffnungssystem ein Paket, darin nach Stellung – was nacheinander kommt, liegt im selben Teil
 const UD=json('unterschied.json'),UR=json('repertoire.json'),ru6=new Set(Ur.RU6_SAETZE(UD,UR)),slug=t=>String(t||'rest').toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-').replace(/^-|-$/g,'');
 for(const farbe of ['weiss','schwarz']){const B=baum(UR,farbe),S=Ur.stellungen(B),weg=x=>x.pfad.join(' ');

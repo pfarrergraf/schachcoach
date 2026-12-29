@@ -17,6 +17,7 @@ import * as Bg from './begleiter.js';
 import * as Vo from './vorrat.js';
 import * as Ln from './lernen.js';
 import {de as deStd} from './explain.js';
+import {nameDe} from './vertiefung.js';
 // warum.js erst bei Bedarf (nur mit quellen.warum): so lädt die App es nicht beim Start mit (TE.10); fehlt es offline, fehlen nur seine Gründe
 let Wa=null;const waLaden=q=>q?.warum&&!Wa?import('./warum.js').then(m=>{Wa=m},()=>{}):null;
 export const V=1;
@@ -475,7 +476,7 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
  const linie=start.linie&&!start.fen?sanLinie(start.linie):null;
  if(linie&&vor.some((z,i)=>linie[i]!=z))throw new Error('Startweg weicht von der Linie ab');
  const s={farbe,system,seite,fen:c.fen(),vor,hist:[],zuege:[],gesehen:new Set(gesehen),neuGesehen:[],ende:null,endeZug:ende??K.ENDE_VON+Math.floor(rng()*(K.ENDE_BIS-K.ENDE_VON+1)),
-  name:null,imBaum:!!knotenBei(B,c.fen()),wert:null,offen:null,letzter:null,aufbauGesagt:new Set,lageGesagt:new Set,
+  name:null,nameDe:null,imBaum:!!knotenBei(B,c.fen()),wert:null,offen:null,letzter:null,aufbauGesagt:new Set,lageGesagt:new Set,
   linie,aufLinie:!!linie,falle:linie?{gezeigt:false,ungeprueft:false,verlassen:false}:null};
  const ply=()=>vor.length+s.hist.length,linienZug=()=>s.aufLinie?linie[ply()]??null:null;
  const notiz=(f,san)=>start.notiz?.[schluessel(f,san)]??q.notiz?.(f,san)??null;
@@ -496,7 +497,7 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
    if(!s.gesehen.has(g.schluessel)){s.gesehen.add(g.schluessel);s.neuGesehen.push(g.schluessel)}
    ziehen(g.san,'gegner');s.letzter=g;return{art:'gegner',san:g.san,fen,nach:s.fen,quelle:g.quelle,anteil:g.anteil,neu:g.neu,kante:g.kante}}
   if(!s.aufLinie&&nr()>s.endeZug)return aus('zug',FEST.endeZug);
-  const k=knotenBei(B,s.fen),imBaum=!!k,name=k?Bm.positionen(B).get(k.id)?.name??null:q.name?.(s.fen)??null,soll=sollAn(s.fen);
+  const k=knotenBei(B,s.fen),imBaum=!!k,roh=k?Bm.positionen(B).get(k.id)?.name??null:q.name?.(s.fen)??null,name=nameDe(roh),soll=sollAn(s.fen);
   // was der Gegnerzug ändert: Hinweise des Baums zur Stelle (ohne den zum Gegnerfehler, den sagt lageFehler) und der Begleiter
   // (der geht den Weg ab Grundstellung: ohne ihn, also bei Start ab bloßer Stellung, schweigt er)
   const hw=k?Bm.hinweise(B,k.id):[],zusatz=[...hw.filter(h=>HINWEIS.includes(h.art)).map(h=>h.text),
@@ -507,12 +508,14 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   // CO.11 (d): an einer benannten Stelle (Name neu) dazu, was der Aufbau des Gegners will; er ersetzt die Bausteine des Zugs, nicht aber
   // eine Drohung oder die Notiz der Übung (eine Zeile mehr nur, wo etwas droht)
   // was zum Aufbau des Gegners einmal gesagt ist (Tafel, Begleiter, Baum), kommt in dieser Runde nicht wieder, auch wenn der Name wechselt
-  const nameNeu=!!name&&name!=s.name,ga0=nameNeu?gegnerAufbau(s.fen,{B,begleiter:q.begleiter,absicht:q.absicht,soll}):null,ga=ga0&&!s.aufbauGesagt.has(ga0.text)&&!s.lageGesagt.has(ga0.text)?ga0:null;
+  // ST.3: der Aufbau des Gegners folgt dem rohen Namen (auch eine neue Untervariante wie „Steinitz Gegengambit“), die Ansage
+  // „Eröffnung: …“ nur dem deutschen (Eröffnung und eine Variante), sonst stünde dieselbe Zeile zweimal da
+  const nameNeu=!!roh&&roh!=s.name,ga0=nameNeu?gegnerAufbau(s.fen,{B,begleiter:q.begleiter,absicht:q.absicht,soll}):null,ga=ga0&&!s.aufbauGesagt.has(ga0.text)&&!s.lageGesagt.has(ga0.text)?ga0:null;
   const gv=s.letzter&&s.hist.at(-1),dr=gv?drohung(s.fen):null,nz=gv?ohneAnkuendigung(notiz(gv.fen,gv.san)):null,
    absicht=gv?nz??(ga&&!dr?null:gegnerSatz(gv.fen,gv.san)):null;
-  const l=lage({name,nameNeu,zug:s.letzter?.san??null,absicht,aufbau:ga?.text??null,kante:s.letzter?.kante??null,imBaum,warImBaum:start.linie?imBaum:s.imBaum,soll,zusatz});
+  const l=lage({name,nameNeu:!!name&&name!=s.nameDe,zug:s.letzter?.san??null,absicht,aufbau:ga?.text??null,kante:s.letzter?.kante??null,imBaum,warImBaum:start.linie?imBaum:s.imBaum,soll,zusatz});
   if(ga&&l.includes(ga.text))s.aufbauGesagt.add(ga.text);for(const z of zusatz)if(l.includes(z))s.lageGesagt.add(z);
-  if(name)s.name=name;s.imBaum=imBaum;s.letzter=null;
+  if(roh){s.name=roh;s.nameDe=name}s.imBaum=imBaum;s.letzter=null;
   s.offen={fen:s.fen,nr:nr(),ply:s.hist.length,soll,linie:linienZug(),lok:start.ok?.[epd(s.fen)]||[],versuche:[],urteil:null,wahl:null,gezeigt:false,gespielt:null,drohung:dr&&(seite=='w'?'…':'')+dr,
    hinweise:hw.filter(h=>NACHHER.includes(h.art)).map(h=>h.text)};
   // absicht: die Lage hat schon gesagt, was der letzte Gegnerzug will oder droht (die Abwägung sagt dann den Satz der Tafel zum Gegner nicht)
