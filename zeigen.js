@@ -139,6 +139,8 @@ const handelt=(v,cl,satz)=>{const w=v[0],vor=cl.slice(0,v.index);
  return BEFEHL.test(vor)&&!/st$/i.test(w)&&(!/t$/i.test(w)||/^(rett|behalt)$/i.test(w))||DU.test(cl)&&/st$/i.test(w)||ZUGFRAGE.test(satz)&&/[^s]t$/i.test(w)};
 // Beziehung nach einer Figur im Nominativ: „Der Läufer ist angegriffen.“ (vom Gegner angegriffen), „Der Läufer gibt Schach.“
 const ANGEGR=/^\s*(?:(?:ist|wird|steht|bleibt)\s+(?:(?!nicht|kein)\p{L}+\s+){0,2}(?:angegriffen|bedroht)|hängt)(?![\p{L}])/iu,SCHACH=/^\s*gibt\s+(?:\p{L}+\s+)?Schach(?![\p{L}])/iu;
+// ZG.10 verworfener Zug („Sg5 war nicht gut.“, „Statt Lc5 …“, nicht „Statt zu nehmen …“): der Satz ist eine Variante, der nächste beginnt wieder in der Stellung davor
+const VERWORFEN=/^\s*(?:Statt|Anstatt)\s+(?:\d+\.+\s?|\.\.\.\s?|…\s?)?(?:[KDTLS][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8]|0-0(?:-0)?)(?![\p{L}\d])|(?<![\p{L}])war\s+(?:nicht\s+gut|schlecht|ein\s+Fehler|falsch)(?![\p{L}])/iu;
 const ZWEIT=/[,;:]|(?<![\p{L}])(sonst|dann|wenn|falls|weil|denn|damit|bevor|nachdem|nicht|kein\p{L}*)(?![\p{L}])/iu;
 
 export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new Chess(f0),seite=opt.seite||basis.turn(),
@@ -148,8 +150,8 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
  const l0=(()=>{if(!opt.letzter)return null;const z=rochZiel(opt.letzter,basis.turn()=='w'?'b':'w')||zielVon(opt.letzter),f=z&&basis.get(z);return f&&f.color!=basis.turn()?{feld:z,typ:f.type}:null})();
  const farbe=k=>k.c||(k.du?seite:k.gegner?(seite=='w'?'b':'w'):null);
  for(const S of saetze(text)){if(!pos){pos=new Chess(f0);hist=[];letzte=l0}
-  const sv=istVariante(S.text),stand=pos.fen(),hstand=hist.length,lstand=letzte,R={text:S.text,von:S.von,bis:S.bis,fen:stand,variante:sv,felder:[],figuren:[],pfeile:[],zuege:[],verneint:[]};
-  const T=marken(S.text,S.von);let satz=[],echo=null,fehl=false;
+  const sv=istVariante(S.text)||VERWORFEN.test(S.text),stand=pos.fen(),hstand=hist.length,lstand=letzte,R={text:S.text,von:S.von,bis:S.bis,fen:stand,variante:sv,felder:[],figuren:[],pfeile:[],zuege:[],verneint:[]};
+  const T=marken(S.text,S.von);let satz=[],echo=null,fehl=false,gedacht=false;
   for(let i=0,kette=false;i<T.length;i++){const k=T[i],g=k.t=='zug'&&/^[KDTLS][a-h][1-8]$/.exec(k.s);
    if(g&&(ARTIKEL.test(k.vor||'')||kette)&&pos.get(k.s.slice(1))?.type==typVon(k.s)&&!probe(pos,k.s)){Object.assign(k,{t:'fig',typ:typVon(k.s),feld:k.s.slice(1),sa:k.a+1,kurz:true});kette=true;continue}
    kette=k.t=='rel'||kette&&(k.t=='fig'||k.t=='konj'&&k.und||k.t=='p'&&S.text[k.a-S.von]==',')}
@@ -170,7 +172,7 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
    // oder als Drohung und Plan des Gegners („Jetzt droht ...a6“, „Gegen ...Db6“, „Dann folgen Dd2 und 0-0-0“)
    const c=pos.turn()=='w'?'b':'w',plan=k.liste&&k.vorZug?.gespielt&&R.zuege.length&&R.zuege[R.zuege.length-1].fenVor.split(' ')[1]==c;
    if(k.num==null&&!pos.inCheck()&&(!k.schwarz||c=='b')&&(plan||!R.zuege.length&&k.vor!='oder'&&(k.vor=='gegen'||DROHT.test(S.text.slice(0,k.a-S.von))))){
-    const t=pos.fen().split(' ');t[1]=c;t[3]='-';const p=new Chess(t.join(' ')),m=probe(p,k.s);if(m){pos=p;return spiele(m,k,true)}}
+    const t=pos.fen().split(' ');t[1]=c;t[3]='-';const p=new Chess(t.join(' ')),m=probe(p,k.s);if(m){pos=p;if(!plan)gedacht=true;return spiele(m,k,true)}}
    // Rochade ohne Feld im Text: Zielfeld des Königs der Seite, die zuletzt gezogen hat
    // steht der Zug schon auf dem Brett, ist seine Figur Bezug für „er“ und Subjekt einer Beziehung („Mit ...c5 greift Schwarz d4 an“)
    const da=schonDa(k),zf=zielVon(k.s)||(da?rochZiel(k.s,pos.turn()=='w'?'b':'w'):null);
@@ -274,7 +276,9 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
   // ZG.10 bestimmte Figur ohne Feld („Der Turm.“, „Sein König“, „der a-Bauer“): eine Marke nur, wenn genau eine Figur passt
   for(const k of T){if(k.t!='figx'||k.kaputt)continue;const g=gesucht(k),f=g||(R.zuege.length?null:bestimmt(k));
    if(f&&!R.figuren.some(x=>x.feld==f)&&!R.pfeile.some(p=>p.von==f||p.nach==f))R.figuren.push({feld:f,figur:k.typ,farbe:g?zm.color:pos.get(f).color,at:[k.a,k.b],z:0})}
-  if(sv){pos=new Chess(stand);hist.length=hstand;letzte=lstand}
+  // Drohung oder Plan des Gegners mit ausgesetztem Zug („Gegen ...Db6“, „Jetzt droht ...a6“) ist gedacht: der nächste Satz
+  // („Wer deckt?“, „In anderen Lektionen ist hier c4 das Ziel.“) spricht wieder von der Stellung davor
+  if(sv||gedacht){pos=new Chess(stand);hist.length=hstand;letzte=lstand}
   out.push(R);if(S.absatz)pos=null}
  return out}
 

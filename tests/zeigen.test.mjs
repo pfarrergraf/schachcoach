@@ -1,7 +1,7 @@
 // ZG.1: zeigen.js zerlegt Erklärungen in Sätze und liefert, was das Brett je Satz zeigt (PLAN.md, Abschnitt 18).
 // Je Regel zwei Beispiele, die greifen, und zwei, die nicht greifen dürfen.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {Chess} from '../chess.js';import {schritte,saetze,istVariante,beziehung,verdeckt} from '../zeigen.js';
+import {Chess} from '../chess.js';import {schritte,saetze,istVariante,beziehung,verdeckt,vorfuehrung} from '../zeigen.js';
 const nach=s=>{const c=new Chess;for(const m of s.split(' ').filter(Boolean))c.move(m);return c.fen()};
 const PF='r2q1rk1/1p3ppp/p1nbpn2/1B1p1b2/P2P4/2P2NB1/1P1N1PPP/R2QK2R w KQ - 0 11';
 const START=nach(''),E4E5=nach('e4 e5'),NF3=nach('e4 e5 Nf3'),ITAL=nach('e4 e5 Nf3 Nc6 Bc4 Bc5'),SPAN=nach('e4 e5 Nf3 Nc6 Bb5'),
@@ -174,6 +174,14 @@ const REGELN={
    [()=>figuren('Zieh den Springer nach b8 zurück.','4k3/8/8/5n2/8/8/8/4K3 b - - 0 1',{seite:'b'}),[]],
    [()=>figuren('Du nimmst und gibst den Bauern nicht zurück.',nach('e4 d5'),{seite:'w'}),[]],
    [()=>figuren('Hol die Dame aus der Ecke.',nach('e4 e5 Qh5 Nc6'),{seite:'w'}),[]]]},
+ // ZG.10: Drohung oder Plan des Gegners mit ausgesetztem Zug und ein verworfener Zug („war nicht gut“, „Statt Lc5“) gelten nur
+ // im Satz: der nächste beginnt wieder in der Stellung davor (Zieltext im Kofferpacken, Frage der Fehlerkarte)
+ 'Gedachter oder verworfener Zug: der nächste Satz beginnt in der Stellung davor':{
+  greift:[[()=>{const f=nach('d4 d5'),S=schritte('Gegen ...c5 und ...Db6: der Angriff auf b2. In anderen Lektionen ist hier c4 oder Nf3 das Ziel.',f,{seite:'w'});return[S[0].zuege.map(z=>z.san),S[1].fen==f,S[1].zuege.map(z=>z.san)]},[['c5','Qb6'],true,['Nf3']]],
+   [()=>{const S=schritte('Sg5 war nicht gut. Was greift der Springer f6 an?',SF6,{seite:'w'});return[S[0].variante,S[0].zuege.map(z=>z.san),S[1].fen==SF6,S[1].figuren.map(x=>x.feld)]},[true,['Ng5'],true,['f6']]],
+   [()=>{const f=nach('e4 e5 Nf3 Nc6 Bc4'),S=schritte('Statt Lc5 spielst du jetzt etwas Aktives. Welche Figur greift den Bauern e4 an?',f,{seite:'b'});return[S[0].variante,S[1].fen==f]},[true,true]]],
+  nicht:[[()=>kurz('Statt zu nehmen, entwickelst du den Läufer.',ITAL,{seite:'w'})[0].v,false],
+   [()=>pfeile('Danach folgen Sf3 und Lc4. Der Läufer c4 greift f7 an.',E4E5),['c4f7']]]},
 };
 const TURM='4k2r/8/8/8/8/8/8/R3K3 w - - 0 1';
 const SF6=nach('e4 e5 Nf3 Nc6 Bc4 Nf6'),NC6=nach('e4 e5 Nf3 Nc6');
@@ -184,6 +192,10 @@ for(const[name,{greift,nicht}]of Object.entries(REGELN))test('Regel: '+name,()=>
 test('Variante: Züge gelten nur im Satz, danach wieder die echte Stellung',()=>{
  const S=schritte('Nimmt der Springer f3 den Bauern e5, wird es scharf. Dann folgt Sxe5.',ITAL);
  assert.equal(S[0].zuege[0].variante,true);assert.equal(S[1].zuege[0].variante,false);assert.equal(S[1].zuege[0].fenVor,ITAL)});
+
+test('Fehlerkarte bei ausstehendem Zug: der verworfene Zug verdeckt die Frage nicht (ZG.10)',()=>{
+ const P=vorfuehrung('Aus deiner Partie: Sg5 war nicht gut. Was greift der Springer f6 an?',{fen:SF6,seite:'w',eingabe:{fen:SF6,seite:'w'}}).bilder;
+ assert.ok(P.every(b=>b.zug==null&&b.fen==SF6));assert.deepEqual(P.at(-1).figuren,['f6'])});
 
 test('Nichts Falsches zeigen: jeder Zug regelgerecht, jeder Pfeil stimmt am Brett',()=>{
  const T=['Der Springer c6 hält e5 und d4. Nimmt der Läufer ihn, wird e5 ein guter Platz für deinen Springer. Nach 10...a6 tauschst du erst auf d6 (11.Lxd6 Dxd6) und ziehst den Läufer nach e2 zurück.',

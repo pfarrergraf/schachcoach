@@ -86,6 +86,16 @@ den ersten, denn „oder“ ist keine Folge.
 
 **Drohung und Plan des Gegners.** „Jetzt droht ...a6.“, „Gegen ...Db6 brauchst du einen Plan.“: Der Zug des Gegners wird als
 Variante gezeigt, auch wenn er nicht am Zug ist. Nicht, wenn der Zug schon steht oder nicht geht.
+Beginnt ein Satz so (der erste Zug setzt eine Seite aus), ist er gedacht: Der nächste Satz beginnt wieder in der Stellung
+davor. „Gegen ...c5 und ...Db6: der Angriff auf b2. In anderen Lektionen ist hier c4 oder Nf3 das Ziel.“ zeigt c4 und Nf3 in
+der Stellung der Karte, nicht nach ...c5 und ...Db6; ebenso „Er droht ...Dxf2+. Wie wehrst du mit Tempo ab?“. Der Plan einer
+Seite nach einem echten Zug („Danach folgen Sf3 und Lc4. Der Läufer c4 greift f7 an.“) läuft dagegen weiter.
+
+**Verworfener Zug.** „Sg5 war nicht gut.“ (auch „war schlecht“, „war ein Fehler“, „war falsch“) und „Statt Lc5 …“ mit dem Zug
+direkt nach „Statt“ sind Varianten: Der Zug gilt nur im Satz. So steht die Frage der Fehlerkarte („Aus deiner Partie: Sg5 war
+nicht gut. Was greift der Springer f6 an?“) in der Stellung vor dem Fehler und bleibt bei ausstehendem Zug sichtbar, statt mit
+dem verdeckten Zug zu verschwinden. „Statt zu nehmen, …“ und „Statt nach e2 springt er …“ beschreiben den echten Zug und bleiben,
+wie sie sind.
 
 **Bestimmte Figur ohne Feld** („Der Turm.“, „Sein König“, „Greif den Springer an.“, Tipp mit gesuchtem Zug): siehe
 „Kein Text ohne Brett (ZG.10)“ unten.
@@ -209,6 +219,17 @@ Das gilt auch für den Aufgabenkasten (die Frage einer Lektion steht dort): Er f
 wenn beim Start ein Zug aussteht und reine Marken bleiben; ohne ausstehenden Zug bleibt er still (sonst liefe die Vorführung in
 eine Zeitmessung oder zeigte eine Lösung, bevor das Brett sie verdecken kann). Ein Satz ohne gespielten Zug zeigt die echte
 Stellung; das Kennzeichen „Variante“ steht dann nur im Text, nicht am Brett.
+
+Geprüft (29.12., über alle 1957 Zugkarten im Kofferpacken, `Ln.zielText` bei ausstehendem Zug): Kein Zieltext spielt einen
+eigenen Zug aus der Stellung der Karte vor, und Felder der Lösung werden nur markiert, wo der Text sie selbst nennt
+(„Schottisch nach 4...Sxd4: deine Dame steht zentral“). Gefunden und behoben wurde dabei, dass ein Satz nach einer Drohung des
+Gegners in der gedachten Stellung weiterlief, und dass bei der Fehlerkarte der verdeckte schlechte Zug die Frage mitnahm (siehe
+„Drohung und Plan des Gegners“ und „Verworfener Zug“ oben). Vergleich alte gegen neue Marken über alle `texte()` und Zieltexte:
+52 von 15 646 Texten ändern sich, keine Marke fällt weg, die Sätze stehen danach in der echten Stellung. Offen bleibt: Ein Titel,
+der den Zug selbst nennt („Ziel: Zweispringer mit 4.d3: …“), wird verdeckt und nimmt den folgenden Satz „In anderen Lektionen
+ist hier …“ mit (23 Zieltexte). In 8 Fragen der Lektionen nimmt ein verdeckter eigener Zug den nächsten Satz mit; meist zu Recht
+(„Du möchtest Lh6 spielen. Was kann der Turm c4 dann auf c3 anrichten?“), bei „Noch eine Falle: Rochierst du jetzt, …“ und
+„...d5 geht vorerst nicht.“ nicht – das braucht eine Regel für Konditional und Verneinung, nicht eine Textänderung.
 
 Als genannt zählen:
 
@@ -352,18 +373,18 @@ die Messung nimmt die Stellung vor dem Zug, nach dem die Frage fragt („Du spie
 ganzen Linie („Nach 5.0-0 Lc5 6.e5 …“), die in der Stellung des Schlusses oder der Grundstellung nicht spielbar sind.
 
 <!-- abdeckung:anfang -->
-Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs`: 13961 Texte, 22798 Sätze.
+Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs`: 13689 Texte, 22403 Sätze.
 
-- **Sätze mit Feld oder Zug, die etwas zeigen: 100,0 %** (9792 von 9793; Ziel ≥ 90 %).
-- Vollständig gezeigt (jeder genannte Zug gespielt oder als „steht schon“ markiert, jede Beziehung als Pfeil, jede Umschreibung als Zug): 68,9 % (6750 von 9793).
+- **Sätze mit Feld oder Zug, die etwas zeigen: 100,0 %** (9537 von 9538; Ziel ≥ 90 %).
+- Vollständig gezeigt (jeder genannte Zug gespielt oder als „steht schon“ markiert, jede Beziehung als Pfeil, jede Umschreibung als Zug): 69,3 % (6611 von 9538).
 - Verstöße (Zug nicht regelgerecht, Pfeil stimmt nicht am Brett): 0.
 
 | Übungsform | Sätze | mit Feld/Zug | zeigen etwas | vollständig |
 |---|--:|--:|--:|--:|
-| Lektion | 15930 | 6275 | 100,0 % | 75,9 % |
+| Lektion | 15930 | 6275 | 100,0 % | 75,8 % |
 | Warum | 441 | 294 | 100,0 % | 54,8 % |
-| Kofferpacken | 2972 | 2020 | 100,0 % | 50,1 % |
-| Repertoire | 698 | 325 | 100,0 % | 64,6 % |
+| Kofferpacken | 2579 | 1765 | 100,0 % | 49,5 % |
+| Repertoire | 696 | 325 | 100,0 % | 64,6 % |
 | Musterkarten | 43 | 31 | 100,0 % | 64,5 % |
 | Begleiter | 525 | 407 | 100,0 % | 73,5 % |
 | Blickschule | 1780 | 267 | 100,0 % | 80,1 % |
@@ -373,29 +394,29 @@ Häufigste nicht aufgelöste Wendungen (□ = Feld, ZUG = Zug, N = Zahl; Teilsat
 
 | n | Wendung | Beispiel |
 |--:|---|---|
-| 167 | Zug: ZUG | Merke dir den Plan, nicht nur die Züge: Sbd2, Sf1, Sg3, dann d4 im richtigen Moment. |
+| 166 | Zug: ZUG | Merke dir den Plan, nicht nur die Züge: Sbd2, Sf1, Sg3, dann d4 im richtigen Moment. |
 | 26 | Zug: ...□ | Der Läufer g5 gegen ...h6, ...g5, ...h5 gehört nur ins Repertoire, wenn du dein Spiel auf den Königsflügel gründen willst. |
 | 19 | Zug: ZUG und ZUG | Läufer f4 vor die Bauernkette, dann e3, c3, Sbd2 und Ld3. |
-| 16 | Beziehung: Er greift den Bauern □ an | Er greift den Bauern b6 an. |
 | 15 | Umschreibung: Er schlägt deinen Bauern auf □ | Er schlägt deinen Bauern auf e4. |
 | 15 | Zug: ZUG oder ZUG | Dein Plan: Tc1, Lb5 oder Ld3, Rochade, dann den Keil mit b5 weiterschieben. |
-| 14 | Beziehung: Er greift den Läufer □ an | Er greift den Läufer f4 an. |
+| 14 | Beziehung: Er greift den Bauern □ an | Er greift den Bauern d4 an, der den Bauern e5 stützt. |
 | 14 | Beziehung: Mit □ greifst du □ an | Mit b3 greifst du c4 an. |
-| 13 | Beziehung: Er deckt den Bauern □ | Er deckt den Bauern d5. |
+| 14 | Zug: ZUG ZUG N | Nach 5.0-0 Lc5 6.e5 entsteht der Max-Lange-Angriff. |
 | 13 | Umschreibung: Schwarz tauscht auf □ und öffnet sich die c-Linie | Schwarz tauscht auf d4 und öffnet sich die c-Linie. |
-| 13 | Zug: □ und ZUG | Gegen 1...Sf6 2...c5 und ...Db6: der Springer nach b5. |
-| 13 | Zug: ZUG ZUG N | Nach 5.0-0 Lc5 6.e5 entsteht der Max-Lange-Angriff. |
+| 12 | Beziehung: Er greift den Läufer □ an | Er greift den Läufer f4 an. |
 | 12 | Umschreibung: ZUG schlägt den Bauern auf □ | cxd4 schlägt den Bauern auf d4, besetzt das Zentrum und greift den Läufer auf c5 an. |
 | 12 | Zug: □ □ N | Sie entsteht auch nach 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.c4. |
+| 12 | Zug: □ und ZUG | Gegen 1...Sf6 2...c5 und ...Db6: der Springer nach b5. |
 | 12 | Zug: ZUG und ...□ | Englund-Gambit: gegen ...d6, ...Lc5 und ...f6. |
-| 11 | Beziehung: Er greift den Springer □ an | Er greift den Springer e5 an. |
 | 11 | Umschreibung: Er schlägt deine Dame auf □ | Er schlägt deine Dame auf d7. |
-| 11 | Zug: □ und ...□ | Fesselst du den Springer f6, spielt Schwarz oft ...h6 und ...g5. |
+| 10 | Beziehung: Er deckt den Bauern □ | Er deckt den Bauern d5. |
+| 10 | Beziehung: Er greift den Springer □ an | Er greift den Springer e5 an. |
+| 10 | Zug: □ und ...□ | Fesselst du den Springer f6, spielt Schwarz oft ...h6 und ...g5. |
 | 10 | Zug: ZUG und | Der Überfall auf c2: ...Lf5 und ...Sb4. |
 | 9 | Beziehung: der □ deckt | Du drückst auf den Springer, der e5 deckt, sicherst deinen Läufer und baust mit c3 und d4 ein starkes Zentrum. |
-| 9 | Beziehung: Der Bauer □ greift □ an | Der Bauer e5 greift f6 an, …Sf6 verliert also eine Figur. |
 | 9 | Zug: ...□ und | Spielt er gegen dein London ...Sf6, ...c5 und ...Db6, deckst du b2 nicht. |
 | 9 | Zug: dann ...□ | Gegen Italienisch: ruhig stehen, dann ...d5. |
 | 9 | Zug: den dein Läufer seit ZUG nicht mehr deckt | Die Dame b6 greift den Bauern b2 an, den dein Läufer seit Lf4 nicht mehr deckt. |
 | 9 | Zug: ZUG □ N | Nach 3.Sd2 Sf6 4.e5 Sfd7 5.Ld3 c5 6.c3 Sc6 7.Sgf3 gilt: Schwarz hat f6 als Hebel, du hast d4 zu halten. |
+| 8 | Beziehung: Du greifst □ an | Du greifst d5 an. |
 <!-- abdeckung:ende -->
