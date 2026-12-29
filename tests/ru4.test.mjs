@@ -95,7 +95,7 @@ test('Kofferpacken ohne unterschied.json: wie bisher (fehlerRunde-Attrappe aus k
 test('Zugkarten (app.js): Repertoire-Stellung über ruKarte, Tipp über ruHilfe, Verwechslung vor der Engine, kurzer Unterschied nach dem richtigen Zug',()=>{const a=datei('app.js');
  assert.ok(!/import \* as Ur from/.test(a),'unterschied.js erst bei Bedarf');assert.match(a,/Ur\?\?=await import\('\.\/unterschied\.js'\)/);
  const sw=datei('sw.js');for(const f of ['unterschied.js','unterschied.json','widerlegung.js','begleiter.js'])assert.ok(sw.includes(`'${f}'`),'offline: '+f);
- assert.match(a,/ruHol=async\(\)=>\{Ur\?\?=await import\('\.\/unterschied\.js'\);const U=await need\('unterschied','unterschied\.json',null\)/);
+ assert.match(a,/ruHol=async\(\)=>\{try\{Ur\?\?=await import\('\.\/unterschied\.js'\)\}catch\{return null\}const U=await need\('unterschied','unterschied\.json',null\)/);
  assert.match(a,/const R=typeof ruKarte=='function'\?await ruKarte\(k\):null/);assert.match(a,/\['Tipp',\(\)=>\{tipp=true;if\(R\)R\.tipp\(\);else B\.hint/);
  assert.match(a,/const ruKarte=async k=>\{[^\n]*Ur\.hilfe\(U,T,k\.fen,k\.soll\)/);assert.match(a,/falsch:m=>hf\.falsch\(m,\{spielen:false\}\),richtig:\(\)=>hf\.richtig\(LZ,f\+' '\+Ur\.epd\(k\.fen\)\)/);
  assert.match(a,/const V=R&&!r\.text\?await R\.falsch\(m\):null/);assert.match(a,/const nw=!r\.text&&!V&&/,'Verwechslung vor warum.json und Engine');
@@ -103,6 +103,8 @@ test('Zugkarten (app.js): Repertoire-Stellung über ruKarte, Tipp über ruHilfe,
  assert.match(a,/ru:D\.unterschied\|\|null,rb:D\.unterschied\?\{w:BM\.weiss\|\|RUB\.weiss,b:BM\.schwarz\|\|RUB\.schwarz\}:null/,'ctxK: Kofferpacken');
  assert.match(a,/function koffer\(g\)\{start\('Kofferpacken',async\(\)=>\{await lernen\(\);await lwert\(\);await ruHol\(\)/);
  assert.match(a,/else if\(w\.modus=='sparring'\)\{await ruHol\(\);alive\(\);await Bm\.baumSparring/);
+ // offline ohne warum.js (nicht in sw.js, TE.10) scheitert der Import: dann wie bisher, die Übung läuft weiter
+ assert.match(datei('kette.js'),/import\('\.\/baum\.js'\)\]\)\.catch\(\(\)=>\[null,null\]\)/);assert.match(datei('baum.js'),/Ur=D\?await import\('\.\/unterschied\.js'\)\.catch\(\(\)=>null\):null/);
  for(const n of new Set([...a.matchAll(/\bUr\.(\w+)/g)].map(m=>m[1])))assert.ok(n in Ur,'Ur.'+n)});
 
 test('ruHilfe ohne DOM: Zugkarte mit Verwechslung spricht die Sätze, spielt die Folge nur auf Wunsch',async()=>{const x=verwechselbar(BW,{folge:true});assert.ok(x);

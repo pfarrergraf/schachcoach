@@ -282,7 +282,7 @@ export function ruHilfe(ctx,Ur,H,{side,fen,von=null}){const {B:Br,say,pause,aliv
    await sp(V.saetze[0],V.art=='auch'?'':'trap');if(V.felder.length)Br.hint?.(V.felder);for(const t of V.saetze.slice(1))await sp(t);
    if(spielen&&V.folge?.length&&m.after){await spiele(Ur.schritteVon(m.after,V.folge));await sp(V.ergebnis)}return V},
   async richtig(stand,schluessel){const K=Ur&&H&&Ur.kurzUnterschied(H);if(!K||!Ur.kurzFaellig(stand,schluessel,Ln.tag()))return false;for(const t of K)await sp(t);return true}}}
-export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts,input,choose,pause,alive,bar,de,talk,stand,kat,save}=ctx,side=B.seite,s=sparring(B,opt),t0=Date.now(),D=ctx.ru||null,Ur=D?await import('./unterschied.js'):null;
+export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts,input,choose,pause,alive,bar,de,talk,stand,kat,save}=ctx,side=B.seite,s=sparring(B,opt),t0=Date.now(),D=ctx.ru||null,Ur=D?await import('./unterschied.js').catch(()=>null):null;
  const kopf=txt=>{talk.innerHTML=`<div class="bm"><h3>Sparring: ${esc(B.name)}</h3><div class="sub">${txt||''}</div></div>`};
  kopf(`${B.name==='Weiß'?'Du eröffnest.':'Der Coach eröffnet.'} Antworte mit deinem Repertoire-Zug.${opt.mehr?' Mehr Abweichungen sind aktiv.':''}`);
  Br.set(s.fen,{side});acts([]);let letzte=null,buchGesagt=false;

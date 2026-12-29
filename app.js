@@ -944,9 +944,9 @@ const BM={},FB={w:'weiss',b:'schwarz'},repDaten=()=>need('repertoire','repertoir
 // Lücken (London gegen frühes …Db6) sind standardmäßig im Sparring: genau diese Linien will Benjamin lernen; der Schalter bleibt
 const bOpt=()=>({mehr:false,zweig:'haupt',luecken:true,...(S.baum||{})});
 async function baumHol(farbe){await lernen();const d=await repDaten();await lwert();if(!d)return null;if(!BM[farbe]){BM[farbe]=Bm.baum(d,farbe);Bm.registriere(K,BM[farbe])}if(farbe=='weiss')await begl();return BM[farbe]}
-// RU.4: unterschied.js (erst bei Bedarf), unterschied.json und die Bäume beider Farben für Tipp in Stufen, Verwechslung und kurzen Unterschied (Sparring, Kofferpacken,
+// RU.4: unterschied.js (erst bei Bedarf; lädt es nicht, etwa offline ohne warum.js, bleibt alles wie bisher), unterschied.json und die Bäume beider Farben für Tipp in Stufen, Verwechslung und kurzen Unterschied (Sparring, Kofferpacken,
 // Zugkarten). Ohne Daten bleibt alles wie bisher.
-let Ur=null;const RUB={},ruHol=async()=>{Ur??=await import('./unterschied.js');const U=await need('unterschied','unterschied.json',null),d=await repDaten();if(U&&d)for(const f of['weiss','schwarz'])RUB[f]??=BM[f]||Bm.baum(d,f);return U};
+let Ur=null;const RUB={},ruHol=async()=>{try{Ur??=await import('./unterschied.js')}catch{return null}const U=await need('unterschied','unterschied.json',null),d=await repDaten();if(U&&d)for(const f of['weiss','schwarz'])RUB[f]??=BM[f]||Bm.baum(d,f);return U};
 const ruKarte=async k=>{const side=k.seite,f=FB[side];let H=null;try{const U=await ruHol(),T=BM[f]||RUB[f];H=U&&T?Ur.hilfe(U,T,k.fen,k.soll):null}catch{}if(!H)return null;
  const hf=Bm.ruHilfe({B,say,pause,alive,de,talk:$('#talk'),hint:sq=>B.hint(sq)},Ur,H,{side,fen:k.fen});return{tipp:hf.tipp,falsch:m=>hf.falsch(m,{spielen:false}),richtig:()=>hf.richtig(LZ,f+' '+Ur.epd(k.fen))}};
 // Begleiter (BE.3, begleiter.js): nur Weiß (Aufbau london-c5), nur gegen den Coach (Bg.darf). Ohne Daten oder ohne Eintrag schweigt er.

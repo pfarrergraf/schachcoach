@@ -250,7 +250,7 @@ export async function kettenLauf(ctx,id,{block=BLOCK.std,direktPruefung=false}={
 // RU.4: ctx.ru = unterschied.json, ctx.rb = {w, b} Bäume aus baum.js (ohne beides wie bisher). Tipp in Stufen, Verwechslung nach falschem
 // Zug, kurzer Unterschied nach dem richtigen (einmal je Stellung und Tag, ohne Bestätigung). Erst hier geladen: unterschied.js und
 // baum.js importieren kette.js.
-const ruLaden=ctx=>ctx.ru&&ctx.rb?Promise.all([import('./unterschied.js'),import('./baum.js')]):Promise.resolve([null,null]);
+const ruLaden=ctx=>ctx.ru&&ctx.rb?Promise.all([import('./unterschied.js'),import('./baum.js')]).catch(()=>[null,null]):Promise.resolve([null,null]);
 async function zugSpielen(ctx,s,x,block=false){const {B,say,ask,acts,input,choose,pause,alive,bar,de}=ctx,a=s.a,side=a.seite;
  if(x.art=='coach'){await pause(450);alive();const c=new Chess(x.fen),m=c.move(x.san);B.set(c.fen(),{side,last:m});return}
  const [Ur,Bm]=await ruLaden(ctx);alive();const H=Ur?.hilfe(ctx.ru,ctx.rb[side],x.fen,x.soll)||null,hf=Bm?.ruHilfe(ctx,Ur,H,{side,fen:x.fen,von:x.lan.slice(0,2)});
