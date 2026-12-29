@@ -2,7 +2,7 @@
  "v": 1,
  "id": "caro",
  "gruppe": "Caro-Kann (Schwarz)",
- "paket": "9d1a1d32f1e38439",
+ "paket": "bcca549bf13accf2",
  "folgen": [
   {
    "id": "vr-caro-1",
@@ -83,8 +83,8 @@
     "z": [
      {
       "m": "g4",
-      "d": 596,
-      "t": 20,
+      "d": 597,
+      "t": 24,
       "a": 0.1641,
       "n": 21
      }
@@ -200,15 +200,15 @@
     "z": [
      {
       "m": "Qf3",
-      "d": 715,
-      "t": 20,
+      "d": 709,
+      "t": 24,
       "a": 0.1933,
       "n": 23
      },
      {
       "m": "O-O",
-      "d": 693,
-      "t": 20,
+      "d": 695,
+      "t": 24,
       "a": 0.0252,
       "n": 3
      }
@@ -220,8 +220,8 @@
    "gruppe": "Caro-Kann (Schwarz)",
    "side": "b",
    "art": "verwerten",
-   "titel": "Caro-Kann: Mit Schach auf a5 einen Läufer gewinnen",
-   "kurz": "Du gewinnst einen Läufer",
+   "titel": "Caro-Kann: Mit Schach auf a5 einen Springer gewinnen",
+   "kurz": "Du gewinnst einen Springer für einen Bauern",
    "teile": [
     {
      "k": "Die Lage",
@@ -267,20 +267,20 @@
        "Dein Zug: d4 greift den Springer auf c3 an."
       ],
       [
-       "Bxc6+",
-       "Dein Gegner: Lxc6+ gibt Schach und schlägt den Springer auf c6."
-      ],
-      [
-       "bxc6",
-       "Dein Zug: bxc6 schlägt den Läufer auf c6."
-      ],
-      [
        "Ne2",
        "Dein Gegner: Se2 greift den Bauern auf d4 an."
       ],
       [
        "dxc3",
-       "Dein Zug: dxc3 schlägt den Springer auf c3. Du gewinnst einen Läufer. Danach stehst du deutlich besser."
+       "Dein Zug: dxc3 schlägt den Springer auf c3."
+      ],
+      [
+       "Nxc3",
+       "Dein Gegner: Sxc3 schlägt den Bauern auf c3."
+      ],
+      [
+       "e6",
+       "Du gewinnst einen Springer für einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -307,8 +307,8 @@
     "z": [
      {
       "m": "d3",
-      "d": 530,
-      "t": 20,
+      "d": 505,
+      "t": 24,
       "a": 0.0309,
       "n": 49
      }
@@ -394,8 +394,8 @@
     "z": [
      {
       "m": "g4",
-      "d": 720,
-      "t": 20,
+      "d": 703,
+      "t": 24,
       "a": 0.0448,
       "n": 40
      }
@@ -898,8 +898,8 @@
        "Dein Gegner: Se5+ gibt Schach und greift den Läufer auf g4 an."
       ],
       [
-       "Ke8 Qxg4",
-       "Dein Gegner: Dxg4 schlägt den Läufer auf g4. Dein Gegner gewinnt einen Läufer und einen Bauern für einen Springer. Danach stehst du deutlich schlechter."
+       "Ke7 Nxg4",
+       "Dein Gegner: Sxg4 schlägt den Läufer auf g4. Dein Gegner gewinnt einen Läufer und einen Bauern für einen Springer. Danach stehst du deutlich schlechter."
       ]
      ]
     },
@@ -970,28 +970,28 @@
    "q": {
     "e": "rn1qkbnr/pp3ppp/2p1p3/5bN1/3P4/5N2/PPP2PPP/R1BQKB1R b KQkq -",
     "w": [
-     45,
-     20
+     39,
+     24
     ],
     "z": [
      {
       "m": "Nf6",
-      "d": 248,
-      "t": 19,
+      "d": 257,
+      "t": 23,
       "a": 0.1892,
       "n": 21
      },
      {
       "m": "Bg4",
-      "d": 641,
-      "t": 19,
+      "d": 636,
+      "t": 23,
       "a": 0.045,
       "n": 5
      },
      {
       "m": "c5",
-      "d": 291,
-      "t": 19,
+      "d": 314,
+      "t": 23,
       "a": 0.036,
       "n": 4
      }
