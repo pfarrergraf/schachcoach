@@ -169,7 +169,7 @@
   1052 Tests). Nicht verdrahtet: `say(x.h)` nach falschem Zug (`userMove`) – dort steht das Brett schon anders; mit `{fen}` würde
   die Vorführung ohne `eingabe` den Lösungszug zeigen, deshalb bewusst ohne `ziel`.
 
-- **ZG.10 vierter Teil** (Commit b782c3a, Gate grün auf Merge d997772, 1067 Tests): `bestimmt()` in `zeigen.js` klärt eine Figur
+- **ZG.10 vierter Teil** (Commit b782c3a, Gate grün auf Merge 429d9d7, 1075 Tests): `bestimmt()` in `zeigen.js` klärt eine Figur
   ohne Farbe über die Beziehung im Satz. Nominativ: „ist angegriffen/bedroht/hängt“ → von der anderen Farbe angegriffen, „gibt
   Schach“ → greift den König an. Sonst das letzte Verb vor der Figur im Teilsatz, wenn der Lernende handelt (Befehl ohne -t, du-Form
   auf -st, „Welcher Zug …“), nur Füllwörter dazwischen (`WIRKT`, `handelt`, `LUECKE`): bring/zieh/stell/entwickle … eigen, greif/jag/
