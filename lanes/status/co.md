@@ -398,12 +398,22 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   2 Verteidiger), nur „greift an“. Gegenproben (Weg-Zug fehlt, Feld fehlt) schlagen fehl. Zweiter Durchgang: Zeitform beim Läufer
   f4 („ist schon draußen, bevor e3 ihn einsperren würde“), „deckt das Feld e4“.
 - **Abdeckung nach Scheibe 3:** 40/390, gewichtet **44,2 %** (Absicht 26, Baum 4, Begleiter 10); Slawisch 6/60.
+- **Scheibe 4a: Italienisch 12 von 23** (Gegner ist Schwarz, Züge mit „...“), die 12 wahrscheinlichsten der Ziel-Liste. `vorrat/ital.json`
+  beginnt erst nach 1.e4 e5 2.Sf3 Sc6 und kennt dort nur eigene Züge; die Anteile stammen darum aus `human.json` (nach 1.e4 e5 2.Sf3:
+  Sc6 64 %; nach 1.e4 c5 2.c3: Sc6 42, d6 15, e6 15 %; nach 4.d3 im Zweispringerspiel: Lc5 46, d5 14 %; nach 4.c3 im Giuoco Piano: Sf6 52,
+  d6 29 %; im Pianissimo nach 5.c3: O-O 34, d6 27 %) – darum „meist“, „am häufigsten“, „seltener“ nur dort. Nicht verraten: kein f3 nach
+  1...e5, kein c4 nach 2...Sc6, kein c3 nach 1...c5, 3...Lc5 und 4...Lc5, kein d4 nach 1...e6, 1...c6, 2...d6, 3...h6, kein d5 nach 1...d5
+  (darum nur „greift e4 an“), kein d3 und kein Wort zum Angriff auf e4 im Zweispringerspiel, nichts zur gefährdeten Dame nach 2...Dxd5.
+  Lc5 im Giuoco Piano nur „blickt auf f2“ (1 Angreifer, 1 Verteidiger, nicht schwach). Gegenproben (Weg-Zug fehlt, Feld fehlt, falsche
+  Zugliste des Läufers) schlagen fehl. Zweiter Durchgang: „mit ...O-O rochieren“ doppelt, „ohne Schwächen“ unbelegt, ...d5 im
+  Zweispringerspiel als „seltener“.
+- **Abdeckung nach Scheibe 4a:** 52/390, gewichtet **65,7 %** (Absicht 38, Baum 4, Begleiter 10); Italienisch 12/141.
 - **Offen:** Sparring (`baum.js`) ruft `gegnerAufbau` bisher nicht auf, eine „Namenskarte“ gibt es im Code nicht (gemeint ist
   vermutlich die Ansage des Namens in Sparring oder Musterkarte); der Zugriff dort kommt in einer späteren Scheibe. CO.12 bleibt
   offen, bis alle 60 Sätze stehen und der Zugriff überall läuft.
 
 ## Nächster Schritt
 
-CO.12 Scheibe 4: Italienisch, 23 Sätze für `ZIEL.ital` in `tests/coachpartie-absicht12.test.mjs` (Gegner ist Schwarz, Züge mit
-„...“), je mit Prüfeintrag in `PRUEF`, dann `FERTIG` um 'ital' ergänzen; danach Sizilianisch (11); zuletzt Sparring und
-Namensansage an `gegnerAufbau` anschließen. Genaueres im Beiblatt unter `next`.
+CO.12 Scheibe 4b: die übrigen 11 Sätze Italienisch (`ZIEL.ital` ab 'e4 e5 Nf3 Nf6' in `tests/coachpartie-absicht12.test.mjs`), je mit
+Prüfeintrag in `PRUEF`, dann `FERTIG` um 'ital' ergänzen; danach Sizilianisch (11); zuletzt Sparring und Namensansage an
+`gegnerAufbau` anschließen. Genaueres im Beiblatt unter `next`.

@@ -84,7 +84,35 @@ const PRUEF={
   assert.ok(tausch(st(['e3','Nf3'])).moves({square:'f4'}).length>3)}},
  'd4 d5 Nf3':{wege:[['e3'],['Bf4'],['c4']],felder:['f3','d4','e5'],pruef:st=>{const c=st([]);for(const f of ['d4','e5'])assert.ok(deck(c,f,'w').includes('f3'),f)}},
  'd4 d5 c4 c6 Nc3':{wege:[['Nf3']],felder:['c3','c4','d5','e4'],pruef:st=>{const c=st([]);assert.deepEqual(deck(c,'d5','w').sort(),['c3','c4']);
-  assert.ok(deck(c,'e4','w').includes('c3'))}}};
+  assert.ok(deck(c,'e4','w').includes('c3'))}},
+ // Italienisch: Gegner ist Schwarz, Züge mit „...“
+ 'e4 e5':{wege:[['Nc6','Bc5'],['Nc6','Nf6']],felder:['e5','f8'],pruef:st=>{const c=st([]);assert.deepEqual(c.get('e5'),{type:'p',color:'b'});
+  const t=tausch(c);assert.ok(t.moves({square:'d8'}).includes('Qh4'),'Dame frei');assert.ok(t.moves({square:'f8'}).includes('Bc5'),'Läufer frei')}},
+ 'e4 e5 Nf3 Nc6':{wege:[['Nf6','Bc5','O-O']],felder:['c6','e5','f3'],pruef:st=>{const c=st([]);assert.ok(deck(c,'e5','w').includes('f3'));
+  assert.ok(deck(c,'e5','b').includes('c6'));assert.equal(st(['Nf6','Bc5','O-O']).get('g8')?.type,'k')}},
+ 'e4 c5':{wege:[['Nc6'],['d6'],['e6']],felder:[],pruef:st=>{const c=st([]);// Flügelbauer c5 gegen Mittelbauer e4
+  assert.deepEqual(c.get('c5'),{type:'p',color:'b'});assert.deepEqual(c.get('e4'),{type:'p',color:'w'});assert.deepEqual(c.get('e7'),{type:'p',color:'b'})}},
+ 'e4 e5 Nf3 Nc6 Bc4 Nf6':{wege:[['Bc5','O-O'],['d5']],felder:[],pruef:st=>{const c=st([]);for(const f of ['b8','g8'])assert.equal(c.get(f),undefined,f);
+  assert.equal(st(['Bc5','O-O']).get('g8')?.type,'k');assert.ok(deck(st(['d5']),'e4','b').includes('d5'),'...d5 greift die Mitte an')}},
+ 'e4 d5':{wege:[],felder:['e4','c8','h3'],pruef:st=>{const c=st([]);assert.ok(deck(c,'e4','b').includes('d5'));
+  assert.ok(tausch(c).moves({square:'c8'}).includes('Bh3'),'Diagonale c8–h3 frei')}},
+ 'e4 e5 Nf3 Nc6 Bc4 Bc5':{wege:[['Nf6','O-O'],['d6']],felder:['c5','f2'],pruef:st=>{const c=st([]);assert.ok(deck(c,'f2','b').includes('c5'));
+  assert.deepEqual([c.get('c4'),c.get('c5')],[{type:'b',color:'w'},{type:'b',color:'b'}],'spiegelbildlich')}},
+ 'e4 e6':{wege:[['d5']],felder:['e4','c8','e6','d7'],pruef:st=>{const d=st(['d5']);assert.ok(deck(d,'e4','b').includes('d5'));
+  assert.deepEqual(tausch(d).moves({square:'c8'}),['Bd7'])}},
+ 'e4 c6':{wege:[['d5']],felder:['c6','c8','f5','g4'],pruef:st=>{const d=st(['d5']);assert.ok(deck(d,'d5','b').includes('c6'));
+  for(const m of ['Bf5','Bg4'])assert.ok(tausch(d).moves({square:'c8'}).includes(m),m)}},
+ 'e4 d5 exd5 Qxd5':{wege:[['Nf6','Bf5','c6','e6']],felder:['d5'],pruef:st=>{assert.deepEqual(st([]).get('d5'),{type:'q',color:'b'});
+  // fest: der Läufer steht vor der Kette c6–e6, nicht hinter ihr eingesperrt
+  const d=st(['Nf6','Bf5','c6','e6']);assert.equal(d.get('f5')?.type,'b');assert.ok(deck(d,'d5','b').includes('c6')&&deck(d,'d5','b').includes('e6'))}},
+ 'e4 e5 Nf3 d6':{wege:[['Bg4']],felder:['d6','e5','f8','e7','f3'],pruef:st=>{const c=st([]);assert.ok(deck(c,'e5','b').includes('d6'));
+  assert.deepEqual(tausch(c).moves({square:'f8'}),['Be7']);const d=st(['Bg4']);assert.ok(deck(d,'f3','b').includes('g4'));
+  assert.equal(d.get('e2'),undefined);assert.deepEqual(d.get('d1'),{type:'q',color:'w'},'Fesselung an die Dame')}},
+ 'e4 e5 Nf3 Nc6 Bc4 h6':{wege:[['Nf6'],['Bc5']],felder:['h6','f3','c1','g5'],pruef:st=>{const c=st([]);assert.ok(deck(c,'g5','b').includes('h6'));
+  assert.ok(c.moves({square:'f3'}).includes('Ng5'),'g5 im Weg des Springers');assert.deepEqual(c.get('c1'),{type:'b',color:'w'})}},
+ 'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5':{wege:[['O-O','d6','a6']],felder:['c5','f6','a7'],pruef:st=>{const c=st([]);
+  for(const [a,b] of [['c4','c5'],['f3','f6']])assert.equal(c.get(a)?.type,c.get(b)?.type,a+'/'+b);
+  assert.ok(tausch(st(['O-O','d6','a6'])).moves({square:'c5'}).includes('Ba7'),'Rückzug a7')}}};
 
 const ENG={S:'N',L:'B',T:'R',D:'Q',K:'K'},engl=z=>ENG[z[0]]?ENG[z[0]]+z.slice(1):z;
 // Züge im Satz: Schwarz als Gegner mit „...X“; Weiß als Gegner ohne Punkte (wie die Notizen des Baums: „mit e3 und Lxc4“) – Figurenzüge,
