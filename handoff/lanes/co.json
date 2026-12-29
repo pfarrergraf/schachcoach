@@ -1,18 +1,19 @@
 {
   "lane": "co",
-  "ready": "1bb33c6f",
-  "ready_base": "1475fbc3",
+  "ready": "412f8a1a",
+  "ready_base": "31031476",
   "done": false,
   "waits_on": [],
   "wiring": [
     "tools/stimme.mjs: feste Sätze der Coach-Partie aufnehmen, 2 Zeilen: im Import-Block `import {FEST as CO} from '../coachpartie.js';`, hinter den Faustregel-Zeilen `for(const t of Object.values(CO))if(!t.includes('{'))neu('co',t);` (28 Sätze ohne Platzhalter, davon 27 neu; 'Das ist der beste Zug.' gibt es schon in warum.js)",
-    "optional – tests/te.test.mjs TE.10 (Spur te) und sw.js: coachpartie.js lädt warum.js jetzt erst bei Bedarf (import() nur mit quellen.warum), TE.10 bleibt grün; offline fehlen nach einem Fassungswechsel nur die Gründe aus warum.js. Wer das will: TE.10 lockern und 'warum.js' in die sw.js-Liste F (1 Zeile Test, 1 Eintrag)."
+    "optional – tests/te.test.mjs TE.10 (Spur te) und sw.js: coachpartie.js lädt warum.js jetzt erst bei Bedarf (import() nur mit quellen.warum), TE.10 bleibt grün; offline fehlen nach einem Fassungswechsel nur die Gründe aus warum.js. Wer das will: TE.10 lockern und 'warum.js' in die sw.js-Liste F (1 Zeile Test, 1 Eintrag).",
+    "sw.js/app.js: CO.4 ändert app.js, coachpartie.js, coachpartie-lauf.js (alle schon in der sw.js-Liste); Fassung (C in sw.js, FASSUNG in app.js, jetzt sc-53) beim Merge hochziehen, wenn der Integrator das je Merge so hält – die Spur ändert C nicht (Grenze: sw.js nur Dateiliste)."
   ],
   "questions": [],
-  "next": "CO.4 Einstiege. Stand: CO.3 fertig (411e42d fallenLauf in coachpartie-lauf.js, 28bc429 app.js: fallen(f) nach zeigMir, 'Selbst üben' bei v=='k' -> Co.falleAusFolge(F,{weiss,schwarz}) sonst koffer; Lektionsende on('[data-l]') Knopf 'Selbst üben' nur bei Co.istFallenLektion(L) -> fallen(Co.falleAusLektion(L)); Quellen dort: baum, mensch human(), buch book(), warum D.warum, rechne (x,o={})=>rechner(URTEIL_BIS,c)(x,o), spiele x=>gegner(new Chess(x),H,S.lvl)). CO.4: in 'Mein Repertoire' (app.js bmKnopf / Baum-Menü um Zeile ~905, Bm.baumWahl o.ä.) 'Mit dem Coach spielen' als ersten Weg je System: coachLauf(ctxB(),{system:id},dieselben Quellen wie fallen(), {titel}); Kofferpacken als 'Linien festigen' darunter; 'Selbst üben' am Ende aller Lektionen (bisher nur Fallen-Lektionen; für andere: coachLauf ab {farbe, pfad: Linie der Lektion}); Baustein Coach-Partie in 'Heute' über die vorhandene Bausteine-Schnittstelle (plan.js nicht ändern, nötiges unter wiring). Quellen-Aufbau aus fallen() in eine kleine Funktion coQuellen() ziehen, wenn ein zweiter Aufrufer kommt. app.js-Budget: 7 von 40 Zeilen verbraucht. Merken für CO.6: abschluss.karten wird noch nicht verbucht (wie baumSparring: k=Bm.karte(ctx.kat,B,{id,fen,san,nr}); Ln.antwort(ctx.stand,k,{ok:false}); ctx.save()). Vorrat (Spur vr) als Quelle wert, sobald auf main; Zugriff nur in gegnerKandidaten/zeilen. Vor ready main hereinholen (app.js/sw.js Fassung: C und FASSUNG gleich).",
+  "next": "CO.9 Fallen-Runde vertiefen (TASKS.md CO.9 a–f; vom Integrator 'vor CO.4' gewünscht, kam aber erst nach CO.4 auf main): (a) Grund zu jedem richtigen eigenen Zug (Lektion q/Erklärung, Folge, Warum D.warum, Begleiter), bei Wiederholung kurz; (b) nach jedem Gegnerzug ein Satz zur Drohung/Absicht ohne den eigenen Zug zu verraten (z. B. Wl.bausteine/greift aus widerlegung.js), nach Bestehen sagen, welche Falle es war; (c) Fallen-Runde nicht am Linienende abbrechen, sondern bis zum Ergebnis der Folge weiterspielen (runde(): aus('falle') in coachpartie.js ~Zeile 292, Linie verlängern mit der Folge aus widerlegung.weg oder Folgen-Teilen); (d) Fehlerzug: Folge auf dem Brett plus Grund (was übersehen) – coachpartie-lauf.js Zweig aktion=='nochmal'; (e) Abschluss: je Abweichung ein Satz Zug–was geschah–was richtig war (abschluss() in runde); (f) neuester Satz ganz sichtbar (style.css / scrollIntoView im Lauf). Pflichtfall: Lektion 'London 6: Nicht im Autopilot spielen' (englund) -> Selbst üben, Variante 1 (dxe5, Sf3, Lf4, Ld2, Sc3, Sd4; Fehler h3 statt Sd4). Danach CO.5 (Vertiefen-Zeile). Stand CO.4: Gruppenseite 'Mit dem Coach spielen' (data-cop -> coach(id) -> coLauf), Co.SYSTEM_DER_GRUPPE, Selbst üben nach jeder Lektion, Heute-Baustein typ 'coach' (Co.heuteItems), coQuellen() in app.js. app.js-Budget: 18 von 40 Zeilen verbraucht. Merken für CO.6: abschluss.karten wird noch nicht verbucht; Heute-'fällig' hängt bis CO.6 an Kofferpacken-Fälligkeit. Vor ready main hereinholen.",
   "round": {
-    "turns": 60,
-    "minutes": 60,
-    "account": "c3"
+    "turns": 55,
+    "minutes": 45,
+    "account": "c1"
   }
 }
