@@ -337,10 +337,11 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   Tests: `tests/coachpartie-absicht.test.mjs` (6: Tafel am Pilot, Begleiter einmal und ohne Bausteine, Baum-Notiz bei Caro-Kann Vorstoß
   mit Nf3, kein Satz ohne neuen Namen, Abdeckung mit Untergrenze und Filtern), `coachpartie-abwaegen-lauf` angepasst (Gegner-Satz einmal,
   vor dem Urteil, wenn der Start den Namen neu macht).
-- **Scheibe 6 (bereit eac4f03, Arbeit in 0dd2d60): Browserprüfung 390×800, Doku, CO.11 erledigt.** Playwright, Chromium headless,
+- **Scheibe 6 (bereit 1a39bd4, Arbeit in 0dd2d60 und 7522114, main d34a248 hereingeholt): Browserprüfung 390×800, Doku, CO.11 erledigt.** Playwright, Chromium headless,
   Port 8981, Service Worker aus, Skripte unter `/tmp/co7/` (`abw.mjs`, `spar.mjs`, `paar.mjs`; nicht im Repo). Gegnerzüge im Test
-  erzwungen (Route auf `coachpartie.js` `gegnerZug` bzw. `baum.js` `waehle`), sonst nichts instrumentiert. Keine Seiten- oder
-  Konsolenfehler (zweimal „ERR_CONNECTION_REFUSED“, als der Testserver am Zeitlimit endete; im Lauf danach keine).
+  erzwungen (Route auf `coachpartie.js` `gegnerZug` bzw. `baum.js` `waehle`), sonst nichts instrumentiert. In zwei Läufen
+  „ERR_CONNECTION_REFUSED“, weil der Testserver am Zeitlimit endete; nach dem Neustart alle Fälle (Italienisch Lg4 mit Plan und mit
+  „Warum?“, Italienisch Sf6, London Sbd2/Lxb8, Sparring) noch einmal gleichzeitig gelaufen: keine Seiten- oder Konsolenfehler.
   | Prüfung | Ergebnis |
   |---|---|
   | Coach-Partie Italienisch 4…Lg4, d3 gespielt, „Mit d3 weiter“ / „Mit Db3 weiter“ | **erfüllt.** „Das ist dein Plan.“ vorn, keine Zahl; Aufbau, Gegenvorschlag, Folge auf dem Brett, „Zurück zur Stelle“, Frage, Begründung (grün/Hinweis), Wahl als Paar (2 × 178 px). Mit Db3 geht es nach Db3 weiter (Engine antwortet). Zweimal gelaufen. |
@@ -349,18 +350,18 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   | Vertiefung: Wahl mit „Zur Auswahl“ als drei Knöpfe ‚paar‘ | **erfüllt.** je 117 px, zweizeilig („Mit Sbd2 / weiter“), nichts abgeschnitten; Antworten + „Zur Auswahl“ als Reihe (4). Gemessen mit `.vtl` und den Knöpfen in `#acts` (der Weg bis „Weg ausspielen“ an London 5…c5 ist von Hand nicht stabil erreichbar; der Ablauf selbst läuft über `coachLauf`, oben geprüft). |
   | Sparring über den Zweig 1.e4 bis 4…Lg4 | **erfüllt.** Plan vorn, Abwägung, „Mit d3 weiter“: der Baum geht weiter, 6 von 6 Zügen richtig. Der neueste Satz bleibt bei Frage und Wahl ganz sichtbar (`satzGanz`). |
   | „Warum?“ an d3 nach 4…Lg4 | **erfüllt.** „So geht es nach d3 weiter: …“, dann „Das ist dein Plan.“ und der Satz der Tafel, erst danach die verlockenden Züge mit Bauern. |
-  | (d) London nach 1.d4 d5 2.Lf4 c5 | **erfüllt nach Korrektur.** „Mit ...c5 greift Schwarz sofort deinen Bauern d4 an.“ stand gleich hinter dem Zug, aber nach 3…e6 ein zweites Mal (der Name wechselt von „…, Steinitz Gegengambit“ zurück auf „beschleunigt London-System“, der Begleiter hat dort denselben Gegnerplan). Jetzt merkt sich die Runde, was zum Aufbau gesagt ist (`aufbauGesagt`), auch Sätze aus `begleite`. |
-  | Doppelung in der Abwägung | **behoben.** Nach dem Gegnerzug 4…Lg4 sagte die Lage „Lg4 fesselt den Springer auf f3 an die Dame.“, die Abwägung gleich danach „Schwarz fesselt mit Lg4 den Springer f3 an die Dame.“. `abwaegenZeigen` lässt jetzt einen Satz weg, dessen Inhaltswörter (ohne Füllwörter) alle in einem schon gesagten Satz stehen. |
-  Tests: `coachpartie-absicht` +1 (Gegnerplan einmal je Runde bei Namenswechsel), `coachpartie-abwaegen-lauf` +1 (Fesselung einmal);
-  beide ohne die Korrektur rot. Nebenbeobachtung, nicht geändert: Die Notizen des Baums schreiben „...c5“ mit drei Punkten, die
+  | (d) London nach 1.d4 d5 2.Lf4 c5 | **erfüllt nach Korrektur.** „Mit ...c5 greift Schwarz sofort deinen Bauern d4 an.“ stand gleich hinter dem Zug, aber nach 3…e6 ein zweites Mal (der Name wechselt von „…, Steinitz Gegengambit“ zurück auf „beschleunigt London-System“, der Begleiter hat dort denselben Gegnerplan). Jetzt merkt sich die Runde, was `gegnerAufbau` gesagt hat (`aufbauGesagt`), und der Begleiter wiederholt es nicht; umgekehrt nimmt `gegnerAufbau` keinen Satz, den die Lage schon gesagt hat (`lageGesagt`). Andere Sätze des Begleiters (Drohung, „Meist kommt hier …“) bleiben unberührt. |
+  | Doppelung in der Abwägung | **behoben.** Nach dem Gegnerzug 4…Lg4 sagte die Lage „Lg4 fesselt den Springer auf f3 an die Dame.“, die Abwägung gleich danach „Schwarz fesselt mit Lg4 den Springer f3 an die Dame.“. Ebenso nach 4…Sf6: „Sf6 droht …Sxe4.“ und „Schwarz greift mit Sf6 den Bauern e4 an.“. Jetzt meldet der Schritt `absicht` (die Lage hat gesagt, was der letzte Gegnerzug will), und `abwaegenZeigen` lässt dann den Satz der Tafel zum Gegner weg; zusätzlich entfällt jeder Satz, dessen Inhaltswörter (ohne Füllwörter) alle in einem schon gesagten Satz stehen. Im Sparring und bei Start auf der Stelle (keine Absicht in der Lage) bleibt der Satz. |
+  Tests: `coachpartie-absicht` +1 (Gegnerplan einmal je Runde bei Namenswechsel), `coachpartie-abwaegen-lauf` +2 (Fesselung bei 4…Lg4,
+  Drohung bei 4…Sf6); alle drei ohne die Korrektur rot. Nebenbeobachtung, nicht geändert: Die Notizen des Baums schreiben „...c5“ mit drei Punkten, die
   übrigen Sätze „…Sc6“ (repertoire.json bleibt, wie es ist; der Schlüssel der Vertonung passt zur Notiz).
   docs/coachpartie.md: Einleitung des Abschnitts CO.11 neu, dazu Sprache (`planZug`, `planKopf`, `planKarte`), Absicht des Gegners
   (`gegnerAufbau`, Quellen, einmal je Runde), Abdeckung (`tools/co-absicht.mjs`) und der Befund oben. Keine neuen festen Sätze.
-- Vorschlag, nicht Auftrag (Frage co-q6 im Beiblatt): die Lücken von (d) mit eigenen Sätzen füllen, die 30 wahrscheinlichsten
-  heben die gewichtete Abdeckung von 2,2 % auf etwa 67 % (30 neue feste Sätze für die Vertonung).
+- co-q6 beantwortet (ja, 60 statt 30): neuer Punkt CO.12.
 
 ## Nächster Schritt
 
-Alle Punkte des Abschnitts CO sind erledigt. Wenn co-q6 mit Ja beantwortet ist: Tafel ABSICHT nach EPD in coachpartie.js als
-vierte Quelle von `gegnerAufbau` für die 30 wahrscheinlichsten Lücken (`node tools/co-absicht.mjs 30`), Gegenstand der Gegner,
-nie der eigene Zug, am Brett geprüft, Sätze unter `wiring` (Audio).
+CO.12 Was der Gegner vorhat: Abdeckung vorher messen (`node tools/co-absicht.mjs 60`, heute 14/390, gewichtet 2,2 %), dann
+`absicht.json` (Schlüssel EPD) mit je ein bis zwei Sätzen für die 60 wahrscheinlichsten Lücken, Reihenfolge London, Caro-Kann,
+Slawisch, Italienisch; Zugriff an einer Stelle (vierte Quelle von `gegnerAufbau`, auch für Sparring, Vertiefung, Namenskarte).
+Genaueres im Beiblatt unter `next`.
