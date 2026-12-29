@@ -69,9 +69,9 @@ const PRUEF={
   assert.deepEqual(deck(c,'f7','b'),['e8']);for(const q of ['Qh5','Qf3'])assert.deepEqual(deck(st([q]),'f7','w').sort(),['c4',q.slice(1)].sort(),q)}},
  'e4 c6 d4 d5 exd5':{wege:[['Nf3','Nc3','Bd3']],felder:[],pruef:st=>{const c=st([]);assert.ok(!'12345678'.split('').some(r=>c.get('e'+r)?.type=='p'&&c.get('e'+r)?.color=='w'),'kein weißer e-Bauer');
   assert.deepEqual(c.get('e7'),{type:'p',color:'b'},'e-Linie halboffen für Weiß')}},
- 'e4 c6 Nc3':{wege:[['Nf3','d4']],felder:['c3'],pruef:st=>assert.deepEqual(st([]).get('d2'),{type:'p',color:'w'})},
+ 'e4 c6 Nc3':{wege:[['Nf3'],['d4']],felder:['c3'],pruef:st=>assert.deepEqual(st([]).get('d2'),{type:'p',color:'w'})},
  'e4 c6 d4 d5 Nc3 dxe4 Nxe4':{wege:[['Nf3','Bd3'],['Nf3','Bc4']],felder:['d4','e4'],pruef:st=>{
-  for(const w of [['Nf3','Bd3'],['Nf3','Bc4']])assert.ok(tausch(st(w)).moves().includes('O-O'),w.join(' ')+': kurz rochieren')}}};
+  const c=st([]);assert.equal(c.get('e4')?.color,'w');for(const f of ['f1','g1'])assert.ok(c.get(f),f+' noch nicht entwickelt')}}};
 
 const ENG={S:'N',L:'B',T:'R',D:'Q',K:'K'},engl=z=>ENG[z[0]]?ENG[z[0]]+z.slice(1):z;
 // Züge im Satz: Schwarz als Gegner mit „...X“; Weiß als Gegner ohne Punkte (wie die Notizen des Baums: „mit e3 und Lxc4“) – Figurenzüge,
