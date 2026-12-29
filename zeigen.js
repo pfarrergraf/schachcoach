@@ -1,7 +1,7 @@
 // ZG: jede Erklärung auch auf dem Brett (PLAN.md, Abschnitt 18). Rein: ohne DOM, Speicher und Engine.
 // schritte(text, fen, {seite, zugNr, letzter}) zerlegt einen Text in Sätze und liefert je Satz, was das Brett zeigt:
-//  {text, von, bis, fen, variante, felder:[{feld,at,z}], figuren:[{feld,figur,farbe,at,z}], pfeile:[{von,nach,art,z}],
-//   zuege:[{san,von,nach,fenVor,fenNach,variante,at}]}
+//  {text, von, bis, fen, variante, felder:[{feld,at,z}], figuren:[{feld,figur,farbe,at,z}], pfeile:[{von,nach,art,z,at}],
+//   zuege:[{san,von,nach,fenVor,fenNach,variante,plan?,at}], verneint:[at]}  (verneint: Beziehungen, die bewusst keinen Pfeil bekommen)
 // fen: Stellung zu Beginn des Satzes (frühere Züge des Absatzes eingerechnet). z: Marke gilt nach den ersten z Zügen des Satzes.
 // felder[].letzter: der genannte Zug steht schon auf dem Brett (wird nicht noch einmal gespielt).
 // von/bis und at sind Zeichenpositionen [Anfang, Ende) im ganzen Text. san ist englisch (chess.js), Anzeige über de().
@@ -74,12 +74,13 @@ export function istVariante(s){const t=s.trim();
 const san=s=>s.replace(/[!?]+$/,'').replace(/[+#]$/,'').replace(/^0-0-0/,'O-O-O').replace(/^0-0/,'O-O').replace(/^[SLTD]/,c=>({S:'N',L:'B',T:'R',D:'Q'})[c]).replace(/=([SLTD])/,(_,c)=>'='+({S:'N',L:'B',T:'R',D:'Q'})[c]);
 const typVon=s=>{const t=san(s);return/^O-O/.test(t)?'k':/^[KQRBN]/.test(t)?t[0].toLowerCase():'p'};
 const zielVon=s=>{const m=san(s).match(/([a-h][1-8])(=[QRBN])?$/);return m?m[1]:null};
+const rochZiel=(s,c)=>/^O-O/.test(san(s))?(/O-O-O/.test(san(s))?'c':'g')+(c=='w'?'1':'8'):null;
 function probe(c,s){try{const k=new Chess(c.fen());return k.move(san(s))}catch{return null}}
 
-function marken(text,o){const t=[];let w=null;
+export function marken(text,o){const t=[];let w=null;
  for(const m of text.matchAll(RX)){const g=m.groups,a=m.index+o,b=a+m[0].length;
-  if(g.nz)t.push({t:'zug',s:g.nz,num:+g.num,schwarz:!!g.nd,a,b});
-  else if(g.dz)t.push({t:'zug',s:g.dz,num:null,schwarz:true,a,b});
+  if(g.nz)t.push({t:'zug',s:g.nz,num:+g.num,schwarz:!!g.nd,a,b,vor:w});
+  else if(g.dz)t.push({t:'zug',s:g.dz,num:null,schwarz:true,a,b,vor:w});
   else if(g.z)t.push({t:'zug',s:g.z,nackt:/^[a-h][1-8]$/.test(g.z),a,b,vor:w});
   else if(g.fn)t.push({t:'fig',typ:FIG[g.fn.toLowerCase()],feld:g.fs,fp:g.fp,a,b,vor:w,sa:b-2});
   else if(g.fx)t.push({t:'figx',typ:FIG[g.fx.toLowerCase()],a,b,vor:w});
@@ -88,7 +89,7 @@ function marken(text,o){const t=[];let w=null;
    if(r)t.push({t:'rel',art:r[1],a,b});else if(v)t.push({t:'verb',art:v[1],du:/st$/.test(l),a,b});
    else if(KONJ.has(l))t.push({t:'konj',und:l=='und'||l=='sowie',a,b});else if(l=='zurück')t.push({t:'zurueck',a,b});
    else if(l=='kurz'||l=='kurze')t.push({t:'kurz',a,b});else if(l=='lang'||l=='lange')t.push({t:'lang',a,b});
-   else if(PRON.has(l))t.push({t:'pron',a,b});
+   else if(PRON.has(l))t.push({t:'pron',a,b});else if(/^(nicht|kein\p{L}*|weder|nie|niemals)$/u.test(l))t.push({t:'neg',a,b});
    else if(/^(du|dir|dich)$/.test(l))t.push({t:'seite',du:true,a,b});else if(/^dein/.test(l))t.push({t:'seite',du:true,poss:true,a,b});
    else if(/^(Weiß|Weiss)$/.test(x))t.push({t:'seite',c:'w',a,b});else if(x=='Schwarz')t.push({t:'seite',c:'b',a,b});
    else if(/^(Gegner|Gegners|gegnerisch\p{L}*)$/u.test(x))t.push({t:'seite',gegner:true,poss:/^gegnerisch/.test(x),a,b});
@@ -101,16 +102,28 @@ function marken(text,o){const t=[];let w=null;
  for(const k of t)if(k.t=='zug'&&k.nackt){k.t='feld';k.feld=k.s;delete k.nackt}
  // Folge: Zug direkt nach einem Zug; scheitert ein Zug, wird der Rest seiner Folge nicht gespielt
  for(let i=1;i<t.length;i++)if(t[i].t=='zug'&&t[i-1].t=='zug'&&/^\s*$/.test(text.slice(t[i-1].b-o,t[i].a-o)))t[i].folge=true;
+ // Liste: Zug nach einem Zug, dazwischen nur Komma, „und“, „dann“ (Plan einer Seite: „Sbd2, Sf1 und Sg3“, „...h6, ...g5“)
+ for(let i=1;i<t.length;i++){if(t[i].t!='zug'||t[i].folge)continue;let j=i-1;while(j>=0&&t[j].t!='zug')j--;
+  if(j>=0&&LISTE.test(text.slice(t[j].b-o,t[i].a-o))){t[i].liste=true;t[i].vorZug=t[j]}}
  return t}
+const LISTE=/^(?:[\s,]|und\b|sowie\b|dann\b|danach\b|später\b|irgendwann\b|bereitet\b)+$/u;
+const DROHT=/(?<!\p{L})(droht|drohen|drohte|Drohung|nichts tust|folgt|folgen|kommt|will|wollen|plant)(?!\p{L})/u;
+// Figur in Kurzform („den Lc4“, „greift Le3 und Sd4 an“): Artikel oder Besitzwort davor oder Ziel einer Beziehung
+const ARTIKEL=/^(der|die|das|den|dem|des|ein|eine|einen|einem|dein\p{L}*|sein\p{L}*|ihr\p{L}*|zwischen|gegen)$/u;
 
 export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new Chess(f0),seite=opt.seite||basis.turn(),
  nummer=opt.zugNr!=null||fen.trim().split(/\s+/).length>=6,out=[];let pos=null,hist=[],letzte=null;
+ // „Er“ ohne Bezug im Text: die Figur des letzten Zugs auf dem Brett (opt.letzter)
+ const l0=(()=>{if(!opt.letzter)return null;const z=rochZiel(opt.letzter,basis.turn()=='w'?'b':'w')||zielVon(opt.letzter),f=z&&basis.get(z);return f&&f.color!=basis.turn()?{feld:z,typ:f.type}:null})();
  const farbe=k=>k.c||(k.du?seite:k.gegner?(seite=='w'?'b':'w'):null);
- for(const S of saetze(text)){if(!pos){pos=new Chess(f0);hist=[];letzte=null}
-  const sv=istVariante(S.text),stand=pos.fen(),hstand=hist.length,lstand=letzte,R={text:S.text,von:S.von,bis:S.bis,fen:stand,variante:sv,felder:[],figuren:[],pfeile:[],zuege:[]};
+ for(const S of saetze(text)){if(!pos){pos=new Chess(f0);hist=[];letzte=l0}
+  const sv=istVariante(S.text),stand=pos.fen(),hstand=hist.length,lstand=letzte,R={text:S.text,von:S.von,bis:S.bis,fen:stand,variante:sv,felder:[],figuren:[],pfeile:[],zuege:[],verneint:[]};
   const T=marken(S.text,S.von);let satz=[],echo=null,fehl=false;
+  for(let i=0,kette=false;i<T.length;i++){const k=T[i],g=k.t=='zug'&&/^[KDTLS][a-h][1-8]$/.exec(k.s);
+   if(g&&(ARTIKEL.test(k.vor||'')||kette)&&pos.get(k.s.slice(1))?.type==typVon(k.s)&&!probe(pos,k.s)){Object.assign(k,{t:'fig',typ:typVon(k.s),feld:k.s.slice(1),sa:k.a+1,kurz:true});kette=true;continue}
+   kette=k.t=='rel'||kette&&(k.t=='fig'||k.t=='konj'&&k.und||k.t=='p'&&S.text[k.a-S.von]==',')}
   const feld=(f,k)=>{if(f&&!R.felder.some(x=>x.feld==f))R.felder.push({feld:f,at:[k.a,k.b],z:R.zuege.length})};
-  const spiele=(m,k)=>{const vor=pos.fen();pos.move(m.san);const z={san:m.san,von:m.from,nach:m.to,fenVor:vor,fenNach:pos.fen(),variante:sv,at:[k.a,k.b]};
+  const spiele=(m,k,plan)=>{const vor=pos.fen();pos.move(m.san);const z={san:m.san,von:m.from,nach:m.to,fenVor:vor,fenNach:pos.fen(),variante:sv||!!plan,at:[k.a,k.b],...(plan?{plan:true}:{})};
    R.zuege.push(z);hist.push(z);letzte={feld:m.to,typ:m.promotion||m.piece};return z};
   const schonDa=k=>{const s=san(k.s);if(hist.length){const l=hist[hist.length-1],m=probe(new Chess(l.fenVor),k.s);return!!m&&m.san==l.san}
    if(opt.letzter)return san(opt.letzter).replace(/[x+#]/g,'')==s.replace(/[x+#]/g,'');
@@ -121,7 +134,16 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
    if(k.folge&&fehl)return feld(zielVon(k.s),k);fehl=false;
    const n=+pos.fen().split(' ')[5],passt=k.num==null?!k.schwarz||pos.turn()=='b':(k.schwarz?'b':'w')==pos.turn()&&(!nummer||n==k.num);
    if(passt){const m=probe(pos,k.s);if(m)return spiele(m,k)}
-   feld(zielVon(k.s),k);if(schonDa(k))R.felder.find(x=>x.feld==zielVon(k.s)).letzter=true;else fehl=true};
+   // Zug der Seite, die nicht am Zug ist, ohne Nummer: die andere Seite setzt aus (Kennzeichen Variante) –
+   // im Plan einer Seite (Listenzug derselben Seite wie der eben gespielte: „Sbd2, Sf1 und Sg3“, „Sd8 bereitet Dxa2 vor“)
+   // oder als Drohung und Plan des Gegners („Jetzt droht ...a6“, „Gegen ...Db6“, „Dann folgen Dd2 und 0-0-0“)
+   const c=pos.turn()=='w'?'b':'w',plan=k.liste&&k.vorZug?.gespielt&&R.zuege.length&&R.zuege[R.zuege.length-1].fenVor.split(' ')[1]==c;
+   if(k.num==null&&!pos.inCheck()&&(!k.schwarz||c=='b')&&(plan||!R.zuege.length&&k.vor!='oder'&&(k.vor=='gegen'||DROHT.test(S.text.slice(0,k.a-S.von))))){
+    const t=pos.fen().split(' ');t[1]=c;t[3]='-';const p=new Chess(t.join(' ')),m=probe(p,k.s);if(m){pos=p;return spiele(m,k,true)}}
+   // Rochade ohne Feld im Text: Zielfeld des Königs der Seite, die zuletzt gezogen hat
+   // steht der Zug schon auf dem Brett, ist seine Figur Bezug für „er“ und Subjekt einer Beziehung („Mit ...c5 greift Schwarz d4 an“)
+   const da=schonDa(k),zf=zielVon(k.s)||(da?rochZiel(k.s,pos.turn()=='w'?'b':'w'):null);
+   feld(zf,k);if(da&&zf){R.felder.find(x=>x.feld==zf).letzter=true;const f=pos.get(zf);if(f){letzte={feld:zf,typ:f.type};k.gespielt=zf}}else fehl=true};
   // Figur mit Feld: nur, wenn sie dort steht; sonst Gattung ohne Feld und das Feld
   const figur=k=>{const f=pos.get(k.feld);if(f&&f.type==k.typ){if(!R.figuren.some(x=>x.feld==k.feld))R.figuren.push({feld:k.feld,figur:k.typ,farbe:f.color,at:[k.a,k.b],z:R.zuege.length});
     letzte={feld:k.feld,typ:k.typ};return true}feld(k.feld,{a:k.sa,b:k.b});return false};
@@ -129,15 +151,29 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
   const eine=(typ,c,test)=>{const o=[];for(const r of pos.board())for(const f of r)if(f&&f.type==typ&&(!c||f.color==c)&&test(f.square))o.push(f.square);return o.length==1?o[0]:null};
   const besitz=i=>{const v=T[i-1];return v&&v.t=='seite'&&v.poss&&/^\s*$/.test(text.slice(v.b,T[i].a))?farbe(v):null};
   const rel=i=>{const k=T[i];let j=i+1,sub=null,sc=null;
-   const nx=T[j];if(nx&&((nx.t=='fig'||nx.t=='figx')&&NOMINATIV.has(nx.vor)||nx.t=='pron'&&/^(er|sie)$/i.test(S.text.slice(nx.a-S.von,nx.b-S.von)))){sub=nx;j++}
-   const ziele=[];for(;j<T.length;j++){const x=T[j];if(x.t=='feld')ziele.push(x.feld);else if(x.t=='fig'){if(ziele.length&&NOMINATIV.has(x.vor)&&x.vor!='die'&&x.vor!='das')break;ziele.push(x.feld)}
-    else if(x.t=='p'&&S.text[x.a-S.von]==','||x.t=='konj'&&x.und)continue;else break}
+   // verneinte Beziehung („deckt e5 nicht mehr“, „kein Läufer deckt“): kein Pfeil, im Teilsatz bis zum nächsten Satzzeichen
+   let l=i,r=i;while(l>0&&T[l-1].t!='p')l--;while(r<T.length-1&&T[r+1].t!='p')r++;if(T.slice(l,r+1).some(x=>x.t=='neg')){R.verneint.push([k.a,k.b]);return}
+   // Subjekt direkt vor dem Verb („Er greift die Dame an“) geht vor einem Subjekt dahinter („Greift der Läufer f7 an“)
+   const nom=x=>x&&((x.t=='fig'||x.t=='figx')&&NOMINATIV.has(x.vor)||x.t=='pron'&&/^(er|sie)$/i.test(S.text.slice(x.a-S.von,x.b-S.von)));
+   const nx=T[j];if(!nom(T[i-1])&&nom(nx)){sub=nx;j++}
+   const ziele=[],arten=[];for(;j<T.length;j++){const x=T[j];if(x.t=='feld')ziele.push(x.feld);
+    // Ziel als Gattung („greift die Dame an“): nur, wenn genau eine solche Figur die Beziehung erfüllt; „mit der Dame“ ist kein Ziel
+    // Figur vor einer weiteren Beziehung ist deren Subjekt („und seine Dame deckt d4“); ein Besitzwort nach „und“ oder Komma
+    // reiht ein weiteres Ziel an („greift deinen Bauern auf a7 und deine Dame auf d8 an“)
+    else if((x.t=='figx'||x.t=='fig')&&T[j+1]?.t=='rel')break;
+    else if(x.t=='figx'&&!x.kaputt){if(/^(mit|der|dem)$/.test(x.vor||''))break;arten.push(x.typ)}
+    else if(x.t=='fig'){const vk=T.slice(i+1,j).filter(y=>y.t!='seite').at(-1),reiht=/^(dein|sein|ihr)/.test(x.vor||'')&&vk&&(vk.t=='konj'||vk.t=='p');
+     if(ziele.length&&NOMINATIV.has(x.vor)&&x.vor!='die'&&x.vor!='das'&&!reiht)break;ziele.push(x.feld)}
+    else if(x.t=='p'&&S.text[x.a-S.von]==','||x.t=='konj'&&x.und||x.t=='seite')continue;else break}
    if(!sub)for(let h=i-1;h>=0&&!sub;h--){const x=T[h];if(['fig','figx','zug','pron'].includes(x.t)&&!AKK.has(x.vor))sub=x;else if(x.t=='rel'){if(x.sc)sub={t:'erbe',sc:x.sc};break}}
-   if(!sub||!ziele.length)return;
+   // Satz beginnt mit der Beziehung („Deckt e5.“, keine Frage): Subjekt ist die zuletzt genannte oder gezogene Figur
+   if(!sub&&!T.slice(0,i).some(x=>!['konj','p','neg'].includes(x.t))&&!/\?\s*$/.test(S.text))sub={t:'pron'};
+   if(!sub||!ziele.length&&!arten.length)return;
    if(sub.t=='fig')sc=pos.get(sub.feld)?.type==sub.typ?sub.feld:null;else if(sub.t=='pron')sc=letzte&&pos.get(letzte.feld)?.type==letzte.typ?letzte.feld:null;
    else if(sub.t=='zug')sc=sub.gespielt||null;else if(sub.t=='erbe')sc=sub.sc;
-   else sc=eine(sub.typ,besitz(T.indexOf(sub)),s=>beziehung(pos,s,ziele[0],k.art));
-   if(!sc)return;k.sc=sc;for(const z of ziele)if(beziehung(pos,sc,z,k.art)&&!R.pfeile.some(p=>p.von==sc&&p.nach==z))R.pfeile.push({von:sc,nach:z,art:k.art,z:R.zuege.length})};
+   else sc=ziele.length?eine(sub.typ,besitz(T.indexOf(sub)),s=>beziehung(pos,s,ziele[0],k.art)):null;
+   if(!sc)return;k.sc=sc;for(const a of arten){const z=eine(a,null,s=>s!=sc&&beziehung(pos,sc,s,k.art));if(z)ziele.push(z)}
+   for(const z of ziele)if(beziehung(pos,sc,z,k.art)&&!R.pfeile.some(p=>p.von==sc&&p.nach==z))R.pfeile.push({von:sc,nach:z,art:k.art,z:R.zuege.length,at:[k.a,k.b]})};
   // Umschreibung am Ende ihres Teilsatzes: genau ein regelgerechter Zug muss passen
   const teil=()=>{const C=satz;satz=[];const v=C.find(x=>x.t=='verb');if(!v||C.some(x=>x.t=='zug'))return;
    let c=null;for(const x of C)if(x.t=='seite'&&!x.poss)c=farbe(x);if(!c&&v.du)c=seite;
