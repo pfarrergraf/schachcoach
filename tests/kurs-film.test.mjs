@@ -8,7 +8,7 @@ import {FOLGEN} from '../folgen.js';
 import {Chess} from '../chess.js';
 import {hash,norm} from '../voice.js';
 import {kapitelmarken} from '../tools/kurs-meta.mjs';
-import {FORMATE,argumente,zugzeile,folgenbilder,drehplan,dateiFuerURL,ladeStimme,pruefeVideo,concatListe} from '../tools/kurs-film.mjs';
+import {FORMATE,argumente,zugzeile,folgenbilder,kursbilder,drehplan,dateiFuerURL,ladeStimme,pruefeVideo,concatListe} from '../tools/kurs-film.mjs';
 
 const werte=JSON.parse(fs.readFileSync(new URL('../folgen-wert.json',import.meta.url)));
 const F=FOLGEN[0],P=folgenbilder(F,werte);
@@ -38,7 +38,7 @@ test('Frage: volle fünf Sekunden vor dem Lösungszug ohne verräterische Pfeile
  assert.equal(antwort.phase,'antwort');assert.equal(antwort.fen,zug.after);assert.equal(antwort.text,b.text);
  assert.deepEqual(plan.zeitleiste.map(z=>z.nr),[7,7]);assert.equal(plan.zeitleiste[1].t0,5);
  assert.equal(plan.sekunden,10);
- assert.throws(()=>drehplan([{...b,zug:null}]),/Stellung vor dem Lösungszug/);
+ assert.throws(()=>drehplan([{...b,zug:null}]),/Antwortbild/);
 });
 test('Filmplanung: Sprech- und Lesezeit werden nie für die Drei-Minuten-Grenze gekürzt',()=>{
  const kurz={...P[0],text:'Kurzer Satz.'};
@@ -109,3 +109,35 @@ test('ffmpeg: variable Standzeiten ergeben exakt dieselbe Dauer wie die Zeitleis
   assert.ok(Math.abs(Number(probe.format.duration)-sek)<.001,`${probe.format.duration} statt ${sek}`);
  }catch(e){if(e.code==='ENOENT'){t.skip('ffmpeg/ffprobe fehlen');return}throw e}
 });
+
+for(const id of ['probe-e','probe-n']){
+ const K=JSON.parse(fs.readFileSync(new URL('../kurse/'+id+'.json',import.meta.url)));
+ const W=JSON.parse(fs.readFileSync(new URL('../kurse/'+id+'.wert.json',import.meta.url)));
+ test('KU '+id+': getrennte Fragebilder, volle Zeiten, Bewertungen und stabile Kurzfassungslinks',()=>{
+  const ganz=kursbilder(K,W),hoch=kursbilder(K,W,{format:'hoch'});
+  for(const [format,P]of [['quer',ganz],['hoch',hoch]]){
+   const plan=drehplan(P,{format});
+   assert.equal(plan.szenen.length,P.length,'keine verdoppelten Fragen');
+   assert.equal(plan.szenen.filter(b=>b.phase==='frage').length,P.filter(b=>b.frage).length);
+   for(const [i,b]of plan.szenen.entries()){
+    assert.equal(b.nr,P[i].nr);assert.ok(Number.isFinite(b.wert.p));
+    if(b.phase!=='frage')continue;
+    const antwort=plan.szenen[i+1];
+    assert.equal(b.frage.nr,b.nr);assert.equal(b.frames,150);assert.equal(b.ton,null);assert.equal(b.last,null);
+    assert.deepEqual(b.a,[]);assert.deepEqual(b.felder,[]);assert.equal(b.m,'');
+    assert.equal(antwort.phase,'antwort');assert.equal(b.nr,antwort.nr);
+    assert.equal(b.fen,antwort.zug.before);assert.equal(antwort.fen,antwort.zug.after);
+    assert.equal(antwort.text,P[i].frage.t);assert.equal(antwort.ton,antwort.text);
+   }
+   assert.equal(plan.zeitleiste.at(-1).t1,plan.sekunden);
+   if(format==='hoch')assert.ok(plan.sekunden<=180);
+  }
+  for(const b of hoch)assert.ok(ganz.some(g=>g.nr===b.nr&&g.fen===b.fen&&g.text===b.text),'Kurzbild gehört zum ursprünglichen Schritt');
+  if(K.kurzfassung)assert.ok(hoch[0].nr>1);
+  assert.throws(()=>kursbilder(K,{}),/Bewertung fehlt/);
+  const frage=ganz.find(b=>b.frage);
+  assert.throws(()=>drehplan([frage]),/Antwortbild/);
+  const i=ganz.indexOf(frage);
+  assert.throws(()=>drehplan([frage,{...ganz[i+1],nr:999}]),/Antwortbild/);
+ });
+}

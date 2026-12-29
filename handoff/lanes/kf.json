@@ -5,14 +5,15 @@
   "waits_on": [],
   "wiring": [
     "Integrator: kurse/index.json fehlt auf diesem Stand. Laut Formatvertrag erzeugt und committet nur der Integrator den Index. KF.4 liest das dokumentierte Format; bis zur Bereitstellung zeigt die Seite eine verständliche Meldung. Optionales Feld video für lokale MP4/WebM/OGV-Dateien bei Bedarf im Indexgenerator ergänzen; keine externen Player. Details: docs/meisterkurse/film.md.",
-    "Integrator: Frühere stumme Probevideos unter /tmp/schachcoach-kurse/film/kf-probe/zeig-london-plan.{quer,hoch}.mp4, jeweils 146 s, können wie angekündigt kopiert werden. Sechs geprüfte Filmbilder unter kf-bildtest/; acht tatsächlich angesehene Seitenbilder mit Testkursen unter /tmp/schachcoach-kurse/film/kf-seitentest/. Pfade und Abnahme: lanes/status/kf.md.",
-    "Integrator: Für späteren echten Ton einen separaten Stimme-B-Packexport außerhalb von Repository, audio/, .cache/ und _scratch/ bereitstellen. Format wie voice.js, index.json zusätzlich stimme:B; CLI --clips-dir. Dokumentiert in docs/meisterkurse/film.md. KF.4 benötigt keinen Ton."
+    "Integrator: Vier fertige stumme KU-Probevideos samt Zeitleisten unter /tmp/schachcoach-kurse/film/kf5-probe/{probe-e,probe-n}.{quer,hoch}.{mp4,json}. London 140,6/30,4 s, Endspiel 37,2/37,2 s. Zwölf geprüfte und tatsächlich angesehene Standbilder unter /tmp/schachcoach-kurse/film/kf-bildtest/<probe-e|probe-n>.<quer|hoch>.<1|2|3>.png. Größen und Abnahme im Status sowie docs/meisterkurse/film.md; Eigentümer/Integrator kann die fertigen Dateien kopieren.",
+    "Integrator: Für späteren echten Ton einen separaten Stimme-B-Packexport außerhalb von Repository, audio/, .cache/ und _scratch/ bereitstellen. Format wie voice.js, index.json zusätzlich stimme:B; CLI --clips-dir. Dokumentiert in docs/meisterkurse/film.md. KF.4 benötigt keinen Ton.",
+    "KU/Integrator: Für die nächste Scheibe KF.6 fehlen auf diesem Stand kurse.kern und die erweiterten Kursfelder samt Probekursen in kurse.js. KF.5 ist davon unabhängig abgeschlossen. Technische Probekurse erfüllen den Metadatenvertrag mit regulärer Kennung und mindestens drei Kapiteln nicht; siehe docs/meisterkurse/film.md."
   ],
   "questions": [],
-  "next": "KF.5: tools/kurs-film.mjs auf kurse.bilder/kurz und KU-Probekurse umstellen; getrennte Frage-/Antwortbilder mit gleicher Nummer korrekt adaptieren. docs/meisterkurse/film.md um reale Aufrufe, Dauer, Größe und Schritte bis zum Ton ergänzen; Probekurse quer/hoch prüfen. Zuerst Antwortdatei /mnt/c/ai/Schachcoach/handoff/answers/kf.md lesen. Danach KF.6 separat, sobald kurse.kern und die erweiterte Schnittstelle vorliegen. KF.1–KF.4 abgeschlossen. KF.4: voller Testlauf außerhalb der Sandbox 1559/1559 grün, check grün mit drei bestehenden Gambit-Hinweisen; KF separat 19/19 grün. Commit-Auftrag kf.commit.json enthält ready:true; SHA trägt der Runner ein.",
+  "next": "KF.6 als eigene Scheibe: zuerst Antwortdatei lesen und kurse.js/KU-Probekurse auf kern und erweiterte Schnittstelle prüfen. Sobald vorhanden: Kernvideo mit Vertiefungshinweisen, Statistiktafel, Fallenkennzeichen, Merkspruch-Schlusstafel, Musterzeile; Metadaten und Übersicht mit Stufen/Mustern. KF.1–KF.5 abgeschlossen. KF.5-Gate: 1577/1577 Tests grün, check grün mit drei bestehenden Gambit-Hinweisen; KF separat 21/21 grün. Vier geprüfte MP4-Proben und zwölf angesehene Standbilder unter /tmp/schachcoach-kurse/film/, Details im Status. Commit-Auftrag kf.commit.json enthält ready:true; SHA trägt der Runner ein.",
   "round": {
     "turns": 1,
-    "minutes": 13,
+    "minutes": 17,
     "account": "x1"
   }
 }
