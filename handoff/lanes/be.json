@@ -1,7 +1,7 @@
 {
  "lane": "be",
- "ready": "a9084fdce2cc5ef5edd80dbdc6f09963999efff1",
- "done": false,
+ "ready": "2ec24d7699870627e3e405353366e491c4b27192",
+ "done": true,
  "waits_on": [],
  "wiring": [
   ".gitignore (Integrator, 2 Zeilen, BE.28): '# Schlüsseldateien (tools/plan.mjs, tools/profil-bin.mjs) nie ins Repository' und '*.key' anhängen, damit eine versehentlich im Repo angelegte Schlüsseldatei nicht committet wird. Die Spur hat die Zeilen auf ihrem Branch zurückgenommen (12d9a5f).",
@@ -16,13 +16,20 @@
   "BE.29/BE.31 (Integrator, Hinweis): neue Texte (Statuszeile mit Zeitraum, erstellt, übernommen; Liste 'Übernahmen'; Rückfrage 'Dieses Profil ist älter als das vorhandene. Trotzdem übernehmen?'; 'Nicht übernommen. Das vorhandene Profil bleibt.'; Knöpfe aus BE.29, Speicher-voll-Hinweis) sind nur Anzeige, keine Vertonung nötig. Bitte im Browser am Handy prüfen: Statuszeile oben in Fortschritt antippen öffnet 'Übernahmen'; Übernahme einer echten Profildatei; zweite Wahl derselben Datei; ältere Datei löst die Rückfrage aus.",
   "BE.31 (Integrator, Hinweis): die Rückfrage bei älterem Profil nutzt das native confirm() (sonst nirgends in der App; binden() nimmt eine eigene Funktion über ctx.frage, falls ein In-Page-Dialog gewünscht ist).",
   "be-q1 (Integrator, Hinweis): Übungsstand der Profil-Stellungen liegt im Planer (LZ.karten['f|<EPD>']), keine zweite Tabelle; widersprechen, falls doch eine eigene IndexedDB-Tabelle gewünscht ist.",
-  "BE.28 (Integrator): echte Dateien bauen mit `node tools/profil-bin.mjs <profil.json> <schlüsseldatei außerhalb des Repos>` und profil.bin + profil.ver committen. Neue Sätze ('Neue Auswertung vom PC übernommen (Stand …).', 'Das Profil vom PC ließ sich nicht öffnen. Prüf den Link und deine Internetverbindung.', 'Die Auswertung vom PC ist noch nicht ganz hochgeladen. Sie kommt beim nächsten Öffnen der App.', 'Das Profil vom PC ist älter als das auf diesem Gerät. Das vorhandene bleibt.') sind nur Anzeige, keine Vertonung. Am Handy prüfen: Link öffnen → Adresszeile ohne #profil=, Zeile auf Heute, in Fortschritt unter Übernahmen 'Link'; Link ein zweites Mal; Link offline (Meldung, danach online klappt es ohne Link beim nächsten Start); Entfernen, dann Link erneut. sw.js geändert, C nicht hochgezählt (keine neue Datei)."
+  "BE.28 (Integrator): echte Dateien bauen mit `node tools/profil-bin.mjs <profil.json> <schlüsseldatei außerhalb des Repos>` und profil.bin + profil.ver committen. Neue Sätze ('Neue Auswertung vom PC übernommen (Stand …).', 'Das Profil vom PC ließ sich nicht öffnen. Prüf den Link und deine Internetverbindung.', 'Die Auswertung vom PC ist noch nicht ganz hochgeladen. Sie kommt beim nächsten Öffnen der App.', 'Das Profil vom PC ist älter als das auf diesem Gerät. Das vorhandene bleibt.') sind nur Anzeige, keine Vertonung. Am Handy prüfen: Link öffnen → Adresszeile ohne #profil=, Zeile auf Heute, in Fortschritt unter Übernahmen 'Link'; Link ein zweites Mal; Link offline (Meldung, danach online klappt es ohne Link beim nächsten Start); Entfernen, dann Link erneut. sw.js geändert, C nicht hochgezählt (keine neue Datei).",
+  "BE.27 (Integrator, Hinweis): Profil neu bauen mit `meine.py profil`; die Zeile 'profil.json: …' nennt jetzt 'Code … KB, ohne messung … KB (höchstens 250)'. Danach `meine.py teilen` (kürzt nur im Code die ältesten Messwerte, wenn der Rest allein passt) und `node tools/profil-bin.mjs` neu (profil.bin behält alle Messwerte). messung ist jetzt Version 2 (docs/kompetenz.md Punkt 13); die App liest Version 1 und 2, alte Profile auf den Geräten gehen weiter."
  ],
- "questions": [],
- "next": "BE.28 bereit ohne .gitignore (a9084fd; Gate grün: 674 Tests, check.mjs in Ordnung). Nächster Punkt: BE.27 (TASKS.md): `messung` im Profil verdichten, damit das gepackte Profil wieder unter 250 kB liegt (Partien per Index statt Kennung, Fehler je Partie gezählt statt einzeln, nur was meine.js wirklich liest). Erzeugt in tools/meine.py (dort 'messung' und die Größenbremse suchen), gelesen in meine.js über mitProfil (altes und neues Format lesen). Test mit erfundenen Partien: Baum bleibt erhalten, Größe unter der Grenze, Kennzahlen gleich wie mit dem alten Format. Vorher prüfen, ob meine.py/meine.js in shared_files stehen (laut Prompt nicht). Danach done setzen, falls nichts mehr offen.",
+ "questions": [
+  {
+   "id": "be-q2",
+   "text": "BE.27: messung ist jetzt rund 3,5-mal (roh) bzw. 2,7-mal (gepackt) kleiner, gemessen mit erfundenen Partien. Das echte Profil kommt damit vermutlich trotzdem nicht unter 250 kB Code: Laut BE.29 hat es 1,92 Mio. Zeichen, davon rund 1 MB messung; der Rest (Karten, Texte, Baum, Verlauf) ist etwa 0,9 MB und nach grober Schätzung gepackt schon allein über 250 000 Zeichen. Dann gibt `teilen` weiter keinen Code, Datei und Link (BE.28) gehen. Entscheidung: (a) so lassen, Datei und Link reichen, oder (b) neuer Punkt, der den Rest verdichtet (Karten/Texte)? Die Zahl 'ohne messung' beim nächsten Neubau zeigt, ob (b) nötig ist.",
+   "since": "2026-12-29"
+  }
+ ],
+ "next": "Alle Punkte im Abschnitt BE sind abgehakt; BE.27 bereit (messung Version 2, Bremse nur im Code von `teilen`; Gate grün: 677 Tests, check.mjs in Ordnung). Offen nur: Antwort auf be-q2 (Integrator/Mensch) und die wiring-Punkte. Kommt ein neuer Punkt, ihn in TASKS.md Abschnitt BE lesen und bearbeiten.",
  "round": {
-  "turns": 8,
-  "minutes": 6,
+  "turns": 45,
+  "minutes": 40,
   "account": "c3"
  }
 }
