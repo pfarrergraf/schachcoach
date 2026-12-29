@@ -1,14 +1,14 @@
 {
  "lane": "st",
- "ready": "6f57ff5",
+ "ready": "06e290d",
  "done": false,
  "waits_on": [],
  "wiring": [],
  "questions": [],
  "next": "ST.2 Kofferpacken (kette.js, ab ~Zeile 285): viele Sätze sprechen schon mit eigener Fassung (Zeile 293, 317, 325, 338, 350). Offen prüfen: Zeile 295 ask('Spiele alles von vorn bis Zug N.') und 321 ask('Noch einmal ab Zug N.') sprechen v=t (Zahl über segments, ok? sonst kürzen), 301 'Geschafft: x von y Zügen.' im Kopf, 333 Warum-Frage 'Zug N: …' (Zugnummer gesprochen weglassen), 'Dein Zug?'-artige Wiederholungen einmal je Lauf (Muster: baum.js baumSparring einmal()/gesprochen seit 1f9e728). Test in tests/st2.test.mjs. Danach Fallen (fallenLauf nutzt aufbau – prüfen), Vertiefung (vertiefung-lauf.js; tests/vertiefung-lauf.test.mjs:207/229 verlangen 'Sätze mit Zug stumm' – nach ST-Regel anpassen, wie be.test.mjs/ru9.test.mjs in 1f9e728), Lektion (app.js userMove). ST.2 erst abhaken, wenn alle Abläufe fertig und Reihenfolge/Dauer im Browser (Port 8988) geprüft sind. ST.4: KURZ_UMSTELLUNG, 'Dein Zug?', 'Richtig.' und 'Gesucht war:' (Satzteil, eine Form in baum.js, kette.js, app.js) in tools/stimme.mjs aufnehmen.",
  "round": {
-  "turns": 30,
-  "minutes": 25,
+  "turns": 8,
+  "minutes": 5,
   "account": "c1"
  }
 }

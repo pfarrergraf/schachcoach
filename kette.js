@@ -4,6 +4,7 @@
 import {Chess} from './chess.js';
 import * as Ln from './lernen.js';
 import {zuegeRichtig} from './saetze.js';
+import {sprechfassung} from './voice.js';
 
 export const BLOCK={min:2,max:8,std:5};            // Stückgröße in Zügen (ein Zug = Weiß und Schwarz)
 export const ETAPPE=5;                             // Warum-Frage alle 5 Züge
@@ -280,6 +281,8 @@ export async function kettenWahl(ctx,{system,systeme,block=BLOCK.std,modus='lern
   z();acts([['Zurück',()=>res(null)]])})}
 
 // Eine Linie lernen: Blöcke, Fehlerbehandlung, Warum-Fragen, danach Prüfung. Speichert über ctx.save().
+// ST.2: dieselbe Sprechfassung höchstens einmal je Lauf (s = Kofferpacken-Zustand), wiederholt bleibt sie stumm; die Schrift bleibt
+const gesagt=new WeakMap,einmal=(s,v)=>{let g=gesagt.get(s);if(!g)gesagt.set(s,g=new Set);return v&&!g.has(v)?(g.add(v),v):null};
 export async function kettenLauf(ctx,id,{block=BLOCK.std,direktPruefung=false}={}){stil();
  const {B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk,stand,kat,idx,save}=ctx,a=auf(idx,id),side=a.seite,th=Math.min(theorieZug(a),a.laenge);let hinweis=false;
  const W=ctx.wert||null,tiefe=sfTiefe(idx,W),be=buchende(a,W,{tiefe});
@@ -290,15 +293,15 @@ export async function kettenLauf(ctx,id,{block=BLOCK.std,direktPruefung=false}={
   const s=st=koffer(idx,id,{block});B.set(a.fen[0],{side});
   while(s.phase!='fertig'){
    if(s.phase=='zeigen'){const b=s.neuerBlock();kopf(s,s.letzterFehler?`Noch einmal der Block, Zug ${b.von} bis ${b.bis}.`:`Block: Zug ${b.von} bis ${b.bis}.`,zugListeHTML(a,b.plies,de,{ende:be}));
-    B.set(a.fen[endePly(a,b.von-1)],{side});ask(s.letzterFehler?`Noch einmal Zug ${b.von} bis ${b.bis}. Schau genau hin.`:`Zug ${b.von} bis ${b.bis}. Merk dir die Züge.`,'',s.letzterFehler?'Schau noch einmal genau hin.':'Schau zu und merk dir die Züge.');line?.('');   // Zugliste steht antippbar im Kopf (RU.9)
+    B.set(a.fen[endePly(a,b.von-1)],{side});ask(s.letzterFehler?`Noch einmal Zug ${b.von} bis ${b.bis}. Schau genau hin.`:`Zug ${b.von} bis ${b.bis}. Merk dir die Züge.`,'',einmal(s,s.letzterFehler?'Schau noch einmal genau hin.':'Schau zu und merk dir die Züge.'));line?.('');   // Zugliste steht antippbar im Kopf (RU.9)
     if(!hinweis&&th<a.laenge&&b.bis>th){hinweis=true;say(be.text,'',be.sprich)}   // RU.9: Buchende mit Bewertung und Tiefe
-    await spiel(b.plies);const aus=antippbar(ctx,a,{W,tiefe});await choose([['Ich habe sie',1,1]]);aus();alive();s.letzterFehler=null;s.starten();B.set(a.fen[0],{side});ask(`Spiele alles von vorn bis Zug ${s.ziel}.`)}
+    await spiel(b.plies);const aus=antippbar(ctx,a,{W,tiefe});await choose([['Ich habe sie',1,1]]);aus();alive();s.letzterFehler=null;s.starten();B.set(a.fen[0],{side});{const t=`Spiele alles von vorn bis Zug ${s.ziel}.`;ask(t,'',einmal(s,t))}}
    const x=s.schritt();
    if(x.art!='ende'){await zugSpielen(ctx,s,x,true);continue}
    if(x.art=='ende'){bar?.(1);acts([]);kofferVerbuchen(stand,idx,id,s.ergebnis());save?.();
     for(const z of x.fragen)await warumFrage(ctx,s,id,z);
     if(s.phase=='fertig')break;
-    kopf(s,`Geschafft: ${s.gelernt} von ${a.laenge} Zügen.`);ask('Wie viele Züge weiter?');
+    kopf(s,`Geschafft: ${s.gelernt} von ${a.laenge} Zügen.`);ask('Wie viele Züge weiter?','',einmal(s,'Wie viele Züge weiter?'));
     const w=await choose([[`+${s.G} Züge`,s.G,1],['+2',2],['+3',3],['+8',8],['Prüfung',-1],['Schluss',-2]].filter((x,i,l)=>l.findIndex(y=>y[1]==x[1])==i));alive();ask('');
     if(w==-1)break;if(w==-2){fertigKoffer(ctx,id,s);return{gelernt:s.gelernt}}
     s.weiter(w)}}
@@ -314,11 +317,11 @@ async function zugSpielen(ctx,s,x,block=false){const {B,say,ask,acts,input,choos
  const [Ur,Bm]=await ruLaden(ctx);alive();const H=Ur?.hilfe(ctx.ru,ctx.rb[side],x.fen,x.soll)||null,hf=Bm?.ruHilfe(ctx,Ur,H,{side,fen:x.fen,von:x.lan.slice(0,2)});
  bar?.(x.ply/endePly(a,s.ziel));acts([['Tipp',()=>hf?hf.tipp():ctx.hint?.(x.lan.slice(0,2))]]);
  const {m}=await input(side);alive();const r=s.antworte(m.san);if(r.ok){if(hf){acts([]);await hf.richtig(ctx.stand,(side=='w'?'weiss':'schwarz')+' '+Ur.epd(x.fen));alive()}return}
- acts([]);if(hf){await hf.falsch(m);alive()}const c=new Chess(x.fen),mm=c.move(r.soll);B.set(c.fen(),{side,last:mm});say(`Gesucht war ${de(r.soll)} (Zug ${r.n}).`,'trap',`Gesucht war: ${de(r.soll)}.`);
- {const e=ctx.erklaere?.(x.fen,r.soll);if(e?.t)say(`${de(r.soll)}. ${e.t}`)}hf?.nah();   // Warum dieser Zug (TE.8); bei richtigen Zügen bleibt die Kette ohne Text im Fluss
+ acts([]);if(hf){await hf.falsch(m);alive()}const c=new Chess(x.fen),mm=c.move(r.soll);B.set(c.fen(),{side,last:mm});say(`Gesucht war ${de(r.soll)} (Zug ${r.n}).`,'trap',einmal(s,`Gesucht war: ${de(r.soll)}.`));
+ {const e=ctx.erklaere?.(x.fen,r.soll);if(e?.t){const t=`${de(r.soll)}. ${e.t}`;say(t,'',einmal(s,sprechfassung(t)))}}hf?.nah();   // Warum dieser Zug (TE.8); bei richtigen Zügen bleibt die Kette ohne Text im Fluss
  const v=await choose([[r.von==1?'Von Zug 1 wiederholen':`Ab Zug ${r.von} wiederholen`,1,1],...(block?[['Block noch einmal zeigen',2]]:[])]);alive();
  if(v==2){s.zeigen();return}
- s.ab(r.von);B.set(a.fen[s.pos],{side});ask(`Noch einmal ab Zug ${r.von}.`)}
+ s.ab(r.von);B.set(a.fen[s.pos],{side});{const t=`Noch einmal ab Zug ${r.von}.`;ask(t,'',einmal(s,t))}}
 // Nach einer Prüfung: nur die Stelle mit dem Fehler üben. Beginnt wenige Züge davor und geht bis zur schon gelernten Tiefe.
 export async function fehlerRunde(ctx,id,{tiefe}){stil();const {B,say,ask,acts,bar,stand,idx,talk}=ctx,a=auf(idx,id),n=Math.min(a.laenge,tiefe+1),st=status(stand,idx,id),von=rueckZug(n),s=koffer(idx,id);
  s.ab(von,Math.max(n,st.gelernt,st.rekord));talk.innerHTML=`<div class="kt">${kopfHTML(idx,a)}<div class="mut">Zug ${von} bis ${s.ziel}. Bei einem Fehler geht es nur ein paar Züge zurück.</div></div>`;
@@ -328,9 +331,10 @@ export async function fehlerRunde(ctx,id,{tiefe}){stil();const {B,say,ask,acts,b
 function fertigKoffer(ctx,id,s){const e=s.ergebnis();uebergabe(ctx.stand,ctx.kat,ctx.idx,id,{ok:e.ok,falsch:e.falsch});ctx.save?.()}
 // Warum-Frage (Etappe 5, 10, 15, 20 oder 'a' = Abweichung des Gegners). Antwort wird verbucht; die Erklärung wird gesprochen.
 // ZG.5: Frage und Erklärung stehen in der Stellung, nach der sie fragen (frageStellung), damit die Vorführung dort zeigt; danach wieder das Ende des Blocks.
+// ST.2: die Zugnummer der Frage steht nur in der Schrift.
 async function warumFrage(ctx,s,id,z){const {B,say,ask,choose,alive,stand,save,de}=ctx,f=s.frage(z);if(!f)return;
  const a=s.a,stell=(i)=>B.set(a.fen[i],{side:a.seite,last:i?new Chess(a.fen[i-1]).move(a.zuege[i-1]):undefined}),q=z=='a'?null:frageStellung(a,z,f.q,de);if(q)stell(q.ply);
- ask(z=='a'?`Der Gegner weicht ab. ${f.q}`:`Zug ${z}: ${f.q}`);const v=await choose(f.o.map((t,i)=>[t,i]));alive();const ok=v==f.r;warumVerbuchen(stand,id,ok);ask('');say(ok?`Richtig. ${f.w}`:`Nicht ganz. ${f.w}`,ok?'good':'trap');save?.();await choose([['Weiter',1,1]]);alive();if(q)stell(endePly(a,s.gelernt))}
+ ask(z=='a'?`Der Gegner weicht ab. ${f.q}`:`Zug ${z}: ${f.q}`,'',z=='a'?undefined:f.q);const v=await choose(f.o.map((t,i)=>[t,i]));alive();const ok=v==f.r;warumVerbuchen(stand,id,ok);ask('');say(ok?`Richtig. ${f.w}`:`Nicht ganz. ${f.w}`,ok?'good':'trap');save?.();await choose([['Weiter',1,1]]);alive();if(q)stell(endePly(a,s.gelernt))}
 
 // Prüfung: ohne Anzeige, ohne Tipp. Ergebnis wird verbucht und als Zugkarten übergeben. Rückgabe {tiefe, von, rekord, neuerRekord, fehler, abzweig}.
 export async function pruefen(ctx,id){stil();const {B,say,ask,acts,input,pause,alive,bar,de,talk,stand,kat,idx,save}=ctx,a=auf(idx,id),side=a.seite,vorher=status(stand,idx,id).rekord,t0=Date.now();
