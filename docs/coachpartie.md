@@ -1,0 +1,235 @@
+# Coach-Partie (`coachpartie.js`)
+
+PLAN.md, Abschnitt 21: Eröffnungen mit dem Coach üben statt Linien pauken. Der Coach ordnet jeden eigenen Zug unter den
+Möglichkeiten ein, begründet ihn, lässt die Wahl und spielt wie echte Gegner. Dieses Dokument wächst mit den Punkten CO.1
+bis CO.8; vollständig wird es mit CO.8.
+
+## Urteil über den Zug (CO.1)
+
+```js
+import * as Co from './coachpartie.js';
+const r = await Co.urteil(fen, 'Bf4', {baum: {weiss, schwarz}, wert, rechne, warum, unterschied});
+// r = {stufe, rang, abstand, bester, haupt, quelle, cp, bestCp, autopilot, weg, folge, mehr, gruende:[{art, text}], satz, fertig}
+```
+
+Wie `widerlegung.js` (WL.6) in zwei Teilen, damit der Coach sofort antwortet:
+
+- `urteilKurz(fen, zug, quellen)`: Stufe, Rang, Abstand, Autopilot, Gründe und Satz nach **höchstens zwei** Aufrufen von
+  `rechne` (Varianten vor dem Zug; ist der Zug nicht darunter, die Stellung danach), aus dem Baum ohne Aufruf. Keine
+  Folge; bei `ungenau` und `fehler` steht `weg` (Ergebnis entlang der schon gelieferten Zeile, siehe Gründe) und
+  `mehr: true`, wenn es etwas zum Nachrechnen gibt.
+- `urteilMehr(r, quellen)`: rechnet die Folge (`widerlegung.js`, bis zu sieben Aufrufe), Gründe und Satz neu; die Stufe
+  bleibt. Ohne `mehr` gibt es `r` unverändert zurück. Der Ablauf ruft es erst, wenn er die Folge zeigt, und sagt dann
+  nur die Folge und `neu` (Gründe, die die Kurzfassung noch nicht hatte), nie den ganzen Satz noch einmal. Was die
+  Kurzfassung gesagt hat, nimmt `urteilMehr` nicht zurück: trägt die Folge nicht (bricht ab oder bleibt offen), bleibt
+  `weg` der Grund.
+- `urteil` = beides nacheinander (Werkzeuge, Tests).
+
+- `baum`: Bäume aus `baum.js` (`Bm.baum(daten,'weiss'|'schwarz')`), auch ein einzelner Baum. Gesucht wird über den
+  FEN-Schlüssel, also auch nach Zugumstellung und ab einer benannten Stellung; genommen wird der Baum der Seite am Zug.
+- `wert(fen)`: vorgerechnete Zeilen wie `rechne` oder `null`.
+- `rechne(fen, {alle, multi})`: Stockfish im Browser, dieselbe Schnittstelle wie in `widerlegung.js` (`[{cp, pv, depth}]`,
+  cp aus Sicht der Seite am Zug, Matt = ±(10000−10n)). Das Urteil fragt mit `multi: 3`.
+- `warum` (optional): `warum.json`. `unterschied(fen, zug, bester)` (optional): Satz der Spur ru, wenn es sie gibt.
+
+### Quellen in dieser Reihenfolge
+
+1. **Repertoire-Baum.** Der eigene Zug `e.m` ist `bester` („Das ist der Zug deines Repertoires.“), ein Zug aus `e.ok`
+   ist `gleich`. Dafür wird nicht gerechnet. Der Baum hat für `ok`-Züge keinen eigenen Wert; sie stehen dort, weil
+   `tools/repertoire.py` sie mit Stockfish (Tiefe 16) als gleichwertig gefunden hat.
+2. **Vorgerechnete Werte** (`wert`).
+3. **Rechnung im Browser** (`rechne`, drei Varianten). Ist der gespielte Zug nicht unter den drei, wird die Stellung
+   danach gerechnet und ihr Wert umgedreht; sein Rang ist dann `null` („nicht unter den drei besten“).
+
+Ohne Baumtreffer und ohne Wert gibt es kein Urteil: `stufe: null`, `fertig: false`, Satz „Die Rechnung ist hier noch
+nicht fertig.“
+
+### Stufen und Schwellen
+
+| Stufe | Bedingung | Begründung der Schwelle |
+|---|---|---|
+| `bester` | Zug des Repertoires oder Rang 1 (gleicher Wert wie der beste zählt als Rang 1) | – |
+| `gleich` | `ok`-Zug im Baum oder höchstens **10** Hundertstel hinter dem besten | 10 cp liegen unter dem Rauschen einer Rechnung im Browser (Tiefe und Lauf ändern den Wert eines Zugs um diese Größe); TASKS CO.1 |
+| `spielbar` | Rang 2 oder 3, höchstens **40** Hundertstel hinter dem besten, kein Materialverlust auf dem eigenen Weg | 40 cp ist auch die Grenze, ab der `tools/repertoire.py` einen Notizzug verwirft: Was darunter liegt, darf ein Repertoire sein. Materialverlust: `widerlegung.js` `vorschau` entlang der Zeile des Zugs, wie `urteilVon` |
+| `ungenau` | sonst unter **150** Hundertstel | – |
+| `fehler` | ab **150** Hundertstel | Dieselbe Grenze, ab der `repertoire.json` einen Gegnerzug als Fehler (`k:'f'`) führt (`sf.fehler`); Baum und Coach nennen dasselbe einen Fehler |
+
+- **Außerhalb der drei Varianten** (Rang `null`) gilt ein Zug, der höchstens 40 Hundertstel verliert und kein Material
+  hergibt, ebenfalls als `spielbar` („Dein Zug ist nicht unter den drei besten, aber nah dran.“). Er ist mindestens
+  viertbeste Möglichkeit; ihn „ungenau“ zu nennen, weil die Rechnung nur drei Varianten zeigt, widerspräche dem Grundsatz
+  „Urteil statt richtig oder falsch“ (Beispiel aus der Aufnahme: 1.e4 c5 2.c3 lag einmal 13 Hundertstel hinter 2.Sf3 und
+  war nicht unter den drei).
+- **Entschiedene Stellungen.** Werte werden bei ±10 Bauern gekappt (Matt eingeschlossen). Zwei Züge, die beide
+  entschieden gewinnen, haben Abstand 0; der Unterschied zwischen zwei Matts ist kein Bauernabstand.
+- **Autopilot** ist kein eigener Rang, sondern ein Zusatz zu `ungenau` oder `fehler`: Der gespielte Zug ist der Zug des
+  Systems aus den verwandten Stellungen, und der Baum hat hier einen anderen Zug. Verwandt heißt: die anderen Antworten
+  des Gegners auf denselben Zug (Geschwister im Baum). Zug des Systems ist der eigene Zug, den dort die meisten haben,
+  wenn es mindestens zwei sind. Pflichtfall: nach 1.d4 ist Lf4 der Zug gegen …d5, …Sf6, …e6, …c6, …d6; nach 1…e5 ist
+  2.Lf4 ein Fehler (…exf4), also „Jetzt bist du in den Autopiloten gefallen. Gegen …d5, …Sf6 und …e6 ist Lf4 dein Zug,
+  hier nicht.“ Genannt werden höchstens drei Stellungen.
+
+### Bester Zug und Zug des Repertoires
+
+`bester` ist immer der Zug, an dem Rang und Abstand gemessen sind (die beste Zeile der Werte oder, bei Rang 1, der
+gespielte Zug); jeder Vergleichssatz („Noch besser ist …“, „Stockfish zieht … vor“) nennt ihn. Der Zug des Baums steht
+getrennt in `haupt` (für „Zurück zur Hauptvariante“). Weicht er vom besten ab, sagt der Coach das als Tatsache: „Dein
+Repertoire spielt hier ….“ Sonst könnte er nach 1.d4 d5 2.Sc3 „Noch besser ist Lf4“ sagen, obwohl die Rechnung Lf4
+schlechter sieht als Sc3 (der Baumzug darf bis 25, aus den Notizen bis 40 Hundertstel hinter dem besten liegen).
+
+### Gründe
+
+In dieser Reihenfolge, jeder höchstens einmal:
+
+1. `warum`: der Satz aus `warum.json` zum gespielten Zug (bei `bester`/`gleich` sein `warum`, sonst der Satz aus `nicht`
+   des besseren Zugs).
+2. `folge`: bei `ungenau` und `fehler` die Widerlegung aus `widerlegung.js` (`r.folge`); ihr Ergebnis („Schwarz gewinnt
+   einen Läufer.“) ist nur dann ein Grund, wenn die Folge mit Matt oder gesichertem Gewinn endet (`ende` `matt` oder
+   `gewinn`). Bei stillen Zügen bricht sie nach sieben Halbzügen ab, oft mitten in einem Tausch; dieses Material zu nennen
+   wäre falsch (1.e4 e5 2.Sf3 Sc6 3.a3 endete so mit „gewinnt einen Springer“).
+   Vor `urteilMehr` gilt stattdessen `weg`: die Zeile, die die Rechnung zum eigenen Zug schon geliefert hat, bis zu fünf
+   Halbzüge; ein Grund nur bei Matt oder einem Gewinn, den der nächste Zug der Zeile nicht zurückschlägt. Endet die
+   Zeile direkt nach dem Gewinn, bleibt es offen (kein Grund), weil das Zurückschlagen nicht zu prüfen ist.
+3. `faustregel`: Warnregeln aus `faustregeln.js` (`erkenne`, Art `warnung`), nicht bei `spielbar`.
+4. `unterschied`: Satz der Spur ru, wenn übergeben.
+5. `warum` des besseren Zugs.
+6. Sonst ehrlich der Abstand: „Stockfish zieht … vor, um 0,2 Bauern; der Unterschied ist klein.“ (bis 40 Hundertstel),
+   „…; einen einfachen Grund dafür gibt es hier nicht.“ (darüber), „…; der Unterschied ist entscheidend.“ (ab 10 Bauern).
+   Steht die Folge noch aus (`mehr`), sagt die Kurzfassung das nicht: erst `urteilMehr` weiß, ob es keinen Grund gibt.
+
+### Tests
+
+`tests/coachpartie.test.mjs` mit echten Werten aus `tests/coachpartie-faelle.mjs` (Stockfish nativ, Tiefe 16). Neu
+aufnehmen: `STOCKFISH=$(which stockfish) node tests/coachpartie-aufnahme.mjs` (die Fälle der Tests stehen im Skript;
+weitere als `'Züge|Zug'`, z. B. `'e4 e5|Qh5'`). Die Werte schwanken von Lauf zu Lauf um einige Hundertstel, danach die
+Tests prüfen. Fehlt dem Test eine Stellung, bricht er ab.
+
+## Die Runde (CO.2)
+
+`runde(start, quellen, optionen)` ist der reine Zustand einer Coach-Partie; der Ablauf auf dem Bildschirm
+(`coachpartie-lauf.js`) fragt ihn Schritt für Schritt ab. Start ab Zug 1 eines Systems (`{system}`; die Farbe folgt aus
+dem Baum) oder ab einer Stellung (`{farbe, pfad}` oder `{farbe, fen}`: Lektion, Falle, benannte Stellung).
+`quellen.system` geht auch an `urteilKurz`: an Knoten mit mehreren eigenen Zweigen (Wurzel von Weiß: d4 Londoner,
+e4 Italienisch) ist der Zug des Repertoires der Zweig ins gewählte System (`eigenZug`).
+
+### Gegnerzug
+
+Erste Quelle mit Antwort, alles in `gegnerKandidaten` (eine Stelle, damit sich die Quelle leicht tauschen lässt):
+
+1. `vorrat(fen)` (Spur vr), sobald vorhanden.
+2. Repertoire-Baum: Gegnerzüge `g` nach Anteil gewichtet (wie das Sparring), Linien, die du noch nicht kennst (`lu`),
+   nur mit `luecken`; im gewählten System nur Züge, die darin bleiben (Caro-Kann: 1.e4, Slawisch: 1.d4).
+3. `human.json`: Züge ab 2 % (`K.MENSCH_MIN`, wie die Gegnerknoten des Baums), nach Anteil.
+4. `book.json`: Züge höchstens 30 Hundertstel hinter dem besten (`K.BUCH_CP`), gleich gewichtet – das Buch kennt
+   keine Häufigkeit, nur Werte; 30 Hundertstel liegen im Rauschen der Buchwerte.
+5. `spiele(fen)`: Stockfish auf der gewählten Stufe.
+
+Jede Runde anders: `gesehen` ist die Menge der Schlüssel `epd|SAN` (wie die Zugkarten `z|<epd>|<SAN>`). Ungesehene
+Züge gehen vor, aber nur ab 2 % Anteil (`K.SELTEN`, wie der Vorrat): sonst käme ein Zug, den kaum jemand spielt, nur
+deshalb früh, weil er neu ist. Sind alle gesehen, wieder nach Anteil.
+
+### Ablauf und Schwellen
+
+- Vor dem eigenen Zug sagt der Coach, wo man steht (`lage`): Name, wenn er neu ist, den Zug des Gegners, ob er vom
+  Plan abweicht oder ein Fehler ist, den Hinweis des Baums. Nie den erwarteten Zug: Hinweise, die ihn englisch oder
+  deutsch enthalten, und die Hinweise zu Fehlern des Gegners („bestrafen: dxe5“) entfallen. Was der Gegnerzug ändert,
+  kommt aus den Hinweisen des Baums zur Stelle (Übergang, Zugumstellung; der Hinweis zum Gegnerfehler nicht, dafür
+  steht „Das ist ein Fehler des Gegners“) und vom Begleiter (`quellen.begleite`, mit dem ganzen Weg ab Grundstellung,
+  auch dem Startweg einer Lektion; ab bloßer Stellung ohne Weg schweigt er); alles durch denselben Filter, jeder Text
+  einmal. Fallen-Notizen des Baums kommen erst, wenn der Zug steht (`hinweise` von `antworte` bzw. `waehle`): sie nennen
+  oft die Lösung („Antworte sofort 4.d4!“), und der Coach stellt die Falle, statt sie anzukündigen (PLAN 21.5).
+- `bester`, `gleich`: weiter. `spielbar`: Wahl „In meiner Variante weiter“ oder „Zurück zur Hauptvariante“ – nur im
+  Baum; außerhalb gibt es keine Hauptvariante, zu der es zurückginge, dann geht es weiter.
+  `ungenau`, `fehler`: Folge zeigen (`mehr`, `mehrSaetze`: nur Schritte und neue Gründe, nie der Satz der Kurzfassung
+  noch einmal), zurücknehmen, neu versuchen. Nach dem zweiten Fehlversuch (`K.VERSUCHE`) zeigt der Coach den Zug und
+  spielt ihn: eine dritte Runde Raten lehrt nichts mehr, und die Runde darf nie hängen.
+- Ende vor dem eigenen Zug nach Zug 12 bis 15 (`K.ENDE_VON`, `K.ENDE_BIS`, je Runde per Zufall): der Baum reicht in
+  den Kernsystemen bis Halbzug 20, danach ist die Eröffnung gespielt. Entschieden ab 300 Hundertsteln nach dem eigenen
+  Zug (`K.ENTSCHIEDEN_CP`, eine Figur): weiter üben lehrt dann keine Eröffnung mehr. Matt, Remis und Wunsch immer.
+- Abschluss: Abweichungen (erster Versuch nicht der Zug des Repertoires, bei `gleich` außerhalb des Baums nicht),
+  was merken (Gründe der ungenauen Züge und Fehler, höchstens drei), Karten (Stellen mit `ungenau` oder `fehler` im
+  ersten Versuch, mit dem Zug des Repertoires, sonst dem besten), neu gesehene Schlüssel für die nächste Runde.
+
+Tests: `tests/coachpartie-runde.test.mjs` (ohne Rechnung: Züge im Baum brauchen keine, sonst Werte aus den Fällen oder von Hand).
+
+### Auf dem Bildschirm (`coachpartie-lauf.js`)
+
+`coachLauf(ctx, start, quellen, opt)` bekommt wie `baumSparring` alles übergeben (`ctx`: Brett `B`, `say`, `ask`, `acts`,
+`input`, `choose`, `pause`, `alive`, `bar`, `de`, `talk`, `hint`, `begleite`); er rechnet nicht selbst und kennt weder
+`engine.js` noch `app.js`. Je Schritt der Runde:
+
+- Gegnerzug: Brett setzen.
+- Eigener Zug: die Sätze der Lage, dann der Zug (oder „Runde beenden“, ohne Umweg über `app.js`: der Knopf und das Brett
+  laufen um die Wette). Das Urteil der Kurzfassung genau einmal je Antwort. `wahl`: die zwei Knöpfe aus `WAHL`.
+  `nochmal`: Folge über `s.mehr` und `mehrSaetze` auf dem Brett, dazu nur die neuen Gründe, „Zurücknehmen“, Brett vor den
+  Zug, „Nimm den Zug zurück …“. `zeigen`: „Hier spielst du …“, Brett nach dem Zug; der Satz des Urteils nicht noch einmal,
+  wenn er derselbe ist wie beim ersten Versuch.
+- Ende: der Satz des Endes, der Abschluss (wo abgewichen, was merken, Karten), „Noch eine Runde“ mit allem, was schon
+  gesehen ist (Ungesehenes zuerst) oder „Fertig“. Rückgabe `{runden, abschluss, alle, gesehen}`; verbucht wird beim Einbau.
+
+Alles Gesagte läuft über `say`, damit die Vorführung auf dem Brett (Spur zg) von selbst greift. Feste Sätze sprechen,
+Sätze mit Zug oder Zahl bleiben stumm; Begleitersätze behalten Klasse und Stimme. Züge stehen in deutscher Notation, auch
+nach „…“ (`deText`: `de` aus `explain.js` wandelt nur nach Leerzeichen, Punkt oder Klammer). Tests:
+`tests/coachpartie-lauf.test.mjs` mit einem Schein-Kontext.
+
+## Fallen-Runde (CO.3)
+
+PLAN 21.5: „Selbst üben“ heißt eine Runde ab dem ersten Zug. Der Coach stellt die Falle, indem er ihre Züge spielt; er
+kündigt sie nicht an und sagt den Zug nicht vor.
+
+```js
+const f = Co.falleAusLektion(L);            // oder Co.falleAusFolge(F, baum), Co.falleAusTrap(t)
+const V = Co.varianten(f, {baum, mensch, buch, vorrat});
+const s = Co.runde(Co.falleStart(f, V[0]), quellen, {rng});   // weiter wie jede Runde: schritt, antworte, waehle, abschluss
+```
+
+Quellen einer Falle, jede wird zu `{farbe, pfad, ab, ok, alt, extra}` (`pfad` in SAN ab der Grundstellung, `ab` = Stelle,
+an der der Gegner abzweigen kann):
+
+- **Lektion** (`istFallenLektion`: `kind` avoid oder „Falle“ in einer Frage): `pfad` ist die Zeile der Lektion. Abzweigung
+  nach dem kritischen eigenen Zug: dem ersten mit `w` (vorgeführter Fehler), „Falle“ in `q` oder einer `v`-Variante der Art
+  `falle`. `ok` der Lektion zählt als gleich gut, `alt` sind weitere Pfade. Ohne kritischen Zug gibt es nur Zeile und `alt`
+  (etwa „Englund-Gambit: gegen …d6, …Lc5 und …f6“: drei Runden).
+- **Folge „Zeig mir“**: die Teile als Ketten (neu ab jedem `s`; Teile mit `fen` beginnen nicht beim ersten Zug und
+  entfallen). `pfad` ist die längste Kette, auf der jeder eigene Zug im Baum steht; Teile, die einen Fehler vorführen
+  (`Bc3??`), fallen so weg. Der Pfad endet mit einem eigenen Zug. Abzweigung nach dem eigenen Zug an der letzten Stelle,
+  an der eine Kette einen eigenen Fehler zeigt (`?`, `??`, `?!`), sonst nach dem ersten eigenen Zug mit `!` hinter dem
+  Startweg.
+- **traps.json**, nur Einträge im Repertoire (`trapsImRepertoire`: jede Stellung von `line` im Baum der eigenen Farbe;
+  zur Zeit drei): `pfad` = `line`, `bad` (Fehler des Gegners), `punish` (deine Strafe). Abzweigung am Fehler; `best`
+  gehört dazu.
+
+`varianten`: zuerst der Pfad der Quelle, dann die anderen Antworten an der Abzweigung aus `gegnerKandidaten` (dieselbe
+Stelle wie in der Partie: Vorrat, Baum, `human.json`, `book.json`), ab `K.SELTEN` (2 %), Fehler des Gegners eingeschlossen,
+nach Anteil; dann die weiteren Pfade der Lektion. Eine Abzweigung läuft im Baum weiter (eigener Zug des Baums, Gegner mit
+seinem häufigsten Zug), bis `K.FALLE_TIEFE` = 2 eigene Züge darauf stehen: genug, um zu zeigen, dass man die Antwort kennt
+(gegen …Sb4 Sd4 und nach …c5 Tb1), ohne in eine neue Linie zu geraten. Höchstens `K.VARIANTEN_MAX` = 5 Varianten.
+`vertiefung.json` (Spur vt) liegt noch nicht vor; sie käme als weitere Quelle an derselben Stelle dazu.
+
+Pflichtfall Englund-Gambit (Lektion `englund` und Folge `zeig-london-autopilot`): Abzweigung nach 6.Sc3, drei Runden:
+…Lb4 (Tb1, Tb3), …Sb4 (Sd4 hält c2, nach …c5 Tb1), …Da3 (Fehler, Sb5).
+
+Die Runde mit `start.linie`:
+
+- Solange die Partie der Linie folgt, spielt der Coach ihre Züge (`quelle: 'falle'`, mit der Kante des Baums für die
+  Lage). Maßstab des eigenen Zugs ist der Zug der Linie (`quellen.soll`, Urteil mit `quelle: 'linie'`, wenn der Baum dort
+  etwas anderes spielt: „Das ist der Zug dieser Übung.“); der Zug des Baums zählt dann als gleich gut.
+- Ungenau oder Fehler: wie sonst zurücknehmen und neu versuchen, nach dem zweiten Versuch zeigt der Coach den Zug der
+  Linie. Ein anderer brauchbarer Zug (bester, gleich, spielbar) verlässt die Falle: Wahl „In meiner Variante weiter“ oder
+  „Zurück zur Falle“ (`WAHL.falle`). Ein Zug ohne Urteil (keine Werte) verlässt die Linie und zählt nie als bestanden.
+- Ende `falle` („Hier endet die Variante.“), wenn die Linie gespielt ist und der eigene Zug darauf steht; endet sie mit
+  dem Gegner (gut ein Viertel der Varianten, etwa der beste Zug aus `traps.json`, den der Baum nicht weiterkennt), nach
+  der Antwort darauf: Die misst sich am Baum oder an der Rechnung, wie jeder Zug (zurücknehmen, zeigen); ohne Urteil zählt
+  sie nicht. Endet die Linie mit Matt, bleibt „Matt“ das Ende, bestanden ist sie trotzdem. Das Ende nach Zug 12 bis 15
+  und „entschieden“ gelten nur außerhalb der Linie (Fallen-Stellungen sind oft einseitig).
+- Abschluss mit `bestanden`: `true`, wenn die Linie zu Ende gespielt ist und der Coach keinen Zug zeigen musste
+  (Fehlversuche zählen nicht: PLAN 21.5, „nimmt zurück und versucht es neu“); `false` sonst (dieselbe Variante noch
+  einmal); `null`, wenn die Wahl die Linie verlassen hat. Letzter Satz entsprechend `bestanden`, `nichtBestanden` oder
+  `umgangen`; der Ablauf fügt nach dem Bestehen „Der Gegner kann auch anders angreifen. Nächste Variante?“ an, wenn es eine gibt
+  (TASKS nennt den Satz mit „Er“; kein Satz nennt eine Person).
+
+Annahme: Wer an einer Stelle der Linie einen gleich guten anderen Zug spielt (4.Sc3 statt Lf4), bekommt die Wahl; „meine“
+spielt normal weiter, die Variante zählt dann nicht. Tests: `tests/coachpartie-falle.test.mjs`.
+
+## Feste Sätze
+
+`Co.FEST`. Sätze ohne `{…}` sind fest und können aufgenommen werden; Sätze mit Zug oder Zahl bleiben stumm.

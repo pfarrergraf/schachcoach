@@ -1,0 +1,91 @@
+# Spur CO – Coach-Partie: Eröffnungen flexibel üben statt Linien pauken
+
+## Stand
+
+- **CO.1 erledigt** (b0e1e1a, Nachtrag: Vergleich nur mit dem gemessenen Zug): `coachpartie.js` mit `urteil(fen, zug, {baum, wert, rechne, warum, unterschied})` → Stufe
+  (`bester`, `gleich`, `spielbar`, `ungenau`, `fehler`), Rang, Abstand, bester Zug, Zug des Repertoires, Quelle,
+  Autopilot, Folge (`widerlegung.js`), Gründe und Satz. Quellen: Baum (Zug und `ok`, ohne Rechnung), vorgerechnete Werte,
+  Rechnung (MultiPV 3; Zug außerhalb der drei: Stellung danach gerechnet). Schwellen 10 / 40 / 150 cp, begründet in
+  `docs/coachpartie.md`. Pflichtfall 1.d4 e5: dxe5 `bester` (Baum), 2.Lf4 `fehler` mit Autopilot („Gegen …d5, …Sf6 und
+  …e6 ist Lf4 dein Zug, hier nicht.“) und Folge …exf4 („Schwarz gewinnt einen Läufer.“). 14 Tests mit echten
+  Stockfish-Werten (Tiefe 16, `tests/coachpartie-faelle.mjs`, Aufnahme `tests/coachpartie-aufnahme.mjs`).
+
+- **CO.2 Teil 1** (39025eb): `urteilKurz` (Stufe, Satz, höchstens zwei Aufrufe von `rechne`, keine Folge) und
+  `urteilMehr` (Folge aus `widerlegung.js` auf Abruf, Gründe und Satz neu, Stufe bleibt); `urteil` = beides. Die
+  Kurzfassung nimmt als Grund den Weg entlang der schon gelieferten Zeile (`weg`: Matt oder Gewinn, den die Zeile nicht
+  zurückschlägt), so steht „Schwarz gewinnt einen Läufer.“ beim Pflichtfall schon ohne Folge. `urteilMehr` nimmt nichts
+  zurück (trägt die Folge nicht, bleibt `weg` Grund) und liefert `neu`: nur das sagt der Ablauf beim Zeigen der Folge. 20 Tests.
+- **CO.2 Teil 2** (77c7ef4): `runde(start, quellen, optionen)` in `coachpartie.js`, reiner Zustand mit `schritt()`
+  (Gegnerzug, eigener Zug mit Lage, Ende), `antworte(san)` (`weiter` | `wahl` | `nochmal` | `zeigen`), `waehle('meine'|'haupt')`,
+  `mehr(urteil)`, `beende()`, `abschluss()` (Abweichungen, was merken, Karten `z|<epd>|<SAN>`, neu gesehene Schlüssel).
+  Gegnerzug (`gegnerZug`, Zugriff an einer Stelle): `vorrat(fen)` → Baum (Anteil, im System, ohne Lücken) → `human.json`
+  (ab 2 %) → `book.json` (höchstens 30 cp hinter dem besten) → `spiele(fen)` (Stockfish). Ungesehenes zuerst (Schlüssel
+  `epd|SAN`, nur Züge ab 2 %). Lage vor dem eigenen Zug: Name (wenn neu), Gegnerzug, Abweichung/Fehler des Gegners,
+  Hinweis des Baums – nie der erwartete Zug. `urteilKurz` kennt `quellen.system` (Italienisch: 1.e4 ist der Zug des
+  Repertoires). `mehrSaetze(m)`: beim Zeigen der Folge nur Schritte und `neu`. 15 Tests (`tests/coachpartie-runde.test.mjs`).
+- **CO.2 erledigt** (2584cf8, 9bb7cd9): `coachpartie-lauf.js` mit `coachLauf(ctx, start, quellen, opt)`, Kontext wie
+  `baumSparring`. Gegnerzug aufs Brett; eigener Zug: Lage, Zug oder „Runde beenden“ (Knopf und Brett um die Wette, kein
+  Eingriff in `app.js`), Urteil der Kurzfassung einmal je Antwort, `wahl` mit den zwei Knöpfen, `nochmal` Folge auf dem
+  Brett + nur neue Gründe, „Zurücknehmen“, Brett vor den Zug; `zeigen` „Hier spielst du …“; Abschluss (abgewichen, was
+  merken, Karten) und „Noch eine Runde“ mit allem Gesehenen. Lage jetzt auch mit Hinweisen des Baums (Übergang,
+  Zugumstellung, Falle) und dem Begleiter (`quellen.begleite` bzw. `ctx.begleite`, Weg ab Grundstellung inkl. Startweg),
+  durch denselben Filter; Fallen-Notizen des Baums erst nach dem Zug (sie nennen oft die Lösung), Begleiter schweigt ab
+  bloßer Stellung. `spielbar` außerhalb des Baums: keine Wahl, weiter. `deText`: deutsche Notation auch nach „…“
+  (`de` aus `explain.js` lässt `…Nf6` stehen – dort nicht geändert, Shared File). 9 neue Tests (`tests/coachpartie-lauf.test.mjs`
+  mit Schein-Kontext, 2 in `coachpartie-runde`). Gate grün (720 Tests, check ok). Offen für den Einbau: Karten aus dem Abschluss verbuchen.
+- **CO.3 Teil 1** (da1e896): Fallen-Runde als reiner Zustand in `coachpartie.js`. Quellen → `{farbe, pfad, ab, ok, alt, extra}`:
+  `falleAusLektion` (kind avoid oder „Falle“ in `q`; Abzweigung nach dem kritischen eigenen Zug mit `w`/„Falle“),
+  `falleAusFolge(F, baum)` (längste Kette, deren eigene Züge im Baum stehen; vorgeführte Fehler fallen weg; Abzweigung an
+  der letzten Stelle mit eigenem `?`-Zug), `falleAusTrap` (nur `trapsImRepertoire`, zur Zeit 3: line + bad + punish, `best`
+  als Variante). `varianten(f, quellen)`: Pfad der Quelle, dann die Antworten an der Abzweigung aus `gegnerKandidaten`
+  (Vorrat/Baum/human/book, ab 2 %, nach Anteil), im Baum weitergeführt bis 2 eigene Züge, höchstens 5. `runde` mit
+  `start.linie` (`falleStart(f, v)`): Coach spielt die Linie (`quelle 'falle'`), Zug der Linie ist Maßstab (`quellen.soll`,
+  Urteil `quelle 'linie'`), anderer brauchbarer Zug → Wahl „Zurück zur Falle“, ohne Werte verlässt er die Linie; Ende
+  `falle`; `abschluss.bestanden` true/false/null. Pflichtfall Englund: Abzweigung nach 6.Sc3 → …Lb4 (Tb1, Tb3), …Sb4 (Sd4,
+  nach …c5 Tb1), …Da3 (Sb5), je eigene Runde, Zug für Zug getestet; Linie mit Gegnerzug am Ende (69 von 248 Varianten): Antwort zählt, ohne Urteil nicht bestanden; Linie mit Matt am Ende bestanden (11 Tests, `tests/coachpartie-falle.test.mjs`, alle Varianten aller Quellen durchgespielt). Gate grün (734).
+- **CO.3 erledigt** (411e42d, 28bc429): `fallenLauf(ctx, falle, quellen, opt)` in `coachpartie-lauf.js` – Varianten nacheinander
+  (Kopf „Variante i von n“), nach dem Bestehen „Der Gegner kann auch anders angreifen. Nächste Variante?“ mit „Nächste Variante“ /
+  „Diese Variante noch einmal“ / „Fertig“; nicht bestanden oder ausgewichen: „Diese Variante noch einmal“ zuerst; bei der Wahl
+  neben der Linie „Zurück zur Falle“. Rückgabe `{varianten, bestanden[], alle, gesehen}` (einmal bestanden bleibt bestanden).
+  `app.js` (+7 Zeilen): „Selbst üben“ nach „Zeig mir“ → `falleAusFolge` (ohne Ergebnis wie bisher Kofferpacken), am Ende jeder
+  Fallen-Lektion neuer Knopf „Selbst üben“ → `falleAusLektion`; Quellen Baum, human, book, warum, Rechnung wie das Urteil
+  (je Aufruf neue Zeitgrenze, ein Speicher), Gegner außerhalb der Linie wie in der Partie. sw.js: `coachpartie.js`,
+  `coachpartie-lauf.js`, Fassung sc-52. 3 Tests (`tests/coachpartie-fallenlauf.test.mjs`). Auf main rebased, Gate grün (855, check ok).
+  Im Browser noch nicht geprüft (CO.7). Karten aus dem Abschluss werden noch nicht verbucht (CO.6).
+- `warum.js`: TE.10 (`tests/te.test.mjs`) verlangt, dass die App es nicht lädt und es nicht in der sw.js-Liste steht.
+  `coachpartie.js` lädt es darum erst bei Bedarf (`import()` nur mit `quellen.warum`, wie `baum.js` → `unterschied.js`);
+  fehlt es offline, fehlen nur seine Gründe. Optional (Integrator): TE.10 lockern und `'warum.js'` in die Liste aufnehmen.
+- Vorrat (Spur vr, Antwort 29.12.): wird als Quelle `wert` übergeben – die Werte kommen an einer Stelle herein
+  (`zeilen()` in `coachpartie.js`: erst `wert`, dann `rechne`); gerechnet wird nur, was der Vorrat nicht kennt.
+
+## Annahmen (ohne Rückfrage getroffen)
+
+- Fallen-Runde: TASKS nennt „Er kann auch anders angreifen. Nächste Variante?“; da kein Satz eine Person nennen darf
+  (Test `feste Sätze nennen keine Person`), heißt er „Der Gegner kann auch anders angreifen. Nächste Variante?“.
+- Fallen-Runde: bestanden = Linie zu Ende, ohne dass der Coach einen Zug zeigen musste (Fehlversuche mit Zurücknehmen
+  zählen nicht, PLAN 21.5). Ein gleich guter Zug neben der Linie (4.Sc3 statt Lf4) bekommt die Wahl; „meine“ spielt normal
+  weiter, die Variante zählt nicht (`bestanden: null`). Abzweigungen nur an einer Stelle (nach dem kritischen Zug), nicht
+  an jedem Gegnerzug: sonst kämen beim Englund-Gambit …h6 (2 %) und Nebenwege nach …Sc6 dazu.
+
+- Zug des Repertoires = `bester`, auch wenn Stockfish im Baum einen Verlust bis 25 (Notizen 40) cp vermerkt: das liegt
+  unter dem Rauschen der Tiefe 16, und der Coach soll niemanden für so wenig aus dem Repertoire drängen.
+- Zug außerhalb der drei Varianten mit höchstens 40 cp Abstand und ohne Materialverlust heißt `spielbar` (Rang `null`),
+  nicht `ungenau` (TASKS sagt „zweit- oder drittbeste“; mit nur drei Varianten wäre z. B. 1.e4 c5 2.c3 sonst „ungenau“).
+- Grenze ungenau/Fehler 150 cp wie `sf.fehler` im Baum.
+- Die Folge aus `widerlegung.js` ist nur Grund, wenn sie mit Matt oder gesichertem Gewinn endet; bei stillen Zügen bricht
+  sie mitten im Tausch ab (3.a3 hätte sonst „Schwarz gewinnt einen Springer“ ergeben).
+- In der Kurzfassung fehlt der ehrliche Satz „einen einfachen Grund gibt es hier nicht“, solange die Folge noch aussteht;
+  sonst widerspräche ihm die Folge danach („gewinnt einen Läufer“).
+- Runde: Ende vor dem eigenen Zug, wenn die Zugnummer über dem gewählten Ende (12–15) liegt; „entschieden“ ab 300 cp
+  nach dem eigenen Zug (eine Figur), Matt und Remis immer. Nach dem zweiten Fehlversuch an einer Stelle spielt der Zustand
+  den Zug des Repertoires (sonst den besten) selbst, damit die Runde nie hängt. Zählt als Abweichung jeder erste Versuch,
+  der nicht der Zug des Repertoires ist (auch `gleich`); als Karte nur `ungenau`/`fehler` im ersten Versuch.
+- Autopilot: Zug des Systems = häufigster eigener Zug in den Geschwisterstellungen (andere Gegnerantworten auf denselben
+  Zug), mindestens zwei; nur als Zusatz zu `ungenau`/`fehler`.
+
+## Nächster Schritt
+
+CO.4 Einstiege: in „Mein Repertoire“ (app.js `bmKnopf`/Baum-Menü) „Mit dem Coach spielen“ als erster Weg je System
+(`coachLauf(ctxB(), {system}, quellen)`), Kofferpacken als „Linien festigen“ darunter; „Selbst üben“ am Ende von Lektionen
+(Fallen-Lektionen haben es schon); Baustein in „Heute“ über die vorhandene Bausteine-Schnittstelle (`plan.js` nur als wiring).
+app.js-Budget: noch 33 von 40 Zeilen.
