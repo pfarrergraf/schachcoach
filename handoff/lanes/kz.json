@@ -1,18 +1,18 @@
 {
  "lane": "kz",
- "ready": "c5a90d9",
- "done": false,
+ "ready": "b62e5a3",
+ "done": true,
  "waits_on": [],
  "wiring": [
-  "sw.js: Cache-Version C (und FASSUNG in app.js) erhöhen – KZ.10 (c5a90d9) ändert kinder/lauf.js und kinder/gegner.js (nach diesem Merge erhöhen, auch wenn sie für 099a76b schon erhöht wurde). Die Kinder-Dateien stehen alle schon in F – nicht noch einmal eintragen (1 Zeile)",
-  "TASKS.md, Schnittstelle der Kinder-Spuren, Zeile Schritt: drei freiwillige Felder ergänzen – `aufgabe?:'zug'|'felder'|'wahl'` (Art der Eingabe; ohne: Zahl → wahl, lauter erlaubte Züge → zug, sonst felder; ['e4'] gilt als Zug), `wahl?:[Text]`, `warum?` (wie in docs/kinder.md, Abschnitt Lektion; 1 Zeile)",
-  "tools/stimme.mjs: feste Kindersätze für die Vertonung aufnehmen (k8, Pilot), 3 Zeilen bei den übrigen neu()-Quellen: `const {festeSaetze}=await import('../kinder/lauf.js'),KS=await import('../kinder/stufen.js');` · `for(const n of [0,1,2,3])KS.laden(n,json(KS.DATEIEN[n]));` · `for(const t of Object.values((await festeSaetze({S:KS,pruefung:json('kinder/pruefung.json')},'k8')).bereiche).flat())neu('kinder',t);`. Zahl: 1121 Clips (ein Clip je Satz, geschnitten wie voice.js sentences(), ohne Dubletten) – Oberfläche 15, Prüfung 213, Partie 90 (mit den 16 Warnsätzen von G.warnung, warnText jetzt exportiert), Stufe 0: 165, Stufe 1: 164, Stufe 2: 247, Stufe 3: 227; neu() lässt weg, was schon vertont ist. Über die Sprachausgabe des Geräts bleiben (kz-q1): Sätze mit grund(), spielErgebnis() und „Das klappt schon: …“. Zählen: festeSaetze wie oben, Object.values(bereiche).flat().length"
+  "sw.js: Cache-Version C (und FASSUNG in app.js) erhöhen – nach dem Merge von b62e5a3 (Schäfermatt-Spiel: kinder/lauf.js und kinder/stufen/3.json geändert; auch wenn sie für c5a90d9 schon erhöht wurde). Die Kinder-Dateien stehen alle schon in F – nicht noch einmal eintragen (1 Zeile)",
+  "TASKS.md, Schnittstelle der Kinder-Spuren, Zeile Schritt: freiwillige Felder ergänzen – `aufgabe?:'zug'|'felder'|'wahl'` (Art der Eingabe; ohne: Zahl → wahl, lauter erlaubte Züge → zug, sonst felder; ['e4'] gilt als Zug), `wahl?:[Text]`, `warum?` (wie in docs/kinder.md, Abschnitt Lektion); dazu bei spiel `zuege?` = Antworten des Gegners der Reihe nach, ein Eintrag darf eine Liste sein (der erste, der erlaubt ist und nichts verschenkt), Matt in einem Zug nimmt der Gegner immer (1 Zeile)",
+  "tools/stimme.mjs: feste Kindersätze für die Vertonung aufnehmen (k8, Pilot), 3 Zeilen bei den übrigen neu()-Quellen: `const {festeSaetze}=await import('../kinder/lauf.js'),KS=await import('../kinder/stufen.js');` · `for(const n of [0,1,2,3])KS.laden(n,json(KS.DATEIEN[n]));` · `for(const t of Object.values((await festeSaetze({S:KS,pruefung:json('kinder/pruefung.json')},'k8')).bereiche).flat())neu('kinder',t);`. Zahl: 1124 Clips (ein Clip je Satz, geschnitten wie voice.js sentences(), ohne Dubletten) – Oberfläche 15, Prüfung 213, Partie 93 (mit den 16 Warnsätzen von G.warnung und den drei Sätzen des Schäfermatt-Spiels), Stufe 0: 165, Stufe 1: 164, Stufe 2: 247, Stufe 3: 227; neu() lässt weg, was schon vertont ist. Über die Sprachausgabe des Geräts bleiben (kz-q1): Sätze mit grund(), spielErgebnis() und „Das klappt schon: …“. Zählen: festeSaetze wie oben, Object.values(bereiche).flat().length"
  ],
  "questions": [],
- "next": "KZ.10 ist fertig und bereit (c5a90d9). Jetzt Punkt 3 aus handoff/answers/kz.md (kz-warnText): Schäfermatt-Spiel. In kinder/stufen/3.json die Lektion schaefermatt-2 suchen, ihren Schritt art:'spiel' um zuege ergänzen (Weiß versucht das Schäfermatt: Bc4, Qh5 bzw. Qf3 – passend zur Stellung, SAN). In kinder/lauf.js spiel(): nimmt der Gegner (Funktion gegner()) ein Matt in einem Zug immer, wenn es das gibt (Kind hat f7 nicht geschützt) – Matt in 1 vor den vorgegebenen zuege prüfen; hat das Kind abgewehrt, spielt er normal weiter (G.zug) und stellt die Dame nicht ein (z. B. Züge mit G.geschenkt/einschaetzen meiden, die die Dame hängen lassen). Ergebnissatz: bei Matt ruhig zeigen, womit f7 zu schützen war (Pfeil/Felder, kurzer k8-Satz), sonst „Matt verhindert“-Satz; neue Sätze in SSATZ, damit festeSaetze sie aufnimmt (Zahl unter wiring nachführen). Test (tests/kz10.test.mjs erweitern) mit einer Abwehr und einer ohne. Den offenen Punkt in docs/kinder-lernweg.md streichen. Dann Gate, main hereinmergen (git merge main), TASKS.md Abschnitt KZ noch einmal lesen, ready setzen und done:true.",
+ "next": "Spur fertig: alle Punkte KZ.1 bis KZ.10 und das Schäfermatt-Spiel (kz-warnText, Punkt 3) sind erledigt, main ist hereingemergt (c67cf9f), Gate grün auf b62e5a3. Bleibt nur die Verdrahtung des Integrators (wiring). Kommt eine neue Antwort in handoff/answers/kz.md, diese lesen und als neue Scheibe nehmen.",
  "round": {
-  "turns": 45,
-  "minutes": 40,
+  "turns": 40,
+  "minutes": 35,
   "account": "c1"
  }
 }
