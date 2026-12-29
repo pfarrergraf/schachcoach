@@ -185,6 +185,16 @@ const REGELN={
   nicht:[[()=>kurz('Statt zu nehmen, entwickelst du den Läufer.',ITAL,{seite:'w'})[0].v,false],
    [()=>pfeile('Danach folgen Sf3 und Lc4. Der Läufer c4 greift f7 an.',E4E5),['c4f7']],
    [()=>kurz('Gegen ...Sc6: die häufigste Antwort. Der Springer c6 steht seinem eigenen c-Bauern im Weg.',nach('d4 d5'),{seite:'w'})[1].fi,['c6']]]},
+ // ZG.10: Konditional nach einem Vorspann mit Doppelpunkt und ein Zug, der „nicht geht“, sind Varianten; die Frage danach
+ // spricht von der Stellung davor und behält bei ausstehendem Zug ihre Figur (Lektionen stafford, sizi-bdrachen-maroczy)
+ 'Konditional nach Vorspann und verneinter Zug: Variante, die Frage danach bleibt sichtbar':{
+  greift:[[()=>{const f='r1bqk2r/ppp2pp1/2p2n2/2b4p/4P3/3P4/PPP1BPPP/RNBQK2R w KQkq - 0 7',S=schritte('Noch eine Falle: Rochierst du jetzt, stürmt er über die h-Linie. Wie vertreibst du stattdessen den Läufer c5?',f,{seite:'w'});
+    return[S[0].variante,S[0].zuege.map(z=>z.san),S[1].fen==f,verdeckt(S,f,'w')[1].figuren.map(x=>x.feld)]},[true,['O-O'],true,['c5']]],
+   [()=>{const f='r1bq1rk1/pp1pppbp/2n2np1/8/2PNP3/2N1B3/PP2BPPP/R2QK2R b KQ - 6 8',S=schritte('...d5 geht vorerst nicht. Wie entwickelst du deinen Läufer c8?',f,{seite:'b',letzter:'Be2'});
+    return[S[0].variante,S[0].zuege.map(z=>z.san),S[1].fen==f,verdeckt(S,f,'b')[1].figuren.map(x=>x.feld)]},[true,['d5'],true,['c8']]]],
+  // Vorspann mit Füllwort statt Verb, „geht nicht“ ohne Zug am Satzanfang: kein Konditional, die Züge gelten weiter
+  nicht:[[()=>kurz('Merke: Jetzt tauscht Weiß, dann kommt Sf3.',E4E5,{seite:'w'}).map(x=>[x.v,x.z]),[[false,['Nf3']]]],
+   [()=>kurz('Nach 4.c3 geht ...d5 nicht mehr.',ITAL,{seite:'w'}).map(x=>[x.v,x.z]),[[false,['c3','d5']]]]]},
  'Ziele anderer Lektionen („In anderen Lektionen ist hier …“: nur Zielfelder, Stellung der Karte)':{
   greift:[[()=>{const S=schritte('Ziel: Zweispringer mit 4.d3: der ruhige Weg (Hauptvariante). In anderen Lektionen ist hier Ng5 oder d4 das Ziel.',SF6,{seite:'w'});return[S[0].zuege.map(z=>z.san),S[1].fen==SF6,S[1].zuege.length,S[1].felder.map(x=>x.feld)]},[['d3'],true,0,['g5','d4']]],
    [()=>kurz('In anderen Lektionen ist hier 0-0 das Ziel.',ITAL,{seite:'w'}).map(x=>[x.z,x.f]),[[[],['g1']]]]],

@@ -62,11 +62,12 @@ export function saetze(text){const o=[];let a=0;
  push(a,text.length);return o;
  function push(v,b,abs){let s=v,e=b;while(s<e&&/\s/.test(text[s]))s++;while(e>s&&/\s/.test(text[e-1]))e--;if(e>s)o.push({von:s,bis:e,text:text.slice(s,e),absatz:false});if(abs&&o.length)o[o.length-1].absatz=true}}
 
-// Variante: Konditional mit Verb am Satzanfang („Nimmt der Läufer ihn, …“), „Wenn“/„Falls“, Frage, Konjunktiv, „kann“
+// Variante: Konditional mit Verb am Satzanfang („Nimmt der Läufer ihn, …“), „Wenn“/„Falls“, Frage, Konjunktiv, „kann“.
+// ZG.10: auch nach einem Vorspann mit Doppelpunkt ohne Komma („Noch eine Falle: Rochierst du jetzt, stürmt er …“)
 export function istVariante(s){const t=s.trim();
  if(/\?\s*["“]?$/.test(t)||/^(Wenn|Falls|Angenommen)\b/.test(t)||/^Nach\s+(\d+\.+\s?|\.\.\.|…)?\S+?\?/.test(t))return true;
  if(/\b(würde|würdest|würden|wäre|wärst|wären|hätte|hättest|hätten|könnte|könntest|könnten|kann|kannst|können|dürfte)\b/i.test(t))return true;
- const m=t.match(/^(\p{Lu}\p{Ll}*(?:t|st))\s+(\p{L}+)/u);
+ const m=t.match(/^(?:[^:,]*:\s+)?(\p{Lu}\p{Ll}*(?:t|st))\s+(\p{L}+)/u);
  return!!m&&t.includes(',')&&!/^(Jetzt|Erst|Zuerst|Zuletzt|Nicht|Sonst|Selbst|Fast|Mit|Damit|Somit|Oft|Gut|Statt|Anstatt|Bereit|Seit|Meist)$/.test(m[1])
   &&/^(der|die|das|den|dem|du|er|sie|es|man|Weiß|Weiss|Schwarz|dein\p{L}*|sein\p{L}*|ihr\p{L}*|ein\p{L}*)$/u.test(m[2])}
 
@@ -140,8 +141,10 @@ const handelt=(v,cl,satz)=>{const w=v[0],vor=cl.slice(0,v.index);
 // Beziehung nach einer Figur im Nominativ: „Der Läufer ist angegriffen.“ (vom Gegner angegriffen), „Der Läufer gibt Schach.“
 const ANGEGR=/^\s*(?:(?:ist|wird|steht|bleibt)\s+(?:(?!nicht|kein)\p{L}+\s+){0,2}(?:angegriffen|bedroht)|hängt)(?![\p{L}])/iu,SCHACH=/^\s*gibt\s+(?:\p{L}+\s+)?Schach(?![\p{L}])/iu;
 const ALTERN=/(?<![\p{L}])gegen(?![\p{L}])[^]*?(?<![\p{L}])gegen(?![\p{L}])/iu;
-// ZG.10 verworfener Zug („Sg5 war nicht gut.“, „Statt Lc5 …“, nicht „Statt zu nehmen …“): der Satz ist eine Variante, der nächste beginnt wieder in der Stellung davor
-const VERWORFEN=/^\s*(?:Statt|Anstatt)\s+(?:\d+\.+\s?|\.\.\.\s?|…\s?)?(?:[KDTLS][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8]|0-0(?:-0)?)(?![\p{L}\d])|(?<![\p{L}])war\s+(?:nicht\s+gut|schlecht|ein\s+Fehler|falsch)(?![\p{L}])/iu;
+// ZG.10 verworfener Zug („Sg5 war nicht gut.“, „Statt Lc5 …“, nicht „Statt zu nehmen …“, „...d5 geht vorerst nicht.“): der Satz ist eine
+// Variante, der nächste beginnt wieder in der Stellung davor. „geht nicht“ nur, wenn der Satz mit dem Zug beginnt (nicht „Nach 5.d4 geht …“)
+const VZ=String.raw`(?:\d+\.+\s?|\.\.\.\s?|…\s?)?(?:[KDTLS][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8]|0-0(?:-0)?)(?![\p{L}\d])`;
+const VERWORFEN=new RegExp(String.raw`^\s*(?:Statt|Anstatt)\s+${VZ}|(?<![\p{L}])war\s+(?:nicht\s+gut|schlecht|ein\s+Fehler|falsch)(?![\p{L}])|^\s*${VZ}[!?]*\s+geht\s+(?:(?:vorerst|noch|jetzt|hier|so|leider)\s+)*nicht(?![\p{L}])`,'iu');
 // ZG.10 Ziele anderer Lektionen („In anderen Lektionen ist hier Sg5 oder d4 das Ziel.“): „hier“ ist die Stellung der Karte, die
 // Züge sind Wahlen, keine Folge – nur ihr Zielfeld, auch wenn der Satz zuvor (Titel „Ziel: Zweispringer mit 4.d3“) einen Zug nennt
 const WAHL=/^\s*In\s+anderen\s+Lektionen(?![\p{L}])/iu;

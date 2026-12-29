@@ -106,7 +106,14 @@ gegen alles andere ...d5 und ...c6.“), ist ein Zug mit Nummer nach „gegen“
 direkt nach „Statt“ sind Varianten: Der Zug gilt nur im Satz. So steht die Frage der Fehlerkarte („Aus deiner Partie: Sg5 war
 nicht gut. Was greift der Springer f6 an?“) in der Stellung vor dem Fehler und bleibt bei ausstehendem Zug sichtbar, statt mit
 dem verdeckten Zug zu verschwinden. „Statt zu nehmen, …“ und „Statt nach e2 springt er …“ beschreiben den echten Zug und bleiben,
-wie sie sind.
+wie sie sind. Ebenso ein Satz, der mit dem Zug beginnt und sagt, dass er nicht geht („...d5 geht vorerst nicht.“, auch „geht noch
+nicht“, „geht hier nicht“); „Nach 4.c3 geht ...d5 nicht mehr.“ beginnt nicht mit dem Zug und spielt 4.c3 weiter.
+
+**Konditional nach Vorspann.** Das Verb am Satzanfang („Nimmt der Läufer ihn, …“) macht den Satz auch dann zur Variante, wenn ein
+kurzer Vorspann ohne Komma mit Doppelpunkt davorsteht: „Noch eine Falle: Rochierst du jetzt, stürmt er über die h-Linie.“, „Merke:
+Spielt Schwarz ...Lf5 vor ...e6, antwortest du mit cxd5 und Db3.“ Die Züge werden als Variante vorgeführt, und die Frage danach
+(„Wie vertreibst du stattdessen den Läufer c5?“) steht wieder in der echten Stellung. „Merke: Jetzt tauscht Weiß, …“ bleibt
+wie bisher (Füllwort am Anfang, siehe Liste in `istVariante()`).
 
 **Bestimmte Figur ohne Feld** („Der Turm.“, „Sein König“, „Greif den Springer an.“, Tipp mit gesuchtem Zug): siehe
 „Kein Text ohne Brett (ZG.10)“ unten.
@@ -245,8 +252,10 @@ gedachten auf b6 (zwei Sätze nach der Drohung; die Idee steht ohnehin zur Grund
 („Ziel: Zweispringer mit 4.d3: …“), bleibt verdeckt; der folgende Satz „In anderen Lektionen ist hier …“ fiel früher mit oder
 verlor seine Züge, weil sie eigene Züge aus der Stellung der Karte sind (68 Zieltexte) – seit der Regel „Ziele anderer Lektionen“
 zeigt er ihre Zielfelder (0 leer; über alle `texte()` und Zieltexte ändern sich nur diese 73 Sätze). In 8 Fragen der Lektionen nimmt ein verdeckter eigener Zug den nächsten Satz mit; meist zu Recht
-(„Du möchtest Lh6 spielen. Was kann der Turm c4 dann auf c3 anrichten?“), bei „Noch eine Falle: Rochierst du jetzt, …“ und
-„...d5 geht vorerst nicht.“ nicht – das braucht eine Regel für Konditional und Verneinung, nicht eine Textänderung.
+(„Du möchtest Lh6 spielen. Was kann der Turm c4 dann auf c3 anrichten?“); „Noch eine Falle: Rochierst du jetzt, …“ und
+„...d5 geht vorerst nicht.“ lösen seit den Regeln „Konditional nach Vorspann“ und „Verworfener Zug“ die Frage danach wieder auf
+(über alle `texte()` und Zieltexte ändern sich 35 Sätze: diese 4 im Bild, 31 weitere Konditionale nach „Merke:“ o. ä. nur im
+Kennzeichen Variante, ihre Züge bleiben dieselben).
 
 Als genannt zählen:
 
@@ -350,13 +359,13 @@ nennen („Welcher Turmzug bereitet ...e5 vor?“: `verdeckt()` nimmt ihn heraus
 Kofferpacken.
 
 <!-- ohne:anfang -->
-Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 308 offene Texte, 153 bewusst nicht gezeigt.
+Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 303 offene Texte, 153 bewusst nicht gezeigt.
 
 | Übungsform | offen | bewusst nicht gezeigt | Beispiele (offen) |
 |---|--:|--:|---|
-| Lektion | 281 | 149 | „Ein Doppelschritt vor dem König.“ „Greif den Läufer an.“ „Genauso gut. Die Dame kommt dann einen Zug später.“ |
+| Lektion | 278 | 149 | „Ein Doppelschritt vor dem König.“ „Greif den Läufer an.“ „Genauso gut. Die Dame kommt dann einen Zug später.“ |
 | Warum | 0 | 0 | – |
-| Kofferpacken | 27 | 0 | „Die Dame verhindert die schwarze Rochade.“ „Dein König steht in der Mitte unsicher; die lange Rochade bringt ihn weg und den Turm auf die d-Linie.“ „Du öffnest die h-Linie für deinen Turm.“ |
+| Kofferpacken | 25 | 0 | „Die Dame verhindert die schwarze Rochade.“ „Dein König steht in der Mitte unsicher; die lange Rochade bringt ihn weg und den Turm auf die d-Linie.“ „Du öffnest die h-Linie für deinen Turm.“ |
 | Repertoire | 0 | 0 | – |
 | Musterkarten | 0 | 0 | – |
 | Begleiter | 0 | 0 | – |
