@@ -82,6 +82,27 @@
   Prüfung stehen Tipp und Später in einer Reihe, gleiche Höhe. `tests/kz4-sicht.mjs` spielt Lektionen per Route in stufen.js ein, die
   Route greift seit den echten Dateien nicht mehr (nicht im Gate).
 
+## Befund KZ.7 (Browser, 29.12.2026)
+
+`tests/kz7-sicht.mjs`, je einmal 390×800 und 820×1180, hell und dunkel: alle vier Läufe grün (94 bis 98 Prüfpunkte, die Zahl
+schwankt mit den zufällig gewählten Prüfungsaufgaben). Weg: erstes Öffnen mit altem Stand des ersten Zugangs (dazu eine erfundene
+Partie), Kinderzugang „Kind A“ anlegen, Startseite, „Ein bisschen“, Prüfung bis zum Ende (Regeln richtig, ab Stufe 2 falsch → Stufe 2,
+„Nichts verschenken“, wie beim Pilotkind), mittendrin „Später weiter“, Wechsel zum ersten Zugang und zurück, dieselbe Aufgabe geht
+weiter, Ergebnis ohne Zahl, erste echte Lektion „wert-1“ (zeig, zusammen, allein ×3, spiel) bis „Heute hast du gelernt …“, abgehakt,
+Start zeigt die nächste Lektion, noch einmal hin und zurück.
+- Ohne Datenverlust: Schlüssel des ersten Zugangs nach beiden Wechseln bytegleich, `sc-partien`/`sc-profil` mit gleicher Zahl an
+  Einträgen, alle Schlüssel des Kindes (sc-kinder, schachcoach-lernen, schachcoach1) nach dem Wechsel unverändert, keine Kinderschlüssel
+  ohne `@`-Endung.
+- Jeder Bildschirm: Tippflächen ≥ 56 px, nichts ragt seitlich heraus, Brett und Knöpfe ganz im Bild, Hintergrund passend zum Schema.
+- Behoben: Im Schritt `zusammen` stand derselbe Satz zweimal (Verlauf und Aufgabe) und wurde zweimal gesprochen. Jetzt nur als
+  Aufgabe (`kinder/lauf.js`; Test in kz4.test.mjs, Browserprüfung in kz7-sicht).
+- Behoben: `tests/kz4-sicht.mjs` spielte die Probelektion über eine Route auf `stufen.js` ein, die nicht mehr griff; jetzt als
+  `kinder/stufen/0.json` (hell und dunkel grün).
+- Hängt am Zufall: die Umwandlungsauswahl (dialog#promo, ganz im Bild) kam in drei von vier Läufen dran, nicht in hell 820×1180.
+- Für KL (kein Fehler von KZ): Wer in der Prüfung alles richtig hat, landet in Stufe 5 („Die Eröffnung“). Dafür gibt es noch keine
+  Datei; der große Knopf nennt die Probelektion „Die Mitte“ und führt zu „Das kommt sehr bald.“. Ebenso Stufe 6.
+- Gate: `node --test tests/*.test.mjs` 1315 bestanden, 0 fehlgeschlagen; `node tools/check.mjs` ohne Fehler (3 Hinweise wie auf main).
+
 ## Annahmen (KZ.6)
 
 - Die Elternseite gibt es nur in Kinderzugängen (der erste Zugang hat keine Altersgruppe); Partien-Datenbank nicht im Code.
@@ -183,6 +204,5 @@ Stufe 4 besteht dieselben Prüfungen (Prüfung → erste Lektion, Reihenfolge). 
 
 ## Nächster Schritt
 
-KZ.7 (TASKS.md, Abschnitt KZ): Prüfung im Browser, Handy 390×800 und Tablet 820×1180, hell und dunkel, vom ersten Öffnen bis zum Ende
-der Prüfung und einer Lektion (jetzt mit echten Lektionen); Wechsel der Zugänge ohne Datenverlust. Befund in diesen Statusbericht,
-`docs/kinder.md` nachziehen. Vorlagen: tests/kz3-sicht.mjs (Prüfung), tests/kz8-sicht.mjs (Lektion), tests/kz1-sicht.mjs (Zugänge).
+Alle Punkte von KZ sind abgehakt; die Spur wartet nur auf den Integrator (Verdrahtung unter `wiring` im Beiblatt: sw.js-Version,
+Schnittstellenzeile in TASKS.md, voice.js-Rückfall, tests/voice.test.mjs, Clips für die Kindersätze). Stufe 5 und 6 brauchen Lektionen von KL.
