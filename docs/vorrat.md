@@ -97,8 +97,8 @@ node tools/vorrat.mjs packen london   # schreibt vorrat/london.json, misst gzip 
   deren zwei beste Züge weniger als 15 auseinanderliegen, und an jeder Stellung einer Fallenlinie. Häufige eigene Züge
   außerhalb der drei Varianten rechnet das Werkzeug in der Stellung nach dem Zug (Tiefe 23). Eine Linie endet ab ±300
   (eigene Sicht) und bei Halbzug 28; Fallen- und Lektionslinien laufen bis zu ihrem Ende.
-- **Fallen:** `traps.json` (erste eigene Züge wie im Repertoire) und Lektionen je System (`SYSTEME[id].lektionen`,
-  London: `englund`, `englund-nebenwege`). Aus einer Lektion zählen Hauptlinie, Nebenlinien (`alt`) und jeder falsche
+- **Fallen:** `traps.json` und alle Lektionen außer `main`, deren Hauptlinie mit `vor` beginnt und deren erste eigene
+  Züge dem Repertoire folgen (London: `englund`, `englund-nebenwege`; Caro-Kann 1, Slawisch 1, Italienisch 8 Lektionen). Aus einer Lektion zählen Hauptlinie, Nebenlinien (`alt`) und jeder falsche
   Zug (`w`) samt Strafe. `fa` steht nur am Fallenzug und den Zügen danach.
 - **Zwischenstand:** `<id>.jsonl`, je fertige Stellung eine Zeile mit den rohen Engine-Werten. Beim Fortsetzen werden
   fertige Stellungen übersprungen, eine abgebrochene letzte Zeile wird ignoriert. `<id>.lock` enthält die PID; ein

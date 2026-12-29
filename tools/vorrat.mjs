@@ -19,7 +19,7 @@ export const TIEFE=24,TIEF=30,MULTI=3,MAXPLY=28,ENTSCHIEDEN=300,FADEN=16,PROZESS
 // Systeme in der Reihenfolge von TASKS.md (VR.2, VR.3). vor = feste Züge ab der Grundstellung, danach verzweigt der Baum.
 // fest = so viele eigene Züge nach `vor` müssen dem Repertoire folgen, damit eine Falle zum System gehört.
 export const SYSTEME={
- london:{name:'Londoner System',seite:'w',rep:'weiss',vor:'',fest:2,erst:'d4',lektionen:['englund','englund-nebenwege']},
+ london:{name:'Londoner System',seite:'w',rep:'weiss',vor:'',fest:2,erst:'d4'},
  caro:{name:'Caro-Kann',seite:'b',rep:'schwarz',vor:'e4',fest:1},
  slaw:{name:'Slawisch',seite:'b',rep:'schwarz',vor:'d4 d5 c4',fest:1},
  ital:{name:'Italienisch',seite:'w',rep:'weiss',vor:'e4 e5 Nf3 Nc6',fest:1},
@@ -43,17 +43,17 @@ export function lektionsLinien(L){const aus=[];
  for(const a of Array.isArray(L.alt)?L.alt:L.alt?[L.alt]:[])linie(a.line,main.slice(0,a.at));
  return aus.filter(l=>{const c=new Chess;try{for(const m of l)if(!c.move(m))return false;return true}catch{return false}})}
 
-// Fallen eines Systems: traps.json (erste `fest` eigene Züge nach `vor` folgen dem Repertoire) und die Lektionen aus
-// SYSTEME[id].lektionen (D.L). -> {fallen:[Name], zwang: Map EPD -> Map SAN -> Name der Falle ('' vor dem Fallenzug)}
+// Fallen eines Systems: traps.json und Lektionen außer `main` (D.L, Hauptlinie), wenn die Linie mit `vor` beginnt und
+// die ersten `fest` eigenen Züge danach dem Repertoire folgen. -> {fallen:[Name], zwang: Map EPD -> Map SAN -> Name der Falle ('' vor dem Fallenzug)}
 export function zwangslinien(id,D,rep=repertoire(D.R[SYSTEME[id].rep])){const S=SYSTEME[id],v=S.vor?S.vor.split(' '):[];
- const T=D.T.filter(t=>{const c=new Chess;const z=t.line.split(' ');
+ const passt=z=>{const c=new Chess;
   if(v.some((m,i)=>z[i]!=m))return false;let eig=0;for(let i=0;i<z.length;i++){const am=c.turn();
    if(i>=v.length&&am==S.seite&&eig<S.fest){const r=rep.get(epd(c.fen()));if(r&&r!=z[i])return false;if(!r&&S.erst&&i==0&&z[i]!=S.erst)return false;eig++}
-   if(!c.move(z[i]))return false}return true});
+   try{if(!c.move(z[i]))return false}catch{return false}}return true},T=D.T.filter(t=>passt(t.line.split(' ')));
  const zwang=new Map,add=(l,name,ab)=>{const c=new Chess;for(const [i,m] of l.entries()){const e=epd(c.fen());if(!zwang.has(e))zwang.set(e,new Map);
   if(!zwang.get(e).get(m))zwang.get(e).set(m,i>=ab?name:'');try{if(!c.move(m))break}catch{break}}};
  for(const t of T){const l=t.line.split(' ');add([...l,t.bad,t.punish],t.name,l.length)}
- const lek=(D.L||[]).filter(l=>(S.lektionen||[]).includes(l.id));
+ const lek=(D.L||[]).filter(l=>l.kind!='main'&&passt(lektionsLinien(l)[0]||[]));
  for(const l of lek)for(const z of lektionsLinien(l))add(z,l.title,z.ab);
  return{fallen:[...T.map(t=>t.name),...lek.map(l=>l.title)],zwang}}
 
@@ -132,13 +132,14 @@ export async function stelle(E,fen,{S,rep,H,zwang}){const e=epd(fen),eigen=fen.s
   if(Object.keys(x).length)r.x=x}
  return r}
 
-// Ganzen Baum rechnen. E: Engine (analyse), datei: Zwischenstand. Fertige Stellungen werden übersprungen.
+// Ganzen Baum rechnen. E: Engine (analyse), datei: Zwischenstand. Fertige Stellungen werden übersprungen, außer eine
+// Stellung liegt inzwischen auf einer Fallenlinie und hat noch nicht Tiefe TIEF (die neue Zeile gilt, lies() nimmt die letzte).
 export async function rechne(id,D,{E,datei,maxply=MAXPLY,log=()=>{}}){const S=SYSTEME[id],rep=repertoire(D.R[S.rep]),{zwang}=zwangslinien(id,D,rep),ctx={S,rep,H:D.H,zwang};
  const fertig=lies(datei),seen=new Set,t0=Date.now();let ebene=[],neu=0;
  const c=new Chess;for(const m of S.vor?S.vor.split(' '):[])c.move(m);ebene.push(c.fen());seen.add(epd(c.fen()));let ply=c.history().length;
  fs.mkdirSync(path.dirname(datei),{recursive:true});
  while(ebene.length){const naechste=[];
-  await Promise.all(ebene.map(async fen=>{const e=epd(fen);let r=fertig.get(e);
+  await Promise.all(ebene.map(async fen=>{const e=epd(fen);let r=fertig.get(e);if(r&&zwang.has(e)&&r.t<TIEF)r=null;// erst später zur Falle geworden
    if(!r){r={...await stelle(E,fen,ctx),ply};fs.appendFileSync(datei,JSON.stringify(r)+'\n');fertig.set(e,r);neu++}
    for(const m of kinder(fen,r,{...ctx,ply,maxply})){const f=nach(fen,m);if(!f)continue;const k=epd(f);if(seen.has(k))continue;seen.add(k);naechste.push(f)}}));
   log(`Halbzug ${ply}: ${ebene.length} Stellungen, neu gerechnet ${neu}, ${((Date.now()-t0)/6e4).toFixed(1)} min`);ebene=naechste;ply++}

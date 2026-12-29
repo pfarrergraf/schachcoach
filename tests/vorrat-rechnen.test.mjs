@@ -16,7 +16,10 @@ test('Lektionslinien: Englund-Gambit mit Hauptlinie, falschem Zug samt Strafe un
  assert.ok(N.some(l=>l.startsWith('d4 e5 dxe5 Bc5 Nf3 d6 exd6 Ne7 dxe7 Bxf2+')),'Falle ...Lxf2+ fehlt');
  assert.ok(N.some(l=>l.startsWith('d4 e5 dxe5 f6')),'Nebenlinie ...f6 fehlt')});
 
-test('Fallen des Londoner Systems: traps.json und beide Englund-Lektionen; an der Falle stehen beide Züge',()=>{
+test('Fallen je System: traps.json und Lektionen außer main, deren Linie zum Repertoire passt; an der Falle stehen beide Züge',()=>{
+ assert.deepEqual(zwangslinien('london',D).fallen.filter(f=>/Englund/.test(f)).length,2);assert.ok(!zwangslinien('london',D).fallen.some(f=>/Lasker|Damengambit/.test(f)));
+ assert.ok(zwangslinien('caro',D).fallen.some(f=>/Ersticktes Matt/.test(f)));assert.ok(zwangslinien('slaw',D).fallen.some(f=>/f5/.test(f)));
+ assert.ok(zwangslinien('ital',D).fallen.some(f=>/Blackburne/.test(f)));
  const {fallen,zwang}=zwangslinien('london',D);assert.ok(fallen.length>=4);assert.ok(fallen.some(f=>/Mattfalle/.test(f)));
  const z=zwang.get(epd(fenNach('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2')));assert.ok(z.has('Nc3')&&z.has('Bc3'))});
 
@@ -38,6 +41,10 @@ test('Rechnen mit Ersatz-Engine: Tiefe 30 an Fallen, Fortsetzen ohne neue Rechnu
  assert.ok(M.has(epd(fenNach('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2'))),'Fallenlinie nicht bis zum Ende gerechnet');
  fs.appendFileSync(datei,'{"v":1,"e":"rnbqkbnr/pp');// Abbruch mitten in der Zeile
  const E2=ersatzEngine(),b=await rechne('london',D,{E:E2,datei,maxply:3});assert.equal(b.neu,0);assert.equal(Object.keys(E2.n).length,0);
+ // Stellung, die erst später auf eine Fallenlinie kommt: mit Tiefe 24 gespeichert -> neu mit Tiefe 30
+ const fe=epd(fenNach('d4 e5 dxe5 Nc6')),alt={...lies(datei).get(fe),t:TIEFE};fs.appendFileSync(datei,'\n'+JSON.stringify(alt)+'\n');
+ assert.equal(lies(datei).get(fe).t,TIEFE);const E3=ersatzEngine(),c=await rechne('london',D,{E:E3,datei,maxply:3});
+ assert.equal(c.neu,1);assert.equal(E3.n[TIEF],1);assert.equal(lies(datei).get(fe).t,TIEF);
  fs.rmSync(dir,{recursive:true})});
 
 test('Knappe eigene Stellung: Tiefe 30; klarer Abstand bleibt bei Tiefe 24; häufige Züge außerhalb der Varianten nachgerechnet',async()=>{

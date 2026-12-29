@@ -16,6 +16,9 @@
   Tests: `tests/vorrat-rechnen.test.mjs` (Ersatz-Engine, kein Stockfish im Gate).
 - **Lauf London** gestartet 29.12. 01:15 (PID in `london.lock`, Log `london.log`). Danach rechnet `kette.sh` im selben
   Ordner Caro-Kann, Slawisch und Italienisch nacheinander, aber nur, wenn `london.log` mit `fertig` endet.
+  Fallen-Lektionen findet das Werkzeug je System selbst (Caro-Kann 1, Slawisch 1, Italienisch 8); eine gespeicherte
+  Stellung, die erst später auf eine Fallenlinie fällt, rechnet es mit Tiefe 30 nach.
+  Gemessen nach 12 Minuten: etwa 480 Stellungen je Stunde, das spricht eher für 30 als für 37 Stunden.
   Vor jedem Neustart prüfen: `pgrep -af "vorrat.mjs rechnen"`, damit nie zwei Läufe zu je 16 Fäden gleichzeitig rechnen.
 
 ## Umfang vor dem Rechnen (gemessen 29.12.2026)
@@ -65,5 +68,7 @@
 Lauf London beobachten: `tail -3 $HOME/.cache/schachcoach-vorrat/london.log`, Fortschritt `wc -l london.jsonl`.
 Zwischendurch `node tools/vorrat.mjs packen london` (Teilbaum, gzip, Abdeckung). Ist der Lauf fertig (letzte Logzeile
 `fertig`): packen, Größe gegen 600 kB prüfen (sonst seltene Gegnerzüge kürzen), Abdeckung bis Zug 6, 8, 10 hier und in
-`docs/vorrat.md` eintragen, `vorrat/london.json` committen, VR.2 abhaken, `ready` setzen. Restzeit: Schätzung 37 h
-(Start 29.12. 01:15), in den ersten Minuten bei voller Maschine nur etwa 200 Stellungen je Stunde.
+`docs/vorrat.md` eintragen, `vorrat/london.json` committen, VR.2 abhaken, `ready` setzen. Zeiten: Log in UTC, Statusbericht und
+Beiblatt in MEZ (Start 29.12. 01:15 MEZ = 00:15 UTC). Restzeit aus `wc -l london.jsonl` (Ziel etwa 14 600) und dem Takt.
+Ohne fertigen Baum möglich: Gründe `r` in `packe()` aus `warum.js` (`bausteine`, `satz`, am Brett geprüft) für eigene
+Züge ab „ungenau“ gegen ein Teilpaket; erst danach die Größe gegen 600 kB messen.
