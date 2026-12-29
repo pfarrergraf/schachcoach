@@ -74,6 +74,11 @@
     Lücken (Repertoirezug ohne gerechnetes Kind): caro 1 (Knoten 1nr …Lxf3), ital 2 (Lxf7+, Dd3).
   - Gate: `node --test` 1075 grün, `check.mjs` grün (3 Hinweise, alt).
 
+- **BT.4 erledigt (29.12., ready 29bf1f1), Gate grün.** Wächter in `tests/linien-wert.test.mjs`: schlägt fehl, wenn ein
+  eigener Zug mit `q = S` in einer Linie oder im Baum `schwächer` ist. Ohne Werte und Prüfsumme prüfte die Datei schon.
+  Die Gegenprobe ist ein eigener Test: Er verschlechtert in einer Kopie der Werte je einen eigenen Stockfish-Zug in einer
+  Linie und im Baum und erwartet genau diese zwei Meldungen. Gate: `node --test` 1093 grün, `check.mjs` grün (3 Hinweise, alt).
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Werte stehen je Linie vollständig (auch der gemeinsame Vorlauf der Varianten), damit jede Linie für sich lesbar ist.
@@ -92,6 +97,7 @@
 
 ## Nächster Schritt
 
-BT.4: Wächter in `tests/linien-wert.test.mjs` (Entwurf `~/.local/share/schachcoach/bt4-waechter.mjs.txt`: kein eigener
-Stockfish-Zug `schwächer`, Linien und Baum), Gegenprobe mit künstlich verschlechtertem Wert. Danach BT.5: Vertonung
-und Lernstand melden (Protokolle siehe oben; Kartenschlüssel `Ln.zugId(fen, san)`; dazu die neu nummerierten caro-Folgen).
+BT.5: aus `~/.local/share/schachcoach/linien-ersetzen.json` (31 Linien) und `repertoire-ersetzen.json` (15 Knoten)
+zählen, welche Zugansagen und festen Sätze neu gebraucht werden (`tools/stimme.mjs`, `tools/zeigen-abdeckung.mjs`) und
+welche Lernkarten (`Ln.zugId(fen, san)`) wegfallen; dazu die neu nummerierten caro-Folgen vr-caro-1 … 8. Ergebnis
+unter `wiring` (mit Zahlen). Textschluss beachten: keine festen Sätze, Namen oder Titel ändern, nur melden.
