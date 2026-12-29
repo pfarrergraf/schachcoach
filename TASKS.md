@@ -674,7 +674,7 @@ Gedanke je Satz, abwechslungsreiche Satzanfänge, keine Kette von „dann“, ke
 - [x] KL.3 Stufe 2 und 3 (`k8`), das Herz des Piloten: Wert, gedeckt, ungedeckt, Tausch, „Was will er?“; Matt in einem Zug, mit Dame und König, mit zwei Türmen, Grundreihe, Schäfermatt setzen und abwehren. Je Thema mindestens zwei Lektionen mit je drei Aufgaben „allein“; jede Lösung eindeutig oder alle Lösungen zugelassen, mit chess.js und Stockfish geprüft.
 - [x] KL.4 Stufe 4 und 5 (`k8`): Gabel, Fesselung, Spieß, Abzug; Mitte, Entwicklung, Rochade; Italienisch mit Weiß bis Zug 6 mit dem Warum je Zug; mit Schwarz 1…e5 und 1…d5; die Fallen, die auf Kinderturnieren vorkommen, und wie man ihnen ausweicht.
 - [x] KL.5 Texte für `k5`, `k11`, `k14` zu Stufe 0 bis 3 (`k5`: sehr kurz, fast alles gezeigt; `k11`: mehr Hintergrund; `k14`: sachlich).
-- [ ] KL.6 `docs/kinder-lernweg.md`: Reihenfolge mit Begründung, Quellen zur Didaktik ohne Zitate, Zahl der festen Sätze für die Vertonung, offene Punkte.
+- [x] KL.6 `docs/kinder-lernweg.md`: Reihenfolge mit Begründung, Quellen zur Didaktik ohne Zitate, Zahl der festen Sätze für die Vertonung, offene Punkte.
 
 ## KG – Kinder: Gegner, Aufgaben, Turnier (Eigentümer 29.12., Pilot 8 bis 10)
 
