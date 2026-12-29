@@ -5,7 +5,7 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 ## Fortschritt
 
 VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (a), (b), (c) im Ablauf, (f), (g) erledigt, vt-q1 nach Entscheidung (A)
-umgesetzt; (d) und (e) offen. Gate grün im Worktree: `node --test tests/*.test.mjs` 1011 von 1011, `node tools/check.mjs` in Ordnung
+umgesetzt; (d) und (e) offen. Gate grün im Worktree: `node --test tests/*.test.mjs` 1012 von 1012, `node tools/check.mjs` in Ordnung
 (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
@@ -21,11 +21,15 @@ bis das Ergebnis auf dem Brett steht (Quelle: Vorrat, Gegnerzüge mit Anteil und
 - Ist er laut `moegl` (eine MultiPV-Suche, Tiefe 18) um mehr als `K.STAERKER_CP` = 10 cp schlechter: `staerker {zug, d, b?}`,
   Satz „Noch etwas stärker: Sc3, um drei Zehntel Bauern.“ plus Grund vom Brett (gesprochen, Abstand in Worten). Wer den stärkeren
   Zug spielt: „Richtig.“ mit diesem Satz, keine Wiederholung (`selbst` Option `auch`).
-- Neu gerechnet (35 Stellungen, Cache): acht Antworten sind Repertoirezüge; zweite Ebene jetzt 20 von 20 (vorher 12).
+- Neu gerechnet (35 + 17 Stellungen, Cache): acht Antworten sind Repertoirezüge; zweite Ebene jetzt 20 von 20 (vorher 12).
+- Auch jeder eigene Zug in Folge und Verwertung ist der Repertoirezug, wo der Vorrat einen kennt (vorher 6 Widersprüche, z. B.
+  Verwertung London-Hauptlinie Nbd2 statt c3). In der Verwertung ist der Repertoirezug einmal über 10 cp schlechter: London
+  2...c5 3.e3, Schritt 5 Db3 statt Sf3 (16 cp); dort sagt das Urteil „bester Zug“, wenn der Lernende Sf3 spielt (nicht falsch).
+- `registriere` bringt 50 statt 61 neue Fragen: Die Repertoire-Antworten fallen jetzt mit Lektionskarten zusammen.
 - Stärkerer Zug (Liste für den Integrator, Abstand aus `moegl`): Englund 2...Lc5 Sf3 (spielbar) / Sc3 30 cp; 2...f6 Sf3 (spielbar)
   / e4 33 cp; London 2...c5 3.e3 Sf6 c3 (gleich gut) / dxc5 11 cp; London-Hauptlinie ...Sc6 c3 (gleich gut) / c4 19 cp.
   Unter 10 cp (kein Satz): ...c4 Sf3 (1 cp besser als b3), ...Ld6 Lg3 2, ...c5 c3 2, ...Le7 c3 6.
-- Sätze für die Stimme: 210 (vorher 216; die Gesucht-Sätze der alten Antworten fallen weg, vier Stärker-Sätze und zwei Gründe kommen dazu).
+- Sätze für die Stimme: 208 (vorher 216; die Gesucht-Sätze der alten Antworten fallen weg, vier Stärker-Sätze und zwei Gründe kommen dazu).
 
 ## VT.8 (c) Zweite Ebene „Hier weiter vertiefen“ (`vertiefung.js` Abschnitt 6c, `vertiefung-lauf.js` versuch)
 
