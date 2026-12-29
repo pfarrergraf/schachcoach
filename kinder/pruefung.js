@@ -11,7 +11,8 @@
 //
 // Zustand z ist reines JSON (abbrechen und später fortsetzen): {v, gruppe, seed, vorher, s, ent, verlauf, fertig}.
 // Die Auswahl hängt nur von z ab (Zufall aus seed und Zahl der Antworten), naechste(z) ist also wiederholbar.
-// Aufgabe: {id, thema, stufe, art:'zug'|'felder'|'wahl', fen, text, ziel, hilfe, warum, wahl?}
+// Aufgabe: {id, thema, stufe, art:'zug'|'felder'|'wahl', fen, seite, text, ziel, hilfe, warum, wahl?}
+//   seite = Farbe des Kindes (unten auf dem Brett); bei Matt und Patt erkennen ist Schwarz am Zug, das Kind bleibt Weiß.
 //   zug: ziel = alle erlaubten Züge (SAN), felder: ziel = alle Felder, die anzutippen sind, wahl: ziel = Index in wahl.
 //   warum = kurze Erklärung nach der Antwort (für die Rückmeldung auf dem Brett).
 import {STUFEN,NAMEN,stufeVon} from './stufen.js';
@@ -24,7 +25,7 @@ const daten=()=>{if(!D)throw Error('kinder/pruefung: erst laden(daten)');return 
 
 // vollständige Aufgabe zu einer Kennung (Vorlage des Themas plus eigene Felder)
 export function aufgabe(id){const d=daten(),a=d.a.find(x=>x.id==id);if(!a)return null;const t=d.t[a.thema]||{};
- const r={id:a.id,thema:a.thema,stufe:stufeVon(a.thema),art:t.art,fen:a.fen,text:a.text||t.text,ziel:a.ziel,hilfe:a.hilfe||t.hilfe,warum:a.warum||t.warum};
+ const r={id:a.id,thema:a.thema,stufe:stufeVon(a.thema),art:t.art,fen:a.fen,seite:a.seite||t.seite||a.fen.split(' ')[1],text:a.text||t.text,ziel:a.ziel,hilfe:a.hilfe||t.hilfe,warum:a.warum||t.warum};
  if(t.wahl)r.wahl=t.wahl;return r}
 
 // Zufall in [0,1) aus seed, Schritt und Salz (mulberry32)

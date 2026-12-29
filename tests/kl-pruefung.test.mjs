@@ -30,7 +30,8 @@ test('jede Lösung stimmt: chess.js für Regeln, Felder und Matt; Stockfish-Fens
 test('Aufgabe in der Form der Schnittstelle; wahl nur bei art wahl',()=>{
  for(const {id} of D.a){const a=P.aufgabe(id);
   for(const k of ['id','thema','art','fen','text','ziel','hilfe','warum'])assert.ok(a[k]!=null,id+' '+k);
-  assert.ok(['zug','felder','wahl'].includes(a.art),id);assert.equal(a.stufe,stufeVon(a.thema));
+  assert.ok(['zug','felder','wahl'].includes(a.art),id);assert.ok(['w','b'].includes(a.seite),id);
+  assert.equal(a.seite,['matt','patt'].includes(a.thema)?'w':a.fen.split(' ')[1],id+' seite');assert.equal(a.stufe,stufeVon(a.thema));
   for(const k of ['text','hilfe','warum'])assert.ok(a[k].k8,id+' '+k);
   if(a.art=='wahl'){assert.ok(Number.isInteger(a.ziel)&&a.ziel>=0&&a.ziel<a.wahl.length,id)}else{assert.ok(Array.isArray(a.ziel)&&a.ziel.length,id);assert.equal(a.wahl,undefined)}}});
 

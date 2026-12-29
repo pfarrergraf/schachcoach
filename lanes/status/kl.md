@@ -42,7 +42,10 @@ Offen: wie `lektionen()` im Browser an die JSON kommt (Vorschlag wie bei der Pr�
 - Sprache: Test prüft höchstens 12 Wörter je Satz (`k8`), kein „Dann“ am Satzanfang, kein Lob ohne Grund, keine
   Verniedlichung, keine zwei gleichen Satzanfänge hintereinander, kein Satzanfang in mehr als einem Viertel der Erklärungen;
   Ergebnis ohne Zahl. Zweiter Durchgang nur über die Sprache von Hand: Bruchstücke zu Sätzen gemacht, Satzanfänge gestreut.
-- Schnittstelle, Ergänzungen (nur zusätzliche Felder): Aufgabe hat `stufe`, `warum` (Erklärung nach der Antwort) und bei
+- Schnittstelle, Ergänzungen (nur zusätzliche Felder): Aufgabe hat `stufe`, `seite` (Farbe des Kindes, unten; bei Matt und
+  Patt erkennen ist Schwarz am Zug, `seite` bleibt `w`), `warum` (Erklärung nach der Antwort) und bei
   `art:'wahl'` die Liste `wahl:[{k8}]`. Daten kommen über `laden(daten)` (JSON einmal holen, dann `start` usw.). `richtig(a,
   eingabe)` prüft eine Eingabe. `start({gruppe, seed?, vorher?})`. `kinder/stufen.js` hat schon `STUFEN`, `NAMEN`,
   `stufeVon`, `text`; `lektionen()` liefert bis KL.2/KL.3 `[]`.
+- Stimme: 122 feste Texte (188 verschiedene Sätze) in `pruefung.json`, noch nicht vertont. Der Ergebnissatz setzt sich aus
+  „Das klappt schon: X und Y.“ und „Wir starten mit: <Stufe>.“ zusammen; ein `texte()` wie `vtTexte` folgt bei Bedarf.
