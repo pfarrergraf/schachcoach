@@ -23,7 +23,9 @@ test('mindestens 36 Aufgaben, je Thema drei verschiedene Stellungen, Stufen 0 bi
  assert.equal(new Set(D.a.map(a=>a.fen)).size,D.a.length,'keine Stellung doppelt')});
 
 test('jede Lösung stimmt: chess.js für Regeln, Felder und Matt; Stockfish-Fenster für Wert und Taktik',()=>{
- for(const a of D.a){new Chess(a.fen);assert.deepEqual(fehler(a,D.sf[a.id]),[],a.id);
+ for(const a of D.a){const c=new Chess(a.fen),er=c.turn()=='w'?'b':'w';
+  if(c.isCheck())assert.ok(['schach','abwehr','matt','patt'].includes(a.thema),a.id+': Seite am Zug steht im Schach');
+  assert.ok(!c.isAttacked(c.findPiece({type:'k',color:er})[0],c.turn()),a.id+': König der Seite, die nicht am Zug ist, steht im Schach');assert.deepEqual(fehler(a,D.sf[a.id]),[],a.id);
   if(mitEngine(a)){const s=D.sf[a.id];assert.equal(s.fen,a.fen,a.id);assert.ok(s.t>=20,a.id)}}
  assert.deepEqual(Object.keys(D.sf).sort(),D.a.filter(mitEngine).map(a=>a.id).sort(),'Bewertungen genau für die Engine-Aufgaben')});
 

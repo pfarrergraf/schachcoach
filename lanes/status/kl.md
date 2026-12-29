@@ -4,15 +4,32 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `kl`
 
 ## Fortschritt
 
-KL.1 und KL.3 fertig (2 von 6; in TASKS.md abgehakt). Gate grün im Worktree: `node --test tests/*.test.mjs` 1188 von 1188,
+KL.1, KL.2 und KL.3 fertig (3 von 6; in TASKS.md abgehakt). Gate grün im Worktree: `node --test tests/*.test.mjs` 1218 von 1218,
 `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-KL.2 (Stufe 0 und 1, `k8`): `kinder/stufen/0.json` und `1.json`, in `DATEIEN` eintragen. Je Figur eine Lektion (turm, laeufer,
-dame, koenig, springer, bauer, schlagen), dann schach, abwehr, matt, patt, rochade, umwandlung, enpassant. Aufbau wie Stufe 2
-und 3 (zeig, zusammen, drei allein, spiel); Regeln aus `soll()` in `tools/kinder.mjs` gibt es für alle diese Themen schon
-(felder, wahl, zug), `wahl` braucht in `aufgabenVon` nur den Index. Test `tests/kl-stufen.test.mjs` auf `[0,1,2,3]` erweitern.
+KL.4 (Stufe 4 und 5, `k8`): `kinder/stufen/4.json` und `5.json`, in `DATEIEN` (kinder/stufen.js), `STUFEN` (tools/kinder.mjs) und
+im Test eintragen. Stufe 4: gabel, fesselung, spiess, abzug (Engine-Regeln mit `muster()` gibt es schon). Stufe 5: mitte,
+entwicklung, italienisch (Weiß bis Zug 6, Warum je Zug), schwarz_e4 (1…e5), schwarz_d4 (1…d5), fallen. Für Stufe 5 fehlen Regeln in
+`soll()`; Eröffnungszüge als `zeig` mit `zuege`, Aufgaben über das Stockfish-Fenster (Thema in `ENGINE` aufnehmen oder `regel`).
+Bauskript nach dem Muster `/tmp/kl01/bau.mjs` (übernimmt vorhandene `sf`), danach `STOCKFISH=… node tools/kinder.mjs`.
+
+## KL.2 Lektionen Stufe 0 und 1 (kinder/stufen/0.json, 1.json)
+
+- 14 Lektionen (je Figur und Regel eine), jede mit `zeig`, `zusammen`, drei `allein`, `spiel`: 56 Aufgaben, 14 Spiele.
+  Stufe 0: Turm, Läufer, Dame, König, Springer, Bauer (Felder antippen), Schlagen (Zug). Stufe 1: Schach (Angreifer antippen),
+  Abwehr (Fluchtfelder; einmal den Angreifer schlagen), Matt und Patt (`wahl`, der eigene König, Weiß am Zug, damit `seite` gleich
+  der Seite am Zug bleibt), Rochade, Umwandlung, en passant (Zug; je einmal als Schwarz).
+- Fachwörter beim ersten Mal erklärt: Linie, Reihe, Schräge, schlagen, angreifen, Schach, Matt, Patt, Rochade, en passant.
+- Jedes Spiel mit Stockfish (Tiefe 30) erreichbar; „mehr“-Spiele mit echter Beute (lose Bauern, Figur), Läufer und Springer mit
+  eigenen Bauern, damit der Gewinn auch ein Vorteil ist.
+- Neue Prüfungen im Test: Die Seite, die nicht am Zug ist, steht nie im Schach; die Seite am Zug nur in Lektionen und Aufgaben zu
+  Schach, Abwehr, Matt, Patt. Gefunden: fünf ungültige Stellungen in Stufe 2 und 3 (wert-1-zeig, drohung-1-zus, drohung-1-a2,
+  mattdame-2-a1, mattdame-2-a2), zwei in der Prüfung (drohung-3, mattdame-3) und `koenig-1-spiel` (Doppelschach durch Bauern);
+  alle neu gestellt, Lösungen mit `soll()` neu bestimmt. Stockfish lehnt solche Stellungen ab, chess.js nicht. Das Doppelschach in
+  `schach-1-a3` ist ein erreichbares Abzugsschach (Turm e7, Springer f3).
+- Feste Texte Stufe 0 und 1: 262 (221 verschiedene, 343 Sätze), noch nicht vertont.
 
 ## KL.3 Lektionen Stufe 2 und 3 (kinder/stufen.js, kinder/stufen/2.json, 3.json)
 
