@@ -1,11 +1,11 @@
 {
  "lane": "vr",
- "ready": "49750aab52078818e7d3dc3f89a4989523115a6a",
+ "ready": "82389dc8052805413cefe316249048ccc2e0a68a",
  "ready_base": null,
  "done": false,
  "waits_on": [],
  "wiring": [
-  "Format vorrat/<system>.json und Abfragen in docs/vorrat.md (für co und vt): einordnen() gibt null, wenn der Zug nicht im Vorrat steht; dann rechnet der Browser wie bisher. Noch keine Änderung an Shared Files nötig. Offline: sw.js legt vorrat/<id>.json beim ersten Abruf in sc-vorrat ab (C unverändert, keine Änderung an app.js nötig).",
+  "Format vorrat/<system>.json und Abfragen in docs/vorrat.md (für co und vt): einordnen() gibt null, wenn der Zug nicht im Vorrat steht; dann rechnet der Browser wie bisher. Noch keine Änderung an Shared Files nötig. Offline: sw.js legt vorrat/<id>.json beim ersten Abruf in sc-vorrat ab (C unverändert). vorrat.js selbst steht noch nicht in F: sobald co oder vt es aus app.js importieren, muss der Integrator 'vorrat.js' in F von sw.js aufnehmen und C zusammen mit FASSUNG in app.js hochzählen (je 1 Zeile).",
   "Hinweis für bt (VR.5): tests/vorrat-waechter.test.mjs prüft die Prüfsumme der Repertoirezüge an den Stellungen eines Pakets in vorrat/. Ändert bt einen Repertoirezug in einer gepackten Stellung, wird der Test rot, bis vr neu packt (node tools/vorrat.mjs packen <system>, rechnet nichts). Texte, Muster und andere Systeme in repertoire.json berühren den Test nicht. Liste der Abweichungen (Repertoirezug nach dem Vorrat spielbar/ungenau/Fehler) folgt nach dem ersten Paket."
  ],
  "questions": [
