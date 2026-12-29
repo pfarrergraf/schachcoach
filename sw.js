@@ -6,7 +6,9 @@ self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F
 // alt: der bisher gespeicherte Index, dessen Pakete die offene Seite noch braucht, wenn sie ihn statt des neuen bekam.
 const TI='audio/index.json',putzen=async(x,alt)=>{const p=x?.packs;if(!Array.isArray(p)||!p.length)return;const q=new Set([...p,...(Array.isArray(alt?.packs)?alt.packs:[])]),c=await caches.open(AU);
  await Promise.all((await c.keys()).filter(r=>!q.has(decodeURIComponent(new URL(r.url).pathname.split('/').pop()))).map(r=>c.delete(r)))};
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(async k=>{const alt=k.some(x=>/^sc-([1-9]|1[012])$/.test(x));await Promise.all(k.filter(x=>x!=C&&x!=AU&&x!=EN).map(x=>caches.delete(x)));await self.clients.claim();
+// Vorrat-Pakete (VR) in eigenem Zwischenspeicher, unabhängig von C
+const VO='sc-vorrat';
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(async k=>{const alt=k.some(x=>/^sc-([1-9]|1[012])$/.test(x));await Promise.all(k.filter(x=>x!=C&&x!=AU&&x!=EN&&x!=VO).map(x=>caches.delete(x)));await self.clients.claim();
  await caches.open(C).then(c=>c.match(TI)).then(r=>r?.json()).then(putzen).catch(()=>{});
  // Fassungen bis sc-11 laden sich nicht selbst neu und halten sonst den Partiespeicher fest
  if(alt)for(const c of await self.clients.matchAll({type:'window'}))c.navigate(self.registration.scope).catch(()=>{})})));
@@ -15,6 +17,10 @@ self.addEventListener('fetch',e=>{if(e.request.method!='GET'||!e.request.url.sta
  if(/\/profil\.(bin|ver)$/.test(new URL(e.request.url).pathname))return;
  // Große Engine (engine/voll/): engine.js lädt sie nach Wahl in den Cache sc-engine; von dort, sonst direkt aus dem Netz, nie in den App-Cache.
  if(/\/engine\/voll\/.*(\.js|\.wasm\.\d+)$/.test(e.request.url))return e.respondWith(caches.open(EN).then(c=>c.match(e.request)).then(h=>h||fetch(e.request)));
+ // Vorrat-Pakete (vorrat/<id>.json, VR): nie vorab, erst beim ersten Abruf in sc-vorrat, das Fassungswechsel überlebt. Danach sofort
+ // aus dem Zwischenspeicher, im Hintergrund frisch geholt (die nächste Sitzung hat den neuen Stand). Offline ohne Kopie: Fehler, die Seite rechnet selbst.
+ if(/\/vorrat\/[a-z0-9-]+\.json$/.test(new URL(e.request.url).pathname)){const vc=caches.open(VO),vn=vc.then(c=>fetch(e.request,{cache:'no-cache'}).then(async r=>{if(r.ok)await c.put(e.request,r.clone());return r}));
+  e.waitUntil(vn.catch(()=>{}));return e.respondWith(vc.then(c=>c.match(e.request,{ignoreSearch:true})).then(h=>h||vn))}
  // Sprachpakete tragen ihren Inhalt im Namen: einmal geladen, bleiben sie gültig.
  if(/\/audio\/.*\.bin$/.test(e.request.url))return e.respondWith((async()=>{const c=await caches.open(AU),h=await c.match(e.request);if(h)return h;const r=await fetch(e.request);if(r.ok)c.put(e.request,r.clone());return r})());
  // Neu geladener Tonindex: danach die Pakete aufräumen, die weder er noch der bisher gespeicherte nennt
