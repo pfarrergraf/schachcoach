@@ -1,6 +1,6 @@
 {
   "lane": "kl",
-  "ready": "57aaba3",
+  "ready": "aa98ee4",
   "ready_base": "994ba48b669d5d0de767647e1960d04fd9461984",
   "done": false,
   "waits_on": [],
@@ -13,8 +13,8 @@
   "questions": [],
   "next": "KL.4 Scheibe 2: Stufe 5 (kinder/stufen/5.json, k8): mitte, entwicklung (mit Rochade), italienisch, schwarz_e4 (1…e5), schwarz_d4 (1…d5), fallen. Plan steht im Statusbericht unter „Nächster Schritt“. Kurz: Eröffnungsthemen nicht in ENGINE, sondern feste Regeln in soll() (tools/kinder.mjs), alle Lösungen zugelassen. Beispiele: Bauer auf d4/e4/d5/e5; Leichtfigur verlässt die Grundreihe oder Rochade; nicht entwickelte Figuren als felder antippen. Neue Felder- oder Wahl-Regeln auch in FELDREGEL/WAHLREGEL im Test eintragen. Stockfish-Fenster nur für fallen. Italienisch auf zwei Lektionen verteilen (Züge 1–3, 4–6), weil höchstens 10 Schritte. Keine Stellung doppelt über alle Stufen. 5 eintragen in DATEIEN, STUFEN (tools/kinder.mjs) und STUFEN/MIN im Test. Bauskript nach /tmp/kl04/bau4.mjs; fehlt /tmp, neu schreiben: auf(art,id,fen,text,hilfe,warum,x), ziel aus soll(a,sf), vorhandene sf übernehmen. Danach STOCKFISH=$HOME/.local/bin/stockfish node tools/kinder.mjs im Hintergrund, noch einmal bau, dann kinder.mjs bis 0 Fehler. Sprache mit /tmp/kl04/sprache.mjs prüfen. Danach Spur-Gate, KL.4 in TASKS.md abhaken, ready.",
   "round": {
-    "turns": 45,
-    "minutes": 75,
+    "turns": 55,
+    "minutes": 85,
     "account": "c1"
   }
 }

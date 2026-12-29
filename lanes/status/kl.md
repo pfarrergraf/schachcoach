@@ -4,7 +4,7 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `kl`
 
 ## Fortschritt
 
-KL.1, KL.2 und KL.3 fertig (3 von 6; in TASKS.md abgehakt). KL.4 zur Hälfte: Stufe 4 fertig (`57aaba3`), Stufe 5 offen, daher
+KL.1, KL.2 und KL.3 fertig (3 von 6; in TASKS.md abgehakt). KL.4 zur Hälfte: Stufe 4 fertig (`57aaba3`, Vorführung korrigiert in `aa98ee4`), Stufe 5 offen, daher
 noch nicht abgehakt. Gate grün im Worktree: `node --test tests/*.test.mjs` 1244 von 1244, `node tools/check.mjs` in Ordnung
 (3 Hinweise, schon auf `main`).
 
@@ -35,6 +35,7 @@ zur Entwicklung. Plan (mit dem Berater abgestimmt):
 - Material vorher meist ausgeglichen, damit nur der Taktikzug gewinnt. Steht eine Seite schon klar besser, liegen andere Züge
   im Fenster. Keine Stellung mit Mattmöglichkeit.
 - 8 Spiele erreichen ihr Ziel (Tiefe 30, 268 bis 1258 cp).
+- Vorführungen (zeig) prüft das Gate nicht. Alle acht wurden mit Stockfish nachgespielt: Keine Antwort des Gegners widerlegt die Vorführung.
 - Sprache: `/tmp/kl04/sprache.mjs` ohne Befund. Häufigster Satzanfang in allen Stufen: „Der“ mit 14,9 %.
 
 ## KL.2 Lektionen Stufe 0 und 1 (kinder/stufen/0.json, 1.json)
