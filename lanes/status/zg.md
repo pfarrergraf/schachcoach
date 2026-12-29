@@ -243,6 +243,15 @@
   über `say`, `still(700,p)` wartet auf die Vorführung, dann `B.set`. Den ersten Zug führt der Satz davor (`zeile`) vor. In `chance()`
   steht `B.set(f)` jetzt vor dem „Stark!“-Satz (vorher las die Schicht ihn in der Stellung nach dem Zug, und `B.set(f)` beendete die
   Vorführung). `show` bleibt nur für `antwortZeig` (be.test 990 injiziert es). Test in `tests/zeigen-tempo.test.mjs`. ZG.5 bleibt offen.
+- **ZG.5 vierter Teil (29.12., bc9f8a5, Gate grün auf Merge f92327e: 1144 Tests, check ok)**: Browserprüfung der „Stark!“-Folge
+  (Giuoco-Falle, Txf7, 390×844, Protokoll je gezeichnetem Bild): Die Figur zog doppelt, aber nicht wegen der Übergabe `ende()` →
+  `B.zeig(null)` → `B.set(z.after)` (läuft ganz in Mikrotasks, kein Zwischenbild), sondern weil `zeigen.js` in „Txf7 schlägt den
+  Springer auf f7.“ die Umschreibung „schlägt … auf f7“ als zweiten Zug las und Lxf7 dazuspielte; der nächste Satz setzte zurück und
+  zog Lxf7 noch einmal (ebenso Kxf7). Behoben in `teil()`: Nach einem genannten Zug desselben Teilsatzes beschreibt eine Umschreibung
+  mit gleichem Ziel ohne eigenes Subjekt, andere Seite oder „zurück“ diesen Zug. Alt/neu über alle `texte()`: 25 Sätze (Warum,
+  Widerlegung), nur weggefallene Phantomzüge, dadurch stimmen dort jetzt Pfeile. Browser danach: jeder Zug genau einmal. Neue
+  Regel in `tests/zeigen.test.mjs` (ohne Fix rot). Beobachtet, so gewollt: nach dem eigenen Zug setzt „Stark!“ das Brett auf die
+  Stellung davor, die Vorführung spielt ihn dann mit Satz. ZG.5 bleibt offen.
 
 ## Annahmen (ohne Rückfrage getroffen)
 
@@ -336,11 +345,10 @@
   (1136 Tests, check ok, `--ohne` 0 NEU).
 
 ## Nächster Schritt
-ZG.5: `folgeZeig` (7aaf4e3) und die Zeilen-Folgen `zeigZeile` (a071d8e: Verwerten, Endspiel daneben, „Stark!“) laufen über die
-Vorführung. Offen in ZG.5: `faustFolge` (Faustregeln), Musterkarten (baum.js/ru), Warum-Plan der Lektion (`e.plan.f`, Werkzeug liest
-nur `plan.f[0]`), dazu prüfen, ob `antwortZeig` (`show([m])` nach „Stärkste Antwort deines Gegners: …“) den Zug doppelt zeigt
-(Vorführung spielt ihn, dann `show` noch einmal) – Umbau auf `still(ms,p)` + `B.set`, be.test 990 dann anpassen (injiziert `show`).
-ZG.5 erst abhaken, wenn alle Quellen über die Schicht laufen. Danach ZG.10 (242 offen) und ZG.6 (Browser, fünf Stellen).
+ZG.5: „Stark!“-Folge im Browser geprüft und der Doppelzug behoben (bc9f8a5). Als Nächstes `antwortZeig` (`show([m])` nach „Stärkste
+Antwort deines Gegners: …“) im selben Verfahren prüfen (Browser-Protokoll je Bild, Vorlage `/tmp/zgpw/stark.mjs`) und auf
+`still(ms,p)` + `B.set` umbauen, be.test 990 dann anpassen. Danach `faustFolge`, Musterkarten (baum.js/ru), Warum-Plan der Lektion
+(`e.plan.f`). ZG.5 erst abhaken, wenn alle Quellen über die Schicht laufen. Danach ZG.10 und ZG.6.
 ZG.10 bleibt offen bis 0 offene Fälle (jetzt 242, alle Lektion: 101 Fragen, 82 Tipps, 25 „Auch gut“, 11 Fallen-Antworten,
 23 Intros, Ideen und Schlüsse). Übrige offene Fragen: 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“),
 den `verdeckt()` herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern);
