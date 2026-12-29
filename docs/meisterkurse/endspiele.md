@@ -2,7 +2,7 @@
 
 ## Stand und Umfang
 
-Erstes Paket von KN.1: 30 von geplanten 200 Stellungen. Alle 25 vorhandenen
+Zweites Paket von KN.1: 60 von geplanten 200 Stellungen. Alle 25 vorhandenen
 Endspiele sind über `vorhanden` genau einmal zugeordnet. Die Kennungen
 `n-turmmatt`, `n-schluesselfelder` und `n-lucena` sind für die Pilotkurse reserviert.
 Die JSON-Datei ist eine Liste gemäß der Schnittstelle in TASKS.md.
@@ -27,9 +27,16 @@ behauptet keinen messbaren Nutzenunterschied.
 Grundmatts mit Dame oder Turm und elementare Bauernendspiele erhalten hohe
 Werte als Voraussetzungen. Typische Turmendspiele folgen früh; Lucena und
 Philidor haben hohen Übertrag. Seltene Spezialverfahren wie Läufer und
-Springer stehen spät. Die fünf Ergänzungen ergänzen Materialklassen und
-Unterverwandlung; sie sind keine Spiegelvarianten der vorhandenen Aufgaben.
-Die Ränge 1–30 gelten für dieses erste Paket und können beim Ausbau auf 200
+Springer stehen spät. Das zweite Paket ergänzt 30 eigenständige Stellungen:
+zehn Bauernendspiele,
+acht Turmendspiele, sechs Leichtfigurenendspiele, drei Damenendspiele und drei
+Umwandlungs- oder Rettungsmotive. Reservetempo, verbundene Freibauern und
+aktiver König erhalten hohe Werte wegen ihres Übertrags. Frontalschachs,
+Blockade und die Ausnahmen bei Dame gegen Bauer folgen dahinter.
+Unterverwandlung und Pattopfer stehen wegen der geringeren Häufigkeit später.
+Alle neuen Stellungen haben höchstens sieben Steine. Es sind keine bloßen
+Spiegelvarianten; der Test berücksichtigt auch Farbtausch und Drehungen.
+Die Ränge 1–60 gelten für diese zwei Pakete und können beim Ausbau auf 200
 neu geordnet werden. Kennungen bleiben erhalten. KN.1 bleibt bis dahin offen.
 
 ## Auswahl
@@ -49,23 +56,53 @@ Die Spalte Ziel bezieht sich auf die Seite des Lernenden; die Zugfarbe steht in 
 | 8 | Lucena: die Brücke bauen | turmendspiele | w | gewinn | offen | 5 | 4 × 5 |
 | 9 | Philidor: das Turmendspiel halten | turmendspiele | b | remis | offen | 5 | 4 × 5 |
 | 10 | Der Randbauer | bauernendspiele | w | remis | offen | 3 | 4 × 5 |
-| 11 | Der entfernte Freibauer | bauernendspiele | w | gewinn | offen | 5 | 4 × 4 |
-| 12 | Turm gegen Bauer | turmendspiele | w | gewinn | offen | 4 | 4 × 4 |
-| 13 | Turm hinter dem eigenen Freibauern | turmendspiele | w | gewinn | offen | 4 | 4 × 4 |
-| 14 | Der Bauerndurchbruch | bauernendspiele | w | gewinn | offen | 8 | 3 × 5 |
-| 15 | Das Dreiecksmanöver | bauernendspiele | w | gewinn | offen | 5 | 3 × 5 |
-| 16 | Der falsche Läufer | leichtfiguren | b | remis | offen | 4 | 3 × 5 |
-| 17 | Ungleichfarbige Läufer | leichtfiguren | w | remis | offen | 6 | 3 × 5 |
-| 18 | Die kurze Seite | turmendspiele | b | remis | offen | 5 | 3 × 4 |
-| 19 | Passiv gegen den Springerbauern | turmendspiele | b | remis | offen | 5 | 3 × 4 |
-| 20 | Passiv gegen den Läuferbauern | turmendspiele | w | gewinn | offen | 5 | 3 × 4 |
-| 21 | Matt mit zwei Türmen | grundmatts | w | gewinn | offen | 4 | 3 × 4 |
-| 22 | Die Vancura-Stellung | turmendspiele | b | remis | offen | 5 | 2 × 5 |
-| 23 | Dame gegen Bauer | damenendspiele | w | gewinn | offen | 4 | 3 × 3 |
-| 24 | Rétis Rettung | bauernendspiele | w | remis | offen | 4 | 2 × 4 |
-| 25 | Trébuchet: wer zuerst zieht, verliert | bauernendspiele | w | gewinn | offen | 4 | 2 × 4 |
-| 26 | Dame gegen Läuferbauer | damenendspiele | b | remis | offen | 4 | 2 × 4 |
-| 27 | Turmunterverwandlung gegen Patt | umwandlungen-rettungen | w | gewinn | offen | 3 | 2 × 4 |
-| 28 | Turm gegen Läufer: die richtige Ecke | leichtfiguren | b | remis | offen | 4 | 2 × 3 |
-| 29 | Matt mit zwei Läufern | grundmatts | w | gewinn | offen | 4 | 2 × 3 |
-| 30 | Matt mit Läufer und Springer | grundmatts | w | gewinn | offen | 4 | 1 × 2 |
+| 11 | Das Reservetempo des Bauern | bauernendspiele | w | gewinn | offen | 5 | 4 × 5 |
+| 12 | Den König mit dem Turm abschneiden | turmendspiele | w | gewinn | offen | 5 | 4 × 5 |
+| 13 | Seitenschachs gegen den Freibauern | turmendspiele | b | remis | offen | 5 | 4 × 5 |
+| 14 | Der entfernte Freibauer | bauernendspiele | w | gewinn | offen | 5 | 4 × 4 |
+| 15 | Turm gegen Bauer | turmendspiele | w | gewinn | offen | 4 | 4 × 4 |
+| 16 | Turm hinter dem eigenen Freibauern | turmendspiele | w | gewinn | offen | 4 | 4 × 4 |
+| 17 | Die entfernte Opposition | bauernendspiele | w | gewinn | offen | 3 | 4 × 4 |
+| 18 | Der gedeckte Freibauer | bauernendspiele | w | gewinn | offen | 5 | 4 × 4 |
+| 19 | Verbundene Freibauern ohne Königshilfe | bauernendspiele | w | gewinn | offen | 4 | 4 × 4 |
+| 20 | Das Bauernrennen berechnen | bauernendspiele | w | gewinn | offen | 4 | 4 × 4 |
+| 21 | Der aktive König dringt ein | bauernendspiele | w | gewinn | offen | 4 | 4 × 4 |
+| 22 | Der aktive König im Turmendspiel | turmendspiele | w | gewinn | offen | 5 | 4 × 4 |
+| 23 | Der Turm auf der siebten Reihe | turmendspiele | w | gewinn | offen | 6 | 4 × 4 |
+| 24 | Der Bauerndurchbruch | bauernendspiele | w | gewinn | offen | 8 | 3 × 5 |
+| 25 | Das Dreiecksmanöver | bauernendspiele | w | gewinn | offen | 5 | 3 × 5 |
+| 26 | Der falsche Läufer | leichtfiguren | b | remis | offen | 4 | 3 × 5 |
+| 27 | Ungleichfarbige Läufer | leichtfiguren | w | remis | offen | 6 | 3 × 5 |
+| 28 | Der Bauernhebel schafft einen Freibauern | bauernendspiele | w | gewinn | offen | 6 | 3 × 5 |
+| 29 | Der richtige Läufer beim Randbauern | leichtfiguren | w | gewinn | offen | 4 | 3 × 5 |
+| 30 | Die kurze Seite | turmendspiele | b | remis | offen | 5 | 3 × 4 |
+| 31 | Passiv gegen den Springerbauern | turmendspiele | b | remis | offen | 5 | 3 × 4 |
+| 32 | Passiv gegen den Läuferbauern | turmendspiele | w | gewinn | offen | 5 | 3 × 4 |
+| 33 | Matt mit zwei Türmen | grundmatts | w | gewinn | offen | 4 | 3 × 4 |
+| 34 | Getrennte Freibauern halten den König fern | bauernendspiele | w | gewinn | offen | 4 | 3 × 4 |
+| 35 | Der eigene König sperrt den Randbauern | bauernendspiele | w | remis | offen | 3 | 3 × 4 |
+| 36 | Doppelbauern gegen den Blockadekönig | bauernendspiele | w | remis | offen | 4 | 3 × 4 |
+| 37 | Frontalschachs gegen den Freibauern | turmendspiele | b | remis | offen | 5 | 3 × 4 |
+| 38 | Der Turm gegen verbundene Freibauern | turmendspiele | w | gewinn | offen | 5 | 3 × 4 |
+| 39 | Der Randbauer rettet sich gegen den Turm | turmendspiele | b | remis | offen | 4 | 3 × 4 |
+| 40 | Zwei verbundene Bauern im Turmendspiel | turmendspiele | w | gewinn | offen | 6 | 3 × 4 |
+| 41 | Springer und Randbauer gegen den König | leichtfiguren | w | gewinn | offen | 4 | 3 × 4 |
+| 42 | Der Springer blockiert den Randbauern | leichtfiguren | w | remis | offen | 4 | 3 × 4 |
+| 43 | Der Läufer stoppt den Freibauern von fern | leichtfiguren | w | remis | offen | 4 | 3 × 4 |
+| 44 | Der Läufer gegen getrennte Freibauern | leichtfiguren | w | remis | offen | 5 | 3 × 4 |
+| 45 | Dame gegen Springerbauer auf der siebten Reihe | damenendspiele | w | gewinn | offen | 4 | 3 × 4 |
+| 46 | Der Randbauer auf der siebten Reihe hält remis | damenendspiele | b | remis | offen | 4 | 3 × 4 |
+| 47 | Der nahe König gegen den Läuferbauern | damenendspiele | w | gewinn | offen | 4 | 3 × 4 |
+| 48 | Die Vancura-Stellung | turmendspiele | b | remis | offen | 5 | 2 × 5 |
+| 49 | Springerunterverwandlung mit Schach | umwandlungen-rettungen | w | remis | offen | 4 | 2 × 5 |
+| 50 | Dame gegen Bauer | damenendspiele | w | gewinn | offen | 4 | 3 × 3 |
+| 51 | Den Freibauern mit König und Springer stoppen | leichtfiguren | w | remis | offen | 4 | 3 × 3 |
+| 52 | Rétis Rettung | bauernendspiele | w | remis | offen | 4 | 2 × 4 |
+| 53 | Trébuchet: wer zuerst zieht, verliert | bauernendspiele | w | gewinn | offen | 4 | 2 × 4 |
+| 54 | Dame gegen Läuferbauer | damenendspiele | b | remis | offen | 4 | 2 × 4 |
+| 55 | Turmunterverwandlung gegen Patt | umwandlungen-rettungen | w | gewinn | offen | 3 | 2 × 4 |
+| 56 | Patt nach dem Turmopfer | umwandlungen-rettungen | w | remis | offen | 4 | 2 × 4 |
+| 57 | Das Läuferopfer gegen den letzten Bauern | umwandlungen-rettungen | w | remis | offen | 4 | 2 × 4 |
+| 58 | Turm gegen Läufer: die richtige Ecke | leichtfiguren | b | remis | offen | 4 | 2 × 3 |
+| 59 | Matt mit zwei Läufern | grundmatts | w | gewinn | offen | 4 | 2 × 3 |
+| 60 | Matt mit Läufer und Springer | grundmatts | w | gewinn | offen | 4 | 1 × 2 |

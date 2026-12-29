@@ -1,51 +1,56 @@
-# KN – erstes Auswahlpaket (29.12.2026)
+# KN – zweites Auswahlpaket (29.12.2026)
 
 ## Ergebnis
 
-KN.1, ausdrücklich verlangte erste Übergabe: 30 von 200 Einträgen in
-`kurse/plan/endspiele.json`. Alle 25 vorhandenen Stellungen genau einmal mit
-`vorhanden`, fünf Ergänzungen, sechs Gruppen, Rang 1–30. Die drei Pilotkennungen
-sind `n-turmmatt`, `n-schluesselfelder`, `n-lucena`.
-Gewichtung und Tabelle stehen in `docs/meisterkurse/endspiele.md`.
-Ziele sind noch keine neu belegten Urteile: alle Einträge `pruefung: "offen"`.
-Keine Tablebase-Abfrage, keine GPU, keine nachinstallierten Abhängigkeiten.
-TASKS.md bleibt unverändert: KN.1 ist mit 30/200 noch nicht abgeschlossen.
-Beiblatt, Status und Antwortdatei waren beim Start nicht vorhanden;
-`handoff/lanes/BEISPIEL.json` diente als Muster (templates/lane.json fehlt).
+KN.1 auf 60 von 200 Stellungen erweitert, genau 30 neue Einträge:
+zehn Bauern-, acht Turm-, sechs Leichtfiguren-, drei Damenendspiele und
+drei Umwandlungs-/Rettungsmotive. Alle 25 vorhandenen Zuordnungen und
+sämtliche bisherigen Kennungen erhalten; Rang 1–60 anhand Häufigkeit ×
+Lernwert neu sortiert. Gewichtung und vollständige Tabelle aktualisiert.
+Die Pilotkennungen bleiben n-turmmatt, n-schluesselfelder und n-lucena.
+Alle neuen Stellungen haben höchstens sieben Steine. Ziele bleiben
+Auswahlvorgaben mit pruefung:offen; keine Tablebase-Urteile behauptet.
+Keine Onlineabfragen, GPU-Arbeit oder neuen Abhängigkeiten.
+TASKS.md bleibt unverändert: KN.1 ist bei 60/200 noch offen.
+Antwortdatei im Haupt-Checkout fehlt weiterhin; templates/lane.json fehlt.
+Vorhandenes Beiblatt als Schema fortgeführt.
 
 ## Tests
 
-- `node tests/kurs-plan-n.test.mjs`: 5/5 grün. Pflichtfelder, Gewichtung,
-  Legalität, Spiegelungen/Drehungen mit zulässigem Farbtausch, vollständige
-  Übernahme, Patt bei Damen- statt Turmunterverwandlung und Dokumentation.
-- Vorgeschrieben: `node --test tests/*.test.mjs`: Exit 1; 148 von 152
-  Testdateien grün, darunter KN. Laufzeit etwa 86 Sekunden.
+- `node tests/kurs-plan-n.test.mjs`: 6/6 grün. Pflichtfelder und Ränge,
+  FEN-Legalität, Dubletten unter Spiegelung/Drehung/Farbtausch,
+  Übernahme aller 25 vorhandenen Stellungen, Dokumentation und konkrete
+  Rettungsmotive (Springerumwandlung mit Schach, Patt nach Turmopfer,
+  Läuferopfer gegen den letzten Bauern).
+- `node --test tests/kurs-plan-n.test.mjs`: grün (isolierte Dateiprüfung).
+- Vorgeschrieben: `node --test tests/*.test.mjs`: Exit 1, 148/152 Dateien
+  grün, darunter KN; etwa 114 Sekunden. Dieselben vier fremden Dateien
+  wie in der vorherigen Runde scheitern. Gegen main unverändert.
 - Vorgeschrieben: `node tools/check.mjs`: Exit 0, 144 Lektionen,
-  drei vorhandene Hinweise (damiano, fishing-pole, kg-trap).
+  drei bekannte Hinweise (damiano, fishing-pole, kg-trap).
+- `git diff --check`: grün.
 
-Die vier fremden Fehler wurden einzeln nachgestellt. Die betroffenen Testdateien
-unterscheiden sich nicht von main:
+Die fremden Fehler wurden einzeln nachgestellt:
 
-- be-messung.test.mjs: uv kann unter `/home/benjamin_graf/.cache/uv` keine
+- be-messung.test.mjs: uv kann unter /home/benjamin_graf/.cache/uv keine
   temporäre Datei anlegen (Read-only file system).
-- syntax.test.mjs: `spawnSync /usr/bin/node EPERM`.
-- profil.test.mjs: Test BE.28 Werkzeug erwartet „Schlüsseldatei fehlt“,
-  erhält aber leeres stderr vom Kindprozess. Ursache hier nicht abschließend
-  belegt, bitte beim vollen Runner-Gate prüfen.
-- varianten.test.mjs: Test der check.mjs-Negativfälle erwartet „v falle kostet nur“,
-  erhält aber leeres stdout vom Kindprozess. Ursache hier nicht abschließend
-  belegt, bitte beim vollen Runner-Gate prüfen.
+- syntax.test.mjs: spawnSync /usr/bin/node EPERM.
+- profil.test.mjs: BE.28 erwartet „Schlüsseldatei fehlt“, erhält leeres
+  stderr vom Kindprozess. Ursache nicht abschließend belegt.
+- varianten.test.mjs: check.mjs-Negativtest erwartet „v falle kostet nur“,
+  erhält leeres stdout vom Kindprozess. Ursache nicht abschließend belegt.
 
-Keine fremden Dateien repariert. Gemäß Spurenregel verhindern vorhandene
-Befunde außerhalb der Grenzen die Übergabe nicht; Details ebenfalls unter wiring.
-Logs nur unter `/tmp/kn-*.log`, nicht Bestandteil der Übergabe.
+Keine fremden Dateien repariert. Gemäß Spurenregel hindern bestehende
+Befunde außerhalb der Grenzen die Übergabe nicht. ready:true steht nur
+im Commitauftrag; die SHA im Beiblatt trägt ausschließlich der Runner ein.
+Logs: /tmp/kn-gate-tests.log, /tmp/kn-gate-check.log,
+/tmp/kn-final-focused.log sowie /tmp/kn-{be-messung,syntax,profil,varianten}.log.
 
 ## Nächster Schritt
 
-KN.1 um das nächste Paket von 30–40 eigenständigen Stellungen erweitern
-(Zielumfang dann 60–70). Weitere Bauern-, Turm-, Leichtfiguren- und
-Damenmotive sowie Rettungen priorisieren, keine bloßen Spiegelvarianten.
-Ränge anhand dokumentierter Nutzenwerte neu sortieren; Kennungen und die
-25 vorhanden-Zuordnungen erhalten. Dokumentation und KN-Tests mitziehen.
-KN.1 erst bei 200 Einträgen abhaken. KN.2 prüft danach die bislang offenen
-Zielvorgaben reproduzierbar; KN.3 liefert zuerst die drei vollständigen Piloten.
+KN.1 um weitere 30–40 eigenständige Stellungen erweitern (Ziel 90–100).
+Weitere typische Turmendspiele, Leichtfigurenkonstellationen und Rettungen
+aufnehmen, keine Spiegelvarianten. Vorhandene 60 Kennungen und die 25
+vorhanden-Zuordnungen erhalten, Nutzenränge und Tabelle aktualisieren.
+KN.1 erst mit 200 abhaken. Danach KN.2 reproduzierbare Tablebase-Urteile
+und KN.3 zuerst drei vollständig geprüfte Pilotfolgen.
