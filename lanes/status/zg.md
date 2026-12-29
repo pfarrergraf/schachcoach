@@ -137,8 +137,15 @@
   höchstens 500). Reine Regeln in `zeigen.js` (`kennung`, `kurz`, `gezeigt`, `verbuche`, `neueAntworten`, `erster`), Einbau in
   `app.js` an einer Stelle (`zgKurz` in `say()`, Knopf `zgAusf`). Nach drei vollen Anzeigen und seither richtig gelöst: erster Satz
   in Text, Stimme und Vorführung, dazu „Ausführlich“ (setzt den ganzen Text an dieselbe Stelle, zählt als volle Anzeige). Fehler:
-  wieder voll. Tests `tests/zeigen-kurz.test.mjs`. Regeln in `docs/zeigen.md`. Offen: „Das kann ich schon“, daher ZG.9 noch nicht
-  abgehakt. TE.7 zählt seit main 811ca3d mit fester Obergrenze, `GRUND` entfällt.
+  wieder voll. Tests `tests/zeigen-kurz.test.mjs`. Regeln in `docs/zeigen.md`. TE.7 zählt seit main 811ca3d mit fester Obergrenze, `GRUND` entfällt.
+- **ZG.9 erledigt** (zweiter Teil, „Das kann ich schon“): Knopf in der ZG.8-Leiste `#zgl` (vor „Überspringen“, sichtbar nur,
+  solange in dieser Übung eine gezählte Erklärung erschienen ist: `zgJ={k,a:alive}`, gesetzt in `zgKurz`, gelöscht von
+  `B.onwarte`). `zgKann` setzt sie mit `Zg.bekannt` auf `n>=3, o:1` und speichert, dann wie `zgSkip` mit `zgBis`: `zgKurz` beendet
+  das Überspringen bei der nächsten vollen Erklärung (sie läuft gesprochen und vorgeführt); Zug oder Knopf des Lernenden beenden es
+  ohnehin. `zgSkip` hebt `zgBis` auf. Bucht keine Antwort, keine Karte, keine andere Erklärung; ein Fehler danach macht auch die
+  markierte wieder voll. Leiste mit `flex-wrap` (390 px: „Überspringen“ rückt bei Bedarf in die zweite Zeile; im Browser noch nicht
+  angesehen, bei ZG.6 prüfen). Tests in `tests/zeigen-kurz.test.mjs` (Gerüst jetzt mit `pause`, `zgSkip`, Uhr auf Abruf). Gate
+  grün auf Merge mit main 0648031 (994 Tests).
 
 ## Annahmen (ohne Rückfrage getroffen)
 
@@ -181,11 +188,18 @@
 - ZG.9: Die Stimme spricht in der Kurzfassung nur den ersten Satz. Gibt es dafür keinen eigenen Clip, bleibt sie still
   (`voice.js` bildet keine Ersatzstimme).
 
+- ZG.10 (erster Teil): `node tools/zeigen-abdeckung.mjs --ohne` listet je Übungsform die festen Texte, die ein Feld, einen Zug
+  oder eine bestimmte Figur („den Turm“, „deinen e-Bauern“) nennen und auf dem Brett nichts zeigen (Bedingung wie `zgText`).
+  Bewusst ausgenommen: Frage der Lektion vor dem eigenen Zug, Materialbilanz am Ende der Widerlegung. Stand: 678 offen
+  (Lektion 642, davon 480 Tipps; Kofferpacken 34; Warum 1; Begleiter 1), 254 ausgenommen. Felder und Züge ohne Bild: keine.
+  Bekannte Fälle in `tools/zeigen-ohne.json`, `npm run check` meldet neue als Hinweis (kostet rund 20 s). Laufzeittexte
+  (Taktik-Folge, Fehlerkarte, Coach-Partie, Vertiefung, Matt, Endspiele, Sparring) und Ausgaben an `say()` vorbei sind nicht
+  erfasst; so in `docs/zeigen.md` vermerkt. ZG.10 bleibt offen, bis die geführten Abläufe 0 offene Fälle haben.
+
 ## Nächster Schritt
 
-ZG.9 erster Teil bereit (Kurzfassung, „Ausführlich“, Fehler setzt zurück). Weiter: ZG.9 zweiter Teil, „Das kann ich schon“. Der
-Knopf in der ZG.8-Leiste (oder an der Blase) markiert die laufende Erklärung als bekannt: `n` mindestens 3 und `o:1`. Dann überspringt
-er wie `zgSkip`, aber nur bis zur nächsten Erklärung, die noch nicht sitzt (`!Zg.kurz`), oder bis zum nächsten Zug des Lernenden. Er
-bucht keine ungesehenen Schritte als richtig und ändert den Stand der Übung nicht (`lektionFertig`-Fehler unberührt). Danach ZG.9
-abhaken, dann ZG.10, danach ZG.5. Für ZG.5 notiert: `warumFrage` (`kette.js`, Spur ru) soll die Stellung vor dem gefragten Zug an
-`say()` übergeben; häufigste offene Wendungen in `docs/zeigen.md`.
+ZG.10 zweiter Teil: In `zeigen.js` eine bestimmte Figur ohne Feld markieren („Der Turm.“, „Der a-Bauer.“, „Greif den Springer
+an.“, „Sein König“), wenn die Farbe aus dem Text (dein/sein/weiß/schwarz) oder dem Ablauf folgt (Tipp: Seite am Zug; nach einem
+Zug: der Gegner) und genau eine solche Figur passt; sonst nichts. Dann `node tools/zeigen-abdeckung.mjs --ohne --schreiben`,
+Rest bewerten, bei 0 offenen in geführten Abläufen abhaken. Danach ZG.5 (`warumFrage` in `kette.js` soll die Stellung vor dem
+gefragten Zug an `say()` übergeben), ZG.7, ZG.6 (dabei die Leiste `#zgl` in 390 px ansehen).

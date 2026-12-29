@@ -899,11 +899,12 @@ function planListe(){const p=PS();if(!p)return'';const n=S.pn||10,l=PL.s.slice(0
  ${PL.blick?.length?`<h3 class="sec">Fünf Blicke auf dein Spiel</h3><div class="list">${PL.blick.map(b=>`<details><summary><span>${esc(b.t)}</span></summary>${b.p.map(x=>`<p>${esc(x)}</p>`).join('')}</details>`).join('')}</div>${PL.hin?`<p class="soft" style="margin:8px 16px 0;font-size:13px">${esc(PL.hin)}</p>`:''}`:''}`}
 // ---------- Geführte Einheit (Planer: lernen.js)
 const LBL={coach:'Coach-Partie',kapitel:'Kapitel',plan:'Plan',blitz:'Musterblitz',zug:'Wiederholung',fehler:'Dein Fehler',taktik:'Taktik',sicher:'Sicher oder Falle?',endspiel:'Endspiel',lektion:'Neue Lektion',kette:'Eröffnungslinie',baum:'Sparring'};
-const lbl=it=>it.typ=='plan'?it.t:it.typ=='baum'?`Sparring ${Bm.FARBNAME[it.farbe]}`:LBL[it.typ];
+const lbl=it=>it.typ=='plan'?it.t:it.typ=='baum'?(it.art=='zwilling'?'Ähnliche Stellungen':`Sparring ${Bm.FARBNAME[it.farbe]}`):LBL[it.typ];
 const fokus=()=>{const g=[...new Set(LESSONS.map(l=>l.group))].filter(inRep);return g.length?g:null};
 function planNeu(){LZ.th=S.th;const g=Pr.gewichte(Pr.profil(),extraDenk()),mins=budget()/60,ps=planSchritte(mins),ks=kurSchritte(Math.max(0,mins-ps.reduce((a,x)=>a+x.sek,0)/60)),p=Ln.plane(LZ,K,{minuten:mins,fokus:fokus(),taktikzahl:S.r,schritte:[...ps,...ks],...(g?{fehlerGewicht:g.fehler,haeufigsterDenkfehler:g.haeufigster}:{})})
  if(IDX){const k=Kt.heuteItems(LZ,IDX,{fokus:fokus(),max:budget()>=900?2:1});if(k.length){p.items.splice(Math.min(1,p.items.length),0,...k);p.text=`${p.text} ${k.length} ${k.length==1?'Eröffnungslinie':'Eröffnungslinien'} zum Prüfen.`}}
  if(LZ){const b=Bm.heuteItems(LZ,[{farbe:'schwarz',seite:'b'},{farbe:'weiss',seite:'w'}],{max:budget()>=600?1:0});if(b.length){p.items.splice(Math.min(2,p.items.length),0,...b);p.text=`${p.text} Sparring ${Bm.FARBNAME[b[0].farbe]}.`}}
+ if(LZ){const z=Bm.zwHeuteItems(LZ,{max:budget()>=600?1:0});if(z.length){p.items.splice(Math.min(2,p.items.length),0,...z);p.text=`${p.text} Ähnliche Stellungen unterscheiden.`}}   // RU.5: ein offenes Paar
  if(budget()>=900)p.items.splice(3,0,...Co.heuteItems(p.items,{stand:LZ,imRep:inRep}));
  if(LZ){const kp=LZ.kap?.vorstoss,n=kp?KAP_FAELLIG(kp):0;if(n>=2){p.items.splice(Math.min(2,p.items.length),0,{typ:'kapitel',id:'vorstoss',sek:240});p.text=`${p.text} ${n} Fallen aus dem Kapitel Vorstoß.`}}return p}
 const plan=()=>PC&&PC.day==today()?PC.p:(PC={day:today(),p:planNeu()}).p;
@@ -911,6 +912,7 @@ const plan=()=>PC&&PC.day==today()?PC.p:(PC={day:today(),p:planNeu()}).p;
 async function stepItem(it,se){if(it.typ=='kapitel'){const t0=Date.now();await kapSchritt(await kapHol(it.id),null,true);alive();se.zugabe((Date.now()-t0)/1e3);return{}}
  if(it.typ=='blitz'){await musterblitz(se);return{}}
  if(it.typ=='plan'){const t0=performance.now(),r=await tue(it.x);alive();se.zugabe((performance.now()-t0)/1e3);pruefPlan();return{idee:r?.idee}}   // BE.19: Fehlerkarte der Kur
+ if(it.typ=='baum'&&it.art=='zwilling'){const T=await baumHol(FB[it.seite]);await ruHol();alive();if(T){const t0=Date.now();await Bm.zwillingLauf(ctxB(),T,it.paar);alive();se.zugabe((Date.now()-t0)/1e3)}return{}}   // RU.5
  if(it.typ=='baum'){const T=await baumHol(it.farbe);await ruHol();alive();if(T){const t0=Date.now();await Bm.baumSparring(ctxB(),T,bOpt());alive();se.zugabe((Date.now()-t0)/1e3)}return{}}
  if(it.typ=='coach'){const t0=Date.now();await coLauf(it.system);alive();se.zugabe((Date.now()-t0)/1e3);return{}}
  if(it.typ=='kette'){await lwert();await ruHol();alive();const t0=Date.now(),r=await Kt.pruefen(ctxK(),it.linie);alive();se.zugabe((Date.now()-t0)/1e3);
@@ -988,7 +990,7 @@ async function baumHol(farbe){await lernen();const d=await repDaten();await lwer
 // Zugkarten). Ohne Daten bleibt alles wie bisher.
 let Ur=null;const RUB={},ruHol=async()=>{try{Ur??=await import('./unterschied.js')}catch{return null}const U=await need('unterschied','unterschied.json',null),d=await repDaten();if(U&&d)for(const f of['weiss','schwarz'])RUB[f]??=BM[f]||Bm.baum(d,f);return U};
 const ruKarte=async k=>{const side=k.seite,f=FB[side];let H=null;try{const U=await ruHol(),T=BM[f]||RUB[f];H=U&&T?Ur.hilfe(U,T,k.fen,k.soll):null}catch{}if(!H)return null;
- const hf=Bm.ruHilfe({B,say,pause,alive,de,talk:$('#talk'),hint:sq=>B.hint(sq)},Ur,H,{side,fen:k.fen});return{tipp:hf.tipp,falsch:m=>hf.falsch(m,{spielen:false}),richtig:()=>hf.richtig(LZ,f+' '+Ur.epd(k.fen))}};
+ const hf=Bm.ruHilfe({B,say,pause,alive,de,talk:$('#talk'),hint:sq=>B.hint(sq),stand:LZ},Ur,H,{side,fen:k.fen});return{tipp:hf.tipp,falsch:m=>hf.falsch(m,{spielen:false}),richtig:()=>hf.richtig(LZ,f+' '+Ur.epd(k.fen))}};
 // Begleiter (BE.3, begleiter.js): nur Weiß (Aufbau london-c5), nur gegen den Coach (Bg.darf). Ohne Daten oder ohne Eintrag schweigt er.
 let BG=null;const begl=async()=>{if(BG)return BG;const d=await repDaten(),b=await need('begleiter','begleiter.json',null);if(d&&b)BG=Bg.begleiter(BM.weiss||Bm.baum(d,'weiss'),b);return BG};
 // BE.23: Gegnerplan und Pläne stehen als Ganzes in begleiter.json (tools/stimme.mjs, Paket begleiter) und sprechen; Sätze mit Zug oder Zahl bleiben stumm
@@ -1001,7 +1003,7 @@ function bmKnopf(side){const f=FB[side],st=LZ?Bm.baumStatus(LZ,f):null;
  return`<button class="les kk" data-bm="${f}"><span class="tx"><b>Mein Repertoire</b><small>${!st||st.neu?'Alle Antworten als Baum: Abweichungen, Fallen, Übergänge. Dazu Sparring.':`Letztes Sparring vor ${st.tage} ${st.tage==1?'Tag':'Tagen'}${st.quote!=null?`, ${Math.round(st.quote*100)} % richtig`:''}`}</small></span></button>`}
 function baumStart(farbe){start('Mein Repertoire',async()=>{const T=await baumHol(farbe);alive();if(!T){say('Der Repertoire-Baum ist nicht geladen.');await choose([['Zurück',1,1]]);alive();return tab('lessons')}
  for(;;){vtAn();fin(true);$('#talk').replaceChildren();ask('');line('');const w=await Bm.baumWahl(ctxB(),T,{vorgabe:bOpt()});alive();if(!w)return tab('lessons');S.baum={mehr:w.mehr,zweig:w.zweig,luecken:w.luecken};save();
-  fin(false);$('#talk').replaceChildren();if(w.modus=='ansehen')await Bm.baumAnsehen(ctxB(),T);else if(w.modus=='sparring'){await ruHol();alive();await Bm.baumSparring(ctxB(),T,{mehr:w.mehr,zweig:w.zweig,luecken:w.luecken})}else{const U=await need('unterschied','unterschied.json',null);alive();await Bm.musterLauf({...ctxB(),ru:U},T,{n:6})}alive();
+  fin(false);$('#talk').replaceChildren();if(w.modus=='ansehen')await Bm.baumAnsehen(ctxB(),T);else if(w.modus=='sparring'){await ruHol();alive();await Bm.baumSparring(ctxB(),T,{mehr:w.mehr,zweig:w.zweig,luecken:w.luecken})}else if(w.modus=='zwillinge'){await ruHol();alive();await Bm.zwillinge(ctxB(),T)}else{const U=await need('unterschied','unterschied.json',null);alive();await Bm.musterLauf({...ctxB(),ru:U},T,{n:6})}alive();
   if(!await choose([['Noch etwas',1,1],['Fertig',0]])){alive();return tab('lessons')}alive()}})}
 function baumBericht(){if(!LZ)return'';const z=['weiss','schwarz'].map(f=>[f,Bm.baumStatus(LZ,f)]).filter(([,st])=>!st.neu);if(!z.length)return'';
  return`<h3 class="sec">Mein Repertoire (Sparring)</h3><div class="list">${z.map(([f,st])=>`<div class="row"><span class="tx"><b>${Bm.FARBNAME[f]}</b><small>${st.laeufe} ${st.laeufe==1?'Sparring':'Sparrings'}, zuletzt vor ${st.tage} ${st.tage==1?'Tag':'Tagen'}</small></span><span class="soft">${st.quote==null?'–':pct(st.quote)}</span></div>`).join('')}</div>`}
@@ -1091,7 +1093,7 @@ const ring=(f,min,goal)=>`<svg class="ring" viewBox="0 0 72 72" role="img" aria-
 // Plan als Liste: je Kartentyp (und neue Lektion) eine Zeile mit Minuten, Haken wenn alles erledigt ist
 function planRows(p,i0){const rows=[];
  p.forEach((e,i)=>{const k=e.typ=='lektion'?'l'+e.id:e.typ=='plan'||e.typ=='baum'?e.id:e.typ;let z=rows.find(r=>r.k==k);if(!z)rows.push(z={k,e,t:0,s:0,i:[]});z.i.push(i);z.t+=e.sek;if(i>=i0)z.s+=e.sek});
- return rows.map(z=>{const e=z.e,t=e.typ=='lektion'?`Neu: ${(LESSONS.find(l=>l.id==e.lektion)?.title||'').replace(/\.$/,'')}`:e.typ=='endspiel'?`Endspiel: ${K?.karten.get(e.id)?.titel||''}`:e.typ=='zug'?'Wiederholung: Eröffnungszüge':e.typ=='kette'?'Eröffnungslinien prüfen':e.typ=='baum'?`Sparring ${Bm.FARBNAME[e.farbe]}`:e.typ=='fehler'?'Deine Fehler':e.typ=='plan'?(e.komp?e.t:'Dein Plan: '+e.t):LBL[e.typ],
+ return rows.map(z=>{const e=z.e,t=e.typ=='lektion'?`Neu: ${(LESSONS.find(l=>l.id==e.lektion)?.title||'').replace(/\.$/,'')}`:e.typ=='endspiel'?`Endspiel: ${K?.karten.get(e.id)?.titel||''}`:e.typ=='zug'?'Wiederholung: Eröffnungszüge':e.typ=='kette'?'Eröffnungslinien prüfen':e.typ=='baum'?lbl(e):e.typ=='fehler'?'Deine Fehler':e.typ=='plan'?(e.komp?e.t:'Dein Plan: '+e.t):LBL[e.typ],
   alle=Math.max(...z.i)<i0,st=alle?'done':z.i.includes(i0)?'next':'open';
   return`<li class="${st}"><span class="dot" aria-hidden="true"></span><span class="pt">${esc(t)}<span class="vh">${st=='done'?', erledigt':st=='next'?', als Nächstes':''}</span></span><span class="soft">${Math.max(1,Math.round((alle?z.t:z.s)/60))} Min.</span></li>`}).join('')}
 // Zweistufige Eröffnungen: Liste der Eröffnungen (Repertoire zuerst), dahinter die Lektionen

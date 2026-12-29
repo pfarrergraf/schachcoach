@@ -14,11 +14,14 @@
 //             (explain.js). Fehlt eine Angabe in den Dateien, fehlt das Feld.
 //  versuch    {t:'zurueck'|'angriff', z} | {t:'falle', titel}   was der Gegner hier will; der Satz entsteht aus FEST
 //  n          Partien in dieser Stellung (human.json, 1200 bis 1499); fehlt ohne Daten
-//  antworten  [{zug, anteil?, partien?, beste?, cp?, antwort, b:[Baustein], folge}]  Züge des Gegners, häufigste zuerst.
+//  antworten  [{zug, anteil?, partien?, beste?, cp?, antwort, b:[Baustein], folge, rep?, staerker?}]  Züge des Gegners, häufigste zuerst.
 //             anteil und partien nur aus human.json (partien = round(n·anteil)); beste:true = beste Verteidigung (höchstens
 //             einmal). antwort = eigener Zug, b = Bausteine seines Grunds (am Brett geprüft), folge = SAN danach (darf leer sein).
 //             cp = Bewertung aus Sicht des Lernenden in der Stellung nach dem Zug des Gegners (Lernender am Zug; Stockfish,
 //             tools/vertiefung.mjs); Antwort und Folge sind die Hauptvariante dieser Rechnung.
+//             rep:1 (vt-q1): antwort ist der Repertoirezug des Vorrats (repertoire), nicht der beste Zug; dann cp = Bewertung nach
+//             der Antwort und folge = Hauptvariante danach. staerker = {zug, d, b?}: ist der Repertoirezug mehr als K.STAERKER_CP
+//             schlechter (Werte aus moegl), der stärkere Zug mit Abstand d und Bausteinen seines Grunds; wer ihn spielt, hat recht.
 //  verwertung {schritte:[{zug, b:[Baustein]}], cp?, tiefe?}  ab der Stellung entlang der besten Verteidigung, erster Zug vom
 //             Gegner; das Ergebnis wird am Ende vom Brett gezählt (ergebnis), cp aus Sicht des Lernenden nach dem letzten Schritt.
 //  matts      [{titel, seite, art:'matt'|'falle', ab?, folge}]  seite = wer mattsetzt bzw. die Falle stellt; ab = SAN von der
@@ -53,6 +56,7 @@ export const K={
  MATERIAL_MIN:3,    // Verwertung: ab drei Bauerneinheiten mehr Material (mit KLAR_CP) ist der Vorteil greifbar
  EBENE_MAX:3,       // VT.8 c: so viele Züge des Gegners je Ebene (die häufigsten ab ANTEIL_MIN), dazu immer die beste Verteidigung
  EBENE_BIS_ZUG:10,  // VT.8 c: nach dem eigenen Zug mit dieser Nummer geht es nicht tiefer
+ STAERKER_CP:10,    // vt-q1: ist der Repertoirezug um mehr als das schlechter, nennt ein Satz den stärkeren Zug
 };
 
 // Feste Sätze. Der Zug steht am Satzanfang oder nach einem Doppelpunkt (Stimme: segments() in voice.js). SAN bleibt englisch,
@@ -104,6 +108,7 @@ export const FEST={
  deinZug:'Dein Zug?',
  richtig:'Richtig.',
  gesucht:'Gesucht war: {zug}.',
+ staerker:'Noch etwas stärker: {zug}, um {z} Zehntel Bauern.',
  abstand:'Abstand zum besten Zug: {cp} Bauern.',
  erlaubt:'Das erlaubt {gegner}:',
  nochmal:'Noch einmal die Fragen, die nicht gesessen haben.',
@@ -287,6 +292,7 @@ export function saetze(E){const s0=start(E);if(!s0)return[];const o=[],add=(art,
   add('anteil',satzAnteil(a,E.seite),{zug:a.zug});add('frage',satzFrage(a,E.seite),{zug:a.zug});
   add('antwort',fuell(FEST.antwort,{zug:a.antwort}),{zug:a.antwort});
   if(f1)add('grund',satzZug(f1,a.antwort,a.b,san(a.folge)[1]),{fen:f1,zug:a.antwort});
+  if(f1&&a.staerker){add('staerker',satzStaerker(f1,a),{fen:f1,zug:a.staerker.zug});add('grund',satzZug(f1,a.staerker.zug,a.staerker.b),{fen:f1,zug:a.staerker.zug})}
   if(a.cp!=null)add('lage',satzLage(a.cp))}
  const V=E.verwertung;if(V?.schritte?.length){const g=spiele(V.schritte.map(x=>x.zug),s0);let fen=s0;
   for(const [i,x] of V.schritte.entries()){const m=Wl.zug(fen,x.zug);if(!m)break;add('schritt',satzZug(fen,x.zug,x.b,V.schritte[i+2]?.zug),{fen,zug:x.zug});fen=m.after}
@@ -321,6 +327,13 @@ export function wege(E){const W=daten(E);if(!W)return[];const o=[];
  if(W.matts.length)o.push({id:'fallen',t:FEST.wegFallen});
  if(W.antworten.length)o.push({id:'ausspielen',t:FEST.wegAusspielen});
  return o}
+// vt-q1: „Noch etwas stärker: Nc3, um drei Zehntel Bauern.“, sonst null; den Grund sagt satzZug(f1, staerker.zug, staerker.b). Der Abstand in Worten (die
+// Stimme spricht keine Ziffern); der Repertoirezug ist höchstens spielbar schlechter, also unter einem halben Bauern. f1 = Stellung vor der Antwort
+const ZEHNTEL=['ein','ein','zwei','drei','vier','fünf'];
+export function satzStaerker(f1,a){const x=a?.staerker;if(!x||!zug1(f1,x.zug))return null;const z=Math.round(x.d/10);
+ return fuell(FEST.staerker,{zug:x.zug,z:ZEHNTEL[z]??String(z)})}
+// Satz und Grund zusammen (eine Zeile der Anzeige)
+export const staerkerZeile=(f1,a)=>{const t=satzStaerker(f1,a);if(!t)return null;const g=satzZug(f1,a.staerker.zug,a.staerker.b);return t+(g?' '+g:'')}
 export const satzGesucht=z=>fuell(FEST.gesucht,{zug:z});
 export const satzAbweichung=z=>fuell(FEST.abweichung,{zug:z});
 export const satzDuSpielst=f=>fuell(FEST.duSpielst,{seite:SEITE[f]});
@@ -343,6 +356,9 @@ export function laufSaetze(E){const W=daten(E);if(!W)return[];
 // tools/vorrat.mjs).
 export const VORRAT=[['london','w','d4'],['ital','w','e4 e5 Nf3 Nc6'],['caro','b','e4 c6'],['slaw','b','d4 d5 c4']];
 export function vorratVon(E){const z=san(E?.zuege).join(' ')+' ';return VORRAT.find(([,s,p])=>E?.seite==s&&z.startsWith(p+' '))?.[0]??null}
+// vt-q1: Repertoirezug des Vorrats in einer eigenen Stellung, wenn er bester, gleich gut oder spielbar ist -> Zug des Vorrats
+// ({m, k, d, …}) oder null. tools/vertiefung.mjs nimmt ihn als Antwort, damit eine Stellung in der ganzen App eine Hauptantwort hat.
+export function repertoire(P,fen){const S=Vr.stellung(P,fen),r=S?.eigen&&S.z.find(z=>z.rep);return r&&'bgs'.includes(r.k)?r:null}
 // Vorteil greifbar wie der Schluss der Verwertung (tools/vertiefung.mjs): Matt; oder ab GEWONNEN_CP; oder ab MATERIAL_MIN
 // Bauerneinheiten mehr und ab KLAR_CP, und der beste Zug des Gegners (gegen) schlägt nichts. fen: Gegner am Zug, cp aus Sicht des Lernenden.
 export function greifbar(fen,cp,seite,gegen=null){const c=new Chess(fen);if(c.isCheckmate())return true;if(cp==null||gegen&&Wl.zug(fen,gegen)?.captured)return false;
@@ -429,7 +445,11 @@ export function pruefe(E,schluessel,Q={}){const F=[],f=t=>F.push(t);
   else if((a.anteil==null)!=(a.partien==null))f('Anteil und Partien nur zusammen: '+a.zug);
   const m2=Wl.zug(m.after,a.antwort);if(!m2||m2.san!=a.antwort){f('Eigene Antwort nicht legal: '+a.zug+' '+a.antwort);continue}
   for(const b of a.b||[])if(!pruefeBaustein(m.after,a.antwort,b))f('Grund stimmt nicht: '+a.antwort+' '+JSON.stringify(b));
-  if(!spiele(a.folge||'',m2.after))f('Folge nicht spielbar: '+a.zug+' '+a.antwort+' '+a.folge)}
+  if(!spiele(a.folge||'',m2.after))f('Folge nicht spielbar: '+a.zug+' '+a.antwort+' '+a.folge);
+  const x=a.staerker;if(x){const m3=Wl.zug(m.after,x.zug);
+   if(!m3||m3.san!=x.zug||x.zug==a.antwort)f('Stärkerer Zug nicht legal: '+a.zug+' '+x.zug);
+   else{if(!a.rep)f('Stärkerer Zug ohne Repertoirezug: '+a.zug);if(!(x.d>K.STAERKER_CP))f('Stärkerer Zug unter der Schwelle: '+x.zug+' '+x.d);
+    for(const b of x.b||[])if(!pruefeBaustein(m.after,x.zug,b))f('Grund stimmt nicht: '+x.zug+' '+JSON.stringify(b))}}}
  // Verwertung
  const Vw=E.verwertung;
  if(Vw){const S=Vw.schritte||[];if(!S.length)f('Verwertung ohne Schritte');if(S.length>K.VERWERTUNG_MAX)f('Verwertung länger als '+K.VERWERTUNG_MAX+' Halbzüge');

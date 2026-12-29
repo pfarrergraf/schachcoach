@@ -53,4 +53,9 @@ if(!process.env.LF)try{
 // Fassung in den Einstellungen (FASSUNG in app.js) = Cache-Name C in sw.js, sonst zeigt die App eine falsche Fassung
 if(!process.env.LF){const a=fs.readFileSync('app.js','utf8').match(/const FASSUNG='([^']+)'/)?.[1],c=fs.readFileSync('sw.js','utf8').match(/const C='([^']+)'/)?.[1];
  if(!a||a!=c){bad++;console.log('FEHLER Fassung: app.js',a,'sw.js',c,'(FASSUNG in app.js wie C in sw.js setzen)')}}
+// ZG.10 Kein Text ohne Brett, nur Hinweis: neue Coach-Texte, die ein Feld, einen Zug oder eine bestimmte Figur nennen und auf dem
+// Brett nichts zeigen. Bekannte Fälle stehen in tools/zeigen-ohne.json (neu schreiben: node tools/zeigen-abdeckung.mjs --ohne --schreiben).
+if(!process.env.LF&&!only.length)try{const Z=await import('./zeigen-abdeckung.mjs'),N=Z.neu(Z.ohne(await Z.texte()),JSON.parse(fs.readFileSync(Z.OHNE_DATEI,'utf8')));
+ warn+=N.length;for(const x of N.slice(0,10))console.log('Hinweis Text ohne Brett:',x.form,x.quelle,'–',x.text);if(N.length>10)console.log('Hinweis Text ohne Brett: …',N.length-10,'weitere')}
+catch(error){warn++;console.log('Hinweis Text ohne Brett nicht geprüft:',error.message)}
 console.log(bad?bad+' Fehler':'alles in Ordnung',warn?'('+warn+' Hinweise)':'',ids.size,'Lektionen');process.exit(bad?1:0)
