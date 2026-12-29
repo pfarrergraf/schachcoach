@@ -1,26 +1,21 @@
 {
   "lane": "vt",
-  "ready": "5851531103265e76feb95d65f5f046de0577eb22",
-  "ready_base": "06480315667303733b18f0c590175cc3c48f4ed4",
+  "ready": "09f8f2f24acbdf128a457db33bb1d27437cff25f",
+  "ready_base": "cfb73c05734a64314dba149527f16ff2b6594b5b",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "tools/stimme.mjs: Sätze der Vertiefung und Namen (Stand VT.8 c: 216 + 334 Sätze; VT.8 c bringt drei feste Sätze über das vorhandene vtTexte, keine neue Import-Zeile; neu fest: FEST.nochmal, die Sätze mit Zug oder Zahl bleiben stumm). Import: import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js'; und bilder zum vorhandenen Import aus '../folgen.js'. Zwei Zeilen neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t); (LESSONS ist dort PATH; texte() liefert schon mit de(), Namen enthalten keine Züge).",
+    "tools/stimme.mjs: Sätze der Vertiefung und Namen (Stand vt-q1: 210 + 334 Sätze; vt-q1 bringt vier Sätze „Noch etwas stärker: …“ und zwei Gründe über das vorhandene vtTexte, keine neue Import-Zeile). Import: import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js'; und bilder zum vorhandenen Import aus '../folgen.js'. Zwei Zeilen neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t); (LESSONS ist dort PATH; texte() liefert schon mit de(), Namen enthalten keine Züge).",
+    "Integrator, Liste zu vt-q1 (Repertoirezug mehr als 10 cp schlechter, Abstand aus moegl Tiefe 18, MultiPV): Englund 1.d4 e5 2.dxe5 Lc5: Repertoire Sf3 (spielbar) / stärker Sc3, 30 cp; 2...f6: Sf3 (spielbar) / e4, 33 cp; London 1.d4 d5 2.Lf4 c5 3.e3 Sf6: c3 (gleich gut) / dxc5, 11 cp; London 2.Lf4 Sf6 3.e3 e6 4.Sf3 Sc6: c3 (gleich gut) / c4, 19 cp. Unter 10 cp: ...c4 (Sf3 sogar 1 cp vor b3), ...Ld6 Lg3 2, ...c5 c3 2, ...Le7 c3 6. Kein Shared File; nur zur Prüfung des Repertoires.",
     "docs/kompetenz.md, Abschnitt „Antwort (Übungskanal)“, 1 Satz: Antworten der Vertiefung (VT.5, vertiefung-lauf.js uebergabe) sind gewöhnliche Zugkarten-Antworten {k:'a', y:'zug', id:'z|<epd>|<SAN>', o, s:3, kp:'eroeffnung'?(aus kompetenzVon), e?} – keine neue Antwortart, kein u; Herkunft nur am Ziel der Karte (ziel.runde='vertiefung', ziel.l='vt:<zuege>').",
     "be (BE.33 c), kein Shared File: gemeinsame Funktion für „ist ein stiller Zug“ ist Vt.zweck(fen, san, weiter) in vertiefung.js (rein, nur Brett; Bausteine rettet/zielt/vor/frei/oeffnet/nimmt, höchstens 2; leer = Satz weglassen). Satz: Vt.satzZug(fen, san, null, weiter) liefert null statt „still“.",
     "Hinweis, kein Muss: vertiefung.json ist durch das neue Feld moegl (VT.8 a, Werte aller Züge an jeder Frage) von 14 kB auf 104 kB gewachsen (gzip 35 kB) und wird in app.js beim Start für registriere geladen. Falls das stört: moegl in eine eigene Datei, die erst „Mehr wissen“ lädt (Laden in app.js, Liste in sw.js) – sag Bescheid, dann baue ich das Werkzeug und Vt.daten um."
   ],
-  "questions": [
-    {
-      "id": "vt-q1",
-      "since": "2026-12-29",
-      "text": "VT.8 (c): Bei 8 von 20 Antworten der ersten Ebene nennt die Vertiefung (Stockfish, Tiefe 22) einen anderen eigenen Zug als der Vorrat/das Repertoire; dort kennt der Vorrat die Stellung danach nicht, also gibt es keine zweite Ebene. Daten (Zug der Vertiefung mit Art laut Vorrat | Zug des Vorrats mit Art): Englund 2...Lc5: Sc3 (bester) | Sf3 (spielbar); 2...f6: e4 (bester) | Sf3 (spielbar); London 2...c5 3.e3 Sf6: Sf3 (gleich gut) | c3 (gleich gut); ...c4: b3 (bester) | Sf3 (gleich gut); London-Hauptlinie 4.Sf3 Ld6: Lxd6 (gleich gut) | Lg3 (bester); ...c5: Sbd2 (gleich gut) | c3 (bester); ...Sc6: c4 (gleich gut) | c3 (gleich gut); ...Le7: c4 (bester) | c3 (gleich gut). Welcher Zug soll in „Mehr wissen“ die Antwort sein: (A) der Repertoirezug, wenn er höchstens spielbar schlechter ist (dann zweite Ebene überall, Neuberechnung von vertiefung.json), (B) wie bisher der beste Zug, und die zweite Ebene rechnet für diese 8 im Browser (Häufigkeiten aus human.json, Antwort Stockfish), oder (C) beides lassen, dort keine zweite Ebene? Ohne Antwort mache ich nach (d) und (e) mit (B) weiter (Antwortdatei vt-vorrat: im Browser nur rechnen, was der Vorrat nicht kennt)."
-    }
-  ],
-  "next": "VT.8 (d): „Vorteil auskosten“ zeigt neben der besten Verteidigung, was bei den häufigen Fehlern des Gegners zu gewinnen ist, bis das Ergebnis auf dem Brett steht (Quelle Vorrat: Gegnerzüge mit Anteil und Art 'u'/'f' entlang der Verwertung; Zugriff nur in vertiefung.js wie ebene/greifbar). Danach (e) eigene Fallen und Mattbilder zuerst, dann VT.6 Browser 390x844, VT.7 Doku. Zu vt-q1: Antwort (A) → tools/vertiefung.mjs nimmt den Repertoirezug des Vorrats, wenn höchstens spielbar schlechter (neue Rechnung, moegl und Stimme ziehen nach); ohne Antwort nach (e) Variante (B): Browser-Rechnung für Stellungen, die der Vorrat nicht kennt (ctx.rechne, Häufigkeiten aus human.json – braucht ctx.human in app.js, 1 kurze Stelle). VT.8 erst abhaken, wenn (a)–(g) fertig. Fertig: (a), (b), (c) im Ablauf (12 von 20 Antworten), (f), (g). Vl.ausspielen an die Coach-Partie anschließen: eigene Scheibe nach VT.8. app.js-Budget: KERN_MAX 200 kB in tests/te.test.mjs.",
+  "questions": [],
+  "next": "VT.8 (d): „Vorteil auskosten“ zeigt neben der besten Verteidigung, was bei den häufigen Fehlern des Gegners zu gewinnen ist, bis das Ergebnis auf dem Brett steht (Quelle Vorrat: Gegnerzüge mit Anteil und Art 'u'/'f' entlang der Verwertung; Zugriff nur in vertiefung.js wie ebene/greifbar/repertoire). Danach (e) eigene Fallen und Mattbilder zuerst, dann VT.6 Browser 390x844, VT.7 Doku. VT.8 erst abhaken, wenn (a)–(g) fertig. Fertig: (a), (b), (c) (20 von 20 Antworten mit zweiter Ebene nach vt-q1 A), (f), (g), vt-q1 (A) umgesetzt (rep/staerker, tools/vertiefung.mjs Regel 8). Vl.ausspielen an die Coach-Partie anschließen: eigene Scheibe nach VT.8. app.js-Budget: KERN_MAX 200 kB in tests/te.test.mjs.",
   "round": {
-    "turns": 45,
-    "minutes": 45,
+    "turns": 40,
+    "minutes": 40,
     "account": "c3"
   }
 }
