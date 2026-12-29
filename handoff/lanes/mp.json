@@ -1,10 +1,14 @@
 {
  "lane": "mp",
- "ready": "28e1921",
+ "ready": "24e3196",
  "done": false,
  "waits_on": [],
  "wiring": [],
  "questions": [],
- "next": "MP.2 `holen` in tools/mitdenken.py (MP.1 fertig: schluessel, lade_key(), MITDENKEN_DIR). Konfig `<MITDENKEN_DIR>/mitdenken.json` mit {\"ordner\": …} lesen; jede neue `*.scm` dort entschlüsseln: 5 Byte `SCME1`, 65 Byte flüchtiger P-256-Punkt, 12 Byte IV, Rest AES-256-GCM (Tag 16 Byte am Ende); Schlüssel = HKDF-SHA-256(ECDH-Geheimnis, Salz leer, Info `schachcoach-mitdenken-1`, 32 Byte). Klartext SCM1 prüfen (4 Byte `SCM1`, uint32 LE Kopflänge, Kopf-JSON mit v=1, id, art, beginn, seite, fen, mime, dauer, zuege[{ply,san,vor,t}], coach, luecken; Rest Ton) und ablegen unter dem privaten Ablageordner (Standard Unterordner `denken` im meine.py-Ordner, MEINE_DIR beachten): je Paket Kopf als JSON und Ton als Datei; schon Bekanntes (Hash der Quelldatei in einem Verzeichnis) überspringen, Beschädigtes (falscher Schlüssel, Tag falsch, Kopf kaputt) mit Dateinamen melden und weiter, Quelldateien nie löschen oder ändern. Test tests/mp2.test.mjs: Pakete mit Node WebCrypto nach der Schnittstelle selbst bauen (Testschlüssel aus `schluessel` im Zwischenordner, MEINE_DIR und MITDENKEN_DIR auf tmp), Rundreise bytegleich, zweiter Lauf überspringt, beschädigte Datei gemeldet, Quelle unverändert. Achtung: der lanes-Hook verweigert Bash-Befehle, deren Text den Tabu-Pfad mit Punkt-cache enthält – Pfade dort nur im Code bilden bzw. Dateien mit Write schreiben.",
- "round": {"turns": 22, "minutes": 25, "account": "c1"}
+ "next": "MP.3 `abschrift` in tools/mitdenken.py (MP.2 fertig: holen legt je Paket <Ablage>/<stamm>-<hash8>/kopf.json + ton.<endung> ab, Ablage = MEINE_DIR bzw. meine.py-Ordner + 'denken'; Funktionen entschluessele(), pruefe_scm1(), endung()). Zuerst Testaufnahmen: drei erfundene Partien mit Schachwörtern (\"Springer eff drei\", \"Läufer schlägt e5\", \"Rochade\") mit der vorhandenen TTS-Umgebung sprechen lassen (Ort der TTS-Umgebung im Repo/tools suchen, GPU nur über kai gpu run --klasse stapel --name mp), Ton nur in tmp. Dann faster-whisper large-v3, large-v3-german, CrisperWhisper, Parakeet v3 (nur schon vorhandene Modelle, offline) an den drei vergleichen, das beste nehmen; Wort-Zeitstempel, Coach-Zeiten aus kopf.coach ausblenden, Halluzinationen in Stille verwerfen, Zug-Normalisierung nur wenn legal in der Stellung (vor-FEN aus kopf.zuege). Test tests/mp3.test.mjs nur für die reine Normalisierung/Filterlogik (ohne GPU). Achtung: der lanes-Hook verweigert Bash-Befehle, deren Text den Punkt-cache-Pfad oder 'audio/' enthält – solche Texte nur mit Write/Edit schreiben. Nach Landung der App-Seite (Spur MA) ein echtes App-Paket gegen holen prüfen (bisher nur mit Node-WebCrypto gebauten Paketen gegengeprüft).",
+ "round": {
+  "turns": 14,
+  "minutes": 20,
+  "account": "c1"
+ }
 }

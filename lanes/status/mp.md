@@ -14,6 +14,16 @@
 - Gate grün: `node --test tests/*.test.mjs` 1369/1369, `node tools/check.mjs` ohne Fehler (3 Hinweise wie auf main).
 - `docs/mitdenken-pc.md` angelegt (Ablage, Schlüssel); wird mit jeder Stufe ergänzt.
 
+- MP.2 erledigt (bereit 24e3196). `tools/mitdenken.py holen`: Eingangsordner aus `mitdenken.json` im privaten Ordner
+  (oder `--ordner`), jede `*.scm` entschlüsselt (ECDH P-256 → HKDF-SHA-256, Salz leer, Info laut Schnittstelle → AES-256-GCM,
+  ohne AAD), als SCM1 geprüft (Kennung, Kopflänge, alle Kopffelder, Ton nicht leer) und je Paket als `kopf.json` + Ton in der
+  privaten Ablage abgelegt (Ordnername aus Dateiname und Hash, nie aus dem Kopf). Bekanntes über SHA-256 übersprungen,
+  Beschädigtes mit Dateinamen und Grund gemeldet (Rückgabe 1), Quelle nur gelesen, keine Ordnerpfade in der Ausgabe.
+- Test `tests/mp2.test.mjs` baut Pakete selbst mit Node-WebCrypto nach der Schnittstelle: Rundreise bytegleich, zweiter Lauf
+  überspringt, falscher Schlüssel / Tag / Kopf / zu kurz gemeldet, feindlicher Kopf schreibt nichts außerhalb, Quelle unverändert.
+  Gegenprobe mit einem echten App-Paket steht aus, bis die App-Seite (MA) da ist.
+- Gate grün: 1376/1376, `node tools/check.mjs` ohne Fehler (3 Hinweise wie auf main).
+
 ## Nächster Schritt
 
-MP.2 `holen` (siehe Beiblatt `next`).
+MP.3 `abschrift` (siehe Beiblatt `next`).
