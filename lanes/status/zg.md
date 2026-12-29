@@ -344,20 +344,24 @@
   Vergleich alt/neu über alle `texte()`: 8 Bilder geändert, alle richtig. Offen 253 → 245. Tests: 3 greift, 2 nicht. Gate grün
   (1136 Tests, check ok, `--ohne` 0 NEU).
 
+- (29.12.) ZG.5 Plan-Satz der Zugkarte (dbd2ec9): `zugKarte` in app.js gibt `W.plan.s` die Stellung nach Lektionszug und erster
+  Antwort (`plan.f[0]`) über `say(p,'stat',p,{fen})` mit, so wie `tools/zeigen-abdeckung.mjs` ihn misst. Vorher stand das Brett nach
+  dem eigenen Zug und „Plan: Sf3, dann Lc4“ war für die Seite am Zug nicht spielbar: über alle 59 Plan-Sätze in warum.json spielt die
+  Schicht jetzt in 50 Fällen Züge (vorher 24). Test „ZG.5 Plan-Satz der Zugkarte …“ in tests/zeigen-einbau.test.mjs (führt
+  `zugKarte` mit echten Karten aus). Gate grün (1146 Tests, check ok).
+
 ## Nächster Schritt
-ZG.5: Faustregel nach einer Folge (a3e6eb5, 23af4ea): `faustSag` gibt Satz drei seine Stellung über `say(…,{fen})` mit – bei
-Endspielregeln die Stellung nach dem Zug (Abwicklung „nach Txd8+ Kxd8 …“ bzw. „Hier entsteht …“), sonst die davor („Hier kostet fxe5
-… gegenüber Kxd7“: die Schicht spielt nur fxe5). Vorher stand das Brett am Ende der Widerlegung und die Züge waren nicht spielbar.
-Test in tests/be.test.mjs („ZG.5: Satz drei …“) über alle Beispiele von faustregeln-wert.json. Im Browser ungeprüft (wie
-`antwortZeig`, Teil von ZG.6). Offen in ZG.5: Warum-Plan der Lektion (`W.plan.s` in app.js `lesson`, Klasse 'stat', Werkzeug nimmt
-die Stellung nach `plan.f[0]`), Musterkarten (`Bm.musterLauf` in baum.js = Spur ru: prüfen, ob die Folge dort läuft, sonst wiring).
-ZG.5 erst abhaken, wenn alle Quellen über die Schicht laufen. Danach ZG.10 und ZG.6.
-ZG.10 bleibt offen bis 0 offene Fälle (jetzt 242, alle Lektion: 101 Fragen, 82 Tipps, 25 „Auch gut“, 11 Fallen-Antworten,
-23 Intros, Ideen und Schlüsse). Übrige offene Fragen: 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“),
-den `verdeckt()` herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern);
-König/Dame ohne prüfbare Beziehung, Mehrzahl („Die Damen stehen sich gegenüber.“, „Tausche die Damen.“), „ist weg“, Tipps (`node
-tools/zeigen-abdeckung.mjs --ohne | grep " h –"`; etwa „Der Turm in der Ecke.“, „Der schwarzfeldrige Läufer.“; offen bleiben
-Pronomen „Fessle ihn …“ und Mehrzahl „Tausche die Damen“). Texte der Lektionen und Daten bleiben laut ZG-Grenzen unverändert.
-ZG.6: fünf Stellen im Browser, Leiste `#zgl` in 390 px; Skript-Vorlage `/tmp/zgpw/zg10.mjs` (Lektion über Eröffnungen → `[data-g]`
-→ `[data-l]`, `#task .zs.an` zeigt den laufenden Satz der Frage); dazu Widerlegung Schritt 2+ (Figur genau einmal gezogen) und die
-Folge nach „Stark!“ in der Falle des Tages (je Zug ein Satz, Brett zuerst auf der Stellung vor dem Zug).
+Textschluss 13:00 (Integrator, zg-schluss2): Spur übergeben, `done` gesetzt. **Was noch fehlt:**
+1. **ZG.5 Musterkarten (Spur ru, baum.js):** `musterLauf` spielt seine Folgen selbst (`spiele`, `K.weiter`, Unterschied-Folge:
+   `Br.arrows` + `Br.set` je Zug, die Sätze gehen über `ctx.say` ohne Stellung). Das ist der letzte zweite Mechanismus neben der
+   Schicht. Vorschlag an ru: je Zug `say(t,'',t,{fen:<Stellung vor dem Zug>})` statt eigenem Pfeil/Set, oder die Folge über
+   `fzSpielen` (folgen.js). Bis dahin ZG.5 nicht abgehakt; alle anderen Quellen (Widerlegung, Warum, Faustregeln, Taktik-Folge,
+   Plan-Satz) laufen über die Schicht.
+2. **ZG.6 Browser (390×844), nicht gemacht:** fünf Stellen (Kofferpacken-Pflichtfall ist vom Integrator geprüft), dazu ungeprüft:
+   `antwortZeig`, Faustregel Satz drei, Plan-Satz der Zugkarte, Widerlegung Schritt 2+ (Figur genau einmal gezogen), Folge nach
+   „Stark!“ in der Falle des Tages, Tipp-Pfeil in `B.pf` nach dem Zug. Skript-Vorlage `/tmp/zgpw/zg10.mjs` (falls noch vorhanden).
+3. **ZG.10, 242 offene Texte** (alle Lektion; `node tools/zeigen-abdeckung.mjs --ohne | grep OFFEN`): 101 Fragen, 82 Tipps,
+   25 „Auch gut“, 11 Fallen-Antworten, 23 Intros/Ideen/Schlüsse. Designfrage: 45 Fragen nennen einen eigenen künftigen Zug, den
+   `verdeckt()` herausnimmt – darf dann nur das Feld bleiben? `verdeckt()` nicht pauschal lockern. Rest: König/Dame ohne prüfbare
+   Beziehung, Mehrzahl („Tausche die Damen“), Pronomen („Fessle ihn …“), „ist weg“. Texte der Lektionen bleiben unverändert.
+4. **voice.js pause/resume** (wiring, Integrator): damit die Stimme nach „Weiter“ mitläuft statt bei Pause zu verstummen.
