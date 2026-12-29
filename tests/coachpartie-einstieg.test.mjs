@@ -53,7 +53,9 @@ test('app.js: Coach-Partie als erster Weg der Gruppe, Kofferpacken als „Linien
  assert.ok(app.includes("['Selbst üben','k']]")||app.includes("['Selbst üben','k'],"));assert.ok(!app.includes("Co.istFallenLektion(L)&&['Selbst üben'"));
  assert.ok(app.includes('Co.heuteItems(p.items,{stand:LZ,imRep:inRep})')&&app.includes("it.typ=='coach'")&&app.includes("coach:'Coach-Partie'"));
  // Quellen an einer Stelle für beide Abläufe (coLauf: Fallen-Runde und Coach-Partie)
- assert.equal(app.match(/const coLauf=async f=>/g).length,1);assert.ok(app.includes('fallenLauf(ctxB(),f,q)')&&app.includes('coachLauf(ctxB(),{system:f},q)'))});
+ assert.equal(app.match(/const coLauf=async f=>/g).length,1);assert.ok(app.includes('fallenLauf(C,f,q)')&&app.includes('coachLauf(C,{system:f},q)'));
+ // co-q4: ein Tipp aufs Brett kürzt wie „Überspringen“ ab
+ assert.ok(app.includes('const C={...ctxB(),ueberspring:zgSkip}'))});
 
 test('Übung ohne Falle, Nebenzug: Wahl „Zurück zur Hauptvariante“ (nicht „zur Falle“), nach dem Verlassen kein Satz mit „Falle“',async()=>{
  const pfad=['d4','d5','Bf4','Nf6','e3'],f={id:'lektion:t',titel:'Probe',farbe:'weiss',quelle:'lektion',pfad,ab:null,ok:{},alt:[],extra:[]};

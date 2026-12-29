@@ -105,6 +105,13 @@
   steht auch, wenn der Gegner den Baum verlassen hat und die eigenen Züge danach aus der Rechnung kamen (Italienisch, Londoner Runde 1) –
   stimmt für „nie abgewichen“, klingt aber nach Baum; Kandidat für CO.8.
   CO.7 bleibt offen, bis zgRoll den neuesten Satz ganz zeigt; danach dieselben Skripte noch einmal.
+- **co-q4 gebaut** (1fc94e9, Antwort 29.12. 06:27): bei `bester` und `gleich` ohne Klick weiter, sobald der Satz gesprochen bzw.
+  vorgeführt ist (`pause` mit `lesezeit`: 62 ms je Zeichen, mind. 1,8 s); Tipp aufs Brett (`ctx.ueberspring` = `zgSkip`) oder
+  „Überspringen“ kürzt ab. Die Zeile (ohne „Weiter“) bleibt für den letzten eigenen Zug stehen – während des Gegnerzugs und neben dem
+  nächsten Zug (vor Tipp und „Runde beenden“); ein angetipptes Angebot hält an, `vertiefen(…, {zuerst, heim})`, danach die volle Zeile
+  mit „Weiter“. Spielbar/zeigen/ungenau/fehler wie vorher. 6 Tests neu (`tests/coachpartie-q4.test.mjs`), Schein in
+  `coachpartie-co5.test.mjs` angepasst (tippt in der Zeile ohne „Weiter“). Browser-Rauchtest londonh.mjs: 12 eigene Züge, 1 „Weiter“
+  (nach der Wahl), keine Seitenfehler. Bei der Wahl ist der neueste Satz weiterhin halb unter den Knöpfen (Fall von zgRoll, schon im Befund).
 
 ## Annahmen (ohne Rückfrage getroffen)
 
@@ -196,6 +203,8 @@
 
 ## Nächster Schritt
 
-CO.8 `docs/coachpartie.md` vervollständigen (Ablauf, Schwellen mit Begründung inkl. `VERLOCKEND_RECHNE`, Quellen der Gegnerzüge, was der
-Coach sagen darf und was nicht, Liste der festen Sätze). Sobald zg den neuesten Satz ganz zeigt (Befund oben, Fälle 1–3): CO.7 mit den
-Skripten aus `/tmp/co7/` (englund.mjs, londonh.mjs, ital.mjs) wiederholen und abhaken.
+CO.7 wiederholen (Antwort co-q4: „nach dem Fix wiederholen“): Server `python3 -m http.server 8981 --bind 127.0.0.1` im Worktree,
+dann `/tmp/co7/englund.mjs`, `londonh.mjs`, `ital.mjs` (bzw. caro.mjs); dabei die Zeile neben dem Zug (bis zu 6 Knöpfe in `#acts`
+bei 390 px) auf Höhe und Sichtbarkeit des neuesten Satzes prüfen. Befund eintragen, CO.7 abhaken, wenn Brett/Satz sichtbar, keine
+Sackgasse, Rechnung < 3 s. Danach CO.8 `docs/coachpartie.md` vervollständigen (Ablauf, Schwellen, Quellen, Sagen/Nicht-Sagen, feste
+Sätze; FEST.treu prüfen).
