@@ -791,7 +791,7 @@ gedachtem Index testen.
 - [x] ST.3 Eröffnungsnamen: richtiges Deutsch in Schrift und Ton („Beschleunigtes London-System“ statt „beschleunigt
   London-System“); Regel in `vertiefung.js` für Beugung vor dem Nomen, über alle Namen des Repertoires und des Vorrats geprüft. Liste der
   Namen, die in den Übungen vorkommen können, für die Vertonung.
-- [ ] ST.4 `stimme.mjs`: alle neuen Bausteine sammeln (Zahl nennen, Satzteile so geschnitten, dass sie natürlich klingen; Satzmelodie: offene
+- [x] ST.4 `stimme.mjs`: alle neuen Bausteine sammeln (Zahl nennen, Satzteile so geschnitten, dass sie natürlich klingen; Satzmelodie: offene
   Teile vor einem Zug als solche kennzeichnen). `ton-luecken.mjs` kennt die Bausteine; ein Test spielt zehn Coach-Runden, fünf Sparrings
   und fünf Vertiefungen durch und verlangt, dass jede Meldung (außer Statistik) zusammensetzbar ist. Zahl der neuen Clips und
   Aufruf unter `wiring`, dann `ready`.

@@ -13,10 +13,11 @@ export function hash(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++
 export const sentences=t=>t.split(/(?<=[.!?:])\s+/).filter(Boolean);
 // ST.1: ein Satz aus Satzteilen, Zügen und Zahlen ("Der Gegner spielt" + "Springer nach f6"; "Zug" + "3"), wenige Clips vor vielen. Zugnummern fallen weg; ein Feld wie e4 gilt
 // nur als Bauernzug am Satzanfang, nach einem Verb des Ziehens oder neben einem anderen Zug (ohne Komma dazwischen). -> [[Schlüssel, Position]] oder null
-const ZN=/^(?:\d+\.(?:\.\.|…)?|\.\.\.|…)/,ZV=new Set('spielt spielst spiele spielen zieht ziehst ziehe ziehen ist war wie hier antwortet antwortest antworte kommt folgt'.split(' '));
+const ZN=/^(?:\d+(?:\.(?:\.\.|…)?|…)|\.\.\.|…)/,ZV=new Set('spielt spielst spiele spielen zieht ziehst ziehe ziehen ist war wie hier antwortet antwortest antworte kommt folgt'.split(' '));
 function teile(s,p0,has){const w=[...s.matchAll(/\S+/g)].map(x=>{const k=x[0].replace(/^[(„"»]+/,''),c=k.replace(ZN,''),m=moveParts(c),san=m&&c.slice(0,m.len),z=m&&!/[^.,:;!?)"“«]/.test(c.slice(m.len))?m:null;
-  return{a:p0+x.index,e:p0+x.index+x[0].length,z,schwach:z&&c==k&&/^[a-h][1-8]$/.test(san),komma:/,$/.test(k),wort:k.toLowerCase().replace(/[^a-zäöüß]/g,'')}});
- for(const[i,t]of w.entries())if(t.schwach){const v=w[i-1],n=w[i+1];if(!(i==0||v?.z&&!v.komma||n?.z&&!n.schwach&&!t.komma||ZV.has(v?.wort)))t.z=null}
+  return{a:p0+x.index,e:p0+x.index+x[0].length,z,schwach:z&&c==k&&/^[a-h][1-8]$/.test(san),komma:/,$/.test(k),feld:/^[a-h][1-8]\W*$/.test(c),wort:k.toLowerCase().replace(/[^a-zäöüß]/g,'')}});
+ // ST.4: auch als letztes Wort nach einem Komma, wenn davor weder Zug noch Feld steht („so gut wie der Zug deines Repertoires, c6.“)
+ for(const[i,t]of w.entries())if(t.schwach){const v=w[i-1],n=w[i+1];if(!(i==0||v?.z&&!v.komma||n?.z&&!n.schwach&&!t.komma||ZV.has(v?.wort)||v?.komma&&!v.z&&!v.feld&&i==w.length-1))t.z=null}
  const b=Array(w.length+1).fill(null);b[w.length]=[];
  for(let i=w.length-1;i>=0;i--){let best=null;const nimm=(l,r)=>{if(r&&(!best||l.length+r.length<best.length))best=[...l,...r]};
   if(w[i].z){const l=w[i].z.parts.map(p=>[norm(p),w[i].a]);if(l.every(([k])=>has(k)))nimm(l,b[i+1])}
@@ -27,9 +28,15 @@ function teile(s,p0,has){const w=[...s.matchAll(/\S+/g)].map(x=>{const k=x[0].re
 export const KURZ_UMSTELLUNG='Diese Stellung kennst du auch aus einer anderen Zugfolge.';
 const KURZ=[[/^Diese Stellung kennst du auch über /,KURZ_UMSTELLUNG]],
  halbzuege=t=>t.split(/\s+/).filter(w=>moveParts(w.replace(/^[(„"»]+/,'').replace(ZN,''))).length;
-export const sprechfassung=t=>{let neu=false;const s=sentences(t).map(x=>{const k=KURZ.find(([r])=>r.test(x));if(!k||halbzuege(x)<=4)return x;neu=true;return k[1]});return neu?s.join(' '):t};
+// ST.4: „Mögliche Fortsetzung: <mehr als vier Halbzüge>.“ (Fehler an der Kante, repertoire.json) fällt gesprochen ganz weg
+const WEG=/^Mögliche Fortsetzung:$/;
+export const sprechfassung=t=>{let neu=false;const S=sentences(t),s=S.flatMap((x,i)=>{if(WEG.test(x)&&halbzuege(S[i+1]||'')>4){neu=true;return[]}if(i&&WEG.test(S[i-1])&&halbzuege(x)>4)return[];
+ const k=KURZ.find(([r])=>r.test(x));if(!k||halbzuege(x)<=4)return[x];neu=true;return[k[1]]});return neu?s.join(' '):t};
 // Text in vorhandene Clips zerlegen; null, wenn ein Teil fehlt. at (BE.35): je Clip die Zeichenposition seines Anfangs im Text
-export function segments(text,has,at=[]){const s=sentences(text),o=[],st=[];for(let i=0,p=0;i<s.length;i++){p=text.indexOf(s[i],p);st.push(p);p+=s[i].length}
+// ST.4: geht es so nicht, wird auch am Semikolon zerlegt („{was}; richtig war {best}.“: der Grund ist als ganzer Satz aufgenommen)
+const teilsaetze=t=>t.split(/(?<=[.!?:;])\s+/).filter(Boolean);
+export function segments(text,has,at=[]){return zerlege(text,has,at,sentences)??(/;\s/.test(text)?zerlege(text,has,at,teilsaetze):null)}
+function zerlege(text,has,at,satzweise){const s=satzweise(text),o=[],st=[];for(let i=0,p=0;i<s.length;i++){p=text.indexOf(s[i],p);st.push(p);p+=s[i].length}
  const A=[],dazu=l=>{for(const[k,p]of l){o.push(k);A.push(p)}};
  for(let i=0;i<s.length;){let j=s.length;for(;j>i;j--){const k=norm(s.slice(i,j).join(' '));if(!k||has(k)){k&&dazu([[k,st[i]]]);break}}
   if(j>i){i=j;continue}

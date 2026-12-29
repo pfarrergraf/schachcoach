@@ -551,7 +551,7 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
  // mit Zug, was geschah, was richtig war), was merken (Gründe der ungenauen Züge und Fehler), welche Stellen als Karten wiederkommen
  // (Schlüssel wie baum.js: z|<epd>|<SAN>)
  s.abschluss=()=>{const ab=[],merk=[],karten=[];
-  for(const x of s.zuege){const r=x.urteil;if(!r)continue;const soll=r.haupt??r.bester;
+  for(const x of s.zuege){const r=x.urteil;if(!r?.stufe)continue;const soll=r.haupt??r.bester;   // ST.4: ohne Urteil (Rechnung offen) keine Abweichung, kein Satz „… so gut wie {best}“
    if(r.stufe!='bester'&&!(r.stufe=='gleich'&&!r.haupt))ab.push({nr:x.nr,ply:x.ply,fen:x.fen,zug:r.zug,stufe:r.stufe,bester:r.bester,haupt:r.haupt,wahl:x.wahl,gezeigt:x.gezeigt,
     was:r.gruende.find(g=>!['abstand','zug'].includes(g.art))?.text??null});
    if(r.stufe=='ungenau'||r.stufe=='fehler'){if(soll)karten.push({id:'z|'+epd(x.fen)+'|'+soll,fen:x.fen,san:soll,zug:r.zug,nr:x.nr});
