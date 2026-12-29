@@ -270,3 +270,10 @@ test('Nichts Falsches zeigen: jeder Zug regelgerecht, jeder Pfeil stimmt am Bret
 test('EPD ohne Zugnummern und zugNr',()=>{const epd=PF.split(' ').slice(0,4).join(' ');
  assert.deepEqual(zuege('Nach 10...a6 tauschst du erst auf d6.',epd),['Bxd6']);
  assert.deepEqual(kurz('Nach 10...a6 ist e5 frei.',epd,{zugNr:11})[0].l,['a6']);assert.deepEqual(kurz('Nach 10...a6 ist e5 frei.',epd,{zugNr:12})[0].l,[])});
+
+test('Zug steht schon auf dem Brett: „Se5“ wird nicht als Schlag des Gegners gedeutet',()=>{
+ const text='Se5 greift den Springer auf c6 an, deckt den Läufer auf d3 und bereitet f4 vor.';
+ const nach='r1b2rk1/pp2qppp/2nbpn2/2ppN3/3P4/2PBP1B1/PP1N1PPP/R2QK2R b KQ - 7 9',vor='r1b2rk1/pp2qppp/2nbpn2/2pp4/3P4/2PBPNB1/PP1N1PPP/R2QK2R w KQ - 6 9';
+ for(const opt of [{seite:'w'},{seite:'w',letzter:'Ne5'}]){const [r]=schritte(text,nach,opt);assert.deepEqual(r.zuege,[]);assert.deepEqual(r.pfeile.map(p=>p.von+p.nach).sort(),['e5c6','e5d3'])}
+ assert.deepEqual(schritte(text,vor,{seite:'w'})[0].zuege.map(z=>z.san),['Ne5'],'vor dem Zug wird er gespielt');
+ assert.deepEqual(schritte('Sxe5 schlägt den Springer.',nach,{seite:'b'})[0].zuege.map(z=>z.san),['Nxe5'],'mit x bleibt es der Schlagzug')});

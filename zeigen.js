@@ -184,7 +184,9 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
    const n=+pos.fen().split(' ')[5],passt=k.num==null?!k.schwarz||pos.turn()=='b':(k.schwarz?'b':'w')==pos.turn()&&(!nummer||n==k.num);
    // Aufzählung von Eröffnungen („Gegen 1.e4 spielst du Caro-Kann, gegen 1.d4 Slawisch, gegen alles andere ...d5 und ...c6“):
    // jeder Zug mit Nummer nach „gegen“ ist eine Wahl, kein Zug der Folge – nur das Feld, sonst stünde 1.e4 d5 c6 am Brett
-   if(passt&&!(k.vor=='gegen'&&k.num!=null&&ALTERN.test(S.text))){const m=probe(pos,k.s);if(m)return spiele(m,k)}
+   if(passt&&!(k.vor=='gegen'&&k.num!=null&&ALTERN.test(S.text))){const m=probe(pos,k.s);
+    // „Se5 greift c6 an“, der Springer steht schon auf e5: kein Zurückschlag Sxe5 des Gegners erfinden (im Text fehlt das x)
+    if(m&&!(m.captured&&!/x/.test(k.s)&&schonDa(k)))return spiele(m,k)}
    // Zug der Seite, die nicht am Zug ist, ohne Nummer: die andere Seite setzt aus (Kennzeichen Variante) –
    // im Plan einer Seite (Listenzug derselben Seite wie der eben gespielte: „Sbd2, Sf1 und Sg3“, „Sd8 bereitet Dxa2 vor“)
    // oder als Drohung und Plan des Gegners („Jetzt droht ...a6“, „Gegen ...Db6“, „Dann folgen Dd2 und 0-0-0“)
