@@ -421,6 +421,13 @@ Text (Marken und Pfeile des Satzes, dann der Zug; Tempo, Pause, Vor und Überspr
 Ende, wenn sie genau diesen Zug spielt (`spieltZug`). Erst danach steht der Zug auf dem echten Brett. Spielt sie ihn nicht – nur auf
 Tippen, oder der Satz nennt den Zug als nacktes Feld wie „h7 droht die Umwandlung“ –, zeigt das Brett wie bisher den Pfeil.
 
+Dasselbe gilt für Folgen aus einer Zeile der Engine (`zeigZeile` in `app.js`): die stärkste Antwort beim Verwerten („Damit gibst du
+den Vorteil her …“), die Antwort im Endspiel nach einem Zug daneben und die Folge nach „Stark!“ in der Falle des Tages. Früher liefen
+diese Züge still über `show` ab, ohne Satz; jetzt bekommt jeder Zug seinen Grund als Satz („Dein Gegner: Td8 greift den Springer auf
+d5 an.“), und den ersten Zug führt der Satz davor vor, wenn er ihn schon nennt (`zeile`). Damit die Schicht den Satz nach „Stark!“
+richtig liest, steht das Brett vor ihm wieder auf der Stellung vor dem gefundenen Zug. `show` bleibt nur für `antwortZeig`, dessen
+Satz den einen Zug selbst nennt.
+
 <!-- abdeckung:anfang -->
 Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs`: 13689 Texte, 22403 Sätze.
 
