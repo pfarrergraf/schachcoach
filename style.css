@@ -221,3 +221,11 @@ header{position:relative}#zgl{position:absolute;top:env(safe-area-inset-top);bot
 #acts.paar button{flex:1 1 0;min-height:44px;padding:4px 10px;font-size:15px;line-height:1.2}
 #talk .zz,#task .zz{position:relative;width:28px;min-height:0;height:20px;line-height:20px;vertical-align:middle;padding:0;font-size:0;text-align:center}#talk .zz::before,#task .zz::before{content:"";display:inline-block;width:8px;height:10px;margin-left:2px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}#talk .zz::after,#task .zz::after{content:"";position:absolute;inset:-12px -8px}
 #acts.klein{gap:6px}#acts.klein button{min-height:44px;padding:0 12px;font-size:15px}#stage.vtl #neben{display:none}#stage.vtl #task{font-size:16px;line-height:1.35}
+/* Laut mitdenken (MA.2): Zeichen „Aufnahme läuft“ schwebt über dem Kopf der Seite, das Brett behält seine Größe */
+.md-an{position:fixed;z-index:30;top:env(safe-area-inset-top);left:50%;transform:translateX(-50%);display:flex;align-items:center;height:44px;padding:0 0 0 12px;border-radius:22px;background:var(--card);color:var(--label);box-shadow:0 1px 6px #0003;font-size:14px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.md-tx{display:flex;gap:5px;padding-right:2px}.md-punkt{flex:none;width:10px;height:10px;border-radius:50%;background:var(--red);margin-right:7px;animation:md-puls 1.6s ease-in-out infinite}
+.md-an[data-stand=pausiert] .md-punkt{background:var(--sec);animation:none}@keyframes md-puls{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){.md-punkt{animation:none}}
+.md-k{min-width:44px;width:44px;height:44px;padding:0;border-radius:50%;background:none;color:var(--label)}.md-k::before{content:"";display:block;width:14px;height:14px;background:currentColor}
+.md-pause::before{width:12px;background:linear-gradient(90deg,currentColor 0 35%,transparent 35% 65%,currentColor 65%)}.md-pause.md-weiter::before{width:13px;clip-path:polygon(0 0,100% 50%,0 100%)}
+.md-stopp{color:var(--red)}.md-stopp::before{border-radius:3px}
+.md-m{position:fixed;z-index:30;top:calc(env(safe-area-inset-top) + 50px);left:50%;transform:translateX(-50%);width:min(360px,calc(100vw - 24px));margin:0;padding:10px 14px;border-radius:12px;background:var(--card);color:var(--label);box-shadow:0 1px 6px #0003;font-size:15px;line-height:1.35}

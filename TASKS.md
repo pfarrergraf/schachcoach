@@ -719,7 +719,7 @@ auf eine Person beziehen. Kein Push. Nicht warten: Gegen die Schnittstelle mit e
 - [x] MA.1 `mitdenken.js`: Paket packen und lesen, verschlüsseln mit WebCrypto, Zeitmarken je Zug; Tests mit Testschlüssel
   (nur im Test erzeugt), Rundreise bytegleich, falscher Schlüssel scheitert sauber. Fehlt `mitdenken.pub`, ist die
   Funktion ausgeblendet.
-- [ ] MA.2 Aufnahme: Mikrofon erst nach Antippen von „Laut mitdenken“ (Mono, Opus etwa 24 kbit/s, Echounterdrückung an),
+- [x] MA.2 Aufnahme: Mikrofon erst nach Antippen von „Laut mitdenken“ (Mono, Opus etwa 24 kbit/s, Echounterdrückung an),
   Ton laufend in Stücken in einer eigenen IndexedDB sichern, sodass nach einem Absturz höchstens fünf Sekunden fehlen; Bildschirm
   wach halten; App im Hintergrund oder Mikrofon weg: Lücke vermerken, beim Zurückkommen ehrlich melden und weiter
   aufnehmen. Deutliches Zeichen „Aufnahme läuft“ mit Dauer, Pause und Stopp, ohne das Brett zu verkleinern. Freigabe
