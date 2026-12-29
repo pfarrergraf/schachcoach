@@ -47,3 +47,10 @@ test('Abdeckung: jeder Satz nennt nicht den erwarteten Zug und kündigt nichts a
   assert.doesNotMatch(x.text,/\?|Falle|Achtung|\bkann\b|Wege/,x.text)}
  // kein eigener Plan aus den Notizen („du“ als Gegenstand)
  for(const x of mit.filter(x=>x.quelle=='baum'))assert.match(x.text,/^(Weiß|Schwarz|Sein|Seine) /,x.text)});
+
+test('London 2…c5 3.e3 e6: der Gegnerplan steht in der Runde nur einmal, auch wenn der Name der Stellung wechselt (Browser 390×800)',async()=>{
+ const Z={[Co.epd(fen('d4 d5 Bf4'))]:'c5',[Co.epd(fen('d4 d5 Bf4 c5 e3'))]:'e6'},gp=BG.e[Co.epd(fen('d4 d5 Bf4 c5'))].gegnerplan;
+ const s=Co.runde({farbe:'weiss',pfad:['d4','d5','Bf4']},{baum,rechne:nie,begleiter:BG,vorrat:f=>Z[Co.epd(f)]?[{san:Z[Co.epd(f)],a:1}]:null},{rng:()=>0});
+ await s.schritt();const a=await s.schritt();assert.ok(a.lage.includes(gp),a.lage.join('\n'));
+ await s.antworte('e3');assert.equal((await s.schritt()).san,'e6');const b=await s.schritt();
+ assert.ok(b.lage.some(x=>x.startsWith('Eröffnung')),'der Name wechselt: '+b.lage.join('\n'));assert.ok(!b.lage.includes(gp),b.lage.join('\n'))});

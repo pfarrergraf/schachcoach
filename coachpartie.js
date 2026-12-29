@@ -464,7 +464,7 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
  const linie=start.linie&&!start.fen?sanLinie(start.linie):null;
  if(linie&&vor.some((z,i)=>linie[i]!=z))throw new Error('Startweg weicht von der Linie ab');
  const s={farbe,system,seite,fen:c.fen(),vor,hist:[],zuege:[],gesehen:new Set(gesehen),neuGesehen:[],ende:null,endeZug:ende??K.ENDE_VON+Math.floor(rng()*(K.ENDE_BIS-K.ENDE_VON+1)),
-  name:null,imBaum:!!knotenBei(B,c.fen()),wert:null,offen:null,letzter:null,
+  name:null,imBaum:!!knotenBei(B,c.fen()),wert:null,offen:null,letzter:null,aufbauGesagt:new Set,
   linie,aufLinie:!!linie,falle:linie?{gezeigt:false,ungeprueft:false,verlassen:false}:null};
  const ply=()=>vor.length+s.hist.length,linienZug=()=>s.aufLinie?linie[ply()]??null:null;
  const notiz=(f,san)=>start.notiz?.[schluessel(f,san)]??q.notiz?.(f,san)??null;
@@ -489,16 +489,18 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   // was der Gegnerzug ändert: Hinweise des Baums zur Stelle (ohne den zum Gegnerfehler, den sagt lageFehler) und der Begleiter
   // (der geht den Weg ab Grundstellung: ohne ihn, also bei Start ab bloßer Stellung, schweigt er)
   const hw=k?Bm.hinweise(B,k.id):[],zusatz=[...hw.filter(h=>HINWEIS.includes(h.art)).map(h=>h.text),
-   ...(start.fen?[]:q.begleite?.(farbe,[...vor,...s.hist.map(h=>h.san)])||[]).map(b=>b?.t??b)];
+   ...(start.fen?[]:q.begleite?.(farbe,[...vor,...s.hist.map(h=>h.san)])||[]).map(b=>b?.t??b).filter(t=>!s.aufbauGesagt.has(t))];
   // Fallen-Runde und Übung (start.linie): kein Satz zum Repertoire, „steht nicht mehr …“ verwirrt mitten in der Falle (co-co9ok)
   // CO.9 (b): Absicht des Gegnerzugs – Notiz der Übung ohne Ankündigung der Falle, sonst Drohung oder Bausteine; die Drohung merkt
   // sich die Stelle für den Fehler (d: „… übersieht …“)
   // CO.11 (d): an einer benannten Stelle (Name neu) dazu, was der Aufbau des Gegners will; er ersetzt die Bausteine des Zugs, nicht aber
   // eine Drohung oder die Notiz der Übung (eine Zeile mehr nur, wo etwas droht)
-  const nameNeu=!!name&&name!=s.name,ga=nameNeu?gegnerAufbau(s.fen,{B,begleiter:q.begleiter,soll}):null;
+  // was zum Aufbau des Gegners einmal gesagt ist (Tafel, Begleiter, Baum), kommt in dieser Runde nicht wieder, auch wenn der Name wechselt
+  const nameNeu=!!name&&name!=s.name,ga0=nameNeu?gegnerAufbau(s.fen,{B,begleiter:q.begleiter,soll}):null,ga=ga0&&!s.aufbauGesagt.has(ga0.text)?ga0:null;
   const gv=s.letzter&&s.hist.at(-1),dr=gv?drohung(s.fen):null,nz=gv?ohneAnkuendigung(notiz(gv.fen,gv.san)):null,
    absicht=gv?nz??(ga&&!dr?null:gegnerSatz(gv.fen,gv.san)):null;
   const l=lage({name,nameNeu,zug:s.letzter?.san??null,absicht,aufbau:ga?.text??null,kante:s.letzter?.kante??null,imBaum,warImBaum:start.linie?imBaum:s.imBaum,soll,zusatz});
+  if(ga&&l.includes(ga.text))s.aufbauGesagt.add(ga.text);for(const z of zusatz)if(l.includes(z))s.aufbauGesagt.add(z);
   if(name)s.name=name;s.imBaum=imBaum;s.letzter=null;
   s.offen={fen:s.fen,nr:nr(),ply:s.hist.length,soll,linie:linienZug(),lok:start.ok?.[epd(s.fen)]||[],versuche:[],urteil:null,wahl:null,gezeigt:false,gespielt:null,drohung:dr&&(seite=='w'?'…':'')+dr,
    hinweise:hw.filter(h=>NACHHER.includes(h.art)).map(h=>h.text)};

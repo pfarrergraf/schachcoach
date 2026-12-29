@@ -82,3 +82,12 @@ test('Abwägung ohne Tafel (nur Werte): nur der Satz, keine Frage, weiter wie bi
  const u=await Co.urteilKurz(f,hs,{...qq,system:'london'});assert.equal(u.abwaegen?.stark,'c4');assert.equal(u.abwaegen.text,null);
  const ctx=schein([hs],[KNOPF.fertig]);await coachLauf(ctx,{system:'london',pfad:['d4','d5']},qq,{rng:()=>0,ende:2});
  assert.ok(!gesagt(ctx).some(x=>x.t==Co.FEST.abwFrage));assert.deepEqual(ctx.listen.map(x=>x.l.map(y=>y[0])),[[KNOPF.nochEine,KNOPF.fertig]])});
+
+test('Pilot 4…Lg4 nach dem Gegnerzug: was die Lage zur Fesselung sagt, sagt die Abwägung nicht mit anderen Worten noch einmal (Browser 390×800)',async()=>{
+ const P6=['e4','e5','Nf3','Nc6','Bc4','d6'],Q=q(),f7=epd(fen(P6.join(' ')+' c3'));
+ const ctx=schein(['c3','d3'],[KNOPF.stelle,richtig,knopf('plan'),KNOPF.fertig]);
+ await coachLauf(ctx,{system:'ital',pfad:P6},{...Q,vorrat:(f,o)=>epd(f)==f7?[{san:'Bg4',m:'Bg4',a:1}]:Q.vorrat(f,o)},{rng:zufall(),ende:5});
+ const t=gesagt(ctx).map(x=>x.t),pl=t.findIndex(x=>x.startsWith(Co.FEST.plan));
+ assert.ok(pl>0,t.join('\n'));const fessel=t.filter(x=>/fesselt/.test(x)&&/Springer/.test(x));
+ assert.equal(fessel.length,1,t.join('\n'));assert.ok(t.indexOf(fessel[0])<pl,'die Lage sagt es vor dem Urteil');
+ assert.ok(t.includes(deText(T.aufbau,de))&&t.includes(deText(T.bringt,de)),'der Rest der Abwägung bleibt')});

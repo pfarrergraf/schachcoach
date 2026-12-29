@@ -380,8 +380,8 @@ Tests: `tests/coachpartie-vertiefen.test.mjs` (Werte für h3 aus `tests/coachpar
 
 ## Plan und Engine abwägen (CO.11, PLAN 23)
 
-Gelernt wird der Zug, der zum Plan passt; Stockfish prüft den Plan, es ersetzt ihn nicht. Stand nach der ersten Scheibe
-(reines Modul, Urteil und Satz; Ablauf mit Frage und Wahl folgt):
+Gelernt wird der Zug, der zum Plan passt; Stockfish prüft den Plan, es ersetzt ihn nicht. Beide Züge sind richtig, der
+Coach stellt sie nebeneinander und lehrt das Abwägen (Entscheidung des Eigentümers, 29.12.). `repertoire.json` bleibt, wie es ist.
 
 - **Abwägestellung** (`abwaegung(fen, quellen, plan)`): Der Zug des Baums (Plan) ist nicht der beste, ein anderer ist
   mindestens `K.ABWAEG_CP` = 40 Hundertstel stärker (TASKS CO.11), und der Planzug kostet höchstens `K.PLAN_MAX_CP` = 100
@@ -432,6 +432,36 @@ Gelernt wird der Zug, der zum Plan passt; Stockfish prüft den Plan, es ersetzt 
 - **Wächter:** ein Test geht alle eigenen Stellungen der Bäume mit Vorratsknoten durch (London, Italienisch, Caro-Kann,
   Slawisch, Nebenzüge) und prüft für den Zug des Repertoires und den Zug des Systems, dass kein abwertendes Wort fällt.
 - Der Vorrat des Italienischen (`vorrat/ital.json`) ist jetzt Quelle der Coach-Partie (`VORRAT_DES_SYSTEMS`, Weiß ab 1.e4).
+- **Sprache (c), „Warum?“ und Zugkarten:** `planZug(baum, fen, san, {abstand, pv})` sagt, ob ein Zug ein Planzug ist: `'baum'`
+  (Zug des Repertoires) oder `'system'` (Zug des Systems aus den verwandten Stellungen), jeweils höchstens `K.PLAN_MAX_CP` hinter dem
+  besten und ohne Materialverlust entlang der Zeile, sonst `null`. `kette()` („Warum?“) setzt bei einem Planzug einen Kopf
+  (`planKopf`) gleich nach der Folge und vor die verlockenden Züge: an Abwägestellungen „Das ist dein Plan.“ und der zweite Satz der
+  Tafel (ohne Tafel `planMehr`: „Stockfish sieht noch mehr in {zug}, etwa {cp} Bauern.“), am stärkeren Zug `bester`, `planStark`
+  und was er bringt; beim Systemzug `systemWo` und `systemMehr` statt `kNicht`. Keine Rangliste mit Abständen vor dem Plan. In der
+  Übung (`soll`, Maß `linie`) bleibt alles wie bisher. Die Zugkarte nennt einen Planzug „Das ist dein Plan.“ und das Ziel der
+  Karte (`planKarte`) statt „… ist es nicht“. Der Wächter prüft für jede Stellung der Bäume mit Vorratsknoten, dass weder
+  „ungenau“ noch „nicht unter den …“ noch „Autopilot“ an einem Planzug fällt.
+- **Absicht des Gegners (d)** (`gegnerAufbau(fen, {B, begleiter, soll})`): An einer benannten Stelle (der Name der Eröffnung ist
+  neu) sagt die Lage gleich hinter dem Zug des Gegners, was sein Aufbau will, bevor sie nach dem eigenen Zug fragt. Quellen in
+  dieser Reihenfolge: Tafel `ABWAEGEN` (`gegner`), der Gegnerplan des Begleiters (`begleiter.json`, `e[epd].gegnerplan`; app.js
+  gibt ihn über `coQuellen` als `begleiter` mit), Sätze aus den Notizen des Baums (Plan und Übergang dieser Stellung), deren
+  Gegenstand der Gegner ist („Schwarz …“, „Weiß …“, „Sein …“) und die keine Auswahl aufzählen. Nie ein Satz, der den erwarteten
+  eigenen Zug nennt oder eine Falle ankündigt. Der Satz ersetzt die Bausteine des Gegnerzugs, nicht aber eine Drohung oder die
+  Notiz der Übung. Was zum Aufbau einmal gesagt ist, kommt in derselben Runde nicht wieder, auch wenn der Name wechselt (Befund
+  der Browserprüfung: nach 1.d4 d5 2.Lf4 c5 3.e3 e6 stand „Mit ...c5 greift Schwarz …“ sonst ein zweites Mal); auch die Abwägung
+  sagt den Aufbau des Gegners nicht, wenn die Lage denselben Gedanken schon gesagt hat, selbst mit anderen Worten („Lg4 fesselt den
+  Springer auf f3 an die Dame.“ gegen den Satz der Tafel).
+- **Abdeckung zählen:** `node tools/co-absicht.mjs [n]` geht alle benannten Stellungen der Bäume durch (wie der Ablauf: Name neu
+  gegenüber der eigenen Stellung davor), fragt `gegnerAufbau` und gewichtet mit der Wahrscheinlichkeit, mit der die Stellung
+  erreicht wird (Produkt der Anteile der Gegnerzüge im Baum). Stand: 390 benannte Stellungen, 14 mit Satz (Baum 4, Begleiter 10),
+  gewichtet 2,2 %; dazu die `n` wahrscheinlichsten Lücken als Liste. `abdeckung()` liefert dieselbe Liste für Tests und
+  `tools/stimme.mjs`.
+- **Browserprüfung 390×800** (29.12., Playwright, Chromium headless, Port 8981, Gegnerzüge im Test erzwungen): Coach-Partie
+  Italienisch gegen 4…Lg4 (mit d3 und mit Db3 weiter) und gegen 4…Sf6, London gegen …Lf5, …e6, …c5 (Sbd2 / Lxb8), Sparring über
+  den Zweig 1.e4 bis 4…Lg4, „Warum?“ an d3. Die drei Antworten stehen in `#acts.reihe` ohne Umbruch und rollen seitlich, keine ist
+  abgeschnitten oder hervorgehoben (der angeschnittene zweite Knopf zeigt, dass es weitergeht); die Wahl steht als Paar, in der
+  Vertiefung mit „Zur Auswahl“ als drei Knöpfe zu je 117 px (zweizeilig). Der neueste Satz ist bei der Frage und bei der Wahl ganz
+  sichtbar, auch im Sparring. Keine Seiten- oder Konsolenfehler.
 
 ## Was der Coach sagt und was nicht
 
