@@ -1,5 +1,29 @@
 # Kursfilme
 
+## Kursübersicht (KF.4)
+
+`kurse.html` lädt ausschließlich `kurse/index.json`, ohne Kursdrehbücher, Stockfish oder externe Dienste.
+Der Integrator erzeugt und committet den Index (siehe `format.md`). Solange er fehlt, zeigt die Seite
+eine Fehlermeldung samt Rückweg zum Schachcoach. Ein leerer Index zeigt beide Gruppen mit Leerhinweisen.
+Probekurse werden ausgeblendet. Eröffnungen und Endspiele stehen getrennt und nach `rang` sortiert;
+`stand` wird als „Geprüft“, „Entwurf“ oder „In Vorbereitung“ angezeigt.
+
+`kurse.html?k=<id>` zeigt einen einzelnen Kurs und setzt Seitentitel sowie Meta-Beschreibung aus
+`titel` und `kurz`. Der Knopf „Mitspielen“ führt lokal zu `index.html#kurs=<id>`.
+Optional kann ein Indexeintrag `video: "filme/<id>.mp4"` tragen: Dann erscheint ein nativer Videoplayer
+mit Bedienelementen und `preload="none"`. Nur HTTP(S)-Mediendateien derselben Herkunft werden zugelassen
+(`.mp4`, `.webm`, `.ogv`), keine fremden Player. Die CSP begrenzt auch Weiterleitungen auf eigene Medien.
+Ohne Adresse bleibt die Karte ohne Player. Der Indexgenerator muss das optionale Feld bei Bedarf ergänzen;
+die Übersicht sucht keine Videos und lädt vor dem Abspielen keine Videodatei.
+
+Prüfung: `node --test tests/kurs-seite*.test.mjs`. Der Browser prüft auf Port 8992 bei 390×800 und
+1280×800 jeweils hell/dunkel, Kursadresse, Kopfmetadaten, Links, Videoregeln, HTML als Text,
+leere Liste, fehlenden/ungültigen Index und unbekannte Kennung. Testdaten kommen ausschließlich
+vom begrenzten Testserver; sie werden nie als Produktionsindex geschrieben. Acht Screenshots unter
+`/tmp/schachcoach-kurse/film/kf-seitentest/{handy,desktop}.{light,dark}[.kurs].png`.
+Beide KF-Browserabnahmen warten bei belegtem Port höchstens 20 Sekunden aufeinander; sie weichen
+nicht auf einen anderen Port aus. Kein zusätzliches Paket nötig.
+
 ## Metadaten (KF.3)
 
 Das Werkzeug braucht nur Kursdaten und eine Zeitleiste, weder ein Video noch ffmpeg oder eine Engine:

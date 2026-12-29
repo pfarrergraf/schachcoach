@@ -1,42 +1,47 @@
 # Spur KF – Status
 
-Stand: 29.12.2026, Konto x2 (codex), Branch `kf`.
+Stand: 29.12.2026, Konto x1 (codex), Branch `kf`.
 
-## Diese Runde: KF.2
+## Diese Runde: KF.4
 
-Genau eine Scheibe: automatisierte und manuelle Bildabnahme. Nur KF.2 in TASKS.md abgehakt.
+Genau eine Scheibe abgeschlossen: statische Kursübersicht und eigene Kursadressen. Nur KF.4 in TASKS.md abgehakt.
 
-- `tests/kurs-film-bild.test.mjs`: echter Software-Chromium über denselben begrenzten Assetserver wie der Renderer, ausschließlich Port 8992. Drei Bilder je Format aus `zeig-london-plan`: erstes Pfeilbild, längster Lehrtext, Merksatz. Prüft echte PNG-Maße, Bildgrenzen und Textüberlauf, quadratisches vollständiges Brett, Figurenanzahl und Grenzen von Figuren/Koordinaten, Pfeilanzahl und gültige Pfeilgeometrie. Absichtlich überlanger Text muss scheitern. Frage/Auflösung aus einem echten Folgenzug prüfen Seite am Zug, Balken und verborgene Lösungspfeile. Fehlendes ffmpeg oder Chromium wird ausdrücklich als Überspringen gemeldet.
-- `tools/kurs-film.mjs`: bestehende Server-/Browserhelfer exportiert, damit Bildtest und Renderer denselben Weg nehmen.
-- Integrator-Antwort `kf-sicht` umgesetzt: Hochkant Brett 70 Pixel höher, Kopf näher am oberen Rand, Lehrtext 49 statt 41 Pixel (weiterhin bei Bedarf bis 30 Pixel). Denkpause nennt die Seite am Zug. Folgenpfeile waren bereits eingebunden und werden jetzt ausdrücklich im echten Browser geprüft.
-- Dokumentation der Bildabnahme in `docs/meisterkurse/film.md`. Keine neue Abhängigkeit, kein Zugriff auf Tabu-Pfade, keine GPU, kein Upload, kein eigener Commit.
+- `kurse.html`, `kurse-seite.js`: Handy zuerst, automatisch hell/dunkel, Eröffnungen und Endspiele nach Rang. Je Kurs Titel, Kurzbeschreibung, verständlicher Stand, lokaler Mitspiellink und eigene Adresse `kurse.html?k=<id>`. Einzelkurs setzt Seitentitel und Meta-Beschreibung. Keine Engine, kein Framework, keine Laufzeit-KI.
+- Einziger Datenabruf: `kurse/index.json`, ohne Zugangsdaten und ohne Weiterleitung. Der dokumentierte Index wird geprüft; Probekurse werden ausgeblendet. Leere Listen, fehlende/ungültige Daten und unbekannte Kennungen haben verständliche Meldungen. Texte werden als Text eingefügt.
+- Optionales Indexfeld `video`: nativer Player nur für HTTP(S)-Mediendateien derselben Herkunft, ohne Vorabladen (`preload=none`). Fremde Player und Medien werden abgelehnt; CSP begrenzt zusätzlich Weiterleitungen. Keine Datenadresse bedeutet keinen Player. Kein fremder Server, kein Live-Aufruf, kein Upload.
+- `tests/kurs-seite.test.mjs`: Indexvalidierung, Sortierung, Unveränderlichkeit und lokale Videoadressen. `tests/kurs-seite-browser.test.mjs`: echter Software-Chromium auf Port 8992, Übersicht und Einzelkurs auf Handy/Desktop hell/dunkel, Kopfmetadaten, Links, Lesebreite, Knopfgrößen, Videoregeln, HTML als Text und Fehler-/Leerzustände. Testdaten nur im begrenzten Testserver; kein Produktionsindex geschrieben.
+- `tools/kurs-film.mjs`: Portbelegung wartet nun bei EADDRINUSE höchstens 20 Sekunden. Damit laufen Film- und Seitenabnahme auch im parallelen Gesamtgate auf demselben vorgeschriebenen Port. Die neue Seitenabnahme wartet ebenso.
+- `docs/meisterkurse/film.md`: Übersicht, Index, optionale lokale Videos, Tests und Bildpfade dokumentiert. Keine neue Abhängigkeit, keine GPU.
 
-## Bildabnahme und erneuerte Probevideos
+## Bildabnahme
 
-Alle sechs PNGs tatsächlich mit `view_image` angesehen: Brett, Figuren, Koordinaten, Bewertung, Pfeile und Text vollständig sichtbar; längster Text lesbar. Hochkant weniger Abstand über dem Brett und größerer Lehrtext.
+Browserabnahme **grün**, 390×800 und 1280×800, jeweils hell und dunkel. Alle acht PNGs tatsächlich mit `view_image` angesehen: Texte und Knöpfe lesbar, keine horizontale Überbreite, Titel und Karten vollständig innerhalb der Seitenbreite. Übersicht scrollt auf dem Handy; Einzelkurs bleibt übersichtlich. Die Bilder tragen ausdrücklich Testkurs-Titel, weil der Integrator den Produktionsindex noch nicht bereitgestellt hat.
 
-| Format | Standbild 1 (Pfeil) | Standbild 2 (längster Text) | Standbild 3 (Merksatz) |
-| --- | --- | --- | --- |
-| Quer | `/tmp/schachcoach-kurse/film/kf-bildtest/zeig-london-plan.quer.1.png` | `/tmp/schachcoach-kurse/film/kf-bildtest/zeig-london-plan.quer.2.png` | `/tmp/schachcoach-kurse/film/kf-bildtest/zeig-london-plan.quer.3.png` |
-| Hoch | `/tmp/schachcoach-kurse/film/kf-bildtest/zeig-london-plan.hoch.1.png` | `/tmp/schachcoach-kurse/film/kf-bildtest/zeig-london-plan.hoch.2.png` | `/tmp/schachcoach-kurse/film/kf-bildtest/zeig-london-plan.hoch.3.png` |
+Ablage: `/tmp/schachcoach-kurse/film/kf-seitentest/`
 
-Probevideos mit jetzigem Layout nacheinander erneuert, CPU/libx264 (vier Fäden), stumm:
-
-| Pfad | Maße | Dauer | Größe |
-| --- | --- | --- | --- |
-| `/tmp/schachcoach-kurse/film/kf-probe/zeig-london-plan.quer.mp4` | 1920×1080 | 146,000 s | 2.425.798 Byte |
-| `/tmp/schachcoach-kurse/film/kf-probe/zeig-london-plan.hoch.mp4` | 1080×1920 | 146,000 s | 2.425.410 Byte |
-
-Zeitleisten jeweils daneben als `.json`. ffprobe bestätigt H.264, 30 Bilder/s, exakte Dauer und Maße; kein Tonstream. Renderlog `/tmp/kf-probe-neu.log`. Der Integrator kann die fertigen MP4s aus diesen Pfaden kopieren. Die frühere synthetische Fragenprobe aus KF.1 bleibt ebenfalls unter `kf-probe/`.
+| Ansicht | Hell | Dunkel |
+| --- | --- | --- |
+| Handy Übersicht | `handy.light.png` | `handy.dark.png` |
+| Handy Einzelkurs | `handy.light.kurs.png` | `handy.dark.kurs.png` |
+| Desktop Übersicht | `desktop.light.png` | `desktop.dark.png` |
+| Desktop Einzelkurs | `desktop.light.kurs.png` | `desktop.dark.kurs.png` |
 
 ## Prüfung
 
-- Alle KF-Tests außerhalb der Sandbox: `node --test tests/kurs-film*.mjs`, **16/16 grün**, nichts übersprungen; Log `/tmp/kf2-alle-frei.log`.
-- Neuer Bildtest zuerst innerhalb der Sandbox: `listen EPERM 127.0.0.1:8992`, direkter Wiederholungslauf bestätigt (`/tmp/kf-bild-detail.log`). Autorisierter Lauf außerhalb der Sandbox grün (`/tmp/kf-bildtest-frei.log`), ebenso abschließender KF-Gesamtlauf.
-- `node tools/check.mjs` mit `STOCKFISH=/home/benjamin_graf/.local/bin/stockfish`: **grün**, 144 Lektionen, drei bestehende Hinweise (`damiano`, `fishing-pole`, `kg-trap`); Log `/tmp/kf2-gate-check.log`.
-- `git diff --check`: grün.
-- Vorgegebenes Gesamt-Gate `node --test tests/*.test.mjs`: **153/158 Testdateien grün**, Lauf vollständig beendet (152,7 s). Log `/tmp/kf2-gate-tests.log`. Fehlschläge: neuer Browser-Bildtest wegen Sandbox-Listener (außerhalb 16/16 KF grün) sowie die vier bereits bekannten Dateien `be-messung`, `profil`, `syntax`, `varianten`. Diese vier Testdateien sind gegenüber `main` unverändert. Direkte Diagnoseläufe: `/tmp/kf2-{be-messung,profil,syntax,varianten}.log`; `be-messung`: Werkzeug-Lock nicht beschreibbar, `syntax`: `spawnSync /usr/bin/node EPERM`, `profil`/`varianten`: erwartete Unterprozessausgabe leer. Keine Änderungen außerhalb KF zur Behebung. Runner muss das volle Gate außerhalb der Sandbox fahren.
+- Abschließender gemeinsamer KF-Lauf außerhalb der Sandbox: `node --test tests/kurs-film*.mjs tests/kurs-seite*.test.mjs`, **19/19 grün**, nichts übersprungen; Log `/tmp/kf4-alle-frei.log`.
+- Paralleltest beider Browserabnahmen samt Seitenfunktionstests ebenfalls **4/4 grün**; Log `/tmp/kf4-browser-parallel.log`.
+- Browser in der Sandbox zweimal gescheitert: `listen EPERM 127.0.0.1:8992`, direkter Wiederholungslauf bestätigt (`/tmp/kf4-browser-detail.log`). Autorisierter Lauf außerhalb grün (`/tmp/kf4-browser-frei.log`).
+- `node tools/check.mjs` mit `STOCKFISH=/home/benjamin_graf/.local/bin/stockfish`: **grün**, 144 Lektionen, drei bestehende Hinweise (`damiano`, `fishing-pole`, `kg-trap`); Log `/tmp/kf4-gate-check.log`.
+- `git diff --check` und Syntaxprüfung der neuen JavaScript-Dateien grün.
+- Vorgeschriebenes Gesamtgate `node --test tests/*.test.mjs` mit `STOCKFISH=/home/benjamin_graf/.local/bin/stockfish` außerhalb der Sandbox: **1.559/1.559 grün**, nichts übersprungen, 154,4 Sekunden; Log `/tmp/kf4-gate-tests-frei.log`. Der erste Sandboxlauf wurde nach Unterprozessproblemen und Stillstand abgebrochen (`/tmp/kf4-gate-tests.log`, be-messung). Der vollständige autorisierte Lauf bestätigt, dass diese Sandboxprobleme außerhalb nicht bestehen. Beide vorgeschriebenen Gate-Befehle sind grün.
+
+## Übergabe und bestehende Artefakte
+
+- `kurse/index.json` fehlt auf diesem Stand. Erzeugung und Commit liegen laut Formatvertrag beim Integrator. Die Seite meldet den fehlenden Index; sie legt selbst keinen an. Optionales `video` muss bei Bedarf durch den Integrator im Index geliefert werden.
+- App-Anbindung von `index.html#kurs=…` liegt bei KU/Integrator. Die Übersicht setzt genau die vereinbarte Adresse.
+- Frühere stumme Probevideos bleiben unter `/tmp/schachcoach-kurse/film/kf-probe/zeig-london-plan.{quer,hoch}.mp4`, jeweils 146 Sekunden, ca. 2,43 MB; Zeitleisten daneben. Sechs geprüfte Filmbilder unter `/tmp/schachcoach-kurse/film/kf-bildtest/`. Der Integrator kann die Filme wie angekündigt kopieren.
+- Echten Stimme-B-Packexport liefert der Integrator später außerhalb der Tabu-Pfade, Format mit `stimme:B` wie dokumentiert. Diese Runde benötigt keinen Ton.
 
 ## Nächster Schritt
 
-KF.4: statische Kursübersicht `kurse.html`, `kurse-seite.js` und `tests/kurs-seite*.mjs` bauen. Zuerst Beiblatt und Antwortdatei im Haupt-Checkout lesen, dann nur KF-Abschnitt und benötigtes Kursindexformat prüfen. Nur `kurse/index.json` laden, Eröffnungen/Endspiele, hell/dunkel, Handy zuerst, Einzelseite `?k=<id>`, Kopfmetadaten, lokale Mitspiellinks, Video erst bei vorhandener Adresse. Browserabnahme 390×800 und 1280×800 auf Port 8992, Bilder ansehen und dokumentieren. KF.5 (KU-Adapter) und KF.6 anschließend separat; echten Stimme-B-Export liefert später der Integrator. KF.1, KF.2 und KF.3 sind abgeschlossen.
+KF.5: Filmrenderer auf `kurse.bilder`/`kurz` und die KU-Probekurse umstellen; vorhandene Fragenform (separates Frage- und Antwortbild mit gleicher Nummer) korrekt adaptieren. Dokumentation um reale Aufrufe, Dauer, Größe und Schritte bis zum Ton ergänzen; Probekurse erneut quer/hoch prüfen. Zuerst Beiblatt und Antwortdatei lesen. KF.6 anschließend separat, sobald `kurse.kern` und die erweiterte Schnittstelle vorliegen. KF.1–KF.4 abgeschlossen.

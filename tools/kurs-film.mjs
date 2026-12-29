@@ -83,7 +83,13 @@ export async function filmserver(){
   const type={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
   r.writeHead(200,{'content-type':type[path.extname(p)]});r.end(fs.readFileSync(p));
  }catch{r.writeHead(404);r.end()}});
- await new Promise((ok,no)=>{srv.once('error',no);srv.listen(8992,'127.0.0.1',ok)});return srv;
+ // Die beiden KF-Browserabnahmen laufen im vollen Gate parallel, nutzen aber denselben festen Port.
+ for(let i=0;;i++){
+  try{await new Promise((ok,no)=>{
+   const fehler=e=>{srv.off('listening',bereit);no(e)},bereit=()=>{srv.off('error',fehler);ok()};
+   srv.once('error',fehler);srv.once('listening',bereit);srv.listen(8992,'127.0.0.1');
+  });return srv}catch(e){if(e.code!=='EADDRINUSE'||i>=20)throw e;await new Promise(r=>setTimeout(r,1000))}
+ }
 }
 export function filmbrowser(profil){
  const chrome=process.env.CHROME||['/usr/bin/chromium','/usr/bin/google-chrome','/home/benjamin_graf/.local/bin/chromium'].find(p=>fs.existsSync(p));
