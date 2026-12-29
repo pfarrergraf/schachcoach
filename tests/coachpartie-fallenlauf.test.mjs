@@ -23,7 +23,7 @@ function schein(zuege,knoepfe){const log=[],Q=[...zuege],K=[...knoepfe];let jetz
   say:(t,c='',v=t)=>{log.push({art:'say',t,c,v})},ask:()=>{},bar:()=>{},pause:async()=>{},alive:()=>true,de,acts:l=>{jetzt=l},
   input:side=>{const z=Q.shift();if(z===undefined)throw new Error('kein Zug mehr');log.push({art:'input',side,z});
    if(z===null){setTimeout(()=>jetzt.find(x=>x[0]==KNOPF.beenden)[1](),0);return new Promise(()=>{})}return Promise.resolve({m:{san:z}})},
-  choose:async l=>{const k=K.shift();if(k===undefined)throw new Error('kein Knopf mehr: '+l.map(x=>x[0]).join(', '));
+  choose:async l=>{if(l.some(y=>y[0]==KNOPF.wenn)&&!l.some(y=>y[0]==K[0]))return'weiter';const k=K.shift();if(k===undefined)throw new Error('kein Knopf mehr: '+l.map(x=>x[0]).join(', '));
    const x=l.find(y=>y[0]==k);if(!x)throw new Error(`Knopf „${k}“ fehlt: `+l.map(y=>y[0]).join(', '));ctx.gewaehlt.push(l.map(y=>y[0]));log.push({art:'choose',k,talk:ctx.talk.innerHTML});return x[1]}};
  return ctx}
 const gesagt=ctx=>ctx.log.filter(x=>x.art=='say').map(x=>x.t);
