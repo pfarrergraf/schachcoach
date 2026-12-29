@@ -145,12 +145,22 @@
   „VT.8 c tiefer bis Zug 10“ und „VT.8 d“ (Zahl der Fehler je Fall), `vertiefung-lauf.test.mjs` „VT.8 c im Ablauf“.
   Darum noch kein `ready`; Einzelheiten im Beiblatt unter `wiring`.
 
+- **Caro-Kann Stufe 2 gepackt** (29.12., Lauf 06:32–07:55 MEZ, 83 min, 16×1; Commit 6be87aa, Gate grün 1113/1113):
+  `vorrat/caro.json` 8 136 Stellungen, 484 kB gzip, nicht gekürzt, 0 Befunde, 1 Lücke (Repertoirezug Lxf3 ohne gerechnetes
+  Kind). Abdeckung bis Zug 6 / 8 / 10: 76,9 / 74,7 / 74,4 % (entschieden 0,2 / 0,6 / 0,9 %). 48 Abweichungen für bt (47
+  spielbar, 1 ungenau: weiterhin c5 statt Le7 bei Springer g5, jetzt 53 cp); gegenüber Stufe 1: 34 in beiden, 17 entfallen,
+  14 neu. Geändertes Urteil in den Folgen: „Mit Schach auf a5 einen Läufer gewinnen“ wird zu „… einen Springer gewinnen“
+  (andere Fortsetzung nach dxc3), in einer zweiten Folge schlägt der Springer statt der Dame auf g4. **Kein `ready`**:
+  `vorrat/caro-folgen.json` ändert 4 gesprochene Sätze und einen Titel, Textschluss seit 07:45 (vr-schluss); Frage
+  `vr-caro-text` im Beiblatt.
+
 ## Nächster Schritt
 
-London Stufe 2 samt angepasster co/vt-Tests ist auf main (018a1e9). Caro-Kann (Stufe 2 rechnet bis etwa 09:30) und Italienisch erst nach
-dem Merge von bt packen (Antwort vr-bt); Slawisch sofort nach „ende slaw“.
-Stufe 2 läuft weiter (Kette `$HOME/.cache/schachcoach-vorrat/stufe2.sh`, jetzt Caro-Kann, danach Slawisch, Italienisch).
-Sobald `stufe2.log` „ende <system>“ zeigt: `node tools/vorrat.mjs packen <system>`, `pruefen <system>` (Abschnitt in
-`docs/vorrat-abweichungen.md` erneuern, Überschrift „Stufe 2“), `folgen <system>`, Zeile in `docs/vorrat.md` „Pakete:
-Größe und Abdeckung“, Gate, `ready`. Nach allen vier VR.3 abhaken, dann VR.6 (Rechenzeit Stufe 2 nachtragen).
+Caro-Kann Stufe 2 liegt fertig und grün in 6be87aa, wartet auf die Freigabe nach dem Textschluss (Frage `vr-caro-text`).
+Kommt die Freigabe: `ready` auf den obersten grünen Commit setzen. Slawisch sofort nach „ende slaw“ in `stufe2.log`
+packen (`packen`, `pruefen`, `folgen`, Abschnitt in `docs/vorrat-abweichungen.md` und Zeile in `docs/vorrat.md`, Gate).
+Ändert `folgen slaw` keine gesprochenen Sätze/Titel (Vergleich über `texte()` aus folgen.js), darf Slawisch `ready`
+werden, **aber nur ohne 6be87aa darunter**: Slawisch-Commit vor den Caro-Commit umsortieren (Rebase), `ready` auf den
+Slawisch-Commit; sonst zöge der Merge die Caro-Texte mit. Ändert auch Slawisch Texte: wie Caro, kein `ready`, Frage
+ergänzen. Danach Italienisch genauso. Nach allen vier VR.3 abhaken, dann VR.6 (Rechenzeit Stufe 2 nachtragen).
 Kette nie aus dem Worktree neu starten; prüfen nur verankert: `pgrep -af '^node tools/vorrat.mjs rechnen'`.
