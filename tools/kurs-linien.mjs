@@ -1,14 +1,210 @@
 // KE.1: reproduzierbare Auswahl aus der vorhandenen Statistik, ohne Netz oder Engine.
-import {readFileSync, writeFileSync} from 'node:fs';
+import {readFileSync, writeFileSync, existsSync, mkdirSync, renameSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {resolve} from 'node:path';
+import {resolve, dirname, isAbsolute} from 'node:path';
 import {Chess} from '../chess.js';
 
 const root = new URL('../', import.meta.url);
 const read = name => readFileSync(new URL(name, root), 'utf8');
 const sha = text => createHash('sha256').update(text).digest('hex');
 export const epd = c => c.fen().split(' ').slice(0, 4).join(' ');
+
+// KE.3: Prozentpunkte wie in den Filmprüfungen, keine Gewinnwahrscheinlichkeit
+// aus dem Partieergebnis. Mattwerte folgen tools/engine.mjs.
+export const aussicht = cp => 100 / (1 + Math.exp(-.00368208 * cp));
+export const verlust = (vor, nach, seite) => Math.max(0,
+  (seite === 'w' ? 1 : -1) * (aussicht(vor) - aussicht(nach)));
+export const zugzeichen = v => v >= 15 ? '??' : v >= 10 ? '?' : v >= 5 ? '?!' : '';
+export const rechenQuelle = p => sha(JSON.stringify({z: p.z, start: p.start.fen, buch: p.buch}));
+
+export function sanFolge(fen, uci) {
+  const c = new Chess(fen);
+  return uci.map(m => c.move({from: m.slice(0, 2), to: m.slice(2, 4), promotion: m[4]}).san);
+}
+
+const material = {p: 1, n: 3, b: 3, r: 5, q: 9, k: 0};
+const rest = c => c.board().flat().filter(p => p && p.type !== 'p' && p.type !== 'k')
+  .reduce((n, p) => n + material[p.type], 0);
+
+// Konservativer Opferfilter: angebotene Figur kann legal genommen werden oder
+// der folgende Gegenzug nimmt mehr Material als der gespielte Zug gewinnt.
+// Das ist ein Anlass zur Vertiefung, noch keine Behauptung über ein Opfer.
+export function schluessel(p, werte = []) {
+  const z = p.z.split(' '), fen = [p.start.fen, ...p.stellungen.map(s => s.fen)];
+  const gr = Array.from({length: fen.length}, () => []);
+  const mark = (i, grund) => { if (!gr[i].includes(grund)) gr[i].push(grund); };
+  const ab = p.kandidaten.find(k => k.id === p.quelle).buchAbweichung.at;
+  mark(ab - 1, 'buchabweichung'); mark(ab, 'nach-buchabweichung');
+  z.forEach((san, i) => {
+    const c = new Chess(fen[i]), m = c.move(san);
+    const angebot = m.piece !== 'p' && c.moves({verbose: true}).some(a => a.to === m.to && a.captured);
+    const antwort = z[i + 1] ? new Chess(fen[i + 1]).move(z[i + 1]) : null;
+    if (angebot || material[antwort?.captured] > (material[m.captured] || 0)) {
+      mark(i, 'opfer-kandidat'); mark(i + 1, 'nach-opfer-kandidat');
+    }
+    if (rest(new Chess(fen[i])) > 26 && rest(c) <= 26) {
+      mark(i, 'materialuebergang'); mark(i + 1, 'nach-materialuebergang');
+    }
+    if (werte[i] && werte[i + 1] && verlust(werte[i].cp, werte[i + 1].cp, m.color) >= 5) {
+      mark(i, 'verlust-ab-5'); mark(i + 1, 'nach-verlust-ab-5');
+    }
+  });
+  if (Math.abs(werte.at(-1)?.cp) > 9000) mark(z.length, 'mattabschluss');
+  return gr;
+}
+
+export function londonSchluss(p, r) {
+  const s = r.stellungen.at(-1);
+  if (Math.abs(s.cp) <= 9000) return undefined;
+  // MultiPV hat hier mehrere gleich lange Mattverteidigungen. Bei gleichem
+  // Wert zeigen wir das vom Integrator gewünschte Damenschach; der originale
+  // Engine-Rang und alle gleichwertigen Anfänge bleiben sichtbar.
+  const rang = s.varianten.findIndex(v => v.cp === s.cp && v.z[0] === 'Qf4+');
+  const w = s.varianten[Math.max(0, rang)];
+  const verteidigung = new Chess(s.fen), z = w.z;
+  z.forEach(m => verteidigung.move(m));
+  if (!verteidigung.isCheckmate()) throw Error('Mattabschluss der Engine fehlt');
+  // Nur eine Drohung: Schwarz ist tatsächlich am Zug. Der Seitenwechsel
+  // darf weder als Partiehalbzug noch als erzwungene Antwort erscheinen.
+  const fen = s.fen.replace(' b ', ' w '), c = new Chess(fen);
+  const drohung = ['Qxg8+', 'Kxg8', 'Ra8+', 'Kf7', 'Rf8#'];
+  drohung.forEach(m => { if (c.move(m).san !== m) throw Error('Mattdrohung passt nicht'); });
+  if (!c.isCheckmate()) throw Error('Drohung endet nicht matt');
+  const neben = new Chess(fen);
+  drohung.slice(0, 3).forEach(m => neben.move(m));
+  if (neben.moves().sort().join(' ') !== 'Kf7 Kh7') throw Error('Antworten auf Ra8+ geändert');
+  ['Kh7', 'Rh8#'].forEach(m => neben.move(m));
+  if (!neben.isCheckmate()) throw Error('Zweite Mattdrohung passt nicht');
+  return {ab: s.at, fen: s.fen, h: 'E', t: s.t, cp: s.cp,
+    art: 'engine-nach-aufgabe', partieEndetBei: p.ende.art,
+    drohung: {fen, annahme: 'Weiß am Zug ohne schwarzen Verteidigungszug; keine Partieabfolge.',
+      z: drohung, h: 'E'.repeat(drohung.length), abzweige: [{at: 3, z: ['Kh7', 'Rh8#'], h: 'EE'}]},
+    besteVerteidigung: {z, h: 'E'.repeat(z.length), rang: Math.max(0, rang) + 1,
+      gleichwertigeAnfaenge: s.varianten.filter(v => v.cp === s.cp).map(v => v.z[0]),
+      mattIn: (10000 - Math.abs(s.cp)) / 10}};
+}
+
+function bewerteZeilen(fen, lines, depth, multi) {
+  const c = new Chess(fen), anzahl = Math.min(multi, c.moves().length);
+  if (lines.length !== anzahl || lines.some(l => l.depth < depth || !Number.isFinite(l.cp) || !l.pv.length)) {
+    throw Error(`Unvollständige Engine-Antwort bei Tiefe ${depth}: ${fen}`);
+  }
+  return {cp: (c.turn() === 'w' ? 1 : -1) * lines[0].cp || 0, t: depth,
+    varianten: lines.map(l => ({cp: (c.turn() === 'w' ? 1 : -1) * l.cp || 0,
+      t: l.depth, z: sanFolge(fen, l.pv)}))};
+}
+
+export function pruefeRechnung(p, r) {
+  if (r.v !== 1 || r.quelle !== rechenQuelle(p) || r.tiefe !== 22 || r.schluesseltiefe !== 26 ||
+      r.multi !== 3 || !Number.isInteger(r.threads) || r.threads < 1 || r.threads > 8 ||
+      !r.engine?.name || !/^[a-f0-9]{64}$/.test(r.engine.sha256)) throw Error('Unpassende Rechenherkunft');
+  const fen = [p.start.fen, ...p.stellungen.map(s => s.fen)], z = p.z.split(' ');
+  if (r.stellungen.length !== fen.length) throw Error('Rechnung unvollständig');
+  const gr = schluessel(p, r.stellungen);
+  for (const [i, s] of r.stellungen.entries()) {
+    const c = new Chess(fen[i]), deep = s.gruende.length > 0;
+    if (s.at !== i || s.fen !== fen[i] || !Number.isFinite(s.cp) || s.t < (deep ? 26 : 22) ||
+        gr[i].some(g => !s.gruende.includes(g)) || s.varianten.length !== Math.min(deep ? 3 : 1, c.moves().length)) {
+      throw Error(`Ungültige Rechenstellung ${i}`);
+    }
+    const zugmenge = new Set();
+    for (const v of s.varianten) {
+      const b = new Chess(s.fen);
+      if (v.t < s.t || !Number.isFinite(v.cp) || !v.z.length || zugmenge.has(v.z[0])) throw Error(`Ungültige PV ${i}`);
+      zugmenge.add(v.z[0]);
+      v.z.forEach(m => { if (b.move(m).san !== m) throw Error(`Ungültige SAN-PV ${i}`); });
+    }
+    const richtung = c.turn() === 'w' ? 1 : -1;
+    if (s.varianten.some((v, j) => j && richtung * v.cp > richtung * s.varianten[j - 1].cp)) throw Error(`MultiPV-Rang ${i}`);
+    if (s.bester !== s.varianten[0].z[0] || s.cp !== s.varianten[0].cp) throw Error(`Bester Zug ${i}`);
+    if (i < z.length) {
+      const v = verlust(s.cp, r.stellungen[i + 1].cp, c.turn());
+      if (s.gespielt !== z[i] || Math.abs(s.verlust - v) > 1e-9 || s.zeichen !== zugzeichen(v)) throw Error(`Verlust ${i}`);
+      if (s.nach !== r.stellungen[i + 1].cp || s.seite !== c.turn()) throw Error(`Wendepunkt ${i}`);
+      if (v >= 5 && (JSON.stringify(s.besteVerteidigung) !== JSON.stringify(s.varianten[0].z) ||
+          JSON.stringify(s.widerlegung) !== JSON.stringify(r.stellungen[i + 1].varianten[0].z))) throw Error(`Verteidigung ${i}`);
+    }
+  }
+  for (const b of r.buchvergleich) {
+    const s = r.stellungen[b.at], c = new Chess(s.fen);
+    c.move(b.buch);
+    if (b.fen !== c.fen() || b.bester !== s.bester || b.t < s.t || !b.folge.length || !Number.isFinite(b.cp) ||
+        Math.abs(b.abstand - verlust(s.cp, b.cp, new Chess(s.fen).turn())) > 1e-9) throw Error('Buchvergleich ungültig');
+    const pv = new Chess(b.fen); b.folge.forEach(m => pv.move(m));
+  }
+  const b = new Chess(), buch = new Map();
+  for (const m of p.buch.z.split(' ')) { buch.set(epd(b), m); b.move(m); }
+  const erwartet = r.stellungen.filter(s => buch.has(epd(new Chess(s.fen))) && buch.get(epd(new Chess(s.fen))) !== s.bester);
+  if (erwartet.length !== r.buchvergleich.length || erwartet.some((s, i) =>
+    r.buchvergleich[i].at !== s.at || r.buchvergleich[i].buch !== buch.get(epd(new Chess(s.fen))))) throw Error('Buchvergleich unvollständig');
+  if (JSON.stringify(r.schluss) !== JSON.stringify(londonSchluss(p, r))) throw Error('Mattabschluss ungültig');
+  return r;
+}
+
+// Ein Cacheeintrag je vollständiger Suche. Abbruch verliert höchstens die aktive
+// Stellung. Der Pfad muss extern sein; kein Rückfall auf geschützte Enginepfade.
+export async function rechnePilot(p, cacheDatei, {analyse, engine, threads = 8, fortschritt = console.log}) {
+  const rootPath = resolve(fileURLToPath(root));
+  if (!isAbsolute(cacheDatei) || resolve(cacheDatei).startsWith(rootPath + '/') ||
+      !Number.isInteger(threads) || threads < 1 || threads > 8) {
+    throw Error('Externe Cachedatei und höchstens acht Threads erforderlich');
+  }
+  const kopf = {v: 1, quelle: rechenQuelle(p), engine, threads, tiefe: 22, schluesseltiefe: 26, multi: 3};
+  const cache = existsSync(cacheDatei) ? JSON.parse(readFileSync(cacheDatei, 'utf8')) : {...kopf, k: {}};
+  for (const k of Object.keys(kopf)) if (JSON.stringify(cache[k]) !== JSON.stringify(kopf[k])) throw Error(`Cache passt nicht: ${k}`);
+  mkdirSync(dirname(cacheDatei), {recursive: true});
+  async function suche(fen, depth = 22, multi = 1) {
+    const k = `${depth}|${multi}|${fen}`;
+    if (!cache.k[k]) {
+      cache.k[k] = bewerteZeilen(fen, await analyse(fen, {depth, multi}), depth, multi);
+      writeFileSync(cacheDatei + '.tmp', JSON.stringify(cache) + '\n');
+      renameSync(cacheDatei + '.tmp', cacheDatei);
+      fortschritt(`KE.3: ${Object.keys(cache.k).length} Suchen gespeichert; Tiefe ${depth}, MultiPV ${multi}`);
+    }
+    return cache.k[k];
+  }
+  const fen = [p.start.fen, ...p.stellungen.map(s => s.fen)], werte = [];
+  for (const f of fen) werte.push(await suche(f));
+  const gruende = fen.map(() => []);
+  // Vertiefung kann einen weiteren Fehler sichtbar machen. Bis zum Fixpunkt
+  // nachziehen; bereits vertiefte Stellungen niemals wieder herabstufen.
+  for (;;) {
+    const neu = schluessel(p, werte); let geaendert = false;
+    for (let i = 0; i < fen.length; i++) {
+      for (const g of neu[i]) if (!gruende[i].includes(g)) gruende[i].push(g);
+      if (gruende[i].length && werte[i].t < 26) {
+        werte[i] = await suche(fen[i], 26, 3); geaendert = true;
+      }
+    }
+    if (!geaendert) break;
+  }
+  const z = p.z.split(' '), stellungen = werte.map((w, i) => {
+    const s = {at: i, fen: fen[i], ...w, bester: w.varianten[0].z[0], gruende: gruende[i]};
+    if (i < z.length) {
+      s.gespielt = z[i]; s.nach = werte[i + 1].cp; s.seite = new Chess(fen[i]).turn();
+      s.verlust = verlust(w.cp, s.nach, s.seite);
+      s.zeichen = zugzeichen(s.verlust);
+      if (s.verlust >= 5) { s.besteVerteidigung = w.varianten[0].z; s.widerlegung = werte[i + 1].varianten[0].z; }
+    }
+    return s;
+  });
+  const b = new Chess(), buch = new Map();
+  for (const m of p.buch.z.split(' ')) { buch.set(epd(b), m); b.move(m); }
+  const buchvergleich = [];
+  for (const s of stellungen) {
+    const c = new Chess(s.fen), m = buch.get(epd(c));
+    if (!m || m === s.bester) continue;
+    const seite = c.turn(); c.move(m);
+    const w = await suche(c.fen(), s.t, s.gruende.length ? 3 : 1);
+    buchvergleich.push({at: s.at, buch: m, bester: s.bester, fen: c.fen(), cp: w.cp, t: w.t,
+      abstand: verlust(s.cp, w.cp, seite), folge: w.varianten[0].z});
+  }
+  const r = {...kopf, stellungen, buchvergleich};
+  const schluss = londonSchluss(p, r);
+  if (schluss) r.schluss = schluss;
+  return pruefeRechnung(p, r);
+}
 
 // Die ersten fünf sind vorgegeben. Weitere Kandidaten sind erkennbare Familien
 // im Umfeld von London, 1.e4 e5 sowie den schwarzen c6/c5-Systemen der App.
@@ -165,21 +361,32 @@ export function londonPilot() {
         partie: k.z.split(' ')[gemeinsamBis]}, stellungen};
   });
   const k = kandidaten.find(k => k.id === LONDON.gewaehlt);
+  // Gleiche Stellung nach 7…e6; die Originalpartie bleibt beim Kandidaten.
+  const z = [...buch.z.split(' ').slice(0, 14), ...k.z.split(' ').slice(14)];
+  const c = new Chess();
+  const stellungen = z.map((san, i) => {
+    c.move(san);
+    return {at: i + 1, fen: c.fen(), epd: epd(c), h: i < 14 ? 'B' : 'M',
+      quelle: i < 14 ? buch.id : k.id};
+  });
+  if (stellungen[13].epd !== k.stellungen[13].epd) throw Error('Buchzugumstellung passt nicht');
   return {stand: 'meisterfolge-ungeprueft', abgerufen: LONDON.abgerufen,
     explorer: LONDON.explorer, kandidaten: kandidaten.map(({stellungen, ...rest}) => rest),
     quelle: k.id, buch: {datei: 'linien.json', sha256: sha(linien), id: buch.id, z: buch.z},
-    z: k.z, h: 'M'.repeat(k.halbzuege),
-    start: {fen: new Chess().fen(), epd: epd(new Chess())}, stellungen: k.stellungen,
+    z: z.join(' '), h: 'B'.repeat(14) + 'M'.repeat(k.halbzuege - 14),
+    zugumstellung: {bis: 14, buch: buch.id, partie: k.id, original: k.z.split(' ').slice(0, 14).join(' '),
+      gemeinsam: stellungen[13].epd},
+    start: {fen: new Chess().fen(), epd: epd(new Chess())}, stellungen,
     ende: {art: 'partieende', ergebnis: k.ergebnis, matt: new Chess(k.stellungen.at(-1).fen).isCheckmate()},
     offen: ['KE.3: Tiefe 22/26, Verluste, Zeichen und beste Verteidigungen.',
       'KE.4: Häufige Abweichungen und gerechnete Fragestellungen.']};
 }
 
-function pilotDokument(p) {
+function pilotDokument(p, gerechnet = false) {
   return `## London-Pilot KE.2
 
 Nur das Zuggerüst des Piloten liegt vor. KE.2 bleibt für die übrigen 19 Kurse offen.
-KE.3 und KE.4 sind noch offen; keine Stellung trägt bereits eine Engine-Abnahme.
+${gerechnet ? 'Die London-Rechnung KE.3 liegt separat vor (siehe unten); KE.4 und KE.5 bleiben offen.' : 'KE.3 und KE.4 sind noch offen; keine Stellung trägt bereits eine Engine-Abnahme.'}
 Abrufdatum: ${p.abgerufen}. Zwischenstände und rohe Antworten liegen nur unter \`/tmp/ke-*\`.
 Sechs lesende Explorer-Abfragen, nacheinander mit mindestens einer Sekunde Abstand;
 keine Anmeldung, kein Schlüssel, kein 429. Die erste orientierende Aufbauabfrage wird
@@ -197,25 +404,31 @@ Die drei Kandidaten sind eine gezielte Auswahl aus diesen Top-Partien, keine Vol
 | --- | --- | --- | ---: | --- |
 ${p.kandidaten.map(k => `| [${k.id}](${k.url}) | ${k.weiss} – ${k.schwarz} | ${k.turnier}, ${k.ort}, ${k.datum} | ${k.halbzuege} | ${k.wahl} |`).join('\n')}
 
-Gewählt: \`${p.quelle}\`. Die Originalzugfolge bleibt erhalten, auch ihre Zugumstellung:
+Gewählt: \`${p.quelle}\`. Die Originalzugfolge bleibt beim Kandidaten erhalten:
 Ding spielt 2.Sf3 und 3.Lf4; die Buchlinie spielt 2.Lf4 und 4.Sf3.
-Nach vier vollen Zügen und erneut bis 7…e6 sind die Stellungen identisch.
+Im Hauptfilm stammen die ersten 14 Halbzüge aus london-h (B); danach folgt die Partie (M).
+Die gemeinsame Stellung nach 7…e6 ist legal geprüft; zugumstellung nennt die originale Reihenfolge.
 8.Lb5 weicht von 8.Lg3 im Buch ab; ab hier wird kein Buchanschluss behauptet.
-Alle ${p.stellungen.length} Halbzüge stammen aus derselben belegten Meisterpartie und tragen \`M\`.
-\`B\` wird nicht zusätzlich behauptet; der Buchvergleich steht separat je Kandidat.
+Die restlichen ${p.stellungen.length - 14} Halbzüge stammen aus derselben belegten Meisterpartie.
+Der Buchvergleich der unveränderten Kandidaten bleibt separat erhalten.
 Je Halbzug stehen SAN (in \`z\`), FEN, EPD, Halbzugnummer und Quellenkennung im Plan.
 Der Start ist gesondert erfasst, damit KE.3 auch den ersten Zug bewerten kann.
 Die Folge geht bis 44.Df7 und Ergebnis 1–0, kein Matt auf dem Brett.
 Das Ergebnis belegt den Partiegewinn, keine erzwungene Gewinnführung jedes einzelnen Zugs.
 
-\`hauptfilm.stand = meisterfolge-ungeprueft\`: noch keine Werte, Zeichen oder Lehrtexte.
-KE.3 kann alle 88 Stellungen einschließlich Start aus \`hauptfilm\` übernehmen.
+\`hauptfilm.stand = meisterfolge-ungeprueft\`: im Meistergerüst keine Werte, Zeichen oder Lehrtexte.
+${gerechnet ? 'Die separate Rechnung übernimmt alle 88 Stellungen einschließlich Start.' : 'KE.3 kann alle 88 Stellungen einschließlich Start aus `hauptfilm` übernehmen.'}
 \`node tools/kurs-linien.mjs [--check]\` erzeugt beziehungsweise prüft auch den Piloten offline.
 \`node --test tests/kurs-plan-e*.mjs\` prüft Kandidaten, Zugumstellungen und Herkunft.
 `;
 }
 
-export function erstelle(humanText = read('human.json'), namenText = read('openings.json')) {
+function vorhandeneRechnung() {
+  const datei = new URL('kurse/plan/eroeffnungen.json', root);
+  return existsSync(datei) ? JSON.parse(readFileSync(datei, 'utf8')).kurse[0].rechnung : undefined;
+}
+
+export function erstelle(humanText = read('human.json'), namenText = read('openings.json'), rechnung = vorhandeneRechnung()) {
   const human = JSON.parse(humanText), namen = JSON.parse(namenText);
   const start = epd(new Chess()), gesamt = human[start][0];
   function eintrag([id, name, seite, z, grund]) {
@@ -236,6 +449,7 @@ export function erstelle(humanText = read('human.json'), namenText = read('openi
   const kurse = [...AUSWAHL.map(eintrag), ...kandidaten.slice(0, 15)]
     .map((k, i) => ({rang: i + 1, ...k}));
   kurse[0].hauptfilm = londonPilot();
+  if (rechnung) kurse[0].rechnung = pruefeRechnung(kurse[0].hauptfilm, rechnung);
   return {v: 1, stand: 'auswahl', quelle: {datei: 'human.json', sha256: sha(humanText),
     ecoDatei: 'openings.json', ecoSha256: sha(namenText), start, gesamt,
     wertung: [1200, 1499], bezug: 'Stellungsbesuche in den ersten 16 Halbzügen geteilt durch Ausgangspartien',
@@ -321,13 +535,59 @@ ${plan.auswahl.kandidaten.map(k => `| ${k.name} | ${k.z} | ${zahl(k.n)} | ${proz
 \`node tools/kurs-linien.mjs --check\` prüft beide Dateien ohne Schreibzugriff.
 \`node --test tests/kurs-plan-e.test.mjs\` prüft Legalität, Herkunft der Häufigkeiten,
 ECO, Rangfolge und die vollständige Reproduzierbarkeit.
-${pilotDokument(plan.kurse[0].hauptfilm).trimEnd()}
-`;
+${pilotDokument(plan.kurse[0].hauptfilm, Boolean(plan.kurse[0].rechnung)).trimEnd()}
+${rechenDokument(plan.kurse[0].rechnung)}
+`.trimEnd() + '\n';
+}
+
+function rechenDokument(r) {
+  if (!r) return '';
+  return `\n## London-Pilot KE.3 – Rechnung\n\n` +
+    `Start und alle 87 Folgestellungen: Tiefe 22; ${r.stellungen.filter(s => s.gruende.length).length} Schlüsselstellungen: Tiefe 26, MultiPV 3.\n` +
+    `Engine: ${r.engine.name}; SHA-256: \`${r.engine.sha256}\`. Acht Fäden, Hash 512 MiB, nice 15.\n` +
+    `Alle Werte sind Centipawns aus Weißsicht; Matt = ±(10000 − 10 × Mattdistanz), wie tools/engine.mjs.\n` +
+    `Gewinnaussicht = 100 / (1 + exp(−0,00368208 × cp)); Verlust in Prozentpunkten aus Sicht des Ziehenden, unten bei null begrenzt.\n` +
+    `Zeichen ab 5 / 10 / 15 Punkten: ?! / ? / ??. Kein positives Zeichen allein aus einer Engine-Bewertung.\n` +
+    `Schlüssel: vor/nach der Buchabweichung, Verlust ab fünf Punkten, Opferkandidaten, Materialübergang und Mattabschluss.\n` +
+    `Opferkandidat heißt: angebotene Figur kann legal genommen werden oder der folgende Gegenzug nimmt mehr Material als der Zug gewinnt.\n` +
+    `Materialübergang: Figurenwert ohne Bauern und Könige sinkt erstmals von über 26 auf höchstens 26 (S/L=3, T=5, D=9).\n` +
+    `Das ist ein konservativer Rechenfilter, keine Lehrbehauptung über ein Opfer oder ein Endspiel. In dieser Partie bleiben die Damen auf dem Brett.\n` +
+    `Nach Vertiefung werden neu sichtbare Fehler bis zum Fixpunkt ebenfalls vertieft; frühere Schlüssel bleiben erhalten.\n` +
+    `Je Stellung: FEN, Wert, Tiefe, bester Zug und vollständige SAN-PV; je gespieltem Zug: Seite, Wert davor (cp) und danach (nach), Verlust und Zeichen.\n` +
+    `Bei Fehlern: besteVerteidigung ist die stärkste Alternative vor dem Fehler; widerlegung ist die beste Antwortfolge nach dem Fehler.\n` +
+    `Die Varianten sind Engine-Hauptvarianten, keine Behauptung, dass jede Antwort erzwungen ist.\n` +
+    `Buchvergleich: alle erreichten Buchstellungen mit vom Engine-Zug abweichendem Buchzug, Folgestellung separat in derselben Tiefe gerechnet.\n` +
+    `Rechnungen liegen separat in kurse[0].rechnung; hauptfilm bleibt meisterfolge-ungeprueft, bis KE.4/KE.5 vorliegen.\n` +
+    (r.schluss ? `Nach der Aufgabe bei 44.Df7 folgt ausschließlich Engine-Material (E), keine Fortsetzung der Meisterpartie.\n` +
+      `Drohung zuerst: ${r.schluss.drohung.z.join(' ')}. Nur zur Darstellung ist Weiß am Zug, Schwarz hat keinen Verteidigungszug ausgeführt.\n` +
+      `Nach Ra8+ ist auch Kh7 legal; darauf folgt Rh8 matt. Beide Königszüge sind erfasst.\n` +
+      `Beste Verteidigung ab der echten Schlussstellung: ${r.schluss.besteVerteidigung.z.join(' ')}. Matt in ${r.schluss.besteVerteidigung.mattIn} bei bester Gegenwehr, geprüft bis zum Brettmatt.\n` +
+      `Gleichwertige Anfänge der drei Engine-Varianten: ${r.schluss.besteVerteidigung.gleichwertigeAnfaenge.join(', ')}; gezeigt wird Rang ${r.schluss.besteVerteidigung.rang} bei identischem Mattwert.\n` +
+      `Diese Aussage gilt erst nach 44.Df7, nicht für einen früheren Partiestand.\n` : '') + '\n' +
+    `| Halbzug ab Start | Gespielt | Verlust (Prozentpunkte) | Zeichen | Beste Alternative |\n| ---: | --- | ---: | --- | --- |\n` +
+    r.stellungen.filter(s => s.zeichen).map(s => `| ${s.at + 1} | ${s.gespielt} | ${s.verlust.toFixed(3)} | ${s.zeichen} | ${s.bester} |`).join('\n') +
+    `\n\nFortsetzen: STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-linien.mjs --rechnen /tmp/schachcoach-kurse/ke-london.json\n` +
+    `Der Generator übernimmt nur zur Partie und zum Buch passende, vollständig geprüfte Rechnungen. Kein Netz, keine GPU.\n`;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv.slice(2).some(a => a !== '--check')) throw Error('Aufruf: node tools/kurs-linien.mjs [--check]');
-  const plan = erstelle();
+  const args = process.argv.slice(2);
+  if (!(args.length === 0 || args.length === 1 && args[0] === '--check' || args.length === 2 && args[0] === '--rechnen')) {
+    throw Error('Aufruf: node tools/kurs-linien.mjs [--check | --rechnen /externer/cache.json]');
+  }
+  let rechnung;
+  if (args[0] === '--rechnen') {
+    const exe = process.env.STOCKFISH;
+    if (!exe || !isAbsolute(exe)) throw Error('STOCKFISH muss ausdrücklich auf ein natives Programm zeigen');
+    const {open} = await import('./engine.mjs');
+    const {execFile} = await import('node:child_process');
+    const compiler = await new Promise((ok, no) => execFile(exe, ['compiler'], {encoding: 'utf8'}, (err, stdout) => err ? no(err) : ok(stdout)));
+    const engine = {name: compiler.split('\n')[0], sha256: sha(readFileSync(exe))};
+    const e = await open({exe, threads: 8, hash: 512});
+    try { rechnung = await rechnePilot(londonPilot(), args[1], {analyse: e.analyse, engine}); }
+    finally { e.close(); }
+  }
+  const plan = erstelle(undefined, undefined, rechnung);
   const dateien = {'kurse/plan/eroeffnungen.json': JSON.stringify(plan, null, 2) + '\n',
     'docs/meisterkurse/eroeffnungen.md': dokument(plan)};
   for (const [name, text] of Object.entries(dateien)) {

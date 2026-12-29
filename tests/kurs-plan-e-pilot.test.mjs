@@ -54,20 +54,28 @@ test('KE.2 Pilot: Buchvergleich anhand gleichzeitiger Stellungen erkennt Zugumst
   assert.deepEqual(k.buchAbweichung, {at: 15, buch: 'Bg3', partie: 'Bb5'});
 });
 
-test('KE.2 Pilot: alle 87 Halbzüge derselben Partie, vollständige Stellungen und Quelle je Halbzug', () => {
+test('KE.2 Pilot: 14 Buchhalbzüge, dann dieselbe Partie, vollständige Quellen und ehrliche Zugumstellung', () => {
   const k = p.kandidaten.find(k => k.id === p.quelle);
   assert.equal(k.weiss, 'Ding Liren');
   assert.equal(k.turnier, 'WCh 2023');
-  assert.equal(p.z, k.z);
+  assert.equal(p.z, [...p.buch.z.split(' ').slice(0, 14), ...k.z.split(' ').slice(14)].join(' '));
+  assert.notEqual(p.z, k.z);
+  assert.equal(p.zugumstellung.original, k.z.split(' ').slice(0, 14).join(' '));
+  assert.equal(p.zugumstellung.bis, 14);
+  const original = new Chess();
+  k.z.split(' ').slice(0, 14).forEach(m => original.move(m));
+  assert.equal(p.zugumstellung.gemeinsam, epd(original));
+  assert.equal(p.stellungen[13].epd, epd(original));
   const c = new Chess();
   assert.deepEqual(p.start, {fen: c.fen(), epd: epd(c)});
   const z = p.z.split(' ');
   assert.equal(z.length, 87);
   assert.equal(p.stellungen.length, z.length);
-  assert.equal(p.h, 'M'.repeat(z.length));
+  assert.equal(p.h, 'B'.repeat(14) + 'M'.repeat(z.length - 14));
   z.forEach((san, i) => {
     assert.equal(c.move(san).san, san);
-    assert.deepEqual(p.stellungen[i], {at: i + 1, fen: c.fen(), epd: epd(c), h: 'M', quelle: k.id});
+    assert.deepEqual(p.stellungen[i], {at: i + 1, fen: c.fen(), epd: epd(c),
+      h: i < 14 ? 'B' : 'M', quelle: i < 14 ? p.buch.id : k.id});
   });
   assert.equal(z.at(-1), 'Qf7');
   assert.deepEqual(p.ende, {art: 'partieende', ergebnis: '1-0', matt: c.isCheckmate()});

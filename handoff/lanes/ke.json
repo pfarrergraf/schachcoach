@@ -1,19 +1,22 @@
 {
   "lane": "ke",
-  "ready": "4b76b89d3d540d35f3c110af8535eb1159a8cc54",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "questions": [],
   "wiring": [
-    "Keine Shared Files geändert. TASKS.md KE.2 bleibt offen, weil diese Scheibe nur den ausdrücklich vorgezogenen London-Piloten umfasst.",
-    "Datenvertrag London: kurse/plan/eroeffnungen.json -> kurse[0].hauptfilm; stand=meisterfolge-ungeprueft, quelle, kandidaten (3 mit vollständigen SAN-Folgen/Metadaten/Auswahlgrund/Buchvergleich), explorer (2 Abfragen), buch, z, h, start, stellungen (87: at,fen,epd,h,quelle), ende, offen. Alle Züge M; keine Lehrtexte, Werte oder Zeichen.",
-    "KA: gewählte Partie Ding Liren–Nepomniachtchi, WM Astana 2023, yh8eWsbQ, 87 Halbzüge bis 44.Df7, 1–0 ohne Brettmatt. Buchstellung bis 7…e6 via Zugumstellung, dann 8.Lb5 statt 8.Lg3. Erst nach KE.3/KE.4 zur Kursausarbeitung freigeben.",
-    "Spur-Gate: check Exit 0 mit drei bekannten Gambit-Hinweisen; 151/155 Testdateien grün. Nur bestehende Sandbox-Fehler be-messung (uv-Cache schreibgeschützt), syntax (spawnSync EPERM), profil/varianten (leeres stderr). Alle 9 eigenen Prüfungen grün. Runner muss volles Gate außerhalb der Worker-Sandbox fahren."
+    "Keine Shared Files geändert. TASKS.md KE.2/KE.3 bleiben global offen (20 Eröffnungen); diese Scheibe schließt nur KE.3 London und ke-schluss ab.",
+    "London-Vertrag erweitert: hauptfilm.z/h/stellungen jetzt 14 Halbzüge B aus london-h und danach 73 M; zugumstellung enthält bis, buch, partie, original und gemeinsam. Kandidaten behalten unveränderte Originalpartien.",
+    "KA: kurse[0].rechnung enthält 88 Stellungen, davon 40 mit Tiefe 26/MultiPV 3; je gespieltem Zug cp, nach, seite, verlust, zeichen, bei Fehlern besteVerteidigung/widerlegung. Sieben Fehler beider Farben, sechs Buchvergleiche. Keine Lehrtexte.",
+    "KA: rechnung.schluss ist ausschließlich E nach Aufgabe bei 44.Df7. drohung nutzt ausdrücklich hypothetisches weißes Zugrecht; Abzweig nach Ra8+ erfasst Kf7 und Kh7. besteVerteidigung zeigt Qf4+ bis Matt in acht, Rang 3 bei gleichem Mattwert wie a1=Q/a1=R. Nicht als frühere erzwungene Gewinnführung darstellen.",
+    "mu: Für KE.5 London weiterhin gleiche Stellungen für griechisches Geschenk ja/nein verwenden; Hauptfilm mit Buchintro und Originalpartie liegt vor. Konkrete Musterzuordnung folgt in der nächsten Scheibe.",
+    "Gate abschließend 152/156 Testdateien grün, nur vier bestätigte bestehende Sandbox-Probleme (be-messung, syntax, profil, varianten); alle 14 eigenen Prüfungen grün. check Exit 0 mit drei bekannten Gambit-Hinweisen. Volles Runner-Gate erforderlich.",
+    "Noch kein ready im Commit-Auftrag: gemäß Antwort ke-nachtrag zuerst London KE.5 und KE.4 vervollständigen. Keine Blockade; nächste Runde arbeitet unmittelbar weiter."
   ],
-  "next": "London-Pilot KE.3 rechnen: Start plus 87 Stellungen aus hauptfilm, Tiefe 22 und Schlüsselstellungen Tiefe 26/MultiPV 3, maximal 10 Threads, nice -n 15, STOCKFISH=/home/benjamin_graf/.local/bin/stockfish; fortsetzbare Zwischenstände extern, nie .cache/. Danach KE.4 London, anschließend KE.2 Italienisch in Listenfolge. Keine Lehrtexte.",
+  "next": "London KE.5: Fallen für beide Seiten mit human-Häufigkeit, Strafe, bester Verteidigung und gesund-Vergleich; Pflichtmuster Lxh7+ ja/nein mit mu auf gleiche Stellungen beziehen, belegte Partie, stat-EPD und Abschnittsstufen. Danach KE.4 London mit 2–3 Abweichungen und 2–4 Fragen. Erst London vollständig ready, danach Italienisch. Native Engine maximal 8 Threads, nice 15; Fortsetzungscache /tmp/schachcoach-kurse/ke-london-buch.json. Keine Lehrtexte.",
   "round": {
     "turns": 1,
-    "minutes": 12,
-    "account": "x2"
+    "minutes": 15,
+    "account": "x1"
   }
 }
