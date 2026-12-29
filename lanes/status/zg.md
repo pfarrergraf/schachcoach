@@ -231,13 +231,19 @@
   (Taktik-Folge, Fehlerkarte, Coach-Partie, Vertiefung, Matt, Endspiele, Sparring) und Ausgaben an `say()` vorbei sind nicht
   erfasst; so in `docs/zeigen.md` vermerkt. ZG.10 bleibt offen, bis die geführten Abläufe 0 offene Fälle haben.
 
+- ZG.10 (fünfter Teil, 29.12.): Steht ein Zug aus, läuft die Vorführung einer Frage oder eines Tipps von selbst, wenn sie nur
+  Marken in der echten Stellung zeigt (`Zg.nurMarken`, Bilder beim Start mit `verdeckt()` neu berechnet); bleibt ein Zug übrig
+  (Drohung des Gegners), nur auf Tippen. Solche Bilder sperren `B.can` nicht (Namenskarte und `vtMehr` lesen bzw. sichern es).
+  Befund „erster Tipp verlor den Zug“: Tipp war schon abgedeckt, jetzt auch die erste Taste (beendet und wirkt). Lauf über die
+  Lektionsfragen mit Eingabe: 939 zeigen jetzt von selbst Marken, 262 haben einen Zug (nur auf Tippen); Stichprobe der 163 mit
+  Marke auf einem nicht wörtlich genannten Feld: es ist die genannte Figur („Seine Dame“, „Sein König“), kein Lösungsfeld.
+
 ## Nächster Schritt
 
-ZG.10 fünfter Teil. (1) `zgFrei` bei wartendem Brett: prüfen, ob reine Marken (ohne Züge) von selbst erscheinen sollen, damit die
-Marken auf Fragen ohne Antippen sichtbar sind, und dabei den Befund „erster Tipp während einer Vorführung verlor den Zug“ erneut testen.
-(2) Übrige offene Fragen (104): 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“), den `verdeckt()`
-herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern); König/Dame ohne
-prüfbare Beziehung („Der König ist noch in der Mitte.“), Mehrzahl („Die Damen stehen sich gegenüber.“ → beide Damen?), „ist weg“.
-(3) Tipps (109, `node tools/zeigen-abdeckung.mjs --ohne | grep " h –"`) und Kofferpacken (27) sichten. ZG.10 erst bei 0 offenen
-abhaken. Zwei Lücken der Tipp-Verdrahtung: `say(x.h)` nach falschem Zug (vermutlich erst nach `wrongShow` sagen) und `zgAusf`
+ZG.10 sechster Teil (ZG.10 bleibt offen bis 0 offene). (1) Browser 390×844 (Port 8978): Frage mit Marken in einer Lektion –
+erscheinen die Marken von selbst, nimmt der erste Tipp die Figur, die Taste ebenso. (2) Übrige offene Fragen (104): 45 nennen
+einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“), den `verdeckt()` herausnimmt – entscheiden, ob dann nur das
+Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern); König/Dame ohne prüfbare Beziehung, Mehrzahl („Die Damen
+stehen sich gegenüber.“), „ist weg“. (3) Tipps (109, `node tools/zeigen-abdeckung.mjs --ohne | grep " h –"`) und Kofferpacken (27)
+sichten. Zwei Lücken der Tipp-Verdrahtung: `say(x.h)` nach falschem Zug (vermutlich erst nach `wrongShow` sagen) und `zgAusf`
 („Ausführlich“, ohne `ziel`). Dann ZG.5 (`warumFrage` in `kette.js`), ZG.7, ZG.6 (Leiste `#zgl` in 390 px).
