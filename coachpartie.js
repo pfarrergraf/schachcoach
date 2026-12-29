@@ -217,7 +217,7 @@ export const ohneAnkuendigung=t=>(t||'').match(/[^.!?]+(?:[.!?]+|$)/g)?.map(x=>x
 // ---------- Der Satz des Coachs: Rang, Grund, Urteil (PLAN 21.1)
 // bekannt = Gründe, die schon gesagt sind (CO.9: bei Wiederholung kurz); gilt nur für gute Züge, nach einem Fehler alles
 // Züge des Gegners in den verwandten Stellungen (Autopilot, CO.11); Züge von Schwarz mit „…“
-const gegenListe=o=>{const x=o.autopilot||o.plan,p=o.fen.split(' ')[1]=='w'?'…':'';return liste(x.gegen.slice(0,K.AUTOPILOT_NENNEN).map(s=>p+s))};
+const gegenVon=(fen,x)=>{const p=fen.split(' ')[1]=='w'?'…':'';return liste(x.gegen.slice(0,K.AUTOPILOT_NENNEN).map(s=>p+s))},gegenListe=o=>gegenVon(o.fen,o.autopilot||o.plan);
 export function satz(o,bekannt=null){const t=[],v={zug:o.zug,best:o.bester},gut=o.stufe=='bester'||o.stufe=='gleich';
  // CO.11 (PLAN 23.5): der Plan steht im ersten Satz, der stärkere Zug im zweiten, die Zahl höchstens dort
  const A=o.abwaegen,amPlan=A&&o.zug==A.plan;
@@ -305,6 +305,13 @@ export const ABWAEGEN={
 };
 // feste Sätze der Tafel für die Vertonung (tools/stimme.mjs: eine Zeile, siehe Beiblatt wiring)
 export const abwaegenTexte=()=>[...new Set(Object.values(ABWAEGEN).flatMap(T=>[T.aufbau,T.gegner,T.beitrag,T.mehr,T.bringt,T.koennen,T.grund,...T.antworten]))];
+// Zug des eigenen Systems an fen, der nichts verliert (PLAN 23.4: abstand höchstens PLAN_MAX_CP, auf der Zeile pv [UCI ab san] kein Material):
+// Karten und „Warum?“ nennen ihn nie ungenau oder „nicht unter den besten“. -> 'baum' (Zug des Baums oder ein gleich guter dort) | 'system'
+// (systemZug: dein Zug in den verwandten Stellungen) | null
+export function planZug(baum,fen,san,{abstand=null,pv=null,system=null}={}){const k=knoten(baum,fen);if(!k)return null;
+ if(abstand==null||abstand>K.PLAN_MAX_CP||(pv&&Wl.vorschau(fen,pv,Wl.K.WEG_MAX).n<0))return null;
+ const e=eigenZug(k.B,k.n,system);if(e&&[e.m,...e.ok].some(x=>Wl.zug(fen,x)?.san==san))return'baum';
+ return systemZug(k.B,k.id)?.zug==san?'system':null}
 // Abwägung an fen: plan = Zug des Plans (SAN; ohne: Zug des Baums im System q.system). Mit vorgerechneten Werten (q.wert, Vorrat) entscheiden
 // die Werte: der beste Zug ist mindestens ABWAEG_CP stärker, der Planzug verliert höchstens PLAN_MAX_CP und kein Material; ohne Werte gilt
 // ABWAEGEN. Keine Rechnung im Browser. -> {fen, plan, stark, abstand, tiefe|null, folge:[SAN nach stark], text (Eintrag in ABWAEGEN)|null} oder null
@@ -779,6 +786,18 @@ const proz=a=>a>=.005&&a<.995?String(Math.round(a*100)):null;
 // sonst Rechnung; ohne Vorrat rechnet sie höchstens 2 + VERLOCKEND_RECHNE Stellungen). mass = 'baum' | 'linie', wenn der Zug der des Repertoires
 // bzw. der Übung ist: dann kein Platz, sondern ehrlich der Abstand (wie urteil: der Zug des Repertoires ist der Maßstab). ->
 // {zug, folge:[SAN ab zug]|[], rang:[{san, cp, abstand}], platz (gleich bewertete davor zählen nicht)|null, verlockend:[{san, anteil, abstand, grund}], saetze}
+// Kopf der Kette zu einem Zug des Plans (siehe kette) -> [Text] oder null
+function planKopf(fen,san,q,{mass,ich,b,d,platz}){const k=knoten(q.baum,fen),eb=k&&eigenZug(k.B,k.n,q.system),haupt=eb?Wl.zug(fen,eb.m)?.san??null:null;
+ const A=haupt&&mass!='linie'&&!q.soll?.(fen)?abwaegung(fen,q,haupt):null;
+ if(A&&san==A.plan)return[FEST.plan,A.text?.mehr??fuell(FEST.planMehr,{zug:A.stark,cp:Wl.bauern(A.abstand)})];
+ if(A&&san==A.stark)return[FEST.bester,fuell(FEST.planStark,{plan:A.plan}),A.text?.bringt].filter(Boolean);
+ if(!b||d==null||d<5||san==b.san||d>K.PLAN_MAX_CP||Wl.vorschau(fen,ich.pv,Wl.K.WEG_MAX).n<0)return null;
+ const cp=Wl.bauern(d);
+ // der Zug des Repertoires ist Plan, auch wenn der Aufrufer keinen Maßstab nennt (nicht in einer Übung)
+ if(mass=='baum'||!mass&&san==haupt&&!q.soll?.(fen))return[FEST.plan,fuell(FEST.planMehr,{zug:b.san,cp})];
+ if(mass||q.soll?.(fen)||(platz>1&&d<=K.GLEICH_CP)||!haupt||haupt==san)return null;
+ const s=systemZug(k.B,k.id);if(s?.zug!=san)return null;
+ return[fuell(FEST.systemWo,{zug:san,haupt,gegen:gegenVon(fen,s)}),b.san==haupt?fuell(FEST.systemMehr,{haupt,cp}):fuell(FEST.planMehr,{zug:b.san,cp})]}
 export async function kette(fen,zug,q={},{mass=null}={}){const m=Wl.zug(fen,zug);if(!m)return null;
  const w=await zeilen(q,fen,{alle:false,multi:K.RANG_N}),Z=w?[...w.z,...(w.rest||[])]:[],b=Z[0]??null,ab=x=>b?Math.max(0,kappe(b.cp)-kappe(x.cp)):null;
  const rang=(w?.z||[]).map(x=>({san:x.san,cp:x.cp,abstand:ab(x)})),ich=Z.find(x=>x.san==m.san)??null;
@@ -796,8 +815,13 @@ export async function kette(fen,zug,q={},{mass=null}={}){const m=Wl.zug(fen,zug)
   verlockend.push({san:s,anteil:a,abstand:d,grund})}
  const t=[];
  if(folge.length>1)t.push(fuell(FEST.kFolge,{zug:m.san,folge:folge.slice(1).join(' ')}));
+ // CO.11 (PLAN 23.5): Zug des Plans (Abwägestellung, Repertoire oder System), der nichts verliert: der Plan steht vorn (nach der Folge, vor
+ // den verlockenden Zügen), der stärkere Zug danach, die Zahl höchstens dort; keine Rangliste mit Abständen, nie „nicht unter den besten“. Am
+ // stärkeren Zug der Abwägung beide nebeneinander wie abwaegenUeben. In einer Übung (soll, mass linie) bleibt es bei Platz und Abstand, wie
+ // urteil beim Autopiloten
+ const kopf=planKopf(fen,m.san,q,{mass,ich,b,d:ich&&b?ab(ich):null,platz});if(kopf)t.push(...kopf);
  for(const x of verlockend)t.push(fuell(FEST.kVerlockend,{zug:x.san}),x.grund??fuell(FEST.kKostet,{zug:x.san,cp:Wl.bauern(x.abstand)}));
- if(rang.length){t.push(fuell(FEST.kBest,{best:rang[0].san}));
+ if(!kopf&&rang.length){t.push(fuell(FEST.kBest,{best:rang[0].san}));
   // unter einem Zehntel Bauer kein Abstand; liegt der eigene Zug so nah am besten (gleich), zählt kein Platz
   if(rang.length>1)t.push(fuell(FEST.kDanach,{liste:liste(rang.slice(1).map(x=>x.abstand>=5?`${x.san} (${Wl.bauern(x.abstand)} Bauern dahinter)`:x.san))}));
   const d=ich?ab(ich):null,v={zug:m.san,best:rang[0].san};

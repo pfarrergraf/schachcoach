@@ -121,16 +121,17 @@ test('vertiefen ist allein aufrufbar (andere Abläufe): Stelle ohne Gegnerzug, k
  assert.deepEqual(w,['warum']);assert.deepEqual(ctx.angeboten[0],ZEILE.filter(k=>k!=KNOPF.andere));
  assert.equal(sets(ctx).at(-1).fen,fen('d4 e5 dxe5'))});
 
-test('Warum? beim Zug des Repertoires: kein „nicht unter den besten“, sondern ehrlich der Abstand (1.d4 d5 2.Lf4)',async()=>{
+test('Warum? beim Zug des Repertoires: kein „nicht unter den besten“, sondern der Plan und ehrlich der Abstand (1.d4 d5 2.Lf4)',async()=>{
+ // CO.11 (c): „Das ist dein Plan.“ vorn, der stärkere Zug mit der Zahl danach; auch ohne Maßstab des Aufrufers
  const f=fen('d4 d5'),k=await Co.kette(f,'Bf4',q,{mass:'baum'});
  assert.ok(!k.saetze.some(t=>/nicht unter|Platz/.test(t)),k.saetze.join('\n'));
- assert.ok(k.saetze.includes('Stockfish zieht c4 um 0,2 Bauern vor; für dein Repertoire zählt das nicht.'),k.saetze.join('\n'));
- assert.ok((await Co.kette(f,'Bf4',q)).saetze.includes('Dein Zug Bf4 ist nicht unter den 3 besten.'));
+ assert.deepEqual(k.saetze.slice(1),[Co.FEST.plan,'Stockfish sieht noch mehr in c4, etwa 0,2 Bauern.'],k.saetze.join('\n'));
+ assert.deepEqual((await Co.kette(f,'Bf4',q)).saetze,k.saetze);
  // im Lauf: der Maßstab kommt aus dem Urteil der Stelle
  const ctx=schein(['Bf4'],[KNOPF.warum,KNOPF.stelle,KNOPF.fertig]);
  await coachLauf(ctx,{system:'london',pfad:['d4','d5']},q,{rng:()=>0,ende:2});
  const S=gesagt(ctx);assert.ok(S.includes(Co.FEST.haupt)||S.some(t=>t.startsWith(Co.FEST.haupt)),S.join('\n'));
- assert.ok(!S.some(t=>/nicht unter|Platz/.test(t)),S.join('\n'));assert.ok(S.some(t=>t.endsWith('für dein Repertoire zählt das nicht.')),S.join('\n'))});
+ assert.ok(!S.some(t=>/nicht unter|Platz/.test(t)),S.join('\n'));assert.ok(S.indexOf(Co.FEST.plan)>0&&S[S.indexOf(Co.FEST.plan)+1].startsWith('Stockfish sieht noch mehr in c4'),S.join('\n'))});
 
 test('Was wäre, wenn in der Fallen-Runde misst am Zug der Übung (London 6, Sdb5 hinter dem Baum, ohne Rechnung)',async()=>{
  const f=Co.falleAusFolge(FOLGEN.find(x=>x.id=='zeig-london-autopilot'),baum),v=Co.varianten(f,{baum,mensch})[0],eig=v.linie.filter((_,i)=>i%2==0);

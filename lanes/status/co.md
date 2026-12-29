@@ -284,7 +284,7 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
 - Für die Browserprüfung zuerst: Die drei Antworten (je etwa 70 Zeichen) stehen in `#acts.reihe` ohne Umbruch und rollen
   seitlich (nicht abgeschnitten). In der Vertiefung („Weg ausspielen“ ruft `coachLauf`) läuft die Abwägung schon mit; dort macht
   `vtArt` aus drei Knöpfen ein ‚paar‘ – Anordnung und Notation dort prüfen.
-- **Scheibe 3 (7f7577a):** (b) auch in Sparring, Musterkarten und Vertiefung. `abwaegenUeben(ctx, A, zug, {rng, last})` in
+- **Scheibe 3 (7f7577a, Nachtrag d418fc2: zurück an die Stelle, „Hier spielst du d3.“):** (b) auch in Sparring, Musterkarten und Vertiefung. `abwaegenUeben(ctx, A, zug, {rng, last})` in
   `coachpartie-lauf.js`: Urteil wie in der Coach-Partie, dann `abwaegenZeigen`. `baum.js` lädt `coachpartie.js` dynamisch
   (Ring beim Laden) und prüft nur die Tafel (`Co.abwaegung(fen, {}, Repertoire-Zug)`; `ctx.wert` ist dort linien-wert nach
   Knoten-ID, passt nicht). Beide Züge zählen als richtig (`s.antworte(san, {auch})`: keine Fehlerkarte, kein „Gesucht war“).
