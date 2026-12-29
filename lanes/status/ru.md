@@ -4,8 +4,8 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `ru`
 
 ## Fortschritt
 
-RU.1 bis RU.6, RU.9, RU.10 und RU.11 fertig (9 von 11), RU.7 Teil 1 (Liste der Ton-Lücken). main 9dbbf7b hereingeholt (bf8ac35). Gate auf 6fdcebb grün:
-`node --test tests/*.test.mjs` 1065 bestanden, 0 fehlgeschlagen, `node tools/check.mjs` in Ordnung (3 Hinweise).
+RU.1 bis RU.7, RU.9, RU.10 und RU.11 fertig (10 von 11); offen RU.8 (`docs/unterschied.md`). Gate auf 3faab03 grün:
+`node --test tests/*.test.mjs` 1075 bestanden, 0 fehlgeschlagen, `node tools/check.mjs` in Ordnung (3 Hinweise).
 
 ## RU.1: Verwandte finden (`unterschied.js`, Commit 73aa53a)
 
@@ -246,11 +246,25 @@ check.mjs in Ordnung). `ready` = f34ee8834a.
   statische Arten, 0,5 s. Bekannte Stellen als JSON-Block in `docs/ton-luecken.md` (Schlüssel Datei|Funktion|Art|Textanfang, ohne Zeile).
 - `- [ ] RU.7` bleibt offen, bis die eigenen Stellen geschlossen sind (Teil 2).
 
+## RU.7 Teil 2: eigene Ton-Lücken geschlossen (Commit 3faab03)
+
+- **Geschlossen (12 von 12):** „Baum ansehen“ spricht die Aufgabenzeile und den Satz nach „Falle zeigen“; Zugkarte spricht die Zielzeile
+  (Lektionstitel als Clip, Kofferpacken-Karten „Dein Zug.“, dazu der Satz für mehrdeutige Karten), „Das Ziel hier: Zug.“ steht als eigene
+  Zeile (vorher mitten nach Datentext), „Spielbar.“/„Spielbar, Stockfish …“ als ganzer Satz vor „Das Repertoire nimmt hier: Zug.“
+  (Anzeige unverändert, te.test TE.9), warum.json-Satz zum gespielten Zug ohne `null` (BE.23 hatte nur `n.s` geprüft). Fehlerrunde
+  und Prüfung sprechen den Satz aus dem Kopf mit (drittes Argument von ask).
+- **Satzliste:** neue feste Sätze in `kette.js` `TON` (15), über `RU9_SAETZE` schon in `tools/stimme.mjs` – kein neues wiring, nur neu
+  vertonen. `tests/ru9.test.mjs` erlaubt jetzt „?“ und „:“ am Satzende.
+- **Werkzeug:** Überschriften `<h1>`–`<h6>` (auch mit Tags darin) sind kein Fließtext (`ohneKopf`, wie die Doku schon sagte);
+  „Satz je Wert fest“: Zahl im Satz gilt als gesprochen, wenn der Satz für 1 bis 20 vertont ist (`Noch einmal ab Zug 7.`, längste Linie
+  20 Züge); `STELLEN` mit Grund (Bericht mit Zahlen in baumWahl, Modusbeschreibung in kettenWahl, Köpfe von Fehlerrunde und Prüfung).
+- **Stand:** 97 Stellen, 38 offen (alle bei anderen Spuren oder dem Integrator), 59 mit Grund. Repertoire-Notizen (316) bleiben mit
+  Grund: gut zwei Drittel nennen Züge mitten im Satz, der Rest Zahlen oder Namen – Vorschlag in der Liste.
+- **Tests (`tests/ru7.test.mjs`, +3):** Werkzeugregeln am künstlichen Quelltext; im Repo keine offene Stelle der Spur ru (Satzliste von
+  stimme.mjs, 4 s); jede Zugkarte des Katalogs kann Zielzeile und ok-Texte sprechen.
+
 ## Nächster Schritt
 
-RU.7 Teil 2: die 12 eigenen offenen Stellen aus `docs/ton-luecken.md` schließen (feste Sätze in `saetze.js` FEST und ohne stummes
-drittes Argument; `Spiele alles von vorn bis Zug ${n}.` und zugKarte-Sätze in „fester Satz: Zug.“; Fließtext in kette.js/baum.js
-zusätzlich sagen oder als Überschrift begründen; Repertoire-Notizen als Satzliste für `tools/stimme.mjs`, Sparring bleibt BE.3), dann
-`node tools/ton-luecken.mjs --schreiben`, RU.7 abhaken. Vor Änderungen an app.js `grep -n null tests/*.test.mjs` (fremde Tests halten
-Stille fest). Danach RU.8 `docs/unterschied.md`. Offen im Browser (Port 8977): „Ähnliche Stellungen unterscheiden“ durchspielen,
-Kofferpacken mit RU.11-Namen und erste Zugkarte prüfen (`tests/ru4-sicht.mjs`), Ladezeit vor der ersten Zugkarte messen.
+RU.8 `docs/unterschied.md` (Format, Maß für die Nähe mit Begründung, Konstanten, Regeln für die Sätze, Abdeckung je System,
+Neuberechnen, Liste der festen Sätze) und abhaken; danach `done`. Offen im Browser (Port 8977): „Ähnliche Stellungen unterscheiden“
+durchspielen, Kofferpacken mit RU.11-Namen und erste Zugkarte prüfen (`tests/ru4-sicht.mjs`), Ladezeit vor der ersten Zugkarte messen.
