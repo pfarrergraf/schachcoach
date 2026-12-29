@@ -863,3 +863,24 @@ Turnier vor. Entscheidungen: in derselben App mit eigenem Zugang; für mehrere A
 Pilot zuerst: Zugang, Prüfung, Stufen 1 bis 3 und Partie für 8 bis 10; Abnahme mit einem Kind am Gerät; danach die
 übrigen Stufen und Altersgruppen. Abnahmen: siehe TASKS.md, Abschnitte KZ, KL und KG.
 
+
+## 25. Laut mitdenken: Aufnahme während der Partie (Eigentümer 29.12.2026)
+
+Wunsch: beim Spielen aussprechen, was man denkt; der Coach soll die Gedanken kennen und in die Auswertung einbauen.
+Entschieden: zuerst die Aufnahme in der App mit Auswertung auf dem PC, eine Live-Stimme erst danach als eigener Versuch.
+
+1. **Warum.** Aus den Zügen sieht der Coach, dass etwas schiefging. Aus den Gedanken erfährt er, warum: Drohung nicht
+   gesehen, gesehen und falsch bewertet, falsch gerechnet, richtig gesehen und nicht getraut, ohne Plan gezogen. Jede
+   dieser Ursachen braucht eine andere Übung.
+2. **Ablauf.** Vor der Partie gegen den Coach „Laut mitdenken“ einschalten. Die App nimmt auf und merkt sich zu jedem Zug
+   den Zeitpunkt. Nach der Partie „An den PC geben“. Der PC schreibt lokal ab, ordnet jeden Satz einem Zug zu, legt die
+   Engine-Werte daneben. Claude ordnet auf dem PC ein, belegt jede Aussage mit dem Wortlaut. Das Ergebnis kommt mit dem
+   Profil zurück aufs Handy.
+3. **Während der Partie keine Rückmeldung zum Gesagten.** Aufgenommen wird nur in der App, gegen den Coach.
+4. **Schutz.** Aufnahme nur nach Antippen, mit deutlichem Zeichen; Ton bleibt auf dem Gerät, bis er übergeben wird, und
+   verlässt es nur verschlüsselt (öffentlicher Schlüssel in der App, privater nur auf dem PC). Nicht im Kinderzugang.
+   Ton, Abschrift und Befunde nie ins Repository.
+5. **Ohne KI zur Laufzeit** gilt weiter: Die App ruft kein Sprachmodell auf.
+6. **Später, nur mit neuem Auftrag:** Live-Gespräch beim Nachbesprechen und gegen den Coach. Stellung, Engine-Werte und
+   Erklärungen kommen dann aus der App, das Sprachmodell führt nur das Gespräch; der Zugang läuft über einen eigenen
+   geschützten Dienst, nie über einen Schlüssel in der App. Nie in laufenden Partien gegen Menschen.
