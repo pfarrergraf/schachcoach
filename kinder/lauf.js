@@ -118,15 +118,21 @@ async function vorfuehren(c,s){const B=c.B;B.set(s.fen,{side:s.seite});if(s.pfei
 const weiterOder=async c=>{const w=await c.choose([[KNOPF.spaeter,'x'],[KNOPF.weiter,1,1]]);c.alive();c.B.arrows([]);c.B.hint([]);c.talk?.replaceChildren();return w!=='x'};
 
 // Allein mit Hilfe in Stufen → {fehl, hilfe, gezeigt, sek} oder {abbruch}
-export async function allein(c,s,g){const a=alsAufgabe(s);let fehl=0,sek=0;
- for(;;){const p=aufgabe(c,a,g);
+// Hilfe auf dem Brett bzw. bei den Antworten (ab dem zweiten Fehlversuch): beim Zug die Figur, bei Feldern ein Feld, beim Wählen
+// fällt eine falsche Antwort weg (ab drei Antworten). Ohne Hilfesatz und ohne solche Hilfe bleibt es bei „noch einmal“.
+const hilfeDa=(s,a)=>!!s.hilfe||a.art!=='wahl'||a.wahl.length>2;
+const ohneEine=a=>{if(a.art!=='wahl'||a.wahl.length<3)return a;const weg=a.ziel===a.wahl.length-1?0:a.wahl.length-1;
+ return{...a,wahl:a.wahl.filter((_,i)=>i!==weg),ziel:a.ziel>weg?a.ziel-1:a.ziel}};
+export async function allein(c,s,g){const a0=alsAufgabe(s);let fehl=0,sek=0;
+ for(;;){const a=fehl>=2?ohneEine(a0):a0,p=aufgabe(c,a,g);
   if(fehl>=2&&a.art==='zug'){const m=zugVon(a.fen,a.ziel[0]);if(m)c.B.hint([m.from])}
+  if(fehl>=2&&a.art==='felder')c.B.hint([a.ziel[0]]);
   const r=await p;c.alive();if(r.abbruch)return r;sek+=r.sek;
   if(richtig(a,r.eingabe)){c.say(SATZ.richtig+(s.warum?' '+tx(s.warum,g):''),'good');return{fehl,hilfe:fehl>=2,gezeigt:false,sek}}
   fehl++;
-  if(fehl>=3){const l=loesung(c,a,g);c.say(SATZ.zeigen+l+(s.warum?' '+tx(s.warum,g):''));return{fehl,hilfe:true,gezeigt:true,sek}}
+  if(fehl>=3){const l=loesung(c,a0,g);c.say(SATZ.zeigen+l+(s.warum?' '+tx(s.warum,g):''));return{fehl,hilfe:true,gezeigt:true,sek}}
   // Hilfe und Lösung ruhig (ohne Warnzeichen), nur der Fehlversuch selbst als solcher markiert
-  fehl==2?c.say(SATZ.hilfe+(s.hilfe?' '+tx(s.hilfe,g):'')):c.say(SATZ.nochmal,'trap')}}
+  fehl==2&&hilfeDa(s,a0)?c.say(SATZ.hilfe+(s.hilfe?' '+tx(s.hilfe,g):'')):c.say(SATZ.nochmal,'trap')}}
 
 // Zusammen: erst zeigen, dann macht das Kind es selbst, bis es klappt (zählt nicht)
 async function zusammen(c,s,g){c.say(tx(s.text,g));if(s.ziel==null){await vorfuehren(c,s);return{}}

@@ -87,3 +87,12 @@ test('KZ.4 Art der Eingabe: aufgabe vor Zahl vor Zügen vor Feldern',()=>{const 
 test('KZ.4 Karten der Kinder: eigener Schlüssel je Zugang, Kartenart ohne Kompetenz stört nicht',()=>{const k=Ln.neuerStand();
  const r=Ln.antwort(k,{id:'k|x|0',typ:'kind'},{ok:true,tipp:true,jetzt:Date.UTC(2026,11,29)});assert.equal(r.note,2);assert.equal(k.log[0].kp,undefined);
  assert.deepEqual(Ln.minutenJeKompetenz({...k,log:[{...k.log[0],s:30}]}),{});assert.match(Zu.sk(L.KARTEN),/sc-kinder-karten/)});
+
+test('KZ.4 Hilfe auch ohne Hilfesatz: bei Feldern ein Feld, beim Wählen fällt eine falsche Antwort weg, sonst nur „noch einmal“',async()=>{
+ const b=buehne({zuege:[{felder:['a1']},{felder:['a1']},{felder:['b1','c1','d1']}]});
+ let r=await L.allein(b.c,L1.schritte[3],'k8');assert.equal(r.fehl,2);assert.ok(b.log.say.includes(L.SATZ.hilfe),'Hilfe angekündigt');assert.ok(b.log.hints.some(x=>x.length===1&&x[0]==='b1'),'ein Feld markiert');
+ const w={art:'allein',fen:F,seite:'w',text:T('Welche Figur zieht gerade?'),wahl:[T('Läufer'),T('Springer'),T('Turm')],ziel:2};
+ const c=buehne({zuege:[{wahl:0},{wahl:1},{wahl:1}]});let knoepfe;const acts=c.c.acts;c.c.acts=l=>{if(l.length)knoepfe=l.filter(Boolean).map(x=>x[0]);acts(l)};
+ r=await L.allein(c.c,w,'k8');assert.deepEqual(knoepfe,['Springer','Turm',L.KNOPF.spaeter],'eine falsche Antwort weg');assert.equal(r.fehl,2);assert.equal(r.gezeigt,false);
+ const d=buehne({zuege:[{wahl:0},{wahl:0},{wahl:0}]});r=await L.allein(d.c,L1.schritte[4],'k8');assert.ok(!d.log.say.includes(L.SATZ.hilfe),'nichts anzubieten: keine leere Hilfe');assert.equal(r.gezeigt,true);
+ assert.ok(d.log.say.at(-1).startsWith(L.SATZ.zeigen+' '+L.SATZ.loesung+' Nein.'))});
