@@ -68,9 +68,9 @@ export async function vertiefen(ctx,stelle,quellen={},opt={}){const {B:Br,choose
     if(u.mehr){const f=Co.mehrSaetze(await Co.urteilMehr(u,uq));alive();for(const st of f.schritte){await ctx.pause(750);alive();Br.set(st.nach,{side,last:zugVon(st.fen,st.san)});if(st.seite=='a'&&st.satz)sag(st.satz)}
      for(const t of f.saetze)sag(t,'trap')}
     await halt()}}
-  else if(w=='selbst'){sag(Co.FEST.selbst);const nr=+stelle.fen.split(' ')[5];
+  else if(w=='selbst'){const gesagt=sag(Co.FEST.selbst),nr=+stelle.fen.split(' ')[5];
    const s=Co.runde({farbe:stelle.farbe,system:stelle.system??null,fen:stelle.fen},q,{rng:opt.rng,ende:nr+Co.K.SELBST_ZUEGE-1});
-   await spiele({...ctx,md:null},s,sag,ton,new Set,q,{zeile:false,raus:KNOPF.stelle,endeZug:Co.FEST.selbstEnde,zugGesagt:true})}   // MA.3: keine Züge der Partie; ST.2: FEST.selbst hat zum Zug aufgefordert
+   await spiele({...ctx,md:null},s,sag,ton,new Set,q,{zeile:false,raus:KNOPF.stelle,endeZug:Co.FEST.selbstEnde,zugGesagt:gesagt})}   // MA.3: keine Züge der Partie; ST.2: FEST.selbst hat zum Zug aufgefordert (ist er stumm, spricht „Dein Zug?“)
   zurueck()}}
 
 // CO.11 (b): Plan und stärkerer Zug nebeneinander; A = urteil.abwaegen mit Tafel (A.text). Plan (eigener Aufbau, Aufbau des Gegners, was der
@@ -102,10 +102,10 @@ export async function abwaegenUeben(ctx,A,zug,opt={}){const {B:Br,ask,acts,choos
  const kopf=zug==A.plan?[Co.FEST.plan,T.mehr]:[Co.FEST.bester,Co.fuell(Co.FEST.planStark,{plan:A.plan}),T.bringt];for(const t of kopf)sag(t,'good');
  const wahl=await abwaegenZeigen(ctx,A,{sag,schon:kopf.join(' '),rng:opt.rng,last:opt.last,absicht:!!opt.absicht});let gefragt=0,richtig=0;
  if(wahl!='stark')return{wahl,gefragt,richtig};
- const c=new Chess(A.fen),m0=c.move(A.stark);Br.set(c.fen(),{side,last:m0});sag(Co.FEST.selbst);
+ const c=new Chess(A.fen),m0=c.move(A.stark);Br.set(c.fen(),{side,last:m0});let zg=sag(Co.FEST.selbst);
  for(const san of A.folge){const m=zugVon(c.fen(),san);if(!m)break;
   if(c.turn()!=side){await pause(650);alive();c.move(m.san);Br.set(c.fen(),{side,last:m});continue}
-  gefragt++;ask(`Dein Zug? (Zug ${c.fen().split(' ')[5]})`,'',null);   // ST.2: FEST.selbst hat zum Zug aufgefordert, „Dein Zug?“ nur in der Schrift
+  gefragt++;ask(`Dein Zug? (Zug ${c.fen().split(' ')[5]})`,'',zg?null:DEIN_ZUG);zg=true;   // ST.2: FEST.selbst hat zum Zug aufgefordert, „Dein Zug?“ nur in der Schrift
   acts(ctx.hint?[[KNOPF.tipp,()=>ctx.hint(m.from)]]:[]);
   const r=await ctx.input(side);alive();Br.can=null;acts([]);ask('');
   if(r?.m?.san==m.san)richtig++;else sag(Co.fuell(Co.FEST.zeigen,{best:m.san}),'trap');
@@ -193,10 +193,13 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
 // sag (deutsche Notation, feste Sätze mit Stimme), Begleiter (wie baumSparring: Klasse und Stimme bleiben am Satz, die Lage filtert
 // ihn wie die übrigen) und die Quellen mit diesem Begleiter
 // CO.9 (f), neuester Satz ganz sichtbar: das leistet say selbst (zgRoll in app.js, Spur zg, auch wenn danach Knöpfe erscheinen)
-// ST.2: ohne eigene Stimme (v) spricht jeder Satz, wie er dasteht (lange Zugfolgen gekürzt: voice.js sprechfassung); v = null: stumm (Statistik)
-function aufbau(ctx,quellen){const de=ctx.de||(t=>t),sag=(t,cls='',v)=>{const d=deText(t,de);ctx.say(d,cls,v!==undefined?v:FESTE.has(t)?t:TAFEL.has(t)?d:sprechfassung(d))};
+// ST.2: ohne eigene Stimme (v) spricht jeder Satz, wie er dasteht (lange Zugfolgen gekürzt: voice.js sprechfassung); v = null: stumm (Statistik).
+// Dieselbe Sprechfassung höchstens einmal je Runde (wie Sparring und Kofferpacken), wiederholt bleibt sie stumm, die Schrift bleibt;
+// neueRunde() vergisst das Gesagte. sag -> true, wenn der Satz gesprochen wird
+function aufbau(ctx,quellen){const de=ctx.de||(t=>t),schon=new Set,
+  sag=(t,cls='',v)=>{const d=deText(t,de);let w=v!==undefined?v:FESTE.has(t)?t:TAFEL.has(t)?d:sprechfassung(d);if(w&&schon.has(w))w=null;else if(w)schon.add(w);ctx.say(d,cls,w);return!!w};
  const ton=new Map,begleite=ctx.begleite?(f,sans)=>{const a=ctx.begleite(f,sans)||[];for(const b of a)if(b?.t)ton.set(b.t,b);return a}:quellen.begleite;
- return{sag,ton,q:{...quellen,begleite}}}
+ return{sag,ton,q:{...quellen,begleite},neueRunde:()=>schon.clear()}}
 const kopf=(talk,titel,sub)=>{if(talk)talk.innerHTML=`<div class="bm"><h3>${esc(titel)}</h3><div class="sub">${esc(sub)}</div></div>`};
 // Abschluss: je Abweichung ein Satz (Zug, was geschah, was richtig war), welche Stellen als Karten wiederkommen, worin die Falle bestand
 // (der letzte Satz ist das Ergebnis)
@@ -211,11 +214,11 @@ async function mitEnde(ctx,s,sag,f){if(!ctx.zurueck){await f(ctx);return false}l
  try{await f(c)}catch(e){if(e!==ENDE)throw e;ctx.B.can=null;ctx.acts([]);ctx.ask('');if(!s.ende){s.beende();sag(Co.FEST.endeWunsch)}}finally{ctx.zurueck(null)}
  return aus}
 
-export async function coachLauf(ctx,start,quellen={},opt={}){const {ask,acts,choose,alive,bar,talk}=ctx,{sag,ton,q}=aufbau(ctx,quellen),st=ctx.stand||null;
+export async function coachLauf(ctx,start,quellen={},opt={}){const {ask,acts,choose,alive,bar,talk}=ctx,{sag,ton,q,neueRunde}=aufbau(ctx,quellen),st=ctx.stand||null;
  // CO.6: mit dem Lernstand (ctx.stand, ctx.kat, ctx.save wie kette.js) Ungesehenes über Runden und Tage hinweg zuerst, nach jeder Runde
  // verbuchen, Verfehltes als Karte, die Übersicht des Systems als letzter Satz vor der Wahl
  const alle=[],bekannt=new Set,liste=st&&start.system?Co.systemVarianten(start.system,q):null;let gesehen=new Set([...(opt.gesehen||[]),...Co.gesehenAus(st)]),u=null;
- for(;;){const s=Co.runde(start,q,{abwaegen:true,...opt,gesehen}),t0=Date.now();
+ for(;;){const s=Co.runde(start,q,{abwaegen:true,...opt,gesehen}),t0=Date.now();neueRunde();
   kopf(talk,opt.titel||'Mit dem Coach spielen',`Du spielst ${s.farbe=='weiss'?'Weiß':'Schwarz'}. Der Coach ordnet jeden deiner Züge ein.`);
   await ctx.md?.an({art:'coach',seite:s.seite,fen:s.fen});alive();   // MA.3: eine Aufnahme je Runde
   await mitEnde(ctx,s,sag,c=>spiele(c,s,sag,ton,bekannt,q,{rng:opt.rng}));await ctx.md?.aus();
@@ -231,12 +234,12 @@ const merke=(ctx,a,liste,sek)=>{Co.verbuchen(ctx.stand,a,{liste,sek});Co.kartenV
 // ausgewichen: „Diese Variante noch einmal“ zuerst. Ohne Abzweigung (ab null: eine Lektion ohne Falle, CO.4) ist es die Übung der
 // Zeile selbst: der Kopf nennt keine Falle, und es fehlt der Satz „Er kann auch anders angreifen“. opt wie coachLauf, dazu varianten (sonst Co.varianten(falle, quellen)).
 // -> {varianten, bestanden:[true|false|null je Variante; true bleibt, wenn sie einmal bestanden ist], alle:[abschluss], gesehen}
-export async function fallenLauf(ctx,falle,quellen={},opt={}){const {ask,acts,choose,alive,bar,talk}=ctx,{sag,ton,q}=aufbau(ctx,quellen),bekannt=new Set;
+export async function fallenLauf(ctx,falle,quellen={},opt={}){const {ask,acts,choose,alive,bar,talk}=ctx,{sag,ton,q,neueRunde}=aufbau(ctx,quellen),bekannt=new Set;
  // CO.6: mit dem Lernstand ungesehene und nie bestandene Varianten zuerst, Ergebnis je Variante und Verfehltes als Karte gemerkt
  const st=ctx.stand||null,V0=opt.varianten||Co.varianten(falle,quellen),V=st?Co.falleReihenfolge(st,falle,V0):V0,uebung=falle.ab==null,bestanden=V.map(()=>undefined),alle=[];
  let gesehen=new Set([...(opt.gesehen||[]),...Co.gesehenAus(st)]),i=0;
  const fertig=()=>({varianten:V.length,reihenfolge:V.map(v=>v.zug),bestanden:bestanden.map(b=>b===undefined?null:b),alle,gesehen:[...gesehen]});
- while(i<V.length){const s=Co.runde(Co.falleStart(falle,V[i]),q,{...opt,gesehen});
+ while(i<V.length){const s=Co.runde(Co.falleStart(falle,V[i]),q,{...opt,gesehen});neueRunde();
   kopf(talk,falle.titel||'Falle',`Variante ${i+1} von ${V.length}. Du spielst ${s.farbe=='weiss'?'Weiß':'Schwarz'}, ${uebung?'der Coach spielt die Züge der Gegenseite':'der Coach stellt die Falle'}.`);
   await ctx.md?.an({art:'coach',seite:s.seite,fen:s.fen});alive();
   const t0=Date.now();await mitEnde(ctx,s,sag,c=>spiele(c,s,sag,ton,bekannt,q,{rng:opt.rng}));await ctx.md?.aus();

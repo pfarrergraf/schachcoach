@@ -14,11 +14,17 @@ function schein(zuege,runden=0){const log=[],Q=[...zuege];let jetzt=[],n=runden;
   choose:async l=>{const k=l.map(x=>x[0]);if(k.includes(KNOPF.nochEine)){log.push({art:'runde'});return n-->0?1:0}return k.includes(KNOPF.weiter)?'weiter':l.at(-1)[1]}};
  return ctx}
 const runden=log=>{const R=[[]];for(const x of log)if(x.art=='runde')R.push([]);else R.at(-1).push(x);return R.slice(0,-1)};
+// Nachprüfung ST.2: dieselbe Sprechfassung höchstens einmal je Runde; beim ersten Mal so, wie sie dasteht (fest(t): eigene Stimme statt
+// sprechfassung), wiederholt stumm. -> Zahl der stummen Wiederholungen
+const einmalJeRunde=(r,fest=()=>null)=>{const schon=new Set;let stumm=0;
+ for(const x of r.filter(y=>y.art=='say')){const w=fest(x.t)??sprechfassung(x.t);
+  if(schon.has(w)){assert.equal(x.v,null,'zweimal gesprochen: '+w);stumm++}else{assert.equal(x.v,w,'stumm ohne Grund: '+x.t);schon.add(w)}}
+ return stumm};
 
 test('ST.2: in der Coach-Runde hat jede Meldung eine Stimme – der Satz, wie er dasteht',async()=>{
  const ctx=schein(['d4','Bf4','Nf3','d4','Bf4','Nf3'],1);await coachLauf(ctx,{system:'london'},{baum,rechne:nie},{rng:()=>0,ende:4});
  const S=ctx.log.filter(x=>x.art=='say');assert.ok(S.length>4,JSON.stringify(S));
- for(const x of S){assert.notEqual(x.v,null,'stumm: '+x.t);assert.equal(x.v,sprechfassung(x.t),x.t)}
+ for(const r of runden(ctx.log))einmalJeRunde(r);
  assert.ok(S.some(x=>x.t.startsWith('Der Gegner spielt ')),S.map(x=>x.t).join('\n'))});
 
 test('ST.2: „Dein Zug?“ spricht einmal je Runde, die Zugnummer steht nur in der Schrift',async()=>{
@@ -133,10 +139,11 @@ test('ST.2 Fallen: jede Meldung spricht, „Dein Zug?“ einmal je Variante ohne
   choose:async l=>{if(l.some(y=>y[0]==KNOPF.wenn)&&!l.some(y=>y[0]==K[0]))return'weiter';const k=K.shift();log.push({art:'runde'});return l.find(y=>y[0]==k)[1]}};
  const e=await fallenLauf(ctx,englund,q,{rng:()=>0});assert.deepEqual(e.bestanden,[true,true,true]);assert.equal(Z.length,0);
  const S=log.filter(x=>x.art=='say');assert.ok(S.some(x=>x.t=='Hier spielst du Sc3.')&&S.some(x=>x.t==Co.FEST.naechste),S.map(x=>x.t).join('\n'));
- for(const x of S){assert.notEqual(x.v,null,'stumm: '+x.t);assert.ok(x.v==x.t||x.v==sprechfassung(x.t),x.t);assert.doesNotMatch(x.v,/\(Zug \d+\)/)}
+ for(const x of S)if(x.v!=null){assert.ok(x.v==x.t||x.v==sprechfassung(x.t),x.t);assert.doesNotMatch(x.v,/\(Zug \d+\)/)}
  // Runden: je Variante ein Abschnitt bis zur Wahl nach dem Abschluss (Zurück und Weiter in der ersten Variante liegen mitten in der Runde)
  const R=[[]];for(const x of log)if(x.art=='runde'){if(R.at(-1).some(y=>y.art=='say'&&[Co.FEST.bestanden,Co.FEST.nichtBestanden].includes(y.t)))R.push([])}else R.at(-1).push(x);
  assert.equal(R.length,5,'vier Runden und der Rest');
+ for(const r of R)einmalJeRunde(r,t=>t==Co.FEST.naechste||/^Hier spielst du /.test(t)?t:null);   // Nachprüfung: einmal je Variante
  for(const r of R.slice(0,4)){const A=r.filter(x=>x.art=='ask'&&x.t.startsWith('Dein Zug?'));assert.ok(A.length>1,JSON.stringify(A));
   assert.match(A[0].t,/^Dein Zug\? \(Zug \d+\)$/);assert.deepEqual(A.map(x=>x.v),['Dein Zug?',...A.slice(1).map(()=>null)])}});
 
@@ -174,3 +181,26 @@ test('ST.2 Abwägung: in „Selbst spielen“ der Folge spricht „Dein Zug?“ 
  const r=await abwaegenUeben(ctx,A,A.stark,{rng:()=>0});assert.equal(r.wahl,'stark');assert.ok(r.gefragt>0);
  assert.ok(ctx.log.some(x=>x.art=='say'&&x.t==Co.FEST.selbst));
  const D=ctx.log.filter(x=>x.art=='ask'&&x.t.startsWith('Dein Zug?'));assert.equal(D.length,r.gefragt);assert.deepEqual(D.map(x=>x.v),D.map(()=>null))});
+
+// Nachprüfung ST.2 (Browser 29.12.: in einer Runde „Die Rechnung ist hier noch nicht fertig.“ 4×, „Spiel von hier aus selbst weiter.“ 3×,
+// dasselbe Urteil 3×): dieselbe Sprechfassung höchstens einmal je Runde, in der nächsten Runde wieder
+test('ST.2 Coach-Runde: dieselbe Sprechfassung höchstens einmal je Runde, die Schrift bleibt; die nächste Runde spricht wieder',async()=>{
+ const Z='d4 Bf4 e3 Nf3 c3'.split(' '),ctx=schein([...Z,...Z],1);await coachLauf(ctx,{system:'london'},{baum,rechne:nie},{rng:()=>0,ende:6});
+ const R=runden(ctx.log);assert.equal(R.length,2);
+ for(const r of R){assert.ok(einmalJeRunde(r)>0,'keine Wiederholung in der Runde: '+r.map(x=>x.t).join('\n'));
+  const G=r.filter(x=>x.art=='say'&&x.t=='Das ist der Zug deines Repertoires.');assert.ok(G.length>1);assert.deepEqual(G.map(x=>x.v),[G[0].t,...G.slice(1).map(()=>null)])}
+ // erste Runde (die zweite nimmt eine andere Variante): die gekürzte Zugumstellung zweimal in der Schrift, einmal im Ton
+ const U=R[0].filter(x=>x.art=='say'&&x.t.startsWith('Diese Stellung kennst du auch über '));assert.equal(U.length,2,R[0].map(x=>x.t).join('\n'));
+ assert.deepEqual(U.map(x=>x.v),[KURZ_UMSTELLUNG,null])});
+test('ST.2 Coach-Runde: zweimal „Selbst spielen“ – der feste Satz spricht einmal, beim zweiten Mal spricht stattdessen „Dein Zug?“',async()=>{
+ const c=new Chess;c.move('d4');c.move('d5');let n=0;
+ const ctx=selbstCtx(f=>{const g=new Chess(f);return['Bf4','e3','Nf3','c3','Nbd2','Bd3','h3'].find(z=>{try{return new Chess(f).move(z)}catch{return false}})||g.moves()[0]},
+  l=>l.some(x=>x[1]=='selbst')&&n++<1?'selbst':undefined);
+ await vertiefen(ctx,{fen:c.fen(),zug:'Bf4',farbe:'weiss',system:'london',gegner:null,vorLetzter:null,mass:null,soll:null},{baum,rechne:nie},{zuerst:'selbst',rng:()=>0});
+ const J=ctx.log.flatMap((x,i)=>x.art=='say'&&x.t==Co.FEST.selbst?[i]:[]);assert.equal(J.length,2,JSON.stringify(ctx.log));
+ assert.deepEqual(J.map(i=>ctx.log[i].v),[Co.FEST.selbst,null]);
+ const A=j=>ctx.log.slice(j+1).filter(x=>x.art=='ask'&&x.t.startsWith('Dein Zug?'));
+ assert.ok(A(J[0]).slice(0,A(J[0]).length-A(J[1]).length).every(x=>x.v==null),'nach dem gesprochenen Satz nur Schrift');
+ assert.deepEqual(A(J[1]).map(x=>x.v),['Dein Zug?',...A(J[1]).slice(1).map(()=>null)]);
+ // „Genug probiert. Zurück zur Stelle.“ ebenso nur einmal im Ton
+ const E=ctx.log.filter(x=>x.art=='say'&&x.t==Co.FEST.selbstEnde);if(E.length>1)assert.deepEqual(E.map(x=>x.v),[E[0].v,...E.slice(1).map(()=>null)])});
