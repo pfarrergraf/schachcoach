@@ -1,58 +1,49 @@
-# Spur KN – Bauerndurchbruch mit Engine geprüft
+# Spur KN – Merge-Gate erneut geprüft
 
 ## Ergebnis
 
-Eine Scheibe: KN.5a für n-durchbruch (aktuell Rang 24), die einzige
-achtsteinige Startstellung der 90 Einträge. Stockfish Tiefe 30, acht Fäden,
-256 MB Hash, nice -n 15; keine GPU, kein Netz, kein Server.
+Eine Scheibe: Fehler aus dem Merge-Gate auf 1a684dc08a eingegrenzt und
+Spur-Gate erneut vollständig ausgeführt. Keine Änderungen an Kursdaten,
+Werkzeugen, Tests oder Shared Files; keine weiteren TASKS-Punkte abgehakt.
 
-1. b6 wird als bester Zug bestätigt (+1097 cp aus Sicht Weiß).
-Beide Schlagantworten sind bis zur gewinnenden Umwandlung durchgerechnet:
+Das Runner-Log enthält 1575 bestandene von 1577 internen Tests. Nur
+kurs-film-bild und kurs-seite-browser scheitern mit EADDRINUSE auf
+127.0.0.1:8992, jeweils nach etwa 20 Sekunden. Beide Tests und ihr gemeinsames
+Werkzeug tools/kurs-film.mjs sind gegen main unverändert. Sie binden den
+festen Port 8992; auch die Browseradressen sind fest eingetragen. Das liegt
+außerhalb der KN-Grenzen. Konkrete Übergabe an KF/Integrator unter wiring:
+konfigurierbare getrennte Ports samt URLs oder alle Portnutzer exklusiv
+serialisieren. KN darf ausschließlich Port 8996 verwenden.
 
-- b6 axb6 c6 bxc6 a6 Kf8 a7 Ke8 Kf2 c5 a8=Q+ (11 Halbzüge).
-- b6 cxb6 a6 bxa6 c6 Kf7 c7 Ke6 c8=Q+ (9 Halbzüge).
-
-Fünf Tiefe-30-Belege einschließlich beider Umwandlungsstellungen,
-dort jeweils berechnetes Matt in zwölf. Quelle engine mit Binary-SHA-256,
-Zeitpunkt und Suchparametern. Kein exakter Tablebase-Wert behauptet:
-urteil.ergebnis=win, kein urteil.tb. Rohwerte und legale Hauptvarianten unter
-engine.stellungen, beide Folgen unter engine.varianten.
-
-Werkzeug: STOCKFISH=$HOME/.local/bin/stockfish nice -n 15 node tools/kurs-tb.mjs --durchbruch
-Es schreibt erst nach vollständiger Prüfung atomar; fehlende Tiefe, illegale
-PV oder unbestätigtes Gewinnziel brechen ohne Übernahme ab.
-
-89 andere Einträge einschließlich der drei vollständig belegten Piloten
-unverändert gegen HEAD verglichen. Alle 25 vorhanden-Zuordnungen und IDs
-bleiben erhalten. Die Liste bleibt bei 90; keine Gesamtabnahme in TASKS.md
-abgehakt. stufe=1400, muster=[] am Durchbruch; Musterkatalog noch nicht vorhanden.
-KN.3 für den Durchbruch (auch, Fehlerfragen, Übungsbaum) bleibt offen.
+Der vorherige KN.5a-Beleg bleibt unverändert: n-durchbruch mit Stockfish
+Tiefe 30 und acht Fäden, beide Schlagantworten nach 1. b6 bis zur gewonnenen
+Umwandlung, fünf Engine-Belege. Liste weiterhin 90 Einträge, 25 Zuordnungen
+zu vorhandenen Endspielen und drei vollständig belegte Piloten.
 
 ## Spur-Gate
 
-- Beide KN-Testdateien grün, direkt ausgeführt 23 interne Tests grün.
-- node tools/check.mjs: grün, 144 Lektionen, drei vorhandene Hinweise
+- node --test tests/*.test.mjs: abgeschlossen, Exit 1; 156/162 Testdateien
+  bestanden, darunter beide KN-Dateien; Dauer rund 127 Sekunden.
+- node tools/check.mjs: Exit 0; 144 Lektionen, drei bekannte Hinweise
   (damiano, fishing-pole, kg-trap).
-- node --test tests/*.test.mjs: 155/160 Testdateien grün, beide KN-Dateien grün.
-  Fünf fremde, gegen main unveränderte Testdateien scheitern; einzeln wiederholt.
-- git diff --check: grün.
+- KN-Einzeltests direkt: 11/11 und 12/12 bestanden.
+- Alle sechs fremden Fehler einzeln erneut ausgeführt und bestätigt:
+  be-messung: uv-Cache schreibgeschützt; syntax: spawnSync node EPERM;
+  kurs-film-bild und kurs-seite-browser: listen EPERM auf 127.0.0.1:8992.
+  profil und varianten: erwartete Kindprozess-Fehlerausgabe leer; Ursache
+  nicht abschließend belegt. Alle sechs Testdateien gegen main unverändert.
 
-Die vier vorher gemeldeten Fremdfehler einzeln wiederholt:
-be-messung: uv-Cache schreibgeschützt; syntax: spawnSync node EPERM.
-profil und varianten: erwartete Kindprozess-Fehlerausgabe leer, Ursache dort
-weiterhin nicht abschließend belegt. Zusätzlich kurs-film-bild: listen EPERM auf 127.0.0.1:8992; der fremde Test
-hat diesen Port fest eingetragen. Kein Server konnte starten. Alle fünf
-Testdateien sind gegen main unverändert. Keine fremden Dateien geändert.
-
-Logs außerhalb des Repositories: /tmp/kn-durchbruch.log,
-/tmp/kn-gate-tests.log, /tmp/kn-gate-check.log,
-/tmp/kn-own-{tb,plan}-direct.log und /tmp/kn-foreign-*.log.
+Logs: /tmp/kn-regate-unit.log, /tmp/kn-regate-check.log,
+/tmp/kn-regate-own.log, /tmp/kn-regate-{plan,tb}-direct.log und
+/tmp/kn-regate-{be-messung,kurs-film-bild,kurs-seite-browser,profil,syntax,varianten}.log.
+Merge-Log nur gelesen: /mnt/c/ai/Schachcoach/.lanes/run/gate/1a684dc08a-unit.log.
 
 ## Übergabe
 
-Kein eigener Commit. commit.json enthält ready:true gemäß Spurregel für
-Sandbox- und bestehende fremde Fehler; der Runner trägt die ready-SHA ein und
-fährt das volle Gate. KN.1 bis KN.5 bleiben als Gesamtabnahmen offen.
+Kein eigener Commit. commit.json setzt ready:true gemäß Spurregel für
+Sandboxfehler und bereits auf main bestehende fremde Befunde. ready im
+Beiblatt ist bis zur SHA-Vergabe durch den Runner null. Der Integrator muss
+die KF-Portkollision beheben, bevor das volle Runner-Gate grün werden kann.
 Keine neuen Abhängigkeiten erforderlich.
 
 ## Nächster Schritt
