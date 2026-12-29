@@ -57,10 +57,12 @@ test('Vorführung: zeigt fremde Bilder, der echte Stand bleibt; Aufrufe von auß
  assert.equal(figuren(B),soll(PF));assert.equal(B.el.querySelector('svg').children.length,2);assert.equal(B.el.querySelector('.bdg'),null);
  assert.equal(marken(B,'zp'),1);assert.equal(marken(B,'zf'),2);assert.equal(marken(B,'hint'),0);
  B.zeig(A[2]);assert.ok(B.el.has('zv'),'Kennzeichen Variante');B.zeig(A[3]);assert.ok(!B.el.has('zv'));assert.equal(marken(B,'last'),1);B.zeig(A[4]);assert.equal(marken(B,'last'),3);
- // Die Übung zieht während der Vorführung weiter: nur der echte Stand ändert sich
- const r=new Chess(m.after).move('c5');B.set(r.after,{last:r});B.arrows([['g1','f3']]);B.badge('c5','?!','trap');
- assert.equal(B.game.fen(),r.after);assert.equal(figuren(B),soll(A[4].fen));assert.equal(B.el.querySelector('.bdg'),null);
- B.zeig(null);assert.equal(B.can,'b');assert.ok(!B.el.has('vf'));assert.equal(figuren(B),soll(r.after));
+ // Pfeile, Zeichen und Hinweise während der Vorführung gelten nur für den echten Stand
+ B.arrows([['g1','f3']]);B.badge('c5','?!','trap');assert.equal(figuren(B),soll(A[4].fen));assert.equal(B.el.querySelector('.bdg'),null);
+ // ZG.3: Zieht die Übung weiter (neue Stellung), endet die Vorführung und das Brett zeigt den neuen Stand
+ let halt=0;B.onstop=()=>{halt++;B.zeig(null)};B.set(B.game.fen(),{last:m});assert.equal(halt,0,'gleiche Stellung beendet nichts');B.zeig(A[4]);
+ const r=new Chess(m.after).move('c5');B.set(r.after,{last:r});assert.equal(halt,1,'neue Stellung beendet die Vorführung');B.badge('c5','?!','trap');B.arrows([['g1','f3']]);
+ assert.equal(B.game.fen(),r.after);assert.equal(B.can,'b');assert.ok(!B.el.has('vf'));assert.equal(figuren(B),soll(r.after));
  assert.equal(B.el.querySelector('svg').children.length,1);assert.equal(B.el.querySelector('.bdg').dataset.t,'?!');assert.equal(marken(B,'zf')+marken(B,'zp'),0);assert.equal(marken(B,'last'),2)});
 
 test('Vorführung: Antippen oder eine Taste beendet sie, ohne zu ziehen oder auszuwählen',()=>{

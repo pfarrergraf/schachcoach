@@ -184,3 +184,18 @@ export function ablauf(sch,{last=null,msZeichen=62,msZug=1200,min=1800}={}){
   o.push({satz,fen:R.fen,last:R.fen==f0?last:null,zug:null,...marken(0),variante:R.variante,ms:Math.max(700,lesen-n*msZug)});
   R.zuege.forEach((m,k)=>o.push({satz,fen:m.fenNach,last:{from:m.von,to:m.nach},zug:m.san,...marken(k+1),variante:R.variante||!!m.variante,ms:msZug}))});
  return o}
+
+// ZG.3 Vorführung zu einem Coach-Text. fen: Stellung, auf die sich der Text bezieht (vom Aufrufer, sonst die des Bretts);
+// brett: Stellung des Bretts beim Erscheinen des Texts, last: dessen letzter Zug ({from,to,san}) – gehört nur dazu, wenn fen die
+// Stellung des Bretts ist. eingabe: {seite, fen} solange ein Zug aussteht – dann zeigt die Vorführung keine Züge dieser Seite aus
+// dieser Stellung (Tipps verraten nichts), Marken und Pfeile ja. Ergebnis: {schritte, bilder} (bilder wie ablauf()).
+const lage=f=>voll(f).split(' ').slice(0,4).join(' ');
+export function vorfuehrung(text,{fen,brett=fen,seite,last=null,eingabe=null,msZeichen=62}={}){
+ const eigen=lage(fen)==lage(brett),sch=schritte(text,fen,{seite,letzter:eigen?last?.san:undefined});
+ return{schritte:sch,bilder:ablauf(eingabe?verdeckt(sch,eingabe.fen,eingabe.seite):sch,{last:eigen&&last?{from:last.from,to:last.to}:null,msZeichen})}}
+// Züge der Seite am Zug aus der Stellung fen entfernen, ebenso alles, was auf ihnen aufbaut (Marken danach, folgende Sätze
+// in der so entstandenen Stellung). Züge des Gegners (Drohungen) und Varianten aus anderen Stellungen bleiben.
+export function verdeckt(sch,fen,seite){const ziel=lage(fen);let weg=false;
+ return sch.map(R=>{if(lage(R.fen)!=ziel)return weg?{...R,felder:[],figuren:[],pfeile:[],zuege:[]}:R;weg=false;
+  const j=R.zuege.findIndex(m=>lage(m.fenVor)==ziel&&m.fenVor.split(' ')[1]==seite);if(j<0)return R;weg=!R.variante;
+  const bis=x=>x.z<=j;return{...R,zuege:R.zuege.slice(0,j),felder:R.felder.filter(bis),figuren:R.figuren.filter(bis),pfeile:R.pfeile.filter(bis)}})}

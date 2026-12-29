@@ -205,3 +205,6 @@ dialog.sh .sheet{max-height:88dvh;overflow:auto;overscroll-behavior:contain;padd
 #board.zv::after{content:"Variante";position:absolute;left:2%;top:2%;z-index:7;padding:2px 8px;border-radius:99px;background:#8a3ffc;color:#fff;font:700 12px/1.4 system-ui,sans-serif;pointer-events:none}
 #talk .zs.an{background:#1f6fd626;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 #talk .zs.zv{font-style:italic}
+#talk .zt,#task .zt{text-decoration:underline dotted #1f6fd6 1.5px;text-underline-offset:3px;cursor:pointer}
+#talk .zm,#task .zm{display:inline-block;margin:2px 0 0;padding:1px 9px;border:1px solid #1f6fd6;border-radius:99px;background:none;color:#1f6fd6;font:600 12px/1.6 system-ui,sans-serif;cursor:pointer;vertical-align:baseline}
+#task .zs.an{background:#1f6fd626;border-radius:4px}

@@ -1,0 +1,78 @@
+// ZG.3: Einbau an einer Stelle – jeder Text aus say() bekommt die Vorführung (zeigen.js: vorfuehrung, verdeckt).
+// Regeln: Tipps verraten nichts (ausstehende Eingabe: keine Züge dieser Seite aus der echten Stellung), Stellung vom Aufrufer
+// ohne den letzten Zug des Bretts; Einbau nur in say(), keine Vorführung von selbst bei laufender Uhr oder ausstehendem Zug.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {Chess} from '../chess.js';import {vorfuehrung,verdeckt,schritte} from '../zeigen.js';
+const nach=s=>{const c=new Chess;for(const m of s.split(' ').filter(Boolean))c.move(m);return c.fen()};
+const START=nach(''),IT=nach('e4 e5 Nf3 Nc6'),E4=new Chess().move('e4');
+const kurz=r=>r.bilder.map(b=>[b.satz,b.zug,b.felder.join(),b.figuren.join(),b.pfeile.length]);
+
+test('ZG.3 Tipps verraten nichts: Marken und Pfeile ja, Züge der Seite am Zug aus der echten Stellung nein',()=>{
+ const T='Der Springer f3 greift e5 an. Spiel Lc4.',ein={fen:IT,seite:'w'};
+ assert.deepEqual(kurz(vorfuehrung(T,{fen:IT,seite:'w'})),[[0,null,'e5','f3',1],[1,null,'','',0],[1,'Bc4','','',0]]);
+ assert.deepEqual(kurz(vorfuehrung(T,{fen:IT,seite:'w',eingabe:ein})),[[0,null,'e5','f3',1],[1,null,'','',0]]);
+ // was auf dem verdeckten Zug aufbaut, entfällt ebenfalls (sonst verrät das Bild die Lösung)
+ const U='Spiel Lc4. Dann zielt der Läufer c4 auf f7.';
+ assert.equal(vorfuehrung(U,{fen:IT,seite:'w'}).bilder.length,3);assert.deepEqual(vorfuehrung(U,{fen:IT,seite:'w',eingabe:ein}).bilder,[]);
+ // Züge aus einer anderen Stellung (früherer Text, Variante) und Züge der anderen Seite bleiben
+ assert.equal(vorfuehrung(U,{fen:IT,seite:'w',eingabe:{fen:START,seite:'w'}}).bilder.length,3);
+ assert.equal(vorfuehrung(U,{fen:IT,seite:'w',eingabe:{fen:IT,seite:'b'}}).bilder.length,3);
+ // Marken vor dem verdeckten Zug bleiben, Marken danach nicht
+ const S=schritte('Nach 3.Lc4 greift der Läufer f7 an.',IT,{seite:'w'}),V=verdeckt(S,IT,'w');
+ assert.equal(S[0].zuege.length,1);assert.equal(V[0].zuege.length,0);assert.deepEqual(V[0].pfeile,[]);assert.ok(S[0].pfeile.length+S[0].felder.length>0)});
+
+test('ZG.3 Stellung vom Aufrufer: letzter Zug des Bretts gehört nicht dazu',()=>{
+ const T='Nach 1.e4 steht der Bauer e4 in der Mitte.';
+ // Text zur Stellung des Bretts: e4 steht schon, wird nicht noch einmal gespielt, letzter Zug sichtbar
+ const a=vorfuehrung('Nach e4 steht der Bauer e4 in der Mitte.',{fen:E4.after,seite:'w',last:E4});
+ assert.deepEqual(a.bilder.map(b=>b.zug),[null]);assert.deepEqual(a.bilder[0].last,{from:'e2',to:'e4'});
+ // Text zu einer anderen Stellung: e4 wird gespielt, kein letzter Zug des Bretts im ersten Bild
+ const b=vorfuehrung(T,{fen:START,brett:E4.after,seite:'w',last:E4});
+ assert.deepEqual(b.bilder.map(x=>x.zug),[null,'e4']);assert.equal(b.bilder[0].last,null);
+ // gleiche Stellung mit anderen Zugzählern gilt als dieselbe
+ const c=vorfuehrung('Der Bauer e4 steht in der Mitte.',{fen:E4.after.replace(/ 0 1$/,' 0 7'),brett:E4.after,seite:'w',last:E4});
+ assert.deepEqual(c.bilder[0].last,{from:'e2',to:'e4'})});
+
+// Einbau: genau eine Stelle in app.js
+const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
+const n=re=>(app.match(re)||[]).length;
+test('ZG.3 Einbau nur in say(): keine Vorführung je Karte, Bedingungen für „von selbst“',()=>{
+ assert.equal(n(/\bzgText\(/g),2,'definiert und einmal aufgerufen');assert.match(app.slice(app.indexOf('function say('),app.indexOf('return p}',app.indexOf('function say('))),/zgText\(/);
+ assert.equal(n(/\bvorfuehren\(/g),2,'definiert und nur aus der Reihe vorZeig gestartet');assert.match(app,/n==vfN&&vorfuehren\(d,o\)/);
+ assert.equal(n(/\bvorZeig\(/g),n(/vorZeig\(d,/g),'vorZeig nur mit festgehaltenem Bezug eines Texts');
+ for(const f of ['koffer','sparring','mistake','zeigMir','lesson'])assert.ok(!new RegExp(`function ${f}\\b[^]*?\\n}`).exec(app)?.[0]?.includes('vorZeig'),f);
+ // von selbst nur: Einstellung, kein ausstehender Zug, keine Uhr; die Stimme gibt den Takt nur, wenn say() spricht
+ assert.match(app,/if\(auto&&R\.bilder\.length&&S\.zv!='tippen'&&!B\._can&&!zgUhr\(\)\)vorZeig/);
+ assert.match(app,/const zgUhr=\(\)=>!\$\('#timer'\)\.hidden\|\|!\$\('#clocks'\)\.hidden;/);
+ assert.match(app,/const ton=!!\(v&&S\.voice&&\(tk\|\|\(S\.vmode\?\?2\)>=/);assert.match(app,/if\(ton\)V\.talk\(v\)/);
+ // Eingabe beendet die Vorführung (Zeitmessungen beginnen dort), pause() wartet auf sie, still() nicht
+ assert.match(app,/function input\(side\)\{ank=null;vfAus\(\);/);assert.match(app,/await Promise\.all\(\[wait\(ms\),V\.quiet\(\),VQ\]\)/);
+ assert.doesNotMatch(app.slice(app.indexOf('async function still('),app.indexOf('\n',app.indexOf('async function still('))),/VQ/);
+ // Einstellung „Erklärungen vorführen“
+ assert.match(app,/sw\(S\.zv!='tippen','data-zv','Erklärungen vorführen'/);assert.match(app,/\[data-zv\]'\)\.onclick=\(\)=>\{S\.zv=S\.zv=='tippen'\?'auto':'tippen'/)});
+
+// Je Übungsform ein echter Text aus den Daten mit seiner Stellung – derselbe Weg wie say(): vorfuehrung(text, {fen, …})
+import {de} from '../explain.js';import {LESSONS} from '../lessons.js';import * as Ln from '../lernen.js';import * as Kt from '../kette.js';
+import * as Bm from '../baum.js';import * as Bg from '../begleiter.js';import * as Bs from '../blickschule.js';import * as Wl from '../widerlegung.js';
+import {beziehung} from '../zeigen.js';
+const J=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
+const formen=async()=>{const F={},R=J('repertoire.json'),B=Bm.baum(R,'weiss'),P=Bm.positionen(B);
+ {const k=Ln.zugKarten(LESSONS).find(k=>k.ziel[0].l=='london-main'&&k.soll=='Bf4');F.Lektion=[k.ziel[0].t,k.fen]}
+ {const a=Kt.auf(Kt.index(J('linien.json')),'london-h'),p=Kt.eigenPly(a,5);F.Kofferpacken=[a.L.f['5'].w,a.fen[p+1]]}
+ F.Sparring=[Bm.hinweise(B,'1',{plan:true})[0].text,P.get('1').fen];
+ {const m=Bm.musterKarte(B,B.muster[0]);F.Musterkarten=[m.x,m.fen]}
+ const c=J('widerlegung-wert.json').faelle[0],W=await Wl.widerlegung(c.fen,c.falsch,async f=>c.werte[Wl.epd(f)]?.map(([cp,depth,...pv])=>({cp,depth,pv}))??null);
+ F.Fehlerkarte=[de(Wl.FEST.partie.replace('{zug}',c.falsch)),c.fen];F['Taktik-Folge']=[de(W.schritte[1].satz),W.schritte[1].fen];
+ {const H=J('human.json'),k='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -',q=H[k][1][0];F.Partieblick=[`${Math.round(q[1]*100)} % spielen ${de(q[0])}, gezählt in ${H[k][0].toLocaleString('de')} Partien.`,k+' 0 1']}
+ {const a=J('blickschule.json').a[0],G=Bs.folge(a,J('blickschule-wert.json').w[a.id]);F.Blickschule=[G.bilder[1].saetze[1].t,G.bilder[1].fen]}
+ {const e=Bg.eintrag(Bg.begleiter(B,J('begleiter.json')),['d4','d5','Bf4','c5']);F.Begleiter=[e.plaene[0].t,e.fen]}
+ return F};
+test('ZG.3 je Übungsform: echter Text zeigt etwas, jeder Zug regelgerecht, jeder Pfeil stimmt; Tipp ohne Zug der Seite am Zug',async()=>{
+ const F=await formen();assert.deepEqual(Object.keys(F),['Lektion','Kofferpacken','Sparring','Musterkarten','Fehlerkarte','Taktik-Folge','Partieblick','Blickschule','Begleiter']);
+ for(const [n,[t,fen]] of Object.entries(F)){const seite=new Chess(fen).turn(),r=vorfuehrung(t,{fen,seite});
+  assert.ok(r.bilder.length,n+': Vorführung');assert.ok(r.bilder.some(b=>b.zug||b.felder.length||b.figuren.length||b.pfeile.length),n+': zeigt etwas');
+  for(const R of r.schritte){for(const z of R.zuege){const m=new Chess(z.fenVor).move(z.san);assert.equal(m.after,z.fenNach,n+' '+z.san)}
+   for(const p of R.pfeile){const pos=p.z?R.zuege[p.z-1].fenNach:R.fen;assert.ok(beziehung(pos,p.von,p.nach,p.art),`${n}: ${p.von}-${p.nach} ${p.art}`)}}
+  const v=vorfuehrung(t,{fen,seite,eingabe:{fen,seite}});
+  for(const R of v.schritte.length?verdeckt(v.schritte,fen,seite):[])for(const z of R.zuege)assert.ok(!(z.fenVor.split(' ').slice(0,4).join()==fen.split(' ').slice(0,4).join()&&z.fenVor.split(' ')[1]==seite),n+': Tipp verrät '+z.san);
+  assert.ok(v.bilder.length<=r.bilder.length,n)}});

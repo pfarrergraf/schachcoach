@@ -36,6 +36,30 @@
   - `prefers-reduced-motion`: die vorhandene Regel in `style.css` schaltet alle Übergänge ab, die Züge springen.
   - `sw.js`: `zeigen.js` in der Liste, `C`/`FASSUNG` = `sc-51`.
 
+- **ZG.3 erledigt**: Einbau an einer Stelle (`say()` in `app.js`), Tests in `tests/zeigen-einbau.test.mjs`.
+  - `zeigen.js`: `vorfuehrung(text, {fen, brett, seite, last, eingabe, msZeichen})` → `{schritte, bilder}`; `verdeckt(schritte,
+    fen, seite)`. Regel 1 (Tipps verraten nichts): steht eine Eingabe aus, entfallen Züge dieser Seite aus der echten Stellung
+    samt allem, was darauf aufbaut (Marken danach, folgende Sätze in der neuen Stellung); Marken, Pfeile, Drohungen und
+    Varianten aus anderen Stellungen bleiben. Regel 3: kommt `fen` vom Aufrufer und ist nicht die Stellung des Bretts
+    (verglichen ohne Zugzähler), gehören `last`/`letzter` nicht dazu.
+  - `app.js`: `say(t, c, v, {fen})` – neuer optionaler Parameter für die Stellung, sonst das Brett in diesem Moment. Jede Blase
+    und der Aufgabenkasten `#task` werden in Satz-Spans geteilt; Feldnamen, Figuren mit Feld und Züge sind antippbar (`.zt`):
+    Satz → dieser Satz, Zug → Satz bis zu diesem Zug, Feld/Figur → nur dieses Feld mit seinen Pfeilen in der Stellung des Satzes.
+    Knopf „Zeig es mir“ (`.zm`, in der Blase) führt die ganze Erklärung noch einmal vor, mit Stimme, wenn sie an ist. Der
+    Bezug (Stellung, Brett, letzter Zug, Blickrichtung) wird beim Erscheinen festgehalten; Antippen alter Blasen zeigt ihre Stellung.
+  - Von selbst nur, wenn Einstellung „Erklärungen vorführen“ an (Vorgabe, `S.zv!='tippen'`), kein Zug aussteht (`B._can`),
+    keine Uhr läuft (`#timer` oder `#clocks` sichtbar), nicht im Aufgabenkasten und nicht bei `stat`-Zeilen.
+  - Mehrere `say()` hintereinander **reihen sich** (wie die Stimme, z. B. die Einleitung einer Lektion Satz für Satz); nur der
+    letzte in der Reihe wartet mit Ton auf `V.quiet()`. `pause()` wartet zusätzlich auf das Ende der Reihe, `still()` nicht.
+  - Beenden (laufende und alle wartenden): `input()`, `board.set` mit neuer Stellung, Antippen des Bretts oder eine Taste,
+    jeder Knopf in `#acts`, `hush()`, `start()`. Folge: ein `say()` direkt vor `input()` oder vor einem neuen Stand ohne `pause()`
+    wird nicht von selbst vorgeführt (bleibt antippbar). So zählt keine Zeitmessung (Start vor `input()`/`choose()` mit neuem
+    Brett) die Vorführung mit, und das Brett ist nie gesperrt, wenn ein Zug erwartet wird.
+  - Browser (Chromium headless, 390×844, Port 8978): Lektion Italienisch – Einleitung wird Satz für Satz markiert, nach 1.e4
+    Grund mit Feldern und Pfeilen, Antippen von „d5“ zeigt d5 mit Pfeil, „Zeig es mir“ spielt erneut, Antippen des Bretts
+    beendet; keine Konsolenfehler.
+  - Einstellung: eigener Block „Erklärungen“ unter „Coach“ in den Einstellungen; Stellen der Spur be unverändert.
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Züge eines Satzes ohne Variante gelten für die folgenden Sätze desselben Absatzes; Züge einer Variante nur im eigenen
@@ -52,18 +76,14 @@
 - Ein Plan aus eigenen Zügen hintereinander („Plan: Nf3, dann Bc4“) zeigt nur den ersten Zug; der zweite wäre ohne
   Gegenzug nicht regelgerecht. In ZG.4/ZG.5 prüfen, ob solche Pläne mit Gegenzug aus den Daten vorgeführt werden.
 
+- ZG.3: Zeitmessung heißt Zeit von der Frage bis zur Antwort (Taktik `fast`, Fehlerkarte `sek`, Sicher/Falle, Entscheidung).
+  Die Dauer ganzer Lektionen (`sek` in `lektionFertig`) zählt nicht dazu; sie enthält schon heute die Stimme.
+- ZG.3: Grenzwert der Vorführung ohne Ton = Lesedauer (62 ms je Zeichen, mindestens 1,8 s je Satz); Lektionen werden dadurch
+  ruhiger, weil `pause()` die Vorführung abwartet.
+
 ## Nächster Schritt
 
-ZG.3: `vorfuehren` an einer Stelle einbauen: in `say()` (nicht `task`) nach dem Anhängen der Blase
-`vorfuehren(t,{p,ton:!!v&&S.voice&&…})`, Stellung vom Aufrufer (neuer optionaler Parameter, sonst Brett). Prüfen, dass
-`pause()` die Vorführung abwartet (sonst führt das Brett noch vor, während die Übung schon weiterzieht; deren `B.set` wird erst danach sichtbar):
-`pause()` auf `V.quiet()` **und** Ende der Vorführung warten lassen, `still()` nicht. Mehrere `say()` hintereinander:
-nur der letzte Text mit Brettbezug wird vorgeführt oder sie reihen sich (entscheiden, Annahme notieren). Sätze, Feldnamen
-und Züge antippbar (Spans aus `zeigText` erweitern), Knopf „Zeig es mir“, Einstellung „Erklärungen vorführen“ (von selbst |
-nur auf Tippen; Stelle der Spur be in den Einstellungen nicht umbauen). Tests je Übungsform mit echtem Text aus den Daten.
-Danach `ready` setzen.
-
-Regeln für ZG.3 (sonst bricht die Abnahme): Tipps verraten nichts (bei ausstehender Eingabe keine Züge der Seite am Zug aus
-der aktuellen Stellung, Marken und Pfeile ja); keine automatische Vorführung, solange eine Uhr oder Zeitmessung läuft;
-kommt die Stellung vom Aufrufer, gehören `B.last` und `letzter` nicht dazu. Erster Schritt: `board.js` einmal im echten
-Browser (Port 8978) prüfen, bevor `say()` angeschlossen wird – bisher nur mit Ersatz-DOM getestet.
+ZG.3 ist bereit (Integrator prüft im Browser). Weiter mit ZG.4: `tools/zeigen-abdeckung.mjs` über alle festen Texte mit
+ihrer richtigen Stellung (Wege je Übungsform stehen in `tests/zeigen-einbau.test.mjs`, `formen()`); Ergebnis als Abschnitt in
+`docs/zeigen.md`; danach Regeln nachschärfen. Bekannte Lücke aus dem Test: Blickschule „Sein Springer auf c6 greift deinen
+Bauern auf a7 und deine Dame auf d8 an.“ ergibt drei Figuren, aber keine Pfeile (Verb „greift … an“ mit Besitzwort vor den Zielen).

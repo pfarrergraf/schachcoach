@@ -19,7 +19,8 @@ export class Board{
  put(d,s){const[x,y]=this.xy(s);d.style.transform=`translate(${x*100}%,${y*100}%)`}
  set(fen,{side=this.side,last=null}={}){
   if(side!=this.side){this.side=side;this.el.querySelectorAll('.co').forEach(n=>n.remove());this.coords=0;this.el.classList.add('nt');requestAnimationFrame(()=>requestAnimationFrame(()=>this.el.classList.remove('nt')))}
-  this.game=new Chess(fen);this.el.setAttribute('aria-label',`Schachbrett, ${this.game.turn()=='w'?'Weiß':'Schwarz'} am Zug`);this.sel=null;
+  const g=new Chess(fen);if(this.vf&&g.fen()!=this.game.fen())this.halt();
+  this.game=g;this.el.setAttribute('aria-label',`Schachbrett, ${this.game.turn()=='w'?'Weiß':'Schwarz'} am Zug`);this.sel=null;
   this.last=last;this.pf=[];this.bd=null;this.hints=[];this.bads=[];if(!this.vf)this.bild()}
  // zeichnet den echten Stand oder, während einer Vorführung, deren Bild
  bild(){const v=this.vf;this.stell(v?new Chess(v.fen):this.game,v?v.last:this.last);this.pfeile(v?v.pfeile||[]:this.pf);this.zeichen(v?null:this.bd);this.draw()}
@@ -51,7 +52,7 @@ export class Board{
  badge(s,t,c){this.bd=t?[s,t,c]:null;if(!this.vf)this.zeichen(this.bd)}
  zeichen(b){this.el.querySelector('.bdg')?.remove();if(!b)return;const[s,t,c]=b,d=document.createElement('div');d.className='bdg '+c;d.setAttribute('aria-hidden','true');d.dataset.t=t;this.el.append(d);this.put(d,s)}
  // ZG.2 Vorführung: b = {fen, last, felder, figuren, letzt, pfeile:[[von,nach,farbe]], variante} zeigen, null beendet sie und zeigt wieder den echten Stand.
- // Solange sie läuft, ändern set, arrows, badge, hint und flag nur den echten Stand; Eingaben sind gesperrt, Antippen oder eine Taste beendet sie (onstop).
+ // Solange sie läuft, ändern arrows, badge, hint und flag nur den echten Stand; Eingaben sind gesperrt, Antippen, eine Taste oder ein neuer Stand (set mit anderer Stellung) beendet sie (onstop).
  zeig(b){this.vf=b||null;this.el.classList.toggle('vf',!!b);this.el.classList.toggle('zv',!!b?.variante);this.bild()}
  halt(){this.onstop?this.onstop():this.zeig(null)}
  get can(){return this.vf?null:this._can}
