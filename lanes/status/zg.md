@@ -241,6 +241,9 @@
 
 ## Annahmen (ohne Rückfrage getroffen)
 
+- ZG.5 (29.12.): `kette.js` gehört nicht zu den ZG-Dateien, nur `warumFrage` und ein neuer Export `frageStellung` daneben sind
+  geändert (RU.4/RU.9-Teile unberührt); bei einem Konflikt mit ru dort nachsehen.
+
 - Züge eines Satzes ohne Variante gelten für die folgenden Sätze desselben Absatzes; Züge einer Variante nur im eigenen
   Satz, danach wieder die Stellung davor. Ein neuer Absatz (Zeilenumbruch) beginnt wieder bei der übergebenen Stellung.
 - Variante: Verb am Satzanfang mit Subjekt danach und Komma („Nimmt der Läufer ihn, …“), „Wenn“/„Falls“, Frage am Satzende,
@@ -328,6 +331,6 @@ ZG.10 bleibt offen bis 0 offene Fälle (jetzt 242, alle Lektion: 101 Fragen, 82 
 den `verdeckt()` herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern);
 König/Dame ohne prüfbare Beziehung, Mehrzahl („Die Damen stehen sich gegenüber.“, „Tausche die Damen.“), „ist weg“, Tipps (`node
 tools/zeigen-abdeckung.mjs --ohne | grep " h –"`; etwa „Der Turm in der Ecke.“, „Der schwarzfeldrige Läufer.“; „Tausche den
-Springer.“ und „Fessle den Springer.“ sind seit bb65617 gelöst, offen bleiben Pronomen „Fessle ihn …“ und Mehrzahl „Tausche die Damen“). Texte der Lektionen und Daten bleiben laut ZG-Grenzen unverändert. ZG.5: Warum-Fragen im Kofferpacken erledigt (6d0b119); weiter mit den Folgen aus Daten (Widerlegung `folgeZeig`/`folgeAb`, Faustregeln `faustFolge`, Musterkarten, Taktik-Folge `show`/`pvLine`): prüfen, ob sie über die Vorführung laufen und je Zug einen Satz zeigen. Dann ZG.6 (fünf
+Springer.“ und „Fessle den Springer.“ sind seit bb65617 gelöst, offen bleiben Pronomen „Fessle ihn …“ und Mehrzahl „Tausche die Damen“). Texte der Lektionen und Daten bleiben laut ZG-Grenzen unverändert. ZG.5: Warum-Fragen im Kofferpacken erledigt (6d0b119); weiter mit den Folgen aus Daten (Warum-Plan der Lektion `e.plan.f`, Widerlegung `folgeZeig`/`folgeAb`, Faustregeln `faustFolge`, Musterkarten, Taktik-Folge `show`/`pvLine`): prüfen, ob sie über die Vorführung laufen und je Zug einen Satz zeigen. Dann ZG.6 (fünf
 Stellen im Browser, Leiste `#zgl` in 390 px; Skript-Vorlage `/tmp/zgpw/zg10.mjs`: Lektion über Eröffnungen → `[data-g]` →
 `[data-l]`, `#task .zs.an` zeigt den laufenden Satz der Frage).
