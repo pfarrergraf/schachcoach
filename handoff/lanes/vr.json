@@ -1,6 +1,6 @@
 {
  "lane": "vr",
- "ready": "018a1e9",
+ "ready": null,
  "ready_base": null,
  "done": false,
  "waits_on": [
@@ -17,14 +17,14 @@
  "questions": [
   {
    "id": "vr-pause",
-   "text": "pause bis ende caro (stufe2.log) und Merge von bt; ready 018a1e9 = London Stufe 2 samt angepasster co/vt-Tests (Gate grün, 1075/0)",
-   "since": "2026-12-29T07:10"
+   "text": "pause bis ende caro (stufe2.log; Start 06:32, Budget 3 h, also etwa 09:30) und Merge von bt; 018a1e9 (London Stufe 2) ist auf main, nichts bereit",
+   "since": "2026-12-29T07:12"
   }
  ],
- "next": "ready 018a1e9 (London Stufe 2 e494825 + Tests 018a1e9) wartet auf den Merge. Danach: Sobald stufe2.log 'ende caro' zeigt UND bt (neu gepackte vorrat/caro.json, vorrat/ital.json) auf main ist: rebase auf main, node tools/vorrat.mjs packen caro, pruefen caro (Abschnitt Caro-Kann in docs/vorrat-abweichungen.md erneuern, Überschrift 'Stufe 2'), folgen caro, Zeile Caro-Kann in docs/vorrat.md 'Pakete: Größe und Abdeckung' (Stufe 2, Minuten aus caro.log), lanes/status/vr.md, Gate. Werden fremde Tests rot, weil sie Paketwerte fest erwarten: selbst auf Eigenschaften umschreiben (Freigabe vr-tests, nur tests/coachpartie*.mjs, tests/vertiefung*.mjs; mit altem Paket gegenprüfen), geänderte Urteile im Statusbericht nennen. Slawisch darf sofort nach 'ende slaw' gepackt werden (nicht von bt betroffen). Danach ital genauso; nach allen vier VR.3 abhaken, dann VR.6 (Rechenzeit Stufe 2, docs/vorrat.md). Wird der Repertoirewächter rot, weil bt Repertoirezüge geändert hat: packen genügt. Kette nie aus dem Worktree neu starten; prüfen nur verankert: pgrep -af '^node tools/vorrat.mjs rechnen', pgrep -af stufe2.sh.",
+ "next": "London Stufe 2 (018a1e9) ist auf main. Sobald stufe2.log 'ende caro' zeigt UND bt (neu gepackte vorrat/caro.json, vorrat/ital.json) auf main ist: rebase auf main, node tools/vorrat.mjs packen caro, pruefen caro (Abschnitt Caro-Kann in docs/vorrat-abweichungen.md erneuern, Überschrift 'Stufe 2'), folgen caro, Zeile Caro-Kann in docs/vorrat.md 'Pakete: Größe und Abdeckung' (Stufe 2, Minuten aus caro.log), lanes/status/vr.md, Gate. Werden fremde Tests rot, weil sie Paketwerte fest erwarten: selbst auf Eigenschaften umschreiben (Freigabe vr-tests, nur tests/coachpartie*.mjs, tests/vertiefung*.mjs; mit altem Paket gegenprüfen), geänderte Urteile im Statusbericht nennen. Slawisch darf sofort nach 'ende slaw' gepackt werden (nicht von bt betroffen). Danach ital genauso; nach allen vier VR.3 abhaken, dann VR.6 (Rechenzeit Stufe 2, docs/vorrat.md). Wird der Repertoirewächter rot, weil bt Repertoirezüge geändert hat: packen genügt. Kette nie aus dem Worktree neu starten; prüfen nur verankert: pgrep -af '^node tools/vorrat.mjs rechnen', pgrep -af stufe2.sh.",
  "round": {
-  "turns": 32,
-  "minutes": 20,
+  "turns": 5,
+  "minutes": 3,
   "account": "c1"
  }
 }

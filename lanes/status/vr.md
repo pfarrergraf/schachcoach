@@ -147,7 +147,7 @@
 
 ## Nächster Schritt
 
-`ready` 018a1e9: London Stufe 2 samt angepasster co/vt-Tests, wartet auf den Merge. Caro-Kann und Italienisch erst nach
+London Stufe 2 samt angepasster co/vt-Tests ist auf main (018a1e9). Caro-Kann (Stufe 2 rechnet bis etwa 09:30) und Italienisch erst nach
 dem Merge von bt packen (Antwort vr-bt); Slawisch sofort nach „ende slaw“.
 Stufe 2 läuft weiter (Kette `$HOME/.cache/schachcoach-vorrat/stufe2.sh`, jetzt Caro-Kann, danach Slawisch, Italienisch).
 Sobald `stufe2.log` „ende <system>“ zeigt: `node tools/vorrat.mjs packen <system>`, `pruefen <system>` (Abschnitt in
