@@ -345,10 +345,13 @@
   (1136 Tests, check ok, `--ohne` 0 NEU).
 
 ## Nächster Schritt
-ZG.5: `antwortZeig` spielt den Zug nicht mehr doppelt (8abb4d3): Satz „Stärkste Antwort deines Gegners: …“, `still(850,p)` wartet auf
-die Vorführung der Schicht, dann `B.set`; `show()` gibt es nicht mehr. Im Browser noch ungeprüft (kein schneller Einstieg, Teil von
-ZG.6). Als Nächstes `faustFolge`, Musterkarten (baum.js/ru), Warum-Plan der Lektion (`e.plan.f`). ZG.5 erst abhaken, wenn alle
-Quellen über die Schicht laufen. Danach ZG.10 und ZG.6.
+ZG.5: Faustregel nach einer Folge (a3e6eb5, 23af4ea): `faustSag` gibt Satz drei seine Stellung über `say(…,{fen})` mit – bei
+Endspielregeln die Stellung nach dem Zug (Abwicklung „nach Txd8+ Kxd8 …“ bzw. „Hier entsteht …“), sonst die davor („Hier kostet fxe5
+… gegenüber Kxd7“: die Schicht spielt nur fxe5). Vorher stand das Brett am Ende der Widerlegung und die Züge waren nicht spielbar.
+Test in tests/be.test.mjs („ZG.5: Satz drei …“) über alle Beispiele von faustregeln-wert.json. Im Browser ungeprüft (wie
+`antwortZeig`, Teil von ZG.6). Offen in ZG.5: Warum-Plan der Lektion (`W.plan.s` in app.js `lesson`, Klasse 'stat', Werkzeug nimmt
+die Stellung nach `plan.f[0]`), Musterkarten (`Bm.musterLauf` in baum.js = Spur ru: prüfen, ob die Folge dort läuft, sonst wiring).
+ZG.5 erst abhaken, wenn alle Quellen über die Schicht laufen. Danach ZG.10 und ZG.6.
 ZG.10 bleibt offen bis 0 offene Fälle (jetzt 242, alle Lektion: 101 Fragen, 82 Tipps, 25 „Auch gut“, 11 Fallen-Antworten,
 23 Intros, Ideen und Schlüsse). Übrige offene Fragen: 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“),
 den `verdeckt()` herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern);
