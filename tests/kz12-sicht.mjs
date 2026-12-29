@@ -80,4 +80,17 @@ ok(kb.width<=412*.42+1,'langer Name gekürzt ('+Math.round(kb.width)+' px)');awa
 await p.close();p=await seite();await p.goto(U);await w(p,1500);ok(/Wer spielt\?/.test(await dlg(p).innerText().catch(()=>'')),'neuer Start fragt');ok(!(await p.locator('dialog.zg .x').count()),'Start-Frage ohne Abbrechen');
 await p.keyboard.press('Escape');await w(p,200);await p.keyboard.press('Escape');await w(p,2500);ok(!(await dlg(p).count()),'kein verwaistes Fenster');
 ok(/Maximiliane/.test(await p.locator('#zug').innerText().catch(()=>'')),'App läuft mit dem letzten Zugang');
+// 8. „Fertig“ nach dem Anlegen und in der Übersicht; Löschen bis auf einen Zugang
+await p.tap('#zug');await w(p);await p.tap('dialog.zg [data-id=a]');await w(p);await p.fill('#zg-h',String(await huerde(p)));await neuLaden(p,()=>p.tap('dialog.zg [data-ok]'));
+await p.tap('#set');await w(p);await p.tap('[data-zug=neu]');await w(p);await p.tap('#zg-n');await p.keyboard.type('Kind C');await p.tap('dialog.zg [data-s]');await w(p);
+ok(await kopfText(p)=='Fertig','nach dem Anlegen oben „Fertig“');await p.tap('dialog.zg .x');await w(p,600);ok(!(await p.locator('dialog').count()),'Fertig nach dem Anlegen: zu');
+ok((await liste(p)).l.length==4,'Kind C besteht');ok(/Kind C ist angelegt/.test(await p.locator('.zg-hinweis').innerText().catch(()=>'')),'Hinweis nach Fertig');
+await p.tap('#set');await w(p);await p.tap('dialog.sh [data-zug]:not([data-zug=neu])');await w(p);ok(await kopfText(p)=='Fertig','Übersicht: oben „Fertig“');
+await p.tap('dialog.zg .x');await w(p);ok(!(await dlg(p).count())&&await p.locator('dialog.sh').count()==1,'Fertig in der Übersicht: zurück in die Einstellungen');
+await p.tap('dialog.sh [data-zug]:not([data-zug=neu])');await w(p);await p.tap('dialog.zg [data-l]');await w(p,200);await p.tap('dialog.zg [data-nein]');await w(p,200);
+ok((await liste(p)).l.length==4&&await p.locator('dialog.zg [data-l]').count()==3,'Behalten: nichts gelöscht');
+for(let i=0;i<3;i++){await p.tap('dialog.zg [data-l]');await w(p,200);await p.tap('dialog.zg [data-ja]');await w(p,400)}
+ok((await liste(p)).l.length==1&&/ist gelöscht/.test(await dlg(p).innerText()),'bis auf einen Zugang gelöscht');
+await p.tap('dialog.zg .x');await w(p);ok(await p.locator('dialog.sh .zg-srow').count()==0&&await p.locator('dialog.sh [data-zug=neu]').count()==1,'Einstellungen: nur noch Weiteren Zugang anlegen');
+await p.tap('dialog.sh .x');await w(p,600);ok(await p.locator('#zug').isHidden(),'ein Zugang: Zeichen wieder weg');ok(!(await p.locator('.zg-hinweis').count()),'kein Hinweis auf gelöschten Zugang');await bild(p,'geloescht');
 console.log(fehler.length?`\n${fehler.length} Fehler:\n`+fehler.join('\n'):'\nalles grün');await b.close();process.exit(fehler.length?1:0)
