@@ -1,13 +1,12 @@
 # Spur RU – Status
 
-Stand: 29. Dezember 2026, 06:30 · Konto c1 (claude, opus) · Branch `ru`
+Stand: 29. Dezember 2026, später Vormittag · Konto c1 (claude, opus) · Branch `ru`
 
 ## Fortschritt
 
-RU.1 bis RU.3, RU.9 und RU.10 fertig (5 von 11). main hereingeholt (eb70179, Konflikt in app.js: coach-Zweig und „Linien festigen“ von main,
-`lwert()` von RU.9). TE.7: GRUND `app.js` um +301 Byte gzip nachgezogen (RU.9/RU.10, wie der Testkommentar verlangt). Gate auf eb70179 grün:
-`node --test tests/*.test.mjs` 916 bestanden, 1 übersprungen, `node tools/check.mjs` in Ordnung (3 Hinweise). `ready` = 1f39d72 (dazu nur
-`tests/ru-sicht.mjs`, das kein Gate-Schritt liest).
+RU.1 bis RU.4, RU.9 und RU.10 fertig (6 von 11). main mehrfach hereingeholt (zuletzt 520015e; Konflikt nur in TE.7 `GRUND`: Werte von main
+genommen, `app.js` um RU.4 +613 Byte gzip auf 49707 nachgezogen). Gate auf 520015e grün: `node --test tests/*.test.mjs` 968 bestanden,
+0 fehlgeschlagen, `node tools/check.mjs` in Ordnung (3 Hinweise). `ready` = 520015e.
 
 ## RU.1: Verwandte finden (`unterschied.js`, Commit 73aa53a)
 
@@ -115,8 +114,39 @@ RU.1 bis RU.3, RU.9 und RU.10 fertig (5 von 11). main hereingeholt (eb70179, Kon
 - Beobachtung, nicht in RU: „Sa3 ist spielbar.“ und gleich danach „Sa3 kostet hier 1,0 Bauern.“ – die Stufe kommt aus
   `widerlegung.js` `urteilKurz` (nur lesen); 1,0 Bauern als „spielbar“ wirkt widersprüchlich.
 
+## RU.4: Sparring, Kofferpacken, Zugkarten (Commits 228d703, 0e7b103, 47b85bd)
+
+- `unterschied.js` (rein): `hilfe(D,B,fen,soll)` findet die Stellung über die EPD im Baum (Kofferpacken und Zugkarten kennen keinen Knoten)
+  und liefert Merkmal, Verwandte und die Tipp-Stufen; `verwechslung(H,fen,san)` (Zug einer hier spielbaren Verwandten → Verwechslung,
+  höchstens zwei Unterschiede, Grund `dortHier`, Folge; „geht hier auch“ als eigene Art); `kurzUnterschied(H)`; `kurzFaellig(stand,…)`
+  (Merker im Lernstand `stand.ru = {d: Tag, s: [Farbe + EPD]}`). Feste Sätze in `UEBUNG` (6, drei mit `{zug}`).
+- `baum.js` `ruHilfe(ctx,Ur,H,…)`: eine Oberfläche für alle drei Übungsformen (tipp, falsch, richtig, nah). Sparring nutzt sie direkt,
+  `kette.js` `zugSpielen` über `ctx.ru`/`ctx.rb` (dynamischer Import, sonst Ladering), `app.js` `zugKarte` über `ruKarte` (mit `typeof`,
+  weil te.test.mjs `zugKarte` losgelöst prüft). `unterschied.js` lädt app.js erst bei Bedarf (`ruHol`); scheitert der Import, bleibt alles
+  wie bisher.
+- Annahme zu (c): Eine Einstellung für kurze Erklärungen gibt es nicht (nur `S.help` für die Begleitung in der Partie). Der kurze
+  Unterschied kommt darum immer, höchstens einmal je Stellung und Tag, ohne Bestätigung. Er hat zwei Sätze („Ähnliche Stellung, dort
+  spielst du Sc3.“ + der Unterschied), weil der Unterschied allein ohne Bezug unverständlich wäre. Fast jede Stellung hat Verwandte:
+  beim ersten Durchgang des Tages hält das Kofferpacken nach fast jedem eigenen Zug kurz an – im Browser beurteilen.
+- Prüfung im Kofferpacken (`pruefen`) bleibt ohne Tipp und ohne Verwechslungssatz (die Prüfung ist bewusst „ohne Anzeige“).
+- Tests: `tests/ru4.test.mjs` (11; je Übungsform, beide Farben, ohne Daten wie bisher).
+- **Browserprüfung** (`tests/ru4-sicht.mjs`, Playwright, 390×844, Port 8977, Sparring Weiß, dreimal Tipp, dann eine Verwechslung):
+  Tipp in Stufen erscheint (Merkmal, Figur, Pfeil); die Verwechslung kommt vollständig („Lf4 ist der Zug aus einer ähnlichen Stellung.“,
+  „Sein Bauer steht auf c5 statt auf c6.“, „Lf4 kostet hier 1,2 Bauern.“, Folge mit Spieler, „Gesucht war d5“), alle RU.4-Sätze sichtbar.
+  Unsichtbar bleiben 2 bis 5 von 15 bis 27 Sätzen, alle aus dem bestehenden Satz nach dem **richtigen** Zug („Richtig.“, „Sf3. Der Springer
+  bewacht e5.“): 50 px unter dem Rand, bis der nächste Satz kommt. Das ist der allgemeine `say()`-Befund (wiring); ein ResizeObserver
+  wie in `musterLauf` half hier nicht und ist wieder draußen. Die Vorführung der Spur zg („Überspringen“) hält das Sparring an, bis sie
+  übersprungen ist. Kofferpacken und Zugkarte nicht im Browser geprüft (nur Attrappen-Tests); die Ladezeit vor der ersten Zugkarte
+  (`ruKarte` lädt `unterschied.json`, 816 kB, und baut beide Bäume) ist nicht gemessen.
+- Befund RU.2 (Daten): Das Merkmal der Grundstellung für Weiß ist „Mit e4 und ...e5 strebst du Italienisch an; …“ – der zweite Satz der
+  Baumnotiz, weil der erste den Zug verrät. Er führt in die Irre (Repertoire-Zug ist d4). Besser `mStart`; beim nächsten Lauf von
+  `tools/unterschied.mjs` Notizsätze ausschließen, die einen anderen eigenen Zug nennen.
+- Offline: `unterschied.js` importiert `warum.js` (seit RU.3), `warum.js` steht nicht in `sw.js` und TE.10 verbietet es dort. Der
+  Service Worker legt geladene Dateien ab; ganz offline ohne vorherigen Abruf fehlen Musterkarten und RU.4-Hilfe (die Übungen laufen ohne
+  sie weiter). Entscheidung unter `wiring`.
+
 ## Nächster Schritt
 
-RU.4: Sparring, Kofferpacken und Zugkarten des Repertoires – Tipp in Stufen (Merkmal → Figur → Zug), Verwechslung nach falschem
-Zug über `unterschied.js` (in baum.js nur dynamisch laden), kurzer Unterschied-Satz nach richtigem Zug. Was RU.10 für die Musterkarten
-gelöst hat (Pause vor jedem Satz, neuester Satz im Bild, Urteil vor der Folge) gilt dort genauso. Einzelheiten im Beiblatt.
+RU.11: Linien im Kofferpacken nach dem benennen, was der Gegner tut (kurzer deutscher Name aus dem Abzweigzug, höchstens 40 Zeichen, je
+System eindeutig, am Brett geprüft; `linien.json` nicht ändern), Name während der Übung oben. Danach RU.5, dann RU.6 (`ready` setzen).
+Offen aus RU.4: Kofferpacken und erste Zugkarte im Browser prüfen (`tests/ru4-sicht.mjs` erweitern).
