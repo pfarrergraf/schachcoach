@@ -1,0 +1,447 @@
+[
+  {
+    "id": "n-damenmatt",
+    "rang": 1,
+    "gruppe": "grundmatts",
+    "titel": "Matt mit der Dame",
+    "fen": "8/8/8/4k3/8/8/8/3QK3 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "dame",
+    "nutzen": {
+      "haeufigkeit": 5,
+      "lernwert": 5
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-turmmatt",
+    "rang": 2,
+    "gruppe": "grundmatts",
+    "titel": "Matt mit dem Turm",
+    "fen": "8/8/8/4k3/8/8/8/R3K3 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "turm",
+    "nutzen": {
+      "haeufigkeit": 5,
+      "lernwert": 5
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-opposition",
+    "rang": 3,
+    "gruppe": "bauernendspiele",
+    "titel": "Die Opposition gewinnen",
+    "fen": "8/8/4k3/8/4K3/8/4P3/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "opposition",
+    "nutzen": {
+      "haeufigkeit": 5,
+      "lernwert": 5
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-schluesselfelder",
+    "rang": 4,
+    "gruppe": "bauernendspiele",
+    "titel": "Die Schlüsselfelder",
+    "fen": "8/8/2k5/8/8/8/4P3/5K2 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "schluesselfelder",
+    "nutzen": {
+      "haeufigkeit": 5,
+      "lernwert": 5
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-sechste",
+    "rang": 5,
+    "gruppe": "bauernendspiele",
+    "titel": "König vor dem Bauern",
+    "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "sechste",
+    "nutzen": {
+      "haeufigkeit": 5,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-halten",
+    "rang": 6,
+    "gruppe": "bauernendspiele",
+    "titel": "Bauernendspiel halten",
+    "fen": "4k3/8/8/4K3/4P3/8/8/8 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "vorhanden": "halten",
+    "nutzen": {
+      "haeufigkeit": 5,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-quadrat",
+    "rang": 7,
+    "gruppe": "bauernendspiele",
+    "titel": "Die Quadratregel",
+    "fen": "8/8/8/8/P4k2/8/8/K7 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "quadrat",
+    "nutzen": {
+      "haeufigkeit": 5,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-lucena",
+    "rang": 8,
+    "gruppe": "turmendspiele",
+    "titel": "Lucena: die Brücke bauen",
+    "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "lucena",
+    "nutzen": {
+      "haeufigkeit": 4,
+      "lernwert": 5
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-philidor",
+    "rang": 9,
+    "gruppe": "turmendspiele",
+    "titel": "Philidor: das Turmendspiel halten",
+    "fen": "4k3/7R/8/3KP3/8/r7/8/8 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "vorhanden": "philidor",
+    "nutzen": {
+      "haeufigkeit": 4,
+      "lernwert": 5
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-randbauer",
+    "rang": 10,
+    "gruppe": "bauernendspiele",
+    "titel": "Der Randbauer",
+    "fen": "8/8/8/8/8/p7/k7/2K5 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "vorhanden": "randbauer",
+    "nutzen": {
+      "haeufigkeit": 4,
+      "lernwert": 5
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-fern",
+    "rang": 11,
+    "gruppe": "bauernendspiele",
+    "titel": "Der entfernte Freibauer",
+    "fen": "8/5p2/5k2/P7/5K2/5P2/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "fern",
+    "nutzen": {
+      "haeufigkeit": 4,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-turm-bauer",
+    "rang": 12,
+    "gruppe": "turmendspiele",
+    "titel": "Turm gegen Bauer",
+    "fen": "7K/8/2k5/1p6/8/8/8/5R2 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "turm-bauer",
+    "nutzen": {
+      "haeufigkeit": 4,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-turm-hinter-freibauer",
+    "rang": 13,
+    "gruppe": "turmendspiele",
+    "titel": "Turm hinter dem eigenen Freibauern",
+    "fen": "7k/P7/6K1/8/8/8/8/R7 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 4,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-durchbruch",
+    "rang": 14,
+    "gruppe": "bauernendspiele",
+    "titel": "Der Bauerndurchbruch",
+    "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "durchbruch",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 5
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-dreieck",
+    "rang": 15,
+    "gruppe": "bauernendspiele",
+    "titel": "Das Dreiecksmanöver",
+    "fen": "8/1p1k4/1P6/2PK4/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "dreieck",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 5
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-falscher-laeufer",
+    "rang": 16,
+    "gruppe": "leichtfiguren",
+    "titel": "Der falsche Läufer",
+    "fen": "8/3k4/8/8/6KP/3B4/8/8 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "vorhanden": "falscher-laeufer",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 5
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-ungleiche-laeufer",
+    "rang": 17,
+    "gruppe": "leichtfiguren",
+    "titel": "Ungleichfarbige Läufer",
+    "fen": "8/8/8/2k1b3/1p1p4/1K6/6B1/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "vorhanden": "ungleiche-laeufer",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 5
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-kurze-seite",
+    "rang": 18,
+    "gruppe": "turmendspiele",
+    "titel": "Die kurze Seite",
+    "fen": "4k3/R7/4K3/4P3/8/8/8/1r6 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "vorhanden": "kurze-seite",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-passiv-springerbauer",
+    "rang": 19,
+    "gruppe": "turmendspiele",
+    "titel": "Passiv gegen den Springerbauern",
+    "fen": "r5k1/1R6/6K1/6P1/8/8/8/8 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "vorhanden": "passiv-springerbauer",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-passiv-laeuferbauer",
+    "rang": 20,
+    "gruppe": "turmendspiele",
+    "titel": "Passiv gegen den Läuferbauern",
+    "fen": "r5k1/1R6/6K1/5P2/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "passiv-laeuferbauer",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-zwei-tuerme",
+    "rang": 21,
+    "gruppe": "grundmatts",
+    "titel": "Matt mit zwei Türmen",
+    "fen": "8/8/8/4k3/8/8/8/RR2K3 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-vancura",
+    "rang": 22,
+    "gruppe": "turmendspiele",
+    "titel": "Die Vancura-Stellung",
+    "fen": "R7/6k1/P4r2/8/3K4/8/8/8 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "vorhanden": "vancura",
+    "nutzen": {
+      "haeufigkeit": 2,
+      "lernwert": 5
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-dame-bauer",
+    "rang": 23,
+    "gruppe": "damenendspiele",
+    "titel": "Dame gegen Bauer",
+    "fen": "8/8/8/3K4/8/8/3pk3/7Q w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "dame-bauer",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 3
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-reti",
+    "rang": 24,
+    "gruppe": "bauernendspiele",
+    "titel": "Rétis Rettung",
+    "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "vorhanden": "reti",
+    "nutzen": {
+      "haeufigkeit": 2,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-trebuchet",
+    "rang": 25,
+    "gruppe": "bauernendspiele",
+    "titel": "Trébuchet: wer zuerst zieht, verliert",
+    "fen": "8/8/8/3p1K2/3P4/1k6/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "trebuchet",
+    "nutzen": {
+      "haeufigkeit": 2,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-dame-laeuferbauer",
+    "rang": 26,
+    "gruppe": "damenendspiele",
+    "titel": "Dame gegen Läuferbauer",
+    "fen": "8/8/8/8/3K4/1Q6/2p5/1k6 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "vorhanden": "dame-laeuferbauer",
+    "nutzen": {
+      "haeufigkeit": 2,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-turmunterverwandlung",
+    "rang": 27,
+    "gruppe": "umwandlungen-rettungen",
+    "titel": "Turmunterverwandlung gegen Patt",
+    "fen": "8/k1P5/2K5/8/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 2,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-turm-laeufer",
+    "rang": 28,
+    "gruppe": "leichtfiguren",
+    "titel": "Turm gegen Läufer: die richtige Ecke",
+    "fen": "7k/R7/6K1/8/2b5/8/8/8 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "vorhanden": "turm-laeufer",
+    "nutzen": {
+      "haeufigkeit": 2,
+      "lernwert": 3
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-zwei-laeufer",
+    "rang": 29,
+    "gruppe": "grundmatts",
+    "titel": "Matt mit zwei Läufern",
+    "fen": "8/8/4k3/8/8/8/8/2B1KB2 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 2,
+      "lernwert": 3
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-laeufer-springer",
+    "rang": 30,
+    "gruppe": "grundmatts",
+    "titel": "Matt mit Läufer und Springer",
+    "fen": "8/8/4k3/8/8/8/8/2B1K1N1 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 1,
+      "lernwert": 2
+    },
+    "pruefung": "offen"
+  }
+]

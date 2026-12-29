@@ -1,0 +1,13 @@
+{
+  "lane": "kn",
+  "ready": null,
+  "done": false,
+  "waits_on": [],
+  "wiring": [
+    "Runner-Gate: vier bereits auf main vorhandene fremde Testdateien scheitern lokal. be-messung: uv-Cache read-only; syntax: spawnSync node EPERM; profil/varianten: erwartete Kindprozess-Fehlermeldung leer, Ursache nicht abschließend belegt. Details lanes/status/kn.md. Keine Änderungen angefordert, sofern das volle Runner-Gate grün ist.",
+    "KU/KA: erstes Auswahlpaket als Array in kurse/plan/endspiele.json, 30 Einträge inklusive aller 25 vorhandenen. Pilotkennungen n-turmmatt, n-schluesselfelder, n-lucena stabil. pruefung:offen; noch keine verifizierten Urteile oder Vorführfolgen. Keine Integration in index.json veranlasst."
+  ],
+  "questions": [],
+  "next": "KN.1 nächstes Paket mit 30–40 neuen eigenständigen Endspielen ergänzen (dann 60–70), Nutzenränge und docs/meisterkurse/endspiele.md aktualisieren, tests/kurs-plan-n.test.mjs mitziehen. Vorhandene Kennungen und 25 vorhanden-Zuordnungen erhalten. KN.1 erst mit 200 abhaken. Danach KN.2 reproduzierbare Tablebase-Urteile und KN.3 drei Pilotfolgen.",
+  "round": {"turns": 1, "minutes": 12, "account": "x2"}
+}
