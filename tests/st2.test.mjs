@@ -16,9 +16,15 @@ function schein(zuege,runden=0){const log=[],Q=[...zuege];let jetzt=[],n=runden;
 const runden=log=>{const R=[[]];for(const x of log)if(x.art=='runde')R.push([]);else R.at(-1).push(x);return R.slice(0,-1)};
 // Nachprüfung ST.2: dieselbe Sprechfassung höchstens einmal je Runde; beim ersten Mal so, wie sie dasteht (fest(t): eigene Stimme statt
 // sprechfassung), wiederholt stumm. -> Zahl der stummen Wiederholungen
+// Satzweise: ein fester Satz (Co.FEST ohne {…}) in einer längeren Fassung spricht nur beim ersten Mal, danach die Fassung ohne ihn
+const FS=Object.values(Co.FEST).filter(t=>!t.includes('{'));
+const saetze=w=>{const a=[];let r=' '+w+' ';for(const f of [...FS].sort((x,y)=>y.length-x.length))if(r.includes(' '+f+' ')){a.push(f);r=r.split(' '+f+' ').join('  ')}
+ return{feste:a,rest:r.replace(/\s+/g,' ').trim()}};
+const ohneFeste=w=>w==null?null:saetze(w).rest;
 const einmalJeRunde=(r,fest=()=>null)=>{const schon=new Set;let stumm=0;
- for(const x of r.filter(y=>y.art=='say')){const w=fest(x.t)??sprechfassung(x.t);
-  if(schon.has(w)){assert.equal(x.v,null,'zweimal gesprochen: '+w);stumm++}else{assert.equal(x.v,w,'stumm ohne Grund: '+x.t);schon.add(w)}}
+ for(const x of r.filter(y=>y.art=='say')){let w=fest(x.t)??sprechfassung(x.t);
+  if(!schon.has(w)&&!FS.includes(w)&&fest(x.t)==null){const {feste}=saetze(w);for(const f of feste)if(schon.has(f))w=(' '+w+' ').split(' '+f+' ').join(' ').trim();else schon.add(f);w=w||null}
+  if(w==null||schon.has(w)){assert.equal(x.v,null,'zweimal gesprochen: '+w);stumm++}else{assert.equal(x.v,w,'stumm ohne Grund: '+x.t);schon.add(w)}}
  return stumm};
 
 test('ST.2: in der Coach-Runde hat jede Meldung eine Stimme – der Satz, wie er dasteht',async()=>{
@@ -139,13 +145,33 @@ test('ST.2 Fallen: jede Meldung spricht, „Dein Zug?“ einmal je Variante ohne
   choose:async l=>{if(l.some(y=>y[0]==KNOPF.wenn)&&!l.some(y=>y[0]==K[0]))return'weiter';const k=K.shift();log.push({art:'runde'});return l.find(y=>y[0]==k)[1]}};
  const e=await fallenLauf(ctx,englund,q,{rng:()=>0});assert.deepEqual(e.bestanden,[true,true,true]);assert.equal(Z.length,0);
  const S=log.filter(x=>x.art=='say');assert.ok(S.some(x=>x.t=='Hier spielst du Sc3.')&&S.some(x=>x.t==Co.FEST.naechste),S.map(x=>x.t).join('\n'));
- for(const x of S)if(x.v!=null){assert.ok(x.v==x.t||x.v==sprechfassung(x.t),x.t);assert.doesNotMatch(x.v,/\(Zug \d+\)/)}
+ for(const x of S)if(x.v!=null){assert.ok(x.v==x.t||ohneFeste(x.v)==ohneFeste(sprechfassung(x.t)),x.t);assert.doesNotMatch(x.v,/\(Zug \d+\)/)}
  // Runden: je Variante ein Abschnitt bis zur Wahl nach dem Abschluss (Zurück und Weiter in der ersten Variante liegen mitten in der Runde)
  const R=[[]];for(const x of log)if(x.art=='runde'){if(R.at(-1).some(y=>y.art=='say'&&[Co.FEST.bestanden,Co.FEST.nichtBestanden].includes(y.t)))R.push([])}else R.at(-1).push(x);
  assert.equal(R.length,5,'vier Runden und der Rest');
  for(const r of R)einmalJeRunde(r,t=>t==Co.FEST.naechste||/^Hier spielst du /.test(t)?t:null);   // Nachprüfung: einmal je Variante
  for(const r of R.slice(0,4)){const A=r.filter(x=>x.art=='ask'&&x.t.startsWith('Dein Zug?'));assert.ok(A.length>1,JSON.stringify(A));
   assert.match(A[0].t,/^Dein Zug\? \(Zug \d+\)$/);assert.deepEqual(A.map(x=>x.v),['Dein Zug?',...A.slice(1).map(()=>null)])}});
+
+// Nachprüfung 3: in „Selbst üben“ begann jede Antwort auf einen eigenen Zug mit „Das ist der Zug deines Repertoires.“ (bzw. „… dieser
+// Übung.“); die Sperre verglich nur ganze Fassungen. Jetzt spricht der feste Satz einmal je Variante, danach die Fassung ohne ihn.
+test('ST.2 Fallen: der feste Satz zum eigenen Zug spricht einmal je Variante, die Schrift behält ihn',async()=>{
+ const mensch=JSON.parse(fs.readFileSync(new URL('../human.json',import.meta.url)));
+ const q={baum,mensch,wert:()=>null,rechne:nie},englund=Co.falleAusLektion(LEK.find(l=>l.id=='englund')),V=Co.varianten(englund,{baum,mensch});
+ const eigene=v=>v.linie.filter((_,i)=>i%2==0),Z=V.flatMap(eigene),F=Co.KNOPF_FALLE,K=[...V.slice(1).map(()=>F.naechste),KNOPF.fertig];
+ const log=[],ctx={talk:{innerHTML:''},B:{can:null,set(){}},say:(t,c='',v=t)=>log.push({art:'say',t,v}),ask(){},
+  bar(){},pause:async()=>{},alive:()=>true,de,acts(){},input:()=>Promise.resolve({m:{san:Z.shift()}}),
+  choose:async l=>{if(l.some(y=>y[0]==KNOPF.wenn))return'weiter';log.push({art:'runde'});const k=K.shift();return l.find(y=>y[0]==k)[1]}};
+ const e=await fallenLauf(ctx,englund,q,{rng:()=>0});assert.ok(e.bestanden.every(Boolean));assert.equal(Z.length,0);
+ const R=runden(log);assert.equal(R.length,V.length);
+ const fest=[Co.FEST.haupt,Co.FEST.linie],hat=(w,f)=>w!=null&&(' '+w+' ').includes(' '+f+' ');let mehrmals=0;
+ for(const r of R){const S=r.filter(x=>x.art=='say');
+  for(const f of fest){const T=S.filter(x=>hat(x.t,f));if(T.length>1)mehrmals++;
+   assert.ok(S.filter(x=>hat(x.v,f)).length<=1,f+' mehrmals im Ton:\n'+S.map(x=>x.v).join('\n'));
+   if(T.length)assert.ok(hat(T[0].v,f),'beim ersten Mal stumm: '+T[0].t);
+   for(const x of T.slice(1))assert.ok(x.v==null||x.v==(' '+sprechfassung(x.t)+' ').split(' '+f+' ').join(' ').trim(),x.t+' || '+x.v)}
+  einmalJeRunde(r,t=>t==Co.FEST.naechste||/^Hier spielst du /.test(t)?t:null)}
+ assert.ok(mehrmals>0,'kein fester Satz zweimal in einer Variante: '+log.map(x=>x.t).join('\n'))});
 
 // ST.2 Lektion (app.js lässt sich nicht importieren: Quelltext wie tests/be.test.mjs)
 test('ST.2 Lektion: „Dein Zug?“ höchstens einmal je Lauf, auch über die Stolperer; keine Zugnummer im Ton; Ziehen bricht den Ton ab',()=>{
