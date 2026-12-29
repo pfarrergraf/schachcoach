@@ -43,7 +43,11 @@ test('Werkzeug: Überschrift mit Tags zählt nicht, Satz je Zahl vertont ist ges
  const Z=new Set([...T.ZAHLEN.map(n=>norm(`Noch einmal ab Zug ${n}.`)),norm('Gut gespielt.')]),hz=k=>Z.has(k);
  assert.equal(T.sprechform('Noch einmal ab Zug §. Gut gespielt.',hz),'ja');Z.delete(norm('Noch einmal ab Zug 20.'));assert.equal(T.sprechform('Noch einmal ab Zug §.',hz),'zusammengesetzt','ein Wert fehlt');
  const S=T.luecken(null,{dateien:['baum.js'],quelle:()=>"async function baumWahl(){talk.innerHTML=`<div class=\"sub\">${n} Stellungen, bis Zug ${t}, ${f} Fallen.</div>`}"});
- assert.equal(S.length,1);assert.match(S[0].grund,/Bericht mit Zahlen/)});
+ assert.equal(S.length,1);assert.match(S[0].grund,/Bericht mit Zahlen/);
+ const W=t=>T.luecken(null,{dateien:['kette.js'],quelle:()=>`async function kettenWahl(){talk.innerHTML=\`<div class="mut">${t}</div>\`}`})[0];
+ assert.ok(W('Ohne Anzeige und ohne Tipp, so weit du kommst.').grund);assert.equal(W('Hier steht ein neuer stummer Satz.').grund,undefined,'nur die bekannten Texte');
+ const lang=Math.max(...JSON.parse(fs.readFileSync(new URL('../linien.json',import.meta.url))).systeme.flatMap(s=>s.linien.map(l=>Math.ceil(l.z.split(' ').length/2))));
+ assert.ok(lang<=T.ZAHLEN.length,`längste Linie ${lang} Züge: ZAHLEN und saetze.js alle() verlängern`)});
 
 // Repo: die Stellen der Spur ru sind zu (stumm, nur HTML, Sprechform), gemessen an der Satzliste von tools/stimme.mjs
 const ST=import('../tools/stimme.mjs'),HS=import('../voice.js');

@@ -108,7 +108,7 @@ export function sprechform(t,has){let z=false,lauf=[];const pruef=()=>{const ok=
 export const STELLEN=[
  ['baum.js','baumWahl','text',/Stellungen, bis Zug/,'Bericht mit Zahlen (Stellungen, Tiefe, Fallen, Übergänge, letztes Sparring): bleibt Anzeige im Kopf'],
  ['kette.js','fehlerRunde','text',/Zug X bis X/,'Kopf mit Zugnummern; die Aufgabenzeile spricht „Noch einmal ab Zug …“ und den Satz dazu (ask, drittes Argument)'],
- ['kette.js','kettenWahl','text',/./,'Auswahlmenü: Beschreibung des Modus wie ein Knopftext; gesprochen wird die Übung selbst'],
+ ['kette.js','kettenWahl','text',/^(?:Ohne Anzeige und ohne Tipp|Ich zeige dir einen Block)/,'Auswahlmenü: Beschreibung des Modus wie ein Knopftext; gesprochen wird die Übung selbst'],
  ['kette.js','pruefen','text',/Ohne Anzeige/,'Kopf der Prüfung; die Aufgabenzeile spricht denselben Inhalt (ask, drittes Argument)']];
 export function grund(x){const t=x.text||'';
  for(const [d,f,a,re,g] of STELLEN)if(x.datei==d&&x.funktion==f&&x.art==a&&re.test(t))return g;
