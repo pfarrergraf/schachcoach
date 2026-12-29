@@ -16,7 +16,7 @@
 // Zwischenstände liegen außerhalb des Repositorys unter $HOME/.cache/schachcoach-vorrat.
 import fs from 'fs';import os from 'os';import crypto from 'crypto';import path from 'path';import zlib from 'zlib';import {fileURLToPath} from 'url';
 import {Chess} from '../chess.js';import {epd,K,folge,art,V,weiter as weiterVon,folgezug as folgezugVon} from '../vorrat.js';
-import {ergebnis,bausteine,K as WK} from '../widerlegung.js';import {PERSON,NAMEN} from '../warum.js';
+import {ergebnis,bausteine,wort,K as WK} from '../widerlegung.js';import {KARTE} from '../saetze.js';import {PERSON,NAMEN} from '../warum.js';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),J=f=>JSON.parse(fs.readFileSync(path.join(ROOT,f),'utf8'));
 export const CACHE=path.join(os.homedir(),'.cache','schachcoach-vorrat');
@@ -258,8 +258,29 @@ export function abweichungen(P){const aus=[];for(const [e,x] of Object.entries(P
 // (FS, MERK, haeufig) oder kommt aus ergebnis() in widerlegung.js (Material vor und nach der Folge); das Fehlerzeichen folgt aus
 // dem Verlust an Gewinnaussicht wie bei Lichess. Ohne Materialgewinn oder Matt am Ende der Folge entfällt der Kandidat, damit
 // kein Satz mehr sagt als die Rechnung. Doppelte (gleiche Stellung, gleicher Fehlerzug) zu vorhandenen Folgen entfallen.
-export const FS={start:'Schau dir diese Stellung genau an.','??':'Das ist ein grober Fehler.','?':'Das ist ein Fehler.',
- richtig:'Richtig ist dieser Zug.',rep:'Dieser Zug steht in deinem Repertoire.',chance:'Damit lässt du die Chance aus.',halb:'Mindestens jeder zweite Spieler auf deiner Stufe zieht hier so.'};
+// BE.34: Einstieg nennt, wer am Zug ist; weitere Fehler derselben Stellung mit „Auch …“, gleiches Ergebnis nicht noch einmal;
+// nach jeder Strafe und beim richtigen Zug die Lage danach aus dem Wert des Baums (KARTE in saetze.js, wort() in widerlegung.js)
+export const FS={du:'Du bist am Zug.',gegner:'Dein Gegner ist am Zug.','??':'Das ist ein grober Fehler.','?':'Das ist ein Fehler.',
+ auch:{'??':'Auch dieser Zug ist ein grober Fehler.','?':'Auch dieser Zug ist ein Fehler.'},gleich:'Das Ergebnis ist dasselbe.',
+ richtig:'Richtig ist dieser Zug.',rep:'Richtig ist dieser Zug aus deinem Repertoire.',chance:'Damit lässt du die Chance aus.',halb:'Mindestens jeder zweite Spieler auf deiner Stufe zieht hier so.'};
+export const danach=cp=>KARTE['danach '+wort(cp)];
+// Sätze eines Fehlers der Folge: vorMk = Zeichen des Fehlers davor (gleich: „Auch …“), vor = Ergebnissatz des Fehlers davor, cp = Wert nach dem Fehler (eigene Sicht)
+export const fehlerSatz=(mk,a,vorMk)=>(vorMk==mk?FS.auch[mk]:FS[mk])+(a?' '+haeufig(a):'');
+export const strafeSatz=(erg,vor,cp)=>(vor===erg.satz?FS.gleich:erg.satz)+' '+danach(cp);
+export const richtigSatz=(z,cp)=>(z.rep?FS.rep:FS.richtig)+' '+danach(cp);
+// Wert nach dem Zug z an der Stellung x aus Sicht der eigenen Seite (x.e eigene Sicht, z.d Sicht des Ziehenden)
+const nachZug=(x,z,eig)=>eig?x.e[0]-z.d:x.e[0]+z.d;
+// Titel sagt, was man lernt: erster Zug der Strafe mit Schach, sonst der Schlag auf die wertvollste Figur, sonst der erste Zug;
+// dazu was die Strafe gewinnt (aus dem Ergebnissatz)
+const WERT={p:1,n:3,b:3,r:5,q:9};
+export function zielVon(st,L){const c=new Chess(st),a=c.turn();let erst=null,s=null;
+ for(const m of L){const x=zug1(c,m);if(!x)break;if(x.color!=a)continue;erst??=x;if(x.captured&&(!s||WERT[x.captured]>WERT[s.captured]))s=x}
+ return/[+#]/.test(erst.san)?{mo:'schach',feld:erst.to}:s?{mo:'schlaegt',feld:s.to}:{mo:'sonst',feld:erst.to}}
+const MOTIV_T={schach:f=>'Das Schach auf '+f,schlaegt:f=>'Der Schlag auf '+f,sonst:f=>'Der Zug nach '+f},MIT_T={schach:f=>'Mit Schach auf '+f,schlaegt:f=>'Mit dem Schlag auf '+f,sonst:f=>'Mit dem Zug nach '+f};
+export function titelVon(name,eig,{mo,feld},erg){const was=erg.satz.match(/gewinnt (.+?)(?: für .+)?\.$/)?.[1];
+ if(mo=='matt')return name+': '+(eig?'Dieser Fehler führt ins Matt':'Nach dem Fehler setzt du matt');
+ if(!was)return null;return name+': '+(eig?MOTIV_T[mo](feld)+' kostet '+was:MIT_T[mo](feld)+' '+was+' gewinnen')}
+export const artVon=(h,eig)=>h.fa?'falle':eig?'fehler':'verwerten';
 export const MERK={
  eigen:{matt:'Prüf vor jedem Zug, ob der Gegner danach matt setzen kann.',schach:'Prüf vor jedem Zug, welche Schachgebote der Gegner danach hat.',
   schlaegt:'Prüf vor jedem Zug, was der Gegner danach schlagen kann.',sonst:'Prüf vor jedem Zug, welche Figuren der Gegner danach angreifen kann.'},
@@ -299,35 +320,47 @@ export function pfade(P){const c=new Chess();for(const m of (SYSTEME[P.id]?.vor|
  while(Q.length){const e=Q.shift(),{s,p}=M.get(e),eig=e.split(' ')[1]==P.seite;
   for(const z of weiterVon(P,e+' 0 1'))if(!M.has(z.fen)){M.set(z.fen,{s:[...s,z.m],p:eig?p:p*(z.a||0)});Q.push(z.fen)}}return M}
 export const FOLGEN_MAX=8,MEHR=2;
+// BE.34: Beginnt die Strafe mit einem Zug ohne Schach, Schlag und Baustein (Rochade, stiller Springerzug), sagt der Merksatz
+// „Züge, die angreifen“ etwas Falsches und der Pfeil zeigt auf nichts: solche Kandidaten entfallen
+export const stillOk=(st,L,erg)=>motiv(st,L[0],erg)!='sonst'||bausteine(st,L[0]).length>0;
 // Name der Eröffnung (openings.json, ohne ECO-Schlüssel und ohne Abspiel) zur letzten benannten Stellung der Zugfolge
 const nameVon=(O,ms)=>{const c=new Chess();let n=null;for(const m of ms){c.move(m);const x=O?.[c.fen().split(' ').slice(0,3).join(' ')];if(x)n=x.replace(/^[A-E]\d\d /,'').split(':')[0].trim()}return n};
-// -> {folgen, zahl:{kandidaten, doppelt, schwach, ohneGewinn}}. Je Stellung eine Folge: der häufigste Fehler (Fallen zuerst)
+// -> {folgen, zahl:{kandidaten, doppelt, schwach, ohneGewinn, still}}. Je Stellung eine Folge: der häufigste Fehler (Fallen zuerst)
 // ganz, bis zu MEHR weitere Fehler derselben Stellung mit ihrer Strafe dahinter. vorhanden = Set 'EPD SAN' der Fehlerzüge
 // vorhandener Folgen, namen = openings.json.
-export function folgenAus(P,{vorhanden=new Set,namen=null,max=FOLGEN_MAX}={}){const S=SYSTEME[P.id],G=new Map,zahl={kandidaten:0,doppelt:0,schwach:0,ohneGewinn:0};
+export function folgenAus(P,{vorhanden=new Set,namen=null,max=FOLGEN_MAX}={}){const S=SYSTEME[P.id],G=new Map,zahl={kandidaten:0,doppelt:0,schwach:0,ohneGewinn:0,still:0};
  for(const [e,{s,p}] of pfade(P)){const x=P.k[e],eig=e.split(' ')[1]==P.seite,fen=e+' 0 1';
   for(const z of x.z){if(z.k!='f'||!((z.a||0)>=K.ANTEIL_MIN||z.fa))continue;zahl.kandidaten++;
    if(vorhanden.has(e+' '+z.m)){zahl.doppelt++;continue}
    const mk=zeichen(eig?x.e[0]:-x.e[0],z.d);if(mk!='?'&&mk!='??'){zahl.schwach++;continue}
    const c=new Chess(fen);c.move(z.m);const st=c.fen(),{L,erg}=schnitt(st,linie(P,fen,z));if(erg.art=='nichts'||!L.length){zahl.ohneGewinn++;continue}
+   if(!stillOk(st,L,erg)){zahl.still++;continue}
    if(!G.has(e))G.set(e,{e,s,p,x,eig,K:[]});G.get(e).K.push({z,mk,st,L,erg})}}
  const fa=g=>g.K.some(k=>k.z.fa),w=g=>g.p*g.K.reduce((a,k)=>a+(k.z.a||0),0);
  for(const g of G.values())g.K.sort((u,v)=>!!v.z.fa-!!u.z.fa||(v.z.a||0)-(u.z.a||0)||(u.z.m<v.z.m?-1:1));
  const L0=[...G.values()].sort((u,v)=>fa(v)-fa(u)||w(v)-w(u)||(u.e<v.e?-1:1));
- const folgen=L0.slice(0,max).map((g,i)=>{const {s,eig,x}=g,pfad=s.join(' '),[h,...mehr]=g.K.slice(0,1+MEHR),fen=g.e+' 0 1',zn=Math.floor(s.length/2)+1,teile=[];
-  const fz=k=>[k.z.m,FS[k.mk]+(k.z.a?' '+haeufig(k.z.a):''),{m:k.mk}],strafe=k=>[k.L.join(' '),k.erg.satz],nach=k=>(pfad+' '+k.z.m).trim();
-  if(eig){teile.push({k:'Hier darfst du nicht hineintappen',s:pfad,z:[FS.start,fz(h),strafe(h)]});
+ const folgen=L0.slice(0,max).map((g,i)=>{const {s,eig,x}=g,pfad=s.join(' '),fen=g.e+' 0 1',zn=Math.floor(s.length/2)+1,teile=[];
+  // weitere Fehler nur, wenn keiner ihrer Sätze in der Folge schon steht (gleiche Häufigkeit und gleiches Zeichen, dasselbe Ergebnis wie zwei davor)
+  const saetze=(L,k)=>{const p=L.at(-1);return[fehlerSatz(k.mk,k.z.a,p?.mk),strafeSatz(k.erg,p?p.erg.satz:null,nachZug(x,k.z,eig))]},K3=[g.K[0]],da=saetze([],g.K[0]);
+  for(const k of g.K.slice(1)){if(K3.length>MEHR)break;const t=saetze(K3,k);if(t.some(y=>da.includes(y)))continue;K3.push(k);da.push(...t)}
+  const [h,...mehr]=K3;
+  const fz=k=>{const j=K3.indexOf(k);return[k.z.m,fehlerSatz(k.mk,k.z.a,j?K3[j-1].mk:null),{m:k.mk}]},nach=k=>(pfad+' '+k.z.m).trim();
+  const strafe=k=>{const j=K3.indexOf(k);return[k.L.join(' '),strafeSatz(k.erg,j?K3[j-1].erg.satz:null,nachZug(x,k.z,eig))]};
+  if(eig){teile.push({k:'Hier darfst du nicht hineintappen',s:pfad,z:[FS.du,fz(h),strafe(h)]});
    for(const k of mehr)teile.push({k:'Hier darfst du nicht hineintappen',s:pfad,z:[fz(k),strafe(k)]});
    const r=folgezugVon(P,fen),rr=r&&'bg'.includes(r.k)?r:bestVon(x);
-   teile.push({k:'So geht es richtig',s:pfad,z:[[rr.m,FS.richtig+(rr.rep?' '+FS.rep:''),{a:uciVon(fen,rr.m)}]]})}
-  else{teile.push({k:'Der Fehler des Gegners',s:pfad,z:[FS.start,fz(h)]},{k:'So nutzt du den Fehler',z:[strafe(h)]});
+   teile.push({k:'So geht es richtig',s:pfad,z:[[rr.m,richtigSatz(rr,nachZug(x,rr,true)),{a:uciVon(fen,rr.m)}]]})}
+  else{teile.push({k:'Der Fehler des Gegners',s:pfad,z:[FS.gegner,fz(h)]},{k:'So nutzt du den Fehler',z:[strafe(h)]});
    const y=P.k[epd(h.st)],alt=y&&y.z.filter(v=>v.k=='f'&&(v.a||0)>=K.ANTEIL_MIN).map(v=>({v,m:zeichen(y.e[0],v.d)})).filter(q=>q.m=='?'||q.m=='??').sort((u,v)=>v.v.a-u.v.a)[0];
    if(alt)teile.push({k:'Hier darfst du nicht hineintappen',s:nach(h),z:[[alt.v.m,FS[alt.m]+' '+FS.chance,{m:alt.m}]]});
    for(const k of mehr)teile.push({k:'Der Fehler des Gegners',s:pfad,z:[fz(k)]},{k:'So nutzt du den Fehler',z:[strafe(k)]})}
   teile.push({k:'Merksatz',s:nach(h),z:[['',MERK[eig?'eigen':'gegner'][motiv(h.st,h.L[0],h.erg)],{a:uciVon(h.st,h.L[0])+(eig?'r':'')}]]});
-  const q=g.K.slice(0,1+MEHR).map(k=>{const o={m:k.z.m,d:k.z.d,t:k.z.t};for(const f of ['a','n','fa'])if(k.z[f]!=null)o[f]=k.z[f];return o});
-  return{id:'vr-'+P.id+'-'+(i+1),gruppe:S.gruppe,side:P.seite,titel:(nameVon(namen,[...s,h.z.m])||S.name)+': '+(eig?'Vorsicht im ':'Der Fehler des Gegners im ')+zn+'. Zug',
+  const q=K3.map(k=>{const o={m:k.z.m,d:k.z.d,t:k.z.t};for(const f of ['a','n','fa'])if(k.z[f]!=null)o[f]=k.z[f];return o});
+  const name=nameVon(namen,[...s,h.z.m])||S.name,titel0=name+': '+(eig?'Vorsicht im ':'Der Fehler des Gegners im ')+zn+'. Zug',mo=motiv(h.st,h.L[0],h.erg);
+  return{id:'vr-'+P.id+'-'+(i+1),gruppe:S.gruppe,side:P.seite,art:artVon(h.z,eig),titel:titelVon(name,eig,mo=='matt'?{mo}:zielVon(h.st,h.L),h.erg)||titel0,
    kurz:h.erg.satz.replace(/\.$/,''),teile,q:{e:g.e,w:x.e,z:q}}});
+ // gleicher Titel im System: ab dem zweiten mit Nummer
+ const T=new Map;for(const f of folgen){const n=(T.get(f.titel)||0)+1;T.set(f.titel,n);if(n>1)f.titel+=' ('+n+')'}
  return{folgen,zahl}}
 // Wächter für fertige Folgen ohne Rechnung: Quelle steht so im Paket, Zeichen passt zum Wert, Folge ist die des Baums und
 // endet mit dem genannten Ergebnis, Sätze ohne Person, Name und englische Figurenbuchstaben -> Liste der Befunde
@@ -335,18 +368,21 @@ const SAN_IM_TEXT=/(?<![\wäöü])(?:[NBQR][a-h]?[1-8]?x?[a-h][1-8]|O-O)/;
 export function pruefeFolgen(F,P){const aus=[];if(F.paket!==P.rep?.pruef)aus.push('Folgen passen nicht zum Paket (Prüfsumme)');
  for(const f of F.folgen||[]){const wo=f.id+': ',q=f.q||{},x=P.k[q.e],T=f.teile.flatMap(t=>t.z);
   if(!x||x.e.join()!==String(q.w)||!q.z?.length){aus.push(wo+'Stellung nicht im Paket');continue}
-  const eig=q.e.split(' ')[1]==P.seite;
+  const eig=q.e.split(' ')[1]==P.seite;let vor=null,vorMk=null;
+  if(f.art!==artVon(q.z[0],eig))aus.push(wo+'Art passt nicht: '+f.art);
+  if(F.folgen.filter(g=>g.titel==f.titel).length>1)aus.push(wo+'Titel doppelt: '+f.titel);
   for(const y of q.z){const z=x.z.find(v=>v.m==y.m);
    if(!z||z.d!==y.d||z.t!==y.t||z.k!=='f'||z.a!==y.a||z.n!==y.n||z.fa!==y.fa){aus.push(wo+y.m+': Quelle nicht im Paket');continue}
    if(!Number.isInteger(y.t)||y.t<=0)aus.push(wo+y.m+': Wert ohne Tiefe');
    const mk=zeichen(eig?x.e[0]:-x.e[0],y.d),c=new Chess(q.e+' 0 1');c.move(y.m);const {L,erg}=schnitt(c.fen(),linie(P,q.e+' 0 1',z));
    const i=T.findIndex(v=>Array.isArray(v)&&v[0]==y.m),fz=T[i],sf=T.slice(i+1).find(Array.isArray);
    if(!fz||fz[2]?.m!==mk||mk!='?'&&mk!='??')aus.push(wo+y.m+': Fehlerzeichen passt nicht zum Wert ('+mk+')');
-   else if(fz[1]!==FS[mk]+(y.a?' '+haeufig(y.a):''))aus.push(wo+y.m+': Satz zum Fehlerzug passt nicht');
-   if(!sf||sf[0]!==L.join(' ')||sf[1]!==erg.satz||erg.art=='nichts')aus.push(wo+y.m+': Folge oder Ergebnis passt nicht zum Baum')}
+   else if(fz[1]!==fehlerSatz(mk,y.a,vorMk))aus.push(wo+y.m+': Satz zum Fehlerzug passt nicht');
+   if(!stillOk(c.fen(),L,erg))aus.push(wo+y.m+': Strafe beginnt mit einem stillen Zug');
+   if(!sf||sf[0]!==L.join(' ')||sf[1]!==strafeSatz(erg,vor,nachZug(x,z,eig))||erg.art=='nichts')aus.push(wo+y.m+': Folge oder Ergebnis passt nicht zum Baum');vor=erg.satz;vorMk=mk}
   // „So geht es richtig“ nur mit bestem oder gleich gutem Zug; „die Chance auslassen“ nur mit häufigem Fehler nach dem Fehler des Gegners
   for(const t of f.teile){const v=t.z.find(Array.isArray);if(!v)continue;
-   if(t.k=='So geht es richtig'){const z=x.z.find(y=>y.m==v[0]);if(!z||!'bg'.includes(z.k)||v[1]!==FS.richtig+(z.rep?' '+FS.rep:''))aus.push(wo+'richtiger Zug nicht bester oder gleich gut: '+v[0])}
+   if(t.k=='So geht es richtig'){const z=x.z.find(y=>y.m==v[0]);if(!z||!'bg'.includes(z.k)||v[1]!==richtigSatz(z,nachZug(x,z,true)))aus.push(wo+'richtiger Zug nicht bester oder gleich gut: '+v[0])}
    if(v[1]?.endsWith(FS.chance)){const c=new Chess();for(const m of (t.s||'').split(' ').filter(Boolean))zug1(c,m);const y=P.k[epd(c.fen())],z=y?.z.find(w=>w.m==v[0]),mk=z&&zeichen(y.e[0],z.d);
     if(eig||!z||z.k!='f'||!((z.a||0)>=K.ANTEIL_MIN)||v[2]?.m!==mk||v[1]!==FS[mk]+' '+FS.chance)aus.push(wo+'ausgelassene Chance nicht belegt: '+v[0])}}
   for(const t of [f.titel,f.kurz,...T.map(v=>typeof v=='string'?v:v[1])]){if(SAN_IM_TEXT.test(t))aus.push(wo+'englische Zugschrift: '+t);if(/\{\w+\}/.test(t))aus.push(wo+'Platzhalter: '+t)}

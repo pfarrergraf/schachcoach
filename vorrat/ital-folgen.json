@@ -8,14 +8,15 @@
    "id": "vr-ital-1",
    "gruppe": "Italienisch und Evans-Gambit (Weiß)",
    "side": "w",
-   "titel": "Italienische Partie: Vorsicht im 4. Zug",
+   "art": "falle",
+   "titel": "Italienische Partie: Der Schlag auf e5 kostet einen Springer",
    "kurz": "Schwarz gewinnt einen Springer",
    "teile": [
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "e4 e5 Nf3 Nc6 Bc4 Nd4",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Du bist am Zug.",
       [
        "Nxe5",
        "Das ist ein grober Fehler. Etwa jeder vierte Spieler auf deiner Stufe zieht hier so.",
@@ -25,7 +26,7 @@
       ],
       [
        "Qg5 O-O Qxe5",
-       "Schwarz gewinnt einen Springer."
+       "Schwarz gewinnt einen Springer. Danach ist die Stellung ausgeglichen."
       ]
      ]
     },
@@ -35,14 +36,14 @@
      "z": [
       [
        "Bxf7+",
-       "Das ist ein grober Fehler. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
+       "Auch dieser Zug ist ein grober Fehler. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
        "Kxf7 Nxe5+ Ke8",
-       "Schwarz gewinnt einen Läufer für einen Bauern."
+       "Schwarz gewinnt einen Läufer für einen Bauern. Danach stehst du leicht schlechter."
       ]
      ]
     },
@@ -52,7 +53,7 @@
      "z": [
       [
        "Nxd4",
-       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       "Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du leicht besser.",
        {
         "a": "f3d4"
        }
@@ -102,14 +103,15 @@
    "id": "vr-ital-2",
    "gruppe": "Italienisch und Evans-Gambit (Weiß)",
    "side": "w",
-   "titel": "Italienische Partie: Der Fehler des Gegners im 5. Zug",
+   "art": "verwerten",
+   "titel": "Italienische Partie: Mit Schach auf f7 einen Bauern gewinnen",
    "kurz": "Weiß gewinnt einen Bauern",
    "teile": [
     {
      "k": "Der Fehler des Gegners",
      "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Dein Gegner ist am Zug.",
       [
        "Bc5",
        "Das ist ein grober Fehler. Etwa jeder siebte Spieler auf deiner Stufe zieht hier so.",
@@ -124,7 +126,7 @@
      "z": [
       [
        "Bxf7+",
-       "Weiß gewinnt einen Bauern."
+       "Weiß gewinnt einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -176,14 +178,15 @@
    "id": "vr-ital-3",
    "gruppe": "Italienisch und Evans-Gambit (Weiß)",
    "side": "w",
-   "titel": "Italienische Partie: Der Fehler des Gegners im 5. Zug",
+   "art": "verwerten",
+   "titel": "Italienische Partie: Mit dem Schlag auf e6 einen Läufer und einen Bauern gewinnen",
    "kurz": "Weiß gewinnt einen Läufer und einen Bauern für einen Springer",
    "teile": [
     {
      "k": "Der Fehler des Gegners",
      "s": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d6 Ng5",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Dein Gegner ist am Zug.",
       [
        "Be6",
        "Das ist ein grober Fehler. Etwa jeder zweite Spieler auf deiner Stufe zieht hier so.",
@@ -198,7 +201,7 @@
      "z": [
       [
        "Nxe6 fxe6 Bxe6",
-       "Weiß gewinnt einen Läufer und einen Bauern für einen Springer."
+       "Weiß gewinnt einen Läufer und einen Bauern für einen Springer. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -233,7 +236,7 @@
      "z": [
       [
        "Nxf7 Bxd1 Nxd8 Bxc2 Nxc6 Bxb1 Nxe5",
-       "Weiß gewinnt einen Bauern."
+       "Weiß gewinnt einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -255,7 +258,7 @@
      "z": [
       [
        "Nxf7 Qd7 Nxh8 d5 exd5",
-       "Weiß gewinnt einen Turm und zwei Bauern."
+       "Weiß gewinnt einen Turm und zwei Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -308,14 +311,15 @@
    "id": "vr-ital-4",
    "gruppe": "Italienisch und Evans-Gambit (Weiß)",
    "side": "w",
-   "titel": "Italienische Partie: Der Fehler des Gegners im 6. Zug",
+   "art": "verwerten",
+   "titel": "Italienische Partie: Mit dem Schlag auf c5 einen Bauern gewinnen",
    "kurz": "Weiß gewinnt einen Bauern",
    "teile": [
     {
      "k": "Der Fehler des Gegners",
      "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Nxd4 Qxd4",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Dein Gegner ist am Zug.",
       [
        "c5",
        "Das ist ein Fehler. Etwa jeder siebte Spieler auf deiner Stufe zieht hier so.",
@@ -330,7 +334,7 @@
      "z": [
       [
        "Qd5 Qf6 O-O Ne7 Qxc5",
-       "Weiß gewinnt einen Bauern."
+       "Weiß gewinnt einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -352,7 +356,7 @@
      "z": [
       [
        "Qd5 Bb4+ c3 Qh4 cxb4 Nf6 Qxf7+",
-       "Weiß gewinnt einen Läufer und einen Bauern."
+       "Weiß gewinnt einen Läufer und einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -398,14 +402,15 @@
    "id": "vr-ital-5",
    "gruppe": "Italienisch und Evans-Gambit (Weiß)",
    "side": "w",
-   "titel": "Italienische Partie: Der Fehler des Gegners im 5. Zug",
+   "art": "verwerten",
+   "titel": "Italienische Partie: Mit Schach auf f7 einen Bauern gewinnen (2)",
    "kurz": "Weiß gewinnt einen Bauern",
    "teile": [
     {
      "k": "Der Fehler des Gegners",
      "s": "e4 e5 Nf3 Nc6 Bc4 Nd4 Nxd4 exd4 O-O",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Dein Gegner ist am Zug.",
       [
        "Bc5",
        "Das ist ein grober Fehler. Etwa jeder vierte Spieler auf deiner Stufe zieht hier so.",
@@ -420,7 +425,7 @@
      "z": [
       [
        "Bxf7+",
-       "Weiß gewinnt einen Bauern."
+       "Weiß gewinnt einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -459,14 +464,15 @@
    "id": "vr-ital-6",
    "gruppe": "Italienisch und Evans-Gambit (Weiß)",
    "side": "w",
-   "titel": "Italienische Partie: Vorsicht im 6. Zug",
+   "art": "fehler",
+   "titel": "Italienische Partie: Der Schlag auf c6 kostet einen Springer",
    "kurz": "Schwarz gewinnt einen Springer",
    "teile": [
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Bc5",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Du bist am Zug.",
       [
        "Nxc6",
        "Das ist ein grober Fehler. Mindestens jeder zweite Spieler auf deiner Stufe zieht hier so.",
@@ -476,7 +482,7 @@
       ],
       [
        "Qf6 O-O dxc6",
-       "Schwarz gewinnt einen Springer."
+       "Schwarz gewinnt einen Springer. Danach stehst du leicht besser."
       ]
      ]
     },
@@ -486,7 +492,7 @@
      "z": [
       [
        "Bxf7+",
-       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       "Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du deutlich besser.",
        {
         "a": "c4f7"
        }
@@ -528,17 +534,18 @@
    "id": "vr-ital-7",
    "gruppe": "Italienisch und Evans-Gambit (Weiß)",
    "side": "w",
-   "titel": "Italienische Partie: Der Fehler des Gegners im 4. Zug",
-   "kurz": "Weiß gewinnt einen Läufer",
+   "art": "verwerten",
+   "titel": "Italienische Partie: Mit dem Schlag auf d5 einen Springer gewinnen",
+   "kurz": "Weiß gewinnt einen Springer",
    "teile": [
     {
      "k": "Der Fehler des Gegners",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4",
+     "s": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d5 exd5 Nxd5 O-O",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Dein Gegner ist am Zug.",
       [
-       "f6",
-       "Das ist ein grober Fehler. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
+       "Bd6",
+       "Das ist ein grober Fehler. Etwa jeder fünfzehnte Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
@@ -549,31 +556,18 @@
      "k": "So nutzt du den Fehler",
      "z": [
       [
-       "Nh4 d5 exd5 Nxd4 c3 Bg4 Qxg4",
-       "Weiß gewinnt einen Läufer."
-      ]
-     ]
-    },
-    {
-     "k": "Hier darfst du nicht hineintappen",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 f6",
-     "z": [
-      [
-       "dxe5",
-       "Das ist ein Fehler. Damit lässt du die Chance aus.",
-       {
-        "m": "?"
-       }
+       "Bxd5",
+       "Weiß gewinnt einen Springer. Danach stehst du deutlich besser."
       ]
      ]
     },
     {
      "k": "Der Fehler des Gegners",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4",
+     "s": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d5 exd5 Nxd5 O-O",
      "z": [
       [
-       "Nxd4",
-       "Das ist ein grober Fehler. Etwa jeder fünfzigste Spieler auf deiner Stufe zieht hier so.",
+       "Nf6",
+       "Auch dieser Zug ist ein grober Fehler. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
@@ -584,45 +578,45 @@
      "k": "So nutzt du den Fehler",
      "z": [
       [
-       "Nxe5 Bc5 Bxf7+ Kf8 Ng6+ Kxf7 Nxh8+",
-       "Weiß gewinnt einen Turm und zwei Bauern für einen Läufer."
+       "Ng5 Be6 Nxe6 fxe6 Bxe6",
+       "Weiß gewinnt einen Läufer und einen Bauern für einen Springer. Danach stehst du deutlich besser."
       ]
      ]
     },
     {
      "k": "Merksatz",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 f6",
+     "s": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d5 exd5 Nxd5 O-O Bd6",
      "z": [
       [
        "",
-       "Nach einem Fehler des Gegners such zuerst nach Zügen, die angreifen.",
+       "Nach einem Fehler des Gegners such zuerst nach Schlagzügen.",
        {
-        "a": "f3h4"
+        "a": "c4d5"
        }
       ]
      ]
     }
    ],
    "q": {
-    "e": "r1bqkbnr/pppp1pp1/2n4p/4p3/2BPP3/5N2/PPP2PPP/RNBQK2R b KQkq -",
+    "e": "r1bqkb1r/ppp2ppp/2n5/3np3/2B5/3P1N2/PPP2PPP/RNBQ1RK1 b kq -",
     "w": [
-     54,
+     33,
      24
     ],
     "z": [
      {
-      "m": "f6",
-      "d": 551,
+      "m": "Bd6",
+      "d": 618,
       "t": 20,
-      "a": 0.0248,
-      "n": 113
+      "a": 0.0579,
+      "n": 33
      },
      {
-      "m": "Nxd4",
-      "d": 597,
+      "m": "Nf6",
+      "d": 207,
       "t": 20,
-      "a": 0.0223,
-      "n": 102
+      "a": 0.0474,
+      "n": 27
      }
     ]
    }
@@ -631,19 +625,20 @@
    "id": "vr-ital-8",
    "gruppe": "Italienisch und Evans-Gambit (Weiß)",
    "side": "w",
-   "titel": "Italienische Partie: Der Fehler des Gegners im 7. Zug",
+   "art": "verwerten",
+   "titel": "Italienische Partie: Mit dem Schlag auf e5 einen Bauern gewinnen",
    "kurz": "Weiß gewinnt einen Bauern",
    "teile": [
     {
      "k": "Der Fehler des Gegners",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5",
+     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 d6 dxe5",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Dein Gegner ist am Zug.",
       [
-       "Qe7",
-       "Das ist ein Fehler. Etwa jeder vierte Spieler auf deiner Stufe zieht hier so.",
+       "Nxe5",
+       "Das ist ein grober Fehler. Etwa jeder fünfte Spieler auf deiner Stufe zieht hier so.",
        {
-        "m": "?"
+        "m": "??"
        }
       ]
      ]
@@ -652,67 +647,38 @@
      "k": "So nutzt du den Fehler",
      "z": [
       [
-       "O-O Nh5 Nc3 d6 Qd1 g6 exd6",
-       "Weiß gewinnt einen Bauern."
-      ]
-     ]
-    },
-    {
-     "k": "Der Fehler des Gegners",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5",
-     "z": [
-      [
-       "Nh5",
-       "Das ist ein Fehler. Etwa jeder achte Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "?"
-       }
-      ]
-     ]
-    },
-    {
-     "k": "So nutzt du den Fehler",
-     "z": [
-      [
-       "Nc3 d5 Bxd5",
-       "Weiß gewinnt einen Bauern."
+       "Nxe5 dxe5 Bxf7+",
+       "Weiß gewinnt einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
     {
      "k": "Merksatz",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Nxd4 Qxd4 Nf6 e5 Qe7",
+     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 d6 dxe5 Nxe5",
      "z": [
       [
        "",
-       "Nach einem Fehler des Gegners such zuerst nach Zügen, die angreifen.",
+       "Nach einem Fehler des Gegners such zuerst nach Schlagzügen.",
        {
-        "a": "e1g1"
+        "a": "f3e5"
        }
       ]
      ]
     }
    ],
    "q": {
-    "e": "r1bqkb1r/pppp1pp1/5n1p/4P3/2BQ4/8/PPP2PPP/RNB1K2R b KQkq -",
+    "e": "r1bqkbnr/ppp2pp1/2np3p/4P3/2B1P3/5N2/PPP2PPP/RNBQK2R b KQkq -",
     "w": [
-     270,
+     74,
      24
     ],
     "z": [
      {
-      "m": "Qe7",
-      "d": 207,
+      "m": "Nxe5",
+      "d": 229,
       "t": 20,
-      "a": 0.2733,
-      "n": 44
-     },
-     {
-      "m": "Nh5",
-      "d": 180,
-      "t": 24,
-      "a": 0.1242,
-      "n": 20
+      "a": 0.2082,
+      "n": 91
      }
     ]
    }
