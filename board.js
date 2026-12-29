@@ -56,7 +56,9 @@ export class Board{
  // Stellung), einen erwarteten Zug (can) und eigene Zeichen der Übung (nicht leere arrows, badge, hint) – die Übung hat dann das Brett.
  zeig(b){this.vf=b||null;this.el.classList.toggle('vf',!!b);this.el.classList.toggle('zv',!!b?.variante);this.bild()}
  halt(){this.onstop?.();if(this.vf)this.zeig(null)}
- get can(){return this.vf?null:this._can}
+ // ZG.10: ein Bild nur mit Marken in der echten Stellung (kein Zug) sperrt nicht – wer einen Zug erwartet, sieht ihn weiter erwartet
+ get can(){return this.vf&&!this.offen()?null:this._can}
+ offen(){const v=this.vf,l=f=>f.split(' ').slice(0,3).join(' ');return!!v&&v.zug==null&&l(v.fen)==l(this.game.fen())}
  // ZG.3: wird ein Zug erwartet, endet eine laufende Vorführung (das Brett ist dann nie gesperrt, Zeitmessungen zählen sie nicht)
  set can(v){this._can=v;if(v&&this.vf)this.halt();if(v)this.onwarte?.()}
  mine(s){const p=s&&this.game.get(s);return this.can&&p&&p.color==this.game.turn()&&p.color==this.can}

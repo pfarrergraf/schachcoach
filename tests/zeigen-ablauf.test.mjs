@@ -89,4 +89,9 @@ test('Vorführung: steht ein Zug aus, beendet der erste Tipp sie und wählt die 
  const D=brett();D.set(g.fen());D.zeig(A[0]);tipp(D,'c1');assert.equal(D.vf,null);assert.equal(D.sel,null);
  // ebenso die Tastatur: die erste Taste beendet sie und wirkt (Feld e2 vorgewählt), ohne ausstehenden Zug wählt sie nichts
  const E=brett();E.set(g.fen());E.can='w';E.zeig(A[0]);E.key({key:'Enter',preventDefault(){}});assert.equal(E.vf,null);assert.equal(E.sel,'e2');
- const F=brett();F.set(g.fen());F.zeig(A[0]);F.key({key:'Enter',preventDefault(){}});assert.equal(F.vf,null);assert.equal(F.sel,null)});
+ const F=brett();F.set(g.fen());F.zeig(A[0]);F.key({key:'Enter',preventDefault(){}});assert.equal(F.vf,null);assert.equal(F.sel,null);
+ // ZG.10: ein Bild nur mit Marken in der echten Stellung sperrt nicht (Leser von B.can sehen den ausstehenden Zug weiter), ein Zug-Bild schon
+ const R=ablauf(schritte('Der Läufer c1 greift nichts an, e5 ist schwach. Spiel Lf4.',g.fen(),{seite:'w'}));assert.ok(R[0].zug==null&&R.at(-1).zug);
+ const G=brett();let gz=null;G.onmove=m=>gz=m.san;G.set(g.fen());G.can='w';G.zeig(R[0]);assert.ok(G.vf);assert.equal(G.can,'w','reine Marken: Zug weiter erwartet');
+ G.zeig(R.at(-1));assert.equal(G.can,null,'Zug-Bild sperrt');G.zeig(A[0]);assert.equal(G.can,null,'fremde Stellung sperrt');
+ G.zeig(R[0]);tipp(G,'c1');assert.equal(G.vf,null);assert.equal(G.sel,'c1');tipp(G,'f4');assert.equal(gz,'Bf4')});

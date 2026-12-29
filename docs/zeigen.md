@@ -62,7 +62,8 @@ nennen, läuft ihre Vorführung von selbst, wenn sie nur Marken in der echten St
 Figuren, Pfeile, kein Zug. Die Bilder werden dazu beim Start mit der ausstehenden Eingabe berechnet (`verdeckt()`), ein
 Lösungszug fällt also heraus; bleibt ein Zug übrig (etwa eine Drohung des Gegners), läuft sie nur auf Tippen. Der erste Tipp
 aufs Brett oder die erste Taste beendet die Vorführung und zählt zugleich als Eingabe (Figur wählen, ziehen); kein Zug geht
-verloren. Uhr, eigene Zeichen der Übung und ein neuer Stand sperren wie bisher.
+verloren. Solange nur solche Marken stehen, gilt der Zug weiter als erwartet (`B.can`); erst ein Bild mit Zug oder aus einer
+anderen Stellung sperrt das Brett. Uhr, eigene Zeichen der Übung und ein neuer Stand sperren wie bisher.
 
 Als genannt zählen:
 
