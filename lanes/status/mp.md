@@ -24,6 +24,18 @@
   Gegenprobe mit einem echten App-Paket steht aus, bis die App-Seite (MA) da ist.
 - Gate grün: 1376/1376, `node tools/check.mjs` ohne Fehler (3 Hinweise wie auf main).
 
+- MP.3 erledigt (bereit 59a1fc0). `tools/mitdenken.py abschrift`: ASR-Schritt als eigener Prozess im Venv `~/parakeet_uv`
+  (interner Unterbefehl `_asr`, faster-whisper large-v3, Deutsch, Wortzeiten), immer über `kai gpu run --klasse stapel`;
+  Coach- und Lückenzeiten stummgeschaltet, Silero-VAD-Sprache mitgeliefert. Nachbearbeitung (stdlib + python-chess):
+  Coach/Lücken/Stille/Floskeln/Schleifen verwerfen, Sätze bilden, Züge nur richtigstellen, wenn genau ein legaler Zug der
+  Seite am Zug passt (deutsch: Sf3, Lxe5, O-O), Wortlaut bleibt daneben. Ergebnis `roh.json` + `abschrift.json` je Paket.
+- Modellvergleich an drei mit Qwen3-TTS VoiceDesign gesprochenen erfundenen Partien (Tabelle in `docs/mitdenken-pc.md`):
+  large-v3 14/16 Züge, 0 falsch, WER 6 %; Parakeet v3 13/16 (nur CPU, NeMo-CUDA-Fehler); primeline 13/16 erst nach
+  CTranslate2-Wandlung; CrisperWhisper unbrauchbar. Ganzer Weg holen → abschrift an den drei Paketen: 12,5 s mit Laden.
+- Test `tests/mp3.test.mjs`: Normalisierung (legal/mehrdeutig/unmöglich/Gegnerzug/Beschreibung/Rochade/Kurzschrift),
+  Filter und Stellung je Zeit, Befehl mit Ersatz für kai (Fehlermeldung ohne Pfade, Fertiges übersprungen).
+- Gate grün: 1387/1387, `node tools/check.mjs` ohne Fehler (3 Hinweise wie auf main).
+
 ## Nächster Schritt
 
-MP.3 `abschrift` (siehe Beiblatt `next`).
+MP.4 `zuordnen` (siehe Beiblatt `next`).

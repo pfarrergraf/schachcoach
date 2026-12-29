@@ -1,14 +1,14 @@
 {
  "lane": "mp",
- "ready": "dd96bd4",
+ "ready": "59a1fc0",
  "done": false,
  "waits_on": [],
  "wiring": [],
  "questions": [],
- "next": "MP.3 `abschrift` in tools/mitdenken.py (MP.2 fertig: holen legt je Paket <Ablage>/<stamm>-<hash8>/kopf.json + ton.<endung> ab, Ablage = MEINE_DIR bzw. meine.py-Ordner + 'denken'; Funktionen entschluessele(), pruefe_scm1(), endung()). Zuerst Testaufnahmen: drei erfundene Partien mit Schachwörtern (\"Springer eff drei\", \"Läufer schlägt e5\", \"Rochade\") mit der vorhandenen TTS-Umgebung sprechen lassen (Ort der TTS-Umgebung im Repo/tools suchen, GPU nur über kai gpu run --klasse stapel --name mp), Ton nur in tmp. Dann faster-whisper large-v3, large-v3-german, CrisperWhisper, Parakeet v3 (nur schon vorhandene Modelle, offline) an den drei vergleichen, das beste nehmen; Wort-Zeitstempel, Coach-Zeiten aus kopf.coach ausblenden, Halluzinationen in Stille verwerfen, Zug-Normalisierung nur wenn legal in der Stellung (vor-FEN aus kopf.zuege). Test tests/mp3.test.mjs nur für die reine Normalisierung/Filterlogik (ohne GPU). Achtung: der lanes-Hook verweigert Bash-Befehle, deren Text den Punkt-cache-Pfad oder 'audio/' enthält – solche Texte nur mit Write/Edit schreiben. Nach Landung der App-Seite (Spur MA) ein echtes App-Paket gegen holen prüfen (bisher nur mit Node-WebCrypto gebauten Paketen gegengeprüft).",
+ "next": "MP.4 `zuordnen` in tools/mitdenken.py (MP.3 fertig: abschrift legt je Paket abschrift.json ab, Schema in docs/mitdenken-pc.md Abschnitt Abschreiben: saetze[{von,bis,wortlaut,text,zuege[{wortlaut,san,uci,vor,von,bis}]}], Zeiten ms ab Tonbeginn; wiederverwendbar: stellung_bei(kopf, ms), finde_zuege(), deutsch_san(), nachbearbeite()). Jeden Satz dem Zug zuordnen, vor dem er fiel (erster eigener Zug mit t > Satzbeginn), dazu Stellung, gespielter Zug, Bedenkzeit (t minus t des Vorzugs), Stockfish: drei beste Züge, Verlust des gespielten Zugs, Drohung des Gegners (Nullzug) – Engine so finden wie tools/meine.py analyse. Ausgabe je Partie als Arbeitsblatt (Markdown) mit Anweisung und strengem Antwortformat (JSON, Ursachen nach Schnittstelle: nicht_gesehen, falsch_bewertet, falsch_gerechnet, nicht_getraut, ohne_plan, richtig_gedacht; jede Ursache mit wörtlichem Zitat aus wortlaut). Test tests/mp4.test.mjs ohne GPU mit erfundenem kopf.json/abschrift.json. Testdaten (nicht dauerhaft, /tmp): drei Pakete mit abschrift unter /tmp/mp3-proben/meine/denken, Aufruf mit MEINE_DIR=/tmp/mp3-proben/meine MITDENKEN_DIR=/tmp/mp3-proben/privat; Erzeuger in /tmp/mp3-werk (proben.json, tts.py: VoiceDesign über lokalen Snapshot-Pfad, weil HF_HUB_OFFLINE mit Repo-ID scheitert; bauen.py; asr.py; werten.py zählt Zugtreffer/WER). Fehlt /tmp: für MP.6 den Erzeuger als tests/mp-proben.py ins Repo nehmen (erlaubter Pfad). Achtung: der lanes-Hook verweigert Bash-Texte mit dem Punkt-cache-Pfad oder 'audio/' – solche Texte nur mit Write/Edit. Gegenprobe mit echtem App-Paket nach Landung von MA steht aus.",
  "round": {
-  "turns": 14,
-  "minutes": 20,
+  "turns": 60,
+  "minutes": 75,
   "account": "c1"
  }
 }
