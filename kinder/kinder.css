@@ -52,3 +52,7 @@ body.kind #nav,body.kind #set{display:none}
 @media(max-width:859px) and (orientation:portrait){body.kind #board{width:calc(min(100vw,max(300px,66dvh)) - var(--wb))}}
 body.kind #acts button{min-height:56px;font-size:18px}
 body.kind #talk p.now,body.kind #task{font-size:20px}
+/* KZ.3 Ergebnis der Prüfung: was klappt, wo es losgeht */
+.kz-kann{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
+.kz-kann li{display:flex;align-items:center;min-height:56px;padding:0 16px;border-radius:14px;background:var(--green-bg);color:var(--label);font-size:19px;font-weight:500}
+.kz-hier{margin:0 0 18px;font-size:22px;font-weight:600;color:var(--tint)}

@@ -25,13 +25,22 @@ Dieses Dokument beschreibt, was KZ daraus baut. Keine Namen, kein Alter, kein Fo
 ### Stand des Kindes
 
 Schlüssel `sc-kinder` (je Zugang über `Zu.sk`):
-`{v:1, einstieg:null|'ja'|'bisschen'|'nein', pruefung:null|{z, ergebnis?}, stufe:<Stufen-id>|null, fertig:{<lektion-id>:'JJJJ-MM-TT'}}`.
+`{v:1, einstieg:null|'ja'|'bisschen'|'nein', pruefung:null|{z, ergebnis?}, stufe:<Stufen-id, Zahl 0–6>|null, fertig:{<lektion-id>:'JJJJ-MM-TT'}}`.
 Die Ansicht liest ihn nur; die Abläufe (`kinder/lauf.js`, KZ.3 ff.) schreiben ihn.
 
 ### Stufen und Probedaten
 
-`stufen()` lädt `kinder/stufen.js` (KL). Fehlt das Modul, gelten die Probedaten `PROBE` in derselben Form. Sobald KL auf main
-liegt, gehört `kinder/stufen.js` in die Dateiliste von `sw.js`.
+`stufen()` lädt `kinder/stufen.js` (KL). Fehlt das Modul, gelten die Probedaten `PROBE` in derselben Form; hat eine echte
+Stufe noch keine Lektionen, stehen ihre Themen als Probelektionen da (`mitProbe`), sonst gälte der Weg als geschafft.
+
+## Einstieg und Prüfung (KZ.3, `kinder/lauf.js`)
+
+Der große Knopf führt beim ersten Mal auf die Bühne: „Weißt du schon, wie man Schach spielt?“. „Noch nicht“ setzt Stufe 0,
+„Ja“ und „Ein bisschen“ starten die Prüfung (`kinder/pruefung.js`, KL). Aufgaben am Brett: ziehen, Felder antippen (dann
+„Fertig“), wählen. „Tipp“ zeigt die Hilfe und zählt halb, „Später weiter“ ist immer da. Nach jeder Antwort steht der Zustand
+im Stand; beim nächsten Mal geht es mit derselben Aufgabe weiter. Eine Aufgabe zählt höchstens 60 Sekunden. Am Ende eine
+Seite: was schon klappt, wo es losgeht, „Zum Start“. Einbau in app.js über `app:()=>({B, say, ask, acts, choose, input,
+pause, alive, start, tab})`; die Abläufe lädt die Ansicht erst beim Tippen.
 
 ### Stimme
 

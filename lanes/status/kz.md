@@ -18,6 +18,28 @@
 - Browser (tests/kz2-sicht.mjs): 390×800 und 820×1180, je hell und dunkel, 15/15 Prüfpunkte (Tippflächen ≥ 56 px, Start ohne
   Scrollen, Nav und Zahnrad verborgen, Unterseite übersteht Neuzeichnen, Für Eltern hinter der Hürde, Erwachsene wie bisher).
 
+- KZ.3 erledigt. `kinder/lauf.js`: Einstieg auf der Bühne („Weißt du schon, wie man Schach spielt?“ – Ja / Ein bisschen /
+  Noch nicht), Prüfung über `kinder/pruefung.js` (KL, echte Daten aus `pruefung.json`): ziehen, Felder antippen (eigener
+  Zuhörer wie `bsFelder`), wählen; „Tipp“ (zählt halb) und „Später weiter“ immer da. Rückmeldung ehrlich („Richtig.“ /
+  „Nicht ganz.“ + `warum` über `say`), das Richtige auf dem Brett (Pfeil, Felder, falsche rot) bzw. im Satz. Stand nach jeder
+  Antwort, Fortsetzen mit derselben Aufgabe; Ergebnisseite (was klappt, wo es losgeht, „Zum Start“) über `seite()` in
+  `einrichten`. Einbau: eine Zeile in app.js (`app:()=>({B,say,…,start,tab})`), Abläufe per `import('./lauf.js')` erst beim Tippen.
+  Gate grün: 1203/1203, check ohne Fehler (3 Hinweise wie auf main).
+- Browser (tests/kz3-sicht.mjs, neu; tests/kz2-sicht.mjs angepasst): 390×800 und 820×1180, je hell und dunkel, alles grün
+  (Einstieg, falsche und richtige Antwort, Abbrechen, Fortsetzen mit derselben Aufgabe, Prüfung bis zum Ende, Ergebnis
+  übersteht Neuzeichnen, danach „Weiter mit“ der Stufe). Wählen-Aufgaben liegen auf dem Weg nach unten; im Browser kam der
+  zufällige Weg nur über Ziehen und Antippen, Wählen prüft tests/kz3.test.mjs.
+
+## Annahmen (KZ.3)
+
+- Echte Stufen von KL haben Zahlen als Kennung (0–6); `stand.stufe` ist jetzt eine Zahl, „Noch nicht“ schreibt 0. Probedaten
+  auf dieselbe Form umgestellt. Solange `lektionen()` von KL leer ist, gelten je Stufe Probelektionen aus den Themen; sonst
+  hielt die Ansicht den Weg für „geschafft“ (Fehler, sobald stufen.js auf main lag).
+- Eine Aufgabe zählt höchstens 60 s (sonst beendet Weggehen die Prüfung über ZEIT und landet zu tief).
+- Neue Prüfung nach einer fertigen: ohne die Stellungen von damals (`vorher`); im UI gibt es dafür noch keinen Knopf.
+- Ergebnisseite: „Das klappt schon“ zeigt höchstens vier Themen, die höchsten zuerst (wie der Satz aus `ergebnis()`).
+- Titel der Bühne bleibt „Los geht’s“ bzw. „Was kannst du schon?“ (beim Fortsetzen).
+
 ## Annahmen (KZ.2)
 
 - Einstellungen der Erwachsenen (Zahnrad) im Kinderzugang verborgen: dort stehen Repertoire und „Serie“; Ton bleibt über den
@@ -56,4 +78,4 @@
 
 ## Nächster Schritt
 
-KZ.3 Einstieg und Prüfung (siehe `next` im Beiblatt).
+KZ.4 Lektionsablauf (siehe `next` im Beiblatt). Danach Rückfall auf die Sprachausgabe des Geräts nur im Kinderzugang (Antwort kz-q1).
