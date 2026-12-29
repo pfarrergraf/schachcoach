@@ -22,7 +22,7 @@ Oberfläche in [kinder.md](kinder.md), Gegner und Turnier (Stufe 6) in [kinder-g
 | 3 | Matt setzen | Matt in einem Zug, Dame und König, zwei Türme, Grundreihe, Schäfermatt | 10 | 40 | 10 |
 | 4 | Erste Taktik | Gabel, Fesselung, Spieß, Abzug | 8 | 32 | 8 |
 | 5 | Die Eröffnung | Mitte, Entwicklung, Italienisch, Schwarz gegen 1. e4 und 1. d4, Fallen | 9 | 42 | 9 |
-| 6 | Dein erstes Turnier (KG) | Uhr, berührt – geführt, Mitschreiben, Remis, Ruhe | 9 | – | – |
+| 6 | Dein erstes Turnier (KG) | Uhr, berührt – geführt, Mitschreiben, Remis, Ruhe | 9 | 49 | – |
 
 Aufgaben zählen `zusammen` und `allein`; jede Lektion hat dazu eine Vorführung (`zeig`). Stufe 6 liegt in
 `kinder/turnier.js` (`REGELN`) und gehört der Spur KG.
@@ -95,7 +95,7 @@ Angaben stehen in [forschung/paedagogik.md](forschung/paedagogik.md) und [forsch
 | Aus Fehlern lernen, wenn die Rückmeldung sofort kommt | `warum` nach jeder Antwort, auch nach der richtigen | Metcalfe: Learning from Errors (2017) |
 | Wenig gleichzeitige Last, keine doppelte Information | ein Gedanke je Satz, kurze Sätze, Hilfe vorab nur in `zusammen` | Kalyuga, Chandler, Sweller (2004); Leahy, Sweller (2016) |
 | Schach wird über Muster gelernt | Matt- und Taktikbilder in vielen eigenen Stellungen, je Thema mehrere Lektionen | Chase, Simon: Perception in chess (1973); Gobet, Jansen: Training in chess (2006) |
-| Kleine Schritte, weiter erst, wenn eine Stufe sitzt | Stufen mit Voraussetzungen, Einstufung durch die Prüfung | Arbeitsweise der Stappenmethode (Brunia, van Wijgerden), nur die Arbeitsweise, nicht ihre Stufen oder Lektionen |
+| Kleine Schritte, weiter erst, wenn eine Stufe sitzt | Stufen mit Voraussetzungen, Einstufung durch die Prüfung | Arbeitsweise der Stappenmethode (in `forschung/lehrplan.md`), nur die Arbeitsweise, nicht ihre Stufen oder Lektionen |
 | Selbstbestimmung, kein leeres Lob | Lob nur mit Grund, Ergebnis der Prüfung ohne Zahl oder Note | Ryan, Deci: Self-determination theory (2000) |
 
 ## Feste Sätze für die Vertonung
