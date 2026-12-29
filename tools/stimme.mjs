@@ -1,7 +1,7 @@
 // Sammelt alle festen Coach-Texte -> texte.json {paket:{hash:gesprochener Text}}.  node tools/stimme.mjs <ausgabe.json> [roh.json = Hash -> Originaltext, für tools/tts/serie.py]
 import fs from 'fs';import {PATH as LESSONS} from '../lessons.js';import {THEME,speak,de} from '../explain.js';import {hash,norm} from '../voice.js';
 import * as F from '../saetze.js';import {vVon} from '../varianten.js';import {FOLGEN,texte as folgenTexte,bilder} from '../folgen.js';
-import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js';import {FEST as CO} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
+import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js';import {FEST as CO} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {baum} from '../baum.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
 import {FOLGEN as BS_FOLGEN,folge as bsFolge} from '../blickschule.js';import {FEST as WL} from '../widerlegung.js';import {FEST as WA} from '../warum.js';import {KATALOG,kontrolle,FEST as FA} from '../faustregeln.js';import {texte as kapitelTexte} from '../kapitel.js';
 const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
 const P={coach:{},zuege:{}},R={},seen={};const add=(p,t)=>{if(!t)return;const s=speak(t),k=hash(norm(t));if(!norm(t))return;if(seen[k]&&seen[k]!=p){if(seen[k]!='zuege'){delete P[seen[k]][k];p='coach'}else p='zuege'}seen[k]=p;(P[p]??={})[k]=s;R[k]=t.replace(/(^|[^\p{L}\d])\d*…(?=[SLTDKa-h0][a-h1-8x-])/gu,'$1')};
@@ -46,7 +46,14 @@ for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t);
 for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t);
 // Coach-Partie, Unterschiede üben (RU.4, RU.5), Kofferpacken (RU.9); Vorlagen mit Platzhalter bleiben stumm
 for(const t of Object.values(CO))if(!t.includes('{'))neu('co',t);
-for(const t of [...Object.values(Ur.UEBUNG),...Object.values(Ur.ZW),ohneZug(Ur.UEBUNG.verwechselt)])if(!t.includes('{'))neu('ur',t);
+// Unterschiede (RU.6): je Eröffnungssystem ein Paket, darin nach Stellung – was nacheinander kommt, liegt im selben Teil
+const UD=json('unterschied.json'),UR=json('repertoire.json'),ru6=new Set(Ur.RU6_SAETZE(UD,UR)),slug=t=>String(t||'rest').toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-').replace(/^-|-$/g,'');
+for(const farbe of ['weiss','schwarz']){const B=baum(UR,farbe),S=Ur.stellungen(B),weg=x=>x.pfad.join(' ');
+ for(const x of [...S.liste].sort((a,b)=>a.sys-b.sys||weg(a).localeCompare(weg(b)))){const g=Ur.gruende(UD,B,x.id);if(!g)continue;
+  const L=[g.merkmal,...(g.jetzt||[])];
+  for(const v of g.verwandte){const d=S.ix.get(v.id);for(const [a,b] of [[x,d],[d,x]])for(const max of [1,3])L.push(...Ur.unterschied(a,b,{seite:B.seite,max}).map(u=>u.text));L.push(...(v.dortHier?.saetze||[]).slice(0,1),v.dortHier?.ergebnis)}
+  for(const t of L)if(t)for(const c of Ur.bausteineVon(de(t)))if(ru6.has(c))neu('ur-'+slug(B.systeme[x.sys]?.id),c)}}
+for(const t of ru6)neu('ur',t);
 for(const t of RU9_SAETZE)neu('ru',t);
 // Kofferpacken (RU.11): Namen der Linien
 for(const t of RU11_NAMEN(json('linien.json')))neu('ru',t);
