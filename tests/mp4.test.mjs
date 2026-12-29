@@ -72,7 +72,7 @@ test('MP.4: Sätze dem eigenen Zug zuordnen, Bedenkzeit ohne Lücken, Engine-Bef
  // 1.e4 unter den drei besten (Sc3 300, d3 200, e4 30): Wert aus der Liste, keine eigene Anfrage
  assert.equal(st[0].cp_zug,30);assert.equal(st[0].verlust,Math.round((wp(300)-wp(30))*10)/10);assert.ok(!w.anfragen.some(([fen,,z])=>fen==F0&&z));
  // Drohung: in F2 wäre nach einem Nullzug Dh4 (400) ernst; ohne Werte (Partie als Schwarz) keine ernste Drohung
- assert.equal(st[1].drohung.san,'Dh4');assert.equal(st[1].drohung.ernst,true);
+ assert.equal(st[1].drohung.san,'Dh4');assert.equal(st[1].drohung.ernst,true);assert.equal(st[1].drohung.cp,-400);  // Sicht des Spielers
  assert.equal(st[1].drohung.gewinn,Math.round((wp(400)-wp(-300))*10)/10);
  // Schwarz: eigene Züge e5, Sc6; Bedenkzeit ab dem Gegnerzug
  assert.deepEqual(b.z.stellen.map(x=>[x.zug,x.bedenkzeit,x.saetze.map(s=>s.id)]),[['e5',3000,['s1','s2','s3']],['Sc6',5000,[]]]);
@@ -112,14 +112,25 @@ test('MP.4: zuordnen mit Stockfish schreibt zuordnung.json und arbeitsblatt.md, 
  const r=await lauf(d=>{
   const p=path.join(d,'meine','denken','mitdenken-20261220-1000-abcdef12');fs.mkdirSync(p,{recursive:true});
   fs.writeFileSync(path.join(p,'kopf.json'),JSON.stringify(KOPF));fs.writeFileSync(path.join(p,'abschrift.json'),JSON.stringify(ABSCHRIFT));
+  // kaputtes Paket (Zug geht in der Stellung nicht): gemeldet, die übrigen laufen weiter, Rückgabe 1
+  const k=path.join(d,'meine','denken','mitdenken-20261219-0900-00000000');fs.mkdirSync(k,{recursive:true});
+  fs.writeFileSync(path.join(k,'kopf.json'),JSON.stringify({...KOPF,zuege:[{...ZUEGE[0],san:'Ke2'}]}));
+  fs.writeFileSync(path.join(k,'abschrift.json'),JSON.stringify(ABSCHRIFT));
   // zweiter Lauf ohne --neu: nichts zu tun
-  const sh=`python -B tools/mitdenken.py zuordnen --tiefe 6 && python -B tools/mitdenken.py zuordnen && `+
+  const sh=`python -B tools/mitdenken.py zuordnen --tiefe 6; echo RC=$?; rm -r '${k}'; python -B tools/mitdenken.py zuordnen && `+
    `python -B -c "import json,sys; z=json.load(open(sys.argv[1]+'/zuordnung.json')); b=open(sys.argv[1]+'/arbeitsblatt.md').read(); `+
    `print('STELLEN',len(z['stellen']),z['tiefe'],len(z['stellen'][1]['beste']),'Er spielt bestimmt' in b)" '${p}'`;
   return ['-c',`import subprocess,sys; sys.exit(subprocess.call(${JSON.stringify(sh)},shell=True))`]},
   d=>({MEINE_DIR:path.join(d,'meine'),MITDENKEN_DIR:path.join(d,'privat'),SF}));
  if(skip(t,r))return;
  assert.equal(r.code,0,r.log);
+ assert.match(r.log,/nicht zugeordnet: mitdenken-20261219-0900-00000000 \((ValueError|\w*Error)\)/);
+ assert.match(r.log,/zuordnen: 1 Arbeitsblätter geschrieben\.\nRC=1/);
+ // Stockfish ohne Gedächtnis zwischen den Suchen: dieselbe Stellung kalt und nach einer anderen gleich bewertet
+ const e=await lauf(()=>['-c','import sys; sys.path.insert(0,"tools"); import mitdenken as m\n'+
+  'e=m.Engine(sys.argv[1],10); F="r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3"\n'+
+  'a=e(F); e("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"); e(F,1,["f1c4"]); b=e(F); e.close(); print("GLEICH",a==b,a)',SF]);
+ assert.equal(e.code,0,e.log);assert.match(e.log,/GLEICH True/);
  assert.match(r.log,/zugeordnet: mitdenken-20261220-1000-abcdef12 – 3 eigene Züge, 3 mit Gesagtem, 4 Sätze zugeordnet, 1 danach/);
  assert.match(r.log,/zuordnen: nichts zu tun \(1 Pakete schon zugeordnet\)\./);
  assert.match(r.log,/STELLEN 3 6 3 True/);

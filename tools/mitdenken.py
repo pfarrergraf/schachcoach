@@ -621,7 +621,7 @@ def find_sf():  # wie meine.py
 
 
 class Engine:
-    """Stockfish über python-chess: ein Thread, feste Tiefe – wiederholbar für die Prüfung in MP.5."""
+    """Stockfish über python-chess: ein Thread, feste Tiefe, jede Suche frisch – wiederholbar für die Prüfung in MP.5."""
 
     def __init__(self, exe, tiefe=TIEFE):
         import subprocess, chess.engine
@@ -634,7 +634,8 @@ class Engine:
         import chess, chess.engine
         b = chess.Board(fen)
         kw = {'root_moves': [chess.Move.from_uci(u) for u in zuege]} if zuege else {}
-        infos = self.e.analyse(b, chess.engine.Limit(depth=self.tiefe), multipv=n, **kw)
+        # game=object(): jede Suche mit ucinewgame, ohne Reste früherer Stellungen in der Hash-Tabelle
+        infos = self.e.analyse(b, chess.engine.Limit(depth=self.tiefe), multipv=n, game=object(), **kw)
         aus = []
         for i in infos:
             if 'pv' not in i or not i['pv']:
@@ -680,7 +681,7 @@ def bewerte(fen, zug, analyse):
                 u, cp_gegner = d[0]
                 m = chess.Move.from_uci(u)
                 gewinn = round(max(0.0, wp(cp_gegner) - wp(-cp_best)), 1)
-                drohung = {'san': deutsch_san(nb, m), 'uci': u, 'cp': cp_gegner, 'gewinn': gewinn,
+                drohung = {'san': deutsch_san(nb, m), 'uci': u, 'cp': -cp_gegner, 'gewinn': gewinn,  # Sicht des Spielers
                            'ernst': gewinn >= DROHUNG_MIN}
     return {'beste': [{'san': deutsch_san(b, chess.Move.from_uci(u)), 'uci': u, 'cp': cp} for u, cp in beste],
             'cp_zug': cp_zug, 'verlust_cp': max(0, cp_best - cp_zug),
@@ -808,14 +809,20 @@ def cmd_zuordnen(a):
         print(f'zuordnen: nichts zu tun ({len(pakete)} Pakete schon zugeordnet).')
         return 0
     eng = Engine(find_sf(), a.tiefe)
+    fehler = 0
     try:
         for d in offen:
             name = os.path.basename(d)
-            with open(os.path.join(d, 'kopf.json'), encoding='utf-8') as f:
-                kopf = json.load(f)
-            with open(os.path.join(d, 'abschrift.json'), encoding='utf-8') as f:
-                ab = json.load(f)
-            z = zuordne(kopf, ab, eng, a.tiefe)
+            try:
+                with open(os.path.join(d, 'kopf.json'), encoding='utf-8') as f:
+                    kopf = json.load(f)
+                with open(os.path.join(d, 'abschrift.json'), encoding='utf-8') as f:
+                    ab = json.load(f)
+                z = zuordne(kopf, ab, eng, a.tiefe)
+            except (ValueError, KeyError, TypeError, OSError) as e:  # nur Art des Fehlers, nie Inhalt aus dem Paket
+                print(f'nicht zugeordnet: {name} ({type(e).__name__})', file=sys.stderr)
+                fehler += 1
+                continue
             _schreibe(os.path.join(d, 'zuordnung.json'), json.dumps(z, ensure_ascii=False, indent=1).encode('utf-8'))
             _schreibe(os.path.join(d, 'arbeitsblatt.md'), arbeitsblatt(z, name).encode('utf-8'))
             mit = sum(1 for st in z['stellen'] if st['saetze'])
@@ -823,8 +830,8 @@ def cmd_zuordnen(a):
                   f'{sum(len(st["saetze"]) for st in z["stellen"])} Sätze zugeordnet, {len(z["nachher"])} danach')
     finally:
         eng.close()
-    print(f'zuordnen: {len(offen)} Arbeitsblätter geschrieben.')
-    return 0
+    print(f'zuordnen: {len(offen) - fehler} Arbeitsblätter geschrieben.')
+    return 1 if fehler else 0
 
 
 def main(argv=None):
