@@ -26,8 +26,8 @@ function stellungsgruppe(fen){
  return bilder.sort()[0];
 }
 
-test('KN.1 zwei Pakete: Pflichtfelder, Rang und nachvollziehbare Nutzenreihenfolge',()=>{
- assert.ok(plan.length>=60&&plan.length<=200);
+test('KN.1 drei Pakete: Pflichtfelder, Rang und nachvollziehbare Nutzenreihenfolge',()=>{
+ assert.ok(plan.length>=90&&plan.length<=200);
  assert.equal(new Set(plan.map(e=>e.id)).size,plan.length);
  for(const [i,e] of plan.entries()){
   assert.match(e.id,/^n-[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -96,4 +96,91 @@ test('KN.1 Dokumentation führt jeden Eintrag und weist die offene Urteilsprüfu
  const doc=fs.readFileSync(new URL('../docs/meisterkurse/endspiele.md',import.meta.url),'utf8');
  for(const e of plan)assert.ok(doc.includes(`| ${e.rang} | ${e.titel} | ${e.gruppe} | ${e.seite} | ${e.ziel} | offen |`),e.id);
  assert.ok(doc.includes(`${plan.length} von geplanten 200`));assert.match(doc,/Tablebase-Abfragen.*\*\*0\*\*/);
+});
+
+test('KN.1 drittes Paket: 30 neue Stellungen mit höchstens sieben Steinen',()=>{
+ const ids=[
+  'turm-spiess','turm-grundreihenmatt','turm-bauer-mit-schach','turm-umwandlung-schach',
+  'turm-bauern-von-hinten','turm-abtausch-freibauer','turm-randbauer-unterstuetzung','turm-zwei-getrennte',
+  'springergabel-turm','laeuferspiess-turm','springer-bauer-gabel','laeufer-gleichfarbig-opfer',
+  'springer-umwandlung-decken','laeufer-umwandlung-decken','springer-gegen-springer-freibauer',
+  'laeufer-gegen-springer-freibauer','laeufer-zwei-verbundene','springer-letzten-bauern-schlagen',
+  'dame-spiess','dame-schlaegt-turm','damentausch-freibauer','dame-verbundene-freibauern',
+  'dame-umwandlung-schach','patt-damenopfer','springerunterverwandlung-gabel',
+  'randbauer-siebte-blockiert','springeropfer-letzter-bauer','bauernrennen-schach',
+  'bauer-schlaegt-umwandlung','opposition-bauernopfer'
+ ];
+ assert.equal(ids.length,30);
+ for(const id of ids){
+  const e=plan.find(e=>e.id===`n-${id}`);assert.ok(e,id);
+  assert.equal(e.vorhanden,undefined,id);
+  assert.ok(new Chess(e.fen).board().flat().filter(Boolean).length<=7,id);
+ }
+});
+
+test('KN.1 drittes Paket: Matt, Umwandlung mit Schach und Tempo beim Schlagen',()=>{
+ const spiele=(id,zuege)=>{
+  const c=new Chess(plan.find(e=>e.id===`n-${id}`).fen);
+  for(const zug of zuege)c.move(zug);
+  return c;
+ };
+ assert.ok(spiele('turm-grundreihenmatt',['Ra8+','Rb8','Rxb8#']).isCheckmate());
+ for(const [id,zuege,feld] of [
+  ['turm-umwandlung-schach',['g8=Q+'],'g8'],
+  ['dame-umwandlung-schach',['g8=Q+'],'g8'],
+  ['bauernrennen-schach',['d8=Q+'],'d8'],
+  ['bauer-schlaegt-umwandlung',['gxh8=Q+'],'h8']
+ ]){
+  const c=spiele(id,zuege);assert.ok(c.isCheck(),id);
+  assert.equal(c.get(feld).type,'q',id);
+  // Der König kann die neue Dame nicht sofort zurückschlagen.
+  assert.ok(!c.moves({verbose:true}).some(m=>m.to===feld),id);
+ }
+ assert.ok(spiele('turm-bauer-mit-schach',['Rxc7+']).isCheck());
+ assert.ok(spiele('dame-schlaegt-turm',['Qxd8+']).isCheck());
+});
+
+test('KN.1 drittes Paket: Gabeln und Spieße gewinnen das bezeichnete Material',()=>{
+ for(const [id,zuege,typ] of [
+  ['turm-spiess',['Rh1+','Kg6','Rxh8'],'r'],
+  ['springergabel-turm',['Nf6+','Kh6','Nxg8'],'r'],
+  ['laeuferspiess-turm',['Bb2+','Ke6','Bxh8'],'r'],
+  ['dame-spiess',['Qb2+','Ke6','Qxh8'],'q'],
+  ['springerunterverwandlung-gabel',['g8=N+','Kd6','Nxf6'],'q']
+ ]){
+  const c=new Chess(plan.find(e=>e.id===`n-${id}`).fen);
+  const z=zuege.map(m=>c.move(m));
+  assert.ok(z[0].san.endsWith('+'),id);
+  assert.equal(z.at(-1).captured,typ,id);
+  const ziel=z.at(-1).to;
+  assert.ok(!c.moves({verbose:true}).some(m=>m.to===ziel),id+' kein sofortiges Zurückschlagen');
+ }
+});
+
+test('KN.1 drittes Paket: Rettungen enden in Patt oder ohne Mattmaterial',()=>{
+ for(const [id,zuege,patt] of [
+  ['patt-damenopfer',['Qh3+','Kxh3'],true],
+  ['springeropfer-letzter-bauer',['Nxa2','Kxa2'],false],
+  ['laeufer-gleichfarbig-opfer',['Bxd6','Bxd6'],false],
+  ['laeufer-zwei-verbundene',['Bxd3','exd3','Kxd3'],false],
+  ['springer-letzten-bauern-schlagen',['Nxe4'],false]
+ ]){
+  const c=new Chess(plan.find(e=>e.id===`n-${id}`).fen);
+  for(const zug of zuege)c.move(zug);
+  assert.ok(patt?c.isStalemate():c.isInsufficientMaterial(),id);
+ }
+});
+
+test('KN.1 drittes Paket: Umwandlungsfeld gedeckt und Abtausch ins Bauernendspiel',()=>{
+ for(const id of ['springer-umwandlung-decken','laeufer-umwandlung-decken']){
+  const c=new Chess(plan.find(e=>e.id===`n-${id}`).fen);
+  assert.ok(c.isAttacked('d8','w'),id);
+  c.move('d8=Q+');assert.ok(c.isCheck(),id);
+ }
+ for(const [id,zug] of [['turm-abtausch-freibauer','Rxd8+'],['damentausch-freibauer','Qxd8+']]){
+  const c=new Chess(plan.find(e=>e.id===`n-${id}`).fen);
+  c.move(zug);c.move('Kxd8');c.move('e7+');
+  assert.ok(c.isCheck(),id);
+  assert.deepEqual(c.board().flat().filter(Boolean).map(p=>p.type).sort(),['k','k','p'],id);
+ }
 });
