@@ -1,6 +1,16 @@
 // Lernweg für Kinder und Einsteiger (docs/vision-2500/PLAN.md, Abschnitt 24.3; TASKS.md, Schnittstelle der Kinder-Spuren).
 // Reines Modul: kein DOM, kein Speicher, keine Engine. Texte sind {k8, k5?, k11?, k14?}; fehlt eine Gruppe, gilt k8.
-// Jedes Thema gehört genau zu einer Stufe. Die Lektionen folgen mit KL.2 bis KL.4; bis dahin liefert lektionen() [].
+// Jedes Thema gehört genau zu einer Stufe. Die Lektionen einer Stufe stehen in kinder/stufen/<n>.json (DATEIEN) und werden
+// mit laden(stufe, daten) übergeben; ohne Daten liefert lektionen() [].
+//
+// Lektion {id, stufe, thema, titel, ziel, schritte}; Schritt {id, art, fen, seite, text, ...}:
+//   zeig      zuege? (SAN ab fen, zum Vorspielen), pfeile? [[von, nach]], felder? (hervorheben)
+//   zusammen  Aufgabe mit Hilfe vorab (pfeile, felder); allein: Aufgabe ohne Hilfe. Beide haben aufgabe:'zug'|'felder'|'wahl',
+//             ziel (zug: alle erlaubten SAN, felder: alle anzutippenden Felder, wahl: Index in wahl), hilfe, warum
+//             (Erklärung nach der Antwort), wahl? [Text]. seite = Seite am Zug.
+//   spiel     kleines Spiel ab fen gegen den Gegner: ziel 'matt' (Matt setzen), 'mehr' (mehr Wert als am Anfang),
+//             'halten' (keinen Wert verlieren, nicht matt werden), grenze = Zahl der eigenen Züge, hilfe.
+//   seite = Farbe des Kindes (unten auf dem Brett).
 export const STUFEN=[
  {id:0,titel:{k8:'So ziehen die Figuren'},themen:['turm','laeufer','dame','koenig','springer','bauer','schlagen']},
  {id:1,titel:{k8:'Schach, Matt und Sonderregeln'},themen:['schach','abwehr','matt','patt','rochade','umwandlung','enpassant']},
@@ -26,5 +36,21 @@ export const stufeVon=t=>VON[t];
 // Text in der Altersgruppe, sonst k8
 export const text=(t,gruppe='k8')=>t==null?null:typeof t=='string'?t:t[gruppe]??t.k8;
 
-// -> [{id, stufe, thema, titel, ziel, schritte}]; folgt mit KL.2 bis KL.4
-export function lektionen(stufe,gruppe='k8'){return[]}
+// Dateien mit Lektionen je Stufe (relativ zum Wurzelverzeichnis der App)
+export const DATEIEN={2:'kinder/stufen/2.json',3:'kinder/stufen/3.json'};
+const D={};
+// Daten einer Stufe übergeben; -> Zahl der Lektionen
+export function laden(stufe,d){D[stufe]=d;return d.l.length}
+
+// Texte in der Altersgruppe auflösen (fehlt sie, gilt k8); wahl ist eine Liste von Texten
+const aufloesen=(o,g,K)=>{const r={...o};for(const k of K)if(r[k]!=null)r[k]=text(r[k],g);if(r.wahl)r.wahl=r.wahl.map(t=>text(t,g));return r};
+// -> [{id, stufe, thema, titel, ziel, schritte}] mit Texten als Zeichenketten der Gruppe; [] ohne Daten
+export function lektionen(stufe,gruppe='k8'){const d=D[stufe];if(!d)return[];
+ return d.l.map(L=>({...aufloesen(L,gruppe,['titel','ziel']),stufe,schritte:L.schritte.map(s=>{const {regel,...r}=s;return aufloesen(r,gruppe,['text','hilfe','warum'])})}))}
+
+// Ist die Eingabe richtig? Für Schritte (aufgabe) und Prüfungsaufgaben (art). zug: SAN (Schach- und Mattzeichen egal),
+// felder: Liste der Felder (Reihenfolge egal), wahl: Index
+export function richtig(a,eingabe){const art=a.aufgabe||a.art,ohne=s=>String(s).replace(/[+#?!]/g,'');
+ if(art=='zug')return a.ziel.some(m=>ohne(m)==ohne(eingabe));
+ if(art=='felder'){const e=[...new Set(eingabe||[])];return e.length==a.ziel.length&&e.every(f=>a.ziel.includes(f))}
+ if(art=='wahl')return+eingabe===a.ziel;return false}

@@ -15,7 +15,7 @@
 //   seite = Farbe des Kindes (unten auf dem Brett); bei Matt und Patt erkennen ist Schwarz am Zug, das Kind bleibt Weiß.
 //   zug: ziel = alle erlaubten Züge (SAN), felder: ziel = alle Felder, die anzutippen sind, wahl: ziel = Index in wahl.
 //   warum = kurze Erklärung nach der Antwort (für die Rückmeldung auf dem Brett).
-import {STUFEN,NAMEN,stufeVon} from './stufen.js';
+import {STUFEN,NAMEN,stufeVon,richtig} from './stufen.js';
 export const V=1,START=2,MIN=8,MAX=14,ZEIT=270,BLOCK=4,JA=3,NEIN=2,KNAPP=2.5,OBEN=4;
 
 let D=null;
@@ -73,10 +73,7 @@ export function antwort(z,{ok,tipp=false,sek=0}={}){
  return n}
 
 // Ist die Eingabe richtig? zug: SAN (Schach- und Mattzeichen egal), felder: Liste der Felder, wahl: Index
-export function richtig(a,eingabe){const ohne=s=>String(s).replace(/[+#?!]/g,'');
- if(a.art=='zug')return a.ziel.some(m=>ohne(m)==ohne(eingabe));
- if(a.art=='felder'){const e=[...new Set(eingabe||[])];return e.length==a.ziel.length&&e.every(f=>a.ziel.includes(f))}
- if(a.art=='wahl')return+eingabe===a.ziel;return false}
+export {richtig};
 
 const liste=t=>t.length<2?t.join(''):t.slice(0,-1).join(', ')+' und '+t.at(-1);
 const nachStufe=(a,b)=>stufeVon(b)-stufeVon(a);

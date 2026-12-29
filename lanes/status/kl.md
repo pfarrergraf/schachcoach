@@ -4,17 +4,41 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `kl`
 
 ## Fortschritt
 
-KL.1 fertig (1 von 6; in TASKS.md abgehakt). Gate grün im Worktree: `node --test tests/*.test.mjs` 1163 von 1163,
+KL.1 und KL.3 fertig (2 von 6; in TASKS.md abgehakt). Gate grün im Worktree: `node --test tests/*.test.mjs` 1188 von 1188,
 `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-KL.3 (Stufe 2 und 3, `k8`): `lektionen(stufe, gruppe)` in `kinder/stufen.js` mit Daten in `kinder/stufen/2.json` und
-`kinder/stufen/3.json`. Themen wert, gedeckt, ungedeckt, tausch, drohung („Was will er?“); matt1, mattdame, mattturm,
-grundreihe, schaefermatt (setzen und abwehren). Je Thema mindestens zwei Lektionen mit je drei Aufgaben „allein“, Schritte
-`zeig`, `zusammen`, `allein`, `spiel`. Lösungen in `tools/kinder.mjs` mit derselben Prüfung wie die Prüfung (`soll`, `fehler`,
-Stockfish-Fenster OK 130 / LÜCKE 200, Tiefe 20) prüfen und als `sf` speichern; Test `tests/kl-stufen.test.mjs`. Danach `ready`.
-Offen: wie `lektionen()` im Browser an die JSON kommt (Vorschlag wie bei der Prüfung: `laden(daten)` je Stufe).
+KL.2 (Stufe 0 und 1, `k8`): `kinder/stufen/0.json` und `1.json`, in `DATEIEN` eintragen. Je Figur eine Lektion (turm, laeufer,
+dame, koenig, springer, bauer, schlagen), dann schach, abwehr, matt, patt, rochade, umwandlung, enpassant. Aufbau wie Stufe 2
+und 3 (zeig, zusammen, drei allein, spiel); Regeln aus `soll()` in `tools/kinder.mjs` gibt es für alle diese Themen schon
+(felder, wahl, zug), `wahl` braucht in `aufgabenVon` nur den Index. Test `tests/kl-stufen.test.mjs` auf `[0,1,2,3]` erweitern.
+
+## KL.3 Lektionen Stufe 2 und 3 (kinder/stufen.js, kinder/stufen/2.json, 3.json)
+
+- 20 Lektionen (je Thema zwei), jede mit `zeig`, `zusammen`, drei `allein`, `spiel`: 80 Aufgaben, 20 Spiele, alle Stellungen
+  eigen und von Hand gebaut; keine gleicht einer anderen oder einer Prüfungsstellung (die Übung verrät die Prüfung nicht).
+  Stufe 2: Werte (nimm die wertvollere, rette die wertvollere), gedeckt (antippen; schlag nicht, was gedeckt ist), ungedeckt
+  (beim Gegner; bei dir selbst), Tausch (Angreifer und Verteidiger zählen; mit der kleinsten Figur schlagen), „Was will er?“
+  (antippen, was in Gefahr ist; die Figur retten). Stufe 3: Matt in einem Zug (Dame und Turm; Springer und Läufer helfen),
+  Dame und König (Matt am Rand; Vorsicht, Patt), zwei Türme (die Treppe; wenn der König einen Turm angreift), Grundreihe
+  (setzen; Luftloch gegen die eigene), Schäfermatt (setzen; als Schwarz abwehren).
+- Prüfung (`tools/kinder.mjs`, gleiche Regeln wie KL.1): jeder Schritt mit `ziel` prüft nach `regel` oder dem Thema.
+  Neu: `deckt` (gedeckte Figuren des Gegners), `eigen` (eigene ungedeckte), `tausch` (Stockfish, muss schlagen), `retten`
+  (Stockfish), `luft` (Stockfish, danach kein Matt in einem Zug). Matt-Aufgaben: alle Mattzüge zugelassen (chess.js).
+  Stockfish-Fenster wie KL.1 (richtig bis 130 cp unter dem besten, alles andere mindestens 200 darunter, Tiefe 20).
+  Spiele: Tiefe 30, `matt` = Stockfish sieht Matt innerhalb der Grenze, `mehr` = mindestens +150, `halten` = höchstens −60.
+- Gelernt beim Bauen: ohne Bauern sind Figurengewinne für Stockfish oft remis (Turm gegen Läufer), deshalb haben alle
+  Stockfish-Stellungen Bauern; offene Grundreihen erzeugen ungewollte Matts; beim Schäfermatt-Abwehren liegen Gegenopfer
+  (…d5, …f6) oft zwischen 130 und 200 cp, solche Stellungen sind ersetzt.
+- Schnittstelle, Ergänzungen: Schritt hat `id` (für Wiederholung über `lernen.js`), Aufgaben haben `aufgabe:'zug'|'felder'|'wahl'`
+  (weil `art` schon zeig/zusammen/allein/spiel ist) und `warum`; Spiel hat `ziel:'matt'|'mehr'|'halten'` und `grenze`
+  (eigene Züge). `laden(stufe, daten)` je Datei aus `DATEIEN`; `lektionen(stufe, gruppe)` liefert die Texte als Zeichenketten
+  der Gruppe (sonst `k8`) und ohne `regel`; ohne Daten `[]`. `richtig(schritt, eingabe)` liegt jetzt in `stufen.js` und gilt
+  für Schritte und Prüfungsaufgaben (`pruefung.js` reicht es weiter).
+- Sprache: dieselben Tests wie KL.1 über Titel, Ziel, Texte, Hilfen und Erklärungen; danach ein Durchgang nur über die Sprache
+  von Hand (Fachwörter wie gedeckt, Grundreihe, Luftloch, Patt, Treppe beim ersten Mal erklärt; Hilfen passend zu allen
+  zugelassenen Zügen). Stimme: 340 feste Texte, 507 verschiedene Sätze, noch nicht vertont.
 
 ## KL.1 Prüfung (kinder/pruefung.js, kinder/pruefung.json)
 
@@ -46,6 +70,6 @@ Offen: wie `lektionen()` im Browser an die JSON kommt (Vorschlag wie bei der Pr�
   Patt erkennen ist Schwarz am Zug, `seite` bleibt `w`), `warum` (Erklärung nach der Antwort) und bei
   `art:'wahl'` die Liste `wahl:[{k8}]`. Daten kommen über `laden(daten)` (JSON einmal holen, dann `start` usw.). `richtig(a,
   eingabe)` prüft eine Eingabe. `start({gruppe, seed?, vorher?})`. `kinder/stufen.js` hat schon `STUFEN`, `NAMEN`,
-  `stufeVon`, `text`; `lektionen()` liefert bis KL.2/KL.3 `[]`.
+  `stufeVon`, `text`; `lektionen()` siehe KL.3.
 - Stimme: 122 feste Texte (188 verschiedene Sätze) in `pruefung.json`, noch nicht vertont. Der Ergebnissatz setzt sich aus
   „Das klappt schon: X und Y.“ und „Wir starten mit: <Stufe>.“ zusammen; ein `texte()` wie `vtTexte` folgt bei Bedarf.
