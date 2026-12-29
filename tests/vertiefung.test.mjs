@@ -399,9 +399,23 @@ test('VT Namen: King’s/Queen’s/Bishop’s, Pawns, Double übersetzt, gebeugt
   ['C00 Französisch: Queen\'s Knight','Das ist Französisch, Damenspringervariante.','Französisch, Damenspringervariante'],
   ['B03 Aljechin-Verteidigung: Vier Pawns Angriff','Das ist die Aljechin-Verteidigung, Vierbauernangriff.','Aljechin-Verteidigung, Vierbauernangriff'],
   ['A15 Englische Eröffnung: Anglo-Indische Verteidigung, King\'s Knight Variante','Das ist die Englische Eröffnung, Anglo-Indische Verteidigung.','Englische Eröffnung, Anglo-Indische Verteidigung, Königsspringervariante'],
-  ['A61 Königsindisch','Das ist Königsindisch.','Königsindisch']]){
+  ['A61 Königsindisch','Das ist Königsindisch.','Königsindisch'],
+  // Herkunft, Flügel, verzögert, umgekehrt: Eröffnungsname groß wie in den Daten, Varianten klein; nachgestelltes Deferred/umgekehrt wie angenommen
+  ['A00 Hungarian Eröffnung: umgekehrt Brooklyn Verteidigung, Brooklyn Wolga-Gambit','Das ist die Ungarische Eröffnung, umgekehrte Brooklyn-Verteidigung.','Ungarische Eröffnung, umgekehrte Brooklyn-Verteidigung, Brooklyn-Wolga-Gambit'],
+  ['B07 Pirc-Verteidigung: Austrian Angriff, Dragon Formation','Das ist die Pirc-Verteidigung, österreichischer Angriff.','Pirc-Verteidigung, österreichischer Angriff, Drachenformation'],
+  ['C30 Spanische Partie: Morphy-Verteidigung, klassisch Verteidigung Deferred','Das ist die Spanische Partie, Morphy-Verteidigung.','Spanische Partie, Morphy-Verteidigung, verzögerte klassische Verteidigung'],
+  ['B40 Sizilianisch: Wing Gambit Deferred','Das ist Sizilianisch, verzögertes Flügelgambit.','Sizilianisch, verzögertes Flügelgambit'],
+  ['B22 Sizilianisch: Delayed Alapin Variante, mit e6','Das ist Sizilianisch, verzögerte Alapin-Variante.','Sizilianisch, verzögerte Alapin-Variante mit e6'],
+  ['A21 Englische Eröffnung: King\'s English Variante, umgekehrt Sicilian','Das ist die Englische Eröffnung, Königsbauernvariante.','Englische Eröffnung, Königsbauernvariante, umgekehrtes Sizilianisch'],
+  ['A22 Englische Eröffnung: King\'s English Variante, Zwei Springer Variante, umgekehrt Dragon','Das ist die Englische Eröffnung, Königsbauernvariante.','Englische Eröffnung, Königsbauernvariante, Zweispringervariante, umgekehrter Drache'],
+  ['D08 Albin-Gegengambit: Königsgambit umgekehrt','Das ist das Albin-Gegengambit, umgekehrtes Königsgambit.','Albin-Gegengambit, umgekehrtes Königsgambit'],
+  ['A04 Zukertort-Eröffnung: Sicilian Invitation','Das ist die Zukertort-Eröffnung, sizilianische Einladung.','Zukertort-Eröffnung, sizilianische Einladung'],
+  ['D32 Tarrasch-Verteidigung: Swedish Variante, Central Break','Das ist die Tarrasch-Verteidigung, schwedische Variante.','Tarrasch-Verteidigung, schwedische Variante, zentrale Durchbruchsvariante'],
+  ['B06 Pterodactyl Verteidigung: Eastern, Benoni','Das ist die Pterodactyl-Verteidigung, östliche Variante.','Pterodactyl-Verteidigung, östliche Variante, Benoni'],
+  ['B53 Sizilianisch: Moscow Variante','Das ist Sizilianisch, Moskauer Variante.','Sizilianisch, Moskauer Variante']]){
   assert.equal(Vt.satzName(N(roh)),satz,roh);assert.equal(Vt.nameVoll(N(roh)),voll,roh)}
  const alle=[...new Set(Object.values(Q.openings))].map(N).filter(Boolean);assert.ok(alle.length>3000,'alle Namen: '+alle.length);
  for(const n of alle)for(const x of [Vt.satzName(n),Vt.nameVoll(n),Vt.nameText(n)]){
   assert.doesNotMatch(x,/v:|\b(King|King's|Queen|Queen's|Bishop|Bishop's|Knight's|Pawns|Double)\b/,n.eroeffnung+': '+(n.variante||'')+' -> '+x);
-  assert.doesNotMatch(x,/\b(Polnische|Lettisches|Königsindischer|Indische|Symmetrische|Klassische)-/,n.eroeffnung+': '+(n.variante||'')+' -> '+x)}});
+  assert.doesNotMatch(x,/\b(Polnische|Lettisches|Königsindischer|Indische|Symmetrische|Klassische)-/,n.eroeffnung+': '+(n.variante||'')+' -> '+x);
+  assert.doesNotMatch(x,/\b(Hungarian|Swedish|German|Austrian|Romanian|Norwegian|Mexican|Eastern|Western|Deferred|Delayed|Kingside|Queenside|Break|Invitation|Dragon|Sicilian|Spanish|Scandinavian|Russian|Polish|Portuguese|Slav|Catalan|Scotch|Vienna|Moscow|Chinese|Hyperaccelerated|Castling|Storm|Wing)\b|umgekehrt[- ]\p{Lu}|umgekehrt$/u,n.eroeffnung+': '+(n.variante||'')+' -> '+x)}});
