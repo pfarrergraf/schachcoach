@@ -1,17 +1,19 @@
 {
  "lane": "ma",
- "ready": "0e6c475",
- "ready_base": "62a389e0cd",
+ "ready": "a16e46a",
+ "ready_base": "55aba1d",
  "done": false,
- "waits_on": [],
+ "waits_on": [
+  "Integrator: Gate-Neulauf für 2f0f600a0c (Schlüssel 9e3e92e8110e7eb8). Rot war flüchtig: in tests/te.test.mjs scheitert der Helfer L9 in 1091/1092 (leerer Ausschnitt aus app.js, 'zugKarte is not defined') und gelingt in 1093 im selben Prozess – app.js im Gate-Worktree war kurz verändert. Code von a16e46a ist baumgleich mit 43881b5; lokal voll grün (1475/0, te.test.mjs 5× grün, check in Ordnung). Keine Testdatei schreibt in app.js."
+ ],
  "wiring": [
-  "sw.js + app.js: Cache-Nummer C in sw.js von 'sc-55' auf die nächste Nummer und FASSUNG in app.js gleich setzen (tools/check.mjs verlangt Gleichheit), weil Liste F um mitdenken.js und mitdenken-lauf.js gewachsen ist – 2 Zeilen"
+  "sw.js + app.js: Cache-Nummer C in sw.js auf die nächste Nummer nach der aktuellen und FASSUNG in app.js gleich setzen (tools/check.mjs verlangt Gleichheit); Liste F muss mitdenken.js und mitdenken-lauf.js enthalten (MA.3–MA.5 ändern app.js und mitdenken.js). Erledigt sich ggf. mit Fassung 56 – 2 Zeilen"
  ],
  "questions": [],
- "next": "MA.5 Rückweg: Feld denken anzeigen (Partieblick/Fehlstellung „Das hast du gedacht: …“, Ursache in einem Satz, besserer Zug auf dem Brett; unter „Ich“ die häufigsten Ursachen; Fehlerstellen mit Ursache speisen die passende Übung: Drohung sehen, Rechnen, Bewerten, Plan). Zuerst Format von denken in TASKS.md „Schnittstelle Laut mitdenken“ (Zeile ~698) und profil.js (Feld denken durchlassen) lesen; Probedaten in tests/ma-rueckweg.test.mjs.",
+ "next": "MA.6 Browserprüfung: Chromium --use-fake-device-for-media-stream --use-fake-ui-for-media-stream, Port 8986, 390×800 hell und dunkel; Partie mit Aufnahme, Pause, Hintergrund, Ende, Liste unter „Ich“, Übergabe als Download, Datei mit Testschlüssel lesen (mitdenken.pub nur im Testserver, nie committen); dazu „Beim lauten Denken“ mit Probeprofil aus tests/ma-rueckweg.test.mjs. Befund in lanes/status/ma.md und docs/mitdenken.md.",
  "round": {
-  "turns": 30,
-  "minutes": 25,
+  "turns": 25,
+  "minutes": 20,
   "account": "c1"
  }
 }

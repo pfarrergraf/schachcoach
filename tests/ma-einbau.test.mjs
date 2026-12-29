@@ -47,6 +47,12 @@ test('MA.3 Partie: Einladung einmal, Zug vor der Freigabe bei 0, Zeitmarken je Z
  await bis(()=>x.meta().some(m=>m.stand=='fertig'));assert.equal(x.meta()[0].kopf.ergebnis,'0-1','Ergebnis gesichert');
  A.zug({san:'Bc4',vor:START});assert.equal(await A.aus(),null,'nach dem Ende tut aus nichts')});
 
+test('MA.6 Meldungen der laufenden Aufnahme gehen in die Coach-Zeile, keine Tafel über dem Brett',async()=>{
+ await mitSchluessel();const x=aufbau();assert.equal(await A.an({art:'spiel',seite:'w',fen:START},x.opt),true);
+ x.uhr.T=2000;x.doc.visibilityState='hidden';x.doc.feuer('visibilitychange');x.uhr.T=5000;x.doc.visibilityState='visible';x.doc.feuer('visibilitychange');
+ assert.equal(x.gemeldet.length,1);assert.match(x.gemeldet[0],/im Hintergrund/);
+ const m=finde(x.doc.body,'md-m');assert.ok(!m||m.hidden,'Tafel bleibt zu');assert.ok(finde(x.doc.body,'md-an'),'Zeichen bleibt');await A.aus()});
+
 test('MA.3 Vorstart im Antippen wird von der Runde übernommen; die nächste Runde ist eine neue Aufnahme',async()=>{
  await mitSchluessel();const x=aufbau(),F=fen('d4 e5');
  const p0=A.an({art:'coach'},x.opt);assert.equal(await p0,true);assert.deepEqual(x.gesagt,[],'Einladung wartet auf die Runde');const L0=A.lauf();

@@ -106,7 +106,7 @@ test('MA.4 nach der Partie: nur die eben beendete Aufnahme mit Hinweis; ohne Auf
  const doc=fakeDoc(),talk=doc.createElement('div');const els=[];const docE={...doc,createElement:t=>{const e=doc.createElement(t);if(t=='div'){Object.assign(e,fakeEl());els.push(e)}return e}};
  await A.nachher(s,talk,{doc:docE,sp,pub,zugang:ERWACHSEN,nav:{},laufId:null});
  assert.equal(talk.children.length,1);const el=els[0];assert.equal(el.className,'md-nach');assert.match(el.innerHTML,/data-mdg="jetzt"/);assert.doesNotMatch(el.innerHTML,/vorher|<h3/);
- assert.match(el.innerHTML,/Alle Aufnahmen stehen unter „Ich“/);
+ assert.match(el.innerHTML,/Alle Aufnahmen stehen unter „Fortschritt“/);
  await A.nachher(null,talk,{doc:docE,sp});await A.nachher(false,talk,{doc:docE,sp});assert.equal(talk.children.length,1)});
 
 test('MA.4 Haken: app.js zeigt die Liste unter „Ich“ und nach game/ernstGame, Texte ohne Personenbezug',()=>{
