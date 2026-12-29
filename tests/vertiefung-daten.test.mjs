@@ -8,6 +8,16 @@ const D=json('vertiefung.json'),W=json('vertiefung-wert.json'),H=json('human.jso
 const Q={openings:json('openings.json'),human:H,traps:json('traps.json'),lektionen:LESSONS,folgen:FOLGEN,person:[NAMEN,PERSON]};
 const E=Object.entries(D.e);
 const wert=fen=>W.w[Vt.epd(fen)];
+// vt-q1: Paket des Vorrats je Eintrag; eigener Zug = Repertoirezug, wo er gilt (Vt.repertoire), sonst Stockfish. linie wie im
+// Werkzeug: Hauptvariante weiter, nach einem Wechsel auf den Repertoirezug die Hauptvariante der neuen Stellung.
+const VR={},paket=e=>VR[Vt.vorratVon(e)]??=json('vorrat/'+Vt.vorratVon(e)+'.json');
+const sanU=(fen,u)=>u?Wl.zug(fen,u)?.san:undefined;
+const repIn=(e,fen)=>new Chess(fen).turn()==e.seite?Vt.repertoire(paket(e),fen)?.m??null:null;
+function linie(e,fen,n){const o=[];let pv=wert(fen)?.pv||[],j=0;
+ while(o.length<n){if(new Chess(fen).isGameOver())break;let z=sanU(fen,pv[j]);const rz=repIn(e,fen);
+  if(rz&&rz!=z||!z){z=rz||sanU(fen,wert(fen)?.pv?.[0]);if(!z)break;o.push(z);fen=Wl.zug(fen,z).after;pv=wert(fen)?.pv||[];j=0;continue}
+  o.push(z);fen=Wl.zug(fen,z).after;j++}
+ return o}
 const sicht=(fen,seite)=>{const c=new Chess(fen);if(c.isCheckmate())return c.turn()==seite?-Vt.K.MATT_CP:Vt.K.MATT_CP;const w=wert(fen);return c.turn()==seite?w.cp:-w.cp};
 
 test('VT.2 Pilot: genau die vier Stellungen, jede besteht alle Prüfungen gegen Brett und Daten',()=>{
@@ -32,13 +42,31 @@ test('VT.2 Rechnung belegt: beste Verteidigung, eigene Antwort, Folge und Verwer
  for(const [,e] of E){const s0=Vt.start(e),w0=wert(s0),beste=e.antworten.find(a=>a.beste);
   assert.equal(beste.zug,Wl.zug(s0,w0.pv[0]).san,e.zuege);
   for(const a of e.antworten){const f1=Wl.zug(s0,a.zug).after,w=wert(f1);assert.ok(w,a.zug);
-   assert.equal(a.cp,w.cp,'cp aus Sicht des Lernenden (am Zug): '+a.zug);
-   const c=new Chess(f1),pv=w.pv.slice(0,1+R.FOLGE).map(u=>c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);
-   assert.equal(a.antwort,pv[0]);assert.equal(a.folge,pv.slice(1).join(' '))}
+   const pv=linie(e,f1,1+R.FOLGE);assert.equal(a.antwort,pv[0],e.zuege+' '+a.zug);assert.equal(a.folge,pv.slice(1).join(' '),e.zuege+' '+a.zug);
+   if(!a.rep)assert.equal(a.cp,w.cp,'cp aus Sicht des Lernenden (am Zug): '+a.zug)}
   const S=e.verwertung.schritte;assert.equal(S[0].zug,beste.zug);let fen=s0;
-  for(const [i,x] of S.entries()){if(i)assert.equal(x.zug,Wl.zug(fen,wert(fen).pv[0]).san,e.zuege+' Schritt '+i);fen=Wl.zug(fen,x.zug).after}
+  for(const [i,x] of S.entries()){if(i)assert.equal(x.zug,repIn(e,fen)||Wl.zug(fen,wert(fen).pv[0]).san,e.zuege+' Schritt '+i);fen=Wl.zug(fen,x.zug).after}
   assert.equal(Vt.spiele(S.map(x=>x.zug),s0).zuege.at(-1).color,e.seite,'Verwertung endet mit dem eigenen Zug');
-  assert.equal(e.verwertung.cp,sicht(fen,e.seite))}});
+  assert.equal(e.verwertung.cp,sicht(fen,e.seite)||0)}});
+
+test('vt-q1 Antwort ist der Repertoirezug des Vorrats, wenn er höchstens spielbar schlechter ist; stärkerer Zug ab 10 Hundertstel aus moegl',()=>{
+ let rep=0,st=0;
+ for(const [,e] of E){const P=json('vorrat/'+Vt.vorratVon(e)+'.json'),s0=Vt.start(e);
+  for(const a of e.antworten){const f1=Wl.zug(s0,a.zug).after,rp=Vt.repertoire(P,f1),w=wert(f1);
+   const c=new Chess(f1),sf=c.move({from:w.pv[0].slice(0,2),to:w.pv[0].slice(2,4),promotion:w.pv[0][4]}).san;
+   assert.equal(a.antwort,rp?rp.m:sf,e.zuege+' '+a.zug);assert.equal(!!a.rep,!!rp&&rp.m!=sf,e.zuege+' '+a.zug);
+   if(!a.rep){assert.equal(a.staerker,undefined);continue}rep++;
+   const f2=Wl.zug(f1,a.antwort).after,w2=wert(f2);assert.equal(a.cp,-w2.cp,'cp nach dem Repertoirezug: '+a.zug);
+   const z=e.moegl[Vt.epd(f1)].z,d=z[0][1]-z.find(x=>x[0]==a.antwort)[1];
+   if(d>Vt.K.STAERKER_CP&&z[0][0]!=a.antwort){st++;assert.deepEqual([a.staerker?.zug,a.staerker?.d],[z[0][0],d],e.zuege+' '+a.zug)}else assert.equal(a.staerker,undefined)}}
+ assert.equal(rep,8,'acht Antworten wie in vt-q1');assert.ok(st>=3)});
+
+test('vt-q1 Eine Hauptantwort je Stellung: jeder eigene Zug in Folge, Verwertung und eigenen Matts ist der Repertoirezug, wo der Vorrat einen kennt',()=>{
+ let n=0;
+ for(const [,e] of E){const s0=Vt.start(e),pruef=(fen,z,wo)=>{const r=repIn(e,fen);if(r){n++;assert.equal(z,r,e.zuege+' '+wo)}};
+  let fen=s0;for(const [i,x] of e.verwertung.schritte.entries()){if(i%2)pruef(fen,x.zug,'Verwertung '+i);fen=Wl.zug(fen,x.zug).after}
+  for(const a of e.antworten){let f=Wl.zug(s0,a.zug).after;for(const [i,z] of Vt.weg(a).entries()){if(i%2==0)pruef(f,z,a.zug+' Weg '+i);f=Wl.zug(f,z).after}}}
+ assert.ok(n>=40,n+' Stellungen geprüft')});
 
 test('VT.2 Verwertung: höchstens zwölf Halbzüge; vorher nur Schluss, wenn die Lage eindeutig und ruhig ist',()=>{
  for(const [,e] of E){const S=e.verwertung.schritte,s0=Vt.start(e);assert.ok(S.length<=Vt.K.VERWERTUNG_MAX);

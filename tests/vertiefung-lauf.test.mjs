@@ -111,7 +111,7 @@ test('Nach dem Neustart: registriere bringt geübte Fragen ohne Lektion zurück 
  const K2=kat();for(const id of nur)assert.equal(Ln.karteAus(K2,st,id),null,'ohne registriere unbekannt');
  const vorM=K2.nach.zug.filter(k=>k.mehrdeutig).length;assert.equal(Vl.registriere(K2,D,Ln.neuerStand()),0);assert.equal(K2.nach.zug.filter(k=>k.mehrdeutig).length,vorM,'Lektionskarten unverändert');
  assert.equal(Vl.registriere(K2,D,st),nur.length);for(const id of nur){const k=Ln.karteAus(K2,st,id);assert.equal(k.soll,K.karten.get(id).soll);assert.ok(k.vor)}
- assert.ok(Vl.registriere(kat(),D)>50,'ohne Lernstand alle Fragen')});
+ assert.ok(Vl.registriere(kat(),D)>=45,'ohne Lernstand alle Fragen (vt-q1: Repertoire-Antworten fallen mit Lektionskarten zusammen, 50 statt 61)')});
 
 test('Ausspielen und Fallen liefern fragen mit Stellung, auch die gelösten',async()=>{
  const A=attrappe();const a=await Vl.ausspielen(A.ctx,ENG,{...opt,rng:()=>0});assert.equal(a.fragen.length,a.gefragt);assert.ok(a.fragen.every(f=>f.ok&&f.ist==f.soll));
@@ -193,4 +193,13 @@ test('VT.8 c im Ablauf: nach der Frage „Hier weiter vertiefen“, Zweige auf d
  assert.ok(!A.log.slice(ende,d6).includes('brett:'+L.zweige[1].fen),'kein Zurückspulen durch die Geschwister');
  // ohne Vorrat (oder Antwort, die der Vorrat nicht kennt): kein Knopf
  const O=attrappe();await Vl.versuch(O.ctx,ENG,{...opt,vorrat:null});assert.ok(!O.log.some(t=>t.includes(T8)));
- assert.ok(!A.log.some((t,i)=>t.includes(T8)&&A.log.slice(0,i).reverse().find(x=>x.startsWith('?'))=='?Schwarz spielt: Lc5. Was jetzt?'),'Lc5 Sc3 kennt der Vorrat nicht')});
+ // vt-q1: Die Antwort auf Lc5 ist der Repertoirezug Sf3, den kennt der Vorrat: Auch dort gibt es „Hier weiter vertiefen“
+ assert.ok(A.log.some((t,i)=>t.includes(T8)&&A.log.slice(0,i).reverse().find(x=>x.startsWith('?'))=='?Schwarz spielt: Lc5. Was jetzt?'),'Lc5 Sf3 kennt der Vorrat')});
+
+test('vt-q1: Antwort ist der Repertoirezug; wer den stärkeren Zug spielt, hat recht und hört Satz mit Abstand und Grund',async()=>{
+ const a=ENG.antworten.find(x=>x.zug=='Bc5');assert.equal(a.antwort,'Nf3');assert.equal(a.rep,1);assert.equal(a.staerker.zug,'Nc3');
+ const f1=new Chess(Vt.start(ENG)).move('Bc5').after;
+ const P=bilder(Vl.folgeVersuch(ENG));assert.ok(P.some(b=>b.text=='Noch etwas stärker: Sc3, um drei Zehntel Bauern.'));
+ const A=attrappe({zug:(fen,soll)=>epd(fen)==epd(f1)?'Nc3':soll});const r=await Vl.versuch(A.ctx,ENG,opt);
+ assert.equal(r.gefragt,5);assert.equal(r.richtig,5,'Sc3 zählt als richtig, keine Wiederholung');assert.equal(r.fragen.find(x=>x.ist=='Nc3').ok,true);
+ assert.ok(A.log.includes('Richtig. Noch etwas stärker: Sc3, um drei Zehntel Bauern. Sc3 entwickelt eine Figur.'));gesprochenOk(A.gesagt)});

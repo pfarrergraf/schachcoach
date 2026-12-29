@@ -272,4 +272,21 @@ test('VT.8 c: tiefer bis Zug 10 oder bis der Vorteil greifbar ist, nie darüber 
 test('VT.8 c: Caro-Kann (Schwarz) hat an jeder Antwort eine zweite Ebene; Zahl im Statusbericht',()=>{let mit=0,alle=0;
  for(const E of Object.values(json('vertiefung.json').e)){const P=vorrat(Vt.vorratVon(E)),W=Vt.daten(E);
   for(const a of W.antworten){alle++;const L=Vt.ebene(P,zn(W.start,a.zug,a.antwort),E.seite);if(L)mit++;else assert.notEqual(E.seite,'b',a.zug)}}
- assert.ok(mit>=12&&alle==20,mit+' von '+alle)});
+ assert.ok(mit==20&&alle==20,'vt-q1: mit dem Repertoirezug als Antwort überall: '+mit+' von '+alle)});
+
+test('vt-q1: Repertoirezug des Vorrats nur bis „spielbar“; stärkerer Zug in Worten, geprüft gegen Brett und Schwelle',()=>{
+ const f1=zg('Bc5',S0),k=Vt.epd(f1),P=z=>({seite:'w',k:{[k]:{e:[150,20],z}}});
+ assert.equal(Vt.repertoire(P([{m:'Nc3',k:'b',d:0},{m:'Nf3',k:'s',d:33,rep:1}]),f1).m,'Nf3');
+ assert.equal(Vt.repertoire(P([{m:'Nc3',k:'b',d:0},{m:'Nf3',k:'u',d:80,rep:1}]),f1),null,'ungenau: dann der beste Zug');
+ assert.equal(Vt.repertoire(P([{m:'Nc3',k:'b',d:0}]),f1),null);assert.equal(Vt.repertoire({seite:'b',k:P([]).k},f1),null,'nicht die eigene Stellung');
+ const a={zug:'Bc5',antwort:'Nf3',rep:1,folge:'',staerker:{zug:'Nc3',d:30,b:[{t:'entwickelt'}]}};
+ assert.equal(Vt.satzStaerker(f1,a),'Noch etwas stärker: Nc3, um drei Zehntel Bauern.');
+ assert.equal(de(Vt.staerkerZeile(f1,a)),'Noch etwas stärker: Sc3, um drei Zehntel Bauern. Sc3 entwickelt eine Figur.');
+ assert.equal(Vt.satzStaerker(f1,{...a,staerker:{zug:'Nc3',d:11}}),'Noch etwas stärker: Nc3, um ein Zehntel Bauern.');
+ assert.equal(Vt.satzStaerker(f1,{...a,staerker:null}),null);
+ const E=englund(),i=E.antworten.findIndex(x=>x.zug=='Bc5'),mit=x=>{const e=englund();e.antworten[i]={...e.antworten[i],...x};return Vt.pruefe(e,KEY,Q)};
+ if(i>=0){assert.deepEqual(mit({antwort:'Nf3',b:undefined,folge:'',rep:1,staerker:{zug:'Nc3',d:30}}),[]);
+  assert.ok(mit({antwort:'Nf3',b:undefined,folge:'',staerker:{zug:'Nc3',d:30}}).some(t=>/ohne Repertoirezug/.test(t)));
+  assert.ok(mit({antwort:'Nf3',b:undefined,folge:'',rep:1,staerker:{zug:'Nc3',d:8}}).some(t=>/unter der Schwelle/.test(t)));
+  assert.ok(mit({antwort:'Nf3',b:undefined,folge:'',rep:1,staerker:{zug:'Nf3',d:30}}).some(t=>/nicht legal/.test(t)))}
+ assert.ok(i>=0,'Englund-Attrappe hat 2...Lc5')});
