@@ -48,6 +48,17 @@
   `docs/vorrat-abweichungen.md`); 1 fertige Folge in `vorrat/slaw-folgen.json` (5 Kandidaten, 1 ohne Gewinn, 0 doppelt;
   die übrigen vier Fehler stehen in derselben Stellung nach 4. … dxc4 5. e4, die Folge zeigt drei davon).
 
+- **London Stufe 2 und fremde Tests** (29.12., Freigabe vr-tests): Fünf Tests in co/vt erwarteten feste Werte des
+  Stufe-1-Pakets; umgeschrieben auf Eigenschaften, grün mit altem und neuem Paket. `coachpartie-co5`: „Warum?“-Folge =
+  Zeile des Pakets für den Zug (legal, `FOLGE_HALB` Halbzüge), kein fester Zugtext. `vertiefung` VT.8 c und
+  `vertiefung-lauf` VT.8 c: Es gibt einen Weg bis Zug 10 mit Schluss, statt immer den ersten Zweig zu nehmen (der endet
+  im neuen Paket an Zug 8, weil die Stellung nach 8…Lxd2+ beim Kürzen fiel; der Ablauf bietet dort nur „Weiter“, ohne
+  Satz). VT.8 d: Zahl der Fehler je Eintrag ≥ 1 statt fester Zahl, London 2…c5 Db6: ein Bauer mehr, Folge ≥ 9 Halbzüge.
+  Inhaltlich geändert durch Stufe 2: Englund 2…f6 3.Sf3 fxe5 4.Sxe5 Df6 bleibt „ungenau“ (86 statt 101 cp), aber die
+  tiefere Folge gewinnt kein Material mehr, also kein „häufiger Fehler“ mehr (Englund 2 statt 3); neu in der
+  London-Hauptlinie 7…Ld6 8.Lg3 Lxg3 9.hxg3 Se4 (ungenau, 8,8 %) als Fehler mit Bauerngewinn (2 statt 1); die Folge nach
+  Db6 und die „Warum?“-Zeilen nach 2.dxe5 (…f6 Sc3 statt …Sge7 e3) und nach 1.d4 (…c5 statt …d5) sind andere.
+
 ## Umfang vor dem Rechnen (gemessen 29.12.2026)
 
 | System | Stellungen mit Statistik | bis Zug 14 | gzip (Ersatzpaket) |

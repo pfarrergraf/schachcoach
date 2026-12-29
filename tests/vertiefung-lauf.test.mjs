@@ -178,11 +178,13 @@ test('VT.8 g: Über den Fragen steht der Titel des Wegs, nicht die Überschrift 
  assert.equal(bei6,'Was Schwarz versuchen kann');assert.ok(A.log.includes('?Schwarz spielt: Sc6. Was jetzt?'))});
 
 test('VT.8 c im Ablauf: nach der Frage „Hier weiter vertiefen“, Zweige auf dem Brett, Sätze mit Zug stumm, Schluss an Zug 10',async()=>{
- const P=JSON.parse(fs.readFileSync(new URL('../vorrat/london.json',import.meta.url))),T8=Vt.FEST.tiefer;let tief=0;
- // erster Zweig immer tiefer (bis zu acht Mal), sonst „Weiter“
- const A=attrappe({wahl:l=>l[0][0]==T8?(tief<8?(tief++,1):0):l.some(x=>x[0]=='Weiter')?0:undefined});
- const r=await Vl.versuch(A.ctx,ENG,{...opt,vorrat:P});assert.equal(r.gefragt,5,'die zweite Ebene stellt keine Fragen');assert.equal(r.richtig,5);
+ const P=JSON.parse(fs.readFileSync(new URL('../vorrat/london.json',import.meta.url))),T8=Vt.FEST.tiefer;
  const W=Vt.daten(ENG),nachSf3=new Chess(W.start);nachSf3.move('Nc6');nachSf3.move('Nf3');const L=Vt.ebene(P,nachSf3.fen(),'w');
+ // tiefer entlang eines Wegs, der bis Zug 10 reicht (kein fester Weg: beim Kürzen des Pakets enden manche Zweige früher), sonst „Weiter“
+ const weg=(fen,i=0)=>{if(i>20)return null;for(const z of Vt.ebene(P,fen,'w')?.zweige||[]){if(z.ende){if(z.ende=='zug')return[];continue}const y=weg(z.fen,i+1);if(y)return[epd(z.fen),...y]}return null};
+ const WEG10=new Set([epd(nachSf3.fen()),...(weg(nachSf3.fen())||[])]);assert.ok(WEG10.size>1,'kein Weg bis Zug 10 im Vorrat');
+ const A=attrappe({wahl:(l,c)=>l[0][0]==T8?(WEG10.has(epd(c.B.fen))?1:0):l.some(x=>x[0]=='Weiter')?0:undefined});
+ const r=await Vl.versuch(A.ctx,ENG,{...opt,vorrat:P});assert.equal(r.gefragt,5,'die zweite Ebene stellt keine Fragen');assert.equal(r.richtig,5);
  const knopf=A.log.indexOf('choose:'+T8+'/Weiter/Zur Auswahl');assert.ok(knopf>A.log.indexOf('?Schwarz spielt: Sc6. Was jetzt?'),'Knopf nach der Frage');
  for(const z of L.zweige.slice(0,1))assert.ok(A.log.indexOf('brett:'+z.fen)>knopf,z.zug+' '+z.antwort+' auf dem Brett');
  assert.ok(A.log.includes(de('Deine Antwort: Bf4. '+L.zweige[0].grund)));assert.ok(A.log.includes(de(Vt.satzAnteil(L.zweige[0],'w'))));
