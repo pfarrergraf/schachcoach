@@ -1,6 +1,6 @@
 // ZG.3: Einbau an einer Stelle – jeder Text aus say() bekommt die Vorführung (zeigen.js: vorfuehrung, verdeckt).
 // Regeln: Tipps verraten nichts (ausstehende Eingabe: keine Züge dieser Seite aus der echten Stellung), Stellung vom Aufrufer
-// ohne den letzten Zug des Bretts; Einbau nur in say(), keine Vorführung von selbst bei laufender Uhr oder ausstehendem Zug.
+// ohne den letzten Zug des Bretts; Einbau nur in say(), keine Vorführung von selbst bei laufender Uhr, bei ausstehendem Zug nur reine Marken.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {Chess} from '../chess.js';import {vorfuehrung,verdeckt,schritte} from '../zeigen.js';
 const nach=s=>{const c=new Chess;for(const m of s.split(' ').filter(Boolean))c.move(m);return c.fen()};
@@ -41,9 +41,10 @@ test('ZG.3 Einbau nur in say(): keine Vorführung je Karte, Bedingungen für „
  assert.equal(n(/\bvorfuehren\(/g),2,'definiert und nur aus der Reihe vorZeig gestartet');assert.match(app,/n==vfN&&vorfuehren\(d,o\)/);
  assert.equal(n(/\bvorZeig\(/g),n(/vorZeig\(d,/g),'vorZeig nur mit festgehaltenem Bezug eines Texts');
  for(const f of ['koffer','sparring','mistake','zeigMir','lesson'])assert.ok(!new RegExp(`function ${f}\\b[^]*?\\n}`).exec(app)?.[0]?.includes('vorZeig'),f);
- // von selbst nur: Einstellung, kein ausstehender Zug, keine Uhr; die Stimme gibt den Takt nur, wenn say() spricht
- assert.match(app,/if\(auto&&R\.bilder\.length&&zgFrei\(d\)\)vorZeig\(d,\{sp,ton,P:R\.bilder,auto\}\)/);
- assert.match(app,/const zgFrei=d=>S\.zv!='tippen'&&!B\._can&&!zgUhr\(\)&&!zgEigen\(\)&&B\.game\.fen\(\)==d\.brett;/);
+ // von selbst nur: Einstellung, kein ausstehender Zug (sonst nur reine Marken, ZG.10), keine Uhr; die Stimme gibt den Takt nur, wenn say() spricht
+ assert.match(app,/if\(auto&&R\.bilder\.length&&zgFrei\(d,R\.bilder\)\)vorZeig\(d,\{sp,ton,P:R\.bilder,auto\}\)/);
+ assert.match(app,/const zgFrei=\(d,P\)=>S\.zv!='tippen'&&\(!B\._can\|\|Zg\.nurMarken\(P,B\.game\.fen\(\)\)\)&&!zgUhr\(\)&&!zgEigen\(\)&&B\.game\.fen\(\)==d\.brett;/);
+ assert.match(app,/if\(auto&&B\._can\)P=zgBilder\(d,ton\)\.bilder;if\(auto&&!zgFrei\(d,P\)\)return;/,'beim Start mit ausstehendem Zug neu berechnet (verdeckt)');
  assert.match(app,/const zgEigen=\(\)=>!!\(B\.pf\?\.length\|\|B\.bd\|\|B\.hints\?\.length\);/);
  assert.match(app,/const zgUhr=\(\)=>!\$\('#timer'\)\.hidden\|\|!\$\('#clocks'\)\.hidden;/);
  assert.match(app,/const ton=!!\(v&&S\.voice&&\(tk\|\|zgSpr!==alive&&\(S\.vmode\?\?2\)>=/);assert.match(app,/if\(ton\)\{V\.talk\(v\);/);
@@ -125,3 +126,24 @@ test('Vorführung von selbst: startet nicht, wenn vor ihrem Start ein Zug erwart
  ({B,go}=lauf());r=go();B.pf=[['g1','f3']];await r;assert.equal(B.gezeigt.length,0,'eigene Pfeile der Übung: keine Vorführung');
  // auf Tippen (auto nicht gesetzt) läuft sie auch bei ausstehendem Zug – dann ohne verratende Züge (verdeckt)
  ({B,go}=lauf());r=go({auto:false});B._can='w';await r;assert.equal(B.gezeigt.length,1)});
+
+// ZG.10: Fragen und Tipps zeigen, was sie nennen, auch während ein Zug aussteht – aber nur reine Marken in der echten Stellung.
+// Die Bilder werden beim Start mit der ausstehenden Eingabe neu berechnet (verdeckt): ein Lösungszug fällt heraus, Marken bleiben.
+// Der erste Tipp aufs Brett beendet sie und zählt als Eingabe (tests/zeigen-ablauf.test.mjs).
+test('ZG.10 Vorführung von selbst bei ausstehendem Zug: nur reine Marken, Züge nie',async()=>{
+ const Zg=await import('../zeigen.js'),a=app.indexOf('let VF=null'),code=app.slice(a,app.indexOf('\n// Antippen: Satz',a));
+ const lauf=(t,f=IT)=>{const B={game:{fen:()=>B.f},f,side:'w',_can:null,gezeigt:[],zeig(b){if(b)B.gezeigt.push(b)}},$=s=>({hidden:true});
+  const g=new Function('$','B','S','V','Zg','ank',code+'\nreturn {vorZeig,zgFrei}')($,B,{zv:'auto'},{quiet:async()=>{}},Zg,null);
+  const d={t,fen:f,brett:f,seite:'w',last:null},P=Zg.vorfuehrung(t,d).bilder;return {B,P,g,go:()=>g.vorZeig(d,{P,auto:true})}};
+ let {B,P,go}=lauf('Der Springer c6 greift e5 an.');assert.ok(P.length&&Zg.nurMarken(P,IT));let r=go();B._can='w';await r;
+ assert.equal(B.gezeigt.length,P.length,'Marken erscheinen trotz ausstehendem Zug');assert.deepEqual(B.gezeigt[0].figuren,['c6']);
+ // ein Lösungszug der Seite am Zug fällt beim Start heraus, was bleibt, sind Marken
+ ({B,P,go}=lauf('Der Springer f3 greift e5 an. Spiel Lc4.'));assert.ok(P.some(b=>b.zug),'beim Erscheinen noch mit Zug');r=go();B._can='w';await r;
+ assert.ok(B.gezeigt.length&&B.gezeigt.every(b=>b.zug==null&&b.fen==IT),'Marken ja, kein Zug');assert.deepEqual(B.gezeigt[0].figuren,['f3']);
+ ({B,go}=lauf('Spiel Lc4 und greif f7 an.'));r=go();B._can='w';await r;assert.equal(B.gezeigt.length,0,'bleibt nach dem Verdecken nichts, nichts');
+ // ein Zug des Gegners (Drohung) bleibt beim Verdecken stehen und ist kein reines Markenbild: dann nichts von selbst
+ ({B,P,go}=lauf('Schwarz droht ...Sd4.'));assert.ok(P.some(b=>b.zug));r=go();B._can='w';await r;assert.equal(B.gezeigt.length,0,'Züge nie bei ausstehendem Zug');
+ ({B,go}=lauf('Schwarz droht ...Sd4.'));await go();assert.equal(B.gezeigt.length,2,'ohne ausstehenden Zug wie bisher mit Zug');
+ // Uhr, eigene Zeichen, anderer Stand bleiben Sperren
+ ({B,go}=lauf('Der Springer c6 greift e5 an.'));r=go();B._can='w';B.f=START;await r;assert.equal(B.gezeigt.length,0);
+ assert.ok(!Zg.nurMarken([],IT));assert.ok(!Zg.nurMarken(lauf('Der Springer c6 greift e5 an.').P,START))});

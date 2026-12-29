@@ -8,7 +8,7 @@ export class Board{
   el.addEventListener('keydown',e=>this.key(e));el.addEventListener('focus',()=>{this.kb=el.matches(':focus-visible');if(this.kb){this.cur??=this.side=='w'?'e2':'e7';this.say(this.where(this.cur))}this.draw()});el.addEventListener('blur',()=>{this.kb=false;this.draw()});}
  say(t){this.live.textContent='';setTimeout(()=>this.live.textContent=t,30)}
  where(s){const p=this.game.get(s);return s+', '+(p?(p.color=='w'?'weiß':'schwarz')+' '+NAMES[p.type]:'leer')+(this.sel==s?', ausgewählt':'')}
- key(e){const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!d&&!/^(Enter| |Escape)$/.test(e.key))return;e.preventDefault();if(this.vf)return this.halt();this.kb=true;this.cur??=this.side=='w'?'e2':'e7';const s=this.cur;
+ key(e){const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(!d&&!/^(Enter| |Escape)$/.test(e.key))return;e.preventDefault();if(this.vf){this.halt();if(!this.can)return}this.kb=true;this.cur??=this.side=='w'?'e2':'e7';const s=this.cur;
   if(d){const[x,y]=this.xy(s),X=Math.max(0,Math.min(7,x+d[0])),Y=Math.max(0,Math.min(7,y+d[1]));this.cur=this.side=='w'?String.fromCharCode(97+X)+(8-Y):String.fromCharCode(104-X)+(Y+1);this.draw();return this.say(this.where(this.cur))}
   if(e.key=='Escape'){this.sel=null;this.draw();return this.say('Auswahl aufgehoben')}
   if(!this.can)return this.say('Du bist gerade nicht am Zug.');
@@ -56,11 +56,13 @@ export class Board{
  // Stellung), einen erwarteten Zug (can) und eigene Zeichen der Übung (nicht leere arrows, badge, hint) – die Übung hat dann das Brett.
  zeig(b){this.vf=b||null;this.el.classList.toggle('vf',!!b);this.el.classList.toggle('zv',!!b?.variante);this.bild()}
  halt(){this.onstop?.();if(this.vf)this.zeig(null)}
- get can(){return this.vf?null:this._can}
+ // ZG.10: ein Bild nur mit Marken in der echten Stellung (kein Zug) sperrt nicht – wer einen Zug erwartet, sieht ihn weiter erwartet
+ get can(){return this.vf&&!this.offen()?null:this._can}
+ offen(){const v=this.vf,l=f=>f.split(' ').slice(0,3).join(' ');return!!v&&v.zug==null&&l(v.fen)==l(this.game.fen())}
  // ZG.3: wird ein Zug erwartet, endet eine laufende Vorführung (das Brett ist dann nie gesperrt, Zeitmessungen zählen sie nicht)
  set can(v){this._can=v;if(v&&this.vf)this.halt();if(v)this.onwarte?.()}
  mine(s){const p=s&&this.game.get(s);return this.can&&p&&p.color==this.game.turn()&&p.color==this.can}
- // ZG-Befund: steht ein Zug aus, beendet der erste Tipp die Vorführung und gilt zugleich als Eingabe (Figur wählen, ziehen)
+ // ZG-Befund: steht ein Zug aus, beendet der erste Tipp (oder die erste Taste) die Vorführung und gilt zugleich als Eingabe (Figur wählen, ziehen)
  down(e){this.kb=false;if(this.vf){this.halt();if(!this.can){e.preventDefault();return}}const s=this.at(e);if(!s||!this.can)return;e.preventDefault();
   if(this.sel&&s!=this.sel&&this.legal(this.sel,s))return this.try(this.sel,s);
   if(this.mine(s)){this.was=this.sel==s;this.sel=s;this.drag={s,x:e.clientX,y:e.clientY,d:this.pcs[s].d};try{this.el.setPointerCapture(e.pointerId)}catch{}}else this.sel=null;this.draw()}

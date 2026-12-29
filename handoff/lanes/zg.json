@@ -1,7 +1,7 @@
 {
   "lane": "zg",
-  "ready": "d9977729f493e7a607b077d869f069d1ebada43d",
-  "ready_base": "cb2657f",
+  "ready": "e942077d63a9be9f40ad8b434205fc781c9d8a78",
+  "ready_base": "ebe56e6",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -9,10 +9,10 @@
     "voice.js (ZG.8): Anhalten statt Verstummen – export function pause(){el?.pause()} und export function resume(){el?.play().catch(()=>{})} (onpause beendet den Clip nur bei g!=gen, ein einfaches Anhalten ist also sicher). Dann ruft zgPause in app.js V.pause()/V.resume() statt V.hush(), und die Stimme läuft nach „Weiter“ mit. Bis dahin verstummt sie bei Pause, die Vorführung läuft danach still weiter. (etwa 2 Zeilen)"
   ],
   "questions": [],
-  "next": "ZG.10 vierter Teil bereit (Merge d997772, Arbeit b782c3a): bestimmt() in zeigen.js klärt Figur ohne Farbe über Beziehung (Nominativ: ANGEGR 'ist angegriffen/hängt' → von anderer Farbe angegriffen, SCHACH 'gibt Schach' → Angreifer des Königs) oder Verb (WIRKT/handelt/LUECKE: Befehl ohne -t, du-Form -st, 'Welcher Zug'; e=eigen, g=gegnerisch, n/h=schlagbare gegnerische, nicht direkt nach eigenem Schlagzug (eben); 'mit dem' eigen, 'gegen die' gegnerisch außer Tausch; 'nach f3' nur Figur, die hinkann). 145 Texte neu markiert, von Hand geprüft. tools/zeigen-abdeckung.mjs ausnahme(): Lektion-Frage ohne Feld/Zug, alle Figuren in beiden Farben doppelt → 'Frage nennt eine von zwei gleichen Figuren'. Stand 308 offen (Lektion 281: q 104, h 109; Kofferpacken 27), 153 bewusst. ZG.10 NICHT abgehakt. Weiter: (1) zgFrei sperrt Vorführung bei B._can – sollen reine Marken von selbst erscheinen? dabei Befund 'erster Tipp während Vorführung verlor den Zug' testen. (2) 45 Fragen nennen eigenen künftigen Zug (verdeckt() nimmt ihn) – Designfrage, verdeckt() nicht pauschal lockern; König/Dame ohne Beziehung, Mehrzahl 'Die Damen'. (3) Tipps 109, Kofferpacken 27. Lücken Tipp-Verdrahtung: say(x.h) nach Fehlzug, zgAusf ohne ziel. Dann ZG.5, ZG.7, ZG.6. Achtung Tests: zeigen-tempo lauf() schneidet 'let VF=null' bis '// Antippen: Satz'; be.test talkLauf schneidet 'function say(' bis 'const ask='; zeigen-einbau zählt zgText( genau 2, zeigen-kurz zählt zgKurz( genau 2; zeigen-ohne prüft ziel-Verdrahtung per Regex. TE.7: in tests/te.test.mjs immer main nehmen. C/FASSUNG in sw.js und app.js nicht anfassen. Regressionsprüfung für bestimmt(): alte zeigen.js nach /tmp kopieren und Marken aller texte() vergleichen. check ~35 s, Tests ~2 min. Vor ready: main hereinholen, Gate im Vordergrund mit timeout 600000.",
+  "next": "ZG.10 fünfter Teil bereit (Merge e942077 auf main c69d019; Arbeit ec02685 + Fix 16af370): Steht ein Zug aus (B._can), läuft die Vorführung einer Frage/eines Tipps von selbst nur, wenn sie reine Marken in der echten Stellung zeigt (zgFrei(d,P) mit Zg.nurMarken; vorfuehren berechnet P bei auto&&B._can beim Start mit eingabe neu → verdeckt); Züge (Drohung des Gegners) nur auf Tippen. board.js: get can liefert _can, solange das Bild offen() ist (zug==null, gleiche Stellung) – vtMehr (app.js:51) sichert/stellt B.can wieder her, Namenskarte (app.js:49) liest es; key() wirkt nach halt() wie down() (erste Taste beendet und zählt). Lektionsfragen mit Eingabe: 939 Marken von selbst, 262 mit Zug; Stichprobe ok. ZG.10 NICHT abgehakt. Weiter: (1) Browser 390×844 Port 8978: Frage mit Marken in einer Lektion – erscheinen sie von selbst, erster Tipp/erste Taste nimmt die Figur. (2) 45 Fragen nennen eigenen künftigen Zug (verdeckt() nimmt ihn) – Designfrage, verdeckt() nicht pauschal lockern; König/Dame ohne Beziehung, Mehrzahl 'Die Damen'. (3) Tipps 109, Kofferpacken 27. Lücken Tipp-Verdrahtung: say(x.h) nach Fehlzug, zgAusf ohne ziel. Dann ZG.5, ZG.7, ZG.6. Leitplanken: Fragen (q) bekommen NIE ziel; ZIEHT-Erweiterung in bestimmt() ist Absicht; nicht-Fälle in tests/zeigen.test.mjs ('Figur ohne Farbe: Verb und Beziehung') nicht lockern ohne Vergleich alte/neue Marken über alle texte() (alte zeigen.js nach /tmp). Achtung Tests: zeigen-tempo lauf() und zeigen-einbau schneiden 'let VF=null' bis '// Antippen: Satz'; be.test talkLauf schneidet 'function say(' bis 'const ask='; zeigen-einbau zählt zgText( genau 2 und prüft zgFrei/vorfuehren per Regex; zeigen-kurz zählt zgKurz( genau 2. TE.7: tests/te.test.mjs immer main. C/FASSUNG in sw.js und app.js nicht anfassen. check ~35 s, Tests ~3 min. Vor ready: main hereinholen, Gate im Vordergrund mit timeout 600000.",
   "round": {
-    "turns": 60,
-    "minutes": 55,
+    "turns": 40,
+    "minutes": 45,
     "account": "c1"
   }
 }
