@@ -50,6 +50,23 @@ test('Schnitt: nach dem größten Gewinn, solange geschlagen wird; Matt beendet;
  assert.deepEqual(m.L,['Bxc3','Qxc3','Qc1#']);assert.equal(m.erg.art,'matt');assert.equal(motiv(c,'Bxc3',m.erg),'matt');
  assert.equal(motiv(a,'Qxb2',r.erg),'schlaegt')});
 
+test('Schnitt: am Rand des Fensters wird ein angefangener Abtausch zu Ende gespielt',()=>{
+ // Italienisch: 6.Le3?? – nach sieben Halbzügen steht Lxe3, fxe3 schlägt zurück: kein Gewinn
+ const a=fenNach('e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Bc5 Be3'),r=schnitt(a,['Qf6','c3','Nge7','O-O','O-O','Nc2','Bxe3','fxe3']);
+ assert.equal(r.erg.art,'nichts');
+ // Caro-Kann Vorstoß: 5.g4?? Dh4+ … Dxf3 Dxf3 Lxf3 – der Springer ist erst nach dem Abtausch der Damen gewonnen
+ const b=fenNach('e4 c6 d4 d5 e5 Bf5 f4 e6 g4'),t=schnitt(b,['Qh4+','Kd2','Be4','Nf3','Qf2+','Qe2','Qxf3','Qxf3','Bxf3']);
+ assert.deepEqual(t.L.slice(-3),['Qxf3','Qxf3','Bxf3']);assert.equal(t.erg.satz,'Schwarz gewinnt einen Springer.');
+ // Caro-Kann: 5.d3?? Da5+ … dxc3 Sxc3 e6 – stiller Zug am Rand, Lxc6+ bxc6 danach nicht anhängen
+ const c=fenNach('e4 c6 Bc4 d5 exd5 cxd5 Bb5+ Nc6 d3'),u=schnitt(c,['Qa5+','Nc3','d4','Ne2','dxc3','Nxc3','e6','Bxc6+','bxc6']);
+ assert.equal(u.L.length,7);assert.equal(u.erg.satz,'Schwarz gewinnt einen Springer für einen Bauern.')});
+
+test('Wächter: dieselbe Zugschrift ohne Zeichen vor dem Fehlerzug stört nicht',()=>{const F0=J('london-folgen.json'),P=J('london.json');
+ for(const [i,f0] of F0.folgen.entries()){const F=structuredClone(F0),f=F.folgen[i],m=f.q.z[0].m;
+  const j=f.teile.findIndex(t=>{const v=t.z.find(Array.isArray);return v&&v[0]==m&&v[2]?.m});assert.ok(j>=0,f.id);if(f.teile[j].s==null)continue;
+  f.teile.splice(j,0,{k:'Die Lage',s:f.teile[j].s,z:[[m,'Hier steht derselbe Zug noch ohne Zeichen.']]});
+  assert.deepEqual(pruefeFolgen(F,P),[],f.id)}});
+
 test('feste Sätze ohne Person und ohne Zugschrift',()=>{const alle=[...Object.values(FS).flatMap(x=>typeof x=='string'?x:Object.values(x)),...HAEUFIG,...MERKSAETZE];
  for(const t of alle){assert.ok(!/(?<![\wäöü])(?:[NBQR][a-h]?[1-8]?x?[a-h][1-8]|O-O)/.test(t),t);assert.ok(!/(?:^|[.!?:;] )(Er|Ihm|Ihn) /.test(t),t)}});
 

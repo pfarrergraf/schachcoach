@@ -145,10 +145,122 @@
   „VT.8 c tiefer bis Zug 10“ und „VT.8 d“ (Zahl der Fehler je Fall), `vertiefung-lauf.test.mjs` „VT.8 c im Ablauf“.
   Darum noch kein `ready`; Einzelheiten im Beiblatt unter `wiring`.
 
+- **Caro-Kann Stufe 2 gepackt** (29.12., Lauf 06:32–07:55 MEZ, 83 min, 16×1; Commit 6be87aa, Gate grün 1113/1113):
+  `vorrat/caro.json` 8 136 Stellungen, 484 kB gzip, nicht gekürzt, 0 Befunde, 1 Lücke (Repertoirezug Lxf3 ohne gerechnetes
+  Kind). Abdeckung bis Zug 6 / 8 / 10: 76,9 / 74,7 / 74,4 % (entschieden 0,2 / 0,6 / 0,9 %). 48 Abweichungen für bt (47
+  spielbar, 1 ungenau: weiterhin c5 statt Le7 bei Springer g5, jetzt 53 cp); gegenüber Stufe 1: 34 in beiden, 17 entfallen,
+  14 neu. Geändertes Urteil in den Folgen: „Mit Schach auf a5 einen Läufer gewinnen“ wird zu „… einen Springer gewinnen“
+  (andere Fortsetzung nach dxc3), in einer zweiten Folge schlägt der Springer statt der Dame auf g4. **Kein `ready`**:
+  `vorrat/caro-folgen.json` ändert 4 gesprochene Sätze und einen Titel, Textschluss seit 07:45 (vr-schluss); Frage
+  `vr-caro-text` im Beiblatt.
+
+- **Slawisch Stufe 2 gepackt** (29.12., Lauf 07:55–08:15 MEZ, 20 min, 16×1; Commit 741dea8, Gate grün 1113/1113):
+  `vorrat/slaw.json` 1 207 Stellungen (Stufe 1: 1 311), 65 kB gzip, nicht gekürzt, 0 Befunde, 0 Lücken. Abdeckung
+  unverändert 86,2 % bis Zug 10. Nur 381 Stellungen in beiden Paketen: in 105 davon ist bei Tiefe 24/30 ein anderer Zug
+  der beste, der Baum geht dort anders weiter; Repertoirezüge unverändert. 20 Abweichungen für bt, alle spielbar (15–32 cp;
+  14 in beiden Stufen, 6 entfallen, 6 neu). Geändertes Urteil in der Folge „Der Schlag auf c4 kostet einen Bauern“: als
+  zweiter Fehler steht jetzt Sbd7 (`?`, etwa jeder dreißigste) statt Le6 (`??`) mit langer Zugfolge. **Kein `ready`**:
+  1 neuer gesprochener Satz, 5 entfallen (Textschluss); Frage `vr-slaw-text` im Beiblatt.
+
+- **Italienisch Stufe 2 gepackt** (29.12., Lauf 08:15–08:56 MEZ, 41 min, 16×1): `vorrat/ital.json` 2 647 Stellungen
+  (Stufe 1: 2 696), 175 kB gzip, nicht gekürzt, 0 Befunde, 1 Lücke (Repertoirezug Lxf7+ ohne gerechnetes Kind). Abdeckung
+  bis Zug 6 / 8 / 10: 76,4 / 71,5 / 70,5 % (entschieden 4,7 / 9,0 / 10,1 %). 19 Abweichungen für bt (16 spielbar,
+  3 ungenau): weiter d3 statt Db3 gegen 4…Lg4 (jetzt 71 cp, Tiefe 30) und d3 statt Sg5 gegen 4…Sf6 (57 cp, Tiefe 30); neu
+  ungenau dxe5 statt Sxe5 nach 3…f5 4.d4 f4 (57 cp, ohne Partien); die zwei Stellungen mit Dame auf d4 entfallen; 13 in
+  beiden Stufen, 6 entfallen, 6 neu. Folgen neu (8, 0 Befunde): vr-ital-4/5/6 meinen jetzt andere Folgen (Reihenfolge),
+  „Mit dem Schlag auf c5 einen Bauern gewinnen“ entfällt, neu „Mit dem Schlag auf d5 einen Bauern gewinnen“; in
+  „Der Schlag auf c6 kostet einen Springer“ ein weiterer eigener Fehler (c3). Dabei fanden sich zwei Fehler im Werkzeug (beide behoben, Tests dazu):
+  (1) der Folgen-Wächter suchte den Fehlerzug über die Zugschrift quer über alle Teile (c3 stand vorher in einer Strafe;
+  45f03b2); (2) `schnitt` brach nach sieben Halbzügen mitten im Abtausch ab, das Material am Rand zählte dann als Gewinn,
+  obwohl der nächste Zug zurückschlägt (Le3-Teil: „Lxe3 … Dein Gegner gewinnt einen Läufer. Danach ist die Stellung
+  ausgeglichen.“, fxe3 fehlte). Jetzt wird ein am Rand angefangener Abtausch zu Ende gespielt (bis vier Halbzüge mehr).
+  Wirkung: London und Slawisch unverändert; Italienisch verliert den Le3-Teil; Caro-Kann verliert vier Scheingewinne
+  (Lb5+ … dxe6, Lb4 … Sgxf7, Sxf7 … Sxg4, f6 … gxf5 – jeweils schlägt der nächste Zug zurück), die h4-Folge zeigt jetzt
+  den ganzen Abtausch Dxf3 Dxf3 Lxf3, neu „Mit dem Schlag auf f7 einen Springer gewinnen“ und eine Folge mit cxd4.
+  Gegen main (heute gesprochen): Caro-Kann 9 Sätze neu, 29 entfallen, Titel „Mit Schach auf a5 einen Läufer gewinnen“ →
+  „… einen Springer gewinnen“, „Der Schlag auf f7 kostet einen Bauern“ → „Mit dem Schlag auf f7 einen Springer gewinnen“;
+  Italienisch 20 neu, 9 entfallen, Titel „Mit dem Schlag auf c5 einen Bauern gewinnen“ → „… auf d5 …“.
+  **Kein `ready`** (Textschluss);
+  Frage `vr-texte-alle` im Beiblatt.
+  Caro-Kann gegen main, entfallen:
+  - Dein Gegner: Lxc6+ gibt Schach und schlägt den Springer auf c6.
+  - Dein Zug: bxc6 schlägt den Läufer auf c6.
+  - Dein Zug: dxc3 schlägt den Springer auf c3. Du gewinnst einen Läufer. Danach stehst du deutlich besser.
+  - Dein Zug: Dxf3 schlägt den Springer auf f3 und greift den Turm auf h1 an. Du gewinnst einen Springer. Danach stehst du deutlich besser.
+  - Auch dieser Zug ist ein grober Fehler. Der Zug übersieht Lb5+. Etwa jeder fünfundzwanzigste Spieler auf deiner Stufe zieht hier so.
+  - Dein Gegner: Lb5+ gibt Schach.
+  - Dein Zug: Ld7 greift den Läufer auf b5 an.
+  - Dein Gegner: Lc4 droht Matt mit Lxf7#.
+  - Dein Zug: e6 bereitet Df6 vor.
+  - Dein Gegner: d5 bereitet dxe6 vor.
+  - Dein Zug: Df6 greift den Springer auf e5 an.
+  - Dein Gegner: dxe6 schlägt den Bauern auf e6 und greift den Läufer auf d7 an. Dein Gegner gewinnt einen Bauern. Danach stehst du leicht schlechter.
+  - Dein Gegner: S1f3. Dein Gegner entwickelt den Springer.
+  - Das ist ein grober Fehler. Der Bauer auf f7 bleibt angegriffen. Etwa jeder fünfte Spieler auf deiner Stufe zieht hier so.
+  - Dein Zug: Lb4 fesselt den Läufer auf d2 an den König.
+  - Dein Gegner: Sgxf7 schlägt den Bauern auf f7 und greift den Turm auf h8 an. Dein Gegner gewinnt einen Bauern. Danach stehst du deutlich schlechter.
+  - Auch dieser Zug ist ein grober Fehler. Auf g4 ist der Läufer nicht sicher. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.
+  - Dein Gegner: Sxf7 schlägt den Bauern auf f7, greift die Dame auf d8 an und greift den Turm auf h8 an.
+  - Dein Zug: Kxf7 schlägt den Springer auf f7.
+  - Dein Gegner: Se5+ gibt Schach und greift den Läufer auf g4 an.
+  - Dein Gegner: Dxg4 schlägt den Läufer auf g4. Dein Gegner gewinnt einen Läufer und einen Bauern für einen Springer. Danach stehst du deutlich schlechter.
+  - Auch dieser Zug ist ein grober Fehler. Der Zug übersieht Se5. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.
+  - Dein Zug: f6 greift den Springer auf e5 an und greift den Springer auf g5 an.
+  - Dein Gegner: g4 greift den Läufer auf f5 an.
+  - Dein Zug: Dxd4 schlägt den Bauern auf d4 und greift die Dame auf d1 an.
+  - Dein Gegner: Dxd4 schlägt die Dame auf d4.
+  - Dein Zug: cxd4 schlägt die Dame auf d4.
+  - Dein Gegner: gxf5 schlägt den Läufer auf f5. Dein Gegner gewinnt einen Läufer für einen Bauern. Danach stehst du deutlich schlechter.
+  - Dein Zug: h6 greift den Springer auf g5 an. Richtig ist dieser Zug aus deinem Repertoire. Danach ist die Stellung ausgeglichen.
+  Caro-Kann gegen main, neu:
+  - Dein Zug: dxc3 schlägt den Springer auf c3.
+  - Dein Gegner: Sxc3 schlägt den Bauern auf c3.
+  - Du gewinnst einen Springer für einen Bauern. Danach stehst du deutlich besser.
+  - Dein Zug: Dxf3 schlägt den Springer auf f3 und greift den Turm auf h1 an.
+  - Dein Gegner: Dxf3 schlägt die Dame auf f3.
+  - Dein Zug: Lxf3 schlägt die Dame auf f3 und greift den Turm auf h1 an. Du gewinnst einen Springer. Danach stehst du deutlich besser.
+  - Das ist ein grober Fehler. Auf f7 ist der Springer nicht sicher. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.
+  - Dein Zug: Kxf7 schlägt den Springer auf f7. Du gewinnst einen Springer. Danach stehst du deutlich besser.
+  - Schau vor jedem Zug, welche Figur des Gegners ungedeckt ist.
+  Italienisch gegen main, entfallen:
+  - Das ist ein Fehler. Auf c5 ist der Bauer nicht sicher. Etwa jeder siebte Spieler auf deiner Stufe zieht hier so.
+  - Dein Gegner: Se7 greift die Dame auf d5 an.
+  - Dein Zug: Dxc5 schlägt den Bauern auf c5. Du gewinnst einen Bauern. Danach stehst du deutlich besser.
+  - Das ist ein grober Fehler. Der Zug übersieht Dd5. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.
+  - Dein Zug: c3 droht Matt mit Dxf7# und greift den Läufer auf b4 an.
+  - Dein Gegner: Dh4 verhindert Dxf7#.
+  - Dein Zug: cxb4 schlägt den Läufer auf b4.
+  - Dein Gegner: Sf6 greift die Dame auf d5 an.
+  - Dein Zug: Dxf7+ gibt Schach und schlägt den Bauern auf f7. Du gewinnst einen Läufer und einen Bauern. Danach stehst du deutlich besser.
+  Italienisch gegen main, neu:
+  - Das ist ein grober Fehler. Der Zug übersieht Dd3. Etwa jeder siebte Spieler auf deiner Stufe zieht hier so.
+  - Dein Zug: Dd3 bringt die Dame von d4 in Sicherheit.
+  - Dein Zug: Lxd5 schlägt den Bauern auf d5. Du gewinnst einen Bauern. Danach stehst du deutlich besser.
+  - Das ist ein Fehler. Damit lässt du die Chance aus.
+  - Auch dieser Zug ist ein grober Fehler. Der Zug übersieht Dd5. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.
+  - Dein Zug: Ld2 droht Matt mit Dxf7# und greift den Läufer auf b4 an.
+  - Dein Zug: Lxb4 schlägt den Läufer auf b4. Du gewinnst einen Läufer. Danach stehst du deutlich besser.
+  - Auch dieser Zug ist ein grober Fehler. Der Zug übersieht Sf6. Etwa jeder zwölfte Spieler auf deiner Stufe zieht hier so.
+  - Dein Gegner: Sf6 greift den Bauern auf e4 an.
+  - Dein Zug: Sxc6 schlägt den Springer auf c6 und greift die Dame auf d8 an.
+  - Dein Gegner: bxc6 schlägt den Springer auf c6.
+  - Dein Zug: e5 greift den Springer auf f6 an.
+  - Dein Gegner: Se4 greift den Bauern auf f2 an.
+  - Dein Zug: Lxf7+ gibt Schach und schlägt den Bauern auf f7.
+  - Dein Gegner: Kxf7 schlägt den Läufer auf f7. Dein Gegner gewinnt einen Läufer für einen Bauern. Danach ist die Stellung ausgeglichen.
+  - Das ist ein Fehler. Der Zug übersieht Te1. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.
+  - Dein Gegner: Le7. Dein Gegner entwickelt den Läufer.
+  - Dein Zug: Sxe5 schlägt den Bauern auf e5 und greift den Springer auf c6 an.
+  - Dein Gegner: Sxe5 schlägt den Springer auf e5 und greift den Läufer auf c4 an.
+  - Dein Zug: Txe5 schlägt den Springer auf e5 und fesselt den Läufer auf e7 an den König. Du gewinnst einen Bauern. Danach stehst du deutlich besser.
+
 ## Nächster Schritt
 
-Stufe 2 läuft weiter (Kette `$HOME/.cache/schachcoach-vorrat/stufe2.sh`, jetzt Caro-Kann, danach Slawisch, Italienisch).
-Sobald `stufe2.log` „ende <system>“ zeigt: `node tools/vorrat.mjs packen <system>`, `pruefen <system>` (Abschnitt in
-`docs/vorrat-abweichungen.md` erneuern, Überschrift „Stufe 2“), `folgen <system>`, Zeile in `docs/vorrat.md` „Pakete:
-Größe und Abdeckung“, Gate, `ready`. Nach allen vier VR.3 abhaken, dann VR.6 (Rechenzeit Stufe 2 nachtragen).
+`ready` steht auf 15441ee: Caro-Kann, Slawisch und Italienisch Stufe 2 samt Folgen und Schnitt-Fix (Gate 1127/1127,
+check ok, auf main 7ec0e8e). Die Antwort `vr-frei` (08:58) hat die Textsperre aufgehoben, die Frage `vr-texte-alle`
+ist damit erledigt (Annahme: die Sätze aus dem Schnitt-Fix gehen in die nächste Fassung). Neu unter questions:
+`vr-ital` – die zwei Italienisch-Stellungen nach 4.c3 (…Lg4: d3 +0,45 gegen Db3 +1,16; …Sf6: d3 +0,23 gegen Sg5 +0,80,
+Tiefe 30) mit Häufigkeit und Begründung für den Eigentümer.
+Danach: VR.6 (Rechenzeit Stufe 2 je System, Zahl der festen Sätze in `docs/vorrat.md`), dann `ander` für VR.3 vorbereiten
+(in `SYSTEME`, Umfang messen, rechnen erst nach Antwort `vr-rest`).
 Kette nie aus dem Worktree neu starten; prüfen nur verankert: `pgrep -af '^node tools/vorrat.mjs rechnen'`.

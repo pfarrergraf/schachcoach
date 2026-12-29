@@ -2,7 +2,7 @@
  "v": 1,
  "id": "slaw",
  "gruppe": "Slawisch (Schwarz)",
- "paket": "0665a9125d1eac65",
+ "paket": "ee0c8bbf9bc6e8be",
  "folgen": [
   {
    "id": "vr-slaw-1",
@@ -14,7 +14,7 @@
    "teile": [
     {
      "k": "Die Lage",
-     "s": "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4",
+     "s": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4",
      "z": [
       "Das ist Slawisch.",
       [
@@ -27,7 +27,7 @@
     },
     {
      "k": "Hier darfst du nicht hineintappen",
-     "s": "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 e4",
+     "s": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 e4",
      "z": [
       [
        "e6",
@@ -55,43 +55,27 @@
     },
     {
      "k": "Hier darfst du nicht hineintappen",
-     "s": "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 e4",
+     "s": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 e4",
      "z": [
       [
-       "Be6",
-       "Das ist ein grober Fehler. Der Bauer auf c4 bleibt angegriffen. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.",
+       "Nbd7",
+       "Auch dieser Zug ist ein Fehler. Der Bauer auf c4 bleibt ungedeckt stehen. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
        {
-        "m": "??"
+        "m": "?"
        }
-      ],
-      [
-       "Ng5",
-       "Dein Gegner: Sg5 greift den Läufer auf e6 an.",
-       {
-        "m": "!"
-       }
-      ],
-      [
-       "Bg4",
-       "Dein Zug: Lg4 greift die Dame auf d1 an."
-      ],
-      [
-       "f3",
-       "Dein Gegner: f3 greift den Läufer auf g4 an."
-      ],
-      [
-       "Bc8",
-       "Dein Zug: Lc8 bringt den Läufer von g4 in Sicherheit."
       ],
       [
        "Bxc4",
-       "Dein Gegner: Lxc4 schlägt den Bauern auf c4. Das Ergebnis ist dasselbe. Danach stehst du deutlich schlechter."
+       "Dein Gegner: Lxc4 schlägt den Bauern auf c4. Das Ergebnis ist dasselbe. Danach stehst du deutlich schlechter.",
+       {
+        "m": "!"
+       }
       ]
      ]
     },
     {
      "k": "So geht es richtig",
-     "s": "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 e4",
+     "s": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 e4",
      "z": [
       [
        "b5",
@@ -104,7 +88,7 @@
     },
     {
      "k": "Merksatz",
-     "s": "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 e4 e6",
+     "s": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 e4 e6",
      "z": [
       [
        "",
@@ -120,22 +104,22 @@
     "e": "rnbqkb1r/pp2pppp/2p2n2/8/2pPP3/2N2N2/PP3PPP/R1BQKB1R b KQkq -",
     "w": [
      0,
-     24
+     30
     ],
     "z": [
      {
       "m": "e6",
-      "d": 153,
-      "t": 23,
+      "d": 160,
+      "t": 29,
       "a": 0.165,
       "n": 17
      },
      {
-      "m": "Be6",
-      "d": 179,
-      "t": 23,
-      "a": 0.0485,
-      "n": 5
+      "m": "Nbd7",
+      "d": 167,
+      "t": 29,
+      "a": 0.0291,
+      "n": 3
      }
     ]
    }
