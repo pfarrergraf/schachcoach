@@ -13,7 +13,7 @@ await p.locator('[data-m=muster]').first().click();await p.waitForTimeout(1500);
 await p.evaluate(()=>{window.__log=[];const T=document.querySelector('#talk');
  const chk=()=>{const e=T.lastElementChild;if(!e)return;const r=e.getBoundingClientRect(),tr=T.getBoundingClientRect();
   const vis=r.bottom<=Math.min(innerHeight,tr.bottom)+9&&r.top>=Math.max(0,tr.top)-1;const tk=document.querySelector('#task');
-  window.__log.push({st:T.scrollTop,sh:T.scrollHeight,ch:T.clientHeight,t:e.textContent.trim().slice(0,90),vis,bot:Math.round(r.bottom),tb:Math.round(tr.bottom),task:tk.hidden?'':tk.textContent.slice(0,40)})};
+  window.__log.push({brett:Math.round(document.querySelector('#board').getBoundingClientRect().top),ms:document.querySelector('main').scrollTop,st:T.scrollTop,sh:T.scrollHeight,ch:T.clientHeight,t:e.textContent.trim().slice(0,90),vis,bot:Math.round(r.bottom),tb:Math.round(tr.bottom),task:tk.hidden?'':tk.textContent.slice(0,40)})};
  new MutationObserver(()=>{requestAnimationFrame(chk);setTimeout(chk,450)}).observe(T,{childList:true,subtree:true,characterData:true});});
 const btns=()=>p.evaluate(()=>[...document.querySelectorAll('#side button,#acts button')].filter(e=>e.offsetParent).map(e=>e.textContent.trim()));
 const task=async()=>(await p.locator('#task').textContent())||'';
@@ -40,5 +40,6 @@ await p.screenshot({path:'/tmp/ru-sicht-end.png'});
 console.log('ENDE',(await btns()).filter(x=>x!='Zeig es mir'));
 const L=await p.evaluate(()=>window.__log);for(const l of L)if(/geht hier auch|rechne/.test(l.t))console.log('ROH',JSON.stringify(l));const seen=new Map;for(const l of L){const o=seen.get(l.t);if(!o||o.vis)seen.set(l.t,l)}
 for(const l of seen.values())console.log(l.vis?'OK ':'UNSICHTBAR',l.bot,l.tb,l.st,l.sh,l.ch,'|',l.task,'|',l.t);
+console.log('Brett oben min',Math.min(...L.map(l=>l.brett)),'max',Math.max(...L.map(l=>l.brett)),'main.scrollTop max',Math.max(...L.map(l=>l.ms)));
 console.log('gesamt',seen.size,'unsichtbar',[...seen.values()].filter(l=>!l.vis).length);
 await b.close();
