@@ -49,9 +49,20 @@
 - Offen für MA.6: Chrome auf Android nimmt `.scm` im Teilen-Menü vermutlich nicht an (dann Download); in `#talk` gelten die
   Sprechblasen-Stile auch für die Hinweiszeile unter der Aufnahme – im Browser ansehen.
 
+- **MA.5 erledigt** (43881b5): Rückweg in `mitdenken.js` (`denken`, `stelle`, `haeufigste`, `uebStellen`, `gedacht`,
+  `ursacheSatz`, `ursachenHtml`, `sanVon`, `URSACHEN`, `UEBUNGEN`). MP schreibt Züge in deutscher Kurzschrift (`Sf3`); `denken()`
+  macht daraus englische SAN (auch aus UCI) und lässt Stellen mit unmöglichem Zug fallen. Haken in `app.js`: Fehlstellung
+  (`mistake`, nur bei gleichem Zug) mit Auftrag nach der Ursache, am Ende „Das hast du gedacht: …“, Ursache in einem Satz und
+  der bessere Zug als Pfeil (`gedachtZeig`); dasselbe im Partieblick (`urteil`); unter „Ich“ „Beim lauten Denken“ mit den
+  häufigsten Ursachen und je Übung einem Knopf (`data-dk` → `tue(['denken', übung])`); `profilKarten` legt die Stellen als
+  Fehlerkarten an (`art` drohung/stellung für die Kompetenz). `profil.js` unverändert, lässt `denken` schon durch (Test).
+  Tests `tests/ma-rueckweg.test.mjs` (9). Gate grün (1464 Tests, check in Ordnung); Merge mit main 2ffc5b6 konfliktfrei.
+  PLAN.md §25 liegt nicht im Worktree, gebaut nach TASKS.md und den Ursachen-Definitionen in `tools/mitdenken.py`.
+
 ## Nächster Schritt
 
-MA.5 Rückweg: Feld `denken` (aus dem Profil, von MP über `meine.py`) anzeigen – im Partieblick bzw. bei der Fehlstellung „Das hast
-du gedacht: …“, Ursache in einem Satz, besserer Zug auf dem Brett; unter „Ich“ die häufigsten Ursachen; Fehlerstellen mit
-Ursache speisen die passende Übung. Zuerst das Format von `denken` in TASKS.md („Schnittstelle Laut mitdenken“) und
-`profil.js` nachsehen; Probedaten in den Tests.
+MA.6 Browserprüfung: Chromium mit `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`, Server nur auf Port 8986,
+390×800 hell und dunkel. Ablauf: Partie mit Aufnahme (Schalter an, Testschlüssel als `mitdenken.pub` nur im Testserver
+einspielen, nie committen), Pause, Hintergrund (visibilitychange), Ende, Liste unter „Ich“, Übergabe (Download), Datei mit dem
+Testschlüssel über `M.entschluesseln` + `M.lesen` lesen. Dazu „Beim lauten Denken“ mit Probeprofil (Daten aus
+`tests/ma-rueckweg.test.mjs`) ansehen. Browser über die Ressourcenklasse starten; Befund im Statusbericht und `docs/mitdenken.md`.

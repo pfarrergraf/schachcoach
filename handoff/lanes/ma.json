@@ -1,17 +1,17 @@
 {
  "lane": "ma",
- "ready": "0e6c475",
- "ready_base": "62a389e0cd",
+ "ready": "43881b5",
+ "ready_base": "11a2c79ba1",
  "done": false,
  "waits_on": [],
  "wiring": [
-  "sw.js + app.js: Cache-Nummer C in sw.js von 'sc-55' auf die nächste Nummer und FASSUNG in app.js gleich setzen (tools/check.mjs verlangt Gleichheit), weil Liste F um mitdenken.js und mitdenken-lauf.js gewachsen ist – 2 Zeilen"
+  "sw.js + app.js: Cache-Nummer C in sw.js von 'sc-55' auf die nächste Nummer und FASSUNG in app.js gleich setzen (tools/check.mjs verlangt Gleichheit), weil app.js und mitdenken.js (MA.5, jetzt mit Import von chess.js) geändert sind und Liste F um mitdenken.js und mitdenken-lauf.js gewachsen ist – 2 Zeilen"
  ],
  "questions": [],
- "next": "MA.5 Rückweg: Feld denken anzeigen (Partieblick/Fehlstellung „Das hast du gedacht: …“, Ursache in einem Satz, besserer Zug auf dem Brett; unter „Ich“ die häufigsten Ursachen; Fehlerstellen mit Ursache speisen die passende Übung: Drohung sehen, Rechnen, Bewerten, Plan). Zuerst Format von denken in TASKS.md „Schnittstelle Laut mitdenken“ (Zeile ~698) und profil.js (Feld denken durchlassen) lesen; Probedaten in tests/ma-rueckweg.test.mjs.",
+ "next": "MA.6 Browserprüfung: Chromium --use-fake-device-for-media-stream --use-fake-ui-for-media-stream, Port 8986, 390×800 hell und dunkel; Partie mit Aufnahme, Pause, Hintergrund, Ende, Liste unter „Ich“, Übergabe als Download, Datei mit Testschlüssel lesen (mitdenken.pub nur im Testserver, nie committen); dazu „Beim lauten Denken“ mit Probeprofil aus tests/ma-rueckweg.test.mjs. Befund in lanes/status/ma.md und docs/mitdenken.md.",
  "round": {
-  "turns": 30,
-  "minutes": 25,
+  "turns": 45,
+  "minutes": 40,
   "account": "c1"
  }
 }
