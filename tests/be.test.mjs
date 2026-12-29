@@ -810,11 +810,11 @@ test('ZG.5: Satz drei der Faustregel bekommt seine Stellung mit; die Schicht spi
   const r=u17(fall);r.F.faustSag(A);const L=r.log.slice(-3),s3=de(A.saetze[2]);assert.deepEqual(L.map(x=>x[0]),A.saetze.map(de),k);
   assert.deepEqual(L.slice(0,2).map(x=>x[4]),[undefined,undefined],k+': Sätze 1 und 2 ohne Stellung');const fen=L[2][4]?.fen,ab=A.abwicklung;
   const z=Zg.vorfuehrung(s3,{fen,brett:LEER}).bilder.filter(b=>b.zug!=null).map(b=>b.zug);
-  if(Fr.REGEL[A.regel.id].pruefung=='endspiel'&&ab.schritte.length){arten.add('ab');assert.equal(fen,m.after,k);assert.deepEqual(z,ab.schritte.map(s=>s.san),k+' | '+s3)}
-  else{arten.add(/^Hier (ist|kostet) /.test(s3)?'zug':'still');assert.equal(fen,fall.fen,k);if(/^Hier (ist|kostet) /.test(s3))assert.equal(z[0],m.san,k+' | '+s3)}}
+  if(Fr.REGEL[A.regel.id].pruefung=='endspiel'){arten.add(ab.schritte.length?'ab':'still');assert.equal(fen,m.after,k);assert.deepEqual(z,ab.schritte.map(s=>s.san),k+' | '+s3)}
+  else{arten.add('zug');assert.match(s3,/^Hier (ist|kostet) /,k);assert.equal(fen,fall.fen,k);assert.deepEqual(z,[m.san],k+': nur der eigene Zug, nicht der beste dahinter | '+s3)}}
  assert.deepEqual([...arten].sort(),['ab','still','zug'],'alle Arten von Satz drei');
  const fall=FRW.kpk3,r=u17(fall);await r.F.beurteilt(Wl.zug(fall.fen,fall.zug),{fen:fall.fen},{knopf:'Weiter',rang:true});
- const A=await Fr.anwendung(fall.fen,fall.zug,wie(fall)),x=r.log.find(y=>y[0]==de(A.saetze[2]));assert.equal(x?.[4]?.fen,fall.fen,'auch über beurteilt')});
+ const A=await Fr.anwendung(fall.fen,fall.zug,wie(fall)),x=r.log.find(y=>y[0]==de(A.saetze[2]));assert.equal(x?.[4]?.fen,Wl.zug(fall.fen,fall.zug).after,'auch über beurteilt')});
 
 test('BE.21: Absicht nicht eindeutig: nach der Widerlegung kein Satz zur Faustregel, auch nicht zur Kontrolle',async()=>{
  const fall=FRW.pflicht,zwei=x=>x?.regel?{...x,regel:{...x.regel,eindeutig:false}}:x,

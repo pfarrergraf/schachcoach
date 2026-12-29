@@ -432,7 +432,7 @@ richtig liest, steht das Brett vor ihm wieder auf der Stellung vor dem gefundene
 Die Faustregel nach einer Folge (`faustSag` in `app.js`, gerufen von `faustFolge`, `faustNach`) kommt, wenn das Brett schon am Ende
 der Widerlegung steht. Ihr dritter Satz nennt aber Züge aus einer anderen Stellung: die Abwicklung ab der Stellung nach dem eigenen Zug
 („Hier entsteht nach Txd8+ Kxd8 ein Damenendspiel …“) oder den eigenen Zug selbst („Hier kostet fxe5 … gegenüber Kxd7“). Darum bekommt
-dieser Satz seine Stellung über `say(…, {fen})` mit: nach dem Zug bei einer Abwicklung, sonst die Stellung davor. Die Schicht spielt
+dieser Satz seine Stellung über `say(…, {fen})` mit: nach dem Zug bei Regeln zum Endspiel (mit oder ohne Abwicklung), sonst die Stellung davor; dort spielt die Schicht nur den eigenen Zug, nicht den besten dahinter. Die Schicht spielt
 dann genau diese Züge und kehrt danach zum echten Brett zurück. Die Sätze 1 und 2 nennen keine Felder und bleiben ohne Stellung.
 
 <!-- abdeckung:anfang -->
