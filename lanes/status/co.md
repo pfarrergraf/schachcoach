@@ -314,9 +314,32 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   (vertiefung-lauf.js `urteil`, ohne Baum) fragen nach dem Zug der Linie, „Gesucht war“ ist dort die Übung wie `soll`; VT.8 `fehlerU`
   nicht geändert. Keine neuen festen Sätze. Tests: `tests/coachpartie-abwaegen-kette.test.mjs` (8, darunter alle Vorratspakete: kein
   Repertoirezug und kein Systemzug abwertend), `coachpartie-co5` angepasst (kRep → Plan).
-- Offen: (d) Absicht des Gegners mit Abdeckung; Browserprüfung 390×800; docs/coachpartie.md.
+- **Scheibe 5 (cebd4c0, 1aa270c):** (d) Absicht des Gegners. `gegnerAufbau(fen, {B, begleiter, soll})` in `coachpartie.js`, Quellen in dieser
+  Reihenfolge: Tafel `ABWAEGEN` (gegner), Begleiter (`gegnerplan`, nach EPD), Sätze der Baum-Notizen dieser Stellung (Plan, Übergang),
+  deren Gegenstand der Gegner ist („Weiß …“, „Schwarz …“, „Sein …“) und die keine Auswahl aufzählen (nicht „kann“, „drei Wege“). Der
+  Plan der Stellung davor zählt nicht (er sagt den nächsten Gegnerzug voraus und stimmt nach einem anderen nicht: „Weiß holt c4 mit a4 und
+  e3 zurück“ stand sonst nach 9.e4). Nie ein Satz mit dem erwarteten Zug oder einer Ankündigung. `runde` sagt ihn nur, wenn der Name neu ist,
+  gleich hinter „Der Gegner spielt …“ und vor der Frage; er ersetzt dort die Bausteine des Zugs, nicht eine Drohung oder die Notiz der
+  Übung (eine Zeile mehr nur, wo etwas droht). Steht er schon in einem Hinweis oder im Begleiter-Satz, kommt er einmal. Die Abwägung
+  wiederholt ihn danach nicht (`schon` enthält die Lage). Keine eigenen Pläne aus den Notizen (die nennen oft den Zug).
+  **Abdeckung** (`node tools/co-absicht.mjs [n]`): 390 benannte Stellungen (eigene Stellung, an der der Name neu ist), **14 mit
+  Absichtssatz, gewichtet mit der Erreichwahrscheinlichkeit 2,2 %** (Begleiter 10, Baum 4; Tafelstellungen sind nicht benannt). Je System:
+  London 11/57, Italienisch 0/141, Caro-Kann 1/40, Slawisch 1/60, Nebenzüge 1/57, Beschl. Drache 0/35. Mit Sätzen für die 30
+  wahrscheinlichsten Lücken stiege sie auf 67 %, mit 50 auf 78 %. **Lücken, die 25 wahrscheinlichsten** (Erreichwahrscheinlichkeit,
+  System, Name, Weg): 64 % caro Königsbauernspiel (e4); 51 % london Damenbauernspiel (d4 d5); 50 % ital Königsbauernspiel (e4 e5);
+  33 % ital Königsspringerspiel (e4 e5 Nf3 Nc6); 30 % bdrachen Sizilianisch (e4 c5 Nf3); 25 % caro Caro-Kann (e4 c6 d4); 24 % slav
+  Damenbauernspiel (d4); 21 % caro Caro-Kann (e4 c6 Nf3); 16 % london beschl. London (d4 d5 Bf4 Nc6); 13 % caro Vorstoß (e4 c6 d4 d5 e5);
+  12 % london beschl. London (d4 d5 Bf4 Nf6); 12 % london Indisch (d4 Nf6); 11 % ital Sizilianisch (e4 c5); 11 % ital Zweispringerspiel
+  (… Bc4 Nf6); 11 % ital Skandinavisch (e4 d5); 10 % bdrachen Bowdler (e4 c5 Bc4); 10 % london Horwitz (d4 e6); 9 % bdrachen offen
+  (e4 c5 Nf3 Nc6 d4); 9 % bdrachen Old Sicilian (… Nc6 Bc4); 9 % ital Giuoco Piano (… Bc4 Bc5); 9 % ital Französisch (e4 e6); 8 % london
+  Englund (d4 e5); 8 % london beschl. London (d4 d5 Bf4 Bf5); 8 % ital Caro-Kann (e4 c6); 8 % ital Skandinavisch Mieses-Kotrč (… exd5
+  Qxd5). Die übrigen 351 nennt das Werkzeug.
+  Tests: `tests/coachpartie-absicht.test.mjs` (6: Tafel am Pilot, Begleiter einmal und ohne Bausteine, Baum-Notiz bei Caro-Kann Vorstoß
+  mit Nf3, kein Satz ohne neuen Namen, Abdeckung mit Untergrenze und Filtern), `coachpartie-abwaegen-lauf` angepasst (Gegner-Satz einmal,
+  vor dem Urteil, wenn der Start den Namen neu macht).
+- Offen: Lücken mit eigenen Sätzen füllen (Vorschlag: die 30 wahrscheinlichsten, 67 %); Browserprüfung 390×800; docs/coachpartie.md.
 
 ## Nächster Schritt
 
-CO.11 Scheibe 5: (d) Absicht des Gegners in benannten Stellungen (Begleiter, Baum-Notizen) mit Abdeckung und Lückenliste,
-Browserprüfung 390×800, docs/coachpartie.md, dann Häkchen CO.11. Genaueres im Beiblatt unter `next`.
+CO.11 Scheibe 6: Browserprüfung 390×800, docs/coachpartie.md, dann Häkchen CO.11; danach (d) die wahrscheinlichsten Lücken mit
+eigenen Sätzen füllen. Genaueres im Beiblatt unter `next`.
