@@ -326,5 +326,6 @@ Browser geprüft: Der Ablauf und die Knöpfe des kleinen Spiels sind unveränder
 
 ## Nächster Schritt
 
-KZ.11 (b) Rätsel: auf der Startseite „Rätsel“ (Kachel „Aufgaben“ führt heute zu BALD.aufgaben) mit fünf Aufgaben aus
-kinder/aufgaben.json am Stück, passend zum Gelernten, Schwierigkeit adaptiv, falsch Gelöstes kommt wieder. Danach (c) Tagesplan, (d) Uhr.
+KZ.11 (b) Rätsel ist bereit (3a6cbc8): Kachel „Rätsel“, fünf Aufgaben am Stück aus kinder/aufgaben.json, nur Gelerntes,
+Schwierigkeit adaptiv, Karten r|… für falsch Gelöstes. Weiter mit (c) Tagesplan für den großen Knopf, dann (d) Partie mit Uhr,
+danach Browserprüfung für (a) bis (d) und KZ.11 abhaken.
