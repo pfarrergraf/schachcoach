@@ -9,13 +9,14 @@ Gate grün im Worktree: `node --test tests/*.test.mjs` 1324 von 1324, `node tool
 
 ## Nächster Schritt
 
-KL.5 Stufe 1 (`kinder/stufen/1.json`, 143 Texte, dazu `wahl` in matt-1 und patt-1), danach Stufe 2 und 3, je eine Runde.
-Vorgehen wie bei Stufe 0: Texte als `"<id>|<feld>": [k5, k11, k14]` in `/tmp/kl5/t<n>.mjs` schreiben (Feld `titel`, `ziel`,
-`text`, `hilfe`, `warum`, `wahl0`…), mit `node /tmp/kl5/bau.mjs <n> /tmp/kl5/t<n>.mjs` einsetzen (bricht ab, wenn ein Text fehlt
-oder ein Schlüssel nicht passt; schreibt mit `schreibeStufe`, `sf` bleibt gleich), `node /tmp/kl5/pruef.mjs <n>` listet alle
-Sprachverstöße. Fehlt `/tmp/kl5`, die beiden Skripte neu schreiben (Stand siehe Abschnitt KL.5). Dann in `kinder/stufen.js`
-den Stufentitel ergänzen und in `tests/kl-stufen.test.mjs` die Stufe in `FERTIG` aufnehmen. `tools/kinder.mjs` nicht ausführen
-(schreibt `kinder/pruefung.json`, dort arbeitet kz).
+KL.5 Stufe 2 (`kinder/stufen/2.json`), danach Stufe 3, je eine Runde. Vorgehen wie bei Stufe 0 und 1: Texte als
+`"<id>|<feld>": [k5, k11, k14]` in `/tmp/kl5/t<n>.mjs` schreiben (Feld `titel`, `ziel`, `text`, `hilfe`, `warum`, `wahl0`…;
+Vorlage `/tmp/kl5/t1.mjs`), `node /tmp/kl5/dump.mjs <n>` zeigt alle k8-Texte mit Stellung und Ziel, mit
+`node /tmp/kl5/bau.mjs <n> /tmp/kl5/t<n>.mjs` einsetzen (bricht ab, wenn ein Text fehlt oder ein Schlüssel nicht passt; schreibt
+mit `schreibeStufe`, `sf` und `k8` bleiben gleich), `node /tmp/kl5/pruef.mjs <n>` listet alle Sprachverstöße. Fehlt `/tmp/kl5`,
+die Skripte neu schreiben (Stand siehe Abschnitt KL.5). Dann in `kinder/stufen.js` den Stufentitel ergänzen und in
+`tests/kl-stufen.test.mjs` die Stufe in `FERTIG` aufnehmen. `tools/kinder.mjs` nicht ausführen (schreibt `kinder/pruefung.json`,
+dort arbeitet kz). Ab Stufe 2 dürfen Figurenwerte vorkommen.
 
 ## KL.5 Texte für k5, k11, k14
 
@@ -29,6 +30,12 @@ Stufen in `FERTIG` hat jeder Text alle drei Gruppen, in den übrigen keinen; `le
 Stufe 0 (`8082a0b`, Sprachdurchgang `8910091`): 119 Texte und Stufentitel (`k5` „Die Figuren“, wie die Probedaten von kz). Satzanfänge: k5 höchstens 13 %
 („Er“), k11 12 % („Nach“), k14 15 % („Die“). Der Sprachdurchgang fand: k5-Fragen ohne Verb, unklare Bezüge von „er“,
 eine falsche Aussage (dame-1-a2) und Figurenwerte in k11 vor Stufe 2 – bei Stufe 1 bis 3 gleich darauf achten.
+
+Stufe 1 (`5458a5c`): 143 Texte (inkl. `wahl`) und Stufentitel (`k5` „Schach und Matt“). Satzanfänge: k5 höchstens 22 % („Der“),
+k11 11 %, k14 18 %. Fallen der Sprachprüfung: „Ausweichen“ und „Zwischen“ gelten als Verniedlichung (-chen), also umschreiben.
+Bei `seite:'b'` ist das Brett gedreht (`board.js` `xy`): kein „oben/unten“ in Texten für Schwarz. Deshalb auch k8 in
+umwandlung-1-a2 geändert („in Richtung der ersten Reihe“ statt „nach unten“). Stufe 2 und 3 enthalten kein oben/unten bei
+`seite:'b'` (geprüft mit grep).
 
 Skripte (liegen in /tmp/kl5, hier zur Sicherheit; im Worktree ausführen):
 
