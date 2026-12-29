@@ -1,0 +1,18 @@
+{
+  "lane": "co",
+  "ready": "fd29ea15",
+  "ready_base": "aecd9a5e",
+  "done": false,
+  "waits_on": [],
+  "wiring": [
+    "tools/stimme.mjs: feste Sätze der Coach-Partie aufnehmen, 2 Zeilen: im Import-Block `import {FEST as CO} from '../coachpartie.js';`, hinter den Faustregel-Zeilen `for(const t of Object.values(CO))if(!t.includes('{'))neu('co',t);` (28 Sätze ohne Platzhalter, davon 27 neu; 'Das ist der beste Zug.' gibt es schon in warum.js)",
+    "tests/te.test.mjs TE.10 (Spur te) und sw.js: coachpartie.js (CO.1) importiert warum.js, die App lädt es jetzt mit (über coachpartie.js, seit CO.3 in app.js). TE.10 verbietet 'warum.js' in der sw.js-Liste; offline greift bis dahin der Laufzeit-Cache. Vorschlag: TE.10 lockern und 'warum.js' in F aufnehmen (1 Zeile Test, 1 Eintrag sw.js)."
+  ],
+  "questions": [],
+  "next": "CO.4 Einstiege. Stand: CO.3 fertig (411e42d fallenLauf in coachpartie-lauf.js, 28bc429 app.js: fallen(f) nach zeigMir, 'Selbst üben' bei v=='k' -> Co.falleAusFolge(F,{weiss,schwarz}) sonst koffer; Lektionsende on('[data-l]') Knopf 'Selbst üben' nur bei Co.istFallenLektion(L) -> fallen(Co.falleAusLektion(L)); Quellen dort: baum, mensch human(), buch book(), warum D.warum, rechne (x,o={})=>rechner(URTEIL_BIS,c)(x,o), spiele x=>gegner(new Chess(x),H,S.lvl)). CO.4: in 'Mein Repertoire' (app.js bmKnopf / Baum-Menü um Zeile ~905, Bm.baumWahl o.ä.) 'Mit dem Coach spielen' als ersten Weg je System: coachLauf(ctxB(),{system:id},dieselben Quellen wie fallen(), {titel}); Kofferpacken als 'Linien festigen' darunter; 'Selbst üben' am Ende aller Lektionen (bisher nur Fallen-Lektionen; für andere: coachLauf ab {farbe, pfad: Linie der Lektion}); Baustein Coach-Partie in 'Heute' über die vorhandene Bausteine-Schnittstelle (plan.js nicht ändern, nötiges unter wiring). Quellen-Aufbau aus fallen() in eine kleine Funktion coQuellen() ziehen, wenn ein zweiter Aufrufer kommt. app.js-Budget: 7 von 40 Zeilen verbraucht. Merken für CO.6: abschluss.karten wird noch nicht verbucht (wie baumSparring: k=Bm.karte(ctx.kat,B,{id,fen,san,nr}); Ln.antwort(ctx.stand,k,{ok:false}); ctx.save()). Vorrat (Spur vr) als Quelle wert, sobald auf main; Zugriff nur in gegnerKandidaten/zeilen. Vor ready main hereinholen (app.js/sw.js Fassung: C und FASSUNG gleich).",
+  "round": {
+    "turns": 45,
+    "minutes": 50,
+    "account": "c3"
+  }
+}
