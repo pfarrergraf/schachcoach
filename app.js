@@ -43,12 +43,14 @@ function profilKarten(alt){const m=S.mist.length;S.mist=S.mist.filter(x=>!x.pf);
 // ---------- Bühne
 const B=new Board($('#board')),fin=on=>$('#stage').classList.toggle('fin',on);
 // VT.3 (vertiefung.js): Name der Eröffnung beim ersten Erreichen als Zeile über dem Text, einmal gesprochen; Antippen öffnet die Karte
-let VTN=null;const vtEl=document.createElement('button');vtEl.id='vtname';vtEl.hidden=true;$('#talk').before(vtEl);const vtAn=()=>{VTN={run,schon:new Set};vtEl.hidden=true;opens().catch(()=>{})};
+let VTN=null;const vtEl=document.createElement('button');vtEl.id='vtname';vtEl.hidden=true;$('#title').after(vtEl);// CO.10: der Name steht in der Kopfzeile statt über dem Verlauf
+const vtAn=()=>{VTN={run,schon:new Set};vtEl.hidden=true;opens().catch(()=>{})};
 {const set=B.set;B.set=function(fen,o){set.call(this,fen,o);if(VTN?.run!==run)return vtEl.hidden=true;if(VTL)return;const N=Vt.nameNeu(D.opens,fen,VTN.schon);if(!N)return;VTN.schon.add(Vt.nameText(N));const t=Vt.satzName(N),last=o?.last,seite=this.side;
  vtEl.textContent=Vt.nameText(N);vtEl.title=t+' Antippen: mehr dazu';vtEl.hidden=false;if((S.vmode??2)>=1)queueMicrotask(()=>V.talk(t));
  vtEl.onclick=()=>Promise.all([need('vt','vertiefung.json',{}),human()]).then(([d,H])=>{const k=Vt.karte(d,D.opens,H,fen,{last,seite});const E=!VTL&&($('#stage').classList.contains('fin')||B.can)?Vt.eintragZu(d,fen,seite)?.[1]:null;sheet(esc(k.titel),()=>k.zeilen.map(z=>`<p class="vt-z${z.stumm?' soft':''}">${esc(de(z.t))}</p>`).join('')+(E?'<button class="vt-mehr" data-vtm>Möchtest du mehr wissen?</button>':''),b=>{const x=b.querySelector('[data-vtm]');if(x)x.onclick=()=>{b.closest('dialog').close();b.closest('dialog').remove();vtMehr(E)}})}).catch(()=>{})}}
 // VT.4: „Möchtest du mehr wissen?“ (vertiefung-lauf.js). Stand des Ablaufs (Brett, Knöpfe, Text, Frage, Zugeingabe) wird gesichert und kommt danach zurück
-let VTL=0;const vtMehr=E=>{if(VTL)return;VTL=1;const g=[[...$('#acts').children],[...$('#talk').children]],k=$('#task'),kk=[k.textContent,k.className,k.hidden,k.onclick],f=B.game.fen(),sd=B.side,om=B.onmove,cn=B.can,pd=pend,id=run;Vl.mehrWissen({B,say,ask,acts,choose,input,pause,tick,alive:()=>alive(),line,bar,talk:$('#talk'),hush:V.hush,quiet:V.quiet,rechne:(c=>(x,o={})=>rechner(URTEIL_BIS,c)(x,o))(new Map)},E).then(r=>{if(LZ&&K){Vl.uebergabe(LZ,K,E,r);save()}if(id!==run)return;$('#acts').replaceChildren(...g[0]);$('#talk').replaceChildren(...g[1]);[k.textContent,k.className,k.hidden,k.onclick]=kk;B.set(f,{side:sd});B.onmove=om;B.can=cn;pend=pd;line('')},e=>{if(!(e instanceof Stop))console.error(e)}).finally(()=>VTL=0)};
+// CO.10: in der Vertiefung kompakte Knopfzeilen (bis drei in einer Zeile, das Menü als rollbare Reihe, sonst 'klein'), die Nebenvarianten der Lektion ruhen
+const vtArt=(l,wahl)=>l.filter(Boolean).length<=3?'paar':wahl?'reihe':'klein';let VTL=0;const vtMehr=E=>{if(VTL)return;VTL=1;$('#stage').classList.add('vtl');const g=[[...$('#acts').children],[...$('#talk').children]],k=$('#task'),kk=[k.textContent,k.className,k.hidden,k.onclick],f=B.game.fen(),sd=B.side,om=B.onmove,cn=B.can,pd=pend,id=run;Vl.mehrWissen({B,say,ask,acts:l=>acts(l.art?l:Object.assign(l,{art:vtArt(l)})),choose:l=>choose(l,vtArt(l,1)),input,pause,tick,alive:()=>alive(),line,bar,talk:$('#talk'),hush:V.hush,quiet:V.quiet,rechne:(c=>(x,o={})=>rechner(URTEIL_BIS,c)(x,o))(new Map)},E).then(r=>{if(LZ&&K){Vl.uebergabe(LZ,K,E,r);save()}if(id!==run)return;$('#acts').replaceChildren(...g[0]);$('#talk').replaceChildren(...g[1]);[k.textContent,k.className,k.hidden,k.onclick]=kk;B.set(f,{side:sd});B.onmove=om;B.can=cn;pend=pd;line('')},e=>{if(!(e instanceof Stop))console.error(e)}).finally(()=>{VTL=0;$('#stage').classList.remove('vtl')})};
 // BE.36 (e): q.fens = Stellungen einer Vorrat-Folge (die späteste zuerst); ohne Eintrag zur Folge gilt der Eintrag der Stellung
 const vtKnopf=q=>need('vt','vertiefung.json',{}).then(d=>{const E=Vt.fuer(d,q)[0]?.[1]||q.fens?.map(f=>Vt.eintrag(d,f)).find(Boolean);if(!E||!Vt.wege(E).length)return;const b=document.createElement('button');b.className='vt-mehr';b.textContent='Möchtest du mehr wissen?';b.onclick=()=>vtMehr(E);$('#talk').append(b)}).catch(()=>{});
 function start(title,fn){const id=++run;halt=null;UEBEN=null;Vr.aus();if(!since)since=Date.now();fin(false);V.hush();vfAus();zgP=false;zgWeck();B.can=null;wert(null);ask('');line('');try{if(!history.state?.st)history.pushState({st:1},'')}catch{}alive=()=>{if(id!==run)throw new Stop};$('#page').hidden=true;$('#stage').hidden=false;$('#back').hidden=false;$('#nav').hidden=true;$('#title').textContent=title;$('#talk').replaceChildren();acts([]);bar(null);warm();$('#title').focus({preventScroll:true});
@@ -82,7 +84,7 @@ async function zgHalt(a){while(zgP&&a===alive)await new Promise(r=>zgW.add(r))}
 // nichts mehr (Stimme verstummt: erneut rollen; Ende der Vorführung: zur neuesten Blase, auch wenn eine ältere vorgeführt wurde), gilt BE.8: nach einem Zug höchstens bis zur ersten neuen Blase (ank)
 let zgSicht=null;function zgRoll(el){const k=$('#talk');if(el)zgSicht=el;el=zgSicht;if(!el?.isConnected||!k?.clientHeight||el.closest&&!el.closest('#talk'))return;
  let o=0;for(let x=el;x&&x!==k;x=x.offsetParent)o+=x.offsetTop;const u=o+el.offsetHeight,h=k.clientHeight;let t=k.scrollTop;
- const zl=$('#zgl'),oz=zl&&!zl.hidden?zl.offsetHeight:0;if(u+8>t+h)t=u+8-h;if(o-8-oz<t)t=o-8-oz;if(ank?.isConnected&&!zgL&&!zgTon)t=Math.min(t,ank.offsetTop-10);t=Math.max(0,Math.round(t));if(t!=k.scrollTop)k.scrollTop=t}
+ if(u+8>t+h)t=u+8-h;if(o-8<t)t=o-8;if(ank?.isConnected&&!zgL&&!zgTon)t=Math.min(t,ank.offsetTop-10);t=Math.max(0,Math.round(t));if(t!=k.scrollTop)k.scrollTop=t}
 if(typeof ResizeObserver=='function')new ResizeObserver(()=>zgRoll()).observe($('#talk'));
 const zgUhr=()=>!$('#timer').hidden||!$('#clocks').hidden;
 // zeigt die Übung selbst schon Pfeile, ein Zeichen oder Hinweise, gehört ihr das Brett (der Text bleibt antippbar)
@@ -163,13 +165,13 @@ function zgSchritt(r){const L=zgL;if(L){V.hush();L.ton=false;L.k=Zg.sprung(L.P,L
 function zgPause(){zgP=!zgP;V.hush();if(zgL){zgL.ton=false;zgL.weck(0)}if(!zgP)zgWeck();zgMeld()}
 function zgSkip(){zgP=false;zgSpr=alive;zgBis=false;hush();zgWeck();zgMeld()}
 function zgTempo(){S.rate=Zg.naechstesTempo(S.rate);save();vo();zgMeld()}
-// CO.10: die Leiste ist eine Zeile Zeichen und liegt über dem oberen Rand des Verlaufs (nimmt keinen Platz, die Höhe springt nicht)
+// CO.10: die Leiste ist eine Zeile Zeichen in der Kopfzeile über dem Titel (Zurück und Ton bleiben); sie nimmt dem Verlauf keinen Platz
 const ZGZ={k:1,s:1};// Zeichen per Maske in style.css
 let zgZu;zgMeld=()=>{const s=$('#side');if(!s)return;let e=$('#zgl');
  if(!e){e=document.createElement('div');e.id='zgl';e.hidden=true;e.setAttribute('role','group');e.ariaLabel='Erklärung steuern';
   e.innerHTML=[['z','Zurück','⏮︎'],['p','',''],['v','Vor','⏭︎'],['t','Tempo',''],['k','','Das kann ich schon'],['s','','Überspringen']].map(([k,l,t])=>`<button type="button" data-zg="${k}"${l?` aria-label="${l}"`:''}>${ZGZ[k]?`<span class="vh">${t}</span><i aria-hidden="true"></i>`:t}</button>`).join('');
-  e.onclick=v=>{v.stopPropagation();const k=v.target.closest('[data-zg]')?.dataset.zg;if(k)({z:()=>zgSchritt(-1),p:zgPause,v:()=>zgSchritt(1),t:zgTempo,k:zgKann,s:zgSkip})[k]()};s.prepend(e)}
- clearTimeout(zgZu);if(zgN||zgL||zgP){e.hidden=false;e.style.top=$('#talk').offsetTop+'px'}else zgZu=setTimeout(()=>e.hidden=true,600);
+  e.onclick=v=>{v.stopPropagation();const k=v.target.closest('[data-zg]')?.dataset.zg;if(k)({z:()=>zgSchritt(-1),p:zgPause,v:()=>zgSchritt(1),t:zgTempo,k:zgKann,s:zgSkip})[k]()};$('#top').append(e)}
+ clearTimeout(zgZu);if(zgN||zgL||zgP)e.hidden=false;else zgZu=setTimeout(()=>e.hidden=true,600);
  const p=e.querySelector('[data-zg=p]');e.querySelector('[data-zg=k]').hidden=!(zgJ&&zgJ.a===alive);p.textContent=zgP?'▶︎':'⏸︎';p.ariaLabel=zgP?'Weiter':'Pause';e.querySelector('[data-zg=t]').textContent=String(S.rate||1).replace('.',',')+'×'};
 async function show(moves,ms=850){for(const m of moves){await pause(ms);B.set(m.after,{last:m});tick()}}
 async function threat(fen){const c=new Chess(fen);if(c.isCheck())return say('Du stehst im Schach. Darum musst du dich zuerst kümmern.');const p=fen.split(' ');p[1]=p[1]=='w'?'b':'w';p[3]='-';let o;try{new Chess(p.join(' '));o=await Promise.all([analyse(p.join(' '),{ms:250}),analyse(fen,{ms:200})])}catch(e){if(e instanceof Stop)return;B.game.fen()==fen&&say('Hier sehe ich keine direkte Drohung.');return}if(B.game.fen()!=fen||!B.can)return;

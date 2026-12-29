@@ -160,7 +160,7 @@ export async function coachLauf(ctx,start,quellen={},opt={}){const {ask,acts,cho
   await spiele(ctx,s,sag,ton,bekannt,q,{rng:opt.rng});
   const a=s.abschluss();alle.push(a);acts([]);ask('');bar?.(null);sagAbschluss(sag,a);
   if(st){merke(ctx,a,liste,(Date.now()-t0)/1e3);if(liste?.length){u=Co.uebersicht(st,liste);Co.systemVerbuchen(st,start.system,u);sag(Co.uebersichtSatz(systemName(q,start.system),u))}ctx.save?.()}
-  gesehen=st?new Set([...s.gesehen].filter(k=>st.co.g[k]?.[3]!==0)):s.gesehen;const v=await choose([[KNOPF.nochEine,1,1],[KNOPF.fertig,0]]);alive();
+  gesehen=st?new Set([...s.gesehen].filter(k=>st.co.g[k]?.[3]!==0)):s.gesehen;const v=await choose([[KNOPF.nochEine,1,1],[KNOPF.fertig,0]],'paar');alive();
   if(!v)return{runden:alle.length,abschluss:a,alle,gesehen:[...gesehen],uebersicht:u}}}
 const systemName=(q,id)=>['weiss','schwarz'].map(f=>q.baum?.[f]?.systeme?.find(x=>x.id==id)?.name).find(Boolean)||id;
 const merke=(ctx,a,liste,sek)=>{Co.verbuchen(ctx.stand,a,{liste,sek});Co.kartenVerbuchen(ctx.stand,ctx.kat,a)};
@@ -185,6 +185,6 @@ export async function fallenLauf(ctx,falle,quellen={},opt={}){const {ask,acts,ch
   if(a.bestanden&&weiter&&!uebung)sag(Co.FEST.naechste);
   const L=a.bestanden?[...(weiter?[[K.naechste,'n',1]]:[]),[K.nochmal,'w'],[KNOPF.fertig,0,!weiter]]
    :[[K.nochmal,'w',1],...(weiter?[[K.naechste,'n']]:[]),[KNOPF.fertig,0]];
-  const w=await choose(L);alive();
+  const w=await choose(L,L.length<=3?'paar':'');alive();
   if(!w)return fertig();if(w=='n')i++}
  return fertig()}

@@ -186,7 +186,10 @@ Tests: `tests/coachpartie-runde.test.mjs` (ohne Rechnung: Züge im Baum brauchen
   „Runde beenden“ liegt auf der Zurück-Taste: `ctx.zurueck(f, Beschriftung)` (app.js setzt `halt` und den Namen der Taste
   für Vorleser), nur solange der eigene Zug offen ist; danach führt Zurück wie sonst aus dem Ablauf. Ohne `ctx.zurueck`
   (Tests, andere Aufrufer) bleibt der Knopf in der Zeile. Die Leiste der Vorführung (app.js, gilt für alle Abläufe) ist eine
-  Zeile Zeichen und liegt über dem oberen Rand des Verlaufs; `zgRoll` rechnet ihre Höhe ab. „Zeig es mir“ ist ein ▶ im
+  Zeile Zeichen in der Kopfzeile über dem Titel (Zurück und Ton bleiben frei) und nimmt dem Verlauf nichts; der Name der
+  Eröffnung (`#vtname`, Spur vt) steht ebenfalls dort an Stelle des Titels und ist antippbar, sobald keine Vorführung läuft
+  (also beim eigenen Zug). Auswahlen mit bis zu drei Knöpfen (Wahl, Ende einer Fallen-Variante, Ende der Runde, Menü der
+  Vertiefung) stehen in einer Zeile (`'paar'`). „Zeig es mir“ ist ein ▶ im
   Text, Tippfläche 44 px. Nennt der Satz den Zug schon („Sf3 ist so gut wie …“), fällt der vorangestellte Zug eines
   Grundes weg (`satz`). Tests: `tests/coachpartie-co10.test.mjs`.
 - Ende: der Satz des Endes, der Abschluss (wo abgewichen, was merken, Karten), „Noch eine Runde“ mit allem, was schon
