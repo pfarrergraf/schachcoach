@@ -38,7 +38,7 @@ for(const n of NR)test(`KZ.8 Stufe ${n}: vom Ergebnis der Prüfung bis in den er
  assert.ok(!K.startHtml({zugang:{name:'Kind A',zeichen:'mond'},schritt:s}).includes('sehr bald'));
  const b=buehne({st,S});await L.lektion(b.h);
  assert.equal(b.log.seite,null,'keine Seite „kommt sehr bald“');assert.equal(b.log.start,L0.titel.k8);
- assert.equal(b.log.say[0],s0.text.k8,'erster Schritt: Text der echten Lektion');assert.equal(b.log.fens[0],s0.fen);
+ const bl=L.zeigTeile(s0,'k8');assert.equal(b.log.say.slice(0,bl.length).join(' '),s0.text.k8,'erster Schritt: Text der echten Lektion');assert.equal(b.log.fens[0],s0.fen);
  assert.equal(K.lesen(st).fertig[L0.id],undefined,'nicht abgehakt nach „Später weiter“')});
 
 // ---------- Kleinigkeiten aus der Browserprüfung
@@ -59,13 +59,13 @@ test('KZ.8 (c) Felder: „Prüfen“ statt „Fertig“; im kleinen Spiel bleibt
 
 test('KZ.8 (d)(e) falsche Antwort ruhig: ohne trap, erst der Grund vom Brett, dann Lösung und Warum',()=>{
  // ungedeckt-2: e6 ist vom Bauern f7 beschützt, c5 steht allein
- let b=eine();const a=roh('ungedeckt-2');L.rueckmeldung(b.c,a,{ok:false,eingabe:['e6']},'k8');const[t,k]=b.log.say[0];
- assert.equal(k,'');assert.match(t,/^Nicht ganz\. Den Läufer auf e6 beschützt der Bauer auf f7\. Ganz allein steht der Springer auf c5\.$/);
+ let b=eine();const a=roh('ungedeckt-2');L.rueckmeldung(b.c,a,{ok:false,eingabe:['e6']},'k8');const t=b.log.say.map(x=>x[0]).join(' ');
+ assert.ok(b.log.say.every(x=>x[1]===''));assert.match(t,/^Nicht ganz\. Den Läufer auf e6 beschützt der Bauer auf f7\. Ganz allein steht der Springer auf c5\.$/);
  b=eine();L.rueckmeldung(b.c,a,{ok:true,eingabe:['c5']},'k8');assert.equal(b.log.say[0][1],'good');
  // Wählen: Grund vor der Lösung
- b=eine();L.rueckmeldung(b.c,{...roh('matt-2'),warum:null},{ok:false,eingabe:0},'k8');assert.equal(b.log.say[0][0],'Nicht ganz. Der König kann noch nach h7 fliehen. Richtig ist: Schach, aber kein Matt.');
+ b=eine();L.rueckmeldung(b.c,{...roh('matt-2'),warum:null},{ok:false,eingabe:0},'k8');assert.equal(b.log.say.map(x=>x[0]).join(' '),'Nicht ganz. Der König kann noch nach h7 fliehen. Richtig ist: Schach, aber kein Matt.');
  // mit Warum der Aufgabe: kein doppelter Grund
- b=eine();L.rueckmeldung(b.c,roh('matt-2'),{ok:false,eingabe:0},'k8');assert.equal(b.log.say[0][0],'Nicht ganz. Richtig ist: Schach, aber kein Matt. Zwar steht der König im Schach. Er kann aber nach h7 fliehen.');
+ b=eine();L.rueckmeldung(b.c,roh('matt-2'),{ok:false,eingabe:0},'k8');assert.equal(b.log.say.map(x=>x[0]).join(' '),'Nicht ganz. Richtig ist: Schach, aber kein Matt. Zwar steht der König im Schach. Er kann aber nach h7 fliehen.');
  const css=fs.readFileSync(new URL('../kinder/lauf.js',import.meta.url),'utf8');assert.ok(!/SATZ\.(nochmal|falsch)[^;]*'trap'/.test(css),'kein Warnzeichen bei Fehlversuchen')});
 
 test('KZ.8 (e) Gründe je Thema vom Brett',()=>{const g=(id,e)=>L.grund(roh(id),e);
@@ -92,7 +92,7 @@ test('KZ.8 (e) in der Lektion: erster Fehlversuch mit Grund, ruhig',async()=>{co
  const s={art:'allein',aufgabe:'felder',thema:'ungedeckt',fen:F,seite:'w',text:'Welche?',ziel:['c5']},log=[];let n=0,acts=[];
  const B={el:{addEventListener(t,f){B.tip=f},removeEventListener(){}},set(){},arrows(){},hint(){},at:e=>e.sq,draw(){},can:null};
  const c={B,say:(t,k)=>log.push([t,k]),ask(){},alive(){},input:()=>new Promise(()=>{}),acts:l=>{acts=l.filter(Boolean);const p=acts.find(x=>x[0]==='Prüfen');if(p)setTimeout(()=>{B.tip({sq:n++?'c5':'e6',preventDefault(){}});p[1]()},0)}};
- const r=await L.allein(c,s,'k8');assert.equal(r.fehl,1);assert.deepEqual(log[0],['Nicht ganz. Den Läufer auf e6 beschützt der Bauer auf f7. Versuch es noch einmal.',undefined]);assert.equal(log[1][1],'good')});
+ const r=await L.allein(c,s,'k8');assert.equal(r.fehl,1);assert.deepEqual(log.slice(0,2),[['Nicht ganz. Den Läufer auf e6 beschützt der Bauer auf f7.',undefined],['Versuch es noch einmal.',undefined]]);assert.equal(log[2][1],'good')});
 
 test('KZ.8 (f) kein doppeltes Satzzeichen im nächsten Schritt',async()=>{const S=await K.ladeStufen(M,async k=>ROH[k],2);
  const s=K.naechster(JSON.parse(NACH(2)),S,'k8');assert.equal(s.satz,'Weiter mit: Nichts verschenken. Heute: Was ist eine Figur wert? Tipp auf den großen Knopf.');

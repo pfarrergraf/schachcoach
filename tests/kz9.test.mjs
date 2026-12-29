@@ -7,13 +7,13 @@ class Stop extends Error{}
 const T=k8=>({k8}),F='4k3/8/8/8/8/8/8/R3K3 w - - 0 1',STAND=JSON.stringify({v:1,einstieg:'nein',pruefung:null,stufe:0,fertig:{}});
 const lekt=schritte=>({id:'t-9',stufe:0,thema:'wert',titel:T('Probe'),ziel:T('Du zählst Werte.'),schritte});
 function buehne(schritte,zuege){const S={STUFEN:[{id:0,titel:T('Probe'),themen:['wert']}],lektionen:s=>s===0?[lekt(schritte)]:[]};
- const log={ask:[],say:[],fens:[],arrows:[],hints:[],acts:[]};let knoepfe=[],zug=null;const st=speicher({[Zu.sk(K.STAND)]:STAND});
+ const log={ask:[],say:[],kl:[],fens:[],arrows:[],hints:[],acts:[]};let knoepfe=[],zug=null;const st=speicher({[Zu.sk(K.STAND)]:STAND});
  const B={el:{addEventListener:(t,f)=>{B.tip=f},removeEventListener:()=>{B.tip=null}},set(fen){B.fen=fen;log.fens.push(fen)},arrows:l=>log.arrows.push(l),hint:l=>log.hints.push(l),at:e=>e.sq,draw(){},can:null};
  const druecke=t=>{const k=knoepfe.find(x=>x[0]===t);assert.ok(k,'Knopf fehlt: '+t+' in '+knoepfe.map(x=>x[0]));k[1]()};
  const kind=()=>{const w=zuege.shift();assert.ok(w!==undefined,'keine Antwort mehr vorgesehen: '+log.ask.at(-1));
   if(w==='fertig')return druecke(L.KNOPF.aufhoeren);if(w.san)return zug({m:{san:w.san}});
   if(w.felder){for(const sq of w.felder)B.tip({sq,preventDefault(){}});return druecke(L.KNOPF.pruefen)}return knoepfe[w.wahl][1]()};
- const c={B,say:t=>log.say.push(t),ask:(t,_,v)=>log.ask.push(String(t).replace(/\u00a0/g,' ')),pause:async()=>{},alive:()=>{},tab:()=>{},start:(t,fn)=>fn(),
+ const c={B,say:(t,k)=>{log.say.push(t);log.kl.push(k)},ask:(t,_,v)=>log.ask.push(String(t).replace(/\u00a0/g,' ')),pause:async()=>{},alive:()=>{},tab:()=>{},start:(t,fn)=>fn(),
   acts:l=>{knoepfe=l.filter(Boolean);log.acts.push(knoepfe.map(x=>x[0]));if(knoepfe.some(x=>x[0]===L.KNOPF.spaeter))setTimeout(kind,0)},
   input:()=>new Promise(r=>{zug=r}),choose:async l=>l.find(x=>x[2])?.[1]??l[0][1]};
  return{h:{app:()=>c,S,gruppe:'k8',st,rate:()=>1,jetzt:()=>Date.UTC(2026,11,29,9),rng:()=>0,seite:()=>{}},log}}
@@ -64,7 +64,7 @@ test('KZ.9 (d) verpasster Schlag: der bessere Zug als Pfeil; ohne Schlag ein ehr
  await L.lektion(b.h);assert.ok(b.log.say.some(t=>t.startsWith(L.SSATZ.nichts)),b.log.say.join(' | '));assert.ok(b.log.say.includes(L.SSATZ.besser));
  assert.ok(b.log.arrows.some(a=>a.length===1&&a[0][0]==='d1'&&a[0][1]==='d5'),'Pfeil Dame nach d5');
  const h=buehne([{art:'spiel',fen:SPIEL,seite:'w',text:T('Verlier nichts.'),ziel:'halten',grenze:1,zuege:[]}],[{san:'Qxd5'}]);
- await L.lektion(h.h);assert.ok(h.log.say.includes('Du hast 5 Punkte geholt: einen Turm. '+L.SSATZ.heil));
+ await L.lektion(h.h);assert.ok(h.log.say.join(' ').includes('Du hast 5 Punkte geholt: einen Turm. '+L.SSATZ.heil));
  assert.ok(!h.log.say.includes(L.SSATZ.besser),'kein besserer Zug, wenn das Beste gespielt wurde')});
 
 test('KZ.9 (d) Werte und Aufzählung',()=>{assert.equal(L.figurenListe(['p','r','p']),'einen Turm und zwei Bauern');assert.equal(L.figurenListe(['q','n','b']),'eine Dame, einen Läufer und einen Springer');
@@ -93,3 +93,51 @@ test('KZ.9 (d) auf den letzten Zug antwortet der Gegner noch; nach „Ich höre 
  const n=buehne([{art:'spiel',fen:F2,seite:'w',text:T('Schlag nichts, was gedeckt ist.'),ziel:'mehr',grenze:6,zuege:['Ke7']}],[{san:'Qd3'},'fertig']);
  await L.lektion(n.h);assert.equal(n.log.fens.filter(f=>f.startsWith('8/4k3/')).length>=1,true,'Antwort auf den ersten Zug');
  assert.ok(!n.log.say.some(t=>/^Er hat/.test(t)));assert.ok(n.log.say.includes(L.SSATZ.nichts))});
+
+// ---------- (e) höchstens zwei Sätze je Blase (k8), Zeigen Satz für Satz mit der genannten Figur, Werte nebeneinander
+const STUFEN=fs.readdirSync(new URL('../kinder/stufen/',import.meta.url)).map(f=>JSON.parse(fs.readFileSync(new URL('../kinder/stufen/'+f,import.meta.url),'utf8')));
+const PR=JSON.parse(fs.readFileSync(new URL('../kinder/pruefung.json',import.meta.url),'utf8'));
+const texte=o=>o==null?[]:typeof o=='string'?[o]:Object.values(o).filter(x=>typeof x=='string');
+
+test('KZ.9 (e) Sätze: Grenze vor einem Großbuchstaben, nicht bei „1. e4“ und nie beim Doppelpunkt; k8 höchstens zwei je Blase',()=>{
+ assert.deepEqual(L.saetze('Ein Bauer zählt 1. Springer und Läufer zählen je 3.'),['Ein Bauer zählt 1.','Springer und Läufer zählen je 3.']);
+ assert.deepEqual(L.saetze('Schwarz gegen 1. e4 spielt e5. Gut!'),['Schwarz gegen 1. e4 spielt e5.','Gut!']);
+ assert.deepEqual(L.saetze('Richtig ist: Turm. Er zählt „5“. Klar?'),['Richtig ist: Turm.','Er zählt „5“.','Klar?']);
+ assert.deepEqual(L.blasen('A eins. B zwei. C drei. D vier. E fünf.','k8'),['A eins. B zwei.','C drei. D vier.','E fünf.']);
+ assert.deepEqual(L.blasen('A eins. B zwei. C drei.','k11'),['A eins. B zwei. C drei.'],'ältere Gruppen: eine Blase');
+ assert.deepEqual(L.blasen('','k8'),[])});
+
+test('KZ.9 (e) über alle Texte der Stufen und der Prüfung: k8-Blasen höchstens zwei Sätze, zusammen wieder der ganze Text',()=>{let n=0;
+ const pruefe=(t,g)=>{const b=L.blasen(t,g);assert.equal(b.join(' '),t.trim().replace(/\s+/g,' '),t);if(g==='k8')for(const x of b)assert.ok(L.saetze(x).length<=2,x);n++};
+ for(const d of STUFEN)for(const l of d.l||[])for(const s of l.schritte||[]){for(const k of ['text','hilfe','warum'])for(const g of ['k8','k5','k11','k14'])if(s[k]?.[g])pruefe(s[k][g],g);
+  if(s.art==='zeig')for(const g of ['k8','k11']){const z=L.zeigTeile({thema:l.thema,...s},g);assert.equal(z.map(x=>x.text).join(' '),L.saetze(s.text[g]??s.text.k8).join(' '));
+   if(g==='k8')for(const x of z)assert.ok(L.saetze(x.text).length<=2,x.text);if(s.zuege?.length)assert.ok(z.every(x=>x.felder===(s.felder||[])||x.felder.join()===(s.felder||[]).join()),'mit Zügen keine eigene Markierung: '+s.id)}}
+ for(const a of PR.a||[])for(const k of ['text','hilfe','warum'])for(const t of texte(a[k]))pruefe(t,'k8');
+ assert.ok(n>200,'genug Texte geprüft: '+n)});
+
+test('KZ.9 (e) Einstieg „Was ist eine Figur wert?“: je Figur eine Blase mit der Figur markiert, danach alle Werte nebeneinander',async()=>{
+ const W=STUFEN.flatMap(d=>d.l||[]).find(l=>l.id==='wert-1'),s0=W.schritte[0];
+ const b=buehne([s0],[]);await L.lektion(b.h);const say=b.log.say,i=say.indexOf('Jede Figur hat einen Wert.');
+ assert.deepEqual(say.slice(i,i+6),['Jede Figur hat einen Wert.','Ein Bauer zählt 1.','Springer und Läufer zählen je 3.','Ein Turm zählt 5, die Dame sogar 9.',
+  'Der König bekommt keine Zahl. Ohne ihn ist die Partie verloren.','Bauer 1 · Springer 3 · Läufer 3 · Turm 5 · Dame 9 · König –']);
+ assert.equal(b.log.kl[i+5],'kz-werte');
+ const h=b.log.hints.map(x=>x.join());for(const f of ['a2,b2,c2,d2,e2','a2','b2,c2','d2,e2','e1'])assert.ok(h.includes(f),f+' in '+h.join(' | '));
+ assert.ok(h.indexOf('a2')<h.indexOf('b2,c2')&&h.indexOf('b2,c2')<h.indexOf('d2,e2')&&h.indexOf('d2,e2')<h.indexOf('e1'),'der Reihe nach');
+ assert.equal(L.werte({...s0,thema:'wert'},'k14'),L.werte({...s0,thema:'wert'},'k8'),'auch die ältere Gruppe');
+ assert.equal(L.werte({...W.schritte.find(x=>x.art==='zeig'&&x!==s0)||s0,thema:'gedeckt'},'k8'),null,'nur beim Thema wert')});
+
+test('KZ.9 (e) welche Figur: genanntes Feld, Farbe aus dem Satz, sonst die einzige Farbe, sonst die Seite; mit Zügen keine Markierung',()=>{
+ const l=STUFEN.flatMap(d=>d.l||[]),zeig=id=>({thema:l.find(x=>x.id===id).thema,...l.find(x=>x.id===id).schritte.find(s=>s.art==='zeig')});
+ const m=L.zeigTeile(zeig('mitte-1'),'k8');assert.deepEqual(m.find(x=>/zwei Bauern/.test(x.text)).felder,['d5','e5'],'„Schwarz hat … Bauern“: die schwarzen in der Mitte');
+ assert.deepEqual(m.find(x=>/schwarzen Läufer/.test(x.text)).felder,['c8','f8']);
+ const u=L.zeigTeile(zeig('ungedeckt-1'),'k8');assert.deepEqual(u.find(x=>/auf f7/.test(x.text)).felder,['f7']);assert.deepEqual(u.at(-1).felder,['b3']);
+ const k=L.zeigTeile(zeig('koenig-1'),'k8');assert.deepEqual(k[0].felder,['d4']);assert.equal(k[1].felder.length,8,'danach wieder die Felder des Schritts');
+ const t=L.zeigTeile({art:'zeig',fen:'4k3/8/8/8/8/8/8/R3K3 w - - 0 1',seite:'w',text:T('Der Turm zieht gerade. Er springt nicht. Er fährt weit.')},'k8');
+ assert.deepEqual(t.map(x=>x.felder),[['a1'],['a1']],'ohne Felder des Schritts bleibt die Markierung davor');
+ const z=L.zeigTeile({art:'zeig',fen:'4k3/8/8/8/8/8/8/R3K3 w - - 0 1',seite:'w',text:T('Der Turm zieht nach a5.'),zuege:['Ra5']},'k8');assert.deepEqual(z[0].felder,[])});
+
+test('KZ.9 (e) Rückmeldung: lange Erklärung bei k8 in Blasen zu höchstens zwei Sätzen, bei k11 in einer',()=>{
+ const a={art:'wahl',fen:'4k3/8/8/8/8/8/8/R3K3 w - - 0 1',seite:'w',wahl:[T('Ja'),T('Nein')],ziel:1,warum:{k8:'Eins ist so. Zwei ist so. Drei ist so.',k11:'Eins ist so. Zwei ist so. Drei ist so.'}};
+ const log=[],c={B:{set(){},arrows(){},hint(){}},say:t=>log.push(t),ask(){}};
+ L.rueckmeldung(c,a,{ok:true,eingabe:1},'k8');assert.deepEqual(log,['Richtig. Eins ist so.','Zwei ist so. Drei ist so.']);
+ log.length=0;L.rueckmeldung(c,a,{ok:true,eingabe:1},'k11');assert.deepEqual(log,['Richtig. Eins ist so. Zwei ist so. Drei ist so.'])});
