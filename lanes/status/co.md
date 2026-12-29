@@ -50,12 +50,11 @@
   `app.js` (+7 Zeilen): „Selbst üben“ nach „Zeig mir“ → `falleAusFolge` (ohne Ergebnis wie bisher Kofferpacken), am Ende jeder
   Fallen-Lektion neuer Knopf „Selbst üben“ → `falleAusLektion`; Quellen Baum, human, book, warum, Rechnung wie das Urteil
   (je Aufruf neue Zeitgrenze, ein Speicher), Gegner außerhalb der Linie wie in der Partie. sw.js: `coachpartie.js`,
-  `coachpartie-lauf.js`, Fassung sc-52. 3 Tests (`tests/coachpartie-fallenlauf.test.mjs`). Gate grün (829, check ok).
+  `coachpartie-lauf.js`, Fassung sc-52. 3 Tests (`tests/coachpartie-fallenlauf.test.mjs`). Auf main rebased, Gate grün (855, check ok).
   Im Browser noch nicht geprüft (CO.7). Karten aus dem Abschluss werden noch nicht verbucht (CO.6).
-- Zielkonflikt (an den Integrator): `coachpartie.js` (CO.1) importiert `warum.js`; TE.10 (`tests/te.test.mjs`) verlangt, dass
-  `'warum.js'` nicht in der sw.js-Liste steht („warum.js lädt die App nicht“). Die App lädt es jetzt über `coachpartie.js`
-  mit; offline greift der Laufzeit-Cache des Service Workers. Fremder Test unverändert; `'warum.js'` in die Liste nur mit
-  angepasstem TE.10.
+- `warum.js`: TE.10 (`tests/te.test.mjs`) verlangt, dass die App es nicht lädt und es nicht in der sw.js-Liste steht.
+  `coachpartie.js` lädt es darum erst bei Bedarf (`import()` nur mit `quellen.warum`, wie `baum.js` → `unterschied.js`);
+  fehlt es offline, fehlen nur seine Gründe. Optional (Integrator): TE.10 lockern und `'warum.js'` in die Liste aufnehmen.
 - Vorrat (Spur vr, Antwort 29.12.): wird als Quelle `wert` übergeben – die Werte kommen an einer Stelle herein
   (`zeilen()` in `coachpartie.js`: erst `wert`, dann `rechne`); gerechnet wird nur, was der Vorrat nicht kennt.
 
