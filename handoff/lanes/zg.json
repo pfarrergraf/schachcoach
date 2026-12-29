@@ -1,17 +1,17 @@
 {
   "lane": "zg",
-  "ready": null,
-  "ready_base": null,
+  "ready": "7ae0c3339d427c2a4c7371fe7e8ad90bb66ac0ad",
+  "ready_base": "aed5dafa75009ff146dbad4e1817065ff242a10a",
   "done": false,
   "waits_on": [],
   "wiring": [
     "voice.js: Signal für den Takt der Vorführung: beim Start jedes Clips in pump() melden, welcher Teil des Texts t jetzt gesprochen wird – als Zeichenposition in t (bevorzugt) oder als Index in sentences(t), z. B. opt.onseg?.(t, pos). Ein Clipindex reicht nicht: segments() fasst Sätze zusammen und teilt Sätze mit Zügen. speak/norm bleiben unverändert. Bis dahin schätzt app.js die Dauer (62 ms je Zeichen ÷ Tempo) und wartet am Ende auf V.quiet(). (etwa 2 Zeilen)"
   ],
   "questions": [],
-  "next": "ZG.3 (ZG.2 fertig: Commit „ZG.2 Vorführung auf dem Brett“; ready erst nach ZG.3 laut Abschnitt). Erster Schritt: board.js-Umbau (set → bild/stell) einmal im echten Browser prüfen (Playwright-Chromium vorhanden, Server nur Port 8978): App laden, eine Lektion, einen Zug spielen. Dann vorfuehren(t,{p,fen,ton}) aus app.js an say() anschließen (nur Verlaufsblasen, nicht task), Stellung optional vom Aufrufer, sonst Brett. Regeln für ZG.3: (1) Tipps verraten nichts: solange eine Eingabe aussteht (B._can gesetzt), keine Züge der Seite am Zug aus der aktuellen Stellung vorführen (Marken/Pfeile ja) – oder Tipp-Texte nur auf Tippen; (2) keine automatische Vorführung, solange eine Uhr oder Zeitmessung läuft (Blitz ~Z.930, Uhren ~Z.466, Messungen ~Z.368/375/531), sonst ändert sie die Wertung; (3) kommt fen vom Aufrufer und ist nicht B.game.fen(), last:null und letzter:undefined übergeben (vorfuehren tut das noch nicht). pause() soll zusätzlich das Ende der Vorführung abwarten. Mehrere say() hintereinander: Regel festlegen (z. B. nächster Text mit Brettbezug ersetzt den laufenden) und notieren. Sätze/Felder/Züge antippbar (Spans aus zeigText), Knopf „Zeig es mir“, Einstellung „Erklärungen vorführen“ (von selbst | nur auf Tippen) ohne die Stellen der Spur be umzubauen. Tests je Übungsform mit echtem Text aus den Daten. Rebase: Konflikt in sw.js/app.js um C/FASSUNG → C von main plus eins, FASSUNG gleich (check.mjs:54). Gate dauert über 10 min: im Hintergrund laufen lassen; engine.test.mjs hing einmal unter Last und lief allein grün.",
+  "next": "ZG.4 (ZG.3 bereit: Einbau in say(), Regeln in lanes/status/zg.md unter ZG.3). tools/zeigen-abdeckung.mjs: über alle festen Texte mit ihrer richtigen Stellung laufen – Wege je Übungsform stehen in tests/zeigen-einbau.test.mjs (formen()); warum.json: warum/nicht vor dem Zug, plan.s nach Zug und Antwort. Bericht (Anteil Sätze mit Feld/Zug, die etwas zeigen, Ziel ≥ 90 %; häufigste nicht aufgelöste Wendungen) als Abschnitt in docs/zeigen.md; Test über alle Texte: jeder Zug regelgerecht, jeder Pfeil stimmt (0 Verstöße). Dann Regeln in zeigen.js nachschärfen; bekannte Lücke: „Sein Springer auf c6 greift deinen Bauern auf a7 und deine Dame auf d8 an.“ (Blickschule) ergibt keine Pfeile. Vor ready: main hereinholen, C/FASSUNG = main plus eins (check.mjs), Gate im Hintergrund (>10 min). Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978, playwright-core aus /mnt/c/ai/1x1/node_modules, chromium_headless_shell-1255.",
   "round": {
-    "turns": 45,
-    "minutes": 75,
+    "turns": 70,
+    "minutes": 110,
     "account": "c3"
   }
 }
