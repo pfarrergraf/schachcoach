@@ -884,3 +884,45 @@ Entschieden: zuerst die Aufnahme in der App mit Auswertung auf dem PC, eine Live
 6. **Später, nur mit neuem Auftrag:** Live-Gespräch beim Nachbesprechen und gegen den Coach. Stellung, Engine-Werte und
    Erklärungen kommen dann aus der App, das Sprachmodell führt nur das Gespräch; der Zugang läuft über einen eigenen
    geschützten Dienst, nie über einen Schlüssel in der App. Nie in laufenden Partien gegen Menschen.
+
+## 26. Meisterkurse: ein Drehbuch, drei Ausgaben (Eigentümer 29.12.2026, Nachtauftrag)
+
+Wunsch: Lehrvideos in voller Tiefe, bis zum Matt oder mindestens bis zum 30. Zug, für die 20 wichtigsten Eröffnungen und
+die 200 wichtigsten Endspiele; möglichst immer zum Mitmachen in der App; dazu klären, ob YouTube das später per API
+aufnehmen kann oder eine eigene Website leichter ist.
+
+1. **Ein Drehbuch je Kurs** (`kurse/<id>.json`, reine Daten; Form in TASKS.md „Schnittstelle Meisterkurse“ und
+   `docs/meisterkurse/format.md`). Daraus entstehen ohne zweite Fassung: die Lektion in der App (Film, der an Fragen
+   anhält und den Zug auf dem Brett annimmt), das Video quer (1920×1080, ganzer Kurs) und hochkant (1080×1920,
+   Kurzfassung) und der feste Link `#kurs=<id>&zug=<nr>`, der aus einer Videobeschreibung oder einer Website genau an
+   die Stelle zum Mitspielen führt. Das Format erweitert die Folgen aus „Zeig mir“ um Fragen (wie in den Lektionen),
+   Felder, Herkunft je Zug und Übungen zum Selberspielen. Vorhandenes bleibt: Folgen, Kapitel, Endspiele, Vorrat.
+2. **Auswahl nach Daten.** Eröffnungen nach Häufigkeit bei 1200–1500 (`human.json`), das Repertoire der App zuerst,
+   danach die häufigsten Eröffnungen der Gegner (`docs/meisterkurse/eroeffnungen.md`). Endspiele nach Nutzen für
+   1200–2000, Rang 1 bis 200 (`docs/meisterkurse/endspiele.md`); die vorhandenen Endspiele der App gehören dazu.
+3. **Aufbau eines Eröffnungskurses:** Absicht, Plan beider Seiten, Mittelspiel, Übergang, Verwertung bis zum Ende,
+   bevorzugt an einer belegten Meisterpartie, die der Hauptlinie folgt; dazu zwei bis drei häufige Abweichungen mit
+   Strafe oder Antwort. **Aufbau eines Endspielkurses:** Ziel, Merksatz, Vorführung gegen die zäheste Verteidigung bis
+   Matt, Umwandlung oder gesichertem Remis, verlockende Fehlzüge mit Widerlegung, danach Selberspielen.
+4. **Mitmachen überall.** Der Film hält an Entscheidungen an, erklärt richtige, gleich gute und falsche Antworten und
+   läuft weiter; jederzeit „Ab hier selbst spielen“; ausgewählte Fragen werden Karten der Wiederholung.
+5. **Abnahme je Kurs** (Wächter `tools/kurs-pruef.mjs`, kein Kurs ohne): jede Stellung legal; jede Bewertung gerechnet
+   (Stockfish ab Tiefe 22, Schlüsselstellungen ab 26; Endspiele bis sieben Steine gegen die Tablebase); Zugzeichen aus
+   der Rechnung; jeder Zug nach dem Buch mit Herkunft (Buch, Meisterpartie, Statistik, Stockfish, Tablebase);
+   Hauptfilm erreicht Matt oder Zug 30; Aussagen über Angriff, Deckung, Fesselung, Schach und Matt maschinell gegen die
+   Stellung geprüft; Häufigkeiten nur aus Daten; Meisterpartien nur mit Quelle. Danach liest ein **anderes** Modell
+   Schach und Deutsch gegen, erst dann gilt der Kurs als `geprueft`. Es gilt Abschnitt 23: Der Plan geht vor dem
+   Engine-Zug; ist etwas deutlich stärker, werden beide genannt und abgewogen.
+6. **Reihenfolge.** Phase 0: Format, Prüfung, Abspieler, Film, Listen (Spuren KU, KF, KE, KN). Phase 1: Pilot mit
+   London und drei Endspielen (Grundmatt, Bauern-, Turmendspiel), Abnahme durch den Integrator an Handy- und
+   Tischgröße, hell und dunkel, je ein Probevideo. Phase 2: Serie in Paketen ohne gemeinsame Dateien, nach Rang;
+   lieber wenige sehr gute als viele mittelmäßige. Phase 3: Kursübersicht, Metadaten, Bericht. Wiederholt sich eine
+   Schwäche, wird das Werkzeug geändert, nicht jeder Text einzeln.
+7. **Verbreitung** (`docs/meisterkurse/verbreitung.md`): Die App ist das Zuhause der Interaktion; ein Video kann nur
+   zeigen und verlinken. Was die YouTube-API kann, was eine eigene Website kann und was empfohlen wird, steht dort mit
+   Quellen. Hochladen, Konten, Projekte und Domains bleiben beim Eigentümer.
+8. **Budget.** Ton: Zuwachs von `audio/` klein halten (in der ersten Nacht höchstens 200 MB); Sätze, die nur im Video
+   vorkommen, bleiben außerhalb des Repositorys. Videos nie im Repository. Kursdaten werden einzeln nachgeladen, die
+   App startet am Handy so schnell wie bisher. Rechnen: Stockfish mit festen Tiefen, Zwischenstände fortsetzbar
+   außerhalb des Repositorys.
+9. **Stand.** Wird am Ende der Nacht hier nachgetragen (fertige und geprüfte Kurse, offene mit Häkchen).

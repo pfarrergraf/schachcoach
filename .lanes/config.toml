@@ -248,6 +248,63 @@ section = "ST"
 port = 8988
 budget = { rounds_per_day = 100 }
 
+# Meisterkurse (Nachtauftrag 29.12., PLAN.md Abschnitt 26). Eigene Rollen: Claude nur c3 und c1 (c2 gesperrt), Codex nur x1 und x2.
+[roles.kurs]
+tool = "claude"
+model = "opus"
+effort = "high"
+accounts = ["c3", "c1"]
+max_turns = 200
+timeout = "90m"
+
+[roles.kurs.fallback]
+tool = "codex"
+accounts = ["x1", "x2"]
+timeout = "90m"
+
+[roles.kurscodex]
+tool = "codex"
+accounts = ["x1", "x2"]
+timeout = "90m"
+
+[roles.kurscodex.fallback]
+tool = "claude"
+model = "opus"
+effort = "high"
+accounts = ["c3"]
+max_turns = 200
+timeout = "90m"
+
+[lanes.ku]
+role = "kurs"
+section = "KU"
+port = 8990
+budget = { rounds_per_day = 100 }
+
+[lanes.kf]
+role = "kurscodex"
+section = "KF"
+port = 8992
+budget = { rounds_per_day = 100 }
+
+[lanes.ke]
+role = "kurscodex"
+section = "KE"
+port = 8995
+budget = { rounds_per_day = 100 }
+
+[lanes.kn]
+role = "kurscodex"
+section = "KN"
+port = 8996
+budget = { rounds_per_day = 100 }
+
+[lanes.ka]
+role = "kurs"
+section = "KA"
+port = 8997
+budget = { rounds_per_day = 100 }
+
 [schedule]
 safety_net = "3h"
 poll = "5m"
