@@ -62,26 +62,13 @@ for(const t of RU11_NAMEN(json('linien.json')))neu('ru',t);
 for(const f of fs.readdirSync(new URL('../vorrat/',import.meta.url)).filter(f=>f.endsWith('-folgen.json')).sort())for(const F of json('vorrat/'+f).folgen)for(const t of folgenTexte(F))neu(F.id,t);
 // Coach-Partie (CO.12): was der Gegner will (absicht.json)
 for(const e of Object.values(json('absicht.json')))neu('co',e.t&&de(e.t));
-// Kinderzugang: eigene Pakete (kinder = feste Sätze, kinder-k8/k5/k11/k14 = Lektionen und Aufgaben je Altersgruppe), damit die Erwachsenen
-// sie nicht laden. Je Satz ein Clip (voice.js setzt zusammengesetzte Meldungen daraus zusammen). grund() in lauf.js nennt Felder: Gerätestimme.
-const kind=(p,t)=>{for(const x of sentences(String(t??'')))neu(p,x)},alle=o=>typeof o=='string'?[o]:Object.values(o||{}).flatMap(alle);
-const GRUPPEN=['k8','k5','k11','k14'],txt=(t,g)=>t==null?null:typeof t=='string'?t:t[g];
-alle([KI.SATZ,KI.PSATZ,KA.BALD,'Das ist dein Weg.','So schnell spreche ich jetzt.','Was kannst du schon?']).forEach(t=>kind('kinder',t));
-for(const z of ['jetzt','fertig'])kind('kinder',KA.wegHtml({weg:[{zustand:z,titel:''}]}).match(/id="kz-satz">([^<]*)</)[1]);
-// Warnungen aus kinder/gegner.js (warnText ist nicht exportiert: aus der Quelle gelesen; fehlt sie, bricht das Sammeln ab)
-const Q=fs.readFileSync(new URL('../kinder/gegner.js',import.meta.url),'utf8').replace(/\r/g,''),warnText=new Function(Q.match(/^const NAME=\{n:\['Dein[\s\S]*?(?=^const zieh=)/m)[0]+';return warnText')();
-const warn=[warnText('matt'),...['n','b','r','q'].flatMap(y=>[warnText('',y,'ungedeckt'),warnText('',y,'unsicher'),...[1,3,5].filter(v=>v<{n:3,b:3,r:5,q:9}[y]).map(v=>warnText('',y,'billiger',v))])];
-for(const w of warn)kind('kinder',w.k8);for(const w of warn)kind('kinder',w.k5);
-// Lektionen je Gruppe, in der Reihenfolge des Wegs: nächster Schritt, Texte der Schritte, Abschlusssatz
+// Kinderzugang: eigene Pakete (kinder = Oberfläche, Prüfung, Partie; kinder-k8/k5/k11/k14 = Lektionen je Altersgruppe), damit die Erwachsenen
+// sie nicht laden. Die Liste liefert festeSaetze() in kinder/lauf.js, schon so zerlegt, wie voice.js sucht.
+const kind=(p,t)=>{for(const x of sentences(String(t??'')))neu(p,x)};
 const S=await KA.ladeStufen(KS,n=>json(KS.DATEIEN[n])),PJ=json('kinder/pruefung.json');
-for(const g of GRUPPEN){const p='kinder-'+g;
- if(g=='k8')for(const st of [{},{einstieg:'ja',pruefung:{z:{}}},{einstieg:'ja',fertig:Object.fromEntries(S.STUFEN.flatMap(s=>S.lektionen(s.id,g).map(l=>[l.id,'x'])))}])kind(p,KA.naechster({fertig:{},...st},S,g).satz);
- for(const s of S.STUFEN){const L=S.lektionen(s.id,g).filter(l=>!l.probe),fertig=Object.fromEntries(S.STUFEN.filter(x=>x.id<s.id).flatMap(x=>S.lektionen(x.id,g).map(l=>[l.id,'x'])));
-  for(const l of L){kind(p,KA.naechster({einstieg:'ja',stufe:s.id,fertig:{...fertig}},S,g).satz);fertig[l.id]='x';
-   for(const x of l.schritte){for(const f of ['text','hilfe','warum'])kind(p,txt(x[f],g));for(const w of x.wahl||[])if(txt(w,g))kind(p,txt(w,g)+'.')}
-   const z=txt(l.ziel,g);if(z)kind(p,z.replace(/[.!]$/,'')+'.')}}
- // Einstiegsprüfung
- for(const x of [...Object.values(PJ.t),...PJ.a]){for(const f of ['text','hilfe','warum'])kind(p,txt(x[f],g));for(const w of x.wahl||[])if(txt(w,g))kind(p,txt(w,g)+'.')}}
+for(const g of ['k8','k5','k11','k14']){const{bereiche}=await KI.festeSaetze({S,pruefung:PJ},g,Object.keys(KS.DATEIEN).map(Number));
+ for(const[b,l]of Object.entries(bereiche))for(const t of l)neu(g=='k8'&&!b.startsWith('stufe')?'kinder':'kinder-'+g,t)}
+// Dazu, was festeSaetze() der Gerätestimme überlässt, aber fest steht: die Themenliste im Ergebnis der Prüfung
 // Ergebnis der Prüfung: ergebnis().satz für jede Zweier-Aufzählung der Prüfungsthemen und jede Stufe
 const th=Object.keys(PJ.t),erg=(v,ent={})=>KP.ergebnis({verlauf:v,ent,fertig:true,s:0}).satz.k8,ok=t=>({thema:t,ok:true});
 for(let n=0;n<8;n++)kind('kinder',erg([],n?{[n-1]:'ja'}:{0:'nein'}));
