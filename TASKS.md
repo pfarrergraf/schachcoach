@@ -778,7 +778,7 @@ einer Übung sagt, ist zu hören**, wenn der Ton an ist.
 `app.js`, `coachpartie-lauf.js` und `voice.js`: kleine Änderungen, oft mergen. Kein Push. Nicht auf Clips warten: mit
 gedachtem Index testen.
 
-- [ ] ST.1 `segments`: Züge und Zugfolgen mitten im Satz erkennen („Der Gegner spielt“ + „Springer nach f6“), Zugnummern in Folgen
+- [x] ST.1 `segments`: Züge und Zugfolgen mitten im Satz erkennen („Der Gegner spielt“ + „Springer nach f6“), Zugnummern in Folgen
   weglassen, Zahlen („Zug 3“, „noch 4 Züge“) als eigene Bausteine; ganze Sätze gehen vor. Fehlt ein Baustein, bleibt es wie
   bisher stumm (`miss`), nie ein halber Satz. Position für das Mitlaufen (`at`) stimmt je Baustein. Eindeutigkeit: „a“ und
   „b“ als Wörter nicht mit Feldern verwechseln.
