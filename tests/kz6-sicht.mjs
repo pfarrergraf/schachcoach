@@ -35,7 +35,7 @@ await p.fill('#ke-datum',tag(30));await p.locator('#ke-datum').dispatchEvent('ch
 ok(/Bis zum Turnier am .* sind es 30 Tage/.test(await p.locator('#ke-tm').innerText()),'Plan mit Erklärung ('+await p.locator('#ke-tm').innerText()+')');
 ok(await p.locator('.ke-tage').nth(1).locator('li').count()===7,'die nächsten sieben Tage');ok((await stand()).turnier?.datum===tag(30)&&(await stand()).turnier?.minuten===15,'Turnier gespeichert');
 await p.selectOption('#ke-min','20');await warte(400);ok((await stand()).turnier?.minuten===20,'Minuten gespeichert');ok(/Minuten/.test(await p.locator('.ke-tage').nth(1).innerText()),'Plan mit Minuten');
-await p.fill('#ke-datum',tag(200));await p.locator('#ke-datum').dispatchEvent('change');await warte(300);ok(/nächsten drei Monaten/.test(await p.locator('#ke-tm').innerText()),'zu weit weg: Hinweis');ok((await stand()).turnier?.datum===tag(30),'zu weit weg: nichts gespeichert');
+await p.fill('#ke-datum',tag(200));if(await p.locator('#ke-datum').inputValue()===tag(200))await p.locator('#ke-datum').dispatchEvent('change');await warte(300);ok(/nächsten drei Monaten/.test(await p.locator('#ke-tm').innerText()),'zu weit weg: Hinweis');ok((await stand()).turnier?.datum===tag(30),'zu weit weg: nichts gespeichert');ok(await p.locator('#ke-datum').inputValue()===tag(30),'Feld zeigt wieder den gespeicherten Tag');
 await bild('turnier',true);
 
 // Warnung
@@ -59,6 +59,12 @@ await p.click('dialog.zg .x');await warte(300);
 await p.click('.ke [data-kz=heim]');await warte(400);await p.click('[data-kz=spielen]');await warte(7000);ok(await p.locator('#stage').isVisible(),'Partie läuft');
 await p.click('#back');await warte(800);const z=(await stand()).zeit||{};ok(Object.values(z).some(s=>s>=5),'Übungszeit gebucht '+JSON.stringify(z));
 await oeffnen();ok(!/Zusammen 0 Minuten/.test(await p.locator('#page').innerText())||Object.values(z)[0]<30,'Übungszeit auf der Seite');
+// Rundlauf mit den echten Schlüsseln nach der Partie
+const alle=()=>p.evaluate(()=>JSON.stringify(Object.keys(localStorage).filter(k=>k.endsWith('@zkind')).sort().map(k=>[k,localStorage.getItem(k)])));
+const vorher2=await alle();console.log('Schlüssel: '+JSON.parse(vorher2).map(x=>x[0]).join(', '));
+await p.click('[data-ke=export]');await warte(300);const code2=await p.locator('#ke-code').inputValue();
+await p.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.endsWith('@zkind')&&k!=='sc-kinder@zkind')localStorage.removeItem(k)});
+await p.fill('#ke-code',code2);await p.click('[data-ke=import]');await warte(2500);ok(await alle()===vorher2,'Rundlauf mit allen echten Schlüsseln bytegleich');
 await bild('ende');
 ok(!(await p.evaluate(()=>localStorage.getItem('sc-kinder'))),'erster Zugang unberührt');
 await b.close();console.log(fehler.length?'FEHLER: '+fehler.join(' | '):'alles gut');process.exit(fehler.length?1:0);

@@ -49,7 +49,7 @@ export function exportieren(st,id){if(id===ERSTER)throw Error('Der erste Zugang 
 export function importieren(st,id,code){if(id===ERSTER)throw Error('Der erste Zugang übernimmt seinen Code unter Fortschritt.');let o;
  try{o=JSON.parse(aus64(String(code).trim()))}catch{throw Error('Das ist kein gültiger Code.')}
  const d=o?.v===1&&o.art===CODE&&o.daten&&typeof o.daten=='object'&&!Array.isArray(o.daten)?o.daten:null;
- if(!d||!Object.entries(d).every(([k,v])=>/^[a-z][a-z0-9-]{0,40}$/.test(k)&&typeof v=='string'))throw Error('Das ist kein gültiger Code.');
+ if(!d||!Object.entries(d).every(([k,v])=>k&&!k.includes('@')&&typeof v=='string'))throw Error('Das ist kein gültiger Code.');
  const e='@'+id,alt=[];for(let i=0;i<st.length;i++){const k=st.key(i);if(k?.endsWith(e))alt.push(k)}
  for(const k of alt)st.removeItem(k);for(const[k,v]of Object.entries(d))st.setItem(k+e,v);return Object.keys(d).length}
 

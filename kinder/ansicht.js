@@ -105,7 +105,7 @@ const WT=['So','Mo','Di','Mi','Do','Fr','Sa'],wt=s=>WT[alsDatum(s).getDay()],kur
 export const ZEIT_MAX=30*60;
 export function zeitDazu(stand,t0,t1){const sek=Math.round(Math.min(Math.max(0,t1-t0)/1e3,ZEIT_MAX));if(sek<5)return stand;
  const z={...(stand.zeit||{})},tag=tagVon(t0);z[tag]=(z[tag]||0)+sek;return{...stand,zeit:Object.fromEntries(Object.keys(z).sort().slice(-60).map(k=>[k,z[k]]))}}
-export const minutenJeTag=(stand,heute,n=7)=>Array.from({length:n},(_,i)=>{const tag=plusTage(heute,i-n+1);return{tag,wt:wt(tag),min:Math.round((stand.zeit?.[tag]||0)/60)}});
+export const minutenJeTag=(stand,heute,n=7)=>Array.from({length:n},(_,i)=>{const tag=plusTage(heute,i-n+1);const sek=stand.zeit?.[tag]||0;return{tag,wt:wt(tag),sek,min:Math.round(sek/60)}});
 // Trainingsplan: kinder/turnier.js plan() (KG.5); bis es ihn gibt, der Probeplan in derselben Form [{tag, bausteine:[{typ, thema, minuten}]}].
 // Probeplan: jeder siebte Tag frei, Partien mit Uhr ab vier Wochen vorher, die letzte Woche kürzer, am Tag davor nur Leichtes.
 export const TURNIER_MIN=14,TURNIER_MAX=92,MINUTEN=[10,15,20];
@@ -151,7 +151,7 @@ export function elternHtml(m){const N=m.naechster,T=m.turnier,sum=m.minuten.redu
  <h3 class="sec">Was als Nächstes kommt</h3><p class="ke-satz">${naechst}</p>
  <h3 class="sec">Am echten Brett helfen</h3><ul class="ke-liste">${m.hilfe.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
  <h3 class="sec">Übungszeit</h3><p class="ke-satz">So lange hat Ihr Kind an den letzten sieben Tagen in der App geübt, vom Start einer Lektion, Prüfung oder Partie bis zur Rückkehr zum Start (höchstens 30 Minuten je Mal). Zusammen ${plural(sum,'Minute','Minuten')}; gut sind 10 bis 20 Minuten an den meisten Tagen.</p>
- <ul class="ke-tage">${m.minuten.map(x=>`<li><b>${x.wt} ${kurz(x.tag)}</b> ${x.min?plural(x.min,'Minute','Minuten'):'nicht geübt'}</li>`).join('')}</ul>
+ <ul class="ke-tage">${m.minuten.map(x=>`<li><b>${x.wt} ${kurz(x.tag)}</b> ${x.min?plural(x.min,'Minute','Minuten'):x.sek?'weniger als eine Minute':'nicht geübt'}</li>`).join('')}</ul>
  <h3 class="sec">Turnier</h3><p class="ke-satz">Steht ein Turnier an, plant die App die Tage bis dahin: zwei Wochen bis drei Monate vorher, ein freier Tag je Woche, die letzte Woche ruhiger, am Tag davor nur Leichtes.</p>
  <label for="ke-datum">Tag des Turniers</label><input id="ke-datum" type="date" min="${T.min}" max="${T.max}" value="${esc(T.datum)}">
  <label for="ke-min">Übungszeit je Tag</label><select id="ke-min">${MINUTEN.map(x=>`<option value="${x}"${x===T.minuten?' selected':''}>${x} Minuten</option>`).join('')}</select>
@@ -221,7 +221,7 @@ export function einrichten(ctx){const{S,save,vo,V}=ctx,seite=document.querySelec
   const malen=()=>{const y=document.querySelector('main').scrollTop;seite.innerHTML=f();document.querySelector('main').scrollTop=y};
   neuPlan();zeig(f(),'',()=>{neuPlan();return f()});
   seite.onchange=e=>{if(e.target.id!=='ke-datum'&&e.target.id!=='ke-min')return;const d=seite.querySelector('#ke-datum')?.value||'',m=+seite.querySelector('#ke-min')?.value||15,s=lesen(),r=d?tageBis(tagVon(Date.now()),d):0;
-   if(d&&!(r>=1&&r<=TURNIER_MAX)){const e=seite.querySelector('#ke-tm');if(e)e.textContent='Bitte einen Tag in den nächsten drei Monaten wählen.';return}
+   if(d&&!(r>=1&&r<=TURNIER_MAX)){const e=seite.querySelector('#ke-tm');if(e)e.textContent='Bitte einen Tag in den nächsten drei Monaten wählen.';seite.querySelector('#ke-datum').value=s.turnier?.datum||'';return}
    schreibenStand({...s,turnier:d?{datum:d,minuten:m}:null});neuPlan();malen()};
   elternKlick=async b=>{const k=b.dataset.ke,cm=t=>{const e=seite.querySelector('#ke-cm');if(e)e.textContent=t};
    if(k==='warnen'){const s=lesen(),p=s.partie||{};schreibenStand({...s,partie:{...p,warnen:p.warnen===false}});return malen()}

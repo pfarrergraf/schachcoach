@@ -12,12 +12,12 @@ const stand=(o={})=>({v:1,einstieg:'ja',pruefung:null,stufe:0,fertig:{},...o});
 const textKnoten=h=>h.replace(/<[^>]*>/g,'\n').split('\n').map(x=>x.trim()).filter(Boolean);
 
 test('KZ.6 Sichern: der Code eines Kinderzugangs nimmt alle seine Schlüssel mit und stellt sie bytegleich wieder her',()=>{
- const a=speicher({'sc-kinder@zk1':'{"v":1,"einstieg":"nein","fertig":{"0-a":"2027-03-01"}}','sc-kinder-karten@zk1':'{"v":3,"karten":{},"log":[]}','sc-geraet@zk1':'aus','sc-einst@zk1':'{"r":1,"n":"Ä ö ü ß ♞"}',
+ const a=speicher({'sc-kinder@zk1':'{"v":1,"einstieg":"nein","fertig":{"0-a":"2027-03-01"}}','sc-kinder-karten@zk1':'{"v":3,"karten":{},"log":[]}','sc-geraet@zk1':'aus','sc-einst@zk1':'{"r":1,"n":"Ä ö ü ß ♞"}','Sc_Gross.x@zk1':'1',
   'sc-kinder@zk2':'fremd','sc-einst':'erster'});
  const code=Zu.exportieren(a,'zk1');assert.match(code,/^[A-Za-z0-9+/=]+$/);
  const b=speicher({'sc-kinder@zk3':'alt','sc-alt@zk3':'weg','sc-einst':'bleibt'});
- assert.equal(Zu.importieren(b,'zk3',code),4);
- for(const k of['sc-kinder','sc-kinder-karten','sc-geraet','sc-einst'])assert.equal(b.getItem(k+'@zk3'),a.getItem(k+'@zk1'),k);
+ assert.equal(Zu.importieren(b,'zk3',code),5);
+ for(const k of['sc-kinder','sc-kinder-karten','sc-geraet','sc-einst','Sc_Gross.x'])assert.equal(b.getItem(k+'@zk3'),a.getItem(k+'@zk1'),k);
  assert.equal(b.getItem('sc-alt@zk3'),null,'der alte Stand wird ganz ersetzt');assert.equal(b.getItem('sc-einst'),'bleibt','der erste Zugang bleibt unberührt');
  assert.ok(![...b.m.keys()].some(k=>k.endsWith('@zk2')),'fremde Zugänge kommen nicht mit');
 });
@@ -40,7 +40,7 @@ test('KZ.6 Übungszeit: ein Ablauf zählt vom Start bis zur Rückkehr, höchsten
  assert.equal(Object.keys(v.zeit).length,60);assert.equal(Object.keys(v.zeit)[0],'2027-01-11');
  const m=K.minutenJeTag({zeit:{'2027-03-10':900,'2027-03-08':89,'2027-03-01':600}},HEUTE);
  assert.deepEqual(m.map(x=>x.tag),['2027-03-04','2027-03-05','2027-03-06','2027-03-07','2027-03-08','2027-03-09','2027-03-10']);
- assert.deepEqual(m.map(x=>x.min),[0,0,0,0,1,0,15]);assert.equal(m.at(-1).wt,'Mi');
+ assert.deepEqual(m.map(x=>x.min),[0,0,0,0,1,0,15]);assert.ok(K.elternHtml(K.elternDaten({stand:stand({zeit:{[HEUTE]:20}}),S,gruppe:'k8',heute:HEUTE})).includes('weniger als eine Minute'),'kurz geübt ist nicht „nicht geübt“');assert.equal(m.at(-1).wt,'Mi');
 });
 
 test('KZ.6 Probeplan in der Form der Schnittstelle: vier Termine, ein freier Tag je Woche, letzte Woche ruhiger, am Tag davor nur Leichtes',()=>{
