@@ -734,7 +734,7 @@ auf eine Person beziehen. Kein Push. Nicht warten: Gegen die Schnittstelle mit e
 - [x] MA.5 Rückweg: Feld `denken` anzeigen. An der Stelle im Partieblick bzw. bei der Fehlstellung „Das hast du gedacht:
   …“, die Ursache in einem Satz, der bessere Zug auf dem Brett gezeigt; unter „Ich“ die häufigsten Ursachen. Fehlerstellen
   mit Ursache speisen die passende Übung (Drohung sehen, Rechnen, Bewerten, Plan). Probedaten in den Tests.
-- [ ] MA.6 Browserprüfung mit künstlichem Mikrofon (Chromium: `--use-fake-device-for-media-stream`), 390×800 hell und dunkel: Partie
+- [x] MA.6 Browserprüfung mit künstlichem Mikrofon (Chromium: `--use-fake-device-for-media-stream`), 390×800 hell und dunkel: Partie
   mit Aufnahme, Pause, Hintergrund, Ende, Übergabe; Datei mit dem Testschlüssel lesen. Befund im Statusbericht,
   `docs/mitdenken.md`.
 

@@ -99,11 +99,11 @@ herein; ohne Angabe gelten die echten. Die Tests (`tests/ma-aufnahme.test.mjs`) 
   `ergebnis`. Jeder Wechsel der Ansicht (`tab()`, `start()`) beendet eine laufende Aufnahme; fehlt `ergebnis` bei einer
   Partie, wurde sie abgebrochen.
 
-## Liste der Aufnahmen (MA.4): unter „Ich“ und nach der Partie
+## Liste der Aufnahmen (MA.4): unter „Fortschritt“ (Reiter `me`) und nach der Partie
 
-- **Wo:** `app.js` malt auf „Ich“ einen leeren Platz `#mdich`, `Md.zeige(el)` füllt ihn (auch nach `vorab`, wenn der Schlüssel
+- **Wo:** `app.js` malt auf „Fortschritt“ einen leeren Platz `#mdich`, `Md.zeige(el)` füllt ihn (auch nach `vorab`, wenn der Schlüssel
   später kommt). Nach `game` und `ernstGame` hängt `Md.nachher(r, #talk)` die eben beendete Aufnahme an (`r` = Ergebnis von `Md.aus`).
-  Coach-Partie und Sparring zeigen ihre Aufnahmen nur unter „Ich“. Im Kinderzugang bleibt der Platz leer.
+  Coach-Partie und Sparring zeigen ihre Aufnahmen nur unter „Fortschritt“. Im Kinderzugang bleibt der Platz leer.
 - **Zeile:** Art („Partie“, „Coach-Partie“, „Sparring“) und Beginn, Dauer, Größe (Summe der Stücke, im Satz als `bytes` mitgezählt),
   Übergabestand; „unterbrochen“, wenn der Satz nie fertig gestoppt wurde (Absturz, teilbar), „ohne Ton“ bei null Stücken (nur
   löschen). Die laufende Aufnahme hat keine Knöpfe.
@@ -113,7 +113,8 @@ herein; ohne Angabe gelten die echten. Die Tests (`tests/ma-aufnahme.test.mjs`) 
   `application/octet-stream`. Mit `navigator.canShare({files})` über das Teilen-Menü, sonst (oder bei einem Fehler außer Abbrechen)
   als Download. Danach `uebergeben: true` im Satz; Abbrechen ändert nichts. Gelöscht wird nur von Hand.
 - **Speicherbedarf:** Summe aller Aufnahmen, dazu `navigator.storage.estimate()` (Quote minus Belegung), wenn vorhanden.
-- **Offen für MA.6:** Chrome auf Android nimmt im Teilen-Menü wohl keine `.scm`-Datei an; dann greift der Download.
+- **Teilen-Menü:** Chromium auf Linux hat kein `navigator.canShare`, dort greift der Download (MA.6 geprüft). Ob Chrome auf
+  Android eine `.scm`-Datei im Teilen-Menü annimmt, ist auf dem Gerät offen; scheitert es, greift ebenfalls der Download.
 
 ## Rückweg (MA.5): Feld `denken` aus dem Profil
 
@@ -129,9 +130,40 @@ lässt es unverändert durch; fehlt es, ändert sich nichts. Rein in `mitdenken.
   „Drohungen“ bzw. „Pläne“; Rechnen und Bewerten haben keine Fehlerart und zählen wie andere Fehlerkarten.
 - `gedacht(s)`: „Das hast du gedacht: „…““; ohne Gesagtes „Zu dieser Stelle ist nichts gesagt.“ (Schweigen heißt nie „nicht gesehen“).
   `ursacheSatz(s)`: der Satz vom PC, sonst der feste.
-- `ursachenHtml(d)`: Abschnitt „Beim lauten Denken“ unter „Ich“, häufigste Ursachen mit Anteil, je Übung ein Knopf `data-dk`.
+- `ursachenHtml(d)`: Abschnitt „Beim lauten Denken“ unter „Fortschritt“, häufigste Ursachen mit Anteil, je Übung ein Knopf `data-dk`.
 
 Haken in `app.js`: Bei der Fehlstellung (`mistake`) mit passender Stelle (gleicher Zug) lautet der Auftrag nach der Ursache, am Ende
 stehen das Gedachte, die Ursache und der bessere Zug als Pfeil auf der Stellung vor dem Fehler (`gedachtZeig`); im Partieblick
-(`urteil`) dasselbe nach der Erklärung. `profilKarten` legt jede Stelle mit Ursache als Fehlerkarte an; der Knopf unter „Ich“
+(`urteil`) dasselbe nach der Erklärung. `profilKarten` legt jede Stelle mit Ursache als Fehlerkarte an; der Knopf unter „Fortschritt“
 startet `tue(['denken', übung])` mit den Stellen dieser Übung der Reihe nach. Tests: `tests/ma-rueckweg.test.mjs`.
+
+## Browserprüfung (MA.6)
+
+`tests/ma6-sicht.mjs` (nicht im Gate; Server `python3 -m http.server 8986 --bind 127.0.0.1`, dann `node tests/ma6-sicht.mjs`).
+Chromium (headless shell 1255) mit `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`, 390×800, hell und dunkel,
+Service Worker gesperrt. Der Testschlüssel entsteht im Skript; `mitdenken.pub` kommt nur über `page.route`, nie als Datei.
+Bilder unter `/tmp/ma6-<light|dark>-*.png`. Stand 29.12.2026: 68 Prüfungen grün, zweimal hintereinander.
+
+- **Partie mit Aufnahme:** Schalter vor dem Start sichtbar und gemerkt; nach „Weiß“ steht „Aufnahme läuft 0:06“ mit Pause und Stopp
+  im Kopf an Stelle des Titels, das Brett bleibt 390 px breit und frei. Die Einladung steht einmal in der Coach-Zeile.
+- **Pause:** „Aufnahme pausiert“, die Uhr steht; „Weiter“ nimmt wieder auf.
+- **Hintergrund** (visibilitychange, 3 s): „Die App war 3 Sekunden im Hintergrund. …“ in der Coach-Zeile, im Kopf eine Lücke von
+  etwa 3200 ms.
+- **Ende** (Aufgeben): Zeichen weg, unter dem Verlauf die Aufnahme mit Anhören, An den PC geben, Löschen und dem Hinweis auf „Fortschritt“.
+- **Liste unter „Fortschritt“:** Datum, Dauer, Größe, Übergabestand, Speicherbedarf mit freiem Platz. Anhören lädt den Ton.
+- **Übergabe:** Download `mitdenken-JJJJMMTT-HHMM.scm`, danach „an den PC gegeben“. Die Datei beginnt mit `SCME1` und öffnet mit dem
+  Testschlüssel (`M.entschluesseln` + `M.lesen`): Art spiel, Seite w, Zeitmarken je Halbzug der Reihe nach, Ergebnis 0-1, Opus in
+  WebM (Ton beginnt mit `1a 45 df a3`), etwa 3 kB je Sekunde. Ein fremder Schlüssel scheitert mit „Datei lässt sich nicht öffnen“.
+- **Beim lauten Denken** (Probeprofil wie `tests/ma-rueckweg.test.mjs`): Ursachen mit Anteil und Satz, vier Übungsknöpfe; „Drohung
+  sehen“ startet die Fehlstellung mit dem Auftrag nach der Ursache.
+
+Befunde und Folgen:
+
+- **Behoben:** Meldungen der laufenden Aufnahme (Hintergrund, Mikrofon) lagen als Tafel acht Sekunden über den obersten zwei Reihen
+  des Brettes. In Partie, Coach-Partie und Sparring gehen sie jetzt in die Coach-Zeile (`an()` → `melde`); die Tafel bleibt nur
+  für den freistehenden `knopf()`. Test in `tests/ma-einbau.test.mjs`.
+- **Behoben:** Der Hinweis nach der Partie nannte „Ich“, der Reiter heißt „Fortschritt“.
+- **Offen, klein:** Ton aus `MediaRecorder` (WebM) hat keine Gesamtdauer; der Spieler beim Anhören zeigt sie erst nach dem
+  Durchlaufen, Springen geht vorher nicht. Für den PC (ffmpeg, Whisper) ohne Folge.
+- **Im kopflosen Browser nicht prüfbar:** `coach` bleibt leer, weil ohne Stimme kein Clip läuft (der Haken in `voice.js` ist im
+  Unit-Test geprüft); Wake Lock und echtes Abziehen des Mikrofons nur auf dem Gerät.

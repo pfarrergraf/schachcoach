@@ -143,7 +143,7 @@ export const schalter=(ls)=>`<div data-mdl${bietet()?'':' hidden'}><h3 class="se
 // Startet im Antippen eine Aufnahme, wenn der Schalter an ist und die Funktion angeboten wird. Ohne seite ist es ein Vorstart (app.js vor
 // dem Laden): das erste an() mit seite übernimmt ihn, auch wenn er gescheitert ist (kein zweites Fragen); Einladung und Meldungen des
 // Vorstarts warten bis dahin (die Runde leert sonst die Zeile danach). Züge vor der Freigabe warten und stehen dann bei 0. Nach dem
-// Start einmal die Einladung (sage), danach keine Rückmeldung zum Gesagten. -> Promise<true | false> (false: aus, verweigert, abgebrochen)
+// Start einmal die Einladung (sage), danach keine Rückmeldung zum Gesagten. Meldungen der Aufnahme (Hintergrund, Mikrofon) gehen in die Coach-Zeile (melde), nicht als Tafel übers Brett (MA.6). -> Promise<true | false> (false: aus, verweigert, abgebrochen)
 export function an({art='spiel',seite,fen}={},{sage=()=>{},melde=()=>{},ls,zugang,sp=null,...opt}={}){
  if(LAUF&&!LAUF.belegt&&LAUF.art==art&&seite){const L=LAUF;L.belegt=true;L.a.setze({seite,fen:fen||START});for(const f of L.halt.splice(0))f();
   return L.los.then(ok=>{if(!ok&&LAUF===L)LAUF=null;return ok})}
@@ -151,7 +151,7 @@ export function an({art='spiel',seite,fen}={},{sage=()=>{},melde=()=>{},ls,zugan
  if(!gewaehlt(ls)||!darf(PUB,zugang??Zu.aktuell()))return Promise.resolve(false);
  const S=sp||speicher(),warte=[];let anz=null;
  const spaet=f=>t=>L.belegt?f(t):L.halt.push(()=>f(t));
- const a=aufnahme({art,sp:S,...opt,melde:t=>anz?anz.melde(t):spaet(melde)(t)});
+ const a=aufnahme({art,sp:S,...opt,melde:t=>spaet(melde)(t)});
  const L={a,art,belegt:!!seite,halt:[],
   zug({san,vor,ply}){const z={ply:ply??plyVon(vor),san,vor};if(a.stand==='aus')warte.push(z);else a.zug(z)},
   async ende(ergebnis){if(LAUF===L)LAUF=null;if(!await L.los||a.stand==='fertig')return null;if(ergebnis!=null)a.setze({ergebnis});anz?.weg();return a.stopp()}};
@@ -176,7 +176,7 @@ export const einbau=(opt={})=>({an:o=>an(o,opt),zug,aus,bietet:()=>bietet(opt.zu
 export const LISTE={titel:'Laut mitdenken',anhoeren:'Anhören',loeschen:'Löschen',sicher:'Wirklich löschen?',geben:'An den PC geben',
  uebergeben:'an den PC gegeben',offen:'noch nicht an den PC gegeben',unterbrochen:'unterbrochen',ohneTon:'ohne Ton',laeuft:'läuft gerade',
  leer:'Noch keine Aufnahmen. Den Schalter „Laut mitdenken“ gibt es vor jeder Partie.',ohneSchluessel:'An den PC geben geht erst wieder, wenn der Schlüssel der App da ist.',
- nachher:'Die Aufnahme ist gesichert. Alle Aufnahmen stehen unter „Ich“.',geteilt:'Übergeben. Die Aufnahme bleibt hier, bis du sie löschst.',
+ nachher:'Die Aufnahme ist gesichert. Alle Aufnahmen stehen unter „Fortschritt“.',geteilt:'Übergeben. Die Aufnahme bleibt hier, bis du sie löschst.',
  gespeichert:'Als verschlüsselte Datei gespeichert. Die Aufnahme bleibt hier, bis du sie löschst.',fehler:'Die Datei ließ sich gerade nicht erstellen.',
  geloescht:'Gelöscht.',bedarf:'Aufnahmen auf diesem Gerät',frei:'noch frei für die App'};
 export const ARTNAME={spiel:'Partie',coach:'Coach-Partie',sparring:'Sparring'};
