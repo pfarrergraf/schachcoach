@@ -301,10 +301,11 @@
 
 ## Nächster Schritt
 
-ZG.10 bleibt offen bis 0 offene Fälle (jetzt 303: Lektion 278, Kofferpacken 25). Konditional nach Vorspann und „geht nicht“
-erledigt. Übrige offene Fragen: 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“), den `verdeckt()`
-herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern); König/Dame ohne
-prüfbare Beziehung, Mehrzahl („Die Damen stehen sich gegenüber.“), „ist weg“. Tipps (`node tools/zeigen-abdeckung.mjs --ohne
-| grep " h –"`) und Kofferpacken (25) sichten. Texte der Lektionen und Daten bleiben laut ZG-Grenzen unverändert. Dann ZG.5
+ZG.10 bleibt offen bis 0 offene Fälle (jetzt 278, alle Lektion). Kofferpacken erledigt: Die 25 offenen Fälle waren
+Antwortknöpfe der Mehrfachwahl, die die App nie am Brett zeigt (`ausnahme()`: „Antwortknopf der Mehrfachwahl“, Frage und
+Erklärung `w` ohne Ausnahme). Übrige offene Fragen: 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“),
+den `verdeckt()` herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern);
+König/Dame ohne prüfbare Beziehung, Mehrzahl („Die Damen stehen sich gegenüber.“), „ist weg“, Tipps (`node
+tools/zeigen-abdeckung.mjs --ohne | grep " h –"`). Texte der Lektionen und Daten bleiben laut ZG-Grenzen unverändert. Dann ZG.5
 (`warumFrage` in `kette.js`), ZG.6 (fünf Stellen im Browser, Leiste `#zgl` in 390 px; Skript-Vorlage `/tmp/zgpw/zg10.mjs`: Lektion
 über Eröffnungen → `[data-g]` → `[data-l]`, `#task .zs.an` zeigt den laufenden Satz der Frage).
