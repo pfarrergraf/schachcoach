@@ -401,6 +401,16 @@ Gelernt wird der Zug, der zum Plan passt; Stockfish prüft den Plan, es ersetzt 
   Tafel (ohne Eintrag: „Stockfish sieht noch mehr in …, etwa … Bauern.“), dann was der Zug beiträgt. Der Plan steht im ersten
   Satz, die Zahl höchstens im zweiten. Am stärkeren Zug: „Das ist der beste Zug.“, „Dein Plan ist … Beide Züge sind richtig.“,
   was er sofort bringt. `urteil.abwaegen` trägt die ganze Abwägung für den Ablauf.
+- **Ablauf** (`abwaegenZeigen(ctx, urteil.abwaegen, {sag, schon, rng, last})` in `coachpartie-lauf.js`, zuerst in der Coach-Partie):
+  Nach dem Urteil der Plan (eigener Aufbau, Aufbau des Gegners, was der Planzug beiträgt), der Gegenvorschlag (was er sofort
+  bringt, was man danach können muss), die Folge des stärkeren Zugs auf dem Brett, „Zurück zur Stelle“, dann die Frage
+  „Woran erkennst du, dass sich das Abweichen hier lohnt?“ mit den drei Antworten der Tafel, gemischt und keine hervorgehoben, in
+  der einzeiligen Reihe (CO.10). Danach die Begründung (grün bei der richtigen Antwort, sonst als Hinweis) und die Wahl
+  „Mit d3 weiter“ / „Mit Db3 weiter“ (`WAHL_ABW`). Was das Urteil schon gesagt hat, kommt nicht doppelt. Den Zug setzt erst die
+  Wahl: `runde(…, {abwaegen: true})` (nur `coachLauf`; nicht in Fallen-Runde, Übung und „Selbst spielen“) antwortet mit
+  `aktion: 'abwaegen'`, `s.waehle('plan' | 'stark')`. Kein automatisches Weiter (co-q4). Ohne Eintrag in der Tafel (nur Werte des
+  Vorrats) bleibt es beim Satz des Urteils. Im Abschluss gilt „im Repertoire geblieben“ nur, wenn mit dem Plan weitergespielt
+  wurde, sonst „… auch außerhalb deines Repertoires“; keine Abweichung, kein „so gut wie“.
 - **Zug des Systems** (aus den verwandten Stellungen, `systemZug`) in der freien Coach-Partie, bis 100 Hundertstel hinter dem
   besten, ohne Materialverlust: Stufe `spielbar` mit `urteil.plan`, Satz „Gegen …d5, …Sf6 und …e6 ist Lf4 dein Zug; hier spielt
   dein Repertoire dxe5. dxe5 ist hier etwa 0,6 Bauern stärker.“ – nie „ungenau“, nie „nicht unter den drei besten“, aber auch

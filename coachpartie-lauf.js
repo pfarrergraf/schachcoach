@@ -8,6 +8,8 @@ import {lade as vorratLaden} from './vorrat.js';
 
 // Sätze ohne Platzhalter können aufgenommen werden und sprechen; alles mit Zug oder Zahl bleibt stumm (wie BE.23)
 const FESTE=new Set(Object.values(Co.FEST).filter(t=>!t.includes('{')));
+// CO.11: die Sätze der Tafel ABWAEGEN stehen fest; ihr Schlüssel für die Stimme ist die deutsche Form (tools/stimme.mjs: de)
+const TAFEL=new Set(Co.abwaegenTexte());
 const KLASSE={bester:'good',gleich:'good',spielbar:'',ungenau:'trap',fehler:'trap'};
 const zugVon=(fen,san)=>{try{return new Chess(fen).move(san)}catch{return null}};
 // letzter Zug auf dem Brett, auch der letzte des Startwegs (Lektion, Falle)
@@ -69,6 +71,21 @@ export async function vertiefen(ctx,stelle,quellen={},opt={}){const {B:Br,choose
    await spiele(ctx,s,sag,ton,new Set,q,{zeile:false,raus:KNOPF.stelle,endeZug:Co.FEST.selbstEnde})}
   zurueck()}}
 
+// CO.11 (b): Plan und stärkerer Zug nebeneinander; A = urteil.abwaegen mit Tafel (A.text). Plan (eigener Aufbau, Aufbau des Gegners, was der
+// Planzug beiträgt), Gegenvorschlag (was er sofort bringt, was man danach können muss, die Folge auf dem Brett, dann zurück), die Frage zum
+// Abwägen mit drei Antworten (gemischt, keine hervorgehoben, in der einzeiligen Reihe), die Begründung, dann die Wahl, womit man weiterspielt.
+// Ändert keinen Zustand (auch für Sparring und Vertiefung). opt = {sag (sonst aus ctx), schon (Text, der schon gesagt ist: das Urteil; daraus
+// nichts doppelt), rng (Mischen), last (letzter Zug vor der Stelle, fürs Brett)} -> 'plan' | 'stark'
+export async function abwaegenZeigen(ctx,A,opt={}){const {B:Br,choose,alive}=ctx,de=ctx.de||(t=>t),sag=opt.sag||aufbau(ctx,{}).sag,T=A.text,
+  side=A.fen.split(' ')[1],schon=opt.schon||'',rng=opt.rng||Math.random,stelle=()=>Br.set(A.fen,{side,last:opt.last??null});
+ for(const t of [T.aufbau,T.gegner,T.beitrag,T.bringt,T.koennen])if(t&&!schon.includes(t))sag(t);
+ stelle();await vorfuehren(ctx,A.fen,[A.stark,...A.folge],side);await choose([[KNOPF.stelle,1,1]]);alive();stelle();
+ sag(Co.FEST.abwFrage);const R=T.antworten.map((t,i)=>[deText(t,de),i]);
+ for(let i=R.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[R[i],R[j]]=[R[j],R[i]]}
+ const a=await choose(R,'reihe');alive();sag(T.grund,a===0?'good':'trap');
+ const knopf=k=>deText(Co.fuell(Co.WAHL_ABW[k],{plan:A.plan,stark:A.stark}),de);
+ const w=await choose([[knopf('plan'),'plan'],[knopf('stark'),'stark']],'paar');alive();return w}
+
 // die Angebote der Zeile ohne „Weiter“; „Andere Variante“ nur, wenn der Gegner vorher auch anders spielen konnte
 const angebote=(stelle,q)=>{const g=stelle.gegner,hatAndere=!!g&&Co.gegnerKandidaten(g.fen,q,{farbe:stelle.farbe,system:stelle.system}).some(x=>x.san!=g.san);
  return[[KNOPF.warum,'warum'],...(hatAndere?[[KNOPF.andere,'andere']]:[]),[KNOPF.wenn,'wenn'],[KNOPF.selbst,'selbst']]};
@@ -125,6 +142,9 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
     for(const t of f.saetze)sag(t,'trap');
     if(f.schritte.length){await choose([[KNOPF.zurueck,1,1]]);alive()}else{await pause(700);alive()}
     Br.set(u.fen,{side,last:letzter(s)});sag(Co.FEST.nochmal);continue}
+   // CO.11: Abwägung (nur Coach-Partie): beide Züge nebeneinander, Frage, Wahl; kein automatisches Weiter (co-q4)
+   if(r.aktion=='abwaegen'){const w=await abwaegenZeigen(ctx,r.abwaegen,{sag,schon:st,rng:o.rng,last:letzter(s)});alive();const z=s.waehle(w);
+    Br.set(s.fen,{side,last:letzter(s)});for(const t of z.hinweise||[])sag(t);await vertiefe();break}
    // Fallen-Notizen des Baums erst, wenn der Zug steht
    if(r.aktion=='wahl'){const w=await choose([[Co.WAHL.meine,'meine'],[r.falle?Co.WAHL.falle:Co.WAHL.haupt,'haupt',1]],'paar');alive();const z=s.waehle(w);Br.set(s.fen,{side,last:letzter(s)});
     for(const t of z.hinweise||[])sag(t);await vertiefe();break}
@@ -143,7 +163,7 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
 // sag (deutsche Notation, feste Sätze mit Stimme), Begleiter (wie baumSparring: Klasse und Stimme bleiben am Satz, die Lage filtert
 // ihn wie die übrigen) und die Quellen mit diesem Begleiter
 // CO.9 (f), neuester Satz ganz sichtbar: das leistet say selbst (zgRoll in app.js, Spur zg, auch wenn danach Knöpfe erscheinen)
-function aufbau(ctx,quellen){const de=ctx.de||(t=>t),sag=(t,cls='',v)=>ctx.say(deText(t,de),cls,v!==undefined?v:FESTE.has(t)?t:null);
+function aufbau(ctx,quellen){const de=ctx.de||(t=>t),sag=(t,cls='',v)=>ctx.say(deText(t,de),cls,v!==undefined?v:FESTE.has(t)?t:TAFEL.has(t)?deText(t,de):null);
  const ton=new Map,begleite=ctx.begleite?(f,sans)=>{const a=ctx.begleite(f,sans)||[];for(const b of a)if(b?.t)ton.set(b.t,b);return a}:quellen.begleite;
  return{sag,ton,q:{...quellen,begleite}}}
 const kopf=(talk,titel,sub)=>{if(talk)talk.innerHTML=`<div class="bm"><h3>${esc(titel)}</h3><div class="sub">${esc(sub)}</div></div>`};
@@ -164,7 +184,7 @@ export async function coachLauf(ctx,start,quellen={},opt={}){const {ask,acts,cho
  // CO.6: mit dem Lernstand (ctx.stand, ctx.kat, ctx.save wie kette.js) Ungesehenes über Runden und Tage hinweg zuerst, nach jeder Runde
  // verbuchen, Verfehltes als Karte, die Übersicht des Systems als letzter Satz vor der Wahl
  const alle=[],bekannt=new Set,liste=st&&start.system?Co.systemVarianten(start.system,q):null;let gesehen=new Set([...(opt.gesehen||[]),...Co.gesehenAus(st)]),u=null;
- for(;;){const s=Co.runde(start,q,{...opt,gesehen}),t0=Date.now();
+ for(;;){const s=Co.runde(start,q,{abwaegen:true,...opt,gesehen}),t0=Date.now();
   kopf(talk,opt.titel||'Mit dem Coach spielen',`Du spielst ${s.farbe=='weiss'?'Weiß':'Schwarz'}. Der Coach ordnet jeden deiner Züge ein.`);
   await mitEnde(ctx,s,sag,c=>spiele(c,s,sag,ton,bekannt,q,{rng:opt.rng}));
   const a=s.abschluss();alle.push(a);acts([]);ask('');bar?.(null);sagAbschluss(sag,a);

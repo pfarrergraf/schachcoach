@@ -353,6 +353,8 @@ Object.assign(FEST,{
 });
 // Knöpfe der Wahl bei „spielbar“ (Beschriftung, nicht gesprochen)
 export const WAHL={meine:'In meiner Variante weiter',haupt:'Zurück zur Hauptvariante'};
+// CO.11: Wahl nach der Abwägung (Beschriftung, nicht gesprochen; Züge in SAN, der Ablauf wandelt sie)
+export const WAHL_ABW={plan:'Mit {plan} weiter',stark:'Mit {stark} weiter'};
 export const schluessel=(fen,san)=>epd(fen)+'|'+san;
 // vor dem Zug nur, was die Stelle einordnet; Fallen-Notizen verraten oft die Lösung und kommen erst nach dem Zug (PLAN 21.5:
 // der Coach stellt die Falle, er kündigt sie nicht an)
@@ -424,12 +426,13 @@ export function abwSatz(a){const v={nr:a.nr,zug:a.zug,best:a.haupt??a.bester};
 //  quellen wie urteil (baum = {weiss, schwarz}, wert, rechne, warum …) und für den Gegner: vorrat, mensch (human.json), buch (book.json),
 //          spiele(fen) -> Zug (Stockfish auf der Stufe), name(fen) -> Name außerhalb des Baums (openings.json),
 //          begleite(farbe, sans) -> [{t}|Text] (Begleiter nach dem Gegnerzug; nur gegen den Coach, entscheidet der Aufrufer)
-//  optionen rng, gesehen (Menge von schluessel), ende (Zugnummer; sonst 12 bis 15 per Zufall), mehr, luecken
+//  optionen rng, gesehen (Menge von schluessel), ende (Zugnummer; sonst 12 bis 15 per Zufall), mehr, luecken,
+//          abwaegen (CO.11, nur die Coach-Partie: Planzug oder stärkerer Zug einer Abwägestellung mit Tafel -> aktion 'abwaegen')
 // Ablauf: await s.schritt() -> {art:'gegner', san, fen, nach, quelle, anteil, neu} | {art:'du', fen, nr, lage:[Sätze], soll} |
-//  {art:'ende', grund, text}; await s.antworte(san) -> {urteil (urteilKurz), aktion:'weiter'|'wahl'|'nochmal'|'zeigen', versuch, zug,
+//  {art:'ende', grund, text}; await s.antworte(san) -> {urteil (urteilKurz), aktion:'weiter'|'wahl'|'abwaegen'|'nochmal'|'zeigen', versuch, zug,
 //  hinweise (Fallen-Notizen des Baums zur Stelle, erst wenn der Zug steht: weiter, zeigen, waehle)};
-//  bei 'wahl' s.waehle('meine'|'haupt'); s.mehr(urteil) rechnet die Folge auf Abruf; s.beende(); s.abschluss()
-export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=null,mehr=false,luecken=false}={}){
+//  bei 'wahl' s.waehle('meine'|'haupt'), bei 'abwaegen' (dazu abwaegen = urteil.abwaegen) s.waehle('plan'|'stark'); s.mehr(urteil) rechnet die Folge auf Abruf; s.beende(); s.abschluss()
+export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=null,mehr=false,luecken=false,abwaegen=false}={}){
  const q=quellen,system=start.system??null,uebung=!!start.uebung;let farbe=start.farbe??null;
  if(!farbe&&system)farbe=['weiss','schwarz'].find(f=>q.baum?.[f]?.systeme?.some(x=>x.id==system))??null;
  if(!farbe)throw new Error('Farbe oder System fehlt');
@@ -483,13 +486,18 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   if(s.aufLinie&&!x.linie&&!r.stufe)s.falle.ungeprueft=true;
   if(x.linie&&r.zug!=x.linie){if(!r.stufe){s.falle.ungeprueft=true;s.aufLinie=false}
    else if(!['ungenau','fehler'].includes(r.stufe)){x.wahlUrteil=r;x.zurueck=x.linie;return{urteil:r,aktion:'wahl',falle:!uebung,versuch:x.versuche.length,zug:x.linie}}}
+  // CO.11: Planzug oder stärkerer Zug, beide richtig; erst die Wahl (womit man weiterspielt) setzt den Zug. Nicht in einer Übung (Linie)
+  if(abwaegen&&r.abwaegen?.text&&!x.linie&&!['ungenau','fehler'].includes(r.stufe)){x.wahlUrteil=r;x.abw=r.abwaegen;
+   return{urteil:r,aktion:'abwaegen',abwaegen:r.abwaegen,versuch:x.versuche.length,zug:r.zug}}
   // spielbar außerhalb des Baums: keine Hauptvariante, zu der es zurückginge, also weiter
   if(r.stufe=='spielbar'&&r.haupt){x.wahlUrteil=r;return{urteil:r,aktion:'wahl',versuch:x.versuche.length,zug:best}}
   if(r.stufe=='ungenau'||r.stufe=='fehler'){
    if(x.versuche.filter(v=>v.stufe=='ungenau'||v.stufe=='fehler').length<K.VERSUCHE||!best)return{urteil:r,aktion:'nochmal',versuch:x.versuche.length,zug:null};
    x.gezeigt=true;if(s.falle)s.falle.gezeigt=true;fertig(best,wertVon(best));return{urteil:r,aktion:'zeigen',versuch:x.versuche.length,zug:best,hinweise:x.hinweise}}
   fertig(r.zug,r.cp);return{urteil:r,aktion:'weiter',versuch:x.versuche.length,zug:r.zug,hinweise:x.hinweise}};
- s.waehle=w=>{const x=s.offen,r=x?.wahlUrteil;if(!r)throw new Error('Keine Wahl offen');if(w!='meine'&&w!='haupt')throw new Error('Wahl: meine oder haupt');
+ s.waehle=w=>{const x=s.offen,r=x?.wahlUrteil;if(!r)throw new Error('Keine Wahl offen');
+  if(x.abw){if(w!='plan'&&w!='stark')throw new Error('Wahl: plan oder stark');x.wahl=w;const z=x.abw[w];fertig(z,z==r.zug?r.cp:null);return{zug:z,hinweise:x.hinweise}}
+  if(w!='meine'&&w!='haupt')throw new Error('Wahl: meine oder haupt');
   x.wahl=w;const z=w=='meine'?r.zug:x.zurueck??r.haupt??r.bester;if(w=='meine'&&x.zurueck)s.falle.verlassen=true;fertig(z,z==r.zug?r.cp:z==r.bester?r.bestCp:null);return{zug:z,hinweise:x.hinweise}};
  // die Folge gehört zum Urteil der Stelle: der Abschluss nennt sie (CO.9 e)
  s.mehr=async r=>{const m=await urteilMehr(r,uq);if(s.offen?.urteil===r)s.offen.urteil=m;return m};
@@ -504,8 +512,10 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
     was:r.gruende.find(g=>!['abstand','zug'].includes(g.art))?.text??null});
    if(r.stufe=='ungenau'||r.stufe=='fehler'){if(soll)karten.push({id:'z|'+epd(x.fen)+'|'+soll,fen:x.fen,san:soll,zug:r.zug,nr:x.nr});
     for(const g of r.gruende)if(g.art!='abstand'&&!merk.includes(g.text))merk.push(g.text)}}
-  // „im Repertoire geblieben“ nur, wenn jedes Urteil aus Baum oder Linie kam (CO.8: der Gegner kann den Baum verlassen haben)
-  const t=ab.length?ab.map(abwSatz):[s.zuege.every(x=>!x.urteil||['baum','linie'].includes(x.urteil.quelle))?FEST.treu:FEST.treuAussen];
+  // „im Repertoire geblieben“ nur, wenn jedes Urteil aus Baum oder Linie kam (CO.8: der Gegner kann den Baum verlassen haben);
+  // nach einer Abwägung zählt der gewählte Zug (CO.11: mit dem stärkeren weiter heißt außerhalb des Repertoires)
+  const imRep=x=>!x.urteil||(x.abw?x.wahl=='plan':['baum','linie'].includes(x.urteil.quelle));
+  const t=ab.length?ab.map(abwSatz):[s.zuege.every(imRep)?FEST.treu:FEST.treuAussen];
   if(karten.length)t.push(FEST.karten);
   // Fallen-Runde: bestanden, wenn die Linie zu Ende gespielt ist und der Coach keinen Zug zeigen musste; null = per Wahl verlassen
   // (endet die Linie mit Matt oder Remis, steht dieses Ende da, die Linie ist trotzdem gespielt)
