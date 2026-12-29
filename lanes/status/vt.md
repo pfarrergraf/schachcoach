@@ -10,10 +10,26 @@ mindestens 180 px bei 390×760) erfüllt, siehe unten.
 
 ## Nächster Schritt
 
-Keine offene Pflicht. Kein Muss: übrige englische Reste in Namen außerhalb der festen Wortliste (z. B. Endgame, Pin, Hybrid in
-anderen Abschnitten, Correspondence Refutation, Städte wie Prague/Warsaw/Zurich; Phantasie- und Personennamen bleiben). Gleicher Weg:
-`WORT_DE`/`ABSCHNITT_DE` in `vertiefung.js`, Wort in die Sperrliste des Tests „VT Namen: King’s…“, vorher/nachher alle 3330 Namen
-und `namenTexte`/`vtTexte` vergleichen (Skript wie unten). Sonst Hinweise an co und Integrator unter `wiring` abwarten.
+Keine offene Pflicht. Kein Muss: letzte englische Reste in Namen, die bewusst offen sind (Phantasie, Personen, feste Eigennamen):
+Short (Nigel Short), Full/Big/Small/Great (Full Symmetry, Big Clamp, Great Snake), Check (Check Variante – „Schachvariante“
+wäre doppeldeutig), Folly, Connection, Mad Dog, New York/England, The Walrus/Potato …, Dubov Italian (Adjektiv nach Personenname:
+die Schleife in `abschnitt` lässt es roh, nicht ohne Durchsicht ändern), Provincial, Holding, Special. Gleicher Weg wie unten.
+
+## Namen: Städte, Herkunft, Fachwörter (9fcb209)
+
+- `vertiefung.js` `WORT_DE`: Städte ungebeugt (Prager, Warschauer, Zürcher, Kölner, Kopenhagener, Lissabonner, Krakauer, Brüsseler,
+  Belgrader, Göteborger, Wiener für Viennese, Florentiner, Schweizer), Herkunft (amerikanisch, litauisch, australisch, ukrainisch,
+  argentinisch, isländisch, irisch, finnisch, dänisch, bulgarisch, armenisch, bayerisch, kasachisch, baskisch, westfälisch, baltisch,
+  niederländisch, venezianisch; Mittelmeer-), Adjektive (symmetrisch, scharf, verbessert, sofortig, vergessen, erst, langsam, dynamisch,
+  wild, primitiv, ursprünglich, umgekehrt für Inverted, forciert), Vorderglieder (Endspiel, Fesselungs, Bajonett, Rand, Flügel,
+  Batterie, Blockade, Entwicklungs, Vorstoß, Rückgabe, Raub, Anfänger, Zugumstellungs, Gegenstoß), Kopfwörter (Mischform, Übergang,
+  Plan, Entfesselung, Erweiterung). `ABSCHNITT_DE`: Endspielangebot, Fernschach-Widerlegung, Schweizer-Käse-Variante, anglo-litauisch,
+  nimzo-amerikanisch, isländisches Palme-Gambit, Moeller-Bajonettangriff, verbesserte Simagin-Variante, zweites Blackmar-Gambit,
+  vollständig angenommene Variante, beschleunigte Zugfolge, Nebenvariante mit ..a6.
+- Eröffnungsname groß wie Ungarische Eröffnung (`WENDUNG_DE` + `ADJ_DE`): Baskische Eröffnung, Australische Verteidigung, Irisches
+  Gambit (auch als Variante groß, Eigenname wie Lettisches Gambit).
+- 130 von 3330 vollen Namen geändert; `namenTexte` 191 und `vtTexte` 182 unverändert. Test: Sperrliste um alle diese Wörter (ohne
+  Plan, das auch deutsch ist), acht feste Beispiele, kein `a:`/`k:`/`v:` in Namen. Vorher/nachher: `/tmp/vt11/snap.mjs`.
 
 ## „Das erlaubt Schwarz“ bei 760: nicht nachgestellt (7afabcd, ohne Codeänderung)
 
