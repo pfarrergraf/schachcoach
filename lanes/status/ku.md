@@ -1,6 +1,6 @@
 # Spur ku – Meisterkurse: Format, Prüfung, Abspieler (Abschnitt KU)
 
-Stand 30.12.2026, Runde 4 (Konto c1).
+Stand 30.12.2026, Runde 5 (Konto c1).
 
 ## Erledigt
 
@@ -25,6 +25,14 @@ Stand 30.12.2026, Runde 4 (Konto c1).
   kein waagrechtes Scrollen). Bilder angesehen: `/tmp/kurse-sicht/<kurs>-<B>x<H>-<schema>-{film,frage}.png`, bei probe-n dazu `-fehler` und `-widerlegung`.
   Dabei gefunden und behoben: ein neuer Link bei offener App ließ den alten Film weiterlaufen (`alive` des Laufs wird jetzt festgehalten).
   Gate: eigene Tests 33/33 und `check` in Ordnung (Anweisung des Integrators 30.12. 00:14); dazu das Spur-Gate aus dem Prompt bei Last 22: 1595/1595 grün.
+- **KU.2, Scheibe 2a** (bereit `9611f7c`, KU.2 abgehakt): Knopf „Selbst spielen“ im Film und an der Frage. Ab der Stellung des aktuellen Bilds zieht der Lernende
+  (`ctx.input(K.seite)`); der Gegner antwortet aus `K.ueben[].baum[epd]` (erster Eintrag), sonst über `ctx.engine(fen)` (UCI oder SAN; `app.js` reicht `engine.js`
+  mit 400 ms herein), ohne beides ein Hinweis. Ist der Gegner am Zug, zieht er zuerst. Matt/Patt/Remis enden mit einem Satz; „Zurück zum Film“ führt an den
+  Anfang desselben Schritts, eine offene Frage bleibt unberührt (`erst` zählt nur Züge an der Frage). Mängel des Integrators (00:32): während einer Frage keine
+  Bewertungsleiste (`ctx.wert(null)`, auch nicht nach Fehlversuchen) und keine Notationszeile; Widerlegungszüge mit rotem Pfeil. Tests: `kurse-lauf` 12/12.
+  Browser: `tests/kurse-sicht.mjs` um `-selbst` und `-zurueck` erweitert, 2 Kurse × 2 Breiten × hell/dunkel alles sichtbar; Bilder angesehen
+  (`/tmp/kurse-sicht/probe-e-390x800-dark-selbst.png`: Gegenzug der Engine auf dem Brett; `probe-n-390x800-light-frage.png`: ohne Leiste und Zugzeile).
+  Gate: `node --test tests/*.test.mjs` 1622/1622 grün, `node tools/check.mjs` in Ordnung.
 
 ## Annahmen (selbst entschieden)
 
@@ -49,9 +57,10 @@ Stand 30.12.2026, Runde 4 (Konto c1).
 - KU.2: Der Zug kommt über `ctx.input(seite)` (gibt `{m}` wie app.js), nicht über ein neues `ctx.zug()`. `ok` zählt als richtig beim ersten Versuch;
   `erst` ist falsch, sobald Tipp oder Lösung genutzt wurden. Wiederholt der Lernende eine Frage (Zurück), zählt nur der erste Durchgang.
   Eigene Sätze des Abspielers (`SAETZE`: „Richtig.“, „Ich zeige dir die Lösung.“) laufen ohne Stimme (KU.6). Der Link verschwindet nach dem Öffnen aus der Adresse, damit Zurück nicht wieder in den Kurs führt.
+- Selbst spielen: `engine.js` setzt keine Fäden, Stockfish bleibt bei seiner Voreinstellung (1 Faden), die Grenze „höchstens 4“ hält ohne Änderung an der Shared File.
+  Beim Selbstspielen kein `ctx.stelle` (der Fortschritt „gesehen bis“ zählt nur den Film). Aus `baum` immer der erste Zug (vorhersagbar, testbar).
 
 ## Nächster Schritt
 
-KU.2, Scheibe 2 (Reihenfolge des Integrators, 30.12. 00:07): „Ab hier selbst spielen“ (gegen `baum`, sonst hereingereichte Engine, Rückweg an dieselbe `nr`;
-danach KU.2 abhaken), Wiederholung (Kartentyp `kurs` in `lernen.js`, Fortschritt je Kurs), Tafel für `{stat}`, Frage vor `tiefer`-Teilen, gemischte Übung
-„Geht das hier?“, dann `ready`. Danach KU.3, KU.5, KU.6 und der Rest von KU.7b. Einzelheiten im Beiblatt (`next`).
+KU.2 Scheibe 2, Rest (Reihenfolge des Integrators, 30.12. 00:07): Wiederholung (Kartentyp `kurs` in `lernen.js` aus `Ku.karten(K)`, Fortschritt je Kurs),
+Tafel für `{stat}`, Frage vor `tiefer`-Teilen, gemischte Übung „Geht das hier?“, dann `ready`. Danach KU.3, KU.5, KU.6 und der Rest von KU.7b. Einzelheiten im Beiblatt (`next`).
