@@ -65,6 +65,22 @@
 - Browser (tests/kz6-sicht.mjs, neu): 390×800 hell und 820×1180 dunkel, je alles grün (Hürde falsch/richtig/zurück, alle Teile,
   keine nackte Zahl, Tippflächen ≥ 56 px, Turnier gespeichert und Plan, zu ferner Tag abgelehnt, Warnung an/aus, kaputter Code abgelehnt,
   Rundlauf bytegleich auch mit den echten Schlüsseln nach einer Partie, Übungszeit gebucht, erster Zugang unberührt).
+- KZ.8 erledigt (8429110 + 66c2c1f, bereit 66c2c1f). `kinder/ansicht.js` `ladeStufen(m, lies, erst)`: `stufen()` lädt alle
+  `kinder/stufen/<n>.json` aus `DATEIEN` (Stufe des Kindes zuerst angefragt, `allSettled`, alle vor dem Weitergehen), Probe nur noch
+  für Stufen ohne Datei (4–6; `PROBE`/`mitProbe` bleiben deshalb, dazu `PROBE_TITEL` für `themaName`). Dateien in `sw.js` F (je einmal,
+  getestet). Wählen: Antworten groß untereinander, Tipp/Später klein darunter (`#acts.kz-wahl kz-w<n>`, alles ≥ 56 px); Felder „Prüfen“
+  (`KNOPF.pruefen`; im kleinen Spiel bleibt „Fertig“). Falsche Antwort ohne `trap` (kein roter Kasten, kein Warnzeichen; die Markierung auf
+  dem Brett bleibt), zuerst `grund()` vom Brett, dann Lösung: felder je Thema (ungedeckt, schach, drohung, abwehr; gesuchte Farbe aus
+  `ziel`, König nur ein Feld weit), wahl nach dem Text der Antwort (Matt, kein Matt, kein Schach, Patt, geht weiter; in der Prüfung nur ohne
+  Warum der Aufgabe, sonst doppelt). In Lektionen kommt der Grund beim ersten Fehlversuch („Nicht ganz. … Versuch es noch einmal.“).
+  Alle Felder-Schritte der Lektionen zu diesen Themen mit jedem falschen Feld durchgesehen: jeder Grund passt zur Frage.
+  `naechster()` ohne doppeltes Satzzeichen; `pruefung.json` „ungedeckt“: Text „Welche schwarze Figur wird von niemandem beschützt?“,
+  Hilfe und `ungedeckt-3` warum ohne das Wort. Gate grün: 1303/1303, check ohne Fehler (3 Hinweise wie auf main).
+- Browser (tests/kz8-sicht.mjs, neu; kz3-/kz4-sicht auf „Prüfen“): 390×800 hell und 820×1180 dunkel, alles grün – Stufen 0–3 vom Stand
+  nach der Prüfung bis in den ersten echten Schritt (kein „kommt sehr bald“), Prüfung falsch beantwortet ruhig mit Grund, Wählen in der
+  Lektion `matt-1` (die Prüfung wählt zufällig). Passform 390×800 nur im Lektionsweg gemessen (unterster Knopf bei 797 von 800); in der
+  Prüfung stehen Tipp und Später in einer Reihe, gleiche Höhe. `tests/kz4-sicht.mjs` spielt Lektionen per Route in stufen.js ein, die
+  Route greift seit den echten Dateien nicht mehr (nicht im Gate).
 
 ## Annahmen (KZ.6)
 
@@ -161,8 +177,6 @@
 
 ## Nächster Schritt
 
-KZ.8 Pilot schließen (TASKS.md, Abschnitt KZ): (a) echte Lektionen laden – `stufen()` ruft `laden(stufe, daten)` für `DATEIEN` von
-`kinder/stufen.js` (Stufe des Kindes zuerst), Dateien in die Liste von `sw.js`, `PROBE` weg, sobald alles echt ist; Test ohne Probedaten
-von der Prüfung bis in den ersten Schritt der ersten echten Lektion, Stufen 0 bis 3; (b) Antworten groß, Tipp/Später klein abgesetzt;
-(c) „Fertig“ → „Prüfen“; (d) falsche Antwort ruhig statt rot; (e) Grund der falschen Wahl vom Brett; (f) doppeltes Satzzeichen;
-(g) erste Prüfaufgabe ohne „ungedeckt“. Danach KZ.7.
+KZ.7 (TASKS.md, Abschnitt KZ): Prüfung im Browser, Handy 390×800 und Tablet 820×1180, hell und dunkel, vom ersten Öffnen bis zum Ende
+der Prüfung und einer Lektion (jetzt mit echten Lektionen); Wechsel der Zugänge ohne Datenverlust. Befund in diesen Statusbericht,
+`docs/kinder.md` nachziehen. Vorlagen: tests/kz3-sicht.mjs (Prüfung), tests/kz8-sicht.mjs (Lektion), tests/kz1-sicht.mjs (Zugänge).
