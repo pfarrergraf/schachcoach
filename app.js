@@ -58,10 +58,11 @@ function wert(w){const e=$('#wert');e.hidden=w==null;if(w==null)return;const{t,p
 // t: Text im Verlauf. v: gesprochene Fassung (Standard: derselbe Text, null: stumm).
 // c enthält 'task': aktuelle Aufgabe, steht fest über den Knöpfen (leerer Text räumt sie ab); sonst Verlauf in #talk
 // fen (ZG.3): Stellung, auf die sich der Text bezieht (Standard: das Brett in diesem Moment)
-function say(t,c='',v=t,{fen}={}){const tk=/\btask\b/.test(c);if(tk){const e=$('#task');e.hidden=!t;e.textContent=t||'';e.className=c.replace('task','').trim();e.title=t&&v?'Antippen: noch einmal hören':'';e.onclick=t&&v?()=>{if(S.voice){V.hush();V.talk(v)}}:null}if(!t)return;
+function say(t,c='',v=t,{fen,voll}={}){const tk=/\btask\b/.test(c);if(tk){const e=$('#task');e.hidden=!t;e.textContent=t||'';e.className=c.replace('task','').trim();e.title=t&&v?'Antippen: noch einmal hören':'';e.onclick=t&&v?()=>{if(S.voice){V.hush();V.talk(v)}}:null}if(!t)return;
+ const t0=t,v0=v,kz=!tk&&zgKurz(t,v,c,fen,voll);if(kz)[t,v]=kz;
  // BE.8: Die erste Blase nach einem Zug (Grund, Gegenzug) bleibt oben im Bild und hervorgehoben; was folgt, rollt höchstens bis zu ihr
  let p=null;if(!tk){p=document.createElement('p');const k=$('#talk'),fest=ank&&ank.isConnected;p.textContent=t;if(!fest)document.querySelectorAll('#talk .now').forEach(n=>n.classList.remove('now'));p.className=(fest?'':'now ')+c;if(v){p.title='Antippen: noch einmal hören';p.onclick=()=>{if(S.voice){V.hush();V.talk(v)}}}k.append(p);if(ank===0)ank=p;while(k.children.length>14)k.firstChild.remove();k.scrollTop=Math.max(0,(ank?.isConnected?ank:p).offsetTop-10)}
- const ton=!!(v&&S.voice&&(tk||zgSpr!==alive&&(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)));if(ton){V.talk(v);const n=++zgTon;V.quiet().then(()=>{if(n==zgTon){zgTon=0;zgRoll()}})}zgText(tk?$('#task'):p,t,fen,{ton,v,auto:!tk&&zgSpr!==alive&&!/\bstat\b/.test(c)});if(p)zgRoll(p);return p}
+ const ton=!!(v&&S.voice&&(tk||zgSpr!==alive&&(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)));if(ton){V.talk(v);const n=++zgTon;V.quiet().then(()=>{if(n==zgTon){zgTon=0;zgRoll()}})}zgText(tk?$('#task'):p,t,fen,{ton,v,auto:!tk&&zgSpr!==alive&&!/\bstat\b/.test(c)});if(kz)zgAusf(p,t0,c,v0,fen);if(p)zgRoll(p);return p}
 // ZG.2/ZG.3: Erklärungen Satz für Satz auf dem Brett vorführen (zeigen.js), für jeden Text aus say() an dieser einen Stelle.
 // Von selbst nur, wenn die Einstellung es will, kein Zug aussteht, keine Uhr läuft (sonst ändert sie Zeit und Wertung) und die Übung
 // nicht selbst Pfeile, Zeichen oder Hinweise zeigt; auf
@@ -117,6 +118,18 @@ function zeigText(p,sch,tipp){const t=p.textContent,o=[];let a=0;p.replaceChildr
    x.onclick=ev=>{ev.stopPropagation();tipp(i,m)};e.append(x);b=m.at[1]}
   if(b<s.bis)e.append(t.slice(b,s.bis));if(M.length||s.pfeile.length)e.onclick=ev=>{ev.stopPropagation();tipp(i,null)};p.append(e);o.push(e);a=s.bis});
  if(a<t.length)p.append(t.slice(a));return o}
+// ZG.9 Kurzfassung für Bekanntes (Regeln: zeigen.js): Zähler im Lernstand (LZ.zg, mit ihm gespeichert). Was seit der letzten Antwort
+// erklärt wurde (zgOffen, nur in derselben Übung), bekommt das Ergebnis der nächsten Antwort im Protokoll des Lernstands. Nach einem
+// Fehler ist bis zur nächsten richtigen Antwort derselben Übung alles voll (zgFehl), auch was erst nach der Antwort erklärt wird.
+// Nicht für Aufgabenkasten, Statistik und Texte, deren Rest nach dem ersten Satz kurz ist. Kurz: erster Satz für Text, Stimme und
+// Vorführung, dazu „Ausführlich“.
+let zgMarke,zgOffA=null,zgFehl=false;const zgOffen=new Set;
+function zgKurz(t,v,c,fen,voll){try{const e1=Zg.erster(t);if(/\bstat\b/.test(c)||t.length-e1.length<25||!LZ)return null;const Z=LZ.zg??={},r=Zg.neueAntworten(LZ.log,zgMarke);zgMarke=r.marke;
+ if(r.oks.length){zgFehl=!r.oks.every(Boolean);Zg.verbuche(Z,zgOffen,!zgFehl);zgOffen.clear()}if(zgOffA!==alive){zgOffen.clear();zgOffA=alive;zgFehl=false}
+ const k=Zg.kennung(t,fen||B.game.fen()),kurz=!voll&&!zgFehl&&Zg.kurz(Z[k]);Zg.gezeigt(Z,k,{voll:!kurz,tag:Ln.tag()});zgOffen.add(k);return kurz?[e1,v&&Zg.erster(v)]:null}catch{return null}}
+// „Ausführlich“: dieselbe Blase mit dem ganzen Text, ganz gesprochen und vorgeführt (zählt als volle Anzeige)
+function zgAusf(p,t,c,v,fen){const k=document.createElement('button');k.className='zm';k.type='button';k.textContent='Ausführlich';
+ k.onclick=e=>{e.stopPropagation();hush();const q=say(t,c,v,{fen,voll:true});if(q&&p.isConnected){p.replaceWith(q);zgRoll(q)}};p.append(' ',k)}
 // aktuelle Frage: bleibt angeheftet, bis sie beantwortet ist
 const ask=(t,c='',v=t)=>say(t,'task '+c,v);
 function line(where,c){$('#line').hidden=!where;if(where){const h=c?c.history({verbose:true}):[],sw=h[0]?.color=='b'?1:0,n=h.length+sw,o=[];for(let i=Math.max(sw,n-6-(n%2));i<n;i++){const m=h[i-sw],z=m.before.split(' ')[5];o.push((m.color=='w'?z+'.':o.length?'':z+'…')+de(m.san))}$('#line').innerHTML=`<b>${esc(where)}</b> ${esc(o.join(' '))}`}}
