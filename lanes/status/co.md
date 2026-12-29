@@ -153,7 +153,26 @@
   noch keine Gründe `r` (0 im Paket); sie werden genutzt, sobald sie da sind. Die Zeile kostet nach jedem Zug einen Klick („Weiter“), so
   wie TASKS.md CO.5 es verlangt; zu prüfen in CO.7.
 
+- **Antwort co-co9ok umgesetzt** (87f37ce): In Fallen-Runde und Übung (`start.linie`) sagt die Lage nichts mehr zum Repertoire („steht nicht
+  mehr in deinem Repertoire“ / „wieder im Repertoire“). Annahme: gilt auch für die Übung einer Lektion ohne Falle (gleiche Linie, gleiche
+  Verwirrung). Test über alle Varianten aller Fallen.
+- **CO.6 erledigt** (8de2fe6): Lernstand `stand.co` im Lernstand von `lernen.js` (über `ctx.stand/kat/save`, ohne Stand wie bisher).
+  Variante = Gegnerzug mit Wahl, den mindestens 5 % der Partien des Systems erreichen (Anteile entlang des Wegs malgenommen, bis Zug 12,
+  gleiche Quellen wie der Gegnerzug): London 11, Italienisch 17, Caro-Kann 16, Slawisch 15, Drachen 11 (jeder Gegnerzug wären 350–670).
+  Ergebnis je Variante aus ihrem Abschnitt (eigene Züge bis zur nächsten Variante, erster Versuch weder ungenau noch Fehler, nicht gezeigt);
+  sicher nach zwei Runden nacheinander. Ungesehenes zuerst über Runden und Tage (`gesehenAus`, zuletzt verfehlte kommen wie ungesehene wieder).
+  Verfehltes als Zugkarte des Katalogs (fällig morgen), sonst Fehlerkarte mit bestem Zug; richtige Züge nicht durch die Karten (Behaltensquote,
+  `neuStopp`). Je Variante mit Ergebnis eine Antwort `y:'coach'` mit `kp:'eroeffnung'`. Übersicht nach jeder Runde als Satz und auf der
+  Gruppenseite unter „Mit dem Coach spielen“ („8 von 14 Varianten gesehen, 5 sicher.“). Fallen-Runde: Ergebnis je Variante, ungesehene, dann
+  nie bestandene zuerst. Heute: System mit Coach-Partie fällig nach 3 Tagen oder mit verfehlter Variante am nächsten Tag; ohne Coach-Partie
+  wie CO.4 über die Linien. `app.js`: zwei Aufrufe um Argumente ergänzt (Startgröße 146 kB von 200). 10 Tests
+  (`tests/coachpartie-lernstand.test.mjs`). main hereingeholt (Konflikt in `app.js` neben RU.5 gelöst), Gate grün (1049, check ok), bereit 627133a.
+- Annahmen CO.6: Italienisch zählt die Antworten auf 1.e4 außer 1…e5 mit (die Coach-Partie spielt sie). Die Übersicht steht erst nach der
+  ersten Runde (die Seite lädt weder Baum noch Vorrat). Eine Variante gilt beim ersten Mal ohne Ergebnis, wenn die Runde vor dem nächsten
+  eigenen Zug endet.
+
 ## Nächster Schritt
 
-CO.6 Lernstand und Abwechslung (gesehene/bestandene Varianten über vorhandene Karten, Ungesehenes zuerst, Verfehltes als Karte, Übersicht je
-System „8 von 14 Varianten gesehen, 5 sicher“; Antwortart für docs/kompetenz.md unter wiring). Danach CO.7 Browserprüfung, CO.8 Doku.
+CO.7 Browserprüfung (390×844, Port 8981): Fallen-Runde Englund-Gambit mit drei Abzweigungen; Coach-Partie London mit spielbarem Nebenzug (beide
+Wege der Wahl); Caro-Kann als Schwarz; dabei Klicklast der CO.5-Zeile, drei Sekunden an einer Stelle ohne Vorrat (Italienisch, „Warum?“) und die
+CO.6-Übersicht auf der Gruppenseite nach einer Runde. Danach CO.8 Doku.
