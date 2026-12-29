@@ -705,7 +705,7 @@ darauf angepasst; `app.js` blieb unverändert.
   eigene Fehler; stiller Zug; Fehlerkarte mit Stellungsverlust (Lage, Antwort aus der Zeile, Pfeil, eine Rechnung, keine
   Folge). Gate: 797 Tests grün, `check.mjs` in Ordnung.
 
-## BE.34 – Fertige Folgen aus dem Vorrat in „Zeig mir“ (068cf9f, bereit ebdd36d)
+## BE.34 – Fertige Folgen aus dem Vorrat in „Zeig mir“ (068cf9f, 40be2cd, bereit d8827e1)
 
 - **App:** Auf der Seite einer Eröffnung (London, Caro-Kann, Slawisch, Italienisch) stehen die 25 Folgen aus
   `vorrat/<system>-folgen.json` hinter den handgeschriebenen, je Art unter „Zeig mir: Fallen“, „Zeig mir: Vorteil verwerten“,
@@ -713,19 +713,20 @@ darauf angepasst; `app.js` blieb unverändert.
   Geladen erst beim Öffnen der Eröffnung (`vrHol` in `app.js`), danach zeichnet die Seite neu, wenn sie noch offen ist;
   offline über die vorhandene sw.js-Regel für `vorrat/*.json` (sc-vorrat), nichts in der Dateiliste.
 - Abspielen über `Fo.zeige`; „Nächste Folge“ aus derselben Liste. „Selbst üben“ nur, wenn `falleAusFolge` eine Abzweigung
-  (`ab`) findet (14 von 25; ohne fehlt der Knopf, kein Rückfall auf den Koffer). „Möchtest du mehr wissen?“ über `vtKnopf`,
+  (`ab`) findet (12 von 25; ohne fehlt der Knopf, kein Rückfall auf den Koffer). „Möchtest du mehr wissen?“ über `vtKnopf`,
   also nur mit Eintrag in `vertiefung.json` (heute keiner für `vr-…`).
 - **Erzeuger** (`tools/vorrat.mjs`, Dateien neu erzeugt, Baumpakete unberührt): Titel nach Motiv, Feld und Gewinn
   („Englund-Gambit: Das Schach auf f2 kostet die Dame und einen Bauern“, „Caro-Kann: Mit dem Schlag auf h1 einen Turm
   gewinnen“), gleiche Titel mit „(2)“; statt „Schau dir diese Stellung genau an.“ „Du bist am Zug.“ bzw. „Dein Gegner ist am
   Zug.“; nach jeder Strafe und beim richtigen Zug die Lage danach aus dem Baumwert (`KARTE['danach …']`); weitere Fehler mit
   „Auch dieser Zug ist …“, gleiches Ergebnis als „Das Ergebnis ist dasselbe.“, Fehler mit lauter schon gesagten Sätzen
-  entfallen; „Richtig ist dieser Zug aus deinem Repertoire.“; neues Feld `art`. Wächter `pruefeFolgen` prüft das mit.
+  entfallen; Kandidaten, deren Strafe mit einem stillen Zug ohne Baustein beginnt (Rochade), entfallen (Merksatz und Pfeil
+  stimmten sonst nicht); „Richtig ist dieser Zug aus deinem Repertoire.“; neues Feld `art`. Wächter `pruefeFolgen` prüft das mit.
 - Tests: `tests/be-vorrat-folgen.test.mjs` (Liste je Eröffnung, jede Folge läuft durch, Titel und Sätze, Selbst üben, Laden
-  bei Bedarf). Gate nach Merge von main grün: 1064 Tests, check.mjs in Ordnung.
+  bei Bedarf). Gate nach Merge von main grün: 1066 Tests, check.mjs in Ordnung.
 - Ton: `tools/stimme.mjs` sammelt die Folgen schon je id (6a4aa02); die neuen Sätze brauchen einen Tonlauf für die `vr-…`-Pakete.
 
 ## Nächster Schritt
 
-BE.34 fertig, bereit ebdd36d. Nächster Punkt: BE.35 (Vorführung im Takt der Stimme: `voice.js` meldet `opt.onseg?.(text, pos)`
+BE.34 fertig, bereit d8827e1. Nächster Punkt: BE.35 (Vorführung im Takt der Stimme: `voice.js` meldet `opt.onseg?.(text, pos)`
 beim Start jedes Clips, `app.js` nutzt das statt der geschätzten Dauer). Vorher main hereinholen, mit der Spur zg abstimmen.
