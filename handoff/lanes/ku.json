@@ -1,6 +1,6 @@
 {
  "lane": "ku",
- "ready": "462d254",
+ "ready": "046c337",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -8,13 +8,14 @@
   "TASKS.md Schnittstelle, Falle: Feld verteidigung:{s:'SAN-Folge', t:'warum'}; Fehlzug = erster Zug im Teil von der Seite, die hineintappt (davor darf der Köder stehen), verteidigung.s beginnt in der Stellung davor; haeufig.stufe auch als Schlüssel aus stufen.json ('2500+', 'GM'). Falle (art:'falle') und Vertiefung (tiefer:true) sind Nebenteile wie art:'abweichung' (nicht im Hauptfilm, der nächste Teil ohne fen/s läuft am letzten Hauptteil weiter); bilder() liefert dafür haupt, tiefer, falle, stufe, stat, muster.",
   "TASKS.md Schnittstelle: neu merkspruch(K, sprueche) (Kennung oder alter Satz); Probedaten kurse/probe-stufen.json und kurse/probe-merksprueche.json gelten nur für Probekurse. Hinweis für sf (SF.2): diese beiden Dateien sind Probedaten, keine Kurse.",
   "Hinweis an KF (KF.5, nur Text): Hauptfilm = Bilder mit b.haupt (nicht !b.abweichung; die Falle in probe-e hat abweichung:false, haupt:false), Video aus Ku.kern(K); merksatz der Probekurse ist jetzt eine Kennung, Text über Ku.merkspruch(K, sprueche) mit kurse/probe-merksprueche.json.",
-  "kurse/index.json: nur der Integrator erzeugt und committet ihn mit `node tools/kurs-pruef.mjs alle --index`; derzeit leer, weil Probekurse bewusst fehlen."
+  "kurse/index.json: nur der Integrator erzeugt und committet ihn mit `node tools/kurs-pruef.mjs alle --index`; derzeit leer, weil Probekurse bewusst fehlen.",
+  "Hinweis an KAI/Integrator (nur Text): kurse-lauf.js und kurse/*.json werden erst beim Link #kurs=… nachgeladen, nicht in der Startliste von sw.js (Anweisung 30.12. 00:07); KU fasst sw.js und die Cache-Nummer nicht an."
  ],
  "questions": [],
- "next": "KU.2: neue Datei kurse-lauf.js mit spiele(ctx, K, {ab, wert}); Ku.bilder(K) unverändert benutzen. Bilder abspielen wie Fo.zeige in folgen.js (B.set, arrows, badge, felder markieren, bar, line, Zurück/Pause/Vor über acts, Lesezeit ohne Clip). Am Bild mit frage anhalten, auf ctx.zug() warten (Promise mit SAN/uci), Antwort prüfen: m richtig -> weiter mit dem Antwortbild (t); ok -> Text ok, dann Antwortbild; w -> Grund sagen, Widerlegung (SAN-Folge) vorspielen, zurück zur Frage; sonst -> sonst-Text. Nach zwei Fehlversuchen Tipp h, nach dem dritten Auflösung (m vorspielen). Knopf 'Ab hier selbst spielen': Gegner aus ueben[].baum (EPD-Schlüssel), sonst Engine über ctx.engine bzw. Option (in Tests gedacht, kein Browser), Rückweg in den Film an dieselbe nr. Ergebnis je Frage zurückgeben/melden (für KU.4: richtig beim ersten Versuch). Bilder mit stat (b.stat) vorerst nur als Textbild; Nebenteile (b.haupt false) laufen mit. folgen.js, zeigen.js, board.js nicht ändern; Fehlendes unter wiring. Tests tests/kurse-lauf.test.mjs mit gedachtem ctx nach dem Muster des zeige-Tests in tests/folgen.test.mjs. Danach KU.3 bis KU.6, dann KU.7b (Abspieler: Vertiefungsfrage, stat-Tafel, Fallen-Kennzeichen, Verweis auf Muster, mischung, Merkspruch-Schlusstafel); KU.7 erst nach (b) abhaken.",
+ "next": "KU.2 Scheibe 2: in kurse-lauf.js Knopf 'Ab hier selbst spielen' im Film (in knoepfe() und an der Frage). Ablauf: Stellung des aktuellen Bilds (b.fen bzw. frage.fen), Lernender zieht über ctx.input(K.seite); Gegnerzug aus K.ueben[].baum[epd(fen)] (erste passende Übung, sonst Liste zufällig über opts.zufall), sonst await ctx.engine?.(fen) (SAN/uci; app.js reicht engine.js analyse mit höchstens 4 Fäden herein), ohne beides: Hinweis und zurück. Knopf 'Zurück zum Film' springt an anf(i) derselben nr. Matt/Patt beenden das Selberspielen mit Satz. Tests in tests/kurse-lauf.test.mjs (gedachter ctx, Baum von probe-n.ueben, gedachte Engine). In app.js kursStart ctx um engine erweitern (nur angefügt). Danach KU.2 in TASKS.md abhaken (nur [ ]→[x]), Sichtprüfung tests/kurse-sicht.mjs um ein Bild 'selbst' ergänzen (Server: python3 -m http.server 8990 --bind 127.0.0.1). Dann KU.3 (Liste Meisterkurse aus kurse/index.json in lernen.js/app.js, Endspiele aus endspiele.js in derselben Liste, Knopf 'Link zu dieser Stelle' kopiert Ku.link(K,nr) — ctx.stelle liefert nr), KU.4 (Ergebnis fragen[].erst → Karten in lernen.js, Fortschritt je Kurs), KU.5, KU.6, KU.7b. Gate: eigene Tests + npm run check (Integrator 30.12. 00:14) und das Spur-Gate aus dem Prompt.",
  "round": {
-  "turns": 50,
-  "minutes": 70,
+  "turns": 45,
+  "minutes": 40,
   "account": "c1"
  }
 }
