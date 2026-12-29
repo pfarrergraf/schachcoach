@@ -763,3 +763,34 @@ selbst nach der Schnittstelle bauen, Ton dafür mit der vorhandenen TTS-Umgebung
   „nicht gesehen“. Angenommenes zu `denken` zusammenfassen (Muster erst ab drei Belegen) und über `meine.py` ins Profil geben.
 - [ ] MP.6 Ganzer Weg mit zwei erfundenen Partien vom Paket bis zum Profil, ein Aufruf `mitdenken.py alles` bis zum Arbeitsblatt;
   gemessene Zeiten, Fehlerquote der Abschrift bei Zügen, `docs/mitdenken-pc.md`.
+
+## ST – Stimme für Sätze mit Zügen, Zahlen und Namen (Eigentümer 29.12., vom Handy)
+
+**Befund:** In der Runde „Selbst üben“ bleibt der Coach stumm: „Eröffnung: …“, „Der Gegner spielt Sf6.“, „Diese Stellung kennst du
+auch über 1.d4 Sf6 2.Lf4 d5.“, „Dein Zug? (Zug 3)“. Gesprochen werden dort nur feste Sätze (`FESTE`, `TAFEL` in
+`coachpartie-lauf.js`), alles mit Zug, Zahl oder Name bekommt `null`. Für den Lernenden ist das ein Fehler: **Was der Coach in
+einer Übung sagt, ist zu hören**, wenn der Ton an ist.
+**Ziel:** Sätze werden aus aufgenommenen Bausteinen zusammengesetzt: Satzteil + Zugansage + Satzteil. **Grenzen:** `voice.js`
+(`segments`, Zerlegung in der Satzmitte), `tools/stimme.mjs`, `tools/ton-luecken.mjs`, `docs/ton-luecken.md`, `tests/st*.mjs`,
+`tests/voice.test.mjs`; Ton-Argumente in `coachpartie-lauf.js`, `coachpartie.js`, `baum.js`, `kette.js`, `vertiefung-lauf.js`,
+`vertiefung.js`, `app.js`. Nicht: `speak`, `norm` und `hash` (vorhandene Clips bleiben gültig), `audio/` (der Integrator lässt einsprechen),
+`kinder/`, Cache-Nummer. Keine Sprachausgabe des Geräts, nur Stimme B. Spur ma arbeitet gleichzeitig an kleinen Haken in
+`app.js`, `coachpartie-lauf.js` und `voice.js`: kleine Änderungen, oft mergen. Kein Push. Nicht auf Clips warten: mit
+gedachtem Index testen.
+
+- [ ] ST.1 `segments`: Züge und Zugfolgen mitten im Satz erkennen („Der Gegner spielt“ + „Springer nach f6“), Zugnummern in Folgen
+  weglassen, Zahlen („Zug 3“, „noch 4 Züge“) als eigene Bausteine; ganze Sätze gehen vor. Fehlt ein Baustein, bleibt es wie
+  bisher stumm (`miss`), nie ein halber Satz. Position für das Mitlaufen (`at`) stimmt je Baustein. Eindeutigkeit: „a“ und
+  „b“ als Wörter nicht mit Feldern verwechseln.
+- [ ] ST.2 **Zuerst die Coach-Runde**, dann Sparring, Kofferpacken, Fallen, Vertiefung, Lektion: jede Meldung bekommt eine
+  Sprechfassung. Lange Zugfolgen gesprochen kürzen, wenn mehr als vier Halbzüge („Diese Stellung kennst du auch aus einer
+  anderen Zugfolge.“); „Dein Zug?“ statt der Zugnummer; Statistik darf stumm bleiben. Nicht mehr sagen als nötig: wiederholte Sätze
+  („Dein Zug?“) höchstens einmal je Runde sprechen. Reihenfolge und Dauer im Browser prüfen: Der Lernende darf jederzeit
+  ziehen, der Ton bricht dann ab.
+- [ ] ST.3 Eröffnungsnamen: richtiges Deutsch in Schrift und Ton („Beschleunigtes London-System“ statt „beschleunigt
+  London-System“); Regel in `vertiefung.js` für Beugung vor dem Nomen, über alle Namen des Repertoires und des Vorrats geprüft. Liste der
+  Namen, die in den Übungen vorkommen können, für die Vertonung.
+- [ ] ST.4 `stimme.mjs`: alle neuen Bausteine sammeln (Zahl nennen, Satzteile so geschnitten, dass sie natürlich klingen; Satzmelodie: offene
+  Teile vor einem Zug als solche kennzeichnen). `ton-luecken.mjs` kennt die Bausteine; ein Test spielt zehn Coach-Runden, fünf Sparrings
+  und fünf Vertiefungen durch und verlangt, dass jede Meldung (außer Statistik) zusammensetzbar ist. Zahl der neuen Clips und
+  Aufruf unter `wiring`, dann `ready`.
