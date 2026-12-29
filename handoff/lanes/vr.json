@@ -24,12 +24,17 @@
    "id": "vr-slaw-text",
    "text": "Slawisch Stufe 2 ist gepackt, Gate grün auf 741dea8 (1113/1113, check ok, liegt über dem Caro-Commit), aber noch nicht ready wegen Textschluss: vorrat/slaw-folgen.json (Folge vr-slaw-1, Titel unverändert) bringt einen neuen gesprochenen Satz: 'Auch dieser Zug ist ein Fehler. Der Bauer auf c4 bleibt ungedeckt stehen. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.' (zweiter Fehler jetzt Sbd7 statt Le6). Weg fallen 5: 'Das ist ein grober Fehler. Der Bauer auf c4 bleibt angegriffen. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.', 'Dein Gegner: Sg5 greift den Läufer auf e6 an.', 'Dein Zug: Lg4 greift die Dame auf d1 an.', 'Dein Gegner: f3 greift den Läufer auf g4 an.', 'Dein Zug: Lc8 bringt den Läufer von g4 in Sicherheit.' Darf ich ready setzen (zusammen mit Caro, ready dann auf 741dea8)? Gibst du nur eins frei, lege ich den freigegebenen Commit per Rebase nach unten.",
    "since": "2026-12-29T08:30"
+  },
+  {
+   "id": "vr-pause-ital",
+   "text": "pause bis ende ital: Stufe 2 Italienisch rechnet seit 08:15 MEZ (Budget 1,5 h), Ende spätestens etwa 09:45 MEZ (stufe2.log, Lauf 2855476 aktiv um 08:29). Bis dahin nichts zu tun; Caro/Slawisch warten auf die Textfreigabe (vr-texte: dann alle drei in einem Rutsch ready). Bitte nach ende ital wecken.",
+   "since": "2026-12-29T08:29"
   }
  ],
  "next": "Caro-Kann (fd5534c) und Slawisch (741dea8) Stufe 2 fertig und grün, beide warten auf vr-caro-text bzw. vr-slaw-text (Textschluss). Freigabe für beide: ready auf den obersten grünen Commit. Nur eine: freigegebenen Commit per Rebase unter den anderen legen, Gate, ready auf ihn. Sobald stufe2.log 'ende ital' zeigt (Log in $HOME/.cache/schachcoach-vorrat/, Zeiten UTC): node tools/vorrat.mjs packen ital, pruefen ital > Datei (Abschnitt Italienisch in docs/vorrat-abweichungen.md erneuern: Überschrift 'Stufe 2', Vergleich mit Stufe 1, Muster Slawisch/Caro; Tabellenzeilen aus der pruefen-Ausgabe), folgen ital, Zeile Italienisch in docs/vorrat.md 'Pakete: Größe und Abdeckung' (Stufe 2, Minuten aus stufe2.log) plus Satz darunter, lanes/status/vr.md, Gate. Vor dem Commit gesprochene Sätze vergleichen: git show HEAD:vorrat/ital-folgen.json > /tmp/alt.json; node /tmp/vr-txt.mjs /tmp/alt.json vorrat/ital-folgen.json (Skript: texte() aus folgen.js, Mengen weg/neu; fehlt es, neu schreiben) plus Titel. Keine Textänderung: Italienisch-Commit UNTER die Caro/Slawisch-Commits legen (Rebase umsortieren), ready = Italienisch-Commit. Textänderung: kein ready, Frage wie vr-slaw-text. Nach allen vier VR.3 abhaken (TASKS.md, im selben Commit), dann VR.6 (Rechenzeit Stufe 2, docs/vorrat.md). Werden fremde Tests rot, weil sie Paketwerte fest erwarten: selbst auf Eigenschaften umschreiben (Freigabe vr-tests, nur tests/coachpartie*.mjs, tests/vertiefung*.mjs). Wird der Repertoirewächter rot: packen genügt. Kette nie aus dem Worktree neu starten; prüfen nur verankert: pgrep -af '^node tools/vorrat.mjs rechnen', pgrep -af stufe2.sh.",
  "round": {
-  "turns": 24,
-  "minutes": 15,
+  "turns": 5,
+  "minutes": 3,
   "account": "c1"
  }
 }
