@@ -137,8 +137,15 @@
   höchstens 500). Reine Regeln in `zeigen.js` (`kennung`, `kurz`, `gezeigt`, `verbuche`, `neueAntworten`, `erster`), Einbau in
   `app.js` an einer Stelle (`zgKurz` in `say()`, Knopf `zgAusf`). Nach drei vollen Anzeigen und seither richtig gelöst: erster Satz
   in Text, Stimme und Vorführung, dazu „Ausführlich“ (setzt den ganzen Text an dieselbe Stelle, zählt als volle Anzeige). Fehler:
-  wieder voll. Tests `tests/zeigen-kurz.test.mjs`. Regeln in `docs/zeigen.md`. Offen: „Das kann ich schon“, daher ZG.9 noch nicht
-  abgehakt. TE.7 zählt seit main 811ca3d mit fester Obergrenze, `GRUND` entfällt.
+  wieder voll. Tests `tests/zeigen-kurz.test.mjs`. Regeln in `docs/zeigen.md`. TE.7 zählt seit main 811ca3d mit fester Obergrenze, `GRUND` entfällt.
+- **ZG.9 erledigt** (zweiter Teil, „Das kann ich schon“): Knopf in der ZG.8-Leiste `#zgl` (vor „Überspringen“, sichtbar nur,
+  solange in dieser Übung eine gezählte Erklärung erschienen ist: `zgJ={k,a:alive}`, gesetzt in `zgKurz`, gelöscht von
+  `B.onwarte`). `zgKann` setzt sie mit `Zg.bekannt` auf `n>=3, o:1` und speichert, dann wie `zgSkip` mit `zgBis`: `zgKurz` beendet
+  das Überspringen bei der nächsten vollen Erklärung (sie läuft gesprochen und vorgeführt); Zug oder Knopf des Lernenden beenden es
+  ohnehin. `zgSkip` hebt `zgBis` auf. Bucht keine Antwort, keine Karte, keine andere Erklärung; ein Fehler danach macht auch die
+  markierte wieder voll. Leiste mit `flex-wrap` (390 px: „Überspringen“ rückt bei Bedarf in die zweite Zeile; im Browser noch nicht
+  angesehen, bei ZG.6 prüfen). Tests in `tests/zeigen-kurz.test.mjs` (Gerüst jetzt mit `pause`, `zgSkip`, Uhr auf Abruf). Gate
+  grün auf Merge mit main 0648031 (994 Tests).
 
 ## Annahmen (ohne Rückfrage getroffen)
 
@@ -183,9 +190,7 @@
 
 ## Nächster Schritt
 
-ZG.9 erster Teil bereit (Kurzfassung, „Ausführlich“, Fehler setzt zurück). Weiter: ZG.9 zweiter Teil, „Das kann ich schon“. Der
-Knopf in der ZG.8-Leiste (oder an der Blase) markiert die laufende Erklärung als bekannt: `n` mindestens 3 und `o:1`. Dann überspringt
-er wie `zgSkip`, aber nur bis zur nächsten Erklärung, die noch nicht sitzt (`!Zg.kurz`), oder bis zum nächsten Zug des Lernenden. Er
-bucht keine ungesehenen Schritte als richtig und ändert den Stand der Übung nicht (`lektionFertig`-Fehler unberührt). Danach ZG.9
-abhaken, dann ZG.10, danach ZG.5. Für ZG.5 notiert: `warumFrage` (`kette.js`, Spur ru) soll die Stellung vor dem gefragten Zug an
-`say()` übergeben; häufigste offene Wendungen in `docs/zeigen.md`.
+ZG.9 bereit. Weiter: ZG.10 (Kein Text ohne Brett: Werkzeug oder Test listet je Übungsform die Coach-Ausgaben, die Feld, Figur
+oder Zug nennen und nichts zeigen; `npm run check` meldet neue Fälle als Hinweis; Liste und Stand in `docs/zeigen.md`). Danach
+ZG.5: `warumFrage` (`kette.js`, Spur ru) soll die Stellung vor dem gefragten Zug an `say()` übergeben; häufigste offene Wendungen in
+`docs/zeigen.md`. Bei ZG.6 auch die Leiste `#zgl` mit „Das kann ich schon“ in 390 px ansehen.
