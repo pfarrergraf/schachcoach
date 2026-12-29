@@ -41,6 +41,20 @@
 - Browser (tests/kz4-sicht.mjs, neu; Lektion per Route in stufen.js eingespielt, da KL noch keine liefert): 390×800 hell und
   820×1180 dunkel, je 20/20 (alle Schrittarten, Hilfe in Stufen, Schlusssatz, Datum, eine Karte, erster Zugang unberührt).
 
+## Gerätestimme im Kinderzugang (kz-q1)
+
+- `kinder/ansicht.js`: `vorlesbar` (Züge in Worten, Feldnamen getrennt „c 5“), `stimme` (nur `localService` und `de`, auch `de_DE`;
+  de-DE und Standard zuerst), `geraetStimme` (Tempo beim Sprechen aus `V.opt.rate`, endet immer: Ende, Fehler, `stopp()`, Frist),
+  Schalter `geraetAn/geraetSetzen` unter `Zu.sk('sc-geraet')`, Standard an. `einrichten()` setzt `V.opt.ersatz`/`V.opt.ersatzStopp`;
+  ein Wechsel des Zugangs lädt neu, der erste Zugang bekommt den Haken nie.
+- `app.js` (Ton-Blatt): Schalter „Gerätestimme“ nur bei `Zu.istKind(Zu.aktuell())`, Text aus `Ki.GERAET`.
+- Wirksam erst mit der Verdrahtung in `voice.js` (Beiblatt `wiring`). Bis dahin bleibt es beim sichtbaren Text.
+- `tests/voice.test.mjs` prüft nur Dateien im Wurzelordner auf `speechSynthesis`/„Gerätestimme“; der Rückfall liegt in `kinder/` und app.js
+  nennt das Wort nicht selbst. Die Ausnahme ist vom Menschen entschieden (kz-q1); Kopfkommentar von voice.js beim Verdrahten anpassen.
+- Tests: `tests/kz4b.test.mjs` 6/6; Browser `tests/kz4b-sicht.mjs` 12/12 (voice.js per Route mit der vorgeschlagenen Verdrahtung,
+  Sprachausgabe gespielt): lokale Stimme, „a 4“, hush bricht ab, Schalter aus = still, erster Zugang ohne Schalter und Haken.
+- Offen: iOS spricht den ersten Satz womöglich erst nach einer Berührung; nicht umgangen.
+
 ## Annahmen (KZ.4)
 
 - Schritt-Schnittstelle um drei freiwillige Felder ergänzt: `aufgabe:'zug'|'felder'|'wahl'` (ohne: Zahl → wählen, lauter erlaubte
@@ -101,4 +115,4 @@
 
 ## Nächster Schritt
 
-Rückfall auf die Sprachausgabe des Geräts nur im Kinderzugang (Antwort kz-q1, siehe `next` im Beiblatt), danach KZ.5 Partie.
+KZ.5 Partie gegen kinder/gegner.js (KG; fehlt es auf main: Probegegner in derselben Form), dann ready.
