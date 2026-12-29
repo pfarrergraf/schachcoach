@@ -613,3 +613,77 @@ Statusbericht nennen. Nach VR.2 und danach je fertigem System `ready` setzen.
 - [x] VR.5 Wächter: Test prüft ohne Rechnung, dass jede Folge spielbar ist, jeder Wert eine Tiefe trägt, jede Häufigkeit belegt ist und die Pakete zum Repertoire passen (Prüfsumme). Abweichungen zwischen Vorrat und `repertoire.json` (anderer bester Zug bei höherer Tiefe) als Liste an die Spur bt unter `wiring`.
 - [x] VR.6 `docs/vorrat.md`: Format, Abfragen mit Beispiel für co und vt, Abdeckung und Größe je System, Rechenzeit, Anleitung zum Nachrechnen, Zahl der festen Sätze für die Vertonung.
 
+## Schnittstelle der Kinder-Spuren (KZ, KL, KG) – festgelegt, damit niemand wartet
+
+Alles unter `kinder/`, reine Module ohne DOM, Speicher und Engine, außer `kinder/lauf.js` und `kinder/ansicht.js` (KZ).
+Altersgruppen: `k5` (5–7), `k8` (8–10), `k11` (11–13), `k14` (ab 14). Text ist immer `{k8:"…", k5?, k11?, k14?}`; fehlt
+eine Gruppe, gilt `k8`. Jede Spur baut gegen diese Formen mit eigenen Probedaten und tauscht sie aus, sobald die
+echten auf main liegen. Änderungen an der Form nur, wenn nötig, und dann hier und in `docs/kinder.md` nachtragen.
+
+- `kinder/pruefung.js` (KL): `start({gruppe})` → Zustand; `naechste(z)` → `{id, thema, art, fen, text, ziel, hilfe}` oder
+  `null`; `antwort(z, {ok, tipp, sek})` → Zustand; `ergebnis(z)` → `{stufe, kann:[thema], ueben:[thema], satz}`.
+- `kinder/stufen.js` (KL): `STUFEN` `[{id, titel, themen}]`; `lektionen(stufe, gruppe)` → `[{id, stufe, thema, titel, ziel,
+  schritte}]`; Schritt `{art:'zeig'|'zusammen'|'allein'|'spiel', fen, seite, text, zuege?, pfeile?, felder?, ziel?, hilfe?}`.
+  `art` einer Aufgabe: `zug` (ziel = erlaubte SAN), `felder` (ziel = Felder zum Antippen), `wahl` (ziel = Index).
+- `kinder/gegner.js` (KG): `zug(fen, {staerke:1..8, rng, rechne})` → UCI; `anpassen(staerke, ergebnis)` → Stärke;
+  `warnung(fen, uci)` → `null` oder `{art, felder, text}` (vor groben Fehlern des Kindes).
+- `kinder/aufgaben.json` (KG): `{v, themen:{<thema>:[[id, fen, zuege, schwierigkeit 1..5]]}}`.
+- `kinder/turnier.js` (KG): `plan({heute, turnier, minuten, stand})` → `[{tag, bausteine:[{typ, thema, minuten}]}]`; `REGELN`
+  (Turnierwissen als Lektionen im Format der Stufen).
+- Themen (gemeinsame Kennungen): `turm laeufer dame koenig springer bauer schlagen schach abwehr matt patt rochade
+  umwandlung enpassant wert gedeckt ungedeckt tausch drohung matt1 mattdame mattturm grundreihe schaefermatt gabel
+  fesselung spiess abzug mitte entwicklung italienisch schwarz_e4 schwarz_d4 fallen uhr beruehrt notation remis ruhe`.
+
+## KZ – Kinder: Zugang und Oberfläche (Eigentümer 29.12., Pilot 8 bis 10)
+
+**Ziel:** PLAN.md, Abschnitt 24, Punkte 1, 4, 6, 7, 8. „Wer spielt?“, getrennte Daten, die Kinderansicht und die
+Abläufe für Prüfung, Lektionen, Partie und Elternseite.
+**Grenzen:** neue Dateien `zugang.js`, `kinder/lauf.js`, `kinder/ansicht.js`, `kinder/kinder.css`, `tests/kz*.mjs`,
+`docs/kinder.md`; in `app.js`, `lernen.js`, `profil.js`, `partien.js`, `plan.js`, `lichess.js` nur, was für getrennte Zugänge
+nötig ist (Schlüssel über eine Funktion aus `zugang.js`), `index.html`, `sw.js` (nur Dateiliste, Nummer nicht), dazu
+`lanes/status/`, `handoff/`, Häkchen. In `app.js` arbeitet gleichzeitig co (CO.11): fremde Stellen nicht umbauen, vor
+jedem `ready` main hereinholen. Kein Name, kein Alter, kein Fortschritt im Repository, auch nicht in Tests („Kind A“).
+Kein Push. Nicht warten, Annahmen nennen. `ready` nach KZ.1, KZ.3 und KZ.5.
+
+- [ ] KZ.1 Zugänge: `zugang.js` liefert je Zugang die Speicherschlüssel und Datenbanknamen. Der erste Zugang behält die heutigen Schlüssel **unverändert** (kein Umzug, kein Verlust; Test: alter Stand vor und nach der Einführung bytegleich). Weitere Zugänge haben eigene Schlüssel für Lernstand, Einstellungen, Kompetenz, Partien, Profil; der persönliche Plan, das Profil vom PC und die Lichess-Anmeldung gehören nur zum ersten. Anlegen (Name frei wählbar, Altersgruppe, Zeichen aus eigenen SVG), Wechseln, Umbenennen, Löschen mit Rückfrage; Export und Import je Zugang. Gibt es nur einen Zugang, startet die App wie bisher; in den Einstellungen steht „Weiteren Zugang anlegen“. Ab zwei Zugängen fragt sie beim Start „Wer spielt?“ (merkt sich den letzten, ein Tipp genügt). Wechsel vom Kinderzugang zum ersten nur mit einer kleinen Hürde für Erwachsene.
+- [ ] KZ.2 Kinderansicht: eine Startseite mit einem großen nächsten Schritt („Weiter mit: Nichts verschenken“), darunter Weg, Spielen, Aufgaben, Für Eltern. Große Tippflächen (mindestens 56 px), Brett so groß wie möglich, ein Gedanke je Bildschirm, alles gesprochen, Tempo und Wiederholen immer da. Eigene, ruhige Gestaltung mit den vorhandenen Farben und Figuren, hell und dunkel; keine Punktejagd, keine Serie, die reißt, kein Vergleich.
+- [ ] KZ.3 Einstieg und Prüfung: „Weißt du schon, wie man Schach spielt?“ – „Ja“, „Ein bisschen“, „Noch nicht“. Bei „Ja“ und „Ein bisschen“ die Prüfung (`kinder/pruefung.js`), bei „Noch nicht“ gleich Stufe 0. Aufgaben am Brett (ziehen, Felder antippen, wählen), nach jeder Aufgabe eine kurze, ehrliche Rückmeldung mit Erklärung auf dem Brett; jederzeit abbrechen und später fortsetzen. Am Ende: was schon klappt, wo es losgeht, ein Knopf zum Start.
+- [ ] KZ.4 Lektionsablauf: zeigen, zusammen, allein, kleines Spiel; Erklärungen über `say`, damit die Vorführung greift; nach zwei Fehlversuchen Hilfe in Stufen, nach dem dritten zeigen und später noch einmal; Wiederholung über `lernen.js` in kleinen Portionen; Ende nach fünf bis zehn Minuten mit einem Satz, was gelernt wurde.
+- [ ] KZ.5 Partie gegen den Anfänger-Gegner (`kinder/gegner.js`): Farbe und Stärke wählt die App, „leichter“ und „schwerer“ gehen immer; Warnung vor groben Fehlern mit Zurücknehmen (abstellbar); auf Wunsch „Was will er?“; nach der Partie genau eine Sache, die gut war, und eine zum Üben, aus dieser Partie, auf dem Brett.
+- [ ] KZ.6 Für Eltern (hinter der kleinen Hürde): was sitzt, was als Nächstes kommt, wie man am echten Brett helfen kann; Turniertermin, Trainingsplan (`kinder/turnier.js`), Minuten je Tag; Export. Keine Zahl ohne Erklärung.
+- [ ] KZ.7 Prüfung im Browser: Handy 390×800 und Tablet 820×1180, hell und dunkel, vom ersten Öffnen bis zum Ende der Prüfung und einer Lektion; Wechsel der Zugänge ohne Datenverlust. Befund im Statusbericht. `docs/kinder.md`.
+
+## KL – Kinder: Prüfung, Lernweg und Texte (Eigentümer 29.12., Pilot 8 bis 10)
+
+**Ziel:** PLAN.md, Abschnitt 24, Punkte 2, 3, 6. Inhalte und Texte, geprüft am Brett.
+**Grenzen:** neue Dateien `kinder/pruefung.js`, `kinder/pruefung.json`, `kinder/stufen.js`, `kinder/stufen/*.json`,
+`tools/kinder.mjs`, `tests/kl*.mjs`, `docs/kinder-lernweg.md`, dazu `lanes/status/`, `handoff/`, Häkchen. Übrige Module nur lesen
+(`matt.js`, `faustregeln.js`, `blickschule.js`, `widerlegung.js`). Engine `STOCKFISH=$HOME/.local/bin/stockfish`, höchstens 8
+Fäden, vorab; das Gate rechnet nichts. Keine Texte, Level oder Figuren anderer Lern-Apps oder Bücher übernehmen;
+eigene Stellungen und Geschichten. Kein Push. Nicht warten. `ready` nach KL.1 und KL.3.
+**Sprache:** gutes Deutsch wie von einer Deutschlehrerin: kurze, vollständige Sätze, höchstens 12 Wörter bei `k8`, ein
+Gedanke je Satz, abwechslungsreiche Satzanfänge, keine Kette von „dann“, keine Verniedlichung, kein Lob ohne Grund
+(„Gut gesehen: Der Turm war ungedeckt.“), Fachwörter beim ersten Mal erklärt. Ein zweiter Durchgang prüft nur die Sprache.
+
+- [ ] KL.1 Prüfung: mindestens 36 Aufgaben zu den Themen der Stufen 0 bis 4, je Thema drei verschiedene Stellungen, damit eine Wiederholung nicht dieselben zeigt; Beginn in der Mitte, Auswahl nach den Antworten, 8 bis 14 Aufgaben je Durchgang, höchstens fünf Minuten; einmal Pech führt nicht zur niedrigsten Stufe. Ergebnis mit Stufe, Können, Übungsthemen und einem freundlichen, wahren Satz. Simulation mit fünf gedachten Kindern (kennt nichts, kennt Züge, kennt Regeln, verschenkt Figuren, kann einfache Taktik): jedes landet auf der richtigen Stufe.
+- [ ] KL.2 Stufe 0 und 1 (`k8`): je Figur eine Lektion, dann Schach, Abwehr, Matt, Patt, Rochade, Umwandlung, en passant.
+- [ ] KL.3 Stufe 2 und 3 (`k8`), das Herz des Piloten: Wert, gedeckt, ungedeckt, Tausch, „Was will er?“; Matt in einem Zug, mit Dame und König, mit zwei Türmen, Grundreihe, Schäfermatt setzen und abwehren. Je Thema mindestens zwei Lektionen mit je drei Aufgaben „allein“; jede Lösung eindeutig oder alle Lösungen zugelassen, mit chess.js und Stockfish geprüft.
+- [ ] KL.4 Stufe 4 und 5 (`k8`): Gabel, Fesselung, Spieß, Abzug; Mitte, Entwicklung, Rochade; Italienisch mit Weiß bis Zug 6 mit dem Warum je Zug; mit Schwarz 1…e5 und 1…d5; die Fallen, die auf Kinderturnieren vorkommen, und wie man ihnen ausweicht.
+- [ ] KL.5 Texte für `k5`, `k11`, `k14` zu Stufe 0 bis 3 (`k5`: sehr kurz, fast alles gezeigt; `k11`: mehr Hintergrund; `k14`: sachlich).
+- [ ] KL.6 `docs/kinder-lernweg.md`: Reihenfolge mit Begründung, Quellen zur Didaktik ohne Zitate, Zahl der festen Sätze für die Vertonung, offene Punkte.
+
+## KG – Kinder: Gegner, Aufgaben, Turnier (Eigentümer 29.12., Pilot 8 bis 10)
+
+**Ziel:** PLAN.md, Abschnitt 24, Punkte 3 (Stufe 6) und 5.
+**Grenzen:** neue Dateien `kinder/gegner.js`, `kinder/aufgaben.json`, `kinder/turnier.js`, `kinder/turnier.json`,
+`tools/kinder-aufgaben.mjs`, `tests/kg*.mjs`, `docs/kinder-gegner.md`, dazu `lanes/status/`, `handoff/`, Häkchen. Aufgabenquelle:
+`$HOME/.local/share/schachcoach/puzzle.csv` (Lichess, CC0; in `docs/lizenzen.md` ergänzen). Engine wie KL, höchstens 8
+Fäden. Kein Push. Nicht warten. Sprache wie KL. `ready` nach KG.1 und KG.3.
+
+- [ ] KG.1 Gegner in acht Stärken vom ersten Spiel bis etwa Vereinsanfänger: spielt wie ein Kind (sieht einfache Schläge, übersieht Deckungen, zieht Figuren heraus, greift gern an), Fehler nehmen mit der Stärke ab, nie sinnlose Selbstaufgabe in Serie, nie mehr als eine geschenkte Figur in vier Zügen; ab Stärke 3 rochiert er meist. Antwort unter einer Sekunde ohne Engine bis Stärke 5, darüber mit `rechne`. Turnier der Stärken gegeneinander (vorab, 200 Partien je Paar): jede Stärke gewinnt mindestens 60 % gegen die nächstschwächere. `anpassen`: nach zwei Siegen etwas stärker, nach zwei Niederlagen etwas schwächer.
+- [ ] KG.2 `warnung`: warnt nur vor echten groben Fehlern (Figur ungedeckt eingestellt, Dame angegriffen, Matt in einem Zug zugelassen), höchstens dreimal je Partie, nennt den Grund, nicht den besseren Zug.
+- [ ] KG.3 Aufgaben: je Thema `matt1 ungedeckt gabel fesselung spiess abzug grundreihe schaefermatt` mindestens 120 leichte Aufgaben (Wertung 400 bis 1000, kurze Lösung, wenige Figuren zuerst), nach Schwierigkeit 1 bis 5 geordnet, eindeutige Lösung geprüft, Dateigröße höchstens 250 kB.
+- [ ] KG.4 Turnierwissen (`REGELN`, `k8`): Schachuhr, berührt – geführt, Aufschreiben der Züge (mit Übung am Brett), Remis und Patt, was bei einem unmöglichen Zug geschieht, Schiedsrichter rufen, Hand geben, Ruhe vor dem Zug, nach einer Niederlage. Nach den Grundsätzen der FIDE-Regeln in eigenen Worten; wo Kinderturniere abweichen können, sagt der Text „Frag vor dem Turnier nach“.
+- [ ] KG.5 `plan`: Trainingsplan vom heutigen Tag bis zum Turniertermin (zwei Wochen bis drei Monate, 10 bis 20 Minuten je Tag, ein freier Tag je Woche): Aufbau, Wiederholung, Partien mit Uhr, letzte Woche ruhiger, am Tag davor nur Leichtes. Aufholen ohne Druck, wenn Tage ausfallen. Tests mit vier Terminen.
+- [ ] KG.6 `docs/kinder-gegner.md`: Aufbau, gemessene Stärken, Quellen, Zahl der festen Sätze.
+

@@ -830,3 +830,36 @@ erwähnen und das Abwägen lehren.
 
 Abnahmen: siehe TASKS.md, Punkt CO.11.
 
+## 24. Kinder und Einsteiger: ein eigener Coach (Eigentümer 29.12.2026)
+
+Auftrag: Die App ist bisher auf einen erfahrenen Erwachsenen abgestellt. Dazu kommt ein Coach für Kinder und alle, die
+gerade anfangen: Er fragt „Weißt du schon, wie man Schach spielt?“, stellt mit einer kleinen Prüfung schnell fest, was
+jemand kann, führt in das Spiel ein, lehrt die wichtigsten Züge und die ersten Eröffnungen und bereitet auf ein erstes
+Turnier vor. Entscheidungen: in derselben App mit eigenem Zugang; für mehrere Altersgruppen (5 bis 7, 8 bis 10, 11 bis
+13, ab 14); Pilot ist die Gruppe 8 bis 10 mit Regelkenntnis und einem Turnier in ein bis zwei Monaten.
+
+1. **Eigener Zugang.** Beim Öffnen „Wer spielt?“. Jeder Zugang hat seinen eigenen Fortschritt; vorhandene Daten bleiben
+   beim ersten Zugang und werden nie berührt. Namen, Alter und Fortschritt bleiben auf dem Gerät.
+2. **Prüfung statt Fragebogen.** Drei bis fünf Minuten am Brett: ziehen, schlagen, Schach erkennen und abwehren, Matt in
+   einem Zug, ungedeckte Figur finden, Rochade, Umwandlung, en passant, Patt. Beginn in der Mitte, dann leichter oder
+   schwerer. Am Ende sagt der Coach zuerst, was schon klappt, und wo es losgeht. Keine Note, keine Zahl.
+3. **Lernweg in kleinen Stufen.** (0) So ziehen die Figuren. (1) Schach, Matt, Patt und Sonderregeln. (2) Nichts
+   verschenken: Wert, gedeckt, ungedeckt, Tausch, die Frage „Was will er?“. (3) Matt setzen: in einem Zug, mit Dame und
+   Turm, Grundreihe, Schäfermatt setzen und abwehren. (4) Erste Taktik: Gabel, Fesselung, Spieß, Abzug. (5) Eröffnung:
+   Mitte, Figuren heraus, Rochade; Italienisch mit Weiß, 1…e5 und 1…d5 mit Schwarz, die häufigen Fallen auf
+   Kinderturnieren. (6) Turnier: Uhr, berührt – geführt, mitschreiben, Remis, was tun bei Fehlern, Pause, Fairness.
+4. **Jede Stufe gleich gebaut.** Zeigen auf dem Brett, zusammen, allein, kleines Spiel, später Wiederholung. Der Coach
+   erklärt immer, warum; er zeigt es auf dem Brett und spricht es (Abschnitte 14 bis 21 gelten weiter).
+5. **Partie gegen einen Gegner, den man schlagen kann.** Er spielt wie ein Anfänger, nicht wie eine gedrosselte
+   Maschine, passt sich an und verschenkt nichts Unsinniges. Der Coach hilft vor groben Fehlern und lässt zurücknehmen.
+6. **Sprache nach Alter.** Kurze Sätze in gutem Deutsch, keine Ketten von „und dann“, kein Lob ohne Grund, kein Druck:
+   keine Serie, die reißt, kein Vergleich mit anderen, Einheiten von fünf bis zehn Minuten mit gutem Ende.
+7. **Für Eltern.** Eine Seite mit dem, was schon sitzt, was als Nächstes kommt und wie man helfen kann; Turniertermin,
+   Trainingsplan bis dahin, Tagesbegrenzung.
+8. **Schutz.** Kein Konto, keine Anmeldung, kein Chat, keine Verbindung zu fremden Spielern, keine Werbung, keine
+   Auswertung außerhalb des Geräts.
+9. **Eigene Gestaltung und eigene Spiele.** Keine Nachbildung bekannter Lern-Apps, ihrer Figuren, Texte oder Level.
+
+Pilot zuerst: Zugang, Prüfung, Stufen 1 bis 3 und Partie für 8 bis 10; Abnahme mit einem Kind am Gerät; danach die
+übrigen Stufen und Altersgruppen. Abnahmen: siehe TASKS.md, Abschnitte KZ, KL und KG.
+

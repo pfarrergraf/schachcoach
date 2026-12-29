@@ -14,7 +14,7 @@ answers_dir  = "handoff/answers"
 # Seit dem Start von TE (28.12.) fehlen hier die Dateien, die TE ändern darf: app.js, lernen.js, partien.js, meine.js,
 # index.html, style.css, sw.js, saetze.js, seit dem Start von BE auch baum.js, seit BE.28 auch profil.js. Andere Spuren ändern sie laut ihren
 # Grenzen in TASKS.md nicht.
-shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md", "engine.js", "coach.js", "lichess.js", "muster.js", "plan.js", "kapitel.js", "folgen.js", "matt.js", "endspiele.js", "manifest.webmanifest"]
+shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md", "engine.js", "coach.js", "muster.js", "kapitel.js", "folgen.js", "matt.js", "endspiele.js", "manifest.webmanifest"]
 taboo_paths  = [".env", ".env.*", ".cache/", "_scratch/", "audio/", "plan.bin"]
 doc_paths    = ["TASKS.md", "lanes/", "handoff/", "docs/", "*.md"]
 
@@ -209,6 +209,25 @@ budget = { rounds_per_day = 100 }
 role = "opus"
 section = "VR"
 port = 8982
+budget = { rounds_per_day = 100 }
+
+# Kinder-Coach (Eigentümer 29.12.): drei Spuren mit eigenen Dateien unter kinder/, Schnittstelle in TASKS.md.
+[lanes.kz]
+role = "opus"
+section = "KZ"
+port = 8983
+budget = { rounds_per_day = 100 }
+
+[lanes.kl]
+role = "opus"
+section = "KL"
+port = 8984
+budget = { rounds_per_day = 100 }
+
+[lanes.kg]
+role = "opus"
+section = "KG"
+port = 8985
 budget = { rounds_per_day = 100 }
 
 [schedule]
