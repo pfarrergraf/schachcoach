@@ -15,6 +15,14 @@
   Kurzfassung nimmt als Grund den Weg entlang der schon gelieferten Zeile (`weg`: Matt oder Gewinn, den die Zeile nicht
   zurückschlägt), so steht „Schwarz gewinnt einen Läufer.“ beim Pflichtfall schon ohne Folge. `urteilMehr` nimmt nichts
   zurück (trägt die Folge nicht, bleibt `weg` Grund) und liefert `neu`: nur das sagt der Ablauf beim Zeigen der Folge. 20 Tests.
+- **CO.2 Teil 2** (77c7ef4): `runde(start, quellen, optionen)` in `coachpartie.js`, reiner Zustand mit `schritt()`
+  (Gegnerzug, eigener Zug mit Lage, Ende), `antworte(san)` (`weiter` | `wahl` | `nochmal` | `zeigen`), `waehle('meine'|'haupt')`,
+  `mehr(urteil)`, `beende()`, `abschluss()` (Abweichungen, was merken, Karten `z|<epd>|<SAN>`, neu gesehene Schlüssel).
+  Gegnerzug (`gegnerZug`, Zugriff an einer Stelle): `vorrat(fen)` → Baum (Anteil, im System, ohne Lücken) → `human.json`
+  (ab 2 %) → `book.json` (höchstens 30 cp hinter dem besten) → `spiele(fen)` (Stockfish). Ungesehenes zuerst (Schlüssel
+  `epd|SAN`, nur Züge ab 2 %). Lage vor dem eigenen Zug: Name (wenn neu), Gegnerzug, Abweichung/Fehler des Gegners,
+  Hinweis des Baums – nie der erwartete Zug. `urteilKurz` kennt `quellen.system` (Italienisch: 1.e4 ist der Zug des
+  Repertoires). `mehrSaetze(m)`: beim Zeigen der Folge nur Schritte und `neu`. 15 Tests (`tests/coachpartie-runde.test.mjs`).
 - Vorrat (Spur vr, Antwort 29.12.): wird als Quelle `wert` übergeben – die Werte kommen an einer Stelle herein
   (`zeilen()` in `coachpartie.js`: erst `wert`, dann `rechne`); gerechnet wird nur, was der Vorrat nicht kennt.
 
@@ -29,12 +37,16 @@
   sie mitten im Tausch ab (3.a3 hätte sonst „Schwarz gewinnt einen Springer“ ergeben).
 - In der Kurzfassung fehlt der ehrliche Satz „einen einfachen Grund gibt es hier nicht“, solange die Folge noch aussteht;
   sonst widerspräche ihm die Folge danach („gewinnt einen Läufer“).
+- Runde: Ende vor dem eigenen Zug, wenn die Zugnummer über dem gewählten Ende (12–15) liegt; „entschieden“ ab 300 cp
+  nach dem eigenen Zug (eine Figur), Matt und Remis immer. Nach dem zweiten Fehlversuch an einer Stelle spielt der Zustand
+  den Zug des Repertoires (sonst den besten) selbst, damit die Runde nie hängt. Zählt als Abweichung jeder erste Versuch,
+  der nicht der Zug des Repertoires ist (auch `gleich`); als Karte nur `ungenau`/`fehler` im ersten Versuch.
 - Autopilot: Zug des Systems = häufigster eigener Zug in den Geschwisterstellungen (andere Gegnerantworten auf denselben
   Zug), mindestens zwei; nur als Zusatz zu `ungenau`/`fehler`.
 
 ## Nächster Schritt
 
-CO.2 Teil 2: reiner Zustand der Runde in `coachpartie.js` mit Tests in `tests/coachpartie-runde.test.mjs` (Start ab Zug
-1/Lektion/Falle/Stellung, Gegnerzug im Baum nach Anteil gewichtet, außerhalb `human.json`/`book.json`, sonst Stockfish;
-jede Runde anders, Ungesehenes zuerst; Wahl bei `spielbar`, Zurücknehmen bei `ungenau`/`fehler`, nach dem zweiten
-Versuch Zug zeigen; Ende nach Zug 12–15 oder entschieden; Abschluss). Danach `coachpartie-lauf.js`.
+`coachpartie-lauf.js`: Ablauf auf dem Bildschirm mit übergebenem Kontext wie `baum.js` `baumSparring` (Brett, `say`,
+`ask`, `acts`, `input`, `choose`, `de`): Lage sagen, Urteil der Kurzfassung genau einmal, bei `wahl` die Knöpfe aus
+`WAHL`, bei `nochmal` Folge über `s.mehr` + `mehrSaetze` vorführen und zurücknehmen, Abschluss mit „Noch eine Runde“.
+Tests mit einem Schein-Kontext. Danach CO.3 (Fallen-Runde).
