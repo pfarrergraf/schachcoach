@@ -1,7 +1,7 @@
 {
   "lane": "zg",
-  "ready": "b8bdf7ebf65f6e2ccf239207def383a1ddb8e769",
-  "ready_base": "6e76403fd9660eb6b9b3c3a14bd34c212fd47e31",
+  "ready": "991adf5ab4bc96ec2441c4caa2b8c3e22c14fc84",
+  "ready_base": "d52f9f5752b27732d3a728e154ed0b63197e0981",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -14,10 +14,10 @@
       "since": "2026-12-29"
     }
   ],
-  "next": "Befund zg-tipp bereit (Ursache: eingereihte Vorführung startete nach input(); Tipp beendet Vorführung und wählt die Figur; neueste Blase und laufender Satz ganz im Bild, BE.8 geht vor). Weiter nach Reihenfolge des Integrators (zg-gut): ZG.8 – Zurück/Pause/Vor, „Überspringen“ und Tempo 1×/1,5×/2× (Einstellung und Schalter am Brett, S.rate aus voice.js nutzen) in allen geführten Abläufen (Lektion, Zeig mir, Kofferpacken, Sparring, Musterkarten, Fehlerkarte, Taktik-Folge, Blickschule); Tests je Ablauf: Überspringen lässt den Stand unverändert. Danach ZG.9, ZG.10, ZG.5 (warumFrage in kette.js soll die Stellung vor dem gefragten Zug an say() übergeben). C/FASSUNG in sw.js und app.js nicht anfassen (nur der Integrator, zg-sw); sw.js nur Dateiliste. Wächst app.js, GRUND['app.js'] in tests/te.test.mjs nachziehen (TE.7 hat kaum Luft). Vor ready: main hereinholen, Gate im Vordergrund mit timeout 600000 bis zum Prozessende. Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978, playwright-core aus /mnt/c/ai/1x1/node_modules, chromium_headless_shell-1255.",
+  "next": "Befund zg-tipp bereit, main (d52f9f5) hereingeholt, TE.7 GRUND app.js 47614 (CO.4 +98, zg-tipp +470) (Ursache: eingereihte Vorführung startete nach input(); Tipp beendet Vorführung und wählt die Figur; neueste Blase und laufender Satz ganz im Bild, BE.8 geht vor). Weiter nach Reihenfolge des Integrators (zg-gut): ZG.8 – Zurück/Pause/Vor, „Überspringen“ und Tempo 1×/1,5×/2× (Einstellung und Schalter am Brett, S.rate aus voice.js nutzen) in allen geführten Abläufen (Lektion, Zeig mir, Kofferpacken, Sparring, Musterkarten, Fehlerkarte, Taktik-Folge, Blickschule); Tests je Ablauf: Überspringen lässt den Stand unverändert. Danach ZG.9, ZG.10, ZG.5 (warumFrage in kette.js soll die Stellung vor dem gefragten Zug an say() übergeben). C/FASSUNG in sw.js und app.js nicht anfassen (nur der Integrator, zg-sw); sw.js nur Dateiliste. Wächst app.js, GRUND['app.js'] in tests/te.test.mjs nachziehen (TE.7 hat kaum Luft). Vor ready: main hereinholen, Gate im Vordergrund mit timeout 600000 bis zum Prozessende. Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978, playwright-core aus /mnt/c/ai/1x1/node_modules, chromium_headless_shell-1255.",
   "round": {
-    "turns": 45,
-    "minutes": 40,
+    "turns": 10,
+    "minutes": 8,
     "account": "c1"
   }
 }
