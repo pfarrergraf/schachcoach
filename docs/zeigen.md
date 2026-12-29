@@ -429,6 +429,12 @@ richtig liest, steht das Brett vor ihm wieder auf der Stellung vor dem gefundene
 („Stärkste Antwort deines Gegners: Sf6.“) nennt den Zug im Satz, die Schicht führt ihn vor, `still(850, p)` wartet darauf (sonst
 850 ms Pfeil), danach steht er per `B.set` auf dem Brett, ohne zweites Ziehen.
 
+Die Faustregel nach einer Folge (`faustSag` in `app.js`, gerufen von `faustFolge`, `faustNach`) kommt, wenn das Brett schon am Ende
+der Widerlegung steht. Ihr dritter Satz nennt aber Züge aus einer anderen Stellung: die Abwicklung ab der Stellung nach dem eigenen Zug
+(„Hier entsteht nach Txd8+ Kxd8 ein Damenendspiel …“) oder den eigenen Zug selbst („Hier kostet fxe5 … gegenüber Kxd7“). Darum bekommt
+dieser Satz seine Stellung über `say(…, {fen})` mit: nach dem Zug bei einer Abwicklung, sonst die Stellung davor. Die Schicht spielt
+dann genau diese Züge und kehrt danach zum echten Brett zurück. Die Sätze 1 und 2 nennen keine Felder und bleiben ohne Stellung.
+
 <!-- abdeckung:anfang -->
 Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs`: 13689 Texte, 22403 Sätze.
 

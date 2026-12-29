@@ -352,7 +352,9 @@ function faustRechne(fen,m,c,r=rechner(FAUST_BIS,c)){if(!faustMag(fen,m))return 
  return Fr.anwendung(fen,m.san,(f,o)=>!o?.alle&&c.has(f+' alle')?Promise.resolve(c.get(f+' alle')):r(f,o)).catch(sonst(null))}
 function faustSag(A,{anders=false,ohne1=false}={}){if(!klar(A?.regel))return;ank=0;if(A.vorrang){say(A.kontrolle,'');return}if(anders||!A.fertig)return;
  // BE.23: jeder Satz für sich; Gedanke und Bedingung stehen je Regel fest und sprechen, der letzte enthält Züge und bleibt stumm
- const S=ohne1&&A.regel.id=='figuren-tauschen'?A.saetze.slice(1):A.saetze;S.forEach((t,i)=>say(de(t),'',i<S.length-1?de(t):null));if(A.verweis)UEBEN=A.verweis;
+ // ZG.5: der letzte nennt die Abwicklung ab der Stellung nach dem Zug (hierAb) oder den Zug selbst; die Schicht führt sie dort vor
+ const S=ohne1&&A.regel.id=='figuren-tauschen'?A.saetze.slice(1):A.saetze,ab=A.abwicklung,f3=Fr.REGEL[A.regel.id].pruefung=='endspiel'&&ab.schritte.length?ab.schritte[0].fen:A.fen;
+ S.forEach((t,i)=>i<S.length-1?say(de(t),'',de(t)):say(de(t),'',null,{fen:f3}));if(A.verweis)UEBEN=A.verweis;
  if((A.endPruefung||A.pruefung)?.gilt===true)MERK_REGEL=(A.endPruefung?A.endRegel:A.regel).id}
 // nach einer gezeigten Folge mit Ergebnis E: Vorrang ohne Rechnung; sonst nur mit voll (die Aufgabe ist gelöst) die ganze Anwendung
 async function faustFolge(fen,m,E,c,{voll=false,ohne1=false}={}){const r=Fr.erkenne(fen,m.san).find(klar);if(r&&E&&E.art!='nichts'){ank=0;say(Fr.kontrolle(r.id),'');return}

@@ -761,9 +761,9 @@ const u17=(fall,{antworten=[],fr=Fr}={})=>{const app=datei('app.js'),code=app.sl
  const B={set(){},flag(){},arrows(){}};
  const analyse=async(fen,{multi})=>{gerechnet.push(fen);return (fall.werte[Wl.epd(fen)]||[]).slice(0,multi).map(([cp,,...pv])=>({cp,pv}))};
  const F=new Function('KARTE','Wl','Fr','Chess','B','RED','analyse','choose','alive','say','de','still','tick','wrongShow','sonst','ank','Date','ENDSPIELE','LESSONS','ending','lesson','$','K','LZ',
-  code+'\nreturn {beurteilt,partieZeig,richtigZeig,mitIdee,ANDERS,ueben:()=>UEBEN,setze:v=>{UEBEN=v}}')(
+  code+'\nreturn {beurteilt,partieZeig,richtigZeig,mitIdee,faustSag,ANDERS,ueben:()=>UEBEN,setze:v=>{UEBEN=v}}')(
   KARTE,Wl,fr,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.length?q.shift():(l.find(x=>x[2])||l[0])[1]},()=>{},
-  (t,c,v)=>{log.push([t,c,v,gerechnet.length]);return{remove(){},isConnected:false}},de,async()=>{},()=>{},async()=>{},x=>e=>x,null,{now:()=>0},
+  (t,c,v,o)=>{log.push([t,c,v,gerechnet.length,o]);return{remove(){},isConnected:false}},de,async()=>{},()=>{},async()=>{},x=>e=>x,null,{now:()=>0},
   ENDSPIELE,LESSONS,async E=>{geuebt.push(E.id);return{ok:true}},async L=>{geuebt.push(L.id)},()=>({replaceChildren(){}}),null,null);
  return {F,log,txt:()=>log.map(x=>ohneWer(x[0])).filter(x=>x!=RECHNEN),knoepfe,gerechnet,geuebt,q}};
 import {ENDSPIELE} from '../endspiele.js';import {LESSONS} from '../lessons.js';
@@ -804,6 +804,18 @@ test('BE.17: Regel gilt nicht, ohne Taktik (König und Bauer gegen König, Oppos
   assert.ok(!t.some(x=>x.includes(de(A.best.san))),t.join(' | '));assert.equal(r.F.ueben(),null)}});
 
 // BE.21: meldet faustregeln.js eine Absicht als nicht eindeutig (FR.5, Feld eindeutig), schweigt die Karte zur Regel ganz, auch der Satz zur Kontrolle
+test('ZG.5: Satz drei der Faustregel bekommt seine Stellung mit; die Schicht spielt dort genau die Abwicklung bzw. den Zug',async()=>{
+ const Zg=await import('../zeigen.js'),arten=new Set,LEER='8/8/8/8/8/8/8/K6k w - - 0 1';
+ for(const [k,fall] of Object.entries(FRW)){if(!fall.zug)continue;const m=Wl.zug(fall.fen,fall.zug),A=await Fr.anwendung(fall.fen,fall.zug,wie(fall));if(!A.saetze.length||A.vorrang||!A.fertig)continue;
+  const r=u17(fall);r.F.faustSag(A);const L=r.log.slice(-3),s3=de(A.saetze[2]);assert.deepEqual(L.map(x=>x[0]),A.saetze.map(de),k);
+  assert.deepEqual(L.slice(0,2).map(x=>x[4]),[undefined,undefined],k+': Sätze 1 und 2 ohne Stellung');const fen=L[2][4]?.fen,ab=A.abwicklung;
+  const z=Zg.vorfuehrung(s3,{fen,brett:LEER}).bilder.filter(b=>b.zug!=null).map(b=>b.zug);
+  if(Fr.REGEL[A.regel.id].pruefung=='endspiel'&&ab.schritte.length){arten.add('ab');assert.equal(fen,m.after,k);assert.deepEqual(z,ab.schritte.map(s=>s.san),k+' | '+s3)}
+  else{arten.add(/^Hier (ist|kostet) /.test(s3)?'zug':'still');assert.equal(fen,fall.fen,k);if(/^Hier (ist|kostet) /.test(s3))assert.equal(z[0],m.san,k+' | '+s3)}}
+ assert.deepEqual([...arten].sort(),['ab','still','zug'],'alle Arten von Satz drei');
+ const fall=FRW.kpk3,r=u17(fall);await r.F.beurteilt(Wl.zug(fall.fen,fall.zug),{fen:fall.fen},{knopf:'Weiter',rang:true});
+ const A=await Fr.anwendung(fall.fen,fall.zug,wie(fall)),x=r.log.find(y=>y[0]==de(A.saetze[2]));assert.equal(x?.[4]?.fen,fall.fen,'auch über beurteilt')});
+
 test('BE.21: Absicht nicht eindeutig: nach der Widerlegung kein Satz zur Faustregel, auch nicht zur Kontrolle',async()=>{
  const fall=FRW.pflicht,zwei=x=>x?.regel?{...x,regel:{...x.regel,eindeutig:false}}:x,
   MEHRDEUTIG={...Fr,erkenne:(f,z)=>Fr.erkenne(f,z).map(r=>({...r,eindeutig:false})),anwendung:async(...a)=>zwei(await Fr.anwendung(...a))};
@@ -915,7 +927,7 @@ test('BE.23: Sätze aus warum.json und Begleiter haben Ton und sprechen; Faustre
  // Faustregel: Sätze 1 und 2 stehen je Regel fest (ohne Zug und Zahl), Satz 3 nicht; app.js gibt sie einzeln aus
  for(const r of Object.values(Fr.REGEL))for(const t of [(r.art=='rat'?Fr.FEST.gedanke:Fr.FEST.faustregel).replace('{regel}',r.regel),Fr.FEST.bedingung.replace('{gilt}',r.gilt).replace('{nicht}',r.nicht)]){
   assert.doesNotMatch(t,/[{}]|…\S/,t);assert.equal(de(t),t)}
- assert.match(a,/S\.forEach\(\(t,i\)=>say\(de\(t\),'',i<S\.length-1\?de\(t\):null\)\)/)});
+ assert.match(a,/S\.forEach\(\(t,i\)=>i<S\.length-1\?say\(de\(t\),'',de\(t\)\):say\(de\(t\),'',null,\{fen:f3\}\)\)/)});
 
 // BE.24: Der Service Worker räumt Tonpakete auf, die der Tonindex nicht mehr nennt (beim Aktivieren und nach neu geladenem
 // Index); gültige Pakete bleiben offline. Nachgestellter Cache, Netz und Ereignisse; der echte Tonindex wird nicht gelesen.
