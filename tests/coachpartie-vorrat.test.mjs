@@ -16,6 +16,9 @@ test('Vorrat: Pakete je System, ohne System nach Farbe; ohne Paket keine Quellen
  assert.deepEqual(Co.vorratIds({system:'london'}),['london']);assert.deepEqual(Co.vorratIds({system:'slav'}),['slaw']);
  assert.deepEqual(Co.vorratIds({system:'ital'}),[]);assert.deepEqual(Co.vorratIds({farbe:'schwarz'}),['caro','slaw']);
  assert.deepEqual(Co.vorratIds({farbe:'weiss'}),['london']);assert.deepEqual(Co.vorratIds(),[]);
+ assert.deepEqual(Co.vorratIds({farbe:'weiss',pfad:['d4','e5']}),['london']);assert.deepEqual(Co.vorratIds({farbe:'weiss',pfad:['e4','e5']}),[]);
+ assert.deepEqual(Co.vorratIds({farbe:'schwarz',pfad:['e4','c6']}),['caro']);assert.deepEqual(Co.vorratIds({farbe:'schwarz',pfad:['e4','c5']}),[]);
+ assert.deepEqual(Co.vorratIds({farbe:'schwarz',pfad:['d4','d5']}),['slaw']);
  for(const id of new Set(Object.values(Co.VORRAT_DES_SYSTEMS)))assert.ok(fs.existsSync(new URL('../vorrat/'+id+'.json',import.meta.url)),id);
  assert.deepEqual(Co.vorratQuellen([]),{});assert.deepEqual(Co.vorratQuellen([null]),{})});
 
@@ -57,6 +60,26 @@ test('mitVorrat: lädt die Pakete zum Start, fehlende Pakete lassen die Quellen 
  const geladen=[],q={rechne:nie};
  const a=await mitVorrat(q,{system:'london'},async id=>{geladen.push(id);return L});
  assert.deepEqual(geladen,['london']);assert.equal(typeof a.wert,'function');assert.equal(a.rechne,nie);
- const b=await mitVorrat(q,{farbe:'schwarz',pfad:['e4']},async id=>{geladen.push(id);throw new Error('offline')});
+ const b=await mitVorrat(q,{farbe:'schwarz'},async id=>{geladen.push(id);throw new Error('offline')});
  assert.deepEqual(geladen,['london','caro','slaw']);assert.deepEqual(b,q);
  const c=await mitVorrat(q,{system:'ital'},async()=>{throw new Error('nie')});assert.deepEqual(c,q)});
+
+test('Folge (urteilMehr) mit Vorrat: gerechnet nur, was der Vorrat nicht kennt (alle=true oder Stellung ohne Knoten)',async()=>{
+ const f=fen('d4 e5'),z=[];const q={...V,rechne:(x,o={})=>{z.push([epd(x),!!o.alle]);return rechne(x,o)}};
+ const k=await Co.urteilKurz(f,'c4',q);assert.equal(k.stufe,'fehler');assert.equal(z.length,0);
+ const m=await Co.urteilMehr(k,q);for(const [e,alle] of z)assert.ok(alle||!L.k[e],'gerechnet, obwohl im Vorrat: '+e);assert.ok(m.satz.length);
+ // Gegenprobe: eine Stellung des Vorrats geht ohne Rechnung an widerlegung.js
+ const r=[];await Co.urteilMehr(await Co.urteilKurz(f,'e3',V),{...V,rechne:(x,o={})=>{r.push([epd(x),!!o.alle]);return rechne(x,o)}});
+ for(const [e,alle] of r)assert.ok(alle||!L.k[e],'gerechnet, obwohl im Vorrat: '+e)});
+
+// Pflichtfall der Browserprüfung (CO.9) mit dem Vorrat als erster Quelle, wie in der App (mitVorrat: Falle mit Weiß -> london)
+test('London 6 mit Vorrat: dieselben Abzweigungen, Variante 1 bestanden ohne Rechnung, h3 bleibt Fehler mit …Sxc2+',async()=>{
+ const {FOLGEN}=await import('../folgen.js'),mensch=lade('human.json');
+ const falle=Co.falleAusFolge(FOLGEN.find(x=>x.id=='zeig-london-autopilot'),baum),ohne=Co.varianten(falle,{baum,mensch}),mit=Co.varianten(falle,{baum,mensch,...V});
+ assert.deepEqual(mit.map(v=>v.zug),ohne.map(v=>v.zug));for(const z of ['Bb4','Nb4','Qa3'])assert.ok(mit.some(v=>v.zug==z),z);
+ const v1=mit[0];assert.equal(v1.zug,'Nb4');
+ const spiele=async(q,statt={})=>{const s=Co.runde(Co.falleStart(falle,v1),q,{rng:()=>0}),A={};
+  for(let i=0;i<80;i++){const x=await s.schritt();if(x.art=='ende'||x.art=='aus')break;if(x.art!='du')continue;const z=v1.linie[s.hist.length];
+   for(const w of statt[z]||[])A[w]={r:await s.antworte(w),drohung:s.offen.drohung};A[z]=await s.antworte(z)}return{s,A}};
+ const a=await spiele({baum,mensch,...V,rechne:nie});assert.equal(a.s.ende,'falle');assert.equal(a.s.hist.at(-1).san,'a3');assert.equal(a.s.abschluss().bestanden,true);
+ const b=await spiele({baum,mensch,...V,rechne},{Nd4:['h3']});assert.equal(b.A.h3.r.urteil.stufe,'fehler');assert.equal(b.A.h3.drohung,'…Nxc2+')});

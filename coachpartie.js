@@ -142,7 +142,9 @@ export async function urteilKurz(fen,zug,quellen={}){const m=Wl.zug(fen,zug);if(
  if(k&&haupt&&m.san!=haupt&&schlecht){const s=systemZug(k.B,k.id);if(s&&s.zug==m.san)o.autopilot=s}
  if(schlecht){o.weg=ich?weg(m.after,ich.pv.slice(1)):null;o.mehr=!!rechneVon(q)}
  await waLaden(q);o.gruende=gruende(o,q);o.satz=satz(o);return o}
-const rechneVon=q=>q.rechne||(q.wert&&(f=>q.wert(f)));
+// für widerlegung.js: vorgerechnete Zeilen zuerst; alle=true (eine Zeile je legalem Zug) kann der Vorrat nicht, das rechnet der Browser
+const rechneVon=q=>{const r=q.rechne,w=q.wert;if(!w)return r||null;
+ return(f,o={})=>{if(!o.alle||!r){let v=null;try{v=w(f);if(!Wl.lies(f,v))v=null}catch{v=null}if(v||!r)return v}return r(f,o)}};
 // Rest auf Abruf: bei ungenau und Fehler die Folge, was der Gegner jetzt tut (widerlegung.js); Gründe und Satz neu, Stufe bleibt.
 // neu = Gründe, die die Kurzfassung noch nicht gesagt hat: der Ablauf sagt beim Zeigen der Folge nur sie, nie den Satz noch einmal.
 export async function urteilMehr(o,quellen={}){if(!o.mehr)return o;const r={...o,mehr:false};
@@ -521,10 +523,12 @@ export function heuteItems(items,{max=1}={}){const n={},m=new Map;for(const it o
  return[...m.values()].sort((a,b)=>b.n-a.n).slice(0,max).map(x=>({id:'co|'+x.system,typ:'coach',art:'partie',...x,sek:K.HEUTE_SEK}))}
 
 // ---------- Vorrat (Spur vr, vorrat.js, docs/vorrat.md): erste Quelle für Werte und Gegnerzüge. Zugriff auf die Pakete nur hier.
-// Pakete heißen anders als die Systeme des Baums (slav -> slaw); ohne System (Fallen-Runde) nach Farbe.
+// Pakete heißen anders als die Systeme des Baums (slav -> slaw); ohne System (Fallen-Runde) nach Farbe und erstem Zug des Wegs
+// (Italienisch, Drachen: kein Paket, nichts laden), ohne Weg alle Pakete der Farbe.
 export const VORRAT_DES_SYSTEMS={london:'london',caro:'caro',slav:'slaw'};
-export const vorratIds=({system=null,farbe=null}={})=>system?(VORRAT_DES_SYSTEMS[system]?[VORRAT_DES_SYSTEMS[system]]:[])
- :farbe=='weiss'?['london']:farbe=='schwarz'?['caro','slaw']:[];
+export const vorratIds=({system=null,farbe=null,pfad=null}={})=>{if(system)return VORRAT_DES_SYSTEMS[system]?[VORRAT_DES_SYSTEMS[system]]:[];
+ const [a,b]=pfad||[];if(farbe=='weiss')return!a||a=='d4'?['london']:[];
+ if(farbe=='schwarz')return!a?['caro','slaw']:a=='d4'?['slaw']:a=='e4'&&(!b||b=='c6')?['caro']:[];return[]};
 // pakete (geladen, null = fehlt) -> Quellen {vorrat, wert} oder {} (dann wie bisher Baum, human.json, Rechnung):
 //  wert(fen)    alle eingeordneten Züge der Stellung als Zeilen wie rechne: cp aus Sicht des Ziehenden (Wert der Stellung minus Abstand),
 //               pv = Zug und Folge (f, sonst der Weg des Baums), depth = Tiefe des Zugs

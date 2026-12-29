@@ -253,8 +253,11 @@ spielt normal weiter, die Variante zählt dann nicht. Tests: `tests/coachpartie-
   unverändert; `app.js` fügt den Baustein wie Kofferpacken und Sparring in den Plan ein (eine Zeile, Startgröße zählt: TE.7).
 - Beide Abläufe holen ihre Quellen an einer Stelle (`coLauf` in `app.js`): Baum, `human.json`, `book.json`, Warum, Rechnung
   im Browser, Stockfish auf der Stufe; davor der Vorrat (`mitVorrat` in `coachpartie-lauf.js`): Pakete je System
-  (`VORRAT_DES_SYSTEMS`: london, caro, slav → slaw), in der Fallen-Runde nach Farbe (Weiß: london, Schwarz: caro und slaw).
-  `vorratQuellen` in `coachpartie.js` ist der einzige Zugriff auf die Pakete. Fehlt ein Paket (offline ohne Kopie,
+  (`VORRAT_DES_SYSTEMS`: london, caro, slav → slaw), in der Fallen-Runde nach Farbe und erstem Zug (Weiß 1.d4: london; Schwarz 1.d4: slaw, 1.e4 c6: caro; Italienisch und Drachen: keins).
+  `vorratQuellen` in `coachpartie.js` ist der einzige Zugriff auf die Pakete. Die Folge zu einem Urteil (`widerlegung.js`) nimmt
+  die Zeilen des Vorrats ebenfalls zuerst; gerechnet wird nur mit `alle` (eine Zeile je legalem Zug) und an Stellungen ohne Knoten.
+  Annahme: mit dem Vorrat zuerst greift der Filter `lu` (Linien, die du noch nicht kennst) des Baums in London und Caro-Kann kaum
+  noch; der Gegner spielt, was echte Gegner spielen. Fehlt ein Paket (offline ohne Kopie,
   Italienisch, Drachen), bleibt es bei Baum, Büchern und Rechnung. `vorrat.js` steht in der Dateiliste von `sw.js`.
 
 ## Fallen-Runde vertiefen (CO.9)
