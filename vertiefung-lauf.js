@@ -1,5 +1,5 @@
 // „Mehr wissen“ (VT.4): die vier Wege der Vertiefung auf dem Bildschirm. Bekommt wie baum.js einen Kontext von app.js:
-// ctx = {B, say, ask, acts, choose, input, pause, tick, alive, line, bar, talk, hush, quiet, wert?}. Zuschauen läuft über
+// ctx = {B, say, ask, acts, choose, input, pause, tick, alive, line, bar, talk, hush, quiet, rechne?}. Zuschauen läuft über
 // folgen.js (`zeige`, gleiche Knöpfe Zurück/Pause/Vor, Pfeile, Zeichen), selbst spielen über input/choose. Jeder Weg hat den
 // Knopf „Zur Auswahl“ und lässt sich damit jederzeit verlassen; der Lauf kehrt dann zurück, ohne die Lektion abzubrechen.
 // Sätze und Werte kommen aus vertiefung.js (FEST, daten); Beschreibung: docs/vertiefung.md.
@@ -8,6 +8,8 @@ import {de} from './explain.js';
 import * as Fo from './folgen.js';
 import * as Vt from './vertiefung.js';
 import * as Ln from './lernen.js';
+import * as Co from './coachpartie.js';
+import * as Wl from './widerlegung.js';
 
 const RAUS_T='Zur Auswahl';
 class Raus extends Error{}
@@ -34,8 +36,27 @@ export function folgeMatts(E){const W=Vt.daten(E);if(!W?.matts.length)return nul
   return{k:M.titel,s:[...Vt.spiele(E.zuege).zuege,...(Vt.spiele(M.ab||'',W.start).zuege)].map(m=>m.san).join(' '),z:[de(Vt.satzMatt(M,E.seite)),[z.join(' '),de(Vt.satzMattEnde(E,M))]]}});
  return{id:'vt-fallen',side:E.seite,titel:Vt.FEST.wegFallen,teile:T}}
 
-// ---------- 2. Sitzung eines Wegs: Knopf „Zur Auswahl“ neben allen anderen, alive wirft dann Raus (nicht Stop)
-function sitzung(ctx,warte){let raus=false,vor=null;const weck=[];
+// ---------- 2. Urteil über einen gespielten Zug (VT.8 a): coachpartie.js urteilKurz (CO.1) mit den Werten aus Vt.daten (wert),
+// ohne Zug der Linie (den gesuchten Zug nennt danach „Gesucht war“); fehlen sie, die Rechnung im Browser (rechne), wenn der Kontext sie mitbringt. urteilMehr
+// nicht: Es rechnet Stellungen, die die Daten nicht kennen. ->
+// {stufe, ok (bester oder gleich), wieder (die Frage kommt später noch einmal: alles unter „spielbar“), saetze:[Urteil mit Abstand],
+//  folge:[chess.js-Züge nach dem gespielten Zug, höchstens Wl.K.WEG_MAX]} oder null (keine Werte)
+const STUFE_OK=['bester','gleich'],STUFE_KLASSE={bester:'good',gleich:'good',spielbar:'',ungenau:'trap',fehler:'trap'};
+export async function urteil(fen,ist,{wert=null,rechne=null}={}){const m=zugIn(fen,ist);if(!m)return null;
+ const zeilen=async f=>{const v=wert?.(f);if(v)return v;if(!rechne)return null;try{return await rechne(f,{alle:false,multi:Co.K.MULTI})}catch{return null}};
+ let u;try{u=await Co.urteilKurz(fen,ist,{wert:wert||undefined,rechne:rechne||undefined})}catch{return null}
+ if(!u.fertig||!u.stufe)return null;
+ const t=[u.satz];
+ if(!STUFE_OK.includes(u.stufe)&&u.abstand!=null&&!u.gruende.some(g=>g.art=='abstand'))
+  t.push(u.abstand>=Co.K.KAPPE_CP?Co.fuell(Co.FEST.entschieden,{best:u.bester}):Co.fuell(Vt.FEST.abstand,{cp:Wl.bauern(u.abstand)}));
+ // Folge des gespielten Zugs: seine Zeile vor dem Zug, sonst die beste Zeile danach
+ let folge=[];if(!STUFE_OK.includes(u.stufe)){const z=Wl.lies(fen,await zeilen(fen)||[])?.z.find(x=>x.san==m.san);
+  const p=z?z.pv.slice(1):Wl.lies(m.after,await zeilen(m.after)||[])?.z[0]?.pv||[];let f=m.after;
+  for(const x of p.slice(0,Wl.K.WEG_MAX)){const y=zugIn(f,{from:x.slice(0,2),to:x.slice(2,4),promotion:x[4]});if(!y)break;folge.push(y);f=y.after}}
+ return{stufe:u.stufe,ok:STUFE_OK.includes(u.stufe),wieder:!['bester','gleich','spielbar'].includes(u.stufe),klasse:STUFE_KLASSE[u.stufe],bester:u.bester,saetze:t,folge}}
+
+// ---------- 3. Sitzung eines Wegs: Knopf „Zur Auswahl“ neben allen anderen, alive wirft dann Raus (nicht Stop)
+function sitzung(ctx,warte,Q={}){let raus=false,vor=null;const weck=[];
  const verlass=()=>{raus=true;ctx.hush?.();const v=vor;vor=null;v?.();for(const f of weck.splice(0))f()};
  const alive=()=>{ctx.alive();if(raus)throw new Raus};
  const acts=l=>{vor=l.find(x=>x?.[0]=='Vor')?.[1]||null;ctx.acts([...l,[RAUS_T,verlass]])};
@@ -49,36 +70,46 @@ function sitzung(ctx,warte){let raus=false,vor=null;const weck=[];
   setze:(fen,side,last=null)=>{ctx.B.set(fen,{side,...(last?{last}:{})})},
   // Zug des Gegners (oder der Gegenseite) auf dem Brett
   ziehe:async(fen,san,side)=>{await ctx.pause(450);alive();const m=zugIn(fen,san);ctx.B.set(m.after,{side,last:m});ctx.tick?.();return m},
-  // eigener Zug: Frage, Eingabe, Vergleich; falsch -> richtigen Zug zeigen. -> {ok, ist, m (der richtige Zug)}
+  // eigener Zug: Frage, Eingabe, Vergleich. Richtig -> weiter. Sonst (VT.8 a) das Urteil über den gespielten Zug (Stufe mit
+  // Abstand, auch „geht auch“), der Zug und seine Folge auf dem Brett, dann der gesuchte Zug mit Pfeil und erst auf „Weiter“ die
+  // nächste Frage. Ohne Werte nur der gesuchte Zug. -> {ok, ist, m (der gesuchte Zug), stufe|null, wieder (später noch einmal fragen)}
   selbst:async(fen,soll,side,{frage=Vt.FEST.deinZug,grund=null}={})=>{S.frage(frage);const r=await S.input(side);const ist=r?.m?.san;
-   const m=zugIn(fen,soll);ctx.ask('');ctx.B.set(m.after,{side,last:m});
-   if(ist==soll)S.sag(Vt.FEST.richtig+(grund?' '+grund:''),'good');
-   else{ctx.B.arrows?.([[m.from,m.to,'#15781b']]);S.sag(Vt.satzGesucht(soll)+(grund?' '+grund:''),'trap')}
-   await ctx.pause(600);alive();return{ok:ist==soll,ist,m}},
+   const m=zugIn(fen,soll),gr=grund?' '+grund:'';ctx.ask('');
+   if(ist==soll){ctx.B.set(m.after,{side,last:m});S.sag(Vt.FEST.richtig+gr,'good');await ctx.pause(600);alive();return{ok:true,ist,m,stufe:'bester',wieder:false}}
+   const u=ist?await urteil(fen,ist,Q):null;alive();
+   if(u){const x=zugIn(fen,ist);ctx.B.set(x.after,{side,last:x});for(const t of u.saetze)S.sag(t,u.klasse,true);
+    const F=u.folge;if(F.length){S.sag(Co.fuell(Vt.FEST.erlaubt,{gegner:side=='w'?'Schwarz':'Weiß'})+' '+(Vt.satzZug(x.after,F[0].san,null,F[2]?.san)||F[0].san+'.'),'',true);
+     for(const y of F){await ctx.pause(750);alive();ctx.B.set(y.after,{side,last:y})}await ctx.pause(900);alive()}}
+   ctx.B.set(m.after,{side,last:m});ctx.B.arrows?.([[m.from,m.to,'#15781b']]);S.sag(Vt.satzGesucht(soll)+gr,u?.ok?'good':'trap');
+   await S.choose([['Weiter',1,1]]);return{ok:!!u?.ok,ist,m,stufe:u?.stufe??null,wieder:u?u.wieder:true}},
   ende:()=>{ctx.hush?.();ctx.ask('');ctx.acts([])}};
  return S}
 // Rahmen: Ergebnis {weg, gefragt, richtig, verfehlt:[{fen, soll, ist}], fragen:[{fen, soll, ist, ok}], raus}; fragen für VT.5
-// (Lernstand, uebergabe); ist = null heißt: ohne Antwort verlassen
-async function rahmen(ctx,weg,opt,f){const S=sitzung(ctx,opt.warte),R={weg,gefragt:0,richtig:0,verfehlt:[],fragen:[],raus:false};
+// (Lernstand, uebergabe; eine wiederholte Frage steht zweimal darin, die schlechtere Antwort zählt); ist = null heißt: ohne
+// Antwort verlassen
+async function rahmen(ctx,E,weg,opt,f){const S=sitzung(ctx,opt.warte,{wert:Vt.daten(E)?.wert,rechne:ctx.rechne}),R={weg,gefragt:0,richtig:0,verfehlt:[],fragen:[],raus:false};
  const zaehle=(fen,soll,r)=>{const x={fen,soll,ist:r.ist??null};R.gefragt++;R.fragen.push({...x,ok:!!r.ok});if(r.ok)R.richtig++;else R.verfehlt.push(x)};
  try{ctx.talk?.replaceChildren?.();ctx.ask('');await f(S,zaehle,R)}catch(e){if(!(e instanceof Raus))throw e;R.raus=true}
  S.ende();return R}
 
-// ---------- 3. Die vier Wege
+// ---------- 4. Die vier Wege
 // „Was Schwarz versuchen kann“: jede Antwort vorgespielt (Anteil, eigene Antwort, Grund, Lage), danach als Frage
-export const versuch=(ctx,E,opt={})=>rahmen(ctx,'versuch',opt,async(S,zaehle)=>{const W=Vt.daten(E),side=E.seite;
+// Nach einem Fehler (unter „spielbar“, siehe urteil) kommt dieselbe Frage am Ende noch einmal, einmal je Frage.
+export const versuch=(ctx,E,opt={})=>rahmen(ctx,E,'versuch',opt,async(S,zaehle)=>{const W=Vt.daten(E),side=E.seite,nochmal=[];
  await S.zeige(folgeVersuch(E));S.sag(Vt.FEST.selbstFrage);
- for(const a of W.antworten){const m1=zugIn(W.start,a.zug);S.setze(W.start,side);await S.ziehe(W.start,a.zug,side);
-  const g=Vt.satzZug(m1.after,a.antwort,a.b,Vt.weg(a)[2]);
-  zaehle(m1.after,a.antwort,await S.selbst(m1.after,a.antwort,side,{frage:Vt.satzFrage(a,side),grund:g}))}});
+ const frage=async a=>{const m1=zugIn(W.start,a.zug);S.setze(W.start,side);await S.ziehe(W.start,a.zug,side);
+  const g=Vt.satzZug(m1.after,a.antwort,a.b,Vt.weg(a)[2]),r=await S.selbst(m1.after,a.antwort,side,{frage:Vt.satzFrage(a,side),grund:g});
+  zaehle(m1.after,a.antwort,r);return r};
+ for(const a of W.antworten)if((await frage(a)).wieder)nochmal.push(a);
+ if(nochmal.length){S.sag(Vt.FEST.nochmal);for(const a of nochmal)await frage(a)}});
 // „Vorteil auskosten“ (unter K.BEQUEM_CP „Wie es weitergeht“): Verwertung vorgespielt, dann selbst gegen die beste Verteidigung
-export const auskosten=(ctx,E,opt={})=>rahmen(ctx,'auskosten',opt,async(S,zaehle)=>{const W=Vt.daten(E),Vw=W.verwertung,side=E.seite;
+export const auskosten=(ctx,E,opt={})=>rahmen(ctx,E,'auskosten',opt,async(S,zaehle)=>{const W=Vt.daten(E),Vw=W.verwertung,side=E.seite;
  await S.zeige(folgeVerwertung(E));S.sag(Vt.vorteil(Vw)?Vt.FEST.selbstAuskosten:Vt.FEST.selbstWeiter);let fen=W.start;S.setze(fen,side);
  for(const [i,x] of Vw.schritte.entries()){if(i%2==0){fen=(await S.ziehe(fen,x.zug,side)).after;continue}
   const r=await S.selbst(fen,x.zug,side);zaehle(fen,x.zug,r);fen=r.m.after}
  const l=Vt.satzLage(Vw.cp);S.sag(Vt.ergebnis(fen,side,W.start).satz+(l?' '+l:''))});
 // „Fallen und Matts“: zuschauen, dann die Züge der Seite, die mattsetzt oder die Falle stellt, selbst spielen (Brett aus ihrer Sicht)
-export const fallen=(ctx,E,opt={})=>rahmen(ctx,'fallen',opt,async(S,zaehle)=>{const W=Vt.daten(E);
+export const fallen=(ctx,E,opt={})=>rahmen(ctx,E,'fallen',opt,async(S,zaehle)=>{const W=Vt.daten(E);
  await S.zeige(folgeMatts(E));
  for(const M of W.matts){const side=M.seite;S.sag(M.art=='matt'?Vt.FEST.selbstMatt:Vt.FEST.selbstFalle);if(side!=E.seite)S.sag(Vt.satzDuSpielst(side));
   let fen=M.fen;S.setze(fen,side);
@@ -90,7 +121,7 @@ export function waehle(A,rng=Math.random){const w=A.map(a=>a.anteil??0.02),s=w.r
  for(const [i,a] of A.entries()){r-=w[i];if(r<0)return a}return A.at(-1)}
 // „Ausspielen“: gegen den Coach entlang der Antworten (eigene Antwort und Folge); nach der Partie die Stelle der Abweichung.
 // Die Coach-Partie der Spur co ersetzt diesen einfachen Ablauf, sobald sie auf main liegt.
-export const ausspielen=(ctx,E,opt={})=>rahmen(ctx,'ausspielen',opt,async(S,zaehle,R)=>{const W=Vt.daten(E),side=E.seite,rng=opt.rng||Math.random;
+export const ausspielen=(ctx,E,opt={})=>rahmen(ctx,E,'ausspielen',opt,async(S,zaehle,R)=>{const W=Vt.daten(E),side=E.seite,rng=opt.rng||Math.random;
  for(;;){S.sag(Vt.FEST.ausspielen);const a=waehle(W.antworten,rng),wg=Vt.weg(a);S.setze(W.start,side);
   let fen=(await S.ziehe(W.start,a.zug,side)).after,ab=null;
   for(const [i,z] of wg.entries()){if(i%2){const m=zugIn(fen,z);if(!m)break;fen=(await S.ziehe(fen,z,side)).after;continue}
@@ -108,7 +139,7 @@ export async function mehrWissen(ctx,E,opt={}){const L=Vt.wege(E),erg=[];
   if(v==null)break;erg.push(await LAUF[v](ctx,E,opt))}
  ctx.acts([]);return erg}
 
-// ---------- 4. Lernstand (VT.5): Fragen der Vertiefung als Zugkarten von lernen.js (`z|<epd>|<SAN>`, gleiche IDs wie Lektions-,
+// ---------- 5. Lernstand (VT.5): Fragen der Vertiefung als Zugkarten von lernen.js (`z|<epd>|<SAN>`, gleiche IDs wie Lektions-,
 // Ketten- und Baumkarten), keine eigene Buchführung. Gebucht werden nur Züge der Seite des Eintrags (E.seite): In „Fallen und
 // Matts“ spielt der Lernende manchmal die Gegenseite, das ist nicht sein Repertoire.
 const zielVon=(kat,E,fen)=>({l:'vt:'+E.zuege,art:'main',titel:'Vertiefung: '+(E.name?Vt.nameText(E.name):E.zuege),gruppe:gruppeVon(kat,E),runde:'vertiefung',nr:+fen.split(' ')[5]||1});

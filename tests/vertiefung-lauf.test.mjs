@@ -12,11 +12,11 @@ function sollKarte(E){const W=Vt.daten(E),o=new Map,put=(fen,z)=>o.set(epd(fen)+
  return o}
 // Kontext-Attrappe wie in tests/folgen.test.mjs und tests/baum.test.mjs
 function attrappe({zug='richtig',wahl=()=>undefined,E=ENG,bei=null}={}){const log=[],gesagt=[],K=sollKarte(E);let kn=[];
- const B={fen:new Chess().fen(),side:null,can:null,pfeile:[],set(f,o){this.fen=f;this.side=o?.side},arrows(a){this.pfeile=a},badge(){}};
+ const B={fen:new Chess().fen(),side:null,can:null,pfeile:[],set(f,o){this.fen=f;this.side=o?.side;log.push('brett:'+f)},arrows(a){this.pfeile=a},badge(){}};
  const ctx={B,acts:l=>{kn=l;bei?.('acts',l,ctx)},say:(t,c,v)=>{log.push(t);if(v!==null)gesagt.push(t);bei?.('say',t,ctx)},ask:t=>{if(t){log.push('?'+t);gesagt.push(t)}},
   bar(){},line(){},tick(){},alive(){},talk:{replaceChildren(){}},hush(){},quiet:()=>Promise.resolve(),pause:async()=>{},
   choose:async l=>{log.push('choose:'+l.map(x=>x[0]).join('/'));const w=wahl(l,ctx);if(w!==undefined)return w;if(l[0][0]=='Noch einmal')return 0;return l[0][1]},
-  input:async side=>{B.can=side;bei?.('input',side,ctx);const soll=K.get(epd(B.fen)+'|'+new Chess(B.fen).turn());const san=zug=='richtig'?soll:zug;
+  input:async side=>{B.can=side;bei?.('input',side,ctx);const soll=K.get(epd(B.fen)+'|'+new Chess(B.fen).turn());const san=typeof zug=='function'?zug(B.fen,soll):zug=='richtig'?soll:zug;
    if(san===null)return new Promise(()=>{});const m=new Chess(B.fen).move(san);B.set(m.after,{side});return{m}}};
  return{ctx,log,gesagt,knoepfe:()=>kn,druck:t=>kn.find(k=>k[0]==t)[1]()}}
 const warte=()=>new Promise(r=>setImmediate(r)),opt={warte};
@@ -32,7 +32,10 @@ test('Wege des Englund-Gambits: Folgen im Format von folgen.js, spielbar, jede Z
 test('Was Schwarz versuchen kann: alle Antworten vorgespielt, dann jede als Frage; falsch kommt mit dem gesuchten Zug zurück',async()=>{
  const kn=[];const A=attrappe({bei:(art,x,ctx)=>{if(art=='say'&&x.startsWith('Jetzt du'))kn.push(A.knoepfe().map(k=>k[0]).join('/'))}});const r=await Vl.versuch(A.ctx,ENG,opt);assert.deepEqual([...new Set(kn)],['Zur Auswahl'],'nach dem Zuschauen nur noch Zur Auswahl');assert.equal(r.weg,'versuch');assert.equal(r.gefragt,5);assert.equal(r.richtig,5);assert.equal(r.raus,false);
  assert.ok(A.log.includes('?Schwarz spielt: Sc6. Was jetzt?'));assert.ok(A.log.some(t=>t.startsWith('Richtig. Sf3 deckt')));gesprochenOk(A.gesagt);
- const F=attrappe({zug:'a3'});const f=await Vl.versuch(F.ctx,ENG,opt);assert.equal(f.richtig,0);assert.equal(f.verfehlt.length,5);assert.deepEqual(f.verfehlt.map(x=>x.soll),ENG.antworten.map(a=>a.antwort));
+ // falsch: jede Frage am Ende noch einmal (VT.8 a)
+ const F=attrappe({zug:'a3'});const f=await Vl.versuch(F.ctx,ENG,opt);assert.equal(f.richtig,0);const so=ENG.antworten.map(a=>a.antwort),W0=Vt.daten(ENG);
+ const wieder=[];for(const a of ENG.antworten){const fen=new Chess(W0.start).move(a.zug).after;if((await Vl.urteil(fen,'a3',{wert:W0.wert})).wieder)wieder.push(a.antwort)}
+ assert.ok(wieder.length>=3,'a3 ist meist ungenau');assert.deepEqual(f.verfehlt.map(x=>x.soll),[...so,...wieder]);
  assert.ok(f.verfehlt.every(x=>x.ist=='a3'&&new Chess(x.fen).turn()=='w'));assert.ok(F.log.includes('Gesucht war: Sf3. Sf3 deckt den Bauern auf e5 und entwickelt eine Figur.'));gesprochenOk(F.gesagt)});
 
 test('Vorteil auskosten: Verwertung vorgespielt, dann selbst gegen die beste Verteidigung; London und Caro-Kann heißen anders',async()=>{
@@ -86,7 +89,7 @@ test('fragen: alle Fragen der vier Wege, nur Züge der eigenen Seite, mit Vorsch
 
 test('Übergabe: verfehlt kommt als fällige Zugkarte wieder, gelöst zählt als Übung; Lektionskarte wird mitbenutzt',async()=>{
  const K=kat(),st=Ln.neuerStand(),n0=K.karten.size;const F=attrappe({zug:'a3'});const r=await Vl.versuch(F.ctx,ENG,opt);
- assert.equal(Vl.uebergabe(st,K,ENG,[r],{jetzt:T0}),5);const ids=r.verfehlt.map(zid);
+ assert.equal(Vl.uebergabe(st,K,ENG,[r],{jetzt:T0}),5);const ids=[...new Set(r.verfehlt.map(zid))];
  for(const id of ids){const c=st.karten[id];assert.ok(c,id);assert.ok(c.f<=Ln.tag(T0)+1,'bald wieder fällig');assert.ok(K.karten.get(id).ziel.some(z=>z.runde=='vertiefung'))}
  assert.ok(st.log.filter(e=>e.k=='a'&&e.y=='zug').every(e=>e.o==0));
  const neu=ids.filter(id=>K.karten.get(id).vertiefung);assert.equal(K.karten.size,n0+neu.length);assert.ok(neu.length<ids.length,'mindestens eine Antwort ist schon Lektionskarte');
@@ -104,7 +107,7 @@ test('Übergabe: jede Stellung einmal (schlechteste Antwort zählt), verlassene 
 
 test('Nach dem Neustart: registriere bringt geübte Fragen ohne Lektion zurück in den Katalog, sonst nichts',async()=>{
  const st=Ln.neuerStand(),K=kat();const r=await Vl.versuch(attrappe({zug:'a3'}).ctx,ENG,opt);Vl.uebergabe(st,K,ENG,[r],{jetzt:T0});
- const nur=r.verfehlt.map(zid).filter(id=>K.karten.get(id).vertiefung);
+ const nur=[...new Set(r.verfehlt.map(zid))].filter(id=>K.karten.get(id).vertiefung);
  const K2=kat();for(const id of nur)assert.equal(Ln.karteAus(K2,st,id),null,'ohne registriere unbekannt');
  const vorM=K2.nach.zug.filter(k=>k.mehrdeutig).length;assert.equal(Vl.registriere(K2,D,Ln.neuerStand()),0);assert.equal(K2.nach.zug.filter(k=>k.mehrdeutig).length,vorM,'Lektionskarten unverändert');
  assert.equal(Vl.registriere(K2,D,st),nur.length);for(const id of nur){const k=Ln.karteAus(K2,st,id);assert.equal(k.soll,K.karten.get(id).soll);assert.ok(k.vor)}
@@ -122,3 +125,34 @@ test('Übergabe: der Zug der Lektion in einer Frage der Vertiefung zählt für d
  assert.equal(K.karten.size,n,'keine neue Karte');assert.ok(!L.mehrdeutig);assert.deepEqual(st.log.filter(e=>e.k=='a').map(e=>[e.id,e.o]),[[L.id,1]]);
  const O=Vl.fragen(ENG).map(f=>[f,K.nach.zug.find(k=>k.epd==Vt.epd(f.fen)&&Object.keys(k.ok).length)]).find(x=>x[1]);
  if(O){const st2=Ln.neuerStand();assert.equal(Vl.uebergabe(st2,K,ENG,[{fragen:[{...O[0],ist:Object.keys(O[1].ok)[0],ok:false}]}],{jetzt:T0}),0)}});
+
+// ---------- VT.8 a: Urteil über den gespielten Zug (Pflichtfall 1.d4 e5 2.dxe5 Sc6 3.Lf4)
+const nachSc6=()=>new Chess(Vt.start(ENG)).move('Nc6').after;
+test('VT.8 a Pflichtfall: Lf4 nach Sc6 bekommt Urteil mit Abstand und seine Folge, ohne Rechnung im Browser',async()=>{
+ const u=await Vl.urteil(nachSc6(),'Bf4',{wert:Vt.daten(ENG).wert});assert.ok(u,'Urteil aus den Daten');
+ assert.ok(['spielbar','ungenau','fehler'].includes(u.stufe),u.stufe);assert.equal(u.ok,false);
+ assert.match(u.saetze[0],/^Bf4 ist (ungenau|ein Fehler)|^Du hast/);assert.ok(u.saetze.some(t=>/\d,\d Bauern|entscheidend/.test(t)),'Abstand: '+u.saetze.join(' | '));
+ assert.ok(!u.saetze.join(' ').includes('nicht fertig'));
+ assert.ok(u.folge.length>=1&&u.folge.length<=5);let c=new Chess(nachSc6());c.move('Bf4');for(const y of u.folge)assert.equal(c.move(y.san).after,y.after)});
+test('VT.8 a Pflichtfall im Ablauf: Urteil, Folge auf dem Brett, gesuchter Zug, „Weiter“, später dieselbe Frage noch einmal',async()=>{
+ let n=0;const A=attrappe({zug:(fen,soll)=>epd(fen)==epd(nachSc6())&&!n++?'Bf4':soll});const r=await Vl.versuch(A.ctx,ENG,opt);
+ assert.equal(r.gefragt,6);assert.equal(r.richtig,5);assert.equal(r.verfehlt.length,1);assert.equal(r.fragen.filter(f=>f.soll=='Nf3'&&epd(f.fen)==epd(nachSc6())).length,2);
+ const L=A.log,q=L.indexOf('?Schwarz spielt: Sc6. Was jetzt?'),u=L.findIndex((t,i)=>i>q&&t.startsWith('Lf4 ')),g=L.findIndex((t,i)=>i>u&&t.startsWith('Gesucht war: Sf3.')),
+  w=L.findIndex((t,i)=>i>g&&t.startsWith('choose:Weiter')),nx=L.findIndex((t,i)=>i>q&&t.startsWith('?')&&t!=L[q]);
+ assert.ok(q>=0&&u>q&&g>u&&w>g,'Reihenfolge Frage, Urteil, gesucht, Weiter');assert.ok(nx>w,'nächste Frage erst nach Weiter');
+ assert.ok(L.slice(u,g).filter(t=>t.startsWith('brett:')).length>=2,'gespielter Zug und Folge auf dem Brett');
+ assert.ok(L.slice(u,g).some(t=>t.startsWith('Das erlaubt Schwarz:')),'was der Zug zulässt');
+ assert.ok(L.lastIndexOf('?Schwarz spielt: Sc6. Was jetzt?')>L.indexOf('Noch einmal die Fragen, die nicht gesessen haben.'),'Sc6 kommt am Ende noch einmal');
+ gesprochenOk(A.gesagt)});
+// Stellungen, in denen „Was Schwarz versuchen kann“, „Vorteil auskosten“ und „Fallen und Matts“ fragen (S.selbst)
+function selbstFragen(E){const W=Vt.daten(E),o=[];for(const a of W.antworten)o.push(new Chess(W.start).move(a.zug).after);
+ if(W.verwertung){const c=new Chess(W.start);for(const [i,x] of W.verwertung.schritte.entries()){if(i%2)o.push(c.fen());c.move(x.zug)}}
+ for(const M of W.matts){const c=new Chess(M.fen);for(const m of M.zuege){if(m.color==M.seite)o.push(c.fen());c.move(m.san)}}return o}
+// alle legalen Züge stehen in moegl (tests/vertiefung-daten.test.mjs); geurteilt wird hier jeder sechste und der schlechteste
+test('VT.8 a für alle Einträge: an jeder Frage hat jeder legale Zug Werte, eine Stichprobe ein Urteil (keine Rechnung im Gate)',async()=>{
+ let n=0;const stufen={};
+ for(const E of Object.values(D.e)){const W=Vt.daten(E);for(const fen of selbstFragen(E)){const x=E.moegl?.[Vt.epd(fen)];assert.ok(x,'moegl fehlt: '+E.zuege+' / '+fen);
+  assert.equal(x.z.length,new Chess(fen).moves().length);
+  for(const m of x.z.filter((z,i)=>i%6==0||i==x.z.length-1).map(z=>({san:z[0]}))){const u=await Vl.urteil(fen,m.san,{wert:W.wert});assert.ok(u,'kein Urteil: '+fen+' '+m.san);n++;stufen[u.stufe]=(stufen[u.stufe]||0)+1;
+   if(!u.ok)assert.ok(u.saetze.length>=2||/Bauern|entscheidend/.test(u.saetze[0]),'ohne Abstand: '+u.saetze.join(' | '))}}}
+ assert.ok(n>=300,'Züge: '+n);assert.ok(stufen.fehler>0&&stufen.bester>0,JSON.stringify(stufen))});

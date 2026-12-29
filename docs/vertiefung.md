@@ -32,3 +32,15 @@ Alle Werte stehen an einer Stelle: `K` in `vertiefung.js` (Wörter, Anteile, Lä
 | Verwertung, Schluss vorher | Matt; oder ab 995 cp; oder ab drei Bauerneinheiten mehr Material und ab 150 cp | „Bewertung eindeutig“ heißt dieselbe Schwelle wie „gewonnen“. „Material eindeutig“ heißt eine Figur mehr (drei Bauerneinheiten), und die Rechnung bestätigt es mit klarem Vorteil, damit kein Scheingewinn zählt, der gleich zurückgeht. Geschlossen wird nur nach einem eigenen Zug und nur, wenn der beste Zug des Gegners danach nichts schlägt (ruhig): Sonst stünde am Ende „eine Figur mehr“, und im nächsten Zug ist sie weg. |
 | Matt | höchstens fünf Züge, von Stockfish erzwungen | Auftrag. Gezeigt wird ein Matt nur ab der Stellung, in der Stockfish es für die Seite am Zug meldet; Linien aus den Lektionen mit freiwilligen Fehlern des Verteidigers stehen als Falle, nicht als Matt. |
 | Falle | Zug, der mindestens 150 cp kostet | Dieselbe Schwelle wie „klarer Vorteil“: Erst dann ist eine Falle mehr als eine Ungenauigkeit. Titel nur aus `traps.json` oder dem Titel der Lektion, aus der die Linie stammt. |
+| Werte aller Züge (VT.8 a) | Tiefe 18, MultiPV über alle legalen Züge, Folge bis sechs Halbzüge | Nur für Rang und Abstand eines gespielten Zugs an jeder Frage der Wege; zwölf Sekunden je Stellung auf 16 Fäden. Die Hauptvarianten bleiben auf Tiefe 22. |
+| Urteil über den gespielten Zug | Stufen und Schwellen von `coachpartie.js` (CO.1), drei Varianten vor dem Zug | Ein Urteil in der App, nicht zwei. „Bester“ und „gleich“ zählen als richtig; „spielbar“ heißt „Dein Zug geht auch“ und kommt nicht wieder; „ungenau“ und „Fehler“ kommen am Ende von „Was Schwarz versuchen kann“ noch einmal. |
+
+## Falscher Zug (VT.8 a)
+
+Spielt der Lernende in einem Weg nicht den gesuchten Zug, urteilt `vertiefung-lauf.js` (`urteil`) mit `coachpartie.js`
+`urteilKurz` über den gespielten Zug: Stufe mit Abstand in Bauern (fehlt dort ein Grund, sagt ein eigener Satz den Abstand),
+der Zug bleibt auf dem Brett, danach „Das erlaubt Schwarz: …“ und die Folge seiner Zeile (höchstens fünf Halbzüge), dann der
+gesuchte Zug mit Pfeil und erst auf „Weiter“ die nächste Frage. Die Werte stehen im Eintrag unter `moegl` (alle legalen Züge
+jeder Frage, `tools/vertiefung.mjs` Regel 7) und werden nur über `Vt.daten(E).wert` gelesen; dort kommt später der Vorrat
+(`vorrat.js`) dazu. Kennen die Daten eine Stellung nicht, rechnet der Ablauf mit `ctx.rechne`, wenn die App sie mitgibt, sonst
+bleibt es bei „Gesucht war“. `urteilMehr` läuft hier nicht: Es rechnet Stellungen, die die Daten nicht kennen.

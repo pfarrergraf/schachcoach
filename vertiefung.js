@@ -23,6 +23,8 @@
 //             Gegner; das Ergebnis wird am Ende vom Brett gezählt (ergebnis), cp aus Sicht des Lernenden nach dem letzten Schritt.
 //  matts      [{titel, seite, art:'matt'|'falle', ab?, folge}]  seite = wer mattsetzt bzw. die Falle stellt; ab = SAN von der
 //             Stellung bis zum Beginn, folge = SAN der Falle oder des Matts. art 'matt' endet im Matt durch `seite`.
+//  moegl      {<EPD>: {t, z:[[SAN, cp, folge]]}}  VT.8 a: jede Stellung, in der ein Weg nach einem Zug fragt; alle legalen Züge,
+//             beste zuerst, cp aus Sicht der Seite am Zug, folge = SAN danach (Hauptvariante), t = Tiefe. Nur über werte/daten lesen.
 // Baustein: alle Arten aus widerlegung.js (ARTEN, Prüfung dort) und dazu
 //  {t:'deckt', z}       der gezogene Stein deckt den eigenen Stein auf z, den der Gegner angreift (vorher deckte er ihn nicht)
 //  {t:'entwickelt'}     Springer oder Läufer verlässt die Grundreihe
@@ -45,6 +47,8 @@ export const K={
  VERWERTUNG_MAX:12, // VT.2: höchstens zwölf Halbzüge
  MATT_ZUEGE:5,      // VT.2: Matt in höchstens fünf Zügen
  TIEFE_MIN:20,      // VT.2: Tiefe 20 oder mehr (das Werkzeug rechnet, das Modul meldet nur)
+ URTEIL_ZEILEN:3,   // VT.8 a: so viele Varianten vor dem Zug (wie coachpartie.js K.MULTI; Rang 4 und tiefer heißt dort nie „zweitbeste“)
+ MOEGL_TIEFE_MIN:18,// VT.8 a: Werte aller Züge (MultiPV über alle Züge) ab dieser Tiefe
 };
 
 // Feste Sätze. Der Zug steht am Satzanfang oder nach einem Doppelpunkt (Stimme: segments() in voice.js). SAN bleibt englisch,
@@ -96,6 +100,9 @@ export const FEST={
  deinZug:'Dein Zug?',
  richtig:'Richtig.',
  gesucht:'Gesucht war: {zug}.',
+ abstand:'Abstand zum besten Zug: {cp} Bauern.',
+ erlaubt:'Das erlaubt {gegner}:',
+ nochmal:'Noch einmal die Fragen, die nicht gesessen haben.',
  selbstFrage:'Jetzt du: Was spielst du gegen jeden Zug?',
  selbstAuskosten:'Jetzt du: Spiel es selbst gegen die beste Verteidigung.',
  selbstWeiter:'Jetzt du: Spiel den Weg selbst.',
@@ -275,10 +282,20 @@ export const texte=D=>[...new Set(Object.values(D?.e||{}).flatMap(E=>[...saetze(
 
 // ---------- 6b. Wege von „Mehr wissen“ (VT.4, Ablauf in vertiefung-lauf.js)
 // Werte der Wege an einer Stelle: Hier wird später der Vorrat der Spur vr (vorrat.js) als erste Quelle angeschlossen.
-// -> {start, seite, gegner, antworten, verwertung|null, matts:[{...M, fen (Beginn der Folge), zuege (chess.js), ende}]} oder null
+// -> {start, seite, gegner, antworten, verwertung|null, matts:[{...M, fen (Beginn der Folge), zuege (chess.js), ende}], wert} oder null
+// wert(fen) -> Zeilen [{cp, pv:[SAN], depth}] wie widerlegung.js lies, oder null (siehe werte)
 export function daten(E){const s0=E&&start(E);if(!s0)return null;
  const matts=(E.matts||[]).map(M=>{const a=spiele(M.ab||'',s0),g=a&&spiele(M.folge,a.fen);return g?.zuege.length?{...M,fen:a.fen,zuege:g.zuege,ende:g.fen}:null}).filter(Boolean);
- return{start:s0,seite:E.seite,gegner:anders(E.seite),antworten:(E.antworten||[]).filter(a=>spiele([a.zug,a.antwort],s0)),verwertung:E.verwertung?.schritte?.length&&spiele(E.verwertung.schritte.map(x=>x.zug),s0)?E.verwertung:null,matts}}
+ return{start:s0,seite:E.seite,gegner:anders(E.seite),antworten:(E.antworten||[]).filter(a=>spiele([a.zug,a.antwort],s0)),verwertung:E.verwertung?.schritte?.length&&spiele(E.verwertung.schritte.map(x=>x.zug),s0)?E.verwertung:null,matts,wert:werte(E)}}
+// Werte für das Urteil über einen gespielten Zug (VT.8 a; Quelle `wert` von coachpartie.js urteilKurz). In einer Stellung aus
+// moegl die K.URTEIL_ZEILEN besten Züge (so viele Varianten kennt die Stufe dort), in der Stellung nach einem dieser Züge dessen
+// Zeile umgedreht; sonst null (dann rechnet der Ablauf im Browser, wenn er kann). Hier wird später auch der Vorrat (vorrat.js) gelesen.
+export function werte(E){const V=new Map,N=new Map;
+ for(const [k,x] of Object.entries(E?.moegl||{})){const fen=k+' 0 1',L=[];
+  for(const [z,cp,f] of x.z||[]){const m=zug1(fen,z);if(!m)continue;const pv=san(f);L.push({cp,pv:[m.san,...pv],depth:x.t});
+   if(pv.length&&!N.has(epd(m.after)))N.set(epd(m.after),[{cp:-cp,pv,depth:x.t}])}
+  if(L.length)V.set(k,L.sort((a,b)=>b.cp-a.cp).slice(0,K.URTEIL_ZEILEN))}
+ return fen=>V.get(epd(fen))||N.get(epd(fen))||null}
 // Vorteil erst ab „bequemer“ (K.BEQUEM_CP); darunter heißt der Weg „Wie es weitergeht“
 export const vorteil=Vw=>['gewonnen','klar','bequem'].includes(wortVon(Vw?.cp));
 // Die Wege, die der Eintrag hergibt, in fester Reihenfolge -> [{id, t}]
@@ -298,7 +315,7 @@ export const weg=a=>[a.antwort,...san(a.folge)];
 // Gesprochene Sätze der Wege (SAN; texte() übersetzt)
 export function laufSaetze(E){const W=daten(E);if(!W)return[];
  const o=[FEST.wahl,FEST.deinZug,FEST.richtig,FEST.geschafft],add=(...t)=>o.push(...t.filter(Boolean)),eigen=new Set;
- if(W.antworten.length){add(FEST.selbstFrage,FEST.ausspielen,FEST.wegEnde);
+ if(W.antworten.length){add(FEST.selbstFrage,FEST.nochmal,FEST.ausspielen,FEST.wegEnde);
   for(const a of W.antworten){eigen.add(a.antwort);const f=weg(a);for(let i=0;i<f.length;i+=2)add(satzAbweichung(f[i]))}}
  if(W.verwertung){add(vorteil(W.verwertung)?FEST.selbstAuskosten:FEST.selbstWeiter);W.verwertung.schritte.forEach((x,i)=>{if(i%2)eigen.add(x.zug)})}
  for(const M of W.matts){add(M.art=='matt'?FEST.selbstMatt:FEST.selbstFalle,satzMattEnde(E,M));if(M.seite!=E.seite)add(satzDuSpielst(M.seite));for(const z of M.zuege)if(z.color==M.seite)add(satzGesucht(z.san))}
