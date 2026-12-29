@@ -1,11 +1,11 @@
 # Spur RU – Status
 
-Stand: 29. Dezember 2026, 01:00 · Konto c3 (claude, opus) · Branch `ru`
+Stand: 29. Dezember 2026, 03:00 · Konto c3 (claude, opus) · Branch `ru`
 
 ## Fortschritt
 
-RU.1 und RU.2 fertig (2 von 9). Gate grün: `node --test tests/*.test.mjs` 675 von 675, `node tools/check.mjs` in Ordnung
-(3 Hinweise, schon auf `main`). `ready` bleibt bis RU.3 leer (Abschnitt RU: ready nach RU.3 und nach RU.6).
+RU.1 bis RU.3 fertig (3 von 9). Gate grün: `node --test tests/*.test.mjs` 699 von 699, `node tools/check.mjs` in Ordnung
+(3 Hinweise, schon auf `main`). `ready` steht auf dem RU.3-Commit (Abschnitt RU: ready nach RU.3 und nach RU.6).
 
 ## RU.1: Verwandte finden (`unterschied.js`, Commit 73aa53a)
 
@@ -50,7 +50,29 @@ RU.1 und RU.2 fertig (2 von 9). Gate grün: `node --test tests/*.test.mjs` 675 v
 - RU.1-Laufzeittest misst jetzt CPU-Zeit der eigenen Arbeit und wiederholt einmal (Maschine mit Last 45 bis 50 lag sonst
   über 5 s); `verwandte()` prüft Legalität aus der Geometrie (gegen chess.js getestet).
 
+## RU.3: Musterkarten (`baum.js` `musterLauf`, Commit 2ac0f22)
+
+- Karte: Titel, Text und Falle als `say` (gesprochen, nicht mehr stumm in einer Box), Merkmal vor der Frage „Dein Zug.
+  Welcher Zug setzt das Muster jetzt um?“ (entfällt, wenn es wörtlich im Kartentext steht). Nach jedem Zug: jetzt-Sätze,
+  dann „So geht es weiter.“ und je Zug der Zugfolge ab dem zweiten ein Grund aus `warum.js` (ohne Grund „Dann kommt …“).
+  Knöpfe „Zeig es“, „Unterschied zeigen“ (je einmal pro Karte), „Nächste Karte“/„Fertig“.
+- Falscher Zug, in dieser Reihenfolge: (1) Zug einer Verwandten (gleiches Von-Nach-Feld, hier spielbar): „… ist der Zug
+  aus einer ähnlichen Stellung.“ mit dortHier samt Folge, dann „Gesucht war …“; (2) sonst `ctx.erklaere`; (3) sonst die
+  Folge aus `widerlegung.js` über `ctx.widerlege` (app.js, `wlFolge`) als „Es folgt …“ und Ergebnis.
+- Annahme: Ein Zug, der hier auch geht (Daten „a“ oder in `ok`), zählt nicht als richtig, bekommt aber keinen Fehlerton:
+  „… geht hier auch, das Muster ist aber …“.
+- „Unterschied zeigen“: ein bis zwei Verwandte (Reihenfolge von `verwandte()`), Felder markiert (`Br.hint`), Unterschied
+  aus Sicht der gezeigten Stellung (`unterschied(dort, hier)`), „Hier spielst du …“ mit Pfeil, Grund (hierDort in
+  hier-Fassung: neue Sätze `hNicht`, `hWeg`, `hBesetzt`, `hGesperrt`), danach zurück zur Karte.
+- Abdeckung: alle 16 Karten haben Gründe, der Kartenzug ist überall der Repertoire-Zug; 20 Verwechslungen mit Grund über die
+  Karten (Rest „geht hier auch“).
+- **Wichtig:** `unterschied.js` wird in `musterLauf` dynamisch geladen (`await import`). Statisch entsteht beim Laden der Ring
+  begleiter.js → baum.js → unterschied.js → begleiter.js, und `warum.js` scheitert an `Bg.WERT` (17 Tests rot). Der Hinweis
+  aus RU.2, der Ring sei harmlos, war falsch. Nicht auf statischen Import „aufräumen“.
+- Neue ctx-Felder für `musterLauf`: `ru` (unterschied.json, app.js lädt sie vor der Karte mit `need`) und
+  `widerlege(fen, san)` (in `ctxB`). Feste Sätze der Karte: `KARTE` in `unterschied.js` (für RU.6).
+
 ## Nächster Schritt
 
-RU.3: Musterkarten in `baum.js` `musterLauf` mit Merkmal, gesprochenem Kartentext, Erklärkette nach jedem Zug und Knopf
-„Unterschied zeigen“; danach `ready` setzen. Einzelheiten im Beiblatt unter `next`.
+RU.9 (nach RU.3 einschieben): `linien-wert.json` der Spur bt liegt noch nicht auf main, also mit `linien.json` (Quelle `q`,
+Buchende `th`, Bewertung `e`) beginnen. Danach RU.4. Einzelheiten im Beiblatt unter `next`.
