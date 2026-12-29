@@ -8,7 +8,7 @@ import * as Vt from './vertiefung.js';import * as Vl from './vertiefung-lauf.js'
 import {LESSONS,PATH,REP} from './lessons.js';import * as Vr from './varianten.js';import {de,principle,line as pvLine,mv,THEME,NAME} from './explain.js';
 import * as Zg from './zeigen.js';import {FOLGEN_VON,folgenNachArt} from './vorrat.js';
 import * as Co from './coachpartie.js';import {fallenLauf,coachLauf,coachKnopf,mitVorrat} from './coachpartie-lauf.js';
-import * as Md from './mitdenken-lauf.js';const MDO={sage:t=>say(t),melde:t=>say(t,'stat',null)};   // MA.3 Laut mitdenken: Einladung und Meldungen in der Coach-Zeile
+import * as Md from './mitdenken-lauf.js';import * as Mk from './mitdenken.js';const MDO={sage:t=>say(t),melde:t=>say(t,'stat',null)};   // MA.3 Laut mitdenken: Einladung und Meldungen in der Coach-Zeile
 const $=s=>document.querySelector(s),key=f=>f.split(' ').slice(0,4).join(' '),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>ymd(new Date()),rnd=a=>a[Math.random()*a.length|0];
 const DAY=864e5,datum=()=>{const d=new Date();return`${['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()]}, ${d.getDate()}. ${['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][d.getMonth()]}`.toUpperCase()};let K=null,LZ=null,PC=null,LP=null,IDX=null;
@@ -42,7 +42,7 @@ function lernen(){return LP??=(async()=>{const q=Promise.all([lade('puz','puzzle
 // Früher nach S.mist kopierte Einträge (pf) fallen dort weg; erst nach ladeOderMigriere, das ein altes S.mist noch einmal liest. Rückgabe: Zahl neuer Karten
 // Nach einer Übernahme: erst das Fehlertraining laden, sonst ginge alt verloren und Karten des alten Profils blieben; offline null
 const pcKarten=async alt=>{await lernen().catch(()=>{});const n=LZ?profilKarten(alt):null;save();return n};
-function profilKarten(alt){const m=S.mist.length;S.mist=S.mist.filter(x=>!x.pf);const n=Ln.profilAbgleich(LZ,Pr.profil(),alt,{eigen:new Set(S.mist.map(x=>key(x.fen)))});if(n||m!=S.mist.length)save();return n}
+function profilKarten(alt){const m=S.mist.length;S.mist=S.mist.filter(x=>!x.pf);let n=Ln.profilAbgleich(LZ,Pr.profil(),alt,{eigen:new Set(S.mist.map(x=>key(x.fen)))});for(const s of Mk.uebStellen(Mk.denken(Pr.profil())))if(Ln.fehlerHinzu(LZ,s.fen,s.zug,{art:Mk.URSACHEN[s.ursache].art}).neu)n++;if(n||m!=S.mist.length)save();return n}
 // ---------- Bühne
 const B=new Board($('#board')),fin=on=>$('#stage').classList.toggle('fin',on);
 // VT.3 (vertiefung.js): Name der Eröffnung beim ersten Erreichen als Zeile über dem Text, einmal gesprochen; Antippen öffnet die Karte
@@ -531,7 +531,9 @@ async function tactics(theme){await lernen();alive();for(;;){const r=await puzzl
 // ---------- Eigene Fehler
 // Erklärkarte aus dem Profil: erst die Frage, Tipp auf Knopfdruck, nach Lösung oder Fehlversuch Erklärung und Merksatz
 function erklaere(d){say(d.warum);if(d.uebersehen)say(d.uebersehen);if(d.merksatz)say(d.merksatz,'good');const k=[d.denkfehler,d.motiv&&d.motiv!='keins'?d.motiv:''].filter(Boolean).join(' · ');if(k)say(k,'stat',null)}
-async function mistake(x){const c=new Chess(x.fen),side=c.turn(),d=Pr.karte(x.fen);let erk=false;B.set(x.fen,{side});ask(d?.frage?`Aus deiner Partie: ${de(x.san)} war nicht gut. ${d.frage}`:`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`,'',`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`);const[b]=await analyse(x.fen,{ms:500});alive();let wrong=0,h=0,sek=0,geht=false,pz=false,pv=null;const wc=new Map(),ent=entNeu();MERK_REGEL=null;const t0=performance.now(),dann=()=>{if(d&&!erk)erklaere(d);else if(x.motiv&&THEME[x.motiv])say(THEME[x.motiv][0]+'. '+THEME[x.motiv][1],'')};
+// MA.5 Rückweg: „Das hast du gedacht: …“, die Ursache in einem Satz, der bessere Zug als Pfeil auf der Stellung vor dem Fehler
+async function gedachtZeig(g){let m=null;try{m=g.besser?new Chess(g.fen).move(g.besser):null}catch{}B.set(g.fen,{side:g.fen.split(' ')[1]});say(`${Mk.gedacht(g)} ${Mk.ursacheSatz(g)}${m?` Besser war ${de(m.san)}.`:''}`,'stat');if(m)await still(1600,[[m.from,m.to]])}
+async function mistake(x){const c=new Chess(x.fen),side=c.turn(),d=Pr.karte(x.fen),dg=[Mk.stelle(Mk.denken(Pr.profil()),x.fen)].find(g=>g?.zug==x.san),au=dg&&Mk.URSACHEN[dg.ursache].auftrag;let erk=false;B.set(x.fen,{side});if(au)ask(`Aus deiner Partie: ${de(x.san)} war nicht gut. ${au}`,'',`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`);else ask(d?.frage?`Aus deiner Partie: ${de(x.san)} war nicht gut. ${d.frage}`:`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`,'',`Aus deiner Partie. Finde etwas Besseres als diesen Zug: ${de(x.san)}.`);const[b]=await analyse(x.fen,{ms:500});alive();let wrong=0,h=0,sek=0,geht=false,pz=false,pv=null;const wc=new Map(),ent=entNeu();MERK_REGEL=null;const t0=performance.now(),dann=()=>{if(d&&!erk)erklaere(d);else if(x.motiv&&THEME[x.motiv])say(THEME[x.motiv][0]+'. '+THEME[x.motiv][1],'')};
  // BE.20: Tipp zuerst mit dem Denkimpuls, dann der Tipp der Karte, die Figur, der Pfeil
  const tipp=tippMitImpuls(x.fen,wc,k=>{if(d?.tipp&&!k)say(d.tipp);else k<(d?.tipp?2:1)?B.hint(b.pv[0].slice(0,2)):B.arrows([[b.pv[0].slice(0,2),b.pv[0].slice(2,4)]])},()=>!sek);
  for(;;){acts([['Tipp',()=>{h++;tipp()}],['Was droht?',()=>threat(x.fen)]]);const{m}=await input(side);alive();acts([]);const[r]=m.san.endsWith('#')?[{cp:-1e4,pv:[]}]:await analyse(m.after,{ms:350});alive();const loss=b.cp+(r?.cp??0);
@@ -543,6 +545,7 @@ async function mistake(x){const c=new Chess(x.fen),side=c.turn(),d=Pr.karte(x.fe
   if(u=='genau'||u=='geht'){ask('');sek=(t1-t0)/1e3;geht=u=='geht';dann();break}wrong++;if(d?.warum&&!erk){erk=true;erklaere(d)}}
  // BE.11: am Ende der Partiezug als Widerlegung (PLAN.md 15.2), wenn er hier noch nicht gezeigt wurde (selbst gespielt oder unter „Mehr“)
  if(!pz){await partieZeig(x.fen,x.san,pv,ent);alive()}
+ if(dg){await gedachtZeig(dg);alive()}
  // BE.20: Merksatz zur Wiedererkennung, außer die Karte aus dem Profil hat schon ihren eigenen gesagt (höchstens einer je Aufgabe)
  if(!d?.merksatz){await merkSag(x.fen,wc,{pointe:ent.pointe,regel:MERK_REGEL});alive()}
  bump('fehler');if(x.art)bump('fehler:'+x.art);done('mist');return{ok:!wrong,tipp:h>0,fehl:wrong,sek,...(geht&&!wrong?{note:2}:{}),idee:{fen:x.fen,c:wc}}}
@@ -666,7 +669,7 @@ async function punish(x){const c=new Chess(x.fen),m0=c.move(x.san),side=c.turn()
 const monat=x=>new Date(x.at).toLocaleDateString('de',{month:'long',year:'numeric'});
 async function urteil(G,E){S.jz??=[];const want=Math.random()<.5,l=(want?E:G).slice(0,400),n=l.filter(x=>!S.jz.includes(x.fen)),x=rnd(n.length?n:l),c=new Chess(x.fen),side=c.turn();S.jz.push(x.fen);S.jz=S.jz.slice(-150);B.set(x.fen,{side});await pause(700);const m=c.move(x.san);B.set(c.fen(),{last:m});tick();ask(urteilFrage(m.san));
  const t0=performance.now(),v=await choose([['Sicher',false],['Verliert etwas',true]]);alive();ask('');const good=v==want;S.ju??=[0,0];S.ju[1]++;if(good)S.ju[0]++;LZ&&Ln.log(LZ,{k:'a',y:'blick',o:+good,s:Math.round((performance.now()-t0)/100)/10});bump('urteil');done('jud');if(good)say(satz('urteil_richtig'),'good');else say(satz(want?'urteil_falsch_fehler':'urteil_falsch_sicher'),'trap');
- await urteilErklaer(x.fen,m,want,{stat:`Dein eigener Zug, ${monat(x)}.${want?` ${ART[x.art][0]}.`:' Er sah riskant aus, war aber richtig.'}`});return good}
+ await urteilErklaer(x.fen,m,want,{stat:`Dein eigener Zug, ${monat(x)}.${want?` ${ART[x.art][0]}.`:' Er sah riskant aus, war aber richtig.'}`});const dg=Mk.stelle(Mk.denken(Pr.profil()),x.fen);if(dg&&dg.zug==x.san){await gedachtZeig(dg);alive()}return good}
 // Verspielte Gewinnstellung aus einer eigenen Partie noch einmal zu Ende bringen
 async function verwerten(x){const c=new Chess(x.vf),side=c.turn();let n=0,ok=true;S.vz=[...(S.vz||[]).filter(f=>f!=x.id),x.id].slice(-200);B.set(x.vf,{side});say(`Hier standest du auf Gewinn, ${monat(x)}. ${!x.win?'Es wurde nur remis.':x.win==side?'Dein nächster Zug gab den Vorteil aus der Hand.':'Verloren hast du trotzdem.'}`,'stat',null);ask('Gewonnene Stellung. Bring sie sicher nach Hause.');
  for(;;){const f=c.fen();acts([['Tipp',async()=>{ok=false;const[b]=await analyse(f,{ms:500});B.arrows([[b.pv[0].slice(0,2),b.pv[0].slice(2,4)]])}],['Was droht?',()=>threat(f)],['Neu beginnen',()=>pend({neu:1})]]);const a=await input(side);alive();if(a.neu)return verwerten(x);acts([]);const m=a.m,d=new Chess(m.after);let cp=1e4;
@@ -789,6 +792,7 @@ function planSchritte(mins){if(!PL||!PS())return[];const eigen=X.F.length>=10||f
 // Kurschritte (TE.5): x = ['kur', Kompetenz, Form].
 async function tue([a,k,f]){const kp=a=='kur'?x=>kompetenzenFehler(x).includes(k):null;if(a=='kur'&&f=='C')return judge();if(a=='kur'&&f=='D')return kontrast(k);
  if(a=='blick')return bsRunde();
+ if(a=='denken'){const l=Mk.uebStellen(Mk.denken(Pr.profil()),k),z=S.dkz??=[],s=l.find(s=>!z.includes(s.fen))||l.find(s=>s.fen==z[0]);if(!s)return leer();S.dkz=[...z.filter(f=>f!=s.fen),s.fen].slice(-200);const x=fkarte(Ln.fehlerHinzu(LZ,s.fen,s.zug,{art:Mk.URSACHEN[s.ursache].art}));save();return uebe(x)}   // MA.5
  if(a=='regel'){say((Object.values(REGELN).find(r=>r.id==k)||REGELN._).text);await choose([['Weiter',1,1]]);return alive()}
  if(a=='kur'&&f=='E'){const l=X.F.filter(kp),z=S.ez??=[],x=l.find(x=>!z.includes(x.fen))||rnd(l);if(!x)return leer();S.ez=[...z.filter(q=>q!=x.fen),x.fen].slice(-400);return game({side:x.fen.split(' ')[1],fen:x.fen})}
  if(a=='fehler'||a=='kur'&&f=='A'){const[x]=vorrat(kp||k,1);return x?uebe(x):leer()}if(a=='antwort'||a=='kur'&&f=='B'){const l=X.F.filter(kp||(x=>['drohung','einsteller','aufgemacht','matt'].includes(x.art))),z=S.az??=[],x=l.find(x=>!z.includes(x.fen))||rnd(l)||(kp?null:faelligeFehler()[0]);if(!x)return leer();S.az=[...z.filter(f=>f!=x.fen),x.fen].slice(-400);return punish(x)}
@@ -1184,7 +1188,7 @@ ${S.hist.length?'':`<h3 class="sec">Wie gut löst du Taktikaufgaben?</h3><div cl
  ${lernBericht()}
  <h3 class="sec">Kompetenzen</h3><div class="card" id="kp">${kpHtml()}</div>${pruefKnoepfe()}
  <div id="mdich" hidden></div><h3 class="sec">Meine Partien</h3><div id="mp">${meinInhalt()}</div>
- ${Pr.abschnitt(Pr.profil(),extraDenk())}
+ ${Pr.abschnitt(Pr.profil(),extraDenk())}${Mk.ursachenHtml(Mk.denken(Pr.profil()))}
  ${planListe()}
  <h3 class="sec">Auf ein anderes Gerät mitnehmen</h3><div class="list"><button class="act" id="exp">Code kopieren</button><button class="act" id="imp">Code übernehmen</button></div><label for="code">Code</label><textarea id="code" rows="3" aria-describedby="cm"></textarea><p id="cm" role="status" class="soft" style="margin:8px 16px 0"></p>
  <h3 class="sec">Quellen</h3><p class="soft" style="margin:0 16px;font-size:13px">Dein Stand liegt nur auf diesem Gerät. Stimme: künstlich erzeugt mit Qwen3-TTS (Apache 2.0), Stockfish 19 (GPLv3) über stockfish.js, Aufgaben, Partiendaten und Eröffnungsnamen von Lichess (CC0), Figuren von Colin M. L. Burnett, chess.js. Großmeister-Zeile: Partien der Lichess-Broadcasts (CC BY-SA 4.0, lichess.org) und der Lichess Elite Database (CC0). <a href="https://github.com/pfarrergraf/schachcoach">Quelltext</a>.</p></div>`}};
@@ -1193,7 +1197,7 @@ const kept=k=>{const d=S.days[k];return d&&(d.met||k<S.since)};
 function streak(){let n=0,d=new Date();if(!kept(today()))d.setDate(d.getDate()-1);while(kept(ymd(d))){n++;d.setDate(d.getDate()-1)}return n}
 function graph(){const h=S.hist.map(x=>x[1]);if(h.length<2)return'<text x="0" y="80" fill="currentColor" font-size="16">Der Verlauf beginnt mit deinen ersten Aufgaben.</text>';const a=Math.min(...h)-20,b=Math.max(...h)+20,y=v=>140-(v-a)/(b-a)*125;return`<polyline fill="none" stroke="#ff6a4d" stroke-width="4" points="${h.map((v,i)=>`${i/(h.length-1)*560},${y(v).toFixed(1)}`).join(' ')}"/><text x="0" y="14" fill="currentColor" font-size="14">${b}</text><text x="0" y="150" fill="currentColor" font-size="14">${a}</text>`}
 function knoepfe(){const on=(q,f)=>document.querySelectorAll('#page '+q).forEach(b=>b.onclick=()=>f(b.dataset)),neu=()=>{const y=$('main').scrollTop;tab(cur,0);$('main').scrollTop=y};
- on('[data-ue]',d=>ueb([d.ue,d.k||''],d.k?ART[d.k][0]:undefined));on('[data-w]',d=>{const s=PL.s[d.w];PS().b[s.t]??={at:Date.now(),n:S.px?.[kn(s.x)]||0};save();ueb(s.x,PN[s.x[0]])});on('[data-sw]',()=>start('Auswertung',schnell));on('[data-mt]',d=>ueb(['matt',d.mt],'Mattprüfung'));on('[data-n]',d=>{S.pn=+d.n;save();neu()});
+ on('[data-ue]',d=>ueb([d.ue,d.k||''],d.k?ART[d.k][0]:undefined));on('[data-dk]',d=>ueb(['denken',d.dk],Mk.UEBUNGEN[d.dk]));on('[data-w]',d=>{const s=PL.s[d.w];PS().b[s.t]??={at:Date.now(),n:S.px?.[kn(s.x)]||0};save();ueb(s.x,PN[s.x[0]])});on('[data-sw]',()=>start('Auswertung',schnell));on('[data-mt]',d=>ueb(['matt',d.mt],'Mattprüfung'));on('[data-n]',d=>{S.pn=+d.n;save();neu()});
  on('[data-ok]',d=>{PS().done[PL.s[d.ok].t]=today();aktiv();save();neu()});on('[data-auf]',d=>{delete PS().done[PL.s[d.auf].t];save();neu()});on('#ber',bericht);on('#mine',()=>abgleich());on('#fue',()=>start('Eigene Fehler',eigene));on('#nbs',nbStart);on('[data-pk]',d=>start('Prüfung',()=>pruefung(d.pk)))}
 // Auswertung als Datei, damit Trainer oder Assistent damit weiterarbeiten können
 async function bericht(){const e=$('#ber');e.textContent='Datei wird erstellt …';const g=await Pa.alle();const b=new Blob([JSON.stringify({stand:today(),profil:X.p,fehler:X.F.filter(x=>x.art!='gut').slice(0,2000),partien:g,pcProfil:Pr.profil()?.stand||null,plan:S.pl||null,geuebt:S.px||null})],{type:'application/json'});const f=new File([b],`schachcoach-auswertung-${today()}.json`,{type:b.type}),a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();e.textContent='Auswertung als Datei speichern';bump('export');pruefPlan();save();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}

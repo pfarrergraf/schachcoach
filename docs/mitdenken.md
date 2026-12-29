@@ -114,3 +114,24 @@ herein; ohne Angabe gelten die echten. Die Tests (`tests/ma-aufnahme.test.mjs`) 
   als Download. Danach `uebergeben: true` im Satz; Abbrechen ändert nichts. Gelöscht wird nur von Hand.
 - **Speicherbedarf:** Summe aller Aufnahmen, dazu `navigator.storage.estimate()` (Quote minus Belegung), wenn vorhanden.
 - **Offen für MA.6:** Chrome auf Android nimmt im Teilen-Menü wohl keine `.scm`-Datei an; dann greift der Download.
+
+## Rückweg (MA.5): Feld `denken` aus dem Profil
+
+Das Profil vom PC (`tools/meine.py`) bringt das Feld `denken` mit (Format: TASKS.md, „Schnittstelle Laut mitdenken“). `profil.js`
+lässt es unverändert durch; fehlt es, ändert sich nichts. Rein in `mitdenken.js`:
+
+- `denken(profil)`: prüft und bereinigt (Fassung 1, unbekannte Ursache oder leere Stellung fällt weg; fehlt `ursachen`, wird aus
+  den Stellen gezählt), sonst `null`. `zug` und `besser` kommen vom PC in deutscher Kurzschrift (`Sf3`, `e8=D`); `sanVon(fen, zug)`
+  macht daraus englische SAN wie in chess.js (auch aus UCI), ein unmöglicher Zug lässt die Stelle wegfallen bzw. `besser` leer.
+  `stelle(d, fen)` vergleicht ohne Zugzähler.
+- `URSACHEN`: je Ursache Name, ein fester Satz, die passende Übung und ihr Auftrag. `nicht_gesehen` → Drohung sehen,
+  `falsch_gerechnet` und `nicht_getraut` → Rechnen, `falsch_bewertet` → Bewerten, `ohne_plan` → Plan; `richtig_gedacht` speist nichts. `art` (`drohung` bzw. `stellung`) gibt der Fehlerkarte die Kompetenz
+  „Drohungen“ bzw. „Pläne“; Rechnen und Bewerten haben keine Fehlerart und zählen wie andere Fehlerkarten.
+- `gedacht(s)`: „Das hast du gedacht: „…““; ohne Gesagtes „Zu dieser Stelle ist nichts gesagt.“ (Schweigen heißt nie „nicht gesehen“).
+  `ursacheSatz(s)`: der Satz vom PC, sonst der feste.
+- `ursachenHtml(d)`: Abschnitt „Beim lauten Denken“ unter „Ich“, häufigste Ursachen mit Anteil, je Übung ein Knopf `data-dk`.
+
+Haken in `app.js`: Bei der Fehlstellung (`mistake`) mit passender Stelle (gleicher Zug) lautet der Auftrag nach der Ursache, am Ende
+stehen das Gedachte, die Ursache und der bessere Zug als Pfeil auf der Stellung vor dem Fehler (`gedachtZeig`); im Partieblick
+(`urteil`) dasselbe nach der Erklärung. `profilKarten` legt jede Stelle mit Ursache als Fehlerkarte an; der Knopf unter „Ich“
+startet `tue(['denken', übung])` mit den Stellen dieser Übung der Reihe nach. Tests: `tests/ma-rueckweg.test.mjs`.

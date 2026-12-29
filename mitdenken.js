@@ -1,6 +1,7 @@
 // Laut mitdenken (MA.1): Paket SCM1 packen und lesen, als SCME1 verschlüsseln, Zeitmarken je Zug.
 // Rein: kein DOM, kein Speicher, kein Netz außer dem Abruf von mitdenken.pub in schluessel(). Format: TASKS.md,
 // „Schnittstelle Laut mitdenken“, und docs/mitdenken.md. Läuft im Browser und in Node (globalThis.crypto).
+import {Chess} from './chess.js';
 export const MAGIC='SCM1',MAGIC_E='SCME1',INFO='schachcoach-mitdenken-1',ARTEN=['spiel','coach','sparring'];
 const te=new TextEncoder(),td=new TextDecoder('utf-8',{fatal:true}),S=()=>globalThis.crypto.subtle;
 const EC={name:'ECDH',namedCurve:'P-256'},KOPF_MAX=1<<22;
@@ -78,3 +79,46 @@ export function uhr(t0){let ton=0,seit=t0,laeuft=true,cAn=null,lAn=null;const zu
   kopf({id,art,beginn,seite,fen,mime,ergebnis},t){const dauer=jetzt(t),zu=(s,v)=>v!=null&&dauer>v?[...s,[v,dauer]]:s;
    const k={v:1,id,art,beginn,seite,fen,mime,dauer,zuege:zuege.map(z=>({...z})),coach:zu(coach,cAn).map(s=>[...s]),luecken:zu(luecken,lAn).map(s=>[...s])};
    if(ergebnis!=null)k.ergebnis=ergebnis;return k}}}
+
+// MA.5 Rückweg: Feld `denken` im Profil (vom PC über tools/meine.py), Format in TASKS.md „Schnittstelle Laut mitdenken“.
+// Ursache → Name, Erklärung in einem Satz, passende Übung und Auftrag für diese Übung, `art` (muster.js) für die Kompetenz der
+// Fehlerkarte (kompetenz.js ART_KOMPETENZ). `richtig_gedacht` speist keine Übung.
+export const URSACHEN={
+ nicht_gesehen:{name:'Nicht gesehen',uebung:'drohung',art:'drohung',satz:'Was der Gegner vorhatte, kam in den Gedanken nicht vor.',auftrag:'Sieh zuerst, was der Gegner will. Dann such deinen Zug.'},
+ falsch_bewertet:{name:'Falsch bewertet',uebung:'bewerten',satz:'Die Stellung war gesehen, aber falsch eingeschätzt.',auftrag:'Schätz zuerst ein, wer besser steht und warum. Dann such deinen Zug.'},
+ falsch_gerechnet:{name:'Falsch gerechnet',uebung:'rechnen',satz:'Die Idee war da, die Rechnung ging nicht auf.',auftrag:'Rechne jede Antwort des Gegners zu Ende, bevor du ziehst.'},
+ nicht_getraut:{name:'Nicht getraut',uebung:'rechnen',satz:'Der richtige Zug war schon im Kopf, gespielt wurde ein anderer.',auftrag:'Rechne den Zug, den du siehst, ganz durch und vertrau dem Ergebnis.'},
+ ohne_plan:{name:'Ohne Plan',uebung:'plan',art:'stellung',satz:'Der Zug folgte keinem Plan.',auftrag:'Überleg zuerst, welcher Plan zu dieser Stellung passt. Dann such den Zug, der ihm dient.'},
+ richtig_gedacht:{name:'Richtig gedacht',uebung:null,satz:'Der Gedanke passte zur Stellung.',auftrag:''}};
+export const UEBUNGEN={drohung:'Drohung sehen',rechnen:'Rechnen',bewerten:'Bewerten',plan:'Plan'};
+const st=x=>typeof x==='string'?x.trim():'',fkey=f=>st(f).split(/\s+/).slice(0,4).join(' ');
+// Zug vom PC (deutsche Kurzschrift wie Sf3, Lxe5, e8=D; auch englisch oder UCI) → englische SAN wie in chess.js; unmöglich: ''
+const DE={S:'N',L:'B',T:'R',D:'Q'};
+export const sanVon=(fen,z)=>{z=st(z);if(!z)return'';for(const x of [z.replace(/[SLTD]/g,c=>DE[c]),z])try{const m=new Chess(fen).move(x);if(m)return m.san}catch{}return''};
+const escH=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Feld `denken` geprüft und bereinigt; ohne Feld oder bei falscher Fassung null. Unbrauchbare Einträge (auch ein unmöglicher Zug)
+// fallen weg, der Rest bleibt; `zug` und `besser` danach in englischer SAN, `besser` leer, wenn unmöglich.
+// Fehlt `ursachen`, wird aus den Stellen gezählt.
+export function denken(o){const d=o?.denken;if(!d||typeof d!=='object'||d.v!==1)return null;
+ const stellen=(Array.isArray(d.stellen)?d.stellen:[]).filter(s=>s&&URSACHEN[s.ursache]&&st(s.fen))
+  .map(s=>({fen:st(s.fen),zug:sanVon(s.fen,s.zug),besser:sanVon(s.fen,s.besser),ursache:s.ursache,gesagt:st(s.gesagt),satz:st(s.satz),tag:st(s.tag)})).filter(s=>s.zug);
+ let ursachen=(Array.isArray(d.ursachen)?d.ursachen:[]).filter(u=>u&&URSACHEN[u.art]&&Number.isFinite(u.n)&&u.n>0).map(u=>({art:u.art,n:u.n,satz:st(u.satz)}));
+ if(!Array.isArray(d.ursachen)){const c={};for(const s of stellen)c[s.ursache]=(c[s.ursache]||0)+1;ursachen=Object.entries(c).map(([art,n])=>({art,n,satz:''}))}
+ if(!stellen.length&&!ursachen.length)return null;
+ return{v:1,partien:Number.isFinite(d.partien)?d.partien:0,ursachen,stellen}}
+// Stelle zu einer Stellung (Vergleich ohne Zugzähler), sonst null
+export const stelle=(d,fen)=>{const k=fkey(fen);return d?.stellen.find(s=>fkey(s.fen)===k)||null};
+// Häufigste Ursachen von Fehlern, absteigend (ohne `richtig_gedacht`)
+export const haeufigste=d=>(d?.ursachen||[]).filter(u=>URSACHEN[u.art].uebung).sort((a,b)=>b.n-a.n);
+// Stellen, die eine Übung speisen; uebung = drohung | rechnen | bewerten | plan, ohne Angabe alle
+export const uebStellen=(d,uebung=null)=>(d?.stellen||[]).filter(s=>{const u=URSACHEN[s.ursache].uebung;return u&&(!uebung||u===uebung)});
+// „Das hast du gedacht: …“; Schweigen heißt „nichts gesagt“, nie „nicht gesehen“
+export const gedacht=s=>s.gesagt?`Das hast du gedacht: „${s.gesagt}“`:'Zu dieser Stelle ist nichts gesagt.';
+// Ursache in einem Satz: der Satz vom PC, sonst der feste
+export const ursacheSatz=s=>s.satz||URSACHEN[s.ursache].satz;
+// Abschnitt unter „Ich“: häufigste Ursachen mit Anteil, je Übung ein Knopf (data-dk), wenn es Stellen dafür gibt
+export function ursachenHtml(d){const l=haeufigste(d);if(!l.length)return'';const sum=l.reduce((a,u)=>a+u.n,0),top=l[0].n;
+ const knoepfe=Object.keys(UEBUNGEN).map(u=>[u,uebStellen(d,u).length]).filter(x=>x[1]);
+ return`<h3 class="sec">Beim lauten Denken</h3><div class="card" style="padding-top:8px;padding-bottom:8px">${l.map(u=>`<div class="meter"><span>${URSACHEN[u.art].name}</span><i style="--v:${(u.n/top*100).toFixed(1)}%"></i><span>${Math.round(u.n/sum*100)} %</span></div><p class="soft" style="margin:0 0 8px;font-size:13px">${escH(u.satz||URSACHEN[u.art].satz)}</p>`).join('')}</div>`
+  +`<p class="soft" style="margin:6px 16px 0;font-size:13px">${sum.toLocaleString('de')} Fehlstellungen${d.partien?` aus ${d.partien.toLocaleString('de')} ${d.partien==1?'Partie':'Partien'}`:''} mit Aufnahme, am PC eingeordnet.</p>`
+  +(knoepfe.length?`<div class="list" style="margin-top:8px">${knoepfe.map(([u,n])=>`<button class="les" data-dk="${u}"><span class="tx"><b>${UEBUNGEN[u]}</b><small>Stellungen, in denen genau das schiefging</small></span><em>${n}</em></button>`).join('')}</div>`:'')}
