@@ -1,66 +1,66 @@
-# Spur KN – drei geprüfte Endspielpiloten
+# Spur KN – Bauerndurchbruch mit Engine geprüft
 
 ## Ergebnis
 
-Scheibe KN.2/KN.3 für die drei Piloten gemäß Antwort kn-pilot vom 29.12.,
-23:36 abgeschlossen. Die Liste bleibt bei 90; 87 übrige Einträge vollständig
-unverändert, alle IDs und 25 vorhanden-Zuordnungen erhalten.
+Eine Scheibe: KN.5a für n-durchbruch (aktuell Rang 24), die einzige
+achtsteinige Startstellung der 90 Einträge. Stockfish Tiefe 30, acht Fäden,
+256 MB Hash, nice -n 15; keine GPU, kein Netz, kein Server.
 
-| Pilot | Urteil | Folge | Belege | Alternative Lernzüge |
-| --- | --- | --- | ---: | ---: |
-| n-turmmatt | win, DTZ 27 / DTM 27 | 29 Halbzüge, Matt | 252 | 227 |
-| n-schluesselfelder | win, DTZ 13 / DTM 45 | 29 Halbzüge, gewonnene Umwandlung | 77 | 46 |
-| n-lucena | win, DTZ 15 / DTM 41 | 19 Halbzüge, gewonnene Umwandlung | 150 | 128 |
+1. b6 wird als bester Zug bestätigt (+1097 cp aus Sicht Weiß).
+Beide Schlagantworten sind bis zur gewinnenden Umwandlung durchgerechnet:
 
-Jeder Pilot hat stufe, muster:[], plan, folge, auch, baum, fehler,
-stellungen mit Quellen-URL, Abrufzeit und SHA-256 der Rohantwort.
-Baum: zäheste Gegenwehr entlang der Vorführung und direkt nach jeder
-akzeptierten Alternative; danach Browser-Engine gemäß Kursformat.
-Lucena: Td1+/Td4, dann gegen die längste Verteidigung zur Umwandlung;
-keine erzwungene Seitenschachserie behauptet (Einzelheiten in der Doku).
-Musterkatalog fehlt im Worktree; keine Kennungen erfunden.
+- b6 axb6 c6 bxc6 a6 Kf8 a7 Ke8 Kf2 c5 a8=Q+ (11 Halbzüge).
+- b6 cxb6 a6 bxa6 c6 Kf7 c7 Ke6 c8=Q+ (9 Halbzüge).
 
-## Reproduzierbarkeit
+Fünf Tiefe-30-Belege einschließlich beider Umwandlungsstellungen,
+dort jeweils berechnetes Matt in zwölf. Quelle engine mit Binary-SHA-256,
+Zeitpunkt und Suchparametern. Kein exakter Tablebase-Wert behauptet:
+urteil.ergebnis=win, kein urteil.tb. Rohwerte und legale Hauptvarianten unter
+engine.stellungen, beide Folgen unter engine.varianten.
 
-Werkzeug: `node tools/kurs-tb.mjs --pilot`.
-479 unterschiedliche belegte Stellungen, davon in dieser Runde 321 neue
-HTTP-Abfragen; vorhandene Cache-Antworten wiederverwendet.
-Rohcache außerhalb des Repositories:
-`/tmp/schachcoach-kurse/kn-tablebase/` (mit --cache änderbar).
-Serielle Requests, mindestens 500 ms Abstand, bei 429 mindestens 60 Sekunden
-Pause, vier Versuche, fortsetzbar; atomare Ausgabe je abgeschlossenem Pilot.
-`node tools/kurs-tb.mjs --pilot --offline`: null Netzabfragen,
-Datei gegenüber dem Online-Ergebnis per SHA-256 identisch.
-Keine neuen Abhängigkeiten, keine GPU, kein Server, kein Push oder Upload.
+Werkzeug: STOCKFISH=$HOME/.local/bin/stockfish nice -n 15 node tools/kurs-tb.mjs --durchbruch
+Es schreibt erst nach vollständiger Prüfung atomar; fehlende Tiefe, illegale
+PV oder unbestätigtes Gewinnziel brechen ohne Übernahme ab.
+
+89 andere Einträge einschließlich der drei vollständig belegten Piloten
+unverändert gegen HEAD verglichen. Alle 25 vorhanden-Zuordnungen und IDs
+bleiben erhalten. Die Liste bleibt bei 90; keine Gesamtabnahme in TASKS.md
+abgehakt. stufe=1400, muster=[] am Durchbruch; Musterkatalog noch nicht vorhanden.
+KN.3 für den Durchbruch (auch, Fehlerfragen, Übungsbaum) bleibt offen.
 
 ## Spur-Gate
 
-- `node --test tests/*.test.mjs`: 154/158 Testdateien grün,
-  vier fremde gegen main unveränderte Dateien scheitern wie im vorigen Stand.
-  Beide KN-Testdateien grün, separat insgesamt 21 interne Tests grün.
-- `node tools/check.mjs`: grün, 144 Lektionen, drei vorhandene Hinweise
+- Beide KN-Testdateien grün, direkt ausgeführt 23 interne Tests grün.
+- node tools/check.mjs: grün, 144 Lektionen, drei vorhandene Hinweise
   (damiano, fishing-pole, kg-trap).
-- `git diff --check`: grün. Unveränderte 87 Nicht-Piloten separat verglichen.
+- node --test tests/*.test.mjs: 155/160 Testdateien grün, beide KN-Dateien grün.
+  Fünf fremde, gegen main unveränderte Testdateien scheitern; einzeln wiederholt.
+- git diff --check: grün.
 
-Fremde Fehler einzeln erneut festgestellt:
-be-messung: uv-Cache ist schreibgeschützt; syntax: spawnSync node EPERM.
-profil und varianten: erwartete Kindprozess-Fehlerausgabe ist leer;
-Ursache dort nicht abschließend belegt. Keine fremden Dateien geändert.
-Befunde unter wiring; gemäß Spurregel bereit für das volle Runner-Gate.
-Logs außerhalb des Repos: /tmp/kn-final-tests.log, /tmp/kn-final-check.log,
-/tmp/kn-own-plan.log, /tmp/kn-own-tb.log, /tmp/kn-offline.log sowie
-/tmp/kn-foreign-{be-messung,profil,syntax,varianten}.log.
+Die vier vorher gemeldeten Fremdfehler einzeln wiederholt:
+be-messung: uv-Cache schreibgeschützt; syntax: spawnSync node EPERM.
+profil und varianten: erwartete Kindprozess-Fehlerausgabe leer, Ursache dort
+weiterhin nicht abschließend belegt. Zusätzlich kurs-film-bild: listen EPERM auf 127.0.0.1:8992; der fremde Test
+hat diesen Port fest eingetragen. Kein Server konnte starten. Alle fünf
+Testdateien sind gegen main unverändert. Keine fremden Dateien geändert.
+
+Logs außerhalb des Repositories: /tmp/kn-durchbruch.log,
+/tmp/kn-gate-tests.log, /tmp/kn-gate-check.log,
+/tmp/kn-own-{tb,plan}-direct.log und /tmp/kn-foreign-*.log.
 
 ## Übergabe
 
-Commit-Auftrag: `handoff/lanes/kn.commit.json`, ready:true.
-Kein eigener Commit; ready-SHA trägt ausschließlich der Runner ein.
-KN.1 bis KN.5 bleiben offen, weil die Gesamtabnahmen noch nicht erfüllt sind.
+Kein eigener Commit. commit.json enthält ready:true gemäß Spurregel für
+Sandbox- und bestehende fremde Fehler; der Runner trägt die ready-SHA ein und
+fährt das volle Gate. KN.1 bis KN.5 bleiben als Gesamtabnahmen offen.
+Keine neuen Abhängigkeiten erforderlich.
 
 ## Nächster Schritt
 
-Zuerst KN.5: n-durchbruch (aktuell Rang 24, acht Steine) mit Stockfish Tiefe 30,
-maximal acht Fäden, 1.b6 mit beiden Schlagantworten untersuchen, Quelle engine.
-Danach KN.1 um 30–40 eigenständige Stellungen erweitern; alle bisherigen IDs,
-vorhanden-Zuordnungen und drei belegten Pilotdaten erhalten. stufe und neue
-Lerngewinngewichtung gemäß KN.5 berücksichtigen. KN.1 erst bei 200 abhaken.
+KN.5b/c als nächste Scheibe: allen bisher ungekennzeichneten Einträgen stufe
+und muster zuordnen (nur vorhandene Kennungen aus kurse/plan/muster.json,
+sofern inzwischen integriert), Reihenfolge mit geschätztem Lerngewinn
+Häufigkeit × Punktverlust bei 1200–1800 × Übertragbarkeit berechnen und in
+endspiele.md dokumentieren. Alle IDs, 25 vorhanden-Zuordnungen, drei
+Pilotbelege und den neuen Engine-Beleg erhalten. Erst danach KN.1 in
+Paketen von 30–40 auf 200 erweitern. KN.2/3 für die übrigen Stellungen offen.

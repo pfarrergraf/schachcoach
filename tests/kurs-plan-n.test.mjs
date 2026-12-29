@@ -38,7 +38,8 @@ test('KN.1 drei Pakete: Pflichtfelder, Rang und nachvollziehbare Nutzenreihenfol
   assert.match(e.ziel,/^(gewinn|remis)$/);
   if(['n-turmmatt','n-schluesselfelder','n-lucena'].includes(e.id)){
    assert.equal(e.pruefung,'tablebase');assert.equal(e.urteil.tb,e.ziel==='gewinn'?'win':'draw');
-  }else assert.equal(e.pruefung,'offen');
+  }else if(e.id==='n-durchbruch')assert.equal(e.pruefung,'engine');
+  else assert.equal(e.pruefung,'offen');
   for(const n of Object.values(e.nutzen))assert.ok(Number.isInteger(n)&&n>=1&&n<=5,e.id);
   if(i)assert.ok(nutzen(plan[i-1])>=nutzen(e),e.id);
  }
@@ -96,7 +97,7 @@ test('KN.1 zweites Paket enthält eigenständige Material- und Rettungsmotive',(
 
 test('KN.1 Dokumentation führt jeden Eintrag mit seinem tatsächlichen Prüfstand',()=>{
  const doc=fs.readFileSync(new URL('../docs/meisterkurse/endspiele.md',import.meta.url),'utf8');
- for(const e of plan)assert.ok(doc.includes(`| ${e.rang} | ${e.titel} | ${e.gruppe} | ${e.seite} | ${e.ziel} | ${e.urteil?.tb??'offen'} |`),e.id);
+ for(const e of plan)assert.ok(doc.includes(`| ${e.rang} | ${e.titel} | ${e.gruppe} | ${e.seite} | ${e.ziel} | ${e.urteil?.tb??e.urteil?.ergebnis??'offen'} |`),e.id);
  assert.ok(doc.includes(`${plan.length} von geplanten 200`));assert.match(doc,/Tablebase-Abfragen[\s\S]*?\*\*\d+\*\*/);
 });
 

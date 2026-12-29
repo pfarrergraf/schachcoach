@@ -8,7 +8,8 @@ Endspiele sind über `vorhanden` genau einmal zugeordnet. Die Kennungen
 Die JSON-Datei ist eine Liste gemäß der Schnittstelle in TASKS.md.
 
 Die drei Pilotendspiele werden gegen die Lichess-Tablebase geprüft.
-Alle anderen Ziele bleiben Auswahlvorgaben (`pruefung: "offen"`), auch bei
+Der achtsteinige Bauerndurchbruch ist mit Stockfish Tiefe 30 berechnet.
+Die übrigen 86 Ziele bleiben Auswahlvorgaben (`pruefung: "offen"`), auch bei
 übernommenen Stellungen. Historische Angaben in endspiele.js ersetzen
 keinen reproduzierbaren Beleg in KN.2.
 Tablebase-Abfragen für die Piloten (eindeutige belegte Stellungen, einschließlich
@@ -79,7 +80,7 @@ Die Spalte Ziel bezieht sich auf die Seite des Lernenden; die Zugfarbe steht in 
 | 21 | Der aktive König dringt ein | bauernendspiele | w | gewinn | offen | 4 | 4 × 4 |
 | 22 | Der aktive König im Turmendspiel | turmendspiele | w | gewinn | offen | 5 | 4 × 4 |
 | 23 | Der Turm auf der siebten Reihe | turmendspiele | w | gewinn | offen | 6 | 4 × 4 |
-| 24 | Der Bauerndurchbruch | bauernendspiele | w | gewinn | offen | 8 | 3 × 5 |
+| 24 | Der Bauerndurchbruch | bauernendspiele | w | gewinn | win | 8 | 3 × 5 |
 | 25 | Das Dreiecksmanöver | bauernendspiele | w | gewinn | offen | 5 | 3 × 5 |
 | 26 | Der falsche Läufer | leichtfiguren | b | remis | offen | 4 | 3 × 5 |
 | 27 | Ungleichfarbige Läufer | leichtfiguren | w | remis | offen | 6 | 3 × 5 |
@@ -191,13 +192,52 @@ belegtes WDL-Ergebnis, keinen erzwungenen Mattabschluss der Fehlerlinie.
 
 `stufe` ist bei Turmmatt und Schlüsselfeldern 1400, bei Lucena 1600.
 `muster: []` bleibt bis zum vorliegenden Musterkatalog leer; es werden keine
-Kennungen erfunden. KN.2 und KN.3 bleiben für die übrigen 87 Einträge offen.
-Der achtsteinige Bauerndurchbruch (in der aktuellen Liste Rang 24, Kennung
-`n-durchbruch`) bleibt ausdrücklich ungeprüft; KN.5 verlangt dafür Stockfish
-Tiefe 30 und beide Schlagantworten auf b6.
+Kennungen erfunden. KN.2 und KN.3 bleiben als Gesamtabnahmen offen; der Durchbruch besitzt
+nur den unten beschriebenen Engine-Nachweis, keinen vollständigen Übungsbaum.
 
 | Pilot | Halbzüge | Abschluss | Stellungen | Alternative Lernzüge | DTZ / DTM am Start |
 | --- | ---: | --- | ---: | ---: | --- |
 | n-turmmatt | 29 | matt | 252 | 227 | 27 / 27 |
 | n-schluesselfelder | 29 | umwandlung | 77 | 46 | 13 / 45 |
 | n-lucena | 19 | umwandlung | 150 | 128 | 15 / 41 |
+
+
+## KN.5a: Bauerndurchbruch mit acht Steinen
+
+`n-durchbruch` (Rang 24) ist die einzige Startstellung mit mehr als sieben
+Steinen. Sie trägt `pruefung: "engine"` und `urteil.ergebnis: "win"`,
+keinen Tablebase-Wert `tb`. „win“ heißt hier **berechnet**, nicht exakt
+von einer Tablebase bewiesen. Das Ziel und die ursprüngliche FEN bleiben erhalten.
+
+Wiederholen (CPU, keine GPU, keine Netzabfragen):
+
+```sh
+STOCKFISH=$HOME/.local/bin/stockfish nice -n 15 node tools/kurs-tb.mjs --durchbruch
+```
+
+Das Werkzeug verlangt einen ausdrücklichen absoluten Engine-Pfad und verwendet
+acht Fäden, 256 MB Hash und Tiefe 30. Die Quelle enthält den SHA-256 der
+Engine-Datei und den Zeitpunkt. Fünf Stellungen sind mit vollständiger legaler
+Hauptvariante belegt: Start, beide Schlagantworten nach b6 sowie beide
+Umwandlungsstellungen. `cp` ist immer aus Sicht von Weiß. Mattwerte sind wie
+im gemeinsamen Engine-Helfer als ±(10000 − 10 × Mattzüge) kodiert.
+Mehrfädige Wiederholungen können andere gleichwertige Hauptvarianten ergeben.
+
+| Prüfung | Wert für Weiß | Folge bis zur Umwandlung (interne SAN) |
+| --- | ---: | --- |
+| Start | +1097 cp | bester Zug b6 |
+| b6 axb6 | +1180 cp | c6 bxc6 a6 Kf8 a7 Ke8 Kf2 c5 a8=Q+ |
+| b6 cxb6 | +1152 cp | a6 bxa6 c6 Kf7 c7 Ke6 c8=Q+ |
+
+Beide Umwandlungsstellungen sind zusätzlich mit Tiefe 30 als Matt in zwölf
+für Weiß berechnet (kodierter Wert +9880). Die Varianten stehen unter
+`engine.varianten`, die Rechnungen unter `engine.stellungen[EPD]`.
+Die Vorführung nutzt jeweils die beste Engine-Gegenwehr innerhalb dieser
+Schlagvariante; sie behauptet keine exakte Tablebase-Distanz. Die Engine
+bestätigt b6 auch als besten Zug an der Startstellung. Weitere schwarze
+Antworten, `auch`, Fehlzugfragen und ein vollständiger Übungsbaum sind damit
+noch nicht abgenommen (KN.3).
+
+KN.5 bleibt offen: `stufe`/`muster` für die restlichen Einträge und die neue
+Rechnung Häufigkeit × Punktverlust × Übertragbarkeit folgen in einer eigenen
+Scheibe. Die bisherige Reihenfolge wird in dieser Teilprüfung nicht geändert.
