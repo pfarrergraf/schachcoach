@@ -166,6 +166,18 @@ keine Ziffern). Wer den stärkeren Zug spielt, bekommt „Richtig.“ mit diesem
 (29.12.): acht Antworten sind Repertoirezüge, bei vier steht ein stärkerer Zug (Englund 2...Lc5: Sc3, 30 cp; 2...f6: e4,
 33 cp; London 2...c5 3.e3 Sf6: dxc5, 11 cp; London-Hauptlinie ...Sc6: c4, 19 cp).
 
+## Ausspielen gegen den Coach
+
+Bringt der Kontext `ctx.coach(start)` mit (Quellen wie `coachpartie.js` `runde`, in `app.js` wie für „Mit dem Coach spielen“,
+mit Vorrat), spielt „Ausspielen“ eine echte Coach-Partie (`coachpartie-lauf.js` `coachLauf`) ab der Stellung des Eintrags:
+`start = {farbe, pfad}` (die Züge des Schlüssels). Der Coach antwortet nach Häufigkeit, ordnet jeden Zug ein und nennt am Ende jede
+Abweichung. Werte: zuerst die der Quellen (Vorrat), dann `wert` der Vertiefung, dann die Rechnung; für das Englund-Gambit kennt das
+London-Paket die Stellungen nicht, die Partie kommt mit den Werten der Vertiefung ohne Rechnung aus. „Zur Auswahl“ steht in jeder
+Knopfzeile der Partie (auch neben „Noch eine Runde / Fertig“); danach schweigen Sätze und Knöpfe, die offene Eingabe gilt als
+„Runde beenden“, und der Weg endet ohne Abschluss. Gebucht wird nur über `uebergabe`: Der Lernstand wird der Partie nicht übergeben,
+`fragen` sind die Abweichungen (`soll` = Zug des Repertoires, sonst der beste; `ok` bei „gleich gut“), gelöste Züge stehen nicht
+darin (die Partie meldet keine Stellung dazu). Lädt `ctx.coach` nicht, bleibt der einfache Ablauf entlang der Antworten.
+
 ## Namen (VT.9)
 
 `openings.json` bleibt roh (Schlüssel und Vergleiche in `nameVon`, `nameImEintrag`, `nameNeu` laufen über die rohen Namen);
