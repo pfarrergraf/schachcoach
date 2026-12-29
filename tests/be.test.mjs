@@ -1032,10 +1032,15 @@ test('BE.33: „Verliert etwas“: zuerst der Verlust, dann der beste Weg mit Gr
  let {F,txt}=await ueLauf(FD,'d1d4',true,{werte:{...W26,[FD]:[[300,'d1d3','e8e7'],[-600,'d1d4','e5d4']]}});
  assert.deepEqual(txt.slice(0,3),['Schwarz gewinnt die Dame.',KARTE.best,F.zeile(FD,['d1d3','e8e7'])],txt.join(' | '));assert.match(txt[2],/^Dd3\b/);
  const i=txt.indexOf('Dein Gegner: exd4 schlägt die Dame auf d4.');assert.ok(i>2,txt.join(' | '));assert.deepEqual(txt.slice(-2),['Deshalb war Dd4 ein Fehler.','Dein eigener Zug, November 2026.']);
- // klar schlechter ohne Material auf der Zeile: die Lage danach, kein Satz zur verpassten Chance
- ({txt}=await ueLauf(fen,'e1e2',true,{werte:{[fen]:[[600,'d1h5','e8d7'],[-200,'e1e2','h5h2','e2e3']]}}));
- assert.deepEqual(txt.slice(0,3),[KARTE['danach deutlich schlechter'],KARTE.best,'Dxh5+ gibt Schach und schlägt den Turm auf h5. Weiß gewinnt einen Turm.'],txt.join(' | '));
- assert.ok(!txt.includes(KARTE.chanceGrund));
+ // klar schlechter ohne Material auf der Zeile (Stellung, nicht Material): die Lage danach, die stärkste Antwort aus derselben Zeile, der beste
+ // Weg mit Pfeil vor dem Zug; keine Folge stiller Züge, kein Satz zur verpassten Chance
+ const dx='Dxh5+ gibt Schach und schlägt den Turm auf h5. Weiß gewinnt einen Turm.';let r=await ueLauf(fen,'e1e2',true,{werte:{[fen]:[[600,'d1h5','e8d7'],[-200,'e1e2','h5h2','e2e3']]}});
+ assert.deepEqual(r.txt,[KARTE['danach deutlich schlechter'],'«Antwort»',KARTE.best,dx,'Dein eigener Zug, November 2026.'],r.txt.join(' | '));
+ assert.deepEqual(r.antwort,[[Wl.zug(fen,'e1e2').after,'h5h2']],'Antwort aus der Zeile, ohne neue Rechnung');assert.deepEqual(r.pfeile.at(-1),[['d1','h5']]);assert.equal(r.brett.at(-1),fen);
+ assert.ok(!r.knoepfe.some(k=>k[0]=='Nochmal zeigen'),'keine Folge');assert.equal(r.gerechnet.length,1,'eine Rechnung');
+ // rechnet das Gerät den Zug nicht schlechter, sagt die Karte keine Lage, die dem Urteil widerspräche
+ r=await ueLauf(fen,'e1e2',true,{werte:{[fen]:[[600,'d1h5','e8d7'],[-30,'e1e2','h5h2','e2e3']]}});assert.deepEqual(r.txt.slice(0,3),['«Antwort»',KARTE.best,dx],r.txt.join(' | '));
+ assert.ok(!r.txt.some(t=>/^Danach (ist die Stellung ausgeglichen|stehst du \S+ besser)|Der Zug verliert nichts sofort/.test(t)));
  const a=datei('app.js'),u=a.slice(a.indexOf('async function urteilErklaer('),a.indexOf('\n// ---------- Kurze Übungen'));assert.ok(u.length>500);
  assert.ok(!u.includes('chanceGrund')&&!u.includes('verpasst('),'urteilErklaer kennt keine verpasste Chance mehr')});
 

@@ -380,9 +380,11 @@ function zeile(fen,pv,{nichts=false}={}){const m=pv?.length?Wl.zug(fen,pv[0]):nu
 // BE.26: Erklärung nach jeder Karte „sicher oder Fehler“ (Partieblick, auch mit eigenen Zügen; Kontrast; Sicher oder Falle), ohne
 // eigenes Urteil: das sagt die Karte (sonst doppelt, BE.13). m = Zug auf fen, fehler = der Zug verliert etwas (laut Karte).
 // Fehler (BE.33): Fehlerkarten zeigen nur Züge, die wirklich etwas verlieren (Wl.verliert; verpasste Chancen kommen in dieser Frage nicht
-// vor), also gibt es hier keinen Satz zur verpassten Chance. Nach einer Rechnung mit allen Zügen vor dem Zug zuerst, was der Zug am Ende
-// verliert (Ergebnis entlang seiner Zeile, ohne Material die Lage danach), dann der beste Weg mit Grund (zeile), ohne „Mehr“; danach die
-// Widerlegung Zug um Zug mit Begründung und Ergebnis (stueckweise, BE.15).
+// vor), also gibt es hier keinen Satz zur verpassten Chance. Nach einer Rechnung mit allen Zügen vor dem Zug, ohne „Mehr“: Gewinnt der Gegner
+// entlang der Zeile des Zugs Material oder setzt matt (vorschau, FOLGE_MAX wie die Folge), zuerst dieses Ergebnis, dann der beste Weg mit
+// Grund (zeile), dann die Widerlegung Zug um Zug (stueckweise, BE.15). Sonst (der Zug kostet Stellung, nicht Material) keine Folge stiller
+// Züge: die Lage danach (nur „schlechter“ oder „verloren“, sonst kein Satz), die stärkste Antwort des Gegners aus derselben Zeile, der beste
+// Weg mit Grund und Pfeil auf der Stellung vor dem Zug. Ohne Rechnung (Engine aus, Fehlschlag) die Widerlegung als Folge.
 // Sicher (BE.32, nach richtigem wie falschem Urteil): eine Rechnung mit allen Zügen nach dem Zug; daraus in dieser Reihenfolge, was der
 // Zug leistet („Dein Zug: …“, beim stillen Zug die Absicht), warum die naheliegenden Schläge und Schachs des Gegners nichts gewinnen
 // (schlaege; der erste verlockende mit seiner Widerlegung als Folge; gibt es keine, KARTE.keinSchlag), die stärkste Antwort des
@@ -410,9 +412,10 @@ async function urteilErklaer(fen,m,fehler,{stat=null,c=new Map()}={}){const halt
  const alle=f=>rechnend(()=>rechner(URTEIL_BIS,c)(f,{alle:true})).catch(sonst(null)).then(r=>(alive(),r?.length?{r,w:Wl.lies(f,r)}:null));
  const folgeAb=async(z,o,b)=>{let F=null;try{if(await rechnend(()=>(F=stueckweise(z.after,rechner(URTEIL_BIS,c))).schritt(0))){alive();await folgeZeig(z,F,b,'Weiter',o);return true}}finally{halt(F)}alive();return false};
  if(new Chess(m.after).isGameOver()){if(stat)say(stat,'stat',null);return}
- if(fehler){const V=await alle(fen),u=Wl.uci(m),ich=V?.w.z.find(e=>e.uci==u),bz=V?.w.z[0];
-  if(ich){const E=Wl.vorschau(m.after,ich.pv.slice(1),Wl.K.FOLGE_MAX);ank=0;say(E.art!='nichts'?de(E.satz):KARTE['danach '+Wl.wort(ich.cp)],'');if(bz.uci!=u){say(KARTE.best,'stat');say(zeile(fen,bz.pv),'')}}
-  if(!await folgeAb(m,{},back))await antwortZeig(m.after)}
+ if(fehler){const V=await alle(fen),u=Wl.uci(m),ich=V?.w.z.find(e=>e.uci==u),bz=V?.w.z[0],z=bz&&bz.uci!=u&&Wl.zug(fen,bz.uci),E=ich&&Wl.vorschau(m.after,ich.pv.slice(1),Wl.K.FOLGE_MAX),wo=ich&&Wl.wort(ich.cp),
+   weg=()=>{if(z){ank=0;say(KARTE.best,'stat');say(zeile(fen,bz.pv),'')}};
+  if(E&&E.art=='nichts'){if(/schlechter|verloren/.test(wo)){ank=0;say(KARTE['danach '+wo],'')}await antwortZeig(m.after,ich.pv[1]&&{pv:ich.pv.slice(1)});weg();if(z){B.set(fen);B.arrows([[z.from,z.to]])}}
+  else{if(E){ank=0;say(de(E.satz),'')}weg();if(!await folgeAb(m,{},back))await antwortZeig(m.after)}}
  else{const A=await alle(m.after),w=A?.w,b=w?.z[0];ank=0;say(`${KARTE.deinZug} ${zugSatz(fen,m.san,b?.pv[1])}`,'');
   if(b){const S=schlaege(fen,m,w);let F=false;if(!S.n)say(KARTE.keinSchlag,'');
    for(const v of S.l){const vm=Wl.zug(m.after,v.uci);if(v.t!='verlockend'){say(`${KARTE.gegner} ${de(KARTE[v.t].replace('{zug}',vm.san))}`,'');continue}
