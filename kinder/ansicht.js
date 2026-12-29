@@ -95,7 +95,7 @@ const I={weg:'<path d="M5 20c0-5 14-5 14-10S9 5 9 3" fill="none" stroke="current
 const ic=(n,px=32)=>`<svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="currentColor" aria-hidden="true">${I[n]}</svg>`;
 export const TEMPO_NAME={1:'normal',1.5:'schneller',2:'ganz schnell'};
 const tempoName=r=>TEMPO_NAME[r]||'normal';
-export const KACHELN=[['weg','Weg','Wo du gerade bist'],['spielen','Spielen','Eine Partie'],['aufgaben','Aufgaben','Kleine Rätsel'],['eltern','Für Eltern','Mit einer Frage']];
+export const KACHELN=[['weg','Weg','Wo du gerade bist'],['spielen','Spielen','Eine Partie'],['aufgaben','Rätsel','Fünf am Stück'],['eltern','Für Eltern','Mit einer Frage']];
 // Immer da: Nochmal hören und Tempo (auch später auf dem Brett, siehe leisteHtml)
 export const leisteHtml=rate=>`<div class="kz-leiste" role="group" aria-label="Stimme"><button data-kz="nochmal">${ic('nochmal',26)}Nochmal hören</button><button data-kz="tempo" aria-label="Tempo: ${tempoName(rate)}">${ic('tempo',26)}<span>Tempo: ${tempoName(rate)}</span></button></div>`;
 
@@ -111,9 +111,9 @@ export function wegHtml({weg:w,rate=1}){const satz=w.some(s=>s.zustand==='jetzt'
  return`<div class="pg kd"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt" tabindex="-1">Dein Weg</h2><p class="kz-satz" id="kz-satz">${satz}</p>
  <ol class="kz-weg">${w.map(s=>`<li class="kz-${s.zustand}"${s.zustand==='jetzt'?' aria-current="step"':''}><i>${s.zustand==='fertig'?ic('fertig',22):''}</i><b>${esc(s.titel)}</b>${s.zustand==='jetzt'?'<small>Hier bist du</small>':''}</li>`).join('')}</ol>
  ${leisteHtml(rate)}</div>`}
-// Abläufe in kinder/lauf.js (je Art eine Funktion)
-export const LAEUFE=['einstieg','pruefung','lektion','spielen'];
-// Was noch nicht fertig ist (Aufgaben, KZ.6), zeigt einen ruhigen Satz statt eines Fehlers
+// Abläufe in kinder/lauf.js (je Art eine Funktion; die Kachel aufgaben startet die Rätsel)
+export const LAEUFE=['einstieg','pruefung','lektion','spielen','aufgaben'];
+// Was noch nicht da ist, zeigt einen ruhigen Satz statt eines Fehlers (aufgaben: Rätsel, solange kein Rätselthema gelernt ist)
 export const BALD={los:'Das kommt sehr bald. Dann fangen wir hier zusammen an.',pruefung:'Das kommt sehr bald. Dann machen wir hier weiter.',lektion:'Das kommt sehr bald. Dann lernst du hier Schritt für Schritt.',
  aufgaben:'Bald gibt es hier kleine Rätsel für dich.'};
 export const baldHtml=({titel,satz,rate=1})=>`<div class="pg kd"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt" tabindex="-1">${esc(titel)}</h2><p class="kz-satz" id="kz-satz">${esc(satz)}</p>${leisteHtml(rate)}</div>`;
@@ -177,7 +177,7 @@ export function elternHtml(m){const N=m.naechster,T=m.turnier,sum=m.minuten.redu
  ${m.wdh?`<p class="ke-satz">${plural(m.wdh,'Aufgabe brauchte','Aufgaben brauchten')} beim ersten Mal Hilfe. Die App fragt sie in den nächsten Tagen noch einmal ab, höchstens zwei vor jeder Lektion.</p>`:''}
  <h3 class="sec">Was als Nächstes kommt</h3><p class="ke-satz">${naechst}</p>
  <h3 class="sec">Am echten Brett helfen</h3><ul class="ke-liste">${m.hilfe.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
- <h3 class="sec">Übungszeit</h3><p class="ke-satz">So lange hat Ihr Kind an den letzten sieben Tagen in der App geübt, vom Start einer Lektion, Prüfung oder Partie bis zur Rückkehr zum Start (höchstens 30 Minuten je Mal). Zusammen ${plural(sum,'Minute','Minuten')}; gut sind 10 bis 20 Minuten an den meisten Tagen.</p>
+ <h3 class="sec">Übungszeit</h3><p class="ke-satz">So lange hat Ihr Kind an den letzten sieben Tagen in der App geübt, vom Start einer Lektion, Prüfung, Partie oder Rätselrunde bis zur Rückkehr zum Start (höchstens 30 Minuten je Mal). Zusammen ${plural(sum,'Minute','Minuten')}; gut sind 10 bis 20 Minuten an den meisten Tagen.</p>
  <ul class="ke-tage">${m.minuten.map(x=>`<li><b>${x.wt} ${kurz(x.tag)}</b> ${x.min?plural(x.min,'Minute','Minuten'):x.sek?'weniger als eine Minute':'nicht geübt'}</li>`).join('')}</ul>
  <h3 class="sec">Turnier</h3><p class="ke-satz">Steht ein Turnier an, plant die App die Tage bis dahin: zwei Wochen bis drei Monate vorher, ein freier Tag je Woche, die letzte Woche ruhiger, am Tag davor nur Leichtes.</p>
  <label for="ke-datum">Tag des Turniers</label><input id="ke-datum" type="date" min="${T.min}" max="${T.max}" value="${esc(T.datum)}">
