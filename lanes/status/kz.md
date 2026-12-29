@@ -182,6 +182,10 @@ Start zeigt die nächste Lektion, noch einmal hin und zurück.
 
 ## Abweichung von den Grenzen
 
+- `tests/kl-stufen.test.mjs` und `tests/kg-regeln.test.mjs` (KL bzw. KG, beide fertig): je eine Zeile, `zuege` werden nur bei
+  Schritten außer `spiel` von der Startstellung nachgespielt. Nötig, weil `zuege` beim Spiel die Antworten des Gegners sind
+  (Schäfermatt-Spiel); tests/kz10.test.mjs spielt sie im Spiel nach.
+
 - `tests/te.test.mjs` Zeile 159: Die Regex nagelte `localStorage.setItem('sc-kompetenz',…)` wörtlich fest; sie lässt jetzt
   auch `Zu.sk('sc-kompetenz')` zu. Nötig, weil der Schlüssel über zugang.js läuft; Absicht des Tests bleibt.
 
