@@ -23,7 +23,10 @@
 - **Kette Stufe 1** gestartet 29.12. 01:45 MEZ (`$HOME/.cache/schachcoach-vorrat/stufe1.sh`, Log `stufe1.log`):
   London (`--min 0.00001`, höchstens 3 h), dann Caro-Kann (2 h), Slawisch (1 h), Italienisch (2 h), je 16×1, `nice -n 15`.
   Nach 5 Minuten 511 Stellungen, etwa 130 je Minute; London (≈ 14 700 Stellungen) also gegen 03:45 MEZ, spätestens 04:45.
-  Vor jedem Neustart prüfen: `pgrep -af "vorrat.mjs rechnen|stufe1.sh"`.
+  Seit 01:56 MEZ wartet `stufe1-rest.sh` auf den London-Prozess (PID 2544418) und rechnet Caro-Kann, Slawisch und
+  Italienisch aus dem festen Abzug `$HOME/.cache/schachcoach-vorrat/code-fd2ded8` (Code und Daten von Commit fd2ded8),
+  damit Änderungen im Worktree die späteren Starts nicht stören. Vor jedem Neustart prüfen:
+  `pgrep -af "vorrat.mjs rechnen|stufe1"`.
 
 ## Umfang vor dem Rechnen (gemessen 29.12.2026)
 
@@ -73,5 +76,7 @@ Kette Stufe 1 beobachten: `tail -2 $HOME/.cache/schachcoach-vorrat/london.log`, 
 (Zeiten dort in UTC, MEZ = UTC + 1). Endet `london.log` mit `fertig` oder `abgebrochen (Zeit)`: `node tools/vorrat.mjs packen london`,
 gzip gegen 600 kB (sonst seltene Gegnerzüge kürzen), Abdeckung bis Zug 6, 8, 10 hier und in `docs/vorrat.md`, Paket
 `vorrat/london.json` committen, `ready` setzen (VR.2 erst nach Stufe 2 abhaken). Dasselbe für caro, slaw, ital.
-Währenddessen VR.5 (Wächter-Test ohne Rechnung), dann VR.4 und `sw.js`. Ab etwa 03:45 MEZ (bt fertig) dürfen es bis 36
+Währenddessen VR.5 (Wächter-Test ohne Rechnung): Prüfsumme der Repertoireseite im Paketkopf, `packe` meldet jeden
+Repertoirezug ohne gerechnetes Kind, der Test schlägt fehl, wenn die Prüfsumme nicht zu `repertoire.json` passt. Dann VR.4
+und `sw.js`. Ist ein Paket über 600 kB: Nicht-Fallen-Stellungen mit kleinstem p weglassen (`gewichte` in `packe`). Ab etwa 03:45 MEZ (bt fertig) dürfen es bis 36
 Fäden sein: für Stufe 2 `--prozesse 32`.
