@@ -1,14 +1,14 @@
 {
  "lane": "st",
- "ready": "c2afabb",
+ "ready": "1d27292",
  "done": false,
  "waits_on": [],
  "wiring": [],
  "questions": [],
- "next": "ST.2 Lektion (app.js userMove, Z. ~232: ask(x.h||`Dein Zug: ${de(x.m)}.`…) und ask(…'Dein Zug?'…); dazu die say-Aufrufe der Lektion (Urteil, 'Gesucht war' usw.) prüfen: jede Meldung spricht ihre Sprechfassung (voice.js sprechfassung), 'Dein Zug?' höchstens einmal je Lektion, keine Zugnummer; Muster: kette.js einmal(s,v), vertiefung-lauf.js sitzung einmal. app.js ist Spur-Datei (nicht Shared), aber ma arbeitet dort: klein halten. Test in tests/st2.test.mjs (app.js lässt sich nicht importieren: Quelltext-Regex wie be.test.mjs oder Logik herauslösen). Danach Browser-Prüfung Reihenfolge/Dauer (Port 8988, Coach-Runde 'Selbst üben': Ton bricht beim Ziehen ab); erst dann ST.2 in TASKS.md abhaken. Hinweis: folgen.js zeige spricht b.text ohne sprechfassung (Shared File); in der Vertiefung derzeit ohne lange Zugfolgen (Test grün mit v===sprechfassung(t)); taucht dort eine lange Folge auf -> wiring 'folgen.js zeige: say(b.text,\\'\\',sprechfassung(b.text))', 1 Zeile. Erledigt: Coach-Runde, Sparring, Kofferpacken, Fallen (b664b1a), Vertiefung (186f3ed). ST.4 sammeln: KURZ_UMSTELLUNG, 'Dein Zug?', 'Richtig.', 'Gesucht war:' (Satzteil), 'Wie viele Züge weiter?', 'Schau zu und merk dir die Züge.', 'Spiele alles von vorn bis Zug', 'Noch einmal ab Zug'; aus der Vertiefung: Urteilssätze ('X ist ungenau. Besser ist Y. Schwarz gewinnt einen Bauern.'), 'Abstand zum besten Zug: N Bauern.', 'Das erlaubt Schwarz:', Anteil-Sätze der zweiten Ebene, satzFehler, Ergebnis-Sätze aus dem Vorrat ('Am Ende hast du …').",
+ "next": "ST.2 Browser-Prüfung, dann abhaken: Port 8988, Coach-Runde 'Selbst üben' und eine Lektion (quiz = schon gelernt, damit 'Dein Zug?' kommt) durchspielen, V.talk/V.hush mitschneiden (z. B. per Init-Skript window-Hook); prüfen: Reihenfolge der Meldungen wie in der Schrift, 'Dein Zug?' einmal je Lauf, Ziehen beendet den Ton (im Code belegt: app.js input -> B.onmove -> hush() -> V.hush()). Kein Playwright im Repo: Chrome per tools/film.mjs-Muster (CHROME-Pfad, DevTools) oder uvx playwright. Gelingt die Prüfung nicht, als waits_on 'Mensch: Hörprobe' eintragen und mit ST.3 weitermachen (vertiefung.js Beugung der Eröffnungsnamen). Erledigt ST.2: Coach-Runde, Sparring, Kofferpacken, Fallen (b664b1a), Vertiefung (186f3ed), Lektion (1d27292). Hinweis: folgen.js zeige spricht b.text ohne sprechfassung (Shared File); taucht dort eine lange Folge auf -> wiring 'folgen.js zeige: say(b.text,\\'\\',sprechfassung(b.text))', 1 Zeile. ST.4 sammeln: KURZ_UMSTELLUNG, 'Dein Zug?', 'Richtig.', 'Gesucht war:' (Satzteil), 'Wie viele Züge weiter?', 'Schau zu und merk dir die Züge.', 'Spiele alles von vorn bis Zug', 'Noch einmal ab Zug'; aus der Vertiefung: Urteilssätze ('X ist ungenau. Besser ist Y. Schwarz gewinnt einen Bauern.'), 'Abstand zum besten Zug: N Bauern.', 'Das erlaubt Schwarz:', Anteil-Sätze der zweiten Ebene, satzFehler, Ergebnis-Sätze aus dem Vorrat ('Am Ende hast du …'); aus der Lektion: 'Und jetzt du.', 'ist auch ein guter Zug', 'Weiter geht es mit:', 'Diese Figur ist gefragt:', 'Das ist ein Fehler.', 'Das ist ungenau.', 'Wenn du nichts tust:'.",
  "round": {
-  "turns": 40,
-  "minutes": 30,
+  "turns": 20,
+  "minutes": 20,
   "account": "c1"
  }
 }

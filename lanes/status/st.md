@@ -33,7 +33,7 @@
 
 ## Nächster Schritt
 
-ST.2 erledigt für Coach-Runde, Sparring, Kofferpacken, Fallen (b664b1a, nur Test) und Vertiefung (186f3ed: `sitzung` spricht die
-Sprechfassung einmal je Weg, kein stumm-Argument mehr; Auswahlfrage einmal). Offen: Lektion (`app.js` `userMove`), dann Browser-Prüfung
-von Reihenfolge und Dauer (Port 8988); danach ST.2 abhaken. Für ST.4 neu zu sammeln: Urteilssätze, „Abstand zum besten Zug: N Bauern.“,
-„Das erlaubt …:“, Anteil- und Fehlersätze, Ergebnis-Sätze aus dem Vorrat (Liste im Beiblatt unter `next`).
+ST.2 erledigt für Coach-Runde, Sparring, Kofferpacken, Fallen (b664b1a), Vertiefung (186f3ed) und Lektion (1d27292: „Dein Zug?“
+höchstens einmal je Lauf, dasselbe Gesagte auch für die Stolperer; übrige Lektionsmeldungen sprechen schon, Statistik stumm). Im Code
+belegt: `input` ruft beim Zug `hush()` → `V.hush()`, der Ton bricht beim Ziehen ab. Offen vor dem Abhaken von ST.2: Browser-Prüfung
+von Reihenfolge und Dauer (Port 8988, Coach-Runde „Selbst üben“ und eine Lektion; `V.talk` mitschneiden). Danach ST.3.
