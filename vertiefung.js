@@ -208,7 +208,7 @@ const ABSCHNITT_DE={'Compromised Verteidigung':'f||Kompromissverteidigung','Old 
  "Knight's Tour Variante":'f||Rösselsprungvariante',"King's Head Eröffnung":'f||Königskopf-Eröffnung',"King David's Eröffnung":'f||König-David-Eröffnung',
  'King Walk Variante':'f||Königsmarschvariante','King March Linie':'f||Königsmarschlinie','Extended Bishop Swap':'m|erweitert|Läufertausch',
  'Drunken Knight Variante':'f||Variante des betrunkenen Springers','Bouncing Bishop Variante':'f||Variante des springenden Läufers','Double Spanish':'||Doppelspanisch',
- "Fool's Mate":'n||Narrenmatt','East Indische Verteidigung':'f|Ostindisch|Verteidigung',
+ "Fool's Mate":'n||Narrenmatt','Sea-Cadet Mate':'n||Seekadettenmatt','East Indische Verteidigung':'f|Ostindisch|Verteidigung',
  'Steinitz Deferred':'f|verzögert|Steinitz-Verteidigung','Dragon Formation':'f||Drachenformation','Dragon Transfer':'m||Übergang zum Drachen',
  'Neo-Catalan':'||Neo-Katalanisch','Neo-Catalan abgelehnt':'n|abgelehnt|Neo-Katalanisch','Semi-Slav':'||Halbslawisch','Pseudo-Slav':'||Pseudo-Slawisch',
  'Pseudo-Scandinavian':'||Pseudo-Skandinavisch','Pseudo-Catalan':'||Pseudo-Katalanisch','Pseudo-Spanish Variante':'f|pseudo-spanisch|Variante',
@@ -222,7 +222,9 @@ const ABSCHNITT_DE={'Compromised Verteidigung':'f||Kompromissverteidigung','Old 
  'Endgame Offer':'n||Endspielangebot','Correspondence Refutation':'f||Fernschach-Widerlegung','Swiss Cheese Variante':'f||Schweizer-Käse-Variante',
  'Anglo-Lithuanian Variante':'f|anglo-litauisch|Variante','Nimzo-American Variante':'f|nimzo-amerikanisch|Variante','Icelandic-Palme Gambit':'n|isländisch|Palme-Gambit',
  'Moeller-Bayonet Angriff':'m||Moeller-Bajonettangriff',"Simagin's Improved Variante":'f|verbessert|Simagin-Variante',"Blackmar's Second Gambit":'n|zweit|Blackmar-Gambit',
- 'Fully angenommen Variante':'f|=vollständig angenommen|Variante','beschleunigt Move Order':'f|beschleunigt|Zugfolge','.. a6 Sideline':'f||Nebenvariante mit ..a6'};
+ 'Fully angenommen Variante':'f|=vollständig angenommen|Variante','beschleunigt Move Order':'f|beschleunigt|Zugfolge','.. a6 Sideline':'f||Nebenvariante mit ..a6',
+ 'Döry Indian':'||Döry-Indisch','Dubov Italian':'||Dubow-Italienisch','Ultra-Symmetrische Variante':'f|ultrasymmetrisch|Variante',
+ 'London Defensive System':'n||London-Verteidigungssystem','Big Center Variante':'f||Variante mit großem Zentrum','Small Center Verteidigung':'f||Verteidigung mit kleinem Zentrum'};
 // Wendungen vor der Zerlegung in Wörter („King's Indian“ ist ein Adjektiv, kein Königs-Indian); King's English hat keinen festen
 // deutschen Namen: 1.c4 e5, also Königsbauernvariante
 const WENDUNG_DE=[[/\bKing's English( Variante)?/g,'Königsbauernvariante'],[/(-?)King's Indian\b/g,(m,h)=>h+(h?'K':'k')+'önigsindisch'],
@@ -240,7 +242,7 @@ const WORT_DE={Yugoslav:'a:Jugoslawisch',English:'a:Englisch',Italian:'a:italien
  Russian:'a:russisch',Polish:'a:polnisch',Portuguese:'a:portugiesisch',Slav:'a:slawisch',Catalan:'a:katalanisch',Scotch:'a:schottisch',Chinese:'a:chinesisch',
  Norwegian:'a:norwegisch',Romanian:'a:rumänisch',Mexican:'a:mexikanisch',Vienna:'a:=Wiener',Moscow:'a:=Moskauer',Eastern:'a:östlich',Western:'a:westlich',Delayed:'a:verzögert',
  Deferred:'a:verzögert',Hyperaccelerated:'a:hyperbeschleunigt',Kingside:'v:Königsflügel',Queenside:'v:Damenflügel',Break:'v:Durchbruchs',Wing:'v:Flügel',
- Castling:'v:Rochade',Storm:'v:Sturm',Invitation:'k:f:Einladung',Dragon:'k:m:Drache',
+ Castling:'v:Rochade',Storm:'v:Sturm',Storming:'v:Sturm',Invitation:'k:f:Einladung',Dragon:'k:m:Drache',
  Prague:'a:=Prager',Warsaw:'a:=Warschauer',Zurich:'a:=Zürcher',Cologne:'a:=Kölner',Copenhagen:'a:=Kopenhagener',Lisbon:'a:=Lissabonner',Cracow:'a:=Krakauer',
  Brussels:'a:=Brüsseler',Belgrade:'a:=Belgrader',Goteborg:'a:=Göteborger',Viennese:'a:=Wiener',Florentine:'a:=Florentiner',Swiss:'a:=Schweizer',Venice:'a:venezianisch',
  American:'a:amerikanisch',Lithuanian:'a:litauisch',Australian:'a:australisch',Ukrainian:'a:ukrainisch',Argentine:'a:argentinisch',Argentinian:'a:argentinisch',
