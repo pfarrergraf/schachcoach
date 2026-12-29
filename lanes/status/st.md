@@ -74,9 +74,21 @@
   (`node tests/st-browser.mjs fallen`): in „Selbst üben“ einmal „Das ist der Zug deines Repertoires. …“, danach nur noch die Erklärungen,
   keine Konsolenfehler. Gate grün: 1506/1506, check ohne Fehler.
 
+- Nachprüfung 4 zu ST.2 erledigt (bereit 6fe6383): `abwaegenUeben` nimmt `opt.sag` (Sprecher des Laufs, neu `sprecher(ctx)` in
+  `coachpartie-lauf.js`) und `opt.einmal` für „Dein Zug?“; `baumSparring` legt je Lauf einen Sprecher an und gibt ihn mit seinem `einmal`
+  weiter. Zwei Abwägungen in einem Sparring-Lauf kommen mit den heutigen Tafeldaten **nicht** vor (die vier Tafelstellungen liegen auf
+  getrennten Wegen: 4…Lg4 / 4…Sf6, London …c5/…e6 / …h6); die Änderung ist vorbeugend, nicht an einem echten Lauf nachgestellt.
+  Musterkarten bleiben je Karte eine eigene Runde (keine echte Karte steht auf einer Tafelstellung). Test `ST.2 Abwägung: zwei Abwägungen
+  mit dem Sprecher eines Laufs …` (rot ohne, grün mit), dazu Quelltextprüfung der Weitergabe in `baum.js`. Gate grün: 1507/1507, check ohne Fehler.
+
+- Nachprüfung co-q4 im Browser erledigt: `node tests/st-browser.mjs fallen` schneidet jetzt `vonSelbst` mit (Lesezeit, Start, „weiter“) und
+  zieht Bilanz. „Selbst üben“ nach ital-main, 9 Züge: 9-mal von selbst weiter, 0-mal vor der Lesezeit; 7-mal teils stumm („Das ist der Zug
+  deines Repertoires.“ schon gesagt, steht nur in der Schrift), gewartet trotzdem die volle Lesezeit über die ganze Schrift (z. B. 3968 ms bei
+  3968 ms, 15761 bei 15748). Der 2-s-Clip der gedachten Stimme endet lange vorher; `pause` wartet auf Zeit **und** Stimme. Ganz stumm (kein
+  talk nach dem Zug) kam im Lauf nicht vor; die Wartezeit hängt nicht an der Stimme. Keine Konsolenfehler. Gate grün: 1507/1507, check ohne Fehler.
+- Beobachtet (nicht ST, für CO): die ersten Züge warten 16–17 s (Schrift mit rund 260 Zeichen × 62 ms); ohne Tipp aufs Brett wirkt das lang.
+
 ## Nächster Schritt
 
-1. Abwägung im Sparring wiederholt FEST.selbst/selbstEnde/abwFrage (`abwaegenUeben` baut je Aufruf ein eigenes `aufbau`; baum.js 342/425):
-   `opt.sag` wie `vertiefen` annehmen oder über `baum` einmal leiten, Test mit zwei Abwägungen im Sparring.
-2. Im Browser co-q4 (vonSelbst): wartet nach einem stummen Wiederholungssatz die Lesezeit ab.
-3. Danach ST.3 (Eröffnungsnamen beugen: „Beschleunigtes London-System“, „Königsspringerspiel, Normalvariante“), dann ST.4.
+1. ST.3 (Eröffnungsnamen beugen: „Beschleunigtes London-System“, „Königsspringerspiel, Normalvariante“).
+2. Dann ST.4.
