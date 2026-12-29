@@ -1,0 +1,13 @@
+{
+ "lane": "ku",
+ "ready": "2f5c847",
+ "done": false,
+ "waits_on": [],
+ "wiring": [
+  "TASKS.md Schnittstelle Meisterkurse (nur Text, 2–3 Zeilen): Probekurse heißen probe-<name> mit probe:true und stehen nie im Index; Zeichen !? ist erlaubt; pruefe(K,{wert,buch}) bekommt Werte und book.json hereingereicht (ohne buch braucht jeder Zug Herkunft); bilder() liefert zusätzlich teil, abweichung, hk, vor, roh, antwort, eine Frage gibt zwei Bilder mit derselben nr, nr ab 1. Volle Beschreibung: docs/meisterkurse/format.md.",
+  "kurse/index.json: nur der Integrator erzeugt und committet ihn mit `node tools/kurs-pruef.mjs alle --index`; derzeit leer, weil Probekurse bewusst fehlen."
+ ],
+ "questions": [],
+ "next": "KU.2: neue Datei kurse-lauf.js mit spiele(ctx, K, {ab, wert}); Ku.bilder(K) unverändert benutzen. Bilder abspielen wie Fo.zeige in folgen.js (B.set, arrows, badge, felder markieren, bar, line, Zurück/Pause/Vor über acts, Lesezeit ohne Clip). Am Bild mit frage anhalten, auf ctx.zug() warten (Promise mit SAN/uci), Antwort prüfen: m richtig -> weiter mit dem Antwortbild (t); ok -> Text ok, dann Antwortbild; w -> Grund sagen, Widerlegung (SAN-Folge) vorspielen, zurück zur Frage; sonst -> sonst-Text. Nach zwei Fehlversuchen Tipp h, nach dem dritten Auflösung (m vorspielen). Knopf 'Ab hier selbst spielen': Gegner aus ueben[].baum (EPD-Schlüssel), sonst Engine über ctx.engine bzw. Option (in Tests gedacht, kein Browser), Rückweg in den Film an dieselbe nr. Ergebnis je Frage zurückgeben/melden (für KU.4: richtig beim ersten Versuch). folgen.js, zeigen.js, board.js nicht ändern; Fehlendes unter wiring. Tests tests/kurse-lauf.test.mjs mit gedachtem ctx nach dem Muster des zeige-Tests in tests/folgen.test.mjs.",
+ "round": {"turns": 45, "minutes": 50, "account": "c1"}
+}
