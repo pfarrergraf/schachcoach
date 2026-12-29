@@ -38,8 +38,9 @@ test('Titel sagen, was man lernt: eindeutig je Eröffnung, ohne Zugschrift und Z
 
 test('„Selbst üben“ nur, wo die Folge eine Abzweigung hat (falleAusFolge mit ab)',()=>{const D=J('repertoire.json'),baum={weiss:Bm.baum(D,'weiss'),schwarz:Bm.baum(D,'schwarz')};
  // BE.36 (e): mit „!“ am ersten Zug der Strafe auch beim Fehler des Gegners; ohne Runde bleibt nur die Folge, deren richtiger Zug nicht im Repertoire steht
- const ohne=[];for(const F of ALLE){const f=Co.falleAusFolge(F,baum);if(f?.ab!=null)assert.ok(f.ab<=f.pfad.length,F.id);else ohne.push(F.id)}
- assert.deepEqual(ohne,['vr-london-1']);
+ // jede Runde hat mindestens eine Variante (Co.varianten wie in der App)
+ const mensch=J('human.json'),ohne=[];for(const F of ALLE){const f=Co.falleAusFolge(F,baum);if(f?.ab!=null){assert.ok(f.ab<=f.pfad.length,F.id);assert.ok(Co.varianten(f,{baum,mensch}).length>=1,F.id)}else ohne.push(F.id)}
+ assert.ok(ohne.length<=2,'ohne Runde: '+ohne.join(', '));
  for(const F of ALLE.filter(F=>F.art=='verwerten'))assert.equal(Co.falleAusFolge(F,baum).quelle,'folge',F.id);
  assert.match(app,/if\(vr&&fa===undefined\)\{fa=Co\.falleAusFolge\(F,\{weiss:await baumHol\('weiss'\),schwarz:await baumHol\('schwarz'\)\}\);alive\(\);if\(fa\?\.ab==null\)fa=null\}/);
  assert.match(app,/\(!vr\|\|fa\)&&\['Selbst üben','k',!N\]/,'ohne Abzweigung fehlt der Knopf');

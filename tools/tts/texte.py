@@ -53,6 +53,12 @@ ZUGANSAGE = r"^((?:Springer|Läufer|Turm|Dame|König|Bauer) (?:nach|schlägt) )(
 AUSSPRACHE = [
     (ZUGANSAGE, lambda m: f"{m[1]}{NAME[m[2]]}, {m[3]}"),  # Zugansage allein: hörbare Pause zwischen Buchstabe und Ziffer
     (_FELD, lambda m: NAME[m[1]] + " "),  # im Satz ohne Komma, damit der Satz nicht zerhackt wird
+    # Eigennamen (je an Probeclips gewählt, 29.12.2026); Schlüssel und Anzeige bleiben unverändert
+    (r"\bNajdorf", "Neidorf"),
+    (r"\bEnglund", "Eng Lunt"),  # sonst "England"
+    (r"\b(?:Njeschmetdinow|Nyezhmetdinov)", "Neschmetdinoff"),
+    (r"\bChebanenko", "Tschebanenko"),
+    (r"\bBenkö", "Ben-kö"),  # sonst "Benke"
     (r"([Mm])att(?!h)", r"\1atth"),  # "Matt" am Satzanfang liest Qwen3-TTS englisch ("Mät"); "Matth" (wie Matthias) bleibt beim a
 ]
 

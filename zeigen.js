@@ -303,6 +303,8 @@ const lage=f=>voll(f).split(' ').slice(0,4).join(' ');
 export function vorfuehrung(text,{fen,brett=fen,seite,last=null,eingabe=null,ziel,msZeichen=62}={}){
  const eigen=lage(fen)==lage(brett),sch=schritte(text,fen,{seite,ziel,letzter:eigen?last?.san:undefined});
  return{schritte:sch,bilder:ablauf(eingabe?verdeckt(sch,eingabe.fen,eingabe.seite):sch,{last:eigen&&last?{from:last.from,to:last.to}:null,msZeichen})}}
+// ZG.10: zeigt ein Ablauf nur Marken in der Stellung fen (kein Zug, kein anderes Bild), darf er auch bei ausstehendem Zug von selbst laufen
+export const nurMarken=(P,fen)=>P.length>0&&P.every(b=>b.zug==null&&lage(b.fen)==lage(fen));
 // Züge der Seite am Zug aus der Stellung fen entfernen, ebenso alles, was auf ihnen aufbaut (Marken danach, folgende Sätze
 // in der so entstandenen Stellung). Züge des Gegners (Drohungen) und Varianten aus anderen Stellungen bleiben.
 export function verdeckt(sch,fen,seite){const ziel=lage(fen);let weg=false;

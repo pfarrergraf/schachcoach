@@ -51,7 +51,7 @@
   Fallen-Lektion neuer Knopf „Selbst üben“ → `falleAusLektion`; Quellen Baum, human, book, warum, Rechnung wie das Urteil
   (je Aufruf neue Zeitgrenze, ein Speicher), Gegner außerhalb der Linie wie in der Partie. sw.js: `coachpartie.js`,
   `coachpartie-lauf.js`, Fassung sc-52. 3 Tests (`tests/coachpartie-fallenlauf.test.mjs`). Auf main rebased, Gate grün (855, check ok).
-  Im Browser noch nicht geprüft (CO.7). Karten aus dem Abschluss werden noch nicht verbucht (CO.6).
+  Im Browser geprüft in CO.7 (unten); Karten aus dem Abschluss verbucht seit CO.6.
 - `warum.js`: TE.10 (`tests/te.test.mjs`) verlangt, dass die App es nicht lädt und es nicht in der sw.js-Liste steht.
   `coachpartie.js` lädt es darum erst bei Bedarf (`import()` nur mit `quellen.warum`, wie `baum.js` → `unterschied.js`);
   fehlt es offline, fehlen nur seine Gründe. Optional (Integrator): TE.10 lockern und `'warum.js'` in die Liste aufnehmen.
@@ -112,6 +112,26 @@
   mit „Weiter“. Spielbar/zeigen/ungenau/fehler wie vorher. 6 Tests neu (`tests/coachpartie-q4.test.mjs`), Schein in
   `coachpartie-co5.test.mjs` angepasst (tippt in der Zeile ohne „Weiter“). Browser-Rauchtest londonh.mjs: 12 eigene Züge, 1 „Weiter“
   (nach der Wahl), keine Seitenfehler. Bei der Wahl ist der neueste Satz weiterhin halb unter den Knöpfen (Fall von zgRoll, schon im Befund).
+- **CO.7 wiederholt nach co-q4 (29.12., 390×844, Port 8981, dieselben Skripte `/tmp/co7/`, dazu `londonm.mjs` mit Messung vor jedem
+  eigenen Zug und `englundp.mjs` mit MutationObserver).** Keine Seiten- oder Konsolenfehler, kein Hängen.
+  | Kriterium | Ergebnis |
+  |---|---|
+  | Englund-Gambit, drei Abzweigungen | **erfüllt.** Lektion → „Selbst üben“ → …Lb4, …Sb4, …Da3, alle bestanden, „Geschafft. Diese Variante sitzt.“; 31 eigene Züge, **0 „Weiter“** (vorher 8 je Variante). |
+  | London, Nebenzug, Wahl | **erfüllt.** 1.d4 d5 2.Sc3 → Wahl → „Zurück zur Hauptvariante“, danach bis Zug 15 (Baum, dann Vorrat); 14 eigene Züge, **1 „Weiter“** (nach der Wahl). Abschluss „Zug 2: Sc3 geht auch, besser ist Lf4.“, Übersicht 2 von 11. |
+  | Caro-Kann als Schwarz | **erfüllt.** Zwei Runden, 26 eigene Züge, 0 „Weiter“, Übersicht 4 bzw. 5 von 16. |
+  | Zeile neben dem Zug (co-q4) | **erfüllt.** Vor jedem der 15 eigenen Züge in London gemessen: 4 bis 6 Knöpfe in `#acts` (Warum?, Andere Variante, Was wäre, wenn …, Selbst spielen, Tipp, Runde beenden) brauchen 122 bzw. 178 px, `#talk` behält 235 bzw. 179 px; der neueste Satz (57–66 px) jedes Mal ganz sichtbar, Brett ganz im Bild. Ohne Zeile 66 px Knöpfe. |
+  | Rechnung < 3 s | **erfüllt.** Antwort auf den eigenen Zug 0,74–0,88 s (Baum, Linie, Vorrat), Caro außerhalb des Vorrats 1,3 s; Stockfish je Stellung 1,0 s. Zweimal Ld2 in der Fallen-Runde mit 3,0 s gemessen, ohne eine Rechnung: Messfehler des Treibers (Zählung der Blasen), der MutationObserver zeigt den Satz 0,24 s nach dem Zug. |
+  | Keine Sackgasse | **erfüllt** (wie im ersten Befund; seit co-q4 hält ein Angebot den Ablauf an und die volle Zeile mit „Weiter“ kommt wieder). |
+  | Brett und neuester Satz sichtbar | Brett immer. Neuester Satz ganz sichtbar neben jedem Zug, bei jedem Ende einer Runde und in Caro-Kann überall. **Noch nicht** an zwei Stellen, beide `zgRoll` (Spur zg, Antwort zg-q1; der Anker hält die ältere Blase): Ende Variante 1 und 2 der Fallen-Runde („Der Gegner kann auch anders angreifen. Nächste Variante?“, 72 px in 187 px, 8 s lang unter den Knöpfen) und die Wahl in London (Urteil 174 px in 184 px, 56 px zu hoch gerollt). Nach Antwort co-weiter liegt das bei zg; die Spur ändert dafür nichts. |
+  Abgehakt mit dieser Einschränkung. Zwei Befunde in der Spur behoben: (1) `FEST.treu` „Du bist die ganze Partie im Repertoire geblieben.“
+  stand auch, wenn die Züge aus Vorrat oder Rechnung beurteilt waren; jetzt nur, wenn jedes Urteil aus Baum oder Übung kam, sonst
+  `FEST.treuAussen` „Du hast keinen schwächeren Zug gespielt, auch außerhalb deines Repertoires.“ (im Browser in Caro-Kann gesehen).
+  (2) Caro-Kann Runde 2 drehte sich viermal Sf1/Sg3 gegen Sf6/Sh5: `runde` prüfte nur die FEN ohne Verlauf; jetzt endet dreimal dieselbe
+  Stellung als Remis. 2 Tests neu (`coachpartie-runde.test.mjs`).
+- **CO.8 erledigt**: `docs/coachpartie.md` vollständig – Aufbau und Module oben, neuer Abschnitt CO.5 (Vertiefen mit `FOLGE_HALB`,
+  `VERLOCKEND_*` samt Grund für `VERLOCKEND_RECHNE` 1, `ANDERE_HALB`, `SELBST_ZUEGE`), „Was der Coach sagt und was nicht“, „Schwellen auf
+  einen Blick“ (alle 32 aus `Co.K`), „Feste Sätze“ als Liste aller 72 aus `Co.FEST` mit Knöpfen. Neuer Test `tests/coachpartie-doku.test.mjs`:
+  jeder feste Satz (Schlüssel und Wortlaut) und jede Schwelle stehen in der Doku.
 
 ## Annahmen (ohne Rückfrage getroffen)
 
@@ -203,8 +223,6 @@
 
 ## Nächster Schritt
 
-CO.7 wiederholen (Antwort co-q4: „nach dem Fix wiederholen“): Server `python3 -m http.server 8981 --bind 127.0.0.1` im Worktree,
-dann `/tmp/co7/englund.mjs`, `londonh.mjs`, `ital.mjs` (bzw. caro.mjs); dabei die Zeile neben dem Zug (bis zu 6 Knöpfe in `#acts`
-bei 390 px) auf Höhe und Sichtbarkeit des neuesten Satzes prüfen. Befund eintragen, CO.7 abhaken, wenn Brett/Satz sichtbar, keine
-Sackgasse, Rechnung < 3 s. Danach CO.8 `docs/coachpartie.md` vervollständigen (Ablauf, Schwellen, Quellen, Sagen/Nicht-Sagen, feste
-Sätze; FEST.treu prüfen).
+Alle Punkte CO.1 bis CO.9 abgehakt; die Spur ist übergeben (`done`). Offen beim Integrator: `wiring` (docs/kompetenz.md, Antwortart der
+Coach-Partie). Offen bei zg: neuester Satz an zwei Stellen unter den Knöpfen (Ende einer Fallen-Variante, Wahl), siehe CO.7-Wiederholung.
+Kommt eine neue Aufgabe in den Abschnitt CO: die Browserskripte liegen unter `/tmp/co7/` (Treiber `drv.mjs`, Muster oben).

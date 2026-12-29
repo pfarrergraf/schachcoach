@@ -49,7 +49,7 @@ test('(d) Merksatz passt zur Stellung oder fehlt; die alten allgemeinen Sätze s
   const t=M[0].z[0][1];assert.ok(MERKSAETZE.includes(t),F.id+': '+t);for(const a of alt)assert.ok(!t.startsWith(a),F.id)}
  assert.ok(ohne>=1&&ohne<=8,'ohne Merksatz: '+ohne);
  for(const t of Object.values(MERK))assert.doesNotMatch(t,/(?<![\wäöü])(?:[NBQRSLTD][a-h]?[1-8]?x?[a-h][1-8]|O-O)|(?:^|[.!?:;] )(Er|Ihm|Ihn) /);
- const F=ALLE.find(f=>f.id=='vr-london-2');assert.equal(F.teile.at(-1).z[0][1],MERK.schachUnd,'Schach und Angriff zugleich')});
+ const F=ALLE.find(f=>f.titel=='Englund-Gambit: Der Schlag auf f4 kostet einen Läufer');assert.equal(F.teile.at(-1).z[0][1],MERK.schachUnd,'Schach und Angriff zugleich')});
 
 test('(f) Titel ohne Nummer: gleiche Titel unterscheiden sich durch den Fehlerzug in Worten, sonst durch die Variante',()=>{
  for(const F of ALLE)assert.doesNotMatch(F.titel,/\(\d+\)$/,F.titel);
@@ -58,10 +58,10 @@ test('(f) Titel ohne Nummer: gleiche Titel unterscheiden sich durch den Fehlerzu
  const e={satz:'Weiß gewinnt einen Bauern.'};
  assert.equal(titelVon('Damenbauernspiel',false,{mo:'schlaegt',feld:'d5'},e,'dem Bauernzug nach a6'),'Damenbauernspiel: Nach dem Bauernzug nach a6 mit dem Schlag auf d5 einen Bauern gewinnen');
  assert.equal(titelVon('Caro-Kann',true,{mo:'schlaegt',feld:'f7'},{satz:'Weiß gewinnt einen Bauern.'},'dem Springerzug nach f6'),'Caro-Kann: Nach dem Springerzug nach f6 kostet der Schlag auf f7 einen Bauern');
- const t=ALLE.filter(f=>f.id.startsWith('vr-london')).map(f=>f.titel);assert.ok(t.some(x=>/Nach dem Bauernzug nach a6/.test(x))&&t.some(x=>/Nach dem Damenzug nach e7/.test(x)))});
+ const t=ALLE.filter(f=>f.id.startsWith('vr-ital')).map(f=>f.titel);assert.ok(t.some(x=>/, Anti-Fried Liver Verteidigung: Nach dem Läuferzug nach c5/.test(x))&&t.some(x=>/, Blackburne-Kostić Gambit: Nach dem Läuferzug nach c5/.test(x)))});
 
 test('(e) „Möchtest du mehr wissen?“: Vorrat-Folgen finden den Eintrag ihrer Stellung (Englund-Gambit)',()=>{const d=J('vertiefung.json');
- const F=ALLE.find(f=>f.id=='vr-london-2'),c=new Chess,o=[c.fen()];for(const m of F.teile.map(t=>t.s||'').reduce((a,b)=>b.length>a.length?b:a,'').split(' ').filter(Boolean)){c.move(m);o.push(c.fen())}
+ const F=ALLE.find(f=>f.titel=='Englund-Gambit: Der Schlag auf f4 kostet einen Läufer'),c=new Chess,o=[c.fen()];for(const m of F.teile.map(t=>t.s||'').reduce((a,b)=>b.length>a.length?b:a,'').split(' ').filter(Boolean)){c.move(m);o.push(c.fen())}
  const E=o.reverse().map(f=>Vt.eintrag(d,f)).find(Boolean);assert.ok(E&&Vt.wege(E).length);assert.equal(E.zuege,'d4 e5 dxe5');
  assert.match(app,/const vrFens=F=>\{const c=new Chess,o=\[c\.fen\(\)\];/)});
 

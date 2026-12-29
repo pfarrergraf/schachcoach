@@ -415,7 +415,8 @@ export function folgenAus(P,{vorhanden=new Set,namen=null,max=FOLGEN_MAX}={}){co
   const [h,...mehr]=K3;
   const fz=k=>{const j=K3.indexOf(k);return[k.z.m,fehlerSatz(k.mk,k.z.a,j?K3[j-1].mk:null,k.g.satz),{m:k.mk}]},nach=k=>(pfad+' '+k.z.m).trim();
   const schon=new Set,strafe=k=>{const j=K3.indexOf(k);return strafeSchritte(k.st,k.L,ich,strafeSatz(k.erg,j?K3[j-1].erg.satz:null,nachZug(x,k.z,eig),!eig),schon)};
-  const lname=nameVon(namen,s);teile.push(lageTeil(s,ich,eig,lname&&!NAMEN.test(lname)?lname:null));
+  // Name der Eröffnung; nennt er eine Person (Caro-Kann), die Variante (Text nach dem Doppelpunkt in openings.json), sonst keiner
+  const lname=[nameVon(namen,s),nameVon(namen,s,true)?.split(', ').slice(1).join(', ')].find(n=>n&&!NAMEN.test(n))||null;teile.push(lageTeil(s,ich,eig,lname));
   if(eig){teile.push({k:'Hier darfst du nicht hineintappen',s:pfad,z:[fz(h),...strafe(h)]});
    for(const k of mehr)teile.push({k:'Hier darfst du nicht hineintappen',s:pfad,z:[fz(k),...strafe(k)]});
    const r=folgezugVon(P,fen),rr=r&&'bg'.includes(r.k)?r:bestVon(x);

@@ -57,6 +57,14 @@ Aufgabenkasten und Statistik zählen nicht mit.
 Texte, die etwas auf dem Brett nennen und trotzdem nichts zeigen: kein Feld markiert, keine Figur, kein Pfeil, kein Zug.
 Das ist dieselbe Bedingung, unter der `zgText()` in `app.js` weder Marken noch „Zeig es mir“ anbringt.
 
+Fragen und Tipps erscheinen meist, während das Brett auf den Zug des Lernenden wartet. Damit auch dann zu sehen ist, was sie
+nennen, läuft ihre Vorführung von selbst, wenn sie nur Marken in der echten Stellung zeigt (`nurMarken()` in `zeigen.js`): Felder,
+Figuren, Pfeile, kein Zug. Die Bilder werden dazu beim Start mit der ausstehenden Eingabe berechnet (`verdeckt()`), ein
+Lösungszug fällt also heraus; bleibt ein Zug übrig (etwa eine Drohung des Gegners), läuft sie nur auf Tippen. Der erste Tipp
+aufs Brett oder die erste Taste beendet die Vorführung und zählt zugleich als Eingabe (Figur wählen, ziehen); kein Zug geht
+verloren. Solange nur solche Marken stehen, gilt der Zug weiter als erwartet (`B.can`); erst ein Bild mit Zug oder aus einer
+anderen Stellung sperrt das Brett. Uhr, eigene Zeichen der Übung und ein neuer Stand sperren wie bisher.
+
 Als genannt zählen:
 
 - ein Feld, ein Zug oder eine Rochade, wie in der Abdeckung;

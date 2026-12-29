@@ -34,6 +34,12 @@ function schein(zuege,knoepfe){const log=[],Q=[...zuege],K=[...knoepfe];let jetz
    const x=l.find(y=>y[0]==k);if(!x)throw new Error(`Knopf „${k}“ fehlt: `+l.map(y=>y[0]).join(', '));log.push({art:'choose',k});return x[1]}};
  return ctx}
 const gesagt=ctx=>ctx.log.filter(x=>x.art=='say').map(x=>x.t);
+// „Warum?“-Folge aus dem Paket (Zug und seine Zeile, FOLGE_HALB Halbzüge danach), nicht als feste Züge: die nächste Rechenstufe darf sie ändern.
+// Geprüft wird die Eigenschaft: Satz nennt genau die Zeile des Pakets, sie ist ab der Stellung legal und so lang wie verlangt.
+const folgeVorrat=(vor,zug)=>{const x=q.wert(fen(vor))?.find(z=>z.pv[0]==zug);assert.ok(x,'Zug '+zug+' fehlt im Vorrat nach '+vor);
+ const c=new Chess(fen(vor)),o=[];for(const m of x.pv.slice(0,1+Co.K.FOLGE_HALB))o.push(c.move(m).san);
+ assert.equal(o.length,1+Co.K.FOLGE_HALB,'Zeile im Vorrat zu kurz: '+x.pv.join(' '));return o.slice(1)};
+const satzFolge=(vor,zug)=>deText(Co.FEST.kFolge.replace('{zug}',zug).replace('{folge}',folgeVorrat(vor,zug).join(' ')),de);
 const sets=ctx=>ctx.log.filter(x=>x.art=='set');
 // Brett vor dem i-ten Druck auf knopf (Stand: das letzte set davor)
 const brettVor=(ctx,k,i=0)=>{let n=-1,b=null;for(const x of ctx.log){if(x.art=='set')b=x;if(x.art=='choose'&&x.k==k&&++n==i)return b}return null};
@@ -64,9 +70,9 @@ test('Coach-Partie 1.d4 e5 dxe5: jedes Angebot der Zeile, jedes kehrt zur Stelle
  const Z=ctx.angeboten.filter(l=>l.includes(KNOPF.wenn));assert.deepEqual(Z[0],OFFEN);assert.deepEqual(Z.slice(1,6),Array(5).fill(ZEILE));
  assert.deepEqual(Z.slice(6),[OFFEN]);
  // Warum?: Folge auf dem Brett ab der Stelle vor dem Zug, dann Rangliste; danach steht das Brett wieder nach dxe5
- assert.ok(S.includes(deText('So geht es nach dxe5 weiter: Nc6 Nf3 d5 Bf4 Nge7 e3.',de)),S.join('\n'));
+ assert.ok(S.includes(satzFolge('d4 e5','dxe5')),S.join('\n'));
  assert.ok(S.includes('Am stärksten ist hier dxe5.')&&S.includes('Dein Zug dxe5 steht auf Platz 1.'));
- assert.equal(brettVor(ctx,KNOPF.stelle,0).last,'e3','Folge bis zum Ende vorgeführt');
+ assert.equal(brettVor(ctx,KNOPF.stelle,0).last,folgeVorrat('d4 e5','dxe5').at(-1),'Folge bis zum Ende vorgeführt');
  const zurueck=i=>{const L=ctx.log;let n=-1;for(let j=0;j<L.length;j++)if(L[j].art=='choose'&&L[j].k==KNOPF.stelle&&++n==i)return L.slice(j+1).find(x=>x.art=='set')};
  for(const i of [0,1,2,3])assert.deepEqual([zurueck(i).fen,zurueck(i).last],[stelle,'dxe5'],'zurück zur Stelle nach Angebot '+i);
  // Andere Variante: zweimal gedrückt, zwei verschiedene Antworten, vorgeführt ab der Stellung vor dem Gegnerzug, mit deiner Antwort
@@ -103,7 +109,7 @@ test('Fallen-Runde Englund-Gambit: die Zeile auch dort, „Warum?“ und zurück
  const ctx=schein(eig,[KNOPF.warum,KNOPF.stelle,KNOPF.fertig]);
  const e=await fallenLauf(ctx,f,q,{varianten:[v],rng:()=>0});
  // die Linie beginnt mit 1.d4: die erste Zeile steht nach d4 (gleich gut wie e4 und c4, kein „Platz 3“ bei gleichem Wert)
- const S=gesagt(ctx);assert.ok(S.includes(deText('So geht es nach d4 weiter: Nf6 Bf4 e6 Nf3 d5 e3.',de)),S.join('\n'));
+ const S=gesagt(ctx);assert.ok(S.includes(satzFolge('','d4')),S.join('\n'));
  assert.ok(!S.some(t=>/Platz|0,0/.test(t)),S.join('\n'));
  assert.ok(ctx.angeboten.filter(l=>l.includes(KNOPF.wenn)).length>=eig.length);
  const k=ctx.log.findIndex(x=>x.art=='choose'&&x.k==KNOPF.stelle),b=ctx.log.slice(k).find(x=>x.art=='set');

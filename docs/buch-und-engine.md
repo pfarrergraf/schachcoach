@@ -109,16 +109,16 @@ Buchtiefe = Züge vor dem ersten Stockfish-Zug (`th`), als Zugnummer des letzten
 |---|---|---|---|---|---|---|---|---|---|---|
 | Londoner System | Weiß | 11 | Zug 4 / 6 / 8 | +0,13 | 11 | 20 | 91 | 42 | 28 | 242 |
 | Italienisch | Weiß | 11 | Zug 4 / 7 / 10 | +0,67 | 55 | 16 | 55 | 32 | 18 | 264 |
-| Caro-Kann: Vorstoß 3.e5 | Schwarz | 11 | Zug 5 / 6 / 9 | +0,21 | 66 | 10 | 47 | 24 | 19 | 274 |
+| Caro-Kann: Vorstoß 3.e5 | Schwarz | 11 | Zug 5 / 6 / 9 | +0,21 | 66 | 10 | 50 | 24 | 19 | 271 |
 | Slawisch | Schwarz | 11 | Zug 3 / 7 / 10 | +0,19 | 44 | 22 | 42 | 40 | 16 | 276 |
-| Beschleunigter Drachen | Schwarz | 11 | Zug 5 / 7 / 10 | +0,02 | 88 | 23 | 31 | 9 | 26 | 263 |
-| Caro-Kann: Abtausch und Panov | Schwarz | 7 | Zug 5 / 7 / 10 | +0,05 | 42 | 15 | 26 | 18 | 17 | 162 |
-| Caro-Kann: Klassisch 3.Sc3 | Schwarz | 6 | Zug 5 / 5 / 10 | -0,03 | 48 | 6 | 24 | 6 | 5 | 151 |
-| Caro-Kann: Zweispringer 2.Sc3 | Schwarz | 4 | Zug 4 / 6 / 6 | +0,17 | 20 | 0 | 16 | 8 | 5 | 111 |
+| Beschleunigter Drachen | Schwarz | 11 | Zug 5 / 7 / 10 | +0,02 | 88 | 23 | 32 | 9 | 26 | 262 |
+| Caro-Kann: Abtausch und Panov | Schwarz | 7 | Zug 5 / 7 / 10 | +0,05 | 42 | 15 | 27 | 18 | 17 | 161 |
+| Caro-Kann: Klassisch 3.Sc3 | Schwarz | 6 | Zug 5 / 5 / 10 | -0,03 | 48 | 6 | 23 | 6 | 5 | 152 |
+| Caro-Kann: Zweispringer 2.Sc3 | Schwarz | 4 | Zug 4 / 6 / 6 | +0,17 | 20 | 0 | 16 | 8 | 5 | 108 |
 | Caro-Kann: Fantasy 3.f3 | Schwarz | 1 | Zug 5 / 5 / 5 | +0,57 | 5 | 0 | 4 | 2 | 0 | 29 |
-| Gegen Alapin (2.c3) | Schwarz | 6 | Zug 3 / 6 / 10 | -0,19 | 18 | 18 | 9 | 30 | 6 | 159 |
+| Gegen Alapin (2.c3) | Schwarz | 6 | Zug 3 / 6 / 10 | -0,19 | 18 | 18 | 10 | 30 | 6 | 158 |
 | Gegen den Grand-Prix-Angriff | Schwarz | 6 | Zug 5 / 7 / 7 | -0,35 | 30 | 21 | 10 | 17 | 4 | 143 |
-| Gegen das Morra-Gambit | Schwarz | 6 | Zug 4 / 6 / 6 | -0,36 | 30 | 16 | 12 | 12 | 6 | 164 |
+| Gegen das Morra-Gambit | Schwarz | 6 | Zug 4 / 6 / 6 | -0,36 | 30 | 16 | 15 | 12 | 6 | 151 |
 | Gegen Rossolimo (3.Lb5) | Schwarz | 6 | Zug 4 / 9 / 10 | +0,17 | 30 | 0 | 25 | 30 | 5 | 150 |
 | Königsindisch | Schwarz | 6 | Zug 6 / 7 / 10 | +0,49 | 48 | 8 | 16 | 19 | 6 | 143 |
 
@@ -232,120 +232,53 @@ V Vorspann, L Lektion, P Systemzug, G Großmeisterpartien, H Spieler 1200–1499
 | `kid-v4` | Königsindisch: beschleunigt Averbakh Variante | 6…Nbd7 | +0,45 | etwas besser für Weiß | 30 |
 | `kid-v5` | Königsindisch: Karpov System | 7…Nbd7 | +0,66 | etwas besser für Weiß | 30 |
 
-### Stockfish-Züge in den Linien, die nicht bester oder gleichwertig sind: eigene Züge (35)
+### Stockfish-Züge in den Linien, die nicht bester oder gleichwertig sind: eigene Züge (0)
+
+Keine.
+
+### Stockfish-Züge in den Linien, die nicht bester oder gleichwertig sind: Gegnerzüge (33)
 
 | Linie | Zug | bester Zug | Verlust | Tiefe | Linien |
 |---|---|---|---|---|---|
-| `grandprix-v3` | 15…Ne5 | Be5 | 106 | 30 | 1 |
-| `ital-v6` | 18.Nc3 | f4 | 38 | 26 | 1 |
-| `ital-v5` | 19.Rc1 | d5 | 28 | 30 | 1 |
-| `ital-v9` | 10.Nd2 | Rg1 | 23 | 30 | 1 |
-| `slaw-v9` | 14…Qe7 | Qd8 | 23 | 26 | 1 |
-| `alapin-v2` | 11…Nxc3 | dxe5 | 22 | 30 | 1 |
-| `morra-v2` | 20…Bd7 | Bf5 | 20 | 30 | 1 |
-| `alapin-v3` | 11…Qf6 | Bd6 | 19 | 30 | 1 |
-| `slaw-v6` | 11…Qe7 | a5 | 18 | 30 | 1 |
-| `slaw-v4` | 12…Bd7 | O-O | 16 | 30 | 1 |
-| `morra-v1` | 10…Nxe5 | Be7 | 15 | 26 | 1 |
-| `ital-v6` | 15.a5 | c4 | 14 | 30 | 1 |
-| `carokl-h` | 13…Qc7 | Bxg3 | 14 | 30 | 1 |
-| `carozs-v1` | 16…Qb6 | Be7 | 14 | 30 | 1 |
-| `rossolimo-h` | 12…Qd5 | Ne6 | 14 | 30 | 1 |
-| `ital-v8` | 12.Qc2 | a5 | 13 | 30 | 1 |
-| `carovor-v3` | 16…O-O | Qxb2 | 13 | 30 | 1 |
-| `carovor-v10` | 14…b6 | Bd3 | 13 | 30 | 1 |
-| `caroabt-h` | 14…Bh5 | Ne7 | 13 | 30 | 1 |
-| `caroabt-v2` | 13…Qc7 | Bd6 | 13 | 30 | 1 |
-| `carokl-v2` | 14…Qf7 | Be7 | 13 | 30 | 1 |
-| `morra-v4` | 9…O-O | Bxc3 | 13 | 30 | 1 |
-| `carovor-v2` | 11…Nbc6 | dxc4 | 12 | 30 | 1 |
-| `carovor-v7` | 15…Be4 | Nc4 | 12 | 30 | 1 |
-| `bdrachen-v7` | 9…dxe5 | Nd7 | 12 | 30 | 1 |
-| `caroabt-v4` | 14…e5 | b5 | 12 | 30 | 1 |
-| `grandprix-v1` | 11…a5 | dxe4 | 12 | 30 | 1 |
-| `morra-v2` | 18…Re8 | Qxd6 | 12 | 30 | 1 |
-| `rossolimo-v2` | 14…Kd7 | Nh5 | 12 | 30 | 1 |
-| `carovor-v7` | 8…Nc6 | c4 | 11 | 30 | 1 |
-| `bdrachen-v8` | 17…f4 | Rfc8 | 11 | 30 | 1 |
-| `carozs-v2` | 18…cxd5 | Qd6 | 11 | 30 | 1 |
-| `carofant-h` | 17…f6 | Rae8 | 11 | 30 | 1 |
-| `alapin-v3` | 18…Rc8 | Bc5 | 11 | 30 | 1 |
-| `alapin-v4` | 19…Qd5 | Qh1 | 11 | 30 | 1 |
-
-### Stockfish-Züge in den Linien, die nicht bester oder gleichwertig sind: Gegnerzüge (43)
-
-| Linie | Zug | bester Zug | Verlust | Tiefe | Linien |
-|---|---|---|---|---|---|
-| `ital-v5` | 19…Ne6 | Qd8 | 41 | 30 | 1 |
 | `ital-v6` | 12…Qe7 | Kf7 | 38 | 26 | 1 |
 | `london-v2` | 10…c4 | Nb8 | 33 | 30 | 1 |
 | `ital-v5` | 6…c6 | Nf6 | 26 | 26 | 1 |
 | `grandprix-v2` | 18.Kh1 | Rf2 | 25 | 30 | 1 |
-| `ital-v9` | 19…Nf6 | Nb6 | 22 | 30 | 1 |
 | `slaw-v5` | 8.Qc2 | Bg5 | 22 | 30 | 1 |
 | `rossolimo-v2` | 7.Re1 | Bxc6+ | 22 | 26 | 1 |
 | `caroabt-v4` | 11.Ba4 | Bxc6+ | 21 | 30 | 1 |
 | `alapin-v3` | 5.dxc5 | Nbd2 | 20 | 30 | 1 |
 | `kid-h` | 13.Bd3 | O-O | 20 | 26 | 1 |
 | `rossolimo-v1` | 18.Ra1 | Qc3 | 19 | 30 | 1 |
-| `caroabt-v2` | 19.a4 | Bxc6 | 18 | 30 | 1 |
 | `ital-v5` | 18…Qc8 | Rc8 | 17 | 26 | 1 |
 | `grandprix-v3` | 14.Be3 | Bg5 | 17 | 26 | 1 |
-| `morra-v1` | 19.g4 | Kh1 | 17 | 30 | 1 |
 | `ital-v5` | 7…Nf6 | Be7 | 16 | 26 | 1 |
 | `carovor-h` | 19.Nb3 | Nf3 | 16 | 30 | 1 |
 | `carokl-v5` | 7.Nxd7 | Nxb7 | 16 | 26 | 1 |
 | `rossolimo-v3` | 18.Rc1 | dxe5 | 16 | 30 | 1 |
 | `kid-v3` | 11.h3 | Qe2 | 16 | 30 | 1 |
 | `london-v1` | 17…Nf6 | Re8 | 15 | 26 | 1 |
-| `ital-v8` | 12…a5 | b6 | 15 | 30 | 1 |
 | `carovor-v3` | 11.dxc5 | Rc1 | 14 | 30 | 1 |
 | `alapin-v3` | 9.cxd5 | b5 | 14 | 30 | 1 |
-| `alapin-v3` | 16.Qd4 | Rf2 | 14 | 30 | 1 |
-| `morra-v4` | 10.e5 | h3 | 14 | 30 | 1 |
-| `morra-v4` | 12.Qe2 | a3 | 14 | 30 | 1 |
 | `carovor-v4` | 10.b4 | Nc2 | 13 | 30 | 1 |
 | `london-v6` | 9…c6 | a5 | 12 | 30 | 1 |
 | `london-v7` | 14…Bd6 | Bxc3 | 12 | 30 | 1 |
 | `slaw-v10` | 17.f4 | a4 | 12 | 30 | 1 |
 | `bdrachen-v5` | 8.Qe2 | e5 | 12 | 30 | 1 |
 | `bdrachen-v6` | 14.Rfd1 | Bxd4 | 12 | 30 | 1 |
-| `carokl-h` | 19.Rd3 | Rdh1 | 12 | 30 | 1 |
 | `kid-v5` | 10.b4 | h4 | 12 | 30 | 1 |
 | `carovor-v10` | 7.Be2 | Nbd2 | 11 | 30 | 1 |
 | `slaw-h` | 19.Bf1 | Kg2 | 11 | 30 | 1 |
 | `slaw-v4` | 5.a3 | dxe5 | 11 | 30 | 1 |
-| `caroabt-v2` | 20.b4 | Rd1 | 11 | 30 | 1 |
 | `carozs-h` | 8.Nxf6+ | d3 | 11 | 30 | 1 |
 | `rossolimo-v3` | 11.Bxc6 | Qe2 | 11 | 30 | 1 |
 | `rossolimo-v3` | 17.Qxe7 | Rc1 | 11 | 30 | 1 |
 
 ### Eigene Züge im Baum `repertoire.json` mit Quelle Stockfish
 
-Schwarz: 224 Stockfish-Züge, davon 9 nicht bester oder gleichwertig.
+Schwarz: 217 Stockfish-Züge, davon 0 nicht bester oder gleichwertig.
 
-| Knoten | Zug | bester Zug | Verlust | Tiefe |
-|---|---|---|---|---|
-| `12z` | g6 | Bg6 | 88 | 26 |
-| `12u` | Bg4 | exd3 | 44 | 26 |
-| `92` | Nd7 | Bd6 | 39 | 30 |
-| `2k` | e5 | h5 | 23 | 26 |
-| `88` | Nxe4 | dxe4 | 22 | 26 |
-| `2l` | h5 | e5 | 16 | 30 |
-| `n3` | Nxe4 | e5 | 16 | 26 |
-| `bv` | exd4 | e4 | 12 | 30 |
-| `1nr` | Nge7 | Bxf3 | 11 | 30 |
-
-Weiß: 186 Stockfish-Züge, davon 6 nicht bester oder gleichwertig.
-
-| Knoten | Zug | bester Zug | Verlust | Tiefe |
-|---|---|---|---|---|
-| `1d2` | b4 | Bxf7+ | 53 | 30 |
-| `1dy` | Be3 | Be2 | 40 | 26 |
-| `1d6` | Qd5 | Qd3 | 30 | 26 |
-| `1k0` | g4 | Nc3 | 19 | 26 |
-| `qi` | d5 | dxe5 | 18 | 26 |
-| `1og` | f3 | e5 | 13 | 30 |
+Weiß: 185 Stockfish-Züge, davon 0 nicht bester oder gleichwertig.
 
 ### Einstufung der eigenen Züge je Quelle
 
@@ -353,26 +286,32 @@ Weiß: 186 Stockfish-Züge, davon 6 nicht bester oder gleichwertig.
 |---|---|---|---|---|
 | Linien: Vorspann | 8 | 12 | 3 | 23 |
 | Linien: Lektion | 41 | 58 | 8 | 46 |
-| Linien: Systemzug | 58 | 221 | 102 | 69 |
+| Linien: Systemzug | 56 | 224 | 109 | 69 |
 | Linien: Großmeister | 28 | 14 | 2 | 34 |
-| Linien: Stockfish | 686 | 436 | 35 | 106 |
+| Linien: Stockfish | 679 | 463 | 0 | 10 |
 | Baum: Lektion | 153 | 134 | 32 | 70 |
-| Baum: Systemzug | 283 | 682 | 465 | 75 |
+| Baum: Systemzug | 282 | 681 | 465 | 75 |
 | Baum: Großmeister | 81 | 22 | 3 | 16 |
-| Baum: Stockfish | 342 | 53 | 15 | 88 |
+| Baum: Stockfish | 345 | 57 | 0 | 9 |
 | Baum: Festlegung | 25 | 47 | 13 | 31 |
 
 Jede Stellung zählt einmal, auch wenn mehrere Linien durch sie laufen.
 <!-- /bericht -->
 
-### Einordnung (Stand 29.12., vor BT.3)
+### Einordnung (Stand 29.12., nach BT.3)
 
-- Eigene Stockfish-Züge: 35 in den Linien und 15 im Baum sind bei Tiefe 26/30 `schwächer`. Sie stammen aus der
-  früheren, flacheren Erzeugung. Die meisten verlieren 10 bis 40 Hundertstel; deutlich sind `grandprix-v3` 15…Ne5
-  (106), im Baum `12z` g6 (88) und `1d2` b4 (53). BT.3 erzeugt Linien und Baum mit der höheren Tiefe neu und wählt
-  den stabil besten Zug; danach gilt: kein eigener Stockfish-Zug ist `schwächer`.
-- Gegnerische Stockfish-Züge (43 `schwächer`): Sie zeigen, wo die Linie eine schwächere Antwort des Gegners
-  vorführt. BT.3 wählt sie mit derselben Regel neu; für die Abnahme zählen die eigenen Züge.
+- Eigene Stockfish-Züge: keiner ist mehr `schwächer` (vorher 35 in den Linien, 15 im Baum). BT.3 hat gezielt ersetzt,
+  nicht neu gebaut (`tools/linien.py ersetzen`, `tools/repertoire.py ersetzen`): In 31 Linien wurde der erste
+  schwächere eigene Stockfish-Zug durch den stabil besten ersetzt (`SF.wahl`; bei Gleichstand der Systemzug) und die
+  Linie nur ab dort neu fortgesetzt. Die übrigen 72 Linien sind Zug für Zug gleich, alle Linien-IDs und Abzweigpunkte
+  bleiben. Im Baum wurden 15 eigene Züge ersetzt, nur die Teilbäume darunter sind neu (35 Knoten weg, 15 neu, alle
+  anderen Knoten behalten Inhalt und ID). Die neuen Züge enden im Baum meist als Blatt, weil die Statistik nach dem
+  Rechnerzug unter 100 Partien fällt; am deutlichsten `2k` (1.g4 d5 2.h3 …h5 statt …e5, 15 Knoten weg).
+- `v` einer geänderten Linie ist der größere Wert aus altem `v` (unveränderter Vorlauf, frühere Tiefe) und dem Verlust
+  der neuen eigenen Züge. Der genaue Verlust jedes Zugs steht in `linien-wert.json`.
+- Gegnerische Stockfish-Züge (jetzt 33 `schwächer`, vorher 43): Gegnerzüge bleiben laut Auftrag, auch wenn sie
+  schwächer sind; ihr Abstand steht in den Werten. Für die Abnahme zählen die eigenen Züge.
 - System-, Lektions-, Vorspann- und Großmeisterzüge bleiben, auch wenn sie `schwächer` sind (Systemzüge in den
-  Linien 102, im Baum 465): Das System geht vor dem Rechnerzug. Ihr Abstand steht in `linien-wert.json` und kann in
-  der Anzeige (RU.9) genannt werden.
+  Linien 109, im Baum 465): Das System geht vor dem Rechnerzug. Die neuen Fortsetzungen nehmen Systemzüge bis 25
+  Hundertstel hinter dem besten wie beim Bauen; daher 7 mehr als vorher. Ihr Abstand steht in `linien-wert.json` und
+  kann in der Anzeige (RU.9) genannt werden.

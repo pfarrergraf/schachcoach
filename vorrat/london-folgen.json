@@ -2,7 +2,7 @@
  "v": 1,
  "id": "london",
  "gruppe": "Londoner System (Weiß)",
- "paket": "84eb139342ffee83",
+ "paket": "759049ff7051a1ca",
  "folgen": [
   {
    "id": "vr-london-1",
@@ -54,6 +54,50 @@
      ]
     },
     {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "d4 e5 dxe5 Bc5 Nf3 d5 exd6 Ne7",
+     "z": [
+      [
+       "Be3",
+       "Das ist ein Fehler. Auf e3 ist der Läufer nicht sicher. Etwa jeder fünfzigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "?"
+       }
+      ],
+      [
+       "Bxe3",
+       "Dein Gegner: Lxe3 schlägt den Läufer auf e3.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "fxe3",
+       "Dein Zug: fxe3 schlägt den Läufer auf e3."
+      ],
+      [
+       "Nf5",
+       "Dein Gegner: Sf5 greift den Bauern auf d6 an und greift den Bauern auf e3 an."
+      ],
+      [
+       "Nc3",
+       "Dein Zug: Sc3 bereitet e4 vor."
+      ],
+      [
+       "Be6",
+       "Dein Gegner: Le6. Dein Gegner entwickelt den Läufer."
+      ],
+      [
+       "e4",
+       "Dein Zug: e4 greift den Springer auf f5 an."
+      ],
+      [
+       "Nxd6",
+       "Dein Gegner: Sxd6 schlägt den Bauern auf d6. Dein Gegner gewinnt einen Bauern. Danach stehst du leicht besser."
+      ]
+     ]
+    },
+    {
      "k": "So geht es richtig",
      "s": "d4 e5 dxe5 Bc5 Nf3 d5 exd6 Ne7",
      "z": [
@@ -83,17 +127,24 @@
    "q": {
     "e": "rnbqk2r/ppp1nppp/3P4/2b5/8/5N2/PPP1PPPP/RNBQKB1R w KQkq -",
     "w": [
-     218,
-     24
+     232,
+     30
     ],
     "z": [
      {
       "m": "dxe7",
-      "d": 667,
-      "t": 24,
+      "d": 649,
+      "t": 30,
       "a": 0.4066,
       "n": 257,
       "fa": "Englund-Gambit: gegen ...d6, ...Lc5 und ...f6"
+     },
+     {
+      "m": "Be3",
+      "d": 153,
+      "t": 29,
+      "a": 0.0206,
+      "n": 13
      }
     ]
    }
@@ -217,27 +268,27 @@
     "e": "r1b1kbnr/pppp1ppp/2n5/4P3/1q3B2/5N2/PPP1PPPP/RN1QKB1R w KQkq -",
     "w": [
      203,
-     24
+     30
     ],
     "z": [
      {
       "m": "Nc3",
       "d": 203,
-      "t": 24,
+      "t": 30,
       "a": 0.1686,
       "n": 342
      },
      {
       "m": "c3",
-      "d": 779,
-      "t": 23,
+      "d": 776,
+      "t": 29,
       "a": 0.0966,
       "n": 196
      },
      {
       "m": "Qd2",
-      "d": 703,
-      "t": 24,
+      "d": 727,
+      "t": 30,
       "a": 0.0616,
       "n": 125
      }
@@ -317,7 +368,7 @@
       ],
       [
        "Qxa2",
-       "Dein Gegner: Dxa2 schlägt den Springer auf a2. Dein Gegner gewinnt einen Bauern. Danach ist die Stellung ausgeglichen."
+       "Dein Gegner: Dxa2 schlägt den Springer auf a2. Dein Gegner gewinnt einen Bauern. Danach stehst du leicht besser."
       ]
      ]
     },
@@ -338,21 +389,21 @@
    "q": {
     "e": "r1b1kbnr/pppp1ppp/8/4P3/1n6/2N2N2/PqPBPPPP/R2QKB1R w KQkq -",
     "w": [
-     336,
-     20
+     414,
+     24
     ],
     "z": [
      {
       "m": "Rb1",
-      "d": 828,
-      "t": 19,
+      "d": 957,
+      "t": 23,
       "a": 0.2748,
       "n": 97
      },
      {
       "m": "Rc1",
-      "d": 287,
-      "t": 20,
+      "d": 352,
+      "t": 24,
       "a": 0.0765,
       "n": 27
      }
@@ -361,94 +412,6 @@
   },
   {
    "id": "vr-london-4",
-   "gruppe": "Londoner System (Weiß)",
-   "side": "w",
-   "art": "verwerten",
-   "titel": "Damenbauernspiel: Nach dem Bauernzug nach a6 mit dem Schlag auf d5 einen Bauern gewinnen",
-   "kurz": "Du gewinnst einen Bauern",
-   "teile": [
-    {
-     "k": "Die Lage",
-     "s": "d4 d5 Bf4 Bf5 c4 e6",
-     "z": [
-      "Das ist das Damenbauernspiel.",
-      [
-       "Nc3",
-       "Dein Zug: Sc3 greift den Bauern auf d5 an."
-      ],
-      "Dein Gegner ist am Zug."
-     ]
-    },
-    {
-     "k": "Der Fehler des Gegners",
-     "s": "d4 d5 Bf4 Bf5 c4 e6 Nc3",
-     "z": [
-      [
-       "a6",
-       "Das ist ein Fehler. Der Bauer auf d5 bleibt angegriffen. Etwa jeder fünfzehnte Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "?"
-       }
-      ]
-     ]
-    },
-    {
-     "k": "So nutzt du den Fehler",
-     "z": [
-      [
-       "cxd5",
-       "Dein Zug: cxd5 schlägt den Bauern auf d5.",
-       {
-        "m": "!"
-       }
-      ],
-      [
-       "exd5",
-       "Dein Gegner: exd5 schlägt den Bauern auf d5."
-      ],
-      [
-       "Qb3 Nc6",
-       "Dein Gegner: Sc6 greift den Bauern auf d4 an."
-      ],
-      [
-       "Qxb7",
-       "Dein Zug: Dxb7 schlägt den Bauern auf b7 und greift den Springer auf c6 an. Du gewinnst einen Bauern. Danach stehst du deutlich besser."
-      ]
-     ]
-    },
-    {
-     "k": "Merksatz",
-     "s": "d4 d5 Bf4 Bf5 c4 e6 Nc3 a6",
-     "z": [
-      [
-       "",
-       "Rechne einen Schlagabtausch bis zum Ende.",
-       {
-        "a": "c4d5"
-       }
-      ]
-     ]
-    }
-   ],
-   "q": {
-    "e": "rn1qkbnr/ppp2ppp/4p3/3p1b2/2PP1B2/2N5/PP2PPPP/R2QKBNR b KQkq -",
-    "w": [
-     4,
-     24
-    ],
-    "z": [
-     {
-      "m": "a6",
-      "d": 168,
-      "t": 20,
-      "a": 0.0636,
-      "n": 11
-     }
-    ]
-   }
-  },
-  {
-   "id": "vr-london-5",
    "gruppe": "Londoner System (Weiß)",
    "side": "w",
    "art": "fehler",
@@ -532,100 +495,7 @@
    }
   },
   {
-   "id": "vr-london-6",
-   "gruppe": "Londoner System (Weiß)",
-   "side": "w",
-   "art": "verwerten",
-   "titel": "Englund-Gambit: Mit dem Schlag auf b4 einen Läufer gewinnen",
-   "kurz": "Du gewinnst einen Läufer für einen Bauern",
-   "teile": [
-    {
-     "k": "Die Lage",
-     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3",
-     "z": [
-      "Das ist das Englund-Gambit.",
-      [
-       "Nd5",
-       "Dein Zug: Sd5 greift den Läufer auf b4 an."
-      ],
-      "Du drohst Lxb4.",
-      "Dein Gegner ist am Zug."
-     ]
-    },
-    {
-     "k": "Der Fehler des Gegners",
-     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5",
-     "z": [
-      [
-       "Qa5",
-       "Das ist ein grober Fehler. Der Läufer auf b4 bleibt angegriffen. Etwa jeder neunte Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "??"
-       }
-      ]
-     ]
-    },
-    {
-     "k": "So nutzt du den Fehler",
-     "z": [
-      [
-       "Nxb4",
-       "Dein Zug: Sxb4 schlägt den Läufer auf b4 und greift den Springer auf c6 an.",
-       {
-        "m": "!"
-       }
-      ],
-      [
-       "Nxb4",
-       "Dein Gegner: Sxb4 schlägt den Springer auf b4."
-      ],
-      [
-       "Rxb4",
-       "Dein Zug: Txb4 schlägt den Springer auf b4."
-      ],
-      [
-       "Qxa2",
-       "Dein Gegner: Dxa2 schlägt den Bauern auf a2."
-      ],
-      [
-       "e3",
-       "Du gewinnst einen Läufer für einen Bauern. Danach stehst du deutlich besser."
-      ]
-     ]
-    },
-    {
-     "k": "Merksatz",
-     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Qa5",
-     "z": [
-      [
-       "",
-       "Rechne einen Schlagabtausch bis zum Ende.",
-       {
-        "a": "d5b4"
-       }
-      ]
-     ]
-    }
-   ],
-   "q": {
-    "e": "r1b1k1nr/pppp1ppp/2n5/3NP3/1b6/q4N2/P1PBPPPP/1R1QKB1R b Kkq -",
-    "w": [
-     268,
-     24
-    ],
-    "z": [
-     {
-      "m": "Qa5",
-      "d": 484,
-      "t": 20,
-      "a": 0.1111,
-      "n": 13
-     }
-    ]
-   }
-  },
-  {
-   "id": "vr-london-7",
+   "id": "vr-london-5",
    "gruppe": "Londoner System (Weiß)",
    "side": "w",
    "art": "fehler",
@@ -671,9 +541,9 @@
      "z": [
       [
        "Be3",
-       "Auch dieser Zug ist ein grober Fehler. Der Bauer auf e4 bleibt ungedeckt stehen. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
+       "Das ist ein Fehler. Der Bauer auf e4 bleibt ungedeckt stehen. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
        {
-        "m": "??"
+        "m": "?"
        }
       ],
       [
@@ -690,10 +560,10 @@
      "s": "d4 g6 Nf3 Bg7 e4 d6 c3 Nf6",
      "z": [
       [
-       "Bd3",
-       "Dein Zug: Ld3 deckt den Bauern auf e4. Richtig ist dieser Zug. Danach ist die Stellung ausgeglichen.",
+       "Nbd2",
+       "Dein Zug: Sbd2 deckt den Bauern auf e4. Richtig ist dieser Zug aus deinem Repertoire. Danach ist die Stellung ausgeglichen.",
        {
-        "a": "f1d3"
+        "a": "b1d2"
        }
       ]
      ]
@@ -715,21 +585,21 @@
    "q": {
     "e": "rnbqk2r/ppp1ppbp/3p1np1/8/3PP3/2P2N2/PP3PPP/RNBQKB1R w KQkq -",
     "w": [
-     34,
-     20
+     31,
+     24
     ],
     "z": [
      {
       "m": "Bg5",
-      "d": 176,
-      "t": 19,
+      "d": 172,
+      "t": 23,
       "a": 0.0991,
       "n": 32
      },
      {
       "m": "Be3",
-      "d": 166,
-      "t": 19,
+      "d": 162,
+      "t": 23,
       "a": 0.0279,
       "n": 9
      }
@@ -737,11 +607,11 @@
    }
   },
   {
-   "id": "vr-london-8",
+   "id": "vr-london-6",
    "gruppe": "Londoner System (Weiß)",
    "side": "w",
    "art": "verwerten",
-   "titel": "Damenbauernspiel: Nach dem Damenzug nach e7 mit dem Schlag auf d5 einen Bauern gewinnen",
+   "titel": "Damenbauernspiel: Mit dem Schlag auf d5 einen Bauern gewinnen",
    "kurz": "Du gewinnst einen Bauern",
    "teile": [
     {
@@ -805,8 +675,8 @@
        }
       ],
       [
-       "Nf6",
-       "Dein Gegner: Sf6 deckt den Bauern auf d5."
+       "Qg5",
+       "Dein Gegner: Dg5 greift den Läufer auf g7 an."
       ],
       [
        "Bxh8",
@@ -820,9 +690,9 @@
      "z": [
       [
        "Ne7",
-       "Auch dieser Zug ist ein grober Fehler. Der Zug übersieht Dh5+. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
+       "Das ist ein Fehler. Der Zug übersieht Dh5+. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
        {
-        "m": "??"
+        "m": "?"
        }
       ]
      ]
@@ -880,30 +750,186 @@
    "q": {
     "e": "r1bqkbnr/ppp3pp/8/3pB3/8/4P3/PPP2PPP/RN1QKB1R b KQkq -",
     "w": [
-     203,
-     20
+     220,
+     24
     ],
     "z": [
      {
       "m": "Qe7",
-      "d": 239,
-      "t": 20,
+      "d": 265,
+      "t": 24,
       "a": 0.1583,
       "n": 19
      },
      {
       "m": "Bd6",
-      "d": 565,
-      "t": 20,
+      "d": 545,
+      "t": 24,
       "a": 0.1333,
       "n": 16
      },
      {
       "m": "Ne7",
-      "d": 228,
-      "t": 20,
+      "d": 226,
+      "t": 24,
       "a": 0.0333,
       "n": 4
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-london-7",
+   "gruppe": "Londoner System (Weiß)",
+   "side": "w",
+   "art": "verwerten",
+   "titel": "Benoni: Mit dem Schlag auf c4 einen Bauern gewinnen",
+   "kurz": "Du gewinnst einen Bauern",
+   "teile": [
+    {
+     "k": "Die Lage",
+     "s": "d4 c5",
+     "z": [
+      "Das ist Benoni.",
+      [
+       "d5",
+       "Dein Zug: d5."
+      ],
+      "Dein Gegner ist am Zug."
+     ]
+    },
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "d4 c5 d5",
+     "z": [
+      [
+       "c4",
+       "Das ist ein Fehler. Auf c4 ist der Bauer nicht sicher. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "?"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "e4",
+       "Dein Zug: e4 greift mit dem Läufer auf f1 den Bauern auf c4 an.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "e6 Bxc4",
+       "Dein Zug: Lxc4 schlägt den Bauern auf c4. Du gewinnst einen Bauern. Danach stehst du deutlich besser."
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "d4 c5 d5 c4",
+     "z": [
+      [
+       "",
+       "Zieht eine Figur von einer Linie weg, kann die Figur dahinter angreifen.",
+       {
+        "a": "e2e4"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rnbqkbnr/pp1ppppp/8/2pP4/8/8/PPP1PPPP/RNBQKBNR b KQkq -",
+    "w": [
+     67,
+     30
+    ],
+    "z": [
+     {
+      "m": "c4",
+      "d": 165,
+      "t": 24,
+      "a": 0.035,
+      "n": 81
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-london-8",
+   "gruppe": "Londoner System (Weiß)",
+   "side": "w",
+   "art": "verwerten",
+   "titel": "Englund-Gambit: Mit dem Schlag auf f2 einen Läufer gewinnen",
+   "kurz": "Du gewinnst einen Läufer",
+   "teile": [
+    {
+     "k": "Die Lage",
+     "s": "d4 e5 dxe5 Bc5",
+     "z": [
+      "Das ist das Englund-Gambit.",
+      [
+       "Nf3",
+       "Dein Zug: Sf3. Du entwickelst den Springer."
+      ],
+      "Dein Gegner ist am Zug."
+     ]
+    },
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "d4 e5 dxe5 Bc5 Nf3",
+     "z": [
+      [
+       "Bxf2+",
+       "Das ist ein grober Fehler. Auf f2 ist der Läufer nicht sicher. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Kxf2",
+       "Dein Zug: Kxf2 schlägt den Läufer auf f2. Du gewinnst einen Läufer. Danach stehst du deutlich besser.",
+       {
+        "m": "!"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "d4 e5 dxe5 Bc5 Nf3 Bxf2+",
+     "z": [
+      [
+       "",
+       "Schau vor jedem Zug, welche Figur des Gegners ungedeckt ist.",
+       {
+        "a": "e1f2"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rnbqk1nr/pppp1ppp/8/2b1P3/8/5N2/PPP1PPPP/RNBQKB1R b KQkq -",
+    "w": [
+     162,
+     30
+    ],
+    "z": [
+     {
+      "m": "Bxf2+",
+      "d": 458,
+      "t": 24,
+      "a": 0.0554,
+      "n": 91
      }
     ]
    }
