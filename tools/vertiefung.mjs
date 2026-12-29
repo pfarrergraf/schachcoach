@@ -22,8 +22,11 @@
 //    Bewertung um mindestens KLAR_CP für den Lernenden verbessert (Falle des Lernenden), oder in einer Lektion der Art 'avoid' ein
 //    falscher Zug des Lernenden (Feld `w`), der mindestens KLAR_CP kostet (Falle des Gegners). Ein Matt, das in derselben Stellung
 //    endet wie eine Falle, entfällt (die Falle zeigt es schon); jeder Titel einmal je Eintrag. Höchstens MATTS_MAX Einträge: eigene zuerst, darin Matts vor Fallen, dann der kürzere Weg.
+//    Zur Falle des Gegners steht abwehr = der Zug der Lektion an derselben Stelle (VT.8 e: der Lernende übt die Abwehr aus
+//    eigener Sicht); weicht der Repertoirezug des Vorrats davon ab, meldet der Lauf das am Ende (Liste für den Integrator).
 // 7. moegl (VT.8 a): in jeder Stellung, in der ein Weg von „Mehr wissen“ nach einem Zug fragt (nach jeder Antwort des Gegners,
-//    vor jedem eigenen Zug der Verwertung, vor jedem Zug der Seite einer Falle oder eines Matts), alle legalen Züge mit Wert und
+//    vor jedem eigenen Zug der Verwertung, vor jedem Zug des Lernenden in einer eigenen Falle oder einem eigenen Matt, an der Abwehr
+//    einer Falle des Gegners), alle legalen Züge mit Wert und
 //    Folge (MultiPV über alle Züge, Tiefe ALLE_TIEFE); so urteilt der Ablauf über jeden gespielten Zug ohne Rechnung im Browser.
 //    Cache in vertiefung-wert.json unter alle ({tiefe, w:{<EPD>:[{cp, pv:[uci]}]}}).
 // 8. Repertoirezug (vt-q1): Kennt der Vorrat (Vt.repertoire) nach dem Zug des Gegners einen Repertoirezug, der bester, gleich gut
@@ -137,7 +140,9 @@ export async function main(){
     const wf=x.w[i0+j];if(wf&&m.color==ich&&x.L.kind=='avoid')for(const [falsch,[,wid]] of Object.entries(wf)){const mf=Wl.zug(fen,falsch);if(!mf)continue;
      const v=await lv(fen),nach=await lv(mf.after);if(v-nach<Vt.K.KLAR_CP)continue;let f=[falsch,...(wid||'').split(' ').filter(Boolean).map(ruhe)];
      wege.push([...rest.slice(0,j),...f]);while(f.length%2)f=f.slice(0,-1);// endet mit dem Zug des Gegners (der Lernende beginnt)
-     if(f.length&&Vt.spiele(f,fen))fallen.push({titel:x.L.title,seite:er,art:'falle',ab:rest.slice(0,j).join(' '),folge:f.join(' ')})}
+     if(!f.length||!Vt.spiele(f,fen))continue;const abwehr=ruhe(rest[j]),rp=rep(fen);
+     if(rp&&rp!=abwehr)staerker.push(`${P.zuege} ${rest.slice(0,j).join(' ')}: Abwehr der Lektion ${abwehr}, Repertoire ${rp} (VT.8 e)`);
+     fallen.push({titel:x.L.title,seite:er,art:'falle',ab:rest.slice(0,j).join(' '),folge:f.join(' '),abwehr})}
     fen=m.after}}
   // Matts: jede Stellung auf den Wegen
   const matts=[],gesehen=new Set();
@@ -160,7 +165,8 @@ export async function main(){
   const fragen=new Map,frage=fen=>fragen.set(Vt.epd(fen),fen);
   for(const a of A)frage(Wl.zug(s0,a.zug).after);
   {let fen=s0;for(const x of e.verwertung.schritte){const m=Wl.zug(fen,x.zug);if(m.color==ich)frage(fen);fen=m.after}}
-  for(const M of e.matts||[]){let fen=Vt.spiele(M.ab||'',s0).fen;for(const z of M.folge.split(' ')){const m=Wl.zug(fen,z);if(m.color==M.seite)frage(fen);fen=m.after}}
+  for(const M of e.matts||[]){let fen=Vt.spiele(M.ab||'',s0).fen;if(M.abwehr)frage(fen);
+   if(M.seite==ich)for(const z of M.folge.split(' ')){const m=Wl.zug(fen,z);if(m.color==M.seite)frage(fen);fen=m.after}}
   e.moegl={};
   for(const [k,fen] of fragen){const L=await alleZuege(fen);if(!L)continue;
    e.moegl[k]={t:R.ALLE_TIEFE,z:L.map(l=>{const c=new Chess(fen),s=[];for(const u of l.pv.slice(0,R.ALLE_PV)){const m=Wl.zug(c.fen(),u);if(!m)break;c.move(m.san);s.push(m.san)}
