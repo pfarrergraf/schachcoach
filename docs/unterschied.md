@@ -3,8 +3,13 @@
 PLAN.md, Abschnitt 17; Aufgaben in TASKS.md, Abschnitt RU. Wo das Repertoire einen Zug erwartet, nennt die App, woran man
 die Stellung erkennt, worin sie sich von verwandten Stellungen unterscheidet und welche Verwechslung droht.
 
-Stand: RU.1 (Verwandte und sichtbarer Unterschied), RU.2 (Gründe in `unterschied.json`, Werte in `unterschied-wert.json`).
-Einbau, Stimme und die vollständige Liste der festen Sätze folgen mit RU.3 bis RU.8.
+Stand 29.12.: RU.1 (Verwandte und sichtbarer Unterschied), RU.2 (Gründe in `unterschied.json`, Werte in
+`unterschied-wert.json`), RU.3/RU.10 (Musterkarten, Knopf „Unterschied zeigen“), RU.4 (Tipp in Stufen, Verwechslung, kurzer
+Unterschied in Sparring, Kofferpacken und Zugkarten), RU.5 (Zwillinge), RU.6 (hörbar), RU.8 (diese Datei). Einbau in die
+Übungen: `docs/baum.md` und `docs/kette.md`; Ton-Lücken der ganzen App (RU.7): `docs/ton-luecken.md`.
+
+Inhalt: API · Maß für die Nähe · Sichtbarer Unterschied · Gründe (Format `unterschied.json`) · Lernstand · Konstanten ·
+Regeln für die Sätze · Feste Sätze · Abdeckung je System · Neu berechnen · Prüfung.
 
 ## API (rein, ohne DOM, Speicher und Engine)
 
@@ -20,6 +25,11 @@ Einbau, Stimme und die vollständige Liste der festen Sätze folgen mit RU.3 bis
 | `merkmale(k)`, `PRUEF_M`, `merkmalSatz(k,b)` | Merkmal-Kandidaten, Prüfung am Brett, Satz |
 | `jetztKandidaten(k)`, `pruefeJ(k,b)`, `jetztSatz(k,b)` | Bedingungen für „jetzt“, Prüfung am Brett, Satz |
 | `grundSaetze(fen,zt,g,wo)`, `folgeVon`, `folgeSan`, `nichtGrund`, `pruefeNicht` | Sätze zu dortHier/hierDort (`{saetze, folge?}`), Folge als SAN mit Ergebnis auf dem Brett, Grund für einen nicht spielbaren Zug |
+| `karteGruende(D,B,k)`, `musterKette(D,B,k,san)`, `folgeSaetze`, `unterschiedZeigen(D,B,k)` | RU.3: Gründe zur Kartenstellung, Erklärkette nach dem Zug, nächste Züge mit Grund, Vergleiche für „Unterschied zeigen“ (je `MASS.karten`) |
+| `zugUrteil(R,soll)`, `schritteVon`, `folgeTexte` | RU.10: Urteil über den gespielten Zug (spielbar, ungenau, Fehler, Abstand), Folge mit Spieler je Zug |
+| `knotenVon(B,fen,soll)`, `hilfe(D,B,fen,soll)`, `verwechslung(H,fen,san)`, `kurzUnterschied(H)`, `kurzFaellig(stand,schluessel,tag)` | RU.4: Stellung im Baum über die EPD, Tipp in Stufen, Verwechslung mit einer Verwandten, kurzer Satz nach dem richtigen Zug höchstens einmal je Stellung und Tag |
+| `zwSchluessel`, `zwStellung`, `zwKandidaten(D,B)`, `zwGruppe`, `zwUnterschied` | RU.5: Paare und Trios ähnlicher Stellungen (die Tabelle im Lernstand führt `baum.js`: `zwMerken`, `zwDurchgang`, `zwOffen`, `zwHeuteItems`) |
+| `ru6Texte(D,R)`, `bausteineVon(t)`, `RU6_SAETZE(D,R)` | RU.6: alle Texte der Schicht, in Bausteine ohne Zug zerlegt, für `tools/stimme.mjs` |
 
 `B` ist ein Baum aus `baum.js` (`Bm.baum(daten,'weiss'|'schwarz')`). Eine Verwandte hat immer einen **anderen**
 Repertoire-Zug als die Stellung selbst. `legalHier`: Der Zug der Verwandten ist hier spielbar, also verwechselbar
@@ -133,12 +143,216 @@ nicht auf dem Ausgangsfeld, Zielfeld besetzt, Weg versperrt). Jeder Satz höchst
 `unterschied-wert.json`: `{kopf, w: {EPD: [cp aus Sicht der Seite am Zug, Tiefe, uci …]}}`, Matt = ±(10000-10n),
 Endstellung `[cp, 0]`. Nur für Werkzeug und Tests; die App lädt sie nicht.
 
-Neu berechnen (nach Änderungen am Repertoire; schon gerechnete Stellungen bleiben, Stockfish rechnet nur, was fehlt):
+## Lernstand (RU.4, RU.5)
+
+Beides liegt im Lernstand unter `stand.ru` (Speicher der App, `learn.js`):
+
+| Feld | Inhalt |
+|---|---|
+| `d`, `s` | RU.4, `kurzFaellig`: Tag (`Ln.tag`) und Liste der Stellungen (Farbe + EPD), zu denen heute schon der kurze Unterschied kam; beim ersten Aufruf eines neuen Tages geleert. So kommt der kurze Satz nach dem richtigen Zug höchstens einmal je Stellung und Tag. |
+| `p` | RU.5, Zwillinge: Schlüssel `farbe\|epd\|epd` (EPDs sortiert, `zwSchluessel`), Eintrag `{f, a, b, n, t, u, s, m}`: Farbe, beide EPDs, Zahl der Verwechslungen, Tage mit fehlerfreiem Durchgang ohne Tipp seit dem letzten Fehler, Tag des letzten Durchgangs, sicher (1), Tag der letzten Verwechslung. |
+
+Ein Paar ist sicher nach `ZWILLING.SICHER` fehlerfreien Durchgängen an verschiedenen Tagen; ein Fehler oder eine neue
+Verwechslung setzt die Tage zurück. Höchstens `ZWILLING.MAX` Paare; ist die Tabelle voll, fällt zuerst ein sicheres, dann das am
+längsten nicht geübte Paar. Jede Antwort der Zwillingsübung steht im Antwortprotokoll als `y:'zwilling'`, id
+`zw|<farbe>|<EPD>`, `kp:'eroeffnung'` (`docs/kompetenz.md`).
+
+## Konstanten
+
+Alle Zahlen stehen an einer Stelle im Code; Tests lesen sie von dort, diese Tabelle muss jede nennen (`tests/ru8.test.mjs`).
+
+| Konstante | Wert | Datei | Wofür |
+|---|---|---|---|
+| `MASS.eigen`, `MASS.gegner`, `MASS.bauern`, `MASS.pfad` | .45, .15, .2, .2 | `unterschied.js` | Gewichte der Nähe (Abschnitt Maß) |
+| `MASS.minEigen` | .6 | `unterschied.js` | kleinster gemeinsamer eigener Aufbau |
+| `MASS.minNaehe` | .6 | `unterschied.js` | kleinste Nähe einer Verwandten |
+| `MASS.n` | 3 | `unterschied.js` | höchstens so viele Verwandte je Stellung |
+| `MASS.karten`, `MASS.minKarte` | 2, .7 | `unterschied.js` | bis zu zwei Musterkarten mit Nähe ab .7 zuerst; `MASS.karten` ist auch die Zahl der Vergleiche bei „Unterschied zeigen“ |
+| `GRUND.AUCH_CP` | 30 | `unterschied.js` | unter diesem Verlust (Zentibauern) „geht auch“; ab hier nennt das Urteil über einen gespielten Zug den Abstand |
+| `GRUND.TIEFE` | 18 | `unterschied.js` | Mindesttiefe jedes Engine-Werts in `unterschied-wert.json` |
+| `GRUND.SATZ_MAX` | 220 | `unterschied.js` | längster Satz |
+| `GRUND.JETZT_MAX` | 2 | `unterschied.js` | höchstens so viele jetzt-Sätze |
+| `GRUND.W_MAX` | 3 | `unterschied.js` | höchstens so viele Bausteine aus `warum.js` in einem jetzt-Satz |
+| `GRUND.FEHLER_CP` | 150 | `unterschied.js` | `zugUrteil`: ab diesem Abstand heißt ein gespielter Zug „Fehler“, darunter „ungenau“ |
+| `LAGE_ENTSCHIEDEN_CP` | aus `widerlegung.js` (`Wl.K`) | `widerlegung.js` | ab hier „verliert entscheidend“ statt „kostet … Bauern“ |
+| `ZWILLING.SICHER` | 3 | `baum.js` | fehlerfreie Tage, bis ein Paar sicher ist |
+| `ZWILLING.MAX` | 40 | `baum.js` | höchstens so viele Paare im Lernstand |
+| `NAME_MAX` | 40 | `kette.js` | längster Linien-Name (RU.11) |
+
+## Regeln für die Sätze
+
+1. **Hörbar** (RU.6): Jeder Satz ist ein fester Satz, „Zug, dann fester Rest“ (`{zug} geht hier auch.`) oder „fester Satz: Zug.“
+   (`Gesucht war: {zug}.`). Die Stimme spricht den Zug aus seinem eigenen Baustein und den Rest als festen Satz
+   (`bausteineVon` trennt einen Zug am Satzanfang ab). Ein Zug mitten im Satz kommt nicht vor; „Es folgt …“ mit einer
+   Zugkette gibt es nicht mehr, die Folge läuft Zug für Zug mit „Er spielt: …“ / „Du spielst: …“.
+2. **Endliche Menge**: Platzhalter außer `{zug}` und `{soll}` (Feld, Figur im Fall, Bauern-Abstand) kommen nur aus endlichen
+   Mengen; `RU6_SAETZE` zählt jeden möglichen Satz aus den Daten auf.
+3. **Laut ausgeben**: Sätze laufen über `ctx.say`/`ctx.ask` ohne stummes drittes Argument; nur Zuglisten bleiben stumm.
+   `tests/ru6.test.mjs` prüft das für diese Schicht, `node tools/check.mjs` meldet neue stumme Coach-Texte (RU.7).
+4. **Keine Person**: Der Gegner heißt „er“/„sein“, der Lernende „du“/„dein“; nie ein Spielername.
+5. **Nichts geraten**: Jede Bedingung ist am Brett geprüft (`PRUEF_M`, `PRUEF_J`), jeder Verlust kommt aus eingefrorenen
+   Werten mit Tiefe ab `GRUND.TIEFE`. Lässt sich ein Grund nicht belegen, entfällt der Satz. Unter `GRUND.AUCH_CP` oder mit
+   dem Zug in `ok` heißt es ehrlich „geht auch“. Eine Folge heißt nie „erzwungen“ (es ist nur eine Zeile gespeichert).
+6. **Merkmal verrät den Zug nicht**: weder seine SAN (deutsch oder englisch) noch sein Zielfeld; auf Kartenstellungen nie ein
+   Satz, der schon im Kartentext steht.
+7. **Länge**: höchstens `GRUND.SATZ_MAX` Zeichen je Satz; Linien-Namen höchstens `NAME_MAX`.
+8. **Züge**: In den Daten englische SAN bzw. Von-Nach; die Anzeige übersetzt mit `de()` (Sf3 statt Nf3).
+9. **Reihenfolge der Erklärkette** (RU.3/RU.10): Urteil über den gespielten Zug (spielbar, ungenau, Fehler, mit Abstand), dann
+   was er zulässt, dann die Folge mit Spieler je Zug, auf dem Brett vorgespielt. Bei „Unterschied zeigen“ zuerst
+   `KARTE.zeige`, dann Unterschied, Zug dort, Grund.
+10. **Fester Text gilt ab Textschluss**: Neue oder geänderte feste Sätze brauchen eine neue Vertonung (Abschnitt Neu berechnen).
+
+## Feste Sätze
+
+Vorlagen aus `unterschied.js`; `{zug}` und `{soll}` sind Züge, die übrigen Platzhalter Bausteine aus endlichen Mengen.
+`tests/ru8.test.mjs` prüft, dass jede Vorlage hier wörtlich steht.
+
+**`SATZ`** (Gründe; `m…` Merkmal, `j…` jetzt, `h…` der Zug hier, `d…` der Zug dort):
+
+| Schlüssel | Vorlage |
+|---|---|
+| `mStart` | Die Partie beginnt, du hast Weiß. |
+| `mZug` | {zug} war sein letzter Zug. |
+| `mTeil` | Sein letzter Zug: {zug} {teil}. |
+| `mSchach` | Er hat dir gerade Schach gegeben. |
+| `mGeschlagen` | Er hat gerade {ein} geschlagen. |
+| `mFigur` | Er hat gerade mit {dat} gezogen. |
+| `jZurueck` | {zug} schlägt zurück: Er hat gerade auf {z} geschlagen. |
+| `jRettet` | {zug} bringt {akk} von {z} in Sicherheit, sein letzter Zug greift dort an. |
+| `jDeckt` | {zug} deckt {akk} auf {z}, sein letzter Zug greift dort an. |
+| `jFrei` | {zug} geht erst jetzt: Er hat das Feld {f} geräumt. |
+| `jGeraeumt` | {zug} geht jetzt, weil {dein} das Feld {f} geräumt hat. |
+| `jHebel` | {zug} setzt den Hebel gegen den Bauern auf {z}. |
+| `jGedeckt` | Auf {z} ist {nom} gedeckt. |
+| `jSicher` | Auf {z} greift keine Figur {akk} an. |
+| `hAuch` | {zug} geht hier auch. |
+| `hKostet` | {zug} kostet hier {cp} Bauern. |
+| `hEntscheidend` | {zug} verliert hier entscheidend. |
+| `dAuch` | {zug} geht dort auch. |
+| `dKostet` | {zug} kostet dort {cp} Bauern. |
+| `dEntscheidend` | {zug} verliert dort entscheidend. |
+| `dNicht` | {zug} geht dort nicht. |
+| `dWeg` | {zug} geht dort nicht: Auf {f} steht dort {kein}. |
+| `dBesetzt` | {zug} geht dort nicht: Auf {f} steht dort schon eine eigene Figur. |
+| `dGesperrt` | {zug} geht dort nicht: Der Weg über {f} ist dort versperrt. |
+| `hNicht` | {zug} geht hier nicht. |
+| `hWeg` | {zug} geht hier nicht: Auf {f} steht {kein}. |
+| `hBesetzt` | {zug} geht hier nicht: Auf {f} steht schon eine eigene Figur. |
+| `hGesperrt` | {zug} geht hier nicht: Der Weg über {f} ist versperrt. |
+
+Dazu die Sätze des sichtbaren Unterschieds (Abschnitt Sichtbarer Unterschied) und die übernommenen Texte (`begleiter.json`,
+Bausteine aus `widerlegung.js` und `warum.js`), die unverändert gesprochen werden.
+
+**`KARTE`** (Musterkarten, RU.3/RU.10):
+
+| Schlüssel | Vorlage |
+|---|---|
+| `frage` | Dein Zug. Welcher Zug setzt das Muster jetzt um? |
+| `richtig` | Richtig. |
+| `gesucht` | Gesucht war: {zug}. |
+| `auch` | {zug} geht hier auch. Das Muster ist aber: {soll}. |
+| `aehnlich` | {zug} ist der Zug aus einer ähnlichen Stellung. |
+| `dann` | So geht es weiter. |
+| `dannZug` | Dann kommt: {zug}. |
+| `zeige` | Sieht fast gleich aus, aber hier ist ein anderer Zug richtig. |
+| `dortZug` | Hier spielst du: {zug}. |
+| `zurueck` | Zurück zur Karte. |
+| `spielbar` | {zug} ist spielbar. |
+| `ungenau` | {zug} ist ungenau. |
+| `fehler` | {zug} ist ein Fehler. |
+| `laesst` | {zug} lässt du damit zu. |
+| `er` | Er spielt: {zug}. |
+| `du` | Du spielst: {zug}. |
+
+**`UEBUNG`** (Tipp, Verwechslung und kurzer Unterschied in Sparring, Kofferpacken und Zugkarten, RU.4):
+
+| Schlüssel | Vorlage |
+|---|---|
+| `tipp` | Woran erkennst du die Stellung? |
+| `figur` | Diese Figur zieht. |
+| `zug` | Gesucht ist: {zug}. |
+| `verwechselt` | {zug} ist der Zug aus einer ähnlichen Stellung. |
+| `dort` | Dort spielst du: {zug}. |
+| `aehnlich` | Ähnliche Stellung, dort spielst du: {zug}. |
+
+**`ZW`** (Zwillinge, RU.5; `keine`, `offen`, `neu` stehen im Kopf der Auswahl):
+
+| Schlüssel | Vorlage |
+|---|---|
+| `start` | Zwei Stellungen, die fast gleich aussehen. In jeder gehört ein anderer Zug. |
+| `trio` | Drei Stellungen, die fast gleich aussehen. In jeder gehört ein anderer Zug. |
+| `frage` | Dein Zug. Welcher Zug gehört in diese Stellung? |
+| `richtig` | Richtig. |
+| `falsch` | Gesucht war: {zug}. |
+| `unterschied` | Der Unterschied: |
+| `wechsel` | Jetzt beide Stellungen im Wechsel. |
+| `hier` | Hier spielst du: {zug}. |
+| `sicher` | Fehlerfrei. Das Paar sitzt jetzt sicher. |
+| `morgen` | Fehlerfrei. Morgen kommt das Paar noch einmal. |
+| `mitTipp` | Mit Tipp gelöst. Das Paar kommt wieder. |
+| `fehler` | Noch nicht fehlerfrei. Das Paar kommt bald wieder. |
+| `fehlt` | Diese Stellungen stehen nicht mehr im Repertoire. |
+| `keine` | Für diese Farbe sind keine ähnlichen Stellungen gefunden. |
+| `offen` | Zuerst die Stellungen, die du verwechselt hast. |
+| `neu` | Noch keine Verwechslung. Hier sind die Stellungen, die sich am meisten ähneln. |
+
+`ZW_OHNE` (`baum.js`): „Die Daten zu ähnlichen Stellungen sind nicht geladen.“
+
+**Listen für die Stimme** (`tools/stimme.mjs`):
+
+| Liste | Datei | Inhalt | Zahl (29.12.) | Paket |
+|---|---|---|---:|---|
+| `RU6_SAETZE(unterschied.json, repertoire.json)` | `unterschied.js` | jeder Satz-Baustein aus `SATZ`, `KARTE`, `UEBUNG`, `ZW`, `ZW_OHNE`, allen Abständen und allen Sätzen, die die Daten bilden können (Merkmal, jetzt, Gründe, Unterschied), Züge abgetrennt; etwa 40 s | 3 568 | `ur` |
+| `RU9_SAETZE` | `kette.js` | `QUELLE_SATZ`, `URTEIL_SATZ`, `TON` (RU.7) und die Bewertungssätze von `wertSatz` | 43 | `ru` |
+| `RU11_NAMEN(linien.json)` | `kette.js` | Linien-Namen (RU.11); stehen heute nur im Kopf und werden noch nicht gesprochen | 81 | – |
+
+Aufruf in `tools/stimme.mjs` (Einbau durch den Integrator, `wiring`):
+`for(const t of Ur.RU6_SAETZE(json('unterschied.json'),json('repertoire.json')))neu('ur',t);` und
+`for(const t of RU9_SAETZE)neu('ru',t);`.
+
+## Abdeckung je System
+
+Stellungen mit eigenem Zug und was `unterschied.json` zu ihnen hat (Stand 29.12., `unterschied.json` aus RU.2/RU.10). „dortHier“
+heißt: Bei mindestens einer Verwandten ist ihr Zug hier spielbar und bewertet; „alle vier“: Merkmal, jetzt, dortHier und
+hierDort. Eine Stellung ohne jetzt-Satz hat keine am Brett belegbare Bedingung; ohne dortHier ist kein Zug einer Verwandten
+hier spielbar.
+
+| Farbe | System | Stellungen | Merkmal | jetzt | Verwandte | dortHier | hierDort | alle vier |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Weiß | (Grundstellung) | 1 | 1 | 1 | 1 | 1 | 1 | 1 |
+| Weiß | Londoner System | 487 | 487 | 471 | 487 | 474 | 487 | 459 |
+| Weiß | Italienisch | 627 | 627 | 615 | 627 | 594 | 627 | 583 |
+| Schwarz | Caro-Kann | 401 | 401 | 397 | 401 | 365 | 401 | 361 |
+| Schwarz | Slawisch | 306 | 306 | 305 | 306 | 295 | 306 | 294 |
+| Schwarz | Gegen Nebenzüge (1.c4, 1.Sf3 …) | 369 | 369 | 366 | 369 | 357 | 369 | 354 |
+| Schwarz | Beschleunigter Drache (später) | 159 | 159 | 159 | 159 | 149 | 159 | 149 |
+
+Zusammen Weiß 1 115 Stellungen (1 043 mit allen vier), Schwarz 1 235 (1 158). Alle 16 Musterkarten haben Gründe. Die Tabelle
+erzeugt `node tools/unterschied.mjs --abdeckung` (ohne Engine, schreibt nichts, etwa 2 s).
+
+## Neu berechnen
+
+Nach jeder Änderung an `repertoire.json` (neue oder geänderte Repertoire-Züge, `ok`, Notizen), an `begleiter.json`, `warum.json`
+oder an den Musterkarten:
 
 ```bash
-STOCKFISH=$HOME/.local/bin/stockfish node tools/unterschied.mjs > log   # 16 Prozesse mit je einem Faden
+STOCKFISH=$HOME/.local/bin/stockfish node tools/unterschied.mjs > log   # Werte, Folgen und Texte; 16 Prozesse mit je einem Faden
 node tools/unterschied.mjs --texte                                      # nur Merkmal und jetzt neu, ohne Engine
+node tools/unterschied.mjs --abdeckung                                  # Tabelle für den Abschnitt Abdeckung
+node --test tests/unterschied*.test.mjs tests/ru*.test.mjs              # Daten gegen Baum und Werte prüfen
 ```
+
+1. Der volle Lauf ist fortsetzbar: Schon gerechnete Stellungen bleiben in `unterschied-wert.json`, Stockfish rechnet nur, was
+   fehlt (alles neu: rund 20 Minuten). Schlüssel ist die EPD, darum übersteht `unterschied.json` neue Knoten-Kennungen; ein
+   Eintrag, dessen Zug `z` nicht mehr zum Baum passt, wird beim Lauf ersetzt und liefert bis dahin `null` (die Übungen laufen
+   ohne Gründe weiter).
+2. `--texte` reicht, wenn sich nur Texte geändert haben (Notizen, `begleiter.json`, `warum.json`, Kartentexte), nicht die Züge.
+3. Abdeckung oben mit `--abdeckung` ersetzen; Statusbericht der Spur nachführen.
+4. **Neu vertonen**: `RU6_SAETZE` hängt an den Daten. Nach jeder neuen `unterschied.json` oder `repertoire.json` `tools/stimme.mjs`
+   laufen lassen (nur neue Bausteine werden gesprochen; Paket `ur`). Neue feste Sätze in `kette.js` kommen über `RU9_SAETZE`
+   (Paket `ru`).
+5. Die App lädt `unterschied.json` (nicht `unterschied-wert.json`); damit Geräte die neue Fassung holen, hebt der Integrator die
+   Cache-Nummer in `sw.js` und `app.js` an.
 
 ## Prüfung
 
@@ -152,3 +366,8 @@ Merkmal- und jetzt-Baustein stimmt am Brett, kein Merkmal verrät den Zug; jeder
 mit Tiefe ab 18, „geht auch“ genau unter 30 cp oder bei `ok`; jede Folge ist spielbar und folgt in jedem Zug dem besten Zug der
 Werte, eine Stichprobe baut `widerlegung.js` daraus identisch nach; jeder nicht spielbare Zug ist wirklich nicht spielbar; alle
 Sätze aus `gruende()` höchstens 220 Zeichen, ohne Person und Platzhalter; `unterschied.json` unter 1,2 MB.
+
+`tests/ru3.test.mjs` bis `tests/ru11.test.mjs`: je Punkt die Abnahme aus TASKS.md (Musterkarten, Übungsformen, Zwillinge,
+hörbar, Ton-Lücken, Buch und Engine, Sichtbarkeit, Linien-Namen); `tests/ru-sicht.mjs` und `tests/ru4-sicht.mjs` im Browser.
+`tests/ru8.test.mjs`: Diese Datei nennt jede Konstante (`MASS`, `GRUND`, `ZWILLING`, `NAME_MAX`), jede Satzliste und jede
+Vorlage aus `SATZ`, `KARTE`, `UEBUNG`, `ZW` wörtlich, und die Abdeckungstabelle hat jedes System beider Farben.
