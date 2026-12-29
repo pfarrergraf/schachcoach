@@ -8,11 +8,13 @@
 //  rechne  rechne(fen, {alle, multi}) -> [{cp, pv, depth?}] wie in widerlegung.js (Stockfish im Browser, drei Varianten)
 //  warum   warum.json (optional): Grund für den besten Zug und Satz zum gespielten
 //  unterschied (optional) unterschied(fen, zug, bester) -> Satz oder null (Spur ru, wenn vorhanden)
+//  system  (optional) id aus systeme des Baums ('ital', 'caro' …): Zug des Repertoires ist der Zug in dieses System (e oder a)
 import {Chess} from './chess.js';
 import * as Bm from './baum.js';
 import * as Wl from './widerlegung.js';
 import * as Wa from './warum.js';
 import * as Fr from './faustregeln.js';
+import {de as deStd} from './explain.js';
 export const V=1;
 
 // Schwellen an einer Stelle (Begründung in docs/coachpartie.md)
@@ -62,6 +64,12 @@ export function knoten(baum,fen){if(!baum)return null;const f=fen.split(' ')[1];
  const B=baum.K?baum:baum[f=='w'?'weiss':'schwarz'];if(!B?.K||B.seite!=f)return null;
  const id=index(B).get(epd(fen));return id==null?null:{B,id,n:B.K[id]}}
 
+// Eigener Zug des Repertoires an Knoten n, im gewählten System: e, wenn er ins System führt, sonst der Zweig a, der hineinführt
+// (an der Wurzel von Weiß: d4 Londoner, e4 Italienisch). Ohne System oder ohne passenden Zweig: e. -> {m, ok} oder null
+export function eigenZug(B,n,system=null){const e=n?.e;if(!e)return null;const i=system==null?-1:(B.systeme||[]).findIndex(x=>x.id==system);
+ if(i<0||B.K[e.n]?.s==i)return{m:e.m,ok:e.ok||[]};const a=(n.a||[]).find(x=>B.K[x.n]?.s==i);
+ return a?{m:a.m,ok:[e.m,...(e.ok||[])].filter(x=>x!=a.m)}:{m:e.m,ok:e.ok||[]}}
+
 // Zug des Systems aus den verwandten Stellungen: die anderen Antworten des Gegners auf denselben Zug (Geschwister im Baum).
 // Der häufigste eigene Zug dort, wenn mindestens AUTOPILOT_MIN Geschwister ihn haben -> {zug, gegen:[SAN des Gegners]} oder null
 export function systemZug(B,id){const P=Bm.positionen(B),p=P.get(id);if(p?.eltern==null)return null;const z=new Map;
@@ -104,7 +112,7 @@ export function weg(nach,pv,max=Wl.K.WEG_MAX){const c=new Chess(nach),a=c.turn()
 //  cp, bestCp, autopilot:{zug, gegen}|null, weg (Ergebnis entlang der Zeile, siehe weg)|null, folge (widerlegung.js)|null,
 //  mehr (urteilMehr hat noch etwas zu rechnen), gruende:[{art, text}], satz, fertig; nach urteilMehr dazu neu:[{art, text}]}
 export async function urteilKurz(fen,zug,quellen={}){const m=Wl.zug(fen,zug);if(!m)throw new Error('Zug nicht legal: '+zug);
- const q=quellen,u=Wl.uci(m),k=knoten(q.baum,fen),e=k?.n?.e,haupt=e?Wl.zug(fen,e.m)?.san??null:null,
+ const q=quellen,u=Wl.uci(m),k=knoten(q.baum,fen),e=k&&eigenZug(k.B,k.n,q.system),haupt=e?Wl.zug(fen,e.m)?.san??null:null,
   ok=(e?.ok||[]).map(s=>Wl.zug(fen,s)?.san).filter(Boolean);
  const o={fen,zug:m.san,uci:u,stufe:null,rang:null,abstand:null,bester:haupt,haupt,quelle:null,cp:null,bestCp:null,autopilot:null,weg:null,folge:null,mehr:false,gruende:[],satz:'',fertig:true};
  let ich=null;
@@ -165,3 +173,136 @@ export function satz(o){const t=[],v={zug:o.zug,best:o.bester};
  if(o.stufe=='spielbar')t.push(FEST.gehtAuch);
  if(!o.fertig)t.push(FEST.offen);
  return t.join(' ')}
+
+// ---------- Die Runde (CO.2): reiner Zustand. Der Ablauf auf dem Bildschirm steht in coachpartie-lauf.js.
+// Schwellen der Runde (Begründung in docs/coachpartie.md)
+Object.assign(K,{
+ ENDE_VON:12,ENDE_BIS:15, // Ende nach Zug 12 bis 15, je Runde per Zufall: danach ist die Eröffnung gespielt
+ ENTSCHIEDEN_CP:300,      // ab drei Bauern (eine Figur) ist die Stellung entschieden
+ VERSUCHE:2,              // nach so vielen Fehlversuchen an einer Stelle zeigt der Coach den Zug
+ SELTEN:.02,              // „Ungesehenes zuerst“ nur unter Zügen ab diesem Anteil (wie der Vorrat: Gegnerzüge ab 2 %)
+ MENSCH_MIN:.02,          // aus human.json nur Züge ab diesem Anteil (gibt es keinen, der häufigste)
+ BUCH_CP:30,              // aus book.json die Züge höchstens so weit hinter dem besten, gleich gewichtet
+});
+Object.assign(FEST,{
+ lageName:'Eröffnung: {name}.',
+ lageZug:'Der Gegner spielt {zug}.',
+ lageAbweichung:'Das ist eine Abweichung vom Üblichen.',
+ lageFehler:'Das ist ein Fehler des Gegners. Findest du die Strafe?',
+ lageAussen:'Diese Stellung steht nicht mehr in deinem Repertoire.',
+ lageZurueck:'Die Stellung steht wieder in deinem Repertoire.',
+ nochmal:'Nimm den Zug zurück und versuch es noch einmal.',
+ zeigen:'Hier spielst du {best}.',
+ endeZug:'Die Eröffnung ist gespielt. Hier endet die Runde.',
+ endeEntschieden:'Die Stellung ist entschieden. Hier endet die Runde.',
+ endeMatt:'Matt. Die Partie ist zu Ende.',
+ endeRemis:'Remis. Die Partie ist zu Ende.',
+ endeWunsch:'Du hast die Runde beendet.',
+ endeOffen:'Hier kennt der Coach keinen Zug mehr. Die Runde endet.',
+ treu:'Du bist die ganze Partie im Repertoire geblieben.',
+ abgewichen:'Abgewichen bist du in Zug {nr}.',
+ karten:'Diese Stellungen kommen als Karten wieder.',
+ nochEine:'Noch eine Runde mit anderer Variante?',
+});
+// Knöpfe der Wahl bei „spielbar“ (Beschriftung, nicht gesprochen)
+export const WAHL={meine:'In meiner Variante weiter',haupt:'Zurück zur Hauptvariante'};
+export const schluessel=(fen,san)=>epd(fen)+'|'+san;
+
+// Knoten zu einer Stellung im Baum einer Farbe, gleich wer am Zug ist -> {B, id, n} oder null
+function knotenBei(B,fen){if(!B?.K)return null;const id=index(B).get(epd(fen));return id==null?null:{B,id,n:B.K[id]}}
+const systemIndex=(B,system)=>system==null?-1:(B.systeme||[]).findIndex(x=>x.id==system);
+
+// Kandidaten für den Gegnerzug, erste Quelle mit Antwort: vorrat(fen) -> [{m|san, a}] (Spur vr, Zugriff nur hier), Baum (g nach Anteil,
+// ohne Linien, die du noch nicht kennst, im gewählten System), human.json (Anteil), book.json (nah am besten, gleich gewichtet).
+// -> [{san, w, anteil, quelle, kante}] oder []
+export function gegnerKandidaten(fen,q={},{farbe=null,system=null,mehr=false,luecken=false}={}){const E=epd(fen),san=z=>Wl.zug(fen,z)?.san;
+ const v=q.vorrat?.(fen);if(v?.length){const o=v.map(x=>({san:san(x.san??x.m),anteil:x.a??x.anteil??null,quelle:'vorrat',kante:null})).filter(x=>x.san);
+  if(o.length)return o.map(x=>({...x,w:Math.max(Bm.GEWICHT.min,x.anteil??.02)}))}
+ const B=farbe&&q.baum?.[farbe],k=knotenBei(B,fen);
+ if(k&&!k.n.e){let g=(k.n.g||[]).filter(x=>x.n&&(luecken||!B.K[x.n].lu));const i=systemIndex(B,system),im=g.filter(x=>B.K[x.n].s==i);if(i>=0&&im.length)g=im;
+  const o=g.map(x=>{let w=Math.max(Bm.GEWICHT.min,x.a??.02);if(mehr&&(x.k=='a'||x.k=='f'))w*=Bm.GEWICHT.abweichung;return{san:san(x.m),w,anteil:x.a??null,quelle:'baum',kante:x}}).filter(x=>x.san);
+  if(o.length)return o}
+ const h=q.mensch?.[E]?.[1];if(h?.length){let o=h.filter(x=>x[1]>=K.MENSCH_MIN);if(!o.length)o=[h.reduce((a,b)=>b[1]>a[1]?b:a)];
+  o=o.map(x=>({san:san(x[0]),w:x[1],anteil:x[1],quelle:'mensch',kante:null})).filter(x=>x.san);if(o.length)return o}
+ const b=q.buch?.[E];if(b){const z=Object.entries(b),best=Math.max(...z.map(x=>x[1][0]));
+  const o=z.filter(x=>x[1][0]>=best-K.BUCH_CP).map(x=>({san:san(x[0]),w:1,anteil:null,quelle:'buch',kante:null})).filter(x=>x.san);if(o.length)return o}
+ return[]}
+function ziehe(a,rng){let r=rng()*a.reduce((s,x)=>s+x.w,0);for(const x of a){r-=x.w;if(r<0)return x}return a.at(-1)}
+// Gegnerzug: Ungesehenes zuerst (gesehen = Menge von schluessel(fen, SAN)), darunter nach Anteil gewichtet; ohne Kandidaten die
+// Rechnung spiele(fen) -> SAN/UCI (Stockfish auf der gewählten Stufe). -> {san, quelle, anteil, kante, neu, schluessel} oder null
+export async function gegnerZug(fen,q={},{rng=Math.random,gesehen=new Set,...o}={}){const a=gegnerKandidaten(fen,q,o);
+ if(a.length){const neu=a.filter(x=>!gesehen.has(schluessel(fen,x.san))&&(x.anteil==null||x.anteil>=K.SELTEN)),x=ziehe(neu.length?neu:a,rng);
+  return{san:x.san,quelle:x.quelle,anteil:x.anteil,kante:x.kante,neu:!gesehen.has(schluessel(fen,x.san)),schluessel:schluessel(fen,x.san)}}
+ if(!q.spiele)return null;let z;try{z=await q.spiele(fen)}catch{return null}const m=z&&Wl.zug(fen,z);
+ return m?{san:m.san,quelle:'rechnung',anteil:null,kante:null,neu:!gesehen.has(schluessel(fen,m.san)),schluessel:schluessel(fen,m.san)}:null}
+
+// Wo man steht, vor dem eigenen Zug: Name (wenn er neu ist), letzter Zug des Gegners, was er ändert. Nennt nie den erwarteten Zug:
+// ein Hinweis des Baums, der ihn (englisch oder deutsch) enthält, und die Hinweise zu Fehlern des Gegners („bestrafen: dxe5“) entfallen.
+function enthaelt(t,san,de){if(!san)return false;const w=new Set(t.split(/[\s.,;:!?()…]+/).map(x=>x.replace(/[+#]/g,'')));
+ return[san,de(san)].some(s=>w.has(s.replace(/[+#]/g,'')))}
+export function lage({name=null,nameNeu=false,zug=null,kante=null,imBaum=true,warImBaum=true,soll=null},de=deStd){const t=[];
+ if(name&&nameNeu)t.push(fuell(FEST.lageName,{name}));if(zug)t.push(fuell(FEST.lageZug,{zug}));
+ if(!imBaum&&warImBaum)t.push(FEST.lageAussen);else if(imBaum&&!warImBaum)t.push(FEST.lageZurueck);
+ if(kante?.k=='f')t.push(FEST.lageFehler);else{if(kante?.k=='a')t.push(FEST.lageAbweichung);if(kante?.h&&!enthaelt(kante.h,soll,de))t.push(kante.h)}
+ return t}
+
+// Beim Zeigen der Folge (ungenau, Fehler) nur das sagen, was die Kurzfassung noch nicht gesagt hat: m = urteilMehr(kurz)
+export const mehrSaetze=m=>({schritte:m.folge?.schritte||[],ergebnis:m.folge?.ergebnis||null,saetze:(m.neu||[]).map(g=>g.text)});
+
+// runde(start, quellen, optionen) -> Zustand s
+//  start   {system} (Zug 1 eines Systems; Farbe aus dem Baum) oder {farbe, pfad:[SAN] | fen} (Lektion, Falle, benannte Stellung)
+//  quellen wie urteil (baum = {weiss, schwarz}, wert, rechne, warum …) und für den Gegner: vorrat, mensch (human.json), buch (book.json),
+//          spiele(fen) -> Zug (Stockfish auf der Stufe), name(fen) -> Name außerhalb des Baums (openings.json)
+//  optionen rng, gesehen (Menge von schluessel), ende (Zugnummer; sonst 12 bis 15 per Zufall), mehr, luecken
+// Ablauf: await s.schritt() -> {art:'gegner', san, fen, nach, quelle, anteil, neu} | {art:'du', fen, nr, lage:[Sätze], soll} |
+//  {art:'ende', grund, text}; await s.antworte(san) -> {urteil (urteilKurz), aktion:'weiter'|'wahl'|'nochmal'|'zeigen', versuch, zug};
+//  bei 'wahl' s.waehle('meine'|'haupt'); s.mehr(urteil) rechnet die Folge auf Abruf; s.beende(); s.abschluss()
+export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=null,mehr=false,luecken=false}={}){
+ const q=quellen,system=start.system??null;let farbe=start.farbe??null;
+ if(!farbe&&system)farbe=['weiss','schwarz'].find(f=>q.baum?.[f]?.systeme?.some(x=>x.id==system))??null;
+ if(!farbe)throw new Error('Farbe oder System fehlt');
+ const B=q.baum?.[farbe],seite=farbe=='weiss'?'w':'b',c=new Chess(start.fen||undefined);if(!start.fen)for(const z of start.pfad||[])c.move(z);
+ const s={farbe,system,seite,fen:c.fen(),hist:[],zuege:[],gesehen:new Set(gesehen),neuGesehen:[],ende:null,endeZug:ende??K.ENDE_VON+Math.floor(rng()*(K.ENDE_BIS-K.ENDE_VON+1)),
+  name:null,imBaum:!!knotenBei(B,c.fen()),wert:null,offen:null,letzter:null};
+ const uq={...q,system},nr=()=>+s.fen.split(' ')[5];
+ const ziehen=(san,wer)=>{const ch=new Chess(s.fen),m=ch.move(san);s.hist.push({fen:s.fen,san:m.san,wer});s.fen=ch.fen();return m};
+ const aus=(grund,text)=>{s.ende=grund;return{art:'ende',grund,text}};
+ const sollAn=fen=>{const k=knoten(q.baum,fen),e=k&&eigenZug(k.B,k.n,system);return e?Wl.zug(fen,e.m)?.san??null:null};
+ s.schritt=async()=>{if(s.ende)return{art:'aus'};if(s.offen)throw new Error('Erst antworten oder wählen');
+  const ch=new Chess(s.fen);
+  if(ch.isCheckmate())return aus('matt',FEST.endeMatt);if(ch.isGameOver())return aus('remis',FEST.endeRemis);
+  if(s.wert!=null&&Math.abs(s.wert)>=K.ENTSCHIEDEN_CP)return aus('entschieden',FEST.endeEntschieden);
+  if(ch.turn()!=seite){const fen=s.fen,g=await gegnerZug(fen,q,{rng,gesehen:s.gesehen,farbe,system,mehr,luecken});
+   if(!g)return aus('offen',FEST.endeOffen);
+   if(!s.gesehen.has(g.schluessel)){s.gesehen.add(g.schluessel);s.neuGesehen.push(g.schluessel)}
+   ziehen(g.san,'gegner');s.letzter=g;return{art:'gegner',san:g.san,fen,nach:s.fen,quelle:g.quelle,anteil:g.anteil,neu:g.neu,kante:g.kante}}
+  if(nr()>s.endeZug)return aus('zug',FEST.endeZug);
+  const k=knotenBei(B,s.fen),imBaum=!!k,name=k?Bm.positionen(B).get(k.id)?.name??null:q.name?.(s.fen)??null,soll=sollAn(s.fen);
+  const l=lage({name,nameNeu:!!name&&name!=s.name,zug:s.letzter?.san??null,kante:s.letzter?.kante??null,imBaum,warImBaum:s.imBaum,soll});
+  if(name)s.name=name;s.imBaum=imBaum;s.letzter=null;
+  s.offen={fen:s.fen,nr:nr(),ply:s.hist.length,soll,versuche:[],urteil:null,wahl:null,gezeigt:false,gespielt:null};
+  return{art:'du',fen:s.fen,nr:nr(),lage:l,soll}};
+ const fertig=(san,wert)=>{const x=s.offen;ziehen(san,'ich');x.gespielt=Wl.zug(x.fen,san).san;s.wert=wert;s.zuege.push(x);s.offen=null};
+ s.antworte=async san=>{const x=s.offen;if(!x||x.wahlUrteil&&!x.wahl)throw new Error('Kein Zug erwartet');
+  const r=await urteilKurz(x.fen,san,uq);x.versuche.push({san:r.zug,stufe:r.stufe});if(!x.urteil)x.urteil=r;
+  const best=r.haupt??r.bester,wertVon=z=>z==r.zug?r.cp:z==r.bester&&r.bestCp!=null?r.bestCp:null;
+  if(r.stufe=='spielbar'){x.wahlUrteil=r;return{urteil:r,aktion:'wahl',versuch:x.versuche.length,zug:best}}
+  if(r.stufe=='ungenau'||r.stufe=='fehler'){
+   if(x.versuche.filter(v=>v.stufe=='ungenau'||v.stufe=='fehler').length<K.VERSUCHE||!best)return{urteil:r,aktion:'nochmal',versuch:x.versuche.length,zug:null};
+   x.gezeigt=true;fertig(best,wertVon(best));return{urteil:r,aktion:'zeigen',versuch:x.versuche.length,zug:best}}
+  fertig(r.zug,r.cp);return{urteil:r,aktion:'weiter',versuch:x.versuche.length,zug:r.zug}};
+ s.waehle=w=>{const x=s.offen,r=x?.wahlUrteil;if(!r)throw new Error('Keine Wahl offen');if(w!='meine'&&w!='haupt')throw new Error('Wahl: meine oder haupt');
+  x.wahl=w;const z=w=='meine'?r.zug:r.haupt??r.bester;fertig(z,z==r.zug?r.cp:z==r.bester?r.bestCp:null);return{zug:z}};
+ s.mehr=r=>urteilMehr(r,uq);
+ s.beende=()=>{if(!s.ende){s.ende='wunsch';s.offen=null}return{art:'ende',grund:'wunsch',text:FEST.endeWunsch}};
+ // Abschluss: wo abgewichen wurde (erster Versuch nicht der Zug des Repertoires bzw. nicht der beste), was merken (Gründe der
+ // ungenauen Züge und Fehler), welche Stellen als Karten wiederkommen (Schlüssel wie baum.js: z|<epd>|<SAN>)
+ s.abschluss=()=>{const ab=[],merk=[],karten=[];
+  for(const x of s.zuege){const r=x.urteil;if(!r)continue;const soll=r.haupt??r.bester;
+   if(r.stufe!='bester'&&!(r.stufe=='gleich'&&!r.haupt))ab.push({nr:x.nr,ply:x.ply,fen:x.fen,zug:r.zug,stufe:r.stufe,bester:r.bester,haupt:r.haupt,wahl:x.wahl,gezeigt:x.gezeigt});
+   if(r.stufe=='ungenau'||r.stufe=='fehler'){if(soll)karten.push({id:'z|'+epd(x.fen)+'|'+soll,fen:x.fen,san:soll,nr:x.nr});
+    for(const g of r.gruende)if(g.art!='abstand'&&!merk.includes(g.text))merk.push(g.text)}}
+  const t=[ab.length?fuell(FEST.abgewichen,{nr:liste([...new Set(ab.map(a=>a.nr))].map(String))}):FEST.treu];
+  if(karten.length)t.push(FEST.karten);t.push(FEST.nochEine);
+  return{ende:s.ende,zuege:s.zuege.length,abweichungen:ab,merken:merk.slice(0,3),karten,gesehen:s.neuGesehen,satz:t.join(' ')}};
+ return s}
