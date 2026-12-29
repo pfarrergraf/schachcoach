@@ -1,5 +1,15 @@
 # Spur KE – London-Stand zur Integration bereit
 
+## Merge-Rot behoben (30.12.)
+
+Volles Gate auf ba28ba55a6 war rot in MU.2 (tests/kurs-plan-m.test.mjs): mu hatte
+den SHA-256 der alten London-Zugfolge (Partie-Reihenfolge 2.Sf3) festgehalten,
+der Hauptfilm beginnt aber auf Integratorwunsch in Buch-Reihenfolge (2.Lf4).
+Nur der abgeleitete Wert londonAbgleich.hauptfilmSha256 in kurse/plan/muster.json
+und docs/meisterkurse/muster.md wurde nachgezogen (Commit 0c659d44ee).
+Spur-Gate: node --test tests/*.test.mjs 1607/1607 grün, node tools/check.mjs
+Exit 0 (144 Lektionen, drei bekannte Hinweise). ready = 0c659d44ee.
+
 ## Ergebnis
 
 Gemäß Antwort ke-liefern vom 30.12. 00:07 wird der vorhandene London-Stand
@@ -34,9 +44,7 @@ Keine neuen Abhängigkeiten.
 
 ## Übergabe
 
-handoff/lanes/ke.commit.json enthält ready:true. Der Runner committet die
-gezielt genannten Dateien und trägt die tatsächliche Commit-SHA ins Beiblatt ein.
-ready im Beiblatt bleibt bis dahin null. done bleibt false.
+ready im Beiblatt: 0c659d44ee46c4632a688c6ac768217a11736af1. done bleibt false.
 
 ## Nächster Schritt
 
