@@ -40,6 +40,18 @@ export async function loeschen(st,id,idb=globalThis.indexedDB){if(id===ERSTER)th
 // Kleine Hürde für Erwachsene: Wechsel vom Kinderzugang zu einem Zugang ohne Altersgruppe und die Verwaltung aus einem Kinderzugang
 export function huerde(rng=Math.random){const a=12+Math.floor(rng()*8),b=3+Math.floor(rng()*6);return{frage:`Wie viel ist ${a} × ${b}?`,antwort:a*b}}
 export const huerdeNoetig=(von,nach)=>istKind(von)&&!istKind(nach);
+// Export und Import eines weiteren Zugangs (Für Eltern, KZ.6): alle Schlüssel mit „@<id>“, ohne die Endung, als Code. Der Import ersetzt den
+// Stand dieses Zugangs ganz; ein fremder oder kaputter Code ändert nichts. Die Partien-Datenbank gehört nicht dazu.
+const CODE='sc-zugang';
+const b64=s=>btoa(unescape(encodeURIComponent(s))),aus64=s=>decodeURIComponent(escape(atob(s)));
+export function exportieren(st,id){if(id===ERSTER)throw Error('Der erste Zugang nimmt seinen Code unter Fortschritt mit.');const d={},e='@'+id;
+ for(let i=0;i<st.length;i++){const k=st.key(i);if(k?.endsWith(e))d[k.slice(0,-e.length)]=st.getItem(k)}return b64(JSON.stringify({v:1,art:CODE,daten:d}))}
+export function importieren(st,id,code){if(id===ERSTER)throw Error('Der erste Zugang übernimmt seinen Code unter Fortschritt.');let o;
+ try{o=JSON.parse(aus64(String(code).trim()))}catch{throw Error('Das ist kein gültiger Code.')}
+ const d=o?.v===1&&o.art===CODE&&o.daten&&typeof o.daten=='object'&&!Array.isArray(o.daten)?o.daten:null;
+ if(!d||!Object.entries(d).every(([k,v])=>/^[a-z][a-z0-9-]{0,40}$/.test(k)&&typeof v=='string'))throw Error('Das ist kein gültiger Code.');
+ const e='@'+id,alt=[];for(let i=0;i<st.length;i++){const k=st.key(i);if(k?.endsWith(e))alt.push(k)}
+ for(const k of alt)st.removeItem(k);for(const[k,v]of Object.entries(d))st.setItem(k+e,v);return Object.keys(d).length}
 
 // Aktiver Zugang dieser Sitzung; erst nach der Wahl beim Start fest (siehe Ende der Datei)
 export let AKT=ERSTER;
@@ -53,7 +65,7 @@ function fenster(titel,{fertig=true}={}){const d=document.createElement('dialog'
  d.innerHTML=`<div class="sheet"><div class="sh-h"><h2 id="zg-t">${esc(titel)}</h2>${fertig?'<button class="x">Fertig</button>':''}</div><div class="sh-b"></div></div>`;document.body.append(d);d.showModal();return{d,b:d.querySelector('.sh-b'),zu:()=>{d.close();d.remove()}}}
 const knopf=z=>`<span class="zg-z">${zeichenSvg(z.zeichen)}</span><span class="tx"><b>${esc(z.name)}</b><small>${z.gruppe?GRUPPEN[z.gruppe]:'Erster Zugang'}</small></span>`;
 // Hürde im offenen Fenster; löst mit true (bestanden) oder false (zurück)
-function frageHuerde(b){return new Promise(ok=>{const h=huerde();b.innerHTML=`<p class="zg-satz">Das ist für Erwachsene.</p><label for="zg-h">${h.frage}</label><input id="zg-h" type="text" inputmode="numeric" autocomplete="off"><p class="soft zg-m" role="status"></p><div class="zg-reihe"><button class="p zg-gross" data-ok>Weiter</button><button class="zg-gross zg-leise" data-zur>Zurück</button></div>`;
+export function frageHuerde(b){return new Promise(ok=>{const h=huerde();b.innerHTML=`<p class="zg-satz">Das ist für Erwachsene.</p><label for="zg-h">${h.frage}</label><input id="zg-h" type="text" inputmode="numeric" autocomplete="off"><p class="soft zg-m" role="status"></p><div class="zg-reihe"><button class="p zg-gross" data-ok>Weiter</button><button class="zg-gross zg-leise" data-zur>Zurück</button></div>`;
  const i=b.querySelector('#zg-h'),m=b.querySelector('.zg-m'),pr=()=>{if(+i.value.trim()===h.antwort)ok(true);else{m.textContent='Das stimmt nicht.';i.value='';i.focus()}};
  b.querySelector('[data-ok]').onclick=pr;i.onkeydown=e=>{if(e.key=='Enter')pr()};b.querySelector('[data-zur]').onclick=()=>ok(false);i.focus()})}
 // „Wer spielt?“ beim Start; der zuletzt aktive Zugang steht vorn, ein Tipp genügt
@@ -69,8 +81,8 @@ function formular(b,z,{fertig,zurueck}){let g=z?.gruppe||'k8',zc=z?.zeichen||'st
   b.querySelectorAll('[data-g]').forEach(e=>e.onclick=()=>{g=e.dataset.g;malen()});b.querySelectorAll('[data-c]').forEach(e=>e.onclick=()=>{zc=e.dataset.c;malen()});
   b.querySelector('[data-zur]').onclick=zurueck;b.querySelector('[data-s]').onclick=()=>{try{const st=sp(),v={name:b.querySelector('#zg-n').value,gruppe:g,zeichen:zc};fertig(z?aendern(st,z.id,v):anlegen(st,v))}catch(e){b.querySelector('.zg-m').textContent=e.message}}};malen()}
 // Verwaltung (Einstellungen): wechseln, anlegen, umbenennen, löschen. Aus einem Kinderzugang erst nach der Hürde.
-export async function verwalten({neu=false}={}){const st=sp();if(!st)return;const f=fenster('Zugänge');f.d.querySelector('.x').onclick=f.zu;f.d.addEventListener('cancel',e=>{e.preventDefault();f.zu()});
- if(istKind(aktuell())&&!await frageHuerde(f.b))return f.zu();
+export async function verwalten({neu=false,ohneHuerde=false}={}){const st=sp();if(!st)return;const f=fenster('Zugänge');f.d.querySelector('.x').onclick=f.zu;f.d.addEventListener('cancel',e=>{e.preventDefault();f.zu()});
+ if(istKind(aktuell())&&!ohneHuerde&&!await frageHuerde(f.b))return f.zu();
  const geh=id=>{wechseln(st,id);try{sitz()?.setItem(DA,'1')}catch{}location.reload()};
  const uebersicht=(m='')=>{const o=liste(st);f.b.innerHTML=`${o.l.length>1?`<p class="soft zg-satz">Tippe auf einen Zugang, um zu wechseln. Jeder hat seinen eigenen Fortschritt.</p>`:`<p class="soft zg-satz">Ein weiterer Zugang hat seinen eigenen Fortschritt, zum Beispiel für ein Kind. Dein Stand bleibt, wie er ist. Der persönliche Plan, das Profil vom PC und Lichess gehören nur zum ersten Zugang.</p>`}
   <div class="list">${o.l.map(z=>`<button class="les zg-zeile" data-w="${z.id}"${z.id===AKT?' aria-current="true"':''}>${knopf(z)}${z.id===AKT?'<em>Jetzt</em>':''}</button>`).join('')}</div>

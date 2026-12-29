@@ -56,3 +56,13 @@ body.kind #talk p.now,body.kind #task{font-size:20px}
 .kz-kann{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}
 .kz-kann li{display:flex;align-items:center;min-height:56px;padding:0 16px;border-radius:14px;background:var(--green-bg);color:var(--label);font-size:19px;font-weight:500}
 .kz-hier{margin:0 0 18px;font-size:22px;font-weight:600;color:var(--tint)}
+/* KZ.6 Für Eltern: sachlich, gut lesbar; die Hürde steht auf der Seite */
+.ke .sec{margin-top:26px}
+.ke-satz{font-size:17px;line-height:1.45;margin:6px 4px 10px;color:var(--label)}
+.ke-liste{margin:6px 4px 10px;padding-left:22px;font-size:17px;line-height:1.45}.ke-liste li{margin:6px 0}
+.ke-tage{list-style:none;margin:6px 4px 10px;padding:0;font-size:17px}.ke-tage li{padding:8px 0;border-bottom:1px solid var(--fill)}.ke-tage b{display:inline-block;min-width:6.5em;font-weight:600}
+.ke-unter{font-size:17px;margin:14px 4px 4px}
+.ke label{display:block;font-size:17px;font-weight:600;color:var(--label);margin:14px 4px 6px}
+.ke input,.ke select,.ke textarea{width:100%;box-sizing:border-box;font:inherit;font-size:18px;min-height:56px;padding:8px 12px;border-radius:12px;border:1px solid var(--fill);background:var(--card);color:var(--label)}
+.ke textarea{min-height:84px;font-size:14px;font-family:ui-monospace,monospace}
+.ke-schalter{background:var(--fill);color:var(--label)}.ke-schalter[aria-checked=true]{background:var(--btn);color:#fff}

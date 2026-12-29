@@ -91,6 +91,78 @@ export const BALD={los:'Das kommt sehr bald. Dann fangen wir hier zusammen an.',
  aufgaben:'Bald gibt es hier kleine Rätsel für dich.'};
 export const baldHtml=({titel,satz,rate=1})=>`<div class="pg kd"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt" tabindex="-1">${esc(titel)}</h2><p class="kz-satz" id="kz-satz">${esc(satz)}</p>${leisteHtml(rate)}</div>`;
 
+// ---------- Für Eltern (KZ.6): hinter der kleinen Hürde. Was sitzt, was als Nächstes kommt, Hilfe am echten Brett, Turnier mit Trainingsplan,
+// Übungszeit je Tag, Sichern, Schalter Warnung. Keine Zahl ohne Erklärung. Die Seite ist für Erwachsene und wird nicht gesprochen.
+export const schreibenStand=(o,st=globalThis.localStorage)=>st?.setItem(Zu.sk(STAND),JSON.stringify(o));
+const z2=n=>String(n).padStart(2,'0');
+export const tagVon=t=>{const d=new Date(t);return`${d.getFullYear()}-${z2(d.getMonth()+1)}-${z2(d.getDate())}`};
+const alsDatum=s=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d)};
+const plusTage=(s,n)=>{const d=alsDatum(s);d.setDate(d.getDate()+n);return tagVon(d)};
+const tageBis=(von,bis)=>Math.round((alsDatum(bis)-alsDatum(von))/864e5);
+const WT=['So','Mo','Di','Mi','Do','Fr','Sa'],wt=s=>WT[alsDatum(s).getDay()],kurz=s=>{const d=alsDatum(s);return`${d.getDate()}.${d.getMonth()+1}.`};
+// Zeitkonto im Stand: zeit:{'JJJJ-MM-TT':sek}. Gezählt wird ein Ablauf vom Start bis zur Rückkehr zum Start, höchstens 30 Minuten
+// (ein liegen gelassenes Gerät zählt nicht stundenlang), unter fünf Sekunden gar nicht; behalten werden 60 Tage.
+export const ZEIT_MAX=30*60;
+export function zeitDazu(stand,t0,t1){const sek=Math.round(Math.min(Math.max(0,t1-t0)/1e3,ZEIT_MAX));if(sek<5)return stand;
+ const z={...(stand.zeit||{})},tag=tagVon(t0);z[tag]=(z[tag]||0)+sek;return{...stand,zeit:Object.fromEntries(Object.keys(z).sort().slice(-60).map(k=>[k,z[k]]))}}
+export const minutenJeTag=(stand,heute,n=7)=>Array.from({length:n},(_,i)=>{const tag=plusTage(heute,i-n+1);return{tag,wt:wt(tag),min:Math.round((stand.zeit?.[tag]||0)/60)}});
+// Trainingsplan: kinder/turnier.js plan() (KG.5); bis es ihn gibt, der Probeplan in derselben Form [{tag, bausteine:[{typ, thema, minuten}]}].
+// Probeplan: jeder siebte Tag frei, Partien mit Uhr ab vier Wochen vorher, die letzte Woche kürzer, am Tag davor nur Leichtes.
+export const TURNIER_MIN=14,TURNIER_MAX=92,MINUTEN=[10,15,20];
+export function probePlan({heute,turnier,minuten=15}){const n=tageBis(heute,turnier),m=MINUTEN.includes(minuten)?minuten:15,plan=[];let ueb=0;
+ for(let i=0;i<n;i++){const tag=plusTage(heute,i),rest=n-i;
+  if(rest===1){plan.push({tag,bausteine:[{typ:'leicht',thema:'ruhe',minuten:Math.min(10,m)}]});continue}
+  if(i%7===6){plan.push({tag,bausteine:[]});continue}ueb++;
+  if(rest<=7){plan.push({tag,bausteine:[{typ:'wiederholung',thema:null,minuten:5},{typ:ueb%2?'partie':'aufgaben',thema:null,minuten:m-5-(m>10?5:0)}]});continue}
+  plan.push({tag,bausteine:rest<=28&&ueb%3===0?[{typ:'wiederholung',thema:null,minuten:5},{typ:'partie',thema:'uhr',minuten:m-5}]:[{typ:'lektion',thema:null,minuten:m-5},{typ:'wiederholung',thema:null,minuten:5}]})}
+ return plan}
+let TP=null;export const turnierPlan=()=>TP??=import('./turnier.js').then(m=>typeof m.plan=='function'?m.plan:probePlan,()=>probePlan);
+export const TYP={lektion:'Neues lernen',wiederholung:'Wiederholen',partie:'Partie mit Uhr',aufgaben:'Rätsel',leicht:'Etwas Leichtes',regeln:'Turnierwissen'};
+export const themaName=t=>PROBE_TITEL[t]||t;
+// Hilfe am echten Brett je Stufe (eigene Texte), dazu zwei Sätze, die immer gelten
+export const HILFE={0:['Stellen Sie eine Figur allein auf das Brett. Ihr Kind zeigt alle Felder, die sie erreicht.','Spielen Sie nur mit Bauern: Wer zuerst die andere Seite erreicht, gewinnt.'],
+ 1:['Stellen Sie einen König ins Schach. Ihr Kind findet die drei Auswege: wegziehen, dazwischenstellen, schlagen.','Fragen Sie in der Partie ab und zu: Darfst du noch rochieren?'],
+ 2:['Fragen Sie vor einem Zug Ihres Kindes: Ist die Figur dort gedeckt?','Lassen Sie es nach Ihrem Zug sagen, was Sie damit vorhaben.'],
+ 3:['Stellen Sie König und Dame gegen den König auf. Ihr Kind setzt matt, Sie verteidigen sich zäh.','Zeigen Sie das Schäfermatt und lassen Sie Ihr Kind es abwehren.'],
+ 4:['Suchen Sie gemeinsam Züge, die zwei Figuren zugleich angreifen.','Stellen Sie eine Figur vor ihren König und fragen Sie: Darf sie ziehen?'],
+ 5:['Spielen Sie die ersten Züge langsam. Ihr Kind sagt zu jedem Zug, warum.','Zählen Sie nach zehn Zügen gemeinsam, wie viele Figuren schon mitspielen.'],
+ 6:['Spielen Sie mit Uhr, zehn Minuten für jeden, und schreiben Sie die Züge gemeinsam auf.','Üben Sie das Händeschütteln vor und nach der Partie, auch nach einer Niederlage.']};
+export const HILFE_IMMER=['Loben Sie, was Ihr Kind gesehen hat, nicht das Ergebnis.','Nach einem Fehler hilft die Frage: Was ist passiert? Mehr nicht.'];
+// Modell der Seite (rein). karten: Lernstand der Wiederholungen (sc-kinder-karten), plan: fertiger Plan oder null.
+export function elternDaten({stand,S,gruppe,karten=null,heute,plan=null}){
+ const ST=S.STUFEN.map(s=>{const l=S.lektionen(s.id,gruppe).filter(x=>!x.probe);return{id:s.id,titel:tx(s.titel,gruppe),gesamt:l.length,fertig:l.filter(x=>stand.fertig[x.id]).map(x=>tx(x.titel,gruppe))}}).filter(s=>s.fertig.length);
+ const e=stand.pruefung?.ergebnis,n=naechster(stand,S,gruppe),jetzt=S.STUFEN.find(s=>s.id===(n.stufe??stand.stufe))||S.STUFEN[0];
+ const t=stand.turnier||null,rest=t?.datum?tageBis(heute,t.datum):null;
+ return{sitzt:ST,pruefung:e?.kann?.length?e.kann.map(themaName):null,naechster:n,hilfe:[...(HILFE[n.art==='spielen'?6:jetzt?.id]||HILFE[0]),...HILFE_IMMER],
+  wdh:karten?Object.values(karten.karten||{}).filter(c=>c?.typ==='kind').length:0,minuten:minutenJeTag(stand,heute),
+  turnier:{datum:t?.datum||'',minuten:t?.minuten||15,rest,plan:rest!=null&&rest>=1?plan:null,min:plusTage(heute,TURNIER_MIN),max:plusTage(heute,TURNIER_MAX)},
+  warnen:stand.partie?.warnen!==false}}
+const plural=(n,e,m)=>`${n} ${n===1?e:m}`;
+const bausteinText=b=>`${plural(b.minuten,'Minute','Minuten')} ${TYP[b.typ]||b.typ}${b.thema&&b.typ!=='leicht'&&b.typ!=='partie'?` (${themaName(b.thema)})`:''}`;
+export function elternHtml(m){const N=m.naechster,T=m.turnier,sum=m.minuten.reduce((a,x)=>a+x.min,0),plan=T.plan||[];
+ const uebTage=plan.filter(p=>p.bausteine.length).length,schnitt=uebTage?Math.round(plan.reduce((a,p)=>a+p.bausteine.reduce((b,x)=>b+x.minuten,0),0)/uebTage):0;
+ const naechst=N.art==='lektion'?`Als Nächstes kommt die Stufe „${esc(N.titel)}“${N.unter?` mit der Lektion „${esc(N.unter)}“`:''}.`:N.art==='spielen'?'Ihr Kind hat den ganzen Weg geschafft. Jetzt helfen vor allem Partien.'
+  :N.art==='pruefung'?'Ihr Kind hat die ersten Aufgaben angefangen. Danach weiß die App, wo es losgeht.':'Ihr Kind hat noch nicht angefangen. Zuerst fragt die App, was es schon kann.';
+ const sitzt=m.sitzt.length?m.sitzt.map(s=>`<p class="ke-satz">In der Stufe „${esc(s.titel)}“ sind ${s.fertig.length} von ${plural(s.gesamt,'Lektion','Lektionen')} abgeschlossen: ${s.fertig.map(esc).join(', ')}.</p>`).join('')
+  :'<p class="ke-satz">Noch ist keine Lektion abgeschlossen.</p>';
+ return`<div class="pg kd ke"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt" tabindex="-1">Für Eltern</h2>
+ <h3 class="sec">Was schon sitzt</h3>${sitzt}${m.pruefung?`<p class="ke-satz">Die erste Prüfung hat gezeigt, was schon klappt: ${m.pruefung.map(esc).join(', ')}.</p>`:''}
+ ${m.wdh?`<p class="ke-satz">${plural(m.wdh,'Aufgabe brauchte','Aufgaben brauchten')} beim ersten Mal Hilfe. Die App fragt sie in den nächsten Tagen noch einmal ab, höchstens zwei vor jeder Lektion.</p>`:''}
+ <h3 class="sec">Was als Nächstes kommt</h3><p class="ke-satz">${naechst}</p>
+ <h3 class="sec">Am echten Brett helfen</h3><ul class="ke-liste">${m.hilfe.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
+ <h3 class="sec">Übungszeit</h3><p class="ke-satz">So lange hat Ihr Kind an den letzten sieben Tagen in der App geübt, vom Start einer Lektion, Prüfung oder Partie bis zur Rückkehr zum Start (höchstens 30 Minuten je Mal). Zusammen ${plural(sum,'Minute','Minuten')}; gut sind 10 bis 20 Minuten an den meisten Tagen.</p>
+ <ul class="ke-tage">${m.minuten.map(x=>`<li><b>${x.wt} ${kurz(x.tag)}</b> ${x.min?plural(x.min,'Minute','Minuten'):'nicht geübt'}</li>`).join('')}</ul>
+ <h3 class="sec">Turnier</h3><p class="ke-satz">Steht ein Turnier an, plant die App die Tage bis dahin: zwei Wochen bis drei Monate vorher, ein freier Tag je Woche, die letzte Woche ruhiger, am Tag davor nur Leichtes.</p>
+ <label for="ke-datum">Tag des Turniers</label><input id="ke-datum" type="date" min="${T.min}" max="${T.max}" value="${esc(T.datum)}">
+ <label for="ke-min">Übungszeit je Tag</label><select id="ke-min">${MINUTEN.map(x=>`<option value="${x}"${x===T.minuten?' selected':''}>${x} Minuten</option>`).join('')}</select>
+ <p class="ke-satz" role="status" id="ke-tm">${T.rest==null?'Noch kein Turnier eingetragen.':T.rest<1?'Dieses Turnier ist vorbei. Tragen Sie den nächsten Termin ein.':plan.length?`Bis zum Turnier am ${kurz(T.datum)} sind es ${plural(T.rest,'Tag','Tage')}. Davon sind ${uebTage} Übungstage mit im Mittel ${plural(schnitt,'Minute','Minuten')}. Fällt ein Tag aus, wird nichts nachgeholt; der Plan geht einfach weiter.`:'Für diesen Tag gibt es keinen Plan. Wählen Sie einen Tag in zwei Wochen bis drei Monaten.'}</p>
+ ${plan.length?`<h4 class="ke-unter">Die nächsten sieben Tage</h4><ul class="ke-tage">${plan.slice(0,7).map(p=>`<li><b>${wt(p.tag)} ${kurz(p.tag)}</b> ${p.bausteine.length?p.bausteine.map(bausteinText).join(', '):'frei'}</li>`).join('')}</ul>`:''}
+ <h3 class="sec">Warnung in der Partie</h3><p class="ke-satz">Ist sie an, warnt die App höchstens dreimal je Partie vor einem groben Fehler und nennt den Grund, nicht den besseren Zug. Ihr Kind darf den Zug dann zurücknehmen.</p>
+ <button class="zg-gross ke-schalter" data-ke="warnen" role="switch" aria-checked="${m.warnen}">Warnung: ${m.warnen?'an':'aus'}</button>
+ <h3 class="sec">Sichern und mitnehmen</h3><p class="ke-satz">Der Code enthält den ganzen Stand dieses Zugangs. Auf einem anderen Gerät im selben Zugang unter „Für Eltern“ einfügen; er ersetzt den Stand dort.</p>
+ <textarea id="ke-code" rows="3" aria-label="Code"></textarea><div class="zg-reihe"><button class="zg-gross" data-ke="export">Code kopieren</button><button class="zg-gross zg-leise" data-ke="import">Code übernehmen</button></div><p class="ke-satz" role="status" id="ke-cm"></p>
+ <h3 class="sec">Zugänge</h3><div class="zg-reihe"><button class="zg-gross zg-leise" data-ke="zugaenge">Zugänge verwalten</button></div></div>`}
+
 // ---------- Rückfall auf die Sprachausgabe des Geräts, nur im Kinderzugang (Antwort kz-q1): Sätze ohne Clip spricht ausschließlich eine
 // lokal vorhandene deutsche Stimme, im eingestellten Tempo, Feldnamen getrennt („c 5“). Ohne solche Stimme bleibt nur der sichtbare Text.
 // Abschaltbar (Ton-Einstellungen des Kinderzugangs, eigener Schlüssel je Zugang). Der erste Zugang hat keinen Rückfall.
@@ -133,11 +205,31 @@ export function einrichten(ctx){const{S,save,vo,V}=ctx,seite=document.querySelec
   if(k==='nochmal')return nochmal();
   if(k==='tempo'){S.rate=naechstesTempo(S.rate);save();vo();const t=tempoName(S.rate);b.querySelector('span').textContent='Tempo: '+t;b.setAttribute('aria-label','Tempo: '+t);letzt=letzt||'So schnell spreche ich jetzt.';return nochmal()}
   if(k==='heim')return heim();
-  if(k==='eltern')return ctx.abl?.eltern?ctx.abl.eltern():Zu.verwalten();
+  if(k==='eltern')return eltern();
   if(k==='weg'){const f=()=>wegHtml({weg:weg(lesen(),D||PROBE,g),rate:S.rate});return zeig(f(),'Das ist dein Weg.',f)}
   const art=k==='los'?naechster(lesen(),D||PROBE,g).art:k;
   // Ablauf auf der Bühne; danach führt tab('home') zurück, auf die Seite, die der Ablauf mit seite(renderer, satz) setzt, sonst zum Start
-  if(ctx.app&&LAEUFE.includes(art)){offen=null;const L=await import('./lauf.js');return L[art]({app:ctx.app,S:D||await stufen(),gruppe:g,seite:(f,satz)=>{offen=f;neu=satz},rate:()=>S.rate})}
+  if(ctx.app&&LAEUFE.includes(art)){offen=null;lauf0=Date.now();const L=await import('./lauf.js');return L[art]({app:ctx.app,S:D||await stufen(),gruppe:g,seite:(f,satz)=>{offen=f;neu=satz},rate:()=>S.rate})}
   const satz=BALD[art]||BALD.los,f=()=>baldHtml({titel:KACHELN.find(x=>x[0]===k)?.[1]||'Gleich geht’s los',satz,rate:S.rate});zeig(f(),satz,f)});
- function home(){if(offen){if(neu){sag(neu);neu=null}return offen()}const g=Zu.aktuell().gruppe,s=naechster(lesen(),D||PROBE,g);letzt=s.satz;return startHtml({zugang:Zu.aktuell(),schritt:s,rate:S.rate})}
+ // Übungszeit: ein Ablauf zählt vom Start bis zur Rückkehr zum Start (tab('home') ruft home())
+ let lauf0=0;const buchen=()=>{if(!lauf0)return;const t0=lauf0;lauf0=0;try{schreibenStand(zeitDazu(lesen(),t0,Date.now()))}catch{}};
+ // Für Eltern: erst die Hürde auf der Seite, dann die Seite selbst; zeichnet tab('home') neu, bleibt sie stehen (ohne neue Hürde)
+ const eltern=async()=>{offen=null;seite.innerHTML=`<div class="pg kd ke"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt" tabindex="-1">Für Eltern</h2><div class="ke-h"></div></div>`;
+  seite.querySelector('.lt')?.focus?.({preventScroll:true});if(S.voice)V.hush();const h=seite.querySelector('.ke-h');if(!await Zu.frageHuerde(h))return heim();if(!seite.contains(h))return;
+  const P=await turnierPlan();let plan=null;const f=()=>elternHtml(elternDaten({stand:lesen(),S:D||PROBE,gruppe:Zu.aktuell().gruppe,karten:karten(),heute:tagVon(Date.now()),plan}));
+  const neuPlan=()=>{const t=lesen().turnier,heute=tagVon(Date.now()),r=t?.datum?tageBis(heute,t.datum):0;plan=null;if(r>=1)try{plan=P({heute,turnier:t.datum,minuten:t.minuten,stand:lesen()})}catch{}};
+  const malen=()=>{const y=document.querySelector('main').scrollTop;seite.innerHTML=f();document.querySelector('main').scrollTop=y};
+  neuPlan();zeig(f(),'',()=>{neuPlan();return f()});
+  seite.onchange=e=>{if(e.target.id!=='ke-datum'&&e.target.id!=='ke-min')return;const d=seite.querySelector('#ke-datum')?.value||'',m=+seite.querySelector('#ke-min')?.value||15,s=lesen(),r=d?tageBis(tagVon(Date.now()),d):0;
+   if(d&&!(r>=1&&r<=TURNIER_MAX)){const e=seite.querySelector('#ke-tm');if(e)e.textContent='Bitte einen Tag in den nächsten drei Monaten wählen.';return}
+   schreibenStand({...s,turnier:d?{datum:d,minuten:m}:null});neuPlan();malen()};
+  elternKlick=async b=>{const k=b.dataset.ke,cm=t=>{const e=seite.querySelector('#ke-cm');if(e)e.textContent=t};
+   if(k==='warnen'){const s=lesen(),p=s.partie||{};schreibenStand({...s,partie:{...p,warnen:p.warnen===false}});return malen()}
+   if(k==='zugaenge')return Zu.verwalten({ohneHuerde:true});
+   if(k==='export'){const x=Zu.exportieren(globalThis.localStorage,Zu.AKT),t=seite.querySelector('#ke-code');t.value=x;try{await navigator.clipboard.writeText(x);cm('Kopiert.')}catch{t.select();cm('Bitte den Code markieren und kopieren.')}return}
+   if(k==='import'){try{Zu.importieren(globalThis.localStorage,Zu.AKT,seite.querySelector('#ke-code').value);cm('Übernommen. Die App lädt neu.');setTimeout(()=>location.reload(),600)}catch(e){cm(e.message)}}}};
+ let elternKlick=null;seite.addEventListener('click',e=>{const b=e.target.closest('.ke [data-ke]');if(b&&elternKlick)elternKlick(b)});
+ // Wiederholungskarten (kinder/lauf.js, KARTEN), nur gezählt
+ const karten=()=>{try{return JSON.parse(localStorage.getItem(Zu.sk('sc-kinder-karten')))}catch{return null}};
+ function home(){buchen();if(offen){if(neu){sag(neu);neu=null}return offen()}const g=Zu.aktuell().gruppe,s=naechster(lesen(),D||PROBE,g);letzt=s.satz;return startHtml({zugang:Zu.aktuell(),schritt:s,rate:S.rate})}
  return home}
