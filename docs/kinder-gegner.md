@@ -1,7 +1,17 @@
-# Gegner für Kinder und Einsteiger (`kinder/gegner.js`)
+# Gegner, Aufgaben und Turnier für Kinder (`kinder/gegner.js`, `kinder/aufgaben.json`, `kinder/turnier.js`)
 
 PLAN.md, Abschnitt 24, Punkt 5: eine Partie gegen einen Gegner, den man schlagen kann. Er spielt wie ein Anfänger,
-nicht wie eine gedrosselte Maschine, passt sich an und verschenkt nichts Unsinniges.
+nicht wie eine gedrosselte Maschine, passt sich an und verschenkt nichts Unsinniges. Dazu (Punkt 3, Stufe 6) Rätsel,
+Turnierwissen und ein Trainingsplan bis zum ersten Turnier.
+
+| Datei | Inhalt | Tests (Gate) | Abschnitt |
+|---|---|---|---|
+| `kinder/gegner.js` | `zug`, `anpassen`, `warnung`, `einschaetzen`, `geschenkt`, `zufall` | `tests/kg-gegner.test.mjs`, `tests/kg-warnung.test.mjs` | Schnittstelle bis Warnung |
+| `kinder/aufgaben.json` | 8 Themen × 150 Rätsel, erzeugt von `tools/kinder-aufgaben.mjs` | `tests/kg-aufgaben.test.mjs` | Aufgaben |
+| `kinder/turnier.js` | `REGELN` (neun Lektionen der Stufe 6), `plan`, `AUFGABEN_THEMEN` | `tests/kg-regeln.test.mjs`, `tests/kg-plan.test.mjs` | Turnierwissen, Trainingsplan |
+| `tests/kg-turnier.mjs` | Turnier der Stärken und Messung (vorab, mit Stockfish) | `tests/kg-gegner.test.mjs` liest nur die Ergebnisse `tests/kg-*-ergebnis.mjs` | Turnier, Messung |
+
+`gegner.js` und `turnier.js` sind rein: kein DOM, kein Speicher, eine Engine nur über `rechne` in `zug`, das die App mitgibt.
 
 ## Schnittstelle
 
@@ -159,9 +169,94 @@ je Partie: Das Gedächtnis zählt nur ausgesprochene Warnungen. Dieselbe Frage (
 dieselbe Antwort und zählt nicht neu; zieht das Kind nach der Warnung trotzdem, führt die App den Zug ohne neue Frage
 aus. Ohne Gedächtnis gibt es keine Grenze. Rechenzeit in Node etwa 15 ms je Frage.
 
+## Aufgaben (`kinder/aufgaben.json`, KG.3)
+
+Form: `{v: 1, themen: {<thema>: [[id, fen, zuege, schwierigkeit], …]}}`. `fen` und `zuege` wie in `puzzles.json` und
+bei Lichess: `fen` ist die Stellung vor dem Zug des Gegners, `zuege` (UCI, Leerzeichen) beginnt mit diesem Zug, das Kind
+zieht `zuege[1]` und gegebenenfalls `zuege[3]`. `id` ist die Kennung der Aufgabe bei Lichess.
+
+Themen `matt1 ungedeckt gabel fesselung spiess abzug grundreihe schaefermatt`, je 150 Aufgaben (verlangt: 120),
+Schwierigkeit 1 bis 5 je Thema in Fünfteln (je 30), innerhalb einer Stufe wenige Figuren zuerst (mittlere Figurenzahl
+von Stufe 1 bis 5 etwa 9 bis 23; Schäfermatt steht immer auf vollem Brett). Datei 104 kB (Grenze 250 kB).
+
+Herstellung: `STOCKFISH=$HOME/.local/bin/stockfish nice -n 15 node tools/kinder-aufgaben.mjs` liest die
+Lichess-Aufgabendatenbank (`$HOME/.local/share/schachcoach/puzzle.csv`, entpackt) und braucht etwa fünf Minuten.
+
+- **Filter:** Wertung 400 bis 1000, Abweichung (RD) höchstens 90, Beliebtheit mindestens 85, mindestens 200-mal gespielt,
+  höchstens zwei Züge des Kindes. Lichess-Themen `mateIn1`, `hangingPiece`, `fork`, `pin`, `skewer`,
+  `discoveredAttack`, `backRankMate`; Taktikthemen nur ohne Matt, Mattthemen nur Matt in eins oder zwei. Bei Taktik muss
+  der letzte Zug des Kindes schlagen, Schach geben oder umwandeln (sonst kamen stille Königszüge im Endspiel).
+- **Schäfermatt** hat bei Lichess keine Kennung: Matt in einem Zug bis Zug 12, die Dame schlägt auf f7 (f2), ein eigener
+  Läufer deckt das Feld.
+- **Ein Thema je Aufgabe**, Vorrang `schaefermatt grundreihe matt1 abzug spiess fesselung gabel ungedeckt` (ein Mattbild
+  der Grundreihe ist `grundreihe`, nicht `matt1`).
+- **Vielfalt:** Kandidaten reihum über fünf Wertungsstufen und fünf Figurenbänder (bis 7, 12, 18, 24, 32 Figuren), damit
+  nicht nur Endspiele mit drei Figuren kommen.
+- **Eindeutigkeit:** chess.js prüft, dass jeder Zug legal ist und Mattaufgaben mit genau einem Mattzug enden. Stockfish
+  (MultiPV 2, Tiefe 18, höchstens acht Fäden) prüft jeden Zug des Kindes: Der Lösungszug ist der beste, der zweitbeste setzt
+  nicht matt (bei Matt) beziehungsweise liegt mindestens 200 Hundertstel darunter. Stellungen mit nur einem legalen Zug
+  gelten ohne Prüfung. Je Thema wurden 160 geprüft und 150 behalten; Lichess-Aufgaben sind schon fast immer eindeutig.
+- **Schwierigkeit:** Punkte aus Wertung, Zahl der Züge des Kindes und Zahl der Figuren, je Thema in Fünftel geteilt.
+
+Die Engine-Prüfung läuft nur beim Herstellen. Das Gate (`tests/kg-aufgaben.test.mjs`) prüft die Datei ohne Engine und
+ohne CSV: Form, Anzahl, Größe, Ordnung, Legalität, Matt mit genau einem Mattzug, dazu die Bausteine des Werkzeugs
+(Zeile lesen, Güte, Thema mit Vorrang, Urteil aus MultiPV 2, Reihenfolge, Fünftel).
+
+## Turnierwissen (`REGELN` in `kinder/turnier.js`, KG.4)
+
+Neun Lektionen der Stufe 6 in derselben Rohform wie `kinder/stufen/<n>.json` (`.l`), Texte `{k8}`. Aufrufer gehen über
+`S.laden(6, {l: REGELN})` und `S.lektionen(6, gruppe)` aus `kinder/stufen.js`, nie direkt.
+
+| Lektion | Titel | deckt ab (`inhalt`) | Schritte |
+|---|---|---|---|
+| `uhr-1` | Die Schachuhr | Uhr, Zeitregel (K+D gegen K: Wer nicht mattsetzen kann, gewinnt nicht auf Zeit) | 7 |
+| `beruehrt-1` | Berührt – geführt | berührt – geführt, auch Rochade (König zuerst) | 7 |
+| `beruehrt-2` | Ein unmöglicher Zug | unmöglicher Zug, Schiedsrichter rufen | 8 |
+| `notation-1` | Züge aufschreiben | Notation: Zettel lesen und nachspielen | 9 |
+| `notation-2` | Schlagen, Schach und Rochade aufschreiben | Notation: Zug sehen, Schreibweise wählen | 8 |
+| `remis-1` | Patt und zu wenig Figuren | Patt, zu wenig Material | 7 |
+| `remis-2` | Remis anbieten | Remisangebot, dreifache Wiederholung | 7 |
+| `ruhe-1` | Ruhe vor dem Zug | Ruhe, Spielsaal | 7 |
+| `ruhe-2` | Fair spielen | Hand geben, Streit, nach einer Niederlage | 7 |
+
+Zusammen 67 Schritte; jede Lektion zeigt, übt zusammen und lässt mindestens dreimal allein üben, ohne freie Partie.
+Die Regeln folgen den Grundsätzen der FIDE-Regeln, in eigenen Worten und ohne wörtliche Übernahme. Wo Kinderturniere
+abweichen können (Bedenkzeit, unmöglicher Zug, Mitschreiben im Schnellschach, frühes Remisangebot, Handy), sagt der Text
+„Frag vor dem Turnier nach“ (fünf Stellen). Jede Lösung, die chess.js prüfen kann (erlaubte Züge der berührten Figur,
+Schläge, Patt, zu wenig Material, deutsche Schreibweise eines Zugs), rechnet `tests/kg-regeln.test.mjs` über das Feld
+`regel` nach; `S.lektionen()` entfernt es.
+
+## Trainingsplan (`plan` in `kinder/turnier.js`, KG.5)
+
+`plan({heute, turnier, minuten, stand})` → `[{tag, bausteine: [{typ, thema, minuten}]}]` von heute bis zum Tag vor dem
+Turnier; `[]`, wenn der Termin vorbei oder kein gültiges Datum ist. `minuten` 10, 15 oder 20 je Tag (sonst 15). Rein und
+fest: Tage in UTC, keine Uhrzeit, kein Zufall. `typ` wie `TYP` in `kinder/ansicht.js`; `stand` wie dort (`stufe`,
+`pruefung.ergebnis.kann`, `fertig`, `zeit`).
+
+- **Woche am Turniertag:** `r` = Tage bis zum Turnier modulo 7. `r` 2 frei; `r` 0 und 5 Partie mit Uhr (ab vier Wochen
+  vorher und erst nach der Uhr-Lektion); `r` 6 Rätsel; sonst eine neue Lektion. Davor fünf Minuten Wiederholung oder,
+  ab vier Wochen vorher, Turnierwissen (fünf Minuten je Lektion aus `REGELN`, in deren Reihenfolge, alle vor der letzten
+  Woche). Übt das Kind wie geplant, ist der Plan von morgen gleich dem Rest von heute.
+- **Lektionen** in der Reihenfolge der App ab `stand.stufe`; sind die Stufen geladen, je Lektion, sonst je Thema.
+  Rätselthemen nur aus `kinder/aufgaben.json` und erst nach der letzten Lektion des Themas.
+- **Letzte Woche** fünf Minuten kürzer und ohne Neues, am Tag davor nur Leichtes (höchstens zehn Minuten).
+- **Aufholen ohne Druck:** Ausgefallene Tage kürzen nur die neuen Lektionen am Ende, nie Minuten, freie Tage,
+  Wiederholung, Partien oder Turnierwissen. Nach drei Tagen ohne Üben ist der erste Übungstag ein leichter
+  Wiedereinstieg (zehn Minuten).
+
+`tests/kg-plan.test.mjs` prüft vier Termine (14, 30, 61 und 92 Tage) mit je vier Ständen, Grenzfälle (auch über die
+Zeitumstellung), das Aufholen und den Plan mit geladenen Stufen.
+
 ## Feste Sätze
 
-Der Gegner spricht nicht. Die Warnung hat 21 feste Sätze, alle höchstens zwölf Wörter:
+Der Gegner spricht nicht, der Plan gibt nur Kennungen zurück (die Texte macht die Ansicht). Feste Sätze gibt es in der
+Warnung und im Turnierwissen.
+
+**Turnierwissen:** 276 Texte `k8` (Titel, Ziel, Schritt, Hilfe, Warum, Wahlantworten) mit zusammen 417 Sätzen, davon 383
+verschieden (Titel als ein Satz gezählt). Jeder Satz hat höchstens zwölf Wörter, beginnt nicht mit „Dann“, ohne Lob ohne
+Grund und ohne Verniedlichung (`tests/kg-regeln.test.mjs`, Sprachregeln wie KL).
+
+**Warnung:** 21 feste Sätze, alle höchstens zwölf Wörter:
 
 - `k8`, Matt (1): „Achtung! Dann kann dich dein Gegner sofort mattsetzen.“
 - `k8`, nicht gedeckt (4, je Springer, Läufer, Turm, Dame): „Achtung! Dein Läufer ist nicht gedeckt. Er kann geschlagen
@@ -172,3 +267,13 @@ Der Gegner spricht nicht. Die Warnung hat 21 feste Sätze, alle höchstens zwöl
 - `k8`, sonst (4; gedeckt, aber nach dem Abtausch verloren, auch über Batterien oder gefesselte Verteidiger):
   „Achtung! Dein Turm ist nicht sicher. Er kann verloren gehen.“
 - `k5`, Matt (1): „Halt! Pass auf deinen König auf.“ – sonst (4): „Halt! Dein Springer ist in Gefahr.“
+
+## Quellen
+
+| Was | Quelle | Lizenz |
+|---|---|---|
+| Rätsel in `kinder/aufgaben.json` | Lichess-Aufgabendatenbank (database.lichess.org), Kennung je Aufgabe in `id` | CC0, Zeile in `docs/lizenzen.md` |
+| Turnierwissen in `REGELN` | FIDE-Regeln (Laws of Chess, FIDE-Handbuch): Art. 4 Berühren, 5 Ende der Partie (Patt, zu wenig Material), 6 Schachuhr, 7 Regelwidrigkeiten, 8 Aufschreiben, 9 Remis, 11 Verhalten | eigene Worte, keine wörtliche Übernahme |
+| Zugregeln, Legalität, deutsche Schreibweise | `chess.js` im Repository | BSD-2-Clause, `docs/lizenzen.md` |
+| Turnier der Stärken, Messung, Prüfung der Rätsel | nativer Stockfish auf dem PC, nur vorab; in der App `analyse()` aus `engine.js` | GPL-3.0, `docs/lizenzen.md` |
+| Werte in `KIND` und `ENGINE` (`kinder/gegner.js`) | eigene Annahmen, eingestellt am Turnier der Stärken und an der Messung oben | – |
