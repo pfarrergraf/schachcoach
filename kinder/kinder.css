@@ -21,3 +21,34 @@ dialog.zg .sh-b{padding-bottom:8px}
 dialog.zg input[type=text]{font-size:20px;min-height:56px}
 dialog.zg .seg button{min-height:56px}
 dialog.zg label{font-size:19px;font-weight:600;color:var(--label);margin:16px 4px 8px}
+/* KZ.2 Kinderansicht: ruhig, groß, ein Gedanke je Bildschirm. Alle Tippflächen mindestens 56 px; keine Punkte, keine Serie. */
+body.kind #nav{display:none}
+.kd .lt{font-size:30px;display:flex;align-items:center;gap:12px;margin:12px 0 10px}
+.kd .lt .zg-z{width:52px;height:52px}
+.kz-satz{font-size:20px;line-height:1.45;margin:4px 4px 18px;color:var(--label)}
+.kd button{min-height:56px;border-radius:18px}
+.kz-los{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;min-height:132px;padding:20px 24px;background:var(--btn);color:#fff;text-align:left;box-shadow:var(--shadow)}
+.kz-los small{font-size:17px;font-weight:500;opacity:.9}
+.kz-los b{font-size:30px;line-height:1.15;font-weight:700}
+.kz-los span{font-size:18px;font-weight:500;opacity:.9}
+.kz-kacheln{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.kz-kachel{flex-direction:column;gap:6px;min-height:124px;padding:16px 10px;background:var(--card);color:var(--label);box-shadow:var(--shadow)}
+.kz-kachel svg{color:var(--tint)}
+.kz-kachel b{font-size:20px;font-weight:600}
+.kz-kachel small{font-size:15px;color:var(--sec);font-weight:400}
+.kz-leiste{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+.kz-leiste button{gap:8px;min-height:56px;padding:0 10px;background:var(--fill);color:var(--label);font-size:16px;white-space:nowrap}
+.kz-zurueck{gap:6px;min-height:56px;padding:0 18px 0 10px;margin:8px 0 4px;background:none;color:var(--tint);font-size:19px}
+.kz-weg{list-style:none;margin:0;padding:0 0 0 8px;display:grid;gap:0}
+.kz-weg li{position:relative;display:flex;align-items:center;gap:16px;min-height:64px;padding:6px 0;font-size:20px}
+.kz-weg li+li::before{content:"";position:absolute;left:21px;top:-18px;height:36px;border-left:3px solid var(--sep)}
+.kz-weg i{position:relative;z-index:1;flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--fill);color:var(--sec)}
+.kz-weg .kz-fertig i{background:var(--green-bg);color:var(--green)}
+.kz-weg .kz-jetzt i{background:var(--tint);box-shadow:0 0 0 6px var(--tint-bg)}
+.kz-weg .kz-spaeter b{color:var(--sec);font-weight:500}
+.kz-weg small{display:block;font-size:15px;color:var(--tint);font-weight:600}
+.kz-weg li b{font-weight:600}
+/* Auf dem Brett (KZ.3 ff.): Brett so groß wie möglich, große Knöpfe, ruhiger Text */
+@media(max-width:859px) and (orientation:portrait){body.kind #board{width:calc(min(100vw,max(300px,66dvh)) - var(--wb))}}
+body.kind #acts button{min-height:56px;font-size:18px}
+body.kind #talk p.now,body.kind #task{font-size:20px}

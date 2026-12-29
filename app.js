@@ -1,4 +1,5 @@
 import * as Zu from './zugang.js';
+import * as Ki from './kinder/ansicht.js';
 import * as Pr from './profil.js';import * as Ln from './lernen.js';import * as Kt from './kette.js';import * as Bm from './baum.js';import * as Fo from './folgen.js';import * as Kp from './kapitel.js';import * as Bs from './blickschule.js';import * as Bg from './begleiter.js';import * as Wl from './widerlegung.js';import * as Fr from './faustregeln.js';
 import * as Li from './lichess.js';import * as Pa from './partien.js';import * as Pl from './plan.js';import {verdichte,quote,regel,deName,denkName,kompetenzStand,kompetenzHtml,kurPlan,kurVerlauf,kurVerlaufHtml,mitProfil} from './meine.js';import {kompetenzenFehler,ladeModell as kmLade,AKTIV,KOMPETENZEN} from './kompetenz.js';import {REGELN,ziehe,werte,mitPruefung,mitAntwort,paar,MIT_PAAREN} from './transfer.js';import {ART} from './muster.js';import {MATTS,zufall,reicht} from './matt.js';
 import {Chess} from './chess.js';import {Board,tick,opt as BO} from './board.js';import {analyse as rechne,warm} from './engine.js';
@@ -1248,6 +1249,8 @@ function setSheet(){let fm='',such=false;const swOk='serviceWorker'in navigator&
   r.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{setRep(b.dataset.g,!inRep(b.dataset.g));paint()});
   r.querySelector('[data-elite]').onclick=()=>{S.elite=S.elite===false;save();paint()};r.querySelector('[data-zv]').onclick=()=>{S.zv=S.zv=='tippen'?'auto':'tippen';save();paint()};r.querySelector('[data-ton]').onclick=()=>tonSheet();r.querySelector('[data-zug]').onclick=e=>Zu.verwalten({neu:e.currentTarget.dataset.zug=='neu'});const u=r.querySelector('[data-upd]');if(u)u.onclick=async()=>{such=true;fm='Ich suche …';paint();fm=await neueFassung(navigator.serviceWorker);such=false;paint()}},()=>{if(cur=='home'||cur=='lessons')tab(cur,0)})}
 $('#voice').onclick=tonSheet;$('#set').onclick=setSheet;vo();
+// KZ.2: Kinderzugang – eigene Startseite statt „Heute“ (jeder Weg über tab('home')), Stimme an, solange nichts gespeichert ist
+if(Zu.istKind(Zu.aktuell())){if(!('voice'in read()))S.voice=true;vo();PAGES.home=Ki.einrichten({S,save,vo,V})}
 // Profil vom PC liegt in IndexedDB: vor dem ersten Bild laden, sonst sähe ladeMeine/abgleich kein Profil (bisMs 0) und nähme gedeckte Partien wieder auf
 Pr.linkLesen();const PRL=Pr.laden().catch(()=>{});await Promise.race([PRL,wait(4e3)]);
 // BE.28: Profil vom PC über den Link #profil=… bzw. höchstens stündlich; erst nach laden() (sonst gälte ein älteres als neu), wie die Datei ins Fehlertraining;
