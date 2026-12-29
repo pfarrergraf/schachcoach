@@ -26,8 +26,8 @@ function stellungsgruppe(fen){
  return bilder.sort()[0];
 }
 
-test('KN.1 erstes Paket: Pflichtfelder, Rang und nachvollziehbare Nutzenreihenfolge',()=>{
- assert.ok(plan.length>=30&&plan.length<=200);
+test('KN.1 zwei Pakete: Pflichtfelder, Rang und nachvollziehbare Nutzenreihenfolge',()=>{
+ assert.ok(plan.length>=60&&plan.length<=200);
  assert.equal(new Set(plan.map(e=>e.id)).size,plan.length);
  for(const [i,e] of plan.entries()){
   assert.match(e.id,/^n-[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -74,8 +74,26 @@ test('KN.1 neue Unterverwandlungsstellung: Dame setzt patt, Turm lässt das Spie
  const r=new Chess(e.fen);r.move('c8=R');assert.ok(!r.isGameOver());
 });
 
+test('KN.1 zweites Paket enthält eigenständige Material- und Rettungsmotive',()=>{
+ const spiele=(id,zuege)=>{
+  const e=plan.find(e=>e.id===id);assert.ok(e,id);
+  const c=new Chess(e.fen);
+  for(const zug of zuege)c.move(zug);
+  return c;
+ };
+ const n=spiele('n-springerunterverwandlung-schach',['g8=N+']);
+ assert.ok(n.isCheck());assert.equal(n.get('g8').type,'n');
+ assert.ok(spiele('n-patt-turmopfer',['Rh3+','Kxh3']).isStalemate());
+ assert.ok(spiele('n-laeuferopfer-letzter-bauer',['Bxa2','Kxa2']).isInsufficientMaterial());
+ for(const id of ['n-reserve-tempo','n-turm-abschneiden','n-springer-blockade','n-dame-koenigshilfe']){
+  const e=plan.find(e=>e.id===id);assert.ok(e,id);
+  assert.ok(!e.vorhanden,id);
+  assert.ok(new Chess(e.fen).board().flat().filter(Boolean).length<=7,id);
+ }
+});
+
 test('KN.1 Dokumentation führt jeden Eintrag und weist die offene Urteilsprüfung aus',()=>{
  const doc=fs.readFileSync(new URL('../docs/meisterkurse/endspiele.md',import.meta.url),'utf8');
  for(const e of plan)assert.ok(doc.includes(`| ${e.rang} | ${e.titel} | ${e.gruppe} | ${e.seite} | ${e.ziel} | offen |`),e.id);
- assert.match(doc,/30 von geplanten 200/);assert.match(doc,/Tablebase-Abfragen.*\*\*0\*\*/);
+ assert.ok(doc.includes(`${plan.length} von geplanten 200`));assert.match(doc,/Tablebase-Abfragen.*\*\*0\*\*/);
 });
