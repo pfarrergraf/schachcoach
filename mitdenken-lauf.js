@@ -15,7 +15,8 @@ export const SAETZE={knopf:'Laut mitdenken',laeuft:'Aufnahme läuft',pausiert:'A
  zurueck:d=>`Die App war ${d} im Hintergrund. In dieser Zeit fehlt der Ton, die Aufnahme läuft weiter.`,
  mikroWeg:'Das Mikrofon ist gerade nicht erreichbar. Sobald es wieder frei ist, geht die Aufnahme weiter.',
  mikroDa:d=>`Das Mikrofon ist wieder da. Die Aufnahme hat dort eine stille Stelle von ${d}.`,
- mikroEnde:'Das Mikrofon ist nicht mehr erreichbar. Die Aufnahme bis hier ist gesichert.'};
+ mikroEnde:'Das Mikrofon ist nicht mehr erreichbar. Die Aufnahme bis hier ist gesichert.',
+ speicher:'Die Aufnahme lässt sich auf diesem Gerät gerade nicht sichern.'};
 
 // Ohne Schlüssel kein Knopf; im Kinderzugang nie (istKind gilt für jeden Zugang mit Altersgruppe)
 export const darf=(pub,zugang)=>!!pub&&!Zu.istKind(zugang);
@@ -49,9 +50,10 @@ export function speicher(idb=globalThis.indexedDB,name=DB){let db=null;
 // Datei bleibt eine einzige (die Lücke ist still). Ohne AudioContext endet die Aufnahme mit dem Mikrofon, gesichert bis dort.
 export function aufnahme({nav=globalThis.navigator,Rec=globalThis.MediaRecorder,AC=globalThis.AudioContext||globalThis.webkitAudioContext,
  doc=globalThis.document,win=globalThis,jetzt=()=>performance.now(),datum=()=>new Date(),sp=null,art='spiel',id=neueId(),melde=()=>{}}={}){
- let rec=null,mic=null,ctx=null,ziel=null,knoten=null,lock=null,u=null,n=0,offen=Promise.resolve(),stand='aus',ende=null,fertig=null,gestoppt=false;
+ let rec=null,mic=null,ctx=null,ziel=null,knoten=null,lock=null,u=null,n=0,offen=Promise.resolve(),stand='aus',ende=null,fertig=null,gestoppt=false,gemeldet=false;
  const meta={seite:'w',fen:START},gruende=new Set;let hinterSeit=null,mikroSeit=null;
  const S=()=>sp||(sp=speicher());
+ const fehler=()=>{if(!gemeldet){gemeldet=true;melde(SAETZE.speicher)}};
  const kopf=()=>u.kopf({id,art,beginn:meta.beginn,seite:meta.seite,fen:meta.fen,mime:rec?.mimeType||meta.mime||'audio/webm',ergebnis:meta.ergebnis},jetzt());
  const satz=()=>({id,art,beginn:meta.beginn,mime:rec?.mimeType||meta.mime,stand,dauer:u.ton(jetzt()),stuecke:n,kopf:kopf(),uebergeben:false});
  const luecke=(g,an)=>{const vor=gruende.size;if(an)gruende.add(g);else gruende.delete(g);if(!vor&&gruende.size)u.luecke(true,jetzt());if(vor&&!gruende.size)u.luecke(false,jetzt())};
@@ -64,29 +66,33 @@ export function aufnahme({nav=globalThis.navigator,Rec=globalThis.MediaRecorder,
  function mikroWeg(){if(stand=='aus'||mikroSeit)return;mikroSeit=jetzt();luecke('mikro',true);
   if(!ctx){melde(SAETZE.mikroEnde);stopp();return}melde(SAETZE.mikroWeg);if(doc?.visibilityState!=='hidden')wiederholen()}
  const sichtbar=()=>{if(stand=='aus')return;if(doc.visibilityState==='hidden'){hinterSeit=jetzt();luecke('hinter',true);try{rec.requestData()}catch{}return}
-  if(hinterSeit==null)return;const d=jetzt()-hinterSeit;hinterSeit=null;luecke('hinter',false);melde(SAETZE.zurueck(spanneText(d)));
+  if(hinterSeit==null)return;const d=jetzt()-hinterSeit;hinterSeit=null;luecke('hinter',false);if(stand=='laeuft')melde(SAETZE.zurueck(spanneText(d)));
   wach();try{ctx?.resume?.()}catch{}if(mikroSeit)wiederholen()};
  const weglegen=()=>{try{if(rec?.state==='recording')rec.requestData()}catch{}};
  // Jedes Stück sofort sichern, in Reihenfolge; zusammen mit dem Kopf bis hier (nach einem Absturz fehlen höchstens SCHEIBE ms)
- const sichere=blob=>{const k=n++,daten=blob.arrayBuffer();offen=offen.then(async()=>S().stueck(satz(),k,await daten)).catch(()=>{})};
+ const sichere=blob=>{const k=n++,daten=blob.arrayBuffer();offen=offen.then(async()=>S().stueck(satz(),k,await daten)).catch(fehler)};
  function aufraeumen(){doc?.removeEventListener?.('visibilitychange',sichtbar);win?.removeEventListener?.('pagehide',weglegen);
   for(const t of mic?.getTracks?.()||[])try{t.onended=null;t.stop()}catch{}try{knoten?.disconnect();ctx?.close?.()}catch{}try{lock?.release?.()}catch{}lock=null}
  async function start(){if(stand!='aus'||ende)return stand!='aus';if(!nav?.mediaDevices?.getUserMedia||!Rec){melde(SAETZE.fehlt);return false}
-  let s;try{s=await holen()}catch{melde(SAETZE.verweigert);return false}
+  // AudioContext noch im Antippen anlegen (sonst startet er in Safari angehalten); läuft er nicht, direkt vom Mikrofon aufnehmen
   try{if(AC){ctx=new AC();ziel=ctx.createMediaStreamDestination();try{ziel.channelCount=1}catch{}}}catch{ctx=null}
-  anschliessen(s);const mime=waehleMime(Rec);
+  let s;try{s=await holen()}catch{try{ctx?.close?.()}catch{}ctx=null;melde(SAETZE.verweigert);return false}
+  anschliessen(s);
+  if(ctx){try{await Promise.race([ctx.resume?.(),new Promise(r=>setTimeout(r,500))])}catch{}
+   if(ctx.state!=='running'){try{knoten?.disconnect();ctx.close?.()}catch{}ctx=ziel=knoten=null}}
+  const mime=waehleMime(Rec);
   try{rec=new Rec(ctx?ziel.stream:s,{...(mime?{mimeType:mime}:{}),audioBitsPerSecond:BITS})}catch{aufraeumen();melde(SAETZE.fehlt);return false}
   meta.mime=mime;meta.beginn=datum().toISOString();u=M.uhr(jetzt());stand='laeuft';
   ende=new Promise(ok=>{fertig=ok});
   rec.ondataavailable=e=>{if(e.data?.size)sichere(e.data)};
   // Das letzte dataavailable kommt vor onstop; „fertig“ steht erst, wenn alle Stücke gesichert sind
-  rec.onstop=()=>{if(gestoppt)return;gestoppt=true;offen=offen.then(async()=>{stand='fertig';const s=satz();try{await S().merke(s)}catch{}aufraeumen();fertig(s)})};
+  rec.onstop=()=>{if(gestoppt)return;gestoppt=true;offen=offen.then(async()=>{stand='fertig';const s=satz();try{await S().merke(s)}catch{fehler()}aufraeumen();fertig(s)})};
   rec.onerror=()=>{if(!gestoppt){melde(SAETZE.mikroEnde);rec.onstop()}};
-  offen=offen.then(()=>S().merke(satz())).catch(()=>{});
+  offen=offen.then(()=>S().merke(satz())).catch(fehler);
   rec.start(SCHEIBE);doc?.addEventListener?.('visibilitychange',sichtbar);win?.addEventListener?.('pagehide',weglegen);wach();return true}
  function stopp(){if(!rec)return Promise.resolve(null);if(rec.state!=='inactive')try{rec.stop()}catch{rec.onstop()}else rec.onstop();return ende}
  return{start,stopp,
-  pause(){if(stand!='laeuft')return;try{rec.pause()}catch{}u.pause(jetzt());stand='pausiert';offen=offen.then(()=>S().merke(satz())).catch(()=>{})},
+  pause(){if(stand!='laeuft')return;try{rec.pause()}catch{}u.pause(jetzt());stand='pausiert';offen=offen.then(()=>S().merke(satz())).catch(fehler)},
   weiter(){if(stand!='pausiert')return;try{rec.resume()}catch{}u.weiter(jetzt());stand='laeuft'},
   setze(o){Object.assign(meta,o)},
   zug(z){if(u&&stand!='fertig')u.zug(z,jetzt())},coach(an){if(u&&stand!='fertig')u.coach(an,jetzt())},
@@ -97,7 +103,7 @@ export function aufnahme({nav=globalThis.navigator,Rec=globalThis.MediaRecorder,
 export function anzeige(a,{doc=globalThis.document,takt=(f,ms)=>setInterval(f,ms),halt=clearInterval,ziel=doc.body,beiStopp=()=>{}}={}){
  const el=(tag,cls,txt)=>{const e=doc.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
  const box=el('div','md-an'),punkt=el('span','md-punkt'),text=el('span','md-tx'),lab=el('span','md-lab',SAETZE.laeuft),zeit=el('span','md-zeit'),p=el('button','md-k md-pause'),s=el('button','md-k md-stopp'),m=el('p','md-m');
- box.setAttribute('role','group');box.setAttribute('aria-label',SAETZE.knopf);text.setAttribute('role','status');m.setAttribute('role','status');m.hidden=true;
+ box.setAttribute('role','group');box.setAttribute('aria-label',SAETZE.knopf);lab.setAttribute('role','status');m.setAttribute('role','status');m.hidden=true;
  punkt.setAttribute('aria-hidden','true');s.setAttribute('aria-label',SAETZE.stopp);text.append(lab,zeit);box.append(punkt,text,p,s);ziel.append(box,m);
  let mz=null;
  const malen=()=>{const pa=a.stand=='pausiert';zeit.textContent=uhrText(a.dauer);lab.textContent=pa?SAETZE.pausiert:SAETZE.laeuft;

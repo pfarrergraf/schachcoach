@@ -48,7 +48,8 @@ herein; ohne Angabe gelten die echten. Die Tests (`tests/ma-aufnahme.test.mjs`) 
 - **Aufnahme:** `getUserMedia` mit einem Kanal und Echounterdrückung, `MediaRecorder` mit 24 kbit/s und dem ersten
   unterstützten Typ aus `MIMES` (WebM/Opus, Ogg/Opus, MP4). Im Kopf steht der Typ, den der Recorder wirklich nimmt.
   Der Ton läuft über einen `AudioContext` in einen eigenen Zielstrom; so bleibt es eine einzige Datei, auch wenn das
-  Mikrofon wegfällt und neu angeschlossen wird. Ohne `AudioContext` endet die Aufnahme mit dem Mikrofon, gesichert bis dort.
+  Mikrofon wegfällt und neu angeschlossen wird. Der Kontext entsteht noch beim Antippen; läuft er danach nicht (oder gibt
+  es keinen), wird direkt vom Mikrofon aufgenommen, und die Aufnahme endet mit dem Mikrofon, gesichert bis dort.
 - **Speicher:** eigene Datenbank `sc-mitdenken`, Store `aufnahmen` (je Aufnahme `{id, beginn, art, mime, stand, dauer,
   stuecke, kopf, uebergeben}`) und Store `stuecke` (`[id, n]` → Bytes). Der Recorder liefert alle `SCHEIBE` = 3 s ein
   Stück; es wird sofort zusammen mit dem Kopf bis hier gesichert. Beim Weggehen (`visibilitychange`, `pagehide`) wird das
@@ -56,10 +57,14 @@ herein; ohne Angabe gelten die echten. Die Tests (`tests/ma-aufnahme.test.mjs`) 
   `fertig` steht erst, wenn nach dem Stopp auch das letzte Stück gesichert ist.
 - **Lücken:** App im Hintergrund, Mikrofon stumm (`mute`, etwa bei einem Anruf) oder weg (`ended`) öffnen eine Lücke auf
   der Tonachse; mehrere Gründe zugleich ergeben eine Spanne. Beim Zurückkommen ein Satz, wie lange es war, Wake Lock neu
-  anfordern, weiter aufnehmen.
+  anfordern, weiter aufnehmen. In der Pause gibt es keine Meldung (der Ton steht ohnehin still).
+  **Noch ungeprüft (MA.6):** Hält das Gerät im Hintergrund Mikrofon oder `AudioContext` an (iOS), ist der Ton dort kürzer
+  als die Lücke auf der Uhr, und spätere Zeitmarken liegen um diese Spanne zu spät. Bis zur Browserprüfung darf die
+  Auswertung nach einer Lücke nicht auf die genaue Lage der Zeitmarken bauen.
+- **Speicher voll oder gesperrt:** einmal der Satz „Die Aufnahme lässt sich auf diesem Gerät gerade nicht sichern.“
 - **Wach halten:** `navigator.wakeLock.request('screen')`, wo es das gibt; ohne läuft die Aufnahme trotzdem.
 - **Zeichen:** `anzeige()` legt „Aufnahme läuft“ mit Dauer, Pause/Weiter und Stopp fest über den Kopf der Seite
-  (`position:fixed`, Knöpfe 44 pt); das Brett behält seine Größe. Meldungen erscheinen darunter und gehen nach acht Sekunden.
+  (`position:fixed`, Knöpfe 44 pt); das Brett behält seine Größe. Vorgelesen wird nur „läuft“/„pausiert“, nicht jede Sekunde. Meldungen erscheinen darunter und gehen nach acht Sekunden.
 - **Freigabe verweigert** oder keine Aufnahme möglich: ein Satz, kein Zeichen, die Partie läuft ohne Aufnahme weiter.
 - **Schnittstelle für MA.3:** `aufnahme({art, melde})` → `start()`, `pause()`, `weiter()`, `stopp()` (liefert den
   letzten Stand), `setze({seite, fen, ergebnis})`, `zug({ply, san, vor})`, `coach(an)`, `kopf`, `dauer`, `stand`.

@@ -26,10 +26,10 @@ class FakeRec{static mimes=new Set([WEBM]);static alle=[];
  gib(n=4){const b=Uint8Array.from({length:n},()=>++this.k&255);this.ondataavailable?.({data:new Blob([b])})}
  requestData(){this.log.push('requestData');this.gib()}
  stop(){this.state='inactive';this.log.push('stop');this.gib();setTimeout(()=>this.onstop?.(),0)}}
-class FakeAC{static alle=[];constructor(){this.quellen=[];this.log=[];FakeAC.alle.push(this)}
+class FakeAC{static alle=[];static klemmt=false;constructor(){this.quellen=[];this.log=[];this.state='suspended';FakeAC.alle.push(this)}
  createMediaStreamDestination(){return this.ziel={stream:{ziel:true},channelCount:2}}
  createMediaStreamSource(s){const k={s,connect:d=>{assert.equal(d,this.ziel);this.quellen.push(s)},disconnect:()=>this.log.push('disconnect')};return k}
- resume(){this.log.push('resume')}close(){this.log.push('close')}}
+ async resume(){this.log.push('resume');if(!FakeAC.klemmt)this.state='running'}close(){this.log.push('close');this.state='closed'}}
 function geraet({verweigern=false,wake=true}={}){const g={aufrufe:[],streams:[],locks:[],frei:0};
  g.nav={mediaDevices:{getUserMedia:async c=>{g.aufrufe.push(c);if(verweigern)throw Object.assign(new Error('nein'),{name:'NotAllowedError'});
   const t={stopped:false,stop(){this.stopped=true}},s={t,getAudioTracks:()=>[t],getTracks:()=>[t]};g.streams.push(s);return s}}};
@@ -136,7 +136,7 @@ test('MA.2 Format: gewählter MIME-Typ steht im Kopf; Zeitanzeige',async()=>{
 test('MA.2 Zeichen „Aufnahme läuft“: Dauer, Pause, Stopp, Meldung; schwebt, nimmt dem Brett keinen Platz',async()=>{
  const{a,doc,uhr}=aufbau();await a.start();const takte=[];let gestoppt=null;
  const an=A.anzeige(a,{doc,takt:(f,ms)=>{takte.push({f,ms});return takte.length},halt:i=>{takte[i-1].aus=true},beiStopp:r=>{gestoppt=r}});
- const box=finde(doc.body,'md-an');assert.equal(text(box),'Aufnahme läuft0:00');assert.equal(finde(box,'md-tx').attrs.role,'status');
+ const box=finde(doc.body,'md-an');assert.equal(text(box),'Aufnahme läuft0:00');assert.equal(finde(box,'md-lab').attrs.role,'status');assert.equal(finde(box,'md-tx').attrs.role,undefined,'die laufende Zeit wird nicht jede Sekunde vorgelesen');
  uhr.T=75000;takte[0].f();assert.equal(text(finde(box,'md-zeit')),'1:15');
  const p=finde(box,'md-pause');assert.equal(p.attrs['aria-label'],'Pause');p.onclick();assert.equal(a.stand,'pausiert');assert.equal(p.attrs['aria-label'],'Weiter');
  assert.equal(box.dataset.stand,'pausiert');assert.match(text(box),/Aufnahme pausiert/);p.onclick();assert.equal(a.stand,'laeuft');
@@ -144,3 +144,14 @@ test('MA.2 Zeichen „Aufnahme läuft“: Dauer, Pause, Stopp, Meldung; schwebt,
  await finde(box,'md-stopp').onclick();assert.equal(gestoppt.stand,'fertig');assert.equal(finde(doc.body,'md-an'),undefined,'Zeichen weg');assert.ok(takte[0].aus,'Takt angehalten');
  const css=fs.readFileSync('style.css','utf8'),regel=css.match(/\.md-an\{[^}]*\}/)?.[0]||'';
  assert.match(regel,/position:fixed/);assert.match(css,/\.md-k\{[^}]*min-width:44px[^}]*height:44px/);assert.match(css,/prefers-reduced-motion:reduce\)\{\.md-punkt\{animation:none/)});
+
+test('MA.2 Randfälle: angehaltener AudioContext, Hintergrund in der Pause, Speicher voll',async()=>{
+ FakeAC.klemmt=true;try{const{a,g,rec}=aufbau();assert.equal(await a.start(),true);assert.equal(rec().stream,g.streams[0],'direkt vom Mikrofon statt Stille');
+  assert.equal(FakeAC.alle[0].state,'closed');await a.stopp()}finally{FakeAC.klemmt=false}
+ const b=aufbau({verweigern:true});assert.equal(await b.a.start(),false);assert.equal(FakeAC.alle[0].state,'closed','Kontext bei verweigerter Freigabe geschlossen');
+ const{a,doc,uhr,saetze}=aufbau();await a.start();uhr.T=3000;a.pause();uhr.T=4000;doc.visibilityState='hidden';doc.feuer('visibilitychange');
+ uhr.T=20000;doc.visibilityState='visible';doc.feuer('visibilitychange');assert.deepEqual(saetze,[],'pausiert: keine Meldung über fehlenden Ton');
+ a.weiter();uhr.T=21000;assert.deepEqual(a.kopf.luecken,[]);await a.stopp();
+ const voll={open(){const r={};setTimeout(()=>{r.error=new Error('voll');r.onerror?.()});return r}},z=[];
+ const c=A.aufnahme({nav:geraet().nav,Rec:FakeRec,AC:FakeAC,doc:fakeDoc(),win:fakeDoc(),jetzt:()=>0,sp:A.speicher(voll),melde:s=>z.push(s)});
+ await c.start();FakeRec.alle.at(-1).gib();FakeRec.alle.at(-1).gib();await c.stopp();assert.deepEqual(z,[A.SAETZE.speicher],'einmal gemeldet')});
