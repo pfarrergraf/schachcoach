@@ -82,12 +82,24 @@
 10. Fallenlinien laufen auch nach eigenen Fehlern weiter (wie `traps.json` mit `bad` und `punish`); `fa` steht nur am
    Fallenzug und danach, nicht am gemeinsamen Anfang.
 
+- **London Stufe 1 fertig und gepackt** (29.12. 02:38 MEZ, 52 min, 11 174 Stellungen; Commit a5d29cb): ungekürzt 677 kB
+  gzip, also kürzt `packen` jetzt selbst seltene Gegnerzüge (VR.3): Erreichenswahrscheinlichkeit wie beim Rechnen,
+  Gegnerzug unter der Schwelle verliert den Teilbaum, bleibt aber mit Wert und Folge in `z`; nie Fallen-, Lektionslinien
+  oder eigene Züge. `kuerze()` sucht die kleinste Schwelle bis 590 kB, Kopf `kurz:{p, zuege}`. chess.js-Hilfen gemerkt
+  (ein Packlauf 2 s statt 90 s nach dem ersten). **`vorrat/london.json`: 9 655 Stellungen, 588 kB gzip, 89 Gegnerzüge
+  unter p = 1,3 · 10⁻⁴ gekürzt; Abdeckung Zug 6 / 8 / 10: 73,9 / 72,6 / 72,5 %** (ungekürzt 74,5 / 73,3 / 73,1 %; obere
+  Schranken), 0 Befunde, 0 Lücken. **101 Abweichungen für bt, alle spielbar** (15–49 cp, keine ungenau, kein Fehler):
+  `docs/vorrat-abweichungen.md`. VR.5 abgehakt. Wächtertest mit echtem Paket 33 s.
+- **Caro-Kann Stufe 1** läuft seit 02:38 MEZ (Grenze 2 h, also bis spätestens 04:38), dann Slawisch (1 h, bis ≈ 05:40),
+  Italienisch (2 h, bis ≈ 07:40). Stand 03:07: 2 886 Stellungen nach 28 min, p bis 5,2e-4 (langsamer als London).
+
 ## Nächster Schritt
 
-Kette Stufe 1 beobachten: `tail -2 $HOME/.cache/schachcoach-vorrat/london.log`, `cat $HOME/.cache/schachcoach-vorrat/stufe1.log`
-(Zeiten dort in UTC, MEZ = UTC + 1). Endet `london.log` mit `fertig` oder `abgebrochen (Zeit)`: `node tools/vorrat.mjs packen london`
-(nennt gzip, Abdeckung, Lücken, Befunde, Abweichungen), dann `node tools/vorrat.mjs pruefen london`. gzip gegen 600 kB (sonst
-seltene Nicht-Fallen-Stellungen kürzen), Abdeckung bis Zug 6, 8, 10 hier und in `docs/vorrat.md`, Abweichungen als Liste
-an bt unter `wiring`, Paket `vorrat/london.json` committen, VR.5 abhaken, `ready` setzen (VR.2 erst nach Stufe 2). Dasselbe
-für caro, slaw, ital, sobald `stufe1.log` „ende <id>“ zeigt. Währenddessen VR.4 (fertige Folgen; `sw.js` ist erledigt). Ab etwa
-03:45 MEZ (bt fertig) dürfen es bis 36 Fäden sein: für Stufe 2 `--prozesse 32`. Kette nie aus dem Worktree neu starten.
+Kette beobachten: `cat $HOME/.cache/schachcoach-vorrat/stufe1.log`, `tail -1 $HOME/.cache/schachcoach-vorrat/<id>.log`
+(Zeiten in UTC, MEZ = UTC + 1), `pgrep -af '^node tools/vorrat.mjs rechnen'`. Sobald `stufe1.log` „ende caro“ zeigt:
+`node tools/vorrat.mjs packen caro` (etwa 2 min, kürzt selbst bis ≤ 590 kB, nennt Abdeckung und Abweichungen),
+`node tools/vorrat.mjs pruefen caro`, Abweichungen als Abschnitt an `docs/vorrat-abweichungen.md` anhängen (Zeilen:
+Skript `/tmp/vr-abw.mjs` neu anlegen: Paket lesen, `abweichungen(P)` nach `d` absteigend, je Zeile EPD, p, Repertoire, bester, d, t, k), Zeile in der Tabelle „Pakete: Größe und Abdeckung“ in `docs/vorrat.md`,
+`vorrat/caro.json` committen, `ready` setzen. Dasselbe für slaw und ital. Bis dahin: VR.4 (fertige Folgen). Stufe 2 erst,
+wenn alle vier Pakete aus Stufe 1 stehen (dann `--prozesse 32`, bt ist fertig). VR.2 und VR.3 erst nach Stufe 2 abhaken.
+Kette nie aus dem Worktree neu starten.

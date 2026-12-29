@@ -1,24 +1,24 @@
 {
  "lane": "vr",
- "ready": "82389dc8052805413cefe316249048ccc2e0a68a",
+ "ready": "a5d29cb3d057d00a91cecb368129f82f3fe4ff48",
  "ready_base": null,
  "done": false,
  "waits_on": [],
  "wiring": [
-  "Format vorrat/<system>.json und Abfragen in docs/vorrat.md (für co und vt): einordnen() gibt null, wenn der Zug nicht im Vorrat steht; dann rechnet der Browser wie bisher. Noch keine Änderung an Shared Files nötig. Offline: sw.js legt vorrat/<id>.json beim ersten Abruf in sc-vorrat ab (C unverändert). vorrat.js selbst steht noch nicht in F: sobald co oder vt es aus app.js importieren, muss der Integrator 'vorrat.js' in F von sw.js aufnehmen und C zusammen mit FASSUNG in app.js hochzählen (je 1 Zeile).",
-  "Hinweis für bt (VR.5): tests/vorrat-waechter.test.mjs prüft die Prüfsumme der Repertoirezüge an den Stellungen eines Pakets in vorrat/. Ändert bt einen Repertoirezug in einer gepackten Stellung, wird der Test rot, bis vr neu packt (node tools/vorrat.mjs packen <system>, rechnet nichts). Texte, Muster und andere Systeme in repertoire.json berühren den Test nicht. Liste der Abweichungen (Repertoirezug nach dem Vorrat spielbar/ungenau/Fehler) folgt nach dem ersten Paket."
+  "Format vorrat/<system>.json und Abfragen in docs/vorrat.md (für co und vt): einordnen() gibt null, wenn der Zug nicht im Vorrat steht; dann rechnet der Browser wie bisher. Erstes echtes Paket: vorrat/london.json (588 kB gzip, 9 655 Stellungen). Offline: sw.js legt vorrat/<id>.json beim ersten Abruf in sc-vorrat ab (C unverändert). vorrat.js selbst steht noch nicht in F: sobald co oder vt es aus app.js importieren, muss der Integrator 'vorrat.js' in F von sw.js aufnehmen und C zusammen mit FASSUNG in app.js hochzählen (je 1 Zeile).",
+  "An bt (VR.5): Abweichungen Repertoire gegen Vorrat London in docs/vorrat-abweichungen.md: 101 Stellungen, alle 'spielbar' (Repertoirezug 15–49 cp hinter dem besten Zug bei Tiefe 20–30), keine 'ungenau', kein 'Fehler' – kein Handlungsdruck, nur Kandidaten. tests/vorrat-waechter.test.mjs prüft die Prüfsumme der Repertoirezüge an den Stellungen eines Pakets: ändert bt einen Repertoirezug in einer gepackten Stellung, wird der Test rot, bis vr neu packt (node tools/vorrat.mjs packen <system>, rechnet nichts, etwa 2 min, kürzt selbst auf ≤ 600 kB)."
  ],
  "questions": [
   {
    "id": "vr-rest",
-   "text": "Kein Warten nötig: Stufe 1 rechnet im Hintergrund (London seit 01:45 MEZ, Stand 02:26: 8 867 Stellungen, offen 125, fertig etwa 03:00 MEZ, harte Grenze 04:45). Danach Caro-Kann ≤ 2 h, Slawisch ≤ 1 h, Italienisch ≤ 2 h aus dem Abzug code-fd2ded8 (stufe1-rest2.sh), alles spätestens etwa 08:00 MEZ. sw.js ist erledigt; als Nächstes VR.4 bzw. London packen.",
-   "since": "2026-12-29T02:15+01:00"
+   "text": "Kein Warten nötig: Stufe 1 London fertig und gepackt. Caro-Kann rechnet seit 02:38 MEZ (höchstens bis 04:38), dann Slawisch (≤ 1 h), Italienisch (≤ 2 h), alles spätestens etwa 07:40 MEZ; je System Paket und ready, sobald fertig.",
+   "since": "2026-12-29T03:10+01:00"
   }
  ],
- "next": "Kette prüfen (tail -2 ~/.cache/schachcoach-vorrat/london.log; cat ~/.cache/schachcoach-vorrat/stufe1.log; pgrep -af '^node tools/vorrat.mjs rechnen'). Ist London fertig oder abgebrochen (Zeit): node tools/vorrat.mjs packen london, dann pruefen london; gzip ≤ 600 kB, Abdeckung Zug 6/8/10 in Status und docs/vorrat.md, Abweichungen als Liste an bt unter wiring, vorrat/london.json committen (Wächter- und sw-Test laufen dann mit dem echten Paket), VR.5 in TASKS.md abhaken, ready setzen. Sonst nächste Scheibe VR.4 fertige Folgen (Format von folgen.js nur lesen; Fallen beider Seiten, Verwertung, Mattbilder, häufige eigene Fehler mit Widerlegung; Erzeuger in tools/vorrat.mjs, Ausgabe je System im Paket oder vorrat/<system>-folgen.json, Tests ohne Engine). sw.js ist erledigt (bb96c24). Kette nie aus dem Worktree neu starten, sondern aus dem Abzug.",
+ "next": "Kette prüfen (cat ~/.cache/schachcoach-vorrat/stufe1.log; tail -1 ~/.cache/schachcoach-vorrat/caro.log; pgrep -af '^node tools/vorrat.mjs rechnen'). Zeigt stufe1.log 'ende caro': node tools/vorrat.mjs packen caro (≈ 2 min, kürzt selbst), pruefen caro, Abweichungen als Abschnitt an docs/vorrat-abweichungen.md, Zeile in docs/vorrat.md (Tabelle 'Pakete: Größe und Abdeckung') und lanes/status/vr.md, vorrat/caro.json committen, ready setzen; ebenso slaw, ital. Sonst nächste Scheibe VR.4 fertige Folgen (Format von folgen.js nur lesen; Fallen beider Seiten, Verwertung, Mattbilder, häufige eigene Fehler mit Widerlegung; Erzeuger in tools/vorrat.mjs aus vorrat/london.json, Tests ohne Engine). Stufe 2 erst nach allen vier Paketen (--prozesse 32). Kette nie aus dem Worktree neu starten.",
  "round": {
-  "turns": 20,
-  "minutes": 15,
-  "account": "c3"
+  "turns": 45,
+  "minutes": 40,
+  "account": "c1"
  }
 }
