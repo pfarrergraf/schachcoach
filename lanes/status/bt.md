@@ -55,6 +55,10 @@
     `tests/linien.test.mjs:48` (Fragen an allen Etappen), RU.2 `tests/unterschied-daten.test.mjs` (unterschied.json
     passt nicht mehr zum Baum, 5 Tests), VR `tests/vorrat-waechter.test.mjs` (Pakete caro und ital: Prüfsumme des
     Repertoires, Knoten `1nr` …Sge7 → …Lxf3). Deshalb `ready` leer, Verdrahtung im Beiblatt.
+  - Gegenprobe Baum gegen Linien: BT.3 erzeugt keinen neuen Widerspruch (kein Baumknoten spielt den alten Linienzug).
+    Befund aus der Zeit davor, unverändert vor und nach BT.3: In 93 Stellungen spielt der Baum einen anderen eigenen Zug
+    als eine Linie, und 221 Knoten verweisen mit `kf` auf eine Linie, die nicht durch die Stellung läuft. Der Baum
+    stammt vom 26.12. und wurde aus einer älteren `linien.json` gebaut. Nicht Teil von BT, nicht geändert.
   - Annahme: `v` einer geänderten Linie = größerer Wert aus altem `v` und dem Verlust der neuen eigenen Züge. Grund:
     Mit Tiefe 26 verliert z. B. der Systemzug 7.Te1 in `ital-v5` 65 Hundertstel; neu gerechnet risse `v` die Grenze 25
     aus `tests/linien.test.mjs:33`, obwohl der Vorlauf unverändert bleiben soll.
