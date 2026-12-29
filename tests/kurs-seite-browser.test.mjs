@@ -18,7 +18,7 @@ test('Kursseite: Handy/Desktop, hell/dunkel, Kursadresse, Metadaten, lokale Vide
  ];
  let modus='ok',ch;
  const server=http.createServer((req,res)=>{
-  const u=new URL(req.url,'http://127.0.0.1:8992');requests.push(u.pathname);
+  const u=new URL(req.url,'http://127.0.0.1');requests.push(u.pathname);
   if(u.pathname==='/kurse/index.json'){
    res.writeHead(modus==='fehler'?404:200,{'Content-Type':'application/json'});
    res.end(modus==='leer'?'[]':modus==='kaputt'?'{}':JSON.stringify(kurse));return;
@@ -28,10 +28,9 @@ test('Kursseite: Handy/Desktop, hell/dunkel, Kursadresse, Metadaten, lokale Vide
   res.writeHead(200,{'Content-Type':datei[1]+'; charset=utf-8'});res.end(fs.readFileSync(new URL('../'+datei[0],import.meta.url)));
  });
  const listen=()=>new Promise((resolve,reject)=>{const fehler=e=>{server.off('listening',bereit);reject(e)},bereit=()=>{server.off('error',fehler);resolve()};
-  server.once('error',fehler);server.once('listening',bereit);server.listen(8992,'127.0.0.1')});
+  server.once('error',fehler);server.once('listening',bereit);server.listen(0,'127.0.0.1')});
  try{
-  // Das volle Gate darf den Port kurz mit der KF-Filmbildabnahme teilen.
-  for(let i=0;;i++){try{await listen();break}catch(e){if(e.code!=='EADDRINUSE'||i>=20)throw e;await new Promise(r=>setTimeout(r,1000))}}
+  await listen();
   ch=filmbrowser(path.join(tmp,'profil'));
   const {targetId}=await ch.cdp('Target.createTarget',{url:'about:blank'});
   const {sessionId}=await ch.cdp('Target.attachToTarget',{targetId,flatten:true});
@@ -41,7 +40,7 @@ test('Kursseite: Handy/Desktop, hell/dunkel, Kursadresse, Metadaten, lokale Vide
   await c('Network.enable');await c('Network.setBlockedURLs',{urls:['https://*','http://fremd.invalid/*']});
   const lade=async(suche='')=>{
    await js('globalThis.__alteSeite=true');
-   await c('Page.navigate',{url:'http://127.0.0.1:8992/kurse.html'+suche});
+   await c('Page.navigate',{url:`http://127.0.0.1:${server.address().port}/kurse.html${suche}`});
    for(let i=0;;i++){
     try{if(await js('!globalThis.__alteSeite&&document.querySelector("#inhalt")?.getAttribute("aria-busy")==="false"'))break}
     catch(e){if(!/context|navigat/i.test(e.message))throw e}

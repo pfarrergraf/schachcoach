@@ -98,18 +98,16 @@ export function dateiFuerURL(url){
  if(!['/tools/kurs-film.html','/board.js','/chess.js','/explain.js','/style.css'].includes(name)&&!/^\/pieces\/[wb][KQRBNP]\.svg$/.test(name))return null;
  const p=path.join(ROOT,name);return fs.realpathSync(p)===p?p:null;
 }
-export async function filmserver(){
+export async function filmserver(port=8992){
  const srv=http.createServer((q,r)=>{try{const p=dateiFuerURL(q.url);if(!p){r.writeHead(404);return r.end()}
   const type={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
   r.writeHead(200,{'content-type':type[path.extname(p)]});r.end(fs.readFileSync(p));
  }catch{r.writeHead(404);r.end()}});
- // Die beiden KF-Browserabnahmen laufen im vollen Gate parallel, nutzen aber denselben festen Port.
- for(let i=0;;i++){
-  try{await new Promise((ok,no)=>{
-   const fehler=e=>{srv.off('listening',bereit);no(e)},bereit=()=>{srv.off('error',fehler);ok()};
-   srv.once('error',fehler);srv.once('listening',bereit);srv.listen(8992,'127.0.0.1');
-  });return srv}catch(e){if(e.code!=='EADDRINUSE'||i>=20)throw e;await new Promise(r=>setTimeout(r,1000))}
- }
+ await new Promise((ok,no)=>{
+  const fehler=e=>{srv.off('listening',bereit);no(e)},bereit=()=>{srv.off('error',fehler);ok()};
+  srv.once('error',fehler);srv.once('listening',bereit);srv.listen(port,'127.0.0.1');
+ });
+ return srv;
 }
 export function filmbrowser(profil){
  const chrome=process.env.CHROME||['/usr/bin/chromium','/usr/bin/google-chrome','/home/benjamin_graf/.local/bin/chromium'].find(p=>fs.existsSync(p));
@@ -173,7 +171,7 @@ export async function render(F,P,opt){
   const c=(m,p)=>ch.cdp(m,p,sessionId),js=async expression=>{const r=await c('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||'Browser-JavaScript fehlgeschlagen');return r.result.value};
   await c('Emulation.setDeviceMetricsOverride',{...FORMATE[opt.format],deviceScaleFactor:1,mobile:false});
   await c('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:'dark'}]});
-  await c('Page.navigate',{url:'http://127.0.0.1:8992/tools/kurs-film.html'});
+  await c('Page.navigate',{url:`http://127.0.0.1:${srv.address().port}/tools/kurs-film.html`});
   for(let i=0;!await js('window.bereit||false');i++){if(i>100)throw Error('Filmseite lädt nicht');await new Promise(r=>setTimeout(r,100))}
   await js(`lade(${JSON.stringify({titel:F.titel,side:F.seite||F.side,format:opt.format})})`);
   const liste=[],spur=opt.stumm?null:Buffer.alloc(Math.ceil(plan.sekunden*HZ)*2);let nr=0,frame=0;
