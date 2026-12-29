@@ -745,7 +745,7 @@ Repository, nie in Commit-Texte oder Statusberichte. Alles lokal, keine Netzaufr
 Modelle; GPU nur über `kai gpu run`, Modell danach entladen. Python nur mit `uv`. Kein Push. Nicht warten: Testpakete
 selbst nach der Schnittstelle bauen, Ton dafür mit der vorhandenen TTS-Umgebung sprechen lassen (erfundene Partie).
 
-- [ ] MP.1 `mitdenken.py schluessel`: Schlüsselpaar anlegen, privat nach `~/.kai/schachcoach/mitdenken.key` (nur für den Nutzer
+- [x] MP.1 `mitdenken.py schluessel`: Schlüsselpaar anlegen, privat nach `~/.kai/schachcoach/mitdenken.key` (nur für den Nutzer
   lesbar, nie überschreiben, nie ausgeben), öffentlich nach `mitdenken.pub`. In dieser Spur nur mit Testschlüsseln in einem
   Zwischenordner ausführen; das echte Paar legt der Integrator an.
 - [ ] MP.2 `holen`: neue `.scm`-Dateien aus dem in `~/.kai/schachcoach/mitdenken.json` eingetragenen Ordner lesen, entschlüsseln,
