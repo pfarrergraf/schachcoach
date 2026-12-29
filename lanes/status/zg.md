@@ -132,6 +132,14 @@
   zu ihm. Test mit Ersatz-Uhr in `tests/zeigen-tempo.test.mjs` (während: vorgeführter Satz; danach: neueste bzw. Anker; schlägt mit
   dem alten `zgRoll()` fehl). co kann CO.9 (f) danach im Browser wiederholen.
 
+- **ZG.9 erster Teil** (Kurzfassung, „Ausführlich“, Fehler): Je Erklärung aus `say()` mit mindestens zwei Sätzen ein Eintrag im
+  Lernstand `LZ.zg` (Schlüssel `Zg.kennung`: Stellung ohne Zugzähler + Wortlaut; `n` volle Anzeigen, `o` Ergebnis danach, `t` Tag;
+  höchstens 500). Reine Regeln in `zeigen.js` (`kennung`, `kurz`, `gezeigt`, `verbuche`, `neueAntworten`, `erster`), Einbau in
+  `app.js` an einer Stelle (`zgKurz` in `say()`, Knopf `zgAusf`). Nach drei vollen Anzeigen und seither richtig gelöst: erster Satz
+  in Text, Stimme und Vorführung, dazu „Ausführlich“ (setzt den ganzen Text an dieselbe Stelle, zählt als volle Anzeige). Fehler:
+  wieder voll. Tests `tests/zeigen-kurz.test.mjs`. Regeln in `docs/zeigen.md`. Offen: „Das kann ich schon“, daher ZG.9 noch nicht
+  abgehakt. TE.7 zählt seit main 811ca3d mit fester Obergrenze, `GRUND` entfällt.
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Züge eines Satzes ohne Variante gelten für die folgenden Sätze desselben Absatzes; Züge einer Variante nur im eigenen
@@ -161,9 +169,20 @@
   anhalten, Verdrahtung gemeldet); nach Weiter läuft die Vorführung still. Überspringen geht bis zum nächsten Schritt des
   Lernenden, nicht nur bis zum Ende der einen Wartezeit (sonst einmal tippen je Zug einer gezeigten Folge).
 
+- ZG.9: „Dieselbe Karte oder Stellung“ = gleiche Stellung (Brett beim Erscheinen, ohne Zugzähler) und gleicher Wortlaut. Die
+  Aufrufer übergeben keine Kartenstellung (`fen` meist nach dem Zug), daher kein Abgleich über Karten-IDs. Stattdessen bekommt
+  jede Erklärung seit der letzten Antwort in derselben Übung (`alive`) das Ergebnis der nächsten Antwort im Protokoll
+  (`k:'a'` mit `o`, Lektion `k:'l'` ohne Fehler; mehrere: alle müssen richtig sein). Eine Erklärung nach der Antwort (z. B. Idee
+  nach einer Taktikaufgabe) zählt zur nächsten Aufgabe derselben Übung. Gezählt wird beim nächsten `say()`, gespeichert mit dem
+  nächsten `save()`.
+- ZG.9: Die Stimme spricht in der Kurzfassung nur den ersten Satz. Gibt es dafür keinen eigenen Clip, bleibt sie still
+  (`voice.js` bildet keine Ersatzstimme).
+
 ## Nächster Schritt
 
-zg-q1 umgesetzt (bereit). Weiter nach der Reihenfolge des Integrators (zg-gut): ZG.9 (Kurzfassung für Bekanntes: Zähler beim
-vorhandenen Lernstand, erster Satz + „Ausführlich“, „Das kann ich schon“), dann ZG.10, danach ZG.5. Für ZG.5 notiert:
-`warumFrage` (`kette.js`, Spur ru) soll die Stellung vor dem gefragten Zug an `say()` übergeben; häufigste offene Wendungen
-in `docs/zeigen.md`.
+ZG.9 erster Teil bereit (Kurzfassung, „Ausführlich“, Fehler setzt zurück). Weiter: ZG.9 zweiter Teil, „Das kann ich schon“. Der
+Knopf in der ZG.8-Leiste (oder an der Blase) markiert die laufende Erklärung als bekannt: `n` mindestens 3 und `o:1`. Dann überspringt
+er wie `zgSkip`, aber nur bis zur nächsten Erklärung, die noch nicht sitzt (`!Zg.kurz`), oder bis zum nächsten Zug des Lernenden. Er
+bucht keine ungesehenen Schritte als richtig und ändert den Stand der Übung nicht (`lektionFertig`-Fehler unberührt). Danach ZG.9
+abhaken, dann ZG.10, danach ZG.5. Für ZG.5 notiert: `warumFrage` (`kette.js`, Spur ru) soll die Stellung vor dem gefragten Zug an
+`say()` übergeben; häufigste offene Wendungen in `docs/zeigen.md`.
