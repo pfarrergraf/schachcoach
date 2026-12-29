@@ -171,6 +171,62 @@ Sätze mit Zug oder Zahl bleiben stumm; Begleitersätze behalten Klasse und Stim
 nach „…“ (`deText`: `de` aus `explain.js` wandelt nur nach Leerzeichen, Punkt oder Klammer). Tests:
 `tests/coachpartie-lauf.test.mjs` mit einem Schein-Kontext.
 
+## Fallen-Runde (CO.3)
+
+PLAN 21.5: „Selbst üben“ heißt eine Runde ab dem ersten Zug. Der Coach stellt die Falle, indem er ihre Züge spielt; er
+kündigt sie nicht an und sagt den Zug nicht vor.
+
+```js
+const f = Co.falleAusLektion(L);            // oder Co.falleAusFolge(F, baum), Co.falleAusTrap(t)
+const V = Co.varianten(f, {baum, mensch, buch, vorrat});
+const s = Co.runde(Co.falleStart(f, V[0]), quellen, {rng});   // weiter wie jede Runde: schritt, antworte, waehle, abschluss
+```
+
+Quellen einer Falle, jede wird zu `{farbe, pfad, ab, ok, alt, extra}` (`pfad` in SAN ab der Grundstellung, `ab` = Stelle,
+an der der Gegner abzweigen kann):
+
+- **Lektion** (`istFallenLektion`: `kind` avoid oder „Falle“ in einer Frage): `pfad` ist die Zeile der Lektion. Abzweigung
+  nach dem kritischen eigenen Zug: dem ersten mit `w` (vorgeführter Fehler), „Falle“ in `q` oder einer `v`-Variante der Art
+  `falle`. `ok` der Lektion zählt als gleich gut, `alt` sind weitere Pfade. Ohne kritischen Zug gibt es nur Zeile und `alt`
+  (etwa „Englund-Gambit: gegen …d6, …Lc5 und …f6“: drei Runden).
+- **Folge „Zeig mir“**: die Teile als Ketten (neu ab jedem `s`; Teile mit `fen` beginnen nicht beim ersten Zug und
+  entfallen). `pfad` ist die längste Kette, auf der jeder eigene Zug im Baum steht; Teile, die einen Fehler vorführen
+  (`Bc3??`), fallen so weg. Der Pfad endet mit einem eigenen Zug. Abzweigung nach dem eigenen Zug an der letzten Stelle,
+  an der eine Kette einen eigenen Fehler zeigt (`?`, `??`, `?!`), sonst nach dem ersten eigenen Zug mit `!` hinter dem
+  Startweg.
+- **traps.json**, nur Einträge im Repertoire (`trapsImRepertoire`: jede Stellung von `line` im Baum der eigenen Farbe;
+  zur Zeit drei): `pfad` = `line`, `bad` (Fehler des Gegners), `punish` (deine Strafe). Abzweigung am Fehler; `best`
+  gehört dazu.
+
+`varianten`: zuerst der Pfad der Quelle, dann die anderen Antworten an der Abzweigung aus `gegnerKandidaten` (dieselbe
+Stelle wie in der Partie: Vorrat, Baum, `human.json`, `book.json`), ab `K.SELTEN` (2 %), Fehler des Gegners eingeschlossen,
+nach Anteil; dann die weiteren Pfade der Lektion. Eine Abzweigung läuft im Baum weiter (eigener Zug des Baums, Gegner mit
+seinem häufigsten Zug), bis `K.FALLE_TIEFE` = 2 eigene Züge darauf stehen: genug, um zu zeigen, dass man die Antwort kennt
+(gegen …Sb4 Sd4 und nach …c5 Tb1), ohne in eine neue Linie zu geraten. Höchstens `K.VARIANTEN_MAX` = 5 Varianten.
+`vertiefung.json` (Spur vt) liegt noch nicht vor; sie käme als weitere Quelle an derselben Stelle dazu.
+
+Pflichtfall Englund-Gambit (Lektion `englund` und Folge `zeig-london-autopilot`): Abzweigung nach 6.Sc3, drei Runden:
+…Lb4 (Tb1, Tb3), …Sb4 (Sd4 hält c2, nach …c5 Tb1), …Da3 (Fehler, Sb5).
+
+Die Runde mit `start.linie`:
+
+- Solange die Partie der Linie folgt, spielt der Coach ihre Züge (`quelle: 'falle'`, mit der Kante des Baums für die
+  Lage). Maßstab des eigenen Zugs ist der Zug der Linie (`quellen.soll`, Urteil mit `quelle: 'linie'`, wenn der Baum dort
+  etwas anderes spielt: „Das ist der Zug dieser Übung.“); der Zug des Baums zählt dann als gleich gut.
+- Ungenau oder Fehler: wie sonst zurücknehmen und neu versuchen, nach dem zweiten Versuch zeigt der Coach den Zug der
+  Linie. Ein anderer brauchbarer Zug (bester, gleich, spielbar) verlässt die Falle: Wahl „In meiner Variante weiter“ oder
+  „Zurück zur Falle“ (`WAHL.falle`). Ein Zug ohne Urteil (keine Werte) verlässt die Linie und zählt nie als bestanden.
+- Ende `falle` („Hier endet die Variante.“), wenn die Linie gespielt ist und der eigene Zug darauf steht; endet sie mit
+  dem Gegner, nach der Antwort darauf. Das Ende nach Zug 12 bis 15 gilt nur außerhalb der Linie.
+- Abschluss mit `bestanden`: `true`, wenn die Linie zu Ende gespielt ist und der Coach keinen Zug zeigen musste
+  (Fehlversuche zählen nicht: PLAN 21.5, „nimmt zurück und versucht es neu“); `false` sonst (dieselbe Variante noch
+  einmal); `null`, wenn die Wahl die Linie verlassen hat. Letzter Satz entsprechend `bestanden`, `nichtBestanden` oder
+  `umgangen`; der Ablauf fügt nach dem Bestehen „Der Gegner kann auch anders angreifen. Nächste Variante?“ an, wenn es eine gibt
+  (TASKS nennt den Satz mit „Er“; kein Satz nennt eine Person).
+
+Annahme: Wer an einer Stelle der Linie einen gleich guten anderen Zug spielt (4.Sc3 statt Lf4), bekommt die Wahl; „meine“
+spielt normal weiter, die Variante zählt dann nicht. Tests: `tests/coachpartie-falle.test.mjs`.
+
 ## Feste Sätze
 
 `Co.FEST`. Sätze ohne `{…}` sind fest und können aufgenommen werden; Sätze mit Zug oder Zahl bleiben stumm.

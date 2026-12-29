@@ -112,11 +112,14 @@ export function weg(nach,pv,max=Wl.K.WEG_MAX){const c=new Chess(nach),a=c.turn()
 //  cp, bestCp, autopilot:{zug, gegen}|null, weg (Ergebnis entlang der Zeile, siehe weg)|null, folge (widerlegung.js)|null,
 //  mehr (urteilMehr hat noch etwas zu rechnen), gruende:[{art, text}], satz, fertig; nach urteilMehr dazu neu:[{art, text}]}
 export async function urteilKurz(fen,zug,quellen={}){const m=Wl.zug(fen,zug);if(!m)throw new Error('Zug nicht legal: '+zug);
- const q=quellen,u=Wl.uci(m),k=knoten(q.baum,fen),e=k&&eigenZug(k.B,k.n,q.system),haupt=e?Wl.zug(fen,e.m)?.san??null:null,
-  ok=(e?.ok||[]).map(s=>Wl.zug(fen,s)?.san).filter(Boolean);
- const o={fen,zug:m.san,uci:u,stufe:null,rang:null,abstand:null,bester:haupt,haupt,quelle:null,cp:null,bestCp:null,autopilot:null,weg:null,folge:null,mehr:false,gruende:[],satz:'',fertig:true};
+ // soll(fen) -> {m, ok} (Fallen-Runde): der Zug der Übung geht dem Baum vor, der Zug des Baums zählt dann als gleich gut
+ const q=quellen,u=Wl.uci(m),k=knoten(q.baum,fen),eb=k&&eigenZug(k.B,k.n,q.system),el=q.soll?.(fen)||null,
+  e=el?{m:el.m,ok:[...(el.ok||[]),...(eb?[eb.m,...eb.ok]:[])]}:eb,haupt=e?Wl.zug(fen,e.m)?.san??null:null,
+  ok=(e?.ok||[]).map(s=>Wl.zug(fen,s)?.san).filter(s=>s&&s!=haupt),
+  hq=!haupt?null:el&&!(eb&&Wl.zug(fen,eb.m)?.san==haupt)?'linie':'baum';
+ const o={fen,zug:m.san,uci:u,stufe:null,rang:null,abstand:null,bester:haupt,haupt,hauptQuelle:hq,quelle:null,cp:null,bestCp:null,autopilot:null,weg:null,folge:null,mehr:false,gruende:[],satz:'',fertig:true};
  let ich=null;
- if(haupt&&(m.san==haupt||ok.includes(m.san))){o.quelle='baum';o.stufe=m.san==haupt?'bester':'gleich';o.rang=m.san==haupt?1:null;o.abstand=m.san==haupt?0:null}
+ if(haupt&&(m.san==haupt||ok.includes(m.san))){o.quelle=hq;o.stufe=m.san==haupt?'bester':'gleich';o.rang=m.san==haupt?1:null;o.abstand=m.san==haupt?0:null}
  else{const w=await zeilen(q,fen,{alle:false,multi:K.MULTI});
   if(!w?.z.length){o.fertig=false;o.satz=FEST.offen;return o}
   o.quelle=w.quelle;
@@ -163,12 +166,12 @@ function gruende(o,q){const G=[],x=Wa.eintrag(q.warum,o.fen,o.zug),y=o.bester&&o
 
 // ---------- Der Satz des Coachs: Rang, Grund, Urteil (PLAN 21.1)
 export function satz(o){const t=[],v={zug:o.zug,best:o.bester};
- if(o.stufe=='bester')t.push(o.quelle=='baum'?FEST.haupt:FEST.bester);
- else if(o.stufe=='gleich')t.push(fuell(o.quelle=='baum'?FEST.gleichBaum:FEST.gleich,v));
+ if(o.stufe=='bester')t.push(o.quelle=='baum'?FEST.haupt:o.quelle=='linie'?FEST.linie:FEST.bester);
+ else if(o.stufe=='gleich')t.push(fuell(o.quelle=='baum'?FEST.gleichBaum:o.quelle=='linie'?FEST.gleichLinie:FEST.gleich,v));
  else if(o.stufe=='spielbar')t.push(o.rang==3?FEST.rang3:o.rang==2?FEST.rang2:FEST.rangWeiter,fuell(FEST.nochBesser,v));
  else if(o.stufe){if(o.autopilot)t.push(FEST.autopilot,fuell(FEST.autopilotWo,{zug:o.zug,gegen:liste(o.autopilot.gegen.slice(0,K.AUTOPILOT_NENNEN).map(s=>'…'+s))}));
   t.push(fuell(o.stufe=='fehler'?FEST.fehler:FEST.ungenau,v))}
- if(o.quelle!='baum'&&o.haupt&&o.haupt!=o.zug&&o.haupt!=o.bester)t.push(fuell(FEST.repertoire,{haupt:o.haupt}));
+ if(o.quelle!='baum'&&o.quelle!='linie'&&o.haupt&&o.haupt!=o.zug&&o.haupt!=o.bester)t.push(fuell(o.hauptQuelle=='linie'?FEST.linieHier:FEST.repertoire,{haupt:o.haupt}));
  for(const g of o.gruende)if(!t.includes(g.text))t.push(g.text);
  if(o.stufe=='spielbar')t.push(FEST.gehtAuch);
  if(!o.fertig)t.push(FEST.offen);
@@ -255,7 +258,9 @@ export function lage({name=null,nameNeu=false,zug=null,kante=null,imBaum=true,wa
 export const mehrSaetze=m=>({schritte:m.folge?.schritte||[],ergebnis:m.folge?.ergebnis||null,saetze:(m.neu||[]).map(g=>g.text)});
 
 // runde(start, quellen, optionen) -> Zustand s
-//  start   {system} (Zug 1 eines Systems; Farbe aus dem Baum) oder {farbe, pfad:[SAN] | fen} (Lektion, Falle, benannte Stellung)
+//  start   {system} (Zug 1 eines Systems; Farbe aus dem Baum) oder {farbe, pfad:[SAN] | fen} (Lektion, Falle, benannte Stellung);
+//          Fallen-Runde (CO.3): dazu linie:[SAN] ab der Grundstellung (beide Seiten, siehe varianten) und ok {epd: [SAN]}: solange
+//          die Partie der Linie folgt, spielt der Coach ihre Züge (quelle 'falle') und der eigene Zug der Linie ist der Maßstab
 //  quellen wie urteil (baum = {weiss, schwarz}, wert, rechne, warum …) und für den Gegner: vorrat, mensch (human.json), buch (book.json),
 //          spiele(fen) -> Zug (Stockfish auf der Stufe), name(fen) -> Name außerhalb des Baums (openings.json),
 //          begleite(farbe, sans) -> [{t}|Text] (Begleiter nach dem Gegnerzug; nur gegen den Coach, entscheidet der Aufrufer)
@@ -269,21 +274,27 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
  if(!farbe&&system)farbe=['weiss','schwarz'].find(f=>q.baum?.[f]?.systeme?.some(x=>x.id==system))??null;
  if(!farbe)throw new Error('Farbe oder System fehlt');
  const B=q.baum?.[farbe],seite=farbe=='weiss'?'w':'b',c=new Chess(start.fen||undefined),vor=[];if(!start.fen)for(const z of start.pfad||[])vor.push(c.move(z).san);
+ const linie=start.linie&&!start.fen?sanLinie(start.linie):null;
+ if(linie&&vor.some((z,i)=>linie[i]!=z))throw new Error('Startweg weicht von der Linie ab');
  const s={farbe,system,seite,fen:c.fen(),vor,hist:[],zuege:[],gesehen:new Set(gesehen),neuGesehen:[],ende:null,endeZug:ende??K.ENDE_VON+Math.floor(rng()*(K.ENDE_BIS-K.ENDE_VON+1)),
-  name:null,imBaum:!!knotenBei(B,c.fen()),wert:null,offen:null,letzter:null};
- const uq={...q,system},nr=()=>+s.fen.split(' ')[5];
- const ziehen=(san,wer)=>{const ch=new Chess(s.fen),m=ch.move(san);s.hist.push({fen:s.fen,san:m.san,wer});s.fen=ch.fen();return m};
+  name:null,imBaum:!!knotenBei(B,c.fen()),wert:null,offen:null,letzter:null,
+  linie,aufLinie:!!linie,falle:linie?{gezeigt:false,ungeprueft:false,verlassen:false}:null};
+ const ply=()=>vor.length+s.hist.length,linienZug=()=>s.aufLinie?linie[ply()]??null:null;
+ const uq={...q,system,soll:linie?f=>{const z=linienZug();return z&&epd(f)==epd(s.fen)?{m:z,ok:start.ok?.[epd(f)]||[]}:null}:q.soll},nr=()=>+s.fen.split(' ')[5];
+ const ziehen=(san,wer)=>{const ch=new Chess(s.fen),m=ch.move(san);if(s.aufLinie&&linie[ply()]!=m.san)s.aufLinie=false;s.hist.push({fen:s.fen,san:m.san,wer});s.fen=ch.fen();return m};
  const aus=(grund,text)=>{s.ende=grund;return{art:'ende',grund,text}};
- const sollAn=fen=>{const k=knoten(q.baum,fen),e=k&&eigenZug(k.B,k.n,system);return e?Wl.zug(fen,e.m)?.san??null:null};
+ const sollAn=fen=>{const z=linienZug();if(z)return z;const k=knoten(q.baum,fen),e=k&&eigenZug(k.B,k.n,system);return e?Wl.zug(fen,e.m)?.san??null:null};
  s.schritt=async()=>{if(s.ende)return{art:'aus'};if(s.offen)throw new Error('Erst antworten oder wählen');
   const ch=new Chess(s.fen);
   if(ch.isCheckmate())return aus('matt',FEST.endeMatt);if(ch.isGameOver())return aus('remis',FEST.endeRemis);
+  // Fallen-Runde: die Linie ist gespielt und der eigene Zug darauf steht (endet sie mit dem Gegner, nach der Antwort darauf)
+  if(s.aufLinie&&ply()>=linie.length&&ch.turn()!=seite)return aus('falle',FEST.endeFalle);
   if(s.wert!=null&&Math.abs(s.wert)>=K.ENTSCHIEDEN_CP)return aus('entschieden',FEST.endeEntschieden);
-  if(ch.turn()!=seite){const fen=s.fen,g=await gegnerZug(fen,q,{rng,gesehen:s.gesehen,farbe,system,mehr,luecken});
+  if(ch.turn()!=seite){const fen=s.fen,lz=linienZug(),g=lz?linienGegner(fen,lz,B,s.gesehen):await gegnerZug(fen,q,{rng,gesehen:s.gesehen,farbe,system,mehr,luecken});
    if(!g)return aus('offen',FEST.endeOffen);
    if(!s.gesehen.has(g.schluessel)){s.gesehen.add(g.schluessel);s.neuGesehen.push(g.schluessel)}
    ziehen(g.san,'gegner');s.letzter=g;return{art:'gegner',san:g.san,fen,nach:s.fen,quelle:g.quelle,anteil:g.anteil,neu:g.neu,kante:g.kante}}
-  if(nr()>s.endeZug)return aus('zug',FEST.endeZug);
+  if(!s.aufLinie&&nr()>s.endeZug)return aus('zug',FEST.endeZug);
   const k=knotenBei(B,s.fen),imBaum=!!k,name=k?Bm.positionen(B).get(k.id)?.name??null:q.name?.(s.fen)??null,soll=sollAn(s.fen);
   // was der Gegnerzug ändert: Hinweise des Baums zur Stelle (ohne den zum Gegnerfehler, den sagt lageFehler) und der Begleiter
   // (der geht den Weg ab Grundstellung: ohne ihn, also bei Start ab bloßer Stellung, schweigt er)
@@ -291,21 +302,25 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
    ...(start.fen?[]:q.begleite?.(farbe,[...vor,...s.hist.map(h=>h.san)])||[]).map(b=>b?.t??b)];
   const l=lage({name,nameNeu:!!name&&name!=s.name,zug:s.letzter?.san??null,kante:s.letzter?.kante??null,imBaum,warImBaum:s.imBaum,soll,zusatz});
   if(name)s.name=name;s.imBaum=imBaum;s.letzter=null;
-  s.offen={fen:s.fen,nr:nr(),ply:s.hist.length,soll,versuche:[],urteil:null,wahl:null,gezeigt:false,gespielt:null,
+  s.offen={fen:s.fen,nr:nr(),ply:s.hist.length,soll,linie:linienZug(),versuche:[],urteil:null,wahl:null,gezeigt:false,gespielt:null,
    hinweise:hw.filter(h=>NACHHER.includes(h.art)).map(h=>h.text)};
   return{art:'du',fen:s.fen,nr:nr(),lage:l,soll}};
  const fertig=(san,wert)=>{const x=s.offen;ziehen(san,'ich');x.gespielt=Wl.zug(x.fen,san).san;s.wert=wert;s.zuege.push(x);s.offen=null};
  s.antworte=async san=>{const x=s.offen;if(!x||x.wahlUrteil&&!x.wahl)throw new Error('Kein Zug erwartet');
   const r=await urteilKurz(x.fen,san,uq);x.versuche.push({san:r.zug,stufe:r.stufe});if(!x.urteil)x.urteil=r;
-  const best=r.haupt??r.bester,wertVon=z=>z==r.zug?r.cp:z==r.bester&&r.bestCp!=null?r.bestCp:null;
+  const best=x.linie??r.haupt??r.bester,wertVon=z=>z==r.zug?r.cp:z==r.bester&&r.bestCp!=null?r.bestCp:null;
+  // Fallen-Runde: ein anderer brauchbarer Zug als der der Linie verlässt die Falle; die Wahl lässt zurück (keine Sackgasse).
+  // Ohne Urteil (keine Werte) zählt ein anderer Zug nie als bestanden: die Runde geht ohne Linie weiter
+  if(x.linie&&r.zug!=x.linie){if(!r.stufe){s.falle.ungeprueft=true;s.aufLinie=false}
+   else if(!['ungenau','fehler'].includes(r.stufe)){x.wahlUrteil=r;x.zurueck=x.linie;return{urteil:r,aktion:'wahl',falle:true,versuch:x.versuche.length,zug:x.linie}}}
   // spielbar außerhalb des Baums: keine Hauptvariante, zu der es zurückginge, also weiter
   if(r.stufe=='spielbar'&&r.haupt){x.wahlUrteil=r;return{urteil:r,aktion:'wahl',versuch:x.versuche.length,zug:best}}
   if(r.stufe=='ungenau'||r.stufe=='fehler'){
    if(x.versuche.filter(v=>v.stufe=='ungenau'||v.stufe=='fehler').length<K.VERSUCHE||!best)return{urteil:r,aktion:'nochmal',versuch:x.versuche.length,zug:null};
-   x.gezeigt=true;fertig(best,wertVon(best));return{urteil:r,aktion:'zeigen',versuch:x.versuche.length,zug:best,hinweise:x.hinweise}}
+   x.gezeigt=true;if(x.linie)s.falle.gezeigt=true;fertig(best,wertVon(best));return{urteil:r,aktion:'zeigen',versuch:x.versuche.length,zug:best,hinweise:x.hinweise}}
   fertig(r.zug,r.cp);return{urteil:r,aktion:'weiter',versuch:x.versuche.length,zug:r.zug,hinweise:x.hinweise}};
  s.waehle=w=>{const x=s.offen,r=x?.wahlUrteil;if(!r)throw new Error('Keine Wahl offen');if(w!='meine'&&w!='haupt')throw new Error('Wahl: meine oder haupt');
-  x.wahl=w;const z=w=='meine'?r.zug:r.haupt??r.bester;fertig(z,z==r.zug?r.cp:z==r.bester?r.bestCp:null);return{zug:z,hinweise:x.hinweise}};
+  x.wahl=w;const z=w=='meine'?r.zug:x.zurueck??r.haupt??r.bester;if(w=='meine'&&x.zurueck)s.falle.verlassen=true;fertig(z,z==r.zug?r.cp:z==r.bester?r.bestCp:null);return{zug:z,hinweise:x.hinweise}};
  s.mehr=r=>urteilMehr(r,uq);
  s.beende=()=>{if(!s.ende){s.ende='wunsch';s.offen=null}return{art:'ende',grund:'wunsch',text:FEST.endeWunsch}};
  // Abschluss: wo abgewichen wurde (erster Versuch nicht der Zug des Repertoires bzw. nicht der beste), was merken (Gründe der
@@ -316,6 +331,97 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
    if(r.stufe=='ungenau'||r.stufe=='fehler'){if(soll)karten.push({id:'z|'+epd(x.fen)+'|'+soll,fen:x.fen,san:soll,nr:x.nr});
     for(const g of r.gruende)if(g.art!='abstand'&&!merk.includes(g.text))merk.push(g.text)}}
   const t=[ab.length?fuell(FEST.abgewichen,{nr:liste([...new Set(ab.map(a=>a.nr))].map(String))}):FEST.treu];
-  if(karten.length)t.push(FEST.karten);t.push(FEST.nochEine);
-  return{ende:s.ende,zuege:s.zuege.length,abweichungen:ab,merken:merk.slice(0,3),karten,gesehen:s.neuGesehen,saetze:t,satz:t.join(' ')}};
+  if(karten.length)t.push(FEST.karten);
+  // Fallen-Runde: bestanden, wenn die Linie zu Ende gespielt ist und der Coach keinen Zug zeigen musste; null = per Wahl verlassen
+  const f=s.falle,bestanden=!f?undefined:f.verlassen?null:!f.gezeigt&&!f.ungeprueft&&s.ende=='falle';
+  t.push(!f?FEST.nochEine:bestanden?FEST.bestanden:bestanden===null?FEST.umgangen:FEST.nichtBestanden);
+  return{ende:s.ende,zuege:s.zuege.length,abweichungen:ab,merken:merk.slice(0,3),karten,gesehen:s.neuGesehen,bestanden,saetze:t,satz:t.join(' ')}};
  return s}
+
+// ---------- Fallen-Runde (CO.3): Fallen aus Lektion, Folge „Zeig mir“ und traps.json, ihre Varianten und die Runde dazu
+// (runde mit start.linie, siehe oben). Der Coach stellt die Falle, indem er die Züge der Linie spielt; er kündigt sie nicht an.
+Object.assign(K,{
+ FALLE_TIEFE:2, // eine Abzweigung aus dem Baum läuft weiter, bis du so viele eigene Züge darauf gespielt hast (oder der Baum endet)
+ VARIANTEN_MAX:5, // höchstens so viele Varianten je Falle (die häufigsten Antworten zuerst); mehr ist keine Übung, sondern Abfrage
+});
+Object.assign(FEST,{
+ linie:'Das ist der Zug dieser Übung.',
+ gleichLinie:'{zug} ist so gut wie der Zug dieser Übung, {best}.',
+ linieHier:'Diese Übung spielt hier {haupt}.',
+ endeFalle:'Hier endet die Variante.',
+ bestanden:'Geschafft. Diese Variante sitzt.',
+ nichtBestanden:'Diese Variante üben wir noch einmal.',
+ umgangen:'Damit bist du der Falle ausgewichen.',
+ naechste:'Der Gegner kann auch anders angreifen. Nächste Variante?',
+});
+WAHL.falle='Zurück zur Falle';
+export const KNOPF_FALLE={naechste:'Nächste Variante',nochmal:'Diese Variante noch einmal'};
+
+// Linie in SAN ab der Grundstellung prüfen und vereinheitlichen (Fehler bei einem illegalen Zug)
+export function sanLinie(z){const c=new Chess;return(typeof z=='string'?z.split(' ').filter(Boolean):z).map(x=>{try{return c.move(x).san}catch{throw new Error('Linie nicht legal bei '+x)}})}
+const fenNach=z=>{const c=new Chess;for(const x of z)c.move(x);return c.fen()};
+// Gegnerzug aus der Linie, mit der Kante des Baums, wenn es eine gibt (für die Lage)
+function linienGegner(fen,san,B,gesehen){const k=knotenBei(B,fen),kante=(k?.n.g||[]).find(x=>Wl.zug(fen,x.m)?.san==san)||null,sl=schluessel(fen,san);
+ return{san,quelle:'falle',anteil:kante?.a??null,kante,neu:!gesehen.has(sl),schluessel:sl}}
+
+// Eine Falle -> {id, titel, farbe, quelle, pfad:[SAN] ab Grundstellung, ab: Index in pfad, an dem der Gegner abzweigen kann (oder null),
+//  ok:{epd:[SAN]} (weitere gute eigene Züge der Lektion), alt:[[SAN]] (weitere Pfade der Lektion), extra:[SAN] (Gegnerzüge, die an ab
+//  dazugehören, etwa der beste Zug aus traps.json)}
+// Lektion (kind avoid oder „Falle“ in einer Frage): Abzweigung nach dem kritischen eigenen Zug (der mit `w` oder „Falle“ in `q`)
+export const istFallenLektion=L=>L?.kind=='avoid'||(L?.line||[]).some(x=>x&&typeof x=='object'&&!Array.isArray(x)&&/Falle/.test(x.q||''));
+export function falleAusLektion(L){const pfad=[],ok={},c=new Chess;let krit=null;
+ for(const x of L.line){const eigen=x&&typeof x=='object'&&!Array.isArray(x),m=eigen?x.m:Array.isArray(x)?x[0]:x;
+  if(eigen){if(x.ok)ok[epd(c.fen())]=Object.keys(x.ok);if(krit==null&&(x.w||/Falle/.test(x.q||'')||(x.v||[]).some(v=>v.art=='falle')))krit=pfad.length}
+  pfad.push(c.move(m).san)}
+ const alt=(Array.isArray(L.alt)?L.alt:L.alt?[L.alt]:[]).map(a=>{try{return sanLinie([...pfad.slice(0,a.at),...a.line.map(y=>typeof y=='string'?y:Array.isArray(y)?y[0]:y.m)])}catch{return null}}).filter(Boolean);
+ return{id:'lektion:'+L.id,titel:L.title,farbe:L.side=='b'?'schwarz':'weiss',quelle:'lektion',pfad,ab:krit==null?null:krit+1,ok,alt,extra:[]}}
+// Folge „Zeig mir“: die Teile als Ketten (neu ab jedem `s` oder `fen`; Teile mit `fen` beginnen nicht beim ersten Zug und entfallen).
+// Pfad ist die längste Kette, auf der jeder eigene Zug im Baum steht (Zug des Baums oder gleichwertig): Teile, die einen Fehler
+// vorführen („Bc3??“), fallen so von selbst weg. Abzweigung nach dem eigenen Zug an der letzten Stelle, an der eine Kette einen
+// eigenen Fehler zeigt (?, ??, ?!); gibt es keine, nach dem ersten eigenen Zug mit „!“ oder „!!“ hinter dem Startweg.
+export function falleAusFolge(F,baum){const seite=F.side=='b'?'b':'w',farbe=seite=='w'?'weiss':'schwarz',K_=[];let k=null;
+ for(const T of F.teile){if(T.fen){k=null;continue}
+  if(T.s!=null||!k){k={pfad:[],marke:[],start:0,c:new Chess};for(const z of (T.s||'').split(' ').filter(Boolean)){k.pfad.push(k.c.move(z).san);k.marke.push(null)}k.start=k.pfad.length;K_.push(k)}
+  for(const z of T.z){if(!Array.isArray(z))continue;const t=z[0].split(' ').filter(Boolean);
+   t.forEach((w,i)=>{const mk=w.match(/[!?]+$/)?.[0]||(i==t.length-1?z[2]?.m:null)||null;k.pfad.push(k.c.move(w.replace(/[!?]+$/,'')).san);k.marke.push(mk)})}}
+ const fehlerStellen=new Set,imBaum=(fen,san)=>{const kn=knoten(baum,fen),e=kn&&eigenZug(kn.B,kn.n,null);return!!e&&[e.m,...e.ok].some(m=>Wl.zug(fen,m)?.san==san)};
+ const ketten=K_.map(k=>{const c=new Chess;let n=0;
+  for(let i=0;i<k.pfad.length;i++){const fen=c.fen(),eigen=c.turn()==seite;
+   if(eigen&&i>=k.start&&/\?/.test(k.marke[i]||''))fehlerStellen.add(epd(fen));
+   if(eigen&&!imBaum(fen,k.pfad[i]))break;c.move(k.pfad[i]);n=i+1}
+  return{...k,n}});
+ const best=ketten.reduce((a,b)=>b.n>(a?.n??-1)?b:a,null);if(!best)return null;const pfad=best.pfad.slice(0,best.n),c=new Chess;let krit=null,erst=null;
+ // der Pfad endet mit deinem Zug (ein Gegnerzug am Ende verlangte eine Antwort, die die Folge nicht im Baum zeigt)
+ const eigenAm=i=>(i%2==0)==(seite=='w');while(pfad.length>best.start&&!eigenAm(pfad.length-1))pfad.pop();
+ for(let i=0;i<pfad.length;i++){const eigen=c.turn()==seite;if(eigen&&fehlerStellen.has(epd(c.fen())))krit=i;if(eigen&&erst==null&&i>=best.start&&/!/.test(best.marke[i]||''))erst=i;c.move(pfad[i])}
+ krit??=erst;return{id:'folge:'+F.id,titel:F.titel,farbe,quelle:'folge',pfad,ab:krit==null?null:krit+1,ok:{},alt:[],extra:[]}}
+// traps.json: line endet vor dem Fehler des Gegners (bad), du bestrafst ihn (punish); side = deine Farbe. Abzweigung am Fehler:
+// statt bad spielt der Gegner den besten Zug (best) oder was echte Gegner dort sonst spielen.
+export function falleAusTrap(t){const pfad=sanLinie([...t.line.split(' '),t.bad,t.punish]),n=t.line.split(' ').length;
+ return{id:'trap:'+t.name,titel:t.name,farbe:t.side=='b'?'schwarz':'weiss',quelle:'trap',pfad,ab:n,ok:{},alt:[],extra:t.best?[t.best]:[]}}
+// Einträge aus traps.json, die zum Repertoire gehören: jede Stellung der Linie steht im Baum deiner Farbe
+export function trapsImRepertoire(T,baum){return(T||[]).filter(t=>{const B=baum?.[t.side=='b'?'schwarz':'weiss'];if(!B?.K)return false;const c=new Chess;
+ try{for(const z of t.line.split(' ')){c.move(z);if(!knotenBei(B,c.fen()))return false}}catch{return false}return true})}
+
+// Abzweigung weiterführen: eigener Zug des Baums, Gegner mit dem häufigsten Zug (gegnerKandidaten), bis tiefe eigene Züge stehen
+function verlaengere(z,farbe,q,tiefe){const L=[...z],c=new Chess(fenNach(z)),seite=farbe=='weiss'?'w':'b';let eigen=0;
+ for(let i=0;i<4*tiefe&&eigen<tiefe&&!c.isGameOver();i++){const fen=c.fen();
+  if(c.turn()==seite){const k=knoten(q.baum,fen),e=k&&eigenZug(k.B,k.n,null),m=e&&Wl.zug(fen,e.m);if(!m)break;c.move(m.san);L.push(m.san);eigen++}
+  else{const a=gegnerKandidaten(fen,q,{farbe});if(!a.length)break;const x=a.reduce((p,y)=>y.w>p.w?y:p);c.move(x.san);L.push(x.san)}}
+ return L}
+// Varianten einer Falle, jede eine eigene Runde: zuerst der Pfad der Quelle, dann die anderen Antworten des Gegners an der Abzweigung
+// (gegnerKandidaten: Vorrat, Baum, human.json, book.json – dieselbe Stelle wie in der Partie; ab K.SELTEN, Fehler des Gegners
+// eingeschlossen; nach Anteil), dann die weiteren Pfade der Lektion. -> [{linie:[SAN], quelle, zug (SAN an der Abzweigung)|null, anteil}]
+export function varianten(f,q={},{tiefe=K.FALLE_TIEFE}={}){const out=[],pfad=sanLinie(f.pfad),seen=new Set;
+ const dazu=(linie,quelle,zug,anteil=null)=>{const s=linie.join(' ');if(!seen.has(s)){seen.add(s);out.push({linie,quelle,zug,anteil})}};
+ if(f.ab==null||f.ab>pfad.length){dazu(pfad,f.quelle,null)}
+ else{const vor=pfad.slice(0,f.ab),fen=fenNach(vor),basis=pfad[f.ab]??null,
+   a=gegnerKandidaten(fen,q,{farbe:f.farbe}).filter(x=>x.anteil==null||x.anteil>=K.SELTEN).sort((x,y)=>y.w-x.w);
+  if(basis)dazu(pfad,f.quelle,basis,a.find(x=>x.san==basis)?.anteil??null);
+  const zuege=[...a.map(x=>({san:x.san,quelle:x.quelle,anteil:x.anteil})),...(f.extra||[]).map(z=>({san:Wl.zug(fen,z)?.san,quelle:f.quelle,anteil:null}))];
+  for(const x of zuege)if(x.san&&x.san!=basis&&!out.some(v=>v.zug==x.san))dazu(verlaengere([...vor,x.san],f.farbe,q,tiefe),x.quelle,x.san,x.anteil)}
+ for(const l of f.alt||[])dazu(l,f.quelle,null);
+ if(!out.length&&pfad.length)dazu(pfad,f.quelle,null); // kennt niemand eine Antwort an der Abzweigung, bleibt der Pfad selbst
+ return out.slice(0,K.VARIANTEN_MAX)}
+// Start der Runde zu einer Variante: runde(falleStart(f, v), quellen, optionen)
+export const falleStart=(f,v)=>({farbe:f.farbe,linie:v.linie,ok:f.ok||{}});
