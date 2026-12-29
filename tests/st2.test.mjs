@@ -116,3 +116,26 @@ test('ST.2 Kofferpacken: jede Meldung spricht, dieselbe Sprechfassung einmal je 
  // Warum-Frage: „Zug N: …“ in der Schrift, gesprochen nur die Frage
  const q=log.filter(x=>/^Zug \d+: /.test(x.t));assert.ok(q.length,log.map(x=>x.t).join('\n'));for(const x of q)assert.equal(x.v,x.t.replace(/^Zug \d+: /,''));
  assert.ok(!V.some(v=>/\(Zug \d+\)|^Zug \d+:/.test(v)),V.join(' | '))});
+
+// ST.2 Fallen (coachpartie-lauf.js fallenLauf): dasselbe sag und spiele wie die Coach-Runde. Englund wie tests/coachpartie-fallenlauf.test.mjs,
+// erste Variante mit 6.Lc3?? zweimal (Folge, Zurück, der Coach zeigt Sc3), dann noch einmal und alle drei bestanden
+const {fallenLauf}=await import('../coachpartie-lauf.js'),{LESSONS:LEK}=await import('../lessons.js');
+test('ST.2 Fallen: jede Meldung spricht, „Dein Zug?“ einmal je Variante ohne Zugnummer',async()=>{
+ const mensch=JSON.parse(fs.readFileSync(new URL('../human.json',import.meta.url))),fen=s=>{const c=new Chess;for(const x of s.split(' '))c.move(x);return c.fen()};
+ const uci=(f,z)=>{const c=new Chess(f);return z.split(' ').map(s=>{const m=c.move(s);return m.from+m.to+(m.promotion||'')})};
+ const VOR='d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2',fv=fen(VOR),fn=fen(VOR+' Bc3');
+ const WH={[epd(fv)]:[{cp:250,pv:uci(fv,'Nc3 Bb4 Rb1')},{cp:120,pv:uci(fv,'e3 Bb4')},{cp:90,pv:uci(fv,'Nd4 Nxd4')}],[epd(fn)]:[{cp:600,pv:uci(fn,'Bb4 Qd2 Bxc3 Qxc3 Qc1#')}]};
+ const q={baum,mensch,wert:f=>WH[epd(f)]??null,rechne:nie},englund=Co.falleAusLektion(LEK.find(l=>l.id=='englund')),V=Co.varianten(englund,{baum,mensch});
+ const eigene=v=>v.linie.filter((_,i)=>i%2==0),z=eigene(V[0]),i=z.indexOf('Nc3');
+ const Z=[...z.slice(0,i),'Bc3','Bc3',...z.slice(i+1),...V.flatMap(eigene)],F=Co.KNOPF_FALLE,K=[KNOPF.zurueck,KNOPF.weiter,F.nochmal,F.naechste,F.naechste,KNOPF.fertig];
+ const log=[],ctx={talk:{innerHTML:''},B:{can:null,set(){}},say:(t,c='',v=t)=>log.push({art:'say',t,v}),ask:(t,c='',v=t)=>{if(t)log.push({art:'ask',t,v})},
+  bar(){},pause:async()=>{},alive:()=>true,de,acts(){},input:()=>Promise.resolve({m:{san:Z.shift()}}),
+  choose:async l=>{if(l.some(y=>y[0]==KNOPF.wenn)&&!l.some(y=>y[0]==K[0]))return'weiter';const k=K.shift();log.push({art:'runde'});return l.find(y=>y[0]==k)[1]}};
+ const e=await fallenLauf(ctx,englund,q,{rng:()=>0});assert.deepEqual(e.bestanden,[true,true,true]);assert.equal(Z.length,0);
+ const S=log.filter(x=>x.art=='say');assert.ok(S.some(x=>x.t=='Hier spielst du Sc3.')&&S.some(x=>x.t==Co.FEST.naechste),S.map(x=>x.t).join('\n'));
+ for(const x of S){assert.notEqual(x.v,null,'stumm: '+x.t);assert.ok(x.v==x.t||x.v==sprechfassung(x.t),x.t);assert.doesNotMatch(x.v,/\(Zug \d+\)/)}
+ // Runden: je Variante ein Abschnitt bis zur Wahl nach dem Abschluss (Zurück und Weiter in der ersten Variante liegen mitten in der Runde)
+ const R=[[]];for(const x of log)if(x.art=='runde'){if(R.at(-1).some(y=>y.art=='say'&&[Co.FEST.bestanden,Co.FEST.nichtBestanden].includes(y.t)))R.push([])}else R.at(-1).push(x);
+ assert.equal(R.length,5,'vier Runden und der Rest');
+ for(const r of R.slice(0,4)){const A=r.filter(x=>x.art=='ask'&&x.t.startsWith('Dein Zug?'));assert.ok(A.length>1,JSON.stringify(A));
+  assert.match(A[0].t,/^Dein Zug\? \(Zug \d+\)$/);assert.deepEqual(A.map(x=>x.v),['Dein Zug?',...A.slice(1).map(()=>null)])}});
