@@ -23,13 +23,13 @@ test('ZG.8 Schritte: Vor zum nächsten Satz, Zurück zum Anfang des Satzes bzw. 
 
 // Steuerung aus app.js mit Ersatz für Brett, Stimme und Uhr: Zeiten werden nur auf Abruf abgelaufen (tick), Zeit 0 sofort
 function lauf({rate=1,talk=null,ank=null}={}){
- const code=teil('let VF=null','\n// Antippen: Satz')+teil('async function pause(','\n')+'\n'+teil('async function still(','\n')+'\n'
+ const code=teil('let VF=null','\n// Antippen: Satz')+teil('async function pause(','\n')+'\n'+teil('async function still(','\n')+'\n'+teil('async function zgStill(','\n//')+'\n'
   +teil('let pend;function input(','\n')+'\n'+teil('function zgSchritt(','let zgZu;');
  const uhr=[],T={set:(f,ms)=>{const x={f,ms,an:true};if(ms===0)queueMicrotask(()=>x.an&&f());else uhr.push(x);return x},clear:x=>{if(x)x.an=false}};
- const B={game:{fen:()=>'X'},_can:null,bilder:[],zeig(b){B.bilder.push(b&&b.n)},set can(v){B._can=v;if(v)B.onwarte?.()}},V={hush(){V.still++;V.spricht=false;V.r?.()},still:0,spricht:false,quiet:()=>V.spricht?new Promise(r=>V.r=r):Promise.resolve(),talk(){}};
+ const B={game:{fen:()=>'X'},_can:null,bilder:[],zeig(b){B.bilder.push(b&&b.n)},arrows(p){B.pf=p},set can(v){B._can=v;if(v)B.onwarte?.()}},V={hush(){V.still++;V.spricht=false;V.r?.()},still:0,spricht:false,quiet:()=>V.spricht?new Promise(r=>V.r=r):Promise.resolve(),talk(){}};
  const S={zv:'auto',rate},log=[];
  const f=new Function('$','B','S','V','Zg','ank','hush','setTimeout','clearTimeout','save','vo',
-  'let alive=()=>true;'+code+'\nreturn {neu:()=>{alive=()=>true},pause,still,input,vorZeig,vfAus,zgSkip,zgPause,zgSchritt,zgTempo,zust:()=>({zgP,zgSpr,zgN,zgL})}')(
+  'let alive=()=>true;'+code+'\nreturn {neu:()=>{alive=()=>true},satz:d=>{zgD=d},frei:zgFrei,pause,still,input,vorZeig,vfAus,zgSkip,zgPause,zgSchritt,zgTempo,zust:()=>({zgP,zgSpr,zgN,zgL})}')(
   s=>talk&&s=='#talk'?talk:{hidden:true},B,S,V,Zg,ank,()=>{V.hush();f.vfAus()},T.set,T.clear,()=>log.push('save'),()=>log.push('vo'));
  return {f,B,V,S,uhr,log,tick:()=>{const l=uhr.splice(0);for(const x of l)if(x.an)x.f()}}}
 const ruhe=()=>new Promise(r=>setImmediate(r));
@@ -91,3 +91,34 @@ test('Sichtbarkeit: nach der Vorführung einer älteren Blase wieder die neueste
   const waehrend=k.scrollTop;tick();await ruhe();return [waehrend,k.scrollTop]};
  assert.deepEqual(await run(false),[4,368],'während: der vorgeführte Satz; danach: die neueste Blase ganz');
  assert.deepEqual(await run(true),[4,2],'mit Anker: danach höchstens bis zur ersten neuen Blase')});
+
+// ZG.5: Folgen aus Daten (folgeZeig: Widerlegung, Taktik-Folge, Wege) laufen über die Vorführung. Der Satz zum Zug erscheint über say();
+// still(ms,p) wartet, bis die Schicht ihn vorgeführt hat, wenn sie dabei genau diesen Zug spielt; sonst zeigt das Brett den Pfeil wie bisher.
+const S0=new Chess().fen(),E4=(()=>{const c=new Chess();c.move('e4');return c.fen()})(),D4=(()=>{const c=new Chess();c.move('d4');return c.fen()})();
+test('ZG.5 spieltZug: der Ablauf spielt genau diesen Zug aus dieser Stellung',()=>{
+ const P=Zg.vorfuehrung('1.e4 besetzt das Zentrum.',{fen:S0}).bilder;
+ assert.equal(Zg.spieltZug(P,S0,'e2','e4'),true);assert.equal(Zg.spieltZug(P,S0,'d2','d4'),false);assert.equal(Zg.spieltZug(P,S0,'e2','e5'),false,'kein regelgerechter Zug');
+ assert.equal(Zg.spieltZug(Zg.vorfuehrung('Das Zentrum ist wichtig.',{fen:S0}).bilder,S0,'e2','e4'),false)});
+
+test('ZG.5 still(ms,p): wartet auf die Vorführung des Satzes zum Zug, sonst Pfeil wie bisher',async()=>{
+ const zug={satz:0,fen:E4,last:{from:'e2',to:'e4'},zug:'e4',ms:1200,n:1};
+ // Schicht spielt den Zug: kein eigener Pfeil, die Folge geht erst nach dem letzten Bild weiter
+ let {f,B,tick}=lauf();B.game.fen=()=>S0;let d={t:'e4.',brett:S0};f.satz(d);f.vorZeig(d,{P:[{satz:0,fen:S0,zug:null,ms:900,n:0},zug]});
+ let w=f.still(700,[['e2','e4']]);await ruhe();assert.deepEqual(B.bilder,[0]);assert.equal(await fertig(w),false,'wartet auf die Vorführung');
+ tick();await ruhe();tick();assert.equal(await fertig(w),true);assert.deepEqual(B.bilder,[0,1,null],'Zug vorgeführt, danach echte Stellung');assert.equal(B.pf,undefined,'kein zweiter Pfeil');
+ // Satz ohne Vorführung (nur auf Tippen, kein lesbarer Zug): Pfeil, dann ms warten
+ ({f,B,tick}=lauf());B.game.fen=()=>S0;f.satz(null);w=f.still(700,[['e2','e4','red']]);await ruhe();assert.deepEqual(B.pf,[['e2','e4','red']]);
+ assert.equal(await fertig(w),false);tick();assert.equal(await fertig(w),true);
+ // Vorführung spielt einen anderen Zug oder gehört zu einem anderen Satz: Pfeil wie bisher
+ for(const [P,eigen] of [[[{...zug,fen:D4,last:{from:'d2',to:'d4'},zug:'d4'}],true],[[zug],false]]){({f,B,tick}=lauf());B.game.fen=()=>S0;d={t:'x',brett:S0};
+  f.satz(eigen?d:{t:'y',brett:S0});f.vorZeig(d,{P});w=f.still(700,[['e2','e4']]);await ruhe();tick();await ruhe();assert.deepEqual(B.pf,[['e2','e4']]);tick();assert.equal(await fertig(w),true)}
+ assert.match(app,/B\.arrows\(\[\]\);ank=0;say\(`\$\{wer\(s\.fen,ich\)\} \$\{de\(Wl\.zeigSatz\(s\)\)\}`,''\);await still\(700,p\);B\.set\(z\.after,\{last:z\}\)/,'folgeZeig: Satz zum Zug über say, der Pfeil des vorigen Schritts ist weg');
+ // sonst gehörte das Brett der Übung (zgEigen) und ab dem zweiten Schritt liefe nichts von selbst
+ ({f,B}=lauf());B.game.fen=()=>S0;const P1=[{satz:0,fen:S0,zug:null},zug];B.pf=[['e2','e4']];assert.equal(f.frei({brett:S0},P1),false);B.pf=[];assert.equal(f.frei({brett:S0},P1),true);
+ assert.doesNotMatch(teil('async function folgeZeig(','\n// BE.19'),/B\.arrows\(p\);ank=0;say/)});
+
+test('ZG.5 Widerlegung aus den Daten: der Satz zum Zug führt den Zug selbst vor (Pflichtfall), Bauernzug ohne Figur bleibt Pfeil',async()=>{
+ const Wl=await import('../widerlegung.js'),{de}=await import('../explain.js'),{KARTE}=await import('../saetze.js'),{FAELLE}=await import('./widerlegung-faelle.mjs'),F=FAELLE.pflicht;
+ const W=await Wl.folge(F.fen,fen=>(F.werte[Wl.epd(fen)]||[]).map(([cp,,...pv])=>({cp,pv})));
+ const r=W.schritte.map(s=>Zg.spieltZug(Zg.vorfuehrung(`${KARTE.gegner} ${de(Wl.zeigSatz(s))}`,{fen:s.fen}).bilder,s.fen,s.uci.slice(0,2),s.uci.slice(2,4)));
+ assert.ok(r.length>=4,String(r.length));assert.equal(r.filter(Boolean).length,r.length-1,r.join());assert.equal(W.schritte[r.indexOf(false)].uci,'h6h7')});

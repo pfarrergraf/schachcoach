@@ -415,6 +415,12 @@ Seit ZG.5 stellt die App die Kofferpacken-Fragen (`warumFrage` in `kette.js`) in
 als letztem Zug); nach „Weiter“ steht wieder das Ende des Blocks. Offen bleibt: Schluss und Idee einer Lektion beziehen sich oft auf Züge der
 ganzen Linie („Nach 5.0-0 Lc5 6.e5 …“), die in der Stellung des Schlusses oder der Grundstellung nicht spielbar sind.
 
+Folgen aus Daten (ZG.5, `folgeZeig` in `app.js`: Widerlegung, Taktik-Folge, deine und die beste Folge, „Zurück zur Folge“): Jeder
+Schritt erscheint als Satz zum Zug über `say` in der Stellung vor dem Zug, ohne Pfeil davor. Die Schicht führt ihn vor wie jeden
+Text (Marken und Pfeile des Satzes, dann der Zug; Tempo, Pause, Vor und Überspringen gelten), und `still(ms, pfeil)` wartet auf ihr
+Ende, wenn sie genau diesen Zug spielt (`spieltZug`). Erst danach steht der Zug auf dem echten Brett. Spielt sie ihn nicht – nur auf
+Tippen, oder der Satz nennt den Zug als nacktes Feld wie „h7 droht die Umwandlung“ –, zeigt das Brett wie bisher den Pfeil.
+
 <!-- abdeckung:anfang -->
 Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs`: 13689 Texte, 22403 Sätze.
 

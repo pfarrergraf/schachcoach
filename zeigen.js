@@ -347,6 +347,9 @@ export function vorfuehrung(text,{fen,brett=fen,seite,last=null,eingabe=null,zie
  return{schritte:sch,bilder:ablauf(eingabe?verdeckt(sch,eingabe.fen,eingabe.seite):sch,{last:eigen&&last?{from:last.from,to:last.to}:null,msZeichen})}}
 // ZG.10: zeigt ein Ablauf nur Marken in der Stellung fen (kein Zug, kein anderes Bild), darf er auch bei ausstehendem Zug von selbst laufen
 export const nurMarken=(P,fen)=>P.length>0&&P.every(b=>b.zug==null&&lage(b.fen)==lage(fen));
+// ZG.5 Folge aus Daten: spielt der Ablauf P den Zug von→nach aus der Stellung fen? Dann führt der Satz zum Zug ihn selbst vor.
+export function spieltZug(P,fen,von,nach){const c=new Chess(voll(fen));try{c.move({from:von,to:nach,promotion:'q'})}catch{return false}
+ const l=lage(c.fen());return P.some(b=>b.zug!=null&&b.last?.from==von&&b.last?.to==nach&&lage(b.fen)==l)}
 // Züge der Seite am Zug aus der Stellung fen entfernen, ebenso alles, was auf ihnen aufbaut (Marken danach, folgende Sätze
 // in der so entstandenen Stellung). Züge des Gegners (Drohungen) und Varianten aus anderen Stellungen bleiben.
 export function verdeckt(sch,fen,seite){const ziel=lage(fen);let weg=false;
