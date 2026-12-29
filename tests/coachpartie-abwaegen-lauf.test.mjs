@@ -34,7 +34,9 @@ test('Pilot 4…Lg4: d3 gespielt, Plan und Gegenvorschlag, Folge auf dem Brett, 
  for(const x of t)assert.ok(!/(^|[\s.(…])[NBRQ][a-h1-8]?x?[a-h][1-8]/.test(x),'englische Notation: '+x);
  // Reihenfolge: Urteil, Aufbau, Gegner, Gegenvorschlag, Können, Frage, Begründung; der Beitrag von d3 steht schon im Urteil und kommt nicht doppelt
  const i=y=>t.indexOf(D(y));for(const y of [T.aufbau,T.gegner,T.bringt,T.koennen,Co.FEST.abwFrage,T.grund])assert.ok(i(y)>=0,y+'\n'+t.join('\n'));
- assert.ok(i(T.aufbau)<i(T.gegner)&&i(T.gegner)<i(T.bringt)&&i(T.bringt)<i(T.koennen)&&i(T.koennen)<i(Co.FEST.abwFrage)&&i(Co.FEST.abwFrage)<i(T.grund));
+ assert.ok(i(T.aufbau)<i(T.bringt)&&i(T.bringt)<i(T.koennen)&&i(T.koennen)<i(Co.FEST.abwFrage)&&i(Co.FEST.abwFrage)<i(T.grund));
+ // CO.11 (d): der Start macht den Namen neu, also sagt die Lage den Aufbau des Gegners schon vor der Frage – die Abwägung nicht noch einmal
+ assert.equal(t.filter(x=>x==D(T.gegner)).length,1,t.join('\n'));assert.ok(i(T.gegner)<t.findIndex(x=>x.startsWith(Co.FEST.plan)),t.join('\n'));
  assert.equal(t.filter(x=>x.includes(D(T.beitrag))).length,1,t.join('\n'));
  assert.ok(t.findIndex(x=>x.startsWith(Co.FEST.plan))<i(T.aufbau),'das Urteil zuerst');
  // Stimme: Tafel mit deutscher Form als Schlüssel, die Frage als fester Satz; Begründung grün bei richtiger Antwort

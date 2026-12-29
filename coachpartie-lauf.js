@@ -160,8 +160,9 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
     for(const t of f.saetze)sag(t,'trap');
     if(f.schritte.length){await choose([[KNOPF.zurueck,1,1]]);alive()}else{await pause(700);alive()}
     Br.set(u.fen,{side,last:letzter(s)});sag(Co.FEST.nochmal);continue}
-   // CO.11: Abwägung (nur Coach-Partie): beide Züge nebeneinander, Frage, Wahl; kein automatisches Weiter (co-q4)
-   if(r.aktion=='abwaegen'){const w=await abwaegenZeigen(ctx,r.abwaegen,{sag,schon:st,rng:o.rng,last:letzter(s)});alive();const z=s.waehle(w);
+   // CO.11: Abwägung (nur Coach-Partie): beide Züge nebeneinander, Frage, Wahl; kein automatisches Weiter (co-q4). Was die Lage schon sagte
+   // (d: Aufbau des Gegners an einer benannten Stelle), kommt nicht doppelt
+   if(r.aktion=='abwaegen'){const w=await abwaegenZeigen(ctx,r.abwaegen,{sag,schon:[...x.lage,st].join(' '),rng:o.rng,last:letzter(s)});alive();const z=s.waehle(w);
     Br.set(s.fen,{side,last:letzter(s)});for(const t of z.hinweise||[])sag(t);await vertiefe();break}
    // Fallen-Notizen des Baums erst, wenn der Zug steht
    if(r.aktion=='wahl'){const w=await choose([[Co.WAHL.meine,'meine'],[r.falle?Co.WAHL.falle:Co.WAHL.haupt,'haupt',1]],'paar');alive();const z=s.waehle(w);Br.set(s.fen,{side,last:letzter(s)});
