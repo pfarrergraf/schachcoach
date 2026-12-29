@@ -318,7 +318,7 @@ export function folgenAus(P,{vorhanden=new Set,namen=null,max=FOLGEN_MAX}={}){co
   const fz=k=>[k.z.m,FS[k.mk]+(k.z.a?' '+haeufig(k.z.a):''),{m:k.mk}],strafe=k=>[k.L.join(' '),k.erg.satz],nach=k=>(pfad+' '+k.z.m).trim();
   if(eig){teile.push({k:'Hier darfst du nicht hineintappen',s:pfad,z:[FS.start,fz(h),strafe(h)]});
    for(const k of mehr)teile.push({k:'Hier darfst du nicht hineintappen',s:pfad,z:[fz(k),strafe(k)]});
-   const r=folgezugVon(P,fen),rr=r&&'bgs'.includes(r.k)?r:bestVon(x);
+   const r=folgezugVon(P,fen),rr=r&&'bg'.includes(r.k)?r:bestVon(x);
    teile.push({k:'So geht es richtig',s:pfad,z:[[rr.m,FS.richtig+(rr.rep?' '+FS.rep:''),{a:uciVon(fen,rr.m)}]]})}
   else{teile.push({k:'Der Fehler des Gegners',s:pfad,z:[FS.start,fz(h)]},{k:'So nutzt du den Fehler',z:[strafe(h)]});
    const y=P.k[epd(h.st)],alt=y&&y.z.filter(v=>v.k=='f'&&(v.a||0)>=K.ANTEIL_MIN).map(v=>({v,m:zeichen(y.e[0],v.d)})).filter(q=>q.m=='?'||q.m=='??').sort((u,v)=>v.v.a-u.v.a)[0];
@@ -344,6 +344,11 @@ export function pruefeFolgen(F,P){const aus=[];if(F.paket!==P.rep?.pruef)aus.pus
    if(!fz||fz[2]?.m!==mk||mk!='?'&&mk!='??')aus.push(wo+y.m+': Fehlerzeichen passt nicht zum Wert ('+mk+')');
    else if(fz[1]!==FS[mk]+(y.a?' '+haeufig(y.a):''))aus.push(wo+y.m+': Satz zum Fehlerzug passt nicht');
    if(!sf||sf[0]!==L.join(' ')||sf[1]!==erg.satz||erg.art=='nichts')aus.push(wo+y.m+': Folge oder Ergebnis passt nicht zum Baum')}
+  // „So geht es richtig“ nur mit bestem oder gleich gutem Zug; „die Chance auslassen“ nur mit häufigem Fehler nach dem Fehler des Gegners
+  for(const t of f.teile){const v=t.z.find(Array.isArray);if(!v)continue;
+   if(t.k=='So geht es richtig'){const z=x.z.find(y=>y.m==v[0]);if(!z||!'bg'.includes(z.k)||v[1]!==FS.richtig+(z.rep?' '+FS.rep:''))aus.push(wo+'richtiger Zug nicht bester oder gleich gut: '+v[0])}
+   if(v[1]?.endsWith(FS.chance)){const c=new Chess();for(const m of (t.s||'').split(' ').filter(Boolean))zug1(c,m);const y=P.k[epd(c.fen())],z=y?.z.find(w=>w.m==v[0]),mk=z&&zeichen(y.e[0],z.d);
+    if(eig||!z||z.k!='f'||!((z.a||0)>=K.ANTEIL_MIN)||v[2]?.m!==mk||v[1]!==FS[mk]+' '+FS.chance)aus.push(wo+'ausgelassene Chance nicht belegt: '+v[0])}}
   for(const t of [f.titel,f.kurz,...T.map(v=>typeof v=='string'?v:v[1])]){if(SAN_IM_TEXT.test(t))aus.push(wo+'englische Zugschrift: '+t);if(/\{\w+\}/.test(t))aus.push(wo+'Platzhalter: '+t)}
   for(const t of T.map(v=>typeof v=='string'?v:v[1]))if(PERSON.test(t)||NAMEN.test(t))aus.push(wo+'Person oder Name im Satz: '+t);
   // spielbar: jede Zugfolge ab ihrer Startstellung

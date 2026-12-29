@@ -52,3 +52,9 @@ test('Schnitt: nach dem größten Gewinn, solange geschlagen wird; Matt beendet;
 
 test('feste Sätze ohne Person und ohne Zugschrift',()=>{const alle=[...Object.values(FS),...HAEUFIG,...Object.values(MERK).flatMap(Object.values)];
  for(const t of alle){assert.ok(!/(?<![\wäöü])(?:[NBQR][a-h]?[1-8]?x?[a-h][1-8]|O-O)/.test(t),t);assert.ok(!/(?:^|[.!?:;] )(Er|Ihm|Ihn) /.test(t),t)}});
+
+test('Wächter: richtiger Zug muss bester oder gleich gut sein, ausgelassene Chance belegt',()=>{const F0=J('london-folgen.json'),P=J('london.json');
+ const F=structuredClone(F0),f=F.folgen.find(x=>x.teile.some(t=>t.k=='So geht es richtig')),t=f.teile.find(t=>t.k=='So geht es richtig'),x=P.k[f.q.e];
+ const schwach=x.z.find(z=>!'bg'.includes(z.k)&&z.m!=f.q.z[0].m);t.z[0][0]=schwach.m;assert.ok(pruefeFolgen(F,P).some(b=>/richtiger Zug/.test(b)));
+ const G=structuredClone(F0),g=G.folgen.find(x=>x.teile.some(t=>t.k=='So nutzt du den Fehler'));g.teile.push({k:'Hier darfst du nicht hineintappen',s:g.teile.at(-1).s,z:[['a3',FS['?']+' '+FS.chance,{m:'?'}]]});
+ assert.ok(pruefeFolgen(G,P).some(b=>/Chance nicht belegt/.test(b)))});

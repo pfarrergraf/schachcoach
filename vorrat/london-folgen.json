@@ -563,10 +563,10 @@
      "s": "d4 g6 Nf3 Bg7 e4 d6 c3 Nf6",
      "z": [
       [
-       "Nbd2",
-       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       "Bd3",
+       "Richtig ist dieser Zug.",
        {
-        "a": "b1d2"
+        "a": "f1d3"
        }
       ]
      ]
