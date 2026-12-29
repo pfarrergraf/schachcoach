@@ -11,6 +11,18 @@
   nur bei Erfolg gefüllt, je Baustein mit der Position seines Tokens. `speak`, `norm`, `hash` unverändert.
 - Test `tests/st1.test.mjs` mit gedachtem Index. Gate grün: 1390/1390, `node tools/check.mjs` ohne Fehler (3 Hinweise wie auf main).
 
+- ST.2 Teil Coach-Runde (bereit 618d543, ST.2 noch nicht abgehakt): `coachpartie-lauf.js` `aufbau().sag` gibt jedem Satz ohne
+  eigene Stimme die Sprechfassung (der deutsche Text; vorher `null` bei Zug, Zahl, Name). Fehlt ein Baustein, bleibt er über
+  `segments()` stumm. Übersicht des Systems („N von M Varianten gesehen“) bleibt als Statistik stumm (`v=null`).
+  „Dein Zug? (Zug N)“ spricht nur „Dein Zug?“, einmal je Runde (`spiele`, `abwaegenUeben`; „Selbst spielen“ ist eine eigene
+  Runde). `voice.js` `sprechfassung()`: „Diese Stellung kennst du auch über …“ mit mehr als vier Halbzügen wird gesprochen zu
+  `KURZ_UMSTELLUNG`. `MV`/`ZN` kennen jetzt auch „…“ (deText schreibt `…exf4`; vorher blieben solche Sätze stumm).
+  Abbruch beim Ziehen: `app.js` `input` ruft schon `hush()` (B.onmove), nichts zu ändern.
+  Test `tests/st2.test.mjs`. Gate grün: 1413/1413, `node tools/check.mjs` ohne Fehler (3 Hinweise wie auf main).
+- Beobachtet für ST.3: „Eröffnung: Damenbauernspiel: beschleunigt London-System.“
+
 ## Nächster Schritt
 
-ST.2 Coach-Runde: jede Meldung bekommt eine Sprechfassung (siehe Beiblatt `next`).
+ST.2 Sparring (`baum.js` baumSparring, ab Zeile ~317): Hinweise, Ende, Buchende, Begleiter, „Gesucht war …“, „Dein Zug im
+Repertoire? (Zug N)“ bekommen Sprechfassungen (siehe Beiblatt `next`). Danach Kofferpacken, Fallen, Vertiefung, Lektion; zuletzt
+Browser-Prüfung von Reihenfolge und Dauer.
