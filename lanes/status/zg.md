@@ -188,6 +188,24 @@
   „Vorführung und Einbau (ZG.2, ZG.3)“, „Bewusst nicht gezeigt“ (gesammelt, mit Grund) und „Neue Texte schreiben“ (11 Hinweise).
   Test `tests/zeigen-doku.test.mjs`: Abschnitte und Marken der Werkzeuge vorhanden, Pfeiltabelle passt zu `ZFARBE`.
 
+- **ZG.10 siebter Teil** (29.12., noch nicht abgehakt; nur Code, kein Satz geändert): Browserprüfung nach dem Merge von CO.10
+  (Chromium headless, 390×844, Port 8978, Lektion Evans-Gambit, Frage bei 4.b4, Skript `/tmp/zgpw/zg10.mjs`, nicht im Repo).
+  - Befund: Die Frage im Aufgabenkasten zeigte ihre Marken **nie** von selbst – `say()` gab dem Kasten `auto:false`
+    (seit ZG.3). Die Angabe im fünften Teil („939 zeigen jetzt von selbst Marken“) war nur offline gemessen; der Test rief
+    `vorZeig` direkt auf. Was im ersten Lauf lief, war die ältere Blase „Häufig ist hier auch 3…Sf6.“.
+  - Behoben: Kasten mit `auto:'k'`; `vorfuehren` bricht bei `'k'` ab, wenn beim Start kein Zug aussteht (Zeitmessung, Lösung vor
+    dem Verdecken). Sonst gelten `zgFrei`/`nurMarken` wie für Tipps. Dazu `ablauf()` in `zeigen.js`: Kennzeichen „Variante“ am
+    Brett nur, wenn der Satz Züge spielt (eine Frage endet auf „?“ und galt als Variante, das Brett zeigte „Variante“ zur echten
+    Stellung); im Text bleibt die Markierung.
+  - Danach im Browser: Frage läuft Satz für Satz im Kasten, Läufer c5 markiert, kein Kennzeichen; (A) erster Tipp b2→b4 während der
+    Vorführung wird sofort angenommen; (B) erste Taste ebenso (Pfeile/Enter, b4 angenommen); (C) Fehlzug b3: Widerlegung, „Noch
+    einmal versuchen“, dann Tipp „Der b-Bauer greift ihn an.“ mit Marke b2 von selbst (etwa 1,5 s), danach b4 angenommen. Keine
+    Konsolenfehler.
+  - Dabei `zgRoll` korrigiert: Ein Satz im Aufgabenkasten wurde zum Rollziel, danach lief jedes `zgRoll()` ohne Argument
+    (ResizeObserver, Stimme verstummt) ins Leere. Jetzt bleibt das bisherige Ziel in `#talk` (Test mit Ersatz-`#talk`).
+  - Tests: `tests/zeigen-einbau.test.mjs` (Verdrahtung in `say()`, Kasten: ohne ausstehenden Zug nichts, mit Zug Marken, mit
+    übrigem Zug nichts), `tests/zeigen-ablauf.test.mjs` (Kennzeichen). Doku `docs/zeigen.md`. Gate grün auf Merge mit main (Stand im Beiblatt).
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Züge eines Satzes ohne Variante gelten für die folgenden Sätze desselben Absatzes; Züge einer Variante nur im eigenen
@@ -206,9 +224,12 @@
 - ZG.4: Kofferpacken-Fragen gemessen zur Stellung vor dem Zug, nach dem die Frage fragt; die App zeigt sie heute zur Stellung
   des Bretts (`warumFrage` in `kette.js` übergibt keine Stellung) – für ZG.5 notiert.
 
+- ZG.10 (siebter Teil): Der Aufgabenkasten führt nur dann von selbst vor, wenn beim Start ein Zug aussteht und reine Marken
+  bleiben; ohne ausstehenden Zug bleibt er still wie seit ZG.3.
 - ZG.3: Zeitmessung heißt Zeit von der Frage bis zur Antwort (Taktik `fast`, Fehlerkarte `sek`, Sicher/Falle, Partieblick,
   Entscheidung); geprüft: vor keiner dieser Messungen läuft eine Vorführung (neuer Stand, `can` oder Aufgabenkasten ohne
-  Vorführung). Die Dauer ganzer Abläufe (`sek` in `lektionFertig`, geführte Blickschule `bsMerke`) zählt nicht dazu; sie
+  Vorführung). Seit ZG.10 (siebter Teil) zeigt der Aufgabenkasten bei ausstehendem Zug reine Marken von selbst; der erste
+  Tipp oder die erste Taste beendet sie und zählt als Eingabe, eine laufende Uhr (`zgUhr`) sperrt sie weiter. Die Dauer ganzer Abläufe (`sek` in `lektionFertig`, geführte Blickschule `bsMerke`) zählt nicht dazu; sie
   enthält schon heute Stimme und Pausen.
 - ZG.3: Grenzwert der Vorführung ohne Ton = Lesedauer (62 ms je Zeichen, mindestens 1,8 s je Satz); Lektionen werden dadurch
   ruhiger, weil `pause()` die Vorführung abwartet.
@@ -253,11 +274,9 @@
 
 ## Nächster Schritt
 
-ZG.10 siebter Teil (ZG.10 bleibt offen bis 0 offene). (1) Browser 390×844 (Port 8978): Frage mit Marken in einer Lektion –
-erscheinen die Marken von selbst, nimmt der erste Tipp die Figur, die Taste ebenso; dazu ein falscher Zug in einer Lektion mit
-Tipp: Widerlegung, „Noch einmal versuchen“, dann der Tipp mit Marken in der Aufgabe. (2) Übrige offene Fragen (104): 45 nennen
-einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“), den `verdeckt()` herausnimmt – entscheiden, ob dann nur das
-Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern); König/Dame ohne prüfbare Beziehung, Mehrzahl („Die Damen
-stehen sich gegenüber.“), „ist weg“. (3) Tipps (109, `node tools/zeigen-abdeckung.mjs --ohne | grep " h –"`) und Kofferpacken (27)
-sichten – Texte erst nach Ende des Textschlusses ändern. Dann ZG.5 (`warumFrage` in `kette.js`), ZG.6 (Leiste `#zgl` in 390 px). app.js (zg-Teile)
-und style.css erst nach dem Merge von CO.10 ändern (Antwort zg-co10); bis dahin nur zeigen.js, Werkzeug, Tests, Doku.
+ZG.10 bleibt offen bis 0 offene Fälle. Übrige offene Fragen (104): 45 nennen einen eigenen künftigen Zug („Welcher Turmzug
+bereitet ...e5 vor?“), den `verdeckt()` herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()`
+nicht pauschal lockern); König/Dame ohne prüfbare Beziehung, Mehrzahl („Die Damen stehen sich gegenüber.“), „ist weg“. Tipps
+(109, `node tools/zeigen-abdeckung.mjs --ohne | grep " h –"`) und Kofferpacken (27) sichten – Texte erst nach Ende des
+Textschlusses ändern. Dann ZG.5 (`warumFrage` in `kette.js`), ZG.6 (fünf Stellen im Browser, Leiste `#zgl` in 390 px; Skript-
+Vorlage `/tmp/zgpw/zg10.mjs`: Lektion über Eröffnungen → `[data-g]` → `[data-l]`, `#task .zs.an` zeigt den laufenden Satz der Frage).

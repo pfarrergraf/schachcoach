@@ -63,7 +63,7 @@ function say(t,c='',v=t,{fen,voll,ziel}={}){const tk=/\btask\b/.test(c);if(tk){c
  const t0=t,v0=v,kz=!tk&&zgKurz(t,v,c,fen,voll);if(kz)[t,v]=kz;
  // BE.8: Die erste Blase nach einem Zug (Grund, Gegenzug) bleibt oben im Bild und hervorgehoben; was folgt, rollt höchstens bis zu ihr
  let p=null;if(!tk){p=document.createElement('p');const k=$('#talk'),fest=ank&&ank.isConnected;p.textContent=t;if(!fest)document.querySelectorAll('#talk .now').forEach(n=>n.classList.remove('now'));p.className=(fest?'':'now ')+c;if(v){p.title='Antippen: noch einmal hören';p.onclick=()=>{if(S.voice){V.hush();V.talk(v)}}}k.append(p);if(ank===0)ank=p;while(k.children.length>14)k.firstChild.remove();k.scrollTop=Math.max(0,(ank?.isConnected?ank:p).offsetTop-10)}
- const ton=!!(v&&S.voice&&(tk||zgSpr!==alive&&(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)));if(ton){V.talk(v);const n=++zgTon;V.quiet().then(()=>{if(n==zgTon){zgTon=0;zgRoll()}})}zgText(tk?$('#task'):p,t,fen,{ton,v,ziel,auto:!tk&&zgSpr!==alive&&!/\bstat\b/.test(c)});if(kz)zgAusf(p,t0,c,v0,fen,ziel);if(p)zgRoll(p);return p}
+ const ton=!!(v&&S.voice&&(tk||zgSpr!==alive&&(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)));if(ton){V.talk(v);const n=++zgTon;V.quiet().then(()=>{if(n==zgTon){zgTon=0;zgRoll()}})}zgText(tk?$('#task'):p,t,fen,{ton,v,ziel,auto:zgSpr!==alive&&!/\bstat\b/.test(c)&&(tk?'k':true)});if(kz)zgAusf(p,t0,c,v0,fen,ziel);if(p)zgRoll(p);return p}
 // ZG.2/ZG.3: Erklärungen Satz für Satz auf dem Brett vorführen (zeigen.js), für jeden Text aus say() an dieser einen Stelle.
 // Von selbst nur, wenn die Einstellung es will, kein Zug aussteht, keine Uhr läuft (sonst ändert sie Zeit und Wertung) und die Übung
 // nicht selbst Pfeile, Zeichen oder Hinweise zeigt; auf
@@ -80,7 +80,8 @@ async function zgHalt(a){while(zgP&&a===alive)await new Promise(r=>zgW.add(r))}
 // Befund zg-tipp/zg-sicht: die neueste Blase und der laufende Satz der Vorführung stehen ganz im Bild von #talk, auch wenn Aufgabenkasten,
 // Knöpfe oder „Zeig es mir“ danach die Höhe ändern. Entscheidung zg-q1: Was Brett oder Stimme gerade zeigt, ist ganz sichtbar; läuft
 // nichts mehr (Stimme verstummt: erneut rollen; Ende der Vorführung: zur neuesten Blase, auch wenn eine ältere vorgeführt wurde), gilt BE.8: nach einem Zug höchstens bis zur ersten neuen Blase (ank)
-let zgSicht=null;function zgRoll(el){const k=$('#talk');if(el)zgSicht=el;el=zgSicht;if(!el?.isConnected||!k?.clientHeight||el.closest&&!el.closest('#talk'))return;
+// Ein Satz im Aufgabenkasten (ZG.10, Frage) ist kein Ziel: das bisherige bleibt, sonst liefe jedes spätere zgRoll() ins Leere
+let zgSicht=null;function zgRoll(el){const k=$('#talk');if(el&&!(el.closest&&!el.closest('#talk')))zgSicht=el;el=zgSicht;if(!el?.isConnected||!k?.clientHeight||el.closest&&!el.closest('#talk'))return;
  let o=0;for(let x=el;x&&x!==k;x=x.offsetParent)o+=x.offsetTop;const u=o+el.offsetHeight,h=k.clientHeight;let t=k.scrollTop;
  if(u+8>t+h)t=u+8-h;if(o-8<t)t=o-8;if(ank?.isConnected&&!zgL&&!zgTon)t=Math.min(t,ank.offsetTop-10);t=Math.max(0,Math.round(t));if(t!=k.scrollTop)k.scrollTop=t}
 if(typeof ResizeObserver=='function')new ResizeObserver(()=>zgRoll()).observe($('#talk'));
@@ -89,7 +90,8 @@ const zgUhr=()=>!$('#timer').hidden||!$('#clocks').hidden;
 const zgEigen=()=>!!(B.pf?.length||B.bd||B.hints?.length);
 // von selbst nur bei freiem Brett: geprüft beim Erscheinen und noch einmal beim Start (die Vorführung wartet in der Reihe; ein input()
 // oder neuer Stand direkt nach say() kommt vor ihr und beendet sie damit nicht). Steht ein Zug aus, nur reine Marken P in der echten
-// Stellung (ZG.10: Fragen und Tipps zeigen, was sie nennen; keine Züge, der erste Tipp aufs Brett beendet sie und zählt als Eingabe)
+// Stellung (ZG.10: Fragen und Tipps zeigen, was sie nennen; keine Züge, der erste Tipp aufs Brett beendet sie und zählt als Eingabe). Der Aufgabenkasten (auto 'k', etwa die Frage
+// einer Lektion) führt nur so von selbst vor: beim Start muss ein Zug ausstehen, sonst nichts (Zeitmessung, verratene Lösung)
 const zgFrei=(d,P)=>S.zv!='tippen'&&(!B._can||Zg.nurMarken(P,B.game.fen()))&&!zgUhr()&&!zgEigen()&&B.game.fen()==d.brett;
 // Bezug eines Texts beim Erscheinen festhalten: Stellung, Brett, letzter Zug, Blickrichtung
 const zgBezug=(t,fen,ziel)=>({t,ziel,fen:fen||B.game.fen(),brett:B.game.fen(),seite:B.side,last:B.last&&{from:B.last.from,to:B.last.to,san:B.last.san}});
@@ -104,7 +106,7 @@ function vorZeig(d,o={}){const n=vfN;o.seit??=zgSegN;vfQ++;return VQ=VQ.then(()=
 // BE.35 Takt der Stimme: spricht sie diesen Text (zgSt: letzte Meldung von V.opt.onseg je Text mit laufender Nummer, weckt mit 2; es zählen
 // nur Meldungen nach vorZeig, also nach dem talk dazu), wechselt der Satz erst, wenn sie beim nächsten ist, und springt vor, wenn sie voraus
 // ist; Züge im Satz behalten ihre Zeit. Ohne Signal (Ton aus, Text zu Ende, verstummt oder übersprungen) bleibt die Schätzung (ms).
-async function vorfuehren(d,{sp=[],ton=false,P=null,nur=null,auto=false,seit=0}={}){if(auto&&B._can)P=zgBilder(d,ton).bilder;if(auto&&!zgFrei(d,P))return;P??=zgBilder(d,ton).bilder;if(nur)P=nur(P);if(!P.length)return;
+async function vorfuehren(d,{sp=[],ton=false,P=null,nur=null,auto=false,seit=0}={}){if(auto&&B._can)P=zgBilder(d,ton).bilder;if(auto&&!zgFrei(d,P))return;if(auto=='k'&&!B._can)return;P??=zgBilder(d,ton).bilder;if(nur)P=nur(P);if(!P.length)return;
  let aus=false,weck=()=>{},an=null,k0=-1,t0=0;const L={d,sp,P,k:0,ton,weck:x=>weck(x)},ende=()=>{if(aus)return;aus=true;if(VF==ende)VF=null;if(zgL==L)zgL=null;B.zeig(null);sp.forEach(x=>x.classList.remove('an'));weck();zgMeld();zgRoll($('#talk').lastElementChild)};
  const takt=()=>L.ton&&d.v===d.t,satzSt=()=>{const e=zgSt.get(d.t);if(!takt()||!e||e.n<=seit)return -1;if(e.pos>=d.t.length)return Infinity;an??=Zg.saetze(d.t).map(x=>x.von);let s=0;while(s+1<an.length&&an[s+1]<=e.pos)s++;return s};
  VF=ende;zgL=zgLetzt=L;zgMeld();

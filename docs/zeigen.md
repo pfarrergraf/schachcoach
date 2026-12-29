@@ -205,6 +205,10 @@ Lösungszug fällt also heraus; bleibt ein Zug übrig (etwa eine Drohung des Geg
 aufs Brett oder die erste Taste beendet die Vorführung und zählt zugleich als Eingabe (Figur wählen, ziehen); kein Zug geht
 verloren. Solange nur solche Marken stehen, gilt der Zug weiter als erwartet (`B.can`); erst ein Bild mit Zug oder aus einer
 anderen Stellung sperrt das Brett. Uhr, eigene Zeichen der Übung und ein neuer Stand sperren wie bisher.
+Das gilt auch für den Aufgabenkasten (die Frage einer Lektion steht dort): Er führt nur auf diesem Weg von selbst vor, also nur,
+wenn beim Start ein Zug aussteht und reine Marken bleiben; ohne ausstehenden Zug bleibt er still (sonst liefe die Vorführung in
+eine Zeitmessung oder zeigte eine Lösung, bevor das Brett sie verdecken kann). Ein Satz ohne gespielten Zug zeigt die echte
+Stellung; das Kennzeichen „Variante“ steht dann nur im Text, nicht am Brett.
 
 Als genannt zählen:
 
