@@ -1199,9 +1199,9 @@ test('BE.32: auch hinter „Mehr“ (Rangliste, eigene Idee) beginnt kein Satz m
 // BE.35 Vorführung im Takt der Stimme: voice.js meldet je Clip die Zeichenposition (opt.onseg), app.js wechselt den Satz danach.
 // Attrappe der Wiedergabe: Audio spielt einen Clip so lange, wie er Bytes hat (ms), geteilt durch das Tempo.
 const T35='Der Springer steht gut. Sf3 droht Matt. Danach ist es vorbei.',AN35=[0,24,40];
-const stimme35=async(tag,laenge,ohne=-1)=>{const V=await import('../voice.js?be35='+tag),groesse={};let n=0;
+const stimme35=async(tag,laenge,ohne=-1,extra=[])=>{const V=await import('../voice.js?be35='+tag),groesse={};let n=0;
  const keys=[V.norm('Der Springer steht gut.'),...V.moveParts('Sf3').parts.map(V.norm),V.norm('droht Matt.'),V.norm('Danach ist es vorbei.')],clips={};let off=0;
- keys.forEach((k,i)=>{if(i!=ohne)clips[V.hash(k)]=[0,off,laenge[i]];off+=laenge[i]});
+ keys.forEach((k,i)=>{if(i!=ohne)clips[V.hash(k)]=[0,off,laenge[i]];off+=laenge[i]});for(const[t,l]of extra){clips[V.hash(V.norm(t))]=[0,off,l];off+=l}
  globalThis.fetch=async u=>u=='audio/index.json'?{ok:true,json:async()=>({type:'audio/mp4',packs:['p.m4a'],clips})}:{ok:true,arrayBuffer:async()=>new ArrayBuffer(off)};
  URL.createObjectURL=b=>{const u='blob:'+ ++n;groesse[u]=b.size;return u};URL.revokeObjectURL=()=>{};
  return {V,groesse}};
@@ -1224,11 +1224,13 @@ test('BE.35: voice.js meldet beim Start jedes Clips Text und Position, am Ende d
   const {V}=await stimme35('fehlt',[50,50,50,50]),log=[];V.opt.on=true;V.opt.onseg=(t,p)=>log.push(p);V.talk('Unbekannter Satz.');await V.quiet();assert.deepEqual(log,['Unbekannter Satz.'.length])}
  finally{zurueck()}});
 // vorfuehren aus app.js mit der Stimme aus voice.js (Attrappe): Bild je Satz, der zweite Satz mit einem Zug
-const takt35=async(tag,{rate=1,on=true,laenge=[200,100,150,180],ms=[1,10,5000,1],ton=true,ohne=-1}={})=>{const {V,groesse}=await stimme35(tag,laenge,ohne);attrappe35.groesse=groesse;
+const buehne35=async(tag,{rate=1,on=true,laenge=[200,100,150,180],ohne=-1,extra=[]}={})=>{const {V,groesse}=await stimme35(tag,laenge,ohne,extra);attrappe35.groesse=groesse;
  const app=datei('app.js'),a=app.indexOf('let VF=null'),code=app.slice(a,app.indexOf('\n// Antippen: Satz',a))+'\n'+app.match(/\nV\.opt\.onseg=.*\n/)[0];
- const t0=Date.now(),bilder=[],segs=[],B={game:{fen:()=>'X'},_can:null,zeig(b){if(b)bilder.push([b.satz,b.zug,Date.now()-t0])}};
+ const t0=Date.now(),bilder=[],segs=[],B={game:{fen:()=>'X'},_can:null,zeig(b){if(b)bilder.push([b.satz,b.zug,Date.now()-t0,b.p])}};
  const f=new Function('$','B','S','V','Zg','ank',code+'\nreturn {vorZeig}')(s=>({hidden:true}),B,{zv:'auto',rate},V,await import('../zeigen.js'),null);
- V.opt.on=on;V.setRate(rate);const o=V.opt.onseg;V.opt.onseg=(t,p)=>{segs.push([p,Date.now()-t0]);o(t,p)};
+ V.opt.on=on;V.setRate(rate);const o=V.opt.onseg;V.opt.onseg=(t,p)=>{segs.push([p,Date.now()-t0,t]);o(t,p)};
+ return {V,f,bilder,segs,t0}};
+const takt35=async(tag,{ms=[1,10,5000,1],ton=true,...o}={})=>{const {V,f,bilder,segs,t0}=await buehne35(tag,o);
  const P=[{satz:0,ms:ms[0]},{satz:1,ms:ms[1]},{satz:1,zug:'Sf3',ms:ms[2]},{satz:2,ms:ms[3]}];
  if(ton)V.talk(T35);await f.vorZeig({t:T35,v:T35,fen:'X',brett:'X'},{P,ton});return {bilder,segs,ende:Date.now()-t0}};
 test('BE.35: Satzwechsel auf dem Brett folgt der Stimme, auch bei Tempo 1,5 und 2',async()=>{const zurueck=attrappe35();
@@ -1249,3 +1251,23 @@ test('BE.35: ohne Signal (Ton aus, Stimme aus) bleibt die geschätzte Dauer, Tem
   // Clips fehlen: die Stimme meldet nur das Ende, die Vorführung läuft nach der Schätzung weiter
   const {bilder,segs,ende}=await takt35('leer',{ohne:2,ms:[200,50,50,50]});assert.deepEqual(segs.map(x=>x[0]),[T35.length]);assert.deepEqual(bilder.map(x=>x[0]),[0,1,1,2]);assert.ok(bilder[1][2]>=195&&ende>=345,`${bilder[1][2]} ${ende}`)}
  finally{zurueck()}});
+test('BE.35: zwei Blasen nacheinander – die erste hängt nicht an der zweiten; erneutes Abspielen beginnt beim ersten Satz',async()=>{const zurueck=attrappe35();
+ try{// A: ein Clip für drei Sätze (zusammengefasst), gleich danach B (T35) mit eigener Vorführung
+  const A='Erster Satz hier. Zweiter Satz da. Dritter Satz dort.',{V,f,bilder,segs,t0}=await buehne35('zwei',{extra:[[A,200]]});
+  const PA=[{satz:0,ms:1,p:'A'},{satz:1,ms:50,p:'A'},{satz:2,ms:50,p:'A'}],PB=[{satz:0,ms:1,p:'B'},{satz:1,ms:10,p:'B'},{satz:1,zug:'Sf3',ms:5000,p:'B'},{satz:2,ms:1,p:'B'}];
+  V.talk(A);let endeA=0;const a=f.vorZeig({t:A,v:A,fen:'X',brett:'X'},{P:PA,ton:true}).then(()=>endeA=Date.now()-t0);
+  V.talk(T35);const b=f.vorZeig({t:T35,v:T35,fen:'X',brett:'X'},{P:PB,ton:true});await Promise.all([a,b]);
+  const bei=(t,p)=>segs.find(x=>x[2]==t&&x[0]==p)[1];
+  assert.deepEqual(segs.filter(x=>x[2]==A).map(x=>x[0]),[0,A.length]);
+  assert.ok(endeA<bei(T35,T35.length),`A endet ${endeA} ms, B verstummt ${bei(T35,T35.length)} ms`);
+  const b1=bilder.find(x=>x[3]=='B'&&x[0]==1)[2],b2=bilder.find(x=>x[3]=='B'&&x[0]==2)[2];
+  assert.ok(Math.abs(b1-bei(T35,24))<=30&&Math.abs(b2-bei(T35,40))<=30,`B: ${b1}/${bei(T35,24)} ${b2}/${bei(T35,40)}`)}
+ finally{zurueck()}
+ const zurueck2=attrappe35();
+ try{// mitten im Text verstummt (hush), dann noch einmal: die alte Position gilt nicht
+  const {V,f,bilder,segs}=await buehne35('erneut');V.talk(T35);
+  while(!segs.some(x=>x[0]==24))await new Promise(r=>setTimeout(r,5));V.hush();const n=segs.length,ab=bilder.length;
+  V.talk(T35);await f.vorZeig({t:T35,v:T35,fen:'X',brett:'X'},{P:[{satz:0,ms:1},{satz:1,ms:10},{satz:2,ms:1}],ton:true});
+  const neu=bilder.slice(ab);assert.equal(neu[0][0],0,'erstes Bild: Satz 0');const s24=segs.slice(n).find(x=>x[0]==24)[1];
+  assert.ok(Math.abs(neu.find(x=>x[0]==1)[2]-s24)<=30,`Satz 1 bei ${neu.find(x=>x[0]==1)[2]} ms, neue Meldung ${s24} ms`)}
+ finally{zurueck2()}});
