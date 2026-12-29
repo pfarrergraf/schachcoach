@@ -1,6 +1,6 @@
 // KZ.4 Browserprüfung (nicht im Gate): eine Lektion am Brett – zeigen mit Vorführung, zusammen, allein mit Hilfe in Stufen, wählen,
-// Felder antippen, kleines Spiel, Schlusssatz, abgehakt. KL liefert noch keine Lektionen: stufen.js wird hier mit einer Probelektion
-// ausgeliefert (Route), sonst bleibt alles echt. Server vorher: python3 -m http.server 8983 --bind 127.0.0.1.
+// Felder antippen, kleines Spiel, Schlusssatz, abgehakt. Die Stufe 0 wird hier mit einer Probelektion ausgeliefert (Route auf
+// kinder/stufen/0.json), damit Fehlversuche und Hilfe planbar sind; sonst bleibt alles echt. Server vorher: python3 -m http.server 8983 --bind 127.0.0.1.
 // Aufruf: node tests/kz4-sicht.mjs [hell|dunkel] [breite höhe]. Bilder nach /tmp/kz4-*.png. Nur „Kind A“.
 const {chromium}=await import(process.env.PW||process.env.HOME+'/.npm/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs');
 const U='http://127.0.0.1:8983/',farbe=process.argv[2]=='dunkel'?'dark':'light',W=+process.argv[3]||390,H=+process.argv[4]||800,fehler=[],ok=(b,t)=>{console.log((b?'ok   ':'FEHL ')+t);if(!b)fehler.push(t)};
@@ -14,8 +14,8 @@ const LEK=[{id:'s-turm',stufe:0,thema:'turm',titel:T('Der Turm'),ziel:T('Der Tur
  {art:'allein',fen:F,seite:'w',text:T('Tipp die Felder an, bis zum König.'),aufgabe:'felder',ziel:['b1','c1','d1']},
  {art:'allein',fen:F,seite:'w',text:T('Kann der Turm schräg ziehen?'),wahl:[T('Ja'),T('Nein')],ziel:1},
  {art:'spiel',fen:F,seite:'w',text:T('Jetzt spielen wir ein bisschen.'),zuege:['Kd7']}]}];
-await ctx.route('**/kinder/stufen.js',async r=>{const res=await r.fetch(),t=await res.text();
- r.fulfill({response:res,body:t.replace(/export function lektionen\([^)]*\)\{return\[\]\}/,`export function lektionen(stufe){return stufe===0?${JSON.stringify(LEK)}:[]}`)})});
+// Die Probelektion kommt als Datei der Stufe 0 (Format von KL: {v, l}); stufen.js und die übrigen Stufen bleiben echt
+await ctx.route('**/kinder/stufen/0.json',r=>r.fulfill({contentType:'application/json',body:JSON.stringify({v:1,l:LEK})}));
 const p=await ctx.newPage();p.on('pageerror',e=>fehler.push('PAGEERR '+e.message));const bild=n=>p.screenshot({path:`/tmp/kz4-${n}-${farbe}-${W}.png`});
 const warte=ms=>p.waitForTimeout(ms);
 await p.goto(U);await warte(1500);

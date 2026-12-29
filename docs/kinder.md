@@ -51,7 +51,8 @@ erlaubte Züge → ziehen, sonst Felder antippen; `['e4']` ist ein Zug, für das
 (Antworten zum Wählen) und `warum` (Erklärung nach der Antwort).
 
 - `zeig`: Erklärung über `say` (die Vorführung greift), Pfeile und Felder auf dem Brett, `zuege` werden vorgespielt.
-- `zusammen`: erst die Lösung auf dem Brett zeigen, dann macht das Kind es selbst, bis es klappt (zählt nicht).
+- `zusammen`: erst die Lösung auf dem Brett zeigen, dann macht das Kind es selbst, bis es klappt (zählt nicht). Der Satz steht
+  dabei nur einmal da, als Aufgabe über dem Brett (einmal gesprochen), nicht zugleich im Verlauf. Ohne `ziel` wie `zeig`.
 - `allein`: erster Fehlversuch „Nicht ganz. Versuch es noch einmal.“, nach dem zweiten Hilfe (`hilfe`, beim Zug die Figur
   markiert), nach dem dritten zeigt die App die Lösung und stellt die Aufgabe am Ende der Lektion noch einmal.
 - `spiel`: das Kind zieht, die Antworten kommen aus `zuege` (der Reihe nach), sonst ein Zufallszug; höchstens sechs Züge
@@ -114,4 +115,14 @@ Kinderzugänge ist die Stimme an, solange nichts anderes gespeichert ist. Die S�
 ## Browserprüfung
 
 `tests/kz1-sicht.mjs` (Zugänge), `tests/kz2-sicht.mjs` (Kinderansicht), `tests/kz3-sicht.mjs` (Prüfung) und
-`tests/kz4-sicht.mjs` (Lektion, mit eingespielter Probelektion), `tests/kz5-sicht.mjs` (Partie), `tests/kz6-sicht.mjs` (Für Eltern), Server auf Port 8983; nicht im Gate.
+`tests/kz4-sicht.mjs` (Lektion, Probelektion als `kinder/stufen/0.json` eingespielt), `tests/kz5-sicht.mjs` (Partie), `tests/kz6-sicht.mjs` (Für Eltern),
+`tests/kz8-sicht.mjs` (echte Lektionen der Stufen 0 bis 3, Antworten und Hilfsknöpfe), Server auf Port 8983; nicht im Gate.
+
+Der ganze Weg in einem Lauf (KZ.7): `tests/kz7-sicht.mjs [hell|dunkel] [breite höhe]`, geprüft mit 390×800 und 820×1180, je hell
+und dunkel. Erstes Öffnen mit altem Stand des ersten Zugangs (dazu eine erfundene Partie in `sc-partien`), Kinderzugang anlegen,
+Startseite, Einstieg „Ein bisschen“, Prüfung bis zum Ende (Regeln richtig, ab Stufe 2 falsch, also Start bei „Nichts verschenken“),
+mittendrin „Später weiter“ und Wechsel zum ersten Zugang (Für Eltern → Hürde → Zugänge verwalten) und über „Wer spielt?“ zurück,
+Ergebnis, die erste echte Lektion bis zum Schlusssatz, danach noch einmal hin und zurück. Je Bildschirm: Tippflächen ≥ 56 px,
+nichts ragt seitlich heraus, Brett und Knöpfe ganz im Bild, Hintergrund passend zum Farbschema. Daten: Schlüssel des ersten
+Zugangs bytegleich, seine Datenbanken mit gleicher Zahl an Einträgen, alle Schlüssel des Kindes nach dem Wechsel unverändert.
+Die Prüfung wählt ihre Aufgaben zufällig; ob die Umwandlungsauswahl drankommt, hängt davon ab. Bilder nach `/tmp/kz7-*.png`.

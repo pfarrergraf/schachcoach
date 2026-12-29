@@ -67,7 +67,7 @@ async function spaeter(c){c.ask('');c.say(SATZ.spaeter);await c.pause?.(1200);c.
 
 // Eine Aufgabe am Brett → {eingabe, tipp, sek} oder {abbruch}. zug: SAN, felder: angetippte Felder, wahl: Index.
 export function aufgabe(c,a,g){return new Promise(res=>{const B=c.B,t0=Date.now(),wahl=[];let tipp=false,aus=false,weg=null;
- B.set(a.fen,{side:a.seite});B.arrows([]);B.hint([]);c.ask(tx(a.text,g));
+ B.set(a.fen,{side:a.seite});B.arrows([]);B.hint([]);if(!a.gefragt)c.ask(tx(a.text,g));
  const ende=x=>{if(aus)return;aus=true;weg?.();B.can=null;c.acts([]);res({...x,tipp,sek:Math.min(SEK,Math.max(0,Math.round((Date.now()-t0)/1000)))})};
  // Beim Wählen stehen die Antworten groß untereinander, Tipp und Später klein darunter (kinder.css, #acts.kz-wahl)
  const knoepfe=()=>c.acts(Object.assign([...(a.art==='wahl'?a.wahl.map((w,i)=>[tx(w,g),()=>ende({eingabe:i})]):[]),
@@ -170,9 +170,10 @@ export async function allein(c,s,g){const a0=alsAufgabe(s);let fehl=0,sek=0;
   // nach dem ersten Fehlversuch: warum es nicht stimmt (vom Brett), sonst nur „noch einmal“
   const gr=grund(a,r.eingabe,g);fehl==2&&hilfeDa(s,a0)?c.say(SATZ.hilfe+(s.hilfe?' '+tx(s.hilfe,g):'')):c.say(gr?SATZ.falsch+' '+gr+' '+SATZ.nochmalKurz:SATZ.nochmal)}}
 
-// Zusammen: erst zeigen, dann macht das Kind es selbst, bis es klappt (zählt nicht)
-async function zusammen(c,s,g){c.say(tx(s.text,g));if(s.ziel==null){await vorfuehren(c,s);return{}}
- const a=alsAufgabe(s);loesung(c,a,g);await c.pause(1500);c.alive();
+// Zusammen: erst zeigen, dann macht das Kind es selbst, bis es klappt (zählt nicht). Mit Aufgabe steht der Satz nur einmal da (als Aufgabe,
+// einmal gesprochen), nicht zugleich im Verlauf (KZ.7).
+async function zusammen(c,s,g){if(s.ziel==null){c.say(tx(s.text,g));await vorfuehren(c,s);return{}}
+ const a={...alsAufgabe(s),gefragt:true};loesung(c,a,g);c.ask(tx(a.text,g));await c.pause(1500);c.alive();
  for(;;){const r=await aufgabe(c,a,g);c.alive();if(r.abbruch)return r;
   if(richtig(a,r.eingabe)){c.say(SATZ.richtig+(s.warum?' '+tx(s.warum,g):''),'good');return{}}
   loesung(c,a,g);const gr=grund(a,r.eingabe,g);c.say(gr?SATZ.falsch+' '+gr+' '+SATZ.nochmalKurz:SATZ.nochmal);await c.pause(1500);c.alive()}}
