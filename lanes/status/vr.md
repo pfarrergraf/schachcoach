@@ -262,6 +262,6 @@ Teil frei, die freigegebenen Commits per Rebase nach unten legen, Gate, `ready` 
 VR.3 ist noch nicht abgehakt: der Punkt nennt „danach der Rest des Repertoires“; in `repertoire.json` stehen außer den
 vier Kernsystemen `ander` (Schwarz gegen 1.c4, 1.Sf3 …, kern 0, maxply 14) und `bdrachen` (Beschleunigter Drache,
 „später“, kern 0). Nächste Scheibe: `ander` in `SYSTEME` aufnehmen (Start mehrere erste Züge), Umfang messen, Stufe 1
-rechnen; `bdrachen` erst, wenn sein Repertoire steht (Frage `vr-rest`). Parallel möglich: VR.6 (Rechenzeit Stufe 2 je
+rechnen erst nach Freigabe (Rechenzeit); `bdrachen` erst, wenn sein Repertoire steht (Frage `vr-rest`). Parallel möglich: VR.6 (Rechenzeit Stufe 2 je
 System, Zahl der festen Sätze in `docs/vorrat.md`).
 Kette nie aus dem Worktree neu starten; prüfen nur verankert: `pgrep -af '^node tools/vorrat.mjs rechnen'`.
