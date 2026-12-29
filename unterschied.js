@@ -31,27 +31,42 @@ export function stellungen(B){if(B.ru)return B.ru;const P=positionen(B),o=[],ich
  for(const [id,p] of P){const n=B.K[id];if(!n?.e)continue;const b=brett(p.fen),v=p.eltern!=null?brett(P.get(p.eltern).fen):null,letzt=[];
   if(v)for(let i=0;i<64;i++)if(v[i]!=b[i])letzt.push(FELD(i));
   let zt=null;try{const m=new Chess(p.fen).move(n.e.m);zt=m.from+m.to+(m.promotion||'')}catch{}
-  o.push({id,fen:p.fen,pfad:p.pfad,ply:p.ply,zug:n.e.m,zt,ok:(n.e.ok||[]).map(norm),b,letzt,eig:codes(b,ich),geg:codes(b,er),bau:[...codes(b,'w',true),...codes(b,'b',true)].sort((x,y)=>x-y),
+  o.push({id,fen:p.fen,pfad:p.pfad,ply:p.ply,zug:n.e.m,zn:norm(n.e.m),zt,ok:(n.e.ok||[]).map(norm),b,letzt,eig:codes(b,ich),geg:codes(b,er),bau:[...codes(b,'w',true),...codes(b,'b',true)].sort((x,y)=>x-y),
    karte:karten.has(p.pfad.join(' ')),sys:n.s})}
- const ix=new Map(o.map(x=>[x.id,x]));return B.ru={liste:o,ix}}
+ const ix=new Map(o.map(x=>[x.id,x]));return B.ru={liste:o,ix,lz:new Map}}
 
 // Nähe zweier vorbereiteter Stellungen: {naehe, eigen, gegner, bauern, pfad}; null, wenn der eigene Aufbau zu verschieden ist
 export function naehe(a,b,{min=0}={}){const eigen=jac(a.eig,b.eig);if(eigen<min)return null;const gegner=jac(a.geg,b.geg),bauern=jac(a.bau,b.bau),pfad=praefix(a.pfad,b.pfad)/Math.max(a.ply,b.ply,1);
  const n=MASS.eigen*eigen+MASS.gegner*gegner+MASS.bauern*bauern+MASS.pfad*pfad;return{naehe:n,eigen,gegner,bauern,pfad}}
 
 // Zug als Von-Nach (e2e4, e7e8q) in einer anderen Stellung spielbar? (SAN allein genügt nicht: Sbd2 hier ist dort vielleicht Sd2)
-const legal=(fen,zt)=>{if(!zt)return null;try{return new Chess(fen).move({from:zt.slice(0,2),to:zt.slice(2,4),promotion:zt[4]}).san}catch{return null}};
+// Legal? Schnell aus der Geometrie (Brett je Stellung am vorbereiteten Baum S.lz): Figur der Seite am Zug auf dem Ausgangsfeld,
+// Zielfeld nicht eigen, Zug nach dem Muster der Figur (Weg frei), danach steht der eigene König nicht im Schach. Rochade und
+// Umwandlung prüft chess.js. tests/unterschied-daten.test.mjs vergleicht jedes Ergebnis mit chess.js.
+const legal=(S,fen,zt)=>{if(!zt)return false;let x=S.lz.get(fen);if(!x){const t=fen.split(' ');x={B:Bg.brett(fen),f:t[1],ep:t[3]};S.lz.set(fen,x)}
+ const {B,f,ep}=x,von=zt.slice(0,2),nach=zt.slice(2,4),p=B[von];if(!p||p.c!=f||B[nach]?.c==f)return false;
+ const df=nach.charCodeAt(0)-von.charCodeAt(0),dr=+nach[1]-+von[1],letzte=f=='w'?'8':'1';
+ if(p.t=='k'&&Math.abs(df)==2||p.t=='p'&&nach[1]==letzte||zt.length>4)return!!Wl.zug(fen,zt);
+ let epWeg=null;
+ if(p.t=='p'){const d=f=='w'?1:-1;
+  if(df==0){if(B[nach])return false;if(dr==2*d){if(von[1]!=(f=='w'?'2':'7')||B[von[0]+(+von[1]+d)])return false}else if(dr!=d)return false}
+  else if(Math.abs(df)==1&&dr==d){if(!B[nach]){if(nach!=ep)return false;epWeg=nach[0]+von[1]}}else return false}
+ else if(!Bg.angriffe(B,von).includes(nach))return false;
+ const N={...B};delete N[von];if(epWeg)delete N[epWeg];N[nach]=p;const k=p.t=='k'?nach:Object.keys(N).find(q=>N[q].t=='k'&&N[q].c==f);
+ return Bg.angreifer(N,k,anders(f)).length==0};
 // Die nächsten Verwandten einer Stellung (Knoten-ID): anderer Repertoire-Zug, eigener Aufbau fast gleich (Nähe ≥ minNaehe).
 // Auswahl: zuerst bis zu `karten` Musterkarten mit Nähe ≥ minKarte, dann die nächsten übrigen; je Zug der Verwandten nur eine Stellung
 // (sonst füllen Geschwister mit demselben Zug die Liste; gleicher Zug = gleiches Von- und Nach-Feld;
 // derselbe SAN-Text gilt ebenfalls als gleicher Zug, weil der Lernende ihn nicht unterscheiden kann). legalHier = Zug der Verwandten ist hier spielbar (Verwechslung möglich),
 // legalDort = Zug von hier ist dort spielbar.
 export function verwandte(B,id,{n=MASS.n}={}){const S=stellungen(B),a=S.ix.get(id);if(!a)return[];const alle=[];
- for(const b of S.liste){if(b===a||b.zt==a.zt||norm(b.zug)==norm(a.zug))continue;const z=naehe(a,b,{min:MASS.minEigen});if(z&&z.naehe>=MASS.minNaehe)alle.push({id:b.id,zug:b.zug,...z,karte:b.karte})}
- alle.sort((x,y)=>y.naehe-x.naehe||x.id.localeCompare(y.id));const o=[],zuege=new Set,nimm=v=>{const k=S.ix.get(v.id).zt;if(o.length>=n||zuege.has(k))return;zuege.add(k);o.push(v)};
- for(const v of alle)if(v.karte&&v.naehe>=MASS.minKarte&&o.length<MASS.karten)nimm(v);
- for(const v of alle)nimm(v);
- return o.map(v=>{const d=S.ix.get(v.id);return{...v,legalHier:!!legal(a.fen,d.zt),legalDort:!!legal(d.fen,a.zt),unterschied:unterschied(a,d,{seite:B.seite})}})}
+ // Jaccard ≥ minEigen verlangt ähnlich viele eigene Figuren: kürzere Liste / längere ≥ minEigen (spart Vergleiche)
+ const ne=a.eig.length;
+ for(const b of S.liste){if(b===a||b.zt==a.zt||b.zn==a.zn)continue;const nb=b.eig.length;if((ne<nb?ne/nb:nb/ne)<MASS.minEigen)continue;const z=naehe(a,b,{min:MASS.minEigen});if(z&&z.naehe>=MASS.minNaehe)alle.push([z,b])}
+ alle.sort((x,y)=>y[0].naehe-x[0].naehe||(x[1].id<y[1].id?-1:x[1].id>y[1].id?1:0));const o=[],zuege=new Set,nimm=v=>{const k=v[1].zt;if(o.length>=n||zuege.has(k))return;zuege.add(k);o.push(v)};
+ for(const v of alle)if(v[1].karte&&v[0].naehe>=MASS.minKarte&&o.length<MASS.karten)nimm(v);
+ for(const v of alle){if(o.length>=n)break;nimm(v)}
+ return o.map(([z,d])=>({id:d.id,zug:d.zug,...z,karte:d.karte,legalHier:legal(S,a.fen,d.zt),legalDort:legal(S,d.fen,a.zt),unterschied:unterschied(a,d,{seite:B.seite})}))}
 
 // Verwandte für alle Stellungen: Map id -> Liste
 export function alleVerwandte(B,opt={}){const o=new Map;for(const s of stellungen(B).liste)o.set(s.id,verwandte(B,s.id,opt));return o}
@@ -161,13 +176,19 @@ export const PRUEF_M={
  geschlagen:(k,b)=>!!k.p&&k.p.m.captured==b.a,
  figur:(k,b)=>!!k.p&&k.p.m.piece==b.a,
  begleiter:(k,b)=>typeof b.text=='string'&&b.text.length>0,
+ text:(k,b)=>typeof b.text=='string'&&b.text.length>0&&['karte','notiz'].includes(b.q),
 };
+// vorhandene Texte in Sätze zerlegen (ein Merkmal ist ein Satz)
+export const saetze=t=>String(t||'').split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ])/).map(x=>x.trim()).filter(Boolean);
 export function merkmalSatz(k,b){const p=k.p;
  switch(b.t){case'start':return SATZ.mStart;case'zug':return fuell(SATZ.mZug,{zug:p.san});case'schach':return SATZ.mSchach;
   case'teil':return fuell(SATZ.mTeil,{zug:p.san,teil:Wl.teil(p.fen,p.san,b.b)});case'geschlagen':return fuell(SATZ.mGeschlagen,{ein:EIN[b.a]});
-  case'figur':return fuell(SATZ.mFigur,{dat:DAT[b.a]});case'begleiter':return b.text}return null}
-// Merkmal-Kandidaten in der Reihenfolge der Wahl (das Werkzeug nimmt den ersten, der den eigenen Zug nicht verrät)
-export function merkmale(k,{begleiter=null}={}){const o=[];if(begleiter)o.push({t:'begleiter',text:begleiter});
+  case'figur':return fuell(SATZ.mFigur,{dat:DAT[b.a]});case'begleiter':case'text':return b.text}return null}
+// Merkmal-Kandidaten in der Reihenfolge der Wahl (das Werkzeug nimmt den ersten, der den eigenen Zug nicht verrät): vorhandene
+// Texte zuerst, je Satz (texte = [{q:'karte'|'notiz', text}]: Musterkarte x und f, Notiz des Baums no.p; begleiter = Gegnerplan
+// aus begleiter.json), dann sein letzter Zug
+export function merkmale(k,{begleiter=null,texte=[]}={}){const o=[];
+ for(const x of texte)for(const t of saetze(x.text))o.push({t:'text',q:x.q,text:t});for(const t of saetze(begleiter))o.push({t:'begleiter',text:t});
  if(k.p){for(const b of Wl.bausteine(k.p.fen,k.p.san,null,false))o.push({t:'teil',b});o.push({t:'zug'});if(/[+#]$/.test(k.p.san))o.push({t:'schach'});
   if(k.p.m.captured)o.push({t:'geschlagen',a:k.p.m.captured});o.push({t:'figur',a:k.p.m.piece})}else o.push({t:'start'});
  return o.filter(b=>PRUEF_M[b.t](k,b))}

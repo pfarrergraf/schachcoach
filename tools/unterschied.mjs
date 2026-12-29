@@ -52,9 +52,10 @@ console.log('Aufträge:',job.size,'· schon gerechnet:',[...job.values()].filter
 
 // Verlust des fremden Zugs zt in der Stellung s (vorbereitet, mit eigenem Repertoire-Zug s.zt) -> 'a' | [cp] | [cp, folge]
 const FOLGE=new Map;
-async function grund(s,zt,san){
+// `ok` steht in der SAN dieser Stellung: verglichen wird der Zug, wie er hier heißt (Bd3 hier ist dort vielleicht Bxd3)
+async function grund(s,zt){
  const vr=await wert(nach(s.fen,s.zt).after),m=nach(s.fen,zt),vz=await wert(m.after),cp=vz[0]-vr[0];
- if(cp<G.AUCH_CP||s.ok.includes(norm(san||m.san)))return'a';
+ if(cp<G.AUCH_CP||s.ok.includes(norm(m.san)))return'a';
  const k=U.epd(s.fen)+'|'+zt;if(!FOLGE.has(k)){const F=await Wl.folge(m.after,rechne,{w0:Wl.lies(m.after,zeilen(m.after)||[])});
   FOLGE.set(k,F.fertig&&F.schritte.length?F.schritte.map(x=>x.uci).join(' '):null)}
  const f=FOLGE.get(k);return f?[cp,f]:[cp]}
@@ -65,13 +66,15 @@ const passt=t=>typeof t=='string'&&t.length<=G.SATZ_MAX&&!person(t)&&!/\{\w+\}/.
 // nächster eigener Zug im Repertoire (nach der häufigsten Antwort des Gegners)
 function weiter(B,id){const n=B.K[id],g=n?.e?.n&&B.K[n.e.n];if(!g?.g?.length)return null;const best=[...g.g].filter(x=>x.n).sort((x,y)=>(y.a||0)-(x.a||0))[0];return best&&B.K[best.n]?.e?.m||null}
 
+// Musterkarten je Stellung (Text x, dann Falle f)
+const KARTE=new Map(BAEUME.map(B=>[B.farbe,new Map(B.muster.map(c=>[Bm.finde(B,c.pfad.split(' ')),[c.x,c.f].filter(Boolean)]).filter(([id])=>id))]));
 async function main(){const out={v:1};
  // Engine zuerst (parallel über den Pool), dann Texte
  if(!nurTexte){
   await Promise.all([...job.values()].map(j=>wert(nach(j.fen,j.zt).after)));schreibeWerte();console.log('Werte fertig, neu:',neu);
   for(const B of BAEUME){const S=U.stellungen(B),M=VERW.get(B.farbe),T=[];
    for(const a of S.liste)for(const v of M.get(a.id)){const d=S.ix.get(v.id);
-    if(v.legalHier)T.push(grund(a,d.zt,d.zug));if(v.legalDort)T.push(grund(d,a.zt,a.zug))}
+    if(v.legalHier)T.push(grund(a,d.zt));if(v.legalDort)T.push(grund(d,a.zt))}
    await Promise.all(T)}
   schreibeWerte();console.log('Folgen fertig:',FOLGE.size,'· neu gerechnet insgesamt:',neu)}
  const alt=fs.existsSync(UD)?JSON.parse(fs.readFileSync(UD,'utf8')):{};
@@ -79,8 +82,8 @@ async function main(){const out={v:1};
  for(const B of BAEUME){const S=U.stellungen(B),M=VERW.get(B.farbe),o={};
   for(const a of S.liste){const k=U.kontext(B,a.id),e=U.epd(a.fen),E={z:a.zt};z.stellungen++;
    // Merkmal: begleiter.json (Gegnerplan) zuerst, dann sein letzter Zug; nie mit dem eigenen Zug oder seinem Zielfeld
-   const bg=B.seite=='w'?BEGL.e?.[e]?.gegnerplan:null;
-   const m=U.merkmale(k,{begleiter:bg}).find(b=>{const t=U.merkmalSatz(k,b);return passt(t)&&!verraet(t,a)});if(m){E.m=m;z.merkmal++}
+   const bg=B.seite=='w'?BEGL.e?.[e]?.gegnerplan:null,texte=[...(KARTE.get(B.farbe).get(a.id)||[]).map(t=>({q:'karte',text:t})),...(B.K[a.id].no?.p?[{q:'notiz',text:B.K[a.id].no.p}]:[])];
+   const m=U.merkmale(k,{begleiter:bg,texte}).find(b=>{const t=U.merkmalSatz(k,b);return passt(t)&&!verraet(t,a)});if(m){E.m=m;z.merkmal++}
    // jetzt: bis zu zwei Sätze; was der Zug tut, aus warum.json, wenn die Stellung dort steht (Bausteine werden neu geprüft)
    const wj=WARUM.e?.['z|'+e+'|'+a.zug]?.b?.filter(b=>U.pruefeJ(k,{t:'w',b:[b]})),J=U.jetztKandidaten(k,{weiter:weiter(B,a.id),w:wj?.length?wj:null});
    const feld=b=>b.t=='sicher'||b.t=='gedeckt',j=[];
@@ -89,7 +92,7 @@ async function main(){const out={v:1};
    const r=[];let dh=0,hd=0;
    for(const v of M.get(a.id)){const d=S.ix.get(v.id);let x=null,y=null;
     if(nurTexte){const q=alt[B.farbe]?.[e]?.r?.find(t=>t[0]==d.zt);x=q?.[1]??null;y=q?.[2]??null}
-    else{if(v.legalHier)x=await grund(a,d.zt,d.zug);if(v.legalDort)y=await grund(d,a.zt,a.zug);else{const n=U.nichtGrund(d.fen,a.zt,new Chess(a.fen).get(a.zt.slice(0,2)).type);y=n?['n',n]:['n']}}
+    else{if(v.legalHier)x=await grund(a,d.zt);if(v.legalDort)y=await grund(d,a.zt);else{const n=U.nichtGrund(d.fen,a.zt,new Chess(a.fen).get(a.zt.slice(0,2)).type);y=n?['n',n]:['n']}}
     if(x!=null){dh++;z[x=='a'?'auch':'kostet']++;if(x[1])z.folge++}if(y!=null){hd++;if(y[0]=='n')z.nicht++;else{z[y=='a'?'auch':'kostet']++;if(y[1])z.folge++}}
     r.push([d.zt,x,y])}
    if(r.length){E.r=r;z.verwandte++}if(dh)z.dortHier++;if(hd)z.hierDort++;if(E.m&&E.j&&dh&&hd)z.beide++;
