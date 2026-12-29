@@ -1,5 +1,6 @@
 // KN: reproduzierbare Tablebase-Belege, keine Laufzeit-Abhängigkeit der App.
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {createHash} from 'node:crypto';
@@ -7,6 +8,13 @@ import {fileURLToPath} from 'node:url';
 import {Chess} from '../chess.js';
 
 export const PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'];
+// Volle Tablebase-Tabellen bleiben außerhalb des Repos (aus dem Cache neu erzeugbar).
+function ablage(){
+ const haupt=path.join(os.homedir(),'.local','share','schachcoach','kurse','tb');
+ try{fsSync.mkdirSync(haupt,{recursive:true});fsSync.accessSync(haupt,fsSync.constants.W_OK);return haupt;}
+ catch{return path.join(os.tmpdir(),'schachcoach-kurse','tb');}
+}
+export const TB_ABLAGE=ablage();
 const ROOT=new URL('../',import.meta.url);
 const ENDPOINT='https://tablebase.lichess.ovh/standard';
 const KATEGORIEN=new Set(['win','loss','draw','cursed-win','blessed-loss']);
@@ -30,7 +38,7 @@ export function validiere(fen,d){
 }
 
 export class Tablebase {
- constructor({cache=path.join(os.tmpdir(),'schachcoach-kurse','kn-tablebase'),offline=false,fetcher=fetch,sleep=pause,now=Date.now}={}){
+ constructor({cache=path.join(TB_ABLAGE,'roh'),offline=false,fetcher=fetch,sleep=pause,now=Date.now}={}){
   Object.assign(this,{cache:path.resolve(cache),offline,fetcher,sleep,now});
   const relativ=path.relative(fileURLToPath(ROOT),this.cache);
   if(!relativ.startsWith('..'+path.sep)&&relativ!=='..'&&!path.isAbsolute(relativ))throw Error('Tablebase-Cache muss außerhalb des Repositories liegen');
@@ -95,55 +103,88 @@ function projektion(b){
   zuege:d.moves.map(m=>({san:m.san,tb:m.category,dtz:m.dtz,dtm:m.dtm}))};
 }
 
+// Lehrweg je Pilot: `lehre` spielt beide Seiten nach dem Lehrbuch (die
+// Tablebase prüft nur, dass jeder eigene Zug das Ziel hält), `plan` bevorzugt
+// eigene Züge gegen die zäheste Verteidigung. Ohne `lehre` ist die Folge selbst
+// die zäheste Linie. Fehler sind kuratiert und werden gegen die Tablebase geprüft.
+export const LEHRE={
+ 'n-turmmatt':{stufe:1400,plan:['Ra4'],fehler:[
+  {vor:'Ra4 Kd5 Kd2 Kc5 Kd3 Kd6 Kd4 Ke6 Ra5 Kd6 Ra6+ Kd7 Ke5 Kc7 Kd5 Kb7 Rc6 Ka7 Kc4 Kb7 Kb5 Ka7 Rb6 Ka8',m:'Ka6',widerlegung:[]},
+  {vor:'Ra4 Kd5 Kd2 Kc5 Kd3 Kd6 Kd4 Ke6 Ra5 Kd6 Ra6+ Kd7 Ke5 Kc7 Kd5 Kb7 Rc6 Ka7 Kc4 Kb7 Kb5 Ka7 Rb6 Ka8 Kc6 Ka7 Kc7 Ka8',m:'Rb7',widerlegung:[]}]},
+ 'n-schluesselfelder':{stufe:1400,plan:['Kf2'],fehler:[
+  {vor:'',m:'e4',widerlegung:['Kd6','Kf2','Ke5']},
+  {vor:'',m:'Ke1',widerlegung:['Kd5','Kd2','Kd4']}]},
+ 'n-lucena':{stufe:1600,plan:['Rd1+','Rd4'],
+  lehre:['Rd1+','Ke7','Rd4','Ra1','Kc7','Rc1+','Kb6','Rb1+','Kc6','Rc1+','Kb5','Rb1+','Rb4'],fehler:[
+  {vor:'Rd1+ Ke7 Kc7 Rc2+ Kb6 Rb2+',m:'Kc5',widerlegung:['Rxb7']},
+  {vor:'Rd1+ Ke7 Rd4 Ke6 Kc7 Rc2+ Kb6 Rf2 Kc6 Rf8',m:'b8=Q',widerlegung:['Rxb8']}]}
+};
+
 export async function pilot(e,tb){
- const c=new Chess(e.fen),stellungen={},baum={},auch={},folge=[],fehler=[];
+ const cfg=LEHRE[e.id];if(!cfg)throw Error(`${e.id}: kein Pilot`);
+ const stellungen={},baum={},auch={};
  const lade=async fen=>{
   const b=await tb.lade(fen);stellungen[epd(fen)]=projektion(b);return b.antwort;
  };
- const start=await lade(c.fen());
- const ergebnis=wert(start.category)*(c.turn()===e.seite?1:-1);
+ const fuer=(d,c)=>wert(d.category)*(c.turn()===e.seite?1:-1);
+ const start=await lade(e.fen);
+ const ergebnis=fuer(start,new Chess(e.fen));
  if(ergebnis!==(e.ziel==='gewinn'?1:0))throw Error(`${e.id}: Ziel stimmt nicht mit Tablebase überein`);
- const plaene={
-  'n-turmmatt':['Ra4'],
-  'n-schluesselfelder':['Kf2'],
-  'n-lucena':['Rd1+','Rd4']
- };
- let eigene=0,ende;
- for(let ply=0;ply<160;ply++){
-  const d=await lade(c.fen());
-  if(c.isCheckmate()){ende='matt';break;}
-  if(ply&&folge.at(-1).includes('=')&&wert(d.category)*(c.turn()===e.seite?1:-1)===1){ende='umwandlung';break;}
-  if(c.isGameOver())throw Error(`${e.id}: unerwartetes Remis`);
-  const key=epd(c.fen());let m;
-  if(c.turn()===e.seite){
-   m=besterLernzug(d,plaene[e.id]?.[eigene++]);
-   auch[key]=beste(d).filter(z=>z.san!==m.san).map(z=>z.san);
-   // Für jede akzeptierte Alternative genau eine belegte Gegnerantwort-Ebene.
-   // Danach übernimmt bei freiem Spiel die Browser-Engine, wie im Kursformat.
-   for(const san of auch[key]){
-    const a=new Chess(c.fen());a.move(san);const ad=await lade(a.fen());
-    if(ad.moves.length)baum[epd(a.fen())]=gegenwehr(ad).map(z=>z.san);
-   }
-   if(!fehler.length){
-    const schlecht=d.moves.filter(z=>-wert(z.category)<wert(d.category))
-     .sort((a,b)=>(b.san.startsWith('R')?1:0)-(a.san.startsWith('R')?1:0)||a.san.localeCompare(b.san,'en'))[0];
-    if(schlecht){
-     const a=new Chess(c.fen());a.move(schlecht.san);const ad=await lade(a.fen());
-     const antwort=gegenwehr(ad)[0];const widerlegung=[];
-     if(antwort){a.move(antwort.san);widerlegung.push(antwort.san);await lade(a.fen());}
-     fehler.push({fen:c.fen(),m:schlecht.san,tb:-wert(schlecht.category)===-1?'loss':'draw',widerlegung,ende:a.isInsufficientMaterial()?'materialremis':'tablebase'});
+ // Eine Linie: vorgegebene Züge zuerst, danach eigene Züge nach Plan bzw.
+ // kürzestem Gewinn und Gegenzüge mit der zähesten Verteidigung.
+ const linie=async vorgabe=>{
+  const c=new Chess(e.fen),folge=[];let eigene=0,ende;
+  for(let ply=0;ply<160;ply++){
+   const d=await lade(c.fen());
+   if(c.isCheckmate()){ende='matt';break;}
+   if(ply&&folge.at(-1).includes('=')&&fuer(d,c)===1){ende='umwandlung';break;}
+   if(c.isGameOver())throw Error(`${e.id}: unerwartetes Remis`);
+   const key=epd(c.fen()),z=gegenwehr(d);let m;
+   if(c.turn()===e.seite){
+    m=vorgabe.lehre?.[ply]!==undefined?beste(d).find(x=>x.san===vorgabe.lehre[ply]):besterLernzug(d,vorgabe.plan?.[eigene]);
+    if(!m)throw Error(`${e.id}: Lehrzug ${vorgabe.lehre[ply]} hält das Ziel nicht`);
+    eigene++;
+    auch[key]=beste(d).filter(x=>x.san!==m.san).map(x=>x.san);
+    // Für jede akzeptierte Alternative genau eine belegte Gegnerantwort-Ebene.
+    for(const san of auch[key]){
+     const a=new Chess(c.fen());a.move(san);const ad=await lade(a.fen());
+     if(ad.moves.length)baum[epd(a.fen())]=gegenwehr(ad).map(x=>x.san);
     }
+   }else{
+    baum[key]=z.map(x=>x.san);
+    const san=vorgabe.lehre?.[ply];
+    m=san!==undefined?d.moves.find(x=>x.san===san):z[0];
+    if(!m)throw Error(`${e.id}: Lehrverteidigung ${san} illegal`);
    }
-  }else{
-   const z=gegenwehr(d);baum[key]=z.map(m=>m.san);m=z[0];
+   c.move(m.san);folge.push(m.san);
   }
-  if(!m)throw Error(`${e.id}: keine Fortsetzung`);
-  c.move(m.san);folge.push(m.san);
+  if(!ende)throw Error(`${e.id}: Folge endet nicht`);
+  return {folge,ende};
+ };
+ const haupt=await linie(cfg.lehre?{lehre:cfg.lehre}:{plan:cfg.plan});
+ const zaeh=cfg.lehre?(await linie({plan:cfg.plan})).folge:undefined;
+ const fehler=[];
+ for(const f of cfg.fehler){
+  const a=new Chess(e.fen);for(const san of f.vor.split(' ').filter(Boolean))a.move(san);
+  const fen=a.fen();if(a.turn()!==e.seite)throw Error(`${e.id}: Fehler nicht am Zug`);
+  const d=await lade(a.fen()),z=d.moves.find(x=>x.san===f.m);
+  if(!z||-wert(z.category)>=wert(d.category)||fuer(d,a)!==(e.ziel==='gewinn'?1:0))throw Error(`${e.id}: ${f.m} ist laut Tablebase kein Fehler`);
+  a.move(f.m);let ad=await lade(a.fen());
+  for(const san of f.widerlegung){
+   // Jeder Gegenzug der Widerlegung muss das gewonnene Ergebnis halten.
+   if(a.turn()!==e.seite&&!gegenwehr(ad).some(x=>x.san===san))throw Error(`${e.id}: Widerlegung ${san} hält nicht`);
+   a.move(san);ad=await lade(a.fen());
+  }
+  if(fuer(ad,a)>0)throw Error(`${e.id}: Widerlegung von ${f.m} endet nicht im Verlust des Ziels`);
+  const ende=a.isStalemate()?'patt':a.isInsufficientMaterial()?'materialremis':'tablebase';
+  if(ende==='patt'!==!f.widerlegung.length)throw Error(`${e.id}: Patt braucht keine, alles andere eine Widerlegung`);
+  fehler.push({fen,m:f.m,tb:-wert(z.category)===-1?'loss':'draw',widerlegung:f.widerlegung,ende});
  }
- if(!ende||!fehler.length)throw Error(`${e.id}: Folge oder Fehlzug fehlt`);
- return {...e,stufe:e.id==='n-lucena'?1600:1400,muster:[],pruefung:'tablebase',
+ const {stellungen:_,...rest}=e;
+ const eintrag={...rest,stufe:cfg.stufe,muster:e.muster??[],pruefung:'tablebase',
   urteil:{tb:ergebnis===1?'win':'draw',dtz:start.dtz,dtm:start.dtm,sicht:'am-zug',quelle:stellungen[epd(e.fen)].quelle},
-  plan:plaene[e.id],folge,ende,auch,baum,fehler,stellungen};
+  plan:cfg.plan,folge:haupt.folge,ende:haupt.ende,...(zaeh?{zaeh}:{}),auch,baum,fehler};
+ return {eintrag,stellungen};
 }
 
 // Achtsteiniger Durchbruch: Engine-Belege bleiben von exaktem Tablebase-WDL getrennt.
@@ -210,11 +251,13 @@ async function main(){
  const tb=new Tablebase({cache,offline});
  for(const id of PILOTEN){
   const i=liste.findIndex(e=>e.id===id);if(i<0)throw Error(`Pilot fehlt: ${id}`);
-  liste[i]=await pilot(liste[i],tb);
+  const {eintrag,stellungen}=await pilot(liste[i],tb);liste[i]=eintrag;
+  const beleg=path.join(TB_ABLAGE,id+'.json');
+  await fs.writeFile(beleg+'.tmp',JSON.stringify({id,stellungen}));await fs.rename(beleg+'.tmp',beleg);
   // Ein fertiger Pilot bleibt auch bei späterem Netzabbruch erhalten.
   const tmp=new URL('kurse/plan/endspiele.json.tmp',ROOT);
   await fs.writeFile(tmp,JSON.stringify(liste,null,2)+'\n');await fs.rename(tmp,ziel);
-  console.log(`${id}: ${liste[i].folge.length} Halbzüge, ${Object.keys(liste[i].stellungen).length} Belege`);
+  console.log(`${id}: ${eintrag.folge.length} Halbzüge${eintrag.zaeh?`, zäh ${eintrag.zaeh.length}`:''}, ${Object.keys(stellungen).length} Belege, ${JSON.stringify(eintrag).length} Bytes`);
  }
  console.log(`Neue Tablebase-Abfragen: ${tb.abfragen}; Cache: ${tb.cache}`);
 }

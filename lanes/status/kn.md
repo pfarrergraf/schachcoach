@@ -1,57 +1,43 @@
-# Spur KN – Merge-Gate erneut geprüft
+# Spur KN – Größenkorrektur, Lehrweg Lucena, echte Fehlzüge (30.12.)
 
 ## Ergebnis
 
-Eine Scheibe: Fehler aus dem Merge-Gate auf 1a684dc08a eingegrenzt und
-Spur-Gate erneut vollständig ausgeführt. Keine Änderungen an Kursdaten,
-Werkzeugen, Tests oder Shared Files; keine weiteren TASKS-Punkte abgehakt.
+Eine Scheibe: die drei Änderungen aus der Antwort „kn-groesse“ (29.12. 23:58),
+die die vorige Runde übersprungen hatte. Commit d6213e8.
 
-Das Runner-Log enthält 1575 bestandene von 1577 internen Tests. Nur
-kurs-film-bild und kurs-seite-browser scheitern mit EADDRINUSE auf
-127.0.0.1:8992, jeweils nach etwa 20 Sekunden. Beide Tests und ihr gemeinsames
-Werkzeug tools/kurs-film.mjs sind gegen main unverändert. Sie binden den
-festen Port 8992; auch die Browseradressen sind fest eingetragen. Das liegt
-außerhalb der KN-Grenzen. Konkrete Übergabe an KF/Integrator unter wiring:
-konfigurierbare getrennte Ports samt URLs oder alle Portnutzer exklusiv
-serialisieren. KN darf ausschließlich Port 8996 verwenden.
+- Größe: Die vollen Tablebase-Tabellen (`stellungen`) liegen jetzt außerhalb
+  des Repos unter `~/.local/share/schachcoach/kurse/tb/<id>.json`, der Rohcache
+  unter `.../tb/roh/` (534 Antworten, aus /tmp übernommen). `endspiele.json`
+  860 KB → 85 KB; Piloten 12,9 / 4,8 / 10,4 KB. Test: kein Eintrag über 20 KB,
+  kein `stellungen` im Repo. `--pilot --offline` erzeugt alles byteweise gleich neu.
+- Lehrweg vor DTM: Lucena-`folge` = 1.Td1+ Ke7 2.Td4 Ta1 3.Kc7 Tc1+ 4.Kb6 Tb1+
+  5.Kc6 Tc1+ 6.Kb5 Tb1+ 7.Tb4, danach zäheste Verteidigung bis b8=D; jeder weiße
+  Zug hält laut Tablebase den Gewinn. Die bisherige DTM-Linie steht als `zaeh`
+  daneben; `baum` und `auch` decken beide Linien ab.
+- Verlockende Fehler, je zwei, alle laut Tablebase remis: Turmmatt Ka6 und Tb7
+  (Patt); Schlüsselfelder 1.e4 und 1.Ke1; Lucena 4.Kc5 (König verlässt den
+  Bauern, 4…Txb7) und 5.Tb4 bei Kb6 (Brücke zu früh, 5…Txb4+).
+- Abweichung vom Vorschlag, in endspiele.md begründet: 2.Kc7 ohne Brücke und
+  4.Ka6 gewinnen laut Tablebase noch (DTM 42 bzw. 46), ebenso ein Schach, das
+  beim Turmmatt den König aus dem Kasten lässt (Umweg, kein Gewinnverlust).
+  Deshalb stehen dort die echten Gewinnverluste.
+- Test zweistufig: ständig Form, Legalität, Enden, Baum, Fehler, Größe (ohne
+  Netz/Ablage); tief gegen die Ablage, übersprungen, wenn sie fehlt.
+- Neue Tablebase-Abfragen in dieser Runde: 55 (Vorprüfung und Lauf).
 
-Der vorherige KN.5a-Beleg bleibt unverändert: n-durchbruch mit Stockfish
-Tiefe 30 und acht Fäden, beide Schlagantworten nach 1. b6 bis zur gewonnenen
-Umwandlung, fünf Engine-Belege. Liste weiterhin 90 Einträge, 25 Zuordnungen
-zu vorhandenen Endspielen und drei vollständig belegte Piloten.
+## Spur-Gate (gemäß Antwort kn-gate nur eigene Tests)
 
-## Spur-Gate
-
-- node --test tests/*.test.mjs: abgeschlossen, Exit 1; 156/162 Testdateien
-  bestanden, darunter beide KN-Dateien; Dauer rund 127 Sekunden.
-- node tools/check.mjs: Exit 0; 144 Lektionen, drei bekannte Hinweise
-  (damiano, fishing-pole, kg-trap).
-- KN-Einzeltests direkt: 11/11 und 12/12 bestanden.
-- Alle sechs fremden Fehler einzeln erneut ausgeführt und bestätigt:
-  be-messung: uv-Cache schreibgeschützt; syntax: spawnSync node EPERM;
-  kurs-film-bild und kurs-seite-browser: listen EPERM auf 127.0.0.1:8992.
-  profil und varianten: erwartete Kindprozess-Fehlerausgabe leer; Ursache
-  nicht abschließend belegt. Alle sechs Testdateien gegen main unverändert.
-
-Logs: /tmp/kn-regate-unit.log, /tmp/kn-regate-check.log,
-/tmp/kn-regate-own.log, /tmp/kn-regate-{plan,tb}-direct.log und
-/tmp/kn-regate-{be-messung,kurs-film-bild,kurs-seite-browser,profil,syntax,varianten}.log.
-Merge-Log nur gelesen: /mnt/c/ai/Schachcoach/.lanes/run/gate/1a684dc08a-unit.log.
-
-## Übergabe
-
-Kein eigener Commit. commit.json setzt ready:true gemäß Spurregel für
-Sandboxfehler und bereits auf main bestehende fremde Befunde. ready im
-Beiblatt ist bis zur SHA-Vergabe durch den Runner null. Der Integrator muss
-die KF-Portkollision beheben, bevor das volle Runner-Gate grün werden kann.
-Keine neuen Abhängigkeiten erforderlich.
+- node --test tests/kurs-plan-n-tb.test.mjs tests/kurs-plan-n.test.mjs: 29/29
+  (ohne Ablage: 26 bestanden, 3 tiefe übersprungen).
+- node tools/check.mjs: alles in Ordnung, 144 Lektionen, 3 bekannte Hinweise.
 
 ## Nächster Schritt
 
-KN.5b/c als nächste Scheibe: allen bisher ungekennzeichneten Einträgen stufe
-und muster zuordnen (nur vorhandene Kennungen aus kurse/plan/muster.json,
-sofern inzwischen integriert), Reihenfolge mit geschätztem Lerngewinn
-Häufigkeit × Punktverlust bei 1200–1800 × Übertragbarkeit berechnen und in
-endspiele.md dokumentieren. Alle IDs, 25 vorhanden-Zuordnungen, drei
-Pilotbelege und den neuen Engine-Beleg erhalten. Erst danach KN.1 in
-Paketen von 30–40 auf 200 erweitern. KN.2/3 für die übrigen Stellungen offen.
+KN.5b/c: allen Einträgen `stufe` und, wo es passt, `muster` zuordnen. Der
+Musterkatalog `kurse/plan/muster.json` liegt jetzt auf main (32 Kennungen, z. B.
+m-zugzwang, m-festung, m-turm-siebte, m-freibauer, m-dauerschach, m-spiess,
+m-gabel); nur dort vorhandene Kennungen verwenden. Lerngewinn = Häufigkeit ×
+Punktverlust 1200–1800 × Übertragbarkeit (Schätzwerte, Form wie
+`lerngewinn` in muster.json) je Eintrag, Ränge danach ordnen, Rechnung in
+endspiele.md. Alle 90 IDs, 25 vorhanden-Zuordnungen, Pilotdaten und
+Durchbruch-Beleg erhalten. Danach KN.1 in Paketen zu 30–40 auf 200.
