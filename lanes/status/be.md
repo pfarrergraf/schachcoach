@@ -625,16 +625,18 @@ darauf angepasst; `app.js` blieb unverändert.
   zurück, eine neue schon. Der Link übernimmt immer (auch eine schon gesehene Fassung) und bestätigt mit der Zeile; nur ein
   älteres Profil übernimmt er nicht und sagt das („Das Profil vom PC ist älter als das auf diesem Gerät. Das vorhandene bleibt.“).
 
-## BE.27 Messwerte im Profil kompakt (f89803a)
+## BE.27 Messwerte im Profil kompakt
 
 - `tools/meine.py messung()` schreibt Version 2: Spalten (`t0`, `dt`, `s`, `zn`, `f`) statt Zeilen, ohne Lichess-Kennungen,
   je Fehler ein kurzes Wort (Art, Phase, Ursache, Verwertungsfehler, gedeckelter Verlust), Format in
   `docs/kompetenz.md` Punkt 13. Bei 9 000 erfundenen Partien (7 228 ohne Bullet): 216 statt 966 KB roh, 80 statt 218 KB
   gepackt (Version 1 aus demselben Satz mit der alten `meine.py` gemessen). Die Kennungen allein wären gepackt rund 60 KB.
-- Zweite Bremse `messung_bremse()`: nach der Baum-Bremse (ohne `messung`, wie vom Integrator gesetzt) wird `messung`
-  eingesetzt; liegt der Code zum Einfügen (genau wie `cmd_teilen`: `SCP1:` + base64(gzip 9)) über `CODE_MAX`, gehen je
-  Schritt ein Zehntel der ältesten Partien aus `messung`. Der Baum bleibt. Die Zeile `profil.json: …` nennt jetzt
-  `Code … KB (höchstens 250)`, die Zahl der Partien in `messung` und ggf. „die ältesten … weggelassen“.
+- Bremse `messung_bremse()` nur für den Code zum Einfügen (in `meine.py teilen`, nicht in `profil`): `profil.json`,
+  Datei und `profil.bin` (BE.28) behalten alle Messwerte, denn diese Wege haben keine Grenze. Liegt der Code
+  (`SCP1:` + base64(gzip 9)) über `CODE_MAX`, gehen dort je Schritt ein Zehntel der ältesten Partien aus `messung` –
+  aber nur, wenn der Rest des Profils allein schon passt; sonst bleibt `messung` ganz und es gibt wie bisher keinen Code.
+  Der Baum bleibt immer. `uebertragen.html` sagt, wenn der Code Messwerte weglässt. Die Zeile `profil.json: …` nennt
+  `Code … KB, ohne messung … KB (höchstens 250)`.
 - `meine.js mitProfil` liest Version 1 und 2. Version 2: Profilpartien bekommen die Kennung `'pc'+at`, Browser-Partien
   gleichen über `at` ab (beide Lichess `createdAt` in ms; samt ihren Fehlern). `vor`/`nach` werden so gesetzt, dass
   `partie()` Verlust und Verwertungsfehler wie mit Version 1 rechnet (Grenzwerte aus `K` in `kompetenz.js`; `meine.py`
@@ -645,11 +647,13 @@ darauf angepasst; `app.js` blieb unverändert.
   `kurVerlauf()` mit laufender Kur je Klasse und Kompetenz gleich; Abgleich mit Browser-Partien; 9 000 erfundene Partien
   durch `meine.py profil`: Code ≤ 250 000, Baum nicht leer, nichts weggelassen, `partie()` gleich wie Version 1; Bremse
   mit aufgeblähtem Profil: Baum unverändert, Code unter der Grenze, genau die ältesten fehlen.
-- Für den Integrator: Ob das echte Profil ohne Kürzen passt, zeigt erst der Neubau mit den echten Daten (`.cache/` ist für
-  die Spur tabu). Die Zeile `profil.json: …` sagt es; steht dort „weggelassen“, ist der Rest des Profils (Baum, Karten,
-  Verlauf) schon nahe an der Grenze. Danach `profil.bin` neu bauen (BE.28).
+- Gemessen ist nur mit erfundenen Partien: messung roh etwa 3,5-mal, gepackt etwa 2,7-mal kleiner, Baum bleibt,
+  Kennzahlen gleich. **Ob das echte Profil damit unter 250 kB Code kommt, ist fraglich:** BE.29 hat das echte Profil mit
+  1,92 Mio. Zeichen gemessen, davon rund 1 MB messung; der Rest (Karten, Texte, Baum, Verlauf) ist also etwa 0,9 MB und
+  gepackt nach grober Schätzung schon allein über 250 000 Zeichen Code. Dann gibt `teilen` weiter keinen Code (Datei und
+  Link gehen). Die Zeile `profil.json: …` beim Neubau zeigt beide Zahlen; Frage be-q2 im Beiblatt.
 
 ## Nächster Schritt
 
-BE.27 bereit (f89803a). Alle Punkte des Abschnitts BE sind abgehakt; offen sind nur die wiring-Punkte im Beiblatt
+BE.27 bereit. Alle Punkte des Abschnitts BE sind abgehakt; offen sind nur die wiring-Punkte im Beiblatt
 (Integrator).
