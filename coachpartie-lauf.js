@@ -75,18 +75,19 @@ export async function coachLauf(ctx,start,quellen={},opt={}){const {ask,acts,cho
 
 // fallenLauf(ctx, falle, quellen, opt) – CO.3: die Varianten einer Falle (coachpartie.js falleAus…, varianten) nacheinander als Runden;
 // der Coach stellt die Falle, du spielst selbst. Bestanden: „Nächste Variante“ (der Satz FEST.naechste); nicht bestanden oder
-// ausgewichen: „Diese Variante noch einmal“ zuerst. opt wie coachLauf, dazu varianten (sonst Co.varianten(falle, quellen)).
+// ausgewichen: „Diese Variante noch einmal“ zuerst. Ohne Abzweigung (ab null: eine Lektion ohne Falle, CO.4) ist es die Übung der
+// Zeile selbst: der Kopf nennt keine Falle, und es fehlt der Satz „Er kann auch anders angreifen“. opt wie coachLauf, dazu varianten (sonst Co.varianten(falle, quellen)).
 // -> {varianten, bestanden:[true|false|null je Variante; true bleibt, wenn sie einmal bestanden ist], alle:[abschluss], gesehen}
 export async function fallenLauf(ctx,falle,quellen={},opt={}){const {ask,acts,choose,alive,bar,talk}=ctx,{sag,ton,q}=aufbau(ctx,quellen);
- const V=opt.varianten||Co.varianten(falle,quellen),bestanden=V.map(()=>undefined),alle=[];let gesehen=new Set(opt.gesehen||[]),i=0;
+ const V=opt.varianten||Co.varianten(falle,quellen),uebung=falle.ab==null,bestanden=V.map(()=>undefined),alle=[];let gesehen=new Set(opt.gesehen||[]),i=0;
  const fertig=()=>({varianten:V.length,bestanden:bestanden.map(b=>b===undefined?null:b),alle,gesehen:[...gesehen]});
  while(i<V.length){const s=Co.runde(Co.falleStart(falle,V[i]),q,{...opt,gesehen});
-  kopf(talk,falle.titel||'Falle',`Variante ${i+1} von ${V.length}. Du spielst ${s.farbe=='weiss'?'Weiß':'Schwarz'}, der Coach stellt die Falle.`);
+  kopf(talk,falle.titel||'Falle',`Variante ${i+1} von ${V.length}. Du spielst ${s.farbe=='weiss'?'Weiß':'Schwarz'}, ${uebung?'der Coach spielt die Züge der Gegenseite':'der Coach stellt die Falle'}.`);
   await spiele(ctx,s,sag,ton);
   const a=s.abschluss();alle.push(a);acts([]);ask('');bar?.(null);sagAbschluss(sag,a);gesehen=s.gesehen;
   if(bestanden[i]!==true)bestanden[i]=a.bestanden;
   const weiter=i+1<V.length,K=Co.KNOPF_FALLE;
-  if(a.bestanden&&weiter)sag(Co.FEST.naechste);
+  if(a.bestanden&&weiter&&!uebung)sag(Co.FEST.naechste);
   const L=a.bestanden?[...(weiter?[[K.naechste,'n',1]]:[]),[K.nochmal,'w'],[KNOPF.fertig,0,!weiter]]
    :[[K.nochmal,'w',1],...(weiter?[[K.naechste,'n']]:[]),[KNOPF.fertig,0]];
   const w=await choose(L);alive();

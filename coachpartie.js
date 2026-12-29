@@ -429,3 +429,16 @@ export function varianten(f,q={},{tiefe=K.FALLE_TIEFE}={}){const out=[],pfad=san
  return out.slice(0,K.VARIANTEN_MAX)}
 // Start der Runde zu einer Variante: runde(falleStart(f, v), quellen, optionen)
 export const falleStart=(f,v)=>({farbe:f.farbe,linie:v.linie,ok:f.ok||{}});
+
+// ---------- Einstiege (CO.4): Gruppe der Lektionen -> System des Baums, Baustein für „Heute“
+// lessons.js und repertoire.json benennen ihre Systeme verschieden (und linien.json noch einmal anders: carovor, slaw …); die
+// Brücke steht darum hier, fest. 'ander' (Gegen Nebenzüge) hat keine Gruppe; Gruppen mit zwei Systemen (Muster) fehlen absichtlich.
+export const SYSTEM_DER_GRUPPE={'Londoner System (Weiß)':'london','Londoner System: Pläne (Weiß)':'london','Italienisch und Evans-Gambit (Weiß)':'ital',
+ 'Italienisch: Pläne (Weiß)':'ital','Caro-Kann (Schwarz)':'caro','Slawisch (Schwarz)':'slav','Sizilianisch: Beschleunigter Drachen (Schwarz)':'bdrachen'};
+export const systemDerGruppe=g=>SYSTEM_DER_GRUPPE[g]??null;
+Object.assign(K,{HEUTE_SEK:240}); // Baustein Coach-Partie: Zug 12 bis 15 mit Erklärungen, etwa vier Minuten
+// Baustein „Coach-Partie“ für den Plan, Format wie kette.heuteItems. faellig = [{gruppe, n (fällige Linien der Gruppe)}]; ein System ist
+// fällig, wenn eine seiner Linien fällig ist (bis CO.6 einen eigenen Lernstand bringt). Das System mit den meisten fälligen zuerst.
+export function heuteItems(faellig,{max=1}={}){const m=new Map;
+ for(const {gruppe,n} of faellig){const id=systemDerGruppe(gruppe);if(id&&n>0&&!(m.get(id)?.n>=n))m.set(id,{system:id,seite:/\(Weiß\)$/.test(gruppe)?'w':'b',n})}
+ return[...m.values()].sort((a,b)=>b.n-a.n).slice(0,max).map(x=>({id:'co|'+x.system,typ:'coach',art:'partie',...x,sek:K.HEUTE_SEK}))}
