@@ -242,6 +242,12 @@ section = "MP"
 port = 8987
 budget = { rounds_per_day = 100 }
 
+[lanes.st]
+role = "opus"
+section = "ST"
+port = 8988
+budget = { rounds_per_day = 100 }
+
 [schedule]
 safety_net = "3h"
 poll = "5m"

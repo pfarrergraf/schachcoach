@@ -1,0 +1,15 @@
+{
+ "lane": "ma",
+ "ready": "9ecc55c",
+ "ready_base": "502e92c",
+ "done": false,
+ "waits_on": [],
+ "wiring": [],
+ "questions": [],
+ "next": "MA.3 Einbau in Partie gegen den Coach (play in app.js), Coach-Partie (coachpartie-lauf.js) und Sparring (baum.js): Schalter „Laut mitdenken“ vor dem Start, nur wenn A.angeboten() aus mitdenken-lauf.js einen Schlüssel liefert, Wahl gemerkt (localStorage über Zu.sk). Start über A.aufnahme({art:'spiel'|'coach'|'sparring',melde}) + a.start() + A.anzeige(a); a.setze({seite,fen}) am Start; je Zug a.zug({ply,san,vor:FEN vor dem Zug}); Coach spricht → a.coach(true/false) (voice.js nur Beginn/Ende melden, falls onseg nicht reicht); einmal zu Beginn die Einladung „Sag, was der Gegner will, welche Züge du siehst und warum du dich entscheidest.“, danach keine Rückmeldung; am Partieende a.setze({ergebnis}) und await a.stopp(). sw.js Liste F: mitdenken.js und mitdenken-lauf.js ergänzen (nicht mitdenken.pub, Cache-Nummer nicht ändern). Tests tests/ma-einbau.test.mjs (Quelltextprüfung der Haken + Ablauf mit Fakes wie in tests/ma-aufnahme.test.mjs). MIME-Texte mit Schrägstrich nur per Edit/Write schreiben (Hook).",
+ "round": {
+  "turns": 30,
+  "minutes": 35,
+  "account": "c1"
+ }
+}
