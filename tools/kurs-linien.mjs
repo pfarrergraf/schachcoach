@@ -609,7 +609,7 @@ export function muGegenstueck() {
 }
 
 const abwKopf = (engine, human) => ({v: 1, engine, threads: 8, tiefe: 22, schluesseltiefe: 26,
-  humanSha256: sha(human), linienSha256: sha(JSON.stringify(londonSystem())), mu: MU_LONDON});
+  humanSha256: sha(human), linienSha256: sha(JSON.stringify(londonSystem().linien.map(l => [l.id, l.z]))), mu: MU_LONDON});
 
 export async function rechneLondonAbweichungen(cacheDatei, {analyse, engine, fortschritt = console.log}) {
   const rootPath = resolve(fileURLToPath(root));
@@ -644,7 +644,7 @@ export async function rechneLondonAbweichungen(cacheDatei, {analyse, engine, for
 
 export function londonAbweichungen(r, human, k, humanText = read('human.json')) {
   const kopf = abwKopf(r.engine, humanText);
-  for (const key of Object.keys(kopf)) if (JSON.stringify(r[key]) !== JSON.stringify(kopf[key])) throw Error(`Abweichungsrechnung: ${key} passt nicht`);
+  for (const key of Object.keys(kopf)) if (JSON.stringify(r[key]) !== JSON.stringify(kopf[key])) throw Error(`Abweichungsrechnung: ${key} passt nicht; neu rechnen mit node tools/kurs-linien.mjs --abweichungen <externer Cache>`);
   if (!r.engine?.name || !/^[a-f0-9]{64}$/.test(r.engine.sha256)) throw Error('Abweichungsrechnung: Engine fehlt');
   const benutzt = new Set();
   function wert(fen, depth, multi) {
@@ -694,7 +694,9 @@ export function londonAbweichungen(r, human, k, humanText = read('human.json')) 
   for (const m of muster) delete m.kennungVorschlag;
   if (muster[2].verlust < 5 || muster[2].nach >= 0) throw Error('mu-Gegenstück: Lxh7+ geht doch');
   if (benutzt.size !== r.stellungen.length) throw Error('Unbenutzte Abweichungsrechnung');
-  return {rechnungAbweichungen: r, abweichungen, muster, fragen: londonFragen(k)};
+  const kern = new Chess(); LONDON_KERN.forEach(m => kern.move(m));
+  const stat = [...k.stat, {art: 'abweichung', epd: epd(kern), ort: {art: 'kern', z: LONDON_KERN}}];
+  return {rechnungAbweichungen: r, abweichungen, muster, stat, fragen: londonFragen(k)};
 }
 
 // Fragestellen für den Lernenden (Weiß am Zug): ein klar bester Zug und ein verlockender
@@ -912,6 +914,7 @@ Ab fünf Prozentpunkten Verlust für Schwarz steht eine Strafe als Engine-PV, so
 ${k.abweichungen.map(a => `| ${a.rang} | 2…${a.zug} | ${zahl(a.besuche)} | ${prozent(a.haeufigkeit.anteil)} | ${a.verlust.toFixed(2)} | ${a.antwort.zug} (${a.antwort.quelle.id}) | ${a.antwort.engineBester} | ${a.antwort.abstand.toFixed(2)} | ${cp(a.folge.stellungen.at(-1).cp)} cp |`).join('\n')}
 
 Anteil ist der bedingte Zuganteil an der Kernstellung, nicht der Anteil aller Partien.
+stat erhält dazu die Kernstellung 1.d4 d5 2.Lf4 (art abweichung), an der alle drei abzweigen.
 Weicht der Buchzug vom Engine-Zug ab, stehen beide mit Abstand in Prozentpunkten (PLAN.md, Abschnitt 23).
 
 Fragen (Weiß am Zug, schon mit drei Varianten Tiefe 26 gerechnet): bester Zug gegen einen verlockenden falschen,

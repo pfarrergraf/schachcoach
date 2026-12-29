@@ -25,7 +25,9 @@ test('KE.4: die drei häufigsten schwarzen Abweichungen, belegt aus human.json, 
     assert.equal(c.fen(), a.fen); assert.equal(epd(c), a.epd);
     assert.equal(c.turn(), 'w');
     assert.ok(!hauptEpd.has(a.epd), 'Abweichung führt per EPD in die Hauptfolge zurück');
+    if (a.weg === 'kern') assert.equal(a.knoten.epd, k.kern);
   });
+  assert.equal(k.stat.find(s => s.art === 'abweichung').epd, k.kern);
 });
 
 test('KE.4: Repertoireantwort aus linien.json, jede Stellung mit Wert und Tiefe, Verlust und Zeichen gerechnet', () => {

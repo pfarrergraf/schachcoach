@@ -90,10 +90,10 @@ test('KE.5: Originalpartie, Stufen und erreichbare Statistik-Stellungen ohne zus
     assert.ok(a.bis > a.von); assert.ok([1400, 1800, 2200].includes(a.stufe));
     assert.equal(a.vertiefung, a.stufe > 1400);
   });
-  assert.deepEqual(k.stat.map(s => s.art), ['kern', 'weggabelung', 'falle', 'falle']);
+  assert.deepEqual(k.stat.map(s => s.art), ['kern', 'weggabelung', 'falle', 'falle', 'abweichung']);
   for (const s of k.stat) {
     const e = s.ort.art === 'hauptfilm' ? k.hauptfilm.stellungen[s.ort.at - 1].epd :
-      k.fallen.find(f => f.id === s.ort.id).gestellt.epd;
+      s.ort.art === 'kern' ? k.kern : k.fallen.find(f => f.id === s.ort.id).gestellt.epd;
     assert.equal(s.epd, e);
   }
 });

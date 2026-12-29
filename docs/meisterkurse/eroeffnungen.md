@@ -237,6 +237,7 @@ Ab fünf Prozentpunkten Verlust für Schwarz steht eine Strafe als Engine-PV, so
 | 3 | 2…Bf5 | 8.306 | 16,060 % | 0.28 | e3 (london-v6) | c4 | 0.00 | -4 cp |
 
 Anteil ist der bedingte Zuganteil an der Kernstellung, nicht der Anteil aller Partien.
+stat erhält dazu die Kernstellung 1.d4 d5 2.Lf4 (art abweichung), an der alle drei abzweigen.
 Weicht der Buchzug vom Engine-Zug ab, stehen beide mit Abstand in Prozentpunkten (PLAN.md, Abschnitt 23).
 
 Fragen (Weiß am Zug, schon mit drei Varianten Tiefe 26 gerechnet): bester Zug gegen einen verlockenden falschen,

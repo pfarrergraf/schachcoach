@@ -10148,6 +10148,18 @@
             "id": "london-queen-trap",
             "at": 14
           }
+        },
+        {
+          "art": "abweichung",
+          "epd": "rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq -",
+          "ort": {
+            "art": "kern",
+            "z": [
+              "d4",
+              "d5",
+              "Bf4"
+            ]
+          }
         }
       ],
       "abschnitte": [
@@ -10197,7 +10209,7 @@
         "tiefe": 22,
         "schluesseltiefe": 26,
         "humanSha256": "0e25ac0ae1cffb9a531c52dc687aff8917882637598a201024401ef896991756",
-        "linienSha256": "1718aaf3b54df1f9e59e83d0aa6b5e73d94b88c653c37d697924e0d7a8c21f2e",
+        "linienSha256": "f7995a8cbccd6dfd96308cc7ecabed830f3b362fcb74fc4484c4ea6e977b69e2",
         "mu": {
           "geht": "r2q1rk1/pb1nbppp/1pn1p3/2ppP3/3P3P/2PB1NB1/PP1N1PP1/R2QK2R w KQ - 1 12",
           "gehtNicht": "r2q1rk1/pb1nbppp/1pn1p3/2ppP3/3P4/2PB1NBP/PP1N1PP1/R2QK2R w KQ - 1 12"
