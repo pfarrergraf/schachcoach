@@ -41,6 +41,19 @@ mehr Lektionen Turnierwissen als andere, in der Reihenfolge von `REGELN`; bleibe
 noch diese. Die Stufe des Kindes und sein Weg bleiben, wie sie sind. Ohne Termin, am Turniertag und danach gilt der Weg wie immer.
 `naechster(stand, S, gruppe, heute)` bekommt dafür den Tag; Startseite, großer Knopf, Lektion und Elternseite geben denselben mit.
 
+**Tagesplan (KZ.11 c).** Ist ein Turnier eingetragen, folgt der große Knopf dem Trainingsplan (`plan()` aus `kinder/turnier.js`, erst
+geladen, wenn ein Termin da ist): `tagAus(plan, heute, raetselThemen)` liefert die Bausteine von heute, `naechster(…, heute, tag)` den
+ersten noch offenen (`planSchritt`); `regelDran()` gilt dann nicht, der Plan setzt das Turnierwissen selbst. Zuordnung: `lektion` → die
+nächste Lektion des Wegs, `regeln` → die offene Lektion der Stufe 6 mit dem Thema, `aufgaben` → Rätsel mit `h.thema`, `partie` → Partie,
+`leicht` → Rätsel nur mit Schwierigkeit 1 (`h.leicht`), `wiederholung` → in Lektion oder Rätsel danach enthalten (die fangen mit den
+fälligen Karten an), nur vor einer Partie oder allein eine Rätselrunde. Ohne gelerntes Rätselthema fallen Rätsel, Wiederholen und Leichtes
+weg. Erledigt ist, was im Stand unter `erledigt: {tag, l: [typ…]}` steht (`erledigtDazu`, nur beim regulären Ende: Lektion `lektion`
+bzw. `regeln`, ganze Rätselrunde `aufgaben` – zählt auch für Wiederholen und Leichtes –, Partie `partie`, wenn sie zu Ende ging oder nach
+zehn eigenen Zügen aufgehört wurde); am nächsten Tag gilt die Liste nicht mehr. Auch über die Kacheln Erledigtes zählt. Danach und an
+einem freien Tag: „Für heute bist du fertig. Wenn du magst, spiel noch eine Partie.“ bzw. „Heute ist ein freier Tag. …“, der Knopf
+startet nur eine Partie. Die Lektion startet genau die, die der Knopf zeigt (`h.schritt`). Die Elternseite nennt den Baustein von heute.
+Feste Sätze: `HEUTE` (in `festeSaetze`, Bereich `oberflaeche`). Tests: `tests/kz11c.test.mjs`, Browser: `tests/kz11c-sicht.mjs`.
+
 ## Einstieg und Prüfung (KZ.3, `kinder/lauf.js`)
 
 Der große Knopf führt beim ersten Mal auf die Bühne: „Weißt du schon, wie man Schach spielt?“. „Noch nicht“ setzt Stufe 0,
@@ -120,7 +133,7 @@ Die Kachel „Rätsel“ (Schlüssel `aufgaben`) startet fünf Aufgaben aus `kin
   zwei, und ändern die Schwierigkeit nicht. Lektionswiederholung (`faellige`) und Elternseite zählen nur `typ: 'kind'`.
 - Schluss ohne Zahl: „Das waren fünf Rätsel.“, nach einem Fehler dazu „Was nicht geklappt hat, kommt bald noch einmal.“;
   dann „Noch fünf Rätsel“ oder „Zum Start“. Alle Sätze sind fest (`festeSaetze`, Bereich `raetsel`).
-- `h.thema` (für den Tagesplan, KZ.11 c) beschränkt die Runde auf ein Thema. Tests: `tests/kz11b.test.mjs`.
+- `h.thema` (für den Tagesplan, KZ.11 c) beschränkt die Runde auf ein Thema; ist es noch nicht gelernt, gelten alle gelernten. Tests: `tests/kz11b.test.mjs`.
 
 ## Für Eltern (KZ.6, `elternDaten`, `elternHtml` in `kinder/ansicht.js`)
 

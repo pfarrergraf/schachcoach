@@ -71,15 +71,37 @@ export function regelDran(stand,S,gruppe,heute){const d=stand.turnier?.datum;if(
 
 // Der eine große nächste Schritt. art: einstieg | pruefung | lektion | spielen. heute ('JJJJ-MM-TT', sonst der heutige Tag) zählt nur für
 // das Turnierwissen; alle, die denselben Schritt meinen (Startseite, Knopf, Lektion, Elternseite), geben denselben Tag mit.
-export function naechster(stand,S,gruppe,heute=tagVon(Date.now())){
+// tag (KZ.11 c): Trainingsplan für heute {bausteine, raetsel (Rätselthemen, die schon gelernt sind)} oder null. Dann folgt der Schritt dem
+// Plan (planSchritt) statt dem Weg und dem Turnierwissen nach regelDran; ohne tag bleibt alles wie oben.
+export function naechster(stand,S,gruppe,heute=tagVon(Date.now()),tag=null){
  if(!stand.einstieg)return{art:'einstieg',klein:'Los geht’s',titel:tx(T('Wir fangen an','Los geht’s'),gruppe),satz:tx(T('Tipp auf den großen Knopf, dann fangen wir an.'),gruppe)};
  if(stand.pruefung&&!stand.pruefung.ergebnis)return{art:'pruefung',klein:'Weiter mit',titel:tx(T('Was kannst du schon?'),gruppe),satz:tx(T('Du warst mitten in den ersten Aufgaben. Tipp auf den großen Knopf, dann machen wir dort weiter.'),gruppe)};
+ if(tag)return planSchritt(stand,S,gruppe,heute,tag);
  const R=regelDran(stand,S,gruppe,heute);if(R)return lektionSchritt(S,REGEL_STUFE,R,gruppe);
  const sid=aktStufe(stand,S,gruppe);
  if(sid==null)return{art:'spielen',klein:'Weiter mit',titel:tx(T('Eine Partie spielen'),gruppe),satz:tx(T('Du hast den ganzen Weg geschafft. Spiel eine Partie und zeig, was du kannst.'),gruppe)};
  return lektionSchritt(S,sid,S.lektionen(sid,gruppe).find(x=>!stand.fertig[x.id]),gruppe)}
 function lektionSchritt(S,sid,l,gruppe){const s=S.STUFEN.find(x=>x.id===sid),st=tx(s.titel,gruppe),lt=tx(l.titel,gruppe);
  return{art:'lektion',klein:'Weiter mit',titel:st,unter:lt!==st?lt:'',id:l.id,stufe:sid,satz:`Weiter mit: ${punkt(st)}${lt!==st?` Heute: ${punkt(lt)}`:''} Tipp auf den großen Knopf.`}}
+// Tagesplan (KZ.11 c): die Bausteine von heute der Reihe nach; erledigt ist, was im Stand unter erledigt für heute steht (erledigtDazu, je
+// Ablauf beim regulären Ende: lektion, regeln, aufgaben, partie). Rätsel zählen auch für Wiederholen und Leichtes. Wiederholen steht nur vor
+// einer Partie oder am Ende für sich (Lektion und Rätsel fangen ohnehin mit den fälligen Karten an); gibt es noch kein Rätselthema, fallen
+// Rätsel, Wiederholen und Leichtes weg. Danach, und an einem freien Tag, eine Partie nur nach Lust. Feste Sätze: HEUTE.
+export const HEUTE={aufgaben:'Heute löst du Rätsel. Tipp auf den großen Knopf.',wiederholung:'Heute schauen wir uns noch einmal an, was du schon kannst. Tipp auf den großen Knopf.',
+ leicht:'Heute machen wir nur etwas Leichtes. Tipp auf den großen Knopf.',partie:'Heute spielst du eine Partie. Tipp auf den großen Knopf.',
+ fertig:'Für heute bist du fertig. Wenn du magst, spiel noch eine Partie.',frei:'Heute ist ein freier Tag. Wenn du magst, spiel eine Partie.'};
+const HTITEL={aufgaben:'Rätsel',wiederholung:'Wiederholen',leicht:'Etwas Leichtes',partie:'Eine Partie spielen'},RTYP=['aufgaben','wiederholung','leicht'];
+export const erledigtDazu=(stand,typ,tag)=>({...stand,erledigt:{tag,l:[...(stand.erledigt?.tag===tag?stand.erledigt.l||[]:[]),typ]}});
+export const tagAus=(plan,heute,raetsel=[])=>{const t=Array.isArray(plan)?plan.find(p=>p?.tag===heute):null;return t?{bausteine:t.bausteine||[],raetsel}:null};
+function planSchritt(stand,S,gruppe,heute,tag){const B=tag.bausteine,l=[...(stand.erledigt?.tag===heute?stand.erledigt.l||[]:[])],rt=tag.raetsel?.length>0;
+ const weg=t=>{const i=l.findIndex(e=>e===t||RTYP.includes(t)&&e==='aufgaben');if(i<0)return false;l.splice(i,1);return true};
+ for(let i=0;i<B.length;i++){const t=B[i].typ;
+  if(RTYP.includes(t)&&!rt||t==='wiederholung'&&B[i+1]&&B[i+1].typ!=='partie'||weg(t))continue;
+  if(t==='lektion'){const sid=aktStufe(stand,S,gruppe);if(sid!=null)return{...lektionSchritt(S,sid,S.lektionen(sid,gruppe).find(x=>!stand.fertig[x.id]),gruppe),heute:t}}
+  else if(t==='regeln'){const R=S.lektionen(REGEL_STUFE,gruppe).filter(x=>!x.probe&&!stand.fertig[x.id]),L=R.find(x=>x.thema===B[i].thema)||R[0];if(L)return{...lektionSchritt(S,REGEL_STUFE,L,gruppe),heute:t}}
+  else if(HEUTE[t])return{art:t==='partie'?'spielen':'aufgaben',heute:t,klein:'Heute',titel:HTITEL[t],unter:t==='aufgaben'&&B[i].thema?themaName(B[i].thema):'',
+   thema:t==='wiederholung'?null:B[i].thema??null,leicht:t==='leicht',satz:HEUTE[t]}}
+ const frei=!B.length;return{art:'spielen',heute:frei?'frei':'fertig',klein:frei?'Heute ist frei':'Für heute fertig',titel:'Eine Partie spielen',unter:'Nur wenn du magst',satz:frei?HEUTE.frei:HEUTE.fertig}}
 // Satzende nur, wenn der Titel keins hat („Was ist eine Figur wert?“)
 const punkt=t=>/[.!?…]$/.test(t)?t:t+'.';
 
@@ -155,12 +177,12 @@ export const HILFE={0:['Stellen Sie eine Figur allein auf das Brett. Ihr Kind ze
  5:['Spielen Sie die ersten Züge langsam. Ihr Kind sagt zu jedem Zug, warum.','Zählen Sie nach zehn Zügen gemeinsam, wie viele Figuren schon mitspielen.'],
  6:['Spielen Sie mit Uhr, zehn Minuten für jeden, und schreiben Sie die Züge gemeinsam auf.','Üben Sie das Händeschütteln vor und nach der Partie, auch nach einer Niederlage.']};
 export const HILFE_IMMER=['Loben Sie, was Ihr Kind gesehen hat, nicht das Ergebnis.','Nach einem Fehler hilft die Frage: Was ist passiert? Mehr nicht.'];
-// Modell der Seite (rein). karten: Lernstand der Wiederholungen (sc-kinder-karten), plan: fertiger Plan oder null.
-export function elternDaten({stand,S,gruppe,karten=null,heute,plan=null}){
+// Modell der Seite (rein). karten: Lernstand der Wiederholungen (sc-kinder-karten), plan: fertiger Plan oder null, tag: wie bei naechster.
+export function elternDaten({stand,S,gruppe,karten=null,heute,plan=null,tag=null}){
  const ST=S.STUFEN.map(s=>{const l=S.lektionen(s.id,gruppe).filter(x=>!x.probe);return{id:s.id,titel:tx(s.titel,gruppe),gesamt:l.length,fertig:l.filter(x=>stand.fertig[x.id]).map(x=>tx(x.titel,gruppe))}}).filter(s=>s.fertig.length);
- const e=stand.pruefung?.ergebnis,n=naechster(stand,S,gruppe,heute),jetzt=S.STUFEN.find(s=>s.id===(n.stufe??stand.stufe))||S.STUFEN[0];
+ const e=stand.pruefung?.ergebnis,n=naechster(stand,S,gruppe,heute,tag),jetzt=S.STUFEN.find(s=>s.id===(n.stufe??stand.stufe))||S.STUFEN[0];
  const t=stand.turnier||null,rest=t?.datum?tageBis(heute,t.datum):null;
- return{sitzt:ST,pruefung:e?.kann?.length?e.kann.map(themaName):null,naechster:n,hilfe:[...(HILFE[n.art==='spielen'?6:jetzt?.id]||HILFE[0]),...HILFE_IMMER],
+ return{sitzt:ST,pruefung:e?.kann?.length?e.kann.map(themaName):null,naechster:n,hilfe:[...(HILFE[n.art==='spielen'&&!n.heute?6:jetzt?.id]||HILFE[0]),...HILFE_IMMER],
   wdh:karten?Object.values(karten.karten||{}).filter(c=>c?.typ==='kind').length:0,minuten:minutenJeTag(stand,heute),
   turnier:{datum:t?.datum||'',minuten:t?.minuten||15,rest,plan:rest!=null&&rest>=1?plan:null,min:plusTage(heute,TURNIER_MIN),max:plusTage(heute,TURNIER_MAX)},
   warnen:stand.partie?.warnen!==false}}
@@ -168,7 +190,8 @@ const plural=(n,e,m)=>`${n} ${n===1?e:m}`;
 const bausteinText=b=>`${plural(b.minuten,'Minute','Minuten')} ${TYP[b.typ]||b.typ}${b.thema&&b.typ!=='leicht'&&b.typ!=='partie'?` (${themaName(b.thema)})`:''}`;
 export function elternHtml(m){const N=m.naechster,T=m.turnier,sum=m.minuten.reduce((a,x)=>a+x.min,0),plan=T.plan||[];
  const uebTage=plan.filter(p=>p.bausteine.length).length,schnitt=uebTage?Math.round(plan.reduce((a,p)=>a+p.bausteine.reduce((b,x)=>b+x.minuten,0),0)/uebTage):0;
- const naechst=N.art==='lektion'?`Als Nächstes kommt die Stufe „${esc(N.titel)}“${N.unter?` mit der Lektion „${esc(N.unter)}“`:''}.`:N.art==='spielen'?'Ihr Kind hat den ganzen Weg geschafft. Jetzt helfen vor allem Partien.'
+ const naechst=N.heute&&N.art!=='lektion'?(N.heute==='fertig'?'Für heute hat Ihr Kind alles aus dem Trainingsplan geschafft.':N.heute==='frei'?'Heute ist im Trainingsplan ein freier Tag.'
+   :`Heute steht im Trainingsplan als Nächstes: ${TYP[N.heute]}${N.unter?` (${esc(N.unter)})`:''}.`):N.art==='lektion'?`Als Nächstes kommt die Stufe „${esc(N.titel)}“${N.unter?` mit der Lektion „${esc(N.unter)}“`:''}.`:N.art==='spielen'?'Ihr Kind hat den ganzen Weg geschafft. Jetzt helfen vor allem Partien.'
   :N.art==='pruefung'?'Ihr Kind hat die ersten Aufgaben angefangen. Danach weiß die App, wo es losgeht.':'Ihr Kind hat noch nicht angefangen. Zuerst fragt die App, was es schon kann.';
  const sitzt=m.sitzt.length?m.sitzt.map(s=>`<p class="ke-satz">In der Stufe „${esc(s.titel)}“ sind ${s.fertig.length} von ${plural(s.gesamt,'Lektion','Lektionen')} abgeschlossen: ${s.fertig.map(esc).join(', ')}.</p>`).join('')
   :'<p class="ke-satz">Noch ist keine Lektion abgeschlossen.</p>';
@@ -227,23 +250,30 @@ export function einrichten(ctx){const{S,save,vo,V}=ctx,seite=document.querySelec
  // offen: Unterseite, die gerade zu sehen ist; zeichnet tab('home') neu (lernen(), Einstellungen), bleibt sie stehen
  let offen=null,neu=null;const zeig=(html,satz,neu=null)=>{offen=neu;seite.innerHTML=html;document.querySelector('main').scrollTop=0;seite.querySelector('.lt')?.focus?.({preventScroll:true});if(satz)sag(satz)};
  const heim=()=>{offen=null;const h=home();zeig(h,letzt)};
- stufen().then(x=>{if(D)return;D=x;if(!offen&&document.querySelector('#page .kz-hallo'))seite.innerHTML=home()});
+ const neuStart=()=>{if(!offen&&document.querySelector('#page .kz-hallo'))seite.innerHTML=home()};
+ stufen().then(x=>{if(D)return;D=x;neuStart()});
+ // Trainingsplan (KZ.11 c): plan() aus kinder/turnier.js und die Rätselthemen aus kinder/lauf.js, erst geladen, wenn ein Turnier eingetragen ist
+ // (einmal; neu gezeichnet wird danach einmal, die Stufen zeichnen selbst neu, sobald sie da sind)
+ let P=null,RT=null,PL=null;const planLaden=()=>PL??=Promise.all([turnierPlan().then(p=>{P=p}),import('./lauf.js').then(L=>{RT=L.raetselThemen},()=>{})]);
+ const heuteTag=st=>{const d=st.turnier?.datum,h=tagVon(Date.now());if(!d||tageBis(h,d)<1)return null;if(!PL){planLaden().then(neuStart);return null}if(!P||!RT||!D)return null;
+  try{return tagAus(P({heute:h,turnier:d,minuten:st.turnier.minuten,stand:st}),h,RT(st,D,Zu.aktuell().gruppe))}catch{return null}};
+ const schritt=()=>{const st=lesen();return naechster(st,D||PROBE,Zu.aktuell().gruppe,tagVon(Date.now()),heuteTag(st))};
  seite.addEventListener('click',async e=>{const b=e.target.closest('.kd [data-kz]');if(!b)return;const k=b.dataset.kz,g=Zu.aktuell().gruppe;
   if(k==='nochmal')return nochmal();
   if(k==='tempo'){S.rate=naechstesTempo(S.rate);save();vo();const t=tempoName(S.rate);b.querySelector('span').textContent='Tempo: '+t;b.setAttribute('aria-label','Tempo: '+t);letzt=letzt||'So schnell spreche ich jetzt.';return nochmal()}
   if(k==='heim')return heim();
   if(k==='eltern')return eltern();
   if(k==='weg'){const f=()=>wegHtml({weg:weg(lesen(),D||PROBE,g),rate:S.rate});return zeig(f(),'Das ist dein Weg.',f)}
-  const art=k==='los'?naechster(lesen(),D||PROBE,g).art:k;
+  const s=k==='los'?schritt():null,art=s?s.art:k;
   // Ablauf auf der Bühne; danach führt tab('home') zurück, auf die Seite, die der Ablauf mit seite(renderer, satz) setzt, sonst zum Start
-  if(ctx.app&&LAEUFE.includes(art)){offen=null;lauf0=Date.now();const L=await import('./lauf.js');return L[art]({app:ctx.app,S:D||await stufen(),gruppe:g,seite:(f,satz)=>{offen=f;neu=satz},rate:()=>S.rate})}
+  if(ctx.app&&LAEUFE.includes(art)){offen=null;lauf0=Date.now();const L=await import('./lauf.js');return L[art]({app:ctx.app,S:D||await stufen(),gruppe:g,seite:(f,satz)=>{offen=f;neu=satz},rate:()=>S.rate,...s&&{schritt:s,thema:s.thema,leicht:s.leicht}})}
   const satz=BALD[art]||BALD.los,f=()=>baldHtml({titel:KACHELN.find(x=>x[0]===k)?.[1]||'Gleich geht’s los',satz,rate:S.rate});zeig(f(),satz,f)});
  // Übungszeit: ein Ablauf zählt vom Start bis zur Rückkehr zum Start (tab('home') ruft home())
  let lauf0=0;const buchen=()=>{if(!lauf0)return;const t0=lauf0;lauf0=0;try{schreibenStand(zeitDazu(lesen(),t0,Date.now()))}catch{}};
  // Für Eltern: erst die Hürde auf der Seite, dann die Seite selbst; zeichnet tab('home') neu, bleibt sie stehen (ohne neue Hürde)
  const eltern=async()=>{offen=null;seite.innerHTML=`<div class="pg kd ke"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt" tabindex="-1">Für Eltern</h2><div class="ke-h"></div></div>`;
   seite.querySelector('.lt')?.focus?.({preventScroll:true});if(S.voice)V.hush();const h=seite.querySelector('.ke-h');if(!await Zu.frageHuerde(h))return heim();if(!seite.contains(h))return;
-  const P=await turnierPlan();let plan=null;const f=()=>elternHtml(elternDaten({stand:lesen(),S:D||PROBE,gruppe:Zu.aktuell().gruppe,karten:karten(),heute:tagVon(Date.now()),plan}));
+  await planLaden();let plan=null;const f=()=>elternHtml(elternDaten({stand:lesen(),S:D||PROBE,gruppe:Zu.aktuell().gruppe,karten:karten(),heute:tagVon(Date.now()),plan,tag:heuteTag(lesen())}));
   const neuPlan=()=>{const t=lesen().turnier,heute=tagVon(Date.now()),r=t?.datum?tageBis(heute,t.datum):0;plan=null;if(r>=1)try{plan=P({heute,turnier:t.datum,minuten:t.minuten,stand:lesen()})}catch{}};
   const malen=()=>{const y=document.querySelector('main').scrollTop;seite.innerHTML=f();document.querySelector('main').scrollTop=y};
   neuPlan();zeig(f(),'',()=>{neuPlan();return f()});
@@ -258,5 +288,5 @@ export function einrichten(ctx){const{S,save,vo,V}=ctx,seite=document.querySelec
  let elternKlick=null;seite.addEventListener('click',e=>{const b=e.target.closest('.ke [data-ke]');if(b&&elternKlick)elternKlick(b)});
  // Wiederholungskarten (kinder/lauf.js, KARTEN), nur gezählt
  const karten=()=>{try{return JSON.parse(localStorage.getItem(Zu.sk('sc-kinder-karten')))}catch{return null}};
- function home(){buchen();if(offen){if(neu){sag(neu);neu=null}return offen()}const g=Zu.aktuell().gruppe,s=naechster(lesen(),D||PROBE,g);letzt=s.satz;return startHtml({zugang:Zu.aktuell(),schritt:s,rate:S.rate})}
+ function home(){buchen();if(offen){if(neu){sag(neu);neu=null}return offen()}const s=schritt();letzt=s.satz;return startHtml({zugang:Zu.aktuell(),schritt:s,rate:S.rate})}
  return home}

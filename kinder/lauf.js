@@ -9,7 +9,7 @@ import * as Ln from '../lernen.js';
 import {richtig} from './pruefung.js';
 import * as G from './gegner.js';
 import {AUFGABEN_THEMEN} from './turnier.js';
-import {tx,lesen,STAND,leisteHtml,naechster,baldHtml,BALD} from './ansicht.js';
+import {tx,lesen,STAND,leisteHtml,naechster,baldHtml,BALD,HEUTE,erledigtDazu,REGEL_STUFE} from './ansicht.js';
 
 // Höchstens so viele Sekunden zählt eine Aufgabe: Wer weggeht, beendet sonst die Prüfung (ZEIT in pruefung.js) und landet zu tief.
 export const SEK=60;
@@ -310,7 +310,10 @@ export function faellige(k,jetzt,ohne=''){const heute=Ln.tag(jetzt);
 
 // Schluss der Lektion: „Heute hast du gelernt: …“ mit dem Ziel; endet es auf „?“ oder „!“, kein Punkt dahinter
 export const gelerntSatz=ziel=>{const z=String(ziel).trim();return SATZ.gelernt+' '+(/[?!]$/.test(z)?z:z.replace(/\.$/,'')+'.')};
-export const lektion=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??Date.now(),n=naechster(lesen(st),h.S,g,datum(jetzt()));
+// h.schritt (großer Knopf, KZ.11 c): genau die Lektion, die der Knopf gezeigt hat, sonst der nächste Schritt des Wegs. Am Ende zählt sie als
+// Baustein des Tages (erledigtDazu): wie der Knopf sie nannte, sonst regeln für Stufe 6, lektion für die anderen.
+export const lektion=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??Date.now(),n0=h.schritt,
+  n=n0?.art==='lektion'&&h.S.lektionen(n0.stufe,g).some(x=>x.id===n0.id)?n0:naechster(lesen(st),h.S,g,datum(jetzt()));
  const L=n.art==='lektion'&&h.S.lektionen(n.stufe,g).find(x=>x.id===n.id);
  // Probelektionen (KL liefert die Stufe noch nicht): ruhiger Satz statt einer leeren Lektion; nichts wird abgehakt
  if(!L||L.probe){h.seite(()=>baldHtml({titel:n.titel||'Lektion',satz:BALD.lektion,rate:h.rate?.()??1}),BALD.lektion);return h.app().tab('home')}
@@ -331,7 +334,7 @@ export const lektion=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??
    if(r.abbruch)return raus();if(!await weiterOder(c))return raus()}
   for(const s of nach){if(vorbei())break;const r=await allein(c,{thema:L.thema,...s},g);if(r.abbruch)return raus();if(!await weiterOder(c))return raus()}
   // 3. Abschluss: abhaken, ein Satz, was gelernt wurde
-  const o=lesen(st);schreiben(st,{...o,fertig:{...o.fertig,[L.id]:datum(jetzt())}});
+  const o=lesen(st);schreiben(st,erledigtDazu({...o,fertig:{...o.fertig,[L.id]:datum(jetzt())}},n.heute||(L.stufe===REGEL_STUFE?'regeln':'lektion'),datum(jetzt())));
   c.B.arrows([]);c.B.hint([]);c.ask('');sag(c,gelerntSatz(tx(L.ziel,g)),'good',g);
   await c.choose([[KNOPF.start,1,1]]);c.alive();return c.tab('home')})};
 
@@ -343,7 +346,8 @@ export const lektion=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??
 // Stand: lesen().partie = {staerke, farbe:'w'|'b' (die letzte), warnen:boolean}. „Aufhören“ ändert die Stärke nicht.
 // h.fen (nur Tests): Startstellung; h.rng: Zufall des Gegners; c.analyse (falls da): Engine für Stärke 6 bis 8 (antwortet sie nicht,
 // zieht der Gegner wie Stärke 5).
-export const WARN_MAX=3,MIN_RUECK=2;
+// Als Baustein partie des Tages (KZ.11 c) zählt eine Partie, die zu Ende ging oder nach PARTIE_ZUEGE eigenen Zügen aufgehört wurde
+export const WARN_MAX=3,MIN_RUECK=2,PARTIE_ZUEGE=10;
 export const PSATZ={start:'Wir spielen eine Partie. Du spielst mit Weiß.',startS:'Wir spielen eine Partie. Du spielst mit Schwarz.',
  leichter:'Gut, ich spiele jetzt etwas leichter.',schwerer:'Gut, ich spiele jetzt etwas stärker.',
  sieg:'Matt! Du hast gewonnen.',niederlage:'Matt. Diesmal hat er gewonnen.',patt:'Patt. Das ist unentschieden.',remis:'Unentschieden. Keiner hat gewonnen.',
@@ -446,6 +450,7 @@ export const spielen=h=>{const st=speicher(h),S=h.S,stand0=lesen(st),p=partieSta
   if(ende){const neu=G.anpassen(staerke,ende==='patt'?'remis':ende),dazu=ganz(neu)===ganz(staerke)?'':' '+(neu>staerke?PSATZ.staerker:PSATZ.schwaecher);
    sag(c,PSATZ[ende]+dazu,ende==='sieg'?'good':undefined,h.gruppe);staerke=neu;sichern()}
   else c.say(PSATZ.aufgehoert);
+  if(ende||kindZuege.length>=PARTIE_ZUEGE)schreiben(st,erledigtDazu(lesen(st),'partie',datum(h.jetzt?.()??Date.now())));
   if(!ende&&!aufgehoert)return c.tab('home');
   await c.choose([[KNOPF.weiter,1,1]]);c.alive();
   const rb=kindZuege.length>=MIN_RUECK&&rueckblick(kindZuege);
@@ -468,7 +473,9 @@ async function zeigeTeil(c,t,farbe){const B=c.B;B.set(t.fen,{side:farbe});B.arro
 // Hilfe (die Figur markiert), zweiter: die Lösung als Pfeil, danach vorgespielt. Schwierigkeit im Stand (raetsel.stufe, Beginn 1): gleich
 // gelöst +1, mit Hilfe gleich, gezeigt −1; nur neue Rätsel zählen. Was Hilfe brauchte, wird eine Karte 'r|<id>' im Speicher KARTEN mit
 // typ 'raetsel' und der Stellung (die Lektionen und die Elternseite nehmen nur typ 'kind'); fällige kommen zuerst, höchstens WDH.
-// Keine Zahl, kein Zähler. Ist noch nichts gelernt, der ruhige Satz BALD.aufgaben. h.aufgaben (Tests): Daten; h.thema: nur dieses Thema.
+// Keine Zahl, kein Zähler. Ist noch nichts gelernt, der ruhige Satz BALD.aufgaben. h.aufgaben (Tests): Daten; h.thema: nur dieses Thema, ist
+// es (noch) nicht gelernt, alle gelernten (fällige Karten anderer Themen kommen trotzdem zuerst); h.leicht: nur Schwierigkeit 1, ohne sie zu
+// ändern (Tagesplan „Etwas Leichtes“). Eine ganze Runde zählt als Baustein aufgaben des Tages (erledigtDazu).
 export const RUNDE=5,R_STUFEN=5,GESEHEN=400,MATT_THEMEN=['matt1','grundreihe','schaefermatt'];
 export const RSATZ={los:'Hier kommen fünf Rätsel. Finde jedes Mal den besten Zug.',
  auftrag:{matt1:'Setze matt in einem Zug.',grundreihe:'Schau auf die Grundreihe. Wie setzt du matt?',schaefermatt:'Hier geht ein schnelles Matt. Findest du es?',
@@ -519,21 +526,22 @@ export async function raetselLoesen(c,r,g){const B=c.B,P=new Chess(r.fen),seite=
   if(i+1<r.zuege.length){await c.pause?.(600);c.alive();last=uciZug(P,r.zuege[i+1]);if(last)B.set(P.fen(),{side:seite,last})}}
  c.ask('');sag(c,mitLob(warum),'good',g);return{ok:!fehl,fehl,gezeigt:false,sek}}
 
-export const aufgaben=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??Date.now(),themen=raetselThemen(lesen(st),h.S,g).filter(t=>!h.thema||t===h.thema);
+export const aufgaben=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??Date.now(),alle=raetselThemen(lesen(st),h.S,g),nur=alle.filter(t=>t===h.thema),themen=nur.length?nur:alle;
  if(!themen.length){h.seite(()=>baldHtml({titel:'Rätsel',satz:BALD.aufgaben,rate:h.rate?.()??1}),BALD.aufgaben);return h.app().tab('home')}
  return h.app().start('Rätsel',async()=>{const c=h.app();let A;
   try{A=await aufgabenDaten(h.aufgaben)}catch{c.alive();c.say(SATZ.fehlt,'trap');await c.choose([[KNOPF.start,1,1]]);c.alive();return c.tab('home')}
   c.alive();const da=themen.filter(t=>A.themen?.[t]?.length),raus=async()=>{c.ask('');c.say(RSATZ.abbruch);await c.pause?.(1200);c.alive();return c.tab('home')};
   const k=kartenLesen(st),wdh=raetselKarten(k,jetzt()),runde=[];let falsch=false;
   c.say(RSATZ.los);if(wdh.length)c.say(SATZ.frueher);
-  for(let i=0;i<RUNDE;i++){const rs=lesen(st).raetsel||{},stufe=rs.stufe||1,w=wdh[i];
+  for(let i=0;i<RUNDE;i++){const rs=lesen(st).raetsel||{},stufe=h.leicht?1:rs.stufe||1,w=wdh[i];
    const r=w?{...w[1].a,id:w[0].slice(2),wdh:true}:raetselWahl(A,da,stufe,rs.gesehen,runde,h.rng);if(!r)break;
    if(!w&&i&&i===wdh.length)c.say(SATZ.neu);
    runde.push(r);const e=await raetselLoesen(c,r,g);c.alive();if(e.abbruch)return raus();if(e.fehl)falsch=true;
    const id='r|'+r.id;
    if(e.fehl||k.karten[id]){Ln.antwort(k,{id,typ:'raetsel'},{ok:!e.gezeigt,tipp:e.fehl>0,fehl:e.fehl,sek:e.sek,jetzt:jetzt()});k.karten[id].a={thema:r.thema,fen:r.fen,zuege:r.zuege,stufe:r.stufe};kartenSchreiben(st,k)}
-   if(!w){const o=lesen(st);schreiben(st,{...o,raetsel:{stufe:neueStufe(stufe,e),gesehen:[...(o.raetsel?.gesehen||[]),r.id].slice(-GESEHEN)}})}
+   if(!w){const o=lesen(st);schreiben(st,{...o,raetsel:{stufe:h.leicht?o.raetsel?.stufe||1:neueStufe(stufe,e),gesehen:[...(o.raetsel?.gesehen||[]),r.id].slice(-GESEHEN)}})}
    if(i<RUNDE-1&&!await weiterOder(c))return raus()}
+  schreiben(st,erledigtDazu(lesen(st),'aufgaben',datum(jetzt())));
   await c.pause?.(1200);c.alive();c.B.arrows([]);c.B.hint([]);c.ask('');sag(c,RSATZ.fertig+(falsch?' '+RSATZ.wieder:''),undefined,g);
   const w=await c.choose([[RKNOPF.nochmal,'n'],[KNOPF.start,1,1]]);c.alive();c.talk?.replaceChildren();return w==='n'?aufgaben(h):c.tab('home')})};
 
@@ -554,7 +562,7 @@ export async function festeSaetze({S,pruefung},g='k8',stufen=[0,1,2,3]){const{se
  const ohneLeben={einstieg:null,pruefung:null,stufe:null,fertig:{}};
  add('oberflaeche',SATZ.frage,SATZ.nein,naechster(ohneLeben,S,g).satz,naechster({...ohneLeben,einstieg:'ja',pruefung:{}},S,g).satz,
   naechster({...ohneLeben,einstieg:'ja',pruefung:{ergebnis:{}},stufe:S.STUFEN.at(-1).id,fertig:Object.fromEntries(S.STUFEN.flatMap(s=>S.lektionen(s.id,g)).map(l=>[l.id,1]))},S,g).satz,
-  'Das ist dein Weg.','So schnell spreche ich jetzt.',...Object.values(BALD));
+  'Das ist dein Weg.','So schnell spreche ich jetzt.',...Object.values(BALD),...Object.values(HEUTE));
  add('pruefung',SATZ.los,SATZ.weiter,SATZ.spaeter,SATZ.fehlt,'Wir fangen ganz vorne an.','Zuerst lernst du, wie die Figuren ziehen.','Als Nächstes lernst du die Eröffnung.',
   ...S.STUFEN.map(s=>'Wir starten mit: '+tx(s.titel,'k8')+'.'));
  for(const a of pruefung.a){const t=pruefung.t[a.thema]||{};antworten('pruefung',{art:t.art,text:a.text||t.text,hilfe:a.hilfe||t.hilfe,warum:a.warum||t.warum,wahl:t.wahl,ziel:a.ziel},false)}
