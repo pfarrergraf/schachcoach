@@ -20,6 +20,6 @@ import {Chess} from '../chess.js';import {vorfuehrung} from '../zeigen.js';impor
 test('ZG.4 Frage und Tipp jeder Lektion zeigen den gesuchten Zug nicht',()=>{const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m,F=[];let n=0;
  for(const L of LESSONS)for(const P of [{line:L.line,at:0},...[].concat(L.alt||[])]){const c=new Chess;for(const x of L.line.slice(0,P.at))c.move(M(x));
   for(const x of P.line){const f0=c.fen(),soll=c.move(M(x)).san;if(typeof x!='object'||Array.isArray(x))continue;
-   for(const t of [x.q,x.h].filter(Boolean)){n++;const v=vorfuehrung(t,{fen:f0,seite:L.side,eingabe:{fen:f0,seite:L.side}});
+   for(const [t,ziel] of [[x.q],[x.h,soll]].filter(a=>a[0])){n++;const v=vorfuehrung(t,{fen:f0,seite:L.side,ziel,eingabe:{fen:f0,seite:L.side}});
     if(v.bilder.some(b=>b.zug==soll))F.push(`${L.id} ${soll}: ${t}`)}}}
  assert.ok(n>1000,'Fragen und Tipps: '+n);assert.deepEqual(F,[])});

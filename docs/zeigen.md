@@ -101,17 +101,40 @@ Nichts bekommt eine Marke, wenn diese Bedingungen nicht greifen: ohne Farbe („
 Figur ihrer Art bekommt ohne Farbe keine Marke: Nach „Schwarz gewinnt die Dame.“ steht nur noch die Dame des Gewinners, und
 sie wäre die falsche.
 
-Offen sind danach vor allem Tipps (371) und Fragen (304) der Lektionen mit einer Figur, von der zwei derselben Farbe auf dem
-Brett stehen („Der Springer geht über den Rand.“, „Der Läufer ist angegriffen. Wohin?“), und Ziele ohne Farbe. Nächster Schritt:
-Der Tipp-Aufruf übergibt den gesuchten Zug, und „Der Springer“ wird zur ziehenden Figur, wenn Art und Farbe passen. Das macht
-die erste Tippstufe zur zweiten („Diese Figur ist gefragt“) und ist deshalb eine bewusste Entscheidung.
+Tipp mit gesuchtem Zug (ZG.10, dritter Teil): Der Tipp einer Lektion nennt die Figur oft nur mit Artikel, obwohl zwei
+derselben Art und Farbe auf dem Brett stehen („Der Springer geht über den Rand.“). Die App gibt deshalb bei jedem Tipp (`x.h`), solange
+das Brett auf den Zug wartet, den gesuchten Zug an `say()` (`{ziel}`): als Aufgabe ohne Frage, über den Knopf „Tipp“ und in der Partie mit Lektion („Wie ging
+das?“). Über `zgBezug` und `vorfuehrung` erreicht er `schritte()` als `opt.ziel`. Nennt ein Satz in der Stellung des Tipps die
+ziehende Figur, bekommt ihr Startfeld die Marke. Art und Linie müssen passen, die Rochade zählt als König. Als ziehend gilt die
+Figur so:
+
+- im Nominativ oder als bloßer Name am Satzanfang, nur im ersten Teilsatz: „Der Springer schlägt.“, „Der andere Läufer.“,
+  „f-Bauer.“, „Jetzt darf der e-Bauer.“;
+- nach dein… in jedem Teilsatz: „Die Dame steht ungedeckt, dein Springer hilft.“;
+- als Werkzeug: „Mit dem Läufer.“, „Vorwärts mit dem e-Bauern.“;
+- im Akkusativ nur nach Verben, die die eigene Figur bewegen: Bring, Entwickle, Zieh, Stell, Setz, Hol, Opfere, Führ.
+
+Keine Marke bekommt eine Figur nach Greif, Jag, Frag oder Tausch: „Greif den Springer an.“ meint die gegnerische Figur. Ebenso
+nichts nach einer Verneinung oder im Nebensatz: In „Nicht mit der Dame, sonst nimmt der Läufer sie.“ ist der Läufer der des
+Gegners. Auch in der Mehrzahl („Tausche erst die Damen.“) und bei einer Farbe, die nicht die eigene ist, bleibt sie aus. Das Begleitwort
+muss zum Geschlecht passen: Die Dame ist die einzige weibliche Figur. Umschreibt der Satz den Zug selbst („Der Bauer schlägt
+den Springer.“), nimmt `verdeckt()` den Zug heraus, und die Marke bleibt.
+
+Bewusste Entscheidung: Die erste Tippstufe wird damit zur zweiten („Diese Figur ist gefragt“). Der Text nennt die Figur schon,
+und die Marke zeigt nur, welche von zweien gemeint ist. Die Zähler der Lektion (`h`, `clean`) bleiben unverändert. Fragen
+(`x.q`) bekommen den Zug nie, denn bei „Und jetzt der Springer?“ verriete die Marke die Wahl. Das Werkzeug gibt den Zug genauso
+mit (`texte()`: `ziel` nur bei Tipps). So sind 167 Tipp-Texte aufgelöst, alle von Hand geprüft.
+
+Offen bleiben die Fragen der Lektionen (304), die übrigen Tipps (119, etwa „Ein Doppelschritt vor dem König.“, „Greif den Läufer
+an.“) und Ziele ohne Farbe. Fragen sollen sich nur aus dem Text klären, über eine Beziehung („ist angegriffen“ → die vom
+Gegner angegriffene Figur). Was übrig bleibt, wird eine enge Ausnahme mit Grund.
 
 <!-- ohne:anfang -->
-Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 773 offene Texte, 4 bewusst nicht gezeigt.
+Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 521 offene Texte, 4 bewusst nicht gezeigt.
 
 | Übungsform | offen | bewusst nicht gezeigt | Beispiele (offen) |
 |---|--:|--:|---|
-| Lektion | 744 | 0 | „Ein Doppelschritt vor dem König.“ „Der b-Bauer greift ihn an.“ „Greif den Läufer an.“ |
+| Lektion | 492 | 0 | „Ein Doppelschritt vor dem König.“ „Greif den Läufer an.“ „Wofür hast du den Bauern gegeben?“ |
 | Warum | 1 | 0 | „Du hast die Dame gegen einen Läufer gewonnen. Bring den König in Sicherheit und tausche bei günstigem Materialverhältnis weitere Figuren.“ |
 | Kofferpacken | 27 | 0 | „Die Dame verhindert die schwarze Rochade.“ „Dein König steht in der Mitte unsicher; die lange Rochade bringt ihn weg und den Turm auf die d-Linie.“ „Du öffnest die h-Linie für deinen Turm.“ |
 | Repertoire | 0 | 0 | – |

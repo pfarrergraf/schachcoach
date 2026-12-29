@@ -147,6 +147,16 @@
   angesehen, bei ZG.6 prüfen). Tests in `tests/zeigen-kurz.test.mjs` (Gerüst jetzt mit `pause`, `zgSkip`, Uhr auf Abruf). Gate
   grün auf Merge mit main 0648031 (994 Tests).
 
+- **ZG.10 zweiter Teil** (noch nicht abgehakt): Regel „bestimmte Figur ohne Feld“ in `schritte()` (`bestimmt`, `DET`, `WEG`):
+  Marke nur bei fester Farbe (dein/sein/ihr/weiße/schwarze; Nominativ = Figur des eigenen letzten Zugs; Satz nur aus der Figur =
+  eigene) und genau einer passenden Figur, nur in Sätzen ohne Zug. Gemessen: die Regel „einzige ihrer Art ohne Farbe“ traf in
+  „Die Dame ist weg.“, „Schwarz gewinnt die Dame.“, „Dafür hast du den b-Bauern gegeben.“ die falsche Figur, deshalb
+  weggelassen. Ebenso die Bindung an den letzten Zug im Tipp (dort der Zug des Gegners, gemeint die eigene Figur). Stichproben
+  von je 25 gelösten Texten von Hand geprüft. Werkzeug zählt Frage und Tipp einer Lektion verdeckt (`verdeckt()`) wie die App;
+  Ausnahme „Frage vor dem eigenen Zug“ zurückgenommen. Stand: 773 offen (Lektion 744: Tipps 371, Fragen 304; Kofferpacken 27),
+  4 bewusst nicht gezeigt (Widerlegung). Vorher 678 offen + 250 Fragen als Ausnahme. Commit d87c5bb, Gate grün auf Merge 2b0a909
+  (main 1d461cc, 1040 Tests).
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Züge eines Satzes ohne Variante gelten für die folgenden Sätze desselben Absatzes; Züge einer Variante nur im eigenen
@@ -198,10 +208,15 @@
 
 ## Nächster Schritt
 
-ZG.10 zweiter Teil: Erst messen, wie viele Tipps die Eindeutigkeitsregel löst (meist stehen zwei Türme oder Springer je Seite);
-löst sie wenig, übergibt der Tipp-Aufruf in `app.js` das Feld der ziehenden Figur (wie die zweite Tippstufe, bewusst entscheiden).
-Die Ausnahme „Frage vor dem eigenen Zug“ zurücknehmen oder eng fassen: `verdeckt()` schützt die Antwort schon. In `zeigen.js` eine bestimmte Figur ohne Feld markieren („Der Turm.“, „Der a-Bauer.“, „Greif den Springer
-an.“, „Sein König“), wenn die Farbe aus dem Text (dein/sein/weiß/schwarz) oder dem Ablauf folgt (Tipp: Seite am Zug; nach einem
-Zug: der Gegner) und genau eine solche Figur passt; sonst nichts. Dann `node tools/zeigen-abdeckung.mjs --ohne --schreiben`,
-Rest bewerten, bei 0 offenen in geführten Abläufen abhaken. Danach ZG.5 (`warumFrage` in `kette.js` soll die Stellung vor dem
-gefragten Zug an `say()` übergeben), ZG.7, ZG.6 (dabei die Leiste `#zgl` in 390 px ansehen).
+ZG.10 dritter Teil: Tipps und Fragen der Lektionen, deren Figur zweimal in derselben Farbe steht („Der Springer geht über den
+Rand.“). Der Tipp-Aufruf in `app.js` (`userMove`, Knopf „Tipp“: `say(x.h)`; ebenso `hint` um Zeile 556) übergibt den gesuchten
+Zug als Option über `say` → `zgText`/`zgBezug` → `vorfuehrung` → `schritte` (`opt.ziel`, SAN). In `bestimmt()` gilt dann:
+nur Nominativ („Der Springer …“) oder „dein“, Art = Figur des gesuchten Zugs → deren Startfeld. Nie der Akkusativ („Greif den
+Springer an.“ meint den gegnerischen). Nur Tipps, nicht Fragen: Bei „Und jetzt der Springer?“ verriete die Marke die Wahl.
+Fragen nur aus dem Text klären (Beziehung, etwa „ist angegriffen“), den Rest als enge Ausnahme mit Grund und Test. Kein neuer
+`say(`-Aufruf und kein dritter `zgText(` (Tests zählen). `texte()` gibt für `h` den Zug `M(x)` mit, damit das Werkzeug dasselbe
+sieht. Befund: Bei Frage und Tipp ist `B._can` schon gesetzt, `zgFrei` verhindert die Vorführung von selbst; sie läuft nur auf
+Antippen oder „Zeig es mir“ (dann verdeckt). Prüfen, ob bei wartendem Brett wenigstens Marken ohne Züge von selbst erscheinen.
+Die erste Tippstufe wird so zur zweiten („Diese Figur ist gefragt“): in `docs/zeigen.md` begründen, Zähler `h`/`clean` nicht
+anfassen. Danach `--ohne --schreiben`, Rest bewerten; ZG.10 erst bei 0 offenen in geführten Abläufen abhaken. Dann ZG.5
+(`warumFrage` in `kette.js` übergibt die Stellung vor dem gefragten Zug an `say()`), ZG.7, ZG.6 (Leiste `#zgl` in 390 px ansehen).
