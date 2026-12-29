@@ -208,7 +208,7 @@ const ABSCHNITT_DE={'Compromised Verteidigung':'f||Kompromissverteidigung','Old 
  "Knight's Tour Variante":'f||Rösselsprungvariante',"King's Head Eröffnung":'f||Königskopf-Eröffnung',"King David's Eröffnung":'f||König-David-Eröffnung',
  'King Walk Variante':'f||Königsmarschvariante','King March Linie':'f||Königsmarschlinie','Extended Bishop Swap':'m|erweitert|Läufertausch',
  'Drunken Knight Variante':'f||Variante des betrunkenen Springers','Bouncing Bishop Variante':'f||Variante des springenden Läufers','Double Spanish':'||Doppelspanisch',
- "Fool's Mate":'n||Narrenmatt','East Indische Verteidigung':'f|Ostindisch|Verteidigung',
+ "Fool's Mate":'n||Narrenmatt','Sea-Cadet Mate':'n||Seekadettenmatt','East Indische Verteidigung':'f|Ostindisch|Verteidigung',
  'Steinitz Deferred':'f|verzögert|Steinitz-Verteidigung','Dragon Formation':'f||Drachenformation','Dragon Transfer':'m||Übergang zum Drachen',
  'Neo-Catalan':'||Neo-Katalanisch','Neo-Catalan abgelehnt':'n|abgelehnt|Neo-Katalanisch','Semi-Slav':'||Halbslawisch','Pseudo-Slav':'||Pseudo-Slawisch',
  'Pseudo-Scandinavian':'||Pseudo-Skandinavisch','Pseudo-Catalan':'||Pseudo-Katalanisch','Pseudo-Spanish Variante':'f|pseudo-spanisch|Variante',
