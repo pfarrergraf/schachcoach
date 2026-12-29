@@ -1,0 +1,14 @@
+{
+  "lane": "ka",
+  "ready": null,
+  "done": false,
+  "waits_on": ["KU: Abspieler KU.2 und Einbau KU.3 für KA.3 (Durchsicht am Brett)", "kn: verlockende Fehler für Lucena (Versuch ohne Brücke); bis dahin als Lücke im Status"],
+  "wiring": [
+    "kurs-pruef --wert: Tablebase-Werte für Endspiele aus kurse/plan/endspiele.json (stellungen samt zuege, Sicht am Zug, auf Weiß umrechnen) selbst übernehmen statt Stockfish-cp; KA hat sie mit einem Skript außerhalb des Repos erzeugt, tests/kurse-pilot.test.mjs prüft sie gegen die Liste (Wunsch an KU, ca. 10 Zeilen)",
+    "kurse/index.json: n-turmmatt, n-schluesselfelder, n-lucena aufnehmen (node tools/kurs-pruef.mjs alle --index; nur Integrator); n-schluesselfelder bleibt entwurf, bis m-zugzwang als Musterkurs existiert",
+    "Statistik-Schritte ({stat}) für e-london: kurse/stufen.json von sf fehlt noch, Lücke"
+  ],
+  "questions": [],
+  "next": "Musterkurs kurse/m-griechisches-geschenk.json aus kurse/plan/muster.json (Paar london-ja/london-nein, je >=3 geht/gehtNicht aus >=3 Eröffnungen, belegte Partie, Merkspruch in kurse/merksprueche.json), Pilot-Test erweitern, ready; danach e-london (KA.1/KA.4).",
+  "round": {"turns": 45, "minutes": 75, "account": "c1"}
+}
