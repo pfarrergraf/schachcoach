@@ -4,7 +4,7 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1, VT.2 und VT.3 fertig (3 von 7). Gate grün auf `c9986f2` (nach Rebase auf `main`): `node --test tests/*.test.mjs` 699 von
+VT.1, VT.2 und VT.3 fertig (3 von 7). Gate grün auf `c5699d5` (nach Rebase auf `main`): `node --test tests/*.test.mjs` 699 von
 699, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). `ready` bleibt `null` bis VT.4 (Auftrag: „Nach VT.4
 `ready` setzen“).
 
