@@ -162,6 +162,8 @@ test('VT.8 f Name im Eintrag: jede Linie jedes Eintrags in vertiefung.json behä
   for(const z of L){for(let i=b.length;i<=z.length;i++){const w=z.slice(0,i).join(' '),N=Vt.nameImEintrag(O,E.zuege,w);if(!N)continue;n++;
    assert.equal(N.eroeffnung,E.name.eroeffnung,w);if(Vt.nameVon(O,w)?.eroeffnung!=E.name.eroeffnung)roh++}}}
  assert.ok(n>100,'genug Stellungen geprüft: '+n);assert.ok(roh>0,'ohne Bindung gäbe es Sprünge (sonst prüft der Test nichts)')});
+test('VT.8 f Namenszeile in app.js steht im Lauf von „Mehr wissen“ still (sonst „Hammer Gambit“ nach f6 e4 Sc6 in „Was Schwarz versuchen kann“)',()=>{
+ assert.match(fs.readFileSync(new URL('../app.js',import.meta.url),'utf8'),/if\(VTL\)return;const N=Vt\.nameNeu\(/)});
 test('VT.3 Namen: beim ersten Erreichen, nie zweimal hintereinander, nur an der benannten Stellung selbst',()=>{
  const O=Q.openings,schon=new Set,sag=w=>{const N=Vt.nameNeu(O,nach(w).fen,schon);if(!N)return null;schon.add(Vt.nameText(N));return Vt.satzName(N)};
  assert.equal(sag('d4'),'Das ist das Damenbauernspiel.');

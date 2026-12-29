@@ -5,7 +5,7 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 ## Fortschritt
 
 VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (a), (b), (f), (g) erledigt, (c) bis (e) offen. Gate grün im Worktree:
-`node --test tests/*.test.mjs` 937 von 937, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+`node --test tests/*.test.mjs` 938 von 938, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
@@ -25,6 +25,8 @@ Danach (d) häufige Fehler des Gegners in der Verwertung, (e) eigene Fallen und 
 - Jetzt: `Vt.nameImEintrag(O, basis, zuege)` – am Weg des Eintrags wie `nameVon`; dahinter ersetzt eine benannte Stellung den
   Namen nur bei derselben Eröffnung („Englund-Gambit, Soller Gambit“ ja, Nimzowitsch nie). Das Werkzeug setzt `name` damit
   (am eigenen Weg gleiches Ergebnis wie vorher, Daten unverändert); (c) gibt den Weg des Elterneintrags als basis.
+- Im Browser verhindert der Guard den Sprung (Test sichert ihn per Textvergleich in `app.js`); `nameImEintrag` ist die Bindung für
+  die tieferen Einträge aus (c).
 - `app.js` unverändert: Den Namen des Eintrags im Lauf über die Namenszeile zu zeigen kostete 40 Byte über der Startgrenze aus
   TE.7 (`tests/te.test.mjs` GRUND); verworfen, die Zeile bleibt im Lauf wie bisher stehen.
 - Tests: Pflichtfall 1.d4 e5 2.dxe5 Sc6 3.Lf4 → Englund-Gambit; d4 e5 dxe5 f6 e4 Nc6 bleibt Englund (nameVon sagt dort
