@@ -256,12 +256,11 @@
 
 ## Nächster Schritt
 
-Caro-Kann, Slawisch und Italienisch Stufe 2 liegen fertig und grün übereinander (Italienisch oben), alle drei warten auf
-die Textfreigabe (Frage `vr-texte-alle`). Kommt sie: `ready` auf den obersten grünen Commit. Gibt der Integrator nur einen
-Teil frei, die freigegebenen Commits per Rebase nach unten legen, Gate, `ready` auf den obersten davon.
-VR.3 ist noch nicht abgehakt: der Punkt nennt „danach der Rest des Repertoires“; in `repertoire.json` stehen außer den
-vier Kernsystemen `ander` (Schwarz gegen 1.c4, 1.Sf3 …, kern 0, maxply 14) und `bdrachen` (Beschleunigter Drache,
-„später“, kern 0). Nächste Scheibe: `ander` in `SYSTEME` aufnehmen (Start mehrere erste Züge), Umfang messen, Stufe 1
-rechnen erst nach Freigabe (Rechenzeit); `bdrachen` erst, wenn sein Repertoire steht (Frage `vr-rest`). Parallel möglich: VR.6 (Rechenzeit Stufe 2 je
-System, Zahl der festen Sätze in `docs/vorrat.md`).
+`ready` steht auf 15441ee: Caro-Kann, Slawisch und Italienisch Stufe 2 samt Folgen und Schnitt-Fix (Gate 1127/1127,
+check ok, auf main 7ec0e8e). Die Antwort `vr-frei` (08:58) hat die Textsperre aufgehoben, die Frage `vr-texte-alle`
+ist damit erledigt (Annahme: die Sätze aus dem Schnitt-Fix gehen in die nächste Fassung). Neu unter questions:
+`vr-ital` – die zwei Italienisch-Stellungen nach 4.c3 (…Lg4: d3 +0,45 gegen Db3 +1,16; …Sf6: d3 +0,23 gegen Sg5 +0,80,
+Tiefe 30) mit Häufigkeit und Begründung für den Eigentümer.
+Danach: VR.6 (Rechenzeit Stufe 2 je System, Zahl der festen Sätze in `docs/vorrat.md`), dann `ander` für VR.3 vorbereiten
+(in `SYSTEME`, Umfang messen, rechnen erst nach Antwort `vr-rest`).
 Kette nie aus dem Worktree neu starten; prüfen nur verankert: `pgrep -af '^node tools/vorrat.mjs rechnen'`.

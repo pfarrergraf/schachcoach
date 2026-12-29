@@ -1,10 +1,9 @@
 {
  "lane": "vr",
- "ready": null,
- "ready_base": null,
+ "ready": "15441ee",
+ "ready_base": "7ec0e8e",
  "done": false,
  "waits_on": [
-  "Integrator: Textfreigabe für vorrat/caro-folgen.json und vorrat/ital-folgen.json (oberster grüner Commit 8781a69; darunter Caro 4327067, Slawisch a1ae18c, Italienisch cb7461a), Frage vr-texte-alle",
   "Integrator: Antwort vr-rest, bevor für 'ander' gerechnet wird (Rechenzeit)"
  ],
  "wiring": [
@@ -16,20 +15,20 @@
  ],
  "questions": [
   {
-   "id": "vr-texte-alle",
-   "text": "Caro-Kann (4327067), Slawisch (a1ae18c), Italienisch (cb7461a) Stufe 2 und darüber 8781a69 (Gate grün 1119/1119, check ok) warten auf die Textfreigabe. 8781a69 behebt einen Fehler im Schnitt der Strafen: nach sieben Halbzügen zählte das Material mitten im Abtausch als Gewinn, obwohl der nächste Zug zurückschlägt – dadurch standen falsche Lehrsätze in den Folgen, z. B. 'Lxe3 … Dein Gegner gewinnt einen Läufer. Danach ist die Stellung ausgeglichen.' (fxe3 fehlte), in Caro-Kann vier solche Scheingewinne (u. a. '… gxf5 … gewinnt einen Läufer für einen Bauern', fxe5 schlägt zurück). London (schon vertont) und Slawisch sind davon nicht betroffen (Dateien unverändert). Gegen main ändern sich damit: Caro-Kann 9 Sätze neu, 29 entfallen, Titel 'Mit Schach auf a5 einen Läufer gewinnen' → '… einen Springer gewinnen' und 'Der Schlag auf f7 kostet einen Bauern' → 'Mit dem Schlag auf f7 einen Springer gewinnen'; Slawisch 1 neu, 5 entfallen; Italienisch 20 neu, 9 entfallen, Titel 'Mit dem Schlag auf c5 einen Bauern gewinnen' → '… auf d5 …'. Volle Satzlisten in lanes/status/vr.md (Abschnitte Slawisch und Italienisch Stufe 2). Darf ich ready auf 8781a69 setzen? Bei Teilfreigabe lege ich die freigegebenen Commits per Rebase nach unten (8781a69 gehört zu Caro und Italienisch).",
-   "since": "2026-12-29T09:40"
-  },
-  {
    "id": "vr-rest",
    "text": "VR.3 nennt 'danach der Rest des Repertoires'. In repertoire.json stehen außer den vier Kernsystemen noch 'ander' (Schwarz gegen 1.c4, 1.Sf3 …, kern 0, maxply 14) und 'bdrachen' (Beschleunigter Drache, 'später', kern 0). Vorschlag: 'ander' vorbereiten (SYSTEME, Umfang messen, Tests) und nach deiner Freigabe Stufe 1 und 2 rechnen (Schätzung kommt nach der Messung), 'bdrachen' erst, wenn sein Repertoire steht; VR.3 hake ich erst danach ab. Ist der Rest nicht gemeint, hake ich VR.3 sofort ab.",
    "since": "2026-12-29T09:15"
+  },
+  {
+   "id": "vr-ital",
+   "since": "2026-12-29T10:30",
+   "text": "Für den Eigentümer (Antwort vr-frei): zwei Repertoirezüge in Italienisch nach 1.e4 e5 2.Sf3 Sc6 3.Lc4 d6 4.c3, Stufe 2, Stockfish Tiefe 30, Werte aus Sicht von Weiß, Häufigkeit aus human.json. (1) Nach 4…Lg4 (432 Partien): Repertoire 5.d3 +0,45 (18 % der Partien) gegen Vorrat 5.Db3 +1,16 (10 %); die häufigsten Züge d4 +0,54 (29 %) und h3 +0,53 (25 %) liegen dazwischen. Db3: der Läufer hat c8 verlassen, die Dame greift b7 und f7 zugleich an, Schwarz muss einen Bauern geben oder sich mit Dd7 verbiegen. d3: ruhig und solide, stützt e4 und öffnet den Läufer c1, lässt Schwarz aber die Fesselung ohne Zugeständnis behalten. (2) Nach 4…Sf6 (330 Partien): Repertoire 5.d3 +0,23 (34 %) gegen Vorrat 5.Sg5 +0,80 (9 %). Sg5: greift f7 zusammen mit dem Läufer c4 doppelt an, die Hauptantwort 5…d5 6.exd5 kostet Schwarz zunächst einen Bauern. d3: hält e4 und den ruhigen Aufbau des Repertoires zusammen, gibt aber den Druck auf f7 her. Frage: je Stellung d3 behalten oder auf Db3 bzw. Sg5 umstellen? Umstellen macht die Spur bt in repertoire.json; danach packt vr neu (ohne Rechnung)."
   }
  ],
- "next": "Oberster grüner Commit 8781a69 (Schnitt-Fix + Caro/Ital-Folgen neu) über Italienisch cb7461a, Slawisch a1ae18c, Caro 4327067 – alle warten auf vr-texte-alle. Freigabe aller: ready = oberster grüner feat/fix-Commit (nach Rebase SHA neu: git log --oneline main..HEAD | grep -E 'feat\\(vr\\)|fix\\(vr\\)' | head -1). Teilfreigabe: freigegebene Commits per Rebase nach unten (8781a69 berührt caro- und ital-folgen; nur Slawisch frei = a1ae18c unter Caro legen; Konflikte in vorrat/*-folgen.json durch 'node tools/vorrat.mjs folgen alle' lösen), Gate, ready auf den obersten freigegebenen. Ohne Antwort: (a) VR.3-Rest vorbereiten ohne zu rechnen: System 'ander' aus repertoire.json (schwarz.systeme, kern 0, maxply 14; Graph ab wurzel ansehen, Startzüge 1.c4, 1.Sf3 …) in SYSTEME von tools/vorrat.mjs aufnehmen; SYSTEME hat ein festes 'vor' (eine Zugfolge) – prüfen, wie pfade()/abdeckung()/rechne() mehrere erste Gegnerzüge tragen (Schwarz: Startstellung vor='' mit Gegner am Zug); Umfang messen wie 'Umfang vor dem Rechnen' im Statusbericht; Schätzung in vr-rest nachtragen; Rechnung erst nach Freigabe (Kette nicht aus dem Worktree starten). (b) VR.6 in docs/vorrat.md: Rechenzeit Stufe 2 (London 141, Caro 83, Slawisch 20, Italienisch 41 min, je 16×1), Zahl der festen Sätze; 'Verschiedene Schritttexte' (London 25, Caro 22, Slawisch 7, Italienisch 27) sind veraltet – Zählweise herausfinden (so filtern, bis git show main~N:vorrat/london-folgen.json 25 ergibt) und neu zählen. Neue Folgen-Dateien ändern gesprochene Sätze nur nach Textfreigabe. Prüfen nur verankert: pgrep -af '^node tools/vorrat.mjs rechnen'.",
+ "next": "ready 15441ee (Caro, Slawisch, Italienisch Stufe 2 + Schnitt-Fix; Textfreigabe vr-frei 08:58, main offen). Nach dem Merge ready auf null. Dann ohne Antwort auf vr-rest: (a) VR.6 in docs/vorrat.md: Rechenzeit Stufe 2 (London 141, Caro 83, Slawisch 20, Italienisch 41 min, je 16×1), Zahl der festen Sätze; 'Verschiedene Schritttexte' (London 25, Caro 22, Slawisch 7, Italienisch 27) sind veraltet – Zählweise herausfinden (so filtern, bis git show main~N:vorrat/london-folgen.json 25 ergibt) und neu zählen; VR.6 abhaken. (b) VR.3-Rest vorbereiten ohne zu rechnen: System 'ander' aus repertoire.json (schwarz.systeme, kern 0, maxply 14; Startzüge 1.c4, 1.Sf3 …) in SYSTEME von tools/vorrat.mjs aufnehmen; SYSTEME hat ein festes 'vor' – prüfen, wie pfade()/abdeckung()/rechne() mehrere erste Gegnerzüge tragen; Umfang messen wie 'Umfang vor dem Rechnen' im Statusbericht; Schätzung in vr-rest nachtragen; Rechnung erst nach Freigabe. Antwort vr-ital: bt stellt repertoire.json um, dann node tools/vorrat.mjs packen ital und folgen ital, Gate, ready. Prüfen nur verankert: pgrep -af '^node tools/vorrat.mjs rechnen'.",
  "round": {
-  "turns": 60,
-  "minutes": 45,
+  "turns": 10,
+  "minutes": 15,
   "account": "c1"
  }
 }
