@@ -313,7 +313,7 @@ Fehlt die Farbe im Text, entscheidet die Beziehung im Satz (ZG.10, vierter Teil)
 - Sonst das letzte Verb vor der Figur im selben Teilsatz, wenn der Lernende handelt: Befehl am Satzanfang („Greif die Dame
   an.“), du-Form („Wie bringst du den König in Sicherheit?“) oder „Welcher Zug …“. Zwischen Verb und Figur stehen nur Füllwörter
   (du, dir, jetzt, erst, wieder, zugleich …). Bring, Zieh, Stell, Setz, Entwickle, Führ, Sichere, Aktiviere, Verbinde, Schaff,
-  Rette, Behalte meinen die eigene Figur. Greif, Jag, Frag, Vertreib, Fessel, Triff meinen die gegnerische. Nimm, Schlag und
+  Rette, Behalte meinen die eigene Figur. Greif, Jag, Frag, Vertreib, Verjag, Fessel, Triff meinen die gegnerische. Nimm, Schlag und
   „hol dir“ oder „hol … zurück“ meinen die gegnerische, die man schlagen kann. „mit dem …“ ist das Werkzeug (eigen), „gegen
   die …“ das Ziel (gegnerisch, nicht beim Tausch „den Läufer gegen den Springer“).
 - Unter zwei gleichen entscheidet nur eine Beziehung, die am Brett stimmt: angegriffen, gibt Schach, kann geschlagen werden;
