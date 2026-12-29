@@ -25,12 +25,25 @@ export const TIEFE=24,TIEF=30,MULTI=3,MAXPLY=28,ENTSCHIEDEN=300,FADEN=16,PROZESS
 // Systeme in der Reihenfolge von TASKS.md (VR.2, VR.3). vor = feste Züge ab der Grundstellung, danach verzweigt der Baum.
 // fest = so viele eigene Züge nach `vor` müssen dem Repertoire folgen, damit eine Falle zum System gehört.
 // gruppe = Gruppe der Lektionen (lessons.js), unter der die fertigen Folgen (VR.4) stehen.
+// teil = System in repertoire.json (Feld s der Knoten) ohne feste Startzüge: an der Wurzel nur dessen Züge (hVon).
 export const SYSTEME={
  london:{name:'Londoner System',seite:'w',rep:'weiss',vor:'',fest:2,erst:'d4',gruppe:'Londoner System (Weiß)'},
  caro:{name:'Caro-Kann',seite:'b',rep:'schwarz',vor:'e4',fest:1,gruppe:'Caro-Kann (Schwarz)'},
  slaw:{name:'Slawisch',seite:'b',rep:'schwarz',vor:'d4 d5 c4',fest:1,gruppe:'Slawisch (Schwarz)'},
  ital:{name:'Italienisch',seite:'w',rep:'weiss',vor:'e4 e5 Nf3 Nc6',fest:1,gruppe:'Italienisch und Evans-Gambit (Weiß)'},
+ ander:{name:'Gegen Nebenzüge (1.c4, 1.Sf3 …)',seite:'b',rep:'schwarz',vor:'',teil:'ander',fest:1},
 };
+const start=S=>{const c=new Chess;for(const m of S.vor?S.vor.split(' '):[])c.move(m);return c};
+// EPD der Wurzel eines Teilsystems (sonst null)
+export const wurzelVon=id=>SYSTEME[id]?.teil?epd(start(SYSTEME[id]).fen()):null;
+// human.json, wie der Baum eines Systems es sieht. Teilsystem: human.json kennt an der Grundstellung nur die vier
+// häufigsten Züge; dort stehen stattdessen die Züge, deren Knoten in repertoire.json zum System gehören, mit der Zahl der
+// Partien nach dem Zug (human.json) und dem Anteil an allen Partien des Systems. Sonst human.json unverändert.
+const hSicht=new WeakMap;
+export function hVon(id,D){const S=SYSTEME[id];if(!S?.teil)return D.H;let G=hSicht.get(D.H);if(!G)hSicht.set(D.H,G=new Map);if(G.has(id))return G.get(id);
+ const R=D.R[S.rep],i=R.systeme.findIndex(s=>s.id==S.teil),w=R.k[R.wurzel],c=start(S),L=[];
+ for(const x of [w.e,...(w.a||[]),...(w.g||[])])if(x&&R.k[x.n]?.s===i){const d=new Chess(c.fen());if(!d.move(x.m))continue;const n=D.H[epd(d.fen())]?.[0];if(n)L.push([x.m,n])}
+ const N=L.reduce((a,[,n])=>a+n,0),H=Object.create(D.H);H[epd(c.fen())]=[N,L.sort((a,b)=>b[1]-a[1]).map(([m,n])=>[m,+(n/N).toFixed(4)])];G.set(id,H);return H}
 
 // Repertoire als Abbildung EPD -> eigener Zug (repertoire.json, Graph k ab wurzel)
 export function repertoire(R){const M=new Map,seen=new Set;
@@ -52,9 +65,9 @@ export function lektionsLinien(L){const aus=[];
 
 // Fallen eines Systems: traps.json und Lektionen außer `main` (D.L, Hauptlinie), wenn die Linie mit `vor` beginnt und
 // die ersten `fest` eigenen Züge danach dem Repertoire folgen. -> {fallen:[Name], zwang: Map EPD -> Map SAN -> Name der Falle ('' vor dem Fallenzug)}
-export function zwangslinien(id,D,rep=repertoire(D.R[SYSTEME[id].rep])){const S=SYSTEME[id],v=S.vor?S.vor.split(' '):[];
- const passt=z=>{const c=new Chess;
-  if(v.some((m,i)=>z[i]!=m))return false;let eig=0;for(let i=0;i<z.length;i++){const am=c.turn();
+export function zwangslinien(id,D,rep=repertoire(D.R[SYSTEME[id].rep])){const S=SYSTEME[id],v=S.vor?S.vor.split(' '):[],w0=wurzelVon(id);
+ const erste=w0&&new Set(hVon(id,D)[w0][1].map(([m])=>m)),passt=z=>{const c=new Chess;
+  if(v.some((m,i)=>z[i]!=m)||erste&&!erste.has(z[v.length]))return false;let eig=0;for(let i=0;i<z.length;i++){const am=c.turn();
    if(i>=v.length&&am==S.seite&&eig<S.fest){const r=rep.get(epd(c.fen()));if(r&&r!=z[i])return false;if(!r&&S.erst&&i==0&&z[i]!=S.erst)return false;eig++}
    try{if(!c.move(z[i]))return false}catch{return false}}return true},T=D.T.filter(t=>passt(t.line.split(' ')));
  const zwang=new Map,add=(l,name,ab)=>{const c=new Chess;for(const [i,m] of l.entries()){const e=epd(c.fen());if(!zwang.has(e))zwang.set(e,new Map);
@@ -67,19 +80,19 @@ export function zwangslinien(id,D,rep=repertoire(D.R[SYSTEME[id].rep])){const S=
 // Baum ohne Engine ablaufen. Eigene Stellung: Repertoirezug, sonst book.json, elite.json, human.json (Ersatz für den
 // besten Zug). Gegner: Züge ab 2 % (human.json), dazu der häufigste Großmeisterzug als Ersatz für die beste Verteidigung,
 // dazu die Fallenlinien. Ohne Daten vor Zug 14 läuft eine Linie mit je einem Zug weiter (gezählt, nicht gespielt).
-export function zaehle(id,D){const S=SYSTEME[id],rep=repertoire(D.R[S.rep]),k=new Map;let rest=0,restNodes=[];
- const H=D.H,El=D.E,B=D.B;
+export function zaehle(id,D,{maxply}={}){const S=SYSTEME[id],rep=repertoire(D.R[S.rep]),k=new Map,MP=maxply||S.maxply||MAXPLY,w0=wurzelVon(id);let rest=0,restNodes=[];
+ const H=hVon(id,D),El=D.E,B=D.B;
  const eigeneZuege=(c,e)=>{const m=rep.get(e)||top(B[e],v=>v[0])||El[e]?.[1]?.[0]?.[0]||H[e]?.[1]?.[0]?.[0];return m?[m]:[]};
  const {fallen,zwang}=zwangslinien(id,D,rep);
  const lauf=(c,ply)=>{const e=epd(c.fen());if(k.has(e))return;const eigen=c.turn()==S.seite,h=H[e];
-  const node={ply,eigen,p:h?.[0]||0,z:[],extra:0,falle:zwang.has(e)};k.set(e,node);if(ply>=MAXPLY||c.isGameOver())return;
+  const node={ply,eigen,p:h?.[0]||0,z:[],extra:0,falle:zwang.has(e)};k.set(e,node);if(ply>=MP||c.isGameOver())return;
   let z;if(eigen){z=eigeneZuege(c,e);node.extra=(h?.[1]||[]).filter(([m,a])=>a>=K.ANTEIL_MIN&&!z.includes(m)).length}
-  else{z=(h?.[1]||[]).filter(([,a])=>a>=K.ANTEIL_MIN).map(([m])=>m);const g=El[e]?.[1]?.[0]?.[0]||(h?null:top(B[e],v=>v[0]));if(g&&!z.includes(g))z.push(g)}
+  else{z=(h?.[1]||[]).filter(([,a])=>a>=K.ANTEIL_MIN).map(([m])=>m);const g=El[e]?.[1]?.[0]?.[0]||(h?null:top(B[e],v=>v[0]));if(g&&!z.includes(g)&&e!==w0)z.push(g)}
   for(const m of zwang.get(e)?.keys()||[])if(!z.includes(m))z.push(m);
-  if(!z.length){rest+=MAXPLY-ply;restNodes.push(e);return}
+  if(!z.length){rest+=MP-ply;restNodes.push(e);return}
   for(const m of z){const d=new Chess(c.fen());if(!d.move(m))continue;node.z.push(m);lauf(d,ply+1)}};
  const c=new Chess;for(const m of S.vor?S.vor.split(' '):[])c.move(m);lauf(c,c.history().length);
- return{id,k,rest,restNodes,fallen}}
+ return{id,k,rest,restNodes,fallen,maxply:MP}}
 
 // Ersatzpaket mit der gezählten Form, um die ausgelieferte Größe (gzip) zu schätzen: je eigener Stellung drei Varianten
 // plus die häufigen Züge, je nicht weiterverfolgtem Zug eine Folge von acht Halbzügen, Gründe ab „ungenau“. Linien ohne
@@ -94,8 +107,8 @@ export function ersatz(Z,D){let n=7;const rnd=()=>(n=(n*1103515245+12345)%214748
    if(hm){o.a=hm[1];o.n=Math.round(hm[1]*p)}if(!weiter.includes(m))o.f=folge(d.fen());if(dd>=50)o.r=satz(m);z.push(o)}
   k[e]={e:[Math.floor(rnd()*200)-100,TIEFE],...(p?{p}:{}),z}};
  for(const [e,x] of Z.k)knoten(e,x.eigen,x.z,x.extra,x.p,D.H[e]?.[1]);
- for(const e0 of Z.restNodes){const c=new Chess(e0+' 0 1');for(let i=Z.k.get(e0).ply;i<MAXPLY;i++){const L=c.moves();if(!L.length)break;const m=pick(L);c.move(m);
-  const e=epd(c.fen());if(k[e]||i+1>=MAXPLY)continue;const nx=c.moves();if(!nx.length)break;knoten(e,c.turn()==SYSTEME[Z.id].seite,[pick(nx)],0,0,null)}}
+ for(const e0 of Z.restNodes){const c=new Chess(e0+' 0 1');for(let i=Z.k.get(e0).ply;i<Z.maxply;i++){const L=c.moves();if(!L.length)break;const m=pick(L);c.move(m);
+  const e=epd(c.fen());if(k[e]||i+1>=Z.maxply)continue;const nx=c.moves();if(!nx.length)break;knoten(e,c.turn()==SYSTEME[Z.id].seite,[pick(nx)],0,0,null)}}
  const s=JSON.stringify({v:1,id:Z.id,k});return{stellungen:Object.keys(k).length,roh:s.length,gzip:zlib.gzipSync(s,{level:9}).length}}
 
 // ---- Rechnen (VR.2, VR.3) in zwei Stufen ----
@@ -128,12 +141,14 @@ const sanVon=merke((fen,uci)=>{try{const c=new Chess(fen);return c.move({from:uc
 const nach=merke((fen,m)=>{try{const c=new Chess(fen);return c.move(m)?c.fen():null}catch{return null}});
 const vorbei=merke(fen=>new Chess(fen).isGameOver());
 
+// Kontext für kinder, gewichte und stelle: Repertoire, human.json aus Sicht des Systems (hVon), Fallen, Wurzel, letzter Halbzug
+export const kontext=(id,D,rep=repertoire(D.R[SYSTEME[id].rep]),zwang=zwangslinien(id,D,rep).zwang)=>({S:SYSTEME[id],rep,H:hVon(id,D),zwang,wurzel:wurzelVon(id),maxply:SYSTEME[id].maxply||MAXPLY});
 // Züge, mit denen der Baum nach einer gerechneten Stellung weitergeht (rein; Tests ohne Engine)
-export function kinder(fen,r,{S,rep,H,zwang,ply,maxply=MAXPLY}){const e=epd(fen),eigen=fen.split(' ')[1]==S.seite,z=[...(zwang.get(e)?.keys()||[])];
+export function kinder(fen,r,{S,rep,H,zwang,ply,maxply=MAXPLY,wurzel=null}){const e=epd(fen),eigen=fen.split(' ')[1]==S.seite,z=[...(zwang.get(e)?.keys()||[])];
  if(vorbei(fen)||!r.l.length)return z;
  const cp=r.l[0].cp,v=eigen?cp:-cp;if(ply>=maxply||Math.abs(v)>=ENTSCHIEDEN)return z;
  const best=sanVon(fen,r.l[0].pv[0]),L=eigen?[rep.get(e)||best]:[...(H[e]?.[1]||[]).filter(([,a])=>a>=K.ANTEIL_MIN).map(([m])=>m),best];
- for(const m of L)if(m&&!z.includes(m))z.push(m);return z}
+ for(const m of L)if(m&&!z.includes(m)&&!(e===wurzel&&!H[e][1].some(y=>y[0]==m)))z.push(m);return z}// Teilsystem: an der Wurzel nur seine Züge
 
 // Gewicht je Kind (Anteil der Partien, die von hier aus dorthin gehen) und ob es auf der Hauptlinie liegt (rein).
 // Eigener Zug 1. Gegner: Anteil aus human.json, die beste Verteidigung mindestens ANTEIL_MIN; ohne Statistik trägt der
@@ -160,7 +175,7 @@ export async function stelle(E,fen,{S,rep,H,zwang},tiefe=STUFEN[1].basis){const 
 // gespeicherter Zeile ab der nötigen Tiefe wird nicht neu gerechnet (tiefere Werte aus früheren Läufen gelten weiter).
 // min: Stellungen mit kleinerem p entfallen (Fallenlinien nie); bis: Zeitpunkt (ms), danach keine neue Stellung mehr.
 // -> {stellungen (gerechnet oder übernommen), neu, ausgelassen (unter min), schwelle (kleinstes p im Baum), zeit (true: bis erreicht)}
-export async function rechne(id,D,{E,datei,maxply=MAXPLY,stufe=1,min=0,bis=Infinity,log=()=>{}}){const S=SYSTEME[id],rep=repertoire(D.R[S.rep]),{zwang}=zwangslinien(id,D,rep),ctx={S,rep,H:D.H,zwang};
+export async function rechne(id,D,{E,datei,maxply,stufe=1,min=0,bis=Infinity,log=()=>{}}){const S=SYSTEME[id],rep=repertoire(D.R[S.rep]),{zwang}=zwangslinien(id,D,rep),ctx=kontext(id,D,rep,zwang);maxply||=ctx.maxply;
  const {basis,schluessel}=STUFEN[stufe],fertig=lies(datei),t0=Date.now(),offen=new Map,fertigJetzt=new Set,heap=[];
  let neu=0,ausgelassen=0,schwelle=1,zeit=false,aktiv=0,warten=[],zuletzt=0;
  // Max-Heap über [Rang, EPD]; Fallenlinien zuerst (Rang 2 + p), veraltete Einträge werden beim Ziehen übersprungen
@@ -195,7 +210,7 @@ const sanFolgeRoh=merke((fen,pv)=>{const c=new Chess(fen),f=[];for(const u of pv
 const sanFolge=(fen,pv)=>{const s=sanFolgeRoh(fen,pv.slice(0,FOLGE).join(','));return s?s.split(' '):[]};
 // luecken (Liste, wird gefüllt): Repertoirezüge, die der Baum spielen würde, deren Folgestellung aber nicht gerechnet ist
 // ({e, m}); am Halbzug-Ende und ab ±ENTSCHIEDEN fehlt nichts. Kopf `rep`: Prüfsumme (repPruef) und Zahl der Lücken.
-export function packe(id,D,M,{erzeugt=new Date().toISOString().slice(0,10),luecken=[],schwelle=0}={}){const S=SYSTEME[id],rep=repertoire(D.R[S.rep]),{zwang}=zwangslinien(id,D,rep),ctx={S,rep,H:D.H,zwang};
+export function packe(id,D,M,{erzeugt=new Date().toISOString().slice(0,10),luecken=[],schwelle=0}={}){const S=SYSTEME[id],rep=repertoire(D.R[S.rep]),{zwang}=zwangslinien(id,D,rep),ctx=kontext(id,D,rep,zwang);
  const namen=new Map(Object.entries(D.O||{})),fens=new Map,ply=new Map,pk=new Map,gekuerzt=new Map;
  const c=new Chess;for(const m of S.vor?S.vor.split(' '):[])c.move(m);let ebene=[c.fen()],p0=c.history().length;fens.set(epd(c.fen()),c.fen());ply.set(epd(c.fen()),p0);pk.set(epd(c.fen()),1);
  const kids=new Map;// EPD -> [[SAN, Kind-EPD]]
@@ -208,7 +223,7 @@ export function packe(id,D,M,{erzeugt=new Date().toISOString().slice(0,10),lueck
     L.push([m,k]);
     if(!fens.has(k)){fens.set(k,f);ply.set(k,ply.get(e)+1);nx.push(f)}if(ply.get(k)>ply.get(e))pk.set(k,(pk.get(k)||0)+pz)}kids.set(e,L)}ebene=nx;p0++}
  const k={};
- for(const [e,fen] of fens){const r=M.get(e);if(!r)continue;const eigen=fen.split(' ')[1]==S.seite,best=r.l[0]?.cp??0,h=D.H[e],p=h?.[0]||0,z=[],im=new Map(kids.get(e)||[]);
+ for(const [e,fen] of fens){const r=M.get(e);if(!r)continue;const eigen=fen.split(' ')[1]==S.seite,best=r.l[0]?.cp??0,h=ctx.H[e],p=h?.[0]||0,z=[],im=new Map(kids.get(e)||[]);
   const add=(m,cp,t,pv)=>{if(z.some(y=>y.m==m))return;const d=Math.max(0,best-cp),o={m,k:z.length?(art(d)=='b'?'g':art(d)):'b',d,t};
    const hm=h?.[1]?.find(y=>y[0]==m);if(hm){o.a=hm[1];o.n=Math.round(hm[1]*p)}
    const f=nach(fen,m);if(!im.has(m)&&pv){const s=sanFolge(f,pv);if(s.length)o.f=s.join(' ')}
@@ -232,9 +247,9 @@ export function repPruef(P,rep){const L=Object.keys(P.k).filter(e=>e.split(' ')[
 // -> Liste der Befunde (leer = in Ordnung): Format, legale Züge und Folgen, jeder Wert mit Tiefe, Art passt zum Abstand,
 // Anteil, Partien und p wie in human.json, rep:1 genau am Repertoirezug, Prüfsumme und Tiefen im Kopf.
 const repVon=new WeakMap,repGemerkt=R=>{if(!repVon.has(R))repVon.set(R,repertoire(R));return repVon.get(R)};
-export function pruefe(P,D){const S=SYSTEME[P.id],aus=[],rep=S?repGemerkt(D.R[S.rep]):new Map,T=[],tief=t=>Number.isInteger(t)&&t>0;
+export function pruefe(P,D){const S=SYSTEME[P.id],aus=[],rep=S?repGemerkt(D.R[S.rep]):new Map,T=[],tief=t=>Number.isInteger(t)&&t>0,HS=S?hVon(P.id,D):D.H;
  if(!S)return['unbekanntes System '+P.id];if(P.v!==V||P.seite!==S.seite)aus.push('Kopf: v oder seite falsch');
- for(const [e,x] of Object.entries(P.k)){const c=(()=>{try{return new Chess(e+' 0 1')}catch{return null}})(),h=D.H[e],eigen=e.split(' ')[1]==P.seite,w=e+':';
+ for(const [e,x] of Object.entries(P.k)){const c=(()=>{try{return new Chess(e+' 0 1')}catch{return null}})(),h=HS[e],eigen=e.split(' ')[1]==P.seite,w=e+':';
   if(!c||epd(c.fen())!=e){aus.push(w+' keine gültige EPD');continue}
   if(!Array.isArray(x.e)||!Number.isFinite(x.e[0])||!tief(x.e[1]))aus.push(w+' Bewertung ohne Tiefe');else T.push(x.e[1]);
   if((x.p||0)!==(h?.[0]||0))aus.push(w+' p '+x.p+' statt '+(h?.[0]||0)+' (human.json)');
@@ -498,12 +513,12 @@ export function abdeckung(P,zuege=[6,8,10],start){const c=new Chess(start||undef
 export async function daten(){const L=[...(await import('../lessons/basis.js')).LESSONS,...(await import('../lessons/ergaenzung.js')).LESSONS];
  return{H:J('human.json'),E:J('elite.json'),B:J('book.json'),T:J('traps.json'),R:J('repertoire.json'),O:J('openings.json'),L}}
 
-async function rechnen(id,{grenze=MAXPLY,stufe=1,min=0,stunden=0,prozesse=16,faeden=1}={}){const datei=path.join(CACHE,id+'.jsonl'),lock=path.join(CACHE,id+'.lock');
+async function rechnen(id,{grenze=0,stufe=1,min=0,stunden=0,prozesse=16,faeden=1}={}){const datei=path.join(CACHE,id+'.jsonl'),lock=path.join(CACHE,id+'.lock');
  if(!SYSTEME[id])throw Error('Unbekanntes System: '+id);if(!STUFEN[stufe])throw Error('Stufe 1 oder 2');
  if(!sperre(lock)){console.log('Läuft schon (PID '+fs.readFileSync(lock,'utf8').trim()+'), nicht neu gestartet.');return}
  const frei=()=>entsperre(lock);process.on('exit',frei);for(const s of['SIGTERM','SIGINT','SIGHUP'])process.on(s,()=>process.exit(1));
  const {pool}=await import('./engine.mjs');const E=await pool(prozesse,{threads:faeden,hash:faeden>1?256:64});
- console.log(new Date().toISOString(),'rechnen',id,'Stufe',stufe,JSON.stringify(STUFEN[stufe]),'Engine',E.kind,E.path,'Prozesse',prozesse,'Fäden je Prozess',faeden,'bis Halbzug',grenze,'min',min,'Stunden',stunden||'ohne Grenze');
+ console.log(new Date().toISOString(),'rechnen',id,'Stufe',stufe,JSON.stringify(STUFEN[stufe]),'Engine',E.kind,E.path,'Prozesse',prozesse,'Fäden je Prozess',faeden,'bis Halbzug',grenze||SYSTEME[id].maxply||MAXPLY,'min',min,'Stunden',stunden||'ohne Grenze');
  try{const r=await rechne(id,await daten(),{E,datei,maxply:grenze,stufe,min,bis:stunden?Date.now()+stunden*36e5:Infinity,log:s=>console.log(new Date().toISOString(),s)});
   console.log(new Date().toISOString(),r.zeit?'abgebrochen (Zeit)':'fertig',JSON.stringify(r))}
  finally{E.close()}}
@@ -565,7 +580,7 @@ async function schaetzen(ids,{zeit=0,tief=0}={}){const D=await daten();const aus
  fs.writeFileSync(f,JSON.stringify({aus:alt},null,1));return aus}
 
 if(process.argv[1]&&fileURLToPath(import.meta.url)==path.resolve(process.argv[1])){const [cmd,sys]=process.argv.slice(2),o=n=>{const i=process.argv.indexOf(n);return i>0?+process.argv[i+1]:0};
- if(cmd=='rechnen'&&sys)await rechnen(sys,{grenze:o('--grenze')||MAXPLY,stufe:o('--stufe')||1,min:o('--min'),stunden:o('--stunden'),prozesse:o('--prozesse')||16,faeden:o('--faeden')||1});
+ if(cmd=='rechnen'&&sys)await rechnen(sys,{grenze:o('--grenze')||0,stufe:o('--stufe')||1,min:o('--min'),stunden:o('--stunden'),prozesse:o('--prozesse')||16,faeden:o('--faeden')||1});
  else if(cmd=='packen'&&sys)await packen(sys);
  else if(cmd=='folgen'&&sys)await folgenSchreiben(sys=='alle'?Object.keys(SYSTEME):[sys]);
  else if(cmd=='pruefen')await pruefen(sys=='alle'||!sys?Object.keys(SYSTEME):[sys]);
