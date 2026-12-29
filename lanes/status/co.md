@@ -221,7 +221,7 @@
   Coach-Runden geben der Behaltensquote nur Fehler (richtige Züge laufen bewusst nicht durch die Karten). lernen.js hat keinen Weg, eine Karte
   ohne Protokoll fällig zu machen; geprüft: kein Leser des Protokolls wirft bei `y:'coach'` (bericht, minutenJeKompetenz, uebung, hebe).
 
-## CO.10 Platz für den Text (29.12., bereit 25ddce8, Häkchen offen: Vertiefung bei 760)
+## CO.10 Platz für den Text (29.12., erledigt 25ddce8, auf main 68a5121)
 
 Umgesetzt: (a) Angebote als **eine** rollbare Reihe 44 px (`acts` mit `art:'reihe'`), „Weiter“ rechts fest (sticky);
 „Runde beenden“ auf der Zurück-Taste für die **ganze Runde** (`mitEnde` in coachpartie-lauf.js über `ctx.zurueck`: kürzt die
@@ -251,13 +251,13 @@ laufender Vorführung; Skripte `/tmp/co7/alle.mjs <fall> <höhe>`, `/tmp/co7/vt.
 
 Reihe mit „Weiter“: läuft sichtbar über (abgeschnittener Knopf unter Verlauf), „Weiter“ ganz sichtbar rechts (gemessen).
 Vorher: Coach-Partie 79 px bei 844 (Leiste 100, Knöpfe 178, Aufgabe 45). Leiste sichtbar in 98 % der Proben, Sprung 0.
-Vertiefung bei 760 bleibt unter dem Ziel: die Frage der Vertiefung hat drei Zeilen. Frage co-q5 im Beiblatt.
+Vertiefung bei 760 bleibt unter dem Ziel: die Frage der Vertiefung hat drei Zeilen. Antwort co-q5 (29.12. 08:50): so annehmen, 142 px reichen für diese Fassung; die langen Fragen kürzt vt in der nächsten.
 Hinweis für vt: Der Name (`#vtname`) steht jetzt in der Kopfzeile und liegt unter der Leiste, solange eine Vorführung läuft
 (er ist antippbar, sobald sie ruht, 600 ms nach dem Ende). `tests/vt-sicht.mjs` klickt `#vtname` beim wartenden Zug; das
 sollte passen, sonst dort auf `#zgl[hidden]` warten.
 
 ## Nächster Schritt
 
-CO.10 bereit auf 25ddce8 (main 3519a95 hereingeholt, Gate grün), Häkchen offen wegen Vertiefung bei 760 (co-q5). Nach der
-Antwort: entweder Häkchen setzen oder die gewählte Maßnahme bauen und `/tmp/co7/vt.mjs 760` erneut messen (Server im
-Worktree: `python3 -m http.server 8981 --bind 127.0.0.1`). Sonst alle Punkte CO.1 bis CO.9 erledigt.
+Alle Punkte CO.1 bis CO.10 erledigt und auf main (CO.10: 68a5121, Häkchen nach Antwort co-q5). Offen bleibt nur die
+Verdrahtung im Beiblatt (docs/kompetenz.md, Satz `FEST.treuAussen` für audio/) beim Integrator. Neue Arbeit erst mit einem
+neuen Punkt im Abschnitt CO.
