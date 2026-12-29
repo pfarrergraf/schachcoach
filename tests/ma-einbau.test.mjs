@@ -49,8 +49,9 @@ test('MA.3 Partie: Einladung einmal, Zug vor der Freigabe bei 0, Zeitmarken je Z
 
 test('MA.3 Vorstart im Antippen wird von der Runde übernommen; die nächste Runde ist eine neue Aufnahme',async()=>{
  await mitSchluessel();const x=aufbau(),F=fen('d4 e5');
- const p0=A.an({art:'coach'},x.opt),p1=A.an({art:'coach',seite:'w',fen:F},x.opt);
- assert.equal(p0,p1,'dieselbe Aufnahme');assert.equal(x.g.aufrufe.length,1);assert.equal(await p1,true);
+ const p0=A.an({art:'coach'},x.opt);assert.equal(await p0,true);assert.deepEqual(x.gesagt,[],'Einladung wartet auf die Runde');const L0=A.lauf();
+ const p1=A.an({art:'coach',seite:'w',fen:F},x.opt);assert.deepEqual(x.gesagt,[A.SAETZE.einladung],'nach dem Kopf der Runde');
+ assert.equal(A.lauf(),L0,'dieselbe Aufnahme');assert.equal(x.g.aufrufe.length,1);assert.equal(await p1,true);
  const a=A.lauf().a;assert.equal(a.kopf.seite,'w');assert.equal(a.kopf.fen,F);assert.equal(a.kopf.art,'coach');
  x.uhr.T=3000;A.zug({san:'Bf4',vor:F});const s1=await A.aus();assert.equal(s1.kopf.zuege.length,1);
  assert.equal(await A.an({art:'coach',seite:'w',fen:F},x.opt),true);assert.equal(x.g.aufrufe.length,2,'neue Runde, neue Aufnahme');
@@ -59,6 +60,12 @@ test('MA.3 Vorstart im Antippen wird von der Runde übernommen; die nächste Run
  // eine andere Partie beendet die laufende
  const vorher=A.lauf(),p=A.an({art:'spiel',seite:'w'},x.opt);assert.notEqual(A.lauf(),vorher);assert.equal(await p,true);await A.aus();
  await bis(()=>x.meta().filter(m=>m.stand=='fertig').length==3)});
+
+test('MA.3 Vorstart verweigert: die Runde fragt nicht noch einmal, genau ein Satz nach ihrem Kopf',async()=>{
+ await mitSchluessel();const x=aufbau({verweigern:true});assert.equal(await A.an({art:'sparring'},x.opt),false);
+ assert.deepEqual(x.gemeldet,[],'Satz wartet');assert.ok(A.lauf(),'der gescheiterte Vorstart bleibt stehen');
+ assert.equal(await A.an({art:'sparring',seite:'b',fen:START},x.opt),false);assert.deepEqual(x.gemeldet,[A.SAETZE.verweigert]);
+ assert.equal(x.g.aufrufe.length,1,'kein zweites Fragen');assert.equal(A.lauf(),null);assert.deepEqual(x.gesagt,[])});
 
 test('MA.3 Abbruch, während die Freigabe offen ist: keine Aufnahme bleibt liegen, kein Zeichen',async()=>{
  await mitSchluessel();const x=aufbau();const p=A.an({art:'spiel',seite:'w'},x.opt);
@@ -138,6 +145,11 @@ test('MA.3 Haken in app.js: Start im Antippen vor dem ersten await, Züge, Ergeb
  assert.match(s,/partie_start'\)\);await md;alive\(\);\n while\(!c\.isGameOver\(\)&&!quit\)/,'erster Zug erst nach der Freigabe');
  assert.match(s,/const m=mv\(c,u\);Md\.zug\(\{san:m\.san,vor:m\.before\}\);/,'Gegnerzug');assert.match(s,/if\(a\.undo\)\{B\.set\(c\.fen\(\),\{last:last\(\)\}\);continue\}Md\.zug\(\{san:a\.m\.san,vor:f\}\);/,'eigener Zug gleich nach der Eingabe');
  assert.match(s,/Md\.aus\(quit\|\|c\.isCheckmate\(\)\?/,'Ergebnis am Partieende');
+ // Ernstfall mit Uhr: gleiche Haken, Ergebnis aus erg (auch Zeit)
+ assert.match(s,/async function ernstGame\(\{side,ernst:name,lvl=S\.lvl\}\)\{const md=Md\.an\(\{art:'spiel',seite:side\},MDO\);await lernen\(\);/);
+ assert.match(s,/Keine Hinweise, keine Rücknahme\.`,'',null\);await md;alive\(\);\n/);
+ assert.match(s,/const m=mv\(c,uci\),z=Ln\.uhrZug\(u,Date\.now\(\)\);Md\.zug\(\{san:m\.san,vor:f\}\);/);assert.match(s,/const m=a\.m,z=Ln\.uhrZug\(u,Date\.now\(\)\);Md\.zug\(\{san:m\.san,vor:f\}\);c\.move/);
+ assert.match(s,/erg=loser\?\(loser=='w'\?'0-1':'1-0'\):'1\/2-1\/2'[^\n]*\n[^\n]*\n Md\.aus\(erg\);done\('game'\);/);
  assert.match(s,/function start\(title,fn\)\{[^\n]*zgWeck\(\);Md\.aus\(\);/,'start beendet die vorige Aufnahme');
  assert.match(s,/function tab\(t,f=1,keep=0\)\{[^\n]*hush\(\);Md\.aus\(\);/,'tab beendet die Aufnahme');
  assert.match(s,/function fallen\(f\)\{start\([^,]+,async\(\)=>\{Md\.an\(\{art:'coach'\},MDO\);await coLauf\(f\)/,'Coach-Partie: Vorstart im Antippen');
@@ -160,3 +172,22 @@ test('MA.3 Stimme meldet Beginn und Ende jedes Clips, auch beim Abbruch; sw.js l
  assert.match(w,/const C='sc-55'/,'Cache-Nummer unverändert');
  for(const [d,re] of [['coachpartie-lauf.js',/await ctx\.md\?\.an\(\{art:'coach',seite:s\.seite,fen:s\.fen\}\)/g],['baum.js',/await ctx\.md\?\.an\(\{art:'sparring',seite:side,fen:s\.fen\}\)/g]])
   assert.ok(lies(d).match(re)?.length>=1,d)});
+
+// „Selbst spielen“ in der Vertiefung ist eine Nebenpartie: ihre Züge dürfen die Zeitmarken der Partie nicht ersetzen.
+// Schein wie in coachpartie-co5.test.mjs (Knöpfe in der Zeile werden angetippt, sobald sie dran sind).
+import * as Co from '../coachpartie.js';import * as Vo from '../vorrat.js';
+function scheinZeile(zuege,knoepfe,md){const log=[],Q=[...zuege],K=[...knoepfe];let jetzt=[],brett=null;
+ const ctx={log,md,talk:{innerHTML:''},B:{can:null,set(f,o={}){brett=f;log.push({art:'set',fen:f,last:o.last?.san??null})},hint(){}},
+  say:(t)=>log.push({art:'say',t}),ask:()=>{},bar:()=>{},pause:async()=>{},alive:()=>true,de,
+  acts:l=>{jetzt=l;const b=l.map(y=>y[0]);if(!b.includes(KNOPF.wenn)||b.includes(KNOPF.weiter)||b.includes(KNOPF.beenden))return;const x=l.find(y=>y[0]==K[0]);if(x){K.shift();x[1]()}},
+  input:()=>{let z=Q.shift();if(z===undefined)throw new Error('kein Zug mehr');if(typeof z=='function')z=z(brett);if(z===null){setTimeout(()=>jetzt.at(-1)[1](),0);return new Promise(()=>{})}return Promise.resolve({m:{san:z}})},
+  choose:async l=>{if(l.some(y=>y[0]==KNOPF.wenn)&&!l.some(y=>y[0]==K[0]))return'weiter';const k=K.shift();const x=l.find(y=>y[0]==k);if(!x)throw new Error(`Knopf „${k}“ fehlt: `+l.map(y=>y[0]).join(', '));return x[1]}};
+ return ctx}
+
+test('MA.3 Coach-Partie: Züge aus „Selbst spielen“ zählen nicht, der Zug der Partie bleibt an seinem Halbzug',async()=>{
+ const L=lade('vorrat/london.json'),q={baum,mensch:lade('human.json'),...Co.vorratQuellen([L]),rechne:()=>{throw new Error('keine Rechnung')}},rep=f=>Vo.folgezug(L,f).m;
+ const md=scheinMd(),ctx=scheinZeile(['dxe5','dxe5',rep,rep],[KNOPF.selbst,KNOPF.weiter,KNOPF.fertig],md);
+ await coachLauf(ctx,{system:'london',pfad:['d4','e5']},q,{rng:()=>0,ende:2});
+ assert.ok(ctx.log.some(x=>x.art=='say'&&x.t==Co.FEST.selbstEnde),'„Selbst spielen“ lief');
+ assert.equal(md.r.length,1);const z=md.r[0].zuege;assert.deepEqual(z[0],{san:'dxe5',vor:fen('d4 e5')});
+ const p=z.map(x=>A.plyVon(x.vor));assert.ok(p.every((n,i)=>!i||n>p[i-1]),'kein Halbzug ersetzt: '+JSON.stringify(z));assert.ok(z.every(legal));assert.equal(md.r[0].aus,1)});

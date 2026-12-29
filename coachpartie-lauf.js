@@ -68,7 +68,7 @@ export async function vertiefen(ctx,stelle,quellen={},opt={}){const {B:Br,choose
     await halt()}}
   else if(w=='selbst'){sag(Co.FEST.selbst);const nr=+stelle.fen.split(' ')[5];
    const s=Co.runde({farbe:stelle.farbe,system:stelle.system??null,fen:stelle.fen},q,{rng:opt.rng,ende:nr+Co.K.SELBST_ZUEGE-1});
-   await spiele(ctx,s,sag,ton,new Set,q,{zeile:false,raus:KNOPF.stelle,endeZug:Co.FEST.selbstEnde})}
+   await spiele({...ctx,md:null},s,sag,ton,new Set,q,{zeile:false,raus:KNOPF.stelle,endeZug:Co.FEST.selbstEnde})}   // MA.3: keine Züge der Partie
   zurueck()}}
 
 // CO.11 (b): Plan und stärkerer Zug nebeneinander; A = urteil.abwaegen mit Tafel (A.text). Plan (eigener Aufbau, Aufbau des Gegners, was der

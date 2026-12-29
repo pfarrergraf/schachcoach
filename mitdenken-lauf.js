@@ -141,22 +141,25 @@ export const lauf=()=>LAUF;
 export const schalterZeile=(ls)=>`<button class="row sw" role="switch" aria-checked="${gewaehlt(ls)}" data-md${bietet()?'':' hidden'}><span class="tx"><b>${SAETZE.knopf}</b><small>${SAETZE.schalter}</small></span><i class="knob"></i></button>`;
 export const schalter=(ls)=>`<div data-mdl${bietet()?'':' hidden'}><h3 class="sec">${SAETZE.knopf}</h3><div class="list">${schalterZeile(ls).replace(' hidden>','>')}</div></div>`;
 // Startet im Antippen eine Aufnahme, wenn der Schalter an ist und die Funktion angeboten wird. Ohne seite ist es ein Vorstart (app.js vor
-// dem Laden): das erste an() mit seite übernimmt ihn. Züge vor der Freigabe warten und stehen dann bei 0. Nach dem Start einmal die
-// Einladung (sage), danach keine Rückmeldung zum Gesagten. -> Promise<true | false> (false: aus, verweigert, abgebrochen; die Partie läuft)
+// dem Laden): das erste an() mit seite übernimmt ihn, auch wenn er gescheitert ist (kein zweites Fragen); Einladung und Meldungen des
+// Vorstarts warten bis dahin (die Runde leert sonst die Zeile danach). Züge vor der Freigabe warten und stehen dann bei 0. Nach dem
+// Start einmal die Einladung (sage), danach keine Rückmeldung zum Gesagten. -> Promise<true | false> (false: aus, verweigert, abgebrochen)
 export function an({art='spiel',seite,fen}={},{sage=()=>{},melde=()=>{},ls,zugang,sp=null,...opt}={}){
- if(LAUF&&!LAUF.belegt&&LAUF.art==art&&seite){LAUF.belegt=true;LAUF.a.setze({seite,fen:fen||START});return LAUF.los}
+ if(LAUF&&!LAUF.belegt&&LAUF.art==art&&seite){const L=LAUF;L.belegt=true;L.a.setze({seite,fen:fen||START});for(const f of L.halt.splice(0))f();
+  return L.los.then(ok=>{if(!ok&&LAUF===L)LAUF=null;return ok})}
  if(LAUF)LAUF.ende();
  if(!gewaehlt(ls)||!darf(PUB,zugang??Zu.aktuell()))return Promise.resolve(false);
  const S=sp||speicher(),warte=[];let anz=null;
- const a=aufnahme({art,sp:S,...opt,melde:t=>anz?anz.melde(t):melde(t)});
- const L={a,art,belegt:!!seite,
+ const spaet=f=>t=>L.belegt?f(t):L.halt.push(()=>f(t));
+ const a=aufnahme({art,sp:S,...opt,melde:t=>anz?anz.melde(t):spaet(melde)(t)});
+ const L={a,art,belegt:!!seite,halt:[],
   zug({san,vor,ply}){const z={ply:ply??plyVon(vor),san,vor};if(a.stand==='aus')warte.push(z);else a.zug(z)},
   async ende(ergebnis){if(LAUF===L)LAUF=null;if(!await L.los||a.stand==='fertig')return null;if(ergebnis!=null)a.setze({ergebnis});anz?.weg();return a.stopp()}};
  if(seite)a.setze({seite,fen:fen||START});
  L.los=a.start().then(async ok=>{if(ok&&LAUF===L){
    anz=anzeige(a,{...(opt.doc?{doc:opt.doc}:{}),...(opt.takt?{takt:opt.takt,halt:opt.halt}:{}),beiStopp:()=>{if(LAUF===L)LAUF=null}});
-   for(const z of warte.splice(0))a.zug(z);sage(SAETZE.einladung);return true}
-  if(LAUF===L)LAUF=null;
+   for(const z of warte.splice(0))a.zug(z);spaet(sage)(SAETZE.einladung);return true}
+  if(LAUF===L&&L.belegt)LAUF=null;   // ein gescheiterter Vorstart bleibt stehen, bis die Runde ihn übernimmt
   // abgebrochen, während die Freigabe offen war: nichts aufnehmen, nichts liegen lassen
   if(ok){await a.stopp();try{await S.loeschen(a.id)}catch{}}return false});
  LAUF=L;return L.los}

@@ -616,21 +616,21 @@ async function gegner(c,H,lvl){const f=c.fen(),hm=H[key(f)];let u;
  return u}
 // ---------- Ernstfall: Partie mit Uhr, ohne Hilfen, danach Auswertung (lernen.js)
 const fmtZeit=s=>{s=Math.ceil(s);return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
-async function ernstGame({side,ernst:name,lvl=S.lvl}){await lernen();const c=new Chess(),H=await human(),u=Ln.neueUhr(name),zuege=[],opp=side=='w'?'b':'w',cl=$('#clocks');alive();let over=null,iv=0;
- $('#title').textContent=`Ernstfall ${name}`;B.set(c.fen(),{side});say(`Ernstfall ${name}. Die Uhr läuft ab deinem ersten Zug. Keine Hinweise, keine Rücknahme.`,'',null);
+async function ernstGame({side,ernst:name,lvl=S.lvl}){const md=Md.an({art:'spiel',seite:side},MDO);await lernen();const c=new Chess(),H=await human(),u=Ln.neueUhr(name),zuege=[],opp=side=='w'?'b':'w',cl=$('#clocks');alive();let over=null,iv=0;
+ $('#title').textContent=`Ernstfall ${name}`;B.set(c.fen(),{side});say(`Ernstfall ${name}. Die Uhr läuft ab deinem ersten Zug. Keine Hinweise, keine Rücknahme.`,'',null);await md;alive();
  const draw=()=>{const t=Ln.uhrStand(u,Date.now());cl.innerHTML=[opp,side].map(f=>`<div class="clk${c.turn()==f&&!c.isGameOver()?' on':''}${t[f]<20?' low':''}"><small>${f==side?'Du':'Gegner'}</small><b>${fmtZeit(t[f])}</b></div>`).join('')};
  cl.hidden=false;draw();iv=setInterval(draw,200);
  try{Ln.uhrStart(u,Date.now());
   while(!c.isGameOver()&&!over){const f=c.fen();
    if(c.turn()!=side){acts([]);const r0=Date.now(),uci=await gegner(c,H,lvl);alive();const rest=Math.min(.04*Ln.uhrStand(u,Date.now())[opp]*1e3,900+Math.random()*3e3)-(Date.now()-r0);if(rest>0)await still(rest);
-    const m=mv(c,uci),z=Ln.uhrZug(u,Date.now());zuege.push({san:m.san,farbe:z.farbe,fen:f,sek:z.sek,rest:z.rest});B.set(c.fen(),{last:m});tick();if(z.verloren)over={zeit:opp};continue}
+    const m=mv(c,uci),z=Ln.uhrZug(u,Date.now());Md.zug({san:m.san,vor:f});zuege.push({san:m.san,farbe:z.farbe,fen:f,sek:z.sek,rest:z.rest});B.set(c.fen(),{last:m});tick();if(z.verloren)over={zeit:opp};continue}
    acts([['Aufgeben',()=>pend({quit:1})]]);const run=u.zuege[side]>0,a=await Promise.race([input(side),...(run?[wait(Ln.uhrStand(u,Date.now())[side]*1e3+60).then(()=>({zeit:1}))]:[])]);alive();acts([]);
    if(a.zeit){B.can=null;over={zeit:side};break}if(a.quit){B.can=null;over={auf:1};break}
-   const m=a.m,z=Ln.uhrZug(u,Date.now());c.move(m.san);zuege.push({san:m.san,farbe:side,fen:f,sek:z.sek,rest:z.rest});if(z.verloren){over={zeit:side}}}}
+   const m=a.m,z=Ln.uhrZug(u,Date.now());Md.zug({san:m.san,vor:f});c.move(m.san);zuege.push({san:m.san,farbe:side,fen:f,sek:z.sek,rest:z.rest});if(z.verloren){over={zeit:side}}}}
  finally{clearInterval(iv);cl.hidden=true}
  const loser=over?.zeit||(over?.auf?side:c.isCheckmate()?c.turn():null),erg=loser?(loser=='w'?'0-1':'1-0'):'1/2-1/2',won=loser==opp,
   kopf=over?.zeit?(loser==side?'Zeit abgelaufen':'Der Gegner hat keine Zeit mehr'):over?.auf?'Aufgegeben':c.isCheckmate()?(won?'Matt, gewonnen':'Matt, verloren'):'Remis';
- done('game');say(kopf+'.',won?'good':loser?'trap':'');
+ Md.aus(erg);done('game');say(kopf+'.',won?'good':loser?'trap':'');
  const mine=zuege.filter(z=>z.farbe==side);let nA=0;const cache=new Map,ev=async f=>{if(!cache.has(f)){const g=new Chess(f);if(g.isGameOver())cache.set(f,null);else{const r=await analyse(f,{ms:150});alive();cache.set(f,r[0]?.cp??null)}}return cache.get(f)};
  if(mine.length>=3){say('Ich sehe die Partie durch …','',null);for(const z of mine.slice(0,40)){bar(nA++/Math.min(40,mine.length));const g=new Chess(z.fen);g.move(z.san);const a=await ev(z.fen);if(a==null)continue;const b=g.isCheckmate()?-1e4:await ev(g.fen());if(b==null&&!g.isCheckmate())continue;z.cpVor=a;z.verlust=Math.max(0,a+b)}bar(null)}
  const r=Ln.ernstfallAbschluss(LZ,{seite:side,uhr:name,ergebnis:erg,zuege});save();
