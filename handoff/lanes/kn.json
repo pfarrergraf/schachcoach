@@ -2,15 +2,17 @@
   "lane": "kn",
   "ready": "3d7771f5a6ae90b39b46a3753aca913133c1fcff",
   "done": false,
-  "waits_on": [],
+  "waits_on": [
+    "Integrator: Pilot"
+  ],
   "wiring": [
     "Keine Shared-File-Änderungen nötig. Volle Tablebase-Tabellen der Piloten liegen jetzt außerhalb des Repos (~/.local/share/schachcoach/kurse/tb/), endspiele.json 860 KB -> 85 KB, Test <= 20 KB je Eintrag. Abweichung von kn-groesse: der Lucena-Versuch ohne Brücke (2.Kc7, 4.Ka6) und ein Schach aus dem Kasten beim Turmmatt sind laut Tablebase kein Gewinnverlust (nur Umweg); stattdessen echte Fehler: Lucena 4.Kc5 (König verlässt den Bauern) und 6.b8=D? Txb8 (Linie zaeh), Turmmatt zwei Patts. Auf beiden Lucena-Linien verlieren sonst fast nur Turmeinsteller den Gewinn; Begründung in docs/meisterkurse/endspiele.md."
   ],
   "questions": [],
-  "next": "KN.5b/c: allen 90 Einträgen stufe und passende muster (nur Kennungen aus kurse/plan/muster.json, 32 vorhanden) zuordnen; Lerngewinn = Häufigkeit × Punktverlust 1200–1800 × Übertragbarkeit als Schätzwerte je Eintrag (Form wie lerngewinn in muster.json), Ränge danach neu ordnen, Rechnung in docs/meisterkurse/endspiele.md; Test in tests/kurs-plan-n.test.mjs anpassen (Rangreihenfolge). Alle IDs, 25 vorhanden-Zuordnungen, Pilotdaten (folge/zaeh/fehler) und Durchbruch-Beleg erhalten; Piloten danach mit node tools/kurs-tb.mjs --pilot --offline neu erzeugen, falls Rang/stufe sich ändern. Danach KN.1 in Paketen zu 30–40 auf 200.",
+  "next": "WARTEN: erst weiter, wenn in handoff/answers/kn.md 'Pilot steht' steht (Vorgabe kn-pause1, 30.12. 00:27); bis dahin Liste bei 90, keine Arbeit. Danach: KN.5b/c: allen 90 Einträgen stufe und passende muster (nur Kennungen aus kurse/plan/muster.json, 32 vorhanden) zuordnen; Lerngewinn = Häufigkeit × Punktverlust 1200–1800 × Übertragbarkeit als Schätzwerte je Eintrag (Form wie lerngewinn in muster.json), Ränge danach neu ordnen, Rechnung in docs/meisterkurse/endspiele.md; Test in tests/kurs-plan-n.test.mjs anpassen (Rangreihenfolge). Alle IDs, 25 vorhanden-Zuordnungen, Pilotdaten (folge/zaeh/fehler) und Durchbruch-Beleg erhalten; Piloten danach mit node tools/kurs-tb.mjs --pilot --offline neu erzeugen, falls Rang/stufe sich ändern. Danach KN.1 in Paketen zu 30–40 auf 200.",
   "round": {
-    "turns": 30,
-    "minutes": 35,
+    "turns": 4,
+    "minutes": 3,
     "account": "c3"
   }
 }

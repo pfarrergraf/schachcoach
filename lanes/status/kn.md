@@ -35,6 +35,10 @@ die die vorige Runde übersprungen hatte. Commit d6213e8.
 
 ## Nächster Schritt
 
+WARTEN auf den Integrator: Pilot (3d7771f) ist auf main gemergt; laut
+kn-pause1 erst weiter, wenn in handoff/answers/kn.md „Pilot steht“ steht.
+Dann:
+
 KN.5b/c: allen Einträgen `stufe` und, wo es passt, `muster` zuordnen. Der
 Musterkatalog `kurse/plan/muster.json` liegt jetzt auf main (32 Kennungen, z. B.
 m-zugzwang, m-festung, m-turm-siebte, m-freibauer, m-dauerschach, m-spiess,
