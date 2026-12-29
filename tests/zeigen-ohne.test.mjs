@@ -44,3 +44,15 @@ test('Liste tools/zeigen-ohne.json: je Übungsform sortiert und ohne Doppel; Sta
  assert.match(d,/## Kein Text ohne Brett \(ZG\.10\)/);assert.match(d,/<!-- ohne:anfang -->\nStand .*offene Texte/);
  const c=fs.readFileSync(new URL('../tools/check.mjs',import.meta.url),'utf8'),z=c.slice(c.indexOf('ZG.10'));
  assert.match(z,/warn\+=N\.length/);assert.doesNotMatch(z.slice(0,z.indexOf("console.log(bad?")),/bad\+\+|bad\+=/)});
+
+// ZG.10 Tipp: der gesuchte Zug geht mit jedem gezeigten Tipp (x.h) an say() und bis in vorfuehrung(); Fragen (x.q) nie –
+// bei „Und jetzt der Springer?“ verriete die Marke die Wahl. Das Werkzeug gibt ihn ebenso mit (texte(): ziel nur bei h).
+test('Tipp gibt den gesuchten Zug mit, Frage nicht',()=>{const a=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
+ assert.match(a,/function say\(t,c='',v=t,\{fen,voll,ziel\}=\{\}\)/);assert.match(a,/const zgBezug=\(t,fen,ziel\)=>\(\{t,ziel,/);
+ assert.match(a,/const ask=\(t,c='',v=t,o\)=>say\(t,'task '\+c,v,o\);/);
+ assert.match(a,/ask\(x\.h\|\|`Dein Zug: \$\{de\(x\.m\)\}\.`,'',x\.h\|\|`Und jetzt du\. \$\{de\(x\.m\)\}\.`,\{ziel:x\.h&&x\.m\}\)/);
+ assert.match(a,/\['Tipp',\(\)=>\{T\+\+;if\(!h&&x\.h\)say\(x\.h,'',x\.h,\{ziel:x\.m\}\)/);
+ assert.match(a,/if\(tip==1\)say\(x\.h\|\|satz\('eroeffnung_stufe1'\),'',undefined,\{ziel:x\.h&&x\.m\}\)/);
+ assert.doesNotMatch(a,/ask\(x\.q[^;]*ziel/,'Frage ohne Ziel');
+ const z=fs.readFileSync(new URL('../tools/zeigen-abdeckung.mjs',import.meta.url),'utf8');
+ assert.match(z,/add\('Lektion',q\+' h',x\.h,f0,L\.side,vor,M\(x\)\)/);assert.doesNotMatch(z,/add\('Lektion',q\+' q',[^;]*M\(x\)/)});
