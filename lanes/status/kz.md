@@ -54,6 +54,41 @@
   Schwerer gespeichert, Warnung mit Zurücknehmen ohne Zugnennung, Aufhören ohne Stärkeänderung, Gutes vor Üben, Versuch bewertet,
   zweite Partie mit Schwarz, erster Zugang unberührt).
 
+- KZ.6 erledigt (4c2d58e + d9821b6, bereit d9821b6; vor KZ.8 gebaut, weil KZ.8 erst nach Rundenbeginn auf main kam). Für Eltern hinter der
+  Rechenfrage auf der Seite (`Zu.frageHuerde`, jetzt exportiert): was sitzt (Lektionen je Stufe „x von y“, Prüfung `kann`, Zahl der
+  Wiederholungskarten), was als Nächstes kommt (`naechster()`), Hilfe am echten Brett (`HILFE` je Stufe, eigene Texte), Übungszeit der
+  letzten sieben Tage (neues Zeitkonto `zeit` im Stand: ein Ablauf vom Start bis zur Rückkehr, höchstens 30 Min.), Turniertag und Minuten
+  mit Plan (`kinder/turnier.js` `plan()`, bis KG.5 `probePlan` in derselben Form), Schalter Warnung, Sichern und mitnehmen
+  (`Zu.exportieren`/`Zu.importieren`: alle Schlüssel `…@id`, Import ersetzt ganz, kaputter Code ändert nichts), Zugänge verwalten ohne
+  zweite Hürde. Keine Zahl ohne Erklärung (Test über alle Textknoten). Die Seite wird nicht gesprochen.
+  Gate grün nach Rebase auf main (7a56349): 1288/1288, check ohne Fehler (3 Hinweise wie auf main).
+- Browser (tests/kz6-sicht.mjs, neu): 390×800 hell und 820×1180 dunkel, je alles grün (Hürde falsch/richtig/zurück, alle Teile,
+  keine nackte Zahl, Tippflächen ≥ 56 px, Turnier gespeichert und Plan, zu ferner Tag abgelehnt, Warnung an/aus, kaputter Code abgelehnt,
+  Rundlauf bytegleich auch mit den echten Schlüsseln nach einer Partie, Übungszeit gebucht, erster Zugang unberührt).
+- KZ.8 erledigt (8429110 + 66c2c1f, bereit 66c2c1f). `kinder/ansicht.js` `ladeStufen(m, lies, erst)`: `stufen()` lädt alle
+  `kinder/stufen/<n>.json` aus `DATEIEN` (Stufe des Kindes zuerst angefragt, `allSettled`, alle vor dem Weitergehen), Probe nur noch
+  für Stufen ohne Datei (4–6; `PROBE`/`mitProbe` bleiben deshalb, dazu `PROBE_TITEL` für `themaName`). Dateien in `sw.js` F (je einmal,
+  getestet). Wählen: Antworten groß untereinander, Tipp/Später klein darunter (`#acts.kz-wahl kz-w<n>`, alles ≥ 56 px); Felder „Prüfen“
+  (`KNOPF.pruefen`; im kleinen Spiel bleibt „Fertig“). Falsche Antwort ohne `trap` (kein roter Kasten, kein Warnzeichen; die Markierung auf
+  dem Brett bleibt), zuerst `grund()` vom Brett, dann Lösung: felder je Thema (ungedeckt, schach, drohung, abwehr; gesuchte Farbe aus
+  `ziel`, König nur ein Feld weit), wahl nach dem Text der Antwort (Matt, kein Matt, kein Schach, Patt, geht weiter; in der Prüfung nur ohne
+  Warum der Aufgabe, sonst doppelt). In Lektionen kommt der Grund beim ersten Fehlversuch („Nicht ganz. … Versuch es noch einmal.“).
+  Alle Felder-Schritte der Lektionen zu diesen Themen mit jedem falschen Feld durchgesehen: jeder Grund passt zur Frage.
+  `naechster()` ohne doppeltes Satzzeichen; `pruefung.json` „ungedeckt“: Text „Welche schwarze Figur wird von niemandem beschützt?“,
+  Hilfe und `ungedeckt-3` warum ohne das Wort. Gate grün: 1303/1303, check ohne Fehler (3 Hinweise wie auf main).
+- Browser (tests/kz8-sicht.mjs, neu; kz3-/kz4-sicht auf „Prüfen“): 390×800 hell und 820×1180 dunkel, alles grün – Stufen 0–3 vom Stand
+  nach der Prüfung bis in den ersten echten Schritt (kein „kommt sehr bald“), Prüfung falsch beantwortet ruhig mit Grund, Wählen in der
+  Lektion `matt-1` (die Prüfung wählt zufällig). Passform 390×800 nur im Lektionsweg gemessen (unterster Knopf bei 797 von 800); in der
+  Prüfung stehen Tipp und Später in einer Reihe, gleiche Höhe. `tests/kz4-sicht.mjs` spielt Lektionen per Route in stufen.js ein, die
+  Route greift seit den echten Dateien nicht mehr (nicht im Gate).
+
+## Annahmen (KZ.6)
+
+- Die Elternseite gibt es nur in Kinderzugängen (der erste Zugang hat keine Altersgruppe); Partien-Datenbank nicht im Code.
+- Übungszeit zählt nur Abläufe, nach denen die App zum Start zurückkehrt; wird sie mitten im Ablauf geschlossen, zählt dieser nicht.
+- Turniertag: bis drei Monate voraus; ein näherer Termin als zwei Wochen wird angenommen (der Plan wird kürzer), denn ein gespeicherter
+  Termin rückt ohnehin näher.
+
 ## Annahmen (KZ.5)
 
 - Erste Stärke je Stufe: 0–1 → 1, 2 → 2, 3–4 → 3, 5–6 → 4. „Aufhören“ zählt nicht als Ergebnis (keine Anpassung).
@@ -142,5 +177,6 @@
 
 ## Nächster Schritt
 
-KZ.6 Für Eltern (hinter der Hürde): was sitzt, was als Nächstes kommt, Hilfe am echten Brett, Turniertermin und Trainingsplan
-(`kinder/turnier.js`, KG.5; fehlt es: Probeplan in derselben Form), Minuten je Tag, Export, Schalter Warnung.
+KZ.7 (TASKS.md, Abschnitt KZ): Prüfung im Browser, Handy 390×800 und Tablet 820×1180, hell und dunkel, vom ersten Öffnen bis zum Ende
+der Prüfung und einer Lektion (jetzt mit echten Lektionen); Wechsel der Zugänge ohne Datenverlust. Befund in diesen Statusbericht,
+`docs/kinder.md` nachziehen. Vorlagen: tests/kz3-sicht.mjs (Prüfung), tests/kz8-sicht.mjs (Lektion), tests/kz1-sicht.mjs (Zugänge).

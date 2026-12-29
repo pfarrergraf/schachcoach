@@ -25,7 +25,7 @@ function buehne({st=speicher(),zuege=[],weiter=()=>1,jetzt=()=>Date.UTC(2026,11,
  const kind=()=>{const w=zuege.shift();assert.ok(w!==undefined,'keine Antwort mehr vorgesehen: '+log.ask.at(-1));
   if(w==='x')return druecke(L.KNOPF.spaeter);if(w==='fertig')return druecke(L.KNOPF.fertig);
   if(w.san)return zug({m:{san:w.san}});
-  if(w.felder){for(const sq of w.felder)B.tip({sq,preventDefault(){}});return druecke(L.KNOPF.fertig)}
+  if(w.felder){for(const sq of w.felder)B.tip({sq,preventDefault(){}});return druecke(L.KNOPF.pruefen)}
   return knoepfe[w.wahl][1]()};
  const c={B,say:t=>log.say.push(t),ask:t=>t&&log.ask.push(t),pause:async()=>{},alive:()=>{if(!lebt)throw new Stop},tab:t=>{log.tab=t},start:(t,fn)=>{log.start=t;return fn()},
   acts:l=>{knoepfe=l.filter(Boolean);if(knoepfe.some(x=>x[0]===L.KNOPF.spaeter))setTimeout(kind,0)},
