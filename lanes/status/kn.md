@@ -1,66 +1,57 @@
-# Spur KN – drei geprüfte Endspielpiloten
+# Spur KN – Merge-Gate erneut geprüft
 
 ## Ergebnis
 
-Scheibe KN.2/KN.3 für die drei Piloten gemäß Antwort kn-pilot vom 29.12.,
-23:36 abgeschlossen. Die Liste bleibt bei 90; 87 übrige Einträge vollständig
-unverändert, alle IDs und 25 vorhanden-Zuordnungen erhalten.
+Eine Scheibe: Fehler aus dem Merge-Gate auf 1a684dc08a eingegrenzt und
+Spur-Gate erneut vollständig ausgeführt. Keine Änderungen an Kursdaten,
+Werkzeugen, Tests oder Shared Files; keine weiteren TASKS-Punkte abgehakt.
 
-| Pilot | Urteil | Folge | Belege | Alternative Lernzüge |
-| --- | --- | --- | ---: | ---: |
-| n-turmmatt | win, DTZ 27 / DTM 27 | 29 Halbzüge, Matt | 252 | 227 |
-| n-schluesselfelder | win, DTZ 13 / DTM 45 | 29 Halbzüge, gewonnene Umwandlung | 77 | 46 |
-| n-lucena | win, DTZ 15 / DTM 41 | 19 Halbzüge, gewonnene Umwandlung | 150 | 128 |
+Das Runner-Log enthält 1575 bestandene von 1577 internen Tests. Nur
+kurs-film-bild und kurs-seite-browser scheitern mit EADDRINUSE auf
+127.0.0.1:8992, jeweils nach etwa 20 Sekunden. Beide Tests und ihr gemeinsames
+Werkzeug tools/kurs-film.mjs sind gegen main unverändert. Sie binden den
+festen Port 8992; auch die Browseradressen sind fest eingetragen. Das liegt
+außerhalb der KN-Grenzen. Konkrete Übergabe an KF/Integrator unter wiring:
+konfigurierbare getrennte Ports samt URLs oder alle Portnutzer exklusiv
+serialisieren. KN darf ausschließlich Port 8996 verwenden.
 
-Jeder Pilot hat stufe, muster:[], plan, folge, auch, baum, fehler,
-stellungen mit Quellen-URL, Abrufzeit und SHA-256 der Rohantwort.
-Baum: zäheste Gegenwehr entlang der Vorführung und direkt nach jeder
-akzeptierten Alternative; danach Browser-Engine gemäß Kursformat.
-Lucena: Td1+/Td4, dann gegen die längste Verteidigung zur Umwandlung;
-keine erzwungene Seitenschachserie behauptet (Einzelheiten in der Doku).
-Musterkatalog fehlt im Worktree; keine Kennungen erfunden.
-
-## Reproduzierbarkeit
-
-Werkzeug: `node tools/kurs-tb.mjs --pilot`.
-479 unterschiedliche belegte Stellungen, davon in dieser Runde 321 neue
-HTTP-Abfragen; vorhandene Cache-Antworten wiederverwendet.
-Rohcache außerhalb des Repositories:
-`/tmp/schachcoach-kurse/kn-tablebase/` (mit --cache änderbar).
-Serielle Requests, mindestens 500 ms Abstand, bei 429 mindestens 60 Sekunden
-Pause, vier Versuche, fortsetzbar; atomare Ausgabe je abgeschlossenem Pilot.
-`node tools/kurs-tb.mjs --pilot --offline`: null Netzabfragen,
-Datei gegenüber dem Online-Ergebnis per SHA-256 identisch.
-Keine neuen Abhängigkeiten, keine GPU, kein Server, kein Push oder Upload.
+Der vorherige KN.5a-Beleg bleibt unverändert: n-durchbruch mit Stockfish
+Tiefe 30 und acht Fäden, beide Schlagantworten nach 1. b6 bis zur gewonnenen
+Umwandlung, fünf Engine-Belege. Liste weiterhin 90 Einträge, 25 Zuordnungen
+zu vorhandenen Endspielen und drei vollständig belegte Piloten.
 
 ## Spur-Gate
 
-- `node --test tests/*.test.mjs`: 154/158 Testdateien grün,
-  vier fremde gegen main unveränderte Dateien scheitern wie im vorigen Stand.
-  Beide KN-Testdateien grün, separat insgesamt 21 interne Tests grün.
-- `node tools/check.mjs`: grün, 144 Lektionen, drei vorhandene Hinweise
+- node --test tests/*.test.mjs: abgeschlossen, Exit 1; 156/162 Testdateien
+  bestanden, darunter beide KN-Dateien; Dauer rund 127 Sekunden.
+- node tools/check.mjs: Exit 0; 144 Lektionen, drei bekannte Hinweise
   (damiano, fishing-pole, kg-trap).
-- `git diff --check`: grün. Unveränderte 87 Nicht-Piloten separat verglichen.
+- KN-Einzeltests direkt: 11/11 und 12/12 bestanden.
+- Alle sechs fremden Fehler einzeln erneut ausgeführt und bestätigt:
+  be-messung: uv-Cache schreibgeschützt; syntax: spawnSync node EPERM;
+  kurs-film-bild und kurs-seite-browser: listen EPERM auf 127.0.0.1:8992.
+  profil und varianten: erwartete Kindprozess-Fehlerausgabe leer; Ursache
+  nicht abschließend belegt. Alle sechs Testdateien gegen main unverändert.
 
-Fremde Fehler einzeln erneut festgestellt:
-be-messung: uv-Cache ist schreibgeschützt; syntax: spawnSync node EPERM.
-profil und varianten: erwartete Kindprozess-Fehlerausgabe ist leer;
-Ursache dort nicht abschließend belegt. Keine fremden Dateien geändert.
-Befunde unter wiring; gemäß Spurregel bereit für das volle Runner-Gate.
-Logs außerhalb des Repos: /tmp/kn-final-tests.log, /tmp/kn-final-check.log,
-/tmp/kn-own-plan.log, /tmp/kn-own-tb.log, /tmp/kn-offline.log sowie
-/tmp/kn-foreign-{be-messung,profil,syntax,varianten}.log.
+Logs: /tmp/kn-regate-unit.log, /tmp/kn-regate-check.log,
+/tmp/kn-regate-own.log, /tmp/kn-regate-{plan,tb}-direct.log und
+/tmp/kn-regate-{be-messung,kurs-film-bild,kurs-seite-browser,profil,syntax,varianten}.log.
+Merge-Log nur gelesen: /mnt/c/ai/Schachcoach/.lanes/run/gate/1a684dc08a-unit.log.
 
 ## Übergabe
 
-Commit-Auftrag: `handoff/lanes/kn.commit.json`, ready:true.
-Kein eigener Commit; ready-SHA trägt ausschließlich der Runner ein.
-KN.1 bis KN.5 bleiben offen, weil die Gesamtabnahmen noch nicht erfüllt sind.
+Kein eigener Commit. commit.json setzt ready:true gemäß Spurregel für
+Sandboxfehler und bereits auf main bestehende fremde Befunde. ready im
+Beiblatt ist bis zur SHA-Vergabe durch den Runner null. Der Integrator muss
+die KF-Portkollision beheben, bevor das volle Runner-Gate grün werden kann.
+Keine neuen Abhängigkeiten erforderlich.
 
 ## Nächster Schritt
 
-Zuerst KN.5: n-durchbruch (aktuell Rang 24, acht Steine) mit Stockfish Tiefe 30,
-maximal acht Fäden, 1.b6 mit beiden Schlagantworten untersuchen, Quelle engine.
-Danach KN.1 um 30–40 eigenständige Stellungen erweitern; alle bisherigen IDs,
-vorhanden-Zuordnungen und drei belegten Pilotdaten erhalten. stufe und neue
-Lerngewinngewichtung gemäß KN.5 berücksichtigen. KN.1 erst bei 200 abhaken.
+KN.5b/c als nächste Scheibe: allen bisher ungekennzeichneten Einträgen stufe
+und muster zuordnen (nur vorhandene Kennungen aus kurse/plan/muster.json,
+sofern inzwischen integriert), Reihenfolge mit geschätztem Lerngewinn
+Häufigkeit × Punktverlust bei 1200–1800 × Übertragbarkeit berechnen und in
+endspiele.md dokumentieren. Alle IDs, 25 vorhanden-Zuordnungen, drei
+Pilotbelege und den neuen Engine-Beleg erhalten. Erst danach KN.1 in
+Paketen von 30–40 auf 200 erweitern. KN.2/3 für die übrigen Stellungen offen.

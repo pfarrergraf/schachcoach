@@ -146,8 +146,63 @@ export async function pilot(e,tb){
   plan:plaene[e.id],folge,ende,auch,baum,fehler,stellungen};
 }
 
+// Achtsteiniger Durchbruch: Engine-Belege bleiben von exaktem Tablebase-WDL getrennt.
+export async function durchbruch(e,analyse,quelle){
+ if(e.id!=='n-durchbruch')throw Error('Engine-Prüfung nur für n-durchbruch');
+ const stellungen={};
+ const lade=async c=>{
+  const key=epd(c.fen());if(stellungen[key])return stellungen[key];
+  const r=(await analyse(c.fen(),{depth:30,multi:1}))[0];
+  if(!r||r.depth<30||!Number.isFinite(r.cp)||!r.pv?.length)throw Error('Unvollständiger Tiefe-30-Beleg');
+  const a=new Chess(c.fen()),pv=r.pv.map(u=>a.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);
+  return stellungen[key]={fen:c.fen(),cp:r.cp*(c.turn()==='w'?1:-1),tiefe:r.depth,pv,quelle};
+ };
+ const start=await lade(new Chess(e.fen));
+ if(start.cp<200||start.pv[0]!=='b6')throw Error('Engine bestätigt b6/Gewinn nicht');
+ const varianten=[];
+ for(const antwort of ['axb6','cxb6']){
+  const c=new Chess(e.fen),folge=['b6',antwort];for(const m of folge)c.move(m);
+  const nachSchlag=await lade(c);
+  if(nachSchlag.cp<200)throw Error('Schlagantwort hält das Gewinnziel nicht');
+  let umwandlung=false;
+  for(let n=0;n<40&&!umwandlung;n++){
+   const r=await lade(c);
+   for(const san of r.pv){
+    const m=c.move(san);folge.push(san);
+    if(m.promotion){umwandlung=true;break;}
+    if(c.isGameOver())throw Error('Unerwartetes Ende vor Umwandlung');
+   }
+  }
+  if(!umwandlung)throw Error('Keine Umwandlung in der Engine-Folge');
+  const ende=await lade(c);
+  if(ende.cp<200)throw Error('Umwandlung nicht als gewonnen berechnet');
+  varianten.push({nach:antwort,folge,ende:'umwandlung',fen:c.fen()});
+ }
+ return {...e,stufe:1400,muster:[],pruefung:'engine',
+  urteil:{ergebnis:'win',cp:start.cp,sicht:'weiss',quelle},
+  engine:{varianten,stellungen}};
+}
+
+async function engineMain(){
+ const exe=process.env.STOCKFISH;
+ if(!exe||!path.isAbsolute(exe))throw Error('STOCKFISH muss einen absoluten nativen Programmpfad nennen');
+ const {open}=await import('./engine.mjs');
+ const quelle={art:'engine',name:'Stockfish',tiefe:30,threads:8,hashMB:256,
+  binarySha256:hash(await fs.readFile(exe)),stand:new Date().toISOString()};
+ const motor=await open({exe,threads:8,hash:256});
+ try{
+  const ziel=new URL('kurse/plan/endspiele.json',ROOT),liste=JSON.parse(await fs.readFile(ziel));
+  const i=liste.findIndex(e=>e.id==='n-durchbruch');if(i<0)throw Error('Durchbruch fehlt');
+  liste[i]=await durchbruch(liste[i],(fen,opts)=>motor.analyse(fen,opts),quelle);
+  const tmp=new URL('kurse/plan/endspiele.json.tmp',ROOT);
+  await fs.writeFile(tmp,JSON.stringify(liste,null,2)+'\n');await fs.rename(tmp,ziel);
+  console.log(`n-durchbruch: ${Object.keys(liste[i].engine.stellungen).length} Tiefe-30-Belege, beide Schlagantworten bis Umwandlung`);
+ }finally{motor.close();}
+}
+
 async function main(){
  const args=process.argv.slice(2),offline=args.includes('--offline');
+ if(args.length===1&&args[0]==='--durchbruch')return engineMain();
  const ci=args.indexOf('--cache');
  if(args.some((a,i)=>!['--pilot','--offline','--cache'].includes(a)&&i!==ci+1))throw Error('Aufruf: node tools/kurs-tb.mjs --pilot [--offline] [--cache /tmp/…]');
  const cache=ci<0?undefined:args[ci+1];if(ci>=0&&!cache)throw Error('--cache braucht einen Pfad');

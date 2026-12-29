@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {Chess} from '../chess.js';
-import {Tablebase,validiere,beste,gegenwehr,epd,wert,PILOTEN,pilot} from '../tools/kurs-tb.mjs';
+import {Tablebase,validiere,beste,gegenwehr,epd,wert,PILOTEN,pilot,durchbruch} from '../tools/kurs-tb.mjs';
 
 const liste=JSON.parse(await fs.readFile(new URL('../kurse/plan/endspiele.json',import.meta.url)));
 const fen='8/8/8/4k3/8/8/8/R3K3 w - - 0 1';
@@ -143,4 +143,48 @@ test('KN.3 Pilotpläne enthalten das Abschneiden, Königshilfe und den Brückenb
   for(const san of e.folge){if(c.turn()===e.seite)eigene.push(san);c.move(san);}
   assert.deepEqual(eigene.slice(0,zuege.length),zuege,id);
  }
+});
+
+
+test('KN.5 Durchbruch: beide Schlagantworten mit Tiefe 30 bis gewonnene Umwandlung',()=>{
+ const e=liste.find(e=>e.id==='n-durchbruch');
+ assert.equal(new Chess(e.fen).board().flat().filter(Boolean).length,8);
+ assert.equal(e.pruefung,'engine');assert.equal(e.urteil.ergebnis,'win');
+ assert.equal(e.urteil.tb,undefined);assert.equal(e.urteil.sicht,'weiss');
+ assert.equal(e.stufe,1400);assert.ok(Array.isArray(e.muster));
+ const q=e.urteil.quelle;assert.equal(q.art,'engine');assert.equal(q.tiefe,30);
+ assert.ok(q.threads>=1&&q.threads<=8);assert.match(q.binarySha256,/^[a-f0-9]{64}$/);
+ assert.ok(Number.isFinite(Date.parse(q.stand)));
+ const belegt=c=>{
+  const s=e.engine.stellungen[epd(c.fen())];assert.ok(s,'fehlender Engine-Beleg');
+  assert.equal(s.tiefe,30);assert.deepEqual(s.quelle,q);assert.ok(s.cp>=200);
+  const a=new Chess(s.fen);for(const san of s.pv)a.move(san);
+  return s;
+ };
+ assert.equal(belegt(new Chess(e.fen)).pv[0],'b6');
+ assert.deepEqual(e.engine.varianten.map(v=>v.nach),['axb6','cxb6']);
+ for(const v of e.engine.varianten){
+  assert.deepEqual(v.folge.slice(0,2),['b6',v.nach]);
+  const c=new Chess(e.fen);c.move('b6');c.move(v.nach);
+  let i=2;
+  while(i<v.folge.length){
+   const s=belegt(c);
+   for(const san of s.pv){
+    assert.equal(v.folge[i++],san);const m=c.move(san);
+    if(m.promotion){assert.equal(i,v.folge.length);break;}
+   }
+  }
+  assert.equal(v.ende,'umwandlung');assert.equal(v.fen,c.fen());
+  assert.match(v.folge.at(-1),/=/);belegt(c);
+ }
+ for(const s of Object.values(e.engine.stellungen))belegt(new Chess(s.fen));
+});
+
+test('KN.5 unvollständige Tiefe, falscher Gewinn und illegale PV liefern keinen Beleg',async()=>{
+ const e=liste.find(e=>e.id==='n-durchbruch');
+ for(const r of [undefined,{depth:29,cp:900,pv:['b5b6']},
+  {depth:30,cp:0,pv:['b5b6']},{depth:30,cp:900,pv:['a1a8']}]){
+  await assert.rejects(durchbruch(e,async()=>r?[r]:[],{art:'engine'}));
+ }
+ await assert.rejects(durchbruch({...e,id:'n-test'},()=>assert.fail('Engine-Aufruf'),{}),/nur für/);
 });
