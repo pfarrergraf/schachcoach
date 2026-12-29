@@ -308,14 +308,21 @@
   der nicht-Fall „Nach 4.c3 geht ...d5 nicht mehr.“ prüft nur noch Kennzeichen und c3. main 250a989 hereingeholt, Gate grün
   (1131 Tests, check ok, `--ohne` 0 NEU).
 
+- (29.12.) ZG.10 dreizehnter Teil – Schlagen im Tipp: „Nimm den Läufer.“, „Schlag den Bauern.“, „Nimm seinen Bauern.“, „Hol
+  dir den Bauern.“ markieren die Figur, die der gesuchte Zug (`opt.ziel`) schlägt (neue Funktion `geschlagen()` in `zeigen.js`
+  neben `gesucht()`; auch wenn der Satz den Zug umschreibt, dann nimmt `verdeckt()` den Zug, die Marke z 0 bleibt; en passant der
+  Bauer neben dem Ziel). Nur Befehl/du-Form (`handelt`), Art/Farbe/Linie passend, nicht „dein…“, nicht Mehrzahl, nicht WEG.
+  Vergleich alt/neu über alle `texte()`: 8 Bilder geändert, alle richtig. Offen 253 → 245. Tests: 3 greift, 2 nicht. Gate grün
+  (1136 Tests, check ok, `--ohne` 0 NEU).
+
 ## Nächster Schritt
 
-ZG.10 bleibt offen bis 0 offene Fälle (jetzt 253, alle Lektion: 101 Fragen, 93 Tipps, 25 „Auch gut“, 11 Fallen-Antworten,
-Intros, Ideen und Schlüsse). Übrige offene Fragen: 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“),
+ZG.10 bleibt offen bis 0 offene Fälle (jetzt 245, alle Lektion: 101 Fragen, 85 Tipps, 25 „Auch gut“, 11 Fallen-Antworten,
+23 Intros, Ideen und Schlüsse). Übrige offene Fragen: 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“),
 den `verdeckt()` herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern);
-König/Dame ohne prüfbare Beziehung, Mehrzahl („Die Damen stehen sich gegenüber.“), „ist weg“, Tipps (`node
-tools/zeigen-abdeckung.mjs --ohne | grep " h –"`; etwa „Nimm den Läufer.“, „Der Turm in der Ecke.“, „Schlag den Bauern.“ –
-für Nimm/Schlag im Tipp ginge derselbe Weg: die Figur, die der gesuchte Zug schlägt). Texte der Lektionen und Daten bleiben laut
-ZG-Grenzen unverändert. Dann ZG.5 (`warumFrage` in `kette.js`), ZG.6 (fünf Stellen im Browser, Leiste `#zgl` in 390 px;
-Skript-Vorlage `/tmp/zgpw/zg10.mjs`: Lektion über Eröffnungen → `[data-g]` → `[data-l]`, `#task .zs.an` zeigt den laufenden
-Satz der Frage).
+König/Dame ohne prüfbare Beziehung, Mehrzahl („Die Damen stehen sich gegenüber.“, „Tausche die Damen.“), „ist weg“, Tipps (`node
+tools/zeigen-abdeckung.mjs --ohne | grep " h –"`; etwa „Der Turm in der Ecke.“, „Der schwarzfeldrige Läufer.“, „Fessle den
+Springer.“ – „Fessle“ steht in WIRKT g, trifft aber nur über Angriff; die gefesselte Figur wäre die, die der gesuchte Zug
+fesselt). Texte der Lektionen und Daten bleiben laut ZG-Grenzen unverändert. Dann ZG.5 (`warumFrage` in `kette.js`), ZG.6 (fünf
+Stellen im Browser, Leiste `#zgl` in 390 px; Skript-Vorlage `/tmp/zgpw/zg10.mjs`: Lektion über Eröffnungen → `[data-g]` →
+`[data-l]`, `#task .zs.an` zeigt den laufenden Satz der Frage).
