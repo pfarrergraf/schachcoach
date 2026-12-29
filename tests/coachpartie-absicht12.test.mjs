@@ -113,8 +113,7 @@ const PRUEF={
  'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5':{wege:[['O-O','d6','a6']],felder:['c5','f6','a7'],pruef:st=>{const c=st([]);
   for(const [a,b] of [['c4','c5'],['f3','f6']])assert.equal(c.get(a)?.type,c.get(b)?.type,a+'/'+b);
   assert.ok(tausch(st(['O-O','d6','a6'])).moves({square:'c5'}).includes('Ba7'),'Rückzug a7')}},
- 'e4 e5 Nf3 Nf6':{wege:[],felder:['f6','e4'],pruef:st=>{const c=st([]);assert.ok(deck(c,'e4','b').includes('f6'));
-  for(const [a,b] of [['e4','e5'],['f3','f6'],['d1','d8'],['e1','e8']])assert.equal(c.get(a)?.type,c.get(b)?.type,a+'/'+b)}},
+ 'e4 e5 Nf3 Nf6':{wege:[],felder:['f6','e4'],pruef:st=>assert.ok(deck(st([]),'e4','b').includes('f6'))},
  'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6':{wege:[['O-O'],['d6']],felder:['f6','c5'],pruef:st=>{const c=st([]);
   assert.deepEqual([c.get('f6'),c.get('c5')],[{type:'n',color:'b'},{type:'b',color:'b'}])}},
  'e4 c5 c3 Nc6':{wege:[['e6'],['d6'],['g6']],felder:['c6'],pruef:st=>{const c=st([]);// in der Mitte noch nichts festgelegt
@@ -125,8 +124,7 @@ const PRUEF={
   assert.deepEqual([c.get('d4'),c.get('e5')],[{type:'p',color:'w'},{type:'p',color:'w'}],'Kette d4–e5');
   const d=st(['Nc6','Qb6']);for(const f of ['c5','c6'])assert.ok(deck(d,'d4','b').includes(f),f)}},
  'e4 d6':{wege:[['Nf6','g6','Bg7']],felder:[],pruef:st=>assert.deepEqual(st(['Nf6','g6','Bg7']).get('g7'),{type:'b',color:'b'})},
- 'e4 e5 Nf3 d6 d4 exd4':{wege:[['Nf6','Be7','O-O']],felder:['d6','f8','e7'],pruef:st=>{const c=st([]);assert.equal(c.get('d6')?.type,'p');
-  assert.deepEqual(tausch(c).moves({square:'f8'}),['Be7']);assert.equal(st(['Nf6','Be7','O-O']).get('g8')?.type,'k')}},
+ 'e4 e5 Nf3 d6 d4 exd4':{wege:[['Nf6','Be7','O-O'],['c5'],['Bd7']],felder:[],pruef:st=>assert.equal(st(['Nf6','Be7','O-O']).get('g8')?.type,'k')},
  'e4 d5 exd5 Qxd5 Nc3 Qa5':{wege:[['c6','Nf6']],felder:['a5','c8'],pruef:st=>{const c=st([]);assert.deepEqual(c.get('a5'),{type:'q',color:'b'});
   // der Läufer c8 hat nach ...c6 und ...Sf6 freie Bahn vor die Bauern (d7 und e6 leer)
   const lz=tausch(st(['c6','Nf6'])).moves({square:'c8'});for(const m of ['Bf5','Bg4'])assert.ok(lz.includes(m),m)}},

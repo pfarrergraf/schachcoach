@@ -417,7 +417,10 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   der erwartete Zug die Antworten bestimmt: Alapin (nach 3.d4 fast nur ...cxd4, darum nur „hält sich offen“) und Caro-Vorstoß (nach
   4.h4 e6 38, h6 32, h5 21 %, darum ohne „meist“). Nicht verraten: Russisch kein e5, Giuoco Piano 4...Sf6 kein Angriff auf e4 (soll d3),
   Philidor kein d4, Französisch kein c3, Caro kein h-Bauer. Gegenprobe (Weg-Zug ...d6 bei Modern fehlt) schlägt fehl.
-  Untergrenze in `coachpartie-absicht.test.mjs` 52 → 63.
+  Untergrenze in `coachpartie-absicht.test.mjs` 52 → 63. Zweiter Durchgang: Russisch ohne „die Stellung ist noch spiegelbildlich“
+  (hieße auch: Sf3 greift e5 an, das verriete Sxe5); Philidor-Abtausch wiederholte den Satz zu 2...d6 (Läufer f8 nur e7) und schrieb
+  ...Le7 die Sicherheit des Königs zu, jetzt nur die Folge ...Sf6, ...Le7, ...O-O mit Anteilen. Giuoco Piano 4...Sf6 und
+  Skandinavisch 3...Dd8 nennen nur die Folge mit Anteilen, ohne Plan: angesehen und so gelassen (der Angriff auf e4 verriete d3).
 - **Abdeckung nach Scheibe 4b:** 63/390, gewichtet **70,7 %** (Absicht 49, Baum 4, Begleiter 10); Italienisch 23/141.
 - **Offen:** Sparring (`baum.js`) ruft `gegnerAufbau` bisher nicht auf, eine „Namenskarte“ gibt es im Code nicht (gemeint ist
   vermutlich die Ansage des Namens in Sparring oder Musterkarte); der Zugriff dort kommt in einer späteren Scheibe. CO.12 bleibt
