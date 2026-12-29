@@ -265,8 +265,36 @@ check.mjs in Ordnung). `ready` = f34ee8834a.
 - **Tests (`tests/ru7.test.mjs`, +3):** Werkzeugregeln am künstlichen Quelltext; im Repo keine offene Stelle der Spur ru (Satzliste von
   stimme.mjs, 4 s); jede Zugkarte des Katalogs kann Zielzeile und ok-Texte sprechen.
 
+## RU.8: `docs/unterschied.md` (Commits 5cfa5bb, 089a7fe)
+
+- Doku ergänzt um: API der RU.3- bis RU.6-Funktionen, Lernstand (`stand.ru.d/s/p`), Tabelle Konstanten (`MASS`, `GRUND` mit
+  `FEHLER_CP`, `ZWILLING`, `NAME_MAX`, `LAGE_ENTSCHIEDEN_CP`), zehn Regeln für die Sätze, alle Vorlagen aus `SATZ`, `KARTE`,
+  `UEBUNG`, `ZW` wörtlich, Listen für die Stimme (`RU6_SAETZE` 3 568, `RU9_SAETZE` 43, `RU11_NAMEN` 81), Abdeckung je System,
+  Anleitung Neu berechnen (Engine-Lauf, `--texte`, `--abdeckung`, Tests, neu vertonen, Cache-Nummer durch den Integrator).
+  Alte Merkmal-Beispiele an die RU.6-Fassung angeglichen.
+- `tools/unterschied.mjs --abdeckung`: Tabelle je System aus dem vorhandenen `unterschied.json`, ohne Engine, schreibt nichts (2 s).
+- Abdeckung (Stellungen mit eigenem Zug, „alle vier“ = Merkmal, jetzt, dortHier, hierDort):
+
+  | Farbe | System | Stellungen | alle vier |
+  |---|---|---:|---:|
+  | Weiß | Londoner System | 487 | 459 |
+  | Weiß | Italienisch | 627 | 583 |
+  | Schwarz | Caro-Kann | 401 | 361 |
+  | Schwarz | Slawisch | 306 | 294 |
+  | Schwarz | Gegen Nebenzüge | 369 | 354 |
+  | Schwarz | Beschleunigter Drache | 159 | 149 |
+
+  (dazu die Grundstellung für Weiß). Die Zahlen gelten bis zur neuen `unterschied.json` der Spur bt.
+- `tests/ru8.test.mjs` (4): Abschnitte der Abnahme, jede Konstante mit Wert in der Tabelle, jede Satzliste und jede Vorlage
+  wörtlich, jedes System beider Farben in der Abdeckung.
+- Browser (Rauchtest, `tests/ru4-sicht.mjs`, Port 8977, nach dem Merge von main): keine Seitenfehler, Tipp in Stufen und
+  Verwechslung vollständig sichtbar; 6 von 32 Sätzen kurz unter dem Rand, alle nach dem **richtigen** Zug (bekannter
+  `say()`-Befund, wiring). **Nicht** im Browser geprüft: Zwillinge durchspielen, Kofferpacken mit RU.11-Namen, erste Zugkarte,
+  Ladezeit vor der ersten Zugkarte.
+
 ## Nächster Schritt
 
-RU.8 `docs/unterschied.md` (Format, Maß für die Nähe mit Begründung, Konstanten, Regeln für die Sätze, Abdeckung je System,
-Neuberechnen, Liste der festen Sätze) und abhaken; danach `done`. Offen im Browser (Port 8977): „Ähnliche Stellungen unterscheiden“
-durchspielen, Kofferpacken mit RU.11-Namen und erste Zugkarte prüfen (`tests/ru4-sicht.mjs`), Ladezeit vor der ersten Zugkarte messen.
+Alle Punkte RU.1 bis RU.11 abgehakt. Letzte Scheibe: Browserprüfung, die noch fehlt (Skript `tests/ru-zw-sicht.mjs` nach dem
+Muster von `tests/ru4-sicht.mjs`, Server `python3 -m http.server 8977 --bind 127.0.0.1`): „Ähnliche Stellungen unterscheiden“ einmal
+durchspielen (Frage, Antwort, Unterschied, Wechsel, letzte Zeile sichtbar), Kofferpacken Weiß mit RU.11-Namen in Auswahl und Kopf,
+erste Zugkarte mit Hilfe, Ladezeit bis zur ersten Zugkarte. Befund hier eintragen, dann `done: true`.
