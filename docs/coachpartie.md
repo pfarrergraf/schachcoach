@@ -37,7 +37,11 @@ Wie `widerlegung.js` (WL.6) in zwei Teilen, damit der Coach sofort antwortet:
 1. **Repertoire-Baum.** Der eigene Zug `e.m` ist `bester` („Das ist der Zug deines Repertoires.“), ein Zug aus `e.ok`
    ist `gleich`. Dafür wird nicht gerechnet. Der Baum hat für `ok`-Züge keinen eigenen Wert; sie stehen dort, weil
    `tools/repertoire.py` sie mit Stockfish (Tiefe 16) als gleichwertig gefunden hat.
-2. **Vorgerechnete Werte** (`wert`).
+2. **Vorgerechnete Werte** (`wert`), heute der **Vorrat** (Spur vr, `vorrat/<paket>.json`, `docs/vorrat.md`): alle dort
+   eingeordneten Züge einer Stellung als Zeilen (Wert der Stellung aus Sicht des Ziehenden minus Abstand `d`, Zeile = Zug
+   und Folge `f`, sonst der Weg des Baums). Verglichen wird unter den ersten drei wie bei der Rechnung; ein Zug weiter
+   hinten bekommt seinen Wert aus dem Vorrat (Rang `null`), ohne zu rechnen. Eine Folge, die nicht spielbar ist, gilt als
+   fehlender Wert.
 3. **Rechnung im Browser** (`rechne`, drei Varianten). Ist der gespielte Zug nicht unter den drei, wird die Stellung
    danach gerechnet und ihr Wert umgedreht; sein Rang ist dann `null` („nicht unter den drei besten“).
 
@@ -115,13 +119,14 @@ e4 Italienisch) ist der Zug des Repertoires der Zweig ins gewählte System (`eig
 
 Erste Quelle mit Antwort, alles in `gegnerKandidaten` (eine Stelle, damit sich die Quelle leicht tauschen lässt):
 
-1. `vorrat(fen)` (Spur vr), sobald vorhanden.
+1. `vorrat(fen)` (Spur vr): Gegnerzüge des Pakets mit Anteil ab 2 % oder Fallenzug (`fa`); eigene Stellungen nie.
 2. Repertoire-Baum: Gegnerzüge `g` nach Anteil gewichtet (wie das Sparring), Linien, die du noch nicht kennst (`lu`),
    nur mit `luecken`; im gewählten System nur Züge, die darin bleiben (Caro-Kann: 1.e4, Slawisch: 1.d4).
 3. `human.json`: Züge ab 2 % (`K.MENSCH_MIN`, wie die Gegnerknoten des Baums), nach Anteil.
 4. `book.json`: Züge höchstens 30 Hundertstel hinter dem besten (`K.BUCH_CP`), gleich gewichtet – das Buch kennt
    keine Häufigkeit, nur Werte; 30 Hundertstel liegen im Rauschen der Buchwerte.
-5. `spiele(fen)`: Stockfish auf der gewählten Stufe.
+5. `vorrat(fen, {bester: true})`: ohne Beleg aus Partien der beste Zug des Vorrats (vorgerechnet).
+6. `spiele(fen)`: Stockfish auf der gewählten Stufe.
 
 Jede Runde anders: `gesehen` ist die Menge der Schlüssel `epd|SAN` (wie die Zugkarten `z|<epd>|<SAN>`). Ungesehene
 Züge gehen vor, aber nur ab 2 % Anteil (`K.SELTEN`, wie der Vorrat): sonst käme ein Zug, den kaum jemand spielt, nur
@@ -247,7 +252,13 @@ spielt normal weiter, die Variante zählt dann nicht. Tests: `tests/coachpartie-
   Prüfen bringt (`typ 'kette'`); das System mit den meisten kommt, höchstens eines, ab 15 Minuten Tagesbudget. `plan.js` bleibt
   unverändert; `app.js` fügt den Baustein wie Kofferpacken und Sparring in den Plan ein (eine Zeile, Startgröße zählt: TE.7).
 - Beide Abläufe holen ihre Quellen an einer Stelle (`coLauf` in `app.js`): Baum, `human.json`, `book.json`, Warum, Rechnung
-  im Browser, Stockfish auf der Stufe. Der Vorrat (Spur vr) kommt dort und in `gegnerKandidaten` hinzu, sobald er auf main liegt.
+  im Browser, Stockfish auf der Stufe; davor der Vorrat (`mitVorrat` in `coachpartie-lauf.js`): Pakete je System
+  (`VORRAT_DES_SYSTEMS`: london, caro, slav → slaw), in der Fallen-Runde nach Farbe und erstem Zug (Weiß 1.d4: london; Schwarz 1.d4: slaw, 1.e4 c6: caro; Italienisch und Drachen: keins).
+  `vorratQuellen` in `coachpartie.js` ist der einzige Zugriff auf die Pakete. Die Folge zu einem Urteil (`widerlegung.js`) nimmt
+  die Zeilen des Vorrats ebenfalls zuerst; gerechnet wird nur mit `alle` (eine Zeile je legalem Zug) und an Stellungen ohne Knoten.
+  Annahme: mit dem Vorrat zuerst greift der Filter `lu` (Linien, die du noch nicht kennst) des Baums in London und Caro-Kann kaum
+  noch; der Gegner spielt, was echte Gegner spielen. Fehlt ein Paket (offline ohne Kopie,
+  Italienisch, Drachen), bleibt es bei Baum, Büchern und Rechnung. `vorrat.js` steht in der Dateiliste von `sw.js`.
 
 ## Fallen-Runde vertiefen (CO.9)
 
