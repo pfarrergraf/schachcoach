@@ -4,15 +4,30 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `kl`
 
 ## Fortschritt
 
-KL.1 bis KL.4 fertig (4 von 6; in TASKS.md abgehakt). KL.4: Stufe 4 in `57aaba3`/`aa98ee4`, Stufe 5 in diesem Commit.
-Gate grün im Worktree: `node --test tests/*.test.mjs` 1288 von 1288, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+KL.1 bis KL.4 fertig (4 von 6; in TASKS.md abgehakt). KL.5 läuft: Stufe 0 fertig in `8082a0b` (Stufe 1 bis 3 offen, Haken erst danach).
+Gate grün im Worktree: `node --test tests/*.test.mjs` 1324 von 1324, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-KL.5: Texte für `k5`, `k11`, `k14` zu Stufe 0 bis 3 (`k5` sehr kurz, fast alles gezeigt; `k11` mehr Hintergrund; `k14` sachlich).
-Vorschlag: je Stufen-Datei die Felder titel, ziel, text, hilfe, warum und wahl um `k5`/`k11`/`k14` ergänzen. Die Sprachtests
-gelten bisher nur für `k8`; für die anderen Gruppen eigene Grenzen festlegen (k5 höchstens 8 Wörter je Satz). Der Test
-„k5 fehlt noch, also gilt k8" in tests/kl-stufen.test.mjs muss dann umgestellt werden.
+KL.5 Stufe 1 (`kinder/stufen/1.json`, 143 Texte, dazu `wahl` in matt-1 und patt-1), danach Stufe 2 und 3, je eine Runde.
+Vorgehen wie bei Stufe 0: Texte als `"<id>|<feld>": [k5, k11, k14]` in `/tmp/kl5/t<n>.mjs` schreiben (Feld `titel`, `ziel`,
+`text`, `hilfe`, `warum`, `wahl0`…), mit `node /tmp/kl5/bau.mjs <n> /tmp/kl5/t<n>.mjs` einsetzen (bricht ab, wenn ein Text fehlt
+oder ein Schlüssel nicht passt; schreibt mit `schreibeStufe`, `sf` bleibt gleich), `node /tmp/kl5/pruef.mjs <n>` listet alle
+Sprachverstöße. Fehlt `/tmp/kl5`, die beiden Skripte neu schreiben (Stand siehe Abschnitt KL.5). Dann in `kinder/stufen.js`
+den Stufentitel ergänzen und in `tests/kl-stufen.test.mjs` die Stufe in `FERTIG` aufnehmen. `tools/kinder.mjs` nicht ausführen
+(schreibt `kinder/pruefung.json`, dort arbeitet kz).
+
+## KL.5 Texte für k5, k11, k14
+
+Grenzen (Tests in `tests/kl-stufen.test.mjs`, je Gruppe): `k5` höchstens 8 Wörter je Satz, höchstens 4 Sätze, nie mehr Wörter als
+`k8`; `k11` höchstens 14 Wörter je Satz, ein Satz mehr Hintergrund; `k14` höchstens 16 Wörter, sachlich, Fachwörter (Linie, Reihe,
+Diagonale) beim ersten Mal erklärt. Für alle: kein „Dann“ am Satzanfang, kein leeres Lob, keine Verniedlichung, keine zwei
+gleichen Satzanfänge hintereinander, kein Satzanfang über 25 %. Inhaltlich: jede Tatsache wie in `k8` (Felder, Zahlen, Farben),
+nichts Neues über die Stellung; `k5` nennt lieber die Figur („den schwarzen Bauern“) als das Feld. Vollständigkeitstest: In den
+Stufen in `FERTIG` hat jeder Text alle drei Gruppen, in den übrigen keinen; `lektionen(n,'k5')` gilt dort weiter als k8.
+
+Stufe 0 (`8082a0b`): 119 Texte und Stufentitel (`k5` „Die Figuren“, wie die Probedaten von kz). Satzanfänge: k5 höchstens 13 %
+(„Er“), k11 12 % („Nach“), k14 15 % („Die“).
 
 ## KL.4 Stufe 5 Die Eröffnung (kinder/stufen/5.json)
 
