@@ -345,7 +345,7 @@ export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts
 export async function zwillingWahl(ctx,B,Ur){stil();const {talk,stand,acts,say,de}=ctx,D=ctx.ru,P=stand?.ru?.p||{},offen=zwOffen(stand,B.farbe),eig=new Set(offen.map(p=>p.schluessel));
  const liste=[...offen.map(p=>({...p,eigen:true})),...Ur.zwKandidaten(D,B).filter(p=>!eig.has(p.schluessel)&&!P[p.schluessel]?.s)].slice(0,Math.max(4,Math.min(8,offen.length)))
   .map(p=>({p,G:Ur.zwGruppe(B,p.schluessel)})).filter(x=>x.G);
- const sub=!liste.length?'Für diese Farbe sind keine ähnlichen Stellungen gefunden.':offen.length?'Zuerst die Stellungen, die du verwechselt hast.':'Noch keine Verwechslung. Hier sind die Stellungen, die sich am meisten ähneln.';
+ const sub=!liste.length?Ur.ZW.keine:offen.length?Ur.ZW.offen:Ur.ZW.neu;
  const klein=({p,G})=>{if(!p.eigen)return Ur.zwUnterschied(B,G)?.text||'';const v=p.n?`${p.n}-mal verwechselt`:'geübt';return`${v}, fehlerfrei an ${p.t.length} von ${ZWILLING.SICHER} Tagen`};
  talk.innerHTML=`<div class="bm"><h3>Ähnliche Stellungen unterscheiden</h3><div class="sub">${esc(sub)}</div><div class="zg">${liste.map((x,i)=>`<button class="mv${x.p.eigen?' eigen':''}" data-z="${i}"><b>${esc(de(x.G[0].zug))} · ${esc(de(x.G[1].zug))}</b><span class="tx">${esc(klein(x))}</span>${ic('weiter')}</button>`).join('')}</div></div>`;
  say(sub);
@@ -368,8 +368,10 @@ export async function zwillingLauf(ctx,B,paar,{rng=Math.random}={}){stil();const
  sg(Z.wechsel);for(let r=0;r<2;r++)for(const x of G.slice(0,2)){Br.set(x.fen,{side});if(U)Br.hint?.(U.felder);if(!r)sg(mit(Z.hier,x.zug));await pause(r?1100:1600);alive()}
  const e=stand?zwDurchgang(stand,paar,{fehler,tipp}):null;sg(fehler?Z.fehler:tipp?Z.mitTipp:e?.s?Z.sicher:Z.morgen,fehler?'':'good');save?.();
  return{fehler,tipp,sicher:!!e?.s,n:G.length}}
-// Einstieg aus „Mein Repertoire“: Liste, dann die Übung zum gewählten Paar
-export async function zwillinge(ctx,B,opt={}){const Ur=ctx.ru?await import('./unterschied.js').catch(()=>null):null;ctx.alive();if(!Ur){ctx.say('Die Daten zu ähnlichen Stellungen sind nicht geladen.');return null}
+// Einstieg aus „Mein Repertoire“: Liste, dann die Übung zum gewählten Paar. ZW_OHNE steht hier und nicht in Ur.ZW: gesagt wird er, wenn
+// unterschied.js fehlt (RU.6: unterschied.js nimmt ihn in seine Satzliste auf)
+export const ZW_OHNE='Die Daten zu ähnlichen Stellungen sind nicht geladen.';
+export async function zwillinge(ctx,B,opt={}){const Ur=ctx.ru?await import('./unterschied.js').catch(()=>null):null;ctx.alive();if(!Ur){ctx.say(ZW_OHNE);return null}
  const k=await zwillingWahl(ctx,B,Ur);ctx.alive();ctx.acts([]);return k?zwillingLauf(ctx,B,k,opt):null}
 
 // Muster-Karten: kurze Karte mit Brett; Titel, Text und Falle werden gesprochen. Bei eigenem Zug: Merkmal und Zugfrage, nach dem Zug

@@ -84,7 +84,7 @@ test('Übung: jede Stellung mit Zugfrage, am Ende der Unterschied in einem Satz 
  assert.deepEqual(r,{fehler:0,tipp:false,sicher:false,n:2});assert.deepEqual([...gefragt].sort(),G.map(x=>x.ep).sort());
  assert.equal(s[0],Z.start);assert.equal(A.log.filter(x=>x[0]=='ask'&&x[1]==Z.frage).length,2);assert.equal(s.filter(t=>t==Z.richtig).length,2);
  const U=Ur.zwUnterschied(BW,G),iu=s.indexOf(Z.unterschied);assert.ok(iu>0);assert.equal(s[iu+1],U.text);assert.equal(s[iu+2],Z.wechsel);
- assert.deepEqual(s.slice(iu+3,iu+5),G.map(x=>`Hier spielst du ${x.zug}.`));assert.equal(s.at(-1),Z.morgen);
+ assert.deepEqual(s.slice(iu+3,iu+5),G.map(x=>`Hier spielst du: ${x.zug}.`));assert.equal(s.at(-1),Z.morgen);
  const sets=A.brett.filter(b=>b[0]=='set').map(b=>Ur.epd(b[1])),w=sets.slice(-4);assert.deepEqual(w,[G[0].ep,G[1].ep,G[0].ep,G[1].ep],'zweimal im Wechsel');
  assert.ok(A.brett.some(b=>b[0]=='hint'&&b[1].join()==U.felder.join()),'Unterschiedsfelder markiert');
  const a=A.ctx.stand.log.filter(e=>e.k=='a');assert.equal(a.length,2);for(const e of a){assert.equal(e.y,'zwilling');assert.equal(e.kp,'eroeffnung');assert.equal(e.o,1);assert.match(e.id,/^zw\|weiss\|/);assert.ok(!('h' in e)&&!('f' in e))}
@@ -93,7 +93,7 @@ test('Übung: jede Stellung mit Zugfrage, am Ende der Unterschied in einem Satz 
 
 test('Übung: falscher Zug (der der anderen Stellung) wird als Verwechslung benannt, der Durchgang zählt nicht; Reihenfolge zufällig',async()=>{
  const G=Ur.zwGruppe(BW,K0.schluessel),{A,r}=await lauf(K0.schluessel,{falschIn:[G[0].ep]}),s=A.gesagt();
- assert.equal(r.fehler,1);assert.ok(s.includes(`Gesucht war ${G[0].zug}.`));assert.equal(s.at(-1),Ur.ZW.fehler);assert.deepEqual(A.ctx.stand.ru.p[K0.schluessel].t,[]);
+ assert.equal(r.fehler,1);assert.ok(s.includes(`Gesucht war: ${G[0].zug}.`));assert.equal(s.at(-1),Ur.ZW.fehler);assert.deepEqual(A.ctx.stand.ru.p[K0.schluessel].t,[]);
  assert.equal(A.ctx.stand.log.filter(e=>e.k=='a'&&!e.o&&e.f==1).length,1);
  const H=Ur.hilfe(D,BW,G[0].fen,G[0].zug);if(Ur.verwechslung(H,G[0].fen,G[1].zug)?.art=='verwandte')assert.ok(s.includes(`${G[1].zug} ist der Zug aus einer ähnlichen Stellung.`));
  const ord=new Set;for(let seed=1;seed<40&&ord.size<2;seed++)ord.add((await lauf(K0.schluessel,{seed})).gefragt.join());assert.equal(ord.size,2,'beide Reihenfolgen kommen vor');
