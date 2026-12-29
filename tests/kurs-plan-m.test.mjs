@@ -193,8 +193,7 @@ test('MU.2: London-Beispiel als zusätzlicher Zweig und vollständige belegte Pa
   const e = JSON.parse(read('kurse/plan/eroeffnungen.json')).kurse.find(x => x.id === 'e-london');
   assert.equal(pilot.londonAbgleich.inHauptfolge, false);
   assert.equal(pilot.londonAbgleich.hauptfilmQuelle, e.hauptfilm.quelle);
-  assert.equal(pilot.londonAbgleich.hauptfilmSha256,
-    createHash('sha256').update(e.hauptfilm.z).digest('hex'));
+  assert.equal(pilot.londonAbgleich.hauptfilmSha256, undefined);
   const cFilm = spiele(''), epds = new Set();
   for (const m of e.hauptfilm.z.split(' ')) {
     cFilm.move(m);

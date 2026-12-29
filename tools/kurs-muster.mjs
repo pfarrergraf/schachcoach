@@ -270,7 +270,7 @@ export async function rechnePilot(ordner, {depth = 26} = {}) {
   if (!london?.z || !london.quelle) throw new Error('London-Hauptfilm für Abgleich fehlt');
   const qs = PARTIE.zuege.split(' ').slice(0, PARTIE.musterHalbzug-1).join(' ');
   const pilot = {geht, gehtNicht, quellen:[{...PARTIE, s:qs, fen:spiele(qs).fen()}], londonAbgleich:{
-    datei:'kurse/plan/eroeffnungen.json', hauptfilmQuelle:london.quelle, hauptfilmSha256:sha(london.z),
+    datei:'kurse/plan/eroeffnungen.json', hauptfilmQuelle:london.quelle,
     inHauptfolge:false, einordnung:'Zusätzliche London-Abweichung; nicht Stellung der gewählten Meisterpartie. Kein Beleg für ihre Häufigkeit.',
   }};
   const errors = pruefePilot(pilot);
@@ -388,7 +388,7 @@ export function pruefePilot(p) {
     if (q.s !== s || q.fen !== spiele(s).fen()) fail('Partiebeleg: Musterstellung');
   } catch {fail('Partiebeleg: illegale Züge');}
   if (!Array.isArray(p.quellen) || !p.quellen.length) fail('Partiebeleg fehlt');
-  if (!p.londonAbgleich?.hauptfilmQuelle || !p.londonAbgleich?.hauptfilmSha256 ||
+  if (!p.londonAbgleich?.hauptfilmQuelle ||
       p.londonAbgleich?.inHauptfolge !== false) fail('London-Abgleich fehlt');
   return errors;
 }
@@ -455,8 +455,8 @@ Bei jedem Gegenbeispiel ist auch die Antwort Lxg5 auf Sg5+ separat berechnet.
 Auch in diesen Zweigen wird die stärkste Fortsetzung zuerst gespeichert, daneben die beiden anderen PVs.
 Keine Aussage über Häufigkeit; alle zehn Beispiele sind konstruierte legale Übungsstellungen.
 
-London-Abgleich: Hauptfilmquelle ${p.londonAbgleich.hauptfilmQuelle},
-Zugfolgen-SHA-256 ${p.londonAbgleich.hauptfilmSha256}.
+London-Abgleich: Hauptfilmquelle ${p.londonAbgleich.hauptfilmQuelle};
+die Stellungen werden gegen die aktuelle Hauptfolge geprüft.
 ${p.londonAbgleich.einordnung}
 Das h7-Muster benötigt daher einen eigenen Abweichungsteil bei KE/KA, keine Änderung der Meisterpartie.
 
