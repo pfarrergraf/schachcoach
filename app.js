@@ -1,3 +1,4 @@
+import * as Zu from './zugang.js';
 import * as Pr from './profil.js';import * as Ln from './lernen.js';import * as Kt from './kette.js';import * as Bm from './baum.js';import * as Fo from './folgen.js';import * as Kp from './kapitel.js';import * as Bs from './blickschule.js';import * as Bg from './begleiter.js';import * as Wl from './widerlegung.js';import * as Fr from './faustregeln.js';
 import * as Li from './lichess.js';import * as Pa from './partien.js';import * as Pl from './plan.js';import {verdichte,quote,regel,deName,denkName,kompetenzStand,kompetenzHtml,kurPlan,kurVerlauf,kurVerlaufHtml,mitProfil} from './meine.js';import {kompetenzenFehler,ladeModell as kmLade,AKTIV,KOMPETENZEN} from './kompetenz.js';import {REGELN,ziehe,werte,mitPruefung,mitAntwort,paar,MIT_PAAREN} from './transfer.js';import {ART} from './muster.js';import {MATTS,zufall,reicht} from './matt.js';
 import {Chess} from './chess.js';import {Board,tick,opt as BO} from './board.js';import {analyse as rechne,warm} from './engine.js';
@@ -11,7 +12,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ymd=d=>d.
 const DAY=864e5,datum=()=>{const d=new Date();return`${['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()]}, ${d.getDate()}. ${['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][d.getMonth()]}`.toUpperCase()};let K=null,LZ=null,PC=null,LP=null,IDX=null;
 let run=0,alive=()=>true,halt=null;class Stop extends Error{}const sonst=x=>e=>{if(e instanceof Stop)throw e;return x};addEventListener('unhandledrejection',e=>{if(e.reason instanceof Stop)e.preventDefault()});
 // ---------- Speicher
-const KEY='schachcoach1',S=Object.assign({r:1400,hist:[],les:{},th:{},seen:[],mist:[],days:{},voice:false,rate:1,help:0,mins:15,lvl:1400,fav:{},user:''},read());
+const KEY=Zu.sk('schachcoach1'),S=Object.assign({r:1400,hist:[],les:{},th:{},seen:[],mist:[],days:{},voice:false,rate:1,help:0,mins:15,lvl:1400,fav:{},user:''},read());
 S.since??=today();
 function read(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}}
 function save(){PC=null;LZ&&Ln.speichern(LZ);S.seen=S.seen.slice(-3000);S.hist=S.hist.slice(-1500);S.mist=S.mist.slice(-400);const e=$('#spf');try{localStorage.setItem(KEY,JSON.stringify(S));e?.remove()}catch{if(!e)speicherVoll()}}
@@ -740,14 +741,14 @@ function muster(){const p=X.p;if(!p||p.n<5)return'';const z=[],proz=(a,b)=>Math.
  const h=[];if(p.hastig[1]>=10)h.push(`${proz(...p.hastig)} deiner Fehler passieren in höchstens 5 Sekunden, obwohl du noch über eine Minute hast.`);if(p.zeit[1]>=5&&p.zeit[0]/p.zeit[1]>.15)h.push(`${proz(...p.zeit)} deiner Niederlagen verlierst du auf Zeit.`);const o=p.oeff[0];if(o&&o.p/o.n<.45)h.push(`Schwächste Eröffnung: ${deName(o.k)}, ${proz(o.p,o.n)} der Punkte aus ${o.n} Partien.`);
  return`<h3 class="sec">Woran es bei dir hakt</h3><p class="soft" style="margin:-6px 16px 8px;font-size:13px">Aus den letzten ${p.n} Partien ohne Bullet${Pr.bisMs()?', die nach deinem PC-Profil entstanden sind':''}.</p><div class="list">${z.join('')}</div>${h.length?`<p class="soft" style="margin:8px 16px 0">${esc(h.join(' '))}</p>`:''}`}
 // Kompetenzprofil (TE.3) und Kurverlauf (TE.6); die teuren Partiedaten gelten 20 s.
-let KPD={t:0,d:null,p:null};const kmod=()=>{try{return JSON.parse(localStorage.getItem('sc-kompetenz'))}catch{return null}};
+let KPD={t:0,d:null,p:null};const kmod=()=>{try{return JSON.parse(localStorage.getItem(Zu.sk('sc-kompetenz')))}catch{return null}};
 // Profil vom PC hat Vorrang (TE.6).
 const kpd=()=>KPD.d&&mitProfil(KPD.d,Pr.profil());
 const kpHtml=(d=kpd())=>d?kompetenzHtml(kompetenzStand({antworten:LZ?Ln.ersteAntworten(LZ):[],...d,modell:kmod()}),{nachProfil:!!Pr.bisMs()})+kurVerlaufHtml(kurVerlauf(kmod(),d,{minuten:(von,bis)=>LZ?Ln.minutenJeKompetenz(LZ,{von,bis}):{}})):'<p class="soft" style="margin:0">Wird berechnet …</p>';
 function ladeKp(){if(KPD.p||(KPD.d&&Date.now()-KPD.t<2e4))return;KPD.p=('indexedDB'in window?Pa.zaehlDaten():Promise.resolve({})).catch(()=>({})).then(d=>{KPD={t:Date.now(),d,p:null};const e=$('#kp');if(e)e.innerHTML=kpHtml();
  if(cur=='home'&&$('#stage').hidden&&LZ&&!offen()){const v=KUR;PC=null;plan();if(KUR!=v)tab('home',0,$('main').scrollTop)}})}
 // Kur im Tagesplan (TE.5): sc-kompetenz nur hier und beim Import schreiben.
-let KUR='';const kspeichern=m=>{try{localStorage.setItem('sc-kompetenz',JSON.stringify(m))}catch{}};
+let KUR='';const kspeichern=m=>{try{localStorage.setItem(Zu.sk('sc-kompetenz'),JSON.stringify(m))}catch{}};
 function kurSchritte(mins){if(!LZ)return[];const d=kpd(),r=kurPlan(kmod(),mins,{daten:d&&{antworten:Ln.ersteAntworten(LZ),...d},pool:X.F});if(r.geaendert)kspeichern(r.modell);const l=Ln.blickSchritt(r.schritte,{fertig:bsStufe().fertig});KUR=l.map(s=>s.id).join();return l}
 // Ein Ort für alle eigenen Partien auf „Fortschritt“: Lichess (Handy-Weg), Woche, Fehlerarten. Das PC-Profil steht direkt darunter (Pr.abschnitt) und hat Vorrang.
 function meinInhalt(){const pc=Pr.profil(),a=Li.account();
@@ -1241,10 +1242,11 @@ function setSheet(){let fm='',such=false;const swOk='serviceWorker'in navigator&
   ${[['w','Mein Repertoire mit Weiß'],['b','Mein Repertoire mit Schwarz']].map(([s,t])=>`<h3 class="sec">${t}</h3><div class="list">${names(s).map(o=>sw(inRep(o),`data-g="${esc(o)}"`,esc(gname(o)))).join('')}</div>`).join('')}<p class="soft" style="margin:8px 16px 0;font-size:13px">Neue Lektionen kommen nur aus dem Repertoire. Die anderen Eröffnungen bleiben unter „Weitere Eröffnungen“ erreichbar.</p>
   <h3 class="sec">Coach</h3><div class="list">${sw(S.elite!==false,'data-elite','Großmeister-Zeile','Zeigt nach deinem Zug, was Großmeister dort spielen.')}<button class="les" data-ton><span class="tx"><b>Ton</b><small>${S.voice?'Stimme an':'Stimme aus'}</small></span></button></div>
   <h3 class="sec">Erklärungen</h3><div class="list">${sw(S.zv!='tippen','data-zv','Erklärungen vorführen','Zeigt jede Erklärung Satz für Satz auf dem Brett. Aus: nur, wenn du den Text antippst.')}</div>
+  <h3 class="sec">Zugänge</h3><div class="list">${Zu.liste().l.length>1?`<button class="les" data-zug><span class="tx"><b>Zugänge</b><small>Jetzt: ${esc(Zu.aktuell().name)}</small></span></button>`:'<button class="act" data-zug="neu">Weiteren Zugang anlegen</button>'}</div>
   <h3 class="sec">App</h3><p class="soft" style="margin:0 16px">Fassung: ${FASSUNG.replace(/^sc-/,'')}</p>${swOk?`<div class="list" style="margin-top:12px"><button class="act" data-upd${such?' disabled':''}>Nach neuer Fassung suchen</button></div><p class="soft" role="status" style="margin:8px 16px 0;font-size:13px">${fm}</p>`:''}`},(r,paint)=>{
   r.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{S.mins=+b.dataset.m;save();paint()});
   r.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{setRep(b.dataset.g,!inRep(b.dataset.g));paint()});
-  r.querySelector('[data-elite]').onclick=()=>{S.elite=S.elite===false;save();paint()};r.querySelector('[data-zv]').onclick=()=>{S.zv=S.zv=='tippen'?'auto':'tippen';save();paint()};r.querySelector('[data-ton]').onclick=()=>tonSheet();const u=r.querySelector('[data-upd]');if(u)u.onclick=async()=>{such=true;fm='Ich suche …';paint();fm=await neueFassung(navigator.serviceWorker);such=false;paint()}},()=>{if(cur=='home'||cur=='lessons')tab(cur,0)})}
+  r.querySelector('[data-elite]').onclick=()=>{S.elite=S.elite===false;save();paint()};r.querySelector('[data-zv]').onclick=()=>{S.zv=S.zv=='tippen'?'auto':'tippen';save();paint()};r.querySelector('[data-ton]').onclick=()=>tonSheet();r.querySelector('[data-zug]').onclick=e=>Zu.verwalten({neu:e.currentTarget.dataset.zug=='neu'});const u=r.querySelector('[data-upd]');if(u)u.onclick=async()=>{such=true;fm='Ich suche …';paint();fm=await neueFassung(navigator.serviceWorker);such=false;paint()}},()=>{if(cur=='home'||cur=='lessons')tab(cur,0)})}
 $('#voice').onclick=tonSheet;$('#set').onclick=setSheet;vo();
 // Profil vom PC liegt in IndexedDB: vor dem ersten Bild laden, sonst sähe ladeMeine/abgleich kein Profil (bisMs 0) und nähme gedeckte Partien wieder auf
 Pr.linkLesen();const PRL=Pr.laden().catch(()=>{});await Promise.race([PRL,wait(4e3)]);

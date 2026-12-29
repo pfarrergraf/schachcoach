@@ -1,7 +1,7 @@
 // Eigenes Spielerprofil: kommt vom PC (tools/meine.py), wird hier übernommen und getrennt vom Spielstand gespeichert.
 // Alles bleibt auf diesem Gerät. Reine Funktionen, bis auf Speicher (IndexedDB sc-profil; früher localStorage sc-profil, zieht beim Laden um).
-import {de,THEME} from './explain.js';
-const K='sc-profil',TC={bullet:'Bullet',blitz:'Blitz',rapid:'Schnellschach',klassisch:'Klassisch'},KL={Einsteller:'Figur eingestellt',Drohung:'Drohung übersehen',Taktik:'Taktik verpasst',Zeitnot:'Zeitnot',Schnell:'zu schnell gezogen',Eroeffnung:'Eröffnungsabweichung',Sonst:'sonstiges'};
+import {de,THEME} from './explain.js';import {sk,erster} from './zugang.js';
+const K=sk('sc-profil'),TC={bullet:'Bullet',blitz:'Blitz',rapid:'Schnellschach',klassisch:'Klassisch'},KL={Einsteller:'Figur eingestellt',Drohung:'Drohung übersehen',Taktik:'Taktik verpasst',Zeitnot:'Zeitnot',Schnell:'zu schnell gezogen',Eroeffnung:'Eröffnungsabweichung',Sonst:'sonstiges'};
 const key=f=>f.split(' ').slice(0,4).join(' '),pc=x=>Math.round(x)+' %';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let P=null,U={n:0,l:[]},dbp;
@@ -94,13 +94,13 @@ export function binden(root,{save,neu,frage=t=>globalThis.confirm?globalThis.con
  q('#pdel')?.addEventListener('click',async()=>{sperr(true);try{await loeschen();neu('Profil entfernt.')}catch(e){sperr(false);m(e.message)}})}
 // BE.28: Profil vom PC kommt verschlüsselt als profil.bin (tools/profil-bin.mjs); profil.ver nennt Stand und Prüfsumme des Klartexts.
 // Der Schlüssel kommt einmalig über den Link #profil=<22 Zeichen> und bleibt in localStorage. Ohne Link höchstens einmal je Stunde nachsehen.
-const KK='sc-profil-key',KV='sc-profil-ver',KZ='sc-profil-zeit',STUNDE=36e5;
+const KK=sk('sc-profil-key'),KV=sk('sc-profil-ver'),KZ=sk('sc-profil-zeit'),STUNDE=36e5;
 const lg=k=>{try{return localStorage.getItem(k)}catch{return null}},ls=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const b64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 const sha=async b=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',b))].map(x=>x.toString(16).padStart(2,'0')).join('');
 let LK=null;
 // Sofort beim Start, vor allem anderen: Schlüssel aus der Adresse nehmen und die Adresse bereinigen. Rückgabe: Schlüssel oder null
-export function linkLesen(h=globalThis.location?.hash||''){const m=/^#profil=([\w-]{22})$/.exec(h);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch{}return LK=m[1]}
+export function linkLesen(h=globalThis.location?.hash||''){if(!erster())return null;const m=/^#profil=([\w-]{22})$/.exec(h);if(!m)return null;try{history.replaceState(null,'',location.pathname+location.search)}catch{}return LK=m[1]}
 // Erst nach laden() aufrufen, sonst hielte aelter() ein älteres profil.bin für neu. Rückgabe: null (nichts Neues, Fehler still),
 // {fehler} nur direkt nach dem Link, {alt,o,satz} nach der Übernahme (alt = bisheriges Profil, für das Fehlertraining).
 // Der Link übernimmt auch eine schon gesehene Fassung (etwa nach „Entfernen“), nur kein älteres Profil. Ein falscher Schlüssel wird nicht gespeichert; ist nur das Netz weg, bleibt der Schlüssel aus dem Link für den nächsten Versuch.

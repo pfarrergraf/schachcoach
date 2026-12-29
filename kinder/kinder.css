@@ -1,0 +1,23 @@
+/* Kinder und Zugänge (KZ). Nur vorhandene Farben aus style.css; Tippflächen mindestens 56 px. */
+dialog.zg .sh-b{padding-bottom:8px}
+.zg-satz{margin:12px 4px;font-size:17px;line-height:1.4}
+.zg-wahl{display:grid;gap:12px;margin-top:8px}
+.zg-karte{display:flex;align-items:center;gap:16px;width:100%;min-height:76px;padding:12px 18px;border-radius:16px;background:var(--card);color:var(--label);box-shadow:var(--shadow);text-align:left;font-weight:400;justify-content:flex-start}
+.zg-karte.zg-letzt{box-shadow:0 0 0 2px var(--tint)}
+.zg-karte b,.zg-zeile b{display:block;font-size:20px;font-weight:600;line-height:1.25}
+.zg-karte small,.zg-zeile small{display:block;color:var(--sec);font-size:15px}
+.zg-z{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--fill)}
+.zg-zeile{min-height:64px}
+.zg-zeile .zg-z{width:44px;height:44px}.zg-zeile .zg-z svg{width:30px;height:30px}
+.zg-zeichen{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.zg-zeichen button{min-height:60px;border-radius:14px;background:var(--card);box-shadow:var(--shadow)}
+.zg-zeichen button[aria-checked=true]{box-shadow:0 0 0 3px var(--tint)}
+.zg-reihe{display:grid;gap:10px;margin-top:18px}
+.zg-gross{min-height:56px;font-size:18px;border-radius:14px;width:100%}
+.zg-leise{background:var(--fill);color:var(--label)}
+.zg-rot{color:var(--red)!important}
+.zg-rotgrund{background:var(--red)}
+.zg-m{margin:8px 4px 0;min-height:1.3em}
+dialog.zg input[type=text]{font-size:20px;min-height:56px}
+dialog.zg .seg button{min-height:56px}
+dialog.zg label{font-size:19px;font-weight:600;color:var(--label);margin:16px 4px 8px}
