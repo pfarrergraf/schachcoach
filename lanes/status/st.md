@@ -37,18 +37,21 @@
   `abwaegenUeben`) kam „Dein Zug?“ noch einmal, direkt nach „Spiel von hier aus selbst weiter.“; jetzt nur in der Schrift
   (`spiele` o.zugGesagt). Danach im Browser einmal „Dein Zug?“ je Runde. Dauer der Clips nicht messbar (keine Clips, `audio/` tabu):
   die Hörprobe mit echten Clips macht der Integrator nach dem Einsprechen (ST.4). Ohne Index läuft `pump` sofort durch: geprüft sind Reihenfolge und der Aufruf von `hush`, nicht der Abbruch eines laufenden Clips. Gate grün: 1483/1483, check ohne Fehler.
+- Nachprüfung 1 zu ST.2 erledigt (bereit 6f39b82): Coach-Runde und Fallen sprechen dieselbe Sprechfassung höchstens einmal je Runde bzw.
+  Variante (`coachpartie-lauf.js` `aufbau`: Set des Gesagten, `neueRunde()` in `coachLauf`/`fallenLauf`; `sag` gibt zurück, ob gesprochen).
+  Gilt auch für „Selbst spielen“ und Vertiefung innerhalb der Runde (dasselbe `sag`). Ist FEST.selbst stumm (zweites „Selbst spielen“),
+  spricht das erste „Dein Zug?“ danach (`vertiefen` zugGesagt nur bei gesprochenem Satz; `abwaegenUeben` ebenso). Die gekürzte
+  Zugumstellung kommt jetzt im Test vor (London, zweimal in einer Runde: einmal `KURZ_UMSTELLUNG`, dann stumm). Tests in
+  `tests/st2.test.mjs` (alte Tests „jede Meldung spricht“ auf die Regel angepasst). Gate grün: 1504/1504, check ohne Fehler.
 - Beobachtet in der Lektion (nicht ST): ein bewusst falscher erster Zug (a3 statt e4) zählt als „Weiter geht es mit: e4“, am Ende
   „Fehlerfrei. Stark!“; gesprochen wird dabei „a3.“ allein.
 
 ## Nächster Schritt
 
-Vor ST.3 drei Nachprüfungen zu ST.2:
-1. Coach-Runde, Wiederholungen: im Browserlauf einer Runde kamen „Die Rechnung ist hier noch nicht fertig.“ 4×, „Spiel von hier aus selbst
-   weiter. Der Coach antwortet.“ 3×, dasselbe Urteil über d4 3×, „Diese Stellung steht nicht mehr in deinem Repertoire.“ 2× im Ton. Regel wie
-   in Sparring/Kofferpacken: dieselbe Sprechfassung höchstens einmal je Runde (`coachpartie-lauf.js` `aufbau`/`sag`). Achtung: wird FEST.selbst
-   stumm, darf „Dein Zug?“ in „Selbst spielen“ nicht auch stumm bleiben (`zugGesagt:true` nur, wenn FEST.selbst gesprochen wurde).
-2. Dauer und Abbruch mit gedachtem Index: im Prüfserver `voice.js` `load`/`pack` auf einen erfundenen Index mit kurzem stillen AAC
+Vor ST.3 noch zwei Nachprüfungen zu ST.2 (die erste ist erledigt, bereit 6f39b82):
+1. Dauer und Abbruch mit gedachtem Index: im Prüfserver `voice.js` `load`/`pack` auf einen erfundenen Index mit kurzem stillen AAC
    (ffmpeg nach /tmp) umbiegen, nie `audio/`; dann prüfen, dass ein laufender Clip beim Ziehen abbricht und `quiet()` wartet.
-3. Den Fall des Eigentümers fahren: „Selbst üben“ (`fallenLauf`, über das Menü am Ende einer Lektion, app.js `[data-l]`), nicht nur
-   „Mit dem Coach spielen“; im Lektionslauf blieb `#acts` am Ende 40 s leer (Ursache klären). Gekürzte Zugumstellung kam in keinem Lauf vor.
+2. Den Fall des Eigentümers fahren: „Selbst üben“ (`fallenLauf`, über das Menü am Ende einer Lektion, app.js `[data-l]`), nicht nur
+   „Mit dem Coach spielen“; im Lektionslauf blieb `#acts` am Ende 40 s leer (Ursache klären). Im Browser auch prüfen, dass sich
+   Sätze einer Runde nicht mehr wiederholen.
 Danach ST.3 (Eröffnungsnamen beugen, „Beschleunigtes London-System“).
