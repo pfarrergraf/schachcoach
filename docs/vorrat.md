@@ -218,7 +218,7 @@ Repertoire); in Klammern Linien, die vorher entschieden sind (±300). Alle Werte
 |---|---|---|---|---|---|---|---|---|---|
 | Londoner System samt Englund-Gambit | 2 (141 min, 16 Prozesse) | 11 015 | 9 415 | 92 Gegnerzüge unter p = 1,4 · 10⁻⁴ | 585 kB | 73,8 % (0,4 %) | 71,6 % (2,4 %) | 71,6 % (2,4 %) | 95, alle spielbar |
 | Caro-Kann | 2 (83 min, 16 Prozesse) | 8 136 | 8 136 | nicht nötig | 484 kB | 76,9 % (0,2 %) | 74,7 % (0,6 %) | 74,4 % (0,9 %) | 48, davon 1 ungenau |
-| Slawisch | 1 (9 min, 16 Prozesse) | 1 311 | 1 311 | nicht nötig | 72 kB | 86,2 % (0 %) | 86,2 % (0 %) | 86,2 % (0 %) | 20, alle spielbar |
+| Slawisch | 2 (20 min, 16 Prozesse) | 1 207 | 1 207 | nicht nötig | 65 kB | 86,2 % (0 %) | 86,2 % (0 %) | 86,2 % (0 %) | 20, alle spielbar |
 | Italienisch | 1 (15 min, 16 Prozesse) | 2 696 | 2 696 | nicht nötig | 177 kB | 76,4 % (4,7 %) | 72,1 % (8,6 %) | 71,6 % (9,1 %) | 19, davon 4 ungenau |
 
 Ungekürzt (11 015 Stellungen) läge London bei 74,4 / 72,3 / 72,2 % Abdeckung; das Kürzen kostet also etwa 0,6
@@ -226,6 +226,9 @@ Prozentpunkte (Stufe 1: 691 kB ungekürzt, 0,8 Prozentpunkte). Stufe 2 entscheid
 1,3 %), daher liegt „weiter“ ab Zug 8 knapp unter Stufe 1.
 Caro-Kann Stufe 2 genauso: Zug 8 und 10 liegen 0,9 und 1,2 Prozentpunkte unter Stufe 1, weil mehr Linien früher entschieden
 sind (Zug 10: 0,9 statt 0,6 %); eine Lücke beim Packen (Repertoirezug Lxf3 ohne gerechnetes Kind).
+Slawisch Stufe 2: Abdeckung wie Stufe 1, aber 104 Stellungen weniger (1 207 statt 1 311). Nur 381 Stellungen stehen in
+beiden Paketen; in 105 davon ist bei Tiefe 24/30 ein anderer Zug der beste als bei 20/24, und wo kein Repertoirezug
+festliegt, geht der Baum danach anders weiter. Repertoirezüge unverändert, keine Lücke beim Packen.
 Liste der Abweichungen: [vorrat-abweichungen.md](vorrat-abweichungen.md).
 
 Abschnitte zu den übrigen Systemen folgen mit VR.3, die Gesamtzahl der festen Sätze mit VR.6.
