@@ -2,47 +2,41 @@
 
 Stand: 29.12.2026, Konto x2 (codex), Branch `kf`.
 
-## Diese Runde: KF.1
+## Diese Runde: KF.2
 
-KF.1 vollständig umgesetzt und ausschließlich dessen Kästchen in TASKS.md abgehakt. Keine anderen Shared Files geändert. Keine Commits, kein Push, keine Veröffentlichung; der Runner erhält den Commit-Auftrag mit `ready: true`.
+Genau eine Scheibe: automatisierte und manuelle Bildabnahme. Nur KF.2 in TASKS.md abgehakt.
 
-- `tools/kurs-film.mjs`: Folgen-Adapter über `Fo.bilder`, gespeicherte Bewertungen, deutsche Zugpaare, feste Lesezeiten, Kapitel von mindestens zehn Sekunden, fünf Sekunden Denkpause und anschließende Auflösung. Lückenlose Zeitleiste mit Sekunden und Schrittnummern neben jedem MP4. Hochkant über 180 Sekunden wird abgelehnt.
-- `tools/kurs-film.html`: 1920×1080 mit Brett links/Text rechts und 1080×1920 mit Brett oben/Text unten; Bewertungsleiste, Pfeile, Felder, Zeichen, sichtbarer Pausenbalken und Mitspielhinweis. Textüberlauf und Bildgrenzen werden bei jedem Einzelbild geprüft; kein Abschneiden oder Auslassungszeichen.
-- Ton ausschließlich über einen externen Stimme-B-Packexport (`--clips-dir`, Format in der Dokumentation). Bestehende `segments`/`hash` bleiben unverändert. Kein Zugriff auf die verbotenen Tonverzeichnisse. Echter Stimme-B-Export fehlt weiterhin; Packzerlegung und Fehlerfälle sind mit synthetischen Testdaten geprüft. Die echten Probevideos sind stumm.
-- CPU/libx264 mit vier Fäden, Chromium mit `--disable-gpu`, CDP über Pipes, ausschließlich HTTP-Port 8992, begrenzte Liste öffentlicher Assets. Keine Engine für die Filme, keine GPU, keine Filter und keine Effekte. Ausgaben und vorübergehende Dateien ausschließlich im erlaubten Filmordner.
-- ffprobe prüft vor der Ausgabe Maße, 30 Bilder/s und die Übereinstimmung von Filmdauer und Zeitleiste. Ein echter ffmpeg-Regressionstest prüft variable Standzeiten und das letzte Bild vor dem Schnitt.
+- `tests/kurs-film-bild.test.mjs`: echter Software-Chromium über denselben begrenzten Assetserver wie der Renderer, ausschließlich Port 8992. Drei Bilder je Format aus `zeig-london-plan`: erstes Pfeilbild, längster Lehrtext, Merksatz. Prüft echte PNG-Maße, Bildgrenzen und Textüberlauf, quadratisches vollständiges Brett, Figurenanzahl und Grenzen von Figuren/Koordinaten, Pfeilanzahl und gültige Pfeilgeometrie. Absichtlich überlanger Text muss scheitern. Frage/Auflösung aus einem echten Folgenzug prüfen Seite am Zug, Balken und verborgene Lösungspfeile. Fehlendes ffmpeg oder Chromium wird ausdrücklich als Überspringen gemeldet.
+- `tools/kurs-film.mjs`: bestehende Server-/Browserhelfer exportiert, damit Bildtest und Renderer denselben Weg nehmen.
+- Integrator-Antwort `kf-sicht` umgesetzt: Hochkant Brett 70 Pixel höher, Kopf näher am oberen Rand, Lehrtext 49 statt 41 Pixel (weiterhin bei Bedarf bis 30 Pixel). Denkpause nennt die Seite am Zug. Folgenpfeile waren bereits eingebunden und werden jetzt ausdrücklich im echten Browser geprüft.
+- Dokumentation der Bildabnahme in `docs/meisterkurse/film.md`. Keine neue Abhängigkeit, kein Zugriff auf Tabu-Pfade, keine GPU, kein Upload, kein eigener Commit.
+
+## Bildabnahme und erneuerte Probevideos
+
+Alle sechs PNGs tatsächlich mit `view_image` angesehen: Brett, Figuren, Koordinaten, Bewertung, Pfeile und Text vollständig sichtbar; längster Text lesbar. Hochkant weniger Abstand über dem Brett und größerer Lehrtext.
+
+| Format | Standbild 1 (Pfeil) | Standbild 2 (längster Text) | Standbild 3 (Merksatz) |
+| --- | --- | --- | --- |
+| Quer | `/tmp/schachcoach-kurse/film/kf-bildtest/zeig-london-plan.quer.1.png` | `/tmp/schachcoach-kurse/film/kf-bildtest/zeig-london-plan.quer.2.png` | `/tmp/schachcoach-kurse/film/kf-bildtest/zeig-london-plan.quer.3.png` |
+| Hoch | `/tmp/schachcoach-kurse/film/kf-bildtest/zeig-london-plan.hoch.1.png` | `/tmp/schachcoach-kurse/film/kf-bildtest/zeig-london-plan.hoch.2.png` | `/tmp/schachcoach-kurse/film/kf-bildtest/zeig-london-plan.hoch.3.png` |
+
+Probevideos mit jetzigem Layout nacheinander erneuert, CPU/libx264 (vier Fäden), stumm:
+
+| Pfad | Maße | Dauer | Größe |
+| --- | --- | --- | --- |
+| `/tmp/schachcoach-kurse/film/kf-probe/zeig-london-plan.quer.mp4` | 1920×1080 | 146,000 s | 2.425.798 Byte |
+| `/tmp/schachcoach-kurse/film/kf-probe/zeig-london-plan.hoch.mp4` | 1080×1920 | 146,000 s | 2.425.410 Byte |
+
+Zeitleisten jeweils daneben als `.json`. ffprobe bestätigt H.264, 30 Bilder/s, exakte Dauer und Maße; kein Tonstream. Renderlog `/tmp/kf-probe-neu.log`. Der Integrator kann die fertigen MP4s aus diesen Pfaden kopieren. Die frühere synthetische Fragenprobe aus KF.1 bleibt ebenfalls unter `kf-probe/`.
 
 ## Prüfung
 
-- `node tests/kurs-film.test.mjs`: **9/9 grün**, keine übersprungenen Tests. Dazu gehören die echte ffmpeg-Dauerprüfung, Fragen ohne vorweggenommene Lösung, Lese-/Sprechzeiten, Hochkantgrenze, Notation, Assetserver, Stimme-B-Packexport und Videoabnahme. Log: `/tmp/kf-unit-detail.log`.
-- Vorgegebenes Gate `node --test tests/*.test.mjs`: **149/154 Testdateien grün**. Beide KF-Dateien (`kurs-film` und `kurs-film-meta`) grün. Log: `/tmp/kf-gate-tests-final2.log`.
-- Bestehende Fehlschläge außerhalb KF: `be-messung.test.mjs`, `profil.test.mjs`, `syntax.test.mjs`, `varianten.test.mjs`. Bereits im ersten Gesamt-Gate dieser Runde: 150/154 mit genau diesen vier Dateien. Der direkte Syntaxlauf bestätigt `spawnSync /usr/bin/node EPERM` (`/tmp/kf-syntax-detail.log`); die übrigen entsprechen den bereits übergebenen Sandbox-/Unterprozessbefunden.
-- Zusätzlich im letzten Gesamt-Gate: `kg-warnung.test.mjs` fehlgeschlagen (Dateilauf rund 60 Sekunden). Nach Ende der parallelen Renderläufe einzeln erneut geprüft: `node tests/kg-warnung.test.mjs`, **5/5 grün**, rund 12,7 Sekunden (`/tmp/kf-kg-detail.log`). Keine Änderung an dieser Datei oder ihrem Fachcode. Alle fünf genannten Testdateien stimmen mit `main` überein.
-- Vorgegebenes Gate `node tools/check.mjs`: **grün**, 144 Lektionen, drei bestehende Hinweise (`damiano`, `fishing-pole`, `kg-trap`). Native Engine über `STOCKFISH=/home/benjamin_graf/.local/bin/stockfish`. Log: `/tmp/kf-gate-check-final.log`.
-- `node --check` für beide neuen MJS-Dateien und `git diff --check`: grün.
-- Sandbox blockierte zunächst den lokalen Listener mit `listen EPERM 127.0.0.1:8992`. Der autorisierte Probelauf außerhalb der Sandbox funktionierte. Context7 war mit ungültigem API-Schlüssel nicht verfügbar; keine Installation und keine Netzrecherche durchgeführt.
-
-## Probevideos und angesehene Bilder
-
-Ausgabe unter `/tmp`, weil der Heimatordner in dieser Sandbox nicht beschreibbar ist. Abhängigkeiten Node, Chromium und ffmpeg/ffprobe sind vorhanden.
-
-| Probe | Maße | Dauer | Größe |
-| --- | --- | --- | --- |
-| `/tmp/schachcoach-kurse/film/kf-probe/zeig-london-plan.quer.mp4` | 1920×1080 | 146,000 s | 2.425.798 Byte |
-| `/tmp/schachcoach-kurse/film/kf-probe/zeig-london-plan.hoch.mp4` | 1080×1920 | 146,000 s | 2.510.175 Byte |
-| `/tmp/schachcoach-kurse/film/kf-probe/e-kf-fragenprobe.quer.mp4` | 1920×1080 | 10,000 s | synthetische Frage |
-
-Alle Videos: H.264, 30 Bilder/s, ohne Ton. Zeitleisten jeweils daneben als `.json`. Die Fragenprobe zeigt Schrittnummer 0 von 0 bis 5 Sekunden als Frage und von 5 bis 10 Sekunden als Auflösung.
-
-Folgende Standbilder wurden mit `view_image` tatsächlich angesehen; Brett und Text sind vollständig sichtbar:
-
-- `/tmp/schachcoach-kurse/film/kf-probe/kf-quer.jpg` (Folge bei 50 s).
-- `/tmp/schachcoach-kurse/film/kf-probe/kf-hoch.jpg` (Folge bei 50 s).
-- `/tmp/schachcoach-kurse/film/kf-probe/kf-frage.jpg` (2 s, Anfangsstellung ohne Lösungspfeile, Frage und Balken).
-- `/tmp/schachcoach-kurse/film/kf-probe/kf-antwort.jpg` (7 s, e4 mit Pfeil/Feld/Zeichen und Begründung).
-
-Dies ersetzt **nicht** KF.2: Dort fehlen noch der automatisierte Browser-Bildtest und drei Einzelbilder pro Format. KF.2 bleibt offen. Ebenso bleiben KF.4 und KF.5 offen.
+- Alle KF-Tests außerhalb der Sandbox: `node --test tests/kurs-film*.mjs`, **16/16 grün**, nichts übersprungen; Log `/tmp/kf2-alle-frei.log`.
+- Neuer Bildtest zuerst innerhalb der Sandbox: `listen EPERM 127.0.0.1:8992`, direkter Wiederholungslauf bestätigt (`/tmp/kf-bild-detail.log`). Autorisierter Lauf außerhalb der Sandbox grün (`/tmp/kf-bildtest-frei.log`), ebenso abschließender KF-Gesamtlauf.
+- `node tools/check.mjs` mit `STOCKFISH=/home/benjamin_graf/.local/bin/stockfish`: **grün**, 144 Lektionen, drei bestehende Hinweise (`damiano`, `fishing-pole`, `kg-trap`); Log `/tmp/kf2-gate-check.log`.
+- `git diff --check`: grün.
+- Vorgegebenes Gesamt-Gate `node --test tests/*.test.mjs`: **153/158 Testdateien grün**, Lauf vollständig beendet (152,7 s). Log `/tmp/kf2-gate-tests.log`. Fehlschläge: neuer Browser-Bildtest wegen Sandbox-Listener (außerhalb 16/16 KF grün) sowie die vier bereits bekannten Dateien `be-messung`, `profil`, `syntax`, `varianten`. Diese vier Testdateien sind gegenüber `main` unverändert. Direkte Diagnoseläufe: `/tmp/kf2-{be-messung,profil,syntax,varianten}.log`; `be-messung`: Werkzeug-Lock nicht beschreibbar, `syntax`: `spawnSync /usr/bin/node EPERM`, `profil`/`varianten`: erwartete Unterprozessausgabe leer. Keine Änderungen außerhalb KF zur Behebung. Runner muss das volle Gate außerhalb der Sandbox fahren.
 
 ## Nächster Schritt
 
-KF.2: Neue Tests unter `tests/kurs-film*.mjs` ergänzen: aus einer vorhandenen Folge je Format drei Einzelbilder rendern, Maße, Textkasten und vollständiges Brett prüfen; bei fehlendem ffmpeg ausdrücklich überspringen. Die bestehenden Probevideos können wiederverwendet oder neu gebaut werden. Drei Standbilder je Format unter dem erlaubten Filmordner ablegen, tatsächlich ansehen und hier dokumentieren. Browser/Server nur auf Port 8992; für Sandbox-Listenerfehler den bereits autorisierten lokalen Probelauf außerhalb der Sandbox nutzen. Die Seite stellt `lade`, `bild` und `pruefe` für die Bildabnahme bereit. Keine Tonverzeichnisse lesen. Vor Beginn die Antwortdatei im Haupt-Checkout prüfen; sie fehlte diese Runde weiterhin. Danach KF.4; die Umstellung auf KU und echten Stimme-B-Ton bleibt KF.5.
+KF.4: statische Kursübersicht `kurse.html`, `kurse-seite.js` und `tests/kurs-seite*.mjs` bauen. Zuerst Beiblatt und Antwortdatei im Haupt-Checkout lesen, dann nur KF-Abschnitt und benötigtes Kursindexformat prüfen. Nur `kurse/index.json` laden, Eröffnungen/Endspiele, hell/dunkel, Handy zuerst, Einzelseite `?k=<id>`, Kopfmetadaten, lokale Mitspiellinks, Video erst bei vorhandener Adresse. Browserabnahme 390×800 und 1280×800 auf Port 8992, Bilder ansehen und dokumentieren. KF.5 (KU-Adapter) und KF.6 anschließend separat; echten Stimme-B-Export liefert später der Integrator. KF.1, KF.2 und KF.3 sind abgeschlossen.
