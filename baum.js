@@ -97,8 +97,9 @@ export function sparring(B,{rng=Math.random,mehr=false,zweig='haupt',luecken=fal
   const fen=s.fen,m=spiele(k.m,k.n),ziel=B.K[k.n];
   return{art:'coach',san:m.san,lan:m.lan,fen,nach:s.fen,kante:k,kind:k.k,anteil:k.a??null,id:s.id,ply:s.ply-1,
    hinweise:hinweise(B,s.id,{kante:k,plan:false}).filter(h=>sehen(s.id,h.art)),luecke:!!ziel.lu}};
- s.antworte=san=>{const x=s.erwartet;if(!x)throw new Error('Kein Zug erwartet');
-  const ok=norm(san)==norm(x.san),gut=!ok&&x.ok.some(o=>norm(o)==norm(san));
+ // auch = ein zweiter richtiger Zug (CO.11: der stärkere Zug einer Abwägestellung); er zählt wie der Repertoire-Zug, der Baum geht mit diesem weiter
+ s.antworte=(san,{auch=null}={})=>{const x=s.erwartet;if(!x)throw new Error('Kein Zug erwartet');
+  const ok=norm(san)==norm(x.san)||!!auch&&norm(san)==norm(auch),gut=!ok&&x.ok.some(o=>norm(o)==norm(san));
   s.gesamt++;if(ok)s.richtig++;s.zuege.push({fen:x.fen,san:x.san,ok,gut,id:x.id,nr:Math.floor(x.ply/2)+1,ply:x.ply});
   if(!ok)s.fehler.push({nr:Math.floor(x.ply/2)+1,soll:x.san,gespielt:san,gut,fen:x.fen,id:x.id});
   const vorher=s.id,notizAlt=hinweise(B,vorher,{plan:s.optionen.plan}).filter(h=>h.art=='plan'||h.art=='falle'||h.art=='falle-gegen').filter(h=>sehen(vorher,h.art));
@@ -308,6 +309,8 @@ export function ruHilfe(ctx,Ur,H,{side,fen,von=null}){const {B:Br,say,pause,aliv
   async richtig(stand,schluessel){const K=Ur&&H&&Ur.kurzUnterschied(H);if(!K||!Ur.kurzFaellig(stand,schluessel,Ln.tag()))return false;for(const t of K)await sp(t);return true},
   nah}}
 export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts,input,choose,pause,alive,bar,de,talk,stand,kat,save}=ctx,side=B.seite,s=sparring(B,opt),t0=Date.now(),D=ctx.ru||null,Ur=D?await import('./unterschied.js').catch(()=>null):null;
+ // erst hier geladen: coachpartie.js importiert baum.js (statisch wäre das ein Ring beim Laden)
+ const Co=await import('./coachpartie.js').catch(()=>null);alive();
  const kopf=txt=>{talk.innerHTML=`<div class="bm"><h3>Sparring: ${esc(B.name)}</h3><div class="sub">${txt||''}</div></div>`};
  kopf(`${B.name==='Weiß'?'Du eröffnest.':'Der Coach eröffnet.'} Antworte mit deinem Repertoire-Zug.${opt.mehr?' Mehr Abweichungen sind aktiv.':''}`);
  Br.set(s.fen,{side});acts([]);let letzte=null,buchGesagt=false;
@@ -326,8 +329,12 @@ export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts
    // RU.4: Tipp in Stufen (Merkmal, Figur, Zug), Verwechslung nach falschem Zug, kurzer Unterschied nach dem richtigen
    const H=Ur?.hilfe(D,B,x.fen,x.soll)||null,hf=ruHilfe(ctx,Ur,H,{side,fen:x.fen,von:x.lan.slice(0,2)});
    acts([['Tipp',()=>hf.tipp()]]);
-   const {m}=await input(side);alive();Br.can=null;const r=s.antworte(m.san);acts([]);
-   if(!r.ok){const V=r.gut?null:await hf.falsch(m);alive();const c=new Chess(x.fen),mm=c.move(r.soll);Br.set(c.fen(),{side,last:mm});
+   const {m}=await input(side);alive();Br.can=null;
+   // CO.11: in einer Abwägestellung (Tafel) sind Planzug und stärkerer Zug richtig; beide nebeneinander, dann die Wahl (coachpartie-lauf.js)
+   const A=!x.zweig&&Co?Co.abwaegung(x.fen,{},x.soll):null,amA=!!A?.text&&(m.san==A.plan||m.san==A.stark),vorZug=s.last;
+   const r=s.antworte(m.san,{auch:amA?A.stark:null});acts([]);
+   if(amA){await (await import('./coachpartie-lauf.js')).abwaegenUeben(ctx,A,m.san,{rng:opt.rng,last:vorZug});alive()}
+   else if(!r.ok){const V=r.gut?null:await hf.falsch(m);alive();const c=new Chess(x.fen),mm=c.move(r.soll);Br.set(c.fen(),{side,last:mm});
     say(r.gut||V?.art=='auch'?`Gut, aber in deinem Repertoire spielst du ${de(r.soll)}.`:`Gesucht war ${de(r.soll)} (Zug ${x.n}).`,V?'':'trap',null);const e=ctx.erklaere?.(x.fen,r.soll);if(e?.t)say(`${de(r.soll)}. ${e.t}`);hf.nah();await choose([['Merken',1,1]]);alive()}
    else{const e=ctx.erklaere?.(x.fen,m.san);say(e?.t?`${de(m.san)}. ${e.t}`:'Richtig.','good',e?.t?undefined:null);hf.nah();await pause(e?.t?900:260);alive();hf.nah();await hf.richtig(stand,B.farbe+' '+Ur?.epd(x.fen))}
    if(r.hinweise.length)await zeigeHinweise(r.hinweise);
@@ -384,7 +391,7 @@ export async function zwillinge(ctx,B,opt={}){const Ur=ctx.ru?await import('./un
 // ctx.ru = unterschied.json (fehlt sie, ohne Merkmal und Gründe); ctx.widerlege?(fen, san) -> Folge aus widerlegung.js oder null.
 export async function musterLauf(ctx,B,{id=null,n=6,rng=Math.random}={}){stil();const {B:Br,say,ask,acts,input,choose,pause,alive,de,talk}=ctx,side=B.seite,D=ctx.ru||null;
  // erst hier geladen: begleiter.js importiert baum.js, unterschied.js importiert begleiter.js (statisch wäre das ein Ring beim Laden)
- const Ur=await import('./unterschied.js');
+ const Ur=await import('./unterschied.js'),Co=await import('./coachpartie.js').catch(()=>null);
  const karten=id?[musterKarte(B,B.muster.find(m=>m.id==id))]:musterZufall(B,{rng,n});let richtig=0,gefragt=0;
  // RU.10: say() hängt den Knopf „Zeig es mir“ erst nach dem Rollen an, die Blase wächst dann unter den sichtbaren Rand (Browser 390×844:
  // 13 px); darum nach jeder Ausgabe den neuesten Satz selbst ins Bild holen
@@ -406,9 +413,11 @@ export async function musterLauf(ctx,B,{id=null,n=6,rng=Math.random}={}){stil();
   let K=null;
   if(k.eigenerZug){K=Ur.musterKette(D,B,k,null);const mk=K.merkmal;if(mk&&!(k.x||'').includes(mk)&&!(k.f||'').includes(mk))sag(mk);
    ask(Ur.KARTE.frage,'');acts([['Tipp',()=>ctx.hint?.(new Chess(k.fen).move(k.sollZug).lan.slice(0,2))]]);const {m}=await input(side);alive();Br.can=null;acts([]);ask('');gefragt++;
-   const san=m?.san||null;K=Ur.musterKette(D,B,k,san);if(K.gespielt?.art=='verwandte')zwMerken(ctx.stand,B.farbe,K.gespielt.hier,K.gespielt.ep);let mm=null;try{mm=san&&new Chess(k.fen).move(san)}catch{}
+   // CO.11: in einer Abwägestellung (Tafel) sind Planzug und stärkerer Zug richtig; danach erklärt die Karte den Planzug weiter
+   const san=m?.san||null,A=san&&Co?Co.abwaegung(k.fen,{},k.sollZug):null,amA=!!A?.text&&(san==A.plan||san==A.stark);K=Ur.musterKette(D,B,k,amA?k.sollZug:san);if(K.gespielt?.art=='verwandte')zwMerken(ctx.stand,B.farbe,K.gespielt.hier,K.gespielt.ep);let mm=null;try{mm=san&&new Chess(k.fen).move(san)}catch{}
    const gesucht=Ur.KARTE.gesucht.replace('{zug}',k.sollZug);
-   if(musterPruefe(k,san)){richtig++;await sp(Ur.KARTE.richtig,'good')}
+   if(amA){richtig++;await (await import('./coachpartie-lauf.js')).abwaegenUeben({...ctx,say:(...a)=>{say(...a);nah()}},A,san,{rng});alive()}
+   else if(musterPruefe(k,san)){richtig++;await sp(Ur.KARTE.richtig,'good')}
    else if(K.gespielt?.art=='auch')await sp(K.gespielt.saetze[0]);
    else if(K.gespielt){const g=K.gespielt;await sp(g.saetze[0],'trap');for(const t of g.saetze.slice(1))await sp(t);   // Verwechslung: Zug einer Verwandten, Abstand
     if(g.folge?.length&&mm){Br.set(mm.after,{side,last:mm});await spiele(Ur.schritteVon(mm.after,g.folge));await sp(g.ergebnis)}
