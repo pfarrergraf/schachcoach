@@ -198,18 +198,18 @@ async function gm(fen,san){if(S.elite===false)return'';const e=(await elite())[k
  if(mine&&mine[0]==t[0])o+=' (wie du)';else if(mine)o+=' · dein '+de(san)+': '+pct(mine[1]);else if(san)o+=' · dein '+de(san)+': unter 3 %';if(e[2]?.[0])o+=' · Carlsen: '+de(e[2][0][0]);return o}
 // ---------- Lektion
 const gel=L=>(LZ?.lek[L.id]?.n||0)>0,kd=L=>{if(!LZ)return 0;const h=Ln.tag();return(K.lek.get(L.id)||[]).filter(k=>{const c=LZ.karten[k.id];return c&&!c.fertig&&c.f<=h}).length};
-async function lesson(L){vtAn();await lernen();alive();const quiz=gel(L),parts=[{line:L.line,at:0,end:L.end},...[].concat(L.alt||[])];let err=0,tips=0,steps=0;const stum=[],t0=Date.now();const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;const total=parts.reduce((a,p)=>a+p.line.length,0);let doneN=0;V.preload(L.id);await Promise.all([book(),Vr.laden()]);fin(false);const VN=Vr.lektion({B,say,ask,acts,pause,tick,analyse,book:D.book,Stop},L);
+async function lesson(L){vtAn();await lernen();alive();const quiz=gel(L),parts=[{line:L.line,at:0,end:L.end},...[].concat(L.alt||[])];let err=0,tips=0,steps=0;const stum=[],t0=Date.now(),gs=new Set;const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;const total=parts.reduce((a,p)=>a+p.line.length,0);let doneN=0;V.preload(L.id);await Promise.all([book(),Vr.laden()]);fin(false);const VN=Vr.lektion({B,say,ask,acts,pause,tick,analyse,book:D.book,Stop},L);
  const c0=new Chess();B.set(c0.fen(),{side:L.side});say((quiz?'Wiederholung. ':'')+L.title.replace(/\.$/,'')+'. '+L.idea);await choose([['Los geht’s',1,1]]);alive();
  for(const[pi,P]of parts.entries()){const c=new Chess();L.line.slice(0,P.at).forEach(x=>c.move(M(x)));
   if(P.intro){say(P.intro);B.set(c.fen(),{side:L.side});await choose([['Zweite Runde',1,1]]);alive()}
   const wo=P===parts[0]?(L.kind=='main'?'Hauptvariante':'Falle'):`Nebenvariante ${parts.indexOf(P)} von ${parts.length-1}`;
   for(const[i,x]of P.line.entries()){bar(doneN++/total);line(`${wo}, Zug ${Math.ceil((P.at+i+1)/2)} von ${Math.ceil((P.at+P.line.length)/2)}`,c);
    const f0=c.fen();if(c.turn()!=L.side){await pause(650);const m=c.move(M(x));B.set(c.fen(),{last:m});tick();if(Array.isArray(x)&&x[1])say(`${de(m.san)}. ${x[1]}`);VN.zug(pi,P.at+i,f0);continue}
-   VN.warte();const r=await userMove(c,x,L,quiz);VN.zug(pi,P.at+i,f0);steps++;tips+=r.tips;if(!r.clean){err++;stum.push(r)}}
+   VN.warte();const r=await userMove(c,x,L,quiz,false,gs);VN.zug(pi,P.at+i,f0);steps++;tips+=r.tips;if(!r.clean){err++;stum.push(r)}}
   if(P.end&&P!==parts.at(-1))say(P.end,'good');if(P!==parts.at(-1)){await choose([['Weiter',1,1]]);alive()}}
  bar(1);done('les');Vr.aus();
  // Stolperer sofort noch einmal stellen
- if(stum.length){line('');say(stum.length==1?'Diese Stelle stelle ich dir gleich noch einmal.':'Diese Stellen stelle ich dir gleich noch einmal.');await pause(1200);for(const r of stum){r.again=(await userMove(new Chess(r.fen),r.x,L,true,true)).clean;alive()}}
+ if(stum.length){line('');say(stum.length==1?'Diese Stelle stelle ich dir gleich noch einmal.':'Diese Stellen stelle ich dir gleich noch einmal.');await pause(1200);for(const r of stum){r.again=(await userMove(new Chess(r.fen),r.x,L,true,true,gs)).clean;alive()}}
  const secs=Math.round((Date.now()-t0)/1e3),end=parts.at(-1).end;Ln.lektionFertig(LZ,K,L.id,{fehler:stum.map(r=>Ln.zugId(r.fen,new Chess(r.fen).move(r.x.m).san)),sek:secs});save();const dd=Math.min(...(K.lek.get(L.id)||[]).map(k=>LZ.karten[k.id]?.f??1e9))-Ln.tag(),next=dd<=1?'morgen':`in ${dd} Tagen`;
  fin(true);$('#talk').innerHTML=sumHTML(L,{err,tips,steps,secs,stum,end,next});$('#talk').scrollTop=0;ask('');line('');vtKnopf({lektion:L.id});
  $('#talk [data-hear]')?.addEventListener('click',()=>listen(end));$('#talk [data-rep]').onclick=e=>{setRep(L.group,!inRep(L.group));e.currentTarget.setAttribute('aria-checked',inRep(L.group))};
@@ -229,7 +229,8 @@ function sumHTML(L,o){const card=r=>{const m=new Chess(r.fen).move(r.x.m),n=r.fe
  <div class="list"><div class="row"><span class="tx"><b>Nächste Wiederholung</b></span><span class="soft">${o.next}</span></div><button class="row sw" data-rep role="switch" aria-checked="${inRep(L.group)}"><span class="tx"><b>Im Repertoire</b><small>${esc(gname(L.group))}</small></span><i class="knob"></i></button></div></div>`}
 const listen=t=>{const o=V.opt.on;V.opt.on=true;V.hush();V.talk(t);V.opt.on=o};
 async function replay(L){const c=new Chess(),v=L.line.map(x=>c.move(typeof x=='string'?x:Array.isArray(x)?x[0]:x.m));B.set(new Chess().fen(),{side:L.side});const d=new Chess();for(const m of v){await still(750);d.move(m.san);line('Zum Mitschauen',d);B.set(m.after,{last:m});tick()}}
-async function userMove(c,x,L,quiz,again){const fen=c.fen();let clean=true,h=0,T=0,wrong=null;const trap=/Falle/.test(x.q||'');if(!quiz&&!x.q)ask(x.h||`Dein Zug: ${de(x.m)}.`,'',x.h||`Und jetzt du. ${de(x.m)}.`,{ziel:x.h&&x.m});else ask(x.q&&(!quiz||trap)?x.q:'Dein Zug?',trap?'trap':'');
+// ST.2: „Dein Zug?“ spricht höchstens einmal je Lektion (gs: Gesagtes des Laufs, auch für die Stolperer), danach nur Schrift
+async function userMove(c,x,L,quiz,again,gs=new Set){const fen=c.fen();let clean=true,h=0,T=0,wrong=null;const trap=/Falle/.test(x.q||'');if(!quiz&&!x.q)ask(x.h||`Dein Zug: ${de(x.m)}.`,'',x.h||`Und jetzt du. ${de(x.m)}.`,{ziel:x.h&&x.m});else ask(x.q&&(!quiz||trap)?x.q:'Dein Zug?',trap?'trap':'',x.q&&(!quiz||trap)?x.q:gs.has('Dein Zug?')?null:(gs.add('Dein Zug?'),'Dein Zug?'));
  const target=new Chess(fen).move(x.m),res=()=>({clean,tips:T,wrong,fen,x});
  const btn=()=>acts([['Tipp',()=>{T++;if(!h&&x.h)say(x.h,'',x.h,{ziel:x.m});else if(h<2)B.hint(target.from),say(`Diese Figur ist gefragt: ${NAME[target.piece]} auf ${target.from}.`,'',`Diese Figur ist gefragt: ${NAME[target.piece]}.`);else{B.arrows([[target.from,target.to]]);say(`${satz('tipp_loesung_dann_zug')}: ${de(target.san)}.`);clean=false}h=x.h||h?h+1:2}],['Was droht?',()=>threat(fen)]]);
  for(;;){B.set(fen,{side:L.side,last:c.history({verbose:true}).at(-1)});btn();const{m}=await input(L.side);alive();acts([]);

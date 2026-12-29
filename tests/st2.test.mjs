@@ -139,3 +139,18 @@ test('ST.2 Fallen: jede Meldung spricht, „Dein Zug?“ einmal je Variante ohne
  assert.equal(R.length,5,'vier Runden und der Rest');
  for(const r of R.slice(0,4)){const A=r.filter(x=>x.art=='ask'&&x.t.startsWith('Dein Zug?'));assert.ok(A.length>1,JSON.stringify(A));
   assert.match(A[0].t,/^Dein Zug\? \(Zug \d+\)$/);assert.deepEqual(A.map(x=>x.v),['Dein Zug?',...A.slice(1).map(()=>null)])}});
+
+// ST.2 Lektion (app.js lässt sich nicht importieren: Quelltext wie tests/be.test.mjs)
+test('ST.2 Lektion: „Dein Zug?“ höchstens einmal je Lauf, auch über die Stolperer; keine Zugnummer im Ton; Ziehen bricht den Ton ab',()=>{
+ const a=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8'),L=a.slice(a.indexOf('async function lesson('),a.indexOf('// Abschlussseite einer Lektion')),
+  U=a.slice(a.indexOf('async function userMove('),a.indexOf('// Fehlzug: rotes Feld'));
+ // frisches Gesagtes je Lauf (nicht an L gebunden: der nächste Lauf derselben Lektion spricht wieder), an beide Aufrufe weitergereicht
+ assert.match(L,/gs=new Set[,;]/);const A=[...L.matchAll(/userMove\(([^;]*?)\)\)?[.;]/g)].map(x=>x[1]);assert.equal(A.length,2,L);for(const x of A)assert.match(x,/,gs\)?$/,x);
+ assert.match(U,/^async function userMove\(c,x,L,quiz,again,gs=new Set\)/);
+ assert.match(U,/'Dein Zug\?',trap\?'trap':'',x\.q&&\(!quiz\|\|trap\)\?x\.q:gs\.has\('Dein Zug\?'\)\?null:\(gs\.add\('Dein Zug\?'\),'Dein Zug\?'\)\)/);
+ // Sprechfassung ohne Zugnummer: keine Stimme der Lektion nennt „(Zug n)“
+ for(const s of [L,U])assert.doesNotMatch(s,/\(Zug \$\{/);
+ // Statistik stumm, sonst spricht jede Meldung (kein null außer bei 'stat')
+ for(const m of U.matchAll(/say\(([^;]*?),null\)/g))assert.match(m[1],/,'stat'$/,m[0]);
+ // der Lernende darf jederzeit ziehen: der Zug beendet den Ton
+ assert.match(a,/const hush=\(\)=>\{V\.hush\(\);/);assert.match(a,/function input\(side\)\{[^}]*B\.onmove=m=>\{hush\(\);/)});
