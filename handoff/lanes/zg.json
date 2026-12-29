@@ -1,17 +1,17 @@
 {
   "lane": "zg",
-  "ready": "7ae0c3339d427c2a4c7371fe7e8ad90bb66ac0ad",
-  "ready_base": "aed5dafa75009ff146dbad4e1817065ff242a10a",
+  "ready": "64647984f7be630e1696a891c8fbe665fcf296ba",
+  "ready_base": "497c84f5a8298e766fdbc28834f640b9b53d32d3",
   "done": false,
   "waits_on": [],
   "wiring": [
     "voice.js: Signal für den Takt der Vorführung: beim Start jedes Clips in pump() melden, welcher Teil des Texts t jetzt gesprochen wird – als Zeichenposition in t (bevorzugt) oder als Index in sentences(t), z. B. opt.onseg?.(t, pos). Ein Clipindex reicht nicht: segments() fasst Sätze zusammen und teilt Sätze mit Zügen. speak/norm bleiben unverändert. Bis dahin schätzt app.js die Dauer (62 ms je Zeichen ÷ Tempo) und wartet am Ende auf V.quiet(). (etwa 2 Zeilen)"
   ],
   "questions": [],
-  "next": "ZG.4 (ZG.3 bereit: Einbau in say(), Regeln in lanes/status/zg.md unter ZG.3). tools/zeigen-abdeckung.mjs: über alle festen Texte mit ihrer richtigen Stellung laufen – Wege je Übungsform stehen in tests/zeigen-einbau.test.mjs (formen()); warum.json: warum/nicht vor dem Zug, plan.s nach Zug und Antwort. Bericht (Anteil Sätze mit Feld/Zug, die etwas zeigen, Ziel ≥ 90 %; häufigste nicht aufgelöste Wendungen) als Abschnitt in docs/zeigen.md; Test über alle Texte: jeder Zug regelgerecht, jeder Pfeil stimmt (0 Verstöße). Dann Regeln in zeigen.js nachschärfen; bekannte Lücke: „Sein Springer auf c6 greift deinen Bauern auf a7 und deine Dame auf d8 an.“ (Blickschule) ergibt keine Pfeile. Vor ready: main hereinholen, C/FASSUNG = main plus eins (check.mjs), Gate im Hintergrund (>10 min). Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978, playwright-core aus /mnt/c/ai/1x1/node_modules, chromium_headless_shell-1255.",
+  "next": "ZG.4 (ZG.3 bereit, main am 29.12. hereingeholt, sw.js sc-51: Einbau in say(), Regeln in lanes/status/zg.md unter ZG.3). tools/zeigen-abdeckung.mjs: über alle festen Texte mit ihrer richtigen Stellung laufen – Wege je Übungsform stehen in tests/zeigen-einbau.test.mjs (formen()); warum.json: warum/nicht vor dem Zug, plan.s nach Zug und Antwort. Bericht (Anteil Sätze mit Feld/Zug, die etwas zeigen, Ziel ≥ 90 %; häufigste nicht aufgelöste Wendungen) als Abschnitt in docs/zeigen.md; Test über alle Texte: jeder Zug regelgerecht, jeder Pfeil stimmt (0 Verstöße). Dann Regeln in zeigen.js nachschärfen; bekannte Lücke: „Sein Springer auf c6 greift deinen Bauern auf a7 und deine Dame auf d8 an.“ (Blickschule) ergibt keine Pfeile. Vor ready: main hereinholen, C/FASSUNG = main plus eins (check.mjs), Gate im Hintergrund (>10 min). Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978, playwright-core aus /mnt/c/ai/1x1/node_modules, chromium_headless_shell-1255.",
   "round": {
-    "turns": 70,
-    "minutes": 110,
+    "turns": 10,
+    "minutes": 15,
     "account": "c3"
   }
 }
