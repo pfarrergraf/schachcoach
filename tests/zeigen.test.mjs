@@ -144,14 +144,21 @@ const REGELN={
    [()=>figuren('Mit der Dame.',nach('e4 d5 exd5'),{seite:'b',ziel:'Qxd5'}),['d8']],[()=>figuren('Erst der König.',nach('e4 e5 Nf3 Nc6 Bc4 Bc5'),{seite:'w',ziel:'O-O'}),['e1']],
    [()=>figuren('Entwickle den Springer.',START,{seite:'w',ziel:'Nf3'}),['g1']],[()=>figuren('Die Dame steht ungedeckt, dein Springer hilft.',START,{seite:'w',ziel:'Nc3'}),['b1']],
    // der Satz umschreibt den Zug selbst: im Tipp verdeckt, die Figur bleibt markiert
-   [()=>{const F='4k3/8/8/3n4/4P3/8/8/4K3 w - - 0 1',S=schritte('Der Bauer schlägt den Springer.',F,{seite:'w',ziel:'exd5'});return[S[0].zuege.map(z=>z.san),verdeckt(S,F,'w')[0].figuren.map(x=>x.feld)]},[['exd5'],['e4']]]],
+   [()=>{const F='4k3/8/8/3n4/4P3/8/8/4K3 w - - 0 1',S=schritte('Der Bauer schlägt den Springer.',F,{seite:'w',ziel:'exd5'});return[S[0].zuege.map(z=>z.san),verdeckt(S,F,'w')[0].figuren.map(x=>x.feld)]},[['exd5'],['e4']]],
+   // Nimm/Schlag/Hol dir im Tipp: die Figur, die der gesuchte Zug schlägt (auch wenn der Satz den Zug umschreibt; en passant neben dem Ziel)
+   [()=>{const F='4k3/8/5n2/4P3/8/2n5/8/4K3 w - - 0 1',S=schritte('Nimm den Springer.',F,{seite:'w',ziel:'exf6'});return verdeckt(S,F,'w')[0].figuren.map(x=>[x.feld,x.farbe])},[['f6','b']]],
+   [()=>figuren('Nimm seinen Bauern.','4k3/pp6/8/3p4/4P3/8/8/4K3 w - - 0 1',{seite:'w',ziel:'exd5'}),['d5']],
+   [()=>figuren('Schlag den Bauern.','4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1',{seite:'w',ziel:'exd6'}),['d5']]],
   nicht:[[()=>figuren('Der Springer geht über den Rand.',nach('e4 Nf6'),{seite:'w',letzter:'Nf6'}),[]],
    // nach Greif nie die eigene Figur des Zugs; die gegnerische Dame d8 markiert bestimmt() aus dem Verb, nicht die eigene h5
    [()=>figuren('Greif den Springer an.',nach('e4 e5 Nf3 Nc6'),{seite:'w',ziel:'Nc3'}),[]],[()=>figuren('Greif die Dame an.',nach('e4 e5 Qh5 Nc6'),{seite:'w',ziel:'Qf3'}),['d8']],
    [()=>figuren('Nicht mit der Dame, sonst nimmt der Läufer sie.',nach('e4 e5 Nf3 Nc6 Bc4 Bc5'),{seite:'w',ziel:'Bb5'}),[]],
    [()=>figuren('Vorwärts mit dem e-Bauern.',START,{seite:'w',ziel:'d4'}),[]],[()=>figuren('Der Springer.',START,{seite:'w',ziel:'Nh3x'}),[]],
    [()=>figuren('Tausche erst die Damen.','3qk3/8/8/8/8/8/8/3QK3 w - - 0 1',{seite:'w',ziel:'Qxd8+'}),[]],
-   [()=>figuren('Der schwarze Springer steht schlecht.',START,{seite:'w',ziel:'Nf3'}),[]]]},
+   [()=>figuren('Der schwarze Springer steht schlecht.',START,{seite:'w',ziel:'Nf3'}),[]],
+   // nicht der Lernende („Sonst nimmt er …“) oder eine andere Art als die geschlagene: keine Marke
+   [()=>{const F='4k3/8/5n2/4P3/8/2n5/8/4K3 w - - 0 1',S=schritte('Sonst nimmt er den Springer.',F,{seite:'w',ziel:'exf6'});return verdeckt(S,F,'w')[0].figuren.map(x=>x.feld)},[]],
+   [()=>figuren('Nimm den Läufer.','4k3/8/5n2/4P3/8/b7/8/4K3 w - - 0 1',{seite:'w',ziel:'exf6'}),[]]]},
  // ZG.10 vierter Teil: Figur ohne Farbe – das Verb, mit dem der Lernende auf sie wirkt (bring → eigen, greif/jag → gegnerisch,
  // nimm/hol dir → die gegnerische, die man schlagen kann; „mit dem …“ eigen, „gegen die …“ gegnerisch), im Nominativ die Beziehung
  // im Satz (angegriffen, gibt Schach); unter zwei gleichen nur eine Beziehung, die am Brett stimmt

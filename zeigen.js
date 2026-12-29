@@ -244,6 +244,16 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
    // Geschlecht des Begleitworts: die Dame ist die einzige weibliche Figur („mit der Dame“, „deine Dame“, aber „der Turm“)
    const w=ZIEHT[i].exec(vt).groups?.n?.toLowerCase();if(w&&(k.typ=='q')!=(/^(die|deine|deiner)$/.test(w)||w=='der'&&i==3)||w=='das')return null;
    return basis.get(zm.from)?.type==k.typ?zm.from:null};
+  // ZG.10 Tipp mit Schlagen („Nimm den Läufer.“, „Schlag den Bauern.“, „Hol dir den Bauern.“): die Figur, die der gesuchte Zug schlägt –
+  // nur als Befehl oder du-Form (handelt), Art, Farbe und Linie passend, nicht in Mehrzahl oder wenn sie weg ist. Wie gesucht() auch,
+  // wenn der Satz den Zug umschreibt (exf6 als einziger Zug, der einen Springer schlägt): verdeckt() nimmt den Zug, die Marke bleibt.
+  const geschlagen=k=>{if(!zm?.captured||zm.captured!=k.typ||lage(stand)!=lage(f0)||WEG.test(S.text))return null;
+   const vt=S.text.slice(0,k.a-S.von),m=DET.exec(vt);if(!m)return null;const a=m[1].toLowerCase(),nm=S.text.slice(k.a-S.von,k.b-S.von);
+   if(/^(Damen|Türme|Türmen|Springern|Läufern)$/.test(nm)||k.typ!='q'&&/^(die|deine|seine|ihre)$/.test(a)||nm=='Bauern'&&a=='der'||/^dein/.test(a))return null;
+   if(m[2]&&(/^w/i.test(m[2])?'w':'b')==zm.color||/^(sein|ihr)/.test(a)&&T.some(x=>x.t=='seite'&&x.c&&x.a<k.a))return null;
+   const tl=vt.slice(0,m.index),cl=tl.slice(tl.search(/[^,;:]*$/)),v=[...cl.matchAll(WIRKT)].at(-1);
+   if(!v||!(v.groups.n||v.groups.h&&/(?<![\p{L}])(?:dir|zurück)(?![\p{L}])/iu.test(S.text))||!handelt(v,cl,S.text)||!LUECKE.test(cl.slice(v.index+v[0].length)))return null;
+   const s=zm.flags.includes('e')?zm.to[0]+zm.from[1]:zm.to;return!m[3]||s[0]==m[3]?s:null};
   const besitz=i=>{const v=T[i-1];return v&&v.t=='seite'&&v.poss&&/^\s*$/.test(text.slice(v.b,T[i].a))?farbe(v):null};
   const rel=i=>{const k=T[i];let j=i+1,sub=null,sc=null;
    // verneinte Beziehung („deckt e5 nicht mehr“, „kein Läufer deckt“): kein Pfeil, im Teilsatz bis zum nächsten Satzzeichen
@@ -297,8 +307,8 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
    satz.push(k)}
   teil();
   // ZG.10 bestimmte Figur ohne Feld („Der Turm.“, „Sein König“, „der a-Bauer“): eine Marke nur, wenn genau eine Figur passt
-  for(const k of T){if(k.t!='figx'||k.kaputt)continue;const g=gesucht(k),f=g||(R.zuege.length?null:bestimmt(k));
-   if(f&&!R.figuren.some(x=>x.feld==f)&&!R.pfeile.some(p=>p.von==f||p.nach==f))R.figuren.push({feld:f,figur:k.typ,farbe:g?zm.color:pos.get(f).color,at:[k.a,k.b],z:0})}
+  for(const k of T){if(k.t!='figx'||k.kaputt)continue;const g=gesucht(k),x=g?null:geschlagen(k),f=g||x||(R.zuege.length?null:bestimmt(k));
+   if(f&&!R.figuren.some(x=>x.feld==f)&&!R.pfeile.some(p=>p.von==f||p.nach==f))R.figuren.push({feld:f,figur:k.typ,farbe:g?zm.color:x?(zm.color=='w'?'b':'w'):pos.get(f).color,at:[k.a,k.b],z:0})}
   // Drohung oder Plan des Gegners mit ausgesetztem Zug („Gegen ...Db6“, „Jetzt droht ...a6“) ist gedacht: der nächste Satz
   // („Wer deckt b2?“, „Wie wehrst du mit Tempo ab?“) spricht wieder von der Stellung davor
   if(gedacht&&!sv)gp={pos,hist:[...hist],letzte};

@@ -324,6 +324,11 @@ Fehlt die Farbe im Text, entscheidet die Beziehung im Satz (ZG.10, vierter Teil)
   weichen“, „… zur Rede“ („Die Dame muss ziehen.“, „Du stellst den Läufer gleich zur Rede.“) bekommt die gegnerische Figur der Art
   die Marke, die die Figur dieses Zugs angreift, auch unter zwei gleichen. Das gilt nur, wenn es genau eine ist, nur in der
   Stellung, in der der Satz beginnt, und nicht nach „mit dem …“. Eine Frage hat keinen gesuchten Zug und bekommt so nichts.
+- Schlagen im Tipp (ZG.10, dreizehnter Teil): Nach Nimm, Schlag, „Hol dir“ als Befehl oder du-Form („Nimm den Läufer.“, „Schlag
+  den Bauern.“, „Nimm seinen Bauern.“, „Hol dir den Bauern.“) bekommt die Figur die Marke, die der gesuchte Zug schlägt, wenn Art,
+  Farbe und Linie passen (en passant der Bauer neben dem Zielfeld). Das gilt auch, wenn der Satz den Zug selbst umschreibt
+  (exf6 ist der einzige Zug, der einen Springer schlägt): `verdeckt()` nimmt den Zug, die Marke bleibt. Nicht bei „Sonst nimmt
+  er …“, nicht bei „deinen …“, nicht in Mehrzahl („Tausche die Damen.“) und nicht, wenn der Satz sagt, dass die Figur weg ist.
 
 Nichts bekommt eine Marke:
 
@@ -369,11 +374,11 @@ Kofferpacken-Fälle waren alle Antwortknöpfe der Mehrfachwahl (Ausnahme „Antw
 gezeigt“); keine Frage und keine Erklärung `w` im Kofferpacken ist offen.
 
 <!-- ohne:anfang -->
-Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 253 offene Texte, 178 bewusst nicht gezeigt.
+Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 245 offene Texte, 178 bewusst nicht gezeigt.
 
 | Übungsform | offen | bewusst nicht gezeigt | Beispiele (offen) |
 |---|--:|--:|---|
-| Lektion | 253 | 149 | „Ein Doppelschritt vor dem König.“ „Genauso gut. Die Dame kommt dann einen Zug später.“ „Der schwarzfeldrige Läufer.“ |
+| Lektion | 245 | 149 | „Ein Doppelschritt vor dem König.“ „Genauso gut. Die Dame kommt dann einen Zug später.“ „Der schwarzfeldrige Läufer.“ |
 | Warum | 0 | 0 | – |
 | Kofferpacken | 0 | 25 | – |
 | Repertoire | 0 | 0 | – |
