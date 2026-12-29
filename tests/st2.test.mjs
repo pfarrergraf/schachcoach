@@ -204,3 +204,24 @@ test('ST.2 Coach-Runde: zweimal „Selbst spielen“ – der feste Satz spricht 
  assert.deepEqual(A(J[1]).map(x=>x.v),['Dein Zug?',...A(J[1]).slice(1).map(()=>null)]);
  // „Genug probiert. Zurück zur Stelle.“ ebenso nur einmal im Ton
  const E=ctx.log.filter(x=>x.art=='say'&&x.t==Co.FEST.selbstEnde);if(E.length>1)assert.deepEqual(E.map(x=>x.v),[E[0].v,...E.slice(1).map(()=>null)])});
+
+// Nachprüfung 2 (Browser, Lektion ital-main): wer in den ersten Millisekunden eines Clips zieht, bekam die Absage des alten play()
+// (AbortError) erst, als der neue Clip schon lief; sie löschte dessen onended, der Ton hing, pause() wartete ~40 s mit leerem #acts.
+// Attrappe wie im Browser: play() startet erst nach 5 ms (vorher abgesagt -> AbortError, asynchron); pause meldet sich asynchron beim dann gesetzten onpause.
+test('ST.2: Zug mitten im Clipstart – neuer Satz spricht zu Ende, jeder Clip hat Beginn und Ende',async()=>{
+ const alt={fetch:globalThis.fetch,Audio:globalThis.Audio,c:URL.createObjectURL,r:URL.revokeObjectURL};
+ globalThis.Audio=class{canPlayType(){return'probably'}
+  set src(u){this._src=u;this._los?.(Object.assign(new Error('abgesagt'),{name:'AbortError'}));this._los=null;clearTimeout(this._t)}get src(){return this._src}
+  play(){return new Promise((ok,no)=>{this._los=no;setTimeout(()=>{if(this._los!==no)return;this._los=null;ok();this._t=setTimeout(()=>this.onended?.(),40)},5)})}
+  pause(){this._los&&setTimeout(this._los,0,Object.assign(new Error('abgesagt'),{name:'AbortError'}));this._los=null;clearTimeout(this._t);setTimeout(()=>this.onpause?.(),0)}};
+ const V=await import('../voice.js?st2abbruch');
+ globalThis.fetch=async u=>u=='audio/index.json'?{ok:true,json:async()=>({type:'audio/mp4',packs:['p.m4a'],clips:new Proxy({},{has:()=>true,get:()=>[0,0,1]})})}:{ok:true,arrayBuffer:async()=>new ArrayBuffer(1)};
+ URL.createObjectURL=()=>'blob:x';URL.revokeObjectURL=()=>{};
+ try{const an=[];V.opt.on=true;V.opt.spricht=x=>an.push(x);const zz=ms=>new Promise(r=>setTimeout(r,ms));
+  for(const d of [0,1,3,8,20]){an.length=0;const fertig=[];V.opt.onseg=(t,p)=>{if(p==t.length)fertig.push(t)};
+   V.talk('Welcher Bauer ist schwach?');for(let i=0;i<200&&!an.length;i++)await zz(1);await zz(d);
+   V.hush();V.talk('Das ist die Italienische Partie.');
+   const q=await Promise.race([V.quiet().then(()=>'still'),zz(1500).then(()=>'haengt')]);
+   assert.equal(q,'still',`Zug ${d} ms nach Clipstart: Ton hängt`);assert.deepEqual(fertig,['Das ist die Italienische Partie.'],`${d} ms`);
+   await zz(20);assert.equal(an.filter(x=>x).length,an.filter(x=>!x).length,`${d} ms: Beginn und Ende je Clip ${an}`);assert.equal(an.at(-1),false)}}
+ finally{V.opt.spricht=V.opt.onseg=null;V.opt.on=false;globalThis.fetch=alt.fetch;globalThis.Audio=alt.Audio;URL.createObjectURL=alt.c;URL.revokeObjectURL=alt.r}});

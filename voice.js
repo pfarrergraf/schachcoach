@@ -46,8 +46,9 @@ const el=typeof Audio=='undefined'?null:new Audio();const kann=!!el?.canPlayType
 const load=()=>idx??=kann?fetch('audio/index.json').then(r=>r.ok?r.json():null).then(x=>x?.type=='audio/mp4'?x:null).catch(()=>null):Promise.resolve(null);
 const pack=n=>packs[n]??=fetch('audio/'+n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete packs[n];return null});
 export async function preload(name){if(!opt.on)return;const x=await load();for(const n of x?.packs||[])if([name,'zuege'].includes(n.split(/[~.]/)[0]))pack(n)}
+// Läuft ein Clip, ist el.onended sein end: eine späte Absage (AbortError) des alten play() trifft so nicht den neuen Clip, hush beendet ihn sofort
 // opt.spricht(an) (MA.3): Beginn und Ende jedes Clips, auch beim Abbruch über hush (onpause), für die Zeiten des Coachs in der Aufnahme
-const play=(src,g)=>new Promise(r=>{const end=()=>{el.onended=el.onerror=el.onpause=null;opt.spricht?.(false);r()};el.src=src;el.preservesPitch=true;el.defaultPlaybackRate=el.playbackRate=opt.rate;el.onended=el.onerror=end;el.onpause=()=>{if(g!=gen)end()};opt.spricht?.(true);el.play().catch(end)});
+const play=(src,g)=>new Promise(r=>{const end=()=>{el.onended=el.onerror=el.onpause=null;opt.spricht?.(false);r()};el.src=src;el.preservesPitch=true;el.defaultPlaybackRate=el.playbackRate=opt.rate;el.onended=el.onerror=end;el.onpause=()=>{if(g!=gen)end()};opt.spricht?.(true);el.play().catch(()=>{if(el.onended==end)end()})});
 async function pump(){if(busy)return;busy=true;const g=gen;
  while(q.length&&g==gen){const t=q.shift(),x=await load();if(g!=gen)break;const at=[],seg=x&&segments(t,k=>hash(k)in x.clips,at);if(!seg){if(x)miss.add(t);if(opt.ersatz){opt.onseg?.(t,0);await opt.ersatz(t);if(g!=gen)break}opt.onseg?.(t,t.length);continue}
   const bufs=await Promise.all(seg.map(k=>pack(x.packs[x.clips[hash(k)][0]])));if(g!=gen)break;if(!bufs.every(Boolean)){if(opt.ersatz){opt.onseg?.(t,0);await opt.ersatz(t);if(g!=gen)break}opt.onseg?.(t,t.length);continue}
@@ -55,7 +56,7 @@ async function pump(){if(busy)return;busy=true;const g=gen;
   if(g==gen)opt.onseg?.(t,t.length)}
  if(g==gen){busy=false;idle.splice(0).forEach(f=>f())}}
 export function talk(t){if(!opt.on||!t)return;q.push(t);pump()}
-export function hush(){gen++;q=[];busy=false;el?.pause();opt.ersatzStopp?.();idle.splice(0).forEach(f=>f())}
+export function hush(){gen++;q=[];busy=false;el?.pause();el?.onended?.();opt.ersatzStopp?.();idle.splice(0).forEach(f=>f())}
 // wartet, bis der Coach ausgesprochen hat
 export const quiet=()=>opt.on&&(busy||q.length)?new Promise(r=>idle.push(r)):Promise.resolve();
 export function setRate(r){opt.rate=r;if(el)el.playbackRate=r}
