@@ -17,8 +17,8 @@ danach Frage „Schwarz spielt …: Was jetzt?“ mit `input`), „Vorteil ausko
 gegen die beste Verteidigung; ausblenden oder anders nennen, wenn `verwertung.cp < K.BEQUEM_CP`, z. B. London, Caro-Kann),
 „Fallen und Matts“ (zuschauen, dann selbst setzen), „Ausspielen“ (gegen den Coach, Antworten nach Anteil gewichtet; nach der
 Partie die Stelle der Abweichung; die Coach-Partie der Spur co nutzen, sobald sie auf `main` liegt). Jeder Weg mit „Zurück“
-verlassbar, Stand der Lektion bleibt. Dann in `app.js` (bisher 6 Zeilen von 20 verbraucht: Import, 4 Zeilen Hülle um `B.set`,
-dazu `vtAn()` in 5 vorhandenen Zeilen): Knopf „Möchtest du mehr wissen?“ am Ende von Lektion und „Zeig mir“ (über
+verlassbar, Stand der Lektion bleibt. Dann in `app.js` (bisher 11 von 20 Zeilen berührt: Import, 5 Zeilen Hülle um `B.set`,
+`vtAn()` in 5 vorhandenen Zeilen; für VT.4 bleiben 9): Knopf „Möchtest du mehr wissen?“ am Ende von Lektion und „Zeig mir“ (über
 `Vt.fuer(D,{lektion|folge})`) und in der Namenskarte (`sheet`, `bind`). Der Vorrat der Spur vr (`vorrat.js`) als erste Quelle,
 sobald er auf `main` liegt: Zugriff auf Werte an einer Stelle halten.
 
@@ -31,7 +31,7 @@ sobald er auf `main` liegt: Zugriff auf Werte an einer Stelle halten.
   Verteidigung). `eintragZu` findet den Eintrag an der Stellung oder einen eigenen Zug weiter, nur für die Seite des Lernenden
   (die Sätze sagen „du“). `lektionFens`, `namenTexte` für die Stimme.
 - `app.js`: eine Hülle um `B.set` (jede Stellung läuft dort durch, auch in `folgen.js` und `baum.js`, die VT nicht ändern
-  darf). Wirkt nur in Läufen, die `vtAn()` einschalten: Lektion, „Zeig mir“ (auch im Kapitel), Sparring/Ansehen im Repertoire,
+  darf). Wirkt bei jeder Stellung (auch Startstellungen eines Sparrings ohne Zug; die Karte lässt dann Zug und Anteil weg), aber nur in Läufen, die `vtAn()` einschalten: Lektion, „Zeig mir“ (auch im Kapitel), Sparring/Ansehen im Repertoire,
   Partie (mit Begleiter). Eigene Zeile `#vtname` über `#talk` (nicht als Blase: `Fo.zeige` leert `#talk` bei jedem Bild), Text =
   Name, gesprochen einmal „Das ist …“ (nach dem Zug, damit `hush()` beim eigenen Zug ihn nicht abschneidet). Antippen öffnet
   die Karte über `sheet()`.
@@ -104,7 +104,7 @@ sobald er auf `main` liegt: Zugriff auf Werte an einer Stelle halten.
 
 ## Lücken
 
-- Stimme für Namen: `namenTexte` deckt die Stellungen der Lektionen und Folgen ab (334 Sätze). Namen, die nur im Sparring oder
+- Stimme für Namen: `namenTexte` deckt die Stellungen der Lektionen und Folgen ab (334 Sätze). Die Folgen des Kapitels (`kapitel/vorstoss-folgen.json`) bringen derzeit keinen weiteren Namen. Namen, die nur im Sparring oder
   in der Partie erreicht werden, stehen da, bleiben aber stumm, bis sie gerendert sind (`voice.js` spielt nur vorhandene Clips).
 - Einige Namen in `openings.json` sind holprig übersetzt (z. B. „Königsspringerspiel, normal Variante“); VT zeigt sie wie
   vorhanden.
