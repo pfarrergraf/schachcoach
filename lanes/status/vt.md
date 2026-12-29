@@ -4,16 +4,26 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1 bis VT.6, VT.8 und VT.9 fertig (8 von 9; in TASKS.md abgehakt), vt-q1 nach Entscheidung (A) umgesetzt.
-Offen: VT.7 (Doku). Gate grün im Worktree: `node --test tests/*.test.mjs` 1111 von 1111,
-`node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+VT.1 bis VT.9 fertig (9 von 9; in TASKS.md abgehakt), vt-q1 nach Entscheidung (A) umgesetzt. Gate grün im Worktree:
+`node --test tests/*.test.mjs` 1113 von 1113, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-VT.7: `docs/vertiefung.md` um VT.9 (nameText/nameVoll/satzName), VT.6-Befund und die übrigen Punkte aus VT.7 ergänzen.
-Keine festen Sätze, Namen oder Titel ändern, bis der Integrator nach dem Textschluss (07:45) sich meldet.
+`Vl.ausspielen` an die Coach-Partie anschließen (`coachpartie.js` liegt auf main; Weg „Ausspielen“ in VT.4): eigene Scheibe.
+Keine festen Sätze, Namen oder Titel ändern, bis der Integrator nach dem Textschluss sich meldet (vt-schluss); danach die
+nächste Fassung der Namen (161 englische Wörter, siehe `docs/vertiefung.md`, Lücken).
 Nach CO.10 (Spur co): `node tests/vt-sicht.mjs "<Weg>"` erneut laufen lassen, Höhe des Verlaufs und „Das erlaubt …“ prüfen.
-`Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe.
+
+## VT.7 Doku (`docs/vertiefung.md`)
+
+- Neu: Format (verbindlich für andere Spuren, die `antworten`/`matts` lesen), Abdeckung des Piloten (Tabelle je Eintrag),
+  Schätzung für die Reihe, Namen (VT.9), Browserprüfung (VT.6), Liste der festen Sätze (aus `FEST` erzeugt, mit Zahl im
+  Piloten und stumm/Knopf), Lücken. Schwelle „Tiefe“ mit gemessener Zeit statt Schätzung.
+- Reihe: 1999 Stellungen der Lektionen und Folgen mit dem Gegner am Zug, 205 davon mit mindestens 1000 Partien (Untergrenze aus
+  dem kleinsten Piloteintrag, 1067), 101 als tiefste je Lektion oder Folge. Rund 11 Minuten Stockfish je Eintrag (16 Fäden):
+  18 bis 37 Stunden, Obergrenze. Größe rund 25 kB je Eintrag, also für die Reihe `vertiefung.json` teilen.
+- Lücke Häufigkeiten: 86 von 247 benannten Stellungen (Gegner am Zug) fehlen in `human.json`.
+- Zahlen für die Stimme: `texte` 210, `namenTexte` 191 (die Lücken unten nennen noch die alte Zahl 334).
 
 ## VT.6 Browserprüfung 390×844 (Port 8979, `tests/vt-sicht.mjs`, nicht im Gate)
 
