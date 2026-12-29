@@ -42,11 +42,12 @@ test('ZG.3 Einbau nur in say(): keine Vorführung je Karte, Bedingungen für „
  assert.equal(n(/\bvorZeig\(/g),n(/vorZeig\(d,/g),'vorZeig nur mit festgehaltenem Bezug eines Texts');
  for(const f of ['koffer','sparring','mistake','zeigMir','lesson'])assert.ok(!new RegExp(`function ${f}\\b[^]*?\\n}`).exec(app)?.[0]?.includes('vorZeig'),f);
  // von selbst nur: Einstellung, kein ausstehender Zug, keine Uhr; die Stimme gibt den Takt nur, wenn say() spricht
- assert.match(app,/if\(auto&&R\.bilder\.length&&S\.zv!='tippen'&&!B\._can&&!zgUhr\(\)\)vorZeig/);
+ assert.match(app,/if\(auto&&R\.bilder\.length&&S\.zv!='tippen'&&!B\._can&&!zgUhr\(\)&&!zgEigen\(\)\)vorZeig/);
+ assert.match(app,/const zgEigen=\(\)=>!!\(B\.pf\?\.length\|\|B\.bd\|\|B\.hints\?\.length\);/);
  assert.match(app,/const zgUhr=\(\)=>!\$\('#timer'\)\.hidden\|\|!\$\('#clocks'\)\.hidden;/);
  assert.match(app,/const ton=!!\(v&&S\.voice&&\(tk\|\|\(S\.vmode\?\?2\)>=/);assert.match(app,/if\(ton\)V\.talk\(v\)/);
- // Eingabe beendet die Vorführung (Zeitmessungen beginnen dort), pause() wartet auf sie, still() nicht
- assert.match(app,/function input\(side\)\{ank=null;vfAus\(\);/);assert.match(app,/await Promise\.all\(\[wait\(ms\),V\.quiet\(\),VQ\]\)/);
+ // ein erwarteter Zug (board.js, set can) beendet die Vorführung (Zeitmessungen beginnen dort), pause() wartet auf sie, still() nicht
+ assert.match(fs.readFileSync(new URL('../board.js',import.meta.url),'utf8'),/set can\(v\)\{this\._can=v;if\(v&&this\.vf\)this\.halt\(\)\}/);assert.match(app,/await Promise\.all\(\[wait\(ms\),V\.quiet\(\),VQ\]\)/);
  assert.doesNotMatch(app.slice(app.indexOf('async function still('),app.indexOf('\n',app.indexOf('async function still('))),/VQ/);
  // Einstellung „Erklärungen vorführen“
  assert.match(app,/sw\(S\.zv!='tippen','data-zv','Erklärungen vorführen'/);assert.match(app,/\[data-zv\]'\)\.onclick=\(\)=>\{S\.zv=S\.zv=='tippen'\?'auto':'tippen'/)});

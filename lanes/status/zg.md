@@ -48,16 +48,20 @@
     Knopf „Zeig es mir“ (`.zm`, in der Blase) führt die ganze Erklärung noch einmal vor, mit Stimme, wenn sie an ist. Der
     Bezug (Stellung, Brett, letzter Zug, Blickrichtung) wird beim Erscheinen festgehalten; Antippen alter Blasen zeigt ihre Stellung.
   - Von selbst nur, wenn Einstellung „Erklärungen vorführen“ an (Vorgabe, `S.zv!='tippen'`), kein Zug aussteht (`B._can`),
-    keine Uhr läuft (`#timer` oder `#clocks` sichtbar), nicht im Aufgabenkasten und nicht bei `stat`-Zeilen.
+    keine Uhr läuft (`#timer` oder `#clocks` sichtbar), die Übung nicht selbst Pfeile, ein Zeichen oder Hinweise zeigt
+    (`zgEigen`: ihre Darstellung hat Vorrang, z. B. „Zeig mir“ aus folgen.js, Blickschule, Lösungspfeile), nicht im
+    Aufgabenkasten und nicht bei `stat`-Zeilen.
   - Mehrere `say()` hintereinander **reihen sich** (wie die Stimme, z. B. die Einleitung einer Lektion Satz für Satz); nur der
     letzte in der Reihe wartet mit Ton auf `V.quiet()`. `pause()` wartet zusätzlich auf das Ende der Reihe, `still()` nicht.
-  - Beenden (laufende und alle wartenden): `input()`, `board.set` mit neuer Stellung, Antippen des Bretts oder eine Taste,
-    jeder Knopf in `#acts`, `hush()`, `start()`. Folge: ein `say()` direkt vor `input()` oder vor einem neuen Stand ohne `pause()`
+  - Beenden (laufende und alle wartenden), in `board.js`: ein erwarteter Zug (`can` gesetzt – deckt `input()`, `bsZugOder`,
+    `varianten.js`), `set` mit neuer Stellung, nicht leere `arrows`/`badge`/`hint` der Übung, Antippen oder eine Taste; in
+    `app.js`: jeder Knopf in `#acts`, `hush()`, `start()`. Folge: ein `say()` direkt vor `input()` oder vor einem neuen Stand ohne `pause()`
     wird nicht von selbst vorgeführt (bleibt antippbar). So zählt keine Zeitmessung (Start vor `input()`/`choose()` mit neuem
     Brett) die Vorführung mit, und das Brett ist nie gesperrt, wenn ein Zug erwartet wird.
   - Browser (Chromium headless, 390×844, Port 8978): Lektion Italienisch – Einleitung wird Satz für Satz markiert, nach 1.e4
     Grund mit Feldern und Pfeilen, Antippen von „d5“ zeigt d5 mit Pfeil, „Zeig es mir“ spielt erneut, Antippen des Bretts
     beendet; keine Konsolenfehler.
+  - Browser „Zeig mir“ (London): Pfeile der Folge sichtbar, keine zweite Vorführung darüber, keine Konsolenfehler.
   - Einstellung: eigener Block „Erklärungen“ unter „Coach“ in den Einstellungen; Stellen der Spur be unverändert.
 
 ## Annahmen (ohne Rückfrage getroffen)
@@ -76,8 +80,10 @@
 - Ein Plan aus eigenen Zügen hintereinander („Plan: Nf3, dann Bc4“) zeigt nur den ersten Zug; der zweite wäre ohne
   Gegenzug nicht regelgerecht. In ZG.4/ZG.5 prüfen, ob solche Pläne mit Gegenzug aus den Daten vorgeführt werden.
 
-- ZG.3: Zeitmessung heißt Zeit von der Frage bis zur Antwort (Taktik `fast`, Fehlerkarte `sek`, Sicher/Falle, Entscheidung).
-  Die Dauer ganzer Lektionen (`sek` in `lektionFertig`) zählt nicht dazu; sie enthält schon heute die Stimme.
+- ZG.3: Zeitmessung heißt Zeit von der Frage bis zur Antwort (Taktik `fast`, Fehlerkarte `sek`, Sicher/Falle, Partieblick,
+  Entscheidung); geprüft: vor keiner dieser Messungen läuft eine Vorführung (neuer Stand, `can` oder Aufgabenkasten ohne
+  Vorführung). Die Dauer ganzer Abläufe (`sek` in `lektionFertig`, geführte Blickschule `bsMerke`) zählt nicht dazu; sie
+  enthält schon heute Stimme und Pausen.
 - ZG.3: Grenzwert der Vorführung ohne Ton = Lesedauer (62 ms je Zeichen, mindestens 1,8 s je Satz); Lektionen werden dadurch
   ruhiger, weil `pause()` die Vorführung abwartet.
 

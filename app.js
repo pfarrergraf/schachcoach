@@ -52,19 +52,22 @@ function say(t,c='',v=t,{fen}={}){const tk=/\btask\b/.test(c);if(tk){const e=$('
  let p=null;if(!tk){p=document.createElement('p');const k=$('#talk'),fest=ank&&ank.isConnected;p.textContent=t;if(!fest)document.querySelectorAll('#talk .now').forEach(n=>n.classList.remove('now'));p.className=(fest?'':'now ')+c;if(v){p.title='Antippen: noch einmal hören';p.onclick=()=>{if(S.voice){V.hush();V.talk(v)}}}k.append(p);if(ank===0)ank=p;while(k.children.length>14)k.firstChild.remove();k.scrollTop=Math.max(0,(ank?.isConnected?ank:p).offsetTop-10)}
  const ton=!!(v&&S.voice&&(tk||(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)));if(ton)V.talk(v);zgText(tk?$('#task'):p,t,fen,{ton,v,auto:!tk&&!/\bstat\b/.test(c)});return p}
 // ZG.2/ZG.3: Erklärungen Satz für Satz auf dem Brett vorführen (zeigen.js), für jeden Text aus say() an dieser einen Stelle.
-// Von selbst nur, wenn die Einstellung es will, kein Zug aussteht und keine Uhr läuft (sonst ändert sie Zeit und Wertung); auf
+// Von selbst nur, wenn die Einstellung es will, kein Zug aussteht, keine Uhr läuft (sonst ändert sie Zeit und Wertung) und die Übung
+// nicht selbst Pfeile, Zeichen oder Hinweise zeigt; auf
 // Tippen immer, dann ohne Züge, die eine ausstehende Aufgabe verraten. Texte reihen sich wie die Stimme; pause() wartet auf das Ende.
-// input(), ein neuer Stand des Bretts, Antippen des Bretts, jeder Knopf, hush() und start() beenden die laufende und alle wartenden.
+// ein erwarteter Zug (B.can), ein neuer Stand des Bretts, Antippen des Bretts, jeder Knopf, hush() und start() beenden die laufende und alle wartenden.
 // Stand und Wertung der Übung bleiben unberührt (board.js zeigt nur Bilder).
 let VF=null,VQ=Promise.resolve(),vfN=0,vfQ=0;const vfAus=()=>{vfN++;VF?.()};B.onstop=vfAus;
 const zgUhr=()=>!$('#timer').hidden||!$('#clocks').hidden;
+// zeigt die Übung selbst schon Pfeile, ein Zeichen oder Hinweise, gehört ihr das Brett (der Text bleibt antippbar)
+const zgEigen=()=>!!(B.pf?.length||B.bd||B.hints?.length);
 // Bezug eines Texts beim Erscheinen festhalten: Stellung, Brett, letzter Zug, Blickrichtung
 const zgBezug=(t,fen)=>({t,fen:fen||B.game.fen(),brett:B.game.fen(),seite:B.side,last:B.last&&{from:B.last.from,to:B.last.to,san:B.last.san}});
 const zgBilder=(d,ton)=>Zg.vorfuehrung(d.t,{...d,eingabe:B._can?{seite:B._can,fen:B.game.fen()}:null,msZeichen:ton?62/(S.rate||1):62});
 function zgText(el,t,fen,{ton,v,auto}){let d,R;try{d=zgBezug(t,fen);R=zgBilder(d,ton)}catch{return}if(!R.bilder.length&&!R.schritte.some(s=>s.felder.length||s.figuren.length||s.zuege.length))return;
  const sp=zeigText(el,R.schritte,(i,m)=>zgTipp(d,sp,i,m));const k=document.createElement('button');k.className='zm';k.type='button';k.textContent='Zeig es mir';
  k.onclick=e=>{e.stopPropagation();vfAus();if(ton&&S.voice){V.hush();V.talk(v)}vorZeig(d,{sp,ton:ton&&S.voice})};el.append(' ',k);
- if(auto&&R.bilder.length&&S.zv!='tippen'&&!B._can&&!zgUhr())vorZeig(d,{sp,ton,P:R.bilder})}
+ if(auto&&R.bilder.length&&S.zv!='tippen'&&!B._can&&!zgUhr()&&!zgEigen())vorZeig(d,{sp,ton,P:R.bilder})}
 // in die Reihe stellen; P: fertige Bilder (sonst beim Start neu berechnet, mit dem dann geltenden Stand der Aufgabe)
 function vorZeig(d,o={}){const n=vfN;vfQ++;return VQ=VQ.then(()=>{vfQ--;return n==vfN&&vorfuehren(d,o)}).catch(()=>{})}
 async function vorfuehren(d,{sp=[],ton=false,P=null,nur=null}={}){P??=zgBilder(d,ton).bilder;if(nur)P=nur(P);if(!P.length)return;
@@ -92,7 +95,7 @@ const hush=()=>{V.hush();vfAus()};
 function acts(l){$('#acts').classList.remove('gross');$('#acts').replaceChildren(...l.filter(Boolean).map(([t,fn,p])=>{const b=document.createElement('button');b.textContent=t;if(p)b.className='p';b.onclick=()=>{hush();Promise.resolve(fn(b)).catch(e=>{if(!(e instanceof Stop))say(e.message)})};return b}))}
 // ank (BE.8): null aus, 0 scharf (nächste Blase wird Anker), sonst die Ankerblase. Der Zug schärft, neue Frage und Pause lösen.
 let ank=null;
-let pend;function input(side){ank=null;vfAus();return new Promise(r=>{pend=r;B.can=side;B.onmove=m=>{hush();ank=0;r({m})}})}
+let pend;function input(side){ank=null;return new Promise(r=>{pend=r;B.can=side;B.onmove=m=>{hush();ank=0;r({m})}})}
 const choose=l=>new Promise(r=>acts(l.map(([t,v,p])=>[t,()=>{acts([]);r(v)},p])));
 async function pause(ms){ank=null;const a=alive;await Promise.all([wait(ms),V.quiet(),VQ]);a()}
 // kurze Pause, ohne auf die Stimme zu warten

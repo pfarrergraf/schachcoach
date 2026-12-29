@@ -57,11 +57,13 @@ test('Vorführung: zeigt fremde Bilder, der echte Stand bleibt; Aufrufe von auß
  assert.equal(figuren(B),soll(PF));assert.equal(B.el.querySelector('svg').children.length,2);assert.equal(B.el.querySelector('.bdg'),null);
  assert.equal(marken(B,'zp'),1);assert.equal(marken(B,'zf'),2);assert.equal(marken(B,'hint'),0);
  B.zeig(A[2]);assert.ok(B.el.has('zv'),'Kennzeichen Variante');B.zeig(A[3]);assert.ok(!B.el.has('zv'));assert.equal(marken(B,'last'),1);B.zeig(A[4]);assert.equal(marken(B,'last'),3);
- // Pfeile, Zeichen und Hinweise während der Vorführung gelten nur für den echten Stand
- B.arrows([['g1','f3']]);B.badge('c5','?!','trap');assert.equal(figuren(B),soll(A[4].fen));assert.equal(B.el.querySelector('.bdg'),null);
+ // ZG.3: leere Pfeile, Zeichen und Hinweise ändern nur den echten Stand; eigene Zeichen der Übung beenden die Vorführung
+ let halt=0;B.onstop=()=>{halt++;B.zeig(null)};B.arrows([]);B.badge('e4');B.hint([]);assert.equal(halt,0);assert.equal(figuren(B),soll(A[4].fen));assert.equal(B.el.querySelector('.bdg'),null);
+ B.arrows([['g1','f3']]);assert.equal(halt,1);assert.equal(B.el.querySelector('svg').children.length,1);B.zeig(A[4]);B.badge('c5','?!','trap');assert.equal(halt,2);assert.equal(B.el.querySelector('.bdg').dataset.t,'?!');
+ B.zeig(A[4]);B.hint('g8');assert.equal(halt,3);assert.equal(marken(B,'hint'),1);B.hint([]);B.badge('e4');B.zeig(A[4]);
  // ZG.3: Zieht die Übung weiter (neue Stellung), endet die Vorführung und das Brett zeigt den neuen Stand
- let halt=0;B.onstop=()=>{halt++;B.zeig(null)};B.set(B.game.fen(),{last:m});assert.equal(halt,0,'gleiche Stellung beendet nichts');B.zeig(A[4]);
- const r=new Chess(m.after).move('c5');B.set(r.after,{last:r});assert.equal(halt,1,'neue Stellung beendet die Vorführung');B.badge('c5','?!','trap');B.arrows([['g1','f3']]);
+ B.set(B.game.fen(),{last:m});assert.equal(halt,3,'gleiche Stellung beendet nichts');B.zeig(A[4]);
+ const r=new Chess(m.after).move('c5');B.set(r.after,{last:r});assert.equal(halt,4,'neue Stellung beendet die Vorführung');B.badge('c5','?!','trap');B.arrows([['g1','f3']]);
  assert.equal(B.game.fen(),r.after);assert.equal(B.can,'b');assert.ok(!B.el.has('vf'));assert.equal(figuren(B),soll(r.after));
  assert.equal(B.el.querySelector('svg').children.length,1);assert.equal(B.el.querySelector('.bdg').dataset.t,'?!');assert.equal(marken(B,'zf')+marken(B,'zp'),0);assert.equal(marken(B,'last'),2)});
 
@@ -69,4 +71,6 @@ test('Vorführung: Antippen oder eine Taste beendet sie, ohne zu ziehen oder aus
  const B=brett();B.set(START);B.can='w';let n=0;B.onstop=()=>{n++;B.zeig(null)};const A=ablauf(schritte(T,PF,{seite:'w'}));
  B.zeig(A[0]);B.down({preventDefault(){}});assert.equal(n,1);assert.equal(B.sel,null);assert.equal(B.vf,null);
  B.zeig(A[0]);B.key({key:'Enter',preventDefault(){}});assert.equal(n,2);assert.equal(B.vf,null);
- B.onstop=null;B.zeig(A[0]);B.down({preventDefault(){}});assert.equal(B.vf,null,'ohne onstop endet sie selbst');assert.equal(B.can,'w')});
+ B.onstop=null;B.zeig(A[0]);B.down({preventDefault(){}});assert.equal(B.vf,null,'ohne onstop endet sie selbst');assert.equal(B.can,'w')
+ // ZG.3: wird ein Zug erwartet (can gesetzt), endet sie; can=null beendet nichts
+ B.zeig(A[0]);B.can=null;assert.ok(B.vf);B.can='b';assert.equal(B.vf,null);assert.equal(B.can,'b')});

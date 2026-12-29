@@ -41,22 +41,24 @@ export class Board{
   for(const s of this.hints||[])this.mark(s,'hint');for(const s of this.bads||[])this.mark(s,'bad');if(this.sel)this.mark(this.sel,'sel');
   if(this.game.isCheck()){const k=this.game.findPiece({type:'k',color:this.game.turn()})[0];this.mark(k,'check')}
   if(this.last){this.mark(this.last.from,'last');this.mark(this.last.to,'last')}}
- hint(sq){this.hints=[].concat(sq);this.draw()}
+ hint(sq){this.hints=[].concat(sq);if(this.vf&&this.hints.length)this.halt();this.draw()}
  flag(sq){this.bads=[].concat(sq);this.draw();this.say(`Falscher Zug, ${sq} ist rot markiert`)}
- arrows(list){this.pf=list;if(!this.vf)this.pfeile(list)}
+ arrows(list){this.pf=list;if(this.vf&&list.length)this.halt();if(!this.vf)this.pfeile(list)}
  pfeile(list){this.el.querySelector('svg')?.remove();if(!list.length)return;const v=document.createElementNS(NS,'svg');v.setAttribute('aria-hidden','true');v.setAttribute('viewBox','0 0 8 8');
   for(const[a,b,c='#15781b']of list){const[x,y]=this.xy(a),[X,Y]=this.xy(b),l=Math.hypot(X-x,Y-y),ux=(X-x)/l,uy=(Y-y)/l,ex=X+.5-ux*.12,ey=Y+.5-uy*.12,bx=ex-ux*.42,by=ey-uy*.42;
    const p=document.createElementNS(NS,'path');p.setAttribute('d',`M${x+.5+ux*.3-uy*.09} ${y+.5+uy*.3+ux*.09}L${bx-uy*.09} ${by+ux*.09}L${bx-uy*.25} ${by+ux*.25}L${ex} ${ey}L${bx+uy*.25} ${by-ux*.25}L${bx+uy*.09} ${by-ux*.09}L${x+.5+ux*.3+uy*.09} ${y+.5+uy*.3-ux*.09}Z`);p.setAttribute('fill',c);p.setAttribute('opacity','.85');v.append(p)}
   this.el.append(v)}
  // Zeichen am Zielfeld wie „!!“ oder „?“; ohne Angabe: entfernen
- badge(s,t,c){this.bd=t?[s,t,c]:null;if(!this.vf)this.zeichen(this.bd)}
+ badge(s,t,c){this.bd=t?[s,t,c]:null;if(this.vf&&t)this.halt();if(!this.vf)this.zeichen(this.bd)}
  zeichen(b){this.el.querySelector('.bdg')?.remove();if(!b)return;const[s,t,c]=b,d=document.createElement('div');d.className='bdg '+c;d.setAttribute('aria-hidden','true');d.dataset.t=t;this.el.append(d);this.put(d,s)}
  // ZG.2 Vorführung: b = {fen, last, felder, figuren, letzt, pfeile:[[von,nach,farbe]], variante} zeigen, null beendet sie und zeigt wieder den echten Stand.
- // Solange sie läuft, ändern arrows, badge, hint und flag nur den echten Stand; Eingaben sind gesperrt, Antippen, eine Taste oder ein neuer Stand (set mit anderer Stellung) beendet sie (onstop).
+ // Solange sie läuft, ist das Brett für Eingaben gesperrt. Sie endet (onstop) durch Antippen, eine Taste, einen neuen Stand (set mit anderer
+ // Stellung), einen erwarteten Zug (can) und eigene Zeichen der Übung (nicht leere arrows, badge, hint) – die Übung hat dann das Brett.
  zeig(b){this.vf=b||null;this.el.classList.toggle('vf',!!b);this.el.classList.toggle('zv',!!b?.variante);this.bild()}
  halt(){this.onstop?this.onstop():this.zeig(null)}
  get can(){return this.vf?null:this._can}
- set can(v){this._can=v}
+ // ZG.3: wird ein Zug erwartet, endet eine laufende Vorführung (das Brett ist dann nie gesperrt, Zeitmessungen zählen sie nicht)
+ set can(v){this._can=v;if(v&&this.vf)this.halt()}
  mine(s){const p=s&&this.game.get(s);return this.can&&p&&p.color==this.game.turn()&&p.color==this.can}
  down(e){this.kb=false;if(this.vf){e.preventDefault();return this.halt()}const s=this.at(e);if(!s||!this.can)return;e.preventDefault();
   if(this.sel&&s!=this.sel&&this.legal(this.sel,s))return this.try(this.sel,s);
