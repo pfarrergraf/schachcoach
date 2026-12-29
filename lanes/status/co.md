@@ -280,7 +280,10 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   Vorratswerte) bleibt es beim Satz. Tafelsätze sprechen mit der deutschen Form als Schlüssel (passt zur Zeile unter `wiring`).
   Keine neuen festen Sätze. Tests: `tests/coachpartie-abwaegen-lauf.test.mjs` (4).
 - Beobachtung: Nach Db3 kennt der Vorrat Italienisch keinen Gegnerzug (Stellung nicht im Paket); im Browser antwortet dann die
-  Engine auf der Stufe.
+  Engine auf der Stufe (`coQuellen` in app.js gibt `spiele` mit).
+- Für die Browserprüfung zuerst: Die drei Antworten (je etwa 70 Zeichen) stehen in `#acts.reihe` ohne Umbruch und rollen
+  seitlich (nicht abgeschnitten). In der Vertiefung („Weg ausspielen“ ruft `coachLauf`) läuft die Abwägung schon mit; dort macht
+  `vtArt` aus drei Knöpfen ein ‚paar‘ – Anordnung und Notation dort prüfen.
 - Offen: (b) Sparring, Musterkarten, Vertiefung; (c) Sprache in „Warum?“ (`kRep`, `kNicht`), Zugkarten, Vertiefung; (d) Absicht
   des Gegners mit Abdeckung; Browserprüfung 390×800.
 
