@@ -173,3 +173,17 @@ test('ZG.10 Tipp-Verdrahtung: nach falschem Zug erst nach der Widerlegung in der
  // jede Ausgabe des Tipps bekommt den gesuchten Zug, wie zeigen-abdeckung ihn misst
  for(const m of um.matchAll(/say\(x\.h\b[^;]*/g))assert.match(m[0],/ziel:x\.m/,m[0]);
  assert.match(app,/function zgAusf\(p,t,c,v,fen,ziel\)\{/);assert.match(app,/say\(t,c,v,\{fen,voll:true,ziel\}\)/);assert.match(app,/if\(kz\)zgAusf\(p,t0,c,v0,fen,ziel\);/)});
+
+test('ZG.5 Plan-Satz der Zugkarte: Stellung nach Lektionszug und erster Antwort (plan.f[0]), die Schicht spielt den Plan',async()=>{
+ const {kat,Ln,LESSONS}=await import('./lernen-daten.mjs'),{de,gain}=await import('../explain.js');
+ const a=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8'),code=a.slice(a.indexOf('async function zugKarte('),a.indexOf('\n// Sicher oder Falle?'));
+ const WJ=JSON.parse(fs.readFileSync(new URL('../warum.json',import.meta.url),'utf8'));
+ const ks=kat.nach.zug.filter(k=>WJ.e[k.id]?.plan?.s).slice(0,6);assert.ok(ks.length>=3,'Zugkarten mit Plan-Satz');let gezeigt=0;
+ for(const k of ks){const log=[],e=WJ.e[k.id],q=[k.soll];
+  const f=new Function('B','pause','tick','ask','say','acts','input','alive','de','wrongShow','Chess','Ln','D','LESSONS','performance','analyse','gain','sonst','widerlegt',code+'\nreturn zugKarte')(
+   {set(){},hint(){},arrows(){}},async()=>{},()=>{},()=>{},(t,c,v,o)=>log.push([t,o]),()=>{},async()=>({m:new Chess(k.fen).move(q.shift())}),()=>{},de,async()=>{},
+   Chess,Ln,{book:{},warum:WJ},LESSONS,performance,async()=>[],gain,x=>()=>x,async()=>{});
+  await f(k);const p=log.find(x=>x[0]==de(e.plan.s));assert.ok(p,'Plan-Satz gesagt: '+k.id);
+  const c=new Chess(k.fen);c.move(k.soll);if(e.plan.f?.[0])c.move(e.plan.f[0]);assert.equal(p[1]?.fen,c.fen(),'Stellung nach plan.f[0]: '+k.id);
+  if(schritte(p[0],p[1].fen,{seite:k.seite}).some(s=>s.zuege.length))gezeigt++}
+ assert.ok(gezeigt>=ks.length/2,`Plan-Züge spielbar (${gezeigt}/${ks.length})`)});

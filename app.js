@@ -1070,8 +1070,9 @@ async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
   const r=Ln.bewerte(k,m.san,{book:D.book});
   if(r.urteil=='richtig'||r.urteil=='ok'){ok??=true;zug=m.san;ask('');if(r.urteil=='ok'){say(`${de(m.san)}. ${r.text||'Auch gut.'}`,'good');say(`Das Ziel hier: ${de(k.soll)}.`);if(W)say(de(W.warum),'');else if(E?.t)say(`${de(k.soll)}. ${E.t}`)}else if(W)say(de(W.warum),'good');else say(`${de(m.san)}. ${E?.t||'Richtig.'}`,'good');
    // TE.10: Eintrag aus warum.json geht vor t; BE.23: seine Sätze (warum, nicht, plan) sprechen, tools/stimme.mjs vertont sie (Paket warum)
+   // ZG.5: der Plan-Satz zeigt sich in der Stellung nach Lektionszug und erster Antwort (plan.f[0]), wie tools/zeigen-abdeckung.mjs ihn misst
    if(W)for(const n of W.nicht||[])if(!nz.has(n.m))say(de(n.s),'stat');
-   if(E?.idee&&!idee)say(`Die Idee: ${E.idee}`,'stat',null);if(W?.plan?.s)say(de(W.plan.s),'stat');else if(E?.plan.length)say(`Als Nächstes: ${E.plan.map(p=>p.replace(/^(\d+[.…])(.+)$/,(_,n,z)=>n+de(z))).join(', dann ')}.`,'stat',null);if(E?.ende)say(E.ende,'stat');if(R){await R.richtig();alive()}break}
+   if(E?.idee&&!idee)say(`Die Idee: ${E.idee}`,'stat',null);if(W?.plan?.s){const c=new Chess(k.fen),f1=W.plan.f?.[0],p=de(W.plan.s);c.move(k.soll);try{f1&&c.move(f1)}catch{}say(p,'stat',p,{fen:c.fen()})}else if(E?.plan.length)say(`Als Nächstes: ${E.plan.map(p=>p.replace(/^(\d+[.…])(.+)$/,(_,n,z)=>n+de(z))).join(', dann ')}.`,'stat',null);if(E?.ende)say(E.ende,'stat');if(R){await R.richtig();alive()}break}
   if(r.urteil=='andereLinie'){ok??=true;schwer=true;say(`Das ist in einer anderen Lektion richtig. ${Ln.zielText(k)}`,'trap','Das ist in einer anderen Lektion richtig.');await choose([['Noch einmal',1,1]]);alive();B.set(k.fen,{side,last});continue}
   ok=false;falsch++;const ms=[];if(r.folge){const d=new Chess(m.after);for(const s of r.folge.split(' ').filter(Boolean)){try{ms.push(d.move(s))}catch{break}}}
   let zeig=false,wl=false;const V=R&&!r.text?await R.falsch(m):null;alive();const nw=!r.text&&!V&&W?.nicht?.find(n=>n.m==m.san);if(r.text)say(r.text,'trap');
