@@ -36,7 +36,7 @@ class N{constructor(t){this.tagName=t;this.children=[];this.style={};this.datase
  has(c){return this.className.split(/\s+/).includes(c)}
  get classList(){const n=this,add=c=>{if(!n.has(c))n.className=(n.className+' '+c).trim()},rm=c=>{n.className=n.className.split(/\s+/).filter(x=>x&&x!=c).join(' ')};
   return{add,remove:rm,toggle:(c,on)=>(on??!n.has(c))?add(c):rm(c),contains:c=>n.has(c)}}
- setAttribute(k,v){this.attrs[k]=v}addEventListener(t,f){(this.ls[t]??=[]).push(f)}after(){}focus(){}matches(){return false}
+ getBoundingClientRect(){return{left:0,top:0,width:800,height:800}}setPointerCapture(){}setAttribute(k,v){this.attrs[k]=v}addEventListener(t,f){(this.ls[t]??=[]).push(f)}after(){}focus(){}matches(){return false}
  append(...c){for(const x of c){x.parent=this;this.children.push(x)}}prepend(...c){for(const x of c){x.parent=this;this.children.unshift(x)}}
  remove(){if(this.parent)this.parent.children=this.parent.children.filter(c=>c!==this);this.parent=null}
  querySelectorAll(s){return this.children.filter(c=>s[0]=='.'?c.has(s.slice(1)):c.tagName==s)}querySelector(s){return this.querySelectorAll(s)[0]||null}}
@@ -67,10 +67,23 @@ test('Vorführung: zeigt fremde Bilder, der echte Stand bleibt; Aufrufe von auß
  assert.equal(B.game.fen(),r.after);assert.equal(B.can,'b');assert.ok(!B.el.has('vf'));assert.equal(figuren(B),soll(r.after));
  assert.equal(B.el.querySelector('svg').children.length,1);assert.equal(B.el.querySelector('.bdg').dataset.t,'?!');assert.equal(marken(B,'zf')+marken(B,'zp'),0);assert.equal(marken(B,'last'),2)});
 
-test('Vorführung: Antippen oder eine Taste beendet sie, ohne zu ziehen oder auszuwählen',()=>{
+test('Vorführung: Antippen ohne ausstehenden Zug oder eine Taste beendet sie, ohne zu ziehen oder auszuwählen',()=>{
  const B=brett();B.set(START);B.can='w';let n=0;B.onstop=()=>{n++;B.zeig(null)};const A=ablauf(schritte(T,PF,{seite:'w'}));
  B.zeig(A[0]);B.down({preventDefault(){}});assert.equal(n,1);assert.equal(B.sel,null);assert.equal(B.vf,null);
  B.zeig(A[0]);B.key({key:'Enter',preventDefault(){}});assert.equal(n,2);assert.equal(B.vf,null);
  B.onstop=null;B.zeig(A[0]);B.down({preventDefault(){}});assert.equal(B.vf,null,'ohne onstop endet sie selbst');assert.equal(B.can,'w')
  // ZG.3: wird ein Zug erwartet (can gesetzt), endet sie; can=null beendet nichts
  B.zeig(A[0]);B.can=null;assert.ok(B.vf);B.can='b';assert.equal(B.vf,null);assert.equal(B.can,'b')});
+
+// Befund aus der Fallen-Runde (d4 e5, dann Lf4): läuft eine Vorführung, während ein Zug aussteht (z. B. nach Antippen eines Satzes),
+// beendet der erste Tipp sie UND wählt die Figur; der zweite Tipp zieht. Kein Zug geht verloren.
+const tipp=(B,sq)=>{const x=sq.charCodeAt(0)-97,y=8-+sq[1];B.down({clientX:x*100+50,clientY:y*100+50,pointerId:1,preventDefault(){}});B.up({clientX:x*100+50,clientY:y*100+50})};
+test('Vorführung: steht ein Zug aus, beendet der erste Tipp sie und wählt die Figur',()=>{
+ const g=new Chess();g.move('d4');g.move('e5');const B=brett();B.set(g.fen());B.can='w';let n=0,zug=null;B.onstop=()=>{n++;B.zeig(null)};B.onmove=m=>zug=m.san;
+ const A=ablauf(schritte(T,PF,{seite:'w'}));B.zeig(A[0]);assert.ok(B.vf);
+ tipp(B,'c1');assert.equal(n,1);assert.equal(B.vf,null,'Vorführung beendet');assert.equal(B.sel,'c1','Figur gewählt');
+ tipp(B,'f4');assert.equal(zug,'Bf4','der Zug kommt beim ersten Versuch an');
+ // ohne onstop (oder wenn onstop die Vorführung nicht selbst beendet) endet sie trotzdem und der Tipp zählt
+ const C=brett();C.set(g.fen());C.can='w';C.onstop=()=>{};C.zeig(A[0]);tipp(C,'c1');assert.equal(C.vf,null);assert.equal(C.sel,'c1');
+ // ohne ausstehenden Zug wählt der Tipp nichts
+ const D=brett();D.set(g.fen());D.zeig(A[0]);tipp(D,'c1');assert.equal(D.vf,null);assert.equal(D.sel,null)});
