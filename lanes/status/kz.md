@@ -41,6 +41,27 @@
 - Browser (tests/kz4-sicht.mjs, neu; Lektion per Route in stufen.js eingespielt, da KL noch keine liefert): 390×800 hell und
   820×1180 dunkel, je 20/20 (alle Schrittarten, Hilfe in Stufen, Schlusssatz, Datum, eine Karte, erster Zugang unberührt).
 
+- KZ.5 erledigt (300dae1 + 9fda47f, bereit 9fda47f). `spielen(h)` in `kinder/lauf.js` gegen `kinder/gegner.js` (KG.1): Farbe wechselt
+  je Partie (erste Weiß), erste Stärke aus der Stufe, danach `G.anpassen`; „Leichter“/„Schwerer“ (ganze Stufe, 1–8, gespeichert),
+  „Was will er?“ (Pfeil + fester Satz), „Warnung aus/an“, „Aufhören“ immer da. Warnung nach dem Zug, höchstens 3 je Partie, mit
+  Grund und Feldern, „Zurücknehmen“/„Weiterspielen“; `G.warnung` (KG.2) fehlt auf main, bis dahin `probeWarnung` in derselben
+  Form (Matt in einem zugelassen, Dame, Figur vermeidbar verloren). Danach genau ein Gutes und eins zum Üben aus der Partie, auf
+  dem Brett, beim Üben ein Versuch (überspringbar), dann „Noch eine Partie“ / „Zum Start“. Stand `partie:{staerke,farbe,warnen}`
+  im Stand des Kindes. `LAEUFE` + 'spielen', `BALD.spielen` entfällt. sw.js: `kinder/gegner.js` in die Liste (fehlte). app.js:
+  `analyse` an die Kinderansicht (Stärke 6–8; fällt die Engine aus, zieht der Gegner wie Stärke 5).
+  Gate grün nach Rebase auf main: 1273/1273, check ohne Fehler (3 Hinweise wie auf main).
+- Browser (tests/kz5-sicht.mjs, neu): 390×800 hell und 820×1180 dunkel, je 25/25 (Knöpfe ≥ 56 px, Antwort des Gegners, Was will er?,
+  Schwerer gespeichert, Warnung mit Zurücknehmen ohne Zugnennung, Aufhören ohne Stärkeänderung, Gutes vor Üben, Versuch bewertet,
+  zweite Partie mit Schwarz, erster Zugang unberührt).
+
+## Annahmen (KZ.5)
+
+- Erste Stärke je Stufe: 0–1 → 1, 2 → 2, 3–4 → 3, 5–6 → 4. „Aufhören“ zählt nicht als Ergebnis (keine Anpassung).
+- Die Warnung prüft auch einen Zug, der eine schon angegriffene Dame stehen lässt („danach kann er deine Dame schlagen“).
+- Rückblick erst ab zwei Zügen des Kindes; Reihenfolge der Auswahl siehe docs/kinder.md. Abstellen der Warnung in der Partie
+  selbst (kein weiterer Eingriff in app.js); KZ.6 kann den Schalter für Eltern zeigen (`partie.warnen`).
+- Sobald KG.2 `warnung` liefert, nimmt `spielen` sie ohne Änderung (`G.warnung ?? probeWarnung`).
+
 ## Gerätestimme im Kinderzugang (kz-q1)
 
 - `kinder/ansicht.js`: `vorlesbar` (Züge in Worten, Feldnamen getrennt „c 5“), `stimme` (nur `localService` und `de`, auch `de_DE`;
@@ -107,6 +128,7 @@
 - `tests/te.test.mjs` Zeile 159: Die Regex nagelte `localStorage.setItem('sc-kompetenz',…)` wörtlich fest; sie lässt jetzt
   auch `Zu.sk('sc-kompetenz')` zu. Nötig, weil der Schlüssel über zugang.js läuft; Absicht des Tests bleibt.
 
+- `app.js` Zeile mit `PAGES.home=Ki.einrichten`: `analyse` an die Kinderansicht übergeben (KZ.5, Stärke 6–8).
 - `app.js`, Ton-Blatt: Schalter „Gerätestimme“ (nur Kinderzugang, 2 Stellen). Geht über „nur, was für getrennte Zugänge nötig ist“
   hinaus, ist aber die Vorgabe aus kz-q1 („in den Einstellungen des Kinderzugangs abschaltbar“). co arbeitet in app.js: vor dem
   ready nach KZ.5 gegen main prüfen.
@@ -119,4 +141,5 @@
 
 ## Nächster Schritt
 
-KZ.5 Partie gegen kinder/gegner.js (KG; fehlt es auf main: Probegegner in derselben Form), dann ready.
+KZ.6 Für Eltern (hinter der Hürde): was sitzt, was als Nächstes kommt, Hilfe am echten Brett, Turniertermin und Trainingsplan
+(`kinder/turnier.js`, KG.5; fehlt es: Probeplan in derselben Form), Minuten je Tag, Export, Schalter Warnung.
