@@ -1,17 +1,23 @@
 {
   "lane": "zg",
-  "ready": "12d9e34c411b764fcc49ddd15a5a537bc554127a",
-  "ready_base": "f7510c55379414a18ff900fc00aa313bf9a3d48e",
+  "ready": "b8bdf7ebf65f6e2ccf239207def383a1ddb8e769",
+  "ready_base": "6e76403fd9660eb6b9b3c3a14bd34c212fd47e31",
   "done": false,
   "waits_on": [],
   "wiring": [
     "voice.js: Signal für den Takt der Vorführung: beim Start jedes Clips in pump() melden, welcher Teil des Texts t jetzt gesprochen wird – als Zeichenposition in t (bevorzugt) oder als Index in sentences(t), z. B. opt.onseg?.(t, pos). Ein Clipindex reicht nicht: segments() fasst Sätze zusammen und teilt Sätze mit Zügen. speak/norm bleiben unverändert. Bis dahin schätzt app.js die Dauer (62 ms je Zeichen ÷ Tempo) und wartet am Ende auf V.quiet(). (etwa 2 Zeilen)"
   ],
-  "questions": [],
-  "next": "ZG.5 (ZG.4 bereit, main mit co/coachpartie hereingeholt, Fassung sc-53: tools/zeigen-abdeckung.mjs, Bericht in docs/zeigen.md, vollständig 61,7 % -> 68,9 %, 0 Verstöße). Erklärungen aus Daten mit eigener Folge (Widerlegung W.schritte, warum.json plan.f, Faustregeln, Musterkarten fz, Taktik-Folge) über dieselbe Vorführung (vorfuehrung/vorZeig in app.js) vorführen, Grund je Zug als Satz zum Zug; vorhandene Knöpfe wie „Zeig es“ nutzen die Schicht, kein zweiter Mechanismus. Dabei warumFrage in kette.js (Spur ru) die Stellung vor dem gefragten Zug an say() übergeben lassen (docs/zeigen.md, Abschnitt Abdeckung). Vor ready: main hereinholen, C/FASSUNG = main plus eins (check.mjs), Gate im Hintergrund und auf das Prozessende warten (TEST_RC/CHECK_RC in eigene, vorher geleerte Dateien). Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978, playwright-core aus /mnt/c/ai/1x1/node_modules, chromium_headless_shell-1255.",
+  "questions": [
+    {
+      "id": "zg-q1",
+      "text": "Rollen im Verlauf: BE.8 (tests/be.test.mjs) verlangt, dass nach einem Zug nie weiter als bis zur ersten neuen Blase gerollt wird; der Befund zg-tipp verlangt, dass nach jeder Ausgabe die neueste ganz sichtbar ist. Umgesetzt: BE.8 geht vor (die neueste wird ganz gezeigt, solange die erste neue Blase dabei oben bleibt). Soll stattdessen immer die neueste gewinnen? Dann muss be BE.8 ändern; in zgRoll (app.js) entfällt nur die Zeile mit ank.",
+      "since": "2026-12-29"
+    }
+  ],
+  "next": "Befund zg-tipp bereit (Ursache: eingereihte Vorführung startete nach input(); Tipp beendet Vorführung und wählt die Figur; neueste Blase und laufender Satz ganz im Bild, BE.8 geht vor). Weiter nach Reihenfolge des Integrators (zg-gut): ZG.8 – Zurück/Pause/Vor, „Überspringen“ und Tempo 1×/1,5×/2× (Einstellung und Schalter am Brett, S.rate aus voice.js nutzen) in allen geführten Abläufen (Lektion, Zeig mir, Kofferpacken, Sparring, Musterkarten, Fehlerkarte, Taktik-Folge, Blickschule); Tests je Ablauf: Überspringen lässt den Stand unverändert. Danach ZG.9, ZG.10, ZG.5 (warumFrage in kette.js soll die Stellung vor dem gefragten Zug an say() übergeben). C/FASSUNG in sw.js und app.js nicht anfassen (nur der Integrator, zg-sw); sw.js nur Dateiliste. Wächst app.js, GRUND['app.js'] in tests/te.test.mjs nachziehen (TE.7 hat kaum Luft). Vor ready: main hereinholen, Gate im Vordergrund mit timeout 600000 bis zum Prozessende. Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978, playwright-core aus /mnt/c/ai/1x1/node_modules, chromium_headless_shell-1255.",
   "round": {
-    "turns": 12,
-    "minutes": 10,
+    "turns": 45,
+    "minutes": 40,
     "account": "c1"
   }
 }
