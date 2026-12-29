@@ -170,6 +170,9 @@
 - Annahmen CO.6: Italienisch zählt die Antworten auf 1.e4 außer 1…e5 mit (die Coach-Partie spielt sie). Die Übersicht steht erst nach der
   ersten Runde (die Seite lädt weder Baum noch Vorrat). Eine Variante gilt beim ersten Mal ohne Ergebnis, wenn die Runde vor dem nächsten
   eigenen Zug endet.
+  Offen für den Integrator: Ein verfehlter Zug zählt im Übungskanal zweimal (Variante `co|…` o:0 und Zugkarte `z|…` o:0, beide Eröffnung), und
+  Coach-Runden geben der Behaltensquote nur Fehler (richtige Züge laufen bewusst nicht durch die Karten). lernen.js hat keinen Weg, eine Karte
+  ohne Protokoll fällig zu machen; geprüft: kein Leser des Protokolls wirft bei `y:'coach'` (bericht, minutenJeKompetenz, uebung, hebe).
 
 ## Nächster Schritt
 
