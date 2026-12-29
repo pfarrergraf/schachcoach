@@ -982,7 +982,8 @@ function zeigMir(id){const vr=VRZ[id],F=vr?.F||Fo.FOLGEN.find(f=>f.id==id),l=vr?
  vtKnopf({folge:F.id,fens:vr?vrFens(F):null});const v=await choose([N&&['Nächste Folge','n',1],['Noch einmal','w'],(!vr||fa)&&['Selbst üben','k',!N],['Fertig','x']].filter(Boolean));alive();if(v=='n')return zeigMir(N.id);if(v=='k'){const f=vr?fa:Co.falleAusFolge(F,{weiss:await baumHol('weiss'),schwarz:await baumHol('schwarz')});alive();return f?fallen(f):koffer(F.gruppe)}if(v=='x')return tab('lessons')}})}
 // CO.3: Fallen-Runde (coachpartie-lauf.js): der Coach stellt die Falle, du spielst selbst, Variante für Variante. Quellen wie baumSparring, davor der Vorrat;
 // gerechnet wird wie beim Urteil (je Aufruf eine neue Zeitgrenze, ein Speicher), der Gegner außerhalb der Linie wie in der Partie
-const coQuellen=async s=>{const T={weiss:await baumHol('weiss'),schwarz:await baumHol('schwarz')},H=await human(),Bk=await book(),c=new Map;return mitVorrat({baum:T,mensch:H,buch:Bk,warum:D.warum,rechne:(x,o={})=>rechner(URTEIL_BIS,c)(x,o),spiele:x=>gegner(new Chess(x),H,S.lvl)},s)};
+// CO.11 (d): begleiter = Gegnerplan je Stellung (Co.gegnerAufbau); baumHol('weiss') hat BG geladen
+const coQuellen=async s=>{const T={weiss:await baumHol('weiss'),schwarz:await baumHol('schwarz')},H=await human(),Bk=await book(),c=new Map;return mitVorrat({baum:T,mensch:H,buch:Bk,warum:D.warum,begleiter:BG,rechne:(x,o={})=>rechner(URTEIL_BIS,c)(x,o),spiele:x=>gegner(new Chess(x),H,S.lvl)},s)};
 const coLauf=async f=>{const q=await coQuellen(f.pfad?f:{system:f});alive();const C={...ctxB(),ueberspring:zgSkip};return f.pfad?fallenLauf(C,f,q):coachLauf(C,{system:f},q)};
 function fallen(f){start(f.pfad?'Selbst üben':'Mit dem Coach spielen',async()=>{await coLauf(f);alive();tab('lessons')})}
 // ---------- Kapitel (kapitel.js): eine Variante ganz lernen, zuschauen und selbst spielen

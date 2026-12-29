@@ -321,7 +321,7 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   e3 zurück“ stand sonst nach 9.e4). Nie ein Satz mit dem erwarteten Zug oder einer Ankündigung. `runde` sagt ihn nur, wenn der Name neu ist,
   gleich hinter „Der Gegner spielt …“ und vor der Frage; er ersetzt dort die Bausteine des Zugs, nicht eine Drohung oder die Notiz der
   Übung (eine Zeile mehr nur, wo etwas droht). Steht er schon in einem Hinweis oder im Begleiter-Satz, kommt er einmal. Die Abwägung
-  wiederholt ihn danach nicht (`schon` enthält die Lage). Keine eigenen Pläne aus den Notizen (die nennen oft den Zug).
+  wiederholt ihn danach nicht (`schon` enthält die Lage). Den Begleiter bekommt die App über `coQuellen` (`begleiter: BG`, app.js, 1 Zeile). Keine eigenen Pläne aus den Notizen (die nennen oft den Zug).
   **Abdeckung** (`node tools/co-absicht.mjs [n]`): 390 benannte Stellungen (eigene Stellung, an der der Name neu ist), **14 mit
   Absichtssatz, gewichtet mit der Erreichwahrscheinlichkeit 2,2 %** (Begleiter 10, Baum 4; Tafelstellungen sind nicht benannt). Je System:
   London 11/57, Italienisch 0/141, Caro-Kann 1/40, Slawisch 1/60, Nebenzüge 1/57, Beschl. Drache 0/35. Mit Sätzen für die 30
