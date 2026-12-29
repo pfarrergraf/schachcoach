@@ -116,7 +116,7 @@ export function weg(nach,pv,max=Wl.K.WEG_MAX){const c=new Chess(nach),a=c.turn()
 // wenn der Zug nicht darunter ist, die Stellung danach), ohne Folge; urteilMehr rechnet bei ungenau und Fehler die Folge auf Abruf.
 // fen = Stellung vor dem Zug, zug = SAN oder UCI, quellen siehe oben. ->
 // {fen, zug, uci, stufe, rang, abstand (cp, gekappt)|null, bester (SAN), haupt (SAN des Repertoires)|null, quelle:'baum'|'wert'|'rechnung',
-//  cp, bestCp, autopilot:{zug, gegen}|null, weg (Ergebnis entlang der Zeile, siehe weg)|null, folge (widerlegung.js)|null,
+//  cp, bestCp, autopilot:{zug, gegen}|null, plan:{zug, gegen}|null (CO.11: Zug des Systems, der nichts verliert), abwaegen (abwaegung)|null, weg (Ergebnis entlang der Zeile, siehe weg)|null, folge (widerlegung.js)|null,
 //  mehr (urteilMehr hat noch etwas zu rechnen), gruende:[{art, text}], satz, fertig; nach urteilMehr dazu neu:[{art, text}]}
 export async function urteilKurz(fen,zug,quellen={}){const m=Wl.zug(fen,zug);if(!m)throw new Error('Zug nicht legal: '+zug);
  // soll(fen) -> {m, ok} (Fallen-Runde): der Zug der Übung geht dem Baum vor, der Zug des Baums zählt dann als gleich gut
@@ -124,7 +124,7 @@ export async function urteilKurz(fen,zug,quellen={}){const m=Wl.zug(fen,zug);if(
   e=el?{m:el.m,ok:[...(el.ok||[]),...(eb?[eb.m,...eb.ok]:[])]}:eb,haupt=e?Wl.zug(fen,e.m)?.san??null:null,
   ok=(e?.ok||[]).map(s=>Wl.zug(fen,s)?.san).filter(s=>s&&s!=haupt),
   hq=!haupt?null:el&&!(eb&&Wl.zug(fen,eb.m)?.san==haupt)?'linie':'baum';
- const o={fen,zug:m.san,uci:u,stufe:null,rang:null,abstand:null,bester:haupt,haupt,hauptQuelle:hq,quelle:null,cp:null,bestCp:null,autopilot:null,weg:null,folge:null,mehr:false,gruende:[],satz:'',fertig:true};
+ const o={fen,zug:m.san,uci:u,stufe:null,rang:null,abstand:null,bester:haupt,haupt,hauptQuelle:hq,quelle:null,cp:null,bestCp:null,autopilot:null,plan:null,abwaegen:null,weg:null,folge:null,mehr:false,gruende:[],satz:'',fertig:true};
  let ich=null;
  if(haupt&&(m.san==haupt||ok.includes(m.san))){o.quelle=hq;o.stufe=m.san==haupt?'bester':'gleich';o.rang=m.san==haupt?1:null;o.abstand=m.san==haupt?0:null}
  else{const w=await zeilen(q,fen,{alle:false,multi:K.MULTI});
@@ -138,9 +138,14 @@ export async function urteilKurz(fen,zug,quellen={}){const m=Wl.zug(fen,zug);if(
   // jeder Vergleichssatz nennt den Zug, an dem Rang und Abstand gemessen sind; der Zug des Repertoires steht in haupt
   o.bester=o.rang==1?m.san:b.san;
   o.stufe=stufeVon(o.rang,o.abstand,Wl.vorschau(fen,ich.pv,Wl.K.WEG_MAX).n)}
+ // Autopilot: der gespielte Zug ist der Zug des Systems aus den verwandten Stellungen, hier aber schlechter als der Zug des Baums.
+ // CO.11 (PLAN 23.4): verliert er nichts (höchstens PLAN_MAX_CP, kein Material, kein Matt), bleibt er Planzug und heißt weder ungenau noch
+ // „nicht unter den drei besten“ (auch als spielbar nicht)
+ if(k&&haupt&&m.san!=haupt&&['spielbar','ungenau','fehler'].includes(o.stufe)){const s=systemZug(k.B,k.id);
+  if(s&&s.zug==m.san){if(o.abstand<=K.PLAN_MAX_CP&&!(Wl.vorschau(fen,ich.pv,Wl.K.WEG_MAX).n<0)){o.stufe='spielbar';o.plan=s}else o.autopilot=s}}
+ // CO.11: Planzug und stärkerer Zug nebeneinander (beide richtig), wenn einer von beiden gespielt ist
+ const ab=eb?abwaegung(fen,q,Wl.zug(fen,eb.m)?.san):null;if(ab&&(m.san==ab.plan||m.san==ab.stark))o.abwaegen=ab;
  const schlecht=['ungenau','fehler'].includes(o.stufe);
- // Autopilot: der gespielte Zug ist der Zug des Systems aus den verwandten Stellungen, hier aber schlechter als der Zug des Baums
- if(k&&haupt&&m.san!=haupt&&schlecht){const s=systemZug(k.B,k.id);if(s&&s.zug==m.san)o.autopilot=s}
  if(schlecht){o.weg=ich?weg(m.after,ich.pv.slice(1)):null;o.mehr=!!rechneVon(q)}
  await waLaden(q);o.gruende=gruende(o,q);o.satz=satz(o);return o}
 // für widerlegung.js: vorgerechnete Zeilen zuerst; alle=true (eine Zeile je legalem Zug) kann der Vorrat nicht, das rechnet der Browser
@@ -160,6 +165,8 @@ export async function urteil(fen,zug,quellen={}){return urteilMehr(await urteilK
 const FOLGE_ENDE=['gewinn','matt'];
 function gruende(o,q){const G=[],x=Wa?.eintrag(q.warum,o.fen,o.zug)??null,y=o.bester&&o.bester!=o.zug?Wa?.eintrag(q.warum,o.fen,o.bester)??null:null;
  // CO.9 (a): auch der richtige Zug bekommt einen Grund – Notiz der Übung (Lektion, Folge), Warum, sonst was der Zug auf dem Brett tut
+ // CO.11: in einer Abwägung zuerst, was der Planzug zum Plan beiträgt bzw. was der stärkere Zug sofort bringt
+ const ab=o.abwaegen?.text;if(ab)G.push({art:'plan',text:o.zug==o.abwaegen.plan?ab.beitrag:ab.bringt});
  if(o.stufe=='bester'||o.stufe=='gleich'){const n=q.notiz?.(o.fen,o.zug);if(n)G.push({art:'notiz',text:n});if(x?.warum&&x.warum!=n)G.push({art:'warum',text:x.warum});
   if(!G.length){const t=zugSatz(o.fen,o.zug);if(t)G.push({art:'zug',text:t})}return G}
  const nicht=y?.nicht?.find(n=>n.m==o.zug)?.s;if(nicht)G.push({art:'warum',text:nicht});
@@ -171,7 +178,8 @@ function gruende(o,q){const G=[],x=Wa?.eintrag(q.warum,o.fen,o.zug)??null,y=o.be
  const un=q.unterschied?.(o.fen,o.zug,o.bester);if(un)G.push({art:'unterschied',text:un});
  if(y?.warum)G.push({art:'warum',text:y.warum});
  // ehrlich: kein einfacher Grund, nur der Abstand aus der Rechnung; steht die Folge noch aus (mehr), sagt das erst urteilMehr
- if(!G.length&&!o.mehr&&o.abstand!=null&&o.bester){const t=o.abstand>=K.KAPPE_CP?FEST.entschieden:o.abstand<=K.SPIELBAR_CP?FEST.klein:FEST.ohneGrund;
+ // der Planzug (CO.11) nennt den Abstand schon im zweiten Satz
+ if(!G.length&&!o.mehr&&!o.plan&&o.abstand!=null&&o.bester){const t=o.abstand>=K.KAPPE_CP?FEST.entschieden:o.abstand<=K.SPIELBAR_CP?FEST.klein:FEST.ohneGrund;
   G.push({art:'abstand',text:fuell(t,{best:o.bester,cp:Wl.bauern(o.abstand)})})}
  return G}
 
@@ -208,21 +216,103 @@ export const ohneAnkuendigung=t=>(t||'').match(/[^.!?]+(?:[.!?]+|$)/g)?.map(x=>x
 // ---------- Der Satz des Coachs: Rang, Grund, Urteil (PLAN 21.1)
 // bekannt = Gründe, die schon gesagt sind (CO.9: bei Wiederholung kurz); gilt nur für gute Züge, nach einem Fehler alles
 export function satz(o,bekannt=null){const t=[],v={zug:o.zug,best:o.bester},gut=o.stufe=='bester'||o.stufe=='gleich';
- if(o.stufe=='bester')t.push(o.quelle=='baum'?FEST.haupt:o.quelle=='linie'?FEST.linie:FEST.bester);
+ // CO.11 (PLAN 23.5): der Plan steht im ersten Satz, der stärkere Zug im zweiten, die Zahl höchstens dort
+ const A=o.abwaegen,amPlan=A&&o.zug==A.plan;
+ if(amPlan)t.push(FEST.plan,A.text?.mehr??fuell(FEST.planMehr,{zug:A.stark,cp:Wl.bauern(A.abstand)}));
+ else if(o.plan)t.push(FEST.planSystem,fuell(FEST.planMehr,{zug:o.bester,cp:Wl.bauern(o.abstand)}));
+ else if(o.stufe=='bester')t.push(o.quelle=='baum'?FEST.haupt:o.quelle=='linie'?FEST.linie:FEST.bester);
  else if(o.stufe=='gleich')t.push(fuell(o.quelle=='baum'?FEST.gleichBaum:o.quelle=='linie'?FEST.gleichLinie:FEST.gleich,v));
  // spielbar: nennt der Abstand den besseren Zug schon („Stockfish zieht … vor, um … Bauern“), fehlt „Noch besser ist …“ – sonst stünde er
  // doppelt da, und der Satz vor der Wahl wäre zu lang für die Handybreite (CO.7)
  else if(o.stufe=='spielbar'){t.push(o.rang==3?FEST.rang3:o.rang==2?FEST.rang2:FEST.rangWeiter);if(!o.gruende.some(g=>g.art=='abstand'))t.push(fuell(FEST.nochBesser,v))}
  else if(o.stufe){if(o.autopilot)t.push(FEST.autopilot,fuell(FEST.autopilotWo,{zug:o.zug,gegen:liste(o.autopilot.gegen.slice(0,K.AUTOPILOT_NENNEN).map(s=>'…'+s))}));
   t.push(fuell(o.stufe=='fehler'?FEST.fehler:FEST.ungenau,v))}
- if(o.quelle!='baum'&&o.quelle!='linie'&&o.haupt&&o.haupt!=o.zug&&o.haupt!=o.bester)t.push(fuell(o.hauptQuelle=='linie'?FEST.linieHier:FEST.repertoire,{haupt:o.haupt}));
+ if(A&&!amPlan)t.push(fuell(FEST.planStark,{plan:A.plan}));
+ else if(o.quelle!='baum'&&o.quelle!='linie'&&o.haupt&&o.haupt!=o.zug&&o.haupt!=o.bester)t.push(fuell(o.hauptQuelle=='linie'?FEST.linieHier:FEST.repertoire,{haupt:o.haupt}));
  // CO.10 (e): bei gleich nennt der Satz den Zug zuletzt („Sf3 ist so gut wie …“), dann fällt der vorangestellte Zug eines Grundes weg („Sf3. Du
  // entwickelst …“); bei ungenau und Fehler steht zuletzt der richtige Zug, da bleibt er stehen
  const nennt=o.stufe=='gleich',ohneZug=x=>nennt&&x.startsWith(o.zug+'. ')?x.slice(o.zug.length+2):x;
  for(const g of o.gruende){const x=ohneZug(g.text);if(!t.includes(x)&&!(gut&&bekannt?.has(g.text)))t.push(x)}
- if(o.stufe=='spielbar')t.push(FEST.gehtAuch);
+ if(o.stufe=='spielbar'&&!o.plan)t.push(FEST.gehtAuch);
  if(!o.fertig)t.push(FEST.offen);
  return t.join(' ')}
+
+// ---------- CO.11 Plan und Engine abwägen (PLAN 23): Gelernt wird der Zug, der zum Plan passt; ist ein anderer deutlich stärker, stehen
+// beide nebeneinander, und der Coach lehrt, woran man erkennt, dass sich das Abweichen lohnt. Beide Züge sind richtig.
+Object.assign(K,{
+ ABWAEG_CP:40,    // Abwägen, wenn ein anderer Zug mindestens so viele Hundertstel stärker ist als der Planzug (TASKS CO.11)
+ PLAN_MAX_CP:100, // PLAN 23.4: bis hierher (etwa ein Bauer, kein Material, kein Matt) bleibt ein Zug des Systems Planzug; darüber Autopilot
+ ABWAEG_HALB:6,   // so viele Halbzüge der Folge nach dem stärkeren Zug (drei bis sechs) ohne Eintrag in ABWAEGEN
+});
+Object.assign(FEST,{
+ plan:'Das ist dein Plan.',
+ planSystem:'Das ist der Plan deines Systems.',
+ planMehr:'Stockfish sieht noch mehr in {zug}, etwa {cp} Bauern.',
+ planStark:'Dein Plan ist {plan}. Beide Züge sind richtig.',
+ abwFrage:'Woran erkennst du, dass sich das Abweichen hier lohnt?',
+});
+// Texte je Stellung (EPD), am Brett geprüft (tests/coachpartie-abwaegen.test.mjs). plan = Zug des Repertoires, stark = bester Zug des Vorrats,
+// abstand und folge (SAN nach stark, Anfang der Vorratsfolge) gelten ohne geladenen Vorrat. aufbau = was der eigene Aufbau will, gegner = was der
+// Aufbau des Gegners will, beitrag = was der Planzug dazu beiträgt, mehr = zweiter Satz nach „Das ist dein Plan.“, bringt = was stark sofort
+// bringt, koennen = was man danach können muss, antworten[0] = das Merkmal am Brett (die Reihenfolge mischt der Ablauf), grund = ein Satz.
+// Aufgenommen sind die Pilotstellungen und alle Stellungen aus docs/vorrat-abweichungen.md mit mindestens 40 Hundertstel und Partien in human.json.
+const ITAL_AUFBAU='Dein Aufbau ist ruhig: c3 und d3, dann rochieren; der Läufer c4 zielt auf f7.';
+const LONDON_AUFBAU='Dein Aufbau steht fest: Bf4, e3, c3, Nf3, dann Nbd2 und Bd3.';
+export const ABWAEGEN={
+ // 1.e4 e5 2.Nf3 Nc6 3.Bc4 d6 4.c3 Bg4
+ 'r2qkbnr/ppp2ppp/2np4/4p3/2B1P1b1/2P2N2/PP1P1PPP/RNBQK2R w KQkq -':{plan:'d3',stark:'Qb3',abstand:71,folge:['Na5','Bxf7+','Ke7','Qa3','Kxf7','Qxa5'],
+  aufbau:ITAL_AUFBAU,gegner:'Schwarz fesselt mit Bg4 den Springer f3 an die Dame.',
+  beitrag:'d3 deckt den Bauern e4 und öffnet dem Läufer c1 den Weg.',
+  mehr:'Stockfish sieht noch mehr in Qb3, weil die Dame b7 angreift und zusammen mit dem Läufer f7.',
+  bringt:'Qb3 greift sofort zwei Bauern an: b7 und, mit dem Läufer c4, f7.',
+  koennen:'Danach musst du wissen: Nach Na5 schlägst du auf f7 mit Schach und holst mit Qa3 den Springer a5.',
+  antworten:['Der Läufer ist von c8 weg: b7 ist ungedeckt, und f7 deckt nur der König.','Die Dame auf b3 kann nicht angegriffen werden.','Weiß hat schon mehr Figuren entwickelt.'],
+  grund:'Das Abweichen lohnt sich, weil Bg4 den Bauern b7 ohne Schutz lässt und f7 nur vom König gedeckt ist.'},
+ // 1.e4 e5 2.Nf3 Nc6 3.Bc4 d6 4.c3 Nf6
+ 'r1bqkb1r/ppp2ppp/2np1n2/4p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq -':{plan:'d3',stark:'Ng5',abstand:57,folge:['d5','exd5','Na5','Qa4+','Nd7','Nxf7'],
+  aufbau:ITAL_AUFBAU,gegner:'Schwarz greift mit Nf6 den Bauern e4 an.',
+  beitrag:'d3 deckt den Bauern e4 und öffnet dem Läufer c1 den Weg.',
+  mehr:'Stockfish sieht noch mehr in Ng5, weil Springer und Läufer f7 zu zweit angreifen.',
+  bringt:'Ng5 greift f7 sofort zum zweiten Mal an; gedeckt ist f7 nur vom König.',
+  koennen:'Danach musst du wissen: Nach d5 schlägst du auf d5, nach Na5 gibst du Schach auf a4, und nach Nd7 schlägt der Springer auf f7.',
+  antworten:['Springer und Läufer greifen f7 zu zweit an, gedeckt ist f7 nur vom König.','Der Springer auf g5 kann nicht vertrieben werden.','Schwarz kann den Bauern e4 nicht schlagen.'],
+  grund:'Das Abweichen lohnt sich, weil f7 nur vom König gedeckt ist und Springer und Läufer es zu zweit angreifen.'},
+ // 1.d4 d5 2.Bf4 Nf6 3.e3 Bf5 4.Nf3 e6 5.c3 c5
+ 'rn1qkb1r/pp3ppp/4pn2/2pp1b2/3P1B2/2P1PN2/PP3PPP/RN1QKB1R w KQkq -':{plan:'Nbd2',stark:'Bxb8',abstand:45,folge:['Qxb8','Qa4+','Kd8','Ne5'],
+  aufbau:LONDON_AUFBAU,gegner:'Schwarz hat den Läufer vor e6 nach f5 gebracht und greift mit c5 das Zentrum an.',
+  beitrag:'Nbd2 entwickelt den letzten Springer und deckt die Felder c4 und e4.',
+  mehr:'Stockfish sieht noch mehr in Bxb8, weil danach das Schach auf a4 kommt.',
+  bringt:'Bxb8 tauscht den Springer, der das Schach auf a4 mit Nbd7 abwehren könnte.',
+  koennen:'Danach musst du wissen: Nach Qxb8 folgt Qa4+, und nach Kd8 kommt Ne5.',
+  antworten:['Die Diagonale von a4 zum König e8 ist frei.','Der Läufer f4 ist angegriffen.','Der Springer b8 ist ungedeckt.'],
+  grund:'Das Abweichen lohnt sich, weil die Diagonale von a4 zum König frei ist und der Springer b8, der das Schach mit Nbd7 abwehren würde, dann weg ist.'},
+ // 1.d4 d5 2.Bf4 Nf6 3.e3 Bf5 4.Nf3 h6
+ 'rn1qkb1r/ppp1ppp1/5n1p/3p1b2/3P1B2/4PN2/PPP2PPP/RN1QKB1R w KQkq -':{plan:'Nbd2',stark:'c4',abstand:40,folge:['e6','Qb3','Nbd7','Nc3'],
+  aufbau:LONDON_AUFBAU,gegner:'Schwarz hat den Läufer nach f5 gebracht und ihm mit h6 das Feld h7 zum Rückzug frei gemacht.',
+  beitrag:'Nbd2 entwickelt den Springer und deckt die Felder c4 und e4.',
+  mehr:'Stockfish sieht noch mehr in c4, weil danach die Dame von b3 den Bauern b7 angreift.',
+  bringt:'c4 greift sofort d5 an und macht der Dame den Weg nach b3 frei.',
+  koennen:'Danach musst du wissen: Nach e6 kommt Qb3, und Nc3 bringt den nächsten Angreifer gegen d5.',
+  antworten:['Der Läufer ist von c8 weg: b7 ist ungedeckt.','Der Bauer d5 ist ungedeckt.','Schwarz hat den Bauern e6 schon gezogen.'],
+  grund:'Das Abweichen lohnt sich, weil Bf5 den Bauern b7 ohne Schutz lässt: Nach c4 greift die Dame von b3 aus b7 an.'},
+};
+// feste Sätze der Tafel für die Vertonung (tools/stimme.mjs: eine Zeile, siehe Beiblatt wiring)
+export const abwaegenTexte=()=>[...new Set(Object.values(ABWAEGEN).flatMap(T=>[T.aufbau,T.gegner,T.beitrag,T.mehr,T.bringt,T.koennen,T.grund,...T.antworten]))];
+// Abwägung an fen: plan = Zug des Plans (SAN; ohne: Zug des Baums im System q.system). Mit vorgerechneten Werten (q.wert, Vorrat) entscheiden
+// die Werte: der beste Zug ist mindestens ABWAEG_CP stärker, der Planzug verliert höchstens PLAN_MAX_CP und kein Material; ohne Werte gilt
+// ABWAEGEN. Keine Rechnung im Browser. -> {fen, plan, stark, abstand, tiefe|null, folge:[SAN nach stark], text (Eintrag in ABWAEGEN)|null} oder null
+export function abwaegung(fen,q={},plan=null){const T0=ABWAEGEN[epd(fen)]??null;
+ if(!plan){const k=knoten(q.baum,fen),e=k&&eigenZug(k.B,k.n,q.system);plan=e?Wl.zug(fen,e.m)?.san??null:null}
+ if(!plan)return null;
+ let L=null;try{const v=q.wert?.(fen);L=v&&Wl.lies(fen,v)}catch{}
+ let stark,abstand,folge,tiefe=null;
+ if(L?.z.length){const b=L.z[0],p=L.z.find(x=>x.san==plan);if(!p||b.san==plan)return null;abstand=Math.max(0,kappe(b.cp)-kappe(p.cp));
+  if(abstand<K.ABWAEG_CP||abstand>K.PLAN_MAX_CP||Wl.vorschau(fen,p.pv,Wl.K.WEG_MAX).n<0)return null;
+  stark=b.san;tiefe=L.t??null;folge=sans(fen,b.pv,1+K.ABWAEG_HALB).slice(1)}
+ else if(T0?.plan==plan)({stark,abstand,folge}=T0);
+ else return null;
+ const text=T0&&T0.plan==plan&&T0.stark==stark?T0:null;
+ return{fen,plan,stark,abstand,tiefe,folge:text?.folge??folge,text}}
 
 // ---------- Die Runde (CO.2): reiner Zustand. Der Ablauf auf dem Bildschirm steht in coachpartie-lauf.js.
 // Schwellen der Runde (Begründung in docs/coachpartie.md)
@@ -611,10 +701,10 @@ export function falleReihenfolge(stand,falle,V){const F=stand?.co?.f||{},r=v=>{c
 
 // ---------- Vorrat (Spur vr, vorrat.js, docs/vorrat.md): erste Quelle für Werte und Gegnerzüge. Zugriff auf die Pakete nur hier.
 // Pakete heißen anders als die Systeme des Baums (slav -> slaw); ohne System (Fallen-Runde) nach Farbe und erstem Zug des Wegs
-// (Italienisch, Drachen: kein Paket, nichts laden), ohne Weg alle Pakete der Farbe.
-export const VORRAT_DES_SYSTEMS={london:'london',caro:'caro',slav:'slaw'};
+// (Drachen: kein Paket, nichts laden), ohne Weg die Pakete der Farbe (Weiß: London; Italienisch erst ab 1.e4).
+export const VORRAT_DES_SYSTEMS={london:'london',ital:'ital',caro:'caro',slav:'slaw'};
 export const vorratIds=({system=null,farbe=null,pfad=null}={})=>{if(system)return VORRAT_DES_SYSTEMS[system]?[VORRAT_DES_SYSTEMS[system]]:[];
- const [a,b]=pfad||[];if(farbe=='weiss')return!a||a=='d4'?['london']:[];
+ const [a,b]=pfad||[];if(farbe=='weiss')return!a||a=='d4'?['london']:a=='e4'?['ital']:[];
  if(farbe=='schwarz')return!a?['caro','slaw']:a=='d4'?['slaw']:a=='e4'&&(!b||b=='c6')?['caro']:[];return[]};
 // pakete (geladen, null = fehlt) -> Quellen {vorrat, wert} oder {} (dann wie bisher Baum, human.json, Rechnung):
 //  wert(fen)    alle eingeordneten Züge der Stellung als Zeilen wie rechne: cp aus Sicht des Ziehenden (Wert der Stellung minus Abstand),
