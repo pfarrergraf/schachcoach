@@ -229,3 +229,13 @@ header{position:relative}#zgl{position:absolute;top:env(safe-area-inset-top);bot
 .md-pause::before{width:12px;background:linear-gradient(90deg,currentColor 0 35%,transparent 35% 65%,currentColor 65%)}.md-pause.md-weiter::before{width:13px;clip-path:polygon(0 0,100% 50%,0 100%)}
 .md-stopp{color:var(--red)}.md-stopp::before{border-radius:3px}
 .md-m{position:fixed;z-index:30;top:calc(env(safe-area-inset-top) + 50px);left:50%;transform:translateX(-50%);width:min(360px,calc(100vw - 24px));margin:0;padding:10px 14px;border-radius:12px;background:var(--card);color:var(--label);box-shadow:0 1px 6px #0003;font-size:15px;line-height:1.35}
+/* KZ.12: Zeichen des aktiven Zugangs oben links (ab zwei Zugängen), Formular-Hinweis, Zugänge in den Einstellungen */
+#zug{display:flex;align-items:center;gap:6px;min-height:44px;max-width:42vw;padding:0 8px 0 2px;color:var(--label);font-size:15px;font-weight:600}
+#zug[hidden],body:has(#stage:not([hidden])) #zug{display:none}
+#zug .zg-z{width:32px;height:32px}#zug .zg-kn{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.zg-hinweis{margin:12px 16px 4px;padding:12px 14px;border-radius:12px;background:var(--card);box-shadow:var(--shadow);font-size:15px;line-height:1.4}
+.zg-nh{margin:6px 4px 0;color:var(--red);font-size:16px}.zg-nh:empty{display:none}
+dialog.zg input[aria-invalid=true]{box-shadow:0 0 0 2px var(--red)}
+.zg-srow .zg-z{width:40px;height:40px}.zg-srow b{display:block;font-weight:600}.zg-srow small{display:block;color:var(--sec);font-size:13px}
+.zg-srow em{flex:none;font-style:normal;font-size:12px;font-weight:600;padding:2px 9px;border-radius:10px;background:var(--fill);color:var(--sec)}
+.zg-w{flex:none;min-height:44px;padding:0 14px;border-radius:10px;background:var(--fill);color:var(--tint);font-weight:600}
