@@ -122,16 +122,19 @@ test('Feste Sätze der Fallen-Runde: der Satz aus TASKS CO.3 ohne „Er“, ohne
 
 // Jede Variante jeder Quelle lässt sich mit den Zügen der Linie zu Ende spielen, ohne Rechnung: endet die Linie mit deinem
 // Zug, ist sie bestanden; endet sie mit dem Gegner, wartet die Runde auf deine Antwort (die der Baum oder die Rechnung misst)
-test('Alle Varianten aller Fallen: mit den Zügen der Linie bis zum Ende, ohne Rechnung',async()=>{
+test('Alle Varianten aller Fallen: mit den Zügen der Linie bis zum Ende, ohne Rechnung und ohne Satz zum Repertoire',async()=>{
  const F=[...LESSONS.filter(Co.istFallenLektion).map(Co.falleAusLektion),...FOLGEN.map(x=>Co.falleAusFolge(x,baum)),...Co.trapsImRepertoire(traps,baum).map(Co.falleAusTrap)];
- let n=0,offen=0;
+ let n=0,offen=0;const aussen=[];
  for(const f of F)for(const v of Co.varianten(f,{baum,mensch})){n++;const s=Co.runde(Co.falleStart(f,v),{baum,mensch,rechne:nie},{rng:()=>0}),eigen=s.seite;
-  let x;for(let i=0;i<80;i++){x=await s.schritt();if(x.art=='ende'||x.art=='aus')break;if(x.art!='du')continue;if(!x.soll||s.vor.length+s.hist.length>=v.linie.length)break;
+  let x;for(let i=0;i<80;i++){x=await s.schritt();if(x.art=='ende'||x.art=='aus')break;if(x.art!='du')continue;
+   if(x.lage.includes(Co.FEST.lageAussen)||x.lage.includes(Co.FEST.lageZurueck))aussen.push(f.id+' '+x.nr);if(!x.soll||s.vor.length+s.hist.length>=v.linie.length)break;
    const r=await s.antworte(v.linie[s.vor.length+s.hist.length]);assert.equal(r.aktion,'weiter',f.id+' '+v.linie.join(' '))}
   const endetEigen=new Chess(fen(v.linie.slice(0,-1).join(' '))).turn()==eigen;
   if(endetEigen){assert.ok(['falle','matt'].includes(x.grund),f.id+' '+x.grund+' '+v.linie.join(' '));assert.equal(s.abschluss().bestanden,true,f.id)}
   else{offen++;assert.equal(x.art,'du',f.id);assert.equal(s.vor.length+s.hist.length,v.linie.length);assert.equal(s.aufLinie,true)}}
- assert.ok(n>100&&offen>0,`${n} Varianten, ${offen} enden mit dem Gegner`)});
+ assert.ok(n>100&&offen>0,`${n} Varianten, ${offen} enden mit dem Gegner`);
+ // Antwort co-co9ok: „steht nicht mehr in deinem Repertoire“ verwirrt mitten in einer Falle – auf der Linie kein Satz zum Repertoire
+ assert.deepEqual(aussen,[])});
 
 test('Linie endet mit dem Gegner (traps.json, Skandinavisch …Da5 statt …De6): die Antwort zählt – gut bestanden, gezeigt nicht',async()=>{
  const t=traps.find(x=>x.name.includes('Mieses')),f=Co.falleAusTrap(t),v=Co.varianten(f,{baum,mensch}).find(x=>x.zug=='Qa5');

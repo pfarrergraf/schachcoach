@@ -357,11 +357,12 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   // (der geht den Weg ab Grundstellung: ohne ihn, also bei Start ab bloßer Stellung, schweigt er)
   const hw=k?Bm.hinweise(B,k.id):[],zusatz=[...hw.filter(h=>HINWEIS.includes(h.art)).map(h=>h.text),
    ...(start.fen?[]:q.begleite?.(farbe,[...vor,...s.hist.map(h=>h.san)])||[]).map(b=>b?.t??b)];
+  // Fallen-Runde und Übung (start.linie): kein Satz zum Repertoire, „steht nicht mehr …“ verwirrt mitten in der Falle (co-co9ok)
   // CO.9 (b): Absicht des Gegnerzugs – Notiz der Übung ohne Ankündigung der Falle, sonst Drohung oder Bausteine; die Drohung merkt
   // sich die Stelle für den Fehler (d: „… übersieht …“)
   const gv=s.letzter&&s.hist.at(-1),dr=gv?drohung(s.fen):null,
    absicht=gv?ohneAnkuendigung(notiz(gv.fen,gv.san))??gegnerSatz(gv.fen,gv.san):null;
-  const l=lage({name,nameNeu:!!name&&name!=s.name,zug:s.letzter?.san??null,absicht,kante:s.letzter?.kante??null,imBaum,warImBaum:s.imBaum,soll,zusatz});
+  const l=lage({name,nameNeu:!!name&&name!=s.name,zug:s.letzter?.san??null,absicht,kante:s.letzter?.kante??null,imBaum,warImBaum:start.linie?imBaum:s.imBaum,soll,zusatz});
   if(name)s.name=name;s.imBaum=imBaum;s.letzter=null;
   s.offen={fen:s.fen,nr:nr(),ply:s.hist.length,soll,linie:linienZug(),lok:start.ok?.[epd(s.fen)]||[],versuche:[],urteil:null,wahl:null,gezeigt:false,gespielt:null,drohung:dr&&(seite=='w'?'…':'')+dr,
    hinweise:hw.filter(h=>NACHHER.includes(h.art)).map(h=>h.text)};
