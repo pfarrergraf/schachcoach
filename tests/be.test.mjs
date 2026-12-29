@@ -160,7 +160,7 @@ test('BE.2: Auswahl: nur drohung, zuerst ungesehen, sonst der am längsten nicht
  assert.equal(Ln.fehlerWahl(F,['a','c']).fen,'a');assert.equal(Ln.fehlerWahl([{fen:'b',art:'einsteller'}],[]),null)});
 
 // BE.3: Begleiter im Sparring und in der Partie gegen den Coach (begleiter.js, begleiter.json; nur lesen)
-import * as Bm from '../baum.js';import * as Bg from '../begleiter.js';
+import * as Bm from '../baum.js';import * as Bg from '../begleiter.js';import {sprechfassung} from '../voice.js';
 const RB=J('repertoire.json'),DB=J('begleiter.json'),BW=Bm.baum(RB,'weiss'),PW=Bm.positionen(BW),GB=Bg.begleiter(BW,DB);
 const nach=sans=>{const c=new Chess();for(const s of sans)c.move(s);return c.fen()};
 const bgOpt=o=>({darf:Bg.darf,gesagt:new Set,...o});
@@ -198,7 +198,8 @@ test('BE.3: Sätze zu den Bausteinen stimmen auf dem Brett; Gegnerplan und Plän
  assert.ok(a.saetze.some(x=>x.k=='gegnerplan'));assert.ok(!b.saetze.some(x=>x.k=='gegnerplan'||x.k=='plan'));assert.ok(b.saetze.some(x=>x.k=='zug'))});
 test('BE.3: Sparring mit Weiß: nach jedem Gegnerzug fragt es den Begleiter mit der ganzen Zugfolge und sagt seine Sätze',async()=>{const idx=new Map([...PW].map(([id,p])=>[Bg.epd(p.fen),id]));let gesagt=0,gefragt=0,treffer=0;
  for(let seed=1;seed<=12;seed++){const log=[],Br={fen:null,set(f){this.fen=f},can:null};
-  const ctx={B:Br,say:(t,c,v)=>{log.push(t);assert.equal(v,null)},ask(){},acts(){},pause:async()=>{},alive(){},bar(){},de:s=>s,talk:{innerHTML:'',querySelectorAll:()=>[],querySelector:()=>null},
+  const ctx={B:Br,say:(t,c,v)=>{log.push(t);if(v!=null)assert.equal(v,sprechfassung(t),t)},   // ST.2: still oder die Sprechfassung (vorher immer still)
+  ask(){},acts(){},pause:async()=>{},alive(){},bar(){},de:s=>s,talk:{innerHTML:'',querySelectorAll:()=>[],querySelector:()=>null},
    stand:Ln.neuerStand(),kat:null,save(){},choose:async l=>l[0][1],input:async()=>{const id=idx.get(Bg.epd(Br.fen));return{m:new Chess(Br.fen).move(BW.K[id].e.m)}},
    begleite:(farbe,sans)=>{gefragt++;assert.equal(farbe,'weiss');assert.equal(sans.length%2,0);assert.equal(Bg.epd(nach(sans)),Bg.epd(Br.fen),'ganze Zugfolge bis zum Gegnerzug');
     const b=Ln.begleitung(Bg.eintrag(GB,sans),bgOpt({zug:false}));if(b)treffer++;return(b?.saetze||[]).map(x=>({t:x.t,cls:''}))}};
@@ -923,7 +924,7 @@ test('BE.23: Sätze aus warum.json und Begleiter haben Ton und sprechen; Faustre
  const s=['d4','Nf6','Bf4','c5'],x=begleite(GB,s,{stufe:0,gesagt:new Set}),e=Bg.eintrag(GB,s);
  assert.ok(x.some(y=>y.t==e.gegnerplan&&y.v==e.gegnerplan),JSON.stringify(x));for(const p of e.plaene)assert.ok(x.some(y=>y.t==p.t&&y.v==p.t),p.t);
  for(const y of x)if(/Im Repertoire folgt|droht|Meist kommt/.test(y.t))assert.equal(y.v,null,y.t);else if(y.v!=null)assert.ok(segments(y.v,da),y.v);
- assert.match(datei('baum.js'),/say\(b\.t,b\.cls,b\.v\?\?null\)/);
+ assert.match(datei('baum.js'),/say\(b\.t,b\.cls,einmal\(b\.v\?\?sprechfassung\(b\.t\)\)\)/);   // ST.2: ohne v die Sprechfassung
  // Faustregel: Sätze 1 und 2 stehen je Regel fest (ohne Zug und Zahl), Satz 3 nicht; app.js gibt sie einzeln aus
  for(const r of Object.values(Fr.REGEL))for(const t of [(r.art=='rat'?Fr.FEST.gedanke:Fr.FEST.faustregel).replace('{regel}',r.regel),Fr.FEST.bedingung.replace('{gilt}',r.gilt).replace('{nicht}',r.nicht)]){
   assert.doesNotMatch(t,/[{}]|…\S/,t);assert.equal(de(t),t)}

@@ -4,6 +4,7 @@
 // Daten: repertoire.json (tools/repertoire.py), ein Graph je Farbe: Zugumstellungen sind verschmolzen, Kanten verweisen auf Knoten.
 import {Chess} from './chess.js';
 import {de as deStd} from './explain.js';
+import {sprechfassung} from './voice.js';
 import * as Ln from './lernen.js';
 import {wertZahl,wertWorte,wertSatz,bauern,istMatt,uebersicht,QUELLE,QUELLE_SATZ,URTEIL_SATZ} from './kette.js';
 
@@ -314,20 +315,23 @@ export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts
  const kopf=txt=>{talk.innerHTML=`<div class="bm"><h3>Sparring: ${esc(B.name)}</h3><div class="sub">${txt||''}</div></div>`};
  kopf(`${B.name==='Weiß'?'Du eröffnest.':'Der Coach eröffnet.'} Antworte mit deinem Repertoire-Zug.${opt.mehr?' Mehr Abweichungen sind aktiv.':''}`);
  Br.set(s.fen,{side});acts([]);let letzte=null,buchGesagt=false,nameAlt=null;const gs=new Set;   // CO.12: gs = gezeigte Texte (Begleiter, Hinweise), nameAlt für Co.sparAufbau
- const zeigeHinweise=async(hw)=>{for(const h of hw){gs.add(h.text);say(h.text,h.art=='falle'||h.art=='falle-gegen'||h.art=='fehler'?(h.art=='falle-gegen'?'trap':'good'):'',null);
+ // ST.2: jede Meldung spricht (lange Zugfolgen gekürzt: voice.js sprechfassung), dieselbe Sprechfassung („Dein Zug?“, „Richtig.“, die
+ // gekürzte Zugumstellung) höchstens einmal je Lauf, die Zugnummer nie; Buchende spricht über die Aufgabenzeile (be.sprich), die Statistik bleibt stumm
+ const gesprochen=new Set,einmal=v=>v&&!gesprochen.has(v)?(gesprochen.add(v),v):null;
+ const zeigeHinweise=async(hw)=>{for(const h of hw){gs.add(h.text);say(h.text,h.art=='falle'||h.art=='falle-gegen'||h.art=='fehler'?(h.art=='falle-gegen'?'trap':'good'):'',einmal(sprechfassung(h.text)));
    if(h.fz){const f=fzFolge(s.fen,h.fz);await choose([['Falle zeigen',1,1],['Weiter',0]]).then(async v=>{alive();if(v){await fzSpielen(ctx,B,s.fen,f,side);await pause(700);Br.set(s.fen,{side,last:s.last})}})}
    else await choose([['Weiter',1,1]]);alive()}};
  for(let guard=0;guard<80;guard++){const x=s.schritt();
   if(x.art=='aus')break;
-  if(x.art=='ende'){say(x.text,'',null);await pause(500);break}
+  if(x.art=='ende'){say(x.text,'',einmal(sprechfassung(x.text)));await pause(500);break}
   if(x.art=='coach'){letzte=x.kante;await pause(520);alive();Br.set(x.nach,{side,last:s.last});bar?.(Math.min(1,s.ply/20));
-   for(const b of ctx.begleite?.(B.farbe,s.hist.map(h=>h.san))||[]){gs.add(b.t);say(b.t,b.cls,b.v??null)}// Begleiter (BE.3, BE.23: v aus app.js): nach dem Gegnerzug, ohne Eintrag still
+   for(const b of ctx.begleite?.(B.farbe,s.hist.map(h=>h.san))||[]){gs.add(b.t);say(b.t,b.cls,einmal(b.v??sprechfassung(b.t)))}// Begleiter (BE.3, BE.23: v aus app.js): nach dem Gegnerzug, ohne Eintrag still
    if(x.hinweise.length)await zeigeHinweise(x.hinweise);continue}
   if(x.art=='du'){bar?.(Math.min(1,s.ply/20));
    // CO.12: neuer Name der Stellung -> was der Aufbau des Gegners will (Tafel, Begleiter, Baum, absicht.json), nie mit dem erwarteten Zug
    const ga=Co?.sparAufbau?.(B,x,{nameAlt,gesagt:gs,absicht:ctx.absicht||null,begleiter:ctx.begleiter||null})||null;if(x.name)nameAlt=x.name;if(ga){gs.add(ga.text);say(ga.quelle=='tafel'?de(ga.text):ga.text,'')}   // nur die Tafel steht in SAN
    let be=null;if(!buchGesagt&&!x.zweig){be=buchendeBaum(B,x.id,{kante:letzte,W:ctx.wert||null});if(be){buchGesagt=true;say(be.text,'',null)}}   // RU.9: Buchende mit Bewertung und Tiefe; gesprochen über die Aufgabenzeile
-   ask(x.zweig?`Dein Zug (${x.zweig})?`:`Dein Zug im Repertoire? (Zug ${x.n})`,'',be?be.sprich:null);
+   ask(x.zweig?`Dein Zug (${x.zweig})?`:`Dein Zug im Repertoire? (Zug ${x.n})`,'',be?be.sprich:einmal('Dein Zug?'));
    // RU.4: Tipp in Stufen (Merkmal, Figur, Zug), Verwechslung nach falschem Zug, kurzer Unterschied nach dem richtigen
    const H=Ur?.hilfe(D,B,x.fen,x.soll)||null,hf=ruHilfe(ctx,Ur,H,{side,fen:x.fen,von:x.lan.slice(0,2)});
    acts([['Tipp',()=>hf.tipp()]]);
@@ -337,8 +341,8 @@ export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts
    const r=s.antworte(m.san,{auch:amA?A.stark:null});acts([]);
    if(amA){await (await import('./coachpartie-lauf.js')).abwaegenUeben(ctx,A,m.san,{rng:opt.rng,last:vorZug,absicht:ga?.quelle=='tafel'});alive()}
    else if(!r.ok){const V=r.gut?null:await hf.falsch(m);alive();const c=new Chess(x.fen),mm=c.move(r.soll);Br.set(c.fen(),{side,last:mm});
-    say(r.gut||V?.art=='auch'?`Gut, aber in deinem Repertoire spielst du ${de(r.soll)}.`:`Gesucht war ${de(r.soll)} (Zug ${x.n}).`,V?'':'trap',null);const e=ctx.erklaere?.(x.fen,r.soll);if(e?.t)say(`${de(r.soll)}. ${e.t}`);hf.nah();await choose([['Merken',1,1]]);alive()}
-   else{const e=ctx.erklaere?.(x.fen,m.san);say(e?.t?`${de(m.san)}. ${e.t}`:'Richtig.','good',e?.t?undefined:null);hf.nah();await pause(e?.t?900:260);alive();hf.nah();await hf.richtig(stand,B.farbe+' '+Ur?.epd(x.fen))}
+    {const gut=r.gut||V?.art=='auch',t=gut?`Gut, aber in deinem Repertoire spielst du ${de(r.soll)}.`:`Gesucht war ${de(r.soll)} (Zug ${x.n}).`;say(t,V?'':'trap',gut?t:`Gesucht war ${de(r.soll)}.`)}const e=ctx.erklaere?.(x.fen,r.soll);if(e?.t)say(`${de(r.soll)}. ${e.t}`);hf.nah();await choose([['Merken',1,1]]);alive()}
+   else{const e=ctx.erklaere?.(x.fen,m.san);say(e?.t?`${de(m.san)}. ${e.t}`:'Richtig.','good',e?.t?undefined:einmal('Richtig.'));hf.nah();await pause(e?.t?900:260);alive();hf.nah();await hf.richtig(stand,B.farbe+' '+Ur?.epd(x.fen))}
    if(r.hinweise.length)await zeigeHinweise(r.hinweise);
    Br.set(s.fen,{side,last:s.last});continue}}
  acts([]);ask('');bar?.(null);

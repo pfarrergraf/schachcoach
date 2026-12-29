@@ -124,7 +124,8 @@ test('Sparring: Ablauf sagt das Buchende einmal, Zugliste am Ende mit Marke und 
   input:async()=>({m:{san:BW.K[Bm.finde(BW,pfadAus(cur))].e.m}})};
  const r=await Bm.baumSparring(ctx,BW,{rng,luecken:true});
  const be=log.filter(x=>/^Buch endet nach Zug/.test(x[0]));assert.equal(be.length,1,'Buchende einmal');assert.equal(be[0][2],null,'Blase still (BE.3)');
- const fr=asks.filter(x=>x[2]);assert.equal(fr.length,1,'Buchende über die Aufgabenzeile gesprochen');assert.ok(sprichtFest(fr[0][2]),fr[0][2]);assert.match(fr[0][2],/^Bis Zug \d+ ist das Theorie\./);
+ const fr=asks.filter(x=>x[2]&&x[2]!='Dein Zug?');   // ST.2: „Dein Zug?“ spricht einmal je Lauf
+ assert.equal(fr.length,1,'Buchende über die Aufgabenzeile gesprochen');assert.ok(sprichtFest(fr[0][2]),fr[0][2]);assert.match(fr[0][2],/^Bis Zug \d+ ist das Theorie\./);
  assert.match(html,/Die Züge der Partie/);assert.match(html,/class="be">Buch endet nach Zug/);assert.ok((html.match(/data-i="/g)||[]).length>=pfad.length);assert.ok(r.gesamt>0)});
 
 test('Mein Repertoire: Übersicht je System der Farbe, nur Systeme im Repertoire',()=>{
