@@ -1,0 +1,933 @@
+{
+ "v": 1,
+ "erzeugt": "2026-12-28",
+ "sf": {
+  "tiefe": 22
+ },
+ "e": {
+  "rnbqkbnr/pppp1ppp/8/4P3/8/8/PPP1PPPP/RNBQKBNR b KQkq -": {
+   "zuege": "d4 e5 dxe5",
+   "seite": "w",
+   "quellen": {
+    "lektionen": [
+     "englund",
+     "englund-nebenwege"
+    ],
+    "folgen": [
+     "zeig-london-autopilot"
+    ]
+   },
+   "name": {
+    "eco": "A40",
+    "eroeffnung": "Englund-Gambit"
+   },
+   "n": 20908,
+   "antworten": [
+    {
+     "zug": "Nc6",
+     "anteil": 0.3982,
+     "partien": 8326,
+     "beste": true,
+     "antwort": "Nf3",
+     "b": [
+      {
+       "t": "deckt",
+       "z": "e5"
+      },
+      {
+       "t": "entwickelt"
+      }
+     ],
+     "folge": "d5 Bf4 h6 h4",
+     "cp": 149
+    },
+    {
+     "zug": "d6",
+     "anteil": 0.2593,
+     "partien": 5421,
+     "antwort": "Nf3",
+     "b": [
+      {
+       "t": "deckt",
+       "z": "e5"
+      },
+      {
+       "t": "entwickelt"
+      }
+     ],
+     "folge": "Nc6 Bg5 f6 exf6",
+     "cp": 151
+    },
+    {
+     "zug": "Bc5",
+     "anteil": 0.159,
+     "partien": 3324,
+     "antwort": "Nc3",
+     "b": [
+      {
+       "t": "entwickelt"
+      }
+     ],
+     "folge": "Nc6 Nf3 d6 Bf4",
+     "cp": 203
+    },
+    {
+     "zug": "f6",
+     "anteil": 0.0901,
+     "partien": 1884,
+     "antwort": "e4",
+     "folge": "Nc6 Nf3 fxe5 Bc4",
+     "cp": 201
+    },
+    {
+     "zug": "Qe7",
+     "anteil": 0.0454,
+     "partien": 949,
+     "antwort": "Nc3",
+     "b": [
+      {
+       "t": "entwickelt"
+      }
+     ],
+     "folge": "Qxe5 Nf3 Qf6 Bd2",
+     "cp": 216
+    }
+   ],
+   "verwertung": {
+    "schritte": [
+     {
+      "zug": "Nc6",
+      "b": [
+       {
+        "t": "greift",
+        "f": "c6",
+        "z": "e5"
+       },
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "Nf3",
+      "b": [
+       {
+        "t": "deckt",
+        "z": "e5"
+       },
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "d5"
+     },
+     {
+      "zug": "Bf4",
+      "b": [
+       {
+        "t": "deckt",
+        "z": "e5"
+       },
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "f6"
+     },
+     {
+      "zug": "Nc3",
+      "b": [
+       {
+        "t": "greift",
+        "f": "c3",
+        "z": "d5"
+       },
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "g5",
+      "b": [
+       {
+        "t": "greift",
+        "f": "g5",
+        "z": "f4"
+       }
+      ]
+     },
+     {
+      "zug": "Bg3"
+     },
+     {
+      "zug": "Bb4",
+      "b": [
+       {
+        "t": "fesselt",
+        "f": "b4",
+        "z": "c3",
+        "h": "e1"
+       },
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "e3"
+     },
+     {
+      "zug": "g4",
+      "b": [
+       {
+        "t": "greift",
+        "f": "g4",
+        "z": "f3"
+       }
+      ]
+     },
+     {
+      "zug": "Nd4",
+      "b": [
+       {
+        "t": "greift",
+        "f": "d4",
+        "z": "c6"
+       }
+      ]
+     }
+    ],
+    "cp": 155,
+    "tiefe": 22
+   },
+   "matts": [
+    {
+     "titel": "Englund-Gambit: nicht in die Mattfalle laufen",
+     "seite": "b",
+     "art": "falle",
+     "ab": "Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2",
+     "folge": "Bc3 Bb4 Qd2 Bxc3 Qxc3 Qc1#"
+    }
+   ],
+   "versuch": {
+    "t": "zurueck",
+    "z": "e5"
+   }
+  },
+  "rnbqkbnr/pp2pppp/8/2pp4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq -": {
+   "zuege": "d4 d5 Bf4 c5 e3",
+   "seite": "w",
+   "quellen": {
+    "lektionen": [
+     "london-b2",
+     "london-queen-trap",
+     "london-c3-db6",
+     "london-modern",
+     "london-c5"
+    ],
+    "folgen": [
+     "zeig-london-db6"
+    ]
+   },
+   "name": {
+    "eco": "D00",
+    "eroeffnung": "Damenbauernspiel",
+    "variante": "beschleunigt London-System, Steinitz Gegengambit"
+   },
+   "n": 1067,
+   "antworten": [
+    {
+     "zug": "Nc6",
+     "anteil": 0.4339,
+     "partien": 463,
+     "antwort": "Nf3",
+     "b": [
+      {
+       "t": "deckt",
+       "z": "d4"
+      },
+      {
+       "t": "entwickelt"
+      }
+     ],
+     "folge": "cxd4 exd4 Bg4 c3",
+     "cp": 11
+    },
+    {
+     "zug": "cxd4",
+     "anteil": 0.2296,
+     "partien": 245,
+     "beste": true,
+     "antwort": "exd4",
+     "b": [
+      {
+       "t": "schlaegt",
+       "z": "d4"
+      }
+     ],
+     "folge": "Nc6 Nf3 Bg4 Nbd2",
+     "cp": 4
+    },
+    {
+     "zug": "e6",
+     "anteil": 0.1022,
+     "partien": 109,
+     "antwort": "Nf3",
+     "b": [
+      {
+       "t": "deckt",
+       "z": "d4"
+      },
+      {
+       "t": "entwickelt"
+      }
+     ],
+     "folge": "Nf6 Nbd2 Qb6 Rb1",
+     "cp": 8
+    },
+    {
+     "zug": "Nf6",
+     "anteil": 0.075,
+     "partien": 80,
+     "antwort": "Nf3",
+     "b": [
+      {
+       "t": "deckt",
+       "z": "d4"
+      },
+      {
+       "t": "entwickelt"
+      }
+     ],
+     "folge": "e6 c3 Bd6 Bb5+",
+     "cp": 10
+    },
+    {
+     "zug": "c4",
+     "anteil": 0.0459,
+     "partien": 49,
+     "antwort": "b3",
+     "b": [
+      {
+       "t": "greift",
+       "f": "b3",
+       "z": "c4"
+      }
+     ],
+     "folge": "cxb3 axb3 Nc6 Nf3",
+     "cp": 59
+    }
+   ],
+   "verwertung": {
+    "schritte": [
+     {
+      "zug": "cxd4",
+      "b": [
+       {
+        "t": "schlaegt",
+        "z": "d4"
+       }
+      ]
+     },
+     {
+      "zug": "exd4",
+      "b": [
+       {
+        "t": "schlaegt",
+        "z": "d4"
+       }
+      ]
+     },
+     {
+      "zug": "Nc6",
+      "b": [
+       {
+        "t": "greift",
+        "f": "c6",
+        "z": "d4"
+       },
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "Nf3",
+      "b": [
+       {
+        "t": "deckt",
+        "z": "d4"
+       },
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "Bg4",
+      "b": [
+       {
+        "t": "fesselt",
+        "f": "g4",
+        "z": "f3",
+        "h": "d1"
+       },
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "c3",
+      "b": [
+       {
+        "t": "deckt",
+        "z": "d4"
+       }
+      ]
+     },
+     {
+      "zug": "e6"
+     },
+     {
+      "zug": "Bd3",
+      "b": [
+       {
+        "t": "greift",
+        "f": "d3",
+        "z": "h7"
+       },
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "Bd6",
+      "b": [
+       {
+        "t": "greift",
+        "f": "d6",
+        "z": "f4"
+       },
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "Bxd6",
+      "b": [
+       {
+        "t": "schlaegt",
+        "z": "d6"
+       }
+      ]
+     },
+     {
+      "zug": "Qxd6",
+      "b": [
+       {
+        "t": "schlaegt",
+        "z": "d6"
+       }
+      ]
+     },
+     {
+      "zug": "O-O",
+      "b": [
+       {
+        "t": "deckt",
+        "z": "h2"
+       }
+      ]
+     }
+    ],
+    "cp": 9,
+    "tiefe": 22
+   },
+   "matts": [
+    {
+     "titel": "Moderne Zugfolge 2.Lf4: Wer b2 frisst, verliert",
+     "seite": "w",
+     "art": "falle",
+     "ab": "Qb6 Nc3",
+     "folge": "Qxb2 Nxd5 cxd4 Bb5+ Bd7 Rb1 Qxa2 Nc7+ Kd8 Nxa8"
+    },
+    {
+     "titel": "Gegen ...c5 und ...Db6: der Angriff auf b2",
+     "seite": "b",
+     "art": "falle",
+     "ab": "Nc6 Nf3 Nf6 Nbd2 Qb6",
+     "folge": "b3 cxd4 exd4 Nxd4"
+    },
+    {
+     "titel": "Der vergiftete Läufer auf f5",
+     "seite": "b",
+     "art": "falle",
+     "ab": "Nc6 Nf3 Nf6 c3 Qb6 Qb3 c4",
+     "folge": "Qd1 Qxb2 Nbd2 Qxc3"
+    }
+   ],
+   "versuch": {
+    "t": "angriff",
+    "z": "d4"
+   }
+  },
+  "rnbqkb1r/ppp2ppp/4pn2/3p4/3P1B2/4PN2/PPP2PPP/RN1QKB1R b KQkq -": {
+   "zuege": "d4 d5 Bf4 Nf6 e3 e6 Nf3",
+   "seite": "w",
+   "quellen": {
+    "lektionen": [
+     "london-main",
+     "london-greek",
+     "london-trap",
+     "plaene-london-e5",
+     "plaene-london-hlinie"
+    ],
+    "folgen": [
+     "zeig-london-plan"
+    ]
+   },
+   "name": {
+    "eco": "D00",
+    "eroeffnung": "Damenbauernspiel",
+    "variante": "beschleunigt London-System"
+   },
+   "n": 4671,
+   "antworten": [
+    {
+     "zug": "Bd6",
+     "anteil": 0.3552,
+     "partien": 1659,
+     "antwort": "Bxd6",
+     "b": [
+      {
+       "t": "schlaegt",
+       "z": "d6"
+      },
+      {
+       "t": "fesselt",
+       "f": "d6",
+       "z": "c7",
+       "h": "b8"
+      }
+     ],
+     "folge": "cxd6 c4 Nc6 cxd5",
+     "cp": 10
+    },
+    {
+     "zug": "c5",
+     "anteil": 0.222,
+     "partien": 1037,
+     "beste": true,
+     "antwort": "Nbd2",
+     "b": [
+      {
+       "t": "entwickelt"
+      }
+     ],
+     "folge": "Nc6 c3 Be7 h3",
+     "cp": 16
+    },
+    {
+     "zug": "Nc6",
+     "anteil": 0.118,
+     "partien": 551,
+     "antwort": "c4",
+     "folge": "Ne4 Nfd2 g5 Bg3",
+     "cp": 30
+    },
+    {
+     "zug": "Be7",
+     "anteil": 0.1055,
+     "partien": 493,
+     "antwort": "c4",
+     "folge": "O-O Nc3 b6 Be2",
+     "cp": 18
+    },
+    {
+     "zug": "Bb4+",
+     "anteil": 0.045,
+     "partien": 210,
+     "antwort": "c3",
+     "b": [
+      {
+       "t": "greift",
+       "f": "c3",
+       "z": "b4"
+      }
+     ],
+     "folge": "Bd6 Nbd2 O-O Bd3",
+     "cp": 36
+    }
+   ],
+   "verwertung": {
+    "schritte": [
+     {
+      "zug": "c5"
+     },
+     {
+      "zug": "Nbd2",
+      "b": [
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "Nc6",
+      "b": [
+       {
+        "t": "greift",
+        "f": "c6",
+        "z": "d4"
+       },
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "c3",
+      "b": [
+       {
+        "t": "deckt",
+        "z": "d4"
+       }
+      ]
+     },
+     {
+      "zug": "Nh5",
+      "b": [
+       {
+        "t": "greift",
+        "f": "h5",
+        "z": "f4"
+       }
+      ]
+     },
+     {
+      "zug": "Bg5",
+      "b": [
+       {
+        "t": "greift",
+        "f": "g5",
+        "z": "d8"
+       }
+      ]
+     },
+     {
+      "zug": "f6",
+      "b": [
+       {
+        "t": "greift",
+        "f": "f6",
+        "z": "g5"
+       }
+      ]
+     },
+     {
+      "zug": "Bh4",
+      "b": [
+       {
+        "t": "fesselt",
+        "f": "h4",
+        "z": "f6",
+        "h": "d8"
+       }
+      ]
+     },
+     {
+      "zug": "cxd4",
+      "b": [
+       {
+        "t": "schlaegt",
+        "z": "d4"
+       }
+      ]
+     },
+     {
+      "zug": "cxd4",
+      "b": [
+       {
+        "t": "schlaegt",
+        "z": "d4"
+       }
+      ]
+     },
+     {
+      "zug": "Be7",
+      "b": [
+       {
+        "t": "deckt",
+        "z": "f6"
+       },
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "Bd3",
+      "b": [
+       {
+        "t": "greift",
+        "f": "d3",
+        "z": "h7"
+       },
+       {
+        "t": "entwickelt"
+       }
+      ]
+     }
+    ],
+    "cp": 22,
+    "tiefe": 22
+   },
+   "matts": [
+    {
+     "titel": "Matt auf h8",
+     "seite": "w",
+     "art": "matt",
+     "ab": "c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3 b6 e4 Be7 e5 Nd7 h4 Bb7 Bxh7+ Kxh7 Ng5+ Bxg5",
+     "folge": "hxg5+ Kg8 Qh5 f5 g6 Qh4 Rxh4 Nf6 Qh8#"
+    },
+    {
+     "titel": "London-Falle: der Läufer d6 hängt",
+     "seite": "w",
+     "art": "falle",
+     "ab": "c5 c3 Qb6 Qb3 Nc6 Nbd2",
+     "folge": "Bd6 Qxb6 axb6 Bxd6"
+    },
+    {
+     "titel": "Griechisches Geschenk: Läuferopfer auf h7",
+     "seite": "w",
+     "art": "falle",
+     "ab": "c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3 b6 e4 Be7 e5 Nd7 h4",
+     "folge": "Bb7 Bxh7+ Kxh7 Ng5+ Bxg5 hxg5+ Kg8 Qh5 f5 g6 Re8 Qh8#"
+    }
+   ],
+   "versuch": {
+    "t": "angriff",
+    "z": "f4"
+   }
+  },
+  "rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/8/PPP2PPP/RNBQKBNR w KQkq -": {
+   "zuege": "e4 c6 d4 d5 e5 Bf5",
+   "seite": "b",
+   "quellen": {
+    "lektionen": [
+     "caro-vorstoss-schwarz",
+     "caro-bajonett",
+     "caro-vorstoss-plaene",
+     "muster-c5",
+     "muster-sf5"
+    ],
+    "folgen": [
+     "zeig-caro-vorstoss"
+    ]
+   },
+   "name": {
+    "eco": "B12",
+    "eroeffnung": "Caro-Kann",
+    "variante": "Vorstoßvariante"
+   },
+   "n": 10181,
+   "antworten": [
+    {
+     "zug": "Nf3",
+     "anteil": 0.3679,
+     "partien": 3746,
+     "beste": true,
+     "antwort": "e6",
+     "folge": "Be2 Ne7 c3 Ng6",
+     "cp": -31
+    },
+    {
+     "zug": "Bd3",
+     "anteil": 0.2034,
+     "partien": 2071,
+     "antwort": "Bxd3",
+     "b": [
+      {
+       "t": "schlaegt",
+       "z": "d3"
+      },
+      {
+       "t": "fesselt",
+       "f": "d3",
+       "z": "c2",
+       "h": "b1"
+      }
+     ],
+     "folge": "Qxd3 e6 Ne2 c5",
+     "cp": -12
+    },
+    {
+     "zug": "Nc3",
+     "anteil": 0.094,
+     "partien": 957,
+     "antwort": "e6",
+     "b": [
+      {
+       "t": "deckt",
+       "z": "d5"
+      }
+     ],
+     "folge": "Bd3 Ne7 Nf3 Bg4",
+     "cp": -6
+    },
+    {
+     "zug": "f4",
+     "anteil": 0.0712,
+     "partien": 725,
+     "antwort": "e6",
+     "folge": "Nf3 c5 Be3 Qb6",
+     "cp": 9
+    },
+    {
+     "zug": "c3",
+     "anteil": 0.0564,
+     "partien": 574,
+     "antwort": "e6",
+     "folge": "Be2 c5 Nf3 Nc6",
+     "cp": -20
+    }
+   ],
+   "verwertung": {
+    "schritte": [
+     {
+      "zug": "Nf3",
+      "b": [
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "e6"
+     },
+     {
+      "zug": "Be2",
+      "b": [
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "c5"
+     },
+     {
+      "zug": "Be3",
+      "b": [
+       {
+        "t": "deckt",
+        "z": "d4"
+       },
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "cxd4",
+      "b": [
+       {
+        "t": "schlaegt",
+        "z": "d4"
+       },
+       {
+        "t": "greift",
+        "f": "d4",
+        "z": "e3"
+       }
+      ]
+     },
+     {
+      "zug": "Nxd4",
+      "b": [
+       {
+        "t": "schlaegt",
+        "z": "d4"
+       },
+       {
+        "t": "greift",
+        "f": "d4",
+        "z": "f5"
+       },
+       {
+        "t": "deckt",
+        "z": "c2"
+       }
+      ]
+     },
+     {
+      "zug": "Ne7",
+      "b": [
+       {
+        "t": "deckt",
+        "z": "f5"
+       },
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "c4"
+     },
+     {
+      "zug": "Nbc6",
+      "b": [
+       {
+        "t": "greift",
+        "f": "c6",
+        "z": "d4"
+       },
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     {
+      "zug": "Qa4",
+      "b": [
+       {
+        "t": "fesselt",
+        "f": "a4",
+        "z": "c6",
+        "h": "e8"
+       },
+       {
+        "t": "fesselt",
+        "f": "a4",
+        "z": "a7",
+        "h": "a8"
+       },
+       {
+        "t": "deckt",
+        "z": "c4"
+       }
+      ]
+     },
+     {
+      "zug": "a6"
+     }
+    ],
+    "cp": -31,
+    "tiefe": 22
+   },
+   "versuch": {
+    "t": "angriff",
+    "z": "f5"
+   }
+  }
+ }
+}

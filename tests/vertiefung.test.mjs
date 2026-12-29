@@ -1,0 +1,177 @@
+// VT.1: Format und reines Modul der Vertiefung (vertiefung.js). Pilotfall Englund-Gambit nach 1.d4 e5 2.dxe5 mit den echten
+// Anteilen aus human.json; Bewertungen erfindet der Test nicht (die rechnet tools/vertiefung.mjs, VT.2).
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {Chess} from '../chess.js';import * as Vt from '../vertiefung.js';import {LESSONS} from '../lessons.js';import {FOLGEN} from '../folgen.js';
+import {NAMEN,PERSON} from '../warum.js';import {de} from '../explain.js';
+const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
+const Q={openings:json('openings.json'),human:json('human.json'),traps:json('traps.json'),lektionen:LESSONS,folgen:FOLGEN,person:[NAMEN,PERSON]};
+const WEG='d4 e5 dxe5',S0=Vt.start({zuege:WEG}),KEY=Vt.epd(S0),H=Q.human[KEY];
+const an=(zug,antwort,b,folge)=>{const h=H[1].find(x=>x[0]==zug);return{zug,anteil:h[1],partien:Math.round(H[0]*h[1]),antwort,b,folge}};
+const englund=()=>({zuege:WEG,seite:'w',quellen:{lektionen:['englund','englund-nebenwege'],folgen:['zeig-london-autopilot']},
+ name:{eco:'A40',eroeffnung:'Englund-Gambit'},versuch:{t:'zurueck',z:'e5'},n:H[0],
+ antworten:[an('Nc6','Nf3',[{t:'deckt',z:'e5'},{t:'entwickelt'}],'Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3'),an('d6','Nf3',[{t:'deckt',z:'e5'}],'Nc6 Bg5'),
+  an('Bc5','Nf3',[{t:'entwickelt'}],'d6 exd6'),an('f6','exf6',[{t:'schlaegt',z:'f6'}],'Nxf6 Nf3'),an('Qe7','Nf3',[{t:'deckt',z:'e5'}],'')],
+ verwertung:{schritte:'Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Rb3'.split(' ').map(zug=>({zug}))},
+ matts:[{titel:'Matt auf c1 nach Bc3',seite:'b',art:'matt',ab:'Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2',folge:'Bc3 Bb4 Qd2 Bxc3 Qxc3 Qc1#'}]});
+const D=()=>({v:Vt.V,e:{[KEY]:englund()}});
+
+test('VT.1 Englund: der Pilotfall besteht alle Prüfungen gegen Brett und Daten',()=>{
+ assert.equal(KEY,'rnbqkbnr/pppp1ppp/8/4P3/8/8/PPP1PPPP/RNBQKBNR b KQkq -');
+ assert.ok(H&&H[0]>1000,'human.json hat die Stellung');
+ assert.deepEqual(Vt.pruefe(englund(),KEY,Q),[])});
+
+test('VT.1 Namen: nur aus openings.json (nächste benannte Stellung), Fallen aus traps.json oder dem Lektionstitel',()=>{
+ assert.deepEqual(Vt.nameVon(Q.openings,WEG),{eco:'A40',eroeffnung:'Englund-Gambit',ply:2});
+ assert.deepEqual(Vt.nameVon(Q.openings,'d4 e5 dxe5 Nc6 Nf3 Qe7'),{eco:'A40',eroeffnung:'Englund-Gambit',variante:'Hauptvariante',ply:6});
+ assert.equal(Vt.nameVon(Q.openings,'d4 e5 Ke2x'),null);
+ assert.equal(Vt.satzName({eroeffnung:'Englund-Gambit'}),'Das ist das Englund-Gambit.');
+ assert.equal(Vt.satzName({eroeffnung:'Englund-Gambit',variante:'Hauptvariante'}),'Das ist das Englund-Gambit, Hauptvariante.');
+ assert.equal(Vt.artikel('Caro-Kann'),'');assert.equal(Vt.artikel('Londoner System'),'das ');assert.equal(Vt.artikel('Skandinavische Verteidigung'),'die ');
+ const T=Q.traps[0],w=T.line.split(' ').slice(0,-1).join(' ');assert.ok(Vt.fallenVon(Q.traps,w).some(t=>t.name==T.name));
+ assert.deepEqual(Vt.fallenVon(Q.traps,WEG),[],'traps.json kennt keine Englund-Falle: Lücke, kein Name aus dem Gedächtnis');
+ const E=englund();E.name.falle=LESSONS.find(L=>L.id=='englund').title;assert.deepEqual(Vt.pruefe(E,KEY,Q),[]);
+ E.name.falle='Die berühmte Damenfalle';assert.match(Vt.pruefe(E,KEY,Q).join(),/Falle ohne Quelle/);
+ const E2=englund();E2.name.variante='Hauptvariante';assert.match(Vt.pruefe(E2,KEY,Q).join(),/Variante nicht wie openings/);
+ const E3=englund();E3.name.motiv='Gabel';assert.deepEqual(Vt.pruefe(E3,KEY,Q),[]);E3.name.motiv='Damenjagd';assert.match(Vt.pruefe(E3,KEY,Q).join(),/Motiv ohne Quelle/)});
+
+test('VT.1 Häufigkeit: Anteil und Zahl der Partien aus human.json, sonst keine Angabe',()=>{
+ const E=englund();
+ for(const a of E.antworten){const h=H[1].find(x=>x[0]==a.zug);assert.equal(a.anteil,h[1]);assert.equal(a.partien,Math.round(H[0]*h[1]))}
+ assert.equal(Vt.anteilText(0.3982),'In vier von zehn Partien');assert.equal(Vt.anteilText(0.0454),'In fünf von hundert Partien');
+ assert.equal(Vt.anteilText(0.104),'In einer von zehn Partien');assert.equal(Vt.anteilText(0.003),null);assert.equal(Vt.anteilText(undefined),null);
+ assert.equal(Vt.satzAnteil(E.antworten[0],'w'),'In vier von zehn Partien spielt Schwarz: Nc6.');
+ assert.equal(Vt.belegZeile(20908),'Grundlage: 20.908 Partien auf dieser Spielstärke.');
+ const F=englund();F.antworten[1].anteil=0.3;assert.match(Vt.pruefe(F,KEY,Q).join(),/Anteil nicht wie human.json: d6/);
+ const G=englund();G.antworten[0].partien+=1;assert.match(Vt.pruefe(G,KEY,Q).join(),/Zahl der Partien falsch: Nc6/);
+ const I=englund();I.antworten.push({zug:'Nf6',anteil:0.01,partien:209,antwort:'Nc3',folge:''});
+ const fe=Vt.pruefe(I,KEY,Q).join();assert.match(fe,/Anteil ohne Daten: Nf6/);assert.match(fe,/Mehr als 5 Antworten/);assert.match(fe,/unter 3 % und nicht die beste: Nf6/);
+ const J=englund();J.antworten.reverse();assert.match(Vt.pruefe(J,KEY,Q).join(),/nicht nach Anteil geordnet/);
+ const L=englund();L.n=1;assert.match(Vt.pruefe(L,KEY,Q).join(),/Zahl der Partien n/)});
+
+test('VT.1 Beste Verteidigung: auch selten dabei, höchstens einmal, die Verwertung beginnt mit ihr',()=>{
+ const E=englund();E.antworten.splice(4,1,{zug:'d5',anteil:0.023,partien:Math.round(H[0]*0.023),beste:true,antwort:'exd6',b:[{t:'schlaegt',z:'d6'}],folge:''});
+ const fe=Vt.pruefe(E,KEY,Q).join();assert.match(fe,/Verwertung beginnt nicht mit der besten Verteidigung/);assert.doesNotMatch(fe,/unter 3 %/);
+ assert.equal(Vt.satzAnteil({zug:'d5',beste:true},'w'),'Die beste Verteidigung: d5.');
+ assert.equal(Vt.satzAnteil({zug:'d5',anteil:0.002,beste:true},'w'),'Selten gespielt, aber die beste Verteidigung: d5.');
+ E.antworten[0].beste=true;assert.match(Vt.pruefe(E,KEY,Q).join(),/Mehr als eine beste Verteidigung/)});
+
+test('VT.1 Gründe: jeder Baustein stimmt auf dem Brett, ohne gespeicherten Grund spricht das Brett',()=>{
+ const f1=new Chess(S0);f1.move('Nc6');const n=f1.fen();
+ assert.ok(Vt.pruefeBaustein(n,'Nf3',{t:'deckt',z:'e5'}));assert.ok(Vt.pruefeBaustein(n,'Nf3',{t:'entwickelt'}));
+ assert.ok(!Vt.pruefeBaustein(n,'Nc3',{t:'deckt',z:'e5'}));assert.ok(!Vt.pruefeBaustein(n,'e3',{t:'entwickelt'}));
+ assert.ok(!Vt.pruefeBaustein(S0,'Nf6',{t:'deckt',z:'e7'}),'nicht angegriffen: nichts zu decken');
+ assert.equal(Vt.satzZug(n,'Nf3',[{t:'deckt',z:'e5'},{t:'entwickelt'}]),'Nf3 deckt den Bauern auf e5 und entwickelt eine Figur.');
+ assert.deepEqual(Vt.bausteine(n,'Nf3'),[{t:'deckt',z:'e5'},{t:'entwickelt'}]);
+ const c=new Chess(S0);'Nc6 Nf3 Qe7 Bf4'.split(' ').forEach(m=>c.move(m));assert.match(Vt.satzZug(c.fen(),'Qb4+'),/^Qb4\+ gibt Schach/);
+ for(const B of [{t:'greift',f:'f3',z:'e5'},{t:'schlaegt',z:'e5'},{t:'unbekannt'}])assert.ok(!Vt.pruefeBaustein(n,'Nf3',B),JSON.stringify(B));
+ const E=englund();E.antworten[2].b=[{t:'deckt',z:'e5'}];assert.match(Vt.pruefe(E,KEY,Q).join(),/Grund stimmt nicht: Nf3/);
+ const E2=englund();E2.verwertung.schritte[1].b=[{t:'schlaegt',z:'e5'}];assert.match(Vt.pruefe(E2,KEY,Q).join(),/Grund stimmt nicht: Nf3/)});
+
+test('VT.1 Folgen spielbar und in der Schreibweise von chess.js; Schlüssel passt zum Weg',()=>{
+ const fe=E=>Vt.pruefe(E,KEY,Q).join();
+ let E=englund();E.antworten[0].zug='Nc5';assert.match(fe(E),/Antwort nicht legal: Nc5/);
+ E=englund();E.antworten[0].antwort='Nh3';assert.doesNotMatch(fe(E),/nicht legal/);E.antworten[0].antwort='Nf5';assert.match(fe(E),/Eigene Antwort nicht legal/);
+ E=englund();E.antworten[0].folge='Qe7 Bf4 Qb4 Bd2';assert.match(fe(E),/Folge nicht spielbar/,'Qb4 ohne + ist nicht die Schreibweise von chess.js');
+ E=englund();E.verwertung.schritte.splice(3,1);assert.match(fe(E),/Schritt nicht legal/);
+ E=englund();E.verwertung.schritte.push({zug:'Qa4'});assert.match(fe(E),/länger als 12/);
+ assert.match(Vt.pruefe(englund(),Vt.epd(new Chess().fen()),Q).join(),/Schlüssel passt nicht/);
+ E=englund();E.zuege='d4 e5';assert.match(Vt.pruefe(E,null,Q).join(),/nicht der Gegner am Zug/);
+ E=englund();E.zuege='d4 e5 dxe6';assert.deepEqual(Vt.pruefe(E,KEY,Q),['Weg nicht spielbar'])});
+
+test('VT.1 Ergebnis vom Brett gezählt: Material, Damentausch, Matt',()=>{
+ const E=englund(),g=Vt.spiele(E.verwertung.schritte.map(x=>x.zug),S0);
+ assert.equal(Vt.ergebnis(g.fen,'w',S0).satz,'Am Ende ist das Material gleich.');
+ const z=Vt.ergebnis('4k3/pp6/8/8/8/8/PPPP4/4K3 w - - 0 1','w','rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+ assert.equal(z.satz,'Am Ende hast du zwei Bauern mehr. Die Damen sind getauscht.');assert.equal(z.n,2);assert.ok(z.damen);
+ assert.equal(Vt.ergebnis('4k3/pppp4/8/8/8/8/PP2N3/4K3 b - - 0 1','w').satz,'Am Ende hast du einen Springer mehr, dafür hat Schwarz zwei Bauern mehr.');
+ assert.equal(Vt.ergebnis('4k3/pppp4/8/8/8/8/PP6/4K3 b - - 0 1','w').satz,'Am Ende hat Schwarz zwei Bauern mehr.');
+ const m=Vt.spiele('f3 e5 g4 Qh4#');assert.deepEqual([Vt.ergebnis(m.fen,'b').matt,Vt.ergebnis(m.fen,'b').satz],['b','Am Ende steht Matt.'])});
+
+test('VT.1 Wörter nach Bewertung gestaffelt, nie stärker als die Rechnung',()=>{
+ assert.equal(Vt.wortVon(Vt.K.GEWONNEN_CP),'gewonnen');assert.equal(Vt.wortVon(Vt.K.GEWONNEN_CP-1),'klar');
+ assert.equal(Vt.wortVon(Vt.K.KLAR_CP-1),'bequem');assert.equal(Vt.wortVon(Vt.K.BEQUEM_CP-1),'ausgeglichen');assert.equal(Vt.wortVon(0),'ausgeglichen');
+ assert.equal(Vt.wortVon(-Vt.K.BEQUEM_CP),null);assert.equal(Vt.wortVon(null),null);
+ for(let cp=-1200;cp<=1200;cp+=7){const s=Vt.satzLage(cp);if(cp<Vt.K.GEWONNEN_CP)assert.doesNotMatch(s??'',/gewonnen/,String(cp))}
+ assert.equal(Vt.satzLage(9990),'Das ist gewonnen.');
+ const E=englund();E.antworten[0].cp=Vt.K.GEWONNEN_CP-1;assert.ok(Vt.saetze(E).every(x=>!/gewonnen/.test(x.t)));
+ E.matts[0].titel='Schwarz hat gewonnen';assert.match(Vt.pruefe(E,KEY,Q).join(),/„gewonnen“ außerhalb der Lage/)});
+
+test('VT.1 Fallen und Matts: kurze Folgen, Matt durch die genannte Seite in höchstens fünf Zügen',()=>{
+ const fe=E=>Vt.pruefe(E,KEY,Q).join();
+ let E=englund();E.matts[0].seite='w';assert.match(fe(E),/Endet nicht im Matt durch Weiß/);
+ E=englund();E.matts[0].folge='Bc3 Bb4 Qd2 Bxc3';assert.match(fe(E),/Endet nicht im Matt/);
+ E=englund();E.matts.push({titel:'Läufer gefesselt',seite:'b',art:'falle',ab:E.matts[0].ab,folge:'Bc3 Bb4'});assert.deepEqual(Vt.pruefe(E,KEY,Q),[]);
+ E.matts[1].folge='Bc3';assert.match(fe(E),/Falle endet nicht mit dem Zug von Schwarz/);
+ E=englund();E.versuch={t:'falle',titel:'Matt auf c1 nach Bc3'};assert.deepEqual(Vt.pruefe(E,KEY,Q),[]);
+ assert.equal(Vt.satzVersuch(E),'Schwarz hofft auf eine Falle: Matt auf c1 nach Bc3.');
+ E.versuch.titel='Gibt es nicht';assert.match(fe(E),/Falle, die nicht in matts steht/);
+ assert.equal(Vt.satzMatt(englund().matts[0],'w'),'Das Mattbild von Schwarz: Matt auf c1 nach Bc3.');
+ assert.equal(Vt.satzMatt({titel:'X',seite:'w',art:'matt'},'w'),'Dein Mattbild: X.');assert.equal(Vt.satzMatt({titel:'X',seite:'w',art:'falle'},'w'),'Deine Falle: X.')});
+
+test('VT.1 Versuch: der genannte Stein gehört dem Lernenden und eine Antwort greift ihn an',()=>{
+ assert.equal(Vt.satzVersuch(englund()),'Schwarz will den Bauern auf e5 zurückgewinnen.');
+ const E=englund();E.versuch={t:'angriff',z:'a2'};assert.match(Vt.pruefe(E,KEY,Q).join(),/keine Antwort greift a2 an/);
+ E.versuch={t:'angriff',z:'f2'};assert.deepEqual(Vt.pruefe(E,KEY,Q),[],'…Lc5 greift f2 an');
+ E.versuch={t:'zurueck',z:'e7'};assert.match(Vt.pruefe(E,KEY,Q).join(),/kein eigener Stein/)});
+
+test('VT.1 Keine Person: feste Sätze und Daten; der Name der Eröffnung selbst ist ausgenommen',()=>{
+ for(const t of Object.values(Vt.FEST)){assert.doesNotMatch(t,NAMEN,t);assert.doesNotMatch(t,PERSON,t)}
+ const E=englund();E.matts[0].titel='Wie bei Morphy';assert.match(Vt.pruefe(E,KEY,Q).join(),/nennt eine Person/);
+ const C={zuege:'e4 c6 d4 d5 e5 Bf5 Nf3',seite:'b',name:{eroeffnung:'Caro-Kann',variante:'Vorstoßvariante'}};
+ assert.equal(Vt.satzName(C.name),'Das ist Caro-Kann, Vorstoßvariante.');assert.doesNotMatch(Vt.pruefe(C,null,{person:[NAMEN,PERSON]}).join(),/Person/)});
+
+test('VT.1 Abfragen und Sätze: Eintrag je Stellung, je Lektion und Folge; Texte für die Stimme mit de()',()=>{
+ const d=D();assert.equal(Vt.eintrag(d,S0).zuege,WEG);assert.equal(Vt.eintrag(d,new Chess().fen()),null);
+ assert.deepEqual(Vt.fuer(d,{lektion:'englund'}).map(([k])=>k),[KEY]);assert.deepEqual(Vt.fuer(d,{folge:'zeig-london-autopilot'}).map(([k])=>k),[KEY]);
+ assert.deepEqual(Vt.fuer(d,{lektion:'caro-main'}),[]);
+ const S=Vt.saetze(englund()),arten=new Set(S.map(x=>x.art));
+ for(const a of ['name','versuch','beleg','anteil','frage','antwort','grund','schritt','ergebnis','matt'])assert.ok(arten.has(a),a);
+ for(const x of S){assert.doesNotMatch(x.t,/\{\w+\}/,x.t);if(x.fen&&x.zug)assert.ok(new Chess(x.fen).moves().includes(x.zug),x.zug)}
+ assert.ok(S.filter(x=>x.stumm).every(x=>x.art=='beleg'));
+ const T=Vt.texte(d);assert.ok(T.includes('Deine Antwort: Sf3.'));assert.ok(T.includes('Sf3 deckt den Bauern auf e5 und entwickelt eine Figur.'));
+ assert.ok(!T.some(t=>/Partien auf dieser Spielstärke/.test(t)),'Zahlen bleiben stumm');assert.ok(T.every(t=>t==de(t)))});
+
+test('VT.2 Anteil ab 95 %: „Fast immer“ statt einer Zahl, auch bei einer nicht besten Antwort',()=>{
+ assert.equal(Vt.anteilText(0.96),null);
+ assert.equal(Vt.satzAnteil({zug:'Nxe4',anteil:0.96},'b'),'Fast immer spielt Weiß: Nxe4.');
+ assert.equal(Vt.satzAnteil({zug:'Nxe4',anteil:0.96,beste:true},'b'),'Fast immer spielt Weiß: Nxe4.');
+ assert.equal(Vt.satzAnteil({zug:'Nc6',anteil:0.949},'w'),'In neun von zehn Partien spielt Schwarz: Nc6.')});
+
+// VT.3: Namen zeigen. Die App fragt nach jedem Zug nameNeu mit der Stellung; die Karte entsteht aus vertiefung.json, openings.json
+// und human.json.
+const nach=w=>{const c=new Chess();let m=null;for(const z of w.split(' ').filter(Boolean))m=c.move(z);return{fen:c.fen(),last:m}};
+test('VT.3 Namen: beim ersten Erreichen, nie zweimal hintereinander, nur an der benannten Stellung selbst',()=>{
+ const O=Q.openings,schon=new Set,sag=w=>{const N=Vt.nameNeu(O,nach(w).fen,schon);if(!N)return null;schon.add(Vt.nameText(N));return Vt.satzName(N)};
+ assert.equal(sag('d4'),'Das ist das Damenbauernspiel.');
+ assert.equal(sag('d4 e5'),'Das ist das Englund-Gambit.');
+ assert.equal(sag('d4 e5 dxe5'),null,'openings.json hat dort keinen Schlüssel: kein Name');
+ assert.equal(sag('d4 e5'),null,'derselbe Lauf: kein zweites Mal');
+ assert.equal(Vt.nameNeu(O,nach('d4 d5').fen,'Damenbauernspiel'),null,'gleicher Name wie zuletzt: nicht noch einmal');
+ assert.deepEqual(Vt.nameNeu(O,nach('d4 d5').fen,'Englund-Gambit'),{eco:'D00',eroeffnung:'Damenbauernspiel'});
+ assert.equal(Vt.satzName(Vt.nameNeu(O,nach('d4 d5 Bf4').fen,'Damenbauernspiel')),'Das ist das Damenbauernspiel, beschleunigt London-System.');
+ assert.equal(Vt.nameNeu(O,new Chess().fen()),null);assert.equal(Vt.nameNeu(null,nach('d4').fen),null);
+ assert.deepEqual(Vt.nameVon(O,'d4 e5 dxe5'),{eco:'A40',eroeffnung:'Englund-Gambit',ply:2},'nameVon bleibt beim Namen des Wegs')});
+
+test('VT.3 Karte: was es ist, wie oft, was der Gegner will, wie es steht – jede Angabe aus den Dateien',()=>{
+ const VJ=json('vertiefung.json'),{fen,last}=nach('d4 e5'),k=Vt.karte(VJ,Q.openings,Q.human,fen,{last,seite:'w'});
+ assert.equal(k.name,'Das ist das Englund-Gambit.');assert.equal(k.titel,'Englund-Gambit');
+ const z=Object.fromEntries(k.zeilen.map(x=>[x.art,x]));
+ assert.equal(z.zug.t,'Es entsteht durch den Zug von Schwarz: e5.');
+ const h=Q.human[Vt.epd(last.before)][1].find(x=>x[0]=='e5');assert.equal(z.anteil.t,Vt.anteilText(h[1])+' spielt Schwarz: e5.');
+ assert.equal(z.oft.t,`Auf dieser Spielstärke kam die Stellung in ${Q.human[Vt.epd(fen)][0].toLocaleString('de-DE')} Partien vor.`);assert.ok(z.oft.stumm);
+ assert.equal(z.versuch.t,'Schwarz will den Bauern auf e5 zurückgewinnen.');
+ const E=VJ.e[KEY];assert.equal(z.lage.t,Vt.satzLage(E.antworten.find(a=>a.beste).cp));
+ assert.deepEqual(Vt.eintragZu(VJ,fen,'w')?.[0],KEY);assert.deepEqual(Vt.eintragZu(VJ,S0,'w')?.[0],KEY,'auch an der Stellung selbst');
+ const s=Vt.karte(VJ,Q.openings,Q.human,fen,{last,seite:'b'});assert.ok(!s.zeilen.some(x=>['versuch','lage'].includes(x.art)),'andere Seite: kein „du“-Satz');
+ const o=Vt.karte(null,Q.openings,{},fen);assert.deepEqual(o.zeilen,[],'ohne Daten und ohne Zug: nur der Name');
+ assert.equal(Vt.karte(VJ,Q.openings,Q.human,S0,{seite:'w'}),null,'keine benannte Stellung: keine Karte');
+ const c=nach('e4 c6 d4 d5 e5'),kc=Vt.karte(VJ,Q.openings,Q.human,c.fen,{last:c.last,seite:'b'});
+ assert.equal(kc.name,'Das ist Caro-Kann, Vorstoßvariante.');assert.ok(kc.zeilen.some(x=>x.art=='lage'),'Caro-Kann: Eintrag einen eigenen Zug weiter');
+ for(const x of [...k.zeilen,...kc.zeilen])assert.doesNotMatch(x.t,/\{\w+\}/)});
+
+test('VT.3 Stimme: Namenssätze der Stellungen aus Lektionen, ohne Wiederholung',()=>{
+ const L=LESSONS.find(l=>l.id=='englund'),F=Vt.lektionFens(L);
+ assert.ok(F.includes(nach('d4 e5').fen));
+ const T=Vt.namenTexte(Q.openings,F);assert.ok(T.includes('Das ist das Englund-Gambit.'));assert.equal(new Set(T).size,T.length);
+ const alle=Vt.namenTexte(Q.openings,LESSONS.flatMap(Vt.lektionFens));assert.ok(alle.length>T.length);
+ for(const t of alle)assert.doesNotMatch(t,/\{\w+\}/)});

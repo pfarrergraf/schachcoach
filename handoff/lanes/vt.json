@@ -1,0 +1,17 @@
+{
+  "lane": "vt",
+  "ready": null,
+  "ready_base": null,
+  "done": false,
+  "waits_on": [],
+  "wiring": [
+    "tools/stimme.mjs: Sätze der Vertiefung und Namen (Stand VT.4: 208 + 334 Sätze). Import: import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js'; und bilder zum vorhandenen Import aus '../folgen.js'. Zwei Zeilen neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t); (LESSONS ist dort PATH; texte() liefert schon mit de(), Namen enthalten keine Züge)."
+  ],
+  "questions": [],
+  "next": "VT.4 Teil 2: Einbau in app.js (9 Zeilen frei). import * as Vl from './vertiefung-lauf.js'; Knopf 'Möchtest du mehr wissen?' am Ende von Lektion und 'Zeig mir' (E=Vt.fuer(d,{lektion:L.id}|{folge:F.id})[0]?.[1], d per need('vt','vertiefung.json',{})), Aufruf await Vl.mehrWissen({B,say,ask,acts,choose,input,pause,tick,alive,line,bar,talk:$('#talk'),hush:V.hush,quiet:V.quiet},E), danach Endbildschirm wiederherstellen; Knopf in der Namenskarte (sheet in der B.set-Hülle, Zeile 46) wenn Vt.eintragZu(d,fen,seite). Vorher main auf neue app.js-Zeilen (be, ru, zg) prüfen. Dann VT.4 in TASKS.md abhaken, Gate, ready setzen. Vorrat (vr) -> Vt.daten, Coach-Partie (co) -> Vl.ausspielen, sobald auf main.",
+  "round": {
+    "turns": 30,
+    "minutes": 45,
+    "account": "c3"
+  }
+}
