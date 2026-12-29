@@ -1,77 +1,50 @@
-# Spur KE – London KE.5: Fallen und Musterstellen
+# Spur KE – London-Stand zur Integration bereit
 
 ## Ergebnis
 
-Eine Scheibe: KE.5 für London, ohne weitere Eröffnungen oder Lehrtexte.
+Gemäß Antwort ke-liefern vom 30.12. 00:07 wird der vorhandene London-Stand
+jetzt bereitgestellt. Diese Runde liefert die geprüfte Übergabe; KE.4 folgt
+in einer eigenen Runde. Keine neuen Eröffnungen, keine Lehrtexte.
 
-- Zwei Fallen aus lessons/london.js: london-greek (Weiß stellt mit h4),
-  london-queen-trap (Weiß meidet Qxf5 nach schwarzem Bf5).
-- Acht Vergleichsstellungen mit Stockfish Tiefe 26; drei Varianten vor dem
-  Fallenaufbau, nach dem Aufbau und nach dem Fehler. Nach Lxh7+ jeweils die
-  beste Verteidigung separat gerechnet. Acht Fäden, Hash 512 MiB, nice 15.
-- Gesund-Vergleich gegen den besten anderen Zug: Schwelle fünf Prozentpunkte
-  Gewinnaussicht. Beide Fallen bleiben bei bester Gegenwehr gesund.
-- Beste Verteidigung und Strafe sind getrennte Engine-PV. Beim griechischen
-  Geschenk wird insbesondere die stärkste Verteidigung mit ...Kg6 gezeigt;
-  nach Qxf5 beginnt die beste Strafe mit ...Qxb2, auf das stärkere Be2 folgt e6.
-- Beide konkreten Fallenstellungen fehlen in human.json. n=0 bedeutet nicht
-  erfasst; kein Anteil wird erfunden. Auch unter n=100 oder ohne erfassten
-  Fehlzug gibt es keinen Anteil. Tests decken die Grenze 99/100 ab.
-- Lxh7+ vor h4: -453 cp aus Weißsicht, funktioniert nicht. Nach h4 Bb7:
-  +401 cp gegen beste Verteidigung, funktioniert. FEN und lokaler Halbzug
-  stehen in muster und im Beiblatt für mu bereit.
-- kurse/plan/muster.json fehlt im aktuellen Checkout. Muster-ID bleibt daher
-  ausdrücklich null; Vorschlag m-griechisches-geschenk, Zuordnung ausstehend.
-  Diese Zuordnung unter wiring, keine Warteposition vor KE.4.
-- partie enthält die belegte Originalpartie Ding–Nepomnjaschtschi, Astana 2023,
-  Partie 6 (unabhängig vom Buchintro). stat benennt Kern, erste Weggabelung
-  und Fallenstellungen. abschnitte deckt Halbzüge 0–87 mit Stufen 1400/1800/2200 ab;
-  die höheren Stufen sind als Vertiefung markiert.
-- Reproduzierbar mit --zusatz und externem Cache; danach offline über den
-  vorhandenen Generator. Keine neuen Abhängigkeiten, kein Netz, kein Server.
-
-KE.2/KE.3 London aus der vorherigen Runde bleiben erhalten: 14 Buchhalbzüge,
-73 Partiehalbzüge, 88 gerechnete Stellungen; Schluss nach Aufgabe bei 44.Df7
-als getrenntes Engine-Material, niemals als früher erzwungene Gewinnführung.
-Alle globalen Punkte KE.2–KE.5 umfassen 20 Eröffnungen und bleiben in TASKS.md offen.
-Keine Shared Files geändert.
+- Hauptfolge Ding–Nepomnjaschtschi, Astana 2023, Partie 6: 14 Buchhalbzüge
+  aus london-h, danach 73 Meisterhalbzüge. Die Zugumstellung ist dokumentiert.
+- 88 Stellungen gerechnet: Tiefe 22, 40 Schlüsselstellungen Tiefe 26,
+  dort drei Varianten. Bewertungen vor/nach den Zügen, Verluste und Zeichen.
+- Nach Aufgabe bei 44.Df7 getrenntes Engine-Material: hypothetische Drohung
+  und beste Verteidigung 44…Df4+ bis zum Brettmatt, Matt in acht, Tiefe 26.
+  Herkunft E gemäß gemeinsamer Schnittstelle (S bezeichnet Statistik).
+- London-Zusatz: Fallen stellen/meiden, gesund-Vergleich, beste Verteidigungen,
+  Partiebezug, Statistik-Stellungen und Abschnittsstufen. Fehlende human-Daten
+  bleiben ausdrücklich ohne Anteil. Zwei London-FEN für mu sind übergeben;
+  endgültige Musterkennung steht noch aus, siehe Beiblatt.
+- TASKS.md bleibt unverändert: KE.2–KE.5 betreffen insgesamt 20 Eröffnungen.
 
 ## Prüfung
 
-- Vier eigene Testdateien grün; fünf neue direkte Prüfungen grün.
-- node tools/kurs-linien.mjs --check: grün; git diff --check: grün.
-- node tools/check.mjs: Exit 0, 144 Lektionen, drei bekannte Gambit-Hinweise
-  (damiano, fishing-pole, kg-trap).
-- node --test tests/*.test.mjs: Exit 1, 157/162 Testdateien grün, etwa 196 Sekunden.
-  Alle vier KE-Dateien grün. Fünf bestätigte Sandbox-Probleme: be-messung
-  (uv-Cache schreibgeschützt), syntax (spawnSync EPERM), profil und varianten
-  (leere Ausgabe synchroner Unterprozesse), kurs-film-bild (listen EPERM auf
-  fest verdrahtetem Port 8992). Letzteres scheitert auch bei der einmaligen
-  Wiederholung; es wurde kein Server gestartet. Außerhalb der KE-Grenzen.
-  Das volle Gate muss der Runner außerhalb dieser Sandbox erneut fahren.
+Aktuell in dieser Runde, gemäß reduziertem Spur-Gate aus ke-liefern:
 
-Logs: /tmp/ke-e-tests.log, /tmp/ke-zusatz-direct.log,
-/tmp/ke-gate-tests.log, /tmp/ke-gate-check.log, /tmp/ke-generieren-check.log.
-Direkte Diagnosen: /tmp/ke-diagnose-{be-messung,kurs-film-bild,profil,syntax,varianten}.log.
-Stockfish wird ausdrücklich über STOCKFISH auf die native Engine gesetzt.
+- node --test tests/kurs-plan-e*.test.mjs: Exit 0, vier Testdateien bestanden.
+- node tools/check.mjs mit nativer STOCKFISH-Engine: Exit 0, 144 Lektionen,
+  drei bekannte Gambit-Hinweise (damiano, fishing-pole, kg-trap).
+- node tools/kurs-linien.mjs --check: Exit 0.
 
-Fortsetzung KE.5: STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-linien.mjs --zusatz /tmp/ke-london-zusatz-cache.json
-Der externe Cache enthält zusätzlich einen nicht übernommenen Vergleich nach Qc1;
-nur die acht benötigten und geprüften Stellungen gehen in den Plan ein.
-Fortsetzung KE.3: /tmp/schachcoach-kurse/ke-london-buch.json (139 Suchen).
+Logs: /tmp/ke-ready-tests.log, /tmp/ke-ready-check.log, /tmp/ke-ready-plan.log.
+Das volle Gate fährt der Runner vor dem Merge. Kein Server und kein GPU-Lauf.
+Keine neuen Abhängigkeiten.
 
 ## Übergabe
 
-Commit-Auftrag für den Runner; kein eigener Commit. Noch kein ready, weil KE.4
-London und die Musterzuordnung aus KE.5 fehlen. Sandbox-Ausnahmen ersetzen die
-fehlenden Inhalte nicht. Keine Rückfragen, keine Warteposition.
+handoff/lanes/ke.commit.json enthält ready:true. Der Runner committet die
+gezielt genannten Dateien und trägt die tatsächliche Commit-SHA ins Beiblatt ein.
+ready im Beiblatt bleibt bis dahin null. done bleibt false.
 
 ## Nächster Schritt
 
-London KE.4: zwei bis drei häufigste Gegnerabweichungen anhand human.json
-bestimmen, Antworten/Strafen mit fester Tiefe rechnen, dazu zwei bis vier klare
-Fragestellungen mit verlockendem Fehlzug und gerechneter Widerlegung. Nur Dateien
-der Spur, keine Lehrtexte. Falls kurse/plan/muster.json inzwischen vorliegt, die
-beiden exakt übergebenen London-FEN auf die tatsächliche Musterkennung verlinken;
-sonst wiring erhalten und KE.4 weiterarbeiten. Erst vollständiger London-Pilot ready,
-erst danach Italienisch. Native Engine maximal acht Fäden, nice 15, Cache extern.
+London KE.4 als eigene Scheibe: zwei bis drei häufigste Gegnerabweichungen
+anhand human.json, gerechnete Antworten/Strafen, zwei bis vier Fragen mit
+verlockendem Fehlzug und Widerlegung. Falls muster.json inzwischen vorliegt,
+identische London-FEN auf die tatsächliche mu-Kennung verlinken; sonst wiring
+erhalten. Danach die übrigen 19 Eröffnungen über ein fortsetzbares Sammelskript
+rechnen, Zwischenstand unter ~/.local/share/schachcoach/kurse/; Schreibrechte
+beachten. Eigene Tests und Schach-Check; kein Gesamttest in der Spur.
+Native Engine maximal acht Fäden, nice 15, Cache extern.
