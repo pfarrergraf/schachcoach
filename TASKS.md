@@ -748,7 +748,7 @@ selbst nach der Schnittstelle bauen, Ton dafür mit der vorhandenen TTS-Umgebung
 - [x] MP.1 `mitdenken.py schluessel`: Schlüsselpaar anlegen, privat nach `~/.kai/schachcoach/mitdenken.key` (nur für den Nutzer
   lesbar, nie überschreiben, nie ausgeben), öffentlich nach `mitdenken.pub`. In dieser Spur nur mit Testschlüsseln in einem
   Zwischenordner ausführen; das echte Paar legt der Integrator an.
-- [ ] MP.2 `holen`: neue `.scm`-Dateien aus dem in `~/.kai/schachcoach/mitdenken.json` eingetragenen Ordner lesen, entschlüsseln,
+- [x] MP.2 `holen`: neue `.scm`-Dateien aus dem in `~/.kai/schachcoach/mitdenken.json` eingetragenen Ordner lesen, entschlüsseln,
   prüfen, ablegen; schon Bekanntes überspringen, Beschädigtes melden, Quelldateien nie löschen.
 - [ ] MP.3 `abschrift`: lokal abschreiben, Deutsch, mit Zeit je Wort (vorhanden: faster-whisper large-v3, large-v3-german,
   CrisperWhisper, Parakeet v3; an drei Testaufnahmen mit Schachwörtern vergleichen, das beste nehmen). Feldnamen und
