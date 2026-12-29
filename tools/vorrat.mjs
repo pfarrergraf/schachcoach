@@ -407,7 +407,9 @@ export const FOLGEN_MAX=8,MEHR=2;
 // „Züge, die angreifen“ etwas Falsches und der Pfeil zeigt auf nichts: solche Kandidaten entfallen
 export const stillOk=(st,L,erg)=>motiv(st,L[0],erg)!='sonst'||bausteine(st,L[0]).length>0;
 // Name der Eröffnung (openings.json, ohne ECO-Schlüssel und ohne Abspiel) zur letzten benannten Stellung der Zugfolge
-const nameVon=(O,ms,voll=false)=>{const c=new Chess();let n=null;for(const m of ms){c.move(m);const x=O?.[c.fen().split(' ').slice(0,3).join(' ')];if(x){n=x.replace(/^[A-E]\d\d /,'');n=voll?n.replace(/: /,', ').trim():n.split(':')[0].trim()}}return n};
+// openings.json lässt zwei Namen der Nebenzüge englisch; sie stehen in den Sätzen der Folgen (Vertonung)
+const DEUTSCH={Hungarian:'Ungarische Eröffnung',Grob:'Grob-Eröffnung'};
+const nameVon=(O,ms,voll=false)=>{const c=new Chess();let n=null;for(const m of ms){c.move(m);const x=O?.[c.fen().split(' ').slice(0,3).join(' ')];if(x){n=x.replace(/^[A-E]\d\d /,'').replace(/^(Hungarian|Grob) Eröffnung/,(_,w)=>DEUTSCH[w]);n=voll?n.replace(/: /,', ').trim():n.split(':')[0].trim()}}return n};
 // -> {folgen, zahl:{kandidaten, doppelt, schwach, ohneGewinn, still}}. Je Stellung eine Folge: der häufigste Fehler (Fallen zuerst)
 // ganz, bis zu MEHR weitere Fehler derselben Stellung mit ihrer Strafe dahinter. vorhanden = Set 'EPD SAN' der Fehlerzüge
 // vorhandener Folgen, namen = openings.json.

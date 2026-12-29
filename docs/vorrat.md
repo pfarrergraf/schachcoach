@@ -244,7 +244,7 @@ Probe neu und vergleicht). Format wie `folgen.js` (`teile`, `k`, `s`, Schritte `
   wie die Pakete beim ersten Abruf in `sc-vorrat` ab.
 
 **Feste Sätze für die Vertonung** (gezählt am 29.12.2026 nach dem Schnitt-Fix, 15441ee): 19 in `FS`, 5 in `MERK`,
-17 in `HAEUFIG` (`HAEUFIG[0]` ist `FS.halb`). Davon stehen 27 wirklich in den Folgen. Die übrigen Sätze setzt das
+17 in `HAEUFIG` (`HAEUFIG[0]` ist `FS.halb`). Davon stehen 27 wirklich in den Folgen; `ander` bringt keinen neuen dazu. Die übrigen Sätze setzt das
 Werkzeug aus Zug und Erklärung zusammen (`Dein Gegner: Se7. Dein Gegner entwickelt den Springer.`) oder sie kommen als
 `ergebnis().satz` aus `widerlegung.js`; sie stehen fest in der Datei, ändern sich aber, wenn die Folgen neu erzeugt
 werden. Zählweise: ein Schritttext ist der Text eines Eintrags in `z` (Zeichenkette oder zweites Feld des Paares),
@@ -259,7 +259,7 @@ ein Satz ein Stück davon bis `.`, `!` oder `?`; je Datei ohne Doppelte.
 | `vorrat/ander-folgen.json` | 8 | 86 | 108 | 18 kB | 3 kB |
 | alle fünf, ohne Doppelte | 33 | 317 | 342 | | |
 
-Dazu 43 verschiedene Titel, Kurztexte (`kurz`) und Teilüberschriften (`k`). Frühere Zählungen (London 25, Caro-Kann 22,
+Dazu 51 verschiedene Titel, Kurztexte (`kurz`) und Teilüberschriften (`k`) (ohne `ander`: 43). Frühere Zählungen (London 25, Caro-Kann 22,
 Slawisch 7, Italienisch 27 Schritttexte) stammen aus der ersten Fassung der Folgen ohne den Teil „Die Lage“ und ohne
 Satz zu jedem Zug; sie gelten nicht mehr.
 

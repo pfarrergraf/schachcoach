@@ -236,14 +236,14 @@
    "gruppe": "Übergänge (Schwarz)",
    "side": "b",
    "art": "fehler",
-   "titel": "Grob Eröffnung: Der Schlag auf d5 kostet einen Bauern",
+   "titel": "Grob-Eröffnung: Der Schlag auf d5 kostet einen Bauern",
    "kurz": "Dein Gegner gewinnt einen Bauern",
    "teile": [
     {
      "k": "Die Lage",
      "s": "g4 d5 Bg2 Bxg4",
      "z": [
-      "Das ist die Grob Eröffnung.",
+      "Das ist die Grob-Eröffnung.",
       [
        "c4",
        "Dein Gegner: c4 greift den Bauern auf d5 an."
@@ -588,14 +588,14 @@
    "gruppe": "Übergänge (Schwarz)",
    "side": "b",
    "art": "fehler",
-   "titel": "Hungarian Eröffnung: Der Schlag auf d5 kostet einen Bauern",
+   "titel": "Ungarische Eröffnung: Der Schlag auf d5 kostet einen Bauern",
    "kurz": "Dein Gegner gewinnt einen Bauern",
    "teile": [
     {
      "k": "Die Lage",
      "s": "g3 d5 Bg2 e5",
      "z": [
-      "Das ist die Hungarian Eröffnung.",
+      "Das ist die Ungarische Eröffnung.",
       [
        "Nc3",
        "Dein Gegner: Sc3 greift den Bauern auf d5 an."
@@ -697,14 +697,14 @@
    "gruppe": "Übergänge (Schwarz)",
    "side": "b",
    "art": "verwerten",
-   "titel": "Hungarian Eröffnung: Mit dem Schlag auf d8 einen Springer gewinnen",
+   "titel": "Ungarische Eröffnung: Mit dem Schlag auf d8 einen Springer gewinnen",
    "kurz": "Du gewinnst einen Springer",
    "teile": [
     {
      "k": "Die Lage",
      "s": "g3 d5 Bg2 e5 Nf3",
      "z": [
-      "Das ist die Hungarian Eröffnung.",
+      "Das ist die Ungarische Eröffnung.",
       [
        "e4",
        "Dein Zug: e4 greift den Springer auf f3 an."
