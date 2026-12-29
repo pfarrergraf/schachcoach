@@ -108,11 +108,11 @@ Falle spielt, bekommt das Urteil mit Abstand und Folge wie überall (VT.8 a, Wer
 Ende noch einmal. Gebucht wird nur die Abwehr; die Züge der Gegenseite stehen nicht mehr in `fragen`.
 
 - `abwehr` = der Zug der Lektion (Art `avoid`) an der Stellung, an der ihr falscher Zug (`w`) die Falle öffnet (Regel 5 in
-  `tools/vertiefung.mjs`); weicht der Repertoirezug des Vorrats davon ab, meldet das Werkzeug es (Liste für den Integrator; Stand:
-  keine Abweichung). Englund: 6.Sc3 statt 6.Lc3 (Lb4, Dd2 … Dc1#).
+  `tools/vertiefung.mjs`); weicht der Repertoirezug des Vorrats davon ab, meldet das Werkzeug es (Liste für den Integrator). Stand:
+  Englund Sc3 und London Dc2 sind auch Repertoirezug, an London dxc5 kennt der Vorrat keinen. Englund: 6.Sc3 statt 6.Lc3 (Lb4, Dd2 … Dc1#).
 - Gibt es auf den Wegen des Eintrags kein erzwungenes Matt für die eigene Seite, sagt ein Satz das („Ein erzwungenes Matt für
-  dich gibt es auf diesen Wegen nicht.“): in `saetze` (also auch ohne Weg „Fallen und Matts“, etwa Caro-Kann) und im Ablauf vor
-  dem Zuschauen. Gesucht wird nach Regel 5 (Antworten mit Folge, Verwertung, Lektionen); der Vorrat hat an den vier Einträgen
+  dich gibt es auf diesen Wegen nicht.“): in `saetze` (also auch ohne Weg „Fallen und Matts“, etwa Caro-Kann) und im Ablauf nach
+  dem Zuschauen, vor dem Üben (`zeige` leert zu Beginn die Sprechblase). Gesucht wird nach Regel 5 (Antworten mit Folge, Verwertung, Lektionen); der Vorrat hat an den vier Einträgen
   keinen Gegnerzug, nach dem die eigene Seite mattsetzt (geprüft 29.12.: kein Knoten mit Mattwert, keine Falle `fa`).
 - Stand: Englund eine Falle von Schwarz (Abwehr Sc3), kein eigenes Matt; London gegen ...c5 eine eigene Falle, zwei Fallen von
   Schwarz (Abwehr dxc5 und Dc2), kein eigenes Matt; London gegen ...Ld6 ein Matt und zwei Fallen für Weiß; Caro-Kann keine.

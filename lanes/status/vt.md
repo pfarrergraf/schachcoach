@@ -21,10 +21,10 @@ VT.6: Browserprüfung 390×844 (Port 8979) der vier Wege von „Mehr wissen“ a
   Urteil mit Folge aus `moegl` (Werte an der Abwehr jetzt gerechnet, an den Zügen der Gegenseite nicht mehr), Frage am Ende noch
   einmal. „Du spielst Schwarz“ (`duSpielst`) entfällt; `fragen` (Lernstand) enthält die Abwehr.
 - Ohne eigenes erzwungenes Matt sagt ein fester Satz das („Ein erzwungenes Matt für dich gibt es auf diesen Wegen nicht.“), in
-  `saetze` (auch Caro-Kann ohne Weg „Fallen und Matts“) und im Ablauf vor dem Zuschauen. Der Vorrat hat an den vier Einträgen
+  `saetze` (auch Caro-Kann ohne Weg „Fallen und Matts“) und im Ablauf nach dem Zuschauen, vor dem Üben. Der Vorrat hat an den vier Einträgen
   keinen Gegnerzug, nach dem die eigene Seite mattsetzt (geprüft: kein Knoten mit Mattwert, keine Falle `fa`).
 - Pflichtfall Englund: eine Frage, 6.Sc3 (Lc3 ist „ein Fehler“, −5,9 gegen +2,5), Brett aus Sicht von Weiß, Satz ohne Matt.
-  London gegen ...c5: eigene Falle zuerst, dann zwei Abwehren (dxc5, Dc2). Kein Repertoirezug weicht von einer Abwehr ab.
+  London gegen ...c5: eigene Falle zuerst, dann zwei Abwehren (dxc5, Dc2). Sc3 und Dc2 sind auch Repertoirezug, an dxc5 kennt der Vorrat keinen.
 - Stimme: 211 Sätze der Vertiefung (vorher 212: „Du spielst Schwarz“ und Gesucht-Sätze der Gegenseite fallen weg, Abwehr und
   Satz ohne Matt kommen dazu), über `vtTexte`, keine neue Import-Zeile.
 

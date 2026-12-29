@@ -144,12 +144,11 @@ export const auskosten=(ctx,E,opt={})=>rahmen(ctx,E,'auskosten',opt,async(S,zaeh
  const P=await VP;S.alive();if(!P)return;const L=Vt.fehler(P,E);
  // ohne Fehler folgt der Satz fehlerKeine gleich dem Ergebnis, ohne „Weiter“ davor
  if(L.length){await S.choose([['Weiter',1,1]]);await fehlerZeigen(S,E,L)}else S.sag(Vt.FEST.fehlerKeine.replace('{gegner}',side=='w'?'Schwarz':'Weiß'))});
-// „Fallen und Matts“ (VT.8 e): ohne eigenes erzwungenes Matt zuerst der Satz keinMatt; zuschauen (eigene Fallen und Matts zuerst),
-// dann immer aus eigener Sicht: eigene Falle oder eigenes Matt selbst setzen, zur Falle des Gegners den Zug der Abwehr finden
+// „Fallen und Matts“ (VT.8 e): zuschauen (eigene Fallen und Matts zuerst), ohne eigenes erzwungenes Matt danach der Satz keinMatt
+// (nicht davor: zeige leert die Sprechblase), dann immer aus eigener Sicht: eigene Falle oder eigenes Matt selbst setzen, zur Falle des Gegners den Zug der Abwehr finden
 // (ein falscher Zug bekommt das Urteil mit Folge wie überall, die Frage kommt am Ende noch einmal). Ohne abwehr nur zuschauen.
 export const fallen=(ctx,E,opt={})=>rahmen(ctx,E,'fallen',opt,async(S,zaehle)=>{const W=Vt.daten(E),side=E.seite;
- if(!Vt.eigenesMatt(E))S.sag(Vt.FEST.keinMatt);
- await S.zeige(folgeMatts(E));
+ await S.zeige(folgeMatts(E));if(!Vt.eigenesMatt(E))S.sag(Vt.FEST.keinMatt);
  for(const M of W.matts){if(M.seite!=side&&!M.abwehr)continue;let fen=M.fen;
   if(M.seite!=side){S.sag(Vt.FEST.selbstAbwehr);S.setze(fen,side);const r=await S.selbst(fen,M.abwehr,side,{grund:Vt.satzZug(fen,M.abwehr)});zaehle(fen,M.abwehr,r);
    if(r.ok)await S.choose([['Weiter',1,1]]);continue}

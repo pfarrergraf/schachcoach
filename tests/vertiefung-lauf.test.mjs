@@ -51,8 +51,8 @@ test('VT.8 e Pflichtfall: zur Falle von Schwarz übt Weiß die Abwehr aus eigene
  assert.equal(ABW.seite,'b');assert.equal(ABW.abwehr,'Nc3');
  const A=attrappe({bei:(art,x)=>{if(art=='input')seiten.push(x)}});const r=await Vl.fallen(A.ctx,ENG,opt);assert.equal(r.gefragt,1);assert.equal(r.richtig,1);
  assert.deepEqual(r.fragen.map(f=>[epd(f.fen),f.soll]),[[epd(ABW.fen),'Nc3']]);assert.deepEqual(seiten,['w'],'nur Weiß, nie die Züge von Schwarz');
- const L=A.log,k=L.indexOf(Vt.FEST.keinMatt),z=L.findIndex(t=>t.startsWith('brett:')),a=L.indexOf(Vt.FEST.selbstAbwehr);
- assert.ok(k>=0&&k<z&&z<a,'Satz ohne Matt zuerst, dann Zuschauen, dann die Abwehr');assert.ok(A.gesagt.includes(Vt.FEST.keinMatt));
+ const L=A.log,k=L.indexOf(Vt.FEST.keinMatt),z=L.findLastIndex((t,i)=>i<k&&t.startsWith('Das Mattbild von')||i<k&&t.startsWith('Die Falle von')),a=L.indexOf(Vt.FEST.selbstAbwehr);
+ assert.ok(z>=0&&k>z&&a>k,'erst Zuschauen, dann der Satz ohne Matt, dann die Abwehr');assert.ok(A.gesagt.includes(Vt.FEST.keinMatt));
  assert.ok(!L.some(t=>/Du spielst|Stell die Falle selbst/.test(t)));assert.ok(L.some(t=>t.startsWith('Richtig. Sc3 ')),'Grund der Abwehr');gesprochenOk(A.gesagt);
  // Lc3 (der Zug in die Falle): Urteil „Fehler“ mit Folge aus den Daten, ohne Rechnung im Browser; die Frage kommt am Ende noch einmal
  const u=await Vl.urteil(ABW.fen,'Bc3',{wert:Vt.daten(ENG).wert});assert.equal(u.stufe,'fehler');assert.ok(u.folge.length>=2,'Folge');
