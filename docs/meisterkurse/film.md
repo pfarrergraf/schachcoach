@@ -43,4 +43,63 @@ Bei `alle` werden alle Eingaben geprüft, bevor die erste Metadatendatei geschri
 Es wird nichts hochgeladen.
 
 Prüfung mit synthetischen Kursen und Zeitleisten: `node --test tests/kurs-film-meta.test.mjs`.
-Renderablauf und Probevideos folgen mit KF.1/KF.2; die Umstellung auf KU und die vollständige Filmabnahme mit KF.5.
+Der Renderablauf steht unten. Die Bildabnahme folgt mit KF.2, die Umstellung auf KU mit KF.5.
+
+## Rendern (KF.1)
+
+Bis die Kursmodule von KU verfügbar sind, nimmt der Renderer die Kennungen vorhandener Folgen aus `folgen.js`:
+
+```sh
+node tools/kurs-film.mjs zeig-london-plan --format quer --stumm
+node tools/kurs-film.mjs zeig-london-plan --format hoch --stumm
+```
+
+Quer: 1920×1080, Brett links und Text rechts. Hoch: 1080×1920, Brett oben und Text unten.
+Beide zeigen die gespeicherte Bewertung aus `folgen-wert.json`, deutsche Zugpaare, Pfeile,
+Feldmarkierungen und Zugzeichen. Es wird keine Engine gestartet. Der Renderer läuft einzeln;
+Port 8992 verhindert gleichzeitige lokale Renderläufe. Chromium rendert per Software,
+ffmpeg encodiert mit libx264 und vier CPU-Fäden. Es gibt keine GPU-Nutzung und keine Effekte.
+
+Benötigt werden Node mit ES-Modulen, Chromium/Chrome sowie ffmpeg/ffprobe mit libx264.
+`CHROME=/absoluter/pfad` überschreibt die Chromium-Suche.
+Die Ausgabe ist `<id>.<quer|hoch>.mp4` samt gleichnamiger `.json`-Zeitleiste im oben genannten Filmordner;
+`--film-dir` hat dieselben Grenzen wie beim Metadatenwerkzeug. Zwischenbilder und Browserprofil
+liegen nur vorübergehend dort und werden auch bei Fehlern gelöscht. Video und Zeitleiste werden
+erst nach erfolgreichem Encodieren an ihre endgültigen Namen verschoben. Vorher prüft ffprobe
+Maße, 30 Bilder pro Sekunde und die Übereinstimmung der Filmdauer mit der Zeitleiste (Toleranz: ein Bild).
+
+Stumme Filme bekommen mindestens zwei Sekunden je Bild und Lesezeit mit 2,5 Wörtern pro Sekunde,
+plus einer Sekunde. Kapitel dauern mindestens zehn Sekunden. Fragen stehen fünf Sekunden vor dem
+Lösungszug, mit sichtbarem Balken; Lösungspfeile und Zugzeichen erscheinen erst bei der Auflösung.
+Das Fragefeld verwendet dieselbe Schrittnummer wie die Auflösung in der Zeitleiste. Die spätere
+KU-Anbindung liefert das Fragebild in der gemeinsamen Form. Die bestehende Fo-Probe verwendet
+`frage:true` an einem Lösungszug. Hochkant über 180 Sekunden wird mit einem Hinweis auf eine echte
+Kurzfassung abgelehnt; das Werkzeug beschleunigt keine Texte und schneidet keine Schritte weg.
+
+Die Filmseite prüft bei jedem Bild die Bildgrenzen und den Textüberlauf. Lange Texte werden bis
+auf 30 Pixel verkleinert; passen sie weiterhin nicht vollständig, stoppt der Lauf mit einer
+Fehlermeldung. Titel und Kapitel werden ebenfalls auf Überlauf geprüft. Ein fertiger Lauf ist
+noch keine Bildabnahme nach KF.2: Die drei Standbilder pro Format und Probevideos folgen dort.
+
+### Stimme B außerhalb der Tabu-Pfade
+
+`audio/` und `.cache/` werden vom Werkzeug nicht gelesen. Der Integrator kann einen separaten
+Export außerhalb des Repositorys und dieser Verzeichnisse bereitstellen. Aufruf:
+
+```sh
+node tools/kurs-film.mjs zeig-london-plan --format quer --clips-dir /tmp/stimme-b-export
+```
+
+Der Ordner enthält ein `index.json` im Packformat von `voice.js`, ergänzt um `"stimme":"B"`:
+`{"stimme":"B","type":"audio/mp4","packs":["coach.bin"],"clips":{"<hash>":[0,0,1234]}}`.
+Die Bytebereiche referenzieren eigenständige M4A-Clips in den Packdateien. Unveränderte
+`segments`/`hash` aus `voice.js` zerlegen den Text; ffmpeg decodiert die Ausschnitte nach Mono-PCM
+mit 24 kHz. Die Bilddauer reicht mindestens bis eine Sekunde nach dem gesprochenen Satz.
+Fragepausen bleiben still. Ein fehlender Clip bricht den Lauf vor dem Browserstart ab.
+Es gibt weder Gerätestimme noch eine Ersatzstimme. `--stumm` und `--clips-dir` schließen einander aus;
+ohne eine der beiden Angaben gibt es eine verständliche Fehlermeldung.
+
+Prüfung ohne Browser: `node tests/kurs-film.test.mjs` (Ablauf, Zeiten, Fragen,
+Drei-Minuten-Grenze, Notation, begrenzter Assetserver, externer Stimme-B-Export und Videoabnahme).
+Ein zusätzlicher Regressionstest encodiert ein kleines synthetisches Standbildvideo und prüft
+dessen echte Dauer. Fehlen ffmpeg/ffprobe, überspringt er diese Prüfung mit einem Hinweis.

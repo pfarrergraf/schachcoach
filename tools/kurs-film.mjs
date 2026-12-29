@@ -1,0 +1,181 @@
+// Kursfilme ohne Engine und ohne öffentliche Tondateien. Ein Renderlauf, CPU/libx264.
+// node tools/kurs-film.mjs <Folgen-ID> --format quer|hoch --stumm
+// Alternativ: --clips-dir <externer Stimme-B-Export>, siehe docs/meisterkurse/film.md.
+import fs from 'node:fs';
+import path from 'node:path';
+import http from 'node:http';
+import {spawn, execFileSync} from 'node:child_process';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+import {FOLGEN, bilder, leiste} from '../folgen.js';
+import {de} from '../explain.js';
+import {segments, hash} from '../voice.js';
+import {filmordner, pruefeFilmordner} from './kurs-meta.mjs';
+
+const ROOT=fileURLToPath(new URL('../',import.meta.url));
+export const FORMATE={quer:{width:1920,height:1080},hoch:{width:1080,height:1920}};
+const FPS=30,HZ=24000;
+const ff=(args,opt={})=>execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y',...args],{maxBuffer:1<<28,...opt});
+const lauf=args=>new Promise((resolve,reject)=>{
+ const p=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y',...args],{stdio:['ignore','ignore','pipe']});let fehler='';
+ p.stderr.on('data',d=>{fehler=(fehler+d).slice(-6000)});p.on('error',reject);p.on('exit',c=>c?reject(Error('ffmpeg: '+fehler)):resolve());
+});
+export function argumente(args){
+ const [id,...rest]=args;if(!id||!/^[-a-z0-9]+$/.test(id))throw Error('Aufruf: kurs-film.mjs <id> --format quer|hoch --stumm oder --clips-dir <Export>');
+ const opt={id,format:'quer',stumm:false};
+ for(let i=0;i<rest.length;i++){
+  const a=rest[i];if(a==='--stumm'){opt.stumm=true;continue}
+  if(!['--format','--film-dir','--clips-dir'].includes(a)||!rest[i+1]||rest[i+1].startsWith('--'))throw Error('Unbekannter oder unvollständiger Parameter: '+a);
+  opt[{'--format':'format','--film-dir':'filmDir','--clips-dir':'clipsDir'}[a]]=rest[++i];
+ }
+ if(!FORMATE[opt.format])throw Error('Format muss quer oder hoch sein.');
+ if(opt.stumm&&opt.clipsDir)throw Error('--stumm und --clips-dir schließen einander aus.');
+ if(!opt.stumm&&!opt.clipsDir)throw Error('Stimme-B-Export fehlt: --clips-dir <Export> oder --stumm verwenden.');
+ if(opt.filmDir)pruefeFilmordner(opt.filmDir);
+ return opt;
+}
+export function zugzeile(h=[]){
+ const paare=[];for(const m of h){const n=m.before?.split(' ')[5]||Math.floor(paare.length/2)+1;
+  if(m.color==='w')paare.push(`${n}. ${de(m.san)}`);else if(paare.length&& !paare.at(-1).includes('…') && /\d+\. /u.test(paare.at(-1)))paare[paare.length-1]+=' '+de(m.san);else paare.push(`${n}… ${de(m.san)}`);
+ }
+ // Letzte drei Zugpaare passen auch hochkant; die Stellung zeigt stets alle Züge.
+ return paare.slice(-3).join('  ');
+}
+export function folgenbilder(F,werte){
+ return bilder(F).map((b,nr)=>{
+  const cp=werte[b.fen]?.[0];if(!Number.isFinite(cp))throw Error('Bewertung fehlt für Bild '+nr);
+  return {...b,nr,zeile:zugzeile(b.h),wert:leiste(cp),weiss:cp>=0,vorwert:Number.isFinite(werte[b.zug?.before]?.[0])?leiste(werte[b.zug.before][0]):null,vorweiss:(werte[b.zug?.before]?.[0]??0)>=0,felder:[]};
+ });
+}
+const lesezeit=text=>Math.max(2,Math.ceil(((text||'').trim().split(/\s+/u).filter(Boolean).length/2.5+1)*FPS)/FPS);
+// Alle Zeiten entstehen in ganzen Videobildern. Die Pause verrät weder Zug noch Pfeile der Antwort.
+export function drehplan(P,{format='quer',dauer=()=>0}={}){
+ if(!FORMATE[format])throw Error('Format muss quer oder hoch sein.');
+ if(!Array.isArray(P)||!P.length)throw Error('Keine Bilder im Kurs.');
+ const s=[];
+ for(const [i,b]of P.entries()){
+  if(!b.k?.trim()||!b.fen)throw Error('Kapitel oder Stellung fehlt in Bild '+i);
+  if(b.frage){
+   if(!b.zug?.before)throw Error('Frage braucht eine Stellung vor dem Lösungszug.');
+   const frage=typeof b.frage==='object'?b.frage.q:'Was spielst du?';
+   s.push({...b,fen:b.zug.before,last:null,a:[],felder:[],m:'',zeile:zugzeile((b.h||[]).slice(0,-1)),
+    wert:b.vorwert||{t:'',p:50},weiss:b.vorweiss??true,text:frage||'Was spielst du?',phase:'frage',frames:5*FPS,ton:null});
+  }
+  const text=b.text||'',ton=dauer(text),sek=Math.max(lesezeit(text),ton?ton+1:0);
+  if(!Number.isFinite(sek)||!Number.isFinite(ton)||ton<0)throw Error('Ungültige Sprechdauer.');
+  s.push({...b,phase:b.frage?'antwort':'text',frames:Math.ceil(sek*FPS),ton:text||null});
+ }
+ // Kapitel bekommen mindestens zehn Sekunden; kein künstlicher Kapitelwechsel.
+ for(let i=0;i<s.length;){let j=i+1;while(j<s.length&&s[j].k===s[i].k)j++;
+  const frames=s.slice(i,j).reduce((a,b)=>a+b.frames,0);if(frames<10*FPS)s[j-1].frames+=10*FPS-frames;i=j;
+ }
+ let t=0;const zeitleiste=s.map(b=>{const t0=t/FPS;t+=b.frames;return {nr:b.nr,k:b.k,t0,t1:t/FPS}});
+ if(format==='hoch'&&t>180*FPS)throw Error('Hochkant länger als drei Minuten. Eine echte Kurzfassung wählen; keine Lesezeit kürzen.');
+ return {szenen:s,zeitleiste,frames:t,sekunden:t/FPS};
+}
+// Nur feste lokale Assets. Dieser Server kann weder Profil/Plan noch Tonarchive ausliefern.
+export function dateiFuerURL(url){
+ let name;try{name=decodeURIComponent(new URL(url,'http://127.0.0.1:8992').pathname)}catch{return null}
+ if(!['/tools/kurs-film.html','/board.js','/chess.js','/explain.js','/style.css'].includes(name)&&!/^\/pieces\/[wb][KQRBNP]\.svg$/.test(name))return null;
+ const p=path.join(ROOT,name);return fs.realpathSync(p)===p?p:null;
+}
+async function server(){
+ const srv=http.createServer((q,r)=>{try{const p=dateiFuerURL(q.url);if(!p){r.writeHead(404);return r.end()}
+  const type={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
+  r.writeHead(200,{'content-type':type[path.extname(p)]});r.end(fs.readFileSync(p));
+ }catch{r.writeHead(404);r.end()}});
+ await new Promise((ok,no)=>{srv.once('error',no);srv.listen(8992,'127.0.0.1',ok)});return srv;
+}
+function browser(profil){
+ const chrome=process.env.CHROME||['/usr/bin/chromium','/usr/bin/google-chrome','/home/benjamin_graf/.local/bin/chromium'].find(p=>fs.existsSync(p));
+ if(!chrome)throw Error('Chrome/Chromium fehlt (CHROME setzen).');
+ // CDP über Pipes, damit kein weiterer lokaler Serverport belegt wird. Software-Rendering ohne GPU.
+ const ch=spawn(chrome,['--headless=new','--remote-debugging-pipe','--disable-gpu','--disable-background-networking','--no-first-run','--no-default-browser-check','--hide-scrollbars','--user-data-dir='+profil,'about:blank'],{stdio:['ignore','ignore','pipe','pipe','pipe']});
+ let nr=0,puffer='',stderr='';const offen=new Map();
+ const fehler=e=>{for(const p of offen.values()){clearTimeout(p.timer);p.no(e)}offen.clear()};
+ ch.stderr.on('data',d=>{stderr=(stderr+d).slice(-3000)});ch.on('error',fehler);ch.on('exit',()=>fehler(Error('Chromium beendet: '+stderr)));ch.stdio[3].on('error',fehler);
+ ch.stdio[4].setEncoding('utf8');ch.stdio[4].on('data',d=>{puffer+=d.toString();let k;while((k=puffer.indexOf('\0'))>=0){const raw=puffer.slice(0,k);puffer=puffer.slice(k+1);if(!raw)continue;
+  let m;try{m=JSON.parse(raw)}catch{fehler(Error('Ungültige Browserantwort'));continue}
+  const p=offen.get(m.id);if(p){clearTimeout(p.timer);offen.delete(m.id);m.error?p.no(Error(m.error.message)):p.ok(m.result)}
+ }});
+ const cdp=(method,params={},sessionId)=>new Promise((ok,no)=>{const id=++nr,timer=setTimeout(()=>{offen.delete(id);no(Error('Browser-Zeitlimit: '+method))},30000);
+  offen.set(id,{ok,no,timer});ch.stdio[3].write(JSON.stringify({id,method,params,sessionId})+'\0');});
+ return {cdp,async close(){if(ch.exitCode!==null||ch.signalCode)return;const ende=new Promise(r=>{if(ch.exitCode!==null||ch.signalCode)r();else ch.once('exit',r)});
+  await cdp('Browser.close').catch(()=>ch.kill());await ende;}};
+}
+// Ein externer Export verwendet dasselbe Packformat wie voice.js. Reale Pfade müssen außerhalb des Repos bleiben.
+export function ladeStimme(dir,decode=bytes=>ff(['-i','pipe:0','-f','s16le','-ac','1','-ar',String(HZ),'-'],{input:bytes})){
+ const eingabe=path.resolve(dir);
+ if(eingabe.split(path.sep).some(p=>['.cache','audio','_scratch'].includes(p)))throw Error('Stimme-B-Export muss außerhalb der Tabu-Pfade liegen.');
+ const root=fs.realpathSync(eingabe),repo=fs.realpathSync(ROOT);
+ if(root===repo||root.startsWith(repo+path.sep)||root.split(path.sep).some(p=>['.cache','audio','_scratch'].includes(p)))throw Error('Stimme-B-Export muss außerhalb des Repositorys und der Tabu-Pfade liegen.');
+ const lokal=name=>{if(typeof name!=='string'||path.basename(name)!==name||name.startsWith('.'))throw Error('Ungültiger Name im Stimme-B-Export.');
+  const p=path.join(root,name),real=fs.realpathSync(p);if(!real.startsWith(root+path.sep)||real.split(path.sep).some(p=>['.cache','audio','_scratch'].includes(p)))throw Error('Stimme-B-Export verlässt seinen Ordner oder zeigt auf einen Tabu-Pfad.');return real};
+ const A=JSON.parse(fs.readFileSync(lokal('index.json'),'utf8'));
+ if(A.stimme!=='B'||A.type!=='audio/mp4'||!Array.isArray(A.packs)||!A.clips)throw Error('Stimme-B-Export braucht stimme:B, type:audio/mp4, packs und clips.');
+ const cache=new Map();return text=>{
+  if(!text)return Buffer.alloc(0);if(cache.has(text))return cache.get(text);
+  const keys=segments(text,k=>Object.hasOwn(A.clips,hash(k)));if(!keys)throw Error('Stimme-B-Clip fehlt: '+text);
+  const pcm=Buffer.concat(keys.map(k=>{const z=A.clips[hash(k)];if(!Array.isArray(z)||z.length!==3||!z.every(Number.isSafeInteger))throw Error('Ungültiger Clipbereich.');
+   const [p,o,l]=z;if(p<0||p>=A.packs.length||o<0||l<=0)throw Error('Ungültiger Clipbereich.');
+   const bytes=fs.readFileSync(lokal(A.packs[p]));if(o+l>bytes.length)throw Error('Clipbereich außerhalb des Pakets.');return decode(bytes.subarray(o,o+l));}));
+  if(!pcm.length||pcm.length%2)throw Error('Ungültiger PCM-Ton.');cache.set(text,pcm);return pcm;
+ };
+}
+export function concatListe(bilder){
+ if(!bilder.length)throw Error('Keine Einzelbilder.');
+ const zeilen=bilder.map((b,i)=>{
+  if(!/^[a-zA-Z0-9._-]+$/.test(b.name)||!Number.isInteger(b.frames)||b.frames<1)throw Error('Ungültiges Einzelbild.');
+  // Das letzte Stützbild muss vor dem Schnitt liegen. Genau am Schnitt verwirft ffmpeg es,
+  // statt den vorherigen Stand bis zum Filmende zu halten (sichtbar an abweichender Dauer).
+  return `file '${b.name}'\noption framerate 30\nduration ${((b.frames-(i===bilder.length-1?1:0))/FPS).toFixed(9)}`;
+ });
+ zeilen.push(`file '${bilder.at(-1).name}'\noption framerate 30`);return zeilen.join('\n');
+}
+export function pruefeVideo(probe,format,sekunden){
+ const streams=probe.streams||[],v=streams.filter(s=>s.codec_type==='video');
+ if(v.length!==1||v[0].width!==FORMATE[format]?.width||v[0].height!==FORMATE[format]?.height||v[0].r_frame_rate!=='30/1')throw Error('Film hat falsche Maße oder Bildrate.');
+ if(!Number.isFinite(Number(probe.format?.duration))||Math.abs(Number(probe.format.duration)-sekunden)>1/FPS+.001)throw Error(`Filmdauer ${probe.format?.duration} s stimmt nicht mit der Zeitleiste (${sekunden} s) überein.`);
+}
+export async function render(F,P,opt){
+ const out=opt.filmDir?pruefeFilmordner(opt.filmDir):filmordner();fs.mkdirSync(out,{recursive:true});
+ const ton=opt.stumm?()=>Buffer.alloc(0):ladeStimme(opt.clipsDir);
+ const plan=drehplan(P,{format:opt.format,dauer:text=>ton(text).length/2/HZ});
+ const tmp=fs.mkdtempSync(path.join(out,'render-'));let srv,ch;
+ try{
+  srv=await server();ch=browser(path.join(tmp,'profil'));
+  const {targetId}=await ch.cdp('Target.createTarget',{url:'about:blank'}),{sessionId}=await ch.cdp('Target.attachToTarget',{targetId,flatten:true});
+  const c=(m,p)=>ch.cdp(m,p,sessionId),js=async expression=>{const r=await c('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||'Browser-JavaScript fehlgeschlagen');return r.result.value};
+  await c('Emulation.setDeviceMetricsOverride',{...FORMATE[opt.format],deviceScaleFactor:1,mobile:false});
+  await c('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:'dark'}]});
+  await c('Page.navigate',{url:'http://127.0.0.1:8992/tools/kurs-film.html'});
+  for(let i=0;!await js('window.bereit||false');i++){if(i>100)throw Error('Filmseite lädt nicht');await new Promise(r=>setTimeout(r,100))}
+  await js(`lade(${JSON.stringify({titel:F.titel,side:F.side,format:opt.format})})`);
+  const liste=[],spur=opt.stumm?null:Buffer.alloc(Math.ceil(plan.sekunden*HZ)*2);let nr=0,frame=0;
+  const foto=async (b,frames,rest=1)=>{await js(`bild(${JSON.stringify(b)},${rest})`);const name=String(nr++).padStart(6,'0')+'.jpg';
+   const {data}=await c('Page.captureScreenshot',{format:'jpeg',quality:94});fs.writeFileSync(path.join(tmp,name),Buffer.from(data,'base64'));
+   liste.push({name,frames});};
+  for(const b of plan.szenen){
+   if(b.phase==='frage'){for(let i=0;i<50;i++)await foto(b,3,1-i/50)}else await foto(b,b.frames);
+   if(spur&&b.ton){const pcm=ton(b.ton);pcm.copy(spur,Math.round(frame/FPS*HZ)*2)}frame+=b.frames;
+  }
+  fs.writeFileSync(path.join(tmp,'liste.txt'),concatListe(liste));
+  if(spur)fs.writeFileSync(path.join(tmp,'ton.pcm'),spur);
+  // Erst vollständig encodieren, dann fertige Dateien veröffentlichen. Bei Fehler bleibt kein halber Film zurück.
+  const name=F.id+'.'+opt.format,video=path.join(tmp,'film.mp4');
+  await lauf(['-f','concat','-safe','0','-i',path.join(tmp,'liste.txt'),...(spur?['-f','s16le','-ar',String(HZ),'-ac','1','-i',path.join(tmp,'ton.pcm')]:[]),
+   '-r',String(FPS),'-c:v','libx264','-threads','4','-preset','veryfast','-crf','19','-pix_fmt','yuv420p',...(spur?['-ar','48000','-c:a','aac','-b:a','160k']:['-an']),'-t',String(plan.sekunden),'-movflags','+faststart',video]);
+  const probe=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_type,width,height,r_frame_rate','-show_entries','format=duration','-of','json',video],{encoding:'utf8'}));
+  pruefeVideo(probe,opt.format,plan.sekunden);
+  fs.writeFileSync(path.join(tmp,'zeit.json'),JSON.stringify(plan.zeitleiste,null,2)+'\n');
+  fs.renameSync(video,path.join(out,name+'.mp4'));fs.renameSync(path.join(tmp,'zeit.json'),path.join(out,name+'.json'));
+  return {video:path.join(out,name+'.mp4'),zeitleiste:path.join(out,name+'.json'),sekunden:plan.sekunden};
+ }finally{if(ch)await ch.close();if(srv)await new Promise(r=>srv.close(r));fs.rmSync(tmp,{recursive:true,force:true,maxRetries:3,retryDelay:100})}
+}
+export async function main(args=process.argv.slice(2)){
+ const opt=argumente(args),F=FOLGEN.find(f=>f.id===opt.id);if(!F)throw Error('Folge nicht gefunden: '+opt.id);
+ const werte=JSON.parse(fs.readFileSync(path.join(ROOT,'folgen-wert.json'),'utf8'));
+ return render(F,folgenbilder(F,werte),opt);
+}
+if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){
+ main().then(r=>console.log(JSON.stringify(r))).catch(e=>{console.error(e.message);process.exitCode=1});
+}

@@ -1,17 +1,17 @@
 {
   "lane": "kf",
-  "ready": "47fe4104f10d383408863b5bc3f0d6300699c3b1",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
-    "Bestands-Gate außerhalb KF: tests/be-messung.test.mjs scheitert am schreibgeschützten uv-Benutzercache; tests/syntax.test.mjs an spawnSync /usr/bin/node EPERM. tests/profil.test.mjs und tests/varianten.test.mjs erhalten in spawnSync-Prüfungen leere statt erwarteter Ausgaben. Volles Gate: 148/152 Testdateien grün, neuer KF-Test grün; tools/check.mjs grün mit drei bestehenden Hinweisen. Runner bitte volles Gate außerhalb der Sandbox fahren; Details/Logs in lanes/status/kf.md. Keine Änderung dieser Dateien durch KF.",
-    "Für den späteren Ton von KF.1 bitte Stimme-B-Clips samt Zuordnung außerhalb von audio/ und .cache/ bereitstellen; beide sind dieser Spur ausdrücklich tabu. Die stumme Renderstrecke kann unabhängig gebaut werden. Keine Shared-File-Änderung für KF.3 nötig."
+    "Runner: Volles Gate außerhalb der Sandbox fahren. KF-Tests grün (9 Einzeltests sowie beide KF-Dateien im Gesamt-Gate), tools/check.mjs grün mit drei bestehenden Hinweisen. Gesamt-Gate zuletzt 149/154: bekannte Bestandsfehler in be-messung/profil/syntax/varianten und zusätzlich kg-warnung; kg-warnung danach isoliert 5/5 grün. Alle fünf Testdateien unverändert gegenüber main. Details und Logs: lanes/status/kf.md. Bereitmeldung nach den Regeln für Sandbox-/Bestandsbefunde.",
+    "Integrator: Für späteren echten Ton einen separaten Stimme-B-Packexport außerhalb von Repository, audio/, .cache/ und _scratch/ bereitstellen. Format wie voice.js, index.json zusätzlich stimme:B; CLI --clips-dir. Dokumentiert in docs/meisterkurse/film.md. KF.2 und KF.4 sind davon unabhängig. Keine Shared-File-Änderung für KF.1 nötig."
   ],
   "questions": [],
-  "next": "KF.1: tools/kurs-film.mjs und tools/kurs-film.html mit vorhandenen Folgen über Fo.bilder bauen, zuerst --stumm. Quer 1920×1080, hoch 1080×1920, Brett/Bewertungsleiste/Pfeile/Felder/Zeichen; Frage fünf Sekunden mit Balken, dann Auflösung. Zeitleiste <id>.<format>.json als lückenlose [{nr,k,t0,t1}] in Sekunden ausgeben. KF.3 ist fertig: tools/kurs-meta.mjs liest diese Zeitleiste, verlangt mindestens drei Kapitel mit je zehn Sekunden. Nur Port 8992, nie audio/ oder .cache/ lesen. Antworten unter /mnt/c/ai/Schachcoach/handoff/answers/kf.md prüfen (bisher nicht vorhanden).",
+  "next": "KF.2: Automatisierten Browser-Bildtest unter tests/kurs-film*.mjs bauen: drei Einzelbilder je Format aus einer vorhandenen Folge, Maße/Textüberlauf/vollständiges Brett prüfen, bei fehlendem ffmpeg ausdrücklich überspringen. Probevideos und vier bereits angesehene Bilder liegen unter /tmp/schachcoach-kurse/film/kf-probe/ (siehe Status). Je Format drei Bilder erzeugen, ansehen und dokumentieren; KF.2 ist noch offen. Server nur Port 8992. Zuerst Antwortdatei /mnt/c/ai/Schachcoach/handoff/answers/kf.md prüfen (fehlte bisher). KF.1 und KF.3 sind abgeschlossen; danach KF.4, KU-Umstellung erst KF.5.",
   "round": {
     "turns": 1,
-    "minutes": 12,
+    "minutes": 35,
     "account": "x2"
   }
 }
