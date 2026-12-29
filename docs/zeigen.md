@@ -374,11 +374,11 @@ Kofferpacken-Fälle waren alle Antwortknöpfe der Mehrfachwahl (Ausnahme „Antw
 gezeigt“); keine Frage und keine Erklärung `w` im Kofferpacken ist offen.
 
 <!-- ohne:anfang -->
-Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 245 offene Texte, 178 bewusst nicht gezeigt.
+Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 242 offene Texte, 178 bewusst nicht gezeigt.
 
 | Übungsform | offen | bewusst nicht gezeigt | Beispiele (offen) |
 |---|--:|--:|---|
-| Lektion | 245 | 149 | „Ein Doppelschritt vor dem König.“ „Genauso gut. Die Dame kommt dann einen Zug später.“ „Der schwarzfeldrige Läufer.“ |
+| Lektion | 242 | 149 | „Ein Doppelschritt vor dem König.“ „Genauso gut. Die Dame kommt dann einen Zug später.“ „Der schwarzfeldrige Läufer.“ |
 | Warum | 0 | 0 | – |
 | Kofferpacken | 0 | 25 | – |
 | Repertoire | 0 | 0 | – |

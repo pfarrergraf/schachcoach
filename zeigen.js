@@ -132,7 +132,10 @@ const NEGVOR=/(?<![\p{L}])(nicht|kein\p{L}*)\s+(?:mit\s+)?\p{L}+\s+(?:\p{L}+\s+)
 // Hauptwörter („Stellung“, „Sicherheit“). „mit dem …“ ist das Werkzeug (eigen), „gegen die …“ das Ziel (gegnerisch).
 const VEND=String.raw`(?:e|e?st|e?t|en|n)?(?![\p{L}])`;
 const WIRKT=new RegExp(String.raw`(?<![\p{L}])(?:(?<e>(?:bring|zieh|stell|setz|führ|sicher|aktivier|verbind|schaff|rett|behalt)${VEND}|entwick(?:le|elst|elt|eln)|behält|behältst)|`+
- String.raw`(?<g>(?:greif|jag|frag|befrag|vertreib|verjag|fessel)${VEND}|triff|triffst|trifft|treffen)|(?<n>nimm|nimmst|nimmt|nehmen|schlag|schlage|schlägst|schlägt|schlagen)|(?<h>hol${VEND}))(?![\p{L}])`,'giu');
+ String.raw`(?<g>(?:greif|jag|frag|befrag|vertreib|verjag|fessel)${VEND}|fessle|triff|triffst|trifft|treffen)|(?<n>nimm|nimmst|nimmt|nehmen|schlag|schlage|schlägst|schlägt|schlagen)|(?<h>hol${VEND}))(?![\p{L}])`,'giu');
+// Tausch nur im Tipp (geschlagen()): „Tausche den Springer.“ meint die Figur, die der gesuchte Zug schlägt; ohne ihn ist offen, ob
+// die eigene oder die gegnerische gemeint ist („Tausche den schlechten Läufer.“)
+const TAUSCHT=new RegExp(String.raw`(?<![\p{L}])(?<t>tausch${VEND})(?![\p{L}])`,'giu');
 const DU=/(?<![\p{L}])du(?![\p{L}])/iu,ER=/(?<![\p{L}])(?:er|sie|Weiß|Schwarz)(?![\p{L}])/iu,ZUGFRAGE=/^\s*Welche[rs]?\s+(?:\p{L}*zug|Schach)(?![\p{L}])/iu,
  BEFEHL=/^\s*(?:(?:erst|zuerst|jetzt|nun|dann|noch|also|lieber)\s+)?$/iu,
  LUECKE=/^\s*(?:(?:du|dir|jetzt|erst|zuerst|noch|wieder|erneut|zugleich|gleich|gleichzeitig|dann|nun|auch|sofort|zügig|einfach|also|lieber|danach|dabei|ruhig|endlich|nur)\s+)*$/iu;
@@ -209,7 +212,7 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
    else if(nom&&!li&&l0&&l0.typ==k.typ&&pos.get(l0.feld)?.type==k.typ&&pos.get(l0.feld).color==seite)return l0.feld;
    else if(nom&&!vt.slice(0,m.index).trim()&&/^\s*[.!]?\s*$/.test(S.text.slice(k.b-S.von)))c=seite;
    if(WEG.test(S.text))return null;
-   // ZG.10 Angriff durch den Zug: im Tipp der gesuchte Zug (opt.ziel), nach dem eigenen Zug dieser (opt.letzter) – „Greif den Läufer an.“,
+   // ZG.10 Angriff durch den Zug: im Tipp der gesuchte Zug (opt.ziel), nach dem eigenen Zug dieser (opt.letzter) – „Greif den Läufer an.“, „Fessle den Springer.“,
    // „Du vertreibst den Springer.“, „Die Dame muss ziehen.“ meinen die gegnerische Figur dieser Art, die er angreift, wenn es genau eine ist.
    // Nur in der Stellung, in der der Satz beginnt, und nicht als Werkzeug („mit dem Läufer“).
    {const tl=vt.slice(0,m.index),cl=tl.slice(tl.search(/[^,;:]*$/)),v=[...cl.matchAll(WIRKT)].at(-1),nach=S.text.slice(k.b-S.von);
@@ -244,15 +247,15 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
    // Geschlecht des Begleitworts: die Dame ist die einzige weibliche Figur („mit der Dame“, „deine Dame“, aber „der Turm“)
    const w=ZIEHT[i].exec(vt).groups?.n?.toLowerCase();if(w&&(k.typ=='q')!=(/^(die|deine|deiner)$/.test(w)||w=='der'&&i==3)||w=='das')return null;
    return basis.get(zm.from)?.type==k.typ?zm.from:null};
-  // ZG.10 Tipp mit Schlagen („Nimm den Läufer.“, „Schlag den Bauern.“, „Hol dir den Bauern.“): die Figur, die der gesuchte Zug schlägt –
+  // ZG.10 Tipp mit Schlagen („Nimm den Läufer.“, „Schlag den Bauern.“, „Hol dir den Bauern.“, „Tausche den Springer.“): die Figur, die der gesuchte Zug schlägt –
   // nur als Befehl oder du-Form (handelt), Art, Farbe und Linie passend, nicht in Mehrzahl oder wenn sie weg ist. Wie gesucht() auch,
   // wenn der Satz den Zug umschreibt (exf6 als einziger Zug, der einen Springer schlägt): verdeckt() nimmt den Zug, die Marke bleibt.
   const geschlagen=k=>{if(!zm?.captured||zm.captured!=k.typ||lage(stand)!=lage(f0)||WEG.test(S.text))return null;
    const vt=S.text.slice(0,k.a-S.von),m=DET.exec(vt);if(!m)return null;const a=m[1].toLowerCase(),nm=S.text.slice(k.a-S.von,k.b-S.von);
    if(/^(Damen|Türme|Türmen|Springern|Läufern)$/.test(nm)||k.typ!='q'&&/^(die|deine|seine|ihre)$/.test(a)||nm=='Bauern'&&a=='der'||/^dein/.test(a))return null;
    if(m[2]&&(/^w/i.test(m[2])?'w':'b')==zm.color||/^(sein|ihr)/.test(a)&&T.some(x=>x.t=='seite'&&x.c&&x.a<k.a))return null;
-   const tl=vt.slice(0,m.index),cl=tl.slice(tl.search(/[^,;:]*$/)),v=[...cl.matchAll(WIRKT)].at(-1);
-   if(!v||!(v.groups.n||v.groups.h&&/(?<![\p{L}])(?:dir|zurück)(?![\p{L}])/iu.test(S.text))||!handelt(v,cl,S.text)||!LUECKE.test(cl.slice(v.index+v[0].length)))return null;
+   const tl=vt.slice(0,m.index),cl=tl.slice(tl.search(/[^,;:]*$/)),v=[...cl.matchAll(WIRKT),...cl.matchAll(TAUSCHT)].sort((x,y)=>x.index-y.index).at(-1);
+   if(!v||!(v.groups.n||v.groups.t||v.groups.h&&/(?<![\p{L}])(?:dir|zurück)(?![\p{L}])/iu.test(S.text))||!handelt(v,cl,S.text)||!LUECKE.test(cl.slice(v.index+v[0].length)))return null;
    const s=zm.flags.includes('e')?zm.to[0]+zm.from[1]:zm.to;return!m[3]||s[0]==m[3]?s:null};
   const besitz=i=>{const v=T[i-1];return v&&v.t=='seite'&&v.poss&&/^\s*$/.test(text.slice(v.b,T[i].a))?farbe(v):null};
   const rel=i=>{const k=T[i];let j=i+1,sub=null,sc=null;
