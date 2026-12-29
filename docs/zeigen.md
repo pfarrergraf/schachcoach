@@ -318,6 +318,12 @@ Fehlt die Farbe im Text, entscheidet die Beziehung im Satz (ZG.10, vierter Teil)
   die …“ das Ziel (gegnerisch, nicht beim Tausch „den Läufer gegen den Springer“).
 - Unter zwei gleichen entscheidet nur eine Beziehung, die am Brett stimmt: angegriffen, gibt Schach, kann geschlagen werden;
   nennt der Satz ein Ziel („Entwickle den Springer nach f3.“), die Figur, die dort steht oder hinkann.
+- Angriff durch den Zug (ZG.10, zwölfter Teil): Im Tipp der gesuchte Zug (`opt.ziel`), nach dem eigenen Zug dieser
+  (`opt.letzter`, etwa bei „Auch gut: …“). Nach Greif, Jag, Frag, Vertreib, Verjag, Fessel, Triff („Greif den Läufer an.“,
+  „Du vertreibst den Springer.“, „Ein Bauer greift die Dame an.“) oder vor „wird vertrieben“, „muss (wieder) ziehen“, „muss
+  weichen“, „… zur Rede“ („Die Dame muss ziehen.“, „Du stellst den Läufer gleich zur Rede.“) bekommt die gegnerische Figur der Art
+  die Marke, die die Figur dieses Zugs angreift, auch unter zwei gleichen. Das gilt nur, wenn es genau eine ist, nur in der
+  Stellung, in der der Satz beginnt, und nicht nach „mit dem …“. Eine Frage hat keinen gesuchten Zug und bekommt so nichts.
 
 Nichts bekommt eine Marke:
 
@@ -363,11 +369,11 @@ Kofferpacken-Fälle waren alle Antwortknöpfe der Mehrfachwahl (Ausnahme „Antw
 gezeigt“); keine Frage und keine Erklärung `w` im Kofferpacken ist offen.
 
 <!-- ohne:anfang -->
-Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 278 offene Texte, 178 bewusst nicht gezeigt.
+Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 253 offene Texte, 178 bewusst nicht gezeigt.
 
 | Übungsform | offen | bewusst nicht gezeigt | Beispiele (offen) |
 |---|--:|--:|---|
-| Lektion | 278 | 149 | „Ein Doppelschritt vor dem König.“ „Greif den Läufer an.“ „Genauso gut. Die Dame kommt dann einen Zug später.“ |
+| Lektion | 253 | 149 | „Ein Doppelschritt vor dem König.“ „Genauso gut. Die Dame kommt dann einen Zug später.“ „Der schwarzfeldrige Läufer.“ |
 | Warum | 0 | 0 | – |
 | Kofferpacken | 0 | 25 | – |
 | Repertoire | 0 | 0 | – |
