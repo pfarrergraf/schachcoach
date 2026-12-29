@@ -1,14 +1,16 @@
 {
  "lane": "kz",
- "ready": "5207b66",
+ "ready": "0cf6273",
  "done": false,
  "waits_on": [],
- "wiring": [],
+ "wiring": [
+  {"datei": "tools/stimme.mjs", "was": "Zeile 69: festeSaetze(..., Object.keys(KS.DATEIEN).map(Number)) nimmt nur Stufe 0 bis 5. Stufe 6 (Turnierwissen, REGELN) lädt ladeStufen() jetzt selbst; zur Vertonung statt der DATEIEN-Schlüssel S.STUFEN.map(s=>s.id) übergeben", "zeilen": 1}
+ ],
  "questions": [],
- "next": "KZ.11 (TASKS.md, Abschnitt KZ): Turnierwissen (Stufe 6), Rätsel, Tagesplan und Partie mit Uhr an die Kinderansicht anschließen, in kleinen Scheiben (a) bis (d). Alles aus der früheren Verdrahtungsliste ist vom Integrator erledigt (voice.js, Test, Schnittstelle, Vertonung, Fassung 55).",
+ "next": "KZ.11 (b) Rätsel (TASKS.md, Abschnitt KZ): Kachel „Aufgaben“ auf der Startseite (heute BALD.aufgaben in kinder/ansicht.js) führt zu „Rätsel“: fünf Aufgaben aus kinder/aufgaben.json ({v, themen:{<thema>:[[id, fen, zuege, schwierigkeit]]}}) am Stück, nur Themen, die schon gelernt sind (stand.fertig / Prüfungsergebnis), Schwierigkeit steigt und fällt mit den Antworten, falsch Gelöstes kommt wieder (Karten in lernen.js wie bei den Lektionen, KARTEN in kinder/lauf.js), ruhige Rückmeldung mit Lösung auf dem Brett. Neuer Ablauf in kinder/lauf.js, LAEUFE in ansicht.js ergänzen, aufgaben.json in sw.js Liste F, neue feste Sätze in festeSaetze. Danach (c) Tagesplan für den großen Knopf, (d) Partie mit Uhr; Browserprüfung 390×800 und 820×1180 am Ende für (a) bis (d). KZ.11 erst nach (d) abhaken.",
  "round": {
-  "turns": 40,
-  "minutes": 35,
+  "turns": 30,
+  "minutes": 25,
   "account": "c1"
  }
 }
