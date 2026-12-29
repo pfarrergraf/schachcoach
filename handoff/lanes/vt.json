@@ -1,19 +1,20 @@
 {
   "lane": "vt",
-  "ready": "83d41e89ac92856b216fc58fddd74affb6f43121",
-  "ready_base": "f7510c55379414a18ff900fc00aa313bf9a3d48e",
+  "ready": "7bbcf8df5aeb3dcad3fd79d65e2fbb930116cbc1",
+  "ready_base": "71f6d3e2d2fdc2356314e7be500c60af736c99e6",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "tools/stimme.mjs: Sätze der Vertiefung und Namen (Stand VT.8 b: 212 + 334 Sätze). Import: import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js'; und bilder zum vorhandenen Import aus '../folgen.js'. Zwei Zeilen neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t); (LESSONS ist dort PATH; texte() liefert schon mit de(), Namen enthalten keine Züge).",
+    "tools/stimme.mjs: Sätze der Vertiefung und Namen (Stand VT.8 a: 213 + 334 Sätze; neu fest: FEST.nochmal, die Sätze mit Zug oder Zahl bleiben stumm). Import: import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js'; und bilder zum vorhandenen Import aus '../folgen.js'. Zwei Zeilen neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t); (LESSONS ist dort PATH; texte() liefert schon mit de(), Namen enthalten keine Züge).",
     "docs/kompetenz.md, Abschnitt „Antwort (Übungskanal)“, 1 Satz: Antworten der Vertiefung (VT.5, vertiefung-lauf.js uebergabe) sind gewöhnliche Zugkarten-Antworten {k:'a', y:'zug', id:'z|<epd>|<SAN>', o, s:3, kp:'eroeffnung'?(aus kompetenzVon), e?} – keine neue Antwortart, kein u; Herkunft nur am Ziel der Karte (ziel.runde='vertiefung', ziel.l='vt:<zuege>').",
-    "be (BE.33 c), kein Shared File: gemeinsame Funktion für „ist ein stiller Zug“ ist Vt.zweck(fen, san, weiter) in vertiefung.js (rein, nur Brett; Bausteine rettet/zielt/vor/frei/oeffnet/nimmt, höchstens 2; leer = Satz weglassen). Satz: Vt.satzZug(fen, san, null, weiter) liefert null statt „still“."
+    "be (BE.33 c), kein Shared File: gemeinsame Funktion für „ist ein stiller Zug“ ist Vt.zweck(fen, san, weiter) in vertiefung.js (rein, nur Brett; Bausteine rettet/zielt/vor/frei/oeffnet/nimmt, höchstens 2; leer = Satz weglassen). Satz: Vt.satzZug(fen, san, null, weiter) liefert null statt „still“.",
+    "Hinweis, kein Muss: vertiefung.json ist durch das neue Feld moegl (VT.8 a, Werte aller Züge an jeder Frage) von 14 kB auf 104 kB gewachsen (gzip 35 kB) und wird in app.js beim Start für registriere geladen. Falls das stört: moegl in eine eigene Datei, die erst „Mehr wissen“ lädt (Laden in app.js, Liste in sw.js) – sag Bescheid, dann baue ich das Werkzeug und Vt.daten um."
   ],
   "questions": [],
-  "next": "VT.8 (a) mit Pflichtfall 1.d4 e5 2.dxe5 Sc6 3.Lf4 (Frage „Schwarz spielt: Sc6. Was jetzt?“, vertiefung-lauf.js versuch/S.selbst): Urteil über den gespielten Zug mit Abstand (auch „geht auch“), was er zulässt, Folge auf dem Brett, dann Knopf „Weiter“; nach einem Fehler dieselbe Frage später noch einmal. Werte aus vertiefung-wert.json bzw. vorrat.js (auf main, Pakete vorrat/ noch nicht) – Zugriff nur in Vt.daten. Vorher coachpartie.js (co, auf main) ansehen: Urteil über den eigenen Zug (CO.1) nutzen, wenn passend. Danach VT.8 (g), (f), (c), (d), (e); dann VT.6 Browser 390x844 (siehe Statusbericht, Lücke Engine- statt Lektionszug), VT.7 Doku. VT.8 erst abhaken, wenn (a)–(g) fertig. Vl.ausspielen an die Coach-Partie (co, jetzt auf main) anschließen: eigene Scheibe nach VT.8.",
+  "next": "VT.8 (g): In den Fragen steht noch die Überschrift des letzten Abschnitts („De7“ bei der Frage nach Sc6) – nach S.zeige die Überschrift in #talk leeren oder durch den Titel des Wegs ersetzen (vertiefung-lauf.js, sitzung.zeige/rahmen), Test im Ablauf. Danach (f) Name bleibt innerhalb eines Eintrags (Zugweg), (c) zweite Ebene „Hier weiter vertiefen“ (Vorrat, sonst Werkzeug), (d) häufige Fehler des Gegners in der Verwertung, (e) eigene Fallen und Mattbilder zuerst; dann VT.6 Browser 390x844, VT.7 Doku. VT.8 erst abhaken, wenn (a)–(g) fertig. Vl.ausspielen an die Coach-Partie anschließen: eigene Scheibe nach VT.8. (a) ist fertig: Vl.urteil, S.selbst, Wiederholung in rahmen, Werte in E.moegl über Vt.daten(E).wert.",
   "round": {
-    "turns": 40,
-    "minutes": 35,
-    "account": "c3"
+    "turns": 75,
+    "minutes": 80,
+    "account": "c1"
   }
 }
