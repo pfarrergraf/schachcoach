@@ -21,7 +21,7 @@ function buehne({st,einstieg='ja',kind=()=>({ok:true}),weiter=()=>1}={}){
  const c={B,say:t=>log.say.push(t),ask:t=>t&&log.ask.push(t),pause:async()=>{},alive:()=>{if(!lebt)throw new Stop},tab:t=>{log.tab=t},start:(t,fn)=>fn(),
   acts:l=>{knoepfe=l.filter(Boolean);if(knoepfe.some(x=>x[0]===L.KNOPF.spaeter))setTimeout(antworte,0)},
   input:()=>new Promise(r=>{zug=r}),
-  choose:async l=>{const t=l.map(x=>x[0]);if(t.includes(L.KNOPF.ja))return einstieg;if(t.includes(L.KNOPF.weiter))return weiter(++n);return l.find(x=>x[2])?.[1]??l[0][1]}};
+  choose:async l=>{const t=l.map(x=>x[0]);log.knoepfe=t;if(t.includes(L.KNOPF.ja))return einstieg;if(t.includes(L.KNOPF.weiter))return weiter(++n);return l.find(x=>x[2])?.[1]??l[0][1]}};
  const h={app:()=>c,S:K.mitProbe({STUFEN:K.PROBE.STUFEN,lektionen:()=>[]}),gruppe:'k8',st,daten:DATEN,rate:()=>1,seite:(f,satz)=>{log.seite=f;log.satz=satz}};
  return{c,h,log,B,aus:()=>{lebt=false}}}
 
@@ -34,7 +34,8 @@ test('KZ.3 Einstieg „Ja“: Prüfung bis zum Ende, Ergebnis als Zahl, Ergebnis
  assert.ok(log.gezeigt.length>=P.MIN&&log.gezeigt.length<=P.MAX,'8 bis 14 Aufgaben: '+log.gezeigt.length);assert.equal(s.stufe,s.pruefung.ergebnis.stufe);assert.ok(s.stufe>=4,'alles richtig: weit oben');
  assert.equal(log.tab,'home');assert.equal(typeof log.seite,'function');const html=log.seite();assert.match(html,/data-kz="heim"/);assert.match(html,/Zum Start/);assert.match(html,/class="pg kd"/);
  assert.doesNotMatch(text(html),/\d/,'keine Zahl, keine Note');assert.match(text(html),/Das klappt schon/);assert.equal(log.satz,s.pruefung.ergebnis.satz.k8);
- assert.equal(K.naechster(s,h.S,'k8').art,'lektion','danach geht es mit einer Lektion weiter')});
+ assert.equal(K.naechster(s,h.S,'k8').art,'lektion','danach geht es mit einer Lektion weiter');
+ assert.deepEqual(log.knoepfe,[L.KNOPF.weiter],'nach der letzten Antwort nur „Weiter“')});
 
 test('KZ.3 alles falsch: tiefe Stufe, jede Rückmeldung ehrlich',async()=>{const st=speicher(),{h,log}=buehne({st,kind:()=>({ok:false})});
  await L.einstieg(h);const s=K.lesen(st);assert.ok(s.stufe<=1,'Stufe '+s.stufe);assert.ok(log.say.filter(t=>t.startsWith(L.SATZ.falsch)).length>=P.MIN)});

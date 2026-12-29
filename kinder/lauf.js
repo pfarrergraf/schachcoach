@@ -1,7 +1,7 @@
 // Abläufe der Kinderansicht auf der Bühne (KZ.3 ff.). Einstieg: „Weißt du schon, wie man Schach spielt?“; Prüfung über kinder/pruefung.js
 // (KL) mit Aufgaben am Brett (ziehen, Felder antippen, wählen), ehrlicher Rückmeldung mit Erklärung auf dem Brett, jederzeit „Später weiter“.
 // Der Stand (kinder/ansicht.js, STAND) wird nach jeder Antwort geschrieben; naechste(z) ist aus dem Zustand wiederholbar, also geht es
-// nach einem Abbruch mit derselben Aufgabe weiter. h (von einrichten): {app:()=>{B, say, ask, acts, choose, input, alive, start, tab},
+// nach einem Abbruch mit derselben Aufgabe weiter. h (von einrichten): {app:()=>{B, say, ask, acts, choose, input, alive, start, tab, talk},
 // S (Stufen), gruppe, seite(renderer, satz), rate(), st?, daten?}. st und daten geben Tests mit; im Browser localStorage und pruefung.json.
 import * as Zu from '../zugang.js';
 import {Chess} from '../chess.js';
@@ -49,7 +49,8 @@ async function pruefen(c,h){const st=speicher(h),g=h.gruppe;let P;
   const r=await aufgabe(c,a,g);c.alive();if(r.abbruch)return spaeter(c);
   const ok=P.richtig(a,r.eingabe);z=P.antwort(z,{ok,tipp:r.tipp,sek:r.sek});schreiben(st,{...lesen(st),pruefung:{z}});
   rueckmeldung(c,a,{...r,ok},g);
-  const w=await c.choose([[KNOPF.spaeter,'x'],[KNOPF.weiter,1,1]]);c.alive();c.B.arrows([]);c.B.hint([]);if(w==='x')return spaeter(c)}
+  // nach der letzten Antwort kein „Später weiter“: sonst fehlte das Ergebnis und die Prüfung hinge offen
+  const w=await c.choose([P.naechste(z)&&[KNOPF.spaeter,'x'],[KNOPF.weiter,1,1]].filter(Boolean));c.alive();c.B.arrows([]);c.B.hint([]);if(w==='x')return spaeter(c);c.talk?.replaceChildren()}
  const e=P.ergebnis(z),S=h.S,stufe=S.STUFEN.some(s=>s.id===e.stufe)?e.stufe:S.STUFEN.at(-1).id;
  schreiben(st,{...lesen(st),pruefung:{z,ergebnis:e},stufe});
  const satz=tx(e.satz,g),namen=await import('./stufen.js').then(m=>m.NAMEN,()=>({}));c.alive();

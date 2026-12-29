@@ -40,7 +40,7 @@ Der große Knopf führt beim ersten Mal auf die Bühne: „Weißt du schon, wie 
 „Fertig“), wählen. „Tipp“ zeigt die Hilfe und zählt halb, „Später weiter“ ist immer da. Nach jeder Antwort steht der Zustand
 im Stand; beim nächsten Mal geht es mit derselben Aufgabe weiter. Eine Aufgabe zählt höchstens 60 Sekunden. Am Ende eine
 Seite: was schon klappt, wo es losgeht, „Zum Start“. Einbau in app.js über `app:()=>({B, say, ask, acts, choose, input,
-pause, alive, start, tab})`; die Abläufe lädt die Ansicht erst beim Tippen.
+pause, alive, start, tab, talk})`; die Abläufe lädt die Ansicht erst beim Tippen.
 
 ### Stimme
 

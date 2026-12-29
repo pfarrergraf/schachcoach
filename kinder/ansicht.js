@@ -90,7 +90,7 @@ export const BALD={los:'Das kommt sehr bald. Dann fangen wir hier zusammen an.',
  spielen:'Bald spielst du hier gegen einen freundlichen Gegner.',aufgaben:'Bald gibt es hier kleine Rätsel für dich.'};
 export const baldHtml=({titel,satz,rate=1})=>`<div class="pg kd"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt" tabindex="-1">${esc(titel)}</h2><p class="kz-satz" id="kz-satz">${esc(satz)}</p>${leisteHtml(rate)}</div>`;
 
-// ---------- Im Browser: in app.js eingehängt. ctx: {S, save, vo, V, app?:()=>{B, say, ask, acts, choose, input, pause, alive, start, tab}}.
+// ---------- Im Browser: in app.js eingehängt. ctx: {S, save, vo, V, app?:()=>{B, say, ask, acts, choose, input, pause, alive, start, tab, talk}}.
 // app() wird erst im Ablauf gerufen (alive gehört zur laufenden Übung). Die Abläufe (kinder/lauf.js) lädt die Ansicht erst beim Tippen.
 // Liefert die Funktion für PAGES.home. Bindet einmal per Delegation an #page; tab() bleibt unberührt.
 export function einrichten(ctx){const{S,save,vo,V}=ctx,seite=document.querySelector('#page');let D=null,letzt='';document.body.classList.add('kind');
