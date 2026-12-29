@@ -1,17 +1,17 @@
 {
   "lane": "vt",
-  "ready": null,
-  "ready_base": null,
+  "ready": "4cedc426c4e26b1e64327881888ceb3dca85fb1d",
+  "ready_base": "aed5dafa75009ff146dbad4e1817065ff242a10a",
   "done": false,
   "waits_on": [],
   "wiring": [
     "tools/stimme.mjs: Sätze der Vertiefung und Namen (Stand VT.4: 208 + 334 Sätze). Import: import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js'; und bilder zum vorhandenen Import aus '../folgen.js'. Zwei Zeilen neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t); (LESSONS ist dort PATH; texte() liefert schon mit de(), Namen enthalten keine Züge)."
   ],
   "questions": [],
-  "next": "VT.4 Teil 2: Einbau in app.js (9 Zeilen frei). import * as Vl from './vertiefung-lauf.js'; Knopf 'Möchtest du mehr wissen?' am Ende von Lektion und 'Zeig mir' (E=Vt.fuer(d,{lektion:L.id}|{folge:F.id})[0]?.[1], d per need('vt','vertiefung.json',{})), Aufruf await Vl.mehrWissen({B,say,ask,acts,choose,input,pause,tick,alive,line,bar,talk:$('#talk'),hush:V.hush,quiet:V.quiet},E), danach Endbildschirm wiederherstellen; Knopf in der Namenskarte (sheet in der B.set-Hülle, Zeile 46) wenn Vt.eintragZu(d,fen,seite). Vorher main auf neue app.js-Zeilen (be, ru, zg) prüfen. Dann VT.4 in TASKS.md abhaken, Gate, ready setzen. Vorrat (vr) -> Vt.daten, Coach-Partie (co) -> Vl.ausspielen, sobald auf main.",
+  "next": "VT.5 Lernstand: Ergebnisse von Vl.mehrWissen ({weg,gefragt,richtig,verfehlt:[{fen,soll,ist}]}) an die vorhandenen Zugkarten geben (lernen.js, Karte z|<epd>|<SAN>, Vorbild Bm.uebergabe in baum.js), keine zweite Buchführung; verfehlte Antworten kommen als Karte wieder. Reine Funktion in vertiefung-lauf.js mit Test, in app.js nur der Aufruf in vtMehr (16 von 20 Zeilen belegt, 4 frei). Antwortart für docs/kompetenz.md unter wiring. Danach VT.6 (Browser 390x844, auch Namenskarte mitten in der Lektion) und VT.7 (Doku). Vorrat (vr) -> Vt.daten, Coach-Partie (co) -> Vl.ausspielen, sobald auf main.",
   "round": {
-    "turns": 30,
-    "minutes": 45,
+    "turns": 60,
+    "minutes": 80,
     "account": "c3"
   }
 }
