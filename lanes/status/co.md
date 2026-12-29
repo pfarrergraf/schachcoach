@@ -43,6 +43,19 @@
   Urteil `quelle 'linie'`), anderer brauchbarer Zug → Wahl „Zurück zur Falle“, ohne Werte verlässt er die Linie; Ende
   `falle`; `abschluss.bestanden` true/false/null. Pflichtfall Englund: Abzweigung nach 6.Sc3 → …Lb4 (Tb1, Tb3), …Sb4 (Sd4,
   nach …c5 Tb1), …Da3 (Sb5), je eigene Runde, Zug für Zug getestet; Linie mit Gegnerzug am Ende (69 von 248 Varianten): Antwort zählt, ohne Urteil nicht bestanden; Linie mit Matt am Ende bestanden (11 Tests, `tests/coachpartie-falle.test.mjs`, alle Varianten aller Quellen durchgespielt). Gate grün (734).
+- **CO.3 erledigt** (411e42d, 28bc429): `fallenLauf(ctx, falle, quellen, opt)` in `coachpartie-lauf.js` – Varianten nacheinander
+  (Kopf „Variante i von n“), nach dem Bestehen „Der Gegner kann auch anders angreifen. Nächste Variante?“ mit „Nächste Variante“ /
+  „Diese Variante noch einmal“ / „Fertig“; nicht bestanden oder ausgewichen: „Diese Variante noch einmal“ zuerst; bei der Wahl
+  neben der Linie „Zurück zur Falle“. Rückgabe `{varianten, bestanden[], alle, gesehen}` (einmal bestanden bleibt bestanden).
+  `app.js` (+7 Zeilen): „Selbst üben“ nach „Zeig mir“ → `falleAusFolge` (ohne Ergebnis wie bisher Kofferpacken), am Ende jeder
+  Fallen-Lektion neuer Knopf „Selbst üben“ → `falleAusLektion`; Quellen Baum, human, book, warum, Rechnung wie das Urteil
+  (je Aufruf neue Zeitgrenze, ein Speicher), Gegner außerhalb der Linie wie in der Partie. sw.js: `coachpartie.js`,
+  `coachpartie-lauf.js`, Fassung sc-52. 3 Tests (`tests/coachpartie-fallenlauf.test.mjs`). Gate grün (829, check ok).
+  Im Browser noch nicht geprüft (CO.7). Karten aus dem Abschluss werden noch nicht verbucht (CO.6).
+- Zielkonflikt (an den Integrator): `coachpartie.js` (CO.1) importiert `warum.js`; TE.10 (`tests/te.test.mjs`) verlangt, dass
+  `'warum.js'` nicht in der sw.js-Liste steht („warum.js lädt die App nicht“). Die App lädt es jetzt über `coachpartie.js`
+  mit; offline greift der Laufzeit-Cache des Service Workers. Fremder Test unverändert; `'warum.js'` in die Liste nur mit
+  angepasstem TE.10.
 - Vorrat (Spur vr, Antwort 29.12.): wird als Quelle `wert` übergeben – die Werte kommen an einer Stelle herein
   (`zeilen()` in `coachpartie.js`: erst `wert`, dann `rechne`); gerechnet wird nur, was der Vorrat nicht kennt.
 
@@ -73,7 +86,7 @@
 
 ## Nächster Schritt
 
-CO.3 Teil 2: `fallenLauf(ctx, falle, quellen, opt)` in `coachpartie-lauf.js` (Varianten nacheinander über `spiele`,
-Knöpfe „Nächste Variante“ / „Diese Variante noch einmal“ / „Fertig“, „Zurück zur Falle“ bei der Wahl), Test mit Schein-Kontext.
-Teil 3: „Selbst üben“ in `app.js` (Zeile ~809, `v=='k'` → Fallen-Runde statt `koffer`) mit Kontext wie `baumSparring`;
-dann sw.js-Dateiliste prüfen (check.mjs), CO.3 abhaken, `ready` setzen.
+CO.4 Einstiege: in „Mein Repertoire“ (app.js `bmKnopf`/Baum-Menü) „Mit dem Coach spielen“ als erster Weg je System
+(`coachLauf(ctxB(), {system}, quellen)`), Kofferpacken als „Linien festigen“ darunter; „Selbst üben“ am Ende von Lektionen
+(Fallen-Lektionen haben es schon); Baustein in „Heute“ über die vorhandene Bausteine-Schnittstelle (`plan.js` nur als wiring).
+app.js-Budget: noch 33 von 40 Zeilen.
