@@ -44,6 +44,12 @@ Aufgabenkasten und Statistik zählen nicht mit.
   der Zug übrig.
 - Annahme: Die Stimme spricht den ersten Satz nur, wenn es für ihn allein einen Clip gibt. Sonst bleibt sie still, denn
   `voice.js` bildet keine Ersatzstimme.
+- **Das kann ich schon** steht in der Leiste aus ZG.8, solange in der laufenden Übung eine solche Erklärung erschienen ist.
+  Der Knopf setzt die zuletzt erschienene Erklärung auf „dreimal gezeigt und seither richtig gelöst“ (`bekannt` in
+  `zeigen.js`). Ein Fehler danach macht sie wie jede andere wieder vollständig. Dann läuft der Ablauf weiter wie mit
+  **Überspringen**, still und ohne Vorführung. Er hält bei der nächsten Erklärung, die noch nicht sitzt; sie erscheint voll,
+  gesprochen und vorgeführt. Er hält auch beim nächsten Schritt des Lernenden (Zug oder Knopf). Andere Erklärungen und
+  Antworten bucht er nicht, und den Stand der Übung ändert er nicht.
 
 ## Abdeckung (ZG.4)
 
