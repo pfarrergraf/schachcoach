@@ -5,7 +5,7 @@ import * as V from './voice.js';import {repertoire,endgame,pieces,planKeys,endKe
 import * as Vt from './vertiefung.js';import * as Vl from './vertiefung-lauf.js';
 import {LESSONS,PATH,REP} from './lessons.js';import * as Vr from './varianten.js';import {de,principle,line as pvLine,mv,THEME,NAME} from './explain.js';
 import * as Zg from './zeigen.js';
-import * as Co from './coachpartie.js';import {fallenLauf,coachLauf,coachKnopf} from './coachpartie-lauf.js';
+import * as Co from './coachpartie.js';import {fallenLauf,coachLauf,coachKnopf,mitVorrat} from './coachpartie-lauf.js';
 const $=s=>document.querySelector(s),key=f=>f.split(' ').slice(0,4).join(' '),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>ymd(new Date()),rnd=a=>a[Math.random()*a.length|0];
 const DAY=864e5,datum=()=>{const d=new Date();return`${['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()]}, ${d.getDate()}. ${['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][d.getMonth()]}`.toUpperCase()};let K=null,LZ=null,PC=null,LP=null,IDX=null;
@@ -943,9 +943,9 @@ function koffer(g){start('Kofferpacken',async()=>{await lernen();await lwert();a
 const zm=l=>`<div class="list">${l.map(f=>`<button class="les" data-zm="${f.id}"><span class="tx"><b>${esc(f.titel)}</b><small>${esc(f.kurz)}</small></span><em class="${S.zm?.[f.id]?'':'verw'}">${S.zm?.[f.id]?'gesehen':'neu'}</em></button>`).join('')}</div>`;
 function zeigMir(id){const F=Fo.FOLGEN.find(f=>f.id==id),l=Fo.FOLGEN.filter(f=>f.side==F.side),N=l[l.indexOf(F)+1];start('Zeig mir',async()=>{vtAn();V.preload(F.id);const W=await need('fw','folgen-wert.json',{});alive();for(;;){await Fo.zeige({B,say,acts,bar,line,tick,alive:()=>alive(),talk:$('#talk'),hush:V.hush,quiet:V.quiet,wert:f=>wert(W[f]?.[0])},F);(S.zm??={})[F.id]=today();save();
  vtKnopf({folge:F.id});const v=await choose([N&&['Nächste Folge','n',1],['Noch einmal','w'],['Selbst üben','k',!N],['Fertig','x']].filter(Boolean));alive();if(v=='n')return zeigMir(N.id);if(v=='k'){const f=Co.falleAusFolge(F,{weiss:await baumHol('weiss'),schwarz:await baumHol('schwarz')});alive();return f?fallen(f):koffer(F.gruppe)}if(v=='x')return tab('lessons')}})}
-// CO.3: Fallen-Runde (coachpartie-lauf.js): der Coach stellt die Falle, du spielst selbst, Variante für Variante. Quellen wie baumSparring;
+// CO.3: Fallen-Runde (coachpartie-lauf.js): der Coach stellt die Falle, du spielst selbst, Variante für Variante. Quellen wie baumSparring, davor der Vorrat;
 // gerechnet wird wie beim Urteil (je Aufruf eine neue Zeitgrenze, ein Speicher), der Gegner außerhalb der Linie wie in der Partie
-const coLauf=async f=>{const T={weiss:await baumHol('weiss'),schwarz:await baumHol('schwarz')},H=await human(),Bk=await book(),c=new Map,q={baum:T,mensch:H,buch:Bk,warum:D.warum,rechne:(x,o={})=>rechner(URTEIL_BIS,c)(x,o),spiele:x=>gegner(new Chess(x),H,S.lvl)};alive();return f.pfad?fallenLauf(ctxB(),f,q):coachLauf(ctxB(),{system:f},q)};
+const coLauf=async f=>{const T={weiss:await baumHol('weiss'),schwarz:await baumHol('schwarz')},H=await human(),Bk=await book(),c=new Map,q=await mitVorrat({baum:T,mensch:H,buch:Bk,warum:D.warum,rechne:(x,o={})=>rechner(URTEIL_BIS,c)(x,o),spiele:x=>gegner(new Chess(x),H,S.lvl)},f.pfad?f:{system:f});alive();return f.pfad?fallenLauf(ctxB(),f,q):coachLauf(ctxB(),{system:f},q)};
 function fallen(f){start(f.pfad?'Selbst üben':'Mit dem Coach spielen',async()=>{await coLauf(f);alive();tab('lessons')})}
 // ---------- Kapitel (kapitel.js): eine Variante ganz lernen, zuschauen und selbst spielen
 const KAPN=['vorstoss'],KD={},KAP_FAELLIG=st=>Object.values(st.f).flatMap(x=>Object.values(x)).filter(x=>x.t<=Ln.tag()).length;

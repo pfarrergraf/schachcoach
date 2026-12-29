@@ -43,9 +43,9 @@ test('CO.7-Fall: alle drei Varianten nacheinander bestanden, nach jeder „Näch
  assert.equal(ctx.log.find(x=>x.art=='say'&&x.t==Co.FEST.naechste).v,Co.FEST.naechste)});
 
 test('Nicht bestanden: „Diese Variante noch einmal“ zuerst, dieselbe Variante kommt wieder; einmal bestanden bleibt bestanden',async()=>{
- // 6.Lc3?? zweimal (ohne Rechnung keine Folge auf dem Brett, darum kein „Zurücknehmen“), der Coach zeigt Sc3
+ // 6.Lc3?? zweimal: beim ersten Mal die Folge aus den vorgerechneten Werten (keine Rechnung), „Zurücknehmen“; dann zeigt der Coach Sc3
  const z=eigene(V[0]),i=z.indexOf('Nc3'),fehl=[...z.slice(0,i),'Bc3','Bc3',...z.slice(i+1)];
- const ctx=schein([...fehl,...z],[KNOPF.weiter,W,KNOPF.fertig]),e=await fallenLauf(ctx,englund,q,{rng:()=>0});
+ const ctx=schein([...fehl,...z],[KNOPF.zurueck,KNOPF.weiter,W,KNOPF.fertig]),e=await fallenLauf(ctx,englund,q,{rng:()=>0});
  const S=gesagt(ctx);assert.ok(S.includes(Co.FEST.nichtBestanden),S.join('\n'));
  assert.deepEqual(ctx.gewaehlt.slice(-2),[[W,N,KNOPF.fertig],[N,W,KNOPF.fertig]]);
  assert.deepEqual(e.alle.map(a=>a.bestanden),[false,true]);assert.deepEqual(e.bestanden,[true,null,null]);

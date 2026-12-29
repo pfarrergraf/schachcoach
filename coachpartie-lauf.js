@@ -4,6 +4,7 @@
 // Rechnung: rechne, spiele, wert, vorrat, name stehen in den Quellen (siehe coachpartie.js runde). Beschreibung: docs/coachpartie.md.
 import {Chess} from './chess.js';
 import * as Co from './coachpartie.js';
+import {lade as vorratLaden} from './vorrat.js';
 
 // Sätze ohne Platzhalter können aufgenommen werden und sprechen; alles mit Zug oder Zahl bleibt stumm (wie BE.23)
 const FESTE=new Set(Object.values(Co.FEST).filter(t=>!t.includes('{')));
@@ -14,6 +15,10 @@ const letzter=s=>{const h=s.hist.at(-1);if(h)return zugVon(h.fen,h.san);if(!s.vo
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // de (explain.js) wandelt Figuren nur nach Anfang, Leerzeichen, Punkt oder Klammer; „…Nf6“ (Züge von Schwarz) darum stückweise
 export const deText=(t,de)=>String(t).split('…').map(de).join('…');
+// Vorrat (Spur vr) als erste Quelle: Pakete zum Start laden ({system} oder Falle mit farbe) und als wert/vorrat vor die Quellen setzen.
+// Fehlt ein Paket (offline ohne Kopie, nicht gepackt), bleibt es bei Baum, human.json und Rechnung. lade: Tests geben eine eigene mit.
+export async function mitVorrat(quellen,start,lade=vorratLaden){const P=await Promise.all(Co.vorratIds(start).map(id=>lade(id).catch(()=>null)));
+ return{...quellen,...Co.vorratQuellen(P)}}
 // CO.4: Abschnitt „Üben“ der Gruppenseite (app.js): zuerst „Mit dem Coach spielen“ (data-cop -> fallen(system)), darunter k (das
 // Kofferpacken, „Linien festigen“); '' ohne System zur Gruppe und ohne k
 export const coachKnopf=(g,k='')=>{const id=Co.systemDerGruppe(g),b=id?`<button class="les kk" data-cop="${id}"><span class="tx"><b>Mit dem Coach spielen</b><small>Eine Partie ab dem ersten Zug. Der Coach ordnet jeden deiner Züge ein und antwortet wie echte Gegner.</small></span></button>`:'';
