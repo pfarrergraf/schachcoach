@@ -10,8 +10,9 @@ Offen: VT.6 (Browser 390×844), VT.7 (Doku). Gate grün im Worktree: `node --tes
 
 ## Nächster Schritt
 
-VT.6: Browserprüfung 390×844 (Port 8979) der vier Wege von „Mehr wissen“ an den vier Einträgen des Piloten. Danach VT.7 (Doku).
-`Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe nach VT.8.
+VT.9 sofort (Eröffnungsnamen in richtigem Deutsch; Textschluss 07:45). Danach VT.6: Browserprüfung 390×844 (Port 8979) der vier Wege von „Mehr wissen“ an den vier Einträgen des Piloten, dann VT.7 (Doku).
+`Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe.
+Stand 29.12. 07:00: main (ebe56e6) in vt gemergt, Konflikt nur TASKS.md (VT.8 abgehakt, VT.9 übernommen), Gate grün (1088/1088, check in Ordnung), bereit 8ae1eaf.
 
 ## VT.8 (e) Fallen und Matts aus eigener Sicht (`vertiefung-lauf.js` `fallen`, `vertiefung.js` `daten`/`saetze`, Regel 5 und 7)
 

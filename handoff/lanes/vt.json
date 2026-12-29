@@ -1,7 +1,7 @@
 {
   "lane": "vt",
-  "ready": "10d52471b5e47b236ed3f18fed27522f855223dd",
-  "ready_base": "cb2657fda8a7909b33677d4a557ddcc2cb4eadae",
+  "ready": "8ae1eaf5c42ce47fdefe7af191542dfe4dd0611e",
+  "ready_base": "ebe56e61062cee388486c645796f810faa3eea4b",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -14,10 +14,10 @@
     "Hinweis, kein Muss (VT.8 e): Englund hat unter „Fallen und Matts“ keine eigene Falle – Regel 5 nimmt eigene Fallen nur aus Lektionen der Art 'set' (Titel aus traps.json oder Lektionstitel), traps.json kennt keine Englund-Falle. Die Materialverluste von Schwarz stehen in „Vorteil auskosten“ (VT.8 d, z. B. 4...Sxe5 5.Sxe5 fxe5 6.Dh5+ … 8.Dxh8, ein Turm). Wenn gewünscht: Gewinne aus fehler ab einem Turm (oder Matt) auch als eigene Falle zeigen; dafür müsste die Titelregel (Regel 5 in tools/vertiefung.mjs, pruefe in vertiefung.js) einen erzeugten Titel erlauben. Sag Bescheid."
   ],
   "questions": [],
-  "next": "VT.6: Browserprüfung 390x844 auf Port 8979 (Browser-Platz über die Ressourcenklasse) der vier Wege von „Mehr wissen“ an den vier Einträgen des Piloten (Englund 1.d4 e5 2.dxe5, London ...c5, London ...Ld6, Caro-Kann Vorstoß); dabei prüfen, dass der Satz keinMatt nach dem Zuschauen in der Sprechblase stehen bleibt. Danach VT.7 (Doku). Vl.ausspielen an die Coach-Partie anschließen: eigene Scheibe. Fertig: VT.1–VT.5, VT.8 (a)–(g), vt-q1 (A). app.js-Budget: KERN_MAX 200 kB in tests/te.test.mjs. Werkzeug: STOCKFISH=$HOME/.local/bin/stockfish node tools/vertiefung.mjs (CPU, 16 Fäden, ~40 s mit Cache).",
+  "next": "VT.9 SOFORT (Antwort vt-vt9, Textschluss 07:45 laut vt-schluss; was danach grün wird, kommt in die nächste Fassung – nach 07:45 keine festen Sätze/Namen ändern bis zur Meldung des Integrators, Code/Tests/Doku gehen weiter): Eröffnungsnamen in richtigem Deutsch – eine Ausgabefunktion (in vertiefung.js neben namenTexte, openings.json bleibt), Übersetzungstabelle der englischen Bestandteile, Artikel/Beugung aus dem Kopfwort, Bindestriche bei Personennamen, Ketten auf Eröffnung + eine Variante kürzen (voller Name nur auf der Karte); tools/stimme.mjs nutzt weiter namenTexte. Tests über alle ansagbaren Namen (Sperrliste, ungebeugte Adjektive, Artikel), 30 Beispiele vorher/nachher im Statusbericht. Danach VT.6 (Browserprüfung 390x844, Port 8979, vier Wege von „Mehr wissen“ an den vier Piloteinträgen; keinMatt bleibt nach dem Zuschauen stehen), dann VT.7 (Doku). Vl.ausspielen an die Coach-Partie: eigene Scheibe. Fertig: VT.1–VT.5, VT.8 (a)–(g), vt-q1 (A). app.js-Budget: KERN_MAX 200 kB in tests/te.test.mjs (bei Konflikt Fassung von main). Werkzeug: STOCKFISH=$HOME/.local/bin/stockfish node tools/vertiefung.mjs.",
   "round": {
-    "turns": 45,
-    "minutes": 55,
+    "turns": 8,
+    "minutes": 5,
     "account": "c1"
   }
 }
