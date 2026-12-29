@@ -728,7 +728,7 @@ auf eine Person beziehen. Kein Push. Nicht warten: Gegen die Schnittstelle mit e
 - [x] MA.3 Einbau in Partie gegen den Coach (`play`), Coach-Partie und Sparring: Schalter vor dem Start, gemerkt; je Zug
   eine Zeitmarke; Zeiten, in denen der Coach spricht, stehen im Kopf. Eine kurze Einladung zum Denken einmal zu Beginn
   („Sag, was der Gegner will, welche Züge du siehst und warum du dich entscheidest.“), danach keine Rückmeldung zum Gesagten.
-- [ ] MA.4 Nach der Partie und unter „Ich“: Liste der Aufnahmen (Datum, Dauer, Übergabestand), anhören, löschen (mit Rückfrage),
+- [x] MA.4 Nach der Partie und unter „Ich“: Liste der Aufnahmen (Datum, Dauer, Übergabestand), anhören, löschen (mit Rückfrage),
   „An den PC geben“ über das Teilen-Menü des Geräts, sonst als Datei speichern; immer verschlüsselt. Nach dem Teilen gilt eine
   Aufnahme als „übergeben“, gelöscht wird nur von Hand. Speicherbedarf anzeigen.
 - [ ] MA.5 Rückweg: Feld `denken` anzeigen. An der Stelle im Partieblick bzw. bei der Fehlstellung „Das hast du gedacht:
