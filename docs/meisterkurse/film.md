@@ -73,7 +73,8 @@ Der Renderablauf und die Bildabnahme stehen unten. Seit KF.5 verwendet der Rende
 
 Das Video zeigt den **Kern**: quer `kurse.kern(K)`, hochkant `kurse.kurz(kurse.kern(K))`. Teile mit `tiefer:true`
 fehlen; an ihrer Stelle stehen genau **zwei Sekunden** „Vertiefung für Stufe <n>: Link in der Beschreibung“ auf dem
-letzten Brett davor. Hochkant nur, wenn der Vertiefungsteil in `kurzfassung` steht. Schrittnummern bleiben die des
+letzten Brett davor. Hochkant nur, wenn der Kurs keine `kurzfassung` hat (eine Kurzfassung enthält nie
+Vertiefungsteile, `kern` entfernt sie daraus). Schrittnummern bleiben die des
 ganzen Kurses (Links und App spielen den ganzen Kurs).
 
 - **Merkspruch** als Schlusstafel, genau **drei Sekunden**, quer und hochkant: Text aus `kurse/merksprueche.json`

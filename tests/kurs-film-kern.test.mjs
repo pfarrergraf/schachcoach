@@ -66,7 +66,7 @@ test('Falle und Muster: Kennzeichen mit Seite, Musterzeile mit Titel des Musterk
 });
 
 test('Dauer: Kern quer unter 8 oder über 15 Minuten wird gemeldet, hochkant nicht; --plan ohne Ton',()=>{
- assert.match(dauerHinweis(479),/kürzer als 8 Minuten/);assert.equal(dauerHinweis(480),null);assert.equal(dauerHinweis(900),null);
+ assert.match(dauerHinweis(479),/kürzer als 8 Minuten/);assert.equal(dauerHinweis(479.6),'Kern dauert 7:59 min, kürzer als 8 Minuten');assert.equal(dauerHinweis(480),null);assert.equal(dauerHinweis(900),null);
  assert.match(dauerHinweis(901),/länger als 15 Minuten/);assert.equal(dauerHinweis(100,'hoch'),null);
  assert.match(drehplan(kursbilder(K,W,daten)).meldungen[0],/kürzer als 8 Minuten/);
  assert.equal(argumente(['probe-e','--plan']).plan,true);

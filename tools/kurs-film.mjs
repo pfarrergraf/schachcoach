@@ -92,7 +92,7 @@ export function kursbilder(K,W,{format='quer',stufen=null,sprueche=null,musterTi
 }
 // Ziel für den Kern quer: 8 bis 15 Minuten. Liefert die Meldung oder null.
 export function dauerHinweis(sekunden,format='quer'){
- if(format!=='quer')return null;const m=x=>`${Math.floor(x/60)}:${String(Math.round(x%60)).padStart(2,'0')}`;
+ if(format!=='quer')return null;const m=x=>{const t=Math.floor(x);return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
  return sekunden<480?`Kern dauert ${m(sekunden)} min, kürzer als 8 Minuten`:sekunden>900?`Kern dauert ${m(sekunden)} min, länger als 15 Minuten`:null;
 }
 const lesezeit=text=>Math.max(2,Math.ceil(((text||'').trim().split(/\s+/u).filter(Boolean).length/2.5+1)*FPS)/FPS);
