@@ -52,6 +52,8 @@ ZUGANSAGE = r"^((?:Springer|Läufer|Turm|Dame|König|Bauer) (?:nach|schlägt) )(
 # Aussprachehilfen nur für das Modell (Muster, Ersatz). Prüftext, Protokoll und Clip-Schlüssel behalten die richtige Schreibung.
 AUSSPRACHE = [
     (ZUGANSAGE, lambda m: f"{m[1]}{NAME[m[2]]}, {m[3]}"),  # Zugansage allein: hörbare Pause zwischen Buchstabe und Ziffer
+    # Bauernschlag: Pause nach dem Linienbuchstaben, sonst "beschlägt", "geschlägt" (16/16 getrennt gehört)
+    (r"\b(be|ze|de|ge|a|e|eff|ha) schlägt\b", lambda m: NAME[m[1]] + ", schlägt"),
     (_FELD, lambda m: NAME[m[1]] + " "),  # im Satz ohne Komma, damit der Satz nicht zerhackt wird
     # Eigennamen (je an Probeclips gewählt, 29.12.2026); Schlüssel und Anzeige bleiben unverändert
     (r"\bNajdorf", "Neidorf"),
