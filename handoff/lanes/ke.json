@@ -1,19 +1,22 @@
 {
   "lane": "ke",
-  "ready": null,
+  "ready": "b193b13abf0ccfcb4f7f97b6ceacd509d4b099af",
   "done": false,
   "waits_on": [],
   "questions": [],
   "wiring": [
-    "Keine Shared Files geändert. TASKS.md KE.2 bleibt offen, weil diese Scheibe nur den ausdrücklich vorgezogenen London-Piloten umfasst.",
-    "Datenvertrag London: kurse/plan/eroeffnungen.json -> kurse[0].hauptfilm; stand=meisterfolge-ungeprueft, quelle, kandidaten (3 mit vollständigen SAN-Folgen/Metadaten/Auswahlgrund/Buchvergleich), explorer (2 Abfragen), buch, z, h, start, stellungen (87: at,fen,epd,h,quelle), ende, offen. Alle Züge M; keine Lehrtexte, Werte oder Zeichen.",
-    "KA: gewählte Partie Ding Liren–Nepomniachtchi, WM Astana 2023, yh8eWsbQ, 87 Halbzüge bis 44.Df7, 1–0 ohne Brettmatt. Buchstellung bis 7…e6 via Zugumstellung, dann 8.Lb5 statt 8.Lg3. Erst nach KE.3/KE.4 zur Kursausarbeitung freigeben.",
-    "Spur-Gate: check Exit 0 mit drei bekannten Gambit-Hinweisen; 151/155 Testdateien grün. Nur bestehende Sandbox-Fehler be-messung (uv-Cache schreibgeschützt), syntax (spawnSync EPERM), profil/varianten (leeres stderr). Alle 9 eigenen Prüfungen grün. Runner muss volles Gate außerhalb der Worker-Sandbox fahren."
+    "Keine Shared Files geändert. TASKS.md KE.2–KE.5 bleiben global offen (20 Eröffnungen); diese Scheibe ergänzt nur London KE.5, Muster-ID noch ausstehend.",
+    "KA: London-Hauptfilm unverändert: 14 Buchhalbzüge B aus london-h, danach 73 M, Zugumstellung vermerkt. rechnung enthält 88 Stellungen; Schluss E erst nach Aufgabe 44.Df7, Drohung mit hypothetischem weißen Zugrecht und beste Verteidigung getrennt.",
+    "KA/sf: kurse[0] enthält nun fallen (stellen/meiden, gesund-Schwelle 5 Prozentpunkte, Strafe und beste Verteidigung als Engine-PV), muster (noch id=null), partie (belegte Originalpartie), stat (Kern/Weggabelung/Fallen-EPD) und abschnitte (stufe 1400/1800/2200). rechnungZusatz: acht Stellungen Tiefe 26, acht Engine-Threads. Keine Lehrtexte.",
+    "KA/sf: Beide Fallenstellungen fehlen in human.json. haeufigkeit.n=0 und status=stellung-nicht-erfasst; kein Anteil. n bezeichnet Stellungsbesuche, nicht Fehlzugzahl. Auch unter n=100 oder ohne erfassten Fehlzug kein Anteil. Fehlende Daten nie als null Prozent darstellen.",
+    "mu/Integrator: kurse/plan/muster.json fehlt hier. Bitte identische Stellung für griechisches Geschenk übernehmen und endgültige Musterkennung an KE zurückgeben; Vorschlag m-griechisches-geschenk. Lxh7+ geht nicht: r1bq1rk1/p2nbppp/1pn1p3/2ppP3/3P4/2PB1NB1/PP1N1PPP/R2QK2R w KQ - 1 11; London-Falle london-greek, lokaler Halbzug 20; Weißwert nach Bxh7+ -453 cp, Tiefe 26. Vollständiger Aufbau und beste Verteidigung im Plan. Bei geht=true beste Folge beginnt Kxh7 Ng5+ Kg6, nicht schwächeres Bxg5 als beste behaupten.",
+    "mu/Integrator: kurse/plan/muster.json fehlt hier. Bitte identische Stellung für griechisches Geschenk übernehmen und endgültige Musterkennung an KE zurückgeben; Vorschlag m-griechisches-geschenk. Lxh7+ geht: r2q1rk1/pb1nbppp/1pn1p3/2ppP3/3P3P/2PB1NB1/PP1N1PP1/R2QK2R w KQ - 1 12; London-Falle london-greek, lokaler Halbzug 22; Weißwert nach Bxh7+ 401 cp, Tiefe 26. Vollständiger Aufbau und beste Verteidigung im Plan. Bei geht=true beste Folge beginnt Kxh7 Ng5+ Kg6, nicht schwächeres Bxg5 als beste behaupten.",
+    "Integrator/KA: gemäß ke-liefern vom 30.12. 00:07 wird der vorhandene London-Stand jetzt bereitgestellt, ohne auf KE.4 oder mu zu warten. 14 Buchhalbzüge, 73 Meisterhalbzüge, 88 bewertete Stellungen; Schluss nach 44.Df7 getrennt gerechnet (Tiefe 26, beste Verteidigung Qf4+ bis Matt). Engine-Herkunft E gemäß gemeinsamer Schnittstelle; S bleibt Statistik. KE.4 folgt als eigene London-Scheibe. Globale KE.2–KE.5 bleiben für die übrigen 19 Eröffnungen offen."
   ],
-  "next": "London-Pilot KE.3 rechnen: Start plus 87 Stellungen aus hauptfilm, Tiefe 22 und Schlüsselstellungen Tiefe 26/MultiPV 3, maximal 10 Threads, nice -n 15, STOCKFISH=/home/benjamin_graf/.local/bin/stockfish; fortsetzbare Zwischenstände extern, nie .cache/. Danach KE.4 London, anschließend KE.2 Italienisch in Listenfolge. Keine Lehrtexte.",
+  "next": "London KE.4 als eigene Scheibe: zwei bis drei häufigste Gegnerabweichungen aus human.json, gerechnete Antworten/Strafen, zwei bis vier Fragen mit Fehlzug und Widerlegung. Falls muster.json vorliegt, identische London-FEN auf tatsächliche mu-Kennung verlinken; sonst wiring erhalten. Danach übrige 19 Eröffnungen über ein fortsetzbares Sammelskript, Zwischenstand unter ~/.local/share/schachcoach/kurse/ (Schreibrechte beachten). Eigene Tests und node tools/check.mjs gemäß ke-liefern; kein Gesamttest in der Spur. Native Engine maximal acht Fäden, nice 15, Cache extern.",
   "round": {
     "turns": 1,
-    "minutes": 12,
-    "account": "x2"
+    "minutes": 4,
+    "account": "x1"
   }
 }

@@ -1,60 +1,50 @@
-# Spur KE – London-Gerüst KE.2 übergeben
+# Spur KE – London-Stand zur Integration bereit
 
 ## Ergebnis
 
-Genau eine Scheibe: London-Pilot aus KE.2, keine weiteren Eröffnungen und keine Lehrtexte.
-`kurse/plan/eroeffnungen.json`: `kurse[0].hauptfilm` mit drei Meisterpartie-Kandidaten,
-Quellen (Spieler, Turnier, Ort, Datum, Runde, Explorer-Kennung/PGN-Adresse, Hash),
-Auswahlgrund, Buchvergleich und vollständiger Hauptfolge samt Herkunft je Halbzug.
-Gewählt: Ding Liren–Nepomniachtchi, WM Astana 16.04.2023, Partie 6, Explorer yh8eWsbQ.
-87 legale Halbzüge bis 44.Df7, Ergebnis 1–0, kein Matt auf dem Brett.
-Start plus 87 FEN/EPD mit Quellenkennung für KE.3. Status ausdrücklich ungeprüft;
-noch keine Engine-Werte, Zugzeichen oder Abweichungsrechnungen.
+Gemäß Antwort ke-liefern vom 30.12. 00:07 wird der vorhandene London-Stand
+jetzt bereitgestellt. Diese Runde liefert die geprüfte Übergabe; KE.4 folgt
+in einer eigenen Runde. Keine neuen Eröffnungen, keine Lehrtexte.
 
-Die genaue Buchstellung nach 8…Ld6 hat im Explorer 0 Weißsiege/4 Remis/3 Schwarzsiege.
-Deshalb frühere gemeinsame Stellung verwendet: Die gewählte Partie erreicht per
-Zugumstellung die Buchstellung bis 7…e6; 8.Lb5 statt 8.Lg3 ist ausdrücklich vermerkt.
-Alternativen: Kramnik–Sjugirov (Doha 2015, 111 Halbzüge), Erigaisi–Le (Biel 2023,
-75 Halbzüge). Alle drei Weißsiege legal geprüft. Originale Partie unverändert,
-alle Halbzüge M; Buchvergleich getrennt, kein unbelegtes B.
-
-Sechs erlaubte, rein lesende Explorer-Aufrufe, nacheinander mit mindestens einer
-Sekunde Abstand; kein 429, kein Schlüssel, keine Anmeldung. Rohe Antworten unter
-`/tmp/ke-masters-*.json`, `/tmp/ke-<Explorer-ID>.pgn`, nichts in .cache/.
-Die erste orientierende Aufbauabfrage zählt nicht als Buchbeleg. Zwei gezielte
-Stellungsantworten sind mit URL, Hash, Ergebniszahlen und Kandidatenkennungen belegt.
-Generator und Dokumentation vollständig offline reproduzierbar.
+- Hauptfolge Ding–Nepomnjaschtschi, Astana 2023, Partie 6: 14 Buchhalbzüge
+  aus london-h, danach 73 Meisterhalbzüge. Die Zugumstellung ist dokumentiert.
+- 88 Stellungen gerechnet: Tiefe 22, 40 Schlüsselstellungen Tiefe 26,
+  dort drei Varianten. Bewertungen vor/nach den Zügen, Verluste und Zeichen.
+- Nach Aufgabe bei 44.Df7 getrenntes Engine-Material: hypothetische Drohung
+  und beste Verteidigung 44…Df4+ bis zum Brettmatt, Matt in acht, Tiefe 26.
+  Herkunft E gemäß gemeinsamer Schnittstelle (S bezeichnet Statistik).
+- London-Zusatz: Fallen stellen/meiden, gesund-Vergleich, beste Verteidigungen,
+  Partiebezug, Statistik-Stellungen und Abschnittsstufen. Fehlende human-Daten
+  bleiben ausdrücklich ohne Anteil. Zwei London-FEN für mu sind übergeben;
+  endgültige Musterkennung steht noch aus, siehe Beiblatt.
+- TASKS.md bleibt unverändert: KE.2–KE.5 betreffen insgesamt 20 Eröffnungen.
 
 ## Prüfung
 
-- `node --test tests/kurs-plan-e*.mjs`: beide Testdateien grün.
-- Direkt ausgeführte KE-Tests: 4 neue Pilotprüfungen und 5 Auswahlprüfungen grün.
-- `node tools/kurs-linien.mjs --check`: grün.
-- `node --test tests/*.test.mjs`: Exit 1, 151/155 Testdateien bestanden, etwa 89 Sekunden.
-  Dieselben vier Sandbox-Probleme wie vor dieser Scheibe: be-messung (uv-Cache
-  schreibgeschützt), syntax (spawnSync /usr/bin/node EPERM), profil und varianten
-  (leeres stderr des synchron gestarteten Unterprozesses). Direktdiagnosen bestätigen
-  dieselben Fehler. Keine dieser Dateien wurde geändert.
-- `node tools/check.mjs`: Exit 0, 144 Lektionen, drei bekannte Gambit-Hinweise
-  damiano, fishing-pole, kg-trap. STOCKFISH auf /home/benjamin_graf/.local/bin/stockfish gesetzt.
-- `git diff --check`: grün.
+Aktuell in dieser Runde, gemäß reduziertem Spur-Gate aus ke-liefern:
 
-Logs nur /tmp: ke-gate-tests.log, ke-gate-check.log, ke-pilot-tests.log,
-ke-pilot-direct.log, ke-selection-direct.log, ke-{be,syntax,profil,varianten}-diagnose.log.
-Sandbox-Ausnahme genutzt: bereit für volles Runner-Gate vor dem Merge.
+- node --test tests/kurs-plan-e*.test.mjs: Exit 0, vier Testdateien bestanden.
+- node tools/check.mjs mit nativer STOCKFISH-Engine: Exit 0, 144 Lektionen,
+  drei bekannte Gambit-Hinweise (damiano, fishing-pole, kg-trap).
+- node tools/kurs-linien.mjs --check: Exit 0.
+
+Logs: /tmp/ke-ready-tests.log, /tmp/ke-ready-check.log, /tmp/ke-ready-plan.log.
+Das volle Gate fährt der Runner vor dem Merge. Kein Server und kein GPU-Lauf.
+Keine neuen Abhängigkeiten.
 
 ## Übergabe
 
-Keine Shared Files geändert. TASKS.md bleibt unverändert: KE.2 ist erst nach allen
-20 Eröffnungen vollständig. Keine zusätzlichen Abhängigkeiten, kein Server, keine GPU.
-Antwortdatei /mnt/c/ai/Schachcoach/handoff/answers/ke.md fehlt weiterhin.
-Commit-Auftrag mit ready:true; kein eigener Commit und kein selbst gesetzter ready-SHA.
+handoff/lanes/ke.commit.json enthält ready:true. Der Runner committet die
+gezielt genannten Dateien und trägt die tatsächliche Commit-SHA ins Beiblatt ein.
+ready im Beiblatt bleibt bis dahin null. done bleibt false.
 
 ## Nächster Schritt
 
-London-Pilot für KA vervollständigen: KE.3 mit tools/kurs-linien.mjs vorbereiten,
-Start plus 87 Stellungen aus hauptfilm rechnen (Tiefe 22; Schlüsselstellungen Tiefe 26,
-MultiPV 3; höchstens 10 Threads, nice -n 15, STOCKFISH=/home/benjamin_graf/.local/bin/stockfish).
-Fortsetzbare Zwischenstände ausschließlich /tmp/schachcoach-kurse/ oder erlaubter
-externer Datenordner, nie .cache/. Danach KE.4 für London, anschließend KE.2 in Listenfolge
-mit Italienisch fortsetzen. Keine Lehrtexte; Status noch meisterfolge-ungeprueft.
+London KE.4 als eigene Scheibe: zwei bis drei häufigste Gegnerabweichungen
+anhand human.json, gerechnete Antworten/Strafen, zwei bis vier Fragen mit
+verlockendem Fehlzug und Widerlegung. Falls muster.json inzwischen vorliegt,
+identische London-FEN auf die tatsächliche mu-Kennung verlinken; sonst wiring
+erhalten. Danach die übrigen 19 Eröffnungen über ein fortsetzbares Sammelskript
+rechnen, Zwischenstand unter ~/.local/share/schachcoach/kurse/; Schreibrechte
+beachten. Eigene Tests und Schach-Check; kein Gesamttest in der Spur.
+Native Engine maximal acht Fäden, nice 15, Cache extern.
