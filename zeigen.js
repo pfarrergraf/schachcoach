@@ -110,6 +110,9 @@ const LISTE=/^(?:[\s,]|und\b|sowie\b|dann\b|danach\b|später\b|irgendwann\b|bere
 const DROHT=/(?<!\p{L})(droht|drohen|drohte|Drohung|nichts tust|folgt|folgen|kommt|will|wollen|plant)(?!\p{L})/u;
 // Figur in Kurzform („den Lc4“, „greift Le3 und Sd4 an“): Artikel oder Besitzwort davor oder Ziel einer Beziehung
 const ARTIKEL=/^(der|die|das|den|dem|des|ein|eine|einen|einem|dein\p{L}*|sein\p{L}*|ihr\p{L}*|zwischen|gegen)$/u;
+// bestimmte Figur ohne Feld: Artikel oder Besitzwort, dazu höchstens weiße/schwarze und die Linie eines Bauern („der a-Bauer“)
+const WEG=/(?<!\p{L})(weg|fehlt|gegeben|geopfert|opferst|opfert|verloren|verlierst|verliert|gewonnen|gewinnst|gewinnt|kostet|geschlagen|getauscht|abgetauscht)(?!\p{L})/u;
+const DET=/(?<![\p{L}])(der|die|das|den|dem|des|dein\p{L}*|sein\p{L}*|ihr\p{L}*)\s+(?:(weiß\p{L}*|schwarz\p{L}*)\s+)?(?:([a-h])-)?$/iu;
 
 export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new Chess(f0),seite=opt.seite||basis.turn(),
  nummer=opt.zugNr!=null||fen.trim().split(/\s+/).length>=6,out=[];let pos=null,hist=[],letzte=null;
@@ -149,6 +152,18 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
     letzte={feld:k.feld,typ:k.typ};return true}feld(k.feld,{a:k.sa,b:k.b});return false};
   // Gattung ohne Feld eindeutig machen: genau eine Figur dieser Art (und Farbe), die test() erfüllt
   const eine=(typ,c,test)=>{const o=[];for(const r of pos.board())for(const f of r)if(f&&f.type==typ&&(!c||f.color==c)&&test(f.square))o.push(f.square);return o.length==1?o[0]:null};
+  // Farbe aus dem Text (dein → seite; sein/ihr → Gegner, außer Weiß oder Schwarz steht davor; weiße/schwarze), sonst beim
+  // Nominativ die Figur des letzten Zugs, wenn sie von dieser Art ist und der Zug der eigene war (im Tipp ist er der des Gegners); ein Satz nur aus der Figur („Der Turm.“) meint die eigene.
+  // Ohne Farbe (Ziel wie „Greif den Springer an.“) nichts: die einzige Dame auf dem Brett ist nach „Schwarz gewinnt die Dame.“
+  // die falsche. Nichts bei Mehrzahl und wenn der Satz sagt, dass die Figur weg ist (WEG): sonst träfe es die zweite ihrer Art.
+  const bestimmt=k=>{const vt=S.text.slice(0,k.a-S.von),m=DET.exec(vt);if(!m)return null;const a=m[1].toLowerCase(),nm=S.text.slice(k.a-S.von,k.b-S.von),li=m[3];
+   if(/^(Damen|Türme|Türmen|Springern|Läufern)$/.test(nm)||k.typ!='q'&&/^(die|deine|seine|ihre)$/.test(a)||nm=='Bauern'&&a=='der')return null;
+   const nom=a=='der'&&k.typ!='q'||a=='die'&&k.typ=='q',an=s=>!li||s[0]==li;let c=null;
+   if(m[2])c=/^w/i.test(m[2])?'w':'b';else if(/^dein/.test(a))c=seite;
+   else if(/^(sein|ihr)/.test(a)){if(T.some(x=>x.t=='seite'&&x.c&&x.a<k.a))return null;c=seite=='w'?'b':'w'}
+   else if(nom&&!li&&l0&&l0.typ==k.typ&&pos.get(l0.feld)?.type==k.typ&&pos.get(l0.feld).color==seite)return l0.feld;
+   else if(nom&&!vt.slice(0,m.index).trim()&&/^\s*[.!]?\s*$/.test(S.text.slice(k.b-S.von)))c=seite;
+   return c&&!WEG.test(S.text)?eine(k.typ,c,an):null};
   const besitz=i=>{const v=T[i-1];return v&&v.t=='seite'&&v.poss&&/^\s*$/.test(text.slice(v.b,T[i].a))?farbe(v):null};
   const rel=i=>{const k=T[i];let j=i+1,sub=null,sc=null;
    // verneinte Beziehung („deckt e5 nicht mehr“, „kein Läufer deckt“): kein Pfeil, im Teilsatz bis zum nächsten Satzzeichen
@@ -201,6 +216,9 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
    if(k.t=='rel'){rel(i);continue}
    satz.push(k)}
   teil();
+  // ZG.10 bestimmte Figur ohne Feld („Der Turm.“, „Sein König“, „der a-Bauer“): eine Marke nur, wenn genau eine Figur passt
+  if(!R.zuege.length)for(const k of T){if(k.t!='figx'||k.kaputt)continue;const f=bestimmt(k);
+   if(f&&!R.figuren.some(x=>x.feld==f)&&!R.pfeile.some(p=>p.von==f||p.nach==f))R.figuren.push({feld:f,figur:k.typ,farbe:pos.get(f).color,at:[k.a,k.b],z:0})}
   if(sv){pos=new Chess(stand);hist.length=hstand;letzte=lstand}
   out.push(R);if(S.absatz)pos=null}
  return out}

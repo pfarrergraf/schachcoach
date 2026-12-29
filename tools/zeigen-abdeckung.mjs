@@ -5,7 +5,7 @@
 //  Beziehung oder Umschreibung ohne Bild) als Wendungen gezählt; Verstöße (Zug nicht regelgerecht, Pfeil stimmt nicht).
 // Aufruf: node tools/zeigen-abdeckung.mjs [--schreiben]  (--schreiben ersetzt den Abschnitt „Abdeckung“ in docs/zeigen.md); --ohne: ZG.10, siehe unten
 import fs from 'node:fs';
-import {Chess} from '../chess.js';import {schritte,marken,saetze,beziehung} from '../zeigen.js';
+import {Chess} from '../chess.js';import {schritte,marken,saetze,beziehung,verdeckt} from '../zeigen.js';
 import {de} from '../explain.js';import {LESSONS} from '../lessons.js';import * as Kt from '../kette.js';
 import * as Bm from '../baum.js';import * as Bg from '../begleiter.js';import * as Bs from '../blickschule.js';import * as Wl from '../widerlegung.js';
 
@@ -94,13 +94,14 @@ export function messen(T){const je={},offen=new Map,verstoesse=[];let alle=0;
 const FIGUR=/(?<![\p{L}\d])(?:(?:der|die|das|den|dem|des|dein|deine|deinen|deinem|deiner|deines|sein|seine|seinen|seinem|seiner|seines|ihr|ihre|ihren|ihrem|ihres)\s+(?:(?:weiß|schwarz|eigen|gegnerisch|letzt|ander|beid|zweit)\p{L}*\s+)?(?:Königs?|Damen?|Turms?|Türmen?|Läufer[sn]?|Springer[sn]?|Bauer[ns]?)|[a-h]-Bauer[ns]?)(?![\p{L}\d])/iu;
 const ZUGNAME=/(?<![\p{L}\d])(?:[KDTLSQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8])/u;
 export const nenntBrett=s=>NENNT.test(s)||ZUGNAME.test(s)||FIGUR.test(s);
-// Bewusst nicht gezeigt (docs/zeigen.md): die Frage einer Lektion vor dem eigenen Zug – jedes Bild verriete die Antwort; die
-// Materialbilanz am Ende der vorgeführten Widerlegung („Schwarz gewinnt die Dame.“) – die Figur ist dann schon geschlagen.
+// Bewusst nicht gezeigt (docs/zeigen.md): die Materialbilanz am Ende der vorgeführten Widerlegung („Schwarz gewinnt die Dame.“) –
+// die Figur ist dann schon geschlagen. Fragen vor dem eigenen Zug sind keine Ausnahme: verdeckt() nimmt die Antwort aus dem Bild.
 export function ausnahme(t){
- if(t.form=='Lektion'&&/ q$/.test(t.quelle)&&/\?\s*$/.test(t.text))return'Frage vor dem eigenen Zug';
  if(t.form=='Widerlegung'&&/ ergebnis$/.test(t.quelle))return'Materialbilanz nach der Folge';
  return null}
-export const zeigtEtwas=t=>schritte(t.text,t.fen,{seite:t.seite,letzter:t.letzter}).some(R=>R.felder.length||R.figuren.length||R.pfeile.length||R.zuege.length);
+// Frage und Tipp einer Lektion stehen, während das Brett auf den eigenen Zug wartet: die App zeigt sie verdeckt (zeigen.js)
+const wartet=t=>t.form=='Lektion'&&/ [qh]$/.test(t.quelle);
+export const zeigtEtwas=t=>{const s=schritte(t.text,t.fen,{seite:t.seite,letzter:t.letzter});return(wartet(t)?verdeckt(s,t.fen,t.seite):s).some(R=>R.felder.length||R.figuren.length||R.pfeile.length||R.zuege.length)};
 // je Text, der etwas nennt und nichts zeigt: {form, quelle, text, grund?}; grund = Ausnahme, sonst offen
 export function ohne(T){const o=[];for(const t of T){if(!nenntBrett(t.text)||zeigtEtwas(t))continue;const g=ausnahme(t);o.push({form:t.form,quelle:t.quelle,text:t.text,...(g?{grund:g}:{})})}return o}
 // Liste der bekannten offenen Fälle (tools/zeigen-ohne.json, {Form: [Text, …]}); neu() liefert die offenen, die dort fehlen
