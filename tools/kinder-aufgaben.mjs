@@ -51,10 +51,12 @@ export function stellungen(p){const c=new Chess(p.fen),Z=p.zuege.split(' '),S=[]
  for(let i=0;i<Z.length;i++){if(i%2)S.push({fen:c.fen(),soll:Z[i]});if(!zug(c,Z[i]))return null}
  return{S,ende:c}}
 
-// Prüfung ohne Engine: legal, Matt bei Mattthemen, genau ein Mattzug im letzten Zug
+// Prüfung ohne Engine: legal, Matt bei Mattthemen, genau ein Mattzug im letzten Zug; bei Taktik schlägt der letzte Zug des
+// Kindes, gibt Schach oder wandelt um (kein stiller Königszug im Endspiel, der mit dem Thema nichts zu tun hat)
 export function brett(p,t){const r=stellungen(p);if(!r)return false;
  const matt=['matt1','grundreihe','schaefermatt'].includes(t);
  if(matt){if(!r.ende.isCheckmate())return false;const c=new Chess(r.S.at(-1).fen);if(c.moves().filter(m=>m.endsWith('#')).length!=1)return false}
+ else{const m=r.ende.history({verbose:true}).at(-1);if(!m.captured&&!m.promotion&&!r.ende.isCheck())return false}
  return true}
 
 // Engine-Urteil über eine Stellung mit MultiPV-2-Zeilen [{cp, pv}]: ist soll eindeutig?

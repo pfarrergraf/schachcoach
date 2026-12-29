@@ -34,7 +34,8 @@ test('alle Züge legal, höchstens zwei Züge des Kindes, Mattthemen enden matt 
  for(const t of THEMEN)for(const a of A.themen[t]){const {c,S}=spiel(a);assert.ok(S.length<=2,a[0]);
   if(['matt1','grundreihe','schaefermatt'].includes(t)){assert.ok(c.isCheckmate(),a[0]+' nicht matt');
    const v=new Chess(S.at(-1).fen);assert.equal(v.moves().filter(m=>m.endsWith('#')).length,1,a[0]+': mehr als ein Mattzug')}
-  else assert.ok(!c.isCheckmate(),a[0]+': Taktikaufgabe endet matt');
+  else{assert.ok(!c.isCheckmate(),a[0]+': Taktikaufgabe endet matt');const {m}=S.at(-1);
+   assert.ok(m.captured||m.promotion||c.isCheck(),a[0]+': letzter Zug des Kindes ist still')}
   if(t=='matt1'||t=='schaefermatt')assert.equal(S.length,1,a[0]);
   if(t=='schaefermatt'){const {m}=S[0];assert.ok(m.piece=='q'&&m.captured&&m.to==(m.color=='w'?'f7':'f2'),a[0]);
    assert.ok(c.attackers(m.to,m.color).some(q=>c.get(q).type=='b'),a[0]+': Läufer deckt die Dame nicht')}}});
@@ -56,7 +57,8 @@ test('Zeile lesen, Güte, Thema mit Vorrang',()=>{
  // Abzug geht vor Gabel; Taktik mit Matt gehört keinem Taktikthema
  const f=zeile(roh('8/8/8/8/8/8/8/K6k w - - 0 1','a1a2 h1h2','fork discoveredAttack short'));assert.equal(thema(f),'abzug');
  f.themen.add('mate');assert.equal(thema(f),null);
- assert.equal(brett(zeile(roh('8/8/8/8/8/8/8/K6k w - - 0 1','a1a3 h1h2','fork short')),'gabel'),false,'illegal')});
+ assert.equal(brett(zeile(roh('8/8/8/8/8/8/8/K6k w - - 0 1','a1a3 h1h2','fork short')),'gabel'),false,'illegal');
+ assert.equal(brett(zeile(roh('8/8/8/8/8/8/8/K6k w - - 0 1','a1a2 h1h2','fork short')),'gabel'),false,'stiller Schlusszug')});
 
 test('Eindeutigkeit aus MultiPV 2',()=>{
  assert.ok(eindeutig([{cp:9990,pv:['h5f7']},{cp:-50,pv:['h5h4']}],'h5f7'));
