@@ -9,22 +9,26 @@
 //       >> $HOME/.cache/schachcoach-vorrat/london.log 2>&1 < /dev/null &
 //   node tools/vorrat.mjs packen <system>
 //     schreibt vorrat/<system>.json aus dem Zwischenstand (auch während des Laufs: Teilbaum) und misst gzip und Abdeckung.
+//   node tools/vorrat.mjs folgen <system|alle>
+//     schreibt vorrat/<system>-folgen.json (VR.4, fertige Folgen im Format von folgen.js) nur aus dem Paket, ohne Engine.
 //   node tools/vorrat.mjs pruefen [system|alle]
 //     Wächter ohne Rechnung (pruefe) und Abweichungen zum Repertoire (abweichungen, für die Spur bt).
 // Zwischenstände liegen außerhalb des Repositorys unter $HOME/.cache/schachcoach-vorrat.
 import fs from 'fs';import os from 'os';import crypto from 'crypto';import path from 'path';import zlib from 'zlib';import {fileURLToPath} from 'url';
 import {Chess} from '../chess.js';import {epd,K,folge,art,V,weiter as weiterVon,folgezug as folgezugVon} from '../vorrat.js';
+import {ergebnis,bausteine,K as WK} from '../widerlegung.js';import {PERSON,NAMEN} from '../warum.js';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),J=f=>JSON.parse(fs.readFileSync(path.join(ROOT,f),'utf8'));
 export const CACHE=path.join(os.homedir(),'.cache','schachcoach-vorrat');
 export const TIEFE=24,TIEF=30,MULTI=3,MAXPLY=28,ENTSCHIEDEN=300,FADEN=16,PROZESSE=4;
 // Systeme in der Reihenfolge von TASKS.md (VR.2, VR.3). vor = feste Züge ab der Grundstellung, danach verzweigt der Baum.
 // fest = so viele eigene Züge nach `vor` müssen dem Repertoire folgen, damit eine Falle zum System gehört.
+// gruppe = Gruppe der Lektionen (lessons.js), unter der die fertigen Folgen (VR.4) stehen.
 export const SYSTEME={
- london:{name:'Londoner System',seite:'w',rep:'weiss',vor:'',fest:2,erst:'d4'},
- caro:{name:'Caro-Kann',seite:'b',rep:'schwarz',vor:'e4',fest:1},
- slaw:{name:'Slawisch',seite:'b',rep:'schwarz',vor:'d4 d5 c4',fest:1},
- ital:{name:'Italienisch',seite:'w',rep:'weiss',vor:'e4 e5 Nf3 Nc6',fest:1},
+ london:{name:'Londoner System',seite:'w',rep:'weiss',vor:'',fest:2,erst:'d4',gruppe:'Londoner System (Weiß)'},
+ caro:{name:'Caro-Kann',seite:'b',rep:'schwarz',vor:'e4',fest:1,gruppe:'Caro-Kann (Schwarz)'},
+ slaw:{name:'Slawisch',seite:'b',rep:'schwarz',vor:'d4 d5 c4',fest:1,gruppe:'Slawisch (Schwarz)'},
+ ital:{name:'Italienisch',seite:'w',rep:'weiss',vor:'e4 e5 Nf3 Nc6',fest:1,gruppe:'Italienisch und Evans-Gambit (Weiß)'},
 };
 
 // Repertoire als Abbildung EPD -> eigener Zug (repertoire.json, Graph k ab wurzel)
@@ -249,6 +253,110 @@ export function pruefe(P,D){const S=SYSTEME[P.id],aus=[],rep=S?repGemerkt(D.R[S.
 export function abweichungen(P){const aus=[];for(const [e,x] of Object.entries(P.k)){if(e.split(' ')[1]!=P.seite)continue;
  const r=x.z.find(z=>z.rep);if(r&&'suf'.includes(r.k))aus.push({e,rep:r.m,best:x.z[0].m,d:r.d,t:r.t,k:r.k})}return aus}
 
+// ---------- VR.4 Fertige Folgen (Format von folgen.js), nur aus dem Paket, ohne Engine. Quellen: häufige Fehler (Anteil ab
+// ANTEIL_MIN) und Fallenzüge (fa) mit Art 'f' an Stellungen des Baums, eigene wie gegnerische. Jeder Satz ist ein fester Satz
+// (FS, MERK, haeufig) oder kommt aus ergebnis() in widerlegung.js (Material vor und nach der Folge); das Fehlerzeichen folgt aus
+// dem Verlust an Gewinnaussicht wie bei Lichess. Ohne Materialgewinn oder Matt am Ende der Folge entfällt der Kandidat, damit
+// kein Satz mehr sagt als die Rechnung. Doppelte (gleiche Stellung, gleicher Fehlerzug) zu vorhandenen Folgen entfallen.
+export const FS={start:'Schau dir diese Stellung genau an.','??':'Das ist ein grober Fehler.','?':'Das ist ein Fehler.',
+ richtig:'Richtig ist dieser Zug.',rep:'Dieser Zug steht in deinem Repertoire.',chance:'Damit lässt du die Chance aus.',halb:'Mindestens jeder zweite Spieler auf deiner Stufe zieht hier so.'};
+export const MERK={
+ eigen:{matt:'Prüf vor jedem Zug, ob der Gegner danach matt setzen kann.',schach:'Prüf vor jedem Zug, welche Schachgebote der Gegner danach hat.',
+  schlaegt:'Prüf vor jedem Zug, was der Gegner danach schlagen kann.',sonst:'Prüf vor jedem Zug, welche Figuren der Gegner danach angreifen kann.'},
+ gegner:{matt:'Nach einem Fehler des Gegners such zuerst nach einem Matt.',schach:'Nach einem Fehler des Gegners such zuerst nach Schachgeboten.',
+  schlaegt:'Nach einem Fehler des Gegners such zuerst nach Schlagzügen.',sonst:'Nach einem Fehler des Gegners such zuerst nach Zügen, die angreifen.'}};
+const ORD=[[2,'zweite'],[3,'dritte'],[4,'vierte'],[5,'fünfte'],[6,'sechste'],[7,'siebte'],[8,'achte'],[9,'neunte'],[10,'zehnte'],[12,'zwölfte'],
+ [15,'fünfzehnte'],[20,'zwanzigste'],[25,'fünfundzwanzigste'],[30,'dreißigste'],[40,'vierzigste'],[50,'fünfzigste']];
+// Satz zur Häufigkeit: nächste Ordnungszahl zu 1/a (auf der Log-Skala); ab der Hälfte „mindestens jeder zweite“
+export const haeufig=a=>{if(a>=.5)return FS.halb;const x=1/a,[,w]=ORD.reduce((b,o)=>Math.abs(Math.log(o[0]/x))<Math.abs(Math.log(b[0]/x))?o:b);return`Etwa jeder ${w} Spieler auf deiner Stufe zieht hier so.`};
+export const HAEUFIG=[FS.halb,...ORD.map(([,w])=>`Etwa jeder ${w} Spieler auf deiner Stufe zieht hier so.`)];
+const aussicht=c=>100/(1+Math.exp(-.00368208*c));
+// Fehlerzeichen aus Wert vor dem Zug (Sicht des Ziehenden) und Abstand d: ?! ab 5, ? ab 10, ?? ab 15 Prozentpunkte
+export const zeichen=(vb,d)=>{const v=aussicht(vb)-aussicht(vb-d);return v>=15?'??':v>=10?'?':v>=5?'?!':''};
+const zug1=(c,m)=>{try{return c.move(m)}catch{return null}};
+const bestVon=x=>x?.z?.length?x.z.find(y=>y.k=='b')||[...x.z].sort((p,q)=>p.d-q.d)[0]:null;
+// Folge nach dem Zug z an der Stellung fen: seine Folge f, sonst je Stellung des Baums der beste Zug und am Ende dessen f
+export function linie(P,fen,z,max=16){const c=new Chess(epd(fen)+' 0 1'),f=[];if(!zug1(c,z.m))return f;
+ const nimm=L=>{for(const s of L){if(f.length>=max||!zug1(c,s))return;f.push(s)}};
+ if(z.f){nimm(folge(z.f));return f}
+ while(f.length<max){const b=bestVon(P.k[epd(c.fen())]);if(!b||!zug1(c,b.m))break;f.push(b.m);if(b.f){nimm(folge(b.f));break}}return f}
+// Schnitt wie folge() in widerlegung.js, ohne Rechnung: Material zählt, wenn der nächste Zug es nicht zurückschlägt; nach dem
+// ersten Gewinn geht es weiter, solange der Angreifer schlägt oder Schach gibt, und die Folge endet nach seinem Zug mit dem
+// größten Gewinn; Matt beendet sie sofort; höchstens FOLGE_MAX Halbzüge. start = Stellung nach dem Fehler -> {L, erg}
+export function schnitt(start,L,max=WK.FOLGE_MAX){const a=new Chess(start).turn(),c=new Chess(start),S=[],o=[];let gw=null,matt=false;
+ for(let i=0;i<Math.min(max,L.length);i++){const seite=c.turn()==a?'a':'v',m=zug1(c,L[i]);if(!m)break;
+  if(gw&&seite=='a'&&!m.captured&&!/[+#]/.test(m.san))break;o.push(m.san);S.push({seite,umw:m.promotion});
+  if(seite=='v')continue;if(c.isCheckmate()){matt=true;break}
+  const n=ergebnis(start,c.fen(),a,S).n;if(n>=1&&(!gw||n>gw.n)&&(i+1>=L.length||!zug1(new Chess(c.fen()),L[i+1])?.captured))gw={len:o.length,n}}
+ if(gw&&!matt){o.length=gw.len;S.length=gw.len}
+ const e=new Chess(start);for(const m of o)e.move(m);return{L:o,erg:ergebnis(start,e.fen(),a,S)}}
+// Art des ersten Zugs der Strafe für den Merksatz (am Brett: Bausteine aus widerlegung.js)
+export const motiv=(start,san,erg)=>{if(erg.art=='matt')return'matt';const t=bausteine(start,san).map(b=>b.t);return t.includes('matt')||t.includes('schach')?'schach':t.includes('schlaegt')?'schlaegt':'sonst'};
+const uciVon=(fen,m)=>{const x=zug1(new Chess(fen),m);return x?x.from+x.to:''};
+// Pfade ab dem Start des Systems entlang weiter() mit Erreichenswahrscheinlichkeit (Produkt der Anteile der Gegnerzüge)
+export function pfade(P){const c=new Chess();for(const m of (SYSTEME[P.id]?.vor||'').split(' ').filter(Boolean))c.move(m);
+ const e0=epd(c.fen()),M=new Map([[e0,{s:c.history(),p:1}]]),Q=[e0];
+ while(Q.length){const e=Q.shift(),{s,p}=M.get(e),eig=e.split(' ')[1]==P.seite;
+  for(const z of weiterVon(P,e+' 0 1'))if(!M.has(z.fen)){M.set(z.fen,{s:[...s,z.m],p:eig?p:p*(z.a||0)});Q.push(z.fen)}}return M}
+export const FOLGEN_MAX=8,MEHR=2;
+// Name der Eröffnung (openings.json, ohne ECO-Schlüssel und ohne Abspiel) zur letzten benannten Stellung der Zugfolge
+const nameVon=(O,ms)=>{const c=new Chess();let n=null;for(const m of ms){c.move(m);const x=O?.[c.fen().split(' ').slice(0,3).join(' ')];if(x)n=x.replace(/^[A-E]\d\d /,'').split(':')[0].trim()}return n};
+// -> {folgen, zahl:{kandidaten, doppelt, schwach, ohneGewinn}}. Je Stellung eine Folge: der häufigste Fehler (Fallen zuerst)
+// ganz, bis zu MEHR weitere Fehler derselben Stellung mit ihrer Strafe dahinter. vorhanden = Set 'EPD SAN' der Fehlerzüge
+// vorhandener Folgen, namen = openings.json.
+export function folgenAus(P,{vorhanden=new Set,namen=null,max=FOLGEN_MAX}={}){const S=SYSTEME[P.id],G=new Map,zahl={kandidaten:0,doppelt:0,schwach:0,ohneGewinn:0};
+ for(const [e,{s,p}] of pfade(P)){const x=P.k[e],eig=e.split(' ')[1]==P.seite,fen=e+' 0 1';
+  for(const z of x.z){if(z.k!='f'||!((z.a||0)>=K.ANTEIL_MIN||z.fa))continue;zahl.kandidaten++;
+   if(vorhanden.has(e+' '+z.m)){zahl.doppelt++;continue}
+   const mk=zeichen(eig?x.e[0]:-x.e[0],z.d);if(mk!='?'&&mk!='??'){zahl.schwach++;continue}
+   const c=new Chess(fen);c.move(z.m);const st=c.fen(),{L,erg}=schnitt(st,linie(P,fen,z));if(erg.art=='nichts'||!L.length){zahl.ohneGewinn++;continue}
+   if(!G.has(e))G.set(e,{e,s,p,x,eig,K:[]});G.get(e).K.push({z,mk,st,L,erg})}}
+ const fa=g=>g.K.some(k=>k.z.fa),w=g=>g.p*g.K.reduce((a,k)=>a+(k.z.a||0),0);
+ for(const g of G.values())g.K.sort((u,v)=>!!v.z.fa-!!u.z.fa||(v.z.a||0)-(u.z.a||0)||(u.z.m<v.z.m?-1:1));
+ const L0=[...G.values()].sort((u,v)=>fa(v)-fa(u)||w(v)-w(u)||(u.e<v.e?-1:1));
+ const folgen=L0.slice(0,max).map((g,i)=>{const {s,eig,x}=g,pfad=s.join(' '),[h,...mehr]=g.K.slice(0,1+MEHR),fen=g.e+' 0 1',zn=Math.floor(s.length/2)+1,teile=[];
+  const fz=k=>[k.z.m,FS[k.mk]+(k.z.a?' '+haeufig(k.z.a):''),{m:k.mk}],strafe=k=>[k.L.join(' '),k.erg.satz],nach=k=>(pfad+' '+k.z.m).trim();
+  if(eig){teile.push({k:'Hier darfst du nicht hineintappen',s:pfad,z:[FS.start,fz(h),strafe(h)]});
+   for(const k of mehr)teile.push({k:'Hier darfst du nicht hineintappen',s:pfad,z:[fz(k),strafe(k)]});
+   const r=folgezugVon(P,fen),rr=r&&'bgs'.includes(r.k)?r:bestVon(x);
+   teile.push({k:'So geht es richtig',s:pfad,z:[[rr.m,FS.richtig+(rr.rep?' '+FS.rep:''),{a:uciVon(fen,rr.m)}]]})}
+  else{teile.push({k:'Der Fehler des Gegners',s:pfad,z:[FS.start,fz(h)]},{k:'So nutzt du den Fehler',z:[strafe(h)]});
+   const y=P.k[epd(h.st)],alt=y&&y.z.filter(v=>v.k=='f'&&(v.a||0)>=K.ANTEIL_MIN).map(v=>({v,m:zeichen(y.e[0],v.d)})).filter(q=>q.m=='?'||q.m=='??').sort((u,v)=>v.v.a-u.v.a)[0];
+   if(alt)teile.push({k:'Hier darfst du nicht hineintappen',s:nach(h),z:[[alt.v.m,FS[alt.m]+' '+FS.chance,{m:alt.m}]]});
+   for(const k of mehr)teile.push({k:'Der Fehler des Gegners',s:pfad,z:[fz(k)]},{k:'So nutzt du den Fehler',z:[strafe(k)]})}
+  teile.push({k:'Merksatz',s:nach(h),z:[['',MERK[eig?'eigen':'gegner'][motiv(h.st,h.L[0],h.erg)],{a:uciVon(h.st,h.L[0])+(eig?'r':'')}]]});
+  const q=g.K.slice(0,1+MEHR).map(k=>{const o={m:k.z.m,d:k.z.d,t:k.z.t};for(const f of ['a','n','fa'])if(k.z[f]!=null)o[f]=k.z[f];return o});
+  return{id:'vr-'+P.id+'-'+(i+1),gruppe:S.gruppe,side:P.seite,titel:(nameVon(namen,[...s,h.z.m])||S.name)+': '+(eig?'Vorsicht im ':'Der Fehler des Gegners im ')+zn+'. Zug',
+   kurz:h.erg.satz.replace(/\.$/,''),teile,q:{e:g.e,w:x.e,z:q}}});
+ return{folgen,zahl}}
+// Wächter für fertige Folgen ohne Rechnung: Quelle steht so im Paket, Zeichen passt zum Wert, Folge ist die des Baums und
+// endet mit dem genannten Ergebnis, Sätze ohne Person, Name und englische Figurenbuchstaben -> Liste der Befunde
+const SAN_IM_TEXT=/(?<![\wäöü])(?:[NBQR][a-h]?[1-8]?x?[a-h][1-8]|O-O)/;
+export function pruefeFolgen(F,P){const aus=[];if(F.paket!==P.rep?.pruef)aus.push('Folgen passen nicht zum Paket (Prüfsumme)');
+ for(const f of F.folgen||[]){const wo=f.id+': ',q=f.q||{},x=P.k[q.e],T=f.teile.flatMap(t=>t.z);
+  if(!x||x.e.join()!==String(q.w)||!q.z?.length){aus.push(wo+'Stellung nicht im Paket');continue}
+  const eig=q.e.split(' ')[1]==P.seite;
+  for(const y of q.z){const z=x.z.find(v=>v.m==y.m);
+   if(!z||z.d!==y.d||z.t!==y.t||z.k!=='f'||z.a!==y.a||z.n!==y.n||z.fa!==y.fa){aus.push(wo+y.m+': Quelle nicht im Paket');continue}
+   if(!Number.isInteger(y.t)||y.t<=0)aus.push(wo+y.m+': Wert ohne Tiefe');
+   const mk=zeichen(eig?x.e[0]:-x.e[0],y.d),c=new Chess(q.e+' 0 1');c.move(y.m);const {L,erg}=schnitt(c.fen(),linie(P,q.e+' 0 1',z));
+   const i=T.findIndex(v=>Array.isArray(v)&&v[0]==y.m),fz=T[i],sf=T.slice(i+1).find(Array.isArray);
+   if(!fz||fz[2]?.m!==mk||mk!='?'&&mk!='??')aus.push(wo+y.m+': Fehlerzeichen passt nicht zum Wert ('+mk+')');
+   else if(fz[1]!==FS[mk]+(y.a?' '+haeufig(y.a):''))aus.push(wo+y.m+': Satz zum Fehlerzug passt nicht');
+   if(!sf||sf[0]!==L.join(' ')||sf[1]!==erg.satz||erg.art=='nichts')aus.push(wo+y.m+': Folge oder Ergebnis passt nicht zum Baum')}
+  for(const t of [f.titel,f.kurz,...T.map(v=>typeof v=='string'?v:v[1])]){if(SAN_IM_TEXT.test(t))aus.push(wo+'englische Zugschrift: '+t);if(/\{\w+\}/.test(t))aus.push(wo+'Platzhalter: '+t)}
+  for(const t of T.map(v=>typeof v=='string'?v:v[1]))if(PERSON.test(t)||NAMEN.test(t))aus.push(wo+'Person oder Name im Satz: '+t);
+  // spielbar: jede Zugfolge ab ihrer Startstellung
+  let b=null;for(const t of f.teile){if(t.s!=null||!b){b=new Chess();for(const m of (t.s||'').split(' ').filter(Boolean))if(!zug1(b,m)){aus.push(wo+'Start nicht spielbar: '+t.s);break}}
+   for(const v of t.z)if(Array.isArray(v))for(const m of v[0].split(' ').filter(Boolean))if(!zug1(b,m.replace(/[!?]+$/,''))){aus.push(wo+'Zug nicht spielbar: '+m);break}}}
+ return aus}
+// Fehlerzüge (EPD vor dem Zug und SAN) in vorhandenen Folgen: folgen.js und die Folgen der Kapitel
+export async function vorhandeneFolgen(){const {FOLGEN,bilder}=await import('../folgen.js'),A=[...FOLGEN],dir=path.join(ROOT,'kapitel');
+ for(const f of fs.existsSync(dir)?fs.readdirSync(dir):[]){if(f.endsWith('-folgen.json'))A.push(...J('kapitel/'+f).folgen);else if(f.endsWith('.js'))A.push(...((await import('../kapitel/'+f)).KAPITEL?.folgen||[]))}
+ const S=new Set;for(const F of A)for(const b of bilder(F))if(b.zug)S.add(epd(b.zug.before)+' '+b.zug.san);return S}
+export const folgenDatei=id=>path.join(ROOT,'vorrat',id+'-folgen.json');
+export function folgenPaket(P,vorhanden,namen){const {folgen,zahl}=folgenAus(P,{vorhanden,namen});return{F:{v:1,id:P.id,gruppe:SYSTEME[P.id].gruppe,paket:P.rep.pruef,folgen},zahl}}
+
 // Abdeckung (VR.2): Anteil der Partien aus human.json, die bis Zug N im Baum bleiben. Eigene Stellung: alles folgt dem
 // Zug des Baums (folgezug, die Annahme: der Schüler spielt sein Repertoire). Gegner: je Zug im Baum dessen Anteil `a`;
 // Züge ohne Anteil zählen nicht. Gegnerstellungen ohne Zug mit Anteil (jenseits Halbzug 16) geben alles an den Zug des Baums
@@ -305,6 +413,12 @@ async function pruefen(ids){const D=await daten();let schlecht=0;
   for(const x of a.sort((u,v)=>v.d-u.d||(P.k[v.e].p||0)-(P.k[u.e].p||0)))console.log('| `'+x.e+'` | '+(P.k[x.e].p||0)+' | '+x.rep+' | '+x.best+' | '+x.d+' | '+x.t+' | '+x.k+' |')}
  if(schlecht)process.exitCode=1}
 
+// VR.4: vorrat/<system>-folgen.json aus dem Paket schreiben
+async function folgenSchreiben(ids){const vorhanden=await vorhandeneFolgen(),namen=J('openings.json');
+ for(const id of ids){const f=path.join(ROOT,'vorrat',id+'.json');if(!fs.existsSync(f)){console.log(id,'kein Paket');continue}
+  const P=JSON.parse(fs.readFileSync(f,'utf8')),{F,zahl}=folgenPaket(P,vorhanden,namen),b=pruefeFolgen(F,P);fs.writeFileSync(folgenDatei(id),JSON.stringify(F,null,1)+'\n');
+  console.log(id,JSON.stringify({...zahl,folgen:F.folgen.length,befunde:b.length}));for(const x of F.folgen)console.log('  '+x.id+' '+x.titel+' – '+x.kurz);for(const x of b)console.log('  Befund:',x)}}
+
 async function stichprobe(Z,n,m){const {pool}=await import('./engine.mjs');const E=await pool(PROZESSE,{threads:FADEN/PROZESSE,hash:256});
  const L=[...Z.k.entries()].filter(([,x])=>x.ply<MAXPLY),pick=Array.from({length:Math.min(n,L.length)},(_,i)=>L[Math.floor(i*L.length/n)]);
  const zeit=[],tief=[];let eng=0,eig=0;
@@ -331,6 +445,7 @@ async function schaetzen(ids,{zeit=0,tief=0}={}){const D=await daten();const aus
 if(process.argv[1]&&fileURLToPath(import.meta.url)==path.resolve(process.argv[1])){const [cmd,sys]=process.argv.slice(2),o=n=>{const i=process.argv.indexOf(n);return i>0?+process.argv[i+1]:0};
  if(cmd=='rechnen'&&sys)await rechnen(sys,{grenze:o('--grenze')||MAXPLY,stufe:o('--stufe')||1,min:o('--min'),stunden:o('--stunden'),prozesse:o('--prozesse')||16,faeden:o('--faeden')||1});
  else if(cmd=='packen'&&sys)await packen(sys);
+ else if(cmd=='folgen'&&sys)await folgenSchreiben(sys=='alle'?Object.keys(SYSTEME):[sys]);
  else if(cmd=='pruefen')await pruefen(sys=='alle'||!sys?Object.keys(SYSTEME):[sys]);
  else if(cmd=='schaetzen')await schaetzen(sys=='alle'||!sys?Object.keys(SYSTEME):[sys],{zeit:o('--zeit'),tief:o('--tief')});
- else{console.log('Aufruf: node tools/vorrat.mjs schaetzen <system|alle> [--zeit N] [--tief M] | rechnen <system> [--stufe 1|2] [--min P] [--stunden H] [--prozesse N] [--faeden T] [--grenze PLY] | packen <system> | pruefen [system|alle]');process.exit(1)}}
+ else{console.log('Aufruf: node tools/vorrat.mjs schaetzen <system|alle> [--zeit N] [--tief M] | rechnen <system> [--stufe 1|2] [--min P] [--stunden H] [--prozesse N] [--faeden T] [--grenze PLY] | packen <system> | folgen <system|alle> | pruefen [system|alle]');process.exit(1)}}

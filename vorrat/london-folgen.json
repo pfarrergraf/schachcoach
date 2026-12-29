@@ -1,0 +1,739 @@
+{
+ "v": 1,
+ "id": "london",
+ "gruppe": "Londoner System (Weiß)",
+ "paket": "84eb139342ffee83",
+ "folgen": [
+  {
+   "id": "vr-london-1",
+   "gruppe": "Londoner System (Weiß)",
+   "side": "w",
+   "titel": "Englund-Gambit: Vorsicht im 5. Zug",
+   "kurz": "Schwarz gewinnt die Dame und einen Bauern für einen Läufer",
+   "teile": [
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "d4 e5 dxe5 Bc5 Nf3 d5 exd6 Ne7",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "dxe7",
+       "Das ist ein grober Fehler. Etwa jeder dritte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Bxf2+ Kxf2 Qxd1",
+       "Schwarz gewinnt die Dame und einen Bauern für einen Läufer."
+      ]
+     ]
+    },
+    {
+     "k": "So geht es richtig",
+     "s": "d4 e5 dxe5 Bc5 Nf3 d5 exd6 Ne7",
+     "z": [
+      [
+       "Bf4",
+       "Richtig ist dieser Zug.",
+       {
+        "a": "c1f4"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "d4 e5 dxe5 Bc5 Nf3 d5 exd6 Ne7 dxe7",
+     "z": [
+      [
+       "",
+       "Prüf vor jedem Zug, welche Schachgebote der Gegner danach hat.",
+       {
+        "a": "c5f2r"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rnbqk2r/ppp1nppp/3P4/2b5/8/5N2/PPP1PPPP/RNBQKB1R w KQkq -",
+    "w": [
+     218,
+     24
+    ],
+    "z": [
+     {
+      "m": "dxe7",
+      "d": 667,
+      "t": 24,
+      "a": 0.4066,
+      "n": 257,
+      "fa": "Englund-Gambit: gegen ...d6, ...Lc5 und ...f6"
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-london-2",
+   "gruppe": "Londoner System (Weiß)",
+   "side": "w",
+   "titel": "Englund-Gambit: Vorsicht im 5. Zug",
+   "kurz": "Schwarz gewinnt einen Läufer",
+   "teile": [
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "Nc3",
+       "Das ist ein grober Fehler. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Qxf4",
+       "Schwarz gewinnt einen Läufer."
+      ]
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+",
+     "z": [
+      [
+       "c3",
+       "Das ist ein grober Fehler. Etwa jeder zehnte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Qxf4",
+       "Schwarz gewinnt einen Läufer."
+      ]
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+",
+     "z": [
+      [
+       "Nbd2",
+       "Das ist ein grober Fehler. Etwa jeder zwölfte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Qxf4",
+       "Schwarz gewinnt einen Läufer."
+      ]
+     ]
+    },
+    {
+     "k": "So geht es richtig",
+     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+",
+     "z": [
+      [
+       "Bd2",
+       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       {
+        "a": "f4d2"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Nc3",
+     "z": [
+      [
+       "",
+       "Prüf vor jedem Zug, was der Gegner danach schlagen kann.",
+       {
+        "a": "b4f4r"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "r1b1kbnr/pppp1ppp/2n5/4P3/1q3B2/5N2/PPP1PPPP/RN1QKB1R w KQkq -",
+    "w": [
+     203,
+     24
+    ],
+    "z": [
+     {
+      "m": "Nc3",
+      "d": 203,
+      "t": 24,
+      "a": 0.1686,
+      "n": 342
+     },
+     {
+      "m": "c3",
+      "d": 779,
+      "t": 23,
+      "a": 0.0966,
+      "n": 196
+     },
+     {
+      "m": "Nbd2",
+      "d": 739,
+      "t": 23,
+      "a": 0.0769,
+      "n": 156
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-london-3",
+   "gruppe": "Londoner System (Weiß)",
+   "side": "w",
+   "titel": "Englund-Gambit: Vorsicht im 7. Zug",
+   "kurz": "Schwarz gewinnt die Dame und einen Bauern für einen Springer",
+   "teile": [
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "Rb1",
+       "Das ist ein grober Fehler. Etwa jeder vierte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Nxc2+ Qxc2 Qxc2",
+       "Schwarz gewinnt die Dame und einen Bauern für einen Springer."
+      ]
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4",
+     "z": [
+      [
+       "Rc1",
+       "Das ist ein grober Fehler. Etwa jeder zwölfte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Nxa2 Nxa2 Qxa2",
+       "Schwarz gewinnt einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4",
+     "z": [
+      [
+       "Na4",
+       "Das ist ein grober Fehler. Etwa jeder fünfundzwanzigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Nxc2+ Qxc2 Qxc2",
+       "Schwarz gewinnt die Dame und einen Bauern für einen Springer."
+      ]
+     ]
+    },
+    {
+     "k": "So geht es richtig",
+     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4",
+     "z": [
+      [
+       "Nd4",
+       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       {
+        "a": "f3d4"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Rb1",
+     "z": [
+      [
+       "",
+       "Prüf vor jedem Zug, welche Schachgebote der Gegner danach hat.",
+       {
+        "a": "b4c2r"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "r1b1kbnr/pppp1ppp/8/4P3/1n6/2N2N2/PqPBPPPP/R2QKB1R w KQkq -",
+    "w": [
+     336,
+     20
+    ],
+    "z": [
+     {
+      "m": "Rb1",
+      "d": 828,
+      "t": 19,
+      "a": 0.2748,
+      "n": 97
+     },
+     {
+      "m": "Rc1",
+      "d": 287,
+      "t": 20,
+      "a": 0.0765,
+      "n": 27
+     },
+     {
+      "m": "Na4",
+      "d": 1206,
+      "t": 19,
+      "a": 0.0397,
+      "n": 14
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-london-4",
+   "gruppe": "Londoner System (Weiß)",
+   "side": "w",
+   "titel": "Damenbauernspiel: Der Fehler des Gegners im 4. Zug",
+   "kurz": "Weiß gewinnt einen Bauern",
+   "teile": [
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "d4 d5 Bf4 Bf5 c4 e6 Nc3",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "a6",
+       "Das ist ein Fehler. Etwa jeder fünfzehnte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "?"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "cxd5 exd5 Qb3 Nc6 Qxb7",
+       "Weiß gewinnt einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "d4 d5 Bf4 Bf5 c4 e6 Nc3 a6",
+     "z": [
+      [
+       "",
+       "Nach einem Fehler des Gegners such zuerst nach Schlagzügen.",
+       {
+        "a": "c4d5"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rn1qkbnr/ppp2ppp/4p3/3p1b2/2PP1B2/2N5/PP2PPPP/R2QKBNR b KQkq -",
+    "w": [
+     4,
+     24
+    ],
+    "z": [
+     {
+      "m": "a6",
+      "d": 168,
+      "t": 20,
+      "a": 0.0636,
+      "n": 11
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-london-5",
+   "gruppe": "Londoner System (Weiß)",
+   "side": "w",
+   "titel": "Mittelgambit: Vorsicht im 2. Zug",
+   "kurz": "Schwarz gewinnt einen Bauern",
+   "teile": [
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "d4 e5",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "e4",
+       "Das ist ein Fehler. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "?"
+       }
+      ],
+      [
+       "exd4",
+       "Schwarz gewinnt einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "So geht es richtig",
+     "s": "d4 e5",
+     "z": [
+      [
+       "dxe5",
+       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       {
+        "a": "d4e5"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "d4 e5 e4",
+     "z": [
+      [
+       "",
+       "Prüf vor jedem Zug, was der Gegner danach schlagen kann.",
+       {
+        "a": "e5d4r"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rnbqkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq -",
+    "w": [
+     148,
+     30
+    ],
+    "z": [
+     {
+      "m": "e4",
+      "d": 152,
+      "t": 23,
+      "a": 0.0238,
+      "n": 786
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-london-6",
+   "gruppe": "Londoner System (Weiß)",
+   "side": "w",
+   "titel": "Englund-Gambit: Der Fehler des Gegners im 8. Zug",
+   "kurz": "Weiß gewinnt einen Läufer für einen Bauern",
+   "teile": [
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "Qa5",
+       "Das ist ein grober Fehler. Etwa jeder neunte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Nxb4 Nxb4 Rxb4 Qxa2 e3",
+       "Weiß gewinnt einen Läufer für einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5 Qa5",
+     "z": [
+      [
+       "",
+       "Nach einem Fehler des Gegners such zuerst nach Schlagzügen.",
+       {
+        "a": "d5b4"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "r1b1k1nr/pppp1ppp/2n5/3NP3/1b6/q4N2/P1PBPPPP/1R1QKB1R b Kkq -",
+    "w": [
+     268,
+     24
+    ],
+    "z": [
+     {
+      "m": "Qa5",
+      "d": 484,
+      "t": 20,
+      "a": 0.1111,
+      "n": 13
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-london-7",
+   "gruppe": "Londoner System (Weiß)",
+   "side": "w",
+   "titel": "Moderne Verteidigung: Vorsicht im 5. Zug",
+   "kurz": "Schwarz gewinnt einen Bauern",
+   "teile": [
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "d4 g6 Nf3 Bg7 e4 d6 c3 Nf6",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "Bg5",
+       "Das ist ein grober Fehler. Etwa jeder zehnte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Nxe4",
+       "Schwarz gewinnt einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "d4 g6 Nf3 Bg7 e4 d6 c3 Nf6",
+     "z": [
+      [
+       "Be3",
+       "Das ist ein grober Fehler. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Nxe4",
+       "Schwarz gewinnt einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "d4 g6 Nf3 Bg7 e4 d6 c3 Nf6",
+     "z": [
+      [
+       "Be2",
+       "Das ist ein Fehler. Etwa jeder fünfzigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "?"
+       }
+      ],
+      [
+       "Nxe4",
+       "Schwarz gewinnt einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "So geht es richtig",
+     "s": "d4 g6 Nf3 Bg7 e4 d6 c3 Nf6",
+     "z": [
+      [
+       "Nbd2",
+       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       {
+        "a": "b1d2"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "d4 g6 Nf3 Bg7 e4 d6 c3 Nf6 Bg5",
+     "z": [
+      [
+       "",
+       "Prüf vor jedem Zug, was der Gegner danach schlagen kann.",
+       {
+        "a": "f6e4r"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rnbqk2r/ppp1ppbp/3p1np1/8/3PP3/2P2N2/PP3PPP/RNBQKB1R w KQkq -",
+    "w": [
+     34,
+     20
+    ],
+    "z": [
+     {
+      "m": "Bg5",
+      "d": 176,
+      "t": 19,
+      "a": 0.0991,
+      "n": 32
+     },
+     {
+      "m": "Be3",
+      "d": 166,
+      "t": 19,
+      "a": 0.0279,
+      "n": 9
+     },
+     {
+      "m": "Be2",
+      "d": 161,
+      "t": 19,
+      "a": 0.0217,
+      "n": 7
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-london-8",
+   "gruppe": "Londoner System (Weiß)",
+   "side": "w",
+   "titel": "Damenbauernspiel: Der Fehler des Gegners im 7. Zug",
+   "kurz": "Weiß gewinnt einen Bauern",
+   "teile": [
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "d4 d5 Bf4 Nc6 e3 f6 Nf3 e5 dxe5 fxe5 Nxe5 Nxe5 Bxe5",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "Qe7",
+       "Das ist ein grober Fehler. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Qxd5",
+       "Weiß gewinnt einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "d4 d5 Bf4 Nc6 e3 f6 Nf3 e5 dxe5 fxe5 Nxe5 Nxe5 Bxe5",
+     "z": [
+      [
+       "Bd6",
+       "Das ist ein grober Fehler. Etwa jeder achte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Bxg7 Nf6 Bxh8",
+       "Weiß gewinnt einen Turm und einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "d4 d5 Bf4 Nc6 e3 f6 Nf3 e5 dxe5 fxe5 Nxe5 Nxe5 Bxe5",
+     "z": [
+      [
+       "Qg5",
+       "Das ist ein grober Fehler. Etwa jeder zwölfte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Bxc7",
+       "Weiß gewinnt einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "d4 d5 Bf4 Nc6 e3 f6 Nf3 e5 dxe5 fxe5 Nxe5 Nxe5 Bxe5 Qe7",
+     "z": [
+      [
+       "",
+       "Nach einem Fehler des Gegners such zuerst nach Schlagzügen.",
+       {
+        "a": "d1d5"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "r1bqkbnr/ppp3pp/8/3pB3/8/4P3/PPP2PPP/RN1QKB1R b KQkq -",
+    "w": [
+     203,
+     20
+    ],
+    "z": [
+     {
+      "m": "Qe7",
+      "d": 239,
+      "t": 20,
+      "a": 0.1583,
+      "n": 19
+     },
+     {
+      "m": "Bd6",
+      "d": 565,
+      "t": 20,
+      "a": 0.1333,
+      "n": 16
+     },
+     {
+      "m": "Qg5",
+      "d": 302,
+      "t": 20,
+      "a": 0.0833,
+      "n": 10
+     }
+    ]
+   }
+  }
+ ]
+}

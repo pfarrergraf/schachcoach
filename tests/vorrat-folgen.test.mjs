@@ -1,0 +1,54 @@
+// VR.4 Fertige Folgen: ohne Rechnung prüfen, dass jede Datei vorrat/<system>-folgen.json zum Paket passt (Quelle, Fehlerzeichen,
+// Folge des Baums, Ergebnis am Brett), keine Person nennt, spielbar ist und sich aus Paket und vorhandenen Folgen genau so
+// neu erzeugen lässt (ändert sich das Paket oder kommt eine Folge in folgen.js dazu: node tools/vorrat.mjs folgen <system>).
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {Chess} from '../chess.js';import {bilder} from '../folgen.js';import {LESSONS} from '../lessons.js';
+import {folgenPaket,pruefeFolgen,vorhandeneFolgen,zeichen,haeufig,HAEUFIG,schnitt,motiv,FS,MERK,SYSTEME} from '../tools/vorrat.mjs';
+const ordner=new URL('../vorrat/',import.meta.url),J=f=>JSON.parse(fs.readFileSync(new URL(f,ordner),'utf8'));
+const dateien=fs.existsSync(ordner)?fs.readdirSync(ordner).filter(f=>f.endsWith('-folgen.json')):[];
+const vorhanden=await vorhandeneFolgen(),namen=JSON.parse(fs.readFileSync(new URL('../openings.json',import.meta.url),'utf8'));
+const gruppen=new Set(LESSONS.map(l=>l.group));
+const fenNach=s=>{const c=new Chess;for(const m of s.split(' ').filter(Boolean))c.move(m);return c.fen()};
+
+test('es gibt fertige Folgen für London',()=>assert.ok(dateien.includes('london-folgen.json')));
+for(const f of dateien)test(f+': passt zum Paket, spielbar, neu erzeugt gleich',()=>{const F=J(f),P=J(F.id+'.json');
+ assert.equal(F.id+'-folgen.json',f);assert.ok(SYSTEME[F.id]);assert.ok(gruppen.has(F.gruppe),F.gruppe);
+ assert.deepEqual(pruefeFolgen(F,P),[]);
+ assert.deepEqual(folgenPaket(P,vorhanden,namen).F,F,'veraltet: node tools/vorrat.mjs folgen '+F.id);
+ assert.equal(new Set(F.folgen.map(x=>x.id)).size,F.folgen.length);
+ for(const x of F.folgen){assert.equal(x.gruppe,F.gruppe);assert.equal(x.side,P.seite);const B=bilder(x);
+  assert.ok(B.some(b=>b.k=='Merksatz'),x.id);assert.ok(B.some(b=>b.k=='Hier darfst du nicht hineintappen'||b.k=='So nutzt du den Fehler'),x.id);
+  for(const b of B)for(const[a,z]of b.a){assert.match(a+z,/^([a-h][1-8]){2}$/);assert.notEqual(a,z)}
+  // kein Fehlerzug, den eine vorhandene Folge schon zeigt
+  for(const y of x.q.z)assert.ok(!vorhanden.has(x.q.e+' '+y.m),x.id+' doppelt: '+y.m)}});
+
+test('Wächter schlägt an: Zeichen, Quelle, Satz, Person, Zugschrift, Zug, Prüfsumme',()=>{const F0=J('london-folgen.json'),P=J('london.json'),neu=()=>structuredClone(F0);
+ const schritt=(F,i=0)=>F.folgen[i].teile.flatMap(t=>t.z).find(v=>Array.isArray(v)&&v[0]==F.folgen[i].q.z[0].m);
+ let F=neu();const s=schritt(F);s[2].m=s[2].m=='??'?'?':'??';assert.ok(pruefeFolgen(F,P).some(x=>/Fehlerzeichen/.test(x)));
+ F=neu();F.folgen[0].q.z[0].d+=1;assert.ok(pruefeFolgen(F,P).some(x=>/Quelle/.test(x)));
+ F=neu();schritt(F)[1]='Das ist ein Fehler.';assert.ok(pruefeFolgen(F,P).some(x=>/Satz zum Fehlerzug|Fehlerzeichen/.test(x)));
+ F=neu();F.folgen[0].teile[0].z.unshift('Er denkt, dass nichts passiert.');assert.ok(pruefeFolgen(F,P).some(x=>/Person/.test(x)));
+ F=neu();F.folgen[0].teile[0].z.unshift('Danach kommt Nf3.');assert.ok(pruefeFolgen(F,P).some(x=>/Zugschrift/.test(x)));
+ F=neu();const T=F.folgen[0].teile.at(-1);T.z.push(['Ke2 Ke7 Kd3','x']);assert.ok(pruefeFolgen(F,P).some(x=>/nicht spielbar/.test(x)));
+ F=neu();F.paket='0'.repeat(16);assert.ok(pruefeFolgen(F,P).some(x=>/Prüfsumme/.test(x)))});
+
+test('Fehlerzeichen aus der Gewinnaussicht, Häufigkeit als fester Satz',()=>{
+ assert.equal(zeichen(0,40),'');assert.equal(zeichen(0,80),'?!');assert.equal(zeichen(0,120),'?');assert.equal(zeichen(0,200),'??');
+ assert.equal(zeichen(700,200),'?!','bei +7 sind zwei Bauern nur ungenau');assert.equal(zeichen(9990,800),'');
+ assert.equal(haeufig(.25),'Etwa jeder vierte Spieler auf deiner Stufe zieht hier so.');assert.equal(haeufig(.6),FS.halb);
+ assert.equal(haeufig(.02),HAEUFIG.at(-1));assert.equal(haeufig(.0636),'Etwa jeder fünfzehnte Spieler auf deiner Stufe zieht hier so.');
+ for(const a of [.02,.03,.07,.11,.2,.33,.49,.5,.9])assert.ok(HAEUFIG.includes(haeufig(a)))});
+
+test('Schnitt: nach dem größten Gewinn, solange geschlagen wird; Matt beendet; ohne Gewinn nichts',()=>{
+ // Englund: 8.Dd2?? Dxb2 9.c3 Dxa1 – erst der Turm, dann ein stiller Zug
+ const a=fenNach('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Qd2'),r=schnitt(a,['Qxb2','c3','Qxa1','Qc2','Ba3','e4']);
+ assert.deepEqual(r.L,['Qxb2','c3','Qxa1']);assert.equal(r.erg.art,'turm');assert.equal(r.erg.satz,'Schwarz gewinnt einen Turm und einen Bauern.');
+ // zurückgeschlagen: kein Gewinn
+ const b=fenNach('e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5'),t=schnitt(b,['Nxd5','Nxf7']);assert.equal(t.erg.art,'nichts');
+ // Matt beendet sofort, Merksatz-Art 'matt'
+ const c=fenNach('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3 Bb4 Qd2'),m=schnitt(c,['Bxc3','Qxc3','Qc1#','Kd2']);
+ assert.deepEqual(m.L,['Bxc3','Qxc3','Qc1#']);assert.equal(m.erg.art,'matt');assert.equal(motiv(c,'Bxc3',m.erg),'matt');
+ assert.equal(motiv(a,'Qxb2',r.erg),'schlaegt')});
+
+test('feste Sätze ohne Person und ohne Zugschrift',()=>{const alle=[...Object.values(FS),...HAEUFIG,...Object.values(MERK).flatMap(Object.values)];
+ for(const t of alle){assert.ok(!/(?<![\wäöü])(?:[NBQR][a-h]?[1-8]?x?[a-h][1-8]|O-O)/.test(t),t);assert.ok(!/(?:^|[.!?:;] )(Er|Ihm|Ihn) /.test(t),t)}});
