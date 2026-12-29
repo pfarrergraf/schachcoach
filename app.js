@@ -50,7 +50,7 @@ let VTN=null;const vtEl=document.createElement('button');vtEl.id='vtname';vtEl.h
 // VT.4: „Möchtest du mehr wissen?“ (vertiefung-lauf.js). Stand des Ablaufs (Brett, Knöpfe, Text, Frage, Zugeingabe) wird gesichert und kommt danach zurück
 let VTL=0;const vtMehr=E=>{if(VTL)return;VTL=1;const g=[[...$('#acts').children],[...$('#talk').children]],k=$('#task'),kk=[k.textContent,k.className,k.hidden,k.onclick],f=B.game.fen(),sd=B.side,om=B.onmove,cn=B.can,pd=pend,id=run;Vl.mehrWissen({B,say,ask,acts,choose,input,pause,tick,alive:()=>alive(),line,bar,talk:$('#talk'),hush:V.hush,quiet:V.quiet},E).then(r=>{if(LZ&&K){Vl.uebergabe(LZ,K,E,r);save()}if(id!==run)return;$('#acts').replaceChildren(...g[0]);$('#talk').replaceChildren(...g[1]);[k.textContent,k.className,k.hidden,k.onclick]=kk;B.set(f,{side:sd});B.onmove=om;B.can=cn;pend=pd;line('')},e=>{if(!(e instanceof Stop))console.error(e)}).finally(()=>VTL=0)};
 const vtKnopf=q=>need('vt','vertiefung.json',{}).then(d=>{const E=Vt.fuer(d,q)[0]?.[1];if(!E||!Vt.wege(E).length)return;const b=document.createElement('button');b.className='vt-mehr';b.textContent='Möchtest du mehr wissen?';b.onclick=()=>vtMehr(E);$('#talk').append(b)}).catch(()=>{});
-function start(title,fn){const id=++run;halt=null;UEBEN=null;Vr.aus();if(!since)since=Date.now();fin(false);V.hush();vfAus();B.can=null;wert(null);ask('');line('');try{if(!history.state?.st)history.pushState({st:1},'')}catch{}alive=()=>{if(id!==run)throw new Stop};$('#page').hidden=true;$('#stage').hidden=false;$('#back').hidden=false;$('#nav').hidden=true;$('#title').textContent=title;$('#talk').replaceChildren();acts([]);bar(null);warm();$('#title').focus({preventScroll:true});
+function start(title,fn){const id=++run;halt=null;UEBEN=null;Vr.aus();if(!since)since=Date.now();fin(false);V.hush();vfAus();zgP=false;zgWeck();B.can=null;wert(null);ask('');line('');try{if(!history.state?.st)history.pushState({st:1},'')}catch{}alive=()=>{if(id!==run)throw new Stop};$('#page').hidden=true;$('#stage').hidden=false;$('#back').hidden=false;$('#nav').hidden=true;$('#title').textContent=title;$('#talk').replaceChildren();acts([]);bar(null);warm();$('#title').focus({preventScroll:true});
  return (async()=>{try{await fn();}catch(e){if(!(e instanceof Stop)){console.error(e);ask('');say(e.message||'Da ist etwas schiefgelaufen.','trap',null);acts([['Erneut versuchen',()=>start(title,fn),1],['Zurück',()=>tab(cur)]])}}})()}
 function bar(v){$('#bar').hidden=v==null;if(v!=null){$('#bar i').style.width=Math.round(v*100)+'%';$('#bar').setAttribute('aria-valuenow',Math.round(v*100))}}
 // Bewertungsleiste neben dem Brett. w: Bauern-Hundertstel aus Sicht von Weiß, Matt = ±(10000-10n), null: ausblenden
@@ -61,7 +61,7 @@ function wert(w){const e=$('#wert');e.hidden=w==null;if(w==null)return;const{t,p
 function say(t,c='',v=t,{fen}={}){const tk=/\btask\b/.test(c);if(tk){const e=$('#task');e.hidden=!t;e.textContent=t||'';e.className=c.replace('task','').trim();e.title=t&&v?'Antippen: noch einmal hören':'';e.onclick=t&&v?()=>{if(S.voice){V.hush();V.talk(v)}}:null}if(!t)return;
  // BE.8: Die erste Blase nach einem Zug (Grund, Gegenzug) bleibt oben im Bild und hervorgehoben; was folgt, rollt höchstens bis zu ihr
  let p=null;if(!tk){p=document.createElement('p');const k=$('#talk'),fest=ank&&ank.isConnected;p.textContent=t;if(!fest)document.querySelectorAll('#talk .now').forEach(n=>n.classList.remove('now'));p.className=(fest?'':'now ')+c;if(v){p.title='Antippen: noch einmal hören';p.onclick=()=>{if(S.voice){V.hush();V.talk(v)}}}k.append(p);if(ank===0)ank=p;while(k.children.length>14)k.firstChild.remove();k.scrollTop=Math.max(0,(ank?.isConnected?ank:p).offsetTop-10)}
- const ton=!!(v&&S.voice&&(tk||(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)));if(ton)V.talk(v);zgText(tk?$('#task'):p,t,fen,{ton,v,auto:!tk&&!/\bstat\b/.test(c)});if(p)zgRoll(p);return p}
+ const ton=!!(v&&S.voice&&(tk||zgSpr!==alive&&(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)));if(ton)V.talk(v);zgText(tk?$('#task'):p,t,fen,{ton,v,auto:!tk&&zgSpr!==alive&&!/\bstat\b/.test(c)});if(p)zgRoll(p);return p}
 // ZG.2/ZG.3: Erklärungen Satz für Satz auf dem Brett vorführen (zeigen.js), für jeden Text aus say() an dieser einen Stelle.
 // Von selbst nur, wenn die Einstellung es will, kein Zug aussteht, keine Uhr läuft (sonst ändert sie Zeit und Wertung) und die Übung
 // nicht selbst Pfeile, Zeichen oder Hinweise zeigt; auf
@@ -69,6 +69,11 @@ function say(t,c='',v=t,{fen}={}){const tk=/\btask\b/.test(c);if(tk){const e=$('
 // ein erwarteter Zug (B.can), ein neuer Stand des Bretts, Antippen des Bretts, jeder Knopf, hush() und start() beenden die laufende und alle wartenden.
 // Stand und Wertung der Übung bleiben unberührt (board.js zeigt nur Bilder).
 let VF=null,VQ=Promise.resolve(),vfN=0,vfQ=0;const vfAus=()=>{vfN++;VF?.()};B.onstop=vfAus;
+// ZG.8: zgP angehalten, zgSpr überspringt bis zum nächsten Schritt des Lernenden (nur in dieser Übung: alive), zgN wartende pause(),
+// zgL/zgLetzt laufende/letzte Vorführung. zgWarte: Tempo teilt die Zeit, zgWeck beendet sie, zgHalt hält bei Pause an.
+let zgP=false,zgSpr=null,zgN=0,zgL=null,zgLetzt=null,zgMeld=()=>{};const zgW=new Set,zgT=ms=>ms/(S.rate||1),zgWeck=()=>{const l=[...zgW];zgW.clear();l.forEach(f=>f())};
+const zgWarte=ms=>new Promise(r=>{const f=()=>{clearTimeout(t);zgW.delete(f);r()},t=setTimeout(f,zgSpr===alive?0:zgT(ms));zgW.add(f)});
+async function zgHalt(a){while(zgP&&a===alive)await new Promise(r=>zgW.add(r))}
 // Befund zg-tipp/zg-sicht: die neueste Blase und der laufende Satz der Vorführung stehen ganz im Bild von #talk, auch wenn Aufgabenkasten,
 // Knöpfe oder „Zeig es mir“ danach die Höhe ändern; BE.8 geht vor: nach einem Zug höchstens bis zur ersten neuen Blase (ank)
 let zgSicht=null;function zgRoll(el){const k=$('#talk');if(el)zgSicht=el;el=zgSicht;if(!el?.isConnected||!k?.clientHeight||el.closest&&!el.closest('#talk'))return;
@@ -83,18 +88,20 @@ const zgEigen=()=>!!(B.pf?.length||B.bd||B.hints?.length);
 const zgFrei=d=>S.zv!='tippen'&&!B._can&&!zgUhr()&&!zgEigen()&&B.game.fen()==d.brett;
 // Bezug eines Texts beim Erscheinen festhalten: Stellung, Brett, letzter Zug, Blickrichtung
 const zgBezug=(t,fen)=>({t,fen:fen||B.game.fen(),brett:B.game.fen(),seite:B.side,last:B.last&&{from:B.last.from,to:B.last.to,san:B.last.san}});
-const zgBilder=(d,ton)=>Zg.vorfuehrung(d.t,{...d,eingabe:B._can?{seite:B._can,fen:B.game.fen()}:null,msZeichen:ton?62/(S.rate||1):62});
+const zgBilder=(d,ton)=>Zg.vorfuehrung(d.t,{...d,eingabe:B._can?{seite:B._can,fen:B.game.fen()}:null,msZeichen:62});
 function zgText(el,t,fen,{ton,v,auto}){let d,R;try{d=zgBezug(t,fen);R=zgBilder(d,ton)}catch{return}if(!R.bilder.length&&!R.schritte.some(s=>s.felder.length||s.figuren.length||s.zuege.length))return;
  const sp=zeigText(el,R.schritte,(i,m)=>zgTipp(d,sp,i,m));const k=document.createElement('button');k.className='zm';k.type='button';k.textContent='Zeig es mir';
  k.onclick=e=>{e.stopPropagation();vfAus();if(ton&&S.voice){V.hush();V.talk(v)}vorZeig(d,{sp,ton:ton&&S.voice})};el.append(' ',k);
  if(auto&&R.bilder.length&&zgFrei(d))vorZeig(d,{sp,ton,P:R.bilder,auto})}
 // in die Reihe stellen; P: fertige Bilder (sonst beim Start neu berechnet, mit dem dann geltenden Stand der Aufgabe)
 function vorZeig(d,o={}){const n=vfN;vfQ++;return VQ=VQ.then(()=>{vfQ--;return n==vfN&&vorfuehren(d,o)}).catch(()=>{})}
+// ZG.8: Bild L.k; Vor/Zurück setzen L.k und wecken (0), angehalten läuft keine Zeit, Tempo gilt ab dem nächsten Bild
 async function vorfuehren(d,{sp=[],ton=false,P=null,nur=null,auto=false}={}){if(auto&&!zgFrei(d))return;P??=zgBilder(d,ton).bilder;if(nur)P=nur(P);if(!P.length)return;
- let aus=false,weck=()=>{};const ende=()=>{if(aus)return;aus=true;if(VF==ende)VF=null;B.zeig(null);sp.forEach(x=>x.classList.remove('an'));weck()};
- VF=ende;
- for(const b of P){if(aus)return;B.zeig(b);sp.forEach((x,j)=>x.classList.toggle('an',j==b.satz));zgRoll(sp[b.satz]);await new Promise(r=>{weck=r;setTimeout(r,b.ms)})}
- if(ton&&!aus&&!vfQ)await Promise.race([V.quiet(),new Promise(r=>weck=r)]);ende()}
+ let aus=false,weck=()=>{};const L={d,sp,P,k:0,ton,weck:x=>weck(x)},ende=()=>{if(aus)return;aus=true;if(VF==ende)VF=null;if(zgL==L)zgL=null;B.zeig(null);sp.forEach(x=>x.classList.remove('an'));weck();zgMeld()};
+ VF=ende;zgL=zgLetzt=L;zgMeld();
+ while(L.k<P.length){const k=L.k,b=P[k];B.zeig(b);sp.forEach((x,j)=>x.classList.toggle('an',j==b.satz));zgRoll(sp[b.satz]);
+  const w=await new Promise(r=>{weck=r;if(!zgP)setTimeout(()=>r(1),zgT(b.ms))});if(aus)return;if(w===1&&L.k==k)L.k++}
+ if(L.ton&&!vfQ)await Promise.race([V.quiet(),new Promise(r=>weck=r)]);ende()}
 // Antippen: Satz i ganz; Zug m.zug bis zu diesem Zug; Feld oder Figur m.feld allein in der Stellung des Satzes
 function zgTipp(d,sp,i,m){vfAus();const S1=P=>P.filter(b=>b.satz==i);
  if(!m)return vorZeig(d,{sp,nur:S1});if(m.zug!=null)return vorZeig(d,{sp,nur:P=>S1(P).slice(0,m.zug+2)});
@@ -112,14 +119,27 @@ function zeigText(p,sch,tipp){const t=p.textContent,o=[];let a=0;p.replaceChildr
 const ask=(t,c='',v=t)=>say(t,'task '+c,v);
 function line(where,c){$('#line').hidden=!where;if(where){const h=c?c.history({verbose:true}):[],sw=h[0]?.color=='b'?1:0,n=h.length+sw,o=[];for(let i=Math.max(sw,n-6-(n%2));i<n;i++){const m=h[i-sw],z=m.before.split(' ')[5];o.push((m.color=='w'?z+'.':o.length?'':z+'…')+de(m.san))}$('#line').innerHTML=`<b>${esc(where)}</b> ${esc(o.join(' '))}`}}
 const hush=()=>{V.hush();vfAus()};
-function acts(l){$('#acts').classList.remove('gross');$('#acts').replaceChildren(...l.filter(Boolean).map(([t,fn,p])=>{const b=document.createElement('button');b.textContent=t;if(p)b.className='p';b.onclick=()=>{hush();Promise.resolve(fn(b)).catch(e=>{if(!(e instanceof Stop))say(e.message)})};return b}))}
+function acts(l){if(l.some(Boolean))zgSpr=null;$('#acts').classList.remove('gross');$('#acts').replaceChildren(...l.filter(Boolean).map(([t,fn,p])=>{const b=document.createElement('button');b.textContent=t;if(p)b.className='p';b.onclick=()=>{hush();Promise.resolve(fn(b)).catch(e=>{if(!(e instanceof Stop))say(e.message)})};return b}))}
 // ank (BE.8): null aus, 0 scharf (nächste Blase wird Anker), sonst die Ankerblase. Der Zug schärft, neue Frage und Pause lösen.
 let ank=null;
-let pend;function input(side){ank=null;return new Promise(r=>{pend=r;B.can=side;B.onmove=m=>{hush();ank=0;r({m})}})}
+let pend;function input(side){ank=null;zgSpr=null;return new Promise(r=>{pend=r;B.can=side;B.onmove=m=>{hush();ank=0;r({m})}})}
 const choose=l=>new Promise(r=>acts(l.map(([t,v,p])=>[t,()=>{acts([]);r(v)},p])));
-async function pause(ms){ank=null;const a=alive;await Promise.all([wait(ms),V.quiet(),VQ]);a()}
+async function pause(ms){ank=null;const a=alive;zgN++;zgMeld();try{await Promise.all([zgWarte(ms),V.quiet(),VQ]);await zgHalt(a)}finally{zgN--;zgMeld()}a()}
 // kurze Pause, ohne auf die Stimme zu warten
-async function still(ms){const a=alive;await wait(ms);a()}
+async function still(ms){const a=alive;await zgWarte(ms);await zgHalt(a);a()}
+// ZG.8 Leiste, solange eine Erklärung läuft, in allen geführten Abläufen dieselbe (Regeln: docs/zeigen.md, „Tempo und Vorspulen“).
+// Überspringen ändert nur Wartezeiten, Stimme und Bilder, nie den Stand der Übung.
+function zgSchritt(r){const L=zgL;if(L){V.hush();L.ton=false;L.k=Zg.sprung(L.P,L.k,r);L.weck(0);return}if(r>0){V.hush();return zgWeck()}
+ const d=zgLetzt?.d;if(d&&zgLetzt.sp[0]?.isConnected)vorZeig(d,{sp:zgLetzt.sp,nur:P=>P.filter(b=>b.satz==P.at(-1).satz)})}
+function zgPause(){zgP=!zgP;V.hush();if(zgL){zgL.ton=false;zgL.weck(0)}if(!zgP)zgWeck();zgMeld()}
+function zgSkip(){zgP=false;zgSpr=alive;hush();zgWeck();zgMeld()}
+function zgTempo(){S.rate=Zg.naechstesTempo(S.rate);save();vo();zgMeld()}
+let zgZu;zgMeld=()=>{const s=$('#side');if(!s)return;let e=$('#zgl');
+ if(!e){e=document.createElement('div');e.id='zgl';e.hidden=true;e.setAttribute('role','group');e.ariaLabel='Erklärung steuern';
+  e.innerHTML=[['z','Zurück','⏮︎'],['p','',''],['v','Vor','⏭︎'],['t','Tempo',''],['s','','Überspringen']].map(([k,l,t])=>`<button type="button" data-zg="${k}"${l?` aria-label="${l}"`:''}>${t}</button>`).join('');
+  e.onclick=v=>{v.stopPropagation();const k=v.target.closest('[data-zg]')?.dataset.zg;if(k)({z:()=>zgSchritt(-1),p:zgPause,v:()=>zgSchritt(1),t:zgTempo,s:zgSkip})[k]()};s.prepend(e)}
+ clearTimeout(zgZu);if(zgN||zgL||zgP)e.hidden=false;else zgZu=setTimeout(()=>e.hidden=true,600);
+ const p=e.querySelector('[data-zg=p]');p.textContent=zgP?'▶︎':'⏸︎';p.ariaLabel=zgP?'Weiter':'Pause';e.querySelector('[data-zg=t]').textContent=String(S.rate||1).replace('.',',')+'×'};
 async function show(moves,ms=850){for(const m of moves){await pause(ms);B.set(m.after,{last:m});tick()}}
 async function threat(fen){const c=new Chess(fen);if(c.isCheck())return say('Du stehst im Schach. Darum musst du dich zuerst kümmern.');const p=fen.split(' ');p[1]=p[1]=='w'?'b':'w';p[3]='-';let o;try{new Chess(p.join(' '));o=await Promise.all([analyse(p.join(' '),{ms:250}),analyse(fen,{ms:200})])}catch(e){if(e instanceof Stop)return;B.game.fen()==fen&&say('Hier sehe ich keine direkte Drohung.');return}if(B.game.fen()!=fen||!B.can)return;
  const[t,n]=o;if(!t[0]||t[0].cp+(n[0]?.cp||0)<90)return say('Dein Gegner droht gerade nichts Akutes. Du kannst deinen eigenen Plan verfolgen.');B.arrows([[t[0].pv[0].slice(0,2),t[0].pv[0].slice(2,4),'#d62b1f']]);say(`Wenn du nichts tust: ${zeile(p.join(' '),t[0].pv)}`)}
@@ -1128,7 +1148,7 @@ const vo=()=>{V.opt.on=S.voice;V.setRate(S.rate);BO.tick=S.tick??S.voice;const b
 // ---------- Sheets (Ton, Einstellungen)
 function sheet(title,html,bind,onclose){const d=document.createElement('dialog');d.className='sh';d.setAttribute('aria-labelledby','sh-t');d.innerHTML=`<div class="sheet"><div class="sh-h"><h2 id="sh-t">${title}</h2><button class="x">Fertig</button></div><div class="sh-b"></div></div>`;const b=d.querySelector('.sh-b'),sc=d.querySelector('.sheet');
  const end=()=>{d.close();d.remove();onclose?.()},paint=()=>{const y=sc.scrollTop;b.innerHTML=html();bind(b,paint);sc.scrollTop=y};d.querySelector('.x').onclick=end;d.addEventListener('cancel',e=>{e.preventDefault();end()});d.onclick=e=>{if(e.target==d)end()};paint();document.body.append(d);d.showModal();d.querySelector('.x').focus()}
-const VMODE=['Nur Fragen','Fragen und Erklärungen','Alles, auch Statistik'],TEMPO=[['Langsam',.8],['Normal',1],['Zügig',1.25]];
+const VMODE=['Nur Fragen','Fragen und Erklärungen','Alles, auch Statistik'],TEMPO=Zg.TEMPI.map(r=>[String(r).replace('.',',')+'×',r]);
 function tonSheet(){sheet('Ton',()=>{const rate=TEMPO.reduce((a,t)=>Math.abs(t[1]-S.rate)<Math.abs(a[1]-S.rate)?t:a)[1],mode=S.vmode??2;
   return`<h3 class="sec">Stimme</h3><div class="list" role="radiogroup" aria-label="Stimme">${[['aus','Aus'],['an','An']].map(([k,t])=>`<button class="row opt" role="radio" aria-checked="${(k=='an')==!!S.voice}" data-vid="${k}"><span class="tx"><b>${t}</b></span></button>`).join('')}</div>
   <h3 class="sec">Tempo</h3><div class="seg" role="group" aria-label="Tempo">${TEMPO.map(([t,r])=>`<button data-rate="${r}" aria-pressed="${r==rate}" class="${r==rate?'on':''}">${t}</button>`).join('')}</div>

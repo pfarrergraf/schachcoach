@@ -212,3 +212,5 @@ dialog.sh .sheet{max-height:88dvh;overflow:auto;overscroll-behavior:contain;padd
 #talk .zt,#task .zt{text-decoration:underline dotted #1f6fd6 1.5px;text-underline-offset:3px;cursor:pointer}
 #talk .zm,#task .zm{display:inline-block;margin:2px 0 0;padding:1px 9px;border:1px solid #1f6fd6;border-radius:99px;background:none;color:#1f6fd6;font:600 12px/1.6 system-ui,sans-serif;cursor:pointer;vertical-align:baseline}
 #task .zs.an{background:#1f6fd626;border-radius:4px}
+#zgl{display:flex;gap:6px;padding:6px max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}#zgl[hidden]{display:none}
+#zgl button{min-width:44px;padding:0 12px;background:var(--fill);color:var(--label);font-weight:500}#zgl [data-zg=s]{margin-left:auto;background:var(--tint-bg);color:var(--tint)}

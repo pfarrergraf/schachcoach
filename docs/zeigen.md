@@ -5,6 +5,27 @@ Beziehungen als Pfeile und genannte Züge auf dem Brett. Grundsatz: nichts Falsc
 regelgerecht und eindeutig ist, ein Pfeil nur, wenn die Beziehung am Brett besteht; sonst bleibt höchstens das Feld markiert.
 Regeln, Grenzen und Hinweise für neue Texte folgen mit ZG.7.
 
+## Tempo und Vorspulen (ZG.8)
+
+Eine Leiste über dem Text, in allen geführten Abläufen dieselbe (Lektion, „Zeig mir“, Kofferpacken, Sparring, Musterkarten,
+Fehlerkarte, Taktik-Folge, Blickschule). Sie erscheint, solange eine Erklärung läuft: ein Ablauf wartet in `pause()`, eine
+Vorführung läuft oder ist angehalten. Sie sitzt an einer Stelle: Alle Abläufe warten nur über `pause()`/`still()` (die Module
+`baum.js` und `kette.js` bekommen `pause` aus `app.js`), jede Vorführung kommt aus `say()`. Ein Test prüft je Ablauf, dass er
+keine eigene Uhr hat.
+
+- **Überspringen** beendet Stimme und Vorführung sofort und lässt den Ablauf ohne Warten bis zum nächsten Schritt des
+  Lernenden laufen (nächster Zug oder nächster Knopf). Die Texte dazwischen erscheinen, aber still und ohne Vorführung; der
+  Aufgabenkasten spricht weiter. Stand der Übung und Wertung bleiben unberührt, es entfallen nur Wartezeiten, Stimme und Bilder.
+  Es gilt nur in der laufenden Übung.
+- **Zurück / Vor** gehen satzweise durch die laufende Vorführung (Vor: nächster Satz, am Ende fertig; Zurück: Anfang des Satzes,
+  steht sie dort schon, der vorige). Die Stimme verstummt dabei, weil sie nicht mitspringen kann. Läuft keine Vorführung,
+  beendet Vor die laufende Wartezeit, und Zurück zeigt den letzten Satz der zuletzt gezeigten Erklärung noch einmal.
+- **Pause** hält Vorführung und Ablauf an, Weiter setzt beide fort. Die Stimme verstummt, weil `voice.js` nicht anhalten kann
+  (Verdrahtung beim Integrator gemeldet); danach läuft die Vorführung still im Tempo weiter.
+- **Tempo** 1×, 1,5×, 2× als Schalter in der Leiste und als Einstellung unter „Ton“. Es gilt für die Stimme (Abspielrate in
+  `voice.js`), für die Bilder der Vorführung und für die Wartezeiten der Abläufe. Ältere Werte (0,8×, 1,25×) gehen beim
+  nächsten Schalten in die Reihe über.
+
 ## Abdeckung (ZG.4)
 
 `tools/zeigen-abdeckung.mjs` läuft über alle festen Texte mit der Stellung, in der die App sie zeigt: Lektionen (Titel und

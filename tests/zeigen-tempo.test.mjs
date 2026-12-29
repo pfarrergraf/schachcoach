@@ -1,0 +1,79 @@
+// ZG.8: Tempo und Vorspulen – Zurück, Pause, Vor, „Überspringen“, Tempo 1×/1,5×/2× in allen geführten Abläufen.
+// Die Steuerung sitzt an einer Stelle (pause()/still() in app.js, Vorführung aus say()); jeder geführte Ablauf wartet nur über sie.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {Chess} from '../chess.js';import * as Zg from '../zeigen.js';
+const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
+const teil=(von,bis)=>{const a=app.indexOf(von);assert.ok(a>=0,von);return app.slice(a,app.indexOf(bis,a))};
+
+test('ZG.8 Tempo: 1× → 1,5× → 2× → 1×, alte Werte gehen in die Reihe über; die Einstellung bietet genau diese drei',()=>{
+ assert.deepEqual(Zg.TEMPI,[1,1.5,2]);
+ assert.deepEqual([1,1.5,2,undefined,.8,1.25,1.4,3].map(Zg.naechstesTempo),[1.5,2,1,1.5,1.5,1.5,2,1]);
+ assert.match(app,/TEMPO=Zg\.TEMPI\.map\(r=>\[String\(r\)\.replace\('\.',','\)\+'×',r\]\)/);
+ // dieselbe Abspielrate für die Stimme (voice.js unverändert, setRate) – der Schalter speichert und setzt sie über vo()
+ assert.match(app,/function zgTempo\(\)\{S\.rate=Zg\.naechstesTempo\(S\.rate\);save\(\);vo\(\);zgMeld\(\)\}/);assert.match(app,/V\.setRate\(S\.rate\)/)});
+
+test('ZG.8 Schritte: Vor zum nächsten Satz, Zurück zum Anfang des Satzes bzw. zum vorigen (Pflichtfall)',()=>{
+ const PF='r2q1rk1/1p3ppp/p1nbpn2/1B1p1b2/P2P4/2P2NB1/1P1N1PPP/R2QK2R w KQ - 0 11';
+ const T='Der Springer c6 hält e5 und d4. Nimmt der Läufer ihn, wird e5 ein guter Platz für deinen Springer. Nach 10...a6 tauschst du erst auf d6 (11.Lxd6 Dxd6) und ziehst den Läufer nach e2 zurück.';
+ const P=Zg.ablauf(Zg.schritte(T,PF,{seite:'w'}));assert.deepEqual(P.map(b=>b.satz),[0,1,1,2,2,2,2]);
+ assert.deepEqual([0,1,2,3,5,6].map(k=>Zg.sprung(P,k,1)),[1,3,3,7,7,7],'Vor; 7 = zu Ende');
+ assert.deepEqual([0,1,2,3,5,6].map(k=>Zg.sprung(P,k,-1)),[0,0,1,1,3,3],'Zurück');
+ assert.equal(Zg.sprung([{satz:0}],0,1),1)});
+
+// Steuerung aus app.js mit Ersatz für Brett, Stimme und Uhr: Zeiten werden nur auf Abruf abgelaufen (tick), Zeit 0 sofort
+function lauf({rate=1}={}){
+ const code=teil('let VF=null','\n// Antippen: Satz')+teil('async function pause(','\n')+'\n'+teil('async function still(','\n')+'\n'
+  +teil('let pend;function input(','\n')+'\n'+teil('function zgSchritt(','let zgZu;');
+ const uhr=[],T={set:(f,ms)=>{const x={f,ms,an:true};if(ms===0)queueMicrotask(()=>x.an&&f());else uhr.push(x);return x},clear:x=>{if(x)x.an=false}};
+ const B={game:{fen:()=>'X'},_can:null,bilder:[],zeig(b){B.bilder.push(b&&b.n)},set can(v){B._can=v}},V={hush(){V.still++;V.spricht=false;V.r?.()},still:0,spricht:false,quiet:()=>V.spricht?new Promise(r=>V.r=r):Promise.resolve(),talk(){}};
+ const S={zv:'auto',rate},log=[];
+ const f=new Function('$','B','S','V','Zg','ank','hush','setTimeout','clearTimeout','save','vo',
+  'let alive=()=>true;'+code+'\nreturn {neu:()=>{alive=()=>true},pause,still,input,vorZeig,vfAus,zgSkip,zgPause,zgSchritt,zgTempo,zust:()=>({zgP,zgSpr,zgN,zgL})}')(
+  ()=>({hidden:true}),B,S,V,Zg,null,()=>{V.hush();f.vfAus()},T.set,T.clear,()=>log.push('save'),()=>log.push('vo'));
+ return {f,B,V,S,uhr,log,tick:()=>{const l=uhr.splice(0);for(const x of l)if(x.an)x.f()}}}
+const ruhe=()=>new Promise(r=>setImmediate(r));
+const fertig=async p=>{let ok=false;p.then(()=>ok=true);for(let i=0;i<5;i++)await ruhe();return ok};
+
+test('ZG.8 Tempo teilt Wartezeiten und Bilder der Vorführung',async()=>{
+ const {f,uhr}=lauf({rate:2});f.pause(1000);await ruhe();assert.ok(uhr.some(x=>x.ms==500),'pause(1000) bei 2×');
+ const u=lauf({rate:1.5});u.f.vorZeig({t:'',brett:'X'},{P:[{satz:0,ms:1200,n:0}]});await ruhe();assert.ok(u.uhr.some(x=>x.ms==800),'Bild 1200 ms bei 1,5×')});
+
+test('ZG.8 Überspringen: Wartezeiten und Vorführung enden sofort, der Ablauf geht zum nächsten Schritt, der Stand bleibt',async()=>{
+ const {f,B,V}=lauf(),st={schritt:0,stand:'r1b'};V.spricht=true;
+ const P=[0,1,2].map(n=>({satz:n,ms:5000,n}));f.vorZeig({t:'',brett:'X'},{P,ton:true});
+ const ablauf=(async()=>{await f.pause(60000);st.schritt++;await f.pause(60000);st.schritt++;await f.still(60000);st.schritt++})();
+ await ruhe();assert.equal(st.schritt,0);assert.deepEqual(B.bilder,[0],'Vorführung läuft, Ablauf wartet');
+ f.zgSkip();assert.equal(await fertig(ablauf),true,'Ablauf läuft ohne Warten bis zum nächsten Schritt');
+ assert.equal(st.schritt,3);assert.equal(st.stand,'r1b');assert.equal(B.bilder.at(-1),null,'echte Stellung wieder gezeigt');assert.ok(V.still>0,'Stimme verstummt');
+ assert.equal(f.zust().zgL,null);
+ // erst der nächste Schritt des Lernenden (input) beendet das Überspringen
+ f.input('w');assert.equal(f.zust().zgSpr,null);assert.equal(await fertig(f.pause(60000)),false,'danach wird wieder gewartet')});
+
+test('ZG.8 Überspringen gilt nur in derselben Übung; Pause hält Ablauf und Vorführung an',async()=>{
+ const L=lauf();L.f.zgSkip();assert.equal(await fertig(L.f.pause(60000)),true);L.f.neu();assert.equal(await fertig(L.f.pause(60000)),false,'neue Übung (start): wieder warten');
+ // Pause: pause() endet nicht, bis wieder Weiter; die Vorführung bleibt auf ihrem Bild
+ const {f,B,tick}=lauf();f.vorZeig({t:'',brett:'X'},{P:[0,1].map(n=>({satz:n,ms:10,n}))});await ruhe();
+ f.zgPause();assert.equal(f.zust().zgP,true);const p=f.pause(10);tick();tick();assert.equal(await fertig(p),false,'angehalten');
+ assert.deepEqual(B.bilder.filter(x=>x!=null),[0,0],'kein Weiterschalten während der Pause');
+ f.zgPause();await ruhe();tick();await ruhe();assert.deepEqual(B.bilder.filter(x=>x!=null),[0,0,0,1],'weiter (Bild 0 bleibt, dann 1)');assert.equal(await fertig(p),false,'pause() wartet auf die Vorführung');
+ tick();assert.equal(await fertig(p),true);assert.equal(B.bilder.at(-1),null)});
+
+test('ZG.8 Zurück und Vor springen satzweise in der laufenden Vorführung, ohne Vorführung beendet Vor die Wartezeit',async()=>{
+ const {f,B}=lauf();f.vorZeig({t:'',brett:'X'},{P:[[0,0],[1,1],[1,2],[2,3]].map(([satz,n])=>({satz,ms:5000,n}))});await ruhe();
+ f.zgSchritt(1);await ruhe();f.zgSchritt(1);await ruhe();f.zgSchritt(-1);await ruhe();f.zgSchritt(-1);await ruhe();
+ assert.deepEqual(B.bilder,[0,1,3,1,0]);f.zgSchritt(1);f.zgSchritt(1);f.zgSchritt(1);await ruhe();assert.equal(B.bilder.at(-1),null,'Vor am Ende beendet sie');
+ const p=f.pause(60000);await ruhe();f.zgSchritt(1);assert.equal(await fertig(p),true)});
+
+// Je geführtem Ablauf: er wartet nur über pause/still (oder auf den Lernenden), nie mit eigener Uhr – so wirken Überspringen, Pause
+// und Tempo überall. Module mit eigenem Ablauf (Sparring und Musterkarten in baum.js, Kette, Coach-Partie) bekommen pause aus app.js.
+test('ZG.8 alle geführten Abläufe warten über die zentrale Steuerung',()=>{
+ const fn=n=>{const m=new RegExp(`(?:async )?function ${n}\\([^]*?\\n(?=(?:async )?function |const |let |//)`).exec(app);assert.ok(m,n);return m[0]};
+ const A={Lektion:'lesson','Zeig mir':'zeigMir',Kofferpacken:'koffer',Fehlerkarte:'mistake','Taktik-Folge':'folgeZeig',Widerlegung:'wrongShow',
+  'Blickschule zuschauen':'bsZuschauen','Blickschule geführt':'bsGefuehrt','Blickschule Aufgabe':'bsAuf'};
+ for(const [k,n] of Object.entries(A)){const b=fn(n);assert.doesNotMatch(b,/[^\w.]wait\(|setTimeout\(/,k);assert.match(b,/\b(pause|still|show|choose|input|folgeZeig|wrongShow)\(/,k)}
+ for(const c of ['ctxK','ctxB'])assert.match(teil(`const ${c}=`,'\n'),/,pause,/,c);
+ for(const m of ['baum.js','kette.js'])assert.doesNotMatch(fs.readFileSync(new URL('../'+m,import.meta.url),'utf8'),/[^\w.]wait\(|setTimeout\(\(\)=>res/,m);
+ // die Steuerung selbst ändert nichts an Stand oder Wertung: kein Speichern, kein Brettstand, keine Wertung
+ for(const n of ['zgSkip','zgPause','zgSchritt']){const b=teil(`function ${n}(`,'\n');assert.doesNotMatch(b,/save\(|B\.set\(|S\.\w+=|wert\(|done\(/,n)}
+ assert.match(app,/function acts\(l\)\{if\(l\.some\(Boolean\)\)zgSpr=null;/);assert.match(app,/function input\(side\)\{ank=null;zgSpr=null;/);
+ assert.match(app,/V\.hush\(\);vfAus\(\);zgP=false;zgWeck\(\);/,'neue Übung: keine Pause mehr')});
