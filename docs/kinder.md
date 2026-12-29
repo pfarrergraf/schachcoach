@@ -171,7 +171,9 @@ Kinderzugänge ist die Stimme an, solange nichts anderes gespeichert ist. Die S�
 
 `tests/kz1-sicht.mjs` (Zugänge), `tests/kz2-sicht.mjs` (Kinderansicht), `tests/kz3-sicht.mjs` (Prüfung) und
 `tests/kz4-sicht.mjs` (Lektion, Probelektion als `kinder/stufen/0.json` eingespielt), `tests/kz5-sicht.mjs` (Partie), `tests/kz6-sicht.mjs` (Für Eltern),
-`tests/kz8-sicht.mjs` (echte Lektionen der Stufen 0 bis 3, Antworten und Hilfsknöpfe), Server auf Port 8983; nicht im Gate.
+`tests/kz8-sicht.mjs` (echte Lektionen der Stufen 0 bis 3, Antworten und Hilfsknöpfe), `tests/kz11c-sicht.mjs` (Trainingsplan, KZ.11 c),
+`tests/kz11d-sicht.mjs` (Stufe 6, Rätsel, Partie mit Uhr und Schalter der Eltern; KZ.11 a, b, d; geprüft 390×800 und 820×1180),
+Server auf Port 8983; nicht im Gate.
 
 Der ganze Weg in einem Lauf (KZ.7): `tests/kz7-sicht.mjs [hell|dunkel] [breite höhe]`, geprüft mit 390×800 und 820×1180, je hell
 und dunkel. Erstes Öffnen mit altem Stand des ersten Zugangs (dazu eine erfundene Partie in `sc-partien`), Kinderzugang anlegen,
