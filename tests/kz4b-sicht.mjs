@@ -1,5 +1,5 @@
-// Rückfall auf die Sprachausgabe des Geräts (kz-q1), Browserprüfung (nicht im Gate). voice.js wird hier mit der vorgeschlagenen
-// Verdrahtung ausgeliefert (Route, Beiblatt „wiring“), die Sprachausgabe des Browsers ist gespielt und zeichnet nur auf. Prüft: der
+// Rückfall auf die Sprachausgabe des Geräts (kz-q1), Browserprüfung (nicht im Gate). voice.js ist verdrahtet (9c43dcb), die
+// Sprachausgabe des Browsers ist gespielt und zeichnet nur auf. Prüft: der
 // Kinderzugang spricht Sätze ohne Clip mit der lokalen deutschen Stimme, Feldnamen getrennt; der Schalter in „Ton“ stellt das ab; der
 // erste Zugang hat weder Schalter noch Rückfall. Server vorher: python3 -m http.server 8983 --bind 127.0.0.1. Nur „Kind A“.
 const {chromium}=await import(process.env.PW||process.env.HOME+'/.npm/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs');
@@ -11,15 +11,11 @@ await ctx.addInitScript(()=>{window.__gesagt=[];window.__ab=0;
  class U{constructor(t){this.text=t}}
  const sy={getVoices:()=>st,speak(u){window.__gesagt.push({text:u.text,voice:u.voice?.name,rate:u.rate});setTimeout(()=>u.onend?.(),30)},cancel(){window.__ab++},addEventListener(){}};
  Object.defineProperty(window,'speechSynthesis',{value:sy,configurable:true});window.SpeechSynthesisUtterance=U});
-let gepatcht=0;
-await ctx.route('**/voice.js',async r=>{const res=await r.fetch();let t=await res.text();const e='if(opt.ersatz){opt.onseg?.(t,0);await opt.ersatz(t);if(g!=gen)break}';
- const n=t.replace('if(!seg){if(x)miss.add(t);','if(!seg){if(x)miss.add(t);'+e).replace('if(!bufs.every(Boolean)){','if(!bufs.every(Boolean)){'+e).replace('el?.pause();','el?.pause();opt.ersatzStopp?.();');
- gepatcht=(n.match(/opt\.ersatz\(t\)/g)||[]).length+(n.includes('opt.ersatzStopp?.()')?1:0);r.fulfill({response:res,body:n})});
 const p=await ctx.newPage();p.on('pageerror',e=>fehler.push('PAGEERR '+e.message));const warte=ms=>p.waitForTimeout(ms);
 const zugaenge=akt=>p.evaluate(a=>{localStorage.clear();localStorage.setItem('sc-zugaenge',JSON.stringify({v:1,l:[{id:'a',name:'Erwachsene',gruppe:null,zeichen:'stern'},{id:'zkind',name:'Kind A',gruppe:'k8',zeichen:'mond'}],akt:a}));
  sessionStorage.setItem('sc-zugang-da','1');localStorage.setItem('sc-kinder@zkind',JSON.stringify({v:1,einstieg:'nein',pruefung:null,stufe:0,fertig:{}}))},akt);
 await p.goto(U);await warte(1000);await zugaenge('zkind');await p.reload();await warte(2500);
-ok(gepatcht===3,'Verdrahtung in voice.js passt auf den heutigen Text (3 Stellen)');
+ok(await p.evaluate(async()=>{const s=await (await fetch('/voice.js')).text();return(s.match(/opt\.ersatz\(t\)/g)||[]).length===2&&s.includes('opt.ersatzStopp?.()')}),'voice.js verdrahtet (opt.ersatz in beiden stummen Zweigen, ersatzStopp in hush)');
 ok(await p.evaluate(async()=>typeof (await import('./voice.js')).opt.ersatz=='function'),'Kinderzugang: Haken gesetzt');
 await p.click('[data-kz="nochmal"]');await warte(800);
 let g=await p.evaluate(()=>window.__gesagt);

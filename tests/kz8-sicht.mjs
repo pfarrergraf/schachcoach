@@ -25,7 +25,7 @@ for(const n of[0,1,2,3]){const L0=ROH[n].l[0],s0=L0.schritte[0];
  await p.click('[data-kz=los]');await warte(1500);
  const talk=await p.locator('#talk').innerText(),seite=await p.locator('#page').innerText().catch(()=>'');
  ok(await p.locator('#stage').isVisible(),`Stufe ${n}: Lektion auf der Bühne`);ok(!/sehr bald/.test(talk+seite),`Stufe ${n}: kein „Das kommt sehr bald“`);
- ok(talk.includes(s0.text.k8.slice(0,40)),`Stufe ${n}: erster Schritt der echten Lektion „${L0.id}“`);
+ ok(talk.includes(s0.text.k8.split(/(?<=[.!?])\s+/)[0]),`Stufe ${n}: erster Schritt der echten Lektion „${L0.id}“`);
  if(n===2)await bild('lektion2')}
 
 // ---------- Prüfung: bis zu acht Aufgaben, jede falsch beantwortet; Wählen und Felder ansehen
@@ -49,7 +49,7 @@ for(let i=0;i<8&&!(gesehen.has('wahl')&&gesehen.has('felder'));i++){const a=awai
  else if(a.art==='felder'){const f=await p.evaluate(async([fen,ziel])=>{const {Chess}=await import('/chess.js');const g=new Chess(fen);return g.board().flat().filter(Boolean).map(x=>x.square).find(s=>!ziel.includes(s))},[a.fen,a.ziel]);await tippe(f,a.seite);await p.click('#acts button:has-text("Prüfen")')}
  else await p.click(`#acts button:text-is("${a.wahl[(a.ziel+1)%a.wahl.length].k8}")`);
  await warte(600);gesehen.add(a.art);
- const nein=p.locator('#talk p.now');const cls=await nein.getAttribute('class'),t=await nein.innerText();
+ const nein=p.locator('#talk p',{hasText:'Nicht ganz.'}).last();const cls=await nein.getAttribute('class'),t=await nein.innerText();
  ok(/Nicht ganz\./.test(t)&&!/\btrap\b/.test(cls),`falsch (${a.art} ${a.id}): ruhig, ohne Warnzeichen (${cls})`);
  const icon=await nein.evaluate(e=>getComputedStyle(e,'::before').content);ok(icon==='none'||icon==='normal'||icon==='',`falsch (${a.id}): kein Zeichen davor`);
  if(a.art==='felder'&&['ungedeckt','schach','drohung','abwehr'].includes(a.thema))ok(t.split('.').length>2,`falsch (${a.id}): mit Grund – ${t}`);
@@ -67,7 +67,7 @@ for(let i=0;i<8&&!(gesehen.has('wahl')&&gesehen.has('felder'));i++){const a=awai
  ok(ant.every(x=>x.w>=ant[0].w-2)&&new Set(ant.map(x=>x.y)).size===n,'Lektion: Antworten untereinander, gleich breit ('+ant.map(x=>x.w+'@'+x.y).join(',')+')');
  ok(hilf.length>0&&hilf.every(x=>x.fs<ant[0].fs&&x.y>ant.at(-1).y),'Lektion: Später kleiner und darunter ('+hilf.map(x=>x.t+' '+x.fs+'px').join(', ')+')');
  ok(r.every(x=>x.h>=56&&x.u<=H),'Lektion: Tippflächen >= 56 px, ganz im Bild ('+r.map(x=>x.h+'/'+x.u).join(',')+')');await bild('wahl-lektion');
- await p.click(`#acts button:text-is("${s.wahl[(s.ziel+1)%n].k8}")`);await warte(600);const nein=p.locator('#talk p.now'),t=await nein.innerText();
+ await p.click(`#acts button:text-is("${s.wahl[(s.ziel+1)%n].k8}")`);await warte(600);const nein=p.locator('#talk p',{hasText:'Nicht ganz.'}).last(),t=await nein.innerText();
  ok(/Nicht ganz\./.test(t)&&!/\btrap\b/.test(await nein.getAttribute('class')),'Lektion: Wählen falsch, ruhig – '+t);await bild('wahl-lektion-falsch');gesehen.add('wahl')}
 ok(gesehen.has('wahl')&&gesehen.has('felder'),'Prüfung: Wählen und Felder gesehen ('+[...gesehen].join(',')+')');
 console.log(fehler.length?'FEHLER: '+fehler.join(' | '):'alles ok');await b.close();process.exit(fehler.length?1:0);
