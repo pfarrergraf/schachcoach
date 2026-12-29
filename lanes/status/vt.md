@@ -1,17 +1,32 @@
 # Spur VT – Status
 
-Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
+Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (a), (b), (c) im Ablauf, (d), (f), (g) erledigt, vt-q1 nach
-Entscheidung (A) umgesetzt; (e) offen. Gate grün im Worktree: `node --test tests/*.test.mjs` 1054 von 1054, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+VT.1 bis VT.5 und VT.8 fertig (6 von 8; VT.8 (a) bis (g) erledigt, in TASKS.md abgehakt), vt-q1 nach Entscheidung (A) umgesetzt.
+Offen: VT.6 (Browser 390×844), VT.7 (Doku). Gate grün im Worktree: `node --test tests/*.test.mjs` 1069 von 1069,
+`node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-VT.8 (e): „Fallen und Matts“ zeigt zuerst die Fallen, in die der Gegner läuft, und die Mattbilder für die eigene Seite; zur Falle
-des Gegners übt der Lernende die Abwehr aus eigener Sicht. Gibt es für eine Stellung kein erzwungenes Matt, sagt der Bericht das.
-Danach VT.8 abhaken, dann VT.6 (Browser), VT.7 (Doku). `Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe nach VT.8.
+VT.6: Browserprüfung 390×844 (Port 8979) der vier Wege von „Mehr wissen“ an den vier Einträgen des Piloten. Danach VT.7 (Doku).
+`Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe nach VT.8.
+
+## VT.8 (e) Fallen und Matts aus eigener Sicht (`vertiefung-lauf.js` `fallen`, `vertiefung.js` `daten`/`saetze`, Regel 5 und 7)
+
+- Reihenfolge: eigene Fallen und Matts vor denen des Gegners (`Vt.daten` ordnet so; Zuschauen, Ablauf und `saetze` folgen).
+- Geübt wird nur noch aus eigener Sicht: eigene Fallen und Matts selbst setzen; zur Falle des Gegners den Zug finden, der ihr aus
+  dem Weg geht (neues Feld `abwehr` = Zug der Lektion an der Stelle, an der ihr falscher Zug die Falle öffnet). Falscher Zug:
+  Urteil mit Folge aus `moegl` (Werte an der Abwehr jetzt gerechnet, an den Zügen der Gegenseite nicht mehr), Frage am Ende noch
+  einmal. „Du spielst Schwarz“ (`duSpielst`) entfällt; `fragen` (Lernstand) enthält die Abwehr.
+- Ohne eigenes erzwungenes Matt sagt ein fester Satz das („Ein erzwungenes Matt für dich gibt es auf diesen Wegen nicht.“), in
+  `saetze` (auch Caro-Kann ohne Weg „Fallen und Matts“) und im Ablauf nach dem Zuschauen, vor dem Üben. Der Vorrat hat an den vier Einträgen
+  keinen Gegnerzug, nach dem die eigene Seite mattsetzt (geprüft: kein Knoten mit Mattwert, keine Falle `fa`).
+- Pflichtfall Englund: eine Frage, 6.Sc3 (Lc3 ist „ein Fehler“, −5,9 gegen +2,5), Brett aus Sicht von Weiß, Satz ohne Matt.
+  London gegen ...c5: eigene Falle zuerst, dann zwei Abwehren (dxc5, Dc2). Sc3 und Dc2 sind auch Repertoirezug, an dxc5 kennt der Vorrat keinen.
+- Stimme: 211 Sätze der Vertiefung (vorher 212: „Du spielst Schwarz“ und Gesucht-Sätze der Gegenseite fallen weg, Abwehr und
+  Satz ohne Matt kommen dazu), über `vtTexte`, keine neue Import-Zeile.
 
 ## VT.8 (d) Häufige Fehler des Gegners in „Vorteil auskosten“ (`vertiefung.js` `fehler`, `satzFehler`; `vertiefung-lauf.js` `fehlerZeigen`)
 

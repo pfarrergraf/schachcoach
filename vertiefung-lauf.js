@@ -144,11 +144,15 @@ export const auskosten=(ctx,E,opt={})=>rahmen(ctx,E,'auskosten',opt,async(S,zaeh
  const P=await VP;S.alive();if(!P)return;const L=Vt.fehler(P,E);
  // ohne Fehler folgt der Satz fehlerKeine gleich dem Ergebnis, ohne „Weiter“ davor
  if(L.length){await S.choose([['Weiter',1,1]]);await fehlerZeigen(S,E,L)}else S.sag(Vt.FEST.fehlerKeine.replace('{gegner}',side=='w'?'Schwarz':'Weiß'))});
-// „Fallen und Matts“: zuschauen, dann die Züge der Seite, die mattsetzt oder die Falle stellt, selbst spielen (Brett aus ihrer Sicht)
-export const fallen=(ctx,E,opt={})=>rahmen(ctx,E,'fallen',opt,async(S,zaehle)=>{const W=Vt.daten(E);
- await S.zeige(folgeMatts(E));
- for(const M of W.matts){const side=M.seite;S.sag(M.art=='matt'?Vt.FEST.selbstMatt:Vt.FEST.selbstFalle);if(side!=E.seite)S.sag(Vt.satzDuSpielst(side));
-  let fen=M.fen;S.setze(fen,side);
+// „Fallen und Matts“ (VT.8 e): zuschauen (eigene Fallen und Matts zuerst), ohne eigenes erzwungenes Matt danach der Satz keinMatt
+// (nicht davor: zeige leert die Sprechblase), dann immer aus eigener Sicht: eigene Falle oder eigenes Matt selbst setzen, zur Falle des Gegners den Zug der Abwehr finden
+// (ein falscher Zug bekommt das Urteil mit Folge wie überall, die Frage kommt am Ende noch einmal). Ohne abwehr nur zuschauen.
+export const fallen=(ctx,E,opt={})=>rahmen(ctx,E,'fallen',opt,async(S,zaehle)=>{const W=Vt.daten(E),side=E.seite;
+ await S.zeige(folgeMatts(E));if(!Vt.eigenesMatt(E))S.sag(Vt.FEST.keinMatt);
+ for(const M of W.matts){if(M.seite!=side&&!M.abwehr)continue;let fen=M.fen;
+  if(M.seite!=side){S.sag(Vt.FEST.selbstAbwehr);S.setze(fen,side);const r=await S.selbst(fen,M.abwehr,side,{grund:Vt.satzZug(fen,M.abwehr)});zaehle(fen,M.abwehr,r);
+   if(r.ok)await S.choose([['Weiter',1,1]]);continue}
+  S.sag(M.art=='matt'?Vt.FEST.selbstMatt:Vt.FEST.selbstFalle);S.setze(fen,side);
   for(const m of M.zuege){if(m.color!=side){fen=(await S.ziehe(fen,m.san,side)).after;continue}
    const r=await S.selbst(fen,m.san,side);zaehle(fen,m.san,r);fen=r.m.after}
   S.sag(Vt.satzMattEnde(E,M)+' '+Vt.FEST.geschafft,'good');await S.choose([['Weiter',1,1]])}});
@@ -176,8 +180,8 @@ export async function mehrWissen(ctx,E,opt={}){const L=Vt.wege(E),erg=[];
  ctx.acts([]);return erg}
 
 // ---------- 5. Lernstand (VT.5): Fragen der Vertiefung als Zugkarten von lernen.js (`z|<epd>|<SAN>`, gleiche IDs wie Lektions-,
-// Ketten- und Baumkarten), keine eigene Buchführung. Gebucht werden nur Züge der Seite des Eintrags (E.seite): In „Fallen und
-// Matts“ spielt der Lernende manchmal die Gegenseite, das ist nicht sein Repertoire.
+// Ketten- und Baumkarten), keine eigene Buchführung. Gebucht werden nur Züge der Seite des Eintrags (E.seite), auch in „Fallen und
+// Matts“ (VT.8 e: dort spielt der Lernende nur noch seine Seite, zur Falle des Gegners die Abwehr).
 const zielVon=(kat,E,fen)=>({l:'vt:'+E.zuege,art:'main',titel:'Vertiefung: '+(E.name?Vt.nameText(E.name):E.zuege),gruppe:gruppeVon(kat,E),runde:'vertiefung',nr:+fen.split(' ')[5]||1});
 const gruppeVon=(kat,E)=>kat.lessons?.find(l=>l.id==E.quellen?.lektionen?.[0])?.group||'Vertiefung';
 // alle Fragen, die die vier Wege stellen können -> [{fen, soll, vor}] (vor: die zwei Halbzüge davor, für die Vorschau der Karte)
@@ -187,7 +191,8 @@ export function fragen(E){const W=Vt.daten(E),o=new Map;if(!W||!E.seite)return[]
    try{c.move(s)}catch{return}h.push(c.fen())}};
  for(const a of W.antworten)strecke([a.zug,...Vt.weg(a)]);
  if(W.verwertung)strecke(W.verwertung.schritte.map(x=>x.zug));
- for(const M of W.matts)if(M.seite==E.seite){const ab=Vt.spiele(M.ab||'',W.start).zuege.map(m=>m.san);strecke([...ab,...M.zuege.map(m=>m.san)],ab.length)}
+ for(const M of W.matts){const ab=Vt.spiele(M.ab||'',W.start).zuege.map(m=>m.san);
+  if(M.seite==E.seite)strecke([...ab,...M.zuege.map(m=>m.san)],ab.length);else if(M.abwehr)strecke([...ab,M.abwehr],ab.length)}
  return[...o.values()]}
 // Zugkarte zur Frage: vorhandene Karte (Lektion, Kette, Baum) bekommt das Ziel dazu, sonst neue Karte; gleiche Stellung mit
 // anderem Zug macht beide mehrdeutig (wie kette.karte und baum.karte)
