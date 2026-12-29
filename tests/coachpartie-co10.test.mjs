@@ -26,3 +26,14 @@ test('CO.10 (a): mit ctx.zurueck kein Knopf „Runde beenden“; die Zurück-Tas
  assert.ok(Z.includes(KNOPF.beenden),'Zurück-Taste heißt „Runde beenden“');assert.equal(Z.at(-1),null,'nach der Runde wieder frei');assert.equal(halt,null);
  const reihe=A.filter(x=>x.k.includes(KNOPF.warum));assert.ok(reihe.length&&reihe.every(x=>x.art=='reihe'),JSON.stringify(reihe));
  assert.ok(A.some(x=>x.choose&&x.k.includes(KNOPF.fertig)),'Abschluss erreicht')});
+
+test('CO.10 (a): die Zurück-Taste beendet die Runde auch mitten in einer Erklärung (Warten hängt), dann Abschluss und Taste frei',async()=>{
+ const A=[],Z=[],S=[];let halt=null,n=0,sk=0;const Q=['d4','Bf4','Nf3','e3'];
+ const ctx={B:{can:null,set(){},hint(){}},say:t=>S.push(t),ask(){},bar(){},alive:()=>true,de,ueberspring:()=>sk++,
+  pause:()=>{if(++n==3){setTimeout(()=>halt(),0);return new Promise(()=>{})}return Promise.resolve()},
+  acts:l=>A.push(l.filter(Boolean).map(x=>x[0])),zurueck:(f,t)=>{halt=f;Z.push(f?t:null)},
+  input:()=>{const z=Q.shift();return z?Promise.resolve({m:{san:z}}):new Promise(()=>{})},
+  choose:async l=>{const k=l.map(x=>x[0]);A.push(k);return k.includes(KNOPF.fertig)?0:k.includes(KNOPF.weiter)?'weiter':l.at(-1)[1]}};
+ const e=await coachLauf(ctx,{system:'london'},{baum,rechne:nie},{rng:()=>0,ende:3});
+ assert.equal(e.runden,1);assert.ok(S.includes(Co.FEST.endeWunsch),S.join('\n'));assert.equal(sk,1,'Erklärung abgekürzt');
+ assert.deepEqual(Z,[KNOPF.beenden,null]);assert.equal(halt,null);assert.ok(A.every(k=>!k.includes(KNOPF.beenden)))});

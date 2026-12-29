@@ -221,8 +221,36 @@
   Coach-Runden geben der Behaltensquote nur Fehler (richtige Züge laufen bewusst nicht durch die Karten). lernen.js hat keinen Weg, eine Karte
   ohne Protokoll fällig zu machen; geprüft: kein Leser des Protokolls wirft bei `y:'coach'` (bericht, minutenJeKompetenz, uebung, hebe).
 
+## CO.10 Platz für den Text (29.12., bereit 4f105c1, Häkchen offen: Vertiefung bei 760)
+
+Umgesetzt: (a) Angebote als **eine** rollbare Reihe 44 px (`acts` mit `art:'reihe'`), „Weiter“ rechts fest (sticky);
+„Runde beenden“ auf der Zurück-Taste (`ctx.zurueck`, Name der Taste für Vorleser „Runde beenden“, nur solange der eigene
+Zug offen ist; Android-Zurück über `popstate` → `halt` ebenso). Wahl, Ende einer Fallen-Variante und Ende der Runde als
+Paar in einer Zeile. (b) Leiste der Vorführung eine Zeile Zeichen (⏮ ⏸ ⏭ 1× ✓ »; „Das kann ich schon“ und
+„Überspringen“ als Zeichen mit Text für Vorleser) **in der Kopfzeile über dem Titel**, Zurück und Ton bleiben frei: nimmt
+dem Verlauf nichts, die Höhe springt nicht (gemessen 0 px). Gilt für alle Abläufe. Der Eröffnungsname (`#vtname`, vt)
+steht an Stelle des Titels (vorher 44 px über dem Verlauf), antippbar, sobald keine Vorführung läuft. Erst überlagerte
+die Leiste den oberen Rand des Verlaufs; das kostete genau ihre 52 px und verfehlte 760 – verworfen.
+(c) „Zeig es mir“ als ▶ im Text (28×20, Tippfläche 44 px per `::after`, Name „Zeig es mir“). (e) `satz`: nennt der Kopf den
+Zug, fällt „Sf3. “ vor dem Grund weg. (f) keine festen Sätze geändert. Vertiefung (app.js `vtMehr`): Menü als rollbare
+Reihe, bis drei Knöpfe als Paar, `#neben` ruht, Frage 16 px. Tests: `tests/coachpartie-co10.test.mjs` (3 Fälle).
+
+Messung (Playwright, 390 breit, Höhe von `#talk` minus Überdeckung durch `#zgl`, Minimum über die ganze Runde mit
+laufender Vorführung; Skripte `/tmp/co7/alle.mjs <fall> <höhe>`, `/tmp/co7/vt.mjs <höhe>`):
+
+| Ablauf | 844 (Ziel 220) | 760 (Ziel 180) | Was die Höhe am Minimum füllt |
+|---|---|---|---|
+| Coach-Partie London | 291 | 207 | Brett 390, Angebote 66, „Dein Zug?“ 45 |
+| Fallen-Runde Englund (nach „Selbst üben“) | 291 | 207 | wie oben |
+| Kofferpacken London v9 | 294 | 210 | Knöpfe 66, Aufgabe 45 |
+| Sparring Mein Repertoire | 291 | 207 | Knöpfe 66, Aufgabe 45 |
+| Vertiefung (Englund → Name → „Möchtest du mehr wissen?“) | 226 | **142** | Frage 85 (drei Zeilen), Zeile 25, Knöpfe 66 |
+
+Vorher: Coach-Partie 79 px bei 844 (Leiste 100, Knöpfe 178, Aufgabe 45). Leiste sichtbar in 98 % der Proben, Sprung 0.
+Vertiefung bei 760 bleibt unter dem Ziel: die Frage der Vertiefung hat drei Zeilen. Frage co-q5 im Beiblatt.
+
 ## Nächster Schritt
 
-Alle Punkte CO.1 bis CO.9 abgehakt; die Spur ist übergeben (`done`). Offen beim Integrator: `wiring` (docs/kompetenz.md, Antwortart der
-Coach-Partie). Offen bei zg: neuester Satz an zwei Stellen unter den Knöpfen (Ende einer Fallen-Variante, Wahl), siehe CO.7-Wiederholung.
-Kommt eine neue Aufgabe in den Abschnitt CO: die Browserskripte liegen unter `/tmp/co7/` (Treiber `drv.mjs`, Muster oben).
+CO.10 bereit auf 4f105c1 (main 6ec798a hereingeholt, Gate grün), Häkchen offen wegen Vertiefung bei 760 (co-q5). Nach der
+Antwort: entweder Häkchen setzen oder die gewählte Maßnahme bauen und `/tmp/co7/vt.mjs 760` erneut messen (Server im
+Worktree: `python3 -m http.server 8981 --bind 127.0.0.1`). Sonst alle Punkte CO.1 bis CO.9 erledigt.

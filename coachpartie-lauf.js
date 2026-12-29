@@ -28,8 +28,8 @@ export const KNOPF={nochEine:'Noch eine Runde',fertig:'Fertig',beenden:'Runde be
  warum:'Warum?',andere:'Andere Variante',wenn:'Was wäre, wenn …',selbst:'Selbst spielen',stelle:'Zurück zur Stelle'};
 
 // Eigener Zug oder „Runde beenden“ (bzw. raus = andere Beschriftung) -> Zug (chess.js) oder null; an = Angebote der offenen Zeile
-// (co-q4, [Beschriftung, Schlüssel] davor) -> {angebot: Schlüssel}, der Zug bleibt dann offen. CO.10: Mit ctx.zurueck (app.js) liegt
-// „Runde beenden“ auf der Zurück-Taste statt in der Zeile; die Angebote stehen dann in einer rollbaren Reihe ('reihe').
+// (co-q4, [Beschriftung, Schlüssel] davor) -> {angebot: Schlüssel}, der Zug bleibt dann offen. CO.10: Mit ctx.zurueck (app.js, in der
+// Runde von mitEnde) liegt „Runde beenden“ auf der Zurück-Taste statt in der Zeile; die Angebote stehen in einer rollbaren Reihe.
 const zugOderEnde=(ctx,side,extra,raus=KNOPF.beenden,an=[])=>new Promise(r=>{const z=raus==KNOPF.beenden?ctx.zurueck:null,res=x=>{z?.(null);r(x)};z?.(()=>res(null),raus);
  ctx.acts(Object.assign([...an.map(([t,k])=>[t,()=>res({angebot:k})]),...extra,...z?[]:[[raus,()=>res(null)]]],{art:an.length?'reihe':''}));Promise.resolve(ctx.input(side)).then(r=>res(r?.m??null))});
 // Züge nacheinander aufs Brett (ab fen), je Zug ein Satz, wenn satz(i, m) einen liefert
@@ -150,6 +150,15 @@ const kopf=(talk,titel,sub)=>{if(talk)talk.innerHTML=`<div class="bm"><h3>${esc(
 // Abschluss: je Abweichung ein Satz (Zug, was geschah, was richtig war), welche Stellen als Karten wiederkommen, worin die Falle bestand
 // (der letzte Satz ist das Ergebnis)
 const sagAbschluss=(sag,a)=>{for(const t of a.saetze)sag(t)};
+// CO.10: „Runde beenden“ liegt für die ganze Runde auf der Zurück-Taste (ctx.zurueck aus app.js): sie kürzt die Erklärung ab
+// (ctx.ueberspring), beendet Warten, Wahl und Zugeingabe im Wettlauf (wie vertiefung-lauf.js), und die Runde geht zum Abschluss.
+// Innen ist ctx.zurueck leer, damit zugOderEnde keinen Knopf zeigt. -> true, wenn die Taste die Runde beendet hat
+const ENDE={};
+async function mitEnde(ctx,s,sag,f){if(!ctx.zurueck){await f(ctx);return false}let aus=false,los;const p=new Promise(r=>los=r),r=g=>(...x)=>Promise.race([g(...x),p]);
+ const c={...ctx,pause:r(ctx.pause),choose:r(ctx.choose),input:r(ctx.input),alive:()=>{ctx.alive();if(aus)throw ENDE},zurueck:()=>{}};
+ ctx.zurueck(()=>{aus=true;ctx.ueberspring?.();los(ENDE)},KNOPF.beenden);
+ try{await f(c)}catch(e){if(e!==ENDE)throw e;ctx.B.can=null;ctx.acts([]);ctx.ask('');if(!s.ende){s.beende();sag(Co.FEST.endeWunsch)}}finally{ctx.zurueck(null)}
+ return aus}
 
 export async function coachLauf(ctx,start,quellen={},opt={}){const {ask,acts,choose,alive,bar,talk}=ctx,{sag,ton,q}=aufbau(ctx,quellen),st=ctx.stand||null;
  // CO.6: mit dem Lernstand (ctx.stand, ctx.kat, ctx.save wie kette.js) Ungesehenes über Runden und Tage hinweg zuerst, nach jeder Runde
@@ -157,7 +166,7 @@ export async function coachLauf(ctx,start,quellen={},opt={}){const {ask,acts,cho
  const alle=[],bekannt=new Set,liste=st&&start.system?Co.systemVarianten(start.system,q):null;let gesehen=new Set([...(opt.gesehen||[]),...Co.gesehenAus(st)]),u=null;
  for(;;){const s=Co.runde(start,q,{...opt,gesehen}),t0=Date.now();
   kopf(talk,opt.titel||'Mit dem Coach spielen',`Du spielst ${s.farbe=='weiss'?'Weiß':'Schwarz'}. Der Coach ordnet jeden deiner Züge ein.`);
-  await spiele(ctx,s,sag,ton,bekannt,q,{rng:opt.rng});
+  await mitEnde(ctx,s,sag,c=>spiele(c,s,sag,ton,bekannt,q,{rng:opt.rng}));
   const a=s.abschluss();alle.push(a);acts([]);ask('');bar?.(null);sagAbschluss(sag,a);
   if(st){merke(ctx,a,liste,(Date.now()-t0)/1e3);if(liste?.length){u=Co.uebersicht(st,liste);Co.systemVerbuchen(st,start.system,u);sag(Co.uebersichtSatz(systemName(q,start.system),u))}ctx.save?.()}
   gesehen=st?new Set([...s.gesehen].filter(k=>st.co.g[k]?.[3]!==0)):s.gesehen;const v=await choose([[KNOPF.nochEine,1,1],[KNOPF.fertig,0]],'paar');alive();
@@ -177,7 +186,7 @@ export async function fallenLauf(ctx,falle,quellen={},opt={}){const {ask,acts,ch
  const fertig=()=>({varianten:V.length,reihenfolge:V.map(v=>v.zug),bestanden:bestanden.map(b=>b===undefined?null:b),alle,gesehen:[...gesehen]});
  while(i<V.length){const s=Co.runde(Co.falleStart(falle,V[i]),q,{...opt,gesehen});
   kopf(talk,falle.titel||'Falle',`Variante ${i+1} von ${V.length}. Du spielst ${s.farbe=='weiss'?'Weiß':'Schwarz'}, ${uebung?'der Coach spielt die Züge der Gegenseite':'der Coach stellt die Falle'}.`);
-  const t0=Date.now();await spiele(ctx,s,sag,ton,bekannt,q,{rng:opt.rng});
+  const t0=Date.now();await mitEnde(ctx,s,sag,c=>spiele(c,s,sag,ton,bekannt,q,{rng:opt.rng}));
   const a=s.abschluss();alle.push(a);acts([]);ask('');bar?.(null);sagAbschluss(sag,a);gesehen=s.gesehen;
   if(st){merke(ctx,a,null,(Date.now()-t0)/1e3);Co.falleVerbuchen(st,falle,V[i],a.bestanden);ctx.save?.()}
   if(bestanden[i]!==true)bestanden[i]=a.bestanden;

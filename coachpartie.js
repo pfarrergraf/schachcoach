@@ -216,8 +216,9 @@ export function satz(o,bekannt=null){const t=[],v={zug:o.zug,best:o.bester},gut=
  else if(o.stufe){if(o.autopilot)t.push(FEST.autopilot,fuell(FEST.autopilotWo,{zug:o.zug,gegen:liste(o.autopilot.gegen.slice(0,K.AUTOPILOT_NENNEN).map(s=>'…'+s))}));
   t.push(fuell(o.stufe=='fehler'?FEST.fehler:FEST.ungenau,v))}
  if(o.quelle!='baum'&&o.quelle!='linie'&&o.haupt&&o.haupt!=o.zug&&o.haupt!=o.bester)t.push(fuell(o.hauptQuelle=='linie'?FEST.linieHier:FEST.repertoire,{haupt:o.haupt}));
- // CO.10 (e): nennt der Satz den Zug schon („Sf3 ist so gut wie …“), fällt der vorangestellte Zug eines Grundes weg („Sf3. Du entwickelst …“)
- const nennt=o.stufe=='gleich'||o.stufe=='ungenau'||o.stufe=='fehler',ohneZug=x=>nennt&&x.startsWith(o.zug+'. ')?x.slice(o.zug.length+2):x;
+ // CO.10 (e): bei gleich nennt der Satz den Zug zuletzt („Sf3 ist so gut wie …“), dann fällt der vorangestellte Zug eines Grundes weg („Sf3. Du
+ // entwickelst …“); bei ungenau und Fehler steht zuletzt der richtige Zug, da bleibt er stehen
+ const nennt=o.stufe=='gleich',ohneZug=x=>nennt&&x.startsWith(o.zug+'. ')?x.slice(o.zug.length+2):x;
  for(const g of o.gruende){const x=ohneZug(g.text);if(!t.includes(x)&&!(gut&&bekannt?.has(g.text)))t.push(x)}
  if(o.stufe=='spielbar')t.push(FEST.gehtAuch);
  if(!o.fertig)t.push(FEST.offen);
