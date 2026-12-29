@@ -1,25 +1,18 @@
 {
   "lane": "kz",
-  "ready": null,
-  "ready_base": null,
+  "ready": "4b39dd6",
+  "ready_base": "d418fc2",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "sw.js: Cache-Version C (und FASSUNG in app.js) erhöhen – neue Dateien zugang.js, kinder/kinder.css, kinder/ansicht.js stehen in F (1 Zeile)",
-    "sw.js: kinder/stufen.js (KL) in F aufnehmen, sobald es auf main liegt (kinder/ansicht.js lädt es per import mit Rückfall)",
-    "Ton: Sätze der Kinderansicht (kinder/ansicht.js: naechster(), BALD, wegHtml) brauchen Clips im Tonindex, sonst stumm"
+    "sw.js: Cache-Version C (und FASSUNG in app.js) erhöhen. Die Kinder-Dateien stehen schon in F (zugang.js, kinder/kinder.css, kinder/ansicht.js, kinder/lauf.js, kinder/stufen.js, kinder/pruefung.js, kinder/pruefung.json) – nicht noch einmal eintragen, cache.addAll scheitert an Dubletten (1 Zeile)",
+    "Ton: feste Kindersätze brauchen Clips (voice.js zerlegt Texte in bekannte Sätze, ein Clip je Satz genügt): kinder/ansicht.js naechster(), BALD, wegHtml; kinder/lauf.js SATZ (frage, nein, los, weiter, spaeter, richtig, falsch, loesung, fehlt); Sätze aus kinder/pruefung.json (text, hilfe, warum, wahl; KL) und ergebnis().satz (KL). Bis dahin stumm, Text sichtbar"
   ],
-  "questions": [
-    {
-      "id": "kz-q1",
-      "text": "„Alles gesprochen“: voice.js spielt nur vorab gesprochene Clips. Sollen Kinderzugänge für Sätze ohne Clip auf die Sprachausgabe des Browsers (speechSynthesis) zurückfallen, oder werden alle Kindersätze als Clips gerendert? Bis zur Antwort: Clips, sonst stumm, Text immer sichtbar.",
-      "since": "2026-12-29"
-    }
-  ],
-  "next": "KZ.3 Einstieg und Prüfung in kinder/lauf.js (DOM-Abläufe): Frage „Weißt du schon, wie man Schach spielt?“ (Ja / Ein bisschen / Noch nicht) schreibt stand.einstieg in Zu.sk('sc-kinder'); Ja/Ein bisschen → Prüfung über kinder/pruefung.js (KL; bis es auf main liegt Probedaten in der Form start/naechste/antwort/ergebnis aus TASKS.md, Rückfall per import wie stufen() in kinder/ansicht.js), Noch nicht → stufe 's0'. Aufgaben am Brett (zug/felder/wahl), Rückmeldung mit Erklärung auf dem Brett, abbrechen/fortsetzen (stand.pruefung.z), Ergebnis-Seite mit Knopf zum Start. Einhängen über ctx.abl={los,pruefung} in Ki.einrichten (app.js, bestehende Zeile nach vo()); Brett/say/choose aus app.js als ctx übergeben. Vor ready main hereinholen; ready nach KZ.3. Achtung: tests/kz2.test.mjs nagelt die app.js-Zeile `PAGES.home=Ki.einrichten({S,save,vo,V})` per Regex fest – beim Hinzufügen von abl mitziehen. Seiten in #page über zeig(html,satz,renderer) in einrichten, damit tab('home') sie nicht wegwirft.",
+  "questions": [],
+  "next": "KZ.4 Lektionsablauf in kinder/lauf.js: export lektion(h) (Schlüssel 'lektion' in LAEUFE in kinder/ansicht.js ergänzen; naechster() liefert {art:'lektion', id, stufe}). Lektionen aus h.S.lektionen(stufe, gruppe) – von KL noch leer, darum Probelektionen (mitProbe) mit einem Schritt; für KZ.4 eigene Probeschritte in der Form der Schnittstelle (zeig/zusammen/allein/spiel, fen, seite, text, zuege?, pfeile?, felder?, ziel?, hilfe?) im Test, nicht im Modul von KL. Ablauf: zeigen (say + Pfeile/Züge vorführen), zusammen, allein (art wie Prüfung: zug/felder/wahl; Eingabe mit aufgabe() aus lauf.js wiederverwenden), kleines Spiel; nach zwei Fehlversuchen Hilfe in Stufen, nach dem dritten zeigen und später noch einmal; Erklärungen über say (Vorführung greift); fertig[id]=Datum in Zu.sk('sc-kinder'); Wiederholung über lernen.js in kleinen Portionen (nur nötige Stelle, Schlüssel über Zu.sk); Ende nach fünf bis zehn Minuten mit einem Satz, was gelernt wurde. Danach (eigene Scheibe): Rückfall auf speechSynthesis nur im Kinderzugang (Antwort kz-q1: nur lokale deutsche Stimme, Feldnamen getrennt „c 5“, Tempo wie eingestellt, in den Einstellungen des Kinderzugangs abschaltbar, erster Zugang unverändert). Browserprüfung: tests/kz3-sicht.mjs als Vorlage (Server python3 -m http.server 8983 --bind 127.0.0.1). ready erst nach KZ.5.",
   "round": {
-    "turns": 40,
-    "minutes": 45,
+    "turns": 70,
+    "minutes": 75,
     "account": "c1"
   }
 }

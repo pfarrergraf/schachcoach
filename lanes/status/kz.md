@@ -24,7 +24,7 @@
   „Nicht ganz.“ + `warum` über `say`), das Richtige auf dem Brett (Pfeil, Felder, falsche rot) bzw. im Satz. Stand nach jeder
   Antwort, Fortsetzen mit derselben Aufgabe; Ergebnisseite (was klappt, wo es losgeht, „Zum Start“) über `seite()` in
   `einrichten`. Einbau: eine Zeile in app.js (`app:()=>({B,say,…,start,tab})`), Abläufe per `import('./lauf.js')` erst beim Tippen.
-  Gate grün: 1203/1203, check ohne Fehler (3 Hinweise wie auf main).
+  Gate grün nach Merge von main (4b39dd6): 1208/1208, check ohne Fehler (3 Hinweise wie auf main).
 - Browser (tests/kz3-sicht.mjs, neu; tests/kz2-sicht.mjs angepasst): 390×800 und 820×1180, je hell und dunkel, alles grün
   (Einstieg, falsche und richtige Antwort, Abbrechen, Fortsetzen mit derselben Aufgabe, Prüfung bis zum Ende, Ergebnis
   übersteht Neuzeichnen, danach „Weiter mit“ der Stufe). Wählen-Aufgaben liegen auf dem Weg nach unten; im Browser kam der
