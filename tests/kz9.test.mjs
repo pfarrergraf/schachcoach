@@ -150,7 +150,7 @@ test('KZ.9 Satzliste: jeder feste Text, den Lektionen (Stufen 0–3) und Prüfun
  const V=await import('../voice.js'),St=await import('../kinder/stufen.js'),P=await import('../kinder/pruefung.js'),{Chess}=await import('../chess.js');
  for(const n of [0,1,2,3,4,5])St.laden(n,JSON.parse(fs.readFileSync(new URL('../'+St.DATEIEN[n],import.meta.url),'utf8')));
  const r=await L.festeSaetze({S:St,pruefung:PR},'k8'),alle=Object.values(r.bereiche).flat(),has=new Set(alle.map(V.norm));
- assert.deepEqual(Object.keys(r.bereiche),['oberflaeche','pruefung','partie','stufe0','stufe1','stufe2','stufe3']);
+ assert.deepEqual(Object.keys(r.bereiche),['oberflaeche','pruefung','partie','raetsel','stufe0','stufe1','stufe2','stufe3']);
  assert.equal(has.size,alle.length,'keine Dublette');assert.ok(alle.length>800,'Zahl: '+alle.length);
  assert.ok(alle.every(s=>V.sentences(s).length===1),'ein Clip je Stück, geschnitten wie voice.js');
  const fehlt=new Set,pruefe=t=>{if(t&&!V.segments(t,k=>has.has(k)))fehlt.add(t)};
