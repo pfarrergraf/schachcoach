@@ -1,10 +1,10 @@
 # Spur RU – Status
 
-Stand: 29. Dezember 2026, später Vormittag · Konto c1 (claude, opus) · Branch `ru`
+Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `ru`
 
 ## Fortschritt
 
-RU.1 bis RU.4, RU.9 und RU.10 fertig (6 von 11). main mehrfach hereingeholt (zuletzt 520015e; Konflikt nur in TE.7 `GRUND`: Werte von main
+RU.1 bis RU.4, RU.9, RU.10 und RU.11 fertig (7 von 11). main mehrfach hereingeholt (zuletzt 520015e; Konflikt nur in TE.7 `GRUND`: Werte von main
 genommen, `app.js` um RU.4 +613 Byte gzip auf 49707 nachgezogen). Gate auf 520015e grün: `node --test tests/*.test.mjs` 968 bestanden,
 0 fehlgeschlagen, `node tools/check.mjs` in Ordnung (3 Hinweise). `ready` = 520015e.
 
@@ -156,8 +156,24 @@ Spur-Gate grün (969 Tests, check.mjs in Ordnung). `ready` = c0d4f1ae65.
 (KERN_MAX 200 kB, ändert nur der Integrator); Fassung von main übernommen, ru zieht dort nichts mehr nach. Spur-Gate grün (971 Tests,
 check.mjs in Ordnung). `ready` = f34ee8834a.
 
+## RU.11: Linien nach dem Gegnerzug benennen (`kette.js` 3a, Commit 8931050)
+
+- `linienNamen(idx, sid)` / `linienName(idx, id)` → `{name, abzweig, ply, san, eigen, fen, figur, nach}`, im Index gemerkt. Abzweigzug =
+  erster Halbzug nach dem längsten gemeinsamen Anfang mit einer anderen Linie des Systems (aus `z`, nicht aus `az`, damit eine neue
+  `linien.json` von bt ohne Zutun passt). Satz am Brett mit chess.js (`zugSaetze`): Rochade, Tausch, Schlag, Schach, Angriff (nur auf
+  höherwertige oder ungedeckte Ziele), Entwicklung, Bauer, sonst „stellt … nach“. Genaueste Form, die in 40 Zeichen passt, sonst Kurzform.
+- Gleichstand im System: früherer Trennzug in Klammern („Springer nach c6 (nach 1…Sf6)“) oder, wenn der Abzweigzug selbst trennt, „früh“
+  („Er entwickelt früh den Läufer nach f5“); danach notfalls der Zug selbst. Heute: alle 103 Linien je System eindeutig, alle Gegnerzüge.
+- Annahme: Kurzformen ohne „Er“ („Springer nach c6 (nach 1…Sf6)“) sind als Titel in Ordnung, wenn die volle Form mit Klammer über 40
+  Zeichen käme. Trennt sich eine Linie nur durch einen eigenen Zug (kommt heute nicht vor), steht nur die Kurzform.
+- Oberfläche: Auswahl Titel = Name, klein darunter „ab 2…Lf5 · Rekord …“; Eröffnungsname nur noch als System-Überschrift. Lernen, Fehlerrunde,
+  Prüfung und Ergebnis zeigen oben den Namen, darunter klein „System · ab …“ (`kopfHTML`). `a.name` (Kartentitel in `karte()`) unverändert.
+- Gesprochen wird der Name noch nicht (Entscheidung in RU.6); Liste für die Vertonung: `RU11_NAMEN(daten)` (81 Sätze ohne Doppel, unter `wiring`).
+- Tests `tests/ru11.test.mjs` (9): alle Systeme beider Farben, eindeutig, Länge, Wortschatz ohne Eigennamen, Abzweig trennt wirklich,
+  Figur steht nach dem Zug dort, Angriff/Schlag/Schach/Entwicklung stimmen am Brett, Paare aus der Browserprüfung, Oberfläche (Attrappen).
+- Gate: 983 Tests bestanden, `tools/check.mjs` in Ordnung (3 Hinweise). Nicht im Browser geprüft.
+
 ## Nächster Schritt
 
-RU.11: Linien im Kofferpacken nach dem benennen, was der Gegner tut (kurzer deutscher Name aus dem Abzweigzug, höchstens 40 Zeichen, je
-System eindeutig, am Brett geprüft; `linien.json` nicht ändern), Name während der Übung oben. Danach RU.5, dann RU.6 (`ready` setzen).
-Offen aus RU.4: Kofferpacken und erste Zugkarte im Browser prüfen (`tests/ru4-sicht.mjs` erweitern).
+RU.5 (Zwillinge üben), dann RU.6 (`ready` setzen). Offen: Kofferpacken mit den neuen Namen und erste Zugkarte im Browser prüfen
+(`tests/ru4-sicht.mjs` erweitern, Port 8977, „Überspringen“ der zg-Vorführung klicken), Ladezeit vor der ersten Zugkarte messen.
