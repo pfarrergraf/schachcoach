@@ -120,6 +120,10 @@
   4 ungenau: zweimal 4. c3 d6 mit d3 statt Db3 bzw. Sg5, beide mit über 300 Partien; zwei ohne Partien). 8 fertige Folgen in
   `vorrat/ital-folgen.json` (106 Kandidaten, 38 ohne Gewinn, 0 doppelt, 27 verschiedene Schritttexte). **Stufe 1 ist damit
   für alle vier Systeme fertig** (zusammen 2 h 14 min statt der erlaubten 8 h); VR.4 abgehakt.
+- **Stufe 2 gestartet** (29.12. 04:10 MEZ): Kette `$HOME/.cache/schachcoach-vorrat/stufe2.sh` aus dem festen Abzug
+  `code-1405bdc` (Code und Daten von 1405bdc), Log `stufe2.log`; London ≤ 4 h, Caro-Kann ≤ 3 h, Slawisch ≤ 1 h,
+  Italienisch ≤ 1,5 h, je 16×1 Faden mit `nice -n 15` (bt rechnet BT.3, daher nicht 36). Schätzung etwa 6 h
+  (0,7 s je Stellung bei Tiefe 24, dazu Tiefe 30 an Schlüsselstellen und Last um 65).
 
 ## Nächster Schritt
 
