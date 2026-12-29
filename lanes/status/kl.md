@@ -17,18 +17,19 @@ gelten bisher nur für `k8`; für die anderen Gruppen eigene Grenzen festlegen (
 ## KL.4 Stufe 5 Die Eröffnung (kinder/stufen/5.json)
 
 - 9 Lektionen, 42 Aufgaben, 9 Spiele: mitte, entwicklung (Figuren herausbringen; Rochade), italienisch (Züge 1 bis 3; 4 bis 6),
-  schwarz_e4 (1…e5), schwarz_d4 (1…d5), fallen (nach 1. e4 e5: Seekadettenmatt, Blackburne-Schilling, Angelrute, Narrenmatt;
-  nach 1. d4 d5: Elefantenfalle, Damengambit mit b5, Englund, Lasker). Je Thema eine Lektion (MIN 1), Italienisch zwei.
+  schwarz_e4 (1…e5), schwarz_d4 (1…d5), fallen (in den ersten Zügen: Seekadettenmatt, Blackburne-Schilling, Angelrute,
+  Narrenmatt; nach 1. d4: Elefantenfalle, Damengambit mit b5, Englund, Lasker). Je Thema eine Lektion (MIN 1), Italienisch zwei.
 - Eröffnungsthemen nicht im Stockfish-Fenster (Züge liegen dort 20 bis 60 cp auseinander), sondern feste Regeln in `soll()`:
   `mitte` (Bauer nach d4, e4, d5, e5), `entwicklung` (Springer oder Läufer verlässt sein Startfeld, Springer nicht an den Rand,
   oder Rochade), `unentwickelt` (Felder; eigene Springer und Läufer auf dem Startfeld). `mitte` und `entwicklung` nur mit
   `sicher()`: danach keine eigene Figur ungedeckt oder von einer billigeren angegriffen (außer beim gleichwertigen Schlagen),
-  kein Matt in einem Zug. Italienisch nach `BUCH` in tools/kinder.mjs (Stellung -> Zug der Partie).
+  kein Matt in einem Zug. Die Aufgaben nennen deshalb „Springer oder Läufer“ bzw. „Bauer in die Mitte“, nicht nur „Figur“, damit
+  kein vernünftiger Damenzug als falsch gilt. Italienisch nach `BUCH` in tools/kinder.mjs (Stellung -> Zug der Partie).
 - Einmalig mit Stockfish (Tiefe 16) geprüft, nicht im Gate: jede zugelassene Lösung höchstens 100 cp unter dem besten Zug.
   Stellungen, in denen eine Regel einen schwachen Zug zuließ (zum Beispiel Springer e7 nach 1. e4 e5 2. Sf3 Sc6 3. Sc3), sind
   nicht aufgenommen.
-- `fallen` steht in `ENGINE` (Tiefe 20, OK 130, Lücke 200). Aufgaben bestrafen den Fehler, das Ausweichen steht in Vorführung
-  und Warum. Ausweichaufgaben scheiterten an der Lücke (viele Züge gut). Ausnahme fallen-1-a1: dxe5 und Le6 meiden das Matt.
+- `fallen` steht in `ENGINE` (Tiefe 20, OK 130, Lücke 200). Aufgaben bestrafen den Fehler; wie man ausweicht, sagt das Warum
+  („Weiß hätte … sollen“) oder die Vorführung. Ausweichaufgaben scheiterten an der Lücke (viele Züge gut). Ausnahme fallen-1-a1: dxe5 und Le6 meiden das Matt.
 - Spiele: `halten` (6 Züge, −11 bis 18 cp) für die Eröffnung, `mehr` (4 Züge, 536 und 810 cp) für die Fallen.
 - Vorführungen nachgespielt: Seekadettenmatt endet matt, Elefantenfalle mit Figur gegen Bauer.
 - Sprachtest: „Italienischen" zählt nicht als Verniedlichung. Häufigster Satzanfang in allen Stufen: „Der" mit 14,1 %.
