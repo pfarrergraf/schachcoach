@@ -4,7 +4,7 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `kl`
 
 ## Fortschritt
 
-KL.1 und KL.3 fertig (2 von 6; in TASKS.md abgehakt). Gate grün im Worktree: `node --test tests/*.test.mjs` 1188 von 1188,
+KL.1 und KL.3 fertig (2 von 6; in TASKS.md abgehakt). Gate grün im Worktree: `node --test tests/*.test.mjs` 1218 von 1218 (nach Rebase auf main),
 `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
