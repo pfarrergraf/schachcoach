@@ -238,15 +238,19 @@
   Lektionsfragen mit Eingabe: 939 zeigen jetzt von selbst Marken, 262 haben einen Zug (nur auf Tippen); Stichprobe der 163 mit
   Marke auf einem nicht wörtlich genannten Feld: es ist die genannte Figur („Seine Dame“, „Sein König“), kein Lösungsfeld.
 
+- (29.12.) ZG.10 sechster Teil – Lücken der Tipp-Verdrahtung geschlossen (nur Code, kein Satz geändert; Textschluss beachtet):
+  Nach einem falschen Zug (ohne eigene Fallen-Antwort `x.w`) kommt der Tipp `x.h` jetzt erst nach `wrongShow`, wenn das Brett
+  wieder auf der Aufgabe steht, und mit `ziel:x.m` – vorher bezog er sich auf die Stellung nach dem Fehlzug, und der erste
+  Widerlegungszug brach seine Vorführung ab. Bei ausstehendem Zug zeigt er wie der erste Tipp nur reine Marken. „Ausführlich“
+  (`zgAusf`) gibt `ziel` weiter. Test in `tests/zeigen-einbau.test.mjs` (jede Ausgabe von `x.h` mit `ziel:x.m`). main hereingeholt,
+  Gate grün (1099 Tests, check ok).
+
 ## Nächster Schritt
 
-(29.12.) main hereingeholt (b75de0b auf 06ee1c4): Konflikt in `vorfuehren` mit BE.35 (Takt der Stimme) gelöst – Kopf von main
-(seit, takt, satzSt) plus die eigene Prüfung `zgFrei(d,P)` mit neu berechnetem P bei ausstehendem Zug. Gate grün (1092 Tests, check ok).
-
-ZG.10 sechster Teil (ZG.10 bleibt offen bis 0 offene). (1) Browser 390×844 (Port 8978): Frage mit Marken in einer Lektion –
-erscheinen die Marken von selbst, nimmt der erste Tipp die Figur, die Taste ebenso. (2) Übrige offene Fragen (104): 45 nennen
+ZG.10 siebter Teil (ZG.10 bleibt offen bis 0 offene). (1) Browser 390×844 (Port 8978): Frage mit Marken in einer Lektion –
+erscheinen die Marken von selbst, nimmt der erste Tipp die Figur, die Taste ebenso; dazu ein falscher Zug in einer Lektion mit
+Tipp: Widerlegung, „Noch einmal versuchen“, dann der Tipp mit Marken in der Aufgabe. (2) Übrige offene Fragen (104): 45 nennen
 einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“), den `verdeckt()` herausnimmt – entscheiden, ob dann nur das
 Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern); König/Dame ohne prüfbare Beziehung, Mehrzahl („Die Damen
 stehen sich gegenüber.“), „ist weg“. (3) Tipps (109, `node tools/zeigen-abdeckung.mjs --ohne | grep " h –"`) und Kofferpacken (27)
-sichten. Zwei Lücken der Tipp-Verdrahtung: `say(x.h)` nach falschem Zug (vermutlich erst nach `wrongShow` sagen) und `zgAusf`
-(„Ausführlich“, ohne `ziel`). Dann ZG.5 (`warumFrage` in `kette.js`), ZG.7, ZG.6 (Leiste `#zgl` in 390 px).
+sichten – Texte erst nach Ende des Textschlusses ändern. Dann ZG.5 (`warumFrage` in `kette.js`), ZG.7, ZG.6 (Leiste `#zgl` in 390 px).
