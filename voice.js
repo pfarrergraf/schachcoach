@@ -2,7 +2,7 @@
 // nie eine zweite Stimme. Ausnahme: die Sprachausgabe des Geräts, nur im Kinderzugang (opt.ersatz, gesetzt von kinder/ansicht.js). Tempo ohne Tonhöhenänderung.
 import {speak} from './explain.js';
 const PC={S:'Springer',L:'Läufer',T:'Turm',D:'Dame',K:'König'};
-const MV=/^(?:\.\.\.)?(?:(0-0-0|0-0)|([SLTDK]?)([a-h]?[1-8]?)(x?)([a-h][1-8])(?:=([SLTD]))?)([+#])?(?![\wäöü])/;
+const MV=/^(?:\.\.\.|…)?(?:(0-0-0|0-0)|([SLTDK]?)([a-h]?[1-8]?)(x?)([a-h][1-8])(?:=([SLTD]))?)([+#])?(?![\wäöü])/;
 // Zugansage in Bausteinen: "Springer nach Eff drei" + "Schach!"
 export function moveParts(s){const m=s.match(MV);if(!m)return null;const[all,cas,p,from,x,to,prom,ch]=m,o=[];
  if(cas)o.push(cas=='0-0'?'Kurze Rochade':'Lange Rochade');
@@ -13,7 +13,7 @@ export function hash(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++
 export const sentences=t=>t.split(/(?<=[.!?:])\s+/).filter(Boolean);
 // ST.1: ein Satz aus Satzteilen, Zügen und Zahlen ("Der Gegner spielt" + "Springer nach f6"; "Zug" + "3"), wenige Clips vor vielen. Zugnummern fallen weg; ein Feld wie e4 gilt
 // nur als Bauernzug am Satzanfang, nach einem Verb des Ziehens oder neben einem anderen Zug (ohne Komma dazwischen). -> [[Schlüssel, Position]] oder null
-const ZN=/^(?:\d+\.(?:\.\.)?|\.\.\.)/,ZV=new Set('spielt spielst spiele spielen zieht ziehst ziehe ziehen ist war wie hier antwortet antwortest antworte kommt folgt'.split(' '));
+const ZN=/^(?:\d+\.(?:\.\.|…)?|\.\.\.|…)/,ZV=new Set('spielt spielst spiele spielen zieht ziehst ziehe ziehen ist war wie hier antwortet antwortest antworte kommt folgt'.split(' '));
 function teile(s,p0,has){const w=[...s.matchAll(/\S+/g)].map(x=>{const k=x[0].replace(/^[(„"»]+/,''),c=k.replace(ZN,''),m=moveParts(c),san=m&&c.slice(0,m.len),z=m&&!/[^.,:;!?)"“«]/.test(c.slice(m.len))?m:null;
   return{a:p0+x.index,e:p0+x.index+x[0].length,z,schwach:z&&c==k&&/^[a-h][1-8]$/.test(san),komma:/,$/.test(k),wort:k.toLowerCase().replace(/[^a-zäöüß]/g,'')}});
  for(const[i,t]of w.entries())if(t.schwach){const v=w[i-1],n=w[i+1];if(!(i==0||v?.z&&!v.komma||n?.z&&!n.schwach&&!t.komma||ZV.has(v?.wort)))t.z=null}
@@ -23,6 +23,11 @@ function teile(s,p0,has){const w=[...s.matchAll(/\S+/g)].map(x=>{const k=x[0].re
   else for(let j=i+1;j<=w.length&&!w[j-1].z;j++){const k=norm(s.slice(w[i].a-p0,w[j-1].e-p0));if(!k)nimm([],b[j]);else if(has(k))nimm([[k,w[i].a]],b[j])}
   b[i]=best}
  return b[0]}
+// ST.2: Sprechfassung eines angezeigten Satzes. Lange Zugfolgen (mehr als vier Halbzüge) werden gesprochen durch einen Satz ohne Züge ersetzt
+export const KURZ_UMSTELLUNG='Diese Stellung kennst du auch aus einer anderen Zugfolge.';
+const KURZ=[[/^Diese Stellung kennst du auch über /,KURZ_UMSTELLUNG]],
+ halbzuege=t=>t.split(/\s+/).filter(w=>moveParts(w.replace(/^[(„"»]+/,'').replace(ZN,''))).length;
+export const sprechfassung=t=>{let neu=false;const s=sentences(t).map(x=>{const k=KURZ.find(([r])=>r.test(x));if(!k||halbzuege(x)<=4)return x;neu=true;return k[1]});return neu?s.join(' '):t};
 // Text in vorhandene Clips zerlegen; null, wenn ein Teil fehlt. at (BE.35): je Clip die Zeichenposition seines Anfangs im Text
 export function segments(text,has,at=[]){const s=sentences(text),o=[],st=[];for(let i=0,p=0;i<s.length;i++){p=text.indexOf(s[i],p);st.push(p);p+=s[i].length}
  const A=[],dazu=l=>{for(const[k,p]of l){o.push(k);A.push(p)}};
