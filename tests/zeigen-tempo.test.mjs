@@ -8,6 +8,7 @@ const teil=(von,bis)=>{const a=app.indexOf(von);assert.ok(a>=0,von);return app.s
 test('ZG.8 Tempo: 1× → 1,5× → 2× → 1×, alte Werte gehen in die Reihe über; die Einstellung bietet genau diese drei',()=>{
  assert.deepEqual(Zg.TEMPI,[1,1.5,2]);
  assert.deepEqual([1,1.5,2,undefined,.8,1.25,1.4,3].map(Zg.naechstesTempo),[1.5,2,1,1.5,1.5,1.5,2,1]);
+ assert.match(app,/const vo=\(\)=>\{V\.opt\.on=S\.voice;S\.rate=Zg\.TEMPI\.reduce\(/,'gespeicherte alte Werte beim Laden auf die Reihe gerundet');
  assert.match(app,/TEMPO=Zg\.TEMPI\.map\(r=>\[String\(r\)\.replace\('\.',','\)\+'×',r\]\)/);
  // dieselbe Abspielrate für die Stimme (voice.js unverändert, setRate) – der Schalter speichert und setzt sie über vo()
  assert.match(app,/function zgTempo\(\)\{S\.rate=Zg\.naechstesTempo\(S\.rate\);save\(\);vo\(\);zgMeld\(\)\}/);assert.match(app,/V\.setRate\(S\.rate\)/)});
@@ -25,7 +26,7 @@ function lauf({rate=1}={}){
  const code=teil('let VF=null','\n// Antippen: Satz')+teil('async function pause(','\n')+'\n'+teil('async function still(','\n')+'\n'
   +teil('let pend;function input(','\n')+'\n'+teil('function zgSchritt(','let zgZu;');
  const uhr=[],T={set:(f,ms)=>{const x={f,ms,an:true};if(ms===0)queueMicrotask(()=>x.an&&f());else uhr.push(x);return x},clear:x=>{if(x)x.an=false}};
- const B={game:{fen:()=>'X'},_can:null,bilder:[],zeig(b){B.bilder.push(b&&b.n)},set can(v){B._can=v}},V={hush(){V.still++;V.spricht=false;V.r?.()},still:0,spricht:false,quiet:()=>V.spricht?new Promise(r=>V.r=r):Promise.resolve(),talk(){}};
+ const B={game:{fen:()=>'X'},_can:null,bilder:[],zeig(b){B.bilder.push(b&&b.n)},set can(v){B._can=v;if(v)B.onwarte?.()}},V={hush(){V.still++;V.spricht=false;V.r?.()},still:0,spricht:false,quiet:()=>V.spricht?new Promise(r=>V.r=r):Promise.resolve(),talk(){}};
  const S={zv:'auto',rate},log=[];
  const f=new Function('$','B','S','V','Zg','ank','hush','setTimeout','clearTimeout','save','vo',
   'let alive=()=>true;'+code+'\nreturn {neu:()=>{alive=()=>true},pause,still,input,vorZeig,vfAus,zgSkip,zgPause,zgSchritt,zgTempo,zust:()=>({zgP,zgSpr,zgN,zgL})}')(
@@ -47,7 +48,9 @@ test('ZG.8 Überspringen: Wartezeiten und Vorführung enden sofort, der Ablauf g
  assert.equal(st.schritt,3);assert.equal(st.stand,'r1b');assert.equal(B.bilder.at(-1),null,'echte Stellung wieder gezeigt');assert.ok(V.still>0,'Stimme verstummt');
  assert.equal(f.zust().zgL,null);
  // erst der nächste Schritt des Lernenden (input) beendet das Überspringen
- f.input('w');assert.equal(f.zust().zgSpr,null);assert.equal(await fertig(f.pause(60000)),false,'danach wird wieder gewartet')});
+ f.input('w');assert.equal(f.zust().zgSpr,null);assert.equal(await fertig(f.pause(60000)),false,'danach wird wieder gewartet');
+ // auch ein Ablauf, der ohne input() auf einen Zug wartet (Blickschule: B.can direkt), beendet es (board.js: onwarte)
+ f.zgSkip();assert.equal(await fertig(f.pause(60000)),true);B.can='w';assert.equal(await fertig(f.pause(60000)),false)});
 
 test('ZG.8 Überspringen gilt nur in derselben Übung; Pause hält Ablauf und Vorführung an',async()=>{
  const L=lauf();L.f.zgSkip();assert.equal(await fertig(L.f.pause(60000)),true);L.f.neu();assert.equal(await fertig(L.f.pause(60000)),false,'neue Übung (start): wieder warten');
@@ -69,7 +72,7 @@ test('ZG.8 Zurück und Vor springen satzweise in der laufenden Vorführung, ohne
 test('ZG.8 alle geführten Abläufe warten über die zentrale Steuerung',()=>{
  const fn=n=>{const m=new RegExp(`(?:async )?function ${n}\\([^]*?\\n(?=(?:async )?function |const |let |//)`).exec(app);assert.ok(m,n);return m[0]};
  const A={Lektion:'lesson','Zeig mir':'zeigMir',Kofferpacken:'koffer',Fehlerkarte:'mistake','Taktik-Folge':'folgeZeig',Widerlegung:'wrongShow',
-  'Blickschule zuschauen':'bsZuschauen','Blickschule geführt':'bsGefuehrt','Blickschule Aufgabe':'bsAuf'};
+  Taktik:'puzzle','Blickschule zuschauen':'bsZuschauen','Blickschule geführt':'bsGefuehrt','Blickschule Aufgabe':'bsAuf'};
  for(const [k,n] of Object.entries(A)){const b=fn(n);assert.doesNotMatch(b,/[^\w.]wait\(|setTimeout\(/,k);assert.match(b,/\b(pause|still|show|choose|input|folgeZeig|wrongShow)\(/,k)}
  for(const c of ['ctxK','ctxB'])assert.match(teil(`const ${c}=`,'\n'),/,pause,/,c);
  for(const m of ['baum.js','kette.js'])assert.doesNotMatch(fs.readFileSync(new URL('../'+m,import.meta.url),'utf8'),/[^\w.]wait\(|setTimeout\(\(\)=>res/,m);

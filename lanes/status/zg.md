@@ -113,10 +113,15 @@
   als Schalter; gilt für Stimme (`V.setRate`), Bilder der Vorführung und Wartezeiten. `start()` hebt eine Pause auf.
   Tests: `tests/zeigen-tempo.test.mjs` (Tempo, Schritte, Überspringen mit Ersatz-Uhr: Ablauf läuft bis zum nächsten Schritt,
   Stand unverändert, nur in derselben Übung; Pause hält Ablauf und Vorführung; je geführtem Ablauf keine eigene Uhr). Doku:
-  `docs/zeigen.md`, „Tempo und Vorspulen“. TE.7: `GRUND` app.js +1087, style.css +56.
+  `docs/zeigen.md`, „Tempo und Vorspulen“. TE.7: `GRUND` app.js +1125 (gegen main 9ef287b), style.css +56.
   - Browser (390×844, Port 8978, Lektion Italienisch): Leiste direkt unter dem Brett, Knöpfe 44 px, Tempo schaltet auf 1,5×,
-    Pause → „Weiter“, Überspringen erreicht nach ~150 ms den nächsten Schritt (Knopf „Los geht’s“), Vorführung beendet, Leiste
-    danach verborgen, keine Konsolenfehler.
+    Pause → „Weiter“. Vergleich zweier Läufe nach 1.e4 (Antwort des Coachs mit Erklärung und Pausen bis zur nächsten Frage):
+    ohne Überspringen 7,6 s, mit Überspringen (getippt nach 1,3 s) 1,4 s; beim nächsten Zug des Lernenden dieselbe Stellung,
+    dieselbe Aufgabe, gleich viele Blasen, Vorführung beendet, keine Konsolenfehler (Skript `/tmp/zgpw/z8b.mjs`, nicht im Repo).
+    Lage: Die Leiste schiebt `#talk` beim Erscheinen und beim Verschwinden um ihre Höhe (im Lauf ohne Überspringen zweimal je
+    Erklärung, innerhalb einer Pausenkette kein Flackern dank 600 ms Nachlauf); `zgRoll` hält den laufenden Satz dabei im Bild.
+  - Überspringen endet auch, wenn ein Ablauf ohne `input()` auf einen Zug wartet: `board.js` meldet jedes `can` an `onwarte`
+    (nur ergänzt). Gespeicherte alte Tempi (0,8/1,25) rundet `vo()` beim Laden auf 1×/1,5×.
 
 ## Annahmen (ohne Rückfrage getroffen)
 

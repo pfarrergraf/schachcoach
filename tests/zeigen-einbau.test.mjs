@@ -48,7 +48,7 @@ test('ZG.3 Einbau nur in say(): keine Vorführung je Karte, Bedingungen für „
  assert.match(app,/const zgUhr=\(\)=>!\$\('#timer'\)\.hidden\|\|!\$\('#clocks'\)\.hidden;/);
  assert.match(app,/const ton=!!\(v&&S\.voice&&\(tk\|\|zgSpr!==alive&&\(S\.vmode\?\?2\)>=/);assert.match(app,/if\(ton\)V\.talk\(v\)/);
  // ein erwarteter Zug (board.js, set can) beendet die Vorführung (Zeitmessungen beginnen dort), pause() wartet auf sie, still() nicht
- assert.match(fs.readFileSync(new URL('../board.js',import.meta.url),'utf8'),/set can\(v\)\{this\._can=v;if\(v&&this\.vf\)this\.halt\(\)\}/);assert.match(app,/await Promise\.all\(\[zgWarte\(ms\),V\.quiet\(\),VQ\]\)/);
+ assert.match(fs.readFileSync(new URL('../board.js',import.meta.url),'utf8'),/set can\(v\)\{this\._can=v;if\(v&&this\.vf\)this\.halt\(\);if\(v\)this\.onwarte\?\.\(\)\}/);assert.match(app,/await Promise\.all\(\[zgWarte\(ms\),V\.quiet\(\),VQ\]\)/);
  assert.doesNotMatch(app.slice(app.indexOf('async function still('),app.indexOf('\n',app.indexOf('async function still('))),/VQ/);
  // Einstellung „Erklärungen vorführen“
  assert.match(app,/sw\(S\.zv!='tippen','data-zv','Erklärungen vorführen'/);assert.match(app,/\[data-zv\]'\)\.onclick=\(\)=>\{S\.zv=S\.zv=='tippen'\?'auto':'tippen'/)});

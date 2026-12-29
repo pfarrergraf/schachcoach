@@ -72,6 +72,7 @@ let VF=null,VQ=Promise.resolve(),vfN=0,vfQ=0;const vfAus=()=>{vfN++;VF?.()};B.on
 // ZG.8: zgP angehalten, zgSpr überspringt bis zum nächsten Schritt des Lernenden (nur in dieser Übung: alive), zgN wartende pause(),
 // zgL/zgLetzt laufende/letzte Vorführung. zgWarte: Tempo teilt die Zeit, zgWeck beendet sie, zgHalt hält bei Pause an.
 let zgP=false,zgSpr=null,zgN=0,zgL=null,zgLetzt=null,zgMeld=()=>{};const zgW=new Set,zgT=ms=>ms/(S.rate||1),zgWeck=()=>{const l=[...zgW];zgW.clear();l.forEach(f=>f())};
+B.onwarte=()=>{zgSpr=null};// wer auf einen Zug wartet (auch ohne input()), beendet das Überspringen
 const zgWarte=ms=>new Promise(r=>{const f=()=>{clearTimeout(t);zgW.delete(f);r()},t=setTimeout(f,zgSpr===alive?0:zgT(ms));zgW.add(f)});
 async function zgHalt(a){while(zgP&&a===alive)await new Promise(r=>zgW.add(r))}
 // Befund zg-tipp/zg-sicht: die neueste Blase und der laufende Satz der Vorführung stehen ganz im Bild von #talk, auch wenn Aufgabenkasten,
@@ -1147,7 +1148,7 @@ async function chance(x){const c=new Chess(),side=x.side,vw=x.type=='verwerten';
  done('trap');const k=await choose([['Von hier weiterspielen','g'],['Fertig','x',1]]);alive();k=='g'?start('Partie',()=>play({side,fen:f})):tab('home')}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{og=null;tab(b.dataset.t)});$('#back').onclick=()=>halt?halt():tab(cur);
 const HT=['Er warnt, erinnert an deine Eröffnung und nennt Pläne. Löst du kritische Stellen allein, wird er von selbst stiller.','Er sagt nur, dass es kritisch wird, aber nicht warum.','Er schweigt und bespricht die Partie danach mit dir.'];
-const vo=()=>{V.opt.on=S.voice;V.setRate(S.rate);BO.tick=S.tick??S.voice;const b=$('#voice');b.toggleAttribute('data-off',!S.voice);b.ariaLabel=S.voice?'Ton ist an, Ton-Einstellungen öffnen':'Ton ist aus, Ton-Einstellungen öffnen'};
+const vo=()=>{V.opt.on=S.voice;S.rate=Zg.TEMPI.reduce((a,t)=>Math.abs(t-(S.rate||1))<Math.abs(a-(S.rate||1))?t:a);V.setRate(S.rate);BO.tick=S.tick??S.voice;const b=$('#voice');b.toggleAttribute('data-off',!S.voice);b.ariaLabel=S.voice?'Ton ist an, Ton-Einstellungen öffnen':'Ton ist aus, Ton-Einstellungen öffnen'};
 // ---------- Sheets (Ton, Einstellungen)
 function sheet(title,html,bind,onclose){const d=document.createElement('dialog');d.className='sh';d.setAttribute('aria-labelledby','sh-t');d.innerHTML=`<div class="sheet"><div class="sh-h"><h2 id="sh-t">${title}</h2><button class="x">Fertig</button></div><div class="sh-b"></div></div>`;const b=d.querySelector('.sh-b'),sc=d.querySelector('.sheet');
  const end=()=>{d.close();d.remove();onclose?.()},paint=()=>{const y=sc.scrollTop;b.innerHTML=html();bind(b,paint);sc.scrollTop=y};d.querySelector('.x').onclick=end;d.addEventListener('cancel',e=>{e.preventDefault();end()});d.onclick=e=>{if(e.target==d)end()};paint();document.body.append(d);d.showModal();d.querySelector('.x').focus()}
