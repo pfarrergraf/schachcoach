@@ -4,8 +4,7 @@
  "ready_base": null,
  "done": false,
  "waits_on": [
-  "ende caro (stufe2.log)",
-  "bt: Merge der neu gepackten vorrat/caro.json und vorrat/ital.json (Antwort vr-bt) – erst danach Caro-Kann und Italienisch Stufe 2 packen"
+  "ende caro (stufe2.log; Start 06:32, Budget 3 h, etwa 09:30)"
  ],
  "wiring": [
   "Format vorrat/<system>.json und Abfragen in docs/vorrat.md (für co und vt): einordnen() gibt null, wenn der Zug nicht im Vorrat steht; dann rechnet der Browser wie bisher. Erstes echtes Paket: vorrat/london.json (Stufe 2: 585 kB gzip, 9 415 Stellungen). Offline: sw.js legt vorrat/<id>.json beim ersten Abruf in sc-vorrat ab (C unverändert). vorrat.js selbst steht noch nicht in F: sobald co oder vt es aus app.js importieren, muss der Integrator 'vorrat.js' in F von sw.js aufnehmen und C zusammen mit FASSUNG in app.js hochzählen (je 1 Zeile).",
@@ -17,14 +16,14 @@
  "questions": [
   {
    "id": "vr-pause",
-   "text": "pause bis ende caro (stufe2.log; Start 06:32, Budget 3 h, also etwa 09:30) und Merge von bt; 018a1e9 (London Stufe 2) ist auf main, nichts bereit",
-   "since": "2026-12-29T07:12"
+   "text": "pause bis ende caro (stufe2.log; Start 06:32, Budget 3 h, also etwa 09:30); bt ist auf main (b8c6099, caro/ital neu gepackt, vorrat-Tests grün), nichts bereit",
+   "since": "2026-12-29T07:17"
   }
  ],
- "next": "London Stufe 2 (018a1e9) ist auf main. Sobald stufe2.log 'ende caro' zeigt UND bt (neu gepackte vorrat/caro.json, vorrat/ital.json) auf main ist: rebase auf main, node tools/vorrat.mjs packen caro, pruefen caro (Abschnitt Caro-Kann in docs/vorrat-abweichungen.md erneuern, Überschrift 'Stufe 2'), folgen caro, Zeile Caro-Kann in docs/vorrat.md 'Pakete: Größe und Abdeckung' (Stufe 2, Minuten aus caro.log), lanes/status/vr.md, Gate. Werden fremde Tests rot, weil sie Paketwerte fest erwarten: selbst auf Eigenschaften umschreiben (Freigabe vr-tests, nur tests/coachpartie*.mjs, tests/vertiefung*.mjs; mit altem Paket gegenprüfen), geänderte Urteile im Statusbericht nennen. Slawisch darf sofort nach 'ende slaw' gepackt werden (nicht von bt betroffen). Danach ital genauso; nach allen vier VR.3 abhaken, dann VR.6 (Rechenzeit Stufe 2, docs/vorrat.md). Wird der Repertoirewächter rot, weil bt Repertoirezüge geändert hat: packen genügt. Kette nie aus dem Worktree neu starten; prüfen nur verankert: pgrep -af '^node tools/vorrat.mjs rechnen', pgrep -af stufe2.sh.",
+ "next": "London Stufe 2 (018a1e9) ist auf main. bt ist auf main (b8c6099). Sobald stufe2.log 'ende caro' zeigt: rebase auf main, node tools/vorrat.mjs packen caro, pruefen caro (Abschnitt Caro-Kann in docs/vorrat-abweichungen.md erneuern, Überschrift 'Stufe 2'), folgen caro, Zeile Caro-Kann in docs/vorrat.md 'Pakete: Größe und Abdeckung' (Stufe 2, Minuten aus caro.log), lanes/status/vr.md, Gate. Werden fremde Tests rot, weil sie Paketwerte fest erwarten: selbst auf Eigenschaften umschreiben (Freigabe vr-tests, nur tests/coachpartie*.mjs, tests/vertiefung*.mjs; mit altem Paket gegenprüfen), geänderte Urteile im Statusbericht nennen. Slawisch darf sofort nach 'ende slaw' gepackt werden (nicht von bt betroffen). Danach ital genauso; nach allen vier VR.3 abhaken, dann VR.6 (Rechenzeit Stufe 2, docs/vorrat.md). Wird der Repertoirewächter rot, weil bt Repertoirezüge geändert hat: packen genügt. Kette nie aus dem Worktree neu starten; prüfen nur verankert: pgrep -af '^node tools/vorrat.mjs rechnen', pgrep -af stufe2.sh.",
  "round": {
-  "turns": 5,
-  "minutes": 3,
+  "turns": 4,
+  "minutes": 2,
   "account": "c1"
  }
 }
