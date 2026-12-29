@@ -177,6 +177,7 @@ export const FEST={
  greift:'greift {art} auf {z} an',
  abzug:'greift mit {mit} auf {f} {art} auf {z} an',
  vor:'bereitet {z} vor',
+ deckt:'deckt {art} auf {z}',
  still:'ist ein stiller Zug',
  einziger:'ist der einzige legale Zug',
  verlust:'ist erzwungen: Jeder andere Zug kostet mindestens {cp} Bauern mehr',
@@ -371,6 +372,10 @@ export function vorschau(start,pv,max){const a=new Chess(start).turn(),c=new Che
   S.push({seite,umw:m.promotion});if(seite=='v')continue;if(c.isCheckmate())break;
   if(ergebnis(start,c.fen(),a,S).n>=1){if(c.isGameOver()||i+1>=pv.length)break;if(!zug(c.fen(),pv[i+1]).captured)break}}
  return ergebnis(start,c.fen(),a,S)}
+// BE.33 (a): Verliert der Zug wirklich etwas (Karte „sicher oder Fehler“)? cp = Wert nach dem Zug aus Sicht des Ziehenden; after, pv =
+// Stellung nach dem Zug und beste Zeile des Gegners, falls bekannt. Ja, wenn cp höchstens -VERLOCKEND_CP ist oder der Gegner entlang der
+// Zeile Material gewinnt oder matt setzt (vorschau): das Gegenstück zu „Chance verpasst“ (BE.14). Der Abstand zum besten Zug allein reicht nicht.
+export const verliert=(cp,after=null,pv=null)=>cp<=-K.VERLOCKEND_CP||!!pv?.length&&vorschau(after,pv,K.FOLGE_MAX).art!='nichts';
 // Aus der Stellung vor dem falschen Zug: wie folge, dazu falsch (SAN) und der Schlusssatz „Deshalb war … ein Fehler.“
 export async function widerlegung(fen,falsch,rechne){const m=zug(fen,falsch);if(!m)throw new Error('Zug nicht legal: '+falsch);
  const r=await folge(m.after,rechne);return{fen,falsch:m.san,...r,fehler:fuell(FEST.fehler,{zug:m.san})}}
@@ -570,6 +575,23 @@ export function faustregel(fen,A){if(A?.t!='tausch')return null;const ich=new Ch
 export function absichtSatz(A){if(!A)return null;
  return A.t=='tausch'?fuell(FEST.absTausch,{was:TAUSCH[A.a]}):A.t=='pariert'?fuell(FEST.absPariert,A):A.t=='entwickelt'?fuell(FEST.absEntwickelt,{art:ART[A.a]})
   :FEST[{bauer:'absBauer',rochade:'absRochade',luft:'absLuft'}[A.t]]}
+// BE.33 (c): Satz zu einem Zug ohne Baustein statt FEST.still („Se4 ist ein stiller Zug“ sagt nichts). Das erste, das auf dem Brett stimmt:
+// rettet eine Figur vor einem Drohzug des Gegners oder verhindert ihn (Schlag auf eine hängende Einheit oder Matt nach einem Nullzug, das
+// wertvollste Ziel zuerst; Bausteine 'rettet', 'verhindert'), deckt eine angegriffene eigene Figur, die vorher weniger Verteidiger als
+// Angreifer hatte (die wertvollste), bereitet den nächsten eigenen Zug weiter vor ('vor'), die Absicht (absichtSatz); sonst null: dann
+// kein Satz, die Anzeige nennt nur den Zug. Gemeinsam für Folgen, Zeilen und Karten (BE.33, Spur vt in VT.8).
+// -> 'Se4 deckt den Bauern auf c5.' | 'Sf3. Du entwickelst den Springer.' | null
+export function stillSatz(fen,san,weiter=null){const x=lage(fen,san);if(!x)return null;const m=x.m,n=Bg.nullzug(fen),wd=d=>d.san.endsWith('#')?99:W[d.captured];
+ for(const d of n?new Chess(n).moves({verbose:true}).filter(d=>d.san.endsWith('#')||d.captured&&haengt(n,d)).sort((a,b)=>wd(b)-wd(a)):[]){
+  const b=bausteine(fen,m.san,null,false,d.san).find(b=>b.t=='rettet'||b.t=='verhindert');if(b)return m.san+' '+teil(fen,m.san,b)+'.'}
+ const c0=new Chess(fen),c1=new Chess(m.after),g=Object.keys(x.N).filter(q=>q!=m.to&&x.N[q].c==x.ich&&x.N[q].t!='k'&&x.A[q]?.c==x.ich&&x.A[q].t==x.N[q].t)
+  .map(q=>({q,a:c1.attackers(q,x.er).length,d:c1.attackers(q,x.ich)})).filter(({q,a,d})=>a&&c0.attackers(q,x.ich).length<a&&d.length>=a&&d.includes(m.to))
+  .sort((p,r)=>W[x.N[r.q].t]-W[x.N[p.q].t]||p.q.localeCompare(r.q))[0];
+ if(g)return m.san+' '+fuell(FEST.deckt,{art:ART[x.N[g.q].t],z:g.q})+'.';
+ const v=bausteine(fen,m.san,weiter,true).find(b=>b.t=='vor');if(v)return m.san+' '+teil(fen,m.san,v)+'.';
+ const a=absichtSatz(absicht(fen,m.san));return a?m.san+'. '+a:null}
+// Satz eines Schritts zum Zeigen: satz(s), bei einem Zug ohne Baustein und ohne Erzwungen-Angabe stillSatz oder nur der Zug (BE.33)
+export const zeigSatz=(s,weiter=null)=>s.b?.length||s.e?s.satz:(stillSatz(s.fen,s.san,weiter)??s.san+'.')+(s.gleich?.length?' '+fuell(FEST.ebenso,{z:s.gleich.join(', ')}):'');
 // Merkmale einer Stellung aus Sicht der Seite ich: Material (Vorsprung in Bauern), Damen (beide Seiten haben eine), schwach
 // (gegnerische Bauern ohne eigenen Bauern auf einer Nachbarlinie), turm (eigene Bauern, die ein gegnerischer Turm angreift),
 // grundreihe (eigene Grundreihe ohne Luft), endspiel ('turm': nur Türme und Bauern, jede Seite mit Turm; sonst null)

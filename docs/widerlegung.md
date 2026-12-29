@@ -389,6 +389,7 @@ brauchen vor dem Hochladen eine Vertonung (PLAN.md, Abschnitt 6).
 - `greift`: greift {art} auf {z} an
 - `abzug`: greift mit {mit} auf {f} {art} auf {z} an
 - `vor`: bereitet {z} vor
+- `deckt`: deckt {art} auf {z}
 - `still`: ist ein stiller Zug
 - `einziger`: ist der einzige legale Zug
 - `verlust`: ist erzwungen: Jeder andere Zug kostet mindestens {cp} Bauern mehr
@@ -586,6 +587,25 @@ const M = wiedererkennung(I, {pointe: E.e.length > 0});   // am Ende: de(M.satz)
 - **Rechenzeit:** `denkimpuls` zwei Aufrufe (dieselben wie `begruendungKurz` vor dem besten Zug; `I.w` kann `ueberblick`
   als `w` bekommen). `entscheidungen` wie `pointen`. `entscheide` und `wiedererkennung` keine.
 - **Neue Sätze:** `impuls…`, `entFrage` und `merk…` brauchen Einträge in `saetze.js` und Vertonung.
+
+## Aufruf für den Einbau (BE.33)
+
+```js
+verliert(cp, after, pv)     // Karte „sicher oder Fehler“: als Fehler nur, wenn der Zug wirklich etwas verliert -> true | false
+stillSatz(fen, san, weiter) // Zug ohne Baustein: was er rettet, verhindert, deckt, vorbereitet oder beabsichtigt -> Satz | null
+zeigSatz(schritt)           // Satz eines Schritts zum Zeigen: satz(schritt), statt „ist ein stiller Zug“ stillSatz oder nur der Zug
+```
+
+- **`verliert`:** `cp` ist der Wert nach dem Zug aus Sicht des Ziehenden, `after` die Stellung danach, `pv` die beste Zeile des
+  Gegners ab dort (wenn bekannt). Ja, wenn `cp` höchstens `-VERLOCKEND_CP` ist oder der Gegner entlang der Zeile Material gewinnt
+  oder matt setzt (`vorschau`). Das ist das Gegenstück zur verpassten Chance (`verpasst` in `app.js`, BE.14). Der Abstand zum
+  besten Zug allein reicht nicht.
+- **`stillSatz`:** In dieser Reihenfolge, das erste, das auf dem Brett stimmt: `rettet` oder `verhindert` gegen einen Drohzug nach
+  einem Nullzug (Schlag auf eine hängende Einheit oder Matt, das wertvollste Ziel zuerst), `deckt` (eine eigene Figur, die danach
+  angegriffen ist, hatte vorher weniger Verteidiger als Angreifer, jetzt nicht mehr, und der gezogene Stein deckt sie), `vor` mit
+  dem nächsten eigenen Zug, die Absicht (`absichtSatz`). Sonst `null`: kein Satz. `FEST.still` und `satz` bleiben unverändert
+  (gespeicherte Folgen und `pruefeFolge` hängen daran); die Anzeige nimmt `zeigSatz`. Gemeinsam für BE.33 und VT.8.
+- **Rechenzeit:** keine.
 
 ## Datenlage aus WL.2 (`widerlegung-wert.json`)
 
