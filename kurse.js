@@ -1,16 +1,25 @@
 // Meisterkurse (PLAN.md, Abschnitt 26; Format: docs/meisterkurse/format.md). Rein: ohne DOM, Speicher und Engine.
 // Ein Kurs kurse/<id>.json ist ein Drehbuch für App, Film und festen Link. Hier: Prüfung (pruefe), Bilder für Abspieler und Film
 // (bilder, wie Fo.bilder in folgen.js, dazu frage, felder, nr), Schritte, Sätze für die Stimme, Wiederholungskarten, Link und Kurzfassung.
-// nr = laufende Nummer des Schritts über alle Teile, ab 1. Hauptfilm = alle Teile ohne art:'abweichung'.
+// nr = laufende Nummer des Schritts über alle Teile, ab 1. Hauptfilm = alle Teile ohne art:'abweichung'|'falle' und ohne tiefer:true (Nebenteile).
+// Nachtrag 29.12.: Stufen, Vertiefung (tiefer), Musterkurse (art:'muster', mischung), Fallen, Statistik-Schritt {stat}, belegte Partien, Merksprüche
+// als Kennung in kurse/merksprueche.json. pruefe() liefert harte Fehler; hinweise() und quer() die zusätzlichen Meldungen (Fehler nur bei stand:'geprueft').
 import {Chess} from './chess.js';import {beziehung} from './zeigen.js';
 
 export const ANFANG='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 export const HERKUNFT={B:'Buch/Theorie',M:'Meisterpartie',S:'Statistik',E:'Stockfish',T:'Tablebase'};
 export const ZEICHEN=['!!','!','!?','?!','?','??'];
-const ARTEN={eroeffnung:'e',endspiel:'n'},QUELLEN=['buch','partie','statistik','engine','tablebase'],ZIELE=['matt','gewinn','remis','umwandlung'];
+export const STUFEN=[1400,1600,1800,2000,2200,2500];
+const ARTEN={eroeffnung:'e',endspiel:'n',muster:'m'},QUELLEN=['buch','partie','statistik','engine','tablebase'],ZIELE=['matt','gewinn','remis','umwandlung'];
 export const epd=f=>f.split(' ').slice(0,4).join(' ');
 const ohne=s=>s.replace(/[!?]+$/,''),zeichen=s=>s.match(/[!?]+$/)?.[0]||'';
-export const istFrage=x=>!!x&&typeof x=='object'&&!Array.isArray(x);
+const obj=x=>!!x&&typeof x=='object'&&!Array.isArray(x);
+export const istStat=x=>obj(x)&&'stat' in x,istFrage=x=>obj(x)&&!('stat' in x);
+// Nebenteil: läuft nicht im Hauptfilm, der nächste Teil ohne fen und s geht am Ende des letzten Hauptteils weiter
+export const nebenteil=T=>T.art=='abweichung'||T.art=='falle'||T.tiefer===true;
+const istKennung=s=>typeof s=='string'&&/^[a-z0-9-]+$/.test(s);
+// Merkspruch als Text: merksatz ist die Kennung in kurse/merksprueche.json (sprueche); ein alter Satz im Kurs gilt weiter
+export const merkspruch=(K,sprueche)=>istKennung(K.merksatz)?sprueche?.[K.merksatz]?.text??null:K.merksatz??null;
 const pfeile=a=>a?a.trim().split(/\s+/).map(p=>[p.slice(0,2),p.slice(2,4),p[4]=='r'?'#d62b1f':'#15781b']):[];
 const felder=f=>f?f.trim().split(/\s+/):[];
 const zug=(fen,san)=>{try{return new Chess(fen).move(san)}catch{return null}};
@@ -25,44 +34,69 @@ const stand=c=>{const L=c.history({verbose:true});return{f0:L[0]?.before||c.fen(
 // Bilder: je Zug ein Bild, der Text steht beim letzten Zug des Schritts. Eine Frage gibt zwei Bilder: die Frage (ohne Zug und ohne Pfeile,
 // damit nichts die Antwort verrät) und die Antwort m mit Erklärung t, Pfeilen a und Feldern f. h = Züge bis hierher, hk = Herkunft des Zugs,
 // vor = Stellung vor dem Schritt, roh = Zug wie im Kurs geschrieben. Wirft bei einem Zug, der nicht regelgerecht ist.
+// haupt = gehört zum Hauptfilm; stufe = Stufe des Teils (sonst des Kurses); tiefer, falle {fuer, haeufig, gesund, verteidigung} vom Teil;
+// stat = EPD der Statistik-Tafel; muster = Verweise des Schritts (beim Bild mit dem Text).
 export function bilder(K){const o=[];let nr=0,haupt=null;
- for(const[ti,T]of K.teile.entries()){const ab=T.art=='abweichung',c=brett(K,T,haupt),neu=o.length;let last=c.history({verbose:true}).at(-1)||null;
-  const bild=x=>o.push({k:T.k,teil:ti,abweichung:ab,nr,anfang:o.length==neu,last,zug:null,text:'',m:'',frage:null,neben:0,a:[],felder:[],hk:'',...x,fen:c.fen(),h:c.history({verbose:true})});
+ for(const[ti,T]of K.teile.entries()){const ab=T.art=='abweichung',nb=nebenteil(T),c=brett(K,T,haupt),neu=o.length;let last=c.history({verbose:true}).at(-1)||null;
+  const fa=T.art=='falle'?{fuer:T.fuer,haeufig:T.haeufig??null,gesund:T.gesund,verteidigung:T.verteidigung}:null;
+  const bild=x=>o.push({k:T.k,teil:ti,abweichung:ab,haupt:!nb,tiefer:T.tiefer===true,stufe:T.stufe??K.stufe??null,falle:fa,nr,anfang:o.length==neu,last,zug:null,text:'',m:'',frage:null,stat:null,muster:[],neben:0,a:[],felder:[],hk:'',...x,fen:c.fen(),h:c.history({verbose:true})});
   const zieh=(san,wo)=>{try{return last=c.move(ohne(san))}catch{throw new Error(`Teil „${T.k}“, Schritt ${nr}: ${san} ist ${wo} nicht regelgerecht`)}};
   for(const x of T.z){nr++;const vor=c.fen();
    if(typeof x=='string'){bild({text:x,vor});continue}
+   if(istStat(x)){bild({text:x.text||'',vor,stat:x.stat===true?epd(vor):x.stat,muster:x.muster||[]});continue}
    if(istFrage(x)){bild({text:x.q,vor,frage:{...x,fen:vor,seite:c.turn(),nr}});const m=zieh(x.m,'als Antwort der Frage');
-    bild({zug:m,roh:x.m,text:x.t,m:zeichen(x.m),a:pfeile(x.a),felder:felder(x.f),hk:x.hk||'',vor,antwort:true});continue}
+    bild({zug:m,roh:x.m,text:x.t,m:zeichen(x.m),a:pfeile(x.a),felder:felder(x.f),hk:x.hk||'',vor,antwort:true,muster:x.muster||[]});continue}
    const[z,t,e={}]=x,Z=z.trim()?z.trim().split(/\s+/):[],L1=Z.length-1;
-   if(!Z.length){bild({text:t,vor,a:pfeile(e.a),felder:felder(e.f)});continue}
+   if(!Z.length){bild({text:t,vor,a:pfeile(e.a),felder:felder(e.f),muster:e.muster||[]});continue}
    for(const[i,s]of Z.entries()){const m=zieh(s,'hier'),ende=i==L1,sagt=e.v?!i:ende;
-    bild({zug:m,roh:s,text:sagt?t:'',m:ende&&e.m||zeichen(s),neben:e.v?i?-1:L1:0,a:ende?pfeile(e.a):[],felder:ende?felder(e.f):[],hk:e.h?.[i]||'',vor})}}
-  if(!ab)haupt=stand(c)}
+    bild({zug:m,roh:s,text:sagt?t:'',m:ende&&e.m||zeichen(s),neben:e.v?i?-1:L1:0,a:ende?pfeile(e.a):[],felder:ende?felder(e.f):[],hk:e.h?.[i]||'',vor,muster:sagt&&e.muster||[]})}}
+  if(!nb)haupt=stand(c)}
  return o}
 
 // Schritte mit laufender Nummer: {nr, teil, k, abweichung, x (Schritt wie im Kurs), fen (Stellung davor)}
 export const schritte=K=>{const o=[];for(const b of bilder(K))if(!o.length||o.at(-1).nr!=b.nr)o.push({nr:b.nr,teil:b.teil,k:b.k,abweichung:b.abweichung,x:K.teile[b.teil].z[b.nr-1-K.teile.slice(0,b.teil).reduce((n,T)=>n+T.z.length,0)],fen:b.vor});return o};
-export const kapitel=K=>{let nr=1;return K.teile.map(T=>{const r={k:T.k,nr};nr+=T.z.length;return r})};
+export const kapitel=K=>{let nr=1;return K.teile.map(T=>{const r={k:T.k,nr,...T.tiefer?{tiefer:true}:{},...T.art=='falle'?{falle:true}:{}};nr+=T.z.length;return r})};
 export const anzahl=K=>K.teile.reduce((n,T)=>n+T.z.length,0);
 
-// Alle Sätze für die Stimme, ohne Doppelte: Schritte, Fragen (q, h, t, ok, w, sonst), Merksatz, Übungen
-export function texte(K){const o=[];for(const T of K.teile)for(const x of T.z){if(typeof x=='string')o.push(x);else if(Array.isArray(x))o.push(x[1]);
-  else o.push(x.q,x.h,x.t,...Object.values(x.ok||{}),...Object.values(x.w||{}).map(w=>[].concat(w)[0]),x.sonst)}
- o.push(K.merksatz,...(K.ueben||[]).map(u=>u.text));return[...new Set(o.filter(t=>typeof t=='string'&&t.trim()))]}
+// Alle Sätze für die Stimme, ohne Doppelte: Schritte, Fragen (q, h, t, ok, w, sonst), Statistik-Text, Verteidigung einer Falle, Merkspruch
+// (aus sprueche, ein alter Satz im Kurs gilt weiter), Übungen; beim Musterkurs Erkennungszeichen, Bedingungen und die Begründungen der Stellen
+export function texte(K,{sprueche}={}){const o=[];for(const T of K.teile){for(const x of T.z){if(typeof x=='string')o.push(x);else if(Array.isArray(x))o.push(x[1]);
+  else if(istStat(x))o.push(x.text);else o.push(x.q,x.h,x.t,...Object.values(x.ok||{}),...Object.values(x.w||{}).map(w=>[].concat(w)[0]),x.sonst)}
+  o.push(T.verteidigung?.t)}
+ o.push(merkspruch(K,sprueche),...(K.ueben||[]).map(u=>u.text));
+ if(K.art=='muster')o.push(...(K.zeichen||[]),...(K.bedingungen||[]).map(b=>b.text),...[...(K.geht||[]),...(K.gehtNicht||[])].map(S=>S.warum));
+ return[...new Set(o.filter(t=>typeof t=='string'&&t.trim()))]}
 
 // Wiederholungskarten aus Fragen mit karte:true. id stabil über Kurs, Stellung und Zug.
-export const karten=K=>bilder(K).filter(b=>b.frage?.karte).map(b=>{const m=zug(b.fen,ohne(b.frage.m));return{id:`kurs|${K.id}|${epd(b.fen)}|${m.san}`,kurs:K.id,nr:b.nr,fen:b.fen,seite:b.frage.seite,san:m.san,q:b.frage.q,t:b.frage.t}});
+// merk = Kennung des Merkspruchs (oder der alte Satz).
+export const karten=K=>bilder(K).filter(b=>b.frage?.karte).map(b=>{const m=zug(b.fen,ohne(b.frage.m));return{id:`kurs|${K.id}|${epd(b.fen)}|${m.san}`,kurs:K.id,nr:b.nr,fen:b.fen,seite:b.frage.seite,san:m.san,q:b.frage.q,t:b.frage.t,merk:K.merksatz}});
 
 // Fester Link: #kurs=<id>&zug=<nr> (nr fehlt: 1); ausLink liefert {id, nr} oder null (zug fehlt: 1)
 export const link=(K,nr=1)=>`#kurs=${encodeURIComponent(K.id??K)}&zug=${nr}`;
 export function ausLink(hash){const p=new URLSearchParams(String(hash||'').replace(/^#/,'')),id=p.get('kurs');if(!id||!/^[a-z0-9-]+$/.test(id))return null;
  const n=parseInt(p.get('zug')||'1',10);return{id,nr:n>0?n:1}}
 
-// Kurzfassung: nur die Teile aus kurzfassung (Teilnummern ab 1); Teile, die weiterlaufen würden, bekommen ihre Startstellung als fen
-export function kurz(K){if(!K.kurzfassung?.length)return K;let haupt=null;const T2=[];
- for(const[i,T]of K.teile.entries()){const c=brett(K,T,haupt),n=i+1;if(K.kurzfassung.includes(n))T2.push(!T.fen&&T.s==null&&haupt?{...T,fen:c.fen()}:T);
-  if(T.art!='abweichung'){for(const x of T.z){if(istFrage(x))c.move(ohne(x.m));else if(Array.isArray(x)&&x[0].trim())for(const s of x[0].trim().split(/\s+/))c.move(ohne(s))}haupt=stand(c)}}
- const{kurzfassung,...R}=K;return{...R,teile:T2}}
+// Teile auswählen: Teile, die weiterlaufen würden, bekommen ihre Startstellung als fen; neu[i] = neue Teilnummer (ab 1) des alten Teils i
+function auswahl(K,behalte){const P=bilder(K),teile=[],neu=[];
+ for(const[i,T]of K.teile.entries()){if(!behalte(T,i))continue;neu[i]=teile.length+1;teile.push(!T.fen&&T.s==null&&i>0?{...T,fen:P.find(b=>b.teil==i).vor}:T)}
+ return{teile,neu}}
+// Kurzfassung: nur die Teile aus kurzfassung (Teilnummern ab 1)
+export function kurz(K){if(!K.kurzfassung?.length)return K;const{teile}=auswahl(K,(T,i)=>K.kurzfassung.includes(i+1)),{kurzfassung,...R}=K;return{...R,teile}}
+// Kern für das Video: Kurs ohne tiefer-Teile; kurzfassung zeigt danach auf die neuen Teilnummern
+export function kern(K){if(!K.teile.some(T=>T.tiefer===true))return K;const{teile,neu}=auswahl(K,T=>T.tiefer!==true),{kurzfassung,...R}=K;
+ const kf=(kurzfassung||[]).map(n=>neu[n-1]).filter(Boolean);return{...R,teile,...kf.length?{kurzfassung:kf}:{}}}
+
+// Gemischte Übung „Geht das hier?“ aus geht und gehtNicht eines Musterkurses M: höchstens n Stellen (fehlt n: alle), nie zweimal hintereinander
+// dieselbe Eröffnung (aus), solange das möglich ist. zufall() liefert [0,1) wie Math.random. Jede Stelle: {...Stelle, id, muster, geht, seite,
+// bedingung (bei gehtNicht die verletzte Bedingung)}; die id ist stabil (für den Stand der App).
+export function mischung(M,n,zufall=Math.random){const B=new Map((M.bedingungen||[]).map(b=>[b.k,b])),z=S=>({...S,muster:M.id,seite:S.fen.split(' ')[1]});
+ let rest=[...(M.geht||[]).map((S,i)=>z({...S,id:`${M.id}|geht|${i+1}`,geht:true})),...(M.gehtNicht||[]).map((S,i)=>z({...S,id:`${M.id}|nicht|${i+1}`,geht:false,bedingung:B.get(S.fehlt)||null}))];
+ const k=Math.min(n??rest.length,rest.length),o=[];
+ // lassen sich aus R noch k Stellen ziehen, ohne Wiederholung hintereinander und nicht mit a am Anfang?
+ const geht=(R,k,a)=>{const c=new Map;for(const S of R)c.set(S.aus,(c.get(S.aus)||0)+1);let s=0;for(const[g,x]of c)s+=Math.min(x,g==a?Math.floor(k/2):Math.ceil(k/2));return s>=k};
+ while(o.length<k){const a=o.at(-1)?.aus,frei=rest.filter(S=>S.aus!=a);let C=frei.filter(S=>geht(rest.filter(x=>x!==S),k-o.length-1,S.aus));
+  if(!C.length)C=frei.length?frei:rest;const S=C[Math.min(C.length-1,Math.floor(zufall()*C.length))];o.push(S);rest=rest.filter(x=>x!==S)}
+ return o}
 
 // Wert aus kurse/<id>.wert.json in Centipawns aus Sicht von Weiß; Matt in n = ±(10000-10n), Tablebase win/loss = ±10000, draw = 0.
 // Mattstellungen und Patt brauchen keinen Eintrag.
@@ -93,37 +127,58 @@ export function aussagen(text,vor,nach){const f=[];
   if(/(^|\s)Schach!|gibt\s+Schach|ist\s+Schach(?!\p{L})/u.test(s)&&!new Chess(nach).inCheck())f.push(`„${s}“: kein Schach`)}
  return f}
 
+const str=x=>typeof x=='string'&&x.trim().length>0,PF=/^([a-h][1-8]){2}r?(\s+([a-h][1-8]){2}r?)*$/,FF=/^[a-h][1-8](\s+[a-h][1-8])*$/,ERG=['1-0','0-1','1/2-1/2'];
+const stufeOk=x=>STUFEN.includes(x),epdOk=e=>{if(typeof e!='string'||e.trim().split(/\s+/).length!=4)return false;try{new Chess(e+' 0 1');return true}catch{return false}};
+// Verweise auf Musterkurse: K.muster, T.muster, muster in Schritten, Fragen und Statistik-Schritten
+const verweise=K=>[...(K.muster||[]),...(K.teile||[]).flatMap(T=>[...(T.muster||[]),...(T.z||[]).flatMap(x=>Array.isArray(x)?x[2]?.muster||[]:obj(x)?x.muster||[]:[])])];
+
 // Prüfung. opt: {wert: Inhalt von <id>.wert.json, buch: book.json}. Ohne wert werden Zeichen nicht geprüft, ohne buch braucht jeder Zug Herkunft.
-// Liefert eine Liste von Fehlern (leer = gut).
-export function pruefe(K,{wert,buch}={}){const F=[],f=t=>F.push(t),str=x=>typeof x=='string'&&x.trim().length>0;
+// Liefert eine Liste von harten Fehlern (leer = gut). Die zusätzlichen Meldungen des Nachtrags liefern hinweise() und quer().
+export function pruefe(K,{wert,buch}={}){const F=[],f=t=>F.push(t);
  if(!K||typeof K!='object')return['kein Kurs'];
  // Form
  if(K.v!==1)f('v muss 1 sein');
  const probe=K.probe===true;
- if(!str(K.id)||!(probe?/^probe-[a-z0-9-]+$/:/^[en]-[a-z0-9-]+$/).test(K.id))f(`id ${K.id}: e-<name> oder n-<name> (Probe: probe-<name> mit probe:true)`);
- if(!(K.art in ARTEN))f(`art ${K.art}: eroeffnung oder endspiel`);else if(!probe&&str(K.id)&&K.id[0]!=ARTEN[K.art])f(`id ${K.id} passt nicht zu art ${K.art}`);
+ if(!str(K.id)||!(probe?/^probe-[a-z0-9-]+$/:/^[enm]-[a-z0-9-]+$/).test(K.id))f(`id ${K.id}: e-<name>, n-<name> oder m-<name> (Probe: probe-<name> mit probe:true)`);
+ if(!(K.art in ARTEN))f(`art ${K.art}: eroeffnung, endspiel oder muster`);else if(!probe&&str(K.id)&&K.id[0]!=ARTEN[K.art])f(`id ${K.id} passt nicht zu art ${K.art}`);
  if(!Number.isInteger(K.rang)||K.rang<1)f('rang: ganze Zahl ab 1');
  for(const k of['titel','kurz','gruppe','merksatz'])if(!str(K[k]))f(k+' fehlt');
  if(!['w','b'].includes(K.seite))f('seite: w oder b');
  if(K.ziel!=null&&!['gewinn','remis'].includes(K.ziel))f('ziel: gewinn oder remis');
+ if(K.stufe!=null&&!stufeOk(K.stufe))f(`stufe ${K.stufe}: ${STUFEN.join(', ')}`);
+ const ref=(x,wo)=>{if(x!=null&&(!Array.isArray(x)||!x.length||x.some(r=>!/^(m|probe)-[a-z0-9-]+$/.test(r))))f(`${wo}: muster braucht eine Liste von Kennungen m-<name>`)};ref(K.muster,'Kurs');
  if(K.fen!=null){try{new Chess(K.fen)}catch{f('fen ungültig: '+K.fen)}}else if(K.art=='endspiel')f('Endspiel ohne fen');
  if(!Array.isArray(K.quellen))f('quellen fehlt');else{const ks=new Set;for(const q of K.quellen){if(!str(q?.k)||ks.has(q.k))f('Quelle ohne eindeutiges k');ks.add(q?.k);
-  if(!QUELLEN.includes(q?.art))f(`Quelle ${q?.k}: art ${q?.art}`);if(!str(q?.text))f(`Quelle ${q?.k}: text fehlt`)}}
+  if(!QUELLEN.includes(q?.art))f(`Quelle ${q?.k}: art ${q?.art}`);if(!str(q?.text))f(`Quelle ${q?.k}: text fehlt`);
+  // belegte Partie: Spieler, Ort, Jahr, Ergebnis und Beleg; die Züge spielen sich vom Anfang regelgerecht nach
+  if(q?.art=='partie'){for(const k of['weiss','schwarz','ort','url'])if(!str(q[k]))f(`Quelle ${q.k}: ${k} fehlt`);if(!Number.isInteger(q.jahr)||q.jahr<1400||q.jahr>2100)f(`Quelle ${q.k}: jahr`);
+   if(!ERG.includes(q.ergebnis))f(`Quelle ${q.k}: ergebnis ${ERG.join(', ')}`);if(q.zuege!=null&&(typeof q.zuege!='string'||!folge(ANFANG,q.zuege)))f(`Quelle ${q.k}: zuege nicht regelgerecht`);
+   if(q.legende!=null&&typeof q.legende!='boolean')f(`Quelle ${q.k}: legende true oder false`)}}}
  const hat=a=>(K.quellen||[]).some(q=>q.art==a);
  if(!Array.isArray(K.teile)||!K.teile.length)return[...F,'teile fehlt'];
  const n=anzahl(K);
- for(const T of K.teile){if(!str(T?.k))f('Teil ohne k');if(T.art!=null&&T.art!='abweichung')f(`Teil „${T.k}“: art ${T.art}`);if(!Array.isArray(T.z)||!T.z.length){f(`Teil „${T.k}“ ohne Schritte`);continue}
+ for(const T of K.teile){if(!str(T?.k))f('Teil ohne k');if(T.art!=null&&!['abweichung','falle'].includes(T.art))f(`Teil „${T.k}“: art ${T.art}`);if(!Array.isArray(T.z)||!T.z.length){f(`Teil „${T.k}“ ohne Schritte`);continue}
+  if(T.stufe!=null&&!stufeOk(T.stufe))f(`Teil „${T.k}“: stufe ${T.stufe}`);ref(T.muster,`Teil „${T.k}“`);
+  if(T.tiefer!=null&&typeof T.tiefer!='boolean')f(`Teil „${T.k}“: tiefer true oder false`);
+  if(T.tiefer===true&&!(stufeOk(T.stufe)&&T.stufe>(K.stufe??0)))f(`Teil „${T.k}“: tiefer braucht eine stufe über der des Kurses`);
+  if(T.art=='falle'){if(!['w','b'].includes(T.fuer))f(`Falle „${T.k}“: fuer w oder b`);if(typeof T.gesund!='boolean')f(`Falle „${T.k}“: gesund true oder false`);
+   const H=T.haeufig;if(H!=null){if(!obj(H)||!Number.isInteger(H.n)||H.n<0||!stufeOk(H.stufe))f(`Falle „${T.k}“: haeufig {n, anteil, stufe}`);
+    else if(H.n<100?H.anteil!=null:!(typeof H.anteil=='number'&&H.anteil>0&&H.anteil<=1))f(`Falle „${T.k}“: anteil ${H.n<100?'erst ab n = 100':'zwischen 0 und 1'}`)}
+   if(!obj(T.verteidigung)||!str(T.verteidigung.s)||!str(T.verteidigung.t))f(`Falle „${T.k}“: verteidigung {s:'SAN-Folge', t:'warum'} fehlt`)}
+  else for(const k of['fuer','gesund','haeufig','verteidigung'])if(T[k]!=null)f(`Teil „${T.k}“: ${k} nur bei art falle`);
   if(T.fen!=null){try{new Chess(T.fen)}catch{f(`Teil „${T.k}“: fen ungültig`)}}
   for(const x of T.z){if(typeof x=='string'){if(!str(x))f(`Teil „${T.k}“: leerer Text`);continue}
    if(Array.isArray(x)){const[z,t,e={}]=x;if(typeof z!='string'||!str(t)||x.length>3||typeof e!='object'){f(`Teil „${T.k}“: Schritt [Züge, Text, {…}] erwartet`);continue}
-    for(const k of Object.keys(e))if(!['a','f','m','h','v','q'].includes(k))f(`Teil „${T.k}“: unbekannt ${k} in „${t.slice(0,40)}“`);
+    for(const k of Object.keys(e))if(!['a','f','m','h','v','q','muster'].includes(k))f(`Teil „${T.k}“: unbekannt ${k} in „${t.slice(0,40)}“`);ref(e.muster,`Teil „${T.k}“`);
     if(e.m&&!ZEICHEN.includes(e.m))f(`Teil „${T.k}“: Zeichen ${e.m}`);
-    if(e.a&&!/^([a-h][1-8]){2}r?(\s+([a-h][1-8]){2}r?)*$/.test(e.a.trim()))f(`Teil „${T.k}“: Pfeile ${e.a}`);
-    if(e.f&&!/^[a-h][1-8](\s+[a-h][1-8])*$/.test(e.f.trim()))f(`Teil „${T.k}“: Felder ${e.f}`);
+    if(e.a&&!PF.test(e.a.trim()))f(`Teil „${T.k}“: Pfeile ${e.a}`);
+    if(e.f&&!FF.test(e.f.trim()))f(`Teil „${T.k}“: Felder ${e.f}`);
     const nz=z.trim()?z.trim().split(/\s+/).length:0;if(e.h!=null&&(typeof e.h!='string'||!/^[BMSET]*$/.test(e.h)||e.h.length!=nz))f(`Teil „${T.k}“: Herkunft h=${e.h} braucht ${nz} Buchstaben aus BMSET`);continue}
+   if(istStat(x)){if(x.stat!==true&&!epdOk(x.stat))f(`Teil „${T.k}“: stat braucht true oder eine EPD`);if(x.text!=null&&!str(x.text))f(`Teil „${T.k}“: stat mit leerem text`);
+    for(const k of Object.keys(x))if(!['stat','text','muster'].includes(k))f(`Teil „${T.k}“: unbekannt ${k} im Statistik-Schritt`);ref(x.muster,`Teil „${T.k}“`);continue}
    if(istFrage(x)){for(const k of['q','m','t','sonst'])if(!str(x[k]))f(`Frage in „${T.k}“: ${k} fehlt`);
     if(x.hk!=null&&!/^[BMSET]$/.test(x.hk))f(`Frage in „${T.k}“: hk ${x.hk}`);if(x.m&&zeichen(x.m)&&!ZEICHEN.includes(zeichen(x.m)))f(`Frage in „${T.k}“: Zeichen an ${x.m}`);
-    for(const k of Object.keys(x))if(!['q','m','t','h','ok','w','sonst','a','f','hk','karte'].includes(k))f(`Frage in „${T.k}“: unbekannt ${k}`);continue}
+    for(const k of Object.keys(x))if(!['q','m','t','h','ok','w','sonst','a','f','hk','karte','muster'].includes(k))f(`Frage in „${T.k}“: unbekannt ${k}`);ref(x.muster,`Frage in „${T.k}“`);continue}
    f(`Teil „${T.k}“: Schritt unbekannter Form`)}}
  if(K.kurzfassung!=null&&(!Array.isArray(K.kurzfassung)||K.kurzfassung.some(i=>!Number.isInteger(i)||i<1||i>K.teile.length)))f('kurzfassung: Teilnummern ab 1');
  if(!Array.isArray(K.ueben))f('ueben fehlt (Liste, darf leer sein)');
@@ -139,8 +194,14 @@ export function pruefe(K,{wert,buch}={}){const F=[],f=t=>F.push(t),str=x=>typeof
   for(const[s,w]of Object.entries(Q.w||{})){const a=zug(b.fen,ohne(s)),[t,fo]=[].concat(w);if(!a){f(`${wo}: w ${s} nicht regelgerecht`);continue}
    if(a.san!=s)f(`${wo}: schreibe w ${a.san} statt ${s}`);if(a.san==m?.san)f(`${wo}: w ${s} ist der gesuchte Zug`);if(!str(t))f(`${wo}: w ${s} ohne Grund`);
    if(fo!=null&&(typeof fo!='string'||!folge(a.after,fo)))f(`${wo}: Widerlegung zu ${s} nicht regelgerecht: ${fo}`)}
-  if(Q.a&&!/^([a-h][1-8]){2}r?(\s+([a-h][1-8]){2}r?)*$/.test(Q.a.trim()))f(`${wo}: Pfeile ${Q.a}`);
-  if(Q.f&&!/^[a-h][1-8](\s+[a-h][1-8])*$/.test(Q.f.trim()))f(`${wo}: Felder ${Q.f}`)}
+  if(Q.a&&!PF.test(Q.a.trim()))f(`${wo}: Pfeile ${Q.a}`);
+  if(Q.f&&!FF.test(Q.f.trim()))f(`${wo}: Felder ${Q.f}`)}
+ // Fallen: der erste Zug des Teils ist der Fehlzug dessen, der hineintappt; die Verteidigung beginnt in derselben Stellung mit einem anderen Zug
+ for(const[ti,T]of K.teile.entries()){if(T.art!='falle')continue;const B=P.filter(b=>b.teil==ti),start=B[0].vor,z1=B.find(b=>b.zug)?.zug,wo=`Falle „${T.k}“`;
+  if(z1&&z1.color==T.fuer)f(`${wo}: der erste Zug ${z1.san} gehört dem, der die Falle stellt`);
+  const V=folge(start,T.verteidigung.s);if(!V)f(`${wo}: verteidigung ${T.verteidigung.s} nicht regelgerecht`);
+  else{if(V[0]&&z1&&V[0].san==z1.san)f(`${wo}: verteidigung beginnt mit dem Fehlzug ${z1.san}`);if(V[0]&&V[0].color==T.fuer)f(`${wo}: verteidigung beginnt mit dem Zug dessen, der die Falle stellt`);
+   for(const e of aussagen(T.verteidigung.t,start,V.at(-1)?.after||start))f(`${wo}, Verteidigung: ${e}`)}}
  // Herkunft je Zug: ohne h nur, solange der Zug im Buch steht. M braucht eine Partie, T eine Tablebase in quellen.
  for(const b of P.filter(x=>x.zug)){const ib=!!buch?.[epd(b.zug.before)]?.[b.zug.san];
   if(!b.hk&&!ib)f(`Schritt ${b.nr}: ${b.zug.san} ohne Herkunft (h, bei Fragen hk)`);
@@ -155,7 +216,7 @@ export function pruefe(K,{wert,buch}={}){const F=[],f=t=>F.push(t),str=x=>typeof
  for(const b of P){if(!b.text)continue;const vor=b.frage?b.fen:b.vor;for(const e of aussagen(b.text,vor,b.fen))f(`Schritt ${b.nr}: ${e}`)}
  for(const b of P.filter(x=>x.frage)){for(const[s,t]of[...Object.entries(b.frage.ok||{}),...Object.entries(b.frage.w||{}).map(([s,w])=>[s,[].concat(w)[0]])]){const a=zug(b.fen,ohne(s));if(a&&typeof t=='string')for(const e of aussagen(t,b.fen,a.after))f(`Frage ${b.nr}, ${s}: ${e}`)}}
  // Ende des Hauptfilms: Eröffnung bis Matt oder Zug 30, Endspiel bis Matt, Umwandlung oder Remis (Tablebase, Patt, zu wenig Material)
- const H=P.filter(b=>!b.abweichung);if(!H.length)f('kein Hauptfilm (nur Abweichungen)');else{const e=H.at(-1),c=new Chess(e.fen),zl=H.filter(b=>b.zug).at(-1)?.zug;
+ const H=P.filter(b=>b.haupt);if(!H.length)f('kein Hauptfilm (nur Nebenteile)');else{const e=H.at(-1),c=new Chess(e.fen),zl=H.filter(b=>b.zug).at(-1)?.zug;
   if(K.art=='eroeffnung'&&!c.isCheckmate()&&+e.fen.split(' ')[5]<30)f(`Hauptfilm endet vor Zug 30 ohne Matt (Zug ${e.fen.split(' ')[5]})`);
   if(K.art=='endspiel'){const remis=c.isStalemate()||c.isInsufficientMaterial()||wert?.k?.[epd(e.fen)]?.tb=='draw',um=!!zl?.promotion;
    if(!c.isCheckmate()&&!um&&!remis)f('Vorführung endet nicht in Matt, Umwandlung oder Remis');
@@ -167,4 +228,55 @@ export function pruefe(K,{wert,buch}={}){const F=[],f=t=>F.push(t),str=x=>typeof
   for(const[k,L]of Object.entries(u.baum||{})){let p;try{p=new Chess(k+' 0 1')}catch{f(`${wo}: baum-Stellung ungültig ${k}`);continue}
    if(epd(p.fen())!=k&&k.split(' ').length!=4)f(`${wo}: baum-Schlüssel ist keine EPD`);if(p.turn()==u.seite)f(`${wo}: baum ${k}: dort zieht der Gegner`);
    if(!Array.isArray(L)||!L.length||L.some(s=>!zug(p.fen(),s)))f(`${wo}: baum ${k}: Züge nicht regelgerecht`)}}
+ if(K.art=='muster')muster(K,f);
  return F}
+
+// Musterkurs: zeichen, bedingungen {k, text, f?, a?}, in (Kurse), geht und gehtNicht als Stellen
+// {fen, s?, aus, m, folge:[SAN], warum, fehlt? (nur gehtNicht, k einer Bedingung), besser? (nur gehtNicht)}
+function muster(K,f){
+ if(!Array.isArray(K.zeichen)||!K.zeichen.length||K.zeichen.some(z=>!str(z)))f('zeichen: Liste von Sätzen');
+ const ks=new Set;if(!Array.isArray(K.bedingungen)||!K.bedingungen.length)f('bedingungen fehlt');
+ else for(const b of K.bedingungen){if(!str(b?.k)||ks.has(b.k))f('Bedingung ohne eindeutiges k');ks.add(b?.k);if(!str(b?.text))f(`Bedingung ${b?.k}: text fehlt`);
+  if(b?.a!=null&&!(typeof b.a=='string'&&PF.test(b.a.trim())))f(`Bedingung ${b.k}: Pfeile ${b.a}`);if(b?.f!=null&&!(typeof b.f=='string'&&FF.test(b.f.trim())))f(`Bedingung ${b.k}: Felder ${b.f}`)}
+ if(!Array.isArray(K.in)||K.in.some(r=>!/^(e|probe)-[a-z0-9-]+$/.test(r)))f('in: Liste von Kennungen e-<name>');
+ for(const[art,nicht]of[['geht',false],['gehtNicht',true]]){if(!Array.isArray(K[art])){f(art+' fehlt (Liste)');continue}
+  for(const[i,S]of K[art].entries()){const wo=`${art} ${i+1}`;let c;try{c=new Chess(S.fen)}catch{f(wo+': fen ungültig');continue}
+   if(S.s!=null){const L=typeof S.s=='string'&&folge(ANFANG,S.s);if(!L)f(wo+': s nicht regelgerecht');else if(epd(L.at(-1)?.after||ANFANG)!=epd(c.fen()))f(wo+': s führt nicht zur fen')}
+   if(!str(S.aus))f(wo+': aus fehlt');if(!str(S.warum))f(wo+': warum fehlt');
+   const m=str(S.m)&&zug(S.fen,ohne(S.m));if(!m)f(`${wo}: m ${S.m} nicht regelgerecht`);else{if(m.san!=S.m)f(`${wo}: schreibe ${m.san} statt ${S.m}`);
+    if(!Array.isArray(S.folge)||S.folge.some(x=>typeof x!='string')||!folge(m.after,S.folge.join(' ')))f(wo+': folge nicht regelgerecht')}
+   if(nicht){if(!ks.has(S.fehlt))f(`${wo}: fehlt ${S.fehlt} ist keine Bedingung`);
+    if(S.besser!=null){const b=zug(S.fen,S.besser);if(!b||b.san!=S.besser)f(`${wo}: besser ${S.besser} nicht regelgerecht`);else if(m&&b.san==m.san)f(`${wo}: besser ist der Schlüsselzug`)}}
+   else if(S.fehlt!=null||S.besser!=null)f(`${wo}: fehlt und besser nur bei gehtNicht`)}}}
+
+// Zusätzliche Meldungen des Nachtrags für einen Kurs (Fehler nur bei stand:'geprueft', sonst Hinweise).
+// opt: {sprueche: kurse/merksprueche.json, stufen: kurse/stufen.json, kurse: {<id>: Kurs} aller bekannten Kurse}. Fehlt sprueche oder stufen, fehlt der Eintrag.
+export function hinweise(K,{sprueche,stufen,kurse}={}){const H=[],h=t=>H.push(t);if(!obj(K)||!Array.isArray(K.teile))return H;
+ if(K.stufe==null)h('stufe fehlt');
+ if(!istKennung(K.merksatz))h('merksatz ist keine Kennung in kurse/merksprueche.json');
+ else{const e=sprueche?.[K.merksatz];if(!str(e?.text))h(`Merkspruch ${K.merksatz} fehlt in kurse/merksprueche.json`);else if(e.fuer!=K.id)h(`Merkspruch ${K.merksatz} gehört zu ${e.fuer}`)}
+ const V=verweise(K),Z=K.teile.flatMap(T=>T.z||[]);
+ if(kurse)for(const r of new Set(V))if(kurse[r]?.art!='muster')h(`muster-Verweis ${r}: kein Musterkurs mit dieser Kennung`);
+ if(K.art=='eroeffnung'){const Fa=K.teile.filter(T=>T.art=='falle');
+  if(!Fa.some(T=>T.fuer==K.seite))h('keine Falle, die die Seite des Kurses stellt');if(!Fa.some(T=>T.fuer&&T.fuer!=K.seite))h('keine Falle, in die die Seite des Kurses tappen kann');
+  if(!V.length)h('kein Verweis auf ein Muster');if(!Z.some(istStat))h('kein Statistik-Schritt {stat}');
+  if(!(K.quellen||[]).some(q=>q.art=='partie'&&str(q.weiss)&&str(q.schwarz)))h('keine belegte Partie in quellen')}
+ for(const T of K.teile)if(T.art=='falle'&&T.haeufig==null)h(`Falle „${T.k}“ ohne haeufig`);
+ if(K.art=='muster'){const S=[...(K.geht||[]),...(K.gehtNicht||[])];if((K.geht||[]).length<2)h('weniger als zwei geht');if((K.gehtNicht||[]).length<2)h('weniger als zwei gehtNicht');
+  if(new Set(S.map(x=>x.aus)).size<3)h('Stellen aus weniger als drei Eröffnungen');if((K.in||[]).length<3)h('in: weniger als drei Kurse');
+  if(kurse)for(const r of K.in||[])if(!kurse[r])h(`in: Kurs ${r} gibt es nicht`)}
+ let P=null;try{P=bilder(K)}catch{}
+ if(P)for(const b of P)if(b.stat&&!stufen?.k?.[b.stat])h(`Schritt ${b.nr}: stat ${b.stat} ohne Eintrag in kurse/stufen.json`);
+ for(const T of K.teile){let n=0;for(const x of T.z||[]){if(Array.isArray(x)&&String(x[0]).trim())break;if(istFrage(x))n++}if(n>1)h(`Kapitel „${T.k}“: ${n} Fragen vor dem ersten Zug`)}
+ return H}
+
+// Kursübergreifende Meldungen (bei „alle“): derselbe Merkspruch für mehrere Kurse, derselbe Spruchtext unter zwei Kennungen,
+// derselbe Satzanfang (erste vier Wörter) in mehr als drei Kursen. Liefert {<id>: [Meldung]}.
+export function quer(Ks,{sprueche}={}){const o=Object.fromEntries(Ks.map(K=>[K.id,[]])),gruppe=(m,k,id)=>(m.get(k)||m.set(k,new Set).get(k)).add(id);
+ const kenn=new Map,text=new Map,anf=new Map,norm=t=>t.toLowerCase().replace(/[^\p{L}\d\s]/gu,' ').trim().split(/\s+/);
+ for(const K of Ks){if(istKennung(K.merksatz))gruppe(kenn,K.merksatz,K.id);const t=merkspruch(K,sprueche);if(t)gruppe(text,norm(t).join(' '),K.merksatz);
+  for(const s of texte(K,{sprueche}).flatMap(t=>t.split(/(?<=[.!?…:])\s+/))){const w=norm(s);if(w.length>=4)gruppe(anf,w.slice(0,4).join(' '),K.id)}}
+ for(const[k,ids]of kenn)if(ids.size>1)for(const id of ids)o[id].push(`Merkspruch ${k} doppelt: ${[...ids].join(', ')}`);
+ for(const[,ms]of text)if(ms.size>1)for(const K of Ks)if(ms.has(K.merksatz))o[K.id].push(`Merkspruch mit gleichem Text unter ${[...ms].join(', ')}`);
+ for(const[a,ids]of anf)if(ids.size>3)for(const id of ids)o[id].push(`Satzanfang „${a}“ in ${ids.size} Kursen`);
+ return o}

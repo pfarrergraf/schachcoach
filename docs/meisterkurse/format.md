@@ -8,17 +8,17 @@ Test: `tests/kurse.test.mjs`.
 ## Kurs `kurse/<id>.json`
 
 ```
-{v:1, id, art:'eroeffnung'|'endspiel', rang, titel, kurz, seite:'w'|'b', gruppe, fen?, ziel?:'gewinn'|'remis', merksatz,
- quellen:[{k, art:'buch'|'partie'|'statistik'|'engine'|'tablebase', text, url?}], teile:[Teil], ueben:[Übung], kurzfassung?:[Teilnummern], probe?:true}
+{v:1, id, art:'eroeffnung'|'endspiel'|'muster', rang, stufe?, titel, kurz, seite:'w'|'b', gruppe, fen?, ziel?:'gewinn'|'remis', merksatz,
+ quellen:[{k, art:'buch'|'partie'|'statistik'|'engine'|'tablebase', text, url?}], teile:[Teil], ueben:[Übung], kurzfassung?:[Teilnummern], muster?:['m-…'], probe?:true}
 ```
 
-- **Kennung:** `e-<name>` für Eröffnungen, `n-<name>` für Endspiele (Kleinbuchstaben, Ziffern, Bindestrich), gleich dem Dateinamen.
-  **Probekurse** heißen `probe-<name>` und tragen `probe:true`; sie stehen nie im Index (`kurse/probe-e.json`, `kurse/probe-n.json`).
+- **Kennung:** `e-<name>` für Eröffnungen, `n-<name>` für Endspiele, `m-<name>` für Muster (Kleinbuchstaben, Ziffern, Bindestrich), gleich dem Dateinamen.
+  **Probekurse** heißen `probe-<name>` und tragen `probe:true`; sie stehen nie im Index (`kurse/probe-e.json`, `kurse/probe-n.json`, `kurse/probe-m.json`).
 - `rang` ganze Zahl ab 1. Ein Endspiel braucht `fen`. `ueben` ist eine Liste und darf leer sein.
-- **Teil** wie in `folgen.js`: `{k:'Kapitel', s?:'SAN bis zur Startstellung', fen?, art?:'abweichung', z:[Schritt]}`.
+- **Teil** wie in `folgen.js`: `{k:'Kapitel', s?:'SAN bis zur Startstellung', fen?, art?:'abweichung'|'falle', stufe?, tiefer?, muster?, z:[Schritt]}` (Falle und Vertiefung: Abschnitt Nachtrag).
   Startstellung eines Teils: `T.fen`, sonst `K.fen`, sonst die Grundstellung, dann die Züge aus `T.s`.
-  Ein Teil **ohne** `fen` und `s` läuft am Ende des letzten Hauptteils weiter (nie am Ende einer Abweichung).
-- **Hauptfilm** = alle Teile ohne `art:'abweichung'`. Eine Eröffnung muss im Hauptfilm Matt oder Zug 30 erreichen (Zugnummer der
+  Ein Teil **ohne** `fen` und `s` läuft am Ende des letzten Hauptteils weiter (nie am Ende eines Nebenteils: Abweichung, Falle, Vertiefung).
+- **Hauptfilm** = alle Teile außer den Nebenteilen (`art:'abweichung'`, `art:'falle'`, `tiefer:true`). Ein Musterkurs braucht kein bestimmtes Ende. Eine Eröffnung muss im Hauptfilm Matt oder Zug 30 erreichen (Zugnummer der
   letzten Stellung), ein Endspiel endet in Matt, Umwandlung (letzter Zug) oder Remis (Patt, zu wenig Material oder `tb:'draw'` in den
   Werten). Mit `ziel:'remis'` muss es remis enden, mit `ziel:'gewinn'` nicht.
 
@@ -32,6 +32,9 @@ Test: `tests/kurse.test.mjs`.
    `m` gesuchter Zug (Zeichen darf anhängen: `'Bxh7+!!'`), `t` Erklärung danach, `h` Tipp, `ok:{SAN:'warum auch gut'}`,
    `w:{SAN:'warum nicht' | ['warum nicht','Widerlegung als SAN-Folge']}`, `sonst` Antwort auf jeden anderen Zug, `a`/`f` Pfeile und Felder
    **nach** der Antwort, `hk` Herkunft von `m`, `karte:true` trägt Stellung und Zug in die Wiederholung ein. Danach läuft der Film mit `m` weiter.
+4. **Statistik** `{stat:true|'<EPD>', text?, muster?}` – Tafel der Stufen zur Stellung, kein Zug (Abschnitt Nachtrag).
+
+Schritt (im Objekt `{…}`) und Frage dürfen `muster:['m-…']` tragen. Ein Objekt mit `stat` ist ein Statistik-Schritt, jedes andere Objekt eine Frage.
 
 Jeder SAN-Zug wird genau so geschrieben, wie chess.js ihn schreibt (mit `+` und `#`); sonst meldet die Prüfung „schreibe … statt …“.
 
@@ -80,17 +83,59 @@ Gegenlesen und der Zeigen-Schicht im Abspieler. Fragen werden in der Stellung vo
 
 | Funktion | Ergebnis |
 |---|---|
-| `pruefe(K, {wert, buch})` | Liste von Fehlern (leer = gut). Ohne `wert` keine Zeichenprüfung, ohne `buch` braucht jeder Zug Herkunft. |
-| `bilder(K)` | je Zug ein Bild wie `Fo.bilder` (`k, anfang, fen, last, zug, text, m, neben, h, a`), dazu `nr`, `teil`, `abweichung`, `felder`, `hk`, `vor` (Stellung vor dem Schritt), `roh`. Eine Frage gibt zwei Bilder: `frage:{…Frage, fen, seite, nr}` ohne Zug und ohne Pfeile (nichts verrät die Antwort), dann die Antwort mit `zug`, `text:t`, `a`, `felder`, `antwort:true`. |
+| `pruefe(K, {wert, buch})` | Liste von harten Fehlern (leer = gut). Ohne `wert` keine Zeichenprüfung, ohne `buch` braucht jeder Zug Herkunft. |
+| `hinweise(K, {sprueche, stufen, kurse})` | zusätzliche Meldungen des Nachtrags für einen Kurs (siehe unten); `sprueche` = `kurse/merksprueche.json`, `stufen` = `kurse/stufen.json`, `kurse` = `{<id>: Kurs}` aller Kurse (ohne `kurse` kein Urteil über Verweise) |
+| `quer(Ks, {sprueche})` | kursübergreifende Meldungen `{<id>: [Meldung]}` (Merkspruch doppelt, gleicher Spruchtext, Satzanfang in mehr als drei Kursen) |
+| `merkspruch(K, sprueche)` | Text des Merkspruchs: Kennung in `sprueche`, ein alter Satz in `merksatz` gilt weiter; `null`, wenn er fehlt |
+| `mischung(M, n, zufall)` | „Geht das hier?“ aus `geht` und `gehtNicht` eines Musterkurses: höchstens `n` Stellen (fehlt `n`: alle), nie zweimal hintereinander dieselbe Eröffnung (`aus`), solange es geht; `zufall()` wie `Math.random`. Jede Stelle `{…Stelle, id:'<muster>|geht|<i>'` bzw. `'<muster>|nicht|<i>', muster, geht, seite, bedingung}` (`bedingung` = die verletzte bei `gehtNicht`) |
+| `kern(K)` | Kurs ohne `tiefer`-Teile (für das Video); weiterlaufende Teile bekommen ihre Startstellung als `fen`, `kurzfassung` zeigt auf die neuen Teilnummern |
+| `bilder(K)` | je Zug ein Bild wie `Fo.bilder` (`k, anfang, fen, last, zug, text, m, neben, h, a`), dazu `nr`, `teil`, `abweichung`, `felder`, `hk`, `vor` (Stellung vor dem Schritt), `roh`; seit dem Nachtrag `haupt` (gehört zum Hauptfilm), `stufe` (des Teils, sonst des Kurses), `tiefer`, `falle:{fuer, haeufig, gesund, verteidigung}` oder `null`, `stat` (EPD der Tafel) oder `null`, `muster` (Verweise des Schritts, beim Bild mit dem Text; bei einer Frage beim Antwortbild). Eine Frage gibt zwei Bilder: `frage:{…Frage, fen, seite, nr}` ohne Zug und ohne Pfeile (nichts verrät die Antwort), dann die Antwort mit `zug`, `text:t`, `a`, `felder`, `antwort:true`. |
 | `schritte(K)` | `[{nr, teil, k, abweichung, x, fen}]`, `x` = Schritt wie im Kurs, `fen` = Stellung davor |
-| `kapitel(K)` | `[{k, nr}]` – erste Schrittnummer je Teil |
-| `texte(K)` | alle Sätze für die Stimme ohne Doppelte (Schritte, Fragen mit `q h t ok w sonst`, Merksatz, Übungen) |
-| `karten(K)` | `[{id:'kurs|<id>|<EPD>|<SAN>', kurs, nr, fen, seite, san, q, t}]` aus Fragen mit `karte:true` |
+| `kapitel(K)` | `[{k, nr}]` – erste Schrittnummer je Teil, dazu `tiefer:true` bzw. `falle:true` |
+| `texte(K, {sprueche})` | alle Sätze für die Stimme ohne Doppelte (Schritte, Fragen mit `q h t ok w sonst`, Text der Statistik-Schritte, Verteidigung der Fallen, Merkspruch, Übungen; beim Musterkurs `zeichen`, Bedingungen und `warum` der Stellen) |
+| `karten(K)` | `[{id:'kurs|<id>|<EPD>|<SAN>', kurs, nr, fen, seite, san, q, t, merk}]` aus Fragen mit `karte:true`; `merk` = Kennung des Merkspruchs |
 | `link(K, nr)`, `ausLink(hash)` | `#kurs=<id>&zug=<nr>` (immer mit `zug`, Voreinstellung 1) und zurück `{id, nr}` oder `null` (fehlt `zug`: 1) |
 | `kurz(K)` | Kurs nur mit den Teilen aus `kurzfassung` (ab 1); weiterlaufende Teile bekommen ihre Startstellung als `fen` |
 | `stellungen(K)`, `wertVon(W, fen)`, `verlust(W, vor, nach)`, `aussagen(…)`, `epd(fen)`, `anzahl(K)` | Helfer für Werte, Prüfung und Werkzeuge |
 
 `nr` ist die laufende Nummer des Schritts über alle Teile, ab 1; beide Bilder einer Frage tragen dieselbe Nummer.
+
+## Nachtrag des Eigentümers (29.12.): Stufen, Vertiefung, Muster, Fallen, Statistik, Partien, Merksprüche
+
+Alles kommt dazu, nichts Altes ändert sich. Die Probekurse zeigen jede Form: `probe-e.json` (Falle, `stat`-Schritt, `tiefer`-Teil,
+Verweise auf `probe-m`), `probe-m.json` (Musterkurs), `probe-merksprueche.json` und `probe-stufen.json` (Probedaten in der Form von
+`kurse/merksprueche.json` und `kurse/stufen.json`; das Werkzeug liest sie nur für Probekurse, damit Probedaten keinen echten Kurs bestehen lassen).
+
+- **Stufe** `stufe` an Kurs und Teil: `1400`, `1600`, `1800`, `2000`, `2200` oder `2500`; am Teil gilt sonst die des Kurses.
+- **Vertiefung** Teil `tiefer:true` mit einer `stufe` über der des Kurses. Ein solcher Teil ist ein **Nebenteil** wie eine Abweichung: Er gehört
+  nicht zum Hauptfilm, und der nächste Teil ohne `fen` und `s` geht am Ende des letzten Hauptteils weiter. Darum landet „Nein, weiter“ in der App
+  dort, wo der Kern weitergeht. `kern(K)` lässt die Vertiefungen weg (Video).
+- **Falle** Teil `art:'falle'`, ebenfalls ein Nebenteil: `fuer:'w'|'b'` (wer sie stellt), `gesund:true|false`, `haeufig?:{n, anteil?, stufe}`
+  (`anteil` 0 bis 1 erst ab `n` = 100; fehlt `haeufig`, ist das ein Hinweis) und **`verteidigung:{s:'SAN-Folge', t:'warum'}`**. Der Teil beginnt
+  in der Stellung, in der der Gegner der stellenden Seite zieht: Der erste Zug des Teils ist der Fehlzug, `verteidigung.s` die richtige Folge ab
+  derselben Stellung, mit einem anderen ersten Zug.
+- **Statistik-Schritt** `{stat:true|'<EPD>', text?, muster?}`: Tafel „So spielen es die Stufen“ für die Stellung auf dem Brett (`true`) oder die genannte;
+  kein Zug, die Nummer zählt wie jeder Schritt. Daten aus `kurse/stufen.json` (Spur sf).
+- **Verweis** `muster:['m-<name>', …]` an Kurs, Teil, Schritt (im Objekt `{…}` des Schritts), Frage und Statistik-Schritt.
+- **Musterkurs** `art:'muster'`, Kennung `m-<name>`, alle Kursfelder (Film in `teile`, `ueben` darf leer sein, kein Ende des Films verlangt) und
+  `zeichen:[Satz]`, `bedingungen:[{k, text, f?, a?}]`, `in:['e-…']`, `geht:[Stelle]`, `gehtNicht:[Stelle]`.
+  **Stelle** `{fen, s?, aus, m, folge:[SAN], warum, fehlt?, besser?}`: `s` vom Anfang muss zur `fen` führen, `m` ist der Schlüsselzug in
+  genauer SAN, `folge` geht nach `m` regelgerecht weiter; `fehlt` (die Kennung `k` der verletzten Bedingung) und `besser` nur bei `gehtNicht`.
+- **Belegte Partie** in `quellen`: `{k, art:'partie', text, weiss, schwarz, ort, jahr, ergebnis:'1-0'|'0-1'|'1/2-1/2', url, zuege?, legende?}`;
+  `zuege` (SAN der ganzen Partie, ohne Zugnummern) muss sich vom Anfang regelgerecht nachspielen lassen. `legende:true` heißt im Text „der Überlieferung nach“.
+- **Merkspruch** `merksatz` ist die Kennung in `kurse/merksprueche.json` `{<kennung>:{text, fuer:'<kurs-id>'}}` (üblich: die Kurskennung).
+  Ein alter Satz in `merksatz` gilt weiter (Hinweis). Die Datei schreibt in der Pilotphase nur KA.
+
+**Fehler** (`pruefe`): falsche Form dieser Felder, `tiefer` ohne höhere Stufe, Falle ohne `fuer`, `gesund` oder `verteidigung`, Fehlzug der
+stellenden Seite, Verteidigung nicht regelgerecht oder mit dem Fehlzug, `anteil` unter `n` = 100, Partie ohne Spieler, Ort, Jahr, Ergebnis,
+Beleg oder mit falschen Zügen, Stelle mit falscher Folge oder falschem `fehlt`.
+
+**Hinweise** (`hinweise`, `quer`; Fehler bei Kursen, die `kurse/index.json` als `geprueft` führt): `stufe` fehlt; Merkspruch fehlt, gehört zu
+einem anderen Kurs, ist doppelt vergeben oder hat denselben Text wie ein anderer; derselbe Satzanfang (erste vier Wörter) in mehr als drei Kursen;
+Eröffnungskurs ohne Falle, die die Seite des Kurses stellt, ohne Falle, in die sie tappen kann, ohne Verweis auf ein Muster, ohne Statistik-Schritt,
+ohne belegte Partie; Falle ohne `haeufig`; Musterkurs mit weniger als zwei `geht` oder zwei `gehtNicht`, aus weniger als drei Eröffnungen, mit
+weniger als drei Kursen in `in` oder einem Kurs in `in`, den es nicht gibt; `muster`-Verweis auf eine Kennung ohne Musterkurs; `stat` ohne Eintrag
+in `kurse/stufen.json`; Kapitel mit mehr als einer Frage vor dem ersten Zug.
 
 ## Werkzeug und Index
 
@@ -102,5 +147,6 @@ node tools/kurs-pruef.mjs alle --index       # kurse/index.json schreiben
 ```
 
 `kurse/index.json` `[{id, art, rang, titel, kurz, seite, gruppe, stand}]` ohne Probekurse, sortiert nach Art und Rang; `stand` ist
-`geprueft`, wenn die Prüfung mit Werten fehlerfrei ist, sonst `entwurf` (`plan` bleibt den Listen unter `kurse/plan/` vorbehalten).
-Nur der Integrator committet den Index. Der Test verlangt: jeder Eintrag hat eine gültige Datei, ein geprüfter besteht die Prüfung.
+`geprueft`, wenn die Prüfung mit Werten fehlerfrei ist und keine Hinweise bleibt, sonst `entwurf` (`plan` bleibt den Listen unter `kurse/plan/` vorbehalten).
+Nur der Integrator committet den Index. Der Test verlangt: jeder Eintrag hat eine gültige Datei, ein geprüfter besteht die Prüfung und hat keine Hinweise.
+Das Werkzeug zählt als Kurse nur `e-`, `n-`, `m-` und `probe-<name>.json` ohne `.wert.json` und ohne die Probedaten.

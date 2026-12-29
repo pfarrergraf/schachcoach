@@ -1,0 +1,9 @@
+{"probe":true,"v":1,
+"stufen":[
+{"k":"1400","von":1300,"bis":1499,"art":"online","quelle":"Probedaten","partien":0},
+{"k":"2000","von":1900,"bis":2099,"art":"online","quelle":"Probedaten","partien":0},
+{"k":"GM","von":2500,"bis":2900,"art":"brett","quelle":"Probedaten","partien":0}
+],
+"k":{
+"r1bq1rk1/pp3ppp/2n1pn2/2pp4/3P4/2PBPNP1/PP1N1PP1/R2QK2R b KQ -":{"1400":[520,[["b6",0.31,0.41],["cxd4",0.22,0.5],["h6",0.12,0.55]]],"2000":[180,[["h6",0.35,0.52],["cxd4",0.3,0.5]]],"GM":[40]}
+}}

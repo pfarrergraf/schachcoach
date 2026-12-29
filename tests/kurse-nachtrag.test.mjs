@@ -1,0 +1,118 @@
+// KU.7a: Nachtrag des Eigentümers in kurse.js – Stufen, Vertiefung, Musterkurse, Fallen, Statistik-Schritt, belegte Partien, Merksprüche,
+// mischung, kern, hinweise und quer (docs/meisterkurse/format.md)
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {execFileSync} from 'node:child_process';
+import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
+const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
+const buch=lies('book.json'),E=lies('kurse/probe-e.json'),N=lies('kurse/probe-n.json'),M=lies('kurse/probe-m.json');
+const W={'probe-e':lies('kurse/probe-e.wert.json'),'probe-n':lies('kurse/probe-n.wert.json'),'probe-m':lies('kurse/probe-m.wert.json')};
+const sprueche=lies('kurse/probe-merksprueche.json'),stufen=lies('kurse/probe-stufen.json'),kurse={'probe-e':E,'probe-n':N,'probe-m':M};
+const kopie=x=>structuredClone(x),pe=(K,w=W[K.id]||W['probe-e'])=>Ku.pruefe(K,{wert:w,buch}),hat=(F,re)=>assert.ok(F.some(f=>re.test(f)),'erwartet '+re+' in '+JSON.stringify(F));
+const hw=K=>Ku.hinweise(K,{sprueche,stufen,kurse});
+// gleichmäßiger Zufall mit festem Startwert
+const zufall=s=>()=>(s=(s*1103515245+12345)%2147483648)/2147483648;
+
+test('Probekurse: keine Fehler, nur die Hinweise, die Probedaten nicht erfüllen können',()=>{for(const K of[E,N,M])assert.deepEqual(pe(K),[],K.id);
+ assert.deepEqual(hw(E),['keine Falle, in die die Seite des Kurses tappen kann','keine belegte Partie in quellen']);assert.deepEqual(hw(N),[]);assert.deepEqual(hw(M),['in: weniger als drei Kurse']);
+ assert.equal(M.art,'muster');assert.ok(M.geht.length>=2&&M.gehtNicht.length>=2);assert.equal(new Set([...M.geht,...M.gehtNicht].map(S=>S.aus)).size,3);
+ assert.equal(stufen.probe,true);for(const K of[E,N,M])assert.equal(sprueche[K.merksatz].fuer,K.id)});
+
+test('Bilder: Hauptfilm ohne Falle und Vertiefung, Stufe, Statistik, Verweise',()=>{const P=Ku.bilder(E),T=i=>P.filter(b=>b.teil==i);
+ assert.ok(T(0).every(b=>b.haupt&&b.stufe==1400&&!b.tiefer&&!b.falle));assert.ok(T(3).every(b=>!b.haupt&&b.abweichung));
+ assert.ok(T(4).every(b=>!b.haupt&&!b.abweichung&&b.falle.fuer=='w'&&b.falle.gesund===true&&b.falle.verteidigung.s=='h6'));
+ assert.ok(T(5).every(b=>!b.haupt&&b.tiefer&&b.stufe==2000));
+ // Hauptfilm endet weiter mit Ng6#
+ assert.equal(P.filter(b=>b.haupt).at(-1).zug.san,'Ng6#');
+ const st=P.find(b=>b.stat);assert.equal(st.teil,4);assert.equal(st.zug,null);assert.equal(st.stat,Ku.epd(st.vor));assert.equal(st.fen,st.vor);assert.ok(stufen.k[st.stat]);assert.equal(st.text,E.teile[4].z[0].text);
+ const q=P.findIndex(b=>b.frage?.m=='Bxh7+!!');assert.deepEqual(P[q].muster,[],'die Frage verrät nichts');assert.deepEqual(P[q+1].muster,['probe-m']);
+ // Statistik mit EPD statt true
+ const K=kopie(E);K.teile[4].z[0]={stat:st.stat};assert.equal(Ku.bilder(K).find(b=>b.stat).stat,st.stat);assert.deepEqual(pe(K),[])});
+
+test('kern: ohne tiefer-Teile, Startstellungen bleiben, kurzfassung zeigt auf die neuen Nummern',()=>{const k=Ku.kern(E);assert.equal(k.teile.length,5);assert.ok(k.teile.every(T=>!T.tiefer));
+ assert.deepEqual(k.kurzfassung,[3]);assert.deepEqual(pe(k),[]);assert.equal(Ku.kern(N),N);assert.deepEqual(Ku.kurz(Ku.kern(E)),Ku.kern(Ku.kurz(E)));
+ // Vertiefung mitten im Kurs: der nächste Teil läuft am letzten Hauptteil weiter und behält im Kern seine Stellung
+ const K=kopie(E);K.teile.splice(1,0,kopie(E.teile[5]));K.kurzfassung=[4];assert.deepEqual(pe(K),[]);
+ const k2=Ku.kern(K),P=Ku.bilder(E);assert.deepEqual(k2.kurzfassung,[3]);assert.equal(k2.teile[1].fen,P.find(b=>b.teil==1).vor);assert.deepEqual(pe(k2),[]);
+ assert.deepEqual(Ku.bilder(k2).filter(b=>b.haupt).map(b=>b.fen),P.filter(b=>b.haupt).map(b=>b.fen));
+ // nur die Vertiefung in der Kurzfassung: im Kern keine Kurzfassung mehr
+ K.kurzfassung=[2];assert.equal(Ku.kern(K).kurzfassung,undefined)});
+
+test('Prüfung: Stufe, Vertiefung, Verweise, Statistik-Schritt',()=>{let K=kopie(E);K.stufe=1500;hat(pe(K),/^stufe 1500/);
+ K=kopie(E);K.teile[5].stufe=1400;hat(pe(K),/tiefer braucht eine stufe über der des Kurses/);
+ K=kopie(E);delete K.teile[5].stufe;hat(pe(K),/tiefer braucht/);K=kopie(E);K.teile[5].tiefer='ja';hat(pe(K),/tiefer true oder false/);
+ K=kopie(E);K.muster=['e-london'];hat(pe(K),/Kurs: muster braucht/);K=kopie(E);K.teile[2].z[0].muster='probe-m';hat(pe(K),/Frage in .*muster braucht/);
+ K=kopie(E);K.teile[0].z[1][2].muster=['m-isolani'];assert.deepEqual(pe(K),[]);
+ K=kopie(E);K.teile[4].z[0]={stat:'8/8/8 w - -'};hat(pe(K),/stat braucht true oder eine EPD/);
+ K=kopie(E);K.teile[4].z[0].q='?';hat(pe(K),/unbekannt q im Statistik-Schritt/);
+ K=kopie(E);K.teile[0].fuer='w';hat(pe(K),/fuer nur bei art falle/)});
+
+test('Prüfung: Falle',()=>{let K=kopie(E);delete K.teile[4].fuer;delete K.teile[4].gesund;let F=pe(K);hat(F,/fuer w oder b/);hat(F,/gesund true oder false/);
+ K=kopie(E);K.teile[4].haeufig={n:80,anteil:.2,stufe:1400};hat(pe(K),/anteil erst ab n = 100/);
+ K=kopie(E);K.teile[4].haeufig={n:240,anteil:1.5,stufe:1400};hat(pe(K),/anteil zwischen 0 und 1/);
+ K=kopie(E);K.teile[4].haeufig={n:240,stufe:1450};hat(pe(K),/haeufig \{n, anteil, stufe\}/);
+ K=kopie(E);K.teile[4].haeufig={n:80,stufe:1400};assert.deepEqual(pe(K),[]);
+ K=kopie(E);delete K.teile[4].verteidigung;hat(pe(K),/verteidigung .* fehlt/);
+ K=kopie(E);K.teile[4].verteidigung.s='h6 Ne5 Qc7';assert.deepEqual(pe(K),[]);K.teile[4].verteidigung.s='Ke3';hat(pe(K),/verteidigung Ke3 nicht regelgerecht/);
+ K=kopie(E);K.teile[4].verteidigung.s='b6';hat(pe(K),/verteidigung beginnt mit dem Fehlzug b6/);
+ K=kopie(E);K.teile[4].fuer='b';hat(pe(K),/erste Zug b6 gehört dem, der die Falle stellt/);
+ K=kopie(E);K.teile[4].verteidigung.t='Das ist matt.';hat(pe(K),/Verteidigung: .*nicht matt/);
+ // ohne haeufig nur ein Hinweis
+ K=kopie(E);delete K.teile[4].haeufig;assert.deepEqual(pe(K),[]);hat(hw(K),/ohne haeufig/)});
+
+test('Prüfung: belegte Partie',()=>{const oper='e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#';
+ const q={k:'oper',art:'partie',text:'Opernpartie',weiss:'Paul Morphy',schwarz:'Herzog Karl von Braunschweig und Graf Isouard',ort:'Paris',jahr:1858,ergebnis:'1-0',url:'https://www.chessgames.com/perl/chessgame?gid=1233404',zuege:oper};
+ let K=kopie(E);K.quellen.push(q);assert.deepEqual(pe(K),[]);assert.ok(!hw(K).some(h=>/belegte Partie/.test(h)));
+ K=kopie(E);K.quellen.push({...q,zuege:oper.replace('Qb8+','Qb7+')});hat(pe(K),/oper: zuege nicht regelgerecht/);
+ K=kopie(E);K.quellen.push({...q,jahr:'1858',ergebnis:'1:0',ort:''});const F=pe(K);hat(F,/oper: jahr/);hat(F,/oper: ergebnis/);hat(F,/oper: ort fehlt/);
+ K=kopie(E);K.quellen.push({...q,legende:'ja'});hat(pe(K),/legende true oder false/);
+ K=kopie(E);const{weiss,...ohne}=q;K.quellen.push(ohne);hat(pe(K),/oper: weiss fehlt/)});
+
+test('Prüfung: Musterkurs',()=>{let K=kopie(M);K.id='m-laeuferopfer';delete K.probe;assert.deepEqual(pe(K,W['probe-m']),[]);K.art='eroeffnung';hat(pe(K,W['probe-m']),/passt nicht zu art/);
+ const p=f=>{const K=kopie(M);f(K);return pe(K)};
+ hat(p(K=>K.gehtNicht[0].fehlt='turm'),/gehtNicht 1: fehlt turm ist keine Bedingung/);hat(p(K=>K.geht[0].fehlt='springer'),/geht 1: fehlt und besser nur bei gehtNicht/);
+ hat(p(K=>K.geht[1].s='e4 e6'),/geht 2: s führt nicht zur fen/);hat(p(K=>K.geht[1].s='e4 e5 Ke3'),/geht 2: s nicht regelgerecht/);
+ hat(p(K=>K.geht[0].m='Bxh7'),/geht 1: schreibe Bxh7\+ statt Bxh7/);hat(p(K=>K.geht[0].m='Bxa7'),/geht 1: m Bxa7 nicht regelgerecht/);
+ hat(p(K=>K.geht[0].folge=['Kxh7']),/geht 1: folge nicht regelgerecht/);hat(p(K=>K.gehtNicht[0].besser='Bxh7+'),/besser ist der Schlüsselzug/);hat(p(K=>K.gehtNicht[1].besser='Nd2'),/besser Nd2 nicht regelgerecht/);
+ hat(p(K=>delete K.zeichen),/zeichen: Liste/);hat(p(K=>K.in=['m-x']),/in: Liste von Kennungen/);hat(p(K=>K.bedingungen.push({k:'dame',text:'x'})),/Bedingung ohne eindeutiges k/);
+ hat(p(K=>K.bedingungen[0].a='d3h9'),/Bedingung laeufer: Pfeile/);hat(p(K=>delete K.gehtNicht),/gehtNicht fehlt/);hat(p(K=>delete K.geht[0].aus),/geht 1: aus fehlt/);
+ // Hinweise eines Musterkurses
+ K=kopie(M);K.geht.pop();K.gehtNicht.forEach(S=>S.aus='probe-e');const H=hw(K);hat(H,/weniger als zwei geht/);hat(H,/weniger als drei Eröffnungen/);
+ K=kopie(M);K.in=['probe-e','e-london','e-caro'];hat(hw(K),/in: Kurs e-london gibt es nicht/)});
+
+test('Hinweise: Merkspruch, Verweise, Statistik, Eröffnung ohne Falle, Fragen vor dem ersten Zug',()=>{let K=kopie(E);K.merksatz='Ein Satz statt einer Kennung.';hat(hw(K),/merksatz ist keine Kennung/);
+ assert.equal(Ku.merkspruch(K),'Ein Satz statt einer Kennung.');assert.ok(Ku.texte(K).includes(K.merksatz),'alter Satz bleibt ein Satz für die Stimme');assert.equal(Ku.merkspruch(E,sprueche),sprueche['probe-e'].text);assert.equal(Ku.merkspruch(E),null);
+ K=kopie(E);K.merksatz='probe-x';hat(hw(K),/Merkspruch probe-x fehlt/);K.merksatz='probe-n';hat(hw(K),/Merkspruch probe-n gehört zu probe-n/);
+ K=kopie(E);K.muster=['probe-n'];hat(hw(K),/muster-Verweis probe-n: kein Musterkurs/);assert.ok(!Ku.hinweise(K,{sprueche,stufen}).some(h=>/muster-Verweis/.test(h)),'ohne Kursliste kein Urteil');
+ K=kopie(E);delete K.muster;delete K.teile[2].z[0].muster;hat(hw(K),/kein Verweis auf ein Muster/);
+ hat(Ku.hinweise(E,{sprueche,kurse}),/Schritt 16: stat .* ohne Eintrag in kurse\/stufen\.json/);
+ K=kopie(E);K.teile=K.teile.filter(T=>T.art!='falle');let H=hw(K);hat(H,/kein Statistik-Schritt/);hat(H,/keine Falle, die die Seite des Kurses stellt/);
+ K=kopie(E);K.teile[4].fuer='b';K.teile[4].s+=' b6';K.teile[4].z.splice(1,1);assert.ok(!hw(K).some(h=>/tappen/.test(h)));
+ K=kopie(E);delete K.stufe;hat(hw(K),/^stufe fehlt/);
+ K=kopie(N);K.teile.unshift({k:'Zwei Fragen',fen:N.fen,z:['Schau genau hin.',kopie(N.teile[0].z[1]),{q:'Und jetzt?',m:'Rh8#',t:'Matt.',sonst:'Nein.',hk:'E'}]});
+ hat(hw(K),/Kapitel „Zwei Fragen“: 2 Fragen vor dem ersten Zug/)});
+
+test('quer: Merkspruch doppelt, gleicher Text, Satzanfang in mehr als drei Kursen',()=>{const Q=Ku.quer([E,N,M],{sprueche});assert.deepEqual(Q,{'probe-e':[],'probe-n':[],'probe-m':[]});
+ const n2={...kopie(N),id:'probe-n2'};let q=Ku.quer([E,N,n2],{sprueche});hat(q['probe-n'],/Merkspruch probe-n doppelt: probe-n, probe-n2/);assert.deepEqual(q['probe-e'],[]);
+ const s2={...sprueche,'probe-x':{text:sprueche['probe-n'].text.toUpperCase(),fuer:'probe-x'}},x={...kopie(N),id:'probe-x',merksatz:'probe-x'};
+ q=Ku.quer([N,x],{sprueche:s2});hat(q['probe-x'],/gleichem Text unter probe-n, probe-x/);
+ const satz=i=>({...kopie(N),id:'probe-s'+i,merksatz:'probe-s'+i,teile:[{...kopie(N.teile[0]),z:['Zwei Türme gegen den König, hier ganz neu '+i+'.',...N.teile[0].z.slice(1)]}]});
+ q=Ku.quer([satz(1),satz(2),satz(3)]);assert.ok(!Object.values(q).flat().some(h=>/Satzanfang/.test(h)));
+ q=Ku.quer([satz(1),satz(2),satz(3),satz(4)]);hat(q['probe-s1'],/Satzanfang „zwei türme gegen den“ in 4 Kursen/)});
+
+test('mischung: „Geht das hier?“ nie zweimal hintereinander dieselbe Eröffnung, stabile Kennungen',()=>{const alle=new Set;
+ for(let s=1;s<60;s++){const L=Ku.mischung(M,4,zufall(s));assert.equal(L.length,4);for(let i=1;i<L.length;i++)assert.notEqual(L[i].aus,L[i-1].aus,`Startwert ${s}`);alle.add(L.map(x=>x.id).join());
+  assert.equal(new Set(L.map(x=>x.id)).size,4)}
+ assert.ok(alle.size>3,'die Reihenfolge wechselt');assert.deepEqual(Ku.mischung(M,4,zufall(7)),Ku.mischung(M,4,zufall(7)));
+ const L=Ku.mischung(M,undefined,zufall(3)),g=L.find(x=>x.id=='probe-m|nicht|1');assert.equal(L.length,4);assert.equal(g.geht,false);assert.equal(g.bedingung.k,'springer');assert.equal(g.besser,'Ne5');
+ assert.equal(g.muster,'probe-m');assert.equal(g.seite,'w');assert.equal(L.find(x=>x.id=='probe-m|geht|1').geht,true);assert.equal(Ku.mischung(M,2,zufall(1)).length,2);assert.equal(Ku.mischung(M,9).length,4);
+ for(const x of L){const c=new Chess(x.fen);assert.ok(c.move(x.m))}
+ // geht es nicht anders, kommt trotzdem jede Stelle einmal
+ const K=kopie(M);[...K.geht,...K.gehtNicht].forEach(S=>S.aus='probe-e');assert.equal(Ku.mischung(K,4,zufall(5)).length,4)});
+
+test('Sätze und Karten: Statistik, Verteidigung, Musterkurs, Merkspruch',()=>{const T=Ku.texte(E,{sprueche});
+ for(const t of[E.teile[4].z[0].text,E.teile[4].verteidigung.t,E.teile[5].z[0]])assert.ok(T.includes(t),t);
+ const TM=Ku.texte(M,{sprueche});for(const t of[...M.zeichen,M.bedingungen[0].text,M.geht[0].warum,M.gehtNicht[1].warum,sprueche['probe-m'].text])assert.ok(TM.includes(t),t);
+ assert.equal(Ku.karten(E)[0].merk,'probe-e');assert.equal(Ku.karten(M)[0].san,'Bxh7+')});
+
+test('Werkzeug: alle Probekurse ohne Fehler, Hinweise sichtbar, Probedaten sind keine Kurse',()=>{const o=execFileSync(process.execPath,[new URL('../tools/kurs-pruef.mjs',import.meta.url).pathname,'alle'],{encoding:'utf8'});
+ assert.match(o,/^probe-e: gut .*2 Hinweise$/m);assert.match(o,/^probe-m: gut/m);assert.match(o,/^probe-n: gut \(4 Schritte, 2 Fragen\)$/m);assert.match(o,/Hinweis: keine belegte Partie/);
+ assert.doesNotMatch(o,/probe-stufen|probe-merksprueche/)});

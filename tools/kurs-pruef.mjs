@@ -3,12 +3,17 @@
 //   node tools/kurs-pruef.mjs <id|alle> --wert     erst fehlende Werte mit Stockfish rechnen (STOCKFISH, höchstens 4 Fäden), dann prüfen
 //   node tools/kurs-pruef.mjs <id> --texte         Sätze für die Stimme (JSON-Liste)
 //   node tools/kurs-pruef.mjs alle --index         kurse/index.json neu schreiben (ohne Probekurse; committet nur der Integrator)
+// Zusätzlich Hinweise des Nachtrags (Merkspruch, Fallen, Muster, Statistik, Partie …; bei „alle“ auch kursübergreifend). Ein Hinweis zählt als Fehler,
+// wenn kurse/index.json den Kurs als geprueft führt; im Index steht geprueft nur ohne Fehler und ohne Hinweise.
+// Daten: kurse/merksprueche.json, kurse/stufen.json (fehlen sie, fehlt der Eintrag); Probekurse lesen dazu kurse/probe-merksprueche.json, kurse/probe-stufen.json.
 // Rückgabe 1, wenn ein Kurs Fehler hat.
 import fs from 'node:fs';import * as Ku from '../kurse.js';
 
 const D=new URL('../kurse/',import.meta.url),arg=process.argv.slice(2),flag=k=>arg.includes(k),ziel=arg.find(a=>!a.startsWith('--'))||'alle';
-const lies=f=>JSON.parse(fs.readFileSync(new URL(f,D),'utf8'));
-const ids=()=>fs.readdirSync(D).filter(f=>/^[a-z0-9-]+\.json$/.test(f)&&!f.endsWith('.wert.json')&&f!='index.json').map(f=>f.slice(0,-5)).sort();
+const lies=f=>JSON.parse(fs.readFileSync(new URL(f,D),'utf8')),kann=f=>fs.existsSync(new URL(f,D))?lies(f):null;
+// Kursdateien: e-, n-, m- oder probe-<name>.json, ohne Werte und ohne die Probedaten
+const DATEN=new Set(['probe-merksprueche','probe-stufen']);
+const ids=()=>fs.readdirSync(D).filter(f=>/^(?:[enm]|probe)-[a-z0-9-]+\.json$/.test(f)&&!f.endsWith('.wert.json')).map(f=>f.slice(0,-5)).filter(id=>!DATEN.has(id)).sort();
 const buch=JSON.parse(fs.readFileSync(new URL('../book.json',import.meta.url),'utf8'));
 const liste=ziel=='alle'?ids():[ziel];
 
@@ -21,13 +26,21 @@ async function werte(id,K){const p=new URL(id+'.wert.json',D),W=fs.existsSync(p)
  fs.writeFileSync(p,'{"v":1,"k":{\n'+Object.entries(k).map(([e,v])=>JSON.stringify(e)+':'+JSON.stringify(v)).join(',\n')+'\n}}\n');
  console.log(`${id}: ${alle.length} Stellungen, ${neu.length} neu gerechnet`)}
 
+const sp=kann('merksprueche.json')||{},st=kann('stufen.json')||{k:{}},psp=kann('probe-merksprueche.json')||{},pst=kann('probe-stufen.json')||{k:{}};
+const daten=K=>K?.probe?{sprueche:{...sp,...psp},stufen:{...st,k:{...st.k,...pst.k}}}:{sprueche:sp,stufen:st};
+const alleK={};for(const id of ids()){try{alleK[id]=lies(id+'.json')}catch{}}
+const geprueft=new Set((kann('index.json')||[]).filter(e=>e.stand=='geprueft').map(e=>e.id));
+const Q=ziel=='alle'?Ku.quer(Object.values(alleK).filter(K=>K?.id),{sprueche:{...sp,...psp}}):{};
+
 let schlecht=0;const index=[];
 for(const id of liste){let K;try{K=lies(id+'.json')}catch(e){console.log(`${id}: nicht lesbar (${e.message})`);schlecht++;continue}
- if(flag('--texte')){console.log(JSON.stringify(Ku.texte(K),null,1));continue}
+ if(flag('--texte')){console.log(JSON.stringify(Ku.texte(K,daten(K)),null,1));continue}
  if(flag('--wert')){try{Ku.bilder(K)}catch(e){console.log(`${id}: ${e.message}`);schlecht++;continue}await werte(id,K)}
  const wp=new URL(id+'.wert.json',D),wert=fs.existsSync(wp)?JSON.parse(fs.readFileSync(wp,'utf8')):null;
  const F=[...(wert?[]:[`Werte fehlen: node tools/kurs-pruef.mjs ${id} --wert`]),...(K.id!=id?[`Datei ${id}.json, aber id ${K.id}`]:[]),...Ku.pruefe(K,{wert,buch})];
- if(F.length){schlecht++;console.log(`${id}: ${F.length} Fehler`);for(const x of F)console.log('  '+x)}else console.log(`${id}: gut (${Ku.anzahl(K)} Schritte, ${Ku.bilder(K).filter(b=>b.frage).length} Fragen)`);
- if(!K.probe)index.push({id:K.id,art:K.art,rang:K.rang,titel:K.titel,kurz:K.kurz,seite:K.seite,gruppe:K.gruppe,stand:F.length?'entwurf':'geprueft'})}
+ const H=[...Ku.hinweise(K,{...daten(K),kurse:alleK}),...(Q[K.id]||[])];if(geprueft.has(id))F.push(...H.splice(0));
+ if(F.length){schlecht++;console.log(`${id}: ${F.length} Fehler`);for(const x of F)console.log('  '+x)}else console.log(`${id}: gut (${Ku.anzahl(K)} Schritte, ${Ku.bilder(K).filter(b=>b.frage).length} Fragen)${H.length?`, ${H.length} Hinweise`:''}`);
+ for(const x of H)console.log('  Hinweis: '+x);
+ if(!K.probe)index.push({id:K.id,art:K.art,rang:K.rang,titel:K.titel,kurz:K.kurz,seite:K.seite,gruppe:K.gruppe,stand:F.length||H.length?'entwurf':'geprueft'})}
 if(flag('--index')){index.sort((a,b)=>a.art.localeCompare(b.art)||a.rang-b.rang);fs.writeFileSync(new URL('index.json',D),'[\n'+index.map(e=>JSON.stringify(e)).join(',\n')+'\n]\n');console.log('kurse/index.json:',index.length,'Kurse')}
 process.exit(schlecht?1:0);

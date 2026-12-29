@@ -1,0 +1,43 @@
+{
+ "v": 1,
+ "id": "probe-m",
+ "probe": true,
+ "art": "muster",
+ "rang": 1,
+ "stufe": 1600,
+ "titel": "Probe: Das Läuferopfer auf h7",
+ "kurz": "Probekurs für Musterkurse, kein Lehrinhalt",
+ "seite": "w",
+ "gruppe": "Königsangriff",
+ "merksatz": "probe-m",
+ "quellen": [
+  {"k":"sf","art":"engine","text":"Stockfish, Werte in probe-m.wert.json"}
+ ],
+ "zeichen": [
+  "Schwarz hat kurz rochiert, und dein Läufer auf d3 zielt auf h7.",
+  "Ein Springer steht auf e5 oder kann nach g5 springen."
+ ],
+ "bedingungen": [
+  {"k":"laeufer","text":"Dein Läufer auf d3 zielt ungehindert auf h7.","f":"d3 h7","a":"d3h7"},
+  {"k":"springer","text":"Ein Springer steht auf e5 oder springt mit Schach nach g5.","f":"e5 g5"},
+  {"k":"dame","text":"Deine Dame oder dein Turm kommt sofort zum König, über h5 oder die h-Linie.","f":"h5"}
+ ],
+ "geht": [
+  {"fen":"r2q1rk1/pb3ppp/1pn1pn2/2ppN3/3P4/2PBP1P1/PP1N1PP1/R2QK2R w KQ - 2 11","s":"d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 O-O Bd3 Bxg3 hxg3 c5 c3 Nc6 Nbd2 b6 Ne5 Bb7","aus":"probe-e","m":"Bxh7+","folge":["Kh8","Bg6+","Kg8","Bxf7+","Rxf7","Rh8+","Kxh8","Nxf7+"],"warum":"Springer auf e5, Turm auf der offenen h-Linie, Läufer auf d3: Alle drei Angreifer stehen bereit."},
+  {"fen":"r1bq1rk1/pp1n1ppp/2n1p3/2bpP3/5B2/2NB1N2/PPP2PPP/R2QK2R w KQ - 2 9","s":"e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 Nf3 c5 dxc5 Nc6 Bf4 Bxc5 Bd3 O-O","aus":"Französisch","m":"Bxh7+","folge":["Kh8","Bd3"],"warum":"Nimmt Schwarz, kommen der Springer nach g5 und die Dame nach d3 mit Schach. Darum lehnt Schwarz ab, und du hast einen gesunden Mehrbauern."}
+ ],
+ "gehtNicht": [
+  {"fen":"r1bq1rk1/p4ppp/1pn1pn2/2pp4/3P4/2PBPNP1/PP1N1PP1/R2QK2R w KQ - 0 10","s":"d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 O-O Bd3 Bxg3 hxg3 c5 c3 Nc6 Nbd2 b6","aus":"probe-e","m":"Bxh7+","folge":["Nxh7"],"warum":"Der Springer steht noch auf f3. Nach Nxh7 fehlt dir der Angreifer, und von deinem Vorteil bleibt fast nichts.","fehlt":"springer","besser":"Ne5"},
+  {"fen":"rnbq1rk1/ppp2ppp/3bpn2/3p4/3P4/3BPN2/PPP2PPP/RNBQ1RK1 w - - 4 6","s":"d4 d5 Nf3 Nf6 e3 e6 Bd3 Bd6 O-O O-O","aus":"Colle-System","m":"Bxh7+","folge":["Nxh7"],"warum":"Der Springer auf f3 versperrt der Dame den Weg nach h5, und die h-Linie ist zu.","fehlt":"dame","besser":"Nbd2"}
+ ],
+ "in": ["probe-e"],
+ "teile": [
+  {"k": "Das Bild", "fen": "r2q1rk1/pb3ppp/1pn1pn2/2ppN3/3P4/2PBP1P1/PP1N1PP1/R2QK2R w KQ - 2 11", "z": [
+   "Drei Figuren zielen auf den schwarzen König. Erkennst du das Bild?",
+   {"q":"Was spielst du?","m":"Bxh7+","t":"Läufer schlägt h7 mit Schach. Jetzt muss der König sich entscheiden.","h":"Schau auf h7.","sonst":"Damit lässt du Schwarz Zeit. Jetzt stehen alle drei Angreifer bereit.","hk":"E","karte":true},
+   ["Nxh7","Nimmt Schwarz den Läufer, geht es noch schneller.",{"h":"E"}],
+   ["Qh5","Die Dame auf h5 greift den Springer h7 an. Es droht Matt.",{"a":"h5h7","h":"E"}]
+  ]}
+ ],
+ "ueben": []
+}
