@@ -4,7 +4,7 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1 bis VT.5 fertig (5 von 7). Gate grün im Worktree: `node --test tests/*.test.mjs` 739 von 739, `node tools/check.mjs` in
+VT.1 bis VT.5 fertig (5 von 7). Gate grün im Worktree: `node --test tests/*.test.mjs` 740 von 740, `node tools/check.mjs` in
 Ordnung (3 Hinweise, schon auf `main`). `app.js`: 17 von 20 Zeilen gegenüber `main`.
 
 ## Nächster Schritt
@@ -26,13 +26,17 @@ auf `main`; sobald sie da sind: Vorrat in `Vt.daten` anschließen (einzige Stell
   Eintrags (Fokusliste des Planers greift), Vorschau der zwei Halbzüge davor. Verfehlte sind am nächsten Tag im Plan (Test).
 - Annahmen: Verlassene Fragen zählen nicht. Züge der Gegenseite (in „Fallen und Matts“ spielt man manchmal die andere Farbe)
   werden nicht gebucht, sie gehören nicht zum eigenen Repertoire. Zeit je Antwort pauschal 3 s wie im Sparring.
+- Spielt der Lernende in einer Frage den Zug einer vorhandenen Karte derselben Stellung (meist den der Lektion), zählt das für
+  diese Karte als gelöst, und es entsteht keine Vertiefungskarte; ist der Zug dort „auch gut“ (`ok`), wird nichts gebucht.
 - Neustart: `lernen.js` speichert zu Zugkarten keine Stellung, darum bringt `registriere(kat, D, stand)` beim Katalogbau (eine
   Zeile in `lernen()` in app.js) die schon geübten Fragen ohne Lektion zurück. Nur Geübtes: Alle 61 Fragen des Piloten auf
-  einmal würden 8 Lektionskarten mehrdeutig machen (dieselbe Stellung, anderer Zug: z. B. London nach ...c5 Lektion `c3`,
-  Vertiefung `Nf3` bzw. `Nbd2`; Englund nach ...Bc5 Lektion `Nf3`, Vertiefung `Nc3`; Caro-Vorstoß Lektion `c5`, Vertiefung `Ne7`). Wer eine solche Frage übt,
-  bekommt beide Karten mehrdeutig, wie bei Ketten- und Baumkarten („andere Linie“ statt „falsch“).
-- Offen (nicht in dieser Spur): Im Weg selbst zählt nur der Zug aus `vertiefung.json`; ein Zug, den eine Lektionskarte als „auch
-  gut“ (`ok`) führt, gilt in der Vertiefung als verfehlt.
+  einmal würden 8 Lektionskarten mehrdeutig machen. Wer eine solche Frage verfehlt, bekommt beide Karten mehrdeutig, wie bei
+  Ketten- und Baumkarten („andere Linie“ statt „falsch“).
+- Lücke (für VT.6 prüfen, in VT.7 beschreiben): An 8 Stellungen nimmt `tools/vertiefung.mjs` den Zug der Engine statt des
+  Zugs der Lektion, und der Weg sagt dann „Gesucht war: …“, obwohl der Lektionszug gespielt wurde. Beispiele: London nach ...c5
+  Lektion `c3`, Vertiefung `Nf3` bzw. `Nbd2`; Englund nach ...Lc5 Lektion `Nf3`, Vertiefung `Nc3`, nach ...f6 Lektion `Nf3`,
+  Vertiefung `e4`; Caro-Vorstoß Lektion `c5`, Vertiefung `Ne7`. Möglicher Ausweg: der Generator nimmt den Lektionszug, wenn er
+  nach der Rechnung höchstens so viel abgibt wie die Schwelle für „ausgeglichen“.
 - `app.js`: Aufruf in `vtMehr` (`Vl.uebergabe` und `save()`), Zeile in `lernen()`, und die Hülle um `B.set` sagt während der
   Vertiefung keine Namen mehr an (`if(VTL)return`, keine neue Zeile).
 
