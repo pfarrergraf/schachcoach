@@ -356,8 +356,12 @@ export async function zwillingWahl(ctx,B,Ur){stil();const {talk,stand,acts,say,d
 export async function zwillingLauf(ctx,B,paar,{rng=Math.random}={}){stil();const {B:Br,say,ask,acts,input,choose,pause,alive,de,talk,stand,save}=ctx,side=B.seite,D=ctx.ru||null,
   Ur=D?await import('./unterschied.js').catch(()=>null):null;alive();if(!Ur)return null;
  const G=Ur.zwGruppe(B,paar,zwOffen(stand,B.farbe));if(!G){say(Ur.ZW.fehlt);return null}
- const Z=Ur.ZW,mit=(t,z)=>de(t.replace('{zug}',z)),nah=()=>talk.lastElementChild?.scrollIntoView?.({block:'nearest'}),sg=(t,c)=>{say(t,c);nah()},o=[...G];for(let i=o.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
- talk.innerHTML=`<div class="bm"><h3>Ähnliche Stellungen</h3><div class="sub">${esc(G.length>2?Z.trio:Z.start)}</div></div>`;sg(G.length>2?Z.trio:Z.start);
+ const Z=Ur.ZW,mit=(t,z)=>de(t.replace('{zug}',z)),nah=()=>talk.lastElementChild?.scrollIntoView?.({block:'nearest'}),sg=(t,c)=>{say(t,c);nah()},o=[...G];
+ // wie musterLauf (RU.10): schrumpft der Verlauf („Weiter“ erscheint: 50 px), bleibt der neueste Satz im Bild; abgemeldet am Ende oder
+ // sobald die Übung nicht mehr im Verlauf steht
+ const ro=typeof ResizeObserver=='function'&&talk?.nodeType==1?new ResizeObserver(()=>talk.querySelector('[data-zw]')?nah():ro.disconnect()):null;ro?.observe(talk);
+ for(let i=o.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+ talk.innerHTML=`<div class="bm" data-zw><h3>Ähnliche Stellungen</h3><div class="sub">${esc(G.length>2?Z.trio:Z.start)}</div></div>`;sg(G.length>2?Z.trio:Z.start);
  let fehler=0,tipp=false;
  for(const x of o){Br.set(x.fen,{side});ask(Z.frage);let h=false;const H=Ur.hilfe(D,B,x.fen,x.zug),hf=ruHilfe({...ctx,stand:null},Ur,H,{side,fen:x.fen,von:x.zt.slice(0,2)});
   acts([['Tipp',()=>{h=tipp=true;return hf.tipp()}]]);const t0=Date.now(),{m}=await input(side);alive();Br.can=null;acts([]);ask('');
@@ -366,7 +370,7 @@ export async function zwillingLauf(ctx,B,paar,{rng=Math.random}={}){stil();const
   fehler++;await hf.falsch(m,{spielen:false});alive();const c=new Chess(x.fen),mm=c.move(x.zug);Br.set(c.fen(),{side,last:mm});say(mit(Z.falsch,x.zug),'trap');hf.nah();await choose([['Weiter',1,1]]);alive()}
  const U=Ur.zwUnterschied(B,G);if(U){sg(Z.unterschied);sg(U.text)}
  sg(Z.wechsel);for(let r=0;r<2;r++)for(const x of G.slice(0,2)){Br.set(x.fen,{side});if(U)Br.hint?.(U.felder);if(!r)sg(mit(Z.hier,x.zug));await pause(r?1100:1600);alive()}
- const e=stand?zwDurchgang(stand,paar,{fehler,tipp}):null;sg(fehler?Z.fehler:tipp?Z.mitTipp:e?.s?Z.sicher:Z.morgen,fehler?'':'good');save?.();
+ const e=stand?zwDurchgang(stand,paar,{fehler,tipp}):null;sg(fehler?Z.fehler:tipp?Z.mitTipp:e?.s?Z.sicher:Z.morgen,fehler?'':'good');save?.();ro?.disconnect();
  return{fehler,tipp,sicher:!!e?.s,n:G.length}}
 // Einstieg aus „Mein Repertoire“: Liste, dann die Übung zum gewählten Paar. ZW_OHNE steht hier und nicht in Ur.ZW: gesagt wird er, wenn
 // unterschied.js fehlt (RU.6: unterschied.js nimmt ihn in seine Satzliste auf)

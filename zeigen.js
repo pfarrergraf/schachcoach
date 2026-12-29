@@ -280,6 +280,7 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
 
 // ZG.2 Ablauf der Vorführung: je Satz ein Bild mit seinen Marken (Stellung zu Satzbeginn), dann je Zug ein Bild nach dem Zug.
 // Bild: {satz, fen, last, zug, felder, figuren, letzt, pfeile:[[von,nach,farbe]], variante, ms}. Eine Marke erscheint ab ihrem Zug (z).
+// Kennzeichen Variante am Brett nur, wenn der Satz Züge spielt: ohne Zug zeigt das Bild die echte Stellung (etwa eine Frage, ZG.10).
 // Zeit je Satz: Lese- bzw. Sprechdauer (msZeichen je Zeichen, mindestens min), Züge mindestens msZug. last: letzter Zug der
 // echten Stellung ({from,to}), sichtbar in Bildern dieser Stellung. Zeigt der Text nichts, ist der Ablauf leer.
 export const ZFARBE={'hält':'#1f6fd6',deckt:'#15781b',greift:'#d62b1f',fesselt:'#8a3ffc',zielt:'#e8a800'};
@@ -290,7 +291,7 @@ export function ablauf(sch,{last=null,msZeichen=62,msZug=1200,min=1800}={}){
   const marken=z=>{const fig=R.figuren.filter(x=>x.z<=z).map(x=>x.feld),fe=R.felder.filter(x=>x.z<=z);
    return{felder:fe.filter(x=>!x.letzter&&!fig.includes(x.feld)).map(x=>x.feld),figuren:fig,letzt:fe.filter(x=>x.letzter).map(x=>x.feld),
     pfeile:R.pfeile.filter(x=>x.z<=z).map(x=>[x.von,x.nach,ZFARBE[x.art]])}};
-  o.push({satz,fen:R.fen,last:R.fen==f0?last:null,zug:null,...marken(0),variante:R.variante,ms:Math.max(700,lesen-n*msZug)});
+  o.push({satz,fen:R.fen,last:R.fen==f0?last:null,zug:null,...marken(0),variante:R.variante&&n>0,ms:Math.max(700,lesen-n*msZug)});
   R.zuege.forEach((m,k)=>o.push({satz,fen:m.fenNach,last:{from:m.von,to:m.nach},zug:m.san,...marken(k+1),variante:R.variante||!!m.variante,ms:msZug}))});
  return o}
 

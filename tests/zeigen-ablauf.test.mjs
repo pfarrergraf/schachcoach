@@ -95,3 +95,13 @@ test('Vorführung: steht ein Zug aus, beendet der erste Tipp sie und wählt die 
  const G=brett();let gz=null;G.onmove=m=>gz=m.san;G.set(g.fen());G.can='w';G.zeig(R[0]);assert.ok(G.vf);assert.equal(G.can,'w','reine Marken: Zug weiter erwartet');
  G.zeig(R.at(-1));assert.equal(G.can,null,'Zug-Bild sperrt');G.zeig(A[0]);assert.equal(G.can,null,'fremde Stellung sperrt');
  G.zeig(R[0]);tipp(G,'c1');assert.equal(G.vf,null);assert.equal(G.sel,'c1');tipp(G,'f4');assert.equal(gz,'Bf4')});
+
+// ZG.10 (Browser, Evans-Gambit): eine Frage ist Variante im Text, spielt aber keinen Zug – am Brett dann kein Kennzeichen „Variante“,
+// das Bild ist die echte Stellung. Auch wenn verdeckt() den Lösungszug herausnimmt, bleibt nur die Marke ohne Kennzeichen.
+test('Kennzeichen Variante am Brett nur bei Sätzen mit Zug',async()=>{
+ const {vorfuehrung,nurMarken}=await import('../zeigen.js'),EV='r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4';
+ const t='Hier kannst du das Evans-Gambit spielen. Welcher Bauer lockt den Läufer c5 weg?',S=schritte(t,EV,{seite:'w'});assert.ok(S[1].variante,'im Text Variante');
+ const P=vorfuehrung(t,{fen:EV,seite:'w',eingabe:{seite:'w',fen:EV}}).bilder;assert.ok(nurMarken(P,EV));assert.ok(P.some(b=>b.figuren.includes('c5')));
+ assert.ok(P.every(b=>!b.variante));
+ const Q=vorfuehrung('Kannst du jetzt 4.b4 spielen?',{fen:EV,seite:'w',eingabe:{seite:'w',fen:EV}}).bilder;assert.ok(Q.every(b=>b.zug==null&&!b.variante));
+ const V=vorfuehrung('Kannst du jetzt 4.b4 spielen?',{fen:EV,seite:'w'}).bilder;assert.ok(V.length==2&&V[0].variante&&V[1].variante&&V[1].zug=='b4','mit Zug weiter Variante')});

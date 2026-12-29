@@ -98,6 +98,9 @@ test('Sichtbarkeit: neueste Blase und laufender Satz ganz im Bild; BE.8, sobald 
  // nicht in #talk (Aufgabenkasten), getrennt oder Bereich unsichtbar: nichts tun
  roll({...el(900,50),closest:()=>null});assert.equal(k.scrollTop,408);roll({...el(900,50),isConnected:false});assert.equal(k.scrollTop,408);
  k.clientHeight=0;roll(el(900,50));assert.equal(k.scrollTop,408);
+ // ZG.10: ein Satz im Aufgabenkasten ersetzt das Ziel nicht – das bisherige rollt weiter, auch bei späteren Höhenänderungen
+ k.clientHeight=200;roll({...el(70,30,p),closest:()=>null});assert.equal(k.scrollTop,758,'Kasten-Satz: bisheriges Ziel rollt');
+ k.clientHeight=150;roll();assert.equal(k.scrollTop,808,'danach ohne Argument weiter das Ziel in #talk');
  // BE.8: Anker nach einem Zug – nie weiter als bis zu ihm
  ({k,el,roll}=lauf({isConnected:true,offsetTop:210}));roll(el(500,80));assert.equal(k.scrollTop,200,'höchstens bis zur ersten neuen Blase');
  // zg-q1: läuft eine Vorführung oder spricht die Stimme, ist der laufende Satz ganz sichtbar, auch über den Anker hinaus
@@ -147,6 +150,20 @@ test('ZG.10 Vorführung von selbst bei ausstehendem Zug: nur reine Marken, Züge
  // Uhr, eigene Zeichen, anderer Stand bleiben Sperren
  ({B,go}=lauf('Der Springer c6 greift e5 an.'));r=go();B._can='w';B.f=START;await r;assert.equal(B.gezeigt.length,0);
  assert.ok(!Zg.nurMarken([],IT));assert.ok(!Zg.nurMarken(lauf('Der Springer c6 greift e5 an.').P,START))});
+
+// ZG.10 (Browser, Lektion Evans-Gambit): die Frage im Aufgabenkasten zeigte ihre Marken nie von selbst (auto war dort aus). Jetzt
+// läuft der Kasten mit auto 'k': nur wenn beim Start ein Zug aussteht und nur reine Marken bleiben; ohne ausstehenden Zug nichts.
+test('ZG.10 Aufgabenkasten: Frage zeigt Marken von selbst, nur bei ausstehendem Zug',async()=>{
+ assert.match(app,/zgText\(tk\?\$\('#task'\):p,t,fen,\{ton,v,ziel,auto:zgSpr!==alive&&!\/\\bstat\\b\/\.test\(c\)&&\(tk\?'k':true\)\}\)/);
+ assert.match(app,/if\(auto&&!zgFrei\(d,P\)\)return;if\(auto=='k'&&!B\._can\)return;/);
+ const Zg=await import('../zeigen.js'),a=app.indexOf('let VF=null'),code=app.slice(a,app.indexOf('\n// Antippen: Satz',a));
+ const lauf=t=>{const B={game:{fen:()=>B.f},f:IT,side:'w',_can:null,gezeigt:[],zeig(b){if(b)B.gezeigt.push(b)}},$=s=>({hidden:true});
+  const g=new Function('$','B','S','V','Zg','ank',code+'\nreturn {vorZeig}')($,B,{zv:'auto'},{quiet:async()=>{}},Zg,null);
+  const d={t,fen:IT,brett:IT,seite:'w',last:null};return {B,go:()=>g.vorZeig(d,{P:Zg.vorfuehrung(t,d).bilder,auto:'k'})}};
+ let {B,go}=lauf('Welche Figur greift e5 an?');let r=go();B._can='w';await r;assert.ok(B.gezeigt.length,'Zug steht aus: Marken laufen');
+ assert.ok(B.gezeigt.every(b=>b.zug==null&&b.fen==IT));
+ ({B,go}=lauf('Welche Figur greift e5 an?'));await go();assert.equal(B.gezeigt.length,0,'kein Zug steht aus: Kasten bleibt still');
+ ({B,go}=lauf('Schwarz droht ...Sd4. Was tust du?'));r=go();B._can='w';await r;assert.equal(B.gezeigt.length,0,'bleibt ein Zug, nichts von selbst')});
 
 test('ZG.10 Tipp-Verdrahtung: nach falschem Zug erst nach der Widerlegung in der echten Stellung, „Ausführlich“ behält das Ziel',()=>{
  const um=app.slice(app.indexOf('async function userMove('),app.indexOf('// Fehlzug: rotes Feld'));

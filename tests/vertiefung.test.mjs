@@ -371,7 +371,7 @@ test('VT.9 Namen: deutsch, gebeugt, Artikel passt, Ansage kurz, Karte voll',()=>
   ['B20 Sizilianisch: Rare Defenses','Das ist Sizilianisch, seltene Verteidigungen.','Sizilianisch, seltene Verteidigungen'],
   ['C44 Königsbauernspiel: Wayward Queen Angriff','Das ist das Königsbauernspiel, früher Damenausfall.','Königsbauernspiel, früher Damenausfall'],
   ['B32 Sizilianisch: Beschleunigter Drache, modern Variante','Das ist Sizilianisch, beschleunigter Drache.','Sizilianisch, beschleunigter Drache, moderne Variante'],
-  ['D02 London-System, mit Le2','Das ist das London-System, mit Le2.','London-System, mit Le2']]){
+  ['D02 London-System, mit Le2','Das ist das London-System mit Le2.','London-System mit Le2']]){
   assert.equal(Vt.satzName(N(roh)),satz,roh);assert.equal(Vt.nameVoll(N(roh)),voll,roh)}
  assert.equal(Vt.nameText(N('D35 Abgelehntes Damengambit: Abtauschvariante')),'Abgelehntes Damengambit, Abtauschvariante','Namenszeile groß, ohne Artikel');
  const O=Q.openings,F=[...LESSONS.flatMap(Vt.lektionFens),...FOLGEN.flatMap(f=>bilder(f).map(b=>b.fen))];
@@ -384,6 +384,6 @@ test('VT.9 Namen: deutsch, gebeugt, Artikel passt, Ansage kurz, Karte voll',()=>
   for(const x of [s,v,t]){assert.doesNotMatch(x,ENGLISCH,r+' -> '+x);assert.doesNotMatch(x,ADJ,r+' -> '+x)}
   assert.doesNotMatch(s,/\b(das|die|der) \S+(es|er)\b(?! Gambit| Partie| Verteidigung)/,'nach dem Artikel schwach gebeugt: '+s);
   assert.doesNotMatch(s.replace(/^Das ist /,''),GEB,'groß gebeugtes Adjektiv mit Artikel: '+s);
-  const m=s.match(/^Das ist (der|die|das) ([^,.]+)/);if(m)assert.match(m[2].toLowerCase().replace(/ im nachzug$/,''),KOPF[m[1]],'Artikel passt: '+s);
+  const m=s.match(/^Das ist (der|die|das) ([^,.]+)/);if(m)assert.match(m[2].toLowerCase().replace(/ (im nachzug|mit .*)$/,''),KOPF[m[1]],'Artikel passt: '+s);
   assert.ok(s.split(',').length<=2,'Ansage höchstens Eröffnung und eine Variante: '+s);
   assert.ok(v.startsWith(t),'Karte enthält die Namenszeile: '+v)}});

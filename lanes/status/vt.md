@@ -4,15 +4,51 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1 bis VT.5, VT.8 und VT.9 fertig (7 von 9; in TASKS.md abgehakt), vt-q1 nach Entscheidung (A) umgesetzt.
-Offen: VT.6 (Browser 390×844), VT.7 (Doku). Gate grün im Worktree: `node --test tests/*.test.mjs` 1092 von 1092,
-`node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+VT.1 bis VT.9 fertig (9 von 9; in TASKS.md abgehakt), vt-q1 nach Entscheidung (A) umgesetzt. Gate grün im Worktree:
+`node --test tests/*.test.mjs` 1113 von 1113, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-VT.6: Browserprüfung 390×844 (Port 8979) der vier Wege von „Mehr wissen“ an den vier Einträgen des Piloten (keinMatt bleibt nach dem Zuschauen stehen), dann VT.7 (Doku).
-Nach 07:45 (Textschluss) keine festen Sätze, Namen oder Titel ändern, bis der Integrator sich meldet.
-`Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe.
+`Vl.ausspielen` an die Coach-Partie anschließen (`coachpartie.js` liegt auf main; Weg „Ausspielen“ in VT.4): eigene Scheibe.
+Keine festen Sätze, Namen oder Titel ändern, bis der Integrator nach dem Textschluss sich meldet (vt-schluss); danach die
+nächste Fassung der Namen (161 englische Wörter, siehe `docs/vertiefung.md`, Lücken).
+Nach CO.10 (Spur co): `node tests/vt-sicht.mjs "<Weg>"` erneut laufen lassen, Höhe des Verlaufs und „Das erlaubt …“ prüfen.
+
+## VT.7 Doku (`docs/vertiefung.md`)
+
+- Neu: Format (verbindlich für andere Spuren, die `antworten`/`matts` lesen), Abdeckung des Piloten (Tabelle je Eintrag),
+  Schätzung für die Reihe, Namen (VT.9), Browserprüfung (VT.6), Liste der festen Sätze (aus `FEST` erzeugt, mit Zahl im
+  Piloten und stumm/Knopf), Lücken. Schwelle „Tiefe“ mit gemessener Zeit statt Schätzung.
+- Reihe: 1999 Stellungen der Lektionen und Folgen mit dem Gegner am Zug, 205 davon mit mindestens 1000 Partien (Untergrenze aus
+  dem kleinsten Piloteintrag, 1067), 101 als tiefste je Lektion oder Folge. Rund 11 Minuten Stockfish je Eintrag (16 Fäden):
+  18 bis 37 Stunden, Obergrenze. Größe rund 25 kB je Eintrag, also für die Reihe `vertiefung.json` teilen.
+- Lücke Häufigkeiten: 86 von 247 benannten Stellungen (Gegner am Zug) fehlen in `human.json`.
+- Zahlen für die Stimme: `texte` 210, `namenTexte` 191 (die Lücken unten nennen noch die alte Zahl 334).
+
+## VT.6 Browserprüfung 390×844 (Port 8979, `tests/vt-sicht.mjs`, nicht im Gate)
+
+- Weg: Eröffnungen › Damengambit › „Englund-Gambit: nicht in die Mattfalle laufen“ › „Los geht’s“ › d4 › bei „Annehmen?“ die
+  Namenszeile „Englund-Gambit“ antippen › Karte › „Möchtest du mehr wissen?“ › Auswahl mit allen vier Wegen. Jeder Weg einzeln
+  bis zurück in die Auswahl durchgespielt (erste Frage absichtlich falsch, danach zufällige Züge; bei „Was Schwarz versuchen kann“
+  einmal „Hier weiter vertiefen“). Keine Seitenfehler, keine Sackgasse: alle vier Wege enden in der Auswahl (nach 308, 280, 55 und
+  3 Takten), „Zur Auswahl“ wirkt in jedem Zustand, „Zurück“ in der Auswahl bringt die Lektion bei „Annehmen?“ zurück, und sie nimmt
+  danach dxe5 an.
+- Brett in jedem gemessenen Zustand ganz sichtbar (oben 48 px, unten 438 px).
+- „Fallen und Matts“: nach dem Zuschauen stehen „Am Ende steht Matt.“, „Ein erzwungenes Matt für dich gibt es auf diesen Wegen
+  nicht.“ und „Jetzt du: Wie gehst du der Falle aus dem Weg?“ gleichzeitig sichtbar über der Frage (keinMatt bleibt stehen).
+- **Behoben** (`vertiefung-lauf.js`, `S.input`): Nach der Abweichung in „Ausspielen“ stand über „Noch einmal / Zur Auswahl“ noch
+  „Dein Zug?“. Jetzt wird die Frage nach jeder Eingabe geräumt; Test in `tests/vertiefung-lauf.test.mjs` (rot ohne die Änderung).
+- **Offen, gehört zu CO.10 (Spur co):** Der Verlauf ist bei laufender Vorführung nur **125 px** hoch (ohne Leiste 89–225 px, 89 mit
+  dem Kasten der Frage). Folge: Nach einem falschen Zug zeigt das Urteil drei Blasen („e6 ist ein Fehler. Richtig ist Sc3. …“,
+  „Abstand zum besten Zug: …“, „Das erlaubt Schwarz: …“); die erste bleibt oben stehen, die dritte liegt während der ganzen Folge
+  unter dem Rand (in allen vier Wegen, 11–13 Mal je langem Lauf). Brett und laufender Satz sind dann nicht gleichzeitig sichtbar.
+  Platz nehmen die Leiste der Vorführung (zwei Zeilen mit „Das kann ich schon“), die Titelzeile des Wegs, die Zeile
+  „Nebenvarianten · Was wäre wenn?“ der Lektion und die Namenszeile.
+- **Verdrahtung (app.js, unter `wiring`):** Die Zeile `#neben` („Nebenvarianten · Was wäre wenn?“, `varianten.js`) bleibt während
+  „Mehr wissen“ stehen und ist antippbar; sie gehört zur Lektion. `vtMehr` sollte sie verbergen und danach zurückstellen.
+- Nicht im Browser geprüft: die drei London-/Caro-Kann-Einträge (Wege dort über die Tests in `tests/vertiefung-lauf.test.mjs`).
+- Nebenbei: Auf „Heute“ steht „Angenommenes Damengambit: Old Variante –“ (roher Variantenname außerhalb der Vertiefung; fällt
+  unter die nächste Fassung der Namen, nach Freigabe).
 
 ## VT.9 Eröffnungsnamen in richtigem Deutsch (`vertiefung.js` Abschnitt „VT.9“: abschnitt, teile, nameText, nameVoll, satzName)
 
@@ -27,8 +63,14 @@ Nach 07:45 (Textschluss) keine festen Sätze, Namen oder Titel ändern, bis der 
 - Test `VT.9 Namen` über alle 372 ansagbaren Namen (Lektionen und Folgen wie in `tools/stimme.mjs`): Sperrliste englischer Wörter,
   kein ungebeugtes Adjektiv vor einem Wort, kein stark gebeugtes Adjektiv nach dem Artikel, Artikel passt zum Kopfwort, Ansage höchstens
   zwei Teile, Karte beginnt mit der Namenszeile; dazu 11 feste Beispiele.
-- Nicht abgedeckt: Namen aus `openings.json`, die nur tief in „Mehr wissen“ erreichbar sind (nicht in Lektionen/Folgen); die Regeln
-  greifen dort auch, unbekannte englische Wörter bleiben aber stehen.
+- Ein Zusatz mit Zug hängt ohne Komma an („das London-System mit Le2“); Züge stehen in der Schreibweise der App wie in den
+  übrigen Sätzen.
+- Geprüft außerhalb des Tests: alle 4 Namen in `vertiefung.json` (Ansage über `texte`) sauber. Über alle 3330 Namen in
+  `openings.json` (die App sagt in „Mehr wissen“ live an) bleiben 161 mit einem Wort der Sperrliste, vor allem King's (56),
+  Bishop (36), Queen (16), Double (8), English (7) – nur tief erreichbar, nicht in Lektionen oder Folgen; nächste Fassung.
+- Weitere Anzeigen roher Namen (Shared Files, unter `wiring`): `app.js` `game()` setzt `#title` aus `openings.json` roh
+  (`n.slice(4)`); die Titel in `vorrat/*-folgen.json` nennen nur Eröffnungen, die schon deutsch sind (Caro-Kann, Italienische
+  Partie, Englund-Gambit, Damenbauernspiel, Mittelgambit, Moderne Verteidigung, Slawisch).
 
 30 Beispiele vorher → nachher:
 
