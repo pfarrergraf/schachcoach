@@ -1,6 +1,6 @@
 {
   "lane": "ka",
-  "ready": null,
+  "ready": "cac0290",
   "done": false,
   "waits_on": ["KU: Abspieler KU.2 und Einbau KU.3 für KA.3 (Durchsicht am Brett)", "kn: verlockende Fehler für Lucena (Versuch ohne Brücke); bis dahin als Lücke im Status"],
   "wiring": [
