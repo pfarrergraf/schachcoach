@@ -63,11 +63,11 @@ test('KE.5: Fehlzug-Anteile nur bei belegtem Zug und n ab 100, fehlende Daten ni
 });
 
 test('KE.5: ähnliches Lxh7+-Paar mit lokalem Halbzug und stärkster Gegenwehr für mu', () => {
-  assert.deepEqual(k.muster.map(m => m.geht), [false, true]);
-  assert.deepEqual(k.muster.map(m => m.ort.at), [20, 22]);
+  assert.deepEqual(k.muster.map(m => m.geht), [false, true, false]);
+  assert.deepEqual(k.muster.map(m => m.ort.at), [20, 22, 22]);
   for (const m of k.muster) {
-    assert.equal(m.id, null); assert.equal(m.zuordnung, 'mu-ausstehend');
-    assert.equal(m.kennungVorschlag, 'm-griechisches-geschenk');
+    assert.equal(m.id, 'm-griechisches-geschenk'); assert.equal(m.zuordnung, 'mu');
+    assert.ok(!('kennungVorschlag' in m));
     assert.equal(m.epd, epd(new Chess(m.fen)));
     const c = replay(m.fen, [m.zug]);
     assert.equal(c.fen(), m.antwort.fen); replay(c.fen(), m.antwort.z);
