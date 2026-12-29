@@ -66,7 +66,7 @@ for(const e of Object.values(json('absicht.json')))neu('co',e.t&&de(e.t));
 // sie nicht laden. Die Liste liefert festeSaetze() in kinder/lauf.js, schon so zerlegt, wie voice.js sucht.
 const kind=(p,t)=>{for(const x of sentences(String(t??'')))neu(p,x)};
 const S=await KA.ladeStufen(KS,n=>json(KS.DATEIEN[n])),PJ=json('kinder/pruefung.json');
-for(const g of ['k8','k5','k11','k14']){const{bereiche}=await KI.festeSaetze({S,pruefung:PJ},g,Object.keys(KS.DATEIEN).map(Number));
+for(const g of ['k8','k5','k11','k14']){const{bereiche}=await KI.festeSaetze({S,pruefung:PJ},g,S.STUFEN.map(s=>s.id));
  for(const[b,l]of Object.entries(bereiche))for(const t of l)neu(g=='k8'&&!b.startsWith('stufe')?'kinder':'kinder-'+g,t)}
 // Dazu, was festeSaetze() der Gerätestimme überlässt, aber fest steht: die Themenliste im Ergebnis der Prüfung
 // Ergebnis der Prüfung: ergebnis().satz für jede Zweier-Aufzählung der Prüfungsthemen und jede Stufe
