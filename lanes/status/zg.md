@@ -205,6 +205,17 @@
     (ResizeObserver, Stimme verstummt) ins Leere. Jetzt bleibt das bisherige Ziel in `#talk` (Test mit Ersatz-`#talk`).
   - Tests: `tests/zeigen-einbau.test.mjs` (Verdrahtung in `say()`, Kasten: ohne ausstehenden Zug nichts, mit Zug Marken, mit
     übrigem Zug nichts), `tests/zeigen-ablauf.test.mjs` (Kennzeichen). Doku `docs/zeigen.md`. Gate grün auf Merge mit main (Stand im Beiblatt).
+- **ZG.10 achter Teil (29.12., 590063f)**: Aufgabenkasten-Texte bei ausstehendem Zug offline geprüft. Zieltext im Kofferpacken
+  (`Ln.zielText`, alle 1957 Zugkarten, `vorfuehrung(…,{eingabe})`): kein eigener Zug aus der Kartenstellung, Lösungsfelder nur
+  markiert, wo der Text sie selbst nennt (2 Fälle „deine Dame steht zentral“) – nichts zu tun. Dabei zwei Fehler in `schritte()`
+  gefunden und behoben: (1) Nach einer Drohung/einem Plan des Gegners mit ausgesetztem Zug lief der nächste Satz in der gedachten
+  Stellung weiter („Gegen ...c5 und ...Db6 … In anderen Lektionen ist hier c4 oder Nf3 das Ziel“ spielte Nf3 nach ...Db6; „Er
+  droht ...Dxf2+. Wie wehrst du …?“). Jetzt beginnt der nächste Satz in der Stellung davor; Plan einer Seite nach echtem Zug läuft
+  weiter. (2) Fehlerkarte „Aus deiner Partie: Sg5 war nicht gut. Was greift der Springer f6 an?“ zeigte bei ausstehendem Zug gar
+  nichts (verdeckter Zug nahm die Frage mit). `VERWORFEN` („war nicht gut/schlecht/ein Fehler/falsch“, „Statt <Zug>“) macht den
+  Satz zur Variante. Vergleich alt/neu über alle `texte()` + Zieltexte: 52 von 15 646 Texten anders, keine Marke weg, keine
+  nicht-Fälle gelockert. Tests: neue Regel in `tests/zeigen.test.mjs` (3 greifen, 2 nicht) und Fehlerkarte mit `vorfuehrung`;
+  beide schlagen mit dem alten Code fehl. Abdeckung in `docs/zeigen.md` neu geschrieben (Textzahl kleiner durch Daten auf main).
 
 ## Annahmen (ohne Rückfrage getroffen)
 
@@ -274,7 +285,10 @@
 
 ## Nächster Schritt
 
-ZG.10 bleibt offen bis 0 offene Fälle. Übrige offene Fragen (104): 45 nennen einen eigenen künftigen Zug („Welcher Turmzug
+ZG.10 bleibt offen bis 0 offene Fälle. Neu offen (docs/zeigen.md, „Kein Text ohne Brett“): 23 Zieltexte, deren Titel den Zug selbst
+nennt („Ziel: Zweispringer mit 4.d3: …“) – verdeckt, und „In anderen Lektionen ist hier …“ fällt mit; Ausweg ohne Textänderung:
+Absatz vor „In anderen Lektionen“ in `Ln.zielText` (lernen.js, nicht Shared) oder Regel „hier“. Ebenso „Noch eine Falle:
+Rochierst du jetzt, …“ (Konditional nach Vorspann) und „...d5 geht vorerst nicht.“. Übrige offene Fragen (104): 45 nennen einen eigenen künftigen Zug („Welcher Turmzug
 bereitet ...e5 vor?“), den `verdeckt()` herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()`
 nicht pauschal lockern); König/Dame ohne prüfbare Beziehung, Mehrzahl („Die Damen stehen sich gegenüber.“), „ist weg“. Tipps
 (109, `node tools/zeigen-abdeckung.mjs --ohne | grep " h –"`) und Kofferpacken (27) sichten – Texte erst nach Ende des
