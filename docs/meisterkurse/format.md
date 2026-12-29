@@ -86,7 +86,7 @@ Gegenlesen und der Zeigen-Schicht im Abspieler. Fragen werden in der Stellung vo
 | `kapitel(K)` | `[{k, nr}]` – erste Schrittnummer je Teil |
 | `texte(K)` | alle Sätze für die Stimme ohne Doppelte (Schritte, Fragen mit `q h t ok w sonst`, Merksatz, Übungen) |
 | `karten(K)` | `[{id:'kurs|<id>|<EPD>|<SAN>', kurs, nr, fen, seite, san, q, t}]` aus Fragen mit `karte:true` |
-| `link(K, nr)`, `ausLink(hash)` | `#kurs=<id>&zug=<nr>` (ohne `zug` bei 1) und zurück `{id, nr}` oder `null` |
+| `link(K, nr)`, `ausLink(hash)` | `#kurs=<id>&zug=<nr>` (immer mit `zug`, Voreinstellung 1) und zurück `{id, nr}` oder `null` (fehlt `zug`: 1) |
 | `kurz(K)` | Kurs nur mit den Teilen aus `kurzfassung` (ab 1); weiterlaufende Teile bekommen ihre Startstellung als `fen` |
 | `stellungen(K)`, `wertVon(W, fen)`, `verlust(W, vor, nach)`, `aussagen(…)`, `epd(fen)`, `anzahl(K)` | Helfer für Werte, Prüfung und Werkzeuge |
 

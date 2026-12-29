@@ -82,7 +82,7 @@ test('Bilder: Fragen ohne Verrat, Antwort mit Zug, laufende Nummer',()=>{const P
 test('Schritte, Kapitel, Link, Kurzfassung',()=>{const S=Ku.schritte(E);assert.equal(S.length,Ku.anzahl(E));assert.deepEqual(S.map(s=>s.nr),S.map((_,i)=>i+1));
  assert.equal(S[8].x,E.teile[1].z[3]);assert.equal(S[9].x.m,'Bxh7+!!');
  assert.deepEqual(Ku.kapitel(E),[{k:'Der Aufbau',nr:1},{k:'Der Fehler des Gegners',nr:6},{k:'Der Überraschungszug',nr:10},{k:'Hier darfst du nicht hineintappen',nr:13}]);
- assert.equal(Ku.link(E,10),'#kurs=probe-e&zug=10');assert.equal(Ku.link(E,1),'#kurs=probe-e');assert.deepEqual(Ku.ausLink('#kurs=probe-e&zug=10'),{id:'probe-e',nr:10});
+ assert.equal(Ku.link(E,10),'#kurs=probe-e&zug=10');assert.equal(Ku.link(E,1),'#kurs=probe-e&zug=1');assert.equal(Ku.link(E),'#kurs=probe-e&zug=1');assert.deepEqual(Ku.ausLink('#kurs=probe-e'),{id:'probe-e',nr:1});assert.deepEqual(Ku.ausLink('#kurs=probe-e&zug=10'),{id:'probe-e',nr:10});
  assert.deepEqual(Ku.ausLink(Ku.link(N)),{id:'probe-n',nr:1});assert.equal(Ku.ausLink('#lektion=x'),null);assert.equal(Ku.ausLink('#kurs=../x'),null);assert.deepEqual(Ku.ausLink('kurs=e-x&zug=-3'),{id:'e-x',nr:1});
  const k=Ku.kurz(E);assert.equal(k.teile.length,1);assert.equal(k.kurzfassung,undefined);assert.equal(k.teile[0].fen,Ku.bilder(E).find(b=>b.nr==10).fen);
  assert.deepEqual(pe(k),[]);assert.equal(Ku.kurz(N),N)});

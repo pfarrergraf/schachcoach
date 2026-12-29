@@ -53,8 +53,8 @@ export function texte(K){const o=[];for(const T of K.teile)for(const x of T.z){i
 // Wiederholungskarten aus Fragen mit karte:true. id stabil über Kurs, Stellung und Zug.
 export const karten=K=>bilder(K).filter(b=>b.frage?.karte).map(b=>{const m=zug(b.fen,ohne(b.frage.m));return{id:`kurs|${K.id}|${epd(b.fen)}|${m.san}`,kurs:K.id,nr:b.nr,fen:b.fen,seite:b.frage.seite,san:m.san,q:b.frage.q,t:b.frage.t}});
 
-// Fester Link: #kurs=<id>&zug=<nr>; ausLink liefert {id, nr} oder null (nr fehlt: 1)
-export const link=(K,nr)=>`#kurs=${encodeURIComponent(K.id??K)}`+(nr>1?`&zug=${nr}`:'');
+// Fester Link: #kurs=<id>&zug=<nr> (nr fehlt: 1); ausLink liefert {id, nr} oder null (zug fehlt: 1)
+export const link=(K,nr=1)=>`#kurs=${encodeURIComponent(K.id??K)}&zug=${nr}`;
 export function ausLink(hash){const p=new URLSearchParams(String(hash||'').replace(/^#/,'')),id=p.get('kurs');if(!id||!/^[a-z0-9-]+$/.test(id))return null;
  const n=parseInt(p.get('zug')||'1',10);return{id,nr:n>0?n:1}}
 
