@@ -297,10 +297,21 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   `coachLauf`; `S.fremd()` gibt `de` mit, und weil „Zur Auswahl“ angehängt wird, stehen die drei Antworten als Reihe (4 Knöpfe),
   die Wahl als Paar (3) – keine Änderung in app.js nötig; „Zur Auswahl“ mitten in der Frage verlässt sauber. Tests:
   `tests/coachpartie-abwaegen-baum.test.mjs` (5, darunter Ausspielen ab London 5…c5 mit Sbd2/Lxb8).
-- Offen: (c) Sprache in „Warum?“ (`kRep`, `kNicht`), Zugkarten, Vertiefung; (d) Absicht des Gegners mit Abdeckung;
-  Browserprüfung 390×800.
+- **Scheibe 4 (bereit a30c8a3, Arbeit in der Elternkante davor):** (c) Sprache. `kette()` („Warum?“) setzt bei einem Zug des Plans
+  einen Kopf gleich nach der Folge, vor die verlockenden Züge (`planKopf`): an Abwägestellungen „Das ist dein Plan.“ + Satz der Tafel
+  (ohne Tafel `planMehr`), am stärkeren Zug `bester` + `planStark` + `bringt`; Zug des Repertoires bis `PLAN_MAX_CP` ohne
+  Materialverlust „Das ist dein Plan. Stockfish sieht noch mehr in {zug}, etwa {cp} Bauern.“ statt `kRep` (darüber bleibt `kRep`),
+  ohne Rangliste mit Abständen davor; Systemzug ohne Verlust `systemWo` + `systemMehr`/`planMehr` statt `kNicht`. In der Übung
+  (`soll`, `mass` linie) bleibt alles wie bisher (wie der Autopilot in `urteil`). `planZug(baum, fen, san, {abstand, pv})` prüft
+  Repertoire-/Systemzug ohne Verlust; die Zugkarte (TE.9-Zweig) nennt einen solchen Zug „Das ist dein Plan.“ + „Das Ziel hier: …“
+  statt „… ist es nicht“ (über `planKarte`, mit typeof wie `ruKarte`, weil te.test.mjs zugKarte losgelöst prüft). Keine Zugkarte
+  steht auf einer Tafelstellung. Musterkarten: der Systemzug läuft dort als Verwechslung (`verwandte`, „Gesucht war“) – das ist die
+  Übung, wie `soll`, unverändert. Vertiefung läuft über `coachLauf`/`vertiefen`, also über `satz` und `kette`; VT.8 `fehlerU` nicht
+  geändert. Keine neuen festen Sätze. Tests: `tests/coachpartie-abwaegen-kette.test.mjs` (8, darunter alle Vorratspakete: kein
+  Repertoirezug und kein Systemzug abwertend), `coachpartie-co5` angepasst (kRep → Plan).
+- Offen: (d) Absicht des Gegners mit Abdeckung; Browserprüfung 390×800; docs/coachpartie.md.
 
 ## Nächster Schritt
 
-CO.11 Scheibe 4: Sprache (c) – an den Abwägestellungen in `kette()` die Abwägung statt `FEST.kRep`, `FEST.kNicht` nicht für
-Systemzüge, Zugkarten (app.js:238) und `unterschied.js` zugUrteil bei Repertoire-/Systemzug. Genaueres im Beiblatt unter `next`.
+CO.11 Scheibe 5: (d) Absicht des Gegners in benannten Stellungen (Begleiter, Baum-Notizen) mit Abdeckung und Lückenliste,
+Browserprüfung 390×800, docs/coachpartie.md, dann Häkchen CO.11. Genaueres im Beiblatt unter `next`.
