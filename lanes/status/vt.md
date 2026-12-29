@@ -27,8 +27,14 @@ Nach 07:45 (Textschluss) keine festen Sätze, Namen oder Titel ändern, bis der 
 - Test `VT.9 Namen` über alle 372 ansagbaren Namen (Lektionen und Folgen wie in `tools/stimme.mjs`): Sperrliste englischer Wörter,
   kein ungebeugtes Adjektiv vor einem Wort, kein stark gebeugtes Adjektiv nach dem Artikel, Artikel passt zum Kopfwort, Ansage höchstens
   zwei Teile, Karte beginnt mit der Namenszeile; dazu 11 feste Beispiele.
-- Nicht abgedeckt: Namen aus `openings.json`, die nur tief in „Mehr wissen“ erreichbar sind (nicht in Lektionen/Folgen); die Regeln
-  greifen dort auch, unbekannte englische Wörter bleiben aber stehen.
+- Ein Zusatz mit Zug hängt ohne Komma an („das London-System mit Le2“); Züge stehen in der Schreibweise der App wie in den
+  übrigen Sätzen.
+- Geprüft außerhalb des Tests: alle 4 Namen in `vertiefung.json` (Ansage über `texte`) sauber. Über alle 3330 Namen in
+  `openings.json` (die App sagt in „Mehr wissen“ live an) bleiben 161 mit einem Wort der Sperrliste, vor allem King's (56),
+  Bishop (36), Queen (16), Double (8), English (7) – nur tief erreichbar, nicht in Lektionen oder Folgen; nächste Fassung.
+- Weitere Anzeigen roher Namen (Shared Files, unter `wiring`): `app.js` `game()` setzt `#title` aus `openings.json` roh
+  (`n.slice(4)`); die Titel in `vorrat/*-folgen.json` nennen nur Eröffnungen, die schon deutsch sind (Caro-Kann, Italienische
+  Partie, Englund-Gambit, Damenbauernspiel, Mittelgambit, Moderne Verteidigung, Slawisch).
 
 30 Beispiele vorher → nachher:
 

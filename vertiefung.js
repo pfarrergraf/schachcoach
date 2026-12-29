@@ -237,9 +237,10 @@ function teile(N){const T=[...N.eroeffnung.split(', '),...(N.variante?N.variante
 const gross=s=>s&&s[0].toUpperCase()+s.slice(1);
 // Artikel nach dem Kopfwort; ohne Kopfwort keiner („Caro-Kann“)
 export function artikel(s){const g=abschnitt(s).g;return g?{m:'der ',f:'die ',n:'das ',p:'die '}[g]:''}
-export const nameText=N=>gross(teile(N).slice(0,2).map(P=>gruppe(P,false)).join(', '));
-export const nameVoll=N=>gross(teile(N).map(P=>gruppe(P,false)).join(', '));
-export const satzName=N=>{const[E,V]=teile(N);return fuell(FEST.name,{name:gruppe(E,true)+(V?', '+gruppe(V,false):'')})};
+const kette=(T,art)=>T.map((P,i)=>gruppe(P,art&&!i)).reduce((a,x)=>a+(/^mit /.test(x)?' ':', ')+x);
+export const nameText=N=>gross(kette(teile(N).slice(0,2),false));
+export const nameVoll=N=>gross(kette(teile(N),false));
+export const satzName=N=>fuell(FEST.name,{name:kette(teile(N).slice(0,2),true)});
 
 // ---------- 2. Abfragen
 export const eintrag=(D,fen)=>D?.e?.[epd(fen)]??null;
