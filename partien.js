@@ -1,9 +1,9 @@
 // Eigene Lichess-Partien: vollständiger Import, Abgleich bei jedem Start, Auswertung im Hintergrund.
 // Liegt in IndexedDB (nicht im Trainingsstand), weil es viele tausend Partien sein können.
-import * as Li from './lichess.js';import {Chess} from './chess.js';import {analyse,quietFor,motor} from './engine.js';import{art,phase,lage,freizug} from'./muster.js';import{eigeneZuege} from'./kompetenz.js';
+import * as Li from './lichess.js';import {Chess} from './chess.js';import {analyse,quietFor,motor} from './engine.js';import{art,phase,lage,freizug} from'./muster.js';import{eigeneZuege} from'./kompetenz.js';import{sk} from'./zugang.js';
 const wait=ms=>new Promise(r=>setTimeout(r,ms)),rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const fin=t=>new Promise((ok,no)=>{t.oncomplete=ok;t.onabort=t.onerror=()=>no(t.error||Error('Der Speicher des Geräts ist voll.'))});
-let dbp;const db=()=>dbp??=new Promise((ok,no)=>{const r=indexedDB.open('sc-partien',2);
+let dbp;const db=()=>dbp??=new Promise((ok,no)=>{const r=indexedDB.open(sk('sc-partien'),2);
  r.onupgradeneeded=v=>{const d=r.result;let g;if(v.oldVersion<1){g=d.createObjectStore('g',{keyPath:'id'});g.createIndex('at','at');g.createIndex('todo','todo');d.createObjectStore('m')}else{d.deleteObjectStore('f');r.transaction.objectStore('m').delete('found');
    // Fassung 1 kannte noch keine Fehlerarten: Partien mit Fehlern noch einmal einreihen
    r.transaction.objectStore('g').openCursor().onsuccess=x=>{const c=x.target.result;if(!c)return;const q=c.value;if(q.n>0){delete q.n;q.todo=rang(q);c.update(q)}c.continue()}}
@@ -43,7 +43,7 @@ async function fetchAll(){const who=Li.account(),old=await meta('who');if(old&&o
  if(!await meta('full')){const o=await edge('next');await Li.stream(o?{until:o}:{},add);await setMeta('full',true)}}
 export async function sync(){if(state.busy||!Li.account()||!('indexedDB'in window))return;state.busy=true;state.msg='';state.at=Date.now();
  const run=async()=>{try{await count();tell();await fetchAll()}catch(e){state.msg=e?.message||'Der Abruf hat nicht geklappt.'}finally{state.busy=false;await count().catch(()=>{});tell()}};
- if(navigator.locks)await navigator.locks.request('sc-partien',{ifAvailable:true},async k=>{if(k)await run();else{state.busy=false;await count().catch(()=>{})}});else await run()}
+ if(navigator.locks)await navigator.locks.request(sk('sc-partien'),{ifAvailable:true},async k=>{if(k)await run();else{state.busy=false;await count().catch(()=>{})}});else await run()}
 // ---------- Auswertung: grob über alle Züge, Verdacht genau nachgerechnet. Läuft nur, wenn Stockfish sonst nichts zu tun hat.
 const cl=x=>Math.max(-1e3,Math.min(1e3,x));
 const quiet=async()=>{while(document.hidden||quietFor()<1500)await wait(400)};
