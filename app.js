@@ -1024,6 +1024,8 @@ async function baumHol(farbe){await lernen();const d=await repDaten();await lwer
 // RU.4: unterschied.js (erst bei Bedarf; lädt es nicht, etwa offline ohne warum.js, bleibt alles wie bisher), unterschied.json und die Bäume beider Farben für Tipp in Stufen, Verwechslung und kurzen Unterschied (Sparring, Kofferpacken,
 // Zugkarten). Ohne Daten bleibt alles wie bisher.
 let Ur=null;const RUB={},ruHol=async()=>{try{Ur??=await import('./unterschied.js')}catch{return null}const U=await need('unterschied','unterschied.json',null),d=await repDaten();if(U&&d)for(const f of['weiss','schwarz'])RUB[f]??=BM[f]||Bm.baum(d,f);return U};
+// CO.11 (PLAN 23.4): ist der Zug auf der Zugkarte ein Zug deines Systems, der nichts verliert? (Bäume wie ruKarte; typeof wie dort)
+const planKarte=(k,m,loss,pv)=>Co.planZug(BM[FB[k.seite]]||RUB[FB[k.seite]],k.fen,m.san,{abstand:loss,pv:[Wl.uci(m),...(pv||[])]});
 const ruKarte=async k=>{const side=k.seite,f=FB[side];let H=null;try{const U=await ruHol(),T=BM[f]||RUB[f];H=U&&T?Ur.hilfe(U,T,k.fen,k.soll):null}catch{}if(!H)return null;
  const hf=Bm.ruHilfe({B,say,pause,alive,de,talk:$('#talk'),hint:sq=>B.hint(sq),stand:LZ},Ur,H,{side,fen:k.fen});return{tipp:hf.tipp,falsch:m=>hf.falsch(m,{spielen:false}),richtig:()=>hf.richtig(LZ,f+' '+Ur.epd(k.fen))}};
 // Begleiter (BE.3, begleiter.js): nur Weiß (Aufbau london-c5), nur gegen den Coach (Bg.darf). Ohne Daten oder ohne Eintrag schweigt er.
@@ -1082,7 +1084,10 @@ async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
   else{// TE.9: kein Lektionstext, Stockfish vergleicht mit dem Sollzug. Nie „bester Zug“ behaupten.
    const SPIELBAR=50,MATT=8500,s=new Chess(k.fen).move(k.soll),[a,b]=new Chess(m.after).isGameOver()?[[],[]]:await Promise.all([m.after,s.after].map(f=>analyse(f,{ms:300}).catch(sonst([]))));alive();
    const x=a[0],y=b[0],loss=x&&y?x.cp-y.cp:null;
-   if(loss!=null&&loss<SPIELBAR){zeig=true;say(`${de(m.san)}. ${loss<=-30?'Spielbar, Stockfish wertet ihn sogar höher':'Spielbar'}. Das Repertoire nimmt hier: ${de(k.soll)}.`);if(W)say(de(W.warum),'');else if(E?.t)say(`${de(k.soll)}. ${E.t}`)}
+   // CO.11 (PLAN 23.4): ein Zug deines Systems, der nichts verliert, heißt nicht „ist es nicht“; die Karte fragt nach dem Lektionszug
+   const plan=loss!=null&&loss>=SPIELBAR&&typeof planKarte=='function'&&planKarte(k,m,loss,x.pv);
+   if(plan){zeig=true;say(`${de(m.san)}. ${Co.FEST.plan}`);say(`Das Ziel hier: ${de(k.soll)}.`);if(W)say(de(W.warum),'');else if(E?.t)say(`${de(k.soll)}. ${E.t}`)}
+   else if(loss!=null&&loss<SPIELBAR){zeig=true;say(`${de(m.san)}. ${loss<=-30?'Spielbar, Stockfish wertet ihn sogar höher':'Spielbar'}. Das Repertoire nimmt hier: ${de(k.soll)}.`);if(W)say(de(W.warum),'');else if(E?.t)say(`${de(k.soll)}. ${E.t}`)}
    else if(x)wl=[`${de(m.san)} ist es nicht.${loss!=null&&Math.abs(x.cp)<MATT&&Math.abs(y.cp)<MATT?` Gegenüber dem Lektionszug kostet das etwa ${(loss/100).toFixed(1).replace('.',',')} Bauern.`:''}`,'trap',`${de(m.san)}. Das ist es nicht.`]
    else say(`${de(m.san)} ist es nicht.`,'trap',`${de(m.san)}. Das ist es nicht.`)}
   await (wl?widerlegt(m,{fen:k.fen,last},{urteil:true,vorab:wl,c:wc}):wrongShow(m,ms,{fen:k.fen,last}));alive();if(zeig){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]])}
