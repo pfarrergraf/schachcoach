@@ -565,7 +565,7 @@ const rep=()=>repertoire(LESSONS,L=>(inRep(L.group)?2:0)+(gel(L)?1:0));
 const play=async o=>{await game(o);tab('home')};
 async function game({side,fen,lvl=S.lvl,ernst}){if(ernst)return ernstGame({side,ernst,lvl});const md=Md.an({art:'spiel',seite:side,fen},MDO);vtAn();await lernen();alive();const c=new Chess(fen||undefined),names=await opens(),H=await human(),R=rep(),help=S.help,G=side=='w'&&!fen&&help<2?await begl():null;alive();
  let prev=null,bad=[],name='',quit=false;const g={bg:new Set,say:0,lastPraise:-9,lastPlan:-9,back:0,crit:0,solved:0,row:0,fast:0,used:new Set,inBook:null,good:0,tries:{},counted:new Set};
- const no=()=>Math.floor(c.history().length/2),last=()=>c.history({verbose:true}).at(-1),nm=()=>{const n=names[c.fen().split(' ').slice(0,3).join(' ')];if(n&&n!=name){name=n;$('#title').textContent=n.slice(4)}};
+ const no=()=>Math.floor(c.history().length/2),last=()=>c.history({verbose:true}).at(-1),nm=()=>{const n=names[c.fen().split(' ').slice(0,3).join(' ')];if(n&&n!=name){name=n;$('#title').textContent=Vt.nameDe(n)}};
  const once=k=>!g.used.has(k)&&g.used.add(k);
  const tell=(k,cls='',must)=>{if(help==2||(!must&&g.say>=10))return false;g.say++;say(satz(k),cls);return true};
  B.set(c.fen(),{side});say(side=='w'?'Du spielst Weiß.':'Du spielst Schwarz.');say(satz(help==2?'partie_start_stumm':'partie_start'));await md;alive();
@@ -1029,7 +1029,7 @@ function kofferBericht(){if(!LZ||!IDX)return'';const sy=IDX.daten.systeme.filter
 const BM={},FB={w:'weiss',b:'schwarz'},repDaten=()=>need('repertoire','repertoire.json',null);
 // Lücken (London gegen frühes …Db6) sind standardmäßig im Sparring: genau diese Linien sollen gelernt werden; der Schalter bleibt
 const bOpt=()=>({mehr:false,zweig:'haupt',luecken:true,...(S.baum||{})});
-async function baumHol(farbe){await lernen();const d=await repDaten();await lwert();if(!d)return null;if(!BM[farbe]){BM[farbe]=Bm.baum(d,farbe);Bm.registriere(K,BM[farbe])}if(farbe=='weiss')await begl();await need('absicht','absicht.json',null);return BM[farbe]}   // CO.12: absicht.json für Sparring (ctxB)
+async function baumHol(farbe){await lernen();const d=await repDaten();await lwert();if(!d)return null;if(!BM[farbe]){BM[farbe]=Bm.baum(d,farbe,{nameDe:Vt.nameDe});Bm.registriere(K,BM[farbe])}if(farbe=='weiss')await begl();await need('absicht','absicht.json',null);return BM[farbe]}   // CO.12: absicht.json für Sparring (ctxB)
 // RU.4: unterschied.js (erst bei Bedarf; lädt es nicht, etwa offline ohne warum.js, bleibt alles wie bisher), unterschied.json und die Bäume beider Farben für Tipp in Stufen, Verwechslung und kurzen Unterschied (Sparring, Kofferpacken,
 // Zugkarten). Ohne Daten bleibt alles wie bisher.
 let Ur=null;const RUB={},ruHol=async()=>{try{Ur??=await import('./unterschied.js')}catch{return null}const U=await need('unterschied','unterschied.json',null),d=await repDaten();if(U&&d)for(const f of['weiss','schwarz'])RUB[f]??=BM[f]||Bm.baum(d,f);return U};

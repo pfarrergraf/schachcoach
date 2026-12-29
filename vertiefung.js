@@ -290,6 +290,12 @@ const kette=(T,art)=>T.map((P,i)=>gruppe(P,art&&!i)).reduce((a,x)=>a+(/^mit /.te
 export const nameText=N=>gross(kette(teile(N).slice(0,2),false));
 export const nameVoll=N=>gross(kette(teile(N),false));
 export const satzName=N=>fuell(FEST.name,{name:kette(teile(N).slice(0,2),true)});
+// ST.3: Name so, wie repertoire.json (nm) und openings.json ihn roh führen („Damenbauernspiel: beschleunigt London-System“, mit oder
+// ohne ECO) -> deutsche Namenszeile wie nameText („Damenbauernspiel, beschleunigtes London-System“). Nur einmal anwenden: auf die
+// Ausgabe noch einmal angewandt, wird manches Kopfwort neu verbunden („ruhige-Variante“)
+export const nameDe=s=>{const m=s?.match(/^(?:[A-E]\d\d )?([^:]+?)(?:: (.+))?$/);return m?nameText({eroeffnung:m[1],...(m[2]?{variante:m[2]}:{})}):s??null};
+// ST.3: alle Namen, die die Übungen aus repertoire.json ansagen („Eröffnung: {name}.“), deutsch und je einmal – die Liste für die Vertonung
+export const namenDe=R=>{const o=new Set;JSON.stringify(R,(k,v)=>{if(k=='nm'&&typeof v=='string')o.add(nameDe(v));return v});return[...o]};
 
 // ---------- 2. Abfragen
 export const eintrag=(D,fen)=>D?.e?.[epd(fen)]??null;

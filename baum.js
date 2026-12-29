@@ -18,8 +18,10 @@ const norm=s=>String(s).replace(/[+#!?]/g,'');
 // ---------- 1. Daten und Positionen
 // baum(daten,'schwarz'|'weiss') -> B. Knotenformat siehe docs/baum.md: g = Gegnerzüge (m, a Anteil, k Art, b Bewertung, c Kosten, n Ziel, t Umstellung, h Hinweis),
 // e = eigener Zug (m, ok, q Quelle, v Verlust in cp, n Ziel, bs Bestrafung), a = andere Zweige, no = Notizen (p Plan, f Falle, fz Fallenzüge, m Muster), u Übergang, tr Zugumstellungen.
-export function baum(daten,farbe){const t=daten?.[farbe];if(!t)throw new Error('Kein Baum für '+farbe);
- return{farbe,seite:t.seite,t,K:t.k,wurzel:t.wurzel,systeme:t.systeme,muster:t.muster||[],pos:null,name:FARBNAME[farbe],sf:daten.sf||null}}
+// ST.3: opt.nameDe übersetzt die rohen Namen der Knoten (nm, wie openings.json) für den Kartentitel; app.js gibt vertiefung.js nameDe
+// mit (baum.js kann vertiefung.js nicht laden: vertiefung -> begleiter -> baum)
+export function baum(daten,farbe,{nameDe=null}={}){const t=daten?.[farbe];if(!t)throw new Error('Kein Baum für '+farbe);
+ return{farbe,seite:t.seite,t,K:t.k,wurzel:t.wurzel,systeme:t.systeme,muster:t.muster||[],pos:null,name:FARBNAME[farbe],sf:daten.sf||null,nameDe}}
 // Alle Züge eines Knotens als [san, Zielknoten]; nur Kanten mit Ziel
 export const zuege=n=>[...(n.g||[]).filter(k=>k.n).map(k=>[k.m,k.n]),...(n.e?.n?[[n.e.m,n.e.n]]:[]),...(n.a||[]).map(a=>[a.m,a.n])];
 // Stellungen: einmal berechnet, erste Ankunft je Knoten (kanonischer Weg). {id, fen, pfad[san], ply, eltern, name}
@@ -47,7 +49,7 @@ export function optionen(B,id){const n=B.K[id],o=[];
 export function anteilText(o){if(o.anteil==null)return null;const p=Math.round(o.anteil*100);const t=p<1?'unter 1':String(p);return o.quelle=='G'?`${t} % bei Großmeistern`:`${t} % der Spieler deiner Stärke`}
 export function notizen(B,id){const n=B.K[id],P=positionen(B).get(id);
  return{plan:n.no?.p||null,falle:n.no?.f||null,fallenZuege:n.no?.fz||null,fallenGegen:n.no?.fa=='g',fallenWert:n.no?.fe??null,muster:n.no?.m||null,uebergang:n.u||null,umstellung:n.tr||null,
-  name:P.name,lektion:n.l||null,linie:n.kf||null,luecke:!!n.lu,ende:n.x||null,system:n.s!=null?B.systeme[n.s]:null}}
+  name:P.name&&(B.nameDe?.(P.name)??P.name),lektion:n.l||null,linie:n.kf||null,luecke:!!n.lu,ende:n.x||null,system:n.s!=null?B.systeme[n.s]:null}}
 // Zug für Zug durch den Baum. Aktueller Stand: id, fen (echte Stellung, auch nach Zugumstellung), last (letzter Zug), hist.
 export function ansicht(B,{start=null}={}){const P=positionen(B);
  const s={B,id:B.wurzel,fen:P.get(B.wurzel).fen,last:null,hist:[]};
@@ -184,7 +186,7 @@ export const zwOffen=(stand,farbe=null)=>Object.entries(stand?.ru?.p||{}).filter
 export function zwHeuteItems(stand,{jetzt=Date.now(),max=1}={}){const d=Ln.tag(jetzt);
  return zwOffen(stand).filter(e=>e.u!==d).slice(0,max).map(e=>({id:'zw|'+e.schluessel,typ:'baum',art:'zwilling',paar:e.schluessel,farbe:e.f,seite:e.f=='weiss'?'w':'b',sek:90}))}
 const gruppe=B=>`Mein Repertoire (${B.name})`;
-export function karte(kat,B,z,ix=null){const P=positionen(B).get(z.id),titel=`Repertoire ${B.name}${P?.name?': '+P.name:''}`,
+export function karte(kat,B,z,ix=null){const P=positionen(B).get(z.id),titel=`Repertoire ${B.name}${P?.name?': '+(B.nameDe?.(P.name)??P.name):''}`,
  ziel={l:'baum:'+B.farbe,art:'main',titel,gruppe:gruppe(B),runde:'baum',nr:z.nr||Math.floor((P?.ply||0)/2)+1},kid=Ln.zugId(z.fen,z.san);let k=kat.karten.get(kid);
  if(!k){const c=new Chess(z.fen),m=c.move(z.san),n=B.K[z.id],ok={};for(const a of n?.e?.ok||[])ok[a]='Auch gut, aber im Repertoire spielst du '+z.san+'.';
   const v=z.vor||vorZuege(B,z.id);k={id:kid,typ:'zug',fen:z.fen,epd:epd(z.fen),soll:m.san,lan:m.lan,seite:B.seite,ok,w:{},ziel:[ziel],vor:v,gruppe:gruppe(B),baum:true};kat.karten.set(kid,k);kat.nach.zug.push(k);

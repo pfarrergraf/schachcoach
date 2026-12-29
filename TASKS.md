@@ -788,7 +788,7 @@ gedachtem Index testen.
   anderen Zugfolge.“); „Dein Zug?“ statt der Zugnummer; Statistik darf stumm bleiben. Nicht mehr sagen als nötig: wiederholte Sätze
   („Dein Zug?“) höchstens einmal je Runde sprechen. Reihenfolge und Dauer im Browser prüfen: Der Lernende darf jederzeit
   ziehen, der Ton bricht dann ab.
-- [ ] ST.3 Eröffnungsnamen: richtiges Deutsch in Schrift und Ton („Beschleunigtes London-System“ statt „beschleunigt
+- [x] ST.3 Eröffnungsnamen: richtiges Deutsch in Schrift und Ton („Beschleunigtes London-System“ statt „beschleunigt
   London-System“); Regel in `vertiefung.js` für Beugung vor dem Nomen, über alle Namen des Repertoires und des Vorrats geprüft. Liste der
   Namen, die in den Übungen vorkommen können, für die Vertonung.
 - [ ] ST.4 `stimme.mjs`: alle neuen Bausteine sammeln (Zahl nennen, Satzteile so geschnitten, dass sie natürlich klingen; Satzmelodie: offene
