@@ -109,7 +109,7 @@
 
 ## Nächster Schritt
 
-ZG.4 bereit. Weiter mit ZG.5: Erklärungen aus Daten mit eigener Folge (Widerlegung, Warum mit `plan.f`, Faustregeln,
+ZG.4 bereit (main mit co/coachpartie hereingeholt, sw.js-Konflikt gelöst, Fassung sc-53, Gate grün). Weiter mit ZG.5: Erklärungen aus Daten mit eigener Folge (Widerlegung, Warum mit `plan.f`, Faustregeln,
 Musterkarten mit `fz`, Taktik-Folge) über dieselbe Vorführung (`vorfuehrung`/`vorZeig` in `app.js`) vorführen, Grund je
 Zug als Satz zum Zug; vorhandene Knöpfe wie „Zeig es“ nutzen die Schicht, kein zweiter Mechanismus. Dabei `warumFrage`
 (`kette.js`, Spur ru beachten) die Stellung vor dem gefragten Zug an `say()` übergeben lassen. Häufigste offene Wendungen
