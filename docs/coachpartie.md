@@ -230,6 +230,25 @@ Die Runde mit `start.linie`:
 Annahme: Wer an einer Stelle der Linie einen gleich guten anderen Zug spielt (4.Sc3 statt Lf4), bekommt die Wahl; „meine“
 spielt normal weiter, die Variante zählt dann nicht. Tests: `tests/coachpartie-falle.test.mjs`.
 
+## Einstiege (CO.4)
+
+- **Gruppenseite** (Eröffnungen → eine Gruppe): unter „Üben“ zuerst „Mit dem Coach spielen“ (`coachLauf` ab Zug 1 des Systems),
+  darunter das Kofferpacken, jetzt „Linien festigen“. Die Gruppen in `lessons.js` und die Systeme in `repertoire.json` heißen
+  verschieden; die Brücke ist fest (`SYSTEM_DER_GRUPPE`, mit Test gegen beide Dateien). `ander` (Gegen Nebenzüge) hat keine
+  Gruppe und darum noch keinen Einstieg; Gruppen mit zwei Systemen (Muster) auch nicht. `baum.js` (Mein Repertoire als Baum)
+  bleibt unverändert.
+- **Ende jeder Lektion**: „Selbst üben“ führt in die Fallen-Runde (`falleAusLektion`). Ohne kritischen Zug (`ab` null) ist das
+  die Übung der Zeile selbst ab dem ersten Zug: der Coach spielt die Züge der Gegenseite, der Kopf nennt keine Falle, und der
+  Satz „Er kann auch anders angreifen“ entfällt (`falleStart` setzt `uebung`). Bei einem Nebenzug heißt die Wahl „Zurück zur
+  Hauptvariante“, und wer die Linie verlässt, hört „Damit hast du die Linie der Übung verlassen.“ statt „… der Falle ausgewichen“.
+  Weitere Pfade der Lektion (`alt`) folgen als nächste Varianten.
+- **Heute**: Baustein `{typ:'coach', system, seite, sek}` aus `heuteItems(items)` im Format von `kette.heuteItems`. Fällig ist
+  ein System, solange es noch keinen eigenen Lernstand gibt (CO.6), wenn der Plan des Tages eine seiner Kofferpacken-Linien zum
+  Prüfen bringt (`typ 'kette'`); das System mit den meisten kommt, höchstens eines, ab 15 Minuten Tagesbudget. `plan.js` bleibt
+  unverändert; `app.js` fügt den Baustein wie Kofferpacken und Sparring in den Plan ein (eine Zeile, Startgröße zählt: TE.7).
+- Beide Abläufe holen ihre Quellen an einer Stelle (`coLauf` in `app.js`): Baum, `human.json`, `book.json`, Warum, Rechnung
+  im Browser, Stockfish auf der Stufe. Der Vorrat (Spur vr) kommt dort und in `gegnerKandidaten` hinzu, sobald er auf main liegt.
+
 ## Feste Sätze
 
 `Co.FEST`. Sätze ohne `{…}` sind fest und können aufgenommen werden; Sätze mit Zug oder Zahl bleiben stumm.

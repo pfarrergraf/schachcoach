@@ -5,7 +5,7 @@ import * as V from './voice.js';import {repertoire,endgame,pieces,planKeys,endKe
 import * as Vt from './vertiefung.js';import * as Vl from './vertiefung-lauf.js';
 import {LESSONS,PATH,REP} from './lessons.js';import * as Vr from './varianten.js';import {de,principle,line as pvLine,mv,THEME,NAME} from './explain.js';
 import * as Zg from './zeigen.js';
-import * as Co from './coachpartie.js';import {fallenLauf} from './coachpartie-lauf.js';
+import * as Co from './coachpartie.js';import {fallenLauf,coachLauf,coachKnopf} from './coachpartie-lauf.js';
 const $=s=>document.querySelector(s),key=f=>f.split(' ').slice(0,4).join(' '),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>ymd(new Date()),rnd=a=>a[Math.random()*a.length|0];
 const DAY=864e5,datum=()=>{const d=new Date();return`${['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'][d.getDay()]}, ${d.getDate()}. ${['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'][d.getMonth()]}`.toUpperCase()};let K=null,LZ=null,PC=null,LP=null,IDX=null;
@@ -197,7 +197,7 @@ async function folgeZeig(m,W,back,knopf,{vor=false,schluss,pointe=null,nach=null
   for(let i=0;;i++){let s=L?L.da(i):W.schritte[i]??null;if(s===null)break;if(i){await choose([['Weiter',1,1]]);alive()}
    if(s===undefined){s=await rechnend(()=>L.schritt(i));alive();if(!s)break}
    if(pointe&&i&&s.seite==ps&&(L?L.W:W).fertig){const fr=!!ent&&ent.n<Wl.K.ENTSCHEIDUNG_MAX&&!ent.gesehen.has(s.fen),p=await pointeBei(L?L.W:W,i,pointe,fr);alive();if(p)await(fr?entscheidZeig(p,s,pointe,ent):pointeZeig(p,s,pointe))}const z=Wl.zug(s.fen,s.uci),p=[[z.from,z.to,...s.seite=='a'&&!vor?[RED]:[]]];
-   B.arrows(p);ank=0;say(`${wer(s.fen,ich)} ${de(s.satz)}`,'');await still(700);B.set(z.after,{last:z});tick();B.arrows(p)}
+   B.arrows(p);ank=0;say(`${wer(s.fen,ich)} ${de(Wl.zeigSatz(s))}`,'');await still(700);B.set(z.after,{last:z});tick();B.arrows(p)}
   const E=(L?L.W:W).ergebnis,gew=E.art!='nichts';
   ank=0;say(de(E.satz),gew?vor?'good':'trap':'');const t=schluss===undefined?Wl.FEST.fehler.replace('{zug}',m.san):schluss;if(gew&&t)say(de(t),'');if(nach){await nach();nach=null}
   const k=await choose([['Nochmal zeigen','z'],[knopf||'Noch einmal versuchen','n',1]]);alive();if(k=='n')break}
@@ -378,12 +378,15 @@ async function merkSag(fen,c,{pointe=false,regel=null}={}){const g=()=>impuls(fe
 // BE.26: Zeile pv ab fen statt des alten Einzeilers aus gain(): der erste Zug mit seinem Grund (Bausteine wie ein Schritt der Folge)
 // und das Ergebnis vom Brett entlang der Zeile (Wl.vorschau, keine Rechnung); „noch kein Material“ nur mit nichts. -> Text | ''
 function zeile(fen,pv,{nichts=false}={}){const m=pv?.length?Wl.zug(fen,pv[0]):null;if(!m)return'';const E=Wl.vorschau(fen,pv,Wl.K.FOLGE_MAX);
- return[de(Wl.satz({fen,san:m.san,b:Wl.bausteine(fen,m.san,pv[2]??null,true)})),nichts||E.art!='nichts'?de(E.satz):''].filter(Boolean).join(' ')}
+ return[zugSatz(fen,m.san,pv[2]),nichts||E.art!='nichts'?de(E.satz):''].filter(Boolean).join(' ')}
 // BE.26: Erklärung nach jeder Karte „sicher oder Fehler“ (Partieblick, auch mit eigenen Zügen; Kontrast; Sicher oder Falle), ohne
 // eigenes Urteil: das sagt die Karte (sonst doppelt, BE.13). m = Zug auf fen, fehler = der Zug verliert etwas (laut Karte).
-// Fehler: die Widerlegung Zug um Zug mit Begründung und Ergebnis (stueckweise, erster Schritt nach einer Rechnung, BE.15). Gewinnt
-// der Gegner entlang der Zeile des Zugs nichts (verpasste Chance, Stellung verschlechtert; verpasst wie BE.14), keine Folge stiller
-// Züge, sondern KARTE.chanceGrund und der beste Weg als Zeile mit Pfeil; dafür vorab alle Züge vor dem Zug (dieselbe Rechnung wie „Mehr“).
+// Fehler (BE.33): Fehlerkarten zeigen nur Züge, die wirklich etwas verlieren (Wl.verliert; verpasste Chancen kommen in dieser Frage nicht
+// vor), also gibt es hier keinen Satz zur verpassten Chance. Nach einer Rechnung mit allen Zügen vor dem Zug, ohne „Mehr“: Gewinnt der Gegner
+// entlang der Zeile des Zugs Material oder setzt matt (vorschau, FOLGE_MAX wie die Folge), zuerst dieses Ergebnis, dann der beste Weg mit
+// Grund (zeile), dann die Widerlegung Zug um Zug (stueckweise, BE.15). Sonst (der Zug kostet Stellung, nicht Material) keine Folge stiller
+// Züge: die Lage danach (nur „schlechter“ oder „verloren“, sonst kein Satz), die stärkste Antwort des Gegners aus derselben Zeile, der beste
+// Weg mit Grund und Pfeil auf der Stellung vor dem Zug. Ohne Rechnung (Engine aus, Fehlschlag) die Widerlegung als Folge.
 // Sicher (BE.32, nach richtigem wie falschem Urteil): eine Rechnung mit allen Zügen nach dem Zug; daraus in dieser Reihenfolge, was der
 // Zug leistet („Dein Zug: …“, beim stillen Zug die Absicht), warum die naheliegenden Schläge und Schachs des Gegners nichts gewinnen
 // (schlaege; der erste verlockende mit seiner Widerlegung als Folge; gibt es keine, KARTE.keinSchlag), die stärkste Antwort des
@@ -398,7 +401,7 @@ function zeile(fen,pv,{nichts=false}={}){const m=pv?.length?Wl.zug(fen,pv[0]):nu
 // -> {l:[{san, uci, cp, t, verlust?}], n: Zahl der Schläge und Schachs vor dem Wegfallen (0: KARTE.keinSchlag)}
 // Satz zum eigenen Zug san auf fen (weiter = dein Zug danach, für 'vor'): Bausteine wie ein Schritt der Folge; ohne Baustein die Absicht
 // („Sf3. Du entwickelst den Springer.“) statt „ist ein stiller Zug“, wo es eine gibt
-function zugSatz(fen,san,weiter=null){const b=Wl.bausteine(fen,san,weiter??null,true),a=!b.length&&Wl.absichtSatz(Wl.absicht(fen,san));return a?`${de(san)}. ${a}`:de(Wl.satz({fen,san,b}))}
+function zugSatz(fen,san,weiter=null){const b=Wl.bausteine(fen,san,weiter,true);return de(b.length?Wl.satz({fen,san,b}):Wl.stillSatz(fen,san,weiter)??san+'.')}
 const WERT={p:1,n:3,b:3,r:5,q:9,k:0};
 function schlaege(fen,m,w){const fl=Wl.flach(m.after),V=Wl.verlockende(m.after,w,null),vz=new Map(V.map(v=>[v.uci,v]));
  const K=w.z.map(e=>({e,z:Wl.zug(m.after,e.uci)})).filter(({e,z})=>vz.has(e.uci)||(z.captured||/[+#]$/.test(z.san))&&(z.captured&&z.to==m.to||Wl.naheliegend(m.after,e.uci,fl)));
@@ -411,9 +414,10 @@ async function urteilErklaer(fen,m,fehler,{stat=null,c=new Map()}={}){const halt
  const alle=f=>rechnend(()=>rechner(URTEIL_BIS,c)(f,{alle:true})).catch(sonst(null)).then(r=>(alive(),r?.length?{r,w:Wl.lies(f,r)}:null));
  const folgeAb=async(z,o,b)=>{let F=null;try{if(await rechnend(()=>(F=stueckweise(z.after,rechner(URTEIL_BIS,c))).schritt(0))){alive();await folgeZeig(z,F,b,'Weiter',o);return true}}finally{halt(F)}alive();return false};
  if(new Chess(m.after).isGameOver()){if(stat)say(stat,'stat',null);return}
- if(fehler){const V=await alle(fen),b=V&&verpasst({w:V.w,uci:Wl.uci(m)},m)&&Wl.zug(fen,V.w.z[0].uci);
-  if(b){ank=0;say(KARTE.chanceGrund,'');say(KARTE.best,'stat');say(zeile(fen,V.w.z[0].pv,{nichts:true}),'');B.set(fen);B.arrows([[b.from,b.to]])}
-  else if(!await folgeAb(m,{},back))await antwortZeig(m.after)}
+ if(fehler){const V=await alle(fen),u=Wl.uci(m),ich=V?.w.z.find(e=>e.uci==u),bz=V?.w.z[0],z=bz&&bz.uci!=u&&Wl.zug(fen,bz.uci),E=ich&&Wl.vorschau(m.after,ich.pv.slice(1),Wl.K.FOLGE_MAX),wo=ich&&Wl.wort(ich.cp),
+   weg=()=>{if(z){ank=0;say(KARTE.best,'stat');say(zeile(fen,bz.pv),'')}};
+  if(E&&E.art=='nichts'){if(/schlechter|verloren/.test(wo)){ank=0;say(KARTE['danach '+wo],'')}await antwortZeig(m.after,ich.pv[1]&&{pv:ich.pv.slice(1)});weg();if(z){B.set(fen);B.arrows([[z.from,z.to]])}}
+  else{if(E){ank=0;say(de(E.satz),'')}weg();if(!await folgeAb(m,{},back))await antwortZeig(m.after)}}
  else{const A=await alle(m.after),w=A?.w,b=w?.z[0];ank=0;say(`${KARTE.deinZug} ${zugSatz(fen,m.san,b?.pv[1])}`,'');
   if(b){const S=schlaege(fen,m,w);let F=false;if(!S.n)say(KARTE.keinSchlag,'');
    for(const v of S.l){const vm=Wl.zug(m.after,v.uci);if(v.t!='verlockend'){say(`${KARTE.gegner} ${de(KARTE[v.t].replace('{zug}',vm.san))}`,'');continue}
@@ -567,9 +571,11 @@ function ernstHTML(r,kopf,side){const card=f=>{const m=new Chess(f.fen).move(f.s
 // mit r = erste Zeile einer Rechnung, die es schon gibt).
 const urteilFrage=san=>`Dein Zug: ${de(san)}. ${satz('uebung_urteil')}`;
 async function antwortZeig(fen,r=null){if(!new Chess(fen).moves().length)return;if(!r){[r]=await analyse(fen,{ms:300});alive()}const u=r?.pv?.[0],m=u&&new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)return;say(`Stärkste Antwort deines Gegners: ${de(m.san)}.`);await show([m])}
-// Sicher oder Fehler? Echte Züge aus der Statistik beurteilen
-async function judge(){await lernen();alive();const G=X.F.filter(x=>x.art=='gut'),E=X.F.filter(x=>x.art!='gut'&&x.lg!='verloren');if(G.length>=5&&E.length>=5)return urteil(G,E);const H=await human();alive();const want=Math.random()<.5,P=Object.keys(H),top=h=>h[1].reduce((a,m)=>m[2]!=null&&(!a||m[2]>a[2])?m:a,null);let f,q,bm;
- for(let i=0;i<4e3;i++){f=P[Math.random()*P.length|0];const h=H[f],b=top(h);if(h[0]<150||!b||Math.abs(b[2])>250)continue;const l=h[1].filter(m=>m[2]!=null&&m[1]>=.06&&(want?b[2]-m[2]>=180:b[2]-m[2]<=30));if(l.length){q=rnd(l);bm=b;break}}
+// Sicher oder Fehler? Echte Züge aus der Statistik beurteilen. BE.33: als Fehler nur Züge, die wirklich etwas verlieren (Wl.verliert: Wert
+// danach höchstens -1,5), nicht schon jeder Zug mit Abstand zum besten (verpasste Chance); eigene Fehler nur, wenn sie Material kosten
+// (muster.js: einsteller, drohung, aufgemacht, matt) oder Wl.verliert.
+async function judge(){await lernen();alive();const G=X.F.filter(x=>x.art=='gut'),E=X.F.filter(x=>x.art!='gut'&&x.lg!='verloren'&&(/^(einsteller|drohung|aufgemacht|matt)$/.test(x.art)||Wl.verliert(x.nach)));if(G.length>=5&&E.length>=5)return urteil(G,E);const H=await human();alive();const want=Math.random()<.5,P=Object.keys(H),top=h=>h[1].reduce((a,m)=>m[2]!=null&&(!a||m[2]>a[2])?m:a,null);let f,q,bm;
+ for(let i=0;i<4e3;i++){f=P[Math.random()*P.length|0];const h=H[f],b=top(h);if(h[0]<150||!b||Math.abs(b[2])>250)continue;const l=h[1].filter(m=>m[2]!=null&&m[1]>=.06&&(want?b[2]-m[2]>=180&&Wl.verliert(m[2]):b[2]-m[2]<=30));if(l.length){q=rnd(l);bm=b;break}}
  if(!q)return;const c=new Chess(f+' 0 1'),side=c.turn(),h=H[f];B.set(c.fen(),{side});await pause(700);const m=c.move(q[0]);B.set(c.fen(),{last:m});tick();ask(urteilFrage(m.san));const t0=performance.now(),v=await choose([['Sicher',false],['Verliert etwas',true]]);alive();ask('');const good=v==want;S.ju??=[0,0];S.ju[1]++;if(good)S.ju[0]++;LZ&&Ln.log(LZ,{k:'a',y:'blick',o:+good,s:Math.round((performance.now()-t0)/100)/10});done('jud');
  if(good)say(satz('urteil_richtig'),'good');else say(satz(want?'urteil_falsch_fehler':'urteil_falsch_sicher'),'trap');
  await urteilErklaer(f+' 0 1',m,want,{stat:`${pct(q[1])} spielen ${de(q[0])}, gezählt in ${h[0].toLocaleString('de')} Partien.${want?` Besser war ${de(bm[0])}.`:''}`});return good}
@@ -712,8 +718,8 @@ async function tue([a,k,f]){const kp=a=='kur'?x=>kompetenzenFehler(x).includes(k
  if(a=='heim'){const l=PL?.st?.[k]||[],z=S.vz||[],x=l.find(x=>!z.includes(x.id))||l.slice().sort((a,b)=>z.indexOf(a.id)-z.indexOf(b.id))[0];if(!x)return leer();await verwerten({...x,vf:x.fen});const h=S.hm??={};h[x.id]=(h[x.id]||0)+1;return save()}if(a=='urteil')return judge();if(a=='verwerten'){const[x]=verspielt();return x?verwerten(x):leer()}
  if(a=='matt'){const l=k.split(',').map(id=>MATTS.find(m=>m.id==id)).filter(Boolean);return matt(l.find(m=>!sitzt(m.id))||l.sort((a,b)=>mtS(a.id).n-mtS(b.id).n)[0])}
  if(a=='endspiel'){const E=ENDSPIELE.find(e=>e.id==k)||rnd(ENDSPIELE),r=await ending(E);alive();Ln.antwort(LZ,K.karten.get('e|'+E.id),r);save();return r}if(a=='lektion')return lesson(LESSONS.find(l=>l.id==k)||nextLesson());if(a=='coach'){const x=LESSONS.find(l=>l.id==k);return play({side:x?.side||(/^[wb]$/.test(k)?k:rnd(['w','b'])),fen:x?endFen(x):undefined})}}
-// Ja-Nein-Paare (pruef.json, kontrast.json), erst bei Bedarf geladen, nicht in sw.js
-const J={},ladePaare=n=>J[n]??=fetch(n).then(r=>r.json()).then(j=>j.paare.map(paar)).catch(()=>{delete J[n];return null});
+// Ja-Nein-Paare (pruef.json, kontrast.json), erst bei Bedarf geladen, nicht in sw.js; ohne die Fehlerpaare in chance (BE.33: Zug verliert nichts)
+const J={},ladePaare=n=>J[n]??=fetch(n).then(r=>r.json()).then(j=>j.paare.filter(p=>!j.chance?.includes(p[0])).map(paar)).catch(()=>{delete J[n];return null});
 async function paarFrage(p){const c=new Chess(p.fen),side=c.turn();B.set(p.fen,{side});await pause(600);const m=c.move(p.zug);B.set(c.fen(),{last:m});tick();ask(urteilFrage(m.san));const t0=performance.now();let v=await choose([['Sicher','sicher'],['Verliert etwas','fehler']]);alive();let s=null;
  if(v=='fehler'){ask(satz('paar_strafe'));acts([['Doch sicher',()=>pend({sicher:1})]]);const a=await input(c.turn());alive();acts([]);if(a.sicher){v='sicher';B.can=null}else s=a.m.san}ask('');return{id:p.id,urteil:v,strafe:s,ms:Math.round(performance.now()-t0)}}
 // Form D: eine Stellung mit sicherem und fehlerhaftem Zug, Rückmeldung sofort
@@ -843,12 +849,13 @@ function jetzt(){const f=(PF?`<p class="soft" role="alert" style="margin:20px 16
 function planListe(){const p=PS();if(!p)return'';const n=S.pn||10,l=PL.s.slice(0,n);return`<h3 class="sec">Dein Plan zu 2000</h3>${PL.s.length>10?`<div class="seg" id="pn" role="group" aria-label="Länge des Plans" style="margin-top:0">${[10,20,50,100].filter(x=>x<=PL.s.length||x==10).map(x=>`<button data-n="${x}" aria-pressed="${n==x}" class="${n==x?'on':''}">${x}</button>`).join('')}</div>`:''}<div class="list" style="margin-top:12px">${l.map((s,i)=>`<details class="${p.done[s.t]?'ok':''}"><summary><span>${i+1}. ${esc(s.t)}</span></summary><p>${esc(s.d||'')}</p>${s.w?`<p class="soft">Warum: ${esc(s.w)}</p>`:''}${p.done[s.t]?`<button data-auf="${i}">Wieder öffnen</button>`:`${stand(i)[2]?`<p class="soft">Stand: ${esc(stand(i)[2])}</p>`:''}<div class="kn">${TUN[s.x[0]]?`<button class="p" data-w="${i}">${TUN[s.x[0]]}</button>`:''}<button data-ok="${i}">Abhaken</button></div>`}</details>`).join('')}</div>
  ${PL.blick?.length?`<h3 class="sec">Fünf Blicke auf dein Spiel</h3><div class="list">${PL.blick.map(b=>`<details><summary><span>${esc(b.t)}</span></summary>${b.p.map(x=>`<p>${esc(x)}</p>`).join('')}</details>`).join('')}</div>${PL.hin?`<p class="soft" style="margin:8px 16px 0;font-size:13px">${esc(PL.hin)}</p>`:''}`:''}`}
 // ---------- Geführte Einheit (Planer: lernen.js)
-const LBL={kapitel:'Kapitel',plan:'Plan',blitz:'Musterblitz',zug:'Wiederholung',fehler:'Dein Fehler',taktik:'Taktik',sicher:'Sicher oder Falle?',endspiel:'Endspiel',lektion:'Neue Lektion',kette:'Eröffnungslinie',baum:'Sparring'};
+const LBL={coach:'Coach-Partie',kapitel:'Kapitel',plan:'Plan',blitz:'Musterblitz',zug:'Wiederholung',fehler:'Dein Fehler',taktik:'Taktik',sicher:'Sicher oder Falle?',endspiel:'Endspiel',lektion:'Neue Lektion',kette:'Eröffnungslinie',baum:'Sparring'};
 const lbl=it=>it.typ=='plan'?it.t:it.typ=='baum'?`Sparring ${Bm.FARBNAME[it.farbe]}`:LBL[it.typ];
 const fokus=()=>{const g=[...new Set(LESSONS.map(l=>l.group))].filter(inRep);return g.length?g:null};
 function planNeu(){LZ.th=S.th;const g=Pr.gewichte(Pr.profil(),extraDenk()),mins=budget()/60,ps=planSchritte(mins),ks=kurSchritte(Math.max(0,mins-ps.reduce((a,x)=>a+x.sek,0)/60)),p=Ln.plane(LZ,K,{minuten:mins,fokus:fokus(),taktikzahl:S.r,schritte:[...ps,...ks],...(g?{fehlerGewicht:g.fehler,haeufigsterDenkfehler:g.haeufigster}:{})})
  if(IDX){const k=Kt.heuteItems(LZ,IDX,{fokus:fokus(),max:budget()>=900?2:1});if(k.length){p.items.splice(Math.min(1,p.items.length),0,...k);p.text=`${p.text} ${k.length} ${k.length==1?'Eröffnungslinie':'Eröffnungslinien'} zum Prüfen.`}}
  if(LZ){const b=Bm.heuteItems(LZ,[{farbe:'schwarz',seite:'b'},{farbe:'weiss',seite:'w'}],{max:budget()>=600?1:0});if(b.length){p.items.splice(Math.min(2,p.items.length),0,...b);p.text=`${p.text} Sparring ${Bm.FARBNAME[b[0].farbe]}.`}}
+ if(budget()>=900)p.items.splice(3,0,...Co.heuteItems(p.items));
  if(LZ){const kp=LZ.kap?.vorstoss,n=kp?KAP_FAELLIG(kp):0;if(n>=2){p.items.splice(Math.min(2,p.items.length),0,{typ:'kapitel',id:'vorstoss',sek:240});p.text=`${p.text} ${n} Fallen aus dem Kapitel Vorstoß.`}}return p}
 const plan=()=>PC&&PC.day==today()?PC.p:(PC={day:today(),p:planNeu()}).p;
 // Ein Plan-Eintrag ausführen. Rückgabe: {ok} für Karten (schnelles Weiterschalten bei Treffern)
@@ -856,6 +863,7 @@ async function stepItem(it,se){if(it.typ=='kapitel'){const t0=Date.now();await k
  if(it.typ=='blitz'){await musterblitz(se);return{}}
  if(it.typ=='plan'){const t0=performance.now(),r=await tue(it.x);alive();se.zugabe((performance.now()-t0)/1e3);pruefPlan();return{idee:r?.idee}}   // BE.19: Fehlerkarte der Kur
  if(it.typ=='baum'){const T=await baumHol(it.farbe);alive();if(T){const t0=Date.now();await Bm.baumSparring(ctxB(),T,bOpt());alive();se.zugabe((Date.now()-t0)/1e3)}return{}}
+ if(it.typ=='coach'){const t0=Date.now();await coLauf(it.system);alive();se.zugabe((Date.now()-t0)/1e3);return{}}
  if(it.typ=='kette'){await lwert();const t0=Date.now(),r=await Kt.pruefen(ctxK(),it.linie);alive();se.zugabe((Date.now()-t0)/1e3);
   const v=await choose([...(r.tiefe<r.von?[['Fehler wiederholen','f',r.tiefe<it.tiefe]]:[]),...(r.tiefe<it.tiefe?[['Block noch einmal lernen','l']]:[]),['Weiter','x',r.tiefe>=it.tiefe]]);alive();
   if(v=='f'){const t1=Date.now();await Kt.fehlerRunde(ctxK(),it.linie,r);alive();se.zugabe((Date.now()-t1)/1e3);await choose([['Weiter','x',1]]);alive()}
@@ -875,7 +883,7 @@ const lwert=()=>'lw' in D?Promise.resolve(D.lw):load('linien-wert.json').then(v=
 const SZ=g=>/^Sizilianisch: (Beschleunigter Drache|gegen Nebenvarianten)/.test(g);   // Sizilianisch im Kofferpacken = Beschleunigter Drache + Nebenvarianten
 const KS=g=>IDX?IDX.daten.systeme.filter(s=>SZ(g)?SZ(s.gruppe):s.gruppe==g).map(s=>s.id):[];
 function kk(g){const ids=KS(g);if(!ids.length)return'';const st=ids.map(i=>Kt.systemStand(LZ,IDX,i)),h=Kt.status(LZ,IDX,IDX.sys.get(ids[0]).linien[0].id),n=st.reduce((a,x)=>a+x.linien.length,0),ok=st.reduce((a,x)=>a+x.gesichert,0),f=st.reduce((a,x)=>a+x.faellig,0);
- return`<button class="les kk" data-k="${esc(g)}"><span class="tx"><b>Kofferpacken</b><small>${h.rekord?`Rekord Hauptlinie ${h.rekord} von ${h.laenge} Zügen`:'Linien Zug für Zug lernen'} · ${ok} von ${n} gesichert</small><span class="pb" aria-hidden="true"><i style="--v:${h.laenge?Math.min(100,Math.max(h.rekord,h.gelernt)/h.laenge*100):0}%"></i></span></span>${f?'<em class="verw">fällig</em>':''}</button>`}
+ return`<button class="les kk" data-k="${esc(g)}"><span class="tx"><b>Linien festigen</b><small>${h.rekord?`Rekord Hauptlinie ${h.rekord} von ${h.laenge} Zügen`:'Linien Zug für Zug lernen'} · ${ok} von ${n} gesichert</small><span class="pb" aria-hidden="true"><i style="--v:${h.laenge?Math.min(100,Math.max(h.rekord,h.gelernt)/h.laenge*100):0}%"></i></span></span>${f?'<em class="verw">fällig</em>':''}</button>`}
 function koffer(g){start('Kofferpacken',async()=>{await lernen();await lwert();alive();const ids=KS(g);if(!ids.length){say('Dafür gibt es noch keine Linien.');await choose([['Zurück',1,1]]);alive();return tab('lessons')}
  Kt.registriere(K,IDX,{systeme:ids});let md='lernen';
  for(;;){fin(true);$('#talk').replaceChildren();ask('');line('');const w=await Kt.kettenWahl(ctxK(),{systeme:ids,block:S.kblock||5,modus:md});alive();if(!w)return tab('lessons');S.kblock=w.block;md=w.modus;save();
@@ -888,8 +896,8 @@ function zeigMir(id){const F=Fo.FOLGEN.find(f=>f.id==id),l=Fo.FOLGEN.filter(f=>f
  vtKnopf({folge:F.id});const v=await choose([N&&['Nächste Folge','n',1],['Noch einmal','w'],['Selbst üben','k',!N],['Fertig','x']].filter(Boolean));alive();if(v=='n')return zeigMir(N.id);if(v=='k'){const f=Co.falleAusFolge(F,{weiss:await baumHol('weiss'),schwarz:await baumHol('schwarz')});alive();return f?fallen(f):koffer(F.gruppe)}if(v=='x')return tab('lessons')}})}
 // CO.3: Fallen-Runde (coachpartie-lauf.js): der Coach stellt die Falle, du spielst selbst, Variante für Variante. Quellen wie baumSparring;
 // gerechnet wird wie beim Urteil (je Aufruf eine neue Zeitgrenze, ein Speicher), der Gegner außerhalb der Linie wie in der Partie
-function fallen(f){start('Selbst üben',async()=>{const T={weiss:await baumHol('weiss'),schwarz:await baumHol('schwarz')},H=await human(),Bk=await book(),c=new Map;alive();
- await fallenLauf(ctxB(),f,{baum:T,mensch:H,buch:Bk,warum:D.warum,rechne:(x,o={})=>rechner(URTEIL_BIS,c)(x,o),spiele:x=>gegner(new Chess(x),H,S.lvl)});alive();tab('lessons')})}
+const coLauf=async f=>{const T={weiss:await baumHol('weiss'),schwarz:await baumHol('schwarz')},H=await human(),Bk=await book(),c=new Map,q={baum:T,mensch:H,buch:Bk,warum:D.warum,rechne:(x,o={})=>rechner(URTEIL_BIS,c)(x,o),spiele:x=>gegner(new Chess(x),H,S.lvl)};alive();return f.pfad?fallenLauf(ctxB(),f,q):coachLauf(ctxB(),{system:f},q)};
+function fallen(f){start(f.pfad?'Selbst üben':'Mit dem Coach spielen',async()=>{await coLauf(f);alive();tab('lessons')})}
 // ---------- Kapitel (kapitel.js): eine Variante ganz lernen, zuschauen und selbst spielen
 const KAPN=['vorstoss'],KD={},KAP_FAELLIG=st=>Object.values(st.f).flatMap(x=>Object.values(x)).filter(x=>x.t<=Ln.tag()).length;
 async function kapHol(id){await lernen();if(!KD[id]){const[m,d,f]=await Promise.all([import('./kapitel/'+id+'.js'),load('kapitel/'+id+'.json'),load('kapitel/'+id+'-folgen.json')]);KD[id]={T:Kp.lade(m.KAPITEL,d),K:m.KAPITEL,folgen:[...m.KAPITEL.folgen,...f.folgen],wert:f.wert}}return KD[id]}
@@ -1054,7 +1062,7 @@ const PAGES={
 ${S.hist.length?'':`<h3 class="sec">Wie gut löst du Taktikaufgaben?</h3><div class="card"><p class="soft" style="margin:0">Wähle deine ungefähre Lichess-Aufgabenwertung. Sie passt sich danach von selbst an.</p><div class="seg" id="rt" role="group" aria-label="Aufgabenwertung">${[1200,1400,1600,1800,2000].map(x=>`<button data-r="${x}" aria-pressed="${S.r==x}" class="${S.r==x?'on':''}">${x}</button>`).join('')}</div></div>`}
  <h3 class="sec">Dein Weg zu 2000</h3><div class="card"><p>${esc(stage())}</p><div class="big"><span><b>${S.r}</b>Taktikzahl</span><span><b>${LZ?LESSONS.filter(gel).length:'–'}/${LESSONS.length}</b>Lektionen</span><span><b>${n}</b>${n==1?'Tag':'Tage'} in Folge</span></div></div><div id="tr"></div></div>`},
  lessons(){if(og?.startsWith('#kap-'))return kapSeite(og.slice(5));const g=groups(),side=S.es||'w',sd=o=>g[o][0].side==side;
-  if(og&&og!='#fallen'&&g[og]){const l=g[og];return`<div class="pg"><button class="bk" data-bk><i></i>Eröffnungen</button><h2 class="lt">${esc(gname(og))}</h2><div class="list">${sw(inRep(og),'data-rep','Im Repertoire','Neue Lektionen im Training kommen aus deinem Repertoire.')}</div>${Fo.von(og).length?`<h3 class="sec">Zeig mir: zuschauen und verstehen</h3>${zm(Fo.von(og))}`:''}${LZ&&KS(og).length?`<h3 class="sec">Auswendig lernen</h3><div class="list">${kk(og)}</div>`:''}<h3 class="sec">Lektionen</h3><div class="list">${l.map(L=>`<button class="les" data-l="${L.id}"><span class="tx"><b>${esc(L.title)}</b><small>${gel(L)?`${(K.lek.get(L.id)||[]).length} Karten${kd(L)?`, ${kd(L)} heute fällig`:''}`:LZ?'neu':''}</small></span><em class="${L.kind}">${TL[L.kind]}</em></button>`).join('')}</div></div>`}
+  if(og&&og!='#fallen'&&g[og]){const l=g[og];return`<div class="pg"><button class="bk" data-bk><i></i>Eröffnungen</button><h2 class="lt">${esc(gname(og))}</h2><div class="list">${sw(inRep(og),'data-rep','Im Repertoire','Neue Lektionen im Training kommen aus deinem Repertoire.')}</div>${coachKnopf(og,LZ?kk(og):'')}${Fo.von(og).length?`<h3 class="sec">Zeig mir: zuschauen und verstehen</h3>${zm(Fo.von(og))}`:''}<h3 class="sec">Lektionen</h3><div class="list">${l.map(L=>`<button class="les" data-l="${L.id}"><span class="tx"><b>${esc(L.title)}</b><small>${gel(L)?`${(K.lek.get(L.id)||[]).length} Karten${kd(L)?`, ${kd(L)} heute fällig`:''}`:LZ?'neu':''}</small></span><em class="${L.kind}">${TL[L.kind]}</em></button>`).join('')}</div></div>`}
   if(og=='#fallen')return`<div class="pg"><button class="bk" data-bk><i></i>Eröffnungen</button><h2 class="lt">Fallen</h2><p class="soft">Was auf deinem Niveau wirklich klappt, gezählt in echten Lichess-Partien zwischen 1200 und 1500.</p><div id="tr" class="list"></div></div>`;
   const R=Object.keys(g).filter(o=>sd(o)&&inRep(o)),W=Object.keys(g).filter(o=>sd(o)&&!inRep(o));
   return`<div class="pg"><h2 class="lt">Eröffnungen</h2><div class="seg" id="es" role="group" aria-label="Farbe">${[['w','Weiß'],['b','Schwarz']].map(([k,t])=>`<button data-es="${k}" aria-pressed="${side==k}" class="${side==k?'on':''}">${t}</button>`).join('')}</div>
@@ -1088,7 +1096,8 @@ const seg=b=>b.parentNode.querySelectorAll('button').forEach(x=>{x.classList.tog
 function tab(t,f=1,keep=0){timerStop();$('#clocks').hidden=true;flush();run++;halt=null;alive=()=>true;B.can=null;try{if(history.state?.st){skip=1;history.back()}}catch{}hush();cur=t;$('#stage').hidden=true;$('#page').hidden=false;$('#back').hidden=true;$('#nav').hidden=false;bar(null);$('#title').textContent='Schachcoach';$('#page').innerHTML=PAGES[t]();document.querySelectorAll('nav button').forEach(b=>{const on=b.dataset.t==t;b.classList.toggle('on',on);on?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});$('main').scrollTop=keep;if(f){const h=$('#page .lt');h.tabIndex=-1;h.focus({preventScroll:true})}
  const on=(s,f)=>document.querySelectorAll('#page '+s).forEach(b=>b.onclick=()=>f(b.dataset,b));
  on('#wei',()=>train(0,true));on('[data-r]',d=>{S.r=+d.r;save();tab('home',0)});on('#go',()=>train(S.mins));on('[data-g]',d=>{og=d.g;tab('lessons')});on('[data-k]',d=>koffer(d.k));on('[data-zm]',d=>zeigMir(d.zm));on('[data-kap]',d=>{og='#kap-'+d.kap;tab('lessons')});on('[data-kn]',()=>kapStart(og.slice(5)));on('[data-ks]',d=>kapStart(og.slice(5),Kp.alleSchritte(KD[og.slice(5)].K).find(s=>s.id==d.ks)));on('[data-kf]',d=>{const id=og.slice(5),K=KD[id].K,n=kapStand(id).n||0;kapStart(id,{art:'wieder',ich:d.kf=='u'?(n%2?'w':'b'):d.kf,fallen:K.fallen,stufe:d.kf=='u'?3:2})});on('[data-bm]',d=>baumStart(d.bm));on('[data-bk]',()=>{og=null;tab('lessons')});on('[data-es]',d=>{S.es=d.es;save();tab('lessons',0)});on('[data-rep]',(d,b)=>{setRep(og,!inRep(og));b.setAttribute('aria-checked',inRep(og))});on('#rep2',setSheet);
- on('[data-l]',d=>{const L=LESSONS.find(x=>x.id==d.l);start(L.opening,async()=>{await lesson(L);const f=B.game.fen();let k;while((k=await choose([!new Chess(f).isGameOver()&&['Von hier weiterspielen','g'],['Linie ansehen','r'],Co.istFallenLektion(L)&&['Selbst üben','k'],['Fertig','x',1]].filter(Boolean)))=='r'){alive();fin(false);$('#talk').replaceChildren();await replay(L);alive()}alive();k=='g'?start('Partie',()=>play({side:L.side,fen:f})):k=='k'?fallen(Co.falleAusLektion(L)):tab('lessons')})});
+ on('[data-l]',d=>{const L=LESSONS.find(x=>x.id==d.l);start(L.opening,async()=>{await lesson(L);const f=B.game.fen();let k;while((k=await choose([!new Chess(f).isGameOver()&&['Von hier weiterspielen','g'],['Linie ansehen','r'],['Selbst üben','k'],['Fertig','x',1]].filter(Boolean)))=='r'){alive();fin(false);$('#talk').replaceChildren();await replay(L);alive()}alive();k=='g'?start('Partie',()=>play({side:L.side,fen:f})):k=='k'?fallen(Co.falleAusLektion(L)):tab('lessons')})});
+ on('[data-cop]',d=>fallen(d.cop));
  on('#tac',()=>start('Taktik',()=>tactics()));on('#bls',()=>{og='#blick';tab('tactics')});on('#bsk',()=>{og=null;tab('tactics')});on('[data-bsf]',d=>d.bsf=='E'?bfStart():bsStart(d.bsf));on('#blz',()=>start('Musterblitz',async()=>{for(;;){await musterblitz();alive();if(await choose([['Noch eine Runde','n',1],['Fertig','x']])=='x'){alive();return tab('tactics')}alive()}}));on('#sof',()=>start('Sicher oder Falle?',async()=>{await lernen();alive();for(;;){const k=Ln.stellung(sicherFrei());globalThis.scKarte=k;globalThis.scN=(globalThis.scN||0)+1;const r=await sicherKarte(k);alive();Ln.antwort(LZ,k,r);save();await choose([['Nächste Karte',1,1]]);alive();fin(false);$('#talk').replaceChildren()}}));on('[data-th]',d=>start(THEME[d.th][0],()=>tactics(d.th)));on('[data-v]',(d,b)=>{S.lvl=+d.v;save();seg(b)});on('[data-h]',(d,b)=>{S.help=+d.h;save();seg(b);$('#hlt').textContent=HT[S.help]});on('#jud',()=>start('Partieblick',async()=>{for(;;){await judge();alive();await choose([['Nächster Zug',1,1]]);alive()}}));on('[data-e]',d=>{const E=ENDSPIELE.find(x=>x.id==d.e),rec=r=>{Ln.antwort(LZ,K.karten.get('e|'+E.id),r);save()};start('Endspiel',async()=>{await lernen();alive();rec(await ending(E));alive();const k=await choose([['Noch einmal','n'],['Fertig','x',1]]);alive();if(k=='n'){rec(await ending(E));alive();await choose([['Fertig',1,1]]);alive()}tab('tactics')})});on('[data-s]',d=>start('Partie',()=>play({side:d.s,ernst:S.ernst?(S.uhr||'10+5'):null})));on('[data-ernst]',()=>{S.ernst=!S.ernst;save();tab('game',0,$('main').scrollTop)});on('[data-u]',(d,b)=>{S.uhr=d.u;save();seg(b)});
  on('#lin',()=>Li.login());on('#lout',async()=>{await Li.logout();if(cur=='game')tab('game')});on('[data-gomp]',()=>{tab('me');setTimeout(()=>$('#mp')?.scrollIntoView({block:'start'}),30)});knoepfe();
  on('#rev',()=>{S.user=$('#user').value.trim();save();const g=$('#pgn').value.trim().split(/\n\s*\n(?=\[)/).reduce((a,x)=>{x.trim()&&a.push(x);return a},[]);const gs=[];for(const x of g)/^\s*\[/.test(x)&&!/\n\s*\n/.test(x)&&gs.length&&!/\n\s*\n/.test(gs.at(-1))&&!/^\s*\[Event/.test(x)?gs[gs.length-1]+='\n\n'+x:gs.push(x);if(!gs.length)return $('#pgn').focus();start('Auswertung',()=>review(gs.slice(0,20),S.user))});

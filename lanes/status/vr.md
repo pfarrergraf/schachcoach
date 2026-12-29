@@ -34,6 +34,10 @@
   eigenen Stellungen des Pakets), `packen` meldet Repertoirezüge ohne gerechnetes Kind (`rep.offen`), `abweichungen(P)`
   und `node tools/vorrat.mjs pruefen` für die Liste an bt. Abhaken erst, wenn ein echtes Paket geprüft und die Liste
   unter `wiring` steht.
+- **`sw.js` erledigt** (29.12., Commit bb96c24): `vorrat/<id>.json` nie in der Vorab-Liste; erster Abruf legt das Paket
+  in `sc-vorrat` ab (überlebt Fassungswechsel, `C` unverändert), danach sofort die Kopie und im Hintergrund frisch geholt,
+  404 und Netzfehler überschreiben die Kopie nicht. Test `tests/vorrat-sw.test.mjs` (Cache und Netz nachgebaut wie BE.24).
+  Stand 02:26 MEZ: London 8 867 Stellungen, offen 125, p bis 1,4e-4; fertig etwa 03:00 MEZ.
 
 ## Umfang vor dem Rechnen (gemessen 29.12.2026)
 
@@ -67,8 +71,9 @@
    2.Lf4). London hat damit zwei Fallen aus `traps.json`; die Englund-Fallen stehen in `lessons/basis.js` und
    `lessons/ergaenzung.js` und kommen mit VR.2 dazu.
 6. `f` (Folge) fehlt bei Zügen, nach denen der Baum weitergeht; `weg()` liest sie aus dem Baum. Das spart Platz.
-7. `sw.js`: Pakete später in einem eigenen Zwischenspeicher beim ersten Abruf (wie die Tonpakete), ohne `C` zu ändern,
-   weil `FASSUNG` in `app.js` sonst mitziehen müsste.
+7. `sw.js`: Pakete in einem eigenen Zwischenspeicher `sc-vorrat` beim ersten Abruf, ohne `C` zu ändern, weil `FASSUNG`
+   in `app.js` sonst mitziehen müsste. Erst die Kopie, dann im Hintergrund neu: ein neu gepacktes Paket wirkt ab der
+   nächsten Sitzung (die Wächter-Prüfsumme hält die Pakete ohnehin beim Repertoire).
 8. Tiefe 30 nur an knappen **eigenen** Stellungen und an Fallen (wie in der Zeitschätzung); an Gegnerstellungen genügt
    Tiefe 24, weil dort die Anteile aus `human.json` den Baum bestimmen.
 9. Abdeckung: eigene Züge tragen alles weiter (Repertoire), Gegnerzüge ihren Anteil; Zug N = Halbzug 2N. Jenseits von
@@ -84,5 +89,5 @@ Kette Stufe 1 beobachten: `tail -2 $HOME/.cache/schachcoach-vorrat/london.log`, 
 (nennt gzip, Abdeckung, Lücken, Befunde, Abweichungen), dann `node tools/vorrat.mjs pruefen london`. gzip gegen 600 kB (sonst
 seltene Nicht-Fallen-Stellungen kürzen), Abdeckung bis Zug 6, 8, 10 hier und in `docs/vorrat.md`, Abweichungen als Liste
 an bt unter `wiring`, Paket `vorrat/london.json` committen, VR.5 abhaken, `ready` setzen (VR.2 erst nach Stufe 2). Dasselbe
-für caro, slaw, ital, sobald `stufe1.log` „ende <id>“ zeigt. Währenddessen VR.4 (fertige Folgen) und `sw.js`. Ab etwa
+für caro, slaw, ital, sobald `stufe1.log` „ende <id>“ zeigt. Währenddessen VR.4 (fertige Folgen; `sw.js` ist erledigt). Ab etwa
 03:45 MEZ (bt fertig) dürfen es bis 36 Fäden sein: für Stufe 2 `--prozesse 32`. Kette nie aus dem Worktree neu starten.
