@@ -724,7 +724,7 @@ auf eine Person beziehen. Kein Push. Nicht warten: Gegen die Schnittstelle mit e
   wach halten; App im Hintergrund oder Mikrofon weg: Lücke vermerken, beim Zurückkommen ehrlich melden und weiter
   aufnehmen. Deutliches Zeichen „Aufnahme läuft“ mit Dauer, Pause und Stopp, ohne das Brett zu verkleinern. Freigabe
   verweigert: ein klarer Satz, die Partie läuft ohne Aufnahme weiter. Im Kinderzugang gibt es die Funktion nicht (Test).
-- [ ] MA.3 Einbau in Partie gegen den Coach (`play`), Coach-Partie und Sparring: Schalter vor dem Start, gemerkt; je Zug
+- [x] MA.3 Einbau in Partie gegen den Coach (`play`), Coach-Partie und Sparring: Schalter vor dem Start, gemerkt; je Zug
   eine Zeitmarke; Zeiten, in denen der Coach spricht, stehen im Kopf. Eine kurze Einladung zum Denken einmal zu Beginn
   („Sag, was der Gegner will, welche Züge du siehst und warum du dich entscheidest.“), danach keine Rückmeldung zum Gesagten.
 - [ ] MA.4 Nach der Partie und unter „Ich“: Liste der Aufnahmen (Datum, Dauer, Übergabestand), anhören, löschen (mit Rückfrage),
