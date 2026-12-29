@@ -315,7 +315,17 @@ Lernweg-Punkt in docs/kinder-lernweg.md gestrichen. Satzliste: 1124 Clips (Parti
 „So schützt du dich vor dem Matt.“, „Du hast das Matt verhindert.“). Gate: 1372 bestanden, 0 fehlgeschlagen; check ok. Nicht im
 Browser geprüft: Der Ablauf und die Knöpfe des kleinen Spiels sind unverändert, die neuen Sätze laufen über say wie die alten.
 
+- KZ.11 (a) erledigt: Stufe 6 „Dein erstes Turnier“. `ladeStufen()` (kinder/ansicht.js) übergibt der Stufe 6 `REGELN` aus
+  kinder/turnier.js (dynamischer Import, Fehler betrifft nur Stufe 6). `regelDran()` setzt bei eingetragenem Turnier ab 28 Tagen vorher
+  je eine Lektion Turnierwissen zwischen die anderen (seit Fensterbeginn nie mehr Turnierwissen als andere; weniger Tage als offene
+  Lektionen: nur noch Turnierwissen; Stufe und Weg des Kindes bleiben). `naechster(stand, S, gruppe, heute)` mit Tag, an allen Aufrufen
+  derselbe (Startseite, Knopf, Lektion über `h.jetzt`, Elternseite). Ohne neues Feld im Stand: abgeleitet aus den Daten in `fertig`.
+  Tests: tests/kz11.test.mjs (7, darunter eine Lektion Turnierwissen über die Bühne bis zum Ende), tests/kz8.test.mjs angepasst
+  (Stufe 6 ist keine Probe mehr). Satzliste: `festeSaetze(…, [6])` liefert die Sätze der Stufe 6; tools/stimme.mjs nimmt bisher nur
+  0 bis 5 (wiring). Browserprüfung kommt mit (b) bis (d) zusammen. Gate nach Merge von main: 1402 bestanden, 0 fehlgeschlagen; check ok.
+
 ## Nächster Schritt
 
-Spur fertig (done). Offen ist nur noch die Verdrahtung durch den Integrator (siehe Beiblatt, wiring): Cache-Nummer, Schnittstellenzeile
-in TASKS.md, die Vertonung der Kindersätze in tools/stimme.mjs (1124 Clips).
+KZ.11 (b) Rätsel ist bereit (3a6cbc8): Kachel „Rätsel“, fünf Aufgaben am Stück aus kinder/aufgaben.json, nur Gelerntes,
+Schwierigkeit adaptiv, Karten r|… für falsch Gelöstes. Weiter mit (c) Tagesplan für den großen Knopf, dann (d) Partie mit Uhr,
+danach Browserprüfung für (a) bis (d) und KZ.11 abhaken.

@@ -2,7 +2,7 @@
 // nie eine zweite Stimme. Ausnahme: die Sprachausgabe des Geräts, nur im Kinderzugang (opt.ersatz, gesetzt von kinder/ansicht.js). Tempo ohne Tonhöhenänderung.
 import {speak} from './explain.js';
 const PC={S:'Springer',L:'Läufer',T:'Turm',D:'Dame',K:'König'};
-const MV=/^(?:\.\.\.)?(?:(0-0-0|0-0)|([SLTDK]?)([a-h]?[1-8]?)(x?)([a-h][1-8])(?:=([SLTD]))?)([+#])?(?![\wäöü])/;
+const MV=/^(?:\.\.\.|…)?(?:(0-0-0|0-0)|([SLTDK]?)([a-h]?[1-8]?)(x?)([a-h][1-8])(?:=([SLTD]))?)([+#])?(?![\wäöü])/;
 // Zugansage in Bausteinen: "Springer nach Eff drei" + "Schach!"
 export function moveParts(s){const m=s.match(MV);if(!m)return null;const[all,cas,p,from,x,to,prom,ch]=m,o=[];
  if(cas)o.push(cas=='0-0'?'Kurze Rochade':'Lange Rochade');
@@ -11,14 +11,35 @@ export function moveParts(s){const m=s.match(MV);if(!m)return null;const[all,cas
 export const norm=s=>speak(s).toLowerCase().replace(/[^a-zäöüß0-9]+/g,' ').trim();
 export function hash(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
 export const sentences=t=>t.split(/(?<=[.!?:])\s+/).filter(Boolean);
+// ST.1: ein Satz aus Satzteilen, Zügen und Zahlen ("Der Gegner spielt" + "Springer nach f6"; "Zug" + "3"), wenige Clips vor vielen. Zugnummern fallen weg; ein Feld wie e4 gilt
+// nur als Bauernzug am Satzanfang, nach einem Verb des Ziehens oder neben einem anderen Zug (ohne Komma dazwischen). -> [[Schlüssel, Position]] oder null
+const ZN=/^(?:\d+\.(?:\.\.|…)?|\.\.\.|…)/,ZV=new Set('spielt spielst spiele spielen zieht ziehst ziehe ziehen ist war wie hier antwortet antwortest antworte kommt folgt'.split(' '));
+function teile(s,p0,has){const w=[...s.matchAll(/\S+/g)].map(x=>{const k=x[0].replace(/^[(„"»]+/,''),c=k.replace(ZN,''),m=moveParts(c),san=m&&c.slice(0,m.len),z=m&&!/[^.,:;!?)"“«]/.test(c.slice(m.len))?m:null;
+  return{a:p0+x.index,e:p0+x.index+x[0].length,z,schwach:z&&c==k&&/^[a-h][1-8]$/.test(san),komma:/,$/.test(k),wort:k.toLowerCase().replace(/[^a-zäöüß]/g,'')}});
+ for(const[i,t]of w.entries())if(t.schwach){const v=w[i-1],n=w[i+1];if(!(i==0||v?.z&&!v.komma||n?.z&&!n.schwach&&!t.komma||ZV.has(v?.wort)))t.z=null}
+ const b=Array(w.length+1).fill(null);b[w.length]=[];
+ for(let i=w.length-1;i>=0;i--){let best=null;const nimm=(l,r)=>{if(r&&(!best||l.length+r.length<best.length))best=[...l,...r]};
+  if(w[i].z){const l=w[i].z.parts.map(p=>[norm(p),w[i].a]);if(l.every(([k])=>has(k)))nimm(l,b[i+1])}
+  else for(let j=i+1;j<=w.length&&!w[j-1].z;j++){const k=norm(s.slice(w[i].a-p0,w[j-1].e-p0));if(!k)nimm([],b[j]);else if(has(k))nimm([[k,w[i].a]],b[j])}
+  b[i]=best}
+ return b[0]}
+// ST.2: Sprechfassung eines angezeigten Satzes. Lange Zugfolgen (mehr als vier Halbzüge) werden gesprochen durch einen Satz ohne Züge ersetzt
+export const KURZ_UMSTELLUNG='Diese Stellung kennst du auch aus einer anderen Zugfolge.';
+const KURZ=[[/^Diese Stellung kennst du auch über /,KURZ_UMSTELLUNG]],
+ halbzuege=t=>t.split(/\s+/).filter(w=>moveParts(w.replace(/^[(„"»]+/,'').replace(ZN,''))).length;
+export const sprechfassung=t=>{let neu=false;const s=sentences(t).map(x=>{const k=KURZ.find(([r])=>r.test(x));if(!k||halbzuege(x)<=4)return x;neu=true;return k[1]});return neu?s.join(' '):t};
 // Text in vorhandene Clips zerlegen; null, wenn ein Teil fehlt. at (BE.35): je Clip die Zeichenposition seines Anfangs im Text
 export function segments(text,has,at=[]){const s=sentences(text),o=[],st=[];for(let i=0,p=0;i<s.length;i++){p=text.indexOf(s[i],p);st.push(p);p+=s[i].length}
- for(let i=0;i<s.length;){let j=s.length;for(;j>i;j--){const k=norm(s.slice(i,j).join(' '));if(!k||has(k)){k&&(o.push(k),at.push(st[i]));break}}
+ const A=[],dazu=l=>{for(const[k,p]of l){o.push(k);A.push(p)}};
+ for(let i=0;i<s.length;){let j=s.length;for(;j>i;j--){const k=norm(s.slice(i,j).join(' '));if(!k||has(k)){k&&dazu([[k,st[i]]]);break}}
   if(j>i){i=j;continue}
-  const m=moveParts(s[i]);if(!m)return null;for(const p of m.parts){const k=norm(p);if(!has(k))return null;o.push(k);at.push(st[i])}
-  // Rest des Satzes, notfalls über den Doppelpunkt hinweg
-  const r=s[i].slice(m.len).replace(/^[\s.,:!?]+/,''),ra=st[i]+s[i].length-r.length;i++;if(r){let e=s.length;for(;e>=i;e--){const k=norm([r,...s.slice(i,e)].join(' '));if(has(k)){o.push(k);at.push(ra);break}}if(e<i)return null;i=e}}
- return o}
+  // Zug am Satzanfang, Rest des Satzes notfalls über den Doppelpunkt hinweg; sonst Satzteile, Züge und Zahlen (ST.1)
+  const m=moveParts(s[i]),l=m&&m.parts.map(p=>[norm(p),st[i]]);let e=-1;
+  if(l?.every(([k])=>has(k))){const r=s[i].slice(m.len).replace(/^[\s.,:!?]+/,''),ra=st[i]+s[i].length-r.length;
+   if(!r)e=i+1;else for(e=s.length;e>i;e--){const k=norm([r,...s.slice(i+1,e)].join(' '));if(has(k)){l.push([k,ra]);break}}if(e<=i)e=-1}
+  if(e>0){dazu(l);i=e;continue}
+  const t=teile(s[i],st[i],has);if(!t)return null;dazu(t);i++}
+ at.push(...A);return o}
 // opt.onseg(text, pos) (BE.35): beim Start jedes Clips die Zeichenposition im Text; pos = Länge des Texts: zu Ende gesprochen oder übersprungen
 let idx=null,packs={},q=[],busy=false,idle=[],gen=0;export const miss=new Set;export const opt={on:false,rate:1,onseg:null,spricht:null};
 const el=typeof Audio=='undefined'?null:new Audio();const kann=!!el?.canPlayType('audio/mp4; codecs="mp4a.40.2"');

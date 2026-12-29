@@ -8,6 +8,7 @@ import {Chess} from '../chess.js';
 import * as Ln from '../lernen.js';
 import {richtig} from './pruefung.js';
 import * as G from './gegner.js';
+import {AUFGABEN_THEMEN} from './turnier.js';
 import {tx,lesen,STAND,leisteHtml,naechster,baldHtml,BALD} from './ansicht.js';
 
 // Höchstens so viele Sekunden zählt eine Aufgabe: Wer weggeht, beendet sonst die Prüfung (ZEIT in pruefung.js) und landet zu tief.
@@ -77,9 +78,9 @@ async function pruefen(c,h){const st=speicher(h),g=h.gruppe;let P;
 
 async function spaeter(c){c.ask('');c.say(SATZ.spaeter);await c.pause?.(1200);c.alive();return c.tab('home')}
 
-// Eine Aufgabe am Brett → {eingabe, tipp, sek} oder {abbruch}. zug: SAN, felder: angetippte Felder, wahl: Index.
+// Eine Aufgabe am Brett → {eingabe, tipp, sek} oder {abbruch}. zug: SAN, felder: angetippte Felder, wahl: Index. last: markierter Zug davor.
 export function aufgabe(c,a,g){return new Promise(res=>{const B=c.B,t0=Date.now(),wahl=[];let tipp=false,aus=false,weg=null;
- B.set(a.fen,{side:a.seite});B.arrows([]);B.hint([]);if(!a.gefragt)c.ask(tx(a.text,g));
+ B.set(a.fen,{side:a.seite,last:a.last});B.arrows([]);B.hint([]);if(!a.gefragt)c.ask(tx(a.text,g));
  const ende=x=>{if(aus)return;aus=true;weg?.();B.can=null;c.acts([]);res({...x,tipp,sek:Math.min(SEK,Math.max(0,Math.round((Date.now()-t0)/1000)))})};
  // Beim Wählen stehen die Antworten groß untereinander, Tipp und Später klein darunter (kinder.css, #acts.kz-wahl)
  const knoepfe=()=>c.acts(Object.assign([...(a.art==='wahl'?a.wahl.map((w,i)=>[tx(w,g),()=>ende({eingabe:i})]):[]),
@@ -309,7 +310,7 @@ export function faellige(k,jetzt,ohne=''){const heute=Ln.tag(jetzt);
 
 // Schluss der Lektion: „Heute hast du gelernt: …“ mit dem Ziel; endet es auf „?“ oder „!“, kein Punkt dahinter
 export const gelerntSatz=ziel=>{const z=String(ziel).trim();return SATZ.gelernt+' '+(/[?!]$/.test(z)?z:z.replace(/\.$/,'')+'.')};
-export const lektion=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??Date.now(),n=naechster(lesen(st),h.S,g);
+export const lektion=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??Date.now(),n=naechster(lesen(st),h.S,g,datum(jetzt()));
  const L=n.art==='lektion'&&h.S.lektionen(n.stufe,g).find(x=>x.id===n.id);
  // Probelektionen (KL liefert die Stufe noch nicht): ruhiger Satz statt einer leeren Lektion; nichts wird abgehakt
  if(!L||L.probe){h.seite(()=>baldHtml({titel:n.titel||'Lektion',satz:BALD.lektion,rate:h.rate?.()??1}),BALD.lektion);return h.app().tab('home')}
@@ -461,10 +462,85 @@ async function zeigeTeil(c,t,farbe){const B=c.B;B.set(t.fen,{side:farbe});B.arro
  if(ok)return c.say(t.probe==='schlagen'?PSATZ.besserSchlag:PSATZ.besser,'good');
  B.set(t.fen,{side:farbe});B.arrows(t.pfeile||[]);B.hint(t.felder||[]);c.say(PSATZ.nichtBesser)}
 
+// ---------- Rätsel (KZ.11 b): fünf Aufgaben aus kinder/aufgaben.json (KG.3) am Stück, nur aus Themen, die schon gelernt sind (raetselThemen).
+// Daten {v, themen:{<thema>:[[id, fen, zuege (UCI), schwierigkeit 1…5]]}}: fen vor dem Zug des Gegners; zuege[0] spielt die App vor, das
+// Kind zieht zuege[1] und gegebenenfalls zuege[3]. Beim letzten Zug eines Mattthemas gilt jeder Mattzug. Erster Fehlversuch an einem Zug:
+// Hilfe (die Figur markiert), zweiter: die Lösung als Pfeil, danach vorgespielt. Schwierigkeit im Stand (raetsel.stufe, Beginn 1): gleich
+// gelöst +1, mit Hilfe gleich, gezeigt −1; nur neue Rätsel zählen. Was Hilfe brauchte, wird eine Karte 'r|<id>' im Speicher KARTEN mit
+// typ 'raetsel' und der Stellung (die Lektionen und die Elternseite nehmen nur typ 'kind'); fällige kommen zuerst, höchstens WDH.
+// Keine Zahl, kein Zähler. Ist noch nichts gelernt, der ruhige Satz BALD.aufgaben. h.aufgaben (Tests): Daten; h.thema: nur dieses Thema.
+export const RUNDE=5,R_STUFEN=5,GESEHEN=400,MATT_THEMEN=['matt1','grundreihe','schaefermatt'];
+export const RSATZ={los:'Hier kommen fünf Rätsel. Finde jedes Mal den besten Zug.',
+ auftrag:{matt1:'Setze matt in einem Zug.',grundreihe:'Schau auf die Grundreihe. Wie setzt du matt?',schaefermatt:'Hier geht ein schnelles Matt. Findest du es?',
+  ungedeckt:'Eine Figur steht ungedeckt. Hol sie dir!',gabel:'Finde die Gabel. Greif zwei Figuren zugleich an.',fesselung:'Nutze die Fesselung. Was gewinnst du?',
+  spiess:'Finde den Spieß. Was steht dahinter?',abzug:'Finde den Abzug. Wer gibt den Weg frei?'},
+ warum:{matt1:'Der König kann nicht mehr entkommen.',grundreihe:'Der König kommt nicht aus seiner Grundreihe heraus.',
+  schaefermatt:'Die Dame schlägt neben dem König, der Läufer deckt sie.',ungedeckt:'Keine Figur konnte sie beschützen.',
+  gabel:'Eine Figur hat zwei angegriffen. Eine davon fällt.',fesselung:'Die gefesselte Figur konnte nicht ausweichen.',
+  spiess:'Die vordere Figur musste weg. Dann fiel die hintere.',abzug:'Eine Figur zog weg und gab den Weg frei.'},
+ figur:'Diese Figur ist die richtige.',fertig:'Das waren fünf Rätsel.',wieder:'Was nicht geklappt hat, kommt bald noch einmal.',
+ abbruch:'Gut, dann machen wir die Rätsel später.'};
+export const RKNOPF={nochmal:'Noch fünf Rätsel'};
+// Gelernt ist ein Thema, wenn seine Stufe unter der des Kindes liegt, die Prüfung es kennt oder alle echten Lektionen dazu fertig sind
+// (wie plan() in kinder/turnier.js). → die Themen aus AUFGABEN_THEMEN in deren Reihenfolge
+export function raetselThemen(stand,S,g){const e=stand.pruefung?.ergebnis,s0=Number.isInteger(stand.stufe)?stand.stufe:-1,t=new Set(e?.kann||[]);
+ for(const s of S.STUFEN){if(s.id<s0)for(const x of s.themen)t.add(x);const L=S.lektionen(s.id,g).filter(l=>!l.probe);
+  for(const th of s.themen){const l=L.filter(x=>x.thema===th);if(l.length&&l.every(x=>stand.fertig[x.id]))t.add(th)}}
+ return AUFGABEN_THEMEN.filter(x=>t.has(x))}
+// Nächstes neues Rätsel der Schwierigkeit: das Thema, das in dieser Runde am seltensten dran war (Gleichstand: rng), darin das erste noch
+// nicht gesehene (die Datei ordnet je Schwierigkeit wenige Figuren zuerst); ist dort alles gesehen, gilt gesehen nicht mehr. → {id, thema, fen, zuege, stufe} oder null
+export function raetselWahl(A,themen,stufe,gesehen=[],runde=[],rng=Math.random){const weg=new Set(runde.map(x=>x.id)),alt=new Set(gesehen);
+ const frei=(th,ohneAlt)=>(A.themen[th]||[]).filter(x=>x[3]===stufe&&!weg.has(x[0])&&!(ohneAlt&&alt.has(x[0]))),n=th=>runde.filter(x=>x.thema===th).length;
+ for(const ohneAlt of [true,false]){const l=themen.filter(th=>frei(th,ohneAlt).length);if(!l.length)continue;
+  const min=Math.min(...l.map(n)),k=l.filter(th=>n(th)===min),th=k[Math.min(k.length-1,Math.floor(rng()*k.length))],[id,fen,zuege,sw]=frei(th,ohneAlt)[0];
+  return{id,thema:th,fen,zuege:zuege.split(' '),stufe:sw}}
+ return null}
+export const neueStufe=(s,e)=>Math.max(1,Math.min(R_STUFEN,s+(e.gezeigt?-1:e.fehl?0:1)));
+export const raetselKarten=(k,jetzt)=>{const heute=Ln.tag(jetzt);return Object.entries(k.karten).filter(([,c])=>c.typ==='raetsel'&&c.a&&c.f<=heute).sort((x,y)=>x[1].f-y[1].f).slice(0,WDH)};
+let AD=null;
+export const aufgabenDaten=d=>d?Promise.resolve(d):AD??=fetch(new URL('./aufgaben.json',import.meta.url)).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).catch(e=>{AD=null;throw e});
+const sanVon=(fen,u)=>{try{return new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san}catch{return null}};
+// Ein Rätsel am Brett → {ok, fehl, gezeigt, sek} oder {abbruch}
+export async function raetselLoesen(c,r,g){const B=c.B,P=new Chess(r.fen),seite=P.turn()==='w'?'b':'w',matt=MATT_THEMEN.includes(r.thema),
+  text=RSATZ.auftrag[r.thema]||RSATZ.auftrag.matt1,warum=RSATZ.warum[r.thema]||'';
+ B.set(r.fen,{side:seite});B.arrows([]);B.hint([]);c.ask(text);await c.pause?.(800);c.alive();
+ let last=uciZug(P,r.zuege[0]),fehl=0,sek=0;
+ for(let i=1;last&&i<r.zuege.length;i+=2){const fen=P.fen(),soll=sanVon(fen,r.zuege[i]);if(!soll)break;
+  const ziel=matt&&i>=r.zuege.length-2?[...new Set([soll,...P.moves().filter(m=>m.endsWith('#'))])]:[soll],a={art:'zug',fen,seite,text,ziel,last,gefragt:true};
+  for(let f=0;;){const p=aufgabe(c,a,g);if(f){const m=zugVon(fen,soll);if(m)B.hint([m.from])}
+   const e=await p;c.alive();if(e.abbruch)return e;sek+=e.sek;
+   if(richtig(a,e.eingabe)){last=P.move(e.eingabe);B.set(P.fen(),{side:seite,last});break}
+   f++;fehl++;
+   if(f>=2){B.set(fen,{side:seite,last});const m=zugVon(fen,soll);if(m)B.arrows([[m.from,m.to]]);c.ask('');sag(c,SATZ.zeigen+(warum?' '+warum:''),undefined,g);
+    await c.pause?.(1500);c.alive();B.arrows([]);
+    for(const u of r.zuege.slice(i)){const x=uciZug(P,u);if(!x)break;B.set(P.fen(),{side:seite,last:x});await c.pause?.(900);c.alive()}
+    return{ok:false,fehl,gezeigt:true,sek}}
+   sag(c,SATZ.falsch+' '+SATZ.hilfe+' '+RSATZ.figur,undefined,g)}
+  if(i+1<r.zuege.length){await c.pause?.(600);c.alive();last=uciZug(P,r.zuege[i+1]);if(last)B.set(P.fen(),{side:seite,last})}}
+ c.ask('');sag(c,mitLob(warum),'good',g);return{ok:!fehl,fehl,gezeigt:false,sek}}
+
+export const aufgaben=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??Date.now(),themen=raetselThemen(lesen(st),h.S,g).filter(t=>!h.thema||t===h.thema);
+ if(!themen.length){h.seite(()=>baldHtml({titel:'Rätsel',satz:BALD.aufgaben,rate:h.rate?.()??1}),BALD.aufgaben);return h.app().tab('home')}
+ return h.app().start('Rätsel',async()=>{const c=h.app();let A;
+  try{A=await aufgabenDaten(h.aufgaben)}catch{c.alive();c.say(SATZ.fehlt,'trap');await c.choose([[KNOPF.start,1,1]]);c.alive();return c.tab('home')}
+  c.alive();const da=themen.filter(t=>A.themen?.[t]?.length),raus=async()=>{c.ask('');c.say(RSATZ.abbruch);await c.pause?.(1200);c.alive();return c.tab('home')};
+  const k=kartenLesen(st),wdh=raetselKarten(k,jetzt()),runde=[];let falsch=false;
+  c.say(RSATZ.los);if(wdh.length)c.say(SATZ.frueher);
+  for(let i=0;i<RUNDE;i++){const rs=lesen(st).raetsel||{},stufe=rs.stufe||1,w=wdh[i];
+   const r=w?{...w[1].a,id:w[0].slice(2),wdh:true}:raetselWahl(A,da,stufe,rs.gesehen,runde,h.rng);if(!r)break;
+   if(!w&&i&&i===wdh.length)c.say(SATZ.neu);
+   runde.push(r);const e=await raetselLoesen(c,r,g);c.alive();if(e.abbruch)return raus();if(e.fehl)falsch=true;
+   const id='r|'+r.id;
+   if(e.fehl||k.karten[id]){Ln.antwort(k,{id,typ:'raetsel'},{ok:!e.gezeigt,tipp:e.fehl>0,fehl:e.fehl,sek:e.sek,jetzt:jetzt()});k.karten[id].a={thema:r.thema,fen:r.fen,zuege:r.zuege,stufe:r.stufe};kartenSchreiben(st,k)}
+   if(!w){const o=lesen(st);schreiben(st,{...o,raetsel:{stufe:neueStufe(stufe,e),gesehen:[...(o.raetsel?.gesehen||[]),r.id].slice(-GESEHEN)}})}
+   if(i<RUNDE-1&&!await weiterOder(c))return raus()}
+  await c.pause?.(1200);c.alive();c.B.arrows([]);c.B.hint([]);c.ask('');sag(c,RSATZ.fertig+(falsch?' '+RSATZ.wieder:''),undefined,g);
+  const w=await c.choose([[RKNOPF.nochmal,'n'],[KNOPF.start,1,1]]);c.alive();c.talk?.replaceChildren();return w==='n'?aufgaben(h):c.tab('home')})};
+
 // ---------- Feste Kindersätze für die Vertonung (KZ.9). Gesammelt werden die Texte so, wie die Abläufe sie sprechen (zusammengesetzt wie in
 // rueckmeldung, allein, zusammen, spiel und am Schluss der Lektion), dann geschnitten wie voice.js (sentences(): auch am Doppelpunkt), ein
 // Clip je Stück, ohne Dubletten (norm). Jedes Stück zählt im ersten Bereich, in dem es vorkommt. d: {S (stufen.js mit geladenen Stufen),
-// pruefung (pruefung.json)}; g: Gruppe (Pilot k8). → {bereiche:{oberflaeche, pruefung, partie, stufe0…}, texte (die gesprochenen Texte)}.
+// pruefung (pruefung.json)}; g: Gruppe (Pilot k8). → {bereiche:{oberflaeche, pruefung, partie, raetsel, stufe0…}, texte (die gesprochenen Texte)}.
 // Nicht fest und darum über die Sprachausgabe des Geräts (kz-q1): Sätze mit grund() (Felder aus der Stellung), spielErgebnis(), die
 // Themenliste im Ergebnis der Prüfung („Das klappt schon: …“). Die Warnungen von G.warnung (G.warnText) zählen zur Partie.
 export async function festeSaetze({S,pruefung},g='k8',stufen=[0,1,2,3]){const{sentences,norm}=await import('../voice.js');
@@ -483,6 +559,7 @@ export async function festeSaetze({S,pruefung},g='k8',stufen=[0,1,2,3]){const{se
   ...S.STUFEN.map(s=>'Wir starten mit: '+tx(s.titel,'k8')+'.'));
  for(const a of pruefung.a){const t=pruefung.t[a.thema]||{};antworten('pruefung',{art:t.art,text:a.text||t.text,hilfe:a.hilfe||t.hilfe,warum:a.warum||t.warum,wahl:t.wahl,ziel:a.ziel},false)}
  add('partie',...fl(PSATZ),...fl(SSATZ),PSATZ.staerker,PSATZ.schwaecher);
+ add('raetsel',...fl(RSATZ),SATZ.falsch,SATZ.hilfe,SATZ.zeigen,SATZ.frueher,SATZ.neu);
  // alle Warnsätze von G.warnung: Matt; je Figur ungedeckt, nicht sicher und „… kann … schlagen“ mit einem billigeren Angreifer
  add('partie',...[G.warnText('matt'),...['n','b','r','q'].flatMap(t=>[G.warnText('',t,'ungedeckt'),G.warnText('',t,'unsicher'),
   ...[1,3,5].filter(b=>b<WERT[t]).map(b=>G.warnText('',t,'billiger',b))])].map(w=>tx(w,g)));

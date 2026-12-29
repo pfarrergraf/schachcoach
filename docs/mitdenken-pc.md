@@ -45,3 +45,57 @@ Linux-Dateisystem liegen; auf `/mnt/c` gelten die Rechte 600 nicht, das Werkzeug
   eingetragen, die übrigen Pakete werden trotzdem abgelegt. Rückgabe: 0 alles gut, 1 mindestens eine Datei beschädigt,
   2 Eingangsordner oder Schlüssel fehlt.
 - Quelldateien werden nur gelesen, nie verändert oder gelöscht. Ausgegeben werden nur Dateinamen, keine Ordnerpfade.
+
+## Abschreiben
+
+    uv run --no-project --with chess python tools/mitdenken.py abschrift [--paket NAME] [--neu]
+
+- Nimmt jedes abgelegte Paket ohne `abschrift.json` (`--neu`: alle, `--paket`: nur dieses). Der ASR-Schritt läuft als
+  eigener Prozess im Venv `~/parakeet_uv/.venv` (faster-whisper; `MITDENKEN_ASR_PY` ändert das) und immer über
+  `kai gpu run --klasse stapel --name mitdenken`; mit dem Prozess endet auch das Modell im Grafikspeicher. Nur schon
+  vorhandene Modelle, offline (`HF_HUB_OFFLINE=1`).
+- Modell: `Systran/faster-whisper-large-v3`, Deutsch, Zeit je Wort, `condition_on_previous_text=False`, Strahl 5.
+- Vor dem Abschreiben werden die Zeiten in `coach` und `luecken` stummgeschaltet. Danach werden verworfen: Wörter, deren
+  Mitte in diesen Zeiten liegt (±0,2 s), Wörter ohne Überlappung mit Sprache laut Silero-VAD (erfunden in Stille), Sätze
+  mit Floskeln, die Whisper in Stille erfindet („Untertitel …“, „Danke fürs Zuschauen“), und Schleifen (dasselbe Wort
+  immer wieder). Die Zahl der verworfenen Wörter je Grund steht in `verworfen`.
+- Züge: Die Stellung zu einem Satz ist die auf dem Brett zu seinem Beginn (`vor` des ersten Zugs danach; nach dem letzten
+  Zug dessen Folge). Eine Wortfolge wird nur richtiggestellt, wenn sie für die Seite am Zug genau einen legalen Zug
+  benennt: Figur (König, Dame, Turm, Läufer, Springer/Pferd, Bauer), Feld gesprochen („eff drei“, „ha fünf“) oder
+  geschrieben („f3“, „F3“), „schlägt/nimmt [auf]“, „nach“, Ausgangslinie („d nimmt e5“, „Springer b d2“), kurze/lange
+  Rochade, Umwandlung, Kurzschrift („Sf3“, „Nf3“, „Lxe5“). Ausgabe deutsch (Sf3, Lxe5, O-O). Mehrdeutiges, Unmögliches,
+  Gegnerzüge und bloße Beschreibungen („Läufer auf c4“) bleiben Wortlaut; ein Feld kurz nach einer Figur wird nie zum
+  Bauernzug („Dame d drei“ bleibt).
+- `abschrift.json` im Paketordner: `{v, modell, woerter:[{w, von, bis, p}], saetze:[{von, bis, wortlaut, text,
+  zuege:[{wortlaut, san, uci, vor, von, bis}]}], verworfen}`, Zeiten in ms ab Tonbeginn. `wortlaut` ist immer das
+  Gehörte (für wörtliche Zitate in MP.5), `text` dieselbe Stelle mit richtiggestellten Zügen. `roh.json` daneben ist die
+  unbearbeitete Ausgabe des Modells.
+- Ausgabe nur Paketname und Zahlen, nie Text aus dem Ton oder Pfade. Rückgabe 1, wenn der ASR-Schritt scheitert oder ein
+  Paket keinen Ton hat.
+
+### Modellvergleich (29.12.2026)
+
+Drei erfundene Partien (Weiß, Weiß als webm/opus, Schwarz), je ~55 s, mit Qwen3-TTS VoiceDesign gesprochen: Spieler
+und Coach mit verschiedenen Stimmen, je ein Coach-Satz, der selbst Züge nennt, 8–10 s Stille mit leisem Rauschen,
+16 gesprochene eigene Züge, dazu unmögliche Züge („Dame h fünf“), Gegnerzüge und „Lange Rochade“, wenn sie nicht geht.
+Gewertet mit derselben Nachbearbeitung wie oben. Rechenzeit ohne Laden, auf der RTX PRO 6000 (Parakeet auf der CPU,
+weil NeMo im Venv auf dieser GPU mit „CUDA driver error“ abbricht).
+
+| Modell | Züge richtig | Züge falsch | WER | als Stille/Floskel verworfen | übrig außerhalb der Sätze | Satzbeginn ± ms (Median) | Rechenzeit s (3 Aufnahmen) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **faster-whisper large-v3** | **14/16** | 0 | **6 %** | 0 | 1 | 280 | 5,8 |
+| dasselbe mit Schach-Prompt | 12/16 | 0 | 7 % | 1 | 1 | 320 | 5,9 |
+| whisper-large-v3-german (Transformers-Pipeline) | 2/16 | 0 | 73 % | 38 | 2 | 800 | 40,6 |
+| whisper-large-v3-german (nach CTranslate2 gewandelt) | 13/16 | 0 | 14 % | 2 | 2 | 200 | 7,8 |
+| CrisperWhisper (Transformers-Pipeline) | 4/11 | 0 | 57 % | 10 | 1 | 800 | 52,7 (bricht bei der dritten ab) |
+| CrisperWhisper (CTranslate2) | – | – | – | – | – | – | läuft nicht (Tokenizer) |
+| Parakeet TDT 0.6b v3 (NeMo, CPU) | 13/16 | 0 | 8 % | 0 | 0 | 160 | 4,7 |
+
+„übrig außerhalb der Sätze“: behaltene Wörter, deren Mitte mehr als 0,3 s neben jedem gesprochenen Satz des Spielers
+liegt. Bei den Transformers-Pipelines bleibt offen, ob die verworfenen Wörter erfunden oder nur falsch datiert sind
+(Satzbeginn um 0,8 s daneben).
+
+Gewählt: faster-whisper large-v3 (die meisten Züge, wenigste Fehler, schon im CTranslate2-Format); bei ihm musste
+nichts als Stille verworfen werden, ein Wort blieb außerhalb der Sätze. Die zwei fehlenden Züge sind Hörfehler
+(„d drei“ → „die 3“, „e drei“ → „Hier 2“). Parakeet hat die genaueren Wortzeiten und wäre die Wahl, falls die GPU
+belegt ist.

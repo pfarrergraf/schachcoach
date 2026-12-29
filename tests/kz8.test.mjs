@@ -16,11 +16,11 @@ function buehne({st,S}){const log={ask:[],say:[],fens:[],tab:null,seite:null,sta
   choose:async l=>{const t=l.map(x=>x[0]);if(t.includes(L.KNOPF.weiter))return'x';return l.find(x=>x[2])?.[1]??l[0][1]}};
  return{h:{app:()=>c,S,gruppe:'k8',st,rate:()=>1,jetzt:()=>Date.UTC(2026,11,29,9),rng:()=>0,seite:(f,satz)=>{log.seite=f;log.satz=satz}},log}}
 
-test('KZ.8 ladeStufen: alle Dateien von DATEIEN geladen, die Stufe des Kindes zuerst angefragt, Stufen ohne Datei bleiben Probe',async()=>{
+test('KZ.8 ladeStufen: alle Dateien von DATEIEN geladen, die Stufe des Kindes zuerst angefragt, Stufen ohne Datei bleiben Probe (außer Stufe 6, KZ.11)',async()=>{
  const reihe=[],S=await K.ladeStufen(M,async n=>{reihe.push(n);return ROH[n]},2);
  assert.deepEqual(reihe,[2,...NR.filter(n=>n!=2)]);
  for(const n of NR){const l=S.lektionen(n,'k8');assert.equal(l.length,ROH[n].l.length,'Stufe '+n);assert.ok(l.every(x=>!x.probe),'Stufe '+n+' echt')}
- for(const s of S.STUFEN.filter(s=>!(s.id in M.DATEIEN)))assert.ok(S.lektionen(s.id,'k8').every(x=>x.probe),'Stufe '+s.id+' ohne Datei: Probe');
+ for(const s of S.STUFEN.filter(s=>!(s.id in M.DATEIEN)&&s.id!==K.REGEL_STUFE))assert.ok(S.lektionen(s.id,'k8').every(x=>x.probe),'Stufe '+s.id+' ohne Datei: Probe');
  assert.equal(S.STUFEN,M.STUFEN)});
 
 test('KZ.8 die Lektionsdateien stehen genau einmal im Offline-Speicher (sw.js, F)',()=>{const sw=fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8');

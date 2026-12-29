@@ -33,9 +33,13 @@ export const PROBE={STUFEN:PROBE_STUFEN,lektionen:(stufe,gruppe)=>probeLektionen
 export const mitProbe=m=>({STUFEN:m.STUFEN,lektionen:(stufe,gruppe)=>{const l=m.lektionen(stufe,gruppe);return l?.length?l:probeLektionen(m.STUFEN,stufe)}});
 // Lektionen von KL: kinder/stufen/<n>.json je Stufe (m.DATEIEN), die Stufe des Kindes zuerst angefragt, alle geladen, bevor es weitergeht
 // (sonst stünde nach der Prüfung eine Probestufe da). lies(n) → Promise<Daten>; eine Datei, die nicht lädt, lässt nur ihre Stufe bei den
-// Probelektionen. PROBE bleibt für die Stufen ohne Datei (heute 4 bis 6) und solange das Modul fehlt.
+// Probelektionen. Stufe 6 „Dein erstes Turnier“ hat keine Datei: ihre Lektionen sind REGELN aus kinder/turnier.js (KZ.11 a). PROBE bleibt
+// für Stufen ohne Lektionen und solange das Modul fehlt.
+export const REGEL_STUFE=6;
 export async function ladeStufen(m,lies,erst=null){const ids=Object.keys(m.DATEIEN||{}).map(Number).sort((a,b)=>(b===erst)-(a===erst)||a-b);
- await Promise.allSettled(ids.map(async n=>{try{m.laden(n,await lies(n))}catch(e){console.warn('Kinder: Stufe',n,'lädt nicht',e?.message||e)}}));return mitProbe(m)}
+ await Promise.allSettled(ids.map(async n=>{try{m.laden(n,await lies(n))}catch(e){console.warn('Kinder: Stufe',n,'lädt nicht',e?.message||e)}}));
+ if(!m.DATEIEN?.[REGEL_STUFE])try{const T=await import('./turnier.js');if(T.REGELN?.length)m.laden(REGEL_STUFE,{l:T.REGELN})}catch(e){console.warn('Kinder: Turnierwissen lädt nicht',e?.message||e)}
+ return mitProbe(m)}
 const holen=p=>fetch(new URL('../'+p,import.meta.url)).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
 let ST=null;export const stufen=()=>ST??=import('./stufen.js').then(m=>m?.STUFEN&&m.lektionen?ladeStufen(m,n=>holen(m.DATEIEN[n]),lesen().stufe):PROBE,()=>PROBE);
 
@@ -53,13 +57,28 @@ export function weg(stand,S,gruppe){const jetzt=aktStufe(stand,S,gruppe);let vor
 function aktStufe(stand,S,gruppe){const ids=S.STUFEN.map(s=>s.id);let i=Math.max(0,ids.indexOf(stand.stufe));
  for(;i<ids.length;i++)if(S.lektionen(ids[i],gruppe).some(x=>!stand.fertig[x.id]))return ids[i];return null}
 
-// Der eine große nächste Schritt. art: einstieg | pruefung | lektion | spielen
-export function naechster(stand,S,gruppe){
+// Turnierwissen vor einem Turnier (KZ.11 a): ab REGEL_TAGE vor dem eingetragenen Tag je eine offene Lektion der Stufe 6 zwischen den
+// anderen, gleich, wie weit der Weg ist (die Stufe des Kindes bleibt). Abwechselnd: seit Beginn dieses Fensters so viele Lektionen
+// Turnierwissen wie andere oder weniger, dann Turnierwissen. Reichen die Tage nicht mehr für alle offenen, nur noch Turnierwissen.
+// Ohne Termin, am Turniertag und danach: der Weg wie immer. → Lektion der Stufe 6 oder null; heute 'JJJJ-MM-TT'.
+export const REGEL_TAGE=28;
+export function regelDran(stand,S,gruppe,heute){const d=stand.turnier?.datum;if(!d||!heute)return null;const rest=tageBis(heute,d);
+ const R=S.lektionen(REGEL_STUFE,gruppe).filter(x=>!x.probe),offen=R.filter(x=>!stand.fertig[x.id]);
+ if(!offen.length||rest<1||rest>REGEL_TAGE&&offen.length<rest)return null;
+ const ab=plusTage(d,-Math.max(REGEL_TAGE,offen.length)),seit=Object.entries(stand.fertig).filter(([,t])=>typeof t=='string'&&t>=ab).map(([id])=>id),
+  regel=new Set(R.map(x=>x.id)),r=seit.filter(id=>regel.has(id)).length,andere=seit.length-r;
+ return offen.length>=rest||r<=andere||!S.STUFEN.some(s=>s.id!==REGEL_STUFE&&S.lektionen(s.id,gruppe).some(x=>!stand.fertig[x.id]))?offen[0]:null}
+
+// Der eine große nächste Schritt. art: einstieg | pruefung | lektion | spielen. heute ('JJJJ-MM-TT', sonst der heutige Tag) zählt nur für
+// das Turnierwissen; alle, die denselben Schritt meinen (Startseite, Knopf, Lektion, Elternseite), geben denselben Tag mit.
+export function naechster(stand,S,gruppe,heute=tagVon(Date.now())){
  if(!stand.einstieg)return{art:'einstieg',klein:'Los geht’s',titel:tx(T('Wir fangen an','Los geht’s'),gruppe),satz:tx(T('Tipp auf den großen Knopf, dann fangen wir an.'),gruppe)};
  if(stand.pruefung&&!stand.pruefung.ergebnis)return{art:'pruefung',klein:'Weiter mit',titel:tx(T('Was kannst du schon?'),gruppe),satz:tx(T('Du warst mitten in den ersten Aufgaben. Tipp auf den großen Knopf, dann machen wir dort weiter.'),gruppe)};
+ const R=regelDran(stand,S,gruppe,heute);if(R)return lektionSchritt(S,REGEL_STUFE,R,gruppe);
  const sid=aktStufe(stand,S,gruppe);
  if(sid==null)return{art:'spielen',klein:'Weiter mit',titel:tx(T('Eine Partie spielen'),gruppe),satz:tx(T('Du hast den ganzen Weg geschafft. Spiel eine Partie und zeig, was du kannst.'),gruppe)};
- const s=S.STUFEN.find(x=>x.id===sid),l=S.lektionen(sid,gruppe).find(x=>!stand.fertig[x.id]),st=tx(s.titel,gruppe),lt=tx(l.titel,gruppe);
+ return lektionSchritt(S,sid,S.lektionen(sid,gruppe).find(x=>!stand.fertig[x.id]),gruppe)}
+function lektionSchritt(S,sid,l,gruppe){const s=S.STUFEN.find(x=>x.id===sid),st=tx(s.titel,gruppe),lt=tx(l.titel,gruppe);
  return{art:'lektion',klein:'Weiter mit',titel:st,unter:lt!==st?lt:'',id:l.id,stufe:sid,satz:`Weiter mit: ${punkt(st)}${lt!==st?` Heute: ${punkt(lt)}`:''} Tipp auf den großen Knopf.`}}
 // Satzende nur, wenn der Titel keins hat („Was ist eine Figur wert?“)
 const punkt=t=>/[.!?…]$/.test(t)?t:t+'.';
@@ -76,7 +95,7 @@ const I={weg:'<path d="M5 20c0-5 14-5 14-10S9 5 9 3" fill="none" stroke="current
 const ic=(n,px=32)=>`<svg viewBox="0 0 24 24" width="${px}" height="${px}" fill="currentColor" aria-hidden="true">${I[n]}</svg>`;
 export const TEMPO_NAME={1:'normal',1.5:'schneller',2:'ganz schnell'};
 const tempoName=r=>TEMPO_NAME[r]||'normal';
-export const KACHELN=[['weg','Weg','Wo du gerade bist'],['spielen','Spielen','Eine Partie'],['aufgaben','Aufgaben','Kleine Rätsel'],['eltern','Für Eltern','Mit einer Frage']];
+export const KACHELN=[['weg','Weg','Wo du gerade bist'],['spielen','Spielen','Eine Partie'],['aufgaben','Rätsel','Fünf am Stück'],['eltern','Für Eltern','Mit einer Frage']];
 // Immer da: Nochmal hören und Tempo (auch später auf dem Brett, siehe leisteHtml)
 export const leisteHtml=rate=>`<div class="kz-leiste" role="group" aria-label="Stimme"><button data-kz="nochmal">${ic('nochmal',26)}Nochmal hören</button><button data-kz="tempo" aria-label="Tempo: ${tempoName(rate)}">${ic('tempo',26)}<span>Tempo: ${tempoName(rate)}</span></button></div>`;
 
@@ -92,9 +111,9 @@ export function wegHtml({weg:w,rate=1}){const satz=w.some(s=>s.zustand==='jetzt'
  return`<div class="pg kd"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt" tabindex="-1">Dein Weg</h2><p class="kz-satz" id="kz-satz">${satz}</p>
  <ol class="kz-weg">${w.map(s=>`<li class="kz-${s.zustand}"${s.zustand==='jetzt'?' aria-current="step"':''}><i>${s.zustand==='fertig'?ic('fertig',22):''}</i><b>${esc(s.titel)}</b>${s.zustand==='jetzt'?'<small>Hier bist du</small>':''}</li>`).join('')}</ol>
  ${leisteHtml(rate)}</div>`}
-// Abläufe in kinder/lauf.js (je Art eine Funktion)
-export const LAEUFE=['einstieg','pruefung','lektion','spielen'];
-// Was noch nicht fertig ist (Aufgaben, KZ.6), zeigt einen ruhigen Satz statt eines Fehlers
+// Abläufe in kinder/lauf.js (je Art eine Funktion; die Kachel aufgaben startet die Rätsel)
+export const LAEUFE=['einstieg','pruefung','lektion','spielen','aufgaben'];
+// Was noch nicht da ist, zeigt einen ruhigen Satz statt eines Fehlers (aufgaben: Rätsel, solange kein Rätselthema gelernt ist)
 export const BALD={los:'Das kommt sehr bald. Dann fangen wir hier zusammen an.',pruefung:'Das kommt sehr bald. Dann machen wir hier weiter.',lektion:'Das kommt sehr bald. Dann lernst du hier Schritt für Schritt.',
  aufgaben:'Bald gibt es hier kleine Rätsel für dich.'};
 export const baldHtml=({titel,satz,rate=1})=>`<div class="pg kd"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt" tabindex="-1">${esc(titel)}</h2><p class="kz-satz" id="kz-satz">${esc(satz)}</p>${leisteHtml(rate)}</div>`;
@@ -139,7 +158,7 @@ export const HILFE_IMMER=['Loben Sie, was Ihr Kind gesehen hat, nicht das Ergebn
 // Modell der Seite (rein). karten: Lernstand der Wiederholungen (sc-kinder-karten), plan: fertiger Plan oder null.
 export function elternDaten({stand,S,gruppe,karten=null,heute,plan=null}){
  const ST=S.STUFEN.map(s=>{const l=S.lektionen(s.id,gruppe).filter(x=>!x.probe);return{id:s.id,titel:tx(s.titel,gruppe),gesamt:l.length,fertig:l.filter(x=>stand.fertig[x.id]).map(x=>tx(x.titel,gruppe))}}).filter(s=>s.fertig.length);
- const e=stand.pruefung?.ergebnis,n=naechster(stand,S,gruppe),jetzt=S.STUFEN.find(s=>s.id===(n.stufe??stand.stufe))||S.STUFEN[0];
+ const e=stand.pruefung?.ergebnis,n=naechster(stand,S,gruppe,heute),jetzt=S.STUFEN.find(s=>s.id===(n.stufe??stand.stufe))||S.STUFEN[0];
  const t=stand.turnier||null,rest=t?.datum?tageBis(heute,t.datum):null;
  return{sitzt:ST,pruefung:e?.kann?.length?e.kann.map(themaName):null,naechster:n,hilfe:[...(HILFE[n.art==='spielen'?6:jetzt?.id]||HILFE[0]),...HILFE_IMMER],
   wdh:karten?Object.values(karten.karten||{}).filter(c=>c?.typ==='kind').length:0,minuten:minutenJeTag(stand,heute),
@@ -158,7 +177,7 @@ export function elternHtml(m){const N=m.naechster,T=m.turnier,sum=m.minuten.redu
  ${m.wdh?`<p class="ke-satz">${plural(m.wdh,'Aufgabe brauchte','Aufgaben brauchten')} beim ersten Mal Hilfe. Die App fragt sie in den nächsten Tagen noch einmal ab, höchstens zwei vor jeder Lektion.</p>`:''}
  <h3 class="sec">Was als Nächstes kommt</h3><p class="ke-satz">${naechst}</p>
  <h3 class="sec">Am echten Brett helfen</h3><ul class="ke-liste">${m.hilfe.map(h=>`<li>${esc(h)}</li>`).join('')}</ul>
- <h3 class="sec">Übungszeit</h3><p class="ke-satz">So lange hat Ihr Kind an den letzten sieben Tagen in der App geübt, vom Start einer Lektion, Prüfung oder Partie bis zur Rückkehr zum Start (höchstens 30 Minuten je Mal). Zusammen ${plural(sum,'Minute','Minuten')}; gut sind 10 bis 20 Minuten an den meisten Tagen.</p>
+ <h3 class="sec">Übungszeit</h3><p class="ke-satz">So lange hat Ihr Kind an den letzten sieben Tagen in der App geübt, vom Start einer Lektion, Prüfung, Partie oder Rätselrunde bis zur Rückkehr zum Start (höchstens 30 Minuten je Mal). Zusammen ${plural(sum,'Minute','Minuten')}; gut sind 10 bis 20 Minuten an den meisten Tagen.</p>
  <ul class="ke-tage">${m.minuten.map(x=>`<li><b>${x.wt} ${kurz(x.tag)}</b> ${x.min?plural(x.min,'Minute','Minuten'):x.sek?'weniger als eine Minute':'nicht geübt'}</li>`).join('')}</ul>
  <h3 class="sec">Turnier</h3><p class="ke-satz">Steht ein Turnier an, plant die App die Tage bis dahin: zwei Wochen bis drei Monate vorher, ein freier Tag je Woche, die letzte Woche ruhiger, am Tag davor nur Leichtes.</p>
  <label for="ke-datum">Tag des Turniers</label><input id="ke-datum" type="date" min="${T.min}" max="${T.max}" value="${esc(T.datum)}">
