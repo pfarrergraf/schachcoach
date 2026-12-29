@@ -25,7 +25,7 @@ test('Pflichtfall: falscher Zug -> jetzt, Folge des gespielten Zugs und Knopf �
  const W={schritte:[{san:'cxd4'},{san:'exd4'},{san:'Nxd4'}],ergebnis:{art:'material',satz:'Er gewinnt einen Bauern.'}};
  const {A,r}=await lauf(BW,k,{zug:'a3',widerlege:async(fen,san)=>{gefragt=[epd(fen),san];return W}});
  assert.deepEqual(gefragt,[epd(k.fen),'a3']);assert.equal(r.gefragt,1);assert.equal(r.richtig,0);const s=A.gesagt();
- assert.ok(s.includes('Gesucht war Ne5.'));for(const t of ['Damit lässt du cxd4 zu.','Du spielst exd4.','Er spielt Nxd4.'])assert.ok(s.includes(t),'Folge des gespielten Zugs (RU.10: gespielt, mit Spieler): '+t);assert.ok(s.includes('Er gewinnt einen Bauern.'));
+ assert.ok(s.includes('Gesucht war: Ne5.'));for(const t of ['cxd4 lässt du damit zu.','Du spielst: exd4.','Er spielt: Nxd4.'])assert.ok(s.includes(t),'Folge des gespielten Zugs (RU.10: gespielt, mit Spieler): '+t);assert.ok(s.includes('Er gewinnt einen Bauern.'));
  for(const t of K.jetzt)assert.ok(s.includes(t),'jetzt: '+t);assert.ok(K.jetzt.length>=1);
  for(const t of K.weiter)assert.ok(s.includes(t),'weiter: '+t);assert.ok(s.includes('Bd7 entwickelt den Läufer und deckt den Springer auf c6.'));
  assert.ok(A.offen()[0].includes('Unterschied zeigen'),'Knopf');assert.ok(A.offen()[0].includes('Zeig es'))});
@@ -49,7 +49,7 @@ test('Merkmal steht über der Frage, wenn es nicht schon der Kartentext ist',asy
 
 test('Falscher Zug = Zug einer Verwandten: Verwechslung mit Grund, „geht hier auch“ ehrlich und ohne Fehlerton',async()=>{const k=karte(BW);
  const {A,r}=await lauf(BW,k,{zug:'e4',widerlege:async()=>{throw new Error('nicht rechnen')}});assert.equal(r.richtig,0);
- const i=A.rufe.findIndex(a=>a[0]=='e4 geht hier auch, das Muster ist aber Ne5.');assert.ok(i>=0);assert.notEqual(A.rufe[i][1],'trap');
+ const i=A.rufe.findIndex(a=>a[0]=='e4 geht hier auch. Das Muster ist aber: Ne5.');assert.ok(i>=0);assert.notEqual(A.rufe[i][1],'trap');
  let verw=0;for(const B of [BW,BS])for(const m of B.muster){const k=Bm.musterKarte(B,m);if(!k.eigenerZug)continue;const S=Ur.stellungen(B);
   for(const v of Ur.musterKette(D,B,k,null).verwandte){if(!v.legalHier)continue;const zt=S.ix.get(v.id).zt,san=new Chess(k.fen).move({from:zt.slice(0,2),to:zt.slice(2,4),promotion:zt[4]}).san;
    const K=Ur.musterKette(D,B,k,san);if(Bm.musterPruefe(k,san))continue;assert.ok(K.gespielt,m.id+' '+san);
@@ -67,7 +67,7 @@ test('„Unterschied zeigen“: Verwandte aufs Brett, Felder markiert, Unterschi
  assert.ok(Z.length>=1&&Z.length<=2);
  const {A}=await lauf(BW,k,{zug:'Ne5',wahl:(art,l)=>l.some(x=>x[1]=='u')?'u':null});const s=A.gesagt();
  for(const u of Z){const i=A.brett.findIndex(([a,f])=>a=='set'&&f==u.fen);assert.ok(i>=0,'Brett zeigt '+u.id);assert.deepEqual(A.brett[i+1],['hint',u.felder]);
-  for(const t of u.saetze)assert.ok(s.includes(t),t);assert.ok(u.saetze.includes(`Hier spielst du ${u.zug}.`));assert.ok(u.saetze.length>=4,'Unterschied und Grund')}
+  for(const t of u.saetze)assert.ok(s.includes(t),t);assert.ok(u.saetze.includes(`Hier spielst du: ${u.zug}.`));assert.ok(u.saetze.length>=4,'Unterschied und Grund')}
  assert.equal(A.brett.filter(([a])=>a=='set').at(-1)[1],k.fen,'zurück zur Karte');assert.ok(s.includes(Ur.KARTE.zurueck))});
 
 test('Alle Karten: Felder unterscheiden sich wirklich, Sätze kurz, keine Person, Kartenzug = Repertoire-Zug',()=>{for(const B of [BW,BS])for(const m of B.muster){const k=Bm.musterKarte(B,m);if(!k.eigenerZug)continue;

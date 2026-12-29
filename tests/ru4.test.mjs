@@ -19,12 +19,12 @@ function attrappe(o={}){const log=[],brett=[],wo=[];let knoepfe=[];
   say:(...a)=>{log.push(['say',...a]);wo.push([a[0],Ur.epd(Br.fen||'8/8/8/8/8/8/8/8 w - -')])},ask:(...a)=>log.push(['ask',...a]),acts:l=>{knoepfe=l||[]},hint:q=>brett.push(['hint',[].concat(q)]),
   talk:{innerHTML:'',querySelectorAll:()=>[],querySelector:()=>null},choose:async l=>l[0][1],...o};
  // kurz(): Stellungen (EPD), in denen der kurze Unterschied gesagt wurde
- return{ctx,log,brett,knopf:t=>knoepfe.find(k=>k[0]==t),gesagt:()=>log.filter(x=>x[0]=='say').map(x=>x[1]),kurz:()=>wo.filter(x=>/^Ähnliche Stellung, dort spielst du /.test(x[0])).map(x=>x[1])}}
+ return{ctx,log,brett,knopf:t=>knoepfe.find(k=>k[0]==t),gesagt:()=>log.filter(x=>x[0]=='say').map(x=>x[1]),kurz:()=>wo.filter(x=>/^Ähnliche Stellung, dort spielst du: /.test(x[0])).map(x=>x[1])}}
 
 test('Tipp in Stufen: erst das Merkmal mit der Frage, dann die Figur, dann der Zug (Pflichtfall)',()=>{const fen=nach(PFLICHT),H=Ur.hilfe(D,BW,fen,'Ne5');
  assert.equal(H.soll,'Ne5');assert.deepEqual(H.stufen.map(x=>x.art),['merkmal','figur','zug']);
  assert.deepEqual(H.stufen[0].saetze,[Ur.UEBUNG.tipp,H.merkmal]);assert.ok(!H.merkmal.includes('Ne5')&&!H.merkmal.includes('Se5'),'Merkmal verrät den Zug nicht');
- assert.deepEqual(H.stufen[1].felder,['f3']);assert.deepEqual(H.stufen[2].pfeil,['f3','e5']);assert.equal(H.stufen[2].saetze[0],'Gesucht ist Ne5.');
+ assert.deepEqual(H.stufen[1].felder,['f3']);assert.deepEqual(H.stufen[2].pfeil,['f3','e5']);assert.equal(H.stufen[2].saetze[0],'Gesucht ist: Ne5.');
  assert.equal(Ur.hilfe(D,BW,fen,'a3'),null,'anderer Zug als im Repertoire: keine Hilfe');assert.equal(Ur.hilfe(D,BW,new Chess().fen().replace(' w ',' b '),null),null,'Stellung nicht im Baum');
  assert.equal(Ur.hilfe(null,BW,fen),null,'ohne unterschied.json keine Hilfe')});
 
@@ -45,7 +45,7 @@ test('Verwechslung: Zug einer Verwandten wird benannt, mit Unterschied (Figuren 
 
 test('Kurzer Unterschied nach dem richtigen Zug: Satz mit dem Zug der Verwandten und der Unterschied; einmal je Stellung und Tag',()=>{
  const H=Ur.hilfe(D,BW,nach(PFLICHT),'Ne5'),k=Ur.kurzUnterschied(H),v=H.verwandte.find(v=>v.unterschied.length);
- assert.deepEqual(k,[`Ähnliche Stellung, dort spielst du ${v.zug}.`,v.unterschied[0].text]);assert.equal(Ur.kurzUnterschied(null),null);
+ assert.deepEqual(k,[`Ähnliche Stellung, dort spielst du: ${v.zug}.`,v.unterschied[0].text]);assert.equal(Ur.kurzUnterschied(null),null);
  const st=Ln.neuerStand();assert.equal(Ur.kurzFaellig(st,'weiss x',100),true);assert.equal(Ur.kurzFaellig(st,'weiss x',100),false,'zweimal am selben Tag');
  assert.equal(Ur.kurzFaellig(st,'weiss y',100),true,'andere Stellung');assert.equal(Ur.kurzFaellig(st,'weiss x',101),true,'nächster Tag');assert.deepEqual(st.ru,{d:101,s:['weiss x']})});
 
@@ -60,7 +60,7 @@ test('Sparring: Tipp in Stufen, Verwechslung mit Unterschied und Grund, kurzer U
  const {A,verw,tipp}=await sparring(BW,{seed:7,tipps:3});assert.ok(verw,'eine verwechselbare Stellung kam vor');const s=A.gesagt();
  assert.deepEqual(tipp,['merkmal','figur','zug']);assert.ok(s.includes(Ur.UEBUNG.tipp));assert.ok(A.brett.some(x=>x[0]=='pfeil'),'dritte Stufe zeigt den Zug');
  const V=Ur.verwechslung(verw.H,verw.fen,verw.zug);for(const t of V.saetze)assert.ok(s.includes(t),'Verwechslung: '+t);
- const i=s.indexOf(V.saetze[0]),g=s.findIndex(t=>/^Gesucht war /.test(t));assert.ok(i>=0&&g>i,'zuerst die Verwechslung, dann der gesuchte Zug');
+ const i=s.indexOf(V.saetze[0]),g=s.findIndex(t=>/^Gesucht war:? /.test(t));assert.ok(i>=0&&g>i,'zuerst die Verwechslung, dann der gesuchte Zug');
  assert.ok(A.brett.some(x=>x[0]=='hint'&&V.felder.every(f=>x[1].includes(f))),'Felder des Unterschieds markiert');
  const kurz=A.kurz();assert.ok(kurz.length>=1,'kurzer Unterschied nach richtigen Zügen');assert.equal(new Set(kurz).size,kurz.length,'jede Stellung höchstens einmal');
  assert.deepEqual(A.ctx.stand.ru.s,kurz.map(e=>'weiss '+e),'Merker im Lernstand je Stellung');
@@ -85,7 +85,7 @@ test('Kofferpacken: Tipp in Stufen, Verwechslung vor „Gesucht war“, kurzer U
  const r=await K.fehlerRunde(A.ctx,F.id,{tiefe:Math.max(1,n-1)});assert.equal(r.fehler,1);const s=A.gesagt();
  assert.deepEqual(tipp.filter(Boolean),F.H.stufen.map(x=>x.art));
  const V=Ur.verwechslung(F.H,a.fen[p],F.zug);for(const t of V.saetze)assert.ok(s.includes(t),'Verwechslung: '+t);
- assert.ok(s.indexOf(V.saetze[0])<s.findIndex(t=>/^Gesucht war /.test(t)));
+ assert.ok(s.indexOf(V.saetze[0])<s.findIndex(t=>/^Gesucht war:? /.test(t)));
  const kurz=A.kurz();assert.ok(kurz.length>=1);assert.equal(new Set(kurz).size,kurz.length,'je Stellung einmal am Tag, auch wenn die Züge nach dem Fehler wiederholt werden')});
 
 test('Kofferpacken ohne unterschied.json: wie bisher (fehlerRunde-Attrappe aus kette.test.mjs)',async()=>{const F=kofferFall(),{a,p}=F,A=attrappe({idx});let falsch=0;
