@@ -187,7 +187,7 @@ Object.assign(K,{
 Object.assign(FEST,{
  lageName:'Eröffnung: {name}.',
  lageZug:'Der Gegner spielt {zug}.',
- lageAbweichung:'Das ist eine Abweichung vom Üblichen.',
+ lageAbweichung:'Damit weicht der Gegner vom Plan deines Repertoires ab.', // k:'a' im Baum: nicht im Plan, kein Großmeisterzug, unter 30 %
  lageFehler:'Das ist ein Fehler des Gegners. Findest du die Strafe?',
  lageAussen:'Diese Stellung steht nicht mehr in deinem Repertoire.',
  lageZurueck:'Die Stellung steht wieder in deinem Repertoire.',
@@ -238,7 +238,7 @@ export async function gegnerZug(fen,q={},{rng=Math.random,gesehen=new Set,...o}=
 
 // Wo man steht, vor dem eigenen Zug: Name (wenn er neu ist), letzter Zug des Gegners, was er ändert. Nennt nie den erwarteten Zug:
 // ein Hinweis des Baums, der ihn (englisch oder deutsch) enthält, und die Hinweise zu Fehlern des Gegners („bestrafen: dxe5“) entfallen.
-function enthaelt(t,san,de){if(!san)return false;const w=new Set(t.split(/[\s.,;:!?()…]+/).map(x=>x.replace(/[+#]/g,'')));
+function enthaelt(t,san,de){if(!san)return false;const w=new Set(t.split(/[\s.,;:!?()…\/–-]+/).map(x=>x.replace(/[+#]/g,'')));
  return[san,de(san)].some(s=>w.has(s.replace(/[+#]/g,'')))}
 export function lage({name=null,nameNeu=false,zug=null,kante=null,imBaum=true,warImBaum=true,soll=null},de=deStd){const t=[];
  if(name&&nameNeu)t.push(fuell(FEST.lageName,{name}));if(zug)t.push(fuell(FEST.lageZug,{zug}));

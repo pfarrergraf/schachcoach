@@ -103,6 +103,48 @@ aufnehmen: `STOCKFISH=$(which stockfish) node tests/coachpartie-aufnahme.mjs` (d
 weitere als `'Züge|Zug'`, z. B. `'e4 e5|Qh5'`). Die Werte schwanken von Lauf zu Lauf um einige Hundertstel, danach die
 Tests prüfen. Fehlt dem Test eine Stellung, bricht er ab.
 
+## Die Runde (CO.2)
+
+`runde(start, quellen, optionen)` ist der reine Zustand einer Coach-Partie; der Ablauf auf dem Bildschirm
+(`coachpartie-lauf.js`) fragt ihn Schritt für Schritt ab. Start ab Zug 1 eines Systems (`{system}`; die Farbe folgt aus
+dem Baum) oder ab einer Stellung (`{farbe, pfad}` oder `{farbe, fen}`: Lektion, Falle, benannte Stellung).
+`quellen.system` geht auch an `urteilKurz`: an Knoten mit mehreren eigenen Zweigen (Wurzel von Weiß: d4 Londoner,
+e4 Italienisch) ist der Zug des Repertoires der Zweig ins gewählte System (`eigenZug`).
+
+### Gegnerzug
+
+Erste Quelle mit Antwort, alles in `gegnerKandidaten` (eine Stelle, damit sich die Quelle leicht tauschen lässt):
+
+1. `vorrat(fen)` (Spur vr), sobald vorhanden.
+2. Repertoire-Baum: Gegnerzüge `g` nach Anteil gewichtet (wie das Sparring), Linien, die du noch nicht kennst (`lu`),
+   nur mit `luecken`; im gewählten System nur Züge, die darin bleiben (Caro-Kann: 1.e4, Slawisch: 1.d4).
+3. `human.json`: Züge ab 2 % (`K.MENSCH_MIN`, wie die Gegnerknoten des Baums), nach Anteil.
+4. `book.json`: Züge höchstens 30 Hundertstel hinter dem besten (`K.BUCH_CP`), gleich gewichtet – das Buch kennt
+   keine Häufigkeit, nur Werte; 30 Hundertstel liegen im Rauschen der Buchwerte.
+5. `spiele(fen)`: Stockfish auf der gewählten Stufe.
+
+Jede Runde anders: `gesehen` ist die Menge der Schlüssel `epd|SAN` (wie die Zugkarten `z|<epd>|<SAN>`). Ungesehene
+Züge gehen vor, aber nur ab 2 % Anteil (`K.SELTEN`, wie der Vorrat): sonst käme ein Zug, den kaum jemand spielt, nur
+deshalb früh, weil er neu ist. Sind alle gesehen, wieder nach Anteil.
+
+### Ablauf und Schwellen
+
+- Vor dem eigenen Zug sagt der Coach, wo man steht (`lage`): Name, wenn er neu ist, den Zug des Gegners, ob er vom
+  Plan abweicht oder ein Fehler ist, den Hinweis des Baums. Nie den erwarteten Zug: Hinweise, die ihn englisch oder
+  deutsch enthalten, und die Hinweise zu Fehlern des Gegners („bestrafen: dxe5“) entfallen.
+- `bester`, `gleich`: weiter. `spielbar`: Wahl „In meiner Variante weiter“ oder „Zurück zur Hauptvariante“.
+  `ungenau`, `fehler`: Folge zeigen (`mehr`, `mehrSaetze`: nur Schritte und neue Gründe, nie der Satz der Kurzfassung
+  noch einmal), zurücknehmen, neu versuchen. Nach dem zweiten Fehlversuch (`K.VERSUCHE`) zeigt der Coach den Zug und
+  spielt ihn: eine dritte Runde Raten lehrt nichts mehr, und die Runde darf nie hängen.
+- Ende vor dem eigenen Zug nach Zug 12 bis 15 (`K.ENDE_VON`, `K.ENDE_BIS`, je Runde per Zufall): der Baum reicht in
+  den Kernsystemen bis Halbzug 20, danach ist die Eröffnung gespielt. Entschieden ab 300 Hundertsteln nach dem eigenen
+  Zug (`K.ENTSCHIEDEN_CP`, eine Figur): weiter üben lehrt dann keine Eröffnung mehr. Matt, Remis und Wunsch immer.
+- Abschluss: Abweichungen (erster Versuch nicht der Zug des Repertoires, bei `gleich` außerhalb des Baums nicht),
+  was merken (Gründe der ungenauen Züge und Fehler, höchstens drei), Karten (Stellen mit `ungenau` oder `fehler` im
+  ersten Versuch, mit dem Zug des Repertoires, sonst dem besten), neu gesehene Schlüssel für die nächste Runde.
+
+Tests: `tests/coachpartie-runde.test.mjs` (ohne Rechnung: Züge im Baum brauchen keine, sonst Werte aus den Fällen oder von Hand).
+
 ## Feste Sätze
 
 `Co.FEST`. Sätze ohne `{…}` sind fest und können aufgenommen werden; Sätze mit Zug oder Zahl bleiben stumm.
