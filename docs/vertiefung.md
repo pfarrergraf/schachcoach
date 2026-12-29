@@ -34,6 +34,8 @@ Alle Werte stehen an einer Stelle: `K` in `vertiefung.js` (Wörter, Anteile, Lä
 | Falle | Zug, der mindestens 150 cp kostet | Dieselbe Schwelle wie „klarer Vorteil“: Erst dann ist eine Falle mehr als eine Ungenauigkeit. Titel nur aus `traps.json` oder dem Titel der Lektion, aus der die Linie stammt. |
 | Werte aller Züge (VT.8 a) | Tiefe 18, MultiPV über alle legalen Züge, Folge bis sechs Halbzüge | Nur für Rang und Abstand eines gespielten Zugs an jeder Frage der Wege; zwölf Sekunden je Stellung auf 16 Fäden. Die Hauptvarianten bleiben auf Tiefe 22. |
 | Urteil über den gespielten Zug | Stufen und Schwellen von `coachpartie.js` (CO.1), drei Varianten vor dem Zug | Ein Urteil in der App, nicht zwei. „Bester“ und „gleich“ zählen als richtig; „spielbar“ heißt „Dein Zug geht auch“ und kommt nicht wieder; „ungenau“ und „Fehler“ kommen am Ende des Wegs noch einmal (alle Wege mit eigener Frage). „spielbar“ bucht der Lernstand nicht. |
+| Zweite Ebene: Züge des Gegners (VT.8 c) | die häufigsten ab 3 %, höchstens drei, dazu immer die beste Verteidigung | Wie die erste Ebene; „zwei, drei wahrscheinlichste“ laut Auftrag. Anteile tief im Baum ruhen auf wenigen Partien, deshalb dieselbe Untergrenze. |
+| Zweite Ebene: Schluss (VT.8 c) | nach dem eigenen Zug Nummer 10, oder Vorteil greifbar | Auftrag „bis Zug 8 bis 10“. Greifbar heißt dasselbe wie der Schluss der Verwertung (Matt, ab 995 cp, oder ab drei Bauerneinheiten mehr Material und ab 150 cp, und der beste Zug des Gegners schlägt nichts); 150 cp allein reicht nicht, sonst endete das Englund-Gambit schon auf der ersten Ebene. |
 
 ## Falscher Zug (VT.8 a)
 
@@ -44,3 +46,21 @@ gesuchte Zug mit Pfeil und erst auf „Weiter“ die nächste Frage. Die Werte s
 jeder Frage, `tools/vertiefung.mjs` Regel 7) und werden nur über `Vt.daten(E).wert` gelesen; dort kommt später der Vorrat
 (`vorrat.js`) dazu. Kennen die Daten eine Stellung nicht, rechnet der Ablauf mit `ctx.rechne`, wenn die App sie mitgibt, sonst
 bleibt es bei „Gesucht war“. `urteilMehr` läuft hier nicht: Es rechnet Stellungen, die die Daten nicht kennen.
+
+## Zweite Ebene (VT.8 c)
+
+In „Was Schwarz versuchen kann“ kommt nach jeder Frage der Knopf „Hier weiter vertiefen“, wenn der Vorrat der Spur vr
+(`vorrat/<system>.json`, `docs/vorrat.md`) die Stellung nach der eigenen Antwort kennt. Dann zeigt der Ablauf je Zweig den Zug
+des Gegners mit Anteil, die eigene Antwort mit Grund und die Lage; nach jedem Zweig wieder „Hier weiter vertiefen“ (in diesen
+Zweig) oder „Weiter“ (nächster Zweig), bis der Vorteil greifbar ist oder Zug 10 erreicht ist. Wer tiefer gegangen ist, kommt
+danach zur nächsten Frage; die übrigen Zweige der höheren Ebenen spielt der Ablauf nicht noch einmal ab. Die zweite Ebene stellt keine Fragen und bucht nichts
+(VT.5); Sätze mit Zug bleiben stumm, die festen Sätze (Lage, Schluss) stehen in `laufSaetze`.
+
+- Quelle: nur `vertiefung.js` liest den Vorrat (`ebene`, `greifbar`, `vorratVon`), das Paket kommt als Argument. Welches Paket
+  zu einem Eintrag gehört, sagt `VORRAT` (Seite und erste Züge wie `SYSTEME` in `tools/vorrat.mjs`). `vertiefung-lauf.js` lädt
+  es erst, wenn der Weg beginnt (`vorrat.js` `lade`, offline über `sc-vorrat` in `sw.js`).
+- Die eigene Antwort ist der Zug des Baums (Repertoire, sonst der beste). Der Grund entsteht vom Brett (`satzZug` mit dem
+  nächsten eigenen Zug des Baums); der Vorrat hat keine Gründe.
+- Abdeckung (29.12.): 12 von 20 Antworten der ersten Ebene haben eine zweite Ebene (Caro-Kann 5 von 5, Englund 3 von 5,
+  London 4 von 10). Bei den übrigen acht ist die Antwort der Vertiefung ein anderer Zug als der Repertoirezug im Vorrat, also
+  kennt der Vorrat die Stellung danach nicht. Liste und Frage dazu im Beiblatt der Spur.

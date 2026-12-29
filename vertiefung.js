@@ -33,6 +33,7 @@ import {Chess} from './chess.js';
 import * as Bg from './begleiter.js';
 import * as Wl from './widerlegung.js';
 import {THEME,de} from './explain.js';
+import * as Vr from './vorrat.js';
 export const V=1;
 
 // Schwellen an einer Stelle (Begründung in docs/vertiefung.md). Die Wörter folgen der Skala von widerlegung.js (WL.10), damit
@@ -49,6 +50,9 @@ export const K={
  TIEFE_MIN:20,      // VT.2: Tiefe 20 oder mehr (das Werkzeug rechnet, das Modul meldet nur)
  URTEIL_ZEILEN:3,   // VT.8 a: so viele Varianten vor dem Zug (wie coachpartie.js K.MULTI; Rang 4 und tiefer heißt dort nie „zweitbeste“)
  MOEGL_TIEFE_MIN:18,// VT.8 a: Werte aller Züge (MultiPV über alle Züge) ab dieser Tiefe
+ MATERIAL_MIN:3,    // Verwertung: ab drei Bauerneinheiten mehr Material (mit KLAR_CP) ist der Vorteil greifbar
+ EBENE_MAX:3,       // VT.8 c: so viele Züge des Gegners je Ebene (die häufigsten ab ANTEIL_MIN), dazu immer die beste Verteidigung
+ EBENE_BIS_ZUG:10,  // VT.8 c: nach dem eigenen Zug mit dieser Nummer geht es nicht tiefer
 };
 
 // Feste Sätze. Der Zug steht am Satzanfang oder nach einem Doppelpunkt (Stimme: segments() in voice.js). SAN bleibt englisch,
@@ -113,6 +117,10 @@ export const FEST={
  ausspielen:'Du spielst gegen den Coach. Der Coach zieht so oft wie echte Spieler auf dieser Spielstärke.',
  wegEnde:'Du bist dem Weg bis zum Ende gefolgt.',
  abweichung:'Hier bist du vom Weg abgewichen. Der Weg war: {zug}.',
+ // VT.8 c: zweite Ebene (Knopf „Hier weiter vertiefen“ nur auf dem Knopf)
+ tiefer:'Hier weiter vertiefen',
+ tieferVorteil:'Hier ist der Vorteil greifbar.',
+ tieferZug:'Bis hierhin reicht die Vorbereitung, ab hier spielst du nach Plan.',
 };
 
 const SEITE={w:'Weiß',b:'Schwarz'},anders=f=>f=='w'?'b':'w';
@@ -323,12 +331,37 @@ export const weg=a=>[a.antwort,...san(a.folge)];
 // Gesprochene Sätze der Wege (SAN; texte() übersetzt)
 export function laufSaetze(E){const W=daten(E);if(!W)return[];
  const o=[FEST.wahl,FEST.deinZug,FEST.richtig,FEST.geschafft,FEST.nochmal],add=(...t)=>o.push(...t.filter(Boolean)),eigen=new Set;
- if(W.antworten.length){add(FEST.selbstFrage,FEST.ausspielen,FEST.wegEnde);
+ if(W.antworten.length){add(FEST.selbstFrage,FEST.ausspielen,FEST.wegEnde,FEST.tieferVorteil,FEST.tieferZug,FEST.lageGewonnen,FEST.lageKlar,FEST.lageBequem,FEST.lageAusgeglichen);
   for(const a of W.antworten){eigen.add(a.antwort);const f=weg(a);for(let i=0;i<f.length;i+=2)add(satzAbweichung(f[i]))}}
  if(W.verwertung){add(vorteil(W.verwertung)?FEST.selbstAuskosten:FEST.selbstWeiter);W.verwertung.schritte.forEach((x,i)=>{if(i%2)eigen.add(x.zug)})}
  for(const M of W.matts){add(M.art=='matt'?FEST.selbstMatt:FEST.selbstFalle,satzMattEnde(E,M));if(M.seite!=E.seite)add(satzDuSpielst(M.seite));for(const z of M.zuege)if(z.color==M.seite)add(satzGesucht(z.san))}
  for(const z of eigen)add(satzGesucht(z));
  return o}
+
+// ---------- 6c. Eine Ebene tiefer (VT.8 c). Quelle ist der Vorrat der Spur vr (vorrat.js, Paket P als Argument); nur diese
+// Funktionen lesen ihn, damit sich die Quelle leicht tauschen lässt. Paket je Eintrag über Seite und erste Züge (wie SYSTEME in
+// tools/vorrat.mjs).
+export const VORRAT=[['london','w','d4'],['ital','w','e4 e5 Nf3 Nc6'],['caro','b','e4 c6'],['slaw','b','d4 d5 c4']];
+export function vorratVon(E){const z=san(E?.zuege).join(' ')+' ';return VORRAT.find(([,s,p])=>E?.seite==s&&z.startsWith(p+' '))?.[0]??null}
+// Vorteil greifbar wie der Schluss der Verwertung (tools/vertiefung.mjs): Matt; oder ab GEWONNEN_CP; oder ab MATERIAL_MIN
+// Bauerneinheiten mehr und ab KLAR_CP, und der beste Zug des Gegners (gegen) schlägt nichts. fen: Gegner am Zug, cp aus Sicht des Lernenden.
+export function greifbar(fen,cp,seite,gegen=null){const c=new Chess(fen);if(c.isCheckmate())return true;if(cp==null||gegen&&Wl.zug(fen,gegen)?.captured)return false;
+ return cp>=K.GEWONNEN_CP||cp>=K.KLAR_CP&&ergebnis(fen,seite).n>=K.MATERIAL_MIN}
+// Schluss an einer Stellung nach dem eigenen Zug (volle FEN, Gegner am Zug): 'vorteil', 'zug' (EBENE_BIS_ZUG erreicht) oder null
+function schluss(P,fen,cp,seite){const fm=+fen.split(' ')[5]||1,nr=seite=='w'?fm:fm-1;
+ return greifbar(fen,cp,seite,Vr.bester(P,fen)?.m)?'vorteil':nr>=K.EBENE_BIS_ZUG?'zug':null}
+// fen = volle FEN nach der eigenen Antwort (Gegner am Zug). -> {fen, cp, ende, zweige:[{zug, anteil?, partien?, beste?, antwort,
+// grund (Satz oder null), cp, fen, ende}]} oder null, wenn der Vorrat die Stellung nicht kennt. Zweige: Züge des Gegners ab
+// ANTEIL_MIN, häufigste zuerst, höchstens EBENE_MAX, dazu immer die beste Verteidigung; die eigene Antwort ist der Zug des Baums
+// (Repertoire, sonst der beste). cp aus Sicht des Lernenden nach der Antwort; ende wie schluss (tiefer geht es dann nicht).
+export function ebene(P,fen,seite){const S=Vr.stellung(P,fen);if(!S||S.eigen||P.seite!=seite)return null;
+ const L=S.z.filter(z=>(z.a||0)>=K.ANTEIL_MIN).sort((a,b)=>b.a-a.a).slice(0,K.EBENE_MAX),b=Vr.bester(P,fen);if(b&&!L.includes(b))L.push(b);
+ const zweige=[];
+ for(const z of L){const c=new Chess(fen);try{c.move(z.m)}catch{continue}const f1=c.fen(),a=Vr.folgezug(P,f1);if(!a)continue;
+  try{c.move(a.m)}catch{continue}const f2=c.fen(),cp=Vr.stellung(P,f2)?.e?.[0]??null;
+  zweige.push({zug:z.m,...(z.a?{anteil:z.a}:{}),...(z.n?{partien:z.n}:{}),...(z===b?{beste:true}:{}),antwort:a.m,
+   grund:satzZug(f1,a.m,null,Vr.weg(P,f1,a.m,3)[1]),cp,fen:f2,ende:schluss(P,f2,cp,seite)})}
+ return zweige.length?{fen,cp:S.e?.[0]??null,ende:schluss(P,fen,S.e?.[0]??null,seite),zweige}:null}
 
 // ---------- 6a. Namen zeigen (VT.3)
 // Eintrag zur benannten Stellung, nur für die Seite des Lernenden (die Sätze sagen „du“): an der Stellung selbst oder einen

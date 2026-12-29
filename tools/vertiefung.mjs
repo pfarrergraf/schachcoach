@@ -33,7 +33,7 @@ import {Chess} from '../chess.js';import * as Vt from '../vertiefung.js';import 
 import {LESSONS} from '../lessons.js';import {FOLGEN,bilder} from '../folgen.js';import {NAMEN,PERSON} from '../warum.js';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-export const R={TIEFE:22,FAEDEN:16,HASH:2048,FOLGE:4,MATERIAL_MIN:3,MATTS_MAX:3,PV:16,ALLE_TIEFE:18,ALLE_PV:1+Wl.K.WEG_MAX};
+export const R={TIEFE:22,FAEDEN:16,HASH:2048,FOLGE:4,MATERIAL_MIN:Vt.K.MATERIAL_MIN,MATTS_MAX:3,PV:16,ALLE_TIEFE:18,ALLE_PV:1+Wl.K.WEG_MAX};
 // Pilot (TASKS.md VT): Englund-Gambit nach 2.dxe5; London gegen 2...c5 (...Db6 hat dort 2 %, die Falle nach ...Db6 Sc3 steht unter
 // matts); London gegen ...Ld6; Caro-Kann Vorstoß nach 3...Lf5 (der Lernende hat Schwarz).
 export const PILOT=[{zuege:'d4 e5 dxe5',seite:'w'},{zuege:'d4 d5 Bf4 c5 e3',seite:'w'},{zuege:'d4 d5 Bf4 Nf6 e3 e6 Nf3',seite:'w'},{zuege:'e4 c6 d4 d5 e5 Bf5',seite:'b'}];
