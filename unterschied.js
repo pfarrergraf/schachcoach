@@ -354,16 +354,55 @@ export function knotenVon(B,fen,soll=null){const S=stellungen(B);S.ep??=S.liste.
 export function hilfe(D,B,fen,soll=null){if(!D||!B)return null;const id=knotenVon(B,fen,soll);if(!id)return null;const a=stellungen(B).ix.get(id);
  if(soll&&a.zn!=norm(soll))return null;const g=gruende(D,B,id),m=zugIn(a.fen,a.zt);if(!m)return null;
  const stufen=[g?.merkmal&&{art:'merkmal',saetze:[UEBUNG.tipp,g.merkmal]},{art:'figur',saetze:[UEBUNG.figur],felder:[m.from]},{art:'zug',saetze:[fuell(UEBUNG.zug,{zug:m.san})],felder:[m.from],pfeil:[m.from,m.to]}].filter(Boolean);
- const S=stellungen(B);return{id,soll:m.san,zt:a.zt,merkmal:g?.merkmal||null,verwandte:(g?.verwandte||[]).map(v=>({...v,zt:S.ix.get(v.id)?.zt})),stufen}}
+ const S=stellungen(B);return{id,soll:m.san,zt:a.zt,merkmal:g?.merkmal||null,verwandte:(g?.verwandte||[]).map(v=>({...v,zt:S.ix.get(v.id)?.zt,ep:S.ix.get(v.id)&&epd(S.ix.get(v.id).fen)})),stufen}}
 // Nach einem falschen Zug san: ist er der Zug einer Verwandten (hier spielbar)? {art:'auch'|'verwandte', id, zug, dortZug, saetze, felder,
 // folge?:[SAN] (ab der Stellung nach dem gespielten Zug), ergebnis?}. art 'auch': geht hier auch (Abstand klein oder in ok).
 // Sätze: Verwechslung, der Unterschied (höchstens zwei), dann der Grund (dortHier). null = kein Zug einer Verwandten.
 export function verwechslung(H,fen,san){if(!H)return null;const m=zugIn(fen,san);if(!m||norm(m.san)==norm(H.soll))return null;
  const v=H.verwandte.find(v=>v.legalHier&&v.zt==uci(m));if(!v)return null;
- const U=(v.unterschied||[]).slice(0,2),h=v.dortHier,o={id:v.id,zug:m.san,dortZug:v.zug,felder:[...new Set(U.flatMap(x=>x.felder))]};
+ const U=(v.unterschied||[]).slice(0,2),h=v.dortHier,o={id:v.id,ep:v.ep,zug:m.san,dortZug:v.zug,felder:[...new Set(U.flatMap(x=>x.felder))]};
  if(h?.art=='auch')return{...o,art:'auch',saetze:[fuell(UEBUNG.verwechselt,{zug:m.san}),fuell(SATZ.hAuch,{zug:m.san})]};
  return{...o,art:'verwandte',saetze:[fuell(UEBUNG.verwechselt,{zug:m.san}),...U.map(x=>x.text),...(h?.saetze.slice(0,1)||[])],...(h?.folge?{folge:h.folge,ergebnis:h.ergebnis||null}:{})}}
 // Nach dem richtigen Zug: ein kurzer Hinweis auf den Unterschied zur nächsten Verwandten [Satz, Unterschied] oder null
 export function kurzUnterschied(H){const v=H?.verwandte.find(v=>v.unterschied?.length);return v?[fuell(UEBUNG.aehnlich,{zug:v.zug}),v.unterschied[0].text]:null}
 // Höchstens einmal je Stellung und Tag (Merker im Lernstand: stand.ru = {d: Tag, s: [Schlüssel]}). true = jetzt sagen (und gemerkt).
 export function kurzFaellig(stand,schluessel,tag){if(!stand)return true;const r=stand.ru??={};if(r.d!==tag){r.d=tag;r.s=[]}if(r.s.includes(schluessel))return false;r.s.push(schluessel);return true}
+
+// ---------- RU.5 Zwillinge üben: zwei oder drei Stellungen, die man verwechselt (oder verwechseln kann), im Wechsel mit Zugfrage.
+// Die Tabelle im Lernstand führt baum.js (zwMerken, zwDurchgang, zwOffen), weil die App baum.js fest lädt; hier nur, was den Baum
+// und unterschied.json braucht. Paare tragen EPDs, keine Knoten-IDs (die ändern sich mit jeder neuen repertoire.json).
+// Feste Sätze (RU.6: eine Liste für tools/stimme.mjs); {zug} englische SAN, Anzeige mit de()
+export const ZW={
+ start:'Zwei Stellungen, die fast gleich aussehen. In jeder gehört ein anderer Zug.',
+ trio:'Drei Stellungen, die fast gleich aussehen. In jeder gehört ein anderer Zug.',
+ frage:'Dein Zug. Welcher Zug gehört in diese Stellung?',
+ richtig:'Richtig.',
+ falsch:'Gesucht war {zug}.',
+ unterschied:'Der Unterschied:',
+ wechsel:'Jetzt beide Stellungen im Wechsel.',
+ hier:'Hier spielst du {zug}.',
+ sicher:'Fehlerfrei. Das Paar sitzt jetzt sicher.',
+ morgen:'Fehlerfrei. Morgen kommt das Paar noch einmal.',
+ mitTipp:'Mit Tipp gelöst. Das Paar kommt wieder.',
+ fehler:'Noch nicht fehlerfrei. Das Paar kommt bald wieder.',
+ fehlt:'Diese Stellungen stehen nicht mehr im Repertoire.',
+};
+export const zwSchluessel=(farbe,a,b)=>[farbe,...[a,b].sort()].join('|');
+// Stellung (Eintrag aus stellungen(B)) zu einer EPD oder null
+export function zwStellung(B,e){const id=knotenVon(B,e+' 0 1');return id?stellungen(B).ix.get(id):null}
+// Paare mit der größten Nähe, auch ohne eigene Verwechslung: nur die Stellungen der Musterkarten (bewusst gelernt; über den ganzen
+// Baum dauert es Sekunden). Nur Verwandte, deren Zug hier spielbar ist und hier etwas kostet (sonst ist es keine Verwechslung).
+// [{schluessel, farbe, a, b, naehe}] nach Nähe absteigend, am Baum zwischengespeichert.
+export function zwKandidaten(D,B,{n=Infinity}={}){if(!D)return[];const S=stellungen(B);if(!S.zw){const o=new Map;
+  for(const s of S.liste)if(s.karte){const g=gruende(D,B,s.id);for(const v of g?.verwandte||[]){if(!v.legalHier||!v.dortHier||v.dortHier.art=='auch')continue;
+   const a=epd(s.fen),b=epd(S.ix.get(v.id).fen),k=zwSchluessel(B.farbe,a,b);if(!o.has(k)||o.get(k).naehe<v.naehe)o.set(k,{schluessel:k,farbe:B.farbe,a,b,naehe:v.naehe})}}
+  S.zw=[...o.values()].sort((x,y)=>y.naehe-x.naehe||(x.schluessel<y.schluessel?-1:1))}
+ return S.zw.slice(0,n)}
+// Die Stellungen einer Übung: das Paar, dazu als Trio die dritte Stellung eines weiteren offenen Paars derselben Farbe, das eine der
+// beiden teilt (offen: Liste aus baum.js zwOffen). [{id, fen, zug, zt, ep}] oder null, wenn eine Stellung nicht mehr im Baum steht.
+export function zwGruppe(B,paar,offen=[]){const [farbe,a,b]=paar.split('|');if(farbe!=B.farbe)return null;const eps=[a,b];
+ const dritt=offen.find(p=>p.schluessel!=paar&&p.f==farbe&&(eps.includes(p.a)!=eps.includes(p.b)));if(dritt)eps.push(eps.includes(dritt.a)?dritt.b:dritt.a);
+ const o=[];for(const e of eps){const s=zwStellung(B,e);if(!s){if(o.length<2)return null;continue}o.push({id:s.id,fen:s.fen,zug:s.zug,zt:s.zt,ep:e,s})}
+ return o.length>=2?o:null}
+// Der Unterschied der beiden ersten Stellungen in einem Satz (das Wichtigste zuerst) mit seinen Feldern, oder null
+export function zwUnterschied(B,G){const u=unterschied(G[0].s,G[1].s,{seite:B.seite,max:1})[0];return u?{text:u.text,felder:u.felder}:null}

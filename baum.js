@@ -159,6 +159,28 @@ export function baumStatus(stand,farbe,{jetzt=Date.now()}={}){const c=stand.baum
 export function heuteItems(stand,baeume,{jetzt=Date.now(),abstand=3,max=1}={}){const o=[];
  for(const B of baeume){const st=baumStatus(stand,B.farbe,{jetzt});if(st.neu||st.tage>=abstand||(st.quote!=null&&st.quote<.85&&st.tage>=1))o.push({id:'b|'+B.farbe,typ:'baum',art:'sparring',farbe:B.farbe,seite:B.seite,tage:st.neu?99:st.tage,sek:150})}
  return o.sort((a,b)=>b.tage-a.tage).slice(0,max)}
+// RU.5 Zwillinge: Verwechslungen als Paar im Lernstand (stand.ru.p, neben dem Tagesmerker d/s aus RU.4, den kurzFaellig täglich leert).
+// Schlüssel `farbe|epd|epd` (sortiert, unterschied.js zwSchluessel); Eintrag {f, a, b, n, t, u, s}: Farbe, beide EPDs, Zahl der
+// Verwechslungen, Tage mit fehlerfreiem Durchgang ohne Tipp seit dem letzten Fehler, Tag des letzten Durchgangs, sicher (1), dazu m: Tag
+// der letzten Verwechslung.
+// Sicher nach SICHER fehlerfreien Durchgängen an verschiedenen Tagen; ein Fehler oder eine neue Verwechslung setzt die Tage zurück
+// und öffnet ein sicheres Paar wieder. Höchstens MAX Paare (zuerst fallen sichere, dann die am längsten nicht geübten).
+export const ZWILLING={SICHER:3,MAX:40};
+const zwTab=stand=>(stand.ru??={}).p??={};
+function zwEintrag(stand,k){const P=zwTab(stand);if(!P[k]){const [f,a,b]=k.split('|');P[k]={f,a,b,n:0,t:[],u:null,s:0};const ks=Object.keys(P).filter(x=>x!=k);
+  const zl=e=>Math.max(e.u??-1,e.m??-1);if(ks.length>=ZWILLING.MAX)delete P[ks.sort((x,y)=>(P[y].s-P[x].s)||(zl(P[x])-zl(P[y])))[0]]}return P[k]}
+// Verwechslung merken (Zug der Stellung b in Stellung a gespielt). Rückgabe der Eintrag oder null.
+export function zwMerken(stand,farbe,a,b,{jetzt=Date.now()}={}){if(!stand||!a||!b||a==b)return null;const e=zwEintrag(stand,[farbe,...[a,b].sort()].join('|'));e.n++;e.t=[];e.s=0;e.m=Ln.tag(jetzt);return e}
+// Ein Durchgang der Übung: fehlerfrei ohne Tipp zählt den Tag (einmal je Tag), ein Fehler setzt zurück.
+export function zwDurchgang(stand,k,{fehler=0,tipp=false,jetzt=Date.now()}={}){const e=zwEintrag(stand,k),d=Ln.tag(jetzt);e.u=d;
+ if(fehler){e.t=[];e.s=0}else if(!tipp&&!e.t.includes(d)){e.t.push(d);if(e.t.length>=ZWILLING.SICHER)e.s=1}return e}
+// Offene Paare (nicht sicher), die meisten Verwechslungen zuerst, dann die am längsten nicht geübten: [{schluessel, f, a, b, n, t, u}]
+export const zwOffen=(stand,farbe=null)=>Object.entries(stand?.ru?.p||{}).filter(([,e])=>!e.s&&(!farbe||e.f==farbe)).map(([k,e])=>({schluessel:k,...e}))
+ .sort((x,y)=>y.n-x.n||(x.u??-1)-(y.u??-1)||(x.schluessel<y.schluessel?-1:1));
+// Baustein für „Heute“: ein offenes Paar, das heute noch nicht geübt wurde. Liest nur die Tabelle (rechnet nichts). Kartenart wie das
+// Sparring ('baum', Kompetenz Eröffnung), art 'zwilling'.
+export function zwHeuteItems(stand,{jetzt=Date.now(),max=1}={}){const d=Ln.tag(jetzt);
+ return zwOffen(stand).filter(e=>e.u!==d).slice(0,max).map(e=>({id:'zw|'+e.schluessel,typ:'baum',art:'zwilling',paar:e.schluessel,farbe:e.f,seite:e.f=='weiss'?'w':'b',sek:90}))}
 const gruppe=B=>`Mein Repertoire (${B.name})`;
 export function karte(kat,B,z,ix=null){const P=positionen(B).get(z.id),titel=`Repertoire ${B.name}${P?.name?': '+P.name:''}`,
  ziel={l:'baum:'+B.farbe,art:'main',titel,gruppe:gruppe(B),runde:'baum',nr:z.nr||Math.floor((P?.ply||0)/2)+1},kid=Ln.zugId(z.fen,z.san);let k=kat.karten.get(kid);
@@ -217,13 +239,14 @@ const cls={falle:'falle','falle-gegen':'falle',fehler:'fehler',uebergang:'ueberg
 
 // RU.9 (d): Buch und Engine je System (Zahl der Linien, Buchtiefe, Bewertung am Buchende bzw. Linienende)
 export const ubHTML=u=>u.length?`<h3>Buch und Engine je System</h3><div class="ub">${u.map(x=>`<div><b>${esc(x.name)}</b><br>${esc(x.text)}</div>`).join('')}</div>`:'';
-// Baum-Menü „Mein Repertoire“: Modus und Optionen. Rückgabe {modus:'ansehen'|'sparring'|'muster', mehr, zweig, luecken} oder null (zurück).
+// Baum-Menü „Mein Repertoire“: Modus und Optionen. Rückgabe {modus:'ansehen'|'sparring'|'muster'|'zwillinge', mehr, zweig, luecken} oder null (zurück).
 export async function baumWahl(ctx,B,{vorgabe={}}={}){stil();const {talk,stand,acts}=ctx,st=statistik(B),bs=baumStatus(stand,B.farbe);const o={mehr:!!vorgabe.mehr,zweig:vorgabe.zweig||'haupt',luecken:!!vorgabe.luecken};
- const alt=Object.values(B.K).find(n=>n.a?.length)?.a[0]?.t;
+ const alt=Object.values(B.K).find(n=>n.a?.length)?.a[0]?.t,zo=zwOffen(stand,B.farbe).length;
  return new Promise(res=>{const z=()=>{talk.innerHTML=`<div class="bm"><h3>Mein Repertoire: ${esc(B.name)}</h3><div class="sub">${st.knoten} Stellungen, bis Zug ${Math.ceil(st.tiefe/2)}, ${st.fallen} Fallen, ${st.uebergaenge} Übergänge. ${bs.neu?'Noch kein Sparring.':`Letztes Sparring vor ${bs.tage} Tagen${bs.quote!=null?`, ${Math.round(bs.quote*100)} % richtig`:''}.`}</div>
    <div class="zg"><button class="mv" data-m="ansehen"><b>Baum ansehen</b><span class="tx">Jeden Zug und jede Antwort ansehen, mit Plänen und Fallen.</span>${ic('weiter')}</button>
    <button class="mv" data-m="sparring"><b>Sparring</b><span class="tx">Der Coach spielt wie Gegner deiner Stärke, du antwortest aus dem Repertoire.</span>${ic('weiter')}</button>
-   <button class="mv" data-m="muster"><b>Muster-Karten</b><span class="tx">${st.muster} typische Muster der ersten Züge.</span>${ic('weiter')}</button></div>
+   <button class="mv" data-m="muster"><b>Muster-Karten</b><span class="tx">${st.muster} typische Muster der ersten Züge.</span>${ic('weiter')}</button>
+   <button class="mv" data-m="zwillinge"><b>Ähnliche Stellungen unterscheiden</b><span class="tx">${zo?`${zo} ${zo==1?'Paar':'Paare'}, die du verwechselt hast, im Wechsel üben.`:'Stellungen, die fast gleich aussehen, im Wechsel üben.'}</span>${ic('weiter')}</button></div>
    <h3>Sparring-Einstellungen</h3><div class="tg"><button data-o="mehr" class="${o.mehr?'on':''}" aria-pressed="${o.mehr}">Mehr Abweichungen</button><button data-o="luecken" class="${o.luecken?'on':''}" aria-pressed="${o.luecken}">Auch Linien, die ich noch nicht kenne</button>
    ${alt?`<button data-o="zweig" class="${o.zweig!='haupt'?'on':''}" aria-pressed="${o.zweig!='haupt'}">Auch: ${esc(alt)}</button>`:''}</div>${ubHTML(buchUebersicht(ctx,B))}</div>`;
    talk.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>res({modus:b.dataset.m,...o}));
@@ -279,7 +302,7 @@ export function ruHilfe(ctx,Ur,H,{side,fen,von=null}){const {B:Br,say,pause,aliv
  return{
   tipp(){if(!H||!Ur){if(von)ctx.hint?.(von);return null}const x=H.stufen[Math.min(ti++,H.stufen.length-1)];for(const t of x.saetze)say(de(t),'');
    if(x.felder)ctx.hint?.(x.felder[0]);if(x.pfeil)Br.arrows?.([x.pfeil]);nah();return x.art},
-  async falsch(m,{spielen=true}={}){const V=Ur&&H&&Ur.verwechslung(H,fen,m.san);if(!V)return null;
+  async falsch(m,{spielen=true}={}){const V=Ur&&H&&Ur.verwechslung(H,fen,m.san);if(!V)return null;if(V.art=='verwandte')zwMerken(ctx.stand,side=='w'?'weiss':'schwarz',epd(fen),V.ep);   // RU.5
    await sp(V.saetze[0],V.art=='auch'?'':'trap');if(V.felder.length)Br.hint?.(V.felder);for(const t of V.saetze.slice(1))await sp(t);
    if(spielen&&V.folge?.length&&m.after){await spiele(Ur.schritteVon(m.after,V.folge));await sp(V.ergebnis)}return V},
   async richtig(stand,schluessel){const K=Ur&&H&&Ur.kurzUnterschied(H);if(!K||!Ur.kurzFaellig(stand,schluessel,Ln.tag()))return false;for(const t of K)await sp(t);return true},
@@ -316,6 +339,39 @@ export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts
  antippen(ctx,zl,side);   // RU.9: jeder Zug der Partie antippbar, mit Herkunft und Bewertung
  say(b.text,b.richtig==b.gesamt&&b.gesamt?'good':'',null);
  return{...b,ergebnis:erg}}
+
+// RU.5 „Ähnliche Stellungen unterscheiden“: zuerst die eigenen offenen Paare, dann (auch ohne Verwechslung) die Paare mit der größten
+// Nähe (unterschied.js zwKandidaten). Rückgabe der Schlüssel des gewählten Paars oder null (zurück).
+export async function zwillingWahl(ctx,B,Ur){stil();const {talk,stand,acts,say,de}=ctx,D=ctx.ru,P=stand?.ru?.p||{},offen=zwOffen(stand,B.farbe),eig=new Set(offen.map(p=>p.schluessel));
+ const liste=[...offen.map(p=>({...p,eigen:true})),...Ur.zwKandidaten(D,B).filter(p=>!eig.has(p.schluessel)&&!P[p.schluessel]?.s)].slice(0,Math.max(4,Math.min(8,offen.length)))
+  .map(p=>({p,G:Ur.zwGruppe(B,p.schluessel)})).filter(x=>x.G);
+ const sub=!liste.length?'Für diese Farbe sind keine ähnlichen Stellungen gefunden.':offen.length?'Zuerst die Stellungen, die du verwechselt hast.':'Noch keine Verwechslung. Hier sind die Stellungen, die sich am meisten ähneln.';
+ const klein=({p,G})=>{if(!p.eigen)return Ur.zwUnterschied(B,G)?.text||'';const v=p.n?`${p.n}-mal verwechselt`:'geübt';return`${v}, fehlerfrei an ${p.t.length} von ${ZWILLING.SICHER} Tagen`};
+ talk.innerHTML=`<div class="bm"><h3>Ähnliche Stellungen unterscheiden</h3><div class="sub">${esc(sub)}</div><div class="zg">${liste.map((x,i)=>`<button class="mv${x.p.eigen?' eigen':''}" data-z="${i}"><b>${esc(de(x.G[0].zug))} · ${esc(de(x.G[1].zug))}</b><span class="tx">${esc(klein(x))}</span>${ic('weiter')}</button>`).join('')}</div></div>`;
+ say(sub);
+ return new Promise(res=>{talk.querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>res(liste[+b.dataset.z].p.schluessel));acts([['Zurück',()=>res(null)]])})}
+// RU.5 Übung zu einem Paar (Schlüssel aus zwillingWahl oder dem Baustein in „Heute“): die Stellungen in zufälliger Reihenfolge, je mit
+// Zugfrage (Tipp und Verwechslung wie RU.4), am Ende der Unterschied in einem Satz und beide Bretter im Wechsel. Jede Antwort ins
+// Protokoll (y 'zwilling'), der Durchgang in die Tabelle. Rückgabe {fehler, tipp, sicher, n} oder null (ohne Daten oder Stellungen).
+export async function zwillingLauf(ctx,B,paar,{rng=Math.random}={}){stil();const {B:Br,say,ask,acts,input,choose,pause,alive,de,talk,stand,save}=ctx,side=B.seite,D=ctx.ru||null,
+  Ur=D?await import('./unterschied.js').catch(()=>null):null;alive();if(!Ur)return null;
+ const G=Ur.zwGruppe(B,paar,zwOffen(stand,B.farbe));if(!G){say(Ur.ZW.fehlt);return null}
+ const Z=Ur.ZW,mit=(t,z)=>de(t.replace('{zug}',z)),o=[...G];for(let i=o.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+ talk.innerHTML=`<div class="bm"><h3>Ähnliche Stellungen</h3><div class="sub">${esc(G.length>2?Z.trio:Z.start)}</div></div>`;say(G.length>2?Z.trio:Z.start);
+ let fehler=0,tipp=false;
+ for(const x of o){Br.set(x.fen,{side});ask(Z.frage);let h=false;const H=Ur.hilfe(D,B,x.fen,x.zug),hf=ruHilfe({...ctx,stand:null},Ur,H,{side,fen:x.fen,von:x.zt.slice(0,2)});
+  acts([['Tipp',()=>{h=tipp=true;return hf.tipp()}]]);const t0=Date.now(),{m}=await input(side);alive();Br.can=null;acts([]);ask('');
+  const ok=norm(m.san)==norm(x.zug);if(stand)Ln.log(stand,{k:'a',id:`zw|${B.farbe}|${x.ep}`,y:'zwilling',o:ok?1:0,s:Math.round((Date.now()-t0)/1e3),...(h?{h:1}:{}),...(ok?{}:{f:1}),kp:'eroeffnung'});
+  if(ok){say(Z.richtig,'good');hf.nah();await pause(700);alive();continue}
+  fehler++;await hf.falsch(m,{spielen:false});alive();const c=new Chess(x.fen),mm=c.move(x.zug);Br.set(c.fen(),{side,last:mm});say(mit(Z.falsch,x.zug),'trap');hf.nah();await choose([['Weiter',1,1]]);alive()}
+ const U=Ur.zwUnterschied(B,G);if(U){say(Z.unterschied);say(U.text)}
+ say(Z.wechsel);for(let r=0;r<2;r++)for(const x of G.slice(0,2)){Br.set(x.fen,{side});if(U)Br.hint?.(U.felder);if(!r)say(mit(Z.hier,x.zug));await pause(r?1100:1600);alive()}
+ const e=stand?zwDurchgang(stand,paar,{fehler,tipp}):null;say(fehler?Z.fehler:tipp?Z.mitTipp:e?.s?Z.sicher:Z.morgen,fehler?'':'good');save?.();
+ talk.lastElementChild?.scrollIntoView?.({block:'nearest'});
+ return{fehler,tipp,sicher:!!e?.s,n:G.length}}
+// Einstieg aus „Mein Repertoire“: Liste, dann die Übung zum gewählten Paar
+export async function zwillinge(ctx,B,opt={}){const Ur=ctx.ru?await import('./unterschied.js').catch(()=>null):null;ctx.alive();if(!Ur){ctx.say('Die Daten zu ähnlichen Stellungen sind nicht geladen.');return null}
+ const k=await zwillingWahl(ctx,B,Ur);ctx.alive();ctx.acts([]);return k?zwillingLauf(ctx,B,k,opt):null}
 
 // Muster-Karten: kurze Karte mit Brett; Titel, Text und Falle werden gesprochen. Bei eigenem Zug: Merkmal und Zugfrage, nach dem Zug
 // die Erklärkette (RU.3, unterschied.js musterKette): warum der Zug jetzt geht, was der gespielte Zug bewirkt, die nächsten Züge.
