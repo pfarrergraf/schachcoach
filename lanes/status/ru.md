@@ -4,7 +4,7 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `ru`
 
 ## Fortschritt
 
-RU.1 bis RU.7, RU.9, RU.10 und RU.11 fertig (10 von 11); offen RU.8 (`docs/unterschied.md`). Gate auf 3faab03 grün:
+RU.1 bis RU.7, RU.9, RU.10 und RU.11 fertig (10 von 11); offen RU.8 (`docs/unterschied.md`). Gate auf 59f008e grün:
 `node --test tests/*.test.mjs` 1075 bestanden, 0 fehlgeschlagen, `node tools/check.mjs` in Ordnung (3 Hinweise).
 
 ## RU.1: Verwandte finden (`unterschied.js`, Commit 73aa53a)
@@ -246,7 +246,7 @@ check.mjs in Ordnung). `ready` = f34ee8834a.
   statische Arten, 0,5 s. Bekannte Stellen als JSON-Block in `docs/ton-luecken.md` (Schlüssel Datei|Funktion|Art|Textanfang, ohne Zeile).
 - `- [ ] RU.7` bleibt offen, bis die eigenen Stellen geschlossen sind (Teil 2).
 
-## RU.7 Teil 2: eigene Ton-Lücken geschlossen (Commit 3faab03)
+## RU.7 Teil 2: eigene Ton-Lücken geschlossen (Commits 3faab03, 59f008e)
 
 - **Geschlossen (12 von 12):** „Baum ansehen“ spricht die Aufgabenzeile und den Satz nach „Falle zeigen“; Zugkarte spricht die Zielzeile
   (Lektionstitel als Clip, Kofferpacken-Karten „Dein Zug.“, dazu der Satz für mehrdeutige Karten), „Das Ziel hier: Zug.“ steht als eigene
@@ -260,6 +260,8 @@ check.mjs in Ordnung). `ready` = f34ee8834a.
   20 Züge); `STELLEN` mit Grund (Bericht mit Zahlen in baumWahl, Modusbeschreibung in kettenWahl, Köpfe von Fehlerrunde und Prüfung).
 - **Stand:** 97 Stellen, 38 offen (alle bei anderen Spuren oder dem Integrator), 59 mit Grund. Repertoire-Notizen (316) bleiben mit
   Grund: gut zwei Drittel nennen Züge mitten im Satz, der Rest Zahlen oder Namen – Vorschlag in der Liste.
+- **Hinweis in `npm run check`** wirkt erst, wenn das wiring für `tools/check.mjs` (Teil 1) gemacht ist; bis dahin meldet nur das Werkzeug selbst.
+- Grund im Kofferpacken-Menü gilt nur für die beiden bekannten Modustexte; ein neuer Satz dort bleibt offen. Test: längste Linie in `linien.json` ≤ 20 Züge (sonst `ZAHLEN` und `saetze.js alle()` verlängern).
 - **Tests (`tests/ru7.test.mjs`, +3):** Werkzeugregeln am künstlichen Quelltext; im Repo keine offene Stelle der Spur ru (Satzliste von
   stimme.mjs, 4 s); jede Zugkarte des Katalogs kann Zielzeile und ok-Texte sprechen.
 
