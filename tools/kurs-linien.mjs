@@ -56,6 +56,165 @@ export const KANDIDATEN = [
   ['grand-prix', 'Grand-Prix-Angriff', 'b', 'e4 c5 Nc3 Nc6 f4', 'Der frühe Königsflügelvorstoß ist eine weitere Alternative zum offenen Sizilianer.'],
 ];
 
+// KE.2 London-Pilot: ausschließlich Tatsachen aus drei Explorer-PGN, keine fremden Kommentare.
+const LONDON = {
+  "abgerufen": "2026-12-29",
+  "gewaehlt": "yh8eWsbQ",
+  "explorer": [
+    {
+      "url": "https://explorer.lichess.ovh/masters?play=d2d4,g8f6,c1f4,d7d5,e2e3,c7c5,g1f3,b8c6,b1d2,c5d4,e3d4,c8f5,c2c3,e7e6,f4g3,f8d6&topGames=15",
+      "sha256": "db40ef57af45aee940e81e537c955a5bb66b03997d48f6d7ddb9ecd3eab06e0a",
+      "weiss": 0,
+      "remis": 4,
+      "schwarz": 3,
+      "topGames": [
+        "UEAXK1oN",
+        "btDBzfYm",
+        "PlFY8HJo",
+        "AyIPuRiW",
+        "KMwLLoay",
+        "bXXQNBeO",
+        "FbWV32sC"
+      ]
+    },
+    {
+      "url": "https://explorer.lichess.ovh/masters?play=d2d4,g8f6,c1f4,d7d5,e2e3,c7c5,g1f3,b8c6,b1d2,c5d4,e3d4,c8f5&topGames=15",
+      "sha256": "5ab6c4ba1632782559c460dd9883da9fde4e6ee6dcdb5bb6bcfad86a102ad552",
+      "weiss": 137,
+      "remis": 175,
+      "schwarz": 94,
+      "topGames": [
+        "yh8eWsbQ",
+        "HbiFIIf3",
+        "ak70CJFF",
+        "tcZZ2aP4",
+        "Z3VMQkkX",
+        "ZMuBkS0f",
+        "gvRCRLMM",
+        "olNvpH3J",
+        "RbcvFyoM",
+        "oOFeB6RC",
+        "dj5ruY98",
+        "INwfpzXv",
+        "0Lvl5uwZ",
+        "qixBbJ8F",
+        "rpDoKOra"
+      ]
+    }
+  ],
+  "kandidaten": [
+    {
+      "id": "yh8eWsbQ",
+      "weiss": "Ding Liren",
+      "schwarz": "Nepomniachtchi, I.",
+      "turnier": "WCh 2023",
+      "ort": "Astana KAZ",
+      "datum": "2023.04.16",
+      "runde": "6.1",
+      "ergebnis": "1-0",
+      "url": "https://explorer.lichess.ovh/masters/pgn/yh8eWsbQ",
+      "pgnSha256": "f40a185da75c29f52693c40d06da059b583808b8d10c927b8891d3f3a72cc1c2",
+      "z": "d4 Nf6 Nf3 d5 Bf4 c5 e3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Bb5 Bd6 Bxd6 Qxd6 O-O O-O Re1 h6 Ne5 Ne7 a4 a6 Bf1 Nd7 Nxd7 Qxd7 a5 Qc7 Qf3 Rfc8 Ra3 Bg6 Nb3 Nc6 Qg3 Qe7 h4 Re8 Nc5 e5 Rb3 Nxa5 Rxe5 Qf6 Ra3 Nc4 Bxc4 dxc4 h5 Bc2 Nxb7 Qb6 Nd6 Rxe5 Qxe5 Qxb2 Ra5 Kh7 Rc5 Qc1+ Kh2 f6 Qg3 a5 Nxc4 a4 Ne3 Bb1 Rc7 Rg8 Nd5 Kh8 Ra7 a3 Ne7 Rf8 d5 a2 Qc7 Kh7 Ng6 Rg8 Qf7",
+      "wahl": "Gewählt: gemeinsame Buchstellung bis 7…e6 per Zugumstellung; 8.Lb5 statt 8.Lg3. Vollständiger Weißsieg über 44 Züge mit Se5, Turmschwenk über a3 und Königsangriff."
+    },
+    {
+      "id": "Z3VMQkkX",
+      "weiss": "Kramnik, V.",
+      "schwarz": "Sjugirov, S.",
+      "turnier": "Qatar Masters Open 2015",
+      "ort": "Doha QAT",
+      "datum": "2015.12.28",
+      "runde": "8.2",
+      "ergebnis": "1-0",
+      "url": "https://explorer.lichess.ovh/masters/pgn/Z3VMQkkX",
+      "pgnSha256": "dbe1411abadd9f746e8520d9d766d1526800ab8e5f9fe20953352eebee3eb674",
+      "z": "Nf3 d5 d4 Nf6 Bf4 c5 e3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Qb3 Qc8 Nh4 Bg6 Nxg6 hxg6 Bd3 Nh5 Be3 Bd6 O-O-O a6 Kb1 b5 Qc2 Na5 Nf3 Nc4 Bc1 Qc7 Ng5 Nf4 Bf1 O-O-O a4 Qb7 axb5 axb5 b3 Na5 Qa2 Nc6 g3 Nh5 Bd3 Kb8 Qe2 Na7 Bd2 Rc8 Kb2 Rc6 Ra1 Rf8 Ra2 Ra6 Rxa6 Qxa6 Ra1 Qb7 b4 Nf6 Ra5 Bc7 Bf4 Bxf4 gxf4 Qc7 Bxb5 Qxf4 Nf3 Ne4 Ne5 Rh8 Nc6+ Nxc6 Bxc6 Nxc3 Kxc3 Rh3+ Kc2 Qxd4 Qb5+ Kc7 Qb7+ Kd6 Qb8+ Ke7 Qa7+ Qxa7 Rxa7+ Kd6 Ba4 Rh4 Kb3 Rh3+ Kb2 Rh4 Rd7+ Ke5 Ka3 Kd4 Rxf7 Rxh2 b5 Kc5 Rc7+",
+      "wahl": "Reserve: gleiche Buchstellung bis 7…e6 per Zugumstellung, dann 8.Db3 statt 8.Lg3. Weiß gewinnt erst im 56. Zug; lange Rochade und Endspiel weichen vom gewählten Angriffsaufbau ab."
+    },
+    {
+      "id": "ZMuBkS0f",
+      "weiss": "Erigaisi, Arjun",
+      "schwarz": "Le, Quang Liem",
+      "turnier": "56th Biel GM Rapid 2023",
+      "ort": "Biel SUI",
+      "datum": "2023.07.16",
+      "runde": "4.1",
+      "ergebnis": "1-0",
+      "url": "https://explorer.lichess.ovh/masters/pgn/ZMuBkS0f",
+      "pgnSha256": "8a5edf94dca39f7effe5fc4d55a4a07b3bea6a108ae91aada9ba77dc66b4421c",
+      "z": "d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 Nbd2 cxd4 exd4 Bf5 Bb5 Qb6 c4 dxc4 a4 e6 Nxc4 Bb4+ Bd2 Bxd2+ Qxd2 Qc7 Qb4 O-O-O Bxc6 Qxc6 O-O Nd5 Qb3 Kb8 Rac1 f6 Nce5 Qb6 Qxb6 Nxb6 Nf7 Nxa4 b3 Nb6 Rfe1 g5 h4 g4 Nh2 Nd5 Nf1 Nb4 Nxh8 Rxh8 Rc4 a5 Ne3 Bd3 Rc5 b6 Rh5 Rc8 Nxg4 Rc3 Rxe6 Ka7 Nxf6 Rxb3 Nd7 Nc2 Re7 Rb1+ Kh2 Bg6 Nc5+ Kb8 Rd5",
+      "wahl": "Reserve: erste zwölf Halbzüge exakt wie london-h, dann 7.Lb5 statt 7.c3. Weiß gewinnt im 38. Zug; frühes c4 und Damentausch verlassen den c3-Aufbau früher."
+    }
+  ]
+};
+
+export function londonPilot() {
+  const linien = read('linien.json');
+  const buch = JSON.parse(linien).systeme.find(s => s.id === 'london').linien.find(l => l.id === 'london-h');
+  const b = new Chess(), buchStellungen = buch.z.split(' ').map(m => { b.move(m); return epd(b); });
+  const kandidaten = LONDON.kandidaten.map(k => {
+    const c = new Chess();
+    let gemeinsamBis = 0;
+    const stellungen = k.z.split(' ').map((san, i) => {
+      if (c.move(san).san !== san) throw Error(`Nicht kanonischer Meisterzug: ${k.id}: ${san}`);
+      if (epd(c) === buchStellungen[i]) gemeinsamBis = i + 1;
+      return {at: i + 1, fen: c.fen(), epd: epd(c), h: 'M', quelle: k.id};
+    });
+    return {...k, halbzuege: stellungen.length, buchGemeinsamBis: gemeinsamBis,
+      buchAbweichung: {at: gemeinsamBis + 1, buch: buch.z.split(' ')[gemeinsamBis],
+        partie: k.z.split(' ')[gemeinsamBis]}, stellungen};
+  });
+  const k = kandidaten.find(k => k.id === LONDON.gewaehlt);
+  return {stand: 'meisterfolge-ungeprueft', abgerufen: LONDON.abgerufen,
+    explorer: LONDON.explorer, kandidaten: kandidaten.map(({stellungen, ...rest}) => rest),
+    quelle: k.id, buch: {datei: 'linien.json', sha256: sha(linien), id: buch.id, z: buch.z},
+    z: k.z, h: 'M'.repeat(k.halbzuege),
+    start: {fen: new Chess().fen(), epd: epd(new Chess())}, stellungen: k.stellungen,
+    ende: {art: 'partieende', ergebnis: k.ergebnis, matt: new Chess(k.stellungen.at(-1).fen).isCheckmate()},
+    offen: ['KE.3: Tiefe 22/26, Verluste, Zeichen und beste Verteidigungen.',
+      'KE.4: Häufige Abweichungen und gerechnete Fragestellungen.']};
+}
+
+function pilotDokument(p) {
+  return `## London-Pilot KE.2
+
+Nur das Zuggerüst des Piloten liegt vor. KE.2 bleibt für die übrigen 19 Kurse offen.
+KE.3 und KE.4 sind noch offen; keine Stellung trägt bereits eine Engine-Abnahme.
+Abrufdatum: ${p.abgerufen}. Zwischenstände und rohe Antworten liegen nur unter \`/tmp/ke-*\`.
+Sechs lesende Explorer-Abfragen, nacheinander mit mindestens einer Sekunde Abstand;
+keine Anmeldung, kein Schlüssel, kein 429. Die erste orientierende Aufbauabfrage wird
+nicht als Buchvergleich verwendet; danach zwei gezielte Stellungsabfragen und drei PGN.
+Der Generator benötigt kein Netz; die ausgewerteten Tatsachen sind im Skript festgehalten.
+
+Die genaue Buchstellung nach 8…Ld6 enthält im Explorer sieben Partien:
+0 Weißsiege, 4 Remis, 3 Schwarzsiege. Deshalb wird der frühere gemeinsame Aufbau verglichen.
+Die Stellung nach 6…Lf5 enthält 137 Weißsiege, 175 Remis und 94 Schwarzsiege.
+Das sind Meisterdaten zur Kandidatensuche, keine Häufigkeiten für 1200–1499.
+URLs, Antwort-Hashes, Ergebniszahlen und Kennungen der angezeigten Top-Partien stehen im JSON.
+Die drei Kandidaten sind eine gezielte Auswahl aus diesen Top-Partien, keine Vollsuche.
+
+| Kennung / PGN | Weiß – Schwarz | Turnier, Ort, Datum | Halbzüge | Vergleich / Wahl |
+| --- | --- | --- | ---: | --- |
+${p.kandidaten.map(k => `| [${k.id}](${k.url}) | ${k.weiss} – ${k.schwarz} | ${k.turnier}, ${k.ort}, ${k.datum} | ${k.halbzuege} | ${k.wahl} |`).join('\n')}
+
+Gewählt: \`${p.quelle}\`. Die Originalzugfolge bleibt erhalten, auch ihre Zugumstellung:
+Ding spielt 2.Sf3 und 3.Lf4; die Buchlinie spielt 2.Lf4 und 4.Sf3.
+Nach vier vollen Zügen und erneut bis 7…e6 sind die Stellungen identisch.
+8.Lb5 weicht von 8.Lg3 im Buch ab; ab hier wird kein Buchanschluss behauptet.
+Alle ${p.stellungen.length} Halbzüge stammen aus derselben belegten Meisterpartie und tragen \`M\`.
+\`B\` wird nicht zusätzlich behauptet; der Buchvergleich steht separat je Kandidat.
+Je Halbzug stehen SAN (in \`z\`), FEN, EPD, Halbzugnummer und Quellenkennung im Plan.
+Der Start ist gesondert erfasst, damit KE.3 auch den ersten Zug bewerten kann.
+Die Folge geht bis 44.Df7 und Ergebnis 1–0, kein Matt auf dem Brett.
+Das Ergebnis belegt den Partiegewinn, keine erzwungene Gewinnführung jedes einzelnen Zugs.
+
+\`hauptfilm.stand = meisterfolge-ungeprueft\`: noch keine Werte, Zeichen oder Lehrtexte.
+KE.3 kann alle 88 Stellungen einschließlich Start aus \`hauptfilm\` übernehmen.
+\`node tools/kurs-linien.mjs [--check]\` erzeugt beziehungsweise prüft auch den Piloten offline.
+\`node --test tests/kurs-plan-e*.mjs\` prüft Kandidaten, Zugumstellungen und Herkunft.
+`;
+}
+
 export function erstelle(humanText = read('human.json'), namenText = read('openings.json')) {
   const human = JSON.parse(humanText), namen = JSON.parse(namenText);
   const start = epd(new Chess()), gesamt = human[start][0];
@@ -76,6 +235,7 @@ export function erstelle(humanText = read('human.json'), namenText = read('openi
   const kandidaten = KANDIDATEN.map(eintrag).sort((a, b) => b.n - a.n || a.id.localeCompare(b.id));
   const kurse = [...AUSWAHL.map(eintrag), ...kandidaten.slice(0, 15)]
     .map((k, i) => ({rang: i + 1, ...k}));
+  kurse[0].hauptfilm = londonPilot();
   return {v: 1, stand: 'auswahl', quelle: {datei: 'human.json', sha256: sha(humanText),
     ecoDatei: 'openings.json', ecoSha256: sha(namenText), start, gesamt,
     wertung: [1200, 1499], bezug: 'Stellungsbesuche in den ersten 16 Halbzügen geteilt durch Ausgangspartien',
@@ -161,7 +321,7 @@ ${plan.auswahl.kandidaten.map(k => `| ${k.name} | ${k.z} | ${zahl(k.n)} | ${proz
 \`node tools/kurs-linien.mjs --check\` prüft beide Dateien ohne Schreibzugriff.
 \`node --test tests/kurs-plan-e.test.mjs\` prüft Legalität, Herkunft der Häufigkeiten,
 ECO, Rangfolge und die vollständige Reproduzierbarkeit.
-Meisterpartien, Kandidatenwahl für die Hauptfolgen und Rechnungen folgen in KE.2–KE.4.
+${pilotDokument(plan.kurse[0].hauptfilm).trimEnd()}
 `;
 }
 
