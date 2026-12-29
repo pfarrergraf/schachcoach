@@ -73,6 +73,13 @@ Bewusst nicht gezeigt, mit Grund in der Liste:
 
 - **Materialbilanz am Ende der Widerlegung** („Schwarz gewinnt die Dame.“): Die Folge wurde gerade vorgeführt, und die Figur ist
   geschlagen.
+- **Frage einer Lektion, die nur doppelte Figuren nennt** („Wohin mit dem Läufer?“, „Wie holst du den Bauern zurück?“, wenn zwei
+  Bauern zu nehmen sind): Die Frage nennt kein Feld und keinen Zug, und jede genannte Figur steht in beiden Farben mindestens
+  zweimal (ohne Linie wie „e-Bauer“). Welche gemeint ist, sagt erst der Zug des Lernenden. Eine Marke müsste raten oder die
+  Antwort verraten. Aus demselben Grund bekommen Fragen nie `ziel`. Löst eine Beziehung im Satz die Figur auf (unten), zeigt das
+  Brett sie, und die Ausnahme greift nicht. Das Werkzeug prüft die Bedingung an der Stellung (`ausnahme()` in
+  `tools/zeigen-abdeckung.mjs`), nicht am Wortlaut. Tipps, Fragen anderer Übungsformen und Figuren, die in einer Farbe nur
+  einmal stehen, fallen nicht darunter.
 
 `npm run check` (`tools/check.mjs`) meldet jeden offenen Fall als Hinweis, der nicht in `tools/zeigen-ohne.json` steht. Ein
 Fehler ist das nicht. Die Datei ist die vollständige Liste der bekannten offenen Fälle je Übungsform. Liste und Stand hier
@@ -96,10 +103,29 @@ bekommen eine Marke, wenn die Farbe feststeht und genau eine Figur dieser Art un
   den, der gerade gezogen hat.
 - Ein Satz nur aus der Figur („Der Turm.“) meint die eigene.
 
-Nichts bekommt eine Marke, wenn diese Bedingungen nicht greifen: ohne Farbe („Greif den Springer an.“), in der Mehrzahl, bei
-„der zweite Springer“ und wenn der Satz sagt, dass die Figur weg ist (gewonnen, verloren, geopfert, gegeben). Auch die einzige
-Figur ihrer Art bekommt ohne Farbe keine Marke: Nach „Schwarz gewinnt die Dame.“ steht nur noch die Dame des Gewinners, und
-sie wäre die falsche.
+Fehlt die Farbe im Text, entscheidet die Beziehung im Satz (ZG.10, vierter Teil):
+
+- Im Nominativ das, was der Satz über die Figur sagt: „Der Läufer ist angegriffen.“ (auch „wird bedroht“, „hängt“) meint die
+  Figur, die die andere Farbe angreift; „Der Läufer gibt Schach.“ meint die Figur, die den König im Schach angreift.
+- Sonst das letzte Verb vor der Figur im selben Teilsatz, wenn der Lernende handelt: Befehl am Satzanfang („Greif die Dame
+  an.“), du-Form („Wie bringst du den König in Sicherheit?“) oder „Welcher Zug …“. Zwischen Verb und Figur stehen nur Füllwörter
+  (du, dir, jetzt, erst, wieder, zugleich …). Bring, Zieh, Stell, Setz, Entwickle, Führ, Sichere, Aktiviere, Verbinde, Schaff,
+  Rette, Behalte meinen die eigene Figur. Greif, Jag, Frag, Vertreib, Fessel, Triff meinen die gegnerische. Nimm, Schlag und
+  „hol dir“ oder „hol … zurück“ meinen die gegnerische, die man schlagen kann. „mit dem …“ ist das Werkzeug (eigen), „gegen
+  die …“ das Ziel (gegnerisch, nicht beim Tausch „den Läufer gegen den Springer“).
+- Unter zwei gleichen entscheidet nur eine Beziehung, die am Brett stimmt: angegriffen, gibt Schach, kann geschlagen werden;
+  nennt der Satz ein Ziel („Entwickle den Springer nach f3.“), die Figur, die dort steht oder hinkann.
+
+Nichts bekommt eine Marke:
+
+- wenn ein anderer handelt: „Holt Schwarz den Bauern mit der Dame zurück“, „Schlägt er mit dem Läufer zurück“, „Stellt er den
+  König nach e2“ sind keine Befehle, und nur die du-Form auf -st zählt;
+- direkt nach dem eigenen Schlagzug: „Kxf7. Du nimmst den Läufer.“ beschreibt den Zug, und der geschlagene Läufer ist weg;
+- wenn das Ziel nicht erreichbar ist: „zieh den Springer nach b8 zurück“ in einer Stellung, in der der Springer auf f5 steht;
+- in der Mehrzahl, bei „der zweite Springer“ und wenn der Satz sagt, dass die Figur weg ist (gewonnen, verloren, geopfert,
+  gegeben). Nach „Schwarz gewinnt die Dame.“ steht nur noch die Dame des Gewinners, und sie wäre die falsche;
+- bei „Der König ist noch in der Mitte.“: Der Satz sagt nichts, was sich am Brett prüfen lässt, und eine Vorgabe „eigene Figur“
+  träfe bei „Der Läufer gibt Schach.“ die falsche.
 
 Tipp mit gesuchtem Zug (ZG.10, dritter Teil): Der Tipp einer Lektion nennt die Figur oft nur mit Artikel, obwohl zwei
 derselben Art und Farbe auf dem Brett stehen („Der Springer geht über den Rand.“). Die App gibt deshalb bei jedem Tipp (`x.h`), solange
@@ -114,7 +140,8 @@ Figur so:
 - als Werkzeug: „Mit dem Läufer.“, „Vorwärts mit dem e-Bauern.“;
 - im Akkusativ nur nach Verben, die die eigene Figur bewegen: Bring, Entwickle, Zieh, Stell, Setz, Hol, Opfere, Führ.
 
-Keine Marke bekommt eine Figur nach Greif, Jag, Frag oder Tausch: „Greif den Springer an.“ meint die gegnerische Figur. Ebenso
+Nach Greif, Jag, Frag oder Tausch markiert der gesuchte Zug nie die ziehende Figur: „Greif den Springer an.“ meint die gegnerische
+Figur. Die bekommt ihre Marke nur über `bestimmt()`, wenn sie als einzige passt (Verb und Beziehung, oben). Ebenso
 nichts nach einer Verneinung oder im Nebensatz: In „Nicht mit der Dame, sonst nimmt der Läufer sie.“ ist der Läufer der des
 Gegners. Auch in der Mehrzahl („Tausche erst die Damen.“) und bei einer Farbe, die nicht die eigene ist, bleibt sie aus. Das Begleitwort
 muss zum Geschlecht passen: Die Dame ist die einzige weibliche Figur. Umschreibt der Satz den Zug selbst („Der Bauer schlägt
@@ -125,21 +152,23 @@ und die Marke zeigt nur, welche von zweien gemeint ist. Die Zähler der Lektion 
 (`x.q`) bekommen den Zug nie, denn bei „Und jetzt der Springer?“ verriete die Marke die Wahl. Das Werkzeug gibt den Zug genauso
 mit (`texte()`: `ziel` nur bei Tipps). So sind 167 Tipp-Texte aufgelöst, alle von Hand geprüft.
 
-Offen bleiben die Fragen der Lektionen (304), die übrigen Tipps (119, etwa „Ein Doppelschritt vor dem König.“, „Greif den Läufer
-an.“) und Ziele ohne Farbe. Fragen sollen sich nur aus dem Text klären, über eine Beziehung („ist angegriffen“ → die vom
-Gegner angegriffene Figur). Was übrig bleibt, wird eine enge Ausnahme mit Grund.
+Mit Verb und Beziehung bekommen 145 Texte eine neue oder zusätzliche Marke, alle von Hand geprüft. Die offenen Texte gehen von 521 auf
+308 zurück, davon 149 durch die Ausnahme für Fragen mit doppelten Figuren. Offen bleiben Fragen, die einen eigenen künftigen Zug
+nennen („Welcher Turmzug bereitet ...e5 vor?“: `verdeckt()` nimmt ihn heraus), Fragen zu König und Dame ohne prüfbare Beziehung
+(„Der König ist noch in der Mitte. Was jetzt?“), Mehrzahl („Die Damen stehen sich gegenüber.“), die übrigen Tipps und
+Kofferpacken.
 
 <!-- ohne:anfang -->
-Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 521 offene Texte, 4 bewusst nicht gezeigt.
+Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 308 offene Texte, 153 bewusst nicht gezeigt.
 
 | Übungsform | offen | bewusst nicht gezeigt | Beispiele (offen) |
 |---|--:|--:|---|
-| Lektion | 492 | 0 | „Ein Doppelschritt vor dem König.“ „Greif den Läufer an.“ „Wofür hast du den Bauern gegeben?“ |
-| Warum | 1 | 0 | „Du hast die Dame gegen einen Läufer gewonnen. Bring den König in Sicherheit und tausche bei günstigem Materialverhältnis weitere Figuren.“ |
+| Lektion | 281 | 149 | „Ein Doppelschritt vor dem König.“ „Greif den Läufer an.“ „Genauso gut. Die Dame kommt dann einen Zug später.“ |
+| Warum | 0 | 0 | – |
 | Kofferpacken | 27 | 0 | „Die Dame verhindert die schwarze Rochade.“ „Dein König steht in der Mitte unsicher; die lange Rochade bringt ihn weg und den Turm auf die d-Linie.“ „Du öffnest die h-Linie für deinen Turm.“ |
 | Repertoire | 0 | 0 | – |
 | Musterkarten | 0 | 0 | – |
-| Begleiter | 1 | 0 | „Nimm mit dem h-Bauern zurück. Dein Turm bekommt dadurch die halboffene h-Linie.“ |
+| Begleiter | 0 | 0 | – |
 | Blickschule | 0 | 0 | – |
 | Widerlegung | 0 | 4 | – |
 <!-- ohne:ende -->

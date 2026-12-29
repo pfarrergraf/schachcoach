@@ -97,8 +97,16 @@ const ZUGNAME=/(?<![\p{L}\d])(?:[KDTLSQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][
 export const nenntBrett=s=>NENNT.test(s)||ZUGNAME.test(s)||FIGUR.test(s);
 // Bewusst nicht gezeigt (docs/zeigen.md): die Materialbilanz am Ende der vorgeführten Widerlegung („Schwarz gewinnt die Dame.“) –
 // die Figur ist dann schon geschlagen. Fragen vor dem eigenen Zug sind keine Ausnahme: verdeckt() nimmt die Antwort aus dem Bild.
+// Ebenso die Frage einer Lektion, die nur Figuren nennt, von denen jede Farbe mindestens zwei hat („Wohin mit dem Läufer?“): welche
+// gemeint ist, sagt erst der Zug. Eine Marke müsste raten oder die Antwort verraten – derselbe Grund, aus dem Fragen nie ziel bekommen.
+const ART=[[/^Kön/,'k'],[/^Dam/,'q'],[/^T[uü]rm/,'r'],[/^Läuf/,'b'],[/^Spring/,'n'],[/^Bauer/,'p']];
+const doppelt=t=>{const F=[...t.text.matchAll(new RegExp(FIGUR.source,'giu'))];if(!F.length||NENNT.test(t.text)||ZUGNAME.test(t.text))return false;
+ const B=new Chess(t.fen).board().flat().filter(Boolean);
+ return F.every(([w])=>{if(/[a-h]-Bauer/i.test(w))return false;const typ=ART.find(([r])=>r.test(w.split(/\s+/).at(-1)))?.[1];
+  return['w','b'].every(c=>B.filter(f=>f.type==typ&&f.color==c).length>=2)})};
 export function ausnahme(t){
  if(t.form=='Widerlegung'&&/ ergebnis$/.test(t.quelle))return'Materialbilanz nach der Folge';
+ if(t.form=='Lektion'&&/ q$/.test(t.quelle)&&doppelt(t))return'Frage nennt eine von zwei gleichen Figuren';
  return null}
 // Frage und Tipp einer Lektion stehen, während das Brett auf den eigenen Zug wartet: die App zeigt sie verdeckt (zeigen.js)
 const wartet=t=>t.form=='Lektion'&&/ [qh]$/.test(t.quelle);

@@ -1,18 +1,23 @@
 {
-  "lane": "co",
-  "ready": "18402b4",
-  "ready_base": "cfb73c0",
-  "done": false,
-  "waits_on": [],
-  "wiring": [
-    "tools/stimme.mjs: feste Sätze der Coach-Partie aufnehmen, 2 Zeilen: im Import-Block `import {FEST as CO} from '../coachpartie.js';`, hinter den Faustregel-Zeilen `for(const t of Object.values(CO))if(!t.includes('{'))neu('co',t);` (jetzt 33 Sätze ohne Platzhalter, nachgezählt nach CO.5: neu kNichts, wennZieh, selbst, selbstEnde; davon 32 neu, 'Das ist der beste Zug.' gibt es schon in warum.js)",
-    "optional – tests/te.test.mjs TE.10 (Spur te) und sw.js: coachpartie.js lädt warum.js erst bei Bedarf (import() nur mit quellen.warum), TE.10 bleibt grün; offline fehlen nach einem Fassungswechsel nur die Gründe aus warum.js. Wer das will: TE.10 lockern und 'warum.js' in die sw.js-Liste F (1 Zeile Test, 1 Eintrag)."
-  ],
-  "questions": [],
-  "next": "CO.6 Lernstand und Abwechslung (TASKS.md CO.6): gesehene und bestandene Varianten merken über vorhandene Karten (lernen.js/kette.js ansehen, wie Kofferpacken Karten führt; abschluss().karten = z|<epd>|<SAN> und abschluss().gesehen = schluessel(fen,SAN) aus coachpartie.js runde, fallenLauf liefert bestanden je Variante), Ungesehenes zuerst (opt.gesehen an coachLauf/fallenLauf aus dem Lernstand statt nur aus dem Lauf), Verfehltes kommt als Karte wieder, je System Übersicht „8 von 14 Varianten gesehen, 5 sicher“ (Zahl der Varianten: Gegnerzüge mit Anteil im Baum/Vorrat des Systems – festlegen und begründen); Heute-Baustein heuteItems: 'fällig' dann aus dem eigenen Lernstand statt Kofferpacken. Antwortart für docs/kompetenz.md unter wiring. app.js liegt in KERN (TE.7, 200 kB fest): dort nur Zeichen, Logik in coachpartie*.js. Danach CO.7 Browserprüfung (python3 -m http.server 8981 --bind 127.0.0.1, Playwright aus ~/.npm/_npx/fd3bca3c548369c0/node_modules, 390×844; dabei die CO.5-Zeile nach jedem Zug prüfen: Klick „Weiter“ je Zug zumutbar?; die drei Sekunden gezielt an einer Stelle ohne Vorrat mit „Warum?“ messen, z. B. Italienisch), CO.8 Doku (docs/coachpartie.md inkl. CO.5-Sätze). Vor ready main hereinholen; bei tests/te.test.mjs Fassung von main.",
-  "round": {
-    "turns": 60,
-    "minutes": 55,
-    "account": "c3"
+ "lane": "co",
+ "ready": "74fb6ab",
+ "ready_base": "d8827e1",
+ "done": false,
+ "waits_on": [],
+ "wiring": [
+  "docs/kompetenz.md, Abschnitt „Antwort (Übungskanal …)“, 2–3 Zeilen: neue Antwortart der Coach-Partie (CO.6) `{t, k:'a', id:'co|<epd>|<SAN des Gegners>', y:'coach', o, s, kp:'eroeffnung', e?}` – je Variante eines Systems mit Ergebnis (o 1 = Abschnitt bis zur nächsten Variante ohne ungenauen Zug, Fehler oder gezeigten Zug), s = Dauer der Runde geteilt durch die Abschnitte, e = erste Begegnung der Variante. kp steht immer dabei, kompetenzKarte wird nicht gefragt; wer will, ergänzt in kompetenz.js KARTE_KOMPETENZ coach:'eroeffnung' (1 Eintrag, optional). Verfehlte Züge laufen zusätzlich als y 'zug' (Zugkarte) bzw. Fehlerkarte durch die vorhandenen Karten. Zu entscheiden: ein verfehlter Zug zählt damit zweimal (co|… und z|…, beide eroeffnung), und die Behaltensquote sieht aus Coach-Runden nur Fehler; lernen.js kennt kein Fälligmachen ohne Protokoll."
+ ],
+ "questions": [
+  {
+   "id": "co-q4",
+   "text": "Klicklast der CO.5-Zeile: in Coach-Partie und Fallen-Runde braucht jeder eigene Zug genau ein „Weiter“ (12–15 je Runde, Englund 8 je Variante; gemessen in CO.7). CO.2 sagt „bei bester und gleich kurz weiter“. Vorschlag: bei bester/gleich ohne Klick weiter (Gegnerzug nach kurzer Pause), die Zeile „Warum? / Andere Variante / …“ bleibt bis zum nächsten eigenen Zug für den letzten Zug erreichbar; bei spielbar/ungenau/fehler wie jetzt. Soll ich das so bauen?",
+   "since": "2026-12-29T07:00"
   }
+ ],
+ "next": "Antwort co-q4 lesen und bauen. CO.8 docs/coachpartie.md vervollständigen: Ablauf (Runde, Fallen-Runde, Vertiefen), Schwellen mit Begründung (K in coachpartie.js inkl. VERLOCKEND_RECHNE 1 = unter drei Sekunden bei 1 s je Rechnung, SICHER 2), Quellen der Gegnerzüge (Baum nach Häufigkeit, Vorrat, human.json, book.json, Stockfish), was der Coach sagen darf und was nicht (kein Zug vor dem eigenen Zug, keine Person, ehrlicher Abstand ohne einfachen Grund), Liste der festen Sätze (FEST ohne Platzhalter = mit Stimme). Dabei prüfen: FEST.treu („im Repertoire geblieben“) steht auch, wenn der Gegner den Baum verlassen hat. CO.7 erst abhaken, wenn zg geliefert hat: Skripte /tmp/co7/englund.mjs, londonh.mjs, ital.mjs (Server: python3 -m http.server 8981 --bind 127.0.0.1) neu laufen lassen; fehlt /tmp/co7, nach dem Muster in lanes/status/co.md neu bauen. Vor ready main hereinholen; bei tests/te.test.mjs Fassung von main.",
+ "round": {
+  "turns": 70,
+  "minutes": 95,
+  "account": "c3"
+ }
 }

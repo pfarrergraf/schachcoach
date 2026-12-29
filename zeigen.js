@@ -123,6 +123,22 @@ const ZIEHT=[String.raw`^(?:(?:erst|zuerst|jetzt|wieder|noch)\s+)?(?:darf\s+)?(?
  String.raw`^(?:(?:erst|jetzt|nun)\s+)?(?:bring|zieh|entwickl|stell|setz|hol|opfer|führ)e?\s+(?:(?:erst|jetzt|noch)\s+)?(?<n>den|die|das|deinen|deine|dein)\s+`]
  .map((s,i)=>new RegExp(i==1?s:s+ZADJ,'iu'));
 const NEGVOR=/(?<![\p{L}])(nicht|kein\p{L}*)\s+(?:mit\s+)?\p{L}+\s+(?:\p{L}+\s+)?(?:[a-h]-)?$/iu;
+// ZG.10 Figur ohne Farbe im Text: das letzte Verb vor ihr im Teilsatz, wenn der Lernende handelt – Befehl am Satzanfang (nicht
+// „Holt Schwarz“, „Schlägt er“), du-Form auf -st, „Welcher Zug nimmt …“ – und zwischen Verb und Figur nur Füllwörter stehen
+// (LUECKE; nicht „Du nimmst und gibst den Bauern nicht zurück“). EIGEN bewegt die eigene Figur, GEGEN trifft die gegnerische,
+// NIMMT schlägt sie: dann nur eine, die man schlagen kann (nicht der eben geschlagene Läufer in „Du nimmst den Läufer.“).
+// „hol“ nur mit „dir“ oder „zurück“ („Hol dir den Bauern.“); „Hol die Dame aus der Ecke“ bleibt offen. Nur Verbformen, keine
+// Hauptwörter („Stellung“, „Sicherheit“). „mit dem …“ ist das Werkzeug (eigen), „gegen die …“ das Ziel (gegnerisch).
+const VEND=String.raw`(?:e|e?st|e?t|en|n)?(?![\p{L}])`;
+const WIRKT=new RegExp(String.raw`(?<![\p{L}])(?:(?<e>(?:bring|zieh|stell|setz|führ|sicher|aktivier|verbind|schaff|rett|behalt)${VEND}|entwick(?:le|elst|elt|eln)|behält|behältst)|`+
+ String.raw`(?<g>(?:greif|jag|frag|befrag|vertreib|fessel)${VEND}|triff|triffst|trifft|treffen)|(?<n>nimm|nimmst|nimmt|nehmen|schlag|schlage|schlägst|schlägt|schlagen)|(?<h>hol${VEND}))(?![\p{L}])`,'giu');
+const DU=/(?<![\p{L}])du(?![\p{L}])/iu,ER=/(?<![\p{L}])(?:er|sie|Weiß|Schwarz)(?![\p{L}])/iu,ZUGFRAGE=/^\s*Welche[rs]?\s+(?:\p{L}*zug|Schach)(?![\p{L}])/iu,
+ BEFEHL=/^\s*(?:(?:erst|zuerst|jetzt|nun|dann|noch|also|lieber)\s+)?$/iu,
+ LUECKE=/^\s*(?:(?:du|dir|jetzt|erst|zuerst|noch|wieder|erneut|zugleich|gleich|gleichzeitig|dann|nun|auch|sofort|zügig|einfach|also|lieber|danach|dabei|ruhig|endlich|nur)\s+)*$/iu;
+const handelt=(v,cl,satz)=>{const w=v[0],vor=cl.slice(0,v.index);
+ return BEFEHL.test(vor)&&!/st$/i.test(w)&&(!/t$/i.test(w)||/^(rett|behalt)$/i.test(w))||DU.test(cl)&&/st$/i.test(w)||ZUGFRAGE.test(satz)&&/[^s]t$/i.test(w)};
+// Beziehung nach einer Figur im Nominativ: „Der Läufer ist angegriffen.“ (vom Gegner angegriffen), „Der Läufer gibt Schach.“
+const ANGEGR=/^\s*(?:(?:ist|wird|steht|bleibt)\s+(?:(?!nicht|kein)\p{L}+\s+){0,2}(?:angegriffen|bedroht)|hängt)(?![\p{L}])/iu,SCHACH=/^\s*gibt\s+(?:\p{L}+\s+)?Schach(?![\p{L}])/iu;
 const ZWEIT=/[,;:]|(?<![\p{L}])(sonst|dann|wenn|falls|weil|denn|damit|bevor|nachdem|nicht|kein\p{L}*)(?![\p{L}])/iu;
 
 export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new Chess(f0),seite=opt.seite||basis.turn(),
@@ -166,7 +182,7 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
   const eine=(typ,c,test)=>{const o=[];for(const r of pos.board())for(const f of r)if(f&&f.type==typ&&(!c||f.color==c)&&test(f.square))o.push(f.square);return o.length==1?o[0]:null};
   // Farbe aus dem Text (dein → seite; sein/ihr → Gegner, außer Weiß oder Schwarz steht davor; weiße/schwarze), sonst beim
   // Nominativ die Figur des letzten Zugs, wenn sie von dieser Art ist und der Zug der eigene war (im Tipp ist er der des Gegners); ein Satz nur aus der Figur („Der Turm.“) meint die eigene.
-  // Ohne Farbe (Ziel wie „Greif den Springer an.“) nichts: die einzige Dame auf dem Brett ist nach „Schwarz gewinnt die Dame.“
+  // Ohne Farbe im Text nur über Verb oder Beziehung (unten), nie die einzige ihrer Art: die einzige Dame ist nach „Schwarz gewinnt die Dame.“
   // die falsche. Nichts bei Mehrzahl und wenn der Satz sagt, dass die Figur weg ist (WEG): sonst träfe es die zweite ihrer Art.
   const bestimmt=k=>{const vt=S.text.slice(0,k.a-S.von),m=DET.exec(vt);if(!m)return null;const a=m[1].toLowerCase(),nm=S.text.slice(k.a-S.von,k.b-S.von),li=m[3];
    if(/^(Damen|Türme|Türmen|Springern|Läufern)$/.test(nm)||k.typ!='q'&&/^(die|deine|seine|ihre)$/.test(a)||nm=='Bauern'&&a=='der')return null;
@@ -175,7 +191,24 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
    else if(/^(sein|ihr)/.test(a)){if(T.some(x=>x.t=='seite'&&x.c&&x.a<k.a))return null;c=seite=='w'?'b':'w'}
    else if(nom&&!li&&l0&&l0.typ==k.typ&&pos.get(l0.feld)?.type==k.typ&&pos.get(l0.feld).color==seite)return l0.feld;
    else if(nom&&!vt.slice(0,m.index).trim()&&/^\s*[.!]?\s*$/.test(S.text.slice(k.b-S.von)))c=seite;
-   return c&&!WEG.test(S.text)?eine(k.typ,c,an):null};
+   if(WEG.test(S.text))return null;
+   // ZG.10 vierter Teil: Beziehung im Satz statt Farbe. Im Nominativ das, was der Satz über die Figur sagt (angegriffen, gibt Schach);
+   // sonst das Verb, mit dem der Lernende auf sie wirkt. Unter zwei gleichen entscheidet nur eine Beziehung, die am Brett stimmt.
+   const geg=x=>x=='w'?'b':'w',nach=S.text.slice(k.b-S.von);let rb=null,muss=false;
+   // „Du nimmst den Läufer.“ direkt nach dem eigenen Schlagzug beschreibt ihn: die geschlagene Figur ist weg, keine andere markieren
+   const eben=/x/.test(opt.letzter||'')&&basis.turn()!=seite&&!hstand;
+   const kann=(s,z)=>{const t=pos.fen().split(' ');t[1]=pos.get(s).color;t[3]='-';try{return new Chess(t.join(' ')).moves({square:s,verbose:true}).some(m=>m.to==z)}catch{return false}};
+   if(nom&&ANGEGR.test(nach))rb=s=>pos.attackers(s,geg(pos.get(s).color)).length>0;
+   else if(nom&&SCHACH.test(nach)&&pos.inCheck()){const ks=eine('k',pos.turn(),()=>true);c=geg(pos.turn());rb=s=>pos.attackers(ks,c).includes(s)}
+   else if(!c&&(!nom||k.typ=='q')){const tl=vt.slice(0,m.index),cl=tl.slice(tl.search(/[^,;:]*$/)),v=[...cl.matchAll(WIRKT)].at(-1),hv=v&&handelt(v,cl,S.text);
+    if(/(?<![\p{L}])mit\s*$/iu.test(cl)){if(/^\s*wohin\s+mit\s*$/iu.test(cl)||hv||DU.test(cl)&&!ER.test(cl))c=seite}
+    else if(/(?<![\p{L}])gegen\s*$/iu.test(cl)){if((hv||DU.test(cl)&&!ER.test(cl))&&!/tausch|gibst|opfer/iu.test(cl))c=geg(seite)}
+    else if(hv&&LUECKE.test(cl.slice(v.index+v[0].length))&&(!v.groups.h||/(?<![\p{L}])(?:dir|zurück)(?![\p{L}])/iu.test(S.text))){
+     const g=v.groups;c=g.e?seite:geg(seite);if(g.n||g.h){if(eben)return null;muss=true;rb=s=>pos.attackers(s,seite).length>0}
+     // Ziel im Satz („zieh den Springer nach b8 zurück“): nur eine Figur, die dort steht oder hinkann – sonst meint der Satz eine andere Stellung
+     const zf=g.e&&/^[^,;:.!?]*?(?<![\p{L}])nach\s+([a-h][1-8])(?![\p{L}\d])/u.exec(nach)?.[1];if(zf){muss=true;rb=s=>s==zf||kann(s,zf)}}}
+   if(!c&&!rb)return null;
+   return rb&&eine(k.typ,c,s=>an(s)&&rb(s))||(c&&!muss?eine(k.typ,c,an):null)};
   // ZG.10 Tipp: der gesuchte Zug (opt.ziel, aus f0 regelgerecht) entscheidet zwischen gleichen Figuren, wenn der Satz die ziehende
   // nennt (ZIEHT) – Art und Linie müssen passen, Rochade zählt als König; nur in einem Satz, der in der Stellung des Tipps beginnt.
   // Auch wenn der Satz den Zug selbst umschreibt („Der Bauer schlägt den Springer.“): verdeckt() nimmt den Zug, die Marke (z 0) bleibt.

@@ -168,6 +168,15 @@ Tests: `tests/coachpartie-runde.test.mjs` (ohne Rechnung: Züge im Baum brauchen
   `nochmal`: Folge über `s.mehr` und `mehrSaetze` auf dem Brett, dazu nur die neuen Gründe, „Zurücknehmen“, Brett vor den
   Zug, „Nimm den Zug zurück …“. `zeigen`: „Hier spielst du …“, Brett nach dem Zug; der Satz des Urteils nicht noch einmal,
   wenn er derselbe ist wie beim ersten Versuch.
+- Weiter nach einem Zug, der steht (co-q4): bei `bester` und `gleich` ohne Klick, sobald der Satz gesprochen bzw.
+  vorgeführt ist – `pause` mit der Lesezeit (`lesezeit`: `K.LESE_MS` 62 ms je Zeichen wie `zeigen.js` `ablauf`, mindestens
+  `K.LESE_MIN` 1,8 s; Stimme und Vorführung verlängern, `pause` wartet auf beide). Ein Tipp aufs Brett (`ctx.ueberspring`,
+  in `app.js` „Überspringen“ der ZG.8-Leiste) oder „Überspringen“ kürzt ab. Die Zeile der Angebote (CO.5) steht dabei ohne
+  „Weiter“ und bleibt für diesen Zug bis zum nächsten eigenen Zug erreichbar: während des Gegnerzugs und neben dem Zug (vor
+  Tipp und „Runde beenden“). Ein angetipptes Angebot hält den Ablauf an, `vertiefen` mit `zuerst` und `heim` (Brett von
+  jetzt), danach die volle Zeile mit „Weiter“; der offene Zug bleibt offen. Mit 12 bis 15 eigenen Zügen je Runde sind das
+  ebenso viele Klicks weniger (CO.7). Bei `spielbar` (Wahl), `zeigen`, `ungenau` und `fehler` wie vorher. Tests:
+  `tests/coachpartie-q4.test.mjs`.
 - Ende: der Satz des Endes, der Abschluss (wo abgewichen, was merken, Karten), „Noch eine Runde“ mit allem, was schon
   gesehen ist (Ungesehenes zuerst) oder „Fertig“. Rückgabe `{runden, abschluss, alle, gesehen}`; verbucht wird beim Einbau.
 

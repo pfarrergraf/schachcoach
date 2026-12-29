@@ -27,8 +27,9 @@ export const coachKnopf=(g,k='',stand=null)=>{const id=Co.systemDerGruppe(g),u=i
 export const KNOPF={nochEine:'Noch eine Runde',fertig:'Fertig',beenden:'Runde beenden',zurueck:'Zurücknehmen',weiter:'Weiter',tipp:'Tipp',
  warum:'Warum?',andere:'Andere Variante',wenn:'Was wäre, wenn …',selbst:'Selbst spielen',stelle:'Zurück zur Stelle'};
 
-// Eigener Zug oder „Runde beenden“ (bzw. raus = andere Beschriftung) -> Zug (chess.js) oder null
-const zugOderEnde=(ctx,side,extra,raus=KNOPF.beenden)=>new Promise(res=>{ctx.acts([...extra,[raus,()=>res(null)]]);Promise.resolve(ctx.input(side)).then(r=>res(r?.m??null))});
+// Eigener Zug oder „Runde beenden“ (bzw. raus = andere Beschriftung) -> Zug (chess.js) oder null; an = Angebote der offenen Zeile
+// (co-q4, [Beschriftung, Schlüssel] davor) -> {angebot: Schlüssel}, der Zug bleibt dann offen
+const zugOderEnde=(ctx,side,extra,raus=KNOPF.beenden,an=[])=>new Promise(res=>{ctx.acts([...an.map(([t,k])=>[t,()=>res({angebot:k})]),...extra,[raus,()=>res(null)]]);Promise.resolve(ctx.input(side)).then(r=>res(r?.m??null))});
 // Züge nacheinander aufs Brett (ab fen), je Zug ein Satz, wenn satz(i, m) einen liefert
 async function vorfuehren(ctx,fen,linie,side,satz=()=>null){const c=new Chess(fen);
  for(let i=0;i<linie.length;i++){await ctx.pause(750);ctx.alive();const vor=c.fen(),m=zugVon(vor,linie[i]);if(!m)break;c.move(m.san);ctx.B.set(c.fen(),{side,last:m});const t=satz(i,m,vor);if(t)for(const x of[].concat(t))ctx.sag(x)}}
@@ -38,15 +39,16 @@ async function vorfuehren(ctx,fen,linie,side,satz=()=>null){const c=new Chess(fe
 // dem Zug), die Zeile kommt wieder, bis „Weiter“. Die Angebote ändern den Lauf nicht (keine Antwort, kein Gesehen). Auch für andere Abläufe:
 // stelle = {fen (vor dem Zug), zug (SAN, der steht), farbe, system?, gegner?:{fen, san} (letzter Gegnerzug davor), vorLetzter? (Zug davor,
 //  für das Brett), mass? ('baum' | 'linie': der Zug ist der des Repertoires bzw. der Übung), soll? {m, ok} (Zug der Übung an der Stelle,
-//  Maßstab für „Was wäre, wenn …“), notiz?(fen, san)}; quellen wie coachpartie.js runde; opt = {sag?, ton? (sonst aus ctx), weiter (Beschriftung), rng}
+//  Maßstab für „Was wäre, wenn …“), notiz?(fen, san)}; quellen wie coachpartie.js runde; opt = {sag?, ton? (sonst aus ctx), weiter (Beschriftung), rng,
+//  zuerst? (Angebot, das schon angetippt ist: co-q4, die Zeile ohne „Weiter“), heim? (stellt nach jedem Angebot das Brett wieder her; sonst nach dem Zug)}
 // -> Liste der gewählten Angebote ('warum', 'andere', 'wenn', 'selbst')
 export async function vertiefen(ctx,stelle,quellen={},opt={}){const {B:Br,choose,alive,ask,acts}=ctx,a=opt.sag?opt:aufbau(ctx,quellen),{sag,ton}=a,q=opt.sag?quellen:a.q;
  const side=stelle.farbe=='weiss'?'w':'b',last=zugVon(stelle.fen,stelle.zug),nach=last.after,
   uq={...q,system:stelle.system??null,...(stelle.notiz?{notiz:stelle.notiz}:{}),...(stelle.soll?{soll:f=>Co.epd(f)==Co.epd(stelle.fen)?stelle.soll:null}:{})};
- const C={...ctx,sag},g=stelle.gegner,zurueck=()=>Br.set(nach,{side,last}),vor=()=>Br.set(stelle.fen,{side,last:stelle.vorLetzter??null}),erg=[];
- const hatAndere=!!g&&Co.gegnerKandidaten(g.fen,q,{farbe:stelle.farbe,system:stelle.system}).some(x=>x.san!=g.san);let ia=0;
+ const C={...ctx,sag},g=stelle.gegner,zurueck=opt.heim||(()=>Br.set(nach,{side,last})),vor=()=>Br.set(stelle.fen,{side,last:stelle.vorLetzter??null}),erg=[];
+ const A=angebote(stelle,q);let ia=0,w=opt.zuerst||null;
  const halt=async()=>{await choose([[KNOPF.stelle,1,1]]);alive()};
- for(;;){acts([]);const w=await choose([[KNOPF.warum,'warum'],...(hatAndere?[[KNOPF.andere,'andere']]:[]),[KNOPF.wenn,'wenn'],[KNOPF.selbst,'selbst'],[opt.weiter||KNOPF.weiter,'weiter',1]]);alive();
+ for(;;w=null){if(!w){acts([]);w=await choose([...A,[opt.weiter||KNOPF.weiter,'weiter',1]]);alive()}
   if(w=='weiter'||!w)return erg;erg.push(w);
   if(w=='warum'){const k=await Co.kette(stelle.fen,stelle.zug,uq,{mass:stelle.mass??null});alive();const [f0,...rest]=k.saetze;
    // die Folge auf dem Brett (ab der Stelle vor dem Zug), dann verlockende Züge und Rangliste
@@ -65,6 +67,10 @@ export async function vertiefen(ctx,stelle,quellen={},opt={}){const {B:Br,choose
    await spiele(ctx,s,sag,ton,new Set,q,{zeile:false,raus:KNOPF.stelle,endeZug:Co.FEST.selbstEnde})}
   zurueck()}}
 
+// die Angebote der Zeile ohne „Weiter“; „Andere Variante“ nur, wenn der Gegner vorher auch anders spielen konnte
+const angebote=(stelle,q)=>{const g=stelle.gegner,hatAndere=!!g&&Co.gegnerKandidaten(g.fen,q,{farbe:stelle.farbe,system:stelle.system}).some(x=>x.san!=g.san);
+ return[[KNOPF.warum,'warum'],...(hatAndere?[[KNOPF.andere,'andere']]:[]),[KNOPF.wenn,'wenn'],[KNOPF.selbst,'selbst']]};
+
 // Eine Runde bis zum Ende; s = Co.runde(…); bekannt = Gründe guter Züge, die in diesem Lauf schon gesagt sind (CO.9 a: bei Wiederholung
 // nur der Kopf des Urteils, nach einem Fehler alles)
 // q = Quellen (für die Zeile, CO.5); o = {zeile (Vertiefen nach jedem Zug, der steht; in „Selbst spielen“ nicht), raus (Knopf statt
@@ -79,17 +85,30 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
   return{fen:x.fen,zug:z,farbe:s.farbe,system:s.system,gegner:gv?{fen:gv.fen,san:gv.san}:null,vorLetzter:gv?zugVon(gv.fen,gv.san):null,
    mass,soll:x.linie?{m:x.linie,ok:x.lok||[]}:null,notiz:s.notiz}};
  const vertiefe=async()=>{if(zeile){await vertiefen(ctx,stelle(),q,{sag,ton,rng:o.rng});alive()}};
+ // co-q4: nach bester und gleich ohne Klick weiter, sobald der Satz gesprochen bzw. vorgeführt ist (ohne Ton nach der Lesezeit); ein Tipp
+ // aufs Brett oder „Überspringen“ kürzt ab. offen = Stelle dieses Zugs: ihre Zeile (ohne „Weiter“) bleibt bis zum nächsten eigenen Zug
+ // stehen; ein angetipptes Angebot (gew) hält den Ablauf an, vertieft und kehrt zum Brett von jetzt zurück
+ let offen=null,gew=null,weck=null;
+ const jetzt=()=>Br.set(s.fen,{side,last:letzter(s)}),zeigeOffen=()=>acts(angebote(offen,q).map(([t,k])=>[t,()=>{gew=k;weck?.()}]));
+ const halte=async k=>{gew=null;await vertiefen(ctx,offen,q,{sag,ton,rng:o.rng,zuerst:k,heim:jetzt});alive()};
+ const vonSelbst=async texte=>{offen=stelle();zeigeOffen();const tipp=()=>{ctx.ueberspring?.();weck?.()},el=Br.el;el?.addEventListener('pointerdown',tipp);
+  try{await Promise.race([pause(Co.lesezeit(texte)),new Promise(r=>weck=r)])}finally{weck=null;el?.removeEventListener('pointerdown',tipp)}alive();
+  if(gew){await halte(gew);zeigeOffen()}};
  Br.set(s.fen,{side,last:letzter(s)});acts([]);
  for(let guard=0;guard<300;guard++){const x=await s.schritt();alive();
   if(x.art=='aus')return;
-  if(x.art=='ende'){sag(x.grund=='zug'&&o.endeZug||x.text);await pause(500);alive();return}
+  if(x.art=='ende'){offen=null;acts([]);sag(x.grund=='zug'&&o.endeZug||x.text);await pause(500);alive();return}
   if(x.art=='gegner'){await pause(520);alive();Br.set(x.nach,{side,last:zugVon(x.fen,x.san)});bar?.(Math.min(1,s.hist.length/(2*s.endeZug)));continue}
-  // du: wo man steht (nie der erwartete Zug), dann der eigene Zug, bis er steht
+  // du: ein Angebot, das während des Gegnerzugs angetippt wurde; dann wo man steht (nie der erwartete Zug), dann der eigene Zug, bis er steht
+  if(gew)await halte(gew);
   for(const t of x.lage){const b=ton.get(t);if(b)sag(t,b.cls||'',b.v??null);else sag(t)}
   let gesagt=null;
-  for(let v=0;v<20;v++){ask(`Dein Zug? (Zug ${x.nr})`,'',null);
-   const tipp=x.soll&&ctx.hint?[[KNOPF.tipp,()=>ctx.hint(zugVon(x.fen,x.soll)?.from)]]:[];
-   const m=await zugOderEnde(ctx,side,tipp,o.raus);alive();Br.can=null;acts([]);
+  for(let v=0;v<20;v++){let m;
+   for(;;){ask(`Dein Zug? (Zug ${x.nr})`,'',null);
+    const tipp=x.soll&&ctx.hint?[[KNOPF.tipp,()=>ctx.hint(zugVon(x.fen,x.soll)?.from)]]:[];
+    m=await zugOderEnde(ctx,side,tipp,o.raus,offen?angebote(offen,q):[]);alive();Br.can=null;acts([]);
+    if(!m?.angebot)break;ask('');await halte(m.angebot)}
+   offen=null;
    if(!m){s.beende();ask('');if(!o.raus)sag(Co.FEST.endeWunsch);return}
    ask('');const r=await s.antworte(m.san);alive();const u=r.urteil;
    // das Urteil jeder Antwort genau einmal; zeigt der Coach nach dem zweiten Versuch den Zug, nicht denselben Satz noch einmal
@@ -110,7 +129,8 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
    Br.set(s.fen,{side,last:letzter(s)});
    if(r.aktion=='zeigen')sag(Co.fuell(Co.FEST.zeigen,{best:r.zug}));
    for(const t of r.hinweise||[])sag(t);
-   // die Zeile ersetzt nach dem Zeigen den Knopf „Weiter“; in „Selbst spielen“ wie vorher
+   // die Zeile ersetzt nach dem Zeigen den Knopf „Weiter“; bei bester und gleich geht es von selbst weiter; in „Selbst spielen“ wie vorher
+   if(zeile&&r.aktion!='zeigen'&&(u.stufe=='bester'||u.stufe=='gleich')){await vonSelbst([st,...(r.hinweise||[])]);break}
    if(zeile){await vertiefe();break}
    if(r.aktion=='zeigen'){await choose([[KNOPF.weiter,1,1]]);alive();break}
    await pause(u.stufe=='bester'&&!r.hinweise?.length?400:900);alive();break}}}
