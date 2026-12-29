@@ -254,6 +254,8 @@ export const kurz=e=>!!e&&e.n>=3&&e.o===1;
 export const ZG_MAX=500;
 export function gezeigt(zg,k,{voll=true,tag=0}={}){const e=zg[k]??={n:0};e.t=tag;if(voll){e.n++;delete e.o}
  const ks=Object.keys(zg);if(ks.length>ZG_MAX)ks.filter(x=>x!=k).sort((a,b)=>(zg[a].t||0)-(zg[b].t||0)).slice(0,ks.length-ZG_MAX*.8).forEach(x=>delete zg[x]);return e}
+// „Das kann ich schon“: gilt als dreimal gezeigt und seither richtig gelöst (ein Fehler danach macht sie wieder voll)
+export function bekannt(zg,k,tag=0){const e=zg[k]??={n:0};e.n=Math.max(e.n||0,3);e.o=1;e.t=tag;return e}
 export function verbuche(zg,ks,ok){for(const k of ks)if(zg[k])zg[k].o=ok?1:0}
 // neue Antworten im Protokoll des Lernstands seit der Marke (letzter gesehener Eintrag): Antwort k:'a' richtig mit o:1, Lektion k:'l'
 // richtig ohne Fehler (e). Erster Aufruf (Marke undefined) und ersetztes Protokoll (Import) setzen nur die Marke.

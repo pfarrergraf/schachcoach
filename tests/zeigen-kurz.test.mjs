@@ -42,15 +42,17 @@ test('ZG.9 Zähler wandert mit dem Lernstand (speichern, laden, Export/Import)',
  Ln.speichern(s,st);assert.deepEqual(Ln.laden(st).zg,s.zg);assert.deepEqual(Ln.hebe(JSON.parse(JSON.stringify(s))).zg,s.zg)});
 
 // say() aus app.js mit kleinem Ersatz für #talk, Stimme und Brett (Vorführung hier ohne zeigen.js-Bilder)
-function lauf(){const code=teil('function say(','const ask=');
+// Uhr nur auf Abruf (Zeit 0 sofort), damit eine wartende pause() den Test nicht aufhält
+function lauf(){const code=teil('function say(','const ask=')+teil('async function pause(','\n')+'\n'+teil('function zgSkip(','\n');
+ const uhr=[],gesp=[],zeit=(f,ms)=>{const x={f,an:true};if(ms===0)queueMicrotask(()=>x.an&&f());else uhr.push(x);return x};
  const kids=[],mk=tag=>{const e={tag,textContent:'',className:'',kids:[],append(...x){e.kids.push(...x)},get isConnected(){return kids.includes(e)},remove(){kids.splice(kids.indexOf(e),1)},
   replaceWith(q){const i=kids.indexOf(q);if(i>=0)kids.splice(i,1);kids[kids.indexOf(e)]=q},classList:{remove(){},toggle(){}}};return e};
  const k={clientHeight:0,scrollTop:0,children:kids,append(p){kids.push(p)},get firstChild(){return kids[0]},get lastElementChild(){return kids.at(-1)}};
  const doc={createElement:mk,querySelectorAll:()=>[]},B={game:{fen:()=>PF},last:null,side:'w'},V={said:[],talk(v){V.said.push(v)},hush(){},quiet:async()=>{}};
  const LZ=Ln.neuerStand(),S={voice:true,vmode:2,zv:'auto'},Zg2={...Zg,vorfuehrung(){throw new Error('ohne Bilder')}};
- const f=new Function('$','document','S','V','B','Zg','Ln','LZ','hush','let ank=null,alive=()=>{};'+code+'\nreturn {say,neu:()=>{alive=()=>{}}}')(s=>s=='#talk'?k:{hidden:true},doc,S,V,B,Zg2,Ln,LZ,()=>{});
+ const f=new Function('$','document','S','V','B','Zg','Ln','LZ','hush','setTimeout','clearTimeout','save','let ank=null,alive=()=>{};'+code+'\nreturn {say,pause,zgSkip,zgKann,neu:()=>{alive=()=>{}},zust:()=>({spr:zgSpr===alive,zgBis,zgJ})}')(s=>s=='#talk'?k:{hidden:true},doc,S,V,B,Zg2,Ln,LZ,()=>{},zeit,x=>{if(x)x.an=false},()=>gesp.push(1));
  const knopf=p=>p.kids.find(x=>x?.textContent=='Ausführlich');
- return {...f,kids,V,LZ,knopf,antwort:o=>LZ.log.push({k:'a',t:Date.now(),o})}}
+ return {...f,kids,V,LZ,knopf,gesp,antwort:o=>LZ.log.push({k:'a',t:Date.now(),o})}}
 
 test('ZG.9 Einbau in say(): kurz nach drei Anzeigen mit richtiger Lösung, Stimme nur der erste Satz, „Ausführlich“ zeigt alles',()=>{
  const L=lauf();
@@ -89,3 +91,33 @@ test('ZG.9 der Fehler-Merker endet mit der Übung; die Erklärung vor dem Fehler
  const L=lauf();bekannt(L);L.antwort(0);L.neu();
  assert.equal(L.say(TA).textContent,Zg.erster(TA),'neue Übung: kein Fehler-Merker mehr');
  assert.equal(L.say(TB).textContent,TB,'die vor dem Fehler gezeigte Erklärung ist wieder voll')});
+
+// „Das kann ich schon“: die laufende Erklärung gilt als bekannt, dann weiter bis zur nächsten Erklärung, die noch nicht sitzt
+const ruhe=()=>new Promise(r=>setImmediate(r));
+const fertig=async p=>{let ok=false;p.then(()=>ok=true);for(let i=0;i<5;i++)await ruhe();return ok};
+test('ZG.9 „Das kann ich schon“: bekannt markieren, Bekanntes überspringen, bei der nächsten neuen Erklärung halten',async()=>{
+ const L=lauf(),kA=Zg.kennung(TA,PF),kB=Zg.kennung(TB,PF);L.antwort(1);
+ assert.equal(L.say(TA).textContent,TA,'erstes Mal voll');assert.equal(L.zust().zgJ.k,kA,'laufende Erklärung gemerkt');
+ const stand=JSON.stringify({log:L.LZ.log,karten:L.LZ.karten});
+ L.zgKann();assert.deepEqual(L.LZ.zg[kA],{n:3,o:1,t:Ln.tag()},'gilt als dreimal gezeigt und richtig gelöst');assert.equal(L.gesp.length,1,'gespeichert');
+ assert.equal(JSON.stringify({log:L.LZ.log,karten:L.LZ.karten}),stand,'keine Antwort, keine Karte gebucht');
+ assert.equal(L.zust().spr,true);assert.equal(await fertig(L.pause(60000)),true,'der Ablauf wartet nicht');
+ const n=L.V.said.length;assert.equal(L.say(TA).textContent,Zg.erster(TA),'bekannt: kurz');assert.equal(L.V.said.length,n,'und still übersprungen');
+ assert.equal(await fertig(L.pause(60000)),true);
+ assert.equal(L.say(TB).textContent,TB,'neue Erklärung voll');assert.equal(L.V.said.at(-1),TB,'und gesprochen');
+ assert.deepEqual([L.zust().spr,L.zust().zgBis],[false,false],'Überspringen endet hier');assert.equal(await fertig(L.pause(60000)),false,'hier wird wieder gewartet');
+ assert.deepEqual(L.LZ.zg[kB],{n:1,t:Ln.tag()},'die neue Erklärung ist nicht als bekannt gebucht');
+ // ein Fehler danach macht auch die als bekannt markierte wieder vollständig
+ L.antwort(0);assert.equal(L.say(TA).textContent,TA,'nach Fehler voll')});
+test('ZG.9 „Das kann ich schon“ nur in derselben Übung; „Überspringen“ hält nicht bei neuen Erklärungen',async()=>{
+ const L=lauf();L.antwort(1);L.say(TA);L.neu();L.zgKann();assert.equal(L.zust().spr,false,'neue Übung: nichts zu überspringen');
+ assert.equal(L.LZ.zg[Zg.kennung(TA,PF)].o,undefined,'nichts markiert');assert.equal(L.gesp.length,0);
+ L.say(TA);L.zgSkip();assert.equal(L.say(TB).textContent,TB);assert.equal(L.zust().spr,true,'Überspringen läuft bis zum Schritt des Lernenden');
+ assert.equal(await fertig(L.pause(60000)),true);
+ L.zgKann();L.zgSkip();assert.equal(L.zust().zgBis,false,'Überspringen hebt das Halten bei Neuem auf');
+ // Knopf in der ZG.8-Leiste, sichtbar nur mit einer Erklärung dieser Übung; der Zug des Lernenden beendet ihn
+ assert.match(app,/\['k','','Das kann ich schon'\],\['s','','Überspringen'\]/);assert.match(app,/k:zgKann,s:zgSkip/);
+ assert.match(app,/querySelector\('\[data-zg=k\]'\)\.hidden=!\(zgJ&&zgJ\.a===alive\)/);assert.match(app,/B\.onwarte=\(\)=>\{zgSpr=null;zgJ=null\}/)});
+test('ZG.9 bekannt(): mindestens drei, Ergebnis richtig, vorhandene Zahl bleibt',()=>{
+ const zg={a:{n:5,t:1}};Zg.bekannt(zg,'a',4);Zg.bekannt(zg,'b',4);assert.deepEqual(zg,{a:{n:5,o:1,t:4},b:{n:3,o:1,t:4}});
+ assert.equal(Zg.kurz(zg.a),true);Zg.verbuche(zg,['a'],false);assert.equal(Zg.kurz(zg.a),false)});

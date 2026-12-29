@@ -72,8 +72,8 @@ function say(t,c='',v=t,{fen,voll}={}){const tk=/\btask\b/.test(c);if(tk){const 
 let VF=null,VQ=Promise.resolve(),vfN=0,vfQ=0;const vfAus=()=>{vfN++;VF?.()};B.onstop=vfAus;
 // ZG.8: zgP angehalten, zgSpr überspringt bis zum nächsten Schritt des Lernenden (nur in dieser Übung: alive), zgN wartende pause(),
 // zgTon spricht die Stimme (Rückruf beim Verstummen), zgL/zgLetzt laufende/letzte Vorführung. zgWarte: Tempo teilt die Zeit, zgWeck beendet sie, zgHalt hält bei Pause an.
-let zgP=false,zgSpr=null,zgN=0,zgTon=0,zgL=null,zgLetzt=null,zgMeld=()=>{};const zgW=new Set,zgT=ms=>ms/(S.rate||1),zgWeck=()=>{const l=[...zgW];zgW.clear();l.forEach(f=>f())};
-B.onwarte=()=>{zgSpr=null};// wer auf einen Zug wartet (auch ohne input()), beendet das Überspringen
+let zgP=false,zgSpr=null,zgBis=false,zgJ=null,zgN=0,zgTon=0,zgL=null,zgLetzt=null,zgMeld=()=>{};const zgW=new Set,zgT=ms=>ms/(S.rate||1),zgWeck=()=>{const l=[...zgW];zgW.clear();l.forEach(f=>f())};
+B.onwarte=()=>{zgSpr=null;zgJ=null};// wer auf einen Zug wartet (auch ohne input()), beendet das Überspringen (zgBis, zgJ: ZG.9 „Das kann ich schon“)
 const zgWarte=ms=>new Promise(r=>{const f=()=>{clearTimeout(t);zgW.delete(f);r()},t=setTimeout(f,zgSpr===alive?0:zgT(ms));zgW.add(f)});
 async function zgHalt(a){while(zgP&&a===alive)await new Promise(r=>zgW.add(r))}
 // Befund zg-tipp/zg-sicht: die neueste Blase und der laufende Satz der Vorführung stehen ganz im Bild von #talk, auch wenn Aufgabenkasten,
@@ -126,10 +126,15 @@ function zeigText(p,sch,tipp){const t=p.textContent,o=[];let a=0;p.replaceChildr
 let zgMarke,zgOffA=null,zgFehl=false;const zgOffen=new Set;
 function zgKurz(t,v,c,fen,voll){try{const e1=Zg.erster(t);if(/\bstat\b/.test(c)||t.length-e1.length<25||!LZ)return null;const Z=LZ.zg??={},r=Zg.neueAntworten(LZ.log,zgMarke);zgMarke=r.marke;
  if(r.oks.length){zgFehl=!r.oks.every(Boolean);Zg.verbuche(Z,zgOffen,!zgFehl);zgOffen.clear()}if(zgOffA!==alive){zgOffen.clear();zgOffA=alive;zgFehl=false}
- const k=Zg.kennung(t,fen||B.game.fen()),kurz=!voll&&!zgFehl&&Zg.kurz(Z[k]);Zg.gezeigt(Z,k,{voll:!kurz,tag:Ln.tag()});zgOffen.add(k);return kurz?[e1,v&&Zg.erster(v)]:null}catch{return null}}
+ const k=Zg.kennung(t,fen||B.game.fen()),kurz=!voll&&!zgFehl&&Zg.kurz(Z[k]);Zg.gezeigt(Z,k,{voll:!kurz,tag:Ln.tag()});zgOffen.add(k);
+ zgJ={k,a:alive};if(!kurz&&zgBis&&zgSpr===alive){zgSpr=null;zgBis=false}zgMeld();return kurz?[e1,v&&Zg.erster(v)]:null}catch{return null}}
 // „Ausführlich“: dieselbe Blase mit dem ganzen Text, ganz gesprochen und vorgeführt (zählt als volle Anzeige)
 function zgAusf(p,t,c,v,fen){const k=document.createElement('button');k.className='zm';k.type='button';k.textContent='Ausführlich';
  k.onclick=e=>{e.stopPropagation();hush();const q=say(t,c,v,{fen,voll:true});if(q&&p.isConnected){p.replaceWith(q);zgRoll(q)}};p.append(' ',k)}
+// „Das kann ich schon“ (Leiste #zgl): die zuletzt erschienene Erklärung dieser Übung (zgJ) gilt als bekannt, bis ein Fehler kommt; dann weiter
+// wie „Überspringen“, aber nur bis zur nächsten Erklärung, die noch nicht sitzt (zgKurz), oder zum nächsten Schritt des Lernenden.
+// Bucht keine anderen Erklärungen und keine Antwort, ändert den Stand der Übung nicht.
+function zgKann(){const j=zgJ;if(!j||j.a!==alive||!LZ)return;Zg.bekannt(LZ.zg??={},j.k,Ln.tag());save();zgJ=null;zgP=false;zgSpr=alive;zgBis=true;hush();zgWeck();zgMeld()}
 // aktuelle Frage: bleibt angeheftet, bis sie beantwortet ist
 const ask=(t,c='',v=t)=>say(t,'task '+c,v);
 function line(where,c){$('#line').hidden=!where;if(where){const h=c?c.history({verbose:true}):[],sw=h[0]?.color=='b'?1:0,n=h.length+sw,o=[];for(let i=Math.max(sw,n-6-(n%2));i<n;i++){const m=h[i-sw],z=m.before.split(' ')[5];o.push((m.color=='w'?z+'.':o.length?'':z+'…')+de(m.san))}$('#line').innerHTML=`<b>${esc(where)}</b> ${esc(o.join(' '))}`}}
@@ -147,14 +152,14 @@ async function still(ms){const a=alive;await zgWarte(ms);await zgHalt(a);a()}
 function zgSchritt(r){const L=zgL;if(L){V.hush();L.ton=false;L.k=Zg.sprung(L.P,L.k,r);L.weck(0);return}if(r>0){V.hush();return zgWeck()}
  const d=zgLetzt?.d;if(d&&zgLetzt.sp[0]?.isConnected)vorZeig(d,{sp:zgLetzt.sp,nur:P=>P.filter(b=>b.satz==P.at(-1).satz)})}
 function zgPause(){zgP=!zgP;V.hush();if(zgL){zgL.ton=false;zgL.weck(0)}if(!zgP)zgWeck();zgMeld()}
-function zgSkip(){zgP=false;zgSpr=alive;hush();zgWeck();zgMeld()}
+function zgSkip(){zgP=false;zgSpr=alive;zgBis=false;hush();zgWeck();zgMeld()}
 function zgTempo(){S.rate=Zg.naechstesTempo(S.rate);save();vo();zgMeld()}
 let zgZu;zgMeld=()=>{const s=$('#side');if(!s)return;let e=$('#zgl');
  if(!e){e=document.createElement('div');e.id='zgl';e.hidden=true;e.setAttribute('role','group');e.ariaLabel='Erklärung steuern';
-  e.innerHTML=[['z','Zurück','⏮︎'],['p','',''],['v','Vor','⏭︎'],['t','Tempo',''],['s','','Überspringen']].map(([k,l,t])=>`<button type="button" data-zg="${k}"${l?` aria-label="${l}"`:''}>${t}</button>`).join('');
-  e.onclick=v=>{v.stopPropagation();const k=v.target.closest('[data-zg]')?.dataset.zg;if(k)({z:()=>zgSchritt(-1),p:zgPause,v:()=>zgSchritt(1),t:zgTempo,s:zgSkip})[k]()};s.prepend(e)}
+  e.innerHTML=[['z','Zurück','⏮︎'],['p','',''],['v','Vor','⏭︎'],['t','Tempo',''],['k','','Das kann ich schon'],['s','','Überspringen']].map(([k,l,t])=>`<button type="button" data-zg="${k}"${l?` aria-label="${l}"`:''}>${t}</button>`).join('');
+  e.onclick=v=>{v.stopPropagation();const k=v.target.closest('[data-zg]')?.dataset.zg;if(k)({z:()=>zgSchritt(-1),p:zgPause,v:()=>zgSchritt(1),t:zgTempo,k:zgKann,s:zgSkip})[k]()};s.prepend(e)}
  clearTimeout(zgZu);if(zgN||zgL||zgP)e.hidden=false;else zgZu=setTimeout(()=>e.hidden=true,600);
- const p=e.querySelector('[data-zg=p]');p.textContent=zgP?'▶︎':'⏸︎';p.ariaLabel=zgP?'Weiter':'Pause';e.querySelector('[data-zg=t]').textContent=String(S.rate||1).replace('.',',')+'×'};
+ const p=e.querySelector('[data-zg=p]');e.querySelector('[data-zg=k]').hidden=!(zgJ&&zgJ.a===alive);p.textContent=zgP?'▶︎':'⏸︎';p.ariaLabel=zgP?'Weiter':'Pause';e.querySelector('[data-zg=t]').textContent=String(S.rate||1).replace('.',',')+'×'};
 async function show(moves,ms=850){for(const m of moves){await pause(ms);B.set(m.after,{last:m});tick()}}
 async function threat(fen){const c=new Chess(fen);if(c.isCheck())return say('Du stehst im Schach. Darum musst du dich zuerst kümmern.');const p=fen.split(' ');p[1]=p[1]=='w'?'b':'w';p[3]='-';let o;try{new Chess(p.join(' '));o=await Promise.all([analyse(p.join(' '),{ms:250}),analyse(fen,{ms:200})])}catch(e){if(e instanceof Stop)return;B.game.fen()==fen&&say('Hier sehe ich keine direkte Drohung.');return}if(B.game.fen()!=fen||!B.can)return;
  const[t,n]=o;if(!t[0]||t[0].cp+(n[0]?.cp||0)<90)return say('Dein Gegner droht gerade nichts Akutes. Du kannst deinen eigenen Plan verfolgen.');B.arrows([[t[0].pv[0].slice(0,2),t[0].pv[0].slice(2,4),'#d62b1f']]);say(`Wenn du nichts tust: ${zeile(p.join(' '),t[0].pv)}`)}
