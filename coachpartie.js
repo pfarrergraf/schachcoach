@@ -12,9 +12,10 @@
 import {Chess} from './chess.js';
 import * as Bm from './baum.js';
 import * as Wl from './widerlegung.js';
-import * as Wa from './warum.js';
 import * as Fr from './faustregeln.js';
 import {de as deStd} from './explain.js';
+// warum.js erst bei Bedarf (nur mit quellen.warum): so lädt die App es nicht beim Start mit (TE.10); fehlt es offline, fehlen nur seine Gründe
+let Wa=null;const waLaden=q=>q?.warum&&!Wa?import('./warum.js').then(m=>{Wa=m},()=>{}):null;
 export const V=1;
 
 // Schwellen an einer Stelle (Begründung in docs/coachpartie.md)
@@ -135,13 +136,13 @@ export async function urteilKurz(fen,zug,quellen={}){const m=Wl.zug(fen,zug);if(
  // Autopilot: der gespielte Zug ist der Zug des Systems aus den verwandten Stellungen, hier aber schlechter als der Zug des Baums
  if(k&&haupt&&m.san!=haupt&&schlecht){const s=systemZug(k.B,k.id);if(s&&s.zug==m.san)o.autopilot=s}
  if(schlecht){o.weg=ich?weg(m.after,ich.pv.slice(1)):null;o.mehr=!!rechneVon(q)}
- o.gruende=gruende(o,q);o.satz=satz(o);return o}
+ await waLaden(q);o.gruende=gruende(o,q);o.satz=satz(o);return o}
 const rechneVon=q=>q.rechne||(q.wert&&(f=>q.wert(f)));
 // Rest auf Abruf: bei ungenau und Fehler die Folge, was der Gegner jetzt tut (widerlegung.js); Gründe und Satz neu, Stufe bleibt.
 // neu = Gründe, die die Kurzfassung noch nicht gesagt hat: der Ablauf sagt beim Zeigen der Folge nur sie, nie den Satz noch einmal.
 export async function urteilMehr(o,quellen={}){if(!o.mehr)return o;const r={...o,mehr:false};
  try{r.folge=await Wl.widerlegung(o.fen,o.zug,rechneVon(quellen));if(!r.folge.fertig)r.fertig=false}catch{r.folge=null}
- r.gruende=gruende(r,quellen);r.satz=satz(r);const alt=new Set(o.gruende.map(g=>g.text));r.neu=r.gruende.filter(g=>!alt.has(g.text));return r}
+ await waLaden(quellen);r.gruende=gruende(r,quellen);r.satz=satz(r);const alt=new Set(o.gruende.map(g=>g.text));r.neu=r.gruende.filter(g=>!alt.has(g.text));return r}
 // Alles auf einmal (Werkzeug, Tests): urteilKurz, dann urteilMehr.
 export async function urteil(fen,zug,quellen={}){return urteilMehr(await urteilKurz(fen,zug,quellen),quellen)}
 
@@ -149,7 +150,7 @@ export async function urteil(fen,zug,quellen={}){return urteilMehr(await urteilK
 // Die Folge ist nur dann ein Grund, wenn sie mit Matt oder einem gesicherten Gewinn endet. Bei stillen Zügen bricht sie nach
 // FOLGE_MAX Halbzügen ab (ende 'max'), oft mitten in einem Tausch; deren Material ist kein Grund.
 const FOLGE_ENDE=['gewinn','matt'];
-function gruende(o,q){const G=[],x=Wa.eintrag(q.warum,o.fen,o.zug),y=o.bester&&o.bester!=o.zug?Wa.eintrag(q.warum,o.fen,o.bester):null;
+function gruende(o,q){const G=[],x=Wa?.eintrag(q.warum,o.fen,o.zug)??null,y=o.bester&&o.bester!=o.zug?Wa?.eintrag(q.warum,o.fen,o.bester)??null:null;
  if(o.stufe=='bester'||o.stufe=='gleich'){if(x?.warum)G.push({art:'warum',text:x.warum});return G}
  const nicht=y?.nicht?.find(n=>n.m==o.zug)?.s;if(nicht)G.push({art:'warum',text:nicht});
  // vor urteilMehr (oder wenn die Folge nicht zu rechnen war) zählt der Weg entlang der schon gelieferten Zeile
