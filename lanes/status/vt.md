@@ -4,23 +4,39 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1, VT.2 und VT.3 fertig (3 von 7). Gate grün auf `c5699d5` (nach Rebase auf `main`): `node --test tests/*.test.mjs` 699 von
-699, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). `ready` bleibt `null` bis VT.4 (Auftrag: „Nach VT.4
-`ready` setzen“).
+VT.1, VT.2 und VT.3 fertig (3 von 7); VT.4 Teil 1 (die vier Wege mit Tests) auf `d3798aa`. Gate grün auf `d3798aa`:
+`node --test tests/*.test.mjs` 706 von 706, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). `ready` bleibt
+`null`, bis der Knopf in `app.js` steht (Auftrag: „Nach VT.4 `ready` setzen“).
 
 ## Nächster Schritt
 
-VT.4 „Mehr wissen“ in neuer Datei `vertiefung-lauf.js` (bekommt wie `baum.js` einen Kontext: `{B,say,ask,acts,choose,pause,
-tick,alive,input,line,wert,sheet,hush,quiet}`). Zuerst die vier Wege als Funktionen mit Englund-Tests (Kontext als Attrappe wie
-in den Tests zu `baum.js`/`folgen.js`): „Was er versuchen kann“ (je Antwort vorspielen, `satzAnteil`, `Deine Antwort`, Grund;
-danach Frage „Schwarz spielt …: Was jetzt?“ mit `input`), „Vorteil auskosten“ (Schritte der Verwertung vorspielen, dann selbst
-gegen die beste Verteidigung; ausblenden oder anders nennen, wenn `verwertung.cp < K.BEQUEM_CP`, z. B. London, Caro-Kann),
-„Fallen und Matts“ (zuschauen, dann selbst setzen), „Ausspielen“ (gegen den Coach, Antworten nach Anteil gewichtet; nach der
-Partie die Stelle der Abweichung; die Coach-Partie der Spur co nutzen, sobald sie auf `main` liegt). Jeder Weg mit „Zurück“
-verlassbar, Stand der Lektion bleibt. Dann in `app.js` (bisher 11 von 20 Zeilen berührt: Import, 5 Zeilen Hülle um `B.set`,
-`vtAn()` in 5 vorhandenen Zeilen; für VT.4 bleiben 9): Knopf „Möchtest du mehr wissen?“ am Ende von Lektion und „Zeig mir“ (über
-`Vt.fuer(D,{lektion|folge})`) und in der Namenskarte (`sheet`, `bind`). Der Vorrat der Spur vr (`vorrat.js`) als erste Quelle,
-sobald er auf `main` liegt: Zugriff auf Werte an einer Stelle halten.
+VT.4 Teil 2, Einbau in `app.js` (bisher 11 von 20 Zeilen berührt; für VT.4 bleiben 9): `import * as Vl from './vertiefung-lauf.js'`;
+Knopf „Möchtest du mehr wissen?“ am Ende von Lektion und „Zeig mir“ (Eintrag über `Vt.fuer(D,{lektion:L.id})` bzw.
+`{folge:F.id}`, `vertiefung.json` per `need('vt','vertiefung.json',{})`), Aufruf `await Vl.mehrWissen(ctx,E)` mit
+`ctx={B,say,ask,acts,choose,input,pause,tick,alive,line,bar,talk:$('#talk'),hush:V.hush,quiet:V.quiet}`; danach den Endbildschirm
+der Lektion bzw. Folge wiederherstellen (Brett und Knöpfe). Dazu in der Namenskarte (`sheet` in der Hülle um `B.set`, Zeile 46)
+ein Knopf, wenn `Vt.eintragZu(d,fen,seite)` etwas liefert. Vorher prüfen, ob `main` neue Zeilen in `app.js` hat (be, ru, zg).
+Dann VT.4 abhaken, Gate, `ready` setzen. Vorrat (vr) und Coach-Partie (co) sind noch nicht auf `main`; sobald sie da sind:
+Vorrat in `Vt.daten` anschließen (einzige Stelle der Werte), Coach-Partie in `Vl.ausspielen`.
+
+## VT.4 Teil 1: die vier Wege (`vertiefung-lauf.js`)
+
+- `mehrWissen(ctx,E)`: Auswahl der Wege (`Vt.wege(E)`, nur was der Eintrag hergibt) bis „Zurück“; liefert je Weg
+  `{weg, gefragt, richtig, verfehlt:[{fen,soll,ist}], raus}` (für VT.5 Lernstand).
+- Zuschauen läuft über `Fo.zeige` aus `folgen.js` mit Folgen im gleichen Format (`folgeVersuch`, `folgeVerwertung`,
+  `folgeMatts`: Züge, Pfeil zur eigenen Antwort, Zeichen „?“ am ersten Zug des Opfers einer Falle). Damit gelten dieselben
+  Knöpfe Zurück/Pause/Vor.
+- Verlassen: Jeder Weg hat zusätzlich den Knopf „Zur Auswahl“ (nicht „Zurück“, das heißt in `zeige` schon „ein Schritt
+  zurück“). Er weckt `zeige` über dessen „Vor“, bricht `input`/`choose` ab und wirft eine eigene Ausnahme, nicht `Stop`: Die
+  Lektion läuft weiter.
+- Annahmen: „Fallen und Matts – selbst setzen“ heißt, die Züge der Seite zu spielen, die die Falle stellt oder mattsetzt, auch
+  wenn das der Gegner ist (Englund: Schwarz, Brett aus Sicht von Schwarz, Ansage „Du spielst Schwarz.“). „Vorteil auskosten“
+  heißt unter `K.BEQUEM_CP` „Wie es weitergeht“ (London 9 cp, Caro-Kann −31 cp), ohne das Wort Vorteil. „Ausspielen“ endet bis
+  zur Coach-Partie der Spur co an der ersten Abweichung vom Weg (eigene Antwort und Folge) und zeigt sie mit Pfeilen
+  (grün der Weg, rot der gespielte Zug).
+- Werte an einer Stelle: `Vt.daten(E)` in `vertiefung.js`; alle Wege lesen nur darüber.
+- Neue feste Sätze in `FEST` (Titel der Wege, Fragen, „Gesucht war: …“, Abweichung); `texte()` liefert sie mit: jetzt 208 Sätze
+  statt 116 (die Zeile für `tools/stimme.mjs` bleibt gleich).
 
 ## VT.3: Namen zeigen
 

@@ -5,13 +5,13 @@
   "done": false,
   "waits_on": [],
   "wiring": [
-    "tools/stimme.mjs: Sätze der Vertiefung und Namen (Stand VT.3: 116 + 334 Sätze). Import: import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js'; und bilder zum vorhandenen Import aus '../folgen.js'. Zwei Zeilen neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t); (LESSONS ist dort PATH; texte() liefert schon mit de(), Namen enthalten keine Züge)."
+    "tools/stimme.mjs: Sätze der Vertiefung und Namen (Stand VT.4: 208 + 334 Sätze). Import: import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js'; und bilder zum vorhandenen Import aus '../folgen.js'. Zwei Zeilen neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t); (LESSONS ist dort PATH; texte() liefert schon mit de(), Namen enthalten keine Züge)."
   ],
   "questions": [],
-  "next": "VT.4 'Mehr wissen' in neuer Datei vertiefung-lauf.js (Kontext wie baum.js: {B,say,ask,acts,choose,pause,tick,alive,input,line,wert,sheet,hush,quiet}). Erst die vier Wege als Funktionen mit Englund-Tests (Kontext-Attrappe wie in den Tests zu baum.js/folgen.js): 'Was er versuchen kann' (je Antwort vorspielen, satzAnteil, 'Deine Antwort', Grund; dann Frage 'Schwarz spielt …: Was jetzt?' per input), 'Vorteil auskosten' (Schritte vorspielen, dann selbst gegen die beste Verteidigung; ausblenden/anders nennen wenn verwertung.cp < K.BEQUEM_CP, London und Caro-Kann), 'Fallen und Matts' (zuschauen, dann selbst setzen), 'Ausspielen' (gegen den Coach, Antworten nach Anteil gewichtet, danach Stelle der Abweichung; Coach-Partie der Spur co nutzen, sobald auf main). Jeder Weg mit 'Zurück' verlassbar. Dann app.js (bisher 11 von 20 Zeilen berührt: Import, 5 Zeilen Hülle um B.set bei const B=..., vtAn() in 5 vorhandenen Zeilen; für VT.4 bleiben 9): Knopf 'Möchtest du mehr wissen?' am Ende von Lektion und 'Zeig mir' (Vt.fuer(D,{lektion|folge}), vertiefung.json per need('vt',...)) und in der Namenskarte (sheet mit bind; Karte entsteht in der Hülle). vorrat.js der Spur vr als erste Quelle, sobald auf main (Zugriff auf Werte an einer Stelle). Vor ready main hereinholen (be, ru, zg in app.js). Nach VT.4 ready setzen.",
+  "next": "VT.4 Teil 2: Einbau in app.js (9 Zeilen frei). import * as Vl from './vertiefung-lauf.js'; Knopf 'Möchtest du mehr wissen?' am Ende von Lektion und 'Zeig mir' (E=Vt.fuer(d,{lektion:L.id}|{folge:F.id})[0]?.[1], d per need('vt','vertiefung.json',{})), Aufruf await Vl.mehrWissen({B,say,ask,acts,choose,input,pause,tick,alive,line,bar,talk:$('#talk'),hush:V.hush,quiet:V.quiet},E), danach Endbildschirm wiederherstellen; Knopf in der Namenskarte (sheet in der B.set-Hülle, Zeile 46) wenn Vt.eintragZu(d,fen,seite). Vorher main auf neue app.js-Zeilen (be, ru, zg) prüfen. Dann VT.4 in TASKS.md abhaken, Gate, ready setzen. Vorrat (vr) -> Vt.daten, Coach-Partie (co) -> Vl.ausspielen, sobald auf main.",
   "round": {
-    "turns": 45,
-    "minutes": 70,
+    "turns": 30,
+    "minutes": 45,
     "account": "c3"
   }
 }
