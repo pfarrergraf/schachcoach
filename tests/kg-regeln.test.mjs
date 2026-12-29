@@ -65,7 +65,11 @@ test('jede Lösung, die chess.js prüfen kann, stimmt',()=>{
     assert.deepEqual(sortiert(s.ziel),c.moves({verbose:true}).filter(m=>m.to==r.feld&&m.captured).map(m=>m.san).sort(),s.id);break;
    case'festsitzt':assert.equal(c.get(r.feld)?.color,ich,s.id);assert.deepEqual(zuegeVon(c,r.feld),[],s.id);assert.ok(c.moves().length,s.id);break;
    case'rochade':assert.ok(c.moves().includes('O-O'),s.id);break;
-   case'notation':assert.ok(s.text.k8.includes(deutsch(s.ziel[0])),s.id+': '+deutsch(s.ziel[0]));break;
+   case'notation':{const z=s.text.k8.match(/steht (\S+)\./)?.[1],o=x=>x.replace(/[+#]/g,'');assert.ok(z,s.id);assert.equal(z,deutsch(s.ziel[0]),s.id);
+    assert.deepEqual(sortiert(s.ziel),c.moves().filter(m=>o(deutsch(m))==o(z)).sort(),s.id+': '+z+' ist nicht eindeutig');break}
+   case'schreiben':{const m=c.moves({verbose:true}).find(m=>m.from==r.von&&m.to==r.nach);assert.ok(m,s.id);
+    assert.equal(s.wahl[s.ziel].k8,deutsch(m.san),s.id);assert.equal(s.wahl.filter(x=>x.k8==deutsch(m.san)).length,1,s.id);
+    assert.ok(s.text.k8.includes(r.nach),s.id);break}
    case'illegal':assert.equal(c.get(r.von)?.color,ich,s.id);assert.ok(!c.moves({verbose:true}).some(m=>m.from==r.von&&m.to==r.nach),s.id);break;
    case'patt':assert.ok(c.isStalemate(),s.id);break;
    case'matt':assert.ok(c.isCheckmate(),s.id);break;
@@ -81,7 +85,7 @@ test('jede Lösung, die chess.js prüfen kann, stimmt',()=>{
 
 test('Zeitregel, Remis durch Material und Patt in den Vorführungen stimmen',()=>{
  const z=id=>new Chess(schritte().find(x=>x.s.id==id).s.fen);
- assert.ok(z('uhr-1-zeit').isInsufficientMaterial());assert.ok(z('remis-1-wenig').isInsufficientMaterial());assert.ok(z('remis-1-zeig').isStalemate());
+ {const c=z('uhr-1-zeit'),er=gegner(schritte().find(x=>x.s.id=='uhr-1-zeit').s.seite);assert.deepEqual(figuren(c,er).map(p=>p.type),['k']);assert.ok(!c.isInsufficientMaterial())}assert.ok(z('remis-1-wenig').isInsufficientMaterial());assert.ok(z('remis-1-zeig').isStalemate());
  const c=new Chess(),wdh=schritte().find(x=>x.s.id=='remis-2-wdh').s;assert.equal(wdh.fen,c.fen());for(const m of wdh.zuege)c.move(m);assert.ok(c.isThreefoldRepetition())});
 
 test('Abweichungen in Kinderturnieren: „Frag vor dem Turnier nach“ in den Lektionen zu Zeit, unmöglichem Zug, Mitschreiben, Remisangebot und Handy',()=>{

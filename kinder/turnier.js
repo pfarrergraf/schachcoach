@@ -7,8 +7,9 @@
 // 9 Remis, 11 Verhalten), in eigenen Worten. Wo Kinderturniere abweichen können, sagt der Text „Frag vor dem Turnier nach“.
 // inhalt: welche Punkte aus KG.4 die Lektion abdeckt. regel (nur für tests/kg-regeln.test.mjs, lektionen() entfernt es):
 //   beruehrt {feld}: ziel = alle erlaubten Züge der Figur auf feld; schlagen {feld}: ziel = alle Schläge auf feld;
-//   festsitzt {feld}: die Figur auf feld hat keinen Zug; rochade: kurze Rochade erlaubt; notation: ziel[0] steht in deutscher
-//   Schreibweise im Text; illegal {von, nach}: der Zug ist verboten; patt, matt, remis_material (keiner kann matt setzen),
+//   festsitzt {feld}: die Figur auf feld hat keinen Zug; rochade: kurze Rochade erlaubt; notation: der Text nennt den Zug vom Zettel („steht Sf3.“), ziel sind
+//   genau die erlaubten Züge mit dieser deutschen Schreibweise; schreiben {von, nach}: wahl[ziel] ist die deutsche Schreibweise
+//   dieses Zugs, keine andere Antwort; illegal {von, nach}: der Zug ist verboten; patt, matt, remis_material (keiner kann matt setzen),
 //   spielbar (weder vorbei noch zu wenig Material); gegner_nackt: der Gegner hat nur den König; gegner_kann_matt: er hat mehr;
 //   angegriffen: ziel = eigene Figuren (ohne König und Bauern), die der Gegner angreift; schlagbar: ziel = Felder, auf denen
 //   die Seite am Zug schlagen kann.
@@ -18,8 +19,8 @@ export const REGELN=[
  {id:'uhr-1',stufe:6,thema:'uhr',inhalt:['uhr'],titel:k('Die Schachuhr'),ziel:k('Du drückst die Uhr richtig und kennst die Zeitregel.'),schritte:[
   {id:'uhr-1-zeig',art:'zeig',fen:'rnbqkb1r/ppp2ppp/4pn2/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR w KQkq - 2 4',seite:'w',
    text:k('Im Turnier steht neben dem Brett eine Uhr. Sie hat zwei Zeiten, eine für jeden. Nach deinem Zug drückst du deinen Knopf. Sofort läuft die Zeit deines Gegners.')},
-  {id:'uhr-1-zeit',art:'zeig',fen:'8/8/4k3/8/8/2N5/4K3/8 w - - 0 1',seite:'w',felder:['c3'],
-   text:k('Ist deine Zeit um, hast du meist verloren. Eine Ausnahme gibt es. Hier hat Weiß nur König und Springer. Schwarz hat nur den König. So kann keiner matt setzen, also ist es remis.')},
+  {id:'uhr-1-zeit',art:'zeig',fen:'8/8/4k3/8/8/2Q5/4K3/8 w - - 0 1',seite:'w',felder:['e6'],
+   text:k('Ist deine Zeit um, hast du meist verloren. Eine Ausnahme gibt es. Hier hat dein Gegner nur noch den König. Damit kann er dich nie matt setzen. Fällt deine Zeit, ist es trotzdem remis.')},
   {id:'uhr-1-zus',art:'zusammen',aufgabe:'wahl',fen:'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',seite:'w',
    text:k('Gleich ziehst du. Mit welcher Hand drückst du danach die Uhr?'),ziel:0,wahl:w('Mit der Hand, die gezogen hat','Mit der anderen Hand','Mit beiden Händen'),
    hilfe:k('Eine Hand macht alles.'),warum:k('Ziehen und drücken geschieht mit derselben Hand. Die andere Hand bleibt ruhig liegen.')},
@@ -106,7 +107,10 @@ export const REGELN=[
    hilfe:k('Vorher aufschreiben ist verboten.'),warum:k('Zuerst ziehst du, danach schreibst du. So steht auf dem Zettel nur, was gespielt wurde.')},
   {id:'notation-1-a5',art:'allein',aufgabe:'wahl',fen:'rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',seite:'w',
    text:k('Musst du in jedem Turnier mitschreiben?'),ziel:2,wahl:w('Ja, immer','Nein, nie','Nicht immer, frag vor dem Turnier nach'),
-   hilfe:k('Bei schnellen Partien ist es anders.'),warum:k('In langen Partien schreibt jeder mit. Bei Schnellschach musst du meist nicht. Frag vor dem Turnier nach.')}]},
+   hilfe:k('Bei schnellen Partien ist es anders.'),warum:k('In langen Partien schreibt jeder mit. Bei Schnellschach musst du meist nicht. Frag vor dem Turnier nach.')},
+  {id:'notation-1-a6',art:'allein',aufgabe:'wahl',fen:'rnbqkb1r/pppppppp/5n2/8/3P4/8/PPP1PPPP/RNBQKBNR w KQkq - 1 2',seite:'w',regel:{art:'schreiben',von:'g1',nach:'f3'},
+   text:k('Dein Springer zieht von g1 nach f3. Was schreibst du auf?'),ziel:1,wahl:w('Lf3','Sf3','f3'),
+   hilfe:k('Welcher Buchstabe gehört zum Springer?'),warum:k('S steht für den Springer, f3 ist sein Zielfeld. Ohne Buchstaben wäre es ein Bauernzug.')}]},
 
  {id:'notation-2',stufe:6,thema:'notation',inhalt:['notation'],titel:k('Schlagen, Schach und Rochade aufschreiben'),ziel:k('Du kannst Schlagen, Schach, Rochade und Umwandlung lesen.'),schritte:[
   {id:'notation-2-zeig',art:'zeig',fen:'r1bqkbnr/ppp2ppp/2np4/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4',seite:'w',zuege:['Bxf7+','Kxf7'],
@@ -127,7 +131,10 @@ export const REGELN=[
    hilfe:k('T ist der Turm, x heißt schlagen.'),warum:k('Dein Turm schlägt auf d8 und gibt Schach.')},
   {id:'notation-2-a4',art:'allein',aufgabe:'wahl',fen:'rnbqkbnr/ppp2ppp/4p3/3p4/3PP3/8/PPP2PPP/RNBQKBNR w KQkq - 0 3',seite:'w',
    text:k('Was bedeutet das Zeichen x?'),ziel:0,wahl:w('Hier wurde geschlagen','Hier wurde Schach gegeben','Das ist eine Rochade'),
-   hilfe:k('Denk an Sxe5.'),warum:k('Ein x steht immer bei einem Schlag. Für Schach gibt es das Plus.')}]},
+   hilfe:k('Denk an Sxe5.'),warum:k('Ein x steht immer bei einem Schlag. Für Schach gibt es das Plus.')},
+  {id:'notation-2-a5',art:'allein',aufgabe:'wahl',fen:'r1bqkbnr/pppp1pp1/2n4p/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 0 4',seite:'w',regel:{art:'schreiben',von:'c4',nach:'f7'},
+   text:k('Dein Läufer schlägt auf f7 und gibt Schach. Was schreibst du auf?'),ziel:2,wahl:w('Lf7','Sxf7+','Lxf7+'),
+   hilfe:k('Läufer, Schlag und Schach gehören alle aufs Papier.'),warum:k('L für den Läufer, x für den Schlag. Hinten kommt das Plus für Schach.')}]},
 
  {id:'remis-1',stufe:6,thema:'remis',inhalt:['remis','patt'],titel:k('Patt und zu wenig Figuren'),ziel:k('Du erkennst Patt und Stellungen, in denen keiner gewinnen kann.'),schritte:[
   {id:'remis-1-zeig',art:'zeig',fen:'7k/5Q2/6K1/8/8/8/8/8 b - - 0 1',seite:'w',felder:['h8'],
