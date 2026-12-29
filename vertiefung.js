@@ -141,6 +141,14 @@ const zerlege=s=>{const m=s?.match(/^([A-E]\d\d) ([^:]+?)(?:: (.+))?$/);return m
 export function nameVon(O,zuege){const c=new Chess;let hit=null;const sieh=p=>{const k=schl(c.fen());if(O[k])hit={s:O[k],ply:p}};
  sieh(0);for(const [i,z] of san(zuege).entries()){try{c.move(z)}catch{return null}sieh(i+1)}
  const N=hit&&zerlege(hit.s);return N?{...N,ply:hit.ply}:null}
+// VT.8 f: Name innerhalb eines Eintrags. basis = Weg des Eintrags (dort gilt nameVon), zuege = Weg von der Grundstellung, der mit
+// basis beginnt. Hinter basis ersetzt eine benannte Stellung den Namen nur, wenn sie zur selben Eröffnung gehört („Englund-Gambit,
+// Soller Gambit“); eine Zugumstellung in eine andere („Nimzowitsch-Verteidigung, Kennedy Variante, Hammer Gambit“) nie.
+// -> {eco, eroeffnung, variante?} oder null (Weg nicht spielbar, beginnt nicht mit basis, oder basis ohne Namen)
+export function nameImEintrag(O,basis,zuege){const b=san(basis),z=san(zuege);if(b.some((x,i)=>z[i]!=x))return null;
+ const n=nameVon(O,b.join(" "));if(!n)return null;let{ply,...N}=n;const c=new Chess;
+ for(const [i,x] of z.entries()){try{c.move(x)}catch{return null}if(i<b.length)continue;const M=zerlege(O[schl(c.fen())]);if(M?.eroeffnung==N.eroeffnung)N=M}
+ return N}
 // VT.3: Name der Stellung selbst (nicht des Wegs), nur wenn er neu ist. schon = Set der in diesem Lauf schon angesagten Namen
 // (nameText) oder der Text des zuletzt angesagten. Die App fragt nach jedem Zug: So steht der Name beim ersten Erreichen der
 // benannten Stellung und nie zweimal hintereinander. -> {eco, eroeffnung, variante?} oder null
