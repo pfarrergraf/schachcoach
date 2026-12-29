@@ -43,6 +43,15 @@ const rechne=async fen=>{await wert(fen);return zeilen(fen)||[]};
 
 // ---------- Aufträge
 const BAEUME=['weiss','schwarz'].map(f=>Bm.baum(R,f));
+// RU.8: Abdeckung je System aus dem vorhandenen unterschied.json als Tabelle (docs/unterschied.md), ohne Engine, schreibt nichts
+if(process.argv.includes('--abdeckung')){const D=lies('unterschied.json'),SP=['Stellungen','Merkmal','jetzt','Verwandte','dortHier','hierDort','alle vier'];
+ console.log('| Farbe | System | '+SP.join(' | ')+' |\n|---|---|'+SP.map(()=>'---:').join('|')+'|');
+ for(const B of BAEUME){const t=new Map;
+  for(const a of U.stellungen(B).liste){const k=a.sys==null?'(Grundstellung)':B.systeme[+a.sys]?.name??a.sys,E=D[B.farbe]?.[U.epd(a.fen)],z=t.get(k)||t.set(k,[0,0,0,0,0,0,0]).get(k);z[0]++;
+   if(!E||E.z!=a.zt)continue;const dh=!!E.r?.some(r=>r[1]!=null),hd=!!E.r?.some(r=>r[2]!=null),f=[!!E.m,!!E.j?.length,!!E.r?.length,dh,hd];
+   f.forEach((x,i)=>{if(x)z[i+1]++});if(f[0]&&f[1]&&dh&&hd)z[6]++}
+  for(const [k,z] of t)console.log(`| ${B.farbe=='weiss'?'Weiß':'Schwarz'} | ${k} | ${z.join(' | ')} |`)}
+ process.exit(0)}
 const job=new Map;// epd|zt -> {fen, zt}
 const auftrag=(fen,zt)=>{const k=U.epd(fen)+'|'+zt;if(!job.has(k))job.set(k,{fen,zt});return k};
 const VERW=new Map;// farbe -> Map id -> verwandte
