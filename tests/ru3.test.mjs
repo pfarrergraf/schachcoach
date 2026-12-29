@@ -25,7 +25,7 @@ test('Pflichtfall: falscher Zug -> jetzt, Folge des gespielten Zugs und Knopf �
  const W={schritte:[{san:'cxd4'},{san:'exd4'},{san:'Nxd4'}],ergebnis:{art:'material',satz:'Er gewinnt einen Bauern.'}};
  const {A,r}=await lauf(BW,k,{zug:'a3',widerlege:async(fen,san)=>{gefragt=[epd(fen),san];return W}});
  assert.deepEqual(gefragt,[epd(k.fen),'a3']);assert.equal(r.gefragt,1);assert.equal(r.richtig,0);const s=A.gesagt();
- assert.ok(s.includes('Gesucht war Ne5.'));assert.ok(s.includes('Es folgt cxd4 exd4 Nxd4.'),'Folge des gespielten Zugs');assert.ok(s.includes('Er gewinnt einen Bauern.'));
+ assert.ok(s.includes('Gesucht war Ne5.'));for(const t of ['Damit lässt du cxd4 zu.','Du spielst exd4.','Er spielt Nxd4.'])assert.ok(s.includes(t),'Folge des gespielten Zugs (RU.10: gespielt, mit Spieler): '+t);assert.ok(s.includes('Er gewinnt einen Bauern.'));
  for(const t of K.jetzt)assert.ok(s.includes(t),'jetzt: '+t);assert.ok(K.jetzt.length>=1);
  for(const t of K.weiter)assert.ok(s.includes(t),'weiter: '+t);assert.ok(s.includes('Bd7 entwickelt den Läufer und deckt den Springer auf c6.'));
  assert.ok(A.offen()[0].includes('Unterschied zeigen'),'Knopf');assert.ok(A.offen()[0].includes('Zeig es'))});

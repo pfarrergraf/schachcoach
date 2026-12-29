@@ -112,7 +112,7 @@ export {FELD,IDX};
 // r: [[Zug der Verwandten als Von-Nach, dortHier, hierDort], …]}. dortHier/hierDort: 'a' (geht auch: Abstand unter AUCH_CP oder
 // Zug in `ok`), [cp] (Verlust gegen den Repertoire-Zug), [cp, 'uci uci …'] (dazu die Folge nach widerlegung.js ab der Stellung
 // nach dem Zug), ['n', Grund?] (Zug dort nicht spielbar; Grund {t:'weg'|'besetzt'|'gesperrt', f}).
-export const GRUND={AUCH_CP:30,TIEFE:18,SATZ_MAX:220,JETZT_MAX:2,W_MAX:3};
+export const GRUND={AUCH_CP:30,TIEFE:18,SATZ_MAX:220,JETZT_MAX:2,W_MAX:3,FEHLER_CP:150};
 export const epd=fen=>fen.split(' ').slice(0,4).join(' ');
 const anders=f=>f=='w'?'b':'w',WB={p:1,n:3,b:3,r:5,q:9,k:100};
 const AKK={p:'den Bauern',n:'den Springer',b:'den Läufer',r:'den Turm',q:'die Dame',k:'den König'},
@@ -258,14 +258,14 @@ export function grundSaetze(fen,zt,g,wo,san0=null){const m=zugIn(fen,zt),san=m?.
  const [cp,f]=g,o=[fuell(entsch(cp)?(H?SATZ.hEntscheidend:SATZ.dEntscheidend):(H?SATZ.hKostet:SATZ.dKostet),{zug:san,cp:Wl.bauern(cp)})];
  const F=f?folgeVon(fen,zt,f.split(' ')):null;
  if(F?.san.length){o.push(fuell(SATZ.folge,{folge:F.san.join(' ')}));if(F.ergebnis.art!='nichts')o.push(F.ergebnis.satz)}
- return F?{saetze:o,folge:F.san}:{saetze:o}}
+ return F?{saetze:o,folge:F.san,ergebnis:F.ergebnis.art!='nichts'?F.ergebnis.satz:null}:{saetze:o}}
 
 // Alles zu einer Stellung (Knoten-ID) aus den Daten D (unterschied.json): {merkmal, jetzt:[Satz], verwandte:[{…verwandte(), dortHier, hierDort}]}.
 // dortHier/hierDort: {art:'auch'|'kostet'|'nicht', cp?, folge?:[SAN], saetze:[Satz]}. null, wenn die Daten nicht zur Stellung passen.
 export function gruende(D,B,id){const S=stellungen(B),a=S.ix.get(id),E=a&&D?.[B.farbe]?.[epd(a.fen)];if(!E||E.z!=a.zt)return null;const k=kontext(B,id);
  const art=g=>g=='a'?'auch':g?.[0]=='n'?'nicht':'kostet';
  const grund=(fen,zt,g,wo,san)=>{if(g==null)return null;const x=grundSaetze(fen,zt,g,wo,san),o={art:art(g),saetze:x.saetze};
-  if(typeof g[0]=='number')o.cp=g[0];if(x.folge)o.folge=x.folge;return o};
+  if(typeof g[0]=='number')o.cp=g[0];if(x.folge)o.folge=x.folge;if(x.ergebnis)o.ergebnis=x.ergebnis;return o};
  const R=new Map((E.r||[]).map(r=>[r[0],r]));
  const verw=verwandte(B,id).map(v=>{const d=S.ix.get(v.id),r=R.get(d.zt);return{...v,dortHier:r?grund(a.fen,d.zt,r[1],'hier',d.zug):null,hierDort:r?grund(d.fen,a.zt,r[2],'dort',a.zug):null}});
  return{merkmal:E.m?merkmalSatz(k,E.m):null,jetzt:(E.j||[]).map(b=>jetztSatz(k,b)).filter(Boolean),verwandte:verw}}
@@ -280,9 +280,16 @@ export const KARTE={
  aehnlich:'{zug} ist der Zug aus einer ähnlichen Stellung.',
  dann:'So geht es weiter.',
  dannZug:'Dann kommt {zug}.',
- zeige:'So sieht eine ähnliche Stellung aus.',
+ zeige:'Sieht fast gleich aus, aber hier ist ein anderer Zug richtig.',
  dortZug:'Hier spielst du {zug}.',
  zurueck:'Zurück zur Karte.',
+ // RU.10: Urteil über den gespielten Zug (vor dem Abstand), was er zulässt, Spieler je Zug der Folge
+ spielbar:'{zug} ist spielbar.',
+ ungenau:'{zug} ist ungenau.',
+ fehler:'{zug} ist ein Fehler.',
+ laesst:'Damit lässt du {zug} zu.',
+ er:'Er spielt {zug}.',
+ du:'Du spielst {zug}.',
 };
 const uci=m=>m.from+m.to+(m.promotion||'');
 // Karte k (musterKarte aus baum.js) -> Knoten-ID der Kartenstellung und Gründe, nur wenn der Repertoire-Zug dort der Kartenzug ist
@@ -292,17 +299,37 @@ export function karteGruende(D,B,k){const id=finde(B,k.pfad.split(' ').filter(Bo
 export function folgeSaetze(k,ab=1){const o=[];for(let i=ab;i<k.folge.length;i++){const fen=i?k.folge[i-1].fen:k.fen,san=k.folge[i].san,nx=k.folge[i+2]?.san;
   o.push(Wa.satz(fen,san,Wa.bausteine(fen,san,nx?[nx]:[]).slice(0,2))||fuell(KARTE.dannZug,{zug:san}))}
  return o.length?[KARTE.dann,...o]:[]}
-// Erklärkette nach dem Zug san auf der Karte k: {richtig, auch, merkmal, jetzt, gespielt, weiter, verwandte}.
-// gespielt (nur bei falschem Zug): {art:'verwandte'|'auch', id?, saetze, folge?}; null = kein Beleg in den Daten (dann erklaere/Engine).
+// Erklärkette nach dem Zug san auf der Karte k: {richtig, auch, merkmal, jetzt, gespielt, weiter, weiterAb, verwandte}.
+// gespielt (nur bei falschem Zug): {art:'verwandte'|'auch', id?, saetze (Verwechslung, Abstand), folge?:[SAN] (ab der Stellung nach dem
+// gespielten Zug), ergebnis?}; null = kein Beleg in den Daten (dann Urteil der Engine, erklaere). weiter[j] (j >= 1) gehört zu
+// k.folge[weiterAb + j - 1].
 export function musterKette(D,B,k,san){const {id,g}=karteGruende(D,B,k),m=san&&zugIn(k.fen,san),richtig=!!m&&norm(m.san)==norm(k.sollZug);
  const n=id&&B.K[id],S=g?stellungen(B):null;let gespielt=null;
  if(m&&!richtig){const v=g?.verwandte.find(v=>v.legalHier&&S.ix.get(v.id)?.zt==uci(m));
   if(v?.dortHier?.art=='auch'||(n?.e?.ok||[]).some(x=>norm(x)==norm(m.san)))gespielt={art:'auch',saetze:[fuell(KARTE.auch,{zug:m.san,soll:k.sollZug})]};
-  else if(v)gespielt={art:'verwandte',id:v.id,saetze:[fuell(KARTE.aehnlich,{zug:m.san}),...(v.dortHier?.saetze||[])],...(v.dortHier?.folge?{folge:v.dortHier.folge}:{})}}
- const jetzt=g?.jetzt||[];
- return{richtig,auch:gespielt?.art=='auch',merkmal:g?.merkmal||null,jetzt,gespielt,weiter:folgeSaetze(k,jetzt.length?1:0),verwandte:g?.verwandte||[]}}
+  else if(v){const h=v.dortHier;gespielt={art:'verwandte',id:v.id,saetze:[fuell(KARTE.aehnlich,{zug:m.san}),...(h?.saetze.slice(0,1)||[])],...(h?.folge?{folge:h.folge,ergebnis:h.ergebnis||null}:{})}}}
+ const jetzt=g?.jetzt||[],ab=jetzt.length?1:0;
+ return{richtig,auch:gespielt?.art=='auch',merkmal:g?.merkmal||null,jetzt,gespielt,weiter:folgeSaetze(k,ab),weiterAb:ab,verwandte:g?.verwandte||[]}}
 // „Unterschied zeigen“: die ersten n Verwandten der Kartenstellung, aus Sicht der Verwandten (das Brett zeigt sie):
 // [{id, fen, zug, zt, felder, saetze}] – Unterschied, Zug dort, warum der Kartenzug dort nicht (oder auch) geht.
 export function unterschiedZeigen(D,B,k,{n=MASS.karten}={}){const {id,g}=karteGruende(D,B,k);if(!g)return[];const S=stellungen(B),a=S.ix.get(id),E=D[B.farbe][epd(a.fen)],R=new Map((E.r||[]).map(r=>[r[0],r]));
- return g.verwandte.slice(0,n).map(v=>{const d=S.ix.get(v.id),U=unterschied(d,a,{seite:B.seite}),r=R.get(d.zt),gr=r&&r[2]!=null?grundSaetze(d.fen,a.zt,r[2],'hier',a.zug).saetze:[];
-  return{id:v.id,fen:d.fen,zug:d.zug,zt:d.zt,felder:[...new Set(U.flatMap(x=>x.felder))],saetze:[KARTE.zeige,...U.map(x=>x.text),fuell(KARTE.dortZug,{zug:d.zug}),...gr]}})}
+ return g.verwandte.slice(0,n).map(v=>{const d=S.ix.get(v.id),U=unterschied(d,a,{seite:B.seite}),r=R.get(d.zt),gr=r&&r[2]!=null?grundSaetze(d.fen,a.zt,r[2],'hier',a.zug):null;
+  const m=gr?.folge&&zugIn(d.fen,a.zt),o={id:v.id,fen:d.fen,zug:d.zug,zt:d.zt,felder:[...new Set(U.flatMap(x=>x.felder))],saetze:[KARTE.zeige,...U.map(x=>x.text),fuell(KARTE.dortZug,{zug:d.zug}),...(gr?.saetze.slice(0,m?1:9)||[])]};
+  if(m){o.folge={start:m.after,m,san:gr.folge};o.ergebnis=gr.ergebnis}return o})}
+
+// ---------- RU.10 Urteil über den gespielten Zug und Folge auf dem Brett
+// R = Urteil aus widerlegung.js (urteilKurz: zug, cp, best.cp, urteil.t) -> {art:'auch'|'spielbar'|'ungenau'|'fehler', cp, saetze} | null.
+// genau heißt hier „geht auch“ (ohne Fehlerton); fehler mit Abstand unter FEHLER_CP heißt ungenau. Abstand zum besten Zug ab AUCH_CP.
+export function zugUrteil(R,soll){const t=R?.urteil?.t;if(!t||R.cp==null||!R.best)return null;const z=R.zug,v=Math.max(0,R.best.cp-R.cp);
+ if(t=='genau')return{art:'auch',cp:v,saetze:[fuell(KARTE.auch,{zug:z,soll})]};
+ const art=t=='geht'?'spielbar':!entsch(v)&&v<GRUND.FEHLER_CP?'ungenau':'fehler',ab=v<GRUND.AUCH_CP?null:fuell(entsch(v)?SATZ.hEntscheidend:SATZ.hKostet,{zug:z,cp:Wl.bauern(v)});
+ return{art,cp:v,saetze:[fuell(KARTE[art],{zug:z}),ab].filter(Boolean)}}
+// Schritte einer Folge ab start (SAN-Liste): [{fen (davor), san, seite:'a' (wer in start am Zug ist, also er nach deinem Zug)|'v', m, satz}];
+// satz aus S (widerlegung.js) oder aus den Bausteinen am Brett (ohne Baustein keiner). Bricht beim ersten nicht spielbaren Zug ab.
+export function schritteVon(start,sans,S=[]){const c=new Chess(start),a=c.turn(),o=[];
+ for(let i=0;i<sans.length;i++){const fen=c.fen();let m;try{m=c.move(sans[i])}catch{break}const b=S[i]?null:Wl.bausteine(fen,m.san,null,false);
+  o.push({fen,san:m.san,seite:m.color==a?'a':'v',m,satz:S[i]||(b.length?Wl.satz({fen,san:m.san,b}):null)})}return o}
+// Sätze je Schritt: beim ersten Zug von ihm, wenn er etwas tut (nicht nur ein stiller Zug), was dein Zug zulässt und was sein Zug tut;
+// sonst Spieler und Zug
+const tut=s=>!!s.satz&&!s.satz.includes(Wl.FEST.still);
+export const folgeTexte=S=>S.map((s,i)=>!i&&s.seite=='a'&&tut(s)?[fuell(KARTE.laesst,{zug:s.san}),s.satz]:[fuell(s.seite=='a'?KARTE.er:KARTE.du,{zug:s.san})]);
