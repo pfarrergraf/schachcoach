@@ -1,6 +1,6 @@
 {
   "lane": "kl",
-  "ready": "5458a5c",
+  "ready": "b5cd2b8",
   "ready_base": "f299ddb73e7093239321459671d8fd3deed39dab",
   "done": false,
   "waits_on": [],
@@ -11,7 +11,7 @@
     "Stimme (Integrator, später): pruefung.json 122 feste Texte (188 Sätze), stufen/0.json und 1.json zusammen 262 feste Texte (221 verschiedene, 343 Sätze), stufen/2.json und 3.json zusammen 340 feste Texte (507 verschiedene Sätze), dazu stufen/4.json 136 feste Texte (134 verschiedene, 193 Sätze) und stufen/5.json 171 feste Texte (169 verschiedene, 281 Sätze), alles noch nicht vertont; tools/stimme.mjs liest sie nicht. Auf Wunsch liefert kl ein texte() wie vtTexte. Seit KL.5 dazu stufen/0.json in k5 (119 Texte, 106 verschiedene, 153 verschiedene Sätze), k11 (119, 107, 233) und k14 (119, 107, 154); stufen/1.json in k5 (143 Texte, 111 verschiedene, 168 verschiedene Sätze), k11 (143, 114, 210) und k14 (143, 114, 157)."
   ],
   "questions": [],
-  "next": "KL.5 Stufe 2 (kinder/stufen/2.json), danach Stufe 3, je eine Runde. Vorgehen im Statusbericht unter „Nächster Schritt“ und „KL.5“: node /tmp/kl5/dump.mjs 2 > /tmp/kl5/s2.txt (k8 mit Stellung), Texte in /tmp/kl5/t2.mjs als \"<id>|<feld>\": [k5,k11,k14] (Vorlage t1.mjs), node /tmp/kl5/bau.mjs 2 /tmp/kl5/t2.mjs, node /tmp/kl5/pruef.mjs 2, dann Stufentitel in kinder/stufen.js und 2 in FERTIG (tests/kl-stufen.test.mjs). Fehlen die Skripte: Quelltext im Statusbericht unter „KL.5“. Jede Tatsache wie in k8, nichts Neues über die Stellung, kein oben/unten bei seite b. tools/kinder.mjs nicht ausführen. KL.5 erst nach Stufe 3 in TASKS.md abhaken. Nach dem Einsetzen eigener Sprachdurchgang (k5 ausdrucken und lesen: Fragen mit Verb, klare Bezüge von er/sie/ihr).",
+  "next": "KL.5 Stufe 2 (kinder/stufen/2.json), danach Stufe 3, je eine Runde. Vorgehen im Statusbericht unter „Nächster Schritt“ und „KL.5“: node /tmp/kl5/dump.mjs 2 > /tmp/kl5/s2.txt (k8 mit Stellung), Texte in /tmp/kl5/t2.mjs als \"<id>|<feld>\": [k5,k11,k14] (Vorlage t1.mjs), node /tmp/kl5/bau.mjs 2 /tmp/kl5/t2.mjs, node /tmp/kl5/pruef.mjs 2, dann Stufentitel in kinder/stufen.js und 2 in FERTIG (tests/kl-stufen.test.mjs). Fehlen die Skripte: Quelltext im Statusbericht unter „KL.5“. Jede Tatsache wie in k8, nichts Neues über die Stellung, kein oben/unten/links/rechts bei seite b (das Brett ist dann gedreht). tools/kinder.mjs nicht ausführen. KL.5 erst nach Stufe 3 in TASKS.md abhaken. Nach dem Einsetzen eigener Sprachdurchgang (k5 ausdrucken und lesen: Fragen mit Verb, klare Bezüge von er/sie/ihr).",
   "round": {
     "turns": 22,
     "minutes": 35,

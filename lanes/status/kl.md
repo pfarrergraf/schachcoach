@@ -31,11 +31,11 @@ Stufe 0 (`8082a0b`, Sprachdurchgang `8910091`): 119 Texte und Stufentitel (`k5` 
 („Er“), k11 12 % („Nach“), k14 15 % („Die“). Der Sprachdurchgang fand: k5-Fragen ohne Verb, unklare Bezüge von „er“,
 eine falsche Aussage (dame-1-a2) und Figurenwerte in k11 vor Stufe 2 – bei Stufe 1 bis 3 gleich darauf achten.
 
-Stufe 1 (`5458a5c`): 143 Texte (inkl. `wahl`) und Stufentitel (`k5` „Schach und Matt“). Satzanfänge: k5 höchstens 22 % („Der“),
+Stufe 1 (`5458a5c`, Sprachdurchgang `b5cd2b8`): 143 Texte (inkl. `wahl`) und Stufentitel (`k5` „Schach und Matt“). Satzanfänge: k5 höchstens 22 % („Der“),
 k11 11 %, k14 18 %. Fallen der Sprachprüfung: „Ausweichen“ und „Zwischen“ gelten als Verniedlichung (-chen), also umschreiben.
-Bei `seite:'b'` ist das Brett gedreht (`board.js` `xy`): kein „oben/unten“ in Texten für Schwarz. Deshalb auch k8 in
-umwandlung-1-a2 geändert („in Richtung der ersten Reihe“ statt „nach unten“). Stufe 2 und 3 enthalten kein oben/unten bei
-`seite:'b'` (geprüft mit grep).
+Bei `seite:'b'` ist das Brett gedreht (`board.js` `xy`): kein oben/unten/links/rechts in Texten für Schwarz. Deshalb auch k8 in
+umwandlung-1-a2 geändert („in Richtung der ersten Reihe“ statt „nach unten“). Stufe 0 bis 5 und die Prüfung enthalten kein
+oben/unten/links/rechts bei `seite:'b'` (geprüft). Sprachdurchgang: `b5cd2b8`.
 
 Skripte (liegen in /tmp/kl5, hier zur Sicherheit; im Worktree ausführen):
 
