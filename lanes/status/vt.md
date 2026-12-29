@@ -9,10 +9,20 @@ VT.1 bis VT.9 fertig (9 von 9; in TASKS.md abgehakt), vt-q1 nach Entscheidung (A
 
 ## Nächster Schritt
 
-`Vl.ausspielen` an die Coach-Partie anschließen (`coachpartie.js` liegt auf main; Weg „Ausspielen“ in VT.4): eigene Scheibe.
-Keine festen Sätze, Namen oder Titel ändern, bis der Integrator nach dem Textschluss sich meldet (vt-schluss); danach die
-nächste Fassung der Namen (161 englische Wörter, siehe `docs/vertiefung.md`, Lücken).
-Nach CO.10 (Spur co): `node tests/vt-sicht.mjs "<Weg>"` erneut laufen lassen, Höhe des Verlaufs und „Das erlaubt …“ prüfen.
+Warten auf die Verdrahtung von `ctx.coach` in `app.js` `vtMehr` (unter `wiring`); danach im Browser (Port 8979) „Ausspielen“ am
+Englund-Gambit prüfen und den einfachen Ablauf in `ausspielen` entfernen (bleibt bis dahin als Rückfall). Keine festen Sätze,
+Namen oder Titel ändern, bis der Integrator sich nach dem Textschluss meldet (vt-schluss); danach die nächste Fassung der Namen
+(161 englische Wörter, siehe `docs/vertiefung.md`, Lücken). Nach CO.10 (Spur co): `node tests/vt-sicht.mjs "<Weg>"` erneut.
+
+## Ausspielen gegen den Coach (f570d2a)
+
+- `ausspielen` (`vertiefung-lauf.js`) spielt mit `ctx.coach(start)` eine Coach-Partie (`coachLauf`) ab dem Eintrag,
+  `start = {farbe, pfad}`. Werte: Quellen (Vorrat) vor `wert` der Vertiefung vor Rechnung – das London-Paket kennt Englund nicht.
+- `sitzung.fremd()`: „Zur Auswahl“ in jeder Knopfzeile der Partie; danach stumm, Eingabe gilt als „Runde beenden“, kein Abschluss.
+- Buchung nur über `uebergabe`: Abweichungen als `fragen` (ok bei „gleich gut“), der Lernstand geht nicht an die Partie.
+- Tests in `tests/vertiefung-lauf.test.mjs`: Englund und Caro-Kann ohne Rechnung, deutsche Züge, Abweichung a3 gebucht,
+  „Zur Auswahl“ beim Zug und bei „Noch eine Runde“, Rückfall bei fehlgeschlagenem Laden. Gate grün (1118 / 0, check in Ordnung).
+- Doku: `docs/vertiefung.md`, Abschnitt „Ausspielen gegen den Coach“.
 
 ## VT.7 Doku (`docs/vertiefung.md`)
 
@@ -23,7 +33,7 @@ Nach CO.10 (Spur co): `node tests/vt-sicht.mjs "<Weg>"` erneut laufen lassen, H�
   dem kleinsten Piloteintrag, 1067), 101 als tiefste je Lektion oder Folge. Rund 11 Minuten Stockfish je Eintrag (16 Fäden):
   18 bis 37 Stunden, Obergrenze. Größe rund 25 kB je Eintrag, also für die Reihe `vertiefung.json` teilen.
 - Lücke Häufigkeiten: 86 von 247 benannten Stellungen (Gegner am Zug) fehlen in `human.json`.
-- Zahlen für die Stimme: `texte` 210, `namenTexte` 191 (die Lücken unten nennen noch die alte Zahl 334).
+- Zahlen für die Stimme: `texte` 210, `namenTexte` 191.
 
 ## VT.6 Browserprüfung 390×844 (Port 8979, `tests/vt-sicht.mjs`, nicht im Gate)
 
@@ -382,7 +392,7 @@ Nach CO.10 (Spur co): `node tests/vt-sicht.mjs "<Weg>"` erneut laufen lassen, H�
 
 ## Lücken
 
-- Stimme für Namen: `namenTexte` deckt die Stellungen der Lektionen und Folgen ab (334 Sätze). Die Folgen des Kapitels (`kapitel/vorstoss-folgen.json`) bringen derzeit keinen weiteren Namen. Namen, die nur im Sparring oder
+- Stimme für Namen: `namenTexte` deckt die Stellungen der Lektionen und Folgen ab (191 Sätze seit VT.9). Die Folgen des Kapitels (`kapitel/vorstoss-folgen.json`) bringen derzeit keinen weiteren Namen. Namen, die nur im Sparring oder
   in der Partie erreicht werden, stehen da, bleiben aber stumm, bis sie gerendert sind (`voice.js` spielt nur vorhandene Clips).
 - Einige Namen in `openings.json` sind holprig übersetzt (z. B. „Königsspringerspiel, normal Variante“); VT zeigt sie wie
   vorhanden.

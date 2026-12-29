@@ -11,6 +11,7 @@ import * as Ln from './lernen.js';
 import * as Co from './coachpartie.js';
 import * as Wl from './widerlegung.js';
 import * as Vr from './vorrat.js';
+import {coachLauf} from './coachpartie-lauf.js';
 
 const RAUS_T='Zur Auswahl';
 class Raus extends Error{}
@@ -89,6 +90,10 @@ function sitzung(ctx,warte,Q={},titel=''){let raus=false,vor=null;const weck=[];
    ctx.B.set(m.after,{side,last:m});ctx.B.arrows?.([[m.from,m.to,'#15781b']]);S.sag(Vt.satzGesucht(soll)+gr,u?.ok?'good':u?.stufe=='spielbar'?'':'trap');
    await S.choose([['Weiter',1,1]]);const wieder=u?u.wieder:true;
    return{ok:!!u?.ok,ist,m,stufe:u?.stufe??null,wieder,...(wieder?{nochmal:{fen,soll,side,frage,grund,auch,auchSatz}}:{})}},
+  // Kontext für einen fremden Ablauf (Coach-Partie): „Zur Auswahl“ in jeder Knopfzeile; nach dem Verlassen schweigen say, ask und acts,
+  // die offene Eingabe gibt null (wie „Runde beenden“), und das nächste alive wirft Raus
+  fremd:()=>({...ctx,de,alive,choose:S.choose,acts:l=>{if(!raus)acts(l)},say:(...a)=>{if(!raus)ctx.say(...a)},ask:(...a)=>{if(!raus)ctx.ask(...a)},
+   input:side=>Promise.race([ctx.input(side),bisRaus().then(()=>{ctx.B.can=null;return null})])}),
   ende:()=>{ctx.hush?.();ctx.ask('');ctx.line('');ctx.acts([])}};
  return S}
 // Rahmen: Ergebnis {weg, gefragt, richtig, verfehlt:[{fen, soll, ist}], fragen:[{fen, soll, ist, ok, stufe?}], raus}; fragen für VT.5
@@ -159,9 +164,20 @@ export const fallen=(ctx,E,opt={})=>rahmen(ctx,E,'fallen',opt,async(S,zaehle)=>{
 // Antwort des Gegners nach Anteil gewichtet (ohne Anteil: kleines Gewicht, die beste Verteidigung kommt so auch einmal)
 export function waehle(A,rng=Math.random){const w=A.map(a=>a.anteil??0.02),s=w.reduce((x,y)=>x+y,0);let r=rng()*s;
  for(const [i,a] of A.entries()){r-=w[i];if(r<0)return a}return A.at(-1)}
-// „Ausspielen“: gegen den Coach entlang der Antworten (eigene Antwort und Folge); nach der Partie die Stelle der Abweichung.
-// Die Coach-Partie der Spur co ersetzt diesen einfachen Ablauf, sobald sie auf main liegt.
+// „Ausspielen“: mit ctx.coach(start) -> Quellen wie coachpartie.js runde (app.js, mit Vorrat) eine Coach-Partie (coachpartie-lauf.js
+// coachLauf) ab der Stellung des Eintrags; der Coach antwortet nach Häufigkeit, am Ende je Abweichung ein Satz. Werte: zuerst die der
+// Quellen (Vorrat), dann die der Vertiefung, dann die Rechnung. Gebucht wird nur über uebergabe: fragen sind die Abweichungen
+// (ok bei „gleich gut“), gelöste Züge stehen nicht darin. Ohne ctx.coach (oder wenn die Quellen nicht laden) der einfache Ablauf:
+// entlang der Antworten (eigene Antwort und Folge), nach der Partie die Stelle der Abweichung.
+async function coachSpiel(ctx,S,E,R,opt){const W=Vt.daten(E),start={farbe:E.seite=='w'?'weiss':'schwarz',pfad:Vt.spiele(E.zuege).zuege.map(m=>m.san)};
+ const q=await Promise.resolve().then(()=>ctx.coach(start)).catch(()=>null);S.alive();if(!q)return false;S.sag(Vt.FEST.ausspielen);
+ const r=await coachLauf(S.fremd(),start,{...q,wert:f=>q.wert?.(f)??W.wert?.(f)??null},{titel:de(Vt.FEST.wegAusspielen),rng:opt.rng,...(opt.ende?{ende:opt.ende}:{})});
+ R.runden=r.runden;
+ for(const a of r.alle){R.gefragt+=a.zuege;R.richtig+=a.zuege;
+  for(const x of a.abweichungen){const f={fen:x.fen,soll:x.haupt??x.bester,ist:x.zug},ok=STUFE_OK.includes(x.stufe);R.fragen.push({...f,ok,stufe:x.stufe});if(!ok){R.richtig--;R.verfehlt.push(f)}}}
+ return true}
 export const ausspielen=(ctx,E,opt={})=>rahmen(ctx,E,'ausspielen',opt,async(S,zaehle,R)=>{const W=Vt.daten(E),side=E.seite,rng=opt.rng||Math.random;
+ if(ctx.coach&&await coachSpiel(ctx,S,E,R,opt))return;
  for(;;){S.sag(Vt.FEST.ausspielen);const a=waehle(W.antworten,rng),wg=Vt.weg(a);S.setze(W.start,side);
   let fen=(await S.ziehe(W.start,a.zug,side)).after,ab=null;
   for(const [i,z] of wg.entries()){if(i%2){const m=zugIn(fen,z);if(!m)break;fen=(await S.ziehe(fen,z,side)).after;continue}

@@ -249,3 +249,57 @@ test('VT.8 d im Ablauf: nach „Vorteil auskosten“ die häufigen Fehler des Ge
  assert.ok(!B.log.includes(de(Vt.FEST.fehlerEin.replace('{gegner}','Weiß'))));gesprochenOk(B.gesagt);
  // ohne Vorrat: wie bisher, das Ergebnis ist der letzte Satz
  const O=attrappe();await Vl.auskosten(O.ctx,ENG,{...opt,vorrat:null});assert.ok(!O.log.includes(ein));assert.ok(!O.log.some(t=>t.startsWith('Einen häufigen')));assert.ok(O.log.at(-1).startsWith('Am Ende'))});
+
+// Ausspielen mit der Coach-Partie (ctx.coach, coachpartie-lauf.js coachLauf): Start an der Stellung des Eintrags, Werte der Vertiefung
+// hinter denen der Quellen, deutsche Züge, Abweichungen als fragen (Buchung nur über uebergabe), „Zur Auswahl“ in jedem Zustand
+import * as Bm from '../baum.js';import * as Co from '../coachpartie.js';import {KNOPF as CK} from '../coachpartie-lauf.js';
+const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
+const BAUM=(r=>({weiss:Bm.baum(r,'weiss'),schwarz:Bm.baum(r,'schwarz')}))(lies('repertoire.json')),MENSCH=lies('human.json');
+const nie=()=>{throw new Error('hier darf nicht gerechnet werden')};
+// Zug des Repertoires, außerhalb des Baums der erste legale Zug (null hieße: die Eingabe bleibt offen)
+const baumZug=fen=>{const k=Co.knoten(BAUM,fen);return k&&Co.eigenZug(k.B,k.n)?.m||new Chess(fen).moves()[0]};
+function coachAttrappe(E,{zug=(fen)=>baumZug(fen),quellen={},wahl=null,bei=null}={}){const starts=[];
+ const A=attrappe({E,bei,zug:(fen,soll)=>zug(fen,soll),wahl:(l,c)=>{const w=wahl?.(l,c);if(w!==undefined)return w;const x=l.find(y=>y[0]==CK.weiter);if(x)return x[1];if(l.some(y=>y[0]==CK.nochEine))return 0}});
+ A.ctx.coach=s=>{starts.push(s);return Promise.resolve({baum:BAUM,mensch:MENSCH,rechne:nie,...quellen})};return{...A,starts}}
+const copt={...opt,rng:()=>0,ende:8};
+
+test('Ausspielen mit der Coach-Partie: Start am Eintrag, ohne Rechnung, deutsche Züge, Partie im Repertoire ohne fragen',async()=>{
+ for(const E of [ENG,CARO]){const A=coachAttrappe(E);const r=await Vl.ausspielen(A.ctx,E,copt);
+  assert.deepEqual(A.starts,[{farbe:E.seite=='w'?'weiss':'schwarz',pfad:Vt.spiele(E.zuege).zuege.map(m=>m.san)}]);
+  assert.equal(r.weg,'ausspielen');assert.equal(r.raus,false);assert.equal(r.runden,1);assert.ok(r.gefragt>=3,E.zuege+': '+r.gefragt);assert.equal(r.richtig,r.gefragt);assert.deepEqual(r.fragen,[]);
+  assert.ok(A.log.includes(Vt.FEST.ausspielen));assert.ok(A.log.some(t=>t.startsWith(Co.FEST.treu)),E.zuege+': Abschluss');
+  assert.ok(!A.log.some(t=>typeof t=='string'&&/\b[NBRQK][a-h]?x?[a-h][1-8]/.test(t)),'englische Figuren: '+A.log.find(t=>/\b[NBRQK][a-h]?x?[a-h][1-8]/.test(t)));
+  assert.equal(A.ctx.zeile,'')}
+ // Englund: der erste eigene Zug ist Sf3 (deutsch gesprochen)
+ const A=coachAttrappe(ENG);await Vl.ausspielen(A.ctx,ENG,copt);assert.ok(A.log.some(t=>typeof t=='string'&&/Sf3/.test(t)))});
+
+test('Ausspielen mit der Coach-Partie: Vorrat-Werte zuerst, sonst die der Vertiefung; Abweichung kommt als Frage an uebergabe',async()=>{
+ const W=Vt.daten(ENG),gefragt=[],wert=f=>{gefragt.push(f);return null};
+ const nachSc6=new Chess(W.start);nachSc6.move('Nc6');
+ const A=coachAttrappe(ENG,{quellen:{wert},zug:fen=>epd(fen)==epd(nachSc6.fen())?'a3':baumZug(fen)});const r=await Vl.ausspielen(A.ctx,ENG,copt);
+ assert.ok(gefragt.length>0,'Werte der Quellen zuerst gefragt');
+ const f=r.fragen.find(x=>epd(x.fen)==epd(nachSc6.fen()));assert.ok(f,'Abweichung a3 in fragen: '+JSON.stringify(r.fragen));
+ assert.deepEqual({soll:f.soll,ist:f.ist,ok:f.ok},{soll:'Nf3',ist:'a3',ok:false});assert.ok(r.verfehlt.some(x=>x.ist=='a3'));assert.equal(r.richtig,r.gefragt-r.verfehlt.length);
+ const K=kat(),st=Ln.neuerStand();assert.equal(Vl.uebergabe(st,K,ENG,[r],{jetzt:T0}),r.fragen.filter(x=>x.stufe!='spielbar').length);
+ assert.ok(st.karten[Ln.zugId(f.fen,'Nf3')],'Karte der Abweichung gebucht')});
+
+test('Ausspielen mit der Coach-Partie: „Zur Auswahl“ beim Zug und bei „Noch eine Runde“, danach kein Satz mehr',async()=>{
+ // beim eigenen Zug: input hängt, bis „Zur Auswahl“ gedrückt wird
+ let n=0,nach=null;const A=coachAttrappe(ENG,{zug:fen=>++n==2?null:baumZug(fen),bei:(art,x)=>{if(art=='input'&&n==1)setImmediate(()=>{nach=A.log.length;A.druck('Zur Auswahl')})}});
+ const r=await Vl.ausspielen(A.ctx,ENG,copt);assert.equal(r.raus,true);assert.ok(nach!=null);
+ assert.ok(!A.log.slice(nach).some(t=>typeof t=='string'&&!t.startsWith('brett:')),'nach dem Verlassen gesagt: '+A.log.slice(nach).join(' | '));
+ assert.ok(!A.log.some(t=>t===Co.FEST.treu||String(t).startsWith(Co.FEST.treu)),'kein Abschluss nach dem Verlassen');assert.deepEqual(A.knoepfe(),[]);
+ // bei „Noch eine Runde / Fertig“: Zur Auswahl steht daneben und beendet den Weg
+ let zeile=null;const B=coachAttrappe(ENG,{wahl:l=>{if(l.some(y=>y[0]==CK.nochEine)){zeile=l.map(y=>y[0]);return l.find(y=>y[0]=='Zur Auswahl')[1]}}});
+ const s=await Vl.ausspielen(B.ctx,ENG,copt);assert.deepEqual(zeile,[CK.nochEine,CK.fertig,'Zur Auswahl']);assert.equal(s.raus,true);
+ // ohne Quellen (laden fehlgeschlagen): der einfache Ablauf
+ const C=attrappe();C.ctx.coach=()=>Promise.reject(new Error('offline'));const c=await Vl.ausspielen(C.ctx,ENG,{...opt,rng:()=>0});assert.equal(c.gefragt,3);assert.equal(c.richtig,3);
+ assert.equal(C.log.filter(t=>t==Vt.FEST.ausspielen).length,1)});
+
+test('Ausspielen mit der Coach-Partie und dem echten London-Paket: gerechnet wird nur, was weder Vorrat noch Vertiefung kennen',async()=>{
+ const V=Co.vorratQuellen([lies('vorrat/london.json')]),W=Vt.daten(ENG);let n=0;const gerechnet=[];const rechne=f=>{gerechnet.push(f);throw new Error('Rechnung')};
+ for(const seed of [1,7,42,99])for(const ende of [8,null]){const A=coachAttrappe(ENG,{quellen:{...V,rechne}});let x=seed;
+  const r=await Vl.ausspielen(A.ctx,ENG,{...opt,rng:()=>((x=(x*9301+49297)%233280)/233280),...(ende?{ende}:{})});assert.equal(r.raus,false);assert.ok(r.gefragt>=3);n+=r.gefragt}
+ assert.ok(n>=24);for(const f of gerechnet)assert.ok(!V.wert(f)&&!W.wert(f),'gerechnet, obwohl bekannt: '+f);
+ // die Stellungen des Eintrags selbst kommen ohne Rechnung aus
+ assert.ok(gerechnet.every(f=>+f.split(' ')[5]>=5),gerechnet.join(' | '))});
