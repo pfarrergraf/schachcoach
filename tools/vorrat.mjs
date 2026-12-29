@@ -320,17 +320,21 @@ export function pfade(P){const c=new Chess();for(const m of (SYSTEME[P.id]?.vor|
  while(Q.length){const e=Q.shift(),{s,p}=M.get(e),eig=e.split(' ')[1]==P.seite;
   for(const z of weiterVon(P,e+' 0 1'))if(!M.has(z.fen)){M.set(z.fen,{s:[...s,z.m],p:eig?p:p*(z.a||0)});Q.push(z.fen)}}return M}
 export const FOLGEN_MAX=8,MEHR=2;
+// BE.34: Beginnt die Strafe mit einem Zug ohne Schach, Schlag und Baustein (Rochade, stiller Springerzug), sagt der Merksatz
+// „Züge, die angreifen“ etwas Falsches und der Pfeil zeigt auf nichts: solche Kandidaten entfallen
+export const stillOk=(st,L,erg)=>motiv(st,L[0],erg)!='sonst'||bausteine(st,L[0]).length>0;
 // Name der Eröffnung (openings.json, ohne ECO-Schlüssel und ohne Abspiel) zur letzten benannten Stellung der Zugfolge
 const nameVon=(O,ms)=>{const c=new Chess();let n=null;for(const m of ms){c.move(m);const x=O?.[c.fen().split(' ').slice(0,3).join(' ')];if(x)n=x.replace(/^[A-E]\d\d /,'').split(':')[0].trim()}return n};
-// -> {folgen, zahl:{kandidaten, doppelt, schwach, ohneGewinn}}. Je Stellung eine Folge: der häufigste Fehler (Fallen zuerst)
+// -> {folgen, zahl:{kandidaten, doppelt, schwach, ohneGewinn, still}}. Je Stellung eine Folge: der häufigste Fehler (Fallen zuerst)
 // ganz, bis zu MEHR weitere Fehler derselben Stellung mit ihrer Strafe dahinter. vorhanden = Set 'EPD SAN' der Fehlerzüge
 // vorhandener Folgen, namen = openings.json.
-export function folgenAus(P,{vorhanden=new Set,namen=null,max=FOLGEN_MAX}={}){const S=SYSTEME[P.id],G=new Map,zahl={kandidaten:0,doppelt:0,schwach:0,ohneGewinn:0};
+export function folgenAus(P,{vorhanden=new Set,namen=null,max=FOLGEN_MAX}={}){const S=SYSTEME[P.id],G=new Map,zahl={kandidaten:0,doppelt:0,schwach:0,ohneGewinn:0,still:0};
  for(const [e,{s,p}] of pfade(P)){const x=P.k[e],eig=e.split(' ')[1]==P.seite,fen=e+' 0 1';
   for(const z of x.z){if(z.k!='f'||!((z.a||0)>=K.ANTEIL_MIN||z.fa))continue;zahl.kandidaten++;
    if(vorhanden.has(e+' '+z.m)){zahl.doppelt++;continue}
    const mk=zeichen(eig?x.e[0]:-x.e[0],z.d);if(mk!='?'&&mk!='??'){zahl.schwach++;continue}
    const c=new Chess(fen);c.move(z.m);const st=c.fen(),{L,erg}=schnitt(st,linie(P,fen,z));if(erg.art=='nichts'||!L.length){zahl.ohneGewinn++;continue}
+   if(!stillOk(st,L,erg)){zahl.still++;continue}
    if(!G.has(e))G.set(e,{e,s,p,x,eig,K:[]});G.get(e).K.push({z,mk,st,L,erg})}}
  const fa=g=>g.K.some(k=>k.z.fa),w=g=>g.p*g.K.reduce((a,k)=>a+(k.z.a||0),0);
  for(const g of G.values())g.K.sort((u,v)=>!!v.z.fa-!!u.z.fa||(v.z.a||0)-(u.z.a||0)||(u.z.m<v.z.m?-1:1));
@@ -374,6 +378,7 @@ export function pruefeFolgen(F,P){const aus=[];if(F.paket!==P.rep?.pruef)aus.pus
    const i=T.findIndex(v=>Array.isArray(v)&&v[0]==y.m),fz=T[i],sf=T.slice(i+1).find(Array.isArray);
    if(!fz||fz[2]?.m!==mk||mk!='?'&&mk!='??')aus.push(wo+y.m+': Fehlerzeichen passt nicht zum Wert ('+mk+')');
    else if(fz[1]!==fehlerSatz(mk,y.a,vorMk))aus.push(wo+y.m+': Satz zum Fehlerzug passt nicht');
+   if(!stillOk(c.fen(),L,erg))aus.push(wo+y.m+': Strafe beginnt mit einem stillen Zug');
    if(!sf||sf[0]!==L.join(' ')||sf[1]!==strafeSatz(erg,vor,nachZug(x,z,eig))||erg.art=='nichts')aus.push(wo+y.m+': Folge oder Ergebnis passt nicht zum Baum');vor=erg.satz;vorMk=mk}
   // „So geht es richtig“ nur mit bestem oder gleich gutem Zug; „die Chance auslassen“ nur mit häufigem Fehler nach dem Fehler des Gegners
   for(const t of f.teile){const v=t.z.find(Array.isArray);if(!v)continue;
