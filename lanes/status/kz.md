@@ -202,7 +202,51 @@ Start zeigt die nächste Lektion, noch einmal hin und zurück.
 kinder/stufen/4.json (KL hat Stufe 4 in DATEIEN ergänzt). tests/kz8.test.mjs liest die Stufen jetzt aus M.DATEIEN statt fest 0–3;
 Stufe 4 besteht dieselben Prüfungen (Prüfung → erste Lektion, Reihenfolge). Spur-Gate grün: 1309 bestanden, 0 fehlgeschlagen; check ok.
 
+## KZ.9 (29.12.2026), Scheiben (a)(c)(d)(f)
+
+dd145e5 und fd472f6 (Kopf fd472f6, ready):
+- (a) Der Aufgabenkasten leert sich mit der richtigen oder gezeigten Antwort und vor jedem Schritt. Im kleinen Spiel stehen dort
+  dessen Ziel und der Zählerstand.
+- (c) `mitLob`/`ohneLob`: Beginnt die Erklärung mit einem Lob („Richtig gewählt: …“), entfällt „Richtig.“. Nach einem Fehlversuch
+  fällt das Lob weg. Geprüft über alle `warum`-Texte der Stufen und der Prüfung (eine Stelle: wert-1-zus).
+- (d) Kleines Spiel: fester Satz nach jedem Schlag (`SSATZ.holt`, `SSATZ.weg`), sichtbarer Zählerstand (Geholt, Verloren,
+  Noch n Züge), ein Ergebnissatz (`spielErgebnis`). Hätte ein Zug ≥ 2 Punkte mehr gebracht oder weniger gekostet, zeigt ein Pfeil
+  diesen Zug. Gegner nach den Skriptzügen: kinder/gegner.js, Stärke 3 (schlägt meist zurück). Er antwortet auch auf den letzten
+  Zug, nach „Ich höre auf“ nicht. `grenze` zählt die Züge des Kindes.
+- (f) Nach dem ersten Fehlversuch (bei „allein“ und „zusammen“): „Nicht ganz.“ mit dem Grund vom Brett, dann der `hilfe`-Satz als
+  eigene Blase.
+- Tests: tests/kz9.test.mjs (10). kz4-sicht (20 ok) und kz7-sicht (97 ok) laufen im Browser grün, angepasst an „Ich höre auf“
+  und den Kasten.
+- Gate: 1350 bestanden, 0 fehlgeschlagen; check ok.
+
+## KZ.9 (29.12.2026), Scheibe (e)
+
+44b438b und 1b69b3b (Kopf 1b69b3b, ready; (a)(c)(d)(f) sind mit fd472f6 auf main):
+- `saetze()`/`blasen()` in kinder/lauf.js: Bei `k8` stehen höchstens zwei Sätze in einer Blase. Ein Satz endet mit . ! ? vor einem
+  Großbuchstaben, also nicht bei „1. e4“ und nie bei einem Doppelpunkt. Alle zusammengesetzten Texte laufen über `sag()`:
+  Rückmeldung, Hilfe, Lösung, Spielergebnis, „Heute hast du gelernt“, Warnung und Ende der Partie. Bei k5, k11 und k14 bleibt
+  es eine Blase.
+- Zeigen (`zeigen()`, `zeigTeile()`, `genannt()`): Jeder Satz, der eine Figur nennt, bekommt eine eigene Blase, und die Figur ist
+  markiert. Zwischen den Blasen wartet `c.pause` auf die Stimme. Welche Figur gemeint ist, ergibt sich so:
+  1. Ein im Satz genanntes Feld zählt zuerst.
+  2. Sonst der Name (Bauer, Turm, …) mit der Farbe aus dem Satz („schwarze“, „dein“, „Schwarz hat“).
+  3. Ohne Farbe die einzige Farbe, die diese Figur hat, sonst die Seite des Kindes.
+  4. Felder des Schritts gehen vor, wenn sie die Figur enthalten.
+
+  Sätze ohne Figur zeigen die Felder des Schritts, ohne solche die Markierung davor. Schritte mit vorgespielten Zügen teilen nur
+  die Blasen. Über alle Zeig-Schritte ohne Züge von Hand geprüft (koenig-1, wert-1, gedeckt-1, ungedeckt-1/2, mitte-1).
+- wert-1: Nach den Blasen „Jede Figur …“, Bauer, Springer und Läufer, Turm und Dame, König steht eine Zeile mit allen Werten:
+  „Bauer 1 · Springer 3 · Läufer 3 · Turm 5 · Dame 9 · König –“ (`werte()`, kinder.css `.kz-werte`). Die Zeile ist nur sichtbar
+  und wird nicht gesprochen, also ist kein neuer Clip nötig. Die Daten von KL sind unverändert.
+- Tests: tests/kz9.test.mjs hat 5 neue Tests, darunter eine Datenprüfung über alle Texte der Stufen und der Prüfung: k8-Blasen
+  haben höchstens zwei Sätze und ergeben zusammengefügt den ganzen Text. kz3, kz5 und kz8 prüfen jetzt die zusammengefügten
+  Blasen statt einer einzigen. kz7-sicht ist im Browser grün (100 ok), mit neuer Prüfung des Werte-Einstiegs; Bild:
+  /tmp/kz7-lektion-werte-light-390.png.
+- Gate: 1356 bestanden, 0 fehlgeschlagen; check ok.
+
 ## Nächster Schritt
 
-Alle Punkte von KZ sind abgehakt; die Spur wartet nur auf den Integrator (Verdrahtung unter `wiring` im Beiblatt: sw.js-Version,
-Schnittstellenzeile in TASKS.md, voice.js-Rückfall, tests/voice.test.mjs, Clips für die Kindersätze). Stufe 5 und 6 brauchen Lektionen von KL.
+KZ.9 Rest: die Lektionen gedeckt-1, ungedeckt-1 und drohung-1 im Browser bis zum Ende spielen (Server :8983, Muster
+tests/kz7-sicht.mjs, eigenes Skript tests/kz9-sicht.mjs mit Lektions-ID als Argument). Dabei Blasen, Markierungen, Kasten und
+Rückmeldung ansehen und den Befund hier eintragen. Danach die Liste aller festen Kindersätze (Stufen 0–3, Prüfung, Partie,
+Oberfläche) mit Aufruf und Zahl unter `wiring`, KZ.9 in TASKS.md abhaken, ready.
