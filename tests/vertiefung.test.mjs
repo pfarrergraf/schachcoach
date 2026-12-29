@@ -175,3 +175,42 @@ test('VT.3 Stimme: Namenssätze der Stellungen aus Lektionen, ohne Wiederholung'
  const T=Vt.namenTexte(Q.openings,F);assert.ok(T.includes('Das ist das Englund-Gambit.'));assert.equal(new Set(T).size,T.length);
  const alle=Vt.namenTexte(Q.openings,LESSONS.flatMap(Vt.lektionFens));assert.ok(alle.length>T.length);
  for(const t of alle)assert.doesNotMatch(t,/\{\w+\}/)});
+
+// VT.8 (b): Kein Satz sagt nur, dass ein Zug still ist. Er nennt, was der Zug freigibt, angreift, rettet, vorbereitet (mit dem
+// nächsten eigenen Zug der Folge) oder dem Gegner nimmt; gibt das Brett nichts her, entfällt der Satz.
+import * as Wl from '../widerlegung.js';import * as Vl from '../vertiefung-lauf.js';
+const zg=(weg,fen)=>{const c=new Chess(fen);weg.split(' ').forEach(m=>c.move(m));return c.fen()};
+test('VT.8 (b) stille Züge: der Zweck statt „ist ein stiller Zug“',()=>{
+ // Pflichtfälle aus dem Englund-Gambit (vertiefung.json): e4 nach ...f6, ...d5, ...f6 mit g5 danach, Bg3 nach ...g5
+ assert.equal(Vt.satzZug(zg('f6',S0),'e4'),'e4 gibt den Läufer auf f1 frei.');
+ const v=zg('Nc6 Nf3',S0);assert.equal(Vt.satzZug(v,'d5'),'d5 gibt den Läufer auf c8 frei.');
+ const f=zg('d5 Bf4',v);assert.equal(Vt.satzZug(f,'f6',null,'g5'),'f6 greift den Bauern auf e5 an und bereitet g5 vor.');
+ assert.equal(Vt.satzZug(f,'f6'),'f6 greift den Bauern auf e5 an und nimmt dem Springer auf f3 das Feld g5.','ohne nächsten Zug kein „bereitet vor“');
+ const g=zg('f6 Nc3 g5',f);assert.equal(Vt.satzZug(g,'Bg3'),'Bg3 bringt den Läufer von f4 in Sicherheit.');
+ // Londoner System: c4 greift d5 an; Caro-Kann: a6 nimmt dem Springer auf d4 das Feld b5
+ const L=Vt.start({zuege:'d4 d5 Bf4 Nf6 e3 e6 Nf3 Nc6'});assert.match(Vt.satzZug(L,'c4'),/^c4 greift den Bauern auf d5 an/);
+ const C=Vt.start({zuege:'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 cxd4 Nxd4 Ne7 c4 Nbc6 Qa4'});
+ assert.equal(Vt.satzZug(C,'a6'),'a6 nimmt dem Springer auf d4 das Feld b5.');
+ // c5 greift d4 an; „bereitet cxd4 vor“ wäre doppelt
+ const C2=Vt.start({zuege:'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2'});assert.equal(Vt.satzZug(C2,'c5',null,'cxd4'),'c5 greift den Bauern auf d4 an.');
+ // Jeder Baustein des Zwecks hält der Prüfung am Brett stand; höchstens ZWECK_MAX
+ for(const [fen,z,w] of [[zg('f6',S0),'e4'],[f,'f6','g5'],[g,'Bg3'],[C,'a6'],[L,'c4']]){const B=Vt.zweck(fen,z,w);
+  assert.ok(B.length>=1&&B.length<=Vt.ZWECK_MAX);for(const b of B)assert.ok(Vt.pruefeBaustein(fen,z,b),z+' '+JSON.stringify(b))}
+ // Gegenproben: falsche Bausteine stimmen nicht
+ assert.ok(!Vt.pruefeBaustein(zg('f6',S0),'e4',{t:'frei',f:'c1'}));assert.ok(!Vt.pruefeBaustein(f,'f6',{t:'zielt',z:'f4'}));
+ assert.ok(!Vt.pruefeBaustein(C,'a6',{t:'nimmt',f:'a4',z:'a5'}));assert.ok(!Vt.pruefeBaustein(C,'Nf5',{t:'nimmt',f:'d4',z:'b5'}),'nur Bauern nehmen Felder');
+ // Nichts zu sagen: 1.h3 gibt nichts frei, greift nichts an, nimmt nichts -> kein Satz
+ const G=new Chess().fen();assert.deepEqual(Vt.bausteine(G,'h3'),[]);assert.equal(Vt.satzZug(G,'h3'),null);
+ // Schon begründete Züge behalten ihren Grund (der Zweck ist nur Rückfall)
+ assert.deepEqual(Vt.bausteine(zg('Nc6',S0),'Nf3','Qe7'),[{t:'deckt',z:'e5'},{t:'entwickelt'}])});
+
+test('VT.8 (b) Pilot: kein Satz und keine Folge sagt „stiller Zug“, entfallene Sätze lassen den Zug stehen',()=>{
+ const P=JSON.parse(fs.readFileSync(new URL('../vertiefung.json',import.meta.url)));let n=0;
+ for(const E of Object.values(P.e)){const S=Vt.saetze(E);n+=S.filter(x=>x.art=='grund'||x.art=='schritt').length;
+  for(const x of S)assert.ok(!x.t.includes(Wl.FEST.still),x.t);
+  for(const F of [Vl.folgeVersuch(E),Vl.folgeVerwertung(E),Vl.folgeMatts(E)].filter(Boolean))assert.ok(!JSON.stringify(F).includes(Wl.FEST.still),E.zuege)}
+ assert.ok(n>=60,'Sätze zu Gründen und Schritten: '+n);
+ for(const t of Vt.texte(P))assert.ok(!t.includes(Wl.FEST.still),t);
+ // Ein Schritt ohne Zweck: kein Satz in saetze, in der Folge steht der Zug mit leerem Text
+ const E=englund();E.verwertung={schritte:'Nc6 h3'.split(' ').map(zug=>({zug}))};
+ assert.ok(!Vt.saetze(E).some(x=>x.art=='schritt'&&x.zug=='h3'));assert.deepEqual(Vl.folgeVerwertung(E).teile[0].z[1],['h3',''])});
