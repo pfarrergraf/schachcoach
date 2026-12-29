@@ -1,30 +1,48 @@
-# Spur kf – Meisterkurse: Film und Übersicht
+# Spur KF – Status
 
-## Stand
+Stand: 29.12.2026, Konto x2 (codex), Branch `kf`.
 
-KF.3 ist umgesetzt und in TASKS.md abgehakt. Diese Runde umfasst ausschließlich die Metadaten.
-Neue Dateien: tools/kurs-meta.mjs, tests/kurs-film-meta.test.mjs und die Metadaten-Anleitung in docs/meisterkurse/film.md.
+## Diese Runde: KF.1
 
-- Aufruf: `node tools/kurs-meta.mjs <id|alle> --format quer|hoch [--basis URL]`.
-- Liest Kursdateien und `<id>.<format>.json` als Zeitleiste; kein Video, ffmpeg, Stockfish, Konto oder Netz nötig.
-- JSON und Text enthalten Titel bis 70 Zeichen, zwei Inhaltssätze aus Kurzbeschreibung/Merksatz, Mitspiellink, Kapitel mit Zeit und Schrittnummer, Quellen, Rechnerstimme B, Stichwörter und Videodateiname.
-- Mindestens drei echte Kapitel, Beginn bei 0:00, mindestens zehn Sekunden je Kapitel (auch nach Abrundung); ungültige Zeitleisten werden abgelehnt. Hochkant maximal 180 Sekunden.
-- Probedaten sind über --kurse-dir und --film-dir möglich. Ausgabe nur unter dem vereinbarten Benutzer-Filmordner oder /tmp/schachcoach-kurse/film/. Auch Umleitung per Ordner-Symlink wird abgewiesen.
-- Bei `alle` werden zuerst alle Kurse geprüft. Ein ungültiger Kurs hinterlässt keine teilweise neu erzeugte Serie.
-- Kursdaten und kurse.js sind noch nicht vorhanden. Keine Probedaten im Repository angelegt.
-- Keine neuen Abhängigkeiten. Keine GPU, kein Testserver, keine Uploads. Keine eigene Commit-Erstellung.
+KF.1 vollständig umgesetzt und ausschließlich dessen Kästchen in TASKS.md abgehakt. Keine anderen Shared Files geändert. Keine Commits, kein Push, keine Veröffentlichung; der Runner erhält den Commit-Auftrag mit `ready: true`.
 
-## Prüfungen
+- `tools/kurs-film.mjs`: Folgen-Adapter über `Fo.bilder`, gespeicherte Bewertungen, deutsche Zugpaare, feste Lesezeiten, Kapitel von mindestens zehn Sekunden, fünf Sekunden Denkpause und anschließende Auflösung. Lückenlose Zeitleiste mit Sekunden und Schrittnummern neben jedem MP4. Hochkant über 180 Sekunden wird abgelehnt.
+- `tools/kurs-film.html`: 1920×1080 mit Brett links/Text rechts und 1080×1920 mit Brett oben/Text unten; Bewertungsleiste, Pfeile, Felder, Zeichen, sichtbarer Pausenbalken und Mitspielhinweis. Textüberlauf und Bildgrenzen werden bei jedem Einzelbild geprüft; kein Abschneiden oder Auslassungszeichen.
+- Ton ausschließlich über einen externen Stimme-B-Packexport (`--clips-dir`, Format in der Dokumentation). Bestehende `segments`/`hash` bleiben unverändert. Kein Zugriff auf die verbotenen Tonverzeichnisse. Echter Stimme-B-Export fehlt weiterhin; Packzerlegung und Fehlerfälle sind mit synthetischen Testdaten geprüft. Die echten Probevideos sind stumm.
+- CPU/libx264 mit vier Fäden, Chromium mit `--disable-gpu`, CDP über Pipes, ausschließlich HTTP-Port 8992, begrenzte Liste öffentlicher Assets. Keine Engine für die Filme, keine GPU, keine Filter und keine Effekte. Ausgaben und vorübergehende Dateien ausschließlich im erlaubten Filmordner.
+- ffprobe prüft vor der Ausgabe Maße, 30 Bilder/s und die Übereinstimmung von Filmdauer und Zeitleiste. Ein echter ffmpeg-Regressionstest prüft variable Standzeiten und das letzte Bild vor dem Schnitt.
 
-- `node tests/kurs-film-meta.test.mjs`: 6 bestanden, 0 Fehler. Prüft reine Daten und tatsächliche Dateiausgabe für Einzelkurs/alle mit synthetischen Zeitleisten; temporäre Dateien danach entfernt.
-- `node --test tests/kurs-film-meta.test.mjs`: bestanden; auch im vollständigen Gate als Testdatei grün.
-- `node --check tools/kurs-meta.mjs`, `node --check tests/kurs-film-meta.test.mjs` und `git diff --check`: grün.
-- Genaues Spur-Gate `node --test tests/*.test.mjs`: Exit 1, 152 Testdateien, 148 bestanden, 4 fehlgeschlagen, Dauer 128 Sekunden. Log: /tmp/kf-gate-tests.log.
-- Genaues Spur-Gate `node tools/check.mjs`: Exit 0, „alles in Ordnung (3 Hinweise) 144 Lektionen“. Log: /tmp/kf-gate-check.log. Hinweise: damiano/h4, fishing-pole/Ng4, kg-trap/Bc5.
-- Die vier Fehlschläge betreffen unveränderte Bestandsdateien: be-messung.test.mjs (uv kann im schreibgeschützten Benutzer-Cache keine temporäre Datei anlegen), syntax.test.mjs (spawnSync /usr/bin/node EPERM), profil.test.mjs und varianten.test.mjs (spawnSync-Unterprozesse liefern leere Ausgaben statt erwarteter Fehlermeldungen). Syntax-EPERM direkt reproduziert; die anderen Fehler durch gezielte Direktläufe eingegrenzt. Logs: /tmp/kf-be-messung.log, /tmp/kf-syntax-direkt.log, /tmp/kf-profil-direkt.log, /tmp/kf-varianten-direkt.log.
-- Bereit gemäß Sandbox-/Bestandsfehler-Regel. Runner muss das volle Gate vor dem Merge ausführen. Die bestehenden Tests wurden nicht geändert.
-- Ausgabeproben nur unter /tmp/schachcoach-kurse/film/meta-test-*/; automatisch entfernt. Diese Runde erzeugt keine Videos oder Standbilder.
+## Prüfung
+
+- `node tests/kurs-film.test.mjs`: **9/9 grün**, keine übersprungenen Tests. Dazu gehören die echte ffmpeg-Dauerprüfung, Fragen ohne vorweggenommene Lösung, Lese-/Sprechzeiten, Hochkantgrenze, Notation, Assetserver, Stimme-B-Packexport und Videoabnahme. Log: `/tmp/kf-unit-detail.log`.
+- Vorgegebenes Gate `node --test tests/*.test.mjs`: **149/154 Testdateien grün**. Beide KF-Dateien (`kurs-film` und `kurs-film-meta`) grün. Log: `/tmp/kf-gate-tests-final2.log`.
+- Bestehende Fehlschläge außerhalb KF: `be-messung.test.mjs`, `profil.test.mjs`, `syntax.test.mjs`, `varianten.test.mjs`. Bereits im ersten Gesamt-Gate dieser Runde: 150/154 mit genau diesen vier Dateien. Der direkte Syntaxlauf bestätigt `spawnSync /usr/bin/node EPERM` (`/tmp/kf-syntax-detail.log`); die übrigen entsprechen den bereits übergebenen Sandbox-/Unterprozessbefunden.
+- Zusätzlich im letzten Gesamt-Gate: `kg-warnung.test.mjs` fehlgeschlagen (Dateilauf rund 60 Sekunden). Nach Ende der parallelen Renderläufe einzeln erneut geprüft: `node tests/kg-warnung.test.mjs`, **5/5 grün**, rund 12,7 Sekunden (`/tmp/kf-kg-detail.log`). Keine Änderung an dieser Datei oder ihrem Fachcode. Alle fünf genannten Testdateien stimmen mit `main` überein.
+- Vorgegebenes Gate `node tools/check.mjs`: **grün**, 144 Lektionen, drei bestehende Hinweise (`damiano`, `fishing-pole`, `kg-trap`). Native Engine über `STOCKFISH=/home/benjamin_graf/.local/bin/stockfish`. Log: `/tmp/kf-gate-check-final.log`.
+- `node --check` für beide neuen MJS-Dateien und `git diff --check`: grün.
+- Sandbox blockierte zunächst den lokalen Listener mit `listen EPERM 127.0.0.1:8992`. Der autorisierte Probelauf außerhalb der Sandbox funktionierte. Context7 war mit ungültigem API-Schlüssel nicht verfügbar; keine Installation und keine Netzrecherche durchgeführt.
+
+## Probevideos und angesehene Bilder
+
+Ausgabe unter `/tmp`, weil der Heimatordner in dieser Sandbox nicht beschreibbar ist. Abhängigkeiten Node, Chromium und ffmpeg/ffprobe sind vorhanden.
+
+| Probe | Maße | Dauer | Größe |
+| --- | --- | --- | --- |
+| `/tmp/schachcoach-kurse/film/kf-probe/zeig-london-plan.quer.mp4` | 1920×1080 | 146,000 s | 2.425.798 Byte |
+| `/tmp/schachcoach-kurse/film/kf-probe/zeig-london-plan.hoch.mp4` | 1080×1920 | 146,000 s | 2.510.175 Byte |
+| `/tmp/schachcoach-kurse/film/kf-probe/e-kf-fragenprobe.quer.mp4` | 1920×1080 | 10,000 s | synthetische Frage |
+
+Alle Videos: H.264, 30 Bilder/s, ohne Ton. Zeitleisten jeweils daneben als `.json`. Die Fragenprobe zeigt Schrittnummer 0 von 0 bis 5 Sekunden als Frage und von 5 bis 10 Sekunden als Auflösung.
+
+Folgende Standbilder wurden mit `view_image` tatsächlich angesehen; Brett und Text sind vollständig sichtbar:
+
+- `/tmp/schachcoach-kurse/film/kf-probe/kf-quer.jpg` (Folge bei 50 s).
+- `/tmp/schachcoach-kurse/film/kf-probe/kf-hoch.jpg` (Folge bei 50 s).
+- `/tmp/schachcoach-kurse/film/kf-probe/kf-frage.jpg` (2 s, Anfangsstellung ohne Lösungspfeile, Frage und Balken).
+- `/tmp/schachcoach-kurse/film/kf-probe/kf-antwort.jpg` (7 s, e4 mit Pfeil/Feld/Zeichen und Begründung).
+
+Dies ersetzt **nicht** KF.2: Dort fehlen noch der automatisierte Browser-Bildtest und drei Einzelbilder pro Format. KF.2 bleibt offen. Ebenso bleiben KF.4 und KF.5 offen.
 
 ## Nächster Schritt
 
-KF.1: tools/kurs-film.mjs und tools/kurs-film.html bauen. Bis KU auf main liegt mit Fo.bilder vorhandener Folgen arbeiten; zuerst --stumm. Quer 1920×1080, hoch 1080×1920, Frage fünf Sekunden mit Balken und anschließend Auflösung. Pro Film eine lückenlose Zeitleiste [{nr,k,t0,t1}] in Sekunden; mindestens drei Kapitel von je zehn Sekunden für das Metadatenwerkzeug berücksichtigen. Neue Tests unter tests/kurs-film*.mjs. Port ausschließlich 8992; nie audio/ oder .cache/ lesen. Ton erst über einen vom Integrator außerhalb der Tabu-Pfade bereitgestellten Export der Stimme-B-Clips anbinden. Nächste Sitzung zuerst die Antwortdatei im Haupt-Checkout prüfen (war diese Runde nicht vorhanden).
+KF.2: Neue Tests unter `tests/kurs-film*.mjs` ergänzen: aus einer vorhandenen Folge je Format drei Einzelbilder rendern, Maße, Textkasten und vollständiges Brett prüfen; bei fehlendem ffmpeg ausdrücklich überspringen. Die bestehenden Probevideos können wiederverwendet oder neu gebaut werden. Drei Standbilder je Format unter dem erlaubten Filmordner ablegen, tatsächlich ansehen und hier dokumentieren. Browser/Server nur auf Port 8992; für Sandbox-Listenerfehler den bereits autorisierten lokalen Probelauf außerhalb der Sandbox nutzen. Die Seite stellt `lade`, `bild` und `pruefe` für die Bildabnahme bereit. Keine Tonverzeichnisse lesen. Vor Beginn die Antwortdatei im Haupt-Checkout prüfen; sie fehlte diese Runde weiterhin. Danach KF.4; die Umstellung auf KU und echten Stimme-B-Ton bleibt KF.5.

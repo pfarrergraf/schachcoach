@@ -911,7 +911,7 @@ libx264. Keine Effekte, keine Filter. Nichts hochladen, kein Konto, kein Schlüs
 Fragen hat dieselbe Form), danach auf `kurse.bilder` umstellen. Stockfish nicht nötig.
 **Fertig heißt:** `npm test` und `npm run check` grün; Abnahmen KF.1 bis KF.5.
 
-- [ ] KF.1 `tools/kurs-film.mjs <id> --format quer|hoch [--stumm]`: quer mit Brett links und Text rechts (Kapitel, Zugzeile, Satz groß genug für den Fernseher und für das Handy quer),
+- [x] KF.1 `tools/kurs-film.mjs <id> --format quer|hoch [--stumm]`: quer mit Brett links und Text rechts (Kapitel, Zugzeile, Satz groß genug für den Fernseher und für das Handy quer),
   hochkant wie `tools/film.html`. Bewertungsleiste, Pfeile, Felder, Zeichen. Eine Frage zeigt „Was spielst du?“ mit sichtbarer Denkpause (fünf Sekunden, Balken), dann die Auflösung mit Begründung;
   im Bild steht dabei der kurze Hinweis „Zum Mitspielen: Link in der Beschreibung“. Ohne Clips stumm mit Lesezeit (`--stumm`), mit Clips wie `tools/film.mjs`. Je Film eine Zeitleiste
   `<id>.<format>.json` (`[{nr, k, t0, t1}]`) neben dem Video.

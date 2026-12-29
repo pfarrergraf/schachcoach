@@ -1,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {spawn} from 'node:child_process';
+import {FOLGEN} from '../folgen.js';
+import {Chess} from '../chess.js';
+import {hash,norm} from '../voice.js';
+import {kapitelmarken} from '../tools/kurs-meta.mjs';
+import {FORMATE,argumente,zugzeile,folgenbilder,drehplan,dateiFuerURL,ladeStimme,pruefeVideo,concatListe} from '../tools/kurs-film.mjs';
+
+const werte=JSON.parse(fs.readFileSync(new URL('../folgen-wert.json',import.meta.url)));
+const F=FOLGEN[0],P=folgenbilder(F,werte);
+
+test('Filmplanung: beide Formate mit echten Bewertungen und lückenlosen Kapitelzeiten',()=>{
+ assert.deepEqual(FORMATE,{quer:{width:1920,height:1080},hoch:{width:1080,height:1920}});
+ for(const format of ['quer','hoch']){
+  const plan=drehplan(P,{format});assert.ok(plan.sekunden>30&&plan.sekunden<=180);
+  assert.equal(plan.frames,plan.szenen.reduce((a,b)=>a+b.frames,0));
+  assert.equal(plan.zeitleiste[0].t0,0);assert.equal(plan.zeitleiste.at(-1).t1,plan.sekunden);
+  for(const [i,z]of plan.zeitleiste.entries()){
+   assert.equal(z.nr,P[i].nr);assert.equal(z.k,P[i].k);assert.ok(z.t1>z.t0);
+   if(i)assert.equal(z.t0,plan.zeitleiste[i-1].t1);
+  }
+  assert.ok(kapitelmarken(plan.zeitleiste).length>=3);
+ }
+ assert.deepEqual(P[0].wert.p>=0&&P[0].wert.p<=100,true);
+ assert.throws(()=>folgenbilder(F,{}),/Bewertung fehlt/);
+});
+test('Frage: volle fünf Sekunden vor dem Lösungszug ohne verräterische Pfeile, danach Begründung',()=>{
+ const zug=new Chess().move('e4'),b={nr:7,k:'Plan',fen:zug.after,zug,last:zug,h:[zug],a:[['e2','e4']],felder:['e4'],m:'!',
+  frage:{q:'Wie besetzt du das Zentrum?'},text:'Der Bauer besetzt das Zentrum.',wert:{t:'+0,2',p:51},weiss:true};
+ const plan=drehplan([b]);const [frage,antwort]=plan.szenen;
+ assert.equal(frage.frames,150);assert.equal(frage.fen,zug.before);assert.equal(frage.zeile,'');
+ assert.equal(frage.last,null);assert.deepEqual(frage.a,[]);assert.deepEqual(frage.felder,[]);assert.equal(frage.m,'');
+ assert.equal(frage.phase,'frage');assert.equal(frage.text,b.frage.q);assert.equal(frage.ton,null);
+ assert.equal(antwort.phase,'antwort');assert.equal(antwort.fen,zug.after);assert.equal(antwort.text,b.text);
+ assert.deepEqual(plan.zeitleiste.map(z=>z.nr),[7,7]);assert.equal(plan.zeitleiste[1].t0,5);
+ assert.equal(plan.sekunden,10);
+ assert.throws(()=>drehplan([{...b,zug:null}]),/Stellung vor dem Lösungszug/);
+});
+test('Filmplanung: Sprech- und Lesezeit werden nie für die Drei-Minuten-Grenze gekürzt',()=>{
+ const kurz={...P[0],text:'Kurzer Satz.'};
+ assert.equal(drehplan([kurz],{dauer:()=>12}).sekunden,13);
+ const lang={...kurz,text:'Lesen '.repeat(500)};
+ assert.ok(drehplan([lang],{format:'quer'}).sekunden>180);
+ assert.throws(()=>drehplan([lang],{format:'hoch'}),/drei Minuten/);
+ assert.throws(()=>drehplan([kurz],{dauer:()=>NaN}),/Sprechdauer/);
+ assert.throws(()=>drehplan([]),/Keine Bilder/);
+ assert.throws(()=>drehplan(P,{format:'rund'}),/Format/);
+});
+test('Zugzeile: deutsche Notation, eine Nummer je Paar, höchstens die letzten drei Paare',()=>{
+ const c=new Chess();for(const z of 'e4 e5 Nf3 Nc6 Bc4 Bc5 O-O'.split(' '))c.move(z);
+ const text=zugzeile(c.history({verbose:true}));
+ assert.equal(text,'2. Sf3 Sc6  3. Lc4 Lc5  4. 0-0');
+ const schwarz=new Chess('7k/8/8/8/8/8/8/K7 b - - 0 42');schwarz.move('Kg8');
+ assert.equal(zugzeile(schwarz.history({verbose:true})),'42… Kg8');
+});
+test('CLI: explizite Stummwahl oder externer Export, gültige Kennung und geschützter Ausgabeort',()=>{
+ assert.equal(argumente(['zeig-london-plan','--stumm','--format','hoch']).format,'hoch');
+ assert.equal(argumente(['zeig-london-plan','--clips-dir','/tmp/stimme-b']).clipsDir,'/tmp/stimme-b');
+ for(const a of [[],['../x','--stumm'],['x'],['x','--stumm','--clips-dir','/tmp/b'],['x','--stumm','--format','rund'],
+  ['x','--stumm','--format'],['x','--stumm','--unbekannt'],['x','--stumm','--film-dir','.']])assert.throws(()=>argumente(a));
+});
+test('Render-Server: nur benötigte öffentliche Assets, keine freien Repositorypfade',()=>{
+ for(const name of ['/tools/kurs-film.html','/board.js','/chess.js','/explain.js','/style.css','/pieces/wK.svg'])assert.ok(dateiFuerURL(name));
+ for(const name of ['/','/AGENTS.md','/.env','/plan.bin','/profil.bin','/voice.js','/audio/index.json','/.cache/x','/_scratch/x',
+  '/tools/../plan.bin','/%2e%2e/plan.bin','/pieces/../../plan.bin','/%E0%A4%A'])assert.equal(dateiFuerURL(name),null);
+});
+test('Stimme B: externer Packexport zerlegt Sätze und lehnt fehlende Clips und Pfadausbruch ab',t=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'kf-stimme-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const index={stimme:'B',type:'audio/mp4',packs:['coach.bin'],clips:{[hash(norm('Dein König steht sicher.'))]:[0,2,4]}};
+ fs.writeFileSync(path.join(dir,'coach.bin'),Buffer.from([9,9,1,2,3,4,9]));
+ const write=()=>fs.writeFileSync(path.join(dir,'index.json'),JSON.stringify(index));write();
+ const lesen=ladeStimme(dir,b=>b);
+ assert.deepEqual(lesen('Dein König steht sicher.'),Buffer.from([1,2,3,4]));assert.equal(lesen('').length,0);
+ assert.throws(()=>lesen('Hier fehlt ein Satz.'),/Clip fehlt/);
+ index.clips[hash(norm('Dein König steht sicher.'))]=[0,2,99];write();assert.throws(()=>ladeStimme(dir,b=>b)('Dein König steht sicher.'),/außerhalb/);
+ index.clips[hash(norm('Dein König steht sicher.'))]=[0,2,4];index.packs=['../fremd'];write();
+ assert.throws(()=>ladeStimme(dir,b=>b)('Dein König steht sicher.'),/Ungültiger Name/);
+ index.stimme='A';write();assert.throws(()=>ladeStimme(dir),/Stimme-B-Export/);
+ assert.throws(()=>ladeStimme(new URL('../',import.meta.url).pathname),/außerhalb/);
+});
+
+test('Filmabnahme vor Ausgabe: Maße, Bildrate und echte Dauer müssen zur Zeitleiste passen',()=>{
+ const probe={streams:[{codec_type:'video',width:1920,height:1080,r_frame_rate:'30/1'}],format:{duration:'146.0'}};
+ assert.doesNotThrow(()=>pruefeVideo(probe,'quer',146));
+ assert.throws(()=>pruefeVideo(probe,'hoch',146),/Maße/);
+ assert.throws(()=>pruefeVideo({...probe,streams:[{...probe.streams[0],r_frame_rate:'25/1'}]},'quer',146),/Bildrate/);
+ assert.throws(()=>pruefeVideo({...probe,format:{duration:'141.766667'}},'quer',146),/Filmdauer/);
+ assert.throws(()=>pruefeVideo({...probe,format:{}},'quer',146),/Filmdauer/);
+});
+
+test('ffmpeg: variable Standzeiten ergeben exakt dieselbe Dauer wie die Zeitleiste',async t=>{
+ const root='/tmp/schachcoach-kurse/film';fs.mkdirSync(root,{recursive:true});
+ const dir=fs.mkdtempSync(path.join(root,'kf-zeit-test-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const lauf=(cmd,args)=>new Promise((resolve,reject)=>{
+  const log=path.join(dir,cmd+'.log'),fd=fs.openSync(log,'w'),p=spawn(cmd,args,{stdio:['ignore',fd,fd]});fs.closeSync(fd);
+  p.on('error',reject);p.on('exit',code=>code?reject(Error(cmd+': '+fs.readFileSync(log,'utf8'))):resolve(fs.readFileSync(log,'utf8')));
+ });
+ const bilder=[150,32,63,69].map((frames,i)=>({name:i+'.ppm',frames}));
+ for(const [i,b]of bilder.entries())fs.writeFileSync(path.join(dir,b.name),Buffer.concat([Buffer.from('P6\n64 64\n255\n'),Buffer.alloc(64*64*3,i*60)]));
+ fs.writeFileSync(path.join(dir,'liste.txt'),concatListe(bilder));
+ const sek=bilder.reduce((a,b)=>a+b.frames,0)/30,video=path.join(dir,'film.mp4');
+ try{
+  await lauf('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',path.join(dir,'liste.txt'),'-r','30','-c:v','libx264','-threads','2','-pix_fmt','yuv420p','-t',String(sek),video]);
+  const probe=JSON.parse(await lauf('ffprobe',['-v','error','-show_entries','format=duration','-of','json',video]));
+  assert.ok(Math.abs(Number(probe.format.duration)-sek)<.001,`${probe.format.duration} statt ${sek}`);
+ }catch(e){if(e.code==='ENOENT'){t.skip('ffmpeg/ffprobe fehlen');return}throw e}
+});
