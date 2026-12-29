@@ -1,0 +1,17 @@
+{
+  "lane": "kf",
+  "ready": null,
+  "done": false,
+  "waits_on": [],
+  "wiring": [
+    "Bestands-Gate außerhalb KF: tests/be-messung.test.mjs scheitert am schreibgeschützten uv-Benutzercache; tests/syntax.test.mjs an spawnSync /usr/bin/node EPERM. tests/profil.test.mjs und tests/varianten.test.mjs erhalten in spawnSync-Prüfungen leere statt erwarteter Ausgaben. Volles Gate: 148/152 Testdateien grün, neuer KF-Test grün; tools/check.mjs grün mit drei bestehenden Hinweisen. Runner bitte volles Gate außerhalb der Sandbox fahren; Details/Logs in lanes/status/kf.md. Keine Änderung dieser Dateien durch KF.",
+    "Für den späteren Ton von KF.1 bitte Stimme-B-Clips samt Zuordnung außerhalb von audio/ und .cache/ bereitstellen; beide sind dieser Spur ausdrücklich tabu. Die stumme Renderstrecke kann unabhängig gebaut werden. Keine Shared-File-Änderung für KF.3 nötig."
+  ],
+  "questions": [],
+  "next": "KF.1: tools/kurs-film.mjs und tools/kurs-film.html mit vorhandenen Folgen über Fo.bilder bauen, zuerst --stumm. Quer 1920×1080, hoch 1080×1920, Brett/Bewertungsleiste/Pfeile/Felder/Zeichen; Frage fünf Sekunden mit Balken, dann Auflösung. Zeitleiste <id>.<format>.json als lückenlose [{nr,k,t0,t1}] in Sekunden ausgeben. KF.3 ist fertig: tools/kurs-meta.mjs liest diese Zeitleiste, verlangt mindestens drei Kapitel mit je zehn Sekunden. Nur Port 8992, nie audio/ oder .cache/ lesen. Antworten unter /mnt/c/ai/Schachcoach/handoff/answers/kf.md prüfen (bisher nicht vorhanden).",
+  "round": {
+    "turns": 1,
+    "minutes": 12,
+    "account": "x2"
+  }
+}

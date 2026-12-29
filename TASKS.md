@@ -879,7 +879,7 @@ Fragen hat dieselbe Form), danach auf `kurse.bilder` umstellen. Stockfish nicht 
   `<id>.<format>.json` (`[{nr, k, t0, t1}]`) neben dem Video.
 - [ ] KF.2 Prüfung: Test rendert drei Einzelbilder je Format aus einer Folge (ohne ffmpeg, falls nicht vorhanden: überspringen und nennen) und prüft Maße, dass kein Text abgeschnitten ist
   (Textkasten läuft nicht über) und dass das Brett voll im Bild ist. Je Format ein Probevideo einer vorhandenen Folge; Pfade und drei Standbilder im Status (Bilder ansehen).
-- [ ] KF.3 `tools/kurs-meta.mjs <id|alle>`: Titel (höchstens 70 Zeichen, ohne Reißer), Beschreibung (zwei Sätze Inhalt, Zeile „Hier mitspielen: <Basis>#kurs=<id>“, Kapitelmarken aus der Zeitleiste
+- [x] KF.3 `tools/kurs-meta.mjs <id|alle>`: Titel (höchstens 70 Zeichen, ohne Reißer), Beschreibung (zwei Sätze Inhalt, Zeile „Hier mitspielen: <Basis>#kurs=<id>“, Kapitelmarken aus der Zeitleiste
   mit Link je Kapitel `#kurs=<id>&zug=<nr>`, erste Marke 0:00, mindestens drei Marken, jede mindestens zehn Sekunden; Quellen; Hinweis auf die Stimme aus dem Rechner), Stichwörter, Dateiname.
   Ausgabe als JSON und Text nach `…/kurse/film/meta/`. Basisadresse als Parameter (Standard: die Live-Adresse aus AGENTS.md). Tests ohne Video (gedachte Zeitleiste).
 - [ ] KF.4 Kursübersicht `kurse.html` mit `kurse-seite.js` (statisch, ohne Framework, lädt nur `kurse/index.json`; hell und dunkel, Handy zuerst): Eröffnungen und Endspiele, je Kurs Titel, ein Satz,
