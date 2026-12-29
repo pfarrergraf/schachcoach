@@ -1,8 +1,7 @@
-# Musterkatalog – Auswahl MU.1
+# Musterkatalog – MU.1 und Pilot MU.2
 
 32 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl. Noch keine geprüften Stellungen, Engine-Urteile oder Partiebezüge.
-Nächste Abnahme: MU.2, Pilot `m-griechisches-geschenk`; erst danach bereit melden.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; übrige Muster ohne Stellungsurteil.
 
 ## Rechnung und Grenzen
 
@@ -312,12 +311,12 @@ Eröffnungen: e-italienisch; Französisch; Sizilianisch: Scheveningen.
 Zeichen: Läuferdiagonale b1–h7 beziehungsweise b8–h2; Rochierter König mit Bauer auf h7 beziehungsweise h2.
 
 - diagonale: Läufer erreicht h7/h2 mit Schach
-- springer: Springer erreicht g5/g4 mit Tempo
-- dame: Dame erreicht h5/h4 rechtzeitig
+- springer: Nach Annahme ist Sg5+/Sg4+ legal
+- dame: Nach Springerabzug ist Dh5/Dh4 legal; Verteidigung vorher berechnen
 - f6: Kein wirksamer Springer-Verteidiger auf f6/f3
-- g5: Springerzug nach g5/g4 nicht günstig zu schlagen
+- g5: Falls Lxg5/Lxg4 legal: Rücknahme und Fortsetzung müssen den Angriff erhalten
 - flucht: Königswege über g6/f5 beziehungsweise g3/f4 konkret geprüft
-- zentrum: Rolle des Bauern e5/e4 und der Läuferdiagonale c1–h6 beziehungsweise c8–h3 geprüft
+- zentrum: Bauer e5/e4 kontrolliert f6/f3; freie Diagonalen des Läufers c1/f4 beziehungsweise c8/f5 und Königsflucht über f5/f4 einzeln prüfen
 - verteidigung: Annahme, Ablehnung, Kg8 und Kg6 jeweils mit bester Fortsetzung berechnet
 
 Eröffnungen: e-london; Französisch; Colle-System; Damengambit; Sizilianisch: Alapin.
@@ -376,14 +375,53 @@ Zeichen: Materielles Ungleichgewicht ohne Einbruchsfeld; Stabile Blockade und Wa
 
 Eröffnungen: e-caro-kann; e-spanisch; Damengambit.
 
+## Pilot MU.2 – griechisches Geschenk
+
+Fünf Paare, vier Eröffnungen; nur eine veränderte Figurenstellung je Paar.
+Positive Stellung: Opfer mindestens +2,00 aus Weißsicht und höchstens 0,30 hinter dem besten Zug.
+Negative Stellung: mindestens 1,50 Verlust gegenüber dem besten Zug derselben Stellung.
+Abstand aus derselben Wurzelrechnung, falls das Opfer unter den drei besten Zügen steht;
+sonst Vergleich mit der besten Antwort auf das erzwungene Opfer (separate Suche, mögliche Suchschwankung).
+Mattwerte stehen gesondert. Alle Rechnungen Tiefe 26, angefordert MultiPV 3.
+Weniger als drei legale Züge: alle legalen Antworten statt erfundener dritter Variante.
+In jeder Rechnung stehen FEN, Tiefe, Bewertung aus Weißsicht und legale SAN-PVs.
+Eine gewonnene Stellung wird nicht als erzwungenes Matt bezeichnet.
+
+| Paar | Eröffnung | Opfer geht | Abstand | Opfer geht nicht | Verlust | Besser | Unterschied |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| london | e-london | 4.01 | 0 | -4.53 | 5.07 | O-O | h-Bauer h4 statt h3; auf g5 Rücknahme mit Öffnung der h-Linie |
+| franz-b4 | Französisch | 7.06 | 0 | -1.44 | 4.98 | h4 | Schwarzer Läufer b4 statt e7; von e7 kann er auf g5 schlagen |
+| colle | Colle-System | 6.12 | 0 | -4.81 | 5.48 | b4 | h-Bauer h4 statt h3; auf g5 Rücknahme mit Öffnung der h-Linie |
+| alapin | Sizilianisch: Alapin | 3.79 | 0 | -3.71 | 4.63 | h4 | Schwarzer Läufer b4 statt e7; von e7 kann er auf g5 schlagen |
+| franz-h4 | Französisch | 6.93 | 0 | -1.78 | 2.75 | O-O | h-Bauer h4 statt h3; auf g5 Rücknahme mit Öffnung der h-Linie |
+
+Die Hauptfolge jeder Stellung beginnt mit Lxh7+ und zeigt dann die beste Verteidigung.
+Die getrennten Königswege beginnen jeweils nach Lxh7+ Kxh7 Sg5+ mit Kg8 oder Kg6;
+sie sind bedingte Alternativen, keine Behauptung, Schwarz müsse vorher auf h7 nehmen.
+Bei jedem Gegenbeispiel ist auch die Antwort Lxg5 auf Sg5+ separat berechnet.
+Auch in diesen Zweigen wird die stärkste Fortsetzung zuerst gespeichert, daneben die beiden anderen PVs.
+Keine Aussage über Häufigkeit; alle zehn Beispiele sind konstruierte legale Übungsstellungen.
+
+London-Abgleich: Hauptfilmquelle yh8eWsbQ,
+Zugfolgen-SHA-256 59a928af21cc1d53f0edc7a88a36b9a6f0183b774e78ab9a565a6e558f9d9cab.
+Zusätzliche London-Abweichung; nicht Stellung der gewählten Meisterpartie. Kein Beleg für ihre Häufigkeit.
+Das h7-Muster benötigt daher einen eigenen Abweichungsteil bei KE/KA, keine Änderung der Meisterpartie.
+
+Partiebezug: [Emanuel Lasker – Johann Hermann Bauer, Amsterdam 1889, 1-0](https://en.wikipedia.org/wiki/Lasker_versus_Bauer,_Amsterdam,_1889), Musterzug 15. Lxh7+.
+Doppelläuferopfer als verwandte Erweiterung; nicht identisch mit der Springer-g5-Aufgabe.
+Vollständige Partie und alle Züge bis zur Musterstellung stehen im JSON, legal im Test nachgespielt.
+Nur Stammdaten und Züge übernommen, keine fremden Kommentare.
+
 ## Noch offene Belege
 
-MU.2: je fünf ähnliche positive und negative Stellungen, mindestens vier Eröffnungen,
-London in beiden Gruppen, Tiefe 26 / MultiPV 3, beste Verteidigung einschließlich Kg6 und Kg8,
-belegte Partie für den Piloten. Die London-Hauptfolge liegt noch nicht in der gelesenen
-Eröffnungsauswahl; bei der Pilotarbeit erneut gegen main abgleichen.
 MU.3–MU.5: weitere Stellungen, Gegenbeispiele und Partiebezüge je Familie sowie deren Abnahme.
-Für keine Familie ist bisher eine Partie belegt; Quellenfelder bleiben bis dahin weg.
+Nur der Pilot trägt geprüfte Stellungen und eine Partiequelle. Die übrigen Quellenfelder bleiben weg.
 
-Erzeugen: `node tools/kurs-muster.mjs`. Prüfen: `node tools/kurs-muster.mjs --check`.
-Keine zusätzlichen Abhängigkeiten, kein Netz und keine Engine für MU.1.
+Erzeugen: `node tools/kurs-muster.mjs`; bestehende Pilotmessungen bleiben erhalten.
+Prüfen: `node tools/kurs-muster.mjs --check`.
+Neu rechnen (fortsetzbar, genau ein Stockfish mit vier Fäden, keine GPU):
+
+`STOCKFISH=$HOME/.local/bin/stockfish nice -n 15 node tools/kurs-muster.mjs --rechnen /tmp/schachcoach-kurse/muster/t26`
+
+Nach vollständiger Rechnung: `node tools/kurs-muster.mjs --uebernehmen /tmp/schachcoach-kurse/muster/t26/pilot.json`.
+Keine zusätzlichen Pakete. Native Stockfish-Datei nur für die Rechnung; Tests bleiben ohne Engine und Netz.

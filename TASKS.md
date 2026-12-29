@@ -1035,7 +1035,7 @@ fortsetzbar unter `$HOME/.local/share/schachcoach/kurse/muster/` (sonst `/tmp/sc
   ungleichen Rochaden, Gabel, Spieß, Überlastung, Ablenkung, Hinlenkung, ersticktes Matt, Läuferpaar, Freibauer, Bauernhebel, schwache Felderfarbe, Zwischenzug, Opfer auf e6/f7, Dauerschach als Rettung.
   Rang = Häufigkeit mal verlorene Gewinnaussicht bei 1200–1800 mal Übertragbarkeit; wo sich die Häufigkeit zählen lässt (`human.json`, `traps.json`), zählen, sonst schätzen und `geschaetzt:true`.
   Stufen 1400 bis 2500 ehrlich vergeben. `docs/meisterkurse/muster.md` mit Tabelle und Rechnung. **Zuerst die Liste, dann sofort MU.2, dann `ready`.**
-- [ ] MU.2 **Pilotmuster `m-griechisches-geschenk` vollständig:** Bedingungen als prüfbare Stichpunkte (Läufer auf der Diagonale b1–h7, Springer kann nach g5, Dame kann nach h5, kein Verteidiger auf f6,
+- [x] MU.2 **Pilotmuster `m-griechisches-geschenk` vollständig:** Bedingungen als prüfbare Stichpunkte (Läufer auf der Diagonale b1–h7, Springer kann nach g5, Dame kann nach h5, kein Verteidiger auf f6,
   das Feld g5 ist nicht gedeckt beziehungsweise Lxg5 kostet nichts, Fluchtweg des Königs über g6/f5, Rolle des Bauern e5 und des Läufers c1/f4 …), mindestens fünf Stellungen `geht` und fünf
   `gehtNicht` aus mindestens vier Eröffnungen, **davon je eine aus dem Londoner System** (für den Pilotfilm; mit ke abstimmen, was in dessen Hauptfolge und Abweichungen vorkommt: lies
   `kurse/plan/eroeffnungen.json` auf main) und weitere etwa aus Französisch, Colle, Damengambit, Sizilianisch-Alapin. Jede Stellung mit `s` (legale Zugfolge vom Anfang), Schlüsselzug, Folge gegen die

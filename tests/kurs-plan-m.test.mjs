@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {erstelle, dokument, zaehle} from '../tools/kurs-muster.mjs';
+import {erstelle, dokument, zaehle, pruefePilot, spiele, PILOTPAARE} from '../tools/kurs-muster.mjs';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const plan = JSON.parse(read('kurse/plan/muster.json'));
@@ -34,8 +34,10 @@ test('MU.1: 30–40 eindeutige Muster einschließlich aller Pflichtmotive', () =
     assert.ok(x.in.length >= 3);
     assert.equal(new Set(x.in).size, x.in.length);
     assert.equal(x.merksatz, undefined);
-    // Eine Auswahl darf weder ungeprüfte Stellungen noch Quellen vortäuschen.
-    for (const k of ['geht', 'gehtNicht', 'quellen']) assert.equal(x[k], undefined);
+    // Nur der vollständig geprüfte Pilot darf bereits Stellungsurteile tragen.
+    if (x.id !== 'm-griechisches-geschenk') {
+      for (const k of ['geht', 'gehtNicht', 'quellen']) assert.equal(x[k], undefined);
+    }
   }
 });
 
@@ -115,4 +117,98 @@ test('MU.1: jede Zählung gegen die Quelldaten und beide Artefakte reproduzierba
   assert.equal(read('kurse/plan/muster.json'), JSON.stringify(erstelle(), null, 2) + '\n');
   assert.equal(read('docs/meisterkurse/muster.md'), dokument(plan));
   assert.match(dokument(plan), /alle Rangfaktoren geschätzt/i);
+});
+
+const pilot = plan.muster.find(x => x.id === 'm-griechisches-geschenk');
+
+test('MU.2: zehn erreichbare Stellungen, vollständige Rechnungen und beide Königswege', () => {
+  assert.deepEqual(pruefePilot(pilot), []);
+  assert.equal(pilot.geht.length, 5);
+  assert.equal(pilot.gehtNicht.length, 5);
+  assert.deepEqual(new Set(pilot.geht.map(x => x.paar)), new Set(PILOTPAARE.map(x => x.id)));
+  for (const p of PILOTPAARE) {
+    const ja = pilot.geht.find(x => x.paar === p.id);
+    const nein = pilot.gehtNicht.find(x => x.paar === p.id);
+    assert.equal(ja.s, p.s);
+    assert.equal(nein.s, p.s.split(' ').map(m => m === p.nein ? p.ersatz : m).join(' '));
+    // Der Springer f3 kann erst nach Annahme mit Schach nach g5; der Läufer e7
+    // darf ihn in den Negativbeispielen ohne tragfähige Fortsetzung entfernen.
+    const c = spiele(nein.s);
+    assert.equal(c.get('f3')?.type, 'n');
+    assert.equal(c.get('h7')?.type, 'p');
+    assert.equal(c.get('f6'), undefined);
+    spiele('Bxh7+ Kxh7 Ng5+ Bxg5', nein.fen);
+    for (const x of [ja, nein]) {
+      assert.deepEqual(spiele(x.s).get('e5'), {type:'p', color:'w'});
+      assert.ok(spiele('Bxh7+', x.fen).isCheck());
+      assert.ok(spiele('Bxh7+ Kxh7 Ng5+', x.fen).isCheck());
+      assert.ok(spiele('Bxh7+ Kxh7 Ng5+ Kg8', x.fen).moves().includes('Qh5'));
+    }
+    assert.ok(nein.rechnung.zweige.some(x => x.s.join(' ') === 'Bxh7+ Kxh7 Ng5+ Bxg5'));
+    if (p.nein === 'h4') {
+      assert.equal(c.get('h3')?.type, 'p');
+      assert.equal(spiele(ja.s).get('h4')?.type, 'p');
+      assert.ok(spiele('Bxh7+ Kxh7 Ng5+ Bxg5 hxg5+', ja.fen).isCheck());
+      assert.ok(!spiele('Bxh7+ Kxh7 Ng5+ Bxg5', nein.fen).moves().includes('hxg5'));
+    } else {
+      assert.equal(c.get('e7')?.type, 'b');
+      assert.equal(spiele(ja.s).get('b4')?.type, 'b');
+      assert.ok(!spiele('Bxh7+ Kxh7 Ng5+', ja.fen).moves().includes('Bxg5'));
+      assert.equal(spiele('Bxh7+ Kxh7 Ng5+ Qxg5 Bxg5', ja.fen).get('g5')?.color, 'w');
+    }
+  }
+});
+
+test('MU.2: unvollständige, illegale und falsch bewertete Belege werden abgewiesen', () => {
+  const bad = change => {
+    const p = structuredClone(pilot);
+    change(p);
+    assert.ok(pruefePilot(p).length, 'beschädigter Beleg muss scheitern');
+  };
+  bad(p => p.geht.pop());
+  bad(p => {p.geht[0].s += ' Qh8#';});
+  bad(p => {p.geht[0].rechnung.vorher.t = 25;});
+  bad(p => {delete p.geht[0].rechnung.vorher.varianten[0].t;});
+  bad(p => {p.geht[0].rechnung.vorher.varianten.pop();});
+  bad(p => {p.geht[0].rechnung.opfer.varianten[0].wert = {cp:-900};});
+  bad(p => {p.geht[0].rechnung.vorher.varianten[0].folge = ['Qh8#'];});
+  bad(p => {p.geht[0].rechnung.vorher.varianten[0].wert = {cp:500, matt:3};});
+  bad(p => {p.geht[0].rechnung.zweige.pop();});
+  bad(p => {p.geht[0].folge = ['Bxh7+', 'Kxh7', 'Qh8#'];});
+  bad(p => {p.gehtNicht[0].fehlt = 'beliebig';});
+  bad(p => {p.gehtNicht[0].besser = 'a4';});
+  bad(p => {p.gehtNicht[0].rechnung.zweige.find(x => x.s.at(-1) === 'Bxg5').rechnung.varianten[0].wert = {cp:500};});
+  bad(p => {p.gehtNicht[0].paar = 'falsches-paar';});
+  bad(p => {p.gehtNicht[0].fen = 'ungültige FEN';});
+  bad(p => {p.gehtNicht[0] = null;});
+  bad(p => {p.gehtNicht = {};});
+  bad(p => {p.geht[1] = structuredClone(p.geht[0]);});
+  bad(p => {p.gehtNicht.forEach(x => {x.aus = 'Französisch';});});
+  bad(p => {p.quellen[0].zuege += ' Qxh8#';});
+  bad(p => {delete p.quellen;});
+  bad(p => {delete p.londonAbgleich;});
+});
+
+test('MU.2: London-Beispiel als zusätzlicher Zweig und vollständige belegte Partie', () => {
+  const e = JSON.parse(read('kurse/plan/eroeffnungen.json')).kurse.find(x => x.id === 'e-london');
+  assert.equal(pilot.londonAbgleich.inHauptfolge, false);
+  assert.equal(pilot.londonAbgleich.hauptfilmQuelle, e.hauptfilm.quelle);
+  assert.equal(pilot.londonAbgleich.hauptfilmSha256,
+    createHash('sha256').update(e.hauptfilm.z).digest('hex'));
+  const cFilm = spiele(''), epds = new Set();
+  for (const m of e.hauptfilm.z.split(' ')) {
+    cFilm.move(m);
+    epds.add(cFilm.fen().split(' ').slice(0,4).join(' '));
+  }
+  for (const x of [...pilot.geht, ...pilot.gehtNicht].filter(x => x.aus === 'e-london')) {
+    assert.ok(!epds.has(x.fen.split(' ').slice(0,4).join(' ')), 'London-Zusatzstellung außerhalb der Hauptfolge');
+  }
+  const q = pilot.quellen[0];
+  assert.equal(q.musterHalbzug, 29);
+  assert.equal(q.zuege.split(' ').length, 75);
+  assert.equal(spiele(q.s).fen(), q.fen);
+  assert.equal(spiele(q.zuege).turn(), 'b');
+  assert.equal(q.legende, undefined);
+  const c = spiele('Bxh7+', q.fen);
+  assert.ok(c.isCheck());
 });
