@@ -4,8 +4,10 @@ Stand: 29. Dezember 2026, 06:30 · Konto c1 (claude, opus) · Branch `ru`
 
 ## Fortschritt
 
-RU.1 bis RU.3, RU.9 und RU.10 fertig (5 von 11). Gate grün: `node --test tests/*.test.mjs` 903 bestanden, 1 übersprungen, `node tools/check.mjs`
-in Ordnung (3 Hinweise, schon auf `main`). `ready` = 91a2999 (RU.10 mit Browserprüfung).
+RU.1 bis RU.3, RU.9 und RU.10 fertig (5 von 11). main hereingeholt (eb70179, Konflikt in app.js: coach-Zweig und „Linien festigen“ von main,
+`lwert()` von RU.9). TE.7: GRUND `app.js` um +301 Byte gzip nachgezogen (RU.9/RU.10, wie der Testkommentar verlangt). Gate auf eb70179 grün:
+`node --test tests/*.test.mjs` 916 bestanden, 1 übersprungen, `node tools/check.mjs` in Ordnung (3 Hinweise). `ready` = 1f39d72 (dazu nur
+`tests/ru-sicht.mjs`, das kein Gate-Schritt liest).
 
 ## RU.1: Verwandte finden (`unterschied.js`, Commit 73aa53a)
 
@@ -104,8 +106,10 @@ in Ordnung (3 Hinweise, schon auf `main`). `ready` = 91a2999 (RU.10 mit Browserp
     „Zeig es mir“ an (Spur zg); die Blase wächst unter den Rand. Dazu schrumpft der Verlauf nach dem ersten Satz nach dem Zug um 50 px.
   - Behebung in `musterLauf`: nach jeder Ausgabe `scrollIntoView({block:'nearest'})` auf den neuesten Satz, dazu ein ResizeObserver auf
     `#talk` für die Dauer der Karte (meldet sich ab, sobald keine Musterkarte mehr im Verlauf steht).
-  - danach: 25 von 25, 22 von 22 und 15 von 15 Sätzen sichtbar (drei Läufe, je bis zu drei Karten, auch Verwechslung, „geht hier auch“,
-    Fehler mit Folge, beide Vergleiche). Die Frage ist nach der Antwort in keinem Messpunkt mehr zu sehen.
+  - danach (auch auf dem Merge-Stand eb70179): 25 von 25 und 15 von 15 Sätzen sichtbar; im Lauf mit „g3 geht hier auch …“ 22 Sätze,
+    davon 1 Satz einen Frame lang vor dem Nachrollen gemessen (Messpunkt im requestAnimationFrame, vor dem ResizeObserver desselben
+    Frames), 450 ms später sichtbar (scrollTop 142 → 192). Brett bleibt fest (oben 45 px, `main.scrollTop` 0 in allen Messpunkten).
+    Die Frage ist nach der Antwort in keinem Messpunkt mehr zu sehen.
 - Messskript: `tests/ru-sicht.mjs` (nicht im Gate).
 - Allgemein (nicht nur Musterkarten) gilt der Befund überall, wo `say()` den Knopf anhängt: Vorschlag unter `wiring`.
 - Beobachtung, nicht in RU: „Sa3 ist spielbar.“ und gleich danach „Sa3 kostet hier 1,0 Bauern.“ – die Stufe kommt aus
