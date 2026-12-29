@@ -686,8 +686,27 @@ darauf angepasst; `app.js` blieb unverändert.
   Schritte ohne den Vorsatz (`ohneWer`). Gate: 707 Tests grün, `check.mjs` in Ordnung.
 - Nicht geändert: Ergebnissätze nennen weiter die Farbe („Schwarz gewinnt die Dame.“); sie enthalten keinen Zug.
 
+## BE.33 – Fehlerkarte „sicher oder Fehler“ (b4e6749, c51c4e8)
+
+- (a) **Keine verpasste Chance als Fehler.** `Wl.verliert(cp, after, pv)`: Wert danach höchstens −1,5 oder der Gegner gewinnt
+  entlang der Zeile Material bzw. setzt matt. Statistik (`judge`) wählt Fehler nur noch mit `Wl.verliert`; eigene Fehler nur
+  einsteller/drohung/aufgemacht/matt oder `Wl.verliert`; `kontrast.json` ohne die Fehlerpaare in `chance` (`tools/kontrast.mjs`).
+  `urteilErklaer` kennt keine verpasste Chance mehr, also auch keinen Satz „verliert nichts sofort“.
+- (b) **Verlust und bester Weg zuerst.** Gewinnt der Gegner auf der Zeile des Zugs Material oder setzt matt: das Ergebnis
+  („Schwarz gewinnt die Dame.“), „Der beste Weg:“ mit Grund, dann die Folge Zug um Zug – alles ohne „Mehr“. Kostet der Zug
+  nur Stellung (c51c4e8): keine Folge stiller Züge, sondern die Lage danach (nur „schlechter“/„verloren“, sonst kein Satz,
+  der dem Urteil widerspräche), die stärkste Antwort aus derselben Zeile (keine zweite Rechnung), der beste Weg mit Grund und
+  Pfeil auf der Stellung vor dem Zug. Ohne Rechnung (Engine aus) bleibt die Widerlegung als Folge.
+- (c) **Kein „ist ein stiller Zug“.** `Wl.stillSatz(fen, san, weiter)` nennt, was der Zug rettet, verhindert, deckt,
+  vorbereitet oder beabsichtigt, sonst `null`; `Wl.zeigSatz(schritt)` nimmt das in Folge, Zeile und Karte. Gemeinsame
+  Funktion für VT.8 (b) (wiring).
+- Tests: alle 599 Fehlerpaare aus `kontrast.json` (Beleg Tiefe 20) und eine feste Stichprobe aus `human.json`
+  (`tests/karte-stichprobe.json`, Tiefe 18, `tools/karte-stichprobe.mjs`) ohne Engine im Gate: kein Urteil-Widerspruch;
+  eigene Fehler; stiller Zug; Fehlerkarte mit Stellungsverlust (Lage, Antwort aus der Zeile, Pfeil, eine Rechnung, keine
+  Folge). Gate: 797 Tests grün, `check.mjs` in Ordnung.
+
 ## Nächster Schritt
 
-Merge-Notiz 83e26873e9 (unit rot, TE.7 Startgröße +60450 Byte) behoben: GRUND in tests/te.test.mjs um den Zuwachs aus BE.32
-nachgezogen (app.js +1343, saetze.js +249), bereit d8765a4. BE.32 bereit. Alle Punkte des Abschnitts BE sind abgehakt; offen sind nur die wiring-Punkte im Beiblatt (Integrator):
-neue feste Sätze aus BE.32 vertonen.
+BE.33 fertig, bereit c51c4e8 (Spur-Gate grün: 797 Tests, check.mjs in Ordnung). Alle Punkte des Abschnitts BE sind abgehakt;
+offen sind nur die wiring-Punkte im Beiblatt (Integrator), vor allem die neuen festen Sätze aus BE.32 vertonen und
+`Wl.stillSatz` für VT.8 an die Spur vt geben. Kommt ein neuer Punkt oder eine Merge-Notiz, diesen bearbeiten.
