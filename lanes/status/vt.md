@@ -5,7 +5,7 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 ## Fortschritt
 
 VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (b) erledigt, (a) und (c) bis (g) offen. Gate grün im Worktree:
-`node --test tests/*.test.mjs` 803 von 803, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). `app.js`: 17 von
+`node --test tests/*.test.mjs` 869 von 869 (nach Rebase auf `main` f7510c5), `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). `app.js`: 17 von
 20 Zeilen gegenüber `main`.
 
 ## Nächster Schritt
@@ -13,8 +13,9 @@ VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (b) erledigt, (a) u
 VT.8 (a) mit dem Pflichtfall 1.d4 e5 2.dxe5 Sc6 3.Lf4 (Frage „Schwarz spielt: Sc6. Was jetzt?“): Urteil über den gespielten
 Zug mit Abstand (auch „geht auch“), was er zulässt, Folge auf dem Brett, dann „Weiter“; nach einem Fehler dieselbe Frage später
 noch einmal. Werte: `vertiefung-wert.json` (Tiefe 20) bzw. `vorrat.js`, das jetzt auf `main` liegt (Paketdaten `vorrat/` noch
-nicht); der Zugriff bleibt an einer Stelle (`Vt.daten`). Danach (g), (f), (c), (d), (e); dann VT.6 (Browser), VT.7 (Doku).
-Coach-Partie (co) noch nicht auf `main`.
+nicht); der Zugriff bleibt an einer Stelle (`Vt.daten`). Vorher ansehen: `coachpartie.js` (co, jetzt auf `main`) hat ein Urteil
+über den eigenen Zug (CO.1, Kurz und Mehr) – wenn passend, das benutzen statt ein zweites zu bauen. Danach (g), (f), (c), (d),
+(e); dann VT.6 (Browser), VT.7 (Doku). `Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe nach VT.8.
 
 ## VT.8 (b) Keine leeren Sätze (`vertiefung.js`, Abschnitt 4)
 
