@@ -5,14 +5,27 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `vt`
 ## Fortschritt
 
 VT.1 bis VT.9 fertig (9 von 9; in TASKS.md abgehakt), vt-q1 nach Entscheidung (A) umgesetzt. Gate grün im Worktree:
-`node --test tests/*.test.mjs` 1113 von 1113, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+`node --test tests/*.test.mjs` 1125 von 1125, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-Warten auf die Verdrahtung von `ctx.coach` in `app.js` `vtMehr` (unter `wiring`); danach im Browser (Port 8979) „Ausspielen“ am
-Englund-Gambit prüfen und den einfachen Ablauf in `ausspielen` entfernen (bleibt bis dahin als Rückfall). Keine festen Sätze,
-Namen oder Titel ändern, bis der Integrator sich nach dem Textschluss meldet (vt-schluss); danach die nächste Fassung der Namen
-(161 englische Wörter, siehe `docs/vertiefung.md`, Lücken). Nach CO.10 (Spur co): `node tests/vt-sicht.mjs "<Weg>"` erneut.
+Textfreigabe (vt-frei) ist da. Nächste Scheibe: Namen der nächsten Fassung (161 von 3330 `openings.json`-Namen mit englischen
+Wörtern: King's 56, Bishop 36, Queen 16, Double 8, English 7; dazu „Polnische-Eröffnung“, „Lettisches-Gambit“,
+„Königsindischer-Angriff“ ohne Bindestrich gebeugt; `WORT_DE`/`ABSCHNITT_DE` in `vertiefung.js`). Danach lange Fragen der
+Vertiefung kürzen (co-q5: Verlauf mindestens 180 px bei 390×760) und `node tests/vt-sicht.mjs "<Weg>"` für alle vier Wege bei 390×760.
+
+## Ausspielen nur noch als Coach-Partie (9424c10)
+
+- `app.js`: gemeinsame Hilfsfunktion `coQuellen(start)` (Quellen mit Vorrat), `coLauf` darauf umgestellt, `vtMehr` bekommt
+  `coach: coQuellen` (Verdrahtung nach vt-frei selbst gemacht).
+- `vertiefung-lauf.js`: einfacher Ablauf und `waehle` entfernt. Fehlt `ctx.coach` oder laden die Quellen nicht: ein Satz
+  (`FEST.ausspielenFehlt`, neu), zurück zur Auswahl. `FEST.wegEnde`, `FEST.abweichung`, `satzAbweichung` entfernt: `texte` 210 → 182.
+- Browserprüfung 390×844 (`node tests/vt-sicht.mjs "Ausspielen" 1 260`): Englund-Lektion → Name → „Möchtest du mehr wissen?“ →
+  Ausspielen: Partie ab dem Eintrag, deutsche Züge, nach Fehlern „Zurücknehmen“, Zusammenfassung mit „Noch eine Runde / Fertig /
+  Zur Auswahl“, zurück in die Auswahl; keine Sackgasse, Brett immer ganz sichtbar, keine Fehler in der Konsole. Höhe des Verlaufs
+  174–318 px mit Leiste. Befund für co (nicht meine Datei): am Ende der Partie steht „Noch eine Runde mit anderer Variante?“ nach
+  1,5 s unter dem Rand (der Verlauf zeigt die Zusammenfassung von oben); die Knöpfe darunter sind sichtbar.
+- Gate grün: 1125 / 0, check in Ordnung.
 
 ## Ausspielen gegen den Coach (f570d2a, be79e92)
 
@@ -35,7 +48,7 @@ Namen oder Titel ändern, bis der Integrator sich nach dem Textschluss meldet (v
   dem kleinsten Piloteintrag, 1067), 101 als tiefste je Lektion oder Folge. Rund 11 Minuten Stockfish je Eintrag (16 Fäden):
   18 bis 37 Stunden, Obergrenze. Größe rund 25 kB je Eintrag, also für die Reihe `vertiefung.json` teilen.
 - Lücke Häufigkeiten: 86 von 247 benannten Stellungen (Gegner am Zug) fehlen in `human.json`.
-- Zahlen für die Stimme: `texte` 210, `namenTexte` 191.
+- Zahlen für die Stimme: `texte` 210 (seit 9424c10: 182), `namenTexte` 191.
 
 ## VT.6 Browserprüfung 390×844 (Port 8979, `tests/vt-sicht.mjs`, nicht im Gate)
 
