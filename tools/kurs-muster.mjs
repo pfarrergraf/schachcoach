@@ -1,0 +1,568 @@
+// MU: Auswahl, Schätzrechnung und fortsetzbare Pilotprüfung; keine Lehrtexte.
+import {readFileSync, writeFileSync, mkdirSync, existsSync, renameSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {resolve, join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {Chess} from '../chess.js';
+import {open} from './engine.mjs';
+
+const root = new URL('../', import.meta.url);
+const read = file => readFileSync(new URL(file, root), 'utf8');
+const sha = text => createHash('sha256').update(text).digest('hex');
+const m = (id, name, familie, stufe, faktoren, zeichen, bedingungen, eroeffnungen) => ({
+  id: `m-${id}`, name, familie, stufe, zeichen,
+  bedingungen: bedingungen.map(([k, kurz]) => ({k, kurz})), in: eroeffnungen,
+  lerngewinn: {haeufig: faktoren[0], verlust: faktoren[1], uebertragbar: faktoren[2], geschaetzt: true},
+});
+
+// Alle Faktoren sind fachliche Arbeitshypothesen für 1200–1800, keine Messwerte.
+// Die Stufe bezeichnet den Einstieg; die spätere Vertiefung darf höher liegen.
+export const AUSWAHL = [
+  m('gabel', 'Gabel', 'Doppelangriff', 1400, [.45, .35, 1],
+    ['Zwei Ziele im Angriff einer Figur', 'König oder ungedeckte Schwerfigur als Ziel'],
+    [['ziele', 'Mindestens zwei lohnende Ziele'], ['sicherheit', 'Gabelzug nicht mit Tempo widerlegbar']],
+    ['e-italienisch', 'e-caro-kann', 'e-london']),
+  m('grundreihe', 'Grundreihe', 'Mattnetz', 1400, [.30, .45, .95],
+    ['König hinter eigenen Bauern', 'Turm oder Dame mit Zugang zur letzten Reihe'],
+    [['luft', 'Kein nutzbares Fluchtfeld'], ['zugang', 'Eindringfeld erreichbar; Zwischenstellungen prüfen']],
+    ['e-caro-kann', 'e-slawisch', 'e-spanisch']),
+  m('ueberlastung', 'Überlastung', 'Verteidiger', 1600, [.32, .32, .95],
+    ['Eine Figur erfüllt mehrere Deckungsaufgaben', 'Matt- oder Materialdrohung bindet den Verteidiger'],
+    [['aufgaben', 'Zwei nicht gleichzeitig erfüllbare Aufgaben'], ['reihenfolge', 'Kein Gegenschach zwischen den Drohungen']],
+    ['e-london', 'e-italienisch', 'e-slawisch']),
+  m('abzug', 'Abzugsangriff', 'Doppelangriff', 1400, [.28, .34, .95],
+    ['Eigene Figur vor einer Linienfigur', 'Ziel hinter dem abziehenden Stein'],
+    [['linie', 'Linie nach dem Abzug offen'], ['tempo', 'Abziehende Figur schafft eine zweite Drohung oder rettet sich']],
+    ['e-russisch', 'e-italienisch', 'e-caro-kann']),
+  m('ablenkung', 'Ablenkung', 'Verteidiger', 1600, [.28, .34, .9],
+    ['Ein Verteidiger hält ein wichtiges Feld', 'Schlagangebot entfernt den Verteidiger'],
+    [['zwang', 'Ablehnung des Angebots ebenfalls geprüft'], ['ersatz', 'Kein anderer Verteidiger übernimmt die Aufgabe']],
+    ['e-italienisch', 'e-london', 'e-schottisch']),
+  m('zwischenzug', 'Zwischenzug', 'Zugfolge', 1600, [.30, .30, .95],
+    ['Erwartetes Zurückschlagen', 'Schach oder stärkere Drohung verfügbar'],
+    [['tempo', 'Zwischendrohung zwingender als die gegnerische'], ['rueckkehr', 'Ursprüngliches Material danach noch rückgewinnbar oder kompensiert']],
+    ['e-russisch', 'e-caro-kann', 'e-slawisch']),
+  m('spiess', 'Spieß', 'Linienmotiv', 1400, [.25, .35, .9],
+    ['Wertvolle Figur vor einem zweiten Ziel', 'Offene Linie oder Diagonale'],
+    [['zwang', 'Vorderes Ziel muss weichen'], ['hinten', 'Hinteres Ziel danach nicht ausreichend gedeckt']],
+    ['e-spanisch', 'e-caro-kann', 'e-slawisch']),
+  m('f7-f2', 'Schwäche f7/f2', 'Königsangriff', 1400, [.35, .27, .8],
+    ['Früher Druck gegen f7 beziehungsweise f2', 'König als einziger oder gebundener Verteidiger'],
+    [['angreifer', 'Genügend Angreifer oder konkrete Gabeldrohung'], ['flucht', 'Königsflucht und Rückgabe des Materials geprüft']],
+    ['e-italienisch', 'e-laeuferspiel', 'e-russisch']),
+  m('bauernhebel', 'Bauernhebel', 'Bauernstruktur', 1600, [.50, .18, .95],
+    ['Bauernkontakt an einer Kette', 'Linienöffnung durch Vorstoß oder Abtausch'],
+    [['ruecknahme', 'Beide Schlagrichtungen berechnet'], ['oeffnung', 'Geöffnete Linie nützt den eigenen Figuren']],
+    ['e-caro-vorstoss', 'e-slawisch', 'e-spanisch']),
+  m('koenig-im-zentrum', 'König im Zentrum', 'Königsangriff', 1400, [.32, .30, .85],
+    ['Unrochierter König', 'Entwicklungsvorsprung und zentrale Hebel'],
+    [['linien', 'Zentrum vor der gegnerischen Konsolidierung zu öffnen'], ['opfer', 'Materialgabe durch konkrete Drohungen gedeckt']],
+    ['e-italienisch', 'e-schottisch', 'e-mittelgambit']),
+  m('hinlenkung', 'Hinlenkung', 'Verteidiger', 1600, [.23, .35, .85],
+    ['Zielfeld für Gabel oder Mattnetz', 'Schlagangebot mit Tempo'],
+    [['annahme', 'Annahme führt zum Folgemotiv'], ['ablehnung', 'Beste Ablehnung verliert ebenfalls oder rechtfertigt den Zug']],
+    ['e-italienisch', 'e-london', 'e-koenigsgambit']),
+  m('freibauer', 'Freibauer', 'Bauernstruktur', 1400, [.40, .22, .9],
+    ['Kein gegnerischer Bauer vor dem Bauern auf gleicher oder benachbarter Linie', 'Umwandlungsfeld als Ziel'],
+    [['blockade', 'Blockade und Königsdistanz geprüft'], ['rennen', 'Gegnerisches Bauernrennen nicht schneller']],
+    ['e-caro-kann', 'e-slawisch', 'e-spanisch']),
+  m('doppelschach', 'Doppelschach', 'Doppelangriff', 1600, [.16, .45, .85],
+    ['Abziehende Figur gibt selbst Schach', 'Linienfigur gibt gleichzeitig Schach'],
+    [['doppelt', 'Beide Schachgebote nach dem Zug vorhanden'], ['koenig', 'Alle legalen Königszüge geprüft']],
+    ['e-italienisch', 'e-russisch', 'e-koenigsgambit']),
+  m('turm-siebte', 'Turm auf der siebten Reihe', 'Turmaktivität', 1600, [.30, .22, .9],
+    ['Offene Einbruchslinie', 'Bauern auf der vorletzten Reihe oder abgeschnittener König'],
+    [['einbruch', 'Turm sicher auf der siebten beziehungsweise zweiten Reihe'], ['aktivitaet', 'Ziele vorhanden; gegnerisches Gegenspiel geprüft']],
+    ['e-slawisch', 'e-caro-kann', 'e-spanisch']),
+  m('springervorposten', 'Springervorposten', 'Figurenqualität', 1600, [.38, .18, .9],
+    ['Bauerngedecktes Feld im gegnerischen Lager', 'Gegnerischer Bauer kann den Springer nicht leicht vertreiben'],
+    [['halt', 'Abtausch oder Bauernhebel gegen den Springer geprüft'], ['wirkung', 'Reale Ziele vom Vorposten erreichbar']],
+    ['e-london', 'e-caro-kann', 'e-spanisch']),
+  m('fesselung-e-linie', 'Fesselung auf der e-Linie', 'Linienmotiv', 1400, [.25, .28, .85],
+    ['Turm oder Dame auf offener e-Linie', 'Figur vor König oder Dame auf der e-Linie'],
+    [['bindung', 'Abzug öffnet Schach oder verliert das Ziel'], ['druck', 'Zusätzlicher Angriff auf den gefesselten Stein möglich']],
+    ['e-russisch', 'e-italienisch', 'e-schottisch']),
+  m('ungleiche-rochaden', 'Königsangriff bei ungleichen Rochaden', 'Königsangriff', 1600, [.24, .30, .8],
+    ['Könige auf verschiedenen Flügeln', 'Bauernvorstöße mit Linienöffnung'],
+    [['tempo', 'Eigener Angriff erreicht ein konkretes Ziel rechtzeitig'], ['zentrum', 'Gegnerische Öffnung im Zentrum geprüft']],
+    ['Sizilianisch: Drachenvariante', 'Französisch', 'Damengambit']),
+  m('dauerschach', 'Dauerschach als Rettung', 'Verteidigung', 1600, [.18, .40, .85],
+    ['Offener gegnerischer König', 'Schachserie trotz Materialnachteil'],
+    [['zyklus', 'Schachserie gegen alle Königsfluchten aufrechtzuerhalten'], ['schutz', 'Kein Schachblock oder Damentausch beendet die Serie']],
+    ['e-koenigsgambit', 'e-schottisch', 'Sizilianisch: Alapin']),
+  m('laeuferpaar', 'Läuferpaar', 'Figurenqualität', 1600, [.40, .15, .9],
+    ['Zwei Läufer gegen Läufer und Springer oder zwei Springer', 'Öffnungsfähiges Zentrum'],
+    [['raum', 'Beide Läufer erhalten wirksame Diagonalen'], ['stabilitaet', 'Keine dauerhafte Blockade oder akute Taktik dagegen']],
+    ['e-spanisch', 'e-slawisch', 'Damengambit']),
+  m('schlechter-laeufer', 'Schlechter Läufer', 'Figurenqualität', 1600, [.36, .16, .9],
+    ['Eigene festgelegte Bauern auf Läuferfarbe', 'Wenige aktive Diagonalen'],
+    [['festgelegt', 'Bauernkette nicht kurzfristig mit günstigem Hebel zu lösen'], ['aufgabe', 'Defensive Rolle des Läufers vor Abtausch berücksichtigen']],
+    ['e-caro-vorstoss', 'Französisch', 'e-slawisch']),
+  m('offene-linie', 'Offene Linie besetzen', 'Turmaktivität', 1400, [.44, .14, .9],
+    ['Linie ohne Bauern', 'Turmzug oder Verdopplung möglich'],
+    [['eindringen', 'Einbruchsfeld oder konkretes Angriffsziel'], ['kontrolle', 'Abtauschfolge auf der Linie und Gegenspiel geprüft']],
+    ['e-caro-kann', 'e-slawisch', 'e-spanisch']),
+  m('offene-h-linie', 'Offene h-Linie', 'Königsangriff', 1600, [.18, .32, .8],
+    ['h-Linie offen oder durch Schlagzug zu öffnen', 'Gegnerischer König am Königsflügel'],
+    [['zugang', 'Turm oder Dame erreicht die h-Linie'], ['flucht', 'Flucht über Zentrum und Verteidiger am Einbruchsfeld geprüft']],
+    ['e-london', 'Sizilianisch: Drachenvariante', 'e-koenigsgambit']),
+  m('isolierter-damenbauer', 'Isolierter Damenbauer', 'Bauernstruktur', 1800, [.28, .20, .8],
+    ['d-Bauer ohne eigene Bauern auf c- und e-Linie', 'Aktive Figuren oder Blockadefeld vor dem Bauern'],
+    [['aktivitaet', 'Entwicklung und Linienaktivität kompensieren die Schwäche'], ['hebel', 'Vorstoß d4–d5 beziehungsweise d5–d4 konkret möglich oder verhindert']],
+    ['Damengambit: Tarrasch', 'Caro-Kann: Panow', 'Sizilianisch: Alapin']),
+  m('schwache-felderfarbe', 'Schwache Felderfarbe', 'Felderschwächen', 1800, [.30, .18, .8],
+    ['Mehrere ungedeckte Felder gleicher Farbe', 'Passender Läufer fehlt oder ist abgetauscht'],
+    [['zugang', 'Eigene Figuren erreichen die schwachen Felder'], ['dauer', 'Bauern können die Felder nicht günstig zurückkontrollieren']],
+    ['e-beschleunigter-drache', 'e-caro-kann', 'Französisch']),
+  m('opfer-e6-f7', 'Opfer auf e6/f7', 'Königsangriff', 1800, [.18, .30, .75],
+    ['Kontakt gegen e6 oder f7', 'Läufer, Springer oder Turm mit Zugang'],
+    [['kompensation', 'Konkreter Angriff oder Materialrückgewinn gegen beste Annahme'], ['ablehnung', 'Beste Ablehnung ebenfalls berechnet']],
+    ['e-italienisch', 'Französisch', 'Sizilianisch: Scheveningen']),
+  m('griechisches-geschenk', 'Griechisches Geschenk', 'Königsangriff', 1600, [.16, .34, .7],
+    ['Läuferdiagonale b1–h7 beziehungsweise b8–h2', 'Rochierter König mit Bauer auf h7 beziehungsweise h2'],
+    [['diagonale', 'Läufer erreicht h7/h2 mit Schach'], ['springer', 'Nach Annahme ist Sg5+/Sg4+ legal'],
+      ['dame', 'Nach Springerabzug ist Dh5/Dh4 legal; Verteidigung vorher berechnen'], ['f6', 'Kein wirksamer Springer-Verteidiger auf f6/f3'],
+      ['g5', 'Falls Lxg5/Lxg4 legal: Rücknahme und Fortsetzung müssen den Angriff erhalten'], ['flucht', 'Königswege über g6/f5 beziehungsweise g3/f4 konkret geprüft'],
+      ['zentrum', 'Bauer e5/e4 kontrolliert f6/f3; freie Diagonalen des Läufers c1/f4 beziehungsweise c8/f5 und Königsflucht über f5/f4 einzeln prüfen'],
+      ['verteidigung', 'Annahme, Ablehnung, Kg8 und Kg6 jeweils mit bester Fortsetzung berechnet']],
+    ['e-london', 'Französisch', 'Colle-System', 'Damengambit', 'Sizilianisch: Alapin']),
+  m('ersticktes-matt', 'Ersticktes Matt', 'Mattnetz', 1600, [.10, .45, .7],
+    ['König von eigenen Steinen eingeschlossen', 'Springer mit Schachzug zum König'],
+    [['flucht', 'Alle Fluchtfelder blockiert oder gedeckt'], ['schlagen', 'Mattgebender Springer nicht schlagbar; Opferablehnung geprüft']],
+    ['e-italienisch', 'e-caro-kann', 'Budapester Gambit']),
+  m('minoritaetsangriff', 'Minoritätsangriff', 'Bauernstruktur', 1800, [.18, .20, .75],
+    ['Bauernminorität gegen Bauernmehrheit am Flügel', 'Carlsbader Struktur oder vergleichbare Hebel'],
+    [['schwaeche', 'Hebel schafft angreifbaren rückständigen oder isolierten Bauern'], ['gegenangriff', 'Gegnerischer Zentrums- oder Königsangriff nicht schneller']],
+    ['Damengambit: Abtausch', 'Caro-Kann: Abtausch', 'Nimzoindisch: Carlsbader Struktur']),
+  m('blockade', 'Blockade', 'Bauernstruktur', 1800, [.25, .16, .8],
+    ['Angreifbarer Bauer mit freiem Feld davor', 'Springer oder König als Blockadefigur'],
+    [['halt', 'Blockadefigur nicht günstig vertreibbar'], ['freiheit', 'Eigene Figuren bleiben aktiv; kein überlegener Hebel dagegen']],
+    ['Französisch', 'Damengambit: Tarrasch', 'Sizilianisch: Alapin']),
+  m('rueckstaendiger-bauer', 'Rückständiger Bauer', 'Bauernstruktur', 1800, [.24, .17, .8],
+    ['Bauer hinter den Nachbarbauern', 'Vorrückfeld vom Gegner kontrolliert'],
+    [['fixieren', 'Bauer kann nicht günstig vorstoßen oder abtauschen'], ['angreifen', 'Halboffene Linie oder Figurenweg zum Bauern verfügbar']],
+    ['Sizilianisch: Sweschnikow', 'Französisch', 'e-spanisch']),
+  m('zugzwang', 'Zugzwang', 'Verteidigung', 2000, [.12, .32, .7],
+    ['Jeder Zug gibt eine Deckung oder ein Schlüsselfeld auf', 'Wenige freie Tempozuege'],
+    [['vollstaendig', 'Alle legalen Wartezüge geprüft'], ['tempo', 'Zugrecht, Opposition und Bauernreserven berücksichtigt']],
+    ['e-caro-kann', 'e-slawisch', 'e-spanisch']),
+  m('festung', 'Festung', 'Verteidigung', 2200, [.08, .40, .65],
+    ['Materielles Ungleichgewicht ohne Einbruchsfeld', 'Stabile Blockade und Wartezüge'],
+    [['durchbruch', 'Alle Bauernhebel und Opferdurchbrüche geprüft'], ['halten', 'Verteidigungsaufstellung gegen Zugzwang haltbar']],
+    ['e-caro-kann', 'e-spanisch', 'Damengambit']),
+];
+
+// Nur beobachtbare Zugspuren, keine automatische Anerkennung eines Motivs.
+export const SPUREN = [
+  {id: 'm-f7-f2', san: '^[BNRQ]xf[27][+#]?$', motiv: null},
+  {id: 'm-griechisches-geschenk', san: '^Bxh[27]\\+$', motiv: null},
+  {id: 'm-opfer-e6-f7', san: '^[BNRQ]x(e6|f7|e3|f2)[+#]?$', motiv: null},
+  {id: 'm-gabel', san: null, motiv: 'Gabel'},
+];
+
+export function zaehle(human, traps, spuren = SPUREN) {
+  return spuren.map(({id, san, motiv}) => {
+    const muster = san && new RegExp(san);
+    let stellungen = 0, zugbesuche = 0;
+    if (muster) for (const [n, zuege] of Object.values(human)) {
+      const treffer = zuege.filter(([zug]) => muster.test(zug));
+      if (treffer.length) stellungen++;
+      for (const [, anteil] of treffer) zugbesuche += n * anteil;
+    }
+    const t = traps.filter(x => motiv ? x.motiv === motiv : muster.test(x.punish || ''));
+    return {id, san, motiv, stellungen: san ? stellungen : null,
+      zugbesuche: san ? Math.round(zugbesuche) : null,
+      fallen: t.length, fallenBesuche: t.reduce((n, x) => n + x.n, 0)};
+  });
+}
+
+// Je Paar genau eine veränderte Figurenstellung; die s-Folgen bleiben legal.
+export const PILOTPAARE = [
+  {id:'london', aus:'e-london', fehlt:'g5', unterschied:'h-Bauer h4 statt h3; auf g5 Rücknahme mit Öffnung der h-Linie',
+    s:'d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3 b6 e4 Be7 e5 Nd7 h4 Bb7',
+    nein:'h4', ersatz:'h3'},
+  {id:'franz-b4', aus:'Französisch', fehlt:'g5', unterschied:'Schwarzer Läufer b4 statt e7; von e7 kann er auf g5 schlagen',
+    s:'e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 Nf3 Bb4 Bd3 O-O', nein:'Bb4', ersatz:'Be7'},
+  {id:'colle', aus:'Colle-System', fehlt:'g5', unterschied:'h-Bauer h4 statt h3; auf g5 Rücknahme mit Öffnung der h-Linie',
+    s:'d4 d5 Nf3 Nf6 e3 e6 Bd3 Be7 h4 O-O Nbd2 c5 c3 Nc6 e4 cxd4 e5 Nd7 cxd4 b6 a3 Bb7',
+    nein:'h4', ersatz:'h3'},
+  {id:'alapin', aus:'Sizilianisch: Alapin', fehlt:'g5', unterschied:'Schwarzer Läufer b4 statt e7; von e7 kann er auf g5 schlagen',
+    s:'e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3 e6 cxd4 Nc6 Bd3 Bb4+ Nc3 O-O', nein:'Bb4+', ersatz:'Be7'},
+  {id:'franz-h4', aus:'Französisch', fehlt:'g5', unterschied:'h-Bauer h4 statt h3; auf g5 Rücknahme mit Öffnung der h-Linie',
+    s:'e4 e6 d4 Nf6 Bd3 Nc6 Nf3 Be7 h4 O-O e5 Nd5', nein:'h4', ersatz:'h3'},
+];
+
+export function spiele(s, fen) {
+  const c = fen ? new Chess(fen) : new Chess();
+  for (const m of typeof s === 'string' ? s.split(/\s+/).filter(Boolean) : s) c.move(m);
+  return c;
+}
+const wert = cp => Math.abs(cp) >= 9000
+  ? {matt: Math.sign(cp) * (10000 - Math.abs(cp)) / 10} : {cp};
+export const centi = w => w.cp ?? Math.sign(w.matt) * (10000 - Math.abs(w.matt) * 10);
+function sanPV(fen, pv) {
+  const c = new Chess(fen);
+  return pv.map(m => c.move({from:m.slice(0,2), to:m.slice(2,4), promotion:m.slice(4)||undefined}).san);
+}
+
+// Nur auf expliziten Aufruf. Kein Netzwerk, keine GPU, kein Rückfall auf .cache/.
+// Der Aufrufer startet mit nice -n 15; genau ein Prozess, höchstens vier Fäden.
+export async function rechnePilot(ordner, {depth = 26} = {}) {
+  mkdirSync(ordner, {recursive:true});
+  const exe = process.env.STOCKFISH;
+  if (!exe || !exe.startsWith('/') || !existsSync(exe)) throw new Error('STOCKFISH: absoluten nativen Enginepfad angeben');
+  const engineSha256 = sha(readFileSync(exe));
+  const engine = await open({exe, threads:4, hash:256});
+  const motor = {sha256:engineSha256, t:depth, multi:3, threads:4, nice:15,
+    sicht:'weiss', matt:'Matt in Zügen; positiv für Weiß', klarGewinnCp:200};
+  async function rechnung(fen) {
+    const key = sha(JSON.stringify({fen, ...motor}));
+    const file = join(ordner, key + '.json');
+    if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8'));
+    console.log(`rechne t${depth}: ${fen}`);
+    const rows = await engine.analyse(fen, {depth, multi:3});
+    if (rows.length !== Math.min(3, new Chess(fen).moves().length) || rows.some(r => r.depth < depth)) throw new Error('Unvollständige MultiPV-Rechnung');
+    const sign = new Chess(fen).turn() === 'w' ? 1 : -1;
+    const result = {fen, t:depth, multi:3, varianten:rows.map(r => ({
+      wert:wert(sign * r.cp), t:r.depth, folge:sanPV(fen, r.pv),
+    }))};
+    writeFileSync(file + '.tmp', JSON.stringify(result, null, 2) + '\n');
+    renameSync(file + '.tmp', file);
+    return result;
+  }
+  const geht = [], gehtNicht = [];
+  try {
+    for (const p of PILOTPAARE) for (const positiv of [true, false]) {
+      const s = positiv ? p.s : p.s.split(' ').map(m => m === p.nein ? p.ersatz : m).join(' ');
+      const c = spiele(s), fen = c.fen(), vorher = await rechnung(fen);
+      c.move('Bxh7+');
+      const opfer = await rechnung(c.fen());
+      const zweige = [];
+      for (const k of ['Kg8', 'Kg6', ...(!positiv ? ['Bxg5'] : [])]) {
+        const prefix = ['Bxh7+', 'Kxh7', 'Ng5+', k];
+        const b = spiele(prefix, fen);
+        zweige.push({s:prefix, rechnung:await rechnung(b.fen())});
+      }
+      const kandidat = vorher.varianten.find(v => v.folge[0] === 'Bxh7+');
+      const best = vorher.varianten[0];
+      const opferwert = kandidat?.wert ?? opfer.varianten[0].wert;
+      const verlust = Math.max(0, centi(best.wert) - centi(opferwert));
+      const stelle = {id:p.id + (positiv ? '-ja' : '-nein'), paar:p.id, fen, s, aus:p.aus, m:'Bxh7+',
+        folge:['Bxh7+', ...opfer.varianten[0].folge],
+        warum:positiv
+          ? (p.nein === 'h4' ? 'h4 ermöglicht hxg5 mit Öffnung der h-Linie; Königsfluchten berechnet'
+            : 'Schwarzer Läufer b4 deckt g5 nicht; Sg5+ und Dh5 möglich')
+          : (p.nein === 'h4' ? 'Läufer e7 deckt g5; Bauer h3 kann auf g5 nicht zurücknehmen'
+            : 'Läufer e7 deckt g5; Sg5+ kann mit Lxg5 beantwortet werden'),
+        ...(!positiv ? {fehlt:p.fehlt, besser:best.folge[0]} : {}),
+        vergleich:p.unterschied, rechnung:{motor, vorher, opfer, zweige, opferwert,
+          verlustCp:verlust, opferwertAus:kandidat ? 'vorher' : 'opfer'}};
+      const gewinnt = centi(opferwert) >= motor.klarGewinnCp;
+      if (positiv ? (!gewinnt || verlust > 30) : verlust < 150) {
+        throw new Error(`${stelle.id}: Schwelle verfehlt (Wert ${centi(opferwert)}, Verlust ${verlust})`);
+      }
+      (positiv ? geht : gehtNicht).push(stelle);
+      writeFileSync(join(ordner, 'zwischenstand.json'), JSON.stringify({geht, gehtNicht}, null, 2)+'\n');
+      console.log(`${stelle.id}: Wert ${centi(opferwert)}, Verlust ${verlust}`);
+    }
+  } finally { engine.close(); }
+  const london = JSON.parse(read('kurse/plan/eroeffnungen.json')).kurse.find(x => x.id === 'e-london').hauptfilm;
+  if (!london?.z || !london.quelle) throw new Error('London-Hauptfilm für Abgleich fehlt');
+  const qs = PARTIE.zuege.split(' ').slice(0, PARTIE.musterHalbzug-1).join(' ');
+  const pilot = {geht, gehtNicht, quellen:[{...PARTIE, s:qs, fen:spiele(qs).fen()}], londonAbgleich:{
+    datei:'kurse/plan/eroeffnungen.json', hauptfilmQuelle:london.quelle, hauptfilmSha256:sha(london.z),
+    inHauptfolge:false, einordnung:'Zusätzliche London-Abweichung; nicht Stellung der gewählten Meisterpartie. Kein Beleg für ihre Häufigkeit.',
+  }};
+  const errors = pruefePilot(pilot);
+  if (errors.length) throw new Error(errors.join('\n'));
+  writeFileSync(join(ordner, 'pilot.json'), JSON.stringify(pilot, null, 2)+'\n');
+  return pilot;
+}
+
+export const PARTIE = {
+  k:'lasker-bauer-1889', art:'partie', weiss:'Emanuel Lasker', schwarz:'Johann Hermann Bauer',
+  ort:'Amsterdam', jahr:1889, ergebnis:'1-0',
+  url:'https://en.wikipedia.org/wiki/Lasker_versus_Bauer,_Amsterdam,_1889',
+  abgerufen:'2026-12-29', musterHalbzug:29, musterzug:'Bxh7+',
+  zuege:'f4 d5 e3 Nf6 b3 e6 Bb2 Be7 Bd3 b6 Nc3 Bb7 Nf3 Nbd7 O-O O-O Ne2 c5 Ng3 Qc7 Ne5 Nxe5 Bxe5 Qc6 Qe2 a6 Nh5 Nxh5 Bxh7+ Kxh7 Qxh5+ Kg8 Bxg7 Kxg7 Qg4+ Kh7 Rf3 e5 Rh3+ Qh6 Rxh6+ Kxh6 Qd7 Bf6 Qxb7 Kg7 Rf1 Rab8 Qd7 Rfd8 Qg4+ Kf8 fxe5 Bg7 e6 Rb7 Qg6 f6 Rxf6+ Bxf6 Qxf6+ Ke8 Qh8+ Ke7 Qg7+ Kxe6 Qxb7 Rd6 Qxa6 d4 exd4 cxd4 h4 d3 Qxd3',
+};
+
+// Diese Übernahmeprüfung braucht keine Engine. Sie verwirft auch formal plausible,
+// aber unvollständige Messungen, falsche Vorzeichen und vertauschte Gegenbeispiele.
+export function pruefePilot(p) {
+  if (!p || typeof p !== 'object') return ['Pilot fehlt'];
+  const errors = [], seen = new Set();
+  const fail = s => errors.push(s);
+  function calc(r, fen, label) {
+    if (!r || r.fen !== fen || r.t !== 26 || r.multi !== 3 || r.varianten?.length !== Math.min(3, new Chess(fen).moves().length)) {
+      fail(label + ': Rechnung/FEN/Tiefe/MultiPV'); return;
+    }
+    let last = Infinity;
+    const sign = new Chess(fen).turn() === 'w' ? 1 : -1;
+    const starts = new Set();
+    for (const v of r.varianten) {
+      const w = v.wert;
+      if (!w || (Object.hasOwn(w, 'cp') === Object.hasOwn(w, 'matt')) ||
+          !Number.isFinite(centi(w)) || (w.matt !== undefined && (!Number.isInteger(w.matt) || !w.matt)) ||
+          !Number.isInteger(v.t) || v.t < 26) {
+        fail(label + ': Wert/Tiefe'); continue;
+      }
+      if (!Array.isArray(v.folge) || !v.folge.length) {fail(label + ': PV fehlt');continue;}
+      if (starts.has(v.folge[0])) fail(label + ': doppelte MultiPV');
+      starts.add(v.folge[0]);
+      try {spiele(v.folge, fen);} catch {fail(label + ': illegale PV');}
+      const score = sign * centi(w);
+      if (score > last) fail(label + ': Reihenfolge/Vorzeichen');
+      last = score;
+    }
+  }
+  for (const group of ['geht', 'gehtNicht']) {
+    const a = p[group];
+    if (!Array.isArray(a) || a.length < 5) {fail(group + ': mindestens fünf');continue;}
+    if (new Set(a.map(x => x?.aus)).size < 4 || !a.some(x => x?.aus === 'e-london')) fail(group + ': Eröffnungen/London');
+    for (const x of a) try {
+      const label = x.id || group, c = spiele(x.s);
+      if (c.fen() !== x.fen) fail(label + ': s/FEN');
+      if (c.turn() !== 'w' || x.m !== 'Bxh7+') fail(label + ': Schlüsselzug');
+      if (c.get('e5')?.type !== 'p' || c.get('e5')?.color !== 'w' ||
+          c.get('f6') || c.get('h7')?.type !== 'p' || c.get('h7')?.color !== 'b') {
+        fail(label + ': Brettbedingungen e5/f6/h7');
+      }
+      const angebot = spiele('Bxh7+', x.fen);
+      if (!angebot.isCheck()) fail(label + ': Opfer ohne Schach');
+      const springer = spiele('Bxh7+ Kxh7 Ng5+', x.fen);
+      if (!springer.isCheck()) fail(label + ': Springer ohne Schach');
+      const dame = spiele('Bxh7+ Kxh7 Ng5+ Kg8', x.fen);
+      if (!dame.moves().includes('Qh5')) fail(label + ': Dame erreicht h5 nicht');
+      const epd = c.fen().split(' ').slice(0,4).join(' ');
+      if (seen.has(epd)) fail(label + ': doppelte Stellung');
+      seen.add(epd);
+      const r = x.rechnung;
+      if (!r || !r.motor || r.motor.t !== 26 || r.motor.multi !== 3 || r.motor.threads !== 4 ||
+          r.motor.nice !== 15 || r.motor.sicht !== 'weiss' || !/^[0-9a-f]{64}$/.test(r.motor.sha256)) {
+        fail(label + ': Enginebeleg');continue;
+      }
+      calc(r.vorher, x.fen, label + ' vorher');
+      c.move(x.m);
+      calc(r.opfer, c.fen(), label + ' Opfer');
+      const kandidat = r.vorher.varianten.find(v => v.folge[0] === x.m);
+      const w = kandidat?.wert ?? r.opfer.varianten[0].wert;
+      const loss = Math.max(0, centi(r.vorher.varianten[0].wert) - centi(w));
+      if (JSON.stringify(r.opferwert) !== JSON.stringify(w) || r.verlustCp !== loss ||
+          r.opferwertAus !== (kandidat ? 'vorher' : 'opfer')) fail(label + ': Abstand/Wertquelle');
+      if (JSON.stringify(x.folge) !== JSON.stringify([x.m,...r.opfer.varianten[0].folge])) fail(label + ': beste Verteidigung');
+      spiele(x.folge, x.fen);
+      if (group === 'geht') {
+        if (centi(w) < 200 || centi(r.opfer.varianten[0].wert) < 200 || loss > 30) fail(label + ': Gewinnschwelle');
+      } else {
+        if (loss < 150 || x.besser !== r.vorher.varianten[0].folge[0] || x.fehlt !== 'g5') fail(label + ': Gegenbeispielschwelle/Bedingung');
+      }
+      const antworten = ['Kg8', 'Kg6', ...(group === 'gehtNicht' ? ['Bxg5'] : [])];
+      if (r.zweige?.length !== antworten.length) {fail(label + ': Königswege/Widerlegung');continue;}
+      for (const k of antworten) {
+        const branch = r.zweige.find(b => b.s?.join(' ') === `Bxh7+ Kxh7 Ng5+ ${k}`);
+        if (!branch) {fail(label + ': ' + k + ' fehlt');continue;}
+        calc(branch.rechnung, spiele(branch.s, x.fen).fen(), label + ' ' + k);
+        if (k === 'Bxg5' && centi(branch.rechnung.varianten[0].wert) > -150) fail(label + ': Lxg5 widerlegt Sg5+ nicht');
+      }
+    } catch (e) {fail((x?.id || group) + ': ' + e.message);}
+  }
+  for (const x of Array.isArray(p.gehtNicht) ? p.gehtNicht : []) try {
+    const y = Array.isArray(p.geht) && p.geht.find(y => y?.paar === x?.paar);
+    if (!y || y.aus !== x.aus) {fail(x.id + ': Paar fehlt');continue;}
+    // Zwei abweichende Felder = ein Stein ist versetzt, kein zweiter Unterschied.
+    const a = spiele('',x.fen), b = spiele('',y.fen);
+    const fields = [];
+    for (const file of 'abcdefgh') for (const rank of '12345678') {
+      const square = file + rank;
+      if (JSON.stringify(a.get(square)) !== JSON.stringify(b.get(square))) fields.push(square);
+    }
+    if (fields.length !== 2) fail(x.id + ': kein ähnliches Einzelstein-Paar');
+  } catch {fail('Paarvergleich: ungültige Stellung');}
+  for (const q of Array.isArray(p.quellen) ? p.quellen : []) try {
+    const ms = q.zuege.split(' ');
+    const s = ms.slice(0,q.musterHalbzug-1).join(' ');
+    if (!q.weiss || !q.schwarz || !q.ort || !Number.isInteger(q.jahr) || q.ergebnis !== '1-0' ||
+        !q.url?.startsWith('https://') || ms[q.musterHalbzug-1] !== q.musterzug || q.musterzug !== 'Bxh7+') fail('Partiebeleg: Metadaten');
+    spiele(ms);
+    if (q.s !== s || q.fen !== spiele(s).fen()) fail('Partiebeleg: Musterstellung');
+  } catch {fail('Partiebeleg: illegale Züge');}
+  if (!Array.isArray(p.quellen) || !p.quellen.length) fail('Partiebeleg fehlt');
+  if (!p.londonAbgleich?.hauptfilmQuelle || !p.londonAbgleich?.hauptfilmSha256 ||
+      p.londonAbgleich?.inHauptfolge !== false) fail('London-Abgleich fehlt');
+  return errors;
+}
+
+function gespeicherterPilot() {
+  const p = new URL('kurse/plan/muster.json', root);
+  if (!existsSync(p)) return {};
+  const m = JSON.parse(readFileSync(p, 'utf8')).muster.find(x => x.id === 'm-griechisches-geschenk');
+  return Object.fromEntries(['geht', 'gehtNicht', 'quellen', 'londonAbgleich'].filter(k => m?.[k]).map(k => [k, m[k]]));
+}
+
+export function erstelle(pilot = gespeicherterPilot()) {
+  const h = read('human.json'), t = read('traps.json');
+  const muster = structuredClone(AUSWAHL).map(x => ({...x,
+    gewicht: x.lerngewinn.haeufig * x.lerngewinn.verlust * x.lerngewinn.uebertragbar,
+  })).sort((a, b) => b.gewicht - a.gewicht || a.id.localeCompare(b.id, 'en'))
+    .map((x, i) => ({...x, rang: i + 1}));
+  Object.assign(muster.find(x => x.id === 'm-griechisches-geschenk'),
+    Object.fromEntries(['geht', 'gehtNicht', 'quellen', 'londonAbgleich']
+      .filter(k => pilot[k]).map(k => [k, pilot[k]])));
+  return {v: 1, stand: 'auswahl', quelle: {
+    zielwertung: [1200, 1800], messwertung: [1200, 1499],
+    dateien: [{datei: 'human.json', sha256: sha(h)}, {datei: 'traps.json', sha256: sha(t)}],
+    gesamt: JSON.parse(h)['rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -'][0],
+    grenzen: ['Nur frühe Stellungen; keine Stichprobe für 1500–1800.',
+      'Keine vollständigen Motivlabels oder Ergebnisdaten je Motiv; alle Rangfaktoren geschätzt.',
+      'Zugspuren sind keine geprüften Motive; Zugbesuche aus gerundeten Anteilen näherungsweise.',
+      'Stellungs- und Fallenbesuche überlappen; weder summieren noch als Partienhäufigkeit ausgeben.'],
+  }, rechnung: {
+    formel: 'haeufig * verlust * uebertragbar',
+    haeufig: 'Geschätzter Partienanteil mit lehrreicher Gelegenheit, 0 bis 1; beide Farben, 1200–1800.',
+    verlust: 'Geschätzte verlorene Gewinnaussicht beim Verkennen der Gelegenheit, 0 bis 1; keine Centipawns.',
+    uebertragbar: 'Geschätzter Nutzwert über Eröffnungen und Phasen, 0 bis 1; 1 = sehr breit.',
+    gleichstand: 'Kennung aufsteigend',
+  }, zaehlung: zaehle(JSON.parse(h), JSON.parse(t)), muster};
+}
+
+function pilotDokument(p) {
+  if (!p.geht) return '## Pilot MU.2\n\nRechnung noch offen.';
+  const score = w => w.matt !== undefined ? `Matt ${w.matt}` : (w.cp / 100).toFixed(2);
+  return `## Pilot MU.2 – griechisches Geschenk
+
+Fünf Paare, vier Eröffnungen; nur eine veränderte Figurenstellung je Paar.
+Positive Stellung: Opfer mindestens +2,00 aus Weißsicht und höchstens 0,30 hinter dem besten Zug.
+Negative Stellung: mindestens 1,50 Verlust gegenüber dem besten Zug derselben Stellung.
+Abstand aus derselben Wurzelrechnung, falls das Opfer unter den drei besten Zügen steht;
+sonst Vergleich mit der besten Antwort auf das erzwungene Opfer (separate Suche, mögliche Suchschwankung).
+Mattwerte stehen gesondert. Alle Rechnungen Tiefe 26, angefordert MultiPV 3.
+Weniger als drei legale Züge: alle legalen Antworten statt erfundener dritter Variante.
+In jeder Rechnung stehen FEN, Tiefe, Bewertung aus Weißsicht und legale SAN-PVs.
+Eine gewonnene Stellung wird nicht als erzwungenes Matt bezeichnet.
+
+| Paar | Eröffnung | Opfer geht | Abstand | Opfer geht nicht | Verlust | Besser | Unterschied |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+${p.geht.map(a => {
+    const b = p.gehtNicht.find(b => b.paar === a.paar);
+    return `| ${a.paar} | ${a.aus} | ${score(a.rechnung.opferwert)} | ${a.rechnung.verlustCp / 100} | ${score(b.rechnung.opferwert)} | ${b.rechnung.verlustCp / 100} | ${b.besser} | ${a.vergleich} |`;
+  }).join('\n')}
+
+Die Hauptfolge jeder Stellung beginnt mit Lxh7+ und zeigt dann die beste Verteidigung.
+Die getrennten Königswege beginnen jeweils nach Lxh7+ Kxh7 Sg5+ mit Kg8 oder Kg6;
+sie sind bedingte Alternativen, keine Behauptung, Schwarz müsse vorher auf h7 nehmen.
+Bei jedem Gegenbeispiel ist auch die Antwort Lxg5 auf Sg5+ separat berechnet.
+Auch in diesen Zweigen wird die stärkste Fortsetzung zuerst gespeichert, daneben die beiden anderen PVs.
+Keine Aussage über Häufigkeit; alle zehn Beispiele sind konstruierte legale Übungsstellungen.
+
+London-Abgleich: Hauptfilmquelle ${p.londonAbgleich.hauptfilmQuelle},
+Zugfolgen-SHA-256 ${p.londonAbgleich.hauptfilmSha256}.
+${p.londonAbgleich.einordnung}
+Das h7-Muster benötigt daher einen eigenen Abweichungsteil bei KE/KA, keine Änderung der Meisterpartie.
+
+Partiebezug: ${p.quellen.map(q => `[${q.weiss} – ${q.schwarz}, ${q.ort} ${q.jahr}, ${q.ergebnis}](${q.url}), Musterzug ${Math.ceil(q.musterHalbzug / 2)}. Lxh7+`).join('; ')}.
+Doppelläuferopfer als verwandte Erweiterung; nicht identisch mit der Springer-g5-Aufgabe.
+Vollständige Partie und alle Züge bis zur Musterstellung stehen im JSON, legal im Test nachgespielt.
+Nur Stammdaten und Züge übernommen, keine fremden Kommentare.
+`;
+}
+
+export function dokument(plan) {
+  const zahl = x => x.toFixed(5);
+  return `# Musterkatalog – MU.1 und Pilot MU.2
+
+${plan.muster.length} Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
+${plan.muster.some(x => x.geht) ? 'Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; übrige Muster ohne Stellungsurteil.' : 'Stand: Auswahl; Pilotrechnung noch offen.'}
+
+## Rechnung und Grenzen
+
+Rang absteigend nach \`haeufig × verlust × uebertragbar\`, bei Gleichstand Kennung aufsteigend.
+${plan.rechnung.haeufig}
+${plan.rechnung.verlust}
+${plan.rechnung.uebertragbar}
+Alle drei Faktoren sind fachliche Schätzungen, keine kalibrierten Wahrscheinlichkeiten.
+Beispiel Gabel: 0,45 × 0,35 × 1 = 0,1575. Das Produkt ist eine Auswahlhilfe, keine Erfolgsprognose.
+Die Startstufe bezeichnet den Einstieg; weder universelle Wertungsgrenze noch Obergrenze der Vertiefung.
+Grundmotive beginnen bei 1400, Strukturabwägungen bei 1800; Zugzwang bei 2000 und Festung bei 2200.
+Eine pauschale Einstufung auf 2500 ist für diese Grundmotive nicht begründet.
+
+Quellen: \`human.json\` (${plan.quelle.gesamt} Ausgangspartien) und \`traps.json\`;
+Lichess 1200–1499, ohne Bullet. SHA-256 im JSON. Zielbereich der Schätzung: 1200–1800.
+Die Rangfaktoren werden nicht aus den folgenden Zugspuren abgeleitet.
+
+${plan.quelle.grenzen.map(s => `- ${s}`).join('\n')}
+
+## Zählbare Teilbeobachtungen
+
+Je SAN-Regel: Anzahl passender EPDs und Summe \`n × Zuganteil\` aus human, zuletzt gerundet.
+Bei Fallen: Treffer auf \`punish\`; bei Gabel exaktes vorhandenes Label \`motiv=Gabel\`.
+Fallenbesuche = Summe \`n\` der Treffer, ohne Gewichtung mit der Fehlzughäufigkeit.
+Ein Schlag auf f7 ist weder automatisch ein Opfer noch ein korrektes Motiv.
+Die Bxh7+/Bxh2+-Spur beweist insbesondere kein griechisches Geschenk.
+Ein fehlender Treffer bedeutet keine Abwesenheit des Motivs.
+
+| Kennung | Regel (SAN oder Label) | EPDs | Zugbesuche ≈ | Fallen | Fallenbesuche |
+| --- | --- | ---: | ---: | ---: | ---: |
+${plan.zaehlung.map(z => `| ${z.id} | ${z.san ? z.san.replaceAll('|', '\\|') : 'motiv=' + z.motiv} | ${z.stellungen ?? '–'} | ${z.zugbesuche ?? '–'} | ${z.fallen} | ${z.fallenBesuche} |`).join('\n')}
+
+## Rang und Rechnung
+
+H = Häufigkeit; V = Verlust an Gewinnaussicht; Ü = Übertragbarkeit. Alle geschätzt.
+
+| Rang | Kennung | Muster | Familie | Einstieg | H | V | Ü | H × V × Ü |
+| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+${plan.muster.map(x => `| ${x.rang} | ${x.id} | ${x.name} | ${x.familie} | ${x.stufe} | ${x.lerngewinn.haeufig} | ${x.lerngewinn.verlust} | ${x.lerngewinn.uebertragbar} | ${zahl(x.gewicht)} |`).join('\n')}
+
+## Erkennungszeichen, Bedingungen und Übertragung
+
+${plan.muster.map(x => `### ${x.rang}. ${x.name} (${x.id})
+
+Zeichen: ${x.zeichen.join('; ')}.
+
+${x.bedingungen.map(b => `- ${b.k}: ${b.kurz}`).join('\n')}
+
+Eröffnungen: ${x.in.join('; ')}.
+`).join('\n')}
+${pilotDokument(plan.muster.find(x => x.id === 'm-griechisches-geschenk'))}
+## Noch offene Belege
+
+MU.3–MU.5: weitere Stellungen, Gegenbeispiele und Partiebezüge je Familie sowie deren Abnahme.
+Nur der Pilot trägt geprüfte Stellungen und eine Partiequelle. Die übrigen Quellenfelder bleiben weg.
+
+Erzeugen: \`node tools/kurs-muster.mjs\`; bestehende Pilotmessungen bleiben erhalten.
+Prüfen: \`node tools/kurs-muster.mjs --check\`.
+Neu rechnen (fortsetzbar, genau ein Stockfish mit vier Fäden, keine GPU):
+
+\`STOCKFISH=$HOME/.local/bin/stockfish nice -n 15 node tools/kurs-muster.mjs --rechnen /tmp/schachcoach-kurse/muster/t26\`
+
+Nach vollständiger Rechnung: \`node tools/kurs-muster.mjs --uebernehmen /tmp/schachcoach-kurse/muster/t26/pilot.json\`.
+Keine zusätzlichen Pakete. Native Stockfish-Datei nur für die Rechnung; Tests bleiben ohne Engine und Netz.
+`;
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--rechnen')) {
+    const ordner = process.argv[process.argv.indexOf('--rechnen') + 1];
+    if (!ordner || ordner.startsWith('--')) throw new Error('--rechnen <Zwischenordner>');
+    await rechnePilot(resolve(ordner));
+    process.exit(0);
+  }
+  const input = process.argv.indexOf('--uebernehmen');
+  const plan = input < 0 ? erstelle() : erstelle(JSON.parse(readFileSync(process.argv[input + 1], 'utf8')));
+  if (input >= 0 || plan.muster.some(x => x.geht)) {
+    const errors = pruefePilot(plan.muster.find(x => x.id === 'm-griechisches-geschenk'));
+    if (errors.length) throw new Error(errors.join('\n'));
+  }
+  const files = [['kurse/plan/muster.json', JSON.stringify(plan, null, 2) + '\n'],
+    ['docs/meisterkurse/muster.md', dokument(plan)]];
+  if (process.argv.includes('--check')) {
+    for (const [file, text] of files) if (read(file) !== text) throw new Error(`${file}: neu erzeugen`);
+    console.log(`MU: ${plan.muster.length} Muster, Auswahl und Rechnung aktuell.`);
+  } else {
+    for (const [file, text] of files) {
+      mkdirSync(new URL('./', new URL(file, root)), {recursive: true});
+      writeFileSync(new URL(file, root), text);
+    }
+    console.log(`MU: ${plan.muster.length} Muster geschrieben; alle Rangfaktoren geschätzt.`);
+  }
+}

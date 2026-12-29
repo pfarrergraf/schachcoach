@@ -1,0 +1,20 @@
+{
+  "lane": "mu",
+  "ready": null,
+  "done": false,
+  "waits_on": [],
+  "wiring": [
+    "KE/KA: London-Paar unter kurse/plan/muster.json → m-griechisches-geschenk verfügbar (london-ja/london-nein). Zusätzliche Abweichung, nicht Stellung des Hauptfilms yh8eWsbQ; für den Pilotfilm eigenen Abweichungsteil verwenden. Keine Änderung der Meisterpartie nötig; keine Häufigkeit belegt.",
+    "KU/SF: Pilot liefert je fünf geht/gehtNicht im vereinbarten Stelle-Format mit s, fen, aus, m, folge, warum sowie fehlt/besser bei Gegenbeispielen. Zusätzliche Felder id, paar, vergleich, rechnung mit motor, vorher, opfer, zweige, opferwert und verlustCp. Werte aus Weißsicht, Tiefe 26; Kg8/Kg6 bedingt, Bxg5 bei Gegenbeispielen zusätzlich gerechnet. Partiebezug und London-Abgleich ebenfalls im Pilot.",
+    "Gate außerhalb MU, gegenüber main unverändert: tests/be-messung.test.mjs scheitert am schreibgeschützten uv-Cache; direkter Aufruf erneut bestätigt.",
+    "Gate außerhalb MU, gegenüber main unverändert: tests/syntax.test.mjs meldet spawnSync /usr/bin/node EPERM; direkter Aufruf erneut bestätigt.",
+    "Gate außerhalb MU, gegenüber main unverändert: tests/profil.test.mjs erwartet Schlüsseldatei fehlt auf stderr, erhält leere Ausgabe; tests/varianten.test.mjs erwartet v falle kostet nur, erhält leere Ausgabe. Direkte Aufrufe bestätigen. Ursache dieser beiden Fehlschläge nicht abschließend eingegrenzt; Integrator prüft volles Gate außerhalb der Sandbox."
+  ],
+  "questions": [],
+  "next": "MU.3: erste Fünfergruppe nach Rang vollständig bearbeiten: m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung. Je Muster mindestens zwei geht und zwei gehtNicht aus mindestens drei Eröffnungen; legale s-Folgen, ähnliche Gegenbeispiele, beste Verteidigung, Werte aus Weißsicht, Tiefe 26 / MultiPV 3. Native Engine mit höchstens vier Fäden unter nice -n 15; fortsetzbare Rechnungen nur unter /tmp/schachcoach-kurse/muster/. Bestehenden Pilot und stabile Kennungen erhalten; Tests und Dokumentation erweitern. Danach die Fünfergruppe übergeben. Vorher Beiblatt, Abschnitt MU und gegebenenfalls die Antwortdatei erneut lesen.",
+  "round": {
+    "turns": 1,
+    "minutes": 20,
+    "account": "x1"
+  }
+}

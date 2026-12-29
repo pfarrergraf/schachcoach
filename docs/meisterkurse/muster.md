@@ -1,0 +1,427 @@
+# Musterkatalog – MU.1 und Pilot MU.2
+
+32 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; übrige Muster ohne Stellungsurteil.
+
+## Rechnung und Grenzen
+
+Rang absteigend nach `haeufig × verlust × uebertragbar`, bei Gleichstand Kennung aufsteigend.
+Geschätzter Partienanteil mit lehrreicher Gelegenheit, 0 bis 1; beide Farben, 1200–1800.
+Geschätzte verlorene Gewinnaussicht beim Verkennen der Gelegenheit, 0 bis 1; keine Centipawns.
+Geschätzter Nutzwert über Eröffnungen und Phasen, 0 bis 1; 1 = sehr breit.
+Alle drei Faktoren sind fachliche Schätzungen, keine kalibrierten Wahrscheinlichkeiten.
+Beispiel Gabel: 0,45 × 0,35 × 1 = 0,1575. Das Produkt ist eine Auswahlhilfe, keine Erfolgsprognose.
+Die Startstufe bezeichnet den Einstieg; weder universelle Wertungsgrenze noch Obergrenze der Vertiefung.
+Grundmotive beginnen bei 1400, Strukturabwägungen bei 1800; Zugzwang bei 2000 und Festung bei 2200.
+Eine pauschale Einstufung auf 2500 ist für diese Grundmotive nicht begründet.
+
+Quellen: `human.json` (1644008 Ausgangspartien) und `traps.json`;
+Lichess 1200–1499, ohne Bullet. SHA-256 im JSON. Zielbereich der Schätzung: 1200–1800.
+Die Rangfaktoren werden nicht aus den folgenden Zugspuren abgeleitet.
+
+- Nur frühe Stellungen; keine Stichprobe für 1500–1800.
+- Keine vollständigen Motivlabels oder Ergebnisdaten je Motiv; alle Rangfaktoren geschätzt.
+- Zugspuren sind keine geprüften Motive; Zugbesuche aus gerundeten Anteilen näherungsweise.
+- Stellungs- und Fallenbesuche überlappen; weder summieren noch als Partienhäufigkeit ausgeben.
+
+## Zählbare Teilbeobachtungen
+
+Je SAN-Regel: Anzahl passender EPDs und Summe `n × Zuganteil` aus human, zuletzt gerundet.
+Bei Fallen: Treffer auf `punish`; bei Gabel exaktes vorhandenes Label `motiv=Gabel`.
+Fallenbesuche = Summe `n` der Treffer, ohne Gewichtung mit der Fehlzughäufigkeit.
+Ein Schlag auf f7 ist weder automatisch ein Opfer noch ein korrektes Motiv.
+Die Bxh7+/Bxh2+-Spur beweist insbesondere kein griechisches Geschenk.
+Ein fehlender Treffer bedeutet keine Abwesenheit des Motivs.
+
+| Kennung | Regel (SAN oder Label) | EPDs | Zugbesuche ≈ | Fallen | Fallenbesuche |
+| --- | --- | ---: | ---: | ---: | ---: |
+| m-f7-f2 | ^[BNRQ]xf[27][+#]?$ | 446 | 22647 | 4 | 2765 |
+| m-griechisches-geschenk | ^Bxh[27]\+$ | 0 | 0 | 0 | 0 |
+| m-opfer-e6-f7 | ^[BNRQ]x(e6\|f7\|e3\|f2)[+#]?$ | 514 | 34457 | 4 | 2765 |
+| m-gabel | motiv=Gabel | – | – | 1 | 255 |
+
+## Rang und Rechnung
+
+H = Häufigkeit; V = Verlust an Gewinnaussicht; Ü = Übertragbarkeit. Alle geschätzt.
+
+| Rang | Kennung | Muster | Familie | Einstieg | H | V | Ü | H × V × Ü |
+| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | m-gabel | Gabel | Doppelangriff | 1400 | 0.45 | 0.35 | 1 | 0.15750 |
+| 2 | m-grundreihe | Grundreihe | Mattnetz | 1400 | 0.3 | 0.45 | 0.95 | 0.12825 |
+| 3 | m-ueberlastung | Überlastung | Verteidiger | 1600 | 0.32 | 0.32 | 0.95 | 0.09728 |
+| 4 | m-abzug | Abzugsangriff | Doppelangriff | 1400 | 0.28 | 0.34 | 0.95 | 0.09044 |
+| 5 | m-ablenkung | Ablenkung | Verteidiger | 1600 | 0.28 | 0.34 | 0.9 | 0.08568 |
+| 6 | m-bauernhebel | Bauernhebel | Bauernstruktur | 1600 | 0.5 | 0.18 | 0.95 | 0.08550 |
+| 7 | m-zwischenzug | Zwischenzug | Zugfolge | 1600 | 0.3 | 0.3 | 0.95 | 0.08550 |
+| 8 | m-koenig-im-zentrum | König im Zentrum | Königsangriff | 1400 | 0.32 | 0.3 | 0.85 | 0.08160 |
+| 9 | m-freibauer | Freibauer | Bauernstruktur | 1400 | 0.4 | 0.22 | 0.9 | 0.07920 |
+| 10 | m-spiess | Spieß | Linienmotiv | 1400 | 0.25 | 0.35 | 0.9 | 0.07875 |
+| 11 | m-f7-f2 | Schwäche f7/f2 | Königsangriff | 1400 | 0.35 | 0.27 | 0.8 | 0.07560 |
+| 12 | m-hinlenkung | Hinlenkung | Verteidiger | 1600 | 0.23 | 0.35 | 0.85 | 0.06842 |
+| 13 | m-springervorposten | Springervorposten | Figurenqualität | 1600 | 0.38 | 0.18 | 0.9 | 0.06156 |
+| 14 | m-doppelschach | Doppelschach | Doppelangriff | 1600 | 0.16 | 0.45 | 0.85 | 0.06120 |
+| 15 | m-dauerschach | Dauerschach als Rettung | Verteidigung | 1600 | 0.18 | 0.4 | 0.85 | 0.06120 |
+| 16 | m-fesselung-e-linie | Fesselung auf der e-Linie | Linienmotiv | 1400 | 0.25 | 0.28 | 0.85 | 0.05950 |
+| 17 | m-turm-siebte | Turm auf der siebten Reihe | Turmaktivität | 1600 | 0.3 | 0.22 | 0.9 | 0.05940 |
+| 18 | m-ungleiche-rochaden | Königsangriff bei ungleichen Rochaden | Königsangriff | 1600 | 0.24 | 0.3 | 0.8 | 0.05760 |
+| 19 | m-offene-linie | Offene Linie besetzen | Turmaktivität | 1400 | 0.44 | 0.14 | 0.9 | 0.05544 |
+| 20 | m-laeuferpaar | Läuferpaar | Figurenqualität | 1600 | 0.4 | 0.15 | 0.9 | 0.05400 |
+| 21 | m-schlechter-laeufer | Schlechter Läufer | Figurenqualität | 1600 | 0.36 | 0.16 | 0.9 | 0.05184 |
+| 22 | m-offene-h-linie | Offene h-Linie | Königsangriff | 1600 | 0.18 | 0.32 | 0.8 | 0.04608 |
+| 23 | m-isolierter-damenbauer | Isolierter Damenbauer | Bauernstruktur | 1800 | 0.28 | 0.2 | 0.8 | 0.04480 |
+| 24 | m-schwache-felderfarbe | Schwache Felderfarbe | Felderschwächen | 1800 | 0.3 | 0.18 | 0.8 | 0.04320 |
+| 25 | m-opfer-e6-f7 | Opfer auf e6/f7 | Königsangriff | 1800 | 0.18 | 0.3 | 0.75 | 0.04050 |
+| 26 | m-griechisches-geschenk | Griechisches Geschenk | Königsangriff | 1600 | 0.16 | 0.34 | 0.7 | 0.03808 |
+| 27 | m-rueckstaendiger-bauer | Rückständiger Bauer | Bauernstruktur | 1800 | 0.24 | 0.17 | 0.8 | 0.03264 |
+| 28 | m-blockade | Blockade | Bauernstruktur | 1800 | 0.25 | 0.16 | 0.8 | 0.03200 |
+| 29 | m-ersticktes-matt | Ersticktes Matt | Mattnetz | 1600 | 0.1 | 0.45 | 0.7 | 0.03150 |
+| 30 | m-minoritaetsangriff | Minoritätsangriff | Bauernstruktur | 1800 | 0.18 | 0.2 | 0.75 | 0.02700 |
+| 31 | m-zugzwang | Zugzwang | Verteidigung | 2000 | 0.12 | 0.32 | 0.7 | 0.02688 |
+| 32 | m-festung | Festung | Verteidigung | 2200 | 0.08 | 0.4 | 0.65 | 0.02080 |
+
+## Erkennungszeichen, Bedingungen und Übertragung
+
+### 1. Gabel (m-gabel)
+
+Zeichen: Zwei Ziele im Angriff einer Figur; König oder ungedeckte Schwerfigur als Ziel.
+
+- ziele: Mindestens zwei lohnende Ziele
+- sicherheit: Gabelzug nicht mit Tempo widerlegbar
+
+Eröffnungen: e-italienisch; e-caro-kann; e-london.
+
+### 2. Grundreihe (m-grundreihe)
+
+Zeichen: König hinter eigenen Bauern; Turm oder Dame mit Zugang zur letzten Reihe.
+
+- luft: Kein nutzbares Fluchtfeld
+- zugang: Eindringfeld erreichbar; Zwischenstellungen prüfen
+
+Eröffnungen: e-caro-kann; e-slawisch; e-spanisch.
+
+### 3. Überlastung (m-ueberlastung)
+
+Zeichen: Eine Figur erfüllt mehrere Deckungsaufgaben; Matt- oder Materialdrohung bindet den Verteidiger.
+
+- aufgaben: Zwei nicht gleichzeitig erfüllbare Aufgaben
+- reihenfolge: Kein Gegenschach zwischen den Drohungen
+
+Eröffnungen: e-london; e-italienisch; e-slawisch.
+
+### 4. Abzugsangriff (m-abzug)
+
+Zeichen: Eigene Figur vor einer Linienfigur; Ziel hinter dem abziehenden Stein.
+
+- linie: Linie nach dem Abzug offen
+- tempo: Abziehende Figur schafft eine zweite Drohung oder rettet sich
+
+Eröffnungen: e-russisch; e-italienisch; e-caro-kann.
+
+### 5. Ablenkung (m-ablenkung)
+
+Zeichen: Ein Verteidiger hält ein wichtiges Feld; Schlagangebot entfernt den Verteidiger.
+
+- zwang: Ablehnung des Angebots ebenfalls geprüft
+- ersatz: Kein anderer Verteidiger übernimmt die Aufgabe
+
+Eröffnungen: e-italienisch; e-london; e-schottisch.
+
+### 6. Bauernhebel (m-bauernhebel)
+
+Zeichen: Bauernkontakt an einer Kette; Linienöffnung durch Vorstoß oder Abtausch.
+
+- ruecknahme: Beide Schlagrichtungen berechnet
+- oeffnung: Geöffnete Linie nützt den eigenen Figuren
+
+Eröffnungen: e-caro-vorstoss; e-slawisch; e-spanisch.
+
+### 7. Zwischenzug (m-zwischenzug)
+
+Zeichen: Erwartetes Zurückschlagen; Schach oder stärkere Drohung verfügbar.
+
+- tempo: Zwischendrohung zwingender als die gegnerische
+- rueckkehr: Ursprüngliches Material danach noch rückgewinnbar oder kompensiert
+
+Eröffnungen: e-russisch; e-caro-kann; e-slawisch.
+
+### 8. König im Zentrum (m-koenig-im-zentrum)
+
+Zeichen: Unrochierter König; Entwicklungsvorsprung und zentrale Hebel.
+
+- linien: Zentrum vor der gegnerischen Konsolidierung zu öffnen
+- opfer: Materialgabe durch konkrete Drohungen gedeckt
+
+Eröffnungen: e-italienisch; e-schottisch; e-mittelgambit.
+
+### 9. Freibauer (m-freibauer)
+
+Zeichen: Kein gegnerischer Bauer vor dem Bauern auf gleicher oder benachbarter Linie; Umwandlungsfeld als Ziel.
+
+- blockade: Blockade und Königsdistanz geprüft
+- rennen: Gegnerisches Bauernrennen nicht schneller
+
+Eröffnungen: e-caro-kann; e-slawisch; e-spanisch.
+
+### 10. Spieß (m-spiess)
+
+Zeichen: Wertvolle Figur vor einem zweiten Ziel; Offene Linie oder Diagonale.
+
+- zwang: Vorderes Ziel muss weichen
+- hinten: Hinteres Ziel danach nicht ausreichend gedeckt
+
+Eröffnungen: e-spanisch; e-caro-kann; e-slawisch.
+
+### 11. Schwäche f7/f2 (m-f7-f2)
+
+Zeichen: Früher Druck gegen f7 beziehungsweise f2; König als einziger oder gebundener Verteidiger.
+
+- angreifer: Genügend Angreifer oder konkrete Gabeldrohung
+- flucht: Königsflucht und Rückgabe des Materials geprüft
+
+Eröffnungen: e-italienisch; e-laeuferspiel; e-russisch.
+
+### 12. Hinlenkung (m-hinlenkung)
+
+Zeichen: Zielfeld für Gabel oder Mattnetz; Schlagangebot mit Tempo.
+
+- annahme: Annahme führt zum Folgemotiv
+- ablehnung: Beste Ablehnung verliert ebenfalls oder rechtfertigt den Zug
+
+Eröffnungen: e-italienisch; e-london; e-koenigsgambit.
+
+### 13. Springervorposten (m-springervorposten)
+
+Zeichen: Bauerngedecktes Feld im gegnerischen Lager; Gegnerischer Bauer kann den Springer nicht leicht vertreiben.
+
+- halt: Abtausch oder Bauernhebel gegen den Springer geprüft
+- wirkung: Reale Ziele vom Vorposten erreichbar
+
+Eröffnungen: e-london; e-caro-kann; e-spanisch.
+
+### 14. Doppelschach (m-doppelschach)
+
+Zeichen: Abziehende Figur gibt selbst Schach; Linienfigur gibt gleichzeitig Schach.
+
+- doppelt: Beide Schachgebote nach dem Zug vorhanden
+- koenig: Alle legalen Königszüge geprüft
+
+Eröffnungen: e-italienisch; e-russisch; e-koenigsgambit.
+
+### 15. Dauerschach als Rettung (m-dauerschach)
+
+Zeichen: Offener gegnerischer König; Schachserie trotz Materialnachteil.
+
+- zyklus: Schachserie gegen alle Königsfluchten aufrechtzuerhalten
+- schutz: Kein Schachblock oder Damentausch beendet die Serie
+
+Eröffnungen: e-koenigsgambit; e-schottisch; Sizilianisch: Alapin.
+
+### 16. Fesselung auf der e-Linie (m-fesselung-e-linie)
+
+Zeichen: Turm oder Dame auf offener e-Linie; Figur vor König oder Dame auf der e-Linie.
+
+- bindung: Abzug öffnet Schach oder verliert das Ziel
+- druck: Zusätzlicher Angriff auf den gefesselten Stein möglich
+
+Eröffnungen: e-russisch; e-italienisch; e-schottisch.
+
+### 17. Turm auf der siebten Reihe (m-turm-siebte)
+
+Zeichen: Offene Einbruchslinie; Bauern auf der vorletzten Reihe oder abgeschnittener König.
+
+- einbruch: Turm sicher auf der siebten beziehungsweise zweiten Reihe
+- aktivitaet: Ziele vorhanden; gegnerisches Gegenspiel geprüft
+
+Eröffnungen: e-slawisch; e-caro-kann; e-spanisch.
+
+### 18. Königsangriff bei ungleichen Rochaden (m-ungleiche-rochaden)
+
+Zeichen: Könige auf verschiedenen Flügeln; Bauernvorstöße mit Linienöffnung.
+
+- tempo: Eigener Angriff erreicht ein konkretes Ziel rechtzeitig
+- zentrum: Gegnerische Öffnung im Zentrum geprüft
+
+Eröffnungen: Sizilianisch: Drachenvariante; Französisch; Damengambit.
+
+### 19. Offene Linie besetzen (m-offene-linie)
+
+Zeichen: Linie ohne Bauern; Turmzug oder Verdopplung möglich.
+
+- eindringen: Einbruchsfeld oder konkretes Angriffsziel
+- kontrolle: Abtauschfolge auf der Linie und Gegenspiel geprüft
+
+Eröffnungen: e-caro-kann; e-slawisch; e-spanisch.
+
+### 20. Läuferpaar (m-laeuferpaar)
+
+Zeichen: Zwei Läufer gegen Läufer und Springer oder zwei Springer; Öffnungsfähiges Zentrum.
+
+- raum: Beide Läufer erhalten wirksame Diagonalen
+- stabilitaet: Keine dauerhafte Blockade oder akute Taktik dagegen
+
+Eröffnungen: e-spanisch; e-slawisch; Damengambit.
+
+### 21. Schlechter Läufer (m-schlechter-laeufer)
+
+Zeichen: Eigene festgelegte Bauern auf Läuferfarbe; Wenige aktive Diagonalen.
+
+- festgelegt: Bauernkette nicht kurzfristig mit günstigem Hebel zu lösen
+- aufgabe: Defensive Rolle des Läufers vor Abtausch berücksichtigen
+
+Eröffnungen: e-caro-vorstoss; Französisch; e-slawisch.
+
+### 22. Offene h-Linie (m-offene-h-linie)
+
+Zeichen: h-Linie offen oder durch Schlagzug zu öffnen; Gegnerischer König am Königsflügel.
+
+- zugang: Turm oder Dame erreicht die h-Linie
+- flucht: Flucht über Zentrum und Verteidiger am Einbruchsfeld geprüft
+
+Eröffnungen: e-london; Sizilianisch: Drachenvariante; e-koenigsgambit.
+
+### 23. Isolierter Damenbauer (m-isolierter-damenbauer)
+
+Zeichen: d-Bauer ohne eigene Bauern auf c- und e-Linie; Aktive Figuren oder Blockadefeld vor dem Bauern.
+
+- aktivitaet: Entwicklung und Linienaktivität kompensieren die Schwäche
+- hebel: Vorstoß d4–d5 beziehungsweise d5–d4 konkret möglich oder verhindert
+
+Eröffnungen: Damengambit: Tarrasch; Caro-Kann: Panow; Sizilianisch: Alapin.
+
+### 24. Schwache Felderfarbe (m-schwache-felderfarbe)
+
+Zeichen: Mehrere ungedeckte Felder gleicher Farbe; Passender Läufer fehlt oder ist abgetauscht.
+
+- zugang: Eigene Figuren erreichen die schwachen Felder
+- dauer: Bauern können die Felder nicht günstig zurückkontrollieren
+
+Eröffnungen: e-beschleunigter-drache; e-caro-kann; Französisch.
+
+### 25. Opfer auf e6/f7 (m-opfer-e6-f7)
+
+Zeichen: Kontakt gegen e6 oder f7; Läufer, Springer oder Turm mit Zugang.
+
+- kompensation: Konkreter Angriff oder Materialrückgewinn gegen beste Annahme
+- ablehnung: Beste Ablehnung ebenfalls berechnet
+
+Eröffnungen: e-italienisch; Französisch; Sizilianisch: Scheveningen.
+
+### 26. Griechisches Geschenk (m-griechisches-geschenk)
+
+Zeichen: Läuferdiagonale b1–h7 beziehungsweise b8–h2; Rochierter König mit Bauer auf h7 beziehungsweise h2.
+
+- diagonale: Läufer erreicht h7/h2 mit Schach
+- springer: Nach Annahme ist Sg5+/Sg4+ legal
+- dame: Nach Springerabzug ist Dh5/Dh4 legal; Verteidigung vorher berechnen
+- f6: Kein wirksamer Springer-Verteidiger auf f6/f3
+- g5: Falls Lxg5/Lxg4 legal: Rücknahme und Fortsetzung müssen den Angriff erhalten
+- flucht: Königswege über g6/f5 beziehungsweise g3/f4 konkret geprüft
+- zentrum: Bauer e5/e4 kontrolliert f6/f3; freie Diagonalen des Läufers c1/f4 beziehungsweise c8/f5 und Königsflucht über f5/f4 einzeln prüfen
+- verteidigung: Annahme, Ablehnung, Kg8 und Kg6 jeweils mit bester Fortsetzung berechnet
+
+Eröffnungen: e-london; Französisch; Colle-System; Damengambit; Sizilianisch: Alapin.
+
+### 27. Rückständiger Bauer (m-rueckstaendiger-bauer)
+
+Zeichen: Bauer hinter den Nachbarbauern; Vorrückfeld vom Gegner kontrolliert.
+
+- fixieren: Bauer kann nicht günstig vorstoßen oder abtauschen
+- angreifen: Halboffene Linie oder Figurenweg zum Bauern verfügbar
+
+Eröffnungen: Sizilianisch: Sweschnikow; Französisch; e-spanisch.
+
+### 28. Blockade (m-blockade)
+
+Zeichen: Angreifbarer Bauer mit freiem Feld davor; Springer oder König als Blockadefigur.
+
+- halt: Blockadefigur nicht günstig vertreibbar
+- freiheit: Eigene Figuren bleiben aktiv; kein überlegener Hebel dagegen
+
+Eröffnungen: Französisch; Damengambit: Tarrasch; Sizilianisch: Alapin.
+
+### 29. Ersticktes Matt (m-ersticktes-matt)
+
+Zeichen: König von eigenen Steinen eingeschlossen; Springer mit Schachzug zum König.
+
+- flucht: Alle Fluchtfelder blockiert oder gedeckt
+- schlagen: Mattgebender Springer nicht schlagbar; Opferablehnung geprüft
+
+Eröffnungen: e-italienisch; e-caro-kann; Budapester Gambit.
+
+### 30. Minoritätsangriff (m-minoritaetsangriff)
+
+Zeichen: Bauernminorität gegen Bauernmehrheit am Flügel; Carlsbader Struktur oder vergleichbare Hebel.
+
+- schwaeche: Hebel schafft angreifbaren rückständigen oder isolierten Bauern
+- gegenangriff: Gegnerischer Zentrums- oder Königsangriff nicht schneller
+
+Eröffnungen: Damengambit: Abtausch; Caro-Kann: Abtausch; Nimzoindisch: Carlsbader Struktur.
+
+### 31. Zugzwang (m-zugzwang)
+
+Zeichen: Jeder Zug gibt eine Deckung oder ein Schlüsselfeld auf; Wenige freie Tempozuege.
+
+- vollstaendig: Alle legalen Wartezüge geprüft
+- tempo: Zugrecht, Opposition und Bauernreserven berücksichtigt
+
+Eröffnungen: e-caro-kann; e-slawisch; e-spanisch.
+
+### 32. Festung (m-festung)
+
+Zeichen: Materielles Ungleichgewicht ohne Einbruchsfeld; Stabile Blockade und Wartezüge.
+
+- durchbruch: Alle Bauernhebel und Opferdurchbrüche geprüft
+- halten: Verteidigungsaufstellung gegen Zugzwang haltbar
+
+Eröffnungen: e-caro-kann; e-spanisch; Damengambit.
+
+## Pilot MU.2 – griechisches Geschenk
+
+Fünf Paare, vier Eröffnungen; nur eine veränderte Figurenstellung je Paar.
+Positive Stellung: Opfer mindestens +2,00 aus Weißsicht und höchstens 0,30 hinter dem besten Zug.
+Negative Stellung: mindestens 1,50 Verlust gegenüber dem besten Zug derselben Stellung.
+Abstand aus derselben Wurzelrechnung, falls das Opfer unter den drei besten Zügen steht;
+sonst Vergleich mit der besten Antwort auf das erzwungene Opfer (separate Suche, mögliche Suchschwankung).
+Mattwerte stehen gesondert. Alle Rechnungen Tiefe 26, angefordert MultiPV 3.
+Weniger als drei legale Züge: alle legalen Antworten statt erfundener dritter Variante.
+In jeder Rechnung stehen FEN, Tiefe, Bewertung aus Weißsicht und legale SAN-PVs.
+Eine gewonnene Stellung wird nicht als erzwungenes Matt bezeichnet.
+
+| Paar | Eröffnung | Opfer geht | Abstand | Opfer geht nicht | Verlust | Besser | Unterschied |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
+| london | e-london | 4.01 | 0 | -4.53 | 5.07 | O-O | h-Bauer h4 statt h3; auf g5 Rücknahme mit Öffnung der h-Linie |
+| franz-b4 | Französisch | 7.06 | 0 | -1.44 | 4.98 | h4 | Schwarzer Läufer b4 statt e7; von e7 kann er auf g5 schlagen |
+| colle | Colle-System | 6.12 | 0 | -4.81 | 5.48 | b4 | h-Bauer h4 statt h3; auf g5 Rücknahme mit Öffnung der h-Linie |
+| alapin | Sizilianisch: Alapin | 3.79 | 0 | -3.71 | 4.63 | h4 | Schwarzer Läufer b4 statt e7; von e7 kann er auf g5 schlagen |
+| franz-h4 | Französisch | 6.93 | 0 | -1.78 | 2.75 | O-O | h-Bauer h4 statt h3; auf g5 Rücknahme mit Öffnung der h-Linie |
+
+Die Hauptfolge jeder Stellung beginnt mit Lxh7+ und zeigt dann die beste Verteidigung.
+Die getrennten Königswege beginnen jeweils nach Lxh7+ Kxh7 Sg5+ mit Kg8 oder Kg6;
+sie sind bedingte Alternativen, keine Behauptung, Schwarz müsse vorher auf h7 nehmen.
+Bei jedem Gegenbeispiel ist auch die Antwort Lxg5 auf Sg5+ separat berechnet.
+Auch in diesen Zweigen wird die stärkste Fortsetzung zuerst gespeichert, daneben die beiden anderen PVs.
+Keine Aussage über Häufigkeit; alle zehn Beispiele sind konstruierte legale Übungsstellungen.
+
+London-Abgleich: Hauptfilmquelle yh8eWsbQ,
+Zugfolgen-SHA-256 59a928af21cc1d53f0edc7a88a36b9a6f0183b774e78ab9a565a6e558f9d9cab.
+Zusätzliche London-Abweichung; nicht Stellung der gewählten Meisterpartie. Kein Beleg für ihre Häufigkeit.
+Das h7-Muster benötigt daher einen eigenen Abweichungsteil bei KE/KA, keine Änderung der Meisterpartie.
+
+Partiebezug: [Emanuel Lasker – Johann Hermann Bauer, Amsterdam 1889, 1-0](https://en.wikipedia.org/wiki/Lasker_versus_Bauer,_Amsterdam,_1889), Musterzug 15. Lxh7+.
+Doppelläuferopfer als verwandte Erweiterung; nicht identisch mit der Springer-g5-Aufgabe.
+Vollständige Partie und alle Züge bis zur Musterstellung stehen im JSON, legal im Test nachgespielt.
+Nur Stammdaten und Züge übernommen, keine fremden Kommentare.
+
+## Noch offene Belege
+
+MU.3–MU.5: weitere Stellungen, Gegenbeispiele und Partiebezüge je Familie sowie deren Abnahme.
+Nur der Pilot trägt geprüfte Stellungen und eine Partiequelle. Die übrigen Quellenfelder bleiben weg.
+
+Erzeugen: `node tools/kurs-muster.mjs`; bestehende Pilotmessungen bleiben erhalten.
+Prüfen: `node tools/kurs-muster.mjs --check`.
+Neu rechnen (fortsetzbar, genau ein Stockfish mit vier Fäden, keine GPU):
+
+`STOCKFISH=$HOME/.local/bin/stockfish nice -n 15 node tools/kurs-muster.mjs --rechnen /tmp/schachcoach-kurse/muster/t26`
+
+Nach vollständiger Rechnung: `node tools/kurs-muster.mjs --uebernehmen /tmp/schachcoach-kurse/muster/t26/pilot.json`.
+Keine zusätzlichen Pakete. Native Stockfish-Datei nur für die Rechnung; Tests bleiben ohne Engine und Netz.
