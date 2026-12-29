@@ -5,6 +5,8 @@ Aufruf (WSL2, aus dem Repo-Wurzelordner; Stockfish nativ per STOCKFISH oder Stan
   uv run --no-project --with chess python tools/repertoire.py bauen [schwarz|weiss] [--tiefe 12] [--prozesse 6] [--trocken]
   uv run --no-project --with chess python tools/repertoire.py bericht
   uv run --no-project --with chess python tools/repertoire.py pruefen [--tiefe 16] [--n 150]   # eigene Züge tiefer nachprüfen
+  uv run --no-project --with chess python tools/repertoire.py ersetzen [--prozesse 12]
+      # BT.3: eigene Stockfish-Züge, die in linien-wert.json `schwächer` sind, ersetzen; nur der Teilbaum darunter wird neu
 
 Aufbau (Dokumentation: docs/baum.md):
   - Je Farbe ein Graph (Zugumstellungen verschmolzen über den FEN-Schlüssel der ersten vier Felder), Wurzel = Grundstellung.
@@ -560,10 +562,12 @@ class Bauer:
     def familie(nm):
         return nm.split(':')[0].strip() if nm else None
 
-    def nachbereiten(self):
+    def nachbereiten(self, nur=None):
+        """nur = Menge von Knoten-IDs (gezieltes Ersetzen): nur diese Knoten nachbereiten, alle anderen bleiben, wie sie sind"""
         notizen = self.eig
+        liste = [nd for nd in self.liste if nd is not None and (nur is None or nd.id in nur)]
         # Zugumstellungen
-        for nd in self.liste:
+        for nd in liste:
             nd.tr = []
             if len(nd.ank) > 1:
                 for pid, san in nd.ank:
@@ -573,7 +577,7 @@ class Bauer:
                 nd.tr = nd.tr[:4]
         # Übergänge nach Namenswechsel
         ut = {(u['von'], u['nach']): u['t'] for u in self.N.get('uebergaenge', [])}
-        for nd in self.liste:
+        for nd in liste:
             if nd.eltern is None: continue
             P = self.liste[int(nd.eltern, 36)]
             a, b = self.familie(P.nm), self.familie(nd.nm)
@@ -585,7 +589,7 @@ class Bauer:
             if t['side'] != self.seite or t.get('badp', 0) < 0.10: continue
             try: nd = self.knoten_zu(t['line'])
             except Exception: continue
-            if nd is None: continue
+            if nd is None or (nur is not None and nd.id not in nur): continue
             kante = next((k for k in nd.kanten if k['m'] == t['bad']), None)
             if kante is None and nd.eigen: continue
             txt = (f"{t['name'].replace(' – ', ': ')}: {int(round(t['badp']*100))} % der Spieler ziehen hier {de(t['bad'])}. Du antwortest {de(t['punish'])}."
@@ -594,6 +598,7 @@ class Bauer:
         # Notizen von Hand
         for k, e in notizen.items():
             nd = self.knoten.get(k)
+            if nur is not None and (nd is None or nd.id not in nur): continue
             if nd is None:
                 print('  Notiz ohne Knoten:', e.get('pfad', k)); continue
             for src, dst in (('p', 'p'), ('f', 'f'), ('fz', 'fz'), ('fart', 'fa'), ('mu', 'm'), ('u', 'u')):
@@ -603,7 +608,7 @@ class Bauer:
             if e.get('luecke'): nd.lu = True
         # Fallenzüge prüfen (legal, Bewertung am Ende aus Sicht des Nutzers)
         jobs = []; zu = []
-        for nd in self.liste:
+        for nd in liste:
             fz = nd.no.get('fz')
             if not fz: continue
             b = chess.Board()
@@ -620,7 +625,7 @@ class Bauer:
             cp = r['t'][0][1]; w = cp if b.turn == chess.WHITE else -cp
             nd.no['fe'] = int(w if self.seite == 'w' else -w)
         # Hinweise an Fehlerkanten
-        for nd in self.liste:
+        for nd in liste:
             for kt in nd.kanten:
                 z = kt.get('_n')
                 if kt['k'] == 'f' and 'h' not in kt:
@@ -633,7 +638,7 @@ class Bauer:
                         c = kt.get('c')
                         kt['h'] = 'Das ist ein Fehler' + (f': er verliert etwa {c/100:.1f} Bauerneinheiten'.replace('.', ',') if c else '') + '. Hier kannst du ihn bestrafen.'
         # Lektion und Kofferpacken
-        for nd in self.liste:
+        for nd in liste:
             ls = self.W.lektion.get(nd.key)
             if ls: nd.l = ls[0]
             ks = self.W.linie.get(nd.key)
@@ -650,7 +655,7 @@ class Bauer:
     def ausgabe(self):
         sysliste = list(self.S)
         out_k = {}
-        for nd in self.liste:
+        for nd in filter(None, self.liste):
             o = {}
             if nd.sys: o['s'] = sysliste.index(nd.sys)
             if nd.eltern is None or nd.nm != self.liste[int(nd.eltern, 36)].nm:
@@ -686,7 +691,7 @@ class Bauer:
             if nd.eigen and nd.eigen.get('_n') is not None: z.append(nd.eigen['_n'])
             z += [c for _, c, _ in nd.alt]
             return z
-        for nd in self.liste:
+        for nd in filter(None, self.liste):
             for z in ziele(nd):
                 if z.ply != nd.ply + 1: err.append((nd.id, z.id))
                 seen.add(z.id)
@@ -747,6 +752,143 @@ def bauen(farben, tiefe, prozesse, trocken):
             if f not in out and f in old: out[f] = old[f]
     with open(p, 'w', encoding='utf-8') as fh:
         json.dump(out, fh, ensure_ascii=False, separators=(',', ':'))
+    print('geschrieben', p, os.path.getsize(p), 'Bytes')
+
+# ----------------------------------------------------------------------------------------------------------------------
+# Gezielt ersetzen (BT.3): eigene Stockfish-Züge, die in linien-wert.json `schwächer` sind, durch SF.wahl ersetzen und nur
+# den Teilbaum darunter neu bauen. Alle übrigen Knoten behalten Inhalt und ID.
+def einlesen(B, t):
+    """eine Farbe aus repertoire.json zurück in Knoten (Graph, Wahrscheinlichkeiten, Systeme, Namen, Stellungen);
+    B.ausgabe() ergibt danach dieselben Knoten. Gibt {id: Brett} zurück."""
+    K = t['k']; sysliste = list(B.S)
+    B.liste = [None] * (max(int(i, 36) for i in K) + 1); B.knoten = {}
+    def nd_von(i): return B.liste[int(i, 36)]
+    w = t['wurzel']; b0 = chess.Board()
+    r = Knoten(w, fen4(b0), 0, None, 1.0); B.liste[int(w, 36)] = r; B.knoten[r.key] = r
+    brett = {w: b0}; ebene = [w]; ply = 0
+    while ebene:
+        nxt = []
+        for i in ebene:
+            o = K[i]; nd = nd_von(i); b = brett[i]
+            nd.sys = sysliste[o['s']] if 's' in o else None
+            nd.nm = o.get('nm') or (nd_von(nd.eltern).nm if nd.eltern else None)
+            nd.no = dict(o.get('no', {})); nd.u = o.get('u'); nd.tr = list(o.get('tr', [])); nd.lu = bool(o.get('lu'))
+            nd.l = o.get('l'); nd.kf = o.get('kf'); nd.ende = o.get('x')
+            kanten = [(kt['m'], kt['n'], kt.get('a', 0.05), not kt.get('t'), kt.get('k') == 'f') for kt in o.get('g', []) if 'n' in kt]
+            if 'e' in o and 'n' in o['e']: kanten.append((o['e']['m'], o['e']['n'], 1.0, not o['e'].get('t'), False))
+            kanten += [(a['m'], a['n'], 1.0, True, False) for a in o.get('a', [])]
+            for san, ci, share, kan, fehler in kanten:
+                c = nd_von(ci)
+                if c is None:
+                    bb = b.copy(); bb.push_san(san)
+                    c = Knoten(ci, fen4(bb), ply + 1, None, 0.0); B.liste[int(ci, 36)] = c; B.knoten[c.key] = c
+                    brett[ci] = bb; nxt.append(ci)
+                c.p += 1.0 if ply == 0 else nd.p * share
+                if kan and c.eltern is None:
+                    c.eltern = i; c.san = san; c.ank.insert(0, (i, san)); c.fehler_vor = fehler
+                else:
+                    c.ank.append((i, san))
+        for i in ebene:
+            o = K[i]; nd = nd_von(i)
+            for kt in o.get('g', []):
+                k = {x: kt[x] for x in ('m', 'a', 'b', 'c', 'k', 'q', 'gm', 'h') if x in kt}
+                if 'n' in kt: k['_n'] = nd_von(kt['n'])
+                nd.kanten.append(k)
+            if 'e' in o:
+                nd.eigen = {x: o['e'][x] for x in ('m', 'ok', 'q', 'v', 'bs') if x in o['e']}
+                if 'n' in o['e']: nd.eigen['_n'] = nd_von(o['e']['n'])
+            nd.alt = [(a['m'], nd_von(a['n']), a['t']) for a in o.get('a', [])]
+        ebene = nxt; ply += 1
+    return brett
+
+def ersetzen(prozesse=12, tiefe=12):
+    D = lade(); d = json.load(open(os.path.join(ROOT, 'repertoire.json'), encoding='utf-8'))
+    motor = Motor(tiefe, prozesse); sf = L.SF(16); sf.motor()
+    prot = []
+    for farbe, cfg in (('schwarz', SCHWARZ), ('weiss', WEISS)):
+        t = d[farbe]
+        B = Bauer(cfg, farbe, D, motor, sf)
+        brett = einlesen(B, t)
+        probe = B.ausgabe()['k']
+        if probe != t['k']:
+            diff = [i for i in t['k'] if probe.get(i) != t['k'][i]][:5]
+            sys.exit(f'{farbe}: Einlesen gibt nicht dieselben Knoten zurück ({diff})')
+        schwach = []
+        for nd in sorted(filter(None, B.liste), key=lambda n: (n.ply, int(n.id, 36))):
+            if not nd.eigen or nd.eigen['q'] != 'S': continue
+            b = brett[nd.id]; r = L.P.fertig(sf.z, b, b.parse_san(nd.eigen['m']))
+            if r is None: sys.exit(f'{farbe} {nd.id}: Stellung fehlt im Zwischenstand, erst linien-pruef.py rechnen')
+            if r[6] == 's': schwach.append(nd)
+        print(f'== {farbe}: {len(schwach)} schwächere eigene Stockfish-Züge', flush=True)
+        ank0 = {nd.id: len(nd.ank) for nd in filter(None, B.liste)}
+        neu_ids = set(); geloescht = []
+        for W in schwach:
+            if B.liste[int(W.id, 36)] is None: continue   # lag im Teilbaum einer früheren Ersetzung
+            b = brett[W.id]; alt = W.eigen; ch0 = alt.get('_n')
+            praef = B.S[W.sys]['praef'].split() if W.sys in B.S else ()
+            san = sf.wahl(b, praef); u = b.parse_san(san).uci()
+            # alte Kante weg, nicht mehr erreichbare Knoten löschen
+            W.eigen = None
+            if ch0 is not None: ch0.ank = [a for a in ch0.ank if a != (W.id, alt['m'])]
+            erreicht = set(); st = [B.liste[0]]
+            while st:
+                n = st.pop()
+                if n.id in erreicht: continue
+                erreicht.add(n.id)
+                st += [kt['_n'] for kt in n.kanten if kt.get('_n') is not None]
+                if n.eigen and n.eigen.get('_n') is not None: st.append(n.eigen['_n'])
+                st += [c for _, c, _ in n.alt]
+            weg = [n for n in filter(None, B.liste) if n.id not in erreicht]
+            for n in weg:
+                B.liste[int(n.id, 36)] = None; del B.knoten[n.key]; geloescht.append(n.id)
+            for n in filter(None, B.liste):
+                if any(a[0] not in erreicht for a in n.ank):
+                    n.ank = [a for a in n.ank if a[0] in erreicht]
+                if n.eltern is not None and (n.eltern, n.san) not in n.ank:
+                    n.eltern, n.san = n.ank[0]
+            # neuer Zug, Teilbaum darunter wie beim Bauen
+            cps = sf.zug(b, san)
+            e = dict(m=san, q='S', v=max(0, sf.best(b) - cps))
+            if W.fehler_vor:
+                x = motor.batch([(b.fen(), 1, [u])])[0]
+                pv = next((p for uu, _, p in x['t'] if uu == u), None) or (x['x'].get(u) or [0, []])[1]
+                bb = b.copy(); bs = []
+                for uu in pv[:5]:
+                    try: bs.append(bb.san(chess.Move.from_uci(uu))); bb.push(chess.Move.from_uci(uu))
+                    except Exception: break
+                if bs: e['bs'] = bs
+            W.eigen = e; neue = []; n0 = len(B.liste)
+            sysid = W.sys or B.system_erste(san)
+            ch = B.kind(W, b, san, 1.0, sysid, neue)
+            if ch is not None: e['_n'] = ch
+            cur = neue; ply = W.ply + 1
+            for nn, bb in neue: brett[nn.id] = bb
+            while cur:
+                cur = B.ebene(cur, ply); ply += 1
+                for nn, bb in cur: brett[nn.id] = bb
+            neu_ids |= {n.id for n in B.liste[n0:] if n is not None}
+            Bauer.pfad_von.__defaults__[0].clear()
+            prot.append(dict(farbe=farbe, id=W.id, pfad=' '.join(B.pfad_von(W)), alt=alt['m'], neu=san, weg=len(weg),
+                             neu_knoten=len(B.liste) - n0))
+            print(f"  {W.id} {B.deutsch(B.pfad_von(W))}: {alt['m']} -> {san}, {len(weg)} Knoten weg, "
+                  f"{prot[-1]['neu_knoten']} neu", flush=True)
+        neu_ids -= set(geloescht)
+        # Umstellungen der alten Knoten, deren Ankünfte sich geändert haben
+        geaendert = {nd.id for nd in filter(None, B.liste) if nd.id in ank0 and len(nd.ank) != ank0[nd.id]}
+        B.nachbereiten(neu_ids)
+        for nd in filter(None, B.liste):   # bei alten Knoten nur die Umstellungen neu; alles andere bleibt
+            if nd.id in geaendert:
+                nd.tr = [B.deutsch(B.pfad_von(B.liste[int(pid, 36)]) + [san]) for pid, san in nd.ank if pid != nd.eltern][:4]
+        err, n = B.pruefe_graph()
+        if err: sys.exit(f'{farbe}: Fehlkanten {err[:5]}')
+        neu_t = B.ausgabe(); neu_t['muster'] = t['muster']; neu_t['stat'] = t['stat']
+        d[farbe] = neu_t
+        print(f'  {farbe}: {len(geloescht)} Knoten entfernt, {len(neu_ids)} neu, {len(geaendert)} mit geänderten Umstellungen', flush=True)
+    motor.ende(); sf.ende()
+    p = os.path.join(ROOT, 'repertoire.json')
+    with open(p, 'w', encoding='utf-8') as fh:
+        json.dump(d, fh, ensure_ascii=False, separators=(',', ':'))
+    json.dump(prot, open(os.path.join(CACHE, 'repertoire-ersetzen.json'), 'w'), ensure_ascii=False, indent=1)
     print('geschrieben', p, os.path.getsize(p), 'Bytes')
 
 def bericht():
@@ -822,5 +964,6 @@ if __name__ == '__main__':
     if cmd == 'bauen':
         bauen([x for x in a[1:] if x in ('schwarz', 'weiss')], opt('--tiefe', 12), opt('--prozesse', 6), '--trocken' in a)
     elif cmd == 'bericht': bericht()
+    elif cmd == 'ersetzen': ersetzen(opt('--prozesse', 12))
     elif cmd == 'pfade': pfade(a[1], tiefe=opt('--tiefe', 99))
     elif cmd == 'pruefen': pruefen(opt('--tiefe', 16), opt('--n', 150))

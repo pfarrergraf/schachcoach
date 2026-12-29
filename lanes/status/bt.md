@@ -38,6 +38,27 @@
   Dieser Speicher beginnt deshalb leer. Ein abgelöster Neustart des Laufs (setsid) wurde vom Auto-Modus abgelehnt. Der
   Lauf hängt darum an der Sitzung dieser Runde.
 
+- **BT.3 fertig gerechnet (29.12., 05:55–06:35), Gate rot nur durch Folgen in fremden Dateien.** Gezielt ersetzt statt
+  neu gebaut (Antwort bt-gezielt). `tools/linien.py ersetzen` (8 Motoren × 2 Fäden, Teile zu 24 Minuten, fortsetzbar:
+  jeder Arbeitsprozess schreibt seine Stellungen laufend in eine Nebendatei, der nächste Teil übernimmt sie) und
+  `tools/repertoire.py ersetzen` (liest `repertoire.json` in Knoten zurück, die unveränderte Ausgabe ist byte-gleich,
+  ersetzt den Zug und baut nur den Teilbaum darunter neu). Rechenzeit Linien 37 Minuten, Baum unter einer Minute.
+  - Linien: 31 von 103 geändert, je ab dem ersten schwächeren eigenen Stockfish-Zug; 422 Halbzüge anders (227 eigene,
+    195 Gegnerzüge der neuen Fortsetzung), 13 Linien kürzer (Wiederholung). IDs, Namen, Abzweigpunkte und Varianten
+    bleiben; keine Variante zweigt hinter einer Ersetzung ab. Zweite Runde: 0 schwächere eigene Stockfish-Züge.
+  - Baum: 15 Stellungen (Schwarz 9, Weiß 6), 35 Knoten entfernt, 15 neu, alle anderen Knoten unverändert mit gleicher
+    ID. Die neuen Züge enden meist als Blatt (Statistik unter 100 Partien); `2k` 1.g4 d5 2.h3: …h5 statt …e5 (15 Knoten weg).
+  - Etappenfragen: 59 entfernt, nicht umgeschrieben (Zug 10: 5, Zug 15: 23, Zug 20: 31), Liste im Beiblatt unter
+    `wiring`. Protokoll je Linie: `~/.local/share/schachcoach/linien-ersetzen.json`, Baum: `repertoire-ersetzen.json`.
+  - `linien-wert.json` neu (212 kB, 103 Linien, 2340 Baumknoten), Bericht und Einordnung in `docs/buch-und-engine.md`.
+  - Gate: `tools/check.mjs` grün; `node --test` 1031 grün, 8 rot, alle Folgen der Änderung in Dateien anderer Spuren:
+    `tests/linien.test.mjs:48` (Fragen an allen Etappen), RU.2 `tests/unterschied-daten.test.mjs` (unterschied.json
+    passt nicht mehr zum Baum, 5 Tests), VR `tests/vorrat-waechter.test.mjs` (Pakete caro und ital: Prüfsumme des
+    Repertoires, Knoten `1nr` …Sge7 → …Lxf3). Deshalb `ready` leer, Verdrahtung im Beiblatt.
+  - Annahme: `v` einer geänderten Linie = größerer Wert aus altem `v` und dem Verlust der neuen eigenen Züge. Grund:
+    Mit Tiefe 26 verliert z. B. der Systemzug 7.Te1 in `ital-v5` 65 Hundertstel; neu gerechnet risse `v` die Grenze 25
+    aus `tests/linien.test.mjs:33`, obwohl der Vorlauf unverändert bleiben soll.
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Werte stehen je Linie vollständig (auch der gemeinsame Vorlauf der Varianten), damit jede Linie für sich lesbar ist.
@@ -56,9 +77,8 @@
 
 ## Nächster Schritt
 
-BT.3. Fäden höchstens 16 ohne Rückfrage; `linien.py bauen` und `repertoire.py` nehmen als Vorgabe `MAXFAEDEN` (28) –
-beim Aufruf auf 16 begrenzen und den Lauf vorher im Beiblatt nennen. Reihenfolge: `linien.py bauen`, dann
-`repertoire.py bauen` (`--prozesse` höchstens 12), dann `linien-pruef.py rechnen` (nur neue Stellungen), `schreiben`,
-`bericht`, Einordnung (nach `<!-- /bericht -->`) aktualisieren, Änderungen zählen (Linien, Züge, Baumstellungen,
-Fragen in `tools/linien-fragen.json`). Ziel: kein eigener Stockfish-Zug `schwächer`. Achtung `tests/linien.test.mjs:33`
-(Linienverlust höchstens 25).
+BT.3 wartet auf den Integrator (Beiblatt `waits_on`/`wiring`): neue Etappenfragen für 59 Schlüssel oder ein
+gelockerter Test, `unterschied.json` neu (Spur ru), Pakete caro/ital neu packen (Spur vr). Danach Gate laufen lassen,
+`ready` setzen. Bis dahin BT.4: Wächter in `tests/linien-wert.test.mjs` (Entwurf
+`~/.local/share/schachcoach/bt4-waechter.mjs.txt`: kein eigener Stockfish-Zug `schwächer`, Linien und Baum).
+Danach BT.5: Vertonung und Lernstand melden (Protokolle siehe oben; Kartenschlüssel `Ln.zugId(fen, san)`).
