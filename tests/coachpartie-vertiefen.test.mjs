@@ -79,7 +79,7 @@ function schein(zuege,knoepfe){const log=[],Q=[...zuege],K=[...knoepfe];
   say:(t,c='',v=t)=>{log.push({art:'say',t,c,v})},
   ask:()=>{},bar:()=>{},pause:async()=>{},alive:()=>true,de,acts:()=>{},
   input:()=>{const z=Q.shift();if(z===undefined)throw new Error('kein Zug mehr');log.push({art:'input',z});return Promise.resolve({m:{san:z}})},
-  choose:async l=>{const k=K.shift();const x=l.find(y=>y[0]==k);if(!x)throw new Error(`Knopf „${k}“ fehlt: `+l.map(y=>y[0]).join(', '));log.push({art:'choose',k});return x[1]}};
+  choose:async l=>{if(l.some(y=>y[0]==KNOPF.wenn)&&!l.some(y=>y[0]==K[0]))return'weiter';const k=K.shift();const x=l.find(y=>y[0]==k);if(!x)throw new Error(`Knopf „${k}“ fehlt: `+l.map(y=>y[0]).join(', '));log.push({art:'choose',k});return x[1]}};
  return ctx}
 
 test('CO.9 im Ablauf: Folge auf dem Brett mit Sätzen, „übersieht“, bei Wiederholung kurz',async()=>{

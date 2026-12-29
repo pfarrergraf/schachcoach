@@ -1,0 +1,107 @@
+// CO.5 Vertiefen an jeder Stelle (coachpartie-lauf.js vertiefen, coachpartie.js kette/andere): nach jedem Zug, der steht, die Zeile
+// „Warum?“, „Andere Variante“, „Was wäre, wenn …“, „Selbst spielen“, „Weiter“; jedes Angebot kehrt zur Stelle zurück und ändert den Lauf
+// nicht. Werte nur aus dem echten Vorrat vorrat/london.json, keine Rechnung (rechne wirft).
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {Chess} from '../chess.js';import * as Bm from '../baum.js';import * as Co from '../coachpartie.js';import * as Vo from '../vorrat.js';
+import {coachLauf,fallenLauf,vertiefen,deText,KNOPF} from '../coachpartie-lauf.js';
+import {de} from '../explain.js';import {LESSONS} from '../lessons.js';import {WERTE} from './coachpartie-faelle.mjs';
+const lade=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
+const D=lade('repertoire.json'),mensch=lade('human.json'),L=lade('vorrat/london.json');
+const baum={weiss:Bm.baum(D,'weiss'),schwarz:Bm.baum(D,'schwarz')};
+const epd=f=>f.split(' ').slice(0,4).join(' ');
+const fen=s=>{const c=new Chess;for(const x of s.split(' ').filter(Boolean))c.move(x);return c.fen()};
+const nie=()=>{throw new Error('hier darf nicht gerechnet werden')};
+const q={baum,mensch,...Co.vorratQuellen([L]),rechne:nie};
+const ZEILE=[KNOPF.warum,KNOPF.andere,KNOPF.wenn,KNOPF.selbst,KNOPF.weiter];
+
+// Schein-Kontext: zuege = SAN, null (= Knopf raus: „Runde beenden“ bzw. „Zurück zur Stelle“) oder Funktion (fen des Bretts) -> SAN;
+// knoepfe der Reihe nach; steht der nächste nicht in einer Zeile, drückt der Schein „Weiter“. angeboten = alle Knopflisten.
+function schein(zuege,knoepfe){const log=[],Q=[...zuege],K=[...knoepfe];let jetzt=[],brett=null;
+ const ctx={log,angeboten:[],talk:{innerHTML:''},
+  B:{can:null,set(f,o={}){brett=f;log.push({art:'set',fen:f,last:o.last?.san??null})},hint(){}},
+  say:(t,c='',v=t)=>{log.push({art:'say',t,c,v})},ask:()=>{},bar:()=>{},pause:async()=>{},alive:()=>true,de,acts:l=>{jetzt=l},
+  input:side=>{let z=Q.shift();if(z===undefined)throw new Error('kein Zug mehr');if(typeof z=='function')z=z(brett);log.push({art:'input',side,z});
+   if(z===null){setTimeout(()=>jetzt.at(-1)[1](),0);return new Promise(()=>{})}return Promise.resolve({m:{san:z}})},
+  choose:async l=>{ctx.angeboten.push(l.map(y=>y[0]));if(l.some(y=>y[0]==KNOPF.wenn)&&!l.some(y=>y[0]==K[0]))return'weiter';
+   const k=K.shift();if(k===undefined)throw new Error('kein Knopf mehr: '+l.map(x=>x[0]).join(', '));
+   const x=l.find(y=>y[0]==k);if(!x)throw new Error(`Knopf „${k}“ fehlt: `+l.map(y=>y[0]).join(', '));log.push({art:'choose',k});return x[1]}};
+ return ctx}
+const gesagt=ctx=>ctx.log.filter(x=>x.art=='say').map(x=>x.t);
+const sets=ctx=>ctx.log.filter(x=>x.art=='set');
+// Brett vor dem i-ten Druck auf knopf (Stand: das letzte set davor)
+const brettVor=(ctx,k,i=0)=>{let n=-1,b=null;for(const x of ctx.log){if(x.art=='set')b=x;if(x.art=='choose'&&x.k==k&&++n==i)return b}return null};
+
+test('kette: Folge, verlockende Züge (häufig gespielt, mehr als spielbar daneben) und Rangliste aus dem Vorrat',async()=>{
+ const f=fen('d4 e5'),k=await Co.kette(f,'e3',q);
+ assert.deepEqual(k.rang.map(x=>x.san),['dxe5','Nc3','e3']);assert.equal(k.platz,3);assert.deepEqual(k.folge.slice(0,3),['e3','exd4','exd4']);
+ // d5 spielen 10,6 %, c4 5 %: beide Fehler; e3 selbst nicht, dxe5 als bester nicht
+ assert.deepEqual(k.verlockend.map(x=>x.san),['d5','c4']);assert.ok(k.verlockend.every(x=>x.abstand>Co.K.SPIELBAR_CP));
+ assert.ok(k.saetze.includes('Dein Zug e3 steht auf Platz 3.'),k.saetze.join('\n'));assert.ok(k.saetze.includes('d5 kostet 1,6 Bauern.'));
+ // ohne Werte: ein ehrlicher Satz, keine Sackgasse
+ const leer=await Co.kette(fen('a3 a6'),'e4',{rechne:nie});assert.deepEqual(leer.saetze,[Co.FEST.kNichts]);assert.deepEqual(leer.folge,[])});
+
+test('andere: die häufigste andere Antwort zuerst, der Knopf noch einmal die nächste; deine Antwort aus dem Baum',async()=>{
+ const f=fen('d4'),a=await Co.andere(f,'e5',q,{farbe:'weiss',system:'london'}),b=await Co.andere(f,'e5',q,{farbe:'weiss',system:'london',i:1});
+ assert.equal(a.anders,'d5');assert.equal(a.antwort,'Bf4');assert.deepEqual(a.linie.slice(0,2),['d5','Bf4']);assert.equal(b.anders,'Nf6');
+ assert.ok(a.saetze.includes('Statt e5 spielt der Gegner auch d5.')&&a.saetze.includes('d5 kommt in 51 von hundert Partien.'),a.saetze.join('\n'));
+ assert.equal(a.antwortSaetze[0],'Darauf spielst du Bf4.');
+ assert.equal(await Co.andere(fen('a3 a6'),'a6',{rechne:nie},{farbe:'weiss'}),null)});
+
+test('Coach-Partie 1.d4 e5 dxe5: jedes Angebot der Zeile, jedes kehrt zur Stelle zurück, der Lauf bleibt unberührt',async()=>{
+ const stelle=fen('d4 e5 dxe5');
+ const ctx=schein(['dxe5','e3',null],[KNOPF.warum,KNOPF.stelle,KNOPF.andere,KNOPF.stelle,KNOPF.andere,KNOPF.stelle,KNOPF.wenn,KNOPF.stelle,KNOPF.selbst,KNOPF.weiter,KNOPF.fertig]);
+ const e=await coachLauf(ctx,{system:'london',pfad:['d4','e5']},q,{rng:()=>0,ende:2});
+ const S=gesagt(ctx);
+ // die Zeile nach dem Zug, der steht; nach jedem Angebot wieder dieselbe
+ const Z=ctx.angeboten.filter(l=>l.includes(KNOPF.wenn));assert.deepEqual(Z[0],ZEILE);assert.equal(Z.length,6);
+ // Warum?: Folge auf dem Brett ab der Stelle vor dem Zug, dann Rangliste; danach steht das Brett wieder nach dxe5
+ assert.ok(S.includes(deText('So geht es nach dxe5 weiter: Nc6 Nf3 d5 Bf4 Nge7 e3.',de)),S.join('\n'));
+ assert.ok(S.includes('Am stärksten ist hier dxe5.')&&S.includes('Dein Zug dxe5 steht auf Platz 1.'));
+ assert.equal(brettVor(ctx,KNOPF.stelle,0).last,'e3','Folge bis zum Ende vorgeführt');
+ const zurueck=i=>{const L=ctx.log;let n=-1;for(let j=0;j<L.length;j++)if(L[j].art=='choose'&&L[j].k==KNOPF.stelle&&++n==i)return L.slice(j+1).find(x=>x.art=='set')};
+ for(const i of [0,1,2,3])assert.deepEqual([zurueck(i).fen,zurueck(i).last],[stelle,'dxe5'],'zurück zur Stelle nach Angebot '+i);
+ // Andere Variante: zweimal gedrückt, zwei verschiedene Antworten, vorgeführt ab der Stellung vor dem Gegnerzug, mit deiner Antwort
+ assert.ok(S.includes('Statt e5 spielt der Gegner auch d5.')&&S.includes('Statt e5 spielt der Gegner auch Sf6.'),S.join('\n'));
+ assert.ok(S.includes('Darauf spielst du Lf4.'));assert.ok(sets(ctx).some(x=>x.fen==fen('d4 d5 Bf4')&&x.last=='Bf4'));
+ // Was wäre, wenn: e3 geprüft (ungenau, Platz 3 im Vorrat), ohne den Lauf zu ändern
+ const u=await Co.urteilKurz(fen('d4 e5'),'e3',{...q,system:'london'});assert.equal(u.stufe,'ungenau');assert.ok(S.includes(deText(Co.satz(u),de)),S.join('\n'));
+ // Selbst spielen: eigene kleine Runde ab der Stelle, „Zurück zur Stelle“ beendet sie ohne „Du hast die Runde beendet.“
+ assert.ok(S.includes(Co.FEST.selbst));assert.ok(!S.includes(Co.FEST.endeWunsch));
+ assert.equal(e.runden,1);assert.equal(e.abschluss.zuege,1);assert.deepEqual(e.abschluss.abweichungen,[]);
+ assert.ok(!e.gesehen.some(x=>x.endsWith('|Nf6')||x.endsWith('|d5')),'Andere Variante zählt nicht als gesehen: '+e.gesehen)});
+
+test('Selbst spielen: drei eigene Züge ab der Stelle gegen den Coach, ohne Zeile darin, dann zurück zur Stelle',async()=>{
+ const rep=f=>Vo.folgezug(L,f).m;
+ const ctx=schein(['dxe5','dxe5',rep,rep],[KNOPF.selbst,KNOPF.weiter,KNOPF.fertig]);
+ const e=await coachLauf(ctx,{system:'london',pfad:['d4','e5']},q,{rng:()=>0,ende:2});
+ const S=gesagt(ctx),i=S.indexOf(Co.FEST.selbst),j=S.indexOf(Co.FEST.selbstEnde);
+ assert.ok(i>=0&&j>i,S.join('\n'));assert.equal(ctx.log.filter(x=>x.art=='input').length,4);
+ assert.equal(ctx.angeboten.filter(l=>l.includes(KNOPF.wenn)).length,2,'Zeile nur in der Partie, nicht in „Selbst spielen“');
+ const L_=ctx.log,k=L_.findIndex(x=>x.art=='say'&&x.t==Co.FEST.selbstEnde),b=L_.slice(k).find(x=>x.art=='set');
+ assert.deepEqual([b.fen,b.last],[fen('d4 e5 dxe5'),'dxe5']);assert.equal(e.abschluss.zuege,1)});
+
+test('Keine Zeile vor dem zweiten Versuch (nochmal): sie verriete den Zug',async()=>{
+ const rechne=(f,{alle=false}={})=>{const r=WERTE[epd(f)+'|'+(alle?'a':'')];if(!r)throw new Error('Wert fehlt: '+f);return r};
+ const ctx=schein(['Bf4','Bf4'],[KNOPF.zurueck,KNOPF.weiter,KNOPF.fertig]);
+ await coachLauf(ctx,{system:'london',pfad:['d4','e5']},{baum,rechne},{rng:()=>0,ende:2});
+ const A=ctx.angeboten;assert.deepEqual(A[0],[KNOPF.zurueck]);
+ // nach dem Zeigen (dxe5 steht) ersetzt die Zeile den Knopf „Weiter“
+ assert.deepEqual(A[1],ZEILE);
+ assert.ok(!A.some(l=>l.includes(KNOPF.weiter)&&!l.includes(KNOPF.wenn)),'kein einzelnes „Weiter“ mehr')});
+
+test('Fallen-Runde Englund-Gambit: die Zeile auch dort, „Warum?“ und zurück zur Stelle',async()=>{
+ const f=Co.falleAusLektion(LESSONS.find(l=>l.id=='englund')),V=Co.varianten(f,{baum,mensch}),v=V[0],eig=v.linie.filter((_,i)=>i%2==0);
+ const ctx=schein(eig,[KNOPF.warum,KNOPF.stelle,KNOPF.fertig]);
+ const e=await fallenLauf(ctx,f,q,{varianten:[v],rng:()=>0});
+ // die Linie beginnt mit 1.d4: die erste Zeile steht nach d4 (gleich gut wie e4 und c4, kein „Platz 3“ bei gleichem Wert)
+ const S=gesagt(ctx);assert.ok(S.includes(deText('So geht es nach d4 weiter: Nf6 Bf4 e6 Nf3 d5 e3.',de)),S.join('\n'));
+ assert.ok(!S.some(t=>/Platz|0,0/.test(t)),S.join('\n'));
+ assert.ok(ctx.angeboten.filter(l=>l.includes(KNOPF.wenn)).length>=eig.length);
+ const k=ctx.log.findIndex(x=>x.art=='choose'&&x.k==KNOPF.stelle),b=ctx.log.slice(k).find(x=>x.art=='set');
+ assert.deepEqual([b.fen,b.last],[fen('d4'),'d4']);assert.equal(e.bestanden[0],true)});
+
+test('vertiefen ist allein aufrufbar (andere Abläufe): Stelle ohne Gegnerzug, keine „Andere Variante“',async()=>{
+ const ctx=schein([],[KNOPF.warum,KNOPF.stelle,KNOPF.weiter]);
+ const w=await vertiefen(ctx,{fen:fen('d4 e5'),zug:'dxe5',farbe:'weiss',system:'london'},q);
+ assert.deepEqual(w,['warum']);assert.deepEqual(ctx.angeboten[0],ZEILE.filter(k=>k!=KNOPF.andere));
+ assert.equal(sets(ctx).at(-1).fen,fen('d4 e5 dxe5'))});

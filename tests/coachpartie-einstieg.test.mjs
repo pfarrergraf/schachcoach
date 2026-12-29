@@ -39,7 +39,7 @@ test('Übung einer Lektion ohne Falle: der Kopf nennt keine Falle, kein „Er ka
  const V=[{linie:pfad,quelle:'lektion',zug:null},{linie:['d4','Nf6','Bf4','d5','e3'],quelle:'lektion',zug:null}];
  const Q=['d4','Bf4','e3','d4','Bf4','e3'],K=[Co.KNOPF_FALLE.naechste,KNOPF.fertig],log=[],koepfe=[];let jetzt=[];
  const ctx={talk:{set innerHTML(h){koepfe.push(h)}},B:{can:null,set(){}},say:t=>log.push(t),ask:()=>{},bar:()=>{},pause:async()=>{},alive:()=>true,de,
-  acts:l=>{jetzt=l},input:()=>Promise.resolve({m:{san:Q.shift()}}),choose:async l=>{const k=K.shift(),x=l.find(y=>y[0]==k);assert.ok(x,'Knopf fehlt: '+k);return x[1]}};
+  acts:l=>{jetzt=l},input:()=>Promise.resolve({m:{san:Q.shift()}}),choose:async l=>{if(l.some(y=>y[0]==KNOPF.wenn)&&!l.some(y=>y[0]==K[0]))return'weiter';const k=K.shift(),x=l.find(y=>y[0]==k);assert.ok(x,'Knopf fehlt: '+k);return x[1]}};
  const e=await fallenLauf(ctx,f,{baum,rechne:nie},{varianten:V,rng:()=>0});
  assert.deepEqual(e.bestanden,[true,true]);assert.equal(koepfe.length,2);
  assert.ok(koepfe.every(h=>!/Falle/.test(h)&&/der Coach spielt die Züge der Gegenseite/.test(h)),koepfe.join('\n'));
@@ -63,7 +63,7 @@ test('Übung ohne Falle, Nebenzug: Wahl „Zurück zur Hauptvariante“ (nicht �
  const Q=['d4','Nf3',null],K=[Co.WAHL.meine,KNOPF.fertig],log=[],knoepfe=[],koepfe=[];let jetzt=[];
  const ctx={talk:{set innerHTML(h){koepfe.push(h)}},B:{can:null,set(){}},say:t=>log.push(t),ask:()=>{},bar:()=>{},pause:async()=>{},alive:()=>true,de,acts:l=>{jetzt=l},
   input:()=>{const z=Q.shift();if(z===null){setTimeout(()=>jetzt.find(x=>x[0]==KNOPF.beenden)[1](),0);return new Promise(()=>{})}return Promise.resolve({m:{san:z}})},
-  choose:async l=>{knoepfe.push(...l.map(y=>y[0]));const k=K.shift(),x=l.find(y=>y[0]==k);assert.ok(x,'Knopf fehlt: '+k+' in '+l.map(y=>y[0]));return x[1]}};
+  choose:async l=>{if(l.some(y=>y[0]==KNOPF.wenn)&&!l.some(y=>y[0]==K[0]))return'weiter';knoepfe.push(...l.map(y=>y[0]));const k=K.shift(),x=l.find(y=>y[0]==k);assert.ok(x,'Knopf fehlt: '+k+' in '+l.map(y=>y[0]));return x[1]}};
  const e=await fallenLauf(ctx,f,{baum,wert:p=>W[Co.epd(p)]??null,rechne:nie},{varianten:[{linie:pfad,quelle:'lektion',zug:null}],rng:()=>0});
  assert.ok(knoepfe.includes(Co.WAHL.haupt)&&!knoepfe.includes(Co.WAHL.falle),knoepfe.join(' | '));
  assert.deepEqual(e.bestanden,[null]);assert.ok(log.includes(Co.FEST.linieVerlassen),log.join('\n'));
