@@ -1,7 +1,7 @@
 {
   "lane": "kz",
-  "ready": "c1e28c8",
-  "done": false,
+  "ready": "d2773ff",
+  "done": true,
   "waits_on": [],
   "wiring": [
     "sw.js: Cache-Version C (und FASSUNG in app.js) erhöhen – KZ.8 ändert kinder/ansicht.js, kinder/lauf.js, kinder/kinder.css, kinder/pruefung.json und trägt kinder/stufen/0.json bis 4.json selbst in F ein (66c2c1f; 4.json und absicht.json aus main beim Merge c1e28c8, je einmal, getestet in tests/kz8.test.mjs gegen M.DATEIEN). Die Kinder-Dateien stehen damit alle in F – nicht noch einmal eintragen, cache.addAll scheitert an Dubletten (1 Zeile)",
@@ -11,10 +11,10 @@
     "Ton: feste Kindersätze brauchen Clips (voice.js zerlegt Texte in bekannte Sätze, ein Clip je Satz genügt): kinder/ansicht.js naechster(), BALD, wegHtml; kinder/lauf.js SATZ (frage, nein, los, weiter, spaeter, richtig, falsch, loesung, fehlt; neu KZ.4: nochmal, hilfe, zeigen, gleich, frueher, neu, gelernt, abbruch); Sätze aus kinder/pruefung.json (text, hilfe, warum, wahl; KL), ergebnis().satz (KL) und die Lektionstexte von KL (text, hilfe, warum, ziel). neu KZ.5: kinder/lauf.js PSATZ (start, startS, leichter, schwerer, sieg, niederlage, patt, remis, aufgehoert, staerker, schwaecher, warnAus, warnAn, droht.*, warn.*, gut.*, ueben.*, probier, besser, besserSchlag, nichtBesser; sieg/niederlage/remis/patt auch mit angehängtem staerker/schwaecher, je Satz ein Clip genügt), dazu die Texte von G.warnung() in kinder/gegner.js (KG.2 ist auf main). neu KZ.8: SATZ.nochmalKurz („Versuch es noch einmal.“); geänderte Texte in kinder/pruefung.json: ungedeckt text („Welche schwarze Figur wird von niemandem beschützt?“) und hilfe, ungedeckt-3 warum. Die Gründe aus grund() in kinder/lauf.js nennen Felder und laufen über die Sprachausgabe des Geräts (kz-q1), keine Clips nötig. Die Elternseite (KZ.6) wird nicht gesprochen und braucht keine Clips. Bis dahin stumm, Text sichtbar"
   ],
   "questions": [],
-  "next": "KZ.7 Prüfung im Browser (TASKS.md Abschnitt KZ): 390×800 und 820×1180, hell und dunkel, vom ersten Öffnen bis zum Ende der Prüfung und einer echten Lektion; Wechsel der Zugänge ohne Datenverlust. Befund in lanes/status/kz.md, docs/kinder.md nachziehen. Neues Skript tests/kz7-sicht.mjs aus kz3-sicht (Prüfung), kz8-sicht (Lektion) und kz1-sicht (Zugänge); Server python3 -m http.server 8983 --bind 127.0.0.1 im Hintergrund, per PID beenden. Nebenbei: tests/kz4-sicht.mjs spielt Lektionen per Route in stufen.js ein, die seit den echten Dateien nicht mehr greift – auf echte Lektion (turm-1) umstellen.",
+  "next": "Spur fertig: alle Punkte KZ.1–KZ.8 abgehakt, KZ.7 in d2773ff (Befund in lanes/status/kz.md). Offen nur die Verdrahtung unter wiring (Integrator) und Lektionen für Stufe 5 und 6 (KL; wer die Prüfung ganz richtig hat, landet dort bei „Das kommt sehr bald.“). Browserprüfung erneut: Server python3 -m http.server 8983 --bind 127.0.0.1, dann node tests/kz7-sicht.mjs [hell|dunkel] [breite höhe].",
   "round": {
-    "turns": 14,
-    "minutes": 10,
+    "turns": 60,
+    "minutes": 45,
     "account": "c1"
   }
 }
