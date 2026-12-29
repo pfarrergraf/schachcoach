@@ -66,7 +66,7 @@ function sitzung(ctx,warte,Q={},titel=''){let raus=false,vor=null;const weck=[];
  const S={alive,acts,
   // Nach dem Zuschauen steht über den Fragen der Titel des Wegs, nicht die Überschrift des letzten Abschnitts (VT.8 g)
   zeige:async F=>{if(F)await Fo.zeige({...ctx,acts,alive},F,warte);vor=null;alive();ctx.line(titel);acts([])},
-  input:async side=>{acts([]);const r=await Promise.race([ctx.input(side),bisRaus().then(()=>null)]);ctx.B.can=null;alive();acts([]);return r},
+  input:async side=>{acts([]);const r=await Promise.race([ctx.input(side),bisRaus().then(()=>null)]);ctx.B.can=null;alive();ctx.ask('');acts([]);return r},
   choose:async l=>{const v=await Promise.race([ctx.choose([...l,[RAUS_T,Raus]]),bisRaus().then(()=>Raus)]);if(v===Raus)raus=true;alive();return v},
   sag:(t,c='',stumm=false)=>ctx.say(de(t),c,stumm?null:undefined),
   frage:t=>ctx.ask(de(t)),

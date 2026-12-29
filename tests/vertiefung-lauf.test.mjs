@@ -82,6 +82,9 @@ test('Ausspielen: Antworten nach Anteil gewichtet, Weg bis zum Ende oder Stelle 
  const A=attrappe();const r=await Vl.ausspielen(A.ctx,ENG,{...opt,rng:()=>0});assert.equal(r.gefragt,3);assert.equal(r.richtig,3);assert.ok(A.log.some(t=>t.startsWith('Du bist dem Weg bis zum Ende gefolgt.')));
  const F=attrappe({zug:'a3'});const f=await Vl.ausspielen(F.ctx,ENG,{...opt,rng:()=>0});assert.equal(f.verfehlt.length,1);assert.deepEqual({soll:f.verfehlt[0].soll,ist:f.verfehlt[0].ist},{soll:'Nf3',ist:'a3'});
  assert.ok(F.log.includes('Hier bist du vom Weg abgewichen. Der Weg war: Sf3.'));assert.equal(F.ctx.B.pfeile.length,2);assert.equal(epd(F.ctx.B.fen),epd(f.verfehlt[0].fen));gesprochenOk([...A.gesagt,...F.gesagt]);
+ // VT.6: nach der Abweichung steht keine Zugfrage mehr über „Noch einmal“ (Browserbefund 390×844: „Dein Zug?“ blieb stehen)
+ let frage='';const offen=[];const G=attrappe({zug:'a3',wahl:l=>{if(l[0][0]=='Noch einmal')offen.push(frage)}});G.ctx.ask=t=>{frage=t};
+ await Vl.ausspielen(G.ctx,ENG,{...opt,rng:()=>0});assert.deepEqual(offen,['']);
  // Noch einmal: zweite Partie mit anderer Antwort
  let k=0;const N=attrappe({wahl:l=>l[0][0]=='Noch einmal'?(k++?0:1):undefined});const q=[.99,0];const s=await Vl.ausspielen(N.ctx,ENG,{...opt,rng:()=>q.shift()});assert.equal(k,2);assert.ok(s.gefragt>=4)});
 
