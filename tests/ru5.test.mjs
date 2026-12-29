@@ -65,6 +65,14 @@ test('Verwechslung in Sparring, Kofferpacken und Zugkarten landet als Paar in de
  assert.equal(V.art,'auch');assert.deepEqual(B2.ctx.stand.ru?.p||{},{});
  const C=attrappe({stand:undefined}),h3=Bm.ruHilfe(C.ctx,Ur,fall.H,{side:'w',fen:fall.s.fen});assert.ok(await h3.falsch(m,{spielen:false}),'ohne Lernstand läuft es weiter')});
 
+test('Verwechslung auf einer Musterkarte (musterLauf) landet ebenfalls als Paar in der Tabelle',async()=>{let fall=null;
+ for(const B of [BW,BS])for(const k of Bm.musterAlle(B).filter(k=>k.eigenerZug)){const g=Ur.karteGruende(D,B,k).g,v=g?.verwandte.find(v=>v.legalHier&&v.dortHier&&v.dortHier.art!='auch');
+  if(v){const zug=san(k.fen,Ur.stellungen(B).ix.get(v.id).zt),K=Ur.musterKette(D,B,k,zug);if(K.gespielt?.art=='verwandte'){fall={B,k,zug,K};break}}}
+ assert.ok(fall,'eine Musterkarte mit Verwechslung');const {B,k,zug,K}=fall,st=Ln.neuerStand();let html='';
+ const ctx={B:{set(){},hint(){},arrows(){}},ru:D,de:s=>s,pause:async()=>{},alive(){},acts(){},say(){},ask(){},stand:st,talk:{set innerHTML(h){html=h},get innerHTML(){return html}},
+  choose:async l=>l.at(-1)[1],input:async()=>({m:{san:zug}})};
+ await Bm.musterLauf(ctx,B,{id:k.id});const kk=Ur.zwSchluessel(B.farbe,Ur.epd(k.fen),K.gespielt.ep);assert.equal(st.ru.p[kk]?.n,1,kk)});
+
 // Übung: input spielt richtig, außer in den Stellungen aus falschIn (dort den Zug der anderen Stellung)
 async function lauf(paar,{falschIn=[],tipp=false,seed=1,stand=null,jetzt=null}={}){const A=attrappe();if(stand)A.ctx.stand=stand;const G=Ur.zwGruppe(BW,paar),gefragt=[];
  A.ctx.input=async()=>{const fen=A.ctx.B.fen,x=G.find(g=>g.fen==fen);gefragt.push(x.ep);if(tipp)A.knopf('Tipp')[1]();

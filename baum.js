@@ -356,18 +356,17 @@ export async function zwillingWahl(ctx,B,Ur){stil();const {talk,stand,acts,say,d
 export async function zwillingLauf(ctx,B,paar,{rng=Math.random}={}){stil();const {B:Br,say,ask,acts,input,choose,pause,alive,de,talk,stand,save}=ctx,side=B.seite,D=ctx.ru||null,
   Ur=D?await import('./unterschied.js').catch(()=>null):null;alive();if(!Ur)return null;
  const G=Ur.zwGruppe(B,paar,zwOffen(stand,B.farbe));if(!G){say(Ur.ZW.fehlt);return null}
- const Z=Ur.ZW,mit=(t,z)=>de(t.replace('{zug}',z)),o=[...G];for(let i=o.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
- talk.innerHTML=`<div class="bm"><h3>Ähnliche Stellungen</h3><div class="sub">${esc(G.length>2?Z.trio:Z.start)}</div></div>`;say(G.length>2?Z.trio:Z.start);
+ const Z=Ur.ZW,mit=(t,z)=>de(t.replace('{zug}',z)),nah=()=>talk.lastElementChild?.scrollIntoView?.({block:'nearest'}),sg=(t,c)=>{say(t,c);nah()},o=[...G];for(let i=o.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+ talk.innerHTML=`<div class="bm"><h3>Ähnliche Stellungen</h3><div class="sub">${esc(G.length>2?Z.trio:Z.start)}</div></div>`;sg(G.length>2?Z.trio:Z.start);
  let fehler=0,tipp=false;
  for(const x of o){Br.set(x.fen,{side});ask(Z.frage);let h=false;const H=Ur.hilfe(D,B,x.fen,x.zug),hf=ruHilfe({...ctx,stand:null},Ur,H,{side,fen:x.fen,von:x.zt.slice(0,2)});
   acts([['Tipp',()=>{h=tipp=true;return hf.tipp()}]]);const t0=Date.now(),{m}=await input(side);alive();Br.can=null;acts([]);ask('');
   const ok=norm(m.san)==norm(x.zug);if(stand)Ln.log(stand,{k:'a',id:`zw|${B.farbe}|${x.ep}`,y:'zwilling',o:ok?1:0,s:Math.round((Date.now()-t0)/1e3),...(h?{h:1}:{}),...(ok?{}:{f:1}),kp:'eroeffnung'});
   if(ok){say(Z.richtig,'good');hf.nah();await pause(700);alive();continue}
   fehler++;await hf.falsch(m,{spielen:false});alive();const c=new Chess(x.fen),mm=c.move(x.zug);Br.set(c.fen(),{side,last:mm});say(mit(Z.falsch,x.zug),'trap');hf.nah();await choose([['Weiter',1,1]]);alive()}
- const U=Ur.zwUnterschied(B,G);if(U){say(Z.unterschied);say(U.text)}
- say(Z.wechsel);for(let r=0;r<2;r++)for(const x of G.slice(0,2)){Br.set(x.fen,{side});if(U)Br.hint?.(U.felder);if(!r)say(mit(Z.hier,x.zug));await pause(r?1100:1600);alive()}
- const e=stand?zwDurchgang(stand,paar,{fehler,tipp}):null;say(fehler?Z.fehler:tipp?Z.mitTipp:e?.s?Z.sicher:Z.morgen,fehler?'':'good');save?.();
- talk.lastElementChild?.scrollIntoView?.({block:'nearest'});
+ const U=Ur.zwUnterschied(B,G);if(U){sg(Z.unterschied);sg(U.text)}
+ sg(Z.wechsel);for(let r=0;r<2;r++)for(const x of G.slice(0,2)){Br.set(x.fen,{side});if(U)Br.hint?.(U.felder);if(!r)sg(mit(Z.hier,x.zug));await pause(r?1100:1600);alive()}
+ const e=stand?zwDurchgang(stand,paar,{fehler,tipp}):null;sg(fehler?Z.fehler:tipp?Z.mitTipp:e?.s?Z.sicher:Z.morgen,fehler?'':'good');save?.();
  return{fehler,tipp,sicher:!!e?.s,n:G.length}}
 // Einstieg aus „Mein Repertoire“: Liste, dann die Übung zum gewählten Paar
 export async function zwillinge(ctx,B,opt={}){const Ur=ctx.ru?await import('./unterschied.js').catch(()=>null):null;ctx.alive();if(!Ur){ctx.say('Die Daten zu ähnlichen Stellungen sind nicht geladen.');return null}
@@ -401,7 +400,7 @@ export async function musterLauf(ctx,B,{id=null,n=6,rng=Math.random}={}){stil();
   let K=null;
   if(k.eigenerZug){K=Ur.musterKette(D,B,k,null);const mk=K.merkmal;if(mk&&!(k.x||'').includes(mk)&&!(k.f||'').includes(mk))sag(mk);
    ask(Ur.KARTE.frage,'');acts([['Tipp',()=>ctx.hint?.(new Chess(k.fen).move(k.sollZug).lan.slice(0,2))]]);const {m}=await input(side);alive();Br.can=null;acts([]);ask('');gefragt++;
-   const san=m?.san||null;K=Ur.musterKette(D,B,k,san);let mm=null;try{mm=san&&new Chess(k.fen).move(san)}catch{}
+   const san=m?.san||null;K=Ur.musterKette(D,B,k,san);if(K.gespielt?.art=='verwandte')zwMerken(ctx.stand,B.farbe,K.gespielt.hier,K.gespielt.ep);let mm=null;try{mm=san&&new Chess(k.fen).move(san)}catch{}
    const gesucht=Ur.KARTE.gesucht.replace('{zug}',k.sollZug);
    if(musterPruefe(k,san)){richtig++;await sp(Ur.KARTE.richtig,'good')}
    else if(K.gespielt?.art=='auch')await sp(K.gespielt.saetze[0]);

@@ -307,7 +307,7 @@ export function musterKette(D,B,k,san){const {id,g}=karteGruende(D,B,k),m=san&&z
  const n=id&&B.K[id],S=g?stellungen(B):null;let gespielt=null;
  if(m&&!richtig){const v=g?.verwandte.find(v=>v.legalHier&&S.ix.get(v.id)?.zt==uci(m));
   if(v?.dortHier?.art=='auch'||(n?.e?.ok||[]).some(x=>norm(x)==norm(m.san)))gespielt={art:'auch',saetze:[fuell(KARTE.auch,{zug:m.san,soll:k.sollZug})]};
-  else if(v){const h=v.dortHier;gespielt={art:'verwandte',id:v.id,saetze:[fuell(KARTE.aehnlich,{zug:m.san}),...(h?.saetze.slice(0,1)||[])],...(h?.folge?{folge:h.folge,ergebnis:h.ergebnis||null}:{})}}}
+  else if(v){const h=v.dortHier;gespielt={art:'verwandte',id:v.id,ep:epd(S.ix.get(v.id).fen),hier:epd(k.fen),saetze:[fuell(KARTE.aehnlich,{zug:m.san}),...(h?.saetze.slice(0,1)||[])],...(h?.folge?{folge:h.folge,ergebnis:h.ergebnis||null}:{})}}}
  const jetzt=g?.jetzt||[],ab=jetzt.length?1:0;
  return{richtig,auch:gespielt?.art=='auch',merkmal:g?.merkmal||null,jetzt,gespielt,weiter:folgeSaetze(k,ab),weiterAb:ab,verwandte:g?.verwandte||[]}}
 // „Unterschied zeigen“: die ersten n Verwandten der Kartenstellung, aus Sicht der Verwandten (das Brett zeigt sie):
