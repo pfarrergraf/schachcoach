@@ -1,19 +1,19 @@
 {
  "lane": "kg",
- "ready": "5790291",
- "ready_base": "701c0c1",
+ "ready": "d9a70ce",
+ "ready_base": "91f6169",
  "done": false,
  "waits_on": [],
  "wiring": [
   "tests/syntax.test.mjs, 1 Zeile: kinder/*.js in die Liste der geprüften Module aufnehmen (wie lessons/ und kapitel/); heute prüft der Test kinder/gegner.js nicht.",
-  "TASKS.md, Schnittstelle der Kinder-Spuren, 1–2 Zeilen (und docs/kinder.md durch KZ), nur Zusätze: zug(fen, {staerke, rng, rechne, gedaechtnis}) – gedaechtnis ist ein Objekt je Partie (nötig für „nie mehr als eine geschenkte Figur in vier Zügen“); ab Stärke 6 mit rechne kommt ein Promise, Aufrufer immer await; rechne(fen, {multi, depth}) hat die Form von analyse() in engine.js, in der App (fen, o) => analyse(fen, {...o, bg: true}). anpassen(staerke, ergebnis) bleibt wie festgelegt; die Stärke kann ±0,25 tragen (erster Sieg/erste Niederlage), Anzeige rundet. Einzelheiten in docs/kinder-gegner.md.",
+  "TASKS.md, Schnittstelle der Kinder-Spuren, 1–2 Zeilen (und docs/kinder.md durch KZ), nur Zusätze: zug(fen, {staerke, rng, rechne, gedaechtnis}) – gedaechtnis ist ein Objekt je Partie (nötig für „nie mehr als eine geschenkte Figur in vier Zügen“); ab Stärke 6 mit rechne kommt ein Promise, Aufrufer immer await; rechne(fen, {multi, depth}) hat die Form von analyse() in engine.js, in der App (fen, o) => analyse(fen, {...o, bg: true}). anpassen(staerke, ergebnis) bleibt wie festgelegt; die Stärke kann ±0,25 tragen (erster Sieg/erste Niederlage), Anzeige rundet. warnung(fen, uci, {gedaechtnis}) – dritter Parameter optional, ein eigenes Objekt je Partie für das Kind; höchstens drei Warnungen, dieselbe Frage zählt nicht neu; Rückgabe {art:'matt'|'dame'|'figur', felder, text:{k8,k5}}. Einzelheiten in docs/kinder-gegner.md.",
   "sw.js (Dateiliste, durch KZ oder Integrator): kinder/gegner.js aufnehmen, sobald die Kinderansicht ihn lädt."
  ],
  "questions": [],
- "next": "KG.2 warnung(fen, uci) in kinder/gegner.js: nur echte grobe Fehler (Figur ungedeckt eingestellt, Dame angegriffen, Matt in einem Zug zugelassen), höchstens dreimal je Partie (Zähler in einem Gedächtnis-Objekt wie bei zug), nennt den Grund, nicht den besseren Zug; Rückgabe null oder {art, felder, text:{k8}} (Sprache wie KL: kurze Sätze, höchstens 12 Wörter). Bausteine: einschaetzen(fen) (netto, verlustZiel/verlustRest) und geschenkt(fen, uci) (Abtausch oder beste Antwort, zwei Halbzüge); für 'Matt zugelassen' gegnerMatt(fen, uci). Tests in tests/kg-warnung.test.mjs. Danach KG.3 (Aufgaben aus ~/.local/share/schachcoach/puzzle.csv, vorhanden, 1,2 GB). Turnier/Messung nur neu rechnen, wenn KIND/ENGINE in gegner.js geändert werden (node tests/kg-turnier.mjs --partien 200 --aus tests/kg-turnier-ergebnis.mjs, dann --messung 40 --aus tests/kg-messung-ergebnis.mjs; zusammen etwa 14 min bei 8 Fäden).",
+ "next": "KG.3 Aufgaben: tools/kinder-aufgaben.mjs liest ~/.local/share/schachcoach/puzzle.csv (Lichess, CC0, 1,2 GB; gestreamt, Spalten zuerst mit head prüfen), je Thema matt1 ungedeckt gabel fesselung spiess abzug grundreihe schaefermatt mindestens 120 Aufgaben, Wertung 400–1000, kurze Lösung, wenige Figuren zuerst, Schwierigkeit 1..5, Eindeutigkeit mit Stockfish geprüft (höchstens 8 Fäden, Engine wie KL), schreibt kinder/aufgaben.json ({v, themen:{<thema>:[[id, fen, zuege, schwierigkeit]]}}, höchstens 250 kB); Lizenzzeile in docs/lizenzen.md (laut KG-Grenzen erlaubt); Tests tests/kg-aufgaben.test.mjs. Turnier/Messung nur neu rechnen, wenn KIND/ENGINE in gegner.js geändert werden (node tests/kg-turnier.mjs --partien 200 --aus tests/kg-turnier-ergebnis.mjs, dann --messung 40 --aus tests/kg-messung-ergebnis.mjs; zusammen etwa 14 min bei 8 Fäden).",
  "round": {
-  "turns": 120,
-  "minutes": 150,
+  "turns": 30,
+  "minutes": 35,
   "account": "c1"
  }
 }
