@@ -4,16 +4,8 @@
   "done": false,
   "waits_on": [],
   "wiring": [
-    {
-      "datei": "sw.js / app.js",
-      "was": "Cache-Name C in sw.js und FASSUNG in app.js anheben (sc-50 -> nächste): neue Dateien unterschied.js und unterschied.json in der Dateiliste, baum.js/app.js geändert",
-      "zeilen": 2
-    },
-    {
-      "datei": "docs/baum.md",
-      "was": "ctx von musterLauf um ru (unterschied.json) und widerlege(fen, san) -> Folge aus widerlegung.js ergänzen; Muster-Karten sprechen Titel/Text/Falle, Erklärkette und Knopf 'Unterschied zeigen' (Details lanes/status/ru.md, RU.3)",
-      "zeilen": 3
-    }
+    "sw.js / app.js: Cache-Name C in sw.js und FASSUNG in app.js anheben (sc-50 -> nächste), weil unterschied.js und unterschied.json neu in der Dateiliste stehen und baum.js/app.js geändert sind (2 Zeilen)",
+    "docs/baum.md: ctx von musterLauf um ru (unterschied.json) und widerlege(fen, san) -> Folge aus widerlegung.js ergänzen; Muster-Karten sprechen Titel/Text/Falle, Erklärkette und Knopf 'Unterschied zeigen' (Details lanes/status/ru.md, RU.3) (3 Zeilen)"
   ],
   "questions": [],
   "next": "RU.9 (TASKS: nach RU.3 einschieben). Prüfen: git cat-file -e main:linien-wert.json (Spur bt; am 29.12. 03:00 noch nicht auf main). Fehlt sie: mit linien.json arbeiten (je Linie z = Zugfolge, q = Quelle je Halbzug als Buchstabe, th = Buchende in Zügen, e = Bewertung, v/p weitere Felder; Felder in docs/kette.md bzw. tools/linien.py nachsehen). Umsetzen in kette.js (Kofferpacken, Zugliste; Satz bei kette.js:165 'Bis Zug {th} ist das Theorie. Danach schlägt die Engine …' ersetzen durch Tiefe und Bewertung) und baum.js (Sparring): (a) Buchende in der Zugliste markieren mit Bewertung in Worten, (b) jeder Zug antippbar mit Herkunft und Bewertung (Engine-Zug: Zweitbester mit Abstand, sofern Daten da; sonst nur was linien.json hergibt), (c) Satz zum Buchende mit Tiefe/Bewertung, (d) Übersicht je System in 'Mein Repertoire' (Zahl der Linien, Buchtiefe kürzeste/mittlere/längste, Bewertung am Buchende). Neue feste Sätze als Liste exportieren (RU.6). Tests tests/ru9*.test.mjs. Danach RU.4 (Sparring/Kofferpacken: Tipp in Stufen, Verwechslung über Ur.musterKette-Logik bzw. gruende(), kurzer Unterschied-Satz nach richtigem Zug). Hinweise: unterschied.js in baum.js nur dynamisch laden (await import), statisch ist ein Ladering (siehe Statusbericht RU.3). In app.js arbeitet Spur be: nur Repertoire-Stellen. ready erst wieder nach RU.6.",
