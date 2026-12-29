@@ -37,7 +37,7 @@
   Wiederholung: Stellen mit Fehlversuch werden Karten (Art `kind`) in einem eigenen lernen.js-Stand `sc-kinder-karten` je
   Zugang (nicht `schachcoach-lernen`, das app.js als LZ im Speicher hält und beim nächsten save() überschriebe); höchstens zwei
   fällige zu Beginn der nächsten Lektion. Probelektionen (`probe:true`) zeigen nur den ruhigen Satz, nichts wird abgehakt.
-  Gate grün: 1217/1217, check ohne Fehler (3 Hinweise wie auf main).
+  Gate grün: 1218/1218, check ohne Fehler (3 Hinweise wie auf main).
 - Browser (tests/kz4-sicht.mjs, neu; Lektion per Route in stufen.js eingespielt, da KL noch keine liefert): 390×800 hell und
   820×1180 dunkel, je 20/20 (alle Schrittarten, Hilfe in Stufen, Schlusssatz, Datum, eine Karte, erster Zugang unberührt).
 
@@ -47,6 +47,11 @@
   Züge → ziehen, sonst Felder; `['e4']` ist ein Zug), `wahl:[Text]`, `warum`. In docs/kinder.md; TASKS.md über wiring.
 - Abbruch mitten in der Lektion: nichts abgehakt, nächstes Mal von vorn (Lektionen sind kurz); verbuchte Karten bleiben.
 - Hilfe und Lösung ohne Warnzeichen (ruhig), nur „Nicht ganz“ als Fehlversuch markiert.
+- Hilfe ab dem zweiten Fehlversuch auch ohne Hilfesatz: Zug → Figur markiert, Felder → ein Feld markiert, Wählen → eine falsche
+  Antwort fällt weg (ab drei Antworten); gibt es nichts anzubieten, nur „noch einmal“ (keine leere Ankündigung).
+- Zehn-Minuten-Grenze: danach fallen nur das Spiel und das Nachholen weg; alle übrigen Schritte „allein“ laufen noch. Eine
+  Untergrenze gibt es nicht – die Länge der Lektion (fünf bis zehn Minuten) liegt bei KL.
+- Löschen eines Zugangs entfernt `sc-kinder-karten@<id>` mit (zugang.js löscht jeden Schlüssel auf `@<id>`).
 
 ## Annahmen (KZ.3)
 
