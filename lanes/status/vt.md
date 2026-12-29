@@ -11,9 +11,18 @@ mindestens 180 px bei 390×760) erfüllt, siehe unten.
 ## Nächster Schritt
 
 Keine offene Pflicht. Kein Muss: letzte englische Reste in Namen, die bewusst offen sind (Phantasie, Personen, feste Eigennamen):
-Short (Nigel Short), Full/Big/Small/Great (Full Symmetry, Big Clamp, Great Snake), Check (Check Variante – „Schachvariante“
-wäre doppeldeutig), Folly, Connection, Mad Dog, New York/England, The Walrus/Potato …, Dubov Italian (Adjektiv nach Personenname:
-die Schleife in `abschnitt` lässt es roh, nicht ohne Durchsicht ändern), Provincial, Holding, Special. Gleicher Weg wie unten.
+Short (Nigel Short), Full/Big/Great (Full Symmetry, Big Clamp, Great Snake), Check (Check Variante – „Schachvariante“
+wäre doppeldeutig), Folly, Connection, Mad Dog, New York/England, The Walrus/Potato, Spike, Wind, Whip, Hook, Claw, Wall,
+Center Holding, Provincial, Special, Sea-Cadet Mate, Prickly Pass, Inner Doll, Fluid, Melbourne Shuffle, Elbow. Gleicher Weg wie unten.
+Liste der Reste: `node /tmp/vt11/rest.mjs '<Regex>'` (fehlt es: Kopf aus dem Abschnitt unten nachbauen).
+
+## Namen: Indian/Italian, ultra, Defensive, Storming, Small/Big Center
+
+- `vertiefung.js` `ABSCHNITT_DE`: Döry-Indisch, Dubow-Italienisch (Daniil Dubow, deutsche Schreibung), ultrasymmetrische Variante,
+  London-Verteidigungssystem, Variante mit großem Zentrum, Verteidigung mit kleinem Zentrum; `WORT_DE` Storming → Sturm
+  („zentrale Sturmvariante“).
+- 7 von 3330 vollen Namen geändert; `namenTexte` 191 und `vtTexte` 182 Wort für Wort unverändert (keine Arbeit für die Stimme).
+  Test: sechs feste Beispiele, Sperrliste um Indian, Italian, Ultra, Defensive, Storming, Small (Big nicht: Big Clamp bleibt).
 
 ## Namen: Städte, Herkunft, Fachwörter (9fcb209)
 
