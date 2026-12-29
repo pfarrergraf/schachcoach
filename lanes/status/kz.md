@@ -326,6 +326,6 @@ Browser geprüft: Der Ablauf und die Knöpfe des kleinen Spiels sind unveränder
 
 ## Nächster Schritt
 
-KZ.11 (b) Rätsel ist bereit (3a6cbc8): Kachel „Rätsel“, fünf Aufgaben am Stück aus kinder/aufgaben.json, nur Gelerntes,
+KZ.11 (b) Rätsel ist bereit (bf803f3): Kachel „Rätsel“, fünf Aufgaben am Stück aus kinder/aufgaben.json, nur Gelerntes,
 Schwierigkeit adaptiv, Karten r|… für falsch Gelöstes. Weiter mit (c) Tagesplan für den großen Knopf, dann (d) Partie mit Uhr,
 danach Browserprüfung für (a) bis (d) und KZ.11 abhaken.
