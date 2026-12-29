@@ -24,7 +24,7 @@ export const SATZ={frage:'Weißt du schon, wie man Schach spielt?',
  nochmal:'Nicht ganz. Versuch es noch einmal.',hilfe:'Ich helfe dir ein bisschen.',zeigen:'Schau, so geht es.',
  gleich:'Das üben wir am Ende noch einmal.',frueher:'Zuerst schauen wir kurz auf etwas von vorher.',neu:'Jetzt kommt etwas Neues.',
  gelernt:'Heute hast du gelernt:',abbruch:'Gut, wir machen die Lektion später noch einmal.'};
-export const KNOPF={ja:'Ja',bisschen:'Ein bisschen',nein:'Noch nicht',los:'Los geht’s',tipp:'Tipp',spaeter:'Später weiter',fertig:'Fertig',aufhoeren:'Ich höre auf',pruefen:'Prüfen',weiter:'Weiter',start:'Zum Start'};
+export const KNOPF={ja:'Ja',bisschen:'Ein bisschen',nein:'Noch nicht',los:'Los geht’s',tipp:'Tipp',spaeter:'Später weiter',fertig:'Fertig',beenden:'Spiel beenden',pruefen:'Prüfen',weiter:'Weiter',start:'Zum Start'};
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 // Lob nur einmal (KZ.9): Beginnt die Erklärung selbst mit einem Lob („Richtig gewählt: …“), entfällt das „Richtig.“ davor. Nach einem
@@ -225,9 +225,9 @@ async function zusammen(c,s,g){if(s.ziel==null){await zeigen(c,s,g);return{}}
   if(hi){sag(c,gr?SATZ.falsch+' '+gr:SATZ.falsch,undefined,g);sag(c,hi,undefined,g)}else sag(c,gr?SATZ.falsch+' '+gr+' '+SATZ.nochmalKurz:SATZ.nochmal,undefined,g);await c.pause(1500);c.alive()}}
 
 // Kleines Spiel (KZ.9): das Kind zieht, die Antworten kommen aus zuege (der Reihe nach), danach vom Gegner der Kinder (Stärke SPIEL_GEGNER,
-// schlägt also meist zurück); höchstens grenze (sonst SPIEL) Züge des Kindes oder „Ich höre auf“. Im Aufgabenkasten stehen das Ziel und der
+// schlägt also meist zurück); höchstens grenze (sonst SPIEL) Züge des Kindes oder „Spiel beenden“. Im Aufgabenkasten stehen das Ziel und der
 // Zählerstand (geholt, verloren, übrige Züge); nach jedem Schlag ein Satz, was gewonnen oder verloren ist. Auf den letzten Zug antwortet
-// der Gegner noch (ein Schlag auf ein gedecktes Feld zählt sonst voll), nach „Ich höre auf“ nicht. Am Ende ein Satz zum Ergebnis und, wenn
+// der Gegner noch (ein Schlag auf ein gedecktes Feld zählt sonst voll), nach „Spiel beenden“ nicht. Am Ende ein Satz zum Ergebnis und, wenn
 // ein Zug deutlich mehr gebracht oder weniger gekostet hätte (BESSER Punkte nach G.einschaetzen), dieser Zug als Pfeil auf dem Brett.
 export const SPIEL_GEGNER=3,BESSER=2;
 export const SSATZ={holt:{p:'Bauer, das ist 1.',n:'Springer, das sind 3.',b:'Läufer, das sind 3.',r:'Turm, das sind 5.',q:'Dame, das sind 9.'},
@@ -245,9 +245,10 @@ export function figurenListe(l){const n={};for(const t of l)n[t]=(n[t]||0)+1;
 const summe=l=>l.reduce((s,t)=>s+WERT[t],0);
 // besserer Zug: mehr netto, dann mehr geschlagen, dann dieselbe Figur wie das Kind (der Pfeil zeigt, was sie hätte tun sollen)
 const besserAls=(y,a,von)=>(y.netto-a.netto||y.gewinn-a.gewinn||(y.von===von)-(a.von===von))>0;
-// Zählerstand für den Aufgabenkasten (Zeilenumbruch: kinder.css, white-space:pre-line; umbrochen wird nur zwischen den Teilen)
-export const spielStand=(geholt,verloren,rest)=>[`Geholt: ${summe(geholt)}`,`Verloren: ${summe(verloren)}`,rest>0&&`Noch ${rest===1?'1 Zug':rest+' Züge'}`]
- .filter(Boolean).map(t=>t.replace(/ /g,'\u00a0')).join(' · ');
+// Zählerstand für den Aufgabenkasten: Punkte in einer Zeile, die Zug-Zahl in einer eigenen (kinder.css, white-space:pre-line);
+// innerhalb einer Zeile wird nicht umbrochen, also nie mit dem Trennpunkt am Zeilenende
+export const spielStand=(geholt,verloren,rest)=>[`Geholt: ${summe(geholt)} · Verloren: ${summe(verloren)}`,rest>0&&`Noch ${rest===1?'1 Zug':rest+' Züge'}`]
+ .filter(Boolean).map(t=>t.replace(/ /g,'\u00a0')).join('\n');
 // Satz zum Ergebnis; ziel 'halten' (nichts verlieren) oder sonst 'mehr' (möglichst viel holen)
 export function spielErgebnis(geholt,verloren,ziel){const s=[];
  if(geholt.length)s.push(`Du hast ${punkte(summe(geholt))} geholt: ${figurenListe(geholt)}.`);else if(ziel!=='halten')s.push(SSATZ.nichts);
@@ -262,8 +263,9 @@ async function spiel(c,s,g,rng=Math.random){const B=c.B,P=new Chess(s.fen),antw=
  B.set(s.fen,{side:s.seite});c.ask(ziel+'\n'+spielStand(geholt,verloren,grenze),'',ziel);
  if(P.turn()!==s.seite&&!P.isGameOver()&&!gegner())return{};
  while(n<grenze&&!P.isGameOver()){
-  const r=await new Promise(res=>{c.acts([[KNOPF.spaeter,()=>res({abbruch:true})],[KNOPF.aufhoeren,()=>res({fertig:true}),1]]);c.input(s.seite).then(x=>res(x))});
-  c.alive();c.acts([]);B.can=null;if(r.abbruch)return r;if(r.fertig)break;
+  // nur ein zurückhaltender Knopf: das Kind soll ziehen; „Später weiter“ bleibt über den Pfeil oben links und im nächsten Schritt
+  const r=await new Promise(res=>{c.acts([[KNOPF.beenden,()=>res({fertig:true})]]);c.input(s.seite).then(x=>res(x))});
+  c.alive();c.acts([]);B.can=null;if(r.fertig)break;
   const vor=P.fen();let m;try{m=P.move(r.m.san)}catch{break}n++;
   const l=G.einschaetzen(vor),x=l.find(y=>y.uci===m.from+m.to+(m.promotion||'')),best=l.reduce((a,y)=>besserAls(y,a,m.from)?y:a,l[0]);
   if(x&&best)zuege.push({fen:vor,best,luecke:best.netto-x.netto});
@@ -280,6 +282,8 @@ function verbuchen(k,id,s,r,jetzt){Ln.antwort(k,{id,typ:'kind'},{ok:!r.gezeigt,t
 export function faellige(k,jetzt,ohne=''){const heute=Ln.tag(jetzt);
  return Object.entries(k.karten).filter(([id,c])=>c.typ==='kind'&&c.a&&c.f<=heute&&!id.startsWith('k|'+ohne+'|')).sort((x,y)=>x[1].f-y[1].f).slice(0,WDH)}
 
+// Schluss der Lektion: „Heute hast du gelernt: …“ mit dem Ziel; endet es auf „?“ oder „!“, kein Punkt dahinter
+export const gelerntSatz=ziel=>{const z=String(ziel).trim();return SATZ.gelernt+' '+(/[?!]$/.test(z)?z:z.replace(/\.$/,'')+'.')};
 export const lektion=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??Date.now(),n=naechster(lesen(st),h.S,g);
  const L=n.art==='lektion'&&h.S.lektionen(n.stufe,g).find(x=>x.id===n.id);
  // Probelektionen (KL liefert die Stufe noch nicht): ruhiger Satz statt einer leeren Lektion; nichts wird abgehakt
@@ -302,7 +306,7 @@ export const lektion=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??
   for(const s of nach){if(vorbei())break;const r=await allein(c,{thema:L.thema,...s},g);if(r.abbruch)return raus();if(!await weiterOder(c))return raus()}
   // 3. Abschluss: abhaken, ein Satz, was gelernt wurde
   const o=lesen(st);schreiben(st,{...o,fertig:{...o.fertig,[L.id]:datum(jetzt())}});
-  const ziel=tx(L.ziel,g).replace(/[.!]$/,'');c.B.arrows([]);c.B.hint([]);c.ask('');sag(c,SATZ.gelernt+' '+ziel+'.','good',g);
+  c.B.arrows([]);c.B.hint([]);c.ask('');sag(c,gelerntSatz(tx(L.ziel,g)),'good',g);
   await c.choose([[KNOPF.start,1,1]]);c.alive();return c.tab('home')})};
 
 // ---------- Partie (KZ.5) gegen den Anfänger-Gegner (kinder/gegner.js, KG). Farbe und Stärke wählt die App: die Farbe wechselt je Partie,
@@ -431,3 +435,35 @@ async function zeigeTeil(c,t,farbe){const B=c.B;B.set(t.fen,{side:farbe});B.arro
  const ok=t.probe==='schlagen'?x?.nach===t.ziel&&x.netto>=2:!!x&&x.netto>=t.schwelle&&!G.geschenkt(t.fen,x.uci);
  if(ok)return c.say(t.probe==='schlagen'?PSATZ.besserSchlag:PSATZ.besser,'good');
  B.set(t.fen,{side:farbe});B.arrows(t.pfeile||[]);B.hint(t.felder||[]);c.say(PSATZ.nichtBesser)}
+
+// ---------- Feste Kindersätze für die Vertonung (KZ.9). Gesammelt werden die Texte so, wie die Abläufe sie sprechen (zusammengesetzt wie in
+// rueckmeldung, allein, zusammen, spiel und am Schluss der Lektion), dann geschnitten wie voice.js (sentences(): auch am Doppelpunkt), ein
+// Clip je Stück, ohne Dubletten (norm). Jedes Stück zählt im ersten Bereich, in dem es vorkommt. d: {S (stufen.js mit geladenen Stufen),
+// pruefung (pruefung.json)}; g: Gruppe (Pilot k8). → {bereiche:{oberflaeche, pruefung, partie, stufe0…}, texte (die gesprochenen Texte)}.
+// Nicht fest und darum über die Sprachausgabe des Geräts (kz-q1): Sätze mit grund() (Felder aus der Stellung), spielErgebnis(), die
+// Themenliste im Ergebnis der Prüfung („Das klappt schon: …“). Die Warnungen von G.warnung (G.warnText) zählen zur Partie.
+export async function festeSaetze({S,pruefung},g='k8',stufen=[0,1,2,3]){const{sentences,norm}=await import('../voice.js');
+ const bereiche={},texte=[],da=new Set,fl=o=>typeof o=='string'?[o]:Object.values(o).flatMap(fl);
+ const add=(b,...l)=>{const z=bereiche[b]??=[];for(const t of l.filter(Boolean)){texte.push(t);for(const s of sentences(t)){const k=norm(s);if(k&&!da.has(k)){da.add(k);z.push(s)}}}};
+ const loes=a=>a.art==='wahl'?' '+SATZ.loesung+' '+tx(a.wahl[a.ziel],g)+'.':'';
+ // Rückmeldungen einer Aufgabe (Prüfung: rueckmeldung; Lektion: allein und zusammen) ohne die Teile mit grund()
+ const antworten=(b,a,lektion)=>{const w=tx(a.warum,g),hi=tx(a.hilfe,g);add(b,tx(a.text,g),hi,mitLob(w));
+  if(!lektion)return add(b,SATZ.falsch+loes(a)+(w?' '+ohneLob(w):''));
+  add(b,SATZ.falsch,SATZ.nochmal,SATZ.hilfe+(hi?' '+hi:''),SATZ.zeigen+loes(a)+(w?' '+ohneLob(w):''))};
+ const ohneLeben={einstieg:null,pruefung:null,stufe:null,fertig:{}};
+ add('oberflaeche',SATZ.frage,SATZ.nein,naechster(ohneLeben,S,g).satz,naechster({...ohneLeben,einstieg:'ja',pruefung:{}},S,g).satz,
+  naechster({...ohneLeben,einstieg:'ja',pruefung:{ergebnis:{}},stufe:S.STUFEN.at(-1).id,fertig:Object.fromEntries(S.STUFEN.flatMap(s=>S.lektionen(s.id,g)).map(l=>[l.id,1]))},S,g).satz,
+  'Das ist dein Weg.','So schnell spreche ich jetzt.',...Object.values(BALD));
+ add('pruefung',SATZ.los,SATZ.weiter,SATZ.spaeter,SATZ.fehlt,'Wir fangen ganz vorne an.','Zuerst lernst du, wie die Figuren ziehen.','Als Nächstes lernst du die Eröffnung.',
+  ...S.STUFEN.map(s=>'Wir starten mit: '+tx(s.titel,'k8')+'.'));
+ for(const a of pruefung.a){const t=pruefung.t[a.thema]||{};antworten('pruefung',{art:t.art,text:a.text||t.text,hilfe:a.hilfe||t.hilfe,warum:a.warum||t.warum,wahl:t.wahl,ziel:a.ziel},false)}
+ add('partie',...fl(PSATZ),...fl(SSATZ),PSATZ.staerker,PSATZ.schwaecher);
+ // alle Warnsätze von G.warnung: Matt; je Figur ungedeckt, nicht sicher und „… kann … schlagen“ mit einem billigeren Angreifer
+ add('partie',...[G.warnText('matt'),...['n','b','r','q'].flatMap(t=>[G.warnText('',t,'ungedeckt'),G.warnText('',t,'unsicher'),
+  ...[1,3,5].filter(b=>b<WERT[t]).map(b=>G.warnText('',t,'billiger',b))])].map(w=>tx(w,g)));
+ for(const n of stufen){const b='stufe'+n,fertig={};add(b,SATZ.frueher,SATZ.neu,SATZ.gleich,SATZ.abbruch,SATZ.spaeter);
+  for(const L of S.lektionen(n,g)){add(b,naechster({...ohneLeben,einstieg:'ja',pruefung:{ergebnis:{}},stufe:n,fertig},S,g).satz);fertig[L.id]=1;
+   for(const s of L.schritte){if(s.art==='zeig'||s.art==='zusammen'&&s.ziel==null)add(b,tx(s.text,g));else if(s.art==='spiel')add(b,tx(s.text,g),SSATZ.besser);
+    else antworten(b,{...s,art:eingabeArt(s)},true)}
+   add(b,gelerntSatz(tx(L.ziel,g)))}}
+ return{bereiche,texte}}

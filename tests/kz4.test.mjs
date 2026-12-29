@@ -23,12 +23,12 @@ function buehne({st=speicher(),zuege=[],weiter=()=>1,jetzt=()=>Date.UTC(2026,11,
  const B={el:{addEventListener:(t,f)=>{B.tip=f},removeEventListener:()=>{B.tip=null}},set(fen,o={}){B.fen=fen;log.fens.push(fen)},arrows:l=>log.arrows.push(l),hint:l=>log.hints.push(l),at:e=>e.sq,draw(){},can:null};
  const druecke=t=>knoepfe.find(x=>x[0]===t)[1]();
  const kind=()=>{const w=zuege.shift();assert.ok(w!==undefined,'keine Antwort mehr vorgesehen: '+log.ask.at(-1));
-  if(w==='x')return druecke(L.KNOPF.spaeter);if(w==='fertig')return druecke(L.KNOPF.aufhoeren);
+  if(w==='x')return druecke(L.KNOPF.spaeter);if(w==='fertig')return druecke(L.KNOPF.beenden);
   if(w.san)return zug({m:{san:w.san}});
   if(w.felder){for(const sq of w.felder)B.tip({sq,preventDefault(){}});return druecke(L.KNOPF.pruefen)}
   return knoepfe[w.wahl][1]()};
  const c={B,say:t=>log.say.push(t),ask:t=>t&&log.ask.push(t),pause:async()=>{},alive:()=>{if(!lebt)throw new Stop},tab:t=>{log.tab=t},start:(t,fn)=>{log.start=t;return fn()},
-  acts:l=>{knoepfe=l.filter(Boolean);if(knoepfe.some(x=>x[0]===L.KNOPF.spaeter))setTimeout(kind,0)},
+  acts:l=>{knoepfe=l.filter(Boolean);if(knoepfe.some(x=>x[0]===L.KNOPF.spaeter||x[0]===L.KNOPF.beenden))setTimeout(kind,0)},
   input:()=>new Promise(r=>{zug=r}),
   choose:async l=>{const t=l.map(x=>x[0]);if(t.includes(L.KNOPF.weiter))return weiter();return l.find(x=>x[2])?.[1]??l[0][1]}};
  const h={app:()=>c,S:S0,gruppe:'k8',st,rate:()=>1,jetzt,rng:()=>0,seite:(f,satz)=>{log.seite=f;log.satz=satz}};

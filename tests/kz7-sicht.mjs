@@ -111,7 +111,7 @@ if(L.thema==='wert'&&L.schritte[0].art==='zeig'){await p.locator('#talk p.kz-wer
  ok(/Bauer\s1 · Springer\s3 · Läufer\s3 · Turm\s5 · Dame\s9/.test(bl.at(-1)),'Einstieg: alle Werte nebeneinander: '+bl.at(-1));await ansicht('lektion-werte',{buehne:true})}
 const gezeigt=new Set;
 for(const[i,s]of L.schritte.entries()){
- if(s.art==='spiel'){await p.locator('#acts button:has-text("Ich höre auf")').waitFor({timeout:30000});if(!gezeigt.has('spiel'))await ansicht('lektion-spiel',{buehne:true});gezeigt.add('spiel');await p.click('#acts button:has-text("Ich höre auf")')}
+ if(s.art==='spiel'){await p.locator('#acts button:has-text("Spiel beenden")').waitFor({timeout:30000});if(!gezeigt.has('spiel'))await ansicht('lektion-spiel',{buehne:true});gezeigt.add('spiel');await p.click('#acts button:has-text("Spiel beenden")')}
  else if(s.art!=='zeig'&&s.ziel!=null){if(s.art==='zusammen')await warte(1800);
   const a={...s,art:art(s)||(await p.evaluate(async s=>(await import('/kinder/lauf.js')).eingabeArt(s),s))};
   if(s.art==='zusammen'){if(a.art=='wahl')await knopf(a.wahl[0]).waitFor({timeout:20000});else await knopf('Später weiter').waitFor({timeout:20000});

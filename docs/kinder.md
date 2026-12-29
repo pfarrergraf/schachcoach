@@ -56,9 +56,10 @@ erlaubte Züge → ziehen, sonst Felder antippen; `['e4']` ist ein Zug, für das
 - `allein`: erster Fehlversuch „Nicht ganz. Versuch es noch einmal.“, nach dem zweiten Hilfe (`hilfe`, beim Zug die Figur
   markiert), nach dem dritten zeigt die App die Lösung und stellt die Aufgabe am Ende der Lektion noch einmal.
 - `spiel`: das Kind zieht, die Antworten kommen aus `zuege` (der Reihe nach), sonst ein Zufallszug; höchstens sechs Züge
-  oder „Fertig“. Ab zehn Minuten fallen Spiel und Nachholen weg.
-- Ende: `fertig[id]` = Datum, ein Satz „Heute hast du gelernt: <ziel>.“, Knopf zum Start. „Später weiter“ ist in jedem
-  Schritt da; abgebrochen wird nichts abgehakt, beim nächsten Mal beginnt dieselbe Lektion von vorn.
+  oder „Spiel beenden“ (der einzige Knopf, zurückhaltend: das Kind soll ziehen; führt zum Ergebnis). Im Aufgabenkasten das Ziel,
+  darunter „Geholt: … · Verloren: …“ und in eigener Zeile „Noch … Züge“. Ab zehn Minuten fallen Spiel und Nachholen weg.
+- Ende: `fertig[id]` = Datum, ein Satz „Heute hast du gelernt: <ziel>.“ (`gelerntSatz`; endet das Ziel auf „?“ oder „!“, kein
+  Punkt dahinter), Knopf zum Start. „Später weiter“ ist in jedem Schritt außer dem Spiel da (dort über den Pfeil oben links); abgebrochen wird nichts abgehakt, beim nächsten Mal beginnt dieselbe Lektion von vorn.
 
 Wiederholung: Jede Aufgabe „allein“, die einen Fehlversuch hatte, wird eine Karte im eigenen Lernstand des Kindes
 (`sc-kinder-karten` je Zugang über `Zu.sk`, Form von `lernen.js`, Kartenart `kind`, Zeitplan über `Ln.antwort`). Die Karte

@@ -221,14 +221,14 @@ dd145e5 und fd472f6 (Kopf fd472f6, ready):
 
 ## KZ.9 (29.12.2026), Scheibe (e)
 
-44b438b und 1b69b3b (Kopf 1b69b3b, ready; (a)(c)(d)(f) sind mit fd472f6 auf main):
+44b438b, 1b69b3b und fbe4cab (Kopf fbe4cab, ready; (a)(c)(d)(f) sind mit fd472f6 auf main):
 - `saetze()`/`blasen()` in kinder/lauf.js: Bei `k8` stehen höchstens zwei Sätze in einer Blase. Ein Satz endet mit . ! ? vor einem
   Großbuchstaben, also nicht bei „1. e4“ und nie bei einem Doppelpunkt. Alle zusammengesetzten Texte laufen über `sag()`:
   Rückmeldung, Hilfe, Lösung, Spielergebnis, „Heute hast du gelernt“, Warnung und Ende der Partie. Bei k5, k11 und k14 bleibt
   es eine Blase.
 - Zeigen (`zeigen()`, `zeigTeile()`, `genannt()`): Jeder Satz, der eine Figur nennt, bekommt eine eigene Blase, und die Figur ist
   markiert. Zwischen den Blasen wartet `c.pause` auf die Stimme. Welche Figur gemeint ist, ergibt sich so:
-  1. Ein im Satz genanntes Feld zählt zuerst.
+  1. Ein im Satz genanntes Feld zählt zuerst, dazu genannte Figuren auf den Feldern des Schritts (gedeckt-1: d6 und e5).
   2. Sonst der Name (Bauer, Turm, …) mit der Farbe aus dem Satz („schwarze“, „dein“, „Schwarz hat“).
   3. Ohne Farbe die einzige Farbe, die diese Figur hat, sonst die Seite des Kindes.
   4. Felder des Schritts gehen vor, wenn sie die Figur enthalten.
@@ -244,9 +244,52 @@ dd145e5 und fd472f6 (Kopf fd472f6, ready):
   /tmp/kz7-lektion-werte-light-390.png.
 - Gate: 1356 bestanden, 0 fehlgeschlagen; check ok.
 
+## KZ.9 (29.12.2026), Abschluss: drei Lektionen im Browser, Satzliste
+
+Browser mit tests/kz9-sicht.mjs (neu: Lektion der Stufe 2 nach ID von der Startseite bis „Heute hast du gelernt“, Bilder
+/tmp/kz9-<lektion>-*.png). Gespielt wurden gedeckt-1, ungedeckt-1, drohung-1 und wert-1, je in 390×800 hell und 820×1180 dunkel.
+- Es trägt: Zeigen kommt Satz für Satz, höchstens zwei Sätze je Blase, die genannte Figur ist markiert. Die Frage steht nur im
+  Kasten, nicht als Blase. Nach der Antwort ist der Kasten leer, und die alte Frage taucht nicht wieder auf. Der erste
+  Fehlversuch bringt einen Hinweis (gedeckt-1: „Auch der König kann eine Figur schützen.“; drohung-1 mit Grund vom Brett: „Die
+  Figur auf e8 gehört Schwarz.“). Kein „Richtig. Richtig …“.
+- Im kleinen Spiel zeigt der Kasten Ziel und Zähler. Ein Schlag wird angesagt („Läufer, das sind 3.“), der Zähler zählt mit,
+  und am Ende kommt ein Satz zum Ergebnis („Du hast 3 Punkte geholt: einen Läufer.“ bzw. „Du hast nichts verloren. Das war das
+  Ziel.“). Tippflächen sind mindestens 56 px groß, Brett und Knöpfe liegen ganz im Bild, beide Farbschemata greifen.
+- „Später weiter“ während der Blasen: Der Pfeil oben links ist die ganze Zeit sichtbar und wirkt mitten im Zeigen. Er führt zur
+  Startseite, die Lektion wird nicht abgehakt, danach steht derselbe nächste Schritt da (in kz9-sicht geprüft). Es braucht also
+  keinen eigenen Knopf.
+- Offen und als KZ.10 schon eingetragen: drohung-1 endet mit „Was will er?.“ (KZ.10 a; kz9-sicht drohung-1 bleibt deshalb bis
+  dahin rot). „Ich höre auf“ ist im Spiel der blaue Hauptknopf (KZ.10 b). Der Zähler bricht auf dem Handy mit „·“ am Zeilenende
+  um (KZ.10 c).
+- Nach (e) noch einmal gelaufen: kz4-sicht, kz7-sicht dunkel, kz4b-sicht und kz8-sicht sind grün. Zwei Skripte musste ich
+  anpassen: kz4b-sicht hat voice.js bisher per Route gepatcht und prüft jetzt das echte voice.js, denn die Verdrahtung ist mit
+  9c43dcb auf main. In kz8-sicht stammen „erster Schritt“ (erster Satz) und „falsch ruhig“ (Blase mit „Nicht ganz.“) aus der
+  Zeit vor der Blasenteilung.
+
+Satzliste: `festeSaetze({S, pruefung}, 'k8')` in kinder/lauf.js. Die Funktion sammelt die Texte so, wie die Abläufe sie
+sprechen, auch zusammengesetzt (Lob, Fehlversuch, Hilfe, Lösung, Schluss, Startseite je Lektion). Geschnitten wird wie in
+voice.js `sentences()`, also auch am Doppelpunkt, ein Clip je Stück, ohne Dubletten. Ergebnis für k8: 1100 Clips. Davon entfallen
+15 auf die Oberfläche, 213 auf die Prüfung, 69 auf die Partie und auf die Stufen 0 bis 3 der Reihe nach 165, 164, 247 und 227.
+Ein neuer Test in tests/kz9.test.mjs prüft das unabhängig vom Sammler: Er spielt alle echten Lektionen der Stufen 0 bis 3 mit
+Fehlversuchen und die Prüfung mit richtigen und falschen Antworten und prüft jeden gesprochenen Text mit voice.js `segments()`
+gegen die Liste. Gegenprobe: Ohne zwei Clips fehlen 96 Texte.
+Über die Sprachausgabe des Geräts laufen weiter: Sätze mit `grund()`, `spielErgebnis()`, „Das klappt schon: …“ und die Warnsätze
+von `G.warnung`, weil kinder/gegner.js sie nicht exportiert. Hat ein Text einen solchen Teil, findet `segments()` keinen Clip
+und der ganze Text geht an die Gerätestimme.
+Gate: 1363 bestanden, 0 fehlgeschlagen; check ok.
+
+## KZ.10 (29.12.)
+
+Schlusssatz der Lektion über `gelerntSatz()` (lektion() und festeSaetze() nutzen ihn): endet das Ziel auf „?“ oder „!“, kein
+Punkt dahinter (betrifft drohung-1). Im kleinen Spiel nur noch ein Knopf, „Spiel beenden“, ohne Hauptknopf-Flag; er führt zum
+Ergebnis. „Später weiter“ gibt es dort nicht mehr (Pfeil oben links, nächster Schritt). Zähler: „Geholt: … · Verloren: …“ ohne
+Umbruch in einer Zeile, „Noch … Züge“ in eigener Zeile. `warnText` aus kinder/gegner.js exportiert; die 16 k8-Warnsätze stehen
+jetzt in der Satzliste (Partie 90, gesamt 1121 Clips). Test: tests/kz10.test.mjs. Gate: 1367 bestanden, 0 fehlgeschlagen;
+check ok. Browser: kz9-sicht drohung-1 (390×800 hell) 94 ok, gedeckt-1 (820×1180 dunkel) 95 ok, keine Fehler.
+
 ## Nächster Schritt
 
-KZ.9 Rest: die Lektionen gedeckt-1, ungedeckt-1 und drohung-1 im Browser bis zum Ende spielen (Server :8983, Muster
-tests/kz7-sicht.mjs, eigenes Skript tests/kz9-sicht.mjs mit Lektions-ID als Argument). Dabei Blasen, Markierungen, Kasten und
-Rückmeldung ansehen und den Befund hier eintragen. Danach die Liste aller festen Kindersätze (Stufen 0–3, Prüfung, Partie,
-Oberfläche) mit Aufruf und Zahl unter `wiring`, KZ.9 in TASKS.md abhaken, ready.
+Schäfermatt-Spiel (Antwort kz-warnText, Punkt 3): Schritt `spiel` in schaefermatt-2 (kinder/stufen/3.json) um `zuege`
+(Bc4, Qh5 bzw. Qf3) ergänzen; in spiel() nimmt der Gegner ein Matt in einem Zug immer, wenn das Kind f7 nicht schützt; nach der
+Abwehr spielt er normal und stellt die Dame nicht ein. Ergebnissatz: Matt verhindert bzw. ruhig zeigen, womit f7 zu schützen war.
+Test mit und ohne Abwehr; Punkt in docs/kinder-lernweg.md streichen. Dann main hereinmergen, TASKS.md lesen, ready und done.
