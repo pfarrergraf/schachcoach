@@ -39,6 +39,11 @@
   404 und Netzfehler überschreiben die Kopie nicht. Test `tests/vorrat-sw.test.mjs` (Cache und Netz nachgebaut wie BE.24).
   Stand 02:26 MEZ: London 8 867 Stellungen, offen 125, p bis 1,4e-4; fertig etwa 03:00 MEZ.
 
+- **Caro-Kann gepackt** (29.12. 03:55 MEZ): Stufe 1 in 57 min (16×1), 8 110 Stellungen, ungekürzt 484 kB gzip,
+  Abdeckung 76,9 / 75,6 / 75,6 %; 51 Abweichungen für bt (50 spielbar, 1 ungenau ohne Partien), Abschnitt in
+  `docs/vorrat-abweichungen.md`; 8 fertige Folgen in `vorrat/caro-folgen.json` (46 Kandidaten, 7 ohne Gewinn, 2 doppelt).
+  Slawisch rechnete nur 9 min (1 311 Stellungen, passt zur Schätzung ≈ 1 360), Italienisch läuft seit 03:44 MEZ (≤ 2 h).
+
 ## Umfang vor dem Rechnen (gemessen 29.12.2026)
 
 | System | Stellungen mit Statistik | bis Zug 14 | gzip (Ersatzpaket) |
@@ -109,11 +114,11 @@
 ## Nächster Schritt
 
 Kette beobachten: `cat $HOME/.cache/schachcoach-vorrat/stufe1.log`, `tail -1 $HOME/.cache/schachcoach-vorrat/<id>.log`
-(Zeiten in UTC, MEZ = UTC + 1), `pgrep -af '^node tools/vorrat.mjs rechnen'`. **Caro-Kann ist fertig („ende caro“):**
-`node tools/vorrat.mjs packen caro` (etwa 2 min, kürzt selbst bis ≤ 590 kB, nennt Abdeckung und Abweichungen),
-`node tools/vorrat.mjs pruefen caro`, Abweichungen als Abschnitt an `docs/vorrat-abweichungen.md` anhängen (die Tabellenzeilen
-gibt `pruefen` aus), Zeile in der Tabelle „Pakete: Größe und Abdeckung“ in `docs/vorrat.md`, dann
-`node tools/vorrat.mjs folgen caro` (fertige Folgen, ohne Engine) und Zahl in den Abschnitt „Fertige Folgen“,
-`vorrat/caro.json` und `vorrat/caro-folgen.json` committen, `ready` setzen. Dasselbe für slaw und ital, sobald `stufe1.log`
-„ende slaw“ bzw. „ende ital“ zeigt. Stufe 2 erst, wenn alle vier Pakete aus Stufe 1 stehen (dann `--prozesse 32`, bt ist
-fertig). VR.2 und VR.3 erst nach Stufe 2 abhaken, VR.4 nach den Folgen aller vier Systeme. Kette nie aus dem Worktree neu starten.
+(Zeiten in UTC, MEZ = UTC + 1), `pgrep -af '^node tools/vorrat.mjs rechnen'`. London und Caro-Kann sind gepackt.
+**Slawisch ist fertig („ende slaw“):** `node tools/vorrat.mjs packen slaw` (unter 1 min), `node tools/vorrat.mjs pruefen slaw`
+(Tabellenzeilen) als Abschnitt an `docs/vorrat-abweichungen.md` (Muster: Abschnitt Caro-Kann), Zeile in der Tabelle
+„Pakete: Größe und Abdeckung“ in `docs/vorrat.md`, dann `node tools/vorrat.mjs folgen slaw` und Zahlen in den Abschnitt
+„Fertige Folgen“ (Kandidaten ohne Gewinn/doppelt; verschiedene Schritttexte), `vorrat/slaw.json` und
+`vorrat/slaw-folgen.json` committen, Gate, `ready` setzen. Danach ital ebenso, sobald `stufe1.log` „ende ital“ zeigt.
+Stufe 2 erst, wenn alle vier Pakete aus Stufe 1 stehen (dann `--prozesse 32`). VR.2 und VR.3 erst nach Stufe 2 abhaken,
+VR.4 nach den Folgen aller vier Systeme. Kette nie aus dem Worktree neu starten.
