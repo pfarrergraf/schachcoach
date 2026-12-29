@@ -1,6 +1,6 @@
 # Spur ku – Meisterkurse: Format, Prüfung, Abspieler (Abschnitt KU)
 
-Stand 30.12.2026, Runde 5 (Konto c1).
+Stand 30.12.2026, Runde 6 (Konto c1).
 
 ## Erledigt
 
@@ -33,6 +33,16 @@ Stand 30.12.2026, Runde 5 (Konto c1).
   Browser: `tests/kurse-sicht.mjs` um `-selbst` und `-zurueck` erweitert, 2 Kurse × 2 Breiten × hell/dunkel alles sichtbar; Bilder angesehen
   (`/tmp/kurse-sicht/probe-e-390x800-dark-selbst.png`: Gegenzug der Engine auf dem Brett; `probe-n-390x800-light-frage.png`: ohne Leiste und Zugzeile).
   Gate: `node --test tests/*.test.mjs` 1622/1622 grün, `node tools/check.mjs` in Ordnung.
+- **KU.4** (bereit `23c1966`, abgehakt): `lernen.js` neu `kursFrage(stand, kat, id, e, karte)`, `kursGesehen(stand, id, nr)`, `kursStand(stand, id, {anzahl})`.
+  Karten vom Typ `kurs` aus `Ku.karten(K)` (Kennung `kurs|<id>|<EPD>|<SAN>` stabil), selbsttragend im Stand (fen, san, Frage, Erklärung, Tipp, `ok`, `w`, Kursart),
+  weil der Kurs erst beim Abspielen geladen wird; `karteAus` baut sie daraus, Planer und Sitzung nehmen sie wie Fehlerkarten. Gleiche Stellung nie doppelt: steht dort
+  eine Zugkarte (`kat.nach.zug`, auch Vertiefung und Linien) oder die Karte eines anderen Kurses, zählt bzw. rückt diese. Note aus dem Film: auf Anhieb 3, nach
+  Fehlversuch gelöst 2, Lösung gezeigt 1 (morgen wieder). Film zweimal am Tag: keine zweite Buchung, nur ein Fehler holt die Karte vor. Fortschritt `stand.ku[id] =
+  {bis, r:{nr:1|0}}` (letzter Durchgang je Frage). `app.js`: `kursKarte` im Tagesplan (Frage, Zug, `ok`/`w`, Tipp nach zwei, Lösung nach drei Fehlversuchen),
+  Film meldet `stelle` (nur `Ln.speichern`, kein voller `save()` je Schritt) und `frage`; `lernen()` lädt nebenher. `kursLink` über `Ku.ausLink` (eine Quelle).
+  Außerhalb der Liste: `kompetenz.js` eine Zeile (`kurs:'eroeffnung'`, Endspielkurs → `endspiel`), sonst fällt `tests/kompetenz.test.mjs` (jede Kartenart braucht eine Kompetenz).
+  Tests `tests/kurse-karten.test.mjs` (8). Gate: alle Tests, die `app.js`/`lernen.js`/`kompetenz.js`/`kurse.js` lesen (666/666), `check` in Ordnung. Kein Browserlauf in dieser Scheibe
+  (die Kurskarte erscheint erst am Folgetag im Plan; Sichtprüfung mit KU.5).
 
 ## Annahmen (selbst entschieden)
 
@@ -62,5 +72,5 @@ Stand 30.12.2026, Runde 5 (Konto c1).
 
 ## Nächster Schritt
 
-KU.2 Scheibe 2, Rest (Reihenfolge des Integrators, 30.12. 00:07): Wiederholung (Kartentyp `kurs` in `lernen.js` aus `Ku.karten(K)`, Fortschritt je Kurs),
-Tafel für `{stat}`, Frage vor `tiefer`-Teilen, gemischte Übung „Geht das hier?“, dann `ready`. Danach KU.3, KU.5, KU.6 und der Rest von KU.7b. Einzelheiten im Beiblatt (`next`).
+KU.7b im Abspieler, Reihenfolge des Integrators (30.12. 00:07): Tafel für `{stat}`, Frage vor `tiefer`-Teilen, gemischte Übung „Geht das hier?“, dann `ready`.
+Danach KU.3 (Liste mit `Ln.kursStand`), KU.5, KU.6 und der Rest von KU.7b. Einzelheiten im Beiblatt (`next`).
