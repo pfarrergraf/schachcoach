@@ -350,9 +350,11 @@ Browser geprüft: Der Ablauf und die Knöpfe des kleinen Spiels sind unveränder
   zehn eigenen Zügen aufgehört wird. Erledigt zählt auch über die Kacheln. Freier Tag und „fertig“: Knopf startet nur eine Partie
   („Nur wenn du magst“), die Kacheln bleiben.
 - Plan und Rätselthemen lädt die Startseite erst, wenn ein Termin da ist (einmal, kein Neuzeichnen in Schleife).
-- Tests `tests/kz11c.test.mjs` (8), Browser `tests/kz11c-sicht.mjs` 390×800 hell und 820×1180 dunkel: alles ok.
+- Der Plan von heute rechnet mit dem Stand vom Morgen (`vorHeute`: ohne heute fertige Lektionen), sonst baute jede erledigte Lektion
+  den Tag um (letzte Lektion → Rätsel, erste Uhr-Lektion → Partie). Test fährt den echten Plan durch den Tag.
+- Tests `tests/kz11c.test.mjs` (9), Browser `tests/kz11c-sicht.mjs` 390×800 hell und 820×1180 dunkel: alles ok.
 
 ## Nächster Schritt
 
-KZ.11 (c) ist bereit (2910cf0). Weiter mit KZ.11 (d) Partie mit Uhr (Hinweise im Beiblatt unter `next`), danach Browserprüfung für
+KZ.11 (c) ist bereit (07fb047). Weiter mit KZ.11 (d) Partie mit Uhr (Hinweise im Beiblatt unter `next`), danach Browserprüfung für
 (a) bis (d) und KZ.11 abhaken.

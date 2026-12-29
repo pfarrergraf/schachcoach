@@ -1,6 +1,6 @@
 {
  "lane": "kz",
- "ready": "2910cf0",
+ "ready": "07fb047",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -9,10 +9,10 @@
   "Vertonung: neue feste Sätze HEUTE (Tagesplan, z. B. „Für heute bist du fertig.“) kommen über festeSaetze im Bereich 'oberflaeche' von selbst mit (0 Zeilen)"
  ],
  "questions": [],
- "next": "KZ.11 (c) ist erledigt (2910cf0). Jetzt KZ.11 (d): Partie mit einfacher Uhr als Wahl (10 Minuten je Seite), ohne Druck. Ort: spielen() in kinder/lauf.js (Stand lesen().partie = {staerke, farbe, warnen}). Vorschlag: neues Feld partie.uhr (Elternseite schaltet ab, wie der Schalter 'warnen' in elternHtml/elternKlick in kinder/ansicht.js; Standard an). Die Uhr als Wahl: vor der Partie fragen „Mit Uhr oder ohne?“ (c.choose), beim Plan-Baustein partie (Schritt mit heute:'partie', über h.schritt in spielen() erreichbar, Thema 'uhr') mit Uhr vorgewählt. Uhr: je Seite 10 Minuten, läuft nur für die Seite am Zug, Anzeige ruhig (Minuten:Sekunden, ohne Rot/Blinken), Gegnerzeit läuft mit seiner Denkzeit. Ablauf der Zeit beendet die Partie ruhig (fester Satz, z. B. „Die Zeit ist um. Die Partie ist vorbei.“, Ergebnis Zeit → G.anpassen wie remis? lieber Stärke unverändert), zählt als Baustein partie (erledigtDazu). Zeit in Tests über h.jetzt steuerbar. Neue feste Sätze in PSATZ (kommen über festeSaetze mit). Tests tests/kz11d.test.mjs, docs/kinder.md (Abschnitt Partie). Danach Browserprüfung 390×800 und 820×1180 für (a) bis (d) (tests/kz11c-sicht.mjs als Muster, Server: python3 -m http.server 8983 --bind 127.0.0.1, sessionStorage sc-zugang-da=1), dann KZ.11 in TASKS.md abhaken.",
+ "next": "KZ.11 (c) ist erledigt (07fb047). Jetzt KZ.11 (d): Partie mit einfacher Uhr als Wahl (10 Minuten je Seite), ohne Druck. Ort: spielen() in kinder/lauf.js (Stand lesen().partie = {staerke, farbe, warnen}). Vorschlag: neues Feld partie.uhr (Elternseite schaltet ab, wie der Schalter 'warnen' in elternHtml/elternKlick in kinder/ansicht.js; Standard an). Die Uhr als Wahl: vor der Partie fragen „Mit Uhr oder ohne?“ (c.choose), beim Plan-Baustein partie (Schritt mit heute:'partie', über h.schritt in spielen() erreichbar, Thema 'uhr') mit Uhr vorgewählt. Uhr: je Seite 10 Minuten, läuft nur für die Seite am Zug, Anzeige ruhig (Minuten:Sekunden, ohne Rot/Blinken), Gegnerzeit läuft mit seiner Denkzeit. Ablauf der Zeit beendet die Partie ruhig (fester Satz, z. B. „Die Zeit ist um. Die Partie ist vorbei.“, Ergebnis Zeit → G.anpassen wie remis? lieber Stärke unverändert), zählt als Baustein partie (erledigtDazu). Zeit in Tests über h.jetzt steuerbar. Neue feste Sätze in PSATZ (kommen über festeSaetze mit). Tests tests/kz11d.test.mjs, docs/kinder.md (Abschnitt Partie). Danach Browserprüfung 390×800 und 820×1180 für (a) bis (d) (tests/kz11c-sicht.mjs als Muster, Server: python3 -m http.server 8983 --bind 127.0.0.1, sessionStorage sc-zugang-da=1), dann KZ.11 in TASKS.md abhaken. Vor dem Abhaken klären: KZ.11 verlangt, Dateien in sw.js Liste F nachzutragen (kinder/aufgaben.json); sw.js ist kein Shared File, bisher steht nur die Cache-Nummer unter wiring – entweder selbst eintragen (nur Liste F) oder unter wiring lassen und in der Antwortdatei nachsehen.",
  "round": {
-  "turns": 40,
-  "minutes": 45,
+  "turns": 55,
+  "minutes": 60,
   "account": "c1"
  }
 }
