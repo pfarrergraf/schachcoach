@@ -4,18 +4,39 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (b) erledigt, (a) und (c) bis (g) offen. Gate grün im Worktree:
-`node --test tests/*.test.mjs` 869 von 869 (nach Rebase auf `main` f7510c5), `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). `app.js`: 17 von
-20 Zeilen gegenüber `main`.
+VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (a) und (b) erledigt, (c) bis (g) offen. Gate grün im Worktree:
+`node --test tests/*.test.mjs` 887 von 887, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). `app.js`: eine
+Zeile geändert (rechne im Kontext von „Mehr wissen“), keine neue.
 
 ## Nächster Schritt
 
-VT.8 (a) mit dem Pflichtfall 1.d4 e5 2.dxe5 Sc6 3.Lf4 (Frage „Schwarz spielt: Sc6. Was jetzt?“): Urteil über den gespielten
-Zug mit Abstand (auch „geht auch“), was er zulässt, Folge auf dem Brett, dann „Weiter“; nach einem Fehler dieselbe Frage später
-noch einmal. Werte: `vertiefung-wert.json` (Tiefe 20) bzw. `vorrat.js`, das jetzt auf `main` liegt (Paketdaten `vorrat/` noch
-nicht); der Zugriff bleibt an einer Stelle (`Vt.daten`). Vorher ansehen: `coachpartie.js` (co, jetzt auf `main`) hat ein Urteil
-über den eigenen Zug (CO.1, Kurz und Mehr) – wenn passend, das benutzen statt ein zweites zu bauen. Danach (g), (f), (c), (d),
-(e); dann VT.6 (Browser), VT.7 (Doku). `Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe nach VT.8.
+VT.8 (g): In den Fragen steht noch die Überschrift des letzten Abschnitts („De7“ bei der Frage nach Sc6) – nach `S.zeige` die
+Überschrift in `#talk` leeren oder durch den Titel des Wegs ersetzen (`vertiefung-lauf.js`, rahmen/zeige). Danach (f) Name bleibt
+innerhalb eines Eintrags (Zugweg), (c) zweite Ebene mit „Hier weiter vertiefen“ (Vorrat, sonst eigene Rechnung im Werkzeug),
+(d) häufige Fehler des Gegners in der Verwertung, (e) eigene Fallen und Mattbilder zuerst; dann VT.6 (Browser), VT.7 (Doku).
+`Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe nach VT.8. VT.8 erst abhaken, wenn (a)–(g) fertig sind.
+
+## VT.8 (a) Falscher Zug mit Begründung (`vertiefung-lauf.js` urteil und selbst, `vertiefung.js` werte)
+
+- Urteil: `coachpartie.js` `urteilKurz` (CO.1), kein zweites. Ohne Zug der Linie (den gesuchten Zug sagt danach „Gesucht war“,
+  sonst stünde „Diese Übung spielt hier Sf3“ doppelt). `urteilMehr` läuft nicht: es rechnet Stellungen, die die Daten nicht kennen.
+- Abstand: Co sagt ihn nur, wenn sonst kein Grund da ist und nichts mehr zu rechnen bleibt; mit Werten ist `mehr` immer wahr, darum
+  eigener Satz `FEST.abstand` („Abstand zum besten Zug: 0,5 Bauern.“), ab 10 Bauern Co `entschieden`.
+- Ablauf: gespielter Zug bleibt stehen, Urteil (stumm, enthält Züge), „Das erlaubt Schwarz: …“ mit dem Satz zum ersten Gegenzug,
+  Folge (höchstens fünf Halbzüge) auf dem Brett, dann der gesuchte Zug mit Pfeil, dann Knopf „Weiter“. Gilt für alle Wege mit
+  `S.selbst` (Versuch, Auskosten, Fallen). Ohne Werte: nur „Gesucht war“ und „Weiter“.
+- Wiederholung (in `rahmen`, also in allen Wegen mit eigener Frage): jede Frage mit Stufe „ungenau“ oder „Fehler“ (oder ohne
+  Urteil) am Ende des Wegs einmal noch, mit derselben Frage und demselben Grund; „spielbar“ („Dein Zug geht auch“) nicht.
+  „bester“ und „gleich“ zählen als richtig. Entscheidung: „spielbar“ bucht uebergabe gar nicht (kein Fehlurteil, keine
+  Lösung; „Gesucht war“ dann ohne Warnfarbe). Sonst bucht uebergabe je Stellung die schlechtere Antwort.
+- Daten: `moegl` je Eintrag, 62 Fragestellungen, alle legalen Züge mit Wert und Folge (MultiPV Tiefe 18, Cache
+  `vertiefung-wert.json` unter `alle`). vertiefung.json 14 kB → 104 kB (gzip 35 kB); `moegl` je Stellung auf einer Zeile.
+  **Lücke für den Integrator:** `app.js` lädt vertiefung.json beim Start (`registriere`), also jetzt 104 kB statt 14 kB. Wenn das
+  stört: `moegl` in eine eigene Datei, die erst „Mehr wissen“ lädt (berührt Laden in `app.js` und die Liste in `sw.js`).
+  Beim neuen Lauf hat das Werkzeug auch die Bausteine der Verwertung mit dem Zweck aus VT.8 (b) geschrieben (vorher nur zur
+  Laufzeit); die Sätze für die Stimme: 213 (212 + `FEST.nochmal`).
+- Pflichtfall 3.Lf4: „Lf4 ist ungenau. Besser ist Sf3. Schwarz gewinnt einen Bauern. Abstand zum besten Zug: 0,5 Bauern.“, Folge
+  g5 Lg3 Lg7 Sc3 Sxe5. Tests: Urteil, Reihenfolge im Ablauf, Wiederholung, Stichprobe aller Fragen aller Einträge, Daten gegen Cache.
 
 ## VT.8 (b) Keine leeren Sätze (`vertiefung.js`, Abschnitt 4)
 

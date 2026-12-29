@@ -1,7 +1,7 @@
 {
   "lane": "vt",
-  "ready": "9321f2b109824e5f2579abba01ac561125fb494f",
-  "ready_base": "1475fbc3f39b0cebb2b1d8220cf0ef86d25f7934",
+  "ready": "83d41e89ac92856b216fc58fddd74affb6f43121",
+  "ready_base": "f7510c55379414a18ff900fc00aa313bf9a3d48e",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -10,7 +10,7 @@
     "be (BE.33 c), kein Shared File: gemeinsame Funktion für „ist ein stiller Zug“ ist Vt.zweck(fen, san, weiter) in vertiefung.js (rein, nur Brett; Bausteine rettet/zielt/vor/frei/oeffnet/nimmt, höchstens 2; leer = Satz weglassen). Satz: Vt.satzZug(fen, san, null, weiter) liefert null statt „still“."
   ],
   "questions": [],
-  "next": "VT.8 (a) mit Pflichtfall 1.d4 e5 2.dxe5 Sc6 3.Lf4 (Frage „Schwarz spielt: Sc6. Was jetzt?“, vertiefung-lauf.js versuch/S.selbst): Urteil über den gespielten Zug mit Abstand (auch „geht auch“), was er zulässt, Folge auf dem Brett, dann Knopf „Weiter“; nach einem Fehler dieselbe Frage später noch einmal. Werte aus vertiefung-wert.json bzw. vorrat.js (jetzt auf main, Pakete vorrat/ noch nicht) – Zugriff nur in Vt.daten. Danach VT.8 (g), (f), (c), (d), (e); dann VT.6 Browser 390x844 (siehe Statusbericht, Lücke Engine- statt Lektionszug), VT.7 Doku. VT.8 erst abhaken, wenn (a)–(g) fertig.",
+  "next": "VT.8 (a) mit Pflichtfall 1.d4 e5 2.dxe5 Sc6 3.Lf4 (Frage „Schwarz spielt: Sc6. Was jetzt?“, vertiefung-lauf.js versuch/S.selbst): Urteil über den gespielten Zug mit Abstand (auch „geht auch“), was er zulässt, Folge auf dem Brett, dann Knopf „Weiter“; nach einem Fehler dieselbe Frage später noch einmal. Werte aus vertiefung-wert.json bzw. vorrat.js (auf main, Pakete vorrat/ noch nicht) – Zugriff nur in Vt.daten. Vorher coachpartie.js (co, auf main) ansehen: Urteil über den eigenen Zug (CO.1) nutzen, wenn passend. Danach VT.8 (g), (f), (c), (d), (e); dann VT.6 Browser 390x844 (siehe Statusbericht, Lücke Engine- statt Lektionszug), VT.7 Doku. VT.8 erst abhaken, wenn (a)–(g) fertig. Vl.ausspielen an die Coach-Partie (co, jetzt auf main) anschließen: eigene Scheibe nach VT.8.",
   "round": {
     "turns": 40,
     "minutes": 35,
