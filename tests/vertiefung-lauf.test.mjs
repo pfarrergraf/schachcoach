@@ -4,11 +4,11 @@ const D=JSON.parse(fs.readFileSync(new URL('../vertiefung.json',import.meta.url)
 const finde=z=>Object.values(D.e).find(E=>E.zuege==z);
 const ENG=finde('d4 e5 dxe5'),CARO=finde('e4 c6 d4 d5 e5 Bf5'),LON=finde('d4 d5 Bf4 c5 e3');
 const T=new Set(Vt.texte(D)),epd=f=>f.split(' ').slice(0,4).join(' ');
-// richtige eigene Züge je Stellung (Antworten und ihre Wege, Verwertung, Züge der mattsetzenden Seite)
+// richtige eigene Züge je Stellung (Antworten und ihre Wege, Verwertung, eigene Fallen und Matts, Abwehr der Fallen des Gegners)
 function sollKarte(E){const W=Vt.daten(E),o=new Map,put=(fen,z)=>o.set(epd(fen)+'|'+new Chess(fen).turn(),z);
  for(const a of W.antworten){let c=new Chess(W.start);c.move(a.zug);for(const [i,z] of Vt.weg(a).entries()){if(i%2==0)put(c.fen(),z);c.move(z)}}
  if(W.verwertung){const c=new Chess(W.start);for(const [i,x] of W.verwertung.schritte.entries()){if(i%2)put(c.fen(),x.zug);c.move(x.zug)}}
- for(const M of W.matts){const c=new Chess(M.fen);for(const m of M.zuege){if(m.color==M.seite)put(c.fen(),m.san);c.move(m.san)}}
+ for(const M of W.matts){if(M.seite!=E.seite){if(M.abwehr)put(M.fen,M.abwehr);continue}const c=new Chess(M.fen);for(const m of M.zuege){if(m.color==M.seite)put(c.fen(),m.san);c.move(m.san)}}
  return o}
 // Kontext-Attrappe wie in tests/folgen.test.mjs und tests/baum.test.mjs
 function attrappe({zug='richtig',wahl=()=>undefined,E=ENG,bei=null}={}){const log=[],gesagt=[],K=sollKarte(E);let kn=[];
@@ -45,10 +45,36 @@ test('Vorteil auskosten: Verwertung vorgespielt, dann selbst gegen die beste Ver
   const B=attrappe({E});const s=await Vl.auskosten(B.ctx,E,opt);assert.equal(s.richtig,s.gefragt);assert.ok(B.log.includes('Jetzt du: Spiel den Weg selbst.'));
   assert.ok(!B.log.some(t=>/Vorteil|gewonnen/.test(t)),'kein Vorteil unter der Schwelle');gesprochenOk(B.gesagt)}});
 
-test('Fallen und Matts: zuschauen, dann die Züge der Seite selbst setzen, die die Falle stellt (Brett aus ihrer Sicht)',async()=>{const seiten=[];
- const A=attrappe({bei:(art,x)=>{if(art=='input')seiten.push(x)}});const r=await Vl.fallen(A.ctx,ENG,opt);assert.equal(r.gefragt,3);assert.equal(r.richtig,3);
- assert.deepEqual([...new Set(seiten)],['b']);assert.ok(A.log.includes('Jetzt du: Stell die Falle selbst.'));assert.ok(A.log.includes('Du spielst Schwarz.'));
- assert.ok(new Chess(A.ctx.B.fen).isCheckmate());assert.ok(A.log.includes('Am Ende steht Matt. Geschafft.'));gesprochenOk(A.gesagt)});
+// VT.8 e Pflichtfall 1.d4 e5 2.dxe5: Englund hat nur die Falle von Schwarz und kein eigenes erzwungenes Matt
+const ABW=Vt.daten(ENG).matts[0];
+test('VT.8 e Pflichtfall: zur Falle von Schwarz übt Weiß die Abwehr aus eigener Sicht; ohne eigenes Matt sagt das ein Satz',async()=>{const seiten=[];
+ assert.equal(ABW.seite,'b');assert.equal(ABW.abwehr,'Nc3');
+ const A=attrappe({bei:(art,x)=>{if(art=='input')seiten.push(x)}});const r=await Vl.fallen(A.ctx,ENG,opt);assert.equal(r.gefragt,1);assert.equal(r.richtig,1);
+ assert.deepEqual(r.fragen.map(f=>[epd(f.fen),f.soll]),[[epd(ABW.fen),'Nc3']]);assert.deepEqual(seiten,['w'],'nur Weiß, nie die Züge von Schwarz');
+ const L=A.log,k=L.indexOf(Vt.FEST.keinMatt),z=L.findLastIndex((t,i)=>i<k&&t.startsWith('Das Mattbild von')||i<k&&t.startsWith('Die Falle von')),a=L.indexOf(Vt.FEST.selbstAbwehr);
+ assert.ok(z>=0&&k>z&&a>k,'erst Zuschauen, dann der Satz ohne Matt, dann die Abwehr');assert.ok(A.gesagt.includes(Vt.FEST.keinMatt));
+ assert.ok(!L.some(t=>/Du spielst|Stell die Falle selbst/.test(t)));assert.ok(L.some(t=>t.startsWith('Richtig. Sc3 ')),'Grund der Abwehr');gesprochenOk(A.gesagt);
+ // Lc3 (der Zug in die Falle): Urteil „Fehler“ mit Folge aus den Daten, ohne Rechnung im Browser; die Frage kommt am Ende noch einmal
+ const u=await Vl.urteil(ABW.fen,'Bc3',{wert:Vt.daten(ENG).wert});assert.equal(u.stufe,'fehler');assert.ok(u.folge.length>=2,'Folge');
+ let n=0;const F=attrappe({zug:(fen,soll)=>epd(fen)==epd(ABW.fen)&&!n++?'Bc3':soll});const f=await Vl.fallen(F.ctx,ENG,opt);
+ assert.equal(f.gefragt,2);assert.equal(f.richtig,1);assert.deepEqual(f.verfehlt.map(x=>[x.soll,x.ist]),[['Nc3','Bc3']]);
+ const G=F.log,i=G.findIndex(t=>t.startsWith('Lc3 ist ein Fehler')),j=G.findIndex((t,x)=>x>i&&t.startsWith('Gesucht war: Sc3.'));
+ assert.ok(i>0&&j>i&&G.slice(i,j).some(t=>t.startsWith('Das erlaubt Schwarz:')),G.slice(i,j+1).join(' | '));
+ assert.ok(G.indexOf('Noch einmal die Fragen, die nicht gesessen haben.')>j);gesprochenOk(F.gesagt)});
+test('VT.8 e: eigene Fallen und Matts zuerst, dann die Fallen des Gegners; der Satz ohne Matt nur ohne eigenes Matt',async()=>{
+ const LN=finde('d4 d5 Bf4 Nf6 e3 e6 Nf3');
+ for(const E of [ENG,LON,LN,CARO]){const W=Vt.daten(E),s=W.matts.map(M=>M.seite==E.seite);assert.deepEqual(s,[...s].sort((a,b)=>b-a),E.zuege);
+  assert.equal(Vt.saetze(E).some(x=>x.art=='keinMatt'),!Vt.eigenesMatt(E),E.zuege)}
+ assert.ok(Vt.eigenesMatt(LN));assert.ok(!Vt.eigenesMatt(ENG)&&!Vt.eigenesMatt(CARO)&&!Vt.eigenesMatt(LON));assert.ok(T.has(Vt.FEST.keinMatt),'für die Stimme');
+ // London gegen ...c5: die eigene Falle steht vor den zwei Fallen von Schwarz, im Zuschauen und im Ablauf
+ const ti=Vt.daten(LON).matts.map(M=>M.titel);assert.equal(ti.length,3);assert.equal(Vt.daten(LON).matts[0].seite,'w');
+ assert.deepEqual(Vl.folgeMatts(LON).teile.map(t=>t.k),ti);
+ const seiten=[];const A=attrappe({E:LON,bei:(art,x)=>{if(art=='input')seiten.push(x)}});const r=await Vl.fallen(A.ctx,LON,opt);
+ assert.equal(r.richtig,r.gefragt);assert.deepEqual([...new Set(seiten)],['w']);
+ const st=A.log.indexOf('Jetzt du: Stell die Falle selbst.'),ab=A.log.indexOf(Vt.FEST.selbstAbwehr);assert.ok(st>=0&&ab>st,'eigene Falle vor der Abwehr');
+ assert.equal(A.log.filter(t=>t==Vt.FEST.selbstAbwehr).length,2);gesprochenOk(A.gesagt);
+ // Abwehr in fragen() (Lernstand): Frage der Seite des Lernenden
+ assert.ok(Vl.fragen(ENG).some(f=>epd(f.fen)==epd(ABW.fen)&&f.soll=='Nc3'));assert.ok(Vl.fragen(ENG).every(f=>new Chess(f.fen).turn()=='w'))});
 
 test('Ausspielen: Antworten nach Anteil gewichtet, Weg bis zum Ende oder Stelle der Abweichung',async()=>{
  assert.equal(Vl.waehle(ENG.antworten,()=>0).zug,'Nc6');assert.equal(Vl.waehle(ENG.antworten,()=>.9999).zug,'Qe7');
@@ -66,7 +92,7 @@ test('Jeder Weg lässt sich jederzeit verlassen: beim Zuschauen, bei der Frage, 
  // bei der Frage: input hängt, bis „Zur Auswahl“ gedrückt wird
  const B=attrappe({zug:null,bei:(art)=>{if(art=='input')setImmediate(()=>B.druck('Zur Auswahl'))}});const s=await Vl.auskosten(B.ctx,ENG,opt);assert.equal(s.raus,true);assert.equal(B.ctx.B.can,null);
  // an einer Auswahl im Weg (Weiter nach der Falle)
- const C=attrappe({wahl:l=>l.find(x=>x[0]=='Zur Auswahl')?.[1]});const t=await Vl.fallen(C.ctx,ENG,opt);assert.equal(t.raus,true);assert.equal(t.richtig,3);
+ const C=attrappe({wahl:l=>l.find(x=>x[0]=='Zur Auswahl')?.[1]});const t=await Vl.fallen(C.ctx,ENG,opt);assert.equal(t.raus,true);assert.equal(t.richtig,1);
  // Auswahl der Wege: ein Weg, dann Zurück
  const W=[];const M=attrappe({wahl:l=>{if(l.at(-1)[0]=='Zurück'&&l.length==5){W.push(l.map(x=>x[0]));return W.length==1?'fallen':null}}});
  const e=await Vl.mehrWissen(M.ctx,ENG,opt);assert.deepEqual(W[0],['Was Schwarz versuchen kann','Vorteil auskosten','Fallen und Matts','Ausspielen','Zurück']);assert.equal(e.length,1);assert.equal(e[0].weg,'fallen');
@@ -147,7 +173,7 @@ test('VT.8 a Pflichtfall im Ablauf: Urteil, Folge auf dem Brett, gesuchter Zug, 
 // Stellungen, in denen „Was Schwarz versuchen kann“, „Vorteil auskosten“ und „Fallen und Matts“ fragen (S.selbst)
 function selbstFragen(E){const W=Vt.daten(E),o=[];for(const a of W.antworten)o.push(new Chess(W.start).move(a.zug).after);
  if(W.verwertung){const c=new Chess(W.start);for(const [i,x] of W.verwertung.schritte.entries()){if(i%2)o.push(c.fen());c.move(x.zug)}}
- for(const M of W.matts){const c=new Chess(M.fen);for(const m of M.zuege){if(m.color==M.seite)o.push(c.fen());c.move(m.san)}}return o}
+ for(const M of W.matts){if(M.seite!=E.seite){if(M.abwehr)o.push(M.fen);continue}const c=new Chess(M.fen);for(const m of M.zuege){if(m.color==M.seite)o.push(c.fen());c.move(m.san)}}return o}
 // alle legalen Züge stehen in moegl (tests/vertiefung-daten.test.mjs); geurteilt wird hier jeder sechste und der schlechteste
 test('VT.8 a für alle Einträge: an jeder Frage hat jeder legale Zug Werte, eine Stichprobe ein Urteil (keine Rechnung im Gate)',async()=>{
  let n=0;const stufen={};

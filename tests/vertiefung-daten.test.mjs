@@ -126,3 +126,11 @@ test('VT.8 d Fehlerfolgen (Feld fehler) belegt: Folge des Vorrats, dann die Züg
   const c=new Chess(fen);
   if(c.isCheckmate())assert.equal(x.cp,Vt.K.MATT_CP,w);else{assert.equal(x.cp,-wert(fen).cp,w+': cp');assert.equal(x.gegen,sanU(fen,wert(fen).pv[0]),w+': gegen')}}
  assert.ok(n>=1,'Pilot hat Fehlerfolgen aus Stockfish (Englund 4...Sxe5)')});
+// VT.8 e: abwehr ist der Zug einer Lektion aus quellen an derselben Stellung, und dort ist der erste Zug der Falle der falsche Zug (w)
+test('VT.8 e: Abwehr zur Falle des Gegners = Zug der Lektion an dieser Stellung; moegl kennt alle Züge dort',()=>{let n=0;
+ const stellen=L=>{const c=new Chess,o=[];for(const x of L.line||[]){const m=typeof x=='string'?x:Array.isArray(x)?x[0]:x.m,fen=c.fen();o.push({epd:Vt.epd(fen),m:m.replace(/[!?]+$/,''),w:x?.w||{}});try{c.move(m)}catch{break}}return o};
+ for(const [,e] of E)for(const M of e.matts||[]){if(M.seite==e.seite){assert.equal(M.abwehr,undefined);continue}
+  const a=Vt.spiele(M.ab||'',Vt.start(e)),k=Vt.epd(a.fen),erst=M.folge.split(' ')[0];
+  const hit=LESSONS.filter(L=>e.quellen.lektionen.includes(L.id)&&L.kind=='avoid').some(L=>stellen(L).some(s=>s.epd==k&&s.m==M.abwehr&&s.w[erst]));
+  assert.ok(hit,e.zuege+': '+M.titel+' '+M.abwehr);assert.equal(e.moegl[k]?.z.length,new Chess(a.fen).moves().length,'moegl an der Abwehr');n++}
+ assert.ok(n>=3,'Abwehr-Fälle: '+n);assert.equal(D.e[Object.keys(D.e).find(k=>D.e[k].zuege=='d4 e5 dxe5')].matts[0].abwehr,'Nc3')});

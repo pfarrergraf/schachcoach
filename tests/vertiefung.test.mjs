@@ -102,6 +102,9 @@ test('VT.1 Fallen und Matts: kurze Folgen, Matt durch die genannte Seite in höc
  E=englund();E.matts[0].folge='Bc3 Bb4 Qd2 Bxc3';assert.match(fe(E),/Endet nicht im Matt/);
  E=englund();E.matts.push({titel:'Läufer gefesselt',seite:'b',art:'falle',ab:E.matts[0].ab,folge:'Bc3 Bb4'});assert.deepEqual(Vt.pruefe(E,KEY,Q),[]);
  E.matts[1].folge='Bc3';assert.match(fe(E),/Falle endet nicht mit dem Zug von Schwarz/);
+ // VT.8 e: abwehr nur an der Falle des Gegners, legal, Zug des Lernenden, nicht der Zug in die Falle
+ for(const [x,ok] of [['Nc3',1],['Bc3',0],['Nd5',0],['Qxb2',0]]){E=englund();E.matts[0].abwehr=x;assert.equal(!fe(E).includes('Abwehr passt nicht'),!!ok,x)}
+ E=englund();E.matts.push({titel:'Eigen',seite:'w',art:'falle',ab:E.matts[0].ab,folge:'Nc3 Bb4',abwehr:'Nc3'});assert.match(fe(E),/Abwehr passt nicht: Eigen/);
  E=englund();E.versuch={t:'falle',titel:'Matt auf c1 nach Bc3'};assert.deepEqual(Vt.pruefe(E,KEY,Q),[]);
  assert.equal(Vt.satzVersuch(E),'Schwarz hofft auf eine Falle: Matt auf c1 nach Bc3.');
  E.versuch.titel='Gibt es nicht';assert.match(fe(E),/Falle, die nicht in matts steht/);

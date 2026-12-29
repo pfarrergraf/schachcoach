@@ -24,8 +24,9 @@
 //             schlechter (Werte aus moegl), der stärkere Zug mit Abstand d und Bausteinen seines Grunds; wer ihn spielt, hat recht.
 //  verwertung {schritte:[{zug, b:[Baustein]}], cp?, tiefe?}  ab der Stellung entlang der besten Verteidigung, erster Zug vom
 //             Gegner; das Ergebnis wird am Ende vom Brett gezählt (ergebnis), cp aus Sicht des Lernenden nach dem letzten Schritt.
-//  matts      [{titel, seite, art:'matt'|'falle', ab?, folge}]  seite = wer mattsetzt bzw. die Falle stellt; ab = SAN von der
+//  matts      [{titel, seite, art:'matt'|'falle', ab?, folge, abwehr?}]  seite = wer mattsetzt bzw. die Falle stellt; ab = SAN von der
 //             Stellung bis zum Beginn, folge = SAN der Falle oder des Matts. art 'matt' endet im Matt durch `seite`.
+//             abwehr (VT.8 e, nur Falle des Gegners) = Zug des Lernenden statt des ersten Zugs der Folge (Zug der Lektion).
 //  moegl      {<EPD>: {t, z:[[SAN, cp, folge]]}}  VT.8 a: jede Stellung, in der ein Weg nach einem Zug fragt; alle legalen Züge,
 //             beste zuerst, cp aus Sicht der Seite am Zug, folge = SAN danach (Hauptvariante), t = Tiefe. Nur über werte/daten lesen.
 //  fehler     [{ab, zug, folge, cp, gegen?}]  VT.8 d, zweite Quelle für fehler(): häufige Fehler des Gegners, deren Folge im Vorrat
@@ -125,7 +126,9 @@ export const FEST={
  selbstWeiter:'Jetzt du: Spiel den Weg selbst.',
  selbstMatt:'Jetzt du: Setz das Matt selbst.',
  selbstFalle:'Jetzt du: Stell die Falle selbst.',
- duSpielst:'Du spielst {seite}.',
+ // VT.8 e: Falle des Gegners aus eigener Sicht abwehren; ohne eigenes erzwungenes Matt dieser Satz
+ selbstAbwehr:'Jetzt du: Wie gehst du der Falle aus dem Weg?',
+ keinMatt:'Ein erzwungenes Matt für dich gibt es auf diesen Wegen nicht.',
  geschafft:'Geschafft.',
  ausspielen:'Du spielst gegen den Coach. Der Coach zieht so oft wie echte Spieler auf dieser Spielstärke.',
  wegEnde:'Du bist dem Weg bis zum Ende gefolgt.',
@@ -310,17 +313,21 @@ export function saetze(E){const s0=start(E);if(!s0)return[];const o=[],add=(art,
  const V=E.verwertung;if(V?.schritte?.length){const g=spiele(V.schritte.map(x=>x.zug),s0);let fen=s0;
   for(const [i,x] of V.schritte.entries()){const m=Wl.zug(fen,x.zug);if(!m)break;add('schritt',satzZug(fen,x.zug,x.b,V.schritte[i+2]?.zug),{fen,zug:x.zug});fen=m.after}
   if(g)add('ergebnis',ergebnis(g.fen,E.seite,s0).satz);if(V.cp!=null)add('lage',satzLage(V.cp))}
- for(const M of E.matts||[])add('matt',satzMatt(M,E.seite));
+ for(const M of reihe(E.matts||[],E.seite))add('matt',satzMatt(M,E.seite));
+ if(!eigenesMatt(E))add('keinMatt',FEST.keinMatt);
  return o}
+// VT.8 e: eigene Fallen und Matts vor denen des Gegners (sonst Reihenfolge der Daten)
+const reihe=(L,seite)=>[...L.filter(M=>M.seite==seite),...L.filter(M=>M.seite!=seite)];
+export const eigenesMatt=E=>(E?.matts||[]).some(M=>M.art=='matt'&&M.seite==E.seite);
 // Gesprochene Sätze aller Einträge (für tools/stimme.mjs: eine Zeile). Ohne stumme Zeilen, mit de(); dazu die Sätze der Wege.
 export const texte=D=>[...new Set(Object.values(D?.e||{}).flatMap(E=>[...saetze(E).filter(x=>!x.stumm).map(x=>x.t),...laufSaetze(E)].map(de)))];
 
 // ---------- 6b. Wege von „Mehr wissen“ (VT.4, Ablauf in vertiefung-lauf.js)
 // Werte der Wege an einer Stelle: Hier wird später der Vorrat der Spur vr (vorrat.js) als erste Quelle angeschlossen.
-// -> {start, seite, gegner, antworten, verwertung|null, matts:[{...M, fen (Beginn der Folge), zuege (chess.js), ende}], wert} oder null
+// -> {start, seite, gegner, antworten, verwertung|null, matts:[{...M, fen (Beginn der Folge), zuege (chess.js), ende}] (eigene zuerst), wert} oder null
 // wert(fen) -> Zeilen [{cp, pv:[SAN], depth}] wie widerlegung.js lies, oder null (siehe werte)
 export function daten(E){const s0=E&&start(E);if(!s0)return null;
- const matts=(E.matts||[]).map(M=>{const a=spiele(M.ab||'',s0),g=a&&spiele(M.folge,a.fen);return g?.zuege.length?{...M,fen:a.fen,zuege:g.zuege,ende:g.fen}:null}).filter(Boolean);
+ const matts=reihe(E.matts||[],E.seite).map(M=>{const a=spiele(M.ab||'',s0),g=a&&spiele(M.folge,a.fen);return g?.zuege.length?{...M,fen:a.fen,zuege:g.zuege,ende:g.fen}:null}).filter(Boolean);
  return{start:s0,seite:E.seite,gegner:anders(E.seite),antworten:(E.antworten||[]).filter(a=>spiele([a.zug,a.antwort],s0)),verwertung:E.verwertung?.schritte?.length&&spiele(E.verwertung.schritte.map(x=>x.zug),s0)?E.verwertung:null,matts,wert:werte(E)}}
 // Werte für das Urteil über einen gespielten Zug (VT.8 a; Quelle `wert` von coachpartie.js urteilKurz). In einer Stellung aus
 // moegl die K.URTEIL_ZEILEN besten Züge (so viele Varianten kennt die Stufe dort), in der Stellung nach einem dieser Züge dessen
@@ -351,7 +358,6 @@ export const staerkerZeile=(f1,a)=>{const t=satzStaerker(f1,a);if(!t)return null
 export const satzFehler=(f,seite)=>[satzAnteil({zug:f.zug,anteil:f.anteil},seite),fuell(f.k=='f'?FEST.fehlerF:FEST.fehlerU,{zug:f.zug})].filter(Boolean).join(' ');
 export const satzGesucht=z=>fuell(FEST.gesucht,{zug:z});
 export const satzAbweichung=z=>fuell(FEST.abweichung,{zug:z});
-export const satzDuSpielst=f=>fuell(FEST.duSpielst,{seite:SEITE[f]});
 // Satz am Ende einer Falle oder eines Matts, vom Brett gezählt (aus Sicht des Lernenden)
 export const satzMattEnde=(E,M)=>ergebnis(M.ende,E.seite,M.fen).satz;
 // Ausspielen: Weg nach einer Antwort des Gegners (eigene Antwort, dann die Folge im Wechsel)
@@ -362,7 +368,8 @@ export function laufSaetze(E){const W=daten(E);if(!W)return[];
  if(W.antworten.length){add(FEST.selbstFrage,FEST.ausspielen,FEST.wegEnde,FEST.tieferVorteil,FEST.tieferZug,FEST.lageGewonnen,FEST.lageKlar,FEST.lageBequem,FEST.lageAusgeglichen);
   for(const a of W.antworten){eigen.add(a.antwort);const f=weg(a);for(let i=0;i<f.length;i+=2)add(satzAbweichung(f[i]))}}
  if(W.verwertung){add(vorteil(W.verwertung)?FEST.selbstAuskosten:FEST.selbstWeiter,fuell(FEST.fehlerEin,{gegner:SEITE[W.gegner]}),fuell(FEST.fehlerKeine,{gegner:SEITE[W.gegner]}));W.verwertung.schritte.forEach((x,i)=>{if(i%2)eigen.add(x.zug)})}
- for(const M of W.matts){add(M.art=='matt'?FEST.selbstMatt:FEST.selbstFalle,satzMattEnde(E,M));if(M.seite!=E.seite)add(satzDuSpielst(M.seite));for(const z of M.zuege)if(z.color==M.seite)add(satzGesucht(z.san))}
+ for(const M of W.matts){add(satzMattEnde(E,M));if(M.seite==E.seite){add(M.art=='matt'?FEST.selbstMatt:FEST.selbstFalle);for(const z of M.zuege)if(z.color==M.seite)add(satzGesucht(z.san))}
+  else if(M.abwehr)add(FEST.selbstAbwehr,satzGesucht(M.abwehr),satzZug(M.fen,M.abwehr))}
  for(const z of eigen)add(satzGesucht(z));
  return o}
 
@@ -515,7 +522,8 @@ export function pruefe(E,schluessel,Q={}){const F=[],f=t=>F.push(t);
   const a=spiele(M.ab||'',s0),g=a&&spiele(M.folge,a.fen);if(!g||!g.zuege.length){f('Folge nicht spielbar: '+M.titel);continue}
   if(M.art=='matt'){const c=new Chess(g.fen);if(!c.isCheckmate()||c.turn()==M.seite)f('Endet nicht im Matt durch '+SEITE[M.seite]+': '+M.titel);
    if(g.zuege.filter(z=>z.color==M.seite).length>K.MATT_ZUEGE)f('Matt in mehr als '+K.MATT_ZUEGE+' Zügen: '+M.titel)}
-  else if(g.zuege.at(-1).color!=M.seite)f('Falle endet nicht mit dem Zug von '+SEITE[M.seite]+': '+M.titel)}
+  else if(g.zuege.at(-1).color!=M.seite)f('Falle endet nicht mit dem Zug von '+SEITE[M.seite]+': '+M.titel);
+  if(M.abwehr!=null){const x=Wl.zug(a.fen,M.abwehr);if(M.seite==E.seite||!x||x.san!=M.abwehr||x.color!=E.seite||x.san==g.zuege[0].san)f('Abwehr passt nicht: '+M.titel+' '+M.abwehr)}}
  // Fehler des Gegners (zweite Quelle für fehler): Weg und Fehler legal, Folge ab der eigenen Antwort endet mit dem eigenen Zug an
  // einer ruhigen Stelle (gegen schlägt nichts, sonst Matt) mit Gewinn; die eigene Antwort ist die des Vorrats, wenn er sie kennt
  for(const x of E.fehler||[]){const a=spiele(x.ab||'',s0),m=a&&Wl.zug(a.fen,x.zug),w=(x.ab?x.ab+' ':'')+x.zug;
