@@ -1,7 +1,7 @@
 // ZG.1: zeigen.js zerlegt Erklärungen in Sätze und liefert, was das Brett je Satz zeigt (PLAN.md, Abschnitt 18).
 // Je Regel zwei Beispiele, die greifen, und zwei, die nicht greifen dürfen.
 import test from 'node:test';import assert from 'node:assert/strict';
-import {Chess} from '../chess.js';import {schritte,saetze,istVariante,beziehung} from '../zeigen.js';
+import {Chess} from '../chess.js';import {schritte,saetze,istVariante,beziehung,verdeckt} from '../zeigen.js';
 const nach=s=>{const c=new Chess;for(const m of s.split(' ').filter(Boolean))c.move(m);return c.fen()};
 const PF='r2q1rk1/1p3ppp/p1nbpn2/1B1p1b2/P2P4/2P2NB1/1P1N1PPP/R2QK2R w KQ - 0 11';
 const START=nach(''),E4E5=nach('e4 e5'),NF3=nach('e4 e5 Nf3'),ITAL=nach('e4 e5 Nf3 Nc6 Bc4 Bc5'),SPAN=nach('e4 e5 Nf3 Nc6 Bb5'),
@@ -121,7 +121,36 @@ const REGELN={
  'Ziel als Gattung („greift die Dame an“)':{
   greift:[[()=>pfeile('g6. Er greift die Dame an.','rnbqkbnr/pppp3p/6p1/4p2Q/4P3/8/PPPP1PPP/RNB1KB1R w KQkq - 0 5',{letzter:'g6'}),['g6h5']],[()=>pfeile('Der Läufer b5 greift den Springer an.',SPAN),['b5c6']]],
   nicht:[[()=>pfeile('Der Springer f3 greift den Läufer an.',ITAL),[]],[()=>pfeile('Der Springer f3 deckt den Bauern.',ITAL),[]]]},
+ // ZG.10: Farbe aus dem Text, aus dem eigenen letzten Zug oder (Satz nur aus der Figur) die eigene; sonst nur die einzige ihrer Art
+ 'Bestimmte Figur ohne Feld („Der Turm.“, „Sein König“)':{
+  greift:[[()=>figuren('Der Turm.',TURM,{seite:'w'}),['a1']],[()=>figuren('Der a-Bauer.',START,{seite:'w'}),['a2']],
+   [()=>figuren('Sein König steht in der Mitte.',START,{seite:'w'}),['e8']],[()=>figuren('Auch gut. Der Springer ist am Ziel.',NF3,{seite:'w',letzter:'Nf3'}),['f3']],
+   [()=>figuren('Achtung: Was greift seine Dame an?',DAME,{seite:'b'}),['d1']]],
+  // ohne Farbe nichts, auch wenn es nur eine Figur der Art gibt; ebenso nicht, wenn der Satz sagt, dass sie weg ist
+  nicht:[[()=>figuren('Der Turm.',START,{seite:'w'}),[]],[()=>figuren('Greif den Springer an.','4k3/8/2n5/8/8/8/PPP5/4K3 w - - 0 1',{seite:'w'}),[]],
+   [()=>figuren('Schwarz gewinnt die Dame.','4k3/8/8/8/8/8/8/3qK3 w - - 0 1',{seite:'b'}),[]],[()=>figuren('Dein Springer ist weg.',TURM.replace('R3K3','R3K1N1'),{seite:'w'}),[]],
+   [()=>figuren('Die Türme gehören zusammen.',TURM,{seite:'w'}),[]],[()=>figuren('Der zweite Springer.','4k3/8/2n5/8/8/8/PPP5/4K3 w - - 0 1',{seite:'w'}),[]],
+   // im Tipp ist der letzte Zug der des Gegners: „Der Springer“ meint dann nicht ihn
+   [()=>figuren('Der Springer geht über den Rand.',nach('e4 Nf6'),{seite:'w',letzter:'Nf6'}),[]],
+   [()=>figuren('Schwarz wartet, und sein König steht sicher.',START,{seite:'w'}),[]]]},
+ // ZG.10 Tipp mit gesuchtem Zug (ziel): die ziehende Figur unter gleichen – Nominativ, bloßer Name, dein…, „mit dem …“, Akkusativ nach
+ // Bring/Entwickle/Zieh; nie nach Greif (gegnerische Figur), nicht nach Verneinung oder im Nebensatz, Linie und Art müssen passen
+ 'Tipp: Figur des gesuchten Zugs („Der Springer geht über den Rand.“)':{
+  greift:[[()=>figuren('Der Springer geht über den Rand.',nach('e4 Nf6'),{seite:'w',letzter:'Nf6',ziel:'Na3'}),['b1']],
+   [()=>figuren('Der andere Läufer.',START,{seite:'w',ziel:'e3'}),[]],[()=>figuren('Der andere Läufer.',nach('e4 e5'),{seite:'w',ziel:'Bc4'}),['f1']],
+   [()=>figuren('f-Bauer.',START,{seite:'w',ziel:'f4'}),['f2']],[()=>figuren('Vorwärts mit dem e-Bauern.',START,{seite:'w',ziel:'e4'}),['e2']],
+   [()=>figuren('Mit der Dame.',nach('e4 d5 exd5'),{seite:'b',ziel:'Qxd5'}),['d8']],[()=>figuren('Erst der König.',nach('e4 e5 Nf3 Nc6 Bc4 Bc5'),{seite:'w',ziel:'O-O'}),['e1']],
+   [()=>figuren('Entwickle den Springer.',START,{seite:'w',ziel:'Nf3'}),['g1']],[()=>figuren('Die Dame steht ungedeckt, dein Springer hilft.',START,{seite:'w',ziel:'Nc3'}),['b1']],
+   // der Satz umschreibt den Zug selbst: im Tipp verdeckt, die Figur bleibt markiert
+   [()=>{const F='4k3/8/8/3n4/4P3/8/8/4K3 w - - 0 1',S=schritte('Der Bauer schlägt den Springer.',F,{seite:'w',ziel:'exd5'});return[S[0].zuege.map(z=>z.san),verdeckt(S,F,'w')[0].figuren.map(x=>x.feld)]},[['exd5'],['e4']]]],
+  nicht:[[()=>figuren('Der Springer geht über den Rand.',nach('e4 Nf6'),{seite:'w',letzter:'Nf6'}),[]],
+   [()=>figuren('Greif den Springer an.',nach('e4 e5 Nf3 Nc6'),{seite:'w',ziel:'Nc3'}),[]],[()=>figuren('Greif die Dame an.',nach('e4 e5 Qh5 Nc6'),{seite:'w',ziel:'Qf3'}),[]],
+   [()=>figuren('Nicht mit der Dame, sonst nimmt der Läufer sie.',nach('e4 e5 Nf3 Nc6 Bc4 Bc5'),{seite:'w',ziel:'Bb5'}),[]],
+   [()=>figuren('Vorwärts mit dem e-Bauern.',START,{seite:'w',ziel:'d4'}),[]],[()=>figuren('Der Springer.',START,{seite:'w',ziel:'Nh3x'}),[]],
+   [()=>figuren('Tausche erst die Damen.','3qk3/8/8/8/8/8/8/3QK3 w - - 0 1',{seite:'w',ziel:'Qxd8+'}),[]],
+   [()=>figuren('Der schwarze Springer steht schlecht.',START,{seite:'w',ziel:'Nf3'}),[]]]},
 };
+const TURM='4k2r/8/8/8/8/8/8/R3K3 w - - 0 1';
 const SF6=nach('e4 e5 Nf3 Nc6 Bc4 Nf6'),NC6=nach('e4 e5 Nf3 Nc6');
 for(const[name,{greift,nicht}]of Object.entries(REGELN))test('Regel: '+name,()=>{
  assert.ok(greift.length>=2&&nicht.length>=2);

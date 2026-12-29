@@ -32,7 +32,7 @@ test('Nach dem Zug kommt jeder Satz nach einer Pause (löst den Anker, neuester 
 
 test('Urteil zuerst: Fehler mit Abstand, was der Zug zulässt, Folge mit Spieler je Zug auf dem Brett, dann der gesuchte Zug',async()=>{const k=karte(BW);let wl=0;
  const {A}=await lauf(BW,k,{zug:'O-O',urteile:urteil('fehler',-90,60,W4),widerlege:async()=>{wl++;return null}});const s=A.gesagt();
- const soll=['O-O ist ein Fehler.','O-O kostet hier 1,5 Bauern.','Damit lässt du Bxg3 zu.','Bxg3 schlägt den Läufer auf g3.','Du spielst hxg3.','Er spielt e5.','Du spielst dxe5.','Er gewinnt einen Bauern.','Gesucht war Ne5.'];
+ const soll=['O-O ist ein Fehler.','O-O kostet hier 1,5 Bauern.','Bxg3 lässt du damit zu.','Bxg3 schlägt den Läufer auf g3.','Du spielst: hxg3.','Er spielt: e5.','Du spielst: dxe5.','Er gewinnt einen Bauern.','Gesucht war: Ne5.'];
  const i0=s.indexOf(soll[0]);assert.ok(i0>=0);assert.deepEqual(s.slice(i0,i0+soll.length),soll);assert.equal(wl,0,'Widerlegung kommt aus dem Urteil');
  assert.ok(A.log.includes('say:O-O ist ein Fehler.|trap'),'Fehlerton');
  // jeder Zug der Folge steht danach auf dem Brett, in der Reihenfolge
@@ -42,11 +42,11 @@ test('Urteil zuerst: Fehler mit Abstand, was der Zug zulässt, Folge mit Spieler
 
 test('Ungenau, spielbar und gleich gut',async()=>{const k=karte(BW);
  let {A}=await lauf(BW,k,{zug:'O-O',urteile:urteil('fehler',0,100,{schritte:[{san:'Bxg3'}],ergebnis:{art:'nichts'}}),widerlege:keinRechnen});let s=A.gesagt();
- assert.ok(s.includes('O-O ist ungenau.'));assert.ok(s.includes('O-O kostet hier 1,0 Bauern.'));assert.ok(s.includes('Damit lässt du Bxg3 zu.'));
+ assert.ok(s.includes('O-O ist ungenau.'));assert.ok(s.includes('O-O kostet hier 1,0 Bauern.'));assert.ok(s.includes('Bxg3 lässt du damit zu.'));
  ({A}=await lauf(BW,k,{zug:'O-O',urteile:urteil('geht',20,70),widerlege:keinRechnen}));s=A.gesagt();
- assert.ok(A.log.includes('say:O-O ist spielbar.|'),'ohne Fehlerton');assert.ok(s.includes('O-O kostet hier 0,5 Bauern.'));assert.ok(!s.some(t=>t.startsWith('Damit lässt du')));assert.ok(s.includes('Gesucht war Ne5.'));
+ assert.ok(A.log.includes('say:O-O ist spielbar.|'),'ohne Fehlerton');assert.ok(s.includes('O-O kostet hier 0,5 Bauern.'));assert.ok(!s.some(t=>t.endsWith(" lässt du damit zu.")));assert.ok(s.includes('Gesucht war: Ne5.'));
  ({A}=await lauf(BW,k,{zug:'O-O',urteile:urteil('genau',55,60),widerlege:keinRechnen}));s=A.gesagt();
- assert.ok(s.includes('O-O geht hier auch, das Muster ist aber Ne5.'));assert.ok(!s.includes('Gesucht war Ne5.'));assert.ok(!A.log.some(x=>x.endsWith('|trap')&&x.includes('O-O')))});
+ assert.ok(s.includes('O-O geht hier auch. Das Muster ist aber: Ne5.'));assert.ok(!s.includes('Gesucht war: Ne5.'));assert.ok(!A.log.some(x=>x.endsWith('|trap')&&x.includes('O-O')))});
 
 test('zugUrteil: Stufen, Abstand ab 30 cp, entscheidend, ohne Urteil null',()=>{const R=(t,cp,b)=>({zug:'a3',cp,best:{cp:b},urteil:{t}});
  assert.equal(Ur.zugUrteil(null,'Ne5'),null);assert.equal(Ur.zugUrteil({zug:'a3',cp:null,best:null,urteil:null},'Ne5'),null);
@@ -57,7 +57,7 @@ test('zugUrteil: Stufen, Abstand ab 30 cp, entscheidend, ohne Urteil null',()=>{
  assert.deepEqual(Ur.zugUrteil(R('fehler',-1000,60),'Ne5').saetze,['a3 ist ein Fehler.','a3 verliert hier entscheidend.'])});
 
 test('Ohne Engine-Urteil wie bisher: gesucht, Folge aus widerlege, jetzt gespielt',async()=>{const k=karte(BW);
- const {A}=await lauf(BW,k,{zug:'O-O',widerlege:async()=>W4});const s=A.gesagt();const g=s.indexOf('Gesucht war Ne5.');assert.ok(g>=0&&g<s.indexOf('Damit lässt du Bxg3 zu.'))});
+ const {A}=await lauf(BW,k,{zug:'O-O',widerlege:async()=>W4});const s=A.gesagt();const g=s.indexOf('Gesucht war: Ne5.');assert.ok(g>=0&&g<s.indexOf('Bxg3 lässt du damit zu.'))});
 
 test('Merkmal steht auf jeder Karte mit eigenem Zug vor der Frage (Lücke aus RU.3 geschlossen)',async()=>{let n=0;
  for(const B of [BW,BS])for(const m of B.muster){const k=Bm.musterKarte(B,m);if(!k.eigenerZug)continue;n++;const K=Ur.musterKette(D,B,k,null);
@@ -81,7 +81,7 @@ test('Verwechslung mit Folge aus den Daten: gespielt, mit Ergebnis; die Zugfolge
    const K=Ur.musterKette(D,B,k,san);if(K.gespielt?.art!='verwandte'||!K.gespielt.folge)continue;n++;
    const {A}=await lauf(B,k,{zug:san,widerlege:keinRechnen,urteile:keinRechnen});const s=A.gesagt(),mm=new Chess(k.fen).move(san),St=Ur.schritteVon(mm.after,K.gespielt.folge);
    assert.equal(St.length,K.gespielt.folge.length);assert.ok(s.includes(Ur.folgeTexte(St)[0][0]),m.id+' '+san);assert.ok(A.brett.some(x=>x[0]=='set'&&x[1]==St.at(-1).m.after));
-   if(K.gespielt.ergebnis)assert.ok(s.includes(K.gespielt.ergebnis));assert.ok(s.indexOf('Gesucht war '+k.sollZug+'.')>s.indexOf(Ur.folgeTexte(St)[0][0]))}}
+   if(K.gespielt.ergebnis)assert.ok(s.includes(K.gespielt.ergebnis));assert.ok(s.indexOf('Gesucht war: '+k.sollZug+'.')>s.indexOf(Ur.folgeTexte(St)[0][0]))}}
  assert.ok(n>=1,'Verwechslungen mit Folge: '+n);
  const k=karte(BW),{A}=await lauf(BW,k,{zug:'Ne5'});const sets=A.brett.filter(x=>x[0]=='set').map(x=>x[1]);
  for(const f of k.folge)assert.ok(sets.includes(f.fen),'Zugfolge der Karte: '+f.san)});
