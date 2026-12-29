@@ -322,7 +322,7 @@ Browser geprüft: Der Ablauf und die Knöpfe des kleinen Spiels sind unveränder
   derselbe (Startseite, Knopf, Lektion über `h.jetzt`, Elternseite). Ohne neues Feld im Stand: abgeleitet aus den Daten in `fertig`.
   Tests: tests/kz11.test.mjs (7, darunter eine Lektion Turnierwissen über die Bühne bis zum Ende), tests/kz8.test.mjs angepasst
   (Stufe 6 ist keine Probe mehr). Satzliste: `festeSaetze(…, [6])` liefert die Sätze der Stufe 6; tools/stimme.mjs nimmt bisher nur
-  0 bis 5 (wiring). Browserprüfung kommt mit (b) bis (d) zusammen.
+  0 bis 5 (wiring). Browserprüfung kommt mit (b) bis (d) zusammen. Gate nach Merge von main: 1402 bestanden, 0 fehlgeschlagen; check ok.
 
 ## Nächster Schritt
 
