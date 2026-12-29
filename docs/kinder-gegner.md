@@ -28,8 +28,9 @@ const neu = anpassen(staerke, ['sieg', 'sieg']);   // → staerke + 1
   `staerke = anpassen(staerke, ergebnis)` zu speichern; `zug` rundet, die Anzeige rundet ebenso. Statt eines
   Ergebnisses darf auch die Liste der Partien seit der letzten Änderung kommen.
 - `einschaetzen(fen)`: jeder legale Zug mit dem, was er am Brett bedeutet (Gewinn, Verlust nach Abtausch, Schach, Matt).
-  `geschenkt(fen, uci)`: verschenkt der Zug vermeidbar eine Figur (siehe unten)? Beides für Tests, das Turnier und die
-  Warnung (KG.2).
+  `geschenkt(fen, uci)`: verschenkt der Zug vermeidbar eine Figur (siehe unten)? Beides für Tests und das Turnier.
+- `warnung(fen, uci, {gedaechtnis})` → `null` oder `{art, felder, text: {k8, k5}}`, bevor der Zug des Kindes ausgeführt
+  wird (siehe „Warnung“). `gedaechtnis` ist ein eigenes leeres Objekt je Partie für das Kind (nicht das des Gegners).
 
 ## Aufbau
 
@@ -92,8 +93,8 @@ Stand 2026-12-29. Verstöße gegen die Geschenkregel: 0.
 - Jede Stärke gewinnt zwei Drittel bis vier Fünftel ihrer Partien gegen die nächstschwächere (Ziel: mindestens 60 %).
 - Ab Stärke 3 rochiert er in mehr als der Hälfte der Partien, ab Stärke 4 in drei von vier bis neun von zehn.
 - Remis entstehen unten vor allem durch Patt und abgetauschtes Material, wie bei Kindern.
-- Antwortzeit ohne Engine (Stärke 1 bis 5) in Node: im Mittel 5 bis 10 ms, selten bis etwa 70 ms; der Test verlangt
-  unter einer Sekunde.
+- Antwortzeit ohne Engine (Stärke 1 bis 5) in Node auf dem PC: im Mittel 5 bis 10 ms, selten bis etwa 70 ms; der Test
+  verlangt unter einer Sekunde. Ein Handy kann zehnmal langsamer sein; das prüft KZ.7 im Browser (390×800).
 
 ## Unabhängige Messung mit Stockfish
 
@@ -123,14 +124,51 @@ Stand 2026-12-29, Tiefe 10.
   Zuordnung zu einer Wertungszahl ist das nicht.
 - Die Stufen 1 bis 5 liegen dicht beieinander und verlieren deutlich mehr als 6 bis 8: Bis 5 entscheidet, was das Kind sieht, ab 6 die
   Engine mit Streuung. Der Sprung zwischen 5 und 6 ist der größte, im Turnier gewinnt 6 trotzdem nur drei von vier.
-- Doppelgeschenke nach der Engine gibt es bis Stärke 5 in wenigen Partien (siehe Tabelle). Es sind Verluste, die eine
-  Rechnung über zwei Halbzüge nicht sieht (Matt in mehreren Zügen, ein durchlaufender Bauer, eine Figur, die erst nach
-  drei Zügen fällt). Eine hängende Figur oder eine einfache Gabel verschenkt der Gegner nie zweimal in vier Zügen.
+- Doppelgeschenke nach der Engine gibt es bis Stärke 5 in wenigen Partien (siehe Tabelle). Eine Durchsicht von 42
+  Partien (Stärke 3 bis 5, je 14 gegen Stärke 4) fand fünf solche Stellen. Alle hatten eine tiefere Ursache, die eine
+  Rechnung über zwei Halbzüge nicht sieht: zweimal ein durchlaufender Bauer, einmal ein Mattnetz um den König, zweimal
+  eine Drohung, bei der das Ausweichen erst nach mehreren Zügen etwas kostet. Beispiel: Nach
+  `r3q2r/p1p2p1p/b1pkp2p/4N3/3PP3/P1P5/P5PP/R2QK2R w KQ - 0 13` greift Da4 den Läufer a6 an. Er könnte weg, aber dann
+  folgt Db4+ mit Mattangriff; also bleibt der Läufer stehen und fällt. Eine Lücke in der Rechnung über einen oder zwei
+  Halbzüge (etwa eine übersehene Fesselung) war nicht darunter. Im Turnier zählt die Rechnung des Moduls keinen Verstoß.
 
 Die Messung lief mit dem großen Stockfish auf dem PC. In der App rechnet `analyse()` mit der Engine, die gerade aktiv ist
 (oft die kleine); bei so geringer Tiefe unterscheiden sie sich wenig, die Abstände bei Stärke 6 bis 8 können sich
 dort aber etwas verschieben.
 
+## Warnung (KG.2)
+
+Die App fragt vor jedem Zug des Kindes `warnung(fen, uci, {gedaechtnis})`. Gewarnt wird nur vor drei groben Fehlern, und
+nur, wenn ein anderer Zug sie vermeidet:
+
+| `art` | wann | `felder` |
+|---|---|---|
+| `matt` | Danach setzt der Gegner in einem Zug matt; ein anderer Zug verhindert das. | Mattfeld, eigener König |
+| `dame` | Danach gewinnt der Gegner durch einen legalen Schlag die Dame (mindestens zwei Einheiten nach Abtausch). | Dame, Angreifer |
+| `figur` | Ebenso für Turm, Läufer oder Springer, die neu eingestellt sind oder angegriffen stehen bleiben. | Figur, Angreifer |
+
+Für `dame` und `figur` muss der Zug netto mindestens zwei Einheiten kosten (ein gleicher Tausch oder ein Schlag, der
+mehr gewinnt, schweigt), und ein anderer Zug, der kein Matt zulässt, kostet zwei Einheiten weniger. Gerechnet wird nur
+ein Halbzug weit: Gabeln, Fesselungen und Abzüge bleiben stumm, damit kein Text etwas behauptet, was am Brett nicht zu
+sehen ist (`geschenkt` sieht zwei Halbzüge weit und meldet mehr). Ein Angriff durch eine gefesselte Figur zählt nicht,
+ebenso ein Schlag, nach dem das Kind selbst in einem Zug mattsetzt (Opfer statt Fehler). Bauern lösen keine Warnung aus.
+
+Der Text nennt den Grund, nie den besseren Zug, und keine Felder; die zeigt `felder` am Brett. Angreifer und „kleinere
+Figur“ kommen nur aus legalen Schlägen, eine gefesselte Figur wird nie genannt. Höchstens drei Warnungen
+je Partie: Das Gedächtnis zählt nur ausgesprochene Warnungen. Dieselbe Frage (gleiche Stellung, gleicher Zug) bekommt
+dieselbe Antwort und zählt nicht neu; zieht das Kind nach der Warnung trotzdem, führt die App den Zug ohne neue Frage
+aus. Ohne Gedächtnis gibt es keine Grenze. Rechenzeit in Node etwa 15 ms je Frage.
+
 ## Feste Sätze
 
-Keine: Der Gegner spricht nicht. Die Warnung (KG.2) bringt eigene Sätze mit.
+Der Gegner spricht nicht. Die Warnung hat 21 feste Sätze, alle höchstens zwölf Wörter:
+
+- `k8`, Matt (1): „Achtung! Dann kann dich dein Gegner sofort mattsetzen.“
+- `k8`, nicht gedeckt (4, je Springer, Läufer, Turm, Dame): „Achtung! Dein Läufer ist nicht gedeckt. Er kann geschlagen
+  werden.“
+- `k8`, kleinere Figur greift an (7: Bauer gegen Springer, Läufer, Turm, Dame; kleinere Figur gegen Turm, Dame; Turm
+  gegen Dame): „Achtung! Ein Bauer kann deinen Turm schlagen.“, „Achtung! Eine kleinere Figur kann deine Dame
+  schlagen.“, „Achtung! Ein Turm kann deine Dame schlagen.“
+- `k8`, sonst (4; gedeckt, aber nach dem Abtausch verloren, auch über Batterien oder gefesselte Verteidiger):
+  „Achtung! Dein Turm ist nicht sicher. Er kann verloren gehen.“
+- `k5`, Matt (1): „Halt! Pass auf deinen König auf.“ – sonst (4): „Halt! Dein Springer ist in Gefahr.“
