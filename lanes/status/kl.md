@@ -4,7 +4,7 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `kl`
 
 ## Fortschritt
 
-KL.1 bis KL.4 fertig (4 von 6; in TASKS.md abgehakt). KL.5 läuft: Stufe 0 fertig in `8082a0b` (Stufe 1 bis 3 offen, Haken erst danach).
+KL.1 bis KL.4 fertig (4 von 6; in TASKS.md abgehakt). KL.5 läuft: Stufe 0 fertig in `8082a0b` und `8910091` (Sprachdurchgang) (Stufe 1 bis 3 offen, Haken erst danach).
 Gate grün im Worktree: `node --test tests/*.test.mjs` 1324 von 1324, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
@@ -26,8 +26,47 @@ gleichen Satzanfänge hintereinander, kein Satzanfang über 25 %. Inhaltlich: je
 nichts Neues über die Stellung; `k5` nennt lieber die Figur („den schwarzen Bauern“) als das Feld. Vollständigkeitstest: In den
 Stufen in `FERTIG` hat jeder Text alle drei Gruppen, in den übrigen keinen; `lektionen(n,'k5')` gilt dort weiter als k8.
 
-Stufe 0 (`8082a0b`): 119 Texte und Stufentitel (`k5` „Die Figuren“, wie die Probedaten von kz). Satzanfänge: k5 höchstens 13 %
-(„Er“), k11 12 % („Nach“), k14 15 % („Die“).
+Stufe 0 (`8082a0b`, Sprachdurchgang `8910091`): 119 Texte und Stufentitel (`k5` „Die Figuren“, wie die Probedaten von kz). Satzanfänge: k5 höchstens 13 %
+(„Er“), k11 12 % („Nach“), k14 15 % („Die“). Der Sprachdurchgang fand: k5-Fragen ohne Verb, unklare Bezüge von „er“,
+eine falsche Aussage (dame-1-a2) und Figurenwerte in k11 vor Stufe 2 – bei Stufe 1 bis 3 gleich darauf achten.
+
+Skripte (liegen in /tmp/kl5, hier zur Sicherheit; im Worktree ausführen):
+
+```js
+// /tmp/kl5/bau.mjs
+// node /tmp/kl5/bau.mjs <stufe> <textdatei>: ergänzt k5, k11, k14 aus der Textdatei; prüft Vollständigkeit
+import fs from 'fs';import {pathToFileURL} from 'url';
+const [n,tf]=process.argv.slice(2),wt=process.cwd()+'/';
+const {schreibeStufe}=await import(pathToFileURL(wt+'tools/kinder.mjs').href);
+const T=(await import(pathToFileURL(tf).href)).default,p=wt+'kinder/stufen/'+n+'.json',d=JSON.parse(fs.readFileSync(p,'utf8'));
+const genutzt=new Set,F=[];
+const setze=(o,k)=>{const t=T[k];if(!t){F.push('fehlt '+k);return o}genutzt.add(k);if(t.length!=3||t.some(x=>!x))F.push('unvollständig '+k);
+ return {k8:o.k8,k5:t[0],k11:t[1],k14:t[2]}};
+for(const L of d.l){for(const f of ['titel','ziel'])L[f]=setze(L[f],L.id+'|'+f);
+ for(const s of L.schritte){for(const f of ['text','hilfe','warum'])if(s[f])s[f]=setze(s[f],s.id+'|'+f);
+  if(s.wahl)s.wahl=s.wahl.map((w,i)=>setze(w,s.id+'|wahl'+i))}}
+for(const k of Object.keys(T))if(!genutzt.has(k))F.push('unbenutzt '+k);
+if(F.length){console.log(F.join('\n'));process.exit(1)}
+fs.writeFileSync(p,schreibeStufe(d));console.log('ok',genutzt.size,'Texte');
+```
+
+```js
+// /tmp/kl5/pruef.mjs
+// alle Sprachverstöße auf einmal (Grenzen wie tests/kl-stufen.test.mjs)
+import fs from 'fs';
+const W={k8:12,k5:8,k11:14,k14:16};
+const saetze=s=>s.replace(/„[^“]*“/g,'X').split(/(?<=[.!?])\s+/).filter(Boolean);
+const woerter=s=>s.split(/\s+/).filter(w=>/[A-Za-zÄÖÜäöüß0-9]/.test(w)).length;
+for(const n of process.argv.slice(2)){const d=JSON.parse(fs.readFileSync('kinder/stufen/'+n+'.json','utf8'));const A={k5:[],k11:[],k14:[]};
+ for(const L of d.l){const O=[[L.id,L.titel],[L.id,L.ziel]];for(const s of L.schritte){for(const k of ['text','hilfe','warum'])if(s[k])O.push([s.id+'|'+k,s[k]]);(s.wahl||[]).forEach((w,i)=>O.push([s.id+'|wahl'+i,w]))}
+  for(const [w,o] of O)for(const g of ['k5','k11','k14']){const t=o[g];if(!t){console.log('FEHLT',w,g);continue}
+   for(const x of saetze(t)){if(woerter(x)>W[g])console.log('LANG',g,w,x);if(/^(Dann|Und dann)\b/.test(x))console.log('DANN',g,w,x)}
+   if(/\b(?!(Zeichen|Italienischen)\b)[A-ZÄÖÜ][a-zäöüß]+(chen|lein)\b/.test(t))console.log('VERN',g,w,t);if(/\b(Super|Toll|Prima|Klasse|Bravo|Spitze|Wow)\b/i.test(t))console.log('LOB',g,w,t);
+   if(g=='k5'&&(saetze(t).length>4||woerter(t)>woerter(o.k8)))console.log('K5LANG',w,t)}
+  for(const s of L.schritte){if(s.art!='zeig'&&!s.warum)continue;for(const g of ['k5','k11','k14']){const t=(s.warum||s.text)[g];if(!t)continue;const V=saetze(t).map(x=>x.split(' ')[0]);A[g].push(...V);
+   for(let i=1;i<V.length;i++)if(V[i]==V[i-1])console.log('DOPPEL',g,s.id,V[i])}}}
+ for(const g of ['k5','k11','k14']){const c={};for(const w of A[g])c[w]=(c[w]||0)+1;console.log(n,g,A[g].length,Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([w,k])=>w+':'+(k/A[g].length*100).toFixed(0)+'%').join(' '))}}
+```
 
 ## KL.4 Stufe 5 Die Eröffnung (kinder/stufen/5.json)
 
