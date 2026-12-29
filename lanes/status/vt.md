@@ -4,20 +4,31 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1, VT.2 und VT.3 fertig (3 von 7); VT.4 Teil 1 (die vier Wege mit Tests) auf `d3798aa`. Gate grün auf `d3798aa`:
-`node --test tests/*.test.mjs` 706 von 706, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). `ready` bleibt
-`null`, bis der Knopf in `app.js` steht (Auftrag: „Nach VT.4 `ready` setzen“).
+VT.1 bis VT.4 fertig (4 von 7). Auf `main` (`aed5daf`) rebased, Konflikte in `app.js` (Zeile `baumStart`, Spur ru: `vtAn()`
+vor die neue Fassung gesetzt) und `sw.js` (Dateiliste: `unterschied.*` von main und `vertiefung*` zusammen) gelöst. Gate grün
+auf `e9d3e93`: `node --test tests/*.test.mjs` 734 von 734, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+`app.js`: 16 von 20 Zeilen gegenüber `main`. `ready` gesetzt (Auftrag: „Nach VT.4 `ready` setzen“).
 
 ## Nächster Schritt
 
-VT.4 Teil 2, Einbau in `app.js` (bisher 11 von 20 Zeilen berührt; für VT.4 bleiben 9): `import * as Vl from './vertiefung-lauf.js'`;
-Knopf „Möchtest du mehr wissen?“ am Ende von Lektion und „Zeig mir“ (Eintrag über `Vt.fuer(D,{lektion:L.id})` bzw.
-`{folge:F.id}`, `vertiefung.json` per `need('vt','vertiefung.json',{})`), Aufruf `await Vl.mehrWissen(ctx,E)` mit
-`ctx={B,say,ask,acts,choose,input,pause,tick,alive,line,bar,talk:$('#talk'),hush:V.hush,quiet:V.quiet}`; danach den Endbildschirm
-der Lektion bzw. Folge wiederherstellen (Brett und Knöpfe). Dazu in der Namenskarte (`sheet` in der Hülle um `B.set`, Zeile 46)
-ein Knopf, wenn `Vt.eintragZu(d,fen,seite)` etwas liefert. Vorher prüfen, ob `main` neue Zeilen in `app.js` hat (be, ru, zg).
-Dann VT.4 abhaken, Gate, `ready` setzen. Vorrat (vr) und Coach-Partie (co) sind noch nicht auf `main`; sobald sie da sind:
-Vorrat in `Vt.daten` anschließen (einzige Stelle der Werte), Coach-Partie in `Vl.ausspielen`.
+VT.5 Lernstand: Die Wege liefern je Frage `{fen, soll, ist}` (`verfehlt`, dazu `gefragt`/`richtig`). In `vtMehr` (app.js) die
+Ergebnisse von `Vl.mehrWissen` an die vorhandenen Zugkarten geben (`lernen.js`: Karte `z|<epd>|<SAN>`, wie `Bm.uebergabe` in
+`baum.js`), keine zweite Buchführung; verfehlte Antworten kommen als Karte wieder. Die Übergabe als reine Funktion in
+`vertiefung-lauf.js` mit Test, in app.js nur der Aufruf (4 Zeilen frei). Antwortart für `docs/kompetenz.md` unter `wiring`.
+Danach VT.6 (Browser 390×844: Englund von der Lektion über den Namen in alle vier Wege; dabei auch die Namenskarte mitten in der
+Lektion prüfen) und VT.7 (Doku). Vorrat (vr) und Coach-Partie (co) sind noch nicht auf `main`; sobald sie da sind: Vorrat in
+`Vt.daten` anschließen (einzige Stelle der Werte), Coach-Partie in `Vl.ausspielen`.
+
+## VT.4 Teil 2: Einbau in `app.js`
+
+- Knopf „Möchtest du mehr wissen?“ (`vtKnopf`) unter der Abschlussseite der Lektion und nach jeder Folge „Zeig mir“, nur wenn
+  `vertiefung.json` zur Lektion bzw. Folge einen Eintrag mit mindestens einem Weg hat (`Vt.fuer`, `Vt.wege`).
+- In der Namenskarte derselbe Knopf, wenn `Vt.eintragZu` einen Eintrag findet und der Ablauf steht: am Endbildschirm
+  (`#stage.fin`) oder während ein Zug erwartet wird (`B.can`). Annahme: Während eine Folge spielt, gibt es keinen Knopf, weil
+  die Folge Brett und Sätze parallel weiter setzen würde.
+- `vtMehr` sichert vorher Brett (Stellung und Seite), Knöpfe, Text, angeheftete Frage, `B.onmove`, `B.can` und `pend` und stellt
+  alles danach wieder her: Eine Lektion, die auf einen Zug wartet, nimmt ihn danach wie vorher an. Doppelte Aufrufe sperrt `VTL`.
+- Ungeprüft im Browser (folgt mit VT.6).
 
 ## VT.4 Teil 1: die vier Wege (`vertiefung-lauf.js`)
 
