@@ -808,3 +808,25 @@ liegen fertig bei und starten sofort. Der Grundsatz „ohne KI zur Laufzeit“ b
 
 Abnahmen: siehe TASKS.md, Abschnitt VR.
 
+## 23. Der Plan geht vor dem Engine-Zug (Eigentümer 29.12.2026, zwölfte Rückmeldung)
+
+Rückmeldung: „Es gibt Empfehlungen von Stockfish, und es gibt das, was das Lehrbuch empfiehlt, weil es Pläne und
+Strategien von Anfang an vorausdenkt.“ Wer eine Eröffnung oder Verteidigung spielt, hat ein System von Zügen im Kopf
+und weiß, was der andere mit seinem Aufbau vorhat. Deshalb ist nicht immer der Zug, den Stockfish gerade vorn sieht,
+der Zug, den man lernt. Zu den zwei Stellungen im Italienischen (3.Lc4 d6 4.c3) die Entscheidung: beide Züge
+erwähnen und das Abwägen lehren.
+
+1. **Gelernt wird der Zug, der zum Plan passt.** Reihenfolge: Lehrbuch und System, dann Erfahrung aus Partien, dann
+   Stockfish. Stockfish prüft den Plan, es ersetzt ihn nicht.
+2. **Der Coach nennt den Plan zuerst:** was der eigene Aufbau will, was der Aufbau des Gegners will, welcher Zug dazu
+   passt. Erst danach kommen Zahlen.
+3. **Abwägen lehren.** Gibt es einen Planzug und einen deutlich stärkeren Zug, stehen beide nebeneinander: was jeder
+   bringt, was er kostet, was man danach können muss, und woran man erkennt, dass sich das Abweichen lohnt (meist: der
+   Gegner hat etwas ungedeckt gelassen, hier b7 oder f7). Beide Züge gelten als richtig.
+4. **Ehrliche Grenze.** Ein Planzug, der Material verliert, ein Matt zulässt oder mehr als etwa einen Bauern kostet,
+   ist kein Planzug mehr, sondern der Fall „Nicht im Autopilot spielen“ (Abschnitt 21).
+5. **Sprache.** Ein Zug des eigenen Systems heißt nie „ungenau“, nur weil Stockfish einen anderen um einige
+   Zehntel vorzieht. Es heißt: „Das ist dein Plan. Stockfish sieht noch mehr in …, weil …“.
+
+Abnahmen: siehe TASKS.md, Punkt CO.11.
+
