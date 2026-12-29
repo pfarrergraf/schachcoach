@@ -1125,3 +1125,18 @@ test('BE.32: Fehlerzug Dd4: die Widerlegung nennt deinen Gegner; jeder Schritt j
  assert.equal(norm(KARTE.deinZug),norm('Dein Zug.'));
  for(const k of Object.keys(KARTE).filter(k=>k.startsWith('danach ')))assert.ok(['gewonnen','deutlich besser','leicht besser','ausgeglichen','leicht schlechter','deutlich schlechter','verloren'].includes(k.slice(7)),k);
  for(const cp of [-1e4+50,-900,-300,-80,0,80,300,900,1e4-50])assert.ok(KARTE['danach '+Wl.wort(cp)],String(cp))});
+
+test('BE.32: Auswahl der Schläge: der verlockende Zug fällt nie hinter harmlosen Schlägen weg und kommt zuletzt (mit Widerlegung)',async()=>{
+ const a=datei('app.js'),code=a.slice(a.indexOf('const WERT='),a.indexOf('async function urteilErklaer('));
+ // Stellung nach …h6: Weiß hat drei Schläge (Dxd5+, Dxc5, Dxe5) und das stille Schach Da4+, das verlockt; Stub: alles naheliegend, kein Materialgewinn
+ const fen='k7/7p/8/2ppp3/3Q4/8/8/4K3 b - - 0 1',m=Wl.zug(fen,'h7h6'),z=[['d4d5',0],['d4c5',-10],['d4e5',-20],['d4a4',-300]];
+ const w={z:z.map(([u,cp])=>({uci:u,san:Wl.zug(m.after,u).san,cp,pv:[u]}))};
+ const Ws={...Wl,flach:()=>({}),naheliegend:()=>true,vorschau:()=>({n:0}),verlockende:()=>[{san:'Qa4+',uci:'d4a4',cp:-300,verlust:300}]};
+ const S=new Function('Wl',code+'\nreturn schlaege')(Ws)(fen,m,w);
+ assert.deepEqual(S.l.map(x=>[x.san,x.t]),[['Qxd5+','nichtsGewinn'],['Qxc5','nichtsGewinn'],['Qa4+','verlockend']]);assert.equal(S.n,4);
+ // ohne verlockenden Zug: die drei Schläge nach dem Wert der Figur, Schach zuletzt
+ const S2=new Function('Wl',code+'\nreturn schlaege')({...Ws,verlockende:()=>[]})(fen,m,w);assert.deepEqual(S2.l.map(x=>x.san),['Qxd5+','Qxc5','Qxe5'])});
+
+test('BE.32: auch hinter „Mehr“ (Rangliste, eigene Idee) beginnt kein Satz mit einem Zug des Gegners ohne ihn zu nennen',async()=>{V32??=await import('../voice.js');
+ const {txt,knoepfe}=await ueLauf(P32,'e5d4',false,{werte:W32,antworten:['n','m']});assert.ok(knoepfe.some(k=>k.includes('Eigene Idee prüfen')),knoepfe.join(' | '));
+ assert.ok(txt.some(t=>/^Die besten Züge/.test(t)),txt.join(' | '));assert.deepEqual(gegnerGenannt(txt,W32,'b'),[])});

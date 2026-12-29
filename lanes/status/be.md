@@ -665,7 +665,8 @@ darauf angepasst; `app.js` blieb unverändert.
 - **Warum sicher** (Zweig „sicher“ in `urteilErklaer`, nach richtigem wie falschem Urteil, denn er hängt am Zug, nicht an der
   Antwort), alles aus der einen Rechnung nach dem Zug: (1) „Dein Zug: exd4 schlägt den Bauern auf d4.“ (ohne Baustein die
   Absicht: „Dein Zug: Sf3. Du entwickelst den Springer.“); (2) die naheliegenden Schläge und Schachs des Gegners (`schlaege`:
-  jeder Schlag aufs Feld des Zugs und was `Wl.naheliegend` nennt, höchstens drei): verlockend mit `verlockendSatz` und – der
+  jeder Schlag aufs Feld des Zugs und was `Wl.naheliegend` nennt, höchstens drei, die verlockenden immer ausgewählt und
+  zuletzt gezeigt): verlockend mit `verlockendSatz` und – der
   erste – seiner Widerlegung als Folge, Schluss „Dxd4 wäre für deinen Gegner ein Fehler.“; sonst „… holt das Material nur
   zurück.“ oder „… gewinnt nichts.“ (Material entlang der Zeile ab der Stellung **vor** dem Zug gezählt; gewinnt der Gegner
   dort doch etwas, fällt der Zug weg); keiner: „Dein Gegner hat keinen Schlag und kein Schach, mit dem er etwas gewinnt.“;
@@ -679,9 +680,10 @@ darauf angepasst; `app.js` blieb unverändert.
   Springer. | Dxd4 wäre für deinen Gegner ein Fehler. | Stärkste Antwort deines Gegners: e5. | Danach ist die Stellung
   ausgeglichen. | Dein nächster Zug: d5 greift den Läufer auf c4 an.“
 - Tests (`tests/be.test.mjs`, BE.32 und BE.26 neu gefasst): Pflichtfall wörtlich; sicherer Zug ohne Schlag (Sf3); Fehlerzug
-  Dd4; ein Test prüft in allen drei Läufen, dass jeder Satz, der mit einem Zug beginnt, den nur der Gegner ziehen kann, den
+  Dd4; Auswahl der Schläge (verlockendes stilles Schach hinter drei Schlägen bleibt); ein Test prüft in allen Läufen (auch
+  hinter „Mehr“), dass jeder Satz, der mit einem Zug beginnt, den nur der Gegner ziehen kann, den
   Gegner nennt; Stimme (Vorsatz, Zug, Rest als getrennte Clips). Die Tests vor BE.32 prüfen Inhalt und Reihenfolge der
-  Schritte ohne den Vorsatz (`ohneWer`). Gate: 705 Tests grün, `check.mjs` in Ordnung.
+  Schritte ohne den Vorsatz (`ohneWer`). Gate: 707 Tests grün, `check.mjs` in Ordnung.
 - Nicht geändert: Ergebnissätze nennen weiter die Farbe („Schwarz gewinnt die Dame.“); sie enthalten keinen Zug.
 
 ## Nächster Schritt

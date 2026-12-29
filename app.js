@@ -390,7 +390,7 @@ function zeile(fen,pv,{nichts=false}={}){const m=pv?.length?Wl.zug(fen,pv[0]):nu
 // Gesamtlage und Rangliste vor dem Zug und „Eigene Idee prüfen“. Ist die Partie nach dem Zug vorbei, gibt es nichts zu erklären.
 // BE.32: Naheliegende Schläge und Schachs des Gegners nach dem sicheren Zug m (w = Werte nach m, alle Züge, aus Sicht des Gegners):
 // jeder Schlag auf das Feld des Zugs und alles, was Wl.naheliegend nennt; Schläge nach dem Wert der Figur vor Schachs, höchstens
-// VERLOCKEND_MAX. t: 'verlockend' (Wl.verlockende: verliert mindestens VERLOCKEND_CP; Satz mit verlockendSatz), 'zurueck' (holt nur
+// VERLOCKEND_MAX, die verlockenden immer zuerst ausgewählt (sie tragen die Widerlegung) und zuletzt gezeigt. t: 'verlockend' (Wl.verlockende: verliert mindestens VERLOCKEND_CP; Satz mit verlockendSatz), 'zurueck' (holt nur
 // zurück, was der Zug nahm), 'nichtsGewinn'. Material entlang der Zeile ab fen gezählt, vor dem Zug: sonst hieße das Zurückschlagen
 // „gewinnt einen Bauern“. Gewinnt der Gegner entlang der Zeile doch Material, fällt der Zug weg, statt dass ein Satz lügt.
 // -> {l:[{san, uci, cp, t, verlust?}], n: Zahl der Schläge und Schachs vor dem Wegfallen (0: KARTE.keinSchlag)}
@@ -400,11 +400,11 @@ function zugSatz(fen,san,weiter=null){const b=Wl.bausteine(fen,san,weiter??null,
 const WERT={p:1,n:3,b:3,r:5,q:9,k:0};
 function schlaege(fen,m,w){const fl=Wl.flach(m.after),V=Wl.verlockende(m.after,w,null),vz=new Map(V.map(v=>[v.uci,v]));
  const K=w.z.map(e=>({e,z:Wl.zug(m.after,e.uci)})).filter(({e,z})=>vz.has(e.uci)||(z.captured||/[+#]$/.test(z.san))&&(z.captured&&z.to==m.to||Wl.naheliegend(m.after,e.uci,fl)));
- const rang=z=>z.captured?WERT[z.captured]*10:1,l=[];
- for(const {e,z} of K.sort((x,y)=>rang(y.z)-rang(x.z))){if(vz.has(e.uci)){l.push({...vz.get(e.uci),t:'verlockend'});continue}
+ const rang=z=>z.captured?WERT[z.captured]*10:1,lv=[],lo=[],max=Wl.K.VERLOCKEND_MAX;
+ for(const {e,z} of K.sort((x,y)=>rang(y.z)-rang(x.z))){if(vz.has(e.uci)){lv.push({...vz.get(e.uci),t:'verlockend'});continue}
   if(Wl.vorschau(fen,[Wl.uci(m),...e.pv],Wl.K.FOLGE_MAX+1).n<0)continue;
-  l.push({san:e.san,uci:e.uci,cp:e.cp,t:z.captured&&m.captured&&z.to==m.to?'zurueck':'nichtsGewinn'})}
- return{l:l.slice(0,Wl.K.VERLOCKEND_MAX),n:K.length}}
+  lo.push({san:e.san,uci:e.uci,cp:e.cp,t:z.captured&&m.captured&&z.to==m.to?'zurueck':'nichtsGewinn'})}
+ return{l:[...lo.slice(0,Math.max(0,max-lv.length)),...lv.slice(0,max)],n:K.length}}
 async function urteilErklaer(fen,m,fehler,{stat=null,c=new Map()}={}){const halt=F=>{if(F)F.halt=true},back={fen,last:null};
  const alle=f=>rechnend(()=>rechner(URTEIL_BIS,c)(f,{alle:true})).catch(sonst(null)).then(r=>(alive(),r?.length?{r,w:Wl.lies(f,r)}:null));
  const folgeAb=async(z,o,b)=>{let F=null;try{if(await rechnend(()=>(F=stueckweise(z.after,rechner(URTEIL_BIS,c))).schritt(0))){alive();await folgeZeig(z,F,b,'Weiter',o);return true}}finally{halt(F)}alive();return false};
