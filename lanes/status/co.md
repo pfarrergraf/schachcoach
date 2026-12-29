@@ -271,10 +271,20 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
 - Vorrat Italienisch ist jetzt Quelle der Coach-Partie.
 - **Annahme:** Die zwei London-Stellungen bekommen dieselbe Behandlung wie die Piloten; ihr Merkmal (b7 ungedeckt, Diagonale a4–e8)
   ist am Brett geprüft, Aussagen über Materialgewinn stehen nicht im Text, weil der Vorrat dort keinen zeigt.
-- Offen: (b) Ablauf (Frage, Wahl) in Coach-Partie, Sparring, Musterkarten, Vertiefung; (c) Sprache in „Warum?“ (`kNicht`),
-  Zugkarten, Vertiefung; (d) Absicht des Gegners mit Abdeckung; Browserprüfung 390×800.
+- **Scheibe 2 (040654e):** Ablauf `abwaegenZeigen` in `coachpartie-lauf.js`, in der Coach-Partie eingebaut. Nach dem Urteil:
+  Aufbau, Absicht des Gegners, Beitrag des Planzugs, was der stärkere Zug bringt und was man danach können muss (nichts doppelt
+  zum Urteil), die Folge auf dem Brett, „Zurück zur Stelle“, die Frage mit drei gemischten Antworten in der einzeiligen Reihe
+  (keine hervorgehoben), Begründung (grün oder als Hinweis), dann „Mit d3 weiter“ / „Mit Db3 weiter“. Den Zug setzt erst die Wahl
+  (`runde` mit Option `abwaegen`, `aktion 'abwaegen'`, `waehle('plan'|'stark')`); nur in `coachLauf`, nicht in Fallen-Runde,
+  Übung, „Selbst spielen“. Kein automatisches Weiter. Abschluss: „im Repertoire geblieben“ nur mit dem Plan. Ohne Tafel (nur
+  Vorratswerte) bleibt es beim Satz. Tafelsätze sprechen mit der deutschen Form als Schlüssel (passt zur Zeile unter `wiring`).
+  Keine neuen festen Sätze. Tests: `tests/coachpartie-abwaegen-lauf.test.mjs` (4).
+- Beobachtung: Nach Db3 kennt der Vorrat Italienisch keinen Gegnerzug (Stellung nicht im Paket); im Browser antwortet dann die
+  Engine auf der Stufe.
+- Offen: (b) Sparring, Musterkarten, Vertiefung; (c) Sprache in „Warum?“ (`kRep`, `kNicht`), Zugkarten, Vertiefung; (d) Absicht
+  des Gegners mit Abdeckung; Browserprüfung 390×800.
 
 ## Nächster Schritt
 
-CO.11 Scheibe 2: der Ablauf der Abwägung (Frage mit drei Antworten, Begründung, Wahl, womit man weiterspielt) als Funktion in
-`coachpartie-lauf.js`, zuerst in der Coach-Partie. Genaueres im Beiblatt unter `next`.
+CO.11 Scheibe 3: `abwaegenZeigen` auch in `baum.js` baumSparring und musterLauf sowie in `vertiefung-lauf.js`. Genaueres im
+Beiblatt unter `next`.

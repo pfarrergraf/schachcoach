@@ -1,7 +1,7 @@
 {
  "lane": "co",
- "ready": "1c90561",
- "ready_base": "2f2a7da",
+ "ready": "efc076a",
+ "ready_base": "563262b",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -10,10 +10,10 @@
   "CO.11 audio: 2 neue feste Sätze in Co.FEST (plan, abwFrage) sammelt tools/stimme.mjs schon (Zeile 48). Dazu 37 feste Sätze der Tafel ABWAEGEN mit Zügen in SAN: in tools/stimme.mjs nach Zeile 48 `import {abwaegenTexte} from '../coachpartie.js'` (oben zum vorhandenen Import) und `for(const t of abwaegenTexte())neu('co',de(t));` – mit de() wie die Faustregel-Sätze mit Zügen, damit der Schlüssel zur gesprochenen Form passt. Zusammen 39 Sätze."
  ],
  "questions": [],
- "next": "CO.11 Scheibe 2 (Ablauf): In coachpartie-lauf.js eine Funktion abwaegenZeigen(ctx, urteil) bauen und in der Coach-Partie nach dem Urteil aufrufen, wenn urteil.abwaegen gesetzt ist (Urteil liefert {plan, stark, abstand, folge, text} aus coachpartie.js abwaegung/ABWAEGEN; text kann null sein -> dann nur Satz, keine Frage). Ablauf: Plan (text.aufbau, text.gegner, text.beitrag), Gegenvorschlag (text.bringt, text.koennen, Folge [stark,...folge] auf dem Brett vorführen und zurück), dann Co.FEST.abwFrage mit drei Antworten (text.antworten gemischt, [0] richtig) in der vorhandenen einzeiligen Knopfreihe (CO.10, 44 px, kein neuer Block), danach text.grund; dann Wahl ‚Mit {plan} weiter‘ / ‚Mit {stark} weiter‘ (Knopfbeschriftung, Konstante neben WAHL). Kein automatisches Weiter (co-q4) in diesem Fall. Tests in tests/coachpartie-lauf*.mjs mit Pilot 4…Lg4 (Vorrat ital). Im Abschluss nach Wahl des stärkeren Zugs darf abwSatz nicht ‚so gut wie‘ sagen (abwGleich bei stufe bester und zug≠haupt prüfen; bei Abwägung kein Abweichungssatz oder ein eigener). Danach Scheibe 3: dieselbe Funktion in baum.js baumSparring und musterLauf (dynamischer import wie unterschied.js, coachpartie.js importiert baum.js statisch) und vertiefung-lauf.js; Scheibe 4: Sprache (c) in kette(): an den Abwägestellungen statt FEST.kRep („für dein Repertoire zählt das nicht“, widerspricht der Abwägung) die Abwägung aus urteil.abwaegen bzw. Co.abwaegung; FEST.kNicht nicht für Systemzüge, app.js:238 Zugkarten, unterschied.js zugUrteil bei Repertoire-/Systemzug – nur wo der bewertete Zug der eigene System-/Repertoirezug ist, VT.8 fehlerU nicht pauschal; Scheibe 5: (d) Absicht des Gegners in benannten Stellungen (Begleiter, Baum-Notizen) mit Abdeckung und Lückenliste, Browserprüfung 390×800 (Platz über kai), docs/coachpartie.md, dann Häkchen CO.11 in TASKS.md.",
+ "next": "CO.11 Scheibe 3: abwaegenZeigen(ctx, urteil.abwaegen, {sag, schon, rng, last}) aus coachpartie-lauf.js (rein, ändert keinen Zustand, liefert 'plan'|'stark') auch in baum.js baumSparring (Zeile ~310, eigene runde in baum.js mit s.antworte synchron; dort an der Stelle des richtigen Zugs: liefert Co.abwaegung(x.fen, {baum:{[farbe]:B}, system, ...Vorrat}, x.soll) eine Abwägung mit text und ist der gespielte Zug plan oder stark, nach dem Urteilssatz abwaegenZeigen aufrufen; der stärkere Zug im Sparring ist kein Fehler: s.antworte meldet ihn als !ok – vorher prüfen und wie richtig behandeln, Weiterspielen mit stark verlässt den Baum, darum im Sparring nach der Wahl immer mit dem Planzug weiter (Wahl dort nur als Lernfrage, Knopf ‚Mit {plan} weiter‘ allein oder Satz) – Entscheidung im Statusbericht nennen), musterLauf (Zeile ~385) und vertiefung-lauf.js (importiert coachpartie-lauf.js schon statisch). baum.js importiert coachpartie-lauf.js nur dynamisch (wie unterschied.js), weil coachpartie.js baum.js statisch importiert. Tests mit Pilot 4…Lg4 (Vorrat ital, Tafel ABWAEGEN) je Ablauf. Danach Scheibe 4: Sprache (c) in kette(): an den Abwägestellungen statt FEST.kRep die Abwägung (Co.abwaegung); FEST.kNicht nicht für Systemzüge; app.js:238 Zugkarten, unterschied.js zugUrteil bei Repertoire-/Systemzug – nur wo der bewertete Zug der eigene System-/Repertoirezug ist, VT.8 fehlerU nicht pauschal; Scheibe 5: (d) Absicht des Gegners in benannten Stellungen (Begleiter, Baum-Notizen) mit Abdeckung und Lückenliste, Browserprüfung 390×800 (Platz über kai), docs/coachpartie.md ergänzen, dann Häkchen CO.11 in TASKS.md.",
  "round": {
-  "turns": 60,
-  "minutes": 70,
+  "turns": 30,
+  "minutes": 40,
   "account": "c1"
  }
 }
