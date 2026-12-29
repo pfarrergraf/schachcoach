@@ -1,14 +1,25 @@
 {
   "lane": "ru",
-  "ready": null,
+  "ready": "5536c31",
   "done": false,
   "waits_on": [],
-  "wiring": [],
+  "wiring": [
+    {
+      "datei": "sw.js / app.js",
+      "was": "Cache-Name C in sw.js und FASSUNG in app.js anheben (sc-50 -> nächste): neue Dateien unterschied.js und unterschied.json in der Dateiliste, baum.js/app.js geändert",
+      "zeilen": 2
+    },
+    {
+      "datei": "docs/baum.md",
+      "was": "ctx von musterLauf um ru (unterschied.json) und widerlege(fen, san) -> Folge aus widerlegung.js ergänzen; Muster-Karten sprechen Titel/Text/Falle, Erklärkette und Knopf 'Unterschied zeigen' (Details lanes/status/ru.md, RU.3)",
+      "zeilen": 3
+    }
+  ],
   "questions": [],
-  "next": "RU.3 (Musterkarten, baum.js musterLauf, Zeile ~249): Daten liegen fertig vor. API: Ur.gruende(D,B,id) aus unterschied.js mit D = unterschied.json (fetch in app.js oder an musterLauf übergeben; bei fehlenden/alten Daten liefert gruende null -> ohne Merkmal/jetzt weiter), Rückgabe {merkmal, jetzt:[Satz], verwandte:[{id, zug, unterschied:[{text, felder, hier, dort}], dortHier:{art, cp?, folge?, saetze}, hierDort:{…}}]}; Kartenstellung -> Knoten-ID über Bm.finde(B, m.pfad.split(' ')). Sätze enthalten englische SAN, Anzeige mit de(). Umsetzen: (a) Frage 'Dein Zug. Welcher Zug setzt das Muster jetzt um?', darüber das Merkmal; (b) Kartentext sprechen (Titel, x, f) – say mit Sprechform statt stummem drittem Argument; (c) nach jedem Zug Erklärkette: jetzt-Sätze, beim falschen Zug was er bewirkt (erklaere bzw. widerlegung.js; ist der gespielte Zug der Zug einer Verwandten, deren dortHier-Sätze samt Folge), dann die nächsten Züge der Zugfolge k.fz mit je einem Grund (Wa.satz/Wa.bausteine), 'Zeig es' bleibt; (d) Knopf 'Unterschied zeigen': 1–2 nächste Verwandte nacheinander aufs Brett (Felder aus unterschied[].felder markieren), Unterschied, Zug dort, hierDort-Grund, zurück zur Karte. Keine eigene Vorführung neben say() (Spur zg baut das zentral). Tests tests/ru3*.test.mjs mit Pflichtfall 'd4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3 Qe7' (Ne5): nach falschem Zug stehen jetzt, Folge des gespielten Zugs und der Knopf da; nach richtigem Zug jetzt ebenfalls. Hinweise: (1) baum.js importiert dann unterschied.js, das positionen aus baum.js importiert: Zyklus ok, solange keiner den anderen auf oberster Ebene benutzt (unterschied.js nutzt positionen nur in Funktionen). (2) unterschied.js und unterschied.json in die Dateiliste von sw.js (nur die Liste; Fassung FASSUNG/C nicht ändern, das macht der Integrator – falls check.mjs eine neue Fassung verlangt, unter wiring melden). (3) In app.js arbeitet die Spur be: nur Repertoire-Stellen anfassen, vor ready main hereinholen. (4) Nach RU.3 ready auf den Kopf-Commit setzen. Neuberechnen der Daten nur bei geändertem repertoire.json: STOCKFISH=$HOME/.local/bin/stockfish node tools/unterschied.mjs (fortsetzbar).",
+  "next": "RU.9 (TASKS: nach RU.3 einschieben). Prüfen: git cat-file -e main:linien-wert.json (Spur bt; am 29.12. 03:00 noch nicht auf main). Fehlt sie: mit linien.json arbeiten (je Linie z = Zugfolge, q = Quelle je Halbzug als Buchstabe, th = Buchende in Zügen, e = Bewertung, v/p weitere Felder; Felder in docs/kette.md bzw. tools/linien.py nachsehen). Umsetzen in kette.js (Kofferpacken, Zugliste; Satz bei kette.js:165 'Bis Zug {th} ist das Theorie. Danach schlägt die Engine …' ersetzen durch Tiefe und Bewertung) und baum.js (Sparring): (a) Buchende in der Zugliste markieren mit Bewertung in Worten, (b) jeder Zug antippbar mit Herkunft und Bewertung (Engine-Zug: Zweitbester mit Abstand, sofern Daten da; sonst nur was linien.json hergibt), (c) Satz zum Buchende mit Tiefe/Bewertung, (d) Übersicht je System in 'Mein Repertoire' (Zahl der Linien, Buchtiefe kürzeste/mittlere/längste, Bewertung am Buchende). Neue feste Sätze als Liste exportieren (RU.6). Tests tests/ru9*.test.mjs. Danach RU.4 (Sparring/Kofferpacken: Tipp in Stufen, Verwechslung über Ur.musterKette-Logik bzw. gruende(), kurzer Unterschied-Satz nach richtigem Zug). Hinweise: unterschied.js in baum.js nur dynamisch laden (await import), statisch ist ein Ladering (siehe Statusbericht RU.3). In app.js arbeitet Spur be: nur Repertoire-Stellen. ready erst wieder nach RU.6.",
   "round": {
-    "turns": 75,
-    "minutes": 75,
+    "turns": 45,
+    "minutes": 50,
     "account": "c3"
   }
 }
