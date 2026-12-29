@@ -116,13 +116,14 @@ Gemessene Rechenzeit (29.12.2026, 16 Prozesse zu je 1 Faden, `nice -n 15`, ander
 | Caro-Kann | 57 min (8 110) | 83 min (8 136) |
 | Slawisch | 9 min (1 311) | 20 min (1 207) |
 | Italienisch | 15 min (2 696) | 41 min (2 647) |
-| zusammen | 2 h 13 min | 4 h 45 min |
+| Gegen Nebenzüge (`ander`, bis Halbzug 28) | 28 min (9 271) | 90 min (9 014) |
+| zusammen | 2 h 41 min | 6 h 15 min |
 
 Stufe 2 nimmt die Werte aus Stufe 1 mit (je EPD gilt die tiefste Zeile) und rechnet nur nach, was die höhere Tiefe
 braucht; ohne Stufe 1 käme sie auf etwa die Summe beider Spalten. Stellungszahlen weichen ab, weil tiefere Werte
 andere beste Züge und frühere Entscheidungen (±300) bringen und der Baum danach anders weitergeht.
 
-### Rest des Repertoires: Gegen Nebenzüge (`ander`, vorbereitet 29.12.2026, noch nicht gerechnet)
+### Rest des Repertoires: Gegen Nebenzüge (`ander`, gerechnet und gepackt 29.12.2026)
 
 Schwarz gegen alles außer 1.e4 und 1.d4. Das System hat keine festen Startzüge (`vor: ''`), sondern `teil: 'ander'`:
 an der Grundstellung stehen nur die Züge, deren Knoten in `repertoire.json` zum System gehören (Feld `s`). `human.json`
@@ -243,7 +244,7 @@ Probe neu und vergleicht). Format wie `folgen.js` (`teile`, `k`, `s`, Schritte `
   wie die Pakete beim ersten Abruf in `sc-vorrat` ab.
 
 **Feste Sätze für die Vertonung** (gezählt am 29.12.2026 nach dem Schnitt-Fix, 15441ee): 19 in `FS`, 5 in `MERK`,
-17 in `HAEUFIG` (`HAEUFIG[0]` ist `FS.halb`). Davon stehen 27 wirklich in den Folgen. Die übrigen Sätze setzt das
+17 in `HAEUFIG` (`HAEUFIG[0]` ist `FS.halb`). Davon stehen 27 wirklich in den Folgen; `ander` bringt keinen neuen dazu. Die übrigen Sätze setzt das
 Werkzeug aus Zug und Erklärung zusammen (`Dein Gegner: Se7. Dein Gegner entwickelt den Springer.`) oder sie kommen als
 `ergebnis().satz` aus `widerlegung.js`; sie stehen fest in der Datei, ändern sich aber, wenn die Folgen neu erzeugt
 werden. Zählweise: ein Schritttext ist der Text eines Eintrags in `z` (Zeichenkette oder zweites Feld des Paares),
@@ -255,9 +256,10 @@ ein Satz ein Stück davon bis `.`, `!` oder `?`; je Datei ohne Doppelte.
 | `vorrat/caro-folgen.json` | 8 | 87 | 106 | 18 kB | 3 kB |
 | `vorrat/slaw-folgen.json` | 1 | 12 | 20 | 3 kB | 1 kB |
 | `vorrat/ital-folgen.json` | 8 | 81 | 102 | 23 kB | 3 kB |
-| alle vier, ohne Doppelte | 25 | 245 | 279 | | |
+| `vorrat/ander-folgen.json` | 8 | 86 | 108 | 18 kB | 3 kB |
+| alle fünf, ohne Doppelte | 33 | 317 | 342 | | |
 
-Dazu 43 verschiedene Titel, Kurztexte (`kurz`) und Teilüberschriften (`k`). Frühere Zählungen (London 25, Caro-Kann 22,
+Dazu 51 verschiedene Titel, Kurztexte (`kurz`) und Teilüberschriften (`k`) (ohne `ander`: 43). Frühere Zählungen (London 25, Caro-Kann 22,
 Slawisch 7, Italienisch 27 Schritttexte) stammen aus der ersten Fassung der Folgen ohne den Teil „Die Lage“ und ohne
 Satz zu jedem Zug; sie gelten nicht mehr.
 
@@ -273,6 +275,7 @@ Repertoire); in Klammern Linien, die vorher entschieden sind (±300). Alle Werte
 | Caro-Kann | 2 (83 min, 16 Prozesse) | 8 136 | 8 136 | nicht nötig | 484 kB | 76,9 % (0,2 %) | 74,7 % (0,6 %) | 74,4 % (0,9 %) | 48, davon 1 ungenau |
 | Slawisch | 2 (20 min, 16 Prozesse) | 1 207 | 1 207 | nicht nötig | 65 kB | 86,2 % (0 %) | 86,2 % (0 %) | 86,2 % (0 %) | 20, alle spielbar |
 | Italienisch | 2 (41 min, 16 Prozesse) | 2 647 | 2 647 | nicht nötig | 175 kB | 76,4 % (4,7 %) | 71,5 % (9,0 %) | 70,5 % (10,1 %) | 19, davon 3 ungenau |
+| Gegen Nebenzüge (`ander`) | 2 (90 min, 16 Prozesse) | 9 014 | 9 014 | nicht nötig | 560 kB | 77,8 % (0,8 %) | 77,6 % (0,9 %) | 77,6 % (1,0 %) | 91, davon 2 ungenau |
 
 Ungekürzt (11 015 Stellungen) läge London bei 74,4 / 72,3 / 72,2 % Abdeckung; das Kürzen kostet also etwa 0,6
 Prozentpunkte (Stufe 1: 691 kB ungekürzt, 0,8 Prozentpunkte). Stufe 2 entscheidet mehr Linien früher (Zug 8: 2,4 statt
@@ -287,5 +290,9 @@ entschieden sind (Zug 10: 10,1 statt 9,1 %); 49 Stellungen weniger (2 647 statt 
 (Repertoirezug Lxf7+ ohne gerechnetes Kind).
 Liste der Abweichungen: [vorrat-abweichungen.md](vorrat-abweichungen.md).
 
-Der Rest des Repertoires (`ander`: Schwarz gegen 1.c4, 1.Sf3 …; `bdrachen`, sobald sein Repertoire steht) folgt mit
-VR.3; Rechenzeit, Größe und Sätze kommen dann in die Tabellen oben.
+Gegen Nebenzüge (`ander`) Stufe 2: ohne Kürzung unter 600 kB, keine Lücke beim Packen. Die Abdeckung bezieht sich auf die
+Partien des Systems (Wurzel = Grundstellung, `p` = 185 017 Partien nach den Zügen des Systems statt aller 1 644 008).
+Von 91 Abweichungen sind 2 ungenau, beide in Stellungen ohne Partien: nach 1.Sf3 d5 2.e4 dxe4 3.Se5 Sf6 4.Sc3 Lf5 statt
+Dd4 (76 cp) und dieselbe Stellung wie in Caro-Kann (c5 statt Le7, 53 cp, über Zugumstellung). Folgen: 8 (davon 1 ohne
+„Selbst üben“, weil der richtige Zug Sd7 nach 1.Sf3 d5 2.e4 dxe4 3.Se5 nicht im Repertoire steht).
+`bdrachen` folgt, sobald sein Repertoire steht; der Rest von VR.3 ist damit erledigt.

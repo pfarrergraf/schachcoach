@@ -1,0 +1,880 @@
+{
+ "v": 1,
+ "id": "ander",
+ "gruppe": "Übergänge (Schwarz)",
+ "paket": "49c189cf30240f5a",
+ "folgen": [
+  {
+   "id": "vr-ander-1",
+   "gruppe": "Übergänge (Schwarz)",
+   "side": "b",
+   "art": "verwerten",
+   "titel": "Zukertort-Eröffnung: Mit dem Schlag auf g5 einen Springer gewinnen",
+   "kurz": "Du gewinnst einen Springer",
+   "teile": [
+    {
+     "k": "Die Lage",
+     "s": "Nf3 d5 e4 dxe4 Ng5 Bf5 Bc4",
+     "z": [
+      "Das ist die Zukertort-Eröffnung.",
+      [
+       "e6",
+       "Dein Zug: e6 greift mit der Dame auf d8 den Springer auf g5 an."
+      ],
+      "Du drohst Dxg5.",
+      "Dein Gegner ist am Zug."
+     ]
+    },
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "Nf3 d5 e4 dxe4 Ng5 Bf5 Bc4 e6",
+     "z": [
+      [
+       "Nc3",
+       "Das ist ein grober Fehler. Der Springer auf g5 bleibt ungedeckt stehen. Etwa jeder fünfte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Qxg5",
+       "Dein Zug: Dxg5 schlägt den Springer auf g5. Du gewinnst einen Springer. Danach stehst du deutlich besser.",
+       {
+        "m": "!"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "Nf3 d5 e4 dxe4 Ng5 Bf5 Bc4 e6",
+     "z": [
+      [
+       "O-O",
+       "Auch dieser Zug ist ein grober Fehler. Der Springer auf g5 bleibt ungedeckt stehen. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Qxg5",
+       "Das Ergebnis ist dasselbe. Danach stehst du deutlich besser.",
+       {
+        "m": "!"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "Nf3 d5 e4 dxe4 Ng5 Bf5 Bc4 e6",
+     "z": [
+      [
+       "g4",
+       "Auch dieser Zug ist ein grober Fehler. Der Springer auf g5 bleibt ungedeckt stehen. Etwa jeder zwölfte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Qxg5! gxf5",
+       "Dein Gegner: gxf5 schlägt den Läufer auf f5."
+      ],
+      [
+       "Qg2",
+       "Dein Zug: Dg2 greift den Turm auf h1 an."
+      ],
+      [
+       "Rf1 exf5",
+       "Dein Zug: exf5 schlägt den Bauern auf f5. Du gewinnst einen Springer und einen Bauern für einen Läufer. Danach stehst du deutlich besser."
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "Nf3 d5 e4 dxe4 Ng5 Bf5 Bc4 e6 Nc3",
+     "z": [
+      [
+       "",
+       "Schau vor jedem Zug, welche Figur des Gegners ungedeckt ist.",
+       {
+        "a": "d8g5"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rn1qkbnr/ppp2ppp/4p3/5bN1/2B1p3/8/PPPP1PPP/RNBQK2R w KQkq -",
+    "w": [
+     217,
+     24
+    ],
+    "z": [
+     {
+      "m": "Nc3",
+      "d": 503,
+      "t": 24,
+      "a": 0.2032,
+      "n": 38
+     },
+     {
+      "m": "O-O",
+      "d": 495,
+      "t": 24,
+      "a": 0.1658,
+      "n": 31
+     },
+     {
+      "m": "g4",
+      "d": 267,
+      "t": 24,
+      "a": 0.0749,
+      "n": 14
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-ander-2",
+   "gruppe": "Übergänge (Schwarz)",
+   "side": "b",
+   "art": "verwerten",
+   "titel": "Englische Eröffnung: Mit dem Schlag auf c5 einen Bauern gewinnen",
+   "kurz": "Du gewinnst einen Bauern",
+   "teile": [
+    {
+     "k": "Die Lage",
+     "s": "c4 c6 Nc3",
+     "z": [
+      "Das ist die Englische Eröffnung.",
+      [
+       "d5",
+       "Dein Zug: d5 greift den Bauern auf c4 an."
+      ],
+      "Du drohst dxc4.",
+      "Dein Gegner ist am Zug."
+     ]
+    },
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "c4 c6 Nc3 d5",
+     "z": [
+      [
+       "c5",
+       "Das ist ein grober Fehler. Auf c5 ist der Bauer nicht sicher. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "e5",
+       "Dein Zug: e5 greift mit dem Läufer auf f8 den Bauern auf c5 an.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "e3 Bxc5",
+       "Dein Zug: Lxc5 schlägt den Bauern auf c5. Du gewinnst einen Bauern. Danach stehst du deutlich besser."
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "c4 c6 Nc3 d5 c5",
+     "z": [
+      [
+       "",
+       "Zieht eine Figur von einer Linie weg, kann die Figur dahinter angreifen.",
+       {
+        "a": "e7e5"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rnbqkbnr/pp2pppp/2p5/3p4/2P5/2N5/PP1PPPPP/R1BQKBNR w KQkq -",
+    "w": [
+     -17,
+     30
+    ],
+    "z": [
+     {
+      "m": "c5",
+      "d": 196,
+      "t": 24,
+      "a": 0.0247,
+      "n": 15
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-ander-3",
+   "gruppe": "Übergänge (Schwarz)",
+   "side": "b",
+   "art": "fehler",
+   "titel": "Grob-Eröffnung: Der Schlag auf d5 kostet einen Bauern",
+   "kurz": "Dein Gegner gewinnt einen Bauern",
+   "teile": [
+    {
+     "k": "Die Lage",
+     "s": "g4 d5 Bg2 Bxg4",
+     "z": [
+      "Das ist die Grob-Eröffnung.",
+      [
+       "c4",
+       "Dein Gegner: c4 greift den Bauern auf d5 an."
+      ],
+      "Dein Gegner droht Lxd5.",
+      "Du bist am Zug."
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "g4 d5 Bg2 Bxg4 c4",
+     "z": [
+      [
+       "Be6",
+       "Das ist ein Fehler. Der Bauer auf d5 bleibt angegriffen. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "?"
+       }
+      ],
+      [
+       "Qb3",
+       "Dein Gegner: Db3 deckt den Bauern auf c4.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "Bc8",
+       "Dein Zug: Lc8 deckt den Bauern auf b7."
+      ],
+      [
+       "cxd5",
+       "Dein Gegner: cxd5 schlägt den Bauern auf d5. Dein Gegner gewinnt einen Bauern. Danach ist die Stellung ausgeglichen."
+      ]
+     ]
+    },
+    {
+     "k": "So geht es richtig",
+     "s": "g4 d5 Bg2 Bxg4 c4",
+     "z": [
+      [
+       "c6",
+       "Dein Zug: c6 deckt den Bauern auf d5. Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du leicht besser.",
+       {
+        "a": "c7c6"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "g4 d5 Bg2 Bxg4 c4 Be6",
+     "z": [
+      [
+       "",
+       "Greift dein Gegner etwas an, deck es oder bring es in Sicherheit, bevor du etwas anderes spielst.",
+       {
+        "a": "d1b3r"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rn1qkbnr/ppp1pppp/8/3p4/2P3b1/8/PP1PPPBP/RNBQK1NR b KQkq -",
+    "w": [
+     128,
+     30
+    ],
+    "z": [
+     {
+      "m": "Be6",
+      "d": 159,
+      "t": 29,
+      "a": 0.1687,
+      "n": 42
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-ander-4",
+   "gruppe": "Übergänge (Schwarz)",
+   "side": "b",
+   "art": "fehler",
+   "titel": "Zukertort-Eröffnung: Der Schlag auf d4 kostet einen Bauern",
+   "kurz": "Dein Gegner gewinnt einen Bauern",
+   "teile": [
+    {
+     "k": "Die Lage",
+     "s": "Nf3 d5",
+     "z": [
+      "Das ist die Zukertort-Eröffnung.",
+      [
+       "e4",
+       "Dein Gegner: e4."
+      ],
+      "Du bist am Zug."
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "Nf3 d5 e4",
+     "z": [
+      [
+       "d4",
+       "Das ist ein grober Fehler. Auf d4 ist der Bauer nicht sicher. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "c3",
+       "Dein Gegner: c3 greift den Bauern auf d4 an.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "c5",
+       "Dein Zug: c5 deckt den Bauern auf d4."
+      ],
+      [
+       "cxd4",
+       "Dein Gegner: cxd4 schlägt den Bauern auf d4."
+      ],
+      [
+       "cxd4",
+       "Dein Zug: cxd4 schlägt den Bauern auf d4."
+      ],
+      [
+       "Bb5+",
+       "Dein Gegner: Lb5+ gibt Schach."
+      ],
+      [
+       "Bd7",
+       "Dein Zug: Ld7 greift den Läufer auf b5 an."
+      ],
+      [
+       "Nxd4",
+       "Dein Gegner: Sxd4 schlägt den Bauern auf d4. Dein Gegner gewinnt einen Bauern. Danach stehst du leicht schlechter."
+      ]
+     ]
+    },
+    {
+     "k": "So geht es richtig",
+     "s": "Nf3 d5 e4",
+     "z": [
+      [
+       "dxe4",
+       "Dein Zug: dxe4 schlägt den Bauern auf e4 und greift den Springer auf f3 an. Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du leicht besser.",
+       {
+        "a": "d5e4"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "Nf3 d5 e4 d4",
+     "z": [
+      [
+       "",
+       "Bevor du eine Figur auf ein Feld stellst, zähl, wer es angreift und wer es deckt.",
+       {
+        "a": "c2c3r"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rnbqkbnr/ppp1pppp/8/3p4/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq -",
+    "w": [
+     121,
+     30
+    ],
+    "z": [
+     {
+      "m": "d4",
+      "d": 215,
+      "t": 29,
+      "a": 0.0478,
+      "n": 430
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-ander-5",
+   "gruppe": "Übergänge (Schwarz)",
+   "side": "b",
+   "art": "fehler",
+   "titel": "Zukertort-Eröffnung: Das Schach auf h5 kostet einen Turm und einen Bauern",
+   "kurz": "Dein Gegner gewinnt einen Turm und einen Bauern für einen Springer",
+   "teile": [
+    {
+     "k": "Die Lage",
+     "s": "Nf3 d5 e4 dxe4",
+     "z": [
+      "Das ist die Zukertort-Eröffnung.",
+      [
+       "Ne5",
+       "Dein Gegner: Se5 greift den Bauern auf f7 an."
+      ],
+      "Du bist am Zug."
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "Nf3 d5 e4 dxe4 Ne5",
+     "z": [
+      [
+       "f6",
+       "Das ist ein grober Fehler. Der Zug übersieht Dh5+. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Qh5+",
+       "Dein Gegner: Dh5+ gibt Schach.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "g6",
+       "Dein Zug: g6 greift die Dame auf h5 an."
+      ],
+      [
+       "Nxg6",
+       "Dein Gegner: Sxg6 schlägt den Bauern auf g6, droht Matt mit Se5# und greift den Turm auf h8 an."
+      ],
+      [
+       "hxg6",
+       "Dein Zug: hxg6 schlägt den Springer auf g6 und greift die Dame auf h5 an."
+      ],
+      [
+       "Qxh8",
+       "Dein Gegner: Dxh8 schlägt den Turm auf h8 und greift den Springer auf g8 an. Dein Gegner gewinnt einen Turm und einen Bauern für einen Springer. Danach stehst du deutlich schlechter."
+      ]
+     ]
+    },
+    {
+     "k": "So geht es richtig",
+     "s": "Nf3 d5 e4 dxe4 Ne5",
+     "z": [
+      [
+       "Nd7",
+       "Dein Zug: Sd7 greift den Springer auf e5 an. Richtig ist dieser Zug. Danach stehst du leicht besser.",
+       {
+        "a": "b8d7"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rnbqkbnr/ppp1pppp/8/4N3/4p3/8/PPPP1PPP/RNBQKB1R b KQkq -",
+    "w": [
+     143,
+     24
+    ],
+    "z": [
+     {
+      "m": "f6",
+      "d": 540,
+      "t": 23,
+      "a": 0.1661,
+      "n": 357
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-ander-6",
+   "gruppe": "Übergänge (Schwarz)",
+   "side": "b",
+   "art": "verwerten",
+   "titel": "Zukertort-Eröffnung: Mit dem Schlag auf f7 einen Springer gewinnen",
+   "kurz": "Du gewinnst einen Springer für einen Bauern",
+   "teile": [
+    {
+     "k": "Die Lage",
+     "s": "Nf3 d5 e4 dxe4 Ne5 Nf6 Bc4",
+     "z": [
+      "Das ist die Zukertort-Eröffnung.",
+      [
+       "e6",
+       "Dein Zug: e6 verhindert Lxf7#."
+      ],
+      "Dein Gegner ist am Zug."
+     ]
+    },
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "Nf3 d5 e4 dxe4 Ne5 Nf6 Bc4 e6",
+     "z": [
+      [
+       "O-O",
+       "Das ist ein grober Fehler. Der Zug übersieht Dd4. Etwa jeder vierte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Qd4! Nxf7",
+       "Dein Gegner: Sxf7 schlägt den Bauern auf f7 und greift den Turm auf h8 an."
+      ],
+      [
+       "Kxf7",
+       "Dein Zug: Kxf7 schlägt den Springer auf f7. Du gewinnst einen Springer für einen Bauern. Danach stehst du deutlich besser."
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rnbqkb1r/ppp2ppp/4pn2/4N3/2B1p3/8/PPPP1PPP/RNBQK2R w KQkq -",
+    "w": [
+     153,
+     24
+    ],
+    "z": [
+     {
+      "m": "O-O",
+      "d": 370,
+      "t": 24,
+      "a": 0.2731,
+      "n": 74
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-ander-7",
+   "gruppe": "Übergänge (Schwarz)",
+   "side": "b",
+   "art": "fehler",
+   "titel": "Ungarische Eröffnung: Der Schlag auf d5 kostet einen Bauern",
+   "kurz": "Dein Gegner gewinnt einen Bauern",
+   "teile": [
+    {
+     "k": "Die Lage",
+     "s": "g3 d5 Bg2 e5",
+     "z": [
+      "Das ist die Ungarische Eröffnung.",
+      [
+       "Nc3",
+       "Dein Gegner: Sc3 greift den Bauern auf d5 an."
+      ],
+      "Dein Gegner droht Lxd5.",
+      "Du bist am Zug."
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "g3 d5 Bg2 e5 Nc3",
+     "z": [
+      [
+       "e4",
+       "Das ist ein Fehler. Der Bauer auf d5 bleibt angegriffen. Etwa jeder fünfte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "?"
+       }
+      ],
+      [
+       "d3",
+       "Dein Gegner: d3 greift den Bauern auf e4 an.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "exd3",
+       "Dein Zug: exd3 schlägt den Bauern auf d3."
+      ],
+      [
+       "Bxd5",
+       "Dein Gegner: Lxd5 schlägt den Bauern auf d5."
+      ],
+      [
+       "Nf6",
+       "Dein Zug: Sf6 greift den Läufer auf d5 an."
+      ],
+      [
+       "Bb3",
+       "Dein Gegner: Lb3 bringt den Läufer von d5 in Sicherheit."
+      ],
+      [
+       "Bb4",
+       "Dein Zug: Lb4 fesselt den Springer auf c3 an den König."
+      ],
+      [
+       "Qxd3",
+       "Dein Gegner: Dxd3 schlägt den Bauern auf d3 und greift die Dame auf d8 an. Dein Gegner gewinnt einen Bauern. Danach stehst du leicht schlechter."
+      ]
+     ]
+    },
+    {
+     "k": "So geht es richtig",
+     "s": "g3 d5 Bg2 e5 Nc3",
+     "z": [
+      [
+       "Nf6",
+       "Dein Zug: Sf6 deckt den Bauern auf d5. Richtig ist dieser Zug aus deinem Repertoire. Danach ist die Stellung ausgeglichen.",
+       {
+        "a": "g8f6"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "g3 d5 Bg2 e5 Nc3 e4",
+     "z": [
+      [
+       "",
+       "Greift dein Gegner etwas an, deck es oder bring es in Sicherheit, bevor du etwas anderes spielst.",
+       {
+        "a": "d2d3r"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rnbqkbnr/ppp2ppp/8/3pp3/8/2N3P1/PPPPPPBP/R1BQK1NR b KQkq -",
+    "w": [
+     44,
+     24
+    ],
+    "z": [
+     {
+      "m": "e4",
+      "d": 159,
+      "t": 23,
+      "a": 0.2075,
+      "n": 44
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-ander-8",
+   "gruppe": "Übergänge (Schwarz)",
+   "side": "b",
+   "art": "verwerten",
+   "titel": "Ungarische Eröffnung: Mit dem Schlag auf d8 einen Springer gewinnen",
+   "kurz": "Du gewinnst einen Springer",
+   "teile": [
+    {
+     "k": "Die Lage",
+     "s": "g3 d5 Bg2 e5 Nf3",
+     "z": [
+      "Das ist die Ungarische Eröffnung.",
+      [
+       "e4",
+       "Dein Zug: e4 greift den Springer auf f3 an."
+      ],
+      "Du drohst exf3.",
+      "Dein Gegner ist am Zug."
+     ]
+    },
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "g3 d5 Bg2 e5 Nf3 e4",
+     "z": [
+      [
+       "Nh4",
+       "Das ist ein grober Fehler. Der Zug übersieht g5. Etwa jeder fünfundzwanzigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "g5",
+       "Dein Zug: g5 greift den Springer auf h4 an.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "d3",
+       "Dein Gegner: d3 greift den Bauern auf e4 an und greift mit dem Läufer auf c1 den Bauern auf g5 an."
+      ],
+      [
+       "gxh4",
+       "Dein Zug: gxh4 schlägt den Springer auf h4."
+      ],
+      [
+       "dxe4",
+       "Dein Gegner: dxe4 schlägt den Bauern auf e4."
+      ],
+      [
+       "h3",
+       "Dein Zug: h3 greift den Läufer auf g2 an."
+      ],
+      [
+       "Bf3",
+       "Dein Gegner: Lf3 bringt den Läufer von g2 in Sicherheit."
+      ],
+      [
+       "dxe4",
+       "Dein Zug: dxe4 schlägt den Bauern auf e4, greift mit der Dame auf d8 die Dame auf d1 an und greift den Läufer auf f3 an."
+      ],
+      [
+       "Qxd8+",
+       "Dein Gegner: Dxd8+ gibt Schach, schlägt die Dame auf d8 und greift den Läufer auf c8 an."
+      ],
+      [
+       "Kxd8",
+       "Dein Zug: Kxd8 schlägt die Dame auf d8. Du gewinnst einen Springer. Danach stehst du deutlich besser."
+      ]
+     ]
+    },
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "g3 d5 Bg2 e5 Nf3 e4",
+     "z": [
+      [
+       "Ne5",
+       "Auch dieser Zug ist ein grober Fehler. Auf e5 ist der Springer nicht sicher. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "f6",
+       "Dein Zug: f6 greift den Springer auf e5 an.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "d4",
+       "Dein Gegner: d4 deckt den Springer auf e5."
+      ],
+      [
+       "fxe5",
+       "Dein Zug: fxe5 schlägt den Springer auf e5."
+      ],
+      [
+       "dxe5",
+       "Dein Gegner: dxe5 schlägt den Bauern auf e5."
+      ],
+      [
+       "Nc6",
+       "Dein Zug: Sc6 greift den Bauern auf e5 an. Du gewinnst einen Springer für einen Bauern. Danach stehst du deutlich besser."
+      ]
+     ]
+    },
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "g3 d5 Bg2 e5 Nf3 e4",
+     "z": [
+      [
+       "O-O",
+       "Auch dieser Zug ist ein grober Fehler. Der Springer auf f3 bleibt angegriffen. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "exf3",
+       "Dein Zug: exf3 schlägt den Springer auf f3 und greift den Läufer auf g2 an.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "Bxf3",
+       "Dein Gegner: Lxf3 schlägt den Bauern auf f3."
+      ],
+      [
+       "Nc6",
+       "Dein Zug: Sc6. Du entwickelst den Springer. Das Ergebnis ist dasselbe. Danach stehst du deutlich besser."
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rnbqkbnr/ppp2ppp/8/3p4/4p3/5NP1/PPPPPPBP/RNBQK2R w KQkq -",
+    "w": [
+     31,
+     24
+    ],
+    "z": [
+     {
+      "m": "Nh4",
+      "d": 455,
+      "t": 24,
+      "a": 0.0433,
+      "n": 11
+     },
+     {
+      "m": "Ne5",
+      "d": 435,
+      "t": 24,
+      "a": 0.0315,
+      "n": 8
+     },
+     {
+      "m": "O-O",
+      "d": 509,
+      "t": 24,
+      "a": 0.0236,
+      "n": 6
+     }
+    ]
+   }
+  }
+ ]
+}
