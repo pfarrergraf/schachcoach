@@ -46,12 +46,33 @@
 - Beobachtet in der Lektion (nicht ST): ein bewusst falscher erster Zug (a3 statt e4) zählt als „Weiter geht es mit: e4“, am Ende
   „Fehlerfrei. Stark!“; gesprochen wird dabei „a3.“ allein.
 
+- Nachprüfung 2 zu ST.2 erledigt (bereit a2933c1): Ursache des leeren `#acts` gefunden. Wer in den ersten Millisekunden eines Clips
+  zieht, bekam die Absage (AbortError) des alten `play()` erst, als der neue Clip schon lief; ihr `end` löschte dessen Handler, `pump` hing,
+  `pause()` wartete. Im Browser (Lektion ital-main, Zug 0 ms nach Clipstart) stand die Lektion 41 s. Jetzt beendet nur der Clip, dem
+  `el.onended` gehört; `hush` beendet den laufenden Clip sofort (`opt.spricht` meldet das Ende auch beim Abbruch; `end` unverändert, der
+  Textabgleich in `tests/ma-einbau.test.mjs` bleibt gültig). Test `ST.2: Zug mitten im Clipstart …` in `tests/st2.test.mjs` mit
+  browsernaher Audio-Attrappe: rot ohne, grün mit der Korrektur. Browser danach: Abbruch nach 0,02–0,17 s, je Clip Beginn und Ende,
+  Runden 3/4 je 12 s statt 20 s bzw. 41 s Stillstand. „Selbst üben“ nach der Lektion (9 Züge, Variante zu Ende): kein Stillstand, jeder Zug
+  ruft `hush`, „Dein Zug?“ einmal je Runde, keine Konsolenfehler. Gate grün: 1505/1505, check ohne Fehler.
+- Prüfskript liegt jetzt im Repo: `node tests/st-browser.mjs lektion|fallen|abbruch [lektions-id]` (`D=<ms>`: Zug so viele ms nach
+  Clipstart). Port 8988, `audio/` und `sw.js` -> 404, gedachter Index: jeder Baustein „vorhanden“, spielt 2 s stilles AAC aus /tmp.
+  **Nicht mit echten Clips geprüft** (die Antwort vom 29.12. wünscht das): `audio/` ist für die Spur Tabu-Pfad. Für den Lauf mit echten
+  Clips muss der Integrator im Server `/audio/` durchreichen statt des gedachten Index (Zeilen `u=='/audio/index.json'` und
+  `'/audio/still.m4a'` sowie die Ersetzung `segments(t,k=>…)` in `patch['voice.js']` entfernen).
+- **Nicht bestanden** (Prüfung „Sätze einer Runde wiederholen sich nicht“): In „Selbst üben“ beginnt jede Antwort auf einen eigenen Zug mit
+  „Das ist der Zug deines Repertoires.“ (9-mal in einer Variante, /tmp-Lauf ab Zug 2). Die Sperre aus Nachprüfung 1 vergleicht ganze
+  Sprechfassungen; der Satz hängt jedes Mal an einer anderen Erklärung. Nach ST.2 („wiederholte Sätze höchstens einmal je Runde“) ein Verstoß,
+  schon vor a2933c1 so. Nächste Scheibe.
+- Beobachtet: In „Selbst üben“ heißt es „Eröffnung: Königsspringerspiel: normal Variante.“ (doppelter Doppelpunkt, ungebeugt), in der Lektion
+  „Das ist das Königsspringerspiel, Normalvariante.“ – Testfall für ST.3. In der Lektion kommt der Name nach der Aufgabenfrage
+  (`app.js` Kopfzeilenname über `queueMicrotask`), in „Selbst üben“ zuerst.
+
 ## Nächster Schritt
 
-Vor ST.3 noch zwei Nachprüfungen zu ST.2 (die erste ist erledigt, bereit 6f39b82):
-1. Dauer und Abbruch mit gedachtem Index: im Prüfserver `voice.js` `load`/`pack` auf einen erfundenen Index mit kurzem stillen AAC
-   (ffmpeg nach /tmp) umbiegen, nie `audio/`; dann prüfen, dass ein laufender Clip beim Ziehen abbricht und `quiet()` wartet.
-2. Den Fall des Eigentümers fahren: „Selbst üben“ (`fallenLauf`, über das Menü am Ende einer Lektion, app.js `[data-l]`), nicht nur
-   „Mit dem Coach spielen“; im Lektionslauf blieb `#acts` am Ende 40 s leer (Ursache klären). Im Browser auch prüfen, dass sich
-   Sätze einer Runde nicht mehr wiederholen.
-Danach ST.3 (Eröffnungsnamen beugen, „Beschleunigtes London-System“).
+1. Satzweise Sperre je Runde in `coachpartie-lauf.js` `aufbau().sag`: einen festen Satz wie „Das ist der Zug deines Repertoires.“ /
+   „Das ist der Zug dieser Übung.“ nur beim ersten Mal sprechen, danach die Sprechfassung ohne ihn (Schrift unverändert). Test in
+   `tests/st2.test.mjs`: Fallen-Runde mit mehreren eigenen Zügen, der Satz einmal im Ton. Gegenprobe `node tests/st-browser.mjs fallen`.
+2. Abwägung im Sparring wiederholt FEST.selbst/selbstEnde/abwFrage (`abwaegenUeben` baut je Aufruf ein eigenes `aufbau`; baum.js 342/425):
+   `opt.sag` wie `vertiefen` annehmen oder über `baum` einmal leiten, Test mit zwei Abwägungen im Sparring.
+3. Im Browser co-q4 (vonSelbst): wartet nach einem stummen Wiederholungssatz die Lesezeit ab.
+4. Danach ST.3 (Eröffnungsnamen beugen: „Beschleunigtes London-System“, „Königsspringerspiel, Normalvariante“), dann ST.4.
