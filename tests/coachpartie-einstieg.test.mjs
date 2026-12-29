@@ -48,10 +48,10 @@ test('Übung einer Lektion ohne Falle: der Kopf nennt keine Falle, kein „Er ka
 test('app.js: Coach-Partie als erster Weg der Gruppe, Kofferpacken als „Linien festigen“, „Selbst üben“ nach jeder Lektion, Baustein für „Heute“',()=>{
  assert.match(app,/import \{fallenLauf,coachLauf,coachKnopf,mitVorrat\} from '\.\/coachpartie-lauf\.js'/);
  assert.ok(app.includes("on('[data-cop]',d=>fallen(d.cop))"));assert.match(coachKnopf('Caro-Kann (Schwarz)','<b>Linien festigen</b>'),/Üben.*data-cop="caro".*Mit dem Coach spielen.*Linien festigen/);assert.equal(coachKnopf('Spanisch (Weiß)'),'');assert.match(coachKnopf('Spanisch (Weiß)','K'),/Üben.*K<\/div>$/);
- const i=app.indexOf("${coachKnopf(og,LZ?kk(og):'')}"),z=app.indexOf('Zeig mir: zuschauen und verstehen');assert.ok(i>0&&i<z,'Üben (Coach, Linien festigen) vor Zeig mir');
+ const i=app.indexOf("${coachKnopf(og,LZ?kk(og):'',LZ)}"),z=app.indexOf('Zeig mir: zuschauen und verstehen');assert.ok(i>0&&i<z,'Üben (Coach, Linien festigen) vor Zeig mir');
  assert.ok(app.includes('<b>Linien festigen</b>')&&!app.includes('Auswendig lernen'));
  assert.ok(app.includes("['Selbst üben','k']]")||app.includes("['Selbst üben','k'],"));assert.ok(!app.includes("Co.istFallenLektion(L)&&['Selbst üben'"));
- assert.ok(app.includes('Co.heuteItems(')&&app.includes("it.typ=='coach'")&&app.includes("coach:'Coach-Partie'"));
+ assert.ok(app.includes('Co.heuteItems(p.items,{stand:LZ,imRep:inRep})')&&app.includes("it.typ=='coach'")&&app.includes("coach:'Coach-Partie'"));
  // Quellen an einer Stelle für beide Abläufe (coLauf: Fallen-Runde und Coach-Partie)
  assert.equal(app.match(/const coLauf=async f=>/g).length,1);assert.ok(app.includes('fallenLauf(ctxB(),f,q)')&&app.includes('coachLauf(ctxB(),{system:f},q)'))});
 

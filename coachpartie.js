@@ -15,6 +15,7 @@ import * as Wl from './widerlegung.js';
 import * as Fr from './faustregeln.js';
 import * as Bg from './begleiter.js';
 import * as Vo from './vorrat.js';
+import * as Ln from './lernen.js';
 import {de as deStd} from './explain.js';
 // warum.js erst bei Bedarf (nur mit quellen.warum): so lädt die App es nicht beim Start mit (TE.10); fehlt es offline, fehlen nur seine Gründe
 let Wa=null;const waLaden=q=>q?.warum&&!Wa?import('./warum.js').then(m=>{Wa=m},()=>{}):null;
@@ -396,7 +397,7 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   for(const x of s.zuege){const r=x.urteil;if(!r)continue;const soll=r.haupt??r.bester;
    if(r.stufe!='bester'&&!(r.stufe=='gleich'&&!r.haupt))ab.push({nr:x.nr,ply:x.ply,fen:x.fen,zug:r.zug,stufe:r.stufe,bester:r.bester,haupt:r.haupt,wahl:x.wahl,gezeigt:x.gezeigt,
     was:r.gruende.find(g=>!['abstand','zug'].includes(g.art))?.text??null});
-   if(r.stufe=='ungenau'||r.stufe=='fehler'){if(soll)karten.push({id:'z|'+epd(x.fen)+'|'+soll,fen:x.fen,san:soll,nr:x.nr});
+   if(r.stufe=='ungenau'||r.stufe=='fehler'){if(soll)karten.push({id:'z|'+epd(x.fen)+'|'+soll,fen:x.fen,san:soll,zug:r.zug,nr:x.nr});
     for(const g of r.gruende)if(g.art!='abstand'&&!merk.includes(g.text))merk.push(g.text)}}
   const t=ab.length?ab.map(abwSatz):[FEST.treu];
   if(karten.length)t.push(FEST.karten);
@@ -406,7 +407,11 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   // CO.9 (b): nach dem Bestehen, worin die Falle bestand – wenn die Runde an ihrer Stelle vorbeikam
   const w=start.war;if(bestanden&&w&&s.hist.some(h=>epd(h.fen)==w.fen))t.push(fuell(FEST.falleWar,{zug:w.san}),...(w.text?[w.text]:[]));
   t.push(!f?FEST.nochEine:bestanden?FEST.bestanden:bestanden===null?(uebung?FEST.linieVerlassen:FEST.umgangen):FEST.nichtBestanden);
-  return{ende:s.ende,zuege:s.zuege.length,abweichungen:ab,merken:merk.slice(0,3),karten,gesehen:s.neuGesehen,bestanden,saetze:t,satz:t.join(' ')}};
+  // CO.6: Verlauf für den Lernstand – jeder Gegnerzug (Schlüssel) und jeder eigene Zug (ok: erster Versuch weder ungenau noch Fehler und
+  // nicht gezeigt; null ohne Urteil), in der Reihenfolge der Partie
+  const ich=new Map(s.zuege.map(x=>[x.ply,x.urteil?.stufe?!['ungenau','fehler'].includes(x.urteil.stufe)&&!x.gezeigt:null]));
+  const verlauf=s.hist.map((h,i)=>h.wer=='gegner'?{wer:'gegner',schluessel:schluessel(h.fen,h.san)}:{wer:'ich',ok:ich.get(i)??null});
+  return{ende:s.ende,zuege:s.zuege.length,abweichungen:ab,merken:merk.slice(0,3),karten,gesehen:s.neuGesehen,verlauf,bestanden,saetze:t,satz:t.join(' ')}};
  return s}
 
 // ---------- Fallen-Runde (CO.3): Fallen aus Lektion, Folge „Zeig mir“ und traps.json, ihre Varianten und die Runde dazu
@@ -518,11 +523,82 @@ export const SYSTEM_DER_GRUPPE={'Londoner System (Weiß)':'london','Londoner Sys
  'Italienisch: Pläne (Weiß)':'ital','Caro-Kann (Schwarz)':'caro','Slawisch (Schwarz)':'slav','Sizilianisch: Beschleunigter Drachen (Schwarz)':'bdrachen'};
 export const systemDerGruppe=g=>SYSTEM_DER_GRUPPE[g]??null;
 Object.assign(K,{HEUTE_SEK:240}); // Baustein Coach-Partie: Zug 12 bis 15 mit Erklärungen, etwa vier Minuten
-// Baustein „Coach-Partie“ für den Plan, Format wie kette.heuteItems. items: der Plan des Tages; fällig ist ein System, wenn der Plan eine
-// seiner Linien zum Prüfen bringt (typ 'kette', bis CO.6 einen eigenen Lernstand bringt). Das System mit den meisten Linien zuerst.
-export function heuteItems(items,{max=1}={}){const n={},m=new Map;for(const it of items)if(it.typ=='kette')n[it.gruppe]=(n[it.gruppe]||0)+1;
- for(const [gruppe,k] of Object.entries(n)){const id=systemDerGruppe(gruppe);if(id&&!(m.get(id)?.n>=k))m.set(id,{system:id,seite:/\(Weiß\)$/.test(gruppe)?'w':'b',n:k})}
- return[...m.values()].sort((a,b)=>b.n-a.n).slice(0,max).map(x=>({id:'co|'+x.system,typ:'coach',art:'partie',...x,sek:K.HEUTE_SEK}))}
+// Baustein „Coach-Partie“ für den Plan, Format wie kette.heuteItems. items: der Plan des Tages. CO.6: fällig ist ein System aus dem
+// eigenen Lernstand (heuteFaellig: lange nicht gespielt oder eine verfehlte Variante); ein System ohne Coach-Partie, wenn der Plan eine
+// seiner Linien zum Prüfen bringt (typ 'kette', der Einstieg). Zuerst verfehlte Varianten, dann die längste Pause, dann die meisten Linien.
+// stand = Lernstand (lernen.js), imRep(gruppe) = im Repertoire (ohne: alle Systeme mit Coach-Partie)
+export function heuteItems(items,{max=1,stand=null,imRep=null,jetzt=Date.now()}={}){const n={},m=new Map,d=Ln.tag(jetzt),S=stand?.co?.s||{};
+ for(const it of items)if(it.typ=='kette')n[it.gruppe]=(n[it.gruppe]||0)+1;
+ for(const [gruppe,k] of Object.entries(n)){const id=systemDerGruppe(gruppe);if(id&&!S[id]&&!(m.get(id)?.n>=k))m.set(id,{system:id,seite:/\(Weiß\)$/.test(gruppe)?'w':'b',n:k,offen:0,tage:0})}
+ for(const [id,x] of Object.entries(S)){const G=Object.keys(SYSTEM_DER_GRUPPE).filter(g=>SYSTEM_DER_GRUPPE[g]==id);
+  if(!G.length||imRep&&!G.some(imRep)||!heuteFaellig(x,d))continue;m.set(id,{system:id,seite:/\(Weiß\)$/.test(G[0])?'w':'b',n:n[G[0]]||0,offen:x.o||0,tage:d-x.l})}
+ return[...m.values()].sort((a,b)=>b.offen-a.offen||b.tage-a.tage||b.n-a.n).slice(0,max).map(({offen,tage,...x})=>({id:'co|'+x.system,typ:'coach',art:'partie',...x,sek:K.HEUTE_SEK}))}
+
+// ---------- CO.6 Lernstand und Abwechslung. Liegt als stand.co im Lernstand von lernen.js (wie stand.kette, stand.baum) und wird mit
+// ihm gespeichert; die Funktionen ändern nur das übergebene Objekt. Beschreibung und Schwellen: docs/coachpartie.md.
+//  g {schluessel(fen, SAN des Gegners): [Runden, bestanden in Folge, Tag, letztes Ergebnis 1 | 0 | -1 (nur gesehen)]}
+//  s {system: {l: Tag der letzten Runde, n: Runden, u: [Varianten, gesehen, sicher], o: Varianten, deren letzter Abschnitt verfehlt war}}
+//  f {falle.id|Zug der Abzweigung: [Runden, je bestanden 1 | 0, letztes Ergebnis 1 | 0 | -1 (umgangen)]}
+Object.assign(K,{
+ VAR_MIN:.05,       // Variante: Gegnerzug mit Wahl, der in mindestens 5 von 100 Partien des Systems vorkommt (Anteile entlang des Wegs malgenommen)
+ VAR_TIEFE:24,      // Varianten nur bis Zug 12 (so weit geht jede Runde)
+ SICHER:2,          // sicher: so viele Runden nacheinander ohne ungenauen Zug, Fehler oder gezeigten Zug im Abschnitt der Variante
+ CO_MAX:2000,       // so viele Gegnerzüge merkt der Lernstand höchstens (die zuletzt gesehenen bleiben)
+ HEUTE_ABSTAND:3,   // „Heute“: ein System ist nach so vielen Tagen ohne Runde fällig, mit verfehlter Variante schon am nächsten Tag
+});
+Object.assign(FEST,{uebersicht:'{name}: {g} von {z} Varianten gesehen, {s} sicher.'});
+export const costand=stand=>stand.co??={v:1,g:{},s:{},f:{}};
+export const heuteFaellig=(x,d)=>d-x.l>=K.HEUTE_ABSTAND||x.o>0&&d>x.l;
+
+// Varianten eines Systems: dieselben Quellen wie der Gegnerzug der Runde (gegnerKandidaten: Vorrat, Baum, human.json, book.json), eigene
+// Züge aus dem Baum (sonst der beste des Vorrats). Gezählt wird jeder Gegnerzug an einer Stelle mit Wahl (mehr als ein Kandidat), den
+// mindestens K.VAR_MIN aller Partien des Systems erreichen; erzwungene Züge (1.e4 für Caro-Kann) zählen nicht.
+// -> [{schluessel, fen, san, anteil (Anteil an allen Partien des Systems), ply}]
+export function systemVarianten(system,q={},{farbe=null}={}){farbe??=['weiss','schwarz'].find(f=>q.baum?.[f]?.systeme?.some(x=>x.id==system))??null;if(!farbe)return[];
+ const seite=farbe=='weiss'?'w':'b',o=[],da=new Set;
+ const eigen=fen=>{const k=knoten(q.baum,fen),e=k&&eigenZug(k.B,k.n,system);return e?e.m:q.wert?.(fen)?.[0]?.pv?.[0]??null};
+ const geh=(fen,anteil,ply)=>{if(ply>=K.VAR_TIEFE)return;const c=new Chess(fen);if(c.isGameOver())return;
+  if(c.turn()==seite){const m=eigen(fen),z=m&&Wl.zug(fen,m);if(z){c.move(z.san);geh(c.fen(),anteil,ply+1)}return}
+  const a=gegnerKandidaten(fen,q,{farbe,system}).filter(x=>x.anteil>0),summe=a.reduce((t,x)=>t+x.anteil,0);
+  for(const x of a){const r=anteil*x.anteil/summe,key=schluessel(fen,x.san);if(r<K.VAR_MIN||da.has(key))continue;da.add(key);
+   if(a.length>1)o.push({schluessel:key,fen,san:x.san,anteil:r,ply});const d=new Chess(fen);d.move(x.san);geh(d.fen(),r,ply+1)}};
+ geh(new Chess().fen(),1,0);return o}
+
+// Runde verbuchen: a = abschluss(); liste = systemVarianten (ohne: jeder Gegnerzug ist eine Variante, etwa in der Fallen-Runde). Jeder
+// Gegnerzug gilt als gesehen; jede Variante bekommt das Ergebnis ihres Abschnitts (die eigenen Züge bis zur nächsten Variante): bestanden
+// ohne ungenauen Zug, Fehler oder gezeigten Zug, ohne eigenen Zug mit Urteil nur gesehen. Je Ergebnis eine Antwort im Protokoll
+// (lernen.js log: y 'coach', id 'co|<schlüssel>', kp 'eroeffnung', e bei der ersten Begegnung; docs/kompetenz.md). -> [{schluessel, ok}]
+export function verbuchen(stand,a,{liste=null,jetzt=Date.now(),sek=0}={}){const C=costand(stand),d=Ln.tag(jetzt),V=liste&&new Set(liste.map(x=>x.schluessel)),seg=[];let cur=null;
+ for(const z of a.verlauf||[]){if(z.wer=='gegner'){const e=C.g[z.schluessel]??=[0,0,d,-1];e[0]++;e[2]=d;if(!V||V.has(z.schluessel))seg.push(cur={schluessel:z.schluessel,r:[],neu:e[0]==1})}
+  else if(cur&&z.ok!=null)cur.r.push(z.ok)}
+ const o=seg.map(x=>({schluessel:x.schluessel,ok:x.r.length?!x.r.includes(false):null,neu:x.neu})),mit=o.filter(x=>x.ok!=null);
+ for(const x of mit){const e=C.g[x.schluessel];e[1]=x.ok?e[1]+1:0;e[3]=x.ok?1:0;
+  Ln.log(stand,{t:jetzt,k:'a',id:'co|'+x.schluessel,y:'coach',o:x.ok?1:0,s:Math.round(sek/mit.length*10)/10,kp:'eroeffnung',...(x.neu?{e:1}:{})})}
+ const ks=Object.keys(C.g);if(ks.length>K.CO_MAX)for(const k of ks.sort((x,y)=>C.g[x][2]-C.g[y][2]).slice(0,ks.length-K.CO_MAX))delete C.g[k];
+ return o.map(({neu,...x})=>x)}
+// Ungesehenes zuerst über Runden hinweg: gesehen sind alle gemerkten Gegnerzüge außer denen, deren Abschnitt zuletzt verfehlt war – die
+// kommen wie ungesehene wieder
+export const gesehenAus=stand=>new Set(Object.entries(stand?.co?.g||{}).filter(([,e])=>e[3]!=0).map(([k])=>k));
+// Übersicht je System: {zahl, gesehen, sicher, offen} über die Liste aus systemVarianten
+export function uebersicht(stand,liste){const G=stand?.co?.g||{},e=liste.map(x=>G[x.schluessel]).filter(Boolean);
+ return{zahl:liste.length,gesehen:e.length,sicher:e.filter(x=>x[1]>=K.SICHER).length,offen:e.filter(x=>x[3]==0).length}}
+export const uebersichtSatz=(name,u)=>fuell(FEST.uebersicht,{name,g:u.gesehen,z:u.zahl,s:u.sicher});
+// nach jeder Runde des Systems: Tag, Zahl der Runden und die Übersicht (für „Mein Repertoire“ und „Heute“, die das Netz nicht laden)
+export function systemVerbuchen(stand,system,u,{jetzt=Date.now()}={}){const C=costand(stand),x=C.s[system]??={l:0,n:0};
+ x.l=Ln.tag(jetzt);x.n++;x.u=[u.zahl,u.gesehen,u.sicher];x.o=u.offen;return x}
+export const uebersichtVon=(stand,system)=>{const u=stand?.co?.s?.[system]?.u;return u?{zahl:u[0],gesehen:u[1],sicher:u[2]}:null};
+// Verfehltes kommt als Karte wieder: der richtige Zug als Zugkarte des Katalogs (Baum, Lektion, Linie: z|<epd>|<SAN>), sonst als
+// Fehlerkarte (lernen.js fehlerHinzu, mit dem besten Zug). Richtige Züge gehen nicht durch die Karten (sie zählen sonst in die
+// Behaltensquote und bremsen neue Lektionen). -> {zug, fehler} (Zahl der Karten)
+export function kartenVerbuchen(stand,kat,a,{jetzt=Date.now()}={}){let zug=0,fehler=0;
+ for(const k of a.karten||[]){const z=kat?.karten?.get(k.id);if(z){Ln.antwort(stand,z,{ok:false,jetzt});zug++}else if(k.zug&&k.zug!=k.san){Ln.fehlerHinzu(stand,k.fen,k.zug,{best:k.san,jetzt});fehler++}}
+ return{zug,fehler}}
+// Fallen-Runde: Ergebnis je Variante merken (bestanden true, nicht bestanden false, umgangen null) und die Reihenfolge der nächsten Runde:
+// ungesehene Varianten zuerst, dann nie bestandene, dann bestandene; innerhalb in der Reihenfolge der Lektion
+const fKey=(falle,v)=>(falle.id??falle.titel)+'|'+v.zug;
+export function falleVerbuchen(stand,falle,v,bestanden){const e=costand(stand).f[fKey(falle,v)]??=[0,0,-1];e[0]++;if(bestanden)e[1]=1;e[2]=bestanden?1:bestanden===false?0:-1;return e}
+export function falleReihenfolge(stand,falle,V){const F=stand?.co?.f||{},r=v=>{const e=F[fKey(falle,v)];return!e?0:e[1]?2:1};
+ return V.map((v,i)=>({v,i,r:r(v)})).sort((a,b)=>a.r-b.r||a.i-b.i).map(x=>x.v)}
 
 // ---------- Vorrat (Spur vr, vorrat.js, docs/vorrat.md): erste Quelle für Werte und Gegnerzüge. Zugriff auf die Pakete nur hier.
 // Pakete heißen anders als die Systeme des Baums (slav -> slaw); ohne System (Fallen-Runde) nach Farbe und erstem Zug des Wegs
