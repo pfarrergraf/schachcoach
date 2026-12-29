@@ -4,17 +4,40 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1 bis VT.9 fertig (9 von 9; in TASKS.md abgehakt), vt-q1 nach Entscheidung (A) umgesetzt. Gate grün im Worktree:
-`node --test tests/*.test.mjs` 1130 von 1130, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). co-q5 (Verlauf
+VT.1 bis VT.9 fertig (9 von 9; in TASKS.md abgehakt), vt-q1 nach Entscheidung (A) umgesetzt. Gate grün im Worktree auf 25f089d:
+`node --test tests/*.test.mjs` 1136 von 1136, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). co-q5 (Verlauf
 mindestens 180 px bei 390×760) erfüllt, siehe unten.
 
 ## Nächster Schritt
 
-(1) „Das erlaubt Schwarz: …“ nach einem falschen Zug liegt bei 760 während der Folge unter dem Rand (siehe unten, in 2 von 2
-Läufen): prüfen, ob die Urteilssätze in `vertiefung-lauf.js` `selbst` als eine Blase statt drei kommen können (ohne neue Sätze).
-(2) Kein Muss: übrige englische Reste in Namen (Nationalitäten wie Hungarian, Swedish, German, Austrian, Eastern/Western;
-Deferred/Delayed; Kingside/Queenside; „umgekehrt Dragon/Sicilian“ ungebeugt; nur mit „-Variante“ ergänzt, nicht übersetzt:
-„zentrale Break-Variante“, „sizilianische Invitation-Variante“; Phantasienamen wie Pterodactyl, Lion, Rat bleiben als Eigennamen).
+Keine offene Pflicht. Kein Muss: übrige englische Reste in Namen außerhalb der festen Wortliste (z. B. Endgame, Pin, Hybrid in
+anderen Abschnitten, Correspondence Refutation, Städte wie Prague/Warsaw/Zurich; Phantasie- und Personennamen bleiben). Gleicher Weg:
+`WORT_DE`/`ABSCHNITT_DE` in `vertiefung.js`, Wort in die Sperrliste des Tests „VT Namen: King’s…“, vorher/nachher alle 3330 Namen
+und `namenTexte`/`vtTexte` vergleichen (Skript wie unten). Sonst Hinweise an co und Integrator unter `wiring` abwarten.
+
+## „Das erlaubt Schwarz“ bei 760: nicht nachgestellt (7afabcd, ohne Codeänderung)
+
+`H=760 node tests/vt-sicht.mjs "Was Schwarz versuchen kann" 1 400`, zwei Läufe nacheinander: beide `FUNDE []`, zurück in die
+Auswahl nach 290 bzw. 300 Takten, Verlauf mit Leiste min 184 px. Alle „Das erlaubt Schwarz: …“-Blasen ganz sichtbar (Lauf 1: 4,
+Lauf 2: 4; z. B. nach e6, c4, d6). Der frühere Befund (2 von 2) stammt aus den Läufen vor dem co-q5-Fix, als die wartende Lektion
+ihre dreizeilige Frage in die Vertiefung stellte. Hinweis: vt-sicht spielt nur den ersten Zug absichtlich falsch, die übrigen
+zufällig; welches Urteil (ein bis drei Sätze) kommt, hängt also vom Lauf ab. Keine Zusammenlegung der Blasen ohne nachgestellten Fall.
+
+## Namen: Herkunft, Flügel, verzögert, umgekehrt (25f089d)
+
+- `vertiefung.js`: `WORT_DE` neu Hungarian, Swedish, German, Austrian, Romanian, Norwegian, Mexican, Spanish, Scandinavian, Russian,
+  Polish, Portuguese, Slav, Catalan, Scotch, Chinese (Adjektive), Vienna → Wiener, Moscow → Moskauer, Eastern/Western → östlich/westlich,
+  Delayed/Deferred → verzögert, Hyperaccelerated → hyperbeschleunigt; Vorderglieder Kingside → Königsflügel, Queenside → Damenflügel,
+  Break → Durchbruchs, Wing → Flügel, Castling → Rochade, Storm → Sturm; Kopfwörter Invitation → Einladung, Dragon → Drache.
+- Nachgestelltes `Deferred` und `umgekehrt` wie `angenommen`/`abgelehnt` (vor das Kopfwort, gebeugt; ohne Kopfwort „…-Variante“,
+  nicht „Gambit“): „verzögertes Smith-Morra-Gambit“, „umgekehrtes Königsgambit“, „verzögerte Sämisch-Variante“. `umgekehrt` vorn
+  ist ein kleines Adjektiv (`ADJ_DE`), kein Vorderglied mehr („umgekehrte Brooklyn-Verteidigung“ statt „umgekehrt-Brooklyn-…“).
+- Eröffnungsname groß wie in den Daten („Polnische Eröffnung“): Ungarische, Portugiesische, Anglo-Slawische Eröffnung; als Variante klein.
+- `ABSCHNITT_DE` für Sonderfälle: umgekehrtes Sizilianisch/Französisch/Skandinavisch/Grünfeld-Indisch, umgekehrte Spanische Partie,
+  Halbslawisch, Pseudo-/Neo-Katalanisch, Drachenformation, Übergang zum Drachen, französisch-sizilianische Mischform, Königsflügel-Zugfolge.
+- 297 von 3330 vollen Namen geändert (nur Karte und Titel). `namenTexte` 191 und `vtTexte` 182 Wort für Wort unverändert: keine
+  neue Arbeit für die Stimme. Test: Sperrliste dieser Wörter über alle 3330 Namen (auch „umgekehrt“ vor einem großen Wort oder am Ende),
+  zwölf feste Beispiele. Vorher/nachher: `/tmp/vt11/snap.mjs <datei>` (nicht im Repo).
 
 ## co-q5: Verlauf bei 390×760 (Brett der Lektion an der Auswahl gesperrt)
 
