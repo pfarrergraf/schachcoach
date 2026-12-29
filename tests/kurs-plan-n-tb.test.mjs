@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {Chess} from '../chess.js';
-import {Tablebase,validiere,beste,gegenwehr,epd,wert,PILOTEN,pilot,durchbruch} from '../tools/kurs-tb.mjs';
+import {Tablebase,validiere,beste,gegenwehr,epd,wert,PILOTEN,pilot,durchbruch,TB_ABLAGE} from '../tools/kurs-tb.mjs';
 
 const liste=JSON.parse(await fs.readFile(new URL('../kurse/plan/endspiele.json',import.meta.url)));
 const fen='8/8/8/4k3/8/8/8/R3K3 w - - 0 1';
@@ -56,8 +56,9 @@ test('KN.2 Fehlerhafte Antworten und mehr als sieben Steine werden verworfen',as
 test('KN.2 Zielabweichungen werden abgebrochen, nicht umgedeutet',async()=>{
  let aufrufe=0;
  const tb={lade:async f=>{aufrufe++;return {antwort:fixture(f)};}};
- const e={id:'n-test',fen,seite:'w',ziel:'gewinn'};
+ const e={id:'n-turmmatt',fen,seite:'w',ziel:'gewinn'};
  await assert.rejects(pilot(e,tb),/Ziel stimmt nicht/);
+ await assert.rejects(pilot({...e,id:'n-test'},tb),/kein Pilot/);
  assert.equal(aufrufe,1);assert.equal(e.ziel,'gewinn');
 });
 
@@ -85,56 +86,105 @@ test('KN.2 Kategorien gelten nach dem Zug; zäheste Verteidigung maximiert DTM v
  assert.equal(wert('cursed-win'),0);assert.equal(wert('blessed-loss'),0);
 });
 
-for(const id of PILOTEN)test(`KN.2/3 ${id}: vollständiger legaler Pilot mit Quellen, Alternativen und Gegenwehr`,()=>{
+// Immer prüfbar ohne Netz und ohne externe Ablage: Form, Legalität, Enden, Größe.
+for(const id of PILOTEN)test(`KN.3 ${id}: Folge, Baum und Fehler legal und vollständig`,()=>{
  const e=liste.find(e=>e.id===id);assert.equal(e.pruefung,'tablebase');
  assert.equal(e.urteil.tb,e.ziel==='gewinn'?'win':'draw');
  assert.ok([1400,1600,1800,2000,2200,2500].includes(e.stufe));assert.ok(Array.isArray(e.muster));
+ const q=e.urteil.quelle;assert.equal(q.art,'tablebase');
+ assert.equal(new URL(q.url).origin,'https://tablebase.lichess.ovh');
+ assert.equal(epd(new URL(q.url).searchParams.get('fen')),epd(new Chess(e.fen).fen()));
+ assert.match(q.sha256,/^[a-f0-9]{64}$/);assert.ok(Number.isFinite(Date.parse(q.stand)));
+ const linien=[['folge',e.folge,!e.zaeh]];if(e.zaeh)linien.push(['zaeh',e.zaeh,true]);
+ for(const [name,folge,zaeh] of linien){
+  const c=new Chess(e.fen);
+  for(const [i,san] of folge.entries()){
+   const key=epd(c.fen());
+   if(c.turn()===e.seite){
+    const auch=e.auch[key];assert.ok(Array.isArray(auch),`${name}: auch fehlt`);assert.ok(!auch.includes(san));
+    for(const m of auch){
+     const a=new Chess(c.fen());a.move(m);
+     if(a.moves().length){assert.ok(e.baum[epd(a.fen())]?.length,`Baum nach ${m}`);for(const b of e.baum[epd(a.fen())])new Chess(a.fen()).move(b);}
+    }
+   }else{
+    const b=e.baum[key];assert.ok(b?.length,`${name}: Baum fehlt`);for(const m of b)new Chess(c.fen()).move(m);
+    // Die zäheste Linie folgt dem Baum; die Lehrfolge darf die Lehrbuchverteidigung zeigen.
+    if(zaeh)assert.ok(b.includes(san),`${name}: ${san} nicht im Baum`);
+   }
+   c.move(san);assert.ok(+c.fen().split(' ')[4]<100,'50-Züge-Regel');
+   assert.ok(!c.isGameOver()||i===folge.length-1,'verfrühtes Ende');
+  }
+  if(name==='zaeh'||e.ende==='matt'&&name==='folge')assert.ok(e.ende!=='matt'||c.isCheckmate());
+  if(e.ende==='umwandlung')assert.match(folge.at(-1),/=/);
+ }
+ assert.ok(e.fehler.length>=2&&e.fehler.length<=3,'zwei bis drei Fehler');
+ for(const f of e.fehler){
+  const a=new Chess(f.fen);assert.equal(a.turn(),e.seite);assert.ok(['loss','draw'].includes(f.tb));
+  a.move(f.m);for(const san of f.widerlegung)a.move(san);
+  if(f.ende==='patt'){assert.ok(a.isStalemate());assert.equal(f.widerlegung.length,0);}
+  else{assert.ok(f.widerlegung.length);assert.ok(['tablebase','materialremis'].includes(f.ende));}
+ }
+ assert.equal(e.stellungen,undefined,'volle Tabellen gehören nicht ins Repo');
+ assert.ok(JSON.stringify(e).length<=20480,`${id}: ${JSON.stringify(e).length} Bytes`);
+});
+
+test('KN.3 Größe: kein Eintrag über 20 KB, keine Tablebase-Tabellen im Repo',()=>{
+ for(const e of liste){assert.equal(e.stellungen,undefined,e.id);assert.ok(JSON.stringify(e).length<=20480,e.id);}
+});
+
+test('KN.3 Lehrfolge Lucena baut die Brücke, die zäheste Verteidigung steht daneben',()=>{
+ const e=liste.find(e=>e.id==='n-lucena');
+ assert.deepEqual(e.folge.slice(0,13),['Rd1+','Ke7','Rd4','Ra1','Kc7','Rc1+','Kb6','Rb1+','Kc6','Rc1+','Kb5','Rb1+','Rb4']);
+ assert.equal(e.ende,'umwandlung');assert.ok(e.zaeh.length);assert.notDeepEqual(e.zaeh,e.folge);
+ assert.deepEqual(e.fehler.map(f=>f.m),['Kc5','Rb4']);
+});
+
+test('KN.3 verlockende Fehler: Patt beim Turmmatt, Bauer vor dem König bei den Schlüsselfeldern',()=>{
+ const f=id=>liste.find(e=>e.id===id).fehler;
+ assert.deepEqual(f('n-turmmatt').map(x=>[x.m,x.ende]),[['Ka6','patt'],['Rb7','patt']]);
+ assert.deepEqual(f('n-schluesselfelder').map(x=>[x.m,x.tb]),[['e4','draw'],['Ke1','draw']]);
+});
+
+// Tiefe Prüfung gegen die externe Ablage (node tools/kurs-tb.mjs --pilot erzeugt sie).
+for(const id of PILOTEN)test(`KN.2/3 ${id}: Urteile gegen die Tablebase-Ablage`,async t=>{
+ const datei=path.join(TB_ABLAGE,id+'.json');
+ let ablage;try{ablage=JSON.parse(await fs.readFile(datei,'utf8'));}catch{return t.skip('externe Tablebase-Ablage fehlt: '+datei);}
+ const e=liste.find(e=>e.id===id),st=ablage.stellungen;
  const belegt=fen=>{
-  const s=e.stellungen[epd(fen)];assert.ok(s,'fehlender Beleg: '+fen);
+  const s=st[epd(fen)];assert.ok(s,'fehlender Beleg: '+fen);
   const c=new Chess(s.fen);assert.equal(epd(c.fen()),epd(fen));
-  assert.equal(s.quelle.art,'tablebase');
-  assert.equal(new URL(s.quelle.url).origin,'https://tablebase.lichess.ovh');
   assert.equal(new URL(s.quelle.url).searchParams.get('fen'),s.fen);
-  assert.match(s.quelle.sha256,/^[a-f0-9]{64}$/);assert.ok(Number.isFinite(Date.parse(s.quelle.stand)));
   assert.deepEqual(s.zuege.map(m=>m.san).sort(),c.moves().sort());
-  for(const z of s.zuege){assert.ok(['win','loss','draw','cursed-win','blessed-loss'].includes(z.tb));}
   return s;
  };
  const daten=s=>({category:s.tb,moves:s.zuege.map(m=>({...m,category:m.tb}))});
- const gegen=fen=>{
-  const s=belegt(fen);assert.deepEqual(e.baum[epd(fen)],[...gegenwehr(daten(s))].map(m=>m.san));
- };
- const c=new Chess(e.fen);const start=belegt(c.fen());
+ const start=belegt(e.fen);
  assert.equal(start.tb,e.urteil.tb);assert.equal(start.dtz,e.urteil.dtz);assert.equal(start.dtm,e.urteil.dtm);
  assert.deepEqual(start.quelle,e.urteil.quelle);
- for(const [i,san] of e.folge.entries()){
-  const s=belegt(c.fen());assert.ok(+c.fen().split(' ')[4]<100,'50-Züge-Regel');
-  if(c.turn()===e.seite){
-   const z=beste(daten(s)).map(m=>m.san);assert.ok(z.includes(san),san);
-   assert.deepEqual(e.auch[epd(c.fen())],z.filter(m=>m!==san));
-   for(const auch of e.auch[epd(c.fen())]){
-    const a=new Chess(c.fen());a.move(auch);const kind=belegt(a.fen());
-    assert.equal(kind.tb,s.zuege.find(m=>m.san===auch).tb,'Alternativurteil konsistent');
-    if(a.moves().length)gegen(a.fen());
-   }
-  }else{gegen(c.fen());assert.ok(e.baum[epd(c.fen())].includes(san));}
-  c.move(san);assert.equal(belegt(c.fen()).tb,s.zuege.find(m=>m.san===san).tb,'Folgeurteil konsistent');
-  assert.ok(!c.isGameOver()||i===e.folge.length-1,'verfrühtes Ende');
+ for(const folge of [e.folge,e.zaeh].filter(Boolean)){
+  const c=new Chess(e.fen);
+  for(const san of folge){
+   const s=belegt(c.fen());
+   if(c.turn()===e.seite){
+    const z=beste(daten(s)).map(m=>m.san);assert.ok(z.includes(san),san);
+    assert.deepEqual(e.auch[epd(c.fen())],z.filter(m=>m!==san));
+    for(const m of e.auch[epd(c.fen())]){
+     const a=new Chess(c.fen());a.move(m);const kind=belegt(a.fen());
+     if(a.moves().length)assert.deepEqual(e.baum[epd(a.fen())],gegenwehr(daten(kind)).map(x=>x.san));
+    }
+   }else assert.deepEqual(e.baum[epd(c.fen())],gegenwehr(daten(s)).map(x=>x.san));
+   c.move(san);assert.equal(belegt(c.fen()).tb,s.zuege.find(m=>m.san===san).tb,'Folgeurteil konsistent');
+  }
+  const ende=belegt(c.fen());
+  if(e.ende==='umwandlung')assert.equal(wert(ende.tb)*(c.turn()===e.seite?1:-1),1);
  }
- const ende=belegt(c.fen());
- if(e.ende==='matt')assert.ok(c.isCheckmate());
- else {assert.equal(e.ende,'umwandlung');assert.match(e.folge.at(-1),/=/);assert.equal(wert(ende.tb)*(c.turn()===e.seite?1:-1),1);}
- assert.ok(e.fehler.length>=1&&e.fehler.length<=3);
  for(const f of e.fehler){
-  const a=new Chess(f.fen);assert.equal(a.turn(),e.seite);const d=belegt(a.fen());
-  const z=d.zuege.find(m=>m.san===f.m);assert.ok(z);assert.ok(-wert(z.tb)<wert(d.tb));
-  assert.equal(f.tb,-wert(z.tb)===-1?'loss':'draw');
-  a.move(f.m);const schlecht=belegt(a.fen());assert.equal(schlecht.tb,z.tb,'Fehlzugurteil konsistent');
-  assert.ok(f.widerlegung.length);assert.ok(gegenwehr(daten(schlecht)).some(m=>m.san===f.widerlegung[0]));
-  for(const san of f.widerlegung)a.move(san);
-  const nach=belegt(a.fen());assert.ok(wert(nach.tb)*(a.turn()===e.seite?1:-1)<=0);
+  const a=new Chess(f.fen),d=belegt(a.fen()),z=d.zuege.find(m=>m.san===f.m);
+  assert.ok(-wert(z.tb)<wert(d.tb));assert.equal(f.tb,-wert(z.tb)===-1?'loss':'draw');
+  a.move(f.m);
+  for(const san of f.widerlegung){if(a.turn()!==e.seite)assert.ok(gegenwehr(daten(belegt(a.fen()))).some(m=>m.san===san),san);a.move(san);}
+  assert.ok(wert(belegt(a.fen()).tb)*(a.turn()===e.seite?1:-1)<=0);
  }
- for(const s of Object.values(e.stellungen))belegt(s.fen);
 });
 
 test('KN.3 Pilotpläne enthalten das Abschneiden, Königshilfe und den Brückenbau',()=>{

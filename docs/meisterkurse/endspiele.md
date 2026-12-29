@@ -12,9 +12,10 @@ Der achtsteinige Bauerndurchbruch ist mit Stockfish Tiefe 30 berechnet.
 Die übrigen 86 Ziele bleiben Auswahlvorgaben (`pruefung: "offen"`), auch bei
 übernommenen Stellungen. Historische Angaben in endspiele.js ersetzen
 keinen reproduzierbaren Beleg in KN.2.
-Tablebase-Abfragen für die Piloten (eindeutige belegte Stellungen, einschließlich
-wiederverwendeter Cache-Antworten): **479**. Wiederholungen lesen den Cache;
-zusätzliche HTTP-Aufrufe wegen Drosselung sind darin nicht enthalten.
+Tablebase-Abfragen für die Piloten (eindeutige Stellungen im Cache): **534**
+(479 bis zum ersten Pilotstand, 55 neue für Lehrfolge, Fehlzüge, Widerlegungen und Vorprüfungen
+am 30.12.). Wiederholungen lesen den Cache; zusätzliche HTTP-Aufrufe wegen
+Drosselung sind darin nicht enthalten.
 
 ## Gewichtung
 
@@ -151,11 +152,22 @@ Die Spalte Ziel bezieht sich auf die Seite des Lernenden; die Zugfarbe steht in 
 ## Pilotbelege und Wiederaufnahme
 
 `node tools/kurs-tb.mjs --pilot` prüft ausschließlich die drei reservierten
-Piloten. Der externe Cache liegt standardmäßig unter
-`/tmp/schachcoach-kurse/kn-tablebase/`; mit `--cache /externer/pfad` lässt er
-sich dauerhaft aufbewahren. Rohantworten verlassen den Cache nicht. Jede
-veröffentlichte Stellung enthält die abgefragte FEN, URL, Abrufzeit, SHA-256
-der Rohantwort und die vollständige Liste legaler Züge mit WDL, DTZ und DTM.
+Piloten. Alles Erzeugte außer den Kursdaten liegt außerhalb des Repos unter
+`~/.local/share/schachcoach/kurse/tb/` (ist das nicht beschreibbar:
+`/tmp/schachcoach-kurse/tb/`): `roh/` ist der Cache der Rohantworten
+(`--cache /anderer/pfad` überschreibt ihn), `<id>.json` die vollen
+Tablebase-Tabellen jeder berührten Stellung eines Piloten. Jede Stellung dort
+enthält die abgefragte FEN, URL, Abrufzeit, SHA-256 der Rohantwort und die
+vollständige Liste legaler Züge mit WDL, DTZ und DTM.
+
+Im Repo bleiben je Endspiel nur `urteil` (mit Quelle der Startstellung),
+`plan`, `folge`, `zaeh`, `auch`, `baum` und `fehler`, höchstens 20 KB je
+Eintrag (Test). Mit drei Piloten schrumpft `endspiele.json` damit von 860 KB
+auf 85 KB. Der ständige Test prüft Form, Legalität, Enden und Größe ohne Netz
+und ohne Ablage; der tiefe Test vergleicht jede Linie, jede Alternative, den
+Baum und jeden Fehlzug mit den Tabellen in der Ablage und wird übersprungen,
+wenn sie fehlt. `node tools/kurs-tb.mjs --pilot --offline` erzeugt Ablage und
+Einträge aus dem Cache neu; das Ergebnis ist byteweise gleich.
 Die Kategorien der Zugliste gelten jeweils für die danach ziehende Seite.
 DTZ/DTM sind vorzeichenbehaftet aus Sicht der Zugseite, `urteil.tb` bezeichnet
 das Zielergebnis der Lernseite. Ein fehlender DTM bleibt `null`.
@@ -167,28 +179,54 @@ zurückgeschrieben. Ein Neustart setzt über den Cache fort.
 `node tools/kurs-tb.mjs --pilot --offline` baut dieselben Daten ohne Netz;
 fehlende oder beschädigte Belege führen zu einem Fehler.
 
-`folge` enthält die Vorführung. `auch[EPD]` nennt alle weiteren Züge, die den
-Gewinn beziehungsweise das Remis halten. `baum[EPD]` liefert die zäheste
-Gegenwehr an jeder Gegnerstellung der Vorführung sowie unmittelbar nach
-jedem Zug aus `auch`: maximale DTM, ersatzweise maximale DTZ. Gleich lange
-Verteidigungen bleiben alle enthalten. Nach weiterem freiem Spiel greift
-wie im Kursformat die Browser-Engine. Der Baum ist kein vollständiger
-Spielbaum für beliebig viele Abweichungen.
+`folge` ist der **Lehrweg**: Die Tablebase prüft nur, dass jeder eigene Zug das
+Ziel hält, die Gegenzüge dürfen die Lehrbuchverteidigung sein. Wo die
+Lehrbuchverteidigung von der zähesten abweicht, steht die nach DTM zäheste
+Verteidigung als zweite Linie in `zaeh`; fehlt `zaeh`, spielt die Folge selbst
+schon die zäheste Verteidigung (Turmmatt, Schlüsselfelder). `auch[EPD]` nennt
+an jeder eigenen Stellung beider Linien alle weiteren Züge, die das Ziel
+halten. `baum[EPD]` liefert die zäheste Gegenwehr an jeder Gegnerstellung
+beider Linien sowie unmittelbar nach jedem Zug aus `auch`: maximale DTM,
+ersatzweise maximale DTZ. Gleich lange Verteidigungen bleiben alle enthalten.
+Beim Selberspielen folgt der Gegner also `zaeh`, nicht der Lehrbuchverteidigung.
+Nach weiterem freiem Spiel greift wie im Kursformat die Browser-Engine. Der
+Baum ist kein vollständiger Spielbaum für beliebig viele Abweichungen.
 
-Der Lernzug folgt zuerst dem expliziten `plan`, sofern er das Ziel hält:
-Ta4 schneidet den König ab, Kf2 führt den König zum Bauern, Td1+ und Td4
-bereiten die Lucena-Brücke vor. Für weitere Entscheidungen wird unter den
-zielerhaltenden Zügen nach DTM, ersatzweise DTZ gewählt; Gleichstände sind
-über SAN deterministisch.
+Ohne vorgegebenen Lehrweg folgt der Lernzug zuerst dem expliziten `plan`,
+sofern er das Ziel hält: Ta4 schneidet den König ab, Kf2 führt den König zum
+Bauern. Für weitere Entscheidungen wird unter den zielerhaltenden Zügen nach
+DTM, ersatzweise DTZ gewählt; Gleichstände sind über SAN deterministisch.
 
-Bei Lucena spielt Schwarz nach Td4 zunächst Ke6 und wechselt später zur
-Blockade der achten Reihe. Die zäheste Vorführung enthält deshalb keinen
-erzwungenen Turmblock gegen eine Serie von Seitenschachs. Td4 bereitet die
-Brücke vor; eine zusätzliche Lehrvariante mit Seitenschachs müsste als
-Abweichung eigens geprüft werden.
+Lucena zeigt die Brücke als Lehrweg: 1.Td1+ Ke7 2.Td4 Ta1 3.Kc7 Tc1+ 4.Kb6
+Tb1+ 5.Kc6 Tc1+ 6.Kb5 Tb1+ 7.Tb4; danach zäheste Verteidigung bis zur
+Umwandlung (7…Txb4+ 8.Kxb4 Ke6 9.b8=D). Jeder weiße Zug hält laut Tablebase
+den Gewinn. Die zäheste Linie `zaeh` (Plan Td1+, Td4) zeigt 2…Ke6 und die
+spätere Blockade der achten Reihe.
 
-Die Fehlzüge verlieren das Ziel nachweislich. Ihre `widerlegung` zeigt die beste Antwort; `ende: tablebase` bedeutet ein
-belegtes WDL-Ergebnis, keinen erzwungenen Mattabschluss der Fehlerlinie.
+### Verlockende Fehler
+
+Je Endspiel zwei kuratierte Fehlzüge, die das Ziel laut Tablebase wirklich
+verlieren; `widerlegung` ist die geprüfte Antwort (jeder Gegenzug hält sein
+Ergebnis), `ende: tablebase` bedeutet ein belegtes WDL-Ergebnis am Ende der
+Widerlegung, `ende: patt` das Patt unmittelbar nach dem Fehlzug.
+
+| Endspiel | Stellung | Fehlzug | Urteil | Widerlegung |
+| --- | --- | --- | --- | --- |
+| Turmmatt | Ka8 gegen Kb5, Tb6 | Ka6 | remis (Patt) | – |
+| Turmmatt | Ka8 gegen Kc7, Tb6 | Tb7 | remis (Patt) | – |
+| Schlüsselfelder | Start | 1.e4 | remis | 1…Kd6 2.Kf2 Ke5 |
+| Schlüsselfelder | Start | 1.Ke1 | remis | 1…Kd5 2.Kd2 Kd4 |
+| Lucena | nach 1.Td1+ Ke7 2.Kc7 Tc2+ 3.Kb6 Tb2+ | 4.Kc5 | remis | 4…Txb7 |
+| Lucena | nach 1.Td1+ Ke7 2.Td4 Ta1 3.Kc7 Tc1+ 4.Kb6 Tb1+ | 5.Tb4 (Brücke zu früh, Turm ungedeckt) | remis | 5…Txb4+ |
+
+Abweichung vom Vorschlag des Integrators (Eintrag 29.12. 23:58): Der Versuch
+ohne Brücke ist laut Tablebase **kein** Gewinnverlust. 2.Kc7 (DTM 42 statt 38
+bei 2.Td4) und auch 4.Ka6 nach den Seitenschachs (DTM 46) gewinnen noch, weil
+der König zurückgehen und die Brücke später bauen kann. Erst wenn der König
+den Bauern verlässt (4.Ka5 oder 4.Kc5), ist der Gewinn weg. Ebenso ist beim
+Turmmatt ein Schach, das den König aus dem Kasten lässt, nur ein Umweg (zum
+Beispiel 7.Ta7+ mit DTM 22 statt 16), kein Fehler im Sinne der Tablebase;
+deshalb stehen dort zwei Patts.
 
 `stufe` ist bei Turmmatt und Schlüsselfeldern 1400, bei Lucena 1600.
 `muster: []` bleibt bis zum vorliegenden Musterkatalog leer; es werden keine
@@ -198,8 +236,8 @@ nur den unten beschriebenen Engine-Nachweis, keinen vollständigen Übungsbaum.
 | Pilot | Halbzüge | Abschluss | Stellungen | Alternative Lernzüge | DTZ / DTM am Start |
 | --- | ---: | --- | ---: | ---: | --- |
 | n-turmmatt | 29 | matt | 252 | 227 | 27 / 27 |
-| n-schluesselfelder | 29 | umwandlung | 77 | 46 | 13 / 45 |
-| n-lucena | 19 | umwandlung | 150 | 128 | 15 / 41 |
+| n-schluesselfelder | 29 | umwandlung | 83 | 46 | 13 / 45 |
+| n-lucena | 17 (zäh 19) | umwandlung | 191 | 155 | 15 / 41 |
 
 
 ## KN.5a: Bauerndurchbruch mit acht Steinen
