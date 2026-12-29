@@ -4,12 +4,12 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `kl`
 
 ## Fortschritt
 
-KL.1 bis KL.4 fertig (4 von 6; in TASKS.md abgehakt). KL.5 läuft: Stufe 0 fertig in `8082a0b` und `8910091` (Sprachdurchgang) (Stufe 1 bis 3 offen, Haken erst danach).
-Gate grün im Worktree: `node --test tests/*.test.mjs` 1324 von 1324, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+KL.1 bis KL.4 fertig (4 von 6; in TASKS.md abgehakt). KL.5 läuft: Stufe 0, 1 und 2 fertig (`8910091`, `b5cd2b8`, `f34ac8b`); Stufe 3 offen, Haken erst danach.
+Gate grün im Worktree: `node --test tests/*.test.mjs` 1341 von 1341, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-KL.5 Stufe 2 (`kinder/stufen/2.json`), danach Stufe 3, je eine Runde. Vorgehen wie bei Stufe 0 und 1: Texte als
+KL.5 Stufe 3 (`kinder/stufen/3.json`), danach KL.5 in TASKS.md abhaken. Vorgehen wie bei Stufe 0 bis 2 (Vorlage `/tmp/kl5/t2.mjs`): Texte als
 `"<id>|<feld>": [k5, k11, k14]` in `/tmp/kl5/t<n>.mjs` schreiben (Feld `titel`, `ziel`, `text`, `hilfe`, `warum`, `wahl0`…;
 Vorlage `/tmp/kl5/t1.mjs`), `node /tmp/kl5/dump.mjs <n>` zeigt alle k8-Texte mit Stellung und Ziel, mit
 `node /tmp/kl5/bau.mjs <n> /tmp/kl5/t<n>.mjs` einsetzen (bricht ab, wenn ein Text fehlt oder ein Schlüssel nicht passt; schreibt
@@ -36,6 +36,10 @@ k11 11 %, k14 18 %. Fallen der Sprachprüfung: „Ausweichen“ und „Zwischen�
 Bei `seite:'b'` ist das Brett gedreht (`board.js` `xy`): kein oben/unten/links/rechts in Texten für Schwarz. Deshalb auch k8 in
 umwandlung-1-a2 geändert („in Richtung der ersten Reihe“ statt „nach unten“). Stufe 0 bis 5 und die Prüfung enthalten kein
 oben/unten/links/rechts bei `seite:'b'` (geprüft). Sprachdurchgang: `b5cd2b8`.
+
+Stufe 2 (`f34ac8b`, mit Sprachdurchgang): 170 Texte und Stufentitel (`k14` „Kein Material verschenken“, sonst wie `k8`).
+Satzanfänge: k5 16 % („Der“), k11 20 %, k14 22 %. Fallen: „Allein“ am Satzanfang gilt als Verniedlichung (-lein), ebenso
+„Welchen“, „Suchen“ (-chen). k5 nicht mehr Wörter als k8 auch bei kurzen Hilfen („Dame 9, Turm 5.“). Ab Stufe 2 Figurenwerte.
 
 Skripte (liegen in /tmp/kl5, hier zur Sicherheit; im Worktree ausführen):
 
