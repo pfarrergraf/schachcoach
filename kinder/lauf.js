@@ -24,9 +24,14 @@ export const SATZ={frage:'Weißt du schon, wie man Schach spielt?',
  nochmal:'Nicht ganz. Versuch es noch einmal.',hilfe:'Ich helfe dir ein bisschen.',zeigen:'Schau, so geht es.',
  gleich:'Das üben wir am Ende noch einmal.',frueher:'Zuerst schauen wir kurz auf etwas von vorher.',neu:'Jetzt kommt etwas Neues.',
  gelernt:'Heute hast du gelernt:',abbruch:'Gut, wir machen die Lektion später noch einmal.'};
-export const KNOPF={ja:'Ja',bisschen:'Ein bisschen',nein:'Noch nicht',los:'Los geht’s',tipp:'Tipp',spaeter:'Später weiter',fertig:'Fertig',pruefen:'Prüfen',weiter:'Weiter',start:'Zum Start'};
+export const KNOPF={ja:'Ja',bisschen:'Ein bisschen',nein:'Noch nicht',los:'Los geht’s',tipp:'Tipp',spaeter:'Später weiter',fertig:'Fertig',aufhoeren:'Ich höre auf',pruefen:'Prüfen',weiter:'Weiter',start:'Zum Start'};
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// Lob nur einmal (KZ.9): Beginnt die Erklärung selbst mit einem Lob („Richtig gewählt: …“), entfällt das „Richtig.“ davor. Nach einem
+// Fehlversuch (gezeigt, falsch) fällt ein solches Lob am Anfang der Erklärung weg.
+export const LOB=/^(?!Richtig ist\b)(Richtig|Genau|Gut|Sehr gut|Stark|Prima|Super|Toll|Klasse|Schön|Bravo)\b[^:.!]*[:.!]\s*/;
+export const mitLob=w=>!w?SATZ.richtig:LOB.test(w)?w:SATZ.richtig+' '+w;
+export const ohneLob=w=>{const r=String(w||'').replace(LOB,'');return r.charAt(0).toUpperCase()+r.slice(1)};
 const schreiben=(st,o)=>st.setItem(Zu.sk(STAND),JSON.stringify(o));
 const speicher=h=>h.st||globalThis.localStorage;
 
@@ -85,7 +90,7 @@ export function rueckmeldung(c,a,{ok,eingabe},g){const warum=tx(a.warum,g),B=c.B
  const loes=a.art==='wahl'&&!ok?' '+SATZ.loesung+' '+tx(a.wahl[a.ziel],g)+'.':'',gr=ok||a.art==='wahl'&&warum?'':grund(a,eingabe,g);
  // falsch: ruhig, ohne Warnzeichen (die Markierung auf dem Brett bleibt); zuerst, warum die Wahl nicht stimmt, dann die Lösung. Beim Wählen
  // sagt das Warum der Aufgabe meist schon dasselbe; dann nur das Warum.
- c.say((ok?SATZ.richtig:SATZ.falsch)+(gr?' '+gr:'')+loes+(warum?' '+warum:''),ok?'good':'')}
+ c.say(ok?mitLob(warum):SATZ.falsch+(gr?' '+gr:'')+loes+(warum?' '+ohneLob(warum):''),ok?'good':'')}
 
 // Warum die gewählte Antwort nicht stimmt, vom Brett berechnet; '' wenn es dazu nichts Sicheres zu sagen gibt.
 // felder (je nach Thema): ungedeckt, schach, drohung, abwehr; wahl: Matt, Schach ohne Matt, kein Schach, Patt, das Spiel geht weiter.
@@ -163,30 +168,73 @@ export async function allein(c,s,g){const a0=alsAufgabe(s);let fehl=0,sek=0;
   if(fehl>=2&&a.art==='zug'){const m=zugVon(a.fen,a.ziel[0]);if(m)c.B.hint([m.from])}
   if(fehl>=2&&a.art==='felder')c.B.hint([a.ziel[0]]);
   const r=await p;c.alive();if(r.abbruch)return r;sek+=r.sek;
-  if(richtig(a,r.eingabe)){c.say(SATZ.richtig+(s.warum?' '+tx(s.warum,g):''),'good');return{fehl,hilfe:fehl>=2,gezeigt:false,sek}}
+  if(richtig(a,r.eingabe)){c.ask('');c.say(mitLob(tx(s.warum,g)),'good');return{fehl,hilfe:fehl>=2,gezeigt:false,sek}}
   fehl++;
-  if(fehl>=3){const l=loesung(c,a0,g);c.say(SATZ.zeigen+l+(s.warum?' '+tx(s.warum,g):''));return{fehl,hilfe:true,gezeigt:true,sek}}
+  if(fehl>=3){const l=loesung(c,a0,g);c.ask('');c.say(SATZ.zeigen+l+(s.warum?' '+ohneLob(tx(s.warum,g)):''));return{fehl,hilfe:true,gezeigt:true,sek}}
   // Hilfe und Lösung ruhig (ohne Warnzeichen), nur der Fehlversuch selbst als solcher markiert
-  // nach dem ersten Fehlversuch: warum es nicht stimmt (vom Brett), sonst nur „noch einmal“
-  const gr=grund(a,r.eingabe,g);fehl==2&&hilfeDa(s,a0)?c.say(SATZ.hilfe+(s.hilfe?' '+tx(s.hilfe,g):'')):c.say(gr?SATZ.falsch+' '+gr+' '+SATZ.nochmalKurz:SATZ.nochmal)}}
+  // nach dem ersten Fehlversuch: warum es nicht stimmt (vom Brett) und, worauf zu schauen ist (hilfe des Schritts, eigene Blase, KZ.9);
+  // ohne beides nur „noch einmal“
+  const gr=grund(a,r.eingabe,g),hi=tx(s.hilfe,g);
+  if(fehl==2&&hilfeDa(s,a0))c.say(SATZ.hilfe+(hi?' '+hi:''));else if(hi){c.say(gr?SATZ.falsch+' '+gr:SATZ.falsch);c.say(hi)}else c.say(gr?SATZ.falsch+' '+gr+' '+SATZ.nochmalKurz:SATZ.nochmal)}}
 
 // Zusammen: erst zeigen, dann macht das Kind es selbst, bis es klappt (zählt nicht). Mit Aufgabe steht der Satz nur einmal da (als Aufgabe,
 // einmal gesprochen), nicht zugleich im Verlauf (KZ.7).
 async function zusammen(c,s,g){if(s.ziel==null){c.say(tx(s.text,g));await vorfuehren(c,s);return{}}
  const a={...alsAufgabe(s),gefragt:true};loesung(c,a,g);c.ask(tx(a.text,g));await c.pause(1500);c.alive();
  for(;;){const r=await aufgabe(c,a,g);c.alive();if(r.abbruch)return r;
-  if(richtig(a,r.eingabe)){c.say(SATZ.richtig+(s.warum?' '+tx(s.warum,g):''),'good');return{}}
-  loesung(c,a,g);const gr=grund(a,r.eingabe,g);c.say(gr?SATZ.falsch+' '+gr+' '+SATZ.nochmalKurz:SATZ.nochmal);await c.pause(1500);c.alive()}}
+  if(richtig(a,r.eingabe)){c.ask('');c.say(mitLob(tx(s.warum,g)),'good');return{}}
+  loesung(c,a,g);const gr=grund(a,r.eingabe,g),hi=tx(s.hilfe,g);
+  if(hi){c.say(gr?SATZ.falsch+' '+gr:SATZ.falsch);c.say(hi)}else c.say(gr?SATZ.falsch+' '+gr+' '+SATZ.nochmalKurz:SATZ.nochmal);await c.pause(1500);c.alive()}}
 
-// Kleines Spiel: das Kind zieht, die Antworten kommen aus zuege (der Reihe nach), sonst ein Zufallszug; höchstens SPIEL Züge oder „Fertig“
-async function spiel(c,s,g,rng=Math.random){const B=c.B,G=new Chess(s.fen),antw=[...(s.zuege||[])];B.set(s.fen,{side:s.seite});c.say(tx(s.text,g));
- for(let n=0;n<SPIEL&&!G.isGameOver();n++){if(G.turn()!==s.seite){const m=gegenzug(G,antw,rng);if(!m)break;B.set(G.fen(),{side:s.seite,last:m});continue}
-  const r=await new Promise(res=>{c.acts([[KNOPF.spaeter,()=>res({abbruch:true})],[KNOPF.fertig,()=>res({fertig:true}),1]]);c.input(s.seite).then(x=>res(x))});
+// Kleines Spiel (KZ.9): das Kind zieht, die Antworten kommen aus zuege (der Reihe nach), danach vom Gegner der Kinder (Stärke SPIEL_GEGNER,
+// schlägt also meist zurück); höchstens grenze (sonst SPIEL) Züge des Kindes oder „Ich höre auf“. Im Aufgabenkasten stehen das Ziel und der
+// Zählerstand (geholt, verloren, übrige Züge); nach jedem Schlag ein Satz, was gewonnen oder verloren ist. Auf den letzten Zug antwortet
+// der Gegner noch (ein Schlag auf ein gedecktes Feld zählt sonst voll), nach „Ich höre auf“ nicht. Am Ende ein Satz zum Ergebnis und, wenn
+// ein Zug deutlich mehr gebracht oder weniger gekostet hätte (BESSER Punkte nach G.einschaetzen), dieser Zug als Pfeil auf dem Brett.
+export const SPIEL_GEGNER=3,BESSER=2;
+export const SSATZ={holt:{p:'Bauer, das ist 1.',n:'Springer, das sind 3.',b:'Läufer, das sind 3.',r:'Turm, das sind 5.',q:'Dame, das sind 9.'},
+ weg:{p:'Er hat deinen Bauern geschlagen. Das ist 1.',n:'Er hat deinen Springer geschlagen. Das sind 3.',b:'Er hat deinen Läufer geschlagen. Das sind 3.',
+  r:'Er hat deinen Turm geschlagen. Das sind 5.',q:'Er hat deine Dame geschlagen. Das sind 9.'},
+ nichts:'Diesmal hast du nichts geschlagen.',heil:'Du hast nichts verloren. Das war das Ziel.',
+ besser:'Hier ging mehr. Der Pfeil zeigt einen besseren Zug.'};
+const ZAHL=['kein','ein','zwei','drei','vier','fünf','sechs','sieben','acht'],
+ FIG={q:['eine Dame','Damen'],r:['einen Turm','Türme'],b:['einen Läufer','Läufer'],n:['einen Springer','Springer'],p:['einen Bauern','Bauern']};
+const punkte=n=>n===1?'1 Punkt':n+' Punkte';
+// „einen Turm und zwei Bauern“ (Akkusativ, wertvollste zuerst)
+export function figurenListe(l){const n={};for(const t of l)n[t]=(n[t]||0)+1;
+ const teile=Object.keys(FIG).filter(t=>n[t]).map(t=>n[t]===1?FIG[t][0]:(ZAHL[n[t]]||n[t])+' '+FIG[t][1]);
+ return teile.length>1?teile.slice(0,-1).join(', ')+' und '+teile.at(-1):teile[0]||''}
+const summe=l=>l.reduce((s,t)=>s+WERT[t],0);
+// besserer Zug: mehr netto, dann mehr geschlagen, dann dieselbe Figur wie das Kind (der Pfeil zeigt, was sie hätte tun sollen)
+const besserAls=(y,a,von)=>(y.netto-a.netto||y.gewinn-a.gewinn||(y.von===von)-(a.von===von))>0;
+// Zählerstand für den Aufgabenkasten (Zeilenumbruch: kinder.css, white-space:pre-line; umbrochen wird nur zwischen den Teilen)
+export const spielStand=(geholt,verloren,rest)=>[`Geholt: ${summe(geholt)}`,`Verloren: ${summe(verloren)}`,rest>0&&`Noch ${rest===1?'1 Zug':rest+' Züge'}`]
+ .filter(Boolean).map(t=>t.replace(/ /g,'\u00a0')).join(' · ');
+// Satz zum Ergebnis; ziel 'halten' (nichts verlieren) oder sonst 'mehr' (möglichst viel holen)
+export function spielErgebnis(geholt,verloren,ziel){const s=[];
+ if(geholt.length)s.push(`Du hast ${punkte(summe(geholt))} geholt: ${figurenListe(geholt)}.`);else if(ziel!=='halten')s.push(SSATZ.nichts);
+ if(verloren.length)s.push(`Verloren hast du ${punkte(summe(verloren))}: ${figurenListe(verloren)}.`);else if(ziel==='halten')s.push(SSATZ.heil);
+ return s.join(' ')}
+async function spiel(c,s,g,rng=Math.random){const B=c.B,P=new Chess(s.fen),antw=[...(s.zuege||[])],grenze=s.grenze||SPIEL,ziel=tx(s.text,g),
+  geholt=[],verloren=[],zuege=[],gedaechtnis={};let n=0;
+ const kasten=()=>c.ask(ziel+'\n'+spielStand(geholt,verloren,grenze-n),'',null);
+ const gegner=()=>{let m=null;while(!m&&antw.length){try{m=P.move(antw.shift())}catch{}}
+  if(!m){const u=G.zug(P.fen(),{staerke:SPIEL_GEGNER,rng,gedaechtnis});m=u&&uciZug(P,u)}
+  if(!m)return null;B.set(P.fen(),{side:s.seite,last:m});if(m.captured){verloren.push(m.captured);c.say(SSATZ.weg[m.captured])}return m};
+ B.set(s.fen,{side:s.seite});c.ask(ziel+'\n'+spielStand(geholt,verloren,grenze),'',ziel);
+ if(P.turn()!==s.seite&&!P.isGameOver()&&!gegner())return{};
+ while(n<grenze&&!P.isGameOver()){
+  const r=await new Promise(res=>{c.acts([[KNOPF.spaeter,()=>res({abbruch:true})],[KNOPF.aufhoeren,()=>res({fertig:true}),1]]);c.input(s.seite).then(x=>res(x))});
   c.alive();c.acts([]);B.can=null;if(r.abbruch)return r;if(r.fertig)break;
-  try{G.move(r.m.san)}catch{break}
-  if(G.isGameOver())break;await c.pause(600);c.alive();const m=gegenzug(G,antw,rng);if(!m)break;B.set(G.fen(),{side:s.seite,last:m})}
- return{}}
-function gegenzug(G,antw,rng){while(antw.length){try{return G.move(antw.shift())}catch{}}const l=G.moves();return l.length?G.move(l[Math.floor(rng()*l.length)]):null}
+  const vor=P.fen();let m;try{m=P.move(r.m.san)}catch{break}n++;
+  const l=G.einschaetzen(vor),x=l.find(y=>y.uci===m.from+m.to+(m.promotion||'')),best=l.reduce((a,y)=>besserAls(y,a,m.from)?y:a,l[0]);
+  if(x&&best)zuege.push({fen:vor,best,luecke:best.netto-x.netto});
+  if(m.captured){geholt.push(m.captured);c.say(SSATZ.holt[m.captured])}
+  kasten();if(P.isGameOver())break;await c.pause(600);c.alive();if(!gegner())break;kasten()}
+ c.ask('');c.say(spielErgebnis(geholt,verloren,s.ziel));
+ const b=zuege.filter(z=>z.luecke>=BESSER&&z.best.netto>=0).sort((a,b)=>b.luecke-a.luecke)[0];
+ if(b){await c.pause(1200);c.alive();B.set(b.fen,{side:s.seite});B.arrows([[b.best.von,b.best.nach]]);c.say(SSATZ.besser)}
+ return{geholt,verloren}}
 
 // Wiederholungskarte verbuchen; die Karte trägt die Stelle selbst (bleibt gültig, auch wenn sich die Lektion ändert)
 function verbuchen(k,id,s,r,jetzt){Ln.antwort(k,{id,typ:'kind'},{ok:!r.gezeigt,tipp:r.hilfe,fehl:r.fehl,sek:r.sek,jetzt});
@@ -207,7 +255,7 @@ export const lektion=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??
   // 2. Die Schritte; was gezeigt werden musste, kommt am Ende noch einmal
   const nach=[];
   for(const[i,s]of L.schritte.map((s,i)=>[i,s])){if(s.art==='spiel'&&vorbei())continue;
-   let r;
+   let r;c.ask('');
    if(s.art==='zeig'){c.say(tx(s.text,g));await vorfuehren(c,s);r={}}
    else if(s.art==='zusammen')r=await zusammen(c,{thema:L.thema,...s},g);
    else if(s.art==='spiel')r=await spiel(c,s,g,h.rng);
