@@ -1,6 +1,6 @@
 {
   "lane": "zg",
-  "ready": "d859b49ee60f3817f29e53268e89a4855aefe90d",
+  "ready": "08669b239825b18327bda8b80acaab33c41f5c86",
   "ready_base": "9ef287b94ec62651cbb80acb4d7f7d8905f92b8f",
   "done": false,
   "waits_on": [],
@@ -15,10 +15,10 @@
       "since": "2026-12-29"
     }
   ],
-  "next": "ZG.8 bereit (Leiste #zgl: Zurück/Pause/Vor satzweise in der Vorführung, Tempo 1×/1,5×/2× für Stimme, Bilder und Wartezeiten, Überspringen bis zum nächsten Schritt des Lernenden; pause()/still() unterbrechbar über zgWarte; Tests tests/zeigen-tempo.test.mjs; im Browser geprüft). main (9ef287b) hereingeholt, TE.7 GRUND app.js 49004 (ZG.8 +1089), style.css 7070. Weiter: ZG.9 – Kurzfassung für Bekanntes: Zähler beim vorhandenen Lernstand (lernen.js/LZ ansehen, keine zweite Buchführung), nach drei Mal gezeigt und seither richtig gelöst nur erster Satz + Knopf „Ausführlich“; „Das kann ich schon“ springt in geführten Folgen zum nächsten Schritt, der noch nicht sitzt; nach Fehler wieder vollständig. Danach ZG.10, ZG.5 (warumFrage in kette.js soll die Stellung vor dem gefragten Zug an say() übergeben). C/FASSUNG in sw.js und app.js nicht anfassen; sw.js nur Dateiliste. Wächst app.js, GRUND['app.js'] in tests/te.test.mjs nachziehen. In app.js liegen die ZG-Stücke zwischen say() und const ask= (die BE.8- und zg-tipp-Tests schneiden dort aus: neue Namen, die pause/input/say benutzen, dort definieren). Vor ready: main hereinholen, Gate im Vordergrund mit timeout 600000. Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978, Skript /tmp/zgpw/z8.mjs als Vorlage (playwright-core aus /mnt/c/ai/1x1/node_modules, chromium_headless_shell-1255).",
+  "next": "ZG.8 bereit (Leiste #zgl: Zurück/Pause/Vor satzweise in der Vorführung, Tempo 1×/1,5×/2× für Stimme, Bilder und Wartezeiten, Überspringen bis zum nächsten Schritt des Lernenden; pause()/still() unterbrechbar über zgWarte; Tests tests/zeigen-tempo.test.mjs; im Browser mit und ohne Überspringen verglichen: gleiche Stellung, 7,6 s → 1,4 s; board.js meldet can an onwarte). main (9ef287b) hereingeholt, TE.7 GRUND app.js 49040 (ZG.8 +1125), style.css 7070. Weiter: ZG.9 – Kurzfassung für Bekanntes: Zähler beim vorhandenen Lernstand (lernen.js/LZ ansehen, keine zweite Buchführung), nach drei Mal gezeigt und seither richtig gelöst nur erster Satz + Knopf „Ausführlich“; „Das kann ich schon“ springt in geführten Folgen zum nächsten Schritt, der noch nicht sitzt; nach Fehler wieder vollständig. Danach ZG.10, ZG.5 (warumFrage in kette.js soll die Stellung vor dem gefragten Zug an say() übergeben). C/FASSUNG in sw.js und app.js nicht anfassen; sw.js nur Dateiliste. Wächst app.js, GRUND['app.js'] in tests/te.test.mjs nachziehen. In app.js liegen die ZG-Stücke zwischen say() und const ask= (die BE.8- und zg-tipp-Tests schneiden dort aus: neue Namen, die pause/input/say benutzen, dort definieren). Vor ready: main hereinholen, Gate im Vordergrund mit timeout 600000. Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978, Skript /tmp/zgpw/z8.mjs als Vorlage (playwright-core aus /mnt/c/ai/1x1/node_modules, chromium_headless_shell-1255).",
   "round": {
-    "turns": 45,
-    "minutes": 40,
+    "turns": 70,
+    "minutes": 60,
     "account": "c1"
   }
 }
