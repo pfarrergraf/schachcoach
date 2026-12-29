@@ -1,24 +1,29 @@
 {
  "lane": "vr",
- "ready": null,
+ "ready": "018a1e9",
  "ready_base": null,
  "done": false,
  "waits_on": [
-  "Integrator/co/vt: Commit cc0457b (London Stufe 2, VR.2) macht 5 fremde Tests rot, die Werte des Stufe-1-Pakets fest erwarten (mit dem alten Paket 59/59 grün); Liste und Werte unter wiring. Sobald main sie angepasst hat: vr rebased, Gate, ready.",
-  "ende caro (stufe2.log)"
+  "ende caro (stufe2.log)",
+  "bt: Merge der neu gepackten vorrat/caro.json und vorrat/ital.json (Antwort vr-bt) – erst danach Caro-Kann und Italienisch Stufe 2 packen"
  ],
  "wiring": [
-  "Stufe-2-London (cc0457b) gegen fremde Tests, je die erste rote Stelle: (co) tests/coachpartie-co5.test.mjs '1.d4 e5 dxe5' erwartet 'So geht es nach dxe5 weiter: Nc6 Nf3 d5 Bf4 Nge7 e3.', neu sagt der Vorrat 'Sc6 Sf3 d5 Lf4 f6 Sc3'; 'Fallen-Runde Englund' erwartet nach d4 'Nf6 Bf4 e6 Nf3 d5 e3.', neu 'Sf6 Lf4 e6 Sf3 c5 e3'. (vt) tests/vertiefung.test.mjs 'VT.8 d': zahl jetzt {'d4 e5 dxe5':2, 'd4 d5 Bf4 Nf6 e3 e6 Nf3':2} statt 3 und 1 (vertiefung.json/E.fehler gegen das neue Paket neu rechnen); 'VT.8 c tiefer bis Zug 10' und tests/vertiefung-lauf.test.mjs 'VT.8 c im Ablauf': der erste Zweig ab 2...Sc6 3.Sf3 (Qe7 Bf4, Qb4+ Bd2, Qxb2 Nc3, Bb4 Rb1, Qa3 Nd5) endet an Zug 8 in r1b1k1nr/pppp1ppp/2n5/3NP3/1b6/q4N2/P1PBPPPP/1R1QKB1R b Kkq - (e 319, Bxd2+ 83 %): die Stellung nach Bxd2+ ist gerechnet, aber beim Kürzen (p < 1,4e-4) aus dem Paket gefallen; Vt.ebene gibt dann null. Vorschlag für vt: 'Gegnerzug im Paket ohne Kindstellung' wie Schluss behandeln (gekürzte Züge bleiben in z stehen, ohne Kind), und den Test nicht auf einen festen Pfad im Paket stützen. Weitere Werte hinter der ersten roten Stelle sind nicht geprüft.",
   "Format vorrat/<system>.json und Abfragen in docs/vorrat.md (für co und vt): einordnen() gibt null, wenn der Zug nicht im Vorrat steht; dann rechnet der Browser wie bisher. Erstes echtes Paket: vorrat/london.json (Stufe 2: 585 kB gzip, 9 415 Stellungen). Offline: sw.js legt vorrat/<id>.json beim ersten Abruf in sc-vorrat ab (C unverändert). vorrat.js selbst steht noch nicht in F: sobald co oder vt es aus app.js importieren, muss der Integrator 'vorrat.js' in F von sw.js aufnehmen und C zusammen mit FASSUNG in app.js hochzählen (je 1 Zeile).",
   "An bt (VR.5): Abweichungen Repertoire gegen Vorrat London in docs/vorrat-abweichungen.md: Stufe 2 (cc0457b): 95 Stellungen, alle 'spielbar' (Repertoirezug 15–45 cp hinter dem besten Zug bei Tiefe 24/30; 82 wie in Stufe 1, 17 entfallen, 13 neu), keine 'ungenau', kein 'Fehler' – kein Handlungsdruck, nur Kandidaten. Neu Caro-Kann (29.12.): 51 Stellungen, 50 spielbar, 1 ungenau (Repertoire c5, Vorrat Le7, 58 cp, Stellung ohne Partien in human.json); Slawisch: 20, alle spielbar. NEU Italienisch (29.12.): 19 Stellungen, 15 spielbar, 4 ungenau – erstmals mit Handlungsbedarf: nach 1.e4 e5 2.Sf3 Sc6 3.Lc4 d6 4.c3 spielt das Repertoire gegen 4…Lg4 d3, der Vorrat Db3 (76 cp, 432 Partien), gegen 4…Sf6 d3, der Vorrat Sg5 (65 cp, 330 Partien); zwei weitere ohne Partien. Bitte diese zwei ansehen; nur Tiefe 24 (Stufe 1), Stufe 2 kann es noch verschieben. Je ein Abschnitt in derselben Datei. tests/vorrat-waechter.test.mjs prüft die Prüfsumme der Repertoirezüge an den Stellungen eines Pakets: ändert bt einen Repertoirezug in einer gepackten Stellung, wird der Test rot, bis vr neu packt (node tools/vorrat.mjs packen <system>, rechnet nichts, etwa 2 min, kürzt selbst auf ≤ 600 kB).",
   "VR.4 fertige Folgen (Format folgen.js) in vorrat/<system>-folgen.json: {v, id, gruppe, paket, folgen:[{id:'vr-london-N', gruppe, side, titel, kurz, teile, q}]}; erste Datei vorrat/london-folgen.json (8 Folgen, 14 kB, gzip 2 kB), dazu vorrat/caro-folgen.json (8 Folgen, 12 kB) vorrat/slaw-folgen.json (1 Folge, 2 kB) und vorrat/ital-folgen.json (8 Folgen, 14 kB, gzip 2 kB); damit haben alle vier Systeme Folgen (VR.4 abgehakt). Einbindung in „Zeig mir“ (Integrator, folgen.js/app.js): Datei per fetch oder JSON-Import laden und wie FOLGEN zeigen (bilder/zeige nehmen sie unverändert); als eigene Liste neben FOLGEN, weil Folgen des Gegners nicht immer 'Hier darfst du nicht hineintappen' haben (folgen.test.mjs verlangt das für FOLGEN). Vertonung: tools/stimme.mjs muss die Texte der Dateien aufnehmen (etwa 3 Zeilen wie bei kapitel/*-folgen.json; London 26 verschiedene Sätze, alle fest). folgen-wert.json kennt die Stellungen noch nicht (tools/folgen-wert.mjs, nur falls die Folgen in FOLGEN aufgehen). sw.js: der Name passt schon auf die Regel für vorrat/<id>.json.",
   "Kopplung VR.4: tests/vorrat-folgen.test.mjs erzeugt vorrat/<system>-folgen.json zur Probe neu und hängt dabei an folgen.js, kapitel/*-folgen.json bzw. KAPITEL.folgen (Doppelte über EPD und Fehlerzug) und openings.json (Titel). Wird der Test nach einer Änderung dort rot, lässt vr node tools/vorrat.mjs folgen <system> laufen (ohne Engine, Sekunden) und committet die Datei neu."
  ],
- "questions": [],
- "next": "Warten, bis main die 5 Tests (wiring[0]) ans Stufe-2-Paket angepasst hat; dann rebase, Spur-Gate, ready = Kopf mit cc0457b. Unabhängig davon, sobald stufe2.log 'ende caro' zeigt: node tools/vorrat.mjs packen caro, pruefen caro (Abschnitt Caro-Kann in docs/vorrat-abweichungen.md erneuern, Überschrift 'Stufe 2'), folgen caro, Zeile Caro-Kann in docs/vorrat.md 'Pakete: Größe und Abdeckung' (Stufe 2, Minuten aus caro.log), lanes/status/vr.md, Gate (fremde Tests können wieder an Paketwerten hängen: mit altem Paket gegenprüfen, dann wiring), commit. Danach slaw, ital genauso; nach allen vier VR.3 abhaken, dann VR.6 (Rechenzeit Stufe 2, docs/vorrat.md). Wird der Repertoirewächter rot, weil bt Repertoirezüge geändert hat: packen genügt. Kette nie aus dem Worktree neu starten; prüfen nur verankert: pgrep -af '^node tools/vorrat.mjs rechnen', pgrep -af stufe2.sh.",
+ "questions": [
+  {
+   "id": "vr-pause",
+   "text": "pause bis ende caro (stufe2.log) und Merge von bt; ready 018a1e9 = London Stufe 2 samt angepasster co/vt-Tests (Gate grün, 1075/0)",
+   "since": "2026-12-29T07:10"
+  }
+ ],
+ "next": "ready 018a1e9 (London Stufe 2 e494825 + Tests 018a1e9) wartet auf den Merge. Danach: Sobald stufe2.log 'ende caro' zeigt UND bt (neu gepackte vorrat/caro.json, vorrat/ital.json) auf main ist: rebase auf main, node tools/vorrat.mjs packen caro, pruefen caro (Abschnitt Caro-Kann in docs/vorrat-abweichungen.md erneuern, Überschrift 'Stufe 2'), folgen caro, Zeile Caro-Kann in docs/vorrat.md 'Pakete: Größe und Abdeckung' (Stufe 2, Minuten aus caro.log), lanes/status/vr.md, Gate. Werden fremde Tests rot, weil sie Paketwerte fest erwarten: selbst auf Eigenschaften umschreiben (Freigabe vr-tests, nur tests/coachpartie*.mjs, tests/vertiefung*.mjs; mit altem Paket gegenprüfen), geänderte Urteile im Statusbericht nennen. Slawisch darf sofort nach 'ende slaw' gepackt werden (nicht von bt betroffen). Danach ital genauso; nach allen vier VR.3 abhaken, dann VR.6 (Rechenzeit Stufe 2, docs/vorrat.md). Wird der Repertoirewächter rot, weil bt Repertoirezüge geändert hat: packen genügt. Kette nie aus dem Worktree neu starten; prüfen nur verankert: pgrep -af '^node tools/vorrat.mjs rechnen', pgrep -af stufe2.sh.",
  "round": {
-  "turns": 30,
-  "minutes": 25,
+  "turns": 32,
+  "minutes": 20,
   "account": "c1"
  }
 }

@@ -147,6 +147,8 @@
 
 ## Nächster Schritt
 
+`ready` 018a1e9: London Stufe 2 samt angepasster co/vt-Tests, wartet auf den Merge. Caro-Kann und Italienisch erst nach
+dem Merge von bt packen (Antwort vr-bt); Slawisch sofort nach „ende slaw“.
 Stufe 2 läuft weiter (Kette `$HOME/.cache/schachcoach-vorrat/stufe2.sh`, jetzt Caro-Kann, danach Slawisch, Italienisch).
 Sobald `stufe2.log` „ende <system>“ zeigt: `node tools/vorrat.mjs packen <system>`, `pruefen <system>` (Abschnitt in
 `docs/vorrat-abweichungen.md` erneuern, Überschrift „Stufe 2“), `folgen <system>`, Zeile in `docs/vorrat.md` „Pakete:
