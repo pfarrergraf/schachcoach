@@ -4,20 +4,37 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1 bis VT.4 fertig (4 von 7). Auf `main` (`aed5daf`) rebased, Konflikte in `app.js` (Zeile `baumStart`, Spur ru: `vtAn()`
-vor die neue Fassung gesetzt) und `sw.js` (Dateiliste: `unterschied.*` von main und `vertiefung*` zusammen) gelöst. Gate grün
-auf `e9d3e93`: `node --test tests/*.test.mjs` 734 von 734, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
-`app.js`: 16 von 20 Zeilen gegenüber `main`. `ready` gesetzt (Auftrag: „Nach VT.4 `ready` setzen“).
+VT.1 bis VT.5 fertig (5 von 7). Gate grün im Worktree: `node --test tests/*.test.mjs` 739 von 739, `node tools/check.mjs` in
+Ordnung (3 Hinweise, schon auf `main`). `app.js`: 17 von 20 Zeilen gegenüber `main`.
 
 ## Nächster Schritt
 
-VT.5 Lernstand: Die Wege liefern je Frage `{fen, soll, ist}` (`verfehlt`, dazu `gefragt`/`richtig`). In `vtMehr` (app.js) die
-Ergebnisse von `Vl.mehrWissen` an die vorhandenen Zugkarten geben (`lernen.js`: Karte `z|<epd>|<SAN>`, wie `Bm.uebergabe` in
-`baum.js`), keine zweite Buchführung; verfehlte Antworten kommen als Karte wieder. Die Übergabe als reine Funktion in
-`vertiefung-lauf.js` mit Test, in app.js nur der Aufruf (4 Zeilen frei). Antwortart für `docs/kompetenz.md` unter `wiring`.
-Danach VT.6 (Browser 390×844: Englund von der Lektion über den Namen in alle vier Wege; dabei auch die Namenskarte mitten in der
-Lektion prüfen) und VT.7 (Doku). Vorrat (vr) und Coach-Partie (co) sind noch nicht auf `main`; sobald sie da sind: Vorrat in
-`Vt.daten` anschließen (einzige Stelle der Werte), Coach-Partie in `Vl.ausspielen`.
+VT.6 Browser in Handybreite 390×844 (Port 8979, Browser-Platz über die Ressourcenklasse): Englund-Gambit von der Lektion über
+die Namenszeile in alle vier Wege; prüfen: Brett und laufender Satz gleichzeitig sichtbar, kein Weg endet in einer Sackgasse,
+„Zur Auswahl“ und „Zurück“ führen in die Lektion mit ihrem Stand zurück; dazu die Namenskarte mitten in der Lektion (Knopf
+nur bei `B.can`), keine Namenszeile während der Vertiefung, und nach einem verfehlten Zug eine Zugkarte im Lernstand
+(`localStorage` `schachcoach-lernen`, Schlüssel `z|…`). Danach VT.7 (Doku). Vorrat (vr) und Coach-Partie (co) sind noch nicht
+auf `main`; sobald sie da sind: Vorrat in `Vt.daten` anschließen (einzige Stelle der Werte), Coach-Partie in `Vl.ausspielen`.
+
+## VT.5 Lernstand (`vertiefung-lauf.js`, Abschnitt 4)
+
+- Jeder Weg liefert zusätzlich `fragen:[{fen, soll, ist, ok}]`, auch die gelösten (Ausspielen eingeschlossen); `ist = null`
+  heißt: ohne Antwort verlassen.
+- `uebergabe(stand, kat, E, erg)`: jede gefragte Stellung einmal (die schlechteste Antwort zählt), `Ln.antwort` mit
+  richtig = gut, falsch = schwer, wie `Bm.uebergabe`. Karte `z|<epd>|<SAN>`: Gibt es sie schon (Lektion, Kette, Baum), bekommt sie
+  nur das Ziel „Vertiefung: <Name>“ (`ziel.runde = 'vertiefung'`); sonst neue Zugkarte mit Gruppe der ersten Lektion des
+  Eintrags (Fokusliste des Planers greift), Vorschau der zwei Halbzüge davor. Verfehlte sind am nächsten Tag im Plan (Test).
+- Annahmen: Verlassene Fragen zählen nicht. Züge der Gegenseite (in „Fallen und Matts“ spielt man manchmal die andere Farbe)
+  werden nicht gebucht, sie gehören nicht zum eigenen Repertoire. Zeit je Antwort pauschal 3 s wie im Sparring.
+- Neustart: `lernen.js` speichert zu Zugkarten keine Stellung, darum bringt `registriere(kat, D, stand)` beim Katalogbau (eine
+  Zeile in `lernen()` in app.js) die schon geübten Fragen ohne Lektion zurück. Nur Geübtes: Alle 61 Fragen des Piloten auf
+  einmal würden 8 Lektionskarten mehrdeutig machen (dieselbe Stellung, anderer Zug: z. B. London nach ...c5 Lektion `c3`,
+  Vertiefung `Nf3` bzw. `Nbd2`; Englund nach ...Bc5 Lektion `Nf3`, Vertiefung `Nc3`; Caro-Vorstoß Lektion `c5`, Vertiefung `Ne7`). Wer eine solche Frage übt,
+  bekommt beide Karten mehrdeutig, wie bei Ketten- und Baumkarten („andere Linie“ statt „falsch“).
+- Offen (nicht in dieser Spur): Im Weg selbst zählt nur der Zug aus `vertiefung.json`; ein Zug, den eine Lektionskarte als „auch
+  gut“ (`ok`) führt, gilt in der Vertiefung als verfehlt.
+- `app.js`: Aufruf in `vtMehr` (`Vl.uebergabe` und `save()`), Zeile in `lernen()`, und die Hülle um `B.set` sagt während der
+  Vertiefung keine Namen mehr an (`if(VTL)return`, keine neue Zeile).
 
 ## VT.4 Teil 2: Einbau in `app.js`
 
