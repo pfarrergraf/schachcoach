@@ -227,4 +227,6 @@ Fragen bekommen NIE `ziel`. Danach die übrigen 119 Tipps sichten (`node tools/z
 „Ein Doppelschritt vor dem König.“, „Greif den Läufer an.“ – Ziel ohne Farbe) und Kofferpacken (27). Eigener Punkt: bei
 wartendem Brett (`B._can`) verhindert `zgFrei` jede Vorführung; prüfen, ob Marken ohne Züge von selbst erscheinen sollen, und dabei
 den Befund „erster Tipp während einer Vorführung verlor den Zug“ erneut testen. ZG.10 erst bei 0 offenen in geführten Abläufen
-abhaken. Dann ZG.5 (`warumFrage` in `kette.js`), ZG.7, ZG.6 (Leiste `#zgl` in 390 px ansehen).
+abhaken. Zwei Lücken der Tipp-Verdrahtung: `say(x.h)` nach falschem Zug (ohne `fen`, gegen die Stellung nach dem Fehlzug; vermutlich
+erst nach `wrongShow` sagen, wenn `input()` wieder aussteht) und `zgAusf` („Ausführlich“, ohne `ziel`). Dann ZG.5 (`warumFrage` in
+`kette.js`), ZG.7, ZG.6 (Leiste `#zgl` in 390 px ansehen).
