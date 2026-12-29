@@ -117,12 +117,15 @@ export function sperre(datei,pid=process.pid){try{const alt=+fs.readFileSync(dat
  fs.mkdirSync(path.dirname(datei),{recursive:true});fs.writeFileSync(datei,String(pid));return true}
 export const entsperre=(datei,pid=process.pid)=>{try{if(+fs.readFileSync(datei,'utf8').trim()==pid)fs.unlinkSync(datei)}catch{}};
 
-const sanVon=(fen,uci)=>{try{const c=new Chess(fen);return c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]})?.san||null}catch{return null}};
-const nach=(fen,m)=>{try{const c=new Chess(fen);return c.move(m)?c.fen():null}catch{return null}};
+// Reine Hilfen über chess.js, gemerkt (packen baut den Baum bei der Suche nach der Schwelle mehrfach; ohne Merken 90 s je Lauf)
+const merke=(f,max=4e5)=>{const C=new Map;return(...a)=>{const k=a.join('|');if(C.has(k))return C.get(k);if(C.size>=max)C.clear();const v=f(...a);C.set(k,v);return v}};
+const sanVon=merke((fen,uci)=>{try{const c=new Chess(fen);return c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]})?.san||null}catch{return null}});
+const nach=merke((fen,m)=>{try{const c=new Chess(fen);return c.move(m)?c.fen():null}catch{return null}});
+const vorbei=merke(fen=>new Chess(fen).isGameOver());
 
 // Züge, mit denen der Baum nach einer gerechneten Stellung weitergeht (rein; Tests ohne Engine)
 export function kinder(fen,r,{S,rep,H,zwang,ply,maxply=MAXPLY}){const e=epd(fen),eigen=fen.split(' ')[1]==S.seite,z=[...(zwang.get(e)?.keys()||[])];
- const c=new Chess(fen);if(c.isGameOver()||!r.l.length)return z;
+ if(vorbei(fen)||!r.l.length)return z;
  const cp=r.l[0].cp,v=eigen?cp:-cp;if(ply>=maxply||Math.abs(v)>=ENTSCHIEDEN)return z;
  const best=sanVon(fen,r.l[0].pv[0]),L=eigen?[rep.get(e)||best]:[...(H[e]?.[1]||[]).filter(([,a])=>a>=K.ANTEIL_MIN).map(([m])=>m),best];
  for(const m of L)if(m&&!z.includes(m))z.push(m);return z}
@@ -183,17 +186,22 @@ export async function rechne(id,D,{E,datei,maxply=MAXPLY,stufe=1,min=0,bis=Infin
 // Zug-Werte: Varianten aus der Stellung selbst; Züge im Baum außerhalb der Varianten aus dem Kind (Tiefe des Kinds);
 // häufige eigene Züge aus x. `f` fehlt, wenn das Kind im Paket steht (dann gilt weg()). Folgen höchstens FOLGE Halbzüge.
 export const FOLGE=8;
-const sanFolge=(fen,pv,max=FOLGE)=>{const c=new Chess(fen),f=[];for(const u of pv){if(f.length>=max)break;try{const m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)break;f.push(m.san)}catch{break}}return f};
+const sanFolgeRoh=merke((fen,pv)=>{const c=new Chess(fen),f=[];for(const u of pv.split(',')){if(f.length>=FOLGE||!u)break;try{const m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)break;f.push(m.san)}catch{break}}return f.join(' ')});
+const sanFolge=(fen,pv)=>{const s=sanFolgeRoh(fen,pv.slice(0,FOLGE).join(','));return s?s.split(' '):[]};
 // luecken (Liste, wird gefüllt): Repertoirezüge, die der Baum spielen würde, deren Folgestellung aber nicht gerechnet ist
 // ({e, m}); am Halbzug-Ende und ab ±ENTSCHIEDEN fehlt nichts. Kopf `rep`: Prüfsumme (repPruef) und Zahl der Lücken.
-export function packe(id,D,M,{erzeugt=new Date().toISOString().slice(0,10),luecken=[]}={}){const S=SYSTEME[id],rep=repertoire(D.R[S.rep]),{zwang}=zwangslinien(id,D,rep),ctx={S,rep,H:D.H,zwang};
- const namen=new Map(Object.entries(D.O||{})),fens=new Map,ply=new Map;
- const c=new Chess;for(const m of S.vor?S.vor.split(' '):[])c.move(m);let ebene=[c.fen()],p0=c.history().length;fens.set(epd(c.fen()),c.fen());ply.set(epd(c.fen()),p0);
+export function packe(id,D,M,{erzeugt=new Date().toISOString().slice(0,10),luecken=[],schwelle=0}={}){const S=SYSTEME[id],rep=repertoire(D.R[S.rep]),{zwang}=zwangslinien(id,D,rep),ctx={S,rep,H:D.H,zwang};
+ const namen=new Map(Object.entries(D.O||{})),fens=new Map,ply=new Map,pk=new Map,gekuerzt=new Map;
+ const c=new Chess;for(const m of S.vor?S.vor.split(' '):[])c.move(m);let ebene=[c.fen()],p0=c.history().length;fens.set(epd(c.fen()),c.fen());ply.set(epd(c.fen()),p0);pk.set(epd(c.fen()),1);
  const kids=new Map;// EPD -> [[SAN, Kind-EPD]]
- while(ebene.length){const nx=[];for(const fen of ebene){const e=epd(fen),r=M.get(e);if(!r)continue;const L=[];
-   for(const m of kinder(fen,r,{...ctx,ply:ply.get(e)})){const f=nach(fen,m);if(!f)continue;const k=epd(f);
-    if(!M.has(k)){if(fen.split(' ')[1]==S.seite&&rep.get(e)==m)luecken.push({e,m});continue}L.push([m,k]);
-    if(!fens.has(k)){fens.set(k,f);ply.set(k,ply.get(e)+1);nx.push(f)}}kids.set(e,L)}ebene=nx;p0++}
+ while(ebene.length){const nx=[];for(const fen of ebene){const e=epd(fen),r=M.get(e);if(!r)continue;const L=[],eigen=fen.split(' ')[1]==S.seite,pe=pk.get(e)||0;
+   const K2=kinder(fen,r,{...ctx,ply:ply.get(e)}),W=new Map(gewichte(fen,r,K2,ctx).map(g=>[g.m,g.w]));
+   for(const m of K2){const f=nach(fen,m);if(!f)continue;const k=epd(f),fa=zwang.get(e)?.has(m),pz=pe*(W.get(m)||0);
+    if(!M.has(k)){if(eigen&&rep.get(e)==m)luecken.push({e,m});continue}
+    // seltene Gegnerzüge: Zug bleibt in z (Wert und Folge aus dem Kind), nur der Teilbaum dahinter entfällt
+    if(!eigen&&!fa&&!fens.has(k)&&pz<schwelle){if(!gekuerzt.has(e))gekuerzt.set(e,new Map);gekuerzt.get(e).set(m,k);continue}
+    L.push([m,k]);
+    if(!fens.has(k)){fens.set(k,f);ply.set(k,ply.get(e)+1);nx.push(f)}if(ply.get(k)>ply.get(e))pk.set(k,(pk.get(k)||0)+pz)}kids.set(e,L)}ebene=nx;p0++}
  const k={};
  for(const [e,fen] of fens){const r=M.get(e);if(!r)continue;const eigen=fen.split(' ')[1]==S.seite,best=r.l[0]?.cp??0,h=D.H[e],p=h?.[0]||0,z=[],im=new Map(kids.get(e)||[]);
   const add=(m,cp,t,pv)=>{if(z.some(y=>y.m==m))return;const d=Math.max(0,best-cp),o={m,k:z.length?(art(d)=='b'?'g':art(d)):'b',d,t};
@@ -202,11 +210,14 @@ export function packe(id,D,M,{erzeugt=new Date().toISOString().slice(0,10),lueck
    const fa=zwang.get(e)?.get(m);if(fa)o.fa=fa;if(eigen&&rep.get(e)==m)o.rep=1;z.push(o)};
   for(const x of r.l){const m=sanVon(fen,x.pv[0]);if(m)add(m,x.cp,r.t,x.pv.slice(1))}
   for(const [m,kk] of im){const y=M.get(kk);if(y?.l[0])add(m,-y.l[0].cp,y.t,null)}
+  for(const [m,kk] of gekuerzt.get(e)||[]){const y=M.get(kk);if(!y?.l[0])continue;add(m,-y.l[0].cp,y.t,fens.has(kk)?null:y.l[0].pv);
+   const o=z.find(w=>w.m==m);if(!o.f&&!fens.has(kk)){const s=sanFolge(nach(fen,m),y.l[0].pv);if(s.length)o.f=s.join(' ')}}
   for(const [m,y] of Object.entries(r.x||{}))add(m,-y.cp,y.depth,y.pv);
   const v=eigen?best:-best,n=namen.get(e);k[e]={...(n?{n}:{}),e:[v,r.t],...(p?{p}:{}),z}}
  const T=[...fens.keys()].map(e=>M.get(e)?.t).filter(Boolean);
  const P={v:V,id,name:S.name,seite:S.seite,erzeugt,sf:{tiefe:T.length?Math.min(...T):0,schluessel:T.length?Math.max(...T):0,multi:MULTI},k};
- P.rep={...repPruef(P,rep),offen:luecken.length};return P}
+ P.rep={...repPruef(P,rep),offen:luecken.length};
+ if(schwelle>0)P.kurz={p:schwelle,zuege:[...gekuerzt.values()].reduce((n,x)=>n+x.size,0)};return P}
 
 // ---- Wächter (VR.5): prüft ein Paket ohne Rechnung ----
 // Prüfsumme der Repertoireseite, soweit das Paket von ihr abhängt: je eigene Stellung im Paket mit Repertoirezug die
@@ -267,10 +278,22 @@ async function rechnen(id,{grenze=MAXPLY,stufe=1,min=0,stunden=0,prozesse=16,fae
   console.log(new Date().toISOString(),r.zeit?'abgebrochen (Zeit)':'fertig',JSON.stringify(r))}
  finally{E.close()}}
 
-async function packen(id){const D=await daten(),M=lies(path.join(CACHE,id+'.jsonl')),luecken=[],P=packe(id,D,M,{luecken}),s=JSON.stringify(P);
+// Größe (VR.3): höchstens GRENZE Bytes gzip; sonst zuerst seltene Gegnerzüge kürzen (kleinste Erreichenswahrscheinlichkeit,
+// nie Fallen- und Lektionslinien). kuerze sucht die kleinste Schwelle p, bei der das Paket unter ZIEL bleibt (Reserve für
+// Neupacken nach Änderungen am Repertoire) -> {P, s (JSON), gzip, schwelle}.
+export const GRENZE=600000,ZIEL=590000;
+const gz=s=>zlib.gzipSync(s).length;// Standardstufe 6 wie beim Ausliefern (Stufe 9 wäre 2 % kleiner und zu optimistisch)
+export function kuerze(id,D,M,{ziel=ZIEL,luecken=[],...o}={}){const mit=p=>{const L=[],P=packe(id,D,M,{...o,luecken:L,schwelle:p}),s=JSON.stringify(P);return{P,s,gzip:gz(s),schwelle:p,L}};
+ let r=mit(0);if(r.gzip>ziel){let lo=-9,hi=0,best=null;// log10(p)
+  for(let i=0;i<20&&hi-lo>.02;i++){const m=(lo+hi)/2,x=mit(+(10**m).toPrecision(2));if(x.gzip<=ziel){best=x;hi=m}else lo=m}
+  r=best||mit(1)}
+ luecken.push(...r.L);delete r.L;return r}
+
+async function packen(id){const D=await daten(),M=lies(path.join(CACHE,id+'.jsonl')),luecken=[],{P,s,gzip}=kuerze(id,D,M,{luecken}),voll=packe(id,D,M);
  fs.mkdirSync(path.join(ROOT,'vorrat'),{recursive:true});fs.writeFileSync(path.join(ROOT,'vorrat',id+'.json'),s);
- const r={gerechnet:M.size,stellungen:Object.keys(P.k).length,roh:s.length,gzip:zlib.gzipSync(s,{level:9}).length,abdeckung:abdeckung(P),
+ const r={gerechnet:M.size,stellungen:Object.keys(P.k).length,ungekuerzt:Object.keys(voll.k).length,...(P.kurz?{kurz:P.kurz}:{}),roh:s.length,gzip,abdeckung:abdeckung(P),abdeckungUngekuerzt:abdeckung(voll),
   luecken:luecken.length,befunde:pruefe(P,D).length,abweichungen:abweichungen(P).length};console.log(id,JSON.stringify(r));
+ if(gzip>GRENZE)console.log('  Achtung: auch gekürzt über',GRENZE,'Bytes gzip');
  for(const l of luecken.slice(0,10))console.log('  Repertoirezug ohne gerechnetes Kind:',l.e,l.m);return r}
 
 // Alle Pakete in vorrat/ prüfen; Abweichungen zum Repertoire als Liste (für wiring an bt)
@@ -278,7 +301,8 @@ async function pruefen(ids){const D=await daten();let schlecht=0;
  for(const id of ids){const f=path.join(ROOT,'vorrat',id+'.json');if(!fs.existsSync(f)){console.log(id,'kein Paket');continue}
   const P=JSON.parse(fs.readFileSync(f,'utf8')),b=pruefe(P,D),a=abweichungen(P);schlecht+=b.length;
   console.log(id,JSON.stringify({befunde:b.length,abweichungen:a.length,lueckenBeimPacken:P.rep?.offen}));for(const x of b.slice(0,20))console.log('  Befund:',x);
-  for(const x of a)console.log('  Abweichung:',JSON.stringify(x))}
+  // Zeilen für docs/vorrat-abweichungen.md: Stellung, p, Repertoire, bester, Abstand, Tiefe, Art
+  for(const x of a.sort((u,v)=>v.d-u.d||(P.k[v.e].p||0)-(P.k[u.e].p||0)))console.log('| `'+x.e+'` | '+(P.k[x.e].p||0)+' | '+x.rep+' | '+x.best+' | '+x.d+' | '+x.t+' | '+x.k+' |')}
  if(schlecht)process.exitCode=1}
 
 async function stichprobe(Z,n,m){const {pool}=await import('./engine.mjs');const E=await pool(PROZESSE,{threads:FADEN/PROZESSE,hash:256});
