@@ -1,19 +1,17 @@
 {
-  "lane": "vr",
-  "ready": null,
-  "ready_base": null,
-  "done": false,
-  "waits_on": [
-    "Rechnung London im Hintergrund (Start 29.12. 01:15 MEZ, gemessen etwa 480 Stellungen je Stunde bei Ziel etwa 14 600, also etwa 30 h, Ende etwa 30.12. 08:00 MEZ); danach rechnet kette.sh Caro-Kann, Slawisch, Italienisch"
-  ],
-  "wiring": [
-    "Format vorrat/<system>.json und Abfragen in docs/vorrat.md (für co und vt): einordnen() gibt null, wenn der Zug nicht im Vorrat steht; dann rechnet der Browser wie bisher. Noch keine Änderung an Shared Files nötig."
-  ],
-  "questions": [],
-  "next": "Zeiten: london.log in UTC, Beiblatt und Statusbericht in MEZ. 1) Lauf prüfen: 'tail -3 $HOME/.cache/schachcoach-vorrat/london.log', 'wc -l $HOME/.cache/schachcoach-vorrat/london.jsonl', 'pgrep -af \"vorrat.mjs rechnen\"' (nie einen zweiten Lauf starten; kette.sh wartet auf London und rechnet danach caro, slaw, ital, nur wenn london.log mit 'fertig' endet). Läuft London nicht mehr und endet das Log nicht mit 'fertig': Befehl aus docs/vorrat.md (Rechnen und Packen) setzt fort; danach kette.sh neu starten (PID in der while-Zeile anpassen). 2) Ohne fertigen Baum: Gründe r in packe() (tools/vorrat.mjs) für eigene Züge ab Art 'u' aus warum.js (bausteine, pruefe, satz; nur geprüfte Sätze, keine Bewertung stärker als die Rechnung), Test gegen ein Teilpaket aus 'node tools/vorrat.mjs packen london' (vorrat/london.json erst committen, wenn der Lauf fertig ist). 3) Ist London fertig: packen, gzip gegen 600 kB (sonst seltene Gegnerzüge kürzen und nennen), Abdeckung Zug 6, 8, 10 in lanes/status/vr.md und docs/vorrat.md, vorrat/london.json committen, VR.2 in TASKS.md abhaken, Gate, ready setzen. Bleibt nur Warten: Restzeit unter questions melden, damit der Integrator den Runner anhält.",
-  "round": {
-    "turns": 60,
-    "minutes": 90,
-    "account": "c3"
-  }
+ "lane": "vr",
+ "ready": null,
+ "ready_base": null,
+ "done": false,
+ "waits_on": [],
+ "wiring": [
+  "Format vorrat/<system>.json und Abfragen in docs/vorrat.md (für co und vt): einordnen() gibt null, wenn der Zug nicht im Vorrat steht; dann rechnet der Browser wie bisher. Noch keine Änderung an Shared Files nötig."
+ ],
+ "questions": [],
+ "next": "Antworten vr-q1 und vr-stufen lesen: Stufe 1 nach VR.2/VR.3 auf main bauen und starten (alter Lauf ist beendet, 105 Stellungen gesichert); währenddessen VR.4, VR.5, sw.js.",
+ "round": {
+  "turns": 60,
+  "minutes": 90,
+  "account": "c3"
+ }
 }
