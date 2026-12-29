@@ -355,10 +355,11 @@ Die Module sind fertig und getestet; der Einbau gehört TE. Je Punkt: wo, was, U
 
     Ohne Kennung gleicht `mitProfil` Browser-Partien über `at` ab (beide Lichess `createdAt` in ms) und gibt den
     Profilpartien die Kennung `'pc'+at`. `vor`/`nach` setzt es so, dass `partie()` Verlust und Verwertungsfehler genau
-    wie mit Version 1 rechnet (Test in `tests/be-messung.test.mjs`); andere Werte lesen daraus nichts. `meine.py` bremst
-    zweimal: erst den Baum ohne `messung` (höchstens 1 MB), dann den Code zum Einfügen (`CODE_MAX`, 250 000 Zeichen)
-    mit `messung` – dort gehen die ältesten Partien aus `messung`, der Baum bleibt. Die Zeile `profil.json: …` nennt
-    die Codelänge und wie viele Partien weggelassen wurden.
+    wie mit Version 1 rechnet (Test in `tests/be-messung.test.mjs`); andere Werte lesen daraus nichts. `meine.py profil`
+    bremst nur den Baum (ohne `messung`, höchstens 1 MB); `profil.json` (Datei, `profil.bin`) behält alle Messwerte. Erst
+    `meine.py teilen` kürzt für den Code zum Einfügen (`CODE_MAX`, 250 000 Zeichen) die ältesten Partien aus `messung`,
+    und nur, wenn der Rest des Profils allein passt; sonst gibt es wie bisher keinen Code. Die Zeile `profil.json: …`
+    nennt die Codelänge mit und ohne `messung`.
 
     **Zuordnung der Kategorien:**
 

@@ -34,7 +34,7 @@ test('BE.27: meine.py profil schreibt messung Version 2 – Spalten, ohne Kennun
  fs.writeFileSync(path.join(d,'analyse.jsonl'),GAMES.map(g=>JSON.stringify(g)).join('\n')+'\n');const r=await lauf(d);
  if(r.fehlt){fs.rmSync(d,{recursive:true,force:true});return t.skip('uv fehlt')}
  assert.ifError(r.fehler);assert.equal(r.code,0,r.log);const p=JSON.parse(fs.readFileSync(path.join(d,'profil.json'),'utf8'));fs.rmSync(d,{recursive:true,force:true});
- assert.ok(p.kennzahlen&&p.baum,'übriges Profil fehlt');assert.match(r.log,/Code \d+ KB \(höchstens 250\)/);
+ assert.ok(p.kennzahlen&&p.baum,'übriges Profil fehlt');assert.match(r.log,/Code \d+ KB, ohne messung \d+ KB \(höchstens 250\)/);
  assert.deepEqual(p.messung,{v:2,t0:1766000000000,dt:[0,100000000,200000000],s:'bww.+'+'rbw..'+'kw=..',zn:[30,20,1],
   f:['eo350 gm350 cm350 sez350 emvw700','dm350 me350','']});
  // Rundweg über die App: mitProfil liest es, partie() zählt es je Klasse und Kompetenz – genau wie mit Version 1
@@ -90,7 +90,7 @@ test('BE.27: Browser-Partien gleichen über den Zeitpunkt ab – dieselbe Partie
  for(const v of [{v:2},{...m,t0:null},{...m,s:'bww.'},{...m,dt:{}},{v:3,partien:[],fehler:[]}])assert.equal(mitProfil(browser,{messung:v}),browser);
 });
 
-test('BE.27: 9000 erfundene Partien – Code zum Einfügen höchstens 250 kB, Baum bleibt, alle Messwerte drin; die Bremse nimmt die ältesten',async t=>{
+test('BE.27: 9000 erfundene Partien – Code zum Einfügen höchstens 250 kB, Baum bleibt, alle Messwerte drin; nur der Code lässt bei Bedarf die ältesten weg',async t=>{
  const d=fs.mkdtempSync(path.join(os.tmpdir(),'be-messung-'));
  try{fs.writeFileSync(path.join(d,'analyse.jsonl'),menge(9000).map(g=>JSON.stringify(g)).join('\n')+'\n');const r=await lauf(d);
   if(r.fehlt)return t.skip('uv fehlt');assert.ifError(r.fehler);assert.equal(r.code,0,r.log);
@@ -98,15 +98,19 @@ test('BE.27: 9000 erfundene Partien – Code zum Einfügen höchstens 250 kB, Ba
   assert.ok(code.length<=250000,`Code ${code.length}`);assert.ok(Object.keys(p.baum).length>0,'Baum leer');
   const G=menge(9000);assert.equal(p.messung.dt.length,G.filter(g=>g.t!='bullet').length,'Messwerte gekürzt');assert.doesNotMatch(r.log,/weggelassen/);
   const a=mitProfil(null,{messung:alt1(G)}),x=mitProfil(null,{messung:p.messung});assert.deepEqual(partie(x.partien,x.fehler),partie(a.partien,a.fehler),'Kennzahlen wie Version 1');
-  // Bremse allein: ein aufgeblähtes Profil, das ohne Kürzen nicht passt – der Baum bleibt unverändert, es fehlen nur die ältesten Partien
-  fs.writeFileSync(path.join(d,'p.json'),raw);
-  const py=`import sys,json,random;sys.path.insert(0,'tools');import meine as M
-p=json.load(open(sys.argv[1],encoding='utf8'));m=p.pop('messung');random.seed(3);p['fuell']=''.join(random.choice('abcdefghijklmnopqrstuvwxyz0123456789') for _ in range(200000))
-baum=json.dumps(p['baum']);weg=M.messung_bremse(p,m);n=len(m['dt'])
-assert weg>0 and M.code_laenge(p)<=M.CODE_MAX and json.dumps(p['baum'])==baum,(weg,M.code_laenge(p))
-k=p['messung'];assert k['zn']==m['zn'][weg:] and k['f']==m['f'][weg:] and k['s']==m['s'][5*weg:] and len(k['dt'])==n-weg
-assert k['t0']==m['t0']+sum(m['dt'][:weg+1]) and k['dt'][1:]==m['dt'][weg+1:]
-print('ok',weg)`;
-  const b=await lauf(d,['-c',py,path.join(d,'p.json')]);assert.equal(b.code,0,b.log);assert.match(b.log,/^ok \d+/m)}
+  // Bremse in `teilen`: ein aufgeblähtes Profil passt ohne Kürzen nicht. Nur der Code verliert die ältesten Messwerte,
+  // profil.json bleibt ganz, der Baum auch. Ist schon der Rest allein zu groß, bleibt messung ganz und es gibt keinen Code.
+  const fuell=n=>{let z=11,o='';for(let i=0;i<n;i++){z=(Math.imul(z,1664525)+1013904223)>>>0;o+='abcdefghijklmnopqrstuvwxyz0123456789'[(z>>>16)%36]}return o};
+  const pf=path.join(d,'profil.json'),cf=path.join(d,'profil.code.txt'),m=p.messung,ats=m.dt.reduce((l,x)=>(l.push((l.at(-1)??m.t0)+x),l),[]);
+  const auf=JSON.stringify({...p,fuell:fuell(200000)});fs.writeFileSync(pf,auf);
+  let t1=await lauf(d,['tools/meine.py','teilen']);assert.equal(t1.code,0,t1.log);assert.match(t1.log,/ohne die Messwerte der ältesten \d+ Partien/);
+  const kurz=fs.readFileSync(cf,'utf8'),k=JSON.parse(zlib.gunzipSync(Buffer.from(kurz.slice(5),'base64'))),weg=m.dt.length-k.messung.dt.length;
+  assert.ok(kurz.length<=250000&&weg>0,`Code ${kurz.length}, weg ${weg}`);assert.equal(fs.readFileSync(pf,'utf8'),auf,'profil.json verändert');
+  assert.deepEqual(k.baum,p.baum);assert.deepEqual(k.messung.zn,m.zn.slice(weg));assert.deepEqual(k.messung.f,m.f.slice(weg));assert.equal(k.messung.s,m.s.slice(5*weg));
+  assert.deepEqual(k.messung.dt.reduce((l,x)=>(l.push((l.at(-1)??k.messung.t0)+x),l),[]),ats.slice(weg),'Zeitpunkte der übrigen Partien');
+  assert.match(fs.readFileSync(path.join(d,'uebertragen.html'),'utf8'),/ohne die Messwerte der ältesten \d+ Partien; die Datei enthält alles/);
+  fs.writeFileSync(pf,JSON.stringify({...p,fuell:fuell(400000)}));
+  t1=await lauf(d,['tools/meine.py','teilen']);assert.equal(t1.code,0,t1.log);assert.match(t1.log,/kein Code .*auch ohne messung\), nur Datei/);assert.ok(!fs.existsSync(cf));
+  assert.deepEqual(JSON.parse(fs.readFileSync(pf,'utf8')).messung,m)}
  finally{fs.rmSync(d,{recursive:true,force:true})}
 });

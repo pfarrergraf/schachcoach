@@ -1032,16 +1032,18 @@ def messung(games):
     return {'v': 2, 't0': gs[0]['at'] if gs else 0, 'dt': dt, 's': ''.join(s), 'zn': zn, 'f': f}
 
 
-def code_laenge(p):
-    """Länge des Codes zum Einfügen, wie cmd_teilen ihn baut"""
-    return len('SCP1:') + 4 * -(-len(gzip.compress(json.dumps(p, ensure_ascii=False, separators=(',', ':')).encode('utf8'), 9)) // 3)
+def teilcode(p):
+    """Code zum Einfügen aus dem Profil `p`, wie die App ihn liest"""
+    return 'SCP1:' + base64.b64encode(gzip.compress(json.dumps(p, ensure_ascii=False, separators=(',', ':')).encode('utf8'), 9)).decode()
 
 
 def messung_bremse(p, m):
-    """Zweite Bremse: `m` als p['messung'] einsetzen, der Code zum Einfügen (cmd_teilen) höchstens CODE_MAX. Der Baum bleibt;
-    es gehen die ältesten Messwerte, je Schritt ein Zehntel. Ergebnis: Zahl der weggelassenen Partien."""
+    """Für den Code zum Einfügen: `m` als p['messung'] einsetzen, höchstens CODE_MAX. Es gehen die ältesten Messwerte, je
+    Schritt ein Zehntel. Passt der Rest des Profils allein nicht, bleibt `m` ganz. Ergebnis: Zahl der weggelassenen Partien."""
     p['messung'], weg = m, 0
-    while code_laenge(p) > CODE_MAX and weg < len(m['dt']) - 1:
+    if len(teilcode({k: v for k, v in p.items() if k != 'messung'})) > CODE_MAX:
+        return 0
+    while len(teilcode(p)) > CODE_MAX and weg < len(m['dt']) - 1:
         weg = min(len(m['dt']) - 1, weg + max(1, (len(m['dt']) - weg) // 10))
         p['messung'] = messung_kuerzen(m, weg)
     return weg
@@ -1094,14 +1096,15 @@ def cmd_profil(a):
         for k in ks:
             del p['baum'][k]
         s = json.dumps(p, ensure_ascii=False, separators=(',', ':'))
-    m = messung(games)
-    weg = messung_bremse(p, m)
+    p['messung'] = messung(games)
     s = json.dumps(p, ensure_ascii=False, separators=(',', ':'))
     open(PROF, 'w', encoding='utf8').write(s)
     if zk:
         print('Schwarm-Karten:', dict(zk))
-    print(f'profil.json: {len(s.encode("utf8")) / 1024:.0f} KB, Code {code_laenge(p) // 1000} KB (höchstens {CODE_MAX // 1000}), {len(games)} Partien, {len(fehler)} Fehlstellungen, {len(p["baum"])} Baumknoten, {len(hinw)} Hinweise, '
-          f'messung {len(json.dumps(p["messung"], separators=(",", ":"))) // 1024} KB, {len(p["messung"]["dt"])} Partien' + (f' (die ältesten {len(m["dt"]) - len(p["messung"]["dt"])} weggelassen)' if weg else '') + f' ({time.time() - t0:.0f}s)')
+    rest = {k: v for k, v in p.items() if k != 'messung'}
+    print(f'profil.json: {len(s.encode("utf8")) / 1024:.0f} KB, Code {len(teilcode(p)) // 1000} KB, ohne messung {len(teilcode(rest)) // 1000} KB (höchstens {CODE_MAX // 1000}), '
+          f'{len(games)} Partien, {len(fehler)} Fehlstellungen, {len(p["baum"])} Baumknoten, {len(hinw)} Hinweise, '
+          f'messung {len(json.dumps(p["messung"], separators=(",", ":"))) // 1024} KB, {len(p["messung"]["dt"])} Partien ({time.time() - t0:.0f}s)')
     return 0
 
 
@@ -1131,7 +1134,13 @@ def cmd_teilen(a):
         print('profil.json fehlt.')
         return 2
     raw = open(PROF, 'rb').read()
-    code = 'SCP1:' + base64.b64encode(gzip.compress(raw, 9)).decode()
+    code, weg = 'SCP1:' + base64.b64encode(gzip.compress(raw, 9)).decode(), 0
+    p = json.loads(raw)
+    # Zu lang: nur im Code die ältesten Messwerte weglassen (BE.27); Datei, profil.json und profil.bin behalten alles.
+    if len(code) > CODE_MAX and isinstance(p.get('messung'), dict) and p['messung'].get('v') == 2:
+        weg = messung_bremse(p, p['messung'])
+        if weg:
+            code = teilcode(p)
     cf = os.path.join(DIR, 'profil.code.txt')
     kurz = len(code) <= CODE_MAX
     if kurz:
@@ -1140,14 +1149,14 @@ def cmd_teilen(a):
         os.remove(cf)
     b64 = base64.b64encode(raw).decode()
     frage = 'Speichere die Datei und wähle sie in der App ganz oben unter Fortschritt, „Profil vom PC übernehmen“ (mit Profil: „Aktualisieren“).' + (' Oder kopiere den Code und füge ihn dort unter „Mit Code statt Datei“ ein.' if kurz else ' Der Code wäre für die Zwischenablage zu lang, nimm die Datei.')
-    teil = f'<button id="c">Code kopieren</button><textarea id="t" readonly>{code}</textarea><small>Der Code enthält dasselbe Profil, gepackt.</small>' if kurz else ''
+    teil = f'<button id="c">Code kopieren</button><textarea id="t" readonly>{code}</textarea><small>Der Code enthält dasselbe Profil, gepackt' + (f', aber ohne die Messwerte der ältesten {weg} Partien; die Datei enthält alles' if weg else '') + '.</small>' if kurz else ''
     skript = "<script>c.onclick=async()=>{t.select();try{await navigator.clipboard.writeText(t.value);c.textContent='Kopiert'}catch{document.execCommand('copy');c.textContent='Kopiert'}}</script>" if kurz else ''
     html = f'''<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dein Schachprofil</title>
 <style>body{{font:17px/1.45 -apple-system,system-ui,sans-serif;max-width:34em;margin:2em auto;padding:0 1em;color:#1c1c1e}}a.b,button{{display:block;width:100%;box-sizing:border-box;margin:.6em 0;padding:.9em;border:0;border-radius:12px;background:#ff6a4d;color:#fff;font:inherit;font-weight:600;text-align:center;text-decoration:none}}textarea{{width:100%;height:6em;font:12px monospace}}small{{color:#6c6c70}}</style>
 <h1>Dein Schachprofil</h1><p>Privat, nur für dich. {frage}</p>
 <a class="b" id="d" download="profil.json" href="data:application/json;base64,{b64}">Profil speichern (profil.json, {len(raw) // 1024} KB)</a>{teil}{skript}'''
     open(os.path.join(DIR, 'uebertragen.html'), 'w', encoding='utf8').write(html)
-    print(f'uebertragen.html ({len(html) // 1024} KB), ' + (f'profil.code.txt ({len(code) // 1024} KB)' if kurz else f'kein Code (gepackt {len(code) // 1024} KB, über {CODE_MAX // 1000} KB), nur Datei'))
+    print(f'uebertragen.html ({len(html) // 1024} KB), ' + (f'profil.code.txt ({len(code) // 1024} KB' + (f', ohne die Messwerte der ältesten {weg} Partien' if weg else '') + ')' if kurz else f'kein Code (gepackt {len(code) // 1024} KB, über {CODE_MAX // 1000} KB' + (', auch ohne messung' if p.get('messung', {}).get('v') == 2 else '') + '), nur Datei'))
     return 0
 
 
