@@ -113,3 +113,12 @@ test('Nach dem Neustart: registriere bringt geübte Fragen ohne Lektion zurück 
 test('Ausspielen und Fallen liefern fragen mit Stellung, auch die gelösten',async()=>{
  const A=attrappe();const a=await Vl.ausspielen(A.ctx,ENG,{...opt,rng:()=>0});assert.equal(a.fragen.length,a.gefragt);assert.ok(a.fragen.every(f=>f.ok&&f.ist==f.soll));
  const M=attrappe();const m=await Vl.fallen(M.ctx,ENG,opt);assert.equal(m.fragen.length,m.gefragt);assert.ok(m.fragen.length>0)});
+
+test('Übergabe: der Zug der Lektion in einer Frage der Vertiefung zählt für die Lektionskarte als gelöst',()=>{
+ const K=kat();
+ const f=Vl.fragen(ENG).find(f=>!K.karten.has(zid(f))&&K.nach.zug.some(k=>k.epd==Vt.epd(f.fen)));assert.ok(f,'Englund hat eine Frage, deren Stellung eine Lektionskarte mit anderem Zug hat');
+ const L=K.nach.zug.find(k=>k.epd==Vt.epd(f.fen)),st=Ln.neuerStand(),n=K.karten.size;
+ assert.equal(Vl.uebergabe(st,K,ENG,[{fragen:[{...f,ist:L.soll,ok:false}]}],{jetzt:T0}),1);
+ assert.equal(K.karten.size,n,'keine neue Karte');assert.ok(!L.mehrdeutig);assert.deepEqual(st.log.filter(e=>e.k=='a').map(e=>[e.id,e.o]),[[L.id,1]]);
+ const O=Vl.fragen(ENG).map(f=>[f,K.nach.zug.find(k=>k.epd==Vt.epd(f.fen)&&Object.keys(k.ok).length)]).find(x=>x[1]);
+ if(O){const st2=Ln.neuerStand();assert.equal(Vl.uebergabe(st2,K,ENG,[{fragen:[{...O[0],ist:Object.keys(O[1].ok)[0],ok:false}]}],{jetzt:T0}),0)}});

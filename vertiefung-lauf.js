@@ -136,8 +136,14 @@ export function karte(kat,E,f){const kid=Ln.zugId(f.fen,f.soll),ziel=zielVon(kat
 export function registriere(kat,D,stand=null){let neu=0;
  for(const E of Object.values(D?.e||{}))for(const f of fragen(E)){const id=Ln.zugId(f.fen,f.soll);if(kat.karten.has(id)||stand&&!stand.karten?.[id])continue;karte(kat,E,f);neu++}return neu}
 // Ergebnisse von mehrWissen an lernen.js: jede gefragte Stellung einmal (die schlechteste Antwort zählt), richtig = gut, falsch
-// = schwer (Ln.antwort); ohne Antwort verlassene Fragen zählen nicht. -> Zahl gebuchter Karten
-export function uebergabe(stand,kat,E,erg,{sek=3,jetzt=Date.now()}={}){const z=new Map;let F=null;
- for(const R of [].concat(erg||[]))for(const f of R?.fragen||[]){if(f.ist==null||f.fen.split(' ')[1]!=E.seite)continue;const id=Ln.zugId(f.fen,f.soll);z.set(id,{f,ok:(z.get(id)?.ok??true)&&f.ok})}
+// = schwer (Ln.antwort); ohne Antwort verlassene Fragen zählen nicht. Spielt der Lernende den Zug einer vorhandenen Karte
+// derselben Stellung (etwa den der Lektion), zählt das für diese Karte als gelöst; ist er dort „auch gut“, wird nichts gebucht.
+// -> Zahl gebuchter Karten
+export function uebergabe(stand,kat,E,erg,{sek=3,jetzt=Date.now()}={}){const z=new Map,ix=new Map;let F=null;
+ for(const o of kat.nach.zug)(ix.get(o.epd)||ix.set(o.epd,[]).get(o.epd)).push(o);
+ const buche=(id,f,ok)=>z.set(id,{f,ok:(z.get(id)?.ok??true)&&ok});
+ for(const R of [].concat(erg||[]))for(const f of R?.fragen||[]){if(f.ist==null||f.fen.split(' ')[1]!=E.seite)continue;
+  if(!f.ok){const A=ix.get(Vt.epd(f.fen))||[],L=A.find(o=>o.soll==f.ist);if(L){buche(L.id,{fen:f.fen,soll:L.soll},true);continue}if(A.some(o=>o.ok?.[f.ist]))continue}
+  buche(Ln.zugId(f.fen,f.soll),f,f.ok)}
  for(const [id,{f,ok}] of z){if(!kat.karten.has(id))F??=new Map(fragen(E).map(x=>[Ln.zugId(x.fen,x.soll),x]));Ln.antwort(stand,karte(kat,E,F?.get(id)||f),{ok,sek,jetzt})}
  return z.size}
