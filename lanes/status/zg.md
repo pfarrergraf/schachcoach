@@ -211,8 +211,12 @@
 ZG.10 dritter Teil: Tipps und Fragen der Lektionen, deren Figur zweimal in derselben Farbe steht („Der Springer geht über den
 Rand.“). Der Tipp-Aufruf in `app.js` (`userMove`, Knopf „Tipp“: `say(x.h)`; ebenso `hint` um Zeile 556) übergibt den gesuchten
 Zug als Option über `say` → `zgText`/`zgBezug` → `vorfuehrung` → `schritte` (`opt.ziel`, SAN). In `bestimmt()` gilt dann:
-Nominativ ohne Farbe und Art = Figur des gesuchten Zugs, Farbe = Seite am Zug → deren Startfeld. Kein neuer `say(`-Aufruf und
-kein dritter `zgText(` (Tests zählen). `texte()` gibt für `h` und `q` den Zug `M(x)` mit, damit das Werkzeug dasselbe sieht.
+nur Nominativ („Der Springer …“) oder „dein“, Art = Figur des gesuchten Zugs → deren Startfeld. Nie der Akkusativ („Greif den
+Springer an.“ meint den gegnerischen). Nur Tipps, nicht Fragen: Bei „Und jetzt der Springer?“ verriete die Marke die Wahl.
+Fragen nur aus dem Text klären (Beziehung, etwa „ist angegriffen“), den Rest als enge Ausnahme mit Grund und Test. Kein neuer
+`say(`-Aufruf und kein dritter `zgText(` (Tests zählen). `texte()` gibt für `h` den Zug `M(x)` mit, damit das Werkzeug dasselbe
+sieht. Befund: Bei Frage und Tipp ist `B._can` schon gesetzt, `zgFrei` verhindert die Vorführung von selbst; sie läuft nur auf
+Antippen oder „Zeig es mir“ (dann verdeckt). Prüfen, ob bei wartendem Brett wenigstens Marken ohne Züge von selbst erscheinen.
 Die erste Tippstufe wird so zur zweiten („Diese Figur ist gefragt“): in `docs/zeigen.md` begründen, Zähler `h`/`clean` nicht
 anfassen. Danach `--ohne --schreiben`, Rest bewerten; ZG.10 erst bei 0 offenen in geführten Abläufen abhaken. Dann ZG.5
 (`warumFrage` in `kette.js` übergibt die Stellung vor dem gefragten Zug an `say()`), ZG.7, ZG.6 (Leiste `#zgl` in 390 px ansehen).
