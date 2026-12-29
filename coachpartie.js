@@ -363,7 +363,7 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
    absicht=gv?ohneAnkuendigung(notiz(gv.fen,gv.san))??gegnerSatz(gv.fen,gv.san):null;
   const l=lage({name,nameNeu:!!name&&name!=s.name,zug:s.letzter?.san??null,absicht,kante:s.letzter?.kante??null,imBaum,warImBaum:s.imBaum,soll,zusatz});
   if(name)s.name=name;s.imBaum=imBaum;s.letzter=null;
-  s.offen={fen:s.fen,nr:nr(),ply:s.hist.length,soll,linie:linienZug(),versuche:[],urteil:null,wahl:null,gezeigt:false,gespielt:null,drohung:dr&&(seite=='w'?'…':'')+dr,
+  s.offen={fen:s.fen,nr:nr(),ply:s.hist.length,soll,linie:linienZug(),lok:start.ok?.[epd(s.fen)]||[],versuche:[],urteil:null,wahl:null,gezeigt:false,gespielt:null,drohung:dr&&(seite=='w'?'…':'')+dr,
    hinweise:hw.filter(h=>NACHHER.includes(h.art)).map(h=>h.text)};
   return{art:'du',fen:s.fen,nr:nr(),lage:l,soll}};
  const fertig=(san,wert)=>{const x=s.offen;ziehen(san,'ich');x.gespielt=Wl.zug(x.fen,san).san;s.wert=wert;s.zuege.push(x);s.offen=null};
@@ -386,6 +386,7 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   x.wahl=w;const z=w=='meine'?r.zug:x.zurueck??r.haupt??r.bester;if(w=='meine'&&x.zurueck)s.falle.verlassen=true;fertig(z,z==r.zug?r.cp:z==r.bester?r.bestCp:null);return{zug:z,hinweise:x.hinweise}};
  // die Folge gehört zum Urteil der Stelle: der Abschluss nennt sie (CO.9 e)
  s.mehr=async r=>{const m=await urteilMehr(r,uq);if(s.offen?.urteil===r)s.offen.urteil=m;return m};
+ s.notiz=notiz; // CO.5: Notizen der Übung auch für die Zeile nach dem Zug
  s.beende=()=>{if(!s.ende){s.ende='wunsch';s.offen=null}return{art:'ende',grund:'wunsch',text:FEST.endeWunsch}};
  // Abschluss: wo abgewichen wurde (erster Versuch nicht der Zug des Repertoires bzw. nicht der beste; CO.9 e: je Abweichung ein Satz
  // mit Zug, was geschah, was richtig war), was merken (Gründe der ungenauen Züge und Fehler), welche Stellen als Karten wiederkommen
@@ -563,6 +564,8 @@ Object.assign(FEST,{
  kKostet:'{zug} kostet {cp} Bauern.',
  kFalle:'{zug} läuft in die Falle {name}.',
  kNichts:'Mehr weiß der Coach zu dieser Stelle nicht.',
+ kRep:'Stockfish zieht {best} um {cp} Bauern vor; für dein Repertoire zählt das nicht.',
+ kLinie:'Stockfish zieht {best} um {cp} Bauern vor; die Übung bleibt bei {zug}.',
  aStatt:'Statt {zug} spielt der Gegner auch {anders}.',
  aAnteil:'{anders} kommt in {p} von hundert Partien.',
  aAntwort:'Darauf spielst du {antwort}.',
@@ -575,9 +578,10 @@ const UCI_=/^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const sans=(fen,pv,max)=>{const c=new Chess(fen),o=[];for(const x of(pv||[]).slice(0,max)){let m;try{m=c.move(UCI_.test(x)?{from:x.slice(0,2),to:x.slice(2,4),promotion:x[4]}:x)}catch{m=null}if(!m)break;o.push(m.san)}return o};
 const proz=a=>a>=.005&&a<.995?String(Math.round(a*100)):null;
 // „Warum?“ (CO.5): die ganze Kette zum eigenen Zug, der steht. fen = Stellung davor, zug = SAN. Quellen wie urteil (Vorrat zuerst,
-// sonst Rechnung; ohne Vorrat rechnet sie höchstens 1 + VERLOCKEND_MAX Stellungen). ->
+// sonst Rechnung; ohne Vorrat rechnet sie höchstens 2 + VERLOCKEND_MAX Stellungen). mass = 'baum' | 'linie', wenn der Zug der des Repertoires
+// bzw. der Übung ist: dann kein Platz, sondern ehrlich der Abstand (wie urteil: der Zug des Repertoires ist der Maßstab). ->
 // {zug, folge:[SAN ab zug]|[], rang:[{san, cp, abstand}], platz (gleich bewertete davor zählen nicht)|null, verlockend:[{san, anteil, abstand, grund}], saetze}
-export async function kette(fen,zug,q={}){const m=Wl.zug(fen,zug);if(!m)return null;
+export async function kette(fen,zug,q={},{mass=null}={}){const m=Wl.zug(fen,zug);if(!m)return null;
  const w=await zeilen(q,fen,{alle:false,multi:K.RANG_N}),Z=w?[...w.z,...(w.rest||[])]:[],b=Z[0]??null,ab=x=>b?Math.max(0,kappe(b.cp)-kappe(x.cp)):null;
  const rang=(w?.z||[]).map(x=>({san:x.san,cp:x.cp,abstand:ab(x)})),ich=Z.find(x=>x.san==m.san)??null;
  const platz=rang.some(x=>x.san==m.san)?1+rang.filter(x=>x.cp>ich.cp).length:null;
@@ -586,9 +590,9 @@ export async function kette(fen,zug,q={}){const m=Wl.zug(fen,zug);if(!m)return n
  // verlockend: von Menschen oft gespielt (Vorrat a, sonst human.json), nicht der Zug, nicht der beste, mehr als spielbar daneben
  const an=new Map;for(const x of q.mensch?.[epd(fen)]?.[1]||[]){const s=Wl.zug(fen,x[0])?.san;if(s)an.set(s,x[1])}
  for(const e of q.einordnen?.(fen)||[])if(e.a!=null)an.set(e.m,e.a);
- await waLaden(q);const nicht=b?Wa?.eintrag(q.warum,fen,b.san)?.nicht??[]:[],verlockend=[];
+ await waLaden(q);const nicht=b?Wa?.eintrag(q.warum,fen,b.san)?.nicht??[]:[],verlockend=[];let rn=0;
  for(const [s,a] of[...an].filter(([s,a])=>a>=K.VERLOCKEND_MIN&&s!=m.san&&s!=b?.san).sort((x,y)=>y[1]-x[1])){if(verlockend.length>=K.VERLOCKEND_MAX)break;
-  const mm=Wl.zug(fen,s);let x=Z.find(z=>z.san==s);if(!x&&b&&!q.einordnen?.(fen,s))x=await nachher(q,mm);if(!x)continue;
+  const mm=Wl.zug(fen,s);let x=Z.find(z=>z.san==s);if(!x&&b&&!q.einordnen?.(fen,s)&&rn<K.VERLOCKEND_MAX){rn++;x=await nachher(q,mm)}if(!x)continue;
   const d=ab(x);if(d==null||d<=K.SPIELBAR_CP)continue;const e=q.einordnen?.(fen,s),wg=weg(mm.after,x.pv.slice(1));
   const grund=e?.r??(e?.fa?fuell(FEST.kFalle,{zug:s,name:e.fa}):null)??nicht.find(n=>n.m==s)?.s??wg?.satz??null;
   verlockend.push({san:s,anteil:a,abstand:d,grund})}
@@ -598,7 +602,9 @@ export async function kette(fen,zug,q={}){const m=Wl.zug(fen,zug);if(!m)return n
  if(rang.length){t.push(fuell(FEST.kBest,{best:rang[0].san}));
   // unter einem Zehntel Bauer kein Abstand; liegt der eigene Zug so nah am besten (gleich), zählt kein Platz
   if(rang.length>1)t.push(fuell(FEST.kDanach,{liste:liste(rang.slice(1).map(x=>x.abstand>=5?`${x.san} (${Wl.bauern(x.abstand)} Bauern dahinter)`:x.san))}));
-  t.push(platz>1&&ab(ich)<=K.GLEICH_CP?fuell(FEST.gleich,{zug:m.san,best:rang[0].san}):platz?fuell(FEST.kPlatz,{zug:m.san,platz}):fuell(FEST.kNicht,{zug:m.san,n:rang.length}))}
+  const d=ich?ab(ich):null,v={zug:m.san,best:rang[0].san};
+  if(mass&&m.san!=rang[0].san){if(d!=null)t.push(d<5?fuell(FEST.gleich,v):fuell(mass=='linie'?FEST.kLinie:FEST.kRep,{...v,cp:Wl.bauern(d)}))}
+  else t.push(platz>1&&d<=K.GLEICH_CP?fuell(FEST.gleich,v):platz?fuell(FEST.kPlatz,{zug:m.san,platz}):fuell(FEST.kNicht,{zug:m.san,n:rang.length}))}
  if(!t.length)t.push(FEST.kNichts);
  return{zug:m.san,folge,rang,platz,verlockend,saetze:t}}
 // „Andere Variante“ (CO.5): was der Gegner an fen statt san noch spielt (Kandidaten wie gegnerZug, die häufigsten zuerst); i = der

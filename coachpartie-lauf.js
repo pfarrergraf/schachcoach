@@ -36,20 +36,22 @@ async function vorfuehren(ctx,fen,linie,side,satz=()=>null){const c=new Chess(fe
 // vorher auch anders spielen konnte), „Was wäre, wenn …“, „Selbst spielen“, „Weiter“. Jedes Angebot kehrt zur Stelle zurück (Brett nach
 // dem Zug), die Zeile kommt wieder, bis „Weiter“. Die Angebote ändern den Lauf nicht (keine Antwort, kein Gesehen). Auch für andere Abläufe:
 // stelle = {fen (vor dem Zug), zug (SAN, der steht), farbe, system?, gegner?:{fen, san} (letzter Gegnerzug davor), vorLetzter? (Zug davor,
-//  für das Brett)}; quellen wie coachpartie.js runde; opt = {sag?, ton? (sonst aus ctx), weiter (Beschriftung), rng}
+//  für das Brett), mass? ('baum' | 'linie': der Zug ist der des Repertoires bzw. der Übung), soll? {m, ok} (Zug der Übung an der Stelle,
+//  Maßstab für „Was wäre, wenn …“), notiz?(fen, san)}; quellen wie coachpartie.js runde; opt = {sag?, ton? (sonst aus ctx), weiter (Beschriftung), rng}
 // -> Liste der gewählten Angebote ('warum', 'andere', 'wenn', 'selbst')
 export async function vertiefen(ctx,stelle,quellen={},opt={}){const {B:Br,choose,alive,ask,acts}=ctx,a=opt.sag?opt:aufbau(ctx,quellen),{sag,ton}=a,q=opt.sag?quellen:a.q;
- const side=stelle.farbe=='weiss'?'w':'b',last=zugVon(stelle.fen,stelle.zug),nach=last.after,uq={...q,system:stelle.system??null};
+ const side=stelle.farbe=='weiss'?'w':'b',last=zugVon(stelle.fen,stelle.zug),nach=last.after,
+  uq={...q,system:stelle.system??null,...(stelle.notiz?{notiz:stelle.notiz}:{}),...(stelle.soll?{soll:f=>Co.epd(f)==Co.epd(stelle.fen)?stelle.soll:null}:{})};
  const C={...ctx,sag},g=stelle.gegner,zurueck=()=>Br.set(nach,{side,last}),vor=()=>Br.set(stelle.fen,{side,last:stelle.vorLetzter??null}),erg=[];
  const hatAndere=!!g&&Co.gegnerKandidaten(g.fen,q,{farbe:stelle.farbe,system:stelle.system}).some(x=>x.san!=g.san);let ia=0;
  const halt=async()=>{await choose([[KNOPF.stelle,1,1]]);alive()};
  for(;;){acts([]);const w=await choose([[KNOPF.warum,'warum'],...(hatAndere?[[KNOPF.andere,'andere']]:[]),[KNOPF.wenn,'wenn'],[KNOPF.selbst,'selbst'],[opt.weiter||KNOPF.weiter,'weiter',1]]);alive();
   if(w=='weiter'||!w)return erg;erg.push(w);
-  if(w=='warum'){const k=await Co.kette(stelle.fen,stelle.zug,uq);alive();const [f0,...rest]=k.saetze;
+  if(w=='warum'){const k=await Co.kette(stelle.fen,stelle.zug,uq,{mass:stelle.mass??null});alive();const [f0,...rest]=k.saetze;
    // die Folge auf dem Brett (ab der Stelle vor dem Zug), dann verlockende Züge und Rangliste
    if(k.folge.length>1){vor();sag(f0);await vorfuehren(C,stelle.fen,k.folge,side);for(const t of rest)sag(t);await halt()}
    else{for(const t of k.saetze)sag(t)}}
-  else if(w=='andere'){const v=await Co.andere(g.fen,g.san,q,{farbe:stelle.farbe,system:stelle.system,i:ia++});alive();
+  else if(w=='andere'){const v=await Co.andere(g.fen,g.san,uq,{farbe:stelle.farbe,system:stelle.system,i:ia++});alive();
    Br.set(g.fen,{side,last:null});for(const t of v.saetze)sag(t);
    await vorfuehren(C,g.fen,v.linie,side,i=>i==1?v.antwortSaetze:null);await halt()}
   else if(w=='wenn'){vor();sag(Co.FEST.wennZieh);ask('Was wäre, wenn …?','',null);const m=await zugOderEnde(ctx,side,[],KNOPF.stelle);alive();Br.can=null;acts([]);ask('');
@@ -70,8 +72,11 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
  // CO.5: die Stelle des Zugs, der eben gestanden hat (fertig in coachpartie.js: letzter Eintrag in zuege und hist)
  // der Gegnerzug davor kann auch der letzte des Startwegs sein (Lektion, Falle, Partie ab 1.d4 e5)
  const ausVor=()=>{if(!s.vor?.length)return null;const c=new Chess;for(const z of s.vor.slice(0,-1))c.move(z);return{fen:c.fen(),san:s.vor.at(-1),wer:'gegner'}};
- const stelle=()=>{const x=s.zuege.at(-1),h=s.hist.length>1?s.hist.at(-2):ausVor(),gv=h?.wer=='gegner'?h:null;return{fen:x.fen,zug:x.gespielt,farbe:s.farbe,system:s.system,
-  gegner:gv?{fen:gv.fen,san:gv.san}:null,vorLetzter:gv?zugVon(gv.fen,gv.san):null}};
+ // Maßstab des Zugs, der steht: Zug der Übung, des Repertoires oder ein gleichwertiger (Quelle des Urteils), sonst keiner
+ const stelle=()=>{const x=s.zuege.at(-1),h=s.hist.length>1?s.hist.at(-2):ausVor(),gv=h?.wer=='gegner'?h:null,u=x.urteil,z=x.gespielt;
+  const mass=z==x.linie?'linie':z==u?.haupt?u.hauptQuelle||'baum':u?.zug==z&&['baum','linie'].includes(u.quelle)?u.quelle:null;
+  return{fen:x.fen,zug:z,farbe:s.farbe,system:s.system,gegner:gv?{fen:gv.fen,san:gv.san}:null,vorLetzter:gv?zugVon(gv.fen,gv.san):null,
+   mass,soll:x.linie?{m:x.linie,ok:x.lok||[]}:null,notiz:s.notiz}};
  const vertiefe=async()=>{if(zeile){await vertiefen(ctx,stelle(),q,{sag,ton,rng:o.rng});alive()}};
  Br.set(s.fen,{side,last:letzter(s)});acts([]);
  for(let guard=0;guard<300;guard++){const x=await s.schritt();alive();

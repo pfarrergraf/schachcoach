@@ -4,7 +4,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {Chess} from '../chess.js';import * as Bm from '../baum.js';import * as Co from '../coachpartie.js';import * as Vo from '../vorrat.js';
 import {coachLauf,fallenLauf,vertiefen,deText,KNOPF} from '../coachpartie-lauf.js';
-import {de} from '../explain.js';import {LESSONS} from '../lessons.js';import {WERTE} from './coachpartie-faelle.mjs';
+import {de} from '../explain.js';import {LESSONS} from '../lessons.js';import {FOLGEN} from '../folgen.js';import {WERTE} from './coachpartie-faelle.mjs';
 const lade=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
 const D=lade('repertoire.json'),mensch=lade('human.json'),L=lade('vorrat/london.json');
 const baum={weiss:Bm.baum(D,'weiss'),schwarz:Bm.baum(D,'schwarz')};
@@ -15,15 +15,16 @@ const q={baum,mensch,...Co.vorratQuellen([L]),rechne:nie};
 const ZEILE=[KNOPF.warum,KNOPF.andere,KNOPF.wenn,KNOPF.selbst,KNOPF.weiter];
 
 // Schein-Kontext: zuege = SAN, null (= Knopf raus: „Runde beenden“ bzw. „Zurück zur Stelle“) oder Funktion (fen des Bretts) -> SAN;
-// knoepfe der Reihe nach; steht der nächste nicht in einer Zeile, drückt der Schein „Weiter“. angeboten = alle Knopflisten.
-function schein(zuege,knoepfe){const log=[],Q=[...zuege],K=[...knoepfe];let jetzt=[],brett=null;
+// knoepfe der Reihe nach ([Beschriftung, n]: erst in der Zeile nach n Zügen); steht der nächste nicht in einer Zeile, drückt der Schein „Weiter“. angeboten = alle Knopflisten.
+function schein(zuege,knoepfe){const log=[],Q=[...zuege],K=[...knoepfe];let jetzt=[],brett=null,n=0;
  const ctx={log,angeboten:[],talk:{innerHTML:''},
   B:{can:null,set(f,o={}){brett=f;log.push({art:'set',fen:f,last:o.last?.san??null})},hint(){}},
   say:(t,c='',v=t)=>{log.push({art:'say',t,c,v})},ask:()=>{},bar:()=>{},pause:async()=>{},alive:()=>true,de,acts:l=>{jetzt=l},
-  input:side=>{let z=Q.shift();if(z===undefined)throw new Error('kein Zug mehr');if(typeof z=='function')z=z(brett);log.push({art:'input',side,z});
+  input:side=>{let z=Q.shift();if(z===undefined)throw new Error('kein Zug mehr');if(typeof z=='function')z=z(brett);n++;log.push({art:'input',side,z});
    if(z===null){setTimeout(()=>jetzt.at(-1)[1](),0);return new Promise(()=>{})}return Promise.resolve({m:{san:z}})},
-  choose:async l=>{ctx.angeboten.push(l.map(y=>y[0]));if(l.some(y=>y[0]==KNOPF.wenn)&&!l.some(y=>y[0]==K[0]))return'weiter';
-   const k=K.shift();if(k===undefined)throw new Error('kein Knopf mehr: '+l.map(x=>x[0]).join(', '));
+  choose:async l=>{ctx.angeboten.push(l.map(y=>y[0]));const [k0,bei]=Array.isArray(K[0])?K[0]:[K[0],null];
+   if(l.some(y=>y[0]==KNOPF.wenn)&&(!l.some(y=>y[0]==k0)||bei!=null&&bei!=n))return'weiter';
+   let k=K.shift();if(Array.isArray(k))k=k[0];if(k===undefined)throw new Error('kein Knopf mehr: '+l.map(x=>x[0]).join(', '));
    const x=l.find(y=>y[0]==k);if(!x)throw new Error(`Knopf „${k}“ fehlt: `+l.map(y=>y[0]).join(', '));log.push({art:'choose',k});return x[1]}};
  return ctx}
 const gesagt=ctx=>ctx.log.filter(x=>x.art=='say').map(x=>x.t);
@@ -105,3 +106,22 @@ test('vertiefen ist allein aufrufbar (andere Abläufe): Stelle ohne Gegnerzug, k
  const w=await vertiefen(ctx,{fen:fen('d4 e5'),zug:'dxe5',farbe:'weiss',system:'london'},q);
  assert.deepEqual(w,['warum']);assert.deepEqual(ctx.angeboten[0],ZEILE.filter(k=>k!=KNOPF.andere));
  assert.equal(sets(ctx).at(-1).fen,fen('d4 e5 dxe5'))});
+
+test('Warum? beim Zug des Repertoires: kein „nicht unter den besten“, sondern ehrlich der Abstand (1.d4 d5 2.Lf4)',async()=>{
+ const f=fen('d4 d5'),k=await Co.kette(f,'Bf4',q,{mass:'baum'});
+ assert.ok(!k.saetze.some(t=>/nicht unter|Platz/.test(t)),k.saetze.join('\n'));
+ assert.ok(k.saetze.includes('Stockfish zieht c4 um 0,2 Bauern vor; für dein Repertoire zählt das nicht.'),k.saetze.join('\n'));
+ assert.ok((await Co.kette(f,'Bf4',q)).saetze.includes('Dein Zug Bf4 ist nicht unter den 3 besten.'));
+ // im Lauf: der Maßstab kommt aus dem Urteil der Stelle
+ const ctx=schein(['Bf4'],[KNOPF.warum,KNOPF.stelle,KNOPF.fertig]);
+ await coachLauf(ctx,{system:'london',pfad:['d4','d5']},q,{rng:()=>0,ende:2});
+ const S=gesagt(ctx);assert.ok(S.includes(Co.FEST.haupt)||S.some(t=>t.startsWith(Co.FEST.haupt)),S.join('\n'));
+ assert.ok(!S.some(t=>/nicht unter|Platz/.test(t)),S.join('\n'));assert.ok(S.some(t=>t.endsWith('für dein Repertoire zählt das nicht.')),S.join('\n'))});
+
+test('Was wäre, wenn in der Fallen-Runde misst am Zug der Übung (London 6, Sdb5 hinter dem Baum, ohne Rechnung)',async()=>{
+ const f=Co.falleAusFolge(FOLGEN.find(x=>x.id=='zeig-london-autopilot'),baum),v=Co.varianten(f,{baum,mensch})[0],eig=v.linie.filter((_,i)=>i%2==0);
+ const i=eig.indexOf('Ndb5');assert.ok(i>0);
+ const ctx=schein([...eig.slice(0,i+1),'Ndb5',...eig.slice(i+1)],[[KNOPF.wenn,i+1],KNOPF.stelle,KNOPF.fertig]);
+ const e=await fallenLauf(ctx,f,{baum,mensch,rechne:nie},{varianten:[v],rng:()=>0});
+ const S=gesagt(ctx);assert.equal(S.filter(t=>t.startsWith(Co.FEST.linie)).length>=2,true,S.join('\n'));
+ assert.ok(!S.includes(Co.FEST.offen)&&!S.some(t=>t.endsWith(Co.FEST.offen)),S.join('\n'));assert.equal(e.bestanden[0],true)});
