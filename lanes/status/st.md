@@ -106,6 +106,28 @@
   Verteidigung: …“ (deutsch: „Italienische Partie, Verteidigung gegen die Gebratene Leber“). Ursache `tools/vorrat.mjs` `nameVon` (nicht ST),
   siehe wiring. Gate grün: 1513/1513, check ohne Fehler.
 
+- ST.4 abgehakt (bereit 09540e0): `tools/stimme.mjs` zerlegt die Vorlagen von `coachpartie.js`, `vertiefung.js`, `widerlegung.js`, `warum.js`
+  an den Platzhaltern; Figur, Seite, Linie und Anteil stehen ausgeschrieben im Baustein („deckt den Läufer auf“), Zug, Feld, Zahl, Material,
+  Name und Titel sind eigene Bausteine, Teilsätze auch mit „und“ davor. Dazu Felder a1–h8, Zahlen 41–100, Bauernwerte 0,1–9,9, Material
+  („einen Turm“, „zwei Bauern“, „und“), Rest von kFalle mit den 14 Fallennamen des Vorrats, die 144 Notizen des Repertoires samt Fehlern an
+  den Kanten und Baumenden (als ganze Sätze, wie gesprochen: deText, sprechfassung), die Faustregel allein, „ist auch ein guter Zug“.
+  **935 neue Clips** gegenüber 9839344 (co 911, wl 12, vertiefung 12); dazu die 165 Namen aus ST.3, die nach f3b9c51 kamen. Satzmelodie:
+  279 offene Teile enden im gesprochenen Text auf „ …“ (`OFFEN`, norm lässt es weg, Schlüssel gleich); 49 davon sind schon gesammelt
+  (Stücke der CO-Vorlagen aus f3b9c51, etwa „Der Gegner spielt“, „Stockfish zieht“, „ist so gut wie“): neu einsprechen, wenn sie
+  geschlossen klingen. Ein Schlüssel, der schon als ganzer Satz da ist („Dein Zug?“), bekommt kein „…“.
+  Gefunden und behoben: im Abschluss der Coach-Runde stand „Zug 3: e4 ist so gut wie {best}.“, wenn die Rechnung offen blieb (Zug ohne
+  Urteil zählte als Abweichung, `abwSatz` fiel auf abwGleich ohne best); jetzt keine Abweichung ohne Urteil. `voice.js` teile: ein Feld als
+  letztes Wort nach einem Komma ist ein Bauernzug, wenn davor weder Zug noch Feld steht („… der Zug deines Repertoires, c6.“).
+  Lektion: „Sf3 ist auch ein guter Zug.“ spricht ganz (vorher nur „Sf3.“).
+  Test `tests/st4.test.mjs` mit `tests/st4-lauf.mjs` (fester Zufall): zehn Coach-Runden (fünf Systeme, je zwei, Vorrat geladen, ein Viertel der
+  Züge abweichend, Angebote zufällig), fünf Sparrings, fünf Vertiefungen (vier „Was der Gegner versuchen kann“, ein „Vorteil auskosten“): alle
+  gesprochenen Meldungen zusammensetzbar, stumm nur Statistik und Wiederholung. Vorlagen mit echten Werten: 169 Namen (lageName), Pläne der
+  Tafel, Fallennamen (kFalle), {gegen} und {was} an Beispielen – alle zusammensetzbar. `docs/ton-luecken.md` neu geschrieben (Abschnitt
+  „Bausteine (ST.4)“, BE.3- und Zahlen-Grund aktualisiert). Gate grün: 1566/1566, check ohne Fehler.
+  Beobachtet (nicht ST): ein Fallenname im Vorrat ist halb englisch: „Vierspringerspiel: Italian Variante – Falle nach 0-0.“ (traps.json bzw.
+  `tools/vorrat.mjs`, wie vr-ital-2).
+
 ## Nächster Schritt
 
-1. ST.4 (Bausteine sammeln, ton-luecken.mjs, Zehn-Runden-Test, Zahl der neuen Clips unter wiring; Liste im Beiblatt `next`).
+1. Keiner in ST: alle Punkte abgehakt. Offen beim Integrator: Einsprechen (`node tools/stimme.mjs texte.json roh.json`), 49 offene Teile neu,
+   danach Lauf mit echten Clips (`tests/st-browser.mjs`, `/audio/` durchreichen).
