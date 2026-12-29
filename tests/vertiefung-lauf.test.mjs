@@ -85,8 +85,8 @@ test('Jeder Weg lässt sich jederzeit verlassen: beim Zuschauen, bei der Frage, 
  // an einer Auswahl im Weg (Weiter nach der Falle)
  const C=attrappe({wahl:l=>l.find(x=>x[0]=='Zur Auswahl')?.[1]});const t=await Vl.fallen(C.ctx,ENG,opt);assert.equal(t.raus,true);assert.equal(t.richtig,1);
  // Auswahl der Wege: ein Weg, dann Zurück
- const W=[];const M=attrappe({wahl:l=>{if(l.at(-1)[0]=='Zurück'&&l.length==5){W.push(l.map(x=>x[0]));return W.length==1?'fallen':null}}});
- const e=await Vl.mehrWissen(M.ctx,ENG,opt);assert.deepEqual(W[0],['Was Schwarz versuchen kann','Vorteil auskosten','Fallen und Matts','Ausspielen','Zurück']);assert.equal(e.length,1);assert.equal(e[0].weg,'fallen');
+ const W=[],C0=[];const M=attrappe({wahl:l=>{if(l.at(-1)[0]=='Zurück'&&l.length==5){W.push(l.map(x=>x[0]));C0.push(M.ctx.B.can);return W.length==1?'fallen':null}}});
+ M.ctx.B.can='w';const e=await Vl.mehrWissen(M.ctx,ENG,opt);assert.deepEqual(C0,[null,null],'an der Auswahl ist das Brett der wartenden Lektion gesperrt');assert.deepEqual(W[0],['Was Schwarz versuchen kann','Vorteil auskosten','Fallen und Matts','Ausspielen','Zurück']);assert.equal(e.length,1);assert.equal(e[0].weg,'fallen');
  assert.ok(M.log.includes('?Was möchtest du sehen?'))});
 
 test('Sätze der Wege: keine Person, keine offenen Platzhalter, in texte() für die Stimme',()=>{
