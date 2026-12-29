@@ -341,7 +341,18 @@ Browser geprüft: Der Ablauf und die Knöpfe des kleinen Spiels sind unveränder
   Stelle, Löschen bis auf einen Zugang). kz6-sicht grün. tests/kz1-sicht.mjs bricht im Kinderzugang an `nav [data-t=me]` ab
   (Kinderansicht blendet die Navigation aus); vermutlich seit KZ.2, nicht auf älterem Stand nachgestellt.
 
+## KZ.11 (c) (29.12.): Tagesplan für den großen Knopf
+
+- Mit eingetragenem Turnier: `tagAus(plan(), heute, raetselThemen)` → `naechster(…, heute, tag)` → `planSchritt`: erster offener Baustein
+  von heute. `regelDran()` gilt dann nicht (der Plan setzt Turnierwissen selbst). Ohne Turnier bleibt `naechster` unverändert (Test).
+- Annahmen: `wiederholung` ist kein eigener Ablauf, sondern in Lektion/Rätsel danach enthalten; vor einer Partie oder allein eine
+  Rätselrunde. `leicht` → Rätsel, nur Schwierigkeit 1 (ändert die Schwierigkeit nicht). Eine Partie zählt, wenn sie endet oder nach
+  zehn eigenen Zügen aufgehört wird. Erledigt zählt auch über die Kacheln. Freier Tag und „fertig“: Knopf startet nur eine Partie
+  („Nur wenn du magst“), die Kacheln bleiben.
+- Plan und Rätselthemen lädt die Startseite erst, wenn ein Termin da ist (einmal, kein Neuzeichnen in Schleife).
+- Tests `tests/kz11c.test.mjs` (8), Browser `tests/kz11c-sicht.mjs` 390×800 hell und 820×1180 dunkel: alles ok.
+
 ## Nächster Schritt
 
-KZ.12 ist bereit (aac894b). Weiter mit KZ.11 (c) Tagesplan für den großen Knopf (Hinweise im Beiblatt unter `next`), dann (d) Partie
-mit Uhr, danach Browserprüfung für (a) bis (d) und KZ.11 abhaken.
+KZ.11 (c) ist bereit (2910cf0). Weiter mit KZ.11 (d) Partie mit Uhr (Hinweise im Beiblatt unter `next`), danach Browserprüfung für
+(a) bis (d) und KZ.11 abhaken.
