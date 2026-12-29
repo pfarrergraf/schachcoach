@@ -4,15 +4,64 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1 bis VT.5 und VT.8 fertig (6 von 8; VT.8 (a) bis (g) erledigt, in TASKS.md abgehakt), vt-q1 nach Entscheidung (A) umgesetzt.
-Offen: VT.6 (Browser 390×844), VT.7 (Doku). Gate grün im Worktree: `node --test tests/*.test.mjs` 1069 von 1069,
+VT.1 bis VT.5, VT.8 und VT.9 fertig (7 von 9; in TASKS.md abgehakt), vt-q1 nach Entscheidung (A) umgesetzt.
+Offen: VT.6 (Browser 390×844), VT.7 (Doku). Gate grün im Worktree: `node --test tests/*.test.mjs` 1092 von 1092,
 `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-VT.9 sofort (Eröffnungsnamen in richtigem Deutsch; Textschluss 07:45). Danach VT.6: Browserprüfung 390×844 (Port 8979) der vier Wege von „Mehr wissen“ an den vier Einträgen des Piloten, dann VT.7 (Doku).
+VT.6: Browserprüfung 390×844 (Port 8979) der vier Wege von „Mehr wissen“ an den vier Einträgen des Piloten (keinMatt bleibt nach dem Zuschauen stehen), dann VT.7 (Doku).
+Nach 07:45 (Textschluss) keine festen Sätze, Namen oder Titel ändern, bis der Integrator sich meldet.
 `Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe.
-Stand 29.12. 07:00: main (ebe56e6) in vt gemergt, Konflikt nur TASKS.md (VT.8 abgehakt, VT.9 übernommen), Gate grün (1088/1088, check in Ordnung), bereit 8ae1eaf.
+
+## VT.9 Eröffnungsnamen in richtigem Deutsch (`vertiefung.js` Abschnitt „VT.9“: abschnitt, teile, nameText, nameVoll, satzName)
+
+- Eine Stelle: `openings.json` bleibt (Schlüssel, `nameVon`/`nameImEintrag` vergleichen weiter roh); übersetzt wird nur die Ausgabe.
+  Jeder Abschnitt wird eine Nominalgruppe (Geschlecht aus dem Kopfwort, Adjektive gebeugt: mit Artikel schwach, ohne stark),
+  Personennamen per Bindestrich („Najdorf-Variante“, „Max-Lange-Angriff“), Umschrift (Aljechin, Tschebanenko, Njeschmetdinow,
+  Taimanow, Panow, Petrosjan, Awerbach …), Tabellen `WORT_DE` (Wörter) und `ABSCHNITT_DE` (ganze Abschnitte: Noahs Arche,
+  früher Damenausfall, Kompromissverteidigung …), nachgestelltes „angenommen/abgelehnt“ wird vorangestellt und gebeugt.
+- „Italienische Partie, Zweispringerspiel …“ heißt „Zweispringerspiel im Nachzug …“, „Italienische Partie, Evans-Gambit …“ heißt „Evans-Gambit …“.
+- Ansage (`satzName`) und Namenszeile/Titel (`nameText`): Eröffnung und höchstens eine Variante; voller Name nur auf der Karte
+  (`karte().titel` = `nameVoll`). Dadurch 333 → 191 verschiedene Namenssätze (`namenTexte`, von `tools/stimme.mjs` unverändert genutzt).
+- Test `VT.9 Namen` über alle 372 ansagbaren Namen (Lektionen und Folgen wie in `tools/stimme.mjs`): Sperrliste englischer Wörter,
+  kein ungebeugtes Adjektiv vor einem Wort, kein stark gebeugtes Adjektiv nach dem Artikel, Artikel passt zum Kopfwort, Ansage höchstens
+  zwei Teile, Karte beginnt mit der Namenszeile; dazu 11 feste Beispiele.
+- Nicht abgedeckt: Namen aus `openings.json`, die nur tief in „Mehr wissen“ erreichbar sind (nicht in Lektionen/Folgen); die Regeln
+  greifen dort auch, unbekannte englische Wörter bleiben aber stehen.
+
+30 Beispiele vorher → nachher:
+
+1. Das ist das Königsspringerspiel, normal Variante. → Das ist das Königsspringerspiel, Normalvariante.
+2. Das ist die Italienische Partie, Zweispringerspiel, Polerio Verteidigung. → Das ist das Zweispringerspiel im Nachzug, Polerio-Verteidigung.
+3. Das ist die Italienische Partie, Evans-Gambit. → Das ist das Evans-Gambit.
+4. Das ist die Italienische Partie, Evans-Gambit, McDonnell Verteidigung. → Das ist das Evans-Gambit, McDonnell-Verteidigung.
+5. Das ist Sizilianisch, Drachenvariante, Yugoslav Angriff, Hauptvariante. → Das ist Sizilianisch, Drachenvariante. (Karte: Sizilianisch, Drachenvariante, Jugoslawischer Angriff, Hauptvariante)
+6. Das ist Sizilianisch, Taimanov Variante. → Das ist Sizilianisch, Taimanow-Variante.
+7. Das ist Slawisch, Three Springer Variante. → Das ist Slawisch, Dreispringervariante.
+8. Das ist das Damenbauernspiel, Zukertort Variante. → Das ist das Damenbauernspiel, Zukertort-Variante.
+9. Das ist Caro-Kann, Vorstoßvariante, Short Variante. → Das ist Caro-Kann, Vorstoßvariante. (Karte: Caro-Kann, Vorstoßvariante, Short-Variante)
+10. Das ist die Indische Verteidigung, beschleunigt London-System. → Das ist die Indische Verteidigung, beschleunigtes London-System.
+11. Das ist Sizilianisch, Grand Prix Angriff. → Das ist Sizilianisch, Grand-Prix-Angriff.
+12. Das ist Sizilianisch, Nyezhmetdinov-Rossolimo Angriff. → Das ist Sizilianisch, Njeschmetdinow-Rossolimo-Angriff.
+13. Das ist die Italienische Partie, Schottisches Gambit, Double Gambit angenommen. → Das ist die Italienische Partie, Schottisches Gambit. (Karte: Italienische Partie, Schottisches Gambit, angenommenes Doppelgambit)
+14. Das ist das Königsbauernspiel, Wayward Queen Angriff. → Das ist das Königsbauernspiel, früher Damenausfall.
+15. Das ist die Schottische Partie, Klassische Variante. → Das ist die Schottische Partie, klassische Variante.
+16. Das ist das Angenommenes Damengambit, Old Variante. → Das ist das angenommene Damengambit, alte Variante. (Karte: Angenommenes Damengambit, alte Variante)
+17. Das ist Skandinavisch, Hauptvariante, Mieses Variante. → Das ist Skandinavisch, Hauptvariante. (Karte: Skandinavisch, Hauptvariante, Mieses-Variante)
+18. Das ist die Moderne Verteidigung, Standard Verteidigung. → Das ist die Moderne Verteidigung, Standardverteidigung.
+19. Das ist das Abgelehntes Damengambit, Neo-orthodox Variante. → Das ist das abgelehnte Damengambit, neoorthodoxe Variante. (Karte: Abgelehntes Damengambit, neoorthodoxe Variante)
+20. Das ist Königsindisch, orthodox Variante. → Das ist Königsindisch, orthodoxe Variante.
+21. Das ist Nimzo-Indisch, Klassische Variante. → Das ist Nimzo-Indisch, klassische Variante.
+22. Das ist Skandinavisch, modern Variante. → Das ist Skandinavisch, moderne Variante.
+23. Das ist die Spanische Partie, Noah's Ark Falle. → Das ist die Spanische Partie, Noahs Arche.
+24. Das ist das Abgelehntes Damengambit, Albin Gegengambit. → Das ist das abgelehnte Damengambit, Albin-Gegengambit. (Karte: Abgelehntes Damengambit, Albin-Gegengambit)
+25. Das ist Halbslawisch, beschleunigt Meran Variante. → Das ist Halbslawisch, beschleunigte Meran-Variante.
+26. Das ist die Spanische Partie, Cozio Verteidigung. → Das ist die Spanische Partie, Cozio-Verteidigung.
+27. Das ist die Russische Verteidigung, Stafford Gambit angenommen. → Das ist die Russische Verteidigung, angenommenes Stafford-Gambit.
+28. Das ist das Abgelehntes Damengambit, Semi-Tarrasch-Verteidigung, Abtauschvariante. → Das ist das abgelehnte Damengambit, Semi-Tarrasch-Verteidigung. (Karte: Abgelehntes Damengambit, Semi-Tarrasch-Verteidigung, Abtauschvariante)
+29. Das ist das Angenommenes Königsgambit, Abbazia Verteidigung. → Das ist das angenommene Königsgambit, Abbazia-Verteidigung. (Karte: Angenommenes Königsgambit, Abbazia-Verteidigung)
+30. Das ist die Wiener Partie, Frankenstein-Dracula Variante. → Das ist die Wiener Partie, Frankenstein-Dracula-Variante.
 
 ## VT.8 (e) Fallen und Matts aus eigener Sicht (`vertiefung-lauf.js` `fallen`, `vertiefung.js` `daten`/`saetze`, Regel 5 und 7)
 
