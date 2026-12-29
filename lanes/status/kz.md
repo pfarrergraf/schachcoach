@@ -202,7 +202,27 @@ Start zeigt die nächste Lektion, noch einmal hin und zurück.
 kinder/stufen/4.json (KL hat Stufe 4 in DATEIEN ergänzt). tests/kz8.test.mjs liest die Stufen jetzt aus M.DATEIEN statt fest 0–3;
 Stufe 4 besteht dieselben Prüfungen (Prüfung → erste Lektion, Reihenfolge). Spur-Gate grün: 1309 bestanden, 0 fehlgeschlagen; check ok.
 
+## KZ.9 (29.12.2026), Scheiben (a)(c)(d)(f)
+
+dd145e5 und fd472f6 (Kopf fd472f6, ready):
+- (a) Der Aufgabenkasten leert sich mit der richtigen oder gezeigten Antwort und vor jedem Schritt. Im kleinen Spiel stehen dort
+  dessen Ziel und der Zählerstand.
+- (c) `mitLob`/`ohneLob`: Beginnt die Erklärung mit einem Lob („Richtig gewählt: …“), entfällt „Richtig.“. Nach einem Fehlversuch
+  fällt das Lob weg. Geprüft über alle `warum`-Texte der Stufen und der Prüfung (eine Stelle: wert-1-zus).
+- (d) Kleines Spiel: fester Satz nach jedem Schlag (`SSATZ.holt`, `SSATZ.weg`), sichtbarer Zählerstand (Geholt, Verloren,
+  Noch n Züge), ein Ergebnissatz (`spielErgebnis`). Hätte ein Zug ≥ 2 Punkte mehr gebracht oder weniger gekostet, zeigt ein Pfeil
+  diesen Zug. Gegner nach den Skriptzügen: kinder/gegner.js, Stärke 3 (schlägt meist zurück). Er antwortet auch auf den letzten
+  Zug, nach „Ich höre auf“ nicht. `grenze` zählt die Züge des Kindes.
+- (f) Nach dem ersten Fehlversuch (bei „allein“ und „zusammen“): „Nicht ganz.“ mit dem Grund vom Brett, dann der `hilfe`-Satz als
+  eigene Blase.
+- Tests: tests/kz9.test.mjs (10). kz4-sicht (20 ok) und kz7-sicht (97 ok) laufen im Browser grün, angepasst an „Ich höre auf“
+  und den Kasten.
+- Gate: 1350 bestanden, 0 fehlgeschlagen; check ok.
+
 ## Nächster Schritt
 
-Alle Punkte von KZ sind abgehakt; die Spur wartet nur auf den Integrator (Verdrahtung unter `wiring` im Beiblatt: sw.js-Version,
-Schnittstellenzeile in TASKS.md, voice.js-Rückfall, tests/voice.test.mjs, Clips für die Kindersätze). Stufe 5 und 6 brauchen Lektionen von KL.
+KZ.9 (e): Der Einstieg „Was ist eine Figur wert?“ nennt die Werte einzeln, je Figur ein Satz mit der Figur markiert, danach alle
+nebeneinander. Allgemein: höchstens zwei Sätze je Blase bei `k8`, also Texte in Blasen zu je ≤ 2 Sätzen teilen. Die Figur zum Satz
+lässt sich aus dem Namen ableiten und auf dem Brett markieren; die Daten von KL bleiben unverändert. Danach die drei Lektionen
+(gedeckt, ungedeckt, „Was will er?“) im Browser bis zum Ende spielen und den Befund hier eintragen. Dann die Satzliste für die
+Vertonung (Aufruf und Zahl unter `wiring`) und KZ.9 abhaken.
