@@ -1,9 +1,10 @@
 {
  "lane": "be",
- "ready": "38c8f973883e1f6f1800cc1d6a191b25d5dc01bf",
+ "ready": "d8765a4dc292321c65cfe165d92558389130f444",
  "done": true,
  "waits_on": [],
  "wiring": [
+  "tests/te.test.mjs (Integrator, Hinweis): Merge-Notiz 83e26873e9 behoben – TE.7 lag bei +60450 Byte (Grenze 60 kB). GRUND um den Zuwachs aus BE.32 nachgezogen (app.js +1343, saetze.js +249 gzip, gemessen gegen main), danach +58858, also nur noch ~1,1 kB Luft. Der größte Teil des Zuwachses seit TE kommt aus anderen Spuren in app.js; spätere Spuren laufen wieder an die Grenze, falls sie GRUND nicht nachziehen.",
   "tools/stimme.mjs (Integrator, BE.32, vor dem nächsten Push): 13 neue feste Sätze vertonen, alle kommen schon über saetze.js KARTE → alle(): 'Dein Gegner:', 'Dein nächster Zug:', 'holt das Material nur zurück.', 'gewinnt nichts.', 'wäre für deinen Gegner ein Fehler.', 'Dein Gegner hat keinen Schlag und kein Schach, mit dem er etwas gewinnt.' und die sieben 'Danach …'-Sätze ('Danach ist die Partie für dich gewonnen.', 'Danach stehst du deutlich besser.', 'Danach stehst du leicht besser.', 'Danach ist die Stellung ausgeglichen.', 'Danach stehst du leicht schlechter.', 'Danach stehst du deutlich schlechter.', 'Danach ist die Partie für dich verloren.'). 'Dein Zug:' nutzt den Clip von 'Dein Zug.'. WICHTIG für den Ton: Jeder Schritt jeder Folge (Taktik, Fehler-, Zugkarte, Partiezug, eigene Idee, Pointe) beginnt jetzt mit 'Dein Zug:' oder 'Dein Gegner:'; segments() gibt null, wenn ein Teil fehlt, also bleiben die Schritte des Gegners stumm, bis 'Dein Gegner:' einen Clip hat (vorher sprachen sie, wo ihr Rest Ton hatte).",
   "BE.32 (Integrator, Hinweis): Browserprüfung am Handy: Partieblick/Sicher oder Falle mit sicherem Zug zeigt 'Dein Zug: … ', die Schläge des Gegners ('Dein Gegner: … holt das Material nur zurück.' / '… gewinnt nichts.' / '… liegt nahe, kostet aber …' mit Widerlegung und '… wäre für deinen Gegner ein Fehler.'), dann die stärkste Antwort auf dem Brett, 'Danach …' und 'Dein nächster Zug: …' mit Pfeil. In jeder Folge nennt jeder Schritt den Spieler. Ergebnissätze nennen weiter die Farbe ('Schwarz gewinnt die Dame.'); umstellen auf du/dein Gegner wäre ein eigener Punkt (widerlegung.js ergebnis).",
   "tools/stimme.mjs (Integrator, Nachlauf zu BE.25): zwei neue feste Sätze vertonen, beide kommen schon über saetze.js alle(): 'Ist er sicher, oder verliert er etwas? Überlege, was dein Gegner darauf antworten kann.' (SATZ.uebung_urteil) und 'Stärkste Antwort deines Gegners:' (FEST). Die alten Clips 'Ist dieser Zug sicher oder ein Fehler?' und 'Sicher oder Fehler? Prüf die Antwort deines Gegners.' werden nicht mehr gebraucht.",
@@ -20,10 +21,10 @@
   "BE.27 (Integrator, Hinweis): Profil neu bauen mit `meine.py profil`; die Zeile 'profil.json: …' nennt jetzt 'Code … KB, ohne messung … KB (höchstens 250)'. Danach `meine.py teilen` (kürzt nur im Code die ältesten Messwerte, wenn der Rest allein passt) und `node tools/profil-bin.mjs` neu (profil.bin behält alle Messwerte). messung ist jetzt Version 2 (docs/kompetenz.md Punkt 13); die App liest Version 1 und 2, alte Profile auf den Geräten gehen weiter."
  ],
  "questions": [],
- "next": "Alle Punkte im Abschnitt BE sind abgehakt; BE.32 bereit (38c8f97; Gate grün: 707 Tests, check.mjs in Ordnung). Offen nur die wiring-Punkte (vor allem: 13 neue Clips aus BE.32, sonst bleiben Gegner-Schritte stumm). Kommt ein neuer Punkt, ihn in TASKS.md Abschnitt BE lesen und bearbeiten.",
+ "next": "Merge-Notiz behoben: TE.7-Grundwert nachgezogen, bereit d8765a4 (Spur-Gate grün: 774 Tests, check.mjs in Ordnung). Alle Punkte im Abschnitt BE sind abgehakt; offen nur die wiring-Punkte (vor allem: 13 neue Clips aus BE.32). Kommt ein neuer Punkt oder eine neue Merge-Notiz, diese bearbeiten.",
  "round": {
-  "turns": 60,
-  "minutes": 55,
+  "turns": 10,
+  "minutes": 10,
   "account": "c3"
  }
 }

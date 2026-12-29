@@ -688,5 +688,6 @@ darauf angepasst; `app.js` blieb unverändert.
 
 ## Nächster Schritt
 
-BE.32 bereit. Alle Punkte des Abschnitts BE sind abgehakt; offen sind nur die wiring-Punkte im Beiblatt (Integrator):
+Merge-Notiz 83e26873e9 (unit rot, TE.7 Startgröße +60450 Byte) behoben: GRUND in tests/te.test.mjs um den Zuwachs aus BE.32
+nachgezogen (app.js +1343, saetze.js +249), bereit d8765a4. BE.32 bereit. Alle Punkte des Abschnitts BE sind abgehakt; offen sind nur die wiring-Punkte im Beiblatt (Integrator):
 neue feste Sätze aus BE.32 vertonen.

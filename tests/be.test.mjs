@@ -503,7 +503,7 @@ const KTR=(fen,z)=>Fr.kontrolle(Fr.erkenne(fen,z)[0].id);
 // rechnet wie die App: vor dem Zug und beim Verteidiger alle Zeilen, sonst vier
 const wie=fall=>(fen,{alle})=>(fall.werte[Wl.epd(fen)]||[]).slice(0,alle?new Chess(fen).moves().length:4).map(([cp,,...pv])=>({cp,pv}));
 const urteilVon=(fall,zug,o)=>Wl.urteil(fall.fen,zug,wie(fall),o);
-const folgt=(txt,S,ab=0)=>{let i=ab;for(const s of S){const j=txt.indexOf(de(s.satz),i);if(j<0)return -1;i=j+1}return i};
+const folgt=(txt,S,ab=0)=>{let i=ab;for(const s of S){const j=txt.indexOf(de(Wl.zeigSatz(s)),i);if(j<0)return -1;i=j+1}return i};
 
 test('BE.11: Fehlerkarte Dd4 (Dame c4 und g4): Text erkennt den Tausch an, zeigt beide Wege und erklärt am Ende Td5',async()=>{
  for(const k of ['c4','g4']){const fall=URTEIL[k],R=await urteilVon(fall,'Qd4'),r=u11(fall,{antworten:['m']});const {F,log,knoepfe,brett,kurz}=await r;
@@ -1023,14 +1023,69 @@ test('BE.26: Fehler im Partieblick: Widerlegung als Folge mit Begründung und Er
  assert.deepEqual(knoepfe.slice(-2),[['Mehr','Weiter'],['Eigene Idee prüfen','Weiter']]);
  assert.ok(txt.some(t=>/^Rangliste|Dd3/.test(t))&&txt.some(t=>/Dd4/.test(t)),txt.join(' | '))});
 
-test('BE.26: „Verliert etwas“ ohne Materialverlust (verpasste Chance, Stellung): keine Folge stiller Züge, sondern der beste Weg',async()=>{
- const fen='4k3/8/8/4p2r/8/8/8/3QK3 w - - 0 1',W={[fen]:[[600,'d1h5','e8d7'],[0,'e1e2','h5h2','e2e3']]};
- const {txt,knoepfe,pfeile,brett}=await ueLauf(fen,'e1e2',true,{werte:W});
- assert.deepEqual(txt,[KARTE.chanceGrund,KARTE.best,'Dxh5+ gibt Schach und schlägt den Turm auf h5. Weiß gewinnt einen Turm.','Dein eigener Zug, November 2026.'],txt.join(' | '));
- assert.deepEqual(pfeile.at(-1),[['d1','h5']]);assert.equal(brett.at(-1),fen,'Pfeil auf der Stellung vor dem Zug');
- assert.deepEqual(knoepfe,[['Mehr','Weiter']],'keine Schritte, kein „Nochmal zeigen“');
- // verliert der Zug selbst Material, bleibt es die Widerlegung
- const r=await ueLauf(FD,'d1d4',true,{werte:{...W26,[FD]:[[300,'d1d3','e8e7'],[-600,'d1d4','e5d4']]}});assert.ok(r.txt.includes('Deshalb war Dd4 ein Fehler.'),r.txt.join(' | '))});
+// BE.33: Eine verpasste Chance ist kein Zug, der etwas verliert. Fehlerkarten nur mit Wl.verliert; die Erklärung sagt zuerst, was am Ende
+// verloren ist (Ergebnis der Zeile, ohne Material die Lage danach), dann den besten Weg mit Grund, dann die Folge; kein Satz zur Chance.
+test('BE.33: „Verliert etwas“: zuerst der Verlust, dann der beste Weg mit Grund, dann die Folge; nie „Der Zug verliert nichts sofort“',async()=>{
+ const fen='4k3/8/8/4p2r/8/8/8/3QK3 w - - 0 1';
+ assert.equal(Wl.verliert(0,Wl.zug(fen,'e1e2').after,['h5h2','e2e3']),false,'Ke2 (0, kein Material auf der Zeile) kommt als Fehler nicht vor');
+ assert.equal(Wl.verliert(-100,Wl.zug(FD,'d1d4').after,['e5d4']),true,'Dd4 kostet die Dame');assert.equal(Wl.verliert(-150),true);assert.equal(Wl.verliert(-149),false);
+ let {F,txt}=await ueLauf(FD,'d1d4',true,{werte:{...W26,[FD]:[[300,'d1d3','e8e7'],[-600,'d1d4','e5d4']]}});
+ assert.deepEqual(txt.slice(0,3),['Schwarz gewinnt die Dame.',KARTE.best,F.zeile(FD,['d1d3','e8e7'])],txt.join(' | '));assert.match(txt[2],/^Dd3\b/);
+ const i=txt.indexOf('Dein Gegner: exd4 schlägt die Dame auf d4.');assert.ok(i>2,txt.join(' | '));assert.deepEqual(txt.slice(-2),['Deshalb war Dd4 ein Fehler.','Dein eigener Zug, November 2026.']);
+ // klar schlechter ohne Material auf der Zeile (Stellung, nicht Material): die Lage danach, die stärkste Antwort aus derselben Zeile, der beste
+ // Weg mit Pfeil vor dem Zug; keine Folge stiller Züge, kein Satz zur verpassten Chance
+ const dx='Dxh5+ gibt Schach und schlägt den Turm auf h5. Weiß gewinnt einen Turm.';let r=await ueLauf(fen,'e1e2',true,{werte:{[fen]:[[600,'d1h5','e8d7'],[-200,'e1e2','h5h2','e2e3']]}});
+ assert.deepEqual(r.txt,[KARTE['danach deutlich schlechter'],'«Antwort»',KARTE.best,dx,'Dein eigener Zug, November 2026.'],r.txt.join(' | '));
+ assert.deepEqual(r.antwort,[[Wl.zug(fen,'e1e2').after,'h5h2']],'Antwort aus der Zeile, ohne neue Rechnung');assert.deepEqual(r.pfeile.at(-1),[['d1','h5']]);assert.equal(r.brett.at(-1),fen);
+ assert.ok(!r.knoepfe.some(k=>k[0]=='Nochmal zeigen'),'keine Folge');assert.equal(r.gerechnet.length,1,'eine Rechnung');
+ // rechnet das Gerät den Zug nicht schlechter, sagt die Karte keine Lage, die dem Urteil widerspräche
+ r=await ueLauf(fen,'e1e2',true,{werte:{[fen]:[[600,'d1h5','e8d7'],[-30,'e1e2','h5h2','e2e3']]}});assert.deepEqual(r.txt.slice(0,3),['«Antwort»',KARTE.best,dx],r.txt.join(' | '));
+ assert.ok(!r.txt.some(t=>/^Danach (ist die Stellung ausgeglichen|stehst du \S+ besser)|Der Zug verliert nichts sofort/.test(t)));
+ const a=datei('app.js'),u=a.slice(a.indexOf('async function urteilErklaer('),a.indexOf('\n// ---------- Kurze Übungen'));assert.ok(u.length>500);
+ assert.ok(!u.includes('chanceGrund')&&!u.includes('verpasst('),'urteilErklaer kennt keine verpasste Chance mehr')});
+
+// BE.33: je Quelle keine Karte, deren Urteil („Verliert etwas“) und erster Satz sich widersprechen: alle Fehlerpaare aus kontrast.json
+// (Beleg kontrast-wert.json, Tiefe 20), eine feste Stichprobe aus human.json (tests/karte-stichprobe.json, Tiefe 18), eigene Fehler nach muster.js
+test('BE.33: keine Fehlerkarte mit verpasster Chance: kontrast.json ganz, Stichprobe aus human.json, eigene Fehler; ohne Engine',async()=>{
+ const {chance}=await import('../tools/kontrast.mjs'),{kandidaten,STICH}=await import('../tools/karte-stichprobe.mjs');
+ const SEITE={w:'Weiß',b:'Schwarz'},pruef=(fen,san,cp,pv,wo)=>{const m=Wl.zug(fen,san),E=Wl.vorschau(m.after,pv,Wl.K.FOLGE_MAX);
+  assert.ok(Wl.verliert(cp,m.after,pv),wo+': verliert nichts');
+  const t=E.art!='nichts'?de(E.satz):KARTE['danach '+Wl.wort(cp)];assert.ok(E.art!='nichts'?t.includes(SEITE[new Chess(m.after).turn()]):/schlechter|verloren/.test(t),wo+': '+t);return t};
+ const K=J('kontrast.json'),KW=J('kontrast-wert.json'),key=f=>f.split(' ').slice(0,4).join(' ');
+ assert.deepEqual(K.chance,chance(K.paare,KW.positions),'chance in kontrast.json passt zum Beleg');assert.deepEqual(K.chance,['0HI2J-f']);
+ let n=0;for(const [id,,fen,san,u] of K.paare){if(u!='fehler'||K.chance.includes(id))continue;const e=KW.positions[key(Wl.zug(fen,san).after)];pruef(fen,san,-e.cp,e.pv,id);n++}assert.equal(n,599);
+ const a=datei('app.js');assert.match(a,/ladePaare=n=>J\[n\]\?\?=fetch\(n\)\.then\(r=>r\.json\(\)\)\.then\(j=>j\.paare\.filter\(p=>!j\.chance\?\.includes\(p\[0\]\)\)\.map\(paar\)\)/,'Kontrast ohne die Paare in chance');
+ // Statistik: die Stichprobe ist genau jeder STICH-te Kandidat der Auswahl von judge()
+ const S=J('tests/karte-stichprobe.json'),H=J('human.json');assert.ok(S.tiefe>=18&&S.l.length>=40);
+ assert.deepEqual(S.l.map(x=>x[0]+'|'+x[1]),kandidaten(H).filter((_,i)=>i%STICH==0).map(x=>x[0]+'|'+x[1]));
+ for(const [f,san,cp,pv] of S.l)pruef(f+' 0 1',san,cp,pv,f+' '+san);
+ assert.match(a,/\(want\?b\[2\]-m\[2\]>=180&&Wl\.verliert\(m\[2\]\):b\[2\]-m\[2\]<=30\)/,'judge(): Fehler nur mit Wl.verliert');
+ // die Beispiele aus der Browserprüfung: d4 und g3 mit Wert über -1,5 kommen nicht mehr als Fehler
+ for(const [f,z] of [['r1b1kbnr/ppp1pppp/2n3q1/8/8/2N2N2/PPPPBPPP/R1BQK2R w KQkq -','g3'],['rnbqkbnr/ppp1pppp/8/3p4/4PP2/8/PPPP2PP/RNBQKBNR b KQkq -','d4'],['r1b1kbnr/pp3ppp/1qn1p3/2ppP3/3P4/1P2BN2/P1P2PPP/RN1QKB1R b KQkq -','Nge7']]){
+  const q=H[f][1].find(m=>m[0]==z);assert.ok(q&&q[2]>-150,z);assert.ok(!kandidaten({[f]:H[f]}).some(x=>x[1]==z),z)}
+ // eigene Fehler: nur mit Materialverlust (muster.js) oder Wl.verliert
+ const e=a.match(/E=X\.F\.filter\((x=>[^;]*?)\);if\(G\.length>=5/)[1],ok=new Function('Wl','return '+e)(Wl);
+ for(const [art,nach,soll] of [['einsteller',-50,true],['drohung',-60,true],['aufgemacht',-80,true],['matt',-40,true],['chance',-20,false],['geschenk',30,false],['stellung',-120,false],['stellung',-200,true],['gut',-400,false]])
+  assert.equal(ok({art,nach,lg:'gleich'}),soll,art+' '+nach)});
+
+// BE.33 (c): „ist ein stiller Zug“ sagt nichts. Wl.stillSatz nennt, was der Zug rettet, verhindert, deckt, vorbereitet oder beabsichtigt, sonst null
+test('BE.33: stiller Zug: was er verhindert, deckt oder vorbereitet, sonst kein Satz; Folge, Zeile und Karte nehmen ihn',async()=>{
+ const S=(f,z,w=null)=>Wl.stillSatz(f,z,w);
+ assert.equal(S('rnbqkb1r/pppp1ppp/5n2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3','Nc3'),'Nc3 deckt den Bauern auf e4.');
+ assert.equal(S('r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 4 4','Qe7'),'Qe7 verhindert Qxf7#.');
+ assert.equal(S('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1','Nf3'),'Nf3. Du entwickelst den Springer.');
+ assert.equal(S('r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3','h3'),null);
+ for(const [f,z] of [['rnbqkb1r/pppp1ppp/5n2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3','Nc3'],['r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 4 4','Qe7']]){
+  const t=S(f,z),b=Wl.bausteine(f,z,null,true);assert.deepEqual(b,[],z);const g=t.match(/verhindert (\S+)\.$/);if(g)assert.ok(Wl.pruefe(f,z,{t:'verhindert',z:g[1]}),z)}
+ const s={fen:'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3',san:'h3',b:[],gleich:['a3']};s.satz=Wl.satz(s);
+ assert.match(s.satz,/ist ein stiller Zug/);assert.equal(Wl.zeigSatz(s),'h3. Ebenso gut: a3.');
+ const t={...s,san:'Nc3',fen:'rnbqkb1r/pppp1ppp/5n2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3',gleich:null};assert.equal(Wl.zeigSatz(t),'Nc3 deckt den Bauern auf e4.');
+ const x={fen:s.fen,san:'Nxe5',b:[{t:'schlaegt',z:'e5'}],satz:'Nxe5 schlägt den Bauern auf e5.'};assert.equal(Wl.zeigSatz(x),x.satz,'mit Baustein: satz');
+ const a=datei('app.js');assert.ok(!/de\(s\.satz\)/.test(a.slice(a.indexOf('async function folgeZeig('),a.indexOf('\n// BE.19: Pointe'))),'folgeZeig zeigt zeigSatz');
+ assert.match(a,/function zugSatz\(fen,san,weiter=null\)\{const b=Wl\.bausteine\(fen,san,weiter,true\);return de\(b\.length\?Wl\.satz\(\{fen,san,b\}\):Wl\.stillSatz\(fen,san,weiter\)\?\?san\+'\.'\)\}/);
+ assert.match(a,/return\[zugSatz\(fen,m\.san,pv\[2\]\),/,'zeile nimmt zugSatz');
+ const {F}=await ueLauf(FD,'d1d4',true,{werte:{...W26,[FD]:[[300,'d1d3','e8e7'],[-600,'d1d4','e5d4']]}});assert.equal(F.zeile(FD,['h2h3']),'');
+ assert.equal(F.zeile('rnbqkb1r/pppp1ppp/5n2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3',['b1c3']),'Sc3 deckt den Bauern auf e4.')});
 
 test('BE.26/BE.32: sicherer Zug: was er leistet, warum die verlockende Antwort nichts einbringt, dann die stärkste Antwort, Lage, nächster Zug',async()=>{
  let {txt,knoepfe,antwort,brett,gerechnet,pfeile}=await ueLauf(VOR,'f4d5',false);
@@ -1115,7 +1170,7 @@ test('BE.32: sicherer Zug ohne Schlag des Gegners (Sf3): Absicht statt „stille
 
 test('BE.32: Fehlerzug Dd4: die Widerlegung nennt deinen Gegner; jeder Schritt jeder Folge nennt den Spieler, nach der Farbe',async()=>{V32??=await import('../voice.js');
  const {txt}=await ueLauf(FD,'d1d4',true);assert.ok(txt.includes('Dein Gegner: exd4 schlägt die Dame auf d4.'),txt.join(' | '));assert.deepEqual(gegnerGenannt(txt,W26,'w'),[]);
- const a=datei('app.js');assert.match(a,/say\(`\$\{wer\(s\.fen,ich\)\} \$\{de\(s\.satz\)\}`,''\)/,'folgeZeig: Vorsatz vor jedem Schritt');
+ const a=datei('app.js');assert.match(a,/say\(`\$\{wer\(s\.fen,ich\)\} \$\{de\(Wl\.zeigSatz\(s\)\)\}`,''\)/,'folgeZeig: Vorsatz vor jedem Schritt');
  assert.match(a,/ich=m\?\.color\?\?new Chess\(W\.start\)\.turn\(\)/,'Lernender: Farbe des Zugs der Karte, bei den Wegen die Seite am Zug');
  assert.match(a,/folgeAb\(vm,\{schluss:KARTE\.waereGegner\.replace\('\{zug\}',vm\.san\),ich:m\.color\}/,'sicherer Zug: der verlockende Zug ist der des Gegners');
  // Stimme: Vorsatz und Zug bleiben getrennte Sätze, der Zug steht am Satzanfang; „Dein Zug:“ nutzt den Clip von „Dein Zug.“

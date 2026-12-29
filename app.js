@@ -206,7 +206,7 @@ async function folgeZeig(m,W,back,knopf,{vor=false,schluss,pointe=null,nach=null
   for(let i=0;;i++){let s=L?L.da(i):W.schritte[i]??null;if(s===null)break;if(i){await choose([['Weiter',1,1]]);alive()}
    if(s===undefined){s=await rechnend(()=>L.schritt(i));alive();if(!s)break}
    if(pointe&&i&&s.seite==ps&&(L?L.W:W).fertig){const fr=!!ent&&ent.n<Wl.K.ENTSCHEIDUNG_MAX&&!ent.gesehen.has(s.fen),p=await pointeBei(L?L.W:W,i,pointe,fr);alive();if(p)await(fr?entscheidZeig(p,s,pointe,ent):pointeZeig(p,s,pointe))}const z=Wl.zug(s.fen,s.uci),p=[[z.from,z.to,...s.seite=='a'&&!vor?[RED]:[]]];
-   B.arrows(p);ank=0;say(`${wer(s.fen,ich)} ${de(s.satz)}`,'');await still(700);B.set(z.after,{last:z});tick();B.arrows(p)}
+   B.arrows(p);ank=0;say(`${wer(s.fen,ich)} ${de(Wl.zeigSatz(s))}`,'');await still(700);B.set(z.after,{last:z});tick();B.arrows(p)}
   const E=(L?L.W:W).ergebnis,gew=E.art!='nichts';
   ank=0;say(de(E.satz),gew?vor?'good':'trap':'');const t=schluss===undefined?Wl.FEST.fehler.replace('{zug}',m.san):schluss;if(gew&&t)say(de(t),'');if(nach){await nach();nach=null}
   const k=await choose([['Nochmal zeigen','z'],[knopf||'Noch einmal versuchen','n',1]]);alive();if(k=='n')break}
@@ -387,12 +387,15 @@ async function merkSag(fen,c,{pointe=false,regel=null}={}){const g=()=>impuls(fe
 // BE.26: Zeile pv ab fen statt des alten Einzeilers aus gain(): der erste Zug mit seinem Grund (Bausteine wie ein Schritt der Folge)
 // und das Ergebnis vom Brett entlang der Zeile (Wl.vorschau, keine Rechnung); „noch kein Material“ nur mit nichts. -> Text | ''
 function zeile(fen,pv,{nichts=false}={}){const m=pv?.length?Wl.zug(fen,pv[0]):null;if(!m)return'';const E=Wl.vorschau(fen,pv,Wl.K.FOLGE_MAX);
- return[de(Wl.satz({fen,san:m.san,b:Wl.bausteine(fen,m.san,pv[2]??null,true)})),nichts||E.art!='nichts'?de(E.satz):''].filter(Boolean).join(' ')}
+ return[zugSatz(fen,m.san,pv[2]),nichts||E.art!='nichts'?de(E.satz):''].filter(Boolean).join(' ')}
 // BE.26: Erklärung nach jeder Karte „sicher oder Fehler“ (Partieblick, auch mit eigenen Zügen; Kontrast; Sicher oder Falle), ohne
 // eigenes Urteil: das sagt die Karte (sonst doppelt, BE.13). m = Zug auf fen, fehler = der Zug verliert etwas (laut Karte).
-// Fehler: die Widerlegung Zug um Zug mit Begründung und Ergebnis (stueckweise, erster Schritt nach einer Rechnung, BE.15). Gewinnt
-// der Gegner entlang der Zeile des Zugs nichts (verpasste Chance, Stellung verschlechtert; verpasst wie BE.14), keine Folge stiller
-// Züge, sondern KARTE.chanceGrund und der beste Weg als Zeile mit Pfeil; dafür vorab alle Züge vor dem Zug (dieselbe Rechnung wie „Mehr“).
+// Fehler (BE.33): Fehlerkarten zeigen nur Züge, die wirklich etwas verlieren (Wl.verliert; verpasste Chancen kommen in dieser Frage nicht
+// vor), also gibt es hier keinen Satz zur verpassten Chance. Nach einer Rechnung mit allen Zügen vor dem Zug, ohne „Mehr“: Gewinnt der Gegner
+// entlang der Zeile des Zugs Material oder setzt matt (vorschau, FOLGE_MAX wie die Folge), zuerst dieses Ergebnis, dann der beste Weg mit
+// Grund (zeile), dann die Widerlegung Zug um Zug (stueckweise, BE.15). Sonst (der Zug kostet Stellung, nicht Material) keine Folge stiller
+// Züge: die Lage danach (nur „schlechter“ oder „verloren“, sonst kein Satz), die stärkste Antwort des Gegners aus derselben Zeile, der beste
+// Weg mit Grund und Pfeil auf der Stellung vor dem Zug. Ohne Rechnung (Engine aus, Fehlschlag) die Widerlegung als Folge.
 // Sicher (BE.32, nach richtigem wie falschem Urteil): eine Rechnung mit allen Zügen nach dem Zug; daraus in dieser Reihenfolge, was der
 // Zug leistet („Dein Zug: …“, beim stillen Zug die Absicht), warum die naheliegenden Schläge und Schachs des Gegners nichts gewinnen
 // (schlaege; der erste verlockende mit seiner Widerlegung als Folge; gibt es keine, KARTE.keinSchlag), die stärkste Antwort des
@@ -407,7 +410,7 @@ function zeile(fen,pv,{nichts=false}={}){const m=pv?.length?Wl.zug(fen,pv[0]):nu
 // -> {l:[{san, uci, cp, t, verlust?}], n: Zahl der Schläge und Schachs vor dem Wegfallen (0: KARTE.keinSchlag)}
 // Satz zum eigenen Zug san auf fen (weiter = dein Zug danach, für 'vor'): Bausteine wie ein Schritt der Folge; ohne Baustein die Absicht
 // („Sf3. Du entwickelst den Springer.“) statt „ist ein stiller Zug“, wo es eine gibt
-function zugSatz(fen,san,weiter=null){const b=Wl.bausteine(fen,san,weiter??null,true),a=!b.length&&Wl.absichtSatz(Wl.absicht(fen,san));return a?`${de(san)}. ${a}`:de(Wl.satz({fen,san,b}))}
+function zugSatz(fen,san,weiter=null){const b=Wl.bausteine(fen,san,weiter,true);return de(b.length?Wl.satz({fen,san,b}):Wl.stillSatz(fen,san,weiter)??san+'.')}
 const WERT={p:1,n:3,b:3,r:5,q:9,k:0};
 function schlaege(fen,m,w){const fl=Wl.flach(m.after),V=Wl.verlockende(m.after,w,null),vz=new Map(V.map(v=>[v.uci,v]));
  const K=w.z.map(e=>({e,z:Wl.zug(m.after,e.uci)})).filter(({e,z})=>vz.has(e.uci)||(z.captured||/[+#]$/.test(z.san))&&(z.captured&&z.to==m.to||Wl.naheliegend(m.after,e.uci,fl)));
@@ -420,9 +423,10 @@ async function urteilErklaer(fen,m,fehler,{stat=null,c=new Map()}={}){const halt
  const alle=f=>rechnend(()=>rechner(URTEIL_BIS,c)(f,{alle:true})).catch(sonst(null)).then(r=>(alive(),r?.length?{r,w:Wl.lies(f,r)}:null));
  const folgeAb=async(z,o,b)=>{let F=null;try{if(await rechnend(()=>(F=stueckweise(z.after,rechner(URTEIL_BIS,c))).schritt(0))){alive();await folgeZeig(z,F,b,'Weiter',o);return true}}finally{halt(F)}alive();return false};
  if(new Chess(m.after).isGameOver()){if(stat)say(stat,'stat',null);return}
- if(fehler){const V=await alle(fen),b=V&&verpasst({w:V.w,uci:Wl.uci(m)},m)&&Wl.zug(fen,V.w.z[0].uci);
-  if(b){ank=0;say(KARTE.chanceGrund,'');say(KARTE.best,'stat');say(zeile(fen,V.w.z[0].pv,{nichts:true}),'');B.set(fen);B.arrows([[b.from,b.to]])}
-  else if(!await folgeAb(m,{},back))await antwortZeig(m.after)}
+ if(fehler){const V=await alle(fen),u=Wl.uci(m),ich=V?.w.z.find(e=>e.uci==u),bz=V?.w.z[0],z=bz&&bz.uci!=u&&Wl.zug(fen,bz.uci),E=ich&&Wl.vorschau(m.after,ich.pv.slice(1),Wl.K.FOLGE_MAX),wo=ich&&Wl.wort(ich.cp),
+   weg=()=>{if(z){ank=0;say(KARTE.best,'stat');say(zeile(fen,bz.pv),'')}};
+  if(E&&E.art=='nichts'){if(/schlechter|verloren/.test(wo)){ank=0;say(KARTE['danach '+wo],'')}await antwortZeig(m.after,ich.pv[1]&&{pv:ich.pv.slice(1)});weg();if(z){B.set(fen);B.arrows([[z.from,z.to]])}}
+  else{if(E){ank=0;say(de(E.satz),'')}weg();if(!await folgeAb(m,{},back))await antwortZeig(m.after)}}
  else{const A=await alle(m.after),w=A?.w,b=w?.z[0];ank=0;say(`${KARTE.deinZug} ${zugSatz(fen,m.san,b?.pv[1])}`,'');
   if(b){const S=schlaege(fen,m,w);let F=false;if(!S.n)say(KARTE.keinSchlag,'');
    for(const v of S.l){const vm=Wl.zug(m.after,v.uci);if(v.t!='verlockend'){say(`${KARTE.gegner} ${de(KARTE[v.t].replace('{zug}',vm.san))}`,'');continue}
@@ -576,9 +580,11 @@ function ernstHTML(r,kopf,side){const card=f=>{const m=new Chess(f.fen).move(f.s
 // mit r = erste Zeile einer Rechnung, die es schon gibt).
 const urteilFrage=san=>`Dein Zug: ${de(san)}. ${satz('uebung_urteil')}`;
 async function antwortZeig(fen,r=null){if(!new Chess(fen).moves().length)return;if(!r){[r]=await analyse(fen,{ms:300});alive()}const u=r?.pv?.[0],m=u&&new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)return;say(`Stärkste Antwort deines Gegners: ${de(m.san)}.`);await show([m])}
-// Sicher oder Fehler? Echte Züge aus der Statistik beurteilen
-async function judge(){await lernen();alive();const G=X.F.filter(x=>x.art=='gut'),E=X.F.filter(x=>x.art!='gut'&&x.lg!='verloren');if(G.length>=5&&E.length>=5)return urteil(G,E);const H=await human();alive();const want=Math.random()<.5,P=Object.keys(H),top=h=>h[1].reduce((a,m)=>m[2]!=null&&(!a||m[2]>a[2])?m:a,null);let f,q,bm;
- for(let i=0;i<4e3;i++){f=P[Math.random()*P.length|0];const h=H[f],b=top(h);if(h[0]<150||!b||Math.abs(b[2])>250)continue;const l=h[1].filter(m=>m[2]!=null&&m[1]>=.06&&(want?b[2]-m[2]>=180:b[2]-m[2]<=30));if(l.length){q=rnd(l);bm=b;break}}
+// Sicher oder Fehler? Echte Züge aus der Statistik beurteilen. BE.33: als Fehler nur Züge, die wirklich etwas verlieren (Wl.verliert: Wert
+// danach höchstens -1,5), nicht schon jeder Zug mit Abstand zum besten (verpasste Chance); eigene Fehler nur, wenn sie Material kosten
+// (muster.js: einsteller, drohung, aufgemacht, matt) oder Wl.verliert.
+async function judge(){await lernen();alive();const G=X.F.filter(x=>x.art=='gut'),E=X.F.filter(x=>x.art!='gut'&&x.lg!='verloren'&&(/^(einsteller|drohung|aufgemacht|matt)$/.test(x.art)||Wl.verliert(x.nach)));if(G.length>=5&&E.length>=5)return urteil(G,E);const H=await human();alive();const want=Math.random()<.5,P=Object.keys(H),top=h=>h[1].reduce((a,m)=>m[2]!=null&&(!a||m[2]>a[2])?m:a,null);let f,q,bm;
+ for(let i=0;i<4e3;i++){f=P[Math.random()*P.length|0];const h=H[f],b=top(h);if(h[0]<150||!b||Math.abs(b[2])>250)continue;const l=h[1].filter(m=>m[2]!=null&&m[1]>=.06&&(want?b[2]-m[2]>=180&&Wl.verliert(m[2]):b[2]-m[2]<=30));if(l.length){q=rnd(l);bm=b;break}}
  if(!q)return;const c=new Chess(f+' 0 1'),side=c.turn(),h=H[f];B.set(c.fen(),{side});await pause(700);const m=c.move(q[0]);B.set(c.fen(),{last:m});tick();ask(urteilFrage(m.san));const t0=performance.now(),v=await choose([['Sicher',false],['Verliert etwas',true]]);alive();ask('');const good=v==want;S.ju??=[0,0];S.ju[1]++;if(good)S.ju[0]++;LZ&&Ln.log(LZ,{k:'a',y:'blick',o:+good,s:Math.round((performance.now()-t0)/100)/10});done('jud');
  if(good)say(satz('urteil_richtig'),'good');else say(satz(want?'urteil_falsch_fehler':'urteil_falsch_sicher'),'trap');
  await urteilErklaer(f+' 0 1',m,want,{stat:`${pct(q[1])} spielen ${de(q[0])}, gezählt in ${h[0].toLocaleString('de')} Partien.${want?` Besser war ${de(bm[0])}.`:''}`});return good}
@@ -721,8 +727,8 @@ async function tue([a,k,f]){const kp=a=='kur'?x=>kompetenzenFehler(x).includes(k
  if(a=='heim'){const l=PL?.st?.[k]||[],z=S.vz||[],x=l.find(x=>!z.includes(x.id))||l.slice().sort((a,b)=>z.indexOf(a.id)-z.indexOf(b.id))[0];if(!x)return leer();await verwerten({...x,vf:x.fen});const h=S.hm??={};h[x.id]=(h[x.id]||0)+1;return save()}if(a=='urteil')return judge();if(a=='verwerten'){const[x]=verspielt();return x?verwerten(x):leer()}
  if(a=='matt'){const l=k.split(',').map(id=>MATTS.find(m=>m.id==id)).filter(Boolean);return matt(l.find(m=>!sitzt(m.id))||l.sort((a,b)=>mtS(a.id).n-mtS(b.id).n)[0])}
  if(a=='endspiel'){const E=ENDSPIELE.find(e=>e.id==k)||rnd(ENDSPIELE),r=await ending(E);alive();Ln.antwort(LZ,K.karten.get('e|'+E.id),r);save();return r}if(a=='lektion')return lesson(LESSONS.find(l=>l.id==k)||nextLesson());if(a=='coach'){const x=LESSONS.find(l=>l.id==k);return play({side:x?.side||(/^[wb]$/.test(k)?k:rnd(['w','b'])),fen:x?endFen(x):undefined})}}
-// Ja-Nein-Paare (pruef.json, kontrast.json), erst bei Bedarf geladen, nicht in sw.js
-const J={},ladePaare=n=>J[n]??=fetch(n).then(r=>r.json()).then(j=>j.paare.map(paar)).catch(()=>{delete J[n];return null});
+// Ja-Nein-Paare (pruef.json, kontrast.json), erst bei Bedarf geladen, nicht in sw.js; ohne die Fehlerpaare in chance (BE.33: Zug verliert nichts)
+const J={},ladePaare=n=>J[n]??=fetch(n).then(r=>r.json()).then(j=>j.paare.filter(p=>!j.chance?.includes(p[0])).map(paar)).catch(()=>{delete J[n];return null});
 async function paarFrage(p){const c=new Chess(p.fen),side=c.turn();B.set(p.fen,{side});await pause(600);const m=c.move(p.zug);B.set(c.fen(),{last:m});tick();ask(urteilFrage(m.san));const t0=performance.now();let v=await choose([['Sicher','sicher'],['Verliert etwas','fehler']]);alive();let s=null;
  if(v=='fehler'){ask(satz('paar_strafe'));acts([['Doch sicher',()=>pend({sicher:1})]]);const a=await input(c.turn());alive();acts([]);if(a.sicher){v='sicher';B.can=null}else s=a.m.san}ask('');return{id:p.id,urteil:v,strafe:s,ms:Math.round(performance.now()-t0)}}
 // Form D: eine Stellung mit sicherem und fehlerhaftem Zug, Rückmeldung sofort
