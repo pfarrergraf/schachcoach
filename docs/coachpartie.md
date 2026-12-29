@@ -181,6 +181,14 @@ Tests: `tests/coachpartie-runde.test.mjs` (ohne Rechnung: Züge im Baum brauchen
   jetzt), danach die volle Zeile mit „Weiter“; der offene Zug bleibt offen. Mit 12 bis 15 eigenen Zügen je Runde sind das
   ebenso viele Klicks weniger (CO.7). Bei `spielbar` (Wahl), `zeigen`, `ungenau` und `fehler` wie vorher. Tests:
   `tests/coachpartie-q4.test.mjs`.
+- Platz für den Text (CO.10, 390×844): Die Zeile der Angebote ist **eine** rollbare Reihe kleiner Knöpfe (44 px,
+  `acts` mit `art:'reihe'`), „Weiter“ rechts fest (`position:sticky`); die Wahl steht als Paar nebeneinander (`'paar'`).
+  „Runde beenden“ liegt auf der Zurück-Taste: `ctx.zurueck(f, Beschriftung)` (app.js setzt `halt` und den Namen der Taste
+  für Vorleser), nur solange der eigene Zug offen ist; danach führt Zurück wie sonst aus dem Ablauf. Ohne `ctx.zurueck`
+  (Tests, andere Aufrufer) bleibt der Knopf in der Zeile. Die Leiste der Vorführung (app.js, gilt für alle Abläufe) ist eine
+  Zeile Zeichen und liegt über dem oberen Rand des Verlaufs; `zgRoll` rechnet ihre Höhe ab. „Zeig es mir“ ist ein ▶ im
+  Text, Tippfläche 44 px. Nennt der Satz den Zug schon („Sf3 ist so gut wie …“), fällt der vorangestellte Zug eines
+  Grundes weg (`satz`). Tests: `tests/coachpartie-co10.test.mjs`.
 - Ende: der Satz des Endes, der Abschluss (wo abgewichen, was merken, Karten), „Noch eine Runde“ mit allem, was schon
   gesehen ist (Ungesehenes zuerst) oder „Fertig“. Rückgabe `{runden, abschluss, alle, gesehen}`; verbucht wird beim Einbau.
 

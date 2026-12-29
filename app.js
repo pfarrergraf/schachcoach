@@ -82,7 +82,7 @@ async function zgHalt(a){while(zgP&&a===alive)await new Promise(r=>zgW.add(r))}
 // nichts mehr (Stimme verstummt: erneut rollen; Ende der Vorführung: zur neuesten Blase, auch wenn eine ältere vorgeführt wurde), gilt BE.8: nach einem Zug höchstens bis zur ersten neuen Blase (ank)
 let zgSicht=null;function zgRoll(el){const k=$('#talk');if(el)zgSicht=el;el=zgSicht;if(!el?.isConnected||!k?.clientHeight||el.closest&&!el.closest('#talk'))return;
  let o=0;for(let x=el;x&&x!==k;x=x.offsetParent)o+=x.offsetTop;const u=o+el.offsetHeight,h=k.clientHeight;let t=k.scrollTop;
- if(u+8>t+h)t=u+8-h;if(o-8<t)t=o-8;if(ank?.isConnected&&!zgL&&!zgTon)t=Math.min(t,ank.offsetTop-10);t=Math.max(0,Math.round(t));if(t!=k.scrollTop)k.scrollTop=t}
+ const zl=$('#zgl'),oz=zl&&!zl.hidden?zl.offsetHeight:0;if(u+8>t+h)t=u+8-h;if(o-8-oz<t)t=o-8-oz;if(ank?.isConnected&&!zgL&&!zgTon)t=Math.min(t,ank.offsetTop-10);t=Math.max(0,Math.round(t));if(t!=k.scrollTop)k.scrollTop=t}
 if(typeof ResizeObserver=='function')new ResizeObserver(()=>zgRoll()).observe($('#talk'));
 const zgUhr=()=>!$('#timer').hidden||!$('#clocks').hidden;
 // zeigt die Übung selbst schon Pfeile, ein Zeichen oder Hinweise, gehört ihr das Brett (der Text bleibt antippbar)
@@ -95,7 +95,7 @@ const zgFrei=(d,P)=>S.zv!='tippen'&&(!B._can||Zg.nurMarken(P,B.game.fen()))&&!zg
 const zgBezug=(t,fen,ziel)=>({t,ziel,fen:fen||B.game.fen(),brett:B.game.fen(),seite:B.side,last:B.last&&{from:B.last.from,to:B.last.to,san:B.last.san}});
 const zgBilder=(d,ton)=>Zg.vorfuehrung(d.t,{...d,eingabe:B._can?{seite:B._can,fen:B.game.fen()}:null,msZeichen:62});
 function zgText(el,t,fen,{ton,v,auto,ziel}){let d,R;try{d=zgBezug(t,fen,ziel);d.v=v;R=zgBilder(d,ton)}catch{return}if(!R.bilder.length&&!R.schritte.some(s=>s.felder.length||s.figuren.length||s.zuege.length))return;
- const sp=zeigText(el,R.schritte,(i,m)=>zgTipp(d,sp,i,m));const k=document.createElement('button');k.className='zm';k.type='button';k.textContent='Zeig es mir';
+ const sp=zeigText(el,R.schritte,(i,m)=>zgTipp(d,sp,i,m));const k=document.createElement('button');k.className='zm zz';k.type='button';k.textContent='Zeig es mir';k.ariaLabel='Zeig es mir';
  k.onclick=e=>{e.stopPropagation();vfAus();if(ton&&S.voice){V.hush();V.talk(v)}vorZeig(d,{sp,ton:ton&&S.voice})};el.append(' ',k);
  if(auto&&R.bilder.length&&zgFrei(d,R.bilder))vorZeig(d,{sp,ton,P:R.bilder,auto})}
 // in die Reihe stellen; P: fertige Bilder (sonst beim Start neu berechnet, mit dem dann geltenden Stand der Aufgabe)
@@ -147,11 +147,12 @@ function zgKann(){const j=zgJ;if(!j||j.a!==alive||!LZ)return;Zg.bekannt(LZ.zg??=
 const ask=(t,c='',v=t,o)=>say(t,'task '+c,v,o);
 function line(where,c){$('#line').hidden=!where;if(where){const h=c?c.history({verbose:true}):[],sw=h[0]?.color=='b'?1:0,n=h.length+sw,o=[];for(let i=Math.max(sw,n-6-(n%2));i<n;i++){const m=h[i-sw],z=m.before.split(' ')[5];o.push((m.color=='w'?z+'.':o.length?'':z+'…')+de(m.san))}$('#line').innerHTML=`<b>${esc(where)}</b> ${esc(o.join(' '))}`}}
 const hush=()=>{V.hush();vfAus()};
-function acts(l){if(l.some(Boolean))zgSpr=null;$('#acts').classList.remove('gross');$('#acts').replaceChildren(...l.filter(Boolean).map(([t,fn,p])=>{const b=document.createElement('button');b.textContent=t;if(p)b.className='p';b.onclick=()=>{hush();Promise.resolve(fn(b)).catch(e=>{if(!(e instanceof Stop))say(e.message)})};return b}))}
+// CO.10 l.art: 'reihe' (eine rollbare Zeile, der Hauptknopf rechts fest) oder 'paar' (zwei Knöpfe nebeneinander), sonst wie bisher
+function acts(l){if(l.some(Boolean))zgSpr=null;$('#acts').className=l.art||'';$('#acts').replaceChildren(...l.filter(Boolean).map(([t,fn,p])=>{const b=document.createElement('button');b.textContent=t;if(p)b.className='p';b.onclick=()=>{hush();Promise.resolve(fn(b)).catch(e=>{if(!(e instanceof Stop))say(e.message)})};return b}))}
 // ank (BE.8): null aus, 0 scharf (nächste Blase wird Anker), sonst die Ankerblase. Der Zug schärft, neue Frage und Pause lösen.
 let ank=null;
 let pend;function input(side){ank=null;zgSpr=null;return new Promise(r=>{pend=r;B.can=side;B.onmove=m=>{hush();ank=0;r({m})}})}
-const choose=l=>new Promise(r=>acts(l.map(([t,v,p])=>[t,()=>{acts([]);r(v)},p])));
+const choose=(l,art)=>new Promise(r=>acts(Object.assign(l.map(([t,v,p])=>[t,()=>{acts([]);r(v)},p]),{art})));
 async function pause(ms){ank=null;const a=alive;zgN++;zgMeld();try{await Promise.all([zgWarte(ms),V.quiet(),VQ]);await zgHalt(a)}finally{zgN--;zgMeld()}a()}
 // kurze Pause, ohne auf die Stimme zu warten
 async function still(ms){const a=alive;await zgWarte(ms);await zgHalt(a);a()}
@@ -162,11 +163,13 @@ function zgSchritt(r){const L=zgL;if(L){V.hush();L.ton=false;L.k=Zg.sprung(L.P,L
 function zgPause(){zgP=!zgP;V.hush();if(zgL){zgL.ton=false;zgL.weck(0)}if(!zgP)zgWeck();zgMeld()}
 function zgSkip(){zgP=false;zgSpr=alive;zgBis=false;hush();zgWeck();zgMeld()}
 function zgTempo(){S.rate=Zg.naechstesTempo(S.rate);save();vo();zgMeld()}
+// CO.10: die Leiste ist eine Zeile Zeichen und liegt über dem oberen Rand des Verlaufs (nimmt keinen Platz, die Höhe springt nicht)
+const ZGZ={k:1,s:1};// Zeichen per Maske in style.css
 let zgZu;zgMeld=()=>{const s=$('#side');if(!s)return;let e=$('#zgl');
  if(!e){e=document.createElement('div');e.id='zgl';e.hidden=true;e.setAttribute('role','group');e.ariaLabel='Erklärung steuern';
-  e.innerHTML=[['z','Zurück','⏮︎'],['p','',''],['v','Vor','⏭︎'],['t','Tempo',''],['k','','Das kann ich schon'],['s','','Überspringen']].map(([k,l,t])=>`<button type="button" data-zg="${k}"${l?` aria-label="${l}"`:''}>${t}</button>`).join('');
+  e.innerHTML=[['z','Zurück','⏮︎'],['p','',''],['v','Vor','⏭︎'],['t','Tempo',''],['k','','Das kann ich schon'],['s','','Überspringen']].map(([k,l,t])=>`<button type="button" data-zg="${k}"${l?` aria-label="${l}"`:''}>${ZGZ[k]?`<span class="vh">${t}</span><i aria-hidden="true"></i>`:t}</button>`).join('');
   e.onclick=v=>{v.stopPropagation();const k=v.target.closest('[data-zg]')?.dataset.zg;if(k)({z:()=>zgSchritt(-1),p:zgPause,v:()=>zgSchritt(1),t:zgTempo,k:zgKann,s:zgSkip})[k]()};s.prepend(e)}
- clearTimeout(zgZu);if(zgN||zgL||zgP)e.hidden=false;else zgZu=setTimeout(()=>e.hidden=true,600);
+ clearTimeout(zgZu);if(zgN||zgL||zgP){e.hidden=false;e.style.top=$('#talk').offsetTop+'px'}else zgZu=setTimeout(()=>e.hidden=true,600);
  const p=e.querySelector('[data-zg=p]');e.querySelector('[data-zg=k]').hidden=!(zgJ&&zgJ.a===alive);p.textContent=zgP?'▶︎':'⏸︎';p.ariaLabel=zgP?'Weiter':'Pause';e.querySelector('[data-zg=t]').textContent=String(S.rate||1).replace('.',',')+'×'};
 async function show(moves,ms=850){for(const m of moves){await pause(ms);B.set(m.after,{last:m});tick()}}
 async function threat(fen){const c=new Chess(fen);if(c.isCheck())return say('Du stehst im Schach. Darum musst du dich zuerst kümmern.');const p=fen.split(' ');p[1]=p[1]=='w'?'b':'w';p[3]='-';let o;try{new Chess(p.join(' '));o=await Promise.all([analyse(p.join(' '),{ms:250}),analyse(fen,{ms:200})])}catch(e){if(e instanceof Stop)return;B.game.fen()==fen&&say('Hier sehe ich keine direkte Drohung.');return}if(B.game.fen()!=fen||!B.can)return;
@@ -1011,7 +1014,7 @@ const ruKarte=async k=>{const side=k.seite,f=FB[side];let H=null;try{const U=awa
 let BG=null;const begl=async()=>{if(BG)return BG;const d=await repDaten(),b=await need('begleiter','begleiter.json',null);if(d&&b)BG=Bg.begleiter(BM.weiss||Bm.baum(d,'weiss'),b);return BG};
 // BE.23: Gegnerplan und Pläne stehen als Ganzes in begleiter.json (tools/stimme.mjs, Paket begleiter) und sprechen; Sätze mit Zug oder Zahl bleiben stumm
 const BGK={droht:'trap',ueblich:'stat'},BGV=new Set(['gegnerplan','plan']),begleite=(G,sans,o)=>Ln.begleitung(Bg.eintrag(G,sans),{modus:'coach',darf:Bg.darf,de,...o})?.saetze.map(x=>({t:x.t,cls:BGK[x.k]||'',v:BGV.has(x.k)||BE.includes(x.t)?x.t:null}))||[];
-const ctxB=()=>{const gesagt=new Set;return{B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,save,hint:sq=>B.hint(sq),idx:IDX,wert:D.lw||null,ru:D.unterschied||null,imRep:inRep,ton:v=>{if(S.voice&&v){V.hush();V.talk(v)}},// RU.9: Buch und Engine
+const ctxB=()=>{const gesagt=new Set;return{B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),zurueck:(f,t)=>{halt=f;$('#back').ariaLabel=f?t:'Zurück'},stand:LZ,kat:K,erklaere:erklaereZug,save,hint:sq=>B.hint(sq),idx:IDX,wert:D.lw||null,ru:D.unterschied||null,imRep:inRep,ton:v=>{if(S.voice&&v){V.hush();V.talk(v)}},// RU.9: Buch und Engine
  widerlege:(fen,san)=>{const m=Wl.zug(fen,san);return m?rechnend(()=>wlFolge(m.after)).catch(()=>null):null},// RU.3: Folge eines falschen Zugs auf der Muster-Karte
  urteile:(fen,san)=>rechnend(async()=>{const r=rechner(URTEIL_BIS),R=await Wl.urteilKurz(fen,san,r);return R?.urteil?.t=='fehler'?Wl.urteilMehr(R,r):R}).catch(()=>null),// RU.10: Urteil mit Abstand, bei Fehler mit Widerlegung
  begleite:(farbe,sans)=>farbe=='weiss'&&BG?begleite(BG,sans,{stufe:S.help,zug:false,gesagt}):[]}};

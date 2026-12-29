@@ -78,7 +78,7 @@ test('System des Baums: nach 1.d4 ist Lf4 der Zug gegen …d5, …Sf6, …e6',()
 test('gleichwertige Alternative im Baum (ok) heißt gleich, ohne Rechnung',async()=>{
  const r=await urteil('d4 d5','Nf3',{baum,rechne:nie});
  assert.equal(r.stufe,'gleich');assert.equal(r.quelle,'baum');assert.equal(r.bester,'Bf4');
- assert.equal(r.satz,'Nf3 ist so gut wie der Zug deines Repertoires, Bf4. Nf3. Du entwickelst den Springer.')});
+ assert.equal(r.satz,'Nf3 ist so gut wie der Zug deines Repertoires, Bf4. Du entwickelst den Springer.')});
 
 test('Baum der Seite am Zug: Schwarz nach 1.e4 spielt …c6',async()=>{
  const r=await urteil('e4','c6',{baum,rechne:nie});assert.equal(r.stufe,'bester');assert.equal(r.quelle,'baum')});
@@ -106,7 +106,7 @@ test('Vergleich nur mit dem gemessenen Zug: Repertoirezug Lf4 schwächer als der
 
 test('gleich: höchstens zehn Hundertstel hinter dem besten',async()=>{
  const r=await urteil('e4 c5','Nc3',{rechne});assert.equal(r.stufe,'gleich');assert.ok(r.abstand<=Co.K.GLEICH_CP);
- assert.equal(r.satz,'Nc3 ist so gut wie Nf3. Nc3. Du entwickelst den Springer.');
+ assert.equal(r.satz,'Nc3 ist so gut wie Nf3. Du entwickelst den Springer.');
  assert.equal(Co.satz(r,new Set(r.gruende.map(g=>g.text))),'Nc3 ist so gut wie Nf3.','bei Wiederholung nur der Kopf')});
 
 test('ungenau außerhalb der drei Varianten: Wert aus der Stellung danach, ehrlicher Satz ohne Grund',async()=>{

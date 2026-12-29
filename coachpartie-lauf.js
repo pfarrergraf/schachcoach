@@ -28,8 +28,10 @@ export const KNOPF={nochEine:'Noch eine Runde',fertig:'Fertig',beenden:'Runde be
  warum:'Warum?',andere:'Andere Variante',wenn:'Was wäre, wenn …',selbst:'Selbst spielen',stelle:'Zurück zur Stelle'};
 
 // Eigener Zug oder „Runde beenden“ (bzw. raus = andere Beschriftung) -> Zug (chess.js) oder null; an = Angebote der offenen Zeile
-// (co-q4, [Beschriftung, Schlüssel] davor) -> {angebot: Schlüssel}, der Zug bleibt dann offen
-const zugOderEnde=(ctx,side,extra,raus=KNOPF.beenden,an=[])=>new Promise(res=>{ctx.acts([...an.map(([t,k])=>[t,()=>res({angebot:k})]),...extra,[raus,()=>res(null)]]);Promise.resolve(ctx.input(side)).then(r=>res(r?.m??null))});
+// (co-q4, [Beschriftung, Schlüssel] davor) -> {angebot: Schlüssel}, der Zug bleibt dann offen. CO.10: Mit ctx.zurueck (app.js) liegt
+// „Runde beenden“ auf der Zurück-Taste statt in der Zeile; die Angebote stehen dann in einer rollbaren Reihe ('reihe').
+const zugOderEnde=(ctx,side,extra,raus=KNOPF.beenden,an=[])=>new Promise(r=>{const z=raus==KNOPF.beenden?ctx.zurueck:null,res=x=>{z?.(null);r(x)};z?.(()=>res(null),raus);
+ ctx.acts(Object.assign([...an.map(([t,k])=>[t,()=>res({angebot:k})]),...extra,...z?[]:[[raus,()=>res(null)]]],{art:an.length?'reihe':''}));Promise.resolve(ctx.input(side)).then(r=>res(r?.m??null))});
 // Züge nacheinander aufs Brett (ab fen), je Zug ein Satz, wenn satz(i, m) einen liefert
 async function vorfuehren(ctx,fen,linie,side,satz=()=>null){const c=new Chess(fen);
  for(let i=0;i<linie.length;i++){await ctx.pause(750);ctx.alive();const vor=c.fen(),m=zugVon(vor,linie[i]);if(!m)break;c.move(m.san);ctx.B.set(c.fen(),{side,last:m});const t=satz(i,m,vor);if(t)for(const x of[].concat(t))ctx.sag(x)}}
@@ -48,7 +50,7 @@ export async function vertiefen(ctx,stelle,quellen={},opt={}){const {B:Br,choose
  const C={...ctx,sag},g=stelle.gegner,zurueck=opt.heim||(()=>Br.set(nach,{side,last})),vor=()=>Br.set(stelle.fen,{side,last:stelle.vorLetzter??null}),erg=[];
  const A=angebote(stelle,q);let ia=0,w=opt.zuerst||null;
  const halt=async()=>{await choose([[KNOPF.stelle,1,1]]);alive()};
- for(;;w=null){if(!w){acts([]);w=await choose([...A,[opt.weiter||KNOPF.weiter,'weiter',1]]);alive()}
+ for(;;w=null){if(!w){acts([]);w=await choose([...A,[opt.weiter||KNOPF.weiter,'weiter',1]],'reihe');alive()}
   if(w=='weiter'||!w)return erg;erg.push(w);
   if(w=='warum'){const k=await Co.kette(stelle.fen,stelle.zug,uq,{mass:stelle.mass??null});alive();const [f0,...rest]=k.saetze;
    // die Folge auf dem Brett (ab der Stelle vor dem Zug), dann verlockende Züge und Rangliste
@@ -89,7 +91,7 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
  // aufs Brett oder „Überspringen“ kürzt ab. offen = Stelle dieses Zugs: ihre Zeile (ohne „Weiter“) bleibt bis zum nächsten eigenen Zug
  // stehen; ein angetipptes Angebot (gew) hält den Ablauf an, vertieft und kehrt zum Brett von jetzt zurück
  let offen=null,gew=null,weck=null;
- const jetzt=()=>Br.set(s.fen,{side,last:letzter(s)}),zeigeOffen=()=>acts(angebote(offen,q).map(([t,k])=>[t,()=>{gew=k;weck?.()}]));
+ const jetzt=()=>Br.set(s.fen,{side,last:letzter(s)}),zeigeOffen=()=>acts(Object.assign(angebote(offen,q).map(([t,k])=>[t,()=>{gew=k;weck?.()}]),{art:'reihe'}));
  const halte=async k=>{gew=null;await vertiefen(ctx,offen,q,{sag,ton,rng:o.rng,zuerst:k,heim:jetzt});alive()};
  const vonSelbst=async texte=>{offen=stelle();zeigeOffen();const tipp=()=>{ctx.ueberspring?.();weck?.()},el=Br.el;el?.addEventListener('pointerdown',tipp);
   try{await Promise.race([pause(Co.lesezeit(texte)),new Promise(r=>weck=r)])}finally{weck=null;el?.removeEventListener('pointerdown',tipp)}alive();
@@ -124,7 +126,7 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
     if(f.schritte.length){await choose([[KNOPF.zurueck,1,1]]);alive()}else{await pause(700);alive()}
     Br.set(u.fen,{side,last:letzter(s)});sag(Co.FEST.nochmal);continue}
    // Fallen-Notizen des Baums erst, wenn der Zug steht
-   if(r.aktion=='wahl'){const w=await choose([[Co.WAHL.meine,'meine'],[r.falle?Co.WAHL.falle:Co.WAHL.haupt,'haupt',1]]);alive();const z=s.waehle(w);Br.set(s.fen,{side,last:letzter(s)});
+   if(r.aktion=='wahl'){const w=await choose([[Co.WAHL.meine,'meine'],[r.falle?Co.WAHL.falle:Co.WAHL.haupt,'haupt',1]],'paar');alive();const z=s.waehle(w);Br.set(s.fen,{side,last:letzter(s)});
     for(const t of z.hinweise||[])sag(t);await vertiefe();break}
    Br.set(s.fen,{side,last:letzter(s)});
    if(r.aktion=='zeigen')sag(Co.fuell(Co.FEST.zeigen,{best:r.zug}));
