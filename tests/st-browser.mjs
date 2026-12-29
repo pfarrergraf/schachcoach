@@ -14,6 +14,8 @@ const patch={
   s=ers(s,'const end=()=>{',`const end=()=>{${L}(['end',performance.now()|0,+el.currentTime.toFixed(2)]);`);
   s=ers(s,'export function talk(t){',`export function talk(t){${L}(['talk',t,performance.now()|0,opt.on]);`);
   s=ers(s,'export function hush(){',`export function hush(){${L}(['hush',busy,performance.now()|0]);`);return s},
+ 'coachpartie-lauf.js':s=>{s=ers(s,'try{await Promise.race([pause(Co.lesezeit(texte)),',`${L}(['vonSelbst',Co.lesezeit(texte),performance.now()|0,texte.join(' ')]);try{await Promise.race([pause(Co.lesezeit(texte)),`);
+  return ers(s,"}finally{weck=null;el?.removeEventListener('pointerdown',tipp)}",`}finally{weck=null;el?.removeEventListener('pointerdown',tipp);${L}(['weiter',performance.now()|0])}`)},
  'app.js':s=>s+'\nwindow.__T={B,get S(){return S},vo,tab,lernen,get LZ(){return LZ},start,lesson,fallen,LESSONS,Chess,V};globalThis.__log=[];window.bereit=1;\n'};
 const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);
  if(u=='/audio/index.json'){r.writeHead(200,{'content-type':'application/json'});return r.end(JSON.stringify({type:'audio/mp4',packs:['still.m4a'],clips:{}}))}
@@ -49,7 +51,13 @@ async function lauf(maxS,{zug=true,stopBei=null}={}){let leer=0,zuletzt='';for(l
 try{
  if(ART=='lektion'||ART=='fallen'){const g=await js(`(()=>{const L=__T.LESSONS.find(x=>x.id==${JSON.stringify(LID)});__T.tab('lessons');document.querySelector('[data-g="'+CSS.escape(L.group)+'"]')?.click();const b=document.querySelector('[data-l="${LID}"]');b?.click();return !!b})()`);if(!g)throw Error('Lektionsknopf fehlt');
   const z=await lauf(240,{stopBei:/Selbst üben/});console.log('Ende Lektion nach',((Date.now()-t0)/1e3).toFixed(1),'s',z.acts);
-  if(ART=='fallen'&&z.acts.includes('Selbst üben')){await js(`[...document.querySelectorAll('#acts button')].find(b=>b.textContent=='Selbst üben').click()`);await lauf(180,{stopBei:/^Fertig$|Noch einmal/})}}
+  if(ART=='fallen'&&z.acts.includes('Selbst üben')){await js(`[...document.querySelectorAll('#acts button')].find(b=>b.textContent=='Selbst üben').click()`);await lauf(180,{stopBei:/^Fertig$|Noch einmal/})}
+  // co-q4: jedes Weiter von selbst gegen die Lesezeit; gesprochen ist, was seit dem eigenen Zug (hush) an talk kam: nichts = stumm,
+  // ohne den ersten Satz der Schrift = teils stumm (fester Satz schon gesagt)
+  let h=0,n=0,kurz=0;for(const[i,e]of alle.entries()){if(e[0]=='hush')h=i;if(e[0]!='vonSelbst')continue;const w=alle.slice(i).find(x=>x[0]=='weiter');if(!w)continue;
+   const t=alle.slice(h,i).filter(x=>x[0]=='talk').map(x=>x[1]).join(' '),erst=e[3].split(/(?<=[.!?])\s/)[0],d=w[1]-e[2];n++;if(d<e[1])kurz++;
+   console.log('   co-q4',(!t?'stumm':t.includes(erst)?'gesprochen':'teils stumm').padEnd(11),'Lesezeit',e[1],'ms, gewartet',d,'ms',d>=e[1]?'':'!! zu kurz','|',e[3].slice(0,70))}
+  console.log('Bilanz co-q4:',n,'mal von selbst weiter,',kurz,'zu kurz')}
  if(ART=='abbruch'){/* Lektion starten; im Browser: sobald ein Clip startet und das Brett frei ist, nach D ms ziehen; dann quiet() und das Ende des Clips prüfen */
   const D=+(process.env.D??30);
   await js(`(()=>{const L=__T.LESSONS.find(x=>x.id==${JSON.stringify(LID)});__T.tab('lessons');document.querySelector('[data-g="'+CSS.escape(L.group)+'"]')?.click();document.querySelector('[data-l="${LID}"]').click()})()`);

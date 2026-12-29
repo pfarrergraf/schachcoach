@@ -81,7 +81,14 @@
   Musterkarten bleiben je Karte eine eigene Runde (keine echte Karte steht auf einer Tafelstellung). Test `ST.2 Abwägung: zwei Abwägungen
   mit dem Sprecher eines Laufs …` (rot ohne, grün mit), dazu Quelltextprüfung der Weitergabe in `baum.js`. Gate grün: 1507/1507, check ohne Fehler.
 
+- Nachprüfung co-q4 im Browser erledigt: `node tests/st-browser.mjs fallen` schneidet jetzt `vonSelbst` mit (Lesezeit, Start, „weiter“) und
+  zieht Bilanz. „Selbst üben“ nach ital-main, 9 Züge: 9-mal von selbst weiter, 0-mal vor der Lesezeit; 7-mal teils stumm („Das ist der Zug
+  deines Repertoires.“ schon gesagt, steht nur in der Schrift), gewartet trotzdem die volle Lesezeit über die ganze Schrift (z. B. 3968 ms bei
+  3968 ms, 15761 bei 15748). Der 2-s-Clip der gedachten Stimme endet lange vorher; `pause` wartet auf Zeit **und** Stimme. Ganz stumm (kein
+  talk nach dem Zug) kam im Lauf nicht vor; die Wartezeit hängt nicht an der Stimme. Keine Konsolenfehler. Gate grün: 1507/1507, check ohne Fehler.
+- Beobachtet (nicht ST, für CO): die ersten Züge warten 16–17 s (Schrift mit rund 260 Zeichen × 62 ms); ohne Tipp aufs Brett wirkt das lang.
+
 ## Nächster Schritt
 
-1. Im Browser co-q4 (vonSelbst): wartet nach einem stummen Wiederholungssatz die Lesezeit ab.
-2. Danach ST.3 (Eröffnungsnamen beugen: „Beschleunigtes London-System“, „Königsspringerspiel, Normalvariante“), dann ST.4.
+1. ST.3 (Eröffnungsnamen beugen: „Beschleunigtes London-System“, „Königsspringerspiel, Normalvariante“).
+2. Dann ST.4.
