@@ -115,14 +115,17 @@
   Fehler danach mindestens 2 % hat (folgen.test.mjs verlangt den Teil für `FOLGEN`; die Vorrat-Folgen sind eine eigene Liste).
   VR.4 bleibt offen, bis Caro-Kann, Slawisch und Italienisch ihre Folgen haben.
 
+- **Italienisch gepackt** (29.12. 04:10 MEZ): Stufe 1 in 15 min (16×1), 2 696 Stellungen, 177 kB gzip, nicht gekürzt,
+  Abdeckung 76,4 / 72,1 / 71,6 % (entschieden 4,7 / 8,6 / 9,1 %), 0 Befunde, 0 Lücken; 19 Abweichungen für bt (15 spielbar,
+  4 ungenau: zweimal 4. c3 d6 mit d3 statt Db3 bzw. Sg5, beide mit über 300 Partien; zwei ohne Partien). 8 fertige Folgen in
+  `vorrat/ital-folgen.json` (106 Kandidaten, 38 ohne Gewinn, 0 doppelt, 27 verschiedene Schritttexte). **Stufe 1 ist damit
+  für alle vier Systeme fertig** (zusammen 2 h 14 min statt der erlaubten 8 h); VR.4 abgehakt.
+
 ## Nächster Schritt
 
-Kette beobachten: `cat $HOME/.cache/schachcoach-vorrat/stufe1.log`, `tail -1 $HOME/.cache/schachcoach-vorrat/ital.log`
-(Zeiten in UTC, MEZ = UTC + 1), `pgrep -af '^node tools/vorrat.mjs rechnen'`. London, Caro-Kann und Slawisch sind gepackt.
-**Sobald `stufe1.log` „ende ital“ zeigt** (Italienisch rechnet seit 03:44 MEZ, Grenze 2 h, also bis spätestens ≈ 05:45):
-`node tools/vorrat.mjs packen ital`, `node tools/vorrat.mjs pruefen ital` (Tabellenzeilen) als Abschnitt an
-`docs/vorrat-abweichungen.md` (Muster: Abschnitt Slawisch), Zeile in der Tabelle „Pakete: Größe und Abdeckung“ in
-`docs/vorrat.md`, dann `node tools/vorrat.mjs folgen ital` und Zahlen in den Abschnitt „Fertige Folgen“ (Kandidaten ohne
-Gewinn/doppelt; verschiedene Schritttexte), `vorrat/ital.json` und `vorrat/ital-folgen.json` committen, Gate, `ready`
-setzen; dann VR.4 in TASKS.md abhaken (alle vier Systeme haben Folgen). Stufe 2 erst danach (`--prozesse 32`, Fäden laut
-Antwortdatei). VR.2 und VR.3 erst nach Stufe 2 abhaken. Kette nie aus dem Worktree neu starten.
+Stufe 2 (TASKS.md VR.2/VR.3): `node tools/vorrat.mjs rechnen <id> --stufe 2 --prozesse N --faeden 1` je System, Reihenfolge
+London, Caro-Kann, Slawisch, Italienisch; unterbrechbar, nimmt Stufe 1 mit. Fäden laut Antwortdatei (bis 36 mit `nice`,
+solange bt nicht rechnet, sonst 16). Kette aus einem festen Abzug (wie `code-fd2ded8`) in `$HOME/.cache/schachcoach-vorrat/`
+starten, nie aus dem Worktree; prüfen nur verankert: `pgrep -af '^node tools/vorrat.mjs rechnen'`. Nach jedem System
+`packen`, `pruefen` (Abschnitt in `docs/vorrat-abweichungen.md` erneuern), `folgen`, Tabelle in `docs/vorrat.md`, Gate,
+`ready`. VR.2 nach London Stufe 2, VR.3 nach allen vier abhaken; VR.6 danach (Rechenzeit Stufe 2 nachtragen).
