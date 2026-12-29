@@ -87,11 +87,16 @@ den ersten, denn „oder“ ist keine Folge.
 **Drohung und Plan des Gegners.** „Jetzt droht ...a6.“, „Gegen ...Db6 brauchst du einen Plan.“: Der Zug des Gegners wird als
 Variante gezeigt, auch wenn er nicht am Zug ist. Nicht, wenn der Zug schon steht oder nicht geht.
 Beginnt ein Satz so (der erste Zug setzt eine Seite aus), ist er gedacht: Der nächste Satz beginnt wieder in der Stellung
-davor. „Gegen ...c5 und ...Db6: der Angriff auf b2. In anderen Lektionen ist hier c4 oder Nf3 das Ziel.“ zeigt c4 und Nf3 in
+davor. „Gegen ...c5 und ...Db6: der Angriff auf b2. Wer deckt b2?“ fragt in
 der Stellung der Karte, nicht nach ...c5 und ...Db6; ebenso „Er droht ...Dxf2+. Wie wehrst du mit Tempo ab?“. Weiter in der
 gedachten Stellung geht es nur, wenn der nächste Satz eine Figur auf einem Feld nennt, auf dem sie nur dort steht („Gegen ...Sc6:
 die häufigste Antwort. Der Springer c6 steht seinem eigenen c-Bauern im Weg.“). Der Plan einer Seite nach einem echten Zug
 („Danach folgen Sf3 und Lc4. Der Läufer c4 greift f7 an.“) läuft ohnehin weiter.
+
+**Ziele anderer Lektionen.** Ein Satz, der mit „In anderen Lektionen“ beginnt („In anderen Lektionen ist hier Sg5 oder d4 das
+Ziel.“, so baut ihn der Zieltext im Kofferpacken), spricht von der Stellung der Karte, auch wenn der Satz davor einen Zug nennt
+(Titel „Ziel: Zweispringer mit 4.d3: …“). Seine Züge sind Wahlen, keine Folge: nur ihr Zielfeld wird markiert (bei Rochade das
+Feld des Königs), nichts wird gezogen. So bleibt der Satz auch bei ausstehendem Zug sichtbar, und keine Wahl wird vorgespielt.
 
 **Aufzählung von Eröffnungen.** Nennt ein Satz mehrere Wahlen mit „gegen“ („Gegen 1.e4 spielst du Caro-Kann, gegen 1.d4 Slawisch,
 gegen alles andere ...d5 und ...c6.“), ist ein Zug mit Nummer nach „gegen“ eine Wahl und wird nur als Feld markiert – sonst stünde
@@ -236,9 +241,10 @@ in der echten Stellung). Satzweise geprüft, wo eine Figur oder ein Pfeil wegfä
 sind „Nach 5.Sg3 Lg6 hält ...h6 …“ und „Nach e5 dxe5 dxe5 …“ (Züge jetzt regelgerecht in der echten Stellung), „Nach 1.d4 e5 spielt
 …“ und „Du nimmst den Bauern …“ (Englund, Idee zur Grundstellung); gleichwertig „Gegen ...c5 nimmst du auf d5“ (Drohung jetzt
 gezeigt). Schlechter: Idee „london-b2“, „… bekommst Tempo gegen die Dame“ markiert zur Grundstellung die Dame d8 statt der
-gedachten auf b6 (zwei Sätze nach der Drohung; die Idee steht ohnehin zur Grundstellung). Offen bleibt außerdem: Ein Titel,
-der den Zug selbst nennt („Ziel: Zweispringer mit 4.d3: …“), wird verdeckt und nimmt den folgenden Satz „In anderen Lektionen
-ist hier …“ mit (23 Zieltexte). In 8 Fragen der Lektionen nimmt ein verdeckter eigener Zug den nächsten Satz mit; meist zu Recht
+gedachten auf b6 (zwei Sätze nach der Drohung; die Idee steht ohnehin zur Grundstellung). Ein Titel, der den Zug selbst nennt
+(„Ziel: Zweispringer mit 4.d3: …“), bleibt verdeckt; der folgende Satz „In anderen Lektionen ist hier …“ fiel früher mit oder
+verlor seine Züge, weil sie eigene Züge aus der Stellung der Karte sind (68 Zieltexte) – seit der Regel „Ziele anderer Lektionen“
+zeigt er ihre Zielfelder (0 leer; über alle `texte()` und Zieltexte ändern sich nur diese 73 Sätze). In 8 Fragen der Lektionen nimmt ein verdeckter eigener Zug den nächsten Satz mit; meist zu Recht
 („Du möchtest Lh6 spielen. Was kann der Turm c4 dann auf c3 anrichten?“), bei „Noch eine Falle: Rochierst du jetzt, …“ und
 „...d5 geht vorerst nicht.“ nicht – das braucht eine Regel für Konditional und Verneinung, nicht eine Textänderung.
 

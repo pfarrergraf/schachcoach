@@ -142,6 +142,9 @@ const ANGEGR=/^\s*(?:(?:ist|wird|steht|bleibt)\s+(?:(?!nicht|kein)\p{L}+\s+){0,2
 const ALTERN=/(?<![\p{L}])gegen(?![\p{L}])[^]*?(?<![\p{L}])gegen(?![\p{L}])/iu;
 // ZG.10 verworfener Zug („Sg5 war nicht gut.“, „Statt Lc5 …“, nicht „Statt zu nehmen …“): der Satz ist eine Variante, der nächste beginnt wieder in der Stellung davor
 const VERWORFEN=/^\s*(?:Statt|Anstatt)\s+(?:\d+\.+\s?|\.\.\.\s?|…\s?)?(?:[KDTLS][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8]|0-0(?:-0)?)(?![\p{L}\d])|(?<![\p{L}])war\s+(?:nicht\s+gut|schlecht|ein\s+Fehler|falsch)(?![\p{L}])/iu;
+// ZG.10 Ziele anderer Lektionen („In anderen Lektionen ist hier Sg5 oder d4 das Ziel.“): „hier“ ist die Stellung der Karte, die
+// Züge sind Wahlen, keine Folge – nur ihr Zielfeld, auch wenn der Satz zuvor (Titel „Ziel: Zweispringer mit 4.d3“) einen Zug nennt
+const WAHL=/^\s*In\s+anderen\s+Lektionen(?![\p{L}])/iu;
 const ZWEIT=/[,;:]|(?<![\p{L}])(sonst|dann|wenn|falls|weil|denn|damit|bevor|nachdem|nicht|kein\p{L}*)(?![\p{L}])/iu;
 
 export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new Chess(f0),seite=opt.seite||basis.turn(),
@@ -154,6 +157,7 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
   // nach einem gedachten Satz (unten): nennt dieser Satz eine Figur auf einem Feld, auf dem sie nur in der gedachten Stellung steht
   // („Gegen ...Sc6: die häufigste Antwort. Der Springer c6 steht …“), spricht er von dieser Stellung weiter
   const T=marken(S.text,S.von);if(gp){if(T.some(k=>k.t=='fig'&&gp.pos.get(k.feld)?.type==k.typ&&pos.get(k.feld)?.type!=k.typ)){pos=gp.pos;hist=gp.hist;letzte=gp.letzte}gp=null}
+  const wahl=WAHL.test(S.text);if(wahl){pos=new Chess(f0);hist=[];letzte=l0;gp=null}
   const sv=istVariante(S.text)||VERWORFEN.test(S.text),stand=pos.fen(),hstand=hist.length,lstand=letzte,R={text:S.text,von:S.von,bis:S.bis,fen:stand,variante:sv,felder:[],figuren:[],pfeile:[],zuege:[],verneint:[]};
   let satz=[],echo=null,fehl=false,gedacht=false;
   for(let i=0,kette=false;i<T.length;i++){const k=T[i],g=k.t=='zug'&&/^[KDTLS][a-h][1-8]$/.exec(k.s);
@@ -167,7 +171,7 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
    const z=zielVon(k.s),f=z&&pos.get(z),gegen=pos.turn()=='w'?'b':'w';if(!f||f.color!=gegen||f.type!=typVon(k.s))return false;
    if(k.num!=null&&nummer){const n=+pos.fen().split(' ')[5];return k.schwarz?gegen=='b'&&n==k.num+1:gegen=='w'&&n==k.num}
    return k.schwarz?gegen=='b':true};
-  const zug=k=>{if(echo){const m=probe(new Chess(echo.fenVor),k.s);if(m&&m.san==echo.san){echo=null;fehl=false;return}}echo=null;
+  const zug=k=>{if(wahl)return feld(zielVon(k.s)||rochZiel(k.s,pos.turn()),k);if(echo){const m=probe(new Chess(echo.fenVor),k.s);if(m&&m.san==echo.san){echo=null;fehl=false;return}}echo=null;
    if(k.folge&&fehl)return feld(zielVon(k.s),k);fehl=false;
    const n=+pos.fen().split(' ')[5],passt=k.num==null?!k.schwarz||pos.turn()=='b':(k.schwarz?'b':'w')==pos.turn()&&(!nummer||n==k.num);
    // Aufzählung von Eröffnungen („Gegen 1.e4 spielst du Caro-Kann, gegen 1.d4 Slawisch, gegen alles andere ...d5 und ...c6“):

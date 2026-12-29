@@ -219,6 +219,13 @@
   Zieltexte: 51 von 15 646 Texten anders; satzweise (Figur/Pfeil weg oder neue Züge) 6 Sätze, 5 richtiger oder gleichwertig,
   1 schlechter (Idee london-b2 „Tempo gegen die Dame“: d8 statt gedachter b6, zur Grundstellung) – in docs/zeigen.md. Keine
   nicht-Fälle gelockert. Tests: zwei neue Regeln in `tests/zeigen.test.mjs` und Fehlerkarte mit `vorfuehrung`. Abdeckung in `docs/zeigen.md` neu geschrieben (Textzahl kleiner durch Daten auf main).
+- **ZG.10 neunter Teil (29.12.)**: Regel „Ziele anderer Lektionen“ in `schritte()` (`WAHL`): Ein Satz, der mit „In anderen
+  Lektionen“ beginnt, startet in der Stellung der Karte (auch nach einem Titel mit Zug, „Ziel: Zweispringer mit 4.d3: …“), seine
+  Züge sind Wahlen und werden nur als Zielfeld markiert (Rochade: Feld des Königs). Vorher war der Satz bei ausstehendem Zug in
+  68 Zieltexten leer (verdeckt, weil eigene Züge aus der Kartenstellung oder nach dem verdeckten Titelzug), jetzt 0. Vergleich
+  alt/neu über alle `texte()` und Zieltexte: nur diese 73 Sätze ändern sich; Lösungszug nie vorgespielt (Prüfung A 0, B 2 wie
+  bisher). Test: neue Regel mit je zwei greift/nicht, der Fall „Gegen ...c5 und ...Db6 … c4 oder Nf3“ erwartet jetzt c4, f3 als
+  Felder statt Nf3 als Zug. Kein Satz geändert.
 
 ## Annahmen (ohne Rückfrage getroffen)
 
@@ -288,12 +295,11 @@
 
 ## Nächster Schritt
 
-ZG.10 bleibt offen bis 0 offene Fälle. Neu offen (docs/zeigen.md, „Kein Text ohne Brett“): 23 Zieltexte, deren Titel den Zug selbst
-nennt („Ziel: Zweispringer mit 4.d3: …“) – verdeckt, und „In anderen Lektionen ist hier …“ fällt mit; Ausweg ohne Textänderung:
-Absatz vor „In anderen Lektionen“ in `Ln.zielText` (lernen.js, nicht Shared) oder Regel „hier“. Ebenso „Noch eine Falle:
-Rochierst du jetzt, …“ (Konditional nach Vorspann) und „...d5 geht vorerst nicht.“. Übrige offene Fragen (104): 45 nennen einen eigenen künftigen Zug („Welcher Turmzug
-bereitet ...e5 vor?“), den `verdeckt()` herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()`
-nicht pauschal lockern); König/Dame ohne prüfbare Beziehung, Mehrzahl („Die Damen stehen sich gegenüber.“), „ist weg“. Tipps
-(109, `node tools/zeigen-abdeckung.mjs --ohne | grep " h –"`) und Kofferpacken (27) sichten – Texte erst nach Ende des
-Textschlusses ändern. Dann ZG.5 (`warumFrage` in `kette.js`), ZG.6 (fünf Stellen im Browser, Leiste `#zgl` in 390 px; Skript-
-Vorlage `/tmp/zgpw/zg10.mjs`: Lektion über Eröffnungen → `[data-g]` → `[data-l]`, `#task .zs.an` zeigt den laufenden Satz der Frage).
+ZG.10 bleibt offen bis 0 offene Fälle. Zieltexte mit „In anderen Lektionen“ erledigt (Regel `WAHL`). Offen: „Noch eine Falle:
+Rochierst du jetzt, …“ (Konditional nach Vorspann) und „...d5 geht vorerst nicht.“ (Verneinung) – Regel, keine Textänderung.
+Übrige offene Fragen (104): 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“), den `verdeckt()`
+herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern); König/Dame ohne
+prüfbare Beziehung, Mehrzahl („Die Damen stehen sich gegenüber.“), „ist weg“. Tipps (109, `node tools/zeigen-abdeckung.mjs --ohne
+| grep " h –"`) und Kofferpacken (25) sichten. Texte der Lektionen und Daten bleiben laut ZG-Grenzen unverändert. Dann ZG.5
+(`warumFrage` in `kette.js`), ZG.6 (fünf Stellen im Browser, Leiste `#zgl` in 390 px; Skript-Vorlage `/tmp/zgpw/zg10.mjs`: Lektion
+über Eröffnungen → `[data-g]` → `[data-l]`, `#task .zs.an` zeigt den laufenden Satz der Frage).

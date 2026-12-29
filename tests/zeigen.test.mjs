@@ -177,7 +177,7 @@ const REGELN={
  // ZG.10: Drohung oder Plan des Gegners mit ausgesetztem Zug und ein verworfener Zug („war nicht gut“, „Statt Lc5“) gelten nur
  // im Satz: der nächste beginnt wieder in der Stellung davor (Zieltext im Kofferpacken, Frage der Fehlerkarte)
  'Gedachter oder verworfener Zug: der nächste Satz beginnt in der Stellung davor':{
-  greift:[[()=>{const f=nach('d4 d5'),S=schritte('Gegen ...c5 und ...Db6: der Angriff auf b2. In anderen Lektionen ist hier c4 oder Nf3 das Ziel.',f,{seite:'w'});return[S[0].zuege.map(z=>z.san),S[1].fen==f,S[1].zuege.map(z=>z.san)]},[['c5','Qb6'],true,['Nf3']]],
+  greift:[[()=>{const f=nach('d4 d5'),S=schritte('Gegen ...c5 und ...Db6: der Angriff auf b2. In anderen Lektionen ist hier c4 oder Nf3 das Ziel.',f,{seite:'w'});return[S[0].zuege.map(z=>z.san),S[1].fen==f,S[1].zuege.map(z=>z.san),S[1].felder.map(x=>x.feld)]},[['c5','Qb6'],true,[],['c4','f3']]],
    [()=>{const S=schritte('Sg5 war nicht gut. Was greift der Springer f6 an?',SF6,{seite:'w'});return[S[0].variante,S[0].zuege.map(z=>z.san),S[1].fen==SF6,S[1].figuren.map(x=>x.feld)]},[true,['Ng5'],true,['f6']]],
    [()=>{const f=nach('e4 e5 Nf3 Nc6 Bc4'),S=schritte('Statt Lc5 spielst du jetzt etwas Aktives. Welche Figur greift den Bauern e4 an?',f,{seite:'b'});return[S[0].variante,S[1].fen==f]},[true,true]],
    [()=>{const f=nach('d4 d5'),S=schritte('Gegen ...Sc6: die häufigste Antwort. Wer deckt d4?',f,{seite:'w'});return S[1].fen==f},true]],
@@ -185,6 +185,11 @@ const REGELN={
   nicht:[[()=>kurz('Statt zu nehmen, entwickelst du den Läufer.',ITAL,{seite:'w'})[0].v,false],
    [()=>pfeile('Danach folgen Sf3 und Lc4. Der Läufer c4 greift f7 an.',E4E5),['c4f7']],
    [()=>kurz('Gegen ...Sc6: die häufigste Antwort. Der Springer c6 steht seinem eigenen c-Bauern im Weg.',nach('d4 d5'),{seite:'w'})[1].fi,['c6']]]},
+ 'Ziele anderer Lektionen („In anderen Lektionen ist hier …“: nur Zielfelder, Stellung der Karte)':{
+  greift:[[()=>{const S=schritte('Ziel: Zweispringer mit 4.d3: der ruhige Weg (Hauptvariante). In anderen Lektionen ist hier Ng5 oder d4 das Ziel.',SF6,{seite:'w'});return[S[0].zuege.map(z=>z.san),S[1].fen==SF6,S[1].zuege.length,S[1].felder.map(x=>x.feld)]},[['d3'],true,0,['g5','d4']]],
+   [()=>kurz('In anderen Lektionen ist hier 0-0 das Ziel.',ITAL,{seite:'w'}).map(x=>[x.z,x.f]),[[[],['g1']]]]],
+  nicht:[[()=>zuege('In dieser Lektion folgt 4.c3.',ITAL,{seite:'w'}),['c3']],
+   [()=>zuege('Nach 4.c3 Sf6 spielst du in anderen Lektionen 5.d4.',ITAL,{seite:'w'}),['c3','Nf6','d4']]]},
  'Aufzählung von Eröffnungen mit „gegen“ (Zug mit Nummer ist eine Wahl)':{
   greift:[[()=>kurz('Gegen 1.e4 spielst du Caro-Kann, gegen 1.d4 Slawisch, gegen alles andere ...d5 und ...c6.',START,{seite:'b'}).map(x=>[x.z,x.f]),[[[],['e4','d4','d5','c6']]]],
    [()=>kurz('Gegen 1.d4 und gegen 1.c4 spielst du ...d5.',START,{seite:'b'}).map(x=>[x.z,x.f]),[[[],['d4','c4','d5']]]]],
