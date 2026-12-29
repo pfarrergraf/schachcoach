@@ -1,7 +1,7 @@
 // RU Schlussprüfung im Browser (nicht im Gate), 390×844. Teil 1: „Ähnliche Stellungen unterscheiden“ (Mein Repertoire → Weiß) mit dem
 // ersten Paar: erste Frage richtig, zweite falsch, dann Unterschied und Wechsel; misst nach jeder Änderung im Verlauf, ob die letzte
 // Blase im sichtbaren Teil von #talk liegt (Messpunkt 450 ms zählt; ROH=1 zeigt alle Messungen). Teil 2: Kofferpacken Weiß (erste Gruppe mit „Linien festigen“): RU.11-Namen in Auswahl und
-// Kopf, Ladezeiten, erste Zugkarte mit Tipp, dann der richtige Zug. Server vorher: python3 -m http.server 8977 --bind 127.0.0.1
+// Kopf, Ladezeiten, erster eigener Zug mit Tipp. Teil 3: Zugkarte („Wiederholung“) aus der geführten Einheit: Zielzeile, Tipp, 3.Lc4. Server vorher: python3 -m http.server 8977 --bind 127.0.0.1
 // Aufruf: node tests/ru-zw-sicht.mjs  (PW = Pfad zu playwright/index.mjs, CHROME = headless-shell). Bilder unter /tmp/ru-zw-*.png
 const {chromium}=await import(process.env.PW||'/home/benjamin_graf/.npm/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs');
 const b=await chromium.launch({executablePath:process.env.CHROME||'/home/benjamin_graf/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'});
@@ -74,15 +74,34 @@ await p.screenshot({path:'/tmp/ru-zw-koffer-info.png'});
 await ich.click();const t2=Date.now();
 for(let i=0;i<60&&!(await knopf('Tipp'));i++){await ueber();await p.waitForTimeout(200)}
 ergebnis.zugkarteMs=Date.now()-t2;ergebnis.bisZugkarteMs=Date.now()-t0;
-const tipps=[];for(let k=0;k<3;k++){const tp=await knopf('Tipp');if(!tp)break;await tp.click();await p.waitForTimeout(1300);tipps.push((await p.locator('#talk').textContent()).slice(-120).trim())}
+const tipps=[];for(let k=0;k<3;k++){const tp=await knopf('Tipp');if(!tp)break;await tp.click();await p.waitForTimeout(1300);tipps.push(await p.evaluate(()=>({talk:document.querySelector('#talk').lastElementChild?.textContent.trim().slice(0,100),markiert:document.querySelectorAll('#board .hint,#board [class*=hint]').length})))}
 await p.screenshot({path:'/tmp/ru-zw-koffer-tipp.png'});
-ergebnis.tipps=tipps.length;
+ergebnis.kofferTipps=tipps;
 // richtiger erster Zug aus der Zugliste (deutsche Figurenbuchstaben → SAN)
 const pl=await stellung();const z=await p.evaluate(async({pl,san})=>{const {Chess}=await import('/chess.js');const c=new Chess(pl+' w KQkq - 0 1');const en=san.replace(/[SLTD]/g,x=>({S:'N',L:'B',T:'R',D:'Q'})[x]);const m=c.move(en);return m?{from:m.from,to:m.to,san:m.san}:null},{pl,san:zl[0]});
 if(z){await ueber();await tap(z.from);await p.waitForTimeout(250);await tap(z.to);await p.waitForTimeout(2500)}
 ergebnis.ersterZug=z?.san||null;ergebnis.weiter=/Spiele alles von vorn|Tipp/.test(await task()+(await p.evaluate(()=>[...document.querySelectorAll('#acts button')].map(e=>e.textContent).join(' '))));
 await p.screenshot({path:'/tmp/ru-zw-koffer-zug.png'});
 ergebnis.kofferUnsichtbar=await auswerten('KOFFER');
+
+// ---------- Teil 3: Zugkarte („Wiederholung“ in der geführten Einheit). Frischer Stand mit einer fälligen Karte (Italienisch, 3.Lc4),
+// verbucht vor 20 Tagen über lernen.js; davor laufen Musterblitz und Taktik ohne Antwort aus (gut zwei Minuten)
+const q=await b.newPage({viewport:{width:390,height:844}});q.on('pageerror',e=>{fehler.push(e.message);console.log('PAGEERR',e.message)});
+await q.goto('http://127.0.0.1:8977/');await q.waitForTimeout(3000);
+ergebnis.karte=await q.evaluate(async()=>{const Ln=await import('/lernen.js'),{Chess}=await import('/chess.js');const st=Ln.laden();if(!st)return null;
+ const c=new Chess();for(const z of ['e4','e5','Nf3','Nc6'])c.move(z);const id=Ln.zugId(c.fen(),'Bc4');Ln.antwort(st,{id,typ:'zug'},{ok:true,sek:3,jetzt:Date.now()-20*864e5});Ln.speichern(st);return id});
+await q.goto('http://127.0.0.1:8977/');await q.waitForTimeout(3000);await q.locator('#go').click();t0=Date.now();
+for(let i=0;i<500;i++){await q.waitForTimeout(400);if(await q.evaluate(()=>globalThis.scKarte?.typ)=='zug'&&await q.getByRole('button',{name:'Tipp',exact:true}).count())break;
+ const bb=await q.evaluate(()=>[...document.querySelectorAll('#acts button')].filter(e=>e.offsetParent&&!e.disabled).map(e=>e.textContent.trim()));if(bb.length)await q.getByRole('button',{name:bb[0],exact:true}).first().click().catch(()=>{})}
+ergebnis.zugkarte={nachMs:Date.now()-t0,id:await q.evaluate(()=>globalThis.scKarte?.id),ziel:await q.evaluate(()=>{const t=document.querySelector('#task'),r=t.getBoundingClientRect();return{text:t.textContent.slice(0,140),sichtbar:!t.hidden&&r.bottom<=innerHeight&&r.top>=0}})};
+await q.waitForTimeout(800);await q.screenshot({path:'/tmp/ru-zw-zugkarte.png'});
+const zt=[];for(let k=0;k<3;k++){const tp=q.getByRole('button',{name:'Tipp',exact:true});if(!await tp.count()||!await tp.first().isVisible())break;await tp.first().click();await q.waitForTimeout(1300);
+ zt.push(await q.evaluate(()=>({talk:document.querySelector('#talk').lastElementChild?.textContent.trim().slice(0,100),markiert:document.querySelectorAll('#board .hint,#board [class*=hint]').length})))}
+ergebnis.zugkarteTipps=zt;await q.screenshot({path:'/tmp/ru-zw-zugkarte-tipp.png'});
+// richtiger Zug 3.Lc4, danach „Baum ansehen“ als Knopf?
+{const r=await q.locator('#board').boundingBox();const t=async sq=>{const x=sq.charCodeAt(0)-97,y=8-+sq[1];await q.mouse.click(r.x+(x+.5)*r.width/8,r.y+(y+.5)*r.height/8)};await t('f1');await q.waitForTimeout(250);await t('c4');await q.waitForTimeout(3000)}
+ergebnis.nachZug=await q.evaluate(()=>({knoepfe:[...document.querySelectorAll('#acts button,#talk button')].filter(e=>e.offsetParent).map(e=>e.textContent.trim()).filter(t=>t&&t!='Zeig es mir').slice(0,8),letzter:document.querySelector('#talk').lastElementChild?.textContent.trim().slice(0,100)}));
+await q.screenshot({path:'/tmp/ru-zw-zugkarte-zug.png'});
 ergebnis.seitenfehler=fehler.length;
 console.log(JSON.stringify(ergebnis,null,1));
 await b.close();

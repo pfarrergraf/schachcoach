@@ -306,9 +306,16 @@ check.mjs in Ordnung). `ready` = f34ee8834a.
   Zeichen, jede mit Abzweig („ab 6…a5“). Kopf der Übung = Name der Auswahl, darunter „Italienisch · ab 6…a5“. Angetippter Zug
   der Liste zeigt Herkunft und Bewertung sichtbar (RU.9). Der Kopf ragt 10 px über `#talk` – nur der leere Rand der
   Info-Zeile, kein Inhalt.
-- **Erste Zugkarte**: nach „Ich habe sie“ in 0,02–0,4 s, dreimal „Tipp“ (Stufen), danach 1. e4 angenommen. Von der Wahl der
-  Linie bis zur ersten Zugkarte 7,5 s, davon 6,5 s der vorgespielte Block (10 Halbzüge × 650 ms, gewollt); Laden selbst
-  unter 0,4 s.
+- **Erster eigener Zug im Kofferpacken**: nach „Ich habe sie“ in 0,02–0,4 s, 1. e4 angenommen. Von der Wahl der Linie bis dahin
+  7,5–7,9 s, davon 6,5 s der vorgespielte Block (10 Halbzüge × 650 ms, gewollt); Laden selbst unter 0,4 s. „Tipp“ in der
+  **Grundstellung** markiert nur den Bauern e2 (alter Hinweis, dreimal gleich): `Ur.hilfe` gibt dort `null`, weil die
+  Grundstellung keine Stellung von `stellungen(B)` ist. Betrifft nur den ersten Zug mit Weiß; ab 1…e5 gibt es die Stufen. Bewusst
+  so gelassen (Änderung an `stellungen` verschöbe Zwillinge und Abdeckung kurz vor Schluss).
+- **Zugkarte** („Wiederholung“ in der geführten Einheit; frischer Stand, eine Karte 3.Lc4 vor 20 Tagen über `lernen.js` verbucht):
+  erscheint nach Musterblitz und Taktik, die ohne Antwort auslaufen (gut 2 min). Zielzeile sichtbar. Tipp in drei Stufen:
+  „Sc6 war sein letzter Zug.“ → „Diese Figur zieht.“ (Feld markiert) → „Gesucht ist: Lc4.“; 3.Lc4 angenommen mit Warum und Plan.
+  Während der Vorführung danach (Spur zg) ragt die letzte Blase unter den Rand – der bekannte `say()`-Befund (wiring), nicht
+  in Dateien der Spur ru. Keine Seitenfehler in allen drei Teilen.
 
 ## Nächster Schritt
 
