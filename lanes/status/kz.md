@@ -2,7 +2,7 @@
 
 ## Stand
 
-- KZ.1 erledigt (8666a10, bereit). `zugang.js`: Zugänge mit eigenen Schlüsseln (`<alt>@<id>`), erster Zugang unverändert;
+- KZ.1 erledigt (bereit 1287503; Arbeit in 8666a10, Import in eigener Zeile danach). `zugang.js`: Zugänge mit eigenen Schlüsseln (`<alt>@<id>`), erster Zugang unverändert;
   ohne zweiten Zugang schreibt das Modul nichts. „Wer spielt?“ per Top-Level-Await vor allen anderen Modulen
   (kein Neuladen beim Start). Verwaltung in den Einstellungen (Anlegen, Ändern, Löschen mit Rückfrage), Hürde
   (Rechenfrage) beim Wechsel vom Kinderzugang zum ersten und für die Verwaltung aus einem Kinderzugang.
@@ -22,6 +22,17 @@
 - Bis KZ.2 sieht ein Kinderzugang die normale App mit leerem Stand.
 - `sc-engine` (Wahl der Engine) und die Caches bleiben gerätweit.
 - `docs/kinder.md` kommt mit KZ.7.
+
+## Abweichung von den Grenzen
+
+- `tests/te.test.mjs` Zeile 159: Die Regex nagelte `localStorage.setItem('sc-kompetenz',…)` wörtlich fest; sie lässt jetzt
+  auch `Zu.sk('sc-kompetenz')` zu. Nötig, weil der Schlüssel über zugang.js läuft; Absicht des Tests bleibt.
+
+## Bekannte Grenzen
+
+- Ein Link `#plan=…` oder `#profil=…`, geöffnet während ein Kinderzugang aktiv ist, bleibt ungenutzt in der Adresse stehen
+  (wird still übergangen). Später: Adresse trotzdem bereinigen und auf den ersten Zugang verweisen.
+- Nur Stockfish läuft in Workern; app-Module mit Speicher werden dort nicht geladen (sonst fiele zugang.js auf den ersten Zugang zurück).
 
 ## Nächster Schritt
 

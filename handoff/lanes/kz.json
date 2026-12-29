@@ -1,14 +1,17 @@
 {
   "lane": "kz",
-  "ready": "8666a10",
+  "ready": "1287503",
   "ready_base": "9208bb8",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "sw.js: Cache-Version C (und FASSUNG in app.js) erhöhen – neue Dateien zugang.js und kinder/kinder.css stehen in F (1 Zeile je Datei)",
-    "tests/te.test.mjs Zeile 159: Regex lässt jetzt auch localStorage.setItem(Zu.sk('sc-kompetenz'),…) zu (nötig, weil der Schlüssel über zugang.js läuft; schon im Commit, bitte nur zur Kenntnis)"
+    "sw.js: Cache-Version C (und FASSUNG in app.js) erhöhen – neue Dateien zugang.js und kinder/kinder.css stehen in F (1 Zeile je Datei)"
   ],
   "questions": [],
   "next": "KZ.2 Kinderansicht: kinder/ansicht.js (DOM) + kinder/kinder.css. Startseite für Zugänge mit Altersgruppe (Zu.istKind(Zu.aktuell())): großer nächster Schritt, darunter Weg, Spielen, Aufgaben, Für Eltern; Tippflächen >= 56 px; Probedaten gegen die Schnittstelle in TASKS.md (stufen.js von KL), solange sie nicht auf main liegen. In app.js nur den Einstieg (wenn Kinderzugang: Kinderansicht statt tab('home')) – co arbeitet dort parallel.",
-  "round": {"turns": 45, "minutes": 40, "account": "c1"}
+  "round": {
+    "turns": 45,
+    "minutes": 40,
+    "account": "c1"
+  }
 }
