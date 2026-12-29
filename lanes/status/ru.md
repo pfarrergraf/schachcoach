@@ -4,7 +4,7 @@ Stand: 29. Dezember 2026, 05:00 · Konto c3 (claude, opus) · Branch `ru`
 
 ## Fortschritt
 
-RU.1 bis RU.3 und RU.9 fertig (4 von 9). Gate grün: `node --test tests/*.test.mjs` 715 von 715, `node tools/check.mjs` in
+RU.1 bis RU.3 und RU.9 fertig (4 von 9). Gate grün: `node --test tests/*.test.mjs` 717 bestanden, 1 übersprungen (echte linien-wert.json fehlt noch), `node tools/check.mjs` in
 Ordnung (3 Hinweise, schon auf `main`). `ready` bleibt `null` bis RU.6 (RU.3 ist gemergt).
 
 ## RU.1: Verwandte finden (`unterschied.js`, Commit 73aa53a)
@@ -72,7 +72,7 @@ Ordnung (3 Hinweise, schon auf `main`). `ready` bleibt `null` bis RU.6 (RU.3 ist
 - Neue ctx-Felder für `musterLauf`: `ru` (unterschied.json, app.js lädt sie vor der Karte mit `need`) und
   `widerlege(fen, san)` (in `ctxB`). Feste Sätze der Karte: `KARTE` in `unterschied.js` (für RU.6).
 
-## RU.9: Buch und Engine (`kette.js` 5a, `baum.js` 3a, Commit 9f15560)
+## RU.9: Buch und Engine (`kette.js` 5a, `baum.js` 3a, Commits 9f15560, b89d14d)
 
 - **Daten.** `linien-wert.json` (Spur bt) lag am 29.12. nicht auf `main`. app.js lädt sie freiwillig (`lwert()`, 404 → `null`,
   nicht in `sw.js`). Format nach bt `docs/buch-und-engine.md`: `h[th]` = Bewertung und Tiefe am Buchende, `ez` am Linienende,
@@ -87,6 +87,9 @@ Ordnung (3 Hinweise, schon auf `main`). `ready` bleibt `null` bis RU.6 (RU.3 ist
   (Linien, Buchtiefe kürzeste/mittlere/längste, Bewertung), nur Systeme im Repertoire.
 - **Gesprochen.** Text mit Zahlen sichtbar, gesprochen nur feste Sätze: `Kt.RU9_SAETZE` (28) plus die schon vertonten
   „Bis Zug n ist das Theorie.“ und „Danach schlägt die Engine den Zug vor: …“.
+- Antippen schreibt in die Zeile `[data-zi]` und spricht über `ctx.ton` (keine Blase, sonst kürzt `say()` die Liste weg);
+  die Blockliste ist nur antippbar, solange „Ich habe sie“ wartet. `tests/ru9.test.mjs` prüft die echte `linien-wert.json`,
+  sobald sie auf main liegt (bis dahin übersprungen).
 - Annahme: Bewertung je Zug „danach“ = Bewertung vor dem Zug minus Verlust `v` (Sicht des Ziehenden).
 
 ## Nächster Schritt

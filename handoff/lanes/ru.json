@@ -7,14 +7,14 @@
     "sw.js / app.js: Cache-Name C in sw.js und FASSUNG in app.js anheben (nächste Fassung), weil unterschied.js und unterschied.json neu in der Dateiliste stehen und baum.js/app.js/kette.js geändert sind (2 Zeilen). linien-wert.json erst in die sw.js-Liste, wenn sie auf main liegt (Spur bt); bis dahin lädt app.js sie freiwillig (lwert(), 404 -> null)",
     "tools/stimme.mjs: RU.9 feste Sätze aufnehmen, 28 Sätze: import * as Kt from '../kette.js'; for(const t of Kt.RU9_SAETZE)add('coach',t) (1 Zeile)",
     "docs/baum.md: ctx von musterLauf um ru (unterschied.json) und widerlege(fen, san) -> Folge aus widerlegung.js ergänzen; Muster-Karten sprechen Titel/Text/Falle, Erklärkette und Knopf 'Unterschied zeigen' (Details lanes/status/ru.md, RU.3) (3 Zeilen)",
-    "docs/baum.md + docs/kette.md: RU.9 – ctx bekommt wert (linien-wert.json oder null), ctxB zusätzlich idx und imRep; Kofferpacken-Zugliste antippbar mit Buchende-Marke, Sparring-Zugliste am Ende, Übersicht 'Buch und Engine je System' in baumWahl; Funktionen buchende/zugInfo/uebersicht/RU9_SAETZE (kette.js 5a), baumZugInfo/buchendeBaum/sparZuege/buchUebersicht (baum.js 3a) (je 3 Zeilen)",
+    "docs/baum.md + docs/kette.md: RU.9 – ctx bekommt wert (linien-wert.json oder null), ctxK/ctxB zusätzlich ton (Sprechen ohne Blase), ctxB idx und imRep; Kofferpacken-Zugliste antippbar mit Buchende-Marke, Sparring-Zugliste am Ende, Übersicht 'Buch und Engine je System' in baumWahl; Funktionen buchende/zugInfo/uebersicht/RU9_SAETZE (kette.js 5a), baumZugInfo/buchendeBaum/sparZuege/buchUebersicht (baum.js 3a) (je 3 Zeilen)",
     "tests/be.test.mjs (Spur be, BE.3): verlangt, dass jedes say() im Sparring stumm ist (v===null). Deshalb spricht RU.9 das Buchende im Sparring über ask(). Falls der Test nur Begleiter-Sätze meinen soll: Prüfung auf Begleiter-Sätze einschränken, dann kann RU.6 das Buchende direkt sprechen (1 Zeile)"
   ],
   "questions": [],
   "next": "RU.4 (TASKS Abschnitt RU): Sparring (baum.js baumSparring), Kofferpacken (kette.js zugSpielen) und Repertoire-Zugkarten in app.js: (a) Tipp in Stufen – erst Merkmal ('Woran erkennst du die Stellung?', aus unterschied.json merkmal), dann Figur (hint auf Startfeld), dann Zug; (b) nach falschem Zug prüfen, ob er der Zug einer Verwandten ist (unterschied.js: Verwandte der Stellung, deren Zug == gespielter Zug) -> Verwechslung benennen mit Unterschied und Grund (dortHier/hierDort), sonst wie bisher erklaere; (c) nach richtigem Zug in Stellung mit Verwandten kurzer Unterschied-Satz, höchstens einmal je Stellung und Tag (Merker im Lernstand), keine zusätzliche Bestätigung. Hinweise: unterschied.js in baum.js nur dynamisch laden (await import), statisch ist ein Ladering (Statusbericht RU.3). ctx.ru = unterschied.json kommt in ctxB nur für musterLauf; für Sparring/Kofferpacken in app.js (nur Repertoire-Stellen, Spur be arbeitet dort auch) need('unterschied','unterschied.json',null) laden und als ru übergeben. BE.3-Test: say() im Sparring muss stumm sein (v null) – gesprochene Sätze im Sparring über ask() oder Integrator fragen (wiring). Tests tests/ru4*.test.mjs. Danach RU.5, dann RU.6 (ready setzen).",
   "round": {
-    "turns": 60,
-    "minutes": 75,
+    "turns": 75,
+    "minutes": 90,
     "account": "c3"
   }
 }
