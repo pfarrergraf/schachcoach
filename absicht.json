@@ -19,5 +19,10 @@
 "rnbqkbnr/pp1ppppp/2p5/8/2B1P3/8/PPPP1PPP/RNBQK1NR b KQkq -":{"t":"Der Läufer c4 blickt auf f7, das nur dein König deckt; mit Dh5 oder Df3 käme ein zweiter Angreifer dazu.","s":"caro"},
 "rnbqkbnr/pp2pppp/2p5/3P4/3P4/8/PPP2PPP/RNBQKBNR b KQkq -":{"t":"Weiß löst die Spannung im Zentrum und hat damit die halboffene e-Linie; danach entwickelt er sich meist mit Sf3, Sc3 und Ld3.","s":"caro"},
 "rnbqkbnr/pp1ppppp/2p5/8/4P3/2N5/PPPP1PPP/R1BQKBNR b KQkq -":{"t":"Weiß entwickelt zuerst den Springer c3 und lässt den d-Bauern noch stehen; Sf3 und d4 hält er sich offen.","s":"caro"},
-"rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq -":{"t":"Weiß hat mit dem Bauern d4 und dem Springer e4 die Mitte besetzt und will sich mit Sf3 und Ld3 oder Lc4 schnell entwickeln.","s":"caro"}
+"rnbqkbnr/pp2pppp/2p5/8/3PN3/8/PPP2PPP/R1BQKBNR b KQkq -":{"t":"Weiß hat mit dem Bauern d4 und dem Springer e4 die Mitte besetzt und will sich mit Sf3 und Ld3 oder Lc4 schnell entwickeln.","s":"caro"},
+"rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq -":{"t":"Weiß besetzt mit dem Bauern d4 das Zentrum, deckt e5 und c5 und öffnet dem Läufer c1 den Weg; meist folgen c4, Lf4 oder Sf3.","s":"slav"},
+"rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq -":{"t":"Weiß greift mit dem Bauern c4 deinen Bauern d5 an und will mit cxd5 den Flügelbauern gegen deinen Mittelbauern tauschen; am häufigsten folgt Sc3.","s":"slav"},
+"rnbqkbnr/ppp1pppp/8/3p4/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq -":{"t":"Weiß spielt das London-System: Der Läufer f4 ist schon draußen, bevor e3 ihn einsperren würde; danach baut Weiß meist mit e3 und Sf3 auf.","s":"slav"},
+"rnbqkbnr/ppp1pppp/8/3p4/3P4/5N2/PPP1PPPP/RNBQKB1R b KQkq -":{"t":"Der Springer f3 deckt d4 und hält e5 unter Kontrolle; ob e3, Lf4 oder c4 folgt, lässt Weiß noch offen.","s":"slav"},
+"rnbqkbnr/pp2pppp/2p5/3p4/2PP4/2N5/PP2PPPP/R1BQKBNR b KQkq -":{"t":"Der Springer c3 greift zusammen mit dem Bauern c4 deinen Bauern d5 an und deckt das Feld e4; am häufigsten folgt Sf3.","s":"slav"}
 }

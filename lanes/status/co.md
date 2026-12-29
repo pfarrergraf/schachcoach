@@ -391,12 +391,19 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   im Weg schwach (2:1). Gegenproben (Weg ohne genannten Zug, Feld fehlt) schlagen fehl. Zweiter Durchgang: Dativ („der Dame und dem
   Läufer f1“), „Der Springer e5 steht schon früh in der Mitte“ statt „springt“, „f7, das nur dein König deckt“.
 - **Abdeckung nach Scheibe 2:** 35/390, gewichtet **38,6 %** (Absicht 21, Baum 4, Begleiter 10); Caro-Kann 10/40.
+- **Scheibe 3: Slawisch 5 von 5** (Gegner ist Weiß). Folgezüge aus `vorrat/london.json` (nach 1.d4 d5: c4 29 %, Lf4 26 %, Sf3 16 %;
+  nach 2.Lf4 Sf6: e3 59 %, Sf3 25 %), `vorrat/ander.json` (nach 2.Sf3 c6: e3, Lf4, Sc3, c4) und `vorrat/slaw.json` (nach 2.c4 c6:
+  Sc3 49 %; nach 3.Sc3 Sf6: Sf3 37 %) – darum „am häufigsten Sc3“ bzw. „Sf3“, nach 2.Sf3 kein „oft“, nur „lässt Weiß noch offen“.
+  Nicht verraten: kein d5 vor ...d5, kein c6 vor ...c6, kein f6 und kein Lg5 vor ...Sf6. Nach 3.Sc3 kein „gegen d5“ (2 Angreifer,
+  2 Verteidiger), nur „greift an“. Gegenproben (Weg-Zug fehlt, Feld fehlt) schlagen fehl. Zweiter Durchgang: Zeitform beim Läufer
+  f4 („ist schon draußen, bevor e3 ihn einsperren würde“), „deckt das Feld e4“.
+- **Abdeckung nach Scheibe 3:** 40/390, gewichtet **44,2 %** (Absicht 26, Baum 4, Begleiter 10); Slawisch 6/60.
 - **Offen:** Sparring (`baum.js`) ruft `gegnerAufbau` bisher nicht auf, eine „Namenskarte“ gibt es im Code nicht (gemeint ist
   vermutlich die Ansage des Namens in Sparring oder Musterkarte); der Zugriff dort kommt in einer späteren Scheibe. CO.12 bleibt
   offen, bis alle 60 Sätze stehen und der Zugriff überall läuft.
 
 ## Nächster Schritt
 
-CO.12 Scheibe 3: Slawisch, 5 Sätze für `ZIEL.slav` in `tests/coachpartie-absicht12.test.mjs` (Gegner ist Weiß, Züge ohne Punkte), je
-mit Prüfeintrag in `PRUEF`, dann `FERTIG` um 'slav' ergänzen; danach Italienisch (23, Gegner Schwarz), Sizilianisch (11); zuletzt
-Sparring und Namensansage an `gegnerAufbau` anschließen. Genaueres im Beiblatt unter `next`.
+CO.12 Scheibe 4: Italienisch, 23 Sätze für `ZIEL.ital` in `tests/coachpartie-absicht12.test.mjs` (Gegner ist Schwarz, Züge mit
+„...“), je mit Prüfeintrag in `PRUEF`, dann `FERTIG` um 'ital' ergänzen; danach Sizilianisch (11); zuletzt Sparring und
+Namensansage an `gegnerAufbau` anschließen. Genaueres im Beiblatt unter `next`.

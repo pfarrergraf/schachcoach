@@ -18,7 +18,7 @@ const ZIEL={
   'e4 e6 d4 d5 e5 c5','e4 d6','e4 e5 Nf3 d6 d4 exd4','e4 d5 exd5 Qxd5 Nc3 Qa5','e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6','e4 d5 exd5 Qxd5 Nc3 Qd8','e4 g6'],
  bdrachen:['e4 c5 Nf3','e4 c5 Bc4','e4 c5 Nf3 Nc6 d4','e4 c5 Nf3 Nc6 Bc4','e4 c5 d4','e4 c5 Nc3','e4 c5 Nf3 Nc6 Bb5','e4 c5 c3',
   'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6','e4 c5 Nf3 Nc6 Nc3','e4 c5 Nf3 Nc6 c3']};
-const FERTIG=['london','caro'];
+const FERTIG=['london','caro','slav'];
 
 // Prüfeintrag je Pfad: wege = Züge des Gegners (englisch), der Reihe nach legal; jeder Zug „...X“ im Satz steht in einem Weg.
 // felder = alle Felder des Satzes außerhalb der Züge; pruef(st) prüft sie am Brett (st(weg) = Stellung nach den Zügen des Weges).
@@ -71,7 +71,20 @@ const PRUEF={
   assert.deepEqual(c.get('e7'),{type:'p',color:'b'},'e-Linie halboffen für Weiß')}},
  'e4 c6 Nc3':{wege:[['Nf3'],['d4']],felder:['c3'],pruef:st=>assert.deepEqual(st([]).get('d2'),{type:'p',color:'w'})},
  'e4 c6 d4 d5 Nc3 dxe4 Nxe4':{wege:[['Nf3','Bd3'],['Nf3','Bc4']],felder:['d4','e4'],pruef:st=>{
-  const c=st([]);assert.equal(c.get('e4')?.color,'w');for(const f of ['f1','g1'])assert.ok(c.get(f),f+' noch nicht entwickelt')}}};
+  const c=st([]);assert.equal(c.get('e4')?.color,'w');for(const f of ['f1','g1'])assert.ok(c.get(f),f+' noch nicht entwickelt')}},
+ // Slawisch: Gegner ist Weiß, Züge ohne Punkte
+ 'd4':{wege:[['c4'],['Bf4'],['Nf3']],felder:['d4','e5','c5','c1'],pruef:st=>{const c=st([]);for(const f of ['e5','c5'])assert.ok(deck(c,f,'w').includes('d4'),f);
+  assert.ok(tausch(c).moves({square:'c1'}).includes('Bf4'),'Läufer c1 frei')}},
+ 'd4 d5 c4':{wege:[['cxd5'],['Nc3']],felder:['c4','d5'],pruef:st=>{assert.ok(deck(st([]),'d5','w').includes('c4'));
+  const c=st(['cxd5']);assert.ok(!'12345678'.split('').some(r=>c.get('c'+r)?.type=='p'&&c.get('c'+r)?.color=='w'),'Flügelbauer weg, d5 weiß');
+  assert.deepEqual(c.get('d5'),{type:'p',color:'w'})}},
+ 'd4 d5 Bf4':{wege:[['e3','Nf3']],felder:['f4'],pruef:st=>{assert.deepEqual(st([]).get('f4'),{type:'b',color:'w'});
+  // e3 schließt die Diagonale c1–h6: ein Läufer auf c1 käme nur noch nach d2; der Läufer f4 bleibt beweglich
+  const c=st(['e3']),d=new Chess(c.fen());d.remove('f4');d.put({type:'b',color:'w'},'c1');assert.deepEqual(tausch(d).moves({square:'c1'}),['Bd2']);
+  assert.ok(tausch(st(['e3','Nf3'])).moves({square:'f4'}).length>3)}},
+ 'd4 d5 Nf3':{wege:[['e3'],['Bf4'],['c4']],felder:['f3','d4','e5'],pruef:st=>{const c=st([]);for(const f of ['d4','e5'])assert.ok(deck(c,f,'w').includes('f3'),f)}},
+ 'd4 d5 c4 c6 Nc3':{wege:[['Nf3']],felder:['c3','c4','d5','e4'],pruef:st=>{const c=st([]);assert.deepEqual(deck(c,'d5','w').sort(),['c3','c4']);
+  assert.ok(deck(c,'e4','w').includes('c3'))}}};
 
 const ENG={S:'N',L:'B',T:'R',D:'Q',K:'K'},engl=z=>ENG[z[0]]?ENG[z[0]]+z.slice(1):z;
 // Züge im Satz: Schwarz als Gegner mit „...X“; Weiß als Gegner ohne Punkte (wie die Notizen des Baums: „mit e3 und Lxc4“) – Figurenzüge,

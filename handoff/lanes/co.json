@@ -1,7 +1,7 @@
 {
  "lane": "co",
- "ready": "a7d96b1",
- "ready_base": "fca87dd",
+ "ready": "9c71d64",
+ "ready_base": "af90f69",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -14,8 +14,8 @@
  "questions": [],
  "next": "CO.12 Scheibe 3 (Slawisch, 5 Sätze; Gegner ist Weiß, wir Schwarz). Ziel-Liste eingefroren in tests/coachpartie-absicht12.test.mjs (ZIEL.slav: 'd4','d4 d5 c4','d4 d5 Bf4','d4 d5 Nf3','d4 d5 c4 c6 Nc3'). Ablauf wie Scheibe 2 (Caro): (1) `node /tmp/co12-luecken.mjs slav 5` gibt soll und FEN (fehlt /tmp: abdeckung() aus tools/co-absicht.mjs, Felder soll/fen/pfad). Folgezüge des Gegners mit Häufigkeit aus vorrat/slaw.json nachsehen (k[<EPD>].z: m, a, f), nicht aus dem Gedächtnis; Skript dafür war /tmp/co12/vor.mjs (liest vorrat/caro.json – Datei tauschen). (2) Sätze in JSON {\"slav\":{\"<pfad>\":\"<Satz>\"}} und per kleinem Skript in absicht.json eintragen (Schlüssel Co.epd(new Chess nach pfad).fen()), s='slav'; Zeilenformat der Datei: eine Zeile je Eintrag. Regeln: Weiß als Gegner -> Züge OHNE Punkte in deutscher Notation (Sf3, c4, Lf4; der Test verbietet '...' bei Weiß und englische Figuren); bloße Bauernzüge zählt der Test nur als Zug, wenn sie in einem Weg stehen, sonst als Feld. Jede Behauptung gilt in der Stellung nur mit Zügen des Gegners (ohne eigenen Zug); 'gegen X'/'zielt auf X' = angegriffen und schwach() im Weg; den soll-Zug nie nennen (enthaelt zerlegt auch an Punkten: das Feld des soll-Zugs gar nicht schreiben) und nicht andeuten; kein 'kann', '?', 'Falle', 'Achtung', 'Wege'; ≤200 Zeichen, ≤2 Sätze; Figur direkt vor Feld = steht jetzt dort. (3) PRUEF je Pfad {wege, felder, pruef} wie bei den Caro-Einträgen; FERTIG um 'slav' ergänzen; Untergrenze in tests/coachpartie-absicht.test.mjs (heute >=35) auf die gezählte Zahl anheben. Gegenprobe: einen Weg-Zug weglassen -> Test muss fehlschlagen. (4) Zweiter Durchgang nur Richtigkeit und Sprache. (5) Abdeckung nachher (`node tools/co-absicht.mjs 5`, Kopfzeilen) in lanes/status/co.md und docs/coachpartie.md (Stand-Zeilen CO.12 und Abdeckung zählen), wiring-Zahl der Sätze (heute 21) anpassen. Danach Italienisch (23, Gegner Schwarz, '...X'), Sizilianisch/bdrachen (11). Zuletzt: Sparring (baum.js) und die Namensansage (Sparring/Musterkarte; eine 'Namenskarte' gibt es im Code nicht) an Co.gegnerAufbau mit absicht anschließen, erst dann CO.12 in TASKS.md abhaken.",
  "round": {
-  "turns": 30,
-  "minutes": 35,
+  "turns": 45,
+  "minutes": 50,
   "account": "c1"
  }
 }
