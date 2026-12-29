@@ -22,6 +22,10 @@
 //    Bewertung um mindestens KLAR_CP für den Lernenden verbessert (Falle des Lernenden), oder in einer Lektion der Art 'avoid' ein
 //    falscher Zug des Lernenden (Feld `w`), der mindestens KLAR_CP kostet (Falle des Gegners). Ein Matt, das in derselben Stellung
 //    endet wie eine Falle, entfällt (die Falle zeigt es schon); jeder Titel einmal je Eintrag. Höchstens MATTS_MAX Einträge: eigene zuerst, darin Matts vor Fallen, dann der kürzere Weg.
+// 7. moegl (VT.8 a): in jeder Stellung, in der ein Weg von „Mehr wissen“ nach einem Zug fragt (nach jeder Antwort des Gegners,
+//    vor jedem eigenen Zug der Verwertung, vor jedem Zug der Seite einer Falle oder eines Matts), alle legalen Züge mit Wert und
+//    Folge (MultiPV über alle Züge, Tiefe ALLE_TIEFE); so urteilt der Ablauf über jeden gespielten Zug ohne Rechnung im Browser.
+//    Cache in vertiefung-wert.json unter alle ({tiefe, w:{<EPD>:[{cp, pv:[uci]}]}}).
 // 6. versuch: Hat der Lernende zuletzt geschlagen und greift eine Antwort das Feld an: zurück. Sonst die erste Antwort ohne
 //    Schlag, deren Stein einen eigenen Stein angreift (der wertvollste): Angriff. Sonst die erste Falle des Gegners. Sonst keiner.
 import fs from 'fs';import path from 'path';import {fileURLToPath,pathToFileURL} from 'url';
@@ -29,7 +33,7 @@ import {Chess} from '../chess.js';import * as Vt from '../vertiefung.js';import 
 import {LESSONS} from '../lessons.js';import {FOLGEN,bilder} from '../folgen.js';import {NAMEN,PERSON} from '../warum.js';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-export const R={TIEFE:22,FAEDEN:16,HASH:2048,FOLGE:4,MATERIAL_MIN:3,MATTS_MAX:3,PV:16};
+export const R={TIEFE:22,FAEDEN:16,HASH:2048,FOLGE:4,MATERIAL_MIN:3,MATTS_MAX:3,PV:16,ALLE_TIEFE:18,ALLE_PV:1+Wl.K.WEG_MAX};
 // Pilot (TASKS.md VT): Englund-Gambit nach 2.dxe5; London gegen 2...c5 (...Db6 hat dort 2 %, die Falle nach ...Db6 Sc3 steht unter
 // matts); London gegen ...Ld6; Caro-Kann Vorstoß nach 3...Lf5 (der Lernende hat Schwarz).
 export const PILOT=[{zuege:'d4 e5 dxe5',seite:'w'},{zuege:'d4 d5 Bf4 c5 e3',seite:'w'},{zuege:'d4 d5 Bf4 Nf6 e3 e6 Nf3',seite:'w'},{zuege:'e4 c6 d4 d5 e5 Bf5',seite:'b'}];
@@ -59,6 +63,11 @@ export async function main(){
   E??=await open({threads:R.FAEDEN,hash:R.HASH});const [r]=await E.analyse(fen,{depth:R.TIEFE});
   const pv=matt(r.cp)?r.pv:r.pv.slice(0,R.PV);W.w[k]={cp:r.cp,pv};if(++neu%10==0)sichere();console.error('  ',k,r.cp,pv.slice(0,3).join(' '));return W.w[k]};
  const sanUci=(fen,u)=>Wl.zug(fen,u)?.san;
+ // alle legalen Züge einer Stellung (Regel 7), cp aus Sicht der Seite am Zug, pv ab dem Zug
+ if(W.alle?.tiefe!=R.ALLE_TIEFE)W.alle={tiefe:R.ALLE_TIEFE,w:{}};
+ const alleZuege=async fen=>{const k=Vt.epd(fen);if(W.alle.w[k])return W.alle.w[k];if(new Chess(fen).moves().length==0)return null;
+  E??=await open({threads:R.FAEDEN,hash:R.HASH});const L=await E.analyse(fen,{depth:R.ALLE_TIEFE,multi:99});
+  W.alle.w[k]=L.map(l=>({cp:l.cp,pv:l.pv.slice(0,R.ALLE_PV)}));sichere();console.error('   alle',k,L.length);return W.alle.w[k]};
  const D={v:Vt.V,erzeugt:new Date().toISOString().slice(0,10),sf:{tiefe:R.TIEFE},e:{}};
  for(const P of PILOT){const g0=Vt.spiele(P.zuege),s0=g0.fen,key=Vt.epd(s0),ich=P.seite,er=anders(ich);
   console.error(P.zuege);
@@ -120,12 +129,23 @@ export async function main(){
   else{for(const a of A){const m=Wl.zug(s0,a.zug);if(m.captured)continue;const B=Bg.brett(m.after);
     const z=Bg.angriffe(B,m.to).filter(q=>B[q]?.c==ich&&B[q].t!='k').sort((p,q)=>Bg.WERT[B[q].t]-Bg.WERT[B[p].t])[0];if(z){e.versuch={t:'angriff',z};break}}
    const F=(e.matts||[]).find(M=>M.seite==er&&M.art=='falle');if(!e.versuch&&F)e.versuch={t:'falle',titel:F.titel}}
+  // Werte aller Züge an jeder Frage (Regel 7)
+  const fragen=new Map,frage=fen=>fragen.set(Vt.epd(fen),fen);
+  for(const a of A)frage(Wl.zug(s0,a.zug).after);
+  {let fen=s0;for(const x of e.verwertung.schritte){const m=Wl.zug(fen,x.zug);if(m.color==ich)frage(fen);fen=m.after}}
+  for(const M of e.matts||[]){let fen=Vt.spiele(M.ab||'',s0).fen;for(const z of M.folge.split(' ')){const m=Wl.zug(fen,z);if(m.color==M.seite)frage(fen);fen=m.after}}
+  e.moegl={};
+  for(const [k,fen] of fragen){const L=await alleZuege(fen);if(!L)continue;
+   e.moegl[k]={t:R.ALLE_TIEFE,z:L.map(l=>{const c=new Chess(fen),s=[];for(const u of l.pv.slice(0,R.ALLE_PV)){const m=Wl.zug(c.fen(),u);if(!m)break;c.move(m.san);s.push(m.san)}
+    return[s[0],l.cp,s.slice(1).join(' ')]})}}
   // Prüfung
   const fe=Vt.pruefe(e,key,{openings:O,human:H,traps:T,lektionen:LESSONS,folgen:FOLGEN,person:[NAMEN,PERSON]});
   if(fe.length){console.error('FEHLER',P.zuege,fe);process.exitCode=1}
   D.e[key]=e}
  E?.close();sichere();
- fs.writeFileSync(path.join(ROOT,'vertiefung.json'),JSON.stringify(D,null,1)+'\n');
+ // moegl je Stellung auf einer Zeile (sonst eine Zeile je Zahl)
+ const M=[],txt=JSON.stringify(D,(k,v)=>k=='z'&&Array.isArray(v?.[0])?'\u0000'+(M.push(v)-1):v,1).replace(/"\\u0000(\d+)"/g,(_,i)=>JSON.stringify(M[i]));
+ fs.writeFileSync(path.join(ROOT,'vertiefung.json'),txt+'\n');
  console.error('geschrieben:',Object.keys(D.e).length,'Einträge,',neu,'neue Rechnungen; Sätze für die Stimme:',Vt.texte(D).length);
 }
 if(import.meta.url==pathToFileURL(process.argv[1]).href)await main();

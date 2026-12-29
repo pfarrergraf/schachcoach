@@ -81,9 +81,10 @@ async function main(){const out={v:1};
  const z={stellungen:0,merkmal:0,jetzt:0,verwandte:0,dortHier:0,hierDort:0,beide:0,auch:0,kostet:0,folge:0,nicht:0};
  for(const B of BAEUME){const S=U.stellungen(B),M=VERW.get(B.farbe),o={};
   for(const a of S.liste){const k=U.kontext(B,a.id),e=U.epd(a.fen),E={z:a.zt};z.stellungen++;
-   // Merkmal: begleiter.json (Gegnerplan) zuerst, dann sein letzter Zug; nie mit dem eigenen Zug oder seinem Zielfeld
-   const bg=B.seite=='w'?BEGL.e?.[e]?.gegnerplan:null,texte=[...(KARTE.get(B.farbe).get(a.id)||[]).map(t=>({q:'karte',text:t})),...(B.K[a.id].no?.p?[{q:'notiz',text:B.K[a.id].no.p}]:[])];
-   const m=U.merkmale(k,{begleiter:bg,texte}).find(b=>{const t=U.merkmalSatz(k,b);return passt(t)&&!verraet(t,a)});if(m){E.m=m;z.merkmal++}
+   // Merkmal: begleiter.json (Gegnerplan) zuerst, dann sein letzter Zug; nie mit dem eigenen Zug oder seinem Zielfeld. RU.10: auf
+   // Kartenstellungen nie ein Satz aus dem Kartentext (die Karte zeigt ihn schon, das Merkmal fehlte dort vor der Frage)
+   const kt=KARTE.get(B.farbe).get(a.id)||[],bg=B.seite=='w'?BEGL.e?.[e]?.gegnerplan:null,texte=B.K[a.id].no?.p?[{q:'notiz',text:B.K[a.id].no.p}]:[];
+   const m=U.merkmale(k,{begleiter:bg,texte}).find(b=>{const t=U.merkmalSatz(k,b);return passt(t)&&!verraet(t,a)&&!kt.some(x=>x.includes(t))});if(m){E.m=m;z.merkmal++}
    // jetzt: bis zu zwei Sätze; was der Zug tut, aus warum.json, wenn die Stellung dort steht (Bausteine werden neu geprüft)
    const wj=WARUM.e?.['z|'+e+'|'+a.zug]?.b?.filter(b=>U.pruefeJ(k,{t:'w',b:[b]})),J=U.jetztKandidaten(k,{weiter:weiter(B,a.id),w:wj?.length?wj:null});
    const feld=b=>b.t=='sicher'||b.t=='gedeckt',j=[];

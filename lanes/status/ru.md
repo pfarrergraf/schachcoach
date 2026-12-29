@@ -1,11 +1,13 @@
 # Spur RU – Status
 
-Stand: 29. Dezember 2026, 03:00 · Konto c3 (claude, opus) · Branch `ru`
+Stand: 29. Dezember 2026, 06:30 · Konto c1 (claude, opus) · Branch `ru`
 
 ## Fortschritt
 
-RU.1 bis RU.3 fertig (3 von 9). Gate grün: `node --test tests/*.test.mjs` 699 von 699, `node tools/check.mjs` in Ordnung
-(3 Hinweise, schon auf `main`). `ready` steht auf dem RU.3-Commit (Abschnitt RU: ready nach RU.3 und nach RU.6).
+RU.1 bis RU.3, RU.9 und RU.10 fertig (5 von 11). main hereingeholt (eb70179, Konflikt in app.js: coach-Zweig und „Linien festigen“ von main,
+`lwert()` von RU.9). TE.7: GRUND `app.js` um +301 Byte gzip nachgezogen (RU.9/RU.10, wie der Testkommentar verlangt). Gate auf eb70179 grün:
+`node --test tests/*.test.mjs` 916 bestanden, 1 übersprungen, `node tools/check.mjs` in Ordnung (3 Hinweise). `ready` = 1f39d72 (dazu nur
+`tests/ru-sicht.mjs`, das kein Gate-Schritt liest).
 
 ## RU.1: Verwandte finden (`unterschied.js`, Commit 73aa53a)
 
@@ -72,7 +74,49 @@ RU.1 bis RU.3 fertig (3 von 9). Gate grün: `node --test tests/*.test.mjs` 699 v
 - Neue ctx-Felder für `musterLauf`: `ru` (unterschied.json, app.js lädt sie vor der Karte mit `need`) und
   `widerlege(fen, san)` (in `ctxB`). Feste Sätze der Karte: `KARTE` in `unterschied.js` (für RU.6).
 
+## RU.9: Buch und Engine (`kette.js` 5a, `baum.js` 3a, Commits 9f15560, b89d14d)
+
+- **Daten.** `linien-wert.json` (Spur bt) lag am 29.12. nicht auf `main`. app.js lädt sie freiwillig (`lwert()`, 404 → `null`,
+  nicht in `sw.js`). Format nach bt `docs/buch-und-engine.md`: `h[th]` = Bewertung und Tiefe am Buchende, `ez` am Linienende,
+  Einstufung `k`. Werte einer Linie gelten nur, wenn `h.length` gleich der Zahl der Halbzüge ist (sonst veraltet → ignoriert).
+- **Ohne bt-Daten** (heute): Buchende aus `th` (geprüft: `q.indexOf('S') == th` für alle Linien), Bewertung nur am
+  **Linienende** (`e`, Tiefe `sf.tiefe` 18) und so benannt; je Zug nur Herkunft, bei eigenen Buchzügen „höchstens `v` schwächer
+  als der beste Zug“. Sparring: `repertoire.json` (`e.q`, `e.v`, `e.ok`, Gegnerkante `a`, `b`, `c`, Tiefe 16).
+- **Anzeige.** Kofferpacken: Zugliste des Blocks antippbar (erst nach dem Vorspielen; in der Prüfung erst auf dem
+  Ergebnisbildschirm), Marke „Buch endet nach Zug n · …“, Satz zum Buchende statt „Danach schlägt die Engine…“ allein.
+  Sparring: Buchende vor dem ersten eigenen Stockfish-Zug (Blase still, gesprochen über die Aufgabenzeile, weil BE.3 alle
+  `say` im Sparring stumm verlangt), Zugliste der Partie am Ende antippbar. Mein Repertoire: „Buch und Engine je System“
+  (Linien, Buchtiefe kürzeste/mittlere/längste, Bewertung), nur Systeme im Repertoire.
+- **Gesprochen.** Text mit Zahlen sichtbar, gesprochen nur feste Sätze: `Kt.RU9_SAETZE` (28) plus die schon vertonten
+  „Bis Zug n ist das Theorie.“ und „Danach schlägt die Engine den Zug vor: …“.
+- Antippen schreibt in die Zeile `[data-zi]` und spricht über `ctx.ton` (keine Blase, sonst kürzt `say()` die Liste weg);
+  die Blockliste ist nur antippbar, solange „Ich habe sie“ wartet. `tests/ru9.test.mjs` prüft die echte `linien-wert.json`,
+  sobald sie auf main liegt (bis dahin übersprungen).
+- Annahme: Bewertung je Zug „danach“ = Bewertung vor dem Zug minus Verlust `v` (Sicht des Ziehenden).
+
+## RU.10: Nachbesserung Musterkarten (`baum.js` `musterLauf`, Commits 80bbfbb, 91a2999)
+
+- (a) Jeder Satz nach dem Zug kommt nach `pause()` (löst den BE.8-Anker). (b) Frage verschwindet mit der Antwort. (c) Urteil mit Abstand
+  (gleich gut, spielbar, ungenau, Fehler), was der Zug zulässt, Folge mit Spieler je Zug auf dem Brett (`ctx.urteile`). (d) Merkmal: 13 von 16
+  Kartenstellungen hatten keins (es stand nur im Kartentext); jetzt nie aus dem Kartentext, alle 16 haben eins. (e) Einleitungssatz beim
+  Vergleich, Folgen über drei Halbzüge werden gespielt.
+- **Browserprüfung** (Playwright, headless Chromium, 390×844, Port 8977, Weiß → Muster-Karten, je Karte ein falscher Zug, dann
+  „Unterschied zeigen“; nach jeder Änderung im Verlauf gemessen, ob die letzte Blase im sichtbaren Teil von `#talk` liegt):
+  - vor 91a2999: 21 von 25 Sätzen ragten 13 px unter den Rand. Ursache: `say()` (app.js) rollt und hängt **danach** den Knopf
+    „Zeig es mir“ an (Spur zg); die Blase wächst unter den Rand. Dazu schrumpft der Verlauf nach dem ersten Satz nach dem Zug um 50 px.
+  - Behebung in `musterLauf`: nach jeder Ausgabe `scrollIntoView({block:'nearest'})` auf den neuesten Satz, dazu ein ResizeObserver auf
+    `#talk` für die Dauer der Karte (meldet sich ab, sobald keine Musterkarte mehr im Verlauf steht).
+  - danach (auch auf dem Merge-Stand eb70179): 25 von 25 und 15 von 15 Sätzen sichtbar; im Lauf mit „g3 geht hier auch …“ 22 Sätze,
+    davon 1 Satz einen Frame lang vor dem Nachrollen gemessen (Messpunkt im requestAnimationFrame, vor dem ResizeObserver desselben
+    Frames), 450 ms später sichtbar (scrollTop 142 → 192). Brett bleibt fest (oben 45 px, `main.scrollTop` 0 in allen Messpunkten).
+    Die Frage ist nach der Antwort in keinem Messpunkt mehr zu sehen.
+- Messskript: `tests/ru-sicht.mjs` (nicht im Gate).
+- Allgemein (nicht nur Musterkarten) gilt der Befund überall, wo `say()` den Knopf anhängt: Vorschlag unter `wiring`.
+- Beobachtung, nicht in RU: „Sa3 ist spielbar.“ und gleich danach „Sa3 kostet hier 1,0 Bauern.“ – die Stufe kommt aus
+  `widerlegung.js` `urteilKurz` (nur lesen); 1,0 Bauern als „spielbar“ wirkt widersprüchlich.
+
 ## Nächster Schritt
 
-RU.9 (nach RU.3 einschieben): `linien-wert.json` der Spur bt liegt noch nicht auf main, also mit `linien.json` (Quelle `q`,
-Buchende `th`, Bewertung `e`) beginnen. Danach RU.4. Einzelheiten im Beiblatt unter `next`.
+RU.4: Sparring, Kofferpacken und Zugkarten des Repertoires – Tipp in Stufen (Merkmal → Figur → Zug), Verwechslung nach falschem
+Zug über `unterschied.js` (in baum.js nur dynamisch laden), kurzer Unterschied-Satz nach richtigem Zug. Was RU.10 für die Musterkarten
+gelöst hat (Pause vor jedem Satz, neuester Satz im Bild, Urteil vor der Folge) gilt dort genauso. Einzelheiten im Beiblatt.

@@ -71,3 +71,12 @@ test('VT.2 Quellen: alle Lektionen und Folgen der Seite, deren Weg durch die Ste
 test('VT.2 Sätze: keine Person, keine offenen Platzhalter; Texte für die Stimme mit de()',()=>{
  const T=Vt.texte(D);assert.ok(T.length>0);
  for(const t of T)assert.doesNotMatch(t,/\{\w+\}/,t)});
+
+test('VT.8 a moegl: je Frage alle legalen Züge mit Wert und Folge, wie in vertiefung-wert.json (alle), Tiefe ab 18',()=>{
+ assert.equal(W.alle.tiefe,R.ALLE_TIEFE);assert.ok(R.ALLE_TIEFE>=Vt.K.MOEGL_TIEFE_MIN);let n=0;
+ for(const [,e] of E)for(const [k,x] of Object.entries(e.moegl||{})){const fen=k+' 0 1',c=new Chess(fen),L=W.alle.w[k];n++;
+  assert.equal(x.t,R.ALLE_TIEFE);assert.ok(L,'Cache kennt '+k);
+  assert.deepEqual(x.z.map(z=>z[0]).sort(),c.moves().sort(),'alle legalen Züge in '+k);
+  for(const [i,[z,cp,f]] of x.z.entries()){assert.equal(cp,L[i].cp,k+' '+z);assert.equal(Wl.zug(fen,L[i].pv[0]).san,z);
+   const g=new Chess(fen);g.move(z);for(const s of f?f.split(' '):[])g.move(s);if(i)assert.ok(cp<=x.z[i-1][1],'beste zuerst')}}
+ assert.ok(n>=20,'Fragen: '+n)});
