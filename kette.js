@@ -124,15 +124,83 @@ export function uebergabe(stand,kat,idx,id,{ok=[],falsch=[],sek=3,jetzt=Date.now
 export function pruefungUebergeben(stand,kat,idx,id,erg,{jetzt=Date.now(),sek=3}={}){const a=auf(idx,id),ok=[];for(let n=1;n<=erg.tiefe;n++)ok.push(n);
  const falsch=erg.tiefe<a.laenge&&erg.fehler?[erg.tiefe+1]:[];return uebergabe(stand,kat,idx,id,{ok,falsch,sek,jetzt})}
 
-// ---------- 6. Oberfläche. ctx = {B, say, ask, acts, input, choose, pause, alive, bar, line, de, talk (Element #talk), stand, kat, idx, save, hint?}
+// ---------- 5a. Buch und Engine (RU.9, PLAN 20): Buchende, Herkunft und Bewertung je Zug, Übersicht je System. Rein, ohne DOM.
+// Daten: linien.json (q Quelle je Halbzug, th Halbzüge vor dem ersten Stockfish-Zug, e Bewertung am Linienende, sf.tiefe) und, sobald
+// vorhanden, linien-wert.json der Spur bt (docs/buch-und-engine.md): linien.<id>.h[i] = [t,e,b,z,d,v,k,u] je Halbzug, ez am Linienende.
+// Ohne linien-wert.json gibt es keine Bewertung am Buchende: dann steht die Bewertung am Linienende da, ausdrücklich so benannt.
+export const MATT=10000;
+export const QUELLE={V:'Startzug des Systems',L:'Zug aus der Lektion',P:'Systemzug',G:'Zug aus Großmeisterpartien',H:'häufigster Zug von Spielern deiner Stärke',S:'Vorschlag von Stockfish',N:'Festlegung im Repertoire'};
+// Feste Sätze (gesprochen; Liste RU9_SAETZE für tools/stimme.mjs)
+export const QUELLE_SATZ={V:'Das ist der Startzug des Systems.',L:'Der Zug kommt aus der Lektion.',P:'Das ist ein Systemzug.',G:'Großmeister spielen hier meist diesen Zug.',H:'Spieler deiner Stärke spielen hier meist diesen Zug.',S:'Diesen Zug schlägt Stockfish vor.',N:'Diesen Zug legt dein Repertoire fest.'};
+export const URTEIL_SATZ={b:'Das ist der beste Zug.',g:'Ein anderer Zug ist gleichwertig.',s:'Es gibt einen besseren Zug.'};
+const STUFE=a=>a<25?null:a<=80?'etwas':a<=200?'deutlich':'klar';   // Grenzen wie docs/buch-und-engine.md („In Worten“)
+const FARBE=cp=>cp>0?'Weiß':'Schwarz';
+export const istMatt=cp=>Number.isFinite(cp)&&Math.abs(cp)>MATT-1000;
+// Bewertung (Weiß-Sicht, Hundertstel) als Zahl „+0,3“, „−1,2“, „0,0“; Matt als „+M3“
+export function wertZahl(cp){if(istMatt(cp))return`${cp>0?'+':'−'}M${MATT-Math.abs(cp)}`;const t=(Math.abs(cp)/100).toFixed(1).replace('.',',');return t=='0,0'?t:(cp>0?'+':'−')+t}
+export function wertWorte(cp){if(istMatt(cp))return`Matt in ${MATT-Math.abs(cp)} für ${FARBE(cp)}`;const s=STUFE(Math.abs(cp));return s?`${s} besser für ${FARBE(cp)}`:'ausgeglichen'}
+// Gesprochen: fester Satz je Stufe und Seite; ende = Bewertung am Linienende (ohne linien-wert.json)
+export function wertSatz(cp,{ende=false}={}){
+ if(istMatt(cp))return ende?`Am Ende der Linie kann ${FARBE(cp)} mattsetzen.`:`${FARBE(cp)} kann mattsetzen.`;
+ const s=STUFE(Math.abs(cp));if(!s)return ende?'Am Ende der Linie ist die Stellung ausgeglichen.':'Die Stellung ist ausgeglichen.';
+ return ende?`Am Ende der Linie steht ${FARBE(cp)} ${s} besser.`:`${FARBE(cp)} steht ${s} besser.`}
+export const bauern=cp=>`${(Math.abs(cp)/100).toFixed(2).replace('.',',')} Bauern`;
+// Werte einer Linie aus linien-wert.json, nur wenn sie zur Linie passen (gleiche Zahl der Halbzüge); sonst null (veraltet oder fehlt)
+export function werte(W,L){const w=W?.linien?.[L.id];return w&&Array.isArray(w.h)&&w.h.length==L.z.split(' ').length?w:null}
+const sfTiefe=(idx,W,o)=>o?.tiefe??idx?.daten?.sf?.tiefe??18;
+// Buchende einer Linie: {zug (letzter Buchzug, wie theorieZug), ply (= th), cp (Weiß-Sicht) oder null, tiefe, wo:'buch'|'linie'|null, ganz, text, sprich}
+export function buchende(a,W=null,{tiefe=18}={}){const L=a.L,n=a.zuege.length,th=Math.min(L.th??n,n),w=werte(W,L),zug=th?zugNr(th-1):0,ganz=th>=n;
+ let cp=null,t=tiefe,wo=null;
+ if(w){wo='buch';if(!ganz){cp=w.h[th][1];t=w.h[th][0]}else{cp=w.ez;t=W.einst?.tiefe??tiefe}}
+ else if(Number.isFinite(L.e)){wo='linie';cp=L.e}
+ const kopf=ganz?`Die ganze Linie ist Buch (bis Zug ${zugNr(n-1)})`:zug?`Buch endet nach Zug ${zug}`:'Die Linie beginnt mit Stockfish-Zügen';
+ const wert=cp==null?'':wo=='buch'?` · es steht ${wertZahl(cp)}, ${wertWorte(cp)} (Stockfish, Tiefe ${t})`:` · am Ende der Linie (Zug ${zugNr(n-1)}) ${wertZahl(cp)}, ${wertWorte(cp)} (Stockfish, Tiefe ${t})`;
+ const sprich=[!ganz&&zug?`Bis Zug ${zug} ist das Theorie. Danach schlägt die Engine den Zug vor: Hier lernst du Stellungen, keine feste Theorie.`:'',cp==null?'':wertSatz(cp,{ende:wo=='linie'})].filter(Boolean).join(' ');
+ return{zug,ply:th,cp,tiefe:t,wo,ganz,text:kopf+wert,sprich}}
+// Ein Zug der Linie (Halbzug ply): Herkunft und Bewertung. {ply,n,san,eigen,buch,q,herkunft,urteil,cp (nach dem Zug, Weiß-Sicht) oder null,text,sprich}
+export function zugInfo(a,ply,W=null,{tiefe=18,de=s=>s}={}){const L=a.L,q=(L.q||'')[ply]||'',san=a.zuege[ply],eigen=a.eigen[ply],w=werte(W,L),r=w?.h[ply],weiss=ply%2==0;
+ let herkunft=QUELLE[q]||'Zug der Linie',urteil=null,k=null,cp=null;
+ if(q=='S')herkunft+=`, Tiefe ${r?r[0]:tiefe}`;
+ if(r){const [,e,b,z,d,v]=r;k=r[6];
+  if(k=='b')urteil=z?`bester Zug; zweitbester ${de(z)}, ${bauern(d)} schwächer`:'einziger Zug';
+  else if(k=='g')urteil=`gleichwertig mit ${de(norm(b)==norm(san)?z:b)}`;
+  else urteil=`${de(b)} ist um ${bauern(v)} besser`;
+  cp=istMatt(e)?e:e-(weiss?v:-v)}
+ else if(eigen&&q!='S'&&Number.isFinite(L.v))urteil=`höchstens ${bauern(L.v)} schwächer als der beste Zug (Tiefe ${tiefe})`;
+ const buch=ply<(L.th??Infinity),nr=`${zugNr(ply)}${weiss?'.':'…'} ${de(san)}`;
+ const text=`${nr}: ${herkunft}${buch?'':' (nach dem Buch)'}${urteil?' · '+urteil:''}${cp!=null?` · danach ${wertZahl(cp)}, ${wertWorte(cp)}`:''}`;
+ const sprich=[QUELLE_SATZ[q]||'',k?URTEIL_SATZ[k]:'',cp!=null?wertSatz(cp):''].filter(Boolean).join(' ');
+ return{ply,n:zugNr(ply),san,eigen,buch,q,herkunft,urteil,cp,text,sprich}}
+// Übersicht je System (für „Mein Repertoire“): Zahl der Linien, Buchtiefe kürzeste/mittlere (Median)/längste in Zügen, Bewertung am Buchende
+export function uebersicht(idx,sid,W=null,o={}){const S=idx.sys.get(sid),t=sfTiefe(idx,W,o),b=S.linien.map(L=>buchende(auf(idx,L.id),W,{tiefe:t})),n=b.length;
+ const z=b.map(x=>x.zug).sort((x,y)=>x-y),mittel=Math.round((z[(n-1)>>1]+z[n>>1])/2),cps=b.map(x=>x.cp).filter(x=>x!=null),wo=b.some(x=>x.wo=='buch')?'buch':cps.length?'linie':null;
+ const von=cps.length?Math.min(...cps):null,bis=cps.length?Math.max(...cps):null,h=b[0];
+ const text=`${n} ${n==1?'Linie':'Linien'} · Buch bis Zug ${z[0]}, ${mittel} und ${z[n-1]} (kürzeste, mittlere, längste)`+(von==null?'':` · ${wo=='buch'?'am Buchende':'am Linienende'}: ${h.cp==null?'':`Hauptlinie ${wertZahl(h.cp)} (${wertWorte(h.cp)}), `}${n==1&&h.cp!=null?'':`alle Linien ${von==bis?wertZahl(von):`${wertZahl(von)} bis ${wertZahl(bis)}`} `}(Stockfish, Tiefe ${t})`).replace(', (',' (');
+ return{id:sid,name:S.name,seite:S.seite,linien:n,kurz:z[0],mittel,lang:z[n-1],von,bis,haupt:h.cp,wo,tiefe:t,text}}
+// Alle festen Sätze dieser Schicht (RU.9) für tools/stimme.mjs
+export const RU9_SAETZE=(()=>{const o=new Set([...Object.values(QUELLE_SATZ),...Object.values(URTEIL_SATZ)]);
+ for(const ende of [false,true])for(const cp of [0,50,-50,150,-150,300,-300,MATT-1,-(MATT-1)])o.add(wertSatz(cp,{ende}));return[...o]})();
+
+// ---------- 6. Oberfläche. ctx ={B, say, ask, acts, input, choose, pause, alive, bar, line, de, talk (Element #talk), stand, kat, idx, save, hint?}
 // Texte laufen über ctx.say/ctx.ask, damit die Trainerstimme mitspricht (Zuglisten bleiben stumm).
 const CSS=`.kt{padding:4px 2px}.kt .kh{margin:6px 0 4px;font-size:20px;font-weight:600}.kt .rek{font-size:56px;font-weight:700;line-height:1.1;margin:8px 0}.kt .rek small{font-size:20px;font-weight:500;color:var(--sec,#636366)}
 .kt .etap{display:flex;gap:3px;margin:10px 0}.kt .etap i{flex:1;height:8px;border-radius:4px;background-color:var(--fill,#7878801f);background-repeat:no-repeat}.kt .etap i.now{box-shadow:0 0 0 2px var(--tint,#0a84ff)}
-.kt .mut{color:var(--sec,#636366);font-size:15px;line-height:1.4;margin:4px 2px}.kt .sec:first-child{margin-top:4px}.kt .les{width:100%}.kt .seg{margin-top:6px}`;
+.kt .mut{color:var(--sec,#636366);font-size:15px;line-height:1.4;margin:4px 2px}.kt .sec:first-child{margin-top:4px}.kt .les{width:100%}.kt .seg{margin-top:6px}
+.kt .zl{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 2px}.kt .zg{font:inherit;font-size:15px;padding:4px 8px;border-radius:8px;border:0;background:var(--fill,#7878801f);color:inherit}.kt .zg.sf{font-style:italic;opacity:.8}.kt .zg.on{box-shadow:0 0 0 2px var(--tint,#0a84ff)}
+.kt .be{flex-basis:100%;font-size:14px;color:var(--sec,#636366);border-left:3px solid var(--tint,#0a84ff);padding:2px 8px;margin:2px 0}.kt .zi{min-height:1.4em}`;
 export const stil=()=>{if(typeof document!='undefined'&&!document.getElementById('kt-css')){const s=document.createElement('style');s.id='kt-css';s.textContent=CSS;document.head.append(s)}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // Ein Zug je Nummer: „1. e4 c5  2. Sf3 Sc6“; nur wenn der Block mit Schwarz beginnt „1… c5“
 export const zugText=(a,plies,de)=>plies.map((p,i)=>(p.ply%2==0?(i?'  ':'')+`${p.n}.\u00a0`:i?'\u00a0':`${p.n}…\u00a0`)+de(p.san)).join('');
+// RU.9: Zugliste zum Antippen (data-p = Halbzug), Buchzüge und Stockfish-Züge unterscheidbar, Buchende als Marke nach dem letzten Buchzug
+export function zugListeHTML(a,plies,de,{ende=null}={}){const th=a.L.th??a.zuege.length;let o='<div class="zl" aria-label="Züge zum Antippen">';
+ plies.forEach((p,i)=>{const nr=p.ply%2==0?`${p.n}.\u00a0`:i?'':`${p.n}…\u00a0`;o+=`<button class="zg${p.ply<th?'':' sf'}" data-p="${p.ply}">${nr}${esc(de(p.san))}</button>`;
+  if(ende&&p.ply==th-1&&th<a.zuege.length)o+=`<span class="be">${esc(ende.text)}</span>`});return o+'</div><div class="zi mut" data-zi aria-live="polite"></div>'}
+// Antippen aktivieren: Zug aufs Brett, Herkunft und Bewertung darunter und gesprochen. Ohne DOM (Tests) passiert nichts.
+function antippbar(ctx,a,{W=null,tiefe=18}={}){const {B,talk,say,de}=ctx,z=talk.querySelector?.('[data-zi]'),bs=[...(talk.querySelectorAll?.('[data-p]')||[])];
+ bs.forEach(b=>b.onclick=()=>{const p=+b.dataset.p,i=zugInfo(a,p,W,{tiefe,de}),c=new Chess(a.fen[p]),m=c.move(a.zuege[p]);
+  B.set(c.fen(),{side:a.seite,last:m});for(const x of bs)x.classList?.toggle('on',x===b);if(z)z.textContent=i.text;say?.(i.text,'',i.sprich)})}
+export const plyListe=(a,von,bis)=>{const o=[];for(let p=von;p<bis;p++)o.push({ply:p,san:a.zuege[p],eigen:a.eigen[p],n:zugNr(p),fen:a.fen[p]});return o};
 export const theorieZug=a=>Math.max(1,Math.ceil((a.L?a.L.th:a.th)/2));   // letzter Zug, der noch Theorie ist (danach Motorvorschlag)
 // Fortschrittsbalken: ein Kästchen je Etappe (5 Züge), gefüllt nach gelernter bzw. gesicherter Tiefe
 export function balkenHTML(laenge,{gelernt=0,jetzt=0,tiefe=0}={}){let o='<div class="etap" role="img" aria-label="Fortschritt in Etappen">';const g=Math.max(gelernt,tiefe);
@@ -154,16 +222,17 @@ export async function kettenWahl(ctx,{system,systeme,block=BLOCK.std,modus='lern
 // Eine Linie lernen: Blöcke, Fehlerbehandlung, Warum-Fragen, danach Prüfung. Speichert über ctx.save().
 export async function kettenLauf(ctx,id,{block=BLOCK.std,direktPruefung=false}={}){stil();
  const {B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk,stand,kat,idx,save}=ctx,a=auf(idx,id),side=a.seite,th=Math.min(theorieZug(a),a.laenge);let hinweis=false;
- const kopf=(s,txt)=>{talk.innerHTML=`<div class="kt"><div class="kh">${esc(a.name||a.S.name)}</div>${balkenHTML(a.laenge,{gelernt:s?.gelernt||0,jetzt:s?(s.gelernt||0)+1:0,tiefe:status(stand,idx,id).tiefe})}<div class="mut">${esc(txt||'')}</div></div>`};
+ const W=ctx.wert||null,tiefe=sfTiefe(idx,W),be=buchende(a,W,{tiefe});
+ const kopf=(s,txt,liste='')=>{talk.innerHTML=`<div class="kt"><div class="kh">${esc(a.name||a.S.name)}</div>${balkenHTML(a.laenge,{gelernt:s?.gelernt||0,jetzt:s?(s.gelernt||0)+1:0,tiefe:status(stand,idx,id).tiefe})}<div class="mut">${esc(txt||'')}</div>${liste}</div>`};
  const spiel=async(plies,sek=650)=>{for(const p of plies){await pause(sek);alive();const c=new Chess(p.fen),m=c.move(p.san);B.set(c.fen(),{side,last:m})}};
  let st=null;
  if(!direktPruefung){
   const s=st=koffer(idx,id,{block});B.set(a.fen[0],{side});
   while(s.phase!='fertig'){
-   if(s.phase=='zeigen'){const b=s.neuerBlock();kopf(s,s.letzterFehler?`Noch einmal der Block, Zug ${b.von} bis ${b.bis}.`:`Block: Zug ${b.von} bis ${b.bis}.`);
+   if(s.phase=='zeigen'){const b=s.neuerBlock();kopf(s,s.letzterFehler?`Noch einmal der Block, Zug ${b.von} bis ${b.bis}.`:`Block: Zug ${b.von} bis ${b.bis}.`,zugListeHTML(a,b.plies,de,{ende:be}));
     B.set(a.fen[endePly(a,b.von-1)],{side});ask(s.letzterFehler?`Noch einmal Zug ${b.von} bis ${b.bis}. Schau genau hin.`:`Zug ${b.von} bis ${b.bis}. Merk dir die Züge.`,'',s.letzterFehler?'Schau noch einmal genau hin.':'Schau zu und merk dir die Züge.');line?.('');say(zugText(a,b.plies,de),'',null);
-    if(!hinweis&&th<a.laenge&&b.bis>th){hinweis=true;say(`Bis Zug ${th} ist das Theorie. Danach schlägt die Engine den Zug vor: Hier lernst du Stellungen, keine feste Theorie.`)}
-    await spiel(b.plies);await choose([['Ich habe sie',1,1]]);alive();s.letzterFehler=null;s.starten();B.set(a.fen[0],{side});ask(`Spiele alles von vorn bis Zug ${s.ziel}.`)}
+    if(!hinweis&&th<a.laenge&&b.bis>th){hinweis=true;say(be.text,'',be.sprich)}   // RU.9: Buchende mit Bewertung und Tiefe
+    await spiel(b.plies);antippbar(ctx,a,{W,tiefe});await choose([['Ich habe sie',1,1]]);alive();s.letzterFehler=null;s.starten();B.set(a.fen[0],{side});ask(`Spiele alles von vorn bis Zug ${s.ziel}.`)}
    const x=s.schritt();
    if(x.art!='ende'){await zugSpielen(ctx,s,x,true);continue}
    if(x.art=='ende'){bar?.(1);acts([]);kofferVerbuchen(stand,idx,id,s.ergebnis());save?.();
@@ -209,6 +278,7 @@ export async function pruefen(ctx,id){stil();const {B,say,ask,acts,input,pause,a
  const neu=e.tiefe>vorher;acts([]);ask('');bar?.(null);
  const alt=abz.map(z=>idx.lin.get(z.linie)).filter(Boolean)[0],th=Math.min(theorieZug(a),a.laenge);
  const txt=`${neu?'Neuer Rekord.':`Rekord: ${Math.max(vorher,e.tiefe)} von ${a.laenge}.`} ${e.fehler?`Bei Zug ${e.fehler.n} war ${de(e.fehler.soll)} gesucht.`:'Fehlerfrei bis zum Ende.'}${alt?` Der Gegner kann hier auch ${de(abz[0].san)} spielen: Übe die Variante „${alt.n}“.`:''}${e.fehler&&e.fehler.n>th?` Ab Zug ${th+1} sind die Züge Engine-Vorschläge, keine feste Theorie.`:''}`;
- talk.innerHTML=`<div class="kt"><div class="kh">${esc(a.name||a.S.name)}</div><div class="rek">${e.tiefe}<small> von ${a.laenge} Zügen</small></div>${balkenHTML(a.laenge,{gelernt:e.tiefe,tiefe:e.tiefe})}<div class="mut">${esc(txt)}</div></div>`;
+ talk.innerHTML=`<div class="kt"><div class="kh">${esc(a.name||a.S.name)}</div><div class="rek">${e.tiefe}<small> von ${a.laenge} Zügen</small></div>${balkenHTML(a.laenge,{gelernt:e.tiefe,tiefe:e.tiefe})}<div class="mut">${esc(txt)}</div>${zugListeHTML(a,plyListe(a,0,e.fehler?Math.min(a.zuege.length,e.fehler.ply+1):a.zuege.length),de,{ende:buchende(a,ctx.wert||null,{tiefe:sfTiefe(idx,ctx.wert)})})}</div>`;
+ antippbar(ctx,a,{W:ctx.wert||null,tiefe:sfTiefe(idx,ctx.wert)});   // RU.9: nach der Prüfung jeder Zug antippbar
  say(e.fehler?`${e.tiefe} von ${a.laenge} Zügen. ${neu?'Neuer Rekord.':''}`.trim():`Alle ${a.laenge} Züge. Stark!`,e.tiefe>=a.laenge?'good':'',e.tiefe>=a.laenge?'Alle Züge richtig. Stark!':zuegeRichtig(e.tiefe)+(neu?' Neuer Rekord.':''));
  return{tiefe:e.tiefe,von:a.laenge,rekord:Math.max(vorher,e.tiefe),neuerRekord:neu,fehler:e.fehler,abzweig:abz,gesichert:status(stand,idx,id).tiefe}}

@@ -869,12 +869,14 @@ const inRep=g=>S.rep?!!S.rep[g]:REP.includes(g);
 const gname=g=>g.replace(/ \((Weiß|Schwarz)\)$/,'');
 function setRep(g,v){S.rep??=Object.fromEntries([...new Set(LESSONS.map(l=>l.group))].map(x=>[x,REP.includes(x)]));S.rep[g]=v;save()}
 // ---------- Kofferpacken (kette.js): Eröffnungslinien in wachsenden Blöcken lernen
-const ctxK=()=>({B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,idx:IDX,save,hint:sq=>B.hint(sq)});
+const ctxK=()=>({B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,idx:IDX,wert:D.lw||null,save,hint:sq=>B.hint(sq)});
+// RU.9: linien-wert.json (Spur bt, docs/buch-und-engine.md) ist freiwillig; fehlt sie, zeigt kette.js/baum.js nur, was linien.json und repertoire.json hergeben
+const lwert=()=>'lw' in D?Promise.resolve(D.lw):load('linien-wert.json').then(v=>D.lw=v,()=>D.lw=null);
 const SZ=g=>/^Sizilianisch: (Beschleunigter Drache|gegen Nebenvarianten)/.test(g);   // Sizilianisch im Kofferpacken = Beschleunigter Drache + Nebenvarianten
 const KS=g=>IDX?IDX.daten.systeme.filter(s=>SZ(g)?SZ(s.gruppe):s.gruppe==g).map(s=>s.id):[];
 function kk(g){const ids=KS(g);if(!ids.length)return'';const st=ids.map(i=>Kt.systemStand(LZ,IDX,i)),h=Kt.status(LZ,IDX,IDX.sys.get(ids[0]).linien[0].id),n=st.reduce((a,x)=>a+x.linien.length,0),ok=st.reduce((a,x)=>a+x.gesichert,0),f=st.reduce((a,x)=>a+x.faellig,0);
  return`<button class="les kk" data-k="${esc(g)}"><span class="tx"><b>Kofferpacken</b><small>${h.rekord?`Rekord Hauptlinie ${h.rekord} von ${h.laenge} Zügen`:'Linien Zug für Zug lernen'} · ${ok} von ${n} gesichert</small><span class="pb" aria-hidden="true"><i style="--v:${h.laenge?Math.min(100,Math.max(h.rekord,h.gelernt)/h.laenge*100):0}%"></i></span></span>${f?'<em class="verw">fällig</em>':''}</button>`}
-function koffer(g){start('Kofferpacken',async()=>{await lernen();alive();const ids=KS(g);if(!ids.length){say('Dafür gibt es noch keine Linien.');await choose([['Zurück',1,1]]);alive();return tab('lessons')}
+function koffer(g){start('Kofferpacken',async()=>{await lernen();await lwert();alive();const ids=KS(g);if(!ids.length){say('Dafür gibt es noch keine Linien.');await choose([['Zurück',1,1]]);alive();return tab('lessons')}
  Kt.registriere(K,IDX,{systeme:ids});let md='lernen';
  for(;;){fin(true);$('#talk').replaceChildren();ask('');line('');const w=await Kt.kettenWahl(ctxK(),{systeme:ids,block:S.kblock||5,modus:md});alive();if(!w)return tab('lessons');S.kblock=w.block;md=w.modus;save();
   fin(false);$('#talk').replaceChildren();const r=w.modus=='pruefen'?await Kt.pruefen(ctxK(),w.linie):await Kt.kettenLauf(ctxK(),w.linie,{block:w.block});alive();
@@ -924,12 +926,12 @@ function kofferBericht(){if(!LZ||!IDX)return'';const sy=IDX.daten.systeme.filter
 const BM={},FB={w:'weiss',b:'schwarz'},repDaten=()=>need('repertoire','repertoire.json',null);
 // Lücken (London gegen frühes …Db6) sind standardmäßig im Sparring: genau diese Linien will Benjamin lernen; der Schalter bleibt
 const bOpt=()=>({mehr:false,zweig:'haupt',luecken:true,...(S.baum||{})});
-async function baumHol(farbe){await lernen();const d=await repDaten();if(!d)return null;if(!BM[farbe]){BM[farbe]=Bm.baum(d,farbe);Bm.registriere(K,BM[farbe])}if(farbe=='weiss')await begl();return BM[farbe]}
+async function baumHol(farbe){await lernen();const d=await repDaten();await lwert();if(!d)return null;if(!BM[farbe]){BM[farbe]=Bm.baum(d,farbe);Bm.registriere(K,BM[farbe])}if(farbe=='weiss')await begl();return BM[farbe]}
 // Begleiter (BE.3, begleiter.js): nur Weiß (Aufbau london-c5), nur gegen den Coach (Bg.darf). Ohne Daten oder ohne Eintrag schweigt er.
 let BG=null;const begl=async()=>{if(BG)return BG;const d=await repDaten(),b=await need('begleiter','begleiter.json',null);if(d&&b)BG=Bg.begleiter(BM.weiss||Bm.baum(d,'weiss'),b);return BG};
 // BE.23: Gegnerplan und Pläne stehen als Ganzes in begleiter.json (tools/stimme.mjs, Paket begleiter) und sprechen; Sätze mit Zug oder Zahl bleiben stumm
 const BGK={droht:'trap',ueblich:'stat'},BGV=new Set(['gegnerplan','plan']),begleite=(G,sans,o)=>Ln.begleitung(Bg.eintrag(G,sans),{modus:'coach',darf:Bg.darf,de,...o})?.saetze.map(x=>({t:x.t,cls:BGK[x.k]||'',v:BGV.has(x.k)||BE.includes(x.t)?x.t:null}))||[];
-const ctxB=()=>{const gesagt=new Set;return{B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,save,hint:sq=>B.hint(sq),
+const ctxB=()=>{const gesagt=new Set;return{B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,save,hint:sq=>B.hint(sq),idx:IDX,wert:D.lw||null,imRep:inRep,// RU.9: Buch und Engine
  widerlege:(fen,san)=>{const m=Wl.zug(fen,san);return m?rechnend(()=>wlFolge(m.after)).catch(()=>null):null},// RU.3: Folge eines falschen Zugs auf der Muster-Karte
  begleite:(farbe,sans)=>farbe=='weiss'&&BG?begleite(BG,sans,{stufe:S.help,zug:false,gesagt}):[]}};
 function bmKnopf(side){const f=FB[side],st=LZ?Bm.baumStatus(LZ,f):null;

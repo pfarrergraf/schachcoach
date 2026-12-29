@@ -5,6 +5,7 @@
 import {Chess} from './chess.js';
 import {de as deStd} from './explain.js';
 import * as Ln from './lernen.js';
+import {wertZahl,wertWorte,wertSatz,bauern,istMatt,uebersicht,QUELLE,QUELLE_SATZ,URTEIL_SATZ} from './kette.js';
 
 export const GEWICHT={abweichung:4,min:.01};          // „mehr Abweichungen“: Abweichungen und Fehler zählen vierfach
 export const KIND={t:'typisch',a:'Abweichung',f:'Fehler'};
@@ -17,7 +18,7 @@ const norm=s=>String(s).replace(/[+#!?]/g,'');
 // baum(daten,'schwarz'|'weiss') -> B. Knotenformat siehe docs/baum.md: g = Gegnerzüge (m, a Anteil, k Art, b Bewertung, c Kosten, n Ziel, t Umstellung, h Hinweis),
 // e = eigener Zug (m, ok, q Quelle, v Verlust in cp, n Ziel, bs Bestrafung), a = andere Zweige, no = Notizen (p Plan, f Falle, fz Fallenzüge, m Muster), u Übergang, tr Zugumstellungen.
 export function baum(daten,farbe){const t=daten?.[farbe];if(!t)throw new Error('Kein Baum für '+farbe);
- return{farbe,seite:t.seite,t,K:t.k,wurzel:t.wurzel,systeme:t.systeme,muster:t.muster||[],pos:null,name:FARBNAME[farbe]}}
+ return{farbe,seite:t.seite,t,K:t.k,wurzel:t.wurzel,systeme:t.systeme,muster:t.muster||[],pos:null,name:FARBNAME[farbe],sf:daten.sf||null}}
 // Alle Züge eines Knotens als [san, Zielknoten]; nur Kanten mit Ziel
 export const zuege=n=>[...(n.g||[]).filter(k=>k.n).map(k=>[k.m,k.n]),...(n.e?.n?[[n.e.m,n.e.n]]:[]),...(n.a||[]).map(a=>[a.m,a.n])];
 // Stellungen: einmal berechnet, erste Ankunft je Knoten (kanonischer Weg). {id, fen, pfad[san], ply, eltern, name}
@@ -112,6 +113,42 @@ export function sparring(B,{rng=Math.random,mehr=false,zweig='haupt',luecken=fal
  s.ergebnis=()=>({farbe:B.farbe,zuege:s.zuege,richtig:s.richtig,gesamt:s.gesamt,ende:s.ende});
  return s}
 
+// ---------- 3a. Buch und Engine im Sparring (RU.9, PLAN 20). Eigene Züge: Quelle e.q (N, L, P, G = Buch; S = Stockfish), Verlust e.v,
+// gleichwertige Alternativen e.ok; Gegnerzüge: Anteil a, Bewertung b (Sicht des Nutzers nach dem Zug), Kosten c. Tiefe aus repertoire.json (sf.tiefe).
+// Mit linien-wert.json (baum.<farbe>.<Knoten-ID> = [t,e,b,z,d,v,k,u], Spur bt) werden eigene Züge genauer: bester, zweitbester, Abstand.
+const tiefeVon=B=>B.sf?.tiefe??16;
+const weissAmZug=(B,id)=>positionen(B).get(id).pfad.length%2==0;
+export function baumZugInfo(B,id,san,{W=null,de=deStd}={}){const n=B.K[id],t=tiefeVon(B),ply=positionen(B).get(id).pfad.length,nr=`${Math.floor(ply/2)+1}${ply%2?'…':'.'} ${de(san)}`,ws=weissAmZug(B,id);
+ let herkunft='Zug im Baum',urteil=null,k=null,cp=null,q=null,eigen=false,sprichQ='';
+ if(n.e&&norm(n.e.m)==norm(san)){eigen=true;q=n.e.q;herkunft=QUELLE[q]||herkunft;if(q=='S')herkunft+=`, Tiefe ${t}`;sprichQ=QUELLE_SATZ[q]||'';
+  const r=W?.baum?.[B.farbe]?.[id];
+  if(r){const [rt,e,b,z,d,v]=r;k=r[6];if(q=='S')herkunft=`${QUELLE.S}, Tiefe ${rt}`;
+   urteil=k=='b'?(z?`bester Zug; zweitbester ${de(z)}, ${bauern(d)} schwächer`:'einziger Zug'):k=='g'?`gleichwertig mit ${de(norm(b)==norm(san)?z:b)}`:`${de(b)} ist um ${bauern(v)} besser`;
+   cp=istMatt(e)?e:e-(ws?v:-v)}
+  else{const v=n.e.v??null;k=v==null?null:v==0?'b':v<=10?'g':'s';
+   urteil=v==null?null:v==0?`bester Zug (Tiefe ${t})`:`${bauern(v)} schwächer als der beste Zug (Tiefe ${t})`;
+   if(n.e.ok?.length)urteil=(urteil?urteil+'; ':'')+`gleichwertig: ${n.e.ok.map(de).join(', ')}`}}
+ else if((n.a||[]).some(a=>norm(a.m)==norm(san))){eigen=true;const a=n.a.find(a=>norm(a.m)==norm(san));herkunft=`anderer Zweig${a.t?': '+a.t:''}`}
+ else{const g=(n.g||[]).find(g=>norm(g.m)==norm(san));if(g){herkunft=anteilText({anteil:g.a??null,quelle:g.q||'H'})||(g.gm?'Zug aus Großmeisterpartien':herkunft);
+   if(g.c!=null){k=g.c<=10?'g':'s';urteil=g.k=='f'?`Fehler: ${bauern(g.c)} schwächer als der beste Zug`:g.c<=10?'gleichwertig mit dem besten Zug':`${bauern(g.c)} schwächer als der beste Zug`}
+   if(Number.isFinite(g.b))cp=B.seite=='w'?g.b:-g.b}}
+ const text=`${nr}: ${herkunft}${urteil?' · '+urteil:''}${cp!=null?` · danach ${wertZahl(cp)}, ${wertWorte(cp)}`:''}`;
+ const sprich=[sprichQ,k?URTEIL_SATZ[k]:'',cp!=null?wertSatz(cp):''].filter(Boolean).join(' ');
+ return{id,san,ply,eigen,q,herkunft,urteil,cp,text,sprich}}
+// Buchende im Baum: vor dem ersten eigenen Stockfish-Zug (e.q = 'S') auf dem Weg. Bewertung: Eintrag aus linien-wert.json, sonst die
+// Bewertung nach dem letzten Gegnerzug (kante.b). {zug, ply, cp, tiefe, text, sprich} oder null, wenn der Knoten kein Buchende ist.
+export function buchendeBaum(B,id,{kante=null,W=null}={}){const n=B.K[id];if(n?.e?.q!='S')return null;const ply=positionen(B).get(id).pfad.length;
+ const r=W?.baum?.[B.farbe]?.[id],zug=Math.floor(Math.max(0,ply-1)/2)+1,t=r?r[0]:tiefeVon(B);
+ const cp=r?r[1]:Number.isFinite(kante?.b)?(B.seite=='w'?kante.b:-kante.b):null;
+ const text=`Buch endet nach Zug ${zug}`+(cp==null?'':` · es steht ${wertZahl(cp)}, ${wertWorte(cp)} (Stockfish, Tiefe ${t})`)+'. Ab hier schlägt Stockfish die Züge vor.';
+ const sprich=`Bis Zug ${zug} ist das Theorie. Danach schlägt die Engine den Zug vor: Hier lernst du Stellungen, keine feste Theorie.`+(cp==null?'':' '+wertSatz(cp));
+ return{zug,ply,cp,tiefe:t,text,sprich}}
+// Züge eines Sparrings (s.hist) mit Herkunft und Bewertung; buch = vor dem ersten eigenen Stockfish-Zug
+export function sparZuege(B,hist,{W=null,de=deStd}={}){let buch=true;return hist.map(h=>{const n=B.K[h.id];if(n?.e&&norm(n.e.m)==norm(h.san)&&n.e.q=='S')buch=false;
+ const c=new Chess(h.fen),m=c.move(h.san);return{...baumZugInfo(B,h.id,h.san,{W,de}),fen:h.fen,nach:c.fen(),last:m,buch}})}
+// Übersicht je System der Farbe (linien.json über kette.js): nur Systeme im Repertoire, wenn ctx.imRep da ist
+export function buchUebersicht(ctx,B){const idx=ctx.idx;if(!idx)return[];return idx.daten.systeme.filter(S=>S.seite==B.seite&&(!ctx.imRep||ctx.imRep(S.gruppe))).map(S=>uebersicht(idx,S.id,ctx.wert||null))}
+
 // ---------- 4. Fortschritt und Übergabe an lernen.js (Zugkarten, `z|<epd>|<SAN>`, gleiche IDs wie Lektions- und Kettenkarten)
 export const bstand=stand=>stand.baum??={v:1,f:{}};
 export function sparringVerbuchen(stand,farbe,erg,{jetzt=Date.now()}={}){const b=bstand(stand),d=Ln.tag(jetzt),c=b.f[farbe]??={n:0,r:0,g:0,l:d,h:[]};
@@ -170,11 +207,16 @@ const CSS=`.bm{padding:4px 2px}.bm h3{margin:12px 0 4px;font-size:17px}.bm .sub{
 .bm .mv.f em{background:#15781b;color:#fff}.bm .mv.a em{background:#d9822b;color:#fff}.bm .mv.eigen{background:#0a84ff26}.bm .mv.eigen b{color:var(--tint,#0a84ff)}
 .bm .mv[disabled]{opacity:.55}.bm .mv .ic{flex:none;color:var(--sec,#6c6c70)}
 .bm .er{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.bm .er div{padding:10px;border-radius:12px;background:var(--fill,#7878801f);text-align:center}.bm .er b{display:block;font-size:26px;line-height:1.1}
-.bm .tg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.bm .tg button{min-height:44px;padding:0 12px;border-radius:12px;background:var(--fill,#7878801f);font-size:15px}.bm .tg button.on{background:var(--seg-on,#fff);color:var(--label,#000);box-shadow:0 3px 8px #0000001f;font-weight:600}`;
+.bm .tg{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.bm .tg button{min-height:44px;padding:0 12px;border-radius:12px;background:var(--fill,#7878801f);font-size:15px}.bm .tg button.on{background:var(--seg-on,#fff);color:var(--label,#000);box-shadow:0 3px 8px #0000001f;font-weight:600}
+.bm .zs{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0}.bm .zs .zg{font-size:15px;padding:4px 8px;border-radius:8px;background:var(--fill,#7878801f)}.bm .zs .zg.ei{font-weight:600}.bm .zs .zg.sf{font-style:italic;opacity:.8}.bm .zs .zg.on{box-shadow:0 0 0 2px var(--tint,#0a84ff)}
+.bm .zs .be{flex-basis:100%;font-size:14px;color:var(--sec,#6c6c70);border-left:3px solid var(--tint,#0a84ff);padding:2px 8px;margin:2px 0}.bm .zi{min-height:1.4em}
+.bm .ub{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px}.bm .ub div{font-size:14px;color:var(--sec,#6c6c70);line-height:1.35}.bm .ub b{color:var(--label,inherit);font-weight:600}`;
 const stil=()=>{try{if(!document.getElementById('bm-css')){const s=document.createElement('style');s.id='bm-css';s.textContent=CSS;document.head.append(s)}}catch{}};
 const boxHTML=(art,text,extra='')=>`<div class="nt ${art=='falle'?'falle':art=='falle-gegen'?'gegen':art=='fehler'?'fehler':''}">${ic(art=='falle-gegen'?'falle':art)}<div>${esc(text)}${extra}</div></div>`;
 const cls={falle:'falle','falle-gegen':'falle',fehler:'fehler',uebergang:'uebergang',umstellung:'umstellung',plan:'plan'};
 
+// RU.9 (d): Buch und Engine je System (Zahl der Linien, Buchtiefe, Bewertung am Buchende bzw. Linienende)
+export const ubHTML=u=>u.length?`<h3>Buch und Engine je System</h3><div class="ub">${u.map(x=>`<div><b>${esc(x.name)}</b><br>${esc(x.text)}</div>`).join('')}</div>`:'';
 // Baum-Menü „Mein Repertoire“: Modus und Optionen. Rückgabe {modus:'ansehen'|'sparring'|'muster', mehr, zweig, luecken} oder null (zurück).
 export async function baumWahl(ctx,B,{vorgabe={}}={}){stil();const {talk,stand,acts}=ctx,st=statistik(B),bs=baumStatus(stand,B.farbe);const o={mehr:!!vorgabe.mehr,zweig:vorgabe.zweig||'haupt',luecken:!!vorgabe.luecken};
  const alt=Object.values(B.K).find(n=>n.a?.length)?.a[0]?.t;
@@ -183,7 +225,7 @@ export async function baumWahl(ctx,B,{vorgabe={}}={}){stil();const {talk,stand,a
    <button class="mv" data-m="sparring"><b>Sparring</b><span class="tx">Der Coach spielt wie Gegner deiner Stärke, du antwortest aus dem Repertoire.</span>${ic('weiter')}</button>
    <button class="mv" data-m="muster"><b>Muster-Karten</b><span class="tx">${st.muster} typische Muster der ersten Züge.</span>${ic('weiter')}</button></div>
    <h3>Sparring-Einstellungen</h3><div class="tg"><button data-o="mehr" class="${o.mehr?'on':''}" aria-pressed="${o.mehr}">Mehr Abweichungen</button><button data-o="luecken" class="${o.luecken?'on':''}" aria-pressed="${o.luecken}">Auch Linien, die ich noch nicht kenne</button>
-   ${alt?`<button data-o="zweig" class="${o.zweig!='haupt'?'on':''}" aria-pressed="${o.zweig!='haupt'}">Auch: ${esc(alt)}</button>`:''}</div></div>`;
+   ${alt?`<button data-o="zweig" class="${o.zweig!='haupt'?'on':''}" aria-pressed="${o.zweig!='haupt'}">Auch: ${esc(alt)}</button>`:''}</div>${ubHTML(buchUebersicht(ctx,B))}</div>`;
    talk.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>res({modus:b.dataset.m,...o}));
    talk.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const k=b.dataset.o;if(k=='zweig')o.zweig=o.zweig=='haupt'?'zufall':'haupt';else o[k]=!o[k];z()})};
   z();acts([['Zurück',()=>res(null)]])})}
@@ -216,21 +258,30 @@ export async function baumAnsehen(ctx,B,{start=null}={}){stil();const {B:Br,ask,
   else if(x.t=='falle'){const f=fzFolge(a.fen,n.fallenZuege);acts([]);await fzSpielen(ctx,B,a.fen,f,side);
    say(n.fallenGegen?'So schlägt er zu. Pass auf, dass du nicht so spielst.':'So bestrafst du ihn.',n.fallenGegen?'trap':'good',null);await pause(900);Br.set(a.fen,{side,last:a.last})}}}
 
+// RU.9: Zugliste nach dem Sparring (data-i = Index); Marke „Buch endet“ vor dem ersten eigenen Stockfish-Zug
+export function sparListeHTML(zl,de=deStd){if(!zl.length)return'';let o='<h3>Die Züge der Partie</h3><div class="zs" aria-label="Züge zum Antippen">';
+ zl.forEach((z,i)=>{if(i&&zl[i-1].buch&&!z.buch)o+=`<span class="be">Buch endet nach Zug ${Math.floor((z.ply-1)/2)+1}. Ab hier schlägt Stockfish die Züge vor.</span>`;
+  const nr=z.ply%2==0?`${Math.floor(z.ply/2)+1}. `:i?'':`${Math.floor(z.ply/2)+1}… `;o+=`<button class="zg${z.buch?'':' sf'}${z.eigen?' ei':''}" data-i="${i}">${nr}${esc(de(z.san))}</button>`});
+ return o+'</div><div class="zi sub" data-zi aria-live="polite"></div>'}
+function antippen(ctx,zl,side){const {B:Br,talk,say}=ctx,zi=talk.querySelector?.('[data-zi]'),bs=[...(talk.querySelectorAll?.('[data-i]')||[])];
+ bs.forEach(b=>b.onclick=()=>{const z=zl[+b.dataset.i];Br.set(z.nach,{side,last:z.last});for(const x of bs)x.classList?.toggle('on',x===b);if(zi)zi.textContent=z.text;say?.(z.text,'',z.sprich)})}
 // Sparring: Ablauf wie Kofferpacken (Zeigen, Fragen, Fehler zeigen). Verbucht über uebergabe() und ctx.save(). Rückgabe: Bilanz.
 export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts,input,choose,pause,alive,bar,de,talk,stand,kat,save}=ctx,side=B.seite,s=sparring(B,opt),t0=Date.now();
  const kopf=txt=>{talk.innerHTML=`<div class="bm"><h3>Sparring: ${esc(B.name)}</h3><div class="sub">${txt||''}</div></div>`};
  kopf(`${B.name==='Weiß'?'Du eröffnest.':'Der Coach eröffnet.'} Antworte mit deinem Repertoire-Zug.${opt.mehr?' Mehr Abweichungen sind aktiv.':''}`);
- Br.set(s.fen,{side});acts([]);
+ Br.set(s.fen,{side});acts([]);let letzte=null,buchGesagt=false;
  const zeigeHinweise=async(hw)=>{for(const h of hw){say(h.text,h.art=='falle'||h.art=='falle-gegen'||h.art=='fehler'?(h.art=='falle-gegen'?'trap':'good'):'',null);
    if(h.fz){const f=fzFolge(s.fen,h.fz);await choose([['Falle zeigen',1,1],['Weiter',0]]).then(async v=>{alive();if(v){await fzSpielen(ctx,B,s.fen,f,side);await pause(700);Br.set(s.fen,{side,last:s.last})}})}
    else await choose([['Weiter',1,1]]);alive()}};
  for(let guard=0;guard<80;guard++){const x=s.schritt();
   if(x.art=='aus')break;
   if(x.art=='ende'){say(x.text,'',null);await pause(500);break}
-  if(x.art=='coach'){await pause(520);alive();Br.set(x.nach,{side,last:s.last});bar?.(Math.min(1,s.ply/20));
+  if(x.art=='coach'){letzte=x.kante;await pause(520);alive();Br.set(x.nach,{side,last:s.last});bar?.(Math.min(1,s.ply/20));
    for(const b of ctx.begleite?.(B.farbe,s.hist.map(h=>h.san))||[])say(b.t,b.cls,b.v??null);// Begleiter (BE.3, BE.23: v aus app.js): nach dem Gegnerzug, ohne Eintrag still
    if(x.hinweise.length)await zeigeHinweise(x.hinweise);continue}
-  if(x.art=='du'){bar?.(Math.min(1,s.ply/20));ask(x.zweig?`Dein Zug (${x.zweig})?`:`Dein Zug im Repertoire? (Zug ${x.n})`,'',null);
+  if(x.art=='du'){bar?.(Math.min(1,s.ply/20));
+   let be=null;if(!buchGesagt&&!x.zweig){be=buchendeBaum(B,x.id,{kante:letzte,W:ctx.wert||null});if(be){buchGesagt=true;say(be.text,'',null)}}   // RU.9: Buchende mit Bewertung und Tiefe; gesprochen über die Aufgabenzeile
+   ask(x.zweig?`Dein Zug (${x.zweig})?`:`Dein Zug im Repertoire? (Zug ${x.n})`,'',be?be.sprich:null);
    acts([['Tipp',()=>{ctx.hint?.(x.lan.slice(0,2))}]]);
    const {m}=await input(side);alive();Br.can=null;const r=s.antworte(m.san);acts([]);
    if(!r.ok){const c=new Chess(x.fen),mm=c.move(r.soll);Br.set(c.fen(),{side,last:mm});
@@ -239,9 +290,10 @@ export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts
    if(r.hinweise.length)await zeigeHinweise(r.hinweise);
    Br.set(s.fen,{side,last:s.last});continue}}
  acts([]);ask('');bar?.(null);
- const b=s.bilanz(de),erg=s.ergebnis();if(erg.gesamt){uebergabe(stand,kat,B,erg,{sek:(Date.now()-t0)/1e3/Math.max(1,erg.gesamt)});save?.()}
+ const b=s.bilanz(de),erg=s.ergebnis(),zl=sparZuege(B,s.hist,{W:ctx.wert||null,de});if(erg.gesamt){uebergabe(stand,kat,B,erg,{sek:(Date.now()-t0)/1e3/Math.max(1,erg.gesamt)});save?.()}
  talk.innerHTML=`<div class="bm"><h3>Sparring beendet</h3><div class="er"><div><b>${b.richtig} von ${b.gesamt}</b>Züge richtig</div><div><b>${b.neu.length}</b>neu gelernt</div></div>
-  <div class="nt plan">${ic('plan')}<div>${esc(b.text)}${b.fehler.length?'<br>Die Züge kommen als Karten in „Heute“ wieder.':''}</div></div></div>`;
+  <div class="nt plan">${ic('plan')}<div>${esc(b.text)}${b.fehler.length?'<br>Die Züge kommen als Karten in „Heute“ wieder.':''}</div></div>${sparListeHTML(zl,de)}</div>`;
+ antippen(ctx,zl,side);   // RU.9: jeder Zug der Partie antippbar, mit Herkunft und Bewertung
  say(b.text,b.richtig==b.gesamt&&b.gesamt?'good':'',null);
  return{...b,ergebnis:erg}}
 
