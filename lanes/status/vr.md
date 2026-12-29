@@ -154,13 +154,19 @@
   `vorrat/caro-folgen.json` ändert 4 gesprochene Sätze und einen Titel, Textschluss seit 07:45 (vr-schluss); Frage
   `vr-caro-text` im Beiblatt.
 
+- **Slawisch Stufe 2 gepackt** (29.12., Lauf 07:55–08:15 MEZ, 20 min, 16×1; Commit 741dea8, Gate grün 1113/1113):
+  `vorrat/slaw.json` 1 207 Stellungen (Stufe 1: 1 311), 65 kB gzip, nicht gekürzt, 0 Befunde, 0 Lücken. Abdeckung
+  unverändert 86,2 % bis Zug 10. Nur 381 Stellungen in beiden Paketen: in 105 davon ist bei Tiefe 24/30 ein anderer Zug
+  der beste, der Baum geht dort anders weiter; Repertoirezüge unverändert. 20 Abweichungen für bt, alle spielbar (15–32 cp;
+  14 in beiden Stufen, 6 entfallen, 6 neu). Geändertes Urteil in der Folge „Der Schlag auf c4 kostet einen Bauern“: als
+  zweiter Fehler steht jetzt Sbd7 (`?`, etwa jeder dreißigste) statt Le6 (`??`) mit langer Zugfolge. **Kein `ready`**:
+  1 neuer gesprochener Satz, 5 entfallen (Textschluss); Frage `vr-slaw-text` im Beiblatt.
+
 ## Nächster Schritt
 
-Caro-Kann Stufe 2 liegt fertig und grün in 6be87aa, wartet auf die Freigabe nach dem Textschluss (Frage `vr-caro-text`).
-Kommt die Freigabe: `ready` auf den obersten grünen Commit setzen. Slawisch sofort nach „ende slaw“ in `stufe2.log`
-packen (`packen`, `pruefen`, `folgen`, Abschnitt in `docs/vorrat-abweichungen.md` und Zeile in `docs/vorrat.md`, Gate).
-Ändert `folgen slaw` keine gesprochenen Sätze/Titel (Vergleich über `texte()` aus folgen.js), darf Slawisch `ready`
-werden, **aber nur ohne 6be87aa darunter**: Slawisch-Commit vor den Caro-Commit umsortieren (Rebase), `ready` auf den
-Slawisch-Commit; sonst zöge der Merge die Caro-Texte mit. Ändert auch Slawisch Texte: wie Caro, kein `ready`, Frage
-ergänzen. Danach Italienisch genauso. Nach allen vier VR.3 abhaken, dann VR.6 (Rechenzeit Stufe 2 nachtragen).
+Caro-Kann (6be87aa → nach Rebase fd5534c) und Slawisch (741dea8) Stufe 2 liegen fertig und grün, beide warten auf die
+Freigabe nach dem Textschluss (Fragen `vr-caro-text`, `vr-slaw-text`). Kommt die Freigabe: `ready` auf den obersten grünen
+Commit (gibt es nur eine Freigabe, den freigegebenen Commit per Rebase nach unten legen). Italienisch rechnet seit 08:15 MEZ
+(Budget 1,5 h, also bis spätestens etwa 09:45 MEZ; Stufe 1 brauchte 15 min): danach genauso packen,
+`pruefen`, `folgen`, Doku, Gate, Textvergleich. Nach allen vier VR.3 abhaken, dann VR.6 (Rechenzeit Stufe 2 nachtragen).
 Kette nie aus dem Worktree neu starten; prüfen nur verankert: `pgrep -af '^node tools/vorrat.mjs rechnen'`.
