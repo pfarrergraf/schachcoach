@@ -1,6 +1,6 @@
 {
   "lane": "ru",
-  "ready": "8931050a9a",
+  "ready": "88ea2ddee1",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -13,14 +13,14 @@
     "sw.js vs. TE.10 (tests/te.test.mjs 'warum.js lädt die App nicht'): unterschied.js importiert warum.js (Wa, nur für folgeSaetze der Musterkarten, seit RU.3). warum.js steht nicht in sw.js; ganz offline ohne vorherigen Abruf fehlen Musterkarten und RU.4-Hilfe (die Übungen laufen ohne sie weiter, Importe sind abgefangen). Entweder 'warum.js' in die sw.js-Liste und TE.10 lockern (1+1 Zeilen) oder ru verschiebt Wa in einen späteren Import (eigene Scheibe) – Integrator entscheidet",
     "docs/baum.md + docs/kette.md: RU.4 – ctxB.ru (unterschied.json) speist jetzt auch baumSparring; ctxK bekommt ru und rb ({w,b} Bäume aus baum.js); neue Funktion ruHilfe(ctx,Ur,H,{side,fen,von}) in baum.js (tipp/falsch/richtig/nah); unterschied.js: UEBUNG, knotenVon, hilfe, verwechslung, kurzUnterschied, kurzFaellig; neuer Schlüssel im Lernstand stand.ru = {d: Tag, s: [Farbe + EPD]} (je 3 Zeilen)",
     "tools/stimme.mjs (RU.6 sammelt es endgültig): RU.4 bringt 6 feste Sätze in Ur.UEBUNG, 3 davon mit {zug} ('fester Satz, dann Zug'): import * as Ur from '../unterschied.js'; for(const t of Object.values(Ur.UEBUNG))if(!t.includes('{'))add('coach',t) (1 Zeile)",
-    "tools/stimme.mjs (falls die Linien-Namen gesprochen werden; RU.6 entscheidet): RU.11 erzeugt die Namen aus linien.json, heute 81 Sätze: import * as Kt from '../kette.js'; for(const t of Kt.RU11_NAMEN(JSON.parse(fs.readFileSync('linien.json','utf8'))))add('coach',t) (1 Zeile). Nach jeder neuen linien.json (Spur bt) neu vertonen",
+    "tools/stimme.mjs (falls die Linien-Namen gesprochen werden; RU.6 entscheidet): RU.11 erzeugt die Namen aus linien.json, heute 81 Sätze: import * as Kt from '../kette.js'; for(const t of Kt.RU11_NAMEN(JSON.parse(fs.readFileSync(new URL('../linien.json',import.meta.url),'utf8'))))add('coach',t) (1 Zeile). Nach jeder neuen linien.json (Spur bt) neu vertonen",
     "docs/kette.md: RU.11 – Abschnitt 3a linienNamen/linienName/zugSaetze/kopfHTML/RU11_NAMEN: Name aus dem Trennzug je System (40 Zeichen, eindeutig, früherer Trennzug in Klammern oder 'früh'), Auswahl zeigt Name + Abzweig, Übung oben Name + 'System · ab …' (3 Zeilen)"
   ],
   "questions": [],
   "next": "RU.5 (TASKS Abschnitt RU): Zwillinge üben – Verwechslungen als Paar im Lernstand (stand.ru erweitern, kleine Tabelle), eigene kurze Übung (Stellungen eines Paares/Trios in zufälliger Reihenfolge mit Zugfrage, am Ende Unterschied in einem Satz und beide Bretter im Wechsel), Einstieg in 'Mein Repertoire' ('Ähnliche Stellungen unterscheiden', ohne eigene Verwechslung die Paare mit größter Nähe aus unterschied.json) und Baustein in 'Heute', sicher nach drei fehlerfreien Durchgängen an drei Tagen; Antwortart für docs/kompetenz.md unter wiring; Tests tests/ru5.test.mjs. Bausteine: unterschied.js (verwechslung, kurzUnterschied, knotenVon), baum.js ruHilfe. Danach RU.6 (ready). Offen: Kofferpacken mit RU.11-Namen und erste Zugkarte im Browser prüfen (tests/ru4-sicht.mjs, Port 8977, 'Überspringen' der zg-Vorführung klicken), Ladezeit vor der ersten Zugkarte messen.",
   "round": {
-    "turns": 30,
-    "minutes": 25,
+    "turns": 36,
+    "minutes": 30,
     "account": "c3"
   }
 }
