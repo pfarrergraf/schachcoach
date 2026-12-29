@@ -1,10 +1,11 @@
 {
  "lane": "be",
- "ready": "2ec24d7699870627e3e405353366e491c4b27192",
+ "ready": "38c8f973883e1f6f1800cc1d6a191b25d5dc01bf",
  "done": true,
  "waits_on": [],
  "wiring": [
-  ".gitignore (Integrator, 2 Zeilen, BE.28): '# Schlüsseldateien (tools/plan.mjs, tools/profil-bin.mjs) nie ins Repository' und '*.key' anhängen, damit eine versehentlich im Repo angelegte Schlüsseldatei nicht committet wird. Die Spur hat die Zeilen auf ihrem Branch zurückgenommen (12d9a5f).",
+  "tools/stimme.mjs (Integrator, BE.32, vor dem nächsten Push): 13 neue feste Sätze vertonen, alle kommen schon über saetze.js KARTE → alle(): 'Dein Gegner:', 'Dein nächster Zug:', 'holt das Material nur zurück.', 'gewinnt nichts.', 'wäre für deinen Gegner ein Fehler.', 'Dein Gegner hat keinen Schlag und kein Schach, mit dem er etwas gewinnt.' und die sieben 'Danach …'-Sätze ('Danach ist die Partie für dich gewonnen.', 'Danach stehst du deutlich besser.', 'Danach stehst du leicht besser.', 'Danach ist die Stellung ausgeglichen.', 'Danach stehst du leicht schlechter.', 'Danach stehst du deutlich schlechter.', 'Danach ist die Partie für dich verloren.'). 'Dein Zug:' nutzt den Clip von 'Dein Zug.'. WICHTIG für den Ton: Jeder Schritt jeder Folge (Taktik, Fehler-, Zugkarte, Partiezug, eigene Idee, Pointe) beginnt jetzt mit 'Dein Zug:' oder 'Dein Gegner:'; segments() gibt null, wenn ein Teil fehlt, also bleiben die Schritte des Gegners stumm, bis 'Dein Gegner:' einen Clip hat (vorher sprachen sie, wo ihr Rest Ton hatte).",
+  "BE.32 (Integrator, Hinweis): Browserprüfung am Handy: Partieblick/Sicher oder Falle mit sicherem Zug zeigt 'Dein Zug: … ', die Schläge des Gegners ('Dein Gegner: … holt das Material nur zurück.' / '… gewinnt nichts.' / '… liegt nahe, kostet aber …' mit Widerlegung und '… wäre für deinen Gegner ein Fehler.'), dann die stärkste Antwort auf dem Brett, 'Danach …' und 'Dein nächster Zug: …' mit Pfeil. In jeder Folge nennt jeder Schritt den Spieler. Ergebnissätze nennen weiter die Farbe ('Schwarz gewinnt die Dame.'); umstellen auf du/dein Gegner wäre ein eigener Punkt (widerlegung.js ergebnis).",
   "tools/stimme.mjs (Integrator, Nachlauf zu BE.25): zwei neue feste Sätze vertonen, beide kommen schon über saetze.js alle(): 'Ist er sicher, oder verliert er etwas? Überlege, was dein Gegner darauf antworten kann.' (SATZ.uebung_urteil) und 'Stärkste Antwort deines Gegners:' (FEST). Die alten Clips 'Ist dieser Zug sicher oder ein Fehler?' und 'Sicher oder Fehler? Prüf die Antwort deines Gegners.' werden nicht mehr gebraucht.",
   "saetze.js/tools/stimme.mjs (Integrator, Nachlauf zu BE.26): der feste Satz 'Darauf kommt:' (FEST) ist entfernt, kein Aufrufer mehr; sein Clip wird nicht mehr gebraucht. 'Darauf kommt' als Einleitung in SATZ.fehler_stopp_stufe2_dann_zug bleibt. Keine neuen Sätze zu vertonen: alles Neue kommt aus widerlegung.js (FEST, KARTE) oder enthält Züge.",
   "widerlegung.js (Spur wl, ~3 Zeilen, optional): urteilKurz unterscheidet verpasste Chance und Widerlegung nicht (lage.t nie 'chance'). Vorschlag: Ergebnis der Zeile des gespielten Zugs ab m.after als R.gegner liefern und das Urteil '{zug} lässt die Chance aus.' als FEST.urtChance; app.js (verpasst(), BE.14/BE.18) rechnet das bis dahin selbst.",
@@ -16,20 +17,13 @@
   "BE.29/BE.31 (Integrator, Hinweis): neue Texte (Statuszeile mit Zeitraum, erstellt, übernommen; Liste 'Übernahmen'; Rückfrage 'Dieses Profil ist älter als das vorhandene. Trotzdem übernehmen?'; 'Nicht übernommen. Das vorhandene Profil bleibt.'; Knöpfe aus BE.29, Speicher-voll-Hinweis) sind nur Anzeige, keine Vertonung nötig. Bitte im Browser am Handy prüfen: Statuszeile oben in Fortschritt antippen öffnet 'Übernahmen'; Übernahme einer echten Profildatei; zweite Wahl derselben Datei; ältere Datei löst die Rückfrage aus.",
   "BE.31 (Integrator, Hinweis): die Rückfrage bei älterem Profil nutzt das native confirm() (sonst nirgends in der App; binden() nimmt eine eigene Funktion über ctx.frage, falls ein In-Page-Dialog gewünscht ist).",
   "be-q1 (Integrator, Hinweis): Übungsstand der Profil-Stellungen liegt im Planer (LZ.karten['f|<EPD>']), keine zweite Tabelle; widersprechen, falls doch eine eigene IndexedDB-Tabelle gewünscht ist.",
-  "BE.28 (Integrator): echte Dateien bauen mit `node tools/profil-bin.mjs <profil.json> <schlüsseldatei außerhalb des Repos>` und profil.bin + profil.ver committen. Neue Sätze ('Neue Auswertung vom PC übernommen (Stand …).', 'Das Profil vom PC ließ sich nicht öffnen. Prüf den Link und deine Internetverbindung.', 'Die Auswertung vom PC ist noch nicht ganz hochgeladen. Sie kommt beim nächsten Öffnen der App.', 'Das Profil vom PC ist älter als das auf diesem Gerät. Das vorhandene bleibt.') sind nur Anzeige, keine Vertonung. Am Handy prüfen: Link öffnen → Adresszeile ohne #profil=, Zeile auf Heute, in Fortschritt unter Übernahmen 'Link'; Link ein zweites Mal; Link offline (Meldung, danach online klappt es ohne Link beim nächsten Start); Entfernen, dann Link erneut. sw.js geändert, C nicht hochgezählt (keine neue Datei).",
   "BE.27 (Integrator, Hinweis): Profil neu bauen mit `meine.py profil`; die Zeile 'profil.json: …' nennt jetzt 'Code … KB, ohne messung … KB (höchstens 250)'. Danach `meine.py teilen` (kürzt nur im Code die ältesten Messwerte, wenn der Rest allein passt) und `node tools/profil-bin.mjs` neu (profil.bin behält alle Messwerte). messung ist jetzt Version 2 (docs/kompetenz.md Punkt 13); die App liest Version 1 und 2, alte Profile auf den Geräten gehen weiter."
  ],
- "questions": [
-  {
-   "id": "be-q2",
-   "text": "BE.27: messung ist jetzt rund 3,5-mal (roh) bzw. 2,7-mal (gepackt) kleiner, gemessen mit erfundenen Partien. Das echte Profil kommt damit vermutlich trotzdem nicht unter 250 kB Code: Laut BE.29 hat es 1,92 Mio. Zeichen, davon rund 1 MB messung; der Rest (Karten, Texte, Baum, Verlauf) ist etwa 0,9 MB und nach grober Schätzung gepackt schon allein über 250 000 Zeichen. Dann gibt `teilen` weiter keinen Code, Datei und Link (BE.28) gehen. Entscheidung: (a) so lassen, Datei und Link reichen, oder (b) neuer Punkt, der den Rest verdichtet (Karten/Texte)? Die Zahl 'ohne messung' beim nächsten Neubau zeigt, ob (b) nötig ist.",
-   "since": "2026-12-29"
-  }
- ],
- "next": "Alle Punkte im Abschnitt BE sind abgehakt; BE.27 bereit (messung Version 2, Bremse nur im Code von `teilen`; Gate grün: 677 Tests, check.mjs in Ordnung). Offen nur: Antwort auf be-q2 (Integrator/Mensch) und die wiring-Punkte. Kommt ein neuer Punkt, ihn in TASKS.md Abschnitt BE lesen und bearbeiten.",
+ "questions": [],
+ "next": "Alle Punkte im Abschnitt BE sind abgehakt; BE.32 bereit (38c8f97; Gate grün: 707 Tests, check.mjs in Ordnung). Offen nur die wiring-Punkte (vor allem: 13 neue Clips aus BE.32, sonst bleiben Gegner-Schritte stumm). Kommt ein neuer Punkt, ihn in TASKS.md Abschnitt BE lesen und bearbeiten.",
  "round": {
-  "turns": 45,
-  "minutes": 40,
+  "turns": 60,
+  "minutes": 55,
   "account": "c3"
  }
 }
