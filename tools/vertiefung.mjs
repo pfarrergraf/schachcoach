@@ -26,11 +26,16 @@
 //    vor jedem eigenen Zug der Verwertung, vor jedem Zug der Seite einer Falle oder eines Matts), alle legalen Züge mit Wert und
 //    Folge (MultiPV über alle Züge, Tiefe ALLE_TIEFE); so urteilt der Ablauf über jeden gespielten Zug ohne Rechnung im Browser.
 //    Cache in vertiefung-wert.json unter alle ({tiefe, w:{<EPD>:[{cp, pv:[uci]}]}}).
+// 8. Repertoirezug (vt-q1): Kennt der Vorrat (Vt.repertoire) nach dem Zug des Gegners einen Repertoirezug, der bester, gleich gut
+//    oder spielbar ist, ist er die Antwort (rep:1), auch wenn Stockfish einen anderen vorzieht; Folge = Hauptvariante nach ihm,
+//    cp = Bewertung nach ihm. Ist er laut moegl (eine MultiPV-Rechnung, also vergleichbar) um mehr als STAERKER_CP schlechter als
+//    der beste Zug dort, steht der unter staerker {zug, d, b?}. Die Fälle meldet der Lauf am Ende (Liste für den Integrator).
+//    Dieselbe Regel gilt für jeden eigenen Zug der Folge nach einer Antwort und der Verwertung (linie, rep): eine Hauptantwort je Stellung.
 // 6. versuch: Hat der Lernende zuletzt geschlagen und greift eine Antwort das Feld an: zurück. Sonst die erste Antwort ohne
 //    Schlag, deren Stein einen eigenen Stein angreift (der wertvollste): Angriff. Sonst die erste Falle des Gegners. Sonst keiner.
 import fs from 'fs';import path from 'path';import {fileURLToPath,pathToFileURL} from 'url';
 import {Chess} from '../chess.js';import * as Vt from '../vertiefung.js';import * as Bg from '../begleiter.js';import * as Wl from '../widerlegung.js';
-import {LESSONS} from '../lessons.js';import {FOLGEN,bilder} from '../folgen.js';import {NAMEN,PERSON} from '../warum.js';
+import {LESSONS} from '../lessons.js';import {FOLGEN,bilder} from '../folgen.js';import {NAMEN,PERSON} from '../warum.js';import * as Vr from '../vorrat.js';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 export const R={TIEFE:22,FAEDEN:16,HASH:2048,FOLGE:4,MATERIAL_MIN:Vt.K.MATERIAL_MIN,MATTS_MAX:3,PV:16,ALLE_TIEFE:18,ALLE_PV:1+Wl.K.WEG_MAX};
@@ -68,7 +73,7 @@ export async function main(){
  const alleZuege=async fen=>{const k=Vt.epd(fen);if(W.alle.w[k])return W.alle.w[k];if(new Chess(fen).moves().length==0)return null;
   E??=await open({threads:R.FAEDEN,hash:R.HASH});const L=await E.analyse(fen,{depth:R.ALLE_TIEFE,multi:99});
   W.alle.w[k]=L.map(l=>({cp:l.cp,pv:l.pv.slice(0,R.ALLE_PV)}));sichere();console.error('   alle',k,L.length);return W.alle.w[k]};
- const D={v:Vt.V,erzeugt:new Date().toISOString().slice(0,10),sf:{tiefe:R.TIEFE},e:{}};
+ const staerker=[];const D={v:Vt.V,erzeugt:new Date().toISOString().slice(0,10),sf:{tiefe:R.TIEFE},e:{}};
  for(const P of PILOT){const g0=Vt.spiele(P.zuege),s0=g0.fen,key=Vt.epd(s0),ich=P.seite,er=anders(ich);
   console.error(P.zuege);
   const lv=async fen=>{const c=new Chess(fen);if(c.isCheckmate())return c.turn()==ich?-Vt.K.MATT_CP:Vt.K.MATT_CP;if(c.isDraw()||c.isStalemate())return 0;
@@ -81,13 +86,28 @@ export async function main(){
   const mitDaten=x=>({zug:x[0],anteil:x[1],partien:Math.round(h[0]*x[1])});
   let A=(h?.[1]||[]).filter(x=>x[1]>=Vt.K.ANTEIL_MIN).sort((a,b)=>b[1]-a[1]).slice(0,Vt.K.ANTWORTEN_MAX).map(mitDaten);
   if(!A.some(a=>a.zug==beste)){const x=h?.[1].find(x=>x[0]==beste);A=A.slice(0,Vt.K.ANTWORTEN_MAX-1);A.push(x?mitDaten(x):{zug:beste});A.sort((a,b)=>(b.anteil??-1)-(a.anteil??-1))}
+  const vid=Vt.vorratVon(e),VP=vid&&json('vorrat/'+vid+'.json');
+  const hv=(fen,uci,n)=>{const c=new Chess(fen),pv=[];for(const u of uci.slice(0,n)){const m=Wl.zug(c.fen(),u);if(!m)break;c.move(m.san);pv.push(m.san)}return pv};
+  // Regel 8 auf dem ganzen Weg: eigener Zug = Repertoirezug, wo der Vorrat einen kennt, sonst die Hauptvariante weiter; nach einem
+  // Wechsel auf den Repertoirezug die Hauptvariante der neuen Stellung. -> n Halbzüge SAN ab fen
+  const rep=fen=>VP&&new Chess(fen).turn()==ich?Vt.repertoire(VP,fen)?.m??null:null;
+  const linie=async(fen,n)=>{const o=[];let pv=(await an(fen))?.pv||[],j=0;
+   while(o.length<n){if(new Chess(fen).isGameOver())break;let z=pv[j]&&sanUci(fen,pv[j]);const rz=rep(fen);
+    if(rz&&rz!=z||!z){z=rz||sanUci(fen,(await an(fen))?.pv?.[0]);if(!z)break;o.push(z);fen=Wl.zug(fen,z).after;pv=(await an(fen))?.pv||[];j=0;continue}
+    o.push(z);fen=Wl.zug(fen,z).after;j++}
+   return o};
   for(const a of A){if(a.zug==beste)a.beste=true;const f1=Wl.zug(s0,a.zug).after,r=await an(f1);
-   const c=new Chess(f1),pv=[];for(const u of r.pv.slice(0,1+R.FOLGE)){const m=Wl.zug(c.fen(),u);if(!m)break;c.move(m.san);pv.push(m.san)}
-   a.antwort=pv[0];a.b=Vt.bausteine(f1,a.antwort,pv[2]);a.folge=pv.slice(1).join(' ');a.cp=r.cp;if(!a.b.length)delete a.b}
+   let pv=await linie(f1,1+R.FOLGE);a.cp=r.cp;
+   const rp=VP&&Vt.repertoire(VP,f1);
+   if(rp&&rp.m!=sanUci(f1,r.pv[0])){const f2=Wl.zug(f1,rp.m).after,r2=await an(f2);a.cp=new Chess(f2).isCheckmate()?Vt.K.MATT_CP:-r2.cp;a.rep=1;
+    const L=await alleZuege(f1),bz=L&&hv(f1,L[0].pv,3),ri=L?.findIndex(l=>Wl.zug(f1,l.pv[0])?.san==rp.m);
+    if(bz&&ri>0&&L[0].cp-L[ri].cp>Vt.K.STAERKER_CP){const b=Vt.bausteine(f1,bz[0],bz[2]);a.staerker={zug:bz[0],d:L[0].cp-L[ri].cp,...(b.length?{b}:{})};
+     staerker.push(`${P.zuege} ${a.zug}: Repertoire ${rp.m} (${Vr.ARTEN[rp.k]}), stärker ${bz[0]}, Abstand ${a.staerker.d} cp (moegl Tiefe ${R.ALLE_TIEFE})`)}}
+   a.antwort=pv[0];a.b=Vt.bausteine(f1,a.antwort,pv[2]);a.folge=pv.slice(1).join(' ');if(!a.b.length)delete a.b}
   e.antworten=A;
   // Verwertung
   {const S=[];let fen=s0;
-   while(S.length<Vt.K.VERWERTUNG_MAX){const c=new Chess(fen);if(c.isGameOver())break;const r=await an(fen),zug=S.length?sanUci(fen,r.pv[0]):beste,m=Wl.zug(fen,zug);
+   while(S.length<Vt.K.VERWERTUNG_MAX){const c=new Chess(fen);if(c.isGameOver())break;const r=await an(fen),zug=S.length?rep(fen)||sanUci(fen,r.pv[0]):beste,m=Wl.zug(fen,zug);
     S.push({zug,fen});fen=m.after;
     if(m.color!=ich)continue;const c2=new Chess(fen);if(c2.isCheckmate())break;if(c2.isGameOver())break;
     const r2=await an(fen),ruhig=!Wl.zug(fen,r2.pv[0])?.captured,w=-r2.cp,mat=Vt.ergebnis(fen,ich).n;
@@ -146,6 +166,7 @@ export async function main(){
  // moegl je Stellung auf einer Zeile (sonst eine Zeile je Zahl)
  const M=[],txt=JSON.stringify(D,(k,v)=>k=='z'&&Array.isArray(v?.[0])?'\u0000'+(M.push(v)-1):v,1).replace(/"\\u0000(\d+)"/g,(_,i)=>JSON.stringify(M[i]));
  fs.writeFileSync(path.join(ROOT,'vertiefung.json'),txt+'\n');
+ for(const t of staerker)console.error('stärker:',t);
  console.error('geschrieben:',Object.keys(D.e).length,'Einträge,',neu,'neue Rechnungen; Sätze für die Stimme:',Vt.texte(D).length);
 }
 if(import.meta.url==pathToFileURL(process.argv[1]).href)await main();
