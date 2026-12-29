@@ -4,16 +4,15 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `kl`
 
 ## Fortschritt
 
-KL.1 bis KL.5 fertig (5 von 6; in TASKS.md abgehakt). KL.5: Stufe 0 bis 3 in k5, k11, k14 (Stufe 3 im Commit mit dem Haken).
-Gate grün im Worktree: `node --test tests/*.test.mjs` 1341 von 1341, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+KL.1 bis KL.6 fertig (6 von 6; in TASKS.md abgehakt). KL.6: `docs/kinder-lernweg.md` (`a54c329`) mit Reihenfolge und
+Begründung, Quellen zur Didaktik (aus `docs/forschung/paedagogik.md`, ohne Zitate), festen Sätzen je Datei und Gruppe
+(neu gezählt, gesamt 3154 verschiedene Sätze) und offenen Punkten.
+Gate grün im Worktree: `node --test tests/*.test.mjs` 1357 von 1357, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-KL.6 `docs/kinder-lernweg.md` (Datei der Spur, neu): Reihenfolge der Stufen 0 bis 5 mit Begründung (aus den Abschnitten KL.1 bis
-KL.4 unten), Quellen zur Didaktik ohne Zitate (nur Titel/Autor, keine wörtlichen Sätze), Zahl der festen Sätze für die Vertonung je
-Datei und Gruppe (Zahlen im Beiblatt unter `wiring` „Stimme“, für Stufe 3 neu zählen wie bei Stufe 0 bis 2), offene Punkte
-(Vertonung, schaefermatt-2-spiel-Gegnerplan, Cache-Nummer in sw.js, k5 bis k14 für Stufe 4 und 5 fehlen noch). Danach KL.6 abhaken
-und `done: true` erwägen. `tools/kinder.mjs` nicht ausführen.
+Keiner: Spur fertig, `done: true`. Was offen bleibt, steht in `docs/kinder-lernweg.md` unter „Offene Punkte“. Zählskript für die
+festen Sätze: `/tmp/kl6/zaehl.mjs` (Definition im Dokument; Texte nach `.`, `!`, `?`, `…` mit Leerzeichen geteilt).
 
 ## KL.5 Texte für k5, k11, k14
 
