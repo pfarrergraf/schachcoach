@@ -36,5 +36,16 @@
 "rnb1kbnr/ppp1pppp/8/3q4/8/8/PPPP1PPP/RNBQKBNR w KQkq -":{"t":"Die Dame d5 ist schon im Spiel. Schwarz will mit ...Sf6, ...Lf5, ...c6 und ...e6 fest aufbauen, den Läufer vor der Bauernkette.","s":"ital"},
 "rnbqkbnr/ppp2ppp/3p4/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq -":{"t":"Der Bauer d6 deckt e5, lässt dem Läufer f8 aber nur das Feld e7. Mit ...Lg4 fesselt Schwarz gern deinen Springer f3 an die Dame.","s":"ital"},
 "r1bqkbnr/pppp1pp1/2n4p/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq -":{"t":"Der Bauer h6 hält deinen Springer f3 von g5 fern; ...Sf6 und ...Lc5 stehen noch aus.","s":"ital"},
-"r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq -":{"t":"Läufer c5 und Springer f6 stehen spiegelbildlich zu deinen. Oft folgen ...O-O oder ...d6; ...a6 schafft dem Läufer das Rückzugsfeld a7.","s":"ital"}
+"r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq -":{"t":"Läufer c5 und Springer f6 stehen spiegelbildlich zu deinen. Oft folgen ...O-O oder ...d6; ...a6 schafft dem Läufer das Rückzugsfeld a7.","s":"ital"},
+"rnbqkb1r/pppp1ppp/5n2/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq -":{"t":"Schwarz spielt Russisch: Sein Springer f6 greift sofort deinen Bauern e4 an.","s":"ital"},
+"r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq -":{"t":"Springer f6 und Läufer c5 sind entwickelt. Am häufigsten folgt ...O-O, oft auch ...d6.","s":"ital"},
+"r1bqkbnr/pp1ppppp/2n5/2p5/4P3/2P5/PP1P1PPP/RNBQKBNR w KQkq -":{"t":"Schwarz bringt zuerst den Springer c6 heraus und hält sich offen, ob er mit ...e6, ...d6 oder ...g6 weiter aufbaut.","s":"ital"},
+"rn1qkbnr/pp2pppp/2p5/3pPb2/3P4/8/PPP2PPP/RNBQKBNR w KQkq -":{"t":"Der Läufer f5 steht schon vor der Bauernkette. Schwarz will mit ...e6 die Kette schließen und später mit ...c5 deinen Bauern d4 angreifen.","s":"ital"},
+"rnbqkbnr/pp3ppp/4p3/2ppP3/3P4/8/PPP2PPP/RNBQKBNR w KQkq -":{"t":"Der Bauer c5 greift die Basis deiner Kette an, den Bauern d4. Meist folgt ...Sc6 mit weiterem Druck auf d4, oft danach ...Db6.","s":"ital"},
+"rnbqkbnr/ppp1pppp/3p4/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":{"t":"Schwarz spielt Pirc: Am häufigsten folgt ...Sf6, danach ...g6 und ...Lg7 mit dem Läufer auf der langen Diagonale.","s":"ital"},
+"rnbqkbnr/ppp2ppp/3p4/8/3pP3/5N2/PPP2PPP/RNBQKB1R w KQkq -":{"t":"Am häufigsten folgt ...Sf6, danach oft ...Le7 und die kurze Rochade ...O-O; seltener sind ...c5 und ...Ld7.","s":"ital"},
+"rnb1kbnr/ppp1pppp/8/q7/8/2N5/PPPP1PPP/R1BQKBNR w KQkq -":{"t":"Die Dame a5 ist dem Springer ausgewichen. Am häufigsten folgen ...c6 und ...Sf6, danach bringt Schwarz den Läufer c8 vor die Bauern.","s":"ital"},
+"r1bqk1nr/ppp2ppp/2np4/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq -":{"t":"Der Bauer d6 deckt e5 und öffnet dem Läufer c8 den Weg. Am häufigsten fesselt Schwarz mit ...Lg4 deinen Springer f3 an die Dame, oft folgt ...Sf6.","s":"ital"},
+"rnbqkbnr/ppp1pppp/8/8/8/2N5/PPPP1PPP/R1BQKBNR w KQkq -":{"t":"Die Dame ist ganz nach d8 zurückgegangen. Am häufigsten folgt ...Sf6, oft auch ...e6.","s":"ital"},
+"rnbqkbnr/pppppp1p/6p1/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq -":{"t":"Schwarz spielt Modern: Meist folgt sofort ...Lg7, der Läufer blickt dann über die lange Diagonale; oft kommt danach ...d6.","s":"ital"}
 }

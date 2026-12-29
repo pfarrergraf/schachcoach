@@ -18,7 +18,7 @@ const ZIEL={
   'e4 e6 d4 d5 e5 c5','e4 d6','e4 e5 Nf3 d6 d4 exd4','e4 d5 exd5 Qxd5 Nc3 Qa5','e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6','e4 d5 exd5 Qxd5 Nc3 Qd8','e4 g6'],
  bdrachen:['e4 c5 Nf3','e4 c5 Bc4','e4 c5 Nf3 Nc6 d4','e4 c5 Nf3 Nc6 Bc4','e4 c5 d4','e4 c5 Nc3','e4 c5 Nf3 Nc6 Bb5','e4 c5 c3',
   'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6','e4 c5 Nf3 Nc6 Nc3','e4 c5 Nf3 Nc6 c3']};
-const FERTIG=['london','caro','slav'];
+const FERTIG=['london','caro','slav','ital'];
 
 // Prüfeintrag je Pfad: wege = Züge des Gegners (englisch), der Reihe nach legal; jeder Zug „...X“ im Satz steht in einem Weg.
 // felder = alle Felder des Satzes außerhalb der Züge; pruef(st) prüft sie am Brett (st(weg) = Stellung nach den Zügen des Weges).
@@ -112,7 +112,27 @@ const PRUEF={
   assert.ok(c.moves({square:'f3'}).includes('Ng5'),'g5 im Weg des Springers')}},
  'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5':{wege:[['O-O','d6','a6']],felder:['c5','f6','a7'],pruef:st=>{const c=st([]);
   for(const [a,b] of [['c4','c5'],['f3','f6']])assert.equal(c.get(a)?.type,c.get(b)?.type,a+'/'+b);
-  assert.ok(tausch(st(['O-O','d6','a6'])).moves({square:'c5'}).includes('Ba7'),'Rückzug a7')}}};
+  assert.ok(tausch(st(['O-O','d6','a6'])).moves({square:'c5'}).includes('Ba7'),'Rückzug a7')}},
+ 'e4 e5 Nf3 Nf6':{wege:[],felder:['f6','e4'],pruef:st=>assert.ok(deck(st([]),'e4','b').includes('f6'))},
+ 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6':{wege:[['O-O'],['d6']],felder:['f6','c5'],pruef:st=>{const c=st([]);
+  assert.deepEqual([c.get('f6'),c.get('c5')],[{type:'n',color:'b'},{type:'b',color:'b'}])}},
+ 'e4 c5 c3 Nc6':{wege:[['e6'],['d6'],['g6']],felder:['c6'],pruef:st=>{const c=st([]);// in der Mitte noch nichts festgelegt
+  for(const f of ['d7','e7','g7'])assert.deepEqual(c.get(f),{type:'p',color:'b'},f)}},
+ 'e4 c6 d4 d5 e5 Bf5':{wege:[['e6','c5']],felder:['f5','d4'],pruef:st=>{const c=st([]);assert.equal(c.get('f5')?.type,'b');
+  assert.deepEqual(c.get('e7'),{type:'p',color:'b'},'Läufer schon draußen, bevor ...e6 ihn einsperrt');assert.ok(deck(st(['e6','c5']),'d4','b').includes('c5'))}},
+ 'e4 e6 d4 d5 e5 c5':{wege:[['Nc6','Qb6']],felder:['c5','d4'],pruef:st=>{const c=st([]);assert.ok(deck(c,'d4','b').includes('c5'));
+  assert.deepEqual([c.get('d4'),c.get('e5')],[{type:'p',color:'w'},{type:'p',color:'w'}],'Kette d4–e5');
+  const d=st(['Nc6','Qb6']);for(const f of ['c5','c6'])assert.ok(deck(d,'d4','b').includes(f),f)}},
+ 'e4 d6':{wege:[['Nf6','g6','Bg7']],felder:[],pruef:st=>assert.deepEqual(st(['Nf6','g6','Bg7']).get('g7'),{type:'b',color:'b'})},
+ 'e4 e5 Nf3 d6 d4 exd4':{wege:[['Nf6','Be7','O-O'],['c5'],['Bd7']],felder:[],pruef:st=>assert.equal(st(['Nf6','Be7','O-O']).get('g8')?.type,'k')},
+ 'e4 d5 exd5 Qxd5 Nc3 Qa5':{wege:[['c6','Nf6']],felder:['a5','c8'],pruef:st=>{const c=st([]);assert.deepEqual(c.get('a5'),{type:'q',color:'b'});
+  // der Läufer c8 hat nach ...c6 und ...Sf6 freie Bahn vor die Bauern (d7 und e6 leer)
+  const lz=tausch(st(['c6','Nf6'])).moves({square:'c8'});for(const m of ['Bf5','Bg4'])assert.ok(lz.includes(m),m)}},
+ 'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6':{wege:[['Bg4'],['Nf6']],felder:['d6','e5','c8','f3'],pruef:st=>{const c=st([]);assert.ok(deck(c,'e5','b').includes('d6'));
+  assert.ok(tausch(c).moves({square:'c8'}).length>0,'Weg frei');const d=st(['Bg4']);assert.ok(deck(d,'f3','b').includes('g4'));
+  assert.equal(d.get('e2'),undefined);assert.deepEqual(d.get('d1'),{type:'q',color:'w'},'Fesselung an die Dame')}},
+ 'e4 d5 exd5 Qxd5 Nc3 Qd8':{wege:[['Nf6'],['e6']],felder:['d8'],pruef:st=>assert.deepEqual(st([]).get('d8'),{type:'q',color:'b'})},
+ 'e4 g6':{wege:[['Bg7','d6']],felder:[],pruef:st=>{assert.ok(deck(st(['Bg7']),'e5','b').includes('g7'),'lange Diagonale')}}};
 
 const ENG={S:'N',L:'B',T:'R',D:'Q',K:'K'},engl=z=>ENG[z[0]]?ENG[z[0]]+z.slice(1):z;
 // Züge im Satz: Schwarz als Gegner mit „...X“; Weiß als Gegner ohne Punkte (wie die Notizen des Baums: „mit e3 und Lxc4“) – Figurenzüge,

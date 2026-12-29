@@ -409,12 +409,25 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   (Weg-Zug fehlt, Feld fehlt, falsche Zugliste des Läufers) schlagen fehl. Zweiter Durchgang: „mit ...O-O rochieren“ doppelt, „ohne
   Schwächen“ unbelegt, ...d5 im Zweispringerspiel als „seltener“.
 - **Abdeckung nach Scheibe 4a:** 52/390, gewichtet **65,7 %** (Absicht 38, Baum 4, Begleiter 10); Italienisch 12/141.
+- **Scheibe 4b: Italienisch 23 von 23** (die übrigen 11: Russisch, Giuoco Piano mit 4...Sf6 und 4...d6, Alapin mit 2...Sc6,
+  Caro- und Französisch-Vorstoß, Pirc, Philidor-Abtausch, Skandinavisch mit 3...Da5 und 3...Dd8, Modern). Anteile aus `vorrat/ital.json`
+  (Giuoco Piano: nach 5.d3 O-O 34, d6 27 %; nach 4...d6 5.O-O Lg4 41, Sf6 22 %) und `human.json` nach dem erwarteten eigenen Zug
+  (Französisch nach 4.c3 Sc6 56 %, nach 5.Sf3 Db6 48 %; Pirc nach 2.d4 Sf6 55 % → „am häufigsten“; Philidor nach 5.Sxd4 Sf6 28 %;
+  Skandinavisch nach 4.d4: Da5 c6 41, Sf6 30 %, Dd8 Sf6 35, e6 24 %; Modern nach 2.d4 Lg7 87 %, nach 3.Sf3 d6 40 %). Ohne Anteil, weil
+  der erwartete Zug die Antworten bestimmt: Alapin (nach 3.d4 fast nur ...cxd4, darum nur „hält sich offen“) und Caro-Vorstoß (nach
+  4.h4 e6 38, h6 32, h5 21 %, darum ohne „meist“). Nicht verraten: Russisch kein e5, Giuoco Piano 4...Sf6 kein Angriff auf e4 (soll d3),
+  Philidor kein d4, Französisch kein c3, Caro kein h-Bauer. Gegenprobe (Weg-Zug ...d6 bei Modern fehlt) schlägt fehl.
+  Untergrenze in `coachpartie-absicht.test.mjs` 52 → 63. Zweiter Durchgang: Russisch ohne „die Stellung ist noch spiegelbildlich“
+  (hieße auch: Sf3 greift e5 an, das verriete Sxe5); Philidor-Abtausch wiederholte den Satz zu 2...d6 (Läufer f8 nur e7) und schrieb
+  ...Le7 die Sicherheit des Königs zu, jetzt nur die Folge ...Sf6, ...Le7, ...O-O mit Anteilen. Giuoco Piano 4...Sf6 und
+  Skandinavisch 3...Dd8 nennen nur die Folge mit Anteilen, ohne Plan: angesehen und so gelassen (der Angriff auf e4 verriete d3).
+- **Abdeckung nach Scheibe 4b:** 63/390, gewichtet **70,7 %** (Absicht 49, Baum 4, Begleiter 10); Italienisch 23/141.
 - **Offen:** Sparring (`baum.js`) ruft `gegnerAufbau` bisher nicht auf, eine „Namenskarte“ gibt es im Code nicht (gemeint ist
   vermutlich die Ansage des Namens in Sparring oder Musterkarte); der Zugriff dort kommt in einer späteren Scheibe. CO.12 bleibt
   offen, bis alle 60 Sätze stehen und der Zugriff überall läuft.
 
 ## Nächster Schritt
 
-CO.12 Scheibe 4b: die übrigen 11 Sätze Italienisch (`ZIEL.ital` ab 'e4 e5 Nf3 Nf6' in `tests/coachpartie-absicht12.test.mjs`), je mit
-Prüfeintrag in `PRUEF`, dann `FERTIG` um 'ital' ergänzen; danach Sizilianisch (11); zuletzt Sparring und Namensansage an
-`gegnerAufbau` anschließen. Genaueres im Beiblatt unter `next`.
+CO.12 Scheibe 5: Sizilianisch/bdrachen, 11 Sätze (`ZIEL.bdrachen` in `tests/coachpartie-absicht12.test.mjs`, Gegner ist Weiß, Züge
+ohne Punkte), je mit Prüfeintrag in `PRUEF`, dann `FERTIG` um 'bdrachen' ergänzen und Untergrenze auf 74; zuletzt Sparring und
+Namensansage an `gegnerAufbau` anschließen. Genaueres im Beiblatt unter `next`.
