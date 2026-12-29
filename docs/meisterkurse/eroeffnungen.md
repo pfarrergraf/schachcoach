@@ -121,4 +121,41 @@ ihre niedrigere absolute Reichweite macht sie nicht unwichtig innerhalb ihres je
 `node tools/kurs-linien.mjs --check` prüft beide Dateien ohne Schreibzugriff.
 `node --test tests/kurs-plan-e.test.mjs` prüft Legalität, Herkunft der Häufigkeiten,
 ECO, Rangfolge und die vollständige Reproduzierbarkeit.
-Meisterpartien, Kandidatenwahl für die Hauptfolgen und Rechnungen folgen in KE.2–KE.4.
+## London-Pilot KE.2
+
+Nur das Zuggerüst des Piloten liegt vor. KE.2 bleibt für die übrigen 19 Kurse offen.
+KE.3 und KE.4 sind noch offen; keine Stellung trägt bereits eine Engine-Abnahme.
+Abrufdatum: 2026-12-29. Zwischenstände und rohe Antworten liegen nur unter `/tmp/ke-*`.
+Sechs lesende Explorer-Abfragen, nacheinander mit mindestens einer Sekunde Abstand;
+keine Anmeldung, kein Schlüssel, kein 429. Die erste orientierende Aufbauabfrage wird
+nicht als Buchvergleich verwendet; danach zwei gezielte Stellungsabfragen und drei PGN.
+Der Generator benötigt kein Netz; die ausgewerteten Tatsachen sind im Skript festgehalten.
+
+Die genaue Buchstellung nach 8…Ld6 enthält im Explorer sieben Partien:
+0 Weißsiege, 4 Remis, 3 Schwarzsiege. Deshalb wird der frühere gemeinsame Aufbau verglichen.
+Die Stellung nach 6…Lf5 enthält 137 Weißsiege, 175 Remis und 94 Schwarzsiege.
+Das sind Meisterdaten zur Kandidatensuche, keine Häufigkeiten für 1200–1499.
+URLs, Antwort-Hashes, Ergebniszahlen und Kennungen der angezeigten Top-Partien stehen im JSON.
+Die drei Kandidaten sind eine gezielte Auswahl aus diesen Top-Partien, keine Vollsuche.
+
+| Kennung / PGN | Weiß – Schwarz | Turnier, Ort, Datum | Halbzüge | Vergleich / Wahl |
+| --- | --- | --- | ---: | --- |
+| [yh8eWsbQ](https://explorer.lichess.ovh/masters/pgn/yh8eWsbQ) | Ding Liren – Nepomniachtchi, I. | WCh 2023, Astana KAZ, 2023.04.16 | 87 | Gewählt: gemeinsame Buchstellung bis 7…e6 per Zugumstellung; 8.Lb5 statt 8.Lg3. Vollständiger Weißsieg über 44 Züge mit Se5, Turmschwenk über a3 und Königsangriff. |
+| [Z3VMQkkX](https://explorer.lichess.ovh/masters/pgn/Z3VMQkkX) | Kramnik, V. – Sjugirov, S. | Qatar Masters Open 2015, Doha QAT, 2015.12.28 | 111 | Reserve: gleiche Buchstellung bis 7…e6 per Zugumstellung, dann 8.Db3 statt 8.Lg3. Weiß gewinnt erst im 56. Zug; lange Rochade und Endspiel weichen vom gewählten Angriffsaufbau ab. |
+| [ZMuBkS0f](https://explorer.lichess.ovh/masters/pgn/ZMuBkS0f) | Erigaisi, Arjun – Le, Quang Liem | 56th Biel GM Rapid 2023, Biel SUI, 2023.07.16 | 75 | Reserve: erste zwölf Halbzüge exakt wie london-h, dann 7.Lb5 statt 7.c3. Weiß gewinnt im 38. Zug; frühes c4 und Damentausch verlassen den c3-Aufbau früher. |
+
+Gewählt: `yh8eWsbQ`. Die Originalzugfolge bleibt erhalten, auch ihre Zugumstellung:
+Ding spielt 2.Sf3 und 3.Lf4; die Buchlinie spielt 2.Lf4 und 4.Sf3.
+Nach vier vollen Zügen und erneut bis 7…e6 sind die Stellungen identisch.
+8.Lb5 weicht von 8.Lg3 im Buch ab; ab hier wird kein Buchanschluss behauptet.
+Alle 87 Halbzüge stammen aus derselben belegten Meisterpartie und tragen `M`.
+`B` wird nicht zusätzlich behauptet; der Buchvergleich steht separat je Kandidat.
+Je Halbzug stehen SAN (in `z`), FEN, EPD, Halbzugnummer und Quellenkennung im Plan.
+Der Start ist gesondert erfasst, damit KE.3 auch den ersten Zug bewerten kann.
+Die Folge geht bis 44.Df7 und Ergebnis 1–0, kein Matt auf dem Brett.
+Das Ergebnis belegt den Partiegewinn, keine erzwungene Gewinnführung jedes einzelnen Zugs.
+
+`hauptfilm.stand = meisterfolge-ungeprueft`: noch keine Werte, Zeichen oder Lehrtexte.
+KE.3 kann alle 88 Stellungen einschließlich Start aus `hauptfilm` übernehmen.
+`node tools/kurs-linien.mjs [--check]` erzeugt beziehungsweise prüft auch den Piloten offline.
+`node --test tests/kurs-plan-e*.mjs` prüft Kandidaten, Zugumstellungen und Herkunft.
