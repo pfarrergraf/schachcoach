@@ -94,7 +94,9 @@ Stand (29.12., vorher drei Fehler über zwei Einträge): fünf Fehler über drei
 der Partien aus der Stellung, auch über 2...Sc6 3.Sf3 f6 4.e4; 5.Sxe5 fxe5 6.Dh5+ g6 7.Dxe5+ De7 8.Dxh8, ein Turm mehr, aus
 `fehler`), 2...Lc5 3.Sf3 Lxf2+ 4.Kxf2 (0,9 %; Läufer gegen Bauern, greifbar), 2...f6 3.Sf3 fxe5 4.Sxe5 Df6 (0,7 %; ein Bauer
 mehr nach elf Halbzügen); London 2...c5 3.e3 Sc6 4.Sf3 Db6 (2,6 %; nach 13 Halbzügen ...Sxd5 Dxd5 ein Bauer mehr, aus dem
-Vorrat); London-Hauptlinie ...Lb4+ c3 La5 (2,1 %; ein Bauer mehr). Caro-Kann-Vorstoß: keiner.
+Vorrat); London-Hauptlinie ...Lb4+ c3 La5 (2,1 %; ein Bauer mehr nach 15 Halbzügen, nicht greifbar). Caro-Kann-Vorstoß: keiner.
+Geprüft gegen die Daten in `tests/vertiefung-daten.test.mjs` (Folge des Vorrats, dann die Züge von Stockfish, cp und `gegen` aus
+`vertiefung-wert.json`).
 
 ### Repertoirezug als Antwort (vt-q1, Entscheidung 29.12.)
 

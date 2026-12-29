@@ -5,7 +5,7 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 ## Fortschritt
 
 VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (a), (b), (c) im Ablauf, (d), (f), (g) erledigt, vt-q1 nach
-Entscheidung (A) umgesetzt; (e) offen. Gate grün im Worktree: `node --test tests/*.test.mjs` 1053 von 1053, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+Entscheidung (A) umgesetzt; (e) offen. Gate grün im Worktree: `node --test tests/*.test.mjs` 1054 von 1054, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
@@ -34,7 +34,7 @@ Danach VT.8 abhaken, dann VT.6 (Browser), VT.7 (Doku). `Vl.ausspielen` an die Co
 - Stand (vorher drei Fehler über zwei Einträge): fünf über drei. Englund 2...f6 3.Sf3 Sc6 4.e4 Sxe5 (0,95 %; 5.Sxe5 fxe5 6.Dh5+ g6
   7.Dxe5+ De7 8.Dxh8, ein Turm mehr, aus `fehler`), 2...Lc5 3.Sf3 Lxf2+ 4.Kxf2 (0,9 %, Läufer gegen Bauern), 2...f6 3.Sf3 fxe5
   4.Sxe5 Df6 (0,7 %, ein Bauer); London 2...c5 3.e3 Sc6 4.Sf3 Db6 (2,6 %, ein Bauer nach 13 Halbzügen); London-Hauptlinie
-  ...Lb4+ c3 La5 (2,1 %, ein Bauer). Caro-Kann: keiner.
+  ...Lb4+ c3 La5 (2,1 %, ein Bauer nach 15 Halbzügen). Caro-Kann: keiner. Datentest prüft `fehler` gegen vertiefung-wert.json.
 - Stimme: zwei neue feste Sätze je Seite (Einleitung, kein Fehler) über `vtTexte`, keine neue Import-Zeile.
 
 ## vt-q1 (A) Repertoirezug als Antwort (`tools/vertiefung.mjs` Regel 8, `vertiefung.js` repertoire/satzStaerker, `vertiefung-lauf.js` selbst)
