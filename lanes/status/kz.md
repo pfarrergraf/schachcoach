@@ -10,6 +10,25 @@
 - Browser (tests/kz1-sicht.mjs, 390×800, hell und dunkel): 24/24 Prüfpunkte, darunter erster Stand bytegleich,
   getrennter Stand des Kindes, Hürde, Löschen räumt Schlüssel und Datenbanken.
 
+- KZ.2 erledigt (2b170c8, nicht bereit: `ready` erst nach KZ.3). `kinder/ansicht.js` + `kinder/kinder.css`: Startseite für
+  Kinderzugänge statt „Heute“ (über `PAGES.home`, damit jeder Weg nach „Heute“ dort landet; `tab()` unberührt), großer
+  nächster Schritt, Weg, Spielen, Aufgaben, Für Eltern, immer „Nochmal hören“ und „Tempo“. Weg-Seite als Pfad ohne Zahlen.
+  Gate grün: 1174/1174, check ohne Fehler (3 Hinweise wie auf main).
+- Browser (tests/kz2-sicht.mjs): 390×800 hell und dunkel, 820×1180 hell je 13/13 Prüfpunkte (Tippflächen ≥ 56 px, Start ohne
+  Scrollen, Nav verborgen, nach den Einstellungen wieder Kinderansicht, Für Eltern hinter der Hürde, Erwachsene wie bisher).
+
+## Annahmen (KZ.2)
+
+- Container-Klasse `.kd` (nicht `.kz`: `.kz` gibt es schon in style.css, Kompetenzzeilen).
+- Stimme im Kinderzugang an, solange im Zugang nichts gespeichert ist. Sätze ohne vorab gesprochenen Clip bleiben stumm
+  (voice.js hat keinen Rückfall auf die Sprachausgabe des Browsers); der Text steht immer da. Siehe Frage kz-q1.
+- Tempo: dieselben Stufen wie die App (1, 1,5, 2 → „normal“, „schneller“, „ganz schnell“); langsamer als 1 normalisiert vo() weg.
+- Einstieg, Prüfung, Lektion, Spielen, Aufgaben zeigen bis KZ.3–5 einen ruhigen Satz mit „Zurück“; Für Eltern öffnet bis
+  KZ.6 die Verwaltung der Zugänge (hinter der Rechenfrage).
+- Stand des Kindes: Schlüssel `sc-kinder` je Zugang, Form in docs/kinder.md; die Ansicht liest nur.
+- Stufen: `import('./stufen.js')` mit Rückfall auf Probedaten `PROBE` in der Form der Schnittstelle.
+- docs/kinder.md jetzt schon angelegt (KZ.7 ergänzt).
+
 ## Annahmen (KZ.1)
 
 - „Profil“ je Zugang = eigene, leere Datenbank `sc-profil@<id>`; das Profil vom PC (Link `#profil=`), der Plan (`#plan=`)
@@ -19,9 +38,7 @@
 - Der erste Zugang heißt anfangs „Erwachsene“, lässt sich umbenennen und nie löschen. Wird der letzte weitere Zugang
   gelöscht, verschwindet auch die Liste `sc-zugaenge`: Start wie vor der Einführung.
 - Der aktive Zugang lässt sich nicht löschen (vorher wechseln).
-- Bis KZ.2 sieht ein Kinderzugang die normale App mit leerem Stand.
 - `sc-engine` (Wahl der Engine) und die Caches bleiben gerätweit.
-- `docs/kinder.md` kommt mit KZ.7.
 
 ## Abweichung von den Grenzen
 
@@ -36,4 +53,4 @@
 
 ## Nächster Schritt
 
-KZ.2 Kinderansicht (siehe `next` im Beiblatt).
+KZ.3 Einstieg und Prüfung (siehe `next` im Beiblatt).
