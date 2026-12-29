@@ -9,7 +9,8 @@ nur noch Züge, die nicht im Vorrat stehen. Die Daten erzeugt `tools/vorrat.mjs`
 ```js
 {v:1, id:'london', name:'Londoner System', seite:'w', erzeugt:'2026-12-29',
  sf:{tiefe:20, schluessel:24, multi:3},   // kleinste und größte Tiefe im Paket (Stufe 1: 20 und 24)
- k:{'<epd>': {n?:'Englund-Gambit', e:[170,30], p?:33600, z:[Zug, …]}}}
+ k:{'<epd>': {n?:'Englund-Gambit', e:[170,30], p?:33600, z:[Zug, …]}},
+ rep:{n:310, pruef:'e6b1776b274a0226', offen:0}}   // Wächter (VR.5), siehe unten
 // Zug:
 {m:'dxe5', k:'b', d:0, t:30, a?:.084, n?:33600, f?:'Nc6 Nf3 Qe7', r?:'Ein Satz.', fa?:'Name der Falle', rep?:1}
 ```
@@ -134,5 +135,24 @@ node tools/vorrat.mjs packen london   # schreibt vorrat/london.json, misst gzip 
   (Annahme: der Schüler spielt sein Repertoire), Gegnerzüge ihren Anteil. Linien, die vorher ab ±300 enden, stehen
   getrennt unter `entschieden`. `human.json` endet bei Halbzug 16; danach gibt eine Gegnerstellung ohne Anteile alles an den Zug des Baums weiter, der Wert
   für Zug 10 ist deshalb eine obere Schranke (`schranke: true`).
+
+## Wächter (VR.5, `tests/vorrat-waechter.test.mjs`, `node tools/vorrat.mjs pruefen [system|alle]`)
+
+Prüft jedes Paket in `vorrat/` ohne Rechnung (`pruefe(P, D)` in `tools/vorrat.mjs`, leere Liste = in Ordnung):
+gültige EPD, jeder Zug legal, jede Folge `f` spielbar, jeder Wert (`e` und `t` je Zug) mit Tiefe, erster Zug ist der
+beste, Art passt zum Abstand, `a`, `n` und `p` genau wie in `human.json` (`n = round(a · p)`), `rep:1` genau am
+Repertoirezug, `sf` passt zu den Knoten und die **Prüfsumme** stimmt.
+
+- **Prüfsumme `rep.pruef`:** SHA-256 (16 Zeichen) über die sortierten Zeilen „EPD Zug“ aller eigenen Stellungen des
+  Pakets, für die `repertoire.json` einen Zug hat; `rep.n` ist ihre Zahl. Texte, Muster und andere Systeme in
+  `repertoire.json` zählen nicht, eine Änderung an Italienisch berührt das London-Paket also nicht. Ändert die Spur bt
+  einen Repertoirezug in einer Stellung, die im Paket steht, wird der Test rot, bis die Spur vr neu packt
+  (`node tools/vorrat.mjs packen <system>`, rechnet nichts; nötige neue Stellungen rechnet der nächste Lauf).
+- **Lücken `rep.offen`:** Repertoirezüge, die der Baum spielen würde, deren Folgestellung aber nicht gerechnet ist
+  (Teilbaum, Zeitgrenze von Stufe 1). `packen` nennt die ersten zehn. Am Halbzug-Ende und ab ±300 ist nichts offen.
+  Lücken sind eine Auskunft, kein Fehler.
+- **Abweichungen für bt** (`abweichungen(P)`): eigene Stellungen, an denen der Repertoirezug nach dem Vorrat (Tiefe 20
+  bis 30, `repertoire.json` rechnete mit 16) spielbar, ungenau oder ein Fehler ist, mit bestem Zug, Abstand und Tiefe.
+  „Gleich gut“ zählt nicht. `pruefen` gibt die Liste aus; sie geht unter `wiring` an die Spur bt.
 
 Abschnitte zu tatsächlicher Größe, Abdeckung je System und den festen Sätzen folgen mit VR.2 bis VR.6.

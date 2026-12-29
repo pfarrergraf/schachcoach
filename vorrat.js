@@ -3,7 +3,8 @@
 // Die Daten erzeugt tools/vorrat.mjs auf dem PC (Stockfish, feste Tiefe). Beschreibung: docs/vorrat.md.
 //
 // Paket (vorrat/<system>.json):
-//   {v, id, name, seite:'w'|'b', erzeugt, sf:{tiefe, schluessel, multi}, k:{<epd>: Knoten}}
+//   {v, id, name, seite:'w'|'b', erzeugt, sf:{tiefe, schluessel, multi}, k:{<epd>: Knoten}, rep:{n, pruef, offen}}
+//   rep = Prüfsumme der Repertoirezüge an den eigenen Stellungen des Pakets (Wächter, tools/vorrat.mjs), offen = Repertoirezüge ohne gerechnetes Kind
 // Knoten:  {n?: Name der Eröffnung, e:[cp, tiefe], p?: Partien an der Stellung (human.json), z:[Zug]}
 //          e = Bewertung der Stellung aus Sicht der eigenen Seite (`seite`), Matt = ±(10000-10n) wie in book.json.
 // Zug:     {m: SAN, k: Art, d: Abstand zum besten Zug (cp, aus Sicht des Ziehenden, nie negativ), t: Tiefe,
