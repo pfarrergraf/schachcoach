@@ -4,17 +4,35 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1 bis VT.5 fertig (5 von 7). Gate grün im Worktree: `node --test tests/*.test.mjs` 740 von 740, `node tools/check.mjs` in
-Ordnung (3 Hinweise, schon auf `main`). `app.js`: 17 von 20 Zeilen gegenüber `main`.
+VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (b) erledigt, (a) und (c) bis (g) offen. Gate grün im Worktree:
+`node --test tests/*.test.mjs` 803 von 803, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`). `app.js`: 17 von
+20 Zeilen gegenüber `main`.
 
 ## Nächster Schritt
 
-VT.6 Browser in Handybreite 390×844 (Port 8979, Browser-Platz über die Ressourcenklasse): Englund-Gambit von der Lektion über
-die Namenszeile in alle vier Wege; prüfen: Brett und laufender Satz gleichzeitig sichtbar, kein Weg endet in einer Sackgasse,
-„Zur Auswahl“ und „Zurück“ führen in die Lektion mit ihrem Stand zurück; dazu die Namenskarte mitten in der Lektion (Knopf
-nur bei `B.can`), keine Namenszeile während der Vertiefung, und nach einem verfehlten Zug eine Zugkarte im Lernstand
-(`localStorage` `schachcoach-lernen`, Schlüssel `z|…`). Danach VT.7 (Doku). Vorrat (vr) und Coach-Partie (co) sind noch nicht
-auf `main`; sobald sie da sind: Vorrat in `Vt.daten` anschließen (einzige Stelle der Werte), Coach-Partie in `Vl.ausspielen`.
+VT.8 (a) mit dem Pflichtfall 1.d4 e5 2.dxe5 Sc6 3.Lf4 (Frage „Schwarz spielt: Sc6. Was jetzt?“): Urteil über den gespielten
+Zug mit Abstand (auch „geht auch“), was er zulässt, Folge auf dem Brett, dann „Weiter“; nach einem Fehler dieselbe Frage später
+noch einmal. Werte: `vertiefung-wert.json` (Tiefe 20) bzw. `vorrat.js`, das jetzt auf `main` liegt (Paketdaten `vorrat/` noch
+nicht); der Zugriff bleibt an einer Stelle (`Vt.daten`). Danach (g), (f), (c), (d), (e); dann VT.6 (Browser), VT.7 (Doku).
+Coach-Partie (co) noch nicht auf `main`.
+
+## VT.8 (b) Keine leeren Sätze (`vertiefung.js`, Abschnitt 4)
+
+- Vorher: 16 von 68 Sätzen zu Gründen und Schritten im Piloten sagten nur „… ist ein stiller Zug“ (Englund 5, London 4,
+  Caro-Kann 7). Nachher: 0; erklärt 16, entfallen 0.
+- `Vt.zweck(fen, san, weiter)` liefert den Zweck eines sonst stillen Zugs als Bausteine, nur als Rückfall (Züge mit Grund
+  behalten ihn), höchstens 2, in dieser Reihenfolge: `rettet` (war von Bauer/geringerer Figur oder ungedeckt angegriffen, steht
+  jetzt sicher: „Bg3 bringt den Läufer von f4 in Sicherheit“), `zielt` (greift eine gegnerische Einheit neu an, ohne die
+  Deckungsbedingung von `greift`: „c4 greift den Bauern auf d5 an“), `vor` (bereitet den nächsten eigenen Zug der Folge vor,
+  widerlegung.js; nicht, wenn der nur den eben angegriffenen Stein schlägt), `frei` (Läufer vor Dame, einmal), `oeffnet`
+  (Linie), `nimmt` (Bauernzug nimmt einer Figur ein Feld, das sie jetzt betreten könnte: „a6 nimmt dem Springer auf d4 das
+  Feld b5“). Jede Art wird in `pruefeBaustein` gegen das Brett geprüft.
+- Gibt das Brett nichts her, liefert `satzZug` `null`: Der Satz entfällt, die Folge zeigt den Zug mit leerem Text.
+  `Wl.FEST.still` kommt in der Vertiefung nicht mehr vor (Test über alle Einträge, Folgen und `texte()`).
+- `satzZug(fen, z, b, weiter)`: `weiter` = nächster eigener Zug (Antwort: zweiter Zug der Folge; Verwertung: Schritt i+2).
+  `tools/vertiefung.mjs` speichert die Bausteine künftig mit `weiter` (Verwertung erst nach dem Lauf); die vorhandenen Daten
+  sind nicht neu gerechnet, die 16 Züge hatten kein gespeichertes `b`, darum rechnet die App den Zweck zur Laufzeit.
+- Für die Spur be (BE.33 c): `Vt.zweck` ist die gemeinsame Funktion (rein, nur Brett), unter `wiring` genannt.
 
 ## VT.5 Lernstand (`vertiefung-lauf.js`, Abschnitt 4)
 
