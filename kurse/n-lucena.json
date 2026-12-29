@@ -12,8 +12,8 @@
  "ziel": "gewinn",
  "merksatz": "n-lucena",
  "quellen": [
-  {"k":"tb","art":"tablebase","text":"Lichess-Tablebase (Syzygy): Urteile und beste Gegenwehr aus kurse/plan/endspiele.json (Spur kn)","url":"https://tablebase.lichess.ovh/standard?fen=1K1k4%2F1P6%2F8%2F8%2F8%2F8%2Fr7%2F2R5%20w%20-%20-%200%201"},
-  {"k":"sf","art":"engine","text":"Stockfish 17+ (Matt gefunden), wo die Tablebase-Daten der Liste nicht reichen; Werte in der .wert.json"}
+  {"k":"tb","art":"tablebase","text":"Lichess-Tablebase: Urteile und beste Gegenwehr","url":"https://tablebase.lichess.ovh/standard?fen=1K1k4%2F1P6%2F8%2F8%2F8%2F8%2Fr7%2F2R5%20w%20-%20-%200%201"},
+  {"k":"sf","art":"engine","text":"Stockfish (Entwicklungsstand Dezember 2026), wo keine Tablebase-Daten vorliegen"}
  ],
  "teile": [
   {"k":"Der eigene König im Weg", "z": [
@@ -29,8 +29,8 @@
   {"k":"Die Brücke", "z": [
    ["Rc2+ Kb6","Die Schachs beginnen. Dein König geht nach b6, nah an den Bauern.",{"h":"TT"}],
    ["Rb2+ Kc6","Noch ein Schach von hinten. Dein König weicht nach c6 aus.",{"h":"TE"}],
-   ["Rc2+ Kb5","Und wieder. Jetzt steht dein König auf b5, genau dort, wo dein Turm ihn schützen kann.",{"h":"TE","f":"b4"}],
-   ["Rb2+","Das nächste Schach kommt sicher.",{"h":"T"}],
+   ["Rc2+ Kb5","Und wieder. Jetzt steht dein König auf b5, genau dort, wo dein Turm ihn schützen kann.",{"h":"EE","f":"b4"}],
+   ["Rb2+","Das nächste Schach kommt sicher.",{"h":"E"}],
    {"q":"Wie machst du den Schachs ein Ende?","m":"Rb4","t":"Turm nach b4! Er stellt sich zwischen deinen König und den schwarzen Turm. Das ist die Brücke: Die Schachs sind vorbei, und dein Bauer wird zur Dame.","h":"Dein Turm auf der vierten Reihe steht bereit.","ok":{"Kc6":"Auch das gewinnt noch, aber du drehst eine Runde. Die Brücke kannst du jetzt sofort bauen.","Ka6":"Auch das gewinnt noch, ist aber umständlich. Die Brücke steht dir jetzt schon offen."},"w":{"Kc5":["Dein König gibt die b-Linie frei. Schwarz schlägt auf b7, und es ist remis.","Rxb7"],"Kc4":["Auch so öffnest du die b-Linie, ohne b7 zu decken. Schwarz schlägt den Bauern.","Rxb7"],"Ka5":["Von a5 deckst du b7 nicht. Der schwarze Turm schlägt den Bauern.","Rxb7"],"Ka4":["Dein König lässt den Bauern im Stich. Schwarz nimmt ihn, und es bleibt nur remis.","Rxb7"]},"sonst":"Erst die Schachs beenden.","hk":"E","karte":true,"a":"d4b4"},
    ["Rxb4+ Kxb4 Kf5 b8=Q","Schwarz tauscht die Türme, aber das hilft nicht mehr. Der Bauer wird zur Dame.",{"h":"EEEE"}]
   ]},

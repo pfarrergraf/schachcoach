@@ -12,7 +12,7 @@
  "ziel": "gewinn",
  "merksatz": "n-schluesselfelder",
  "quellen": [
-  {"k":"tb","art":"tablebase","text":"Lichess-Tablebase (Syzygy): Urteile und beste Gegenwehr aus kurse/plan/endspiele.json (Spur kn)","url":"https://tablebase.lichess.ovh/standard?fen=8%2F8%2F2k5%2F8%2F8%2F8%2F4P3%2F5K2%20w%20-%20-%200%201"}
+  {"k":"tb","art":"tablebase","text":"Lichess-Tablebase: Urteile und beste Gegenwehr","url":"https://tablebase.lichess.ovh/standard?fen=8%2F8%2F2k5%2F8%2F8%2F8%2F4P3%2F5K2%20w%20-%20-%200%201"}
  ],
  "teile": [
   {"k":"König oder Bauer?", "z": [

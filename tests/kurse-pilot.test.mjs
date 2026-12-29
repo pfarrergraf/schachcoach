@@ -34,6 +34,11 @@ test('Fragen: gesuchter Zug und ok gewinnen, w gewinnt nicht; jeder andere gewin
     else assert.ok(rest.every(s=>!gew.includes(s)),`${id} ${Q.q}: ${rest.filter(s=>gew.includes(s))} gewinnt, steht aber nicht in ok`)}
    else assert.ok(new Chess(Q.fen).moves().every(s=>[m,...ok,...w].includes(s)),`${id} ${Q.q}: ohne Zugliste müssen alle Züge erklärt sein`)}}});
 
+test('Herkunft T nur, wo die Tablebase-Liste den Zug aus genau dieser Stellung kennt',()=>{
+ for(const id of IDS){let n=0;for(const b of Ku.bilder(K[id])){if(!b.zug||b.hk!='T')continue;const zl=TB[id].Z[Ku.epd(b.zug.before)];
+   assert.ok(zl?.some(z=>z.san==b.zug.san),`${id}: ${b.zug.san} trägt T, aber die Liste hat keine Zugliste dafür`);n++}
+  assert.ok(n>=10,id+': zu wenige T-Züge geprüft')}});
+
 test('Endspiele: Stufe, Merkspruch, Titel und Stellung wie in endspiele.js, Übung mit dem Baum der Liste',()=>{
  for(const id of IDS){const k=K[id],p=P(id),alt=ENDSPIELE.find(e=>e.id==p.vorhanden);
   assert.equal(k.stufe,p.stufe);assert.equal(k.fen,p.fen);assert.equal(k.fen,alt.fen);assert.equal(k.titel,alt.titel);assert.equal(k.ziel,p.ziel);assert.equal(k.rang,p.rang);
