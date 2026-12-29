@@ -26,6 +26,22 @@ keine eigene Uhr hat.
   `voice.js`), für die Bilder der Vorführung und für die Wartezeiten der Abläufe. Ältere Werte (0,8×, 1,25×) gehen beim
   nächsten Schalten in die Reihe über.
 
+## Kurzfassung für Bekanntes (ZG.9)
+
+Jede Erklärung aus `say()` mit mindestens zwei Sätzen ist ein Eintrag im Lernstand (`lernen.js`, Feld `zg`; gespeichert,
+exportiert und importiert mit ihm, höchstens 500 Einträge). Der Schlüssel ist die Stellung (ohne Zugzähler) und der Wortlaut.
+Aufgabenkasten und Statistik zählen nicht mit.
+
+- Gezählt werden volle Anzeigen. Jede volle Anzeige wartet auf das Ergebnis der nächsten Antwort im Protokoll des Lernstands
+  (Antwort richtig, Lektion ohne Fehler). Diese Antwort gehört zu allen Erklärungen, die seit der letzten Antwort in derselben
+  Übung erschienen sind.
+- Nach drei vollen Anzeigen und seither richtig gelöst erscheint nur der erste Satz, im Text, in der Stimme und in der
+  Vorführung. Dazu kommt der Knopf **Ausführlich**: Er setzt den ganzen Text an dieselbe Stelle, spricht ihn und führt ihn vor.
+  Das zählt als volle Anzeige.
+- Nach einem Fehler erscheint die Erklärung wieder vollständig, bis die Aufgabe erneut richtig gelöst ist.
+- Annahme: Die Stimme spricht den ersten Satz nur, wenn es für ihn allein einen Clip gibt. Sonst bleibt sie still, denn
+  `voice.js` bildet keine Ersatzstimme.
+
 ## Abdeckung (ZG.4)
 
 `tools/zeigen-abdeckung.mjs` läuft über alle festen Texte mit der Stellung, in der die App sie zeigt: Lektionen (Titel und

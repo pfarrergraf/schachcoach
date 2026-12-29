@@ -244,3 +244,20 @@ export const naechstesTempo=r=>{const i=TEMPI.reduce((a,t,j)=>Math.abs(t-(r||1))
 export function sprung(P,k,r){const s=P[k]?.satz,an=x=>P.findIndex(b=>b.satz==x);
  if(r>0){const j=P.findIndex((b,i)=>i>k&&b.satz!=s);return j<0?P.length:j}
  const a=an(s);return k>a?a:a>0?an(P[a-1].satz):0}
+
+// ZG.9: Kurzfassung für Bekanntes. Je Erklärung (Stellung und Wortlaut) ein Eintrag im Lernstand (lernen.js, Feld zg): n volle
+// Anzeigen, o Ergebnis der nächsten Aufgabe danach (1 richtig, 0 Fehler), t Tag. Nach drei vollen Anzeigen und seither richtig
+// gelöst: nur der erste Satz. Ein Fehler macht sie wieder vollständig; jede volle Anzeige wartet erneut auf ein Ergebnis.
+const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return(h>>>0).toString(36)};
+export const kennung=(t,fen)=>fen.split(' ').slice(0,4).join(' ')+'|'+fnv(t);
+export const kurz=e=>!!e&&e.n>=3&&e.o===1;
+export const ZG_MAX=500;
+export function gezeigt(zg,k,{voll=true,tag=0}={}){const e=zg[k]??={n:0};e.t=tag;if(voll){e.n++;delete e.o}
+ const ks=Object.keys(zg);if(ks.length>ZG_MAX)ks.filter(x=>x!=k).sort((a,b)=>(zg[a].t||0)-(zg[b].t||0)).slice(0,ks.length-ZG_MAX*.8).forEach(x=>delete zg[x]);return e}
+export function verbuche(zg,ks,ok){for(const k of ks)if(zg[k])zg[k].o=ok?1:0}
+// neue Antworten im Protokoll des Lernstands seit der Marke (letzter gesehener Eintrag): Antwort k:'a' richtig mit o:1, Lektion k:'l'
+// richtig ohne Fehler (e). Erster Aufruf (Marke undefined) und ersetztes Protokoll (Import) setzen nur die Marke.
+export function neueAntworten(log,marke){const m=log.at(-1)??null;if(marke===undefined)return{oks:[],marke:m};
+ const i=marke===null?-1:log.lastIndexOf(marke);if(marke!==null&&i<0)return{oks:[],marke:m};
+ return{oks:log.slice(i+1).filter(e=>e.k=='a'||e.k=='l').map(e=>e.k=='a'?e.o==1:!e.e),marke:m}}
+export const erster=t=>saetze(t)[0]?.text??t;

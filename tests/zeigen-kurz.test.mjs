@@ -1,0 +1,77 @@
+// ZG.9: Kurzfassung für Bekanntes – nach drei vollen Anzeigen und seither richtig gelöst nur der erste Satz mit „Ausführlich“,
+// nach einem Fehler wieder vollständig. Der Zähler liegt im Lernstand (lernen.js), keine zweite Buchführung.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import * as Zg from '../zeigen.js';import * as Ln from '../lernen.js';
+const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
+const teil=(von,bis)=>{const a=app.indexOf(von);assert.ok(a>=0,von);return app.slice(a,app.indexOf(bis,a))};
+const PF='r2q1rk1/1p3ppp/p1nbpn2/1B1p1b2/P2P4/2P2NB1/1P1N1PPP/R2QK2R w KQ - 0 11';
+const T='Der Springer c6 hält e5 und d4. Nimmt der Läufer ihn, wird e5 ein guter Platz für deinen Springer.';
+
+test('ZG.9 Kennung: Stellung und Wortlaut, Zugzähler zählen nicht',()=>{
+ const k=Zg.kennung(T,PF);assert.equal(k,Zg.kennung(T,PF.replace(/0 11$/,'3 20')));
+ assert.notEqual(k,Zg.kennung(T+' ',PF));assert.notEqual(k,Zg.kennung(T,PF.replace(' w ',' b ')));
+ assert.equal(Zg.erster(T),'Der Springer c6 hält e5 und d4.');assert.equal(Zg.erster('Nach 10...a6 tauschst du. Dann Le2.'),'Nach 10...a6 tauschst du.');
+ assert.equal(Zg.erster('Ein Satz'),'Ein Satz')});
+
+test('ZG.9 Regel: dreimal voll gezeigt und seither richtig → kurz; Fehler → wieder voll; volle Anzeige wartet erneut',()=>{
+ const zg={},k='x';const zeige=()=>{const kurz=Zg.kurz(zg[k]);Zg.gezeigt(zg,k,{voll:!kurz,tag:1});return kurz};
+ for(let i=0;i<3;i++){assert.equal(zeige(),false,`Anzeige ${i+1} voll`);Zg.verbuche(zg,[k],true)}
+ assert.equal(zg[k].n,3);assert.equal(zeige(),true,'vierte: kurz');assert.equal(zg[k].n,3,'kurze Anzeige zählt nicht');
+ Zg.verbuche(zg,[k],true);assert.equal(zeige(),true,'bleibt kurz');
+ Zg.verbuche(zg,[k],false);assert.equal(zeige(),false,'nach Fehler voll');assert.equal(zg[k].o,undefined,'wartet auf das nächste Ergebnis');
+ assert.equal(zeige(),false,'ohne neues Ergebnis weiter voll');Zg.verbuche(zg,[k],true);assert.equal(zeige(),true,'richtig gelöst: wieder kurz');
+ // dreimal gezeigt, aber noch kein Ergebnis danach: voll
+ const z2={};for(let i=0;i<3;i++)Zg.gezeigt(z2,'y',{tag:1});assert.equal(Zg.kurz(z2.y),false);
+ Zg.verbuche(z2,['y','fehlt'],true);assert.equal(Zg.kurz(z2.y),true);assert.equal(z2.fehlt,undefined,'nur vorhandene Einträge')});
+
+test('ZG.9 Umfang: höchstens ZG_MAX Einträge, die ältesten gehen, der aktuelle bleibt',()=>{
+ const zg={};for(let i=0;i<Zg.ZG_MAX;i++)zg['k'+i]={n:1,t:i};zg.k0.t=1e6;Zg.gezeigt(zg,'neu',{tag:0});
+ assert.ok(Object.keys(zg).length<=Zg.ZG_MAX*.8+1);assert.ok(zg.neu,'aktueller Eintrag bleibt trotz ältestem Tag');assert.ok(zg.k0,'zuletzt benutzt bleibt');assert.equal(zg.k1,undefined)});
+
+test('ZG.9 Antworten aus dem Protokoll des Lernstands: nur neue seit der Marke, Lektion ohne Fehler zählt als richtig',()=>{
+ const log=[{k:'a',o:1}];let r=Zg.neueAntworten(log,undefined);assert.deepEqual(r.oks,[],'erster Aufruf: nur Marke');
+ log.push({k:'a',o:0},{k:'b'},{k:'l',e:0},{k:'l',e:2},{k:'p'});r=Zg.neueAntworten(log,r.marke);assert.deepEqual(r.oks,[false,true,false]);
+ assert.deepEqual(Zg.neueAntworten(log,r.marke).oks,[],'nichts Neues');
+ // speichern() kürzt das Protokoll, die Einträge bleiben dieselben; ein Import ersetzt sie: dann nur neue Marke
+ const kurz=log.slice(-2);kurz.push({k:'a',o:1});assert.deepEqual(Zg.neueAntworten(kurz,r.marke).oks,[true]);
+ assert.deepEqual(Zg.neueAntworten(JSON.parse(JSON.stringify(log)),r.marke).oks,[]);
+ assert.deepEqual(Zg.neueAntworten([{k:'a',o:1}],null).oks,[true],'leeres Protokoll als Marke: alles ist neu')});
+
+test('ZG.9 Zähler wandert mit dem Lernstand (speichern, laden, Export/Import)',()=>{
+ const s=Ln.neuerStand();s.zg={};Zg.gezeigt(s.zg,Zg.kennung(T,PF),{tag:3});const m=new Map,st={setItem:(k,v)=>m.set(k,v),getItem:k=>m.get(k)};
+ Ln.speichern(s,st);assert.deepEqual(Ln.laden(st).zg,s.zg);assert.deepEqual(Ln.hebe(JSON.parse(JSON.stringify(s))).zg,s.zg)});
+
+// say() aus app.js mit kleinem Ersatz für #talk, Stimme und Brett (Vorführung hier ohne zeigen.js-Bilder)
+function lauf(){const code=teil('function say(','const ask=');
+ const kids=[],mk=tag=>{const e={tag,textContent:'',className:'',kids:[],append(...x){e.kids.push(...x)},get isConnected(){return kids.includes(e)},remove(){kids.splice(kids.indexOf(e),1)},
+  replaceWith(q){const i=kids.indexOf(q);if(i>=0)kids.splice(i,1);kids[kids.indexOf(e)]=q},classList:{remove(){},toggle(){}}};return e};
+ const k={clientHeight:0,scrollTop:0,children:kids,append(p){kids.push(p)},get firstChild(){return kids[0]},get lastElementChild(){return kids.at(-1)}};
+ const doc={createElement:mk,querySelectorAll:()=>[]},B={game:{fen:()=>PF},last:null,side:'w'},V={said:[],talk(v){V.said.push(v)},hush(){},quiet:async()=>{}};
+ const LZ=Ln.neuerStand(),S={voice:true,vmode:2,zv:'auto'},Zg2={...Zg,vorfuehrung(){throw new Error('ohne Bilder')}};
+ const f=new Function('$','document','S','V','B','Zg','Ln','LZ','hush','alive','let ank=null;'+code+'\nreturn {say}')(s=>s=='#talk'?k:{hidden:true},doc,S,V,B,Zg2,Ln,LZ,()=>{},()=>{});
+ const knopf=p=>p.kids.find(x=>x?.textContent=='Ausführlich');
+ return {...f,kids,V,LZ,knopf,antwort:o=>LZ.log.push({k:'a',t:Date.now(),o})}}
+
+test('ZG.9 Einbau in say(): kurz nach drei Anzeigen mit richtiger Lösung, Stimme nur der erste Satz, „Ausführlich“ zeigt alles',()=>{
+ const L=lauf();
+ for(let i=0;i<3;i++){const p=L.say(T);assert.equal(p.textContent,T,`Anzeige ${i+1} voll`);assert.equal(L.knopf(p),undefined);L.antwort(1)}
+ const p=L.say(T);assert.equal(p.textContent,Zg.erster(T),'nur der erste Satz');assert.equal(L.V.said.at(-1),Zg.erster(T),'Stimme: erster Satz');
+ const b=L.knopf(p);assert.ok(b,'Knopf „Ausführlich“');let gestoppt=false;b.onclick({stopPropagation(){gestoppt=true}});
+ assert.ok(gestoppt);assert.equal(L.kids.includes(p),false,'kurze Blase ersetzt');const q=L.kids.at(-1);assert.equal(q.textContent,T,'ganzer Text an ihrer Stelle');
+ assert.equal(L.V.said.at(-1),T,'ganz gesprochen');assert.equal(L.knopf(q),undefined);
+ // „Ausführlich“ zählt als volle Anzeige: bis zur nächsten richtigen Lösung wieder voll
+ assert.equal(L.say(T).textContent,T);L.antwort(1);assert.equal(L.say(T).textContent,Zg.erster(T));
+ // Fehler: wieder vollständig
+ L.antwort(0);assert.equal(L.say(T).textContent,T,'nach Fehler voll');L.antwort(1);assert.equal(L.say(T).textContent,Zg.erster(T));
+ // nur Erklärungen mit mehreren Sätzen, nicht Statistik oder Aufgabenkasten; der Zähler liegt im Lernstand
+ const E='Gut gemacht.';for(let i=0;i<5;i++){L.say(E);L.antwort(1)}assert.equal(L.say(E).textContent,E);
+ for(let i=0;i<5;i++){L.say(T+' ','stat',null);L.antwort(1)}assert.equal(L.say(T+' ','stat',null).textContent,T+' ');
+ assert.deepEqual(Object.keys(L.LZ.zg),[Zg.kennung(T,PF)])});
+
+test('ZG.9 Einbau: say() ohne Lernstand oder bei Fehlern der Zählung unverändert; Code nur an dieser Stelle',()=>{
+ const code=teil('function say(','const ask=');
+ const f=new Function('$','document','S','V','B','Zg','Ln','LZ','hush','alive',code+'\nreturn {zgKurz}');
+ assert.equal(f(()=>null,{},{},{},{},Zg,Ln,null,()=>{},()=>{}).zgKurz(T,T,''),null,'Lernstand noch nicht geladen');
+ assert.equal(f(()=>null,{},{},{},{},{...Zg,kennung(){throw 0}},Ln,Ln.neuerStand(),()=>{},()=>{}).zgKurz(T,T,'',PF),null);
+ assert.equal((app.match(/\bzgKurz\(/g)||[]).length,2,'definiert und nur in say() gerufen');
+ assert.match(teil('function say(','return p}'),/const t0=t,v0=v,kz=!tk&&zgKurz\(t,v,c,fen,voll\);if\(kz\)\[t,v\]=kz;/)});
