@@ -122,3 +122,29 @@ test('ZG.5 Widerlegung aus den Daten: der Satz zum Zug führt den Zug selbst vor
  const W=await Wl.folge(F.fen,fen=>(F.werte[Wl.epd(fen)]||[]).map(([cp,,...pv])=>({cp,pv})));
  const r=W.schritte.map(s=>Zg.spieltZug(Zg.vorfuehrung(`${KARTE.gegner} ${de(Wl.zeigSatz(s))}`,{fen:s.fen}).bilder,s.fen,s.uci.slice(0,2),s.uci.slice(2,4)));
  assert.ok(r.length>=4,String(r.length));assert.equal(r.filter(Boolean).length,r.length-1,r.join());assert.equal(W.schritte[r.indexOf(false)].uci,'h6h7')});
+
+// ZG.5: Folgen aus einer Zeile (Verwerten, Endspiel, Chance „Stark!“) laufen wie folgeZeig über die Vorführung: je Zug ein Satz mit
+// Grund (zugSatz), den die Schicht vorführt; den ersten Zug erklärt meist schon der Satz davor (zeile), dann kein zweiter Satz.
+test('ZG.5 zeigZeile: je Zug ein Satz über say, still(700,p) wartet auf die Vorführung, dann der Stand nach dem Zug',async()=>{
+ const Wl=await import('../widerlegung.js'),{de}=await import('../explain.js'),{KARTE}=await import('../saetze.js');
+ const {zugSatz,zeile}=new Function('Wl','de',teil('function zugSatz(','\n')+'\n'+teil('function zeile(','\n//')+'\nreturn {zugSatz,zeile}')(Wl,de);
+ const wer=(fen,ich)=>new Chess(fen).turn()==ich?KARTE.deinZug:KARTE.gegner;
+ const F='r3k2r/ppp2ppp/2n5/3q4/3P4/2N5/PPP2PPP/R2QKB1R w KQkq - 0 1',pv=['c3d5','a8d8','f1b5','e8g8'];
+ const run=async(n,o)=>{const log=[],B={set:(f,{last})=>log.push(['set',last.san]),arrows:p=>log.push(['pf',p.length])};
+  await new Function('Wl','B','say','still','tick','wer','zugSatz','let ank=null;'+teil('async function zeigZeile(','\nasync function threat(')+'\nreturn zeigZeile')(
+   Wl,B,(t,c)=>log.push(['say',t,c]),async(ms,p)=>log.push(['still',ms,p.flat().join('')]),()=>{},wer,zugSatz)(F,pv,n,'w',o);return log};
+ assert.deepEqual(await run(3),[['still',700,'c3d5'],['set','Nxd5'],['pf',0],['say','Dein Gegner: Td8 greift den Springer auf d5 an.',''],['still',700,'a8d8'],['set','Rd8'],
+  ['pf',0],['say','Dein Zug: Lb5 fesselt den Springer auf c6 an den König.',''],['still',700,'f1b5'],['set','Bb5']],'erster Zug aus dem Satz davor, dann je Zug ein Satz');
+ assert.deepEqual((await run(1,{erklaert:false})).map(x=>x[0]),['pf','say','still','set'],'Satz davor nennt keinen Zug (Endspiel daneben)');
+ assert.deepEqual(await run(5,{}),await run(4,{}),'höchstens so viele Züge, wie die Zeile hat');
+ // die Schicht liest die Sätze: Figurenzüge spielt sie selbst (Bauernzug als nacktes Feld bleibt Pfeil, still)
+ const S0=new Chess().fen(),M=['e2e4','e7e5','d1h5','b8c6','f1c4','g8f6','h5f7'];let fen=S0;const r=[];
+ for(let i=0;i<M.length;i++){const z=Wl.zug(fen,M[i]);r.push(Zg.spieltZug(Zg.vorfuehrung(`${wer(fen,'w')} ${zugSatz(fen,z.san,M[i+2])}`,{fen}).bilder,fen,z.from,z.to));fen=z.after}
+ assert.deepEqual(r,[false,false,true,true,true,true,true]);
+ // Satz davor (Chance „Stark!“, Verwerten nach dem eigenen …Dd5, der schon auf dem Brett steht) spielt den ersten Zug aus der Stellung, in der er erscheint
+ for(const t of [`Stark! ${zeile(F,pv)}`,`${de('Qd5')}. Damit gibst du den Vorteil her. ${zeile(F,pv)}`])assert.equal(Zg.spieltZug(Zg.vorfuehrung(t,{fen:F}).bilder,F,'c3','d5'),true,t);
+ // Einbau: nur antwortZeig nutzt noch show (ein Zug, den sein Satz nennt); Chance stellt das Brett vor dem Satz zurück, sonst läse die Schicht ihn in der falschen Stellung
+ assert.deepEqual([...app.matchAll(/[^\w.]show\(/g)].length,2,'Definition und antwortZeig');assert.match(teil('async function antwortZeig(','\n'),/await show\(\[m\]\)/);
+ assert.match(app,/say\('','task'\);B\.set\(f\);say\(`Stark! \$\{zeile\(f,pv\)\}`,'good'\);await zeigZeile\(f,pv,6,side\);break/);
+ assert.match(app,/Damit gibst du den Vorteil her\. \$\{zeile\(m\.after,r\.pv\)\}`,'trap'\);await zeigZeile\(m\.after,r\.pv,1,side\);/);
+ assert.match(app,/await zeigZeile\(m\.after,r\.pv,1,side,\{erklaert:false\}\)\}await pause\(1200\)/)});
