@@ -235,3 +235,7 @@ export function verdeckt(sch,fen,seite){const ziel=lage(fen);let weg=false;
  return sch.map(R=>{if(lage(R.fen)!=ziel)return weg?{...R,felder:[],figuren:[],pfeile:[],zuege:[]}:R;weg=false;
   const j=R.zuege.findIndex(m=>lage(m.fenVor)==ziel&&m.fenVor.split(' ')[1]==seite);if(j<0)return R;weg=!R.variante;
   const bis=x=>x.z<=j;return{...R,zuege:R.zuege.slice(0,j),felder:R.felder.filter(bis),figuren:R.figuren.filter(bis),pfeile:R.pfeile.filter(bis)}})}
+
+// Sichtbarkeit im Textbereich: neue Rollposition, damit [oben, unten) ganz im Bild steht (Abstand rand), bei Platzmangel der Anfang.
+// top: bisherige Position (z. B. die Blase nach dem Zug oben, BE.8); bleibt sie, wenn alles passt.
+export function sichtTop(oben,unten,top,hoehe,rand=8){if(!(hoehe>0))return top;let t=top;if(unten+rand>t+hoehe)t=unten+rand-hoehe;if(oben-rand<t)t=oben-rand;return Math.max(0,Math.round(t))}

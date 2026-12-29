@@ -77,3 +77,17 @@ test('ZG.3 je Übungsform: echter Text zeigt etwas, jeder Zug regelgerecht, jede
   const v=vorfuehrung(t,{fen,seite,eingabe:{fen,seite}});
   for(const R of v.schritte.length?verdeckt(v.schritte,fen,seite):[])for(const z of R.zuege)assert.ok(!(z.fenVor.split(' ').slice(0,4).join()==fen.split(' ').slice(0,4).join()&&z.fenVor.split(' ')[1]==seite),n+': Tipp verrät '+z.san);
   assert.ok(v.bilder.length<=r.bilder.length,n)}});
+
+// Befund zg-tipp/zg-sicht: die neueste Blase und der laufende Satz stehen ganz im Bild, auch nach späteren Höhenänderungen
+import {sichtTop} from '../zeigen.js';
+test('Sichtbarkeit: neueste Blase und laufender Satz ganz im Bild',()=>{
+ assert.equal(sichtTop(100,160,90,300),90,'passt schon: Position bleibt (Blase nach dem Zug oben, BE.8)');
+ assert.equal(sichtTop(500,580,90,300),288,'unten abgeschnitten: so weit rollen, dass das Ende samt Rand sichtbar ist');
+ assert.equal(sichtTop(500,900,90,300),492,'höher als der Bereich: der Anfang steht oben');
+ assert.equal(sichtTop(40,80,200,300),32,'oben abgeschnitten: hochrollen');
+ assert.equal(sichtTop(2,30,50,300),0,'nie unter 0');assert.equal(sichtTop(500,580,90,0),90,'unsichtbarer Bereich: nichts tun');
+ // Einbau: nach jeder Blase (nach dem Knopf „Zeig es mir“), je Satz der Vorführung und bei jeder Höhenänderung von #talk
+ const say=app.slice(app.indexOf('function say('),app.indexOf('return p}',app.indexOf('function say('))+9);
+ assert.ok(say.indexOf('zgRoll(p)')>say.indexOf('zgText('),'erst der Knopf, dann rollen');
+ assert.match(app,/x\.classList\.toggle\('an',j==b\.satz\)\);zgRoll\(sp\[b\.satz\]\)/);
+ assert.match(app,/new ResizeObserver\(\(\)=>zgRoll\(\)\)\.observe\(\$\('#talk'\)\)/)});

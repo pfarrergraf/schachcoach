@@ -55,12 +55,13 @@ export class Board{
  // Solange sie läuft, ist das Brett für Eingaben gesperrt. Sie endet (onstop) durch Antippen, eine Taste, einen neuen Stand (set mit anderer
  // Stellung), einen erwarteten Zug (can) und eigene Zeichen der Übung (nicht leere arrows, badge, hint) – die Übung hat dann das Brett.
  zeig(b){this.vf=b||null;this.el.classList.toggle('vf',!!b);this.el.classList.toggle('zv',!!b?.variante);this.bild()}
- halt(){this.onstop?this.onstop():this.zeig(null)}
+ halt(){this.onstop?.();if(this.vf)this.zeig(null)}
  get can(){return this.vf?null:this._can}
  // ZG.3: wird ein Zug erwartet, endet eine laufende Vorführung (das Brett ist dann nie gesperrt, Zeitmessungen zählen sie nicht)
  set can(v){this._can=v;if(v&&this.vf)this.halt()}
  mine(s){const p=s&&this.game.get(s);return this.can&&p&&p.color==this.game.turn()&&p.color==this.can}
- down(e){this.kb=false;if(this.vf){e.preventDefault();return this.halt()}const s=this.at(e);if(!s||!this.can)return;e.preventDefault();
+ // ZG-Befund: steht ein Zug aus, beendet der erste Tipp die Vorführung und gilt zugleich als Eingabe (Figur wählen, ziehen)
+ down(e){this.kb=false;if(this.vf){this.halt();if(!this.can){e.preventDefault();return}}const s=this.at(e);if(!s||!this.can)return;e.preventDefault();
   if(this.sel&&s!=this.sel&&this.legal(this.sel,s))return this.try(this.sel,s);
   if(this.mine(s)){this.was=this.sel==s;this.sel=s;this.drag={s,x:e.clientX,y:e.clientY,d:this.pcs[s].d};try{this.el.setPointerCapture(e.pointerId)}catch{}}else this.sel=null;this.draw()}
  move(e){const g=this.drag;if(!g||(!g.on&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<6))return;g.on=1;g.d.classList.add('drag');const b=this.el.getBoundingClientRect(),q=b.width/8;g.d.style.transform=`translate(${e.clientX-b.left-q/2}px,${e.clientY-b.top-q*.75}px) scale(1.25)`}

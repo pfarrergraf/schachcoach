@@ -61,7 +61,7 @@ function wert(w){const e=$('#wert');e.hidden=w==null;if(w==null)return;const{t,p
 function say(t,c='',v=t,{fen}={}){const tk=/\btask\b/.test(c);if(tk){const e=$('#task');e.hidden=!t;e.textContent=t||'';e.className=c.replace('task','').trim();e.title=t&&v?'Antippen: noch einmal hören':'';e.onclick=t&&v?()=>{if(S.voice){V.hush();V.talk(v)}}:null}if(!t)return;
  // BE.8: Die erste Blase nach einem Zug (Grund, Gegenzug) bleibt oben im Bild und hervorgehoben; was folgt, rollt höchstens bis zu ihr
  let p=null;if(!tk){p=document.createElement('p');const k=$('#talk'),fest=ank&&ank.isConnected;p.textContent=t;if(!fest)document.querySelectorAll('#talk .now').forEach(n=>n.classList.remove('now'));p.className=(fest?'':'now ')+c;if(v){p.title='Antippen: noch einmal hören';p.onclick=()=>{if(S.voice){V.hush();V.talk(v)}}}k.append(p);if(ank===0)ank=p;while(k.children.length>14)k.firstChild.remove();k.scrollTop=Math.max(0,(ank?.isConnected?ank:p).offsetTop-10)}
- const ton=!!(v&&S.voice&&(tk||(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)));if(ton)V.talk(v);zgText(tk?$('#task'):p,t,fen,{ton,v,auto:!tk&&!/\bstat\b/.test(c)});return p}
+ const ton=!!(v&&S.voice&&(tk||(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)));if(ton)V.talk(v);zgText(tk?$('#task'):p,t,fen,{ton,v,auto:!tk&&!/\bstat\b/.test(c)});if(p)zgRoll(p);return p}
 // ZG.2/ZG.3: Erklärungen Satz für Satz auf dem Brett vorführen (zeigen.js), für jeden Text aus say() an dieser einen Stelle.
 // Von selbst nur, wenn die Einstellung es will, kein Zug aussteht, keine Uhr läuft (sonst ändert sie Zeit und Wertung) und die Übung
 // nicht selbst Pfeile, Zeichen oder Hinweise zeigt; auf
@@ -69,6 +69,11 @@ function say(t,c='',v=t,{fen}={}){const tk=/\btask\b/.test(c);if(tk){const e=$('
 // ein erwarteter Zug (B.can), ein neuer Stand des Bretts, Antippen des Bretts, jeder Knopf, hush() und start() beenden die laufende und alle wartenden.
 // Stand und Wertung der Übung bleiben unberührt (board.js zeigt nur Bilder).
 let VF=null,VQ=Promise.resolve(),vfN=0,vfQ=0;const vfAus=()=>{vfN++;VF?.()};B.onstop=vfAus;
+// Befund zg-tipp/zg-sicht: die neueste Blase und der laufende Satz der Vorführung stehen ganz im Bild von #talk (BE.8 bleibt, solange
+// alles passt), auch wenn Aufgabenkasten, Knöpfe oder „Zeig es mir“ danach die Höhe ändern
+let zgSicht=null;function zgRoll(el){const k=$('#talk');if(el)zgSicht=el;el=zgSicht;if(!el?.isConnected||!k.contains(el))return;
+ const r=k.getBoundingClientRect(),e=el.getBoundingClientRect(),o=e.top-r.top+k.scrollTop;k.scrollTop=Zg.sichtTop(o,o+e.height,k.scrollTop,k.clientHeight)}
+if(typeof ResizeObserver=='function')new ResizeObserver(()=>zgRoll()).observe($('#talk'));
 const zgUhr=()=>!$('#timer').hidden||!$('#clocks').hidden;
 // zeigt die Übung selbst schon Pfeile, ein Zeichen oder Hinweise, gehört ihr das Brett (der Text bleibt antippbar)
 const zgEigen=()=>!!(B.pf?.length||B.bd||B.hints?.length);
@@ -84,7 +89,7 @@ function vorZeig(d,o={}){const n=vfN;vfQ++;return VQ=VQ.then(()=>{vfQ--;return n
 async function vorfuehren(d,{sp=[],ton=false,P=null,nur=null}={}){P??=zgBilder(d,ton).bilder;if(nur)P=nur(P);if(!P.length)return;
  let aus=false,weck=()=>{};const ende=()=>{if(aus)return;aus=true;if(VF==ende)VF=null;B.zeig(null);sp.forEach(x=>x.classList.remove('an'));weck()};
  VF=ende;
- for(const b of P){if(aus)return;B.zeig(b);sp.forEach((x,j)=>x.classList.toggle('an',j==b.satz));await new Promise(r=>{weck=r;setTimeout(r,b.ms)})}
+ for(const b of P){if(aus)return;B.zeig(b);sp.forEach((x,j)=>x.classList.toggle('an',j==b.satz));zgRoll(sp[b.satz]);await new Promise(r=>{weck=r;setTimeout(r,b.ms)})}
  if(ton&&!aus&&!vfQ)await Promise.race([V.quiet(),new Promise(r=>weck=r)]);ende()}
 // Antippen: Satz i ganz; Zug m.zug bis zu diesem Zug; Feld oder Figur m.feld allein in der Stellung des Satzes
 function zgTipp(d,sp,i,m){vfAus();const S1=P=>P.filter(b=>b.satz==i);
