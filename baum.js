@@ -341,7 +341,7 @@ export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts
    const r=s.antworte(m.san,{auch:amA?A.stark:null});acts([]);
    if(amA){await (await import('./coachpartie-lauf.js')).abwaegenUeben(ctx,A,m.san,{rng:opt.rng,last:vorZug,absicht:ga?.quelle=='tafel'});alive()}
    else if(!r.ok){const V=r.gut?null:await hf.falsch(m);alive();const c=new Chess(x.fen),mm=c.move(r.soll);Br.set(c.fen(),{side,last:mm});
-    {const gut=r.gut||V?.art=='auch',t=gut?`Gut, aber in deinem Repertoire spielst du ${de(r.soll)}.`:`Gesucht war ${de(r.soll)} (Zug ${x.n}).`;say(t,V?'':'trap',gut?t:`Gesucht war ${de(r.soll)}.`)}const e=ctx.erklaere?.(x.fen,r.soll);if(e?.t)say(`${de(r.soll)}. ${e.t}`);hf.nah();await choose([['Merken',1,1]]);alive()}
+    {const gut=r.gut||V?.art=='auch',t=gut?`Gut, aber in deinem Repertoire spielst du ${de(r.soll)}.`:`Gesucht war ${de(r.soll)} (Zug ${x.n}).`;say(t,V?'':'trap',gut?t:`Gesucht war: ${de(r.soll)}.`)}const e=ctx.erklaere?.(x.fen,r.soll);if(e?.t)say(`${de(r.soll)}. ${e.t}`);hf.nah();await choose([['Merken',1,1]]);alive()}
    else{const e=ctx.erklaere?.(x.fen,m.san);say(e?.t?`${de(m.san)}. ${e.t}`:'Richtig.','good',e?.t?undefined:einmal('Richtig.'));hf.nah();await pause(e?.t?900:260);alive();hf.nah();await hf.richtig(stand,B.farbe+' '+Ur?.epd(x.fen))}
    if(r.hinweise.length)await zeigeHinweise(r.hinweise);
    Br.set(s.fen,{side,last:s.last});continue}}
