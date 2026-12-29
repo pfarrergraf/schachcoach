@@ -213,9 +213,12 @@
   droht ...Dxf2+. Wie wehrst du …?“). Jetzt beginnt der nächste Satz in der Stellung davor; Plan einer Seite nach echtem Zug läuft
   weiter. (2) Fehlerkarte „Aus deiner Partie: Sg5 war nicht gut. Was greift der Springer f6 an?“ zeigte bei ausstehendem Zug gar
   nichts (verdeckter Zug nahm die Frage mit). `VERWORFEN` („war nicht gut/schlecht/ein Fehler/falsch“, „Statt <Zug>“) macht den
-  Satz zur Variante. Vergleich alt/neu über alle `texte()` + Zieltexte: 52 von 15 646 Texten anders, keine Marke weg, keine
-  nicht-Fälle gelockert. Tests: neue Regel in `tests/zeigen.test.mjs` (3 greifen, 2 nicht) und Fehlerkarte mit `vorfuehrung`;
-  beide schlagen mit dem alten Code fehl. Abdeckung in `docs/zeigen.md` neu geschrieben (Textzahl kleiner durch Daten auf main).
+  Satz zur Variante. Nachgeschärft: weiter in der gedachten Stellung, wenn der nächste Satz eine Figur nennt, die nur dort steht
+  („Der Springer c6 …“ nach „Gegen ...Sc6“); `ALTERN`: Zug mit Nummer nach „gegen“ in einer Aufzählung mehrerer „gegen“ nur als
+  Feld (sonst 1.e4 d5 c6 unter „Gegen 1.e4 spielst du Caro-Kann, …“). Vergleich alt/neu (Basis 6ec798a) über alle `texte()` +
+  Zieltexte: 51 von 15 646 Texten anders; satzweise (Figur/Pfeil weg oder neue Züge) 6 Sätze, 5 richtiger oder gleichwertig,
+  1 schlechter (Idee london-b2 „Tempo gegen die Dame“: d8 statt gedachter b6, zur Grundstellung) – in docs/zeigen.md. Keine
+  nicht-Fälle gelockert. Tests: zwei neue Regeln in `tests/zeigen.test.mjs` und Fehlerkarte mit `vorfuehrung`. Abdeckung in `docs/zeigen.md` neu geschrieben (Textzahl kleiner durch Daten auf main).
 
 ## Annahmen (ohne Rückfrage getroffen)
 

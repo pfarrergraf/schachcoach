@@ -139,19 +139,23 @@ const handelt=(v,cl,satz)=>{const w=v[0],vor=cl.slice(0,v.index);
  return BEFEHL.test(vor)&&!/st$/i.test(w)&&(!/t$/i.test(w)||/^(rett|behalt)$/i.test(w))||DU.test(cl)&&/st$/i.test(w)||ZUGFRAGE.test(satz)&&/[^s]t$/i.test(w)};
 // Beziehung nach einer Figur im Nominativ: „Der Läufer ist angegriffen.“ (vom Gegner angegriffen), „Der Läufer gibt Schach.“
 const ANGEGR=/^\s*(?:(?:ist|wird|steht|bleibt)\s+(?:(?!nicht|kein)\p{L}+\s+){0,2}(?:angegriffen|bedroht)|hängt)(?![\p{L}])/iu,SCHACH=/^\s*gibt\s+(?:\p{L}+\s+)?Schach(?![\p{L}])/iu;
+const ALTERN=/(?<![\p{L}])gegen(?![\p{L}])[^]*?(?<![\p{L}])gegen(?![\p{L}])/iu;
 // ZG.10 verworfener Zug („Sg5 war nicht gut.“, „Statt Lc5 …“, nicht „Statt zu nehmen …“): der Satz ist eine Variante, der nächste beginnt wieder in der Stellung davor
 const VERWORFEN=/^\s*(?:Statt|Anstatt)\s+(?:\d+\.+\s?|\.\.\.\s?|…\s?)?(?:[KDTLS][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8]|0-0(?:-0)?)(?![\p{L}\d])|(?<![\p{L}])war\s+(?:nicht\s+gut|schlecht|ein\s+Fehler|falsch)(?![\p{L}])/iu;
 const ZWEIT=/[,;:]|(?<![\p{L}])(sonst|dann|wenn|falls|weil|denn|damit|bevor|nachdem|nicht|kein\p{L}*)(?![\p{L}])/iu;
 
 export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new Chess(f0),seite=opt.seite||basis.turn(),
- nummer=opt.zugNr!=null||fen.trim().split(/\s+/).length>=6,out=[];let pos=null,hist=[],letzte=null;
+ nummer=opt.zugNr!=null||fen.trim().split(/\s+/).length>=6,out=[];let pos=null,hist=[],letzte=null,gp=null;
  // „Er“ ohne Bezug im Text: die Figur des letzten Zugs auf dem Brett (opt.letzter)
  const zm=opt.ziel?probe(basis,opt.ziel):null;
  const l0=(()=>{if(!opt.letzter)return null;const z=rochZiel(opt.letzter,basis.turn()=='w'?'b':'w')||zielVon(opt.letzter),f=z&&basis.get(z);return f&&f.color!=basis.turn()?{feld:z,typ:f.type}:null})();
  const farbe=k=>k.c||(k.du?seite:k.gegner?(seite=='w'?'b':'w'):null);
- for(const S of saetze(text)){if(!pos){pos=new Chess(f0);hist=[];letzte=l0}
+ for(const S of saetze(text)){if(!pos){pos=new Chess(f0);hist=[];letzte=l0;gp=null}
+  // nach einem gedachten Satz (unten): nennt dieser Satz eine Figur auf einem Feld, auf dem sie nur in der gedachten Stellung steht
+  // („Gegen ...Sc6: die häufigste Antwort. Der Springer c6 steht …“), spricht er von dieser Stellung weiter
+  const T=marken(S.text,S.von);if(gp){if(T.some(k=>k.t=='fig'&&gp.pos.get(k.feld)?.type==k.typ&&pos.get(k.feld)?.type!=k.typ)){pos=gp.pos;hist=gp.hist;letzte=gp.letzte}gp=null}
   const sv=istVariante(S.text)||VERWORFEN.test(S.text),stand=pos.fen(),hstand=hist.length,lstand=letzte,R={text:S.text,von:S.von,bis:S.bis,fen:stand,variante:sv,felder:[],figuren:[],pfeile:[],zuege:[],verneint:[]};
-  const T=marken(S.text,S.von);let satz=[],echo=null,fehl=false,gedacht=false;
+  let satz=[],echo=null,fehl=false,gedacht=false;
   for(let i=0,kette=false;i<T.length;i++){const k=T[i],g=k.t=='zug'&&/^[KDTLS][a-h][1-8]$/.exec(k.s);
    if(g&&(ARTIKEL.test(k.vor||'')||kette)&&pos.get(k.s.slice(1))?.type==typVon(k.s)&&!probe(pos,k.s)){Object.assign(k,{t:'fig',typ:typVon(k.s),feld:k.s.slice(1),sa:k.a+1,kurz:true});kette=true;continue}
    kette=k.t=='rel'||kette&&(k.t=='fig'||k.t=='konj'&&k.und||k.t=='p'&&S.text[k.a-S.von]==',')}
@@ -166,7 +170,9 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
   const zug=k=>{if(echo){const m=probe(new Chess(echo.fenVor),k.s);if(m&&m.san==echo.san){echo=null;fehl=false;return}}echo=null;
    if(k.folge&&fehl)return feld(zielVon(k.s),k);fehl=false;
    const n=+pos.fen().split(' ')[5],passt=k.num==null?!k.schwarz||pos.turn()=='b':(k.schwarz?'b':'w')==pos.turn()&&(!nummer||n==k.num);
-   if(passt){const m=probe(pos,k.s);if(m)return spiele(m,k)}
+   // Aufzählung von Eröffnungen („Gegen 1.e4 spielst du Caro-Kann, gegen 1.d4 Slawisch, gegen alles andere ...d5 und ...c6“):
+   // jeder Zug mit Nummer nach „gegen“ ist eine Wahl, kein Zug der Folge – nur das Feld, sonst stünde 1.e4 d5 c6 am Brett
+   if(passt&&!(k.vor=='gegen'&&k.num!=null&&ALTERN.test(S.text))){const m=probe(pos,k.s);if(m)return spiele(m,k)}
    // Zug der Seite, die nicht am Zug ist, ohne Nummer: die andere Seite setzt aus (Kennzeichen Variante) –
    // im Plan einer Seite (Listenzug derselben Seite wie der eben gespielte: „Sbd2, Sf1 und Sg3“, „Sd8 bereitet Dxa2 vor“)
    // oder als Drohung und Plan des Gegners („Jetzt droht ...a6“, „Gegen ...Db6“, „Dann folgen Dd2 und 0-0-0“)
@@ -278,6 +284,7 @@ export function schritte(text,fen,opt={}){const f0=voll(fen,opt.zugNr),basis=new
    if(f&&!R.figuren.some(x=>x.feld==f)&&!R.pfeile.some(p=>p.von==f||p.nach==f))R.figuren.push({feld:f,figur:k.typ,farbe:g?zm.color:pos.get(f).color,at:[k.a,k.b],z:0})}
   // Drohung oder Plan des Gegners mit ausgesetztem Zug („Gegen ...Db6“, „Jetzt droht ...a6“) ist gedacht: der nächste Satz
   // („Wer deckt?“, „In anderen Lektionen ist hier c4 das Ziel.“) spricht wieder von der Stellung davor
+  if(gedacht&&!sv)gp={pos,hist:[...hist],letzte};
   if(sv||gedacht){pos=new Chess(stand);hist.length=hstand;letzte=lstand}
   out.push(R);if(S.absatz)pos=null}
  return out}

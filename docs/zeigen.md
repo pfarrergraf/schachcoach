@@ -88,8 +88,14 @@ den ersten, denn „oder“ ist keine Folge.
 Variante gezeigt, auch wenn er nicht am Zug ist. Nicht, wenn der Zug schon steht oder nicht geht.
 Beginnt ein Satz so (der erste Zug setzt eine Seite aus), ist er gedacht: Der nächste Satz beginnt wieder in der Stellung
 davor. „Gegen ...c5 und ...Db6: der Angriff auf b2. In anderen Lektionen ist hier c4 oder Nf3 das Ziel.“ zeigt c4 und Nf3 in
-der Stellung der Karte, nicht nach ...c5 und ...Db6; ebenso „Er droht ...Dxf2+. Wie wehrst du mit Tempo ab?“. Der Plan einer
-Seite nach einem echten Zug („Danach folgen Sf3 und Lc4. Der Läufer c4 greift f7 an.“) läuft dagegen weiter.
+der Stellung der Karte, nicht nach ...c5 und ...Db6; ebenso „Er droht ...Dxf2+. Wie wehrst du mit Tempo ab?“. Weiter in der
+gedachten Stellung geht es nur, wenn der nächste Satz eine Figur auf einem Feld nennt, auf dem sie nur dort steht („Gegen ...Sc6:
+die häufigste Antwort. Der Springer c6 steht seinem eigenen c-Bauern im Weg.“). Der Plan einer Seite nach einem echten Zug
+(„Danach folgen Sf3 und Lc4. Der Läufer c4 greift f7 an.“) läuft ohnehin weiter.
+
+**Aufzählung von Eröffnungen.** Nennt ein Satz mehrere Wahlen mit „gegen“ („Gegen 1.e4 spielst du Caro-Kann, gegen 1.d4 Slawisch,
+gegen alles andere ...d5 und ...c6.“), ist ein Zug mit Nummer nach „gegen“ eine Wahl und wird nur als Feld markiert – sonst stünde
+1.e4 d5 c6 am Brett. Mit nur einem „gegen“ („Gegen 3.Sd2 spielst du 3...c5.“) wird gezogen.
 
 **Verworfener Zug.** „Sg5 war nicht gut.“ (auch „war schlecht“, „war ein Fehler“, „war falsch“) und „Statt Lc5 …“ mit dem Zug
 direkt nach „Statt“ sind Varianten: Der Zug gilt nur im Satz. So steht die Frage der Fehlerkarte („Aus deiner Partie: Sg5 war
@@ -224,8 +230,13 @@ Geprüft (29.12., über alle 1957 Zugkarten im Kofferpacken, `Ln.zielText` bei a
 eigenen Zug aus der Stellung der Karte vor, und Felder der Lösung werden nur markiert, wo der Text sie selbst nennt
 („Schottisch nach 4...Sxd4: deine Dame steht zentral“). Gefunden und behoben wurde dabei, dass ein Satz nach einer Drohung des
 Gegners in der gedachten Stellung weiterlief, und dass bei der Fehlerkarte der verdeckte schlechte Zug die Frage mitnahm (siehe
-„Drohung und Plan des Gegners“ und „Verworfener Zug“ oben). Vergleich alte gegen neue Marken über alle `texte()` und Zieltexte:
-52 von 15 646 Texten ändern sich, keine Marke fällt weg, die Sätze stehen danach in der echten Stellung. Offen bleibt: Ein Titel,
+„Drohung und Plan des Gegners“ und „Verworfener Zug“ oben). Vergleich alte gegen neue Fassung über alle `texte()` und Zieltexte
+(Basis 6ec798a): 51 von 15 646 Texten ändern sich, meist nur die Stellung, in der ein Satz beginnt (Fragen wie „Wer deckt?“ jetzt
+in der echten Stellung). Satzweise geprüft, wo eine Figur oder ein Pfeil wegfällt oder neue Züge dazukommen: 6 Sätze. Richtiger
+sind „Nach 5.Sg3 Lg6 hält ...h6 …“ und „Nach e5 dxe5 dxe5 …“ (Züge jetzt regelgerecht in der echten Stellung), „Nach 1.d4 e5 spielt
+…“ und „Du nimmst den Bauern …“ (Englund, Idee zur Grundstellung); gleichwertig „Gegen ...c5 nimmst du auf d5“ (Drohung jetzt
+gezeigt). Schlechter: Idee „london-b2“, „… bekommst Tempo gegen die Dame“ markiert zur Grundstellung die Dame d8 statt der
+gedachten auf b6 (zwei Sätze nach der Drohung; die Idee steht ohnehin zur Grundstellung). Offen bleibt außerdem: Ein Titel,
 der den Zug selbst nennt („Ziel: Zweispringer mit 4.d3: …“), wird verdeckt und nimmt den folgenden Satz „In anderen Lektionen
 ist hier …“ mit (23 Zieltexte). In 8 Fragen der Lektionen nimmt ein verdeckter eigener Zug den nächsten Satz mit; meist zu Recht
 („Du möchtest Lh6 spielen. Was kann der Turm c4 dann auf c3 anrichten?“), bei „Noch eine Falle: Rochierst du jetzt, …“ und
@@ -409,9 +420,9 @@ Häufigste nicht aufgelöste Wendungen (□ = Feld, ZUG = Zug, N = Zahl; Teilsat
 | 12 | Zug: □ und ZUG | Gegen 1...Sf6 2...c5 und ...Db6: der Springer nach b5. |
 | 12 | Zug: ZUG und ...□ | Englund-Gambit: gegen ...d6, ...Lc5 und ...f6. |
 | 11 | Umschreibung: Er schlägt deine Dame auf □ | Er schlägt deine Dame auf d7. |
+| 11 | Zug: □ und ...□ | Fesselst du den Springer f6, spielt Schwarz oft ...h6 und ...g5. |
 | 10 | Beziehung: Er deckt den Bauern □ | Er deckt den Bauern d5. |
 | 10 | Beziehung: Er greift den Springer □ an | Er greift den Springer e5 an. |
-| 10 | Zug: □ und ...□ | Fesselst du den Springer f6, spielt Schwarz oft ...h6 und ...g5. |
 | 10 | Zug: ZUG und | Der Überfall auf c2: ...Lf5 und ...Sb4. |
 | 9 | Beziehung: der □ deckt | Du drückst auf den Springer, der e5 deckt, sicherst deinen Läufer und baust mit c3 und d4 ein starkes Zentrum. |
 | 9 | Zug: ...□ und | Spielt er gegen dein London ...Sf6, ...c5 und ...Db6, deckst du b2 nicht. |
