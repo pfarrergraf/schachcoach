@@ -441,7 +441,7 @@ Coach stellt sie nebeneinander und lehrt das Abwägen (Entscheidung des Eigentü
   Übung (`soll`, Maß `linie`) bleibt alles wie bisher. Die Zugkarte nennt einen Planzug „Das ist dein Plan.“ und das Ziel der
   Karte (`planKarte`) statt „… ist es nicht“. Der Wächter prüft für jede Stellung der Bäume mit Vorratsknoten, dass weder
   „ungenau“ noch „nicht unter den …“ noch „Autopilot“ an einem Planzug fällt.
-- **Absicht des Gegners (d)** (`gegnerAufbau(fen, {B, begleiter, soll})`): An einer benannten Stelle (der Name der Eröffnung ist
+- **Absicht des Gegners (d)** (`gegnerAufbau(fen, {B, begleiter, absicht, soll})`): An einer benannten Stelle (der Name der Eröffnung ist
   neu) sagt die Lage gleich hinter dem Zug des Gegners, was sein Aufbau will, bevor sie nach dem eigenen Zug fragt. Quellen in
   dieser Reihenfolge: Tafel `ABWAEGEN` (`gegner`), der Gegnerplan des Begleiters (`begleiter.json`, `e[epd].gegnerplan`; app.js
   gibt ihn über `coQuellen` als `begleiter` mit), Sätze aus den Notizen des Baums (Plan und Übergang dieser Stellung), deren
@@ -452,10 +452,18 @@ Coach stellt sie nebeneinander und lehrt das Abwägen (Entscheidung des Eigentü
   den Satz der Tafel zum Gegner nicht, wenn die Lage schon gesagt hat, was der letzte Gegnerzug will oder droht (`x.absicht`: „Lg4
   fesselt den Springer auf f3 an die Dame.“, „Sf6 droht …Sxe4.“); jeder andere Satz der Abwägung entfällt, wenn ein schon gesagter
   Satz alle seine Inhaltswörter enthält.
+- **Was der Gegner vorhat (CO.12)** (`absicht.json`, `{<EPD>: {t, s}}`, vierte Quelle von `gegnerAufbau` als `absicht`; app.js gibt
+  die Datei über `coQuellen` mit, damit auch die Vertiefung sie über `coachLauf` bekommt): je ein bis zwei Sätze für die
+  wahrscheinlichsten benannten Stellungen ohne Satz aus den drei anderen Quellen. Was baut der Gegner auf, wohin will er, worauf
+  achten: Hebel, Felder, Figurenwege; Züge des Gegners mit „...“ in deutscher Notation, nie der eigene erwartete Zug, keine Falle,
+  höchstens 200 Zeichen. Die Ziel-Liste der 60 Lücken (Stand vor CO.12) steht fest in `tests/coachpartie-absicht12.test.mjs`; dort
+  hat jeder Satz einen Prüfeintrag: jede genannte Figur steht auf ihrem Feld, jeder genannte Zug des Gegners ist der Reihe nach
+  legal (die eigenen Züge dazwischen übersprungen), jedes genannte Feld wird am Brett geprüft, und kein Schlüssel überschneidet
+  sich mit Tafel, Begleiter oder Baum (darum ist der Platz in der Reihenfolge gleichgültig). Stand: London 12 von 12.
 - **Abdeckung zählen:** `node tools/co-absicht.mjs [n]` geht alle benannten Stellungen der Bäume durch (wie der Ablauf: Name neu
   gegenüber der eigenen Stellung davor), fragt `gegnerAufbau` und gewichtet mit der Wahrscheinlichkeit, mit der die Stellung
-  erreicht wird (Produkt der Anteile der Gegnerzüge im Baum). Stand: 390 benannte Stellungen, 14 mit Satz (Baum 4, Begleiter 10),
-  gewichtet 2,2 %; dazu die `n` wahrscheinlichsten Lücken als Liste. `abdeckung()` liefert dieselbe Liste für Tests und
+  erreicht wird (Produkt der Anteile der Gegnerzüge im Baum). Stand vor CO.12: 390 benannte Stellungen, 14 mit Satz (Baum 4, Begleiter
+  10), gewichtet 2,2 %; nach London (CO.12 Scheibe 1): 26 mit Satz (Absicht 12), gewichtet 19,4 %; dazu die `n` wahrscheinlichsten Lücken als Liste. `abdeckung()` liefert dieselbe Liste für Tests und
   `tools/stimme.mjs`.
 - **Browserprüfung 390×800** (29.12., Playwright, Chromium headless, Port 8981, Gegnerzüge im Test erzwungen): Coach-Partie
   Italienisch gegen 4…Lg4 (mit d3 und mit Db3 weiter) und gegen 4…Sf6, London gegen …Lf5, …e6, …c5 (Sbd2 / Lxb8), Sparring über
