@@ -2,7 +2,7 @@
 import fs from 'fs';import {PATH as LESSONS} from '../lessons.js';import {THEME,speak,de} from '../explain.js';import {hash,norm,sentences,KURZ_UMSTELLUNG} from '../voice.js';
 import * as KI from '../kinder/lauf.js';import * as KA from '../kinder/ansicht.js';import * as KP from '../kinder/pruefung.js';import * as KS from '../kinder/stufen.js';
 import * as F from '../saetze.js';import {vVon} from '../varianten.js';import {FOLGEN,texte as folgenTexte,bilder} from '../folgen.js';
-import {texte as vtTexte,namenTexte,namenDe,lektionFens} from '../vertiefung.js';import {FEST as CO} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {baum} from '../baum.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
+import {texte as vtTexte,namenTexte,namenDe,lektionFens,anteilText,FEST as VT} from '../vertiefung.js';import {sprechfassung} from '../voice.js';import {deText} from '../coachpartie-lauf.js';import {FEST as CO} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {baum,hinweise} from '../baum.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
 import {FOLGEN as BS_FOLGEN,folge as bsFolge} from '../blickschule.js';import {FEST as WL} from '../widerlegung.js';import {FEST as WA} from '../warum.js';import {KATALOG,kontrolle,FEST as FA} from '../faustregeln.js';import {texte as kapitelTexte} from '../kapitel.js';
 const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
 const P={coach:{},zuege:{}},R={},seen={};const add=(p,t)=>{if(!t)return;const s=speak(t),k=hash(norm(t));if(!norm(t))return;if(seen[k]&&seen[k]!=p){if(seen[k]!='zuege'){delete P[seen[k]][k];p='coach'}else p='zuege'}seen[k]=p;(P[p]??={})[k]=s;R[k]=t.replace(/(^|[^\p{L}\d])\d*…(?=[SLTDKa-h0][a-h1-8x-])/gu,'$1')};
@@ -41,17 +41,48 @@ for(const[k,t]of Object.entries(WL))if(/^(impuls|merk)/.test(k)&&!t.includes('{'
 // Blickschule, geführte Form: auch die Sätze der übrigen Aufgaben stehen durch Aufgabe und Wert fest
 for(const a of bsA)if(bsW[a.id])for(const b of bsFolge(a,bsW[a.id]).bilder)for(const x of b.saetze)neu('blickschule',x.t);
 // Faustregel-Absatz: Gedanke (bzw. Faustregel) und Bedingung stehen je Regel fest; der dritte Satz enthält Züge
+for(const r of KATALOG)neu('wl',de(r.regel)); // ST.4: die Regel allein, als letzter Satz eines Urteils (widerlegung.js)
 for(const r of KATALOG)for(const t of [(r.art=='rat'?FA.gedanke:FA.faustregel).replace('{regel}',r.regel),FA.bedingung.replace('{gilt}',r.gilt).replace('{nicht}',r.nicht)])neu('wl',de(t));
 // Vertiefung (Sätze je Eintrag) und Namen der Eröffnungen an allen Lektions- und Folgenstellungen
 for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t);
 for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t);
 // Coach-Partie, Unterschiede üben (RU.4, RU.5), Kofferpacken (RU.9); Vorlagen mit Platzhalter bleiben stumm
 for(const t of Object.values(CO))if(!t.includes('{'))neu('co',t);
-// ST: die Coach-Runde setzt Sätze mit Zug, Zahl oder Name aus Bausteinen zusammen (voice.js teile) – die festen Stücke der Vorlagen
-for(const t of Object.values(CO))if(t.includes('{'))for(const x of t.split(/\{\w+\}/).flatMap(sentences))neu('co',x.replace(/^[\s.,:;!?–]+|[\s,:;–]+$/g,''));
-neu('co',KURZ_UMSTELLUNG);neu('co','Gut, aber in deinem Repertoire spielst du'); // baum.js, Sparring
+// ST: die Coach-Runde setzt Sätze mit Zug, Zahl oder Name aus Bausteinen zusammen (voice.js teile). ST.4: dasselbe für Vertiefung,
+// Widerlegung und Warum. Platzhalter mit wenigen Werten (Figur, Seite, Linie, Anteil) stehen im Baustein ausgeschrieben („deckt den Läufer
+// auf“), die übrigen (Zug, Feld, Zahl, Material, Name, Titel) sind eigene Bausteine. Teilsätze (klein geschrieben, in liste() mit „und“
+// verbunden) auch mit „und“ davor. Satzmelodie: ein Teil vor einem Platzhalter ist offen, sein Text endet auf „…“ (norm lässt es weg,
+// der Schlüssel bleibt; OFFEN nennt sie, auch schon aufgenommene)
+const AKK=['den Bauern','den Springer','den Läufer','den Turm','die Dame','den König'],FIGD=['dem Bauern','dem Springer','dem Läufer','dem Turm','der Dame','dem König'],
+ ANTEIL=[...new Set(Array.from({length:950},(_,i)=>anteilText((i+5)/1000)).filter(Boolean))],
+ WERTE={art:AKK,hinter:AKK,mit:FIGD,dem:FIGD,gegner:['Weiß','Schwarz'],seite:['Weiß','Schwarz'],anteil:ANTEIL,
+  wer:['Der Bauer','Der Springer','Der Läufer','Der Turm','Die Dame'],ihn:['ihn','sie']};
+export const OFFEN=new Set;const STUECK=new Set; // schon als ganzer Satz gesammelt (etwa „Dein Zug?“): kein „…“, der Clip gilt für beides
+const ausschreiben=t=>{const m=t.match(/\{(\w+)\}(-Linie|\. Reihe)?/g)?.map(x=>x.match(/\{(\w+)\}(.*)/)).find(([,k,r])=>WERTE[k]||k=='l'&&r);if(!m)return[t];
+ const [x,k,r]=m,L=k=='l'?(r=='-Linie'?[...'abcdefgh']:[...'12345678']):WERTE[k];return L.flatMap(w=>ausschreiben(t.replace('{'+k+'}',w)))};
+const stuecke=(p,t)=>{for(const v of ausschreiben(t)){const S=v.split(/\{\w+\}/),teil=/^[a-zäöü{]/.test(v);
+ for(const [i,c] of S.entries()){const L=sentences(c);for(const [j,x0] of L.entries()){const x=x0.replace(/^[\s.,:;!?–()]+|[\s,:;–(]+$/g,'');if(!/\p{L}/u.test(x))continue;
+  const offen=i<S.length-1&&j==L.length-1,dazu=teil&&i==0&&j==0?['und '+x]:[];
+  for(const y of [x,...dazu]){const k=hash(norm(y)),ganz=seen[k]&&!STUECK.has(k);neu(p,y);if(ganz)continue;STUECK.add(k);if(offen)OFFEN.add(k)}}}}};
+for(const t of Object.values(CO))if(t.includes('{'))stuecke('co',t);
+for(const F of [VT,WL,WA])for(const t of Object.values(F))if(typeof t=='string')if(t.includes('{'))stuecke('co',t);else neu('vertiefung',t);
+neu('co','ist auch ein guter Zug'); // ST.4: Lektion, anderer guter Zug (app.js userMove)
+neu('co',KURZ_UMSTELLUNG);neu('co','Gut, aber in deinem Repertoire spielst du');OFFEN.add(hash(norm('Gut, aber in deinem Repertoire spielst du'))); // baum.js, Sparring
 for(let n=1;n<=40;n++)neu('co',String(n)); // Zahlen als eigene Bausteine (ST.1: „Zug“ + „3“)
+for(let n=41;n<=100;n++)neu('co',String(n)); // ST.4: „in {p} von hundert Partien“
+for(let n=1;n<100;n++)neu('co',(n/10).toFixed(1).replace('.',',')); // ST.4: Bauernwerte „um 0,4 Bauern“ (warum.js bauern: eine Stelle nach dem Komma, höchstens 9,9)
+for(const a of 'abcdefgh')for(let r=1;r<9;r++)neu('co',a+r); // ST.4: Felder („deckt den Läufer auf“ + „f4“)
+// ST.4: Material („Am Ende hast du“ + „einen Turm“ + „und“ + „einen Bauern“ + „mehr“), wie vertiefung.js was() und widerlegung.js
+{const EIN=['einen Bauern','einen Springer','einen Läufer','einen Turm','eine Dame'],MEHR=['Bauern','Springer','Läufer','Türme','Damen'],Z=['zwei','drei','vier','fünf','sechs','sieben','acht','neun'];
+ for(const t of [...EIN,...MEHR.flatMap(m=>Z.map(z=>z+' '+m)),'und'])neu('co',t)}
+// ST.4: „Sf3 läuft in die Falle …“ (coachpartie.js kFalle): der Rest des Satzes mit dem Namen der Falle aus dem Vorrat
+{const FA=new Set;for(const f of fs.readdirSync(new URL('../vorrat/',import.meta.url)).filter(f=>/^[a-z]+\.json$/.test(f)))for(const k of Object.values(json('vorrat/'+f).k))for(const z of k.z||[])if(z.fa)FA.add(z.fa);
+ for(const n of [...FA].sort())neu('co',deText(CO.kFalle.replace(/^\{zug\} /,'').replace('{name}',n),de))}
 for(const n of namenDe(json('repertoire.json')))neu('co',n+'.'); // ST.3: „Eröffnung:“ + Name, wie die Coach-Runde ihn ansagt
+// ST.4: Notizen des Repertoires (Plan, Übergang, Zugumstellung, Fallen, Fehler an der Kante, Ende des Baums), wie Sparring und Coach-Runde sie sprechen
+for(const f of ['weiss','schwarz']){const B=baum(json('repertoire.json'),f),T=new Set(['Hier endet der Baum. Ab jetzt spielst du nach Plan.','Hier endet die Statistik. Ab jetzt spielst du nach Plan.','Die Partie ist zu Ende.','Hier endet der Baum.']);
+ for(const [id,n] of Object.entries(B.K)){for(const h of hinweise(B,id,{plan:true}))T.add(h.text);for(const k of n.g||[])if(k.h&&k.k=='f')T.add(k.h)}
+ for(const t of T)neu('co',sprechfassung(deText(t,de)))}
 // Unterschiede (RU.6): je Eröffnungssystem ein Paket, darin nach Stellung – was nacheinander kommt, liegt im selben Teil
 const UD=json('unterschied.json'),UR=json('repertoire.json'),ru6=new Set(Ur.RU6_SAETZE(UD,UR)),slug=t=>String(t||'rest').toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-').replace(/^-|-$/g,'');
 for(const farbe of ['weiss','schwarz']){const B=baum(UR,farbe),S=Ur.stellungen(B),weg=x=>x.pfad.join(' ');
@@ -78,5 +109,7 @@ for(const g of ['k8','k5','k11','k14']){const{bereiche}=await KI.festeSaetze({S,
 const th=Object.keys(PJ.t),erg=(v,ent={})=>KP.ergebnis({verlauf:v,ent,fertig:true,s:0}).satz.k8,ok=t=>({thema:t,ok:true});
 for(let n=0;n<8;n++)kind('kinder',erg([],n?{[n-1]:'ja'}:{0:'nein'}));
 for(const a of th){kind('kinder',erg([ok(a)]));for(const b of th)if(a!=b)kind('kinder',erg([ok(a),ok(b)]))}
+// ST.4: offene Teile mit „…“ am Ende (Satzmelodie für die Aufnahme)
+for(const k of OFFEN)if(seen[k]){const p=seen[k];P[p][k]=P[p][k].replace(/[\s.…]*$/,'')+' …';R[k]=R[k].replace(/[\s.…]*$/,'')+' …'}
 export const TEXTE=P;
 if(process.argv[1]?.endsWith('stimme.mjs')){fs.writeFileSync(process.argv[2],JSON.stringify(P));if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify(R));const v=Object.values(P).flatMap(Object.values);console.log(v.length,'Clips',v.join('').length,'Zeichen')}

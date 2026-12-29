@@ -149,7 +149,7 @@ export async function satzliste(){const {TEXTE}=await import('./stimme.mjs'),H=n
 // Texte aus den Daten (zeigen-abdeckung texte(): Lektion, Warum, Kofferpacken, Repertoire, Musterkarten, Begleiter, Blickschule,
 // Widerlegung): je Text die Sprechform. Kofferpacken nennt Züge mit Nummer („5.Sbd2“) mitten im Satz – die Stimme kann das nicht.
 export const DATEN_GRUND={
- Repertoire:'Notizen aus repertoire.json (Fehler an der Kante, Falle, Übergang, Plan): im Sparring bewusst stumm (BE.3), in „Baum ansehen“ Kästen zum Lesen. Gut zwei Drittel nennen Züge mitten im Satz („Lf4 vor e3. Danach e3, Sf3, c3“), die übrigen Zahlen („1,5 Bauerneinheiten“) oder Namen; eine Satzliste allein hilft nicht. Vorschlag: beim Erzeugen von repertoire.json Sätze ohne Zug und Zahl in der Mitte („fester Satz: Zug.“) bilden, dann als Datenliste in tools/stimme.mjs wie RU6_SAETZE',
+ Repertoire:'Notizen aus repertoire.json (Fehler an der Kante, Falle, Übergang, Plan): Sparring und Coach-Runde sprechen sie seit ST.2; ST.4 sammelt sie als ganze Sätze in tools/stimme.mjs (so, wie sie gesprochen werden: deText, sprechfassung). In „Baum ansehen“ stehen sie als Kästen zum Lesen, dort in anderer Form; was hier noch fehlt, ist diese Form',
  Widerlegung:'Sätze rechnet widerlegung.js aus der Engine (Material, Bauernwert mit Zahl, Zug mitten im Satz); vertont sind nur die festen Teile aus FEST. Vorschlag: Vorlagen als „fester Satz: Zug.“ (widerlegung.js, Integrator)'};
 export async function datenLuecken(has){const {texte}=await import('./zeigen-abdeckung.mjs'),T=await texte(),je={};
  for(const t of T){if(t.form=='Kofferpacken'&&/ o\d+$/.test(t.quelle))continue;// Antworten stehen auf Knöpfen

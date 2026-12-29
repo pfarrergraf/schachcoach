@@ -15,8 +15,9 @@ export const sentences=t=>t.split(/(?<=[.!?:])\s+/).filter(Boolean);
 // nur als Bauernzug am Satzanfang, nach einem Verb des Ziehens oder neben einem anderen Zug (ohne Komma dazwischen). -> [[Schlüssel, Position]] oder null
 const ZN=/^(?:\d+\.(?:\.\.|…)?|\.\.\.|…)/,ZV=new Set('spielt spielst spiele spielen zieht ziehst ziehe ziehen ist war wie hier antwortet antwortest antworte kommt folgt'.split(' '));
 function teile(s,p0,has){const w=[...s.matchAll(/\S+/g)].map(x=>{const k=x[0].replace(/^[(„"»]+/,''),c=k.replace(ZN,''),m=moveParts(c),san=m&&c.slice(0,m.len),z=m&&!/[^.,:;!?)"“«]/.test(c.slice(m.len))?m:null;
-  return{a:p0+x.index,e:p0+x.index+x[0].length,z,schwach:z&&c==k&&/^[a-h][1-8]$/.test(san),komma:/,$/.test(k),wort:k.toLowerCase().replace(/[^a-zäöüß]/g,'')}});
- for(const[i,t]of w.entries())if(t.schwach){const v=w[i-1],n=w[i+1];if(!(i==0||v?.z&&!v.komma||n?.z&&!n.schwach&&!t.komma||ZV.has(v?.wort)))t.z=null}
+  return{a:p0+x.index,e:p0+x.index+x[0].length,z,schwach:z&&c==k&&/^[a-h][1-8]$/.test(san),komma:/,$/.test(k),feld:/^[a-h][1-8]\W*$/.test(c),wort:k.toLowerCase().replace(/[^a-zäöüß]/g,'')}});
+ // ST.4: auch als letztes Wort nach einem Komma, wenn davor weder Zug noch Feld steht („so gut wie der Zug deines Repertoires, c6.“)
+ for(const[i,t]of w.entries())if(t.schwach){const v=w[i-1],n=w[i+1];if(!(i==0||v?.z&&!v.komma||n?.z&&!n.schwach&&!t.komma||ZV.has(v?.wort)||v?.komma&&!v.z&&!v.feld&&i==w.length-1))t.z=null}
  const b=Array(w.length+1).fill(null);b[w.length]=[];
  for(let i=w.length-1;i>=0;i--){let best=null;const nimm=(l,r)=>{if(r&&(!best||l.length+r.length<best.length))best=[...l,...r]};
   if(w[i].z){const l=w[i].z.parts.map(p=>[norm(p),w[i].a]);if(l.every(([k])=>has(k)))nimm(l,b[i+1])}
