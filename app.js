@@ -605,7 +605,7 @@ async function game({side,fen,lvl=S.lvl,ernst}){if(ernst)return ernstGame({side,
   if(lx&&!lx.all.has(m.san))g.dev=true;c.move(m.san);nm();B.set(c.fen(),{last:m});
   if(help==0&&loss<150){const gx=await gm(f,m.san);alive();if(gx)say(gx,'stat',null);const st=await people(c.fen());alive();if(st)say(st,'stat',null);else if(!lx&&!fen){const p=principle(c.history({verbose:true}),side);if(p&&once(p))say(p)}}prev=now}
  acts([]);done('game');const won=c.isCheckmate()&&c.turn()!=side;say(quit?'Partie beendet.':c.isCheckmate()?(won?'Matt! Gewonnen.':'Matt. Diesmal hat es dich erwischt.'):'Remis.','good');
- Md.aus(quit||c.isCheckmate()?((quit?side=='b':won==(side=='w'))?'1-0':'0-1'):'1/2-1/2');   // MA.3: Ergebnis wie PGN, Aufgeben verliert
+ Md.aus(quit||c.isCheckmate()?((quit?side=='b':won==(side=='w'))?'1-0':'0-1'):'1/2-1/2').then(r=>Md.nachher(r,$('#talk')));   // MA.3: Ergebnis wie PGN, Aufgeben verliert; MA.4 die Aufnahme darunter
  const played=Math.ceil(c.history().length/2);if(played>=8){const z=summary({bad,crit:g.crit,solved:g.solved,help});z.keys.forEach(k=>say(satz(k)));S.help=z.help;(S.gb??=[]).push([Date.now(),bad.length,played]);S.gb=S.gb.slice(-60);LZ.pt.push({t:Date.now(),einst:bad.length,zuege:played,z20:null,uhr:null,verbrauch:null,coach:1});bump('coach');bump('coach:'+side);save()}
  if(bad.length){bad.sort((a,b)=>b.loss-a.loss);say(`${bad.length==1?'Eine Stelle liegt':bad.length+' Stellen liegen'} jetzt in deinem Fehlertraining. Die teuerste: Nach ${de(bad[0].san)} gilt: ${bad[0].text}`,'stat',satz('rueckblick_uebergang'))}
  const k=await choose([bad.length?['Fehler jetzt üben','m',1]:['Fertig','x',1],bad.length&&['Später','x']].filter(Boolean));alive();if(k=='m')for(const{f,san}of bad.slice(0,5)){const r=await uebe(Ln.fehlerKarte(f,san));alive();await mitIdee(r.idee,[['Weiter',1,1]]);alive()}}
@@ -630,11 +630,11 @@ async function ernstGame({side,ernst:name,lvl=S.lvl}){const md=Md.an({art:'spiel
  finally{clearInterval(iv);cl.hidden=true}
  const loser=over?.zeit||(over?.auf?side:c.isCheckmate()?c.turn():null),erg=loser?(loser=='w'?'0-1':'1-0'):'1/2-1/2',won=loser==opp,
   kopf=over?.zeit?(loser==side?'Zeit abgelaufen':'Der Gegner hat keine Zeit mehr'):over?.auf?'Aufgegeben':c.isCheckmate()?(won?'Matt, gewonnen':'Matt, verloren'):'Remis';
- Md.aus(erg);done('game');say(kopf+'.',won?'good':loser?'trap':'');
+ const mdr=Md.aus(erg);done('game');say(kopf+'.',won?'good':loser?'trap':'');
  const mine=zuege.filter(z=>z.farbe==side);let nA=0;const cache=new Map,ev=async f=>{if(!cache.has(f)){const g=new Chess(f);if(g.isGameOver())cache.set(f,null);else{const r=await analyse(f,{ms:150});alive();cache.set(f,r[0]?.cp??null)}}return cache.get(f)};
  if(mine.length>=3){say('Ich sehe die Partie durch …','',null);for(const z of mine.slice(0,40)){bar(nA++/Math.min(40,mine.length));const g=new Chess(z.fen);g.move(z.san);const a=await ev(z.fen);if(a==null)continue;const b=g.isCheckmate()?-1e4:await ev(g.fen());if(b==null&&!g.isCheckmate())continue;z.cpVor=a;z.verlust=Math.max(0,a+b)}bar(null)}
  const r=Ln.ernstfallAbschluss(LZ,{seite:side,uhr:name,ergebnis:erg,zuege});save();
- fin(true);$('#talk').innerHTML=ernstHTML(r,kopf,side);$('#talk').scrollTop=0;ask('');line('');
+ fin(true);$('#talk').innerHTML=ernstHTML(r,kopf,side);$('#talk').scrollTop=0;ask('');line('');mdr.then(r=>Md.nachher(r,$('#talk')));   // MA.4
  const k=await choose([r.karten.length?['Fehler jetzt üben','m',1]:['Fertig','x',1],r.karten.length&&['Später','x']].filter(Boolean));alive();
  if(k=='m'){fin(false);for(const x of r.karten){$('#talk').replaceChildren();const u=await uebe(Ln.fehlerKarte(x.fen,x.san));alive();await mitIdee(u.idee,[['Weiter',1,1]]);alive()}}}
 function ernstHTML(r,kopf,side){const card=f=>{const m=new Chess(f.fen).move(f.san);return`<div class="card stp">${mini(f.fen,side,m)}<div><p><b>Zug ${f.nr}:</b> du hast ${esc(de(f.san))} gespielt. Das kostet etwa ${(f.verlust/100).toFixed(1).replace('.',',')} Bauern${f.sek!=null?`, nach ${Math.round(f.sek)} Sekunden`:''}.</p></div></div>`};
@@ -1183,7 +1183,7 @@ ${S.hist.length?'':`<h3 class="sec">Wie gut löst du Taktikaufgaben?</h3><div cl
  ${kofferBericht()}${baumBericht()}
  ${lernBericht()}
  <h3 class="sec">Kompetenzen</h3><div class="card" id="kp">${kpHtml()}</div>${pruefKnoepfe()}
- <h3 class="sec">Meine Partien</h3><div id="mp">${meinInhalt()}</div>
+ <div id="mdich" hidden></div><h3 class="sec">Meine Partien</h3><div id="mp">${meinInhalt()}</div>
  ${Pr.abschnitt(Pr.profil(),extraDenk())}
  ${planListe()}
  <h3 class="sec">Auf ein anderes Gerät mitnehmen</h3><div class="list"><button class="act" id="exp">Code kopieren</button><button class="act" id="imp">Code übernehmen</button></div><label for="code">Code</label><textarea id="code" rows="3" aria-describedby="cm"></textarea><p id="cm" role="status" class="soft" style="margin:8px 16px 0"></p>
@@ -1213,6 +1213,7 @@ function tab(t,f=1,keep=0){timerStop();$('#clocks').hidden=true;flush();run++;ha
  Pr.binden($('#page'),{save:pcKarten,neu:t=>{if('indexedDB'in window)Pa.profilBis(Pr.bisMs()).then(()=>ladeMeine(1)).catch(()=>{});tab('me',0);setTimeout(()=>{const e=$('#pm');if(e)e.textContent=t},90)}});
  if(!LZ&&t!='game'&&t!='me')lernen().then(()=>{if(cur==t&&$('#stage').hidden)tab(t,0,$('main').scrollTop)}).catch(()=>{});
  if(t=='me')ladeKp();
+ if(t=='me')Md.zeige($('#mdich'));   // MA.4 Aufnahmen unter „Ich“
  if(t=='home')ladeKp();
  if(t=='me'&&!LZ)lernen().then(()=>{if(cur==t&&$('#stage').hidden)tab(t,0,$('main').scrollTop)}).catch(()=>{});
  if(t=='home'||(t=='lessons'&&og=='#fallen'))traps().then(T=>{if(cur!=t||!T.length||!$('#tr'))return;if(t=='lessons')$('#tr').innerHTML=T.map(trapRow).join('');else{const i=Math.floor(Date.now()/DAY)%Math.min(12,T.length);$('#tr').innerHTML=`<h3 class="sec">Falle des Tages</h3><div class="list">${trapRow(T[i],i)}</div>`}on('[data-x]',d=>start('Chance',()=>chance(T[d.x])))})}
@@ -1226,7 +1227,7 @@ async function chance(x){const c=new Chess(),side=x.side,vw=x.type=='verwerten';
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{og=null;tab(b.dataset.t)});$('#back').onclick=()=>halt?halt():tab(cur);
 const HT=['Er warnt, erinnert an deine Eröffnung und nennt Pläne. Löst du kritische Stellen allein, wird er von selbst stiller.','Er sagt nur, dass es kritisch wird, aber nicht warum.','Er schweigt und bespricht die Partie danach mit dir.'];
 // BE.35: Meldung der Stimme je Clip (vorfuehren wartet darauf)
-V.opt.spricht=Md.coach;Md.vorab().then(()=>document.querySelectorAll('[data-mdl],[data-md]').forEach(e=>e.hidden=!Md.bietet())).catch(()=>{});   // MA.3
+V.opt.spricht=Md.coach;Md.vorab().then(()=>{document.querySelectorAll('[data-mdl],[data-md]').forEach(e=>e.hidden=!Md.bietet());if(cur=='me')Md.zeige($('#mdich'))}).catch(()=>{});   // MA.3
 V.opt.onseg=(t,pos)=>{zgSt.delete(t);zgSt.set(t,{pos,n:++zgSegN});if(zgSt.size>30)zgSt.delete(zgSt.keys().next().value);if(zgL?.d.t===t)zgL.weck(2)};
 const vo=()=>{V.opt.on=S.voice;S.rate=Zg.TEMPI.reduce((a,t)=>Math.abs(t-(S.rate||1))<Math.abs(a-(S.rate||1))?t:a);V.setRate(S.rate);BO.tick=S.tick??S.voice;const b=$('#voice');b.toggleAttribute('data-off',!S.voice);b.ariaLabel=S.voice?'Ton ist an, Ton-Einstellungen öffnen':'Ton ist aus, Ton-Einstellungen öffnen'};
 // ---------- Sheets (Ton, Einstellungen)

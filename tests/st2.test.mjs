@@ -94,3 +94,25 @@ test('ST.2 Sparring: Begleiter ohne Stimme (v null) sprechen die Sprechfassung, 
  await Bm.baumSparring(ctx,B,{rng:()=>0});const S=log.filter(x=>x.art=='say');
  const a=S.filter(x=>x.t=='Meist kommt jetzt Sf6.'),b=S.filter(x=>x.t=='Der Gegner will e5.');assert.ok(a.length>1&&b.length>1,S.map(x=>x.t).join('\n'));
  assert.deepEqual(a.map(x=>x.v),[sprechfassung(a[0].t),...a.slice(1).map(()=>null)]);assert.deepEqual(b.map(x=>x.v),['Gegnerplan e5',...b.slice(1).map(()=>null)])});
+
+// ST.2 Kofferpacken (kette.js kettenLauf): Attrappe wie tests/kette.test.mjs, zwei Fehler am selben Zug, Erklärung zum gesuchten Zug
+const K=await import('../kette.js'),{LESSONS,PATH}=await import('../lessons.js');
+test('ST.2 Kofferpacken: jede Meldung spricht, dieselbe Sprechfassung einmal je Lauf, Zugnummern der Warum-Frage und von „Gesucht war“ nur in der Schrift',async()=>{
+ const L=JSON.parse(fs.readFileSync(new URL('../linien.json',import.meta.url))),idx=K.index(L),id='ital-h',a=K.auf(idx,id),st=Ln.neuerStand(),k=Ln.katalog({lessons:LESSONS,pfad:PATH});
+ K.registriere(k,idx,{systeme:['ital']});let cur=null,fehler=0,weiter=0;const log=[];
+ const ctx={B:{set:f=>{cur=f},hint(){},can:null},say:(t,c='',v=t)=>log.push({art:'say',t,v}),ask:(t,c='',v=t)=>{if(t)log.push({art:'ask',t,v})},
+  acts:()=>{},pause:async()=>{},alive:()=>{},bar:()=>{},line:()=>{},de,talk:{innerHTML:'',querySelectorAll:()=>[]},stand:st,kat:k,idx,save:()=>{},
+  erklaere:()=>({t:'Der Läufer zielt auf f7.'}),
+  choose:async l=>{const n=l.map(x=>x[0]);if(n.includes('Prüfung'))return weiter++<1?l[0][1]:-1;if(l.length==3&&typeof l[0][1]=='number')return 0;return l[0][1]},
+  input:async()=>{const i=a.fen.findIndex(f=>f==cur);if(i==4&&fehler<2){fehler++;return{m:{san:'a3'}}}return{m:{san:a.zuege[i]}}}};
+ await K.kettenLauf(ctx,id,{block:4});assert.equal(fehler,2);
+ const V=log.map(x=>x.v).filter(Boolean);assert.equal(new Set(V).size,V.length,'doppelt gesprochen: '+V.join(' | '));
+ for(const x of log)if(x.v==null)assert.ok(log.some(y=>y!==x&&y.v&&log.indexOf(y)<log.indexOf(x)&&(y.t==x.t||y.art==x.art&&/^(Noch einmal )?Zug \d+ bis \d+\./.test(x.t)&&/^(Noch einmal )?Zug \d+ bis \d+\./.test(y.t)||/^Gesucht war/.test(x.t)&&/^Gesucht war/.test(y.t))),'stumm ohne Grund: '+x.t);
+ // Gesucht war: gesprochen ohne Zugnummer, beim zweiten Fehler am selben Zug stumm
+ const g=log.filter(x=>x.t.startsWith('Gesucht war'));assert.equal(g.length,2);assert.match(g[0].t,/ \(Zug \d+\)\.$/);
+ assert.equal(g[0].v,g[0].t.replace(/^Gesucht war (.+) \(Zug \d+\)\.$/,'Gesucht war: $1.'));assert.equal(g[1].v,null);
+ // „Wie viele Züge weiter?“ steht nach jedem Block, gesprochen einmal
+ const w=log.filter(x=>x.t=='Wie viele Züge weiter?');assert.ok(w.length>1);assert.deepEqual(w.map(x=>x.v),['Wie viele Züge weiter?',...w.slice(1).map(()=>null)]);
+ // Warum-Frage: „Zug N: …“ in der Schrift, gesprochen nur die Frage
+ const q=log.filter(x=>/^Zug \d+: /.test(x.t));assert.ok(q.length,log.map(x=>x.t).join('\n'));for(const x of q)assert.equal(x.v,x.t.replace(/^Zug \d+: /,''));
+ assert.ok(!V.some(v=>/\(Zug \d+\)|^Zug \d+:/.test(v)),V.join(' | '))});

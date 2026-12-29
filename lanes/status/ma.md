@@ -33,6 +33,8 @@
   `sw.js` Liste F: `mitdenken.js`, `mitdenken-lauf.js`. Test-Attrappen nach `tests/ma-fakes.mjs`, neue Tests
   `tests/ma-einbau.test.mjs` (15). Auch der Ernstfall mit Uhr nimmt auf; „Selbst spielen“ in der Vertiefung zählt nicht;
   ein verweigerter Vorstart fragt nicht zweimal. Gate grün (siehe Beiblatt).
+- **Merge von main** (62a389e0cd, auf main 3c05912): Konflikt in `sw.js` gelöst – Liste F hat jetzt `kinder/aufgaben.json` (von main)
+  und `mitdenken.js`, `mitdenken-lauf.js` (MA.3). Gate grün (1440 Tests, check in Ordnung). `ready` = 62a389e0cd.
 - **Für den Integrator:** `sw.js` hat zwei neue Einträge in F, die Cache-Nummer (`sc-55`, `FASSUNG` in app.js) habe ich
   nicht geändert – sie muss beim Merge hochgezählt werden, sonst laden installierte Apps die neuen Module nicht aus dem Cache.
 

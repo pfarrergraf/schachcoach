@@ -728,7 +728,7 @@ auf eine Person beziehen. Kein Push. Nicht warten: Gegen die Schnittstelle mit e
 - [x] MA.3 Einbau in Partie gegen den Coach (`play`), Coach-Partie und Sparring: Schalter vor dem Start, gemerkt; je Zug
   eine Zeitmarke; Zeiten, in denen der Coach spricht, stehen im Kopf. Eine kurze Einladung zum Denken einmal zu Beginn
   („Sag, was der Gegner will, welche Züge du siehst und warum du dich entscheidest.“), danach keine Rückmeldung zum Gesagten.
-- [ ] MA.4 Nach der Partie und unter „Ich“: Liste der Aufnahmen (Datum, Dauer, Übergabestand), anhören, löschen (mit Rückfrage),
+- [x] MA.4 Nach der Partie und unter „Ich“: Liste der Aufnahmen (Datum, Dauer, Übergabestand), anhören, löschen (mit Rückfrage),
   „An den PC geben“ über das Teilen-Menü des Geräts, sonst als Datei speichern; immer verschlüsselt. Nach dem Teilen gilt eine
   Aufnahme als „übergeben“, gelöscht wird nur von Hand. Speicherbedarf anzeigen.
 - [ ] MA.5 Rückweg: Feld `denken` anzeigen. An der Stelle im Partieblick bzw. bei der Fehlstellung „Das hast du gedacht:
@@ -756,7 +756,7 @@ selbst nach der Schnittstelle bauen, Ton dafür mit der vorhandenen TTS-Umgebung
   CrisperWhisper, Parakeet v3; an drei Testaufnahmen mit Schachwörtern vergleichen, das beste nehmen). Feldnamen und
   Figuren richtigstellen („Springer eff drei“ → Sf3), nur wenn der Zug in der Stellung möglich ist, sonst Wortlaut lassen.
   Stellen, in denen der Coach spricht, ausblenden. Erfundene Sätze in Stille erkennen und verwerfen.
-- [ ] MP.4 `zuordnen`: jeder Satz zum Zug, vor dem er fiel; dazu Stellung, gespielter Zug, Bedenkzeit, Stockfish (die drei besten
+- [x] MP.4 `zuordnen`: jeder Satz zum Zug, vor dem er fiel; dazu Stellung, gespielter Zug, Bedenkzeit, Stockfish (die drei besten
   Züge, Verlust, Drohung des Gegners). Ausgabe je Partie als Arbeitsblatt für die Einordnung durch Claude, mit Anweisung und
   strengem Antwortformat.
 - [ ] MP.5 `pruefen`: die Antwort annehmen, wenn jede Ursache mit wörtlichem Zitat aus der Abschrift belegt ist, jeder genannte Zug in

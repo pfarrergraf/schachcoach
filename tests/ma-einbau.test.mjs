@@ -149,7 +149,7 @@ test('MA.3 Haken in app.js: Start im Antippen vor dem ersten await, Züge, Ergeb
  assert.match(s,/async function ernstGame\(\{side,ernst:name,lvl=S\.lvl\}\)\{const md=Md\.an\(\{art:'spiel',seite:side\},MDO\);await lernen\(\);/);
  assert.match(s,/Keine Hinweise, keine Rücknahme\.`,'',null\);await md;alive\(\);\n/);
  assert.match(s,/const m=mv\(c,uci\),z=Ln\.uhrZug\(u,Date\.now\(\)\);Md\.zug\(\{san:m\.san,vor:f\}\);/);assert.match(s,/const m=a\.m,z=Ln\.uhrZug\(u,Date\.now\(\)\);Md\.zug\(\{san:m\.san,vor:f\}\);c\.move/);
- assert.match(s,/erg=loser\?\(loser=='w'\?'0-1':'1-0'\):'1\/2-1\/2'[^\n]*\n[^\n]*\n Md\.aus\(erg\);done\('game'\);/);
+ assert.match(s,/erg=loser\?\(loser=='w'\?'0-1':'1-0'\):'1\/2-1\/2'[^\n]*\n[^\n]*\n const mdr=Md\.aus\(erg\);done\('game'\);/);
  assert.match(s,/function start\(title,fn\)\{[^\n]*zgWeck\(\);Md\.aus\(\);/,'start beendet die vorige Aufnahme');
  assert.match(s,/function tab\(t,f=1,keep=0\)\{[^\n]*hush\(\);Md\.aus\(\);/,'tab beendet die Aufnahme');
  assert.match(s,/function fallen\(f\)\{start\([^,]+,async\(\)=>\{Md\.an\(\{art:'coach'\},MDO\);await coLauf\(f\)/,'Coach-Partie: Vorstart im Antippen');
@@ -160,7 +160,7 @@ test('MA.3 Haken in app.js: Start im Antippen vor dem ersten await, Züge, Ergeb
 
 test('MA.3 Ergebnis wie PGN: Matt, Remis, Aufgeben',()=>{
  // derselbe Ausdruck wie in app.js, hier mit allen Fällen
- const s=lies('app.js'),e=s.match(/Md\.aus\((quit\|\|c\.isCheckmate\(\)\?[^;]*)\);/)[1];
+ const s=lies('app.js'),e=s.match(/Md\.aus\((quit\|\|c\.isCheckmate\(\)\?.*?)\)\.then\(r=>Md\.nachher/)[1];
  const f=new Function('quit','c','won','side',`return ${e}`),C=(mat)=>({isCheckmate:()=>mat});
  assert.equal(f(false,C(true),true,'w'),'1-0');assert.equal(f(false,C(true),true,'b'),'0-1');assert.equal(f(false,C(true),false,'w'),'0-1');assert.equal(f(false,C(true),false,'b'),'1-0');
  assert.equal(f(false,C(false),false,'w'),'1/2-1/2');assert.equal(f(true,C(false),false,'w'),'0-1');assert.equal(f(true,C(false),false,'b'),'1-0')});

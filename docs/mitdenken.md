@@ -98,3 +98,19 @@ herein; ohne Angabe gelten die echten. Die Tests (`tests/ma-aufnahme.test.mjs`) 
 - **Ende:** Partie und Ernstfall mit Uhr mit Ergebnis wie PGN (`1-0`, `0-1`, `1/2-1/2`; Aufgeben und Zeit verlieren). Coach-Partie und Sparring enden ohne
   `ergebnis`. Jeder Wechsel der Ansicht (`tab()`, `start()`) beendet eine laufende Aufnahme; fehlt `ergebnis` bei einer
   Partie, wurde sie abgebrochen.
+
+## Liste der Aufnahmen (MA.4): unter „Ich“ und nach der Partie
+
+- **Wo:** `app.js` malt auf „Ich“ einen leeren Platz `#mdich`, `Md.zeige(el)` füllt ihn (auch nach `vorab`, wenn der Schlüssel
+  später kommt). Nach `game` und `ernstGame` hängt `Md.nachher(r, #talk)` die eben beendete Aufnahme an (`r` = Ergebnis von `Md.aus`).
+  Coach-Partie und Sparring zeigen ihre Aufnahmen nur unter „Ich“. Im Kinderzugang bleibt der Platz leer.
+- **Zeile:** Art („Partie“, „Coach-Partie“, „Sparring“) und Beginn, Dauer, Größe (Summe der Stücke, im Satz als `bytes` mitgezählt),
+  Übergabestand; „unterbrochen“, wenn der Satz nie fertig gestoppt wurde (Absturz, teilbar), „ohne Ton“ bei null Stücken (nur
+  löschen). Die laufende Aufnahme hat keine Knöpfe.
+- **Anhören:** alle Stücke als ein `Blob` mit dem MIME aus dem Kopf, `<audio controls>` in der Zeile; die URL wird beim Neumalen frei.
+- **Löschen:** das erste Antippen fragt („Wirklich löschen?“, 5 s), das zweite löscht Satz und Stücke.
+- **An den PC geben:** `M.packen(kopf, ton)` → `M.verschluesseln(paket, mitdenken.pub)`, Datei `M.dateiname(beginn)` als
+  `application/octet-stream`. Mit `navigator.canShare({files})` über das Teilen-Menü, sonst (oder bei einem Fehler außer Abbrechen)
+  als Download. Danach `uebergeben: true` im Satz; Abbrechen ändert nichts. Gelöscht wird nur von Hand.
+- **Speicherbedarf:** Summe aller Aufnahmen, dazu `navigator.storage.estimate()` (Quote minus Belegung), wenn vorhanden.
+- **Offen für MA.6:** Chrome auf Android nimmt im Teilen-Menü wohl keine `.scm`-Datei an; dann greift der Download.
