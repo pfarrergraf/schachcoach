@@ -1,6 +1,6 @@
 {
   "lane": "vt",
-  "ready": "c675fe3645d4816ccdde1800477ebc9b1c2b9d34",
+  "ready": "adcaf51fe116b0f1479715387951e86f47096c16",
   "ready_base": "a9018bb2c80ffffb27b400262c747ed7c0898ec9",
   "done": false,
   "waits_on": [],
@@ -15,8 +15,8 @@
   "questions": [],
   "next": "VT.8 (e): „Fallen und Matts“ (vertiefung-lauf.js fallen, tools/vertiefung.mjs Regel 5) zeigt zuerst die Fallen, in die der Gegner läuft, und die Mattbilder für die eigene Seite; zur Falle des Gegners übt der Lernende die Abwehr aus eigener Sicht (nicht mehr die Züge der Gegnerseite spielen). Gibt es für eine Stellung kein erzwungenes Matt (für die eigene Seite), sagt der Bericht das (fester Satz, über vtTexte für die Stimme). Pflichtfall Englund 1.d4 e5 2.dxe5. Danach VT.8 in TASKS.md abhaken, dann VT.6 Browser 390x844, VT.7 Doku. Fertig: (a), (b), (c), (d) (Vorrat + Feld fehler aus Stockfish; fünf Fehler über drei Einträge; ohne Fehler fehlerKeine direkt nach dem Ergebnis), (f), (g), vt-q1 (A). Vl.ausspielen an die Coach-Partie anschließen: eigene Scheibe nach VT.8. app.js-Budget: KERN_MAX 200 kB in tests/te.test.mjs. Werkzeug: STOCKFISH=$HOME/.local/bin/stockfish node tools/vertiefung.mjs (CPU, 16 Fäden, ~40 s mit Cache).",
   "round": {
-    "turns": 35,
-    "minutes": 45,
+    "turns": 50,
+    "minutes": 60,
     "account": "c1"
   }
 }
