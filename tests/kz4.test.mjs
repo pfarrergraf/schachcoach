@@ -37,7 +37,8 @@ const ALLES=[{san:'Ra4'},{san:'Rd1'},{felder:['b1','c1','d1']},{wahl:1},{san:'Ra
 
 test('KZ.4 Lektion ohne Fehler: zeigen, zusammen, allein, Spiel; abgehakt mit Datum, ein Satz, was gelernt wurde',async()=>{const st=speicher({[Zu.sk(K.STAND)]:STAND({})}),b=buehne({st,zuege:[...ALLES]});
  await L.lektion(b.h);const s=K.lesen(st);assert.equal(s.fertig['t-1'],'2026-12-29');assert.equal(b.log.tab,'home');assert.equal(b.log.start,'Der Turm');
- assert.ok(b.log.say.includes('Der Turm zieht gerade.'),'Erklärung über say');assert.deepEqual(b.log.arrows[0],[['a1','a8']]);
+ assert.ok(b.log.say.includes('Der Turm zieht gerade.'),'Erklärung über say');
+ assert.ok(!b.log.say.includes('Zieh den Turm nach a4.')&&b.log.ask.filter(t=>t==='Zieh den Turm nach a4.').length===1,'zusammen: Satz nur einmal, als Aufgabe (KZ.7)');assert.deepEqual(b.log.arrows[0],[['a1','a8']]);
  assert.ok(b.log.fens.includes('4k3/8/8/8/8/8/8/R3K3 w - - 0 1')&&b.log.fens.some(f=>f.startsWith('4k3/8/8/R7/8/8/8/4K3')),'Zug vorgeführt');
  assert.equal(b.log.say.at(-1),L.SATZ.gelernt+' Der Turm zieht gerade.');assert.ok(b.log.say.includes('Jetzt spielen wir ein bisschen.'));
  assert.ok(b.log.fens.some(f=>f.startsWith('8/3k4/')),'im Spiel antwortet der Gegner');

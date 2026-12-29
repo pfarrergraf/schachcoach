@@ -13,6 +13,8 @@
 //   spielbar (weder vorbei noch zu wenig Material); gegner_nackt: der Gegner hat nur den König; gegner_kann_matt: er hat mehr;
 //   angegriffen: ziel = eigene Figuren (ohne König und Bauern), die der Gegner angreift; schlagbar: ziel = Felder, auf denen
 //   die Seite am Zug schlagen kann.
+import * as S from './stufen.js';
+
 const k=t=>({k8:t}),w=(...a)=>a.map(k);
 
 export const REGELN=[
@@ -225,3 +227,57 @@ export const REGELN=[
    text:k('Wie lernst du am meisten aus einer Niederlage?'),ziel:2,
    wahl:w('Nie mehr daran denken','Dem Gegner die Schuld geben','Später die Partie mit dem Trainer anschauen'),
    hilfe:k('Dein Zettel hilft dabei.'),warum:k('Auf dem Zettel steht die ganze Partie. Gemeinsam findet ihr den Fehler.')}]}];
+
+// plan({heute, turnier, minuten, stand}) -> [{tag, bausteine:[{typ, thema, minuten}]}] von heute bis zum Tag vor dem Turnier
+// (KG.5). Rein, ohne Uhrzeit und Zufall, Tage in UTC. Lektionen je Thema; sind die Stufen geladen (S.laden), je Lektion.
+// Die Woche hängt am Turniertag (rest = Tage bis zum Turnier, r = rest % 7), darum verschiebt sich der Plan nicht, wenn das
+// Kind den Tag wie geplant übt: r 2 frei, r 0 und 5 Partie mit Uhr (ab vier Wochen vorher und erst, wenn die Uhr dran war),
+// r 6 Rätsel, sonst neue Lektion; davor fünf Minuten Wiederholung oder Turnierwissen (ab vier Wochen vorher, fünf Minuten
+// je Lektion aus REGELN, in deren Reihenfolge, also uhr zuerst; reichen die Plätze vor der letzten Woche nicht, ein zweiter).
+// Letzte Woche fünf Minuten kürzer und ohne neue Lektion, am Tag davor nur Leichtes (höchstens zehn Minuten).
+// typ wie TYP in kinder/ansicht.js. thema: lektion ein Thema der Stufen 0–5, regeln eines der Stufe 6, aufgaben eines aus
+// kinder/aufgaben.json, das schon gelernt ist, partie 'uhr', wiederholung null (die App wählt die fälligen Karten).
+// stand wie in kinder/ansicht.js: stufe, pruefung.ergebnis.kann, fertig {<thema>-<n>: Tag}, zeit {Tag: Sekunden}.
+// Aufholen ohne Druck: ausgefallene Tage kürzen nur die neuen Lektionen am Ende, nie Minuten, freie Tage, Wiederholung,
+// Partien oder Turnierwissen; nach drei Tagen ohne Üben vor heute ist der erste Übungstag ein leichter Wiedereinstieg (zehn
+// Minuten: Wiederholung oder Turnierwissen, dann Leichtes), auch wenn heute schon geübt wurde.
+export const AUFGABEN_THEMEN=['matt1','ungedeckt','gabel','fesselung','spiess','abzug','grundreihe','schaefermatt'];
+const TAG=864e5;
+const iso=t=>new Date(t).toISOString().slice(0,10),ms=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||''),t=m?Date.UTC(+m[1],m[2]-1,+m[3]):NaN;return t===t&&iso(t)===s?t:NaN};
+export function plan({heute,turnier,minuten=15,stand}={}){
+ const h=ms(heute),n=Math.round((ms(turnier)-h)/TAG);if(!(n>=1))return[];
+ const m=[10,15,20].includes(minuten)?minuten:15,st=stand||{},fertig=st.fertig&&typeof st.fertig=='object'?st.fertig:{};
+ const e=st.pruefung?.ergebnis,s0=Number.isInteger(st.stufe)?st.stufe:Number.isInteger(e?.stufe)?e.stufe:0;
+ const angefangen=new Set(Object.keys(fertig).map(id=>id.replace(/-\d+$/,'')));
+ // Fehlende Lektionen in der Reihenfolge der App (ab der Stufe des Kindes); mit geladenen Stufen je Lektion, sonst je Thema
+ const offen=[];
+ for(const s of S.STUFEN)if(s.id>=s0&&s.id<6){const L=S.lektionen(s.id);
+  if(L.length){for(const l of L)if(!fertig[l.id])offen.push(l.thema)}else for(const t of s.themen)if(!angefangen.has(t))offen.push(t)}
+ const gelernt=new Set([...S.STUFEN.filter(s=>s.id<s0).flatMap(s=>s.themen),...(e?.kann||[]),...[...angefangen].filter(t=>!offen.includes(t))]);
+ const regeln=REGELN.filter(L=>!fertig[L.id]).map(L=>L.thema);
+ const zuletzt=Object.keys(st.zeit||{}).filter(t=>ms(t)<h).sort().at(-1);
+ let neustart=!!zuletzt&&Math.round((h-ms(zuletzt))/TAG)>=4;
+ const frei=r=>r%7==2,partieTag=r=>r%7==0||r%7==5;
+ // Plätze für Turnierwissen vor der letzten Woche nach Tag i (der erste Baustein; an Partietagen nur ab 15 Minuten)
+ const plaetze=i=>{let c=0;for(let j=i+1;j<n;j++){const r=n-j;if(r>=8&&r<=28&&!frei(r)&&(m>=15||!partieTag(r)))c++}return c};
+ const plan=[];
+ for(let i=0;i<n;i++){const rest=n-i,tag=iso(h+i*TAG),B=[],raetsel=AUFGABEN_THEMEN.filter(t=>gelernt.has(t)),neu=[];
+  const dazu=(typ,thema,min)=>{if(min<=0)return;const b=B.find(x=>x.typ==typ&&x.thema==thema);if(b)b.minuten+=min;else B.push({typ,thema,minuten:min})};
+  const aufgabe=min=>raetsel.length?dazu('aufgaben',raetsel[rest%raetsel.length],min):dazu('wiederholung',null,min);
+  const lektion=min=>{const t=offen.shift();dazu('lektion',t,min);if(!offen.includes(t))neu.push(t)};
+  const turnier=rest<=28,uhr=!regeln.includes('uhr');
+  const erst=()=>turnier&&regeln.length?dazu('regeln',regeln.shift(),5):dazu('wiederholung',null,5);
+  if(rest==1)dazu('leicht',gelernt.has('matt1')?'matt1':null,Math.min(10,m));
+  else if(frei(rest));
+  else if(neustart){neustart=false;erst();dazu('leicht',null,5)}
+  else if(rest<=7){const t=m-5;
+   if(partieTag(rest)&&uhr){if(t>=15)erst();dazu('partie','uhr',t>=15?t-5:Math.max(10,t))}
+   else if(t>=10){erst();aufgabe(t-5)}
+   else regeln.length?dazu('regeln',regeln.shift(),5):aufgabe(5)}
+  else if(turnier&&partieTag(rest)&&uhr){if(m>=15)erst();dazu('partie','uhr',m>=15?m-5:m)}
+  else{erst();let frei2=m-5;
+   if(turnier&&regeln.length>plaetze(i)){dazu('regeln',regeln.shift(),5);frei2-=5}
+   if(frei2>0){if(rest%7==6&&raetsel.length)aufgabe(frei2);else if(offen.length)lektion(frei2);else aufgabe(frei2)}}
+  for(const t of neu)gelernt.add(t);
+  plan.push({tag,bausteine:B})}
+ return plan}
