@@ -88,7 +88,24 @@
   talk nach dem Zug) kam im Lauf nicht vor; die Wartezeit hängt nicht an der Stimme. Keine Konsolenfehler. Gate grün: 1507/1507, check ohne Fehler.
 - Beobachtet (nicht ST, für CO): die ersten Züge warten 16–17 s (Schrift mit rund 260 Zeichen × 62 ms); ohne Tipp aufs Brett wirkt das lang.
 
+- ST.3 erledigt (bereit 9839344, abgehakt): `vertiefung.js` `nameDe` macht aus dem rohen Namen (repertoire.json `nm`, openings.json, mit
+  oder ohne ECO) die Namenszeile wie `nameText`: „Damenbauernspiel, beschleunigtes London-System“, „Königsspringerspiel, Normalvariante“,
+  „Caro-Kann, beschleunigter Panow-Angriff“. Eingebaut: Coach-Runde und „Selbst üben“ (`coachpartie.js` lage, Schrift = Ton), Kartentitel
+  und Überschrift von „Baum ansehen“ (`baum(daten,farbe,{nameDe})`, app.js `baumHol` gibt `Vt.nameDe` mit; baum.js kann vertiefung.js
+  nicht laden, Zyklus vertiefung -> begleiter -> baum mit `Bg.epd` auf oberster Ebene), Spieltitel (`app.js` game, zeigt jetzt Eröffnung
+  und eine Variante statt des vollen rohen Namens).
+  Neu im Verhalten: wechselt roh nur eine Untervariante hinter dem zweiten Teil (Steinitz-Gegengambit), kommt keine zweite gleiche Zeile
+  „Eröffnung: …“; der Satz zum Aufbau des Gegners folgt weiter dem rohen Namen. Dafür eine Prüfung in `tests/coachpartie-absicht.test.mjs`
+  (außerhalb tests/st*) angepasst: statt „der Name wechselt“ jetzt „derselbe Name nicht zweimal“; die Prüfung „Gegnerplan nur einmal“ bleibt.
+  Vertonung: `tools/stimme.mjs` sammelt alle 171 Namen als Bausteine („Eröffnung:“ + „Name.“) im Paket co, **165 neue Clips**
+  (`node tools/stimme.mjs <aus.json>`). Die Zahl gehört zu ST.4 (wiring dort).
+  Test `tests/st3.test.mjs`: alle 229 rohen Namen des Repertoires und die Namen der Vorrat-Folgentitel durch `nameDe` ohne ungebeugtes
+  Adjektiv, englische Reste, Name ohne Bindestrich oder Doppelpunkt; Coach-Runde London/Italienisch/Caro-Kann sagt deutsch an, je Name
+  einmal; jeder Name ist aus der Liste zusammensetzbar. **Vorrat: geprüft ist die Regel, nicht die Anzeige.** Die Folgentitel stehen fertig in
+  `vorrat/*-folgen.json` und werden roh gezeigt und gesprochen; einer ist falsch: vr-ital-2 „Italienische Partie, Anti-Fried Liver
+  Verteidigung: …“ (deutsch: „Italienische Partie, Verteidigung gegen die Gebratene Leber“). Ursache `tools/vorrat.mjs` `nameVon` (nicht ST),
+  siehe wiring. Gate grün: 1513/1513, check ohne Fehler.
+
 ## Nächster Schritt
 
-1. ST.3 (Eröffnungsnamen beugen: „Beschleunigtes London-System“, „Königsspringerspiel, Normalvariante“).
-2. Dann ST.4.
+1. ST.4 (Bausteine sammeln, ton-luecken.mjs, Zehn-Runden-Test, Zahl der neuen Clips unter wiring; Liste im Beiblatt `next`).

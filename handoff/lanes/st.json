@@ -1,14 +1,20 @@
 {
  "lane": "st",
- "ready": "5fa200d",
+ "ready": "9839344",
  "done": false,
  "waits_on": [],
- "wiring": [],
+ "wiring": [
+  {
+   "datei": "tools/vorrat.mjs (Spur vr, kein Shared File, nicht ST)",
+   "was": "nameVon(O,ms,voll) übersetzt nicht: Folgentitel stehen roh in vorrat/*-folgen.json. Statt der eigenen Ersetzung (Zeile 412) den Namen durch vertiefung.js nameDe geben (voll=false: Eröffnung allein; voll=true: nameDe liefert Eröffnung und eine Variante), dann die Folgentitel neu erzeugen. Heute betroffen: 1 Titel, vr-ital-2 „Italienische Partie, Anti-Fried Liver Verteidigung: …“ -> „Italienische Partie, Verteidigung gegen die Gebratene Leber: …“; Clip des Titels danach neu einsprechen.",
+   "zeilen": 2
+  }
+ ],
  "questions": [],
- "next": "Prüfskript im Repo: node tests/st-browser.mjs lektion|fallen|abbruch [id], D=<ms> (gedachter Index, audio/ nie lesen). Nachprüfung co-q4 erledigt (bereit 5fa200d): node tests/st-browser.mjs fallen zieht Bilanz der Weiter-von-selbst, 9/9 warten die volle Lesezeit, auch teils stumm. Nächste Scheiben in dieser Reihenfolge: (1) ST.3: Eröffnungsnamen beugen ('Beschleunigtes London-System'; Selbst üben sagt 'Eröffnung: Königsspringerspiel: normal Variante.', Lektion 'Königsspringerspiel, Normalvariante'), Regel in vertiefung.js, Test über repertoire.json und vorrat/*.json, Namensliste für die Vertonung. Hinweis: folgen.js zeige spricht b.text ohne sprechfassung (Shared File); taucht dort eine lange Folge auf -> wiring 'folgen.js zeige: say(b.text,\\'\\',sprechfassung(b.text))', 1 Zeile. (2) ST.4; bei den Vorlagen {name},{plan},{was},{gegen} echte Werte gegen den Index prüfen (Antwort 29.12.), fehlende Sätze als Liste; Zeilen in tools/stimme.mjs vom Integrator prüfen/ersetzen. ST.4 sammeln: KURZ_UMSTELLUNG, 'Dein Zug?', 'Richtig.', 'Gesucht war:' (Satzteil), 'Wie viele Züge weiter?', 'Schau zu und merk dir die Züge.', 'Spiele alles von vorn bis Zug', 'Noch einmal ab Zug'; aus der Vertiefung: Urteilssätze ('X ist ungenau. Besser ist Y. Schwarz gewinnt einen Bauern.'), 'Abstand zum besten Zug: N Bauern.', 'Das erlaubt Schwarz:', Anteil-Sätze der zweiten Ebene, satzFehler, Ergebnis-Sätze aus dem Vorrat ('Am Ende hast du …'); aus der Lektion: 'Und jetzt du.', 'ist auch ein guter Zug', 'Weiter geht es mit:', 'Diese Figur ist gefragt:', 'Das ist ein Fehler.', 'Das ist ungenau.', 'Wenn du nichts tust:'. Dazu aus der Coach-Runde: 'Spiel von hier aus selbst weiter. Der Coach antwortet.', 'Genug probiert. Zurück zur Stelle.', 'Die Rechnung ist hier noch nicht fertig.'. Offen für den Integrator (kein Blocker): Lauf mit echten Clips – im Prüfskript /audio/ durchreichen (Statusbericht).",
+ "next": "ST.3 erledigt (bereit 9839344, abgehakt). Nächste Scheibe ST.4. Prüfskript im Repo: node tests/st-browser.mjs lektion|fallen|abbruch [id], D=<ms> (gedachter Index, audio/ nie lesen). Namensliste für die Vertonung liegt schon in tools/stimme.mjs (namenDe, 171 Namen, 165 neue Clips im Paket co) – bei ST.4 in die Gesamtzahl unter wiring aufnehmen. Hinweis: folgen.js zeige spricht b.text ohne sprechfassung (Shared File); taucht dort eine lange Folge auf -> wiring 'folgen.js zeige: say(b.text,\\'\\',sprechfassung(b.text))', 1 Zeile. ST.4: bei den Vorlagen {name},{plan},{was},{gegen} echte Werte gegen den Index prüfen (Antwort 29.12.), fehlende Sätze als Liste; Zeilen in tools/stimme.mjs vom Integrator prüfen/ersetzen. ST.4 sammeln: KURZ_UMSTELLUNG, 'Dein Zug?', 'Richtig.', 'Gesucht war:' (Satzteil), 'Wie viele Züge weiter?', 'Schau zu und merk dir die Züge.', 'Spiele alles von vorn bis Zug', 'Noch einmal ab Zug'; aus der Vertiefung: Urteilssätze ('X ist ungenau. Besser ist Y. Schwarz gewinnt einen Bauern.'), 'Abstand zum besten Zug: N Bauern.', 'Das erlaubt Schwarz:', Anteil-Sätze der zweiten Ebene, satzFehler, Ergebnis-Sätze aus dem Vorrat ('Am Ende hast du …'); aus der Lektion: 'Und jetzt du.', 'ist auch ein guter Zug', 'Weiter geht es mit:', 'Diese Figur ist gefragt:', 'Das ist ein Fehler.', 'Das ist ungenau.', 'Wenn du nichts tust:'. Dazu aus der Coach-Runde: 'Spiel von hier aus selbst weiter. Der Coach antwortet.', 'Genug probiert. Zurück zur Stelle.', 'Die Rechnung ist hier noch nicht fertig.'. Offen für den Integrator (kein Blocker): Lauf mit echten Clips – im Prüfskript /audio/ durchreichen (Statusbericht).",
  "round": {
-  "turns": 14,
-  "minutes": 15,
+  "turns": 60,
+  "minutes": 45,
   "account": "c1"
  }
 }
