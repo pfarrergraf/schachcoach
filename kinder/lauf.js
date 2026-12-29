@@ -104,13 +104,16 @@ export function grund(a,eingabe,g='k8'){let C;try{C=new Chess(a.fen)}catch{retur
   if(/^patt$/i.test(w))return schach?'Der König steht im Schach. Patt ist es nur ohne Schach.':ms.length?`${gross(NOM[ms[0].piece])} auf ${ms[0].from} darf noch ziehen.`:'';
   if(/geht weiter/i.test(w))return!ms.length?`${wer} hat keinen erlaubten Zug mehr.`:'';return''}
  if(a.art!=='felder')return'';const f=(eingabe||[]).find(x=>!a.ziel.includes(x));if(!f)return'';const p=C.get(f);
- if(a.thema==='ungedeckt'){if(!p)return`Auf ${f} steht keine Figur.`;if(p.color===ich)return`Die Figur auf ${f} gehört dir.`;
+ // gesucht sind Figuren der Farbe von ziel (Prüfung: schwarze; Lektionen fragen auch nach den eigenen)
+ const farbe=C.get(a.ziel[0])?.color,fremd=q=>q.color===ich?`Die Figur auf ${f} gehört dir.`:`Die Figur auf ${f} gehört ${FARBE[q.color]}.`;
+ if(a.thema==='ungedeckt'){if(!p)return`Auf ${f} steht keine Figur.`;if(farbe&&p.color!==farbe)return fremd(p);if(p.type==='k')return'';
   const d=billigster(C,C.attackers(f,p.color));return d?`${gross(AKK[p.type])} auf ${f} beschützt ${NOM[C.get(d).type]} auf ${d}.`:''}
- if(a.thema==='schach'){if(!p)return`Auf ${f} steht keine Figur.`;if(p.color===ich)return`Die Figur auf ${f} gehört dir.`;
+ if(a.thema==='schach'){if(!p)return`Auf ${f} steht keine Figur.`;if(p.color===ich)return p.type==='k'?'Das ist dein eigener König.':fremd(p);
   const k=C.board().flat().find(x=>x?.type==='k'&&x.color===ich)?.square;return k&&!C.attackers(k,er).includes(f)?`${gross(NOM[p.type])} auf ${f} greift deinen König nicht an.`:''}
- if(a.thema==='drohung'){if(!p)return`Auf ${f} steht keine Figur.`;if(p.color!==ich)return`Die Figur auf ${f} gehört ${FARBE[er]}.`;
-  return C.attackers(f,er).length?'':`${gross(DEIN[p.type])} auf ${f} greift keine Figur an.`}
- if(a.thema==='abwehr'){const k=C.board().flat().find(x=>x?.type==='k'&&x.color===ich)?.square;if(!k)return'';
+ if(a.thema==='drohung'){if(!p)return`Auf ${f} steht keine Figur.`;if(farbe&&p.color!==farbe)return fremd(p);
+  return C.attackers(f,p.color==='w'?'b':'w').length?'':`${gross(p.color===ich?DEIN[p.type]:AKK[p.type])} auf ${f} greift keine Figur an.`}
+ if(a.thema==='abwehr'){const k=C.board().flat().find(x=>x?.type==='k'&&x.color===ich)?.square;if(!k)return'';if(f===k)return'Dort steht dein König gerade.';
+  if(Math.max(Math.abs(f.charCodeAt(0)-k.charCodeAt(0)),Math.abs(f[1]-k[1]))>1)return'Der König zieht nur ein Feld weit.';
   if(p?.color===ich)return`Auf ${f} steht schon eine Figur von dir.`;const D=new Chess(a.fen);D.remove(k);
   return D.attackers(f,er).length?`Auf ${f} stünde dein König wieder im Schach.`:''}
  return''}

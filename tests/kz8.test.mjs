@@ -23,6 +23,9 @@ test('KZ.8 ladeStufen: alle Dateien von DATEIEN geladen, die Stufe des Kindes zu
  for(const s of S.STUFEN.filter(s=>!(s.id in M.DATEIEN)))assert.ok(S.lektionen(s.id,'k8').every(x=>x.probe),'Stufe '+s.id+' ohne Datei: Probe');
  assert.equal(S.STUFEN,M.STUFEN)});
 
+test('KZ.8 die Lektionsdateien stehen genau einmal im Offline-Speicher (sw.js, F)',()=>{const sw=fs.readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+ for(const f of Object.values(M.DATEIEN))assert.equal(sw.split(`'${f}'`).length-1,1,f)});
+
 test('KZ.8 eine Datei, die nicht lädt, betrifft nur ihre Stufe',async()=>{const warn=console.warn;console.warn=()=>{};const D={};
  const m={STUFEN:M.STUFEN,DATEIEN:{0:'a',1:'b'},laden:(n,d)=>{D[n]=d.l},lektionen:n=>D[n]||[]};
  try{const S=await K.ladeStufen(m,async n=>{if(n===1)throw Error('404');return{l:[{id:'x'}]}},1);
@@ -74,6 +77,16 @@ test('KZ.8 (e) Gründe je Thema vom Brett',()=>{const g=(id,e)=>L.grund(roh(id),
  assert.equal(L.grund({...roh('matt-1'),fen:'6k1/5ppp/8/8/8/8/8/3R2K1 b - - 0 1'},2),'');assert.equal(g('matt-2',2),'Der Turm auf d8 greift den König an.');
  assert.equal(g('patt-1',0),'Der König steht gar nicht im Schach.');assert.equal(g('patt-3',1),'Der Bauer auf a3 darf noch ziehen.');assert.equal(g('patt-2',2),'Schwarz hat keinen erlaubten Zug mehr.');
  assert.equal(L.grund({art:'zug',fen:roh('matt-1').fen,ziel:['x']},'x'),'')});
+
+test('KZ.8 (e) Lektionen: gesuchte Farbe aus ziel, der König zieht nur ein Feld, kein Grund für einen „gedeckten“ König',()=>{
+ // ungedeckt-2-zus (Stufe 2): „Tippe deine Figur, die ungedeckt ist.“
+ const st=ROH[2].l.flatMap(L=>L.schritte.map(s=>({...s,thema:L.thema}))),s=id=>({...st.find(x=>x.id===id),art:'felder'});
+ assert.equal(L.grund(s('ungedeckt-2-zus'),['e3']),'Den Springer auf e3 beschützt der Läufer auf d4.');assert.equal(L.grund(s('ungedeckt-2-zus'),['e8']),'Die Figur auf e8 gehört Schwarz.');
+ assert.equal(L.grund(s('ungedeckt-1-a1'),['e8']),'');
+ const ab=ROH[1].l.flatMap(L=>L.schritte.map(x=>({...x,thema:L.thema}))).find(x=>x.id==='abwehr-1-a2');
+ assert.equal(L.grund({...ab,art:'felder'},['a5']),'Der König zieht nur ein Feld weit.');assert.equal(L.grund({...ab,art:'felder'},['e1']),'Dort steht dein König gerade.');
+ assert.equal(L.grund({...ab,art:'felder'},['f2']),'Auf f2 stünde dein König wieder im Schach.');
+ assert.equal(L.grund(roh('schach-1'),['e1']),'Das ist dein eigener König.')});
 
 test('KZ.8 (e) in der Lektion: erster Fehlversuch mit Grund, ruhig',async()=>{const F='5rk1/5p1p/4b1p1/2n5/8/8/8/6K1 w - - 0 1';
  const s={art:'allein',aufgabe:'felder',thema:'ungedeckt',fen:F,seite:'w',text:'Welche?',ziel:['c5']},log=[];let n=0,acts=[];
