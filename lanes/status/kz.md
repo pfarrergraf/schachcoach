@@ -30,6 +30,24 @@
   übersteht Neuzeichnen, danach „Weiter mit“ der Stufe). Wählen-Aufgaben liegen auf dem Weg nach unten; im Browser kam der
   zufällige Weg nur über Ziehen und Antippen, Wählen prüft tests/kz3.test.mjs.
 
+- KZ.4 erledigt (1a4a4c1, nicht bereit: `ready` erst nach KZ.5). `lektion(h)` in `kinder/lauf.js` (Schlüssel `lektion` in
+  `LAEUFE`): zeigen (say, Pfeile, Züge vorgespielt), zusammen (Lösung zeigen, dann selbst), allein (1. Fehlversuch „noch einmal“,
+  2. Hilfe + Figur markiert, 3. Lösung zeigen und am Ende noch einmal), kleines Spiel (Antworten aus `zuege`, sonst Zufall,
+  höchstens sechs Züge), ab zehn Minuten kein Spiel und kein Nachholen. Ende: `fertig[id]`, „Heute hast du gelernt: …“.
+  Wiederholung: Stellen mit Fehlversuch werden Karten (Art `kind`) in einem eigenen lernen.js-Stand `sc-kinder-karten` je
+  Zugang (nicht `schachcoach-lernen`, das app.js als LZ im Speicher hält und beim nächsten save() überschriebe); höchstens zwei
+  fällige zu Beginn der nächsten Lektion. Probelektionen (`probe:true`) zeigen nur den ruhigen Satz, nichts wird abgehakt.
+  Gate grün: 1217/1217, check ohne Fehler (3 Hinweise wie auf main).
+- Browser (tests/kz4-sicht.mjs, neu; Lektion per Route in stufen.js eingespielt, da KL noch keine liefert): 390×800 hell und
+  820×1180 dunkel, je 20/20 (alle Schrittarten, Hilfe in Stufen, Schlusssatz, Datum, eine Karte, erster Zugang unberührt).
+
+## Annahmen (KZ.4)
+
+- Schritt-Schnittstelle um drei freiwillige Felder ergänzt: `aufgabe:'zug'|'felder'|'wahl'` (ohne: Zahl → wählen, lauter erlaubte
+  Züge → ziehen, sonst Felder; `['e4']` ist ein Zug), `wahl:[Text]`, `warum`. In docs/kinder.md; TASKS.md über wiring.
+- Abbruch mitten in der Lektion: nichts abgehakt, nächstes Mal von vorn (Lektionen sind kurz); verbuchte Karten bleiben.
+- Hilfe und Lösung ohne Warnzeichen (ruhig), nur „Nicht ganz“ als Fehlversuch markiert.
+
 ## Annahmen (KZ.3)
 
 - Echte Stufen von KL haben Zahlen als Kennung (0–6); `stand.stufe` ist jetzt eine Zahl, „Noch nicht“ schreibt 0. Probedaten
@@ -78,4 +96,4 @@
 
 ## Nächster Schritt
 
-KZ.4 Lektionsablauf (siehe `next` im Beiblatt). Danach Rückfall auf die Sprachausgabe des Geräts nur im Kinderzugang (Antwort kz-q1).
+Rückfall auf die Sprachausgabe des Geräts nur im Kinderzugang (Antwort kz-q1, siehe `next` im Beiblatt), danach KZ.5 Partie.

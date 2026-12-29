@@ -1,18 +1,18 @@
 {
   "lane": "kz",
-  "ready": "4b39dd6",
-  "ready_base": "d418fc2",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
     "sw.js: Cache-Version C (und FASSUNG in app.js) erhöhen. Die Kinder-Dateien stehen schon in F (zugang.js, kinder/kinder.css, kinder/ansicht.js, kinder/lauf.js, kinder/stufen.js, kinder/pruefung.js, kinder/pruefung.json) – nicht noch einmal eintragen, cache.addAll scheitert an Dubletten (1 Zeile)",
-    "Ton: feste Kindersätze brauchen Clips (voice.js zerlegt Texte in bekannte Sätze, ein Clip je Satz genügt): kinder/ansicht.js naechster(), BALD, wegHtml; kinder/lauf.js SATZ (frage, nein, los, weiter, spaeter, richtig, falsch, loesung, fehlt); Sätze aus kinder/pruefung.json (text, hilfe, warum, wahl; KL) und ergebnis().satz (KL). Bis dahin stumm, Text sichtbar"
+    "TASKS.md, Schnittstelle der Kinder-Spuren, Zeile Schritt: drei freiwillige Felder ergänzen – `aufgabe?:'zug'|'felder'|'wahl'` (Art der Eingabe; ohne: Zahl → wahl, lauter erlaubte Züge → zug, sonst felder; ['e4'] gilt als Zug), `wahl?:[Text]`, `warum?` (wie in docs/kinder.md, Abschnitt Lektion; 1 Zeile)",
+    "Ton: feste Kindersätze brauchen Clips (voice.js zerlegt Texte in bekannte Sätze, ein Clip je Satz genügt): kinder/ansicht.js naechster(), BALD, wegHtml; kinder/lauf.js SATZ (frage, nein, los, weiter, spaeter, richtig, falsch, loesung, fehlt; neu KZ.4: nochmal, hilfe, zeigen, gleich, frueher, neu, gelernt, abbruch); Sätze aus kinder/pruefung.json (text, hilfe, warum, wahl; KL), ergebnis().satz (KL) und die Lektionstexte von KL (text, hilfe, warum, ziel). Bis dahin stumm, Text sichtbar"
   ],
   "questions": [],
-  "next": "KZ.4 Lektionsablauf in kinder/lauf.js: export lektion(h) (Schlüssel 'lektion' in LAEUFE in kinder/ansicht.js ergänzen; naechster() liefert {art:'lektion', id, stufe}). Lektionen aus h.S.lektionen(stufe, gruppe) – von KL noch leer, darum Probelektionen (mitProbe) mit einem Schritt; für KZ.4 eigene Probeschritte in der Form der Schnittstelle (zeig/zusammen/allein/spiel, fen, seite, text, zuege?, pfeile?, felder?, ziel?, hilfe?) im Test, nicht im Modul von KL. Ablauf: zeigen (say + Pfeile/Züge vorführen), zusammen, allein (art wie Prüfung: zug/felder/wahl; Eingabe mit aufgabe() aus lauf.js wiederverwenden), kleines Spiel; nach zwei Fehlversuchen Hilfe in Stufen, nach dem dritten zeigen und später noch einmal; Erklärungen über say (Vorführung greift); fertig[id]=Datum in Zu.sk('sc-kinder'); Wiederholung über lernen.js in kleinen Portionen (nur nötige Stelle, Schlüssel über Zu.sk); Ende nach fünf bis zehn Minuten mit einem Satz, was gelernt wurde. Danach (eigene Scheibe): Rückfall auf speechSynthesis nur im Kinderzugang (Antwort kz-q1: nur lokale deutsche Stimme, Feldnamen getrennt „c 5“, Tempo wie eingestellt, in den Einstellungen des Kinderzugangs abschaltbar, erster Zugang unverändert). Browserprüfung: tests/kz3-sicht.mjs als Vorlage (Server python3 -m http.server 8983 --bind 127.0.0.1). ready erst nach KZ.5.",
+  "next": "Rückfall auf speechSynthesis nur im Kinderzugang (Antwort kz-q1 in handoff/answers/kz.md): ausschließlich eine lokal vorhandene deutsche Stimme (voice.localService && lang de), Feldnamen getrennt gesprochen („c 5“ statt „c5“), Tempo wie eingestellt (S.rate), gibt es keine Stimme: nur sichtbarer Text; in den Einstellungen des Kinderzugangs abschaltbar (eigener Schalter, Schlüssel über Zu.sk); der erste Zugang unverändert (kein Rückfall). Zuerst ansehen, wie voice.js V.talk Sätze ohne Clip behandelt (dort einhaken nur, wenn Zu.istKind(Zu.aktuell()); voice.js ist keine Shared File, aber minimal halten) – reine Teile (Satz für die Sprachausgabe aufbereiten, Stimme wählen) in kinder/ansicht.js oder eigener Funktion testbar machen, Test tests/kz4b.test.mjs. Danach KZ.5 Partie gegen kinder/gegner.js (KG; fehlt es auf main: Probegegner in derselben Form), dann ready. Browserprüfung: tests/kz4-sicht.mjs als Vorlage (Server python3 -m http.server 8983 --bind 127.0.0.1; Server per PID beenden, nicht pkill -f, das trifft die eigene Shell).",
   "round": {
-    "turns": 70,
-    "minutes": 75,
+    "turns": 45,
+    "minutes": 60,
     "account": "c1"
   }
 }
