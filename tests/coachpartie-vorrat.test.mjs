@@ -14,9 +14,9 @@ const V=Co.vorratQuellen([L]);
 
 test('Vorrat: Pakete je System, ohne System nach Farbe; ohne Paket keine Quellen',()=>{
  assert.deepEqual(Co.vorratIds({system:'london'}),['london']);assert.deepEqual(Co.vorratIds({system:'slav'}),['slaw']);
- assert.deepEqual(Co.vorratIds({system:'ital'}),[]);assert.deepEqual(Co.vorratIds({farbe:'schwarz'}),['caro','slaw']);
+ assert.deepEqual(Co.vorratIds({system:'ital'}),['ital']);assert.deepEqual(Co.vorratIds({system:'bdrachen'}),[]);assert.deepEqual(Co.vorratIds({farbe:'schwarz'}),['caro','slaw']);
  assert.deepEqual(Co.vorratIds({farbe:'weiss'}),['london']);assert.deepEqual(Co.vorratIds(),[]);
- assert.deepEqual(Co.vorratIds({farbe:'weiss',pfad:['d4','e5']}),['london']);assert.deepEqual(Co.vorratIds({farbe:'weiss',pfad:['e4','e5']}),[]);
+ assert.deepEqual(Co.vorratIds({farbe:'weiss',pfad:['d4','e5']}),['london']);assert.deepEqual(Co.vorratIds({farbe:'weiss',pfad:['e4','e5']}),['ital']);assert.deepEqual(Co.vorratIds({farbe:'weiss',pfad:['c4']}),[]);
  assert.deepEqual(Co.vorratIds({farbe:'schwarz',pfad:['e4','c6']}),['caro']);assert.deepEqual(Co.vorratIds({farbe:'schwarz',pfad:['e4','c5']}),[]);
  assert.deepEqual(Co.vorratIds({farbe:'schwarz',pfad:['d4','d5']}),['slaw']);
  for(const id of new Set(Object.values(Co.VORRAT_DES_SYSTEMS)))assert.ok(fs.existsSync(new URL('../vorrat/'+id+'.json',import.meta.url)),id);
@@ -62,7 +62,7 @@ test('mitVorrat: lädt die Pakete zum Start, fehlende Pakete lassen die Quellen 
  assert.deepEqual(geladen,['london']);assert.equal(typeof a.wert,'function');assert.equal(a.rechne,nie);
  const b=await mitVorrat(q,{farbe:'schwarz'},async id=>{geladen.push(id);throw new Error('offline')});
  assert.deepEqual(geladen,['london','caro','slaw']);assert.deepEqual(b,q);
- const c=await mitVorrat(q,{system:'ital'},async()=>{throw new Error('nie')});assert.deepEqual(c,q)});
+ const c=await mitVorrat(q,{system:'bdrachen'},async()=>{throw new Error('nie')});assert.deepEqual(c,q)});
 
 test('Folge (urteilMehr) mit Vorrat: gerechnet nur, was der Vorrat nicht kennt (alle=true oder Stellung ohne Knoten)',async()=>{
  const f=fen('d4 e5'),z=[];const q={...V,rechne:(x,o={})=>{z.push([epd(x),!!o.alle]);return rechne(x,o)}};

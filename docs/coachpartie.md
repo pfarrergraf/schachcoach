@@ -378,6 +378,40 @@ Aus der Browserprüfung (London 6 „Nicht im Autopilot spielen“ → „Selbst
 
 Tests: `tests/coachpartie-vertiefen.test.mjs` (Werte für h3 aus `tests/coachpartie-faelle.mjs`, Fall `autopilot-h3`).
 
+## Plan und Engine abwägen (CO.11, PLAN 23)
+
+Gelernt wird der Zug, der zum Plan passt; Stockfish prüft den Plan, es ersetzt ihn nicht. Stand nach der ersten Scheibe
+(reines Modul, Urteil und Satz; Ablauf mit Frage und Wahl folgt):
+
+- **Abwägestellung** (`abwaegung(fen, quellen, plan)`): Der Zug des Baums (Plan) ist nicht der beste, ein anderer ist
+  mindestens `K.ABWAEG_CP` = 40 Hundertstel stärker (TASKS CO.11), und der Planzug kostet höchstens `K.PLAN_MAX_CP` = 100
+  und kein Material entlang seiner Zeile (PLAN 23.4: sonst ist er kein Planzug). Es entscheiden die vorgerechneten Werte
+  (`quellen.wert`, Vorrat); ohne Werte gilt die Tafel `ABWAEGEN`. Keine Rechnung im Browser, auch nicht beim Zug des Baums.
+- **Tafel `ABWAEGEN`** (je EPD): Plan, stärkerer Zug, Abstand, Folge nach dem stärkeren Zug (Anfang der Vorratsfolge, 4 bis
+  6 Halbzüge), was der eigene Aufbau will, was der Aufbau des Gegners will, was der Planzug beiträgt, der zweite Satz („Stockfish
+  sieht noch mehr in …, weil …“), was der stärkere Zug sofort bringt, was man danach können muss, die Frage zum Abwägen mit drei
+  Antworten (die erste ist das Merkmal am Brett) und die Begründung in einem Satz. Jede Aussage ist am Brett geprüft
+  (`tests/coachpartie-abwaegen.test.mjs`: Deckung, Angriffe, freie Felder, legale Züge; die falschen Antworten sind falsch).
+- **Welche Stellungen:** die Pilotstellungen 1.e4 e5 2.Sf3 Sc6 3.Lc4 d6 4.c3 gegen 4…Lg4 (d3 / Db3) und 4…Sf6 (d3 / Sg5),
+  dazu aus `docs/vorrat-abweichungen.md` alle Stellungen mit mindestens 40 Hundertstel Abstand und Partien in `human.json`:
+  **4 Stellungen**, die beiden Piloten und zwei im Londoner System (…Lf5, …e6, …c5: Sbd2 / Lxb8; …Lf5, …h6: Sbd2 / c4).
+  Der Test liest die Liste aus der Doku und vergleicht sie mit der Tafel. Gemeinsames Merkmal: der Gegner hat etwas
+  ungedeckt gelassen (b7 nach dem Läufer von c8, f7, die Diagonale a4–e8).
+- **Urteil:** Beide Züge sind richtig (`bester`; keine neue Stufe). Am Planzug: „Das ist dein Plan.“, dann der zweite Satz der
+  Tafel (ohne Eintrag: „Stockfish sieht noch mehr in …, etwa … Bauern.“), dann was der Zug beiträgt. Der Plan steht im ersten
+  Satz, die Zahl höchstens im zweiten. Am stärkeren Zug: „Das ist der beste Zug.“, „Dein Plan ist … Beide Züge sind richtig.“,
+  was er sofort bringt. `urteil.abwaegen` trägt die ganze Abwägung für den Ablauf.
+- **Zug des Systems** (aus den verwandten Stellungen, `systemZug`) in der freien Coach-Partie, bis 100 Hundertstel hinter dem
+  besten, ohne Materialverlust: Stufe `spielbar` mit `urteil.plan`, Satz „Gegen …d5, …Sf6 und …e6 ist Lf4 dein Zug; hier spielt
+  dein Repertoire dxe5. dxe5 ist hier etwa 0,6 Bauern stärker.“ – nie „ungenau“, nie „nicht unter den drei besten“, aber auch
+  nicht „Plan“, denn das Repertoire spielt hier anderes. Verliert er Material oder mehr als 100 Hundertstel, bleibt es der
+  Autopilot (Pflichtfall 1.d4 e5 Lf4). **In einer Übung** (Fallen-Runde, Lektion: `quellen.soll`) bleibt es immer der Autopilot:
+  Ein Durchlauf über alle 79 Fallen fand 38 Stellen, an denen der Systemzug sonst weich geworden wäre, darunter London 5
+  (Sf3 statt Sc3 gegen …Db6), wo genau dieser Zug die Lehre ist. Die Gegnerzüge im Satz tragen „…“ nur, wenn Schwarz sie zieht.
+- **Wächter:** ein Test geht alle eigenen Stellungen der Bäume mit Vorratsknoten durch (London, Italienisch, Caro-Kann,
+  Slawisch, Nebenzüge) und prüft für den Zug des Repertoires und den Zug des Systems, dass kein abwertendes Wort fällt.
+- Der Vorrat des Italienischen (`vorrat/ital.json`) ist jetzt Quelle der Coach-Partie (`VORRAT_DES_SYSTEMS`, Weiß ab 1.e4).
+
 ## Was der Coach sagt und was nicht
 
 Der Coach sagt nur, was eine Quelle trägt; was er nicht belegen kann, sagt er ehrlich oder gar nicht.
@@ -396,6 +430,8 @@ Der Coach sagt nur, was eine Quelle trägt; was er nicht belegen kann, sagt er e
   dem Baum, den Begleiter.
 - **Häufigkeiten** nur aus Daten (Vorrat `a`, `human.json`, Baum) und nur als „in 12 von hundert Partien“; unter einem
   halben oder über 99,5 Prozent nennt er keine Zahl.
+- Am **Planzug** zuerst den Plan („Das ist dein Plan.“), dann, was Stockfish noch sieht, und warum (CO.11); ein Zug des eigenen
+  Systems, der nichts verliert, heißt in der freien Partie nie „ungenau“ oder „nicht unter den drei besten“.
 - Den **Zug des Repertoires** als Tatsache („Dein Repertoire spielt hier Lf4.“), wenn die Rechnung einen anderen Zug
   vorzieht; der Vergleichssatz nennt immer den Zug, an dem Rang und Abstand gemessen sind.
 - Im **Abschluss** je Abweichung einen Satz (Zug, was geschah, was richtig war), die Karten, die Übersicht des Systems.
@@ -441,6 +477,7 @@ Alle in `Co.K` (eine Stelle), begründet in den Abschnitten oben.
 | `VERLOCKEND_MIN`, `VERLOCKEND_MAX`, `VERLOCKEND_RECHNE` | 4 %, 2, 1 | verlockende Züge | „Warum?“ antwortet in unter drei Sekunden |
 | `ANDERE_HALB`, `SELBST_ZUEGE` | 4, 3 | „Andere Variante“, „Selbst spielen“ | kurz genug, um zur Stelle zurückzukehren |
 | `LESE_MS`, `LESE_MIN` | 62 ms je Zeichen, 1,8 s | weiter ohne Klick (co-q4) | Takt von `zeigen.js` `ablauf`; kurze Sätze nicht zu schnell |
+| `ABWAEG_CP`, `PLAN_MAX_CP`, `ABWAEG_HALB` | 40, 100, 6 | Abwägestellung, Grenze des Planzugs, Folge | TASKS CO.11; PLAN 23.4 (etwa ein Bauer); drei bis sechs Halbzüge |
 
 ## Feste Sätze
 
@@ -522,5 +559,11 @@ bleiben stumm. Kein Satz nennt eine Person.
 | `wennZieh` | Zieh einen Zug. Der Coach prüft ihn. |
 | `selbst` | Spiel von hier aus selbst weiter. Der Coach antwortet. |
 | `selbstEnde` | Genug probiert. Zurück zur Stelle. |
+| `plan` | Das ist dein Plan. |
+| `systemWo` | Gegen {gegen} ist {zug} dein Zug; hier spielt dein Repertoire {haupt}. |
+| `systemMehr` | {haupt} ist hier etwa {cp} Bauern stärker. |
+| `planMehr` | Stockfish sieht noch mehr in {zug}, etwa {cp} Bauern. |
+| `planStark` | Dein Plan ist {plan}. Beide Züge sind richtig. |
+| `abwFrage` | Woran erkennst du, dass sich das Abweichen hier lohnt? |
 
 Knöpfe (Beschriftung, nicht gesprochen): „In meiner Variante weiter“, „Zurück zur Hauptvariante“, „Zurück zur Falle“, „Nächste Variante“, „Diese Variante noch einmal“, „Noch eine Runde“, „Fertig“, „Runde beenden“, „Zurücknehmen“, „Weiter“, „Tipp“, „Warum?“, „Andere Variante“, „Was wäre, wenn …“, „Selbst spielen“, „Zurück zur Stelle“.

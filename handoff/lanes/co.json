@@ -1,24 +1,19 @@
 {
  "lane": "co",
- "ready": "25ddce8",
- "ready_base": "3519a95",
+ "ready": "566ffac",
+ "ready_base": "2f2a7da",
  "done": false,
  "waits_on": [],
  "wiring": [
   "docs/kompetenz.md, Abschnitt „Antwort (Übungskanal …)“, 2–3 Zeilen: neue Antwortart der Coach-Partie (CO.6) `{t, k:'a', id:'co|<epd>|<SAN des Gegners>', y:'coach', o, s, kp:'eroeffnung', e?}` – je Variante eines Systems mit Ergebnis (o 1 = Abschnitt bis zur nächsten Variante ohne ungenauen Zug, Fehler oder gezeigten Zug), s = Dauer der Runde geteilt durch die Abschnitte, e = erste Begegnung der Variante. kp steht immer dabei, kompetenzKarte wird nicht gefragt; wer will, ergänzt in kompetenz.js KARTE_KOMPETENZ coach:'eroeffnung' (1 Eintrag, optional). Verfehlte Züge laufen zusätzlich als y 'zug' (Zugkarte) bzw. Fehlerkarte durch die vorhandenen Karten. Zu entscheiden: ein verfehlter Zug zählt damit zweimal (co|… und z|…, beide eroeffnung), und die Behaltensquote sieht aus Coach-Runden nur Fehler; lernen.js kennt kein Fälligmachen ohne Protokoll.",
-  "audio: neuer fester Satz `FEST.treuAussen` in coachpartie.js („Du hast keinen schwächeren Zug gespielt, auch außerhalb deines Repertoires.“) – tools/stimme.mjs sammelt ihn (neu('co', …)); aufnehmen, wer audio/ pflegt (1 Satz)."
+  "audio: neuer fester Satz `FEST.treuAussen` in coachpartie.js („Du hast keinen schwächeren Zug gespielt, auch außerhalb deines Repertoires.“) – tools/stimme.mjs sammelt ihn (neu('co', …)); aufnehmen, wer audio/ pflegt (1 Satz).",
+  "CO.11 audio: 3 neue feste Sätze in Co.FEST (plan, planSystem, abwFrage) sammelt tools/stimme.mjs schon (Zeile 48). Dazu 37 feste Sätze der Tafel ABWAEGEN: in tools/stimme.mjs eine Zeile nach Zeile 48, `import {abwaegenTexte} from '../coachpartie.js'` und `for(const t of abwaegenTexte())neu('co',t);` (Sätze enthalten Züge in SAN wie andere say-Texte). Zusammen 40 Sätze."
  ],
- "questions": [
-  {
-   "id": "co-q5",
-   "text": "CO.10 (d) Vertiefung (vt, mehrWissen) bei 390×760: Verlauf 142 px statt 180 (bei 844: 226, Coach-Partie auch mit allen CO.5-Angeboten offen, Fallen-Runde, Kofferpacken, Sparring: 207–210 bzw. 291–294). Es füllt die Frage der Vertiefung (drei Zeilen, 85 px bei 16 px Schrift), die Zeile #line (25) und die Knöpfe (66). Möglich: (1) so annehmen, (2) Fragen der Vertiefung kürzen (Spur vt), (3) Brett unter 844 Höhe kleiner (z. B. Breite min(100vw, 46dvh): bei 760 352 statt 390 px, gilt für alle Abläufe). Ohne Antwort bleibt CO.10 offen; der Stand ist bereit.",
-   "since": "2026-12-29"
-  }
- ],
- "next": "CO.10 bereit (25ddce8), Häkchen offen bis co-q5 beantwortet ist. Danach Häkchen in TASKS.md setzen oder die gewählte Maßnahme bauen; Messung: Server im Worktree python3 -m http.server 8981 --bind 127.0.0.1, dann node /tmp/co7/vt.mjs 760 (und alle.mjs <coach|fallen|koffer|sparring> <844|760>), Zahlen in lanes/status/co.md Abschnitt CO.10.",
+ "questions": [],
+ "next": "CO.11 Scheibe 2 (Ablauf): In coachpartie-lauf.js eine Funktion abwaegenZeigen(ctx, urteil) bauen und in der Coach-Partie nach dem Urteil aufrufen, wenn urteil.abwaegen gesetzt ist (Urteil liefert {plan, stark, abstand, folge, text} aus coachpartie.js abwaegung/ABWAEGEN; text kann null sein -> dann nur Satz, keine Frage). Ablauf: Plan (text.aufbau, text.gegner, text.beitrag), Gegenvorschlag (text.bringt, text.koennen, Folge [stark,...folge] auf dem Brett vorführen und zurück), dann Co.FEST.abwFrage mit drei Antworten (text.antworten gemischt, [0] richtig) in der vorhandenen einzeiligen Knopfreihe (CO.10, 44 px, kein neuer Block), danach text.grund; dann Wahl ‚Mit {plan} weiter‘ / ‚Mit {stark} weiter‘ (Knopfbeschriftung, Konstante neben WAHL). Kein automatisches Weiter (co-q4) in diesem Fall. Tests in tests/coachpartie-lauf*.mjs mit Pilot 4…Lg4 (Vorrat ital). Danach Scheibe 3: dieselbe Funktion in baum.js baumSparring und musterLauf (dynamischer import wie unterschied.js, coachpartie.js importiert baum.js statisch) und vertiefung-lauf.js; Scheibe 4: Sprache (c) in kette() (FEST.kNicht für Systemzüge), app.js:238 Zugkarten, unterschied.js zugUrteil bei Repertoire-/Systemzug – nur wo der bewertete Zug der eigene System-/Repertoirezug ist, VT.8 fehlerU nicht pauschal; Scheibe 5: (d) Absicht des Gegners in benannten Stellungen (Begleiter, Baum-Notizen) mit Abdeckung und Lückenliste, Browserprüfung 390×800 (Platz über kai), docs/coachpartie.md, dann Häkchen CO.11 in TASKS.md.",
  "round": {
-  "turns": 120,
-  "minutes": 150,
+  "turns": 40,
+  "minutes": 45,
   "account": "c1"
  }
 }
