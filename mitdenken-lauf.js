@@ -52,12 +52,12 @@ export function speicher(idb=globalThis.indexedDB,name=DB){let db=null;
 // Datei bleibt eine einzige (die Lücke ist still). Ohne AudioContext endet die Aufnahme mit dem Mikrofon, gesichert bis dort.
 export function aufnahme({nav=globalThis.navigator,Rec=globalThis.MediaRecorder,AC=globalThis.AudioContext||globalThis.webkitAudioContext,
  doc=globalThis.document,win=globalThis,jetzt=()=>performance.now(),datum=()=>new Date(),sp=null,art='spiel',id=neueId(),melde=()=>{}}={}){
- let rec=null,mic=null,ctx=null,ziel=null,knoten=null,lock=null,u=null,n=0,offen=Promise.resolve(),stand='aus',ende=null,fertig=null,gestoppt=false,gemeldet=false;
+ let rec=null,mic=null,ctx=null,ziel=null,knoten=null,lock=null,u=null,n=0,bytes=0,offen=Promise.resolve(),stand='aus',ende=null,fertig=null,gestoppt=false,gemeldet=false;
  const meta={seite:'w',fen:START},gruende=new Set;let hinterSeit=null,mikroSeit=null;
  const S=()=>sp||(sp=speicher());
  const fehler=()=>{if(!gemeldet){gemeldet=true;melde(SAETZE.speicher)}};
  const kopf=()=>u.kopf({id,art,beginn:meta.beginn,seite:meta.seite,fen:meta.fen,mime:rec?.mimeType||meta.mime||'audio/webm',ergebnis:meta.ergebnis},jetzt());
- const satz=()=>({id,art,beginn:meta.beginn,mime:rec?.mimeType||meta.mime,stand,dauer:u.ton(jetzt()),stuecke:n,kopf:kopf(),uebergeben:false});
+ const satz=()=>({id,art,beginn:meta.beginn,mime:rec?.mimeType||meta.mime,stand,dauer:u.ton(jetzt()),stuecke:n,bytes,kopf:kopf(),uebergeben:false});
  const luecke=(g,an)=>{const vor=gruende.size;if(an)gruende.add(g);else gruende.delete(g);if(!vor&&gruende.size)u.luecke(true,jetzt());if(vor&&!gruende.size)u.luecke(false,jetzt())};
  const wach=async()=>{try{lock=await nav?.wakeLock?.request?.('screen')||null}catch{lock=null}};
  const anschliessen=s=>{mic=s;const t=s.getAudioTracks?.()[0];if(t){t.onended=mikroWeg;t.onmute=()=>luecke('mikro',true);t.onunmute=()=>luecke('mikro',false)}
@@ -72,7 +72,7 @@ export function aufnahme({nav=globalThis.navigator,Rec=globalThis.MediaRecorder,
   wach();try{ctx?.resume?.()}catch{}if(mikroSeit)wiederholen()};
  const weglegen=()=>{try{if(rec?.state==='recording')rec.requestData()}catch{}};
  // Jedes Stück sofort sichern, in Reihenfolge; zusammen mit dem Kopf bis hier (nach einem Absturz fehlen höchstens SCHEIBE ms)
- const sichere=blob=>{const k=n++,daten=blob.arrayBuffer();offen=offen.then(async()=>S().stueck(satz(),k,await daten)).catch(fehler)};
+ const sichere=blob=>{const k=n++,daten=blob.arrayBuffer();offen=offen.then(async()=>{const d=await daten;bytes+=d.byteLength;return S().stueck(satz(),k,d)}).catch(fehler)};
  function aufraeumen(){doc?.removeEventListener?.('visibilitychange',sichtbar);win?.removeEventListener?.('pagehide',weglegen);
   for(const t of mic?.getTracks?.()||[])try{t.onended=null;t.stop()}catch{}try{knoten?.disconnect();ctx?.close?.()}catch{}try{lock?.release?.()}catch{}lock=null}
  async function start(){if(stand!='aus'||ende)return stand!='aus';if(!nav?.mediaDevices?.getUserMedia||!Rec){melde(SAETZE.fehlt);return false}
@@ -168,3 +168,74 @@ export const coach=an=>LAUF?.a.coach(an);
 export const aus=ergebnis=>LAUF?LAUF.ende(ergebnis):Promise.resolve(null);
 // Für coachpartie-lauf.js und baum.js (ctx.md): an, zug, aus und der Schalter im Sparring-Menü
 export const einbau=(opt={})=>({an:o=>an(o,opt),zug,aus,bietet:()=>bietet(opt.zugang),gewaehlt:()=>gewaehlt(opt.ls),merke:x=>merke(x,opt.ls)});
+
+// ---------- MA.4 Liste der Aufnahmen: unter „Ich“ (zeige) und nach der Partie (nachher, nur die eben beendete). Anhören, löschen
+// (zweites Antippen bestätigt), „An den PC geben“: immer verschlüsselt (M.packen → M.verschluesseln mit mitdenken.pub) über das
+// Teilen-Menü, sonst als Datei speichern; danach uebergeben:true im Satz, gelöscht wird nur von Hand. Die laufende Aufnahme bleibt
+// unberührt. Im Kinderzugang gibt es die Liste nicht. Alles Gerätenahe kommt über opt herein (sp, pub, nav, doc, URL, Blob, File, zugang).
+export const LISTE={titel:'Laut mitdenken',anhoeren:'Anhören',loeschen:'Löschen',sicher:'Wirklich löschen?',geben:'An den PC geben',
+ uebergeben:'an den PC gegeben',offen:'noch nicht an den PC gegeben',unterbrochen:'unterbrochen',ohneTon:'ohne Ton',laeuft:'läuft gerade',
+ leer:'Noch keine Aufnahmen. Den Schalter „Laut mitdenken“ gibt es vor jeder Partie.',ohneSchluessel:'An den PC geben geht erst wieder, wenn der Schlüssel der App da ist.',
+ nachher:'Die Aufnahme ist gesichert. Alle Aufnahmen stehen unter „Ich“.',geteilt:'Übergeben. Die Aufnahme bleibt hier, bis du sie löschst.',
+ gespeichert:'Als verschlüsselte Datei gespeichert. Die Aufnahme bleibt hier, bis du sie löschst.',fehler:'Die Datei ließ sich gerade nicht erstellen.',
+ geloescht:'Gelöscht.',bedarf:'Aufnahmen auf diesem Gerät',frei:'noch frei für die App'};
+export const ARTNAME={spiel:'Partie',coach:'Coach-Partie',sparring:'Sparring'};
+const DATEITYP='application/octet-stream';
+const escH=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+export const datumText=iso=>{const d=new Date(iso);return isNaN(d)?'':`${z2(d.getDate())}.${z2(d.getMonth()+1)}.${d.getFullYear()}, ${z2(d.getHours())}:${z2(d.getMinutes())}`};
+export const groesseText=b=>{b=Math.max(0,b||0);if(b<1e6)return Math.max(1,Math.round(b/1e3))+' kB';const x=b/1e6;return(x<10?x.toFixed(1).replace('.',','):x<1e3?Math.round(x):(x/1e3).toFixed(1).replace('.',','))+(x<1e3?' MB':' GB')};
+// Größe = Summe der Stücke; ältere Sätze ohne bytes zählen die Stücke nach
+export const groesse=async(rec,sp)=>rec.bytes??(await sp.stuecke(rec.id)).reduce((n,x)=>n+(x.daten?.byteLength??x.daten?.length??0),0);
+export async function eintraege(sp){const l=await sp.liste();for(const r of l)r.bytes=await groesse(r,sp);return l}
+export async function bedarf(liste,{nav=globalThis.navigator}={}){const summe=liste.reduce((n,r)=>n+(r.bytes||0),0);let frei=null;
+ try{const e=await nav?.storage?.estimate?.();if(e&&Number.isFinite(e.quota))frei=Math.max(0,e.quota-(e.usage||0))}catch{}return{summe,frei}}
+export const bedarfText=({summe,frei})=>`${LISTE.bedarf}: ${groesseText(summe)}`+(frei!=null?` · ${LISTE.frei}: etwa ${groesseText(frei)}`:'');
+// Zustand eines Satzes: laeuft (die aktuelle Aufnahme), leer (kein Stück, z. B. Absturz direkt beim Start), sonst teilbar
+export const zustand=(r,laufId=LAUF?.a.id)=>r.id===laufId?'laeuft':!r.stuecke||!r.kopf?'leer':'bereit';
+export function eintragHtml(r,{laufId=LAUF?.a.id,pub=PUB}={}){const z=zustand(r,laufId),id=escH(r.id);
+ const teile=[uhrText(r.dauer),groesseText(r.bytes),z=='laeuft'?LISTE.laeuft:z=='leer'?LISTE.ohneTon:r.uebergeben?LISTE.uebergeben:LISTE.offen];
+ if(z=='bereit'&&r.stand!=='fertig')teile.push(LISTE.unterbrochen);
+ const k=[z=='bereit'&&`<button data-mdh="${id}">${LISTE.anhoeren}</button>`,z=='bereit'&&pub&&`<button class="p" data-mdg="${id}">${LISTE.geben}</button>`,
+  z!='laeuft'&&`<button data-mdx="${id}">${LISTE.loeschen}</button>`].filter(Boolean).join('');
+ return`<div class="row md-a" data-mdid="${id}" data-uebergeben="${!!r.uebergeben}"><span class="tx"><b>${ARTNAME[r.art]||ARTNAME.spiel} vom ${datumText(r.beginn)}</b><small>${teile.join(' · ')}</small></span>${k?`<span class="md-ak">${k}</span>`:''}</div>`}
+export function listeHtml(liste,{laufId=LAUF?.a.id,pub=PUB,bed=null,titel=true}={}){
+ const kopf=titel?`<h3 class="sec">${LISTE.titel}</h3>`:'',fuss=`<p class="soft md-mel" role="status"></p>`;
+ if(!liste.length)return`${kopf}<p class="soft md-leer">${LISTE.leer}</p>${fuss}`;
+ return`${kopf}<div class="list md-liste">${liste.map(r=>eintragHtml(r,{laufId,pub})).join('')}</div>${!pub?`<p class="soft">${LISTE.ohneSchluessel}</p>`:''}${bed?`<p class="soft md-bed">${bedarfText(bed)}</p>`:''}${fuss}`}
+
+// Verschlüsselte Datei einer Aufnahme (File, Name nach dem Beginn in Ortszeit)
+export async function datei(rec,{sp,pub=PUB,F=globalThis.File}={}){if(!rec?.kopf||!rec.stuecke)throw new Error('Aufnahme ohne Ton');
+ const x=await M.verschluesseln(M.packen(rec.kopf,await sp.ton(rec.id)),pub);return new F([x],M.dateiname(new Date(rec.beginn)),{type:DATEITYP})}
+export function laden(f,{doc=globalThis.document,URL:U=globalThis.URL}={}){const u=U.createObjectURL(f),a=doc.createElement('a');a.href=u;a.download=f.name;a.hidden=true;
+ doc.body.append(a);a.click();a.remove();setTimeout(()=>U.revokeObjectURL(u),60000)?.unref?.()}
+// -> 'geteilt' | 'gespeichert' | 'abgebrochen' (Teilen-Menü geschlossen: bleibt offen) | 'leer' | 'ohne' (kein Schlüssel)
+export async function weitergeben(id,{sp=speicher(),pub=PUB,nav=globalThis.navigator,laufId=LAUF?.a.id,...opt}={}){if(!pub)return'ohne';
+ const rec=await sp.eine(id);if(!rec||zustand(rec,laufId)!='bereit')return'leer';
+ const f=await datei(rec,{sp,pub,F:opt.File||globalThis.File});let weg='geteilt';
+ try{if(!nav?.share||!nav.canShare?.({files:[f]}))throw new Error('kein Teilen');await nav.share({files:[f],title:LISTE.titel})}
+ catch(e){if(e?.name==='AbortError')return'abgebrochen';laden(f,opt);weg='gespeichert'}
+ await sp.merke({...rec,uebergeben:true});return weg}
+export async function anhoeren(id,{sp=speicher(),Blob:B=globalThis.Blob,URL:U=globalThis.URL}={}){const r=await sp.eine(id);if(!r)return null;
+ return U.createObjectURL(new B([await sp.ton(id)],{type:r.kopf?.mime||r.mime||MIMES[0]}))}
+
+// In ein Element: Liste malen und die Knöpfe über ein onclick am Element binden (übersteht das Neumalen). nur: eine id (nach der Partie)
+export async function zeige(el,{sp=speicher(),zugang=Zu.aktuell(),nav=globalThis.navigator,nur=null,...opt}={}){if(!el)return;
+ for(const u of el._mdUrls||[])try{(opt.URL||globalThis.URL).revokeObjectURL(u)}catch{}el._mdUrls=[];
+ if(Zu.istKind(zugang)){el.hidden=true;el.innerHTML='';return}
+ let l;try{l=await eintraege(sp)}catch{l=[]}if(nur)l=l.filter(r=>r.id===nur);
+ const pub=opt.pub!==undefined?opt.pub:PUB;
+ if(!l.length&&(nur||!pub)){el.hidden=true;el.innerHTML='';return}
+ el.innerHTML=listeHtml(l,{pub,bed:nur?null:await bedarf(l,{nav}),titel:!nur,laufId:opt.laufId})+(nur?`<p class="soft">${LISTE.nachher}</p>`:'');el.hidden=false;
+ const o={sp,zugang,nav,nur,...opt,pub},mel=t=>{const m=el.querySelector('.md-mel');if(m)m.textContent=t};
+ el.onclick=async e=>{const b=e.target?.closest?.('button');if(!b||b.disabled)return;const d=b.dataset;
+  if(d.mdh){const row=b.closest('.md-a');if(row.querySelector('audio'))return;const u=await anhoeren(d.mdh,o);if(!u)return;el._mdUrls.push(u);
+   const a=(o.doc||globalThis.document).createElement('audio');a.controls=true;a.src=u;a.className='md-ton';row.append(a);try{await a.play?.()}catch{}return}
+  if(d.mdx){if(d.sicher!=='1'){d.sicher='1';b.textContent=LISTE.sicher;b.classList.add('md-sicher');
+    setTimeout(()=>{d.sicher='';b.textContent=LISTE.loeschen;b.classList.remove('md-sicher')},5000)?.unref?.();return}
+   b.disabled=true;await sp.loeschen(d.mdx);await zeige(el,o);if(!nur)mel(LISTE.geloescht);return}
+  if(d.mdg){b.disabled=true;let r;try{r=await weitergeben(d.mdg,o)}catch{r='fehler'}await zeige(el,o);
+   mel(r=='geteilt'?LISTE.geteilt:r=='gespeichert'?LISTE.gespeichert:r=='abgebrochen'?'':r=='ohne'?LISTE.ohneSchluessel:LISTE.fehler)}};
+ return l}
+// Nach der Partie (game, ernstGame): r = Ergebnis von aus(); hängt die eben beendete Aufnahme an das Ziel (#talk)
+export async function nachher(r,ziel,opt={}){if(!r?.id||!ziel)return;const doc=opt.doc||globalThis.document,el=doc.createElement('div');el.className='md-nach';
+ ziel.append(el);await zeige(el,{...opt,nur:r.id})}
