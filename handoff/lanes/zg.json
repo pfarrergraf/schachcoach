@@ -1,17 +1,17 @@
 {
   "lane": "zg",
-  "ready": "244189bf02993d833377f024cdefd5ac4a75d66e",
-  "ready_base": "3d99aac",
+  "ready": "77e575e668a9fe836b8aaf9b08d0971e99964c9f",
+  "ready_base": "89947fd",
   "done": false,
   "waits_on": [],
   "wiring": [
     "voice.js (ZG.8): Anhalten statt Verstummen – export function pause(){el?.pause()} und export function resume(){el?.play().catch(()=>{})} (onpause beendet den Clip nur bei g!=gen, ein einfaches Anhalten ist also sicher). Dann ruft zgPause in app.js V.pause()/V.resume() statt V.hush(), und die Stimme läuft nach „Weiter“ mit. Bis dahin verstummt sie bei Pause, die Vorführung läuft danach still weiter. (etwa 2 Zeilen)"
   ],
   "questions": [],
-  "next": "Textschluss (Antwort zg-schluss): keine festen Sätze, Namen oder Titel ändern bis zur Meldung des Integrators; Code, Tests, Doku gehen weiter. ZG.10 sechster Teil bereit (244189b auf main 3d99aac): in userMove kommt x.h nach falschem Zug (ohne x.w) erst nach wrongShow mit {ziel:x.m} (Brett wieder auf der Aufgabe; bei ausstehendem Zug nur reine Marken), zgAusf(p,t,c,v,fen,ziel) gibt ziel an say weiter; Test am Ende von tests/zeigen-einbau.test.mjs. ZG.10 NICHT abgehakt. Weiter (ZG.10 siebter Teil): (1) Browser 390×844 Port 8978: Lektionsfrage mit Marken – erscheinen sie von selbst, erster Tipp/erste Taste nimmt die Figur; falscher Zug in Lektion mit Tipp: Widerlegung, 'Noch einmal versuchen', dann Tipp mit Marken. (2) 45 Fragen nennen eigenen künftigen Zug (verdeckt() nimmt ihn) – Designfrage, verdeckt() nicht pauschal lockern; König/Dame ohne Beziehung, Mehrzahl 'Die Damen'. (3) Tipps 109, Kofferpacken 27 sichten (Texte erst nach Textschluss ändern). Dann ZG.5, ZG.7, ZG.6. Leitplanken: Fragen (q) bekommen NIE ziel; ZIEHT-Erweiterung in bestimmt() ist Absicht; nicht-Fälle in tests/zeigen.test.mjs ('Figur ohne Farbe: Verb und Beziehung') nicht lockern ohne Vergleich alte/neue Marken über alle texte(). Achtung Tests: zeigen-tempo lauf() und zeigen-einbau schneiden 'let VF=null' bis '// Antippen: Satz'; be.test talkLauf schneidet 'function say(' bis 'const ask='; zeigen-einbau zählt zgText( genau 2 und prüft zgFrei/vorfuehren/userMove per Regex; zeigen-kurz zählt zgKurz( genau 2. TE.7: tests/te.test.mjs immer main. C/FASSUNG in sw.js und app.js nicht anfassen. check ~35 s, Tests ~3 min. Vor ready: main hereinholen, Gate im Vordergrund mit timeout 600000.",
+  "next": "Textschluss (Antwort zg-schluss): keine festen Sätze, Namen oder Titel ändern bis zur Meldung des Integrators; Code, Tests, Doku gehen weiter. Antwort zg-co10: app.js (zg-Teile) und style.css erst nach dem Merge von CO.10 (co) ändern – vor jeder Runde in git log main nach merge(co) mit CO.10 schauen. ZG.7 erledigt und abgehakt (77e575e, Gate grün, 1113 Tests): docs/zeigen.md mit Regeln, Vorführung/Einbau, Bewusst nicht gezeigt, Neue Texte schreiben; tests/zeigen-doku.test.mjs prüft Überschriften und Pfeiltabelle gegen ZFARBE (Überschriften dort nicht umbenennen). Weiter, solange app.js gesperrt: ZG.10 Liste – (2) 45 Fragen nennen eigenen künftigen Zug (verdeckt() nimmt ihn) – Designfrage, verdeckt() nicht pauschal lockern; König/Dame ohne Beziehung, Mehrzahl 'Die Damen' (nur zeigen.js + tests + Werkzeug). (3) Tipps 109, Kofferpacken 27 sichten (node tools/zeigen-abdeckung.mjs --ohne; Texte erst nach Textschluss ändern). Nach CO.10-Merge: (1) Browser 390×844 Port 8978: Lektionsfrage mit Marken – erscheinen sie von selbst, erster Tipp/erste Taste nimmt die Figur; falscher Zug in Lektion mit Tipp: Widerlegung, 'Noch einmal versuchen', dann Tipp mit Marken. Dann ZG.5, ZG.6. Leitplanken: Fragen (q) bekommen NIE ziel; ZIEHT-Erweiterung in bestimmt() ist Absicht; nicht-Fälle in tests/zeigen.test.mjs ('Figur ohne Farbe: Verb und Beziehung') nicht lockern ohne Vergleich alte/neue Marken über alle texte(). Achtung Tests: zeigen-tempo lauf() und zeigen-einbau schneiden 'let VF=null' bis '// Antippen: Satz'; be.test talkLauf schneidet 'function say(' bis 'const ask='; zeigen-einbau zählt zgText( genau 2 und prüft zgFrei/vorfuehren/userMove per Regex; zeigen-kurz zählt zgKurz( genau 2. TE.7: tests/te.test.mjs immer main. C/FASSUNG in sw.js und app.js nicht anfassen. check ~35 s, Tests ~3 min. Vor ready: main hereinholen, Gate im Vordergrund mit timeout 600000.",
   "round": {
-    "turns": 24,
-    "minutes": 25,
+    "turns": 22,
+    "minutes": 20,
     "account": "c1"
   }
 }
