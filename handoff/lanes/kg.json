@@ -1,0 +1,15 @@
+{
+ "lane": "kg",
+ "ready": "ec6021e",
+ "ready_base": "9208bb8",
+ "done": false,
+ "waits_on": [],
+ "wiring": [
+  "tests/syntax.test.mjs, 1 Zeile: kinder/*.js in die Liste der geprüften Module aufnehmen (wie lessons/ und kapitel/); heute prüft der Test kinder/gegner.js nicht.",
+  "TASKS.md, Schnittstelle der Kinder-Spuren, 2–3 Zeilen (und docs/kinder.md durch KZ): zug(fen, {staerke, rng, rechne, gedaechtnis}) – gedaechtnis ist ein Objekt je Partie (nötig für „nie mehr als eine geschenkte Figur in vier Zügen“); ab Stärke 6 mit rechne kommt ein Promise, Aufrufer immer await; rechne(fen, {multi, depth}) hat die Form von analyse() in engine.js, in der App (fen, o) => analyse(fen, {...o, bg: true}); anpassen(staerke, ergebnisse) mit der Liste der Partien seit der letzten Änderung ('sieg'|'remis'|'niederlage'). Einzelheiten in docs/kinder-gegner.md.",
+  "sw.js (Dateiliste, durch KZ oder Integrator): kinder/gegner.js aufnehmen, sobald die Kinderansicht ihn lädt."
+ ],
+ "questions": [],
+ "next": "KG.2 warnung(fen, uci) in kinder/gegner.js: nur echte grobe Fehler (Figur ungedeckt eingestellt, Dame angegriffen, Matt in einem Zug zugelassen), höchstens dreimal je Partie (Zähler in einem Gedächtnis-Objekt wie bei zug), nennt den Grund, nicht den besseren Zug; Rückgabe null oder {art, felder, text:{k8}} (Sprache wie KL: kurze Sätze, höchstens 12 Wörter). Baustein einschaetzen(fen) liefert netto/geschenkt. Tests in tests/kg-warnung.test.mjs. Danach KG.3 (Aufgaben aus ~/.local/share/schachcoach/puzzle.csv, vorhanden).",
+ "round": {"turns": 45, "minutes": 50, "account": "c1"}
+}
