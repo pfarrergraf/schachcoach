@@ -57,6 +57,8 @@ export const K={
  EBENE_MAX:3,       // VT.8 c: so viele Züge des Gegners je Ebene (die häufigsten ab ANTEIL_MIN), dazu immer die beste Verteidigung
  EBENE_BIS_ZUG:10,  // VT.8 c: nach dem eigenen Zug mit dieser Nummer geht es nicht tiefer
  STAERKER_CP:10,    // vt-q1: ist der Repertoirezug um mehr als das schlechter, nennt ein Satz den stärkeren Zug
+ FEHLER_MIN:0.005,  // VT.8 d: Fehler des Gegners, die in mindestens 0,5 % der Partien aus der Startstellung vorkommen und Material kosten
+ FEHLER_MAX:3,      // VT.8 d: höchstens drei Fehler je Eintrag
 };
 
 // Feste Sätze. Der Zug steht am Satzanfang oder nach einem Doppelpunkt (Stimme: segments() in voice.js). SAN bleibt englisch,
@@ -126,6 +128,11 @@ export const FEST={
  tiefer:'Hier weiter vertiefen',
  tieferVorteil:'Hier ist der Vorteil greifbar.',
  tieferZug:'Bis hierhin reicht die Vorbereitung, ab hier spielst du nach Plan.',
+ // VT.8 d: häufige Fehler des Gegners in „Vorteil auskosten“ (fehler); Art wie vorrat.js ARTEN
+ fehlerEin:'Häufige Fehler von {gegner} und wie du sie bestrafst.',
+ fehlerU:'{zug} ist ungenau.',
+ fehlerF:'{zug} ist ein Fehler.',
+ fehlerKeine:'Einen häufigen Fehler von {gegner}, der Material kostet, gibt es hier nicht.',
 };
 
 const SEITE={w:'Weiß',b:'Schwarz'},anders=f=>f=='w'?'b':'w';
@@ -334,6 +341,8 @@ export function satzStaerker(f1,a){const x=a?.staerker;if(!x||!zug1(f1,x.zug))re
  return fuell(FEST.staerker,{zug:x.zug,z:ZEHNTEL[z]??String(z)})}
 // Satz und Grund zusammen (eine Zeile der Anzeige)
 export const staerkerZeile=(f1,a)=>{const t=satzStaerker(f1,a);if(!t)return null;const g=satzZug(f1,a.staerker.zug,a.staerker.b);return t+(g?' '+g:'')}
+// VT.8 d: Satz zu einem Fehler aus fehler(): Anteil an der Stellung, dann die Art („Qxb2 ist ungenau.“)
+export const satzFehler=(f,seite)=>[satzAnteil({zug:f.zug,anteil:f.anteil},seite),fuell(f.k=='f'?FEST.fehlerF:FEST.fehlerU,{zug:f.zug})].filter(Boolean).join(' ');
 export const satzGesucht=z=>fuell(FEST.gesucht,{zug:z});
 export const satzAbweichung=z=>fuell(FEST.abweichung,{zug:z});
 export const satzDuSpielst=f=>fuell(FEST.duSpielst,{seite:SEITE[f]});
@@ -346,7 +355,7 @@ export function laufSaetze(E){const W=daten(E);if(!W)return[];
  const o=[FEST.wahl,FEST.deinZug,FEST.richtig,FEST.geschafft,FEST.nochmal],add=(...t)=>o.push(...t.filter(Boolean)),eigen=new Set;
  if(W.antworten.length){add(FEST.selbstFrage,FEST.ausspielen,FEST.wegEnde,FEST.tieferVorteil,FEST.tieferZug,FEST.lageGewonnen,FEST.lageKlar,FEST.lageBequem,FEST.lageAusgeglichen);
   for(const a of W.antworten){eigen.add(a.antwort);const f=weg(a);for(let i=0;i<f.length;i+=2)add(satzAbweichung(f[i]))}}
- if(W.verwertung){add(vorteil(W.verwertung)?FEST.selbstAuskosten:FEST.selbstWeiter);W.verwertung.schritte.forEach((x,i)=>{if(i%2)eigen.add(x.zug)})}
+ if(W.verwertung){add(vorteil(W.verwertung)?FEST.selbstAuskosten:FEST.selbstWeiter,fuell(FEST.fehlerEin,{gegner:SEITE[W.gegner]}),fuell(FEST.fehlerKeine,{gegner:SEITE[W.gegner]}));W.verwertung.schritte.forEach((x,i)=>{if(i%2)eigen.add(x.zug)})}
  for(const M of W.matts){add(M.art=='matt'?FEST.selbstMatt:FEST.selbstFalle,satzMattEnde(E,M));if(M.seite!=E.seite)add(satzDuSpielst(M.seite));for(const z of M.zuege)if(z.color==M.seite)add(satzGesucht(z.san))}
  for(const z of eigen)add(satzGesucht(z));
  return o}
@@ -378,6 +387,34 @@ export function ebene(P,fen,seite){const S=Vr.stellung(P,fen);if(!S||S.eigen||P.
   zweige.push({zug:z.m,...(z.a?{anteil:z.a}:{}),...(z.n?{partien:z.n}:{}),...(z===b?{beste:true}:{}),antwort:a.m,
    grund:satzZug(f1,a.m,null,Vr.weg(P,f1,a.m,3)[1]),cp,fen:f2,ende:schluss(P,f2,cp,seite)})}
  return zweige.length?{fen,cp:S.e?.[0]??null,ende:schluss(P,fen,S.e?.[0]??null,seite),zweige}:null}
+// VT.8 (d): häufige Fehler des Gegners ab der Startstellung des Eintrags, neben der besten Verteidigung (verwertung). Gesucht im
+// Baum des Vorrats über die Züge des Gegners ab ANTEIL_MIN und die eigenen Züge des Baums (Repertoire, sonst der beste); ein Fehler
+// ist ein Zug der Art 'u' oder 'f' ab ANTEIL_MIN, der in der Folge Material kostet (gewinn = Materialsaldo am Ende minus vor dem
+// Fehler, in Bauern; oder Matt, oder Vorteil greifbar); Eröffnungsungenauigkeiten ohne Gewinn auf dem Brett zählen nicht. Gewicht = Produkt der Anteile von der Startstellung bis einschließlich des Fehlers
+// (so oft kommt er in Partien aus dieser Stellung vor), ab FEHLER_MIN, höchstens FEHLER_MAX, häufigste zuerst. Fehler im ersten
+// Zug, die schon Antworten des Eintrags sind, fehlen: Die zeigt „Was … versuchen kann“.
+// Die Folge (eigene Antwort zuerst, Züge des Baums) endet nach dem eigenen Zug, an dem der Vorteil greifbar ist (greifbar), sonst an
+// der letzten ruhigen Stelle (der nächste Zug des Gegners schlägt nichts) in höchstens VERWERTUNG_MAX Halbzügen; cp aus Sicht des Lernenden am Ende (Knoten des Vorrats, sonst Wert vor dem Fehler plus
+// dessen Abstand). -> [{ab:[SAN] (von der Startstellung bis vor den Fehler), fen, zug, k, d, anteil, partien?, gewicht,
+// folge:[SAN], grund (Satz der eigenen Antwort oder null), cp, ende (volle FEN), greifbar, gewinn, ergebnis}]
+export function fehler(P,E){const s0=start(E);if(!s0||!P||P.seite!=E.seite)return[];
+ const o=[],q=[[s0,1,[]]],erst=new Set((E.antworten||[]).map(a=>a.zug)),cpVon=f=>Vr.stellung(P,f)?.e?.[0]??null;
+ while(q.length){const [fen,g,ab]=q.shift();const S=Vr.stellung(P,fen);if(!S||ab.length>=K.VERWERTUNG_MAX)continue;
+  if(S.eigen){const a=Vr.folgezug(P,fen),m=a&&zug1(fen,a.m);if(m)q.push([m.after,g,[...ab,m.san]]);continue}
+  for(const z of S.z){const w=g*(z.a||0),m=zug1(fen,z.m);if(!m||!(z.a>=K.ANTEIL_MIN)||w<K.FEHLER_MIN)continue;
+   if(!'uf'.includes(z.k)){q.push([m.after,w,[...ab,m.san]]);continue}
+   if(!ab.length&&erst.has(m.san))continue;
+   // Schnitt nur an ruhigen Stellen: nach einem eigenen Zug, und der nächste Zug des Gegners (Folge, sonst bester des Vorrats) schlägt
+   // nichts; kennt der Vorrat keinen, darf der Gegner gar nichts schlagen können (sonst stünde ein Gewinn da, den er sofort zurückholt)
+   const f=z.f?Vr.folge(z.f):Vr.weg(P,fen,m.san,K.VERWERTUNG_MAX+1);let x=m.after,cp=S.e?.[0]!=null?S.e[0]+z.d:null,n=0,cpN=null,gr=false;
+   for(let i=0;i<f.length&&i<K.VERWERTUNG_MAX;i++){const y=zug1(x,f[i]);if(!y)break;x=y.after;cp=cpVon(x)??cp;if(i%2)continue;
+    const nx=f[i+1]??Vr.bester(P,x)?.m??null,C=new Chess(x),ruhig=C.isCheckmate()||(nx!=null?!!zug1(x,nx)&&!zug1(x,nx).captured:!C.moves({verbose:true}).some(v=>v.captured));
+    if(!ruhig)continue;n=i+1;cpN=cp;if(greifbar(x,cp,E.seite,nx)){gr=true;break}}
+   if(!n)continue;const fo=f.slice(0,n),c=new Chess(m.after);for(const s of fo)c.move(s);const e=c.fen(),erg=ergebnis(e,E.seite,fen),plus=erg.matt?null:erg.n-ergebnis(fen,E.seite).n;
+   if(!(erg.matt==E.seite||plus>0))continue;
+   o.push({ab,fen,zug:m.san,k:z.k,d:z.d,anteil:z.a,...(z.n?{partien:z.n}:{}),gewicht:w,folge:fo,grund:satzZug(m.after,fo[0],null,fo[2]??null),
+    cp:cpN,ende:e,greifbar:gr,gewinn:plus,ergebnis:erg})}}
+ return o.sort((a,b)=>b.gewicht-a.gewicht).slice(0,K.FEHLER_MAX)}
 
 // ---------- 6a. Namen zeigen (VT.3)
 // Eintrag zur benannten Stellung, nur für die Seite des Lernenden (die Sätze sagen „du“): an der Stellung selbst oder einen

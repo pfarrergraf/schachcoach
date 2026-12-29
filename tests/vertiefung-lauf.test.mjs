@@ -203,3 +203,17 @@ test('vt-q1: Antwort ist der Repertoirezug; wer den stärkeren Zug spielt, hat r
  const A=attrappe({zug:(fen,soll)=>epd(fen)==epd(f1)?'Nc3':soll});const r=await Vl.versuch(A.ctx,ENG,opt);
  assert.equal(r.gefragt,5);assert.equal(r.richtig,5,'Sc3 zählt als richtig, keine Wiederholung');assert.equal(r.fragen.find(x=>x.ist=='Nc3').ok,true);
  assert.ok(A.log.includes('Richtig. Noch etwas stärker: Sc3, um drei Zehntel Bauern. Sc3 entwickelt eine Figur.'));gesprochenOk(A.gesagt)});
+
+test('VT.8 d im Ablauf: nach „Vorteil auskosten“ die häufigen Fehler des Gegners auf dem Brett, Sätze mit Zug stumm, keine neuen Fragen',async()=>{
+ const P=JSON.parse(fs.readFileSync(new URL('../vorrat/london.json',import.meta.url))),L=Vt.fehler(P,ENG),ein=de(Vt.FEST.fehlerEin.replace('{gegner}','Schwarz'));
+ const A=attrappe();const r=await Vl.auskosten(A.ctx,ENG,{...opt,vorrat:P});assert.equal(r.gefragt,6,'die Fehler stellen keine Fragen');assert.equal(r.richtig,6);
+ const i=A.log.indexOf(ein);assert.ok(i>A.log.findIndex(t=>t.startsWith('Am Ende')),'nach dem Ergebnis der besten Verteidigung');assert.ok(A.gesagt.includes(ein));
+ for(const f of L){const t=de(Vt.satzFehler(f,'w')),j=A.log.indexOf(t);assert.ok(j>i,t);assert.ok(!A.gesagt.includes(t),'stumm: '+t);
+  assert.ok(A.log.indexOf('brett:'+f.ende,j)>j,f.zug+': Folge bis zum Ende auf dem Brett');assert.ok(A.log.includes(de('Deine Antwort: '+f.folge[0]+'.'+(f.grund?' '+f.grund:''))))}
+ assert.equal(A.log.filter(t=>t=='choose:Weiter/Zur Auswahl').length>=L.length+1,true);gesprochenOk(A.gesagt);
+ // Caro-Kann: Der Lernende ist Schwarz, die Fehler macht Weiß
+ const C=JSON.parse(fs.readFileSync(new URL('../vorrat/caro.json',import.meta.url))),B=attrappe({E:CARO});await Vl.auskosten(B.ctx,CARO,{...opt,vorrat:C});
+ assert.equal(Vt.fehler(C,CARO).length,0);const kein=de(Vt.FEST.fehlerKeine.replace('{gegner}','Weiß'));assert.ok(B.gesagt.includes(kein),'kein Fehler mit Gewinn: das sagt ein Satz');
+ assert.ok(!B.log.includes(de(Vt.FEST.fehlerEin.replace('{gegner}','Weiß'))));gesprochenOk(B.gesagt);
+ // ohne Vorrat: wie bisher, das Ergebnis ist der letzte Satz
+ const O=attrappe();await Vl.auskosten(O.ctx,ENG,{...opt,vorrat:null});assert.ok(!O.log.includes(ein));assert.ok(!O.log.some(t=>t.startsWith('Einen häufigen')));assert.ok(O.log.at(-1).startsWith('Am Ende'))});

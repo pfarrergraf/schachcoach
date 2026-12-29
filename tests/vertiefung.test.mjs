@@ -290,3 +290,45 @@ test('vt-q1: Repertoirezug des Vorrats nur bis „spielbar“; stärkerer Zug in
   assert.ok(mit({antwort:'Nf3',b:undefined,folge:'',rep:1,staerker:{zug:'Nc3',d:8}}).some(t=>/unter der Schwelle/.test(t)));
   assert.ok(mit({antwort:'Nf3',b:undefined,folge:'',rep:1,staerker:{zug:'Nf3',d:30}}).some(t=>/nicht legal/.test(t)))}
  assert.ok(i>=0,'Englund-Attrappe hat 2...Lc5')});
+
+// VT.8 (d): häufige Fehler des Gegners neben der besten Verteidigung (Vorrat)
+import * as Vr from '../vorrat.js';
+test('VT.8 d: häufige Fehler des Gegners aus dem Vorrat, je mit Weg, eigener Antwort des Baums und Folge bis zum Gewinn auf dem Brett',()=>{
+ const D=json('vertiefung.json'),zahl={};
+ for(const E of Object.values(D.e)){const P=vorrat(Vt.vorratVon(E)),s0=Vt.start(E),L=Vt.fehler(P,E);zahl[E.zuege]=L.length;
+  assert.ok(L.length<=Vt.K.FEHLER_MAX,E.zuege+': '+L.length);
+  for(const [i,f] of L.entries()){const w=E.zuege+' | '+f.ab.join(' ')+' '+f.zug;
+   if(i)assert.ok(L[i-1].gewicht>=f.gewicht,'häufigste zuerst');assert.ok(f.gewicht>=Vt.K.FEHLER_MIN,w);
+   // Weg: Gegnerzüge mit Anteil im Vorrat, eigene Züge die des Baums; das Gewicht ist das Produkt der Anteile
+   let fen=s0,g=1;for(const z of f.ab){const S=Vr.stellung(P,fen);if(S.eigen)assert.equal(z,Vr.folgezug(P,fen).m,w);
+    else{const x=S.z.find(y=>y.m==z);assert.ok(x.a>=Vt.K.ANTEIL_MIN&&!'uf'.includes(x.k),w);g*=x.a}fen=zn(fen,z)}
+   assert.equal(fen,f.fen);const x=Vr.stellung(P,fen).z.find(y=>y.m==f.zug);assert.ok('uf'.includes(x.k)&&x.k==f.k&&x.a==f.anteil&&x.a>=Vt.K.ANTEIL_MIN,w);
+   assert.ok(Math.abs(g*x.a-f.gewicht)<1e-12,w);
+   if(!f.ab.length)assert.ok(!E.antworten.some(a=>a.zug==f.zug),'Fehler im ersten Zug zeigt schon „Was … versuchen kann“');
+   // Folge: eigene Antwort = Zug des Baums (Repertoire), spielbar, endet nach einem eigenen Zug, höchstens VERWERTUNG_MAX
+   const f1=zn(fen,f.zug);assert.equal(f.folge[0],Vr.folgezug(P,f1).m,w);assert.equal(f.folge.length%2,1,w);assert.ok(f.folge.length<=Vt.K.VERWERTUNG_MAX);
+   assert.equal(zn(f1,...f.folge),f.ende);assert.deepEqual(f.ergebnis,Vt.ergebnis(f.ende,E.seite,fen));
+   if(f.greifbar)assert.ok(Vt.greifbar(f.ende,f.cp,E.seite,null),w);
+   // Gewinn auf dem Brett gegenüber der Stellung vor dem Fehler, an einer ruhigen Stelle (kein Zurückschlagen offen)
+   assert.ok(f.gewinn>0||f.ergebnis.matt==E.seite,w+': kein Gewinn');assert.equal(f.gewinn,f.ergebnis.n-Vt.ergebnis(fen,E.seite).n);
+   assert.ok(Number.isFinite(f.cp)&&Vt.wortVon(f.cp),w+': Lage aus Sicht des Lernenden');assert.ok(!f.grund||f.grund.startsWith(f.folge[0]+' ')&&!/still/.test(f.grund),f.grund)}}
+ // Stand im Statusbericht: Englund zwei, London-Hauptlinie einer; London 2...c5 und Caro-Kann keiner (Satz fehlerKeine im Ablauf)
+ assert.deepEqual(zahl,{'d4 e5 dxe5':2,'d4 d5 Bf4 c5 e3':0,'d4 d5 Bf4 Nf6 e3 e6 Nf3':1,'e4 c6 d4 d5 e5 Bf5':0});
+ // Englund 2...Lc5 3.Sf3 Lxf2+ 4.Kxf2: ein Läufer mehr, greifbar; Eröffnungsungenauigkeiten ohne Gewinn (Dxb2 nach De7) fehlen
+ const P=vorrat('london'),E=Object.values(D.e).find(e=>e.zuege=='d4 e5 dxe5'),L=Vt.fehler(P,E),F=L[0];
+ assert.deepEqual([F.ab.join(' '),F.zug,F.k,F.folge.join(' '),F.greifbar,F.gewinn],['Bc5 Nf3','Bxf2+','f','Kxf2',true,2],'Läufer gegen Bauern');
+ assert.equal(F.ergebnis.satz,'Am Ende hast du einen Läufer mehr.');assert.ok(!L.some(f=>f.zug=='Qxb2'));
+ assert.equal(Vt.satzFehler(F,'w'),'In sechs von hundert Partien spielt Schwarz: Bxf2+. Bxf2+ ist ein Fehler.');
+ assert.equal(Vt.satzFehler({zug:'Qxb2',anteil:0.99,k:'u'},'w'),'Fast immer spielt Schwarz: Qxb2. Qxb2 ist ungenau.');
+ // ohne Paket, falsche Seite: nichts
+ assert.deepEqual(Vt.fehler(null,E),[]);assert.deepEqual(Vt.fehler({...P,seite:'b'},E),[])});
+test('VT.8 d: Ende der Folge, sobald der Vorteil greifbar ist; Fehler unter FEHLER_MIN und Gewinne, die der Gegner gleich zurückholt, fehlen',()=>{
+ // Attrappe: 2...Sc6 3.Lc4 Dg5?? 4.Sxg5 – die Folge endet nach dem Gewinn der Dame, nicht erst nach Sf6 d3
+ const E={zuege:'e4 e5 Nf3',seite:'w',antworten:[]},s0=Vt.start(E),a1=zn(s0,'Nc6'),a2=zn(a1,'Bc4');
+ const P={seite:'w',k:{[Vt.epd(s0)]:{e:[40,20],z:[{m:'Nc6',k:'b',d:0,a:0.5}]},[Vt.epd(a1)]:{e:[40,20],z:[{m:'Bc4',k:'b',d:0,rep:1}]},
+  [Vt.epd(a2)]:{e:[40,20],z:[{m:'Qg5',k:'f',d:900,a:0.1,f:'Nxg5 Nf6 d3'},{m:'Qh4',k:'f',d:300,a:0.009,f:'Nxh4'},{m:'Nd4',k:'u',d:60,a:0.2,f:'Nxd4'}]}}};
+ // Dh4 kommt nur in 0,45 % der Partien vor; nach Sd4 Sxd4 schlägt Schwarz exd4 zurück: kein Gewinn, kein Eintrag
+ const L=Vt.fehler(P,E);assert.equal(L.length,1,L.map(f=>f.zug).join());
+ assert.deepEqual([L[0].ab.join(' '),L[0].zug,L[0].k,L[0].folge.join(' ')],['Nc6 Bc4','Qg5','f','Nxg5']);
+ assert.ok(Math.abs(L[0].gewicht-0.05)<1e-12);assert.equal(L[0].cp,940,'Wert vor dem Fehler plus Abstand');assert.equal(L[0].greifbar,true);
+ assert.equal(L[0].ergebnis.satz,'Am Ende hast du eine Dame mehr.')});

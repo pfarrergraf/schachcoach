@@ -36,6 +36,7 @@ Alle Werte stehen an einer Stelle: `K` in `vertiefung.js` (Wörter, Anteile, Lä
 | Urteil über den gespielten Zug | Stufen und Schwellen von `coachpartie.js` (CO.1), drei Varianten vor dem Zug | Ein Urteil in der App, nicht zwei. „Bester“ und „gleich“ zählen als richtig; „spielbar“ heißt „Dein Zug geht auch“ und kommt nicht wieder; „ungenau“ und „Fehler“ kommen am Ende des Wegs noch einmal (alle Wege mit eigener Frage). „spielbar“ bucht der Lernstand nicht. |
 | Zweite Ebene: Züge des Gegners (VT.8 c) | die häufigsten ab 3 %, höchstens drei, dazu immer die beste Verteidigung | Wie die erste Ebene; „zwei, drei wahrscheinlichste“ laut Auftrag. Anteile tief im Baum ruhen auf wenigen Partien, deshalb dieselbe Untergrenze. |
 | Zweite Ebene: Schluss (VT.8 c) | nach dem eigenen Zug Nummer 10, oder Vorteil greifbar | Auftrag „bis Zug 8 bis 10“. Greifbar heißt dasselbe wie der Schluss der Verwertung (Matt, ab 995 cp, oder ab drei Bauerneinheiten mehr Material und ab 150 cp, und der beste Zug des Gegners schlägt nichts); 150 cp allein reicht nicht, sonst endete das Englund-Gambit schon auf der ersten Ebene. |
+| Häufige Fehler des Gegners (VT.8 d) | Art `u` oder `f` ab 3 % an der Stellung, erreicht in mindestens 0,5 % der Partien aus der Startstellung, mit Gewinn auf dem Brett, höchstens drei | „Häufig“ heißt: kommt aus dieser Stellung vor. Gewicht = Produkt der Anteile auf dem Weg (Gegnerzüge ab 3 %, eigene Züge des Baums). Gezählt wird nur, was in der Folge Material bringt (an einer ruhigen Stelle, siehe unten); Eröffnungsungenauigkeiten ohne Gewinn (Englund 5...Dxb2, 23 %) zeigen nichts, was „bestrafen“ hieße. Bei 2 % blieben nur solche. |
 
 ## Falscher Zug (VT.8 a)
 
@@ -62,6 +63,28 @@ danach zur nächsten Frage; die übrigen Zweige der höheren Ebenen spielt der A
 - Die eigene Antwort ist der Zug des Baums (Repertoire, sonst der beste). Der Grund entsteht vom Brett (`satzZug` mit dem
   nächsten eigenen Zug des Baums); der Vorrat hat keine Gründe.
 - Abdeckung: 20 von 20 Antworten der ersten Ebene haben eine zweite Ebene (vorher 12, siehe unten).
+
+## Häufige Fehler des Gegners (VT.8 d)
+
+„Vorteil auskosten“ zeigt nach der besten Verteidigung (Verwertung, selbst gespielt) die häufigen Fehler des Gegners aus dem
+Vorrat (`Vt.fehler`), die Material kosten: je Fehler den Weg dorthin, den Fehler mit Anteil und Art („In sechs von hundert
+Partien spielt Schwarz: Lxf2+. Lxf2+ ist ein Fehler.“), die eigene Antwort des Baums mit Grund und die Folge des Baums bis zum
+Gewinn. Am Ende das gezählte Ergebnis und die Lage. Gibt es keinen solchen Fehler, sagt ein Satz das („Einen häufigen Fehler von
+Weiß, der Material kostet, gibt es hier nicht.“). Fehler im ersten Zug, die schon Antworten des Eintrags sind, fehlen (die zeigt
+„Was … versuchen kann“). Keine Fragen, keine Buchung; Sätze mit Zug und das Ergebnis bleiben stumm (der Vorrat steht nicht in
+der Liste der Stimme), Einleitung, Lage und der Satz ohne Fehler werden gesprochen.
+
+- Schluss der Folge: nach dem eigenen Zug, an dem der Vorteil greifbar ist (wie der Schluss der Verwertung), sonst an der letzten
+  ruhigen Stelle in höchstens zwölf Halbzügen. Ruhig heißt: Der nächste Zug des Gegners (Folge, sonst der beste des Vorrats)
+  schlägt nichts; kennt der Vorrat keinen, darf der Gegner nichts schlagen können. Sonst stünde ein Gewinn da, den der Gegner
+  sofort zurückholt (Englund 4...Sxe5 5.Sxe5: fxe5).
+- Gewinn = Materialsaldo am Ende minus vor dem Fehler (in Bauern), oder Matt.
+
+Stand (29.12.): drei Fehler über zwei Einträge. Englund: 2...Lc5 3.Sf3 Lxf2+ 4.Kxf2 (0,9 % der Partien aus der Stellung; Läufer
+gegen Bauern, greifbar), 2...f6 3.Sf3 fxe5 4.Sxe5 Df6 (0,7 %; ein Bauer mehr nach elf Halbzügen); London-Hauptlinie ...Lb4+ c3
+La5 (2,1 %; ein Bauer mehr). London 2...c5 3.e3 und Caro-Kann-Vorstoß: keiner. Nicht dabei, weil der Baum vor dem Gewinn endet:
+Englund 2...f6 3.Sf3 Sc6 4.e4 Sxe5 (5.Sxe5 fxe5 6.Dh5+ gewinnt den Turm; der Vorrat rechnet nach 5.Sxe5 nicht weiter) und London
+2...c5 3.e3 Sc6 4.Sf3 Db6 (189 cp, die Folge endet mitten im Abtausch).
 
 ### Repertoirezug als Antwort (vt-q1, Entscheidung 29.12.)
 
