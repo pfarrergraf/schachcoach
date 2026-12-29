@@ -132,3 +132,39 @@ belegt ist.
   lässt; `besser` ein Engine-Zug oder null; `satz` auf Stellenebene ein kurzer Satz an den Spieler.
 - Ausgabe nur Paketname und Zahlen. Ein Paket, das sich nicht zuordnen lässt (z. B. ein Zug im Kopf, der in seiner
   Stellung nicht geht), wird mit Namen und Fehlerart gemeldet, die übrigen laufen weiter; Rückgabe dann 1. Drei Probepakete mit je fünf eigenen Zügen brauchten zusammen 7 s (Tiefe 14).
+
+## Prüfen
+
+    uv run --no-project --with chess python tools/mitdenken.py pruefen [ANTWORT.json …] [--paket NAME] [--neu]
+
+- Mit Datei: das Paket steht im Feld `paket` der Antwort; die Datei wird als `antwort.json` ins Paket kopiert. Ohne Datei:
+  jedes Paket mit `antwort.json`, aber ohne `pruefung.json` (`--neu`: alle). Ein Codezaun (```` ```json … ``` ````) um das
+  JSON wird abgestreift, sonst muss die Datei reines JSON sein.
+- Geprüft wird gegen `zuordnung.json`, nicht gegen das Blatt, und ohne neue Engine-Suche (die Werte stehen dort). Die
+  Antwort wird als Ganzes angenommen oder zurückgewiesen; die Gründe stehen je Stelle in `pruefung.json`
+  (`{v, angenommen, gruende:[{nr, grund}]}`). Eine Zurückweisung lässt ein früher angenommenes `angenommen.json` stehen.
+- Regeln:
+  - `v` ist 1, `paket` ist der Ordnername.
+  - Jede Stelle mit Gesagtem genau einmal; eine Stelle ohne Sätze (still) oder eine unbekannte `nr` wird zurückgewiesen –
+    Schweigen heißt „nichts gesagt“. Sätze unter `nachher` gehören zu keiner Stelle.
+  - `zug` ist der gespielte Zug (verglichen als Zug, nicht als Text; `+`/`#` und englische Kurzschrift stören hier nicht).
+  - Höchstens zwei Ursachen, keine doppelt, jede aus der Liste der Schnittstelle; `satz` ist eine Satz-ID dieser Stelle;
+    `zitat` steht im `wortlaut` dieses Satzes – nach Leerraum-Angleichung (und Unicode-NFC) Zeichen für Zeichen, an
+    Wortgrenzen (kein Wortbruchstück), nicht leer. Ein Zitat nur aus der richtiggestellten Fassung („gelesen“) zählt nicht.
+  - `besser` ist null oder einer der drei besten Engine-Züge, nicht der gespielte, mit höherem Wert als der gespielte. In
+    einer beendeten Stellung (kein Engine-Befund) muss `besser` null sein; die Engine-Regeln entfallen dort.
+  - Engine-Regeln: `nicht_getraut` nur mit `besser`; `richtig_gedacht` nicht bei Verlust ab 10 Prozentpunkten;
+    `nicht_gesehen` nur bei ernster Drohung des Gegners oder Verlust ab 10.
+  - Züge im Stellen-`satz`: geprüft werden eindeutige Zugmarken (Figurbuchstabe, Schlag wie `exd5`, Rochade); ein bloßes
+    Feld wie „e5“ kann auch ein Feld meinen und bleibt ungeprüft. Jede Marke muss in der Stellung gehen oder nach einem
+    Nullzug (ein Zug des Gegners, so die Drohung im Blatt); englische Figurbuchstaben (N, B, R, Q) werden zurückgewiesen.
+    Zitate werden nicht auf Züge geprüft: sie sind der Wortlaut des Spielers.
+- Angenommen: `angenommen.json` im Paket (`{v, paket, tag, stellen:[{nr, fen, zug, besser, verlust, ursachen, satz}]}`,
+  Züge deutsch, `tag` aus `beginn`).
+- Danach wird alles Angenommene zu `denken.json` in der Ablage zusammengefasst: `{v:1, partien, ursachen:[{art, n, satz}],
+  stellen:[{fen, zug, besser, ursache, gesagt, satz, tag}]}`. `n` zählt Stellen je Ursache; unter `ursachen` steht eine
+  Ursache erst ab drei Belegen, mit festem Satz an den Spieler. `stellen` sind die Stellen mit mindestens einer Ursache
+  (`ursache` und `gesagt` aus der ersten), nach Tag, höchstens die neuesten 60.
+- Ins Profil: `meine.py profil` legt `denken.json` bei jedem Neubau als Feld `denken` ins Profil; liegt schon ein
+  `profil.json`, legt `pruefen` es sofort hinein (`meine.denken_ins_profil`), ohne das Profil neu zu bauen.
+- Ausgabe nur Paketname, Zahlen und Gründe ohne Inhalt aus dem Ton. Rückgabe 1, wenn eine Antwort zurückgewiesen wurde.

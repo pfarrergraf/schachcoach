@@ -40,6 +40,7 @@ DIR = os.environ.get('MEINE_DIR') or os.path.join(ROOT, '.cache', 'meine')
 RAW = os.path.join(DIR, 'partien.ndjson')
 ANA = os.path.join(DIR, 'analyse.jsonl')
 PROF = os.path.join(DIR, 'profil.json')
+DENKEN = os.path.join(DIR, 'denken', 'denken.json')   # von mitdenken.py pruefen
 VERSION = 3
 GRENZE = 1_000_000   # Profil höchstens so groß (Bytes)
 CODE_MAX = 250_000   # längerer Code wird nicht angeboten, nur die Datei
@@ -1088,6 +1089,7 @@ def cmd_profil(a):
         p['bericht'] = old['bericht']
     if muster:
         p['muster'] = muster
+    denken_einlegen(p)
     s = json.dumps(p, ensure_ascii=False, separators=(',', ':'))
     # Größenbremse: Baum ausdünnen, bis < 1 MB. Die Messwerte zählen nicht mit: Sie sind allein schon rund 1 MB,
     # und mit ihnen in der Rechnung fiel am 28.12.2026 der ganze Baum weg.
@@ -1106,6 +1108,25 @@ def cmd_profil(a):
           f'{len(games)} Partien, {len(fehler)} Fehlstellungen, {len(p["baum"])} Baumknoten, {len(hinw)} Hinweise, '
           f'messung {len(json.dumps(p["messung"], separators=(",", ":"))) // 1024} KB, {len(p["messung"]["dt"])} Partien ({time.time() - t0:.0f}s)')
     return 0
+
+
+def denken_einlegen(p):
+    """Feld `denken` (Laut mitdenken, von mitdenken.py pruefen zusammengefasst) ins Profil, wenn es vorliegt."""
+    if os.path.isfile(DENKEN):
+        p['denken'] = json.load(open(DENKEN, encoding='utf8'))
+        return True
+    return False
+
+
+def denken_ins_profil():
+    """denken in ein schon gebautes profil.json legen, ohne es neu zu bauen. False, wenn kein Profil oder kein denken da ist."""
+    if not os.path.isfile(PROF):
+        return False
+    p = json.load(open(PROF, encoding='utf8'))
+    if not denken_einlegen(p):
+        return False
+    open(PROF, 'w', encoding='utf8').write(json.dumps(p, ensure_ascii=False, separators=(',', ':')))
+    return True
 
 
 # ------------------------------------------------------------------ bericht
