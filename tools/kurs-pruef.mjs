@@ -1,0 +1,33 @@
+// Meisterkurse prüfen (docs/meisterkurse/format.md).
+//   node tools/kurs-pruef.mjs <id|alle>            Form, Legalität, Herkunft, Zeichen gegen kurse/<id>.wert.json, Aussagen, Ende des Films
+//   node tools/kurs-pruef.mjs <id|alle> --wert     erst fehlende Werte mit Stockfish rechnen (STOCKFISH, höchstens 4 Fäden), dann prüfen
+//   node tools/kurs-pruef.mjs <id> --texte         Sätze für die Stimme (JSON-Liste)
+//   node tools/kurs-pruef.mjs alle --index         kurse/index.json neu schreiben (ohne Probekurse; committet nur der Integrator)
+// Rückgabe 1, wenn ein Kurs Fehler hat.
+import fs from 'node:fs';import * as Ku from '../kurse.js';
+
+const D=new URL('../kurse/',import.meta.url),arg=process.argv.slice(2),flag=k=>arg.includes(k),ziel=arg.find(a=>!a.startsWith('--'))||'alle';
+const lies=f=>JSON.parse(fs.readFileSync(new URL(f,D),'utf8'));
+const ids=()=>fs.readdirSync(D).filter(f=>/^[a-z0-9-]+\.json$/.test(f)&&!f.endsWith('.wert.json')&&f!='index.json').map(f=>f.slice(0,-5)).sort();
+const buch=JSON.parse(fs.readFileSync(new URL('../book.json',import.meta.url),'utf8'));
+const liste=ziel=='alle'?ids():[ziel];
+
+// Werte rechnen: nur Stellungen ohne Eintrag; Matt aus Sicht von Weiß ({matt:+n} Weiß setzt in n matt), sonst {cp, t}
+async function werte(id,K){const p=new URL(id+'.wert.json',D),W=fs.existsSync(p)?JSON.parse(fs.readFileSync(p,'utf8')):{v:1,k:{}},alle=Ku.stellungen(K),neu=alle.filter(f=>!W.k[Ku.epd(f)]);
+ if(neu.length){const {pool}=await import('./engine.mjs'),E=await pool(1,{threads:4,hash:256}),ms=1000*(+process.env.KURS_SEKUNDEN||3);
+  for(const f of neu){const s=f.split(' ')[1]=='w'?1:-1,[r]=await E.analyse(f,{time:ms}),cp=s*r.cp;
+   W.k[Ku.epd(f)]=Math.abs(cp)>9000?{matt:Math.sign(cp)*Math.round((1e4-Math.abs(cp))/10),t:r.depth}:{cp,t:r.depth}}E.close()}
+ const keep=new Set(alle.map(Ku.epd)),k={};for(const e of Object.keys(W.k).sort())if(keep.has(e)||W.k[e].tb)k[e]=W.k[e];
+ fs.writeFileSync(p,'{"v":1,"k":{\n'+Object.entries(k).map(([e,v])=>JSON.stringify(e)+':'+JSON.stringify(v)).join(',\n')+'\n}}\n');
+ console.log(`${id}: ${alle.length} Stellungen, ${neu.length} neu gerechnet`)}
+
+let schlecht=0;const index=[];
+for(const id of liste){let K;try{K=lies(id+'.json')}catch(e){console.log(`${id}: nicht lesbar (${e.message})`);schlecht++;continue}
+ if(flag('--texte')){console.log(JSON.stringify(Ku.texte(K),null,1));continue}
+ if(flag('--wert')){try{Ku.bilder(K)}catch(e){console.log(`${id}: ${e.message}`);schlecht++;continue}await werte(id,K)}
+ const wp=new URL(id+'.wert.json',D),wert=fs.existsSync(wp)?JSON.parse(fs.readFileSync(wp,'utf8')):null;
+ const F=[...(wert?[]:[`Werte fehlen: node tools/kurs-pruef.mjs ${id} --wert`]),...(K.id!=id?[`Datei ${id}.json, aber id ${K.id}`]:[]),...Ku.pruefe(K,{wert,buch})];
+ if(F.length){schlecht++;console.log(`${id}: ${F.length} Fehler`);for(const x of F)console.log('  '+x)}else console.log(`${id}: gut (${Ku.anzahl(K)} Schritte, ${Ku.bilder(K).filter(b=>b.frage).length} Fragen)`);
+ if(!K.probe)index.push({id:K.id,art:K.art,rang:K.rang,titel:K.titel,kurz:K.kurz,seite:K.seite,gruppe:K.gruppe,stand:F.length?'entwurf':'geprueft'})}
+if(flag('--index')){index.sort((a,b)=>a.art.localeCompare(b.art)||a.rang-b.rang);fs.writeFileSync(new URL('index.json',D),'[\n'+index.map(e=>JSON.stringify(e)).join(',\n')+'\n]\n');console.log('kurse/index.json:',index.length,'Kurse')}
+process.exit(schlecht?1:0);

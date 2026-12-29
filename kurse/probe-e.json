@@ -1,0 +1,48 @@
+{
+ "v": 1,
+ "id": "probe-e",
+ "probe": true,
+ "art": "eroeffnung",
+ "rang": 1,
+ "titel": "Probe: London und das Opfer auf h7",
+ "kurz": "Probekurs für Prüfung und Abspieler, kein Lehrinhalt",
+ "seite": "w",
+ "gruppe": "Londoner System (Weiß)",
+ "merksatz": "Läufer auf d3, Springer auf e5, Turm auf der h-Linie: Erst wenn alle drei da sind, schlägt es auf h7 ein.",
+ "quellen": [
+  {"k": "buch", "art": "buch", "text": "Eröffnungsbuch der App (book.json)"},
+  {"k": "sf", "art": "engine", "text": "Stockfish, Werte in probe-e.wert.json"}
+ ],
+ "teile": [
+  {"k": "Der Aufbau", "z": [
+   "Das ist dein Londoner Aufbau, wenn dich niemand stört. Ich zeige dir, worauf du damit spielst.",
+   ["d4 d5 Bf4", "Der Läufer geht zuerst heraus. Danach erst baust du die Pyramide, sonst sperrst du ihn ein.", {"a": "c1f4"}],
+   ["Nf6 e3 e6 Nf3 Bd6", "Schwarz bietet dir den Tausch der Läufer an.", {"a": "d6f4r", "h": "BBBBB"}],
+   ["Bg3", "Geh einfach zurück nach g3. Dein Läufer bleibt gedeckt, und du lädst Schwarz zu einem Fehler ein.", {"a": "f4g3"}],
+   ["O-O Bd3", "Das ist die wichtigste Figur im Londoner System. Dieser Läufer schaut quer über das Brett bis nach h7.", {"a": "d3h7", "f": "h7", "h": "BB"}]
+  ]},
+  {"k": "Der Fehler des Gegners", "z": [
+   ["Bxg3 hxg3", "Schwarz tauscht die Läufer, und du nimmst mit dem h-Bauern. Jetzt steht dein Turm hinter der halboffenen h-Linie.", {"a": "h1h7", "h": "BB"}],
+   ["c5 c3 Nc6 Nbd2 b6", "Schwarz entwickelt ruhig weiter. Er sieht nicht, dass schon zwei Figuren auf h7 zielen.", {"m": "??", "a": "d3h7 h1h7", "h": "BBBBE"}],
+   {"q": "Was spielst du jetzt?", "m": "Ne5!", "t": "Der Springer springt ins Zentrum. Jetzt hat auch die Dame freie Bahn nach h5.", "h": "Eine Figur fehlt noch beim Angriff auf h7. Welche kann ins Zentrum springen?",
+    "w": {"Bxh7+": ["Zu früh. Dein Springer steht noch nicht auf e5, und die Dame kommt nicht nach h5.", "Nxh7"]},
+    "hk": "B", "sonst": "Das bringt keine neue Figur zum Angriff. Schau, welche Figur noch nicht mitspielt.", "a": "d1h5"},
+   ["Bb7", "Schwarz stellt seinen Läufer auf die lange Diagonale. Halt kurz an.", {"h": "E"}]
+  ]},
+  {"k": "Der Überraschungszug", "z": [
+   {"q": "Siehst du den Zug?", "m": "Bxh7+!!", "t": "Läufer schlägt h7! Du gibst eine Figur, damit der König keinen Schutz mehr hat.", "h": "Schau auf das Feld h7.",
+    "sonst": "Damit lässt du Schwarz Zeit zur Verteidigung. Jetzt passt alles für ein Opfer.", "hk": "E", "karte": true},
+   ["Nxh7 Qh5", "Die Dame kommt dazu. Es droht sofort Matt auf h7.", {"a": "h5h7", "h": "EE"}],
+   ["Re8 Qxf7+ Kh8 Ng6#", "Und Springer nach g6 ist matt. Der König hat kein Feld mehr.", {"m": "!", "a": "g6h8 f7g8", "h": "EEEE"}]
+  ]},
+  {"k": "Hier darfst du nicht hineintappen", "art": "abweichung", "s": "d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 O-O Bd3 Bxg3", "z": [
+   "Zurück zum Moment nach dem Tausch. Die Versuchung ist groß, sofort zu opfern.",
+   ["Bxh7+", "Zu früh! Dein Springer steht noch nicht auf e5, und die Dame kommt nicht nach h5.", {"m": "??", "h": "E"}],
+   ["Nxh7", "Du hast einfach eine Figur weniger. Erst alle Angreifer sammeln, dann opfern.", {"h": "E"}]
+  ]}
+ ],
+ "ueben": [
+  {"fen": "r2q1rk1/pb3ppp/1pn1pn2/2ppN3/3P4/2PBP1P1/PP1N1PP1/R2QK2R w KQ - 2 11", "seite": "w", "ziel": "gewinn", "text": "Spiel den Angriff auf h7 selbst zu Ende.", "zuege": 12}
+ ],
+ "kurzfassung": [3]
+}

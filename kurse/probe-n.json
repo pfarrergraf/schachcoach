@@ -1,0 +1,34 @@
+{
+ "v": 1,
+ "id": "probe-n",
+ "probe": true,
+ "art": "endspiel",
+ "rang": 1,
+ "titel": "Probe: Zwei Türme setzen matt",
+ "kurz": "Probekurs für Prüfung und Abspieler, kein Lehrinhalt",
+ "seite": "w",
+ "gruppe": "Mattbilder",
+ "fen": "4k3/8/8/8/8/8/8/R3K2R w - - 0 1",
+ "ziel": "gewinn",
+ "merksatz": "Ein Turm sperrt eine Reihe, der andere setzt auf der nächsten matt.",
+ "quellen": [
+  {"k": "sf", "art": "engine", "text": "Stockfish, Werte in probe-n.wert.json"}
+ ],
+ "teile": [
+  {"k": "Die Treppe", "z": [
+   "Zwei Türme gegen den nackten König. Du brauchst deinen eigenen König gar nicht.",
+   {"q": "Wie sperrst du den König ein?", "m": "Ra7", "t": "Der Turm sperrt die siebte Reihe. Der König kann nicht mehr nach vorn.", "h": "Ein Turm stellt sich direkt vor den König, eine Reihe weiter.",
+    "ok": {"Rh7": "Auch gut. Dann setzt eben der Turm von a1 auf der achten Reihe matt."},
+    "w": {"Ra8+": ["Das ist Schach, aber kein Matt. Der König läuft über die siebte Reihe davon.", "Kd7"]},
+    "sonst": "So bleibt dem König zu viel Platz. Sperr ihm zuerst eine Reihe.", "hk": "E", "a": "a7h7"},
+   ["Kf8", "Der König geht zur Seite. Er kann nur noch auf der achten Reihe hin und her.", {"h": "E", "f": "d8 e8 f8 g8"}],
+   {"q": "Und jetzt?", "m": "Rh8#", "t": "Turm nach h8 ist matt. Die siebte Reihe bleibt zu, die achte sperrt der zweite Turm.", "h": "Der zweite Turm geht auf die achte Reihe.",
+    "w": {"Ra8+": ["Der Turm verlässt die siebte Reihe. Der König entkommt nach g7.", "Kg7"]},
+    "sonst": "Das ist noch kein Matt. Der zweite Turm muss auf die achte Reihe.", "hk": "E", "karte": true, "a": "h8f8 a7g7"}
+  ]}
+ ],
+ "ueben": [
+  {"fen": "4k3/8/8/8/8/8/8/R3K2R w - - 0 1", "seite": "w", "ziel": "matt", "text": "Setz selbst mit den zwei Türmen matt.", "zuege": 4,
+   "baum": {"4k3/R7/8/8/8/8/8/4K2R b - -": ["Kf8", "Kd8"], "4k3/7R/8/8/8/8/8/R3K3 b - -": ["Kd8", "Kf8"]}}
+ ]
+}
