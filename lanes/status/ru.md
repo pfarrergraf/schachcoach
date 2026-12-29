@@ -4,9 +4,8 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `ru`
 
 ## Fortschritt
 
-RU.1 bis RU.4, RU.9, RU.10 und RU.11 fertig (7 von 11). main mehrfach hereingeholt (zuletzt 520015e; Konflikt nur in TE.7 `GRUND`: Werte von main
-genommen, `app.js` um RU.4 +613 Byte gzip auf 49707 nachgezogen). Gate auf 520015e grün: `node --test tests/*.test.mjs` 968 bestanden,
-0 fehlgeschlagen, `node tools/check.mjs` in Ordnung (3 Hinweise). `ready` = 520015e.
+RU.1 bis RU.5, RU.9, RU.10 und RU.11 fertig (8 von 11). Gate auf fefaf0f grün: `node --test tests/*.test.mjs` 1015 bestanden,
+0 fehlgeschlagen, `node tools/check.mjs` in Ordnung (3 Hinweise). `ready` = fefaf0f (RU.5; RU.11 88ea2ddee1 liegt schon auf main).
 
 ## RU.1: Verwandte finden (`unterschied.js`, Commit 73aa53a)
 
@@ -156,24 +155,51 @@ Spur-Gate grün (969 Tests, check.mjs in Ordnung). `ready` = c0d4f1ae65.
 (KERN_MAX 200 kB, ändert nur der Integrator); Fassung von main übernommen, ru zieht dort nichts mehr nach. Spur-Gate grün (971 Tests,
 check.mjs in Ordnung). `ready` = f34ee8834a.
 
-## RU.11: Linien nach dem Gegnerzug benennen (`kette.js` 3a, Commit 8931050)
+## RU.11: Linien nach dem Gegnerzug benennen (`kette.js` 3a, Commits 8931050, 88ea2dd)
 
 - `linienNamen(idx, sid)` / `linienName(idx, id)` → `{name, abzweig, ply, san, eigen, fen, figur, nach}`, im Index gemerkt. Abzweigzug =
   erster Halbzug nach dem längsten gemeinsamen Anfang mit einer anderen Linie des Systems (aus `z`, nicht aus `az`, damit eine neue
   `linien.json` von bt ohne Zutun passt). Satz am Brett mit chess.js (`zugSaetze`): Rochade, Tausch, Schlag, Schach, Angriff (nur auf
   höherwertige oder ungedeckte Ziele), Entwicklung, Bauer, sonst „stellt … nach“. Genaueste Form, die in 40 Zeichen passt, sonst Kurzform.
-- Gleichstand im System: früherer Trennzug in Klammern („Springer nach c6 (nach 1…Sf6)“) oder, wenn der Abzweigzug selbst trennt, „früh“
+- Gleichstand im System: früherer Trennzug in Klammern („Springer nach c6 (über 1…Sf6)“) oder, wenn der Abzweigzug selbst trennt, „früh“
   („Er entwickelt früh den Läufer nach f5“); danach notfalls der Zug selbst. Heute: alle 103 Linien je System eindeutig, alle Gegnerzüge.
-- Annahme: Kurzformen ohne „Er“ („Springer nach c6 (nach 1…Sf6)“) sind als Titel in Ordnung, wenn die volle Form mit Klammer über 40
-  Zeichen käme. Trennt sich eine Linie nur durch einen eigenen Zug (kommt heute nicht vor), steht nur die Kurzform.
+- Annahme: Kurzformen ohne „Er“ („Springer nach c6 (über 1…Sf6)“) sind als Titel in Ordnung, wenn die volle Form mit Klammer über 40
+  Zeichen käme. Der Abzweig liegt nie in den Startzügen `vor` des Systems (System mit einer Linie: Fantasy „ab 3.f3“). Trennt sich eine Linie nur durch einen eigenen Zug (kommt heute nicht vor), steht nur die Kurzform.
 - Oberfläche: Auswahl Titel = Name, klein darunter „ab 2…Lf5 · Rekord …“; Eröffnungsname nur noch als System-Überschrift. Lernen, Fehlerrunde,
   Prüfung und Ergebnis zeigen oben den Namen, darunter klein „System · ab …“ (`kopfHTML`). `a.name` (Kartentitel in `karte()`) unverändert.
 - Gesprochen wird der Name noch nicht (Entscheidung in RU.6); Liste für die Vertonung: `RU11_NAMEN(daten)` (81 Sätze ohne Doppel, unter `wiring`).
 - Tests `tests/ru11.test.mjs` (9): alle Systeme beider Farben, eindeutig, Länge, Wortschatz ohne Eigennamen, Abzweig trennt wirklich,
   Figur steht nach dem Zug dort, Angriff/Schlag/Schach/Entwicklung stimmen am Brett, Paare aus der Browserprüfung, Oberfläche (Attrappen).
 - Gate: 983 Tests bestanden, `tools/check.mjs` in Ordnung (3 Hinweise). Nicht im Browser geprüft.
+- Bewusst so: „ab …“ zeigt, wo die Linie eindeutig wird, nicht wo sie von ihrer Elternlinie abgeht (london-v5: „ab 3…Ld6“, nicht 2…e6).
+- Kartentitel (`karte()`, `a.name`) und „Heute“ zeigen weiter den Eröffnungsnamen aus linien.json; bei Bedarf eigene Scheibe.
+
+## RU.5: Zwillinge üben (`baum.js`, `unterschied.js`, `app.js`, Commit fefaf0f)
+
+- **Tabelle im Lernstand:** `stand.ru.p` neben dem Tagesmerker `d`/`s` aus RU.4 (den `kurzFaellig` täglich leert; `p` bleibt).
+  Schlüssel `farbe|epd|epd` (sortiert), Eintrag `{f, a, b, n, t, u, s, m}`: Farbe, beide EPDs, Zahl der Verwechslungen, Tage mit
+  fehlerfreiem Durchgang, letzter Durchgang, sicher, letzte Verwechslung. EPDs statt Knoten-IDs, weil sich die IDs mit jeder neuen
+  `repertoire.json` ändern; zur Laufzeit über `knotenVon` aufgelöst, verschwundene Stellungen werden übersprungen. Höchstens 40 Paare.
+- **Gemerkt** wird an einer Stelle, `ruHilfe.falsch` (Sparring, Kofferpacken, Zugkarten), nur bei `art:'verwandte'`
+  („geht hier auch“ ist keine Verwechslung). Die Zugkarten geben dafür jetzt `stand:LZ` an `ruHilfe`.
+- **Sicher** nach drei fehlerfreien Durchgängen ohne Tipp an drei verschiedenen Tagen. **Annahme:** Ein Fehler im Durchgang oder eine
+  neue Verwechslung irgendwo setzt die Tage zurück und öffnet ein sicheres Paar wieder (sonst zählte „sicher“ auch nach Rückfällen).
+  Ein Durchgang mit Tipp zählt den Tag nicht, setzt aber nicht zurück.
+- **Übung** `zwillingLauf`: zwei Stellungen (Trio, wenn ein weiteres offenes Paar eine der beiden teilt) in zufälliger Reihenfolge, je
+  Zugfrage mit Tipp in Stufen und Verwechslung wie RU.4; danach „Der Unterschied:“ plus ein Satz (`unterschied`, das Wichtigste zuerst),
+  „Jetzt beide Stellungen im Wechsel.“, beide Bretter zweimal im Wechsel mit markierten Feldern, beim ersten Mal „Hier spielst du …“.
+  Jede Antwort ins Protokoll (`y:'zwilling'`, `kp:'eroeffnung'`, `id` `zw|farbe|epd`), der Durchgang in die Tabelle. Alle Sätze gesprochen.
+- **Einstieg** in „Mein Repertoire“: Knopf „Ähnliche Stellungen unterscheiden“, Liste mit den eigenen offenen Paaren zuerst, sonst (oder
+  dazu, bis vier) die Paare mit der größten Nähe. Die Kandidaten kommen nur aus den Stellungen der Musterkarten (rund 80 ms; über den
+  ganzen Baum dauerten `gruende` 5,9 s bzw. 7,5 s), mit Zug der Verwandten hier spielbar und teurer: Weiß 3, Schwarz 15 Paare. Ein
+  geübtes Kandidatenpaar kommt in die Tabelle (offen, bis es sicher ist).
+- **Heute:** `zwHeuteItems` liest nur die Tabelle, ein offenes Paar, das heute noch nicht geübt wurde, ab 10 Minuten Budget. Kartenart
+  `baum` mit `art:'zwilling'` (Kompetenz Eröffnung wie das Sparring; ein eigenes `typ` verlangt einen Eintrag in `kompetenz.js`,
+  `tests/kompetenz.test.mjs`).
+- Tests `tests/ru5.test.mjs` (12). Im Browser noch nicht geprüft.
 
 ## Nächster Schritt
 
-RU.5 (Zwillinge üben), dann RU.6 (`ready` setzen). Offen: Kofferpacken mit den neuen Namen und erste Zugkarte im Browser prüfen
-(`tests/ru4-sicht.mjs` erweitern, Port 8977, „Überspringen“ der zg-Vorführung klicken), Ladezeit vor der ersten Zugkarte messen.
+RU.6 (Hörbar: Liste aller festen Sätze aus RU.1 bis RU.5 für `tools/stimme.mjs`, Test ohne stummes drittes Argument), dann `ready`.
+Offen im Browser (Port 8977): „Ähnliche Stellungen unterscheiden“ einmal durchspielen, Kofferpacken mit den neuen Namen und erste
+Zugkarte prüfen (`tests/ru4-sicht.mjs` erweitern, „Überspringen“ der zg-Vorführung klicken), Ladezeit vor der ersten Zugkarte messen.
