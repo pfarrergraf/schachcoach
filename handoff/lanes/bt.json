@@ -1,6 +1,6 @@
 {
   "lane": "bt",
-  "ready": "24b89770f1de54dde2d5c2b56b21740aec1d081b",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -8,7 +8,7 @@
     "sw.js: linien-wert.json steht schon in der Dateiliste (Commit 9ec2843); der Integrator erhöht nur die Cache-Version C von 'sc-53' auf den nächsten Stand (1 Zeichen)."
   ],
   "questions": [],
-  "next": "BT.3 (BT.1/BT.2 sind bereit, ready 24b8977). Fäden: höchstens 16 ohne Rückfrage; linien.py bauen nimmt threads=P.MAXFAEDEN (=28) als Vorgabe, repertoire.py L.SF() ebenso -> beim Aufruf auf 16 begrenzen (Argument/Parameter prüfen, sonst kleine Änderung in linien.py/repertoire.py) und den Lauf vorher im Beiblatt nennen (Dauer schätzen; nur neue Stellungen werden gerechnet). Reihenfolge: 1) 'linien.py bauen' (STOCKFISH=$HOME/.local/bin/stockfish, Zwischenstand ~/.local/share/schachcoach/linien-pruef.json, Sperre beachten), 2) 'repertoire.py bauen' (liest linien.json, --prozesse höchstens 12), 3) 'linien-pruef.py rechnen' für neue Stellungen, 4) 'schreiben', 5) 'bericht', Einordnung in docs/buch-und-engine.md (Abschnitt nach <!-- /bericht -->, Stand 'vor BT.3') aktualisieren, 6) Änderungen zählen (Linien, Züge, Stellungen im Baum, Fragen in tools/linien-fragen.json, deren Zug wegfällt: entfernen und melden). Ziel: kein eigener S-Zug 'schwächer' (heute 35 in Linien, 15 im Baum). Achtung tests/linien.test.mjs:33: Linienverlust v höchstens 25 (erzwungene Pflicht-/haupt-Züge könnten bei Tiefe 26 darüber liegen). Bekannte Lücke: liegt der gewählte S-Zug nach einem Gegnerfehler nicht unter den Tiefe-12-Zügen, fehlt 'bs' an diesem Knoten. BT.4-Test erst nach BT.3 schreiben.",
+  "next": "BT.3 läuft seit 29.12. 04:03: 'linien.py bauen --threads 16' (nohup, Log ~/.local/share/schachcoach/linien-bauen.log, Sperre ~/.local/share/schachcoach/linien-pruef.json.lock mit Prozessnummer). Etwa 3-5 Suchen je Minute (Kandidatenzüge außerhalb der besten drei bekommen je eine Suche Tiefe 26/30); London allein über 170 Suchen, Gesamtdauer geschätzt 4-8 h. Jede Suche landet im Zwischenstand, ein Neustart setzt fort. Läuft beim Rundenstart kein Prozess (pgrep -f 'linien.py bauen') und steht im Log keine Zeile 'geschrieben'/letztes System 'kid:': neu starten (gleicher Befehl, STOCKFISH=$HOME/.local/bin/stockfish). Danach: repertoire.py bauen --prozesse 12 (SF schon auf 16 Fäden begrenzt, uncommittet in tools/repertoire.py), linien-pruef.py rechnen --motoren 8 --faeden 2, schreiben, bericht, Einordnung, Änderungen zählen. Uncommittet im Worktree: Fix in linien.py (lokales P überdeckte das Modul P in bauen), Wächtertest BT.4 in tests/linien-wert.test.mjs (rot bis neue Daten). Sicherung alter Daten: /tmp/bt-linien-vor.json, /tmp/bt-repertoire-vor.json, /tmp/bt-wert-vor.json.",
   "round": {
     "turns": 20,
     "minutes": 20,

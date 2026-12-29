@@ -13,7 +13,7 @@ Aufbau (Dokumentation: docs/baum.md):
   - Eigene Knoten: genau ein Zug, höchstens 25 cp (nach Gegnerfehlern 10 cp) schlechter als der beste (Stockfish MultiPV).
     Vorrang: eigene Festlegung (Notizen), Lektionen, Linien (linien.json), Systemzüge, Großmeister, Motor.
     Den Motorzug (q = S) wählt SF.wahl aus tools/linien.py mit den Werten des Prüfwerkzeugs tools/linien-pruef.py
-    (Zwischenstand, Tiefe 26, knapp 30, MultiPV 3; fehlende Stellungen rechnet ein Motor mit 12 Fäden nach, während die
+    (Zwischenstand, Tiefe 26, knapp 30, MultiPV 3; fehlende Stellungen rechnet ein Motor mit 16 Fäden nach, während die
     Prozesse ruhen): der stabil beste, sonst innerhalb von 10 cp der Systemzug, sonst der beste. Die Kandidatenprüfung
     davor bleibt bei --tiefe. Reihenfolge: erst linien.py bauen (repertoire.py liest linien.json), dann dieses bauen.
   - Notizen: tools/repertoire-notizen.json (von Hand), Fallen aus traps.json, Übergänge aus Zugumstellungen und Namenswechseln.
@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 import importlib.util
 _spec = importlib.util.spec_from_file_location('linien', os.path.join(ROOT, 'tools', 'linien.py'))
 L = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(L)   # L.SF: Stockfish-Zug aus dem Zwischenstand
-CACHE = os.path.join(ROOT, '.cache')
+CACHE = os.environ.get('REPERTOIRE_CACHE', os.path.expanduser('~/.local/share/schachcoach'))   # Zwischenspeicher der Tiefe-12-Suchen (außerhalb des Repos)
 MAXV = 25          # eigener Zug höchstens so viel cp schlechter als der beste
 MAXV_F = 10        # nach einem Gegnerfehler strenger (der Fehler soll voll bestraft werden)
 MAXV_N = 40        # Festlegungen aus den Notizen (Wunschrepertoire, z. B. 1.c4 c6) dürfen etwas weiter vom besten Zug abweichen
@@ -713,7 +713,7 @@ def bauen(farben, tiefe, prozesse, trocken):
     D = lade()
     os.makedirs(CACHE, exist_ok=True)
     motor = Motor(tiefe, prozesse, trocken)
-    sf = None if trocken else L.SF()
+    sf = None if trocken else L.SF(16)
     out = dict(v=1, erzeugt=time.strftime('%Y-%m-%d'), sf=dict(tiefe=tiefe, maxVerlust=MAXV, maxVerlustNachFehler=MAXV_F, fehler=FEHLER))
     for farbe, cfg in (('schwarz', SCHWARZ), ('weiss', WEISS)):
         if farben and farbe not in farben: continue

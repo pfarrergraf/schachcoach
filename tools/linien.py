@@ -481,7 +481,7 @@ def bauen(ids, nvar, teil=False, threads=P.MAXFAEDEN):
             L['o'] = o
         for L in linien:
             if L['von'] is not None:
-                P = L['von']['o']; P.setdefault('az', []).append([L['ab'], L['z'][L['ab']], L['o']['id']])
+                eo = L['von']['o']; eo.setdefault('az', []).append([L['ab'], L['z'][L['ab']], L['o']['id']])
         res = [L['o'] for L in linien]
         fragen_setzen(res, F)
         out['systeme'].append(dict(id=sd['id'], name=sd['name'], seite=sd['seite'], gruppe=sd['gruppe'], vor=sd['vor'], linien=res))
