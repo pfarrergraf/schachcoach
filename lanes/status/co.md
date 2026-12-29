@@ -33,10 +33,27 @@
   bloßer Stellung. `spielbar` außerhalb des Baums: keine Wahl, weiter. `deText`: deutsche Notation auch nach „…“
   (`de` aus `explain.js` lässt `…Nf6` stehen – dort nicht geändert, Shared File). 9 neue Tests (`tests/coachpartie-lauf.test.mjs`
   mit Schein-Kontext, 2 in `coachpartie-runde`). Gate grün (720 Tests, check ok). Offen für den Einbau: Karten aus dem Abschluss verbuchen.
+- **CO.3 Teil 1** (da1e896): Fallen-Runde als reiner Zustand in `coachpartie.js`. Quellen → `{farbe, pfad, ab, ok, alt, extra}`:
+  `falleAusLektion` (kind avoid oder „Falle“ in `q`; Abzweigung nach dem kritischen eigenen Zug mit `w`/„Falle“),
+  `falleAusFolge(F, baum)` (längste Kette, deren eigene Züge im Baum stehen; vorgeführte Fehler fallen weg; Abzweigung an
+  der letzten Stelle mit eigenem `?`-Zug), `falleAusTrap` (nur `trapsImRepertoire`, zur Zeit 3: line + bad + punish, `best`
+  als Variante). `varianten(f, quellen)`: Pfad der Quelle, dann die Antworten an der Abzweigung aus `gegnerKandidaten`
+  (Vorrat/Baum/human/book, ab 2 %, nach Anteil), im Baum weitergeführt bis 2 eigene Züge, höchstens 5. `runde` mit
+  `start.linie` (`falleStart(f, v)`): Coach spielt die Linie (`quelle 'falle'`), Zug der Linie ist Maßstab (`quellen.soll`,
+  Urteil `quelle 'linie'`), anderer brauchbarer Zug → Wahl „Zurück zur Falle“, ohne Werte verlässt er die Linie; Ende
+  `falle`; `abschluss.bestanden` true/false/null. Pflichtfall Englund: Abzweigung nach 6.Sc3 → …Lb4 (Tb1, Tb3), …Sb4 (Sd4,
+  nach …c5 Tb1), …Da3 (Sb5), je eigene Runde, Zug für Zug getestet (9 Tests, `tests/coachpartie-falle.test.mjs`). Gate grün (732).
 - Vorrat (Spur vr, Antwort 29.12.): wird als Quelle `wert` übergeben – die Werte kommen an einer Stelle herein
   (`zeilen()` in `coachpartie.js`: erst `wert`, dann `rechne`); gerechnet wird nur, was der Vorrat nicht kennt.
 
 ## Annahmen (ohne Rückfrage getroffen)
+
+- Fallen-Runde: TASKS nennt „Er kann auch anders angreifen. Nächste Variante?“; da kein Satz eine Person nennen darf
+  (Test `feste Sätze nennen keine Person`), heißt er „Der Gegner kann auch anders angreifen. Nächste Variante?“.
+- Fallen-Runde: bestanden = Linie zu Ende, ohne dass der Coach einen Zug zeigen musste (Fehlversuche mit Zurücknehmen
+  zählen nicht, PLAN 21.5). Ein gleich guter Zug neben der Linie (4.Sc3 statt Lf4) bekommt die Wahl; „meine“ spielt normal
+  weiter, die Variante zählt nicht (`bestanden: null`). Abzweigungen nur an einer Stelle (nach dem kritischen Zug), nicht
+  an jedem Gegnerzug: sonst kämen beim Englund-Gambit …h6 (2 %) und Nebenwege nach …Sc6 dazu.
 
 - Zug des Repertoires = `bester`, auch wenn Stockfish im Baum einen Verlust bis 25 (Notizen 40) cp vermerkt: das liegt
   unter dem Rauschen der Tiefe 16, und der Coach soll niemanden für so wenig aus dem Repertoire drängen.
@@ -56,7 +73,7 @@
 
 ## Nächster Schritt
 
-CO.3 Fallen-Runde: reiner Teil in `coachpartie.js` (Fallen-Start aus Lektion `kind` avoid/Falle, „Zeig mir“-Folge,
-`traps.json`-Eintrag im Repertoire → Zugfolge, an der der Coach die Falle stellt; Abzweigungen des Gegners nacheinander),
-Ablauf in `coachpartie-lauf.js` mit „Er kann auch anders angreifen. Nächste Variante?“. Pflichtfall aus PLAN 21 als Test,
-Zug für Zug. Danach `ready` setzen.
+CO.3 Teil 2: `fallenLauf(ctx, falle, quellen, opt)` in `coachpartie-lauf.js` (Varianten nacheinander über `spiele`,
+Knöpfe „Nächste Variante“ / „Diese Variante noch einmal“ / „Fertig“, „Zurück zur Falle“ bei der Wahl), Test mit Schein-Kontext.
+Teil 3: „Selbst üben“ in `app.js` (Zeile ~809, `v=='k'` → Fallen-Runde statt `koffer`) mit Kontext wie `baumSparring`;
+dann sw.js-Dateiliste prüfen (check.mjs), CO.3 abhaken, `ready` setzen.
