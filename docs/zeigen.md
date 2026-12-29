@@ -140,7 +140,8 @@ Figur so:
 - als Werkzeug: „Mit dem Läufer.“, „Vorwärts mit dem e-Bauern.“;
 - im Akkusativ nur nach Verben, die die eigene Figur bewegen: Bring, Entwickle, Zieh, Stell, Setz, Hol, Opfere, Führ.
 
-Keine Marke bekommt eine Figur nach Greif, Jag, Frag oder Tausch: „Greif den Springer an.“ meint die gegnerische Figur. Ebenso
+Nach Greif, Jag, Frag oder Tausch markiert der gesuchte Zug nie die ziehende Figur: „Greif den Springer an.“ meint die gegnerische
+Figur. Die bekommt ihre Marke nur über `bestimmt()`, wenn sie als einzige passt (Verb und Beziehung, oben). Ebenso
 nichts nach einer Verneinung oder im Nebensatz: In „Nicht mit der Dame, sonst nimmt der Läufer sie.“ ist der Läufer der des
 Gegners. Auch in der Mehrzahl („Tausche erst die Damen.“) und bei einer Farbe, die nicht die eigene ist, bleibt sie aus. Das Begleitwort
 muss zum Geschlecht passen: Die Dame ist die einzige weibliche Figur. Umschreibt der Satz den Zug selbst („Der Bauer schlägt
