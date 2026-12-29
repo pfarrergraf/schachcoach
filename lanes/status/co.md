@@ -23,6 +23,15 @@
   `epd|SAN`, nur Züge ab 2 %). Lage vor dem eigenen Zug: Name (wenn neu), Gegnerzug, Abweichung/Fehler des Gegners,
   Hinweis des Baums – nie der erwartete Zug. `urteilKurz` kennt `quellen.system` (Italienisch: 1.e4 ist der Zug des
   Repertoires). `mehrSaetze(m)`: beim Zeigen der Folge nur Schritte und `neu`. 15 Tests (`tests/coachpartie-runde.test.mjs`).
+- **CO.2 erledigt** (2584cf8, 9bb7cd9): `coachpartie-lauf.js` mit `coachLauf(ctx, start, quellen, opt)`, Kontext wie
+  `baumSparring`. Gegnerzug aufs Brett; eigener Zug: Lage, Zug oder „Runde beenden“ (Knopf und Brett um die Wette, kein
+  Eingriff in `app.js`), Urteil der Kurzfassung einmal je Antwort, `wahl` mit den zwei Knöpfen, `nochmal` Folge auf dem
+  Brett + nur neue Gründe, „Zurücknehmen“, Brett vor den Zug; `zeigen` „Hier spielst du …“; Abschluss (abgewichen, was
+  merken, Karten) und „Noch eine Runde“ mit allem Gesehenen. Lage jetzt auch mit Hinweisen des Baums (Übergang,
+  Zugumstellung, Falle) und dem Begleiter (`quellen.begleite` bzw. `ctx.begleite`, Weg ab Grundstellung inkl. Startweg),
+  durch denselben Filter. `spielbar` außerhalb des Baums: keine Wahl, weiter. `deText`: deutsche Notation auch nach „…“
+  (`de` aus `explain.js` lässt `…Nf6` stehen – dort nicht geändert, Shared File). 9 neue Tests (`tests/coachpartie-lauf.test.mjs`
+  mit Schein-Kontext, 2 in `coachpartie-runde`). Gate grün (718 Tests, check ok).
 - Vorrat (Spur vr, Antwort 29.12.): wird als Quelle `wert` übergeben – die Werte kommen an einer Stelle herein
   (`zeilen()` in `coachpartie.js`: erst `wert`, dann `rechne`); gerechnet wird nur, was der Vorrat nicht kennt.
 
@@ -46,7 +55,7 @@
 
 ## Nächster Schritt
 
-`coachpartie-lauf.js`: Ablauf auf dem Bildschirm mit übergebenem Kontext wie `baum.js` `baumSparring` (Brett, `say`,
-`ask`, `acts`, `input`, `choose`, `de`): Lage sagen, Urteil der Kurzfassung genau einmal, bei `wahl` die Knöpfe aus
-`WAHL`, bei `nochmal` Folge über `s.mehr` + `mehrSaetze` vorführen und zurücknehmen, Abschluss mit „Noch eine Runde“.
-Tests mit einem Schein-Kontext. Danach CO.3 (Fallen-Runde).
+CO.3 Fallen-Runde: reiner Teil in `coachpartie.js` (Fallen-Start aus Lektion `kind` avoid/Falle, „Zeig mir“-Folge,
+`traps.json`-Eintrag im Repertoire → Zugfolge, an der der Coach die Falle stellt; Abzweigungen des Gegners nacheinander),
+Ablauf in `coachpartie-lauf.js` mit „Er kann auch anders angreifen. Nächste Variante?“. Pflichtfall aus PLAN 21 als Test,
+Zug für Zug. Danach `ready` setzen.
