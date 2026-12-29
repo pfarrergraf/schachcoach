@@ -1,7 +1,7 @@
 // PW.3: Lichess CC0 -> geprüfte Kontrastpaare und getrennte Prüfaufgaben.
 // STOCKFISH=$HOME/.local/bin/stockfish node tools/kontrast.mjs --workers=16
 // Rohdaten/fortsetzbarer Arbeitsstand ausschließlich unter /tmp/schachcoach-pw/.
-// Ausgabe: {v,quelle,paare:[id,partie,fen,SAN,urteil,strafe][],aufgaben?}.
+// Ausgabe: {v,quelle,paare:[id,partie,fen,SAN,urteil,strafe][],chance?,aufgaben?}.
 // Belege: kontrast-wert.json; cp immer aus Sicht der Seite am Zug.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,6 +10,7 @@ import readline from 'node:readline';
 import {fileURLToPath} from 'node:url';
 import {Chess} from '../chess.js';
 import {nativeExecutable, key} from './wider.mjs';
+import {verliert} from '../widerlegung.js';
 
 export const DEPTH = 20;
 export const uci = s => ({from:s.slice(0,2),to:s.slice(2,4),promotion:s[4]});
@@ -33,6 +34,12 @@ export function features(fen, san) {
   // Das Zielfeld wird VOR dem Zug auf gegnerische Angriffe geprüft.
   const b = new Chess(fen), enemy = b.turn() === 'w' ? 'b' : 'w';
   return {capture:!!m.captured,check:c.isCheck(),risky:!!m.captured || b.isAttacked(m.to,enemy)};
+}
+// BE.33: Kennungen der Fehlerpaare, deren Zug nichts verliert (verpasste Chance statt Fehler, widerlegung.js verliert über den Beleg der
+// Stellung nach dem Zug). Die Karte „sicher oder Fehler“ fragt sie nicht als Fehler ab (app.js ladePaare).
+export function chance(paare, positions) {
+  return paare.filter(([,,fen,san,verdict])=>{if(verdict!=='fehler')return false;const c=new Chess(fen);c.move(san);const e=positions[key(c.fen())];
+    return !!e&&!verliert(-e.cp,c.fen(),e.pv);}).map(p=>p[0]);
 }
 export function acceptable(best, safe, bad) {
   return [best,safe,bad].every(Number.isFinite) && Math.abs(best)<=300 &&
@@ -294,7 +301,7 @@ async function main() {
       evidence.aufgaben[p[0]]={partie,fen:p[1],rating:p[3],moves:p[2]};
       for (const e of r.evidence) evidence.positions[key(e.fen)] = e;
     }
-    atomic(set?'pruef.json':'kontrast.json',{v:1,quelle,paare,...(set?{aufgaben:records.map(r=>r.p)}:{})});
+    atomic(set?'pruef.json':'kontrast.json',{v:1,quelle,paare,...(set?{aufgaben:records.map(r=>r.p)}:{chance:chance(paare,evidence.positions)})});
   }
   atomic('kontrast-wert.json',evidence);
   console.log('Fertig: kontrast.json, pruef.json, kontrast-wert.json');
