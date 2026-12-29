@@ -49,7 +49,7 @@ export function optionen(B,id){const n=B.K[id],o=[];
 export function anteilText(o){if(o.anteil==null)return null;const p=Math.round(o.anteil*100);const t=p<1?'unter 1':String(p);return o.quelle=='G'?`${t} % bei Großmeistern`:`${t} % der Spieler deiner Stärke`}
 export function notizen(B,id){const n=B.K[id],P=positionen(B).get(id);
  return{plan:n.no?.p||null,falle:n.no?.f||null,fallenZuege:n.no?.fz||null,fallenGegen:n.no?.fa=='g',fallenWert:n.no?.fe??null,muster:n.no?.m||null,uebergang:n.u||null,umstellung:n.tr||null,
-  name:P.name,lektion:n.l||null,linie:n.kf||null,luecke:!!n.lu,ende:n.x||null,system:n.s!=null?B.systeme[n.s]:null}}
+  name:P.name&&(B.nameDe?.(P.name)??P.name),lektion:n.l||null,linie:n.kf||null,luecke:!!n.lu,ende:n.x||null,system:n.s!=null?B.systeme[n.s]:null}}
 // Zug für Zug durch den Baum. Aktueller Stand: id, fen (echte Stellung, auch nach Zugumstellung), last (letzter Zug), hist.
 export function ansicht(B,{start=null}={}){const P=positionen(B);
  const s={B,id:B.wurzel,fen:P.get(B.wurzel).fen,last:null,hist:[]};

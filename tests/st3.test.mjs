@@ -63,3 +63,8 @@ test('ST.3: Kartentitel des Repertoires deutsch, wenn app.js nameDe mitgibt (bau
  assert.ok(roh.some(t=>t.includes('beschleunigt London-System')),'ohne nameDe roh wie bisher');
  assert.ok(T.includes('Repertoire Weiß: Damenbauernspiel, beschleunigtes London-System'),T.join('\n'));
  for(const t of T)assert.deepEqual(fehler(t.replace(/^Repertoire [^:]+: /,'')),[],t)});
+
+test('ST.3: „Baum ansehen“ zeigt den Namen der Stellung deutsch (notizen().name), ohne nameDe roh wie bisher',()=>{
+ const B=Bm.baum(R,'weiss',{nameDe}),id=Bm.finde(B,['d4','d5','Bf4']);
+ assert.equal(Bm.notizen(B,id).name,'Damenbauernspiel, beschleunigtes London-System');
+ assert.equal(Bm.notizen(Bm.baum(R,'weiss'),id).name,'Damenbauernspiel: beschleunigt London-System')});
