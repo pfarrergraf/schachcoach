@@ -131,6 +131,7 @@ test('KZ.9 (e) welche Figur: genanntes Feld, Farbe aus dem Satz, sonst die einzi
  const m=L.zeigTeile(zeig('mitte-1'),'k8');assert.deepEqual(m.find(x=>/zwei Bauern/.test(x.text)).felder,['d5','e5'],'„Schwarz hat … Bauern“: die schwarzen in der Mitte');
  assert.deepEqual(m.find(x=>/schwarzen Läufer/.test(x.text)).felder,['c8','f8']);
  const u=L.zeigTeile(zeig('ungedeckt-1'),'k8');assert.deepEqual(u.find(x=>/auf f7/.test(x.text)).felder,['f7']);assert.deepEqual(u.at(-1).felder,['b3']);
+ const gd=L.zeigTeile(zeig('gedeckt-1'),'k8');assert.deepEqual(gd.find(x=>/auf d6/.test(x.text)).felder,['d6','e5'],'Feld im Satz und der genannte Springer aus den Feldern des Schritts');
  const k=L.zeigTeile(zeig('koenig-1'),'k8');assert.deepEqual(k[0].felder,['d4']);assert.equal(k[1].felder.length,8,'danach wieder die Felder des Schritts');
  const t=L.zeigTeile({art:'zeig',fen:'4k3/8/8/8/8/8/8/R3K3 w - - 0 1',seite:'w',text:T('Der Turm zieht gerade. Er springt nicht. Er fährt weit.')},'k8');
  assert.deepEqual(t.map(x=>x.felder),[['a1'],['a1']],'ohne Felder des Schritts bleibt die Markierung davor');

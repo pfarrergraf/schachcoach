@@ -160,13 +160,15 @@ function loesung(c,a,g){const B=c.B;B.set(a.fen,{side:a.seite});
  if(a.art==='felder')B.hint(a.ziel);return a.art==='wahl'?' '+SATZ.loesung+' '+tx(a.wahl[a.ziel],g)+'.':''}
 // Zeigen Satz für Satz (KZ.9): Ein Satz, der eine Figur nennt, bekommt eine eigene Blase und die Figur ist markiert; Sätze ohne Figur
 // hängen sich an (bei k8 bis zwei Sätze) und zeigen die Felder des Schritts, ohne solche die Markierung davor. Welche Figur: ein im Satz
-// genanntes Feld; sonst der Name (Bauer, Turm, …) mit Farbe („schwarze“, „dein“, „Schwarz hat“), ohne Farbe die einzige Farbe mit dieser Figur, sonst die
+// genanntes Feld (dazu genannte Figuren auf den Feldern des Schritts); sonst der Name (Bauer, Turm, …) mit Farbe („schwarze“, „dein“, „Schwarz hat“), ohne Farbe die einzige Farbe mit dieser Figur, sonst die
 // Seite des Kindes; von den Feldern des Schritts nur diese, wenn sie die Figur enthalten. Mit vorgespielten Zügen (zuege) nur die Blasen.
 const NAME=/(?:\b(dein|schwarz|weiß)[a-z]*\s+)?\b(Bauern?|Springer|Läufer|Turms?|Türmen?|Damen?|Königs?|Könige)(?![\p{L}\d])/gu,
  TYP={Bauer:'p',Bauern:'p',Springer:'n',Läufer:'b',Turm:'r',Turms:'r',Türme:'r',Türmen:'r',Dame:'q',Damen:'q',König:'k',Königs:'k',Könige:'k'},
  NAME1={p:'Bauer',n:'Springer',b:'Läufer',r:'Turm',q:'Dame',k:'König'};
-export function genannt(C,satz,s){const f=[...satz.matchAll(/(?<![\p{L}\d])[a-h][1-8](?![\p{L}\d])/gu)].map(m=>m[0]);if(f.length)return[...new Set(f)];
- const brett=C.board().flat().filter(Boolean),o=[],wer={Schwarz:'b',Weiß:'w'}[satz.match(/(?<!\p{L})(Schwarz|Weiß)(?!\p{L})/u)?.[1]];
+export function genannt(C,satz,s){const f=[...satz.matchAll(/(?<![\p{L}\d])[a-h][1-8](?![\p{L}\d])/gu)].map(m=>m[0]),brett=C.board().flat().filter(Boolean);
+ // mit Feld im Satz dazu die genannten Figuren, die unter den Feldern des Schritts stehen („der Bauer auf d6 … den Springer“)
+ if(f.length)return[...new Set([...f,...brett.filter(x=>s.felder?.includes(x.square)&&[...satz.matchAll(NAME)].some(m=>TYP[m[2]]===x.type)).map(x=>x.square)])];
+ const o=[],wer={Schwarz:'b',Weiß:'w'}[satz.match(/(?<!\p{L})(Schwarz|Weiß)(?!\p{L})/u)?.[1]];
  for(const m of satz.matchAll(NAME)){const t=TYP[m[2]],von=brett.filter(x=>x.type===t),farben=[...new Set(von.map(x=>x.color))];
   const farbe=m[1]==='dein'?s.seite:m[1]==='schwarz'?'b':m[1]==='weiß'?'w':wer||(farben.length===1?farben[0]:s.seite);
   let l=von.filter(x=>x.color===farbe).map(x=>x.square);const im=l.filter(q=>s.felder?.includes(q));if(im.length)l=im;o.push(...l)}
