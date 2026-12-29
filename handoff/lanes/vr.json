@@ -16,7 +16,7 @@
  "questions": [
   {
    "id": "vr-pause",
-   "text": "pause bis ende caro (stufe2.log; Start 06:32, Budget 3 h, also etwa 09:30; um 07:23 läuft caro noch, 16 Prozesse); bt ist auf main, nichts bereit, VR.3/VR.6 hängen nur an Stufe 2",
+   "text": "pause bis ende caro (stufe2.log; Start 06:32, Budget 3 h, also etwa 09:30; um 07:34 läuft caro noch); bt ist auf main, nichts bereit, VR.3/VR.6 hängen nur an Stufe 2",
    "since": "2026-12-29T07:17"
   }
  ],
