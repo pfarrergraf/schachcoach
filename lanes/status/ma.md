@@ -59,6 +59,11 @@
   Tests `tests/ma-rueckweg.test.mjs` (9). Gate grün (1464 Tests, check in Ordnung); Merge mit main 2ffc5b6 konfliktfrei.
   PLAN.md §25 liegt nicht im Worktree, gebaut nach TASKS.md und den Ursachen-Definitionen in `tools/mitdenken.py`.
 
+- **Gate-Rot auf 2f0f600a0c (Merge von 43881b5) war flüchtig:** 3 Fehler in `tests/te.test.mjs` („zugKarte is not defined“).
+  Der Helfer `L9` scheitert in 1091/1092 und gelingt in 1093 im selben Prozess, also lieferte `app.js` im Gate-Worktree kurz
+  einen anderen Inhalt. Kein Code der Spur betroffen; keine Testdatei schreibt in `app.js`. Lokal auf a16e46a (baumgleich):
+  1475 Tests grün, `te.test.mjs` 5× grün, check in Ordnung. `ready` = a16e46a, Integrator um Neulauf gebeten.
+
 ## Nächster Schritt
 
 MA.6 Browserprüfung: Chromium mit `--use-fake-device-for-media-stream --use-fake-ui-for-media-stream`, Server nur auf Port 8986,
