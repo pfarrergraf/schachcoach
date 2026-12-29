@@ -1,6 +1,6 @@
 {
  "lane": "co",
- "ready": "7f7577a",
+ "ready": "d418fc2",
  "ready_base": "e2fa995",
  "done": false,
  "waits_on": [],
@@ -10,7 +10,7 @@
   "CO.11 audio: 2 neue feste Sätze in Co.FEST (plan, abwFrage) sammelt tools/stimme.mjs schon (Zeile 48). Dazu 37 feste Sätze der Tafel ABWAEGEN mit Zügen in SAN: in tools/stimme.mjs nach Zeile 48 `import {abwaegenTexte} from '../coachpartie.js'` (oben zum vorhandenen Import) und `for(const t of abwaegenTexte())neu('co',de(t));` – mit de() wie die Faustregel-Sätze mit Zügen, damit der Schlüssel zur gesprochenen Form passt. Zusammen 39 Sätze."
  ],
  "questions": [],
- "next": "CO.11 Scheibe 4: Sprache (c). In coachpartie.js kette(): an den Abwägestellungen (Co.abwaegung(fen, q, Repertoire-Zug) mit text) statt FEST.kRep die Abwägung (Plan im ersten Satz, T.mehr bzw. planStark+bringt wie abwaegenUeben in coachpartie-lauf.js); FEST.kNicht nicht für Systemzüge (systemZug, PLAN_MAX_CP). Dann Zugkarten (app.js:238) und unterschied.js zugUrteil: nur wo der bewertete Zug der eigene System-/Repertoirezug ist und nichts verliert, kein abwertendes Wort; VT.8 fehlerU nicht pauschal ändern. Tests: Pilot 4…Lg4/4…Sf6, kein Systemzug mit ABWERTEND (Regex wie tests/coachpartie-abwaegen-baum.test.mjs). Scheibe 5: (d) Absicht des Gegners in benannten Stellungen (Begleiter, Baum-Notizen) mit Abdeckung und Lückenliste, Browserprüfung 390×800 (Platz über kai; zuerst die drei langen Antworten in #acts.reihe rollen seitlich, Sparring über Zweig alt mit 1.e4 bis 4…Lg4), docs/coachpartie.md ergänzen, dann Häkchen CO.11 in TASKS.md. Vor ready main hereinholen (co-kz).",
+ "next": "CO.11 Scheibe 4: Sprache (c). In coachpartie.js kette(): an den Abwägestellungen (Co.abwaegung(fen, q, Repertoire-Zug) mit text) statt FEST.kRep die Abwägung (Plan im ersten Satz, T.mehr bzw. planStark+bringt wie abwaegenUeben in coachpartie-lauf.js); FEST.kNicht nicht für Systemzüge (systemZug, PLAN_MAX_CP). Dann Zugkarten (app.js:238) und unterschied.js zugUrteil: nur wo der bewertete Zug der eigene System-/Repertoirezug ist und nichts verliert, kein abwertendes Wort; VT.8 fehlerU nicht pauschal ändern. Tests: Pilot 4…Lg4/4…Sf6, kein Systemzug mit ABWERTEND (Regex wie tests/coachpartie-abwaegen-baum.test.mjs). Scheibe 5: (d) Absicht des Gegners in benannten Stellungen (Begleiter, Baum-Notizen) mit Abdeckung und Lückenliste, Browserprüfung 390×800 (Platz über kai; zuerst: die drei langen Antworten in #acts.reihe rollen seitlich; Vertiefung: Wahl als drei Knöpfe ‚paar‘ nowrap (Mit Sbd2 weiter / Mit Lxb8 weiter / Zur Auswahl) passt?; Sparring: bleibt der neueste Satz der Abwägung im Bild (kein hf.nah)?; Sparring über Zweig alt mit 1.e4 bis 4…Lg4), docs/coachpartie.md ergänzen, dann Häkchen CO.11 in TASKS.md. Vor ready main hereinholen (co-kz).",
  "round": {
   "turns": 40,
   "minutes": 45,
