@@ -738,6 +738,8 @@ darauf angepasst; `app.js` blieb unverändert.
   Die Meldungen liegen je Text mit laufender Nummer (`zgSt`, höchstens 30); eine Vorführung zählt nur Meldungen nach ihrem `vorZeig`
   (also nach dem `talk` dazu) – sonst hing eine Blase an der Stimme der nächsten bzw. sprang nach erneutem Abspielen auf eine alte
   Position (beides mit Test nachgestellt, dann behoben). Das Ende wartet nur noch, bis dieser Text gesprochen ist.
+- Reihenfolge: BE.35 war fertig, bevor BE.36 („vor BE.35“) auf main kam; BE.36 folgt als nächster Punkt.
+- Vertrag wie im `wiring` der Spur zg verlangt (Zeichenposition in t). `V.opt.onseg` ist ein einziger Platz: wer ihn sonst braucht, reicht weiter.
 - Verdrahtung `V.opt.onseg=…` steht vor `const vo=` (außerhalb der Ausschnitte, die Tests der Spuren zg und te aus app.js ziehen).
 - Tests (`tests/be.test.mjs`, BE.35): Positionen; Attrappe für Audio, fetch und Blob-URLs, Clipdauer = Bytes/Tempo: Meldungen und
   Zeiten bei Tempo 1, 1,5 und 2; Brett folgt der Stimme (Abstand ≤ 30 ms, Schätzung bewusst falsch gesetzt); Stimme voraus; ohne
