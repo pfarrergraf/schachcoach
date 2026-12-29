@@ -745,7 +745,44 @@ darauf angepasst; `app.js` blieb unverändert.
   Zeiten bei Tempo 1, 1,5 und 2; Brett folgt der Stimme (Abstand ≤ 30 ms, Schätzung bewusst falsch gesetzt); Stimme voraus; ohne
   Signal Schätzung geteilt durch Tempo; fehlender Clip; zwei Blasen nacheinander; erneutes Abspielen nach `hush`.
 
+## BE.36 Erzeugte Folgen erklären (a1a1737)
+
+Erzeuger `tools/vorrat.mjs folgen alle` neu, Wächter (`pruefeFolgen`) zieht mit, 0 Befunde. Alle 25 Folgen vorher und nachher gelesen.
+(a) Strafe Zug für Zug mit Grund aus widerlegung.js (Bausteine ohne Fesselung von Bauern und ohne doppelten Abzugsangriff, sonst
+stillSatz), im Stil der Karte „Dein Zug: …“ / „Dein Gegner: …“; Züge ohne Grund gehen im nächsten Schritt mit; ein schon gesagter Grund
+zählt nicht noch einmal. Der Fehler sagt, was er übersieht (fehlerGrund: Matt, stellt hin, nimmt Deckung, öffnet Linie, lässt stehen,
+sonst „Der Zug übersieht …“). Der richtige Zug bekommt seinen Grund. (b) „Du gewinnst …“ / „Dein Gegner gewinnt …“ auch im Kurztext;
+der Wächter lehnt Weiß/Schwarz in Sätzen ab. (c) neuer Teil „Die Lage“: Name (nicht bei Namen von Personen wie Caro-Kann), letzter Zug
+mit Grund, Drohung nach Nullzug, wer am Zug ist. (d) Merksatz aus dem Motiv des ersten Strafzugs (Gabel, Fesselung, Abzug, Matt) oder der
+Fehlerart, sonst keiner (4 von 25 ohne). (e) „!“ am ersten Strafzug: „Selbst üben“ jetzt bei 24 von 25 (vorher 9); ohne bleibt
+vr-london-1 (der richtige Zug Lf4 steht nicht im Repertoire, die Runde misst am Baum). „Möchtest du mehr wissen?“ sucht bei
+Vorrat-Folgen den Eintrag der Stellung (vertiefung.json hat bisher nur Englund, London c5, London Plan, Caro Vorstoß). (f) gleiche Titel
+mit dem Fehlerzug in Worten („Nach dem Bauernzug nach a6 …“), sonst mit der Variante; nie „(2)“. (g) Übersicht Eröffnungen: „Mit dem
+Coach spielen“ vor „Linien festigen“. Tests: tests/be-folgen-erklaeren.test.mjs (neu), be-vorrat-folgen, vorrat-folgen. Gate grün
+(1093 Tests, check.mjs in Ordnung).
+
+Beispiel 1, vr-london-6 „Englund-Gambit: Mit dem Schlag auf b4 einen Läufer gewinnen“ (das Beispiel aus dem Punkt).
+Vorher: „Dein Gegner ist am Zug.“ – Da5?? „Das ist ein grober Fehler. Etwa jeder neunte Spieler …“ – Sxb4 Sxb4 Txb4 Dxa2 e3 „Weiß gewinnt
+einen Läufer für einen Bauern. Danach stehst du deutlich besser.“ – „Nach einem Fehler des Gegners such zuerst nach Schlagzügen.“
+Nachher: „Das ist das Englund-Gambit.“ – Sd5 „Dein Zug: Sd5 greift den Läufer auf b4 an.“ – „Du drohst Lxb4.“ – „Dein Gegner ist am
+Zug.“ – Da5?? „Das ist ein grober Fehler. Der Läufer auf b4 bleibt angegriffen. Etwa jeder neunte …“ – Sxb4! „Dein Zug: Sxb4 schlägt den
+Läufer auf b4 und greift den Springer auf c6 an.“ – Sxb4 „Dein Gegner: Sxb4 schlägt den Springer auf b4.“ – Txb4 „Dein Zug: Txb4 schlägt
+den Springer auf b4.“ – Dxa2 „Dein Gegner: Dxa2 schlägt den Bauern auf a2.“ – e3 „Du gewinnst einen Läufer für einen Bauern. Danach stehst
+du deutlich besser.“ – Merksatz „Rechne einen Schlagabtausch bis zum Ende.“
+
+Beispiel 2, vr-london-2 „Englund-Gambit: Der Schlag auf f4 kostet einen Läufer“.
+Vorher: „Du bist am Zug.“ – Sc3?? „Das ist ein grober Fehler. Etwa jeder sechste …“ – Dxf4 „Schwarz gewinnt einen Läufer. …“ (dazu c3??,
+Dd2??) – Ld2 „Richtig ist dieser Zug aus deinem Repertoire. …“ – „Prüf vor jedem Zug, was der Gegner danach schlagen kann.“
+Nachher: „Das ist das Englund-Gambit.“ – Db4+ „Dein Gegner: Db4+ gibt Schach und greift den Läufer auf f4 an.“ – „Du bist am Zug.“ –
+Sc3?? „Das ist ein grober Fehler. Der Läufer auf f4 bleibt ungedeckt stehen. Etwa jeder sechste …“ – Dxf4! „Dein Gegner: Dxf4 schlägt den
+Läufer auf f4. Dein Gegner gewinnt einen Läufer. Danach ist die Stellung ausgeglichen.“ – (c3??, Dd2?? mit „Der Zug übersieht Dxb2.“ und
+Dxb2 / c3 / Dxa1 Zug für Zug) – Ld2 „Dein Zug: Ld2 greift die Dame auf b4 an. Richtig ist dieser Zug aus deinem Repertoire. …“ – Merksatz
+„Gibt dein Gegner Schach und greift zugleich etwas an, such die Antwort, die beides löst.“
+
+Grenzen: Gründe sagen nur, was auf dem Brett stimmt; manche Sätze sind lang (zwei Bausteine, z. B. „fesselt … und greift … an“), manche
+Züge des Verteidigers haben keinen eigenen Satz. „Erzwungen“ nennt die Folge nicht (der Baum kennt nicht jeden Zug einer Stellung).
+
 ## Nächster Schritt
 
-BE.35 fertig, bereit f229509 (Merge mit main, Gate grün: 1080 Tests, check.mjs in Ordnung). Nächster Punkt: BE.36 (erzeugte Folgen
-erklären, nicht nur zählen; Teile a–g im Punkt). Vorher main hereinholen.
+BE.36 fertig, bereit a1a1737 (auf main ebe56e6, Gate grün: 1093 Tests, check.mjs in Ordnung). Alle Punkte im Abschnitt BE sind
+abgehakt; der Runner endet (done). Neue Punkte vom Integrator: Beiblatt auf done:false setzen lassen.
