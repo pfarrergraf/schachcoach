@@ -28,6 +28,7 @@
      "anteil": 0.3982,
      "partien": 8326,
      "beste": true,
+     "cp": 149,
      "antwort": "Nf3",
      "b": [
       {
@@ -38,13 +39,13 @@
        "t": "entwickelt"
       }
      ],
-     "folge": "d5 Bf4 h6 h4",
-     "cp": 149
+     "folge": "d5 Bf4 h6 h4"
     },
     {
      "zug": "d6",
      "anteil": 0.2593,
      "partien": 5421,
+     "cp": 151,
      "antwort": "Nf3",
      "b": [
       {
@@ -55,48 +56,71 @@
        "t": "entwickelt"
       }
      ],
-     "folge": "Nc6 Bg5 f6 exf6",
-     "cp": 151
+     "folge": "Nc6 Bg5 f6 exf6"
     },
     {
      "zug": "Bc5",
      "anteil": 0.159,
      "partien": 3324,
-     "antwort": "Nc3",
+     "cp": 157,
+     "rep": 1,
+     "staerker": {
+      "zug": "Nc3",
+      "d": 30,
+      "b": [
+       {
+        "t": "entwickelt"
+       }
+      ]
+     },
+     "antwort": "Nf3",
      "b": [
       {
        "t": "entwickelt"
       }
      ],
-     "folge": "Nc6 Nf3 d6 Bf4",
-     "cp": 203
+     "folge": "d5 exd6 Nf6 Nc3"
     },
     {
      "zug": "f6",
      "anteil": 0.0901,
      "partien": 1884,
-     "antwort": "e4",
+     "cp": 164,
+     "rep": 1,
+     "staerker": {
+      "zug": "e4",
+      "d": 33,
+      "b": [
+       {
+        "t": "frei",
+        "f": "f1"
+       }
+      ]
+     },
+     "antwort": "Nf3",
      "b": [
       {
-       "t": "frei",
-       "f": "f1"
+       "t": "deckt",
+       "z": "e5"
+      },
+      {
+       "t": "entwickelt"
       }
      ],
-     "folge": "Nc6 Nf3 fxe5 Bc4",
-     "cp": 201
+     "folge": "fxe5 Nxe5 Nf6 g3"
     },
     {
      "zug": "Qe7",
      "anteil": 0.0454,
      "partien": 949,
+     "cp": 216,
      "antwort": "Nc3",
      "b": [
       {
        "t": "entwickelt"
       }
      ],
-     "folge": "Qxe5 Nf3 Qf6 Bd2",
-     "cp": 216
+     "folge": "Qxe5 Nf3 Qf6 Bd2"
     }
    ],
    "verwertung": {
@@ -337,6 +361,7 @@
      "zug": "Nc6",
      "anteil": 0.4339,
      "partien": 463,
+     "cp": 11,
      "antwort": "Nf3",
      "b": [
       {
@@ -347,14 +372,14 @@
        "t": "entwickelt"
       }
      ],
-     "folge": "cxd4 exd4 Bg4 c3",
-     "cp": 11
+     "folge": "cxd4 exd4 Bg4 c3"
     },
     {
      "zug": "cxd4",
      "anteil": 0.2296,
      "partien": 245,
      "beste": true,
+     "cp": 4,
      "antwort": "exd4",
      "b": [
       {
@@ -362,13 +387,13 @@
        "z": "d4"
       }
      ],
-     "folge": "Nc6 Nf3 Bg4 Nbd2",
-     "cp": 4
+     "folge": "Nc6 Nf3 Bg4 Nbd2"
     },
     {
      "zug": "e6",
      "anteil": 0.1022,
      "partien": 109,
+     "cp": 8,
      "antwort": "Nf3",
      "b": [
       {
@@ -379,40 +404,46 @@
        "t": "entwickelt"
       }
      ],
-     "folge": "Nf6 Nbd2 Qb6 Rb1",
-     "cp": 8
+     "folge": "Nf6 Nbd2 Qb6 Rb1"
     },
     {
      "zug": "Nf6",
      "anteil": 0.075,
      "partien": 80,
-     "antwort": "Nf3",
+     "cp": -3,
+     "rep": 1,
+     "staerker": {
+      "zug": "dxc5",
+      "d": 11,
+      "b": [
+       {
+        "t": "schlaegt",
+        "z": "c5"
+       }
+      ]
+     },
+     "antwort": "c3",
      "b": [
       {
        "t": "deckt",
        "z": "d4"
-      },
-      {
-       "t": "entwickelt"
       }
      ],
-     "folge": "e6 c3 Bd6 Bb5+",
-     "cp": 10
+     "folge": "Nc6 Nf3 Nh5 dxc5"
     },
     {
      "zug": "c4",
      "anteil": 0.0459,
      "partien": 49,
-     "antwort": "b3",
+     "cp": 56,
+     "rep": 1,
+     "antwort": "Nf3",
      "b": [
       {
-       "t": "greift",
-       "f": "b3",
-       "z": "c4"
+       "t": "entwickelt"
       }
      ],
-     "folge": "cxb3 axb3 Nc6 Nf3",
-     "cp": 59
+     "folge": "Nc6 b3 cxb3 axb3"
     }
    ],
    "verwertung": {
@@ -685,76 +716,81 @@
      "zug": "Bd6",
      "anteil": 0.3552,
      "partien": 1659,
-     "antwort": "Bxd6",
-     "b": [
-      {
-       "t": "schlaegt",
-       "z": "d6"
-      },
-      {
-       "t": "fesselt",
-       "f": "d6",
-       "z": "c7",
-       "h": "b8"
-      }
-     ],
-     "folge": "cxd6 c4 Nc6 cxd5",
-     "cp": 10
+     "cp": 6,
+     "rep": 1,
+     "antwort": "Bg3",
+     "folge": "c5 dxc5 Bxc5 c4"
     },
     {
      "zug": "c5",
      "anteil": 0.222,
      "partien": 1037,
      "beste": true,
-     "antwort": "Nbd2",
+     "cp": 8,
+     "rep": 1,
+     "antwort": "c3",
      "b": [
       {
-       "t": "entwickelt"
+       "t": "deckt",
+       "z": "d4"
       }
      ],
-     "folge": "Nc6 c3 Be7 h3",
-     "cp": 16
+     "folge": "Bd6 Nbd2 O-O Ne5"
     },
     {
      "zug": "Nc6",
      "anteil": 0.118,
      "partien": 551,
-     "antwort": "c4",
+     "cp": 21,
+     "rep": 1,
+     "staerker": {
+      "zug": "c4",
+      "d": 19,
+      "b": [
+       {
+        "t": "zielt",
+        "z": "d5"
+       },
+       {
+        "t": "frei",
+        "f": "d1"
+       }
+      ]
+     },
+     "antwort": "c3",
      "b": [
       {
-       "t": "zielt",
-       "z": "d5"
-      },
-      {
-       "t": "frei",
-       "f": "d1"
+       "t": "deckt",
+       "z": "d4"
       }
      ],
-     "folge": "Ne4 Nfd2 g5 Bg3",
-     "cp": 30
+     "folge": "Bd6 Nbd2 O-O Bg3"
     },
     {
      "zug": "Be7",
      "anteil": 0.1055,
      "partien": 493,
-     "antwort": "c4",
+     "cp": 17,
+     "rep": 1,
+     "antwort": "c3",
      "b": [
-      {
-       "t": "zielt",
-       "z": "d5"
-      },
       {
        "t": "frei",
        "f": "d1"
+      },
+      {
+       "t": "nimmt",
+       "f": "e7",
+       "z": "b4"
       }
      ],
-     "folge": "O-O Nc3 b6 Be2",
-     "cp": 18
+     "folge": "c5 Nbd2 O-O h4"
     },
     {
      "zug": "Bb4+",
      "anteil": 0.045,
      "partien": 210,
+     "cp": 36,
      "antwort": "c3",
      "b": [
       {
@@ -763,8 +799,7 @@
        "z": "b4"
       }
      ],
-     "folge": "Bd6 Nbd2 O-O Bd3",
-     "cp": 36
+     "folge": "Bd6 Nbd2 O-O Bd3"
     }
    ],
    "verwertung": {
@@ -1037,6 +1072,7 @@
      "anteil": 0.3679,
      "partien": 3746,
      "beste": true,
+     "cp": -31,
      "antwort": "e6",
      "b": [
       {
@@ -1048,13 +1084,13 @@
        "f": "f8"
       }
      ],
-     "folge": "Be2 Ne7 c3 Ng6",
-     "cp": -31
+     "folge": "Be2 Ne7 c3 Ng6"
     },
     {
      "zug": "Bd3",
      "anteil": 0.2034,
      "partien": 2071,
+     "cp": -12,
      "antwort": "Bxd3",
      "b": [
       {
@@ -1068,13 +1104,13 @@
        "h": "b1"
       }
      ],
-     "folge": "Qxd3 e6 Ne2 c5",
-     "cp": -12
+     "folge": "Qxd3 e6 Ne2 c5"
     },
     {
      "zug": "Nc3",
      "anteil": 0.094,
      "partien": 957,
+     "cp": -6,
      "antwort": "e6",
      "b": [
       {
@@ -1082,13 +1118,13 @@
        "z": "d5"
       }
      ],
-     "folge": "Bd3 Ne7 Nf3 Bg4",
-     "cp": -6
+     "folge": "Bd3 Ne7 Nf3 Bg4"
     },
     {
      "zug": "f4",
      "anteil": 0.0712,
      "partien": 725,
+     "cp": 9,
      "antwort": "e6",
      "b": [
       {
@@ -1096,13 +1132,13 @@
        "f": "f8"
       }
      ],
-     "folge": "Nf3 c5 Be3 Qb6",
-     "cp": 9
+     "folge": "Nf3 c5 Be3 Qb6"
     },
     {
      "zug": "c3",
      "anteil": 0.0564,
      "partien": 574,
+     "cp": -20,
      "antwort": "e6",
      "b": [
       {
@@ -1110,8 +1146,7 @@
        "f": "f8"
       }
      ],
-     "folge": "Be2 c5 Nf3 Nc6",
-     "cp": -20
+     "folge": "Be2 c5 Nf3 Nc6"
     }
    ],
    "verwertung": {

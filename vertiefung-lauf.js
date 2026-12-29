@@ -24,6 +24,7 @@ export function folgeVersuch(E){const W=Vt.daten(E);if(!W)return null;const T=[]
   z.push([a.zug,de(Vt.satzAnteil(a,E.seite)||'')]);
   z.push([a.antwort,de(Vt.FEST.antwort.replace('{zug}',a.antwort)),{a:pfeil(m2)}]);
   const g=Vt.satzZug(m1.after,a.antwort,a.b,Vt.weg(a)[2]);if(g)z.push(de(g));
+  const st=Vt.satzStaerker(m1.after,a);if(st){z.push(de(st));const g2=Vt.satzZug(m1.after,a.staerker.zug,a.staerker.b);if(g2)z.push(de(g2))}
   if(a.folge&&Vt.spiele(a.folge,m2.after))z.push([a.folge,lage?de(lage):'']);else if(lage)z.push(de(lage));
   T.push({k:de(a.zug),s:E.zuege,z})}
  return{id:'vt-versuch',side:E.seite,titel:Vt.FEST.wegVersuch,teile:T}}
@@ -74,17 +75,20 @@ function sitzung(ctx,warte,Q={},titel=''){let raus=false,vor=null;const weck=[];
   ziehe:async(fen,san,side)=>{await ctx.pause(450);alive();const m=zugIn(fen,san);ctx.B.set(m.after,{side,last:m});ctx.tick?.();return m},
   // eigener Zug: Frage, Eingabe, Vergleich. Richtig -> weiter. Sonst (VT.8 a) das Urteil über den gespielten Zug (Stufe mit
   // Abstand, auch „geht auch“), der Zug und seine Folge auf dem Brett, dann der gesuchte Zug mit Pfeil und erst auf „Weiter“ die
-  // nächste Frage. Ohne Werte nur der gesuchte Zug. -> {ok, ist, m (der gesuchte Zug), stufe|null, wieder (später noch einmal fragen)}
-  selbst:async(fen,soll,side,{frage=Vt.FEST.deinZug,grund=null}={})=>{S.frage(frage);const r=await S.input(side);const ist=r?.m?.san;
+  // nächste Frage. Ohne Werte nur der gesuchte Zug. auch = Züge, die ebenso richtig sind (der stärkere Zug neben dem
+  // Repertoirezug, vt-q1; danach steht der Satz `auchSatz`). -> {ok, ist, m (der gespielte richtige oder der gesuchte Zug), stufe|null, wieder (später noch einmal fragen)}
+  selbst:async(fen,soll,side,{frage=Vt.FEST.deinZug,grund=null,auch=[],auchSatz=null}={})=>{S.frage(frage);const r=await S.input(side);const ist=r?.m?.san;
    const m=zugIn(fen,soll),gr=grund?' '+grund:'';ctx.ask('');
    if(ist==soll){ctx.B.set(m.after,{side,last:m});S.sag(Vt.FEST.richtig+gr,'good');await ctx.pause(600);alive();return{ok:true,ist,m,stufe:'bester',wieder:false}}
+   if(ist&&auch.includes(ist)){const x=zugIn(fen,ist);ctx.B.set(x.after,{side,last:x});S.sag(Vt.FEST.richtig+(auchSatz?' '+auchSatz:''),'good');
+    await ctx.pause(600);alive();return{ok:true,ist,m:x,stufe:'bester',wieder:false}}
    const u=ist?await urteil(fen,ist,Q):null;alive();
    if(u){const x=zugIn(fen,ist);ctx.B.set(x.after,{side,last:x});for(const t of u.saetze)S.sag(t,u.klasse,true);
     const F=u.folge;if(F.length){S.sag(Co.fuell(Vt.FEST.erlaubt,{gegner:side=='w'?'Schwarz':'Weiß'})+' '+(Vt.satzZug(x.after,F[0].san,null,F[2]?.san)||F[0].san+'.'),'',true);
      for(const y of F){await ctx.pause(750);alive();ctx.B.set(y.after,{side,last:y})}await ctx.pause(900);alive()}}
    ctx.B.set(m.after,{side,last:m});ctx.B.arrows?.([[m.from,m.to,'#15781b']]);S.sag(Vt.satzGesucht(soll)+gr,u?.ok?'good':u?.stufe=='spielbar'?'':'trap');
    await S.choose([['Weiter',1,1]]);const wieder=u?u.wieder:true;
-   return{ok:!!u?.ok,ist,m,stufe:u?.stufe??null,wieder,...(wieder?{nochmal:{fen,soll,side,frage,grund}}:{})}},
+   return{ok:!!u?.ok,ist,m,stufe:u?.stufe??null,wieder,...(wieder?{nochmal:{fen,soll,side,frage,grund,auch,auchSatz}}:{})}},
   ende:()=>{ctx.hush?.();ctx.ask('');ctx.line('');ctx.acts([])}};
  return S}
 // Rahmen: Ergebnis {weg, gefragt, richtig, verfehlt:[{fen, soll, ist}], fragen:[{fen, soll, ist, ok, stufe?}], raus}; fragen für VT.5
@@ -96,7 +100,7 @@ async function rahmen(ctx,E,weg,opt,f){const titel=de(Vt.wege(E).find(w=>w.id==w
   if(neu&&r.nochmal)Q.push(r.nochmal)};
  try{ctx.talk?.replaceChildren?.();ctx.ask('');ctx.line(titel);await f(S,zaehle,R);
   if(Q.length)S.sag(Vt.FEST.nochmal);
-  for(const q of Q){S.setze(q.fen,q.side);zaehle(q.fen,q.soll,await S.selbst(q.fen,q.soll,q.side,{frage:q.frage,grund:q.grund}),false)}}catch(e){if(!(e instanceof Raus))throw e;R.raus=true}
+  for(const q of Q){S.setze(q.fen,q.side);zaehle(q.fen,q.soll,await S.selbst(q.fen,q.soll,q.side,{frage:q.frage,grund:q.grund,auch:q.auch,auchSatz:q.auchSatz}),false)}}catch(e){if(!(e instanceof Raus))throw e;R.raus=true}
  S.ende();return R}
 
 // ---------- 4. Die vier Wege
@@ -117,7 +121,7 @@ export const versuch=(ctx,E,opt={})=>rahmen(ctx,E,'versuch',opt,async(S,zaehle)=
  await S.zeige(folgeVersuch(E));S.sag(Vt.FEST.selbstFrage);
  for(const a of W.antworten){const m1=zugIn(W.start,a.zug);S.setze(W.start,side);await S.ziehe(W.start,a.zug,side);
   const g=Vt.satzZug(m1.after,a.antwort,a.b,Vt.weg(a)[2]);
-  zaehle(m1.after,a.antwort,await S.selbst(m1.after,a.antwort,side,{frage:Vt.satzFrage(a,side),grund:g}));
+  zaehle(m1.after,a.antwort,await S.selbst(m1.after,a.antwort,side,{frage:Vt.satzFrage(a,side),grund:g,auch:a.staerker?[a.staerker.zug]:[],auchSatz:Vt.staerkerZeile(m1.after,a)}));
   const P=await VP;S.alive();const L=P&&Vt.ebene(P,zugIn(m1.after,a.antwort).after,side);
   if(L&&!L.ende&&await S.choose([[Vt.FEST.tiefer,1,1],['Weiter',0]]))await zweige(S,P,L,side)}});
 // „Vorteil auskosten“ (unter K.BEQUEM_CP „Wie es weitergeht“): Verwertung vorgespielt, dann selbst gegen die beste Verteidigung
