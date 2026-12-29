@@ -116,3 +116,29 @@ test('Feste Sätze der Fallen-Runde: der Satz aus TASKS CO.3 ohne „Er“, ohne
  for(const k of ['linie','endeFalle','bestanden','nichtBestanden','umgangen','naechste'])assert.ok(feste.includes(Co.FEST[k]),k);
  assert.equal(Co.KNOPF_FALLE.naechste,'Nächste Variante');assert.equal(Co.WAHL.falle,'Zurück zur Falle');
  assert.throws(()=>Co.runde({farbe:'weiss',linie:['d4','e5'],pfad:['e4']},{baum}),/weicht/)});
+
+// Jede Variante jeder Quelle lässt sich mit den Zügen der Linie zu Ende spielen, ohne Rechnung: endet die Linie mit deinem
+// Zug, ist sie bestanden; endet sie mit dem Gegner, wartet die Runde auf deine Antwort (die der Baum oder die Rechnung misst)
+test('Alle Varianten aller Fallen: mit den Zügen der Linie bis zum Ende, ohne Rechnung',async()=>{
+ const F=[...LESSONS.filter(Co.istFallenLektion).map(Co.falleAusLektion),...FOLGEN.map(x=>Co.falleAusFolge(x,baum)),...Co.trapsImRepertoire(traps,baum).map(Co.falleAusTrap)];
+ let n=0,offen=0;
+ for(const f of F)for(const v of Co.varianten(f,{baum,mensch})){n++;const s=Co.runde(Co.falleStart(f,v),{baum,mensch,rechne:nie},{rng:()=>0}),eigen=s.seite;
+  let x;for(let i=0;i<80;i++){x=await s.schritt();if(x.art=='ende'||x.art=='aus')break;if(x.art!='du')continue;if(!x.soll||s.vor.length+s.hist.length>=v.linie.length)break;
+   const r=await s.antworte(v.linie[s.vor.length+s.hist.length]);assert.equal(r.aktion,'weiter',f.id+' '+v.linie.join(' '))}
+  const endetEigen=new Chess(fen(v.linie.slice(0,-1).join(' '))).turn()==eigen;
+  if(endetEigen){assert.ok(['falle','matt'].includes(x.grund),f.id+' '+x.grund+' '+v.linie.join(' '));assert.equal(s.abschluss().bestanden,true,f.id)}
+  else{offen++;assert.equal(x.art,'du',f.id);assert.equal(s.vor.length+s.hist.length,v.linie.length);assert.equal(s.aufLinie,true)}}
+ assert.ok(n>100&&offen>0,`${n} Varianten, ${offen} enden mit dem Gegner`)});
+
+test('Linie endet mit dem Gegner (traps.json, Skandinavisch …Da5 statt …De6): die Antwort zählt – gut bestanden, gezeigt nicht',async()=>{
+ const t=traps.find(x=>x.name.includes('Mieses')),f=Co.falleAusTrap(t),v=Co.varianten(f,{baum,mensch}).find(x=>x.zug=='Qa5');
+ assert.equal(v.linie.at(-1),'Qa5');const fa=fen(v.linie.join(' ')),fb=fen(v.linie.join(' ')+' a3');
+ const W={[epd(fa)]:[{cp:160,pv:uci(fa,'d4 Nf6')},{cp:120,pv:uci(fa,'O-O Nf6')},{cp:100,pv:uci(fa,'Bc4 Nf6')}],[epd(fb)]:[{cp:150,pv:uci(fb,'Nf6')}]};
+ const q={baum,mensch,wert:x=>W[epd(x)]??null,rechne:nie},bis=async s=>{for(;;){const x=await s.schritt();if(x.art!='du')continue;if(s.hist.length>=v.linie.length)return x;await s.antworte(v.linie[s.hist.length])}};
+ let s=Co.runde(Co.falleStart(f,v),q,{rng:()=>0});let x=await bis(s);assert.equal(x.soll,null,'kein Zug der Linie mehr: nichts verraten');
+ assert.equal((await s.antworte('d4')).aktion,'weiter');x=await s.schritt();assert.equal(x.grund,'falle');assert.equal(s.abschluss().bestanden,true);
+ s=Co.runde(Co.falleStart(f,v),q,{rng:()=>0});await bis(s);
+ assert.equal((await s.antworte('a3')).aktion,'nochmal');const r=await s.antworte('a3');assert.equal(r.aktion,'zeigen');assert.equal(r.zug,'d4');
+ x=await s.schritt();assert.equal(x.grund,'falle');assert.equal(s.abschluss().bestanden,false);
+ // ohne Werte zählt die Antwort nicht
+ s=Co.runde(Co.falleStart(f,v),{baum,mensch},{rng:()=>0});await bis(s);await s.antworte('d4');x=await s.schritt();assert.equal(x.grund,'falle');assert.equal(s.abschluss().bestanden,false)});

@@ -42,7 +42,7 @@
   `start.linie` (`falleStart(f, v)`): Coach spielt die Linie (`quelle 'falle'`), Zug der Linie ist Maßstab (`quellen.soll`,
   Urteil `quelle 'linie'`), anderer brauchbarer Zug → Wahl „Zurück zur Falle“, ohne Werte verlässt er die Linie; Ende
   `falle`; `abschluss.bestanden` true/false/null. Pflichtfall Englund: Abzweigung nach 6.Sc3 → …Lb4 (Tb1, Tb3), …Sb4 (Sd4,
-  nach …c5 Tb1), …Da3 (Sb5), je eigene Runde, Zug für Zug getestet (9 Tests, `tests/coachpartie-falle.test.mjs`). Gate grün (732).
+  nach …c5 Tb1), …Da3 (Sb5), je eigene Runde, Zug für Zug getestet; Linie mit Gegnerzug am Ende (69 von 248 Varianten): Antwort zählt, ohne Urteil nicht bestanden; Linie mit Matt am Ende bestanden (11 Tests, `tests/coachpartie-falle.test.mjs`, alle Varianten aller Quellen durchgespielt). Gate grün (734).
 - Vorrat (Spur vr, Antwort 29.12.): wird als Quelle `wert` übergeben – die Werte kommen an einer Stelle herein
   (`zeilen()` in `coachpartie.js`: erst `wert`, dann `rechne`); gerechnet wird nur, was der Vorrat nicht kennt.
 

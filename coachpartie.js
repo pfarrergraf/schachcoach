@@ -281,7 +281,7 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   linie,aufLinie:!!linie,falle:linie?{gezeigt:false,ungeprueft:false,verlassen:false}:null};
  const ply=()=>vor.length+s.hist.length,linienZug=()=>s.aufLinie?linie[ply()]??null:null;
  const uq={...q,system,soll:linie?f=>{const z=linienZug();return z&&epd(f)==epd(s.fen)?{m:z,ok:start.ok?.[epd(f)]||[]}:null}:q.soll},nr=()=>+s.fen.split(' ')[5];
- const ziehen=(san,wer)=>{const ch=new Chess(s.fen),m=ch.move(san);if(s.aufLinie&&linie[ply()]!=m.san)s.aufLinie=false;s.hist.push({fen:s.fen,san:m.san,wer});s.fen=ch.fen();return m};
+ const ziehen=(san,wer)=>{const ch=new Chess(s.fen),m=ch.move(san);if(s.aufLinie&&ply()<linie.length&&linie[ply()]!=m.san)s.aufLinie=false;s.hist.push({fen:s.fen,san:m.san,wer});s.fen=ch.fen();return m};
  const aus=(grund,text)=>{s.ende=grund;return{art:'ende',grund,text}};
  const sollAn=fen=>{const z=linienZug();if(z)return z;const k=knoten(q.baum,fen),e=k&&eigenZug(k.B,k.n,system);return e?Wl.zug(fen,e.m)?.san??null:null};
  s.schritt=async()=>{if(s.ende)return{art:'aus'};if(s.offen)throw new Error('Erst antworten oder wählen');
@@ -289,7 +289,7 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   if(ch.isCheckmate())return aus('matt',FEST.endeMatt);if(ch.isGameOver())return aus('remis',FEST.endeRemis);
   // Fallen-Runde: die Linie ist gespielt und der eigene Zug darauf steht (endet sie mit dem Gegner, nach der Antwort darauf)
   if(s.aufLinie&&ply()>=linie.length&&ch.turn()!=seite)return aus('falle',FEST.endeFalle);
-  if(s.wert!=null&&Math.abs(s.wert)>=K.ENTSCHIEDEN_CP)return aus('entschieden',FEST.endeEntschieden);
+  if(!s.aufLinie&&s.wert!=null&&Math.abs(s.wert)>=K.ENTSCHIEDEN_CP)return aus('entschieden',FEST.endeEntschieden);
   if(ch.turn()!=seite){const fen=s.fen,lz=linienZug(),g=lz?linienGegner(fen,lz,B,s.gesehen):await gegnerZug(fen,q,{rng,gesehen:s.gesehen,farbe,system,mehr,luecken});
    if(!g)return aus('offen',FEST.endeOffen);
    if(!s.gesehen.has(g.schluessel)){s.gesehen.add(g.schluessel);s.neuGesehen.push(g.schluessel)}
@@ -311,13 +311,15 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   const best=x.linie??r.haupt??r.bester,wertVon=z=>z==r.zug?r.cp:z==r.bester&&r.bestCp!=null?r.bestCp:null;
   // Fallen-Runde: ein anderer brauchbarer Zug als der der Linie verlässt die Falle; die Wahl lässt zurück (keine Sackgasse).
   // Ohne Urteil (keine Werte) zählt ein anderer Zug nie als bestanden: die Runde geht ohne Linie weiter
+  // die Antwort auf den letzten Gegnerzug der Linie misst sich am Baum oder an der Rechnung; ohne Urteil zählt sie nicht
+  if(s.aufLinie&&!x.linie&&!r.stufe)s.falle.ungeprueft=true;
   if(x.linie&&r.zug!=x.linie){if(!r.stufe){s.falle.ungeprueft=true;s.aufLinie=false}
    else if(!['ungenau','fehler'].includes(r.stufe)){x.wahlUrteil=r;x.zurueck=x.linie;return{urteil:r,aktion:'wahl',falle:true,versuch:x.versuche.length,zug:x.linie}}}
   // spielbar außerhalb des Baums: keine Hauptvariante, zu der es zurückginge, also weiter
   if(r.stufe=='spielbar'&&r.haupt){x.wahlUrteil=r;return{urteil:r,aktion:'wahl',versuch:x.versuche.length,zug:best}}
   if(r.stufe=='ungenau'||r.stufe=='fehler'){
    if(x.versuche.filter(v=>v.stufe=='ungenau'||v.stufe=='fehler').length<K.VERSUCHE||!best)return{urteil:r,aktion:'nochmal',versuch:x.versuche.length,zug:null};
-   x.gezeigt=true;if(x.linie)s.falle.gezeigt=true;fertig(best,wertVon(best));return{urteil:r,aktion:'zeigen',versuch:x.versuche.length,zug:best,hinweise:x.hinweise}}
+   x.gezeigt=true;if(s.falle)s.falle.gezeigt=true;fertig(best,wertVon(best));return{urteil:r,aktion:'zeigen',versuch:x.versuche.length,zug:best,hinweise:x.hinweise}}
   fertig(r.zug,r.cp);return{urteil:r,aktion:'weiter',versuch:x.versuche.length,zug:r.zug,hinweise:x.hinweise}};
  s.waehle=w=>{const x=s.offen,r=x?.wahlUrteil;if(!r)throw new Error('Keine Wahl offen');if(w!='meine'&&w!='haupt')throw new Error('Wahl: meine oder haupt');
   x.wahl=w;const z=w=='meine'?r.zug:x.zurueck??r.haupt??r.bester;if(w=='meine'&&x.zurueck)s.falle.verlassen=true;fertig(z,z==r.zug?r.cp:z==r.bester?r.bestCp:null);return{zug:z,hinweise:x.hinweise}};
@@ -333,7 +335,8 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   const t=[ab.length?fuell(FEST.abgewichen,{nr:liste([...new Set(ab.map(a=>a.nr))].map(String))}):FEST.treu];
   if(karten.length)t.push(FEST.karten);
   // Fallen-Runde: bestanden, wenn die Linie zu Ende gespielt ist und der Coach keinen Zug zeigen musste; null = per Wahl verlassen
-  const f=s.falle,bestanden=!f?undefined:f.verlassen?null:!f.gezeigt&&!f.ungeprueft&&s.ende=='falle';
+  // (endet die Linie mit Matt oder Remis, steht dieses Ende da, die Linie ist trotzdem gespielt)
+  const f=s.falle,bestanden=!f?undefined:f.verlassen?null:!f.gezeigt&&!f.ungeprueft&&(s.ende=='falle'||s.aufLinie&&ply()>=linie.length&&['matt','remis'].includes(s.ende));
   t.push(!f?FEST.nochEine:bestanden?FEST.bestanden:bestanden===null?FEST.umgangen:FEST.nichtBestanden);
   return{ende:s.ende,zuege:s.zuege.length,abweichungen:ab,merken:merk.slice(0,3),karten,gesehen:s.neuGesehen,bestanden,saetze:t,satz:t.join(' ')}};
  return s}

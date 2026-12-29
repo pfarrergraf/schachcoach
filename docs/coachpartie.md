@@ -217,7 +217,10 @@ Die Runde mit `start.linie`:
   Linie. Ein anderer brauchbarer Zug (bester, gleich, spielbar) verlässt die Falle: Wahl „In meiner Variante weiter“ oder
   „Zurück zur Falle“ (`WAHL.falle`). Ein Zug ohne Urteil (keine Werte) verlässt die Linie und zählt nie als bestanden.
 - Ende `falle` („Hier endet die Variante.“), wenn die Linie gespielt ist und der eigene Zug darauf steht; endet sie mit
-  dem Gegner, nach der Antwort darauf. Das Ende nach Zug 12 bis 15 gilt nur außerhalb der Linie.
+  dem Gegner (gut ein Viertel der Varianten, etwa der beste Zug aus `traps.json`, den der Baum nicht weiterkennt), nach
+  der Antwort darauf: Die misst sich am Baum oder an der Rechnung, wie jeder Zug (zurücknehmen, zeigen); ohne Urteil zählt
+  sie nicht. Endet die Linie mit Matt, bleibt „Matt“ das Ende, bestanden ist sie trotzdem. Das Ende nach Zug 12 bis 15
+  und „entschieden“ gelten nur außerhalb der Linie (Fallen-Stellungen sind oft einseitig).
 - Abschluss mit `bestanden`: `true`, wenn die Linie zu Ende gespielt ist und der Coach keinen Zug zeigen musste
   (Fehlversuche zählen nicht: PLAN 21.5, „nimmt zurück und versucht es neu“); `false` sonst (dieselbe Variante noch
   einmal); `null`, wenn die Wahl die Linie verlassen hat. Letzter Satz entsprechend `bestanden`, `nichtBestanden` oder
