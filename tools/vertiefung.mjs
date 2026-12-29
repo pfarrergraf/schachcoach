@@ -31,6 +31,13 @@
 //    cp = Bewertung nach ihm. Ist er laut moegl (eine MultiPV-Rechnung, also vergleichbar) um mehr als STAERKER_CP schlechter als
 //    der beste Zug dort, steht der unter staerker {zug, d, b?}. Die Fälle meldet der Lauf am Ende (Liste für den Integrator).
 //    Dieselbe Regel gilt für jeden eigenen Zug der Folge nach einer Antwort und der Verwertung (linie, rep): eine Hauptantwort je Stellung.
+// 9. fehler (VT.8 d): Fehler des Gegners der Art 'f' aus Vt.fehler(opt.offen), deren Folge im Vorrat vor dem Gewinn endet: Folge des
+//    Vorrats, dann wie linie (Repertoirezug, sonst Hauptvariante, Tiefe TIEFE) bis FEHLER_FOLGE_MAX Halbzüge; Schluss nach dem eigenen
+//    Zug, an dem der Vorteil greifbar ist (Vt.greifbar), sonst an der letzten ruhigen Stelle (der beste Zug des Gegners schlägt
+//    nichts). Endet sie mit einem eigenen Schlagzug, den der Gegner zurückschlagen könnte, folgt sie dem Zurückschlagen (billigster
+//    Stein) und der Strafe, wenn danach eine ruhige Stelle mit Gewinn kommt (Englund 5.Sxe5 fxe5 6.Dh5+). Gespeichert nur mit Gewinn
+//    auf dem Brett gegenüber der Stellung vor dem Fehler. Ungenauigkeiten ('u') rechnet das
+//    Werkzeug nicht nach: Eröffnungsungenauigkeiten ohne Gewinn im Vorrat sollen fehlen.
 // 6. versuch: Hat der Lernende zuletzt geschlagen und greift eine Antwort das Feld an: zurück. Sonst die erste Antwort ohne
 //    Schlag, deren Stein einen eigenen Stein angreift (der wertvollste): Angriff. Sonst die erste Falle des Gegners. Sonst keiner.
 import fs from 'fs';import path from 'path';import {fileURLToPath,pathToFileURL} from 'url';
@@ -158,8 +165,31 @@ export async function main(){
   for(const [k,fen] of fragen){const L=await alleZuege(fen);if(!L)continue;
    e.moegl[k]={t:R.ALLE_TIEFE,z:L.map(l=>{const c=new Chess(fen),s=[];for(const u of l.pv.slice(0,R.ALLE_PV)){const m=Wl.zug(c.fen(),u);if(!m)break;c.move(m.san);s.push(m.san)}
     return[s[0],l.cp,s.slice(1).join(' ')]})}}
+  // Fehler des Gegners (Regel 9)
+  if(VP){const offen=[],F=[];Vt.fehler(VP,e,{offen});
+   // Schluss ab Index von: nach dem eigenen Zug, an dem der Vorteil greifbar ist, sonst an der letzten ruhigen Stelle -> {n, cp, gegen}
+   const stopp=async(f1,f,von=0)=>{let fen=f1,n=0,cpN=null,gegenN=null;
+    for(let i=0;i<f.length;i++){fen=Wl.zug(fen,f[i]).after;if(i%2||i<von)continue;const c=new Chess(fen),r=c.isGameOver()?null:await an(fen);
+     const gegen=r?sanUci(fen,r.pv[0]):null,cp=c.isCheckmate()?Vt.K.MATT_CP:r?-r.cp:0;
+     if(!(c.isCheckmate()||gegen&&!Wl.zug(fen,gegen).captured))continue;n=i+1;cpN=cp;gegenN=gegen;if(Vt.greifbar(fen,cp,ich,gegen))break}
+    return{n,cp:cpN,gegen:gegenN}};
+   const gewinnt=(f1,f,n,vor)=>{if(!n)return false;const erg=Vt.ergebnis(Vt.spiele(f.slice(0,n),f1).fen,ich,vor);return erg.matt==ich||!erg.matt&&erg.n-Vt.ergebnis(vor,ich).n>0};
+   const MAX=Vt.K.FEHLER_FOLGE_MAX;
+   for(const o of offen.filter(o=>o.k=='f')){const f1=Wl.zug(o.fen,o.zug).after;let f=[],x=f1;
+    for(const z of o.f.slice(0,MAX)){const m=Wl.zug(x,z);if(!m)break;f.push(m.san);x=m.after}
+    f.push(...await linie(x,MAX-f.length));let s=await stopp(f1,f);
+    // Endet die Folge mit einem eigenen Schlagzug, den der Gegner zurückschlagen könnte (Stockfish tut es nicht, weil es mehr kostet),
+    // zeigt sie das Zurückschlagen (der billigste Stein) und die Strafe dafür, wenn danach eine ruhige Stelle mit Gewinn kommt
+    if(s.n){const g=Vt.spiele(f.slice(0,s.n),f1),last=g.zuege.at(-1);
+     const zr=last.captured&&new Chess(g.fen).moves({verbose:true}).filter(v=>v.to==last.to&&v.captured).sort((p,q)=>Bg.WERT[p.piece]-Bg.WERT[q.piece])[0];
+     if(zr&&zr.san!=s.gegen&&s.n+1<MAX){const f2=[...f.slice(0,s.n),zr.san];f2.push(...await linie(Wl.zug(g.fen,zr.san).after,MAX-f2.length));
+      const s2=await stopp(f1,f2,s.n+1);if(s2.n&&gewinnt(f1,f2,s2.n,o.fen))f=f2,s=s2}}
+    const ok=gewinnt(f1,f,s.n,o.fen);
+    console.error('   fehler',o.ab.join(' '),o.zug,ok?f.slice(0,s.n).join(' ')+' '+s.cp:'ohne Gewinn: '+f.join(' '));
+    if(ok)F.push({ab:o.ab.join(' '),zug:o.zug,folge:f.slice(0,s.n).join(' '),cp:s.cp,...(s.gegen?{gegen:s.gegen}:{})})}
+   if(F.length)e.fehler=F}
   // Prüfung
-  const fe=Vt.pruefe(e,key,{openings:O,human:H,traps:T,lektionen:LESSONS,folgen:FOLGEN,person:[NAMEN,PERSON]});
+  const fe=Vt.pruefe(e,key,{openings:O,human:H,traps:T,lektionen:LESSONS,folgen:FOLGEN,person:[NAMEN,PERSON],vorrat:VP});
   if(fe.length){console.error('FEHLER',P.zuege,fe);process.exitCode=1}
   D.e[key]=e}
  E?.close();sichere();

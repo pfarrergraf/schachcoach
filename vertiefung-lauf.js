@@ -141,8 +141,9 @@ export const auskosten=(ctx,E,opt={})=>rahmen(ctx,E,'auskosten',opt,async(S,zaeh
  for(const [i,x] of Vw.schritte.entries()){if(i%2==0){fen=(await S.ziehe(fen,x.zug,side)).after;continue}
   const r=await S.selbst(fen,x.zug,side);zaehle(fen,x.zug,r);fen=r.m.after}
  const l=Vt.satzLage(Vw.cp);S.sag(Vt.ergebnis(fen,side,W.start).satz+(l?' '+l:''));
- const P=await VP;S.alive();if(!P)return;const L=Vt.fehler(P,E);await S.choose([['Weiter',1,1]]);
- if(L.length)await fehlerZeigen(S,E,L);else S.sag(Vt.FEST.fehlerKeine.replace('{gegner}',side=='w'?'Schwarz':'Weiß'))});
+ const P=await VP;S.alive();if(!P)return;const L=Vt.fehler(P,E);
+ // ohne Fehler folgt der Satz fehlerKeine gleich dem Ergebnis, ohne „Weiter“ davor
+ if(L.length){await S.choose([['Weiter',1,1]]);await fehlerZeigen(S,E,L)}else S.sag(Vt.FEST.fehlerKeine.replace('{gegner}',side=='w'?'Schwarz':'Weiß'))});
 // „Fallen und Matts“: zuschauen, dann die Züge der Seite, die mattsetzt oder die Falle stellt, selbst spielen (Brett aus ihrer Sicht)
 export const fallen=(ctx,E,opt={})=>rahmen(ctx,E,'fallen',opt,async(S,zaehle)=>{const W=Vt.daten(E);
  await S.zeige(folgeMatts(E));

@@ -306,20 +306,39 @@ test('VT.8 d: häufige Fehler des Gegners aus dem Vorrat, je mit Weg, eigener An
    assert.ok(Math.abs(g*x.a-f.gewicht)<1e-12,w);
    if(!f.ab.length)assert.ok(!E.antworten.some(a=>a.zug==f.zug),'Fehler im ersten Zug zeigt schon „Was … versuchen kann“');
    // Folge: eigene Antwort = Zug des Baums (Repertoire), spielbar, endet nach einem eigenen Zug, höchstens VERWERTUNG_MAX
-   const f1=zn(fen,f.zug);assert.equal(f.folge[0],Vr.folgezug(P,f1).m,w);assert.equal(f.folge.length%2,1,w);assert.ok(f.folge.length<=Vt.K.VERWERTUNG_MAX);
+   // (aus E.fehler, sf:1: kennt der Vorrat die Stellung nach dem Fehler nicht, beginnt die Folge mit der Folge des Zugs im Vorrat)
+   const f1=zn(fen,f.zug);assert.equal(f.folge[0],Vr.folgezug(P,f1)?.m??Vr.folge(x.f)[0],w);assert.equal(f.folge.length%2,1,w);assert.ok(f.folge.length<=Vt.K.FEHLER_FOLGE_MAX);
+   if(f.sf)assert.ok(E.fehler.some(y=>y.ab==f.ab.join(' ')&&y.zug==f.zug&&y.folge==f.folge.join(' ')&&y.cp==f.cp),w);
    assert.equal(zn(f1,...f.folge),f.ende);assert.deepEqual(f.ergebnis,Vt.ergebnis(f.ende,E.seite,fen));
    if(f.greifbar)assert.ok(Vt.greifbar(f.ende,f.cp,E.seite,null),w);
    // Gewinn auf dem Brett gegenüber der Stellung vor dem Fehler, an einer ruhigen Stelle (kein Zurückschlagen offen)
    assert.ok(f.gewinn>0||f.ergebnis.matt==E.seite,w+': kein Gewinn');assert.equal(f.gewinn,f.ergebnis.n-Vt.ergebnis(fen,E.seite).n);
    assert.ok(Number.isFinite(f.cp)&&Vt.wortVon(f.cp),w+': Lage aus Sicht des Lernenden');assert.ok(!f.grund||f.grund.startsWith(f.folge[0]+' ')&&!/still/.test(f.grund),f.grund)}}
- // Stand im Statusbericht: Englund zwei, London-Hauptlinie einer; London 2...c5 und Caro-Kann keiner (Satz fehlerKeine im Ablauf)
- assert.deepEqual(zahl,{'d4 e5 dxe5':2,'d4 d5 Bf4 c5 e3':0,'d4 d5 Bf4 Nf6 e3 e6 Nf3':1,'e4 c6 d4 d5 e5 Bf5':0});
+ // Stand im Statusbericht: Englund drei, London-Hauptlinie und London 2...c5 je einer; Caro-Kann keiner (Satz fehlerKeine im Ablauf)
+ assert.deepEqual(zahl,{'d4 e5 dxe5':3,'d4 d5 Bf4 c5 e3':1,'d4 d5 Bf4 Nf6 e3 e6 Nf3':1,'e4 c6 d4 d5 e5 Bf5':0});
  // Englund 2...Lc5 3.Sf3 Lxf2+ 4.Kxf2: ein Läufer mehr, greifbar; Eröffnungsungenauigkeiten ohne Gewinn (Dxb2 nach De7) fehlen
- const P=vorrat('london'),E=Object.values(D.e).find(e=>e.zuege=='d4 e5 dxe5'),L=Vt.fehler(P,E),F=L[0];
+ const P=vorrat('london'),E=Object.values(D.e).find(e=>e.zuege=='d4 e5 dxe5'),L=Vt.fehler(P,E),F=L.find(f=>f.zug=='Bxf2+');
  assert.deepEqual([F.ab.join(' '),F.zug,F.k,F.folge.join(' '),F.greifbar,F.gewinn],['Bc5 Nf3','Bxf2+','f','Kxf2',true,2],'Läufer gegen Bauern');
  assert.equal(F.ergebnis.satz,'Am Ende hast du einen Läufer mehr.');assert.ok(!L.some(f=>f.zug=='Qxb2'));
  assert.equal(Vt.satzFehler(F,'w'),'In sechs von hundert Partien spielt Schwarz: Bxf2+. Bxf2+ ist ein Fehler.');
  assert.equal(Vt.satzFehler({zug:'Qxb2',anteil:0.99,k:'u'},'w'),'Fast immer spielt Schwarz: Qxb2. Qxb2 ist ungenau.');
+ // Englund 4...Sxe5: Der Baum des Vorrats endet nach 5.Sxe5 (fxe5 offen); Stockfish rechnet weiter bis zum Turm (E.fehler). Die
+ // Stellung kommt über zwei Wege vor (2...Sc6 und 2...f6), gezeigt wird nur der häufigere
+ const N=L.filter(f=>f.zug=='Nxe5');assert.equal(N.length,1);
+ assert.deepEqual([N[0].ab.join(' '),N[0].folge.join(' '),N[0].sf,N[0].gewinn,N[0].greifbar],['f6 Nf3 Nc6 e4','Nxe5 fxe5 Qh5+ g6 Qxe5+ Qe7 Qxh8',1,5,true]);
+ assert.equal(N[0].ergebnis.satz,'Am Ende hast du einen Turm und einen Bauern mehr.','der Bauer aus dem Gambit zählt mit');
+ // ohne E.fehler fehlt der Fehler und steht in offen (das rechnet das Werkzeug); der Vorrat bleibt erste Quelle
+ const offen=[],ohne=Vt.fehler(P,{...E,fehler:undefined},{offen});assert.ok(!ohne.some(f=>f.zug=='Nxe5'));
+ assert.deepEqual(offen.filter(o=>o.k=='f').map(o=>o.ab.join(' ')+' '+o.zug).sort(),['Nc6 Nf3 f6 e4 Nxe5','f6 Nf3 Nc6 e4 Nxe5']);
+ assert.ok(!Vt.fehler(P,E).some(f=>f.sf&&f.zug!='Nxe5'),'Fehler mit Gewinn im Vorrat kommen aus dem Vorrat');
+ // London 2...c5 3.e3 Sc6 4.Sf3 Db6: der Gewinn des Bauern d5 im 13. Halbzug, ganz aus dem Vorrat
+ const C=Object.values(D.e).find(e=>e.zuege=='d4 d5 Bf4 c5 e3'),[B]=Vt.fehler(P,C);
+ assert.deepEqual([B.ab.join(' '),B.zug,B.sf,B.folge.length,B.folge.at(-1),B.gewinn],['Nc6 Nf3','Qb6',undefined,13,'Qxd5',1]);
+ // pruefe: falsche Einträge in E.fehler fallen auf
+ const S=E.fehler[0],mit=x=>Vt.pruefe({...E,fehler:[{...S,...x}]},null,{vorrat:P});assert.deepEqual(mit({}),[]);
+ assert.ok(mit({zug:'Nxd4'}).some(t=>/nicht legal/.test(t)));assert.ok(mit({folge:'Nxe5 fxe5'}).some(t=>/endet nicht mit dem eigenen Zug/.test(t)));
+ assert.ok(mit({folge:'Nxe5',gegen:'fxe5'}).some(t=>/ruhigen Stelle/.test(t)));assert.ok(mit({folge:'Nd4',gegen:'d6'}).some(t=>/ohne Gewinn|wie der Vorrat/.test(t)));
+ assert.ok(mit({cp:null}).some(t=>/ohne Bewertung/.test(t)));
  // ohne Paket, falsche Seite: nichts
  assert.deepEqual(Vt.fehler(null,E),[]);assert.deepEqual(Vt.fehler({...P,seite:'b'},E),[])});
 test('VT.8 d: Ende der Folge, sobald der Vorteil greifbar ist; Fehler unter FEHLER_MIN und Gewinne, die der Gegner gleich zurückholt, fehlen',()=>{

@@ -214,6 +214,7 @@ test('VT.8 d im Ablauf: nach „Vorteil auskosten“ die häufigen Fehler des Ge
  // Caro-Kann: Der Lernende ist Schwarz, die Fehler macht Weiß
  const C=JSON.parse(fs.readFileSync(new URL('../vorrat/caro.json',import.meta.url))),B=attrappe({E:CARO});await Vl.auskosten(B.ctx,CARO,{...opt,vorrat:C});
  assert.equal(Vt.fehler(C,CARO).length,0);const kein=de(Vt.FEST.fehlerKeine.replace('{gegner}','Weiß'));assert.ok(B.gesagt.includes(kein),'kein Fehler mit Gewinn: das sagt ein Satz');
+ {const j=B.log.indexOf(kein),i=B.log.findLastIndex((t,k)=>k<j&&t.startsWith('Am Ende'));assert.ok(i>=0&&!B.log.slice(i,j).some(t=>t.startsWith('choose:')),'ohne Fehler kein „Weiter“ vor dem Satz')}
  assert.ok(!B.log.includes(de(Vt.FEST.fehlerEin.replace('{gegner}','Weiß'))));gesprochenOk(B.gesagt);
  // ohne Vorrat: wie bisher, das Ergebnis ist der letzte Satz
  const O=attrappe();await Vl.auskosten(O.ctx,ENG,{...opt,vorrat:null});assert.ok(!O.log.includes(ein));assert.ok(!O.log.some(t=>t.startsWith('Einen häufigen')));assert.ok(O.log.at(-1).startsWith('Am Ende'))});
