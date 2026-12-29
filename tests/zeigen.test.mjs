@@ -42,7 +42,7 @@ const REGELN={
   greift:[[()=>zuege('Schwarz antwortet ...Sc6.',NF3),['Nc6']],[()=>zuege('Weiß entwickelt sich (2.Sf3 Sc6).',E4E5),['Nf3','Nc6']]],
   nicht:[[()=>zuege('Schwarz antwortet ...Sc6.',E4E5),[]],[()=>zuege('Das zeigt (7.Lg5 h3) später.',START),[]]]},
  'Rochade, Schach- und Mattzeichen':{
-  greift:[[()=>zuege('Weiß spielt 4.0-0 und dann Lxf7+.',ITAL),['O-O']],[()=>zuege('Jetzt kommt Lxf7+.',ITAL),['Bxf7+']]],
+  greift:[[()=>zuege('Weiß spielt 4.0-0 und dann Lxf7+.',ITAL),['O-O','Bxf7+']],[()=>zuege('Jetzt kommt Lxf7+.',ITAL),['Bxf7+']]],
   nicht:[[()=>zuege('Weiß spielt 0-0.',START),[]],[()=>zuege('Später kommt 0-0-0.',ITAL),[]]]},
  'Matt':{
   greift:[[()=>zuege('4.Dxf7# ist matt.',nach('e4 e5 Bc4 Nc6 Qh5 Nf6')),['Qxf7#']],[()=>zuege('Dxf7#',nach('e4 e5 Bc4 Nc6 Qh5 Nf6')),['Qxf7#']]],
@@ -97,7 +97,32 @@ const REGELN={
   greift:[[()=>[istVariante('Nimmt der Läufer ihn, wird e5 frei.'),istVariante('Nach 3...a6?'),istVariante('Würde Schwarz a6 spielen, folgt Lxc6.')],[true,true,true]],
    [()=>kurz('Nach 3...a6? kommt Lxc6.',VOR_A6)[0].v,true]],
   nicht:[[()=>[istVariante('Nach 10...a6 tauschst du auf d6.'),istVariante('Jetzt tauscht Weiß, dann kommt Sf3.')],[false,false]],[()=>istVariante('Der Springer c6 hält e5 und d4.'),false]]},
+ // ZG.4: Regeln aus der Liste der nicht aufgelösten Wendungen (tools/zeigen-abdeckung.mjs, docs/zeigen.md)
+ 'Pronomen nach einem Zug auf dem Brett':{
+  greift:[[()=>pfeile('Sf6. Er greift e4 an.',SF6,{seite:'w',letzter:'Nf6'}),['f6e4']],
+   // Blickschule (bs-162kpe1): zwei Ziele mit Besitzwort, das zweite nach „und“
+   [()=>pfeile('Sein Springer auf c6 greift deinen Bauern auf a7 und deine Dame auf d8 an.','r1bq1rk1/ppp2ppp/2N5/1BbpP3/4n3/4B3/PPP2PPP/RN1QK2R b KQ - 0 1',{seite:'b',letzter:'Nxc6'}),['c6a7','c6d8']],[()=>pfeile('Mit ...c5 greift Schwarz sofort deinen Bauern d4 an.',nach('d4 d5 Bf4 c5'),{seite:'w'}),['c5d4']]],
+  nicht:[[()=>pfeile('Er greift e4 an.',SF6,{seite:'w'}),[]],[()=>pfeile('Der Läufer e2 deckt f1, und deine Dame auf d1 deckt e1.',nach('e4 e5 Be2 Nc6')),['e2f1','d1e1']],[()=>pfeile('Sf6. Er greift d4 an.',SF6,{seite:'w',letzter:'Nf6'}),[]]]},
+ 'Satz beginnt mit der Beziehung':{
+  greift:[[()=>pfeile('Deckt e5.',NC6,{letzter:'Nc6'}),['c6e5']],[()=>pfeile('Der Springer f3 ist gut entwickelt. Greift e5 an.',NC6),['f3e5']]],
+  nicht:[[()=>pfeile('Wer deckt e5?',NC6,{letzter:'Nc6'}),[]],[()=>pfeile('Deckt e5.',NC6),[]]]},
+ 'Verneinte Beziehung ohne Pfeil':{
+  greift:[[()=>[pfeile('Der Springer c6 deckt e5 nicht mehr.',NC6),pfeile('Der Springer c6 deckt e5.',NC6)],[[],['c6e5']]],[()=>schritte('Kein Läufer deckt b2.',nach('d4 d5 Bf4 c5'))[0].verneint.length,1]],
+  nicht:[[()=>pfeile('Der Springer c6 deckt e5, nicht aber d5.',NC6),['c6e5']],[()=>pfeile('Der Springer f3 greift e5 an, und Schwarz kann nichts tun.',NC6),['f3e5']]]},
+ 'Plan einer Seite (die andere setzt aus)':{
+  greift:[[()=>zuege('Danach folgen Sf3, Lc4 und 0-0.',E4E5),['Nf3','Bc4','O-O']],[()=>schritte('Danach folgen Sf3, Lc4 und 0-0.',E4E5)[0].zuege.map(z=>!!z.plan&&z.variante),[false,true,true]]],
+  nicht:[[()=>zuege('Danach folgen Sf3 oder Lc4.',E4E5),['Nf3']],[()=>zuege('Lg5 fesselt, und dann kommt ...h6, ...g5.',nach('d4 d5 c4 e6 Nc3 Nf6')),['Bg5','h6']]]},
+ 'Drohung und Plan des Gegners':{
+  greift:[[()=>zuege('Jetzt droht ...a6.',nach('e4 e5 Nf3 Nc6 Bb5 Nf6')),['a6']],[()=>zuege('Gegen ...Db6 brauchst du einen Plan.',nach('d4 d5 Bf4 c5 e3 Nc6')),['Qb6']]],
+  nicht:[[()=>zuege('Nach ...c5 hat Schwarz d5 geschwächt.',nach('d4 d5 Bf4 Nf6 e3 e6')),[]],[()=>zuege('Jetzt droht ...a6.',SPAN6),[]]]},
+ 'Figur in Kurzform („den Sc6“)':{
+  greift:[[()=>[pfeile('Der Läufer b5 greift den Sc6 an.',SPAN),figuren('Der Läufer b5 greift den Sc6 an.',SPAN)],[['b5c6'],['b5','c6']]],[()=>pfeile('Der Läufer g5 greift den Sf6 an.',nach('d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7')),['g5f6']]],
+  nicht:[[()=>zuege('Den Lc4 spielst du jetzt.',NC6),['Bc4']],[()=>[figuren('Der Läufer b5 greift den Sd5 an.',SPAN),zuege('Der Läufer b5 greift den Sd5 an.',SPAN)],[['b5'],[]]]]},
+ 'Ziel als Gattung („greift die Dame an“)':{
+  greift:[[()=>pfeile('g6. Er greift die Dame an.','rnbqkbnr/pppp3p/6p1/4p2Q/4P3/8/PPPP1PPP/RNB1KB1R w KQkq - 0 5',{letzter:'g6'}),['g6h5']],[()=>pfeile('Der Läufer b5 greift den Springer an.',SPAN),['b5c6']]],
+  nicht:[[()=>pfeile('Der Springer f3 greift den Läufer an.',ITAL),[]],[()=>pfeile('Der Springer f3 deckt den Bauern.',ITAL),[]]]},
 };
+const SF6=nach('e4 e5 Nf3 Nc6 Bc4 Nf6'),NC6=nach('e4 e5 Nf3 Nc6');
 for(const[name,{greift,nicht}]of Object.entries(REGELN))test('Regel: '+name,()=>{
  assert.ok(greift.length>=2&&nicht.length>=2);
  greift.forEach(([f,soll],i)=>assert.deepEqual(f(),soll,`greift ${i+1}`));nicht.forEach(([f,soll],i)=>assert.deepEqual(f(),soll,`nicht ${i+1}`))});
