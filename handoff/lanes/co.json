@@ -1,22 +1,19 @@
 {
   "lane": "co",
-  "ready": "2ecde195",
-  "ready_base": "d8506063",
+  "ready": "77ec1dc678",
+  "ready_base": "811ca3d",
   "done": false,
-  "waits_on": [
-    "Spur zg / Integrator: zgRoll (app.js) hält nach einer Auto-Vorführung die ältere Blase im Bild; der neueste Satz der Fallen-Runde liegt dann unter den Knöpfen (CO.9 f, siehe wiring; verwandt mit zg-q1)"
-  ],
+  "waits_on": [],
   "wiring": [
     "tools/stimme.mjs: feste Sätze der Coach-Partie aufnehmen, 2 Zeilen: im Import-Block `import {FEST as CO} from '../coachpartie.js';`, hinter den Faustregel-Zeilen `for(const t of Object.values(CO))if(!t.includes('{'))neu('co',t);` (weiter 29 Sätze ohne Platzhalter, nachgezählt nach CO.9: alle neuen Sätze aus CO.9 haben Platzhalter und bleiben stumm; 'Abgewichen bist du in Zug {nr}.' entfällt; davon 28 neu, 'Das ist der beste Zug.' gibt es schon in warum.js)",
-    "app.js zgRoll (Spur zg, CO.9 f, etwa 1 Zeile + TE.7-GRUND): wenn eine Vorführung endet (Klasse 'an' wird gelöscht) oder eine neue Blase nach der vorgeführten kommt, zgSicht auf $('#talk').lastElementChild zurücksetzen und zgRoll() rufen – sonst rollt der ResizeObserver beim Erscheinen der Knöpfe zur alten Blase zurück. Alternativ in zgRoll nach dem Einpassen von el auch die neueste Blase einpassen (die neueste gewinnt vor der vorgeführten Blase). Nachstellen: Eröffnungen → Londoner System (Weiß) → Zeig mir „London 6: Nicht im Autopilot spielen“ → Selbst üben → Variante 1 bis zum Ende spielen (d4, dxe5, Sf3, Lf4, Ld2, Sc3, Sd4, Tb1, Sdb5, a3) bei 390×844: #talk scrollTop 648 von 763, „Der Gegner kann auch anders angreifen. Nächste Variante?“ unter den drei Knöpfen; Vorführungen der Blasen „Zug 7, h3 …“ und „Die Falle war Lc3.“ hielten die Rolle, ank war null.",
     "optional – tests/te.test.mjs TE.10 (Spur te) und sw.js: coachpartie.js lädt warum.js erst bei Bedarf (import() nur mit quellen.warum), TE.10 bleibt grün; offline fehlen nach einem Fassungswechsel nur die Gründe aus warum.js. Wer das will: TE.10 lockern und 'warum.js' in die sw.js-Liste F (1 Zeile Test, 1 Eintrag).",
-    "sw.js: CO.9 ändert nur coachpartie.js und coachpartie-lauf.js (beide schon in der Liste); Fassung C zieht der Integrator."
+    "sw.js: 'vorrat.js' neu in der Dateiliste F (coachpartie.js importiert es fest; schon im ready-Commit). Fassung C zieht der Integrator."
   ],
   "questions": [],
-  "next": "CO.5 Vertiefen an jeder Stelle (TASKS.md CO.5): nach jeder Erklärung dieselbe Zeile „Warum?“ (Kette: Folge, verlockende Züge, Rangliste), „Andere Variante“, „Was wäre, wenn …“ (eigenen Zug aufs Brett, prüfen lassen), „Selbst spielen“, „Weiter“ – als Funktion (z. B. vertiefen(ctx, stelle, quellen) in coachpartie-lauf.js), die auch andere Abläufe rufen können; in spiele() (Coach-Partie und Fallen-Runde) nach dem Urteil einbauen; jedes Angebot kehrt zur Stelle zurück. CO.9 a–e sind fertig (Stand im Statusbericht), CO.9 bleibt unabgehakt bis zum zgRoll-Fix (waits_on/wiring); danach Browserprüfung wiederholen: python3 -m http.server 8981 --bind 127.0.0.1 im Worktree, Playwright aus ~/.npm/_npx/fd3bca3c548369c0/node_modules (passt zu chromium_headless_shell-1187), 390×844, Zug per Mausklick auf Feldmitte von #board (Tippen: Feld, dann Ziel), Ablauf wie im wiring-Eintrag, am Ende prüfen: letzte Blase von #talk ganz über #acts. Dann CO.9 abhaken. Merken für CO.6: abschluss.karten wird noch nicht verbucht; Heute-'fällig' hängt bis CO.6 an Kofferpacken-Fälligkeit. TE.7: jeder Zuwachs in app.js -> GRUND nachziehen. Vor ready main hereinholen.",
+  "next": "CO.5 Vertiefen an jeder Stelle (TASKS.md CO.5): nach jeder Erklärung dieselbe Zeile „Warum?“ (Kette: Folge, verlockende Züge, Rangliste), „Andere Variante“, „Was wäre, wenn …“ (eigenen Zug aufs Brett, prüfen lassen), „Selbst spielen“, „Weiter“ – als Funktion (z. B. vertiefen(ctx, stelle, quellen) in coachpartie-lauf.js), die auch andere Abläufe rufen können; in coachLauf/fallenLauf nach dem Urteil einbauen; jedes Angebot kehrt zur Stelle zurück. Quellen dafür: Vorrat zuerst (q.wert/q.vorrat aus vorratQuellen, eingebaut über mitVorrat in app.js coLauf; Gründe r und Fallen fa des Vorrats sind noch nicht genutzt – Kandidat für „Warum?“ über Vo.einordnen), sonst Rechnung. Danach CO.6 (abschluss.karten verbuchen; Heute-'fällig' hängt bis dahin an Kofferpacken), CO.7 Browserprüfung (python3 -m http.server 8981 --bind 127.0.0.1, Playwright aus ~/.npm/_npx/fd3bca3c548369c0/node_modules, 390×844). TE.7 hat jetzt eine feste Obergrenze (200 kB), nichts mehr nachziehen. Vor ready main hereinholen.",
   "round": {
-    "turns": 110,
-    "minutes": 95,
-    "account": "c1"
+    "turns": 45,
+    "minutes": 40,
+    "account": "c3"
   }
 }
