@@ -1,15 +1,21 @@
 {
  "lane": "ma",
- "ready": "5a68aa7",
- "ready_base": "502e92c",
+ "ready": "58eddeb",
+ "ready_base": "b8a6147",
  "done": false,
  "waits_on": [],
- "wiring": [],
+ "wiring": [
+  {
+   "datei": "sw.js",
+   "was": "Cache-Nummer C von 'sc-55' auf die nächste Nummer und FASSUNG in app.js gleich setzen (tools/check.mjs verlangt Gleichheit), weil Liste F um mitdenken.js und mitdenken-lauf.js gewachsen ist",
+   "zeilen": 2
+  }
+ ],
  "questions": [],
- "next": "MA.3 Einbau in Partie gegen den Coach (play in app.js), Coach-Partie (coachpartie-lauf.js) und Sparring (baum.js): Schalter „Laut mitdenken“ vor dem Start, nur wenn A.angeboten() aus mitdenken-lauf.js einen Schlüssel liefert, Wahl gemerkt (localStorage über Zu.sk). Start über A.aufnahme({art:'spiel'|'coach'|'sparring',melde}) + a.start() + A.anzeige(a); a.setze({seite,fen}) am Start; je Zug a.zug({ply,san,vor:FEN vor dem Zug}); Coach spricht → a.coach(true/false) (voice.js nur Beginn/Ende melden, falls onseg nicht reicht); einmal zu Beginn die Einladung „Sag, was der Gegner will, welche Züge du siehst und warum du dich entscheidest.“, danach keine Rückmeldung; am Partieende a.setze({ergebnis}) und await a.stopp(). sw.js Liste F: mitdenken.js und mitdenken-lauf.js ergänzen (nicht mitdenken.pub, Cache-Nummer nicht ändern). Tests tests/ma-einbau.test.mjs (Quelltextprüfung der Haken + Ablauf mit Fakes wie in tests/ma-aufnahme.test.mjs). MIME-Texte mit Schrägstrich nur per Edit/Write schreiben (Hook).",
+ "next": "MA.4 Liste der Aufnahmen nach der Partie und unter „Ich“: Datum, Dauer, Übergabestand aus speicher().liste(); anhören (speicher().ton(id) als Blob mit mime); löschen mit Rückfrage (speicher().loeschen); „An den PC geben“ über navigator.share({files}) mit verschlüsselter Datei (M.packen(kopf, ton) → M.verschluesseln(paket, pub), Name M.dateiname(new Date(beginn))), sonst Download; danach uebergeben:true im Satz (speicher().merke); Speicherbedarf (Summe der Stücke, navigator.storage.estimate). Funktionen in mitdenken-lauf.js mit Parametern für Fakes, Haken in app.js klein (Ich-Seite, nach Md.aus in game/ernstGame ein Hinweis). Tests tests/ma-liste.test.mjs mit den Attrappen aus tests/ma-fakes.mjs. MIME-Texte mit Schrägstrich nur per Edit/Write schreiben (Hook).",
  "round": {
-  "turns": 30,
-  "minutes": 35,
+  "turns": 75,
+  "minutes": 80,
   "account": "c1"
  }
 }

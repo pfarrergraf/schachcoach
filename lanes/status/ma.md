@@ -22,9 +22,23 @@
   (Doku markiert es als ungeprüft); bei 390 px liegt das Zeichen über dem Titel zwischen Zurück und Ton – breitester Fall
   „Aufnahme pausiert 12:34“ prüfen.
 
+- **MA.3 erledigt** (0172fc2, Nachbesserung 58eddeb): Einbau in Partie (`game` in app.js, art `spiel`), Coach-Partie (`coachLauf`,
+  `fallenLauf`, art `coach`) und Sparring (`baumSparring`, art `sparring`). Schalter gemerkt (`Zu.sk('sc-mitdenken-an')`) auf
+  der Seite „Partie“, unter dem Üben-Abschnitt der Eröffnungsseite und im Sparring-Menü; Schlüssel einmal beim Start
+  (`vorab`). Eine Aufnahme je Partie bzw. Runde (sonst überschriebe der Halbzug der nächsten Runde die vorige). Start im
+  Antippen (Partie vor dem ersten `await`, Coach/Sparring per Vorstart in app.js, die Runde übernimmt ihn), erster Zug wartet
+  auf die Freigabe; Abbruch während der Freigabe hinterlässt nichts. `ply` aus der FEN vor dem Zug (1. e4 = 1), eigener Zug
+  gleich nach der Eingabe. Coach-Zeiten über neues `V.opt.spricht` (voice.js: Beginn/Ende jedes Clips, auch bei `hush`).
+  Einladung einmal je Aufnahme. Ende mit PGN-Ergebnis (Partie), jeder `tab()`/`start()` beendet eine laufende Aufnahme.
+  `sw.js` Liste F: `mitdenken.js`, `mitdenken-lauf.js`. Test-Attrappen nach `tests/ma-fakes.mjs`, neue Tests
+  `tests/ma-einbau.test.mjs` (15). Auch der Ernstfall mit Uhr nimmt auf; „Selbst spielen“ in der Vertiefung zählt nicht;
+  ein verweigerter Vorstart fragt nicht zweimal. Gate grün (siehe Beiblatt).
+- **Für den Integrator:** `sw.js` hat zwei neue Einträge in F, die Cache-Nummer (`sc-55`, `FASSUNG` in app.js) habe ich
+  nicht geändert – sie muss beim Merge hochgezählt werden, sonst laden installierte Apps die neuen Module nicht aus dem Cache.
+
 ## Nächster Schritt
 
-MA.3 Einbau: Schalter „Laut mitdenken“ vor dem Start von Partie (`play` in app.js), Coach-Partie (`coachpartie-lauf.js`)
-und Sparring (`baum.js`), gemerkt (localStorage über `Zu.sk`). Je Zug `a.zug({ply,san,vor})`, beim Sprechen des Coachs
-`a.coach(true/false)` (voice.js nur, falls `onseg` nicht reicht), zu Beginn einmal die Einladung zum Denken, am Ende
-`a.setze({ergebnis})` und `a.stopp()`. `sw.js` Liste F: `mitdenken.js`, `mitdenken-lauf.js` (nicht `mitdenken.pub`).
+MA.4 Liste der Aufnahmen: nach der Partie und unter „Ich“ (Datum, Dauer, Übergabestand), anhören (`speicher().ton(id)` als
+Blob mit `mime`), löschen mit Rückfrage, „An den PC geben“ über `navigator.share` mit Datei (sonst Download), immer
+verschlüsselt (`M.packen(kopf, ton)` → `M.verschluesseln(paket, pub)`, Name `M.dateiname`), danach `uebergeben:true` im
+Satz der DB; Speicherbedarf (`navigator.storage.estimate` und Summe der Stücke). Tests mit den Attrappen aus `tests/ma-fakes.mjs`.
