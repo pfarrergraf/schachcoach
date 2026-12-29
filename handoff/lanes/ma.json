@@ -5,11 +5,7 @@
  "done": false,
  "waits_on": [],
  "wiring": [
-  {
-   "datei": "sw.js",
-   "was": "Cache-Nummer C von 'sc-55' auf die nächste Nummer und FASSUNG in app.js gleich setzen (tools/check.mjs verlangt Gleichheit), weil Liste F um mitdenken.js und mitdenken-lauf.js gewachsen ist",
-   "zeilen": 2
-  }
+  "sw.js + app.js: Cache-Nummer C in sw.js von 'sc-55' auf die nächste Nummer und FASSUNG in app.js gleich setzen (tools/check.mjs verlangt Gleichheit), weil Liste F um mitdenken.js und mitdenken-lauf.js gewachsen ist – 2 Zeilen"
  ],
  "questions": [],
  "next": "MA.4 Liste der Aufnahmen nach der Partie und unter „Ich“: Datum, Dauer, Übergabestand aus speicher().liste(); anhören (speicher().ton(id) als Blob mit mime); löschen mit Rückfrage (speicher().loeschen); „An den PC geben“ über navigator.share({files}) mit verschlüsselter Datei (M.packen(kopf, ton) → M.verschluesseln(paket, pub), Name M.dateiname(new Date(beginn))), sonst Download; danach uebergeben:true im Satz (speicher().merke); Speicherbedarf (Summe der Stücke, navigator.storage.estimate). Funktionen in mitdenken-lauf.js mit Parametern für Fakes, Haken in app.js klein (Ich-Seite, nach Md.aus in game/ernstGame ein Hinweis). Tests tests/ma-liste.test.mjs mit den Attrappen aus tests/ma-fakes.mjs. MIME-Texte mit Schrägstrich nur per Edit/Write schreiben (Hook).",
