@@ -1,16 +1,18 @@
 // KA.2: die drei Pilot-Endspiele (n-turmmatt, n-schluesselfelder, n-lucena) gegen die Tablebase-Daten der Liste (kurse/plan/endspiele.json, Spur kn).
-// Werte stammen aus der Liste (Sicht am Zug, hier umgerechnet auf Weiß), nur wo sie fehlen aus Stockfish (kurs-pruef --wert).
+// Werte stammen aus der Tablebase (Sicht am Zug, hier umgerechnet auf Weiß), nur wo sie fehlen aus Stockfish (kurs-pruef --wert).
+// Die vollen Tabellen liegen seit kn d6213e8 außerhalb des Repos (TB_ABLAGE, node tools/kurs-tb.mjs --pilot); fehlen sie, laufen die Tablebase-Tests nicht.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';
+import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE} from '../tools/kurs-tb.mjs';import path from 'node:path';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
 const IDS=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json'),sprueche=lies('kurse/merksprueche.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
-// Tablebase der Liste: Stellung -> {tb, dtz, dtm} aus Sicht der Seite am Zug, dazu jedes Kind über die Zugliste
-function tb(id){const S=P(id).stellungen,T={},Z={};for(const [k,v] of Object.entries(S)){T[k]=v;Z[k]=v.zuege||[]}
+// Tablebase der Ablage: Stellung -> {tb, dtz, dtm} aus Sicht der Seite am Zug, dazu jedes Kind über die Zugliste
+const ablage=id=>{try{return JSON.parse(fs.readFileSync(path.join(TB_ABLAGE,id+'.json'),'utf8'))}catch{return null}};
+function tb(id){const S=ablage(id)?.stellungen;if(!S)return null;const T={},Z={};for(const [k,v] of Object.entries(S)){T[k]=v;Z[k]=v.zuege||[]}
  for(const v of Object.values(S))for(const z of v.zuege||[]){const c=new Chess(v.fen);c.move(z.san);const e=Ku.epd(c.fen());T[e]??=z}
  return{T,Z}}
-const TB=Object.fromEntries(IDS.map(id=>[id,tb(id)]));
+const TB=Object.fromEntries(IDS.map(id=>[id,tb(id)])),ohneTB=IDS.some(id=>!TB[id])&&'externe Tablebase-Ablage fehlt: '+TB_ABLAGE;
 const weiss=(fen,t)=>{const s=fen.split(' ')[1]=='w';return s?t.tb:{win:'loss',loss:'win',draw:'draw'}[t.tb]};
 
 test('Pilot-Endspiele: Prüfung ohne Fehler, Werte vollständig, nur der bekannte Hinweis',()=>{
@@ -19,12 +21,12 @@ test('Pilot-Endspiele: Prüfung ohne Fehler, Werte vollständig, nur der bekannt
   const H=Ku.hinweise(K[id],{sprueche,stufen:{k:{}},kurse:K});
   assert.ok(H.every(h=>/^muster-Verweis m-[a-z-]+: kein Musterkurs/.test(h)),id+': '+H.join(' | '))}});
 
-test('Werte mit tb stimmen mit der Tablebase der Liste überein (umgerechnet auf Weiß)',()=>{
- for(const id of IDS){let n=0;for(const [e,v] of Object.entries(W[id].k)){if(!v.tb)continue;const t=TB[id].T[e];assert.ok(t,`${id}: ${e} nicht in der Liste`);
+test('Werte mit tb stimmen mit der Tablebase der Ablage überein (umgerechnet auf Weiß)',{skip:ohneTB},()=>{
+ for(const id of IDS){let n=0;for(const [e,v] of Object.entries(W[id].k)){if(!v.tb)continue;const t=TB[id].T[e];assert.ok(t,`${id}: ${e} nicht in der Ablage`);
    assert.equal(v.tb,weiss(e,t),`${id}: ${e}`);const s=e.split(' ')[1]=='w'?1:-1;if(t.dtm!=null)assert.equal(v.dtm,s*t.dtm||0,`${id}: dtm ${e}`);n++}
   assert.ok(n>=25,id+': zu wenige Tablebase-Werte')}});
 
-test('Fragen: gesuchter Zug und ok gewinnen, w gewinnt nicht; jeder andere gewinnende Zug steht in ok (sonst wäre sonst falsch)',()=>{
+test('Fragen: gesuchter Zug und ok gewinnen, w gewinnt nicht; jeder andere gewinnende Zug steht in ok (sonst wäre sonst falsch)',{skip:ohneTB},()=>{
  for(const id of IDS){for(const b of Ku.bilder(K[id]).filter(b=>b.frage)){const Q=b.frage,e=Ku.epd(Q.fen),zl=TB[id].Z[e],m=ohne(Q.m),ok=Object.keys(Q.ok||{}),w=Object.keys(Q.w||{});
    const sieg=san=>{const c=new Chess(Q.fen);c.move(san);const v=Ku.wertVon(W[id],c.fen());return c.isCheckmate()||(v!=null&&(Q.seite=='w'?v:-v)>=9000)};
    assert.ok(sieg(m),`${id} ${Q.q}: ${m} gewinnt nicht`);for(const s of ok)assert.ok(sieg(s),`${id}: ok ${s} gewinnt nicht`);for(const s of w)assert.ok(!sieg(s),`${id}: w ${s} gewinnt doch`);
@@ -34,9 +36,9 @@ test('Fragen: gesuchter Zug und ok gewinnen, w gewinnt nicht; jeder andere gewin
     else assert.ok(rest.every(s=>!gew.includes(s)),`${id} ${Q.q}: ${rest.filter(s=>gew.includes(s))} gewinnt, steht aber nicht in ok`)}
    else assert.ok(new Chess(Q.fen).moves().every(s=>[m,...ok,...w].includes(s)),`${id} ${Q.q}: ohne Zugliste müssen alle Züge erklärt sein`)}}});
 
-test('Herkunft T nur, wo die Tablebase-Liste den Zug aus genau dieser Stellung kennt',()=>{
+test('Herkunft T nur, wo die Tablebase-Ablage den Zug aus genau dieser Stellung kennt',{skip:ohneTB},()=>{
  for(const id of IDS){let n=0;for(const b of Ku.bilder(K[id])){if(!b.zug||b.hk!='T')continue;const zl=TB[id].Z[Ku.epd(b.zug.before)];
-   assert.ok(zl?.some(z=>z.san==b.zug.san),`${id}: ${b.zug.san} trägt T, aber die Liste hat keine Zugliste dafür`);n++}
+   assert.ok(zl?.some(z=>z.san==b.zug.san),`${id}: ${b.zug.san} trägt T, aber die Ablage hat keine Zugliste dafür`);n++}
   assert.ok(n>=10,id+': zu wenige T-Züge geprüft')}});
 
 test('Endspiele: Stufe, Merkspruch, Titel und Stellung wie in endspiele.js, Übung mit dem Baum der Liste',()=>{
