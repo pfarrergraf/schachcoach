@@ -188,7 +188,7 @@ export function elternDaten({stand,S,gruppe,karten=null,heute,plan=null,tag=null
  return{sitzt:ST,pruefung:e?.kann?.length?e.kann.map(themaName):null,naechster:n,hilfe:[...(HILFE[n.art==='spielen'&&!n.heute?6:jetzt?.id]||HILFE[0]),...HILFE_IMMER],
   wdh:karten?Object.values(karten.karten||{}).filter(c=>c?.typ==='kind').length:0,minuten:minutenJeTag(stand,heute),
   turnier:{datum:t?.datum||'',minuten:t?.minuten||15,rest,plan:rest!=null&&rest>=1?plan:null,min:plusTage(heute,TURNIER_MIN),max:plusTage(heute,TURNIER_MAX)},
-  warnen:stand.partie?.warnen!==false}}
+  warnen:stand.partie?.warnen!==false,uhr:stand.partie?.uhr!==false}}
 const plural=(n,e,m)=>`${n} ${n===1?e:m}`;
 const bausteinText=b=>`${plural(b.minuten,'Minute','Minuten')} ${TYP[b.typ]||b.typ}${b.thema&&b.typ!=='leicht'&&b.typ!=='partie'?` (${themaName(b.thema)})`:''}`;
 export function elternHtml(m){const N=m.naechster,T=m.turnier,sum=m.minuten.reduce((a,x)=>a+x.min,0),plan=T.plan||[];
@@ -212,6 +212,8 @@ export function elternHtml(m){const N=m.naechster,T=m.turnier,sum=m.minuten.redu
  ${plan.length?`<h4 class="ke-unter">Die nächsten sieben Tage</h4><ul class="ke-tage">${plan.slice(0,7).map(p=>`<li><b>${wt(p.tag)} ${kurz(p.tag)}</b> ${p.bausteine.length?p.bausteine.map(bausteinText).join(', '):'frei'}</li>`).join('')}</ul>`:''}
  <h3 class="sec">Warnung in der Partie</h3><p class="ke-satz">Ist sie an, warnt die App höchstens dreimal je Partie vor einem groben Fehler und nennt den Grund, nicht den besseren Zug. Ihr Kind darf den Zug dann zurücknehmen.</p>
  <button class="zg-gross ke-schalter" data-ke="warnen" role="switch" aria-checked="${m.warnen}">Warnung: ${m.warnen?'an':'aus'}</button>
+ <h3 class="sec">Uhr in der Partie</h3><p class="ke-satz">Ist sie an, kann Ihr Kind vor jeder Partie mit Uhr spielen: zehn Minuten je Seite, ohne Rot und ohne Blinken. Ist die Zeit um, endet die Partie ruhig, und die Stärke des Gegners bleibt gleich. Steht im Trainingsplan eine Partie zur Uhr, ist sie vorgewählt.</p>
+ <button class="zg-gross ke-schalter" data-ke="uhr" role="switch" aria-checked="${m.uhr}">Uhr: ${m.uhr?'an':'aus'}</button>
  <h3 class="sec">Sichern und mitnehmen</h3><p class="ke-satz">Der Code enthält den ganzen Stand dieses Zugangs. Auf einem anderen Gerät im selben Zugang unter „Für Eltern“ einfügen; er ersetzt den Stand dort.</p>
  <textarea id="ke-code" rows="3" aria-label="Code"></textarea><div class="zg-reihe"><button class="zg-gross" data-ke="export">Code kopieren</button><button class="zg-gross zg-leise" data-ke="import">Code übernehmen</button></div><p class="ke-satz" role="status" id="ke-cm"></p>
  <h3 class="sec">Zugänge</h3><div class="zg-reihe"><button class="zg-gross zg-leise" data-ke="zugaenge">Zugänge verwalten</button></div></div>`}
@@ -284,7 +286,7 @@ export function einrichten(ctx){const{S,save,vo,V}=ctx,seite=document.querySelec
    if(d&&!(r>=1&&r<=TURNIER_MAX)){const e=seite.querySelector('#ke-tm');if(e)e.textContent='Bitte einen Tag in den nächsten drei Monaten wählen.';seite.querySelector('#ke-datum').value=s.turnier?.datum||'';return}
    schreibenStand({...s,turnier:d?{datum:d,minuten:m}:null});neuPlan();malen()};
   elternKlick=async b=>{const k=b.dataset.ke,cm=t=>{const e=seite.querySelector('#ke-cm');if(e)e.textContent=t};
-   if(k==='warnen'){const s=lesen(),p=s.partie||{};schreibenStand({...s,partie:{...p,warnen:p.warnen===false}});return malen()}
+   if(k==='warnen'||k==='uhr'){const s=lesen(),p=s.partie||{};schreibenStand({...s,partie:{...p,[k]:p[k]===false}});return malen()}
    if(k==='zugaenge')return Zu.verwalten({ohneHuerde:true});
    if(k==='export'){const x=Zu.exportieren(globalThis.localStorage,Zu.AKT),t=seite.querySelector('#ke-code');t.value=x;try{await navigator.clipboard.writeText(x);cm('Kopiert.')}catch{t.select();cm('Bitte den Code markieren und kopieren.')}return}
    if(k==='import'){try{Zu.importieren(globalThis.localStorage,Zu.AKT,seite.querySelector('#ke-code').value);cm('Übernommen. Die App lädt neu.');setTimeout(()=>location.reload(),600)}catch(e){cm(e.message)}}}};

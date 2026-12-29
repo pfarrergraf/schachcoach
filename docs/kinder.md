@@ -112,8 +112,15 @@ nächsten Lektion kommen die fälligen Karten, höchstens zwei, nur diese eine S
   eine verlorene Figur, eine freie Figur, die stehen blieb, sein Schlag, sonst „Was will er?“), beide aus dieser Partie, auf
   dem Brett. Bei der verlorenen und der freien Figur ein Versuch am Brett („Weiter“ überspringt). Dann „Noch eine Partie“
   oder „Zum Start“.
-- Stand: `partie: {staerke, farbe (die letzte), warnen}` im Stand des Kindes. Stärke 6 bis 8 rechnen mit der Engine
-  (`analyse` aus app.js); ohne sie spielt der Gegner wie Stärke 5.
+- Uhr (KZ.11 d) als Wahl, ohne Druck: vor der Partie „Spielen wir mit Uhr oder ohne?“ mit „Mit Uhr“ und „Ohne Uhr“.
+  Vorgewählt ist „Ohne Uhr“, beim Baustein Partie zur Uhr aus dem Trainingsplan (`h.schritt` mit `heute:'partie'`,
+  `thema:'uhr'`) „Mit Uhr“. Je Seite `UHR_MIN` = 10 Minuten; es läuft nur die Zeit der Seite am Zug, die des Gegners mit
+  seiner Denkzeit. Anzeige als ruhige Statuszeile „Du 9:30 · Er 10:00“ (Minuten:Sekunden, ohne Rot, ohne Blinken, nicht
+  gesprochen). Ist eine Zeit um, endet die Partie ruhig („Die Zeit ist um. Die Partie ist vorbei.“ bzw. „Seine Zeit ist
+  um. …“; ein Zug nach Ablauf zählt nicht), die Stärke bleibt gleich, sie zählt als Baustein `partie`, der Rückblick
+  folgt wie sonst. Die Elternseite schaltet die Uhr ab („Uhr: an/aus“, Standard an); dann fragt die App nicht.
+- Stand: `partie: {staerke, farbe (die letzte), warnen, uhr}` im Stand des Kindes (`uhr:false` nur, wenn die Eltern sie
+  abgeschaltet haben). Stärke 6 bis 8 rechnen mit der Engine (`analyse` aus app.js); ohne sie spielt der Gegner wie Stärke 5.
 
 ## Rätsel (KZ.11 b, `aufgaben` in `kinder/lauf.js`)
 
@@ -150,7 +157,7 @@ Danach eine Seite für Erwachsene, nicht gesprochen (braucht keine Clips). Jede 
 - Turnier: Tag (bis drei Monate voraus) und Minuten je Tag; der Plan kommt aus `kinder/turnier.js` `plan()` (KG.5), bis dahin aus
   `probePlan` in derselben Form: jeder siebte Tag frei, Partien mit Uhr ab vier Wochen vorher, die letzte Woche kürzer, am Tag davor nur
   Leichtes. Gezeigt werden die nächsten sieben Tage und ein Satz mit Zahl der Tage und Übungstage.
-- Schalter Warnung (`partie.warnen`), Sichern und mitnehmen: `Zu.exportieren`/`Zu.importieren` nehmen alle Schlüssel des Zugangs
+- Schalter Warnung (`partie.warnen`) und Uhr (`partie.uhr`, KZ.11 d), Sichern und mitnehmen: `Zu.exportieren`/`Zu.importieren` nehmen alle Schlüssel des Zugangs
   (`…@<id>`) als Code mit; der Import ersetzt den Stand ganz, ein fremder oder kaputter Code ändert nichts, danach lädt die App neu. Die
   Partien-Datenbank gehört nicht dazu.
 - Zugänge verwalten (ohne zweite Hürde, `Zu.verwalten({ohneHuerde:true})`).

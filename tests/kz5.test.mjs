@@ -53,7 +53,7 @@ const DAME='r3k3/8/8/8/8/8/8/3QK3 w - - 0 1';
 test('KZ.5 Warnung vor einem groben Fehler: Grund, Felder auf dem Brett, Zurücknehmen stellt die Stellung wieder her',async()=>{const st=speicher({[Zu.sk(K.STAND)]:STAND()});
  const b=buehne({st,fen:DAME,zuege:[{san:'Qa4'},{wahl:KN.zurueck},{knopf:KN.aufhoeren}]});await L.spielen(b.h);
  const w=b.log.say.find(x=>x[1]==='trap');assert.ok(w,'gewarnt');assert.equal(typeof w[0],'string','Text je Altersgruppe aufgelöst');assert.doesNotMatch(w[0],/[a-h][1-8]/,'der Grund, nicht der bessere Zug');
- assert.ok(b.log.hints.some(x=>x.length),'Felder markiert');assert.equal(b.log.fens.at(-1),DAME,'zurückgenommen');assert.deepEqual(b.log.choose[0],[KN.zurueck,KN.weiter])});
+ assert.ok(b.log.hints.some(x=>x.length),'Felder markiert');assert.equal(b.log.fens.at(-1),DAME,'zurückgenommen');assert.deepEqual(b.log.choose.find(x=>x.includes(KN.zurueck)),[KN.zurueck,KN.weiter])});
 
 test('KZ.5 Warnung abstellbar (gespeichert) und höchstens dreimal je Partie',async()=>{let st=speicher({[Zu.sk(K.STAND)]:STAND()});
  let b=buehne({st,fen:DAME,zuege:[{knopf:KN.warnAus},{san:'Qa4'},{knopf:KN.aufhoeren}]});await L.spielen(b.h);

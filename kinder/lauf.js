@@ -347,11 +347,16 @@ export const lektion=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??
 // h.fen (nur Tests): Startstellung; h.rng: Zufall des Gegners; c.analyse (falls da): Engine für Stärke 6 bis 8 (antwortet sie nicht,
 // zieht der Gegner wie Stärke 5).
 // Als Baustein partie des Tages (KZ.11 c) zählt eine Partie, die zu Ende ging oder nach PARTIE_ZUEGE eigenen Zügen aufgehört wurde
-export const WARN_MAX=3,MIN_RUECK=2,PARTIE_ZUEGE=10;
+// Uhr (KZ.11 d): ist partie.uhr nicht aus (Elternseite), fragt die App vor der Partie „mit Uhr oder ohne?“; vorgewählt ist die Uhr nur beim
+// Plan-Baustein partie mit Thema uhr (h.schritt). UHR_MIN Minuten je Seite, es läuft nur die Zeit der Seite am Zug (seine mit seiner
+// Denkzeit), Anzeige ruhig als Statuszeile. Ist eine Zeit um, endet die Partie ruhig (Ergebnis zeit bzw. zeitEr), die Stärke bleibt.
+// h.jetzt (Tests): Uhrzeit; h.takt: Abstand der Anzeige in ms.
+export const WARN_MAX=3,MIN_RUECK=2,PARTIE_ZUEGE=10,UHR_MIN=10;
 export const PSATZ={start:'Wir spielen eine Partie. Du spielst mit Weiß.',startS:'Wir spielen eine Partie. Du spielst mit Schwarz.',
  leichter:'Gut, ich spiele jetzt etwas leichter.',schwerer:'Gut, ich spiele jetzt etwas stärker.',
  sieg:'Matt! Du hast gewonnen.',niederlage:'Matt. Diesmal hat er gewonnen.',patt:'Patt. Das ist unentschieden.',remis:'Unentschieden. Keiner hat gewonnen.',
- aufgehoert:'Gut, wir hören hier auf.',staerker:'Beim nächsten Mal spielt er etwas stärker.',schwaecher:'Beim nächsten Mal spielt er etwas leichter.',
+ aufgehoert:'Gut, wir hören hier auf.',zeit:'Die Zeit ist um. Die Partie ist vorbei.',zeitEr:'Seine Zeit ist um. Die Partie ist vorbei.',
+ uhrFrage:'Spielen wir mit Uhr oder ohne?',uhrAn:'Jeder hat zehn Minuten. Deine Zeit läuft, wenn du am Zug bist.',staerker:'Beim nächsten Mal spielt er etwas stärker.',schwaecher:'Beim nächsten Mal spielt er etwas leichter.',
  warnAus:'Gut, ich warne dich nicht mehr.',warnAn:'Gut, ich warne dich wieder vor groben Fehlern.',
  droht:{schach:'Du stehst im Schach. Darum kümmerst du dich zuerst.',matt:'Er will dich mattsetzen. Schau auf den Pfeil.',
   schlagen:'Er will eine Figur von dir schlagen. Schau auf den Pfeil.',nichts:'Gerade droht er nichts. Schau trotzdem, wohin du ziehst.'},
@@ -365,13 +370,16 @@ export const PSATZ={start:'Wir spielen eine Partie. Du spielst mit Weiß.',start
  probier:'Probier es noch einmal: Welcher Zug ist hier besser?',besser:'Richtig, so bleibt alles gedeckt.',besserSchlag:'Richtig, die Figur gehört dir.',
  nichtBesser:'Auch so geht etwas verloren. Schau auf den Pfeil.'};
 export const PKNOPF={leichter:'Leichter',schwerer:'Schwerer',droht:'Was will er?',warnAus:'Warnung aus',warnAn:'Warnung an',aufhoeren:'Aufhören',
- zurueck:'Zurücknehmen',weiter:'Weiterspielen',nochmal:'Noch eine Partie'};
+ zurueck:'Zurücknehmen',weiter:'Weiterspielen',nochmal:'Noch eine Partie',mitUhr:'Mit Uhr',ohneUhr:'Ohne Uhr'};
+// Restzeit in ms → „9:58“ (angefangene Sekunden zählen); Statuszeile aus Sicht des Kindes
+export const uhrText=ms=>{const s=Math.max(0,Math.ceil(ms/1e3));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+export const uhrZeile=(rest,farbe)=>`Du ${uhrText(rest[farbe])} · Er ${uhrText(rest[farbe==='w'?'b':'w'])}`;
 
 const gegen=f=>f==='w'?'b':'w';
 const STAERKE_JE_STUFE=[1,1,2,3,3,4,4];
 // Erste Stärke aus der Stufe (Index im Weg); danach die gespeicherte
 export function partieStand(stand,S){const p=stand.partie||{},i=Math.max(0,S?.STUFEN?.findIndex(s=>s.id===stand.stufe)??0);
- return{staerke:p.staerke??STAERKE_JE_STUFE[Math.min(i,STAERKE_JE_STUFE.length-1)],farbe:p.farbe??null,warnen:p.warnen!==false}}
+ return{staerke:p.staerke??STAERKE_JE_STUFE[Math.min(i,STAERKE_JE_STUFE.length-1)],farbe:p.farbe??null,warnen:p.warnen!==false,uhr:p.uhr!==false}}
 const ganz=s=>Math.max(1,Math.min(G.STAERKEN,Math.round(s)));
 const uciZug=(C,u)=>{try{return C.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})}catch{return null}};
 const mitZug=(fen,u)=>{const C=new Chess(fen);return uciZug(C,u)?C:null};
@@ -416,23 +424,33 @@ export function rueckblick(verlauf){const z=verlauf.map(v=>{const l=G.einschaetz
 // Ergebnis aus Sicht des Kindes oder null (läuft noch)
 export function ausgang(C,kind){if(C.isCheckmate())return C.turn()===kind?'niederlage':'sieg';if(C.isStalemate())return'patt';if(C.isDraw())return'remis';return null}
 
-export const spielen=h=>{const st=speicher(h),S=h.S,stand0=lesen(st),p=partieStand(stand0,S),farbe=p.farbe?gegen(p.farbe):'w';
+export const spielen=h=>{const st=speicher(h),S=h.S,stand0=lesen(st),p=partieStand(stand0,S),farbe=p.farbe?gegen(p.farbe):'w',jetzt=()=>h.jetzt?.()??Date.now();
  return h.app().start('Eine Partie',async()=>{const c=h.app(),B=c.B,C=new Chess(h.fen||undefined),rng=h.rng||Math.random,gedaechtnis={},verlauf=[];
   let staerke=p.staerke,warnen=p.warnen,warnungen=0;
-  const sichern=(o={})=>{const s=lesen(st);schreiben(st,{...s,partie:{staerke,farbe,warnen,...o}})};sichern();
+  const sichern=(o={})=>{const s=lesen(st);schreiben(st,{...s,partie:{...s.partie,staerke,farbe,warnen,...o}})};sichern();
   const zeige=last=>B.set(C.fen(),{side:farbe,last});
   c.ask('');c.say(farbe==='w'?PSATZ.start:PSATZ.startS);zeige();
+  let uhr=null,wecker=null,takt=0;
+  if(p.uhr){const plan=h.schritt?.heute==='partie'&&h.schritt.thema==='uhr';c.say(PSATZ.uhrFrage);
+   const w=await c.choose([[PKNOPF.mitUhr,'u',plan?1:0],[PKNOPF.ohneUhr,'o',plan?0:1]]);c.alive();
+   if(w==='u'){c.say(PSATZ.uhrAn);uhr={rest:{w:UHR_MIN*6e4,b:UHR_MIN*6e4},am:C.turn(),seit:jetzt()}}}
+  const rest=f=>uhr.rest[f]-(uhr.am===f?jetzt()-uhr.seit:0),um=f=>!!uhr&&rest(f)<=0;
+  const zeigeUhr=()=>uhr&&c.ask(uhrZeile({w:rest('w'),b:rest('b')},farbe),'stat',null);
+  const gezogen=()=>{if(!uhr)return;const t=jetzt();uhr.rest[uhr.am]-=t-uhr.seit;uhr.am=gegen(uhr.am);uhr.seit=t;zeigeUhr()};
+  if(uhr){zeigeUhr();takt=setInterval(()=>{try{c.alive()}catch{return clearInterval(takt)}zeigeUhr();if(um(uhr.am))wecker?.()},h.takt||1000)}
   const gegnerZieht=async()=>{await c.pause?.(500);c.alive();
    const u=await G.zug(C.fen(),{staerke,rng,gedaechtnis,rechne:c.analyse&&staerke>5?(f,o)=>c.analyse(f,o).catch(()=>[]):undefined});c.alive();
    const m=u&&uciZug(C,u);if(m)zeige(m);return u};
   let ende=null,aufgehoert=false;
-  for(;;){if(ende=ausgang(C,farbe))break;
-   if(C.turn()!==farbe){const u=await gegnerZieht();if(verlauf.length)verlauf.at(-1).antwort=u;if(!u)break;continue}
+  try{for(;;){if(ende=ausgang(C,farbe))break;
+   if(C.turn()!==farbe){const u=await gegnerZieht();if(!u)break;if(um(gegen(farbe))){C.undo();zeige();ende='zeitEr';break}
+    if(verlauf.length)verlauf.at(-1).antwort=u;gezogen();continue}
    const vor=C.fen();B.arrows([]);B.hint([]);
-   const r=await new Promise(res=>{c.acts([[PKNOPF.droht,()=>res({droht:true})],[PKNOPF.leichter,()=>res({staerke:-1})],[PKNOPF.schwerer,()=>res({staerke:1})],
+   const r=await new Promise(res=>{wecker=()=>res({zeit:true});c.acts([[PKNOPF.droht,()=>res({droht:true})],[PKNOPF.leichter,()=>res({staerke:-1})],[PKNOPF.schwerer,()=>res({staerke:1})],
     [warnen?PKNOPF.warnAus:PKNOPF.warnAn,()=>res({warnen:!warnen})],[PKNOPF.aufhoeren,()=>res({aufhoeren:true})]]);c.input(farbe).then(x=>res(x))});
-   c.alive();c.acts([]);B.can=null;
+   wecker=null;c.alive();c.acts([]);B.can=null;
    if(r.aufhoeren){aufgehoert=true;break}
+   if(r.zeit||um(farbe)){ende='zeit';break}
    if(r.droht){const d=drohung(vor);if(d.pfeil)B.arrows([d.pfeil]);c.say(PSATZ.droht[d.art]);continue}
    if(r.staerke){const n=ganz(staerke+r.staerke);staerke=n;sichern();zeige();c.say(r.staerke<0?PSATZ.leichter:PSATZ.schwerer);continue}
    if('warnen'in r){warnen=r.warnen;sichern();zeige();c.say(warnen?PSATZ.warnAn:PSATZ.warnAus);continue}
@@ -443,14 +461,15 @@ export const spielen=h=>{const st=speicher(h),S=h.S,stand0=lesen(st),p=partieSta
      const v=await c.choose([[PKNOPF.zurueck,'z',1],[PKNOPF.weiter,'w']]);c.alive();B.hint([]);
      if(v==='z'){C.undo();zeige();verlauf.push({fen:vor,uci,zurueckgenommen:true});continue}e.warnung=w.art}}
    if(verlauf.at(-1)?.zurueckgenommen&&verlauf.at(-1).fen===vor)e.zurueck=true;
-   verlauf.push(e);zeige(m)}
+   verlauf.push(e);zeige(m);gezogen();if(uhr&&uhr.rest[farbe]<=0&&!ausgang(C,farbe)){ende='zeit';break}}}
+  finally{clearInterval(takt)}
   const kindZuege=verlauf.filter(v=>!v.zurueckgenommen);
   if(ende==='niederlage'&&kindZuege.length)kindZuege.at(-1).matt=kindZuege.at(-1).antwort;
   c.ask('');
-  if(ende){const neu=G.anpassen(staerke,ende==='patt'?'remis':ende),dazu=ganz(neu)===ganz(staerke)?'':' '+(neu>staerke?PSATZ.staerker:PSATZ.schwaecher);
+  if(ende){const neu=ende.startsWith('zeit')?staerke:G.anpassen(staerke,ende==='patt'?'remis':ende),dazu=ganz(neu)===ganz(staerke)?'':' '+(neu>staerke?PSATZ.staerker:PSATZ.schwaecher);
    sag(c,PSATZ[ende]+dazu,ende==='sieg'?'good':undefined,h.gruppe);staerke=neu;sichern()}
   else c.say(PSATZ.aufgehoert);
-  if(ende||kindZuege.length>=PARTIE_ZUEGE)schreiben(st,erledigtDazu(lesen(st),'partie',datum(h.jetzt?.()??Date.now())));
+  if(ende||kindZuege.length>=PARTIE_ZUEGE)schreiben(st,erledigtDazu(lesen(st),'partie',datum(jetzt())));
   if(!ende&&!aufgehoert)return c.tab('home');
   await c.choose([[KNOPF.weiter,1,1]]);c.alive();
   const rb=kindZuege.length>=MIN_RUECK&&rueckblick(kindZuege);
