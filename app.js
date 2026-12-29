@@ -61,7 +61,7 @@ function wert(w){const e=$('#wert');e.hidden=w==null;if(w==null)return;const{t,p
 function say(t,c='',v=t,{fen}={}){const tk=/\btask\b/.test(c);if(tk){const e=$('#task');e.hidden=!t;e.textContent=t||'';e.className=c.replace('task','').trim();e.title=t&&v?'Antippen: noch einmal hören':'';e.onclick=t&&v?()=>{if(S.voice){V.hush();V.talk(v)}}:null}if(!t)return;
  // BE.8: Die erste Blase nach einem Zug (Grund, Gegenzug) bleibt oben im Bild und hervorgehoben; was folgt, rollt höchstens bis zu ihr
  let p=null;if(!tk){p=document.createElement('p');const k=$('#talk'),fest=ank&&ank.isConnected;p.textContent=t;if(!fest)document.querySelectorAll('#talk .now').forEach(n=>n.classList.remove('now'));p.className=(fest?'':'now ')+c;if(v){p.title='Antippen: noch einmal hören';p.onclick=()=>{if(S.voice){V.hush();V.talk(v)}}}k.append(p);if(ank===0)ank=p;while(k.children.length>14)k.firstChild.remove();k.scrollTop=Math.max(0,(ank?.isConnected?ank:p).offsetTop-10)}
- const ton=!!(v&&S.voice&&(tk||zgSpr!==alive&&(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)));if(ton)V.talk(v);zgText(tk?$('#task'):p,t,fen,{ton,v,auto:!tk&&zgSpr!==alive&&!/\bstat\b/.test(c)});if(p)zgRoll(p);return p}
+ const ton=!!(v&&S.voice&&(tk||zgSpr!==alive&&(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)));if(ton){V.talk(v);const n=++zgTon;V.quiet().then(()=>{if(n==zgTon){zgTon=0;zgRoll()}})}zgText(tk?$('#task'):p,t,fen,{ton,v,auto:!tk&&zgSpr!==alive&&!/\bstat\b/.test(c)});if(p)zgRoll(p);return p}
 // ZG.2/ZG.3: Erklärungen Satz für Satz auf dem Brett vorführen (zeigen.js), für jeden Text aus say() an dieser einen Stelle.
 // Von selbst nur, wenn die Einstellung es will, kein Zug aussteht, keine Uhr läuft (sonst ändert sie Zeit und Wertung) und die Übung
 // nicht selbst Pfeile, Zeichen oder Hinweise zeigt; auf
@@ -70,16 +70,17 @@ function say(t,c='',v=t,{fen}={}){const tk=/\btask\b/.test(c);if(tk){const e=$('
 // Stand und Wertung der Übung bleiben unberührt (board.js zeigt nur Bilder).
 let VF=null,VQ=Promise.resolve(),vfN=0,vfQ=0;const vfAus=()=>{vfN++;VF?.()};B.onstop=vfAus;
 // ZG.8: zgP angehalten, zgSpr überspringt bis zum nächsten Schritt des Lernenden (nur in dieser Übung: alive), zgN wartende pause(),
-// zgL/zgLetzt laufende/letzte Vorführung. zgWarte: Tempo teilt die Zeit, zgWeck beendet sie, zgHalt hält bei Pause an.
-let zgP=false,zgSpr=null,zgN=0,zgL=null,zgLetzt=null,zgMeld=()=>{};const zgW=new Set,zgT=ms=>ms/(S.rate||1),zgWeck=()=>{const l=[...zgW];zgW.clear();l.forEach(f=>f())};
+// zgTon spricht die Stimme (Rückruf beim Verstummen), zgL/zgLetzt laufende/letzte Vorführung. zgWarte: Tempo teilt die Zeit, zgWeck beendet sie, zgHalt hält bei Pause an.
+let zgP=false,zgSpr=null,zgN=0,zgTon=0,zgL=null,zgLetzt=null,zgMeld=()=>{};const zgW=new Set,zgT=ms=>ms/(S.rate||1),zgWeck=()=>{const l=[...zgW];zgW.clear();l.forEach(f=>f())};
 B.onwarte=()=>{zgSpr=null};// wer auf einen Zug wartet (auch ohne input()), beendet das Überspringen
 const zgWarte=ms=>new Promise(r=>{const f=()=>{clearTimeout(t);zgW.delete(f);r()},t=setTimeout(f,zgSpr===alive?0:zgT(ms));zgW.add(f)});
 async function zgHalt(a){while(zgP&&a===alive)await new Promise(r=>zgW.add(r))}
 // Befund zg-tipp/zg-sicht: die neueste Blase und der laufende Satz der Vorführung stehen ganz im Bild von #talk, auch wenn Aufgabenkasten,
-// Knöpfe oder „Zeig es mir“ danach die Höhe ändern; BE.8 geht vor: nach einem Zug höchstens bis zur ersten neuen Blase (ank)
+// Knöpfe oder „Zeig es mir“ danach die Höhe ändern. Entscheidung zg-q1: Was Brett oder Stimme gerade zeigt, ist ganz sichtbar; läuft
+// nichts mehr (Ende der Vorführung, Stimme verstummt: erneut rollen), gilt BE.8: nach einem Zug höchstens bis zur ersten neuen Blase (ank)
 let zgSicht=null;function zgRoll(el){const k=$('#talk');if(el)zgSicht=el;el=zgSicht;if(!el?.isConnected||!k?.clientHeight||el.closest&&!el.closest('#talk'))return;
  let o=0;for(let x=el;x&&x!==k;x=x.offsetParent)o+=x.offsetTop;const u=o+el.offsetHeight,h=k.clientHeight;let t=k.scrollTop;
- if(u+8>t+h)t=u+8-h;if(o-8<t)t=o-8;if(ank?.isConnected)t=Math.min(t,ank.offsetTop-10);t=Math.max(0,Math.round(t));if(t!=k.scrollTop)k.scrollTop=t}
+ if(u+8>t+h)t=u+8-h;if(o-8<t)t=o-8;if(ank?.isConnected&&!zgL&&!zgTon)t=Math.min(t,ank.offsetTop-10);t=Math.max(0,Math.round(t));if(t!=k.scrollTop)k.scrollTop=t}
 if(typeof ResizeObserver=='function')new ResizeObserver(()=>zgRoll()).observe($('#talk'));
 const zgUhr=()=>!$('#timer').hidden||!$('#clocks').hidden;
 // zeigt die Übung selbst schon Pfeile, ein Zeichen oder Hinweise, gehört ihr das Brett (der Text bleibt antippbar)
@@ -98,7 +99,7 @@ function zgText(el,t,fen,{ton,v,auto}){let d,R;try{d=zgBezug(t,fen);R=zgBilder(d
 function vorZeig(d,o={}){const n=vfN;vfQ++;return VQ=VQ.then(()=>{vfQ--;return n==vfN&&vorfuehren(d,o)}).catch(()=>{})}
 // ZG.8: Bild L.k; Vor/Zurück setzen L.k und wecken (0), angehalten läuft keine Zeit, Tempo gilt ab dem nächsten Bild
 async function vorfuehren(d,{sp=[],ton=false,P=null,nur=null,auto=false}={}){if(auto&&!zgFrei(d))return;P??=zgBilder(d,ton).bilder;if(nur)P=nur(P);if(!P.length)return;
- let aus=false,weck=()=>{};const L={d,sp,P,k:0,ton,weck:x=>weck(x)},ende=()=>{if(aus)return;aus=true;if(VF==ende)VF=null;if(zgL==L)zgL=null;B.zeig(null);sp.forEach(x=>x.classList.remove('an'));weck();zgMeld()};
+ let aus=false,weck=()=>{};const L={d,sp,P,k:0,ton,weck:x=>weck(x)},ende=()=>{if(aus)return;aus=true;if(VF==ende)VF=null;if(zgL==L)zgL=null;B.zeig(null);sp.forEach(x=>x.classList.remove('an'));weck();zgMeld();zgRoll()};
  VF=ende;zgL=zgLetzt=L;zgMeld();
  while(L.k<P.length){const k=L.k,b=P[k];B.zeig(b);sp.forEach((x,j)=>x.classList.toggle('an',j==b.satz));zgRoll(sp[b.satz]);
   const w=await new Promise(r=>{weck=r;if(!zgP)setTimeout(()=>r(1),zgT(b.ms))});if(aus)return;if(w===1&&L.k==k)L.k++}

@@ -46,7 +46,7 @@ test('ZG.3 Einbau nur in say(): keine Vorführung je Karte, Bedingungen für „
  assert.match(app,/const zgFrei=d=>S\.zv!='tippen'&&!B\._can&&!zgUhr\(\)&&!zgEigen\(\)&&B\.game\.fen\(\)==d\.brett;/);
  assert.match(app,/const zgEigen=\(\)=>!!\(B\.pf\?\.length\|\|B\.bd\|\|B\.hints\?\.length\);/);
  assert.match(app,/const zgUhr=\(\)=>!\$\('#timer'\)\.hidden\|\|!\$\('#clocks'\)\.hidden;/);
- assert.match(app,/const ton=!!\(v&&S\.voice&&\(tk\|\|zgSpr!==alive&&\(S\.vmode\?\?2\)>=/);assert.match(app,/if\(ton\)V\.talk\(v\)/);
+ assert.match(app,/const ton=!!\(v&&S\.voice&&\(tk\|\|zgSpr!==alive&&\(S\.vmode\?\?2\)>=/);assert.match(app,/if\(ton\)\{V\.talk\(v\);/);
  // ein erwarteter Zug (board.js, set can) beendet die Vorführung (Zeitmessungen beginnen dort), pause() wartet auf sie, still() nicht
  assert.match(fs.readFileSync(new URL('../board.js',import.meta.url),'utf8'),/set can\(v\)\{this\._can=v;if\(v&&this\.vf\)this\.halt\(\);if\(v\)this\.onwarte\?\.\(\)\}/);assert.match(app,/await Promise\.all\(\[zgWarte\(ms\),V\.quiet\(\),VQ\]\)/);
  assert.doesNotMatch(app.slice(app.indexOf('async function still('),app.indexOf('\n',app.indexOf('async function still('))),/VQ/);
@@ -80,11 +80,12 @@ test('ZG.3 je Übungsform: echter Text zeigt etwas, jeder Zug regelgerecht, jede
   assert.ok(v.bilder.length<=r.bilder.length,n)}});
 
 // Befund zg-tipp/zg-sicht: die neueste Blase und der laufende Satz stehen ganz im Bild, auch nach späteren Höhenänderungen;
-// BE.8 geht vor (nach einem Zug höchstens bis zur ersten neuen Blase). zgRoll aus app.js mit einem Ersatz für #talk.
-test('Sichtbarkeit: neueste Blase und laufender Satz ganz im Bild, BE.8 geht vor',()=>{
+// Entscheidung zg-q1: Was Brett oder Stimme gerade zeigt, geht vor; läuft nichts mehr, gilt BE.8 (nach einem Zug höchstens bis zur
+// ersten neuen Blase). zgRoll aus app.js mit einem Ersatz für #talk.
+test('Sichtbarkeit: neueste Blase und laufender Satz ganz im Bild; BE.8, sobald nichts mehr läuft (zg-q1)',()=>{
  const a=app.indexOf('let zgSicht=null;function zgRoll('),code=app.slice(a,app.indexOf('\nif(typeof ResizeObserver',a));
- const lauf=(ank=null)=>{const k={clientHeight:300,scrollTop:90},el=(offsetTop,offsetHeight,offsetParent=k)=>({offsetTop,offsetHeight,offsetParent,isConnected:true,closest:s=>s=='#talk'?k:null});
-  return {k,el,roll:new Function('$','ank',code+'\nreturn zgRoll')(s=>s=='#talk'?k:null,ank)}};
+ const lauf=(ank=null,zgL=null,zgTon=0)=>{const k={clientHeight:300,scrollTop:90},el=(offsetTop,offsetHeight,offsetParent=k)=>({offsetTop,offsetHeight,offsetParent,isConnected:true,closest:s=>s=='#talk'?k:null});
+  return {k,el,roll:new Function('$','ank','zgL','zgTon',code+'\nreturn zgRoll')(s=>s=='#talk'?k:null,ank,zgL,zgTon)}};
  let {k,el,roll}=lauf();roll(el(100,60));assert.equal(k.scrollTop,90,'passt schon: Position bleibt');
  roll(el(500,80));assert.equal(k.scrollTop,288,'unten abgeschnitten: Ende samt Rand sichtbar');
  roll(el(500,400));assert.equal(k.scrollTop,492,'höher als der Bereich: der Anfang steht oben');
@@ -98,6 +99,13 @@ test('Sichtbarkeit: neueste Blase und laufender Satz ganz im Bild, BE.8 geht vor
  k.clientHeight=0;roll(el(900,50));assert.equal(k.scrollTop,408);
  // BE.8: Anker nach einem Zug – nie weiter als bis zu ihm
  ({k,el,roll}=lauf({isConnected:true,offsetTop:210}));roll(el(500,80));assert.equal(k.scrollTop,200,'höchstens bis zur ersten neuen Blase');
+ // zg-q1: läuft eine Vorführung oder spricht die Stimme, ist der laufende Satz ganz sichtbar, auch über den Anker hinaus
+ const A={isConnected:true,offsetTop:210};({k,el,roll}=lauf(A,{}));roll(el(500,80));assert.equal(k.scrollTop,288,'Vorführung: Satz ganz sichtbar');
+ ({k,el,roll}=lauf(A,null,1));roll(el(500,80));assert.equal(k.scrollTop,288,'Stimme: Satz ganz sichtbar');
+ ({k,el,roll}=lauf({isConnected:false,offsetTop:210}));roll(el(500,80));assert.equal(k.scrollTop,288,'Anker entfernt: alte Regel');
+ // nach dem Ende rollt app.js erneut: Vorführung (ende) und Stimme (V.quiet, nur der letzte Aufruf setzt zurück)
+ assert.match(app,/weck\(\);zgMeld\(\);zgRoll\(\)\};/,'Ende der Vorführung rollt erneut');
+ assert.match(app,/if\(ton\)\{V\.talk\(v\);const n=\+\+zgTon;V\.quiet\(\)\.then\(\(\)=>\{if\(n==zgTon\)\{zgTon=0;zgRoll\(\)\}\}\)\}/,'Stimme verstummt: erneut rollen');
  // Einbau: nach jeder Blase (nach dem Knopf „Zeig es mir“), je Satz der Vorführung und bei jeder Höhenänderung von #talk
  const say=app.slice(app.indexOf('function say('),app.indexOf('return p}',app.indexOf('function say('))+9);
  assert.ok(say.indexOf('zgRoll(p)')>say.indexOf('zgText('),'erst der Knopf, dann rollen');
