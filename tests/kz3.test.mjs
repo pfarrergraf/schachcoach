@@ -16,7 +16,7 @@ function buehne({st,einstieg='ja',kind=()=>({ok:true}),weiter=()=>1}={}){
  const jetzt=()=>P.naechste(K.lesen(st).pruefung.z);
  const antworte=()=>{const a=jetzt(),w=kind(a);log.gezeigt.push(a.id);assert.equal(B.fen,a.fen,'die Stellung der Aufgabe steht auf dem Brett');if(w==='x')return druecke(L.KNOPF.spaeter);
   if(a.art==='zug')return zug({m:{san:w.ok?a.ziel[0]:'Kxx'}});
-  if(a.art==='felder'){for(const sq of w.ok?a.ziel:['a1'])B.tip({sq,preventDefault(){}});return druecke(L.KNOPF.fertig)}
+  if(a.art==='felder'){for(const sq of w.ok?a.ziel:['a1'])B.tip({sq,preventDefault(){}});return druecke(L.KNOPF.pruefen)}
   return knoepfe[w.ok?a.ziel:(a.ziel+1)%a.wahl.length][1]()};
  const c={B,say:t=>log.say.push(t),ask:t=>t&&log.ask.push(t),pause:async()=>{},alive:()=>{if(!lebt)throw new Stop},tab:t=>{log.tab=t},start:(t,fn)=>fn(),
   acts:l=>{knoepfe=l.filter(Boolean);if(knoepfe.some(x=>x[0]===L.KNOPF.spaeter))setTimeout(antworte,0)},

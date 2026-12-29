@@ -31,7 +31,13 @@ const probeLektionen=(ST,stufe)=>(ST.find(s=>s.id===stufe)?.themen||[]).map(th=>
 export const PROBE={STUFEN:PROBE_STUFEN,lektionen:(stufe,gruppe)=>probeLektionen(PROBE_STUFEN,stufe)};
 // Echte Stufen von KL, je Stufe ohne Lektionen die Probelektionen; fehlt das Modul, die Probedaten. Ein fehlendes Modul ist kein Fehler.
 export const mitProbe=m=>({STUFEN:m.STUFEN,lektionen:(stufe,gruppe)=>{const l=m.lektionen(stufe,gruppe);return l?.length?l:probeLektionen(m.STUFEN,stufe)}});
-let ST=null;export const stufen=()=>ST??=import('./stufen.js').then(m=>m?.STUFEN&&m.lektionen?mitProbe(m):PROBE,()=>PROBE);
+// Lektionen von KL: kinder/stufen/<n>.json je Stufe (m.DATEIEN), die Stufe des Kindes zuerst angefragt, alle geladen, bevor es weitergeht
+// (sonst stünde nach der Prüfung eine Probestufe da). lies(n) → Promise<Daten>; eine Datei, die nicht lädt, lässt nur ihre Stufe bei den
+// Probelektionen. PROBE bleibt für die Stufen ohne Datei (heute 4 bis 6) und solange das Modul fehlt.
+export async function ladeStufen(m,lies,erst=null){const ids=Object.keys(m.DATEIEN||{}).map(Number).sort((a,b)=>(b===erst)-(a===erst)||a-b);
+ await Promise.allSettled(ids.map(async n=>{try{m.laden(n,await lies(n))}catch(e){console.warn('Kinder: Stufe',n,'lädt nicht',e?.message||e)}}));return mitProbe(m)}
+const holen=p=>fetch(new URL('../'+p,import.meta.url)).then(r=>{if(!r.ok)throw Error(r.status);return r.json()});
+let ST=null;export const stufen=()=>ST??=import('./stufen.js').then(m=>m?.STUFEN&&m.lektionen?ladeStufen(m,n=>holen(m.DATEIEN[n]),lesen().stufe):PROBE,()=>PROBE);
 
 // ---------- Stand des Kindes (eigener Schlüssel je Zugang). Die Abläufe (kinder/lauf.js, KZ.3 ff.) schreiben ihn.
 // {v:1, einstieg:null|'ja'|'bisschen'|'nein', pruefung:null|{z, ergebnis?}, stufe:<Stufen-id (Zahl)>|null, fertig:{<lektion-id>:'JJJJ-MM-TT'}}
@@ -54,7 +60,9 @@ export function naechster(stand,S,gruppe){
  const sid=aktStufe(stand,S,gruppe);
  if(sid==null)return{art:'spielen',klein:'Weiter mit',titel:tx(T('Eine Partie spielen'),gruppe),satz:tx(T('Du hast den ganzen Weg geschafft. Spiel eine Partie und zeig, was du kannst.'),gruppe)};
  const s=S.STUFEN.find(x=>x.id===sid),l=S.lektionen(sid,gruppe).find(x=>!stand.fertig[x.id]),st=tx(s.titel,gruppe),lt=tx(l.titel,gruppe);
- return{art:'lektion',klein:'Weiter mit',titel:st,unter:lt!==st?lt:'',id:l.id,stufe:sid,satz:`Weiter mit: ${st}.${lt!==st?` Heute: ${lt}.`:''} Tipp auf den großen Knopf.`}}
+ return{art:'lektion',klein:'Weiter mit',titel:st,unter:lt!==st?lt:'',id:l.id,stufe:sid,satz:`Weiter mit: ${punkt(st)}${lt!==st?` Heute: ${punkt(lt)}`:''} Tipp auf den großen Knopf.`}}
+// Satzende nur, wenn der Titel keins hat („Was ist eine Figur wert?“)
+const punkt=t=>/[.!?…]$/.test(t)?t:t+'.';
 
 // ---------- Eigene Zeichen (24×24, currentColor)
 const I={weg:'<path d="M5 20c0-5 14-5 14-10S9 5 9 3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="5" cy="20" r="2.2"/><circle cx="9" cy="3.5" r="2.2"/>',

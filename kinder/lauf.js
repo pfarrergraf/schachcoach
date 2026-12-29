@@ -18,13 +18,13 @@ export const SATZ={frage:'Weißt du schon, wie man Schach spielt?',
  los:'Ich zeige dir ein paar kleine Aufgaben. So sehe ich, wo wir anfangen.',
  weiter:'Schön, dass du wieder da bist. Hier geht es weiter.',
  spaeter:'Gut, wir machen später genau hier weiter.',
- richtig:'Richtig.',falsch:'Nicht ganz.',loesung:'Richtig ist:',
+ richtig:'Richtig.',falsch:'Nicht ganz.',loesung:'Richtig ist:',nochmalKurz:'Versuch es noch einmal.',
  fehlt:'Die Aufgaben laden gerade nicht. Versuch es gleich noch einmal.',
  // Lektion (KZ.4)
  nochmal:'Nicht ganz. Versuch es noch einmal.',hilfe:'Ich helfe dir ein bisschen.',zeigen:'Schau, so geht es.',
  gleich:'Das üben wir am Ende noch einmal.',frueher:'Zuerst schauen wir kurz auf etwas von vorher.',neu:'Jetzt kommt etwas Neues.',
  gelernt:'Heute hast du gelernt:',abbruch:'Gut, wir machen die Lektion später noch einmal.'};
-export const KNOPF={ja:'Ja',bisschen:'Ein bisschen',nein:'Noch nicht',los:'Los geht’s',tipp:'Tipp',spaeter:'Später weiter',fertig:'Fertig',weiter:'Weiter',start:'Zum Start'};
+export const KNOPF={ja:'Ja',bisschen:'Ein bisschen',nein:'Noch nicht',los:'Los geht’s',tipp:'Tipp',spaeter:'Später weiter',fertig:'Fertig',pruefen:'Prüfen',weiter:'Weiter',start:'Zum Start'};
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const schreiben=(st,o)=>st.setItem(Zu.sk(STAND),JSON.stringify(o));
@@ -69,9 +69,10 @@ async function spaeter(c){c.ask('');c.say(SATZ.spaeter);await c.pause?.(1200);c.
 export function aufgabe(c,a,g){return new Promise(res=>{const B=c.B,t0=Date.now(),wahl=[];let tipp=false,aus=false,weg=null;
  B.set(a.fen,{side:a.seite});B.arrows([]);B.hint([]);c.ask(tx(a.text,g));
  const ende=x=>{if(aus)return;aus=true;weg?.();B.can=null;c.acts([]);res({...x,tipp,sek:Math.min(SEK,Math.max(0,Math.round((Date.now()-t0)/1000)))})};
- const knoepfe=()=>c.acts([...(a.art==='wahl'?a.wahl.map((w,i)=>[tx(w,g),()=>ende({eingabe:i})]):[]),
+ // Beim Wählen stehen die Antworten groß untereinander, Tipp und Später klein darunter (kinder.css, #acts.kz-wahl)
+ const knoepfe=()=>c.acts(Object.assign([...(a.art==='wahl'?a.wahl.map((w,i)=>[tx(w,g),()=>ende({eingabe:i})]):[]),
   !tipp&&a.hilfe&&[KNOPF.tipp,()=>{tipp=true;c.say(tx(a.hilfe,g));knoepfe()}],[KNOPF.spaeter,()=>ende({abbruch:true})],
-  a.art==='felder'&&[KNOPF.fertig,()=>ende({eingabe:[...wahl]}),1]]);
+  a.art==='felder'&&[KNOPF.pruefen,()=>ende({eingabe:[...wahl]}),1]],a.art==='wahl'?{art:'kz-wahl kz-w'+a.wahl.length}:{}));
  if(a.art==='zug')c.input(a.seite).then(({m})=>ende({eingabe:m.san}));
  if(a.art==='felder'){B.can=null;const tip=e=>{try{c.alive()}catch{return weg()}const s=B.at(e);if(!s)return;e.preventDefault();const i=wahl.indexOf(s);i<0?wahl.push(s):wahl.splice(i,1);B.hint([...wahl])};
   B.el.addEventListener('pointerdown',tip);weg=()=>B.el.removeEventListener('pointerdown',tip)}
@@ -81,8 +82,38 @@ export function aufgabe(c,a,g){return new Promise(res=>{const B=c.B,t0=Date.now(
 export function rueckmeldung(c,a,{ok,eingabe},g){const warum=tx(a.warum,g),B=c.B;c.ask('');
  if(a.art==='zug'&&!ok){B.set(a.fen,{side:a.seite});const m=(()=>{try{return new Chess(a.fen).move(a.ziel[0])}catch{return null}})();if(m)B.arrows([[m.from,m.to]])}
  if(a.art==='felder'){B.hint(a.ziel);if(!ok&&eingabe?.length)B.bads=eingabe.filter(f=>!a.ziel.includes(f)),B.draw?.()}
- const loes=a.art==='wahl'&&!ok?' '+SATZ.loesung+' '+tx(a.wahl[a.ziel],g)+'.':'';
- c.say((ok?SATZ.richtig:SATZ.falsch)+loes+(warum?' '+warum:''),ok?'good':'trap')}
+ const loes=a.art==='wahl'&&!ok?' '+SATZ.loesung+' '+tx(a.wahl[a.ziel],g)+'.':'',gr=ok||a.art==='wahl'&&warum?'':grund(a,eingabe,g);
+ // falsch: ruhig, ohne Warnzeichen (die Markierung auf dem Brett bleibt); zuerst, warum die Wahl nicht stimmt, dann die Lösung. Beim Wählen
+ // sagt das Warum der Aufgabe meist schon dasselbe; dann nur das Warum.
+ c.say((ok?SATZ.richtig:SATZ.falsch)+(gr?' '+gr:'')+loes+(warum?' '+warum:''),ok?'good':'')}
+
+// Warum die gewählte Antwort nicht stimmt, vom Brett berechnet; '' wenn es dazu nichts Sicheres zu sagen gibt.
+// felder (je nach Thema): ungedeckt, schach, drohung, abwehr; wahl: Matt, Schach ohne Matt, kein Schach, Patt, das Spiel geht weiter.
+const WERT={p:1,n:3,b:3,r:5,q:9,k:99},NOM={p:'der Bauer',n:'der Springer',b:'der Läufer',r:'der Turm',q:'die Dame',k:'der König'},
+ AKK={p:'den Bauern',n:'den Springer',b:'den Läufer',r:'den Turm',q:'die Dame',k:'den König'},
+ DEIN={p:'deinen Bauern',n:'deinen Springer',b:'deinen Läufer',r:'deinen Turm',q:'deine Dame',k:'deinen König'};
+const gross=t=>t.charAt(0).toUpperCase()+t.slice(1),FARBE={w:'Weiß',b:'Schwarz'};
+const billigster=(C,l)=>[...l].sort((x,y)=>WERT[C.get(x).type]-WERT[C.get(y).type])[0];
+export function grund(a,eingabe,g='k8'){let C;try{C=new Chess(a.fen)}catch{return''}const ich=a.seite||C.turn(),er=ich==='w'?'b':'w';
+ if(a.art==='wahl'){const w=tx(a.wahl?.[eingabe],g),zug=C.turn(),k=C.board().flat().find(x=>x?.type==='k'&&x.color===zug)?.square;if(!w||!k)return'';
+  const schach=C.inCheck(),ms=C.moves({verbose:true}),flucht=ms.find(m=>m.piece==='k'),wer=FARBE[zug];
+  const von=()=>{const v=billigster(C,C.attackers(k,zug==='w'?'b':'w'));return v?gross(NOM[C.get(v).type])+' auf '+v+' greift den König an.':''};
+  if(/^matt$/i.test(w))return!schach?'Der König steht gar nicht im Schach.':flucht?`Der König kann noch nach ${flucht.to} fliehen.`:ms.length?`${wer} kann das Schach noch abwehren.`:'';
+  if(/kein matt/i.test(w))return!schach?'Der König steht gar nicht im Schach.':!ms.length?`${wer} hat keinen erlaubten Zug mehr.`:'';
+  if(/kein schach/i.test(w))return schach?von():'';
+  if(/^patt$/i.test(w))return schach?'Der König steht im Schach. Patt ist es nur ohne Schach.':ms.length?`${gross(NOM[ms[0].piece])} auf ${ms[0].from} darf noch ziehen.`:'';
+  if(/geht weiter/i.test(w))return!ms.length?`${wer} hat keinen erlaubten Zug mehr.`:'';return''}
+ if(a.art!=='felder')return'';const f=(eingabe||[]).find(x=>!a.ziel.includes(x));if(!f)return'';const p=C.get(f);
+ if(a.thema==='ungedeckt'){if(!p)return`Auf ${f} steht keine Figur.`;if(p.color===ich)return`Die Figur auf ${f} gehört dir.`;
+  const d=billigster(C,C.attackers(f,p.color));return d?`${gross(AKK[p.type])} auf ${f} beschützt ${NOM[C.get(d).type]} auf ${d}.`:''}
+ if(a.thema==='schach'){if(!p)return`Auf ${f} steht keine Figur.`;if(p.color===ich)return`Die Figur auf ${f} gehört dir.`;
+  const k=C.board().flat().find(x=>x?.type==='k'&&x.color===ich)?.square;return k&&!C.attackers(k,er).includes(f)?`${gross(NOM[p.type])} auf ${f} greift deinen König nicht an.`:''}
+ if(a.thema==='drohung'){if(!p)return`Auf ${f} steht keine Figur.`;if(p.color!==ich)return`Die Figur auf ${f} gehört ${FARBE[er]}.`;
+  return C.attackers(f,er).length?'':`${gross(DEIN[p.type])} auf ${f} greift keine Figur an.`}
+ if(a.thema==='abwehr'){const k=C.board().flat().find(x=>x?.type==='k'&&x.color===ich)?.square;if(!k)return'';
+  if(p?.color===ich)return`Auf ${f} steht schon eine Figur von dir.`;const D=new Chess(a.fen);D.remove(k);
+  return D.attackers(f,er).length?`Auf ${f} stünde dein König wieder im Schach.`:''}
+ return''}
 
 // Ergebnis: zuerst, was schon klappt (die höchsten Themen zuerst, wie im Satz von ergebnis()), dann, wo es losgeht, ein Knopf zum Start.
 // Keine Zahl, keine Note.
@@ -133,14 +164,15 @@ export async function allein(c,s,g){const a0=alsAufgabe(s);let fehl=0,sek=0;
   fehl++;
   if(fehl>=3){const l=loesung(c,a0,g);c.say(SATZ.zeigen+l+(s.warum?' '+tx(s.warum,g):''));return{fehl,hilfe:true,gezeigt:true,sek}}
   // Hilfe und Lösung ruhig (ohne Warnzeichen), nur der Fehlversuch selbst als solcher markiert
-  fehl==2&&hilfeDa(s,a0)?c.say(SATZ.hilfe+(s.hilfe?' '+tx(s.hilfe,g):'')):c.say(SATZ.nochmal,'trap')}}
+  // nach dem ersten Fehlversuch: warum es nicht stimmt (vom Brett), sonst nur „noch einmal“
+  const gr=grund(a,r.eingabe,g);fehl==2&&hilfeDa(s,a0)?c.say(SATZ.hilfe+(s.hilfe?' '+tx(s.hilfe,g):'')):c.say(gr?SATZ.falsch+' '+gr+' '+SATZ.nochmalKurz:SATZ.nochmal)}}
 
 // Zusammen: erst zeigen, dann macht das Kind es selbst, bis es klappt (zählt nicht)
 async function zusammen(c,s,g){c.say(tx(s.text,g));if(s.ziel==null){await vorfuehren(c,s);return{}}
  const a=alsAufgabe(s);loesung(c,a,g);await c.pause(1500);c.alive();
  for(;;){const r=await aufgabe(c,a,g);c.alive();if(r.abbruch)return r;
   if(richtig(a,r.eingabe)){c.say(SATZ.richtig+(s.warum?' '+tx(s.warum,g):''),'good');return{}}
-  loesung(c,a,g);c.say(SATZ.nochmal,'trap');await c.pause(1500);c.alive()}}
+  loesung(c,a,g);const gr=grund(a,r.eingabe,g);c.say(gr?SATZ.falsch+' '+gr+' '+SATZ.nochmalKurz:SATZ.nochmal);await c.pause(1500);c.alive()}}
 
 // Kleines Spiel: das Kind zieht, die Antworten kommen aus zuege (der Reihe nach), sonst ein Zufallszug; höchstens SPIEL Züge oder „Fertig“
 async function spiel(c,s,g,rng=Math.random){const B=c.B,G=new Chess(s.fen),antw=[...(s.zuege||[])];B.set(s.fen,{side:s.seite});c.say(tx(s.text,g));
@@ -173,11 +205,11 @@ export const lektion=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??
   for(const[i,s]of L.schritte.map((s,i)=>[i,s])){if(s.art==='spiel'&&vorbei())continue;
    let r;
    if(s.art==='zeig'){c.say(tx(s.text,g));await vorfuehren(c,s);r={}}
-   else if(s.art==='zusammen')r=await zusammen(c,s,g);
+   else if(s.art==='zusammen')r=await zusammen(c,{thema:L.thema,...s},g);
    else if(s.art==='spiel')r=await spiel(c,s,g,h.rng);
-   else{r=await allein(c,s,g);if(!r.abbruch){const id='k|'+L.id+'|'+i;if(r.fehl||k.karten[id]){verbuchen(k,id,s,r,jetzt());kartenSchreiben(st,k)}if(r.gezeigt){nach.push(s);c.say(SATZ.gleich)}}}
+   else{r=await allein(c,{thema:L.thema,...s},g);if(!r.abbruch){const id='k|'+L.id+'|'+i;if(r.fehl||k.karten[id]){verbuchen(k,id,s,r,jetzt());kartenSchreiben(st,k)}if(r.gezeigt){nach.push(s);c.say(SATZ.gleich)}}}
    if(r.abbruch)return raus();if(!await weiterOder(c))return raus()}
-  for(const s of nach){if(vorbei())break;const r=await allein(c,s,g);if(r.abbruch)return raus();if(!await weiterOder(c))return raus()}
+  for(const s of nach){if(vorbei())break;const r=await allein(c,{thema:L.thema,...s},g);if(r.abbruch)return raus();if(!await weiterOder(c))return raus()}
   // 3. Abschluss: abhaken, ein Satz, was gelernt wurde
   const o=lesen(st);schreiben(st,{...o,fertig:{...o.fertig,[L.id]:datum(jetzt())}});
   const ziel=tx(L.ziel,g).replace(/[.!]$/,'');c.B.arrows([]);c.B.hint([]);c.ask('');c.say(SATZ.gelernt+' '+ziel+'.','good');

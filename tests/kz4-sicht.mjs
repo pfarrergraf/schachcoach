@@ -37,7 +37,7 @@ await zug('a1','a3');ok(/Nicht ganz/.test(await talk()),'zusammen: falsch, noch 
 ok(/neben den König/.test(await task()),'allein: Aufgabe');await zug('a1','b1');ok(/Nicht ganz\. Versuch es noch einmal\./.test(await talk()),'erster Fehlversuch');
 await zug('a1','c1');ok(/Ich helfe dir ein bisschen\. Der Turm bleibt unten\./.test(await talk()),'zweiter Fehlversuch: Hilfe');await bild('hilfe');
 await zug('a1','d1');ok(/Richtig\. Dort steht er neben dem König\./.test(await talk()),'mit Hilfe richtig, mit Warum');await weiter();
-for(const f of ['b1','c1','d1'])await tippe(f);await p.click('#acts button:has-text("Fertig")');await warte(500);ok(/Richtig/.test(await talk()),'Felder antippen');await weiter();
+for(const f of ['b1','c1','d1'])await tippe(f);await p.click('#acts button:has-text("Prüfen")');await warte(500);ok(/Richtig/.test(await talk()),'Felder antippen');await weiter();
 await p.click('#acts button:text-is("Nein")');await warte(500);ok(/Richtig/.test(await talk()),'wählen');await weiter();
 ok(/Jetzt spielen wir ein bisschen/.test(await talk()),'kleines Spiel');await zug('a1','a2');await warte(800);
 await p.click('#acts button:has-text("Fertig")');await warte(500);await weiter();

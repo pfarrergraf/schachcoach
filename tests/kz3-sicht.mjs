@@ -21,7 +21,7 @@ async function loese(a,richtig=true){SEITE=a.seite;
  // falsch: ein erlaubter Zug, der nicht in ziel steht
  if(a.art==='zug'){const m=await p.evaluate(async([fen,ziel,richtig])=>{const {Chess}=await import('/chess.js');const g=new Chess(fen),ohne=s=>s.replace(/[+#]/g,'');
   const x=richtig?g.move(ziel[0]):g.moves({verbose:true}).find(m=>!ziel.map(ohne).includes(ohne(m.san))&&!m.promotion);return[x.from,x.to]},[a.fen,a.ziel,richtig]);await tippe(m[0]);await tippe(m[1]);return}
- if(a.art==='felder'){for(const f of richtig?a.ziel:['a1'])await tippe(f);await p.click('#acts button:has-text("Fertig")');return}
+ if(a.art==='felder'){for(const f of richtig?a.ziel:['a1'])await tippe(f);await p.click('#acts button:has-text("Prüfen")');return}
  const t=a.wahl[richtig?a.ziel:(a.ziel+1)%a.wahl.length].k8;await p.click(`#acts button:text-is("${t}")`)}
 
 // Einstieg
