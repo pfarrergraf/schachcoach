@@ -1,7 +1,7 @@
 // VR.2: Rechnen des Baums ohne echte Engine (Ersatz-Engine), Fortsetzen, Sperrdatei, Fallen aus den Lektionen.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
-import {Chess} from '../chess.js';import * as Vr from '../vorrat.js';const {epd}=Vr;
-import {packe,abdeckung,daten,lektionsLinien,zwangslinien,kinder,gewichte,stelle,rechne,lies,sperre,entsperre,repertoire,SYSTEME,STUFEN,HOCH,TIEFE,MULTI,ENTSCHIEDEN} from '../tools/vorrat.mjs';
+import zlib from 'node:zlib';import {Chess} from '../chess.js';import * as Vr from '../vorrat.js';const {epd}=Vr;
+import {packe,kuerze,pruefe,abdeckung,daten,lektionsLinien,zwangslinien,kinder,gewichte,stelle,rechne,lies,sperre,entsperre,repertoire,SYSTEME,STUFEN,HOCH,TIEFE,MULTI,ENTSCHIEDEN} from '../tools/vorrat.mjs';
 const {basis:B1,schluessel:S1}=STUFEN[1];
 const D=await daten();
 const fenNach=s=>{const c=new Chess;for(const m of s.split(' ').filter(Boolean))c.move(m);return c.fen()};
@@ -106,3 +106,23 @@ test('Abdeckung: eigene Züge tragen alles weiter, Gegnerzüge ihren Anteil, ent
  // ohne Statistik (kein Zug mit Anteil): alles an den Zug des Baums, Wert ist eine obere Schranke
  P.k[f('d4 d5 Bf4')]={e:[20,24],z:[z('e6'),z('Nf6',{k:'g',d:3})]};P.k[f('d4 d5 Bf4 e6')]={e:[20,24],z:[]};P.k[f('d4 d5 Bf4 Nf6')]={e:[20,24],z:[]};
  assert.deepEqual(abdeckung(P,[2]),{2:{weiter:.6,entschieden:.3,schranke:true}})});
+
+test('Kürzen (VR.3): seltene Gegnerzüge verlieren nur den Teilbaum, Zug bleibt mit Folge; Fallen bleiben; Wächter ohne Befund',async()=>{
+ const dir=tmp(),datei=path.join(dir,'london.jsonl');await rechne('london',D,{E:ersatzEngine(),datei,maxply:3});const M=lies(datei);fs.rmSync(dir,{recursive:true});
+ const V0=packe('london',D,M),P=packe('london',D,M,{schwelle:.2});
+ assert.equal(V0.kurz,undefined);assert.equal(P.kurz.p,.2);assert.ok(P.kurz.zuege>0);
+ assert.ok(Object.keys(P.k).length<Object.keys(V0.k).length);assert.deepEqual(pruefe(P,D),[]);assert.equal(P.rep.offen,V0.rep.offen);
+ let weg=0;for(const [e,x] of Object.entries(P.k))for(const z of V0.k[e].z){const d=new Chess(e+' 0 1');d.move(z.m);const k=epd(d.fen());
+  if(!V0.k[k]||P.k[k])continue;weg++;const y=x.z.find(w=>w.m==z.m);assert.ok(y,'gekürzter Zug fehlt: '+e+' '+z.m);
+  assert.equal(e.split(' ')[1],'b',e+' '+z.m+': nur Gegnerzüge werden gekürzt');assert.ok(y.f,e+' '+z.m+' ohne Folge');
+  for(const m of Vr.folge(y.f))assert.ok(d.move(m));assert.ok(!Vr.weiter(P,e+' 0 1').some(w=>w.m==z.m))}
+ assert.ok(weg>0);
+ const falle=fenNach('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3');assert.ok(P.k[epd(falle)],'Fallenlinie gekürzt');
+ const a=abdeckung(P,[2]),b=abdeckung(V0,[2]);assert.ok(a[2].weiter<=b[2].weiter);
+ // kuerze: kleinste Schwelle unter dem Ziel; ohne Not keine Kürzung
+ const voll=JSON.stringify(V0).length,G=s=>Buffer.byteLength(s);
+ assert.equal(kuerze('london',D,M,{ziel:1e9}).schwelle,0);
+ const ziel=Math.round((gzVon(V0)+gzVon(packe('london',D,M,{schwelle:1})))/2),r=kuerze('london',D,M,{ziel});
+ assert.ok(r.schwelle>0&&r.gzip<=ziel);assert.equal(r.P.kurz.p,r.schwelle);assert.deepEqual(pruefe(r.P,D),[]);
+ assert.ok(voll>G(r.s))});
+function gzVon(P){return zlib.gzipSync(JSON.stringify(P),{level:9}).length}

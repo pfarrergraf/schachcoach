@@ -136,6 +136,14 @@ node tools/vorrat.mjs packen london   # schreibt vorrat/london.json, misst gzip 
   früheren Läufen), eine abgebrochene letzte Zeile wird ignoriert. `<id>.lock` enthält die PID; ein
   zweiter Start bricht ab, solange der Prozess lebt.
 - **Packen:** liest nur den Zwischenstand, rechnet nichts. Ein Paket aus einem laufenden Lauf ist ein Teilbaum.
+- **Kürzen (VR.3):** höchstens 600 kB gzip je Paket. Ist es größer, kürzt `packen` zuerst seltene Gegnerzüge: die
+  Erreichenswahrscheinlichkeit `p` jeder Stellung wird beim Packen wie beim Rechnen bestimmt, und ein Gegnerzug, dessen
+  Folgestellung unter der Schwelle liegt, verliert seinen Teilbaum. Der Zug selbst bleibt in `z` (Wert und Tiefe aus
+  dem gerechneten Kind, Folge `f` aus dessen Variante), `einordnen()` kennt ihn also weiter; `weiter()` geht dort nicht
+  mehr weiter. Nie gekürzt: Fallen- und Lektionslinien, eigene Züge, Züge in Stellungen, die ohnehin im Paket stehen.
+  Die Schwelle sucht `kuerze()` (kleinste, bei der das Paket unter 590 kB bleibt, Reserve fürs Neupacken nach Änderungen
+  am Repertoire) und schreibt sie in den Kopf: `kurz: {p, zuege}` (Zahl der gekürzten Gegnerzüge). Ohne Kürzung fehlt
+  `kurz`. Neupacken nach einer Änderung am Repertoire sucht die Schwelle von selbst neu.
 - **Abdeckung:** Anteil der Partien aus `human.json`, die bis Zug N im Baum bleiben. Eigene Züge tragen alles weiter
   (Annahme: der Schüler spielt sein Repertoire), Gegnerzüge ihren Anteil. Linien, die vorher ab ±300 enden, stehen
   getrennt unter `entschieden`. `human.json` endet bei Halbzug 16; danach gibt eine Gegnerstellung ohne Anteile alles an den Zug des Baums weiter, der Wert
@@ -160,4 +168,17 @@ Repertoirezug, `sf` passt zu den Knoten und die **Prüfsumme** stimmt.
   bis 30, `repertoire.json` rechnete mit 16) spielbar, ungenau oder ein Fehler ist, mit bestem Zug, Abstand und Tiefe.
   „Gleich gut“ zählt nicht. `pruefen` gibt die Liste aus; sie geht unter `wiring` an die Spur bt.
 
-Abschnitte zu tatsächlicher Größe, Abdeckung je System und den festen Sätzen folgen mit VR.2 bis VR.6.
+## Pakete: Größe und Abdeckung
+
+Abdeckung: Anteil der Partien aus `human.json`, die bis Zug 6, 8 und 10 im Baum bleiben (eigene Züge nach dem
+Repertoire); in Klammern Linien, die vorher entschieden sind (±300). Alle Werte für Zug 6 bis 10 sind obere Schranken
+(`human.json` endet bei Halbzug 16). Der Rest bis 100 % sind Gegnerzüge unter 2 % Anteil.
+
+| System | Stufe | gerechnet | im Paket | gekürzt | gzip | Zug 6 | Zug 8 | Zug 10 | Abweichungen für bt |
+|---|---|---|---|---|---|---|---|---|---|
+| Londoner System samt Englund-Gambit | 1 (52 min, 16 Prozesse) | 11 174 | 9 655 | 89 Gegnerzüge unter p = 1,3 · 10⁻⁴ | 588 kB | 73,9 % (0,4 %) | 72,6 % (1,3 %) | 72,5 % (1,5 %) | 101, alle spielbar |
+
+Ungekürzt hätte London 677 kB (Abdeckung 74,5 / 73,3 / 73,1 %); das Kürzen kostet also etwa 0,6 Prozentpunkte.
+Liste der Abweichungen: [vorrat-abweichungen.md](vorrat-abweichungen.md).
+
+Abschnitte zu den übrigen Systemen und den festen Sätzen folgen mit VR.3, VR.4 und VR.6.
