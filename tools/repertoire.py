@@ -12,6 +12,10 @@ Aufbau (Dokumentation: docs/baum.md):
     wo die Menschenstatistik endet, die Großmeisterzüge. Je Zug: Anteil, Bewertung, Art (t typisch, a Abweichung, f Fehler).
   - Eigene Knoten: genau ein Zug, höchstens 25 cp (nach Gegnerfehlern 10 cp) schlechter als der beste (Stockfish MultiPV).
     Vorrang: eigene Festlegung (Notizen), Lektionen, Linien (linien.json), Systemzüge, Großmeister, Motor.
+    Den Motorzug (q = S) wählt SF.wahl aus tools/linien.py mit den Werten des Prüfwerkzeugs tools/linien-pruef.py
+    (Zwischenstand, Tiefe 26, knapp 30, MultiPV 3; fehlende Stellungen rechnet ein Motor mit 12 Fäden nach, während die
+    Prozesse ruhen): der stabil beste, sonst innerhalb von 10 cp der Systemzug, sonst der beste. Die Kandidatenprüfung
+    davor bleibt bei --tiefe. Reihenfolge: erst linien.py bauen (repertoire.py liest linien.json), dann dieses bauen.
   - Notizen: tools/repertoire-notizen.json (von Hand), Fallen aus traps.json, Übergänge aus Zugumstellungen und Namenswechseln.
 """
 import sys, os, json, re, subprocess, time, random
@@ -19,6 +23,9 @@ from multiprocessing import Pool
 import chess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+import importlib.util
+_spec = importlib.util.spec_from_file_location('linien', os.path.join(ROOT, 'tools', 'linien.py'))
+L = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(L)   # L.SF: Stockfish-Zug aus dem Zwischenstand
 CACHE = os.path.join(ROOT, '.cache')
 MAXV = 25          # eigener Zug höchstens so viel cp schlechter als der beste
 MAXV_F = 10        # nach einem Gegnerfehler strenger (der Fehler soll voll bestraft werden)
@@ -257,10 +264,10 @@ def b36(n):
 PLAN_ANTEIL = 0.30   # ab diesem Anteil gilt ein Gegnerzug als typisch, auch wenn er in keiner Lektion steht
 
 class Bauer:
-    def __init__(self, cfg, farbe, D, motor):
+    def __init__(self, cfg, farbe, D, motor, sf=None):
         self.cfg = cfg; self.seite = cfg['seite']; self.farbe = farbe
         self.H, self.E, self.O, self.T, LEK, LIN, N = D
-        self.motor = motor
+        self.motor = motor; self.sf = sf
         self.S = {s['id']: s for s in cfg['systeme']}
         self.W = Wissen(self.seite, cfg['systeme'], LEK, LIN, N)
         self.N = N.get(farbe, {})
@@ -436,10 +443,11 @@ class Bauer:
             if wahl is None: wahl = (san, q, u, max(0, (best or 0) - cp))
             elif len(ok) < 3: ok.append(san)
         if wahl is None:
-            if top:
-                u = top[0][0]; wahl = (b.san(chess.Move.from_uci(u)), 'S', u, 0)
-            else:
+            if not top:
                 nd.ende = 'k'; return
+            san = self.sf.wahl(b, self.S[nd.sys]['praef'].split() if nd.sys in self.S else ())
+            cps = self.sf.zug(b, san); u = b.parse_san(san).uci()
+            wahl = (san, 'S', u, max(0, self.sf.best(b) - cps))
         san, q, u, v = wahl
         self.zaehle('eigen' + q)
         e = dict(m=san, q=q, v=v)
@@ -450,7 +458,7 @@ class Bauer:
                 try: s.append(bb.san(chess.Move.from_uci(uu))); bb.push(chess.Move.from_uci(uu))
                 except Exception: break
             e['bs'] = s
-        if best is not None: e['b'] = int(max(-999, min(999, (cpmap.get(u, best)) * 1)))
+        if best is not None: e['b'] = int(max(-999, min(999, cps if q == 'S' else cpmap.get(u, best))))
         nd.eigen = e
         sysid = nd.sys
         if nd.sys is None: sysid = self.system_erste(san)
@@ -705,11 +713,12 @@ def bauen(farben, tiefe, prozesse, trocken):
     D = lade()
     os.makedirs(CACHE, exist_ok=True)
     motor = Motor(tiefe, prozesse, trocken)
+    sf = None if trocken else L.SF()
     out = dict(v=1, erzeugt=time.strftime('%Y-%m-%d'), sf=dict(tiefe=tiefe, maxVerlust=MAXV, maxVerlustNachFehler=MAXV_F, fehler=FEHLER))
     for farbe, cfg in (('schwarz', SCHWARZ), ('weiss', WEISS)):
         if farben and farbe not in farben: continue
         print('==', farbe)
-        B = Bauer(cfg, farbe, D, motor)
+        B = Bauer(cfg, farbe, D, motor, sf)
         B.bauen()
         B.nachbereiten()
         err, n = B.pruefe_graph()
@@ -719,12 +728,14 @@ def bauen(farben, tiefe, prozesse, trocken):
         t['stat'] = dict(B.stat)
         out[farbe] = t
         motor.sichern()
+        if sf: sf.sichern()
         if trocken:
             import collections
             tiefen = collections.Counter(nd.ply for nd in B.liste)
             print('  je Halbzug', dict(sorted(tiefen.items())))
             sy = collections.Counter(nd.sys for nd in B.liste); print('  je System', dict(sy))
     motor.ende()
+    if sf: sf.ende()
     if trocken:
         s = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
         print('Größe (trocken)', len(s)); return
