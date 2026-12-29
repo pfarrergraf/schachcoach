@@ -317,12 +317,11 @@
 
 ## Nächster Schritt
 
-ZG.10 bleibt offen bis 0 offene Fälle (jetzt 245, alle Lektion: 101 Fragen, 85 Tipps, 25 „Auch gut“, 11 Fallen-Antworten,
+ZG.10 bleibt offen bis 0 offene Fälle (jetzt 242, alle Lektion: 101 Fragen, 82 Tipps, 25 „Auch gut“, 11 Fallen-Antworten,
 23 Intros, Ideen und Schlüsse). Übrige offene Fragen: 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“),
 den `verdeckt()` herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern);
 König/Dame ohne prüfbare Beziehung, Mehrzahl („Die Damen stehen sich gegenüber.“, „Tausche die Damen.“), „ist weg“, Tipps (`node
-tools/zeigen-abdeckung.mjs --ohne | grep " h –"`; etwa „Der Turm in der Ecke.“, „Der schwarzfeldrige Läufer.“, „Fessle den
-Springer.“ – „Fessle“ steht in WIRKT g, trifft aber nur über Angriff; die gefesselte Figur wäre die, die der gesuchte Zug
-fesselt). Texte der Lektionen und Daten bleiben laut ZG-Grenzen unverändert. Dann ZG.5 (`warumFrage` in `kette.js`), ZG.6 (fünf
+tools/zeigen-abdeckung.mjs --ohne | grep " h –"`; etwa „Der Turm in der Ecke.“, „Der schwarzfeldrige Läufer.“; „Tausche den
+Springer.“ und „Fessle den Springer.“ sind seit bb65617 gelöst, offen bleiben Pronomen „Fessle ihn …“ und Mehrzahl „Tausche die Damen“). Texte der Lektionen und Daten bleiben laut ZG-Grenzen unverändert. Dann ZG.5 (`warumFrage` in `kette.js`), ZG.6 (fünf
 Stellen im Browser, Leiste `#zgl` in 390 px; Skript-Vorlage `/tmp/zgpw/zg10.mjs`: Lektion über Eröffnungen → `[data-g]` →
 `[data-l]`, `#task .zs.an` zeigt den laufenden Satz der Frage).
