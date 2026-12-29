@@ -376,7 +376,22 @@ export const KARTE={
  chance:'{zug} lässt die Chance aus.',
  chanceGrund:'Der Zug verliert nichts sofort, aber die Stellung bot mehr.',
  lektionPlan:'Stockfish sieht hier einen anderen Zug vorn; die Lektion folgt ihrem Plan.',
- ideeZug:'Zieh deine Idee aufs Brett.'
+ ideeZug:'Zieh deine Idee aufs Brett.',
+ // BE.32: wer zieht (vor jedem Satz mit Zug, wo die Erklärung zwischen den Seiten wechselt), warum ein Zug sicher ist
+ deinZug:'Dein Zug:',
+ gegner:'Dein Gegner:',
+ naechster:'Dein nächster Zug:',
+ zurueck:'{zug} holt das Material nur zurück.',
+ nichtsGewinn:'{zug} gewinnt nichts.',
+ waereGegner:'{zug} wäre für deinen Gegner ein Fehler.',
+ keinSchlag:'Dein Gegner hat keinen Schlag und kein Schach, mit dem er etwas gewinnt.',
+ 'danach gewonnen':'Danach ist die Partie für dich gewonnen.',
+ 'danach deutlich besser':'Danach stehst du deutlich besser.',
+ 'danach leicht besser':'Danach stehst du leicht besser.',
+ 'danach ausgeglichen':'Danach ist die Stellung ausgeglichen.',
+ 'danach leicht schlechter':'Danach stehst du leicht schlechter.',
+ 'danach deutlich schlechter':'Danach stehst du deutlich schlechter.',
+ 'danach verloren':'Danach ist die Partie für dich verloren.'
 };
 export const FEST=[
  ...Object.values(KARTE).map(s=>s.replace('{zug} ','')),
