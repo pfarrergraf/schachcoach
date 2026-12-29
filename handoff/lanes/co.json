@@ -1,19 +1,20 @@
 {
  "lane": "co",
- "ready": "a30c8a3",
- "ready_base": "4b39dd6",
+ "ready": "b2cd026",
+ "ready_base": "5790291",
  "done": false,
  "waits_on": [],
  "wiring": [
   "docs/kompetenz.md, Abschnitt „Antwort (Übungskanal …)“, 2–3 Zeilen: neue Antwortart der Coach-Partie (CO.6) `{t, k:'a', id:'co|<epd>|<SAN des Gegners>', y:'coach', o, s, kp:'eroeffnung', e?}` – je Variante eines Systems mit Ergebnis (o 1 = Abschnitt bis zur nächsten Variante ohne ungenauen Zug, Fehler oder gezeigten Zug), s = Dauer der Runde geteilt durch die Abschnitte, e = erste Begegnung der Variante. kp steht immer dabei, kompetenzKarte wird nicht gefragt; wer will, ergänzt in kompetenz.js KARTE_KOMPETENZ coach:'eroeffnung' (1 Eintrag, optional). Verfehlte Züge laufen zusätzlich als y 'zug' (Zugkarte) bzw. Fehlerkarte durch die vorhandenen Karten. Zu entscheiden: ein verfehlter Zug zählt damit zweimal (co|… und z|…, beide eroeffnung), und die Behaltensquote sieht aus Coach-Runden nur Fehler; lernen.js kennt kein Fälligmachen ohne Protokoll.",
   "audio: neuer fester Satz `FEST.treuAussen` in coachpartie.js („Du hast keinen schwächeren Zug gespielt, auch außerhalb deines Repertoires.“) – tools/stimme.mjs sammelt ihn (neu('co', …)); aufnehmen, wer audio/ pflegt (1 Satz).",
-  "CO.11 audio: 2 neue feste Sätze in Co.FEST (plan, abwFrage) sammelt tools/stimme.mjs schon (Zeile 48). Dazu 37 feste Sätze der Tafel ABWAEGEN mit Zügen in SAN: in tools/stimme.mjs nach Zeile 48 `import {abwaegenTexte} from '../coachpartie.js'` (oben zum vorhandenen Import) und `for(const t of abwaegenTexte())neu('co',de(t));` – mit de() wie die Faustregel-Sätze mit Zügen, damit der Schlüssel zur gesprochenen Form passt. Zusammen 39 Sätze."
+  "CO.11 audio: 2 neue feste Sätze in Co.FEST (plan, abwFrage) sammelt tools/stimme.mjs schon (Zeile 48). Dazu 37 feste Sätze der Tafel ABWAEGEN mit Zügen in SAN: in tools/stimme.mjs nach Zeile 48 `import {abwaegenTexte} from '../coachpartie.js'` (oben zum vorhandenen Import) und `for(const t of abwaegenTexte())neu('co',de(t));` – mit de() wie die Faustregel-Sätze mit Zügen, damit der Schlüssel zur gesprochenen Form passt. Zusammen 39 Sätze.",
+  "CO.11 (d) audio: 3 Sätze aus den Notizen des Baums (repertoire.json no.p, Gegenstand der Gegner) spricht jetzt die Lage der Coach-Partie an benannten Stellungen: „Weiß bereitet ein Königsfianchetto vor.“, „Weiß will schnell rochieren.“, „Weiß will den Bauern mit e3 und Lxc4 oder über Se5 und Sxc4 zurückholen. a4 hindert dich an ...b5.“ – in tools/stimme.mjs: `import {abdeckung} from './co-absicht.mjs'` und `for(const x of abdeckung())if(x.quelle=='baum')neu('co',x.text);` (schon deutsche Notation, ohne de()). Tafel- und Begleiter-Sätze sammelt stimme.mjs schon. Zusammen 3 Sätze."
  ],
  "questions": [],
- "next": "CO.11 Scheibe 5: (d) Absicht des Gegners: in benannten Stellungen sagt der Coach, was der Aufbau des Gegners will (Begleiter-Einträge, Notizen des Baums), bevor er nach dem Zug fragt; Abdeckung zählen (benannte Stellungen mit/ohne Absichtssatz), Lücken als Liste im Statusbericht; Tests. Dann Browserprüfung 390×800 (Platz über kai; zuerst: die drei langen Antworten in #acts.reihe rollen seitlich; Vertiefung: Wahl als drei Knöpfe ‚paar‘ nowrap (Mit Sbd2 weiter / Mit Lxb8 weiter / Zur Auswahl) passt?; Sparring: bleibt der neueste Satz der Abwägung im Bild (kein hf.nah)?; Sparring über Zweig alt mit 1.e4 bis 4…Lg4; „Warum?“ an d3 nach 4…Lg4: Plan vorn), docs/coachpartie.md ergänzen (Abwägen, planKopf/planZug, Sprache), dann Häkchen CO.11 in TASKS.md. Vor ready main hereinholen (co-kz). Scheibe 4 (Sprache c) ist fertig: kette planKopf, planZug, Zugkarte planKarte.",
+ "next": "CO.11 Scheibe 6: Browserprüfung 390×800 (Platz über kai; zuerst: die drei langen Antworten in #acts.reihe rollen seitlich; Vertiefung: Wahl als drei Knöpfe ‚paar‘ nowrap (Mit Sbd2 weiter / Mit Lxb8 weiter / Zur Auswahl) passt?; Sparring: bleibt der neueste Satz der Abwägung im Bild (kein hf.nah)?; Sparring über Zweig alt mit 1.e4 bis 4…Lg4; „Warum?“ an d3 nach 4…Lg4: Plan vorn; neu (d): Coach-Partie London, nach 1.d4 d5 2.Lf4 c5 steht ‚Mit ...c5 greift Schwarz …‘ einmal vor der Frage), docs/coachpartie.md ergänzen (Abwägen, planKopf/planZug, Sprache, gegnerAufbau und tools/co-absicht.mjs), dann Häkchen CO.11 in TASKS.md. Danach (d) vertiefen: die 30 wahrscheinlichsten Lücken (node tools/co-absicht.mjs 30) mit eigenen Sätzen füllen – Tafel ABSICHT nach EPD in coachpartie.js als vierte Quelle von gegnerAufbau, Gegenstand der Gegner, nie der eigene Zug, am Brett geprüft, Sätze unter wiring (Audio); 30 Sätze heben die gewichtete Abdeckung von 2,2 % auf etwa 67 %. Vor ready main hereinholen (co-kz). Scheibe 5 (d) ist fertig: gegnerAufbau, Abdeckung 14/390.",
  "round": {
-  "turns": 45,
-  "minutes": 50,
+  "turns": 40,
+  "minutes": 45,
   "account": "c1"
  }
 }
