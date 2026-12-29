@@ -35,9 +35,8 @@ export async function texte(){const T=[],add=(form,quelle,text,fen,seite,letzter
  // Kofferpacken (linien.json): Warum-Fragen nach dem eigenen Zug n (Frage, Antworten, Erklärung). Die Frage nennt ihren Zug mit
  // Nummer („Warum spielst du 5.Sbd2“, „Du spielst 8…e5“); Stellung ist die vor dem ersten so genannten Zug der Linie, sonst nach Zug n
  const idx=Kt.index(J('linien.json'));for(const S of idx.daten.systeme)for(const Li of S.linien){const a=Kt.auf(idx,Li.id);
-  for(const [n,f] of Object.entries(Li.f||{})){const p=Kt.eigenPly(a,+n);if(p>=a.zuege.length)continue;const q=Li.id+' '+n;
-   const g=/(\d+)\.(\s?(?:\.\.\.?|…))?\s?([KDTLSa-h0O][^\s,.;:!?]*)/.exec((f.q||'').replace(/(\d+)…/g,'$1....')),ply=g?2*(+g[1]-1)+(g[2]?1:0):-1;
-   const da=ply>=0&&ply<=p&&de(a.zuege[ply])==g[3].replace(/[+#]$/,'')+(a.zuege[ply].match(/[+#]$/)?.[0]||''),fen=da?a.fen[ply]:a.fen[p+1],l=da?(ply?a.zuege[ply-1]:undefined):a.zuege[p];
+  for(const [n,f] of Object.entries(Li.f||{})){if(Kt.eigenPly(a,+n)>=a.zuege.length)continue;const q=Li.id+' '+n;
+   const st=Kt.frageStellung(a,+n,f.q,de),fen=st.fen,l=st.letzter;
    add('Kofferpacken',q+' q',f.q,fen,a.seite,l);(f.o||[]).forEach((o,i)=>add('Kofferpacken',q+' o'+i,o,fen,a.seite,l));add('Kofferpacken',q+' w',f.w,fen,a.seite,l)}}
  // Repertoire (repertoire.json): Notizen je Stellung (Fehler an der Kante, Falle, Übergang, Plan), Musterkarten
  const R=J('repertoire.json');for(const farbe of ['weiss','schwarz']){const B=Bm.baum(R,farbe),P=Bm.positionen(B);

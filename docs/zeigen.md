@@ -410,9 +410,9 @@ Aussagekräftig ist die Zahl „vollständig“; „zeigt etwas“ ist fast imme
 Im Kofferpacken zählen die Antwortknöpfe mit: Für sie misst die Abdeckung, was die Schicht zeigen könnte, nicht was die App zeigt
 (Knöpfe zeigt sie nie, siehe „Bewusst nicht gezeigt“).
 
-Offen für ZG.5: Die App zeigt die Kofferpacken-Fragen (`warumFrage` in `kette.js`) zur Stellung des Bretts, also nach Zug n;
-die Messung nimmt die Stellung vor dem Zug, nach dem die Frage fragt („Du spielst 8…e5“). Bis `warumFrage` diese Stellung an
-`say()` übergibt, sieht man dort weniger als hier gemessen. Ebenso beziehen sich Schluss und Idee einer Lektion oft auf Züge der
+Seit ZG.5 stellt die App die Kofferpacken-Fragen (`warumFrage` in `kette.js`) in derselben Stellung, die die Messung nimmt
+(`frageStellung`: vor dem Zug, den die Frage mit Nummer nennt, „Du spielst 8…e5“, sonst nach dem eigenen Zug n, mit dem Zug davor
+als letztem Zug); nach „Weiter“ steht wieder das Ende des Blocks. Offen bleibt: Schluss und Idee einer Lektion beziehen sich oft auf Züge der
 ganzen Linie („Nach 5.0-0 Lc5 6.e5 …“), die in der Stellung des Schlusses oder der Grundstellung nicht spielbar sind.
 
 <!-- abdeckung:anfang -->

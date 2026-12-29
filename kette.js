@@ -65,6 +65,12 @@ export function koffer(idx,id,{block=BLOCK.std}={}){const a=auf(idx,id),G=Math.m
 export function frage(L,zug,rng=Math.random){const f=zug=='a'?L.fa:(L.f||{})[zug];if(!f)return null;
  const o=f.o.map((t,i)=>[t,i==f.r]);for(let i=o.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
  return{q:f.q,o:o.map(x=>x[0]),r:o.findIndex(x=>x[1]),w:f.w}}
+// ZG.5: Stellung der Warum-Frage nach dem eigenen Zug n. Nennt die Frage einen Zug der Linie mit Nummer („Warum spielst du 5.Sbd2“,
+// „Du spielst 8…e5“), die Stellung davor, sonst die nach Zug n. ply: Index in a.fen, letzter: der Halbzug davor (SAN). de: SAN → deutsch
+export function frageStellung(a,n,q,de){const p=eigenPly(a,+n);if(!(p<a.zuege.length))return null;
+ const g=/(\d+)\.(\s?(?:\.\.\.?|…))?\s?([KDTLSa-h0O][^\s,.;:!?]*)/.exec((q||'').replace(/(\d+)…/g,'$1....')),ply=g?2*(+g[1]-1)+(g[2]?1:0):-1;
+ const da=ply>=0&&ply<=p&&de(a.zuege[ply])==g[3].replace(/[+#]$/,'')+(a.zuege[ply].match(/[+#]$/)?.[0]||''),h=da?ply:p+1;
+ return{ply:h,fen:a.fen[h],letzter:h?a.zuege[h-1]:undefined}}
 
 // ---------- 3. Prüfung: ohne Anzeige so weit wie möglich; beim ersten Fehler Schluss
 export function pruefung(idx,id){const a=auf(idx,id),s={a,pos:0,tiefe:0,ende:false,fehler:null};
@@ -321,8 +327,10 @@ export async function fehlerRunde(ctx,id,{tiefe}){stil();const {B,say,ask,acts,b
  acts([]);ask('');bar?.(null);say('Geschafft. Diese Züge sitzen jetzt besser.','good');return{fehler:s.fehlerNr}}
 function fertigKoffer(ctx,id,s){const e=s.ergebnis();uebergabe(ctx.stand,ctx.kat,ctx.idx,id,{ok:e.ok,falsch:e.falsch});ctx.save?.()}
 // Warum-Frage (Etappe 5, 10, 15, 20 oder 'a' = Abweichung des Gegners). Antwort wird verbucht; die Erklärung wird gesprochen.
-async function warumFrage(ctx,s,id,z){const {say,ask,choose,alive,stand,save}=ctx,f=s.frage(z);if(!f)return;
- ask(z=='a'?`Der Gegner weicht ab. ${f.q}`:`Zug ${z}: ${f.q}`);const v=await choose(f.o.map((t,i)=>[t,i]));alive();const ok=v==f.r;warumVerbuchen(stand,id,ok);ask('');say(ok?`Richtig. ${f.w}`:`Nicht ganz. ${f.w}`,ok?'good':'trap');save?.();await choose([['Weiter',1,1]]);alive()}
+// ZG.5: Frage und Erklärung stehen in der Stellung, nach der sie fragen (frageStellung), damit die Vorführung dort zeigt; danach wieder das Ende des Blocks.
+async function warumFrage(ctx,s,id,z){const {B,say,ask,choose,alive,stand,save,de}=ctx,f=s.frage(z);if(!f)return;
+ const a=s.a,stell=(i)=>B.set(a.fen[i],{side:a.seite,last:i?new Chess(a.fen[i-1]).move(a.zuege[i-1]):undefined}),q=z=='a'?null:frageStellung(a,z,f.q,de);if(q)stell(q.ply);
+ ask(z=='a'?`Der Gegner weicht ab. ${f.q}`:`Zug ${z}: ${f.q}`);const v=await choose(f.o.map((t,i)=>[t,i]));alive();const ok=v==f.r;warumVerbuchen(stand,id,ok);ask('');say(ok?`Richtig. ${f.w}`:`Nicht ganz. ${f.w}`,ok?'good':'trap');save?.();await choose([['Weiter',1,1]]);alive();if(q)stell(endePly(a,s.gelernt))}
 
 // Prüfung: ohne Anzeige, ohne Tipp. Ergebnis wird verbucht und als Zugkarten übergeben. Rückgabe {tiefe, von, rekord, neuerRekord, fehler, abzweig}.
 export async function pruefen(ctx,id){stil();const {B,say,ask,acts,input,pause,alive,bar,de,talk,stand,kat,idx,save}=ctx,a=auf(idx,id),side=a.seite,vorher=status(stand,idx,id).rekord,t0=Date.now();
