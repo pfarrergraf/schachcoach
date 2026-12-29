@@ -439,8 +439,8 @@ export const SYSTEM_DER_GRUPPE={'Londoner System (Weiß)':'london','Londoner Sys
  'Italienisch: Pläne (Weiß)':'ital','Caro-Kann (Schwarz)':'caro','Slawisch (Schwarz)':'slav','Sizilianisch: Beschleunigter Drachen (Schwarz)':'bdrachen'};
 export const systemDerGruppe=g=>SYSTEM_DER_GRUPPE[g]??null;
 Object.assign(K,{HEUTE_SEK:240}); // Baustein Coach-Partie: Zug 12 bis 15 mit Erklärungen, etwa vier Minuten
-// Baustein „Coach-Partie“ für den Plan, Format wie kette.heuteItems. faellig = [{gruppe, n (fällige Linien der Gruppe)}]; ein System ist
-// fällig, wenn eine seiner Linien fällig ist (bis CO.6 einen eigenen Lernstand bringt). Das System mit den meisten fälligen zuerst.
-export function heuteItems(faellig,{max=1}={}){const m=new Map;
- for(const {gruppe,n} of faellig){const id=systemDerGruppe(gruppe);if(id&&n>0&&!(m.get(id)?.n>=n))m.set(id,{system:id,seite:/\(Weiß\)$/.test(gruppe)?'w':'b',n})}
+// Baustein „Coach-Partie“ für den Plan, Format wie kette.heuteItems. items: der Plan des Tages; fällig ist ein System, wenn der Plan eine
+// seiner Linien zum Prüfen bringt (typ 'kette', bis CO.6 einen eigenen Lernstand bringt). Das System mit den meisten Linien zuerst.
+export function heuteItems(items,{max=1}={}){const n={},m=new Map;for(const it of items)if(it.typ=='kette')n[it.gruppe]=(n[it.gruppe]||0)+1;
+ for(const [gruppe,k] of Object.entries(n)){const id=systemDerGruppe(gruppe);if(id&&!(m.get(id)?.n>=k))m.set(id,{system:id,seite:/\(Weiß\)$/.test(gruppe)?'w':'b',n:k})}
  return[...m.values()].sort((a,b)=>b.n-a.n).slice(0,max).map(x=>({id:'co|'+x.system,typ:'coach',art:'partie',...x,sek:K.HEUTE_SEK}))}

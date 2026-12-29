@@ -14,6 +14,10 @@ const letzter=s=>{const h=s.hist.at(-1);if(h)return zugVon(h.fen,h.san);if(!s.vo
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // de (explain.js) wandelt Figuren nur nach Anfang, Leerzeichen, Punkt oder Klammer; „…Nf6“ (Züge von Schwarz) darum stückweise
 export const deText=(t,de)=>String(t).split('…').map(de).join('…');
+// CO.4: Abschnitt „Üben“ der Gruppenseite (app.js): zuerst „Mit dem Coach spielen“ (data-cop -> fallen(system)), darunter k (das
+// Kofferpacken, „Linien festigen“); '' ohne System zur Gruppe und ohne k
+export const coachKnopf=(g,k='')=>{const id=Co.systemDerGruppe(g),b=id?`<button class="les kk" data-cop="${id}"><span class="tx"><b>Mit dem Coach spielen</b><small>Eine Partie ab dem ersten Zug. Der Coach ordnet jeden deiner Züge ein und antwortet wie echte Gegner.</small></span></button>`:'';
+ return b||k?`<h3 class="sec">Üben</h3><div class="list">${b}${k}</div>`:''};
 export const KNOPF={nochEine:'Noch eine Runde',fertig:'Fertig',beenden:'Runde beenden',zurueck:'Zurücknehmen',weiter:'Weiter',tipp:'Tipp'};
 
 // Eigener Zug oder „Runde beenden“ -> Zug (chess.js) oder null

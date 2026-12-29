@@ -63,7 +63,7 @@
   (`SYSTEM_DER_GRUPPE`: london, ital, caro, slav, bdrachen; Test gegen `lessons.js` und `repertoire.json`). „Selbst üben“ jetzt am
   Ende **jeder** Lektion (alle 144 Zeilen geben eine Übung; ohne Falle spielt der Coach die Gegenseite, Kopf ohne „Falle“, kein
   „Nächste Variante?“-Satz). „Heute“: Baustein Coach-Partie (`Co.heuteItems`, `typ:'coach'`, 240 s, ab 15 min Budget, höchstens
-  einer), Quellen an einer Stelle (`coQuellen` in `app.js`). app.js +11/−7 (zusammen mit CO.3 18 von 40). 5 Tests
+  einer), Quellen an einer Stelle (`coLauf` in `app.js`). app.js +11/−7 (zusammen mit CO.3 18 von 40). 5 Tests
   (`tests/coachpartie-einstieg.test.mjs`). main (CO.9) hereingeholt, Gate grün (872, check ok).
 
 ## Annahmen (ohne Rückfrage getroffen)

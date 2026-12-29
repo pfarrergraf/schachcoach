@@ -242,11 +242,11 @@ spielt normal weiter, die Variante zählt dann nicht. Tests: `tests/coachpartie-
   Satz „Er kann auch anders angreifen“ entfällt (`falleStart` setzt `uebung`). Bei einem Nebenzug heißt die Wahl „Zurück zur
   Hauptvariante“, und wer die Linie verlässt, hört „Damit hast du die Linie der Übung verlassen.“ statt „… der Falle ausgewichen“.
   Weitere Pfade der Lektion (`alt`) folgen als nächste Varianten.
-- **Heute**: Baustein `{typ:'coach', system, seite, sek}` aus `heuteItems(faellig)` im Format von `kette.heuteItems`. Fällig ist
-  ein System, solange es noch keinen eigenen Lernstand gibt (CO.6), wenn eine seiner Kofferpacken-Linien fällig ist
-  (`systemStand(…).faellig`); das System mit den meisten fälligen Linien kommt, höchstens eines, ab 15 Minuten Tagesbudget.
-  `plan.js` bleibt unverändert; `app.js` fügt den Baustein wie Kofferpacken und Sparring in den Plan ein.
-- Beide Abläufe holen ihre Quellen an einer Stelle (`coQuellen` in `app.js`): Baum, `human.json`, `book.json`, Warum, Rechnung
+- **Heute**: Baustein `{typ:'coach', system, seite, sek}` aus `heuteItems(items)` im Format von `kette.heuteItems`. Fällig ist
+  ein System, solange es noch keinen eigenen Lernstand gibt (CO.6), wenn der Plan des Tages eine seiner Kofferpacken-Linien zum
+  Prüfen bringt (`typ 'kette'`); das System mit den meisten kommt, höchstens eines, ab 15 Minuten Tagesbudget. `plan.js` bleibt
+  unverändert; `app.js` fügt den Baustein wie Kofferpacken und Sparring in den Plan ein (eine Zeile, Startgröße zählt: TE.7).
+- Beide Abläufe holen ihre Quellen an einer Stelle (`coLauf` in `app.js`): Baum, `human.json`, `book.json`, Warum, Rechnung
   im Browser, Stockfish auf der Stufe. Der Vorrat (Spur vr) kommt dort und in `gegnerKandidaten` hinzu, sobald er auf main liegt.
 
 ## Feste Sätze
