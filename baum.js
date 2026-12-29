@@ -306,17 +306,23 @@ export async function musterLauf(ctx,B,{id=null,n=6,rng=Math.random}={}){stil();
  // erst hier geladen: begleiter.js importiert baum.js, unterschied.js importiert begleiter.js (statisch wäre das ein Ring beim Laden)
  const Ur=await import('./unterschied.js');
  const karten=id?[musterKarte(B,B.muster.find(m=>m.id==id))]:musterZufall(B,{rng,n});let richtig=0,gefragt=0;
- const sag=(t,c='')=>t&&say(de(t),c);
+ // RU.10: say() hängt den Knopf „Zeig es mir“ erst nach dem Rollen an, die Blase wächst dann unter den sichtbaren Rand (Browser 390×844:
+ // 13 px); darum nach jeder Ausgabe den neuesten Satz selbst ins Bild holen
+ const nah=()=>talk.lastElementChild?.scrollIntoView?.({block:'nearest'});
+ const sag=(t,c='')=>{if(!t)return;say(de(t),c);nah()};
+ // ändert der Verlauf seine Höhe (unten wird etwas ein- oder ausgeblendet; Browser: 50 px nach dem ersten Satz), bleibt der neueste Satz
+ // im Bild; abgemeldet, sobald keine Musterkarte mehr im Verlauf steht
+ const ro=typeof ResizeObserver=='function'&&talk?.nodeType==1?new ResizeObserver(()=>talk.querySelector('[data-mk]')?nah():ro.disconnect()):null;ro?.observe(talk);
  // RU.10: nach dem Zug kommt jeder Satz erst, wenn der vorige gesprochen ist; pause löst dabei den Anker der ersten Blase (BE.8),
  // so steht der neueste Satz immer direkt unter dem Brett
  const sp=async(t,c='')=>{if(!t)return;await pause(250);alive();sag(t,c)};
  // Folge auf dem Brett (Schritte aus Ur.schritteVon): je Zug der Satz mit Spieler, Pfeil, dann der Zug
  // Knöpfe einblenden: die Knopfzeile wächst und verkleinert den Verlauf, darum danach den neuesten Satz wieder ins Bild holen
- const wahl=l=>{const p=choose(l);talk.lastElementChild?.scrollIntoView?.({block:'nearest'});return p};
+ const wahl=l=>{const p=choose(l);nah();return p};
  const spiele=async S=>{const T=Ur.folgeTexte(S);for(let i=0;i<S.length;i++){const s=S[i];Br.arrows?.([[s.m.from,s.m.to]]);for(const t of T[i])await sp(t);await pause(600);alive();Br.set(s.m.after,{side,last:s.m})}};
  for(const k of karten){Br.set(k.fen,{side});
-  talk.innerHTML=`<div class="bm"><h3>Muster-Karte</h3><div class="sub">${esc(B.name)}</div></div>`;
-  say(k.t,'');say(k.x,'');if(k.f)say(k.f,'trap');
+  talk.innerHTML=`<div class="bm" data-mk><h3>Muster-Karte</h3><div class="sub">${esc(B.name)}</div></div>`;
+  say(k.t,'');say(k.x,'');if(k.f)say(k.f,'trap');nah();
   let K=null;
   if(k.eigenerZug){K=Ur.musterKette(D,B,k,null);const mk=K.merkmal;if(mk&&!(k.x||'').includes(mk)&&!(k.f||'').includes(mk))sag(mk);
    ask(Ur.KARTE.frage,'');acts([['Tipp',()=>ctx.hint?.(new Chess(k.fen).move(k.sollZug).lan.slice(0,2))]]);const {m}=await input(side);alive();Br.can=null;acts([]);ask('');gefragt++;
@@ -350,4 +356,4 @@ export async function musterLauf(ctx,B,{id=null,n=6,rng=Math.random}={}){stil();
     // Kartenzug in der ähnlichen Stellung und was er dort zulässt, auf dem Brett gespielt
     if(u.folge){await pause(600);alive();Br.set(u.folge.start,{side,last:u.folge.m});await spiele(Ur.schritteVon(u.folge.start,u.folge.san));await sp(u.ergebnis)}
     await wahl([[u===zeig.at(-1)?'Zurück zur Karte':'Nächste ähnliche Stellung',1,1]]);alive();if(u===zeig.at(-1)){Br.set(k.fen,{side});await sp(Ur.KARTE.zurueck)}}}}
- acts([]);ask('');return{karten:karten.length,gefragt,richtig}}
+ acts([]);ask('');ro?.disconnect();return{karten:karten.length,gefragt,richtig}}

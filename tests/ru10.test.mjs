@@ -88,3 +88,20 @@ test('Verwechslung mit Folge aus den Daten: gespielt, mit Ergebnis; die Zugfolge
 
 test('Neue feste Sätze: kurz, ohne Person, Zug am Anfang oder Ende',()=>{for(const t of ['spielbar','ungenau','fehler','laesst','er','du','zeige']){const x=Ur.KARTE[t];
   assert.ok(x.length<=Ur.GRUND.SATZ_MAX);assert.doesNotMatch(x,NAMEN);if(x.includes('{zug}'))assert.match(x,/^\{zug\}|\{zug\}( zu)?\.$/)}});
+
+// Browserbefund 29.12. (390×844): say() hängt „Zeig es mir“ nach dem Rollen an, die Blase ragte 13 px unter den Verlauf.
+// Darum holt musterLauf nach jeder Ausgabe den neuesten Satz selbst ins Bild.
+test('Nach jedem Satz und vor jeder Knopfreihe wird der neueste Satz ins Bild geholt',async()=>{const k=karte(BW);
+ for(const zug of ['Ne5','O-O']){const A=attrappe({zug,urteile:urteil('fehler',-90,60,W4),widerlege:keinRechnen,wahl:(a,l)=>l.some(x=>x[1]=='u')?'u':null});
+  A.ctx.talk={set innerHTML(h){},get lastElementChild(){return{scrollIntoView:o=>{assert.equal(o.block,'nearest');A.log.push('nah')}}}};
+  await Bm.musterLauf(A.ctx,BW,{id:k.id});const n=nachZug(A);assert.ok(n.some(x=>x.startsWith('say:')));
+  for(let i=0;i<n.length;i++)if(n[i].startsWith('say:'))assert.equal(n[i+1],'nah',zug+': nicht ins Bild geholt nach '+n[i])}});
+
+test('Ändert der Verlauf seine Höhe, bleibt der neueste Satz im Bild; danach abgemeldet',async()=>{const k=karte(BW),alt=globalThis.ResizeObserver;let cb=null,an=0,ab=0,nah=0,karteDa=true;
+ globalThis.ResizeObserver=class{constructor(f){cb=f}observe(){an++}disconnect(){ab++}};
+ try{const A=attrappe({zug:'Ne5'});
+  A.ctx.talk={nodeType:1,set innerHTML(h){},querySelector:q=>q=='[data-mk]'&&karteDa?{}:null,get lastElementChild(){return{scrollIntoView:()=>nah++}}};
+  await Bm.musterLauf(A.ctx,BW,{id:k.id});assert.equal(an,1);assert.equal(ab,1,'am Ende abgemeldet');
+  const n0=nah;cb();assert.equal(nah,n0+1,'bei Größenänderung ins Bild geholt');
+  karteDa=false;cb();assert.equal(nah,n0+1);assert.equal(ab,2,'ohne Karte im Verlauf abgemeldet')}
+ finally{globalThis.ResizeObserver=alt}});
