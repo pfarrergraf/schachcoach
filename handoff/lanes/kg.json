@@ -1,6 +1,6 @@
 {
  "lane": "kg",
- "ready": "dfe2543",
+ "ready": "80e727c",
  "ready_base": "cd8014b",
  "done": false,
  "waits_on": [],
@@ -17,8 +17,8 @@
  "questions": [],
  "next": "KG.6 docs/kinder-gegner.md: Aufbau (gegner.js Stärken 1–5 ohne Engine, 6–8 mit rechne; warnung mit 21 festen Sätzen; aufgaben.json Quelle Lichess CC0, Filter, Eindeutigkeit; REGELN nach FIDE-Regeln in eigenen Worten; plan), gemessene Stärken (Tabellen stehen schon dort, gegen tests/kg-turnier-ergebnis.mjs und tests/kg-messung-ergebnis.mjs prüfen), Quellen, Zahl der festen Sätze. Nichts neu rechnen. Häkchen KG.6 in TASKS.md im selben Commit, danach done: true.",
  "round": {
-  "turns": 30,
-  "minutes": 35,
+  "turns": 45,
+  "minutes": 50,
   "account": "c1"
  }
 }
