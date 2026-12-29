@@ -4,19 +4,16 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `kl`
 
 ## Fortschritt
 
-KL.1 bis KL.4 fertig (4 von 6; in TASKS.md abgehakt). KL.5 läuft: Stufe 0, 1 und 2 fertig (`8910091`, `b5cd2b8`, `f34ac8b`); Stufe 3 offen, Haken erst danach.
+KL.1 bis KL.5 fertig (5 von 6; in TASKS.md abgehakt). KL.5: Stufe 0 bis 3 in k5, k11, k14 (Stufe 3 im Commit mit dem Haken).
 Gate grün im Worktree: `node --test tests/*.test.mjs` 1341 von 1341, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-KL.5 Stufe 3 (`kinder/stufen/3.json`), danach KL.5 in TASKS.md abhaken. Vorgehen wie bei Stufe 0 bis 2 (Vorlage `/tmp/kl5/t2.mjs`): Texte als
-`"<id>|<feld>": [k5, k11, k14]` in `/tmp/kl5/t<n>.mjs` schreiben (Feld `titel`, `ziel`, `text`, `hilfe`, `warum`, `wahl0`…;
-Vorlage `/tmp/kl5/t1.mjs`), `node /tmp/kl5/dump.mjs <n>` zeigt alle k8-Texte mit Stellung und Ziel, mit
-`node /tmp/kl5/bau.mjs <n> /tmp/kl5/t<n>.mjs` einsetzen (bricht ab, wenn ein Text fehlt oder ein Schlüssel nicht passt; schreibt
-mit `schreibeStufe`, `sf` und `k8` bleiben gleich), `node /tmp/kl5/pruef.mjs <n>` listet alle Sprachverstöße. Fehlt `/tmp/kl5`,
-die Skripte neu schreiben (Stand siehe Abschnitt KL.5). Dann in `kinder/stufen.js` den Stufentitel ergänzen und in
-`tests/kl-stufen.test.mjs` die Stufe in `FERTIG` aufnehmen. `tools/kinder.mjs` nicht ausführen (schreibt `kinder/pruefung.json`,
-dort arbeitet kz). Ab Stufe 2 dürfen Figurenwerte vorkommen.
+KL.6 `docs/kinder-lernweg.md` (Datei der Spur, neu): Reihenfolge der Stufen 0 bis 5 mit Begründung (aus den Abschnitten KL.1 bis
+KL.4 unten), Quellen zur Didaktik ohne Zitate (nur Titel/Autor, keine wörtlichen Sätze), Zahl der festen Sätze für die Vertonung je
+Datei und Gruppe (Zahlen im Beiblatt unter `wiring` „Stimme“, für Stufe 3 neu zählen wie bei Stufe 0 bis 2), offene Punkte
+(Vertonung, schaefermatt-2-spiel-Gegnerplan, Cache-Nummer in sw.js, k5 bis k14 für Stufe 4 und 5 fehlen noch). Danach KL.6 abhaken
+und `done: true` erwägen. `tools/kinder.mjs` nicht ausführen.
 
 ## KL.5 Texte für k5, k11, k14
 
@@ -37,9 +34,17 @@ Bei `seite:'b'` ist das Brett gedreht (`board.js` `xy`): kein oben/unten/links/r
 umwandlung-1-a2 geändert („in Richtung der ersten Reihe“ statt „nach unten“). Stufe 0 bis 5 und die Prüfung enthalten kein
 oben/unten/links/rechts bei `seite:'b'` (geprüft). Sprachdurchgang: `b5cd2b8`.
 
-Stufe 2 (`f34ac8b`, mit Sprachdurchgang): 170 Texte und Stufentitel (`k14` „Kein Material verschenken“, sonst wie `k8`).
+Stufe 2 (`f34ac8b`, Sprachdurchgang `9a9a86e`): 170 Texte und Stufentitel (`k14` „Kein Material verschenken“, sonst wie `k8`).
 Satzanfänge: k5 16 % („Der“), k11 20 %, k14 22 %. Fallen: „Allein“ am Satzanfang gilt als Verniedlichung (-lein), ebenso
 „Welchen“, „Suchen“ (-chen). k5 nicht mehr Wörter als k8 auch bei kurzen Hilfen („Dame 9, Turm 5.“). Ab Stufe 2 Figurenwerte.
+In `felder`-Aufgaben behält k5 „Tippe“ und „alle“, wenn k8 sie hat (sonst tippt das Kind eine Figur und hört auf);
+prüfen: Schritte mit `aufgabe:'felder'`, k8 mit /Tipp/ ohne /Tipp/ in der Gruppe oder `ziel.length>1` ohne /alle/.
+
+Stufe 3 (mit Sprachdurchgang im selben Commit): 170 Texte und Stufentitel (alle Gruppen „Matt setzen“). Satzanfänge: k5 17 % („Der“),
+k11 16 %, k14 21 % („Die“). Nur `aufgabe:'zug'`, keine felder-Aufgaben; `seite:'b'` nur in schaefermatt-2 (ohne oben/unten/links/rechts).
+Sprachdurchgang fand: „Der König“ ohne Farbe in Hilfen (jetzt „der schwarze König“), k5 „Der Springer springt darüber“ (falsch für
+die Stellung, jetzt allgemein), Patt-Vorführung ohne Bezug auf den gezeigten Zug. In k14 kein „droht Matt auf c1“ (grundreihe-2-a1:
+Rc1+ ist wegen Dd1 kein sofortiges Matt), deshalb wie k8 „will nach c1“.
 
 Skripte (liegen in /tmp/kl5, hier zur Sicherheit; im Worktree ausführen):
 
