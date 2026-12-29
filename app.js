@@ -69,24 +69,28 @@ function say(t,c='',v=t,{fen}={}){const tk=/\btask\b/.test(c);if(tk){const e=$('
 // ein erwarteter Zug (B.can), ein neuer Stand des Bretts, Antippen des Bretts, jeder Knopf, hush() und start() beenden die laufende und alle wartenden.
 // Stand und Wertung der Übung bleiben unberührt (board.js zeigt nur Bilder).
 let VF=null,VQ=Promise.resolve(),vfN=0,vfQ=0;const vfAus=()=>{vfN++;VF?.()};B.onstop=vfAus;
-// Befund zg-tipp/zg-sicht: die neueste Blase und der laufende Satz der Vorführung stehen ganz im Bild von #talk (BE.8 bleibt, solange
-// alles passt), auch wenn Aufgabenkasten, Knöpfe oder „Zeig es mir“ danach die Höhe ändern
-let zgSicht=null;function zgRoll(el){const k=$('#talk');if(el)zgSicht=el;el=zgSicht;if(!el?.isConnected||!k.contains(el))return;
- const r=k.getBoundingClientRect(),e=el.getBoundingClientRect(),o=e.top-r.top+k.scrollTop;k.scrollTop=Zg.sichtTop(o,o+e.height,k.scrollTop,k.clientHeight)}
+// Befund zg-tipp/zg-sicht: die neueste Blase und der laufende Satz der Vorführung stehen ganz im Bild von #talk, auch wenn Aufgabenkasten,
+// Knöpfe oder „Zeig es mir“ danach die Höhe ändern; BE.8 geht vor: nach einem Zug höchstens bis zur ersten neuen Blase (ank)
+let zgSicht=null;function zgRoll(el){const k=$('#talk');if(el)zgSicht=el;el=zgSicht;if(!el?.isConnected||!k?.clientHeight||el.closest&&!el.closest('#talk'))return;
+ let o=0;for(let x=el;x&&x!==k;x=x.offsetParent)o+=x.offsetTop;const u=o+el.offsetHeight,h=k.clientHeight;let t=k.scrollTop;
+ if(u+8>t+h)t=u+8-h;if(o-8<t)t=o-8;if(ank?.isConnected)t=Math.min(t,ank.offsetTop-10);t=Math.max(0,Math.round(t));if(t!=k.scrollTop)k.scrollTop=t}
 if(typeof ResizeObserver=='function')new ResizeObserver(()=>zgRoll()).observe($('#talk'));
 const zgUhr=()=>!$('#timer').hidden||!$('#clocks').hidden;
 // zeigt die Übung selbst schon Pfeile, ein Zeichen oder Hinweise, gehört ihr das Brett (der Text bleibt antippbar)
 const zgEigen=()=>!!(B.pf?.length||B.bd||B.hints?.length);
+// von selbst nur bei freiem Brett: geprüft beim Erscheinen und noch einmal beim Start (die Vorführung wartet in der Reihe; ein input()
+// oder neuer Stand direkt nach say() kommt vor ihr und beendet sie damit nicht)
+const zgFrei=d=>S.zv!='tippen'&&!B._can&&!zgUhr()&&!zgEigen()&&B.game.fen()==d.brett;
 // Bezug eines Texts beim Erscheinen festhalten: Stellung, Brett, letzter Zug, Blickrichtung
 const zgBezug=(t,fen)=>({t,fen:fen||B.game.fen(),brett:B.game.fen(),seite:B.side,last:B.last&&{from:B.last.from,to:B.last.to,san:B.last.san}});
 const zgBilder=(d,ton)=>Zg.vorfuehrung(d.t,{...d,eingabe:B._can?{seite:B._can,fen:B.game.fen()}:null,msZeichen:ton?62/(S.rate||1):62});
 function zgText(el,t,fen,{ton,v,auto}){let d,R;try{d=zgBezug(t,fen);R=zgBilder(d,ton)}catch{return}if(!R.bilder.length&&!R.schritte.some(s=>s.felder.length||s.figuren.length||s.zuege.length))return;
  const sp=zeigText(el,R.schritte,(i,m)=>zgTipp(d,sp,i,m));const k=document.createElement('button');k.className='zm';k.type='button';k.textContent='Zeig es mir';
  k.onclick=e=>{e.stopPropagation();vfAus();if(ton&&S.voice){V.hush();V.talk(v)}vorZeig(d,{sp,ton:ton&&S.voice})};el.append(' ',k);
- if(auto&&R.bilder.length&&S.zv!='tippen'&&!B._can&&!zgUhr()&&!zgEigen())vorZeig(d,{sp,ton,P:R.bilder})}
+ if(auto&&R.bilder.length&&zgFrei(d))vorZeig(d,{sp,ton,P:R.bilder,auto})}
 // in die Reihe stellen; P: fertige Bilder (sonst beim Start neu berechnet, mit dem dann geltenden Stand der Aufgabe)
 function vorZeig(d,o={}){const n=vfN;vfQ++;return VQ=VQ.then(()=>{vfQ--;return n==vfN&&vorfuehren(d,o)}).catch(()=>{})}
-async function vorfuehren(d,{sp=[],ton=false,P=null,nur=null}={}){P??=zgBilder(d,ton).bilder;if(nur)P=nur(P);if(!P.length)return;
+async function vorfuehren(d,{sp=[],ton=false,P=null,nur=null,auto=false}={}){if(auto&&!zgFrei(d))return;P??=zgBilder(d,ton).bilder;if(nur)P=nur(P);if(!P.length)return;
  let aus=false,weck=()=>{};const ende=()=>{if(aus)return;aus=true;if(VF==ende)VF=null;B.zeig(null);sp.forEach(x=>x.classList.remove('an'));weck()};
  VF=ende;
  for(const b of P){if(aus)return;B.zeig(b);sp.forEach((x,j)=>x.classList.toggle('an',j==b.satz));zgRoll(sp[b.satz]);await new Promise(r=>{weck=r;setTimeout(r,b.ms)})}

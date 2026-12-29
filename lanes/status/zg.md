@@ -82,6 +82,24 @@
   - `tests/zeigen-abdeckung.test.mjs`: über alle Texte 0 Verstöße, je Form ≥ 90 % „zeigt etwas“, „vollständig“ ≥ 66 %;
     Frage und Tipp jeder Lektion zeigen bei ausstehendem Zug den gesuchten Zug nicht (0 Treffer, auch mit Plan-/Drohungsregel).
 
+- **Befund zg-tipp behoben** (Fallen-Runde, 29.12. 02:30):
+  - (1) Ursache: `say()` reiht die Vorführung ein (`VQ`), ein `input()` direkt danach setzt `B.can`, solange noch nichts gezeigt
+    wird – `set can` beendet nur eine laufende Vorführung, die wartende startete trotzdem und sperrte das Brett. Behoben in `app.js`:
+    `zgFrei(d)` (Einstellung, kein ausstehender Zug, keine Uhr, keine eigenen Zeichen der Übung, Brett unverändert) gilt beim
+    Erscheinen **und** beim Start (`vorfuehren(…, {auto})`); Test führt `vorZeig`/`vorfuehren` aus `app.js` aus (scheitert ohne den
+    Fix). Zusätzlich `board.js` `down()`: läuft eine Vorführung bei ausstehendem Zug (nach Antippen eines Satzes, Feldes oder „Zeig es
+    mir“), beendet der erste Tipp sie **und** gilt als Eingabe; `halt()` beendet sie auch, wenn `onstop` es nicht tut. Test stellt
+    1.d4 e5, dann Lf4 nach. Die Annahme aus ZG.3 („ein `say()` direkt vor `input()` oder neuem Stand wird nicht vorgeführt“) gilt
+    damit wirklich, auch für eingereihte Texte.
+  - (2) `app.js` `zgRoll(el)`: die neueste Blase (nach dem Knopf „Zeig es mir“) und je Satz der laufende Satz der Vorführung werden
+    ganz in den sichtbaren Bereich von `#talk` gerollt; ein `ResizeObserver` auf `#talk` rollt nach, wenn Aufgabenkasten oder Knöpfe
+    die Höhe ändern: steht alles im Bild, bleibt die Position; sonst das Ende sichtbar, bei Platzmangel der Anfang. **BE.8 geht vor**
+    (`tests/be.test.mjs` verlangt es): nach einem Zug rollt nichts weiter als bis zur ersten neuen Blase (`ank`); folgen danach so
+    viele Blasen, dass die neueste nicht mehr passt, bleibt sie teils unten (Annahme; der Befund verlangt „nach jeder Ausgabe ganz
+    sichtbar“ – wer anders will, ändert BE.8). `zgRoll` rechnet mit `offsetTop`/`offsetHeight` direkt in `app.js` (das Ersatz-DOM
+    der BE.8-Tests kennt `Zg` nicht); der Test in `tests/zeigen-einbau.test.mjs` führt die echte Funktion aus `app.js` aus.
+  - Nicht im Browser nachgeprüft (Ersatz-DOM-Test bildet den Ablauf nach); Prüfung im Browser gehört zu ZG.6.
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Züge eines Satzes ohne Variante gelten für die folgenden Sätze desselben Absatzes; Züge einer Variante nur im eigenen
@@ -109,9 +127,7 @@
 
 ## Nächster Schritt
 
-ZG.4 bereit (main mit co/coachpartie hereingeholt, sw.js-Konflikt gelöst, Fassung sc-53, Gate grün). Weiter mit ZG.5: Erklärungen aus Daten mit eigener Folge (Widerlegung, Warum mit `plan.f`, Faustregeln,
-Musterkarten mit `fz`, Taktik-Folge) über dieselbe Vorführung (`vorfuehrung`/`vorZeig` in `app.js`) vorführen, Grund je
-Zug als Satz zum Zug; vorhandene Knöpfe wie „Zeig es“ nutzen die Schicht, kein zweiter Mechanismus. Dabei `warumFrage`
-(`kette.js`, Spur ru beachten) die Stellung vor dem gefragten Zug an `say()` übergeben lassen. Häufigste offene Wendungen
-für weiteres Nachschärfen stehen in `docs/zeigen.md` (Umschreibung „Er schlägt deinen Bauern auf e4“ nach dem Zug,
-Listen mit nackten Bauernzügen „dann e3, c3, Sbd2“, Alternativen mit „oder“).
+Befund zg-tipp behoben (Tipp beendet Vorführung und wählt die Figur; neuester Satz ganz im Bild), bereit. Weiter nach der
+Reihenfolge des Integrators (zg-gut): ZG.8 (Tempo 1×/1,5×/2×, Zurück/Pause/Vor, „Überspringen“ in allen geführten Abläufen,
+`S.rate` aus voice.js nutzen), dann ZG.9, ZG.10, danach ZG.5. Für ZG.5 notiert: `warumFrage` (`kette.js`, Spur ru) soll die
+Stellung vor dem gefragten Zug an `say()` übergeben; häufigste offene Wendungen in `docs/zeigen.md`.

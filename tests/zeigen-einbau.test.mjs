@@ -42,7 +42,8 @@ test('ZG.3 Einbau nur in say(): keine Vorführung je Karte, Bedingungen für „
  assert.equal(n(/\bvorZeig\(/g),n(/vorZeig\(d,/g),'vorZeig nur mit festgehaltenem Bezug eines Texts');
  for(const f of ['koffer','sparring','mistake','zeigMir','lesson'])assert.ok(!new RegExp(`function ${f}\\b[^]*?\\n}`).exec(app)?.[0]?.includes('vorZeig'),f);
  // von selbst nur: Einstellung, kein ausstehender Zug, keine Uhr; die Stimme gibt den Takt nur, wenn say() spricht
- assert.match(app,/if\(auto&&R\.bilder\.length&&S\.zv!='tippen'&&!B\._can&&!zgUhr\(\)&&!zgEigen\(\)\)vorZeig/);
+ assert.match(app,/if\(auto&&R\.bilder\.length&&zgFrei\(d\)\)vorZeig\(d,\{sp,ton,P:R\.bilder,auto\}\)/);
+ assert.match(app,/const zgFrei=d=>S\.zv!='tippen'&&!B\._can&&!zgUhr\(\)&&!zgEigen\(\)&&B\.game\.fen\(\)==d\.brett;/);
  assert.match(app,/const zgEigen=\(\)=>!!\(B\.pf\?\.length\|\|B\.bd\|\|B\.hints\?\.length\);/);
  assert.match(app,/const zgUhr=\(\)=>!\$\('#timer'\)\.hidden\|\|!\$\('#clocks'\)\.hidden;/);
  assert.match(app,/const ton=!!\(v&&S\.voice&&\(tk\|\|\(S\.vmode\?\?2\)>=/);assert.match(app,/if\(ton\)V\.talk\(v\)/);
@@ -78,16 +79,41 @@ test('ZG.3 je Übungsform: echter Text zeigt etwas, jeder Zug regelgerecht, jede
   for(const R of v.schritte.length?verdeckt(v.schritte,fen,seite):[])for(const z of R.zuege)assert.ok(!(z.fenVor.split(' ').slice(0,4).join()==fen.split(' ').slice(0,4).join()&&z.fenVor.split(' ')[1]==seite),n+': Tipp verrät '+z.san);
   assert.ok(v.bilder.length<=r.bilder.length,n)}});
 
-// Befund zg-tipp/zg-sicht: die neueste Blase und der laufende Satz stehen ganz im Bild, auch nach späteren Höhenänderungen
-import {sichtTop} from '../zeigen.js';
-test('Sichtbarkeit: neueste Blase und laufender Satz ganz im Bild',()=>{
- assert.equal(sichtTop(100,160,90,300),90,'passt schon: Position bleibt (Blase nach dem Zug oben, BE.8)');
- assert.equal(sichtTop(500,580,90,300),288,'unten abgeschnitten: so weit rollen, dass das Ende samt Rand sichtbar ist');
- assert.equal(sichtTop(500,900,90,300),492,'höher als der Bereich: der Anfang steht oben');
- assert.equal(sichtTop(40,80,200,300),32,'oben abgeschnitten: hochrollen');
- assert.equal(sichtTop(2,30,50,300),0,'nie unter 0');assert.equal(sichtTop(500,580,90,0),90,'unsichtbarer Bereich: nichts tun');
+// Befund zg-tipp/zg-sicht: die neueste Blase und der laufende Satz stehen ganz im Bild, auch nach späteren Höhenänderungen;
+// BE.8 geht vor (nach einem Zug höchstens bis zur ersten neuen Blase). zgRoll aus app.js mit einem Ersatz für #talk.
+test('Sichtbarkeit: neueste Blase und laufender Satz ganz im Bild, BE.8 geht vor',()=>{
+ const a=app.indexOf('let zgSicht=null;function zgRoll('),code=app.slice(a,app.indexOf('\nif(typeof ResizeObserver',a));
+ const lauf=(ank=null)=>{const k={clientHeight:300,scrollTop:90},el=(offsetTop,offsetHeight,offsetParent=k)=>({offsetTop,offsetHeight,offsetParent,isConnected:true,closest:s=>s=='#talk'?k:null});
+  return {k,el,roll:new Function('$','ank',code+'\nreturn zgRoll')(s=>s=='#talk'?k:null,ank)}};
+ let {k,el,roll}=lauf();roll(el(100,60));assert.equal(k.scrollTop,90,'passt schon: Position bleibt');
+ roll(el(500,80));assert.equal(k.scrollTop,288,'unten abgeschnitten: Ende samt Rand sichtbar');
+ roll(el(500,400));assert.equal(k.scrollTop,492,'höher als der Bereich: der Anfang steht oben');
+ roll(el(40,40));assert.equal(k.scrollTop,32,'oben abgeschnitten: hochrollen');
+ // laufender Satz in einer Blase: Lage über offsetParent bis #talk aufaddiert
+ const p=el(500,120);roll(el(70,30,p));assert.equal(k.scrollTop,308,'Satz 570–600 ganz sichtbar');
+ // ohne Argument (Höhenänderung): wieder das zuletzt gezeigte; kleiner gewordener Bereich rollt nach
+ k.clientHeight=200;roll();assert.equal(k.scrollTop,408);
+ // nicht in #talk (Aufgabenkasten), getrennt oder Bereich unsichtbar: nichts tun
+ roll({...el(900,50),closest:()=>null});assert.equal(k.scrollTop,408);roll({...el(900,50),isConnected:false});assert.equal(k.scrollTop,408);
+ k.clientHeight=0;roll(el(900,50));assert.equal(k.scrollTop,408);
+ // BE.8: Anker nach einem Zug – nie weiter als bis zu ihm
+ ({k,el,roll}=lauf({isConnected:true,offsetTop:210}));roll(el(500,80));assert.equal(k.scrollTop,200,'höchstens bis zur ersten neuen Blase');
  // Einbau: nach jeder Blase (nach dem Knopf „Zeig es mir“), je Satz der Vorführung und bei jeder Höhenänderung von #talk
  const say=app.slice(app.indexOf('function say('),app.indexOf('return p}',app.indexOf('function say('))+9);
  assert.ok(say.indexOf('zgRoll(p)')>say.indexOf('zgText('),'erst der Knopf, dann rollen');
  assert.match(app,/x\.classList\.toggle\('an',j==b\.satz\)\);zgRoll\(sp\[b\.satz\]\)/);
  assert.match(app,/new ResizeObserver\(\(\)=>zgRoll\(\)\)\.observe\(\$\('#talk'\)\)/)});
+
+// Befund zg-tipp, Ursache: say() reiht die Vorführung ein (VQ), input() setzt B.can gleich danach – die wartende Vorführung startete
+// trotzdem und sperrte das Brett, der erste Tipp ging verloren. Von selbst startet sie nur, wenn die Bedingungen beim Start noch gelten.
+test('Vorführung von selbst: startet nicht, wenn vor ihrem Start ein Zug erwartet wird oder das Brett sich ändert',async()=>{
+ const a=app.indexOf('let VF=null'),code=app.slice(a,app.indexOf('\n// Antippen: Satz',a));
+ const lauf=()=>{const B={game:{fen:()=>B.f},f:'X',_can:null,gezeigt:[],zeig(b){if(b)B.gezeigt.push(b)}},$=s=>({hidden:true});
+  const f=new Function('$','B','S','V','Zg','ank',code+'\nreturn {vorZeig}')($,B,{zv:'auto'},{quiet:async()=>{}},{},null);
+  const d={t:'Der Springer c6 hält e5.',fen:'X',brett:'X'},P=[{satz:0,ms:1}];return {B,go:o=>f.vorZeig(d,{P,auto:true,...o})}};
+ let {B,go}=lauf();await go();assert.equal(B.gezeigt.length,1,'ohne Änderung läuft sie');
+ ({B,go}=lauf());let r=go();B._can='w';await r;assert.equal(B.gezeigt.length,0,'input() direkt nach say(): keine Vorführung');
+ ({B,go}=lauf());r=go();B.f='Y';await r;assert.equal(B.gezeigt.length,0,'neuer Stand direkt nach say(): keine Vorführung');
+ ({B,go}=lauf());r=go();B.pf=[['g1','f3']];await r;assert.equal(B.gezeigt.length,0,'eigene Pfeile der Übung: keine Vorführung');
+ // auf Tippen (auto nicht gesetzt) läuft sie auch bei ausstehendem Zug – dann ohne verratende Züge (verdeckt)
+ ({B,go}=lauf());r=go({auto:false});B._can='w';await r;assert.equal(B.gezeigt.length,1)});
