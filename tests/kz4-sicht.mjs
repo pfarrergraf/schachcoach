@@ -39,8 +39,8 @@ await zug('a1','c1');ok(/Ich helfe dir ein bisschen\. Der Turm bleibt unten\./.t
 await zug('a1','d1');ok(/Richtig\. Dort steht er neben dem König\./.test(await talk()),'mit Hilfe richtig, mit Warum');await weiter();
 for(const f of ['b1','c1','d1'])await tippe(f);await p.click('#acts button:has-text("Prüfen")');await warte(500);ok(/Richtig/.test(await talk()),'Felder antippen');await weiter();
 await p.click('#acts button:text-is("Nein")');await warte(500);ok(/Richtig/.test(await talk()),'wählen');await weiter();
-ok(/Jetzt spielen wir ein bisschen/.test(await talk()),'kleines Spiel');await zug('a1','a2');await warte(800);
-await p.click('#acts button:has-text("Fertig")');await warte(500);await weiter();
+ok(/Jetzt spielen wir ein bisschen/.test(await p.locator('#task').innerText()),'kleines Spiel: Ziel im Kasten');await zug('a1','a2');await warte(800);
+await p.click('#acts button:has-text("Ich höre auf")');await warte(500);await weiter();
 ok(/Heute hast du gelernt: Der Turm zieht gerade\./.test(await talk()),'Schlusssatz: was gelernt wurde');await bild('ende');
 await p.click('#acts button:text-is("Zum Start")');await warte(800);const s=await stand();ok(/^\d{4}-\d\d-\d\d$/.test(s.fertig['s-turm']||''),'abgehakt mit Datum');
 const k=await p.evaluate(()=>JSON.parse(localStorage.getItem('sc-kinder-karten@zkind')));ok(k&&Object.keys(k.karten).join()=='k|s-turm|2','eine Wiederholungskarte für die Stelle mit Hilfe');
