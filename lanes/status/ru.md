@@ -211,6 +211,8 @@ check.mjs in Ordnung). `ready` = f34ee8834a.
   `kostet hier 0,3 … 9,9 Bauern` (Urteil der Engine, live), je Karte Text, Zugfolge mit Gründen und „Unterschied zeigen“, je Stellung
   Merkmal, jetzt, Unterschied in beide Richtungen (max 1 und 3), Verwechslung mit Grund, Ergebnis und erstem Zug der Folge (nur der wird
   mit Satz gesagt). Zerlegt wie die Stimme: Zug am Satzanfang ab, sonst ganzer Satz. Heute **3568 Bausteine, 174 326 Zeichen, ~30 s**.
+  Davon 3520 neu gegenüber `tools/stimme.mjs` TEXTE (172 328 Zeichen). Zwillinge: alle 2227 möglichen Paare (Kandidaten und
+  Verwechslungen) geprüft, jeder Unterschied-Satz steht in der Liste.
   Die meisten sind Unterschied-Sätze („Sein Bauer steht auf … statt auf …“) aus den Daten. Nach jeder neuen repertoire.json oder
   unterschied.json neu vertonen.
 - **Nicht in der Liste (Annahme, eigene Schichten):** Widerlegung einer Engine-Folge auf der Musterkarte (`ctx.widerlege`, widerlegung.js)
@@ -223,6 +225,10 @@ check.mjs in Ordnung). `ready` = f34ee8834a.
   Musterkarte (richtig, Urteil, „auch“, Verwechslung, „Unterschied zeigen“), Hilfe (Tipp, Verwechslung mit Folge, kurzer Unterschied,
   beide Farben), Zwillinge (falsch/richtig, Auswahl, ohne Daten): jeder `say`/`ask` mit Ton (drittes Argument nicht null) und aus Liste +
   Zugansagen zusammensetzbar. Gegentest: alte Vorlage `Hier spielst du {zug}.` fällt durch.
+
+## 29.12. · Merge main (a16b219)
+
+- Konfliktfrei; `tools/stimme.mjs` sammelt jetzt Ur.UEBUNG/ZW (Zeile 49) – wiring: durch RU6_SAETZE ersetzen. Gate grün (1055/0), check ok.
 
 ## Nächster Schritt
 
