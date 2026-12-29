@@ -371,7 +371,8 @@ export function linie(P,fen,z,max=16){const c=new Chess(epd(fen)+' 0 1'),f=[];if
 // ersten Gewinn geht es weiter, solange der Angreifer schlägt oder Schach gibt, und die Folge endet nach seinem Zug mit dem
 // größten Gewinn; Matt beendet sie sofort; höchstens FOLGE_MAX Halbzüge. start = Stellung nach dem Fehler -> {L, erg}
 export function schnitt(start,L,max=WK.FOLGE_MAX){const a=new Chess(start).turn(),c=new Chess(start),S=[],o=[];let gw=null,matt=false;
- for(let i=0;i<Math.min(max,L.length);i++){const seite=c.turn()==a?'a':'v',m=zug1(c,L[i]);if(!m)break;
+ // am Rand des Fensters einen angefangenen Abtausch zu Ende spielen (sonst zählt ein Schlag, der gleich zurückgeschlagen wird)
+ for(let i=0;i<L.length&&(i<max||i<max+4&&o.length==i&&/x/.test(o[i-1])&&zug1(new Chess(c.fen()),L[i])?.captured);i++){const seite=c.turn()==a?'a':'v',m=zug1(c,L[i]);if(!m)break;
   if(gw&&seite=='a'&&!m.captured&&!/[+#]/.test(m.san))break;o.push(m.san);S.push({seite,umw:m.promotion});
   if(seite=='v')continue;if(c.isCheckmate()){matt=true;break}
   const n=ergebnis(start,c.fen(),a,S).n;if(n>=1&&(!gw||n>gw.n)&&(i+1>=L.length||!zug1(new Chess(c.fen()),L[i+1])?.captured))gw={len:o.length,n}}

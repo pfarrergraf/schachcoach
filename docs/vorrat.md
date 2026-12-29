@@ -191,10 +191,12 @@ Probe neu und vergleicht). Format wie `folgen.js` (`teile`, `k`, `s`, Schritte `
   hineintappen“ (die Chance auslassen), „Merksatz“. Matt am Ende ergibt ein Mattbild mit eigenem Merksatz.
 - **Strafe:** Folge des Zugs (`f`, sonst je Stellung der beste Zug des Baums und dessen `f`), geschnitten wie `folge()` in
   `widerlegung.js`: Gewinn zählt, wenn der nächste Zug ihn nicht zurückschlägt, danach weiter, solange der Angreifer schlägt
-  oder Schach gibt, Ende nach dem größten Gewinn, Matt sofort, höchstens sieben Halbzüge. Der Satz dazu ist `ergebnis().satz`
+  oder Schach gibt, Ende nach dem größten Gewinn, Matt sofort, höchstens sieben Halbzüge; ein am Rand angefangener
+  Abtausch wird zu Ende gespielt (bis vier Halbzüge mehr), sonst zählte ein Schlag, den der nächste Zug zurückschlägt. Der Satz dazu ist `ergebnis().satz`
   aus `widerlegung.js` (Material vor und nach der Strafe, gezählt ab der Stellung nach dem Fehler). Ohne Materialgewinn oder
-  Matt entfällt der Kandidat: London 16 von 68, dazu 2 doppelte; Caro-Kann 7 von 46, dazu 2 doppelte; Slawisch 1 von 5, kein doppelter (die übrigen vier Fehler stehen alle in
-  derselben Stellung, daher nur eine Folge mit drei davon; der Baum ist klein); Italienisch 43 von 111, kein doppelter.
+  Matt entfällt der Kandidat: London 22 von 71, dazu 2 doppelte; Caro-Kann 14 von 48, dazu 2 doppelte; Slawisch 2 von 5, kein
+  doppelter (die übrigen drei Fehler stehen alle in derselben Stellung, daher nur eine Folge; der Baum ist klein); Italienisch
+  47 von 111, kein doppelter.
 - **Fehlerzeichen** aus dem Verlust an Gewinnaussicht wie bei Lichess (Formel von `folgen.test.mjs`): `?` ab 10, `??` ab 15
   Prozentpunkten; weniger als 10 entfällt (bei +7 ist ein Zug mit 200 Abstand nur ungenau).
 - **Doppelte** entfallen: gleiche Stellung (EPD) und gleicher Fehlerzug wie in `folgen.js` oder den Kapitelfolgen

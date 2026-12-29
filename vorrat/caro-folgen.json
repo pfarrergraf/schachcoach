@@ -380,7 +380,15 @@
       ],
       [
        "Qxf3",
-       "Dein Zug: Dxf3 schlägt den Springer auf f3 und greift den Turm auf h1 an. Du gewinnst einen Springer. Danach stehst du deutlich besser."
+       "Dein Zug: Dxf3 schlägt den Springer auf f3 und greift den Turm auf h1 an."
+      ],
+      [
+       "Qxf3",
+       "Dein Gegner: Dxf3 schlägt die Dame auf f3."
+      ],
+      [
+       "Bxf3",
+       "Dein Zug: Lxf3 schlägt die Dame auf f3 und greift den Turm auf h1 an. Du gewinnst einen Springer. Danach stehst du deutlich besser."
       ]
      ]
     }
@@ -404,194 +412,6 @@
   },
   {
    "id": "vr-caro-5",
-   "gruppe": "Caro-Kann (Schwarz)",
-   "side": "b",
-   "art": "fehler",
-   "titel": "Caro-Kann: Das Schach auf h5 kostet einen Turm und einen Bauern",
-   "kurz": "Dein Gegner gewinnt einen Turm und einen Bauern für einen Springer",
-   "teile": [
-    {
-     "k": "Die Lage",
-     "s": "e4 c6 Nf3 d5 d4 dxe4",
-     "z": [
-      [
-       "Ne5",
-       "Dein Gegner: Se5 greift den Bauern auf f7 an."
-      ],
-      "Du bist am Zug."
-     ]
-    },
-    {
-     "k": "Hier darfst du nicht hineintappen",
-     "s": "e4 c6 Nf3 d5 d4 dxe4 Ne5",
-     "z": [
-      [
-       "f6",
-       "Das ist ein grober Fehler. Der Zug übersieht Dh5+. Etwa jeder zehnte Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "??"
-       }
-      ],
-      [
-       "Qh5+",
-       "Dein Gegner: Dh5+ gibt Schach.",
-       {
-        "m": "!"
-       }
-      ],
-      [
-       "g6",
-       "Dein Zug: g6 greift die Dame auf h5 an."
-      ],
-      [
-       "Nxg6",
-       "Dein Gegner: Sxg6 schlägt den Bauern auf g6, droht Matt mit Se5# und greift den Turm auf h8 an."
-      ],
-      [
-       "hxg6",
-       "Dein Zug: hxg6 schlägt den Springer auf g6 und greift die Dame auf h5 an."
-      ],
-      [
-       "Qxh8",
-       "Dein Gegner: Dxh8 schlägt den Turm auf h8 und greift den Springer auf g8 an. Dein Gegner gewinnt einen Turm und einen Bauern für einen Springer. Danach stehst du deutlich schlechter."
-      ]
-     ]
-    },
-    {
-     "k": "Hier darfst du nicht hineintappen",
-     "s": "e4 c6 Nf3 d5 d4 dxe4 Ne5",
-     "z": [
-      [
-       "c5",
-       "Auch dieser Zug ist ein grober Fehler. Der Zug übersieht Lb5+. Etwa jeder fünfundzwanzigste Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "??"
-       }
-      ],
-      [
-       "Bb5+",
-       "Dein Gegner: Lb5+ gibt Schach.",
-       {
-        "m": "!"
-       }
-      ],
-      [
-       "Bd7",
-       "Dein Zug: Ld7 greift den Läufer auf b5 an."
-      ],
-      [
-       "Bc4",
-       "Dein Gegner: Lc4 droht Matt mit Lxf7#."
-      ],
-      [
-       "e6",
-       "Dein Zug: e6 bereitet Df6 vor."
-      ],
-      [
-       "d5",
-       "Dein Gegner: d5 bereitet dxe6 vor."
-      ],
-      [
-       "Qf6",
-       "Dein Zug: Df6 greift den Springer auf e5 an."
-      ],
-      [
-       "dxe6",
-       "Dein Gegner: dxe6 schlägt den Bauern auf e6 und greift den Läufer auf d7 an. Dein Gegner gewinnt einen Bauern. Danach stehst du leicht schlechter."
-      ]
-     ]
-    },
-    {
-     "k": "Hier darfst du nicht hineintappen",
-     "s": "e4 c6 Nf3 d5 d4 dxe4 Ne5",
-     "z": [
-      [
-       "Qd5",
-       "Auch dieser Zug ist ein grober Fehler. Der Zug übersieht Lc4. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "??"
-       }
-      ],
-      [
-       "Bc4",
-       "Dein Gegner: Lc4 greift die Dame auf d5 an.",
-       {
-        "m": "!"
-       }
-      ],
-      [
-       "Qa5+",
-       "Dein Zug: Da5+ gibt Schach."
-      ],
-      [
-       "Bd2",
-       "Dein Gegner: Ld2 greift die Dame auf a5 an."
-      ],
-      [
-       "Qc7",
-       "Dein Zug: Dc7 bringt die Dame von a5 in Sicherheit."
-      ],
-      [
-       "Nxf7",
-       "Dein Gegner: Sxf7 schlägt den Bauern auf f7 und greift den Turm auf h8 an."
-      ],
-      [
-       "Nf6",
-       "Dein Zug: Sf6. Du entwickelst den Springer."
-      ],
-      [
-       "Nxh8",
-       "Dein Gegner: Sxh8 schlägt den Turm auf h8. Dein Gegner gewinnt einen Turm und einen Bauern. Danach stehst du deutlich schlechter."
-      ]
-     ]
-    },
-    {
-     "k": "So geht es richtig",
-     "s": "e4 c6 Nf3 d5 d4 dxe4 Ne5",
-     "z": [
-      [
-       "Nd7",
-       "Dein Zug: Sd7 greift den Springer auf e5 an. Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du leicht besser.",
-       {
-        "a": "b8d7"
-       }
-      ]
-     ]
-    }
-   ],
-   "q": {
-    "e": "rnbqkbnr/pp2pppp/2p5/4N3/3Pp3/8/PPP2PPP/RNBQKB1R b KQkq -",
-    "w": [
-     87,
-     24
-    ],
-    "z": [
-     {
-      "m": "f6",
-      "d": 491,
-      "t": 23,
-      "a": 0.0994,
-      "n": 18
-     },
-     {
-      "m": "c5",
-      "d": 224,
-      "t": 23,
-      "a": 0.0387,
-      "n": 7
-     },
-     {
-      "m": "Qd5",
-      "d": 810,
-      "t": 23,
-      "a": 0.0331,
-      "n": 6
-     }
-    ]
-   }
-  },
-  {
-   "id": "vr-caro-6",
    "gruppe": "Caro-Kann (Schwarz)",
    "side": "b",
    "art": "fehler",
@@ -676,7 +496,7 @@
    }
   },
   {
-   "id": "vr-caro-7",
+   "id": "vr-caro-6",
    "gruppe": "Caro-Kann (Schwarz)",
    "side": "b",
    "art": "fehler",
@@ -816,39 +636,74 @@
    }
   },
   {
-   "id": "vr-caro-8",
+   "id": "vr-caro-7",
    "gruppe": "Caro-Kann (Schwarz)",
    "side": "b",
    "art": "fehler",
-   "titel": "Caro-Kann: Der Schlag auf f7 kostet einen Bauern",
-   "kurz": "Dein Gegner gewinnt einen Bauern",
+   "titel": "Caro-Kann: Das Schach auf h5 kostet einen Turm und einen Bauern",
+   "kurz": "Dein Gegner gewinnt einen Turm und einen Bauern für einen Springer",
    "teile": [
     {
      "k": "Die Lage",
-     "s": "e4 c6 d4 d5 Nd2 dxe4 Nxe4 Bf5 Ng5 e6",
+     "s": "e4 c6 Nf3 d5 d4 dxe4",
      "z": [
-      "Das ist die Klassische Variante.",
       [
-       "N1f3",
-       "Dein Gegner: S1f3. Dein Gegner entwickelt den Springer."
+       "Ne5",
+       "Dein Gegner: Se5 greift den Bauern auf f7 an."
       ],
       "Du bist am Zug."
      ]
     },
     {
      "k": "Hier darfst du nicht hineintappen",
-     "s": "e4 c6 d4 d5 Nd2 dxe4 Nxe4 Bf5 Ng5 e6 N1f3",
+     "s": "e4 c6 Nf3 d5 d4 dxe4 Ne5",
      "z": [
       [
-       "Nf6",
-       "Das ist ein grober Fehler. Der Bauer auf f7 bleibt angegriffen. Etwa jeder fünfte Spieler auf deiner Stufe zieht hier so.",
+       "f6",
+       "Das ist ein grober Fehler. Der Zug übersieht Dh5+. Etwa jeder zehnte Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
-       "Ne5",
-       "Dein Gegner: Se5 greift den Bauern auf f7 an.",
+       "Qh5+",
+       "Dein Gegner: Dh5+ gibt Schach.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "g6",
+       "Dein Zug: g6 greift die Dame auf h5 an."
+      ],
+      [
+       "Nxg6",
+       "Dein Gegner: Sxg6 schlägt den Bauern auf g6, droht Matt mit Se5# und greift den Turm auf h8 an."
+      ],
+      [
+       "hxg6",
+       "Dein Zug: hxg6 schlägt den Springer auf g6 und greift die Dame auf h5 an."
+      ],
+      [
+       "Qxh8",
+       "Dein Gegner: Dxh8 schlägt den Turm auf h8 und greift den Springer auf g8 an. Dein Gegner gewinnt einen Turm und einen Bauern für einen Springer. Danach stehst du deutlich schlechter."
+      ]
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "e4 c6 Nf3 d5 d4 dxe4 Ne5",
+     "z": [
+      [
+       "Qd5",
+       "Auch dieser Zug ist ein grober Fehler. Der Zug übersieht Lc4. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Bc4",
+       "Dein Gegner: Lc4 greift die Dame auf d5 an.",
        {
         "m": "!"
        }
@@ -862,138 +717,133 @@
        "Dein Gegner: Ld2 greift die Dame auf a5 an."
       ],
       [
-       "Bb4",
-       "Dein Zug: Lb4 fesselt den Läufer auf d2 an den König."
-      ],
-      [
-       "Ngxf7",
-       "Dein Gegner: Sgxf7 schlägt den Bauern auf f7 und greift den Turm auf h8 an. Dein Gegner gewinnt einen Bauern. Danach stehst du deutlich schlechter."
-      ]
-     ]
-    },
-    {
-     "k": "Hier darfst du nicht hineintappen",
-     "s": "e4 c6 d4 d5 Nd2 dxe4 Nxe4 Bf5 Ng5 e6 N1f3",
-     "z": [
-      [
-       "Bg4",
-       "Auch dieser Zug ist ein grober Fehler. Auf g4 ist der Läufer nicht sicher. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "??"
-       }
+       "Qc7",
+       "Dein Zug: Dc7 bringt die Dame von a5 in Sicherheit."
       ],
       [
        "Nxf7",
-       "Dein Gegner: Sxf7 schlägt den Bauern auf f7, greift die Dame auf d8 an und greift den Turm auf h8 an.",
-       {
-        "m": "!"
-       }
+       "Dein Gegner: Sxf7 schlägt den Bauern auf f7 und greift den Turm auf h8 an."
       ],
       [
-       "Kxf7",
-       "Dein Zug: Kxf7 schlägt den Springer auf f7."
+       "Nf6",
+       "Dein Zug: Sf6. Du entwickelst den Springer."
       ],
       [
-       "Ne5+",
-       "Dein Gegner: Se5+ gibt Schach und greift den Läufer auf g4 an."
-      ],
-      [
-       "Ke7 Nxg4",
-       "Dein Gegner: Sxg4 schlägt den Läufer auf g4. Dein Gegner gewinnt einen Läufer und einen Bauern für einen Springer. Danach stehst du deutlich schlechter."
-      ]
-     ]
-    },
-    {
-     "k": "Hier darfst du nicht hineintappen",
-     "s": "e4 c6 d4 d5 Nd2 dxe4 Nxe4 Bf5 Ng5 e6 N1f3",
-     "z": [
-      [
-       "c5",
-       "Auch dieser Zug ist ein grober Fehler. Der Zug übersieht Se5. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "??"
-       }
-      ],
-      [
-       "Ne5 f6",
-       "Dein Zug: f6 greift den Springer auf e5 an und greift den Springer auf g5 an."
-      ],
-      [
-       "g4",
-       "Dein Gegner: g4 greift den Läufer auf f5 an."
-      ],
-      [
-       "Qxd4",
-       "Dein Zug: Dxd4 schlägt den Bauern auf d4 und greift die Dame auf d1 an."
-      ],
-      [
-       "Qxd4",
-       "Dein Gegner: Dxd4 schlägt die Dame auf d4."
-      ],
-      [
-       "cxd4",
-       "Dein Zug: cxd4 schlägt die Dame auf d4."
-      ],
-      [
-       "gxf5",
-       "Dein Gegner: gxf5 schlägt den Läufer auf f5. Dein Gegner gewinnt einen Läufer für einen Bauern. Danach stehst du deutlich schlechter."
+       "Nxh8",
+       "Dein Gegner: Sxh8 schlägt den Turm auf h8. Dein Gegner gewinnt einen Turm und einen Bauern. Danach stehst du deutlich schlechter."
       ]
      ]
     },
     {
      "k": "So geht es richtig",
-     "s": "e4 c6 d4 d5 Nd2 dxe4 Nxe4 Bf5 Ng5 e6 N1f3",
+     "s": "e4 c6 Nf3 d5 d4 dxe4 Ne5",
      "z": [
       [
-       "h6",
-       "Dein Zug: h6 greift den Springer auf g5 an. Richtig ist dieser Zug aus deinem Repertoire. Danach ist die Stellung ausgeglichen.",
+       "Nd7",
+       "Dein Zug: Sd7 greift den Springer auf e5 an. Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du leicht besser.",
        {
-        "a": "h7h6"
-       }
-      ]
-     ]
-    },
-    {
-     "k": "Merksatz",
-     "s": "e4 c6 d4 d5 Nd2 dxe4 Nxe4 Bf5 Ng5 e6 N1f3 Nf6",
-     "z": [
-      [
-       "",
-       "Greift dein Gegner etwas an, deck es oder bring es in Sicherheit, bevor du etwas anderes spielst.",
-       {
-        "a": "f3e5r"
+        "a": "b8d7"
        }
       ]
      ]
     }
    ],
    "q": {
-    "e": "rn1qkbnr/pp3ppp/2p1p3/5bN1/3P4/5N2/PPP2PPP/R1BQKB1R b KQkq -",
+    "e": "rnbqkbnr/pp2pppp/2p5/4N3/3Pp3/8/PPP2PPP/RNBQKB1R b KQkq -",
     "w": [
-     39,
+     87,
      24
     ],
     "z": [
      {
-      "m": "Nf6",
-      "d": 257,
+      "m": "f6",
+      "d": 491,
       "t": 23,
-      "a": 0.1892,
-      "n": 21
+      "a": 0.0994,
+      "n": 18
      },
      {
-      "m": "Bg4",
-      "d": 636,
+      "m": "Qd5",
+      "d": 810,
       "t": 23,
-      "a": 0.045,
-      "n": 5
-     },
+      "a": 0.0331,
+      "n": 6
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-caro-8",
+   "gruppe": "Caro-Kann (Schwarz)",
+   "side": "b",
+   "art": "verwerten",
+   "titel": "Caro-Kann: Mit dem Schlag auf f7 einen Springer gewinnen",
+   "kurz": "Du gewinnst einen Springer",
+   "teile": [
+    {
+     "k": "Die Lage",
+     "s": "e4 c6 d4 d5 Nd2 dxe4 Nxe4 Bf5 Ng5",
+     "z": [
+      "Das ist die Klassische Variante.",
+      [
+       "e6",
+       "Dein Zug: e6."
+      ],
+      "Dein Gegner ist am Zug."
+     ]
+    },
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "e4 c6 d4 d5 Nd2 dxe4 Nxe4 Bf5 Ng5 e6",
+     "z": [
+      [
+       "Nxf7",
+       "Das ist ein grober Fehler. Auf f7 ist der Springer nicht sicher. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Kxf7",
+       "Dein Zug: Kxf7 schlägt den Springer auf f7. Du gewinnst einen Springer. Danach stehst du deutlich besser.",
+       {
+        "m": "!"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "e4 c6 d4 d5 Nd2 dxe4 Nxe4 Bf5 Ng5 e6 Nxf7",
+     "z": [
+      [
+       "",
+       "Schau vor jedem Zug, welche Figur des Gegners ungedeckt ist.",
+       {
+        "a": "e8f7"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rn1qkbnr/pp3ppp/2p1p3/5bN1/3P4/8/PPP2PPP/R1BQKBNR w KQkq -",
+    "w": [
+     8,
+     24
+    ],
+    "z": [
      {
-      "m": "c5",
-      "d": 314,
-      "t": 23,
-      "a": 0.036,
-      "n": 4
+      "m": "Nxf7",
+      "d": 271,
+      "t": 24,
+      "a": 0.1582,
+      "n": 28
      }
     ]
    }

@@ -420,201 +420,6 @@
    "id": "vr-ital-4",
    "gruppe": "Italienisch und Evans-Gambit (Weiß)",
    "side": "w",
-   "art": "fehler",
-   "titel": "Italienische Partie: Der Schlag auf c6 kostet einen Springer",
-   "kurz": "Dein Gegner gewinnt einen Springer",
-   "teile": [
-    {
-     "k": "Die Lage",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4",
-     "z": [
-      "Das ist die Italienische Partie.",
-      [
-       "Bc5",
-       "Dein Gegner: Lc5 greift den Springer auf d4 an."
-      ],
-      "Dein Gegner droht Lxd4.",
-      "Du bist am Zug."
-     ]
-    },
-    {
-     "k": "Hier darfst du nicht hineintappen",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Bc5",
-     "z": [
-      [
-       "Nxc6",
-       "Das ist ein grober Fehler. Auf c6 ist der Springer nicht sicher. Mindestens jeder zweite Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "??"
-       }
-      ],
-      [
-       "Qf6",
-       "Dein Gegner: Df6 droht Matt mit Dxf2# und greift den Springer auf c6 an.",
-       {
-        "m": "!"
-       }
-      ],
-      [
-       "O-O",
-       "Dein Zug: 0-0 verhindert Dxf2#."
-      ],
-      [
-       "dxc6",
-       "Dein Gegner: dxc6 schlägt den Springer auf c6. Dein Gegner gewinnt einen Springer. Danach stehst du leicht besser."
-      ]
-     ]
-    },
-    {
-     "k": "Hier darfst du nicht hineintappen",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Bc5",
-     "z": [
-      [
-       "Be3",
-       "Auch dieser Zug ist ein grober Fehler. Auf e3 ist der Läufer nicht sicher. Etwa jeder achte Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "??"
-       }
-      ],
-      [
-       "Qf6",
-       "Dein Gegner: Df6 greift den Springer auf d4 an.",
-       {
-        "m": "!"
-       }
-      ],
-      [
-       "c3",
-       "Dein Zug: c3 deckt den Springer auf d4."
-      ],
-      [
-       "Nge7",
-       "Dein Gegner: Sge7 bereitet 0-0 vor."
-      ],
-      [
-       "O-O",
-       "Dein Zug: 0-0. Du bringst deinen König in Sicherheit."
-      ],
-      [
-       "O-O",
-       "Dein Gegner: 0-0. Dein Gegner bringt den König in Sicherheit."
-      ],
-      [
-       "Nc2",
-       "Dein Zug: Sc2 greift mit dem Läufer auf e3 den Läufer auf c5 an."
-      ],
-      [
-       "Bxe3",
-       "Dein Gegner: Lxe3 schlägt den Läufer auf e3. Dein Gegner gewinnt einen Läufer. Danach ist die Stellung ausgeglichen."
-      ]
-     ]
-    },
-    {
-     "k": "Hier darfst du nicht hineintappen",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Bc5",
-     "z": [
-      [
-       "c3",
-       "Auch dieser Zug ist ein grober Fehler. Der Zug übersieht Sf6. Etwa jeder zwölfte Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "??"
-       }
-      ],
-      [
-       "Nf6",
-       "Dein Gegner: Sf6 greift den Bauern auf e4 an.",
-       {
-        "m": "!"
-       }
-      ],
-      [
-       "Nxc6",
-       "Dein Zug: Sxc6 schlägt den Springer auf c6 und greift die Dame auf d8 an."
-      ],
-      [
-       "bxc6",
-       "Dein Gegner: bxc6 schlägt den Springer auf c6."
-      ],
-      [
-       "e5",
-       "Dein Zug: e5 greift den Springer auf f6 an."
-      ],
-      [
-       "Ne4",
-       "Dein Gegner: Se4 greift den Bauern auf f2 an."
-      ],
-      [
-       "Bxf7+",
-       "Dein Zug: Lxf7+ gibt Schach und schlägt den Bauern auf f7."
-      ],
-      [
-       "Kxf7",
-       "Dein Gegner: Kxf7 schlägt den Läufer auf f7. Dein Gegner gewinnt einen Läufer für einen Bauern. Danach ist die Stellung ausgeglichen."
-      ]
-     ]
-    },
-    {
-     "k": "So geht es richtig",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Bc5",
-     "z": [
-      [
-       "Bxf7+",
-       "Dein Zug: Lxf7+ gibt Schach, schlägt den Bauern auf f7 und greift den Springer auf g8 an. Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du deutlich besser.",
-       {
-        "a": "c4f7"
-       }
-      ]
-     ]
-    },
-    {
-     "k": "Merksatz",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Bc5 Nxc6",
-     "z": [
-      [
-       "",
-       "Prüfe zuerst alle Schachs: Manchmal steht am Ende ein Matt.",
-       {
-        "a": "d8f6r"
-       }
-      ]
-     ]
-    }
-   ],
-   "q": {
-    "e": "r1bqk1nr/pppp1pp1/2n4p/2b5/2BNP3/8/PPP2PPP/RNBQK2R w KQkq -",
-    "w": [
-     282,
-     30
-    ],
-    "z": [
-     {
-      "m": "Nxc6",
-      "d": 218,
-      "t": 30,
-      "a": 0.5904,
-      "n": 245
-     },
-     {
-      "m": "Be3",
-      "d": 234,
-      "t": 30,
-      "a": 0.1181,
-      "n": 49
-     },
-     {
-      "m": "c3",
-      "d": 302,
-      "t": 29,
-      "a": 0.0867,
-      "n": 36
-     }
-    ]
-   }
-  },
-  {
-   "id": "vr-ital-5",
-   "gruppe": "Italienisch und Evans-Gambit (Weiß)",
-   "side": "w",
    "art": "verwerten",
    "titel": "Italienische Partie: Mit dem Schlag auf d5 einen Bauern gewinnen",
    "kurz": "Du gewinnst einen Bauern",
@@ -739,6 +544,150 @@
       "t": 24,
       "a": 0.0552,
       "n": 94
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-ital-5",
+   "gruppe": "Italienisch und Evans-Gambit (Weiß)",
+   "side": "w",
+   "art": "fehler",
+   "titel": "Italienische Partie: Der Schlag auf c6 kostet einen Springer",
+   "kurz": "Dein Gegner gewinnt einen Springer",
+   "teile": [
+    {
+     "k": "Die Lage",
+     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4",
+     "z": [
+      "Das ist die Italienische Partie.",
+      [
+       "Bc5",
+       "Dein Gegner: Lc5 greift den Springer auf d4 an."
+      ],
+      "Dein Gegner droht Lxd4.",
+      "Du bist am Zug."
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Bc5",
+     "z": [
+      [
+       "Nxc6",
+       "Das ist ein grober Fehler. Auf c6 ist der Springer nicht sicher. Mindestens jeder zweite Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Qf6",
+       "Dein Gegner: Df6 droht Matt mit Dxf2# und greift den Springer auf c6 an.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "O-O",
+       "Dein Zug: 0-0 verhindert Dxf2#."
+      ],
+      [
+       "dxc6",
+       "Dein Gegner: dxc6 schlägt den Springer auf c6. Dein Gegner gewinnt einen Springer. Danach stehst du leicht besser."
+      ]
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Bc5",
+     "z": [
+      [
+       "c3",
+       "Auch dieser Zug ist ein grober Fehler. Der Zug übersieht Sf6. Etwa jeder zwölfte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Nf6",
+       "Dein Gegner: Sf6 greift den Bauern auf e4 an.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "Nxc6",
+       "Dein Zug: Sxc6 schlägt den Springer auf c6 und greift die Dame auf d8 an."
+      ],
+      [
+       "bxc6",
+       "Dein Gegner: bxc6 schlägt den Springer auf c6."
+      ],
+      [
+       "e5",
+       "Dein Zug: e5 greift den Springer auf f6 an."
+      ],
+      [
+       "Ne4",
+       "Dein Gegner: Se4 greift den Bauern auf f2 an."
+      ],
+      [
+       "Bxf7+",
+       "Dein Zug: Lxf7+ gibt Schach und schlägt den Bauern auf f7."
+      ],
+      [
+       "Kxf7",
+       "Dein Gegner: Kxf7 schlägt den Läufer auf f7. Dein Gegner gewinnt einen Läufer für einen Bauern. Danach ist die Stellung ausgeglichen."
+      ]
+     ]
+    },
+    {
+     "k": "So geht es richtig",
+     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Bc5",
+     "z": [
+      [
+       "Bxf7+",
+       "Dein Zug: Lxf7+ gibt Schach, schlägt den Bauern auf f7 und greift den Springer auf g8 an. Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du deutlich besser.",
+       {
+        "a": "c4f7"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Bc5 Nxc6",
+     "z": [
+      [
+       "",
+       "Prüfe zuerst alle Schachs: Manchmal steht am Ende ein Matt.",
+       {
+        "a": "d8f6r"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "r1bqk1nr/pppp1pp1/2n4p/2b5/2BNP3/8/PPP2PPP/RNBQK2R w KQkq -",
+    "w": [
+     282,
+     30
+    ],
+    "z": [
+     {
+      "m": "Nxc6",
+      "d": 218,
+      "t": 30,
+      "a": 0.5904,
+      "n": 245
+     },
+     {
+      "m": "c3",
+      "d": 302,
+      "t": 29,
+      "a": 0.0867,
+      "n": 36
      }
     ]
    }
