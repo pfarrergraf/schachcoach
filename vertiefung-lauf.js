@@ -80,28 +80,30 @@ function sitzung(ctx,warte,Q={}){let raus=false,vor=null;const weck=[];
    if(u){const x=zugIn(fen,ist);ctx.B.set(x.after,{side,last:x});for(const t of u.saetze)S.sag(t,u.klasse,true);
     const F=u.folge;if(F.length){S.sag(Co.fuell(Vt.FEST.erlaubt,{gegner:side=='w'?'Schwarz':'Weiß'})+' '+(Vt.satzZug(x.after,F[0].san,null,F[2]?.san)||F[0].san+'.'),'',true);
      for(const y of F){await ctx.pause(750);alive();ctx.B.set(y.after,{side,last:y})}await ctx.pause(900);alive()}}
-   ctx.B.set(m.after,{side,last:m});ctx.B.arrows?.([[m.from,m.to,'#15781b']]);S.sag(Vt.satzGesucht(soll)+gr,u?.ok?'good':'trap');
-   await S.choose([['Weiter',1,1]]);return{ok:!!u?.ok,ist,m,stufe:u?.stufe??null,wieder:u?u.wieder:true}},
+   ctx.B.set(m.after,{side,last:m});ctx.B.arrows?.([[m.from,m.to,'#15781b']]);S.sag(Vt.satzGesucht(soll)+gr,u?.ok?'good':u?.stufe=='spielbar'?'':'trap');
+   await S.choose([['Weiter',1,1]]);const wieder=u?u.wieder:true;
+   return{ok:!!u?.ok,ist,m,stufe:u?.stufe??null,wieder,...(wieder?{nochmal:{fen,soll,side,frage,grund}}:{})}},
   ende:()=>{ctx.hush?.();ctx.ask('');ctx.acts([])}};
  return S}
-// Rahmen: Ergebnis {weg, gefragt, richtig, verfehlt:[{fen, soll, ist}], fragen:[{fen, soll, ist, ok}], raus}; fragen für VT.5
+// Rahmen: Ergebnis {weg, gefragt, richtig, verfehlt:[{fen, soll, ist}], fragen:[{fen, soll, ist, ok, stufe?}], raus}; fragen für VT.5
 // (Lernstand, uebergabe; eine wiederholte Frage steht zweimal darin, die schlechtere Antwort zählt); ist = null heißt: ohne
-// Antwort verlassen
+// Antwort verlassen. Nach einem Fehler (unter „spielbar“, siehe urteil) kommt dieselbe Frage am Ende des Wegs noch einmal (VT.8 a),
+// mit derselben Frage und demselben Grund, einmal je Frage.
 async function rahmen(ctx,E,weg,opt,f){const S=sitzung(ctx,opt.warte,{wert:Vt.daten(E)?.wert,rechne:ctx.rechne}),R={weg,gefragt:0,richtig:0,verfehlt:[],fragen:[],raus:false};
- const zaehle=(fen,soll,r)=>{const x={fen,soll,ist:r.ist??null};R.gefragt++;R.fragen.push({...x,ok:!!r.ok});if(r.ok)R.richtig++;else R.verfehlt.push(x)};
- try{ctx.talk?.replaceChildren?.();ctx.ask('');await f(S,zaehle,R)}catch(e){if(!(e instanceof Raus))throw e;R.raus=true}
+ const Q=[],zaehle=(fen,soll,r,neu=true)=>{const x={fen,soll,ist:r.ist??null};R.gefragt++;R.fragen.push({...x,ok:!!r.ok,...(r.stufe?{stufe:r.stufe}:{})});if(r.ok)R.richtig++;else R.verfehlt.push(x);
+  if(neu&&r.nochmal)Q.push(r.nochmal)};
+ try{ctx.talk?.replaceChildren?.();ctx.ask('');await f(S,zaehle,R);
+  if(Q.length)S.sag(Vt.FEST.nochmal);
+  for(const q of Q){S.setze(q.fen,q.side);zaehle(q.fen,q.soll,await S.selbst(q.fen,q.soll,q.side,{frage:q.frage,grund:q.grund}),false)}}catch(e){if(!(e instanceof Raus))throw e;R.raus=true}
  S.ende();return R}
 
 // ---------- 4. Die vier Wege
 // „Was Schwarz versuchen kann“: jede Antwort vorgespielt (Anteil, eigene Antwort, Grund, Lage), danach als Frage
-// Nach einem Fehler (unter „spielbar“, siehe urteil) kommt dieselbe Frage am Ende noch einmal, einmal je Frage.
-export const versuch=(ctx,E,opt={})=>rahmen(ctx,E,'versuch',opt,async(S,zaehle)=>{const W=Vt.daten(E),side=E.seite,nochmal=[];
+export const versuch=(ctx,E,opt={})=>rahmen(ctx,E,'versuch',opt,async(S,zaehle)=>{const W=Vt.daten(E),side=E.seite;
  await S.zeige(folgeVersuch(E));S.sag(Vt.FEST.selbstFrage);
- const frage=async a=>{const m1=zugIn(W.start,a.zug);S.setze(W.start,side);await S.ziehe(W.start,a.zug,side);
-  const g=Vt.satzZug(m1.after,a.antwort,a.b,Vt.weg(a)[2]),r=await S.selbst(m1.after,a.antwort,side,{frage:Vt.satzFrage(a,side),grund:g});
-  zaehle(m1.after,a.antwort,r);return r};
- for(const a of W.antworten)if((await frage(a)).wieder)nochmal.push(a);
- if(nochmal.length){S.sag(Vt.FEST.nochmal);for(const a of nochmal)await frage(a)}});
+ for(const a of W.antworten){const m1=zugIn(W.start,a.zug);S.setze(W.start,side);await S.ziehe(W.start,a.zug,side);
+  const g=Vt.satzZug(m1.after,a.antwort,a.b,Vt.weg(a)[2]);
+  zaehle(m1.after,a.antwort,await S.selbst(m1.after,a.antwort,side,{frage:Vt.satzFrage(a,side),grund:g}))}});
 // „Vorteil auskosten“ (unter K.BEQUEM_CP „Wie es weitergeht“): Verwertung vorgespielt, dann selbst gegen die beste Verteidigung
 export const auskosten=(ctx,E,opt={})=>rahmen(ctx,E,'auskosten',opt,async(S,zaehle)=>{const W=Vt.daten(E),Vw=W.verwertung,side=E.seite;
  await S.zeige(folgeVerwertung(E));S.sag(Vt.vorteil(Vw)?Vt.FEST.selbstAuskosten:Vt.FEST.selbstWeiter);let fen=W.start;S.setze(fen,side);
@@ -167,13 +169,13 @@ export function karte(kat,E,f){const kid=Ln.zugId(f.fen,f.soll),ziel=zielVon(kat
 export function registriere(kat,D,stand=null){let neu=0;
  for(const E of Object.values(D?.e||{}))for(const f of fragen(E)){const id=Ln.zugId(f.fen,f.soll);if(kat.karten.has(id)||stand&&!stand.karten?.[id])continue;karte(kat,E,f);neu++}return neu}
 // Ergebnisse von mehrWissen an lernen.js: jede gefragte Stellung einmal (die schlechteste Antwort zählt), richtig = gut, falsch
-// = schwer (Ln.antwort); ohne Antwort verlassene Fragen zählen nicht. Spielt der Lernende den Zug einer vorhandenen Karte
+// = schwer (Ln.antwort); ohne Antwort verlassene Fragen zählen nicht, „spielbar“ („Dein Zug geht auch“, VT.8 a) auch nicht. Spielt der Lernende den Zug einer vorhandenen Karte
 // derselben Stellung (etwa den der Lektion), zählt das für diese Karte als gelöst; ist er dort „auch gut“, wird nichts gebucht.
 // -> Zahl gebuchter Karten
 export function uebergabe(stand,kat,E,erg,{sek=3,jetzt=Date.now()}={}){const z=new Map,ix=new Map;let F=null;
  for(const o of kat.nach.zug)(ix.get(o.epd)||ix.set(o.epd,[]).get(o.epd)).push(o);
  const buche=(id,f,ok)=>z.set(id,{f,ok:(z.get(id)?.ok??true)&&ok});
- for(const R of [].concat(erg||[]))for(const f of R?.fragen||[]){if(f.ist==null||f.fen.split(' ')[1]!=E.seite)continue;
+ for(const R of [].concat(erg||[]))for(const f of R?.fragen||[]){if(f.ist==null||f.stufe=='spielbar'||f.fen.split(' ')[1]!=E.seite)continue;
   if(!f.ok){const A=ix.get(Vt.epd(f.fen))||[],L=A.find(o=>o.soll==f.ist);if(L){buche(L.id,{fen:f.fen,soll:L.soll},true);continue}if(A.some(o=>o.ok?.[f.ist]))continue}
   buche(Ln.zugId(f.fen,f.soll),f,f.ok)}
  for(const [id,{f,ok}] of z){if(!kat.karten.has(id))F??=new Map(fragen(E).map(x=>[Ln.zugId(x.fen,x.soll),x]));Ln.antwort(stand,karte(kat,E,F?.get(id)||f),{ok,sek,jetzt})}

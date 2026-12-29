@@ -314,8 +314,8 @@ export const satzMattEnde=(E,M)=>ergebnis(M.ende,E.seite,M.fen).satz;
 export const weg=a=>[a.antwort,...san(a.folge)];
 // Gesprochene Sätze der Wege (SAN; texte() übersetzt)
 export function laufSaetze(E){const W=daten(E);if(!W)return[];
- const o=[FEST.wahl,FEST.deinZug,FEST.richtig,FEST.geschafft],add=(...t)=>o.push(...t.filter(Boolean)),eigen=new Set;
- if(W.antworten.length){add(FEST.selbstFrage,FEST.nochmal,FEST.ausspielen,FEST.wegEnde);
+ const o=[FEST.wahl,FEST.deinZug,FEST.richtig,FEST.geschafft,FEST.nochmal],add=(...t)=>o.push(...t.filter(Boolean)),eigen=new Set;
+ if(W.antworten.length){add(FEST.selbstFrage,FEST.ausspielen,FEST.wegEnde);
   for(const a of W.antworten){eigen.add(a.antwort);const f=weg(a);for(let i=0;i<f.length;i+=2)add(satzAbweichung(f[i]))}}
  if(W.verwertung){add(vorteil(W.verwertung)?FEST.selbstAuskosten:FEST.selbstWeiter);W.verwertung.schritte.forEach((x,i)=>{if(i%2)eigen.add(x.zug)})}
  for(const M of W.matts){add(M.art=='matt'?FEST.selbstMatt:FEST.selbstFalle,satzMattEnde(E,M));if(M.seite!=E.seite)add(satzDuSpielst(M.seite));for(const z of M.zuege)if(z.color==M.seite)add(satzGesucht(z.san))}

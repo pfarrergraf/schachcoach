@@ -89,14 +89,14 @@ test('fragen: alle Fragen der vier Wege, nur Züge der eigenen Seite, mit Vorsch
 
 test('Übergabe: verfehlt kommt als fällige Zugkarte wieder, gelöst zählt als Übung; Lektionskarte wird mitbenutzt',async()=>{
  const K=kat(),st=Ln.neuerStand(),n0=K.karten.size;const F=attrappe({zug:'a3'});const r=await Vl.versuch(F.ctx,ENG,opt);
- assert.equal(Vl.uebergabe(st,K,ENG,[r],{jetzt:T0}),5);const ids=[...new Set(r.verfehlt.map(zid))];
+ const ids=[...new Set(r.fragen.filter(f=>!f.ok&&f.stufe!='spielbar').map(zid))];assert.ok(ids.length>=3);assert.equal(Vl.uebergabe(st,K,ENG,[r],{jetzt:T0}),ids.length);
  for(const id of ids){const c=st.karten[id];assert.ok(c,id);assert.ok(c.f<=Ln.tag(T0)+1,'bald wieder fällig');assert.ok(K.karten.get(id).ziel.some(z=>z.runde=='vertiefung'))}
  assert.ok(st.log.filter(e=>e.k=='a'&&e.y=='zug').every(e=>e.o==0));
  const neu=ids.filter(id=>K.karten.get(id).vertiefung);assert.equal(K.karten.size,n0+neu.length);assert.ok(neu.length<ids.length,'mindestens eine Antwort ist schon Lektionskarte');
  for(const id of neu){const k=K.karten.get(id);assert.equal(k.gruppe,'Damengambit (Weiß)');assert.equal(k.seite,'w');assert.equal(k.typ,'zug')}
  const P=Ln.plane(st,K,{jetzt:T0+TAG,minuten:30,rng:()=>.5,blitz:false});assert.ok(ids.some(id=>P.items.some(x=>x.id==id)),'im Plan des nächsten Tages');
  const st2=Ln.neuerStand(),A=attrappe();const g=await Vl.versuch(A.ctx,ENG,opt);Vl.uebergabe(st2,K,ENG,[g],{jetzt:T0});
- for(const f of g.fragen){const c=st2.karten[zid(f)],v=st.karten[zid(f)];assert.ok(c.s>v.s&&c.f>=v.f,'gelöst: stabiler als verfehlt')}
+ for(const f of g.fragen.filter(f=>ids.includes(zid(f)))){const c=st2.karten[zid(f)],v=st.karten[zid(f)];assert.ok(c.s>v.s&&c.f>=v.f,'gelöst: stabiler als verfehlt')}
  assert.ok(st2.log.filter(e=>e.k=='a').every(e=>e.o==1))});
 
 test('Übergabe: jede Stellung einmal (schlechteste Antwort zählt), verlassene Fragen und Züge der Gegenseite zählen nicht',()=>{
@@ -107,7 +107,7 @@ test('Übergabe: jede Stellung einmal (schlechteste Antwort zählt), verlassene 
 
 test('Nach dem Neustart: registriere bringt geübte Fragen ohne Lektion zurück in den Katalog, sonst nichts',async()=>{
  const st=Ln.neuerStand(),K=kat();const r=await Vl.versuch(attrappe({zug:'a3'}).ctx,ENG,opt);Vl.uebergabe(st,K,ENG,[r],{jetzt:T0});
- const nur=[...new Set(r.verfehlt.map(zid))].filter(id=>K.karten.get(id).vertiefung);
+ const nur=[...new Set(r.fragen.filter(f=>!f.ok&&f.stufe!='spielbar').map(zid))].filter(id=>K.karten.get(id).vertiefung);
  const K2=kat();for(const id of nur)assert.equal(Ln.karteAus(K2,st,id),null,'ohne registriere unbekannt');
  const vorM=K2.nach.zug.filter(k=>k.mehrdeutig).length;assert.equal(Vl.registriere(K2,D,Ln.neuerStand()),0);assert.equal(K2.nach.zug.filter(k=>k.mehrdeutig).length,vorM,'Lektionskarten unverändert');
  assert.equal(Vl.registriere(K2,D,st),nur.length);for(const id of nur){const k=Ln.karteAus(K2,st,id);assert.equal(k.soll,K.karten.get(id).soll);assert.ok(k.vor)}
@@ -156,3 +156,13 @@ test('VT.8 a für alle Einträge: an jeder Frage hat jeder legale Zug Werte, ein
   for(const m of x.z.filter((z,i)=>i%6==0||i==x.z.length-1).map(z=>({san:z[0]}))){const u=await Vl.urteil(fen,m.san,{wert:W.wert});assert.ok(u,'kein Urteil: '+fen+' '+m.san);n++;stufen[u.stufe]=(stufen[u.stufe]||0)+1;
    if(!u.ok)assert.ok(u.saetze.length>=2||/Bauern|entscheidend/.test(u.saetze[0]),'ohne Abstand: '+u.saetze.join(' | '))}}}
  assert.ok(n>=300,'Züge: '+n);assert.ok(stufen.fehler>0&&stufen.bester>0,JSON.stringify(stufen))});
+test('VT.8 a auch in „Vorteil auskosten“: ein Fehler kommt am Ende des Wegs noch einmal, mit Urteil und „Weiter“',async()=>{
+ const W=Vt.daten(ENG),c=new Chess(W.start);c.move(W.verwertung.schritte[0].zug);const f0=c.fen(),x=ENG.moegl[Vt.epd(f0)].z,schlecht=x.at(-1)[0];
+ let n=0;const A=attrappe({zug:(fen,soll)=>epd(fen)==epd(f0)&&!n++?schlecht:soll});const r=await Vl.auskosten(A.ctx,ENG,opt);
+ assert.equal(r.gefragt,7);assert.equal(r.richtig,6);assert.equal(r.fragen.filter(f=>epd(f.fen)==epd(f0)).length,2);
+ const L=A.log,i=L.indexOf('Noch einmal die Fragen, die nicht gesessen haben.');assert.ok(i>0&&L.slice(0,i).some(t=>t.startsWith('choose:Weiter')));
+ assert.ok(L.slice(0,i).some(t=>/ist ein Fehler/.test(t)));gesprochenOk(A.gesagt)});
+test('VT.8 a Übergabe: „spielbar“ (geht auch) bucht nichts, „ungenau“ bucht die Frage als verfehlt',()=>{
+ const K=kat(),st=Ln.neuerStand(),[f1,f2]=Vl.fragen(ENG);
+ assert.equal(Vl.uebergabe(st,K,ENG,[{fragen:[{...f1,ist:'a3',ok:false,stufe:'spielbar'},{...f2,ist:'a3',ok:false,stufe:'ungenau'}]}],{jetzt:T0}),1);
+ assert.ok(!st.karten[zid(f1)]);assert.equal(st.log.filter(e=>e.k=='a')[0].o,0)});

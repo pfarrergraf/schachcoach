@@ -33,7 +33,7 @@ Alle Werte stehen an einer Stelle: `K` in `vertiefung.js` (Wörter, Anteile, Lä
 | Matt | höchstens fünf Züge, von Stockfish erzwungen | Auftrag. Gezeigt wird ein Matt nur ab der Stellung, in der Stockfish es für die Seite am Zug meldet; Linien aus den Lektionen mit freiwilligen Fehlern des Verteidigers stehen als Falle, nicht als Matt. |
 | Falle | Zug, der mindestens 150 cp kostet | Dieselbe Schwelle wie „klarer Vorteil“: Erst dann ist eine Falle mehr als eine Ungenauigkeit. Titel nur aus `traps.json` oder dem Titel der Lektion, aus der die Linie stammt. |
 | Werte aller Züge (VT.8 a) | Tiefe 18, MultiPV über alle legalen Züge, Folge bis sechs Halbzüge | Nur für Rang und Abstand eines gespielten Zugs an jeder Frage der Wege; zwölf Sekunden je Stellung auf 16 Fäden. Die Hauptvarianten bleiben auf Tiefe 22. |
-| Urteil über den gespielten Zug | Stufen und Schwellen von `coachpartie.js` (CO.1), drei Varianten vor dem Zug | Ein Urteil in der App, nicht zwei. „Bester“ und „gleich“ zählen als richtig; „spielbar“ heißt „Dein Zug geht auch“ und kommt nicht wieder; „ungenau“ und „Fehler“ kommen am Ende von „Was Schwarz versuchen kann“ noch einmal. |
+| Urteil über den gespielten Zug | Stufen und Schwellen von `coachpartie.js` (CO.1), drei Varianten vor dem Zug | Ein Urteil in der App, nicht zwei. „Bester“ und „gleich“ zählen als richtig; „spielbar“ heißt „Dein Zug geht auch“ und kommt nicht wieder; „ungenau“ und „Fehler“ kommen am Ende des Wegs noch einmal (alle Wege mit eigener Frage). „spielbar“ bucht der Lernstand nicht. |
 
 ## Falscher Zug (VT.8 a)
 
