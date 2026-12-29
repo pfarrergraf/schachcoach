@@ -4,9 +4,9 @@ const lade=id=>JSON.parse(fs.readFileSync(new URL(`../kurse/${id}.json`,import.m
 const w=()=>new Promise(r=>setImmediate(r));
 
 // Gedachter ctx: zuege = Züge des Lernenden je Frage der Reihe nach (SAN); jeder Zug wird in der Stellung der Frage gezogen
-function ctxFuer(zuege=[],{aktion}={}){const o={ges:[],sets:[],kn:[],ergebnisse:[],stellen:[],inputs:0,arrows:[],hints:[]};let fen=null;
+function ctxFuer(zuege=[],{aktion}={}){const o={ges:[],sets:[],kn:[],ergebnisse:[],stellen:[],inputs:0,arrows:[],hints:[],werte:[],zeilen:[]};let fen=null;
  o.ctx={B:{set(f){fen=f;o.sets.push(f)},arrows(a){o.arrows.push(a)},badge(){},hint(h){o.hints.push(h)},can:null},
-  say:(t,c,v)=>{o.ges.push({t,c,v});aktion?.(o)},acts:l=>o.kn=l.filter(Boolean),bar(){},line(){},tick(){},alive(){},talk:{replaceChildren(){}},hush(){},quiet:()=>Promise.resolve(),
+  say:(t,c,v)=>{o.ges.push({t,c,v});aktion?.(o)},acts:l=>o.kn=l.filter(Boolean),bar(){},line:(k,c)=>o.zeilen.push({k,h:c?c.history().length:0}),wert:f=>o.werte.push(f),tick(){},alive(){},talk:{replaceChildren(){}},hush(){},quiet:()=>Promise.resolve(),
   input:()=>{o.inputs++;const s=zuege.shift();if(s==null)return new Promise(()=>{});return Promise.resolve({m:new Chess(fen).move(s)})},
   frage:e=>o.ergebnisse.push(e),stelle:nr=>o.stellen.push(nr)};
  o.druck=t=>o.kn.find(k=>k[0]==t)[1]();return o}
@@ -70,3 +70,40 @@ test('Kurslauf: probe-e mit Nebenteilen, Statistik und Falle läuft durch',async
  const r=await spiele(o.ctx,K,{warte:w});assert.equal(r.fertig,true);assert.ok(r.fragen.every(f=>f.erst));
  assert.equal(new Set(o.stellen).size,Ku.anzahl(K),'jeder Schritt kommt dran, auch Nebenteile');
  assert.ok(o.hints.length>0||!P.some(b=>b.felder.length),'Felder werden markiert')});
+
+// Selbst spielen: druckBei(text, knopf) drückt einmal, sobald der Satz gesagt wird
+const druckBei=(o,t,k)=>{const n=o.ges.filter(g=>g.t==t).length;if(n==1&&o.ges.at(-1).t==t)setImmediate(()=>o.druck(k))};
+
+test('Kurslauf: Selbst spielen gegen baum bis Matt, dann zurück an dieselbe Stelle',async()=>{const K=lade('probe-n'),erster=Ku.bilder(K)[0];
+ const o=ctxFuer(['Ra7','Rh8#','Ra7','Rh8#'],{aktion:o=>{druckBei(o,erster.text,'Selbst spielen');druckBei(o,SAETZE.gewonnen,'Zurück zum Film')}});
+ const r=await spiele(o.ctx,K,{warte:w}),T=texte(o);
+ assert.ok(T.includes(SAETZE.selbst));assert.ok(T.includes(SAETZE.gewonnen));
+ const c=new Chess(K.fen);c.move('Ra7');c.move('Kf8');assert.ok(o.sets.includes(c.fen()),'der Gegner antwortet aus baum');
+ assert.equal(T.filter(t=>t==erster.text).length,2,'der Film läuft an derselben Stelle weiter');
+ assert.equal(r.fertig,true);assert.ok(r.fragen.every(f=>f.erst))});
+
+test('Kurslauf: Selbst spielen, Gegner zieht zuerst (aus baum), Knopf auch an der Frage, erst bleibt unberührt',async()=>{const K=lade('probe-n'),P=Ku.bilder(K),F=K.teile[0].z[1];
+ const o=ctxFuer([],{aktion:o=>{druckBei(o,F.q,'Selbst spielen');druckBei(o,SAETZE.selbst,'Zurück zum Film')}});
+ let k=0;o.ctx.input=()=>{o.inputs++;k++;if(k==1)return new Promise(()=>{});const f=o.sets.at(-1);return Promise.resolve({m:new Chess(f).move(new Chess(f).turn()=='w'&&f.startsWith('4k3/8')?'Ra7':'Rh8#')})};
+ const r=await spiele(o.ctx,K,{warte:w});
+ assert.ok(texte(o).includes(SAETZE.selbst));assert.equal(texte(o).filter(t=>t==F.q).length,2,'zurück zur selben Frage');
+ assert.deepEqual([r.fragen[0].versuche,r.fragen[0].erst],[1,true]);
+ // ab dem Antwortbild (Schwarz am Zug) zieht zuerst der Gegner aus baum, dann wartet das Brett auf den Lernenden
+ const ant=P.find(b=>b.antwort&&b.nr==2),o2=ctxFuer([],{aktion:o=>druckBei(o,ant.text,'Selbst spielen')});let n=0,stand=null;
+ const bereit=new Promise(fertig=>{o2.ctx.input=()=>{n++;const f=o2.sets.at(-1);if(n==1)return Promise.resolve({m:new Chess(f).move('Ra7')});if(n==2){stand=f;fertig()}return new Promise(()=>{})}});
+ spiele(o2.ctx,K,{warte:w});await bereit;const c=new Chess(ant.fen);c.move('Kf8');assert.equal(stand,c.fen(),'Kf8 aus baum, dann zieht der Lernende')});
+
+test('Kurslauf: Selbst spielen mit Engine (UCI), ohne baum und Engine ein Hinweis',async()=>{const K=lade('probe-n'),erster=Ku.bilder(K)[0];
+ const o=ctxFuer([],{aktion:o=>druckBei(o,erster.text,'Selbst spielen')}),gefragt=[];let n=0;
+ o.ctx.input=()=>{n++;const f=o.sets.at(-1),z={1:'Kd2',3:'Ra7',4:'Rh8#'}[n];if(n==2)setImmediate(()=>o.druck('Zurück zum Film'));return z?Promise.resolve({m:new Chess(f).move(z)}):new Promise(()=>{})};
+ o.ctx.engine=async f=>{gefragt.push(f);return 'e8d7'};
+ const r=await spiele(o.ctx,K,{warte:w});const c=new Chess(K.fen);c.move('Kd2');assert.deepEqual(gefragt,[c.fen()]);c.move('Kd7');
+ assert.ok(o.sets.includes(c.fen()),'Engine-Zug e8d7 steht auf dem Brett');assert.equal(r.fertig,true);
+ const o2=ctxFuer(['Kd2','Ra7','Rh8#'],{aktion:o=>{druckBei(o,erster.text,'Selbst spielen');druckBei(o,SAETZE.ohneGegner,'Zurück zum Film')}});
+ const r2=await spiele(o2.ctx,K,{warte:w});assert.ok(texte(o2).includes(SAETZE.ohneGegner));assert.equal(r2.fertig,true)});
+test('Kurslauf: während einer Frage keine Bewertung und keine Notation, Widerlegung mit Pfeil',async()=>{const K=lade('probe-n'),F=K.teile[0].z[1];
+ const o=ctxFuer(['Ra8+','Ra7','Rh8#'],{aktion:o=>{if(o.ges.at(-1).t==F.q)o.wertBeiFrage=o.werte.at(-1)}});
+ await spiele(o.ctx,K,{warte:w});assert.equal(o.wertBeiFrage,null,'Leiste aus');
+ assert.ok(o.werte.some(f=>f),'sonst mit Bewertung');
+ assert.ok(o.zeilen.some(z=>z.h==0),'an der Frage ohne Züge');
+ assert.ok(o.arrows.some(a=>a.length==1&&a[0][0]=='e8'&&a[0][1]=='d7'),'Pfeil für Kd7')});

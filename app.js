@@ -1285,7 +1285,8 @@ if('serviceWorker'in navigator&&isSecureContext){const alt=navigator.serviceWork
 // a = alive dieses Laufs (nicht das jeweils aktuelle): ein neuer Link bei offener App beendet den alten Film
 function kursStart(id,ab=1){start('Meisterkurs',async()=>{const a=alive,[Kl,Ku]=await Promise.all([import('./kurse-lauf.js'),import('./kurse.js')]),K=await load('kurse/'+id+'.json').catch(()=>null);a();
  if(!K?.teile)throw new Error('Diesen Kurs gibt es nicht.');$('#title').textContent=K.titel;const W=await load('kurse/'+id+'.wert.json').catch(()=>null);a();
- for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:f=>wert(Ku.wertVon(W,f))},K,{ab});a();ab=1;
+ for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:f=>wert(f?Ku.wertVon(W,f):null),
+   engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best}},K,{ab});a();ab=1;
   const v=await choose([['Noch einmal','w',1],['Fertig','x']]);a();if(v=='x')return tab('lessons')}})}
 const kursLink=()=>{const m=/^#kurs=([a-z0-9-]+)(?:&zug=(\d+))?$/.exec(location.hash);if(!m)return;try{history.replaceState(null,'',location.pathname+location.search)}catch{}kursStart(m[1],+(m[2]||1))};
 kursLink();addEventListener('hashchange',kursLink);
