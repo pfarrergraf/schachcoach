@@ -108,6 +108,20 @@ Stellungen nach Erreichenswahrscheinlichkeit `p` (Anteil der Partien aus `human.
 Fallenlinien zählen immer mit. Stufe 1 rechnet mit `--min 0.00001` und einer harten Zeitgrenze je System
 (London 3 h, Caro-Kann 2 h, Slawisch 1 h, Italienisch 2 h); erwartet etwa 1 bis 2 Stunden für London.
 
+Gemessene Rechenzeit (29.12.2026, 16 Prozesse zu je 1 Faden, `nice -n 15`, andere Spuren rechneten zeitweise mit):
+
+| System | Stufe 1 (Tiefe 20/24) | Stufe 2 (Tiefe 24/30) |
+|---|---|---|
+| Londoner System samt Englund-Gambit | 52 min (11 174 Stellungen) | 141 min (11 015) |
+| Caro-Kann | 57 min (8 110) | 83 min (8 136) |
+| Slawisch | 9 min (1 311) | 20 min (1 207) |
+| Italienisch | 15 min (2 696) | 41 min (2 647) |
+| zusammen | 2 h 13 min | 4 h 45 min |
+
+Stufe 2 nimmt die Werte aus Stufe 1 mit (je EPD gilt die tiefste Zeile) und rechnet nur nach, was die höhere Tiefe
+braucht; ohne Stufe 1 käme sie auf etwa die Summe beider Spalten. Stellungszahlen weichen ab, weil tiefere Werte
+andere beste Züge und frühere Entscheidungen (±300) bringen und der Baum danach anders weitergeht.
+
 ## Rechnen und Packen (`tools/vorrat.mjs`)
 
 ```bash
@@ -206,9 +220,24 @@ Probe neu und vergleicht). Format wie `folgen.js` (`teile`, `k`, `s`, Schritte `
 - **Laden:** `lade()` nimmt die Datei nicht (kein `k`); sie ist JSON wie `kapitel/vorstoss-folgen.json`. `sw.js` legt sie
   wie die Pakete beim ersten Abruf in `sc-vorrat` ab.
 
-**Feste Sätze für die Vertonung:** 7 in `FS`, 8 in `MERK`, 17 in `HAEUFIG`, dazu die Ergebnissätze aus `widerlegung.js`.
-Verschiedene Schritttexte: London 25 (8 Folgen, 14 kB, gzip 2 kB), Caro-Kann 22 (8 Folgen, 12 kB, gzip 2 kB),
-Slawisch 7 (1 Folge, 2 kB, gzip 1 kB), Italienisch 27 (8 Folgen, 23 kB, gzip 3 kB).
+**Feste Sätze für die Vertonung** (gezählt am 29.12.2026 nach dem Schnitt-Fix, 15441ee): 19 in `FS`, 5 in `MERK`,
+17 in `HAEUFIG` (`HAEUFIG[0]` ist `FS.halb`). Davon stehen 27 wirklich in den Folgen. Die übrigen Sätze setzt das
+Werkzeug aus Zug und Erklärung zusammen (`Dein Gegner: Se7. Dein Gegner entwickelt den Springer.`) oder sie kommen als
+`ergebnis().satz` aus `widerlegung.js`; sie stehen fest in der Datei, ändern sich aber, wenn die Folgen neu erzeugt
+werden. Zählweise: ein Schritttext ist der Text eines Eintrags in `z` (Zeichenkette oder zweites Feld des Paares),
+ein Satz ein Stück davon bis `.`, `!` oder `?`; je Datei ohne Doppelte.
+
+| Datei | Folgen | Schritttexte | Sätze | Größe | gzip |
+|---|---|---|---|---|---|
+| `vorrat/london-folgen.json` | 8 | 79 | 111 | 21 kB | 3 kB |
+| `vorrat/caro-folgen.json` | 8 | 87 | 106 | 18 kB | 3 kB |
+| `vorrat/slaw-folgen.json` | 1 | 12 | 20 | 3 kB | 1 kB |
+| `vorrat/ital-folgen.json` | 8 | 81 | 102 | 23 kB | 3 kB |
+| alle vier, ohne Doppelte | 25 | 245 | 279 | | |
+
+Dazu 43 verschiedene Titel, Kurztexte (`kurz`) und Teilüberschriften (`k`). Frühere Zählungen (London 25, Caro-Kann 22,
+Slawisch 7, Italienisch 27 Schritttexte) stammen aus der ersten Fassung der Folgen ohne den Teil „Die Lage“ und ohne
+Satz zu jedem Zug; sie gelten nicht mehr.
 
 ## Pakete: Größe und Abdeckung
 
@@ -236,4 +265,5 @@ entschieden sind (Zug 10: 10,1 statt 9,1 %); 49 Stellungen weniger (2 647 statt 
 (Repertoirezug Lxf7+ ohne gerechnetes Kind).
 Liste der Abweichungen: [vorrat-abweichungen.md](vorrat-abweichungen.md).
 
-Abschnitte zu den übrigen Systemen folgen mit VR.3, die Gesamtzahl der festen Sätze mit VR.6.
+Der Rest des Repertoires (`ander`: Schwarz gegen 1.c4, 1.Sf3 …; `bdrachen`, sobald sein Repertoire steht) folgt mit
+VR.3; Rechenzeit, Größe und Sätze kommen dann in die Tabellen oben.
