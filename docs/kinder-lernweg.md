@@ -148,9 +148,6 @@ Dazu Sätze, die im Code stehen und nicht in den JSON-Dateien:
   wächst mit, sobald sie geschrieben sind.
 - **Prüfung und Ergebnissatz nur in `k8`.** `kinder/pruefung.json` und der Ergebnissatz haben keine Fassung für `k5`,
   `k11`, `k14`; ein Kind von 5 bis 7 liest in der Einstufung längere Sätze als in den Lektionen.
-- **Gegnerplan in `schaefermatt-2-spiel`.** Das Kind spielt Schwarz ab 1. e4 und soll das Schäfermatt abwehren. Das ist
-  nur sinnvoll, wenn der Gegner (`kinder/gegner.js`, KG/KZ) das Schäfermatt wirklich versucht (Lc4, Dh5 oder Df3);
-  sonst braucht das Spiel einen anderen Plan.
 - **Cache-Nummer in `sw.js`.** `kinder/stufen/0.json` bis `5.json` stehen in der Liste `F`; seit KL.5 hat sich der
   Inhalt von `0.json` bis `3.json` geändert. Ob `C` steigen muss, entscheidet der Integrator.
 - **Vorführungen prüft das Gate nicht.** Die `zeig`-Schritte der Stufen 4 und 5 sind einmal mit Stockfish nachgespielt;

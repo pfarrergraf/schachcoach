@@ -39,7 +39,8 @@ test('Stellungen gültig (nur die Seite am Zug darf im Schach stehen), Seite sti
   assert.equal(figuren(c,'w').filter(p=>p.type=='k').length,1,s.id);assert.equal(figuren(c,'b').filter(p=>p.type=='k').length,1,s.id);
   assert.ok(!c.isAttacked(c.findPiece({type:'k',color:er})[0],c.turn()),s.id+': König der Seite, die nicht am Zug ist, steht im Schach');
   if(s.art!='zeig')assert.equal(s.seite,c.turn(),s.id+' seite');
-  for(const m of s.zuege||[])assert.ok(c.move(m),s.id+' '+m);
+  // beim kleinen Spiel sind zuege die Antworten des Gegners (zwischen den Zügen des Kindes; tests/kz10.test.mjs spielt sie nach)
+  if(s.art!='spiel')for(const m of s.zuege||[])assert.ok(c.move(m),s.id+' '+m);
   for(const [v,n] of s.pfeile||[])assert.ok(FELD.test(v)&&FELD.test(n),s.id);
   for(const f of s.felder||[])assert.ok(FELD.test(f),s.id);assert.ok(s.text.k8,s.id)}
  const F=schritte().map(({s})=>stellung(s.fen));assert.equal(new Set(F).size,F.length);

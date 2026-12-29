@@ -35,7 +35,8 @@ test('Stellungen gültig (nur die Seite am Zug darf im Schach stehen, und nur be
   if(c.isCheck())assert.ok(SCHACHREGEL.includes(L.thema),s.id+': Seite am Zug steht im Schach, Thema '+L.thema);
   assert.ok(!c.isAttacked(c.findPiece({type:'k',color:er})[0],c.turn()),s.id+': König der Seite, die nicht am Zug ist, steht im Schach');
   if(s.art!='zeig')assert.equal(s.seite,c.turn(),s.id+' seite');
-  for(const m of s.zuege||[])assert.ok(c.move(m),s.id+' '+m);
+  // beim kleinen Spiel sind zuege die Antworten des Gegners (zwischen den Zügen des Kindes; tests/kz10.test.mjs spielt sie nach)
+  if(s.art!='spiel')for(const m of s.zuege||[])assert.ok(c.move(m),s.id+' '+m);
   for(const [v,n] of s.pfeile||[])assert.ok(FELD.test(v)&&FELD.test(n),s.id);
   for(const f of s.felder||[])assert.ok(FELD.test(f),s.id);
   assert.ok(s.text.k8,s.id)}});
