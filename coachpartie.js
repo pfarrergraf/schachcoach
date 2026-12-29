@@ -401,11 +401,28 @@ export async function gegnerZug(fen,q={},{rng=Math.random,gesehen=new Set,...o}=
 // ein Hinweis des Baums, der ihn (englisch oder deutsch) enthält, und die Hinweise zu Fehlern des Gegners („bestrafen: dxe5“) entfallen.
 export function enthaelt(t,san,de=deStd){if(!san)return false;const w=new Set(t.split(/[\s.,;:!?()…\/–-]+/).map(x=>x.replace(/[+#]/g,'')));
  return[san,de(san)].some(s=>w.has(s.replace(/[+#]/g,'')))}
+// CO.11 (d): was der Aufbau des Gegners will, für benannte Stellungen (der Ablauf fragt nur, wenn der Name neu ist). Quellen in dieser
+// Reihenfolge: Tafel ABWAEGEN (gegner), Begleiter (gegnerplan; begleiter = begleiter.json oder Bg.begleiter), Sätze der Baum-Notizen
+// (Plan und Übergang dieser Stellung; der Plan der Stellung davor sagt voraus, was der Gegner gleich spielt, und stimmt nach einem anderen
+// Zug nicht), deren Gegenstand der Gegner ist und die keine Auswahl aufzählen („kann“, „drei Wege“). Ein Satz, der den erwarteten Zug
+// nennt oder eine Falle ankündigt, zählt nicht. B = Baum der eigenen Farbe.
+// -> {text, quelle:'tafel'|'begleiter'|'baum'} oder null
+const AUSWAHL=/\bkann\b|\bWege?\b|Hauptwege|beachte/i,saetzeVon=t=>(t||'').split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ])/);
+export function gegnerAufbau(fen,{B=null,begleiter=null,soll=null,de=deStd}={}){const E=epd(fen),geg=fen.split(' ')[1]=='w'?'Schwarz':'Weiß',
+  ok=t=>!!t&&!enthaelt(t,soll,de)&&!VERRAET.test(t);
+ const T=ABWAEGEN[E]?.gegner;if(ok(T))return{text:T,quelle:'tafel'};
+ const g=(begleiter?.daten??begleiter)?.e?.[E]?.gegnerplan;if(ok(g))return{text:g,quelle:'begleiter'};
+ const k=knotenBei(B,fen);if(!k)return null;const gegen=new RegExp('^('+geg+'|Sein |Seine )');
+ for(const t of [k.n.no?.p,k.n.u])for(const s of saetzeVon(t))if(gegen.test(s)&&!AUSWAHL.test(s)&&ok(s))return{text:s,quelle:'baum'};
+ return null}
 // absicht = Satz zur Drohung oder Absicht des letzten Gegnerzugs (gegnerSatz oder Notiz der Übung); zusatz = weitere Texte zur Stelle (Hinweise des Baums, Begleiter): durch denselben Filter, jeder Text einmal
-export function lage({name=null,nameNeu=false,zug=null,absicht=null,kante=null,imBaum=true,warImBaum=true,soll=null,zusatz=[]},de=deStd){const t=[];
+// aufbau = was der Aufbau des Gegners will (gegnerAufbau, nur an benannten Stellen); steht er schon in einem Hinweis, sagt ihn der Hinweis
+export function lage({name=null,nameNeu=false,zug=null,absicht=null,aufbau=null,kante=null,imBaum=true,warImBaum=true,soll=null,zusatz=[]},de=deStd){const t=[];
  if(name&&nameNeu)t.push(fuell(FEST.lageName,{name}));if(zug)t.push(fuell(FEST.lageZug,{zug}));
+ // CO.11 (d): der Aufbau des Gegners gleich hinter dem Zug, vor der Frage
+ if(aufbau&&!enthaelt(aufbau,soll,de)&&![kante?.h,...zusatz].some(z=>z&&z!=aufbau&&z.includes(aufbau)))t.push(aufbau);
  // CO.9 (b): was der Gegnerzug will oder droht, gleich hinter dem Zug
- if(absicht&&!enthaelt(absicht,soll,de))t.push(absicht);
+ if(absicht&&absicht!=aufbau&&!enthaelt(absicht,soll,de))t.push(absicht);
  if(!imBaum&&warImBaum)t.push(FEST.lageAussen);else if(imBaum&&!warImBaum)t.push(FEST.lageZurueck);
  if(kante?.k=='f')t.push(FEST.lageFehler);else{if(kante?.k=='a')t.push(FEST.lageAbweichung);if(kante?.h&&!enthaelt(kante.h,soll,de))t.push(kante.h)}
  for(const z of zusatz)if(z&&!t.includes(z)&&!enthaelt(z,soll,de))t.push(z);
@@ -476,9 +493,12 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   // Fallen-Runde und Übung (start.linie): kein Satz zum Repertoire, „steht nicht mehr …“ verwirrt mitten in der Falle (co-co9ok)
   // CO.9 (b): Absicht des Gegnerzugs – Notiz der Übung ohne Ankündigung der Falle, sonst Drohung oder Bausteine; die Drohung merkt
   // sich die Stelle für den Fehler (d: „… übersieht …“)
-  const gv=s.letzter&&s.hist.at(-1),dr=gv?drohung(s.fen):null,
-   absicht=gv?ohneAnkuendigung(notiz(gv.fen,gv.san))??gegnerSatz(gv.fen,gv.san):null;
-  const l=lage({name,nameNeu:!!name&&name!=s.name,zug:s.letzter?.san??null,absicht,kante:s.letzter?.kante??null,imBaum,warImBaum:start.linie?imBaum:s.imBaum,soll,zusatz});
+  // CO.11 (d): an einer benannten Stelle (Name neu) dazu, was der Aufbau des Gegners will; er ersetzt die Bausteine des Zugs, nicht aber
+  // eine Drohung oder die Notiz der Übung (eine Zeile mehr nur, wo etwas droht)
+  const nameNeu=!!name&&name!=s.name,ga=nameNeu?gegnerAufbau(s.fen,{B,begleiter:q.begleiter,soll}):null;
+  const gv=s.letzter&&s.hist.at(-1),dr=gv?drohung(s.fen):null,nz=gv?ohneAnkuendigung(notiz(gv.fen,gv.san)):null,
+   absicht=gv?nz??(ga&&!dr?null:gegnerSatz(gv.fen,gv.san)):null;
+  const l=lage({name,nameNeu,zug:s.letzter?.san??null,absicht,aufbau:ga?.text??null,kante:s.letzter?.kante??null,imBaum,warImBaum:start.linie?imBaum:s.imBaum,soll,zusatz});
   if(name)s.name=name;s.imBaum=imBaum;s.letzter=null;
   s.offen={fen:s.fen,nr:nr(),ply:s.hist.length,soll,linie:linienZug(),lok:start.ok?.[epd(s.fen)]||[],versuche:[],urteil:null,wahl:null,gezeigt:false,gespielt:null,drohung:dr&&(seite=='w'?'…':'')+dr,
    hinweise:hw.filter(h=>NACHHER.includes(h.art)).map(h=>h.text)};
