@@ -1,6 +1,6 @@
 {
  "lane": "vr",
- "ready": "1405bdc839ca371d748535ff4997b88aecc2595f",
+ "ready": null,
  "ready_base": null,
  "done": false,
  "waits_on": [],
@@ -13,13 +13,13 @@
  "questions": [
   {
    "id": "vr-rest",
-   "text": "Kein Warten auf Antwort nötig (Stand 04:30 MEZ: London Stufe 2 bei 667 Stellungen nach 19 min, offen 400, läuft planmäßig): Stufe 2 rechnet seit 04:10 MEZ im Hintergrund (16×1 Faden, nice 15, weil bt rechnet; London ≤ 4 h, Caro-Kann ≤ 3 h, Slawisch ≤ 1 h, Italienisch ≤ 1,5 h; Schätzung etwa 6 h, hart spätestens ≈ 13:40 MEZ). Bis 'ende london' in $HOME/.cache/schachcoach-vorrat/stufe2.log (schätzungsweise 06:30–08:10 MEZ) hat vr nichts zu tun – Runner darf so lange ruhen. Wird der Rechner für bt mit mehr Fäden gebraucht: Lauf ist unterbrechbar (Kette stufe2.sh und node-Prozess beenden), Zwischenstand bleibt.",
+   "text": "Kein Warten auf Antwort nötig (Stand 04:32 MEZ: London Stufe 2 bei 717 Stellungen nach 20 min, offen 429, läuft planmäßig): Stufe 2 rechnet seit 04:10 MEZ im Hintergrund (16×1 Faden, nice 15, weil bt rechnet; London ≤ 4 h, Caro-Kann ≤ 3 h, Slawisch ≤ 1 h, Italienisch ≤ 1,5 h; Schätzung etwa 6 h, hart spätestens ≈ 13:40 MEZ). Bis 'ende london' in $HOME/.cache/schachcoach-vorrat/stufe2.log (schätzungsweise 06:30–08:10 MEZ) hat vr nichts zu tun – Runner darf so lange ruhen. Wird der Rechner für bt mit mehr Fäden gebraucht: Lauf ist unterbrechbar (Kette stufe2.sh und node-Prozess beenden), Zwischenstand bleibt.",
    "since": "2026-12-29T04:15+01:00"
   }
  ],
  "next": "Stufe 2 läuft (Kette $HOME/.cache/schachcoach-vorrat/stufe2.sh aus festem Abzug code-1405bdc, Log stufe2.log, je System <id>.log). Sobald stufe2.log 'ende london' zeigt: node tools/vorrat.mjs packen london, pruefen london (Abschnitt London in docs/vorrat-abweichungen.md erneuern, Überschrift 'Stufe 2'), folgen london, Zeile London in docs/vorrat.md 'Pakete: Größe und Abdeckung' (Stufe 2, Minuten aus london.log), lanes/status/vr.md, Gate, commit, ready; VR.2 abhaken. Danach je System (caro, slaw, ital) genauso; nach allen vier VR.3 abhaken, dann VR.6 (Rechenzeit Stufe 2, docs/vorrat.md Zeile 109 veraltet). Wird der Repertoirewächter rot, weil bt Repertoirezüge geändert hat: packen genügt. Kette nie aus dem Worktree neu starten; prüfen nur verankert: pgrep -af '^node tools/vorrat.mjs rechnen', pgrep -af stufe2.sh.",
  "round": {
-  "turns": 3,
+  "turns": 4,
   "minutes": 1,
   "account": "c3"
  }
