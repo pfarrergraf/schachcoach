@@ -197,3 +197,23 @@ Diese Aussage gilt erst nach 44.Df7, nicht für einen früheren Partiestand.
 
 Fortsetzen: STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-linien.mjs --rechnen /tmp/schachcoach-kurse/ke-london.json
 Der Generator übernimmt nur zur Partie und zum Buch passende, vollständig geprüfte Rechnungen. Kein Netz, keine GPU.
+
+
+## London-Pilot KE.5 – Fallen und Musterstellen
+
+Zwei Fallen aus lessons/london.js: london-greek (Weiß stellt), london-queen-trap (Weiß meidet).
+Alle acht Ausgangs- und Folgestellungen: Tiefe 26, drei Varianten an den Vergleichsstellen.
+Gesund-Schwelle: höchstens fünf Prozentpunkte Verlust gegen den besten anderen Zug,
+bei bester gegnerischer Antwort; Werte aus Weißsicht. Beide Fallen sind gesund: london-greek=true, london-queen-trap=true.
+Strafe und beste Verteidigung sind getrennte Engine-PV, keine erzwungene Zugfolge.
+Die beiden Fallenstellungen fehlen in human.json. n=0 bedeutet nicht erfasst, niemals null Prozent.
+Unter n=100 oder ohne erfassten Fehlzug wird kein Anteil ausgegeben. n zählt Stellungsbesuche.
+Mustervergleich Lxh7+: vor h4 (-453 cp) geht es nicht, nach h4 Bb7 (401 cp) geht es.
+Die beste Verteidigung nach dem Opfer ist jeweils gerechnet; keine schwächere Lehrbuchantwort wird als beste ausgegeben.
+kurse/plan/muster.json fehlt noch: id=null, kennungVorschlag=m-griechisches-geschenk,
+Zuordnung durch mu ausstehend. FEN und lokaler Halbzug stehen zum identischen Übernehmen bereit.
+partie enthält die belegte Originalpartie, unabhängig vom Buchintro des Hauptfilms.
+stat nennt Kern, erste Weggabelung nach 2.Lf4 und beide Fallenstellungen (EPD, ohne erfundene Häufigkeit).
+abschnitte deckt Halbzüge 0 bis 87 lückenlos ab; 1800/2200 sind redaktionelle Vertiefungsstufen.
+Fortsetzen: STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-linien.mjs --zusatz /tmp/ke-london-zusatz-cache.json
+Keine historische Zuschreibung ohne eigenen Beleg. KE.4 und die weiteren 19 Eröffnungen bleiben offen.

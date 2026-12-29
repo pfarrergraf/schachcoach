@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {resolve, dirname, isAbsolute} from 'node:path';
 import {Chess} from '../chess.js';
+import {LESSONS as LONDON_LESSONS} from '../lessons/london.js';
 
 const root = new URL('../', import.meta.url);
 const read = name => readFileSync(new URL(name, root), 'utf8');
@@ -423,12 +424,137 @@ ${gerechnet ? 'Die separate Rechnung übernimmt alle 88 Stellungen einschließli
 `;
 }
 
+// KE.5: identische Unterrichtsstellungen für Film und das Muster von Spur mu.
+// Die Musterkennung wird erst nach Eingang der fremden Liste verbunden.
+export function londonZusatzStellungen() {
+  const rezepte = [
+    {id: 'london-greek', at: 20, stellt: 'w', stellen: 'h4', fehler: 'Bb7'},
+    {id: 'london-queen-trap', at: 13, stellt: 'b', stellen: 'Bf5', fehler: 'Qxf5'},
+  ];
+  return rezepte.map(r => {
+    const l = LONDON_LESSONS.find(l => l.id === r.id);
+    const z = l.line.map(m => typeof m === 'string' ? m : Array.isArray(m) ? m[0] : m.m).slice(0, r.at);
+    const c = new Chess(); z.forEach(m => c.move(m));
+    const vor = c.fen(); c.move(r.stellen); const gestellt = c.fen(); c.move(r.fehler);
+    return {...r, z, vor, gestellt, fehlerFen: c.fen()};
+  });
+}
+
+export function fehlzugStatistik(fen, zug, human) {
+  const key = epd(new Chess(fen)), daten = human[key], n = daten?.[0] || 0;
+  const m = daten?.[1].find(m => m[0] === zug);
+  return {datei: 'human.json', epd: key, zug, n,
+    status: !daten ? 'stellung-nicht-erfasst' : n < 100 ? 'unter-100' : !m ? 'zug-nicht-erfasst' : 'belegt',
+    ...(n >= 100 && m ? {anteil: m[1]} : {})};
+}
+
+export function londonZusatz(r, human, p = londonPilot()) {
+  if (r.v !== 1 || r.threads !== 8 || r.tiefe !== 26 || !r.engine?.name || !/^[a-f0-9]{64}$/.test(r.engine?.sha256) ||
+      r.lektionenSha256 !== sha(read('lessons/london.js'))) throw Error('Zusatzrechnung: Herkunft passt nicht');
+  const benutzt = new Set();
+  function wert(fen, multi) {
+    const s = r.stellungen.find(s => s.fen === fen && s.varianten.length === multi);
+    if (!s || s.t !== 26 || !Number.isFinite(s.cp) || s.cp !== s.varianten[0].cp) throw Error('Zusatzrechnung fehlt');
+    benutzt.add(s);
+    const sign = new Chess(fen).turn() === 'w' ? 1 : -1;
+    const starts = new Set();
+    for (const [i, v] of s.varianten.entries()) {
+      if (v.t < 26 || !Number.isFinite(v.cp) || !v.z.length || starts.has(v.z[0]) ||
+          i && sign * v.cp > sign * s.varianten[i - 1].cp) throw Error('Zusatz-PV ungültig');
+      starts.add(v.z[0]);
+      const c = new Chess(fen);
+      v.z.forEach(m => { if (c.move(m).san !== m) throw Error('Zusatz-SAN ungültig'); });
+    }
+    return s;
+  }
+  const folge = s => ({fen: s.fen, cp: s.cp, t: s.t, z: s.varianten[0].z, h: 'E'.repeat(s.varianten[0].z.length)});
+  const fallen = londonZusatzStellungen().map(f => {
+    const vor = wert(f.vor, 3), gestellt = wert(f.gestellt, 3), fehler = wert(f.fehlerFen, 3);
+    const anderer = vor.varianten.find(v => v.z[0] !== f.stellen);
+    const abstand = verlust(anderer.cp, gestellt.cp, f.stellt), schwelle = 5;
+    return {id: f.id, art: f.stellt === 'w' ? 'stellen' : 'meiden', seite: f.stellt,
+      quelle: {datei: 'lessons/london.js', id: f.id, at: f.at, h: 'B'.repeat(f.z.length)},
+      z: f.z, fen: f.vor, epd: epd(new Chess(f.vor)), stellen: f.stellen,
+      gestellt: {fen: f.gestellt, epd: epd(new Chess(f.gestellt)), at: f.at + 1},
+      fehler: f.fehler, haeufigkeit: fehlzugStatistik(f.gestellt, f.fehler, human),
+      verlust: verlust(gestellt.cp, fehler.cp, new Chess(f.gestellt).turn()),
+      strafe: folge(fehler), verteidigung: folge(gestellt),
+      gesund: {cp: gestellt.cp, t: gestellt.t, besterAnderer: anderer.z[0],
+        andererCp: anderer.cp, andererT: anderer.t, andererFolge: anderer.z,
+        abstand, schwelle, einheit: 'Prozentpunkte Gewinnaussicht', erfuellt: abstand <= schwelle}};
+  });
+  const g = londonZusatzStellungen()[0], nein = new Chess(g.vor), ja = new Chess(g.fehlerFen);
+  nein.move('Bxh7+'); ja.move('Bxh7+');
+  const negative = wert(nein.fen(), 1), positive = wert(ja.fen(), 1);
+  const muster = [
+    {geht: false, fen: g.vor, at: g.at, vor: wert(g.vor, 3), nach: negative},
+    {geht: true, fen: g.fehlerFen, at: g.at + 2, vor: wert(g.fehlerFen, 3), nach: positive},
+  ].map(m => ({id: null, kennungVorschlag: 'm-griechisches-geschenk', zuordnung: 'mu-ausstehend',
+    ort: {art: 'falle', id: g.id, at: m.at}, fen: m.fen, epd: epd(new Chess(m.fen)),
+    zug: 'Bxh7+', geht: m.geht, cp: m.vor.cp, nach: m.nach.cp, t: 26,
+    verlust: verlust(m.vor.cp, m.nach.cp, 'w'), antwort: folge(m.nach)}));
+  if (muster[0].verlust < 5 || muster[0].nach >= 0 || muster[1].verlust >= 5 || muster[1].nach <= 0) {
+    throw Error('Lxh7+-Vergleich bestätigt sich nicht');
+  }
+  if (benutzt.size !== r.stellungen.length) throw Error('Unbenutzte Zusatzrechnung');
+  const k = p.kandidaten.find(k => k.id === p.quelle);
+  const partie = {id: k.id, weiss: k.weiss, schwarz: k.schwarz, ort: k.ort, turnier: k.turnier,
+    jahr: Number(k.datum.slice(0, 4)), datum: k.datum, ergebnis: k.ergebnis, adresse: k.url,
+    pgnSha256: k.pgnSha256, z: k.z, halbzuege: k.halbzuege, legalGeprueft: true};
+  const stat = [
+    {art: 'kern', epd: p.stellungen[2].epd, ort: {art: 'hauptfilm', at: 3}},
+    {art: 'weggabelung', epd: p.stellungen[2].epd, ort: {art: 'hauptfilm', at: 3}},
+    ...fallen.map(f => ({art: 'falle', epd: f.gestellt.epd, ort: {art: 'falle', id: f.id, at: f.gestellt.at}})),
+  ];
+  const abschnitte = [
+    {id: 'buchaufbau', von: 0, bis: 14, stufe: 1400},
+    {id: 'entwicklung', von: 14, bis: 30, stufe: 1400},
+    {id: 'manoever', von: 30, bis: 40, stufe: 1800},
+    {id: 'mittelspiel', von: 40, bis: 64, stufe: 1800},
+    {id: 'verwertung', von: 64, bis: 87, stufe: 2200},
+  ].map(a => ({...a, vertiefung: a.stufe > 1400}));
+  return {rechnungZusatz: r, fallen, muster, partie, stat, abschnitte};
+}
+
+export async function rechneLondonZusatz(cacheDatei, {analyse, engine, fortschritt = console.log}) {
+  const rootPath = resolve(fileURLToPath(root));
+  if (!isAbsolute(cacheDatei) || resolve(cacheDatei).startsWith(rootPath + '/')) throw Error('Externer Cache erforderlich');
+  const kopf = {v: 1, engine, threads: 8, tiefe: 26, lektionenSha256: sha(read('lessons/london.js'))};
+  const cache = existsSync(cacheDatei) ? JSON.parse(readFileSync(cacheDatei, 'utf8')) : {...kopf, k: {}};
+  for (const k of Object.keys(kopf)) if (JSON.stringify(cache[k]) !== JSON.stringify(kopf[k])) throw Error(`Zusatzcache passt nicht: ${k}`);
+  mkdirSync(dirname(cacheDatei), {recursive: true});
+  const stellungen = [];
+  async function suche(fen, multi) {
+    const key = `26|${multi}|${fen}`;
+    if (!cache.k[key]) {
+      cache.k[key] = {fen, ...bewerteZeilen(fen, await analyse(fen, {depth: 26, multi}), 26, multi)};
+      writeFileSync(cacheDatei + '.tmp', JSON.stringify(cache) + '\n');
+      renameSync(cacheDatei + '.tmp', cacheDatei);
+      fortschritt(`KE.5: ${Object.keys(cache.k).length} Suchen gespeichert`);
+    }
+    stellungen.push(cache.k[key]);
+  }
+  for (const f of londonZusatzStellungen()) {
+    await suche(f.vor, 3);
+    if (f.id === 'london-greek') { const c = new Chess(f.vor); c.move('Bxh7+'); await suche(c.fen(), 1); }
+    await suche(f.gestellt, 3);
+    await suche(f.fehlerFen, 3);
+    if (f.id === 'london-greek') { const c = new Chess(f.fehlerFen); c.move('Bxh7+'); await suche(c.fen(), 1); }
+  }
+  return {...kopf, stellungen};
+}
+
+function vorhandenerZusatz() {
+  const datei = new URL('kurse/plan/eroeffnungen.json', root);
+  return existsSync(datei) ? JSON.parse(readFileSync(datei, 'utf8')).kurse[0].rechnungZusatz : undefined;
+}
+
 function vorhandeneRechnung() {
   const datei = new URL('kurse/plan/eroeffnungen.json', root);
   return existsSync(datei) ? JSON.parse(readFileSync(datei, 'utf8')).kurse[0].rechnung : undefined;
 }
 
-export function erstelle(humanText = read('human.json'), namenText = read('openings.json'), rechnung = vorhandeneRechnung()) {
+export function erstelle(humanText = read('human.json'), namenText = read('openings.json'), rechnung = vorhandeneRechnung(), zusatz = vorhandenerZusatz()) {
   const human = JSON.parse(humanText), namen = JSON.parse(namenText);
   const start = epd(new Chess()), gesamt = human[start][0];
   function eintrag([id, name, seite, z, grund]) {
@@ -450,6 +576,7 @@ export function erstelle(humanText = read('human.json'), namenText = read('openi
     .map((k, i) => ({rang: i + 1, ...k}));
   kurse[0].hauptfilm = londonPilot();
   if (rechnung) kurse[0].rechnung = pruefeRechnung(kurse[0].hauptfilm, rechnung);
+  if (zusatz) Object.assign(kurse[0], londonZusatz(zusatz, human, kurse[0].hauptfilm));
   return {v: 1, stand: 'auswahl', quelle: {datei: 'human.json', sha256: sha(humanText),
     ecoDatei: 'openings.json', ecoSha256: sha(namenText), start, gesamt,
     wertung: [1200, 1499], bezug: 'Stellungsbesuche in den ersten 16 Halbzügen geteilt durch Ausgangspartien',
@@ -537,7 +664,32 @@ ${plan.auswahl.kandidaten.map(k => `| ${k.name} | ${k.z} | ${zahl(k.n)} | ${proz
 ECO, Rangfolge und die vollständige Reproduzierbarkeit.
 ${pilotDokument(plan.kurse[0].hauptfilm, Boolean(plan.kurse[0].rechnung)).trimEnd()}
 ${rechenDokument(plan.kurse[0].rechnung)}
+${zusatzDokument(plan.kurse[0])}
 `.trimEnd() + '\n';
+}
+
+function zusatzDokument(k) {
+  if (!k.rechnungZusatz) return '';
+  return `
+## London-Pilot KE.5 – Fallen und Musterstellen
+
+Zwei Fallen aus lessons/london.js: london-greek (Weiß stellt), london-queen-trap (Weiß meidet).
+Alle acht Ausgangs- und Folgestellungen: Tiefe 26, drei Varianten an den Vergleichsstellen.
+Gesund-Schwelle: höchstens fünf Prozentpunkte Verlust gegen den besten anderen Zug,
+bei bester gegnerischer Antwort; Werte aus Weißsicht. Beide Fallen sind gesund: ${k.fallen.map(f => f.id + '=' + f.gesund.erfuellt).join(', ')}.
+Strafe und beste Verteidigung sind getrennte Engine-PV, keine erzwungene Zugfolge.
+Die beiden Fallenstellungen fehlen in human.json. n=0 bedeutet nicht erfasst, niemals null Prozent.
+Unter n=100 oder ohne erfassten Fehlzug wird kein Anteil ausgegeben. n zählt Stellungsbesuche.
+Mustervergleich Lxh7+: vor h4 (${k.muster[0].nach} cp) geht es nicht, nach h4 Bb7 (${k.muster[1].nach} cp) geht es.
+Die beste Verteidigung nach dem Opfer ist jeweils gerechnet; keine schwächere Lehrbuchantwort wird als beste ausgegeben.
+kurse/plan/muster.json fehlt noch: id=null, kennungVorschlag=m-griechisches-geschenk,
+Zuordnung durch mu ausstehend. FEN und lokaler Halbzug stehen zum identischen Übernehmen bereit.
+partie enthält die belegte Originalpartie, unabhängig vom Buchintro des Hauptfilms.
+stat nennt Kern, erste Weggabelung nach 2.Lf4 und beide Fallenstellungen (EPD, ohne erfundene Häufigkeit).
+abschnitte deckt Halbzüge 0 bis 87 lückenlos ab; 1800/2200 sind redaktionelle Vertiefungsstufen.
+Fortsetzen: STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-linien.mjs --zusatz /tmp/ke-london-zusatz-cache.json
+Keine historische Zuschreibung ohne eigenen Beleg. KE.4 und die weiteren 19 Eröffnungen bleiben offen.
+`;
 }
 
 function rechenDokument(r) {
@@ -572,11 +724,11 @@ function rechenDokument(r) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  if (!(args.length === 0 || args.length === 1 && args[0] === '--check' || args.length === 2 && args[0] === '--rechnen')) {
-    throw Error('Aufruf: node tools/kurs-linien.mjs [--check | --rechnen /externer/cache.json]');
+  if (!(args.length === 0 || args.length === 1 && args[0] === '--check' || args.length === 2 && ['--rechnen', '--zusatz'].includes(args[0]))) {
+    throw Error('Aufruf: node tools/kurs-linien.mjs [--check | --rechnen /externer/cache.json | --zusatz /externer/cache.json]');
   }
-  let rechnung;
-  if (args[0] === '--rechnen') {
+  let rechnung, zusatz;
+  if (['--rechnen', '--zusatz'].includes(args[0])) {
     const exe = process.env.STOCKFISH;
     if (!exe || !isAbsolute(exe)) throw Error('STOCKFISH muss ausdrücklich auf ein natives Programm zeigen');
     const {open} = await import('./engine.mjs');
@@ -584,10 +736,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const compiler = await new Promise((ok, no) => execFile(exe, ['compiler'], {encoding: 'utf8'}, (err, stdout) => err ? no(err) : ok(stdout)));
     const engine = {name: compiler.split('\n')[0], sha256: sha(readFileSync(exe))};
     const e = await open({exe, threads: 8, hash: 512});
-    try { rechnung = await rechnePilot(londonPilot(), args[1], {analyse: e.analyse, engine}); }
+    try {
+      if (args[0] === '--rechnen') rechnung = await rechnePilot(londonPilot(), args[1], {analyse: e.analyse, engine});
+      else zusatz = await rechneLondonZusatz(args[1], {analyse: e.analyse, engine});
+    }
     finally { e.close(); }
   }
-  const plan = erstelle(undefined, undefined, rechnung);
+  const plan = erstelle(undefined, undefined, rechnung, zusatz);
   const dateien = {'kurse/plan/eroeffnungen.json': JSON.stringify(plan, null, 2) + '\n',
     'docs/meisterkurse/eroeffnungen.md': dokument(plan)};
   for (const [name, text] of Object.entries(dateien)) {
