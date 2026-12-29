@@ -4,8 +4,8 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `ru`
 
 ## Fortschritt
 
-RU.1 bis RU.4, RU.9, RU.10 und RU.11 fertig (7 von 11). main zuletzt mit f34ee8834a hereingeholt (auf main gemergt). Gate auf 88ea2ddee1 grün:
-`node --test tests/*.test.mjs` 983 bestanden, 0 fehlgeschlagen, `node tools/check.mjs` in Ordnung (3 Hinweise). `ready` = 88ea2ddee1.
+RU.1 bis RU.5, RU.9, RU.10 und RU.11 fertig (8 von 11). Gate auf fefaf0f grün: `node --test tests/*.test.mjs` 1015 bestanden,
+0 fehlgeschlagen, `node tools/check.mjs` in Ordnung (3 Hinweise). `ready` = fefaf0f (RU.5; RU.11 88ea2ddee1 liegt schon auf main).
 
 ## RU.1: Verwandte finden (`unterschied.js`, Commit 73aa53a)
 
@@ -174,7 +174,32 @@ check.mjs in Ordnung). `ready` = f34ee8834a.
 - Bewusst so: „ab …“ zeigt, wo die Linie eindeutig wird, nicht wo sie von ihrer Elternlinie abgeht (london-v5: „ab 3…Ld6“, nicht 2…e6).
 - Kartentitel (`karte()`, `a.name`) und „Heute“ zeigen weiter den Eröffnungsnamen aus linien.json; bei Bedarf eigene Scheibe.
 
+## RU.5: Zwillinge üben (`baum.js`, `unterschied.js`, `app.js`, Commit fefaf0f)
+
+- **Tabelle im Lernstand:** `stand.ru.p` neben dem Tagesmerker `d`/`s` aus RU.4 (den `kurzFaellig` täglich leert; `p` bleibt).
+  Schlüssel `farbe|epd|epd` (sortiert), Eintrag `{f, a, b, n, t, u, s, m}`: Farbe, beide EPDs, Zahl der Verwechslungen, Tage mit
+  fehlerfreiem Durchgang, letzter Durchgang, sicher, letzte Verwechslung. EPDs statt Knoten-IDs, weil sich die IDs mit jeder neuen
+  `repertoire.json` ändern; zur Laufzeit über `knotenVon` aufgelöst, verschwundene Stellungen werden übersprungen. Höchstens 40 Paare.
+- **Gemerkt** wird an einer Stelle, `ruHilfe.falsch` (Sparring, Kofferpacken, Zugkarten), nur bei `art:'verwandte'`
+  („geht hier auch“ ist keine Verwechslung). Die Zugkarten geben dafür jetzt `stand:LZ` an `ruHilfe`.
+- **Sicher** nach drei fehlerfreien Durchgängen ohne Tipp an drei verschiedenen Tagen. **Annahme:** Ein Fehler im Durchgang oder eine
+  neue Verwechslung irgendwo setzt die Tage zurück und öffnet ein sicheres Paar wieder (sonst zählte „sicher“ auch nach Rückfällen).
+  Ein Durchgang mit Tipp zählt den Tag nicht, setzt aber nicht zurück.
+- **Übung** `zwillingLauf`: zwei Stellungen (Trio, wenn ein weiteres offenes Paar eine der beiden teilt) in zufälliger Reihenfolge, je
+  Zugfrage mit Tipp in Stufen und Verwechslung wie RU.4; danach „Der Unterschied:“ plus ein Satz (`unterschied`, das Wichtigste zuerst),
+  „Jetzt beide Stellungen im Wechsel.“, beide Bretter zweimal im Wechsel mit markierten Feldern, beim ersten Mal „Hier spielst du …“.
+  Jede Antwort ins Protokoll (`y:'zwilling'`, `kp:'eroeffnung'`, `id` `zw|farbe|epd`), der Durchgang in die Tabelle. Alle Sätze gesprochen.
+- **Einstieg** in „Mein Repertoire“: Knopf „Ähnliche Stellungen unterscheiden“, Liste mit den eigenen offenen Paaren zuerst, sonst (oder
+  dazu, bis vier) die Paare mit der größten Nähe. Die Kandidaten kommen nur aus den Stellungen der Musterkarten (rund 80 ms; über den
+  ganzen Baum dauerten `gruende` 5,9 s bzw. 7,5 s), mit Zug der Verwandten hier spielbar und teurer: Weiß 3, Schwarz 15 Paare. Ein
+  geübtes Kandidatenpaar kommt in die Tabelle (offen, bis es sicher ist).
+- **Heute:** `zwHeuteItems` liest nur die Tabelle, ein offenes Paar, das heute noch nicht geübt wurde, ab 10 Minuten Budget. Kartenart
+  `baum` mit `art:'zwilling'` (Kompetenz Eröffnung wie das Sparring; ein eigenes `typ` verlangt einen Eintrag in `kompetenz.js`,
+  `tests/kompetenz.test.mjs`).
+- Tests `tests/ru5.test.mjs` (12). Im Browser noch nicht geprüft.
+
 ## Nächster Schritt
 
-RU.5 (Zwillinge üben), dann RU.6 (`ready` setzen). Offen: Kofferpacken mit den neuen Namen und erste Zugkarte im Browser prüfen
-(`tests/ru4-sicht.mjs` erweitern, Port 8977, „Überspringen“ der zg-Vorführung klicken), Ladezeit vor der ersten Zugkarte messen.
+RU.6 (Hörbar: Liste aller festen Sätze aus RU.1 bis RU.5 für `tools/stimme.mjs`, Test ohne stummes drittes Argument), dann `ready`.
+Offen im Browser (Port 8977): „Ähnliche Stellungen unterscheiden“ einmal durchspielen, Kofferpacken mit den neuen Namen und erste
+Zugkarte prüfen (`tests/ru4-sicht.mjs` erweitern, „Überspringen“ der zg-Vorführung klicken), Ladezeit vor der ersten Zugkarte messen.
