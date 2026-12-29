@@ -28,6 +28,11 @@
 //             Stellung bis zum Beginn, folge = SAN der Falle oder des Matts. art 'matt' endet im Matt durch `seite`.
 //  moegl      {<EPD>: {t, z:[[SAN, cp, folge]]}}  VT.8 a: jede Stellung, in der ein Weg nach einem Zug fragt; alle legalen Züge,
 //             beste zuerst, cp aus Sicht der Seite am Zug, folge = SAN danach (Hauptvariante), t = Tiefe. Nur über werte/daten lesen.
+//  fehler     [{ab, zug, folge, cp, gegen?}]  VT.8 d, zweite Quelle für fehler(): häufige Fehler des Gegners, deren Folge im Vorrat
+//             vor dem Gewinn endet. ab = SAN von der Stellung bis vor den Fehler, zug = der Fehler, folge = SAN ab der eigenen Antwort
+//             (beginnt mit der Folge des Vorrats, Stockfish rechnet weiter) bis zur ruhigen Stelle mit Gewinn, endet mit dem eigenen
+//             Zug; cp = Bewertung dort aus Sicht des Lernenden; gegen = bester Zug des Gegners danach (schlägt nichts), fehlt nach Matt.
+//             Nur über fehler() lesen.
 // Baustein: alle Arten aus widerlegung.js (ARTEN, Prüfung dort) und dazu
 //  {t:'deckt', z}       der gezogene Stein deckt den eigenen Stein auf z, den der Gegner angreift (vorher deckte er ihn nicht)
 //  {t:'entwickelt'}     Springer oder Läufer verlässt die Grundreihe
@@ -59,6 +64,7 @@ export const K={
  STAERKER_CP:10,    // vt-q1: ist der Repertoirezug um mehr als das schlechter, nennt ein Satz den stärkeren Zug
  FEHLER_MIN:0.005,  // VT.8 d: Fehler des Gegners, die in mindestens 0,5 % der Partien aus der Startstellung vorkommen und Material kosten
  FEHLER_MAX:3,      // VT.8 d: höchstens drei Fehler je Eintrag
+ FEHLER_FOLGE_MAX:15,// VT.8 d: Folge nach einem Fehler bis das Ergebnis auf dem Brett steht (London ...Db6: Gewinn im 13. Halbzug), höchstens so viele Halbzüge
 };
 
 // Feste Sätze. Der Zug steht am Satzanfang oder nach einem Doppelpunkt (Stimme: segments() in voice.js). SAN bleibt englisch,
@@ -394,11 +400,18 @@ export function ebene(P,fen,seite){const S=Vr.stellung(P,fen);if(!S||S.eigen||P.
 // (so oft kommt er in Partien aus dieser Stellung vor), ab FEHLER_MIN, höchstens FEHLER_MAX, häufigste zuerst. Fehler im ersten
 // Zug, die schon Antworten des Eintrags sind, fehlen: Die zeigt „Was … versuchen kann“.
 // Die Folge (eigene Antwort zuerst, Züge des Baums) endet nach dem eigenen Zug, an dem der Vorteil greifbar ist (greifbar), sonst an
-// der letzten ruhigen Stelle (der nächste Zug des Gegners schlägt nichts) in höchstens VERWERTUNG_MAX Halbzügen; cp aus Sicht des Lernenden am Ende (Knoten des Vorrats, sonst Wert vor dem Fehler plus
-// dessen Abstand). -> [{ab:[SAN] (von der Startstellung bis vor den Fehler), fen, zug, k, d, anteil, partien?, gewicht,
-// folge:[SAN], grund (Satz der eigenen Antwort oder null), cp, ende (volle FEN), greifbar, gewinn, ergebnis}]
-export function fehler(P,E){const s0=start(E);if(!s0||!P||P.seite!=E.seite)return[];
+// der letzten ruhigen Stelle (der nächste Zug des Gegners schlägt nichts) in höchstens FEHLER_FOLGE_MAX Halbzügen; cp aus Sicht des Lernenden am Ende (Knoten des Vorrats, sonst Wert vor dem Fehler plus
+// dessen Abstand). Endet die Folge des Vorrats vor dem Gewinn (keine ruhige Stelle mit Gewinn), gilt der Eintrag E.fehler mit
+// demselben Weg und Zug (tools/vertiefung.mjs, Stockfish; der Vorrat bleibt erste Quelle); fehlt auch der, landet der Fehler in
+// opt.offen ({ab, fen, zug, k, gewicht, f: Folge des Vorrats}), damit das Werkzeug weiß, was es rechnen muss. Dieselbe Stellung nach
+// dem Fehler (Zugumstellung) steht nur einmal da, mit dem häufigeren Weg.
+// -> [{ab:[SAN] (von der Startstellung bis vor den Fehler), fen, zug, k, d, anteil, partien?, gewicht,
+// folge:[SAN], grund (Satz der eigenen Antwort oder null), cp, ende (volle FEN), greifbar, gewinn, ergebnis, sf? (1 = aus E.fehler)}]
+export function fehler(P,E,{offen=null}={}){const s0=start(E);if(!s0||!P||P.seite!=E.seite)return[];
  const o=[],q=[[s0,1,[]]],erst=new Set((E.antworten||[]).map(a=>a.zug)),cpVon=f=>Vr.stellung(P,f)?.e?.[0]??null;
+ // Ende und Gewinn einer Folge fo (eigene Antwort zuerst) ab m.after -> {e, erg, plus} oder null ohne Gewinn
+ const gewinn=(fen,m,fo)=>{const g=fo.length?spiele(fo,m.after):null;if(!g)return null;const erg=ergebnis(g.fen,E.seite,fen),plus=erg.matt?null:erg.n-ergebnis(fen,E.seite).n;
+  return erg.matt==E.seite||plus>0?{e:g.fen,erg,plus}:null};
  while(q.length){const [fen,g,ab]=q.shift();const S=Vr.stellung(P,fen);if(!S||ab.length>=K.VERWERTUNG_MAX)continue;
   if(S.eigen){const a=Vr.folgezug(P,fen),m=a&&zug1(fen,a.m);if(m)q.push([m.after,g,[...ab,m.san]]);continue}
   for(const z of S.z){const w=g*(z.a||0),m=zug1(fen,z.m);if(!m||!(z.a>=K.ANTEIL_MIN)||w<K.FEHLER_MIN)continue;
@@ -406,15 +419,19 @@ export function fehler(P,E){const s0=start(E);if(!s0||!P||P.seite!=E.seite)retur
    if(!ab.length&&erst.has(m.san))continue;
    // Schnitt nur an ruhigen Stellen: nach einem eigenen Zug, und der nächste Zug des Gegners (Folge, sonst bester des Vorrats) schlägt
    // nichts; kennt der Vorrat keinen, darf der Gegner gar nichts schlagen können (sonst stünde ein Gewinn da, den er sofort zurückholt)
-   const f=z.f?Vr.folge(z.f):Vr.weg(P,fen,m.san,K.VERWERTUNG_MAX+1);let x=m.after,cp=S.e?.[0]!=null?S.e[0]+z.d:null,n=0,cpN=null,gr=false;
-   for(let i=0;i<f.length&&i<K.VERWERTUNG_MAX;i++){const y=zug1(x,f[i]);if(!y)break;x=y.after;cp=cpVon(x)??cp;if(i%2)continue;
+   const f=z.f?Vr.folge(z.f):Vr.weg(P,fen,m.san,K.FEHLER_FOLGE_MAX+1);let x=m.after,cp=S.e?.[0]!=null?S.e[0]+z.d:null,n=0,cpN=null,gr=false;
+   for(let i=0;i<f.length&&i<K.FEHLER_FOLGE_MAX;i++){const y=zug1(x,f[i]);if(!y)break;x=y.after;cp=cpVon(x)??cp;if(i%2)continue;
     const nx=f[i+1]??Vr.bester(P,x)?.m??null,C=new Chess(x),ruhig=C.isCheckmate()||(nx!=null?!!zug1(x,nx)&&!zug1(x,nx).captured:!C.moves({verbose:true}).some(v=>v.captured));
     if(!ruhig)continue;n=i+1;cpN=cp;if(greifbar(x,cp,E.seite,nx)){gr=true;break}}
-   if(!n)continue;const fo=f.slice(0,n),c=new Chess(m.after);for(const s of fo)c.move(s);const e=c.fen(),erg=ergebnis(e,E.seite,fen),plus=erg.matt?null:erg.n-ergebnis(fen,E.seite).n;
-   if(!(erg.matt==E.seite||plus>0))continue;
+   let fo=f.slice(0,n),r=n?gewinn(fen,m,fo):null,sf=false;
+   if(!r){const y=(E.fehler||[]).find(y=>y.ab==ab.join(' ')&&y.zug==m.san),fy=san(y?.folge);
+    r=y&&Number.isFinite(y.cp)&&fy.length%2?gewinn(fen,m,fy):null;
+    if(r){fo=fy;cpN=y.cp;gr=greifbar(r.e,y.cp,E.seite,y.gegen??null);sf=true}
+    else{offen?.push({ab:[...ab],fen,zug:m.san,k:z.k,gewicht:w,f});continue}}
    o.push({ab,fen,zug:m.san,k:z.k,d:z.d,anteil:z.a,...(z.n?{partien:z.n}:{}),gewicht:w,folge:fo,grund:satzZug(m.after,fo[0],null,fo[2]??null),
-    cp:cpN,ende:e,greifbar:gr,gewinn:plus,ergebnis:erg})}}
- return o.sort((a,b)=>b.gewicht-a.gewicht).slice(0,K.FEHLER_MAX)}
+    cp:cpN,ende:r.e,greifbar:gr,gewinn:r.plus,ergebnis:r.erg,...(sf?{sf:1}:{})})}}
+ // dieselbe Stellung nach dem Fehler über Zugumstellung nur einmal (der häufigere Weg)
+ const nach=new Set;return o.sort((a,b)=>b.gewicht-a.gewicht).filter(f=>{const k=epd(zug1(f.fen,f.zug).after);return!nach.has(k)&&nach.add(k)}).slice(0,K.FEHLER_MAX)}
 
 // ---------- 6a. Namen zeigen (VT.3)
 // Eintrag zur benannten Stellung, nur für die Seite des Lernenden (die Sätze sagen „du“): an der Stellung selbst oder einen
@@ -499,6 +516,16 @@ export function pruefe(E,schluessel,Q={}){const F=[],f=t=>F.push(t);
   if(M.art=='matt'){const c=new Chess(g.fen);if(!c.isCheckmate()||c.turn()==M.seite)f('Endet nicht im Matt durch '+SEITE[M.seite]+': '+M.titel);
    if(g.zuege.filter(z=>z.color==M.seite).length>K.MATT_ZUEGE)f('Matt in mehr als '+K.MATT_ZUEGE+' Zügen: '+M.titel)}
   else if(g.zuege.at(-1).color!=M.seite)f('Falle endet nicht mit dem Zug von '+SEITE[M.seite]+': '+M.titel)}
+ // Fehler des Gegners (zweite Quelle für fehler): Weg und Fehler legal, Folge ab der eigenen Antwort endet mit dem eigenen Zug an
+ // einer ruhigen Stelle (gegen schlägt nichts, sonst Matt) mit Gewinn; die eigene Antwort ist die des Vorrats, wenn er sie kennt
+ for(const x of E.fehler||[]){const a=spiele(x.ab||'',s0),m=a&&Wl.zug(a.fen,x.zug),w=(x.ab?x.ab+' ':'')+x.zug;
+  if(!m||m.san!=x.zug||m.color!=er){f('Fehler nicht legal: '+w);continue}
+  const g=spiele(x.folge,m.after);if(!g||g.zuege.length%2==0||g.zuege.length>K.FEHLER_FOLGE_MAX){f('Folge des Fehlers nicht spielbar oder endet nicht mit dem eigenen Zug: '+w);continue}
+  const C=new Chess(g.fen),y=x.gegen!=null&&Wl.zug(g.fen,x.gegen);
+  if(x.gegen!=null?!y||y.san!=x.gegen||y.captured:!C.isCheckmate())f('Fehler endet nicht an einer ruhigen Stelle: '+w);
+  const erg=ergebnis(g.fen,ich,a.fen);if(!(erg.matt==ich||!erg.matt&&erg.n-ergebnis(a.fen,ich).n>0))f('Fehler ohne Gewinn: '+w);
+  if(!Number.isFinite(x.cp))f('Fehler ohne Bewertung: '+w);
+  const fz=Q.vorrat&&Vr.folgezug(Q.vorrat,m.after);if(fz&&fz.m!=g.zuege[0].san)f('Antwort auf den Fehler nicht wie der Vorrat: '+w)}
  // Sätze: keine Person (ausgenommen der Name der Eröffnung selbst), keine offenen Platzhalter, kein Wort über der Rechnung
  const frei=[N?.eroeffnung,N?.variante,N?.falle].filter(Boolean);
  for(const x of saetze(E)){let t=x.t;for(const n of frei)t=t.split(n).join('');
