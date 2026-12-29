@@ -714,7 +714,7 @@ nicht reicht), `profil.js` (Feld `denken` durchlassen), `style.css`, `sw.js` nur
 `tools/`, `audio/`, Cache-Nummer. Keine Netzaufrufe, kein Sprachmodell, keine Spracherkennung des Browsers. Texte nie
 auf eine Person beziehen. Kein Push. Nicht warten: Gegen die Schnittstelle mit eigenem Testschlüssel bauen.
 
-- [ ] MA.1 `mitdenken.js`: Paket packen und lesen, verschlüsseln mit WebCrypto, Zeitmarken je Zug; Tests mit Testschlüssel
+- [x] MA.1 `mitdenken.js`: Paket packen und lesen, verschlüsseln mit WebCrypto, Zeitmarken je Zug; Tests mit Testschlüssel
   (nur im Test erzeugt), Rundreise bytegleich, falscher Schlüssel scheitert sauber. Fehlt `mitdenken.pub`, ist die
   Funktion ausgeblendet.
 - [ ] MA.2 Aufnahme: Mikrofon erst nach Antippen von „Laut mitdenken“ (Mono, Opus etwa 24 kbit/s, Echounterdrückung an),
