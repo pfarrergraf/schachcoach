@@ -4,18 +4,15 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `kl`
 
 ## Fortschritt
 
-KL.1 bis KL.4 fertig (4 von 6; in TASKS.md abgehakt). KL.5 läuft: Stufe 0 fertig in `8082a0b` (Stufe 1 bis 3 offen, Haken erst danach).
-Gate grün im Worktree: `node --test tests/*.test.mjs` 1324 von 1324, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+KL.1 bis KL.6 fertig (6 von 6; in TASKS.md abgehakt). KL.6: `docs/kinder-lernweg.md` (`a54c329`) mit Reihenfolge und
+Begründung, Quellen zur Didaktik (aus `docs/forschung/paedagogik.md`, ohne Zitate), festen Sätzen je Datei und Gruppe
+(neu gezählt, gesamt 3154 verschiedene Sätze) und offenen Punkten.
+Gate grün im Worktree: `node --test tests/*.test.mjs` 1357 von 1357, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-KL.5 Stufe 1 (`kinder/stufen/1.json`, 143 Texte, dazu `wahl` in matt-1 und patt-1), danach Stufe 2 und 3, je eine Runde.
-Vorgehen wie bei Stufe 0: Texte als `"<id>|<feld>": [k5, k11, k14]` in `/tmp/kl5/t<n>.mjs` schreiben (Feld `titel`, `ziel`,
-`text`, `hilfe`, `warum`, `wahl0`…), mit `node /tmp/kl5/bau.mjs <n> /tmp/kl5/t<n>.mjs` einsetzen (bricht ab, wenn ein Text fehlt
-oder ein Schlüssel nicht passt; schreibt mit `schreibeStufe`, `sf` bleibt gleich), `node /tmp/kl5/pruef.mjs <n>` listet alle
-Sprachverstöße. Fehlt `/tmp/kl5`, die beiden Skripte neu schreiben (Stand siehe Abschnitt KL.5). Dann in `kinder/stufen.js`
-den Stufentitel ergänzen und in `tests/kl-stufen.test.mjs` die Stufe in `FERTIG` aufnehmen. `tools/kinder.mjs` nicht ausführen
-(schreibt `kinder/pruefung.json`, dort arbeitet kz).
+Keiner: Spur fertig, `done: true`. Was offen bleibt, steht in `docs/kinder-lernweg.md` unter „Offene Punkte“. Zählskript für die
+festen Sätze: `/tmp/kl6/zaehl.mjs` (Definition im Dokument; Texte nach `.`, `!`, `?`, `…` mit Leerzeichen geteilt).
 
 ## KL.5 Texte für k5, k11, k14
 
@@ -26,8 +23,65 @@ gleichen Satzanfänge hintereinander, kein Satzanfang über 25 %. Inhaltlich: je
 nichts Neues über die Stellung; `k5` nennt lieber die Figur („den schwarzen Bauern“) als das Feld. Vollständigkeitstest: In den
 Stufen in `FERTIG` hat jeder Text alle drei Gruppen, in den übrigen keinen; `lektionen(n,'k5')` gilt dort weiter als k8.
 
-Stufe 0 (`8082a0b`): 119 Texte und Stufentitel (`k5` „Die Figuren“, wie die Probedaten von kz). Satzanfänge: k5 höchstens 13 %
-(„Er“), k11 12 % („Nach“), k14 15 % („Die“).
+Stufe 0 (`8082a0b`, Sprachdurchgang `8910091`): 119 Texte und Stufentitel (`k5` „Die Figuren“, wie die Probedaten von kz). Satzanfänge: k5 höchstens 13 %
+(„Er“), k11 12 % („Nach“), k14 15 % („Die“). Der Sprachdurchgang fand: k5-Fragen ohne Verb, unklare Bezüge von „er“,
+eine falsche Aussage (dame-1-a2) und Figurenwerte in k11 vor Stufe 2 – bei Stufe 1 bis 3 gleich darauf achten.
+
+Stufe 1 (`5458a5c`, Sprachdurchgang `b5cd2b8`): 143 Texte (inkl. `wahl`) und Stufentitel (`k5` „Schach und Matt“). Satzanfänge: k5 höchstens 22 % („Der“),
+k11 11 %, k14 18 %. Fallen der Sprachprüfung: „Ausweichen“ und „Zwischen“ gelten als Verniedlichung (-chen), also umschreiben.
+Bei `seite:'b'` ist das Brett gedreht (`board.js` `xy`): kein oben/unten/links/rechts in Texten für Schwarz. Deshalb auch k8 in
+umwandlung-1-a2 geändert („in Richtung der ersten Reihe“ statt „nach unten“). Stufe 0 bis 5 und die Prüfung enthalten kein
+oben/unten/links/rechts bei `seite:'b'` (geprüft). Sprachdurchgang: `b5cd2b8`.
+
+Stufe 2 (`f34ac8b`, Sprachdurchgang `9a9a86e`): 170 Texte und Stufentitel (`k14` „Kein Material verschenken“, sonst wie `k8`).
+Satzanfänge: k5 16 % („Der“), k11 20 %, k14 22 %. Fallen: „Allein“ am Satzanfang gilt als Verniedlichung (-lein), ebenso
+„Welchen“, „Suchen“ (-chen). k5 nicht mehr Wörter als k8 auch bei kurzen Hilfen („Dame 9, Turm 5.“). Ab Stufe 2 Figurenwerte.
+In `felder`-Aufgaben behält k5 „Tippe“ und „alle“, wenn k8 sie hat (sonst tippt das Kind eine Figur und hört auf);
+prüfen: Schritte mit `aufgabe:'felder'`, k8 mit /Tipp/ ohne /Tipp/ in der Gruppe oder `ziel.length>1` ohne /alle/.
+
+Stufe 3 (mit Sprachdurchgang im selben Commit): 170 Texte und Stufentitel (alle Gruppen „Matt setzen“). Satzanfänge: k5 17 % („Der“),
+k11 16 %, k14 21 % („Die“). Nur `aufgabe:'zug'`, keine felder-Aufgaben; `seite:'b'` nur in schaefermatt-2 (ohne oben/unten/links/rechts).
+Sprachdurchgang fand: „Der König“ ohne Farbe in Hilfen (jetzt „der schwarze König“), k5 „Der Springer springt darüber“ (falsch für
+die Stellung, jetzt allgemein), Patt-Vorführung ohne Bezug auf den gezeigten Zug. In k14 kein „droht Matt auf c1“ (grundreihe-2-a1:
+Rc1+ ist wegen Dd1 kein sofortiges Matt), deshalb wie k8 „will nach c1“.
+
+Skripte (liegen in /tmp/kl5, hier zur Sicherheit; im Worktree ausführen):
+
+```js
+// /tmp/kl5/bau.mjs
+// node /tmp/kl5/bau.mjs <stufe> <textdatei>: ergänzt k5, k11, k14 aus der Textdatei; prüft Vollständigkeit
+import fs from 'fs';import {pathToFileURL} from 'url';
+const [n,tf]=process.argv.slice(2),wt=process.cwd()+'/';
+const {schreibeStufe}=await import(pathToFileURL(wt+'tools/kinder.mjs').href);
+const T=(await import(pathToFileURL(tf).href)).default,p=wt+'kinder/stufen/'+n+'.json',d=JSON.parse(fs.readFileSync(p,'utf8'));
+const genutzt=new Set,F=[];
+const setze=(o,k)=>{const t=T[k];if(!t){F.push('fehlt '+k);return o}genutzt.add(k);if(t.length!=3||t.some(x=>!x))F.push('unvollständig '+k);
+ return {k8:o.k8,k5:t[0],k11:t[1],k14:t[2]}};
+for(const L of d.l){for(const f of ['titel','ziel'])L[f]=setze(L[f],L.id+'|'+f);
+ for(const s of L.schritte){for(const f of ['text','hilfe','warum'])if(s[f])s[f]=setze(s[f],s.id+'|'+f);
+  if(s.wahl)s.wahl=s.wahl.map((w,i)=>setze(w,s.id+'|wahl'+i))}}
+for(const k of Object.keys(T))if(!genutzt.has(k))F.push('unbenutzt '+k);
+if(F.length){console.log(F.join('\n'));process.exit(1)}
+fs.writeFileSync(p,schreibeStufe(d));console.log('ok',genutzt.size,'Texte');
+```
+
+```js
+// /tmp/kl5/pruef.mjs
+// alle Sprachverstöße auf einmal (Grenzen wie tests/kl-stufen.test.mjs)
+import fs from 'fs';
+const W={k8:12,k5:8,k11:14,k14:16};
+const saetze=s=>s.replace(/„[^“]*“/g,'X').split(/(?<=[.!?])\s+/).filter(Boolean);
+const woerter=s=>s.split(/\s+/).filter(w=>/[A-Za-zÄÖÜäöüß0-9]/.test(w)).length;
+for(const n of process.argv.slice(2)){const d=JSON.parse(fs.readFileSync('kinder/stufen/'+n+'.json','utf8'));const A={k5:[],k11:[],k14:[]};
+ for(const L of d.l){const O=[[L.id,L.titel],[L.id,L.ziel]];for(const s of L.schritte){for(const k of ['text','hilfe','warum'])if(s[k])O.push([s.id+'|'+k,s[k]]);(s.wahl||[]).forEach((w,i)=>O.push([s.id+'|wahl'+i,w]))}
+  for(const [w,o] of O)for(const g of ['k5','k11','k14']){const t=o[g];if(!t){console.log('FEHLT',w,g);continue}
+   for(const x of saetze(t)){if(woerter(x)>W[g])console.log('LANG',g,w,x);if(/^(Dann|Und dann)\b/.test(x))console.log('DANN',g,w,x)}
+   if(/\b(?!(Zeichen|Italienischen)\b)[A-ZÄÖÜ][a-zäöüß]+(chen|lein)\b/.test(t))console.log('VERN',g,w,t);if(/\b(Super|Toll|Prima|Klasse|Bravo|Spitze|Wow)\b/i.test(t))console.log('LOB',g,w,t);
+   if(g=='k5'&&(saetze(t).length>4||woerter(t)>woerter(o.k8)))console.log('K5LANG',w,t)}
+  for(const s of L.schritte){if(s.art!='zeig'&&!s.warum)continue;for(const g of ['k5','k11','k14']){const t=(s.warum||s.text)[g];if(!t)continue;const V=saetze(t).map(x=>x.split(' ')[0]);A[g].push(...V);
+   for(let i=1;i<V.length;i++)if(V[i]==V[i-1])console.log('DOPPEL',g,s.id,V[i])}}}
+ for(const g of ['k5','k11','k14']){const c={};for(const w of A[g])c[w]=(c[w]||0)+1;console.log(n,g,A[g].length,Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([w,k])=>w+':'+(k/A[g].length*100).toFixed(0)+'%').join(' '))}}
+```
 
 ## KL.4 Stufe 5 Die Eröffnung (kinder/stufen/5.json)
 

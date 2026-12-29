@@ -98,7 +98,7 @@ export async function abwaegenZeigen(ctx,A,opt={}){const {B:Br,choose,alive}=ctx
 // Stellung). Feste Sätze: FEST.selbst, selbstEnde. opt = {rng, last (letzter Zug vor der Stelle)} -> {wahl:'plan'|'stark', gefragt, richtig (Züge der Folge)}
 export async function abwaegenUeben(ctx,A,zug,opt={}){const {B:Br,ask,acts,choose,pause,alive}=ctx,{sag}=aufbau(ctx,{}),T=A.text,side=A.fen.split(' ')[1];
  const kopf=zug==A.plan?[Co.FEST.plan,T.mehr]:[Co.FEST.bester,Co.fuell(Co.FEST.planStark,{plan:A.plan}),T.bringt];for(const t of kopf)sag(t,'good');
- const wahl=await abwaegenZeigen(ctx,A,{sag,schon:kopf.join(' '),rng:opt.rng,last:opt.last});let gefragt=0,richtig=0;
+ const wahl=await abwaegenZeigen(ctx,A,{sag,schon:kopf.join(' '),rng:opt.rng,last:opt.last,absicht:!!opt.absicht});let gefragt=0,richtig=0;
  if(wahl!='stark')return{wahl,gefragt,richtig};
  const c=new Chess(A.fen),m0=c.move(A.stark);Br.set(c.fen(),{side,last:m0});sag(Co.FEST.selbst);
  for(const san of A.folge){const m=zugVon(c.fen(),san);if(!m)break;

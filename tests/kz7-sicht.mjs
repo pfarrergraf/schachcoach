@@ -104,16 +104,20 @@ const L=await p.evaluate(async([n,los])=>{const S=await import('/kinder/stufen.j
 ok(!!L&&!L.probe&&los.includes(L.titel),`Lektion „${L?.id}“ ist echt und steht auf dem großen Knopf`);
 const art=s=>s.aufgabe||(typeof s.ziel=='number'||s.wahl?'wahl':null);
 await p.click('[data-kz=los]');await warte(1500);ok(await p.locator('#stage').isVisible(),'Lektion auf der Bühne');
-ok((await p.locator('#talk').innerText()).includes(L.schritte[0].text.slice(0,40)),'erster Schritt gesprochen und sichtbar');
+// KZ.9 (e): Zeigen kommt Satz für Satz (je Figur eine Blase, die Figur markiert); beim Einstieg zum Thema wert danach alle Werte nebeneinander
+ok((await p.locator('#talk').innerText()).includes(L.schritte[0].text.split(/(?<=[.!?])\s+/)[0]),'erster Schritt gesprochen und sichtbar');
+if(L.thema==='wert'&&L.schritte[0].art==='zeig'){await p.locator('#talk p.kz-werte').waitFor({timeout:30000});const bl=await p.locator('#talk p').allInnerTexts();
+ ok(bl.every(t=>t.split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ])/).length<=2),`Einstieg: höchstens zwei Sätze je Blase (${bl.length} Blasen)`);
+ ok(/Bauer\s1 · Springer\s3 · Läufer\s3 · Turm\s5 · Dame\s9/.test(bl.at(-1)),'Einstieg: alle Werte nebeneinander: '+bl.at(-1));await ansicht('lektion-werte',{buehne:true})}
 const gezeigt=new Set;
 for(const[i,s]of L.schritte.entries()){
- if(s.art==='spiel'){await p.locator('#acts button:has-text("Fertig")').waitFor({timeout:30000});if(!gezeigt.has('spiel'))await ansicht('lektion-spiel',{buehne:true});gezeigt.add('spiel');await p.click('#acts button:has-text("Fertig")')}
+ if(s.art==='spiel'){await p.locator('#acts button:has-text("Ich höre auf")').waitFor({timeout:30000});if(!gezeigt.has('spiel'))await ansicht('lektion-spiel',{buehne:true});gezeigt.add('spiel');await p.click('#acts button:has-text("Ich höre auf")')}
  else if(s.art!=='zeig'&&s.ziel!=null){if(s.art==='zusammen')await warte(1800);
   const a={...s,art:art(s)||(await p.evaluate(async s=>(await import('/kinder/lauf.js')).eingabeArt(s),s))};
   if(s.art==='zusammen'){if(a.art=='wahl')await knopf(a.wahl[0]).waitFor({timeout:20000});else await knopf('Später weiter').waitFor({timeout:20000});
    const t=await p.locator('#talk').innerText(),k=await p.locator('#task').innerText();ok(k.includes(s.text.slice(0,30))&&!t.includes(s.text.slice(0,30)),`Schritt ${i+1} (zusammen): Satz nur einmal, als Aufgabe`)}
   if(!gezeigt.has(s.art+a.art)){if(a.art=='wahl')await knopf(a.wahl[0]).waitFor({timeout:20000});else await knopf('Später weiter').waitFor({timeout:20000});await ansicht(`lektion-${s.art}-${a.art}`,{buehne:true});gezeigt.add(s.art+a.art)}
-  await loese(a);await warte(600);ok(/Richtig\./.test(await p.locator('#talk').innerText()),`Schritt ${i+1} (${s.art}, ${a.art}): richtig`)}
+  await loese(a);await warte(600);ok(/Richtig(\.| gewählt:)/.test(await p.locator('#talk').innerText()),`Schritt ${i+1} (${s.art}, ${a.art}): richtig`)}
  else if(!gezeigt.has('zeig')){await knopf('Weiter').waitFor({timeout:30000});await ansicht('lektion-zeig',{buehne:true});gezeigt.add('zeig')}
  await weiter()}
 await p.locator('#talk:has-text("Heute hast du gelernt")').waitFor({timeout:20000});

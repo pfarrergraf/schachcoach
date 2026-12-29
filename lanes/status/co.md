@@ -359,7 +359,7 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   (`gegnerAufbau`, Quellen, einmal je Runde), Abdeckung (`tools/co-absicht.mjs`) und der Befund oben. Keine neuen festen Sätze.
 - co-q6 beantwortet (ja, 60 statt 30): neuer Punkt CO.12.
 
-## CO.12 Was der Gegner vorhat (29.12., läuft)
+## CO.12 Was der Gegner vorhat (29.12., erledigt)
 
 - **Abdeckung vorher** (`node tools/co-absicht.mjs 60`, vor jedem Satz): 390 benannte Stellungen, 14 mit Satz (Baum 4,
   Begleiter 10), gewichtet 2,2 %. Die 60 wahrscheinlichsten Lücken stehen eingefroren in `tests/coachpartie-absicht12.test.mjs`
@@ -409,12 +409,41 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   (Weg-Zug fehlt, Feld fehlt, falsche Zugliste des Läufers) schlagen fehl. Zweiter Durchgang: „mit ...O-O rochieren“ doppelt, „ohne
   Schwächen“ unbelegt, ...d5 im Zweispringerspiel als „seltener“.
 - **Abdeckung nach Scheibe 4a:** 52/390, gewichtet **65,7 %** (Absicht 38, Baum 4, Begleiter 10); Italienisch 12/141.
-- **Offen:** Sparring (`baum.js`) ruft `gegnerAufbau` bisher nicht auf, eine „Namenskarte“ gibt es im Code nicht (gemeint ist
-  vermutlich die Ansage des Namens in Sparring oder Musterkarte); der Zugriff dort kommt in einer späteren Scheibe. CO.12 bleibt
-  offen, bis alle 60 Sätze stehen und der Zugriff überall läuft.
+- **Scheibe 4b: Italienisch 23 von 23** (die übrigen 11: Russisch, Giuoco Piano mit 4...Sf6 und 4...d6, Alapin mit 2...Sc6,
+  Caro- und Französisch-Vorstoß, Pirc, Philidor-Abtausch, Skandinavisch mit 3...Da5 und 3...Dd8, Modern). Anteile aus `vorrat/ital.json`
+  (Giuoco Piano: nach 5.d3 O-O 34, d6 27 %; nach 4...d6 5.O-O Lg4 41, Sf6 22 %) und `human.json` nach dem erwarteten eigenen Zug
+  (Französisch nach 4.c3 Sc6 56 %, nach 5.Sf3 Db6 48 %; Pirc nach 2.d4 Sf6 55 % → „am häufigsten“; Philidor nach 5.Sxd4 Sf6 28 %;
+  Skandinavisch nach 4.d4: Da5 c6 41, Sf6 30 %, Dd8 Sf6 35, e6 24 %; Modern nach 2.d4 Lg7 87 %, nach 3.Sf3 d6 40 %). Ohne Anteil, weil
+  der erwartete Zug die Antworten bestimmt: Alapin (nach 3.d4 fast nur ...cxd4, darum nur „hält sich offen“) und Caro-Vorstoß (nach
+  4.h4 e6 38, h6 32, h5 21 %, darum ohne „meist“). Nicht verraten: Russisch kein e5, Giuoco Piano 4...Sf6 kein Angriff auf e4 (soll d3),
+  Philidor kein d4, Französisch kein c3, Caro kein h-Bauer. Gegenprobe (Weg-Zug ...d6 bei Modern fehlt) schlägt fehl.
+  Untergrenze in `coachpartie-absicht.test.mjs` 52 → 63. Zweiter Durchgang: Russisch ohne „die Stellung ist noch spiegelbildlich“
+  (hieße auch: Sf3 greift e5 an, das verriete Sxe5); Philidor-Abtausch wiederholte den Satz zu 2...d6 (Läufer f8 nur e7) und schrieb
+  ...Le7 die Sicherheit des Königs zu, jetzt nur die Folge ...Sf6, ...Le7, ...O-O mit Anteilen. Giuoco Piano 4...Sf6 und
+  Skandinavisch 3...Dd8 nennen nur die Folge mit Anteilen, ohne Plan: angesehen und so gelassen (der Angriff auf e4 verriete d3).
+- **Abdeckung nach Scheibe 4b:** 63/390, gewichtet **70,7 %** (Absicht 49, Baum 4, Begleiter 10); Italienisch 23/141.
+- **Scheibe 5: Sizilianisch 11 von 11** (Gegner ist Weiß, Züge ohne Punkte): 2.Sf3, Bowdler 2.Lc4, offen 3.d4, Old Sicilian 3.Lc4,
+  3.Sc3 und 3.c3, Smith-Morra 2.d4, geschlossen 2.Sc3, Rossolimo 3.Lb5, Alapin 2.c3, Beschleunigter Drache Abtausch 5.Sxc6. Eine
+  Vorrat-Datei gibt es für Sizilianisch nicht, Anteile darum aus `human.json` nach dem erwarteten eigenen Zug (2.Sf3 Sc6: d4 31, Lc4 30 %;
+  2.Lc4 e6: Sf3 35, d3 19 %; 3.Lc4 e6: O-O 22, d3 20, d4 17, c3 14 %; 2.Sc3 Sc6: Sf3 45, Lc4 17, f4 11 %; 3.Lb5 g6: Lxc6 43, O-O 23 %;
+  5.Sxc6 bxc6: Sc3 41, Lc4 20, Dd4 11 %; 2.d4 cxd4: Dxd4 60, c3 25 %). Schwelle einheitlich: ab 20 % „oft“, darunter „seltener“. Ohne
+  Anteil, weil der erwartete Zug die Antwort bestimmt: 3.d4 (cxd4, dann fast nur Sxd4) und beide c3-Stellungen (nach ...Sf6 meist e5,
+  das verriete den Springer). Nicht verraten: kein Feld d4 nach 2.d4 und 3.d4 (soll cxd4) und kein „öffnet die Mitte“ dort, kein c6 nach
+  5.Sxc6, kein Wort zum fehlenden Sc3 in den c3-Stellungen (verriete den Angriff ...Sf6 auf e4), kein f7 beim Bowdler (verriete ...e6).
+  Dd4 nach 5.Sxc6 greift h8 an und h8 ist ungedeckt (geprüft). Gegenproben (Weg-Zug f4 bei 2.Sc3 fehlt, Feld e5 bei Rossolimo fehlt)
+  schlagen fehl. Untergrenze 63 → 74. Wiederholung zwei Halbzüge davor geprüft (auch der Caro-Satz zu 1.e4, der an derselben EPD steht):
+  3.d4, 3.Sc3 und 3.c3 wiederholten den Satz zu 2.Sf3 (d4 vorbereiten, Lc4 gleich oft), 2.d4 und 2.c3 den zu 1.e4 („zwei Bauern in der
+  Mitte“); umgeschrieben. Zweiter Durchgang: Wortstellung „entwickelt sich Weiß“, Häufigkeitswörter auf die Schwelle gebracht.
+- **Abdeckung nach Scheibe 5:** 74/390, gewichtet **81,8 %** (Absicht 60, Baum 4, Begleiter 10); Sizilianisch 11/35.
+- **Scheibe 6 (57068fb, 6c546bc):** Die „Namenskarte“ ist die Karte hinter dem Namen in der Kopfzeile (`vtEl`, `Vt.karte`); sie zeigt
+  den Satz jetzt als Zeile `absicht` nach Zug und Anteil. Sparring: `Co.sparAufbau` sagt an jeder eigenen Stelle mit neuem Namen im
+  Baum, was der Aufbau des Gegners will (Reihenfolge wie `gegnerAufbau`, nie mit dem erwarteten Zug, nichts doppelt zu Begleiter und
+  Hinweisen; ein Satz der Tafel kommt danach in `abwaegenUeben` nicht noch einmal). `absicht.json` lädt `baumHol`, `ctxB` gibt
+  `absicht` und `begleiter` mit. Die Muster-Karte sagt keinen Namen an und bleibt ohne. Vertiefung bekommt die Datei schon über
+  `coQuellen`. Tests: `tests/coachpartie-sparring12.test.mjs` (3). Gate auf dem Merge mit main: 1354/1354, check grün.
+  Keine neuen festen Sätze. **CO.12 abgehakt; alle CO-Punkte erledigt.**
 
 ## Nächster Schritt
 
-CO.12 Scheibe 4b: die übrigen 11 Sätze Italienisch (`ZIEL.ital` ab 'e4 e5 Nf3 Nf6' in `tests/coachpartie-absicht12.test.mjs`), je mit
-Prüfeintrag in `PRUEF`, dann `FERTIG` um 'ital' ergänzen; danach Sizilianisch (11); zuletzt Sparring und Namensansage an
-`gegnerAufbau` anschließen. Genaueres im Beiblatt unter `next`.
+Nichts offen: alle CO-Punkte in TASKS.md sind abgehakt (Beiblatt `done: true`). Offen bleibt nur die Verdrahtung unter `wiring`
+(Integrator: Audio der festen Sätze, docs/kompetenz.md).

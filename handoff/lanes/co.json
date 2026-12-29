@@ -1,21 +1,22 @@
 {
  "lane": "co",
- "ready": "b23fe60",
- "ready_base": "cd8014b",
- "done": false,
+ "ready": "6c546bc",
+ "ready_base": "5fc2adb",
+ "done": true,
  "waits_on": [],
  "wiring": [
   "docs/kompetenz.md, Abschnitt „Antwort (Übungskanal …)“, 2–3 Zeilen: neue Antwortart der Coach-Partie (CO.6) `{t, k:'a', id:'co|<epd>|<SAN des Gegners>', y:'coach', o, s, kp:'eroeffnung', e?}` – je Variante eines Systems mit Ergebnis (o 1 = Abschnitt bis zur nächsten Variante ohne ungenauen Zug, Fehler oder gezeigten Zug), s = Dauer der Runde geteilt durch die Abschnitte, e = erste Begegnung der Variante. kp steht immer dabei, kompetenzKarte wird nicht gefragt; wer will, ergänzt in kompetenz.js KARTE_KOMPETENZ coach:'eroeffnung' (1 Eintrag, optional). Verfehlte Züge laufen zusätzlich als y 'zug' (Zugkarte) bzw. Fehlerkarte durch die vorhandenen Karten. Zu entscheiden: ein verfehlter Zug zählt damit zweimal (co|… und z|…, beide eroeffnung), und die Behaltensquote sieht aus Coach-Runden nur Fehler; lernen.js kennt kein Fälligmachen ohne Protokoll.",
   "audio: neuer fester Satz `FEST.treuAussen` in coachpartie.js („Du hast keinen schwächeren Zug gespielt, auch außerhalb deines Repertoires.“) – tools/stimme.mjs sammelt ihn (neu('co', …)); aufnehmen, wer audio/ pflegt (1 Satz).",
   "CO.11 audio: 2 neue feste Sätze in Co.FEST (plan, abwFrage) sammelt tools/stimme.mjs schon (Zeile 48). Dazu 37 feste Sätze der Tafel ABWAEGEN mit Zügen in SAN: in tools/stimme.mjs nach Zeile 48 `import {abwaegenTexte} from '../coachpartie.js'` (oben zum vorhandenen Import) und `for(const t of abwaegenTexte())neu('co',de(t));` – mit de() wie die Faustregel-Sätze mit Zügen, damit der Schlüssel zur gesprochenen Form passt. Zusammen 39 Sätze.",
   "CO.11 (d) audio: 4 Sätze aus den Notizen des Baums (repertoire.json no.p, Gegenstand der Gegner) spricht jetzt die Lage der Coach-Partie an benannten Stellungen: „Weiß bereitet ein Königsfianchetto vor.“, „Weiß will schnell rochieren.“, „Weiß will den Bauern mit e3 und Lxc4 oder über Se5 und Sxc4 zurückholen. a4 hindert dich an ...b5.“, „Sein Läufer c8 sitzt hinter den eigenen Bauern, deiner steht schon auf f4.“ (Übergang, sagt die Lage schon als Hinweis) – in tools/stimme.mjs: `import {abdeckung} from './co-absicht.mjs'` und `for(const x of abdeckung())if(x.quelle=='baum')neu('co',x.text);` (schon deutsche Notation, ohne de()). Tafel- und Begleiter-Sätze sammelt stimme.mjs schon. Zusammen 4 Sätze.",
-  "CO.12 audio: neue Sätze in absicht.json ({<EPD>:{t,s}}, schon deutsche Notation, ohne de()), heute 38 (London 12, Caro-Kann 9, Slawisch 5, Italienisch 12), am Ende 60. In tools/stimme.mjs nach der Zeile der Coach-Partie (`for(const t of Object.values(CO))…`): `for(const v of Object.values(json('absicht.json')))neu('co',v.t);` – direkt aus der Datei, nicht über abdeckung(), damit kein Satz fehlt. 1 Zeile."
+  "CO.12 audio: neue Sätze in absicht.json ({<EPD>:{t,s}}, schon deutsche Notation, ohne de()), jetzt alle 60 (London 12, Caro-Kann 9, Slawisch 5, Italienisch 23, Sizilianisch 11). In tools/stimme.mjs nach der Zeile der Coach-Partie (`for(const t of Object.values(CO))…`): `for(const v of Object.values(json('absicht.json')))neu('co',v.t);` – direkt aus der Datei, nicht über abdeckung(), damit kein Satz fehlt. 1 Zeile.",
+  "CO.12 Scheibe 6: keine neuen festen Sätze; Sparring und Namenskarte zeigen die Sätze aus absicht.json, die die vorige Zeile schon für stimme.mjs sammelt."
  ],
  "questions": [],
- "next": "CO.12 Scheibe 4b: die übrigen 11 Sätze Italienisch (ZIEL.ital ab 'e4 e5 Nf3 Nf6' bis 'e4 g6' in tests/coachpartie-absicht12.test.mjs; Gegner ist Schwarz, Züge mit '...X'), dann FERTIG um 'ital' ergänzen und Untergrenze in tests/coachpartie-absicht.test.mjs (heute >=52) auf 63 heben. Werkzeuge (fehlen sie in /tmp, neu schreiben): /tmp/co12-luecken.mjs ital 30 (soll, FEN; Quelle abdeckung() aus tools/co-absicht.mjs); /tmp/co12/hum.mjs '<pfad>:<eigene Züge>' gibt Gegnerzüge mit Anteil aus human.json (epd -> [n,[[san,anteil,..]]]), T=Tiefe; /tmp/co12/vorall.mjs '<pfad>' sucht in allen vorrat/*.json (ital.json beginnt erst nach 2...Sc6 und kennt dort nur eigene Züge, darum human.json); eintragen mit node /tmp/co12-schreib.mjs <datei.json> ({\"ital\":{\"<pfad>\":\"<Satz>\"}}, Schlüssel per Co.epd). Regeln: jede Behauptung gilt ohne eigenen Zug (keine ...exd4/...cxd4/...dxc3 nach eigenem d4); Feld des soll-Zugs gar nicht schreiben, soll nicht andeuten (z. B. Russisch soll Sxe5: kein e5-Angriff erwähnen; Philidor-Abtausch soll Sxd4: kein d4); 'zielt auf'/'gegen X' nur wenn schwach(); 'oft/meist' nur mit Anteil aus den Daten; ein schon gespielter Zug nicht als '...X' (z. B. 'Der Bauer h6' statt '...h6'); in PRUEF st([]) hat schon MICH am Zug, tausch(c) gibt den Gegner. Nach dem Eintragen: node tools/co-absicht.mjs 5 muss 'mit Absichtssatz' um genau 11 steigen (63), jeder Pfad mit '+ ital'. Gegenprobe (Weg-Zug weglassen -> Test rot). Zweiter Durchgang nur Richtigkeit und Sprache. Stand in lanes/status/co.md und docs/coachpartie.md (Stand-Zeile 'Italienisch 23 von 23' und Abdeckungs-Zeile), wiring-Zahl 38 -> 49. Danach Sizilianisch/bdrachen (11, Gegner Weiß, Züge ohne Punkte). Zuletzt: Sparring (baum.js) und die Namensansage (Sparring/Musterkarte) an Co.gegnerAufbau mit absicht anschließen, erst dann CO.12 in TASKS.md abhaken.",
+ "next": "Nichts offen: alle CO-Punkte in TASKS.md abgehakt (CO.12 mit Scheibe 6: Co.sparAufbau im Sparring, Zeile 'absicht' auf der Namenskarte Vt.karte, absicht.json in baumHol geladen). Nur noch wiring für den Integrator. Neue Arbeit erst nach neuem Punkt in TASKS.md oder Antwort in handoff/answers/co.md.",
  "round": {
-  "turns": 30,
-  "minutes": 35,
+  "turns": 45,
+  "minutes": 30,
   "account": "c1"
  }
 }

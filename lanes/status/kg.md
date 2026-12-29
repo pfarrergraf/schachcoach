@@ -53,12 +53,16 @@
   minuten}]}]`, von heute bis zum Tag vor dem Turnier, `[]` bei vorbei oder kaputtem Datum; Minuten 10/15/20 (sonst 15).
   Rein und fest (UTC, keine Uhrzeit): die Woche hängt am Turniertag (`rest % 7`: 2 frei, 0 und 5 Partie mit Uhr ab vier
   Wochen vorher und erst nach der Uhr-Lektion, 6 Rätsel, sonst neue Lektion), davor fünf Minuten Wiederholung oder
-  Turnierwissen (`regeln`, uhr zuerst, alle fünf vor der letzten Woche; reichen die Plätze nicht, weicht eine Lektion).
+  Turnierwissen (`regeln`, fünf Minuten je Lektion aus `REGELN` in deren Reihenfolge, alle neun vor der letzten Woche;
+  reichen die Plätze nicht, ein zweiter Block statt Teilen der Lektion). Mehrere Bausteine eines Themas am selben Tag
+  werden zusammengelegt (`minuten/5` = Zahl der Lektionen).
   Letzte Woche fünf Minuten kürzer ohne Neues, am Tag davor `leicht` (höchstens 10 min). Lektionen in der Reihenfolge der
   App ab `stand.stufe`, mit geladenen Stufen je Lektion, sonst je Thema (fertig = `<thema>-<n>` in `stand.fertig`);
   Rätselthemen nur aus `kinder/aufgaben.json` und erst nach der letzten Lektion des Themas. Aufholen ohne Druck: fehlende
-  Tage kürzen nur neue Lektionen am Ende; nach drei Tagen ohne `stand.zeit` ein leichter Wiedereinstieg (10 min). Übt das
-  Kind wie geplant, ist der Plan von morgen gleich dem Rest von heute (Test über 40 Tage). `typ` nur aus `TYP` in
+  Tage kürzen nur neue Lektionen am Ende; nach drei Tagen ohne `stand.zeit` vor heute ein leichter Wiedereinstieg
+  (10 min: Wiederholung oder Turnierwissen, dann Leichtes; bleibt den ganzen Tag gleich). Lektionen je Thema, solange
+  die Stufen nicht geladen sind; danach je Lektion (der Plan wird dann genauer, nicht anders gebaut). Übt das
+  Kind wie geplant (eine Lektion je Baustein), ist der Plan von morgen gleich dem Rest von heute (Test über alle vier Termine). `typ` nur aus `TYP` in
   `kinder/ansicht.js`. Tests `tests/kg-plan.test.mjs` (14/30/61/92 Tage × vier Stände, Grenzfälle, Aufholen,
   geladene Stufen). Weil `turnierPlan()` in ansicht.js jetzt `plan` nimmt, läuft auch kz6 damit (grün).
 

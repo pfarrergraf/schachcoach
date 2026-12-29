@@ -36,7 +36,7 @@ test('KZ.5 zwei Siege: der Gegner wird eine Stufe stärker, und das wird gesagt'
  let b=buehne({st,fen:'6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1',zuege:[{san:'Ra8#'}]});await L.spielen(b.h);
  assert.equal(b.log.say.find(x=>x[0].startsWith(P.sieg))[1],'good');assert.equal(Math.round(partie(st).staerke),1);
  b=buehne({st,fen:'1r4k1/8/8/8/8/8/5PPP/6K1 b - - 0 1',zuege:[{san:'Rb1#'}]});await L.spielen(b.h);
- assert.equal(partie(st).staerke,2);assert.ok(b.saetze().includes(P.sieg+' '+P.staerker))});
+ assert.equal(partie(st).staerke,2);assert.ok(b.saetze().join(' ').includes(P.sieg+' '+P.staerker))});
 
 test('KZ.5 Niederlage: der Gegner setzt matt, Ergebnis aus Sicht des Kindes',async()=>{const st=speicher({[Zu.sk(K.STAND)]:STAND({partie:{staerke:5,farbe:'b'}})});
  // Weiß (das Kind) stellt den König in die Ecke, Schwarz setzt auf der Grundreihe matt (Stärke 5 sieht Matt immer)
@@ -61,7 +61,8 @@ test('KZ.5 Warnung abstellbar (gespeichert) und höchstens dreimal je Partie',as
  b=buehne({st,fen:DAME,zuege:[{knopf:KN.warnAn},{knopf:KN.aufhoeren}]});await L.spielen(b.h);assert.equal(partie(st).warnen,true);
  st=speicher({[Zu.sk(K.STAND)]:STAND()});
  b=buehne({st,fen:DAME,zuege:[{san:'Qa4'},{wahl:KN.zurueck},{san:'Qa4'},{wahl:KN.zurueck},{san:'Qa4'},{wahl:KN.zurueck},{san:'Qa4'},{knopf:KN.aufhoeren}]});await L.spielen(b.h);
- assert.equal(b.log.say.filter(x=>x[1]==='trap').length,L.WARN_MAX)});
+ // dieselbe Warnung, je Warnung eine erste Blase (KZ.9: höchstens zwei Sätze je Blase)
+ const w=b.log.say.filter(x=>x[1]==='trap').map(x=>x[0]);assert.equal(w.filter(t=>t===w[0]).length,L.WARN_MAX)});
 
 test('KZ.5 Was will er? Pfeil und ein fester Satz',()=>{
  assert.deepEqual(L.drohung('1r2k3/8/8/8/8/8/8/1N2K3 w - - 0 1'),{art:'schlagen',pfeil:['b8','b1']});

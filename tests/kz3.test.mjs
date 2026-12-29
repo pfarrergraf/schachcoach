@@ -63,10 +63,12 @@ test('KZ.3 Aufgabe: höchstens SEK Sekunden je Aufgabe, Tipp zählt, Abbruch lö
 
 test('KZ.3 Rückmeldung zeigt auf dem Brett, was richtig gewesen wäre',()=>{P.laden(DATEN);const {c,log}=buehne({st:speicher()});
  const nach=art=>P.aufgabe(DATEN.a.find(x=>(DATEN.t[x.thema]||{}).art===art).id);
- const z=nach('zug');L.rueckmeldung(c,z,{ok:false,eingabe:'Kxx'},'k8');assert.equal(log.arrows.at(-1).length,1);assert.match(log.say.at(-1),/^Nicht ganz\./);
- const f=nach('felder');L.rueckmeldung(c,f,{ok:false,eingabe:['a1']},'k8');assert.deepEqual(log.hints.at(-1),f.ziel);
- const w=nach('wahl');L.rueckmeldung(c,w,{ok:true,eingabe:w.ziel},'k8');assert.match(log.say.at(-1),/^Richtig\./);assert.ok(!log.say.at(-1).includes(L.SATZ.loesung));
- L.rueckmeldung(c,w,{ok:false,eingabe:(w.ziel+1)%w.wahl.length},'k8');assert.ok(log.say.at(-1).includes(L.SATZ.loesung+' '+w.wahl[w.ziel].k8+'.'),'bei „wählen“ die richtige Antwort im Satz')});
+ // die Rückmeldung eines Aufrufs, alle Blasen zusammen (KZ.9: höchstens zwei Sätze je Blase)
+ let n=0;const satz=()=>{const t=log.say.slice(n).join(' ');n=log.say.length;return t};
+ const z=nach('zug');L.rueckmeldung(c,z,{ok:false,eingabe:'Kxx'},'k8');assert.equal(log.arrows.at(-1).length,1);assert.match(satz(),/^Nicht ganz\./);
+ const f=nach('felder');L.rueckmeldung(c,f,{ok:false,eingabe:['a1']},'k8');assert.deepEqual(log.hints.at(-1),f.ziel);satz();
+ const w=nach('wahl');L.rueckmeldung(c,w,{ok:true,eingabe:w.ziel},'k8');const r=satz();assert.match(r,/^Richtig\./);assert.ok(!r.includes(L.SATZ.loesung));
+ L.rueckmeldung(c,w,{ok:false,eingabe:(w.ziel+1)%w.wahl.length},'k8');assert.ok(satz().includes(L.SATZ.loesung+' '+w.wahl[w.ziel].k8+'.'),'bei „wählen“ die richtige Antwort im Satz')});
 
 test('KZ.3 feste Sätze: kurz, ohne Zahl, ohne Lob ohne Grund',()=>{for(const t of Object.values(L.SATZ))for(const s of t.split(/(?<=[.?!])\s+/)){assert.ok(s.split(/\s+/).length<=12,s);assert.doesNotMatch(s,/\d|super|toll|klasse/i,s)}});
 
