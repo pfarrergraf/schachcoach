@@ -14,6 +14,7 @@ import * as Bm from './baum.js';
 import * as Wl from './widerlegung.js';
 import * as Fr from './faustregeln.js';
 import * as Bg from './begleiter.js';
+import * as Vo from './vorrat.js';
 import {de as deStd} from './explain.js';
 // warum.js erst bei Bedarf (nur mit quellen.warum): so lädt die App es nicht beim Start mit (TE.10); fehlt es offline, fehlen nur seine Gründe
 let Wa=null;const waLaden=q=>q?.warum&&!Wa?import('./warum.js').then(m=>{Wa=m},()=>{}):null;
@@ -81,7 +82,10 @@ export function systemZug(B,id){const P=Bm.positionen(B),p=P.get(id);if(p?.elter
  return best&&best.gegen.length>=K.AUTOPILOT_MIN?best:null}
 
 // ---------- Werte: erst die vorgerechneten, dann die Rechnung im Browser
-async function zeilen(q,fen,o){const v=q.wert?.(fen),L=v&&Wl.lies(fen,v);if(L)return{...L,quelle:'wert'};if(!q.rechne)return null;
+// Vorgerechnete Zeilen dürfen mehr als o.multi sein (Vorrat: alle eingeordneten Züge): verglichen wird unter den ersten o.multi, der Rest
+// (rest) liefert nur den Wert eines Zugs außerhalb, ohne Rechnung
+async function zeilen(q,fen,o){let L=null;try{const v=q.wert?.(fen);L=v&&Wl.lies(fen,v)}catch{}const n=o?.multi||K.MULTI;
+ if(L)return{...L,z:L.z.slice(0,n),rest:L.z.slice(n),quelle:'wert'};if(!q.rechne)return null;
  let r;try{r=await q.rechne(fen,o)}catch{return null}const w=Wl.lies(fen,r);return w&&{...w,quelle:'rechnung'}}
 // Wert des gespielten Zugs, wenn er nicht unter den Varianten ist: Stellung danach rechnen, Wert umdrehen
 async function nachher(q,m){const c=new Chess(m.after);
@@ -125,7 +129,7 @@ export async function urteilKurz(fen,zug,quellen={}){const m=Wl.zug(fen,zug);if(
  else{const w=await zeilen(q,fen,{alle:false,multi:K.MULTI});
   if(!w?.z.length){o.fertig=false;o.satz=FEST.offen;return o}
   o.quelle=w.quelle;
-  const i=w.z.findIndex(x=>x.uci==u);ich=w.z[i];if(i<0){ich=await nachher(q,m);if(!ich){o.fertig=false;o.satz=FEST.offen;return o}}
+  const i=w.z.findIndex(x=>x.uci==u);ich=w.z[i];if(i<0){ich=w.rest?.find(x=>x.uci==u)||await nachher(q,m);if(!ich){o.fertig=false;o.satz=FEST.offen;return o}}
   const b=w.z[0];o.rang=i<0?null:i+1;o.cp=ich.cp;o.bestCp=b.cp;
   // gleich bewertete Züge vor dem gespielten zählen nicht als „besser“
   if(i>0&&ich.cp==b.cp)o.rang=1;
@@ -252,7 +256,7 @@ const HINWEIS=['uebergang','umstellung'],NACHHER=['falle','falle-gegen'];
 function knotenBei(B,fen){if(!B?.K)return null;const id=index(B).get(epd(fen));return id==null?null:{B,id,n:B.K[id]}}
 const systemIndex=(B,system)=>system==null?-1:(B.systeme||[]).findIndex(x=>x.id==system);
 
-// Kandidaten für den Gegnerzug, erste Quelle mit Antwort: vorrat(fen) -> [{m|san, a}] (Spur vr, Zugriff nur hier), Baum (g nach Anteil,
+// Kandidaten für den Gegnerzug, erste Quelle mit Antwort: vorrat(fen) -> [{m|san, a}] (Spur vr, siehe vorratQuellen), Baum (g nach Anteil,
 // ohne Linien, die du noch nicht kennst, im gewählten System), human.json (Anteil), book.json (nah am besten, gleich gewichtet).
 // -> [{san, w, anteil, quelle, kante}] oder []
 export function gegnerKandidaten(fen,q={},{farbe=null,system=null,mehr=false,luecken=false}={}){const E=epd(fen),san=z=>Wl.zug(fen,z)?.san;
@@ -266,6 +270,8 @@ export function gegnerKandidaten(fen,q={},{farbe=null,system=null,mehr=false,lue
   o=o.map(x=>({san:san(x[0]),w:x[1],anteil:x[1],quelle:'mensch',kante:null})).filter(x=>x.san);if(o.length)return o}
  const b=q.buch?.[E];if(b){const z=Object.entries(b),best=Math.max(...z.map(x=>x[1][0]));
   const o=z.filter(x=>x[1][0]>=best-K.BUCH_CP).map(x=>({san:san(x[0]),w:1,anteil:null,quelle:'buch',kante:null})).filter(x=>x.san);if(o.length)return o}
+ // ohne Beleg aus Partien: der beste Zug des Vorrats (vorgerechnet, statt Stockfish im Browser)
+ const vb=q.vorrat?.(fen,{bester:true});if(vb?.length){const o=vb.map(x=>({san:san(x.san??x.m),w:1,anteil:null,quelle:'vorrat',kante:null})).filter(x=>x.san);if(o.length)return o}
  return[]}
 function ziehe(a,rng){let r=rng()*a.reduce((s,x)=>s+x.w,0);for(const x of a){r-=x.w;if(r<0)return x}return a.at(-1)}
 // Gegnerzug: Ungesehenes zuerst (gesehen = Menge von schluessel(fen, SAN)), darunter nach Anteil gewichtet; ohne Kandidaten die
@@ -513,3 +519,21 @@ Object.assign(K,{HEUTE_SEK:240}); // Baustein Coach-Partie: Zug 12 bis 15 mit Er
 export function heuteItems(items,{max=1}={}){const n={},m=new Map;for(const it of items)if(it.typ=='kette')n[it.gruppe]=(n[it.gruppe]||0)+1;
  for(const [gruppe,k] of Object.entries(n)){const id=systemDerGruppe(gruppe);if(id&&!(m.get(id)?.n>=k))m.set(id,{system:id,seite:/\(Weiß\)$/.test(gruppe)?'w':'b',n:k})}
  return[...m.values()].sort((a,b)=>b.n-a.n).slice(0,max).map(x=>({id:'co|'+x.system,typ:'coach',art:'partie',...x,sek:K.HEUTE_SEK}))}
+
+// ---------- Vorrat (Spur vr, vorrat.js, docs/vorrat.md): erste Quelle für Werte und Gegnerzüge. Zugriff auf die Pakete nur hier.
+// Pakete heißen anders als die Systeme des Baums (slav -> slaw); ohne System (Fallen-Runde) nach Farbe.
+export const VORRAT_DES_SYSTEMS={london:'london',caro:'caro',slav:'slaw'};
+export const vorratIds=({system=null,farbe=null}={})=>system?(VORRAT_DES_SYSTEMS[system]?[VORRAT_DES_SYSTEMS[system]]:[])
+ :farbe=='weiss'?['london']:farbe=='schwarz'?['caro','slaw']:[];
+// pakete (geladen, null = fehlt) -> Quellen {vorrat, wert} oder {} (dann wie bisher Baum, human.json, Rechnung):
+//  wert(fen)    alle eingeordneten Züge der Stellung als Zeilen wie rechne: cp aus Sicht des Ziehenden (Wert der Stellung minus Abstand),
+//               pv = Zug und Folge (f, sonst der Weg des Baums), depth = Tiefe des Zugs
+//  vorrat(fen)  Gegnerzüge mit Beleg aus Partien (ab 2 %) oder Falle; ohne solche null. vorrat(fen, {bester:true}): der beste Zug
+export function vorratQuellen(pakete){const P=(pakete||[]).filter(p=>p?.k);if(!P.length)return{};
+ const bei=fen=>{for(const p of P){const s=Vo.stellung(p,fen);if(s?.z.length)return{p,s}}return null};
+ return{
+  wert(fen){const x=bei(fen),e=x?.s.e?.[0];if(typeof e!='number')return null;const {p,s}=x,b=s.am==p.seite?e:-e;
+   return[...s.z].sort((a,c)=>a.d-c.d).map(z=>({cp:b-z.d,pv:[z.m,...(z.f?Vo.folge(z.f):Vo.weg(p,fen,z.m))],depth:z.t??null}))},
+  vorrat(fen,{bester=false}={}){const x=bei(fen);if(!x||x.s.eigen)return null;
+   if(bester){const z=Vo.bester(x.p,fen);return z?[{m:z.m,a:null}]:null}
+   const o=x.s.z.filter(z=>z.a>=K.MENSCH_MIN||z.fa).map(z=>({m:z.m,a:z.a??null}));return o.length?o:null}}}

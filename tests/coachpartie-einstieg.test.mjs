@@ -46,7 +46,7 @@ test('Übung einer Lektion ohne Falle: der Kopf nennt keine Falle, kein „Er ka
  assert.ok(!log.includes(Co.FEST.naechste));assert.equal(log.filter(t=>t==Co.FEST.bestanden).length,2)});
 
 test('app.js: Coach-Partie als erster Weg der Gruppe, Kofferpacken als „Linien festigen“, „Selbst üben“ nach jeder Lektion, Baustein für „Heute“',()=>{
- assert.match(app,/import \{fallenLauf,coachLauf,coachKnopf\} from '\.\/coachpartie-lauf\.js'/);
+ assert.match(app,/import \{fallenLauf,coachLauf,coachKnopf,mitVorrat\} from '\.\/coachpartie-lauf\.js'/);
  assert.ok(app.includes("on('[data-cop]',d=>fallen(d.cop))"));assert.match(coachKnopf('Caro-Kann (Schwarz)','<b>Linien festigen</b>'),/Üben.*data-cop="caro".*Mit dem Coach spielen.*Linien festigen/);assert.equal(coachKnopf('Spanisch (Weiß)'),'');assert.match(coachKnopf('Spanisch (Weiß)','K'),/Üben.*K<\/div>$/);
  const i=app.indexOf("${coachKnopf(og,LZ?kk(og):'')}"),z=app.indexOf('Zeig mir: zuschauen und verstehen');assert.ok(i>0&&i<z,'Üben (Coach, Linien festigen) vor Zeig mir');
  assert.ok(app.includes('<b>Linien festigen</b>')&&!app.includes('Auswendig lernen'));
