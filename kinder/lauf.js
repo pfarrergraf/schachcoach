@@ -275,7 +275,8 @@ function ohneEinstellen(fen,u){const l=G.einschaetzen(fen),x=l.find(y=>y.uci===u
  return x&&b&&x.netto<=-5&&b.netto-x.netto>=3?b.uci:u}
 async function spiel(c,s,g,rng=Math.random){const B=c.B,P=new Chess(s.fen),antw=[...(s.zuege||[])],grenze=s.grenze||SPIEL,ziel=tx(s.text,g),
   geholt=[],verloren=[],zuege=[],gedaechtnis={};let n=0,abgewehrt=false,letzt=null,mattFeld=null;
- const kasten=()=>c.ask(ziel+'\n'+spielStand(geholt,verloren,grenze-n),'',null);
+ // 'stat': nur der Zähler ändert sich, die Vorführung zum Ziel (app.js zgText) läuft nicht nach jedem Zug von vorn
+ const kasten=()=>c.ask(ziel+'\n'+spielStand(geholt,verloren,grenze-n),'stat',null);
  const gegner=()=>{const mt=mattZug(P);let m=mt?P.move(mt.san):null;
   while(!m&&antw.length)for(const san of [antw.shift()].flat()){const t=zugVon(P.fen(),san);
    if(t&&!G.geschenkt(P.fen(),t.from+t.to+(t.promotion||''))){m=P.move(san);break}}
