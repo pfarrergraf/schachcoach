@@ -98,6 +98,8 @@
     viele Blasen, dass die neueste nicht mehr passt, bleibt sie teils unten (Annahme; der Befund verlangt „nach jeder Ausgabe ganz
     sichtbar“ – wer anders will, ändert BE.8). `zgRoll` rechnet mit `offsetTop`/`offsetHeight` direkt in `app.js` (das Ersatz-DOM
     der BE.8-Tests kennt `Zg` nicht); der Test in `tests/zeigen-einbau.test.mjs` führt die echte Funktion aus `app.js` aus.
+  - `tests/te.test.mjs` (TE.7, Startgröße): main lag 29 Byte unter dem Budget; nach dem Protokoll im Test („Ändert eine spätere Spur
+    diese Dateien, zieht sie GRUND nach“) `GRUND['app.js']` um +469 (gzip-Wachstum dieser Scheibe) nachgezogen, sonst nichts geändert.
   - Nicht im Browser nachgeprüft (Ersatz-DOM-Test bildet den Ablauf nach); Prüfung im Browser gehört zu ZG.6.
 
 ## Annahmen (ohne Rückfrage getroffen)
