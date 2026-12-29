@@ -6,6 +6,8 @@ import * as Ln from '../lernen.js';
 const root=new URL('../',import.meta.url),datei=f=>fs.readFileSync(new URL(f,root),'utf8'),J=f=>JSON.parse(datei(f));
 const AUF=J('blickschule.json').a,W=J('blickschule-wert.json').w;
 const zufall=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// BE.32: Schritte der Folge nennen, wer zieht („Dein Zug:“, „Dein Gegner:“); die Tests vor BE.32 prüfen Inhalt und Reihenfolge ohne diesen Vorsatz (eigener Test bei BE.32)
+const ohneWer=t=>typeof t=='string'?t.replace(/^(?:Dein Zug|Dein Gegner): /,''):t;
 const best=A=>Object.entries(A.wert.z).sort((a,b)=>b[1][0]-a[1][0])[0][0];
 // richtige Antworten je Schritt, so wie die App sie vom Brett liest (Felder, UCI, NICHTS, 'schach')
 const richtig=A=>{const S=A.schritte;return{1:S[1].felder,2:S[2].schach?'schach':S[2].droht?S[2].zuege[0]:Bs.NICHTS,3:S[3].chance?S[3].chance.uci:Bs.NICHTS,4:{zug:best(A),antwort:Bs.NICHTS}}};
@@ -353,7 +355,7 @@ const wlLauf=async({werte=FAELLE.pflicht.werte,antworten=['n'],uhr=0,opt,wirft=f
   KARTE,Wl,Fr,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.shift()??'n'},()=>{},(t,c,v)=>log.push([t,c,v]),de,async()=>{},()=>{},
   async(m,ms,back)=>kurz.push([m.san,ms,back.fen]),x=>e=>x,null,{now:()=>T});
  const m={san:'Kf8',to:'f8',after:FAELLE.pflicht.fen};await f(m,{fen:'vorher'},opt);
- return {log,txt:log.map(x=>x[0]),knoepfe,brett,gerechnet,kurz}};
+ return {log,txt:log.map(x=>ohneWer(x[0])),knoepfe,brett,gerechnet,kurz}};
 const pflichtFolge=()=>Wl.folge(FAELLE.pflicht.fen,fen=>(FAELLE.pflicht.werte[Wl.epd(fen)]||[]).map(([cp,,...pv])=>({cp,pv})));
 
 test('BE.9: Nach einem falschen Zug stehen Folge, Begründung und Ergebnis da; der Pflichtfall nennt die Umwandlung, nicht „2 Bauern“',async()=>{
@@ -410,7 +412,7 @@ const rzLauf=async(fall,{antworten=[],frueher=fall.frueher??null,wirft=false,uhr
   KARTE,Wl,Fr,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.shift()??'n'},()=>{},(t,c,v)=>log.push([t,c,v,gerechnet.length]),de,async()=>{},()=>{},
   async()=>{},x=>e=>x,null,{now:()=>T});
  const m=Wl.zug(fall.fen,zug),R=await f(fall.fen,m,{frueher,back:{fen:m.after,last:m},dann:()=>{dann++;log.push(['dann'])},eintrag});
- return {R,log,txt:log.map(x=>x[0]),knoepfe,brett,gerechnet,dann}};
+ return {R,log,txt:log.map(x=>ohneWer(x[0])),knoepfe,brett,gerechnet,dann}};
 
 test('BE.10: Pflichtfall: Text nennt Tf5+, die gleich guten Züge und keinen Bauerngewinn; Verlockendes erst hinter „Mehr“',async()=>{
  let {R,log,txt,knoepfe,brett}=await rzLauf(RICHTIG.pflicht);assert.equal(R.stufe,3);
@@ -494,7 +496,7 @@ const u11=async(fall,{antworten=[],wirft=false,langsam=false}={})=>{const app=da
   KARTE,Wl,Fr,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.shift()??'n'},()=>{},(t,c,v)=>{log.push([t,c,v,gerechnet.length]);const p={weg:false,remove(){p.weg=true},get isConnected(){return !p.weg}};
    if(t==RECHNEN){rech.push(p);if(rech.filter(r=>!r.weg).length>1)doppelt++}return p},de,async()=>{},()=>{},
   async(m,ms,back)=>kurz.push([m.san,ms,back.fen]),x=>e=>x,null,{now:()=>0});
- return {F,log,txt:()=>log.map(x=>x[0]),knoepfe,brett,gerechnet,kurz,rech,doppelt:()=>doppelt}};
+ return {F,log,txt:()=>log.map(x=>ohneWer(x[0])),knoepfe,brett,gerechnet,kurz,rech,doppelt:()=>doppelt}};
 const RECHNEN='Ich rechne die Stellung durch …';
 // BE.17: scheitert ein Zug mit erkannter Absicht taktisch, folgt dem Schlusssatz der Satz zur Kontrolle (faustregeln.js)
 const KTR=(fen,z)=>Fr.kontrolle(Fr.erkenne(fen,z)[0].id);
@@ -506,7 +508,7 @@ const folgt=(txt,S,ab=0)=>{let i=ab;for(const s of S){const j=txt.indexOf(de(s.s
 test('BE.11: Fehlerkarte Dd4 (Dame c4 und g4): Text erkennt den Tausch an, zeigt beide Wege und erklärt am Ende Td5',async()=>{
  for(const k of ['c4','g4']){const fall=URTEIL[k],R=await urteilVon(fall,'Qd4'),r=u11(fall,{antworten:['m']});const {F,log,knoepfe,brett,kurz}=await r;
   const m=Wl.zug(fall.fen,'Qd4'),u=await F.beurteilt(m,{fen:fall.fen});assert.equal(u,'geht',k);
-  await F.partieZeig(fall.fen,'Rd5');const txt=log.map(x=>x[0]);
+  await F.partieZeig(fall.fen,'Rd5');const txt=log.map(x=>ohneWer(x[0]));
   assert.equal(txt[0],'Ich rechne die Stellung durch …');const a=txt[1];
   assert.equal(a,'Dd4 geht, aber es gab mehr. Du bietest den Damentausch an. Mit einem Mehrbauern zu tauschen ist eine gute Faustregel. Besser ist g3.',k);
   assert.ok(log[1][3]<=2,'erster Absatz nach höchstens zwei Rechnungen');assert.deepEqual(knoepfe[0],['Mehr','Weiter'],'Unterschied und Wege erst auf „Mehr“');
@@ -668,7 +670,7 @@ const u19=({antworten=[],zuege=[],uhr=0}={})=>{let T=0;const app=datei('app.js')
   KARTE,Wl,Fr,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.length?q.shift():(l.find(x=>x[2])||l[0])[1]},()=>{},
   (t,c,v)=>{log.push([t,c,v,gerechnet.length]);return{remove(){},isConnected:false}},(t,c,v)=>{if(t)fragen.push([t,v])},async()=>({m:Wl.zug(RANG.fen,z.shift())}),
   de,async()=>{},()=>{},async()=>{},x=>e=>x,null,{now:()=>T});
- return {F,log,txt:()=>log.map(x=>x[0]),knoepfe,brett,gerechnet,fragen}};
+ return {F,log,txt:()=>log.map(x=>ohneWer(x[0])),knoepfe,brett,gerechnet,fragen}};
 const W19=Wl.lies(RANG.fen,RANG.werte[Wl.epd(RANG.fen)].map(([cp,,...pv])=>({cp,pv})));
 const wieRang=(fen,{alle})=>(RANG.werte[Wl.epd(fen)]||[]).slice(0,alle?new Chess(fen).moves().length:4).map(([cp,,...pv])=>({cp,pv}));
 
@@ -763,7 +765,7 @@ const u17=(fall,{antworten=[],fr=Fr}={})=>{const app=datei('app.js'),code=app.sl
   KARTE,Wl,fr,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.length?q.shift():(l.find(x=>x[2])||l[0])[1]},()=>{},
   (t,c,v)=>{log.push([t,c,v,gerechnet.length]);return{remove(){},isConnected:false}},de,async()=>{},()=>{},async()=>{},x=>e=>x,null,{now:()=>0},
   ENDSPIELE,LESSONS,async E=>{geuebt.push(E.id);return{ok:true}},async L=>{geuebt.push(L.id)},()=>({replaceChildren(){}}),null,null);
- return {F,log,txt:()=>log.map(x=>x[0]).filter(x=>x!=RECHNEN),knoepfe,gerechnet,geuebt,q}};
+ return {F,log,txt:()=>log.map(x=>ohneWer(x[0])).filter(x=>x!=RECHNEN),knoepfe,gerechnet,geuebt,q}};
 import {ENDSPIELE} from '../endspiele.js';import {LESSONS} from '../lessons.js';
 
 test('BE.17: Pflichtfall …Td8 als Partiezug: Widerlegung zuerst, dann nur der Satz zur Kontrolle, kein Knopf, keine zweite Widerlegung',async()=>{
@@ -828,7 +830,7 @@ const u20=({antworten=[],zuege=[]}={})=>{const app=datei('app.js'),code=app.slic
   KARTE,Wl,Fr,Chess,B,'red',analyse,async l=>{knoepfe.push(l.map(x=>x[0]));return l.length==1?l[0][1]:q.length?q.shift():(l.find(x=>x[2])||l[0])[1]},()=>{},
   (t,c,v)=>{log.push([t,c,v,gerechnet.length]);return{remove(){},isConnected:false}},(t,c,v)=>{if(t)fragen.push([t,v,brett.at(-1)])},async()=>({m:Wl.zug(brett.at(-1),z.shift())}),
   de,async()=>{},()=>{},async()=>{},x=>e=>x,null,Date);
- return {F,log,txt:()=>log.map(x=>x[0]),knoepfe,brett,gerechnet,fragen}};
+ return {F,log,txt:()=>log.map(x=>ohneWer(x[0])),knoepfe,brett,gerechnet,fragen}};
 const ent20=(gesehen=[])=>{const l=[];return{n:0,pointe:false,gesehen:new Set(gesehen),log:(E,r,sek)=>l.push([E.erwartet.san,r.t,sek>=0]),l}};
 const IMPULS='Dein Turm auf d8 ist angegriffen. Musst du ihn wegziehen, oder hast du eine eigene Drohung?';
 
@@ -981,7 +983,7 @@ test('BE.25: nach der Antwort steht die stärkste Antwort des Gegners auf dem Br
  for(const f of ['async function judge(','async function urteil('])assert.match(fn(f,'\nasync function'),/await urteilErklaer\((f\+' 0 1'|x\.fen),m,want,\{stat:/,f);
  assert.match(fn('async function sicherKarte(','\nconst sicherFrei'),/await urteilErklaer\(k\.fen,plan,false,\{stat:[^\n]*\}\)\}\n return\{ok,sek,u:v\}\}$/);
  assert.match(fn('async function kontrast(','\nasync function'),/await urteilErklaer\(p\.fen,new Chess\(p\.fen\)\.move\(p\.zug\),p\.urteil=='fehler'\)/);
- assert.match(fn('async function urteilErklaer(','\n// ---------- Taktik'),/else\{const A=await alle\(m\.after\);await antwortZeig\(m\.after,A\?\.r\[0\]\);/,'eine Rechnung für Brett und Text');
+ assert.match(fn('async function urteilErklaer(','\n// ---------- Taktik'),/else\{const A=await alle\(m\.after\),w=A\?\.w,[^\n]*\n(?:[^\n]*\n){0,4}\s+await antwortZeig\(m\.after,A\?\.r\[0\]\);/,'eine Rechnung für Brett und Text (BE.32: nach Zug und Schlägen)');
  assert.doesNotMatch(fn('async function paarFrage(','\nasync function')+fn('async function pruefung(','\nconst pruefKnoepfe'),/antwortZeig|widerlegt|show\(/,'Prüfung: Ergebnis erst am Ende');
  // antwortZeig mit Attrappen: zeigt den ersten Zug der Rechnung als Zug des Gegners; ohne Antwort (Matt) bleibt es still
  const code=a.match(/\nasync function antwortZeig[^\n]*/)[0];
@@ -1012,7 +1014,7 @@ const ueLauf=async(fen,zug,fehler,{antworten=[],werte=W26,stat='Dein eigener Zug
 
 test('BE.26: Fehler im Partieblick: Widerlegung als Folge mit Begründung und Ergebnis, kein Einzeiler, Rangliste und eigene Idee hinter „Mehr“',async()=>{
  const fen=FD;let {txt,knoepfe,antwort}=await ueLauf(fen,'d1d4',true);
- const i=txt.indexOf('exd4 schlägt die Dame auf d4.');assert.ok(i>=0,txt.join(' | '));
+ const i=txt.indexOf('Dein Gegner: exd4 schlägt die Dame auf d4.');assert.ok(i>=0,txt.join(' | '));
  assert.deepEqual(txt.slice(i+1),['Schwarz gewinnt die Dame.','Deshalb war Dd4 ein Fehler.','Dein eigener Zug, November 2026.'],'Folge, Ergebnis vom Brett, Schluss, dann der Satz der Karte');
  assert.ok(!txt.some(t=>/Darauf kommt|gewinnt die Dame$|Urteil|ist ein Fehler\./.test(t)),'kein Einzeiler, kein zweites Urteil');
  assert.deepEqual(antwort,[],'die Folge zeigt die Antwort schon');assert.deepEqual(knoepfe.slice(-2),[['Nochmal zeigen','Weiter'],['Mehr','Weiter']]);
@@ -1030,18 +1032,18 @@ test('BE.26: „Verliert etwas“ ohne Materialverlust (verpasste Chance, Stellu
  // verliert der Zug selbst Material, bleibt es die Widerlegung
  const r=await ueLauf(FD,'d1d4',true,{werte:{...W26,[FD]:[[300,'d1d3','e8e7'],[-600,'d1d4','e5d4']]}});assert.ok(r.txt.includes('Deshalb war Dd4 ein Fehler.'),r.txt.join(' | '))});
 
-test('BE.26: sicherer Zug: stärkste Antwort, dann die Antwort, die gefährlich aussieht, und warum sie nichts einbringt',async()=>{
- let {txt,knoepfe,antwort,brett,gerechnet}=await ueLauf(VOR,'f4d5',false);
- assert.deepEqual(antwort,[[nach26(VOR,'f4d5'),'h8g8']],'zuerst die stärkste Antwort des Gegners auf dem Brett (BE.25), aus derselben Rechnung wie der Grund');
+test('BE.26/BE.32: sicherer Zug: was er leistet, warum die verlockende Antwort nichts einbringt, dann die stärkste Antwort, Lage, nächster Zug',async()=>{
+ let {txt,knoepfe,antwort,brett,gerechnet,pfeile}=await ueLauf(VOR,'f4d5',false);
+ assert.deepEqual(antwort,[[nach26(VOR,'f4d5'),'h8g8']],'die stärkste Antwort des Gegners auf dem Brett (BE.25), aus derselben Rechnung wie der Grund');
  assert.equal(gerechnet.filter(f=>f==nach26(VOR,'f4d5')).length,1,'keine zweite Rechnung für die Antwort');
- const i=txt.indexOf('cxd5 liegt nahe, kostet aber 6,0 Bauern.');assert.ok(i>0,txt.join(' | '));assert.equal(txt.indexOf('«Antwort»'),0);
- assert.ok(txt.includes('Lxd7 schlägt die Dame auf d7.'),txt.join(' | '));
- assert.deepEqual(txt.slice(-3),['Weiß gewinnt die Dame.','Deshalb wäre cxd5 ein Fehler.','Dein eigener Zug, November 2026.']);
- assert.ok(brett.includes(nach26(VOR,'f4d5','c6d5')),'die Widerlegung beginnt nach dem verlockenden Zug');
+ assert.deepEqual(txt,['Dein Zug: Sd5 bereitet Se7 vor.','Dein Gegner: cxd5 liegt nahe, kostet aber 6,0 Bauern.','Dein Zug: Lxd7 schlägt die Dame auf d7.','Weiß gewinnt die Dame.',
+  'cxd5 wäre für deinen Gegner ein Fehler.','«Antwort»','Danach ist die Stellung ausgeglichen.','Dein nächster Zug: Se7+ gibt Schach.','Dein eigener Zug, November 2026.'],txt.join(' | '));
+ assert.ok(brett.includes(nach26(VOR,'f4d5','c6d5')),'die Widerlegung beginnt nach dem verlockenden Zug');assert.equal(brett.at(-1),nach26(VOR,'f4d5'),'vor der Antwort wieder die Stellung nach dem Zug');
+ assert.deepEqual(pfeile.at(-1),[['d5','e7']],'dein nächster Zug als Pfeil');
  assert.deepEqual(knoepfe.slice(-2),[['Nochmal zeigen','Weiter'],['Mehr','Weiter']],'zwischen den Schritten höchstens „Weiter“');
- // ohne verlockende Antwort: Grund und Ergebnis der stärksten Antwort entlang ihrer Zeile
+ // ohne Schlag oder Schach des Gegners: das sagt die Karte, dann Antwort, Lage und nächster Zug
  const W={...W26,[nach26(VOR,'f4d5')]:[[0,'h8g8','d5e7']]};({txt,knoepfe}=await ueLauf(VOR,'f4d5',false,{werte:W}));
- assert.deepEqual(txt,['«Antwort»','Kg8 ist ein stiller Zug. Auf dem Brett ist noch kein Material gewonnen.','Dein eigener Zug, November 2026.'],txt.join(' | '));
+ assert.deepEqual(txt,['Dein Zug: Sd5 bereitet Se7 vor.',KARTE.keinSchlag,'«Antwort»','Danach ist die Stellung ausgeglichen.','Dein nächster Zug: Se7+ gibt Schach.','Dein eigener Zug, November 2026.'],txt.join(' | '));
  assert.deepEqual(knoepfe,[['Mehr','Weiter']]);
  // Partie nach dem Zug vorbei: nichts zu erklären, keine Rechnung
  const matt='7k/6pp/8/8/8/8/8/R5K1 w - - 0 1',r=await ueLauf(matt,'a1a8',false);
@@ -1075,3 +1077,66 @@ test('BE.30: Fassung in den Einstellungen ist der Cache-Name aus sw.js, Knopf su
  assert.match(s,/Fassung: \$\{FASSUNG\.replace/);assert.match(s,/swOk='serviceWorker'in navigator&&isSecureContext/);
  assert.match(s,/\$\{swOk\?`[^`]*Nach neuer Fassung suchen/,'ohne Service Worker nur die Fassung');assert.match(s,/role="status"/);
  assert.match(a,/controllerchange[\s\S]{0,120}\$\('#stage'\)\.hidden&&!P\$\.schnell[\s\S]{0,40}location\.reload\(\)/,'Neuladen wie bisher erst ohne laufende Übung')});
+
+// BE.32: Karte „sicher oder Fehler“ nennt, wer zieht, und begründet das Urteil. Pflichtfall aus der Browserprüfung (Zweispringerspiel
+// nach 4.d4, Partieblick über Taktik): exd4 ist sicher; e5 die stärkste Antwort, Dxd4 kostet die Dame, Sxd4 holt nur zurück. Werte erfunden.
+const P32='r1bqkb1r/pppp1ppp/2n2n2/4p3/2BPP3/5N2/PPP2PPP/RNBQK2R b KQkq - 0 4',M32=nach26(P32,'e5d4'),Q32=nach26(M32,'d1d4');
+const W32={[P32]:[[30,'e5d4','e4e5'],[-40,'d7d6','d4e5']],
+ [M32]:[[30,'e4e5','d7d5','c4b5','f6e4'],[0,'f3d4','f8c5'],[-80,'e1g1','f6e4'],[-100,'c4f7','e8f7','f3g5','f7g8'],[-690,'d1d4','c6d4','f3d4']],
+ [Q32]:[[690,'c6d4','f3d4','f8c5']],[nach26(Q32,'c6d4')]:[[-600,'f3d4','f8c5']],[nach26(Q32,'c6d4','f3d4')]:[[600,'f8c5','c2c3']],[nach26(Q32,'c6d4','f3d4','f8c5')]:[[-600,'c2c3','d8e7']]};
+const S32='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',W32s={[nach26(S32,'g1f3')]:[[-20,'d7d5','b1c3','g8f6'],[-30,'g8f6','d2d4']]};
+// Züge am Satzanfang (dort steht der Zug, Stimme) gehören dem Gegner, wenn nur er sie in einer der gerechneten Stellungen ziehen kann
+const sanVon=(W,farbe)=>new Set(Object.keys(W).filter(f=>new Chess(f).turn()==farbe).flatMap(f=>new Chess(f).moves().map(de)));
+const gegnerGenannt=(txt,W,ich)=>{const {sentences}=V32,er=ich=='w'?'b':'w',G=sanVon(W,er),I=sanVon(W,ich),o=[];
+ for(const t of txt)for(const x of sentences(t)){const z=x.match(/^(?:0-0(?:-0)?|[SLTDK]?[a-h]?[1-8]?x?[a-h][1-8](?:=[SLTD])?[+#]?)(?=[ .,(])/)?.[0];
+  if(z&&G.has(z)&&!I.has(z)&&!/Gegner/.test(t))o.push(t)}
+ return o};
+let V32;
+test('BE.32: Pflichtfall exd4: Spieler genannt, Schläge des Gegners mit Grund, Lage nach seiner stärksten Antwort, dein nächster Zug',async()=>{V32=await import('../voice.js');
+ const {txt,antwort,gerechnet,pfeile,knoepfe}=await ueLauf(P32,'e5d4',false,{werte:W32});
+ assert.deepEqual(txt,['Dein Zug: exd4 schlägt den Bauern auf d4.',
+  'Dein Gegner: Sxd4 holt das Material nur zurück.','Dein Gegner: Lxf7+ gewinnt nichts.','Dein Gegner: Dxd4 liegt nahe, kostet aber 7,2 Bauern.',
+  'Dein Zug: Sxd4 schlägt die Dame auf d4 und greift den Springer auf f3 an.','Dein Gegner: Sxd4 schlägt den Springer auf d4 und ist die beste Verteidigung.','Dein Zug: Lc5 greift den Springer auf d4 an.',
+  'Schwarz gewinnt die Dame für einen Springer.','Dxd4 wäre für deinen Gegner ein Fehler.',
+  '«Antwort»','Danach ist die Stellung ausgeglichen.','Dein nächster Zug: d5 greift den Läufer auf c4 an.','Dein eigener Zug, November 2026.'],txt.join(' | '));
+ assert.deepEqual(antwort,[[M32,'e4e5']]);assert.equal(gerechnet.filter(f=>f==M32).length,1,'eine Rechnung nach dem Zug für alles');
+ assert.deepEqual(pfeile.at(-1),[['d7','d5']]);assert.deepEqual(knoepfe.at(-1),['Mehr','Weiter']);
+ assert.deepEqual(gegnerGenannt(txt,W32,'b'),[]);
+ // derselbe Zug Sxd4 einmal für jede Seite: der Vorsatz unterscheidet sie
+ assert.ok(!txt.some(t=>/^(Sxd4|Dxd4|e5|Lxf7\+)/.test(t)&&!/Gegner/.test(t)),'kein Zug des Gegners am Anfang ohne Spieler')});
+
+test('BE.32: sicherer Zug ohne Schlag des Gegners (Sf3): Absicht statt „stiller Zug“, das Fehlen der Schläge gesagt; nach falschem Urteil dasselbe',async()=>{V32??=await import('../voice.js');
+ const {txt,pfeile}=await ueLauf(S32,'g1f3',false,{werte:W32s});
+ assert.deepEqual(txt,['Dein Zug: Sf3. Du entwickelst den Springer.',KARTE.keinSchlag,'«Antwort»','Danach ist die Stellung ausgeglichen.','Dein nächster Zug: Sc3 greift den Bauern auf d5 an.','Dein eigener Zug, November 2026.'],txt.join(' | '));
+ assert.deepEqual(pfeile.at(-1),[['b1','c3']]);assert.deepEqual(gegnerGenannt(txt,W32s,'w'),[]);
+ // die Erklärung hängt am Zug (fehler aus der Karte), nicht an der Antwort des Lernenden: alle Aufrufer rufen urteilErklaer nach beiden Antworten
+ const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)+1));
+ for(const f of ['async function judge(','async function urteil('])assert.match(fn(f,'\nasync function'),/if\(good\)say\([^\n]*\n? await urteilErklaer\(/,f)});
+
+test('BE.32: Fehlerzug Dd4: die Widerlegung nennt deinen Gegner; jeder Schritt jeder Folge nennt den Spieler, nach der Farbe',async()=>{V32??=await import('../voice.js');
+ const {txt}=await ueLauf(FD,'d1d4',true);assert.ok(txt.includes('Dein Gegner: exd4 schlägt die Dame auf d4.'),txt.join(' | '));assert.deepEqual(gegnerGenannt(txt,W26,'w'),[]);
+ const a=datei('app.js');assert.match(a,/say\(`\$\{wer\(s\.fen,ich\)\} \$\{de\(s\.satz\)\}`,''\)/,'folgeZeig: Vorsatz vor jedem Schritt');
+ assert.match(a,/ich=m\?\.color\?\?new Chess\(W\.start\)\.turn\(\)/,'Lernender: Farbe des Zugs der Karte, bei den Wegen die Seite am Zug');
+ assert.match(a,/folgeAb\(vm,\{schluss:KARTE\.waereGegner\.replace\('\{zug\}',vm\.san\),ich:m\.color\}/,'sicherer Zug: der verlockende Zug ist der des Gegners');
+ // Stimme: Vorsatz und Zug bleiben getrennte Sätze, der Zug steht am Satzanfang; „Dein Zug:“ nutzt den Clip von „Dein Zug.“
+ const {segments,norm,moveParts}=V32,fest=new Set(alle().map(norm));
+ for(const [t,san,rest] of [['Dein Gegner: Sxd4 holt das Material nur zurück.','Nxd4','holt das Material nur zurück.'],['Dein Zug: exd4 gewinnt nichts.','exd4','gewinnt nichts.'],['Dxd4 wäre für deinen Gegner ein Fehler.','Qxd4','wäre für deinen Gegner ein Fehler.']]){
+  const m=moveParts(de(san)).parts.map(norm),seg=segments(t,k=>fest.has(k)||m.includes(k));assert.ok(seg,t);assert.deepEqual(seg.slice(-m.length-1),[...m,norm(rest)],t)}
+ assert.equal(norm(KARTE.deinZug),norm('Dein Zug.'));
+ for(const k of Object.keys(KARTE).filter(k=>k.startsWith('danach ')))assert.ok(['gewonnen','deutlich besser','leicht besser','ausgeglichen','leicht schlechter','deutlich schlechter','verloren'].includes(k.slice(7)),k);
+ for(const cp of [-1e4+50,-900,-300,-80,0,80,300,900,1e4-50])assert.ok(KARTE['danach '+Wl.wort(cp)],String(cp))});
+
+test('BE.32: Auswahl der Schläge: der verlockende Zug fällt nie hinter harmlosen Schlägen weg und kommt zuletzt (mit Widerlegung)',async()=>{
+ const a=datei('app.js'),code=a.slice(a.indexOf('const WERT='),a.indexOf('async function urteilErklaer('));
+ // Stellung nach …h6: Weiß hat drei Schläge (Dxd5+, Dxc5, Dxe5) und das stille Schach Da4+, das verlockt; Stub: alles naheliegend, kein Materialgewinn
+ const fen='k7/7p/8/2ppp3/3Q4/8/8/4K3 b - - 0 1',m=Wl.zug(fen,'h7h6'),z=[['d4d5',0],['d4c5',-10],['d4e5',-20],['d4a4',-300]];
+ const w={z:z.map(([u,cp])=>({uci:u,san:Wl.zug(m.after,u).san,cp,pv:[u]}))};
+ const Ws={...Wl,flach:()=>({}),naheliegend:()=>true,vorschau:()=>({n:0}),verlockende:()=>[{san:'Qa4+',uci:'d4a4',cp:-300,verlust:300}]};
+ const S=new Function('Wl',code+'\nreturn schlaege')(Ws)(fen,m,w);
+ assert.deepEqual(S.l.map(x=>[x.san,x.t]),[['Qxd5+','nichtsGewinn'],['Qxc5','nichtsGewinn'],['Qa4+','verlockend']]);assert.equal(S.n,4);
+ // ohne verlockenden Zug: die drei Schläge nach dem Wert der Figur, Schach zuletzt
+ const S2=new Function('Wl',code+'\nreturn schlaege')({...Ws,verlockende:()=>[]})(fen,m,w);assert.deepEqual(S2.l.map(x=>x.san),['Qxd5+','Qxc5','Qxe5'])});
+
+test('BE.32: auch hinter „Mehr“ (Rangliste, eigene Idee) beginnt kein Satz mit einem Zug des Gegners ohne ihn zu nennen',async()=>{V32??=await import('../voice.js');
+ const {txt,knoepfe}=await ueLauf(P32,'e5d4',false,{werte:W32,antworten:['n','m']});assert.ok(knoepfe.some(k=>k.includes('Eigene Idee prüfen')),knoepfe.join(' | '));
+ assert.ok(txt.some(t=>/^Die besten Züge/.test(t)),txt.join(' | '));assert.deepEqual(gegnerGenannt(txt,W32,'b'),[])});

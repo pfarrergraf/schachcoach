@@ -7,6 +7,7 @@ import {Chess} from './chess.js';
 import {de} from './explain.js';
 import * as Fo from './folgen.js';
 import * as Vt from './vertiefung.js';
+import * as Ln from './lernen.js';
 
 const RAUS_T='Zur Auswahl';
 class Raus extends Error{}
@@ -56,9 +57,10 @@ function sitzung(ctx,warte){let raus=false,vor=null;const weck=[];
    await ctx.pause(600);alive();return{ok:ist==soll,ist,m}},
   ende:()=>{ctx.hush?.();ctx.ask('');ctx.acts([])}};
  return S}
-// Rahmen: Ergebnis {weg, gefragt, richtig, verfehlt:[{fen, soll, ist}], raus}; verfehlte Fragen für VT.5 (Lernstand)
-async function rahmen(ctx,weg,opt,f){const S=sitzung(ctx,opt.warte),R={weg,gefragt:0,richtig:0,verfehlt:[],raus:false};
- const zaehle=(fen,soll,r)=>{R.gefragt++;if(r.ok)R.richtig++;else R.verfehlt.push({fen,soll,ist:r.ist??null})};
+// Rahmen: Ergebnis {weg, gefragt, richtig, verfehlt:[{fen, soll, ist}], fragen:[{fen, soll, ist, ok}], raus}; fragen für VT.5
+// (Lernstand, uebergabe); ist = null heißt: ohne Antwort verlassen
+async function rahmen(ctx,weg,opt,f){const S=sitzung(ctx,opt.warte),R={weg,gefragt:0,richtig:0,verfehlt:[],fragen:[],raus:false};
+ const zaehle=(fen,soll,r)=>{const x={fen,soll,ist:r.ist??null};R.gefragt++;R.fragen.push({...x,ok:!!r.ok});if(r.ok)R.richtig++;else R.verfehlt.push(x)};
  try{ctx.talk?.replaceChildren?.();ctx.ask('');await f(S,zaehle,R)}catch(e){if(!(e instanceof Raus))throw e;R.raus=true}
  S.ende();return R}
 
@@ -92,7 +94,7 @@ export const ausspielen=(ctx,E,opt={})=>rahmen(ctx,'ausspielen',opt,async(S,zaeh
  for(;;){S.sag(Vt.FEST.ausspielen);const a=waehle(W.antworten,rng),wg=Vt.weg(a);S.setze(W.start,side);
   let fen=(await S.ziehe(W.start,a.zug,side)).after,ab=null;
   for(const [i,z] of wg.entries()){if(i%2){const m=zugIn(fen,z);if(!m)break;fen=(await S.ziehe(fen,z,side)).after;continue}
-   S.frage(Vt.FEST.deinZug);const r=await S.input(side),ist=r?.m?.san;R.gefragt++;
+   S.frage(Vt.FEST.deinZug);const r=await S.input(side),ist=r?.m?.san;R.gefragt++;R.fragen.push({fen,soll:z,ist:ist??null,ok:ist==z});
    if(ist!=z){ab={fen,soll:z,ist:ist??null};R.verfehlt.push(ab);break}R.richtig++;const m=zugIn(fen,z);fen=m.after;S.setze(fen,side,m)}
   if(ab){const m=zugIn(ab.fen,ab.soll),x=ab.ist&&zugIn(ab.fen,ab.ist);S.setze(ab.fen,side);
    ctx.B.arrows?.([[m.from,m.to,'#15781b'],...(x?[[x.from,x.to,'#d62b1f']]:[])]);S.sag(Vt.satzAbweichung(ab.soll),'trap')}
@@ -105,3 +107,43 @@ export async function mehrWissen(ctx,E,opt={}){const L=Vt.wege(E),erg=[];
  for(;;){ctx.alive();ctx.ask(de(Vt.FEST.wahl));const v=await ctx.choose([...L.map((w,i)=>[w.t,w.id,!i]),['Zurück',null]]);ctx.alive();ctx.ask('');
   if(v==null)break;erg.push(await LAUF[v](ctx,E,opt))}
  ctx.acts([]);return erg}
+
+// ---------- 4. Lernstand (VT.5): Fragen der Vertiefung als Zugkarten von lernen.js (`z|<epd>|<SAN>`, gleiche IDs wie Lektions-,
+// Ketten- und Baumkarten), keine eigene Buchführung. Gebucht werden nur Züge der Seite des Eintrags (E.seite): In „Fallen und
+// Matts“ spielt der Lernende manchmal die Gegenseite, das ist nicht sein Repertoire.
+const zielVon=(kat,E,fen)=>({l:'vt:'+E.zuege,art:'main',titel:'Vertiefung: '+(E.name?Vt.nameText(E.name):E.zuege),gruppe:gruppeVon(kat,E),runde:'vertiefung',nr:+fen.split(' ')[5]||1});
+const gruppeVon=(kat,E)=>kat.lessons?.find(l=>l.id==E.quellen?.lektionen?.[0])?.group||'Vertiefung';
+// alle Fragen, die die vier Wege stellen können -> [{fen, soll, vor}] (vor: die zwei Halbzüge davor, für die Vorschau der Karte)
+export function fragen(E){const W=Vt.daten(E),o=new Map;if(!W||!E.seite)return[];const s0=Vt.spiele(E.zuege).zuege.map(m=>m.san);
+ const strecke=(z,ab=0)=>{const c=new Chess,h=[c.fen()],S=[...s0,...z];
+  for(const [i,s] of S.entries()){const fen=c.fen();if(i>=s0.length+ab&&c.turn()==E.seite){const id=Ln.zugId(fen,s);if(!o.has(id))o.set(id,{fen,soll:s,vor:i>=2?{fen:h[i-2],zuege:S.slice(i-2,i)}:null})}
+   try{c.move(s)}catch{return}h.push(c.fen())}};
+ for(const a of W.antworten)strecke([a.zug,...Vt.weg(a)]);
+ if(W.verwertung)strecke(W.verwertung.schritte.map(x=>x.zug));
+ for(const M of W.matts)if(M.seite==E.seite){const ab=Vt.spiele(M.ab||'',W.start).zuege.map(m=>m.san);strecke([...ab,...M.zuege.map(m=>m.san)],ab.length)}
+ return[...o.values()]}
+// Zugkarte zur Frage: vorhandene Karte (Lektion, Kette, Baum) bekommt das Ziel dazu, sonst neue Karte; gleiche Stellung mit
+// anderem Zug macht beide mehrdeutig (wie kette.karte und baum.karte)
+export function karte(kat,E,f){const kid=Ln.zugId(f.fen,f.soll),ziel=zielVon(kat,E,f.fen);let k=kat.karten.get(kid);
+ if(k){if(!k.ziel.some(z=>z.l==ziel.l))k.ziel.push(ziel);return k}
+ const m=new Chess(f.fen).move(f.soll),e=Vt.epd(f.fen);
+ k={id:kid,typ:'zug',fen:f.fen,epd:e,soll:m.san,lan:m.lan,seite:E.seite,ok:{},w:{},ziel:[ziel],vor:f.vor??null,gruppe:ziel.gruppe,vertiefung:true};kat.karten.set(kid,k);kat.nach.zug.push(k);
+ for(const o of kat.nach.zug)if(o!==k&&o.epd==e&&o.soll!=k.soll){o.mehrdeutig=k.mehrdeutig=true;(o.andere=o.andere||[]).push({soll:k.soll,ziel:k.ziel});(k.andere=k.andere||[]).push({soll:o.soll,ziel:o.ziel})}
+ return k}
+// Beim Laden: Fragen, die schon im Lernstand stehen, aber in keiner Lektion (sonst kennt der Planer sie nach einem Neustart nicht,
+// lernen.js speichert zu Zugkarten keine Stellung). Ohne stand alle Fragen. Nur Geübtes, damit Lektionskarten nicht ohne Grund
+// mehrdeutig werden. -> Zahl neuer Karten
+export function registriere(kat,D,stand=null){let neu=0;
+ for(const E of Object.values(D?.e||{}))for(const f of fragen(E)){const id=Ln.zugId(f.fen,f.soll);if(kat.karten.has(id)||stand&&!stand.karten?.[id])continue;karte(kat,E,f);neu++}return neu}
+// Ergebnisse von mehrWissen an lernen.js: jede gefragte Stellung einmal (die schlechteste Antwort zählt), richtig = gut, falsch
+// = schwer (Ln.antwort); ohne Antwort verlassene Fragen zählen nicht. Spielt der Lernende den Zug einer vorhandenen Karte
+// derselben Stellung (etwa den der Lektion), zählt das für diese Karte als gelöst; ist er dort „auch gut“, wird nichts gebucht.
+// -> Zahl gebuchter Karten
+export function uebergabe(stand,kat,E,erg,{sek=3,jetzt=Date.now()}={}){const z=new Map,ix=new Map;let F=null;
+ for(const o of kat.nach.zug)(ix.get(o.epd)||ix.set(o.epd,[]).get(o.epd)).push(o);
+ const buche=(id,f,ok)=>z.set(id,{f,ok:(z.get(id)?.ok??true)&&ok});
+ for(const R of [].concat(erg||[]))for(const f of R?.fragen||[]){if(f.ist==null||f.fen.split(' ')[1]!=E.seite)continue;
+  if(!f.ok){const A=ix.get(Vt.epd(f.fen))||[],L=A.find(o=>o.soll==f.ist);if(L){buche(L.id,{fen:f.fen,soll:L.soll},true);continue}if(A.some(o=>o.ok?.[f.ist]))continue}
+  buche(Ln.zugId(f.fen,f.soll),f,f.ok)}
+ for(const [id,{f,ok}] of z){if(!kat.karten.has(id))F??=new Map(fragen(E).map(x=>[Ln.zugId(x.fen,x.soll),x]));Ln.antwort(stand,karte(kat,E,F?.get(id)||f),{ok,sek,jetzt})}
+ return z.size}

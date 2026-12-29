@@ -72,3 +72,53 @@ test('Jeder Weg lässt sich jederzeit verlassen: beim Zuschauen, bei der Frage, 
 test('Sätze der Wege: keine Person, keine offenen Platzhalter, in texte() für die Stimme',()=>{
  for(const E of Object.values(D.e))for(const t of Vt.laufSaetze(E)){assert.doesNotMatch(t,/\{\w+\}/);assert.ok(T.has(de(t)),t)}
  assert.ok(T.has('Gesucht war: Sf3.'));assert.ok(T.has('Hier bist du vom Weg abgewichen. Der Weg war: Sf3.'))});
+
+// ---------- VT.5 Lernstand: Fragen als Zugkarten von lernen.js
+const Ln=await import('../lernen.js'),{LESSONS,PATH}=await import('../lessons.js');
+const kat=()=>Ln.katalog({lessons:LESSONS,pfad:PATH}),T0=Date.UTC(2026,11,29,10),TAG=864e5;
+const zid=f=>Ln.zugId(f.fen,f.soll);
+
+test('fragen: alle Fragen der vier Wege, nur Züge der eigenen Seite, mit Vorschau der zwei Halbzüge davor',()=>{
+ for(const E of Object.values(D.e)){const F=Vl.fragen(E),S=sollKarte(E);assert.ok(F.length>=10,E.zuege);
+  for(const f of F){assert.equal(f.fen.split(' ')[1],E.seite);assert.ok(new Chess(f.fen).move(f.soll),f.soll);
+   if(f.vor){const c=new Chess(f.vor.fen);for(const z of f.vor.zuege)c.move(z);assert.equal(c.fen(),f.fen)}}
+  for(const [k,z] of S)if(k.endsWith('|'+E.seite))assert.ok(F.some(f=>epd(f.fen)+'|'+E.seite==k&&f.soll==z),E.zuege+': '+k+' '+z)}});
+
+test('Übergabe: verfehlt kommt als fällige Zugkarte wieder, gelöst zählt als Übung; Lektionskarte wird mitbenutzt',async()=>{
+ const K=kat(),st=Ln.neuerStand(),n0=K.karten.size;const F=attrappe({zug:'a3'});const r=await Vl.versuch(F.ctx,ENG,opt);
+ assert.equal(Vl.uebergabe(st,K,ENG,[r],{jetzt:T0}),5);const ids=r.verfehlt.map(zid);
+ for(const id of ids){const c=st.karten[id];assert.ok(c,id);assert.ok(c.f<=Ln.tag(T0)+1,'bald wieder fällig');assert.ok(K.karten.get(id).ziel.some(z=>z.runde=='vertiefung'))}
+ assert.ok(st.log.filter(e=>e.k=='a'&&e.y=='zug').every(e=>e.o==0));
+ const neu=ids.filter(id=>K.karten.get(id).vertiefung);assert.equal(K.karten.size,n0+neu.length);assert.ok(neu.length<ids.length,'mindestens eine Antwort ist schon Lektionskarte');
+ for(const id of neu){const k=K.karten.get(id);assert.equal(k.gruppe,'Damengambit (Weiß)');assert.equal(k.seite,'w');assert.equal(k.typ,'zug')}
+ const P=Ln.plane(st,K,{jetzt:T0+TAG,minuten:30,rng:()=>.5,blitz:false});assert.ok(ids.some(id=>P.items.some(x=>x.id==id)),'im Plan des nächsten Tages');
+ const st2=Ln.neuerStand(),A=attrappe();const g=await Vl.versuch(A.ctx,ENG,opt);Vl.uebergabe(st2,K,ENG,[g],{jetzt:T0});
+ for(const f of g.fragen){const c=st2.karten[zid(f)],v=st.karten[zid(f)];assert.ok(c.s>v.s&&c.f>=v.f,'gelöst: stabiler als verfehlt')}
+ assert.ok(st2.log.filter(e=>e.k=='a').every(e=>e.o==1))});
+
+test('Übergabe: jede Stellung einmal (schlechteste Antwort zählt), verlassene Fragen und Züge der Gegenseite zählen nicht',()=>{
+ const K=kat(),st=Ln.neuerStand(),[f1,f2,f3]=Vl.fragen(ENG),fs=new Chess(Vt.start(ENG));
+ const R1={fragen:[{...f1,ist:f1.soll,ok:true},{...f2,ist:null,ok:false}]},R2={fragen:[{...f1,ist:'a3',ok:false},{fen:fs.fen(),soll:'Nc6',ist:'Nf6',ok:false},{...f3,ist:f3.soll,ok:true}]};
+ assert.equal(Vl.uebergabe(st,K,ENG,[R1,R2],{jetzt:T0}),2);assert.ok(!st.karten[zid(f2)],'verlassen');assert.ok(!st.karten[Ln.zugId(fs.fen(),'Nc6')],'Gegenseite');
+ const a=st.log.filter(e=>e.k=='a');assert.deepEqual(a.map(e=>[e.id,e.o]),[[zid(f1),0],[zid(f3),1]])});
+
+test('Nach dem Neustart: registriere bringt geübte Fragen ohne Lektion zurück in den Katalog, sonst nichts',async()=>{
+ const st=Ln.neuerStand(),K=kat();const r=await Vl.versuch(attrappe({zug:'a3'}).ctx,ENG,opt);Vl.uebergabe(st,K,ENG,[r],{jetzt:T0});
+ const nur=r.verfehlt.map(zid).filter(id=>K.karten.get(id).vertiefung);
+ const K2=kat();for(const id of nur)assert.equal(Ln.karteAus(K2,st,id),null,'ohne registriere unbekannt');
+ const vorM=K2.nach.zug.filter(k=>k.mehrdeutig).length;assert.equal(Vl.registriere(K2,D,Ln.neuerStand()),0);assert.equal(K2.nach.zug.filter(k=>k.mehrdeutig).length,vorM,'Lektionskarten unverändert');
+ assert.equal(Vl.registriere(K2,D,st),nur.length);for(const id of nur){const k=Ln.karteAus(K2,st,id);assert.equal(k.soll,K.karten.get(id).soll);assert.ok(k.vor)}
+ assert.ok(Vl.registriere(kat(),D)>50,'ohne Lernstand alle Fragen')});
+
+test('Ausspielen und Fallen liefern fragen mit Stellung, auch die gelösten',async()=>{
+ const A=attrappe();const a=await Vl.ausspielen(A.ctx,ENG,{...opt,rng:()=>0});assert.equal(a.fragen.length,a.gefragt);assert.ok(a.fragen.every(f=>f.ok&&f.ist==f.soll));
+ const M=attrappe();const m=await Vl.fallen(M.ctx,ENG,opt);assert.equal(m.fragen.length,m.gefragt);assert.ok(m.fragen.length>0)});
+
+test('Übergabe: der Zug der Lektion in einer Frage der Vertiefung zählt für die Lektionskarte als gelöst',()=>{
+ const K=kat();
+ const f=Vl.fragen(ENG).find(f=>!K.karten.has(zid(f))&&K.nach.zug.some(k=>k.epd==Vt.epd(f.fen)));assert.ok(f,'Englund hat eine Frage, deren Stellung eine Lektionskarte mit anderem Zug hat');
+ const L=K.nach.zug.find(k=>k.epd==Vt.epd(f.fen)),st=Ln.neuerStand(),n=K.karten.size;
+ assert.equal(Vl.uebergabe(st,K,ENG,[{fragen:[{...f,ist:L.soll,ok:false}]}],{jetzt:T0}),1);
+ assert.equal(K.karten.size,n,'keine neue Karte');assert.ok(!L.mehrdeutig);assert.deepEqual(st.log.filter(e=>e.k=='a').map(e=>[e.id,e.o]),[[L.id,1]]);
+ const O=Vl.fragen(ENG).map(f=>[f,K.nach.zug.find(k=>k.epd==Vt.epd(f.fen)&&Object.keys(k.ok).length)]).find(x=>x[1]);
+ if(O){const st2=Ln.neuerStand();assert.equal(Vl.uebergabe(st2,K,ENG,[{fragen:[{...O[0],ist:Object.keys(O[1].ok)[0],ok:false}]}],{jetzt:T0}),0)}});

@@ -32,6 +32,7 @@ function lernen(){return LP??=(async()=>{const q=Promise.all([lade('puz','puzzle
  K=Ln.katalog({lessons:LESSONS,pfad:PATH,puzzles:P,book:Bk,human:H,endspiele:ENDSPIELE,zug:z.k});
  if(!z.k&&z.c){const zs=JSON.stringify(K.nach.zug);z.c.keys().then(a=>Promise.all(a.map(x=>z.c.delete(x)))).then(()=>z.c.put(z.u,new Response(zs))).catch(()=>{})}
  LZ=Ln.ladeOderMigriere(S,K);profilKarten();fuelle();
+ await lade('vt','vertiefung.json',null).then(d=>d&&Vl.registriere(K,d,LZ)).catch(()=>{});   // VT.5: geübte Fragen der Vertiefung als Zugkarten
  if(Li0){IDX=Kt.index(Li0);Kt.registriere(K,IDX,{systeme:IDX.daten.systeme.filter(x=>inRep(x.gruppe)||x.linien.some(l=>LZ.kette?.l?.[l.id])).map(x=>x.id)})}performance.mark('sc-plan');return LZ})().catch(e=>{LP=null;throw e})}
 // Fehlstellungen des PC-Profils kommen direkt als Fehlerkarten in den Planer (be-q1), nicht mehr über S.mist. alt: bisheriges Profil bei einer Übernahme.
 // Früher nach S.mist kopierte Einträge (pf) fallen dort weg; erst nach ladeOderMigriere, das ein altes S.mist noch einmal liest. Rückgabe: Zahl neuer Karten
@@ -42,11 +43,11 @@ function profilKarten(alt){const m=S.mist.length;S.mist=S.mist.filter(x=>!x.pf);
 const B=new Board($('#board')),fin=on=>$('#stage').classList.toggle('fin',on);
 // VT.3 (vertiefung.js): Name der Eröffnung beim ersten Erreichen als Zeile über dem Text, einmal gesprochen; Antippen öffnet die Karte
 let VTN=null;const vtEl=document.createElement('button');vtEl.id='vtname';vtEl.hidden=true;$('#talk').before(vtEl);const vtAn=()=>{VTN={run,schon:new Set};vtEl.hidden=true;opens().catch(()=>{})};
-{const set=B.set;B.set=function(fen,o){set.call(this,fen,o);if(VTN?.run!==run)return vtEl.hidden=true;const N=Vt.nameNeu(D.opens,fen,VTN.schon);if(!N)return;VTN.schon.add(Vt.nameText(N));const t=Vt.satzName(N),last=o?.last,seite=this.side;
+{const set=B.set;B.set=function(fen,o){set.call(this,fen,o);if(VTN?.run!==run)return vtEl.hidden=true;if(VTL)return;const N=Vt.nameNeu(D.opens,fen,VTN.schon);if(!N)return;VTN.schon.add(Vt.nameText(N));const t=Vt.satzName(N),last=o?.last,seite=this.side;
  vtEl.textContent=Vt.nameText(N);vtEl.title=t+' Antippen: mehr dazu';vtEl.hidden=false;if((S.vmode??2)>=1)queueMicrotask(()=>V.talk(t));
  vtEl.onclick=()=>Promise.all([need('vt','vertiefung.json',{}),human()]).then(([d,H])=>{const k=Vt.karte(d,D.opens,H,fen,{last,seite});const E=!VTL&&($('#stage').classList.contains('fin')||B.can)?Vt.eintragZu(d,fen,seite)?.[1]:null;sheet(esc(k.titel),()=>k.zeilen.map(z=>`<p class="vt-z${z.stumm?' soft':''}">${esc(de(z.t))}</p>`).join('')+(E?'<button class="vt-mehr" data-vtm>Möchtest du mehr wissen?</button>':''),b=>{const x=b.querySelector('[data-vtm]');if(x)x.onclick=()=>{b.closest('dialog').close();b.closest('dialog').remove();vtMehr(E)}})}).catch(()=>{})}}
 // VT.4: „Möchtest du mehr wissen?“ (vertiefung-lauf.js). Stand des Ablaufs (Brett, Knöpfe, Text, Frage, Zugeingabe) wird gesichert und kommt danach zurück
-let VTL=0;const vtMehr=E=>{if(VTL)return;VTL=1;const g=[[...$('#acts').children],[...$('#talk').children]],k=$('#task'),kk=[k.textContent,k.className,k.hidden,k.onclick],f=B.game.fen(),sd=B.side,om=B.onmove,cn=B.can,pd=pend,id=run;Vl.mehrWissen({B,say,ask,acts,choose,input,pause,tick,alive:()=>alive(),line,bar,talk:$('#talk'),hush:V.hush,quiet:V.quiet},E).then(()=>{if(id!==run)return;$('#acts').replaceChildren(...g[0]);$('#talk').replaceChildren(...g[1]);[k.textContent,k.className,k.hidden,k.onclick]=kk;B.set(f,{side:sd});B.onmove=om;B.can=cn;pend=pd;line('')},e=>{if(!(e instanceof Stop))console.error(e)}).finally(()=>VTL=0)};
+let VTL=0;const vtMehr=E=>{if(VTL)return;VTL=1;const g=[[...$('#acts').children],[...$('#talk').children]],k=$('#task'),kk=[k.textContent,k.className,k.hidden,k.onclick],f=B.game.fen(),sd=B.side,om=B.onmove,cn=B.can,pd=pend,id=run;Vl.mehrWissen({B,say,ask,acts,choose,input,pause,tick,alive:()=>alive(),line,bar,talk:$('#talk'),hush:V.hush,quiet:V.quiet},E).then(r=>{if(LZ&&K){Vl.uebergabe(LZ,K,E,r);save()}if(id!==run)return;$('#acts').replaceChildren(...g[0]);$('#talk').replaceChildren(...g[1]);[k.textContent,k.className,k.hidden,k.onclick]=kk;B.set(f,{side:sd});B.onmove=om;B.can=cn;pend=pd;line('')},e=>{if(!(e instanceof Stop))console.error(e)}).finally(()=>VTL=0)};
 const vtKnopf=q=>need('vt','vertiefung.json',{}).then(d=>{const E=Vt.fuer(d,q)[0]?.[1];if(!E||!Vt.wege(E).length)return;const b=document.createElement('button');b.className='vt-mehr';b.textContent='Möchtest du mehr wissen?';b.onclick=()=>vtMehr(E);$('#talk').append(b)}).catch(()=>{});
 function start(title,fn){const id=++run;halt=null;UEBEN=null;Vr.aus();if(!since)since=Date.now();fin(false);V.hush();vfAus();B.can=null;wert(null);ask('');line('');try{if(!history.state?.st)history.pushState({st:1},'')}catch{}alive=()=>{if(id!==run)throw new Stop};$('#page').hidden=true;$('#stage').hidden=false;$('#back').hidden=false;$('#nav').hidden=true;$('#title').textContent=title;$('#talk').replaceChildren();acts([]);bar(null);warm();$('#title').focus({preventScroll:true});
  return (async()=>{try{await fn();}catch(e){if(!(e instanceof Stop)){console.error(e);ask('');say(e.message||'Da ist etwas schiefgelaufen.','trap',null);acts([['Erneut versuchen',()=>start(title,fn),1],['Zurück',()=>tab(cur)]])}}})()}
@@ -172,6 +173,9 @@ async function wrongShow(m,ms,back){const a=ank;for(;;){B.set(m.after,{last:m});
 // FOLGE_BIS; was bis dahin fehlt, sagt die Folge selbst (Wl.FEST.offen). Ein Schritt je „Weiter“, der Satz des Schritts wird zum Anker
 // (BE.8), am Ende Ergebnis aus dem Material und „Deshalb war … ein Fehler.“. Ohne Schritte (Engine aus, Partie zu Ende) wie bisher.
 const FOLGE_MS=1000,FOLGE_BIS=12e3;
+// BE.32: Wer zieht? Vor jedem Satz mit Zug, wo die Erklärung zwischen den Seiten wechselt, „Dein Zug:“ oder „Dein Gegner:“; nach der
+// Farbe am Zug in fen (ich = Farbe des Lernenden), nie nach Angreifer und Verteidiger, die je Folge wechseln. Der Zug bleibt am Satzanfang (Stimme).
+const wer=(fen,ich)=>new Chess(fen).turn()==ich?KARTE.deinZug:KARTE.gegner;
 // BE.13: höchstens eine Zeile „Ich rechne …“; sie verschwindet, sobald das Ergebnis da ist, und wird nie zum Anker (BE.8)
 let RECH=null;
 async function rechnend(f){if(!RECH?.isConnected){const a=ank;RECH=say('Ich rechne die Stellung durch …','stat');if(ank&&ank===RECH)ank=a}try{return await f()}finally{RECH?.remove?.();RECH=null}}
@@ -186,12 +190,13 @@ function wlFolge(fen,stark=null,c=null){const t0=Date.now();let n=0,schwach=fals
 // BE.17: nach = einmal nach dem Schlusssatz, vor den Knöpfen (der Absatz zur Faustregel)
 // BE.20: ent = Folgeentscheidungen der Aufgabe (entNeu): an einer Pointe fragt die Folge, statt zu erklären (entscheidZeig), höchstens
 // ENTSCHEIDUNG_MAX je Aufgabe und nie an einer Stellung, an der der Lernende schon gezogen hat (ent.gesehen); danach erklärt sie wie BE.19
-async function folgeZeig(m,W,back,knopf,{vor=false,schluss,pointe=null,nach=null,ent=null}={}){const L=W.schritt?W:null,ps=L||W.falsch?'v':'a';
+// BE.32: ich = Farbe des Lernenden (sonst die des Zugs m bzw. der Seite am Zug vor der Folge); jeder Schritt nennt, wer zieht (wer)
+async function folgeZeig(m,W,back,knopf,{vor=false,schluss,pointe=null,nach=null,ent=null,ich=m?.color??new Chess(W.start).turn()}={}){const L=W.schritt?W:null,ps=L||W.falsch?'v':'a';
  for(;;){if(vor)B.set(W.start);else{B.set(m.after,{last:m});B.flag(m.to)}
   for(let i=0;;i++){let s=L?L.da(i):W.schritte[i]??null;if(s===null)break;if(i){await choose([['Weiter',1,1]]);alive()}
    if(s===undefined){s=await rechnend(()=>L.schritt(i));alive();if(!s)break}
    if(pointe&&i&&s.seite==ps&&(L?L.W:W).fertig){const fr=!!ent&&ent.n<Wl.K.ENTSCHEIDUNG_MAX&&!ent.gesehen.has(s.fen),p=await pointeBei(L?L.W:W,i,pointe,fr);alive();if(p)await(fr?entscheidZeig(p,s,pointe,ent):pointeZeig(p,s,pointe))}const z=Wl.zug(s.fen,s.uci),p=[[z.from,z.to,...s.seite=='a'&&!vor?[RED]:[]]];
-   B.arrows(p);ank=0;say(de(s.satz),'');await still(700);B.set(z.after,{last:z});tick();B.arrows(p)}
+   B.arrows(p);ank=0;say(`${wer(s.fen,ich)} ${de(s.satz)}`,'');await still(700);B.set(z.after,{last:z});tick();B.arrows(p)}
   const E=(L?L.W:W).ergebnis,gew=E.art!='nichts';
   ank=0;say(de(E.satz),gew?vor?'good':'trap':'');const t=schluss===undefined?Wl.FEST.fehler.replace('{zug}',m.san):schluss;if(gew&&t)say(de(t),'');if(nach){await nach();nach=null}
   const k=await choose([['Nochmal zeigen','z'],[knopf||'Noch einmal versuchen','n',1]]);alive();if(k=='n')break}
@@ -378,10 +383,29 @@ function zeile(fen,pv,{nichts=false}={}){const m=pv?.length?Wl.zug(fen,pv[0]):nu
 // Fehler: die Widerlegung Zug um Zug mit Begründung und Ergebnis (stueckweise, erster Schritt nach einer Rechnung, BE.15). Gewinnt
 // der Gegner entlang der Zeile des Zugs nichts (verpasste Chance, Stellung verschlechtert; verpasst wie BE.14), keine Folge stiller
 // Züge, sondern KARTE.chanceGrund und der beste Weg als Zeile mit Pfeil; dafür vorab alle Züge vor dem Zug (dieselbe Rechnung wie „Mehr“).
-// Sicher: eine Rechnung mit allen Zügen nach dem Zug; daraus die stärkste Antwort des Gegners auf dem Brett (antwortZeig, BE.25) und
-// der Grund, warum der Zug hält: die Antwort, die gefährlich aussieht (Wl.verlockende), mit ihrer Widerlegung als Folge; gibt es
-// keine, Grund und Ergebnis der stärksten Antwort entlang ihrer Zeile. stat: Satz der Karte danach (Quelle, Monat). Hinter „Mehr“
+// Sicher (BE.32, nach richtigem wie falschem Urteil): eine Rechnung mit allen Zügen nach dem Zug; daraus in dieser Reihenfolge, was der
+// Zug leistet („Dein Zug: …“, beim stillen Zug die Absicht), warum die naheliegenden Schläge und Schachs des Gegners nichts gewinnen
+// (schlaege; der erste verlockende mit seiner Widerlegung als Folge; gibt es keine, KARTE.keinSchlag), die stärkste Antwort des
+// Gegners auf dem Brett (antwortZeig, BE.25), wie du danach stehst und dein nächster Zug mit Grund und Pfeil. Jeder Satz mit einem Zug
+// des Gegners nennt ihn (wer, KARTE.gegner). stat: Satz der Karte danach (Quelle, Monat). Hinter „Mehr“
 // Gesamtlage und Rangliste vor dem Zug und „Eigene Idee prüfen“. Ist die Partie nach dem Zug vorbei, gibt es nichts zu erklären.
+// BE.32: Naheliegende Schläge und Schachs des Gegners nach dem sicheren Zug m (w = Werte nach m, alle Züge, aus Sicht des Gegners):
+// jeder Schlag auf das Feld des Zugs und alles, was Wl.naheliegend nennt; Schläge nach dem Wert der Figur vor Schachs, höchstens
+// VERLOCKEND_MAX, die verlockenden immer zuerst ausgewählt (sie tragen die Widerlegung) und zuletzt gezeigt. t: 'verlockend' (Wl.verlockende: verliert mindestens VERLOCKEND_CP; Satz mit verlockendSatz), 'zurueck' (holt nur
+// zurück, was der Zug nahm), 'nichtsGewinn'. Material entlang der Zeile ab fen gezählt, vor dem Zug: sonst hieße das Zurückschlagen
+// „gewinnt einen Bauern“. Gewinnt der Gegner entlang der Zeile doch Material, fällt der Zug weg, statt dass ein Satz lügt.
+// -> {l:[{san, uci, cp, t, verlust?}], n: Zahl der Schläge und Schachs vor dem Wegfallen (0: KARTE.keinSchlag)}
+// Satz zum eigenen Zug san auf fen (weiter = dein Zug danach, für 'vor'): Bausteine wie ein Schritt der Folge; ohne Baustein die Absicht
+// („Sf3. Du entwickelst den Springer.“) statt „ist ein stiller Zug“, wo es eine gibt
+function zugSatz(fen,san,weiter=null){const b=Wl.bausteine(fen,san,weiter??null,true),a=!b.length&&Wl.absichtSatz(Wl.absicht(fen,san));return a?`${de(san)}. ${a}`:de(Wl.satz({fen,san,b}))}
+const WERT={p:1,n:3,b:3,r:5,q:9,k:0};
+function schlaege(fen,m,w){const fl=Wl.flach(m.after),V=Wl.verlockende(m.after,w,null),vz=new Map(V.map(v=>[v.uci,v]));
+ const K=w.z.map(e=>({e,z:Wl.zug(m.after,e.uci)})).filter(({e,z})=>vz.has(e.uci)||(z.captured||/[+#]$/.test(z.san))&&(z.captured&&z.to==m.to||Wl.naheliegend(m.after,e.uci,fl)));
+ const rang=z=>z.captured?WERT[z.captured]*10:1,lv=[],lo=[],max=Wl.K.VERLOCKEND_MAX;
+ for(const {e,z} of K.sort((x,y)=>rang(y.z)-rang(x.z))){if(vz.has(e.uci)){lv.push({...vz.get(e.uci),t:'verlockend'});continue}
+  if(Wl.vorschau(fen,[Wl.uci(m),...e.pv],Wl.K.FOLGE_MAX+1).n<0)continue;
+  lo.push({san:e.san,uci:e.uci,cp:e.cp,t:z.captured&&m.captured&&z.to==m.to?'zurueck':'nichtsGewinn'})}
+ return{l:[...lo.slice(0,Math.max(0,max-lv.length)),...lv.slice(0,max)],n:K.length}}
 async function urteilErklaer(fen,m,fehler,{stat=null,c=new Map()}={}){const halt=F=>{if(F)F.halt=true},back={fen,last:null};
  const alle=f=>rechnend(()=>rechner(URTEIL_BIS,c)(f,{alle:true})).catch(sonst(null)).then(r=>(alive(),r?.length?{r,w:Wl.lies(f,r)}:null));
  const folgeAb=async(z,o,b)=>{let F=null;try{if(await rechnend(()=>(F=stueckweise(z.after,rechner(URTEIL_BIS,c))).schritt(0))){alive();await folgeZeig(z,F,b,'Weiter',o);return true}}finally{halt(F)}alive();return false};
@@ -389,9 +413,13 @@ async function urteilErklaer(fen,m,fehler,{stat=null,c=new Map()}={}){const halt
  if(fehler){const V=await alle(fen),b=V&&verpasst({w:V.w,uci:Wl.uci(m)},m)&&Wl.zug(fen,V.w.z[0].uci);
   if(b){ank=0;say(KARTE.chanceGrund,'');say(KARTE.best,'stat');say(zeile(fen,V.w.z[0].pv,{nichts:true}),'');B.set(fen);B.arrows([[b.from,b.to]])}
   else if(!await folgeAb(m,{},back))await antwortZeig(m.after)}
- else{const A=await alle(m.after);await antwortZeig(m.after,A?.r[0]);
-  if(A?.w.z.length){const w=A.w,v=Wl.verlockende(m.after,w,w.z[0].uci)[0],vm=v&&Wl.zug(m.after,v.uci);ank=0;
-   if(vm){say(de(Wl.verlockendSatz(w,v)),'');await folgeAb(vm,{schluss:Wl.FEST.waere.replace('{zug}',vm.san)},{fen:m.after,last:m})}else say(zeile(m.after,w.z[0].pv,{nichts:true}),'')}}
+ else{const A=await alle(m.after),w=A?.w,b=w?.z[0];ank=0;say(`${KARTE.deinZug} ${zugSatz(fen,m.san,b?.pv[1])}`,'');
+  if(b){const S=schlaege(fen,m,w);let F=false;if(!S.n)say(KARTE.keinSchlag,'');
+   for(const v of S.l){const vm=Wl.zug(m.after,v.uci);if(v.t!='verlockend'){say(`${KARTE.gegner} ${de(KARTE[v.t].replace('{zug}',vm.san))}`,'');continue}
+    say(`${KARTE.gegner} ${de(Wl.verlockendSatz(w,v))}`,'');if(!F){F=true;await folgeAb(vm,{schluss:KARTE.waereGegner.replace('{zug}',vm.san),ich:m.color},{fen:m.after,last:m});B.set(m.after,{last:m})}}}
+  await antwortZeig(m.after,A?.r[0]);
+  if(b){ank=0;say(KARTE['danach '+Wl.wort(-b.cp)],'');const zb=Wl.zug(m.after,b.uci),n=zb&&b.pv[1]&&Wl.zug(zb.after,b.pv[1]);
+   if(n){say(`${KARTE.naechster} ${zugSatz(zb.after,n.san,b.pv[3])}`,'');B.arrows([[n.from,n.to]])}}}
  if(stat)say(stat,'stat',null);
  if(await choose([['Mehr','m'],['Weiter','w',1]])!='m'){alive();return}alive();
  const V=await alle(fen);B.set(fen);rangZeig(V?.w,Wl.uci(m));
