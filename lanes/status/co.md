@@ -123,8 +123,16 @@
   „Autopilot“, „deine Hand“, „Halt“ (PLAN 21.5: die Falle wird nicht angekündigt). Lektionstexte mit „Er“ für den Gegner bleiben,
   wie sie in der Lektion stehen.
 
+- **Vorrat als erste Quelle** (df619a3, Antwort co-weiter): `vorratQuellen(pakete)` in `coachpartie.js` (einziger Zugriff auf die Pakete)
+  → `wert(fen)` (alle eingeordneten Züge als Zeilen: Wert der Stellung aus Sicht des Ziehenden minus `d`, Zeile = Zug + `f` bzw. `weg()`),
+  `vorrat(fen)` (Gegnerzüge ab 2 % oder Falle, eigene Stellungen nie) und `vorrat(fen, {bester:true})` (nach Baum und Büchern, vor Stockfish).
+  `zeilen()` vergleicht unter den ersten drei, ein Zug weiter hinten bekommt seinen Wert aus dem Rest (keine Rechnung); unspielbare Folge = kein Wert.
+  `mitVorrat(q, start)` in `coachpartie-lauf.js` lädt je System (`london`, `caro`, `slav`→`slaw`), Fallen-Runde nach Farbe; fehlt ein Paket, bleibt alles wie bisher.
+  `app.js` `coLauf` ruft es (Zeichen, keine neue Zeile); `vorrat.js` in der sw.js-Liste. Pflichtfall mit `vorrat/london.json`: dxe5 bester, e3 ungenau,
+  c4 Fehler ohne Rechnung, Lf4 rechnet nur die Stellung danach (Autopilot bleibt). 6 Tests (`tests/coachpartie-vorrat.test.mjs`).
+- **CO.9 abgehakt**: (f) liegt laut Antwort bei zg (9ad4865 auf main). main hereingeholt (TE.7 jetzt feste Obergrenze), Gate grün (964, check ok).
+
 ## Nächster Schritt
 
 CO.5 Vertiefen an jeder Stelle (Zeile „Warum?“, „Andere Variante“, „Was wäre, wenn …“, „Selbst spielen“, „Weiter“ als Funktion; in
-Coach-Partie und Fallen-Runde). CO.9 bleibt offen, bis `zgRoll` den neuesten Satz vor der Vorführung älterer Blasen hält; dann im Browser
-den Pflichtfall bis zum Abschluss wiederholen und CO.9 abhaken.
+Coach-Partie und Fallen-Runde), dabei Gründe `r` des Vorrats nutzen. Danach CO.6, CO.7.
