@@ -24,9 +24,11 @@ Bauskript nach dem Muster `/tmp/kl01/bau.mjs` (übernimmt vorhandene `sf`), dana
 - Fachwörter beim ersten Mal erklärt: Linie, Reihe, Schräge, schlagen, angreifen, Schach, Matt, Patt, Rochade, en passant.
 - Jedes Spiel mit Stockfish (Tiefe 30) erreichbar; „mehr“-Spiele mit echter Beute (lose Bauern, Figur), Läufer und Springer mit
   eigenen Bauern, damit der Gewinn auch ein Vorteil ist.
-- Neue Prüfung im Test: Die Seite, die nicht am Zug ist, steht nie im Schach. Sie fand vier ungültige Stellungen in Stufe 2 und 3
-  (wert-1-zeig, drohung-1-zus, drohung-1-a2, mattdame-2-a1/a2) und zwei in der Prüfung (drohung-3, mattdame-3); alle neu gestellt,
-  Lösungen mit `soll()` neu bestimmt (keine davon mit Stockfish-Bewertung). Stockfish lehnt solche Stellungen ab, chess.js nicht.
+- Neue Prüfungen im Test: Die Seite, die nicht am Zug ist, steht nie im Schach; die Seite am Zug nur in Lektionen und Aufgaben zu
+  Schach, Abwehr, Matt, Patt. Gefunden: fünf ungültige Stellungen in Stufe 2 und 3 (wert-1-zeig, drohung-1-zus, drohung-1-a2,
+  mattdame-2-a1, mattdame-2-a2), zwei in der Prüfung (drohung-3, mattdame-3) und `koenig-1-spiel` (Doppelschach durch Bauern);
+  alle neu gestellt, Lösungen mit `soll()` neu bestimmt. Stockfish lehnt solche Stellungen ab, chess.js nicht. Das Doppelschach in
+  `schach-1-a3` ist ein erreichbares Abzugsschach (Turm e7, Springer f3).
 - Feste Texte Stufe 0 und 1: 262 (221 verschiedene, 343 Sätze), noch nicht vertont.
 
 ## KL.3 Lektionen Stufe 2 und 3 (kinder/stufen.js, kinder/stufen/2.json, 3.json)

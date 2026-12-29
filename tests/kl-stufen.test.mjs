@@ -10,7 +10,7 @@ const STUFEN=[0,1,2,3],D=Object.fromEntries(STUFEN.map(n=>[n,lies(S.DATEIEN[n])]
 const alle=()=>STUFEN.flatMap(n=>D[n].l.map(L=>({n,L})));
 const schritte=()=>alle().flatMap(({n,L})=>L.schritte.map(s=>({n,L,s})));
 const FELD=/^[a-h][1-8]$/,ARTEN=['zeig','zusammen','allein','spiel'];
-const FELDREGEL=['turm','laeufer','dame','koenig','springer','bauer','schach','abwehr','ungedeckt','deckt','eigen','drohung'],WAHLREGEL=['matt','patt'];
+const FELDREGEL=['turm','laeufer','dame','koenig','springer','bauer','schach','abwehr','ungedeckt','deckt','eigen','drohung'],WAHLREGEL=['matt','patt'],SCHACHREGEL=['schach','abwehr','matt','patt'];
 // Lektionen je Thema: eine in Stufe 0 und 1 (je Figur und Regel), zwei in Stufe 2 und 3
 const MIN={0:1,1:1,2:2,3:2};
 const stellung=f=>f.split(' ').slice(0,4).join(' ');
@@ -29,8 +29,9 @@ test('Lektion: zeigen, zusammen, allein, Spiel in dieser Reihenfolge; mindestens
   assert.ok(a.filter(x=>x=='allein').length>=3,L.id);assert.ok(a.length>=5&&a.length<=10,L.id)}
  for(const {L,s} of schritte()){assert.ok(s.id.startsWith(L.id+'-'),s.id);assert.ok(!ids.has(s.id),s.id);ids.add(s.id)}});
 
-test('Stellungen gültig (nur die Seite am Zug darf im Schach stehen), Züge zum Vorspielen erlaubt, Pfeile und Felder echte Felder, Seite stimmt',()=>{
- for(const {s} of schritte()){const c=new Chess(s.fen),er=c.turn()=='w'?'b':'w';assert.ok(['w','b'].includes(s.seite),s.id);
+test('Stellungen gültig (nur die Seite am Zug darf im Schach stehen, und nur bei Schach, Abwehr, Matt, Patt), Züge zum Vorspielen erlaubt, Pfeile und Felder echte Felder, Seite stimmt',()=>{
+ for(const {L,s} of schritte()){const c=new Chess(s.fen),er=c.turn()=='w'?'b':'w';assert.ok(['w','b'].includes(s.seite),s.id);
+  if(c.isCheck())assert.ok(SCHACHREGEL.includes(L.thema),s.id+': Seite am Zug steht im Schach, Thema '+L.thema);
   assert.ok(!c.isAttacked(c.findPiece({type:'k',color:er})[0],c.turn()),s.id+': König der Seite, die nicht am Zug ist, steht im Schach');
   if(s.art!='zeig')assert.equal(s.seite,c.turn(),s.id+' seite');
   for(const m of s.zuege||[])assert.ok(c.move(m),s.id+' '+m);
