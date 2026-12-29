@@ -142,3 +142,41 @@ test('KZ.9 (e) Rückmeldung: lange Erklärung bei k8 in Blasen zu höchstens zwe
  const log=[],c={B:{set(){},arrows(){},hint(){}},say:t=>log.push(t),ask(){}};
  L.rueckmeldung(c,a,{ok:true,eingabe:1},'k8');assert.deepEqual(log,['Richtig. Eins ist so.','Zwei ist so. Drei ist so.']);
  log.length=0;L.rueckmeldung(c,a,{ok:true,eingabe:1},'k11');assert.deepEqual(log,['Richtig. Eins ist so. Zwei ist so. Drei ist so.'])});
+
+// Satzliste für die Vertonung: unabhängig vom Sammler die echten Abläufe spielen (je Aufgabe Fehlversuche ohne grund(), dann richtig bzw.
+// gezeigt) und jeden gesprochenen Text mit voice.js segments() gegen die Liste prüfen
+test('KZ.9 Satzliste: jeder feste Text, den Lektionen (Stufen 0–3) und Prüfung sprechen, setzt sich aus der Liste zusammen',async()=>{
+ const V=await import('../voice.js'),St=await import('../kinder/stufen.js'),P=await import('../kinder/pruefung.js'),{Chess}=await import('../chess.js');
+ for(const n of [0,1,2,3,4,5])St.laden(n,JSON.parse(fs.readFileSync(new URL('../'+St.DATEIEN[n],import.meta.url),'utf8')));
+ const r=await L.festeSaetze({S:St,pruefung:PR},'k8'),alle=Object.values(r.bereiche).flat(),has=new Set(alle.map(V.norm));
+ assert.deepEqual(Object.keys(r.bereiche),['oberflaeche','pruefung','partie','stufe0','stufe1','stufe2','stufe3']);
+ assert.equal(has.size,alle.length,'keine Dublette');assert.ok(alle.length>800,'Zahl: '+alle.length);
+ assert.ok(alle.every(s=>V.sentences(s).length===1),'ein Clip je Stück, geschnitten wie voice.js');
+ const fehlt=new Set,pruefe=t=>{if(t&&!V.segments(t,k=>has.has(k)))fehlt.add(t)};
+ // falsche Antwort ohne grund(): ein Zug außerhalb der Lösung, keine Felder, beim Wählen eine Antwort, zu der grund() nichts sagt
+ const falsch=a=>{if(a.art==='zug'){const o=x=>x.replace(/[+#?!]/g,''),m=new Chess(a.fen).moves({verbose:true}).find(m=>!a.ziel.map(o).includes(o(m.san))&&!m.promotion);return m?{san:m.san}:null}
+  if(a.art==='felder')return{felder:[]};const i=a.wahl.findIndex((_,i)=>i!==a.ziel&&!L.grund(a,i,'k8'));return i<0?null:{wahl:i}};
+ const recht=a=>a.art==='zug'?{san:a.ziel[0]}:a.art==='felder'?{felder:a.ziel}:{wahl:a.ziel};
+ let lektionen=0;
+ for(const n of [0,1,2,3])for(const lk of St.lektionen(n,'k8')){lektionen++;const zuege=[],nach=[];
+  for(const s of lk.schritte){const a={...s,art:L.eingabeArt(s)};if(s.art==='spiel'){zuege.push('fertig');continue}if(s.art==='zeig'||s.ziel==null)continue;
+   const f=falsch(a);if(s.art==='zusammen'){if(f)zuege.push(f);zuege.push(recht(a))}else if(f){zuege.push(f,f,f);nach.push(recht(a))}else zuege.push(recht(a))}
+  zuege.push(...nach);
+  const S={STUFEN:[{id:n,titel:T('Probe'),themen:[lk.thema]}],lektionen:s=>s===n?[lk]:[]},log=[];let knoepfe=[],zug=null;
+  const st=speicher({[Zu.sk(K.STAND)]:JSON.stringify({v:1,einstieg:'ja',pruefung:null,stufe:n,fertig:{}})});
+  const B={el:{addEventListener:(t,f)=>{B.tip=f},removeEventListener:()=>{B.tip=null}},set(){},arrows(){},hint(){},at:e=>e.sq,draw(){},can:null};
+  const druecke=t=>knoepfe.find(x=>x[0]===t)[1]();
+  const kind=()=>{const w=zuege.shift();assert.ok(w!==undefined,lk.id+': keine Antwort mehr vorgesehen');if(w==='fertig')return druecke(L.KNOPF.aufhoeren);if(w.san)return zug({m:{san:w.san}});
+   if(w.felder){for(const sq of w.felder)B.tip({sq,preventDefault(){}});return druecke(L.KNOPF.pruefen)}return knoepfe[w.wahl][1]()};
+  const c={B,say:(t,k,v)=>{if(v!==null)log.push(t)},ask:(t,_,v)=>{if(v===undefined)log.push(t);else if(v)log.push(v)},pause:async()=>{},alive:()=>{},tab:()=>{},start:(t,fn)=>fn(),
+   acts:l=>{knoepfe=l.filter(Boolean);if(knoepfe.some(x=>x[0]===L.KNOPF.spaeter))setTimeout(kind,0)},input:()=>new Promise(r=>{zug=r}),choose:async l=>l.find(x=>x[2])?.[1]??l[0][1]};
+  await L.lektion({app:()=>c,S,gruppe:'k8',st,rate:()=>1,jetzt:()=>Date.UTC(2026,11,29,9),rng:()=>0,seite:()=>{}});
+  assert.equal(zuege.length,0,lk.id+': alle Antworten verbraucht');log.forEach(pruefe)}
+ assert.ok(lektionen>=30,'Lektionen: '+lektionen);
+ // Prüfung: Frage, Tipp und Rückmeldung (richtig und falsch ohne grund())
+ P.laden(PR);for(const x of PR.a){const a=P.aufgabe(x.id),out=[];const c={B:{set(){},arrows(){},hint(){},draw(){}},say:t=>out.push(t),ask:t=>out.push(t)};
+  out.push(K.tx(a.text,'k8'),K.tx(a.hilfe,'k8'));L.rueckmeldung(c,a,{ok:true},'k8');const f=falsch(a);
+  if(f)L.rueckmeldung(c,a,{ok:false,eingabe:f.san??f.felder??f.wahl},'k8');out.forEach(pruefe)}
+ // Startseite für jede Lektion und Schlusssätze der Prüfung ohne Themenliste
+ for(const s of St.STUFEN.slice(0,4))pruefe('Wir starten mit: '+K.tx(s.titel,'k8')+'.');
+ assert.deepEqual([...fehlt].slice(0,8),[],fehlt.size+' Texte ohne Clips')});

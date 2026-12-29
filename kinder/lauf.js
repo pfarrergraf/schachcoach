@@ -431,3 +431,32 @@ async function zeigeTeil(c,t,farbe){const B=c.B;B.set(t.fen,{side:farbe});B.arro
  const ok=t.probe==='schlagen'?x?.nach===t.ziel&&x.netto>=2:!!x&&x.netto>=t.schwelle&&!G.geschenkt(t.fen,x.uci);
  if(ok)return c.say(t.probe==='schlagen'?PSATZ.besserSchlag:PSATZ.besser,'good');
  B.set(t.fen,{side:farbe});B.arrows(t.pfeile||[]);B.hint(t.felder||[]);c.say(PSATZ.nichtBesser)}
+
+// ---------- Feste Kindersätze für die Vertonung (KZ.9). Gesammelt werden die Texte so, wie die Abläufe sie sprechen (zusammengesetzt wie in
+// rueckmeldung, allein, zusammen, spiel und am Schluss der Lektion), dann geschnitten wie voice.js (sentences(): auch am Doppelpunkt), ein
+// Clip je Stück, ohne Dubletten (norm). Jedes Stück zählt im ersten Bereich, in dem es vorkommt. d: {S (stufen.js mit geladenen Stufen),
+// pruefung (pruefung.json)}; g: Gruppe (Pilot k8). → {bereiche:{oberflaeche, pruefung, partie, stufe0…}, texte (die gesprochenen Texte)}.
+// Nicht fest und darum über die Sprachausgabe des Geräts (kz-q1): Sätze mit grund() (Felder aus der Stellung), spielErgebnis(), die
+// Themenliste im Ergebnis der Prüfung („Das klappt schon: …“) und die Warnungen von G.warnung (KG; Texte nicht exportiert).
+export async function festeSaetze({S,pruefung},g='k8',stufen=[0,1,2,3]){const{sentences,norm}=await import('../voice.js');
+ const bereiche={},texte=[],da=new Set,fl=o=>typeof o=='string'?[o]:Object.values(o).flatMap(fl);
+ const add=(b,...l)=>{const z=bereiche[b]??=[];for(const t of l.filter(Boolean)){texte.push(t);for(const s of sentences(t)){const k=norm(s);if(k&&!da.has(k)){da.add(k);z.push(s)}}}};
+ const loes=a=>a.art==='wahl'?' '+SATZ.loesung+' '+tx(a.wahl[a.ziel],g)+'.':'';
+ // Rückmeldungen einer Aufgabe (Prüfung: rueckmeldung; Lektion: allein und zusammen) ohne die Teile mit grund()
+ const antworten=(b,a,lektion)=>{const w=tx(a.warum,g),hi=tx(a.hilfe,g);add(b,tx(a.text,g),hi,mitLob(w));
+  if(!lektion)return add(b,SATZ.falsch+loes(a)+(w?' '+ohneLob(w):''));
+  add(b,SATZ.falsch,SATZ.nochmal,SATZ.hilfe+(hi?' '+hi:''),SATZ.zeigen+loes(a)+(w?' '+ohneLob(w):''))};
+ const ohneLeben={einstieg:null,pruefung:null,stufe:null,fertig:{}};
+ add('oberflaeche',SATZ.frage,SATZ.nein,naechster(ohneLeben,S,g).satz,naechster({...ohneLeben,einstieg:'ja',pruefung:{}},S,g).satz,
+  naechster({...ohneLeben,einstieg:'ja',pruefung:{ergebnis:{}},stufe:S.STUFEN.at(-1).id,fertig:Object.fromEntries(S.STUFEN.flatMap(s=>S.lektionen(s.id,g)).map(l=>[l.id,1]))},S,g).satz,
+  'Das ist dein Weg.','So schnell spreche ich jetzt.',...Object.values(BALD));
+ add('pruefung',SATZ.los,SATZ.weiter,SATZ.spaeter,SATZ.fehlt,'Wir fangen ganz vorne an.','Zuerst lernst du, wie die Figuren ziehen.','Als Nächstes lernst du die Eröffnung.',
+  ...S.STUFEN.map(s=>'Wir starten mit: '+tx(s.titel,'k8')+'.'));
+ for(const a of pruefung.a){const t=pruefung.t[a.thema]||{};antworten('pruefung',{art:t.art,text:a.text||t.text,hilfe:a.hilfe||t.hilfe,warum:a.warum||t.warum,wahl:t.wahl,ziel:a.ziel},false)}
+ add('partie',...fl(PSATZ),...fl(SSATZ),PSATZ.staerker,PSATZ.schwaecher);
+ for(const n of stufen){const b='stufe'+n,fertig={};add(b,SATZ.frueher,SATZ.neu,SATZ.gleich,SATZ.abbruch,SATZ.spaeter);
+  for(const L of S.lektionen(n,g)){add(b,naechster({...ohneLeben,einstieg:'ja',pruefung:{ergebnis:{}},stufe:n,fertig},S,g).satz);fertig[L.id]=1;
+   for(const s of L.schritte){if(s.art==='zeig'||s.art==='zusammen'&&s.ziel==null)add(b,tx(s.text,g));else if(s.art==='spiel')add(b,tx(s.text,g),SSATZ.besser);
+    else antworten(b,{...s,art:eingabeArt(s)},true)}
+   add(b,SATZ.gelernt+' '+tx(L.ziel,g).replace(/[.!]$/,'')+'.')}}
+ return{bereiche,texte}}
