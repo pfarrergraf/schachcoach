@@ -1,24 +1,18 @@
 {
   "lane": "zg",
-  "ready": "437ed41ae46fad5b39f783d7fd5dc60a571ec485",
-  "ready_base": "e90ee7da8e6c9d02070bc7bb17a125e7bad6949e",
+  "ready": "3b899d6433361fce6ee039cc8078fb0fb46d18bb",
+  "ready_base": "12b0ac2",
   "done": false,
   "waits_on": [],
   "wiring": [
     "voice.js: Signal für den Takt der Vorführung: beim Start jedes Clips in pump() melden, welcher Teil des Texts t jetzt gesprochen wird – als Zeichenposition in t (bevorzugt) oder als Index in sentences(t), z. B. opt.onseg?.(t, pos). Ein Clipindex reicht nicht: segments() fasst Sätze zusammen und teilt Sätze mit Zügen. speak/norm bleiben unverändert. Bis dahin schätzt app.js die Dauer (62 ms je Zeichen ÷ Tempo) und wartet am Ende auf V.quiet(). (etwa 2 Zeilen)",
     "voice.js (ZG.8): Anhalten statt Verstummen – export function pause(){el?.pause()} und export function resume(){el?.play().catch(()=>{})} (onpause beendet den Clip nur bei g!=gen, ein einfaches Anhalten ist also sicher). Dann ruft zgPause in app.js V.pause()/V.resume() statt V.hush(), und die Stimme läuft nach „Weiter“ mit. Bis dahin verstummt sie bei Pause, die Vorführung läuft danach still weiter. (etwa 2 Zeilen)"
   ],
-  "questions": [
-    {
-      "id": "zg-q1",
-      "text": "Rollen im Verlauf: BE.8 (tests/be.test.mjs) verlangt, dass nach einem Zug nie weiter als bis zur ersten neuen Blase gerollt wird; der Befund zg-tipp verlangt, dass nach jeder Ausgabe die neueste ganz sichtbar ist. Umgesetzt: BE.8 geht vor (die neueste wird ganz gezeigt, solange die erste neue Blase dabei oben bleibt). Soll stattdessen immer die neueste gewinnen? Dann muss be BE.8 ändern; in zgRoll (app.js) entfällt nur die Zeile mit ank.",
-      "since": "2026-12-29"
-    }
-  ],
-  "next": "ZG.8 bereit (Leiste #zgl: Zurück/Pause/Vor satzweise in der Vorführung, Tempo 1×/1,5×/2× für Stimme, Bilder und Wartezeiten, Überspringen bis zum nächsten Schritt des Lernenden; pause()/still() unterbrechbar über zgWarte; Tests tests/zeigen-tempo.test.mjs; im Browser mit und ohne Überspringen verglichen: gleiche Stellung, 7,6 s → 1,4 s; board.js meldet can an onwarte). main (e90ee7d) hereingeholt, TE.7 GRUND app.js 49094 (ZG.8 +1152, dazu +27 für VT.8, dort nicht nachgezogen), style.css 7070. Weiter: ZG.9 – Kurzfassung für Bekanntes: Zähler beim vorhandenen Lernstand (lernen.js/LZ ansehen, keine zweite Buchführung), nach drei Mal gezeigt und seither richtig gelöst nur erster Satz + Knopf „Ausführlich“; „Das kann ich schon“ springt in geführten Folgen zum nächsten Schritt, der noch nicht sitzt; nach Fehler wieder vollständig. Danach ZG.10, ZG.5 (warumFrage in kette.js soll die Stellung vor dem gefragten Zug an say() übergeben). C/FASSUNG in sw.js und app.js nicht anfassen; sw.js nur Dateiliste. Wächst app.js, GRUND['app.js'] in tests/te.test.mjs nachziehen. In app.js liegen die ZG-Stücke zwischen say() und const ask= (die BE.8- und zg-tipp-Tests schneiden dort aus: neue Namen, die pause/input/say benutzen, dort definieren). Vor ready: main hereinholen, Gate im Vordergrund mit timeout 600000. Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978, Skript /tmp/zgpw/z8.mjs als Vorlage (playwright-core aus /mnt/c/ai/1x1/node_modules, chromium_headless_shell-1255).",
+  "questions": [],
+  "next": "zg-q1 bereit (Merge-Commit 3b899d6 auf main 12b0ac2): zgRoll wendet den BE.8-Anker nur an, wenn keine Vorführung läuft (zgL) und die Stimme schweigt (zgTon, Verstummen über V.quiet rollt erneut); Ende einer Vorführung rollt zur neuesten Blase (Befund co CO.9 f: ältere Auto-Vorführung ließ den letzten Satz unter den Knöpfen), mit Anker höchstens bis zu ihm. Tests: tests/zeigen-einbau.test.mjs, tests/zeigen-tempo.test.mjs (letzter Test), TE.7 GRUND app.js 49257. Nicht im Browser geprüft; co soll CO.9 (f) wiederholen. Weiter: ZG.9 – Kurzfassung für Bekanntes: Zähler beim vorhandenen Lernstand (lernen.js/LZ ansehen, keine zweite Buchführung; co zählt bis dahin je Lauf, siehe lanes/status/co.md Annahmen), nach drei Mal gezeigt und seither richtig gelöst nur erster Satz + Knopf „Ausführlich“; „Das kann ich schon“ springt in geführten Folgen zum nächsten Schritt, der noch nicht sitzt; nach Fehler wieder vollständig. Danach ZG.10, ZG.5 (warumFrage in kette.js soll die Stellung vor dem gefragten Zug an say() übergeben). C/FASSUNG in sw.js und app.js nicht anfassen; sw.js nur Dateiliste. Wächst app.js, GRUND['app.js'] in tests/te.test.mjs nachziehen (gzip-Differenz). In app.js liegen die ZG-Stücke zwischen say() und const ask= (BE.8- und zg-tipp-Tests schneiden dort aus). Vor ready: main hereinholen, Gate im Vordergrund mit timeout 600000. Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978, Vorlage /tmp/zgpw/z8.mjs (falls noch da; playwright-core aus /mnt/c/ai/1x1/node_modules, chromium_headless_shell-1255).",
   "round": {
-    "turns": 85,
-    "minutes": 75,
-    "account": "c1"
+    "turns": 40,
+    "minutes": 35,
+    "account": "c3"
   }
 }
