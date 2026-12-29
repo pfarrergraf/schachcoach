@@ -1,7 +1,7 @@
 {
  "lane": "ma",
- "ready": "58eddeb",
- "ready_base": "b8a6147",
+ "ready": "62a389e0cd",
+ "ready_base": "3c0591211f",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -10,8 +10,8 @@
  "questions": [],
  "next": "MA.4 Liste der Aufnahmen nach der Partie und unter „Ich“: Datum, Dauer, Übergabestand aus speicher().liste(); anhören (speicher().ton(id) als Blob mit mime); löschen mit Rückfrage (speicher().loeschen); „An den PC geben“ über navigator.share({files}) mit verschlüsselter Datei (M.packen(kopf, ton) → M.verschluesseln(paket, pub), Name M.dateiname(new Date(beginn))), sonst Download; danach uebergeben:true im Satz (speicher().merke); Speicherbedarf (Summe der Stücke, navigator.storage.estimate). Funktionen in mitdenken-lauf.js mit Parametern für Fakes, Haken in app.js klein (Ich-Seite, nach Md.aus in game/ernstGame ein Hinweis). Tests tests/ma-liste.test.mjs mit den Attrappen aus tests/ma-fakes.mjs. MIME-Texte mit Schrägstrich nur per Edit/Write schreiben (Hook).",
  "round": {
-  "turns": 75,
-  "minutes": 80,
+  "turns": 12,
+  "minutes": 10,
   "account": "c1"
  }
 }
