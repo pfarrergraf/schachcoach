@@ -2,6 +2,7 @@ import * as Pr from './profil.js';import * as Ln from './lernen.js';import * as 
 import * as Li from './lichess.js';import * as Pa from './partien.js';import * as Pl from './plan.js';import {verdichte,quote,regel,deName,denkName,kompetenzStand,kompetenzHtml,kurPlan,kurVerlauf,kurVerlaufHtml,mitProfil} from './meine.js';import {kompetenzenFehler,ladeModell as kmLade,AKTIV,KOMPETENZEN} from './kompetenz.js';import {REGELN,ziehe,werte,mitPruefung,mitAntwort,paar,MIT_PAAREN} from './transfer.js';import {ART} from './muster.js';import {MATTS,zufall,reicht} from './matt.js';
 import {Chess} from './chess.js';import {Board,tick,opt as BO} from './board.js';import {analyse as rechne,warm} from './engine.js';
 import * as V from './voice.js';import {repertoire,endgame,pieces,planKeys,endKeys,critical,tipKey,summary} from './coach.js';import {satz,URSACHE_FRAGE,BE,KARTE} from './saetze.js';import {SELBST,selbst as selbstAuskunft,auskunftGilt} from './diagnose.js';import {ENDSPIELE} from './endspiele.js';
+import * as Vt from './vertiefung.js';
 import {LESSONS,PATH,REP} from './lessons.js';import * as Vr from './varianten.js';import {de,principle,line as pvLine,mv,THEME,NAME} from './explain.js';
 const $=s=>document.querySelector(s),key=f=>f.split(' ').slice(0,4).join(' '),wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=()=>ymd(new Date()),rnd=a=>a[Math.random()*a.length|0];
@@ -38,6 +39,11 @@ const pcKarten=async alt=>{await lernen().catch(()=>{});const n=LZ?profilKarten(
 function profilKarten(alt){const m=S.mist.length;S.mist=S.mist.filter(x=>!x.pf);const n=Ln.profilAbgleich(LZ,Pr.profil(),alt,{eigen:new Set(S.mist.map(x=>key(x.fen)))});if(n||m!=S.mist.length)save();return n}
 // ---------- Bühne
 const B=new Board($('#board')),fin=on=>$('#stage').classList.toggle('fin',on);
+// VT.3 (vertiefung.js): Name der Eröffnung beim ersten Erreichen als Zeile über dem Text, einmal gesprochen; Antippen öffnet die Karte
+let VTN=null;const vtEl=document.createElement('button');vtEl.id='vtname';vtEl.hidden=true;$('#talk').before(vtEl);const vtAn=()=>{VTN={run,schon:new Set};vtEl.hidden=true;opens().catch(()=>{})};
+{const set=B.set;B.set=function(fen,o){set.call(this,fen,o);if(VTN?.run!==run)return vtEl.hidden=true;const N=o?.last&&Vt.nameNeu(D.opens,fen,VTN.schon);if(!N)return;VTN.schon.add(Vt.nameText(N));const t=Vt.satzName(N),last=o.last,seite=this.side;
+ vtEl.textContent=Vt.nameText(N);vtEl.title=t+' Antippen: mehr dazu';vtEl.hidden=false;if((S.vmode??2)>=1)queueMicrotask(()=>V.talk(t));
+ vtEl.onclick=()=>Promise.all([need('vt','vertiefung.json',{}),human()]).then(([d,H])=>{const k=Vt.karte(d,D.opens,H,fen,{last,seite});sheet(esc(k.titel),()=>k.zeilen.map(z=>`<p class="vt-z${z.stumm?' soft':''}">${esc(de(z.t))}</p>`).join(''),()=>{})}).catch(()=>{})}}
 function start(title,fn){const id=++run;halt=null;UEBEN=null;Vr.aus();if(!since)since=Date.now();fin(false);V.hush();B.can=null;wert(null);ask('');line('');try{if(!history.state?.st)history.pushState({st:1},'')}catch{}alive=()=>{if(id!==run)throw new Stop};$('#page').hidden=true;$('#stage').hidden=false;$('#back').hidden=false;$('#nav').hidden=true;$('#title').textContent=title;$('#talk').replaceChildren();acts([]);bar(null);warm();$('#title').focus({preventScroll:true});
  return (async()=>{try{await fn();}catch(e){if(!(e instanceof Stop)){console.error(e);ask('');say(e.message||'Da ist etwas schiefgelaufen.','trap',null);acts([['Erneut versuchen',()=>start(title,fn),1],['Zurück',()=>tab(cur)]])}}})()}
 function bar(v){$('#bar').hidden=v==null;if(v!=null){$('#bar i').style.width=Math.round(v*100)+'%';$('#bar').setAttribute('aria-valuenow',Math.round(v*100))}}
@@ -73,7 +79,7 @@ async function gm(fen,san){if(S.elite===false)return'';const e=(await elite())[k
  if(mine&&mine[0]==t[0])o+=' (wie du)';else if(mine)o+=' · dein '+de(san)+': '+pct(mine[1]);else if(san)o+=' · dein '+de(san)+': unter 3 %';if(e[2]?.[0])o+=' · Carlsen: '+de(e[2][0][0]);return o}
 // ---------- Lektion
 const gel=L=>(LZ?.lek[L.id]?.n||0)>0,kd=L=>{if(!LZ)return 0;const h=Ln.tag();return(K.lek.get(L.id)||[]).filter(k=>{const c=LZ.karten[k.id];return c&&!c.fertig&&c.f<=h}).length};
-async function lesson(L){await lernen();alive();const quiz=gel(L),parts=[{line:L.line,at:0,end:L.end},...[].concat(L.alt||[])];let err=0,tips=0,steps=0;const stum=[],t0=Date.now();const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;const total=parts.reduce((a,p)=>a+p.line.length,0);let doneN=0;V.preload(L.id);await Promise.all([book(),Vr.laden()]);fin(false);const VN=Vr.lektion({B,say,ask,acts,pause,tick,analyse,book:D.book,Stop},L);
+async function lesson(L){vtAn();await lernen();alive();const quiz=gel(L),parts=[{line:L.line,at:0,end:L.end},...[].concat(L.alt||[])];let err=0,tips=0,steps=0;const stum=[],t0=Date.now();const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;const total=parts.reduce((a,p)=>a+p.line.length,0);let doneN=0;V.preload(L.id);await Promise.all([book(),Vr.laden()]);fin(false);const VN=Vr.lektion({B,say,ask,acts,pause,tick,analyse,book:D.book,Stop},L);
  const c0=new Chess();B.set(c0.fen(),{side:L.side});say((quiz?'Wiederholung. ':'')+L.title.replace(/\.$/,'')+'. '+L.idea);await choose([['Los geht’s',1,1]]);alive();
  for(const[pi,P]of parts.entries()){const c=new Chess();L.line.slice(0,P.at).forEach(x=>c.move(M(x)));
   if(P.intro){say(P.intro);B.set(c.fen(),{side:L.side});await choose([['Zweite Runde',1,1]]);alive()}
@@ -401,7 +407,7 @@ async function ursacheFragen(x){const e=X.F.find(y=>y.fen==x.fen&&y.art!='gut');
 const HILFE=['Begleiten','Anstoßen','Still'];
 const rep=()=>repertoire(LESSONS,L=>(inRep(L.group)?2:0)+(gel(L)?1:0));
 const play=async o=>{await game(o);tab('home')};
-async function game({side,fen,lvl=S.lvl,ernst}){if(ernst)return ernstGame({side,ernst,lvl});await lernen();alive();const c=new Chess(fen||undefined),names=await opens(),H=await human(),R=rep(),help=S.help,G=side=='w'&&!fen&&help<2?await begl():null;alive();
+async function game({side,fen,lvl=S.lvl,ernst}){if(ernst)return ernstGame({side,ernst,lvl});vtAn();await lernen();alive();const c=new Chess(fen||undefined),names=await opens(),H=await human(),R=rep(),help=S.help,G=side=='w'&&!fen&&help<2?await begl():null;alive();
  let prev=null,bad=[],name='',quit=false;const g={bg:new Set,say:0,lastPraise:-9,lastPlan:-9,back:0,crit:0,solved:0,row:0,fast:0,used:new Set,inBook:null,good:0,tries:{},counted:new Set};
  const no=()=>Math.floor(c.history().length/2),last=()=>c.history({verbose:true}).at(-1),nm=()=>{const n=names[c.fen().split(' ').slice(0,3).join(' ')];if(n&&n!=name){name=n;$('#title').textContent=n.slice(4)}};
  const once=k=>!g.used.has(k)&&g.used.add(k);
@@ -805,7 +811,7 @@ function koffer(g){start('Kofferpacken',async()=>{await lernen();alive();const i
   if(!await choose([['Noch eine Linie',1,1],['Fertig',0]])){alive();return tab('lessons')}alive()}})}
 // ---------- Zeig mir (folgen.js): zuschauen, der Coach erklärt auf dem Brett
 const zm=l=>`<div class="list">${l.map(f=>`<button class="les" data-zm="${f.id}"><span class="tx"><b>${esc(f.titel)}</b><small>${esc(f.kurz)}</small></span><em class="${S.zm?.[f.id]?'':'verw'}">${S.zm?.[f.id]?'gesehen':'neu'}</em></button>`).join('')}</div>`;
-function zeigMir(id){const F=Fo.FOLGEN.find(f=>f.id==id),l=Fo.FOLGEN.filter(f=>f.side==F.side),N=l[l.indexOf(F)+1];start('Zeig mir',async()=>{V.preload(F.id);const W=await need('fw','folgen-wert.json',{});alive();for(;;){await Fo.zeige({B,say,acts,bar,line,tick,alive:()=>alive(),talk:$('#talk'),hush:V.hush,quiet:V.quiet,wert:f=>wert(W[f]?.[0])},F);(S.zm??={})[F.id]=today();save();
+function zeigMir(id){const F=Fo.FOLGEN.find(f=>f.id==id),l=Fo.FOLGEN.filter(f=>f.side==F.side),N=l[l.indexOf(F)+1];start('Zeig mir',async()=>{vtAn();V.preload(F.id);const W=await need('fw','folgen-wert.json',{});alive();for(;;){await Fo.zeige({B,say,acts,bar,line,tick,alive:()=>alive(),talk:$('#talk'),hush:V.hush,quiet:V.quiet,wert:f=>wert(W[f]?.[0])},F);(S.zm??={})[F.id]=today();save();
  const v=await choose([N&&['Nächste Folge','n',1],['Noch einmal','w'],['Selbst üben','k',!N],['Fertig','x']].filter(Boolean));alive();if(v=='n')return zeigMir(N.id);if(v=='k')return koffer(F.gruppe);if(v=='x')return tab('lessons')}})}
 // ---------- Kapitel (kapitel.js): eine Variante ganz lernen, zuschauen und selbst spielen
 const KAPN=['vorstoss'],KD={},KAP_FAELLIG=st=>Object.values(st.f).flatMap(x=>Object.values(x)).filter(x=>x.t<=Ln.tag()).length;
@@ -817,7 +823,7 @@ function schrittText(x,s){const K=x.K;return s.art=='zeig'?(x.folgen.find(f=>f.i
 // Einen Schritt ausführen. s: Schritt oder null (= der nächste passende). Danach: noch einmal, weiter, fertig
 async function kapSchritt(x,s,heute){const{T,K}=x;V.preload('kap-'+K.id);for(;;){const st=kapStand(K.id),ctx=ctxKap(x);if(!s)s=Kp.naechstes(K,st,Ln.tag());fin(false);wert(null);$('#talk').replaceChildren();ask('');line('');$('#title').textContent=SCHRITT[s.art]||'Selbst spielen';let r={},w=[];
   const sta=K.stationen.find(q=>q.id==s.station),fa=s.fallen||K.fallen.filter(f=>sta?.fallen.includes(f.id)),li=K.theorie.filter(t=>K.stationen.slice(0,K.stationen.indexOf(sta)+1).some(q=>q.theorie.includes(t.id)));
-  if(s.art=='zeig'){const F=x.folgen.find(f=>f.id==s.folge)||Fo.FOLGEN.find(f=>f.id==s.folge),W=x.folgen.includes(F)?x.wert:await need('fw','folgen-wert.json',{});alive();await Fo.zeige({B,say,acts,bar,line,tick,alive:()=>alive(),talk:$('#talk'),hush:V.hush,quiet:V.quiet,wert:f=>wert(W[f]?.[0])},F);(S.zm??={})[F.id]=today()}
+  if(s.art=='zeig'){vtAn();const F=x.folgen.find(f=>f.id==s.folge)||Fo.FOLGEN.find(f=>f.id==s.folge),W=x.folgen.includes(F)?x.wert:await need('fw','folgen-wert.json',{});alive();await Fo.zeige({B,say,acts,bar,line,tick,alive:()=>alive(),talk:$('#talk'),hush:V.hush,quiet:V.quiet,wert:f=>wert(W[f]?.[0])},F);(S.zm??={})[F.id]=today()}
   else if(s.art=='blick')r=await Kp.blick(ctx,T,fa,{n:Math.min(8,fa.length*4),uhr:!!st.s[s.id]});
   else if(s.art=='spiel'||s.art=='wieder'){r=await Kp.runde(ctx,T,{ich:s.ich,fallen:fa,stufe:s.stufe},s.art=='wieder'?3:fa.length);if(s.art=='wieder'){st.w=Ln.tag();st.n=(st.n||0)+1}if(r.fen&&!new Chess(r.fen).isGameOver())w=[['Von hier weiterspielen','g']]}
   else if(s.art=='theorie'){r=await Kp.theorieSpiel(ctx,T,K.theorie.find(t=>t.id==s.linie),s.ich||K.side);w=[['Von hier weiterspielen','g']]}
@@ -854,7 +860,7 @@ const ctxB=()=>{const gesagt=new Set;return{B,say,ask,acts,input,choose,pause,al
 function bmKnopf(side){const f=FB[side],st=LZ?Bm.baumStatus(LZ,f):null;
  return`<button class="les kk" data-bm="${f}"><span class="tx"><b>Mein Repertoire</b><small>${!st||st.neu?'Alle Antworten als Baum: Abweichungen, Fallen, Übergänge. Dazu Sparring.':`Letztes Sparring vor ${st.tage} ${st.tage==1?'Tag':'Tagen'}${st.quote!=null?`, ${Math.round(st.quote*100)} % richtig`:''}`}</small></span></button>`}
 function baumStart(farbe){start('Mein Repertoire',async()=>{const T=await baumHol(farbe);alive();if(!T){say('Der Repertoire-Baum ist nicht geladen.');await choose([['Zurück',1,1]]);alive();return tab('lessons')}
- for(;;){fin(true);$('#talk').replaceChildren();ask('');line('');const w=await Bm.baumWahl(ctxB(),T,{vorgabe:bOpt()});alive();if(!w)return tab('lessons');S.baum={mehr:w.mehr,zweig:w.zweig,luecken:w.luecken};save();
+ for(;;){vtAn();fin(true);$('#talk').replaceChildren();ask('');line('');const w=await Bm.baumWahl(ctxB(),T,{vorgabe:bOpt()});alive();if(!w)return tab('lessons');S.baum={mehr:w.mehr,zweig:w.zweig,luecken:w.luecken};save();
   fin(false);$('#talk').replaceChildren();if(w.modus=='ansehen')await Bm.baumAnsehen(ctxB(),T);else if(w.modus=='sparring')await Bm.baumSparring(ctxB(),T,{mehr:w.mehr,zweig:w.zweig,luecken:w.luecken});else{const U=await need('unterschied','unterschied.json',null);alive();await Bm.musterLauf({...ctxB(),ru:U},T,{n:6})}alive();
   if(!await choose([['Noch etwas',1,1],['Fertig',0]])){alive();return tab('lessons')}alive()}})}
 function baumBericht(){if(!LZ)return'';const z=['weiss','schwarz'].map(f=>[f,Bm.baumStatus(LZ,f)]).filter(([,st])=>!st.neu);if(!z.length)return'';

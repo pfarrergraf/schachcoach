@@ -49,7 +49,7 @@ export const K={
 
 // Feste Sätze. Der Zug steht am Satzanfang oder nach einem Doppelpunkt (Stimme: segments() in voice.js). SAN bleibt englisch,
 // die Anzeige übersetzt mit de(). Der Gegner heißt Weiß oder Schwarz, nie „er“. Platzhalter: {name} {gegner} {art} {z} {titel}
-// {anteil} {zug} {n} {was} {gegen}
+// {anteil} {zug} {n} {was} {gegen} {seite}
 export const FEST={
  name:'Das ist {name}.',
  versuchZurueck:'{gegner} will {art} auf {z} zurückgewinnen.',
@@ -79,6 +79,8 @@ export const FEST={
  falleEigen:'Deine Falle: {titel}.',
  mattGegner:'Das Mattbild von {gegner}: {titel}.',
  falleGegner:'Die Falle von {gegner}: {titel}.',
+ karteZug:'Es entsteht durch den Zug von {seite}: {zug}.',
+ karteOft:'Auf dieser Spielstärke kam die Stellung in {n} Partien vor.',
 };
 
 const SEITE={w:'Weiß',b:'Schwarz'},anders=f=>f=='w'?'b':'w';
@@ -101,10 +103,16 @@ export function spiele(zuege,fen){const c=new Chess(fen),o=[];
 
 // openings.json: Schlüssel = drei Felder und Rochade ("<Brett> <Seite> <Rochade>"), Wert "ECO Eröffnung: Variante, Untervariante".
 // -> {eco, eroeffnung, variante?, ply} der letzten benannten Stellung auf dem Weg, sonst null
-export function nameVon(O,zuege){const c=new Chess;let hit=null;const sieh=p=>{const k=c.fen().split(' ').slice(0,3).join(' ');if(O[k])hit={s:O[k],ply:p}};
+const schl=fen=>fen.split(' ').slice(0,3).join(' ');
+const zerlege=s=>{const m=s?.match(/^([A-E]\d\d) ([^:]+?)(?:: (.+))?$/);return m?{eco:m[1],eroeffnung:m[2],...(m[3]?{variante:m[3]}:{})}:null};
+export function nameVon(O,zuege){const c=new Chess;let hit=null;const sieh=p=>{const k=schl(c.fen());if(O[k])hit={s:O[k],ply:p}};
  sieh(0);for(const [i,z] of san(zuege).entries()){try{c.move(z)}catch{return null}sieh(i+1)}
- if(!hit)return null;const m=hit.s.match(/^([A-E]\d\d) ([^:]+?)(?:: (.+))?$/);if(!m)return null;
- return{eco:m[1],eroeffnung:m[2],...(m[3]?{variante:m[3]}:{}),ply:hit.ply}}
+ const N=hit&&zerlege(hit.s);return N?{...N,ply:hit.ply}:null}
+// VT.3: Name der Stellung selbst (nicht des Wegs), nur wenn er neu ist. schon = Set der in diesem Lauf schon angesagten Namen
+// (nameText) oder der Text des zuletzt angesagten. Die App fragt nach jedem Zug: So steht der Name beim ersten Erreichen der
+// benannten Stellung und nie zweimal hintereinander. -> {eco, eroeffnung, variante?} oder null
+export function nameNeu(O,fen,schon=null){const N=zerlege(O?.[schl(fen)]);if(!N)return null;const t=nameText(N);
+ return(schon instanceof Set?schon.has(t):schon==t)?null:N}
 
 // traps.json: Fallen, deren Linie durch diese Stellung führt (die Stellung liegt auf der Linie oder die Linie endet hier)
 export const fallenVon=(T,zuege)=>{const w=san(zuege).join(' ');return(T||[]).filter(t=>t.line==w||t.line.startsWith(w+' ')).map(t=>({name:t.name,...(t.motiv?{motiv:t.motiv}:{})}))};
@@ -199,6 +207,33 @@ export function saetze(E){const s0=start(E);if(!s0)return[];const o=[],add=(art,
  return o}
 // Gesprochene Sätze aller Einträge (für tools/stimme.mjs: eine Zeile). Ohne stumme Zeilen, mit de().
 export const texte=D=>[...new Set(Object.values(D?.e||{}).flatMap(E=>saetze(E).filter(x=>!x.stumm).map(x=>de(x.t))))];
+
+// ---------- 6a. Namen zeigen (VT.3)
+// Eintrag zur benannten Stellung, nur für die Seite des Lernenden (die Sätze sagen „du“): an der Stellung selbst oder einen
+// Zug weiter (der Name steht meist nach dem Zug des Gegners, der Eintrag nach der eigenen Antwort). -> [epd, Eintrag] oder null
+export function eintragZu(D,fen,seite){const k=epd(fen);
+ for(const [s,E] of Object.entries(D?.e||{})){if(E.seite!=seite)continue;if(s==k)return[s,E];const g=spiele(san(E.zuege).slice(0,-1));if(g&&epd(g.fen)==k)return[s,E]}
+ return null}
+// Karte beim Antippen der Namenszeile. last = der Zug in die Stellung (chess.js, mit before), seite = Seite des Lernenden.
+// zeilen: was es ist (durch welchen Zug), wie oft (Anteil des Zugs und Zahl der Partien aus human.json), was der Gegner will und
+// wie es objektiv steht (beides nur aus vertiefung.json, bewertet bei bester Verteidigung). Fehlt eine Angabe, fehlt die Zeile.
+// -> {name, titel, zeilen:[{art, t (SAN), stumm?}]} oder null (keine benannte Stellung)
+export function karte(D,O,H,fen,{last=null,seite=null}={}){const N=zerlege(O?.[schl(fen)]);if(!N)return null;
+ const o=[],add=(art,t,x={})=>{if(t)o.push({art,t,...x})};
+ const vor=last?.before&&Wl.zug(last.before,last.san)?.after,weg=vor&&epd(vor)==epd(fen);
+ if(weg){add('zug',fuell(FEST.karteZug,{seite:SEITE[last.color],zug:last.san}));
+  const h=H?.[epd(last.before)]?.[1]?.find(x=>x[0]==last.san),t=h&&anteilText(h[1]);
+  add('anteil',h&&h[1]>=0.95?fuell(FEST.fastImmer,{gegner:SEITE[last.color],zug:last.san}):t&&fuell(FEST.anteil,{anteil:t,gegner:SEITE[last.color],zug:last.san}))}
+ const n=H?.[epd(fen)]?.[0];add('oft',n?fuell(FEST.karteOft,{n:zahlDe(n)}):null,{stumm:true});
+ const E=eintragZu(D,fen,seite)?.[1];
+ if(E){add('versuch',satzVersuch(E));add('lage',satzLage(E.antworten?.find(a=>a.beste)?.cp))}
+ return{name:satzName(N),titel:nameText(N),zeilen:o}}
+// Stellungen einer Lektion (Hauptlinie und Nebenlinien ab `at`), für die Namen der Stimme
+export function lektionFens(L){const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m,o=[];
+ for(const P of [{line:L.line,at:0},...[].concat(L.alt||[])]){const c=new Chess;try{for(const x of [...L.line.slice(0,P.at),...P.line].map(M)){c.move(x);o.push(c.fen())}}catch{}}
+ return o}
+// Namenssätze zu Stellungen (für tools/stimme.mjs: Stellungen der Lektionen und Folgen), ohne Wiederholung
+export const namenTexte=(O,fens)=>[...new Set(fens.map(f=>zerlege(O?.[schl(f)])).filter(Boolean).map(satzName))];
 
 // ---------- 7. Prüfung gegen das Brett und die Daten
 // Q = {openings, human, traps, lektionen:[{id,title}], folgen:[{id}], person:[RegExp]}; was fehlt, wird nicht geprüft. person: die

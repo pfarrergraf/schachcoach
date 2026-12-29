@@ -136,3 +136,42 @@ test('VT.2 Anteil ab 95 %: „Fast immer“ statt einer Zahl, auch bei einer nic
  assert.equal(Vt.satzAnteil({zug:'Nxe4',anteil:0.96},'b'),'Fast immer spielt Weiß: Nxe4.');
  assert.equal(Vt.satzAnteil({zug:'Nxe4',anteil:0.96,beste:true},'b'),'Fast immer spielt Weiß: Nxe4.');
  assert.equal(Vt.satzAnteil({zug:'Nc6',anteil:0.949},'w'),'In neun von zehn Partien spielt Schwarz: Nc6.')});
+
+// VT.3: Namen zeigen. Die App fragt nach jedem Zug nameNeu mit der Stellung; die Karte entsteht aus vertiefung.json, openings.json
+// und human.json.
+const nach=w=>{const c=new Chess();let m=null;for(const z of w.split(' ').filter(Boolean))m=c.move(z);return{fen:c.fen(),last:m}};
+test('VT.3 Namen: beim ersten Erreichen, nie zweimal hintereinander, nur an der benannten Stellung selbst',()=>{
+ const O=Q.openings,schon=new Set,sag=w=>{const N=Vt.nameNeu(O,nach(w).fen,schon);if(!N)return null;schon.add(Vt.nameText(N));return Vt.satzName(N)};
+ assert.equal(sag('d4'),'Das ist das Damenbauernspiel.');
+ assert.equal(sag('d4 e5'),'Das ist das Englund-Gambit.');
+ assert.equal(sag('d4 e5 dxe5'),null,'openings.json hat dort keinen Schlüssel: kein Name');
+ assert.equal(sag('d4 e5'),null,'derselbe Lauf: kein zweites Mal');
+ assert.equal(Vt.nameNeu(O,nach('d4 d5').fen,'Damenbauernspiel'),null,'gleicher Name wie zuletzt: nicht noch einmal');
+ assert.deepEqual(Vt.nameNeu(O,nach('d4 d5').fen,'Englund-Gambit'),{eco:'D00',eroeffnung:'Damenbauernspiel'});
+ assert.equal(Vt.satzName(Vt.nameNeu(O,nach('d4 d5 Bf4').fen,'Damenbauernspiel')),'Das ist das Damenbauernspiel, beschleunigt London-System.');
+ assert.equal(Vt.nameNeu(O,new Chess().fen()),null);assert.equal(Vt.nameNeu(null,nach('d4').fen),null);
+ assert.deepEqual(Vt.nameVon(O,'d4 e5 dxe5'),{eco:'A40',eroeffnung:'Englund-Gambit',ply:2},'nameVon bleibt beim Namen des Wegs')});
+
+test('VT.3 Karte: was es ist, wie oft, was der Gegner will, wie es steht – jede Angabe aus den Dateien',()=>{
+ const VJ=json('vertiefung.json'),{fen,last}=nach('d4 e5'),k=Vt.karte(VJ,Q.openings,Q.human,fen,{last,seite:'w'});
+ assert.equal(k.name,'Das ist das Englund-Gambit.');assert.equal(k.titel,'Englund-Gambit');
+ const z=Object.fromEntries(k.zeilen.map(x=>[x.art,x]));
+ assert.equal(z.zug.t,'Es entsteht durch den Zug von Schwarz: e5.');
+ const h=Q.human[Vt.epd(last.before)][1].find(x=>x[0]=='e5');assert.equal(z.anteil.t,Vt.anteilText(h[1])+' spielt Schwarz: e5.');
+ assert.equal(z.oft.t,`Auf dieser Spielstärke kam die Stellung in ${Q.human[Vt.epd(fen)][0].toLocaleString('de-DE')} Partien vor.`);assert.ok(z.oft.stumm);
+ assert.equal(z.versuch.t,'Schwarz will den Bauern auf e5 zurückgewinnen.');
+ const E=VJ.e[KEY];assert.equal(z.lage.t,Vt.satzLage(E.antworten.find(a=>a.beste).cp));
+ assert.deepEqual(Vt.eintragZu(VJ,fen,'w')?.[0],KEY);assert.deepEqual(Vt.eintragZu(VJ,S0,'w')?.[0],KEY,'auch an der Stellung selbst');
+ const s=Vt.karte(VJ,Q.openings,Q.human,fen,{last,seite:'b'});assert.ok(!s.zeilen.some(x=>['versuch','lage'].includes(x.art)),'andere Seite: kein „du“-Satz');
+ const o=Vt.karte(null,Q.openings,{},fen);assert.deepEqual(o.zeilen,[],'ohne Daten und ohne Zug: nur der Name');
+ assert.equal(Vt.karte(VJ,Q.openings,Q.human,S0,{seite:'w'}),null,'keine benannte Stellung: keine Karte');
+ const c=nach('e4 c6 d4 d5 e5'),kc=Vt.karte(VJ,Q.openings,Q.human,c.fen,{last:c.last,seite:'b'});
+ assert.equal(kc.name,'Das ist Caro-Kann, Vorstoßvariante.');assert.ok(kc.zeilen.some(x=>x.art=='lage'),'Caro-Kann: Eintrag einen eigenen Zug weiter');
+ for(const x of [...k.zeilen,...kc.zeilen])assert.doesNotMatch(x.t,/\{\w+\}/)});
+
+test('VT.3 Stimme: Namenssätze der Stellungen aus Lektionen, ohne Wiederholung',()=>{
+ const L=LESSONS.find(l=>l.id=='englund'),F=Vt.lektionFens(L);
+ assert.ok(F.includes(nach('d4 e5').fen));
+ const T=Vt.namenTexte(Q.openings,F);assert.ok(T.includes('Das ist das Englund-Gambit.'));assert.equal(new Set(T).size,T.length);
+ const alle=Vt.namenTexte(Q.openings,LESSONS.flatMap(Vt.lektionFens));assert.ok(alle.length>T.length);
+ for(const t of alle)assert.doesNotMatch(t,/\{\w+\}/)});
