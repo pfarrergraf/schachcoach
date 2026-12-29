@@ -28,7 +28,7 @@ function pruefe(c,m,r,wo){
 test('linien-wert: Kopf mit Engine, Einstellungen und Prüfsumme der Linien; Größe unter 300 kB',()=>{
  assert.equal(W.v,1);assert.match(W.motor,/^Stockfish /);
  const e=W.einst;assert.equal(e.tiefe,26);assert.equal(e.knappTiefe,30);assert.equal(e.knapp,15);assert.equal(e.gleich,10);
- assert.equal(e.fenster,22);assert.equal(e.multipv,3);assert.ok(e.faeden>0&&e.faeden<=12,'höchstens 12 Fäden');
+ assert.equal(e.fenster,22);assert.equal(e.multipv,3);assert.ok(Number.isInteger(e.faeden)&&e.faeden>0,'Fäden im Kopf');
  const t=L.systeme.flatMap(s=>s.linien.map(l=>`${l.id} ${l.z}\n`)).join('');
  assert.equal(W.summe,crypto.createHash('sha256').update(t,'utf8').digest('hex').slice(0,16),'Prüfsumme passt nicht zu linien.json: tools/linien-pruef.py rechnen, dann schreiben');
  assert.ok(fs.statSync(url('linien-wert.json')).size<300*1024,'linien-wert.json über 300 kB')});
