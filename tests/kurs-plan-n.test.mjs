@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {Chess} from '../chess.js';
+import {ENDSPIELE} from '../endspiele.js';
+
+const plan=JSON.parse(fs.readFileSync(new URL('../kurse/plan/endspiele.json',import.meta.url)));
+const gruppen=new Set(['grundmatts','bauernendspiele','turmendspiele','leichtfiguren','damenendspiele','umwandlungen-rettungen']);
+const nutzen=e=>e.nutzen.haeufigkeit*e.nutzen.lernwert;
+
+// Bauern erlauben nur die Linienspiegelung und mit Farbtausch die
+// Reihenspiegelung. Ohne Bauern sind auch Drehungen/Diagonalen äquivalent.
+function stellungsgruppe(fen){
+ const c=new Chess(fen),bauern=/p/i.test(fen.split(' ')[0]),bilder=[];
+ for(const farbtausch of [false,true])for(const spiegel of [false,true])for(let d=0;d<(bauern?1:4);d++){
+  const figuren=c.board().flat().filter(Boolean).map(p=>{
+   let x=p.square.charCodeAt(0)-97,y=+p.square[1]-1;
+   if(farbtausch)y=7-y;
+   if(spiegel)x=7-x;
+   for(let i=0;i<d;i++)[x,y]=[7-y,x];
+   const farbe=farbtausch?(p.color==='w'?'b':'w'):p.color;
+   return `${x}${y}${farbe}${p.type}`;
+  }).sort();
+  bilder.push(`${farbtausch?(c.turn()==='w'?'b':'w'):c.turn()}:${figuren.join(',')}`);
+ }
+ return bilder.sort()[0];
+}
+
+test('KN.1 erstes Paket: Pflichtfelder, Rang und nachvollziehbare Nutzenreihenfolge',()=>{
+ assert.ok(plan.length>=30&&plan.length<=200);
+ assert.equal(new Set(plan.map(e=>e.id)).size,plan.length);
+ for(const [i,e] of plan.entries()){
+  assert.match(e.id,/^n-[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  assert.equal(e.rang,i+1,e.id);
+  assert.ok(gruppen.has(e.gruppe),e.id);
+  assert.ok(e.titel.trim(),e.id);
+  assert.match(e.seite,/^[wb]$/);
+  assert.match(e.ziel,/^(gewinn|remis)$/);
+  assert.equal(e.pruefung,'offen','KN.2 muss belegte Urteile samt Prüfregel ergänzen');
+  for(const n of Object.values(e.nutzen))assert.ok(Number.isInteger(n)&&n>=1&&n<=5,e.id);
+  if(i)assert.ok(nutzen(plan[i-1])>=nutzen(e),e.id);
+ }
+ assert.deepEqual(new Set(plan.map(e=>e.gruppe)),gruppen);
+ for(const id of ['n-turmmatt','n-schluesselfelder','n-lucena'])assert.ok(plan.some(e=>e.id===id),id);
+});
+
+test('KN.1 jede FEN legal, spielbar und auch unter Spiegelung einmalig',()=>{
+ const gesehen=new Map();
+ for(const e of plan){
+  const c=new Chess(e.fen);
+  assert.equal(c.fen(),e.fen,e.id+' kanonische FEN');
+  assert.ok(!c.isGameOver(),e.id);
+  const f=e.fen.split(' ');f[1]=c.turn()==='w'?'b':'w';f[3]='-';
+  assert.ok(!new Chess(f.join(' ')).isCheck(),e.id+' nicht ziehender König im Schach');
+  const key=stellungsgruppe(e.fen);
+  assert.ok(!gesehen.has(key),e.id+' doppelt mit '+gesehen.get(key));
+  gesehen.set(key,e.id);
+ }
+});
+
+test('KN.1 vorhandene 25 Endspiele genau einmal und unverändert übernommen',()=>{
+ const alt=plan.filter(e=>e.vorhanden);
+ assert.equal(alt.length,ENDSPIELE.length);
+ assert.equal(new Set(alt.map(e=>e.vorhanden)).size,ENDSPIELE.length);
+ for(const e of ENDSPIELE){
+  const p=alt.find(p=>p.vorhanden===e.id);assert.ok(p,e.id);
+  assert.equal(p.fen,e.fen,e.id);assert.equal(p.ziel,e.ziel,e.id);
+ }
+});
+
+test('KN.1 neue Unterverwandlungsstellung: Dame setzt patt, Turm lässt das Spiel offen',()=>{
+ const e=plan.find(e=>e.id==='n-turmunterverwandlung');assert.ok(e);
+ const q=new Chess(e.fen);q.move('c8=Q');assert.ok(q.isStalemate());
+ const r=new Chess(e.fen);r.move('c8=R');assert.ok(!r.isGameOver());
+});
+
+test('KN.1 Dokumentation führt jeden Eintrag und weist die offene Urteilsprüfung aus',()=>{
+ const doc=fs.readFileSync(new URL('../docs/meisterkurse/endspiele.md',import.meta.url),'utf8');
+ for(const e of plan)assert.ok(doc.includes(`| ${e.rang} | ${e.titel} | ${e.gruppe} | ${e.seite} | ${e.ziel} | offen |`),e.id);
+ assert.match(doc,/30 von geplanten 200/);assert.match(doc,/Tablebase-Abfragen.*\*\*0\*\*/);
+});
