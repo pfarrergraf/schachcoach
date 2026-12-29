@@ -3,15 +3,19 @@
   "ready": null,
   "ready_base": null,
   "done": false,
-  "waits_on": [],
+  "waits_on": [
+    "Rechnung London (Hintergrund, gestartet 29.12. 01:15, Schätzung etwa 37 h, also bis etwa 30.12. 14:15; danach rechnet kette.sh Caro-Kann, Slawisch, Italienisch weiter, zusammen weitere etwa 48 h)"
+  ],
   "wiring": [
     "Format vorrat/<system>.json und Abfragen in docs/vorrat.md (für co und vt): einordnen() gibt null, wenn der Zug nicht im Vorrat steht; dann rechnet der Browser wie bisher. Noch keine Änderung an Shared Files nötig."
   ],
-  "questions": [],
-  "next": "VR.2: in tools/vorrat.mjs den Befehl 'rechnen london' bauen: pool(4,{threads:4}), nice -n 15, STOCKFISH=$HOME/.local/bin/stockfish; Tiefe 24 MultiPV 3, Tiefe 30 wo Abstand der zwei besten < 15 oder Falle; Linie endet ab ±300 oder Halbzug 28; eigene Stellung folgt dem Repertoirezug (folgezug). Zwischenstand: je fertige Stellung eine Zeile in $HOME/.cache/schachcoach-vorrat/london.jsonl, beim Fortsetzen fertige EPDs überspringen. Sperrdatei london.lock mit PID im selben Ordner: vor dem Start prüfen (läuft der Prozess noch, nicht neu starten). Start mit 'setsid nohup … &' (≈37 h). Englund-Fallen aus lessons/basis.js und lessons/ergaenzung.js als Zwangslinien dazunehmen. Währenddessen 'packen london' (Paket aus dem Zwischenstand, echte gzip-Größe messen) und Abdeckungsmessung (Anteil der Partien aus human.json bis Zug 6, 8, 10) schreiben. Annahmen und Schätzung: lanes/status/vr.md.",
+  "questions": [
+    {"id": "vr-q1", "text": "Hinweis an den Integrator (keine Entscheidung nötig): VR.2 wartet nur noch auf die Rechnung London, Restzeit etwa 36 h ab 29.12. 02:30 (Log: $HOME/.cache/schachcoach-vorrat/london.log, Fortschritt: Zeilen in london.jsonl, Ziel etwa 14 600). Der Runner kann bis dahin pausieren; was ohne fertigen Baum noch geht (sw.js-Zwischenspeicher, Wächter-Gerüst VR.5) steht unter next.", "since": "2026-12-29"}
+  ],
+  "next": "Lauf prüfen: 'tail -3 $HOME/.cache/schachcoach-vorrat/london.log' und 'pgrep -af \"vorrat.mjs rechnen\"' (nie einen zweiten Lauf starten; kette.sh wartet auf London und rechnet danach caro, slaw, ital). Läuft London nicht mehr und endet das Log nicht mit 'fertig': mit dem Befehl aus docs/vorrat.md (Abschnitt Rechnen und Packen) neu starten, er setzt fort; danach kette.sh neu starten (setsid nohup $HOME/.cache/schachcoach-vorrat/kette.sh, PID in der while-Zeile anpassen). Ist London fertig: 'node tools/vorrat.mjs packen london', gzip gegen 600 kB prüfen (sonst seltene Gegnerzüge kürzen und nennen), Abdeckung Zug 6, 8, 10 in lanes/status/vr.md und docs/vorrat.md eintragen, vorrat/london.json committen, VR.2 in TASKS.md abhaken, Gate, ready setzen. Bis dahin ohne fertigen Baum möglich: sw.js (Pakete vorrat/*.json beim ersten Abruf in eigenen Zwischenspeicher, wie die Tonpakete) und ein Wächter-Test (VR.5) gegen ein Teilpaket aus 'packen london'.",
   "round": {
-    "turns": 60,
-    "minutes": 75,
+    "turns": 45,
+    "minutes": 80,
     "account": "c3"
   }
 }

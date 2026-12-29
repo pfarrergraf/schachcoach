@@ -83,4 +83,30 @@ Linien ohne Statistik angesetzt), und an Fallen.
 Zusammen etwa 85 Stunden bei 16 Fäden. Die Stichprobe ist klein (je System etwa 13 bis 19 eigene Stellungen, 6 mit
 Tiefe 30), die Zahlen sind also grob. Linien ab ±300 enden früher, das senkt die Zeit.
 
-Abschnitte zu Abdeckung, tatsächlicher Größe, Nachrechnen und den festen Sätzen folgen mit VR.2 bis VR.6.
+## Rechnen und Packen (`tools/vorrat.mjs`)
+
+```bash
+# Hintergrund, überlebt die Sitzung; Zwischenstand und Log unter $HOME/.cache/schachcoach-vorrat
+setsid nohup nice -n 15 env STOCKFISH=$HOME/.local/bin/stockfish node tools/vorrat.mjs rechnen london \
+  >> $HOME/.cache/schachcoach-vorrat/london.log 2>&1 < /dev/null &
+node tools/vorrat.mjs packen london   # schreibt vorrat/london.json, misst gzip und Abdeckung
+```
+
+- **Rechnen:** Breitensuche Halbzug für Halbzug, je EPD einmal. Eigene Stellung: Repertoirezug, sonst bester Zug.
+  Gegner: alle Züge ab 2 % und die beste Verteidigung. Tiefe 24 mit drei Varianten; Tiefe 30 an eigenen Stellungen,
+  deren zwei beste Züge weniger als 15 auseinanderliegen, und an jeder Stellung einer Fallenlinie. Häufige eigene Züge
+  außerhalb der drei Varianten rechnet das Werkzeug in der Stellung nach dem Zug (Tiefe 23). Eine Linie endet ab ±300
+  (eigene Sicht) und bei Halbzug 28; Fallen- und Lektionslinien laufen bis zu ihrem Ende.
+- **Fallen:** `traps.json` (erste eigene Züge wie im Repertoire) und Lektionen je System (`SYSTEME[id].lektionen`,
+  London: `englund`, `englund-nebenwege`). Aus einer Lektion zählen Hauptlinie, Nebenlinien (`alt`) und jeder falsche
+  Zug (`w`) samt Strafe. `fa` steht nur am Fallenzug und den Zügen danach.
+- **Zwischenstand:** `<id>.jsonl`, je fertige Stellung eine Zeile mit den rohen Engine-Werten. Beim Fortsetzen werden
+  fertige Stellungen übersprungen, eine abgebrochene letzte Zeile wird ignoriert. `<id>.lock` enthält die PID; ein
+  zweiter Start bricht ab, solange der Prozess lebt.
+- **Packen:** liest nur den Zwischenstand, rechnet nichts. Ein Paket aus einem laufenden Lauf ist ein Teilbaum.
+- **Abdeckung:** Anteil der Partien aus `human.json`, die bis Zug N im Baum bleiben. Eigene Züge tragen alles weiter
+  (Annahme: der Schüler spielt sein Repertoire), Gegnerzüge ihren Anteil. Linien, die vorher ab ±300 enden, stehen
+  getrennt unter `entschieden`. `human.json` endet bei Halbzug 16; danach gibt eine Gegnerstellung ohne Anteile alles an den Zug des Baums weiter, der Wert
+  für Zug 10 ist deshalb eine obere Schranke (`schranke: true`).
+
+Abschnitte zu tatsächlicher Größe, Abdeckung je System und den festen Sätzen folgen mit VR.2 bis VR.6.

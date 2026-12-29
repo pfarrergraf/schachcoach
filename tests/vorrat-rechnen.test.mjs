@@ -72,4 +72,7 @@ test('Abdeckung: eigene Züge tragen alles weiter, Gegnerzüge ihren Anteil, ent
  const P={v:1,id:'probe',seite:'w',k:{[f('')]:{e:[20,24],z:[z('d4',{rep:1})]},
   [f('d4')]:{e:[20,24],z:[z('d5',{a:.6,n:6}),z('Nf6',{k:'g',d:5,a:.3,n:3}),z('e6',{k:'g',d:5,a:.1,n:1,f:'c4'})]},
   [f('d4 d5')]:{e:[20,24],z:[z('Bf4',{rep:1})]},[f('d4 Nf6')]:{e:[400,24],z:[z('c4',{f:'e6'})]},[f('d4 d5 Bf4')]:{e:[20,24],z:[]}}};
- assert.deepEqual(abdeckung(P,[1,2]),{1:{weiter:.9,entschieden:0},2:{weiter:0,entschieden:.3}})});
+ assert.deepEqual(abdeckung(P,[1,2]),{1:{weiter:.9,entschieden:0},2:{weiter:0,entschieden:.3}});
+ // ohne Statistik (kein Zug mit Anteil): alles an den Zug des Baums, Wert ist eine obere Schranke
+ P.k[f('d4 d5 Bf4')]={e:[20,24],z:[z('e6'),z('Nf6',{k:'g',d:3})]};P.k[f('d4 d5 Bf4 e6')]={e:[20,24],z:[]};P.k[f('d4 d5 Bf4 Nf6')]={e:[20,24],z:[]};
+ assert.deepEqual(abdeckung(P,[2]),{2:{weiter:.6,entschieden:.3,schranke:true}})});

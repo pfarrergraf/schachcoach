@@ -11,7 +11,7 @@
 //     schreibt vorrat/<system>.json aus dem Zwischenstand (auch während des Laufs: Teilbaum) und misst gzip und Abdeckung.
 // Zwischenstände liegen außerhalb des Repositorys unter $HOME/.cache/schachcoach-vorrat.
 import fs from 'fs';import os from 'os';import path from 'path';import zlib from 'zlib';import {fileURLToPath} from 'url';
-import {Chess} from '../chess.js';import {epd,K,folge,art,V,weiter as weiterVon} from '../vorrat.js';
+import {Chess} from '../chess.js';import {epd,K,folge,art,V,weiter as weiterVon,folgezug as folgezugVon} from '../vorrat.js';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),J=f=>JSON.parse(fs.readFileSync(path.join(ROOT,f),'utf8'));
 export const CACHE=path.join(os.homedir(),'.cache','schachcoach-vorrat');
@@ -171,17 +171,18 @@ export function packe(id,D,M,{erzeugt=new Date().toISOString().slice(0,10)}={}){
 
 // Abdeckung (VR.2): Anteil der Partien aus human.json, die bis Zug N im Baum bleiben. Eigene Stellung: alles folgt dem
 // Zug des Baums (folgezug, die Annahme: der Schüler spielt sein Repertoire). Gegner: je Zug im Baum dessen Anteil `a`;
-// Züge ohne Anteil (jenseits der Statistik) zählen nicht. Zug N = Halbzug 2N (Weiß) bzw. 2N-1 vor dem eigenen Zug N
+// Züge ohne Anteil zählen nicht. Gegnerstellungen ohne Zug mit Anteil (jenseits Halbzug 16) geben alles an den Zug des Baums
+// weiter; ab dort ist der Wert eine obere Schranke (`schranke: true`). Zug N = Halbzug 2N (Weiß) bzw. 2N-1 vor dem eigenen Zug N
 // (Schwarz: Stellung nach dem N-ten Zug von Weiß). `entschieden`: Linien, die vorher ab ±ENTSCHIEDEN endeten.
-// Weil human.json bei Halbzug 16 endet, ist der Wert für spätere Züge nur eine obere Schranke (gleich dem Wert bei Zug 8).
 export function abdeckung(P,zuege=[6,8,10],start){const c=new Chess(start||undefined);for(const m of start?[]:(SYSTEME[P.id]?.vor||'').split(' ').filter(Boolean))c.move(m);
- const ziel=N=>P.seite=='w'?2*N:2*N-1,max=Math.max(...zuege.map(ziel));let ebene=new Map([[epd(c.fen()),1]]),ply=c.history().length;const aus={},ent=new Map;let tot=0;
+ const ziel=N=>P.seite=='w'?2*N:2*N-1,max=Math.max(...zuege.map(ziel));let ebene=new Map([[epd(c.fen()),1]]),ply=c.history().length;const aus={};let tot=0,schranke=false;
  const fenOf=e=>e+' 0 1';
  while(ply<max){const nx=new Map;
   for(const [e,w] of ebene){const x=P.k[e];if(!x)continue;const eigen=e.split(' ')[1]==P.seite,L=weiterVon(P,fenOf(e));
    if(!L.length){if(Math.abs(x.e[0])>=ENTSCHIEDEN)tot+=w;continue}
-   for(const z of L){const g=eigen?w:w*(z.a||0);if(g>0)nx.set(z.fen,(nx.get(z.fen)||0)+g)}}
-  ebene=nx;ply++;ent.set(ply,tot);for(const N of zuege)if(ziel(N)==ply)aus[N]={weiter:+[...ebene.values()].reduce((a,b)=>a+b,0).toFixed(4),entschieden:+tot.toFixed(4)}}
+   const fz=!eigen&&!x.z.some(z=>z.a)&&folgezugVon(P,fenOf(e));if(fz)schranke=true;
+   for(const z of L){const g=eigen?w:fz?(z.m==fz.m?w:0):w*(z.a||0);if(g>0)nx.set(z.fen,(nx.get(z.fen)||0)+g)}}
+  ebene=nx;ply++;for(const N of zuege)if(ziel(N)==ply)aus[N]={weiter:+[...ebene.values()].reduce((a,b)=>a+b,0).toFixed(4),entschieden:+tot.toFixed(4),...(schranke?{schranke}:{})}}
  return aus}
 
 export async function daten(){const L=[...(await import('../lessons/basis.js')).LESSONS,...(await import('../lessons/ergaenzung.js')).LESSONS];

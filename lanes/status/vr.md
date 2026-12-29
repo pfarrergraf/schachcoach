@@ -8,6 +8,16 @@
   Werkzeug `tools/vorrat.mjs schaetzen <system|alle> [--zeit N] [--tief M]` zählt den Baum ohne Engine und misst Zeit.
   Tests: `tests/vorrat.test.mjs` (handgebautes Paket, ohne Engine), `tests/vorrat-werkzeug.test.mjs` (Zählung, ohne Engine).
 
+- **VR.2 in Arbeit** (29.12.): `tools/vorrat.mjs rechnen <system>` (Breitensuche, Engine-Pool 4×4 Fäden, `nice -n 15`,
+  Zwischenstand `$HOME/.cache/schachcoach-vorrat/<system>.jsonl` mit rohen Engine-Werten, fortsetzbar, Sperrdatei
+  `<system>.lock` mit PID), `packen <system>` (Paket `vorrat/<system>.json` aus dem Zwischenstand, gzip, Abdeckung) und
+  `abdeckung()`. Englund-Fallen aus den Lektionen `englund` und `englund-nebenwege` (Hauptlinie, Nebenlinien, falsche
+  Züge samt Strafe) laufen als Zwangslinien mit Tiefe 30 und ignorieren die Grenze ±300 bis zu ihrem Ende.
+  Tests: `tests/vorrat-rechnen.test.mjs` (Ersatz-Engine, kein Stockfish im Gate).
+- **Lauf London** gestartet 29.12. 01:15 (PID in `london.lock`, Log `london.log`). Danach rechnet `kette.sh` im selben
+  Ordner Caro-Kann, Slawisch und Italienisch nacheinander, aber nur, wenn `london.log` mit `fertig` endet.
+  Vor jedem Neustart prüfen: `pgrep -af "vorrat.mjs rechnen"`, damit nie zwei Läufe zu je 16 Fäden gleichzeitig rechnen.
+
 ## Umfang vor dem Rechnen (gemessen 29.12.2026)
 
 | System | Stellungen mit Statistik | bis Zug 14 | gzip (Ersatzpaket) |
@@ -42,11 +52,18 @@
 6. `f` (Folge) fehlt bei Zügen, nach denen der Baum weitergeht; `weg()` liest sie aus dem Baum. Das spart Platz.
 7. `sw.js`: Pakete später in einem eigenen Zwischenspeicher beim ersten Abruf (wie die Tonpakete), ohne `C` zu ändern,
    weil `FASSUNG` in `app.js` sonst mitziehen müsste.
+8. Tiefe 30 nur an knappen **eigenen** Stellungen und an Fallen (wie in der Zeitschätzung); an Gegnerstellungen genügt
+   Tiefe 24, weil dort die Anteile aus `human.json` den Baum bestimmen.
+9. Abdeckung: eigene Züge tragen alles weiter (Repertoire), Gegnerzüge ihren Anteil; Zug N = Halbzug 2N. Jenseits von
+   Halbzug 16 fehlen Anteile, dort trägt der Zug des Baums alles weiter: Zug 10 ist eine obere Schranke. Linien, die
+   vorher ab ±300 enden, stehen getrennt unter `entschieden`.
+10. Fallenlinien laufen auch nach eigenen Fehlern weiter (wie `traps.json` mit `bad` und `punish`); `fa` steht nur am
+   Fallenzug und danach, nicht am gemeinsamen Anfang.
 
 ## Nächster Schritt
 
-VR.2: `tools/vorrat.mjs rechnen london` bauen (Engine-Pool 4×4 Fäden, `nice -n 15`, Zwischenstand je Stellung als eine
-Zeile in `$HOME/.cache/schachcoach-vorrat/london.jsonl`, beim Fortsetzen fertige EPDs überspringen; Sperrdatei mit PID
-im selben Ordner, vor dem Start prüfen; Start mit `setsid nohup`, damit der Lauf die Sitzung überlebt), Englund-Fallen aus den Lektionen einlesen, Lauf im
-Hintergrund starten, währenddessen Paketbau aus dem Zwischenstand und Abdeckungsmessung (Anteil der Partien aus
-`human.json` bis Zug 6, 8, 10) schreiben.
+Lauf London beobachten: `tail -3 $HOME/.cache/schachcoach-vorrat/london.log`, Fortschritt `wc -l london.jsonl`.
+Zwischendurch `node tools/vorrat.mjs packen london` (Teilbaum, gzip, Abdeckung). Ist der Lauf fertig (letzte Logzeile
+`fertig`): packen, Größe gegen 600 kB prüfen (sonst seltene Gegnerzüge kürzen), Abdeckung bis Zug 6, 8, 10 hier und in
+`docs/vorrat.md` eintragen, `vorrat/london.json` committen, VR.2 abhaken, `ready` setzen. Restzeit: Schätzung 37 h
+(Start 29.12. 01:15), in den ersten Minuten bei voller Maschine nur etwa 200 Stellungen je Stunde.
