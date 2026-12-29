@@ -54,6 +54,25 @@
   Schwerer gespeichert, Warnung mit Zurücknehmen ohne Zugnennung, Aufhören ohne Stärkeänderung, Gutes vor Üben, Versuch bewertet,
   zweite Partie mit Schwarz, erster Zugang unberührt).
 
+- KZ.6 erledigt (4c2d58e + d9821b6, bereit d9821b6; vor KZ.8 gebaut, weil KZ.8 erst nach Rundenbeginn auf main kam). Für Eltern hinter der
+  Rechenfrage auf der Seite (`Zu.frageHuerde`, jetzt exportiert): was sitzt (Lektionen je Stufe „x von y“, Prüfung `kann`, Zahl der
+  Wiederholungskarten), was als Nächstes kommt (`naechster()`), Hilfe am echten Brett (`HILFE` je Stufe, eigene Texte), Übungszeit der
+  letzten sieben Tage (neues Zeitkonto `zeit` im Stand: ein Ablauf vom Start bis zur Rückkehr, höchstens 30 Min.), Turniertag und Minuten
+  mit Plan (`kinder/turnier.js` `plan()`, bis KG.5 `probePlan` in derselben Form), Schalter Warnung, Sichern und mitnehmen
+  (`Zu.exportieren`/`Zu.importieren`: alle Schlüssel `…@id`, Import ersetzt ganz, kaputter Code ändert nichts), Zugänge verwalten ohne
+  zweite Hürde. Keine Zahl ohne Erklärung (Test über alle Textknoten). Die Seite wird nicht gesprochen.
+  Gate grün nach Rebase auf main (7a56349): 1288/1288, check ohne Fehler (3 Hinweise wie auf main).
+- Browser (tests/kz6-sicht.mjs, neu): 390×800 hell und 820×1180 dunkel, je alles grün (Hürde falsch/richtig/zurück, alle Teile,
+  keine nackte Zahl, Tippflächen ≥ 56 px, Turnier gespeichert und Plan, zu ferner Tag abgelehnt, Warnung an/aus, kaputter Code abgelehnt,
+  Rundlauf bytegleich auch mit den echten Schlüsseln nach einer Partie, Übungszeit gebucht, erster Zugang unberührt).
+
+## Annahmen (KZ.6)
+
+- Die Elternseite gibt es nur in Kinderzugängen (der erste Zugang hat keine Altersgruppe); Partien-Datenbank nicht im Code.
+- Übungszeit zählt nur Abläufe, nach denen die App zum Start zurückkehrt; wird sie mitten im Ablauf geschlossen, zählt dieser nicht.
+- Turniertag: bis drei Monate voraus; ein näherer Termin als zwei Wochen wird angenommen (der Plan wird kürzer), denn ein gespeicherter
+  Termin rückt ohnehin näher.
+
 ## Annahmen (KZ.5)
 
 - Erste Stärke je Stufe: 0–1 → 1, 2 → 2, 3–4 → 3, 5–6 → 4. „Aufhören“ zählt nicht als Ergebnis (keine Anpassung).
@@ -142,5 +161,8 @@
 
 ## Nächster Schritt
 
-KZ.6 Für Eltern (hinter der Hürde): was sitzt, was als Nächstes kommt, Hilfe am echten Brett, Turniertermin und Trainingsplan
-(`kinder/turnier.js`, KG.5; fehlt es: Probeplan in derselben Form), Minuten je Tag, Export, Schalter Warnung.
+KZ.8 Pilot schließen (TASKS.md, Abschnitt KZ): (a) echte Lektionen laden – `stufen()` ruft `laden(stufe, daten)` für `DATEIEN` von
+`kinder/stufen.js` (Stufe des Kindes zuerst), Dateien in die Liste von `sw.js`, `PROBE` weg, sobald alles echt ist; Test ohne Probedaten
+von der Prüfung bis in den ersten Schritt der ersten echten Lektion, Stufen 0 bis 3; (b) Antworten groß, Tipp/Später klein abgesetzt;
+(c) „Fertig“ → „Prüfen“; (d) falsche Antwort ruhig statt rot; (e) Grund der falschen Wahl vom Brett; (f) doppeltes Satzzeichen;
+(g) erste Prüfaufgabe ohne „ungedeckt“. Danach KZ.7.
