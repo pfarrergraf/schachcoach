@@ -1,0 +1,626 @@
+{
+ "v": 1,
+ "id": "caro",
+ "gruppe": "Caro-Kann (Schwarz)",
+ "paket": "7f43080e4cb42940",
+ "folgen": [
+  {
+   "id": "vr-caro-1",
+   "gruppe": "Caro-Kann (Schwarz)",
+   "side": "b",
+   "titel": "Caro-Kann: Vorsicht im 6. Zug",
+   "kurz": "Weiß gewinnt einen Bauern",
+   "teile": [
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng5 e6 N1f3",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "Nf6",
+       "Das ist ein grober Fehler. Etwa jeder fünfte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Ne5 Qa5+ Bd2 Bb4 Ngxf7",
+       "Weiß gewinnt einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng5 e6 N1f3",
+     "z": [
+      [
+       "Bg4",
+       "Das ist ein grober Fehler. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Nxf7 Kxf7 Ne5+ Ke8 Qxg4",
+       "Weiß gewinnt einen Läufer und einen Bauern für einen Springer."
+      ]
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng5 e6 N1f3",
+     "z": [
+      [
+       "c5",
+       "Das ist ein grober Fehler. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Ne5 f6 g4 Qxd4 Qxd4 cxd4 gxf5",
+       "Weiß gewinnt einen Läufer für einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "So geht es richtig",
+     "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng5 e6 N1f3",
+     "z": [
+      [
+       "h6",
+       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       {
+        "a": "h7h6"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng5 e6 N1f3 Nf6",
+     "z": [
+      [
+       "",
+       "Prüf vor jedem Zug, welche Figuren der Gegner danach angreifen kann.",
+       {
+        "a": "f3e5r"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rn1qkbnr/pp3ppp/2p1p3/5bN1/3P4/5N2/PPP2PPP/R1BQKB1R b KQkq -",
+    "w": [
+     45,
+     20
+    ],
+    "z": [
+     {
+      "m": "Nf6",
+      "d": 248,
+      "t": 19,
+      "a": 0.1892,
+      "n": 21
+     },
+     {
+      "m": "Bg4",
+      "d": 641,
+      "t": 19,
+      "a": 0.045,
+      "n": 5
+     },
+     {
+      "m": "c5",
+      "d": 291,
+      "t": 19,
+      "a": 0.036,
+      "n": 4
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-caro-2",
+   "gruppe": "Caro-Kann (Schwarz)",
+   "side": "b",
+   "titel": "Caro-Kann: Der Fehler des Gegners im 6. Zug",
+   "kurz": "Schwarz gewinnt einen Springer",
+   "teile": [
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng5 e6",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "Nxf7",
+       "Das ist ein grober Fehler. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Kxf7",
+       "Schwarz gewinnt einen Springer."
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng5 e6 Nxf7",
+     "z": [
+      [
+       "",
+       "Nach einem Fehler des Gegners such zuerst nach Schlagzügen.",
+       {
+        "a": "e8f7"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rn1qkbnr/pp3ppp/2p1p3/5bN1/3P4/8/PPP2PPP/R1BQKBNR w KQkq -",
+    "w": [
+     3,
+     20
+    ],
+    "z": [
+     {
+      "m": "Nxf7",
+      "d": 226,
+      "t": 20,
+      "a": 0.1582,
+      "n": 28
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-caro-3",
+   "gruppe": "Caro-Kann (Schwarz)",
+   "side": "b",
+   "titel": "Caro-Kann: Der Fehler des Gegners im 6. Zug",
+   "kurz": "Schwarz gewinnt einen Turm für einen Bauern",
+   "teile": [
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "e4 c6 Bc4 d5 exd5 cxd5 Bb3 Bf5 Qf3 e6",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "g4",
+       "Das ist ein grober Fehler. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Be4 Ba4+ Nd7 Qb3 Bxh1 Qxb7 Rc8",
+       "Schwarz gewinnt einen Turm für einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "e4 c6 Bc4 d5 exd5 cxd5 Bb3 Bf5 Qf3 e6 g4",
+     "z": [
+      [
+       "",
+       "Nach einem Fehler des Gegners such zuerst nach Zügen, die angreifen.",
+       {
+        "a": "f5e4"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rn1qkbnr/pp3ppp/4p3/3p1b2/8/1B3Q2/PPPP1PPP/RNB1K1NR w KQkq -",
+    "w": [
+     64,
+     24
+    ],
+    "z": [
+     {
+      "m": "g4",
+      "d": 597,
+      "t": 20,
+      "a": 0.1641,
+      "n": 21
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-caro-4",
+   "gruppe": "Caro-Kann (Schwarz)",
+   "side": "b",
+   "titel": "Caro-Kann: Der Fehler des Gegners im 6. Zug",
+   "kurz": "Schwarz gewinnt einen Springer für einen Bauern",
+   "teile": [
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "e4 c6 Nf3 d5 exd5 cxd5 Bb5+ Nc6 Ne5 Bd7",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "Qf3",
+       "Das ist ein grober Fehler. Etwa jeder fünfte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Nxe5 Qxd5 Nc6",
+       "Schwarz gewinnt einen Springer für einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "e4 c6 Nf3 d5 exd5 cxd5 Bb5+ Nc6 Ne5 Bd7",
+     "z": [
+      [
+       "O-O",
+       "Das ist ein grober Fehler. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Nxe5 Bxd7+ Qxd7",
+       "Schwarz gewinnt einen Springer."
+      ]
+     ]
+    },
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "e4 c6 Nf3 d5 exd5 cxd5 Bb5+ Nc6 Ne5 Bd7",
+     "z": [
+      [
+       "Qh5",
+       "Das ist ein grober Fehler. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Nxe5 Bxd7+ Nxd7 Qxd5 Qb6",
+       "Schwarz gewinnt einen Springer für einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "e4 c6 Nf3 d5 exd5 cxd5 Bb5+ Nc6 Ne5 Bd7 Qf3",
+     "z": [
+      [
+       "",
+       "Nach einem Fehler des Gegners such zuerst nach Schlagzügen.",
+       {
+        "a": "c6e5"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "r2qkbnr/pp1bpppp/2n5/1B1pN3/8/8/PPPP1PPP/RNBQK2R w KQkq -",
+    "w": [
+     -5,
+     20
+    ],
+    "z": [
+     {
+      "m": "Qf3",
+      "d": 718,
+      "t": 20,
+      "a": 0.1933,
+      "n": 23
+     },
+     {
+      "m": "O-O",
+      "d": 696,
+      "t": 20,
+      "a": 0.0252,
+      "n": 3
+     },
+     {
+      "m": "Qh5",
+      "d": 656,
+      "t": 20,
+      "a": 0.0252,
+      "n": 3
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-caro-5",
+   "gruppe": "Caro-Kann (Schwarz)",
+   "side": "b",
+   "titel": "Caro-Kann: Der Fehler des Gegners im 5. Zug",
+   "kurz": "Schwarz gewinnt einen Läufer",
+   "teile": [
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "e4 c6 Bc4 d5 exd5 cxd5 Bb5+ Nc6",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "d3",
+       "Das ist ein grober Fehler. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Qa5+ Nc3 d4 Bxc6+ bxc6 Ne2 dxc3",
+       "Schwarz gewinnt einen Läufer."
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "e4 c6 Bc4 d5 exd5 cxd5 Bb5+ Nc6 d3",
+     "z": [
+      [
+       "",
+       "Nach einem Fehler des Gegners such zuerst nach Schachgeboten.",
+       {
+        "a": "d8a5"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "r1bqkbnr/pp2pppp/2n5/1B1p4/8/8/PPPP1PPP/RNBQK1NR w KQkq -",
+    "w": [
+     21,
+     24
+    ],
+    "z": [
+     {
+      "m": "d3",
+      "d": 535,
+      "t": 20,
+      "a": 0.0309,
+      "n": 49
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-caro-6",
+   "gruppe": "Caro-Kann (Schwarz)",
+   "side": "b",
+   "titel": "Caro-Kann: Vorsicht im 6. Zug",
+   "kurz": "Weiß gewinnt einen Bauern",
+   "teile": [
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 Nf3",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "h6",
+       "Das ist ein grober Fehler. Etwa jeder zwölfte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Ne5 Qd6 Bf4 Nd7 Nxf7",
+       "Weiß gewinnt einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "So geht es richtig",
+     "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 Nf3",
+     "z": [
+      [
+       "e6",
+       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       {
+        "a": "e7e6"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 Nf3 h6",
+     "z": [
+      [
+       "",
+       "Prüf vor jedem Zug, welche Figuren der Gegner danach angreifen kann.",
+       {
+        "a": "f3e5r"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rn1qkbnr/pp2pppp/2p3b1/8/3P4/5NN1/PPP2PPP/R1BQKB1R b KQkq -",
+    "w": [
+     -28,
+     20
+    ],
+    "z": [
+     {
+      "m": "h6",
+      "d": 228,
+      "t": 19,
+      "a": 0.0879,
+      "n": 37
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-caro-7",
+   "gruppe": "Caro-Kann (Schwarz)",
+   "side": "b",
+   "titel": "Caro-Kann: Vorsicht im 5. Zug",
+   "kurz": "Weiß gewinnt einen Läufer",
+   "teile": [
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 f3",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "Bxe4",
+       "Das ist ein Fehler. Etwa jeder siebte Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "?"
+       }
+      ],
+      [
+       "fxe4",
+       "Weiß gewinnt einen Läufer."
+      ]
+     ]
+    },
+    {
+     "k": "So geht es richtig",
+     "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 f3",
+     "z": [
+      [
+       "e6",
+       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       {
+        "a": "e7e6"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 f3 Bxe4",
+     "z": [
+      [
+       "",
+       "Prüf vor jedem Zug, was der Gegner danach schlagen kann.",
+       {
+        "a": "f3e4r"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rn1qkbnr/pp2pppp/2p5/5b2/3PN3/5P2/PPP3PP/R1BQKBNR b KQkq -",
+    "w": [
+     15,
+     20
+    ],
+    "z": [
+     {
+      "m": "Bxe4",
+      "d": 160,
+      "t": 19,
+      "a": 0.1458,
+      "n": 28
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-caro-8",
+   "gruppe": "Caro-Kann (Schwarz)",
+   "side": "b",
+   "titel": "Caro-Kann: Der Fehler des Gegners im 5. Zug",
+   "kurz": "Schwarz gewinnt einen Springer",
+   "teile": [
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "e4 c6 d4 d5 e5 Bf5 f4 e6",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "g4",
+       "Das ist ein grober Fehler. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Qh4+ Kd2 Be4 Nf3 Qf2+ Qe2 Qxf3",
+       "Schwarz gewinnt einen Springer."
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "e4 c6 d4 d5 e5 Bf5 f4 e6 g4",
+     "z": [
+      [
+       "",
+       "Nach einem Fehler des Gegners such zuerst nach Schachgeboten.",
+       {
+        "a": "d8h4"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rn1qkbnr/pp3ppp/2p1p3/3pPb2/3P1P2/8/PPP3PP/RNBQKBNR w KQkq -",
+    "w": [
+     7,
+     20
+    ],
+    "z": [
+     {
+      "m": "g4",
+      "d": 723,
+      "t": 20,
+      "a": 0.0448,
+      "n": 40
+     }
+    ]
+   }
+  }
+ ]
+}
