@@ -221,14 +221,14 @@ dd145e5 und fd472f6 (Kopf fd472f6, ready):
 
 ## KZ.9 (29.12.2026), Scheibe (e)
 
-44b438b und 1b69b3b (Kopf 1b69b3b, ready; (a)(c)(d)(f) sind mit fd472f6 auf main):
+44b438b, 1b69b3b und fbe4cab (Kopf fbe4cab, ready; (a)(c)(d)(f) sind mit fd472f6 auf main):
 - `saetze()`/`blasen()` in kinder/lauf.js: Bei `k8` stehen höchstens zwei Sätze in einer Blase. Ein Satz endet mit . ! ? vor einem
   Großbuchstaben, also nicht bei „1. e4“ und nie bei einem Doppelpunkt. Alle zusammengesetzten Texte laufen über `sag()`:
   Rückmeldung, Hilfe, Lösung, Spielergebnis, „Heute hast du gelernt“, Warnung und Ende der Partie. Bei k5, k11 und k14 bleibt
   es eine Blase.
 - Zeigen (`zeigen()`, `zeigTeile()`, `genannt()`): Jeder Satz, der eine Figur nennt, bekommt eine eigene Blase, und die Figur ist
   markiert. Zwischen den Blasen wartet `c.pause` auf die Stimme. Welche Figur gemeint ist, ergibt sich so:
-  1. Ein im Satz genanntes Feld zählt zuerst.
+  1. Ein im Satz genanntes Feld zählt zuerst, dazu genannte Figuren auf den Feldern des Schritts (gedeckt-1: d6 und e5).
   2. Sonst der Name (Bauer, Turm, …) mit der Farbe aus dem Satz („schwarze“, „dein“, „Schwarz hat“).
   3. Ohne Farbe die einzige Farbe, die diese Figur hat, sonst die Seite des Kindes.
   4. Felder des Schritts gehen vor, wenn sie die Figur enthalten.
@@ -249,4 +249,5 @@ dd145e5 und fd472f6 (Kopf fd472f6, ready):
 KZ.9 Rest: die Lektionen gedeckt-1, ungedeckt-1 und drohung-1 im Browser bis zum Ende spielen (Server :8983, Muster
 tests/kz7-sicht.mjs, eigenes Skript tests/kz9-sicht.mjs mit Lektions-ID als Argument). Dabei Blasen, Markierungen, Kasten und
 Rückmeldung ansehen und den Befund hier eintragen. Danach die Liste aller festen Kindersätze (Stufen 0–3, Prüfung, Partie,
-Oberfläche) mit Aufruf und Zahl unter `wiring`, KZ.9 in TASKS.md abhaken, ready.
+Oberfläche) mit Aufruf und Zahl unter `wiring`, KZ.9 in TASKS.md abhaken, ready. Offen zum Ansehen: „Später weiter“ erscheint bei Zeig-Schritten
+erst nach allen Blasen; kz4-, kz4b- und kz8-sicht sowie kz7-sicht dunkel nach (e) noch einmal laufen lassen.
