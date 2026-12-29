@@ -7,7 +7,7 @@ die die vorige Runde übersprungen hatte. Commit d6213e8.
 
 - Größe: Die vollen Tablebase-Tabellen (`stellungen`) liegen jetzt außerhalb
   des Repos unter `~/.local/share/schachcoach/kurse/tb/<id>.json`, der Rohcache
-  unter `.../tb/roh/` (534 Antworten, aus /tmp übernommen). `endspiele.json`
+  unter `.../tb/roh/` (594 Antworten, aus /tmp übernommen). `endspiele.json`
   860 KB → 85 KB; Piloten 12,9 / 4,8 / 10,4 KB. Test: kein Eintrag über 20 KB,
   kein `stellungen` im Repo. `--pilot --offline` erzeugt alles byteweise gleich neu.
 - Lehrweg vor DTM: Lucena-`folge` = 1.Td1+ Ke7 2.Td4 Ta1 3.Kc7 Tc1+ 4.Kb6 Tb1+
@@ -16,14 +16,16 @@ die die vorige Runde übersprungen hatte. Commit d6213e8.
   daneben; `baum` und `auch` decken beide Linien ab.
 - Verlockende Fehler, je zwei, alle laut Tablebase remis: Turmmatt Ka6 und Tb7
   (Patt); Schlüsselfelder 1.e4 und 1.Ke1; Lucena 4.Kc5 (König verlässt den
-  Bauern, 4…Txb7) und 5.Tb4 bei Kb6 (Brücke zu früh, 5…Txb4+).
+  Bauern, 4…Txb7) und 6.b8=D? Txb8 in der Linie `zaeh` (zu früh umgewandelt).
+  Alle weißen Züge beider Lucena-Linien durchsucht: sonst verlieren fast nur
+  Turmeinsteller den Gewinn; 5.Tb4 (ungedeckt) deshalb verworfen.
 - Abweichung vom Vorschlag, in endspiele.md begründet: 2.Kc7 ohne Brücke und
   4.Ka6 gewinnen laut Tablebase noch (DTM 42 bzw. 46), ebenso ein Schach, das
   beim Turmmatt den König aus dem Kasten lässt (Umweg, kein Gewinnverlust).
   Deshalb stehen dort die echten Gewinnverluste.
 - Test zweistufig: ständig Form, Legalität, Enden, Baum, Fehler, Größe (ohne
   Netz/Ablage); tief gegen die Ablage, übersprungen, wenn sie fehlt.
-- Neue Tablebase-Abfragen in dieser Runde: 55 (Vorprüfung und Lauf).
+- Neue Tablebase-Abfragen in dieser Runde: 115 (Vorprüfung, Fehlersuche, Lauf).
 
 ## Spur-Gate (gemäß Antwort kn-gate nur eigene Tests)
 
