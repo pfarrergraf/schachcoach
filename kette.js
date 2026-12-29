@@ -221,8 +221,14 @@ export function uebersicht(idx,sid,W=null,o={}){const S=idx.sys.get(sid),t=sfTie
  const von=cps.length?Math.min(...cps):null,bis=cps.length?Math.max(...cps):null,h=b[0];
  const text=`${n} ${n==1?'Linie':'Linien'} · Buch bis Zug ${z[0]}, ${mittel} und ${z[n-1]} (kürzeste, mittlere, längste)`+(von==null?'':` · ${wo=='buch'?'am Buchende':'am Linienende'}: ${h.cp==null?'':`Hauptlinie ${wertZahl(h.cp)} (${wertWorte(h.cp)}), `}${n==1&&h.cp!=null?'':`alle Linien ${von==bis?wertZahl(von):`${wertZahl(von)} bis ${wertZahl(bis)}`} `}(Stockfish, Tiefe ${t})`).replace(', (',' (');
  return{id:sid,name:S.name,seite:S.seite,linien:n,kurz:z[0],mittel,lang:z[n-1],von,bis,haupt:h.cp,wo,tiefe:t,text}}
-// Alle festen Sätze dieser Schicht (RU.9) für tools/stimme.mjs
-export const RU9_SAETZE=(()=>{const o=new Set([...Object.values(QUELLE_SATZ),...Object.values(URTEIL_SATZ)]);
+// RU.7: feste Sätze, die Kofferpacken, „Baum ansehen“ (baum.js) und die Zugkarten (app.js zugKarte) jetzt sprechen; „Satz:“ steht vor
+// einem Zug („fester Satz: Zug.“). Die App schreibt sie als Zeichenkette, damit tools/ton-luecken.mjs sie prüft; tests/ru7.test.mjs hält
+// beides gleich.
+export const TON=['Beim ersten Fehler ist Schluss.','Bei einem Fehler geht es nur ein paar Züge zurück.',
+ 'Dein Zug im Repertoire:','Was spielt dein Gegner?','Hier endet der Baum.','So schlägt er zu. Pass auf, dass du nicht so spielst.','So bestrafst du ihn.',
+ 'Ziel:','Dein Zug.','In anderen Lektionen ist hier ein anderer Zug das Ziel.','Auch gut.','Das Ziel hier:','Spielbar.','Spielbar, Stockfish wertet ihn sogar höher.','Das Repertoire nimmt hier:'];
+// Alle festen Sätze dieser Schicht (RU.9, dazu TON aus RU.7) für tools/stimme.mjs
+export const RU9_SAETZE=(()=>{const o=new Set([...Object.values(QUELLE_SATZ),...Object.values(URTEIL_SATZ),...TON]);
  for(const ende of [false,true])for(const cp of [0,50,-50,150,-150,300,-300,MATT-1,-(MATT-1)])o.add(wertSatz(cp,{ende}));return[...o]})();
 
 // ---------- 6. Oberfläche. ctx ={B, say, ask, acts, input, choose, pause, alive, bar, line, de, talk (Element #talk), stand, kat, idx, save, hint?}
@@ -310,7 +316,7 @@ async function zugSpielen(ctx,s,x,block=false){const {B,say,ask,acts,input,choos
 // Nach einer Prüfung: nur die Stelle mit dem Fehler üben. Beginnt wenige Züge davor und geht bis zur schon gelernten Tiefe.
 export async function fehlerRunde(ctx,id,{tiefe}){stil();const {B,say,ask,acts,bar,stand,idx,talk}=ctx,a=auf(idx,id),n=Math.min(a.laenge,tiefe+1),st=status(stand,idx,id),von=rueckZug(n),s=koffer(idx,id);
  s.ab(von,Math.max(n,st.gelernt,st.rekord));talk.innerHTML=`<div class="kt">${kopfHTML(idx,a)}<div class="mut">Zug ${von} bis ${s.ziel}. Bei einem Fehler geht es nur ein paar Züge zurück.</div></div>`;
- B.set(a.fen[s.pos],{side:a.seite});ask(`Noch einmal ab Zug ${von}.`);
+ B.set(a.fen[s.pos],{side:a.seite});ask(`Noch einmal ab Zug ${von}.`,'',`Noch einmal ab Zug ${von}. Bei einem Fehler geht es nur ein paar Züge zurück.`);
  for(;;){const x=s.schritt();if(x.art=='ende')break;await zugSpielen(ctx,s,x)}
  acts([]);ask('');bar?.(null);say('Geschafft. Diese Züge sitzen jetzt besser.','good');return{fehler:s.fehlerNr}}
 function fertigKoffer(ctx,id,s){const e=s.ergebnis();uebergabe(ctx.stand,ctx.kat,ctx.idx,id,{ok:e.ok,falsch:e.falsch});ctx.save?.()}
@@ -321,7 +327,7 @@ async function warumFrage(ctx,s,id,z){const {say,ask,choose,alive,stand,save}=ct
 // Prüfung: ohne Anzeige, ohne Tipp. Ergebnis wird verbucht und als Zugkarten übergeben. Rückgabe {tiefe, von, rekord, neuerRekord, fehler, abzweig}.
 export async function pruefen(ctx,id){stil();const {B,say,ask,acts,input,pause,alive,bar,de,talk,stand,kat,idx,save}=ctx,a=auf(idx,id),side=a.seite,vorher=status(stand,idx,id).rekord,t0=Date.now();
  const p=pruefung(idx,id);B.set(a.fen[0],{side});let abz=[];
- talk.innerHTML=`<div class="kt">${kopfHTML(idx,a,'Prüfung: ')}<div class="mut">Ohne Anzeige so weit wie möglich. Beim ersten Fehler ist Schluss.</div></div>`;ask('Prüfung. Spiel die Linie von vorn, so weit du kommst.');
+ talk.innerHTML=`<div class="kt">${kopfHTML(idx,a,'Prüfung: ')}<div class="mut">Ohne Anzeige so weit wie möglich. Beim ersten Fehler ist Schluss.</div></div>`;ask('Prüfung. Spiel die Linie von vorn, so weit du kommst.','','Prüfung. Spiel die Linie von vorn, so weit du kommst. Beim ersten Fehler ist Schluss.');
  for(;;){const x=p.schritt();
   if(x.art=='coach'){await pause(350);alive();const c=new Chess(x.fen),m=c.move(x.san);B.set(c.fen(),{side,last:m});continue}
   if(x.art=='du'){bar?.(x.ply/a.zuege.length);const ab=new Promise(r=>acts([['Aufgeben',()=>r({m:null})]]));const r=await Promise.race([input(side),ab]);alive();B.can=null;if(!r.m){p.aufgeben();break}
