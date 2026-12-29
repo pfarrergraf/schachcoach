@@ -130,9 +130,27 @@
   `mitVorrat(q, start)` in `coachpartie-lauf.js` lädt je System (`london`, `caro`, `slav`→`slaw`), Fallen-Runde nach Farbe; fehlt ein Paket, bleibt alles wie bisher.
   `app.js` `coLauf` ruft es (Zeichen, keine neue Zeile); `vorrat.js` in der sw.js-Liste. Pflichtfall mit `vorrat/london.json`: dxe5 bester, e3 ungenau,
   c4 Fehler ohne Rechnung, Lf4 rechnet nur die Stellung danach (Autopilot bleibt). 6 Tests (`tests/coachpartie-vorrat.test.mjs`).
-- **CO.9 abgehakt**: (f) liegt laut Antwort bei zg (9ad4865 auf main). main hereingeholt (TE.7 jetzt feste Obergrenze), Gate grün (964, check ok).
+- **Vorrat auch für die Folge** (Nachtrag): `rechneVon` gibt `widerlegung.js` die Zeilen des Vorrats zuerst; gerechnet wird nur mit `alle`
+  (eine Zeile je legalem Zug) und an Stellungen ohne Knoten (z. B. nach einem eigenen Nebenzug wie 2.c4). Fallen-Runde lädt nach Farbe und erstem
+  Zug (Weiß 1.d4 london; Schwarz 1.d4 slaw, 1.e4 c6 caro; Italienisch und Drachen nichts). Pflichtfall London 6 mit Vorrat: gleiche Abzweigungen
+  (…Lb4, …Sb4, …Da3), Variante 1 bestanden ohne Rechnung, h3 bleibt Fehler mit …Sxc2+. Annahme: Mit dem Vorrat zuerst greift der Filter `lu` des
+  Baums (unbekannte Linien) in London und Caro-Kann kaum noch. `tests/coachpartie-fallenlauf.test.mjs`: 6.Lc3 zeigt jetzt die Folge (aus Werten).
+- **CO.9 abgehakt**: (f) liegt laut Antwort bei zg (9ad4865 auf main). main hereingeholt (TE.7 jetzt feste Obergrenze), Gate grün (982, check ok), bereit 40214d7.
+- **CO.5 erledigt**: `vertiefen(ctx, stelle, quellen, opt)` in `coachpartie-lauf.js` (auch allein aufrufbar; `stelle = {fen, zug, farbe,
+  system?, gegner?}`). Nach jedem Zug, der steht (weiter, zeigen, nach der Wahl), die Zeile „Warum?“, „Andere Variante“ (nur wenn der Gegner
+  davor anders spielen konnte, auch der letzte Zug des Startwegs), „Was wäre, wenn …“, „Selbst spielen“, „Weiter“; nach dem Zeigen ersetzt sie
+  den Knopf „Weiter“. Jedes Angebot endet mit „Zurück zur Stelle“ (Brett nach dem Zug), die Zeile kommt wieder bis „Weiter“; kein Angebot
+  ändert die Runde (kein Gesehen, keine Antwort). Daten rein in `coachpartie.js`: `kette(fen, zug, q)` (Folge des Zugs, verlockende Züge =
+  ab 4 % gespielt und mehr als spielbar daneben, Grund `r`/Falle `fa` des Vorrats, sonst Warum „nicht“ oder Weg, sonst Kosten; Rangliste der
+  drei besten, Platz; gleich gute Züge ohne Platz), `andere(fen, san, q, {i})` (andere Gegnerzüge, häufigste zuerst, der Knopf noch einmal die
+  nächste; deine Antwort aus dem Baum, sonst die beste), `vorratQuellen` dazu `einordnen(fen, zug?)`. „Selbst spielen“: kleine Runde ab der
+  Stelle, drei eigene Züge, ohne Zeile darin. 7 Tests (`tests/coachpartie-co5.test.mjs`), Schein-Kontexte der Lauf-Tests drücken in der
+  Zeile „Weiter“, wenn kein eigener Knopf ansteht. Gate grün (998, check ok).
+- Annahmen CO.5: keine Zeile bei „nochmal“ (vor dem zweiten Versuch verrieten Rangliste und „Was wäre, wenn“ den Zug). Der Vorrat London hat
+  noch keine Gründe `r` (0 im Paket); sie werden genutzt, sobald sie da sind. Die Zeile kostet nach jedem Zug einen Klick („Weiter“), so
+  wie TASKS.md CO.5 es verlangt; zu prüfen in CO.7.
 
 ## Nächster Schritt
 
-CO.5 Vertiefen an jeder Stelle (Zeile „Warum?“, „Andere Variante“, „Was wäre, wenn …“, „Selbst spielen“, „Weiter“ als Funktion; in
-Coach-Partie und Fallen-Runde), dabei Gründe `r` des Vorrats nutzen. Danach CO.6, CO.7.
+CO.6 Lernstand und Abwechslung (gesehene/bestandene Varianten über vorhandene Karten, Ungesehenes zuerst, Verfehltes als Karte, Übersicht je
+System „8 von 14 Varianten gesehen, 5 sicher“; Antwortart für docs/kompetenz.md unter wiring). Danach CO.7 Browserprüfung, CO.8 Doku.

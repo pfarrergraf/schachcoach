@@ -238,3 +238,38 @@ test('VT.8 (b) Pilot: kein Satz und keine Folge sagt „stiller Zug“, entfalle
  // Ein Schritt ohne Zweck: kein Satz in saetze, in der Folge steht der Zug mit leerem Text
  const E=englund();E.verwertung={schritte:'Nc6 h3'.split(' ').map(zug=>({zug}))};
  assert.ok(!Vt.saetze(E).some(x=>x.art=='schritt'&&x.zug=='h3'));assert.deepEqual(Vl.folgeVerwertung(E).teile[0].z[1],['h3',''])});
+
+// VT.8 (c): zweite Ebene aus dem Vorrat der Spur vr (vorrat/<system>.json)
+const VR={};const vorrat=id=>VR[id]??=json('vorrat/'+id+'.json');
+const zn=(fen,...z)=>{const c=new Chess(fen);for(const m of z)c.move(m);return c.fen()};
+test('VT.8 c: jeder Eintrag findet sein Paket des Vorrats, und das Paket kennt die Startstellung',()=>{
+ for(const E of Object.values(json('vertiefung.json').e)){const id=Vt.vorratVon(E);assert.ok(id,E.zuege);assert.equal(vorrat(id).seite,E.seite);
+  assert.ok(vorrat(id).k[Vt.epd(Vt.start(E))],E.zuege+': Startstellung im Paket '+id)}
+ assert.equal(Vt.vorratVon({seite:'b',zuege:'d4 d5 c4 c6'}),'slaw');assert.equal(Vt.vorratVon({seite:'w',zuege:'e4 e5 Nf3 Nc6 Bc4'}),'ital');
+ assert.equal(Vt.vorratVon({seite:'w',zuege:'e4 c5'}),null);assert.equal(Vt.vorratVon({seite:'b',zuege:'d4 e5'}),null)});
+test('VT.8 c Englund 2...Sc6 3.Sf3: die drei häufigsten Züge von Schwarz und die beste Verteidigung, je mit eigener Antwort aus dem Vorrat',()=>{
+ const P=vorrat('london'),fen=zn(S0,'Nc6','Nf3'),L=Vt.ebene(P,fen,'w');
+ assert.deepEqual(L.zweige.map(z=>z.zug),['Qe7','d6','Bc5','d5']);assert.deepEqual(L.zweige.map(z=>z.antwort),['Bf4','Bg5','Bf4','Bf4']);
+ assert.deepEqual(L.zweige.map(z=>!!z.beste),[false,false,false,true]);assert.equal(L.ende,null);assert.equal(L.cp,P.k[Vt.epd(fen)].e[0]);
+ for(const z of L.zweige){assert.equal(z.fen,zn(fen,z.zug,z.antwort));assert.equal(z.cp,P.k[Vt.epd(z.fen)].e[0]);
+  assert.ok(z.beste||z.anteil>=Vt.K.ANTEIL_MIN,z.zug);assert.ok(!z.grund||z.grund.startsWith(z.antwort+' '),z.grund);assert.ok(!/still/.test(z.grund||''))}
+ assert.match(L.zweige[1].grund,/^Bg5 greift die Dame auf d8 an/);
+ // Der Vorrat kennt die Stellung nach der eigenen Antwort nicht (anderer Zug als im Repertoire) oder die Seite passt nicht: null
+ assert.equal(Vt.ebene(P,zn(S0,'Bc5','Nc3'),'w'),null);assert.equal(Vt.ebene(P,fen,'b'),null);assert.equal(Vt.ebene(P,zn(S0,'Nc6'),'w'),null)});
+test('VT.8 c: tiefer bis Zug 10 oder bis der Vorteil greifbar ist, nie darüber hinaus',()=>{
+ const P=vorrat('london');let n=0,ende=0;
+ const lauf=(fen,d)=>{const L=Vt.ebene(P,fen,'w');if(!L)return;for(const z of L.zweige){n++;const nr=+z.fen.split(' ')[5];assert.ok(nr<=Vt.K.EBENE_BIS_ZUG,z.fen);
+  if(nr>=Vt.K.EBENE_BIS_ZUG)assert.ok(z.ende,z.fen+': Zug 10 ist Schluss');if(z.ende){ende++;continue}if(d<2)lauf(z.fen,d+1)}};
+ lauf(zn(S0,'Nc6','Nf3'),0);assert.ok(n>20,n+' Zweige');
+ // erster Zweig immer weiter: endet mit Schluss an Zug 10
+ let fen=zn(S0,'Nc6','Nf3'),z;for(let i=0;i<20;i++){z=Vt.ebene(P,fen,'w').zweige[0];if(z.ende)break;fen=z.fen}
+ assert.equal(z.ende,'zug');assert.equal(+z.fen.split(' ')[5],Vt.K.EBENE_BIS_ZUG);
+ // greifbar: Matt; ab GEWONNEN_CP; Figur mehr ab KLAR_CP, aber nicht, wenn der Gegner gleich zurückschlägt
+ assert.equal(Vt.greifbar('rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3',null,'b'),true);
+ const ein='rnbqkb1r/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1';
+ assert.equal(Vt.greifbar(ein,Vt.K.GEWONNEN_CP,'w'),true);assert.equal(Vt.greifbar(ein,Vt.K.KLAR_CP,'w'),true);assert.equal(Vt.greifbar(ein,Vt.K.KLAR_CP-1,'w'),false);
+ assert.equal(Vt.greifbar(S0,Vt.K.KLAR_CP,'w'),false);const haengt='rnbqkb1r/ppp1pppp/8/3p4/4N3/8/PPPPPPPP/R1BQKBNR b KQkq - 0 1';assert.equal(Vt.greifbar(haengt,Vt.K.KLAR_CP,'w'),true);assert.equal(Vt.greifbar(haengt,Vt.K.KLAR_CP,'w','dxe4'),false)});
+test('VT.8 c: Caro-Kann (Schwarz) hat an jeder Antwort eine zweite Ebene; Zahl im Statusbericht',()=>{let mit=0,alle=0;
+ for(const E of Object.values(json('vertiefung.json').e)){const P=vorrat(Vt.vorratVon(E)),W=Vt.daten(E);
+  for(const a of W.antworten){alle++;const L=Vt.ebene(P,zn(W.start,a.zug,a.antwort),E.seite);if(L)mit++;else assert.notEqual(E.seite,'b',a.zug)}}
+ assert.ok(mit>=12&&alle==20,mit+' von '+alle)});
