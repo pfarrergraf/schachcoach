@@ -100,3 +100,7 @@ test('KZ.5 Sätze fest und kurz, Stand nur unter dem Schlüssel des Zugangs',asy
  for(const t of alle)assert.ok(t.split(/\s+/).length<=12,t);
  const st=speicher();const b=buehne({st,fen:'4k3/8/8/8/8/8/8/R3K3 w - - 0 1',zuege:[{knopf:KN.aufhoeren}]});await L.spielen(b.h);
  assert.deepEqual([...st.m.keys()],[Zu.sk(K.STAND)])});
+
+test('KZ.5 Stärke 6 bis 8 mit der Engine; antwortet sie nicht, zieht der Gegner trotzdem',async()=>{const st=speicher({[Zu.sk(K.STAND)]:STAND({partie:{staerke:7,farbe:'b'}})});
+ const b=buehne({st,fen:'4k3/8/8/8/8/8/8/R3K3 b - - 0 1',zuege:[{knopf:KN.aufhoeren}]});let gefragt=0;b.c.analyse=async()=>{gefragt++;throw Error('weg')};
+ await L.spielen(b.h);assert.equal(gefragt,1);assert.ok(b.log.fens.length>=2,'der Gegner hat gezogen')});

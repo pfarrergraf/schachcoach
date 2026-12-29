@@ -189,7 +189,8 @@ export const lektion=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??
 // probeWarnung in derselben Form), höchstens WARN_MAX je Partie, mit „Zurücknehmen“; abstellbar in der Partie. „Was will er?“ zeigt die
 // Drohung als Pfeil. Danach genau eine Sache, die gut war, und eine zum Üben, beide aus dieser Partie, auf dem Brett.
 // Stand: lesen().partie = {staerke, farbe:'w'|'b' (die letzte), warnen:boolean}. „Aufhören“ ändert die Stärke nicht.
-// h.fen (nur Tests): Startstellung; h.rng: Zufall des Gegners; c.analyse (falls da): Engine für Stärke 6 bis 8.
+// h.fen (nur Tests): Startstellung; h.rng: Zufall des Gegners; c.analyse (falls da): Engine für Stärke 6 bis 8 (antwortet sie nicht,
+// zieht der Gegner wie Stärke 5).
 export const WARN_MAX=3,MIN_RUECK=2;
 export const PSATZ={start:'Wir spielen eine Partie. Du spielst mit Weiß.',startS:'Wir spielen eine Partie. Du spielst mit Schwarz.',
  leichter:'Gut, ich spiele jetzt etwas leichter.',schwerer:'Gut, ich spiele jetzt etwas stärker.',
@@ -266,7 +267,7 @@ export const spielen=h=>{const st=speicher(h),S=h.S,stand0=lesen(st),p=partieSta
   const zeige=last=>B.set(C.fen(),{side:farbe,last});
   c.ask('');c.say(farbe==='w'?PSATZ.start:PSATZ.startS);zeige();
   const gegnerZieht=async()=>{await c.pause?.(500);c.alive();
-   const u=await G.zug(C.fen(),{staerke,rng,gedaechtnis,rechne:c.analyse&&staerke>5?(f,o)=>c.analyse(f,o):undefined});c.alive();
+   const u=await G.zug(C.fen(),{staerke,rng,gedaechtnis,rechne:c.analyse&&staerke>5?(f,o)=>c.analyse(f,o).catch(()=>[]):undefined});c.alive();
    const m=u&&uciZug(C,u);if(m)zeige(m);return u};
   let ende=null,aufgehoert=false;
   for(;;){if(ende=ausgang(C,farbe))break;
