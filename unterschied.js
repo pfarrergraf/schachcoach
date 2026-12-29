@@ -333,3 +333,37 @@ export function schritteVon(start,sans,S=[]){const c=new Chess(start),a=c.turn()
 // sonst Spieler und Zug
 const tut=s=>!!s.satz&&!s.satz.includes(Wl.FEST.still);
 export const folgeTexte=S=>S.map((s,i)=>!i&&s.seite=='a'&&tut(s)?[fuell(KARTE.laesst,{zug:s.san}),s.satz]:[fuell(s.seite=='a'?KARTE.er:KARTE.du,{zug:s.san})]);
+
+// ---------- RU.4 Übungen (Sparring, Kofferpacken, Zugkarten): Tipp in Stufen, Verwechslung nach falschem Zug, kurzer Unterschied
+// nach dem richtigen Zug. Die Stellung wird über ihre EPD im Baum gefunden (Kofferpacken und Zugkarten kennen keinen Knoten).
+// Feste Sätze (RU.6: eine Liste für tools/stimme.mjs); {zug} englische SAN, Anzeige mit de()
+export const UEBUNG={
+ tipp:'Woran erkennst du die Stellung?',
+ figur:'Diese Figur zieht.',
+ zug:'Gesucht ist {zug}.',
+ verwechselt:'{zug} ist der Zug aus einer ähnlichen Stellung.',
+ dort:'Dort spielst du {zug}.',
+ aehnlich:'Ähnliche Stellung, dort spielst du {zug}.',
+};
+// Knoten-ID der Stellung fen mit eigenem Zug (EPD; bei Zugumstellung zuerst der Knoten, dessen Zug soll ist), sonst null
+export function knotenVon(B,fen,soll=null){const S=stellungen(B);S.ep??=S.liste.reduce((m,s)=>{const k=epd(s.fen);(m.get(k)||m.set(k,[]).get(k)).push(s);return m},new Map);
+ const l=S.ep.get(epd(fen))||[];return(soll&&l.find(s=>s.zn==norm(soll))||l[0])?.id??null}
+// Alles für eine Übungsstellung: {id, soll, merkmal, verwandte} (Gründe aus D) oder null, wenn die Stellung nicht im Baum steht
+// oder die Daten nicht zu ihr passen. hilfe(...).stufen: Tipp in Stufen [{art:'merkmal'|'figur'|'zug', saetze, felder?, pfeil?}];
+// ohne Merkmal beginnt der Tipp bei der Figur.
+export function hilfe(D,B,fen,soll=null){if(!D||!B)return null;const id=knotenVon(B,fen,soll);if(!id)return null;const a=stellungen(B).ix.get(id);
+ if(soll&&a.zn!=norm(soll))return null;const g=gruende(D,B,id),m=zugIn(a.fen,a.zt);if(!m)return null;
+ const stufen=[g?.merkmal&&{art:'merkmal',saetze:[UEBUNG.tipp,g.merkmal]},{art:'figur',saetze:[UEBUNG.figur],felder:[m.from]},{art:'zug',saetze:[fuell(UEBUNG.zug,{zug:m.san})],felder:[m.from],pfeil:[m.from,m.to]}].filter(Boolean);
+ const S=stellungen(B);return{id,soll:m.san,zt:a.zt,merkmal:g?.merkmal||null,verwandte:(g?.verwandte||[]).map(v=>({...v,zt:S.ix.get(v.id)?.zt})),stufen}}
+// Nach einem falschen Zug san: ist er der Zug einer Verwandten (hier spielbar)? {art:'auch'|'verwandte', id, zug, dortZug, saetze, felder,
+// folge?:[SAN] (ab der Stellung nach dem gespielten Zug), ergebnis?}. art 'auch': geht hier auch (Abstand klein oder in ok).
+// Sätze: Verwechslung, der Unterschied (höchstens zwei), dann der Grund (dortHier). null = kein Zug einer Verwandten.
+export function verwechslung(H,fen,san){if(!H)return null;const m=zugIn(fen,san);if(!m||norm(m.san)==norm(H.soll))return null;
+ const v=H.verwandte.find(v=>v.legalHier&&v.zt==uci(m));if(!v)return null;
+ const U=(v.unterschied||[]).slice(0,2),h=v.dortHier,o={id:v.id,zug:m.san,dortZug:v.zug,felder:[...new Set(U.flatMap(x=>x.felder))]};
+ if(h?.art=='auch')return{...o,art:'auch',saetze:[fuell(UEBUNG.verwechselt,{zug:m.san}),fuell(SATZ.hAuch,{zug:m.san})]};
+ return{...o,art:'verwandte',saetze:[fuell(UEBUNG.verwechselt,{zug:m.san}),...U.map(x=>x.text),...(h?.saetze.slice(0,1)||[])],...(h?.folge?{folge:h.folge,ergebnis:h.ergebnis||null}:{})}}
+// Nach dem richtigen Zug: ein kurzer Hinweis auf den Unterschied zur nächsten Verwandten [Satz, Unterschied] oder null
+export function kurzUnterschied(H){const v=H?.verwandte.find(v=>v.unterschied?.length);return v?[fuell(UEBUNG.aehnlich,{zug:v.zug}),v.unterschied[0].text]:null}
+// Höchstens einmal je Stellung und Tag (Merker im Lernstand: stand.ru = {d: Tag, s: [Schlüssel]}). true = jetzt sagen (und gemerkt).
+export function kurzFaellig(stand,schluessel,tag){if(!stand)return true;const r=stand.ru??={};if(r.d!==tag){r.d=tag;r.s=[]}if(r.s.includes(schluessel))return false;r.s.push(schluessel);return true}

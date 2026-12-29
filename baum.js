@@ -267,7 +267,24 @@ export function sparListeHTML(zl,de=deStd){if(!zl.length)return'';let o='<h3>Die
 export function antippen(ctx,zl,side){const {B:Br,talk}=ctx,zi=talk.querySelector?.('[data-zi]'),bs=[...(talk.querySelectorAll?.('[data-i]')||[])];
  bs.forEach(b=>b.onclick=()=>{const z=zl[+b.dataset.i];Br.set(z.nach,{side,last:z.last});for(const x of bs)x.classList?.toggle('on',x===b);if(zi)zi.textContent=z.text;ctx.ton?.(z.sprich)})}
 // Sparring: Ablauf wie Kofferpacken (Zeigen, Fragen, Fehler zeigen). Verbucht über uebergabe() und ctx.save(). Rückgabe: Bilanz.
-export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts,input,choose,pause,alive,bar,de,talk,stand,kat,save}=ctx,side=B.seite,s=sparring(B,opt),t0=Date.now();
+// RU.4: Hilfe in Sparring, Kofferpacken und Zugkarten (unterschied.js: Ur, H = Ur.hilfe(...) oder null). tipp(): nächste Stufe (Merkmal,
+// Figur, Zug), ohne H wie bisher die Figur; falsch(m): Verwechslung benennen (Unterschied, Grund, Folge auf dem Brett), Rückgabe
+// die Verwechslung oder null (dann wie bisher erklaere); richtig(stand, schluessel): kurzer Unterschied, höchstens einmal je Stellung
+// und Tag. Jeder Satz nach dem Zug kommt erst nach dem vorigen (pause), danach steht der neueste Satz im Bild (wie RU.10); nah() holt ihn
+// auch nach eigenen Sätzen des Aufrufers ins Bild.
+export function ruHilfe(ctx,Ur,H,{side,fen,von=null}){const {B:Br,say,pause,alive,de,talk}=ctx;let ti=0;
+ const nah=()=>talk?.lastElementChild?.scrollIntoView?.({block:'nearest'});
+ const sp=async(t,c='')=>{if(!t)return;await pause(250);alive();say(de(t),c);nah()};
+ const spiele=async S=>{const T=Ur.folgeTexte(S);for(let i=0;i<S.length;i++){const s=S[i];Br.arrows?.([[s.m.from,s.m.to]]);for(const t of T[i])await sp(t);await pause(600);alive();Br.set(s.m.after,{side,last:s.m})}};
+ return{
+  tipp(){if(!H||!Ur){if(von)ctx.hint?.(von);return null}const x=H.stufen[Math.min(ti++,H.stufen.length-1)];for(const t of x.saetze)say(de(t),'');
+   if(x.felder)ctx.hint?.(x.felder[0]);if(x.pfeil)Br.arrows?.([x.pfeil]);nah();return x.art},
+  async falsch(m,{spielen=true}={}){const V=Ur&&H&&Ur.verwechslung(H,fen,m.san);if(!V)return null;
+   await sp(V.saetze[0],V.art=='auch'?'':'trap');if(V.felder.length)Br.hint?.(V.felder);for(const t of V.saetze.slice(1))await sp(t);
+   if(spielen&&V.folge?.length&&m.after){await spiele(Ur.schritteVon(m.after,V.folge));await sp(V.ergebnis)}return V},
+  async richtig(stand,schluessel){const K=Ur&&H&&Ur.kurzUnterschied(H);if(!K||!Ur.kurzFaellig(stand,schluessel,Ln.tag()))return false;for(const t of K)await sp(t);return true},
+  nah}}
+export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts,input,choose,pause,alive,bar,de,talk,stand,kat,save}=ctx,side=B.seite,s=sparring(B,opt),t0=Date.now(),D=ctx.ru||null,Ur=D?await import('./unterschied.js').catch(()=>null):null;
  const kopf=txt=>{talk.innerHTML=`<div class="bm"><h3>Sparring: ${esc(B.name)}</h3><div class="sub">${txt||''}</div></div>`};
  kopf(`${B.name==='Weiß'?'Du eröffnest.':'Der Coach eröffnet.'} Antworte mit deinem Repertoire-Zug.${opt.mehr?' Mehr Abweichungen sind aktiv.':''}`);
  Br.set(s.fen,{side});acts([]);let letzte=null,buchGesagt=false;
@@ -283,11 +300,13 @@ export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts
   if(x.art=='du'){bar?.(Math.min(1,s.ply/20));
    let be=null;if(!buchGesagt&&!x.zweig){be=buchendeBaum(B,x.id,{kante:letzte,W:ctx.wert||null});if(be){buchGesagt=true;say(be.text,'',null)}}   // RU.9: Buchende mit Bewertung und Tiefe; gesprochen über die Aufgabenzeile
    ask(x.zweig?`Dein Zug (${x.zweig})?`:`Dein Zug im Repertoire? (Zug ${x.n})`,'',be?be.sprich:null);
-   acts([['Tipp',()=>{ctx.hint?.(x.lan.slice(0,2))}]]);
+   // RU.4: Tipp in Stufen (Merkmal, Figur, Zug), Verwechslung nach falschem Zug, kurzer Unterschied nach dem richtigen
+   const H=Ur?.hilfe(D,B,x.fen,x.soll)||null,hf=ruHilfe(ctx,Ur,H,{side,fen:x.fen,von:x.lan.slice(0,2)});
+   acts([['Tipp',()=>hf.tipp()]]);
    const {m}=await input(side);alive();Br.can=null;const r=s.antworte(m.san);acts([]);
-   if(!r.ok){const c=new Chess(x.fen),mm=c.move(r.soll);Br.set(c.fen(),{side,last:mm});
-    say(r.gut?`Gut, aber in deinem Repertoire spielst du ${de(r.soll)}.`:`Gesucht war ${de(r.soll)} (Zug ${x.n}).`,'trap',null);const e=ctx.erklaere?.(x.fen,r.soll);if(e?.t)say(`${de(r.soll)}. ${e.t}`);await choose([['Merken',1,1]]);alive()}
-   else{const e=ctx.erklaere?.(x.fen,m.san);say(e?.t?`${de(m.san)}. ${e.t}`:'Richtig.','good',e?.t?undefined:null);await pause(e?.t?900:260)}
+   if(!r.ok){const V=r.gut?null:await hf.falsch(m);alive();const c=new Chess(x.fen),mm=c.move(r.soll);Br.set(c.fen(),{side,last:mm});
+    say(r.gut||V?.art=='auch'?`Gut, aber in deinem Repertoire spielst du ${de(r.soll)}.`:`Gesucht war ${de(r.soll)} (Zug ${x.n}).`,V?'':'trap',null);const e=ctx.erklaere?.(x.fen,r.soll);if(e?.t)say(`${de(r.soll)}. ${e.t}`);hf.nah();await choose([['Merken',1,1]]);alive()}
+   else{const e=ctx.erklaere?.(x.fen,m.san);say(e?.t?`${de(m.san)}. ${e.t}`:'Richtig.','good',e?.t?undefined:null);hf.nah();await pause(e?.t?900:260);alive();hf.nah();await hf.richtig(stand,B.farbe+' '+Ur?.epd(x.fen))}
    if(r.hinweise.length)await zeigeHinweise(r.hinweise);
    Br.set(s.fen,{side,last:s.last});continue}}
  acts([]);ask('');bar?.(null);
