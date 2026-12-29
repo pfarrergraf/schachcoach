@@ -278,9 +278,18 @@ von `G.warnung`, weil kinder/gegner.js sie nicht exportiert. Hat ein Text einen 
 und der ganze Text geht an die Gerätestimme.
 Gate: 1363 bestanden, 0 fehlgeschlagen; check ok.
 
+## KZ.10 (29.12.)
+
+Schlusssatz der Lektion über `gelerntSatz()` (lektion() und festeSaetze() nutzen ihn): endet das Ziel auf „?“ oder „!“, kein
+Punkt dahinter (betrifft drohung-1). Im kleinen Spiel nur noch ein Knopf, „Spiel beenden“, ohne Hauptknopf-Flag; er führt zum
+Ergebnis. „Später weiter“ gibt es dort nicht mehr (Pfeil oben links, nächster Schritt). Zähler: „Geholt: … · Verloren: …“ ohne
+Umbruch in einer Zeile, „Noch … Züge“ in eigener Zeile. `warnText` aus kinder/gegner.js exportiert; die 16 k8-Warnsätze stehen
+jetzt in der Satzliste (Partie 90, gesamt 1121 Clips). Test: tests/kz10.test.mjs. Gate: 1367 bestanden, 0 fehlgeschlagen;
+check ok. Browser: kz9-sicht drohung-1 (390×800 hell) 94 ok, gedeckt-1 (820×1180 dunkel) 95 ok, keine Fehler.
+
 ## Nächster Schritt
 
-KZ.10 (TASKS.md, Abschnitt KZ): (a) Schlusssatz ohne Punkt nach „?“ (kinder/lauf.js, Abschluss der Lektion: `tx(L.ziel)` endet
-auf „?“ → kein Punkt; über alle Ziele prüfen), (b) im kleinen Spiel nur ein zurückhaltender Knopf „Spiel beenden“ (kein
-Hauptknopf, kein „Später weiter“), (c) Zähler ohne Trennpunkt am Zeilenende (Zug-Zahl in eigener Zeile). Tests, danach
-kz9-sicht drohung-1 grün; vor done:true main hereinmergen und TASKS.md noch einmal lesen.
+Schäfermatt-Spiel (Antwort kz-warnText, Punkt 3): Schritt `spiel` in schaefermatt-2 (kinder/stufen/3.json) um `zuege`
+(Bc4, Qh5 bzw. Qf3) ergänzen; in spiel() nimmt der Gegner ein Matt in einem Zug immer, wenn das Kind f7 nicht schützt; nach der
+Abwehr spielt er normal und stellt die Dame nicht ein. Ergebnissatz: Matt verhindert bzw. ruhig zeigen, womit f7 zu schützen war.
+Test mit und ohne Abwehr; Punkt in docs/kinder-lernweg.md streichen. Dann main hereinmergen, TASKS.md lesen, ready und done.
