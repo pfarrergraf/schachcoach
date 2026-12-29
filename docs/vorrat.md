@@ -216,12 +216,14 @@ Repertoire); in Klammern Linien, die vorher entschieden sind (±300). Alle Werte
 
 | System | Stufe | gerechnet | im Paket | gekürzt | gzip | Zug 6 | Zug 8 | Zug 10 | Abweichungen für bt |
 |---|---|---|---|---|---|---|---|---|---|
-| Londoner System samt Englund-Gambit | 1 (52 min, 16 Prozesse) | 11 174 | 9 291 | 108 Gegnerzüge unter p = 1,5 · 10⁻⁴ | 578 kB | 73,7 % (0,4 %) | 72,4 % (1,3 %) | 72,2 % (1,5 %) | 99, alle spielbar |
+| Londoner System samt Englund-Gambit | 2 (141 min, 16 Prozesse) | 11 015 | 9 415 | 92 Gegnerzüge unter p = 1,4 · 10⁻⁴ | 585 kB | 73,8 % (0,4 %) | 71,6 % (2,4 %) | 71,6 % (2,4 %) | 95, alle spielbar |
 | Caro-Kann | 1 (57 min, 16 Prozesse) | 8 110 | 8 110 | nicht nötig | 484 kB | 76,9 % (0,2 %) | 75,6 % (0,6 %) | 75,6 % (0,6 %) | 51, davon 1 ungenau |
 | Slawisch | 1 (9 min, 16 Prozesse) | 1 311 | 1 311 | nicht nötig | 72 kB | 86,2 % (0 %) | 86,2 % (0 %) | 86,2 % (0 %) | 20, alle spielbar |
 | Italienisch | 1 (15 min, 16 Prozesse) | 2 696 | 2 696 | nicht nötig | 177 kB | 76,4 % (4,7 %) | 72,1 % (8,6 %) | 71,6 % (9,1 %) | 19, davon 4 ungenau |
 
-Ungekürzt hätte London 691 kB (Abdeckung 74,5 / 73,3 / 73,1 %); das Kürzen kostet also etwa 0,8 Prozentpunkte.
+Ungekürzt (11 015 Stellungen) läge London bei 74,4 / 72,3 / 72,2 % Abdeckung; das Kürzen kostet also etwa 0,6
+Prozentpunkte (Stufe 1: 691 kB ungekürzt, 0,8 Prozentpunkte). Stufe 2 entscheidet mehr Linien früher (Zug 8: 2,4 statt
+1,3 %), daher liegt „weiter“ ab Zug 8 knapp unter Stufe 1.
 Liste der Abweichungen: [vorrat-abweichungen.md](vorrat-abweichungen.md).
 
 Abschnitte zu den übrigen Systemen folgen mit VR.3, die Gesamtzahl der festen Sätze mit VR.6.

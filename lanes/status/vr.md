@@ -124,12 +124,20 @@
   `code-1405bdc` (Code und Daten von 1405bdc), Log `stufe2.log`; London ≤ 4 h, Caro-Kann ≤ 3 h, Slawisch ≤ 1 h,
   Italienisch ≤ 1,5 h, je 16×1 Faden mit `nice -n 15` (bt rechnet BT.3, daher nicht 36). Schätzung etwa 6 h
   (0,7 s je Stellung bei Tiefe 24, dazu Tiefe 30 an Schlüsselstellen und Last um 65).
+- **London Stufe 2 fertig und gepackt** (29.12., Lauf 04:10–06:32 MEZ, 141 min, 16×1): 11 015 Stellungen, davon 10 861 neu
+  auf Tiefe 24/30 gerechnet, 31 ausgelassen, offen 0. `vorrat/london.json`: 9 415 Stellungen, 585 kB gzip, 92 Gegnerzüge
+  unter p = 1,4 · 10⁻⁴ gekürzt, 0 Befunde, 0 Lücken. Abdeckung (Anteil der Partien aus `human.json`) bis Zug 6 / 8 / 10:
+  73,8 / 71,6 / 71,6 % (entschieden 0,4 / 2,4 / 2,4 %); ungekürzt 74,4 / 72,3 / 72,2 %. 95 Abweichungen für bt, alle spielbar
+  (Tiefe 82 × 24, 13 × 30). Folgen neu (`vorrat/london-folgen.json`, 8 Folgen, 0 Befunde). VR.2 abgehakt.
+  **Gate rot nur durch 5 fremde Tests**, die Werte des Stufe-1-Pakets fest erwarten (mit dem alten Paket 59/59 grün):
+  co: `coachpartie-co5.test.mjs` „1.d4 e5 dxe5“ und „Fallen-Runde Englund“ (Folgezeilen); vt: `vertiefung.test.mjs`
+  „VT.8 c tiefer bis Zug 10“ und „VT.8 d“ (Zahl der Fehler je Fall), `vertiefung-lauf.test.mjs` „VT.8 c im Ablauf“.
+  Darum noch kein `ready`; Einzelheiten im Beiblatt unter `wiring`.
 
 ## Nächster Schritt
 
-Stufe 2 (TASKS.md VR.2/VR.3): `node tools/vorrat.mjs rechnen <id> --stufe 2 --prozesse N --faeden 1` je System, Reihenfolge
-London, Caro-Kann, Slawisch, Italienisch; unterbrechbar, nimmt Stufe 1 mit. Fäden laut Antwortdatei (bis 36 mit `nice`,
-solange bt nicht rechnet, sonst 16). Kette aus einem festen Abzug (wie `code-fd2ded8`) in `$HOME/.cache/schachcoach-vorrat/`
-starten, nie aus dem Worktree; prüfen nur verankert: `pgrep -af '^node tools/vorrat.mjs rechnen'`. Nach jedem System
-`packen`, `pruefen` (Abschnitt in `docs/vorrat-abweichungen.md` erneuern), `folgen`, Tabelle in `docs/vorrat.md`, Gate,
-`ready`. VR.2 nach London Stufe 2, VR.3 nach allen vier abhaken; VR.6 danach (Rechenzeit Stufe 2 nachtragen).
+Stufe 2 läuft weiter (Kette `$HOME/.cache/schachcoach-vorrat/stufe2.sh`, jetzt Caro-Kann, danach Slawisch, Italienisch).
+Sobald `stufe2.log` „ende <system>“ zeigt: `node tools/vorrat.mjs packen <system>`, `pruefen <system>` (Abschnitt in
+`docs/vorrat-abweichungen.md` erneuern, Überschrift „Stufe 2“), `folgen <system>`, Zeile in `docs/vorrat.md` „Pakete:
+Größe und Abdeckung“, Gate, `ready`. Nach allen vier VR.3 abhaken, dann VR.6 (Rechenzeit Stufe 2 nachtragen).
+Kette nie aus dem Worktree neu starten; prüfen nur verankert: `pgrep -af '^node tools/vorrat.mjs rechnen'`.
