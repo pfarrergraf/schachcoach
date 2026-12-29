@@ -122,6 +122,11 @@
     Erklärung, innerhalb einer Pausenkette kein Flackern dank 600 ms Nachlauf); `zgRoll` hält den laufenden Satz dabei im Bild.
   - Überspringen endet auch, wenn ein Ablauf ohne `input()` auf einen Zug wartet: `board.js` meldet jedes `can` an `onwarte`
     (nur ergänzt). Gespeicherte alte Tempi (0,8/1,25) rundet `vo()` beim Laden auf 1×/1,5×.
+- **zg-q1 umgesetzt** (Antwort 29.12. 03:46): `zgRoll` wendet den BE.8-Anker (`ank`) nur an, wenn keine Vorführung läuft (`zgL`)
+  und die Stimme nicht spricht (`zgTon`, in `say()` beim Sprechen gezählt; `V.quiet()` meldet das Verstummen, nur der letzte
+  Aufruf setzt zurück). Am Ende der Vorführung (`ende`) und beim Verstummen rollt `zgRoll()` erneut, dann bleibt die erste
+  neue Blase oben. `tests/be.test.mjs` blieb unverändert (dort läuft keine Stimme und keine Vorführung). Tests in
+  `tests/zeigen-einbau.test.mjs` (Vorführung, Stimme, Anker entfernt). TE.7: `GRUND` app.js +127. Nicht im Browser geprüft.
 
 ## Annahmen (ohne Rückfrage getroffen)
 
@@ -154,7 +159,7 @@
 
 ## Nächster Schritt
 
-ZG.8 erledigt (Leiste mit Zurück/Pause/Vor, Tempo, Überspringen; bereit). Weiter nach der Reihenfolge des Integrators (zg-gut):
-ZG.9 (Kurzfassung für Bekanntes: Zähler beim vorhandenen Lernstand, erster Satz + „Ausführlich“, „Das kann ich schon“), dann
-ZG.10, danach ZG.5. Für ZG.5 notiert: `warumFrage` (`kette.js`, Spur ru) soll die Stellung vor dem gefragten Zug an `say()`
-übergeben; häufigste offene Wendungen in `docs/zeigen.md`.
+zg-q1 umgesetzt (bereit). Weiter nach der Reihenfolge des Integrators (zg-gut): ZG.9 (Kurzfassung für Bekanntes: Zähler beim
+vorhandenen Lernstand, erster Satz + „Ausführlich“, „Das kann ich schon“), dann ZG.10, danach ZG.5. Für ZG.5 notiert:
+`warumFrage` (`kette.js`, Spur ru) soll die Stellung vor dem gefragten Zug an `say()` übergeben; häufigste offene Wendungen
+in `docs/zeigen.md`.
