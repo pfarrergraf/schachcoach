@@ -113,8 +113,8 @@ Kandidaten, der das erfüllt):
 | Baustein | Satz | Bedingung |
 |---|---|---|
 | `begleiter` | Gegnerplan aus `begleiter.json` unverändert („Mit ...c5 greift Schwarz sofort deinen Bauern d4 an.“) | nur Weiß, Text vorhanden |
-| `teil` | „Sein letzter Zug Sd5 greift den Bauern auf c7 an.“ | Baustein aus `widerlegung.js` für seinen letzten Zug, `Wl.pruefe` |
-| `zug` | „Sein letzter Zug war Lg7.“ | es gibt einen letzten Zug |
+| `teil` | „Sein letzter Zug: Sd5 greift den Bauern auf c7 an.“ | Baustein aus `widerlegung.js` für seinen letzten Zug, `Wl.pruefe` |
+| `zug` | „Lg7 war sein letzter Zug.“ | es gibt einen letzten Zug |
 | `schach`, `geschlagen`, `figur` | „Er hat dir gerade Schach gegeben.“ · „Er hat gerade einen Bauern geschlagen.“ · „Er hat gerade mit dem Springer gezogen.“ | Rückfall, wenn die SAN seines Zugs das Zielfeld verrät (etwa beim Zurückschlagen) |
 | `start` | „Die Partie beginnt, du hast Weiß.“ | Grundstellung |
 
@@ -183,8 +183,11 @@ Alle Zahlen stehen an einer Stelle im Code; Tests lesen sie von dort, diese Tabe
 
 1. **Hörbar** (RU.6): Jeder Satz ist ein fester Satz, „Zug, dann fester Rest“ (`{zug} geht hier auch.`) oder „fester Satz: Zug.“
    (`Gesucht war: {zug}.`). Die Stimme spricht den Zug aus seinem eigenen Baustein und den Rest als festen Satz
-   (`bausteineVon` trennt einen Zug am Satzanfang ab). Ein Zug mitten im Satz kommt nicht vor; „Es folgt …“ mit einer
-   Zugkette gibt es nicht mehr, die Folge läuft Zug für Zug mit „Er spielt: …“ / „Du spielst: …“.
+   (`bausteineVon` trennt einen Zug am Satzanfang ab). Beides zusammen hat das Merkmal `SATZ.mTeil` („Sein letzter Zug: Sd5
+   greift den Bauern auf c7 an.“): fester Satz, Zug, dann ein Baustein aus `widerlegung.js`; `bausteineVon` zerlegt es in
+   „Sein letzter Zug:“ und „greift den Bauern auf c7 an.“, beide stehen in `RU6_SAETZE`. Ein Zug mitten in einem festen Satz
+   kommt sonst nicht vor. „Es folgt …“ mit einer Zugkette gibt es nicht mehr, die Folge
+   läuft Zug für Zug mit „Er spielt: …“ / „Du spielst: …“.
 2. **Endliche Menge**: Platzhalter außer `{zug}` und `{soll}` (Feld, Figur im Fall, Bauern-Abstand) kommen nur aus endlichen
    Mengen; `RU6_SAETZE` zählt jeden möglichen Satz aus den Daten auf.
 3. **Laut ausgeben**: Sätze laufen über `ctx.say`/`ctx.ask` ohne stummes drittes Argument; nur Zuglisten bleiben stumm.
