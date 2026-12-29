@@ -256,7 +256,8 @@ import * as Bm from '../baum.js';import * as Co from '../coachpartie.js';import 
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
 const BAUM=(r=>({weiss:Bm.baum(r,'weiss'),schwarz:Bm.baum(r,'schwarz')}))(lies('repertoire.json')),MENSCH=lies('human.json');
 const nie=()=>{throw new Error('hier darf nicht gerechnet werden')};
-const baumZug=fen=>{const k=Co.knoten(BAUM,fen);return k&&Co.eigenZug(k.B,k.n)?.m||null};
+// Zug des Repertoires, außerhalb des Baums der erste legale Zug (null hieße: die Eingabe bleibt offen)
+const baumZug=fen=>{const k=Co.knoten(BAUM,fen);return k&&Co.eigenZug(k.B,k.n)?.m||new Chess(fen).moves()[0]};
 function coachAttrappe(E,{zug=(fen)=>baumZug(fen),quellen={},wahl=null,bei=null}={}){const starts=[];
  const A=attrappe({E,bei,zug:(fen,soll)=>zug(fen,soll),wahl:(l,c)=>{const w=wahl?.(l,c);if(w!==undefined)return w;const x=l.find(y=>y[0]==CK.weiter);if(x)return x[1];if(l.some(y=>y[0]==CK.nochEine))return 0}});
  A.ctx.coach=s=>{starts.push(s);return Promise.resolve({baum:BAUM,mensch:MENSCH,rechne:nie,...quellen})};return{...A,starts}}
@@ -286,7 +287,7 @@ test('Ausspielen mit der Coach-Partie: „Zur Auswahl“ beim Zug und bei „Noc
  // beim eigenen Zug: input hängt, bis „Zur Auswahl“ gedrückt wird
  let n=0,nach=null;const A=coachAttrappe(ENG,{zug:fen=>++n==2?null:baumZug(fen),bei:(art,x)=>{if(art=='input'&&n==1)setImmediate(()=>{nach=A.log.length;A.druck('Zur Auswahl')})}});
  const r=await Vl.ausspielen(A.ctx,ENG,copt);assert.equal(r.raus,true);assert.ok(nach!=null);
- assert.ok(!A.log.slice(nach).some(t=>typeof t=='string'&&!t.startsWith('brett:')&&!t.startsWith('choose:')),'nach dem Verlassen gesagt: '+A.log.slice(nach).join(' | '));
+ assert.ok(!A.log.slice(nach).some(t=>typeof t=='string'&&!t.startsWith('brett:')),'nach dem Verlassen gesagt: '+A.log.slice(nach).join(' | '));
  assert.ok(!A.log.some(t=>t===Co.FEST.treu||String(t).startsWith(Co.FEST.treu)),'kein Abschluss nach dem Verlassen');assert.deepEqual(A.knoepfe(),[]);
  // bei „Noch eine Runde / Fertig“: Zur Auswahl steht daneben und beendet den Weg
  let zeile=null;const B=coachAttrappe(ENG,{wahl:l=>{if(l.some(y=>y[0]==CK.nochEine)){zeile=l.map(y=>y[0]);return l.find(y=>y[0]=='Zur Auswahl')[1]}}});
@@ -294,3 +295,11 @@ test('Ausspielen mit der Coach-Partie: „Zur Auswahl“ beim Zug und bei „Noc
  // ohne Quellen (laden fehlgeschlagen): der einfache Ablauf
  const C=attrappe();C.ctx.coach=()=>Promise.reject(new Error('offline'));const c=await Vl.ausspielen(C.ctx,ENG,{...opt,rng:()=>0});assert.equal(c.gefragt,3);assert.equal(c.richtig,3);
  assert.equal(C.log.filter(t=>t==Vt.FEST.ausspielen).length,1)});
+
+test('Ausspielen mit der Coach-Partie und dem echten London-Paket: gerechnet wird nur, was weder Vorrat noch Vertiefung kennen',async()=>{
+ const V=Co.vorratQuellen([lies('vorrat/london.json')]),W=Vt.daten(ENG);let n=0;const gerechnet=[];const rechne=f=>{gerechnet.push(f);throw new Error('Rechnung')};
+ for(const seed of [1,7,42,99])for(const ende of [8,null]){const A=coachAttrappe(ENG,{quellen:{...V,rechne}});let x=seed;
+  const r=await Vl.ausspielen(A.ctx,ENG,{...opt,rng:()=>((x=(x*9301+49297)%233280)/233280),...(ende?{ende}:{})});assert.equal(r.raus,false);assert.ok(r.gefragt>=3);n+=r.gefragt}
+ assert.ok(n>=24);for(const f of gerechnet)assert.ok(!V.wert(f)&&!W.wert(f),'gerechnet, obwohl bekannt: '+f);
+ // die Stellungen des Eintrags selbst kommen ohne Rechnung aus
+ assert.ok(gerechnet.every(f=>+f.split(' ')[5]>=5),gerechnet.join(' | '))});

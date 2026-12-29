@@ -171,8 +171,9 @@ keine Ziffern). Wer den stärkeren Zug spielt, bekommt „Richtig.“ mit diesem
 Bringt der Kontext `ctx.coach(start)` mit (Quellen wie `coachpartie.js` `runde`, in `app.js` wie für „Mit dem Coach spielen“,
 mit Vorrat), spielt „Ausspielen“ eine echte Coach-Partie (`coachpartie-lauf.js` `coachLauf`) ab der Stellung des Eintrags:
 `start = {farbe, pfad}` (die Züge des Schlüssels). Der Coach antwortet nach Häufigkeit, ordnet jeden Zug ein und nennt am Ende jede
-Abweichung. Werte: zuerst die der Quellen (Vorrat), dann `wert` der Vertiefung, dann die Rechnung; für das Englund-Gambit kennt das
-London-Paket die Stellungen nicht, die Partie kommt mit den Werten der Vertiefung ohne Rechnung aus. „Zur Auswahl“ steht in jeder
+Abweichung. Werte: zuerst die der Quellen (Vorrat), dann `wert` der Vertiefung, dann die Rechnung im Browser; gerechnet wird nur,
+was keine der beiden Daten kennt (beim Englund-Gambit mit dem London-Paket erst ab dem sechsten Zug nach seltenen Abzweigungen,
+Test in `tests/vertiefung-lauf.test.mjs`). „Zur Auswahl“ steht in jeder
 Knopfzeile der Partie (auch neben „Noch eine Runde / Fertig“); danach schweigen Sätze und Knöpfe, die offene Eingabe gilt als
 „Runde beenden“, und der Weg endet ohne Abschluss. Gebucht wird nur über `uebergabe`: Der Lernstand wird der Partie nicht übergeben,
 `fragen` sind die Abweichungen (`soll` = Zug des Repertoires, sonst der beste; `ok` bei „gleich gut“), gelöste Züge stehen nicht
