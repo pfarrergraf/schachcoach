@@ -1,6 +1,6 @@
 {
   "lane": "ru",
-  "ready": null,
+  "ready": "91a2999",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -8,13 +8,14 @@
     "tools/stimme.mjs: RU.9 feste Sätze aufnehmen, 28 Sätze: import * as Kt from '../kette.js'; for(const t of Kt.RU9_SAETZE)add('coach',t) (1 Zeile)",
     "docs/baum.md: ctx von musterLauf um ru (unterschied.json) und widerlege(fen, san) -> Folge aus widerlegung.js ergänzen; Muster-Karten sprechen Titel/Text/Falle, Erklärkette und Knopf 'Unterschied zeigen' (Details lanes/status/ru.md, RU.3) (3 Zeilen)",
     "docs/baum.md + docs/kette.md: RU.9 – ctx bekommt wert (linien-wert.json oder null), ctxK/ctxB zusätzlich ton (Sprechen ohne Blase), ctxB idx und imRep; Kofferpacken-Zugliste antippbar mit Buchende-Marke, Sparring-Zugliste am Ende, Übersicht 'Buch und Engine je System' in baumWahl; Funktionen buchende/zugInfo/uebersicht/RU9_SAETZE (kette.js 5a), baumZugInfo/buchendeBaum/sparZuege/buchUebersicht (baum.js 3a) (je 3 Zeilen)",
-    "tests/be.test.mjs (Spur be, BE.3): verlangt, dass jedes say() im Sparring stumm ist (v===null). Deshalb spricht RU.9 das Buchende im Sparring über ask(). Falls der Test nur Begleiter-Sätze meinen soll: Prüfung auf Begleiter-Sätze einschränken, dann kann RU.6 das Buchende direkt sprechen (1 Zeile)"
+    "tests/be.test.mjs (Spur be, BE.3): verlangt, dass jedes say() im Sparring stumm ist (v===null). Deshalb spricht RU.9 das Buchende im Sparring über ask(). Falls der Test nur Begleiter-Sätze meinen soll: Prüfung auf Begleiter-Sätze einschränken, dann kann RU.6 das Buchende direkt sprechen (1 Zeile)",
+    "app.js say() (Spur zg/Integrator, alle Bildschirme): k.scrollTop=… erst nach zgText(...) setzen, sonst wächst die Blase um den Knopf 'Zeig es mir' unter den sichtbaren Rand (Browser 390×844: 13 px, 21 von 25 Sätzen); dazu bei Größenänderung von #talk (ResizeObserver) den neuesten Satz bzw. den Anker im Bild halten (nach dem ersten Satz nach einem Zug schrumpft #talk um 50 px). musterLauf macht das schon selbst (RU.10, 91a2999); allgemein gelöst kann das dort wieder raus (2-3 Zeilen)"
   ],
   "questions": [],
-  "next": "RU.4 (TASKS Abschnitt RU): Sparring (baum.js baumSparring), Kofferpacken (kette.js zugSpielen) und Repertoire-Zugkarten in app.js: (a) Tipp in Stufen – erst Merkmal ('Woran erkennst du die Stellung?', aus unterschied.json merkmal), dann Figur (hint auf Startfeld), dann Zug; (b) nach falschem Zug prüfen, ob er der Zug einer Verwandten ist (unterschied.js: Verwandte der Stellung, deren Zug == gespielter Zug) -> Verwechslung benennen mit Unterschied und Grund (dortHier/hierDort), sonst wie bisher erklaere; (c) nach richtigem Zug in Stellung mit Verwandten kurzer Unterschied-Satz, höchstens einmal je Stellung und Tag (Merker im Lernstand), keine zusätzliche Bestätigung. Hinweise: unterschied.js in baum.js nur dynamisch laden (await import), statisch ist ein Ladering (Statusbericht RU.3). ctx.ru = unterschied.json kommt in ctxB nur für musterLauf; für Sparring/Kofferpacken in app.js (nur Repertoire-Stellen, Spur be arbeitet dort auch) need('unterschied','unterschied.json',null) laden und als ru übergeben. BE.3-Test: say() im Sparring muss stumm sein (v null) – gesprochene Sätze im Sparring über ask() oder Integrator fragen (wiring). Tests tests/ru4*.test.mjs. Danach RU.5, dann RU.6 (ready setzen).",
+  "next": "RU.4 (TASKS Abschnitt RU): Sparring (baum.js baumSparring), Kofferpacken (kette.js zugSpielen) und Repertoire-Zugkarten in app.js: (a) Tipp in Stufen – erst Merkmal ('Woran erkennst du die Stellung?', aus unterschied.json merkmal), dann Figur (hint auf Startfeld), dann Zug; (b) nach falschem Zug prüfen, ob er der Zug einer Verwandten ist (unterschied.js: Verwandte der Stellung, deren Zug == gespielter Zug) -> Verwechslung benennen mit Unterschied und Grund (dortHier/hierDort), sonst wie bisher erklaere; (c) nach richtigem Zug in Stellung mit Verwandten kurzer Unterschied-Satz, höchstens einmal je Stellung und Tag (Merker im Lernstand), keine zusätzliche Bestätigung. Hinweise: unterschied.js in baum.js nur dynamisch laden (await import), statisch ist ein Ladering (Statusbericht RU.3). ctx.ru = unterschied.json kommt in ctxB nur für musterLauf; für Sparring/Kofferpacken in app.js (nur Repertoire-Stellen, Spur be arbeitet dort auch) need('unterschied','unterschied.json',null) laden und als ru übergeben. BE.3-Test: say() im Sparring muss stumm sein (v null) – gesprochene Sätze im Sparring über ask() oder Integrator fragen (wiring). Tests tests/ru4*.test.mjs. Wie in RU.10 für die Musterkarten: jeden Satz nach dem Zug über pause() ausgeben und danach den neuesten Satz ins Bild holen (talk.lastElementChild.scrollIntoView({block:'nearest'})); Browserprüfung mit Playwright: tests/ru-sicht.mjs (Musterkarten; für Sparring/Kofferpacken anpassen, Modul /home/benjamin_graf/.npm/_npx/31e32ef8478fbf80/node_modules/playwright, executablePath ~/.cache/ms-playwright/chromium_headless_shell-1255/…, Server python3 -m http.server 8977). Danach RU.11 (Linien nach dem Gegner benennen), RU.5, dann RU.6 (ready setzen).",
   "round": {
-    "turns": 75,
-    "minutes": 90,
-    "account": "c3"
+    "turns": 60,
+    "minutes": 60,
+    "account": "c1"
   }
 }

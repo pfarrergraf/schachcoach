@@ -1,11 +1,11 @@
 # Spur RU – Status
 
-Stand: 29. Dezember 2026, 05:00 · Konto c3 (claude, opus) · Branch `ru`
+Stand: 29. Dezember 2026, 06:30 · Konto c1 (claude, opus) · Branch `ru`
 
 ## Fortschritt
 
-RU.1 bis RU.3 und RU.9 fertig (4 von 9). Gate grün: `node --test tests/*.test.mjs` 717 bestanden, 1 übersprungen (echte linien-wert.json fehlt noch), `node tools/check.mjs` in
-Ordnung (3 Hinweise, schon auf `main`). `ready` bleibt `null` bis RU.6 (RU.3 ist gemergt).
+RU.1 bis RU.3, RU.9 und RU.10 fertig (5 von 11). Gate grün: `node --test tests/*.test.mjs` 903 bestanden, 1 übersprungen, `node tools/check.mjs`
+in Ordnung (3 Hinweise, schon auf `main`). `ready` = 91a2999 (RU.10 mit Browserprüfung).
 
 ## RU.1: Verwandte finden (`unterschied.js`, Commit 73aa53a)
 
@@ -92,7 +92,27 @@ Ordnung (3 Hinweise, schon auf `main`). `ready` bleibt `null` bis RU.6 (RU.3 ist
   sobald sie auf main liegt (bis dahin übersprungen).
 - Annahme: Bewertung je Zug „danach“ = Bewertung vor dem Zug minus Verlust `v` (Sicht des Ziehenden).
 
+## RU.10: Nachbesserung Musterkarten (`baum.js` `musterLauf`, Commits 80bbfbb, 91a2999)
+
+- (a) Jeder Satz nach dem Zug kommt nach `pause()` (löst den BE.8-Anker). (b) Frage verschwindet mit der Antwort. (c) Urteil mit Abstand
+  (gleich gut, spielbar, ungenau, Fehler), was der Zug zulässt, Folge mit Spieler je Zug auf dem Brett (`ctx.urteile`). (d) Merkmal: 13 von 16
+  Kartenstellungen hatten keins (es stand nur im Kartentext); jetzt nie aus dem Kartentext, alle 16 haben eins. (e) Einleitungssatz beim
+  Vergleich, Folgen über drei Halbzüge werden gespielt.
+- **Browserprüfung** (Playwright, headless Chromium, 390×844, Port 8977, Weiß → Muster-Karten, je Karte ein falscher Zug, dann
+  „Unterschied zeigen“; nach jeder Änderung im Verlauf gemessen, ob die letzte Blase im sichtbaren Teil von `#talk` liegt):
+  - vor 91a2999: 21 von 25 Sätzen ragten 13 px unter den Rand. Ursache: `say()` (app.js) rollt und hängt **danach** den Knopf
+    „Zeig es mir“ an (Spur zg); die Blase wächst unter den Rand. Dazu schrumpft der Verlauf nach dem ersten Satz nach dem Zug um 50 px.
+  - Behebung in `musterLauf`: nach jeder Ausgabe `scrollIntoView({block:'nearest'})` auf den neuesten Satz, dazu ein ResizeObserver auf
+    `#talk` für die Dauer der Karte (meldet sich ab, sobald keine Musterkarte mehr im Verlauf steht).
+  - danach: 25 von 25, 22 von 22 und 15 von 15 Sätzen sichtbar (drei Läufe, je bis zu drei Karten, auch Verwechslung, „geht hier auch“,
+    Fehler mit Folge, beide Vergleiche). Die Frage ist nach der Antwort in keinem Messpunkt mehr zu sehen.
+- Messskript: `tests/ru-sicht.mjs` (nicht im Gate).
+- Allgemein (nicht nur Musterkarten) gilt der Befund überall, wo `say()` den Knopf anhängt: Vorschlag unter `wiring`.
+- Beobachtung, nicht in RU: „Sa3 ist spielbar.“ und gleich danach „Sa3 kostet hier 1,0 Bauern.“ – die Stufe kommt aus
+  `widerlegung.js` `urteilKurz` (nur lesen); 1,0 Bauern als „spielbar“ wirkt widersprüchlich.
+
 ## Nächster Schritt
 
 RU.4: Sparring, Kofferpacken und Zugkarten des Repertoires – Tipp in Stufen (Merkmal → Figur → Zug), Verwechslung nach falschem
-Zug über `unterschied.js` (in baum.js nur dynamisch laden), kurzer Unterschied-Satz nach richtigem Zug. Einzelheiten im Beiblatt.
+Zug über `unterschied.js` (in baum.js nur dynamisch laden), kurzer Unterschied-Satz nach richtigem Zug. Was RU.10 für die Musterkarten
+gelöst hat (Pause vor jedem Satz, neuester Satz im Bild, Urteil vor der Folge) gilt dort genauso. Einzelheiten im Beiblatt.
