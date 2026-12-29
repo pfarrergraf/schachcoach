@@ -1,6 +1,12 @@
 # Spur KF – Stand 30.12.2026
 
-## Diese Runde: KF.5
+## Diese Runde: Port-Fix (Antwort kf-port1)
+
+- Commit `054100c`: `filmserver(port=8992)` nimmt einen Port; Bildabnahme und Kursseitentest lauschen auf `listen(0,'127.0.0.1')` und navigieren zu `server.address().port`. Die alte EADDRINUSE-Warteschleife ist entfernt. 8992 bleibt nur Vorgabe beim Handaufruf von `tools/kurs-film.mjs`.
+- Neuer Test: zwei Filmserver gleichzeitig erhalten verschiedene Loopback-Ports und liefern nur Filmassets.
+- Prüfung: `node --test tests/kurs-film*.test.mjs tests/kurs-seite*.test.mjs` **22/22 grün** (`/tmp/kf-test.log`); `node tools/check.mjs` grün, 144 Lektionen, drei bestehende Gambit-Hinweise. Volle Suite laut Antwort kf-gate nicht gefahren.
+
+## Vorrunde: KF.5
 
 - `tools/kurs-film.mjs` liest nun `kurse/<id>.json` und `<id>.wert.json`. Quer zeigt alle KU-Bilder, hochkant `kurz(K)`; keine Engine, keine Live-Aufrufe.
 - Getrennte KU-Frage-/Antwortbilder werden einmal abgespielt: fünf Sekunden Denkpause ohne Lösung, danach Antwort mit Erklärung. Beide behalten ihre ursprüngliche Schrittnummer, auch in der Kurzfassung (London beginnt mit Schritt 10).
@@ -32,4 +38,4 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-KF.6 als eigene Scheibe, sobald KU `kurse.kern` und die erweiterte Schnittstelle samt Probekursen bereitstellt. Auf diesem Stand fehlt `kern` in `kurse.js`. Dann Kern statt Vollkurs, Vertiefungshinweise, Statistiktafel, Fallenkennzeichen, Merkspruch-Schlusstafel, Musterzeile, Metadaten und Übersicht mit Stufen/Mustern umsetzen. Zuerst Beiblatt und Antwortdatei lesen. Echten Stimme-B-Export liefert der Integrator später; die stumme Strecke bleibt unabhängig davon prüfbar. KF.1–KF.5 abgeschlossen; noch keine Umsetzung von KF.6 in dieser Runde.
+KF.6 als eigene Scheibe. `kurse.kern(K)` liegt jetzt in `kurse.js` (Zeile ~89), ebenso `bilder()` mit `stat`, `falle`, `muster`, `tiefer`, `stufe`. Zuerst prüfen, ob KU-Probekurse mit `tiefer`-Teilen, `{stat}`, Falle und Merkspruch vorhanden sind; dann Kern statt Vollkurs, Vertiefungshinweise, Statistiktafel, Fallenkennzeichen, Merkspruch-Schlusstafel, Musterzeile, Metadaten und Übersicht mit Stufen/Mustern umsetzen. Echten Stimme-B-Export liefert der Integrator später. KF.1–KF.5 abgeschlossen.

@@ -16,7 +16,7 @@ mit Bedienelementen und `preload="none"`. Nur HTTP(S)-Mediendateien derselben He
 Ohne Adresse bleibt die Karte ohne Player. Der Indexgenerator muss das optionale Feld bei Bedarf ergänzen;
 die Übersicht sucht keine Videos und lädt vor dem Abspielen keine Videodatei.
 
-Prüfung: `node --test tests/kurs-seite*.test.mjs`. Der Browser prüft auf Port 8992 bei 390×800 und
+Prüfung: `node --test tests/kurs-seite*.test.mjs`. Der Browser prüft auf einem eigenen freien Loopback-Port bei 390×800 und
 1280×800 jeweils hell/dunkel, Kursadresse, Kopfmetadaten, Links, Videoregeln, HTML als Text,
 leere Liste, fehlenden/ungültigen Index und unbekannte Kennung. Testdaten kommen ausschließlich
 vom begrenzten Testserver; sie werden nie als Produktionsindex geschrieben. Acht Screenshots unter
@@ -158,7 +158,7 @@ node --test tests/kurs-film-bild.test.mjs
 ```
 
 Der Test nutzt denselben begrenzten Assetserver und denselben Software-Browser wie der Renderer,
-ausschließlich Port 8992. Aus jedem KU-Probekurs (`probe-e`, `probe-n`) entstehen je Format drei PNG-Bilder:
+mit einem eigenen freien Loopback-Port. Aus jedem KU-Probekurs (`probe-e`, `probe-n`) entstehen je Format drei PNG-Bilder:
 erstes Pfeilbild, längster Lehrtext, Schlussbild. Zusätzlich prüft der Browser jede Szene des
 vollständigen Kurses und der Kurzfassung auf Überlauf. Ausgabe:
 `/tmp/schachcoach-kurse/film/kf-bildtest/<probe-e|probe-n>.<quer|hoch>.<1|2|3>.png`.

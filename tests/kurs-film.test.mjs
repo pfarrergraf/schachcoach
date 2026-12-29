@@ -8,7 +8,7 @@ import {FOLGEN} from '../folgen.js';
 import {Chess} from '../chess.js';
 import {hash,norm} from '../voice.js';
 import {kapitelmarken} from '../tools/kurs-meta.mjs';
-import {FORMATE,argumente,zugzeile,folgenbilder,kursbilder,drehplan,dateiFuerURL,ladeStimme,pruefeVideo,concatListe} from '../tools/kurs-film.mjs';
+import {FORMATE,argumente,zugzeile,folgenbilder,kursbilder,drehplan,dateiFuerURL,ladeStimme,pruefeVideo,concatListe,filmserver} from '../tools/kurs-film.mjs';
 
 const werte=JSON.parse(fs.readFileSync(new URL('../folgen-wert.json',import.meta.url)));
 const F=FOLGEN[0],P=folgenbilder(F,werte);
@@ -141,3 +141,20 @@ for(const id of ['probe-e','probe-n']){
   assert.throws(()=>drehplan([frage,{...ganz[i+1],nr:999}]),/Antwortbild/);
  });
 }
+
+
+test('Filmserver: parallele Tests erhalten eigene Loopback-Ports und laden nur Filmassets',async t=>{
+ const server=[];
+ t.after(async()=>{for(const srv of server)await new Promise(r=>srv.close(r))});
+ server.push(await filmserver(0));
+ server.push(await filmserver(0));
+ assert.notEqual(server[0].address().port,server[1].address().port);
+ for(const srv of server){
+  assert.equal(srv.address().address,'127.0.0.1');
+  const basis=`http://127.0.0.1:${srv.address().port}`;
+  const seite=await fetch(basis+'/tools/kurs-film.html');
+  assert.equal(seite.status,200);assert.match(await seite.text(),/Schachcoach/);
+  const fremd=await fetch(basis+'/kurse.js');
+  assert.equal(fremd.status,404);await fremd.text();
+ }
+});

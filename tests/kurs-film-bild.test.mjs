@@ -1,4 +1,4 @@
-// Echte Browserbilder; keine Engine, kein Ton, ausschließlich Port 8992.
+// Echte Browserbilder; keine Engine, kein Ton, eigener freier Loopback-Port.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -14,7 +14,7 @@ test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Tex
  const out='/tmp/schachcoach-kurse/film/kf-bildtest';fs.mkdirSync(out,{recursive:true});
  const tmp=fs.mkdtempSync(path.join(out,'browser-'));let srv,ch;
  try{
-  srv=await filmserver();ch=filmbrowser(path.join(tmp,'profil'));
+  srv=await filmserver(0);ch=filmbrowser(path.join(tmp,'profil'));
   const {targetId}=await ch.cdp('Target.createTarget',{url:'about:blank'});
   const {sessionId}=await ch.cdp('Target.attachToTarget',{targetId,flatten:true});
   const c=(m,p)=>ch.cdp(m,p,sessionId);
@@ -29,7 +29,7 @@ test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Tex
    const auswahl=[P.find(b=>b.a.length),lang,P.at(-1)];
    await c('Emulation.setDeviceMetricsOverride',{...masse,deviceScaleFactor:1,mobile:false});
    await c('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:'dark'}]});
-   await c('Page.navigate',{url:'http://127.0.0.1:8992/tools/kurs-film.html'});
+   await c('Page.navigate',{url:`http://127.0.0.1:${srv.address().port}/tools/kurs-film.html`});
    for(let i=0;!await js('window.bereit||false');i++){if(i>100)throw Error('Filmseite lädt nicht');await new Promise(r=>setTimeout(r,100))}
    await js(`lade(${JSON.stringify({titel:F.titel,side:F.seite,format})})`);
    for(const [i,b]of auswahl.entries()){
