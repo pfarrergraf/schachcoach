@@ -1,10 +1,11 @@
 {
   "lane": "vt",
-  "ready": "7afabcdd9ab55bfd0393acaab3e38e52066b5b87",
-  "ready_base": "250a9898f654c4b634475bfd5b6bb061c1e3f286",
+  "ready": "25f089d3a2c16186a64616a5eb46c27afd29ad0a",
+  "ready_base": "c006b8935d46675f3f618b7fb7a6a541a661e458",
   "done": false,
   "waits_on": [],
   "wiring": [
+    "Keine Änderung an tools/stimme.mjs (Stand 25f089d): namenTexte 191 und vtTexte 182 Wort für Wort unverändert; geändert sind nur 297 von 3330 vollen Namen (Karte, Titel), die nicht angesagt werden. Keine neuen festen Sätze.",
     "Keine neuen festen Sätze und keine Änderung an tools/stimme.mjs (Stand 7afabcd): co-q5 brauchte kein Kürzen. Die 142 px aus CO.10 kamen aus der Lektion darunter (B.can blieb in „Mehr wissen“ an der Auswahl stehen, ein Zug lief in die Lektion; ihre Frage aus lessons/basis.js:303 stand drei Zeilen hoch in der Vertiefung). Behoben in vertiefung-lauf.js mehrWissen; Verlauf jetzt mindestens 184 px bei 390×760 mit sichtbarer Frage.",
     "Hinweis an co, kein Muss (coachpartie-lauf.js): In der Vertiefung, Weg Ausspielen, 390×760 (H=760 node tests/vt-sicht.mjs \"Ausspielen\"): Warnsätze der Coach-Partie („Sc6 droht …Sxe5. Zeig es mir“, „f6 droht …fxe5“, „Diese Stellung steht nicht mehr in deinem Repertoire.“) liegen auch nach 1,5 s unter dem Rand des Verlaufs, in 2 von 2 Läufen; Verlauf mit Leiste dort minimal 90 px (vt-sicht, ohne Abzug der Leiste). Am Ende der Partie „Noch eine Runde mit anderer Variante?“ wie zuvor bei 844.",
     "tools/stimme.mjs: keine Änderung nötig. Stand 46ef7fb: namenTexte unverändert 191 Sätze (dieselben Texte); geändert haben sich nur volle Namen der Karte und Titel (377 von 3330), die nicht angesagt werden; vtTexte(vertiefung.json) ebenfalls unverändert 182.",
@@ -20,10 +21,10 @@
     "app.js vtMehr (Zeile ~51), VT.6: die Zeile #neben („Nebenvarianten · Was wäre wenn?“ aus varianten.js) bleibt während „Mehr wissen“ sichtbar und antippbar; beim Start verbergen und danach zurückstellen, z. B. const nb=$('#neben'),nh=nb?.hidden;if(nb)nb.hidden=true; … im then-Zweig if(nb)nb.hidden=nh;. 1–2 Zeilen. Dazu Hinweis an co (CO.10): in der Vertiefung ist der Verlauf bei laufender Vorführung 125 px hoch; die dritte Blase eines Urteils („Das erlaubt Schwarz: …“) liegt während der Folge unter dem Rand. Nach CO.10 prüft vt mit node tests/vt-sicht.mjs nach."
   ],
   "questions": [],
-  "next": "Nächste Scheibe: In „Was Schwarz versuchen kann“ liegt nach einem falschen Zug die stumme Blase „Das erlaubt Schwarz: …“ bei 390×760 während der Folge unter dem Rand (2 von 2 Läufen; der Verlauf folgt dem gesprochenen ersten Urteilssatz). Prüfen, ob in vertiefung-lauf.js selbst die Urteilssätze (u.saetze) und der erlaubt-Satz als eine Blase kommen können, ohne neue Sätze; prüfen mit H=760 node tests/vt-sicht.mjs \"Was Schwarz versuchen kann\" (Server: python3 -m http.server 8979 --bind 127.0.0.1; ein Browser-Befund zählt erst, wenn er beim Wiederholen wieder auftritt; Läufe nacheinander, nicht parallel). Messung des Verlaufs wie CO.10: /tmp/vt10/vt.mjs 760 (Kopie von /tmp/co7, Port 8979; fehlt sie, aus /tmp/co7/vt.mjs nachbauen, Knopf Pause ausnehmen, 180 s). Danach (kein Muss) übrige englische Namensreste in vertiefung.js (Nationalitäten Hungarian/Swedish/German/Austrian, Eastern/Western, Deferred/Delayed, Kingside/Queenside, „umgekehrt Dragon/Sicilian“; nur mit „-Variante“ ergänzt: „zentrale Break-Variante“, „sizilianische Invitation-Variante“). app.js-Budget: KERN_MAX in tests/te.test.mjs (bei Konflikt Fassung von main).",
+  "next": "Keine offene Pflicht (VT.1–VT.9 abgehakt; „Das erlaubt Schwarz“ bei 760 in 2 von 2 Läufen auf 7afabcd nicht nachgestellt, siehe Statusbericht – nicht weiter verfolgen ohne neuen Befund). Kein Muss, nächste Scheibe: übrige englische Reste in Namen außerhalb der festen Wortliste (Endgame, Pin, Correspondence Refutation, Städte Prague/Warsaw/Zurich/Cologne …; Phantasie- und Personennamen bleiben). Weg: WORT_DE/ABSCHNITT_DE in vertiefung.js, Wort in die Sperrliste des Tests „VT Namen: King’s…“ (tests/vertiefung.test.mjs), vorher/nachher alle 3330 nameVoll/satzName sowie namenTexte (191) und vtTexte (182) vergleichen; ändert sich ein angesagter Satz, unter wiring melden. Sonst Antworten in handoff/answers/vt.md prüfen.",
   "round": {
-    "turns": 40,
-    "minutes": 45,
+    "turns": 45,
+    "minutes": 50,
     "account": "c3"
   }
 }

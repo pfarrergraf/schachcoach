@@ -218,13 +218,17 @@ const ABSCHNITT_DE={'Compromised Verteidigung':'f||Kompromissverteidigung','Old 
  'Delayed .. Sc6':'f||Variante mit spätem ..Sc6','Kingside Move Order':'f||Königsflügel-Zugfolge','Austriadactylus Western':'f|westlich|Austriadactylus-Variante',
  'umgekehrt French':'n|umgekehrt|Französisch','umgekehrt Sicilian':'n|umgekehrt|Sizilianisch','umgekehrt geschlossen Sicilian':'n|umgekehrt geschlossen|Sizilianisch',
  'umgekehrt Scandinavian':'n|umgekehrt|Skandinavisch','umgekehrt Spanish':'f|umgekehrt|Spanische Partie','umgekehrt Grünfeld':'n|umgekehrt|Grünfeld-Indisch',
- 'umgekehrt Alekhine':'f|umgekehrt|Aljechin-Verteidigung','Pachman Wing Gambit':'n||Pachman-Flügelgambit'};
+ 'umgekehrt Alekhine':'f|umgekehrt|Aljechin-Verteidigung','Pachman Wing Gambit':'n||Pachman-Flügelgambit',
+ 'Endgame Offer':'n||Endspielangebot','Correspondence Refutation':'f||Fernschach-Widerlegung','Swiss Cheese Variante':'f||Schweizer-Käse-Variante',
+ 'Anglo-Lithuanian Variante':'f|anglo-litauisch|Variante','Nimzo-American Variante':'f|nimzo-amerikanisch|Variante','Icelandic-Palme Gambit':'n|isländisch|Palme-Gambit',
+ 'Moeller-Bayonet Angriff':'m||Moeller-Bajonettangriff',"Simagin's Improved Variante":'f|verbessert|Simagin-Variante',"Blackmar's Second Gambit":'n|zweit|Blackmar-Gambit',
+ 'Fully angenommen Variante':'f|=vollständig angenommen|Variante','beschleunigt Move Order':'f|beschleunigt|Zugfolge','.. a6 Sideline':'f||Nebenvariante mit ..a6'};
 // Wendungen vor der Zerlegung in Wörter („King's Indian“ ist ein Adjektiv, kein Königs-Indian); King's English hat keinen festen
 // deutschen Namen: 1.c4 e5, also Königsbauernvariante
 const WENDUNG_DE=[[/\bKing's English( Variante)?/g,'Königsbauernvariante'],[/(-?)King's Indian\b/g,(m,h)=>h+(h?'K':'k')+'önigsindisch'],
  [/(-?)Queen's Indian\b/g,(m,h)=>h+(h?'D':'d')+'amenindisch'],[/\b(King|Queen|Bishop|Knight)'s\b/g,'$1'],[/(\p{L})'s\b/gu,'$1'],[/ and /g,' und '],
  [/-(English|Dutch|Indian)\b/g,(m,w)=>'-'+{English:'Englisch',Dutch:'Holländisch',Indian:'Indisch'}[w]],[/\bDouble-/g,'Doppel-'],[/\bDouble Fianchetto\b/g,'Doppelfianchetto'],
- [/\bHungarian Eröffnung\b/g,'Ungarische Eröffnung'],[/\bPortuguese Eröffnung\b/g,'Portugiesische Eröffnung'],[/\bAnglo-Slav Eröffnung\b/g,'Anglo-Slawische Eröffnung']];
+ [/\bHungarian Eröffnung\b/g,'Ungarische Eröffnung'],[/\bBasque Eröffnung\b/g,'Baskische Eröffnung'],[/\bAustralian Verteidigung\b/g,'Australische Verteidigung'],[/\bIrish Gambit\b/g,'Irisches Gambit'],[/\bPortuguese Eröffnung\b/g,'Portugiesische Eröffnung'],[/\bAnglo-Slav Eröffnung\b/g,'Anglo-Slawische Eröffnung']];
 // einzelne Wörter: a = Adjektivstamm (=… ungebeugt), v = Vorderglied eines zusammengesetzten Kopfworts, k = Kopfwort
 const WORT_DE={Yugoslav:'a:Jugoslawisch',English:'a:Englisch',Italian:'a:italienisch',French:'a:französisch',Dutch:'a:holländisch',Siberian:'a:sibirisch',
  Valencian:'a:valencianisch',Traditional:'a:traditionell',Old:'a:alt',Quiet:'a:ruhig',Positional:'a:positionell',Long:'a:lang',Rare:'a:selten',Early:'a:früh',
@@ -237,12 +241,22 @@ const WORT_DE={Yugoslav:'a:Jugoslawisch',English:'a:Englisch',Italian:'a:italien
  Norwegian:'a:norwegisch',Romanian:'a:rumänisch',Mexican:'a:mexikanisch',Vienna:'a:=Wiener',Moscow:'a:=Moskauer',Eastern:'a:östlich',Western:'a:westlich',Delayed:'a:verzögert',
  Deferred:'a:verzögert',Hyperaccelerated:'a:hyperbeschleunigt',Kingside:'v:Königsflügel',Queenside:'v:Damenflügel',Break:'v:Durchbruchs',Wing:'v:Flügel',
  Castling:'v:Rochade',Storm:'v:Sturm',Invitation:'k:f:Einladung',Dragon:'k:m:Drache',
+ Prague:'a:=Prager',Warsaw:'a:=Warschauer',Zurich:'a:=Zürcher',Cologne:'a:=Kölner',Copenhagen:'a:=Kopenhagener',Lisbon:'a:=Lissabonner',Cracow:'a:=Krakauer',
+ Brussels:'a:=Brüsseler',Belgrade:'a:=Belgrader',Goteborg:'a:=Göteborger',Viennese:'a:=Wiener',Florentine:'a:=Florentiner',Swiss:'a:=Schweizer',Venice:'a:venezianisch',
+ American:'a:amerikanisch',Lithuanian:'a:litauisch',Australian:'a:australisch',Ukrainian:'a:ukrainisch',Argentine:'a:argentinisch',Argentinian:'a:argentinisch',
+ Icelandic:'a:isländisch',Irish:'a:irisch',Finnish:'a:finnisch',Danish:'a:dänisch',Bulgarian:'a:bulgarisch',Armenian:'a:armenisch',Bavarian:'a:bayerisch',
+ Kazakh:'a:kasachisch',Basque:'a:baskisch',Westphalian:'a:westfälisch',Baltic:'a:baltisch',Netherlands:'a:niederländisch',Mediterranean:'v:Mittelmeer',
+ Symmetric:'a:symmetrisch',Sharp:'a:scharf',Improved:'a:verbessert',Immediate:'a:sofortig',Forgotten:'a:vergessen',First:'a:erst',Slow:'a:langsam',
+ Dynamic:'a:dynamisch',Wild:'a:wild',Primitive:'a:primitiv',Original:'a:ursprünglich',Inverted:'a:umgekehrt',Forcing:'a:forciert',
+ Endgame:'v:Endspiel',Pin:'v:Fesselungs',Bayonet:'v:Bajonett',Edge:'v:Rand',Flank:'v:Flügel',Battery:'v:Batterie',Blockade:'v:Blockade',Development:'v:Entwicklungs',
+ Push:'v:Vorstoß',Return:'v:Rückgabe',Grab:'v:Raub',Beginner:'v:Anfänger',Transpositional:'v:Zugumstellungs',Counterthrust:'v:Gegenstoß',
+ Hybrid:'k:f:Mischform',Transfer:'k:m:Übergang',Plan:'k:m:Plan',Unpin:'k:f:Entfesselung',Extension:'k:f:Erweiterung',
  Variations:'k:p:Varianten',Defenses:'k:p:Verteidigungen',Deviations:'k:p:Abweichungen',Counterattack:'k:m:Gegenangriff',Bind:'k:m:Aufbau',Sacrifice:'k:n:Opfer'};
 // deutsche Adjektive, die in openings.json schon stehen (gebeugt oder als Stamm); KLEIN: immer klein, die übrigen behalten die
 // Schreibung der Daten („Italienische Partie“, „Moderne Verteidigung“)
 const ADJ_DE={abgelehnt:0,angenommen:0,klassisch:0,beschleunigt:0,symmetrisch:0,offen:0,geschlossen:0,orthodox:0,'neo-orthodox':'neoorthodox','neo-klassisch':'neoklassisch',
  modern:1,gebraten:1,schottisch:1,italienisch:1,spanisch:1,russisch:1,englisch:1,indisch:1,nordisch:1,flexibl:'flexibel',damenindisch:0,
- polnisch:1,lettisch:1,königsindisch:1,'anglo-indisch':1,'benoni-indisch':1,'ultra-symmetrisch':1,'semi-klassisch':1,'dzindzi-indisch':1,umgekehrt:0,ungarisch:1,portugiesisch:1,'anglo-slawisch':1};
+ polnisch:1,lettisch:1,königsindisch:1,'anglo-indisch':1,'benoni-indisch':1,'ultra-symmetrisch':1,'semi-klassisch':1,'dzindzi-indisch':1,umgekehrt:0,ungarisch:1,portugiesisch:1,'anglo-slawisch':1,australisch:1,baskisch:1,irisch:1};
 const adjDe=t=>{const l=t.toLowerCase();for(const s of [l,l.replace(/(e|er|es|en)$/,'')])if(s in ADJ_DE){const v=ADJ_DE[s],st=typeof v=='string'?v:s;
  return v===1&&/^[A-ZÄÖÜ]/.test(t)?t.slice(0,st.length):st}return null};
 const geschlecht=t=>{const w=t.split('-').at(-1).toLowerCase();

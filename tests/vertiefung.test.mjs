@@ -412,10 +412,19 @@ test('VT Namen: King’s/Queen’s/Bishop’s, Pawns, Double übersetzt, gebeugt
   ['A04 Zukertort-Eröffnung: Sicilian Invitation','Das ist die Zukertort-Eröffnung, sizilianische Einladung.','Zukertort-Eröffnung, sizilianische Einladung'],
   ['D32 Tarrasch-Verteidigung: Swedish Variante, Central Break','Das ist die Tarrasch-Verteidigung, schwedische Variante.','Tarrasch-Verteidigung, schwedische Variante, zentrale Durchbruchsvariante'],
   ['B06 Pterodactyl Verteidigung: Eastern, Benoni','Das ist die Pterodactyl-Verteidigung, östliche Variante.','Pterodactyl-Verteidigung, östliche Variante, Benoni'],
-  ['B53 Sizilianisch: Moscow Variante','Das ist Sizilianisch, Moskauer Variante.','Sizilianisch, Moskauer Variante']]){
+  ['B53 Sizilianisch: Moscow Variante','Das ist Sizilianisch, Moskauer Variante.','Sizilianisch, Moskauer Variante'],
+  // Städte und Herkunft, Bindestrich-Formen, Fachwörter; Eröffnungsname groß („Baskische Eröffnung“)
+  ['D33 Tarrasch-Verteidigung: Prague Variante','Das ist die Tarrasch-Verteidigung, Prager Variante.','Tarrasch-Verteidigung, Prager Variante'],
+  ['A45 Basque Eröffnung','Das ist die Baskische Eröffnung.','Baskische Eröffnung'],
+  ['A10 Englische Eröffnung: Anglo-Lithuanian Variante','Das ist die Englische Eröffnung, anglo-litauische Variante.','Englische Eröffnung, anglo-litauische Variante'],
+  ['B01 Skandinavisch: Portuguese Gambit, Correspondence Refutation','Das ist Skandinavisch, portugiesisches Gambit.','Skandinavisch, portugiesisches Gambit, Fernschach-Widerlegung'],
+  ['B10 Caro-Kann: Endgame Offer','Das ist Caro-Kann, Endspielangebot.','Caro-Kann, Endspielangebot'],
+  ['B40 Sizilianisch: Pin Variante, Koch Variante','Das ist Sizilianisch, Fesselungsvariante.','Sizilianisch, Fesselungsvariante, Koch-Variante'],
+  ['C95 Spanische Partie: geschlossen, Breyer Verteidigung, Zaitsev Hybrid','Das ist die Spanische Partie, geschlossene Variante.','Spanische Partie, geschlossene Variante, Breyer-Verteidigung, Zaitsev-Mischform'],
+  ['D86 Grünfeld-Indisch: Abtauschvariante, Simagin\'s Improved Variante','Das ist Grünfeld-Indisch, Abtauschvariante.','Grünfeld-Indisch, Abtauschvariante, verbesserte Simagin-Variante']]){
   assert.equal(Vt.satzName(N(roh)),satz,roh);assert.equal(Vt.nameVoll(N(roh)),voll,roh)}
  const alle=[...new Set(Object.values(Q.openings))].map(N).filter(Boolean);assert.ok(alle.length>3000,'alle Namen: '+alle.length);
  for(const n of alle)for(const x of [Vt.satzName(n),Vt.nameVoll(n),Vt.nameText(n)]){
-  assert.doesNotMatch(x,/v:|\b(King|King's|Queen|Queen's|Bishop|Bishop's|Knight's|Pawns|Double)\b/,n.eroeffnung+': '+(n.variante||'')+' -> '+x);
+  assert.doesNotMatch(x,/\b[avk]:|\b(King|King's|Queen|Queen's|Bishop|Bishop's|Knight's|Pawns|Double)\b/,n.eroeffnung+': '+(n.variante||'')+' -> '+x);
   assert.doesNotMatch(x,/\b(Polnische|Lettisches|Königsindischer|Indische|Symmetrische|Klassische)-/,n.eroeffnung+': '+(n.variante||'')+' -> '+x);
-  assert.doesNotMatch(x,/\b(Hungarian|Swedish|German|Austrian|Romanian|Norwegian|Mexican|Eastern|Western|Deferred|Delayed|Kingside|Queenside|Break|Invitation|Dragon|Sicilian|Spanish|Scandinavian|Russian|Polish|Portuguese|Slav|Catalan|Scotch|Vienna|Moscow|Chinese|Hyperaccelerated|Castling|Storm|Wing)\b|umgekehrt[- ]\p{Lu}|umgekehrt$/u,n.eroeffnung+': '+(n.variante||'')+' -> '+x)}});
+  assert.doesNotMatch(x,/\b(Hungarian|Swedish|German|Austrian|Romanian|Norwegian|Mexican|Eastern|Western|Deferred|Delayed|Kingside|Queenside|Break|Invitation|Dragon|Sicilian|Spanish|Scandinavian|Russian|Polish|Portuguese|Slav|Catalan|Scotch|Vienna|Moscow|Chinese|Hyperaccelerated|Castling|Storm|Wing|Prague|Warsaw|Zurich|Cologne|Copenhagen|Lisbon|Cracow|Brussels|Belgrade|Goteborg|Viennese|Florentine|Swiss|Venice|American|Lithuanian|Australian|Ukrainian|Argentine|Argentinian|Icelandic|Irish|Finnish|Danish|Bulgarian|Armenian|Bavarian|Kazakh|Basque|Westphalian|Baltic|Netherlands|Mediterranean|Symmetric|Sharp|Improved|Immediate|Forgotten|First|Second|Slow|Dynamic|Wild|Primitive|Original|Inverted|Forcing|Endgame|Pin|Bayonet|Edge|Flank|Battery|Blockade|Development|Push|Return|Grab|Beginner|Transpositional|Counterthrust|Hybrid|Transfer|Unpin|Extension|Correspondence|Refutation|Sideline|Fully|Move)\b|umgekehrt[- ]\p{Lu}|umgekehrt$/u,n.eroeffnung+': '+(n.variante||'')+' -> '+x)}});
