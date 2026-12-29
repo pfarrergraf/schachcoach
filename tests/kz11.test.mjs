@@ -39,7 +39,8 @@ test('KZ.11 auch wenn die Stufen davor nicht fertig sind; die Stufe des Kindes b
  assert.equal(K.naechster(stand({turnier:{datum:plus(5)}}),K.PROBE,'k8',HEUTE).stufe,2,'Probelektionen sind kein Turnierwissen')});
 
 test('KZ.11 Elternseite meint denselben nächsten Schritt',()=>{const m=K.elternDaten({stand:stand({turnier:{datum:plus(20)}}),S,gruppe:'k8',heute:HEUTE});
- assert.match(JSON.stringify(m.naechster),/Dein erstes Turnier/)});
+ assert.match(JSON.stringify(m.naechster),/Dein erstes Turnier/);const h=K.elternHtml(m);assert.match(h,/„Dein erstes Turnier“ mit der Lektion „Die Schachuhr“/);
+ assert.doesNotMatch(h,/undefined|NaN/)});
 
 // Bühne wie tests/kz4.test.mjs: das Kind antwortet richtig
 class Stop extends Error{}
