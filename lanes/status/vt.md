@@ -14,14 +14,16 @@ Englund-Gambit prüfen und den einfachen Ablauf in `ausspielen` entfernen (bleib
 Namen oder Titel ändern, bis der Integrator sich nach dem Textschluss meldet (vt-schluss); danach die nächste Fassung der Namen
 (161 englische Wörter, siehe `docs/vertiefung.md`, Lücken). Nach CO.10 (Spur co): `node tests/vt-sicht.mjs "<Weg>"` erneut.
 
-## Ausspielen gegen den Coach (f570d2a)
+## Ausspielen gegen den Coach (f570d2a, be79e92)
 
 - `ausspielen` (`vertiefung-lauf.js`) spielt mit `ctx.coach(start)` eine Coach-Partie (`coachLauf`) ab dem Eintrag,
   `start = {farbe, pfad}`. Werte: Quellen (Vorrat) vor `wert` der Vertiefung vor Rechnung – das London-Paket kennt Englund nicht.
 - `sitzung.fremd()`: „Zur Auswahl“ in jeder Knopfzeile der Partie; danach stumm, Eingabe gilt als „Runde beenden“, kein Abschluss.
 - Buchung nur über `uebergabe`: Abweichungen als `fragen` (ok bei „gleich gut“), der Lernstand geht nicht an die Partie.
 - Tests in `tests/vertiefung-lauf.test.mjs`: Englund und Caro-Kann ohne Rechnung, deutsche Züge, Abweichung a3 gebucht,
-  „Zur Auswahl“ beim Zug und bei „Noch eine Runde“, Rückfall bei fehlgeschlagenem Laden. Gate grün (1118 / 0, check in Ordnung).
+  „Zur Auswahl“ beim Zug und bei „Noch eine Runde“ (danach weder Satz noch Knopfzeile), Rückfall bei fehlgeschlagenem Laden; mit dem
+  echten London-Paket über acht Partien gerechnet nur an Stellungen, die weder Vorrat noch Vertiefung kennen (ab Zug 6).
+  Gate grün (1119 / 0, check in Ordnung).
 - Doku: `docs/vertiefung.md`, Abschnitt „Ausspielen gegen den Coach“.
 
 ## VT.7 Doku (`docs/vertiefung.md`)
