@@ -1,13 +1,14 @@
 // Lichess-Anmeldung (OAuth mit PKCE, ohne besondere Rechte) und Abruf der eigenen Partien.
 // Der Schlüssel liegt nur auf diesem Gerät und bewusst nicht im exportierbaren Trainingsstand.
-const API='https://lichess.org',K='sc-lichess',P='sc-lichess-login',ID='pfarrergraf.github.io/schachcoach';
+import {sk,erster} from './zugang.js';
+const API='https://lichess.org',K=sk('sc-lichess'),P=sk('sc-lichess-login'),ID='pfarrergraf.github.io/schachcoach';
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const rand=()=>b64(crypto.getRandomValues(new Uint8Array(48)));
 const home=()=>location.origin+location.pathname.replace(/index\.html$/,'');
-export const possible=()=>isSecureContext&&window.top===window;
+export const possible=()=>erster()&&isSecureContext&&window.top===window;
 export const account=()=>get(K)?.name||null;
-export async function login(){
+export async function login(){if(!erster())return;
  const verifier=rand(),state=rand();localStorage.setItem(P,JSON.stringify({verifier,state}));
  const code_challenge=b64(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier)));
  location.href=`${API}/oauth?`+new URLSearchParams({response_type:'code',client_id:ID,redirect_uri:home(),code_challenge_method:'S256',code_challenge,state});

@@ -1,8 +1,8 @@
 // Lehr-Systematik: Karten, Planer, Musterblitz, Ernstfall, Messgrößen, Migration. Reine Logik, kein DOM.
 // Alle Zeiten kommen als Parameter (`jetzt` in ms), Zufall als `rng`; so ist alles in Node testbar. Beschreibung: docs/lernen.md
-import {Chess} from './chess.js';import {kompetenzKarte} from './kompetenz.js';import {EMPF} from './transfer.js';import * as Bs from './blickschule.js';
+import {Chess} from './chess.js';import {kompetenzKarte} from './kompetenz.js';import {EMPF} from './transfer.js';import * as Bs from './blickschule.js';import {sk} from './zugang.js';
 export const DAY=864e5;
-export const KEY='schachcoach-lernen';
+export const KEY=sk('schachcoach-lernen');
 const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;
 const epd=f=>f.split(' ').slice(0,4).join(' ');
 const uci=u=>({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});

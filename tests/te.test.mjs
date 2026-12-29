@@ -156,7 +156,7 @@ test('TE.5: Einbau in Heute, tue(), Export und Import, Offline',()=>{const a=dat
  assert.match(a,/ps=planSchritte\(mins\),ks=kurSchritte\(Math\.max\(0,mins-ps\.reduce\(\(a,x\)=>a\+x\.sek,0\)\/60\)\)/,'Kurzeit aus dem Rest nach den Planschritten');
  assert.match(a,/schritte:\[\.\.\.ps,\.\.\.ks\]/);
  assert.match(a,/const d=kpd\(\),r=kurPlan\(kmod\(\),mins,\{daten:d&&\{antworten:Ln\.ersteAntworten\(LZ\),\.\.\.d\},pool:X\.F\}\);if\(r\.geaendert\)kspeichern\(r\.modell\)/);
- assert.match(a,/localStorage\.setItem\('sc-kompetenz',JSON\.stringify\(m\)\)/);assert.match(a,/if\(t=='home'\)ladeKp\(\)/);
+ assert.match(a,/localStorage\.setItem\((Zu\.sk\()?'sc-kompetenz'\)?,JSON\.stringify\(m\)\)/);assert.match(a,/if\(t=='home'\)ladeKp\(\)/);
  assert.match(a,/async function tue\(\[a,k,f\]\)/);assert.match(a,/a=='kur'&&f=='C'\)return judge\(\)/);assert.match(a,/if\(a=='regel'\)/);
  assert.match(a,/a=='kur'&&f=='E'\)\{[^\n]*return game\(\{side:x\.fen\.split\(' '\)\[1\],fen:x\.fen\}\)/,'Ernstfall ohne play(): play springt zur Startseite und bräche die Einheit ab');
  assert.match(a,/\.\.\.\(km\?\{kz:km\}:\{\}\)/,'Export enthält sc-kompetenz');
