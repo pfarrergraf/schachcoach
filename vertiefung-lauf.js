@@ -40,7 +40,7 @@ function sitzung(ctx,warte){let raus=false,vor=null;const weck=[];
  const acts=l=>{vor=l.find(x=>x?.[0]=='Vor')?.[1]||null;ctx.acts([...l,[RAUS_T,verlass]])};
  const bisRaus=()=>new Promise(r=>weck.push(r));
  const S={alive,acts,
-  zeige:async F=>{if(F)await Fo.zeige({...ctx,acts,alive},F,warte);vor=null;alive()},
+  zeige:async F=>{if(F)await Fo.zeige({...ctx,acts,alive},F,warte);vor=null;alive();acts([])},
   input:async side=>{acts([]);const r=await Promise.race([ctx.input(side),bisRaus().then(()=>null)]);ctx.B.can=null;alive();acts([]);return r},
   choose:async l=>{const v=await Promise.race([ctx.choose([...l,[RAUS_T,Raus]]),bisRaus().then(()=>Raus)]);if(v===Raus)raus=true;alive();return v},
   sag:(t,c='',stumm=false)=>ctx.say(de(t),c,stumm?null:undefined),

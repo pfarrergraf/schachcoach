@@ -113,6 +113,7 @@ dialog#promo::backdrop{background:#0000006b}
 /* VT.3: Namenszeile der Eröffnung über dem Text (vertiefung.js), Antippen öffnet die Karte */
 #vtname{flex:none;align-self:flex-start;margin:6px max(14px,env(safe-area-inset-left)) 0;padding:2px 0;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--tint);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;text-align:left}.sh-b .vt-z{margin:0 16px 10px}
 @media(min-width:860px){#vtname{margin:0 0 4px}}
+.vt-mehr{display:block;min-height:44px;margin:8px 0 10px;padding:8px 14px;border:1px solid var(--tint);border-radius:10px;background:none;font:inherit;font-size:16px;font-weight:600;color:var(--tint);cursor:pointer}.sh-b .vt-mehr{margin:6px 16px 12px}
 @keyframes in{from{transform:translateY(8px);opacity:0}}
 #task{flex:none;margin:4px max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));padding:10px 15px;border-radius:14px;background:var(--card);color:var(--label);font-size:18px;line-height:1.4;font-weight:500;box-shadow:0 0 0 1.5px var(--tint),0 3px 12px #00000014;max-height:9em;overflow:auto}
 #task.trap{background:var(--red-bg);color:var(--red-tx);box-shadow:0 0 0 1.5px var(--red)}

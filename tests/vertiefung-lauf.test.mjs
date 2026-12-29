@@ -30,7 +30,7 @@ test('Wege des Englund-Gambits: Folgen im Format von folgen.js, spielbar, jede Z
  const M=bilder(Vl.folgeMatts(ENG));assert.ok(M.some(b=>b.m=='?'&&b.zug.san=='Bc3'),'erster Zug des Opfers mit Zeichen');assert.equal(new Chess(M.at(-1).fen).isCheckmate(),true)});
 
 test('Was Schwarz versuchen kann: alle Antworten vorgespielt, dann jede als Frage; falsch kommt mit dem gesuchten Zug zurück',async()=>{
- const A=attrappe();const r=await Vl.versuch(A.ctx,ENG,opt);assert.equal(r.weg,'versuch');assert.equal(r.gefragt,5);assert.equal(r.richtig,5);assert.equal(r.raus,false);
+ const kn=[];const A=attrappe({bei:(art,x,ctx)=>{if(art=='say'&&x.startsWith('Jetzt du'))kn.push(A.knoepfe().map(k=>k[0]).join('/'))}});const r=await Vl.versuch(A.ctx,ENG,opt);assert.deepEqual([...new Set(kn)],['Zur Auswahl'],'nach dem Zuschauen nur noch Zur Auswahl');assert.equal(r.weg,'versuch');assert.equal(r.gefragt,5);assert.equal(r.richtig,5);assert.equal(r.raus,false);
  assert.ok(A.log.includes('?Schwarz spielt: Sc6. Was jetzt?'));assert.ok(A.log.some(t=>t.startsWith('Richtig. Sf3 deckt')));gesprochenOk(A.gesagt);
  const F=attrappe({zug:'a3'});const f=await Vl.versuch(F.ctx,ENG,opt);assert.equal(f.richtig,0);assert.equal(f.verfehlt.length,5);assert.deepEqual(f.verfehlt.map(x=>x.soll),ENG.antworten.map(a=>a.antwort));
  assert.ok(f.verfehlt.every(x=>x.ist=='a3'&&new Chess(x.fen).turn()=='w'));assert.ok(F.log.includes('Gesucht war: Sf3. Sf3 deckt den Bauern auf e5 und entwickelt eine Figur.'));gesprochenOk(F.gesagt)});
