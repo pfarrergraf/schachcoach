@@ -10,7 +10,7 @@
 | n-schluesselfelder | 1400 | 18 | 4 | Umwandlung e8=Q, KN-Folge | alles T |
 | n-lucena | 1600 | 20 | 3 | Umwandlung b8=Q nach der Brücke Rb4 | T bis 4…Rb2+, ab 5.Kc6 E (Brücke mit Schachs liegt nicht in der Liste) |
 
-- **Werte:** Sie stammen aus den Tablebase-Daten von KN (`kurse/plan/endspiele.json`, `stellungen` samt Zuglisten). Die Liste rechnet aus Sicht der Seite am Zug, die Werte sind auf die Sicht von Weiß umgerechnet. Nur die 14 Lucena-Stellungen der Brücke mit Schachs fehlen in der Liste. Sie sind mit Stockfish gerechnet (`kurs-pruef --wert`, 20 s je Stellung, Matt gefunden, die Remiszüge 0,00), und die Züge dorthin tragen `E`. Erzeugt hat die Werte ein Skript außerhalb des Repos: `~/.local/share/schachcoach/kurse/ka/` (`gen.mjs` + `quelle.mjs` schreiben die Kurse, `wert.mjs` die Tablebase-Werte). Der Test prüft jeden `tb`-Wert gegen die Liste. Ein Halbzug mit Herkunft `T` muss aus einer Stellung kommen, deren Zugliste ihn enthält (Test). Deshalb tragen 5…Rc2+ und 6…Rb2+ jetzt `E`. Die Quellentexte sind für Zuschauer geschrieben, ohne Spur und ohne Pfad.
+- **Werte:** Sie stammen aus den Tablebase-Tabellen von KN. Seit kn d6213e8 liegen die vollen Tabellen nicht mehr in `kurse/plan/endspiele.json`, sondern in der Ablage außerhalb des Repos (`~/.local/share/schachcoach/kurse/tb/<id>.json`, erzeugt mit `node tools/kurs-tb.mjs --pilot`). Der Pilot-Test liest sie dort; fehlt die Ablage, überspringt er die drei Tablebase-Tests (Werte, Fragen, Herkunft T) statt rot zu werden. Die Tabellen rechnen aus Sicht der Seite am Zug, die Werte sind auf die Sicht von Weiß umgerechnet.
 - **Fragen:** Der Test verlangt, dass der gesuchte Zug und jeder `ok`-Zug gewinnen und kein `w`-Zug gewinnt. Bei voller Zugliste der Tablebase gilt zusätzlich: Sagt `sonst` „gewinnt noch“, gewinnt jeder übrige Zug wirklich; sonst steht jeder gewinnende Zug in `ok`.
 - **Verlockende Fehler mit Widerlegung** (alle aus Tablebase oder Stockfish):
   - Turmmatt: Rd4+/Rc4/Re4?? (Turm hängt), Ka6 und Rb7 (Patt).
@@ -24,7 +24,8 @@
   - n-turmmatt: „Turm sperrt, König drückt: Reihe für Reihe an den Rand.“
   - n-schluesselfelder: „Der König geht voran, der Bauer kommt nach.“
   - n-lucena: „Erst Schach, dann Brücke: Der Turm baut deinem König den Weg.“
-- **Gate:** `node --test tests/*.test.mjs` mit 1602 von 1602 grün und `node tools/check.mjs` grün (drei alte Hinweise), beide im Worktree. Dazu `kurs-pruef` je Kurs: gut.
+- **Gate-Reparatur 30.12.:** Das volle Gate auf f27948b756 war rot, weil der Pilot-Test noch das alte Feld `stellungen` der Liste las. Behoben in 417051f. Der Lucena-Übungsbaum ist wie die neue Liste (167 statt 137 Stellungen).
+- **Gate:** `node --test tests/*.test.mjs` mit 1650 von 1650 grün und `node tools/check.mjs` grün (drei alte Hinweise), beide im Worktree. Dazu `kurs-pruef` je Kurs: gut.
 
 ## Offen
 
@@ -33,4 +34,4 @@
 
 ## Nächster Schritt
 
-Musterkurs `kurse/m-griechisches-geschenk.json` aus `kurse/plan/muster.json` (Eintrag m-griechisches-geschenk, zehn gerechnete Stellungen, Paar london-ja/london-nein). Er braucht Erkennungszeichen, Bedingungen, je mindestens drei `geht` und `gehtNicht` aus mindestens drei Eröffnungen, eine belegte Partie, eine gemischte Übung und einen Merkspruch in `kurse/merksprueche.json`. Danach den Pilot-Test erweitern und `ready` setzen. Dann folgt `e-london`.
+Zuerst die Endspiele nacharbeiten. Das sind die drei Punkte aus der Integrator-Lesung vom 30.12. um 00:50: Kc5 im Turmmatt, aufgabennennende Fragen statt „Was spielst du?“ und die Begründung für Kc6 in der Lucena-Verteidigung. Dazu kommt der neue Lucena-Lehrweg der Liste (1.Td1+ Ke7 2.Td4 Ta1 … 7.Tb4) samt dem Fehlzug 6.b8=D? Txb8 von kn. Danach folgt der Musterkurs `kurse/m-griechisches-geschenk.json` aus `kurse/plan/muster.json` (Paar london-ja/london-nein, je mindestens drei `geht` und `gehtNicht` aus mindestens drei Eröffnungen, belegte Partie, Merkspruch), dann `e-london`.

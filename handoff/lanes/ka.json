@@ -1,14 +1,20 @@
 {
   "lane": "ka",
-  "ready": "df0a7f2de9",
+  "ready": "417051f14a",
   "done": false,
-  "waits_on": ["KU: Abspieler KU.2 und Einbau KU.3 für KA.3 (Durchsicht am Brett)", "kn: verlockende Fehler für Lucena (Versuch ohne Brücke); bis dahin als Lücke im Status"],
+  "waits_on": [
+    "KU: fester Einbau KU.3 für KA.3 (Durchsicht am Brett; bis dahin Link #kurs=<id>&zug=<nr>)"
+  ],
   "wiring": [
-    "kurs-pruef --wert: Tablebase-Werte für Endspiele aus kurse/plan/endspiele.json (stellungen samt zuege, Sicht am Zug, auf Weiß umrechnen) selbst übernehmen statt Stockfish-cp; KA hat sie mit einem Skript außerhalb des Repos erzeugt, tests/kurse-pilot.test.mjs prüft sie gegen die Liste (Wunsch an KU, ca. 10 Zeilen)",
+    "Gate-Hinweis: tests/kurse-pilot.test.mjs prüft Werte, Fragen und Herkunft T gegen die externe Tablebase-Ablage von kn (TB_ABLAGE, ~/.local/share/schachcoach/kurse/tb, erzeugt mit node tools/kurs-tb.mjs --pilot); fehlt sie auf der Gate-Maschine, werden diese drei Tests übersprungen statt rot (wie kurs-plan-n-tb). Wunsch an KU bleibt: kurs-pruef --wert soll Endspielwerte aus dieser Ablage statt Stockfish-cp nehmen (ca. 10 Zeilen)",
     "kurse/index.json: n-turmmatt, n-schluesselfelder, n-lucena aufnehmen (node tools/kurs-pruef.mjs alle --index; nur Integrator); n-schluesselfelder bleibt entwurf, bis m-zugzwang als Musterkurs existiert",
     "Statistik-Schritte ({stat}) für e-london: kurse/stufen.json von sf fehlt noch, Lücke"
   ],
   "questions": [],
-  "next": "Musterkurs kurse/m-griechisches-geschenk.json aus kurse/plan/muster.json (Paar london-ja/london-nein, je >=3 geht/gehtNicht aus >=3 Eröffnungen, belegte Partie, Merkspruch in kurse/merksprueche.json), Pilot-Test erweitern, ready; danach e-london (KA.1/KA.4).",
-  "round": {"turns": 45, "minutes": 75, "account": "c1"}
+  "next": "Nacharbeit Endspiele (Integrator-Lesung 30.12. 00:50 und kn e9e0f8f/3d7771f): n-turmmatt 'Ab in die Ecke' Kc5 Kb7 Kb5 statt über c4, Satz 'war über c4 schon unterwegs' streichen; 'Was spielst du?' durch aufgabennennende Fragen ersetzen; n-lucena zäheste Verteidigung: warum Kc6 (am Brett prüfen); Lucena-Lehrweg mit der neuen folge der Liste abgleichen (1.Td1+ Ke7 2.Td4 Ta1 ... 7.Tb4) und Fehlzug 6.b8=D? Txb8 als verlockenden Fehler einbauen. Danach Musterkurs kurse/m-griechisches-geschenk.json aus kurse/plan/muster.json, dann e-london.",
+  "round": {
+    "turns": 20,
+    "minutes": 20,
+    "account": "c1"
+  }
 }
