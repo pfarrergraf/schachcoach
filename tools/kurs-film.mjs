@@ -241,7 +241,7 @@ export function kursdaten(K,dir=path.join(ROOT,'kurse')){
  let sprueche=kann('merksprueche.json')||{},stufen=kann('stufen.json')||{stufen:[],k:{}};
  if(K.probe){const ps=kann('probe-stufen.json')||{k:{}};sprueche={...sprueche,...kann('probe-merksprueche.json')};
   stufen={...stufen,stufen:[...(stufen.stufen||[]),...(ps.stufen||[]).filter(s=>!(stufen.stufen||[]).some(t=>t.k===s.k))],k:{...stufen.k,...ps.k}}}
- const refs=new Set([...(K.muster||[]),...K.teile.flatMap(T=>[...(T.muster||[]),...T.z.flatMap(x=>Array.isArray(x)?x[2]?.muster||[]:x&&typeof x==='object'?x.muster||[]:[])])]);
+ const refs=new Set([...(K.muster||[]),...(K.teile||[]).flatMap(T=>[...(T.muster||[]),...(T.z||[]).flatMap(x=>Array.isArray(x)?x[2]?.muster||[]:x&&typeof x==='object'?x.muster||[]:[])])]);
  const musterTitel={};for(const id of refs)if(/^[a-z0-9-]+$/.test(id)){const M=kann(id+'.json');if(typeof M?.titel==='string')musterTitel[id]=M.titel}
  return {sprueche,stufen,musterTitel};
 }
