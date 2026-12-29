@@ -169,3 +169,42 @@ belegt ist.
 - Ins Profil: `meine.py profil` legt `denken.json` bei jedem Neubau als Feld `denken` ins Profil; liegt schon ein
   `profil.json`, legt `pruefen` es sofort hinein (`meine.denken_ins_profil`), ohne das Profil neu zu bauen.
 - Ausgabe nur Paketname, Zahlen und Gründe ohne Inhalt aus dem Ton. Rückgabe 1, wenn eine Antwort zurückgewiesen wurde.
+
+## Ganzer Weg (alles)
+
+    uv run --no-project --with cryptography --with chess python tools/mitdenken.py alles [--ordner PFAD] [--tiefe 14]
+
+- Ruft `holen`, `abschrift` und `zuordnen` nacheinander auf, jeweils nur für Neues, und endet mit der Dauer je Stufe
+  (`alles: holen 0.1 s, abschrift 12.6 s, zuordnen 3.8 s.`). Danach liegen die Arbeitsblätter bereit.
+- Fehlt Eingangsordner oder Schlüssel (`holen` gibt 2), endet der Aufruf sofort mit 2. Sonst laufen alle Stufen für das,
+  was geht: ein beschädigtes Paket oder ein Paket ohne Ton hält die übrigen nicht auf; Rückgabe dann 1.
+- `pruefen` bleibt ein eigener Schritt, weil die Antwort zum Arbeitsblatt erst von Claude kommt:
+  Arbeitsblatt geben → Antwort als `antwort.json` ins Paket (oder als Datei an `pruefen`) → `pruefen`; zurückgewiesen →
+  Gründe aus der Ausgabe zurückgeben, Antwort ändern, `pruefen` erneut (die geänderte Antwort wird von selbst neu geprüft).
+
+### Durchlauf mit erfundenen Partien (29.12.2026)
+
+Die drei Testaufnahmen aus dem Modellvergleich (zwei Partien mit Weiß, eine mit Schwarz; 54 s, 58 s und 54 s Ton, als
+SCME1-Paket mit Testschlüssel verschlüsselt) in einer leeren Ablage, vom Paket bis zum Profil:
+
+| Stufe | Dauer | Ergebnis |
+| --- | --- | --- |
+| holen | 0,1 s | 3 Pakete entschlüsselt und abgelegt |
+| abschrift | 12,6 s | mit Warten auf `kai`, Laden des Modells und Entladen (reine Rechenzeit laut Vergleich 5,8 s); 23 Sätze, ein Coach-Wort verworfen |
+| zuordnen | 3,8 s | Stockfish Tiefe 14, ein Thread; 15 eigene Züge, alle mit Gesagtem, ein Satz nach dem letzten Zug |
+| `alles` gesamt | 16,7 s | etwa ein Zehntel der Tonlänge (166 s) |
+| pruefen | 0,3–0,4 s | je Durchgang, alle drei Pakete |
+
+- **Züge in der Abschrift:** 14 von 16 gesprochenen eigenen Zügen erkannt und richtig in Kurzschrift gestellt, keiner
+  falsch (Fehlerquote 12,5 % nicht erkannt, 0 % falsch). Beide fehlenden sind Hörfehler des Modells („d drei“ → „die 3“,
+  „e drei“ → „Hier 2“), keine Fehler der Richtigstellung; der Wortlaut bleibt dort stehen. Unmögliche Züge („Dame h fünf“),
+  Gegnerzüge und „lange Rochade“, wo sie nicht geht, wurden nicht als eigene Züge gelesen.
+- **Einordnung:** Antworten zu allen drei Blättern im Antwortformat, Zitate wörtlich aus dem Wortlaut. Im ersten Durchgang
+  wurden zwei Antworten zurückgewiesen, beide zu Recht nach den Regeln: ein `nicht_gesehen` an einer Stelle ohne Drohung
+  und ohne Verlust, und ein Stellen-`satz` mit „Dh5“, das in der Stellung nicht geht – auch wenn der Satz gerade sagt, dass
+  es nicht geht. Unmögliche Züge im `satz` also umschreiben („die Dame kam nicht nach vorn“). Nach der Änderung nahm der
+  zweite Durchgang beide an, ohne `--neu`.
+- **Profil:** `denken.json` mit 3 Partien, 11 eingeordneten Stellen und einem Muster (`richtig_gedacht`, 9 Belege);
+  `ohne_plan` mit 2 Belegen blieb unter der Schwelle von drei. Mit einem vorhandenen `profil.json` (hier ein Platzhalter, nicht von `meine.py profil` gebaut) legte `pruefen` das Feld
+  `denken` sofort hinein. Ein zweiter Aufruf von `alles` fand nichts Neues (alle Stufen 0,0–0,1 s).
+- Offen: die Gegenprobe mit einem echten Paket aus der App (Spur MA).
