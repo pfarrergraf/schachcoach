@@ -939,6 +939,16 @@
   "r": 0,
   "w": "Dd7 deckt f7, aber b7 hängt: 6.Dxb7. Der Läufer c4 greift g7 nicht an, und e5 ist durch Sc6 und d6 gedeckt."
  },
+ "ital-v9@10": {
+  "q": "Warum spielst du 10.Tg1?",
+  "o": [
+   "Der Turm deckt den Bauern f3.",
+   "Der Turm macht h1 frei, damit du kurz rochieren kannst.",
+   "Der Turm nutzt die halboffene g-Linie und greift sofort g7 an."
+  ],
+  "r": 2,
+  "w": "Nach 9.gxf3 ist die g-Linie halb offen, Tg1 greift den ungedeckten Bauern g7 an und steht nach 10…0-0 gleich gegen den König; f3 deckt der Turm nicht, und kurz rochieren kannst du danach nicht mehr."
+ },
  "ital-v10@a": {
   "q": "Schwarz bindet mit 6…Lg4 deinen Springer f3 an die Dame. Was erreichst du mit 7.h3?",
   "o": [
@@ -1308,6 +1318,16 @@
   ],
   "r": 2,
   "w": "Dein Bauer c5 greift d4 an. Nach …cxd4 verliert e5 diesen Bauern als Verteidiger. Der Bauer f4 und der Springer f3 stützen e5 weiterhin."
+ },
+ "carovor-v7@10": {
+  "q": "Du hast mit 10…cxb3 getauscht. Welches Ziel hast du dir damit geschaffen?",
+  "o": [
+   "Den Bauern c3 auf der halboffenen c-Linie: Ohne b-Bauern kann Weiß ihn nie mehr mit einem Bauern decken.",
+   "Den Bauern d4, den deine Dame b6 jetzt zum ersten Mal angreift.",
+   "Den weißen König über die geöffnete e-Linie."
+  ],
+  "r": 0,
+  "w": "Ohne weißen b-Bauern bleibt c3 auf der c-Linie ohne Bauernschutz, während die Dame b6 d4 schon vorher angriff und e5/e6 die e-Linie geschlossen halten."
  },
  "carovor-v8@a": {
   "q": "Gegen 4.c3 stützt Weiß d4 früh. Was ist dein Plan mit 4…e6?",
@@ -2238,6 +2258,16 @@
   ],
   "r": 0,
   "w": "Der Bauer d6 nimmt Weiß' Bauer e4 das Feld e5 und gibt dem Lc8 die Diagonale frei. Den Lc4 greift er nicht an, und f7 deckt er auch nicht; dort hält der König."
+ },
+ "bdrachen-v7@10": {
+  "q": "Nach 10.exd6 nimmst du nicht sofort zurück, sondern ziehst 10…Sb6. Was erreicht der Springerzug?",
+  "o": [
+   "Von b6 greift der Springer den Bauern d6 an.",
+   "Der Springer greift den Läufer c4 an und gewinnt Zeit, bevor du zurücknimmst.",
+   "Der Springer gibt dem Läufer g7 die lange Diagonale frei."
+  ],
+  "r": 1,
+  "w": "Sb6 greift den Läufer c4 an (d6 erreicht er von b6 nicht), und nach 11.Ld3 0-0 12.dxe7 nimmst du mit Schach zurück: 12…Dxe7+."
  },
  "bdrachen-v8@a": {
   "q": "5.c3 ist ein ruhiger Zug. Was ist dein Plan nach 5…Lg7?",
@@ -3579,6 +3609,16 @@
   "r": 1,
   "w": "Dein c-Bauer hat Weiß’ d-, c- und b-Bauern geschlagen. Danach hat Weiß diesen c-Bauern auf b2 genommen. Du hast somit zwei Bauern mehr; Weiß hat dafür mehr Figuren entwickelt."
  },
+ "morra-v1@10": {
+  "q": "Du bist zwei Bauern vorn, Weiß hat mit 9.e5 und 10.Sxe5 die Mitte geöffnet. Wozu dient 10…Le7?",
+  "o": [
+   "Du deckst den Bauern f7 gegen Sxf7.",
+   "Du machst f8 frei und kannst im nächsten Zug kurz rochieren.",
+   "Du bereitest …Lb4 vor, um den Springer d2 zu fesseln."
+  ],
+  "r": 1,
+  "w": "In der offenen Mitte zählt die Königssicherheit mehr als die zwei Mehrbauern, deshalb folgt auf den Läufer gleich 11…0-0 (f7 deckt Le7 nicht)."
+ },
  "morra-v2@a": {
   "q": "Weiß greift mit 6.Lb5 deinen Springer c6 an. Was bewirkt 6…Dc7?",
   "o": [
@@ -3658,6 +3698,16 @@
   ],
   "r": 2,
   "w": "Lb4 fesselt den Springer c3, weil dahinter der König auf e1 steht. Weiß muss sich erst um die Fesselung kümmern."
+ },
+ "morra-v4@10": {
+  "q": "Warum spielst du 10…e5?",
+  "o": [
+   "Du drohst …e4 mit Gabel gegen den Läufer d3 und den Springer f3.",
+   "Der Bauer greift den Läufer f4 an und schließt dessen Diagonale zum Bauern d6.",
+   "Der Bauer deckt das Feld d5."
+  ],
+  "r": 1,
+  "w": "Der Läufer f4 drückte auf d6 und muss nach …e5 weichen (11.Lg3), während …e4 am weißen Bauern e4 scheitert und d5 nur der Bauer auf e6 deckte."
  },
  "morra-v5@a": {
   "q": "Weiß spielt 6.e5. Was erreichst du mit 6…d5?",

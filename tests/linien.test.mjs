@@ -45,8 +45,8 @@ test('Linien: Etappenfragen gültig (3 Antworten, r im Bereich, Erklärung), nur
   assert.ok(f.q.length>10&&f.o.length==3&&new Set(f.o).size==3&&f.r>=0&&f.r<3&&f.w.length>15,l.id+'@'+z);n++}
   if(l.fa){const f=l.fa;assert.ok(l.von,l.id+' Abzweigfrage nur an Varianten');assert.equal(f.z,Math.floor((l.ab+1)/2)+1);assert.ok(f.q.length>10&&f.o.length==3&&new Set(f.o).size==3&&f.r>=0&&f.r<3&&f.w.length>15,l.id+'@a');a++}}
  assert.ok(n>=100&&a>=40,`Fragen: ${n} Etappen, ${a} Abzweig`)});
-test('Linien: Warum-Fragen an ALLEN Etappen (Zug 5, 10, 15, 20, soweit die Linie reicht) und an jedem Abzweigpunkt',()=>{const fehlt=[];
- for(const {l} of alle){for(const z of [5,10,15,20])if(l.z.split(' ').length>=2*z&&!l.f?.[z])fehlt.push(l.id+'@'+z);if(l.von&&!l.fa)fehlt.push(l.id+'@a')}
+test('Linien: Warum-Fragen Pflicht bei Zug 5 und 10 (soweit die Linie reicht) und an jedem Abzweigpunkt; ab Zug 15 freiwillig (dort lernt man Stellungen, keine Theorie)',()=>{const fehlt=[];
+ for(const {l} of alle){for(const z of [5,10])if(l.z.split(' ').length>=2*z&&!l.f?.[z])fehlt.push(l.id+'@'+z);if(l.von&&!l.fa)fehlt.push(l.id+'@a')}
  assert.deepEqual(fehlt,[])});
 test('Linien: Fragenliste hat keine verwaisten Schlüssel',()=>{const F=JSON.parse(fs.readFileSync(new URL('../tools/linien-fragen.json',import.meta.url)));
  for(const k of Object.keys(F)){const [id,z]=k.split('@'),l=alle.find(x=>x.l.id==id)?.l;assert.ok(l,'Linie fehlt: '+k);assert.equal((z=='a'?l.fa:l.f?.[z])?.q,F[k].q,k)}});
