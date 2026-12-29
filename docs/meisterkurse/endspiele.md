@@ -7,11 +7,13 @@ Endspiele sind über `vorhanden` genau einmal zugeordnet. Die Kennungen
 `n-turmmatt`, `n-schluesselfelder` und `n-lucena` sind für die Pilotkurse reserviert.
 Die JSON-Datei ist eine Liste gemäß der Schnittstelle in TASKS.md.
 
-Ziele sind Auswahlvorgaben, noch keine neu geprüften Urteile.
-`pruefung: "offen"` gilt auch für übernommene Stellungen: Die historischen
-Angaben in endspiele.js ersetzen keinen reproduzierbaren Beleg in KN.2.
-Urteil, DTZ, DTM, Quellen und Vorführfolgen folgen in KN.2/KN.3.
-Tablebase-Abfragen in diesem Paket: **0**. Kein Onlinezugriff.
+Die drei Pilotendspiele werden gegen die Lichess-Tablebase geprüft.
+Alle anderen Ziele bleiben Auswahlvorgaben (`pruefung: "offen"`), auch bei
+übernommenen Stellungen. Historische Angaben in endspiele.js ersetzen
+keinen reproduzierbaren Beleg in KN.2.
+Tablebase-Abfragen für die Piloten (eindeutige belegte Stellungen, einschließlich
+wiederverwendeter Cache-Antworten): **479**. Wiederholungen lesen den Cache;
+zusätzliche HTTP-Aufrufe wegen Drosselung sind darin nicht enthalten.
 
 ## Gewichtung
 
@@ -55,13 +57,13 @@ Die Spalte Ziel bezieht sich auf die Seite des Lernenden; die Zugfarbe steht in 
 | Rang | Name | Gruppe | Seite | Ziel | Urteil | Steine | H × L |
 | ---: | --- | --- | :---: | --- | --- | ---: | ---: |
 | 1 | Matt mit der Dame | grundmatts | w | gewinn | offen | 3 | 5 × 5 |
-| 2 | Matt mit dem Turm | grundmatts | w | gewinn | offen | 3 | 5 × 5 |
+| 2 | Matt mit dem Turm | grundmatts | w | gewinn | win | 3 | 5 × 5 |
 | 3 | Die Opposition gewinnen | bauernendspiele | w | gewinn | offen | 3 | 5 × 5 |
-| 4 | Die Schlüsselfelder | bauernendspiele | w | gewinn | offen | 3 | 5 × 5 |
+| 4 | Die Schlüsselfelder | bauernendspiele | w | gewinn | win | 3 | 5 × 5 |
 | 5 | König vor dem Bauern | bauernendspiele | w | gewinn | offen | 3 | 5 × 4 |
 | 6 | Bauernendspiel halten | bauernendspiele | b | remis | offen | 3 | 5 × 4 |
 | 7 | Die Quadratregel | bauernendspiele | w | gewinn | offen | 3 | 5 × 4 |
-| 8 | Lucena: die Brücke bauen | turmendspiele | w | gewinn | offen | 5 | 4 × 5 |
+| 8 | Lucena: die Brücke bauen | turmendspiele | w | gewinn | win | 5 | 4 × 5 |
 | 9 | Philidor: das Turmendspiel halten | turmendspiele | b | remis | offen | 5 | 4 × 5 |
 | 10 | Der Randbauer | bauernendspiele | w | remis | offen | 3 | 4 × 5 |
 | 11 | Das Reservetempo des Bauern | bauernendspiele | w | gewinn | offen | 5 | 4 × 5 |
@@ -144,3 +146,58 @@ Die Spalte Ziel bezieht sich auf die Seite des Lernenden; die Zugfarbe steht in 
 | 88 | Turm gegen Läufer: die richtige Ecke | leichtfiguren | b | remis | offen | 4 | 2 × 3 |
 | 89 | Matt mit zwei Läufern | grundmatts | w | gewinn | offen | 4 | 2 × 3 |
 | 90 | Matt mit Läufer und Springer | grundmatts | w | gewinn | offen | 4 | 1 × 2 |
+
+## Pilotbelege und Wiederaufnahme
+
+`node tools/kurs-tb.mjs --pilot` prüft ausschließlich die drei reservierten
+Piloten. Der externe Cache liegt standardmäßig unter
+`/tmp/schachcoach-kurse/kn-tablebase/`; mit `--cache /externer/pfad` lässt er
+sich dauerhaft aufbewahren. Rohantworten verlassen den Cache nicht. Jede
+veröffentlichte Stellung enthält die abgefragte FEN, URL, Abrufzeit, SHA-256
+der Rohantwort und die vollständige Liste legaler Züge mit WDL, DTZ und DTM.
+Die Kategorien der Zugliste gelten jeweils für die danach ziehende Seite.
+DTZ/DTM sind vorzeichenbehaftet aus Sicht der Zugseite, `urteil.tb` bezeichnet
+das Zielergebnis der Lernseite. Ein fehlender DTM bleibt `null`.
+
+Die Requests laufen seriell mit mindestens 500 ms Abstand. Bei HTTP 429
+wartet das Werkzeug mindestens eine Minute; nach vier erfolglosen Versuchen
+endet es, der Cache bleibt erhalten. Jeder fertige Pilot wird atomar
+zurückgeschrieben. Ein Neustart setzt über den Cache fort.
+`node tools/kurs-tb.mjs --pilot --offline` baut dieselben Daten ohne Netz;
+fehlende oder beschädigte Belege führen zu einem Fehler.
+
+`folge` enthält die Vorführung. `auch[EPD]` nennt alle weiteren Züge, die den
+Gewinn beziehungsweise das Remis halten. `baum[EPD]` liefert die zäheste
+Gegenwehr an jeder Gegnerstellung der Vorführung sowie unmittelbar nach
+jedem Zug aus `auch`: maximale DTM, ersatzweise maximale DTZ. Gleich lange
+Verteidigungen bleiben alle enthalten. Nach weiterem freiem Spiel greift
+wie im Kursformat die Browser-Engine. Der Baum ist kein vollständiger
+Spielbaum für beliebig viele Abweichungen.
+
+Der Lernzug folgt zuerst dem expliziten `plan`, sofern er das Ziel hält:
+Ta4 schneidet den König ab, Kf2 führt den König zum Bauern, Td1+ und Td4
+bereiten die Lucena-Brücke vor. Für weitere Entscheidungen wird unter den
+zielerhaltenden Zügen nach DTM, ersatzweise DTZ gewählt; Gleichstände sind
+über SAN deterministisch.
+
+Bei Lucena spielt Schwarz nach Td4 zunächst Ke6 und wechselt später zur
+Blockade der achten Reihe. Die zäheste Vorführung enthält deshalb keinen
+erzwungenen Turmblock gegen eine Serie von Seitenschachs. Td4 bereitet die
+Brücke vor; eine zusätzliche Lehrvariante mit Seitenschachs müsste als
+Abweichung eigens geprüft werden.
+
+Die Fehlzüge verlieren das Ziel nachweislich. Ihre `widerlegung` zeigt die beste Antwort; `ende: tablebase` bedeutet ein
+belegtes WDL-Ergebnis, keinen erzwungenen Mattabschluss der Fehlerlinie.
+
+`stufe` ist bei Turmmatt und Schlüsselfeldern 1400, bei Lucena 1600.
+`muster: []` bleibt bis zum vorliegenden Musterkatalog leer; es werden keine
+Kennungen erfunden. KN.2 und KN.3 bleiben für die übrigen 87 Einträge offen.
+Der achtsteinige Bauerndurchbruch (in der aktuellen Liste Rang 24, Kennung
+`n-durchbruch`) bleibt ausdrücklich ungeprüft; KN.5 verlangt dafür Stockfish
+Tiefe 30 und beide Schlagantworten auf b6.
+
+| Pilot | Halbzüge | Abschluss | Stellungen | Alternative Lernzüge | DTZ / DTM am Start |
+| --- | ---: | --- | ---: | ---: | --- |
+| n-turmmatt | 29 | matt | 252 | 227 | 27 / 27 |
+| n-schluesselfelder | 29 | umwandlung | 77 | 46 | 13 / 45 |
+| n-lucena | 19 | umwandlung | 150 | 128 | 15 / 41 |

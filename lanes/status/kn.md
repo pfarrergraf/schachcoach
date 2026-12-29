@@ -1,59 +1,66 @@
-# Spur kn – Status
+# Spur KN – drei geprüfte Endspielpiloten
 
-Stand: 29.12.2026 · Konto x2 (codex) · Branch kn
+## Ergebnis
 
-## Diese Runde
+Scheibe KN.2/KN.3 für die drei Piloten gemäß Antwort kn-pilot vom 29.12.,
+23:36 abgeschlossen. Die Liste bleibt bei 90; 87 übrige Einträge vollständig
+unverändert, alle IDs und 25 vorhanden-Zuordnungen erhalten.
 
-KN.1, drittes Paket: 30 neue, eigenständige Stellungen; damit 90 von 200.
-Acht Turmendspiele, zehn Leichtfigurenendspiele, fünf Damenendspiele und
-sieben Bauern- bzw. Rettungsstellungen. Alle neuen Stellungen haben höchstens
-sieben Steine. Ziele bleiben Auswahlvorgaben mit `pruefung:offen`; die
-reproduzierbare Urteilsprüfung folgt in KN.2. Keine Tablebase-Abfragen.
+| Pilot | Urteil | Folge | Belege | Alternative Lernzüge |
+| --- | --- | --- | ---: | ---: |
+| n-turmmatt | win, DTZ 27 / DTM 27 | 29 Halbzüge, Matt | 252 | 227 |
+| n-schluesselfelder | win, DTZ 13 / DTM 45 | 29 Halbzüge, gewonnene Umwandlung | 77 | 46 |
+| n-lucena | win, DTZ 15 / DTM 41 | 19 Halbzüge, gewonnene Umwandlung | 150 | 128 |
 
-Alle 60 bisherigen Einträge wurden bis auf den Rang unverändert erhalten
-(gegen HEAD geprüft), einschließlich der 25 vorhanden-Zuordnungen und der
-Pilotkennungen n-turmmatt, n-schluesselfelder und n-lucena. Die Nutzenreihenfolge
-wurde stabil neu sortiert und die Dokumentation auf 90 Zeilen erweitert.
-KN.1 bleibt in TASKS.md offen; Shared Files wurden nicht geändert.
+Jeder Pilot hat stufe, muster:[], plan, folge, auch, baum, fehler,
+stellungen mit Quellen-URL, Abrufzeit und SHA-256 der Rohantwort.
+Baum: zäheste Gegenwehr entlang der Vorführung und direkt nach jeder
+akzeptierten Alternative; danach Browser-Engine gemäß Kursformat.
+Lucena: Td1+/Td4, dann gegen die längste Verteidigung zur Umwandlung;
+keine erzwungene Seitenschachserie behauptet (Einzelheiten in der Doku).
+Musterkatalog fehlt im Worktree; keine Kennungen erfunden.
 
-Die Tests prüfen zusätzlich das neue Paket, Matt, Umwandlungen mit Schach,
-Gabeln, Spieße, Patt, Opfer gegen den letzten Bauern, Deckung des Umwandlungsfelds
-und Abtausch ins Bauernendspiel. Diese Motivtests belegen konkrete legale
-Fortsetzungen, noch keine beste Gegenwehr oder Tablebase-Urteile.
+## Reproduzierbarkeit
 
-## Prüfung
+Werkzeug: `node tools/kurs-tb.mjs --pilot`.
+479 unterschiedliche belegte Stellungen, davon in dieser Runde 321 neue
+HTTP-Abfragen; vorhandene Cache-Antworten wiederverwendet.
+Rohcache außerhalb des Repositories:
+`/tmp/schachcoach-kurse/kn-tablebase/` (mit --cache änderbar).
+Serielle Requests, mindestens 500 ms Abstand, bei 429 mindestens 60 Sekunden
+Pause, vier Versuche, fortsetzbar; atomare Ausgabe je abgeschlossenem Pilot.
+`node tools/kurs-tb.mjs --pilot --offline`: null Netzabfragen,
+Datei gegenüber dem Online-Ergebnis per SHA-256 identisch.
+Keine neuen Abhängigkeiten, keine GPU, kein Server, kein Push oder Upload.
 
-- `node tests/kurs-plan-n.test.mjs`: 11/11 Tests grün.
-- `node --test tests/kurs-plan-n.test.mjs`: Datei grün.
-- `node --test tests/*.test.mjs`: 150/154 Testdateien grün, vier fremde Fehler;
-  nach den letzten Änderungen wiederholt, Ergebnis unverändert.
-- `node tools/check.mjs`: Exit 0, 144 Lektionen, drei vorhandene Hinweise
-  (damiano, fishing-pole, kg-trap). STOCKFISH auf
-  `/home/benjamin_graf/.local/bin/stockfish` gesetzt.
-- `git diff --check`: grün.
+## Spur-Gate
 
-Die vier fremden Testdateien sind gegen main unverändert und scheitern auch
-bei direktem Einzelaufruf: be-messung benötigt Schreibzugriff auf den uv-Cache
-(Read-only file system), syntax scheitert mit `spawnSync /usr/bin/node EPERM`.
-profil und varianten erwarten Kindprozess-Ausgabe, erhalten aber einen leeren
-String; deren Ursache ist nicht abschließend belegt. Dieselben vier Befunde
-standen bereits vor dieser Runde im Beiblatt. Keine Änderung außerhalb KN.
-Bereitmeldung gemäß Fremdbefund-/Sandbox-Ausnahme; der Runner muss das volle
-Gate vor dem Merge außerhalb dieser Einschränkungen ausführen.
+- `node --test tests/*.test.mjs`: 154/158 Testdateien grün,
+  vier fremde gegen main unveränderte Dateien scheitern wie im vorigen Stand.
+  Beide KN-Testdateien grün, separat insgesamt 21 interne Tests grün.
+- `node tools/check.mjs`: grün, 144 Lektionen, drei vorhandene Hinweise
+  (damiano, fishing-pole, kg-trap).
+- `git diff --check`: grün. Unveränderte 87 Nicht-Piloten separat verglichen.
 
-Protokolle (nicht im Commit): `/tmp/kn-gate-final-tests.log`,
-`/tmp/kn-gate-check.log`, `/tmp/kn-fokus-direkt.log`, `/tmp/kn-fokus.log` sowie
-`/tmp/kn-{be-messung,profil,syntax,varianten}-aktuell.log`.
+Fremde Fehler einzeln erneut festgestellt:
+be-messung: uv-Cache ist schreibgeschützt; syntax: spawnSync node EPERM.
+profil und varianten: erwartete Kindprozess-Fehlerausgabe ist leer;
+Ursache dort nicht abschließend belegt. Keine fremden Dateien geändert.
+Befunde unter wiring; gemäß Spurregel bereit für das volle Runner-Gate.
+Logs außerhalb des Repos: /tmp/kn-final-tests.log, /tmp/kn-final-check.log,
+/tmp/kn-own-plan.log, /tmp/kn-own-tb.log, /tmp/kn-offline.log sowie
+/tmp/kn-foreign-{be-messung,profil,syntax,varianten}.log.
 
-Die Antwortdatei `/mnt/c/ai/Schachcoach/handoff/answers/kn.md` fehlt.
-Auch `templates/lane.json` fehlt; das vorhandene Beiblattformat wurde beibehalten.
-Kein Commit durch Codex, kein Push, keine GPU, keine neuen Abhängigkeiten.
-Der Runner erhält fünf gezielt benannte Dateien über kn.commit.json.
+## Übergabe
+
+Commit-Auftrag: `handoff/lanes/kn.commit.json`, ready:true.
+Kein eigener Commit; ready-SHA trägt ausschließlich der Runner ein.
+KN.1 bis KN.5 bleiben offen, weil die Gesamtabnahmen noch nicht erfüllt sind.
 
 ## Nächster Schritt
 
-KN.1 um weitere 30–40 eigenständige Stellungen erweitern (Ziel 120–130).
-Alle 90 Kennungen und die 25 vorhanden-Zuordnungen erhalten; keine bloßen
-Spiegelvarianten. Nutzenränge und Tabelle aktualisieren, passende Motivtests
-hinzufügen. KN.1 erst mit 200 abhaken. Danach KN.2 mit reproduzierbaren
-Tablebase-Urteilen und KN.3 mit drei vollständig geprüften Pilotfolgen.
+Zuerst KN.5: n-durchbruch (aktuell Rang 24, acht Steine) mit Stockfish Tiefe 30,
+maximal acht Fäden, 1.b6 mit beiden Schlagantworten untersuchen, Quelle engine.
+Danach KN.1 um 30–40 eigenständige Stellungen erweitern; alle bisherigen IDs,
+vorhanden-Zuordnungen und drei belegten Pilotdaten erhalten. stufe und neue
+Lerngewinngewichtung gemäß KN.5 berücksichtigen. KN.1 erst bei 200 abhaken.
