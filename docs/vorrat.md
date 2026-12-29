@@ -170,6 +170,42 @@ Repertoirezug, `sf` passt zu den Knoten und die **Prüfsumme** stimmt.
   „Gleich gut“ zählt nicht. `pruefen <system>` gibt die Liste als Tabellenzeilen für
   [vorrat-abweichungen.md](vorrat-abweichungen.md) aus (nach Abstand); sie geht unter `wiring` an die Spur bt.
 
+## Fertige Folgen (VR.4, `node tools/vorrat.mjs folgen <system|alle>`, `tests/vorrat-folgen.test.mjs`)
+
+Je System eine Datei `vorrat/<system>-folgen.json`, erzeugt **nur aus dem Paket**, ohne Engine (das Gate erzeugt sie zur
+Probe neu und vergleicht). Format wie `folgen.js` (`teile`, `k`, `s`, Schritte `'Text'` oder `[Züge, Text, {m, a}]`):
+
+```js
+{v:1, id:'london', gruppe:'Londoner System (Weiß)', paket:'<rep.pruef des Pakets>',
+ folgen:[{id:'vr-london-1', gruppe, side:'w', titel:'Englund-Gambit: Vorsicht im 5. Zug',
+          kurz:'Schwarz gewinnt …', teile:[…], q:{e:'<EPD vor dem Fehler>', w:[cp, tiefe], z:[{m, d, t, a?, n?, fa?}]}}]}
+```
+
+- **Quellen:** Züge der Art `f` an Stellungen des Baums (Breitensuche entlang `weiter()`), die mindestens 2 % der Partien
+  spielen oder ein Fallenzug (`fa`) sind, auf beiden Seiten. `q` nennt Stellung, Wert und die Fehlerzüge genau wie im Paket.
+- **Je Stellung eine Folge:** der häufigste Fehler (Fallen zuerst) ganz, bis zu zwei weitere Fehler derselben Stellung mit
+  ihrer Strafe dahinter. Reihenfolge: Fallen, dann Erreichenswahrscheinlichkeit mal Anteil der Fehler; höchstens acht je System.
+- **Eigener Fehler:** „Hier darfst du nicht hineintappen“ (Fehlerzug mit Zeichen, Häufigkeit, Strafe), „So geht es richtig“
+  (Zug des Baums, `folgezug()`, wenn er bester oder gleich gut ist, sonst der beste), „Merksatz“. **Fehler des Gegners:** „Der Fehler des Gegners“, „So nutzt du den Fehler“
+  (Verwertung bis zum greifbaren Vorteil), wenn es einen häufigen eigenen Fehler danach gibt „Hier darfst du nicht
+  hineintappen“ (die Chance auslassen), „Merksatz“. Matt am Ende ergibt ein Mattbild mit eigenem Merksatz.
+- **Strafe:** Folge des Zugs (`f`, sonst je Stellung der beste Zug des Baums und dessen `f`), geschnitten wie `folge()` in
+  `widerlegung.js`: Gewinn zählt, wenn der nächste Zug ihn nicht zurückschlägt, danach weiter, solange der Angreifer schlägt
+  oder Schach gibt, Ende nach dem größten Gewinn, Matt sofort, höchstens sieben Halbzüge. Der Satz dazu ist `ergebnis().satz`
+  aus `widerlegung.js` (Material vor und nach der Strafe, gezählt ab der Stellung nach dem Fehler). Ohne Materialgewinn oder
+  Matt entfällt der Kandidat: London 16 von 68, dazu 2 doppelte.
+- **Fehlerzeichen** aus dem Verlust an Gewinnaussicht wie bei Lichess (Formel von `folgen.test.mjs`): `?` ab 10, `??` ab 15
+  Prozentpunkten; weniger als 10 entfällt (bei +7 ist ein Zug mit 200 Abstand nur ungenau).
+- **Doppelte** entfallen: gleiche Stellung (EPD) und gleicher Fehlerzug wie in `folgen.js` oder den Kapitelfolgen
+  (`kapitel/*-folgen.json`, `KAPITEL.folgen`), also auch bei anderer Zugfolge.
+- **Sätze:** nur feste Sätze (`FS`, `MERK`, `HAEUFIG` in `tools/vorrat.mjs`) und `ergebnis().satz`; keine englische Zugschrift,
+  keine Person (`PERSON`, `NAMEN` aus `warum.js`). Der Eröffnungsname im Titel kommt aus `openings.json`.
+- **Laden:** `lade()` nimmt die Datei nicht (kein `k`); sie ist JSON wie `kapitel/vorstoss-folgen.json`. `sw.js` legt sie
+  wie die Pakete beim ersten Abruf in `sc-vorrat` ab.
+
+**Feste Sätze für die Vertonung:** 7 in `FS`, 8 in `MERK`, 17 in `HAEUFIG`, dazu die Ergebnissätze aus `widerlegung.js`.
+London benutzt 26 verschiedene Sätze (8 Folgen, 14 kB, gzip 2 kB).
+
 ## Pakete: Größe und Abdeckung
 
 Abdeckung: Anteil der Partien aus `human.json`, die bis Zug 6, 8 und 10 im Baum bleiben (eigene Züge nach dem
@@ -183,4 +219,4 @@ Repertoire); in Klammern Linien, die vorher entschieden sind (±300). Alle Werte
 Ungekürzt hätte London 691 kB (Abdeckung 74,5 / 73,3 / 73,1 %); das Kürzen kostet also etwa 0,8 Prozentpunkte.
 Liste der Abweichungen: [vorrat-abweichungen.md](vorrat-abweichungen.md).
 
-Abschnitte zu den übrigen Systemen und den festen Sätzen folgen mit VR.3, VR.4 und VR.6.
+Abschnitte zu den übrigen Systemen folgen mit VR.3, die Gesamtzahl der festen Sätze mit VR.6.
