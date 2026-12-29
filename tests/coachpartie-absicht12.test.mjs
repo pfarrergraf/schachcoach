@@ -22,26 +22,32 @@ const FERTIG=['london'];
 
 // Prüfeintrag je Pfad: wege = Züge des Gegners (englisch), der Reihe nach legal; jeder Zug „...X“ im Satz steht in einem Weg.
 // felder = alle Felder des Satzes außerhalb der Züge; pruef(st) prüft sie am Brett (st(weg) = Stellung nach den Zügen des Weges).
+// Regel: jede Behauptung gilt in st(weg), also ohne einen eigenen Zug; ein Ziel („gegen b2“, „zielt auf c2“) heißt angegriffen und
+// schwach (nicht von einer passenden Figur gedeckt bzw. öfter angegriffen als gedeckt), sonst setzte der Satz den eigenen Zug voraus.
+const schwach=(c,f,geg)=>{const ich=geg=='w'?'b':'w';return deck(c,f,geg).length>deck(c,f,ich).length};
 const deck=(c,f,w)=>c.attackers(f,w);
 const PRUEF={
  'd4 d5':{wege:[['Nf6','e6','c5']],felder:['d5','e4','d4'],pruef:st=>{const c=st([]);assert.ok(deck(c,'e4','b').includes('d5'));
   assert.ok(deck(st(['Nf6','e6','c5']),'d4','b').includes('c5'))}},
  'd4 d5 Bf4 Nc6':{wege:[['Bf5','Nf6','e6','Nb4']],felder:['c6','c2'],pruef:st=>{const c=st([]);assert.equal(c.get('c7')?.type,'p');
-  assert.ok(deck(st(['Bf5','Nf6','e6','Nb4']),'c2','b').includes('b4'))}},
+  const d=st(['Bf5','Nf6','e6','Nb4']);assert.ok(deck(d,'c2','b').includes('b4'));assert.ok(schwach(d,'c2','b'),'c2 öfter angegriffen als gedeckt')}},
  'd4 d5 Bf4 Nf6':{wege:[['c5','Nc6','Qb6']],felder:['d4','b2','f4'],pruef:st=>{const c=st(['c5','Nc6','Qb6']);
-  for(const f of ['c5','c6'])assert.ok(deck(c,'d4','b').includes(f),f);assert.ok(deck(c,'b2','b').includes('b6'));
+  for(const f of ['c5','c6'])assert.ok(deck(c,'d4','b').includes(f),f);assert.ok(deck(c,'b2','b').includes('b6'));assert.ok(schwach(c,'b2','b'));
   assert.deepEqual(deck(c,'b2','w').filter(f=>c.get(f).type=='b'),[]);assert.equal(c.get('c1'),undefined)}},
  'd4 Nf6':{wege:[['d5'],['g6','Bg7','d6','e5']],felder:['d4'],pruef:st=>assert.ok(deck(st(['g6','Bg7','d6','e5']),'d4','b').includes('e5'))},
  'd4 e6':{wege:[['d5','c5'],['b6','Bb7']],felder:['f8','d4','e4'],pruef:st=>{assert.equal(st([]).get('e7'),undefined);
   assert.ok(deck(st(['d5','c5']),'d4','b').includes('c5'));assert.ok(deck(st(['b6','Bb7']),'e4','b').includes('b7'))}},
- 'd4 e5':{wege:[['Nc6','Qe7']],felder:[],pruef:st=>{const c=st(['Nc6','Qe7']);assert.equal(c.get('c6')?.type,'n');assert.equal(c.get('e7')?.type,'q')}},
+ 'd4 e5':{wege:[['Nc6','Bc5']],felder:['e5','d4'],pruef:st=>{assert.ok(deck(st([]),'d4','b').includes('e5'));
+  const c=st(['Nc6','Bc5']);for(const f of ['c6','c5'])assert.ok(deck(c,'d4','b').includes(f),f)}},
  'd4 d5 Bf4 Bf5':{wege:[['e6','Nf6','c5','Nc6','Qb6']],felder:['b2'],pruef:st=>{const c=st([]);
   for(const [a,b] of [['f4','f5'],['d4','d5']])assert.deepEqual([c.get(a)?.type,c.get(b)?.type],[c.get(b)?.type,c.get(a)?.type]);// spiegelbildlich
-  assert.ok(deck(st(['e6','Nf6','c5','Nc6','Qb6']),'b2','b').includes('b6'))}},
+  const d=st(['e6','Nf6','c5','Nc6','Qb6']);assert.ok(deck(d,'b2','b').includes('b6'));assert.ok(schwach(d,'b2','b'))}},
  'd4 g6':{wege:[['Bg7','d6','e5'],['c5']],felder:[],pruef:st=>{assert.ok(deck(st(['Bg7']),'d4','b').includes('g7'));// lange Diagonale bis d4
   assert.ok(deck(st(['Bg7','d6','e5']),'d4','b').includes('e5'));assert.ok(deck(st(['c5']),'d4','b').includes('c5'))}},
- 'd4 c6':{wege:[['d5','Bf5','e6','Qb6'],['d5','Bg4','e6']],felder:['c8','b2'],pruef:st=>{assert.equal(st([]).get('c8')?.type,'b');
-  assert.equal(st(['d5']).get('d7'),undefined);assert.ok(deck(st(['d5','Bf5','e6','Qb6']),'b2','b').includes('b6'))}},
+ 'd4 c6':{wege:[['d5','Bf5','e6'],['d5','Bg4','e6']],felder:['c8'],pruef:st=>{assert.equal(st([]).get('c8')?.type,'b');
+  // erst ...d5 öffnet dem Läufer den Weg nach f5 und g4; nach ...d5 und ...e6 wäre er eingesperrt, darum vorher
+  const lz=c=>tausch(c).moves({square:'c8'});for(const m of ['Bf5','Bg4'])assert.ok(lz(st(['d5'])).includes(m),m);
+  assert.ok(!lz(st(['d5','e6'])).some(m=>/f5|g4/.test(m)))}},
  'd4 Nf6 Bf4 g6':{wege:[['Bg7','O-O','d6','e5'],['Nh5']],felder:['d4','f4'],pruef:st=>{
   assert.ok(deck(st(['Bg7','O-O','d6','e5']),'d4','b').includes('e5'));assert.ok(deck(st(['Nh5']),'f4','b').includes('h5'))}},
  'd4 d6':{wege:[['e5'],['Nf6','Nbd7','e5'],['g6','Bg7']],felder:['d4'],pruef:st=>{assert.ok(deck(st(['e5']),'d4','b').includes('e5'));

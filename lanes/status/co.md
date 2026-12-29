@@ -365,7 +365,7 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   Begleiter 10), gewichtet 2,2 %. Die 60 wahrscheinlichsten Lücken stehen eingefroren in `tests/coachpartie-absicht12.test.mjs`
   (`ZIEL`): London 12, Caro-Kann 9, Slawisch 5, Italienisch 23, Sizilianisch/Beschleunigter Drache 11 (nicht in der Reihenfolge des
   Auftrags genannt, kommt als fünfte Gruppe).
-- **Scheibe 1 (96c340c, bereit mit main 8180bba): London 12 von 12.** `absicht.json` (`{<EPD>: {t, s}}`, Schlüssel per `Co.epd`
+- **Scheibe 1 (96c340c, Nachtrag Richtigkeit, bereit siehe Beiblatt): London 12 von 12.** `absicht.json` (`{<EPD>: {t, s}}`, Schlüssel per `Co.epd`
   erzeugt), vierte Quelle von `gegnerAufbau(fen, {…, absicht})` als `quelle:'absicht'`, hinter dem Baum. Begründung der Stelle:
   der Test verlangt, dass kein Schlüssel eine Stellung ist, die Tafel, Begleiter oder Baum schon abdecken; damit ist die Reihenfolge
   gleichgültig und die 14 bisherigen Sätze bleiben unverändert. Weitergabe: `runde` gibt `q.absicht` mit, `app.js` `coQuellen`
@@ -375,8 +375,12 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   Gegners („...X“) steht in einem Weg des Prüfeintrags und ist der Reihe nach legal (eigene Züge übersprungen: Zugseite getauscht),
   jedes Feld des Satzes ist im Eintrag genannt und wird mit chess.js geprüft (Angriff, Deckung, leere Felder), höchstens 200
   Zeichen, höchstens zwei Sätze, kein `kann`, `?`, Falle, Achtung, kein erwarteter Zug (`enthaelt`, englisch und deutsch).
-  Zweiter Durchgang nur Sprache: vier Sätze geglättet (Komma-Reihung, doppeltes „und“). Englund: nur der Entwicklungsgedanke,
-  kein Wort zum Bauernangebot oder zur Damenfalle (sonst verriete der Satz dxe5).
+  Zweiter Durchgang Sprache: vier Sätze geglättet (Komma-Reihung, doppeltes „und“). Zweiter Durchgang Richtigkeit, Regel jetzt im
+  Test: jede Behauptung gilt in der Stellung nur mit den Zügen des Gegners, ohne eigenen Zug; ein Ziel („gegen b2“, „zielt auf c2“)
+  ist angegriffen **und** öfter angegriffen als gedeckt (`schwach`). Dabei gestrichen: 1.d4 c6 „Oft zielt danach ...Db6 auf b2.“
+  (b2 deckt dort noch Lc1, schwach erst nach Lf4 = dem erwarteten Zug). Englund neu: „…greift mit dem Bauern e5 deinen Bauern d4
+  an und setzt auf schnelle Entwicklung mit ...Sc6 und ...Lc5.“ (vorher ...De7 „bringt die Figuren ins Spiel“ – falsch, sie verstellt
+  Lf8; kein Wort zum Bauernangebot oder zur Damenfalle, sonst verriete der Satz dxe5).
 - **Abdeckung nach Scheibe 1:** 26/390, gewichtet **19,4 %** (Absicht 12, Baum 4, Begleiter 10); London 23/57.
 - **Offen:** Sparring (`baum.js`) ruft `gegnerAufbau` bisher nicht auf, eine „Namenskarte“ gibt es im Code nicht (gemeint ist
   vermutlich die Ansage des Namens in Sparring oder Musterkarte); der Zugriff dort kommt in einer späteren Scheibe. CO.12 bleibt
