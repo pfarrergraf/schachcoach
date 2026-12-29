@@ -66,6 +66,26 @@
   einer), Quellen an einer Stelle (`coLauf` in `app.js`). app.js +10/−7 (zusammen mit CO.3 etwa 17 von 40). 6 Tests
   (`tests/coachpartie-einstieg.test.mjs`). main (CO.9) hereingeholt, Gate grün (872, check ok).
 
+- **CO.9 a–e erledigt, f wartet auf Spur zg** (ff00de1, 7b6754e; Pflichtfall Folge „London 6: Nicht im Autopilot spielen“ → „Selbst üben“,
+  Variante Springer nach b4). (a) Jeder richtige eigene Zug mit Grund: Notiz der Übung (Erklärung `t` der Lektion, Satz des Folge-Stücks,
+  das mit dem Zug endet; aus allen Ketten der Folge), sonst Warum, sonst `zugSatz` (Bausteine/stiller Satz aus `widerlegung.js`:
+  „Ld2 greift die Dame auf b4 an.“, „Sf3 deckt den Bauern auf e5.“); bei Wiederholung im selben Lauf nur der Kopf (`satz(o, bekannt)`), nach einem Fehlversuch an der Stelle alles.
+  (b) Nach jedem Gegnerzug Absicht/Drohung in der Lage: Notiz ohne ankündigende Sätze (`ohneAnkuendigung`), sonst `drohung`
+  (Nullzug: Matt oder Schlag auf Hängendes, Schach vor ohne, bei Gleichstand die billigere Figur: „Sb4 droht …Sxc2+.“, „De7 droht …Sxe5.“), sonst Bausteine; nach dem Bestehen „Die Falle war
+  Lc3.“ mit dem Satz der Folge bzw. `w` der Lektion (`war`). (c) `falleAusFolge` führt die gewählte Kette über den Baum hinaus bis zum
+  ersten als Fehler markierten eigenen Zug: Pflichtfall jetzt bis …Da3 Sdb5 …Da5 a3. (d) Fehler: Folge Zug für Zug auf dem Brett mit
+  Satz je Gegnerzug, dann „h3 übersieht die Drohung …Sxc2+.“ (`mehrSaetze(m, drohung)`). (e) Abschluss je Abweichung ein Satz
+  (`abwSatz`): „Zug 7, h3: Schwarz gewinnt die Dame und einen Bauern für einen Springer; richtig war Sd4.“; die Folge aus
+  „Zurücknehmen“ bleibt am Urteil (`s.mehr`). Werte für h3 neu aufgenommen (Fall `autopilot-h3`; die Aufnahme behält jetzt alte Werte).
+  7 neue Tests (`tests/coachpartie-vertiefen.test.mjs`), 8 angepasst. main hereingeholt, Gate grün (901, check ok).
+  **Browser (390×844, Port 8981, Playwright, der ganze Pflichtfall mit h3):** a–e wie oben sichtbar, Folge auf dem Brett, keine
+  Seitenfehler. **(f) nicht erfüllt:** am Ende der Runde liegt der letzte Satz („Der Gegner kann auch anders angreifen. Nächste
+  Variante?“) unter den drei Knöpfen. Ursache nicht im Lauf: `zgRoll` (app.js, Spur zg) rollt zur laufenden Vorführung einer
+  älteren Blase („Zug 7, h3 …“, „Die Falle war Lc3.“, Auto-Vorführung) und bleibt nach deren Ende dort stehen (scrollTop 648 von 763);
+  ein Anker (BE.8) ist da nicht gesetzt. Vorschlag für zg/Integrator unter `wiring`. Ein eigenes `scrollIntoView` im Lauf (erst
+  gebaut) wieder entfernt: es hätte gegen `zgRoll` gerollt. Nebenbefund: der Knopf „Zeig es mir“ in den Blasen erscheint in
+  Chromium headless als leere Pille.
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Fallen-Runde: TASKS nennt „Er kann auch anders angreifen. Nächste Variante?“; da kein Satz eine Person nennen darf
@@ -98,9 +118,13 @@
   (Quellen in `coLauf`, Abschnitt „Üben“ in `coachKnopf`, Heute-Baustein aus den Kofferpacken-Einträgen des Plans) und GRUND
   um +98 nachgezogen, wie es der Testkommentar verlangt (Vorbild BE.32). Der Plantext nennt die Coach-Partie nicht (gespart).
 - CO.9 kam während CO.4 auf main („vor CO.4“); CO.4 war da schon fertig. CO.9 ist der nächste Punkt.
+- CO.9 „bei Wiederholung kurz (ZG.9)“: bis ZG.9 einen Zähler beim Lernstand bringt, zählt der Lauf (Gründe guter Züge einmal je Lauf);
+  nach einem Fehler alles. Notizen zu Gegnerzügen aus Lektion/Folge verlieren Sätze mit Frage, „Falle“, „Achtung“, „Moment“,
+  „Autopilot“, „deine Hand“, „Halt“ (PLAN 21.5: die Falle wird nicht angekündigt). Lektionstexte mit „Er“ für den Gegner bleiben,
+  wie sie in der Lektion stehen.
 
 ## Nächster Schritt
 
-CO.9 Fallen-Runde vertiefen (TASKS.md CO.9, a bis f): Grund zu jedem richtigen Zug (Lektion, Folge, Warum, Begleiter), Absicht/Drohung
-nach jedem Gegnerzug, Runde bis zum Ergebnis der Folge weiterspielen, Folge auf dem Brett mit Grund bei einem Fehler, Abschluss je
-Abweichung in einem Satz, neuester Satz ganz sichtbar. Danach CO.5.
+CO.5 Vertiefen an jeder Stelle (Zeile „Warum?“, „Andere Variante“, „Was wäre, wenn …“, „Selbst spielen“, „Weiter“ als Funktion; in
+Coach-Partie und Fallen-Runde). CO.9 bleibt offen, bis `zgRoll` den neuesten Satz vor der Vorführung älterer Blasen hält; dann im Browser
+den Pflichtfall bis zum Abschluss wiederholen und CO.9 abhaken.

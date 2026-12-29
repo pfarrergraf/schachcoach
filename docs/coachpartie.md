@@ -249,6 +249,33 @@ spielt normal weiter, die Variante zählt dann nicht. Tests: `tests/coachpartie-
 - Beide Abläufe holen ihre Quellen an einer Stelle (`coLauf` in `app.js`): Baum, `human.json`, `book.json`, Warum, Rechnung
   im Browser, Stockfish auf der Stufe. Der Vorrat (Spur vr) kommt dort und in `gegnerKandidaten` hinzu, sobald er auf main liegt.
 
+## Fallen-Runde vertiefen (CO.9)
+
+Aus der Browserprüfung (London 6 „Nicht im Autopilot spielen“ → „Selbst üben“, Variante Springer nach b4):
+
+- **Grund zu jedem richtigen Zug.** `gruende` gibt auch `bester` und `gleich` einen Grund: die Notiz der Übung
+  (`start.notiz`, aus der Erklärung `t` der Lektion oder dem Satz des Folge-Stücks, das mit diesem Zug endet), sonst Warum,
+  sonst was der Zug auf dem Brett tut (`zugSatz`: Bausteine aus `widerlegung.js`, sonst der stille Satz – deckt, rettet,
+  entwickelt). Bei Wiederholung im selben Lauf sagt der Ablauf nur den Kopf („Das ist der Zug deines Repertoires.“), nach einem
+  Fehler alles (`satz(o, bekannt)`). Annahme: der Zähler aus ZG.9 (dreimal gezeigt) gilt erst mit ZG.9; bis dahin zählt der Lauf.
+- **Absicht nach jedem Gegnerzug.** In der Lage hinter „Der Gegner spielt …“: die Notiz zum Gegnerzug ohne Sätze, die die Falle
+  ankündigen (`ohneAnkuendigung`: Fragen, „Falle“, „Achtung“, „Moment“ …; PLAN 21.5), sonst die Drohung (`drohung`: nach einem
+  Nullzug Matt oder Schlag auf eine hängende Einheit, mit Schach vor ohne: „Sb4 droht …Sxc2+.“), sonst die Bausteine des Zugs.
+  Durch denselben Filter wie die übrigen Sätze der Lage: nie der eigene Zug. Nach dem Bestehen sagt der Abschluss, worin die Falle
+  bestand (`war`: der Fehler `w` der Lektion oder der als Fehler markierte eigene Zug der Folge mit dem Satz dazu und dem danach),
+  wenn die Runde an der Stelle vorbeikam.
+- **Bis zum Ergebnis.** `falleAusFolge` wählt die Kette wie bisher (jeder eigene Zug im Baum), führt sie dann aber weiter bis zum
+  ersten eigenen Zug, den sie als Fehler vorführt (`?`): im Pflichtfall bis …Da3 Sdb5 …Da5 a3. Diese Züge misst die Runde an der
+  Übung (Quelle `linie`).
+- **Fehlerzug.** Die Folge läuft auf dem Brett, jeder Zug des Gegners mit seinem Satz (`schritte[i].satz`), danach was der Zug
+  übersehen hat (`mehrSaetze(m, drohung)`: „h3 übersieht die Drohung …Sxc2+.“, war der Zug vorher nicht gedroht: „… übersieht …“).
+- **Abschluss.** Je Abweichung ein Satz (`abwSatz`): „Zug 7, h3: Schwarz gewinnt die Dame und einen Bauern für einen Springer;
+  richtig war Sd4.“ Die Folge aus „Zurücknehmen“ bleibt am Urteil der Stelle (`s.mehr`).
+- **Neuester Satz ganz sichtbar.** Leistet `say` selbst für alle Abläufe (`zgRoll` in `app.js`, Spur zg: die neueste Blase steht
+  ganz im Bild von `#talk`, BE.8 bleibt, solange alles passt, auch wenn danach Knöpfe die Höhe ändern); der Ablauf ändert nichts.
+
+Tests: `tests/coachpartie-vertiefen.test.mjs` (Werte für h3 aus `tests/coachpartie-faelle.mjs`, Fall `autopilot-h3`).
+
 ## Feste Sätze
 
 `Co.FEST`. Sätze ohne `{…}` sind fest und können aufgenommen werden; Sätze mit Zug oder Zahl bleiben stumm.

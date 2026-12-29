@@ -108,7 +108,8 @@ test('Fehler: zurücknehmen, noch einmal; nach dem zweiten Fehlversuch zeigt der
  const a=s.abschluss();assert.equal(a.abweichungen.length,1);assert.equal(a.abweichungen[0].nr,2);assert.equal(a.abweichungen[0].stufe,'fehler');
  assert.ok(a.abweichungen[0].gezeigt);assert.deepEqual(a.karten.map(k=>k.id),['z|'+epd(fen('d4 e5'))+'|dxe5']);
  assert.ok(a.merken.includes('Schwarz gewinnt einen Läufer.'),JSON.stringify(a.merken));
- assert.equal(a.satz,'Abgewichen bist du in Zug 2. '+Co.FEST.karten+' '+Co.FEST.nochEine)});
+ // CO.9 (e): je Abweichung ein Satz mit Zug, was geschah (die Folge aus s.mehr), was richtig war
+ assert.equal(a.satz,'Zug 2, Bf4: Schwarz gewinnt einen Läufer; richtig war dxe5. '+Co.FEST.karten+' '+Co.FEST.nochEine)});
 
 test('Fehler, dann richtig: kein Zeigen, die Stelle kommt trotzdem als Karte',async()=>{
  const s=Co.runde({system:'london',pfad:['d4','e5']},{baum,rechne},{rng:()=>0});await s.schritt();
