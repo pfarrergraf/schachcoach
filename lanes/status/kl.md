@@ -4,7 +4,7 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `kl`
 
 ## Fortschritt
 
-KL.1 bis KL.4 fertig (4 von 6; in TASKS.md abgehakt). KL.5 läuft: Stufe 0, 1 und 2 fertig (`8910091`, `b5cd2b8`, `f34ac8b`); Stufe 3 offen, Haken erst danach.
+KL.1 bis KL.4 fertig (4 von 6; in TASKS.md abgehakt). KL.5 läuft: Stufe 0, 1 und 2 fertig (`8910091`, `b5cd2b8`, `9a9a86e`); Stufe 3 offen, Haken erst danach.
 Gate grün im Worktree: `node --test tests/*.test.mjs` 1341 von 1341, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
@@ -37,9 +37,11 @@ Bei `seite:'b'` ist das Brett gedreht (`board.js` `xy`): kein oben/unten/links/r
 umwandlung-1-a2 geändert („in Richtung der ersten Reihe“ statt „nach unten“). Stufe 0 bis 5 und die Prüfung enthalten kein
 oben/unten/links/rechts bei `seite:'b'` (geprüft). Sprachdurchgang: `b5cd2b8`.
 
-Stufe 2 (`f34ac8b`, mit Sprachdurchgang): 170 Texte und Stufentitel (`k14` „Kein Material verschenken“, sonst wie `k8`).
+Stufe 2 (`f34ac8b`, Sprachdurchgang `9a9a86e`): 170 Texte und Stufentitel (`k14` „Kein Material verschenken“, sonst wie `k8`).
 Satzanfänge: k5 16 % („Der“), k11 20 %, k14 22 %. Fallen: „Allein“ am Satzanfang gilt als Verniedlichung (-lein), ebenso
 „Welchen“, „Suchen“ (-chen). k5 nicht mehr Wörter als k8 auch bei kurzen Hilfen („Dame 9, Turm 5.“). Ab Stufe 2 Figurenwerte.
+In `felder`-Aufgaben behält k5 „Tippe“ und „alle“, wenn k8 sie hat (sonst tippt das Kind eine Figur und hört auf);
+prüfen: Schritte mit `aufgabe:'felder'`, k8 mit /Tipp/ ohne /Tipp/ in der Gruppe oder `ziel.length>1` ohne /alle/.
 
 Skripte (liegen in /tmp/kl5, hier zur Sicherheit; im Worktree ausführen):
 
