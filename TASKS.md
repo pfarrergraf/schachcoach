@@ -759,7 +759,7 @@ selbst nach der Schnittstelle bauen, Ton dafür mit der vorhandenen TTS-Umgebung
 - [x] MP.4 `zuordnen`: jeder Satz zum Zug, vor dem er fiel; dazu Stellung, gespielter Zug, Bedenkzeit, Stockfish (die drei besten
   Züge, Verlust, Drohung des Gegners). Ausgabe je Partie als Arbeitsblatt für die Einordnung durch Claude, mit Anweisung und
   strengem Antwortformat.
-- [ ] MP.5 `pruefen`: die Antwort annehmen, wenn jede Ursache mit wörtlichem Zitat aus der Abschrift belegt ist, jeder genannte Zug in
+- [x] MP.5 `pruefen`: die Antwort annehmen, wenn jede Ursache mit wörtlichem Zitat aus der Abschrift belegt ist, jeder genannte Zug in
   der Stellung geht und die Engine-Aussage stimmt; sonst mit Grund zurückweisen. Schweigen heißt „nichts gesagt“, nie
   „nicht gesehen“. Angenommenes zu `denken` zusammenfassen (Muster erst ab drei Belegen) und über `meine.py` ins Profil geben.
 - [ ] MP.6 Ganzer Weg mit zwei erfundenen Partien vom Paket bis zum Profil, ein Aufruf `mitdenken.py alles` bis zum Arbeitsblatt;
