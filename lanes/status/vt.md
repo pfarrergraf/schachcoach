@@ -19,9 +19,10 @@ und `namenTexte`/`vtTexte` vergleichen (Skript wie unten). Sonst Hinweise an co 
 
 `H=760 node tests/vt-sicht.mjs "Was Schwarz versuchen kann" 1 400`, zwei Läufe nacheinander: beide `FUNDE []`, zurück in die
 Auswahl nach 290 bzw. 300 Takten, Verlauf mit Leiste min 184 px. Alle „Das erlaubt Schwarz: …“-Blasen ganz sichtbar (Lauf 1: 4,
-Lauf 2: 4; z. B. nach e6, c4, d6). Der frühere Befund (2 von 2) stammt aus den Läufen vor dem co-q5-Fix, als die wartende Lektion
-ihre dreizeilige Frage in die Vertiefung stellte. Hinweis: vt-sicht spielt nur den ersten Zug absichtlich falsch, die übrigen
-zufällig; welches Urteil (ein bis drei Sätze) kommt, hängt also vom Lauf ab. Keine Zusammenlegung der Blasen ohne nachgestellten Fall.
+Lauf 2: 4; z. B. nach e6, c4, d6). Der frühere Befund (2 von 2, Tabelle unter co-q5) lief schon auf dem Stand nach dem Fix
+(dort ebenfalls min 184 px); die Ursache ist offen. Wahrscheinlich hängt er vom Lauf ab: vt-sicht spielt nur den ersten Zug
+absichtlich falsch, die übrigen zufällig, und welches Urteil (ein bis drei Sätze) kommt, hängt davon ab. Ohne neuen Befund nicht weiter
+verfolgen; keine Zusammenlegung der Blasen ohne nachgestellten Fall.
 
 ## Namen: Herkunft, Flügel, verzögert, umgekehrt (25f089d)
 
@@ -38,6 +39,8 @@ zufällig; welches Urteil (ein bis drei Sätze) kommt, hängt also vom Lauf ab. 
 - 297 von 3330 vollen Namen geändert (nur Karte und Titel). `namenTexte` 191 und `vtTexte` 182 Wort für Wort unverändert: keine
   neue Arbeit für die Stimme. Test: Sperrliste dieser Wörter über alle 3330 Namen (auch „umgekehrt“ vor einem großen Wort oder am Ende),
   zwölf feste Beispiele. Vorher/nachher: `/tmp/vt11/snap.mjs <datei>` (nicht im Repo).
+- Bekannte Uneinheitlichkeit (nicht angesagt): groß nur die drei Eröffnungsnamen über `WENDUNG_DE`; „Mexican/Polish Verteidigung“ als
+  erster Teil heißt in der Ansage „die mexikanische Verteidigung“ (auf der Karte durch `gross` „Mexikanische Verteidigung“).
 
 ## co-q5: Verlauf bei 390×760 (Brett der Lektion an der Auswahl gesperrt)
 
