@@ -230,6 +230,18 @@ section = "KG"
 port = 8985
 budget = { rounds_per_day = 100 }
 
+[lanes.ma]
+role = "opus"
+section = "MA"
+port = 8986
+budget = { rounds_per_day = 100 }
+
+[lanes.mp]
+role = "opus"
+section = "MP"
+port = 8987
+budget = { rounds_per_day = 100 }
+
 [schedule]
 safety_net = "3h"
 poll = "5m"

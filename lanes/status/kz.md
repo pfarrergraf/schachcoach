@@ -287,9 +287,31 @@ Umbruch in einer Zeile, „Noch … Züge“ in eigener Zeile. `warnText` aus ki
 jetzt in der Satzliste (Partie 90, gesamt 1121 Clips). Test: tests/kz10.test.mjs. Gate: 1367 bestanden, 0 fehlgeschlagen;
 check ok. Browser: kz9-sicht drohung-1 (390×800 hell) 94 ok, gedeckt-1 (820×1180 dunkel) 95 ok, keine Fehler.
 
+## Schäfermatt-Spiel (29.12., Antwort kz-warnText, Punkt 3)
+
+`schaefermatt-2-spiel` (kinder/stufen/3.json) hat jetzt `"zuege":["Bc4",["Qh5","Qf3"]]`. Ein Eintrag als Liste heißt: der erste,
+der erlaubt ist und nichts verschenkt (`G.geschenkt`); passt keiner, fällt der Eintrag weg. Steht also schon ein Springer auf f6,
+kommt Df3 statt Dh5. In spiel() (kinder/lauf.js) nimmt der Gegner ein Matt in einem Zug immer und vor allem anderen; das gilt in
+jedem kleinen Spiel. Bei `ziel:'halten'` stellt er keine Dame und keinen Turm ein: ein Zug mit netto ≤ −5 wird durch den besten
+ersetzt, wenn der mindestens 3 besser ist. Für die Spiele mit „mehr“ ändert sich nichts.
+Ergebnis: Drohte ein Matt in einem Zug und das Kind hat es verhindert, kommt zuerst „Du hast das Matt verhindert.“. Wird das Kind
+matt, entfällt „Du hast nichts verloren …“. Stattdessen kommt „Diesmal hat er dich matt gesetzt.“, danach in der Stellung vor
+dem Fehler ein Pfeil auf einen Zug, nach dem es kein Matt in einem Zug mehr gibt: bestes netto, dann einer, der das Mattfeld
+deckt, kein Königszug (nach 3. Dh5 ist das De7). Das Mattfeld ist markiert, dazu „So schützt du dich vor dem Matt.“. Der Pfeil
+„Hier ging mehr“ entfällt dann. Neu exportiert: `drohtMatt(fen)` und `mattAbwehr(fen, feld)`.
+Die Datentests tests/kl-stufen.test.mjs und tests/kg-regeln.test.mjs spielten `zuege` von der Startstellung aus nach. Bei einem
+Spiel sind das aber die Antworten des Gegners, deshalb wird dort nur noch bei Schritten außer `spiel` nachgespielt (je eine Zeile).
+Tests in tests/kz10.test.mjs:
+- ohne Abwehr: 1…e5 2.Lc4 Sc6 3.Dh5 Sf6 4.Dxf7#;
+- mit Abwehr g6 und zwölf Zufallsfolgen: kein Matt, Satz da, Dame hängt nach keinem weißen Zug;
+- Sf6 vor Zug 3 führt zu Df3;
+- `drohtMatt` und `mattAbwehr`.
+
+Lernweg-Punkt in docs/kinder-lernweg.md gestrichen. Satzliste: 1124 Clips (Partie 93; neu „Diesmal hat er dich matt gesetzt.“,
+„So schützt du dich vor dem Matt.“, „Du hast das Matt verhindert.“). Gate: 1372 bestanden, 0 fehlgeschlagen; check ok. Nicht im
+Browser geprüft: Der Ablauf und die Knöpfe des kleinen Spiels sind unverändert, die neuen Sätze laufen über say wie die alten.
+
 ## Nächster Schritt
 
-Schäfermatt-Spiel (Antwort kz-warnText, Punkt 3): Schritt `spiel` in schaefermatt-2 (kinder/stufen/3.json) um `zuege`
-(Bc4, Qh5 bzw. Qf3) ergänzen; in spiel() nimmt der Gegner ein Matt in einem Zug immer, wenn das Kind f7 nicht schützt; nach der
-Abwehr spielt er normal und stellt die Dame nicht ein. Ergebnissatz: Matt verhindert bzw. ruhig zeigen, womit f7 zu schützen war.
-Test mit und ohne Abwehr; Punkt in docs/kinder-lernweg.md streichen. Dann main hereinmergen, TASKS.md lesen, ready und done.
+Spur fertig (done). Offen ist nur noch die Verdrahtung durch den Integrator (siehe Beiblatt, wiring): Cache-Nummer, Schnittstellenzeile
+in TASKS.md, die Vertonung der Kindersätze in tools/stimme.mjs (1124 Clips).

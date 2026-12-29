@@ -229,12 +229,17 @@ async function zusammen(c,s,g){if(s.ziel==null){await zeigen(c,s,g);return{}}
 // Zählerstand (geholt, verloren, übrige Züge); nach jedem Schlag ein Satz, was gewonnen oder verloren ist. Auf den letzten Zug antwortet
 // der Gegner noch (ein Schlag auf ein gedecktes Feld zählt sonst voll), nach „Spiel beenden“ nicht. Am Ende ein Satz zum Ergebnis und, wenn
 // ein Zug deutlich mehr gebracht oder weniger gekostet hätte (BESSER Punkte nach G.einschaetzen), dieser Zug als Pfeil auf dem Brett.
+// Matt in einem Zug nimmt der Gegner immer, vor allem anderen. Ein Eintrag in zuege darf eine Liste sein (["Qh5","Qf3"]): der erste, der
+// erlaubt ist und nichts verschenkt (G.geschenkt); passt keiner, fällt der Eintrag weg. Bei ziel 'halten' stellt der Gegner keine Dame und
+// keinen Turm ein (netto ≤ −5, wenn ein anderer Zug mindestens 3 besser ist). Drohte ein Matt in einem Zug und das Kind hat es verhindert,
+// sagt das Ergebnis das; wird das Kind matt, zeigt der Pfeil in der Stellung davor einen Zug, nach dem kein Matt in einem Zug mehr geht.
 export const SPIEL_GEGNER=3,BESSER=2;
 export const SSATZ={holt:{p:'Bauer, das ist 1.',n:'Springer, das sind 3.',b:'Läufer, das sind 3.',r:'Turm, das sind 5.',q:'Dame, das sind 9.'},
  weg:{p:'Er hat deinen Bauern geschlagen. Das ist 1.',n:'Er hat deinen Springer geschlagen. Das sind 3.',b:'Er hat deinen Läufer geschlagen. Das sind 3.',
   r:'Er hat deinen Turm geschlagen. Das sind 5.',q:'Er hat deine Dame geschlagen. Das sind 9.'},
  nichts:'Diesmal hast du nichts geschlagen.',heil:'Du hast nichts verloren. Das war das Ziel.',
- besser:'Hier ging mehr. Der Pfeil zeigt einen besseren Zug.'};
+ besser:'Hier ging mehr. Der Pfeil zeigt einen besseren Zug.',
+ matt:'Diesmal hat er dich matt gesetzt.',schuetzen:'So schützt du dich vor dem Matt.',abgewehrt:'Du hast das Matt verhindert.'};
 const ZAHL=['kein','ein','zwei','drei','vier','fünf','sechs','sieben','acht'],
  FIG={q:['eine Dame','Damen'],r:['einen Turm','Türme'],b:['einen Läufer','Läufer'],n:['einen Springer','Springer'],p:['einen Bauern','Bauern']};
 const punkte=n=>n===1?'1 Punkt':n+' Punkte';
@@ -249,32 +254,51 @@ const besserAls=(y,a,von)=>(y.netto-a.netto||y.gewinn-a.gewinn||(y.von===von)-(a
 // innerhalb einer Zeile wird nicht umbrochen, also nie mit dem Trennpunkt am Zeilenende
 export const spielStand=(geholt,verloren,rest)=>[`Geholt: ${summe(geholt)} · Verloren: ${summe(verloren)}`,rest>0&&`Noch ${rest===1?'1 Zug':rest+' Züge'}`]
  .filter(Boolean).map(t=>t.replace(/ /g,'\u00a0')).join('\n');
-// Satz zum Ergebnis; ziel 'halten' (nichts verlieren) oder sonst 'mehr' (möglichst viel holen)
-export function spielErgebnis(geholt,verloren,ziel){const s=[];
+// Satz zum Ergebnis; ziel 'halten' (nichts verlieren) oder sonst 'mehr' (möglichst viel holen); ende 'matt' (das Kind ist matt) oder
+// 'abgewehrt' (ein drohendes Matt verhindert)
+export function spielErgebnis(geholt,verloren,ziel,ende){const s=[];
+ if(ende==='abgewehrt')s.push(SSATZ.abgewehrt);
  if(geholt.length)s.push(`Du hast ${punkte(summe(geholt))} geholt: ${figurenListe(geholt)}.`);else if(ziel!=='halten')s.push(SSATZ.nichts);
- if(verloren.length)s.push(`Verloren hast du ${punkte(summe(verloren))}: ${figurenListe(verloren)}.`);else if(ziel==='halten')s.push(SSATZ.heil);
+ if(verloren.length)s.push(`Verloren hast du ${punkte(summe(verloren))}: ${figurenListe(verloren)}.`);else if(ziel==='halten'&&ende!=='matt')s.push(SSATZ.heil);
+ if(ende==='matt')s.push(SSATZ.matt);
  return s.join(' ')}
+const mattZug=C=>C.moves({verbose:true}).find(m=>m.san.endsWith('#'));
+// Könnte die andere Seite jetzt sofort matt setzen, wäre sie am Zug? (nicht im Schach: sonst ist die Stellung so nicht möglich)
+export function drohtMatt(fen){const C=new Chess(fen);if(C.inCheck())return null;const f=fen.split(' ');f[1]=f[1]==='w'?'b':'w';f[3]='-';
+ try{return mattZug(new Chess(f.join(' ')))||null}catch{return null}}
+// Zug gegen das Matt in einem Zug: keiner, nach dem es noch geht; davon der mit dem besten netto, dann einer, der das Mattfeld deckt, dann kein Königszug
+export function mattAbwehr(fen,feld){const seite=new Chess(fen).turn(),l=G.einschaetzen(fen).map(x=>{const C=new Chess(fen);C.move(x.san);
+  return mattZug(C)?null:{...x,deckt:!!feld&&C.attackers(feld,seite).includes(x.nach)}}).filter(Boolean);
+ return l.sort((a,b)=>b.netto-a.netto||b.deckt-a.deckt||(a.figur==='k')-(b.figur==='k'))[0]||null}
+// Bei ziel 'halten': keine Dame, keinen Turm einstellen
+function ohneEinstellen(fen,u){const l=G.einschaetzen(fen),x=l.find(y=>y.uci===u),b=l.reduce((a,y)=>y.netto>a.netto?y:a,l[0]);
+ return x&&b&&x.netto<=-5&&b.netto-x.netto>=3?b.uci:u}
 async function spiel(c,s,g,rng=Math.random){const B=c.B,P=new Chess(s.fen),antw=[...(s.zuege||[])],grenze=s.grenze||SPIEL,ziel=tx(s.text,g),
-  geholt=[],verloren=[],zuege=[],gedaechtnis={};let n=0;
+  geholt=[],verloren=[],zuege=[],gedaechtnis={};let n=0,abgewehrt=false,letzt=null,mattFeld=null;
  const kasten=()=>c.ask(ziel+'\n'+spielStand(geholt,verloren,grenze-n),'',null);
- const gegner=()=>{let m=null;while(!m&&antw.length){try{m=P.move(antw.shift())}catch{}}
-  if(!m){const u=G.zug(P.fen(),{staerke:SPIEL_GEGNER,rng,gedaechtnis});m=u&&uciZug(P,u)}
-  if(!m)return null;B.set(P.fen(),{side:s.seite,last:m});if(m.captured){verloren.push(m.captured);c.say(SSATZ.weg[m.captured])}return m};
+ const gegner=()=>{const mt=mattZug(P);let m=mt?P.move(mt.san):null;
+  while(!m&&antw.length)for(const san of [antw.shift()].flat()){const t=zugVon(P.fen(),san);
+   if(t&&!G.geschenkt(P.fen(),t.from+t.to+(t.promotion||''))){m=P.move(san);break}}
+  if(!m){let u=G.zug(P.fen(),{staerke:SPIEL_GEGNER,rng,gedaechtnis});if(u&&s.ziel==='halten')u=ohneEinstellen(P.fen(),u);m=u&&uciZug(P,u)}
+  if(!m)return null;mattFeld=m.to;B.set(P.fen(),{side:s.seite,last:m});if(m.captured){verloren.push(m.captured);c.say(SSATZ.weg[m.captured])}return m};
  B.set(s.fen,{side:s.seite});c.ask(ziel+'\n'+spielStand(geholt,verloren,grenze),'',ziel);
  if(P.turn()!==s.seite&&!P.isGameOver()&&!gegner())return{};
  while(n<grenze&&!P.isGameOver()){
   // nur ein zurückhaltender Knopf: das Kind soll ziehen; „Später weiter“ bleibt über den Pfeil oben links und im nächsten Schritt
   const r=await new Promise(res=>{c.acts([[KNOPF.beenden,()=>res({fertig:true})]]);c.input(s.seite).then(x=>res(x))});
   c.alive();c.acts([]);B.can=null;if(r.fertig)break;
-  const vor=P.fen();let m;try{m=P.move(r.m.san)}catch{break}n++;
+  const vor=P.fen(),droht=drohtMatt(vor);let m;try{m=P.move(r.m.san)}catch{break}n++;letzt=vor;if(droht&&!mattZug(P))abgewehrt=true;
   const l=G.einschaetzen(vor),x=l.find(y=>y.uci===m.from+m.to+(m.promotion||'')),best=l.reduce((a,y)=>besserAls(y,a,m.from)?y:a,l[0]);
   if(x&&best)zuege.push({fen:vor,best,luecke:best.netto-x.netto});
   if(m.captured){geholt.push(m.captured);c.say(SSATZ.holt[m.captured])}
   kasten();if(P.isGameOver())break;await c.pause(600);c.alive();if(!gegner())break;kasten()}
- c.ask('');sag(c,spielErgebnis(geholt,verloren,s.ziel),undefined,g);
- const b=zuege.filter(z=>z.luecke>=BESSER&&z.best.netto>=0).sort((a,b)=>b.luecke-a.luecke)[0];
- if(b){await c.pause(1200);c.alive();B.set(b.fen,{side:s.seite});B.arrows([[b.best.von,b.best.nach]]);c.say(SSATZ.besser)}
- return{geholt,verloren}}
+ const matt=P.isCheckmate()&&P.turn()===s.seite;
+ c.ask('');sag(c,spielErgebnis(geholt,verloren,s.ziel,matt?'matt':abgewehrt?'abgewehrt':''),undefined,g);
+ // gematt: ruhig zeigen, wie es zu verhindern war (Pfeil, das Mattfeld markiert); sonst ein deutlich besserer Zug
+ const a=matt&&letzt&&mattAbwehr(letzt,mattFeld),b=!matt&&zuege.filter(z=>z.luecke>=BESSER&&z.best.netto>=0).sort((a,b)=>b.luecke-a.luecke)[0];
+ if(a){await c.pause(1200);c.alive();B.set(letzt,{side:s.seite});B.arrows([[a.von,a.nach]]);B.hint([mattFeld]);c.say(SSATZ.schuetzen)}
+ else if(b){await c.pause(1200);c.alive();B.set(b.fen,{side:s.seite});B.arrows([[b.best.von,b.best.nach]]);c.say(SSATZ.besser)}
+ return{geholt,verloren,matt,abgewehrt}}
 
 // Wiederholungskarte verbuchen; die Karte trägt die Stelle selbst (bleibt gültig, auch wenn sich die Lektion ändert)
 function verbuchen(k,id,s,r,jetzt){Ln.antwort(k,{id,typ:'kind'},{ok:!r.gezeigt,tipp:r.hilfe,fehl:r.fehl,sek:r.sek,jetzt});

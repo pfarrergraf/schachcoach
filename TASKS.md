@@ -691,3 +691,73 @@ Fäden. Kein Push. Nicht warten. Sprache wie KL. `ready` nach KG.1 und KG.3.
 - [x] KG.5 `plan`: Trainingsplan vom heutigen Tag bis zum Turniertermin (zwei Wochen bis drei Monate, 10 bis 20 Minuten je Tag, ein freier Tag je Woche): Aufbau, Wiederholung, Partien mit Uhr, letzte Woche ruhiger, am Tag davor nur Leichtes. Aufholen ohne Druck, wenn Tage ausfallen. Tests mit vier Terminen.
 - [x] KG.6 `docs/kinder-gegner.md`: Aufbau, gemessene Stärken, Quellen, Zahl der festen Sätze.
 
+
+## Schnittstelle Laut mitdenken (MA, MP) – festgelegt, damit niemand wartet
+
+- **Paket (Klartext)** `SCM1`: 4 Byte `SCM1`, 4 Byte Länge des Kopfs (uint32, little endian), Kopf als JSON (UTF-8), danach
+  die Tonbytes. Kopf: `{v:1, id, art:'spiel'|'coach'|'sparring', beginn:ISO, seite:'w'|'b', fen, mime, dauer:ms,
+  zuege:[{ply, san, vor:FEN, t:ms}], coach:[[von,bis]], luecken:[[von,bis]], ergebnis?}`. Alle Zeiten in ms ab Beginn des
+  Tons; `coach` = Zeiten, in denen der Coach spricht; `luecken` = Unterbrechungen (App im Hintergrund, Anruf).
+- **Verschlüsselt** `SCME1`: 5 Byte `SCME1`, 65 Byte flüchtiger öffentlicher Schlüssel (P-256, unkomprimiert), 12 Byte IV,
+  dann AES-256-GCM (Schlüssel: HKDF-SHA-256 über das ECDH-Geheimnis, Salz leer, Info `schachcoach-mitdenken-1`).
+  Dateiname `mitdenken-<JJJJMMTT-HHMM>.scm`. Öffentlicher Schlüssel: `mitdenken.pub` (Base64, 65 Byte).
+- **Rückweg:** zusätzliches Feld `denken` im Profil: `{v:1, partien:n, ursachen:[{art, n, satz}], stellen:[{fen, zug, besser,
+  ursache, gesagt, satz, tag}]}`; `ursache` ∈ `nicht_gesehen`, `falsch_bewertet`, `falsch_gerechnet`, `nicht_getraut`,
+  `ohne_plan`, `richtig_gedacht`. Fehlt das Feld, ändert sich nichts.
+
+## MA – Laut mitdenken: Aufnahme in der App (Eigentümer 29.12.)
+
+**Ziel:** PLAN.md, Abschnitt 25. **Grenzen:** neue Dateien `mitdenken.js` (rein: Paket, Verschlüsselung, Zeitmarken),
+`mitdenken-lauf.js` (Mikrofon, Speicher, Anzeige), `tests/ma*.mjs`, `docs/mitdenken.md` (Teil App); kleine Haken in
+`app.js`, `coachpartie-lauf.js`, `baum.js` (Sparring), `voice.js` (nur Beginn und Ende des Sprechens melden, falls `onseg`
+nicht reicht), `profil.js` (Feld `denken` durchlassen), `style.css`, `sw.js` nur Liste `F`. Nicht: `kinder/`, `zugang.js`,
+`tools/`, `audio/`, Cache-Nummer. Keine Netzaufrufe, kein Sprachmodell, keine Spracherkennung des Browsers. Texte nie
+auf eine Person beziehen. Kein Push. Nicht warten: Gegen die Schnittstelle mit eigenem Testschlüssel bauen.
+
+- [ ] MA.1 `mitdenken.js`: Paket packen und lesen, verschlüsseln mit WebCrypto, Zeitmarken je Zug; Tests mit Testschlüssel
+  (nur im Test erzeugt), Rundreise bytegleich, falscher Schlüssel scheitert sauber. Fehlt `mitdenken.pub`, ist die
+  Funktion ausgeblendet.
+- [ ] MA.2 Aufnahme: Mikrofon erst nach Antippen von „Laut mitdenken“ (Mono, Opus etwa 24 kbit/s, Echounterdrückung an),
+  Ton laufend in Stücken in einer eigenen IndexedDB sichern, sodass nach einem Absturz höchstens fünf Sekunden fehlen; Bildschirm
+  wach halten; App im Hintergrund oder Mikrofon weg: Lücke vermerken, beim Zurückkommen ehrlich melden und weiter
+  aufnehmen. Deutliches Zeichen „Aufnahme läuft“ mit Dauer, Pause und Stopp, ohne das Brett zu verkleinern. Freigabe
+  verweigert: ein klarer Satz, die Partie läuft ohne Aufnahme weiter. Im Kinderzugang gibt es die Funktion nicht (Test).
+- [ ] MA.3 Einbau in Partie gegen den Coach (`play`), Coach-Partie und Sparring: Schalter vor dem Start, gemerkt; je Zug
+  eine Zeitmarke; Zeiten, in denen der Coach spricht, stehen im Kopf. Eine kurze Einladung zum Denken einmal zu Beginn
+  („Sag, was der Gegner will, welche Züge du siehst und warum du dich entscheidest.“), danach keine Rückmeldung zum Gesagten.
+- [ ] MA.4 Nach der Partie und unter „Ich“: Liste der Aufnahmen (Datum, Dauer, Übergabestand), anhören, löschen (mit Rückfrage),
+  „An den PC geben“ über das Teilen-Menü des Geräts, sonst als Datei speichern; immer verschlüsselt. Nach dem Teilen gilt eine
+  Aufnahme als „übergeben“, gelöscht wird nur von Hand. Speicherbedarf anzeigen.
+- [ ] MA.5 Rückweg: Feld `denken` anzeigen. An der Stelle im Partieblick bzw. bei der Fehlstellung „Das hast du gedacht:
+  …“, die Ursache in einem Satz, der bessere Zug auf dem Brett gezeigt; unter „Ich“ die häufigsten Ursachen. Fehlerstellen
+  mit Ursache speisen die passende Übung (Drohung sehen, Rechnen, Bewerten, Plan). Probedaten in den Tests.
+- [ ] MA.6 Browserprüfung mit künstlichem Mikrofon (Chromium: `--use-fake-device-for-media-stream`), 390×800 hell und dunkel: Partie
+  mit Aufnahme, Pause, Hintergrund, Ende, Übergabe; Datei mit dem Testschlüssel lesen. Befund im Statusbericht,
+  `docs/mitdenken.md`.
+
+## MP – Laut mitdenken: Auswertung auf dem PC (Eigentümer 29.12.)
+
+**Ziel:** PLAN.md, Abschnitt 25. **Grenzen:** neue Dateien `tools/mitdenken.py`, `tests/mp*.mjs` bzw. `tests/mp*.py`,
+`docs/mitdenken-pc.md`; `tools/meine.py` nur, um das Feld `denken` ins Profil zu übernehmen. Keine App-Dateien. Private Daten
+nur unter `.cache/meine/denken/` und `~/.kai/schachcoach/`; Ton, Abschrift, Befunde, Schlüssel und Ordnerpfade nie ins
+Repository, nie in Commit-Texte oder Statusberichte. Alles lokal, keine Netzaufrufe außer dem Laden schon vorhandener
+Modelle; GPU nur über `kai gpu run`, Modell danach entladen. Python nur mit `uv`. Kein Push. Nicht warten: Testpakete
+selbst nach der Schnittstelle bauen, Ton dafür mit der vorhandenen TTS-Umgebung sprechen lassen (erfundene Partie).
+
+- [ ] MP.1 `mitdenken.py schluessel`: Schlüsselpaar anlegen, privat nach `~/.kai/schachcoach/mitdenken.key` (nur für den Nutzer
+  lesbar, nie überschreiben, nie ausgeben), öffentlich nach `mitdenken.pub`. In dieser Spur nur mit Testschlüsseln in einem
+  Zwischenordner ausführen; das echte Paar legt der Integrator an.
+- [ ] MP.2 `holen`: neue `.scm`-Dateien aus dem in `~/.kai/schachcoach/mitdenken.json` eingetragenen Ordner lesen, entschlüsseln,
+  prüfen, ablegen; schon Bekanntes überspringen, Beschädigtes melden, Quelldateien nie löschen.
+- [ ] MP.3 `abschrift`: lokal abschreiben, Deutsch, mit Zeit je Wort (vorhanden: faster-whisper large-v3, large-v3-german,
+  CrisperWhisper, Parakeet v3; an drei Testaufnahmen mit Schachwörtern vergleichen, das beste nehmen). Feldnamen und
+  Figuren richtigstellen („Springer eff drei“ → Sf3), nur wenn der Zug in der Stellung möglich ist, sonst Wortlaut lassen.
+  Stellen, in denen der Coach spricht, ausblenden. Erfundene Sätze in Stille erkennen und verwerfen.
+- [ ] MP.4 `zuordnen`: jeder Satz zum Zug, vor dem er fiel; dazu Stellung, gespielter Zug, Bedenkzeit, Stockfish (die drei besten
+  Züge, Verlust, Drohung des Gegners). Ausgabe je Partie als Arbeitsblatt für die Einordnung durch Claude, mit Anweisung und
+  strengem Antwortformat.
+- [ ] MP.5 `pruefen`: die Antwort annehmen, wenn jede Ursache mit wörtlichem Zitat aus der Abschrift belegt ist, jeder genannte Zug in
+  der Stellung geht und die Engine-Aussage stimmt; sonst mit Grund zurückweisen. Schweigen heißt „nichts gesagt“, nie
+  „nicht gesehen“. Angenommenes zu `denken` zusammenfassen (Muster erst ab drei Belegen) und über `meine.py` ins Profil geben.
+- [ ] MP.6 Ganzer Weg mit zwei erfundenen Partien vom Paket bis zum Profil, ein Aufruf `mitdenken.py alles` bis zum Arbeitsblatt;
+  gemessene Zeiten, Fehlerquote der Abschrift bei Zügen, `docs/mitdenken-pc.md`.
