@@ -1,11 +1,15 @@
 {
  "lane": "ma",
- "ready": "891b593",
- "ready_base": "c67cf9f",
+ "ready": "9ecc55c",
+ "ready_base": "502e92c",
  "done": false,
  "waits_on": [],
  "wiring": [],
  "questions": [],
- "next": "MA.2 mitdenken-lauf.js (Mikrofon, Speicher, Anzeige): Knopf „Laut mitdenken“ nur, wenn M.schluessel() aus mitdenken.js einen Schlüssel liefert, nie im Kinderzugang (Test, zugang.js nur lesen). Erst nach Antippen getUserMedia mit channelCount 1 und echoCancellation, MediaRecorder Opus in WebM mit audioBitsPerSecond 24000 und timeslice ≤ 5000; jedes Stück sofort in eigene IndexedDB (z. B. sc-mitdenken, Store stuecke) – nach Absturz fehlen höchstens 5 s. Zeitmarken über M.uhr(performance.now()): Pause/Weiter, visibilitychange und Track-Ende → uhr.luecke(true/false) plus ehrliche Meldung beim Zurückkommen, weiter aufnehmen. navigator.wakeLock. Zeichen „Aufnahme läuft“ mit Dauer, Pause, Stopp (style.css), Brett nicht verkleinern. Freigabe verweigert: ein klarer Satz, Partie läuft weiter. Tests tests/ma-aufnahme.test.mjs mit Fakes für MediaRecorder, indexedDB, wakeLock, document. sw.js: mitdenken.js und mitdenken-lauf.js in Liste F erst, wenn app.js sie lädt (Haken in MA.3); mitdenken.pub NICHT in F, solange es fehlt. Achtung: der Tabu-Hook blockt Bash-Befehle, die den MIME-Text mit Schrägstrich enthalten – solche Zeilen mit Edit/Write schreiben.",
- "round": {"turns": 20, "minutes": 15, "account": "c1"}
+ "next": "MA.3 Einbau in Partie gegen den Coach (play in app.js), Coach-Partie (coachpartie-lauf.js) und Sparring (baum.js): Schalter „Laut mitdenken“ vor dem Start, nur wenn A.angeboten() aus mitdenken-lauf.js einen Schlüssel liefert, Wahl gemerkt (localStorage über Zu.sk). Start über A.aufnahme({art:'spiel'|'coach'|'sparring',melde}) + a.start() + A.anzeige(a); a.setze({seite,fen}) am Start; je Zug a.zug({ply,san,vor:FEN vor dem Zug}); Coach spricht → a.coach(true/false) (voice.js nur Beginn/Ende melden, falls onseg nicht reicht); einmal zu Beginn die Einladung „Sag, was der Gegner will, welche Züge du siehst und warum du dich entscheidest.“, danach keine Rückmeldung; am Partieende a.setze({ergebnis}) und await a.stopp(). sw.js Liste F: mitdenken.js und mitdenken-lauf.js ergänzen (nicht mitdenken.pub, Cache-Nummer nicht ändern). Tests tests/ma-einbau.test.mjs (Quelltextprüfung der Haken + Ablauf mit Fakes wie in tests/ma-aufnahme.test.mjs). MIME-Texte mit Schrägstrich nur per Edit/Write schreiben (Hook).",
+ "round": {
+  "turns": 30,
+  "minutes": 35,
+  "account": "c1"
+ }
 }

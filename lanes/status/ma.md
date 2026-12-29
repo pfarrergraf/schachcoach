@@ -10,11 +10,17 @@
   Doku `docs/mitdenken.md`. Gate grün (1375 Tests, check in Ordnung).
 - `mitdenken.pub` gibt es noch nicht (legt MP an); die App blendet die Funktion bis dahin aus. Kein Eintrag in `sw.js`
   nötig, solange niemand das Modul lädt.
+- **MA.2 erledigt** (9ecc55c): `mitdenken-lauf.js` – `darf`/`angeboten`/`knopf` (nur mit Schlüssel, nie im Kinderzugang,
+  Mikrofon erst nach Antippen), `aufnahme()` (mono, Echounterdrückung, 24 kbit/s, Typ aus `MIMES`, Ton über AudioContext
+  in eigenen Zielstrom → Mikrofon neu anschließbar, eine Datei; Stücke alle 3 s sofort mit Kopf in DB `sc-mitdenken`;
+  `fertig` erst nach letztem Stück; Lücken für Hintergrund/mute/ended mit ehrlicher Meldung; Wake Lock, neu nach
+  Rückkehr), `anzeige()` (fest über dem Kopf, Dauer, Pause/Weiter, Stopp, Meldungen), `speicher()` (liste, eine, stuecke,
+  ton, loeschen). Tests `tests/ma-aufnahme.test.mjs` (10) mit Fakes. CSS `.md-*` in `style.css`. Gate grün (1392 Tests).
+- Offen für MA.6 (Browser): ob Hintergrund auf iOS den AudioContext anhält und die Tonachse dann zur Wanduhr passt.
 
 ## Nächster Schritt
 
-MA.2 Aufnahme in `mitdenken-lauf.js`: Knopf „Laut mitdenken“ nur, wenn `M.schluessel()` einen Schlüssel liefert, nie im
-Kinderzugang (Test). Mikrofon erst nach Antippen (getUserMedia mono, echoCancellation, MediaRecorder Opus in WebM etwa
-24 kbit/s, `timeslice` ≤ 5 s), Stücke laufend in eigene IndexedDB, Wake Lock, `visibilitychange`/Track-Ende →
-`uhr.luecke()` und ehrliche Meldung, Pause/Stopp, Zeichen „Aufnahme läuft“ mit Dauer ohne Brettverkleinerung, Freigabe
-verweigert → ein Satz. Browser-Teile in Node-Tests über Fakes (MediaRecorder, indexedDB, navigator.wakeLock, document).
+MA.3 Einbau: Schalter „Laut mitdenken“ vor dem Start von Partie (`play` in app.js), Coach-Partie (`coachpartie-lauf.js`)
+und Sparring (`baum.js`), gemerkt (localStorage über `Zu.sk`). Je Zug `a.zug({ply,san,vor})`, beim Sprechen des Coachs
+`a.coach(true/false)` (voice.js nur, falls `onseg` nicht reicht), zu Beginn einmal die Einladung zum Denken, am Ende
+`a.setze({ergebnis})` und `a.stopp()`. `sw.js` Liste F: `mitdenken.js`, `mitdenken-lauf.js` (nicht `mitdenken.pub`).
