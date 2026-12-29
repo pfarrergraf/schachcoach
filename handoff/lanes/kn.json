@@ -1,17 +1,18 @@
 {
   "lane": "kn",
-  "ready": "17d511bf1f0b12fbe92dc02da54851677e40858b",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
-    "Runner-Gate: 150/154 Testdateien grün; dieselben vier fremden, gegen main unveränderten Dateien scheitern wie zuvor: be-messung (uv-Cache read-only), syntax (spawnSync node EPERM), profil und varianten (erwartete Kindprozess-Ausgabe leer; Ursache nicht abschließend belegt). Nach den letzten Änderungen wiederholt und einzeln nachgestellt. KN-Datei grün, 11 interne Tests; check grün mit drei vorhandenen Hinweisen. Details lanes/status/kn.md. Volles Runner-Gate vor Merge erforderlich.",
-    "KU/KA: Auswahlpaket in kurse/plan/endspiele.json jetzt 90 Einträge; alle bisherigen 60 Einträge bis auf die Nutzenränge unverändert, alle 25 vorhanden-Zuordnungen und Pilotkennungen stabil. Weiterhin pruefung:offen; Urteile und Vorführfolgen folgen in KN.2/KN.3. Keine Integration in index.json veranlasst."
+    "Runner-Gate: 154/158 Testdateien grün; beide KN-Dateien grün (21 interne Tests), check grün mit drei vorhandenen Hinweisen. Vier fremde, gegen main unveränderte Dateien scheitern: be-messung (uv-Cache schreibgeschützt), syntax (spawnSync node EPERM), profil und varianten (erwartete Kindprozess-Ausgabe leer; Ursache nicht abschließend belegt). Einzeln wiederholt. Details lanes/status/kn.md; volles Runner-Gate erforderlich.",
+    "KU/KA: Drei Piloten n-turmmatt, n-schluesselfelder und n-lucena in kurse/plan/endspiele.json vollständig als Pilotscheibe mit Tablebase-Urteil, stufe, plan, folge, ende, auch, baum, fehler und stellungen samt Quelle. Turmmatt 29 Halbzüge bis Matt; Schlüsselfelder 29 und Lucena 19 Halbzüge bis gewonnene Umwandlung. baum enthält beste Gegenwehr entlang der Vorführung und direkt nach jeder akzeptierten Alternative, keinen unendlichen Abweichungsbaum; danach Browser-Engine gemäß Kursformat. Keine Änderung an index.json nötig.",
+    "MU/KA: kurse/plan/muster.json liegt in diesem Stand noch nicht vor. muster bleibt in allen drei Piloten ausdrücklich []; nach Integration passende vorhandene Kennungen zuordnen. Kein erfundener Verweis, kein Blocker für den Pilot."
   ],
   "questions": [],
-  "next": "KN.1 nächstes Paket mit 30–40 neuen eigenständigen Stellungen ergänzen (dann 120–130), Nutzenränge, docs/meisterkurse/endspiele.md und tests/kurs-plan-n.test.mjs aktualisieren. Alle bisherigen 90 Kennungen und die 25 vorhanden-Zuordnungen erhalten. KN.1 erst mit 200 abhaken. Danach KN.2 reproduzierbare Tablebase-Urteile und KN.3 zuerst drei vollständig geprüfte Pilotfolgen.",
+  "next": "Nach Übergabe dieser drei Piloten zuerst KN.5: n-durchbruch (aktuell Rang 24, acht Steine) mit Stockfish Tiefe 30 und maximal acht Fäden prüfen, 1.b6 mit beiden Schlagantworten untersuchen, engine als Quelle verwenden. Danach KN.1 um 30–40 eigenständige Stellungen erweitern; alle bisherigen 90 IDs, 25 vorhanden-Zuordnungen und drei belegten Pilotdaten erhalten. KN.5 fordert zusätzlich stufe und geschätzten Lerngewinn nach Häufigkeit × Punktverlust × Übertragbarkeit. KN.1 erst bei 200, KN.2/3 erst nach allen Stellungen abhaken.",
   "round": {
     "turns": 1,
     "minutes": 15,
-    "account": "x2"
+    "account": "x1"
   }
 }
