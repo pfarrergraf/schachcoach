@@ -1,11 +1,12 @@
 {
   "lane": "zg",
-  "ready": "991adf5ab4bc96ec2441c4caa2b8c3e22c14fc84",
-  "ready_base": "d52f9f5752b27732d3a728e154ed0b63197e0981",
+  "ready": "d859b49ee60f3817f29e53268e89a4855aefe90d",
+  "ready_base": "9ef287b94ec62651cbb80acb4d7f7d8905f92b8f",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "voice.js: Signal für den Takt der Vorführung: beim Start jedes Clips in pump() melden, welcher Teil des Texts t jetzt gesprochen wird – als Zeichenposition in t (bevorzugt) oder als Index in sentences(t), z. B. opt.onseg?.(t, pos). Ein Clipindex reicht nicht: segments() fasst Sätze zusammen und teilt Sätze mit Zügen. speak/norm bleiben unverändert. Bis dahin schätzt app.js die Dauer (62 ms je Zeichen ÷ Tempo) und wartet am Ende auf V.quiet(). (etwa 2 Zeilen)"
+    "voice.js: Signal für den Takt der Vorführung: beim Start jedes Clips in pump() melden, welcher Teil des Texts t jetzt gesprochen wird – als Zeichenposition in t (bevorzugt) oder als Index in sentences(t), z. B. opt.onseg?.(t, pos). Ein Clipindex reicht nicht: segments() fasst Sätze zusammen und teilt Sätze mit Zügen. speak/norm bleiben unverändert. Bis dahin schätzt app.js die Dauer (62 ms je Zeichen ÷ Tempo) und wartet am Ende auf V.quiet(). (etwa 2 Zeilen)",
+    "voice.js (ZG.8): Anhalten statt Verstummen – export function pause(){el?.pause()} und export function resume(){el?.play().catch(()=>{})} (onpause beendet den Clip nur bei g!=gen, ein einfaches Anhalten ist also sicher). Dann ruft zgPause in app.js V.pause()/V.resume() statt V.hush(), und die Stimme läuft nach „Weiter“ mit. Bis dahin verstummt sie bei Pause, die Vorführung läuft danach still weiter. (etwa 2 Zeilen)"
   ],
   "questions": [
     {
@@ -14,10 +15,10 @@
       "since": "2026-12-29"
     }
   ],
-  "next": "Befund zg-tipp bereit, main (d52f9f5) hereingeholt, TE.7 GRUND app.js 47614 (CO.4 +98, zg-tipp +470) (Ursache: eingereihte Vorführung startete nach input(); Tipp beendet Vorführung und wählt die Figur; neueste Blase und laufender Satz ganz im Bild, BE.8 geht vor). Weiter nach Reihenfolge des Integrators (zg-gut): ZG.8 – Zurück/Pause/Vor, „Überspringen“ und Tempo 1×/1,5×/2× (Einstellung und Schalter am Brett, S.rate aus voice.js nutzen) in allen geführten Abläufen (Lektion, Zeig mir, Kofferpacken, Sparring, Musterkarten, Fehlerkarte, Taktik-Folge, Blickschule); Tests je Ablauf: Überspringen lässt den Stand unverändert. Danach ZG.9, ZG.10, ZG.5 (warumFrage in kette.js soll die Stellung vor dem gefragten Zug an say() übergeben). C/FASSUNG in sw.js und app.js nicht anfassen (nur der Integrator, zg-sw); sw.js nur Dateiliste. Wächst app.js, GRUND['app.js'] in tests/te.test.mjs nachziehen (TE.7 hat kaum Luft). Vor ready: main hereinholen, Gate im Vordergrund mit timeout 600000 bis zum Prozessende. Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978, playwright-core aus /mnt/c/ai/1x1/node_modules, chromium_headless_shell-1255.",
+  "next": "ZG.8 bereit (Leiste #zgl: Zurück/Pause/Vor satzweise in der Vorführung, Tempo 1×/1,5×/2× für Stimme, Bilder und Wartezeiten, Überspringen bis zum nächsten Schritt des Lernenden; pause()/still() unterbrechbar über zgWarte; Tests tests/zeigen-tempo.test.mjs; im Browser geprüft). main (9ef287b) hereingeholt, TE.7 GRUND app.js 49004 (ZG.8 +1089), style.css 7070. Weiter: ZG.9 – Kurzfassung für Bekanntes: Zähler beim vorhandenen Lernstand (lernen.js/LZ ansehen, keine zweite Buchführung), nach drei Mal gezeigt und seither richtig gelöst nur erster Satz + Knopf „Ausführlich“; „Das kann ich schon“ springt in geführten Folgen zum nächsten Schritt, der noch nicht sitzt; nach Fehler wieder vollständig. Danach ZG.10, ZG.5 (warumFrage in kette.js soll die Stellung vor dem gefragten Zug an say() übergeben). C/FASSUNG in sw.js und app.js nicht anfassen; sw.js nur Dateiliste. Wächst app.js, GRUND['app.js'] in tests/te.test.mjs nachziehen. In app.js liegen die ZG-Stücke zwischen say() und const ask= (die BE.8- und zg-tipp-Tests schneiden dort aus: neue Namen, die pause/input/say benutzen, dort definieren). Vor ready: main hereinholen, Gate im Vordergrund mit timeout 600000. Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978, Skript /tmp/zgpw/z8.mjs als Vorlage (playwright-core aus /mnt/c/ai/1x1/node_modules, chromium_headless_shell-1255).",
   "round": {
-    "turns": 10,
-    "minutes": 8,
+    "turns": 45,
+    "minutes": 40,
     "account": "c1"
   }
 }
