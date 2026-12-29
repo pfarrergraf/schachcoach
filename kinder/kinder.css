@@ -22,7 +22,7 @@ dialog.zg input[type=text]{font-size:20px;min-height:56px}
 dialog.zg .seg button{min-height:56px}
 dialog.zg label{font-size:19px;font-weight:600;color:var(--label);margin:16px 4px 8px}
 /* KZ.2 Kinderansicht: ruhig, groß, ein Gedanke je Bildschirm. Alle Tippflächen mindestens 56 px; keine Punkte, keine Serie. */
-body.kind #nav{display:none}
+body.kind #nav,body.kind #set{display:none}
 .kd .lt{font-size:30px;display:flex;align-items:center;gap:12px;margin:12px 0 10px}
 .kd .lt .zg-z{width:52px;height:52px}
 .kz-satz{font-size:20px;line-height:1.45;margin:4px 4px 18px;color:var(--label)}

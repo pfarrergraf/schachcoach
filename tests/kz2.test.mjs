@@ -42,11 +42,11 @@ test('KZ.2 Startseite: großer nächster Schritt, darunter Weg, Spielen, Aufgabe
  assert.match(K.startHtml({zugang:{...KIND,name:'<b>A'},schritt:K.naechster(stand({}),S,'k8')}),/Hallo, &#60;b&#62;A/,'Name maskiert')});
 
 test('KZ.2 Seiten für noch nicht fertige Abläufe: ruhiger Satz mit Zurück',()=>{for(const k of ['los','pruefung','lektion','spielen','aufgaben']){assert.ok(K.BALD[k]);assert.doesNotMatch(K.BALD[k],/Fehler|nicht verfügbar/)}
- const h=K.baldHtml({titel:'Spielen',satz:K.BALD.spielen});assert.match(h,/data-kz="heim"/);assert.match(h,/class="lt"/);assert.match(h,/data-kz="nochmal"/)});
+ const h=K.baldHtml({titel:'Spielen',satz:K.BALD.spielen});assert.match(h,/data-kz="heim"/);assert.match(h,/class="lt" tabindex="-1"/);assert.match(h,/data-kz="nochmal"/)});
 
 test('KZ.2 Gestaltung: Tippflächen mindestens 56 px, nur Farben der App, eigenes Brett nur hochkant',()=>{const c=datei('kinder/kinder.css'),kz=c.slice(c.indexOf('/* KZ.2'));
  for(const m of kz.matchAll(/min-height:(\d+)px/g))assert.ok(+m[1]>=56,'min-height '+m[1]);assert.match(kz,/\.kd button\{min-height:56px/);
- assert.doesNotMatch(kz.replace(/#fff\b/g,''),/#[0-9a-f]{3,8}\b/i,'keine neuen Farben');assert.match(kz,/body\.kind #nav\{display:none\}/);
+ assert.doesNotMatch(kz.replace(/#fff\b/g,''),/#[0-9a-f]{3,8}\b/i,'keine neuen Farben');assert.match(kz,/body\.kind #nav,body\.kind #set\{display:none\}/,'kein Menü und keine Einstellungen der Erwachsenen');
  assert.match(kz,/@media\(max-width:859px\) and \(orientation:portrait\)\{body\.kind #board/,'breites Layout bleibt wie es ist')});
 
 test('KZ.2 Einbau: app.js nur für Kinderzugänge, Datei im Offline-Speicher, kein Modul von KL vorweggenommen',()=>{const a=datei('app.js');

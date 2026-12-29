@@ -16,7 +16,8 @@ await p.click('[data-kz=tempo]');ok(/schneller/.test(await p.locator('[data-kz=t
 await p.click('[data-kz=weg]');await p.waitForTimeout(200);ok(await p.locator('.kz-weg [aria-current=step]').count()==1,'Weg mit aktueller Stufe');await bild('weg');
 await p.click('[data-kz=heim]');await p.click('[data-kz=spielen]');await p.waitForTimeout(200);ok(await p.locator('.kd [data-kz=heim]').count()==1,'Spielen: ruhige Seite mit Zurück');await p.click('[data-kz=heim]');
 await p.click('[data-kz=los]');await p.waitForTimeout(200);ok(await p.locator('.kd [data-kz=heim]').count()==1,'Los: ruhige Seite');await p.click('[data-kz=heim]');
-await p.click('#set');await p.waitForTimeout(300);await p.keyboard.press('Escape');await p.waitForTimeout(300);ok(await p.locator('.kd .kz-los').count()==1,'nach den Einstellungen wieder die Kinderansicht');
+ok(!(await p.locator('#set').isVisible()),'keine Einstellungen der Erwachsenen');
+await p.click('[data-kz=weg]');await p.evaluate(()=>document.querySelector('nav [data-t=home]').click());await p.waitForTimeout(200);ok(await p.locator('.kz-weg').count()==1,'Neuzeichnen von „Heute“ lässt den Weg stehen');await p.click('[data-kz=heim]');ok(await p.locator('.kd .kz-los').count()==1,'Zurück zur Startseite');
 await p.click('[data-kz=eltern]');await p.waitForTimeout(300);ok(await p.locator('#zg-h').count()==1,'Für Eltern hinter der Hürde');await bild('eltern');await p.locator('dialog.zg [data-zur]').click();await p.waitForTimeout(200);
 await p.evaluate(()=>{const o=JSON.parse(localStorage.getItem('sc-zugaenge'));o.akt='a';localStorage.setItem('sc-zugaenge',JSON.stringify(o))});await p.reload();await p.waitForTimeout(2500);
 ok(!(await p.locator('.kd').count())&&await p.locator('#nav').isVisible(),'Erwachsene: Heute wie bisher');ok(!(await p.evaluate(()=>document.body.classList.contains('kind'))),'keine Kinderklasse');

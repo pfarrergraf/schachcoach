@@ -77,29 +77,30 @@ export function startHtml({zugang,schritt,rate=1}){
  ${leisteHtml(rate)}</div>`}
 // Weg: die Stufen als ruhiger Pfad, ohne Zahlen
 export function wegHtml({weg:w,rate=1}){const satz=w.some(s=>s.zustand==='jetzt')?'Das ist dein Weg. Der blaue Stein zeigt, wo du gerade bist.':'Das ist dein Weg. Du hast ihn ganz geschafft.';
- return`<div class="pg kd"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt">Dein Weg</h2><p class="kz-satz" id="kz-satz">${satz}</p>
+ return`<div class="pg kd"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt" tabindex="-1">Dein Weg</h2><p class="kz-satz" id="kz-satz">${satz}</p>
  <ol class="kz-weg">${w.map(s=>`<li class="kz-${s.zustand}"${s.zustand==='jetzt'?' aria-current="step"':''}><i>${s.zustand==='fertig'?ic('fertig',22):''}</i><b>${esc(s.titel)}</b>${s.zustand==='jetzt'?'<small>Hier bist du</small>':''}</li>`).join('')}</ol>
  ${leisteHtml(rate)}</div>`}
 // Was noch nicht fertig ist (KZ.3 bis KZ.6), zeigt einen ruhigen Satz statt eines Fehlers
 export const BALD={los:'Das kommt sehr bald. Dann fangen wir hier zusammen an.',pruefung:'Das kommt sehr bald. Dann machen wir hier weiter.',lektion:'Das kommt sehr bald. Dann lernst du hier Schritt für Schritt.',
  spielen:'Bald spielst du hier gegen einen freundlichen Gegner.',aufgaben:'Bald gibt es hier kleine Rätsel für dich.'};
-export const baldHtml=({titel,satz,rate=1})=>`<div class="pg kd"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt">${esc(titel)}</h2><p class="kz-satz" id="kz-satz">${esc(satz)}</p>${leisteHtml(rate)}</div>`;
+export const baldHtml=({titel,satz,rate=1})=>`<div class="pg kd"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt" tabindex="-1">${esc(titel)}</h2><p class="kz-satz" id="kz-satz">${esc(satz)}</p>${leisteHtml(rate)}</div>`;
 
 // ---------- Im Browser: in app.js eingehängt. ctx: {S, save, vo, V, abl?:{<art>:fn}}; abl kommt mit den Abläufen (KZ.3 ff.)
 // Liefert die Funktion für PAGES.home. Bindet einmal per Delegation an #page; tab() bleibt unberührt.
 export function einrichten(ctx){const{S,save,vo,V}=ctx,seite=document.querySelector('#page');let D=null,letzt='';document.body.classList.add('kind');
  const sag=t=>{letzt=t;if(S.voice){V.hush();V.talk(t)}};
  const nochmal=()=>{if(!letzt)return;const o=V.opt.on;V.opt.on=true;V.hush();V.talk(letzt);V.opt.on=o};
- const zeig=(html,satz)=>{seite.innerHTML=html;document.querySelector('main').scrollTop=0;seite.querySelector('.lt')?.focus?.({preventScroll:true});if(satz)sag(satz)};
- const heim=()=>{const h=home();zeig(h,letzt)};
- stufen().then(x=>{if(D)return;D=x;if(document.querySelector('#page .kz-hallo'))seite.innerHTML=home()});
+ // offen: Unterseite, die gerade zu sehen ist; zeichnet tab('home') neu (lernen(), Einstellungen), bleibt sie stehen
+ let offen=null;const zeig=(html,satz,neu=null)=>{offen=neu;seite.innerHTML=html;document.querySelector('main').scrollTop=0;seite.querySelector('.lt')?.focus?.({preventScroll:true});if(satz)sag(satz)};
+ const heim=()=>{offen=null;const h=home();zeig(h,letzt)};
+ stufen().then(x=>{if(D)return;D=x;if(!offen&&document.querySelector('#page .kz-hallo'))seite.innerHTML=home()});
  seite.addEventListener('click',async e=>{const b=e.target.closest('.kd [data-kz]');if(!b)return;const k=b.dataset.kz,g=Zu.aktuell().gruppe;
   if(k==='nochmal')return nochmal();
   if(k==='tempo'){S.rate=naechstesTempo(S.rate);save();vo();const t=tempoName(S.rate);b.querySelector('span').textContent='Tempo: '+t;b.setAttribute('aria-label','Tempo: '+t);letzt=letzt||'So schnell spreche ich jetzt.';return nochmal()}
   if(k==='heim')return heim();
   if(k==='eltern')return ctx.abl?.eltern?ctx.abl.eltern():Zu.verwalten();
-  if(k==='weg')return zeig(wegHtml({weg:weg(lesen(),D||PROBE,g),rate:S.rate}),'Das ist dein Weg.');
+  if(k==='weg'){const f=()=>wegHtml({weg:weg(lesen(),D||PROBE,g),rate:S.rate});return zeig(f(),'Das ist dein Weg.',f)}
   const art=k==='los'?naechster(lesen(),D||PROBE,g).art:k;if(ctx.abl?.[art])return ctx.abl[art](naechster(lesen(),D||PROBE,g));
-  const satz=BALD[art]||BALD.los;zeig(baldHtml({titel:KACHELN.find(x=>x[0]===k)?.[1]||'Gleich geht’s los',satz,rate:S.rate}),satz)});
- function home(){const g=Zu.aktuell().gruppe,s=naechster(lesen(),D||PROBE,g);letzt=s.satz;return startHtml({zugang:Zu.aktuell(),schritt:s,rate:S.rate})}
+  const satz=BALD[art]||BALD.los,f=()=>baldHtml({titel:KACHELN.find(x=>x[0]===k)?.[1]||'Gleich geht’s los',satz,rate:S.rate});zeig(f(),satz,f)});
+ function home(){if(offen)return offen();const g=Zu.aktuell().gruppe,s=naechster(lesen(),D||PROBE,g);letzt=s.satz;return startHtml({zugang:Zu.aktuell(),schritt:s,rate:S.rate})}
  return home}
