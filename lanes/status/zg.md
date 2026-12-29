@@ -201,9 +201,10 @@
     Vorführung wird sofort angenommen; (B) erste Taste ebenso (Pfeile/Enter, b4 angenommen); (C) Fehlzug b3: Widerlegung, „Noch
     einmal versuchen“, dann Tipp „Der b-Bauer greift ihn an.“ mit Marke b2 von selbst (etwa 1,5 s), danach b4 angenommen. Keine
     Konsolenfehler.
+  - Dabei `zgRoll` korrigiert: Ein Satz im Aufgabenkasten wurde zum Rollziel, danach lief jedes `zgRoll()` ohne Argument
+    (ResizeObserver, Stimme verstummt) ins Leere. Jetzt bleibt das bisherige Ziel in `#talk` (Test mit Ersatz-`#talk`).
   - Tests: `tests/zeigen-einbau.test.mjs` (Verdrahtung in `say()`, Kasten: ohne ausstehenden Zug nichts, mit Zug Marken, mit
-    übrigem Zug nichts), `tests/zeigen-ablauf.test.mjs` (Kennzeichen). Doku `docs/zeigen.md`. Gate grün auf Merge mit main
-    92ea803 (1115 Tests, check ok).
+    übrigem Zug nichts), `tests/zeigen-ablauf.test.mjs` (Kennzeichen). Doku `docs/zeigen.md`. Gate grün auf Merge mit main (Stand im Beiblatt).
 
 ## Annahmen (ohne Rückfrage getroffen)
 
@@ -227,7 +228,8 @@
   bleiben; ohne ausstehenden Zug bleibt er still wie seit ZG.3.
 - ZG.3: Zeitmessung heißt Zeit von der Frage bis zur Antwort (Taktik `fast`, Fehlerkarte `sek`, Sicher/Falle, Partieblick,
   Entscheidung); geprüft: vor keiner dieser Messungen läuft eine Vorführung (neuer Stand, `can` oder Aufgabenkasten ohne
-  Vorführung). Die Dauer ganzer Abläufe (`sek` in `lektionFertig`, geführte Blickschule `bsMerke`) zählt nicht dazu; sie
+  Vorführung). Seit ZG.10 (siebter Teil) zeigt der Aufgabenkasten bei ausstehendem Zug reine Marken von selbst; der erste
+  Tipp oder die erste Taste beendet sie und zählt als Eingabe, eine laufende Uhr (`zgUhr`) sperrt sie weiter. Die Dauer ganzer Abläufe (`sek` in `lektionFertig`, geführte Blickschule `bsMerke`) zählt nicht dazu; sie
   enthält schon heute Stimme und Pausen.
 - ZG.3: Grenzwert der Vorführung ohne Ton = Lesedauer (62 ms je Zeichen, mindestens 1,8 s je Satz); Lektionen werden dadurch
   ruhiger, weil `pause()` die Vorführung abwartet.

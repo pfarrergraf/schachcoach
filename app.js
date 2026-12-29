@@ -80,7 +80,8 @@ async function zgHalt(a){while(zgP&&a===alive)await new Promise(r=>zgW.add(r))}
 // Befund zg-tipp/zg-sicht: die neueste Blase und der laufende Satz der Vorführung stehen ganz im Bild von #talk, auch wenn Aufgabenkasten,
 // Knöpfe oder „Zeig es mir“ danach die Höhe ändern. Entscheidung zg-q1: Was Brett oder Stimme gerade zeigt, ist ganz sichtbar; läuft
 // nichts mehr (Stimme verstummt: erneut rollen; Ende der Vorführung: zur neuesten Blase, auch wenn eine ältere vorgeführt wurde), gilt BE.8: nach einem Zug höchstens bis zur ersten neuen Blase (ank)
-let zgSicht=null;function zgRoll(el){const k=$('#talk');if(el)zgSicht=el;el=zgSicht;if(!el?.isConnected||!k?.clientHeight||el.closest&&!el.closest('#talk'))return;
+// Ein Satz im Aufgabenkasten (ZG.10, Frage) ist kein Ziel: das bisherige bleibt, sonst liefe jedes spätere zgRoll() ins Leere
+let zgSicht=null;function zgRoll(el){const k=$('#talk');if(el&&!(el.closest&&!el.closest('#talk')))zgSicht=el;el=zgSicht;if(!el?.isConnected||!k?.clientHeight||el.closest&&!el.closest('#talk'))return;
  let o=0;for(let x=el;x&&x!==k;x=x.offsetParent)o+=x.offsetTop;const u=o+el.offsetHeight,h=k.clientHeight;let t=k.scrollTop;
  if(u+8>t+h)t=u+8-h;if(o-8<t)t=o-8;if(ank?.isConnected&&!zgL&&!zgTon)t=Math.min(t,ank.offsetTop-10);t=Math.max(0,Math.round(t));if(t!=k.scrollTop)k.scrollTop=t}
 if(typeof ResizeObserver=='function')new ResizeObserver(()=>zgRoll()).observe($('#talk'));

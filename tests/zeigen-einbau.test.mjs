@@ -98,6 +98,9 @@ test('Sichtbarkeit: neueste Blase und laufender Satz ganz im Bild; BE.8, sobald 
  // nicht in #talk (Aufgabenkasten), getrennt oder Bereich unsichtbar: nichts tun
  roll({...el(900,50),closest:()=>null});assert.equal(k.scrollTop,408);roll({...el(900,50),isConnected:false});assert.equal(k.scrollTop,408);
  k.clientHeight=0;roll(el(900,50));assert.equal(k.scrollTop,408);
+ // ZG.10: ein Satz im Aufgabenkasten ersetzt das Ziel nicht – das bisherige rollt weiter, auch bei späteren Höhenänderungen
+ k.clientHeight=200;roll({...el(70,30,p),closest:()=>null});assert.equal(k.scrollTop,758,'Kasten-Satz: bisheriges Ziel rollt');
+ k.clientHeight=150;roll();assert.equal(k.scrollTop,808,'danach ohne Argument weiter das Ziel in #talk');
  // BE.8: Anker nach einem Zug – nie weiter als bis zu ihm
  ({k,el,roll}=lauf({isConnected:true,offsetTop:210}));roll(el(500,80));assert.equal(k.scrollTop,200,'höchstens bis zur ersten neuen Blase');
  // zg-q1: läuft eine Vorführung oder spricht die Stimme, ist der laufende Satz ganz sichtbar, auch über den Anker hinaus
