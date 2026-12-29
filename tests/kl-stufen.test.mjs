@@ -1,4 +1,4 @@
-// KL.3: Lektionen der Stufen 2 und 3 (kinder/stufen.js, kinder/stufen/*.json). Rechnet nichts mit Stockfish, vergleicht
+// KL.2 und KL.3: Lektionen der Stufen 0 bis 3 (kinder/stufen.js, kinder/stufen/*.json). Rechnet nichts mit Stockfish, vergleicht
 // nur mit den gespeicherten Bewertungen aus tools/kinder.mjs.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'fs';
 import {Chess} from '../chess.js';
@@ -6,16 +6,18 @@ import * as S from '../kinder/stufen.js';
 import {fehler,mitEngine,aufgabenVon,spieleVon,spielFehler,TIEFE} from '../tools/kinder.mjs';
 
 const lies=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
-const STUFEN=[2,3],D=Object.fromEntries(STUFEN.map(n=>[n,lies(S.DATEIEN[n])])),P=lies('kinder/pruefung.json');
+const STUFEN=[0,1,2,3],D=Object.fromEntries(STUFEN.map(n=>[n,lies(S.DATEIEN[n])])),P=lies('kinder/pruefung.json');
 const alle=()=>STUFEN.flatMap(n=>D[n].l.map(L=>({n,L})));
 const schritte=()=>alle().flatMap(({n,L})=>L.schritte.map(s=>({n,L,s})));
 const FELD=/^[a-h][1-8]$/,ARTEN=['zeig','zusammen','allein','spiel'];
-const FELDREGEL=['ungedeckt','deckt','eigen','drohung'];
+const FELDREGEL=['turm','laeufer','dame','koenig','springer','bauer','schach','abwehr','ungedeckt','deckt','eigen','drohung'],WAHLREGEL=['matt','patt'];
+// Lektionen je Thema: eine in Stufe 0 und 1 (je Figur und Regel), zwei in Stufe 2 und 3
+const MIN={0:1,1:1,2:2,3:2};
 const stellung=f=>f.split(' ').slice(0,4).join(' ');
 
-test('jedes Thema der Stufen 2 und 3 hat mindestens zwei Lektionen',()=>{
+test('jedes Thema hat Lektionen: Stufe 0 und 1 je eine, Stufe 2 und 3 je zwei',()=>{
  for(const n of STUFEN){const T=S.STUFEN[n].themen;
-  for(const t of T)assert.ok(D[n].l.filter(L=>L.thema==t).length>=2,'Stufe '+n+' '+t);
+  for(const t of T)assert.ok(D[n].l.filter(L=>L.thema==t).length>=MIN[n],'Stufe '+n+' '+t);
   for(const L of D[n].l)assert.ok(T.includes(L.thema),L.id+' gehört nicht zu Stufe '+n)}});
 
 test('Lektion: zeigen, zusammen, allein, Spiel in dieser Reihenfolge; mindestens drei allein; fünf bis zehn Schritte',()=>{
@@ -27,8 +29,9 @@ test('Lektion: zeigen, zusammen, allein, Spiel in dieser Reihenfolge; mindestens
   assert.ok(a.filter(x=>x=='allein').length>=3,L.id);assert.ok(a.length>=5&&a.length<=10,L.id)}
  for(const {L,s} of schritte()){assert.ok(s.id.startsWith(L.id+'-'),s.id);assert.ok(!ids.has(s.id),s.id);ids.add(s.id)}});
 
-test('Stellungen gültig, Züge zum Vorspielen erlaubt, Pfeile und Felder echte Felder, Seite stimmt',()=>{
- for(const {s} of schritte()){const c=new Chess(s.fen);assert.ok(['w','b'].includes(s.seite),s.id);
+test('Stellungen gültig (nur die Seite am Zug darf im Schach stehen), Züge zum Vorspielen erlaubt, Pfeile und Felder echte Felder, Seite stimmt',()=>{
+ for(const {s} of schritte()){const c=new Chess(s.fen),er=c.turn()=='w'?'b':'w';assert.ok(['w','b'].includes(s.seite),s.id);
+  assert.ok(!c.isAttacked(c.findPiece({type:'k',color:er})[0],c.turn()),s.id+': König der Seite, die nicht am Zug ist, steht im Schach');
   if(s.art!='zeig')assert.equal(s.seite,c.turn(),s.id+' seite');
   for(const m of s.zuege||[])assert.ok(c.move(m),s.id+' '+m);
   for(const [v,n] of s.pfeile||[])assert.ok(FELD.test(v)&&FELD.test(n),s.id);
@@ -45,7 +48,8 @@ test('Aufgaben in der Form der Schnittstelle',()=>{
   if(s.aufgabe=='wahl')assert.ok(Number.isInteger(s.ziel)&&s.ziel<s.wahl.length,s.id);
   else{assert.ok(Array.isArray(s.ziel)&&s.ziel.length,s.id);assert.equal(s.wahl,undefined,s.id)}}
  for(const n of STUFEN)for(const a of aufgabenVon(D[n])){const s=schritte().find(x=>x.s.id==a.id).s;
-  assert.equal(s.aufgabe=='felder',FELDREGEL.includes(a.thema),a.id+': Regel '+a.thema+' passt nicht zu '+s.aufgabe)}});
+  assert.equal(s.aufgabe=='felder',FELDREGEL.includes(a.thema),a.id+': Regel '+a.thema+' passt nicht zu '+s.aufgabe);
+  assert.equal(s.aufgabe=='wahl',WAHLREGEL.includes(a.thema),a.id+': Regel '+a.thema+' passt nicht zu '+s.aufgabe)}});
 
 test('jede Lösung stimmt: chess.js für Felder und Matt, Stockfish-Fenster für Wert, Tausch und Abwehr',()=>{
  for(const n of STUFEN){const d=D[n];
@@ -68,7 +72,9 @@ test('lektionen(): ohne Daten leer, nach laden() mit Texten der Gruppe, ohne Pr�
     if(s.hilfe!=null)assert.equal(typeof s.hilfe,'string',s.id)}}}
  const s=S.lektionen(2).flatMap(l=>l.schritte),z=s.find(x=>x.id=='wert-1-zus'),f=s.find(x=>x.id=='ungedeckt-1-a1');
  assert.ok(S.richtig(z,'Nxf5'));assert.ok(!S.richtig(z,'Nxd5'));
- assert.ok(S.richtig(f,['e4','a8']));assert.ok(!S.richtig(f,['e4']))});
+ assert.ok(S.richtig(f,['e4','a8']));assert.ok(!S.richtig(f,['e4']));
+ const p=S.lektionen(1).flatMap(l=>l.schritte).find(x=>x.id=='patt-1-zus');assert.equal(p.wahl.length,3);assert.equal(typeof p.wahl[1],'string');
+ assert.ok(S.richtig(p,1));assert.ok(!S.richtig(p,0))});
 
 // Sprache (k8) wie in der Prüfung: kurze, vollständige Sätze, kein „Dann“ am Satzanfang, kein Lob ohne Grund
 const saetze=s=>s.replace(/„[^“]*“/g,'X').split(/(?<=[.!?])\s+/).filter(Boolean);

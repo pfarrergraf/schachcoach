@@ -12,7 +12,7 @@
 import fs from 'fs';import {fileURLToPath,pathToFileURL} from 'url';import {Chess} from '../chess.js';
 
 export const DATEI=new URL('../kinder/pruefung.json',import.meta.url),TIEFE=20,SPIEL=30,OK=130,LUECKE=200,MEHR=150,HALTEN=60;
-export const STUFEN=[2,3].map(n=>new URL('../kinder/stufen/'+n+'.json',import.meta.url));
+export const STUFEN=[0,1,2,3].map(n=>new URL('../kinder/stufen/'+n+'.json',import.meta.url));
 // Themen, deren Lösung Stockfish bestimmt (schaefermatt nur, wenn Schwarz verteidigt)
 export const ENGINE=['wert','gedeckt','gabel','fesselung','spiess','abzug','tausch','retten','luft'];
 export const mitEngine=a=>ENGINE.includes(a.thema)||a.thema=='schaefermatt'&&a.fen.split(' ')[1]=='b';
