@@ -40,7 +40,7 @@ export function lade(id,{holen=globalThis.fetch,basis='vorrat/'}={}){
 export const vergiss=id=>id?cache.delete(id):cache.clear();
 // BE.34: fertige Folgen (vorrat/<id>-folgen.json, tools/vorrat.mjs folgen) je Eröffnung der Liste „Zeig mir“ (Gruppe in lessons.js),
 // angezeigt nach Art: Fallen (Falle aus traps.json, beide Seiten), Vorteil verwerten (Fehler des Gegners), häufige Fehler (eigene)
-export const FOLGEN_VON={'Londoner System (Weiß)':'london','Caro-Kann (Schwarz)':'caro','Slawisch (Schwarz)':'slaw','Italienisch und Evans-Gambit (Weiß)':'ital'};
+export const FOLGEN_VON={'Londoner System (Weiß)':'london','Caro-Kann (Schwarz)':'caro','Slawisch (Schwarz)':'slaw','Italienisch und Evans-Gambit (Weiß)':'ital','Übergänge (Schwarz)':'ander'};
 export const FOLGEN_ART=[['falle','Fallen'],['verwerten','Vorteil verwerten'],['fehler','Häufige Fehler']];
 export const folgenNachArt=l=>FOLGEN_ART.map(([a,t])=>[t,l.filter(f=>f.art==a)]).filter(x=>x[1].length);
 

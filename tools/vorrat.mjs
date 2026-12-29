@@ -31,7 +31,7 @@ export const SYSTEME={
  caro:{name:'Caro-Kann',seite:'b',rep:'schwarz',vor:'e4',fest:1,gruppe:'Caro-Kann (Schwarz)'},
  slaw:{name:'Slawisch',seite:'b',rep:'schwarz',vor:'d4 d5 c4',fest:1,gruppe:'Slawisch (Schwarz)'},
  ital:{name:'Italienisch',seite:'w',rep:'weiss',vor:'e4 e5 Nf3 Nc6',fest:1,gruppe:'Italienisch und Evans-Gambit (Weiß)'},
- ander:{name:'Gegen Nebenzüge (1.c4, 1.Sf3 …)',seite:'b',rep:'schwarz',vor:'',teil:'ander',fest:1},
+ ander:{name:'Gegen Nebenzüge (1.c4, 1.Sf3 …)',seite:'b',rep:'schwarz',vor:'',teil:'ander',fest:1,gruppe:'Übergänge (Schwarz)'},
 };
 const start=S=>{const c=new Chess;for(const m of S.vor?S.vor.split(' '):[])c.move(m);return c};
 // EPD der Wurzel eines Teilsystems (sonst null)
@@ -302,7 +302,8 @@ export function zugSatz(fen,san,ich,weiter=null){const b=steine(fen,san,weiter),
 // schon = Sätze, die in der Folge schon stehen (Set, wird ergänzt): ein Grund, der schon dasteht, gilt als kein Grund
 export function strafeSchritte(st,L,ich,ende,schon=new Set){const c=new Chess(st),o=[];let mit=[];
  L.forEach((m,i)=>{let t=zugSatz(c.fen(),m,ich,L[i+2]??null);const letzt=i==L.length-1;if(schon.has(t))t=null;else if(t)schon.add(t);zug1(c,m);mit.push(m);
-  if(t||letzt){o.push([mit.join(' '),[t,letzt?ende:null].filter(Boolean).join(' '),...(i?[]:[{m:'!'}])]);mit=[]}});
+  // erster Schritt mit mehreren Zügen (der erste ohne eigenen Satz): „!“ direkt am ersten Zug, {m} gälte dem letzten
+  if(t||letzt){if(!o.length&&mit.length>1)mit[0]+='!';o.push([mit.join(' '),[t,letzt?ende:null].filter(Boolean).join(' '),...(o.length||mit.length>1?[]:[{m:'!'}])]);mit=[]}});
  return o}
 // Sätze eines Fehlers der Folge: vorMk = Zeichen des Fehlers davor (gleich: „Auch …“), grund = was der Fehler übersieht, vor = Ergebnissatz
 // des Fehlers davor, cp = Wert nach dem Fehler (eigene Sicht), du = der Lernende straft

@@ -9,7 +9,7 @@ const dateien=fs.readdirSync(new URL('vorrat/',root)).filter(f=>f.endsWith('-fol
 const ALLE=PAKETE.flatMap(P=>P.folgen),app=datei('app.js');
 
 test('jede Eröffnung mit fertigen Folgen hat ihre Gruppe in lessons.js, Zuordnung wie im Erzeuger',()=>{const g=new Set(LESSONS.map(l=>l.group));
- assert.equal(ALLE.length,25);
+ assert.equal(ALLE.length,33);
  for(const P of PAKETE){assert.equal(FOLGEN_VON[P.gruppe],P.id,P.gruppe);assert.equal(SYSTEME[P.id].gruppe,P.gruppe);assert.ok(g.has(P.gruppe),P.gruppe)}
  for(const [g,id] of Object.entries(FOLGEN_VON))assert.equal(SYSTEME[id]?.gruppe,g)});
 
