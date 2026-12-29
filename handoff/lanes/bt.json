@@ -1,17 +1,21 @@
 {
-  "lane": "bt",
-  "ready": null,
-  "done": false,
-  "waits_on": [],
-  "wiring": [
-    "Spur ru (RU.9): Format von linien-wert.json steht in docs/buch-und-engine.md (Abschnitte Format und Anzeige): linien.<id>.h[i] = [t Tiefe, e Bewertung vor dem Zug (Weiß-Sicht, cp), b bester, z zweitbester, d Abstand, v Verlust des Linienzugs, k b|g|s, u stabil], ez Endbewertung; Buchende = h[th][1] bzw. ez; Kopf motor/einst für die Nachprüfbarkeit. Datei folgt nach dem ersten Lauf.",
-    "sw.js: Die Spur trägt linien-wert.json in die Dateiliste ein, sobald die Datei da ist; Cache-Version C erhöht der Integrator (1 Zeichen)."
-  ],
-  "questions": [],
-  "next": "WÄHREND DER LAUF LEBT: kein Stockfish jeder Art, die 12 Fäden sind belegt. Lauf seit 29.12. 00:12 (Prozess 2298526, Sperrdatei ~/.local/share/schachcoach/linien-pruef.json.lock, Protokoll ~/.local/share/schachcoach/linien-pruef.log, Ende gegen 06:00-06:30; Stand 00:45: 498/5539, Log meldet Rest etwa 339 min). Prüfen: 'uv run --no-project --with chess python tools/linien-pruef.py stand'. KEINEN zweiten Lauf starten, solange der Prozess lebt (kill -0). Ist er tot und nicht fertig: Befehl aus lanes/status/bt.md (Nächster Schritt) neu starten, er setzt fort. Bekannt: tests/linien-wert.test.mjs ist rot, bis linien-wert.json da ist (sonst Gate grün). BT.3-Vorbereitung ist FERTIG für linien.py (6b3b267, 76dccd5) und repertoire.py (7580270): repertoire.py importiert tools/linien.py als L und nimmt im S-Rückfall von eigener() L.SF.wahl(b, praef des Knotensystems), v und b aus dem Zwischenstand; Kandidatenprüfung und Gegnerlisten bleiben bei --tiefe (Pool), der SF-Motor (12 Fäden) läuft nur, während der Pool ruht; offline mit /tmp-Attrappe geprüft (378 Stellungen, Wahl immer b/g, nichts gerechnet). Bekannte kleine Lücke: liegt der gewählte S-Zug nach einem Gegnerfehler nicht unter den Tiefe-12-Zügen, fehlt 'bs' (Fortsetzung) an diesem Knoten. In der Wartezeit gibt es keine weitere Code-Scheibe; einfach die Runde beenden, wenn der Lauf noch lebt. NICHT vor BT.3 die BT.4-Bedingung in einen Test schreiben. Ist der Lauf fertig: erneut 'rechnen' (füllt Einträge mit zu kurzer MultiPV-Liste nach), dann 'linien-pruef.py schreiben', node --test tests/linien-wert.test.mjs, linien-wert.json in die Dateiliste von sw.js, 'linien-pruef.py bericht' (BT.2 in docs/buch-und-engine.md, Befunde kurz einordnen), Spur-Gate, BT.1 und BT.2 abhaken, committen, ready setzen. Danach BT.3: 'linien.py bauen' (12 Fäden, rechnet fehlende Stellungen in den Zwischenstand), dann 'repertoire.py bauen' (liest linien.json; STOCKFISH=$HOME/.local/bin/stockfish, --prozesse höchstens 12), Prüflauf 'rechnen' für neue Stellungen, 'schreiben', Änderungen zählen (Linien, Züge, Stellungen im Baum, Fragen in tools/linien-fragen.json, deren Zug wegfällt: entfernen und melden). Achtung tests/linien.test.mjs:33: Linienverlust v höchstens 25 (erzwungene Pflicht-/haupt-Züge könnten bei Tiefe 26 darüber liegen).",
-  "round": {
-    "turns": 3,
-    "minutes": 1,
-    "account": "c3"
-  }
+ "lane": "bt",
+ "ready": null,
+ "done": false,
+ "waits_on": [],
+ "wiring": [
+  "tests/linien.test.mjs:48 (Fragen an allen Etappen): BT.3 hat laut Auftrag 59 Etappenfragen entfernt, deren Zug weggefallen ist (nicht umgeschrieben). Entweder neue Fragen für diese Schlüssel in tools/linien-fragen.json, danach `uv run --no-project --with chess python tools/linien.py fragen` (ohne Stockfish), oder den Test lockern. Schlüssel: alapin-v2@15 alapin-v2@20 alapin-v3@15 alapin-v3@20 alapin-v4@20 bdrachen-v7@10 bdrachen-v7@15 bdrachen-v7@20 bdrachen-v8@20 caroabt-h@15 caroabt-h@20 caroabt-v2@15 caroabt-v2@20 caroabt-v4@15 caroabt-v4@20 carofant-h@20 carokl-h@15 carokl-h@20 carokl-v2@15 carokl-v2@20 carovor-v10@15 carovor-v10@20 carovor-v2@15 carovor-v2@20 carovor-v3@20 carovor-v7@10 carovor-v7@15 carovor-v7@20 carozs-v1@20 carozs-v2@20 grandprix-v1@15 grandprix-v1@20 grandprix-v3@15 grandprix-v3@20 ital-v5@20 ital-v6@15 ital-v6@20 ital-v8@15 ital-v8@20 ital-v9@10 ital-v9@15 ital-v9@20 morra-v1@10 morra-v1@15 morra-v1@20 morra-v2@20 morra-v4@10 morra-v4@15 morra-v4@20 rossolimo-h@15 rossolimo-h@20 rossolimo-v2@15 rossolimo-v2@20 slaw-v4@15 slaw-v4@20 slaw-v6@15 slaw-v6@20 slaw-v9@15 slaw-v9@20",
+  "Spur ru (RU.2): unterschied.json passt nicht mehr zu repertoire.json (Weiß 1115 statt 1112 eigene Stellungen; 15 eigene Züge ersetzt, 35 Knoten weg, 15 neu). Neu erzeugen: `STOCKFISH=$HOME/.local/bin/stockfish node tools/unterschied.mjs` (fortsetzbar, rechnet nur neue Stellungen); rot sind 5 Tests in tests/unterschied-daten.test.mjs.",
+  "Spur vr: Vorrat-Pakete caro und ital neu packen (`node tools/vorrat.mjs packen caro`, `… packen ital`): Prüfsumme des Repertoires weicht ab, und in Knoten 1nr (1.e4 c6 2.Sf3 d5 3.e5 Lg4 4.d4 e6 5.Le2 c5 6.c3 Sc6 7.0-0) ist der Repertoirezug jetzt …Lxf3 statt …Sge7 (tests/vorrat-waechter.test.mjs).",
+  "sw.js: linien-wert.json steht schon in der Dateiliste; beim Übernehmen nur die Cache-Version C um einen Stand erhöhen (linien.json, repertoire.json, linien-wert.json geändert).",
+  "Spur ru (RU.9): Format von linien-wert.json unverändert (docs/buch-und-engine.md, Abschnitte Format und Anzeige).",
+  "Befund außerhalb von BT, unverändert durch BT.3: 93 Stellungen, in denen repertoire.json einen anderen eigenen Zug spielt als eine Linie in linien.json, und 221 Baumknoten, deren kf auf eine Linie zeigt, die nicht durch die Stellung läuft (Baum vom 26.12. aus älteren Linien). Beheben hieße repertoire.py bauen oder ein eigener Abgleich; Entscheidung beim Integrator."
+ ],
+ "questions": [],
+ "next": "Antwort bt-folgen: die drei Folgen selbst auf diesem Branch erzeugen (freigegeben), dann Gate und ready. Wenn die Antwortdatei die drei wiring-Punkte zu BT.3 als erledigt meldet: Gate laufen lassen und ready setzen. Sonst BT.4: Wächter-Test in tests/linien-wert.test.mjs nach dem Entwurf ~/.local/share/schachcoach/bt4-waechter.mjs.txt (kein eigener Stockfish-Zug schwächer, Linien und Baum; Prüfsumme und Vollständigkeit prüft die Datei schon), Gegenprobe mit künstlich verschlechtertem Wert. Danach BT.5: aus ~/.local/share/schachcoach/linien-ersetzen.json (31 Linien) und repertoire-ersetzen.json (15 Knoten) zählen, welche Zugansagen/Sätze neu gebraucht werden (tools/stimme.mjs, tools/zeigen-abdeckung.mjs) und welche Lernkarten (Ln.zugId(fen,san)) wegfallen.",
+ "round": {
+  "turns": 75,
+  "minutes": 60,
+  "account": "c3"
+ }
 }

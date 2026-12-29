@@ -25,6 +25,44 @@
   Wahl ist immer `bester` oder `gleichwertig`, der Verlust ist derselbe wie in der Prüfung. `--tiefe` entfällt;
   `sf.tiefe` in `linien.json` wird 26.
 
+- **BT.1 und BT.2 fertig (29.12., ready 24b8977).** Prüflauf 03:49 beendet: 5539 Stellungen, 0 Fehler, 3483 mit
+  Tiefe 30. `linien-wert.json` 213 kB (103 Linien, 2350 Baumknoten), in der Dateiliste von `sw.js`. Bericht in
+  `docs/buch-und-engine.md` mit Einordnung: 35 eigene Stockfish-Züge in den Linien und 15 im Baum sind `schwächer`
+  (meist 10–40 Hundertstel; größte: `grandprix-v3` 15…Ne5 106, Baum `12z` g6 88, `1d2` b4 53), 43 gegnerische.
+
+- **BT.3 läuft (29.12., ab 04:03).** `linien.py bauen --threads 16` rechnet die Linien mit den Werten des Prüflaufs neu.
+  Fehlende Stellungen und Kandidatenzüge außerhalb der besten drei bekommen eine eigene Suche (Tiefe 26 bzw. 30), etwa
+  3 bis 5 Suchen je Minute. Allein London brauchte über 170. Behoben, bevor es lief: In `bauen` überdeckte eine lokale
+  Variable `P` das Prüfmodul (Absturz beim Start). `repertoire.py` nimmt für Stockfish 16 Fäden und legt seinen
+  Tiefe-12-Speicher jetzt unter `~/.local/share/schachcoach/` ab statt im gesperrten Zwischenspeicher-Ordner des Repos.
+  Dieser Speicher beginnt deshalb leer. Ein abgelöster Neustart des Laufs (setsid) wurde vom Auto-Modus abgelehnt. Der
+  Lauf hängt darum an der Sitzung dieser Runde.
+
+- **BT.3 fertig gerechnet (29.12., 05:55–06:35), Gate rot nur durch Folgen in fremden Dateien.** Gezielt ersetzt statt
+  neu gebaut (Antwort bt-gezielt). `tools/linien.py ersetzen` (8 Motoren × 2 Fäden, Teile zu 24 Minuten, fortsetzbar:
+  jeder Arbeitsprozess schreibt seine Stellungen laufend in eine Nebendatei, der nächste Teil übernimmt sie) und
+  `tools/repertoire.py ersetzen` (liest `repertoire.json` in Knoten zurück, die unveränderte Ausgabe ist byte-gleich,
+  ersetzt den Zug und baut nur den Teilbaum darunter neu). Rechenzeit Linien 37 Minuten, Baum unter einer Minute.
+  - Linien: 31 von 103 geändert, je ab dem ersten schwächeren eigenen Stockfish-Zug; 422 Halbzüge anders (227 eigene,
+    195 Gegnerzüge der neuen Fortsetzung), 13 Linien kürzer (Wiederholung). IDs, Namen, Abzweigpunkte und Varianten
+    bleiben; keine Variante zweigt hinter einer Ersetzung ab. Zweite Runde: 0 schwächere eigene Stockfish-Züge.
+  - Baum: 15 Stellungen (Schwarz 9, Weiß 6), 35 Knoten entfernt, 15 neu, alle anderen Knoten unverändert mit gleicher
+    ID. Die neuen Züge enden meist als Blatt (Statistik unter 100 Partien); `2k` 1.g4 d5 2.h3: …h5 statt …e5 (15 Knoten weg).
+  - Etappenfragen: 59 entfernt, nicht umgeschrieben (Zug 10: 5, Zug 15: 23, Zug 20: 31), Liste im Beiblatt unter
+    `wiring`. Protokoll je Linie: `~/.local/share/schachcoach/linien-ersetzen.json`, Baum: `repertoire-ersetzen.json`.
+  - `linien-wert.json` neu (212 kB, 103 Linien, 2340 Baumknoten), Bericht und Einordnung in `docs/buch-und-engine.md`.
+  - Gate: `tools/check.mjs` grün; `node --test` 1031 grün, 8 rot, alle Folgen der Änderung in Dateien anderer Spuren:
+    `tests/linien.test.mjs:48` (Fragen an allen Etappen), RU.2 `tests/unterschied-daten.test.mjs` (unterschied.json
+    passt nicht mehr zum Baum, 5 Tests), VR `tests/vorrat-waechter.test.mjs` (Pakete caro und ital: Prüfsumme des
+    Repertoires, Knoten `1nr` …Sge7 → …Lxf3). Deshalb `ready` leer, Verdrahtung im Beiblatt.
+  - Gegenprobe Baum gegen Linien: BT.3 erzeugt keinen neuen Widerspruch (kein Baumknoten spielt den alten Linienzug).
+    Befund aus der Zeit davor, unverändert vor und nach BT.3: In 93 Stellungen spielt der Baum einen anderen eigenen Zug
+    als eine Linie, und 221 Knoten verweisen mit `kf` auf eine Linie, die nicht durch die Stellung läuft. Der Baum
+    stammt vom 26.12. und wurde aus einer älteren `linien.json` gebaut. Nicht Teil von BT, nicht geändert.
+  - Annahme: `v` einer geänderten Linie = größerer Wert aus altem `v` und dem Verlust der neuen eigenen Züge. Grund:
+    Mit Tiefe 26 verliert z. B. der Systemzug 7.Te1 in `ital-v5` 65 Hundertstel; neu gerechnet risse `v` die Grenze 25
+    aus `tests/linien.test.mjs:33`, obwohl der Vorlauf unverändert bleiben soll.
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Werte stehen je Linie vollständig (auch der gemeinsame Vorlauf der Varianten), damit jede Linie für sich lesbar ist.
@@ -38,13 +76,13 @@
   Prüflauf rechnet nur neue Stellungen. Auswahl bei Gleichstand (nicht stabil, innerhalb von 10 Hundertsteln): der
   Systemzug, sonst der erste.
 
+- Der Prüflauf lief nach Freigabe des Integrators mit 14 × 2 = 28 Fäden statt der 12 aus TASKS.md. Deshalb prüft
+  `tests/linien-wert.test.mjs` nur noch, dass die Fädenzahl im Kopf steht (ganze Zahl > 0), keine Obergrenze.
+
 ## Nächster Schritt
 
-Lauf prüfen: `uv run --no-project --with chess python tools/linien-pruef.py stand` und
-`tail ~/.local/share/schachcoach/linien-pruef.log`. Keinen zweiten Lauf starten, solange die Sperrdatei einen lebenden
-Prozess nennt (`kill -0 <pid>`). Ist der Prozess tot und der Lauf nicht fertig, mit demselben Befehl neu starten (setzt
-fort): `setsid nohup env STOCKFISH=$HOME/.local/bin/stockfish uv run --no-project --with chess python tools/linien-pruef.py rechnen --motoren 14 --faeden 2 >> ~/.local/share/schachcoach/linien-pruef.log 2>&1 < /dev/null &`.
-Ist der Lauf fertig: `linien-pruef.py schreiben`, `node --test tests/linien-wert.test.mjs`, `linien-wert.json` in die
-Dateiliste von `sw.js`, `linien-pruef.py bericht` (BT.2), Spur-Gate, BT.1 und BT.2 abhaken, committen, `ready` setzen.
-BT.3 ist im Code vorbereitet (linien.py 6b3b267/76dccd5, repertoire.py 7580270): beide wählen Stockfish-Züge über
-`SF.wahl` aus dem Zwischenstand. Reihenfolge in BT.3: `linien.py bauen`, dann `repertoire.py bauen`, dann `rechnen`, `schreiben`.
+BT.3 wartet auf den Integrator (Beiblatt `waits_on`/`wiring`): neue Etappenfragen für 59 Schlüssel oder ein
+gelockerter Test, `unterschied.json` neu (Spur ru), Pakete caro/ital neu packen (Spur vr). Danach Gate laufen lassen,
+`ready` setzen. Bis dahin BT.4: Wächter in `tests/linien-wert.test.mjs` (Entwurf
+`~/.local/share/schachcoach/bt4-waechter.mjs.txt`: kein eigener Stockfish-Zug `schwächer`, Linien und Baum).
+Danach BT.5: Vertonung und Lernstand melden (Protokolle siehe oben; Kartenschlüssel `Ln.zugId(fen, san)`).

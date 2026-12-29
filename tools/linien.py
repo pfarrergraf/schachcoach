@@ -5,6 +5,8 @@ Aufruf (WSL2, aus dem Repo-Wurzelordner; Stockfish nativ, Pfad per STOCKFISH ode
   node tools/linien-lek.mjs > .cache/linien-lek.json        # Lektionslinien (nur nötig, wenn node im WSL fehlt)
   uv run --no-project --with chess python tools/linien.py bauen [system …] [--varianten 10] [--threads 12]
   uv run --no-project --with chess python tools/linien.py bericht
+  uv run --no-project --with chess python tools/linien.py ersetzen [--minuten 24] [--motoren 8] [--faeden 2]
+      # BT.3: schwächere eigene Stockfish-Züge gezielt ersetzen, Linie nur ab dort neu (fortsetzbar, in Teilen)
 
 Je System (Zeile in SYSTEME): fester Vorspann (Zugfolge, die das System festlegt), danach
   - Hauptlinie bis Halbzug 40: Gegnerzug = häufigster Zug bei 1200-1499 (human.json, ab n >= 30), tiefer der häufigste
@@ -113,6 +115,7 @@ class SF:
         self.m = None
         self.z = P.lade_zwischen()
         self.neu = 0
+        self.geaendert = set()   # Stellungen, deren Eintrag neu ist oder einen Zug dazubekam
 
     def motor(self):
         if self.m is None:
@@ -128,7 +131,7 @@ class SF:
         k = fen4(b); e = self.z['p'].get(k)
         if e is None or 'p' not in e or len(e['r'][str(e['t'][-1])]) < min(P.MULTIPV, b.legal_moves.count()):
             e = self.z['p'][k] = P.pruefe_stellung(self.motor(), b.fen(), [])
-            self.gerechnet()
+            self.geaendert.add(k); self.gerechnet()
         return e
 
     def gerechnet(self):
@@ -158,7 +161,7 @@ class SF:
             if not frisch:
                 self.motor()   # der erste Start lädt den Zwischenstand nach der Sperre neu: Eintrag neu holen
         e['x'][u] = self.m.suche(b.fen(), e['t'][-1], 1, [u])[0][0][1]
-        self.gerechnet()
+        self.geaendert.add(fen4(b)); self.gerechnet()
         return e['x'][u]
 
     def wahl(self, b, praef=()):
@@ -481,7 +484,7 @@ def bauen(ids, nvar, teil=False, threads=P.MAXFAEDEN):
             L['o'] = o
         for L in linien:
             if L['von'] is not None:
-                P = L['von']['o']; P.setdefault('az', []).append([L['ab'], L['z'][L['ab']], L['o']['id']])
+                eo = L['von']['o']; eo.setdefault('az', []).append([L['ab'], L['z'][L['ab']], L['o']['id']])
         res = [L['o'] for L in linien]
         fragen_setzen(res, F)
         out['systeme'].append(dict(id=sd['id'], name=sd['name'], seite=sd['seite'], gruppe=sd['gruppe'], vor=sd['vor'], linien=res))
@@ -588,6 +591,159 @@ def bedarf(sid, datei=None):
                 k = f"{l['id']}@a"
                 print(('ok    ' if k in F else 'FEHLT ') + k, '| Abzweig:', l['lab'], '(Elternlinie', l['von'] + ')')
 
+# ---------------------------------------------------------------- gezielt ersetzen (BT.3)
+PROTOKOLL = os.path.join(os.path.dirname(P.ZWISCHEN), 'linien-ersetzen.json')
+TEIL = P.ZWISCHEN + '.teil-'
+
+def mische(z, k, e):
+    alt = z['p'].get(k)
+    if alt and 'p' in alt and 'p' in e: e['x'] = {**alt.get('x', {}), **e.get('x', {})}
+    z['p'][k] = e
+
+def teile_mischen(z):
+    """Nebendateien der Arbeitsprozesse in den Zwischenstand übernehmen (nur, wenn keiner mehr läuft)"""
+    import glob
+    ps = glob.glob(TEIL + '*[0-9]')
+    for p in ps:
+        try: neu = json.load(open(p))
+        except ValueError: neu = {}
+        for k, e in neu.items(): mische(z, k, e)
+    if ps:
+        P.sichere(z)
+        for p in ps: os.remove(p)
+        print(f'{len(ps)} Nebendateien übernommen', flush=True)
+
+class SFTeil(SF):
+    """Stockfish für einen Arbeitsprozess von `ersetzen`: Zwischenstand und Sperre hält der Elternprozess, jeder
+    Arbeitsprozess hat einen eigenen Motor mit wenigen Fäden; neue Einträge gehen gesammelt an den Elternprozess."""
+    def __init__(self, z, threads):
+        self.threads = threads; self.m = None; self.z = z; self.neu = 0; self.geaendert = set(); self.alle = set()
+
+    def motor(self):
+        if self.m is None:
+            self.m = P.Motor(self.threads)
+        return self.m
+
+    def gerechnet(self):
+        """Neue Einträge laufend in eine Nebendatei je Prozess: endet ein Teil mitten in einer Linie, liest der nächste
+        sie ein und rechnet die Linie aus dem Zwischenstand weiter, statt von vorn."""
+        self.neu += 1; self.alle |= self.geaendert
+        if self.neu % 3 == 0:
+            p = f'{TEIL}{os.getpid()}'
+            with open(p + '.tmp', 'w') as fh: json.dump({k: self.z['p'][k] for k in self.alle}, fh, separators=(',', ':'))
+            os.replace(p + '.tmp', p)
+        print(f'  [{os.getpid()}] SF {self.neu} {time.strftime("%H:%M:%S")}', flush=True)
+
+    def sichern(self):
+        pass
+
+def erste_schwach(z, l, eig):
+    """Halbzug des ersten eigenen Stockfish-Zugs, der laut Zwischenstand `schwächer` ist, sonst None"""
+    b = chess.Board()
+    for j, t in enumerate(l['z'].split()):
+        mv = b.parse_san(t)
+        if j % 2 == eig and l['q'][j] == 'S':
+            r = P.fertig(z, b, mv)
+            if r is None:
+                sys.exit(f"{l['id']} Halbzug {j}: Stellung fehlt im Zwischenstand, erst linien-pruef.py rechnen")
+            if r[6] == 's':
+                return j
+        b.push(mv)
+    return None
+
+_G = {}
+def _ersetze(job):
+    sid, lid, z, q, i = job
+    sf = _G.get('sf')
+    if sf is None:
+        sf = _G['sf'] = SFTeil(_G['z'], _G['faeden'])
+    sf.geaendert = set(); n0 = sf.neu
+    T = Baum(next(x for x in SYSTEME if x['id'] == sid), _G['H'], _G['E'], _G['O'], _G['LEK'], sf)
+    b = chess.Board()
+    for t in z[:i]: b.push_san(t)
+    neu = sf.wahl(b, T.praef)
+    r = T.fortsetzen(z[:i] + [neu], list(q[:i]) + ['S'], [1.0] * (i + 2), [None] * (i + 1), None, None, '', None)
+    e = endwert(sf, r['b'])
+    # Verlust nur der eigenen Züge ab der Ersetzung (aus dem Zwischenstand, schon gerechnet); der unveränderte Vorlauf
+    # behält seinen alten Wert, seine genauen Verluste stehen in linien-wert.json
+    vb = chess.Board(); v = 0
+    for j, t in enumerate(r['z']):
+        if j >= i and (j % 2 == 0) == (T.seite == 'w'): v = max(v, sf.best(vb) - sf.zug(vb, t))
+        vb.push_san(t)
+    return dict(sid=sid, lid=lid, i=i, z=r['z'], q=''.join(r['q']), v=v, x=r['x'], e=int(e), ers=r['ersetzt'],
+                neu={k: sf.z['p'][k] for k in sf.geaendert}, n=sf.neu - n0)
+
+def ersetzen(minuten=24, motoren=8, faeden=2, runden=3):
+    """In jeder Linie den ersten eigenen Stockfish-Zug, der `schwächer` ist, durch SF.wahl ersetzen und die Linie nur ab
+    dort neu fortsetzen (fortsetzen wie beim Bauen). IDs, Namen, Abzweigpunkte und Wahrscheinlichkeit bleiben. Etappenfragen
+    zu Zügen ab der Änderung fallen weg (aus tools/linien-fragen.json entfernt, im Protokoll gemeldet). v = größerer Wert aus
+    altem v (unveränderter Vorlauf) und dem Verlust der neuen eigenen Züge. Fortsetzbar: jede
+    fertige Linie landet sofort in linien.json und im Zwischenstand; nach `minuten` endet der Teil."""
+    t0 = time.time()
+    H, E, O, LEK, F = lade()
+    pl = os.path.join(ROOT, 'linien.json'); pf = os.path.join(ROOT, 'tools', 'linien-fragen.json')
+    d = json.load(open(pl, encoding='utf-8'))
+    P.sperre(); z = P.lade_zwischen(); teile_mischen(z)
+    prot = json.load(open(PROTOKOLL)) if os.path.exists(PROTOKOLL) else []
+    _G.update(H=H, E=E, O=O, LEK=LEK, z=z, faeden=faeden)
+    by = {l['id']: (s, l) for s in d['systeme'] for l in s['linien']}
+
+    def sichern():
+        for s in d['systeme']: fragen_setzen(s['linien'], F)
+        schreibe(d['sf'], d['systeme'])
+        with open(pf, 'w', encoding='utf-8') as fh: fh.write(json.dumps(F, ensure_ascii=False, indent=1) + '\n')
+        json.dump(prot, open(PROTOKOLL, 'w'), ensure_ascii=False, indent=1)
+        P.sichere(z)
+
+    from multiprocessing import Pool, TimeoutError as Zeit
+    for runde in range(runden + 1):
+        jobs = []
+        for s in d['systeme']:
+            eig = 0 if s['seite'] == 'w' else 1
+            for l in s['linien']:
+                i = erste_schwach(z, l, eig)
+                if i is not None:
+                    if any(c['von'] == l['id'] and c['ab'] > i for c in s['linien'] if c.get('von')):
+                        sys.exit(f"{l['id']}: Variante zweigt hinter Halbzug {i} ab, gezieltes Ersetzen nicht möglich")
+                    jobs.append((s['id'], l['id'], l['z'].split(), l['q'], i))
+        print(f'Runde {runde + 1}: {len(jobs)} Linien mit schwächerem eigenem Stockfish-Zug', flush=True)
+        if not jobs: break
+        if runde == runden:
+            sys.exit(f'nach {runden} Runden noch schwächere eigene Stockfish-Züge')
+        pool = Pool(min(motoren, len(jobs)))
+        it = pool.imap_unordered(_ersetze, jobs, chunksize=1); fertig = 0
+        try:
+            for _ in jobs:
+                rest = minuten * 60 - (time.time() - t0)
+                r = it.next(timeout=max(1, rest))
+                for k, e in r['neu'].items(): mische(z, k, e)
+                s, l = by[r['lid']]
+                alt = l['z'].split(); neu = r['z']; eig = 0 if s['seite'] == 'w' else 1
+                weg = []
+                for zug in range(ETAPPE, MAXPLY // 2 + 1, ETAPPE):
+                    j = 2 * zug - 2 + eig   # Halbzug des eigenen Zugs, nach dem die Etappenfrage fragt
+                    k = f"{l['id']}@{zug}"
+                    if k in F and alt[:j + 1] != neu[:j + 1]:
+                        weg.append(dict(k=k, q=F.pop(k)['q']))
+                prot.append(dict(id=l['id'], i=r['i'], alt=alt[r['i']], neu=neu[r['i']], v_alt=l['v'], zuege=sum(1 for a, b in zip(alt, neu) if a != b) + abs(len(alt) - len(neu)),
+                                 vorher=' '.join(alt), fragen=weg, zeit=time.strftime('%Y-%m-%d %H:%M')))
+                l['z'] = ' '.join(neu); l['q'] = r['q']; l['v'] = max(l['v'], r['v']); l['e'] = r['e']
+                l['th'] = next((j for j, c in enumerate(r['q']) if c == 'S'), len(r['q']))
+                l['ers'] = l.get('ers', 0) + r['ers']
+                if r['x'] and len(neu) < MAXPLY: l['x'] = r['x']
+                else: l.pop('x', None)
+                fertig += 1
+                print(f"  {l['id']}: Halbzug {r['i']} {alt[r['i']]} -> {neu[r['i']]}, {r['n']} Suchen, Fragen weg {len(weg)}, "
+                      f"{time.strftime('%H:%M:%S')}", flush=True)
+                sichern()
+        except Zeit:
+            pool.terminate(); pool.join(); teile_mischen(z)
+            print(f'Zeit um: {fertig} von {len(jobs)} Linien fertig, Rest im nächsten Teil (setzt fort)', flush=True)
+            return False
+        pool.close(); pool.join(); teile_mischen(z)
+    print('fertig: kein eigener Stockfish-Zug mehr schwächer', flush=True)
+    return True
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if not a or a[0] == 'bericht':
@@ -601,6 +757,9 @@ if __name__ == '__main__':
             elif a[i] == '--teil': teil = True; i += 1
             else: ids.append(a[i]); i += 1
         bauen(ids, nvar, teil, threads)
+    elif a[0] == 'ersetzen':
+        opt = lambda n, std: int(a[a.index(n) + 1]) if n in a else std
+        sys.exit(0 if ersetzen(opt('--minuten', 24), opt('--motoren', 8), opt('--faeden', 2)) else 3)
     elif a[0] == 'fragen':
         fragen()
     elif a[0] == 'zusammen':
