@@ -125,3 +125,14 @@ test('Was wäre, wenn in der Fallen-Runde misst am Zug der Übung (London 6, Sdb
  const e=await fallenLauf(ctx,f,{baum,mensch,rechne:nie},{varianten:[v],rng:()=>0});
  const S=gesagt(ctx);assert.equal(S.filter(t=>t.startsWith(Co.FEST.linie)).length>=2,true,S.join('\n'));
  assert.ok(!S.includes(Co.FEST.offen)&&!S.some(t=>t.endsWith(Co.FEST.offen)),S.join('\n'));assert.equal(e.bestanden[0],true)});
+
+test('CO.7 kette ohne Vorrat: höchstens VERLOCKEND_RECHNE verlockende Züge kosten eine Rechnung, damit „Warum?“ in unter drei Sekunden antwortet',async()=>{
+ const f=fen('e4 e5'),E=epd(f),gerechnet=[];
+ // drei häufige Züge außerhalb der Rangliste, alle kosten mehr als spielbar
+ const rechne=(x,o={})=>{gerechnet.push(x);if(x==f)return Object.assign([{cp:40,pv:['g1f3','b8c6']},{cp:35,pv:['b1c3','g8f6']},{cp:30,pv:['f1c4','g8f6']}],{best:'g1f3'});
+  return Object.assign([{cp:250,pv:[new Chess(x).moves({verbose:true})[0].lan]}],{})};
+ const m={[E]:[0,[['d4',.3],['Qh5',.2],['f4',.15],['Nf3',.3]]]};
+ const k=await Co.kette(f,'Nf3',{mensch:m,rechne});
+ assert.equal(gerechnet.filter(x=>x!=f).length,Co.K.VERLOCKEND_RECHNE,gerechnet.join(' | '));
+ assert.equal(k.verlockend.length,Co.K.VERLOCKEND_RECHNE);assert.equal(k.verlockend[0].san,'d4','der häufigste zuerst');
+ assert.ok(gerechnet.length<=2+Co.K.VERLOCKEND_RECHNE);assert.ok(Co.K.VERLOCKEND_RECHNE<=1,'je Rechnung eine Sekunde')});

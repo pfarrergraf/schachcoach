@@ -86,6 +86,26 @@
   gebaut) wieder entfernt: es hätte gegen `zgRoll` gerollt. Nebenbefund: der Knopf „Zeig es mir“ in den Blasen erscheint in
   Chromium headless als leere Pille.
 
+- **CO.7 Browserprüfung (29.12., 390×844, Port 8981, Playwright, Chromium headless, Service Worker aus).** Skripte unter `/tmp/co7/`
+  (nicht im Repo): eigener Zug per Klick aufs Brett, Zugquelle Linie → Baum → Vorrat → Stockfish; `board.js` und `engine.js` nur im
+  Test per Route instrumentiert (Brett lesen, Dauer jeder Rechnung). Keine Seitenfehler, keine Konsolenfehler in allen Läufen.
+  | Kriterium | Ergebnis |
+  |---|---|
+  | Englund-Gambit, drei Abzweigungen | **erfüllt.** Lektion → „Selbst üben“ → Variante 1 …Lb4 (Tb1, Tb3), 2 …Sb4 (Sd4, Tb1), 3 …Da3 (Sb5, „Fehler des Gegners. Findest du die Strafe?“), alle bestanden, je „Nächste Variante“, am Ende „Geschafft. Diese Variante sitzt.“ Antwort je Zug 0,73–0,77 s. Zweimal gelaufen. |
+  | London, spielbarer Nebenzug, beide Wege | **erfüllt.** 1.d4 d5 2.Sc3 bzw. 1.d4 Sf6 2.Sc3 → Stufe spielbar, Wahl erscheint. „In meiner Variante weiter“: Runde läuft bis Zug 13 weiter (Baum verlassen, Vorrat/Rechnung), Abschluss „Zug 2: Sc3 geht auch, besser ist Lf4.“ „Zurück zur Hauptvariante“: Brett danach mit Lf4 statt Sc3 (FEN geprüft), Runde im Baum weiter. |
+  | Caro-Kann als Schwarz | **erfüllt.** Brett gedreht, Klicks wirken (kein Rückfall auf `try()`), zwei Runden je 12–13 Züge ohne Fehlzug, Ende mit Übersicht. |
+  | Keine Sackgasse | **erfüllt.** Jedes Angebot der CO.5-Zeile einmal gedrückt (Warum?, Andere Variante, Was wäre, wenn …, Selbst spielen): die Zeile kommt auf derselben Stellung wieder (FEN vor = nach). Kein Hängen in 9 Läufen. |
+  | Rechnung im Browser < 3 s | **erfüllt nach Korrektur.** Stockfish je Stellung 1,00–1,03 s (MultiPV 4, gemessen). Eigener Zug außerhalb von Baum und Vorrat: Urteil nach 1,3–1,8 s; „Warum?“ ohne Vorrat (Italienisch) vorher bis 3,5 s bis zum ersten Satz (zwei verlockende Züge je eine Rechnung), jetzt höchstens 2,2 s (`K.VERLOCKEND_RECHNE` 1). Bis „Zurück zur Stelle“ dauert es 5–16 s: das ist die Vorführung der Sätze auf dem Brett, keine Rechnung. |
+  | Brett und laufender Satz gleichzeitig sichtbar | **nicht erfüllt (zgRoll, Spur zg), zweimal reproduziert.** Brett immer ganz im Bild. Der neueste Satz liegt unter den Knöpfen: (1) Ende Variante 1 und 2 der Fallen-Runde, „Der Gegner kann auch anders angreifen. Nächste Variante?“ (Blase 72 px, Fläche 187 px, scrollTop 746 von 842, Anker die ältere Blase „Die Falle war Lc3.“) über 8 s; (2) Wahl in London: die Blase des Urteils ist selbst der Anker und passt (174 px in 184 px), steht aber 56 px zu hoch gerollt (scrollTop 312 von 368), 5 s lang – genau der Satz, den man vor der Wahl lesen muss; (3) „Warum?“ in Italienisch 5 von 8 Malen (Anker „Verlockend ist …“, letzter Satz darunter). Nebenbefund außerhalb der Spur: nach der Lektion „Möchtest du mehr wissen?“ unter den Knöpfen. |
+  | Klicklast der CO.5-Zeile | genau **ein „Weiter“ je eigenem Zug** in Coach-Partie und Fallen-Runde (12–15 je Runde, Englund 8 je Variante), in der Lektion keins. CO.2 sagt „bei `bester` und `gleich` kurz weiter“ – Frage co-q4. |
+  | CO.6-Übersicht | **erfüllt.** Satz am Ende jeder Runde („Londoner System: 2 von 11 Varianten gesehen, 0 sicher.“, „Caro-Kann: 4 von 16 …“, „Italienisch: 2 von 17 …“), auf der Gruppenseite danach unter „Mit dem Coach spielen“ dieselbe Zeile (vorher keine). „sicher“ bleibt 0: es braucht zwei Runden nacheinander (`K.SICHER` 2). |
+  Korrekturen in der Spur: (a) Satz bei `spielbar` nennt den besseren Zug nur einmal – nennt der Abstand ihn schon („Stockfish zieht c4 vor,
+  um 0,2 Bauern …“), fehlt „Noch besser ist c4.“ (VT.8 braucht den Abstand im Satz, darum bleibt er). (b) `kette` rechnet ohne Vorrat
+  höchstens einen verlockenden Zug. 2 Tests neu, 2 angepasst. Weitere Beobachtung: „Du bist die ganze Partie im Repertoire geblieben.“
+  steht auch, wenn der Gegner den Baum verlassen hat und die eigenen Züge danach aus der Rechnung kamen (Italienisch, Londoner Runde 1) –
+  stimmt für „nie abgewichen“, klingt aber nach Baum; Kandidat für CO.8.
+  CO.7 bleibt offen, bis zgRoll den neuesten Satz ganz zeigt; danach dieselben Skripte noch einmal.
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Fallen-Runde: TASKS nennt „Er kann auch anders angreifen. Nächste Variante?“; da kein Satz eine Person nennen darf
@@ -153,7 +173,29 @@
   noch keine Gründe `r` (0 im Paket); sie werden genutzt, sobald sie da sind. Die Zeile kostet nach jedem Zug einen Klick („Weiter“), so
   wie TASKS.md CO.5 es verlangt; zu prüfen in CO.7.
 
+- **Antwort co-co9ok umgesetzt** (87f37ce): In Fallen-Runde und Übung (`start.linie`) sagt die Lage nichts mehr zum Repertoire („steht nicht
+  mehr in deinem Repertoire“ / „wieder im Repertoire“). Annahme: gilt auch für die Übung einer Lektion ohne Falle (gleiche Linie, gleiche
+  Verwirrung). Test über alle Varianten aller Fallen.
+- **CO.6 erledigt** (8de2fe6): Lernstand `stand.co` im Lernstand von `lernen.js` (über `ctx.stand/kat/save`, ohne Stand wie bisher).
+  Variante = Gegnerzug mit Wahl, den mindestens 5 % der Partien des Systems erreichen (Anteile entlang des Wegs malgenommen, bis Zug 12,
+  gleiche Quellen wie der Gegnerzug): London 11, Italienisch 17, Caro-Kann 16, Slawisch 15, Drachen 11 (jeder Gegnerzug wären 350–670).
+  Ergebnis je Variante aus ihrem Abschnitt (eigene Züge bis zur nächsten Variante, erster Versuch weder ungenau noch Fehler, nicht gezeigt);
+  sicher nach zwei Runden nacheinander. Ungesehenes zuerst über Runden und Tage (`gesehenAus`, zuletzt verfehlte kommen wie ungesehene wieder).
+  Verfehltes als Zugkarte des Katalogs (fällig morgen), sonst Fehlerkarte mit bestem Zug; richtige Züge nicht durch die Karten (Behaltensquote,
+  `neuStopp`). Je Variante mit Ergebnis eine Antwort `y:'coach'` mit `kp:'eroeffnung'`. Übersicht nach jeder Runde als Satz und auf der
+  Gruppenseite unter „Mit dem Coach spielen“ („8 von 14 Varianten gesehen, 5 sicher.“). Fallen-Runde: Ergebnis je Variante, ungesehene, dann
+  nie bestandene zuerst. Heute: System mit Coach-Partie fällig nach 3 Tagen oder mit verfehlter Variante am nächsten Tag; ohne Coach-Partie
+  wie CO.4 über die Linien. `app.js`: zwei Aufrufe um Argumente ergänzt (Startgröße 146 kB von 200). 10 Tests
+  (`tests/coachpartie-lernstand.test.mjs`). main hereingeholt (Konflikt in `app.js` neben RU.5 gelöst), Gate grün (1049, check ok), bereit 627133a.
+- Annahmen CO.6: Italienisch zählt die Antworten auf 1.e4 außer 1…e5 mit (die Coach-Partie spielt sie). Die Übersicht steht erst nach der
+  ersten Runde (die Seite lädt weder Baum noch Vorrat). Eine Variante gilt beim ersten Mal ohne Ergebnis, wenn die Runde vor dem nächsten
+  eigenen Zug endet.
+  Offen für den Integrator: Ein verfehlter Zug zählt im Übungskanal zweimal (Variante `co|…` o:0 und Zugkarte `z|…` o:0, beide Eröffnung), und
+  Coach-Runden geben der Behaltensquote nur Fehler (richtige Züge laufen bewusst nicht durch die Karten). lernen.js hat keinen Weg, eine Karte
+  ohne Protokoll fällig zu machen; geprüft: kein Leser des Protokolls wirft bei `y:'coach'` (bericht, minutenJeKompetenz, uebung, hebe).
+
 ## Nächster Schritt
 
-CO.6 Lernstand und Abwechslung (gesehene/bestandene Varianten über vorhandene Karten, Ungesehenes zuerst, Verfehltes als Karte, Übersicht je
-System „8 von 14 Varianten gesehen, 5 sicher“; Antwortart für docs/kompetenz.md unter wiring). Danach CO.7 Browserprüfung, CO.8 Doku.
+CO.8 `docs/coachpartie.md` vervollständigen (Ablauf, Schwellen mit Begründung inkl. `VERLOCKEND_RECHNE`, Quellen der Gegnerzüge, was der
+Coach sagen darf und was nicht, Liste der festen Sätze). Sobald zg den neuesten Satz ganz zeigt (Befund oben, Fälle 1–3): CO.7 mit den
+Skripten aus `/tmp/co7/` (englund.mjs, londonh.mjs, ital.mjs) wiederholen und abhaken.

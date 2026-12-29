@@ -83,3 +83,10 @@ test('London 6 mit Vorrat: dieselben Abzweigungen, Variante 1 bestanden ohne Rec
    for(const w of statt[z]||[])A[w]={r:await s.antworte(w),drohung:s.offen.drohung};A[z]=await s.antworte(z)}return{s,A}};
  const a=await spiele({baum,mensch,...V,rechne:nie});assert.equal(a.s.ende,'falle');assert.equal(a.s.hist.at(-1).san,'a3');assert.equal(a.s.abschluss().bestanden,true);
  const b=await spiele({baum,mensch,...V,rechne},{Nd4:['h3']});assert.equal(b.A.h3.r.urteil.stufe,'fehler');assert.equal(b.A.h3.drohung,'…Nxc2+')});
+
+test('CO.7 spielbar mit Vorrat (1.d4 d5 2.Sc3): der Satz vor der Wahl nennt den besseren Zug nur einmal (im Abstand)',async()=>{
+ const u=await Co.urteil(fen('d4 d5'),'Nc3',{baum,...V,rechne:nie,system:'london'});
+ assert.equal(u.stufe,'spielbar');assert.equal(u.bester,'c4');assert.equal(u.haupt,'Bf4');
+ assert.ok(u.gruende.some(g=>g.art=='abstand'),JSON.stringify(u.gruende));
+ const s=Co.satz(u);assert.equal(s.split('c4').length-1,1,s);assert.ok(/um 0,\d Bauern/.test(s),s);
+ assert.ok(s.startsWith(Co.FEST.rangWeiter+' Dein Repertoire spielt hier Bf4. Stockfish zieht c4 vor'),s);assert.ok(s.endsWith(Co.FEST.gehtAuch),s)});
