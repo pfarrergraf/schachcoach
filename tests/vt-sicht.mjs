@@ -69,6 +69,8 @@ for(let i=0;i<MAXS;i++){
  const t=s.btn;
  if(t.includes('Hier weiter vertiefen')&&tiefer<tief){tiefer++;console.log('>> tiefer');await klick('Hier weiter vertiefen');await p.waitForTimeout(1200);continue}
  if(t.includes('Weiter')){await p.screenshot({path:`/tmp/vt6/${weg}-${i}.png`});await klick('Weiter');await p.waitForTimeout(900);continue}
+ if(t.includes('Zurücknehmen')){console.log('>> Zurücknehmen');await klick('Zurücknehmen');await p.waitForTimeout(1000);continue}  // Coach-Partie nach einem Fehler
+ if(t.includes('Noch eine Runde')){console.log('>> Noch eine Runde angeboten; wähle Zur Auswahl');await p.screenshot({path:`/tmp/vt6/${weg}-noch.png`});await klick('Zur Auswahl');await p.waitForTimeout(1000);continue}
  if(t.includes('Noch einmal')&&!t.includes('Weiter')){console.log('>> Noch einmal angeboten; wähle Zur Auswahl');await p.screenshot({path:`/tmp/vt6/${weg}-noch.png`});await klick('Zur Auswahl');await p.waitForTimeout(1000);continue}
  if(s.task&&!t.includes('⏸︎')&&!t.includes('▶︎')){ // Zug erwartet?
   const F=await frage();if(!F.ms.length){await p.waitForTimeout(800);continue}
@@ -76,7 +78,7 @@ for(let i=0;i<MAXS;i++){
   let z=gesucht.get(F.pl);if(!z&&falsch<1){z=F.ms.find(m=>!/x|\+/.test(m.san)&&!/^K/.test(m.san))||F.ms[0];falsch++;console.log('>> spiele absichtlich falsch',z.san)}
   if(!z){z=F.ms[Math.floor(Math.random()*F.ms.length)];console.log('>> spiele zufällig',z.san)}else if(gesucht.has(F.pl))console.log('>> spiele gesucht',z.san);
   await tap(z.from,F.flip);await p.waitForTimeout(250);await tap(z.to,F.flip);await p.waitForTimeout(1300);
-  const txt2=await p.evaluate(()=>document.querySelector('#talk').textContent);const m2=[...txt2.matchAll(/Gesucht war:?\s*(\S+?)[.,\s]/g)].pop();
+  const txt2=await p.evaluate(()=>document.querySelector('#talk').textContent);const m2=[...txt2.matchAll(/(?:Gesucht war:?|Richtig ist)\s*(\S+?)[.,\s]/g)].pop();
   if(m2){const san=en(m2[1]);const ok=F.ms.find(m=>m.san==san);if(ok)gesucht.set(F.pl,ok)}
   continue}
  if(gleich>25){funde.push('Sackgasse? gleicher Stand 25 Takte: '+sig);await p.screenshot({path:`/tmp/vt6/${weg}-sack.png`});break}

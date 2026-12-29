@@ -108,6 +108,20 @@ Stellungen nach Erreichenswahrscheinlichkeit `p` (Anteil der Partien aus `human.
 Fallenlinien zählen immer mit. Stufe 1 rechnet mit `--min 0.00001` und einer harten Zeitgrenze je System
 (London 3 h, Caro-Kann 2 h, Slawisch 1 h, Italienisch 2 h); erwartet etwa 1 bis 2 Stunden für London.
 
+Gemessene Rechenzeit (29.12.2026, 16 Prozesse zu je 1 Faden, `nice -n 15`, andere Spuren rechneten zeitweise mit):
+
+| System | Stufe 1 (Tiefe 20/24) | Stufe 2 (Tiefe 24/30) |
+|---|---|---|
+| Londoner System samt Englund-Gambit | 52 min (11 174 Stellungen) | 141 min (11 015) |
+| Caro-Kann | 57 min (8 110) | 83 min (8 136) |
+| Slawisch | 9 min (1 311) | 20 min (1 207) |
+| Italienisch | 15 min (2 696) | 41 min (2 647) |
+| zusammen | 2 h 13 min | 4 h 45 min |
+
+Stufe 2 nimmt die Werte aus Stufe 1 mit (je EPD gilt die tiefste Zeile) und rechnet nur nach, was die höhere Tiefe
+braucht; ohne Stufe 1 käme sie auf etwa die Summe beider Spalten. Stellungszahlen weichen ab, weil tiefere Werte
+andere beste Züge und frühere Entscheidungen (±300) bringen und der Baum danach anders weitergeht.
+
 ## Rechnen und Packen (`tools/vorrat.mjs`)
 
 ```bash
@@ -191,10 +205,12 @@ Probe neu und vergleicht). Format wie `folgen.js` (`teile`, `k`, `s`, Schritte `
   hineintappen“ (die Chance auslassen), „Merksatz“. Matt am Ende ergibt ein Mattbild mit eigenem Merksatz.
 - **Strafe:** Folge des Zugs (`f`, sonst je Stellung der beste Zug des Baums und dessen `f`), geschnitten wie `folge()` in
   `widerlegung.js`: Gewinn zählt, wenn der nächste Zug ihn nicht zurückschlägt, danach weiter, solange der Angreifer schlägt
-  oder Schach gibt, Ende nach dem größten Gewinn, Matt sofort, höchstens sieben Halbzüge. Der Satz dazu ist `ergebnis().satz`
+  oder Schach gibt, Ende nach dem größten Gewinn, Matt sofort, höchstens sieben Halbzüge; ein am Rand angefangener
+  Abtausch wird zu Ende gespielt (bis vier Halbzüge mehr), sonst zählte ein Schlag, den der nächste Zug zurückschlägt. Der Satz dazu ist `ergebnis().satz`
   aus `widerlegung.js` (Material vor und nach der Strafe, gezählt ab der Stellung nach dem Fehler). Ohne Materialgewinn oder
-  Matt entfällt der Kandidat: London 16 von 68, dazu 2 doppelte; Caro-Kann 7 von 46, dazu 2 doppelte; Slawisch 1 von 5, kein doppelter (die übrigen vier Fehler stehen alle in
-  derselben Stellung, daher nur eine Folge mit drei davon; der Baum ist klein); Italienisch 38 von 106, kein doppelter.
+  Matt entfällt der Kandidat: London 22 von 71, dazu 2 doppelte; Caro-Kann 14 von 48, dazu 2 doppelte; Slawisch 2 von 5, kein
+  doppelter (die übrigen drei Fehler stehen alle in derselben Stellung, daher nur eine Folge; der Baum ist klein); Italienisch
+  47 von 111, kein doppelter.
 - **Fehlerzeichen** aus dem Verlust an Gewinnaussicht wie bei Lichess (Formel von `folgen.test.mjs`): `?` ab 10, `??` ab 15
   Prozentpunkten; weniger als 10 entfällt (bei +7 ist ein Zug mit 200 Abstand nur ungenau).
 - **Doppelte** entfallen: gleiche Stellung (EPD) und gleicher Fehlerzug wie in `folgen.js` oder den Kapitelfolgen
@@ -204,9 +220,24 @@ Probe neu und vergleicht). Format wie `folgen.js` (`teile`, `k`, `s`, Schritte `
 - **Laden:** `lade()` nimmt die Datei nicht (kein `k`); sie ist JSON wie `kapitel/vorstoss-folgen.json`. `sw.js` legt sie
   wie die Pakete beim ersten Abruf in `sc-vorrat` ab.
 
-**Feste Sätze für die Vertonung:** 7 in `FS`, 8 in `MERK`, 17 in `HAEUFIG`, dazu die Ergebnissätze aus `widerlegung.js`.
-Verschiedene Schritttexte: London 25 (8 Folgen, 14 kB, gzip 2 kB), Caro-Kann 22 (8 Folgen, 12 kB, gzip 2 kB),
-Slawisch 7 (1 Folge, 2 kB, gzip 1 kB), Italienisch 27 (8 Folgen, 14 kB, gzip 2 kB).
+**Feste Sätze für die Vertonung** (gezählt am 29.12.2026 nach dem Schnitt-Fix, 15441ee): 19 in `FS`, 5 in `MERK`,
+17 in `HAEUFIG` (`HAEUFIG[0]` ist `FS.halb`). Davon stehen 27 wirklich in den Folgen. Die übrigen Sätze setzt das
+Werkzeug aus Zug und Erklärung zusammen (`Dein Gegner: Se7. Dein Gegner entwickelt den Springer.`) oder sie kommen als
+`ergebnis().satz` aus `widerlegung.js`; sie stehen fest in der Datei, ändern sich aber, wenn die Folgen neu erzeugt
+werden. Zählweise: ein Schritttext ist der Text eines Eintrags in `z` (Zeichenkette oder zweites Feld des Paares),
+ein Satz ein Stück davon bis `.`, `!` oder `?`; je Datei ohne Doppelte.
+
+| Datei | Folgen | Schritttexte | Sätze | Größe | gzip |
+|---|---|---|---|---|---|
+| `vorrat/london-folgen.json` | 8 | 79 | 111 | 21 kB | 3 kB |
+| `vorrat/caro-folgen.json` | 8 | 87 | 106 | 18 kB | 3 kB |
+| `vorrat/slaw-folgen.json` | 1 | 12 | 20 | 3 kB | 1 kB |
+| `vorrat/ital-folgen.json` | 8 | 81 | 102 | 23 kB | 3 kB |
+| alle vier, ohne Doppelte | 25 | 245 | 279 | | |
+
+Dazu 43 verschiedene Titel, Kurztexte (`kurz`) und Teilüberschriften (`k`). Frühere Zählungen (London 25, Caro-Kann 22,
+Slawisch 7, Italienisch 27 Schritttexte) stammen aus der ersten Fassung der Folgen ohne den Teil „Die Lage“ und ohne
+Satz zu jedem Zug; sie gelten nicht mehr.
 
 ## Pakete: Größe und Abdeckung
 
@@ -217,13 +248,22 @@ Repertoire); in Klammern Linien, die vorher entschieden sind (±300). Alle Werte
 | System | Stufe | gerechnet | im Paket | gekürzt | gzip | Zug 6 | Zug 8 | Zug 10 | Abweichungen für bt |
 |---|---|---|---|---|---|---|---|---|---|
 | Londoner System samt Englund-Gambit | 2 (141 min, 16 Prozesse) | 11 015 | 9 415 | 92 Gegnerzüge unter p = 1,4 · 10⁻⁴ | 585 kB | 73,8 % (0,4 %) | 71,6 % (2,4 %) | 71,6 % (2,4 %) | 95, alle spielbar |
-| Caro-Kann | 1 (57 min, 16 Prozesse) | 8 110 | 8 110 | nicht nötig | 484 kB | 76,9 % (0,2 %) | 75,6 % (0,6 %) | 75,6 % (0,6 %) | 51, davon 1 ungenau |
-| Slawisch | 1 (9 min, 16 Prozesse) | 1 311 | 1 311 | nicht nötig | 72 kB | 86,2 % (0 %) | 86,2 % (0 %) | 86,2 % (0 %) | 20, alle spielbar |
-| Italienisch | 1 (15 min, 16 Prozesse) | 2 696 | 2 696 | nicht nötig | 177 kB | 76,4 % (4,7 %) | 72,1 % (8,6 %) | 71,6 % (9,1 %) | 19, davon 4 ungenau |
+| Caro-Kann | 2 (83 min, 16 Prozesse) | 8 136 | 8 136 | nicht nötig | 484 kB | 76,9 % (0,2 %) | 74,7 % (0,6 %) | 74,4 % (0,9 %) | 48, davon 1 ungenau |
+| Slawisch | 2 (20 min, 16 Prozesse) | 1 207 | 1 207 | nicht nötig | 65 kB | 86,2 % (0 %) | 86,2 % (0 %) | 86,2 % (0 %) | 20, alle spielbar |
+| Italienisch | 2 (41 min, 16 Prozesse) | 2 647 | 2 647 | nicht nötig | 175 kB | 76,4 % (4,7 %) | 71,5 % (9,0 %) | 70,5 % (10,1 %) | 19, davon 3 ungenau |
 
 Ungekürzt (11 015 Stellungen) läge London bei 74,4 / 72,3 / 72,2 % Abdeckung; das Kürzen kostet also etwa 0,6
 Prozentpunkte (Stufe 1: 691 kB ungekürzt, 0,8 Prozentpunkte). Stufe 2 entscheidet mehr Linien früher (Zug 8: 2,4 statt
 1,3 %), daher liegt „weiter“ ab Zug 8 knapp unter Stufe 1.
+Caro-Kann Stufe 2 genauso: Zug 8 und 10 liegen 0,9 und 1,2 Prozentpunkte unter Stufe 1, weil mehr Linien früher entschieden
+sind (Zug 10: 0,9 statt 0,6 %); eine Lücke beim Packen (Repertoirezug Lxf3 ohne gerechnetes Kind).
+Slawisch Stufe 2: Abdeckung wie Stufe 1, aber 104 Stellungen weniger (1 207 statt 1 311). Nur 381 Stellungen stehen in
+beiden Paketen; in 105 davon ist bei Tiefe 24/30 ein anderer Zug der beste als bei 20/24, und wo kein Repertoirezug
+festliegt, geht der Baum danach anders weiter. Repertoirezüge unverändert, keine Lücke beim Packen.
+Italienisch Stufe 2: Zug 6 wie Stufe 1, Zug 8 und 10 liegen 0,6 und 1,1 Prozentpunkte darunter, weil mehr Linien früher
+entschieden sind (Zug 10: 10,1 statt 9,1 %); 49 Stellungen weniger (2 647 statt 2 696). Eine Lücke beim Packen
+(Repertoirezug Lxf7+ ohne gerechnetes Kind).
 Liste der Abweichungen: [vorrat-abweichungen.md](vorrat-abweichungen.md).
 
-Abschnitte zu den übrigen Systemen folgen mit VR.3, die Gesamtzahl der festen Sätze mit VR.6.
+Der Rest des Repertoires (`ander`: Schwarz gegen 1.c4, 1.Sf3 …; `bdrachen`, sobald sein Repertoire steht) folgt mit
+VR.3; Rechenzeit, Größe und Sätze kommen dann in die Tabellen oben.

@@ -131,8 +131,7 @@ export const FEST={
  keinMatt:'Ein erzwungenes Matt für dich gibt es auf diesen Wegen nicht.',
  geschafft:'Geschafft.',
  ausspielen:'Du spielst gegen den Coach. Der Coach zieht so oft wie echte Spieler auf dieser Spielstärke.',
- wegEnde:'Du bist dem Weg bis zum Ende gefolgt.',
- abweichung:'Hier bist du vom Weg abgewichen. Der Weg war: {zug}.',
+ ausspielenFehlt:'Die Partie gegen den Coach lädt gerade nicht. Versuch es später noch einmal.',
  // VT.8 c: zweite Ebene (Knopf „Hier weiter vertiefen“ nur auf dem Knopf)
  tiefer:'Hier weiter vertiefen',
  tieferVorteil:'Hier ist der Vorteil greifbar.',
@@ -406,16 +405,15 @@ export const staerkerZeile=(f1,a)=>{const t=satzStaerker(f1,a);if(!t)return null
 // VT.8 d: Satz zu einem Fehler aus fehler(): Anteil an der Stellung, dann die Art („Qxb2 ist ungenau.“)
 export const satzFehler=(f,seite)=>[satzAnteil({zug:f.zug,anteil:f.anteil},seite),fuell(f.k=='f'?FEST.fehlerF:FEST.fehlerU,{zug:f.zug})].filter(Boolean).join(' ');
 export const satzGesucht=z=>fuell(FEST.gesucht,{zug:z});
-export const satzAbweichung=z=>fuell(FEST.abweichung,{zug:z});
 // Satz am Ende einer Falle oder eines Matts, vom Brett gezählt (aus Sicht des Lernenden)
 export const satzMattEnde=(E,M)=>ergebnis(M.ende,E.seite,M.fen).satz;
-// Ausspielen: Weg nach einer Antwort des Gegners (eigene Antwort, dann die Folge im Wechsel)
+// Weg nach einer Antwort des Gegners (eigene Antwort, dann die Folge im Wechsel)
 export const weg=a=>[a.antwort,...san(a.folge)];
 // Gesprochene Sätze der Wege (SAN; texte() übersetzt)
 export function laufSaetze(E){const W=daten(E);if(!W)return[];
  const o=[FEST.wahl,FEST.deinZug,FEST.richtig,FEST.geschafft,FEST.nochmal],add=(...t)=>o.push(...t.filter(Boolean)),eigen=new Set;
- if(W.antworten.length){add(FEST.selbstFrage,FEST.ausspielen,FEST.wegEnde,FEST.tieferVorteil,FEST.tieferZug,FEST.lageGewonnen,FEST.lageKlar,FEST.lageBequem,FEST.lageAusgeglichen);
-  for(const a of W.antworten){eigen.add(a.antwort);const f=weg(a);for(let i=0;i<f.length;i+=2)add(satzAbweichung(f[i]))}}
+ if(W.antworten.length){add(FEST.selbstFrage,FEST.ausspielen,FEST.ausspielenFehlt,FEST.tieferVorteil,FEST.tieferZug,FEST.lageGewonnen,FEST.lageKlar,FEST.lageBequem,FEST.lageAusgeglichen);
+  for(const a of W.antworten)eigen.add(a.antwort)}
  if(W.verwertung){add(vorteil(W.verwertung)?FEST.selbstAuskosten:FEST.selbstWeiter,fuell(FEST.fehlerEin,{gegner:SEITE[W.gegner]}),fuell(FEST.fehlerKeine,{gegner:SEITE[W.gegner]}));W.verwertung.schritte.forEach((x,i)=>{if(i%2)eigen.add(x.zug)})}
  for(const M of W.matts){add(satzMattEnde(E,M));if(M.seite==E.seite){add(M.art=='matt'?FEST.selbstMatt:FEST.selbstFalle);for(const z of M.zuege)if(z.color==M.seite)add(satzGesucht(z.san))}
   else if(M.abwehr)add(FEST.selbstAbwehr,satzGesucht(M.abwehr),satzZug(M.fen,M.abwehr))}

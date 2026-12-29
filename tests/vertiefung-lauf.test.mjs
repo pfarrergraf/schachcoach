@@ -76,18 +76,6 @@ test('VT.8 e: eigene Fallen und Matts zuerst, dann die Fallen des Gegners; der S
  // Abwehr in fragen() (Lernstand): Frage der Seite des Lernenden
  assert.ok(Vl.fragen(ENG).some(f=>epd(f.fen)==epd(ABW.fen)&&f.soll=='Nc3'));assert.ok(Vl.fragen(ENG).every(f=>new Chess(f.fen).turn()=='w'))});
 
-test('Ausspielen: Antworten nach Anteil gewichtet, Weg bis zum Ende oder Stelle der Abweichung',async()=>{
- assert.equal(Vl.waehle(ENG.antworten,()=>0).zug,'Nc6');assert.equal(Vl.waehle(ENG.antworten,()=>.9999).zug,'Qe7');
- let n=0;const z={};for(let i=0;i<4000;i++){const a=Vl.waehle(ENG.antworten,()=>(i+.5)/4000);z[a.zug]=(z[a.zug]||0)+1}assert.ok(z.Nc6>z.d6&&z.d6>z.Bc5&&z.Bc5>z.f6&&z.f6>z.Qe7);
- const A=attrappe();const r=await Vl.ausspielen(A.ctx,ENG,{...opt,rng:()=>0});assert.equal(r.gefragt,3);assert.equal(r.richtig,3);assert.ok(A.log.some(t=>t.startsWith('Du bist dem Weg bis zum Ende gefolgt.')));
- const F=attrappe({zug:'a3'});const f=await Vl.ausspielen(F.ctx,ENG,{...opt,rng:()=>0});assert.equal(f.verfehlt.length,1);assert.deepEqual({soll:f.verfehlt[0].soll,ist:f.verfehlt[0].ist},{soll:'Nf3',ist:'a3'});
- assert.ok(F.log.includes('Hier bist du vom Weg abgewichen. Der Weg war: Sf3.'));assert.equal(F.ctx.B.pfeile.length,2);assert.equal(epd(F.ctx.B.fen),epd(f.verfehlt[0].fen));gesprochenOk([...A.gesagt,...F.gesagt]);
- // VT.6: nach der Abweichung steht keine Zugfrage mehr über „Noch einmal“ (Browserbefund 390×844: „Dein Zug?“ blieb stehen)
- let frage='';const offen=[];const G=attrappe({zug:'a3',wahl:l=>{if(l[0][0]=='Noch einmal')offen.push(frage)}});G.ctx.ask=t=>{frage=t};
- await Vl.ausspielen(G.ctx,ENG,{...opt,rng:()=>0});assert.deepEqual(offen,['']);
- // Noch einmal: zweite Partie mit anderer Antwort
- let k=0;const N=attrappe({wahl:l=>l[0][0]=='Noch einmal'?(k++?0:1):undefined});const q=[.99,0];const s=await Vl.ausspielen(N.ctx,ENG,{...opt,rng:()=>q.shift()});assert.equal(k,2);assert.ok(s.gefragt>=4)});
-
 test('Jeder Weg lässt sich jederzeit verlassen: beim Zuschauen, bei der Frage, an der Auswahl',async()=>{
  // beim Zuschauen nach dem zweiten Satz
  let n=0;const A=attrappe({bei:(art,t,ctx)=>{if(art=='say'&&++n==2)setImmediate(()=>A.druck('Zur Auswahl'))}});
@@ -103,7 +91,7 @@ test('Jeder Weg lässt sich jederzeit verlassen: beim Zuschauen, bei der Frage, 
 
 test('Sätze der Wege: keine Person, keine offenen Platzhalter, in texte() für die Stimme',()=>{
  for(const E of Object.values(D.e))for(const t of Vt.laufSaetze(E)){assert.doesNotMatch(t,/\{\w+\}/);assert.ok(T.has(de(t)),t)}
- assert.ok(T.has('Gesucht war: Sf3.'));assert.ok(T.has('Hier bist du vom Weg abgewichen. Der Weg war: Sf3.'))});
+ assert.ok(T.has('Gesucht war: Sf3.'));assert.ok(T.has(Vt.FEST.ausspielenFehlt));assert.ok(![...T].some(t=>t.startsWith('Hier bist du vom Weg abgewichen')),'einfacher Ablauf entfernt')});
 
 // ---------- VT.5 Lernstand: Fragen als Zugkarten von lernen.js
 const Ln=await import('../lernen.js'),{LESSONS,PATH}=await import('../lessons.js');
@@ -142,8 +130,7 @@ test('Nach dem Neustart: registriere bringt geübte Fragen ohne Lektion zurück 
  assert.equal(Vl.registriere(K2,D,st),nur.length);for(const id of nur){const k=Ln.karteAus(K2,st,id);assert.equal(k.soll,K.karten.get(id).soll);assert.ok(k.vor)}
  assert.ok(Vl.registriere(kat(),D)>=45,'ohne Lernstand alle Fragen (vt-q1: Repertoire-Antworten fallen mit Lektionskarten zusammen, 50 statt 61)')});
 
-test('Ausspielen und Fallen liefern fragen mit Stellung, auch die gelösten',async()=>{
- const A=attrappe();const a=await Vl.ausspielen(A.ctx,ENG,{...opt,rng:()=>0});assert.equal(a.fragen.length,a.gefragt);assert.ok(a.fragen.every(f=>f.ok&&f.ist==f.soll));
+test('Fallen liefert fragen mit Stellung, auch die gelösten (Ausspielen: nur die Abweichungen, siehe unten)',async()=>{
  const M=attrappe();const m=await Vl.fallen(M.ctx,ENG,opt);assert.equal(m.fragen.length,m.gefragt);assert.ok(m.fragen.length>0)});
 
 test('Übergabe: der Zug der Lektion in einer Frage der Vertiefung zählt für die Lektionskarte als gelöst',()=>{
@@ -198,7 +185,7 @@ test('VT.8 a Übergabe: „spielbar“ (geht auch) bucht nichts, „ungenau“ b
 
 test('VT.8 g: Über den Fragen steht der Titel des Wegs, nicht die Überschrift des letzten Abschnitts; am Ende ist die Zeile leer',async()=>{
  const titel=Object.fromEntries(Vt.wege(ENG).map(w=>[w.id,w.t]));
- for(const weg of ['versuch','auskosten','fallen','ausspielen']){const zl=[];
+ for(const weg of ['versuch','auskosten','fallen']){const zl=[];  // ausspielen: unten mit der Coach-Partie
   const A=attrappe({bei:(art,x,ctx)=>{if(art=='input')zl.push(ctx.zeile)}});await Vl.LAUF[weg](A.ctx,ENG,{...opt,rng:()=>0});
   assert.ok(zl.length>0,weg);assert.deepEqual([...new Set(zl)],[titel[weg]],weg+': '+zl.join(' | '));assert.equal(A.ctx.zeile,'',weg+': Zeile am Ende')}
  // Pflichtfall: die Frage nach Sc6 kommt nach dem Abschnitt „De7“ (letzte Antwort im Zuschauen)
@@ -292,9 +279,14 @@ test('Ausspielen mit der Coach-Partie: „Zur Auswahl“ beim Zug und bei „Noc
  // bei „Noch eine Runde / Fertig“: Zur Auswahl steht daneben und beendet den Weg
  let zeile=null;const B=coachAttrappe(ENG,{wahl:l=>{if(l.some(y=>y[0]==CK.nochEine)){zeile=l.map(y=>y[0]);return l.find(y=>y[0]=='Zur Auswahl')[1]}}});
  const s=await Vl.ausspielen(B.ctx,ENG,copt);assert.deepEqual(zeile,[CK.nochEine,CK.fertig,'Zur Auswahl']);assert.equal(s.raus,true);
- // ohne Quellen (laden fehlgeschlagen): der einfache Ablauf
- const C=attrappe();C.ctx.coach=()=>Promise.reject(new Error('offline'));const c=await Vl.ausspielen(C.ctx,ENG,{...opt,rng:()=>0});assert.equal(c.gefragt,3);assert.equal(c.richtig,3);
- assert.equal(C.log.filter(t=>t==Vt.FEST.ausspielen).length,1)});
+ // ohne Quellen (laden fehlgeschlagen) oder ohne ctx.coach: ein Satz, keine Frage, zurück zur Auswahl
+ for(const coach of [()=>Promise.reject(new Error('offline')),()=>{throw new Error('kaputt')},undefined]){const C=attrappe();C.ctx.coach=coach;
+  const c=await Vl.ausspielen(C.ctx,ENG,copt);assert.equal(c.gefragt,0);assert.deepEqual(c.fragen,[]);assert.equal(c.raus,false);
+  assert.ok(C.log.includes(Vt.FEST.ausspielenFehlt));assert.ok(!C.log.includes(Vt.FEST.ausspielen));assert.ok(!C.log.some(t=>String(t).startsWith('?')),'keine Frage');assert.equal(C.ctx.zeile,'');gesprochenOk(C.gesagt)}});
+
+test('Ausspielen mit der Coach-Partie: über dem Zug steht der Titel des Wegs, am Ende ist die Zeile leer',async()=>{
+ const titel=Vt.wege(ENG).find(w=>w.id=='ausspielen').t,zl=[];const A=coachAttrappe(ENG,{bei:(art,x,ctx)=>{if(art=='input')zl.push(ctx.zeile)}});
+ await Vl.ausspielen(A.ctx,ENG,copt);assert.ok(zl.length>0);assert.deepEqual([...new Set(zl)],[titel],zl.join(' | '));assert.equal(A.ctx.zeile,'')});
 
 test('Ausspielen mit der Coach-Partie und dem echten London-Paket: gerechnet wird nur, was weder Vorrat noch Vertiefung kennen',async()=>{
  const V=Co.vorratQuellen([lies('vorrat/london.json')]),W=Vt.daten(ENG);let n=0;const gerechnet=[];const rechne=f=>{gerechnet.push(f);throw new Error('Rechnung')};
