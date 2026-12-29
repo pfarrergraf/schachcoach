@@ -125,9 +125,11 @@ const REGELN={
  'Bestimmte Figur ohne Feld („Der Turm.“, „Sein König“)':{
   greift:[[()=>figuren('Der Turm.',TURM,{seite:'w'}),['a1']],[()=>figuren('Der a-Bauer.',START,{seite:'w'}),['a2']],
    [()=>figuren('Sein König steht in der Mitte.',START,{seite:'w'}),['e8']],[()=>figuren('Auch gut. Der Springer ist am Ziel.',NF3,{seite:'w',letzter:'Nf3'}),['f3']],
-   [()=>figuren('Achtung: Was greift seine Dame an?',DAME,{seite:'b'}),['d1']]],
+   [()=>figuren('Achtung: Was greift seine Dame an?',DAME,{seite:'b'}),['d1']],
+   // Farbe aus dem Verb (ZG.10 vierter Teil): „Greif … an“ meint die gegnerische Figur
+   [()=>figuren('Greif den Springer an.','4k3/8/2n5/8/8/8/PPP5/4K3 w - - 0 1',{seite:'w'}),['c6']]],
   // ohne Farbe nichts, auch wenn es nur eine Figur der Art gibt; ebenso nicht, wenn der Satz sagt, dass sie weg ist
-  nicht:[[()=>figuren('Der Turm.',START,{seite:'w'}),[]],[()=>figuren('Greif den Springer an.','4k3/8/2n5/8/8/8/PPP5/4K3 w - - 0 1',{seite:'w'}),[]],
+  nicht:[[()=>figuren('Der Turm.',START,{seite:'w'}),[]],
    [()=>figuren('Schwarz gewinnt die Dame.','4k3/8/8/8/8/8/8/3qK3 w - - 0 1',{seite:'b'}),[]],[()=>figuren('Dein Springer ist weg.',TURM.replace('R3K3','R3K1N1'),{seite:'w'}),[]],
    [()=>figuren('Die Türme gehören zusammen.',TURM,{seite:'w'}),[]],[()=>figuren('Der zweite Springer.','4k3/8/2n5/8/8/8/PPP5/4K3 w - - 0 1',{seite:'w'}),[]],
    // im Tipp ist der letzte Zug der des Gegners: „Der Springer“ meint dann nicht ihn
@@ -144,11 +146,34 @@ const REGELN={
    // der Satz umschreibt den Zug selbst: im Tipp verdeckt, die Figur bleibt markiert
    [()=>{const F='4k3/8/8/3n4/4P3/8/8/4K3 w - - 0 1',S=schritte('Der Bauer schlägt den Springer.',F,{seite:'w',ziel:'exd5'});return[S[0].zuege.map(z=>z.san),verdeckt(S,F,'w')[0].figuren.map(x=>x.feld)]},[['exd5'],['e4']]]],
   nicht:[[()=>figuren('Der Springer geht über den Rand.',nach('e4 Nf6'),{seite:'w',letzter:'Nf6'}),[]],
-   [()=>figuren('Greif den Springer an.',nach('e4 e5 Nf3 Nc6'),{seite:'w',ziel:'Nc3'}),[]],[()=>figuren('Greif die Dame an.',nach('e4 e5 Qh5 Nc6'),{seite:'w',ziel:'Qf3'}),[]],
+   // nach Greif nie die eigene Figur des Zugs; die gegnerische Dame d8 markiert bestimmt() aus dem Verb, nicht die eigene h5
+   [()=>figuren('Greif den Springer an.',nach('e4 e5 Nf3 Nc6'),{seite:'w',ziel:'Nc3'}),[]],[()=>figuren('Greif die Dame an.',nach('e4 e5 Qh5 Nc6'),{seite:'w',ziel:'Qf3'}),['d8']],
    [()=>figuren('Nicht mit der Dame, sonst nimmt der Läufer sie.',nach('e4 e5 Nf3 Nc6 Bc4 Bc5'),{seite:'w',ziel:'Bb5'}),[]],
    [()=>figuren('Vorwärts mit dem e-Bauern.',START,{seite:'w',ziel:'d4'}),[]],[()=>figuren('Der Springer.',START,{seite:'w',ziel:'Nh3x'}),[]],
    [()=>figuren('Tausche erst die Damen.','3qk3/8/8/8/8/8/8/3QK3 w - - 0 1',{seite:'w',ziel:'Qxd8+'}),[]],
    [()=>figuren('Der schwarze Springer steht schlecht.',START,{seite:'w',ziel:'Nf3'}),[]]]},
+ // ZG.10 vierter Teil: Figur ohne Farbe – das Verb, mit dem der Lernende auf sie wirkt (bring → eigen, greif/jag → gegnerisch,
+ // nimm/hol dir → die gegnerische, die man schlagen kann; „mit dem …“ eigen, „gegen die …“ gegnerisch), im Nominativ die Beziehung
+ // im Satz (angegriffen, gibt Schach); unter zwei gleichen nur eine Beziehung, die am Brett stimmt
+ 'Figur ohne Farbe: Verb und Beziehung („Wie bringst du den König in Sicherheit?“)':{
+  greift:[[()=>figuren('Wie bringst du den König in Sicherheit?',nach('e4 e5 Nf3 Nc6 Bc4 Bc5'),{seite:'w'}),['e1']],
+   [()=>figuren('Wie greifst du die Dame mit dem Springer an?','4k3/8/3q4/8/8/8/8/1N1QK3 w - - 0 1',{seite:'w'}),['d6','b1']],
+   [()=>figuren('Bring die nächste Figur mit Tempo gegen die Dame.',nach('e4 e5 Qh5 Nc6'),{seite:'w'}),['d8']],
+   [()=>figuren('Der Läufer ist angegriffen. Wohin?',nach('e4 e5 Nf3 Nc6 Bb5 a6'),{seite:'w'}),['b5']],
+   [()=>figuren('Der Läufer gibt Schach. Wie nimmst du?','4k3/5B2/8/8/8/8/8/2B1K3 b - - 0 1',{seite:'b'}),['f7']],
+   [()=>figuren('Hol dir den Bauern.',nach('e4 d5'),{seite:'w'}),['d5']],[()=>figuren('Wie holst du den Bauern zurück?',nach('d4 d5 c4 dxc4 e3 b5'),{seite:'w'}),['c4']],
+   [()=>figuren('Entwickle den Springer nach f3.',START,{seite:'w'}),['g1']]],
+  nicht:[[()=>figuren('Wohin mit dem Läufer?',START,{seite:'w'}),[]],[()=>figuren('Der König ist noch in der Mitte.',START,{seite:'w'}),[]],
+   // Er oder Schwarz handelt, nicht der Lernende („Holt Schwarz“, „Schlägt er“ sind keine Befehle)
+   [()=>figuren('Holt Schwarz den Bauern mit der Dame zurück, steht sie gut.',nach('e4 e5'),{seite:'w'}),[]],
+   [()=>figuren('Schlägt er mit dem Läufer zurück, ist alles gut.',nach('e4 e5'),{seite:'w'}),[]],
+   // direkt nach dem eigenen Schlagzug beschreibt „Du nimmst den Läufer.“ ihn: der andere Läufer e6 ist nicht gemeint
+   [()=>figuren('Du nimmst den Läufer.','8/5k2/4B3/8/8/8/8/4K3 w - - 0 2',{seite:'b',letzter:'Kxf7'}),[]],
+   // Tausch „gegen“, ein Ziel, das die Figur nicht erreicht, Zwischenwörter zwischen Verb und Figur
+   [()=>figuren('Du tauschst den Läufer gegen den Springer.','4k3/8/8/8/8/8/8/1N2K3 b - - 0 1',{seite:'b'}),[]],
+   [()=>figuren('Zieh den Springer nach b8 zurück.','4k3/8/8/5n2/8/8/8/4K3 b - - 0 1',{seite:'b'}),[]],
+   [()=>figuren('Du nimmst und gibst den Bauern nicht zurück.',nach('e4 d5'),{seite:'w'}),[]],
+   [()=>figuren('Hol die Dame aus der Ecke.',nach('e4 e5 Qh5 Nc6'),{seite:'w'}),[]]]},
 };
 const TURM='4k2r/8/8/8/8/8/8/R3K3 w - - 0 1';
 const SF6=nach('e4 e5 Nf3 Nc6 Bc4 Nf6'),NC6=nach('e4 e5 Nf3 Nc6');
