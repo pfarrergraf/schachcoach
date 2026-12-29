@@ -888,12 +888,13 @@ let BG=null;const begl=async()=>{if(BG)return BG;const d=await repDaten(),b=awai
 // BE.23: Gegnerplan und Pläne stehen als Ganzes in begleiter.json (tools/stimme.mjs, Paket begleiter) und sprechen; Sätze mit Zug oder Zahl bleiben stumm
 const BGK={droht:'trap',ueblich:'stat'},BGV=new Set(['gegnerplan','plan']),begleite=(G,sans,o)=>Ln.begleitung(Bg.eintrag(G,sans),{modus:'coach',darf:Bg.darf,de,...o})?.saetze.map(x=>({t:x.t,cls:BGK[x.k]||'',v:BGV.has(x.k)||BE.includes(x.t)?x.t:null}))||[];
 const ctxB=()=>{const gesagt=new Set;return{B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,save,hint:sq=>B.hint(sq),
+ widerlege:(fen,san)=>{const m=Wl.zug(fen,san);return m?rechnend(()=>wlFolge(m.after)).catch(()=>null):null},// RU.3: Folge eines falschen Zugs auf der Muster-Karte
  begleite:(farbe,sans)=>farbe=='weiss'&&BG?begleite(BG,sans,{stufe:S.help,zug:false,gesagt}):[]}};
 function bmKnopf(side){const f=FB[side],st=LZ?Bm.baumStatus(LZ,f):null;
  return`<button class="les kk" data-bm="${f}"><span class="tx"><b>Mein Repertoire</b><small>${!st||st.neu?'Alle Antworten als Baum: Abweichungen, Fallen, Übergänge. Dazu Sparring.':`Letztes Sparring vor ${st.tage} ${st.tage==1?'Tag':'Tagen'}${st.quote!=null?`, ${Math.round(st.quote*100)} % richtig`:''}`}</small></span></button>`}
 function baumStart(farbe){start('Mein Repertoire',async()=>{const T=await baumHol(farbe);alive();if(!T){say('Der Repertoire-Baum ist nicht geladen.');await choose([['Zurück',1,1]]);alive();return tab('lessons')}
  for(;;){fin(true);$('#talk').replaceChildren();ask('');line('');const w=await Bm.baumWahl(ctxB(),T,{vorgabe:bOpt()});alive();if(!w)return tab('lessons');S.baum={mehr:w.mehr,zweig:w.zweig,luecken:w.luecken};save();
-  fin(false);$('#talk').replaceChildren();if(w.modus=='ansehen')await Bm.baumAnsehen(ctxB(),T);else if(w.modus=='sparring')await Bm.baumSparring(ctxB(),T,{mehr:w.mehr,zweig:w.zweig,luecken:w.luecken});else await Bm.musterLauf(ctxB(),T,{n:6});alive();
+  fin(false);$('#talk').replaceChildren();if(w.modus=='ansehen')await Bm.baumAnsehen(ctxB(),T);else if(w.modus=='sparring')await Bm.baumSparring(ctxB(),T,{mehr:w.mehr,zweig:w.zweig,luecken:w.luecken});else{const U=await need('unterschied','unterschied.json',null);alive();await Bm.musterLauf({...ctxB(),ru:U},T,{n:6})}alive();
   if(!await choose([['Noch etwas',1,1],['Fertig',0]])){alive();return tab('lessons')}alive()}})}
 function baumBericht(){if(!LZ)return'';const z=['weiss','schwarz'].map(f=>[f,Bm.baumStatus(LZ,f)]).filter(([,st])=>!st.neu);if(!z.length)return'';
  return`<h3 class="sec">Mein Repertoire (Sparring)</h3><div class="list">${z.map(([f,st])=>`<div class="row"><span class="tx"><b>${Bm.FARBNAME[f]}</b><small>${st.laeufe} ${st.laeufe==1?'Sparring':'Sparrings'}, zuletzt vor ${st.tage} ${st.tage==1?'Tag':'Tagen'}</small></span><span class="soft">${st.quote==null?'–':pct(st.quote)}</span></div>`).join('')}</div>`}

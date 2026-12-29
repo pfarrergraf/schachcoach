@@ -799,7 +799,10 @@ liegen fertig bei und starten sofort. Der Grundsatz „ohne KI zur Laufzeit“ b
 2. **Auch die eigenen Nebenwege.** Zu jeder eigenen Stellung nicht nur der Hauptzug, sondern auch die spielbaren
    Möglichkeiten und die häufigsten Fehler, jeweils mit Folge und Grund. So kann der Coach jeden naheliegenden Zug
    sofort einordnen.
-3. **Tiefe.** Mindestens Tiefe 24 mit drei Varianten, an Schlüsselstellen 30. Die Tiefe steht bei jedem Wert.
+3. **Tiefe in Stufen.** Zuerst ein vollständiger Baum, der in wenigen Stunden fertig ist (Tiefe 20; wahrscheinliche
+   Stellungen und Fallen Tiefe 24). Danach wird nach Wahrscheinlichkeit vertieft (24, an Schlüsselstellen 30), wann
+   immer der Rechner frei ist. Jede Stufe ist sofort benutzbar; die Tiefe steht bei jedem Wert. (Geändert am 29.12.:
+   In einem Durchgang mit Tiefe 24 und 30 hätte allein London 37 Stunden gebraucht.)
 4. **Fertige Folgen.** Aus dem Baum entstehen Folgen im Format von „Zeig mir“ mit Zügen, Pfeilen und Sätzen.
 5. **Klein auf dem Gerät.** Je System ein Paket, das erst bei Bedarf geladen wird und danach offline liegt.
 
