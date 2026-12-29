@@ -140,6 +140,28 @@ test('VT.2 Anteil ab 95 %: „Fast immer“ statt einer Zahl, auch bei einer nic
 // VT.3: Namen zeigen. Die App fragt nach jedem Zug nameNeu mit der Stellung; die Karte entsteht aus vertiefung.json, openings.json
 // und human.json.
 const nach=w=>{const c=new Chess();let m=null;for(const z of w.split(' ').filter(Boolean))m=c.move(z);return{fen:c.fen(),last:m}};
+// VT.8 f: Innerhalb eines Eintrags bleibt der Name, den der Zugweg ergibt; eine Zugumstellung in eine andere Eröffnung zählt nicht.
+test('VT.8 f Name im Eintrag: Pflichtfall Englund, keine Zugumstellung in die Nimzowitsch-Verteidigung',()=>{const O=Q.openings,B='d4 e5 dxe5';
+ assert.deepEqual(Vt.nameImEintrag(O,B,'d4 e5 dxe5 Nc6 Bf4'),{eco:'A40',eroeffnung:'Englund-Gambit'});
+ assert.deepEqual(Vt.nameImEintrag(O,B,'d4 e5 dxe5 f6'),{eco:'A40',eroeffnung:'Englund-Gambit',variante:'Soller Gambit'},'dieselbe Eröffnung tiefer: ja');
+ assert.equal(Vt.nameVon(O,'d4 e5 dxe5 f6 e4 Nc6').eroeffnung,'Nimzowitsch-Verteidigung','ohne Bindung springt der Name');
+ assert.deepEqual(Vt.nameImEintrag(O,B,'d4 e5 dxe5 f6 e4 Nc6'),{eco:'A40',eroeffnung:'Englund-Gambit',variante:'Soller Gambit'});
+ assert.deepEqual(Vt.nameImEintrag(O,B,'d4 e5 dxe5 Nc6 e4'),{eco:'A40',eroeffnung:'Englund-Gambit'},'Bielefelder/Keres-Stellungen nicht');
+ assert.deepEqual(Vt.nameImEintrag(O,B,B),{eco:'A40',eroeffnung:'Englund-Gambit'},'am Weg selbst wie nameVon');
+ assert.equal(Vt.nameImEintrag(O,B,'d4 d5 Bf4'),null,'Weg beginnt nicht mit dem Eintrag');
+ assert.equal(Vt.nameImEintrag(O,B,'d4 e5 dxe5 Ke7 Ke2'),null,'Weg nicht spielbar');
+ assert.equal(Vt.nameImEintrag({},B,B),null)});
+test('VT.8 f Name im Eintrag: jede Linie jedes Eintrags in vertiefung.json behält die Eröffnung des Eintrags',()=>{const O=Q.openings,D=json('vertiefung.json');let n=0,roh=0;
+ for(const E of Object.values(D.e)){if(!E.name)continue;const L=[],pfad=new Map;
+  const weg=(ab,zz)=>{const z=[...ab,...zz];L.push(z);const c=new Chess;for(const [i,x] of z.entries()){try{c.move(x)}catch{break}if(!pfad.has(Vt.epd(c.fen())))pfad.set(Vt.epd(c.fen()),z.slice(0,i+1))}};
+  const b=E.zuege.split(' '),sp=s=>s?s.split(' '):[];
+  for(const a of E.antworten||[])weg(b,[a.zug,a.antwort,...sp(a.folge)].filter(Boolean));
+  if(E.verwertung)weg(b,E.verwertung.schritte.map(s=>s.zug));
+  for(const M of E.matts||[])weg(b,[...sp(M.ab),...sp(M.folge)]);
+  for(const [k,v] of Object.entries(E.moegl||{})){const p=pfad.get(k);if(p)for(const [s,,f] of v.z)L.push([...p,s,...sp(f)])}
+  for(const z of L){for(let i=b.length;i<=z.length;i++){const w=z.slice(0,i).join(' '),N=Vt.nameImEintrag(O,E.zuege,w);if(!N)continue;n++;
+   assert.equal(N.eroeffnung,E.name.eroeffnung,w);if(Vt.nameVon(O,w)?.eroeffnung!=E.name.eroeffnung)roh++}}}
+ assert.ok(n>100,'genug Stellungen geprüft: '+n);assert.ok(roh>0,'ohne Bindung gäbe es Sprünge (sonst prüft der Test nichts)')});
 test('VT.3 Namen: beim ersten Erreichen, nie zweimal hintereinander, nur an der benannten Stellung selbst',()=>{
  const O=Q.openings,schon=new Set,sag=w=>{const N=Vt.nameNeu(O,nach(w).fen,schon);if(!N)return null;schon.add(Vt.nameText(N));return Vt.satzName(N)};
  assert.equal(sag('d4'),'Das ist das Damenbauernspiel.');
