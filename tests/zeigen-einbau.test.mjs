@@ -147,3 +147,12 @@ test('ZG.10 Vorführung von selbst bei ausstehendem Zug: nur reine Marken, Züge
  // Uhr, eigene Zeichen, anderer Stand bleiben Sperren
  ({B,go}=lauf('Der Springer c6 greift e5 an.'));r=go();B._can='w';B.f=START;await r;assert.equal(B.gezeigt.length,0);
  assert.ok(!Zg.nurMarken([],IT));assert.ok(!Zg.nurMarken(lauf('Der Springer c6 greift e5 an.').P,START))});
+
+test('ZG.10 Tipp-Verdrahtung: nach falschem Zug erst nach der Widerlegung in der echten Stellung, „Ausführlich“ behält das Ziel',()=>{
+ const um=app.slice(app.indexOf('async function userMove('),app.indexOf('// Fehlzug: rotes Feld'));
+ // vor wrongShow stünde das Brett noch auf der Stellung nach dem Fehlzug: falscher Bezug, und die Widerlegung bräche die Vorführung ab
+ assert.doesNotMatch(um.slice(0,um.indexOf('await wrongShow(')),/say\(x\.h\)/);
+ assert.match(um,/await wrongShow\(m,ms,\{fen,last:[^\n]*?\}\);alive\(\);if\(!w&&x\.h\)say\(x\.h,'',x\.h,\{ziel:x\.m\}\)\}\}/);
+ // jede Ausgabe des Tipps bekommt den gesuchten Zug, wie zeigen-abdeckung ihn misst
+ for(const m of um.matchAll(/say\(x\.h\b[^;]*/g))assert.match(m[0],/ziel:x\.m/,m[0]);
+ assert.match(app,/function zgAusf\(p,t,c,v,fen,ziel\)\{/);assert.match(app,/say\(t,c,v,\{fen,voll:true,ziel\}\)/);assert.match(app,/if\(kz\)zgAusf\(p,t0,c,v0,fen,ziel\);/)});

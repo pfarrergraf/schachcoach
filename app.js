@@ -62,7 +62,7 @@ function say(t,c='',v=t,{fen,voll,ziel}={}){const tk=/\btask\b/.test(c);if(tk){c
  const t0=t,v0=v,kz=!tk&&zgKurz(t,v,c,fen,voll);if(kz)[t,v]=kz;
  // BE.8: Die erste Blase nach einem Zug (Grund, Gegenzug) bleibt oben im Bild und hervorgehoben; was folgt, rollt höchstens bis zu ihr
  let p=null;if(!tk){p=document.createElement('p');const k=$('#talk'),fest=ank&&ank.isConnected;p.textContent=t;if(!fest)document.querySelectorAll('#talk .now').forEach(n=>n.classList.remove('now'));p.className=(fest?'':'now ')+c;if(v){p.title='Antippen: noch einmal hören';p.onclick=()=>{if(S.voice){V.hush();V.talk(v)}}}k.append(p);if(ank===0)ank=p;while(k.children.length>14)k.firstChild.remove();k.scrollTop=Math.max(0,(ank?.isConnected?ank:p).offsetTop-10)}
- const ton=!!(v&&S.voice&&(tk||zgSpr!==alive&&(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)));if(ton){V.talk(v);const n=++zgTon;V.quiet().then(()=>{if(n==zgTon){zgTon=0;zgRoll()}})}zgText(tk?$('#task'):p,t,fen,{ton,v,ziel,auto:!tk&&zgSpr!==alive&&!/\bstat\b/.test(c)});if(kz)zgAusf(p,t0,c,v0,fen);if(p)zgRoll(p);return p}
+ const ton=!!(v&&S.voice&&(tk||zgSpr!==alive&&(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)));if(ton){V.talk(v);const n=++zgTon;V.quiet().then(()=>{if(n==zgTon){zgTon=0;zgRoll()}})}zgText(tk?$('#task'):p,t,fen,{ton,v,ziel,auto:!tk&&zgSpr!==alive&&!/\bstat\b/.test(c)});if(kz)zgAusf(p,t0,c,v0,fen,ziel);if(p)zgRoll(p);return p}
 // ZG.2/ZG.3: Erklärungen Satz für Satz auf dem Brett vorführen (zeigen.js), für jeden Text aus say() an dieser einen Stelle.
 // Von selbst nur, wenn die Einstellung es will, kein Zug aussteht, keine Uhr läuft (sonst ändert sie Zeit und Wertung) und die Übung
 // nicht selbst Pfeile, Zeichen oder Hinweise zeigt; auf
@@ -136,8 +136,8 @@ function zgKurz(t,v,c,fen,voll){try{const e1=Zg.erster(t);if(/\bstat\b/.test(c)|
  const k=Zg.kennung(t,fen||B.game.fen()),kurz=!voll&&!zgFehl&&Zg.kurz(Z[k]);Zg.gezeigt(Z,k,{voll:!kurz,tag:Ln.tag()});zgOffen.add(k);
  zgJ={k,a:alive};if(!kurz&&zgBis&&zgSpr===alive){zgSpr=null;zgBis=false}zgMeld();return kurz?[e1,v&&Zg.erster(v)]:null}catch{return null}}
 // „Ausführlich“: dieselbe Blase mit dem ganzen Text, ganz gesprochen und vorgeführt (zählt als volle Anzeige)
-function zgAusf(p,t,c,v,fen){const k=document.createElement('button');k.className='zm';k.type='button';k.textContent='Ausführlich';
- k.onclick=e=>{e.stopPropagation();hush();const q=say(t,c,v,{fen,voll:true});if(q&&p.isConnected){p.replaceWith(q);zgRoll(q)}};p.append(' ',k)}
+function zgAusf(p,t,c,v,fen,ziel){const k=document.createElement('button');k.className='zm';k.type='button';k.textContent='Ausführlich';
+ k.onclick=e=>{e.stopPropagation();hush();const q=say(t,c,v,{fen,voll:true,ziel});if(q&&p.isConnected){p.replaceWith(q);zgRoll(q)}};p.append(' ',k)}
 // „Das kann ich schon“ (Leiste #zgl): die zuletzt erschienene Erklärung dieser Übung (zgJ) gilt als bekannt, bis ein Fehler kommt; dann weiter
 // wie „Überspringen“, aber nur bis zur nächsten Erklärung, die noch nicht sitzt (zgKurz), oder zum nächsten Schritt des Lernenden.
 // Bucht keine anderen Erklärungen und keine Antwort, ändert den Stand der Übung nicht.
@@ -219,8 +219,8 @@ async function userMove(c,x,L,quiz,again){const fen=c.fen();let clean=true,h=0,T
   if(x.ok?.[m.san]||(loss<=45&&!x.w?.[m.san])){ask('');say(x.ok?.[m.san]||`${de(m.san)} ist auch ein guter Zug.`,'',x.ok?.[m.san]||`${de(m.san)}.`);say(`In dieser Lektion geht es mit ${de(x.m)} weiter.`,'',`Weiter geht es mit: ${de(x.m)}.`);await pause(1300);B.set(fen);await pause(300);c.move(x.m);B.set(c.fen(),{last:target});tick();if(x.t)say(x.t);await pause(900);return res()}
   clean=false;wrong??=m.san;const w=x.w?.[m.san];let ms=[];const d=new Chess(m.after);
   if(w){say(w[0],'trap');for(const s of(w[1]||'').split(' ').filter(Boolean)){try{ms.push(d.move(s))}catch{break}}}
-  else{for(const s of (v?.[1]||'').split(' ').filter(Boolean).slice(0,3))ms.push(d.move(s));const g=ms.length?zeile(m.after,ms.map(q=>q.lan)):'';say(`${de(m.san)}. Das ist ${loss>=150?'ein Fehler':'ungenau'}.${g?` ${g}`:''}`);ms=ms.slice(0,loss>=150?3:1);if(x.h)say(x.h)}
-  await wrongShow(m,ms,{fen,last:c.history({verbose:true}).at(-1)});alive()}}
+  else{for(const s of (v?.[1]||'').split(' ').filter(Boolean).slice(0,3))ms.push(d.move(s));const g=ms.length?zeile(m.after,ms.map(q=>q.lan)):'';say(`${de(m.san)}. Das ist ${loss>=150?'ein Fehler':'ungenau'}.${g?` ${g}`:''}`);ms=ms.slice(0,loss>=150?3:1)}
+  await wrongShow(m,ms,{fen,last:c.history({verbose:true}).at(-1)});alive();if(!w&&x.h)say(x.h,'',x.h,{ziel:x.m})}}
 // Fehlzug: rotes Feld mit Kreuz, Widerlegung mit rotem Pfeil, dann beliebig oft zeigen oder neu versuchen
 const RED='#d62b1f';
 async function wrongShow(m,ms,back){const a=ank;for(;;){B.set(m.after,{last:m});B.flag(m.to);let r=null;for(r of ms){await pause(900);B.arrows([[r.from,r.to,RED]]);await pause(800);B.set(r.after,{last:r});tick()}
