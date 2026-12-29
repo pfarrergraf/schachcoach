@@ -64,6 +64,24 @@
   - Browser „Zeig mir“ (London): Pfeile der Folge sichtbar, keine zweite Vorführung darüber, keine Konsolenfehler.
   - Einstellung: eigener Block „Erklärungen“ unter „Coach“ in den Einstellungen; Stellen der Spur be unverändert.
 
+- **ZG.4 erledigt**: `tools/zeigen-abdeckung.mjs` (`texte()`, `messen()`, `bericht()`; `--schreiben` ersetzt den Abschnitt
+  in `docs/zeigen.md`) läuft über 13961 feste Texte (22798 Sätze) mit ihrer Stellung: Lektionen, `warum.json`, Kofferpacken,
+  Repertoire-Notizen, Musterkarten, Begleiter, Blickschule (alle Bilder), Widerlegung (Beispielstellungen).
+  - Ergebnis: 0 Verstöße (Züge regelgerecht, Pfeile unabhängig über `chess.js attackers` geprüft). „Zeigt etwas“ 100 % (fast
+    automatisch, jedes Feld bekommt eine Marke); aussagekräftig ist **„vollständig“: 61,7 % → 68,9 %** (jeder genannte Zug
+    gespielt oder „steht schon“, jede Beziehung als Pfeil, jede Umschreibung als Zug). Je Form in `docs/zeigen.md`.
+  - Neue Regeln in `zeigen.js` (je zwei Fälle, die greifen, zwei, die nicht greifen dürfen, `tests/zeigen.test.mjs`):
+    Pronomen und Subjekt nach einem Zug, der schon auf dem Brett steht (auch `letzter` ohne Nennung im Text); Satz beginnt mit
+    der Beziehung („Deckt e5.“, nicht bei Fragen); verneinte Beziehung ohne Pfeil (`R.verneint`); Plan einer Seite
+    („Sf3, Lc4 und 0-0“, „Sd8 bereitet Dxa2 vor“: die andere Seite setzt aus, `z.plan`, Kennzeichen Variante); Drohung und
+    Plan des Gegners („Jetzt droht ...a6“, „Gegen ...Db6“, „Dann folgen …“, nur am Satzanfang, nicht nach „oder“); Figur in
+    Kurzform („den Sc6“, nur wenn sie dort steht und kein Zug passt); Ziel als Gattung („greift die Dame an“, nur bei genau
+    einer passenden Figur); Subjekt vor dem Verb geht vor; zwei Ziele mit Besitzwort nach „und“ (Blickschule-Lücke behoben);
+    Figur vor einer weiteren Beziehung ist deren Subjekt. Absturz bei Rochade, die schon auf dem Brett steht, behoben.
+  - `pfeile[].at` (Position des Verbs) neu, `marken` exportiert (für die Messung).
+  - `tests/zeigen-abdeckung.test.mjs`: über alle Texte 0 Verstöße, je Form ≥ 90 % „zeigt etwas“, „vollständig“ ≥ 66 %;
+    Frage und Tipp jeder Lektion zeigen bei ausstehendem Zug den gesuchten Zug nicht (0 Treffer, auch mit Plan-/Drohungsregel).
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Züge eines Satzes ohne Variante gelten für die folgenden Sätze desselben Absatzes; Züge einer Variante nur im eigenen
@@ -77,8 +95,10 @@
   oder `letzter`), wird nicht gespielt; sein Feld trägt `letzter:true`.
 - Umschreibung und Notation desselben Zugs („tauschst du auf d6 (11.Lxd6 …)“) ergeben einen Zug.
 - „zielt auf“ verlangt vorerst freie Linie (kein Röntgen); in ZG.4 anhand der Abdeckung prüfen.
-- Ein Plan aus eigenen Zügen hintereinander („Plan: Nf3, dann Bc4“) zeigt nur den ersten Zug; der zweite wäre ohne
-  Gegenzug nicht regelgerecht. In ZG.4/ZG.5 prüfen, ob solche Pläne mit Gegenzug aus den Daten vorgeführt werden.
+- ZG.4: Ein Plan aus Zügen einer Seite („Plan: Nf3, dann Bc4“) wird ganz gezeigt; die andere Seite setzt aus (Zug mit
+  getauschter Seite am Zug, nur ohne Schach), die Züge tragen das Kennzeichen Variante.
+- ZG.4: Kofferpacken-Fragen gemessen zur Stellung vor dem Zug, nach dem die Frage fragt; die App zeigt sie heute zur Stellung
+  des Bretts (`warumFrage` in `kette.js` übergibt keine Stellung) – für ZG.5 notiert.
 
 - ZG.3: Zeitmessung heißt Zeit von der Frage bis zur Antwort (Taktik `fast`, Fehlerkarte `sek`, Sicher/Falle, Partieblick,
   Entscheidung); geprüft: vor keiner dieser Messungen läuft eine Vorführung (neuer Stand, `can` oder Aufgabenkasten ohne
@@ -89,7 +109,9 @@
 
 ## Nächster Schritt
 
-ZG.3 ist bereit (Integrator prüft im Browser). Weiter mit ZG.4: `tools/zeigen-abdeckung.mjs` über alle festen Texte mit
-ihrer richtigen Stellung (Wege je Übungsform stehen in `tests/zeigen-einbau.test.mjs`, `formen()`); Ergebnis als Abschnitt in
-`docs/zeigen.md`; danach Regeln nachschärfen. Bekannte Lücke aus dem Test: Blickschule „Sein Springer auf c6 greift deinen
-Bauern auf a7 und deine Dame auf d8 an.“ ergibt drei Figuren, aber keine Pfeile (Verb „greift … an“ mit Besitzwort vor den Zielen).
+ZG.4 bereit. Weiter mit ZG.5: Erklärungen aus Daten mit eigener Folge (Widerlegung, Warum mit `plan.f`, Faustregeln,
+Musterkarten mit `fz`, Taktik-Folge) über dieselbe Vorführung (`vorfuehrung`/`vorZeig` in `app.js`) vorführen, Grund je
+Zug als Satz zum Zug; vorhandene Knöpfe wie „Zeig es“ nutzen die Schicht, kein zweiter Mechanismus. Dabei `warumFrage`
+(`kette.js`, Spur ru beachten) die Stellung vor dem gefragten Zug an `say()` übergeben lassen. Häufigste offene Wendungen
+für weiteres Nachschärfen stehen in `docs/zeigen.md` (Umschreibung „Er schlägt deinen Bauern auf e4“ nach dem Zug,
+Listen mit nackten Bauernzügen „dann e3, c3, Sbd2“, Alternativen mit „oder“).
