@@ -20,11 +20,13 @@ uv run --no-project --with chess python tools/linien-pruef.py schreiben
   die Prozessnummer und verhindert einen zweiten Lauf gleichzeitig.
 - **Nur Neues.** Ändern sich die Linien, rechnet `rechnen` nur Stellungen, die noch fehlen, und in schon gerechneten
   Stellungen nur neue Züge (eigene Suche gleicher Tiefe).
-- **Fäden.** Höchstens 12 (Motoren × Fäden), Hash 1024 MB je Motor. Mehrere Motoren mit wenigen Fäden rechnen eine
-  feste Tiefe schneller als ein Motor mit vielen.
+- **Fäden.** Motoren × Fäden nach der Freigabe des Integrators (Vorgabe 12, ohne Rückfrage bis 16; der erste Lauf ging
+  mit dessen Freigabe zuletzt mit 14 × 2 = 28; Obergrenze im Werkzeug `MAXFAEDEN`), Hash 1024 MB je Motor. Mehrere
+  Motoren mit wenigen Fäden rechnen eine feste Tiefe schneller als ein Motor mit vielen. Die Zahl steht im Kopf
+  (`einst.faeden`).
 - `schreiben --teil DATEI` schreibt, was schon gerechnet ist, in eine andere Datei. Damit lassen sich Format und Größe
   vor dem Ende des Laufs prüfen.
-- Dauer beim ersten Lauf: etwa 5500 Stellungen, gut drei Sekunden je Stellung bei 6 × 2 Fäden, rund fünf Stunden.
+- Dauer beim ersten Lauf: 5539 Stellungen, 28.12. abends bis 29.12. 03:49, zuletzt mit 14 × 2 Fäden, 0 Fehler.
 
 ## Einstellungen
 
