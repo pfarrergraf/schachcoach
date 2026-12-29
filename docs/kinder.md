@@ -19,13 +19,13 @@ Dieses Dokument beschreibt, was KZ daraus baut. Keine Namen, kein Alter, kein Fo
 - Darunter Weg, Spielen, Aufgaben, Für Eltern; ganz unten immer „Nochmal hören“ und „Tempo“.
 - Weg: die Stufen als Pfad, fertig, „Hier bist du“ oder später. Keine Zahlen, keine Punkte, keine Serie, kein Vergleich.
 - Tippflächen mindestens 56 px, nur Farben der App, hell und dunkel. Hochkant auf dem Handy wird das Brett größer.
-- Für Eltern öffnet bis KZ.6 die Verwaltung der Zugänge (hinter der Rechenfrage). Was noch nicht gebaut ist (Einstieg,
-  Lektion, Spielen, Aufgaben), zeigt einen ruhigen Satz mit „Zurück“.
+- Für Eltern öffnet bis KZ.6 die Verwaltung der Zugänge (hinter der Rechenfrage). Was noch nicht gebaut ist
+  (Aufgaben), zeigt einen ruhigen Satz mit „Zurück“.
 
 ### Stand des Kindes
 
 Schlüssel `sc-kinder` (je Zugang über `Zu.sk`):
-`{v:1, einstieg:null|'ja'|'bisschen'|'nein', pruefung:null|{z, ergebnis?}, stufe:<Stufen-id, Zahl 0–6>|null, fertig:{<lektion-id>:'JJJJ-MM-TT'}}`.
+`{v:1, einstieg:null|'ja'|'bisschen'|'nein', pruefung:null|{z, ergebnis?}, stufe:<Stufen-id, Zahl 0–6>|null, fertig:{<lektion-id>:'JJJJ-MM-TT'}, partie?:{staerke, farbe, warnen}}`.
 Die Ansicht liest ihn nur; die Abläufe (`kinder/lauf.js`, KZ.3 ff.) schreiben ihn.
 
 ### Stufen und Probedaten
@@ -65,6 +65,28 @@ trägt die Stelle selbst (`a`: fen, seite, text, ziel, …), bleibt also gültig
 nächsten Lektion kommen die fälligen Karten, höchstens zwei, nur diese eine Stelle. Der Lernstand der App
 (`schachcoach-lernen`) bleibt unberührt.
 
+## Partie (KZ.5, `spielen` in `kinder/lauf.js`)
+
+„Spielen“ (und am Ende des Wegs der große Knopf) startet eine Partie gegen den Anfänger-Gegner `kinder/gegner.js` (KG).
+
+- Farbe und Stärke wählt die App: die erste Partie mit Weiß, danach abwechselnd; die erste Stärke folgt der Stufe (Stufe 0
+  und 1 → 1, 2 → 2, 3 und 4 → 3, ab 5 → 4), danach `G.anpassen` nach jeder entschiedenen Partie (zwei Siege: stärker, zwei
+  Niederlagen: schwächer; gesagt wird es nur, wenn sich die ganze Stufe ändert). „Aufhören“ ändert die Stärke nicht.
+- Immer da: „Was will er?“, „Leichter“, „Schwerer“ (ganze Stufe, sofort gespeichert, 1 bis 8), „Warnung aus/an“, „Aufhören“.
+- Warnung: nach dem Zug des Kindes, vor der Antwort des Gegners, über `G.warnung(fen, uci)` (KG.2); bis es sie gibt, über
+  `probeWarnung` in derselben Form `{art, felder, text}` (Matt in einem zugelassen, Dame verloren, Figur vermeidbar
+  verloren). Höchstens dreimal je Partie, mit dem Grund und markierten Feldern, nie dem besseren Zug; „Zurücknehmen“ stellt
+  die Stellung wieder her, „Weiterspielen“ lässt den Zug stehen.
+- „Was will er?“: seine beste Drohung als Pfeil (Matt, sonst ein Schlag, der etwas gewinnt) mit einem festen Satz; im Schach
+  der Hinweis, sich zuerst darum zu kümmern.
+- Danach (ab zwei Zügen des Kindes) genau eine Sache, die gut war (Matt, Figur gewonnen, nach der Warnung besser gezogen,
+  Rochade, Bauer gewonnen, Figur ins Spiel, sonst ein sicherer Zug), und eine zum Üben (das Matt, das er setzen konnte,
+  eine verlorene Figur, eine freie Figur, die stehen blieb, sein Schlag, sonst „Was will er?“), beide aus dieser Partie, auf
+  dem Brett. Bei der verlorenen und der freien Figur ein Versuch am Brett („Weiter“ überspringt). Dann „Noch eine Partie“
+  oder „Zum Start“.
+- Stand: `partie: {staerke, farbe (die letzte), warnen}` im Stand des Kindes. Stärke 6 bis 8 rechnen mit der Engine
+  (`analyse` aus app.js); ohne sie spielt der Gegner wie Stärke 5.
+
 ### Stimme
 
 Die Stimme spielt nur vorab gesprochene Clips (`voice.js`); Sätze ohne Clip bleiben stumm, der Text steht immer da. Für
@@ -73,4 +95,4 @@ Kinderzugänge ist die Stimme an, solange nichts anderes gespeichert ist. Die S�
 ## Browserprüfung
 
 `tests/kz1-sicht.mjs` (Zugänge), `tests/kz2-sicht.mjs` (Kinderansicht), `tests/kz3-sicht.mjs` (Prüfung) und
-`tests/kz4-sicht.mjs` (Lektion, mit eingespielter Probelektion), Server auf Port 8983; nicht im Gate.
+`tests/kz4-sicht.mjs` (Lektion, mit eingespielter Probelektion), `tests/kz5-sicht.mjs` (Partie), Server auf Port 8983; nicht im Gate.

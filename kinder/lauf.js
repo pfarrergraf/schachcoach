@@ -7,6 +7,7 @@ import * as Zu from '../zugang.js';
 import {Chess} from '../chess.js';
 import * as Ln from '../lernen.js';
 import {richtig} from './pruefung.js';
+import * as G from './gegner.js';
 import {tx,lesen,STAND,leisteHtml,naechster,baldHtml,BALD} from './ansicht.js';
 
 // Höchstens so viele Sekunden zählt eine Aufgabe: Wer weggeht, beendet sonst die Prüfung (ZEIT in pruefung.js) und landet zu tief.
@@ -181,3 +182,129 @@ export const lektion=h=>{const st=speicher(h),g=h.gruppe,jetzt=()=>h.jetzt?.()??
   const o=lesen(st);schreiben(st,{...o,fertig:{...o.fertig,[L.id]:datum(jetzt())}});
   const ziel=tx(L.ziel,g).replace(/[.!]$/,'');c.B.arrows([]);c.B.hint([]);c.ask('');c.say(SATZ.gelernt+' '+ziel+'.','good');
   await c.choose([[KNOPF.start,1,1]]);c.alive();return c.tab('home')})};
+
+// ---------- Partie (KZ.5) gegen den Anfänger-Gegner (kinder/gegner.js, KG). Farbe und Stärke wählt die App: die Farbe wechselt je Partie,
+// die erste Stärke folgt der Stufe, danach G.anpassen (zwei Siege: stärker, zwei Niederlagen: schwächer). „Leichter“ und „Schwerer“ gehen
+// immer (ganze Stufe, sofort gespeichert). Nach einem Zug des Kindes warnt die App vor groben Fehlern (G.warnung, KG.2; bis es sie gibt,
+// probeWarnung in derselben Form), höchstens WARN_MAX je Partie, mit „Zurücknehmen“; abstellbar in der Partie. „Was will er?“ zeigt die
+// Drohung als Pfeil. Danach genau eine Sache, die gut war, und eine zum Üben, beide aus dieser Partie, auf dem Brett.
+// Stand: lesen().partie = {staerke, farbe:'w'|'b' (die letzte), warnen:boolean}. „Aufhören“ ändert die Stärke nicht.
+// h.fen (nur Tests): Startstellung; h.rng: Zufall des Gegners; c.analyse (falls da): Engine für Stärke 6 bis 8.
+export const WARN_MAX=3,MIN_RUECK=2;
+export const PSATZ={start:'Wir spielen eine Partie. Du spielst mit Weiß.',startS:'Wir spielen eine Partie. Du spielst mit Schwarz.',
+ leichter:'Gut, ich spiele jetzt etwas leichter.',schwerer:'Gut, ich spiele jetzt etwas stärker.',
+ sieg:'Matt! Du hast gewonnen.',niederlage:'Matt. Diesmal hat er gewonnen.',patt:'Patt. Das ist unentschieden.',remis:'Unentschieden. Keiner hat gewonnen.',
+ aufgehoert:'Gut, wir hören hier auf.',staerker:'Beim nächsten Mal spielt er etwas stärker.',schwaecher:'Beim nächsten Mal spielt er etwas leichter.',
+ warnAus:'Gut, ich warne dich nicht mehr.',warnAn:'Gut, ich warne dich wieder vor groben Fehlern.',
+ droht:{schach:'Du stehst im Schach. Darum kümmerst du dich zuerst.',matt:'Er will dich mattsetzen. Schau auf den Pfeil.',
+  schlagen:'Er will eine Figur von dir schlagen. Schau auf den Pfeil.',nichts:'Gerade droht er nichts. Schau trotzdem, wohin du ziehst.'},
+ warn:{matt:'Pass auf! Danach kann er dich mattsetzen.',dame:'Pass auf! Danach kann er deine Dame schlagen.',haengt:'Pass auf! Danach verlierst du eine Figur.'},
+ gut:{matt:'Das war gut: Hier hast du mattgesetzt.',gewinn:'Das war gut: Hier hast du eine Figur gewonnen.',bauer:'Das war gut: Hier hast du einen Bauern gewonnen.',
+  rochade:'Das war gut: Hier hast du rochiert. Jetzt steht dein König sicher.',raus:'Das war gut: Hier hast du eine Figur ins Spiel gebracht.',
+  warnung:'Das war gut: Nach der Warnung hast du einen besseren Zug gefunden.',sicher:'Das war gut: Nach diesem Zug stand keine Figur ungedeckt.'},
+ ueben:{matt:'Zum Üben: Hier konnte er mattsetzen. Frag dich vorher: Was will er?',haengt:'Zum Üben: Hier ging eine Figur verloren. Ist das Feld gedeckt?',
+  verpasst:'Zum Üben: Hier stand eine Figur von ihm ungedeckt. Schlag sie!',drohung:'Zum Üben: Hier hat er geschlagen. Frag dich vorher: Was will er?',
+  schauen:'Zum Üben: Frag dich vor jedem Zug: Was will er?'},
+ probier:'Probier es noch einmal: Welcher Zug ist hier besser?',besser:'Richtig, so bleibt alles gedeckt.',besserSchlag:'Richtig, die Figur gehört dir.',
+ nichtBesser:'Auch so geht etwas verloren. Schau auf den Pfeil.'};
+export const PKNOPF={leichter:'Leichter',schwerer:'Schwerer',droht:'Was will er?',warnAus:'Warnung aus',warnAn:'Warnung an',aufhoeren:'Aufhören',
+ zurueck:'Zurücknehmen',weiter:'Weiterspielen',nochmal:'Noch eine Partie'};
+
+const gegen=f=>f==='w'?'b':'w';
+const STAERKE_JE_STUFE=[1,1,2,3,3,4,4];
+// Erste Stärke aus der Stufe (Index im Weg); danach die gespeicherte
+export function partieStand(stand,S){const p=stand.partie||{},i=Math.max(0,S?.STUFEN?.findIndex(s=>s.id===stand.stufe)??0);
+ return{staerke:p.staerke??STAERKE_JE_STUFE[Math.min(i,STAERKE_JE_STUFE.length-1)],farbe:p.farbe??null,warnen:p.warnen!==false}}
+const ganz=s=>Math.max(1,Math.min(G.STAERKEN,Math.round(s)));
+const uciZug=(C,u)=>{try{return C.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]})}catch{return null}};
+const mitZug=(fen,u)=>{const C=new Chess(fen);return uciZug(C,u)?C:null};
+
+// Probe für G.warnung (KG.2) in derselben Form {art, felder, text}: Matt in einem zugelassen, Dame verloren, Figur verloren (vermeidbar)
+export function probeWarnung(fen,uci){const C=mitZug(fen,uci);if(!C||C.isGameOver())return null;const nach=C.fen();
+ const l=G.einschaetzen(nach),m=l.find(x=>x.matt);if(m)return{art:'matt',felder:[m.von,m.nach],text:PSATZ.warn.matt};
+ const d=l.filter(x=>x.flags.includes('c')&&C.get(x.nach)?.type==='q'&&x.netto>=3).sort((a,b)=>b.netto-a.netto)[0];
+ if(d)return{art:'dame',felder:[d.nach],text:PSATZ.warn.dame};
+ if(G.geschenkt(fen,uci)){const b=l.filter(x=>x.flags.includes('c')).sort((a,b)=>b.netto-a.netto)[0];return{art:'haengt',felder:b?[b.nach]:[uci.slice(2,4)],text:PSATZ.warn.haengt}}
+ return null}
+
+// Was will er? Seine beste Drohung in der Stellung, in der das Kind am Zug ist → {art, pfeil?}
+export function drohung(fen){const C=new Chess(fen);if(C.inCheck())return{art:'schach'};
+ const p=fen.split(' ');p[1]=gegen(p[1]);p[3]='-';let l;try{l=G.einschaetzen(p.join(' '))}catch{return{art:'nichts'}}
+ const m=l.find(x=>x.matt);if(m)return{art:'matt',pfeil:[m.von,m.nach]};
+ const s=l.filter(x=>x.gewinn&&x.netto>=1).sort((a,b)=>b.netto-a.netto)[0];return s?{art:'schlagen',pfeil:[s.von,s.nach]}:{art:'nichts'}}
+
+// Rückblick: genau eine Sache, die gut war, und eine zum Üben, beide aus dieser Partie. verlauf: Züge des Kindes
+// [{fen (davor), uci, warnung?, zurueck?, antwort?:uci (seine Antwort), matt?:uci (sein Matt danach)}]. → {gut, ueben} je {art, fen, pfeile, felder, satz, probe?}
+export function rueckblick(verlauf){const z=verlauf.map(v=>{const l=G.einschaetzen(v.fen),x=l.find(y=>y.uci===v.uci);return{...v,l,x}}).filter(v=>v.x);
+ if(!z.length)return null;const pf=v=>[[v.x.von,v.x.nach]],teil=(art,v,satz,o={})=>({art,fen:v.fen,pfeile:pf(v),felder:[],satz,...o});
+ const frueh=v=>v.x.zugNr<=10,grund=v=>v.x.von[1]===(v.x.farbe==='w'?'1':'8');
+ const bester=(f,w)=>z.filter(f).sort((a,b)=>w(b)-w(a))[0];let v,gut;
+ if(v=z.find(v=>v.x.matt))gut=teil('matt',v,PSATZ.gut.matt);
+ else if(v=bester(v=>v.x.gewinn>=3&&v.x.netto>=2,v=>v.x.netto))gut=teil('gewinn',v,PSATZ.gut.gewinn);
+ else if(v=z.find(v=>v.zurueck&&v.x.netto>=0))gut=teil('warnung',v,PSATZ.gut.warnung);
+ else if(v=z.find(v=>/[kq]/.test(v.x.flags)))gut=teil('rochade',v,PSATZ.gut.rochade);
+ else if(v=bester(v=>v.x.gewinn>=1&&v.x.netto>=1,v=>v.x.netto))gut=teil('bauer',v,PSATZ.gut.bauer);
+ else if(v=z.find(v=>frueh(v)&&'nb'.includes(v.x.figur)&&grund(v)&&v.x.netto>=0))gut=teil('raus',v,PSATZ.gut.raus);
+ else gut=teil('sicher',z.find(v=>v.x.netto>=0&&!v.x.verlustRest&&!v.x.verlustZiel)||z[0],PSATZ.gut.sicher);
+ let ueben;
+ if(v=z.findLast(v=>v.matt))ueben={art:'matt',fen:v.fen,pfeile:[[v.matt.slice(0,2),v.matt.slice(2,4)]],felder:[v.x.von],satz:PSATZ.ueben.matt};
+ else if(v=bester(v=>v.x.geschenkt,v=>-v.x.netto))ueben={...teil('haengt',v,PSATZ.ueben.haengt),probe:'sicher',schwelle:v.x.netto+2};
+ else if(v=bester(v=>{const b=Math.max(...v.l.filter(y=>y.gewinn).map(y=>y.netto),-99);return b>=3&&b-v.x.netto>=2},v=>Math.max(...v.l.filter(y=>y.gewinn).map(y=>y.netto))-v.x.netto)){
+  const b=v.l.filter(y=>y.gewinn).sort((a,c)=>c.netto-a.netto)[0];ueben={art:'verpasst',fen:v.fen,pfeile:[],felder:[b.nach],satz:PSATZ.ueben.verpasst,probe:'schlagen',ziel:b.nach}}
+ else if(v=z.findLast(v=>v.antwort&&mitZug(v.fen,v.uci)?.get(v.antwort.slice(2,4)))){const C=mitZug(v.fen,v.uci);
+  ueben={art:'drohung',fen:C.fen(),pfeile:[[v.antwort.slice(0,2),v.antwort.slice(2,4)]],felder:[],satz:PSATZ.ueben.drohung}}
+ else{v=z.at(-1);ueben={art:'schauen',fen:v.fen,pfeile:[],felder:[],satz:PSATZ.ueben.schauen}}
+ return{gut,ueben}}
+
+// Ergebnis aus Sicht des Kindes oder null (läuft noch)
+export function ausgang(C,kind){if(C.isCheckmate())return C.turn()===kind?'niederlage':'sieg';if(C.isStalemate())return'patt';if(C.isDraw())return'remis';return null}
+
+export const spielen=h=>{const st=speicher(h),S=h.S,stand0=lesen(st),p=partieStand(stand0,S),farbe=p.farbe?gegen(p.farbe):'w';
+ return h.app().start('Eine Partie',async()=>{const c=h.app(),B=c.B,C=new Chess(h.fen||undefined),rng=h.rng||Math.random,gedaechtnis={},verlauf=[];
+  let staerke=p.staerke,warnen=p.warnen,warnungen=0;
+  const sichern=(o={})=>{const s=lesen(st);schreiben(st,{...s,partie:{staerke,farbe,warnen,...o}})};sichern();
+  const zeige=last=>B.set(C.fen(),{side:farbe,last});
+  c.ask('');c.say(farbe==='w'?PSATZ.start:PSATZ.startS);zeige();
+  const gegnerZieht=async()=>{await c.pause?.(500);c.alive();
+   const u=await G.zug(C.fen(),{staerke,rng,gedaechtnis,rechne:c.analyse&&staerke>5?(f,o)=>c.analyse(f,o):undefined});c.alive();
+   const m=u&&uciZug(C,u);if(m)zeige(m);return u};
+  let ende=null,aufgehoert=false;
+  for(;;){if(ende=ausgang(C,farbe))break;
+   if(C.turn()!==farbe){const u=await gegnerZieht();if(verlauf.length)verlauf.at(-1).antwort=u;if(!u)break;continue}
+   const vor=C.fen();B.arrows([]);B.hint([]);
+   const r=await new Promise(res=>{c.acts([[PKNOPF.droht,()=>res({droht:true})],[PKNOPF.leichter,()=>res({staerke:-1})],[PKNOPF.schwerer,()=>res({staerke:1})],
+    [warnen?PKNOPF.warnAus:PKNOPF.warnAn,()=>res({warnen:!warnen})],[PKNOPF.aufhoeren,()=>res({aufhoeren:true})]]);c.input(farbe).then(x=>res(x))});
+   c.alive();c.acts([]);B.can=null;
+   if(r.aufhoeren){aufgehoert=true;break}
+   if(r.droht){const d=drohung(vor);if(d.pfeil)B.arrows([d.pfeil]);c.say(PSATZ.droht[d.art]);continue}
+   if(r.staerke){const n=ganz(staerke+r.staerke);staerke=n;sichern();zeige();c.say(r.staerke<0?PSATZ.leichter:PSATZ.schwerer);continue}
+   if('warnen'in r){warnen=r.warnen;sichern();zeige();c.say(warnen?PSATZ.warnAn:PSATZ.warnAus);continue}
+   const m=(()=>{try{return C.move(r.m.san)}catch{return null}})();if(!m){zeige();continue}
+   const uci=m.from+m.to+(m.promotion||''),e={fen:vor,uci};
+   if(warnen&&warnungen<WARN_MAX&&!C.isCheckmate()){const w=await (G.warnung??probeWarnung)(vor,uci);c.alive();
+    if(w){warnungen++;B.hint(w.felder||[]);c.say(w.text||PSATZ.warn.haengt,'trap');
+     const v=await c.choose([[PKNOPF.zurueck,'z',1],[PKNOPF.weiter,'w']]);c.alive();B.hint([]);
+     if(v==='z'){C.undo();zeige();verlauf.push({fen:vor,uci,zurueckgenommen:true});continue}e.warnung=w.art}}
+   if(verlauf.at(-1)?.zurueckgenommen&&verlauf.at(-1).fen===vor)e.zurueck=true;
+   verlauf.push(e);zeige(m)}
+  const kindZuege=verlauf.filter(v=>!v.zurueckgenommen);
+  if(ende==='niederlage'&&kindZuege.length)kindZuege.at(-1).matt=kindZuege.at(-1).antwort;
+  c.ask('');
+  if(ende){const neu=G.anpassen(staerke,ende==='patt'?'remis':ende),dazu=ganz(neu)===ganz(staerke)?'':' '+(neu>staerke?PSATZ.staerker:PSATZ.schwaecher);
+   c.say(PSATZ[ende]+dazu,ende==='sieg'?'good':undefined);staerke=neu;sichern()}
+  else c.say(PSATZ.aufgehoert);
+  if(!ende&&!aufgehoert)return c.tab('home');
+  await c.choose([[KNOPF.weiter,1,1]]);c.alive();
+  const rb=kindZuege.length>=MIN_RUECK&&rueckblick(kindZuege);
+  if(rb){await zeigeTeil(c,rb.gut,farbe);await c.choose([[KNOPF.weiter,1,1]]);c.alive();await zeigeTeil(c,rb.ueben,farbe)}
+  const w=await c.choose([[PKNOPF.nochmal,'n'],[KNOPF.start,1,1]]);c.alive();B.arrows([]);B.hint([]);c.talk?.replaceChildren();
+  return w==='n'?spielen(h):c.tab('home')})};
+
+// Ein Teil des Rückblicks auf dem Brett; „zum Üben“ mit Probe (ein Versuch, „Weiter“ überspringt): sicher = kein Zug, der so viel verliert; schlagen = die freie Figur
+async function zeigeTeil(c,t,farbe){const B=c.B;B.set(t.fen,{side:farbe});B.arrows(t.pfeile||[]);B.hint(t.felder||[]);c.say(t.satz);
+ if(!t.probe)return;await c.pause?.(1500);c.alive();c.ask(PSATZ.probier);
+ const r=await new Promise(res=>{c.acts([[KNOPF.weiter,()=>res({weg:true})]]);c.input(new Chess(t.fen).turn()).then(res)});c.alive();c.acts([]);B.can=null;c.ask('');
+ if(r.weg)return;const m=r.m,x=G.einschaetzen(t.fen).find(y=>y.san===m.san||y.uci===(m.from??'')+(m.to??''));
+ const ok=t.probe==='schlagen'?x?.nach===t.ziel&&x.netto>=2:!!x&&x.netto>=t.schwelle&&!G.geschenkt(t.fen,x.uci);
+ if(ok)return c.say(t.probe==='schlagen'?PSATZ.besserSchlag:PSATZ.besser,'good');
+ B.set(t.fen,{side:farbe});B.arrows(t.pfeile||[]);B.hint(t.felder||[]);c.say(PSATZ.nichtBesser)}

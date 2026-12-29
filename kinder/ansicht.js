@@ -84,11 +84,11 @@ export function wegHtml({weg:w,rate=1}){const satz=w.some(s=>s.zustand==='jetzt'
  return`<div class="pg kd"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt" tabindex="-1">Dein Weg</h2><p class="kz-satz" id="kz-satz">${satz}</p>
  <ol class="kz-weg">${w.map(s=>`<li class="kz-${s.zustand}"${s.zustand==='jetzt'?' aria-current="step"':''}><i>${s.zustand==='fertig'?ic('fertig',22):''}</i><b>${esc(s.titel)}</b>${s.zustand==='jetzt'?'<small>Hier bist du</small>':''}</li>`).join('')}</ol>
  ${leisteHtml(rate)}</div>`}
-// Abläufe in kinder/lauf.js (je Art eine Funktion); was noch nicht fertig ist (KZ.4 bis KZ.6), zeigt einen ruhigen Satz statt eines Fehlers
-export const LAEUFE=['einstieg','pruefung','lektion'];
-// Was noch nicht fertig ist (KZ.3 bis KZ.6), zeigt einen ruhigen Satz statt eines Fehlers
+// Abläufe in kinder/lauf.js (je Art eine Funktion)
+export const LAEUFE=['einstieg','pruefung','lektion','spielen'];
+// Was noch nicht fertig ist (Aufgaben, KZ.6), zeigt einen ruhigen Satz statt eines Fehlers
 export const BALD={los:'Das kommt sehr bald. Dann fangen wir hier zusammen an.',pruefung:'Das kommt sehr bald. Dann machen wir hier weiter.',lektion:'Das kommt sehr bald. Dann lernst du hier Schritt für Schritt.',
- spielen:'Bald spielst du hier gegen einen freundlichen Gegner.',aufgaben:'Bald gibt es hier kleine Rätsel für dich.'};
+ aufgaben:'Bald gibt es hier kleine Rätsel für dich.'};
 export const baldHtml=({titel,satz,rate=1})=>`<div class="pg kd"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt" tabindex="-1">${esc(titel)}</h2><p class="kz-satz" id="kz-satz">${esc(satz)}</p>${leisteHtml(rate)}</div>`;
 
 // ---------- Rückfall auf die Sprachausgabe des Geräts, nur im Kinderzugang (Antwort kz-q1): Sätze ohne Clip spricht ausschließlich eine

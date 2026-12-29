@@ -1257,7 +1257,7 @@ function setSheet(){let fm='',such=false;const swOk='serviceWorker'in navigator&
   r.querySelector('[data-elite]').onclick=()=>{S.elite=S.elite===false;save();paint()};r.querySelector('[data-zv]').onclick=()=>{S.zv=S.zv=='tippen'?'auto':'tippen';save();paint()};r.querySelector('[data-ton]').onclick=()=>tonSheet();r.querySelector('[data-zug]').onclick=e=>Zu.verwalten({neu:e.currentTarget.dataset.zug=='neu'});const u=r.querySelector('[data-upd]');if(u)u.onclick=async()=>{such=true;fm='Ich suche …';paint();fm=await neueFassung(navigator.serviceWorker);such=false;paint()}},()=>{if(cur=='home'||cur=='lessons')tab(cur,0)})}
 $('#voice').onclick=tonSheet;$('#set').onclick=setSheet;vo();
 // KZ.2: Kinderzugang – eigene Startseite statt „Heute“ (jeder Weg über tab('home')), Stimme an, solange nichts gespeichert ist; KZ.3: Abläufe auf der Bühne über app()
-if(Zu.istKind(Zu.aktuell())){if(!('voice'in read()))S.voice=true;vo();PAGES.home=Ki.einrichten({S,save,vo,V,app:()=>({B,say,ask,acts,choose,input,pause,alive,start,tab,talk:$('#talk')})})}
+if(Zu.istKind(Zu.aktuell())){if(!('voice'in read()))S.voice=true;vo();PAGES.home=Ki.einrichten({S,save,vo,V,app:()=>({B,say,ask,acts,choose,input,pause,alive,start,tab,analyse,talk:$('#talk')})})}
 // Profil vom PC liegt in IndexedDB: vor dem ersten Bild laden, sonst sähe ladeMeine/abgleich kein Profil (bisMs 0) und nähme gedeckte Partien wieder auf
 Pr.linkLesen();const PRL=Pr.laden().catch(()=>{});await Promise.race([PRL,wait(4e3)]);
 // BE.28: Profil vom PC über den Link #profil=… bzw. höchstens stündlich; erst nach laden() (sonst gälte ein älteres als neu), wie die Datei ins Fehlertraining;
