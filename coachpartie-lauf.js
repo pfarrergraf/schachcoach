@@ -70,7 +70,7 @@ export async function vertiefen(ctx,stelle,quellen={},opt={}){const {B:Br,choose
     await halt()}}
   else if(w=='selbst'){sag(Co.FEST.selbst);const nr=+stelle.fen.split(' ')[5];
    const s=Co.runde({farbe:stelle.farbe,system:stelle.system??null,fen:stelle.fen},q,{rng:opt.rng,ende:nr+Co.K.SELBST_ZUEGE-1});
-   await spiele({...ctx,md:null},s,sag,ton,new Set,q,{zeile:false,raus:KNOPF.stelle,endeZug:Co.FEST.selbstEnde})}   // MA.3: keine Züge der Partie
+   await spiele({...ctx,md:null},s,sag,ton,new Set,q,{zeile:false,raus:KNOPF.stelle,endeZug:Co.FEST.selbstEnde,zugGesagt:true})}   // MA.3: keine Züge der Partie; ST.2: FEST.selbst hat zum Zug aufgefordert
   zurueck()}}
 
 // CO.11 (b): Plan und stärkerer Zug nebeneinander; A = urteil.abwaegen mit Tafel (A.text). Plan (eigener Aufbau, Aufbau des Gegners, was der
@@ -105,7 +105,8 @@ export async function abwaegenUeben(ctx,A,zug,opt={}){const {B:Br,ask,acts,choos
  const c=new Chess(A.fen),m0=c.move(A.stark);Br.set(c.fen(),{side,last:m0});sag(Co.FEST.selbst);
  for(const san of A.folge){const m=zugVon(c.fen(),san);if(!m)break;
   if(c.turn()!=side){await pause(650);alive();c.move(m.san);Br.set(c.fen(),{side,last:m});continue}
-  gefragt++;ask(`Dein Zug? (Zug ${c.fen().split(' ')[5]})`,'',gefragt>1?null:DEIN_ZUG);acts(ctx.hint?[[KNOPF.tipp,()=>ctx.hint(m.from)]]:[]);
+  gefragt++;ask(`Dein Zug? (Zug ${c.fen().split(' ')[5]})`,'',null);   // ST.2: FEST.selbst hat zum Zug aufgefordert, „Dein Zug?“ nur in der Schrift
+  acts(ctx.hint?[[KNOPF.tipp,()=>ctx.hint(m.from)]]:[]);
   const r=await ctx.input(side);alive();Br.can=null;acts([]);ask('');
   if(r?.m?.san==m.san)richtig++;else sag(Co.fuell(Co.FEST.zeigen,{best:m.san}),'trap');
   c.move(m.san);Br.set(c.fen(),{side,last:m})}
@@ -133,8 +134,8 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
  // co-q4: nach bester und gleich ohne Klick weiter, sobald der Satz gesprochen bzw. vorgeführt ist (ohne Ton nach der Lesezeit); ein Tipp
  // aufs Brett oder „Überspringen“ kürzt ab. offen = Stelle dieses Zugs: ihre Zeile (ohne „Weiter“) bleibt bis zum nächsten eigenen Zug
  // stehen; ein angetipptes Angebot (gew) hält den Ablauf an, vertieft und kehrt zum Brett von jetzt zurück
- // ST.2: „Dein Zug?“ spricht höchstens einmal je Runde, die Zugnummer nie
- let offen=null,gew=null,weck=null,zugGesagt=false;
+ // ST.2: „Dein Zug?“ spricht höchstens einmal je Runde, die Zugnummer nie; o.zugGesagt: schon gesagt (Selbst spielen, nach FEST.selbst)
+ let offen=null,gew=null,weck=null,zugGesagt=!!o.zugGesagt;
  const jetzt=()=>Br.set(s.fen,{side,last:letzter(s)}),zeigeOffen=()=>acts(Object.assign(angebote(offen,q).map(([t,k])=>[t,()=>{gew=k;weck?.()}]),{art:'reihe'}));
  const halte=async k=>{gew=null;await vertiefen(ctx,offen,q,{sag,ton,rng:o.rng,zuerst:k,heim:jetzt});alive()};
  const vonSelbst=async texte=>{offen=stelle();zeigeOffen();const tipp=()=>{ctx.ueberspring?.();weck?.()},el=Br.el;el?.addEventListener('pointerdown',tipp);
