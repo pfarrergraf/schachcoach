@@ -145,6 +145,11 @@ genommen, `app.js` um RU.4 +613 Byte gzip auf 49707 nachgezogen). Gate auf 52001
   Service Worker legt geladene Dateien ab; ganz offline ohne vorherigen Abruf fehlen Musterkarten und RU.4-Hilfe (die Übungen laufen ohne
   sie weiter). Entscheidung unter `wiring`.
 
+## 29.12. · Merge main (c0d4f1ae65)
+
+`git merge main` nach Merge-Notiz: Konflikt nur in `tests/te.test.mjs` (GRUND app.js), RU.4 +613 und zg-q1 +163 vereint (49870).
+Spur-Gate grün (969 Tests, check.mjs in Ordnung). `ready` = c0d4f1ae65.
+
 ## Nächster Schritt
 
 RU.11: Linien im Kofferpacken nach dem benennen, was der Gegner tut (kurzer deutscher Name aus dem Abzweigzug, höchstens 40 Zeichen, je
