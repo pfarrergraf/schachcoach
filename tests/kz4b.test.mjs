@@ -63,7 +63,6 @@ test('geraetStimme: endet immer – bei Fehler, bei stopp() und nach der Frist',
 test('Schalter je Zugang, Standard an; der erste Zugang bleibt ohne Rückfall',()=>{const st=speicher();
  assert.equal(K.geraetAn(st),true);K.geraetSetzen(false,st);assert.equal(K.geraetAn(st),false);assert.equal(st.m.get(Zu.sk(K.GERAET.schluessel)),'aus');
  K.geraetSetzen(true,st);assert.equal(K.geraetAn(st),true);
- // Gerätestimme nur in kinder/: die Dateien des ersten Zugangs bleiben frei davon (tests/voice.test.mjs), der Haken sitzt in einrichten()
- const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');assert.doesNotMatch(app,/speechSynthesis|ersatz/);
- assert.match(app,/Zu\.istKind\(Zu\.aktuell\(\)\)\?`<h3 class="sec">\$\{Ki\.GERAET\.titel\}/,'Schalter nur im Kinderzugang');
+ // Sprachausgabe des Geräts nur in kinder/ (tests/voice.test.mjs prüft die Wurzeldateien), der Haken sitzt in einrichten()
+ const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');assert.match(app,/data-geraet/,'Schalter im Ton-Blatt (nur Kinderzugang: tests/kz4b-sicht.mjs)');
  const ans=fs.readFileSync(new URL('../kinder/ansicht.js',import.meta.url),'utf8');assert.match(ans,/export function einrichten[^]*?V\.opt\.ersatz=G\.sprich/)});

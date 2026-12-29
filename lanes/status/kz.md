@@ -107,6 +107,10 @@
 - `tests/te.test.mjs` Zeile 159: Die Regex nagelte `localStorage.setItem('sc-kompetenz',…)` wörtlich fest; sie lässt jetzt
   auch `Zu.sk('sc-kompetenz')` zu. Nötig, weil der Schlüssel über zugang.js läuft; Absicht des Tests bleibt.
 
+- `app.js`, Ton-Blatt: Schalter „Gerätestimme“ (nur Kinderzugang, 2 Stellen). Geht über „nur, was für getrennte Zugänge nötig ist“
+  hinaus, ist aber die Vorgabe aus kz-q1 („in den Einstellungen des Kinderzugangs abschaltbar“). co arbeitet in app.js: vor dem
+  ready nach KZ.5 gegen main prüfen.
+
 ## Bekannte Grenzen
 
 - Ein Link `#plan=…` oder `#profil=…`, geöffnet während ein Kinderzugang aktiv ist, bleibt ungenutzt in der Adresse stehen

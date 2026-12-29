@@ -106,13 +106,13 @@ export const vorlesbar=t=>String(t??'').replace(/\b0-0-0\b/g,'lange Rochade').re
 export function stimme(l){const d=[...(l||[])].filter(v=>v?.localService===true&&/^de([-_]|$)/i.test(v.lang||''));
  const de=v=>/^de[-_]DE$/i.test(v.lang);return d.find(v=>de(v)&&v.default)||d.find(de)||d[0]||null}
 // sy: speechSynthesis, U: SpeechSynthesisUtterance; an(): Schalter; rate(): Tempo, beim Sprechen gelesen. sprich(t) → Promise<boolean>
-// (true: gesprochen); sie endet immer: Ende, Fehler, stopp() oder spätestens nach einer Frist, falls der Browser nichts meldet.
+// (true: gesprochen); akt hält die laufende Äußerung fest (Chrome räumt sie sonst weg, dann kommt kein onend). Sie endet immer: Ende, Fehler, stopp() oder spätestens nach einer Frist, falls der Browser nichts meldet.
 export function geraetStimme({sy=globalThis.speechSynthesis,U=globalThis.SpeechSynthesisUtterance,an=()=>true,rate=()=>1,frist=(s,r)=>4000+s.length*180/r}={}){
- if(!sy||typeof U!='function')return null;let offen=null;
+ if(!sy||typeof U!='function')return null;let offen=null,akt=null;
  const sprich=t=>{const s=vorlesbar(t),v=an()&&s?stimme(sy.getVoices?.()):null;if(!v)return Promise.resolve(false);offen?.(false);
-  return new Promise(res=>{const r=Math.max(.5,Math.min(3,+rate()||1));let uhr=0;const fertig=ok=>{if(offen!==fertig)return;offen=null;clearTimeout(uhr);res(ok)};offen=fertig;
+  return new Promise(res=>{const r=Math.max(.5,Math.min(3,+rate()||1));let uhr=0;const fertig=ok=>{if(offen!==fertig)return;offen=null;akt=null;clearTimeout(uhr);res(ok)};offen=fertig;
    const u=new U(s);u.voice=v;u.lang=v.lang;u.rate=r;u.onend=()=>fertig(true);u.onerror=()=>fertig(false);uhr=setTimeout(()=>{fertig(false);try{sy.cancel()}catch{}},frist(s,r));
-   try{sy.speak(u)}catch{fertig(false)}})};
+   akt=u;try{sy.speak(u)}catch{fertig(false)}})};
  const stopp=()=>{offen?.(false);try{sy.cancel()}catch{}};
  return{sprich,stopp}}
 
