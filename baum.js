@@ -130,7 +130,7 @@ export function baumZugInfo(B,id,san,{W=null,de=deStd}={}){const n=B.K[id],t=tie
    if(n.e.ok?.length)urteil=(urteil?urteil+'; ':'')+`gleichwertig: ${n.e.ok.map(de).join(', ')}`}}
  else if((n.a||[]).some(a=>norm(a.m)==norm(san))){eigen=true;const a=n.a.find(a=>norm(a.m)==norm(san));herkunft=`anderer Zweig${a.t?': '+a.t:''}`}
  else{const g=(n.g||[]).find(g=>norm(g.m)==norm(san));if(g){herkunft=anteilText({anteil:g.a??null,quelle:g.q||'H'})||(g.gm?'Zug aus Großmeisterpartien':herkunft);
-   if(g.c!=null){k=g.c<=10?'g':'s';urteil=g.k=='f'?`Fehler: ${bauern(g.c)} schwächer als der beste Zug`:g.c<=10?'gleichwertig mit dem besten Zug':`${bauern(g.c)} schwächer als der beste Zug`}
+   if(g.c!=null){k=g.c==0?'b':g.c<=10?'g':'s';urteil=g.k=='f'?`Fehler: ${bauern(g.c)} schwächer als der beste Zug`:g.c==0?'bester Zug':g.c<=10?'gleichwertig mit dem besten Zug':`${bauern(g.c)} schwächer als der beste Zug`}
    if(Number.isFinite(g.b))cp=B.seite=='w'?g.b:-g.b}}
  const text=`${nr}: ${herkunft}${urteil?' · '+urteil:''}${cp!=null?` · danach ${wertZahl(cp)}, ${wertWorte(cp)}`:''}`;
  const sprich=[sprichQ,k?URTEIL_SATZ[k]:'',cp!=null?wertSatz(cp):''].filter(Boolean).join(' ');
@@ -263,8 +263,9 @@ export function sparListeHTML(zl,de=deStd){if(!zl.length)return'';let o='<h3>Die
  zl.forEach((z,i)=>{if(i&&zl[i-1].buch&&!z.buch)o+=`<span class="be">Buch endet nach Zug ${Math.floor((z.ply-1)/2)+1}. Ab hier schlägt Stockfish die Züge vor.</span>`;
   const nr=z.ply%2==0?`${Math.floor(z.ply/2)+1}. `:i?'':`${Math.floor(z.ply/2)+1}… `;o+=`<button class="zg${z.buch?'':' sf'}${z.eigen?' ei':''}" data-i="${i}">${nr}${esc(de(z.san))}</button>`});
  return o+'</div><div class="zi sub" data-zi aria-live="polite"></div>'}
-function antippen(ctx,zl,side){const {B:Br,talk,say}=ctx,zi=talk.querySelector?.('[data-zi]'),bs=[...(talk.querySelectorAll?.('[data-i]')||[])];
- bs.forEach(b=>b.onclick=()=>{const z=zl[+b.dataset.i];Br.set(z.nach,{side,last:z.last});for(const x of bs)x.classList?.toggle('on',x===b);if(zi)zi.textContent=z.text;say?.(z.text,'',z.sprich)})}
+// Text in die Zeile unter der Liste, gesprochen über ctx.ton (keine neue Blase: say() kürzt #talk und verdrängt die Liste)
+export function antippen(ctx,zl,side){const {B:Br,talk}=ctx,zi=talk.querySelector?.('[data-zi]'),bs=[...(talk.querySelectorAll?.('[data-i]')||[])];
+ bs.forEach(b=>b.onclick=()=>{const z=zl[+b.dataset.i];Br.set(z.nach,{side,last:z.last});for(const x of bs)x.classList?.toggle('on',x===b);if(zi)zi.textContent=z.text;ctx.ton?.(z.sprich)})}
 // Sparring: Ablauf wie Kofferpacken (Zeigen, Fragen, Fehler zeigen). Verbucht über uebergabe() und ctx.save(). Rückgabe: Bilanz.
 export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts,input,choose,pause,alive,bar,de,talk,stand,kat,save}=ctx,side=B.seite,s=sparring(B,opt),t0=Date.now();
  const kopf=txt=>{talk.innerHTML=`<div class="bm"><h3>Sparring: ${esc(B.name)}</h3><div class="sub">${txt||''}</div></div>`};

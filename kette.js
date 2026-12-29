@@ -196,10 +196,12 @@ export const zugText=(a,plies,de)=>plies.map((p,i)=>(p.ply%2==0?(i?'  ':'')+`${p
 export function zugListeHTML(a,plies,de,{ende=null}={}){const th=a.L.th??a.zuege.length;let o='<div class="zl" aria-label="Züge zum Antippen">';
  plies.forEach((p,i)=>{const nr=p.ply%2==0?`${p.n}.\u00a0`:i?'':`${p.n}…\u00a0`;o+=`<button class="zg${p.ply<th?'':' sf'}" data-p="${p.ply}">${nr}${esc(de(p.san))}</button>`;
   if(ende&&p.ply==th-1&&th<a.zuege.length)o+=`<span class="be">${esc(ende.text)}</span>`});return o+'</div><div class="zi mut" data-zi aria-live="polite"></div>'}
-// Antippen aktivieren: Zug aufs Brett, Herkunft und Bewertung darunter und gesprochen. Ohne DOM (Tests) passiert nichts.
-function antippbar(ctx,a,{W=null,tiefe=18}={}){const {B,talk,say,de}=ctx,z=talk.querySelector?.('[data-zi]'),bs=[...(talk.querySelectorAll?.('[data-p]')||[])];
+// Antippen aktivieren: Zug aufs Brett, Herkunft und Bewertung in die Zeile darunter, gesprochen über ctx.ton (ohne neue Blase:
+// say() würde #talk kürzen und die Liste verdrängen). Rückgabe: Funktion zum Abschalten (vor dem Nachspielen). Ohne DOM passiert nichts.
+export function antippbar(ctx,a,{W=null,tiefe=18}={}){const {B,talk,de}=ctx,z=talk.querySelector?.('[data-zi]'),bs=[...(talk.querySelectorAll?.('[data-p]')||[])];
  bs.forEach(b=>b.onclick=()=>{const p=+b.dataset.p,i=zugInfo(a,p,W,{tiefe,de}),c=new Chess(a.fen[p]),m=c.move(a.zuege[p]);
-  B.set(c.fen(),{side:a.seite,last:m});for(const x of bs)x.classList?.toggle('on',x===b);if(z)z.textContent=i.text;say?.(i.text,'',i.sprich)})}
+  B.set(c.fen(),{side:a.seite,last:m});for(const x of bs)x.classList?.toggle('on',x===b);if(z)z.textContent=i.text;ctx.ton?.(i.sprich)});
+ return()=>{for(const b of bs){b.onclick=null;b.disabled=true}}}
 export const plyListe=(a,von,bis)=>{const o=[];for(let p=von;p<bis;p++)o.push({ply:p,san:a.zuege[p],eigen:a.eigen[p],n:zugNr(p),fen:a.fen[p]});return o};
 export const theorieZug=a=>Math.max(1,Math.ceil((a.L?a.L.th:a.th)/2));   // letzter Zug, der noch Theorie ist (danach Motorvorschlag)
 // Fortschrittsbalken: ein Kästchen je Etappe (5 Züge), gefüllt nach gelernter bzw. gesicherter Tiefe
@@ -230,9 +232,9 @@ export async function kettenLauf(ctx,id,{block=BLOCK.std,direktPruefung=false}={
   const s=st=koffer(idx,id,{block});B.set(a.fen[0],{side});
   while(s.phase!='fertig'){
    if(s.phase=='zeigen'){const b=s.neuerBlock();kopf(s,s.letzterFehler?`Noch einmal der Block, Zug ${b.von} bis ${b.bis}.`:`Block: Zug ${b.von} bis ${b.bis}.`,zugListeHTML(a,b.plies,de,{ende:be}));
-    B.set(a.fen[endePly(a,b.von-1)],{side});ask(s.letzterFehler?`Noch einmal Zug ${b.von} bis ${b.bis}. Schau genau hin.`:`Zug ${b.von} bis ${b.bis}. Merk dir die Züge.`,'',s.letzterFehler?'Schau noch einmal genau hin.':'Schau zu und merk dir die Züge.');line?.('');say(zugText(a,b.plies,de),'',null);
+    B.set(a.fen[endePly(a,b.von-1)],{side});ask(s.letzterFehler?`Noch einmal Zug ${b.von} bis ${b.bis}. Schau genau hin.`:`Zug ${b.von} bis ${b.bis}. Merk dir die Züge.`,'',s.letzterFehler?'Schau noch einmal genau hin.':'Schau zu und merk dir die Züge.');line?.('');   // Zugliste steht antippbar im Kopf (RU.9)
     if(!hinweis&&th<a.laenge&&b.bis>th){hinweis=true;say(be.text,'',be.sprich)}   // RU.9: Buchende mit Bewertung und Tiefe
-    await spiel(b.plies);antippbar(ctx,a,{W,tiefe});await choose([['Ich habe sie',1,1]]);alive();s.letzterFehler=null;s.starten();B.set(a.fen[0],{side});ask(`Spiele alles von vorn bis Zug ${s.ziel}.`)}
+    await spiel(b.plies);const aus=antippbar(ctx,a,{W,tiefe});await choose([['Ich habe sie',1,1]]);aus();alive();s.letzterFehler=null;s.starten();B.set(a.fen[0],{side});ask(`Spiele alles von vorn bis Zug ${s.ziel}.`)}
    const x=s.schritt();
    if(x.art!='ende'){await zugSpielen(ctx,s,x,true);continue}
    if(x.art=='ende'){bar?.(1);acts([]);kofferVerbuchen(stand,idx,id,s.ergebnis());save?.();

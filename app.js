@@ -856,7 +856,7 @@ async function stepItem(it,se){if(it.typ=='kapitel'){const t0=Date.now();await k
  if(it.typ=='blitz'){await musterblitz(se);return{}}
  if(it.typ=='plan'){const t0=performance.now(),r=await tue(it.x);alive();se.zugabe((performance.now()-t0)/1e3);pruefPlan();return{idee:r?.idee}}   // BE.19: Fehlerkarte der Kur
  if(it.typ=='baum'){const T=await baumHol(it.farbe);alive();if(T){const t0=Date.now();await Bm.baumSparring(ctxB(),T,bOpt());alive();se.zugabe((Date.now()-t0)/1e3)}return{}}
- if(it.typ=='kette'){const t0=Date.now(),r=await Kt.pruefen(ctxK(),it.linie);alive();se.zugabe((Date.now()-t0)/1e3);
+ if(it.typ=='kette'){await lwert();const t0=Date.now(),r=await Kt.pruefen(ctxK(),it.linie);alive();se.zugabe((Date.now()-t0)/1e3);
   const v=await choose([...(r.tiefe<r.von?[['Fehler wiederholen','f',r.tiefe<it.tiefe]]:[]),...(r.tiefe<it.tiefe?[['Block noch einmal lernen','l']]:[]),['Weiter','x',r.tiefe>=it.tiefe]]);alive();
   if(v=='f'){const t1=Date.now();await Kt.fehlerRunde(ctxK(),it.linie,r);alive();se.zugabe((Date.now()-t1)/1e3);await choose([['Weiter','x',1]]);alive()}
   if(v=='l'){const t1=Date.now();await Kt.kettenLauf(ctxK(),it.linie,{block:S.kblock||5});alive();se.zugabe((Date.now()-t1)/1e3);await choose([['Weiter','x',1]]);alive()}return{}}
@@ -869,7 +869,7 @@ const inRep=g=>S.rep?!!S.rep[g]:REP.includes(g);
 const gname=g=>g.replace(/ \((Weiß|Schwarz)\)$/,'');
 function setRep(g,v){S.rep??=Object.fromEntries([...new Set(LESSONS.map(l=>l.group))].map(x=>[x,REP.includes(x)]));S.rep[g]=v;save()}
 // ---------- Kofferpacken (kette.js): Eröffnungslinien in wachsenden Blöcken lernen
-const ctxK=()=>({B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,idx:IDX,wert:D.lw||null,save,hint:sq=>B.hint(sq)});
+const ctxK=()=>({B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,idx:IDX,wert:D.lw||null,ton:v=>{if(S.voice&&v){V.hush();V.talk(v)}},save,hint:sq=>B.hint(sq)});
 // RU.9: linien-wert.json (Spur bt, docs/buch-und-engine.md) ist freiwillig; fehlt sie, zeigt kette.js/baum.js nur, was linien.json und repertoire.json hergeben
 const lwert=()=>'lw' in D?Promise.resolve(D.lw):load('linien-wert.json').then(v=>D.lw=v,()=>D.lw=null);
 const SZ=g=>/^Sizilianisch: (Beschleunigter Drache|gegen Nebenvarianten)/.test(g);   // Sizilianisch im Kofferpacken = Beschleunigter Drache + Nebenvarianten
@@ -931,7 +931,7 @@ async function baumHol(farbe){await lernen();const d=await repDaten();await lwer
 let BG=null;const begl=async()=>{if(BG)return BG;const d=await repDaten(),b=await need('begleiter','begleiter.json',null);if(d&&b)BG=Bg.begleiter(BM.weiss||Bm.baum(d,'weiss'),b);return BG};
 // BE.23: Gegnerplan und Pläne stehen als Ganzes in begleiter.json (tools/stimme.mjs, Paket begleiter) und sprechen; Sätze mit Zug oder Zahl bleiben stumm
 const BGK={droht:'trap',ueblich:'stat'},BGV=new Set(['gegnerplan','plan']),begleite=(G,sans,o)=>Ln.begleitung(Bg.eintrag(G,sans),{modus:'coach',darf:Bg.darf,de,...o})?.saetze.map(x=>({t:x.t,cls:BGK[x.k]||'',v:BGV.has(x.k)||BE.includes(x.t)?x.t:null}))||[];
-const ctxB=()=>{const gesagt=new Set;return{B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,save,hint:sq=>B.hint(sq),idx:IDX,wert:D.lw||null,imRep:inRep,// RU.9: Buch und Engine
+const ctxB=()=>{const gesagt=new Set;return{B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,save,hint:sq=>B.hint(sq),idx:IDX,wert:D.lw||null,imRep:inRep,ton:v=>{if(S.voice&&v){V.hush();V.talk(v)}},// RU.9: Buch und Engine
  widerlege:(fen,san)=>{const m=Wl.zug(fen,san);return m?rechnend(()=>wlFolge(m.after)).catch(()=>null):null},// RU.3: Folge eines falschen Zugs auf der Muster-Karte
  begleite:(farbe,sans)=>farbe=='weiss'&&BG?begleite(BG,sans,{stufe:S.help,zug:false,gesagt}):[]}};
 function bmKnopf(side){const f=FB[side],st=LZ?Bm.baumStatus(LZ,f):null;

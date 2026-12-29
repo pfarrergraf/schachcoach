@@ -131,3 +131,27 @@ test('Mein Repertoire: Übersicht je System der Farbe, nur Systeme im Repertoire
  const u=Bm.buchUebersicht({idx,imRep:g=>g=='Londoner System (Weiß)'},BW);assert.deepEqual(u.map(x=>x.id),['london']);
  const s=Bm.buchUebersicht({idx},BS);assert.ok(s.every(x=>x.seite=='b')&&s.length==D.systeme.filter(x=>x.seite=='b').length);
  const h=Bm.ubHTML(u);assert.match(h,/Buch und Engine je System/);assert.ok(h.includes(u[0].text.replace(/</g,'&lt;')));assert.equal(Bm.buchUebersicht({},BW).length,0)});
+
+// ---------- Antippen mit DOM-Attrappe: Text nur in die Zeile [data-zi], gesprochen über ctx.ton, keine Blase über say()
+function dom(html){const knoepfe=[...html.matchAll(/data-(p|i)="(\d+)"/g)].map(m=>({dataset:{[m[1]]:m[2]},onclick:null,disabled:false,classList:{toggle(){}}})),zi={textContent:''};
+ return{talk:{innerHTML:html,querySelector:s=>s=='[data-zi]'&&/data-zi/.test(html)?zi:null,querySelectorAll:s=>knoepfe.filter(k=>s=='[data-p]'?'p' in k.dataset:'i' in k.dataset)},knoepfe,zi}}
+test('Kofferpacken: Antippen zeigt den Zug, schreibt Herkunft in die Zeile, spricht über ton, nicht über say; danach abschaltbar',()=>{
+ const a=K.auf(idx,'london-h'),{talk,knoepfe,zi}=dom(K.zugListeHTML(a,K.plyListe(a,0,20),s=>s,{ende:K.buchende(a)}));let brett=null;const ton=[],say=[];
+ const aus=K.antippbar({B:{set:(f,o)=>{brett=[f,o]}},talk,de:s=>s,say:(...x)=>say.push(x),ton:v=>ton.push(v)},a,{tiefe:TIEFE});
+ const k=knoepfe.find(b=>b.dataset.p=='15');k.onclick();const i=K.zugInfo(a,15,null,{tiefe:TIEFE});
+ assert.equal(brett[0],a.fen[16]);assert.equal(brett[1].last.san,a.zuege[15]);assert.equal(zi.textContent,i.text);assert.deepEqual(ton,[i.sprich]);assert.equal(say.length,0,'keine Blase');
+ aus();assert.ok(knoepfe.every(b=>b.onclick==null&&b.disabled),'während des Nachspielens nicht antippbar')});
+test('Sparring: Antippen der Partie-Zugliste spricht über ton, nicht über say',()=>{
+ const p=['d4','d5','Bf4'],hist=[];let id=BW.wurzel;const c=new Chess;for(const m of p){hist.push({id,san:m,fen:c.fen()});c.move(m);id=Bm.finde(BW,hist.map(h=>h.san))}
+ const zl=Bm.sparZuege(BW,hist,{de:s=>s}),{talk,knoepfe,zi}=dom(Bm.sparListeHTML(zl,s=>s));const ton=[],say=[];let brett=null;
+ Bm.antippen({B:{set:f=>{brett=f}},talk,say:(...x)=>say.push(x),ton:v=>ton.push(v)},zl,'w');knoepfe[1].onclick();
+ assert.equal(brett,zl[1].nach);assert.equal(zi.textContent,zl[1].text);assert.deepEqual(ton,[zl[1].sprich]);assert.equal(say.length,0);
+ assert.match(zl[1].text,/^1…\sd5: .*bester Zug/,'Gegnerzug ohne Kosten heißt bester Zug')});
+
+// ---------- Echte linien-wert.json (Spur bt): nur wenn sie da ist. Sonst fiele die Anzeige nach dem Merge still auf „am Linienende“ zurück.
+const WERT=new URL('../linien-wert.json',import.meta.url);
+test('linien-wert.json (falls vorhanden): passt zu jeder Linie, Buchende mit Bewertung, jeder Zug lesbar, Stockfish-Züge mit zweitbestem',{skip:!fs.existsSync(WERT)&&'linien-wert.json noch nicht da (Spur bt)'},()=>{
+ const W=JSON.parse(fs.readFileSync(WERT));
+ for(const L of alle){const a=K.auf(idx,L.id);assert.ok(K.werte(W,L),L.id+': Werte fehlen oder veraltet');const b=K.buchende(a,W);assert.equal(b.wo,'buch',L.id);assert.ok(Number.isFinite(b.cp));
+  for(let p=0;p<a.zuege.length;p++){const i=K.zugInfo(a,p,W);assert.ok(i.urteil,`${L.id} ${p}`);if(L.q[p]=='S'&&W.linien[L.id].h[p][3])assert.match(i.urteil,/zweitbester|gleichwertig|besser/)}}
+ const B=Bm.baum(R,'weiss'),id=Object.keys(B.K).find(i=>B.K[i].e&&W.baum?.weiss?.[i]);if(id)assert.ok(Bm.baumZugInfo(B,id,B.K[id].e.m,{W}).urteil)});
