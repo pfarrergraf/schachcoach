@@ -184,9 +184,10 @@ Object.assign(FEST,{
 export function zugSatz(fen,san){const m=Wl.zug(fen,san);if(!m)return null;const b=Wl.bausteine(fen,m.san,null,false);
  return b.length?Wl.satz({fen,san:m.san,b}):Wl.stillSatz(fen,m.san)}
 // Drohung nach einem Zug (Stellung nach, der Gegner des Ziehenden ist am Zug): was der Ziehende als Nächstes spielte, wenn die andere
-// Seite nichts täte – Matt, Schlag auf eine hängende Einheit (mit Schach vor ohne), sonst null. -> SAN oder null
+// Seite nichts täte – Matt, Schlag auf eine hängende Einheit (mit Schach vor ohne; bei gleichem Gewinn mit der billigeren Figur:
+// …Sxe5 statt …Dxe5, wenn e5 einmal gedeckt ist), sonst null. -> SAN oder null
 export function drohung(nach){const n=Bg.nullzug(nach);if(!n)return null;let best=null,bw=0;
- for(const d of new Chess(n).moves({verbose:true})){const w=d.san.endsWith('#')?99:d.captured&&Wl.haengt(n,d)?Bg.WERT[d.captured]+(d.san.endsWith('+')?.5:0):0;
+ for(const d of new Chess(n).moves({verbose:true})){const w=d.san.endsWith('#')?99:d.captured&&Wl.haengt(n,d)?Bg.WERT[d.captured]+(d.san.endsWith('+')?.5:0)-Bg.WERT[d.piece]/100:0;
   if(w>bw){bw=w;best=d.san}}
  return best}
 // Absicht eines Gegnerzugs (fen = Stellung davor): die Drohung, sonst die Bausteine des Zugs -> Text oder null. Nennt nie den eigenen Zug.

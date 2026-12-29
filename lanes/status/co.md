@@ -69,9 +69,9 @@
 - **CO.9 a–e erledigt, f wartet auf Spur zg** (ff00de1, 7b6754e; Pflichtfall Folge „London 6: Nicht im Autopilot spielen“ → „Selbst üben“,
   Variante Springer nach b4). (a) Jeder richtige eigene Zug mit Grund: Notiz der Übung (Erklärung `t` der Lektion, Satz des Folge-Stücks,
   das mit dem Zug endet; aus allen Ketten der Folge), sonst Warum, sonst `zugSatz` (Bausteine/stiller Satz aus `widerlegung.js`:
-  „Ld2 greift die Dame auf b4 an.“, „Sf3 deckt den Bauern auf e5.“); bei Wiederholung im selben Lauf nur der Kopf (`satz(o, bekannt)`).
+  „Ld2 greift die Dame auf b4 an.“, „Sf3 deckt den Bauern auf e5.“); bei Wiederholung im selben Lauf nur der Kopf (`satz(o, bekannt)`), nach einem Fehlversuch an der Stelle alles.
   (b) Nach jedem Gegnerzug Absicht/Drohung in der Lage: Notiz ohne ankündigende Sätze (`ohneAnkuendigung`), sonst `drohung`
-  (Nullzug: Matt oder Schlag auf Hängendes, Schach vor ohne: „Sb4 droht …Sxc2+.“), sonst Bausteine; nach dem Bestehen „Die Falle war
+  (Nullzug: Matt oder Schlag auf Hängendes, Schach vor ohne, bei Gleichstand die billigere Figur: „Sb4 droht …Sxc2+.“, „De7 droht …Sxe5.“), sonst Bausteine; nach dem Bestehen „Die Falle war
   Lc3.“ mit dem Satz der Folge bzw. `w` der Lektion (`war`). (c) `falleAusFolge` führt die gewählte Kette über den Baum hinaus bis zum
   ersten als Fehler markierten eigenen Zug: Pflichtfall jetzt bis …Da3 Sdb5 …Da5 a3. (d) Fehler: Folge Zug für Zug auf dem Brett mit
   Satz je Gegnerzug, dann „h3 übersieht die Drohung …Sxc2+.“ (`mehrSaetze(m, drohung)`). (e) Abschluss je Abweichung ein Satz

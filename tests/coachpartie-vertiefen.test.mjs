@@ -43,6 +43,7 @@ test('CO.9 (b): nach jedem Gegnerzug ein Satz zur Absicht oder Drohung, ohne den
  for(const [nr,l] of Object.entries(lagen))if(+nr>1)assert.ok(l.length>=2&&l[l.indexOf(l.find(t=>t.startsWith('Der Gegner spielt')))+1],'ohne Absicht in Zug '+nr+': '+l.join(' | '));
  assert.ok(lagen[7].includes('Jeder dritte Gegner auf deiner Stufe spielt so weiter. Er will auf c2 einschlagen.'),lagen[7].join(' | '));
  assert.ok(lagen[3].includes('Nc6 droht …Nxe5.'),lagen[3].join(' | '));
+ assert.ok(lagen[4].includes('Qe7 droht …Nxe5.'),'die billigere Figur schlägt: '+lagen[4].join(' | '));
  assert.ok(lagen[6].includes('Qxb2 droht …Qxa1.'),lagen[6].join(' | '));
  assert.ok(lagen[8].includes('Er verjagt den Springer.'),'die Notiz bleibt ohne ihre Frage');
  for(const l of Object.values(lagen))for(const t of l)assert.ok(!/Falle|\?$|wichtigste Moment|Musst du/.test(t)||t==Co.FEST.lageFehler,'kündigt an: '+t);
@@ -83,7 +84,7 @@ function schein(zuege,knoepfe){const log=[],Q=[...zuege],K=[...knoepfe];
 
 test('CO.9 im Ablauf: Folge auf dem Brett mit Sätzen, „übersieht“, bei Wiederholung kurz',async()=>{
  const z=eigene(v1),i=z.indexOf('Nd4'),W=Co.KNOPF_FALLE.nochmal;
- const ctx=schein([...z.slice(0,i),'h3',...z.slice(i),...z],[KNOPF.zurueck,W,KNOPF.fertig]);
+ const mitH3=[...z.slice(0,i),'h3',...z.slice(i)],ctx=schein([...mitH3,...mitH3],[KNOPF.zurueck,W,KNOPF.zurueck,KNOPF.fertig]);
  const e=await fallenLauf(ctx,falle,{baum,mensch,rechne},{rng:()=>0,varianten:[v1]});
  assert.deepEqual(e.alle.map(a=>a.bestanden),[true,true]);
  const L=ctx.log,S=L.filter(x=>x.art=='say').map(x=>x.t);
@@ -95,6 +96,7 @@ test('CO.9 im Ablauf: Folge auf dem Brett mit Sätzen, „übersieht“, bei Wie
  assert.ok(L.findIndex(x=>x.art=='choose'&&x.k==KNOPF.zurueck)>u);
  assert.ok(S.includes('Zug 7, h3: Schwarz gewinnt die Dame und einen Bauern für einen Springer; richtig war Sd4.'),S.join('\n'));
  assert.ok(S.includes('Die Falle war Lc3.'));
- // Gründe guter Züge nur beim ersten Mal; in der zweiten Runde nur der Kopf
- assert.equal(S.filter(t=>t.includes('Der Springer deckt c2.')).length,1);
+ // Gründe guter Züge nur beim ersten Mal, in der zweiten Runde nur der Kopf; nach einem Fehlversuch an der Stelle aber alles
+ assert.equal(S.filter(t=>t.includes('Sf3 deckt den Bauern auf e5.')).length,1);
+ assert.equal(S.filter(t=>t=='Das ist der Zug deines Repertoires. Der Springer deckt c2.').length,2);
  assert.ok(S.filter(t=>t==Co.FEST.haupt).length>=5,'zweite Runde kurz')});

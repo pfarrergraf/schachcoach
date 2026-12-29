@@ -40,7 +40,8 @@ async function spiele(ctx,s,sag,ton,bekannt){const {B:Br,ask,acts,choose,pause,a
    if(!m){s.beende();ask('');sag(Co.FEST.endeWunsch);return}
    ask('');const r=await s.antworte(m.san);alive();const u=r.urteil;
    // das Urteil jeder Antwort genau einmal; zeigt der Coach nach dem zweiten Versuch den Zug, nicht denselben Satz noch einmal
-   const st=Co.satz(u,bekannt);if(!(r.aktion=='zeigen'&&u.satz==gesagt))sag(st,KLASSE[u.stufe]??'');gesagt=u.satz;
+   // nach einem Fehlversuch an der Stelle alles, sonst ohne die schon gesagten Gründe guter Züge
+   const st=Co.satz(u,v>0?null:bekannt);if(!(r.aktion=='zeigen'&&u.satz==gesagt))sag(st,KLASSE[u.stufe]??'');gesagt=u.satz;
    if(u.stufe=='bester'||u.stufe=='gleich')for(const g of u.gruende)bekannt.add(g.text);
    if(r.aktion=='nochmal'){
     // die Folge auf dem Brett (der eigene Zug steht schon), dazu nur, was die Kurzfassung noch nicht gesagt hat
