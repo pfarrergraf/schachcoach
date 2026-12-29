@@ -1,7 +1,7 @@
 {
   "lane": "vt",
-  "ready": "f84abe059b68455f0609e7eea00fafedf950b96c",
-  "ready_base": "0a1b8c9b1e0c464a8a647f48a5aee2f46446d9fa",
+  "ready": "79bd20f8664a89496e7efc47312868d44becdeb0",
+  "ready_base": "d850606304ef89436c9ca970c91985565a69e711",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -11,10 +11,10 @@
     "Hinweis, kein Muss: vertiefung.json ist durch das neue Feld moegl (VT.8 a, Werte aller Züge an jeder Frage) von 14 kB auf 104 kB gewachsen (gzip 35 kB) und wird in app.js beim Start für registriere geladen. Falls das stört: moegl in eine eigene Datei, die erst „Mehr wissen“ lädt (Laden in app.js, Liste in sw.js) – sag Bescheid, dann baue ich das Werkzeug und Vt.daten um."
   ],
   "questions": [],
-  "next": "VT.8 (f): Name bleibt innerhalb eines Eintrags (Zugweg) – „Englund-Gambit“ darf nicht durch Zugumstellung zu „Nimzowitsch-Verteidigung, Kennedy Variante, Hammer Gambit“ werden; Namen in vertiefung.js (nameText/namenTexte, E.name) und tools an den Zugweg des Eintrags binden, Test mit Pflichtfall 1.d4 e5 2.dxe5 Sc6 3.Lf4. Danach (c) zweite Ebene „Hier weiter vertiefen“ (Vorrat, sonst Werkzeug), (d) häufige Fehler des Gegners in der Verwertung, (e) eigene Fallen und Mattbilder zuerst; dann VT.6 Browser 390x844, VT.7 Doku. VT.8 erst abhaken, wenn (a)–(g) fertig. Vl.ausspielen an die Coach-Partie anschließen: eigene Scheibe nach VT.8. Fertig: (a) Urteil/Wiederholung, (b) keine leeren Sätze, (g) Titel des Wegs über den Fragen (rahmen/S.zeige setzen line(titel), S.ende leert).",
+  "next": "VT.8 (c): zweite Ebene „Hier weiter vertiefen“ – je Antwort des Gegners nach dem eigenen Zug seine 2–3 wahrscheinlichsten nächsten Züge und die eigene Antwort, bis Zug 8–10 oder Vorteil greifbar (Quelle: Vorrat der Spur vr – prüfen, ob vorrat.js/vorrat/<system>.json auf main liegt –, sonst eigene Rechnung in tools/vertiefung.mjs); Namen tieferer Einträge mit Vt.nameImEintrag(O, <Weg des Elterneintrags>, <Weg>). Danach (d) häufige Fehler des Gegners in der Verwertung, (e) eigene Fallen und Mattbilder zuerst; dann VT.6 Browser 390x844, VT.7 Doku. VT.8 erst abhaken, wenn (a)–(g) fertig. Vl.ausspielen an die Coach-Partie anschließen: eigene Scheibe nach VT.8. Fertig: (a), (b), (f) Vt.nameImEintrag, (g). app.js-Budget: TE.7 (tests/te.test.mjs GRUND) lässt kaum Luft, jede app.js-Zeile kostet.",
   "round": {
-    "turns": 14,
-    "minutes": 12,
-    "account": "c1"
+    "turns": 40,
+    "minutes": 25,
+    "account": "c3"
   }
 }
