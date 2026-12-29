@@ -1,0 +1,125 @@
+{
+ "v": 1,
+ "id": "slaw",
+ "gruppe": "Slawisch (Schwarz)",
+ "paket": "0665a9125d1eac65",
+ "folgen": [
+  {
+   "id": "vr-slaw-1",
+   "gruppe": "Slawisch (Schwarz)",
+   "side": "b",
+   "titel": "Slawisch: Vorsicht im 5. Zug",
+   "kurz": "Weiß gewinnt einen Bauern",
+   "teile": [
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 e4",
+     "z": [
+      "Schau dir diese Stellung genau an.",
+      [
+       "e6",
+       "Das ist ein Fehler. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "?"
+       }
+      ],
+      [
+       "e5 Nd5 Bxc4",
+       "Weiß gewinnt einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 e4",
+     "z": [
+      [
+       "Be6",
+       "Das ist ein grober Fehler. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Ng5 Bg4 f3 Bc8 Bxc4",
+       "Weiß gewinnt einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 e4",
+     "z": [
+      [
+       "Nbd7",
+       "Das ist ein grober Fehler. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ],
+      [
+       "Bxc4",
+       "Weiß gewinnt einen Bauern."
+      ]
+     ]
+    },
+    {
+     "k": "So geht es richtig",
+     "s": "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 e4",
+     "z": [
+      [
+       "b5",
+       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       {
+        "a": "b7b5"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 e4 e6",
+     "z": [
+      [
+       "",
+       "Prüf vor jedem Zug, welche Figuren der Gegner danach angreifen kann.",
+       {
+        "a": "e4e5r"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "rnbqkb1r/pp2pppp/2p2n2/8/2pPP3/2N2N2/PP3PPP/R1BQKB1R b KQkq -",
+    "w": [
+     0,
+     24
+    ],
+    "z": [
+     {
+      "m": "e6",
+      "d": 153,
+      "t": 23,
+      "a": 0.165,
+      "n": 17
+     },
+     {
+      "m": "Be6",
+      "d": 179,
+      "t": 23,
+      "a": 0.0485,
+      "n": 5
+     },
+     {
+      "m": "Nbd7",
+      "d": 190,
+      "t": 23,
+      "a": 0.0291,
+      "n": 3
+     }
+    ]
+   }
+  }
+ ]
+}
