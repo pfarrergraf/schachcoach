@@ -1043,12 +1043,12 @@ const erklaereZug=(fen,san)=>{const k=K?.karten.get(Ln.zugId(fen,san));return k?
 // Zugkarte: Stellung, Ziel, Zug eingeben. Die Note ergibt sich aus Richtigkeit und Zeit (Ln.antwort).
 async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
  if(v){B.set(v.fen,{side});const c=new Chess(v.fen);for(const z of v.zuege){await pause(450);last=c.move(z);B.set(c.fen(),{last});tick()}}else B.set(k.fen,{side});
- ask(Ln.zielText(k),'',null);const t0=performance.now(),E=Ln.erklaerung(k,LESSONS,D.warum),W=E?.w,nz=new Set;let tipp=false,ok=null,schwer=false,falsch=0,sek=null,idee=false,zug=null;const wc=new Map();
+ const zl=k.ziel.filter(z=>!/^kette:/.test(z.l)).slice(0,2).map(z=>z.titel.replace(/\.$/,'')+'.');ask(Ln.zielText(k),'',[zl.length?'Ziel: '+zl.join(' '):'Dein Zug.',k.mehrdeutig&&'In anderen Lektionen ist hier ein anderer Zug das Ziel.'].filter(Boolean).join(' '));const t0=performance.now(),E=Ln.erklaerung(k,LESSONS,D.warum),W=E?.w,nz=new Set;let tipp=false,ok=null,schwer=false,falsch=0,sek=null,idee=false,zug=null;const wc=new Map();
  // RU.4 (ruKarte, nur in Stellungen des Repertoires): Tipp in Stufen, Verwechslung, kurzer Unterschied. typeof: te.test.mjs prüft zugKarte losgelöst
  const R=typeof ruKarte=='function'?await ruKarte(k):null;alive();
  for(;;){acts([['Tipp',()=>{tipp=true;if(R)R.tipp();else B.hint(new Chess(k.fen).move(k.soll).from)}]]);const{m}=await input(side);alive();acts([]);sek??=(performance.now()-t0)/1e3;
   const r=Ln.bewerte(k,m.san,{book:D.book});
-  if(r.urteil=='richtig'||r.urteil=='ok'){ok??=true;zug=m.san;ask('');if(r.urteil=='ok'){say(`${de(m.san)}. ${r.text||'Auch gut.'} Das Ziel hier: ${de(k.soll)}.`,'good');if(W)say(de(W.warum),'');else if(E?.t)say(`${de(k.soll)}. ${E.t}`)}else if(W)say(de(W.warum),'good');else say(`${de(m.san)}. ${E?.t||'Richtig.'}`,'good');
+  if(r.urteil=='richtig'||r.urteil=='ok'){ok??=true;zug=m.san;ask('');if(r.urteil=='ok'){say(`${de(m.san)}. ${r.text||'Auch gut.'}`,'good');say(`Das Ziel hier: ${de(k.soll)}.`);if(W)say(de(W.warum),'');else if(E?.t)say(`${de(k.soll)}. ${E.t}`)}else if(W)say(de(W.warum),'good');else say(`${de(m.san)}. ${E?.t||'Richtig.'}`,'good');
    // TE.10: Eintrag aus warum.json geht vor t; BE.23: seine Sätze (warum, nicht, plan) sprechen, tools/stimme.mjs vertont sie (Paket warum)
    if(W)for(const n of W.nicht||[])if(!nz.has(n.m))say(de(n.s),'stat');
    if(E?.idee&&!idee)say(`Die Idee: ${E.idee}`,'stat',null);if(W?.plan?.s)say(de(W.plan.s),'stat');else if(E?.plan.length)say(`Als Nächstes: ${E.plan.map(p=>p.replace(/^(\d+[.…])(.+)$/,(_,n,z)=>n+de(z))).join(', dann ')}.`,'stat',null);if(E?.ende)say(E.ende,'stat');if(R){await R.richtig();alive()}break}
@@ -1056,11 +1056,11 @@ async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
   ok=false;falsch++;const ms=[];if(r.folge){const d=new Chess(m.after);for(const s of r.folge.split(' ').filter(Boolean)){try{ms.push(d.move(s))}catch{break}}}
   let zeig=false,wl=false;const V=R&&!r.text?await R.falsch(m):null;alive();const nw=!r.text&&!V&&W?.nicht?.find(n=>n.m==m.san);if(r.text)say(r.text,'trap');
   else if(V){zeig=V.art=='auch';if(V.folge){const d=new Chess(m.after);for(const s of V.folge){try{ms.push(d.move(s))}catch{break}}if(V.ergebnis)say(de(V.ergebnis),'')}}   // RU.4: Zug einer ähnlichen Stellung
-  else if(nw){nz.add(nw.m);say(de(nw.s),nw.cp<50?'':'trap',null);if(nw.cp<50)zeig=true;else{const d=new Chess(m.after);for(const s of nw.f||[]){try{ms.push(d.move(s))}catch{break}}}}
+  else if(nw){nz.add(nw.m);say(de(nw.s),nw.cp<50?'':'trap');if(nw.cp<50)zeig=true;else{const d=new Chess(m.after);for(const s of nw.f||[]){try{ms.push(d.move(s))}catch{break}}}}
   else{// TE.9: kein Lektionstext, Stockfish vergleicht mit dem Sollzug. Nie „bester Zug“ behaupten.
    const SPIELBAR=50,MATT=8500,s=new Chess(k.fen).move(k.soll),[a,b]=new Chess(m.after).isGameOver()?[[],[]]:await Promise.all([m.after,s.after].map(f=>analyse(f,{ms:300}).catch(sonst([]))));alive();
    const x=a[0],y=b[0],loss=x&&y?x.cp-y.cp:null;
-   if(loss!=null&&loss<SPIELBAR){zeig=true;say(`${de(m.san)}. Spielbar${loss<=-30?', Stockfish wertet ihn sogar höher':''}. Das Repertoire nimmt hier: ${de(k.soll)}.`);if(W)say(de(W.warum),'');else if(E?.t)say(`${de(k.soll)}. ${E.t}`)}
+   if(loss!=null&&loss<SPIELBAR){zeig=true;say(`${de(m.san)}. ${loss<=-30?'Spielbar, Stockfish wertet ihn sogar höher':'Spielbar'}. Das Repertoire nimmt hier: ${de(k.soll)}.`);if(W)say(de(W.warum),'');else if(E?.t)say(`${de(k.soll)}. ${E.t}`)}
    else if(x)wl=[`${de(m.san)} ist es nicht.${loss!=null&&Math.abs(x.cp)<MATT&&Math.abs(y.cp)<MATT?` Gegenüber dem Lektionszug kostet das etwa ${(loss/100).toFixed(1).replace('.',',')} Bauern.`:''}`,'trap',`${de(m.san)}. Das ist es nicht.`]
    else say(`${de(m.san)} ist es nicht.`,'trap',`${de(m.san)}. Das ist es nicht.`)}
   await (wl?widerlegt(m,{fen:k.fen,last},{urteil:true,vorab:wl,c:wc}):wrongShow(m,ms,{fen:k.fen,last}));alive();if(zeig){const t=new Chess(k.fen).move(k.soll);B.arrows([[t.from,t.to]])}
