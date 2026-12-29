@@ -1,0 +1,19 @@
+{
+  "lane": "ke",
+  "ready": null,
+  "done": false,
+  "waits_on": [],
+  "questions": [],
+  "wiring": [
+    "Keine Änderung an Shared Files nötig. TASKS.md ausschließlich KE.1 abgehakt.",
+    "Datenvertrag KE.1: kurse/plan/eroeffnungen.json hat v, stand, quelle, auswahl und kurse (20 Einträge); je Kurs rang,id,name,eco,seite,kern,z,n,anteil,grund,ecoQuelle,ecoKern. Noch keine Hauptfilme oder Bewertungen.",
+    "human.json enthält aggregierte Stellungsbesuche. anteil = n / 1644008 ist ein näherungsweiser Partienanteil, kein deduplizierter Anteil; Familien überschneiden sich. Details und Kandidatenkreis in docs/meisterkurse/eroeffnungen.md.",
+    "Spur-Gate: node tools/check.mjs Exit 0 (drei bekannte Gambit-Hinweise). node --test tests/*.test.mjs: 148/152 Testdateien bestanden; nur bestehende Sandbox-Fehler in be-messung (uv-Cache schreibgeschützt), syntax (spawnSync EPERM), profil und varianten (spawnSync liefert unvollständiges stderr). Reproduktion: spawnSync node --version liefert error=EPERM trotz stdout/status; Runner muss volles Gate außerhalb der Worker-Sandbox fahren. Eigene fünf Tests grün. Logs nur /tmp/ke-*.log."
+  ],
+  "next": "KE.2: zuerst nur den London-Piloten ausarbeiten. Repertoire-Hauptlinie aus linien.json lesen; zwei bis drei Meisterpartie-Kandidaten sparsam über den erlaubten Explorer vergleichen, Gewinner Weiß, Quelle und Wahl begründen. Hauptfolge bis Matt oder 30 volle Züge, Herkunft je Halbzug. Zwischenspeicher außerhalb des Repos, nie .cache/. Danach KE.3-Rechnung vorbereiten; keine Lehrtexte.",
+  "round": {
+    "turns": 1,
+    "minutes": 16,
+    "account": "x2"
+  }
+}
