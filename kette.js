@@ -81,7 +81,7 @@ export const abzweigAn=(L,p)=>(L.az||[]).filter(([ply])=>ply>=p-1&&ply<=p+1).map
 
 // ---------- 3a. Linien-Namen (RU.11): Eine Linie heißt nach dem Zug, mit dem sie sich von allen anderen Linien ihres Systems trennt
 // (erster Halbzug nach dem längsten gemeinsamen Anfang mit einer anderen Linie), am Brett gelesen: Figur, Ziel, Schlag, Schach, Angriff.
-// Gleiche Namen im System bekommen den früheren Zug, an dem sie sich trennen, oder „früh“ dazu. linien.json bleibt unverändert.
+// Gleiche Namen im System bekommen den früheren Zug, an dem sie sich trennen („über 1…Sf6“), oder „früh“ dazu. linien.json bleibt unverändert.
 export const NAME_MAX=40;
 const FIG={p:['Bauer','den Bauern','dem Bauern','Bauern'],n:['Springer','den Springer','dem Springer','Springer'],b:['Läufer','den Läufer','dem Läufer','Läufer'],
  r:['Turm','den Turm','dem Turm','Türme'],q:['Dame','die Dame','der Dame','Damen'],k:['König','den König','dem König','Könige']},WERT={p:1,n:3,b:3,r:5,q:9,k:0};
@@ -106,14 +106,15 @@ export function zugSaetze(fen,san,{eigen=false,frueh=false}={}){const c=new Ches
 // Namen aller Linien eines Systems: Map id -> {name, abzweig ('ab 2…Sc6'), ply, san, eigen, fen, figur, nach}. Wird im Index gemerkt.
 export function linienNamen(idx,sid){const ck='nm:'+sid;let o=idx.cache.get(ck);if(o)return o;
  const S=idx.sys.get(sid),ls=S.linien.map(L=>auf(idx,L.id)),info=new Map;
- for(const a of ls){let k=0;for(const b of ls)if(b!==a)k=Math.max(k,lcp(a.zuege,b.zuege));k=Math.min(k,a.zuege.length-1);
+ for(const a of ls){let k=0;for(const b of ls)if(b!==a)k=Math.max(k,lcp(a.zuege,b.zuege));
+  k=Math.min(Math.max(k,S.vor?S.vor.split(' ').length-1:0),a.zuege.length-1);   // nie innerhalb der Startzüge des Systems (System mit einer Linie)
   info.set(a.id,{a,k,eigen:a.eigen[k]})}
  const satz=(x,o={},rest='')=>{const s=zugSaetze(x.a.fen[x.k],x.a.zuege[x.k],{eigen:x.eigen,...o}).saetze;return(s.find(t=>(t+rest).length<=NAME_MAX)??s.at(-1))+rest};
  for(const x of info.values())x.name=satz(x);
  // Gleichstand: je Linie die nächste gleichnamige suchen; trennen sie sich vor dem Abzweigzug, kommt dieser frühere Zug dazu, sonst „früh“
  const gruppen=()=>{const g=new Map;for(const x of info.values())g.set(x.name,[...(g.get(x.name)||[]),x]);return[...g.values()].filter(v=>v.length>1)};
  for(const grp of gruppen())for(const x of grp){let d=-1;for(const y of grp)if(y!==x)d=Math.max(d,lcp(x.a.zuege,y.a.zuege));
-  x.name=d<x.k?satz(x,{},` (nach ${zugMarke(d,x.a.zuege[d])})`):satz(x,{frueh:true})}
+  x.name=d<x.k?satz(x,{},` (über ${zugMarke(d,x.a.zuege[d])})`):satz(x,{frueh:true})}
  for(const grp of gruppen())for(const x of grp)x.name=satz(x,{},` (${zugMarke(x.k,x.a.zuege[x.k])})`);
  o=new Map;for(const [id,x] of info){const z=zugSaetze(x.a.fen[x.k],x.a.zuege[x.k]);
   o.set(id,{name:x.name,abzweig:'ab '+zugMarke(x.k,x.a.zuege[x.k]),ply:x.k,san:x.a.zuege[x.k],eigen:x.eigen,fen:x.a.fen[x.k],figur:z.figur,nach:z.nach})}

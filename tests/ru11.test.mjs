@@ -7,7 +7,7 @@ const lcp=(x,y)=>{let i=0;while(i<x.length&&i<y.length&&x[i]==y[i])i++;return i}
 const nm=id=>K.linienName(idx,id).name;
 // Wortschatz der Namen: alles andere (etwa ein Eigenname aus dem Eröffnungsnamen) fällt durch
 const WORT=new Set('Er entwickelt stellt zieht schlägt tauscht greift gibt rochiert früh den die dem der mit nach auf an Schach kurz lang Kurze Lange Rochade Früh: Bauer Bauern Springer Läufer Turm Türme Dame Damen König Könige schlägt Springertausch Läufertausch Turmtausch Damentausch'.split(' '));
-const wortOk=w=>WORT.has(w)||/^\(?nach$/.test(w)||/^[a-h][1-8]\)?$/.test(w)||/^\(?\d+(\.|…)(O-O(-O)?|[KDTLS]?[a-h]?[1-8]?x?[a-h][1-8](=[DTLS])?)[+#]?\)?$/.test(w);
+const wortOk=w=>WORT.has(w)||/^\(?(nach|über)$/.test(w)||/^[a-h][1-8]\)?$/.test(w)||/^\(?\d+(\.|…)(O-O(-O)?|[KDTLS]?[a-h]?[1-8]?x?[a-h][1-8](=[DTLS])?)[+#]?\)?$/.test(w);
 
 test('Alle Systeme beider Farben: jede Linie hat einen Namen, höchstens 40 Zeichen, eindeutig je System, ohne Person',()=>{
  assert.ok(D.systeme.some(s=>s.seite=='w')&&D.systeme.some(s=>s.seite=='b'));
@@ -25,6 +25,8 @@ test('Abzweigzug: trennt die Linie von allen anderen des Systems, und die Figur 
   for(const M of S.linien)if(M!==L)assert.ok(lcp(z,M.z.split(' '))<=x.ply,`${L.id} gegen ${M.id}`);
   const c=new Chess(x.fen),mv=c.move(x.san);assert.equal(c.get(x.nach)?.type,x.figur);assert.equal(c.get(x.nach)?.color,mv.color);
   assert.equal(x.abzweig,'ab '+K.zugMarke(x.ply,x.san));
+  // Startzüge des Systems (vor) gehören allen Linien: der Abzweig liegt nie darin
+  assert.ok(L.z==S.vor||L.z.startsWith(S.vor+' '),L.id);assert.ok(x.ply>=S.vor.split(' ').length-1,L.id);
   // Gegnerzug bevorzugt: in den heutigen Daten trennt sich jede Linie mit einem Gegnerzug, und der Name spricht vom Gegner
   assert.equal(x.eigen,false,L.id);assert.equal(x.eigen,(x.ply%2==0)==(S.seite=='w'));
   // Das genannte Feld ist das Zielfeld (bei Rochade keins, beim Angriff das angegriffene Feld, Prüfung im nächsten Test)
@@ -39,13 +41,14 @@ test('Was der Name behauptet, stimmt am Brett (Angriff, Schlag, Schach, Entwickl
 
 test('Beispiele aus der Browserprüfung: Londoner Linien unterscheiden sich, Dame b2, Läufer f5, früh',()=>{
  assert.match(nm('london-v2'),/greift mit der Dame b2 an/);assert.match(nm('london-v3'),/b2 an/);
- assert.match(nm('london-v6'),/^Er entwickelt früh den Läufer nach f5$/);assert.match(nm('london-v4'),/Läufer nach f5 \(nach 2…Sc6\)/);
+ assert.match(nm('london-v6'),/^Er entwickelt früh den Läufer nach f5$/);assert.match(nm('london-v4'),/Läufer nach f5 \(über 2…Sc6\)/);
  assert.match(nm('london-v8'),/Bauern nach g6/);assert.match(nm('london-v10'),/Bauern nach e6/);
  assert.equal(K.linienName(idx,'london-v6').abzweig,'ab 2…Lf5');assert.equal(K.linienName(idx,'london-v2').abzweig,'ab 3…Db6');
  // Paare, die nur nach dem Abzweigzug gleich hießen
  for(const [x,y] of [['london-v2','london-v3'],['london-v5','london-v10'],['london-h','london-v4'],['carovor-v4','carovor-v5'],['carovor-v1','carovor-v6'],
   ['bdrachen-v3','bdrachen-v7'],['caroabt-v5','caroabt-v6'],['slaw-v8','slaw-v10'],['rossolimo-v3','rossolimo-v4'],['alapin-v1','alapin-v3'],['ital-v2','ital-v7'],['kid-h','kid-v1']])
   assert.notEqual(nm(x),nm(y),`${x} / ${y}`);
+ assert.equal(nm('carofant-h'),'Er zieht den Bauern nach f3');assert.equal(K.linienName(idx,'carofant-h').abzweig,'ab 3.f3');
  assert.match(nm('bdrachen-v4'),/Dame den Turm h8/);assert.match(nm('rossolimo-v1'),/schlägt mit dem Läufer auf c6/);assert.equal(nm('ital-v3'),'Er rochiert kurz')});
 
 test('zugSaetze: Rochade, Tausch, Schlag, Schach, Angriff, Entwicklung, Bauer, eigener Zug ohne „Er“',()=>{
