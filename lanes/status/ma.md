@@ -38,9 +38,20 @@
 - **Für den Integrator:** `sw.js` hat zwei neue Einträge in F, die Cache-Nummer (`sc-55`, `FASSUNG` in app.js) habe ich
   nicht geändert – sie muss beim Merge hochgezählt werden, sonst laden installierte Apps die neuen Module nicht aus dem Cache.
 
+- **MA.4 erledigt** (0e6c475): Liste der Aufnahmen in `mitdenken-lauf.js` (`eintraege`, `eintragHtml`/`listeHtml`, `bedarf`,
+  `anhoeren`, `datei`, `weitergeben`, `laden`, `zeige`, `nachher`). Unter „Ich“ (`#mdich`, auch nach `vorab`) und nach `game`/
+  `ernstGame` (nur die eben beendete Aufnahme in `#talk`). Zeile: Art und Beginn, Dauer, Größe (neues Feld `bytes` im Satz,
+  ältere Sätze nachgezählt), Übergabestand, „unterbrochen“ (nie fertig gestoppt, teilbar), „ohne Ton“ (nur löschen); laufende
+  Aufnahme ohne Knöpfe. Löschen beim zweiten Antippen. Weitergeben immer SCME1 über `canShare`/`share`, sonst Download;
+  Abbrechen lässt den Stand offen; danach `uebergeben:true`. Speicherbedarf aus `bytes` und `storage.estimate`. Kinderzugang:
+  keine Liste. Tests `tests/ma-liste.test.mjs` (9), zwei Muster in `tests/ma-einbau.test.mjs` an die neuen Haken angepasst.
+  Gate grün (1449 Tests, check in Ordnung).
+- Offen für MA.6: Chrome auf Android nimmt `.scm` im Teilen-Menü vermutlich nicht an (dann Download); in `#talk` gelten die
+  Sprechblasen-Stile auch für die Hinweiszeile unter der Aufnahme – im Browser ansehen.
+
 ## Nächster Schritt
 
-MA.4 Liste der Aufnahmen: nach der Partie und unter „Ich“ (Datum, Dauer, Übergabestand), anhören (`speicher().ton(id)` als
-Blob mit `mime`), löschen mit Rückfrage, „An den PC geben“ über `navigator.share` mit Datei (sonst Download), immer
-verschlüsselt (`M.packen(kopf, ton)` → `M.verschluesseln(paket, pub)`, Name `M.dateiname`), danach `uebergeben:true` im
-Satz der DB; Speicherbedarf (`navigator.storage.estimate` und Summe der Stücke). Tests mit den Attrappen aus `tests/ma-fakes.mjs`.
+MA.5 Rückweg: Feld `denken` (aus dem Profil, von MP über `meine.py`) anzeigen – im Partieblick bzw. bei der Fehlstellung „Das hast
+du gedacht: …“, Ursache in einem Satz, besserer Zug auf dem Brett; unter „Ich“ die häufigsten Ursachen; Fehlerstellen mit
+Ursache speisen die passende Übung. Zuerst das Format von `denken` in TASKS.md („Schnittstelle Laut mitdenken“) und
+`profil.js` nachsehen; Probedaten in den Tests.
