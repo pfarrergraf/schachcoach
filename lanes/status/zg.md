@@ -238,6 +238,11 @@
   eigenen Zug n, mit dem Zug davor als letztem Zug. `warumFrage` setzt das Brett für Frage und Erklärung dorthin und nach „Weiter“
   zurück auf das Ende des Blocks; die Abdeckung nutzt dieselbe Funktion (Zahlen unverändert). Test `tests/zeigen-koffer.test.mjs`
   (Beispiel london-h 5, alle Linien, Lauf mit Attrappen; ohne Fix rot). Kein Satz geändert. ZG.5 bleibt offen.
+- **ZG.5 dritter Teil (29.12., a071d8e, Spur-Gate grün: 1143 Tests, check ok)**: `zeigZeile(fen, pv, n, ich, {erklaert})` in `app.js`
+  ersetzt `show(pvLine(…))` beim Verwerten, im Endspiel (Zug daneben) und nach „Stark!“ in `chance()`: je Zug ein Satz `wer + zugSatz`
+  über `say`, `still(700,p)` wartet auf die Vorführung, dann `B.set`. Den ersten Zug führt der Satz davor (`zeile`) vor. In `chance()`
+  steht `B.set(f)` jetzt vor dem „Stark!“-Satz (vorher las die Schicht ihn in der Stellung nach dem Zug, und `B.set(f)` beendete die
+  Vorführung). `show` bleibt nur für `antwortZeig` (be.test 990 injiziert es). Test in `tests/zeigen-tempo.test.mjs`. ZG.5 bleibt offen.
 
 ## Annahmen (ohne Rückfrage getroffen)
 
@@ -331,15 +336,17 @@
   (1136 Tests, check ok, `--ohne` 0 NEU).
 
 ## Nächster Schritt
-
-ZG.5: Widerlegung, Taktik-Folge und Wege (`folgeZeig`) laufen seit 7aaf4e3 über die Vorführung. Offen in ZG.5: `show(pvLine(…))` in
-app.js (Endspiel-Training ~659/668, Taktik „Stark!“ ~1210: spielt Züge ohne Satz je Zug, und `show`s `B.set` beendet die Vorführung
-des Satzes davor), `faustFolge`, Musterkarten, Warum-Plan der Lektion (`e.plan.f`, Werkzeug liest nur `plan.f[0]`).
+ZG.5: `folgeZeig` (7aaf4e3) und die Zeilen-Folgen `zeigZeile` (a071d8e: Verwerten, Endspiel daneben, „Stark!“) laufen über die
+Vorführung. Offen in ZG.5: `faustFolge` (Faustregeln), Musterkarten (baum.js/ru), Warum-Plan der Lektion (`e.plan.f`, Werkzeug liest
+nur `plan.f[0]`), dazu prüfen, ob `antwortZeig` (`show([m])` nach „Stärkste Antwort deines Gegners: …“) den Zug doppelt zeigt
+(Vorführung spielt ihn, dann `show` noch einmal) – Umbau auf `still(ms,p)` + `B.set`, be.test 990 dann anpassen (injiziert `show`).
+ZG.5 erst abhaken, wenn alle Quellen über die Schicht laufen. Danach ZG.10 (242 offen) und ZG.6 (Browser, fünf Stellen).
 ZG.10 bleibt offen bis 0 offene Fälle (jetzt 242, alle Lektion: 101 Fragen, 82 Tipps, 25 „Auch gut“, 11 Fallen-Antworten,
 23 Intros, Ideen und Schlüsse). Übrige offene Fragen: 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“),
 den `verdeckt()` herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern);
 König/Dame ohne prüfbare Beziehung, Mehrzahl („Die Damen stehen sich gegenüber.“, „Tausche die Damen.“), „ist weg“, Tipps (`node
-tools/zeigen-abdeckung.mjs --ohne | grep " h –"`; etwa „Der Turm in der Ecke.“, „Der schwarzfeldrige Läufer.“; „Tausche den
-Springer.“ und „Fessle den Springer.“ sind seit bb65617 gelöst, offen bleiben Pronomen „Fessle ihn …“ und Mehrzahl „Tausche die Damen“). Texte der Lektionen und Daten bleiben laut ZG-Grenzen unverändert. ZG.5: Warum-Fragen im Kofferpacken erledigt (6d0b119); weiter mit den Folgen aus Daten (Warum-Plan der Lektion `e.plan.f`, Widerlegung `folgeZeig`/`folgeAb`, Faustregeln `faustFolge`, Musterkarten, Taktik-Folge `show`/`pvLine`): prüfen, ob sie über die Vorführung laufen und je Zug einen Satz zeigen. Dann ZG.6 (fünf
-Stellen im Browser, Leiste `#zgl` in 390 px; Skript-Vorlage `/tmp/zgpw/zg10.mjs`: Lektion über Eröffnungen → `[data-g]` →
-`[data-l]`, `#task .zs.an` zeigt den laufenden Satz der Frage).
+tools/zeigen-abdeckung.mjs --ohne | grep " h –"`; etwa „Der Turm in der Ecke.“, „Der schwarzfeldrige Läufer.“; offen bleiben
+Pronomen „Fessle ihn …“ und Mehrzahl „Tausche die Damen“). Texte der Lektionen und Daten bleiben laut ZG-Grenzen unverändert.
+ZG.6: fünf Stellen im Browser, Leiste `#zgl` in 390 px; Skript-Vorlage `/tmp/zgpw/zg10.mjs` (Lektion über Eröffnungen → `[data-g]`
+→ `[data-l]`, `#task .zs.an` zeigt den laufenden Satz der Frage); dazu Widerlegung Schritt 2+ (Figur genau einmal gezogen) und die
+Folge nach „Stark!“ in der Falle des Tages (je Zug ein Satz, Brett zuerst auf der Stellung vor dem Zug).
