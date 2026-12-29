@@ -1,8 +1,8 @@
 // RU.4 Browserprüfung (nicht im Gate): Sparring Weiß. Beim ersten Zug dreimal „Tipp“ (Merkmal, Figur, Zug), dann in jeder Stellung den
 // Repertoire-Zug, in der ersten verwechselbaren Stellung den Zug der Verwandten. Misst nach jeder Änderung im Verlauf, ob die letzte
 // Blase im sichtbaren Teil von #talk liegt. Server vorher: python3 -m http.server 8977 --bind 127.0.0.1. Aufruf: node tests/ru4-sicht.mjs
-const {chromium}=await import(process.env.PW||'/home/benjamin_graf/.npm/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs');
-const b=await chromium.launch({executablePath:process.env.CHROME||'/home/benjamin_graf/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'});
+const {chromium}=await import(process.env.PW||process.env.HOME+'/.npm/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs');
+const b=await chromium.launch({executablePath:process.env.CHROME||process.env.HOME+'/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'});
 const p=await b.newPage({viewport:{width:390,height:844}});
 p.on('pageerror',e=>console.log('PAGEERR',e.message));
 await p.goto('http://127.0.0.1:8977/');await p.waitForTimeout(2500);
