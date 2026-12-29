@@ -36,11 +36,12 @@
   Filter und Stellung je Zeit, Befehl mit Ersatz für kai (Fehlermeldung ohne Pfade, Fertiges übersprungen).
 - Gate grün: 1387/1387, `node tools/check.mjs` ohne Fehler (3 Hinweise wie auf main).
 
-- MP.4 erledigt (bereit 07b94fe). `tools/mitdenken.py zuordnen`: reiner Kern `zuordne(kopf, abschrift, analyse)` mit
+- MP.4 erledigt (bereit 2081fdf). `tools/mitdenken.py zuordnen`: reiner Kern `zuordne(kopf, abschrift, analyse)` mit
   austauschbarer Engine; jeder Satz zum ersten eigenen Zug mit t > Satzbeginn (eigen = Seite am Zug in `vor`), markiert,
   wenn in der Bedenkzeit des Gegners gesprochen; Sätze nach dem letzten Zug unter `nachher`. Bedenkzeit ohne Lücken.
   Stockfish (SF/~/sf19, python-chess, 1 Thread, feste Tiefe 14): drei beste, Wert des gespielten Zugs, Verlust (cp und
-  Gewinnprozent wie meine.py), Drohung per Nullzug (nicht im Schach). Ergebnis `zuordnung.json` (für MP.5) und
+  Gewinnprozent wie meine.py), Drohung per Nullzug (nicht im Schach), jede Suche nach ucinewgame; ein kaputtes Paket wird gemeldet,
+  die übrigen laufen weiter (Rückgabe 1). Ergebnis `zuordnung.json` (für MP.5) und
   `arbeitsblatt.md` (Anweisung, sechs Ursachen, strenges JSON-Format, stille Züge „nicht einordnen“).
 - Test `tests/mp4.test.mjs`: erfundene Engine (Grenze t == von, Gegnerzeit, nachher, Schwarz, Lücke, Schach ohne Nullzug,
   Blattinhalt), dazu ein CLI-Lauf mit echtem Stockfish (übersprungen, wenn keiner da ist), Ausgabe ohne Text aus dem Ton.
