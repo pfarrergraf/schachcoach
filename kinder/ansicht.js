@@ -92,6 +92,9 @@ export const HEUTE={aufgaben:'Heute löst du Rätsel. Tipp auf den großen Knopf
  fertig:'Für heute bist du fertig. Wenn du magst, spiel noch eine Partie.',frei:'Heute ist ein freier Tag. Wenn du magst, spiel eine Partie.'};
 const HTITEL={aufgaben:'Rätsel',wiederholung:'Wiederholen',leicht:'Etwas Leichtes',partie:'Eine Partie spielen'},RTYP=['aufgaben','wiederholung','leicht'];
 export const erledigtDazu=(stand,typ,tag)=>({...stand,erledigt:{tag,l:[...(stand.erledigt?.tag===tag?stand.erledigt.l||[]:[]),typ]}});
+// Stand vom Morgen für plan(): ohne die heute fertig gewordenen Lektionen, sonst änderte jede erledigte Lektion den Plan von heute (die letzte
+// offene machte aus der Lektion Rätsel, die erste Uhr-Lektion aus der Lektion eine Partie). Startseite und Elternseite rechnen damit.
+export const vorHeute=(st,heute)=>({...st,fertig:Object.fromEntries(Object.entries(st.fertig||{}).filter(([,t])=>typeof t!='string'||t<heute))});
 export const tagAus=(plan,heute,raetsel=[])=>{const t=Array.isArray(plan)?plan.find(p=>p?.tag===heute):null;return t?{bausteine:t.bausteine||[],raetsel}:null};
 function planSchritt(stand,S,gruppe,heute,tag){const B=tag.bausteine,l=[...(stand.erledigt?.tag===heute?stand.erledigt.l||[]:[])],rt=tag.raetsel?.length>0;
  const weg=t=>{const i=l.findIndex(e=>e===t||RTYP.includes(t)&&e==='aufgaben');if(i<0)return false;l.splice(i,1);return true};
@@ -256,7 +259,7 @@ export function einrichten(ctx){const{S,save,vo,V}=ctx,seite=document.querySelec
  // (einmal; neu gezeichnet wird danach einmal, die Stufen zeichnen selbst neu, sobald sie da sind)
  let P=null,RT=null,PL=null;const planLaden=()=>PL??=Promise.all([turnierPlan().then(p=>{P=p}),import('./lauf.js').then(L=>{RT=L.raetselThemen},()=>{})]);
  const heuteTag=st=>{const d=st.turnier?.datum,h=tagVon(Date.now());if(!d||tageBis(h,d)<1)return null;if(!PL){planLaden().then(neuStart);return null}if(!P||!RT||!D)return null;
-  try{return tagAus(P({heute:h,turnier:d,minuten:st.turnier.minuten,stand:st}),h,RT(st,D,Zu.aktuell().gruppe))}catch{return null}};
+  try{return tagAus(P({heute:h,turnier:d,minuten:st.turnier.minuten,stand:vorHeute(st,h)}),h,RT(st,D,Zu.aktuell().gruppe))}catch{return null}};
  const schritt=()=>{const st=lesen();return naechster(st,D||PROBE,Zu.aktuell().gruppe,tagVon(Date.now()),heuteTag(st))};
  seite.addEventListener('click',async e=>{const b=e.target.closest('.kd [data-kz]');if(!b)return;const k=b.dataset.kz,g=Zu.aktuell().gruppe;
   if(k==='nochmal')return nochmal();
@@ -274,7 +277,7 @@ export function einrichten(ctx){const{S,save,vo,V}=ctx,seite=document.querySelec
  const eltern=async()=>{offen=null;seite.innerHTML=`<div class="pg kd ke"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt" tabindex="-1">Für Eltern</h2><div class="ke-h"></div></div>`;
   seite.querySelector('.lt')?.focus?.({preventScroll:true});if(S.voice)V.hush();const h=seite.querySelector('.ke-h');if(!await Zu.frageHuerde(h))return heim();if(!seite.contains(h))return;
   await planLaden();let plan=null;const f=()=>elternHtml(elternDaten({stand:lesen(),S:D||PROBE,gruppe:Zu.aktuell().gruppe,karten:karten(),heute:tagVon(Date.now()),plan,tag:heuteTag(lesen())}));
-  const neuPlan=()=>{const t=lesen().turnier,heute=tagVon(Date.now()),r=t?.datum?tageBis(heute,t.datum):0;plan=null;if(r>=1)try{plan=P({heute,turnier:t.datum,minuten:t.minuten,stand:lesen()})}catch{}};
+  const neuPlan=()=>{const t=lesen().turnier,heute=tagVon(Date.now()),r=t?.datum?tageBis(heute,t.datum):0;plan=null;if(r>=1)try{plan=P({heute,turnier:t.datum,minuten:t.minuten,stand:vorHeute(lesen(),heute)})}catch{}};
   const malen=()=>{const y=document.querySelector('main').scrollTop;seite.innerHTML=f();document.querySelector('main').scrollTop=y};
   neuPlan();zeig(f(),'',()=>{neuPlan();return f()});
   seite.onchange=e=>{if(e.target.id!=='ke-datum'&&e.target.id!=='ke-min')return;const d=seite.querySelector('#ke-datum')?.value||'',m=+seite.querySelector('#ke-min')?.value||15,s=lesen(),r=d?tageBis(tagVon(Date.now()),d):0;

@@ -86,3 +86,19 @@ test('KZ.11c Elternseite nennt den Baustein von heute; feste Sätze enthalten de
  assert.match(K.elternHtml(f),/alles aus dem Trainingsplan geschafft/);assert.notEqual(f.hilfe[0],K.HILFE[6][0],'fertig heißt nicht: den ganzen Weg geschafft');
  const r=await L.festeSaetze({S,pruefung:json('kinder/pruefung.json')},'k8',[]);
  for(const s of ['Für heute bist du fertig.','Heute löst du Rätsel.','Heute ist ein freier Tag.','Heute spielst du eine Partie.'])assert.ok(r.bereiche.oberflaeche.includes(s),s)});
+
+// Der Plan von heute wird bei jedem Zeichnen neu gerechnet; was heute fertig wurde, darf seine Form nicht ändern (K.vorHeute: Stand vom Morgen)
+function tagLauf(st,{frieren=false,vor=K.vorHeute}={}){const tg=s=>K.tagAus(T.plan({heute:HEUTE,turnier:s.turnier.datum,minuten:15,stand:vor(s,HEUTE)}),HEUTE,L.raetselThemen(s,S,'k8'));
+ const t0=tg(st),schritte=[];
+ for(let i=0;i<10;i++){const t=frieren?t0:tg(st),s=n(st,t);if(s.heute==='fertig'||s.heute==='frei')return{schritte,ende:s.heute};schritte.push(s.heute);
+  st=s.art==='lektion'?K.erledigtDazu({...st,fertig:{...st.fertig,[s.id]:HEUTE}},s.heute,HEUTE):K.erledigtDazu(st,s.art==='spielen'?'partie':'aufgaben',HEUTE)}
+ assert.fail('kein Ende')}
+test('KZ.11c heute Erledigtes ändert den Plan von heute nicht: letzte Lektion, Partietag vor der Uhr',()=>{
+ const alle=S.STUFEN.filter(s=>s.id<6).flatMap(s=>S.lektionen(s.id,'k8')).filter(l=>!l.probe);
+ const A=stand({stufe:5,pruefung:{ergebnis:{stufe:5,kann:[]}},turnier:{datum:plus(31),minuten:15},fertig:Object.fromEntries(alle.slice(0,-1).map(l=>[l.id,'2027-02-01']))});
+ const B=stand({turnier:{datum:plus(21),minuten:15}});
+ for(const st of [A,B]){const live=tagLauf(st,{vor:s=>s}),r=tagLauf(st);
+  assert.notDeepEqual(live.schritte,tagLauf(st,{frieren:true}).schritte,'ohne vorHeute ändert sich der Tag (sonst prüft der Fall nichts)');
+  assert.deepEqual(r.schritte,tagLauf(st,{frieren:true}).schritte,'derselbe Tag wie am Morgen');assert.equal(r.ende,'fertig')}
+ assert.deepEqual(tagLauf(A).schritte,['lektion']);assert.deepEqual(tagLauf(B).schritte,['regeln','lektion']);
+ assert.equal(K.vorHeute(stand({fertig:{a:'2027-02-28',b:HEUTE,c:1}}),HEUTE).fertig.b,undefined);assert.deepEqual(Object.keys(K.vorHeute(stand({fertig:{a:'2027-02-28',b:HEUTE,c:1}}),HEUTE).fertig),['a','c'])});

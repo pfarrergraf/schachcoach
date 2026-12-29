@@ -18,7 +18,7 @@ await setze({});await p.reload();await warte(2500);const ohne=await p.locator('.
 // Mit Turnier: der Baustein von heute (gleich gerechnet wie die App)
 await setze({turnier:T});await p.reload();await warte(3000);
 const soll=await p.evaluate(async T=>{const K=await import('./kinder/ansicht.js'),Tu=await import('./kinder/turnier.js'),L=await import('./kinder/lauf.js'),S=await K.stufen(),st=K.lesen(),h=K.tagVon(Date.now());
- const t=K.tagAus(Tu.plan({heute:h,turnier:T.datum,minuten:15,stand:st}),h,L.raetselThemen(st,S,'k8'));return{t,s:K.naechster(st,S,'k8',h,t)}},T);
+ const t=K.tagAus(Tu.plan({heute:h,turnier:T.datum,minuten:15,stand:K.vorHeute(st,h)}),h,L.raetselThemen(st,S,'k8'));return{t,s:K.naechster(st,S,'k8',h,t)}},T);
 ok(soll.t,'heute steht im Plan: '+JSON.stringify(soll.t?.bausteine?.map(x=>x.typ)));
 ok((await p.locator('#kz-satz').innerText())===soll.s.satz,'Startseite: '+soll.s.satz);await bild('plan');
 // Alles von heute erledigt → fertig; Knopf startet eine Partie

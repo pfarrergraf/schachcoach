@@ -42,7 +42,8 @@ noch diese. Die Stufe des Kindes und sein Weg bleiben, wie sie sind. Ohne Termin
 `naechster(stand, S, gruppe, heute)` bekommt dafür den Tag; Startseite, großer Knopf, Lektion und Elternseite geben denselben mit.
 
 **Tagesplan (KZ.11 c).** Ist ein Turnier eingetragen, folgt der große Knopf dem Trainingsplan (`plan()` aus `kinder/turnier.js`, erst
-geladen, wenn ein Termin da ist): `tagAus(plan, heute, raetselThemen)` liefert die Bausteine von heute, `naechster(…, heute, tag)` den
+geladen, wenn ein Termin da ist, mit dem Stand vom Morgen `vorHeute()`, damit heute Erledigtes den Tag nicht umbaut): `tagAus(plan, heute,
+raetselThemen)` liefert die Bausteine von heute, `naechster(…, heute, tag)` den
 ersten noch offenen (`planSchritt`); `regelDran()` gilt dann nicht, der Plan setzt das Turnierwissen selbst. Zuordnung: `lektion` → die
 nächste Lektion des Wegs, `regeln` → die offene Lektion der Stufe 6 mit dem Thema, `aufgaben` → Rätsel mit `h.thema`, `partie` → Partie,
 `leicht` → Rätsel nur mit Schwierigkeit 1 (`h.leicht`), `wiederholung` → in Lektion oder Rätsel danach enthalten (die fangen mit den
