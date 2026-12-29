@@ -752,7 +752,7 @@ selbst nach der Schnittstelle bauen, Ton dafür mit der vorhandenen TTS-Umgebung
   Zwischenordner ausführen; das echte Paar legt der Integrator an.
 - [x] MP.2 `holen`: neue `.scm`-Dateien aus dem in `~/.kai/schachcoach/mitdenken.json` eingetragenen Ordner lesen, entschlüsseln,
   prüfen, ablegen; schon Bekanntes überspringen, Beschädigtes melden, Quelldateien nie löschen.
-- [ ] MP.3 `abschrift`: lokal abschreiben, Deutsch, mit Zeit je Wort (vorhanden: faster-whisper large-v3, large-v3-german,
+- [x] MP.3 `abschrift`: lokal abschreiben, Deutsch, mit Zeit je Wort (vorhanden: faster-whisper large-v3, large-v3-german,
   CrisperWhisper, Parakeet v3; an drei Testaufnahmen mit Schachwörtern vergleichen, das beste nehmen). Feldnamen und
   Figuren richtigstellen („Springer eff drei“ → Sf3), nur wenn der Zug in der Stellung möglich ist, sonst Wortlaut lassen.
   Stellen, in denen der Coach spricht, ausblenden. Erfundene Sätze in Stille erkennen und verwerfen.
