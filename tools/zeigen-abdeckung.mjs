@@ -1,6 +1,7 @@
 // ZG.4: Abdeckung der Zeigen-Schicht (zeigen.js) über alle festen Texte mit ihrer Stellung.
-// texte(): je Übungsform die Texte, wie die App sie über say() zeigt: {form, quelle, text, fen, seite, letzter}
-//  fen = Stellung, auf die sich der Text bezieht; letzter = Zug, der dort schon auf dem Brett steht (SAN), sonst fehlt er.
+// texte(): je Übungsform die Texte, wie die App sie über say() zeigt: {form, quelle, text, fen, seite, letzter, ziel}
+//  fen = Stellung, auf die sich der Text bezieht; letzter = Zug, der dort schon auf dem Brett steht (SAN), sonst fehlt er;
+//  ziel = gesuchter Zug eines Tipps (SAN), wie ihn die App an say() gibt.
 // messen(T): je Satz, ob er ein Feld oder einen Zug nennt und ob das Brett etwas zeigt; offene Stellen (genannter Zug,
 //  Beziehung oder Umschreibung ohne Bild) als Wendungen gezählt; Verstöße (Zug nicht regelgerecht, Pfeil stimmt nicht).
 // Aufruf: node tools/zeigen-abdeckung.mjs [--schreiben]  (--schreiben ersetzt den Abschnitt „Abdeckung“ in docs/zeigen.md); --ohne: ZG.10, siehe unten
@@ -14,7 +15,7 @@ const M=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;
 const zug=(fen,s)=>{try{return new Chess(fen).move(s)}catch{return null}};
 const FORMEN=['Lektion','Warum','Kofferpacken','Repertoire','Musterkarten','Begleiter','Blickschule','Widerlegung'];
 
-export async function texte(){const T=[],add=(form,quelle,text,fen,seite,letzter)=>{if(text&&fen)T.push({form,quelle,text,fen,seite,...(letzter?{letzter}:{})})};
+export async function texte(){const T=[],add=(form,quelle,text,fen,seite,letzter,ziel)=>{if(text&&fen)T.push({form,quelle,text,fen,seite,...(letzter?{letzter}:{}),...(ziel?{ziel}:{})})};
  // Lektion: wie lesson()/userMove() in app.js – Titel und Idee zur Grundstellung, Frage und Tipp vor dem eigenen Zug,
  // Erklärung t, Gegnerkommentar und Hinweise nach dem Zug (er steht auf dem Brett), Schluss nach der Runde
  for(const L of LESSONS){const c0=new Chess;add('Lektion',L.id+' idee',L.title.replace(/\.$/,'')+'. '+L.idea,c0.fen(),L.side);
@@ -23,7 +24,7 @@ export async function texte(){const T=[],add=(form,quelle,text,fen,seite,letzter
    let lm=c.history().at(-1);for(const [i,x] of P.line.entries()){const f0=c.fen(),q=L.id+' '+pi+'.'+i,vor=lm,m=c.move(M(x));lm=m.san;
     if(Array.isArray(x)&&x[1])add('Lektion',q+' antwort',`${de(m.san)}. ${x[1]}`,c.fen(),L.side,m.san);
     if(typeof x!='object'||Array.isArray(x))continue;
-    add('Lektion',q+' q',x.q,f0,L.side,vor);add('Lektion',q+' h',x.h,f0,L.side,vor);add('Lektion',q+' t',`${de(m.san)}. ${x.t||'Richtig.'}`,c.fen(),L.side,m.san);
+    add('Lektion',q+' q',x.q,f0,L.side,vor);add('Lektion',q+' h',x.h,f0,L.side,vor,M(x));add('Lektion',q+' t',`${de(m.san)}. ${x.t||'Richtig.'}`,c.fen(),L.side,m.san);
     for(const [s,t] of Object.entries(x.ok||{})){const a=zug(f0,s);if(a)add('Lektion',q+' ok '+s,t,a.after,L.side,a.san)}
     for(const [s,w] of Object.entries(x.w||{})){const a=zug(f0,s);if(a)add('Lektion',q+' w '+s,[].concat(w)[0],a.after,L.side,a.san)}}
    if(P.end)add('Lektion',L.id+' ende'+pi,P.end,c.fen(),L.side)}}
@@ -65,7 +66,7 @@ const abstrakt=s=>s.replace(/(?<![\p{L}\d])(?:\d+\.\s?(?:\.\.\.?|…)?\s?|\.\.\.
 // Teilsatz um eine Stelle: zwischen Satzzeichen
 function teilsatz(text,a,b){let s=a,e=b;while(s>0&&!/[,;:.!?()–—]/.test(text[s-1]))s--;while(e<text.length&&!/[,;:!?()–—]/.test(text[e])&&!(text[e]=='.'&&/\s|$/.test(text[e+1]??'')))e++;return text.slice(s,e).trim()}
 
-export function pruefen(t){const sch=schritte(t.text,t.fen,{seite:t.seite,letzter:t.letzter}),F=[];
+export function pruefen(t){const sch=schritte(t.text,t.fen,{seite:t.seite,letzter:t.letzter,ziel:t.ziel}),F=[];
  for(const R of sch){for(const z of R.zuege){const m=zug(z.fenVor,z.san);if(!m||m.after!=z.fenNach)F.push(`${t.form} ${t.quelle}: Zug ${z.san} nicht regelgerecht`)}
   for(const p of R.pfeile){const pos=p.z?R.zuege[p.z-1].fenNach:R.fen,c=new Chess(pos),f=c.get(p.von);
    // unabhängig von zeigen.js: Angriffslinie über chess.js (attackers), Fesselung über beziehung()
@@ -101,7 +102,7 @@ export function ausnahme(t){
  return null}
 // Frage und Tipp einer Lektion stehen, während das Brett auf den eigenen Zug wartet: die App zeigt sie verdeckt (zeigen.js)
 const wartet=t=>t.form=='Lektion'&&/ [qh]$/.test(t.quelle);
-export const zeigtEtwas=t=>{const s=schritte(t.text,t.fen,{seite:t.seite,letzter:t.letzter});return(wartet(t)?verdeckt(s,t.fen,t.seite):s).some(R=>R.felder.length||R.figuren.length||R.pfeile.length||R.zuege.length)};
+export const zeigtEtwas=t=>{const s=schritte(t.text,t.fen,{seite:t.seite,letzter:t.letzter,ziel:t.ziel});return(wartet(t)?verdeckt(s,t.fen,t.seite):s).some(R=>R.felder.length||R.figuren.length||R.pfeile.length||R.zuege.length)};
 // je Text, der etwas nennt und nichts zeigt: {form, quelle, text, grund?}; grund = Ausnahme, sonst offen
 export function ohne(T){const o=[];for(const t of T){if(!nenntBrett(t.text)||zeigtEtwas(t))continue;const g=ausnahme(t);o.push({form:t.form,quelle:t.quelle,text:t.text,...(g?{grund:g}:{})})}return o}
 // Liste der bekannten offenen Fälle (tools/zeigen-ohne.json, {Form: [Text, …]}); neu() liefert die offenen, die dort fehlen

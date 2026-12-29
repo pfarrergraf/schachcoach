@@ -57,12 +57,12 @@ function bar(v){$('#bar').hidden=v==null;if(v!=null){$('#bar i').style.width=Mat
 function wert(w){const e=$('#wert');e.hidden=w==null;if(w==null)return;const{t,p}=Fo.leiste(w),b=e.querySelector('b'),dr=B.side=='b',we=w>=0;e.classList.toggle('dreh',dr);e.style.setProperty('--w',p+'%');b.textContent=t.replace(/^[+−]/,'');b.className=(we!=dr?'u ':'o ')+(we?'we':'sw');e.setAttribute('aria-label','Bewertung '+t)}
 // t: Text im Verlauf. v: gesprochene Fassung (Standard: derselbe Text, null: stumm).
 // c enthält 'task': aktuelle Aufgabe, steht fest über den Knöpfen (leerer Text räumt sie ab); sonst Verlauf in #talk
-// fen (ZG.3): Stellung, auf die sich der Text bezieht (Standard: das Brett in diesem Moment)
-function say(t,c='',v=t,{fen,voll}={}){const tk=/\btask\b/.test(c);if(tk){const e=$('#task');e.hidden=!t;e.textContent=t||'';e.className=c.replace('task','').trim();e.title=t&&v?'Antippen: noch einmal hören':'';e.onclick=t&&v?()=>{if(S.voice){V.hush();V.talk(v)}}:null}if(!t)return;
+// fen (ZG.3): Stellung, auf die sich der Text bezieht (Standard: das Brett in diesem Moment); ziel (ZG.10): gesuchter Zug eines Tipps (SAN)
+function say(t,c='',v=t,{fen,voll,ziel}={}){const tk=/\btask\b/.test(c);if(tk){const e=$('#task');e.hidden=!t;e.textContent=t||'';e.className=c.replace('task','').trim();e.title=t&&v?'Antippen: noch einmal hören':'';e.onclick=t&&v?()=>{if(S.voice){V.hush();V.talk(v)}}:null}if(!t)return;
  const t0=t,v0=v,kz=!tk&&zgKurz(t,v,c,fen,voll);if(kz)[t,v]=kz;
  // BE.8: Die erste Blase nach einem Zug (Grund, Gegenzug) bleibt oben im Bild und hervorgehoben; was folgt, rollt höchstens bis zu ihr
  let p=null;if(!tk){p=document.createElement('p');const k=$('#talk'),fest=ank&&ank.isConnected;p.textContent=t;if(!fest)document.querySelectorAll('#talk .now').forEach(n=>n.classList.remove('now'));p.className=(fest?'':'now ')+c;if(v){p.title='Antippen: noch einmal hören';p.onclick=()=>{if(S.voice){V.hush();V.talk(v)}}}k.append(p);if(ank===0)ank=p;while(k.children.length>14)k.firstChild.remove();k.scrollTop=Math.max(0,(ank?.isConnected?ank:p).offsetTop-10)}
- const ton=!!(v&&S.voice&&(tk||zgSpr!==alive&&(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)));if(ton){V.talk(v);const n=++zgTon;V.quiet().then(()=>{if(n==zgTon){zgTon=0;zgRoll()}})}zgText(tk?$('#task'):p,t,fen,{ton,v,auto:!tk&&zgSpr!==alive&&!/\bstat\b/.test(c)});if(kz)zgAusf(p,t0,c,v0,fen);if(p)zgRoll(p);return p}
+ const ton=!!(v&&S.voice&&(tk||zgSpr!==alive&&(S.vmode??2)>=(/\bstat\b/.test(c)?2:1)));if(ton){V.talk(v);const n=++zgTon;V.quiet().then(()=>{if(n==zgTon){zgTon=0;zgRoll()}})}zgText(tk?$('#task'):p,t,fen,{ton,v,ziel,auto:!tk&&zgSpr!==alive&&!/\bstat\b/.test(c)});if(kz)zgAusf(p,t0,c,v0,fen);if(p)zgRoll(p);return p}
 // ZG.2/ZG.3: Erklärungen Satz für Satz auf dem Brett vorführen (zeigen.js), für jeden Text aus say() an dieser einen Stelle.
 // Von selbst nur, wenn die Einstellung es will, kein Zug aussteht, keine Uhr läuft (sonst ändert sie Zeit und Wertung) und die Übung
 // nicht selbst Pfeile, Zeichen oder Hinweise zeigt; auf
@@ -90,9 +90,9 @@ const zgEigen=()=>!!(B.pf?.length||B.bd||B.hints?.length);
 // oder neuer Stand direkt nach say() kommt vor ihr und beendet sie damit nicht)
 const zgFrei=d=>S.zv!='tippen'&&!B._can&&!zgUhr()&&!zgEigen()&&B.game.fen()==d.brett;
 // Bezug eines Texts beim Erscheinen festhalten: Stellung, Brett, letzter Zug, Blickrichtung
-const zgBezug=(t,fen)=>({t,fen:fen||B.game.fen(),brett:B.game.fen(),seite:B.side,last:B.last&&{from:B.last.from,to:B.last.to,san:B.last.san}});
+const zgBezug=(t,fen,ziel)=>({t,ziel,fen:fen||B.game.fen(),brett:B.game.fen(),seite:B.side,last:B.last&&{from:B.last.from,to:B.last.to,san:B.last.san}});
 const zgBilder=(d,ton)=>Zg.vorfuehrung(d.t,{...d,eingabe:B._can?{seite:B._can,fen:B.game.fen()}:null,msZeichen:62});
-function zgText(el,t,fen,{ton,v,auto}){let d,R;try{d=zgBezug(t,fen);R=zgBilder(d,ton)}catch{return}if(!R.bilder.length&&!R.schritte.some(s=>s.felder.length||s.figuren.length||s.zuege.length))return;
+function zgText(el,t,fen,{ton,v,auto,ziel}){let d,R;try{d=zgBezug(t,fen,ziel);R=zgBilder(d,ton)}catch{return}if(!R.bilder.length&&!R.schritte.some(s=>s.felder.length||s.figuren.length||s.zuege.length))return;
  const sp=zeigText(el,R.schritte,(i,m)=>zgTipp(d,sp,i,m));const k=document.createElement('button');k.className='zm';k.type='button';k.textContent='Zeig es mir';
  k.onclick=e=>{e.stopPropagation();vfAus();if(ton&&S.voice){V.hush();V.talk(v)}vorZeig(d,{sp,ton:ton&&S.voice})};el.append(' ',k);
  if(auto&&R.bilder.length&&zgFrei(d))vorZeig(d,{sp,ton,P:R.bilder,auto})}
@@ -136,7 +136,7 @@ function zgAusf(p,t,c,v,fen){const k=document.createElement('button');k.classNam
 // Bucht keine anderen Erklärungen und keine Antwort, ändert den Stand der Übung nicht.
 function zgKann(){const j=zgJ;if(!j||j.a!==alive||!LZ)return;Zg.bekannt(LZ.zg??={},j.k,Ln.tag());save();zgJ=null;zgP=false;zgSpr=alive;zgBis=true;hush();zgWeck();zgMeld()}
 // aktuelle Frage: bleibt angeheftet, bis sie beantwortet ist
-const ask=(t,c='',v=t)=>say(t,'task '+c,v);
+const ask=(t,c='',v=t,o)=>say(t,'task '+c,v,o);
 function line(where,c){$('#line').hidden=!where;if(where){const h=c?c.history({verbose:true}):[],sw=h[0]?.color=='b'?1:0,n=h.length+sw,o=[];for(let i=Math.max(sw,n-6-(n%2));i<n;i++){const m=h[i-sw],z=m.before.split(' ')[5];o.push((m.color=='w'?z+'.':o.length?'':z+'…')+de(m.san))}$('#line').innerHTML=`<b>${esc(where)}</b> ${esc(o.join(' '))}`}}
 const hush=()=>{V.hush();vfAus()};
 function acts(l){if(l.some(Boolean))zgSpr=null;$('#acts').classList.remove('gross');$('#acts').replaceChildren(...l.filter(Boolean).map(([t,fn,p])=>{const b=document.createElement('button');b.textContent=t;if(p)b.className='p';b.onclick=()=>{hush();Promise.resolve(fn(b)).catch(e=>{if(!(e instanceof Stop))say(e.message)})};return b}))}
@@ -203,9 +203,9 @@ function sumHTML(L,o){const card=r=>{const m=new Chess(r.fen).move(r.x.m),n=r.fe
  <div class="list"><div class="row"><span class="tx"><b>Nächste Wiederholung</b></span><span class="soft">${o.next}</span></div><button class="row sw" data-rep role="switch" aria-checked="${inRep(L.group)}"><span class="tx"><b>Im Repertoire</b><small>${esc(gname(L.group))}</small></span><i class="knob"></i></button></div></div>`}
 const listen=t=>{const o=V.opt.on;V.opt.on=true;V.hush();V.talk(t);V.opt.on=o};
 async function replay(L){const c=new Chess(),v=L.line.map(x=>c.move(typeof x=='string'?x:Array.isArray(x)?x[0]:x.m));B.set(new Chess().fen(),{side:L.side});const d=new Chess();for(const m of v){await still(750);d.move(m.san);line('Zum Mitschauen',d);B.set(m.after,{last:m});tick()}}
-async function userMove(c,x,L,quiz,again){const fen=c.fen();let clean=true,h=0,T=0,wrong=null;const trap=/Falle/.test(x.q||'');if(!quiz&&!x.q)ask(x.h||`Dein Zug: ${de(x.m)}.`,'',x.h||`Und jetzt du. ${de(x.m)}.`);else ask(x.q&&(!quiz||trap)?x.q:'Dein Zug?',trap?'trap':'');
+async function userMove(c,x,L,quiz,again){const fen=c.fen();let clean=true,h=0,T=0,wrong=null;const trap=/Falle/.test(x.q||'');if(!quiz&&!x.q)ask(x.h||`Dein Zug: ${de(x.m)}.`,'',x.h||`Und jetzt du. ${de(x.m)}.`,{ziel:x.h&&x.m});else ask(x.q&&(!quiz||trap)?x.q:'Dein Zug?',trap?'trap':'');
  const target=new Chess(fen).move(x.m),res=()=>({clean,tips:T,wrong,fen,x});
- const btn=()=>acts([['Tipp',()=>{T++;if(!h&&x.h)say(x.h);else if(h<2)B.hint(target.from),say(`Diese Figur ist gefragt: ${NAME[target.piece]} auf ${target.from}.`,'',`Diese Figur ist gefragt: ${NAME[target.piece]}.`);else{B.arrows([[target.from,target.to]]);say(`${satz('tipp_loesung_dann_zug')}: ${de(target.san)}.`);clean=false}h=x.h||h?h+1:2}],['Was droht?',()=>threat(fen)]]);
+ const btn=()=>acts([['Tipp',()=>{T++;if(!h&&x.h)say(x.h,'',x.h,{ziel:x.m});else if(h<2)B.hint(target.from),say(`Diese Figur ist gefragt: ${NAME[target.piece]} auf ${target.from}.`,'',`Diese Figur ist gefragt: ${NAME[target.piece]}.`);else{B.arrows([[target.from,target.to]]);say(`${satz('tipp_loesung_dann_zug')}: ${de(target.san)}.`);clean=false}h=x.h||h?h+1:2}],['Was droht?',()=>threat(fen)]]);
  for(;;){B.set(fen,{side:L.side,last:c.history({verbose:true}).at(-1)});btn();const{m}=await input(L.side);alive();acts([]);
   if(m.san==x.m||(target.san.endsWith('#')&&m.san.endsWith('#'))){c.move(m.san);ask('');say(`${de(m.san)}. ${x.t||'Richtig.'}`,'good');if(!again){say(await gm(fen,m.san),'stat',null);say(await people(c.fen()),'stat',null)}alive();await pause(500);return res()}
   const bk=D.book[key(fen)]||{},best=Math.max(...Object.values(bk).map(v=>v[0]),-1e4),v=bk[m.san],loss=v?best-v[0]:0;
@@ -553,7 +553,7 @@ async function game({side,fen,lvl=S.lvl,ernst}){if(ernst)return ernstGame({side,
    if(endgame(c)){if(once('endspiel_einstieg'))return void tell('endspiel_einstieg');const k=endKeys(c,side,e).find(k=>!g.used.has(k));if(k&&once(k))tell(k);return}
    if(no()>=11&&no()-g.lastPlan>=8&&r[2]&&e-r[2].cp<40&&(!thr?.[0]||thr[0].cp+e<130)){const k=planKeys(c,side,e).find(k=>!g.used.has(k));if(k&&once(k)){g.lastPlan=no();tell(k)}}
   })().catch(()=>{});
-  const hint=async()=>{tip++;clearTimeout(timer);if(lx){const x=lx.x,m=new Chess(f).move(x.m);if(tip==1)say(x.h||satz('eroeffnung_stufe1'));else if(tip==2){B.hint(m.from);say(satz('tipp_figur_'+m.piece))}else{B.arrows([[m.from,m.to]]);say(`${satz('eroeffnung_stufe3_dann_zug')}: ${de(x.m)}.`)}return}
+  const hint=async()=>{tip++;clearTimeout(timer);if(lx){const x=lx.x,m=new Chess(f).move(x.m);if(tip==1)say(x.h||satz('eroeffnung_stufe1'),'',undefined,{ziel:x.h&&x.m});else if(tip==2){B.hint(m.from);say(satz('tipp_figur_'+m.piece))}else{B.arrows([[m.from,m.to]]);say(`${satz('eroeffnung_stufe3_dann_zug')}: ${de(x.m)}.`)}return}
    const r=await pre;alive();if(gone||!r[0])return;const b=r[0].pv[0],m=new Chess(f).move({from:b.slice(0,2),to:b.slice(2,4),promotion:b[4]});if(tip==1)say(satz(tipKey(Wl.bausteine(f,m.san,r[0].pv[2]??null,true).filter(x=>x.t=='greift').length>1?'Gabel':zeile(f,r[0].pv),m.san)));else if(tip==2){B.hint(m.from);say(satz('tipp_figur_'+m.piece))}else{B.arrows([[m.from,m.to]]);say(`${satz('tipp_loesung_dann_zug')}: ${de(m.san)}.`)}};
   acts([[lx?'Wie ging das?':'Tipp',hint],['Was droht?',()=>threat(f)],['Zurück',()=>{if(c.history().length>=2){c.undo();c.undo();prev=null;pend({undo:1})}}],['Aufgeben',()=>pend({quit:1})]]);
   const a=await input(side);gone=true;clearTimeout(timer);alive();if(a.quit){quit=true;B.can=null;break}if(a.undo){B.set(c.fen(),{last:last()});continue}
