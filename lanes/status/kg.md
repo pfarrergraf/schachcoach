@@ -34,9 +34,19 @@
   Auswahl reihum über 5 Wertungsstufen × 5 Figurenbänder, damit nicht nur Endspiele mit drei Figuren kommen.
   Eindeutigkeit: chess.js (genau ein Mattzug am Ende) und Stockfish (MultiPV 2, Tiefe 18, 8 Fäden, nice 15) für jeden
   Zug des Kindes: bester Zug = Lösung, zweiter setzt nicht matt bzw. ≥ 200 cp schlechter. Je Thema 160 geprüft, 150
-  behalten (Lichess-Aufgaben sind schon fast immer eindeutig). Lauf etwa 5 min:
+  behalten (Lichess-Aufgaben sind schon fast immer eindeutig). Bei Taktik muss der letzte Zug des Kindes schlagen,
+  Schach geben oder umwandeln (sonst kamen stille Königszüge im Endspiel, die mit dem Thema nichts zu tun haben). Lauf etwa 5 min:
   `STOCKFISH=$HOME/.local/bin/stockfish nice -n 15 node tools/kinder-aufgaben.mjs`. Gate-Test `tests/kg-aufgaben.test.mjs`
   ohne Engine und ohne CSV. Lizenzzeile in `docs/lizenzen.md` (Lichess-Aufgaben, CC0).
+
+- **KG.4 erledigt**: `kinder/turnier.js` exportiert `REGELN`, neun Lektionen der Stufe 6 in der Form von
+  `kinder/stufen/<n>.json` (`.l`), also `S.laden(6, {l: REGELN})`: uhr-1 Schachuhr und Zeitregel, beruehrt-1 berührt –
+  geführt (auch Rochade: König zuerst), beruehrt-2 unmöglicher Zug und Schiedsrichter, notation-1/2 Aufschreiben mit
+  Übung am Brett (Zettel in deutscher Schreibweise, `ziel` SAN von chess.js), remis-1 Patt und zu wenig Material, remis-2
+  Remis anbieten und dreifache Wiederholung, ruhe-1 Ruhe vor dem Zug und Spielsaal, ruhe-2 Hand geben, Streit, nach einer
+  Niederlage. 65 Schritte, kein `spiel` (lauf.js läuft ohne). „Frag vor dem Turnier nach“ bei Bedenkzeit, unmöglichem
+  Zug, Mitschreiben im Schnellschach, frühem Remisangebot, Handy. `tests/kg-regeln.test.mjs`: Form wie kl-stufen,
+  Sprachregeln wie KL, jede mit chess.js prüfbare Lösung über das Feld `regel` (lektionen() entfernt es) nachgerechnet.
 
 ## Annahmen (ohne Rückfrage getroffen)
 
@@ -57,9 +67,7 @@
 
 ## Nächster Schritt
 
-KG.4 Turnierwissen: `kinder/turnier.js` exportiert `REGELN` im Format der Lektionen aus `kinder/stufen.js`
-(`[{id, stufe, thema, titel, ziel, schritte}]`, Schritt `{art, fen, seite, text:{k8}, …}`), Themen `uhr beruehrt notation
-remis ruhe` (Patt unter `remis`). Inhalte: Schachuhr, berührt – geführt, Aufschreiben (mit Übung am Brett, `art:'allein'`
-mit `ziel` SAN), Remis und Patt, unmöglicher Zug, Schiedsrichter rufen, Hand geben, Ruhe vor dem Zug, nach einer
-Niederlage; nach den FIDE-Grundsätzen in eigenen Worten, wo Kinderturniere abweichen: „Frag vor dem Turnier nach“.
-Tests `tests/kg-regeln.test.mjs` (Form wie `tests/kl-stufen.test.mjs`, Stellungen legal, `richtig()` aus stufen.js).
+KG.5 `plan({heute, turnier, minuten, stand})` in `kinder/turnier.js` → `[{tag, bausteine:[{typ, thema, minuten}]}]`:
+Trainingsplan vom heutigen Tag bis zum Turnier (zwei Wochen bis drei Monate, 10–20 Minuten je Tag, ein freier Tag je
+Woche): Aufbau, Wiederholung, Partien mit Uhr, letzte Woche ruhiger, am Tag davor nur Leichtes; Aufholen ohne Druck, wenn
+Tage ausfallen (`stand`). Tests `tests/kg-plan.test.mjs` mit vier Terminen. Danach KG.6 `docs/kinder-gegner.md`.
