@@ -42,7 +42,8 @@ test('MP.2: holen entschlüsselt, prüft und legt ab; Bekanntes übersprungen, B
 
  fs.mkdirSync(EIN);fs.writeFileSync(path.join(PRIV,'mitdenken.json'),JSON.stringify({ordner:EIN}));
  const ton1=crypto.randomBytes(5000),ton2=crypto.randomBytes(777),ton3=crypto.randomBytes(64);
- const k1=kopf('a1b2','audio/webm;codecs=opus',{ergebnis:'1-0'}),k2={...kopf('c3d4','audio/wav'),art:'sparring',seite:'b'};
+ const k1=kopf('a1b2','audio/webm;codecs=opus',{ergebnis:'1-0'}),k2={...kopf('c3d4','audio/wav'),art:'sparring',seite:'b',
+  dauer:61500.5,zuege:[{ply:1,san:'e4',vor:FEN0,t:4200.37}],coach:[[12000.2,15500.9]],luecken:[[20000,23000.25]]};  // Bruchteile von ms
  const k3=kopf('../../ausbruch','text/x-boese/../../x');  // feindlicher Kopf: darf keinen Pfad bestimmen
  const fremd=Buffer.from(await sub.exportKey('raw',(await sub.generateKey(P,true,['deriveBits'])).publicKey));
  const kipp=await scme1(pubRaw,scm1(k1,ton1));kipp[kipp.length-1]^=1;

@@ -34,7 +34,8 @@ Linux-Dateisystem liegen; auf `/mnt/c` gelten die Rechte 600 nicht, das Werkzeug
 - Gelesen wird jede `*.scm` direkt im Ordner (ohne Unterordner). SCME1 wird entschlüsselt wie in der Schnittstelle
   festgelegt; zusätzliche Daten (AAD) gibt es nicht. Danach wird der Klartext als SCM1 geprüft: Kennung, Kopflänge,
   Kopf-JSON mit `v:1`, `id`, `art`, `beginn` (ISO), `seite`, `fen`, `mime`, `dauer`, `zuege[{ply, san, vor, t}]`, `coach`
-  und `luecken` als Paare `[von, bis]`, `ergebnis` freiwillig; Ton darf nicht leer sein.
+  und `luecken` als Paare `[von, bis]`, `ergebnis` freiwillig; Ton darf nicht leer sein. Zeiten (`dauer`, `t`, `coach`,
+  `luecken`) dürfen Bruchteile von ms haben, `ply` ist ganzzahlig.
 - Abgelegt wird je Paket ein Ordner `<Dateiname>-<8 Zeichen Hash>` im Unterordner `denken` des meine.py-Ordners
   (`MEINE_DIR` gilt auch hier) mit `kopf.json` und `ton.<endung>` (webm, ogg, m4a, aac, mp3, wav; sonst `bin`). Der
   Ordnername kommt nie aus dem entschlüsselten Kopf.

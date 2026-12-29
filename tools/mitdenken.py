@@ -22,7 +22,7 @@ Stufen
 Private Daten liegen nur in <Ordner> = ~/.kai/schachcoach (änderbar mit MITDENKEN_DIR, z. B. für Tests) und unter
 .cache/meine/denken/. Ton, Abschrift, Befunde, Schlüssel und Ordnerpfade nie ins Repository.
 """
-import os, sys, re, json, glob, base64, hashlib, argparse, datetime
+import os, sys, re, json, glob, math, base64, hashlib, argparse, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PRIV_DIR = os.environ.get('MITDENKEN_DIR') or os.path.join(os.path.expanduser('~'), '.kai', 'schachcoach')
@@ -127,12 +127,17 @@ def entschluessele(priv, daten):
         raise Kaputt('Entschlüsselung fehlgeschlagen (falscher Schlüssel oder beschädigt)')
 
 
-def _zahl(x):
+def _ganz(x):
     return isinstance(x, int) and not isinstance(x, bool) and x >= 0
 
 
+def _ms(x):
+    # Zeiten dürfen Bruchteile haben (performance.now, AudioContext); NaN/Infinity lässt json.loads durch
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x) and x >= 0
+
+
 def _paare(x):
-    return isinstance(x, list) and all(isinstance(p, list) and len(p) == 2 and all(_zahl(v) for v in p) and p[0] <= p[1]
+    return isinstance(x, list) and all(isinstance(p, list) and len(p) == 2 and all(_ms(v) for v in p) and p[0] <= p[1]
                                        for p in x)
 
 
@@ -166,10 +171,10 @@ def pruefe_scm1(klar):
     for f in ('fen', 'mime'):
         if not isinstance(kopf.get(f), str) or not kopf[f]:
             fehler.append(f)
-    if not _zahl(kopf.get('dauer')):
+    if not _ms(kopf.get('dauer')):
         fehler.append('dauer')
     z = kopf.get('zuege')
-    if not (isinstance(z, list) and all(isinstance(e, dict) and _zahl(e.get('ply')) and _zahl(e.get('t'))
+    if not (isinstance(z, list) and all(isinstance(e, dict) and _ganz(e.get('ply')) and _ms(e.get('t'))
                                         and isinstance(e.get('san'), str) and isinstance(e.get('vor'), str) for e in z)):
         fehler.append('zuege')
     for f in ('coach', 'luecken'):
@@ -253,7 +258,7 @@ def cmd_holen(a):
         _schreibe(os.path.join(ABLAGE, 'bekannt.json'),
                   json.dumps(bekannt, ensure_ascii=False, indent=1, sort_keys=True).encode('utf-8'))
         neu += 1
-        print(f'abgelegt: {name} → {ziel} ({kopf["art"]}, {len(kopf["zuege"])} Züge, {kopf["dauer"] // 1000} s Ton)')
+        print(f'abgelegt: {name} → {ziel} ({kopf["art"]}, {len(kopf["zuege"])} Züge, {int(kopf["dauer"] // 1000)} s Ton)')
     print(f'holen: {neu} neu, {alt} schon bekannt, {len(kaputt)} beschädigt.')
     return 1 if kaputt else 0
 
