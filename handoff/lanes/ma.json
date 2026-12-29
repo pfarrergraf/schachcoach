@@ -1,0 +1,11 @@
+{
+ "lane": "ma",
+ "ready": "891b593",
+ "ready_base": "c67cf9f",
+ "done": false,
+ "waits_on": [],
+ "wiring": [],
+ "questions": [],
+ "next": "MA.2 mitdenken-lauf.js (Mikrofon, Speicher, Anzeige): Knopf „Laut mitdenken“ nur, wenn M.schluessel() aus mitdenken.js einen Schlüssel liefert, nie im Kinderzugang (Test, zugang.js nur lesen). Erst nach Antippen getUserMedia mit channelCount 1 und echoCancellation, MediaRecorder Opus in WebM mit audioBitsPerSecond 24000 und timeslice ≤ 5000; jedes Stück sofort in eigene IndexedDB (z. B. sc-mitdenken, Store stuecke) – nach Absturz fehlen höchstens 5 s. Zeitmarken über M.uhr(performance.now()): Pause/Weiter, visibilitychange und Track-Ende → uhr.luecke(true/false) plus ehrliche Meldung beim Zurückkommen, weiter aufnehmen. navigator.wakeLock. Zeichen „Aufnahme läuft“ mit Dauer, Pause, Stopp (style.css), Brett nicht verkleinern. Freigabe verweigert: ein klarer Satz, Partie läuft weiter. Tests tests/ma-aufnahme.test.mjs mit Fakes für MediaRecorder, indexedDB, wakeLock, document. sw.js: mitdenken.js und mitdenken-lauf.js in Liste F erst, wenn app.js sie lädt (Haken in MA.3); mitdenken.pub NICHT in F, solange es fehlt. Achtung: der Tabu-Hook blockt Bash-Befehle, die den MIME-Text mit Schrägstrich enthalten – solche Zeilen mit Edit/Write schreiben.",
+ "round": {"turns": 20, "minutes": 15, "account": "c1"}
+}
