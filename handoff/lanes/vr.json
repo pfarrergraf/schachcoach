@@ -13,7 +13,7 @@
  "questions": [
   {
    "id": "vr-rest",
-   "text": "Kein Warten auf Antwort nötig (Stand 04:29 MEZ: London Stufe 2 bei 609 Stellungen nach 18 min, läuft planmäßig): Stufe 2 rechnet seit 04:10 MEZ im Hintergrund (16×1 Faden, nice 15, weil bt rechnet; London ≤ 4 h, Caro-Kann ≤ 3 h, Slawisch ≤ 1 h, Italienisch ≤ 1,5 h; Schätzung etwa 6 h, hart spätestens ≈ 13:40 MEZ). Bis 'ende london' in $HOME/.cache/schachcoach-vorrat/stufe2.log (schätzungsweise 06:30–08:10 MEZ) hat vr nichts zu tun – Runner darf so lange ruhen. Wird der Rechner für bt mit mehr Fäden gebraucht: Lauf ist unterbrechbar (Kette stufe2.sh und node-Prozess beenden), Zwischenstand bleibt.",
+   "text": "Kein Warten auf Antwort nötig (Stand 04:30 MEZ: London Stufe 2 bei 667 Stellungen nach 19 min, offen 400, läuft planmäßig): Stufe 2 rechnet seit 04:10 MEZ im Hintergrund (16×1 Faden, nice 15, weil bt rechnet; London ≤ 4 h, Caro-Kann ≤ 3 h, Slawisch ≤ 1 h, Italienisch ≤ 1,5 h; Schätzung etwa 6 h, hart spätestens ≈ 13:40 MEZ). Bis 'ende london' in $HOME/.cache/schachcoach-vorrat/stufe2.log (schätzungsweise 06:30–08:10 MEZ) hat vr nichts zu tun – Runner darf so lange ruhen. Wird der Rechner für bt mit mehr Fäden gebraucht: Lauf ist unterbrechbar (Kette stufe2.sh und node-Prozess beenden), Zwischenstand bleibt.",
    "since": "2026-12-29T04:15+01:00"
   }
  ],
