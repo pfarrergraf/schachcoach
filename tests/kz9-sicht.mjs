@@ -52,7 +52,7 @@ for(const[i,s]of L.schritte.entries()){const nr=`Schritt ${i+1} (${s.art})`;
   ok(bl.every(t=>t.split(/(?<=[.!?])\s+(?=[A-ZÄÖÜ])/).length<=2),`${nr}: höchstens zwei Sätze je Blase (${bl.length} Blasen)`);
   ok(bl.join(' ').replace(/\s+/g,' ').includes(k8(s.text).split(/(?<=[.!?])\s+/).at(-1).trim()),`${nr}: letzter Satz des Zeigens steht da`);
   await ansicht(`${i+1}-zeig`);console.log('     Blasen: '+bl.join(' ‖ '))}
- else if(s.art==='spiel'){const ende=p.locator('#acts button').filter({hasText:/Ich höre auf|Spiel beenden/});await ende.first().waitFor({timeout:30000});
+ else if(s.art==='spiel'){const ende=p.locator('#acts button').filter({hasText:/Spiel beenden/});await ende.first().waitFor({timeout:30000});
   const k=await kasten();ok(k.includes(k8(s.text).slice(0,25))&&/Geholt/.test(k),`${nr}: Kasten zeigt Ziel und Zähler – ${k.replace(/\n/g,' / ')}`);
   ok(!vorige||!k.includes(vorige.slice(0,25)),`${nr}: die alte Frage ist weg`);await ansicht(`${i+1}-spiel`);
   // ein Schlag, wenn es einen gibt (den wertvollsten), sonst irgendein Zug

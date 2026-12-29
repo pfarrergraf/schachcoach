@@ -11,10 +11,10 @@ function buehne(schritte,zuege){const S={STUFEN:[{id:0,titel:T('Probe'),themen:[
  const B={el:{addEventListener:(t,f)=>{B.tip=f},removeEventListener:()=>{B.tip=null}},set(fen){B.fen=fen;log.fens.push(fen)},arrows:l=>log.arrows.push(l),hint:l=>log.hints.push(l),at:e=>e.sq,draw(){},can:null};
  const druecke=t=>{const k=knoepfe.find(x=>x[0]===t);assert.ok(k,'Knopf fehlt: '+t+' in '+knoepfe.map(x=>x[0]));k[1]()};
  const kind=()=>{const w=zuege.shift();assert.ok(w!==undefined,'keine Antwort mehr vorgesehen: '+log.ask.at(-1));
-  if(w==='fertig')return druecke(L.KNOPF.aufhoeren);if(w.san)return zug({m:{san:w.san}});
+  if(w==='fertig')return druecke(L.KNOPF.beenden);if(w.san)return zug({m:{san:w.san}});
   if(w.felder){for(const sq of w.felder)B.tip({sq,preventDefault(){}});return druecke(L.KNOPF.pruefen)}return knoepfe[w.wahl][1]()};
  const c={B,say:(t,k)=>{log.say.push(t);log.kl.push(k)},ask:(t,_,v)=>log.ask.push(String(t).replace(/\u00a0/g,' ')),pause:async()=>{},alive:()=>{},tab:()=>{},start:(t,fn)=>fn(),
-  acts:l=>{knoepfe=l.filter(Boolean);log.acts.push(knoepfe.map(x=>x[0]));if(knoepfe.some(x=>x[0]===L.KNOPF.spaeter))setTimeout(kind,0)},
+  acts:l=>{knoepfe=l.filter(Boolean);log.acts.push(knoepfe.map(x=>x[0]));if(knoepfe.some(x=>x[0]===L.KNOPF.spaeter||x[0]===L.KNOPF.beenden))setTimeout(kind,0)},
   input:()=>new Promise(r=>{zug=r}),choose:async l=>l.find(x=>x[2])?.[1]??l[0][1]};
  return{h:{app:()=>c,S,gruppe:'k8',st,rate:()=>1,jetzt:()=>Date.UTC(2026,11,29,9),rng:()=>0,seite:()=>{}},log}}
 const SPIEL='1n2k3/1p6/8/3r4/8/8/8/3QK3 w - - 0 1';
@@ -27,7 +27,7 @@ test('KZ.9 (a) der Aufgabenkasten verschwindet mit der richtigen Antwort; im kle
  const i=a.indexOf('Zieh den Turm nach d1.');assert.equal(a[i+1],'','nach der Antwort ist der Kasten leer');
  const j=a.indexOf('Zieh den Turm nach a4.');assert.ok(a.slice(j+1).includes(''),'auch nach „zusammen“');
  const sp=a.filter(t=>t.startsWith('Gewinne möglichst viel Wert.'));assert.ok(sp.length>=2,'Ziel im Kasten, mit dem Zählerstand');
- assert.equal(sp[0],'Gewinne möglichst viel Wert.\nGeholt: 0 · Verloren: 0 · Noch 6 Züge');
+ assert.equal(sp[0],'Gewinne möglichst viel Wert.\nGeholt: 0 · Verloren: 0\nNoch 6 Züge');
  assert.ok(!a.slice(a.indexOf(sp[0])).some(t=>/Turm nach/.test(t)),'keine alte Frage im Spiel');
  assert.equal(a.at(-1),'','bis zur Auswertung kein alter Satz im Kasten');assert.ok(b.log.say.at(-1).startsWith(L.SATZ.gelernt))});
 
@@ -52,12 +52,12 @@ test('KZ.9 (d) kleines Spiel: nach jedem Schlag, was gewonnen oder verloren ist;
  const b=buehne([{art:'spiel',fen:SPIEL,seite:'w',text:T('Gewinne möglichst viel Wert.'),ziel:'mehr',grenze:6,zuege:['Nc6','bxc6']}],[{san:'Qxd5'},{san:'Qxc6'},'fertig']);
  await L.lektion(b.h);const s=b.log.say;
  assert.ok(s.includes('Turm, das sind 5.')&&s.includes('Springer, das sind 3.'));assert.ok(s.includes('Er hat deine Dame geschlagen. Das sind 9.'),'Verlust ebenso ehrlich');
- assert.ok(b.log.ask.includes('Gewinne möglichst viel Wert.\nGeholt: 5 · Verloren: 0 · Noch 5 Züge'),'sichtbar mitgezählt');
- assert.ok(b.log.ask.includes('Gewinne möglichst viel Wert.\nGeholt: 8 · Verloren: 9 · Noch 4 Züge'));
+ assert.ok(b.log.ask.includes('Gewinne möglichst viel Wert.\nGeholt: 5 · Verloren: 0\nNoch 5 Züge'),'sichtbar mitgezählt');
+ assert.ok(b.log.ask.includes('Gewinne möglichst viel Wert.\nGeholt: 8 · Verloren: 9\nNoch 4 Züge'));
  assert.ok(s.includes('Du hast 8 Punkte geholt: einen Turm und einen Springer. Verloren hast du 9 Punkte: eine Dame.'),s.join(' | '));
  assert.ok(s.includes(L.SSATZ.besser),'die Dame zu behalten war deutlich besser');
  assert.ok(b.log.arrows.some(a=>a.length===1&&a[0][0]==='d5'&&a[0][1]!=='c6'),'Pfeil: die Dame zieht woanders hin '+JSON.stringify(b.log.arrows.at(-1)));
- assert.ok(b.log.acts.some(k=>k.includes('Ich höre auf')&&!k.includes('Fertig')),'„Ich höre auf“ statt „Fertig“')});
+ assert.ok(b.log.acts.some(k=>k.length===1&&k[0]===L.KNOPF.beenden),'im Spiel nur „Spiel beenden“')});
 
 test('KZ.9 (d) verpasster Schlag: der bessere Zug als Pfeil; ohne Schlag ein ehrlicher Satz',async()=>{
  const b=buehne([{art:'spiel',fen:SPIEL,seite:'w',text:T('Gewinne möglichst viel Wert.'),ziel:'mehr',grenze:1,zuege:[]}],[{san:'Ke2'}]);
@@ -68,8 +68,8 @@ test('KZ.9 (d) verpasster Schlag: der bessere Zug als Pfeil; ohne Schlag ein ehr
  assert.ok(!h.log.say.includes(L.SSATZ.besser),'kein besserer Zug, wenn das Beste gespielt wurde')});
 
 test('KZ.9 (d) Werte und Aufzählung',()=>{assert.equal(L.figurenListe(['p','r','p']),'einen Turm und zwei Bauern');assert.equal(L.figurenListe(['q','n','b']),'eine Dame, einen Läufer und einen Springer');
- assert.equal(L.spielErgebnis(['p'],[],'mehr'),'Du hast 1 Punkt geholt: einen Bauern.');assert.equal(L.spielStand([],[],1),'Geholt:\u00a00 · Verloren:\u00a00 · Noch\u00a01\u00a0Zug');
- assert.equal(L.spielStand(['q'],[],0),'Geholt:\u00a09 · Verloren:\u00a00');
+ assert.equal(L.spielErgebnis(['p'],[],'mehr'),'Du hast 1 Punkt geholt: einen Bauern.');assert.equal(L.spielStand([],[],1),'Geholt:\u00a00\u00a0·\u00a0Verloren:\u00a00\nNoch\u00a01\u00a0Zug');
+ assert.equal(L.spielStand(['q'],[],0),'Geholt:\u00a09\u00a0·\u00a0Verloren:\u00a00');
  for(const t of[...Object.values(L.SSATZ.holt),...Object.values(L.SSATZ.weg),L.SSATZ.nichts,L.SSATZ.heil,L.SSATZ.besser])assert.ok(t.split(/\s+/).length<=12,'k8 kurz: '+t)});
 
 test('KZ.9 (f) nach dem ersten Fehlversuch: „Nicht ganz.“ mit Grund und eine eigene Blase mit dem Hinweis des Schritts',async()=>{
@@ -85,7 +85,7 @@ test('KZ.9 (f) auch bei „zusammen“: nach einem Fehlversuch der Hinweis des S
  const b=buehne([{art:'zusammen',fen:F,seite:'w',text:T('Zieh den Turm nach a4.'),ziel:['Ra4'],hilfe:T('Der Turm bleibt auf der a-Linie.')}],[{san:'Rb1'},{san:'Ra4'}]);
  await L.lektion(b.h);const s=b.log.say,i=s.indexOf(L.SATZ.falsch);assert.ok(i>=0,s.join(' | '));assert.equal(s[i+1],'Der Turm bleibt auf der a-Linie.');assert.ok(!s.includes(L.SATZ.nochmal))});
 
-test('KZ.9 (d) auf den letzten Zug antwortet der Gegner noch; nach „Ich höre auf“ nicht',async()=>{
+test('KZ.9 (d) auf den letzten Zug antwortet der Gegner noch; nach „Spiel beenden“ nicht',async()=>{
  const F2='4k3/8/2p5/3n4/8/8/3Q4/4K3 w - - 0 1';
  const b=buehne([{art:'spiel',fen:F2,seite:'w',text:T('Schlag nichts, was gedeckt ist.'),ziel:'mehr',grenze:1,zuege:['cxd5']}],[{san:'Qxd5'}]);
  await L.lektion(b.h);assert.ok(b.log.say.includes(L.SSATZ.weg.q),'der Bauer schlägt zurück');
@@ -166,10 +166,10 @@ test('KZ.9 Satzliste: jeder feste Text, den Lektionen (Stufen 0–3) und Prüfun
   const st=speicher({[Zu.sk(K.STAND)]:JSON.stringify({v:1,einstieg:'ja',pruefung:null,stufe:n,fertig:{}})});
   const B={el:{addEventListener:(t,f)=>{B.tip=f},removeEventListener:()=>{B.tip=null}},set(){},arrows(){},hint(){},at:e=>e.sq,draw(){},can:null};
   const druecke=t=>knoepfe.find(x=>x[0]===t)[1]();
-  const kind=()=>{const w=zuege.shift();assert.ok(w!==undefined,lk.id+': keine Antwort mehr vorgesehen');if(w==='fertig')return druecke(L.KNOPF.aufhoeren);if(w.san)return zug({m:{san:w.san}});
+  const kind=()=>{const w=zuege.shift();assert.ok(w!==undefined,lk.id+': keine Antwort mehr vorgesehen');if(w==='fertig')return druecke(L.KNOPF.beenden);if(w.san)return zug({m:{san:w.san}});
    if(w.felder){for(const sq of w.felder)B.tip({sq,preventDefault(){}});return druecke(L.KNOPF.pruefen)}return knoepfe[w.wahl][1]()};
   const c={B,say:(t,k,v)=>{if(v!==null)log.push(t)},ask:(t,_,v)=>{if(v===undefined)log.push(t);else if(v)log.push(v)},pause:async()=>{},alive:()=>{},tab:()=>{},start:(t,fn)=>fn(),
-   acts:l=>{knoepfe=l.filter(Boolean);if(knoepfe.some(x=>x[0]===L.KNOPF.spaeter))setTimeout(kind,0)},input:()=>new Promise(r=>{zug=r}),choose:async l=>l.find(x=>x[2])?.[1]??l[0][1]};
+   acts:l=>{knoepfe=l.filter(Boolean);if(knoepfe.some(x=>x[0]===L.KNOPF.spaeter||x[0]===L.KNOPF.beenden))setTimeout(kind,0)},input:()=>new Promise(r=>{zug=r}),choose:async l=>l.find(x=>x[2])?.[1]??l[0][1]};
   await L.lektion({app:()=>c,S,gruppe:'k8',st,rate:()=>1,jetzt:()=>Date.UTC(2026,11,29,9),rng:()=>0,seite:()=>{}});
   assert.equal(zuege.length,0,lk.id+': alle Antworten verbraucht');log.forEach(pruefe)}
  assert.ok(lektionen>=30,'Lektionen: '+lektionen);

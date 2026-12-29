@@ -6,7 +6,7 @@ Turnierwissen und ein Trainingsplan bis zum ersten Turnier.
 
 | Datei | Inhalt | Tests (Gate) | Abschnitt |
 |---|---|---|---|
-| `kinder/gegner.js` | `zug`, `anpassen`, `warnung`, `einschaetzen`, `geschenkt`, `zufall` | `tests/kg-gegner.test.mjs`, `tests/kg-warnung.test.mjs` | Schnittstelle bis Warnung |
+| `kinder/gegner.js` | `zug`, `anpassen`, `warnung`, `warnText`, `einschaetzen`, `geschenkt`, `zufall` | `tests/kg-gegner.test.mjs`, `tests/kg-warnung.test.mjs` | Schnittstelle bis Warnung |
 | `kinder/aufgaben.json` | 8 Themen × 150 Rätsel, erzeugt von `tools/kinder-aufgaben.mjs` | `tests/kg-aufgaben.test.mjs` | Aufgaben |
 | `kinder/turnier.js` | `REGELN` (neun Lektionen der Stufe 6), `plan`, `AUFGABEN_THEMEN` | `tests/kg-regeln.test.mjs`, `tests/kg-plan.test.mjs` | Turnierwissen, Trainingsplan |
 | `tests/kg-turnier.mjs` | Turnier der Stärken und Messung (vorab, mit Stockfish) | `tests/kg-gegner.test.mjs` liest nur die Ergebnisse `tests/kg-*-ergebnis.mjs` | Turnier, Messung |

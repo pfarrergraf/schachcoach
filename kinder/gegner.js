@@ -184,7 +184,7 @@ export function anpassen(staerke,ergebnis){const roh=+staerke||1,s=Math.max(1,Ma
 const NAME={n:['Dein Springer','deinen Springer'],b:['Dein Läufer','deinen Läufer'],
  r:['Dein Turm','deinen Turm'],q:['Deine Dame','deine Dame']};
 const ANGREIFER={1:'Ein Bauer',3:'Eine kleinere Figur',5:'Ein Turm'};
-function warnText(art,typ,grund,billig){if(art=='matt')return{k8:'Achtung! Dann kann dich dein Gegner sofort mattsetzen.',k5:'Halt! Pass auf deinen König auf.'};
+export function warnText(art,typ,grund,billig){if(art=='matt')return{k8:'Achtung! Dann kann dich dein Gegner sofort mattsetzen.',k5:'Halt! Pass auf deinen König auf.'};
  const[nom,akk]=NAME[typ],sie=typ=='q'?'Sie':'Er',k5='Halt! '+nom+' ist in Gefahr.';
  if(grund=='ungedeckt')return{k8:'Achtung! '+nom+' ist nicht gedeckt. '+sie+' kann geschlagen werden.',k5};
  if(grund=='billiger')return{k8:'Achtung! '+ANGREIFER[billig]+' kann '+akk+' schlagen.',k5};
