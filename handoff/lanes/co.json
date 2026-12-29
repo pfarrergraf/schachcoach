@@ -1,7 +1,7 @@
 {
   "lane": "co",
-  "ready": "77ec1dc678",
-  "ready_base": "811ca3d",
+  "ready": "40214d7a9b",
+  "ready_base": "1b46e9d",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -12,8 +12,8 @@
   "questions": [],
   "next": "CO.5 Vertiefen an jeder Stelle (TASKS.md CO.5): nach jeder Erklärung dieselbe Zeile „Warum?“ (Kette: Folge, verlockende Züge, Rangliste), „Andere Variante“, „Was wäre, wenn …“ (eigenen Zug aufs Brett, prüfen lassen), „Selbst spielen“, „Weiter“ – als Funktion (z. B. vertiefen(ctx, stelle, quellen) in coachpartie-lauf.js), die auch andere Abläufe rufen können; in coachLauf/fallenLauf nach dem Urteil einbauen; jedes Angebot kehrt zur Stelle zurück. Quellen dafür: Vorrat zuerst (q.wert/q.vorrat aus vorratQuellen, eingebaut über mitVorrat in app.js coLauf; Gründe r und Fallen fa des Vorrats sind noch nicht genutzt – Kandidat für „Warum?“ über Vo.einordnen), sonst Rechnung. Danach CO.6 (abschluss.karten verbuchen; Heute-'fällig' hängt bis dahin an Kofferpacken), CO.7 Browserprüfung (python3 -m http.server 8981 --bind 127.0.0.1, Playwright aus ~/.npm/_npx/fd3bca3c548369c0/node_modules, 390×844). TE.7 hat jetzt eine feste Obergrenze (200 kB), nichts mehr nachziehen. Vor ready main hereinholen.",
   "round": {
-    "turns": 45,
-    "minutes": 40,
+    "turns": 75,
+    "minutes": 65,
     "account": "c3"
   }
 }

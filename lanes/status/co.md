@@ -130,7 +130,12 @@
   `mitVorrat(q, start)` in `coachpartie-lauf.js` lädt je System (`london`, `caro`, `slav`→`slaw`), Fallen-Runde nach Farbe; fehlt ein Paket, bleibt alles wie bisher.
   `app.js` `coLauf` ruft es (Zeichen, keine neue Zeile); `vorrat.js` in der sw.js-Liste. Pflichtfall mit `vorrat/london.json`: dxe5 bester, e3 ungenau,
   c4 Fehler ohne Rechnung, Lf4 rechnet nur die Stellung danach (Autopilot bleibt). 6 Tests (`tests/coachpartie-vorrat.test.mjs`).
-- **CO.9 abgehakt**: (f) liegt laut Antwort bei zg (9ad4865 auf main). main hereingeholt (TE.7 jetzt feste Obergrenze), Gate grün (964, check ok).
+- **Vorrat auch für die Folge** (Nachtrag): `rechneVon` gibt `widerlegung.js` die Zeilen des Vorrats zuerst; gerechnet wird nur mit `alle`
+  (eine Zeile je legalem Zug) und an Stellungen ohne Knoten (z. B. nach einem eigenen Nebenzug wie 2.c4). Fallen-Runde lädt nach Farbe und erstem
+  Zug (Weiß 1.d4 london; Schwarz 1.d4 slaw, 1.e4 c6 caro; Italienisch und Drachen nichts). Pflichtfall London 6 mit Vorrat: gleiche Abzweigungen
+  (…Lb4, …Sb4, …Da3), Variante 1 bestanden ohne Rechnung, h3 bleibt Fehler mit …Sxc2+. Annahme: Mit dem Vorrat zuerst greift der Filter `lu` des
+  Baums (unbekannte Linien) in London und Caro-Kann kaum noch. `tests/coachpartie-fallenlauf.test.mjs`: 6.Lc3 zeigt jetzt die Folge (aus Werten).
+- **CO.9 abgehakt**: (f) liegt laut Antwort bei zg (9ad4865 auf main). main hereingeholt (TE.7 jetzt feste Obergrenze), Gate grün (982, check ok), bereit 40214d7.
 
 ## Nächster Schritt
 
