@@ -2,13 +2,57 @@
 
 ## Stand
 
-- KZ.1 erledigt (8666a10, bereit). `zugang.js`: Zugänge mit eigenen Schlüsseln (`<alt>@<id>`), erster Zugang unverändert;
+- KZ.1 erledigt (bereit 1287503; Arbeit in 8666a10, Import in eigener Zeile danach). `zugang.js`: Zugänge mit eigenen Schlüsseln (`<alt>@<id>`), erster Zugang unverändert;
   ohne zweiten Zugang schreibt das Modul nichts. „Wer spielt?“ per Top-Level-Await vor allen anderen Modulen
   (kein Neuladen beim Start). Verwaltung in den Einstellungen (Anlegen, Ändern, Löschen mit Rückfrage), Hürde
   (Rechenfrage) beim Wechsel vom Kinderzugang zum ersten und für die Verwaltung aus einem Kinderzugang.
 - Gate grün: `node --test tests/*.test.mjs` 1156/1156, `node tools/check.mjs` ohne Fehler (3 Hinweise wie auf main).
 - Browser (tests/kz1-sicht.mjs, 390×800, hell und dunkel): 24/24 Prüfpunkte, darunter erster Stand bytegleich,
   getrennter Stand des Kindes, Hürde, Löschen räumt Schlüssel und Datenbanken.
+
+- KZ.2 erledigt (2b170c8 + Fix, nicht bereit: `ready` erst nach KZ.3). `kinder/ansicht.js` + `kinder/kinder.css`: Startseite für
+  Kinderzugänge statt „Heute“ (über `PAGES.home`, damit jeder Weg nach „Heute“ dort landet; `tab()` unberührt), großer
+  nächster Schritt, Weg, Spielen, Aufgaben, Für Eltern, immer „Nochmal hören“ und „Tempo“. Weg-Seite als Pfad ohne Zahlen.
+  Eine offene Unterseite bleibt stehen, wenn „Heute“ neu gezeichnet wird (lernen(), Einstellungen). Zahnrad im Kinderzugang verborgen.
+  Gate grün: 1174/1174, check ohne Fehler (3 Hinweise wie auf main).
+- Browser (tests/kz2-sicht.mjs): 390×800 und 820×1180, je hell und dunkel, 15/15 Prüfpunkte (Tippflächen ≥ 56 px, Start ohne
+  Scrollen, Nav und Zahnrad verborgen, Unterseite übersteht Neuzeichnen, Für Eltern hinter der Hürde, Erwachsene wie bisher).
+
+- KZ.3 erledigt. `kinder/lauf.js`: Einstieg auf der Bühne („Weißt du schon, wie man Schach spielt?“ – Ja / Ein bisschen /
+  Noch nicht), Prüfung über `kinder/pruefung.js` (KL, echte Daten aus `pruefung.json`): ziehen, Felder antippen (eigener
+  Zuhörer wie `bsFelder`), wählen; „Tipp“ (zählt halb) und „Später weiter“ immer da. Rückmeldung ehrlich („Richtig.“ /
+  „Nicht ganz.“ + `warum` über `say`), das Richtige auf dem Brett (Pfeil, Felder, falsche rot) bzw. im Satz. Stand nach jeder
+  Antwort, Fortsetzen mit derselben Aufgabe; Ergebnisseite (was klappt, wo es losgeht, „Zum Start“) über `seite()` in
+  `einrichten`. Einbau: eine Zeile in app.js (`app:()=>({B,say,…,start,tab})`), Abläufe per `import('./lauf.js')` erst beim Tippen.
+  Gate grün: 1203/1203, check ohne Fehler (3 Hinweise wie auf main).
+- Browser (tests/kz3-sicht.mjs, neu; tests/kz2-sicht.mjs angepasst): 390×800 und 820×1180, je hell und dunkel, alles grün
+  (Einstieg, falsche und richtige Antwort, Abbrechen, Fortsetzen mit derselben Aufgabe, Prüfung bis zum Ende, Ergebnis
+  übersteht Neuzeichnen, danach „Weiter mit“ der Stufe). Wählen-Aufgaben liegen auf dem Weg nach unten; im Browser kam der
+  zufällige Weg nur über Ziehen und Antippen, Wählen prüft tests/kz3.test.mjs.
+
+## Annahmen (KZ.3)
+
+- Echte Stufen von KL haben Zahlen als Kennung (0–6); `stand.stufe` ist jetzt eine Zahl, „Noch nicht“ schreibt 0. Probedaten
+  auf dieselbe Form umgestellt. Solange `lektionen()` von KL leer ist, gelten je Stufe Probelektionen aus den Themen; sonst
+  hielt die Ansicht den Weg für „geschafft“ (Fehler, sobald stufen.js auf main lag).
+- Eine Aufgabe zählt höchstens 60 s (sonst beendet Weggehen die Prüfung über ZEIT und landet zu tief).
+- Neue Prüfung nach einer fertigen: ohne die Stellungen von damals (`vorher`); im UI gibt es dafür noch keinen Knopf.
+- Ergebnisseite: „Das klappt schon“ zeigt höchstens vier Themen, die höchsten zuerst (wie der Satz aus `ergebnis()`).
+- Titel der Bühne bleibt „Los geht’s“ bzw. „Was kannst du schon?“ (beim Fortsetzen).
+
+## Annahmen (KZ.2)
+
+- Einstellungen der Erwachsenen (Zahnrad) im Kinderzugang verborgen: dort stehen Repertoire und „Serie“; Ton bleibt über den
+  Lautsprecher, Zugänge über „Für Eltern“ (Hürde).
+- Container-Klasse `.kd` (nicht `.kz`: `.kz` gibt es schon in style.css, Kompetenzzeilen).
+- Stimme im Kinderzugang an, solange im Zugang nichts gespeichert ist. Sätze ohne vorab gesprochenen Clip bleiben stumm
+  (voice.js hat keinen Rückfall auf die Sprachausgabe des Browsers); der Text steht immer da. Siehe Frage kz-q1.
+- Tempo: dieselben Stufen wie die App (1, 1,5, 2 → „normal“, „schneller“, „ganz schnell“); langsamer als 1 normalisiert vo() weg.
+- Einstieg, Prüfung, Lektion, Spielen, Aufgaben zeigen bis KZ.3–5 einen ruhigen Satz mit „Zurück“; Für Eltern öffnet bis
+  KZ.6 die Verwaltung der Zugänge (hinter der Rechenfrage).
+- Stand des Kindes: Schlüssel `sc-kinder` je Zugang, Form in docs/kinder.md; die Ansicht liest nur.
+- Stufen: `import('./stufen.js')` mit Rückfall auf Probedaten `PROBE` in der Form der Schnittstelle.
+- docs/kinder.md jetzt schon angelegt (KZ.7 ergänzt).
 
 ## Annahmen (KZ.1)
 
@@ -19,10 +63,19 @@
 - Der erste Zugang heißt anfangs „Erwachsene“, lässt sich umbenennen und nie löschen. Wird der letzte weitere Zugang
   gelöscht, verschwindet auch die Liste `sc-zugaenge`: Start wie vor der Einführung.
 - Der aktive Zugang lässt sich nicht löschen (vorher wechseln).
-- Bis KZ.2 sieht ein Kinderzugang die normale App mit leerem Stand.
 - `sc-engine` (Wahl der Engine) und die Caches bleiben gerätweit.
-- `docs/kinder.md` kommt mit KZ.7.
+
+## Abweichung von den Grenzen
+
+- `tests/te.test.mjs` Zeile 159: Die Regex nagelte `localStorage.setItem('sc-kompetenz',…)` wörtlich fest; sie lässt jetzt
+  auch `Zu.sk('sc-kompetenz')` zu. Nötig, weil der Schlüssel über zugang.js läuft; Absicht des Tests bleibt.
+
+## Bekannte Grenzen
+
+- Ein Link `#plan=…` oder `#profil=…`, geöffnet während ein Kinderzugang aktiv ist, bleibt ungenutzt in der Adresse stehen
+  (wird still übergangen). Später: Adresse trotzdem bereinigen und auf den ersten Zugang verweisen.
+- Nur Stockfish läuft in Workern; app-Module mit Speicher werden dort nicht geladen (sonst fiele zugang.js auf den ersten Zugang zurück).
 
 ## Nächster Schritt
 
-KZ.2 Kinderansicht (siehe `next` im Beiblatt).
+KZ.4 Lektionsablauf (siehe `next` im Beiblatt). Danach Rückfall auf die Sprachausgabe des Geräts nur im Kinderzugang (Antwort kz-q1).

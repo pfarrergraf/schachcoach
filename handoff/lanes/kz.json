@@ -1,14 +1,25 @@
 {
   "lane": "kz",
-  "ready": "8666a10",
-  "ready_base": "9208bb8",
+  "ready": null,
+  "ready_base": null,
   "done": false,
   "waits_on": [],
   "wiring": [
-    "sw.js: Cache-Version C (und FASSUNG in app.js) erhöhen – neue Dateien zugang.js und kinder/kinder.css stehen in F (1 Zeile je Datei)",
-    "tests/te.test.mjs Zeile 159: Regex lässt jetzt auch localStorage.setItem(Zu.sk('sc-kompetenz'),…) zu (nötig, weil der Schlüssel über zugang.js läuft; schon im Commit, bitte nur zur Kenntnis)"
+    "sw.js: Cache-Version C (und FASSUNG in app.js) erhöhen – neue Dateien zugang.js, kinder/kinder.css, kinder/ansicht.js stehen in F (1 Zeile)",
+    "sw.js: kinder/stufen.js (KL) in F aufnehmen, sobald es auf main liegt (kinder/ansicht.js lädt es per import mit Rückfall)",
+    "Ton: Sätze der Kinderansicht (kinder/ansicht.js: naechster(), BALD, wegHtml) brauchen Clips im Tonindex, sonst stumm"
   ],
-  "questions": [],
-  "next": "KZ.2 Kinderansicht: kinder/ansicht.js (DOM) + kinder/kinder.css. Startseite für Zugänge mit Altersgruppe (Zu.istKind(Zu.aktuell())): großer nächster Schritt, darunter Weg, Spielen, Aufgaben, Für Eltern; Tippflächen >= 56 px; Probedaten gegen die Schnittstelle in TASKS.md (stufen.js von KL), solange sie nicht auf main liegen. In app.js nur den Einstieg (wenn Kinderzugang: Kinderansicht statt tab('home')) – co arbeitet dort parallel.",
-  "round": {"turns": 45, "minutes": 40, "account": "c1"}
+  "questions": [
+    {
+      "id": "kz-q1",
+      "text": "„Alles gesprochen“: voice.js spielt nur vorab gesprochene Clips. Sollen Kinderzugänge für Sätze ohne Clip auf die Sprachausgabe des Browsers (speechSynthesis) zurückfallen, oder werden alle Kindersätze als Clips gerendert? Bis zur Antwort: Clips, sonst stumm, Text immer sichtbar.",
+      "since": "2026-12-29"
+    }
+  ],
+  "next": "KZ.3 Einstieg und Prüfung in kinder/lauf.js (DOM-Abläufe): Frage „Weißt du schon, wie man Schach spielt?“ (Ja / Ein bisschen / Noch nicht) schreibt stand.einstieg in Zu.sk('sc-kinder'); Ja/Ein bisschen → Prüfung über kinder/pruefung.js (KL; bis es auf main liegt Probedaten in der Form start/naechste/antwort/ergebnis aus TASKS.md, Rückfall per import wie stufen() in kinder/ansicht.js), Noch nicht → stufe 's0'. Aufgaben am Brett (zug/felder/wahl), Rückmeldung mit Erklärung auf dem Brett, abbrechen/fortsetzen (stand.pruefung.z), Ergebnis-Seite mit Knopf zum Start. Einhängen über ctx.abl={los,pruefung} in Ki.einrichten (app.js, bestehende Zeile nach vo()); Brett/say/choose aus app.js als ctx übergeben. Vor ready main hereinholen; ready nach KZ.3. Achtung: tests/kz2.test.mjs nagelt die app.js-Zeile `PAGES.home=Ki.einrichten({S,save,vo,V})` per Regex fest – beim Hinzufügen von abl mitziehen. Seiten in #page über zeig(html,satz,renderer) in einrichten, damit tab('home') sie nicht wegwirft.",
+  "round": {
+    "turns": 40,
+    "minutes": 45,
+    "account": "c1"
+  }
 }
