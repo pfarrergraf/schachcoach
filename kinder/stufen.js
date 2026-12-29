@@ -37,7 +37,7 @@ export const stufeVon=t=>VON[t];
 export const text=(t,gruppe='k8')=>t==null?null:typeof t=='string'?t:t[gruppe]??t.k8;
 
 // Dateien mit Lektionen je Stufe (relativ zum Wurzelverzeichnis der App)
-export const DATEIEN={0:'kinder/stufen/0.json',1:'kinder/stufen/1.json',2:'kinder/stufen/2.json',3:'kinder/stufen/3.json'};
+export const DATEIEN={0:'kinder/stufen/0.json',1:'kinder/stufen/1.json',2:'kinder/stufen/2.json',3:'kinder/stufen/3.json',4:'kinder/stufen/4.json'};
 const D={};
 // Daten einer Stufe übergeben; -> Zahl der Lektionen
 export function laden(stufe,d){D[stufe]=d;return d.l.length}
