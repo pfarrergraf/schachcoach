@@ -75,7 +75,8 @@ export async function vertiefen(ctx,stelle,quellen={},opt={}){const {B:Br,choose
 // Planzug beiträgt), Gegenvorschlag (was er sofort bringt, was man danach können muss, die Folge auf dem Brett, dann zurück), die Frage zum
 // Abwägen mit drei Antworten (gemischt, keine hervorgehoben, in der einzeiligen Reihe), die Begründung, dann die Wahl, womit man weiterspielt.
 // Ändert keinen Zustand (auch für Sparring und Vertiefung). opt = {sag (sonst aus ctx), schon (Text, der schon gesagt ist: das Urteil; daraus
-// nichts doppelt), rng (Mischen), last (letzter Zug vor der Stelle, fürs Brett)} -> 'plan' | 'stark'
+// nichts doppelt), absicht (die Lage hat gesagt, was der letzte Gegnerzug will: dann nicht der Satz der Tafel zum Gegner), rng (Mischen),
+// last (letzter Zug vor der Stelle, fürs Brett)} -> 'plan' | 'stark'
 // steht derselbe Gedanke schon in einem gesagten Satz (alle Inhaltswörter darin, z. B. „Lg4 fesselt den Springer auf f3 an die Dame.“
 // gegen „Schwarz fesselt mit Lg4 den Springer f3 an die Dame.“), kommt er nicht noch einmal
 const FUELLWORT=new Set('schwarz weiß der die das den dem des ein eine einen mit auf an und im in zu von'.split(' ')),
@@ -83,7 +84,7 @@ const FUELLWORT=new Set('schwarz weiß der die das den dem des ein eine einen mi
  schonGesagt=(t,schon,de)=>{const w=inhalt(deText(t,de));return schon.includes(t)||!!w.length&&deText(schon,de).split(/(?<=[.!?])\s+/).some(x=>{const v=new Set(inhalt(x));return w.every(y=>v.has(y))})};
 export async function abwaegenZeigen(ctx,A,opt={}){const {B:Br,choose,alive}=ctx,de=ctx.de||(t=>t),sag=opt.sag||aufbau(ctx,{}).sag,T=A.text,
   side=A.fen.split(' ')[1],schon=opt.schon||'',rng=opt.rng||Math.random,stelle=()=>Br.set(A.fen,{side,last:opt.last??null});
- for(const t of [T.aufbau,T.gegner,T.beitrag,T.bringt,T.koennen])if(t&&!schonGesagt(t,schon,de))sag(t);
+ for(const t of [T.aufbau,opt.absicht?null:T.gegner,T.beitrag,T.bringt,T.koennen])if(t&&!schonGesagt(t,schon,de))sag(t);
  stelle();await vorfuehren(ctx,A.fen,[A.stark,...A.folge],side);await choose([[KNOPF.stelle,1,1]]);alive();stelle();
  sag(Co.FEST.abwFrage);const R=T.antworten.map((t,i)=>[deText(t,de),i]);
  for(let i=R.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[R[i],R[j]]=[R[j],R[i]]}
@@ -167,7 +168,7 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
     Br.set(u.fen,{side,last:letzter(s)});sag(Co.FEST.nochmal);continue}
    // CO.11: Abwägung (nur Coach-Partie): beide Züge nebeneinander, Frage, Wahl; kein automatisches Weiter (co-q4). Was die Lage schon sagte
    // (d: Aufbau des Gegners an einer benannten Stelle), kommt nicht doppelt
-   if(r.aktion=='abwaegen'){const w=await abwaegenZeigen(ctx,r.abwaegen,{sag,schon:[...x.lage,st].join(' '),rng:o.rng,last:letzter(s)});alive();const z=s.waehle(w);
+   if(r.aktion=='abwaegen'){const w=await abwaegenZeigen(ctx,r.abwaegen,{sag,schon:[...x.lage,st].join(' '),absicht:x.absicht,rng:o.rng,last:letzter(s)});alive();const z=s.waehle(w);
     Br.set(s.fen,{side,last:letzter(s)});for(const t of z.hinweise||[])sag(t);await vertiefe();break}
    // Fallen-Notizen des Baums erst, wenn der Zug steht
    if(r.aktion=='wahl'){const w=await choose([[Co.WAHL.meine,'meine'],[r.falle?Co.WAHL.falle:Co.WAHL.haupt,'haupt',1]],'paar');alive();const z=s.waehle(w);Br.set(s.fen,{side,last:letzter(s)});

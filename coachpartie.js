@@ -464,7 +464,7 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
  const linie=start.linie&&!start.fen?sanLinie(start.linie):null;
  if(linie&&vor.some((z,i)=>linie[i]!=z))throw new Error('Startweg weicht von der Linie ab');
  const s={farbe,system,seite,fen:c.fen(),vor,hist:[],zuege:[],gesehen:new Set(gesehen),neuGesehen:[],ende:null,endeZug:ende??K.ENDE_VON+Math.floor(rng()*(K.ENDE_BIS-K.ENDE_VON+1)),
-  name:null,imBaum:!!knotenBei(B,c.fen()),wert:null,offen:null,letzter:null,aufbauGesagt:new Set,
+  name:null,imBaum:!!knotenBei(B,c.fen()),wert:null,offen:null,letzter:null,aufbauGesagt:new Set,lageGesagt:new Set,
   linie,aufLinie:!!linie,falle:linie?{gezeigt:false,ungeprueft:false,verlassen:false}:null};
  const ply=()=>vor.length+s.hist.length,linienZug=()=>s.aufLinie?linie[ply()]??null:null;
  const notiz=(f,san)=>start.notiz?.[schluessel(f,san)]??q.notiz?.(f,san)??null;
@@ -496,15 +496,16 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   // CO.11 (d): an einer benannten Stelle (Name neu) dazu, was der Aufbau des Gegners will; er ersetzt die Bausteine des Zugs, nicht aber
   // eine Drohung oder die Notiz der Übung (eine Zeile mehr nur, wo etwas droht)
   // was zum Aufbau des Gegners einmal gesagt ist (Tafel, Begleiter, Baum), kommt in dieser Runde nicht wieder, auch wenn der Name wechselt
-  const nameNeu=!!name&&name!=s.name,ga0=nameNeu?gegnerAufbau(s.fen,{B,begleiter:q.begleiter,soll}):null,ga=ga0&&!s.aufbauGesagt.has(ga0.text)?ga0:null;
+  const nameNeu=!!name&&name!=s.name,ga0=nameNeu?gegnerAufbau(s.fen,{B,begleiter:q.begleiter,soll}):null,ga=ga0&&!s.aufbauGesagt.has(ga0.text)&&!s.lageGesagt.has(ga0.text)?ga0:null;
   const gv=s.letzter&&s.hist.at(-1),dr=gv?drohung(s.fen):null,nz=gv?ohneAnkuendigung(notiz(gv.fen,gv.san)):null,
    absicht=gv?nz??(ga&&!dr?null:gegnerSatz(gv.fen,gv.san)):null;
   const l=lage({name,nameNeu,zug:s.letzter?.san??null,absicht,aufbau:ga?.text??null,kante:s.letzter?.kante??null,imBaum,warImBaum:start.linie?imBaum:s.imBaum,soll,zusatz});
-  if(ga&&l.includes(ga.text))s.aufbauGesagt.add(ga.text);for(const z of zusatz)if(l.includes(z))s.aufbauGesagt.add(z);
+  if(ga&&l.includes(ga.text))s.aufbauGesagt.add(ga.text);for(const z of zusatz)if(l.includes(z))s.lageGesagt.add(z);
   if(name)s.name=name;s.imBaum=imBaum;s.letzter=null;
   s.offen={fen:s.fen,nr:nr(),ply:s.hist.length,soll,linie:linienZug(),lok:start.ok?.[epd(s.fen)]||[],versuche:[],urteil:null,wahl:null,gezeigt:false,gespielt:null,drohung:dr&&(seite=='w'?'…':'')+dr,
    hinweise:hw.filter(h=>NACHHER.includes(h.art)).map(h=>h.text)};
-  return{art:'du',fen:s.fen,nr:nr(),lage:l,soll}};
+  // absicht: die Lage hat schon gesagt, was der letzte Gegnerzug will oder droht (die Abwägung sagt dann den Satz der Tafel zum Gegner nicht)
+  return{art:'du',fen:s.fen,nr:nr(),lage:l,soll,absicht:!!absicht&&l.includes(absicht)}};
  const fertig=(san,wert)=>{const x=s.offen;ziehen(san,'ich');x.gespielt=Wl.zug(x.fen,san).san;s.wert=wert;s.zuege.push(x);s.offen=null};
  s.antworte=async san=>{const x=s.offen;if(!x||x.wahlUrteil&&!x.wahl)throw new Error('Kein Zug erwartet');
   const r=await urteilKurz(x.fen,san,uq);x.versuche.push({san:r.zug,stufe:r.stufe});if(!x.urteil)x.urteil=r;

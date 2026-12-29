@@ -448,9 +448,10 @@ Coach stellt sie nebeneinander und lehrt das Abwägen (Entscheidung des Eigentü
   Gegenstand der Gegner ist („Schwarz …“, „Weiß …“, „Sein …“) und die keine Auswahl aufzählen. Nie ein Satz, der den erwarteten
   eigenen Zug nennt oder eine Falle ankündigt. Der Satz ersetzt die Bausteine des Gegnerzugs, nicht aber eine Drohung oder die
   Notiz der Übung. Was zum Aufbau einmal gesagt ist, kommt in derselben Runde nicht wieder, auch wenn der Name wechselt (Befund
-  der Browserprüfung: nach 1.d4 d5 2.Lf4 c5 3.e3 e6 stand „Mit ...c5 greift Schwarz …“ sonst ein zweites Mal); auch die Abwägung
-  sagt den Aufbau des Gegners nicht, wenn die Lage denselben Gedanken schon gesagt hat, selbst mit anderen Worten („Lg4 fesselt den
-  Springer auf f3 an die Dame.“ gegen den Satz der Tafel).
+  der Browserprüfung: nach 1.d4 d5 2.Lf4 c5 3.e3 e6 stand „Mit ...c5 greift Schwarz …“ sonst ein zweites Mal); Die Abwägung sagt
+  den Satz der Tafel zum Gegner nicht, wenn die Lage schon gesagt hat, was der letzte Gegnerzug will oder droht (`x.absicht`: „Lg4
+  fesselt den Springer auf f3 an die Dame.“, „Sf6 droht …Sxe4.“); jeder andere Satz der Abwägung entfällt, wenn ein schon gesagter
+  Satz alle seine Inhaltswörter enthält.
 - **Abdeckung zählen:** `node tools/co-absicht.mjs [n]` geht alle benannten Stellungen der Bäume durch (wie der Ablauf: Name neu
   gegenüber der eigenen Stellung davor), fragt `gegnerAufbau` und gewichtet mit der Wahrscheinlichkeit, mit der die Stellung
   erreicht wird (Produkt der Anteile der Gegnerzüge im Baum). Stand: 390 benannte Stellungen, 14 mit Satz (Baum 4, Begleiter 10),
@@ -459,8 +460,9 @@ Coach stellt sie nebeneinander und lehrt das Abwägen (Entscheidung des Eigentü
 - **Browserprüfung 390×800** (29.12., Playwright, Chromium headless, Port 8981, Gegnerzüge im Test erzwungen): Coach-Partie
   Italienisch gegen 4…Lg4 (mit d3 und mit Db3 weiter) und gegen 4…Sf6, London gegen …Lf5, …e6, …c5 (Sbd2 / Lxb8), Sparring über
   den Zweig 1.e4 bis 4…Lg4, „Warum?“ an d3. Die drei Antworten stehen in `#acts.reihe` ohne Umbruch und rollen seitlich, keine ist
-  abgeschnitten oder hervorgehoben (der angeschnittene zweite Knopf zeigt, dass es weitergeht); die Wahl steht als Paar, in der
-  Vertiefung mit „Zur Auswahl“ als drei Knöpfe zu je 117 px (zweizeilig). Der neueste Satz ist bei der Frage und bei der Wahl ganz
+  abgeschnitten oder hervorgehoben (der angeschnittene zweite Knopf zeigt, dass es weitergeht); die Wahl steht als Paar; in der
+  Vertiefung kommt „Zur Auswahl“ dazu, drei Knöpfe zu je 117 px (zweizeilig, gemessen mit `.vtl` und diesen Knöpfen in `#acts`, nicht
+  im ganzen Weg bis „Weg ausspielen“). Der neueste Satz ist bei der Frage und bei der Wahl ganz
   sichtbar, auch im Sparring. Keine Seiten- oder Konsolenfehler.
 
 ## Was der Coach sagt und was nicht

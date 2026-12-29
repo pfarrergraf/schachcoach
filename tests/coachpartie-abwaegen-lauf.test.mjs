@@ -91,3 +91,12 @@ test('Pilot 4…Lg4 nach dem Gegnerzug: was die Lage zur Fesselung sagt, sagt di
  assert.ok(pl>0,t.join('\n'));const fessel=t.filter(x=>/fesselt/.test(x)&&/Springer/.test(x));
  assert.equal(fessel.length,1,t.join('\n'));assert.ok(t.indexOf(fessel[0])<pl,'die Lage sagt es vor dem Urteil');
  assert.ok(t.includes(deText(T.aufbau,de))&&t.includes(deText(T.bringt,de)),'der Rest der Abwägung bleibt')});
+
+test('Pilot 4…Sf6 nach dem Gegnerzug: sagt die Lage die Drohung …Sxe4, kommt der Satz der Tafel zum Gegner nicht mehr (Browser 390×800)',async()=>{
+ const P6=['e4','e5','Nf3','Nc6','Bc4','d6'],Q=q(),f7=epd(fen(P6.join(' ')+' c3')),T2=Co.ABWAEGEN[epd(fen(P6.join(' ')+' c3 Nf6'))];
+ const ri=deText(T2.antworten[0],de),kn=k=>deText(Co.fuell(Co.WAHL_ABW[k],{plan:'d3',stark:'Ng5'}),de);
+ const ctx=schein(['c3','d3'],[KNOPF.stelle,ri,kn('plan'),KNOPF.fertig]);
+ await coachLauf(ctx,{system:'ital',pfad:P6},{...Q,vorrat:(f,o)=>epd(f)==f7?[{san:'Nf6',m:'Nf6',a:1}]:Q.vorrat(f,o)},{rng:zufall(),ende:5});
+ const t=gesagt(ctx).map(x=>x.t),pl=t.findIndex(x=>x.startsWith(Co.FEST.plan));
+ assert.ok(pl>0&&t.slice(0,pl).some(x=>/Sf6 droht/.test(x)),t.join('\n'));assert.ok(!t.includes(deText(T2.gegner,de)),t.join('\n'));
+ assert.ok(t.includes(deText(T2.aufbau,de))&&t.includes(deText(T2.bringt,de)),'der Rest der Abwägung bleibt')});
