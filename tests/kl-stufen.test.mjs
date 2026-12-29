@@ -1,4 +1,4 @@
-// KL.2 bis KL.4: Lektionen der Stufen 0 bis 4 (kinder/stufen.js, kinder/stufen/*.json). Rechnet nichts mit Stockfish, vergleicht
+// KL.2 bis KL.4: Lektionen der Stufen 0 bis 5 (kinder/stufen.js, kinder/stufen/*.json). Rechnet nichts mit Stockfish, vergleicht
 // nur mit den gespeicherten Bewertungen aus tools/kinder.mjs.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'fs';
 import {Chess} from '../chess.js';
@@ -6,16 +6,17 @@ import * as S from '../kinder/stufen.js';
 import {fehler,mitEngine,aufgabenVon,spieleVon,spielFehler,TIEFE} from '../tools/kinder.mjs';
 
 const lies=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
-const STUFEN=[0,1,2,3,4],D=Object.fromEntries(STUFEN.map(n=>[n,lies(S.DATEIEN[n])])),P=lies('kinder/pruefung.json');
+const STUFEN=[0,1,2,3,4,5],D=Object.fromEntries(STUFEN.map(n=>[n,lies(S.DATEIEN[n])])),P=lies('kinder/pruefung.json');
 const alle=()=>STUFEN.flatMap(n=>D[n].l.map(L=>({n,L})));
 const schritte=()=>alle().flatMap(({n,L})=>L.schritte.map(s=>({n,L,s})));
 const FELD=/^[a-h][1-8]$/,ARTEN=['zeig','zusammen','allein','spiel'];
-const FELDREGEL=['turm','laeufer','dame','koenig','springer','bauer','schach','abwehr','ungedeckt','deckt','eigen','drohung'],WAHLREGEL=['matt','patt'],SCHACHREGEL=['schach','abwehr','matt','patt'];
-// Lektionen je Thema: eine in Stufe 0 und 1 (je Figur und Regel), zwei ab Stufe 2
-const MIN={0:1,1:1,2:2,3:2,4:2};
+const FELDREGEL=['turm','laeufer','dame','koenig','springer','bauer','schach','abwehr','ungedeckt','deckt','eigen','drohung','unentwickelt'],WAHLREGEL=['matt','patt'],SCHACHREGEL=['schach','abwehr','matt','patt'];
+// Lektionen je Thema: eine in Stufe 0, 1 und 5 (je Figur, Regel, Eröffnungsthema), zwei in Stufe 2 bis 4; Italienisch in zwei Teilen
+const MIN={0:1,1:1,2:2,3:2,4:2,5:1};
 const stellung=f=>f.split(' ').slice(0,4).join(' ');
 
-test('jedes Thema hat Lektionen: Stufe 0 und 1 je eine, ab Stufe 2 je zwei',()=>{
+test('jedes Thema hat Lektionen: Stufe 0, 1 und 5 je eine, Stufe 2 bis 4 je zwei, Italienisch zwei',()=>{
+ assert.ok(D[5].l.filter(L=>L.thema=='italienisch').length>=2,'Italienisch bis Zug 6 in zwei Lektionen');
  for(const n of STUFEN){const T=S.STUFEN[n].themen;
   for(const t of T)assert.ok(D[n].l.filter(L=>L.thema==t).length>=MIN[n],'Stufe '+n+' '+t);
   for(const L of D[n].l)assert.ok(T.includes(L.thema),L.id+' gehört nicht zu Stufe '+n)}});
@@ -52,7 +53,7 @@ test('Aufgaben in der Form der Schnittstelle',()=>{
   assert.equal(s.aufgabe=='felder',FELDREGEL.includes(a.thema),a.id+': Regel '+a.thema+' passt nicht zu '+s.aufgabe);
   assert.equal(s.aufgabe=='wahl',WAHLREGEL.includes(a.thema),a.id+': Regel '+a.thema+' passt nicht zu '+s.aufgabe)}});
 
-test('jede Lösung stimmt: chess.js für Felder und Matt, Stockfish-Fenster für Wert, Tausch und Abwehr',()=>{
+test('jede Lösung stimmt: chess.js für Felder, Matt, Mitte und Entwicklung, Buch für Italienisch, Stockfish-Fenster für Wert, Tausch, Abwehr und Fallen',()=>{
  for(const n of STUFEN){const d=D[n];
   for(const a of aufgabenVon(d)){assert.deepEqual(fehler(a,d.sf[a.id]),[],a.id);
    if(mitEngine(a)){assert.equal(d.sf[a.id].fen,a.fen,a.id);assert.ok(d.sf[a.id].t>=TIEFE,a.id)}}
@@ -86,7 +87,7 @@ function texte(){const L=[];const rein=(o,w)=>{if(o?.k8)L.push([w,o.k8])};
  return L}
 test('Sprache k8: höchstens 12 Wörter je Satz, kein „Dann“ am Anfang, kein leeres Lob, keine Verniedlichung',()=>{
  for(const [w,t] of texte()){for(const s of saetze(t)){assert.ok(woerter(s)<=12,w+': '+s);assert.ok(!/^(Dann|Und dann)\b/.test(s),w+': '+s)}
-  assert.ok(!/\b(Super|Toll|Prima|Klasse|Bravo|Spitze|Wow)\b/i.test(t),w+': '+t);assert.ok(!/\b(?!Zeichen\b)[A-ZÄÖÜ][a-zäöüß]+(chen|lein)\b/.test(t),'keine Verniedlichung: '+t)}});
+  assert.ok(!/\b(Super|Toll|Prima|Klasse|Bravo|Spitze|Wow)\b/i.test(t),w+': '+t);assert.ok(!/\b(?!(Zeichen|Italienischen)\b)[A-ZÄÖÜ][a-zäöüß]+(chen|lein)\b/.test(t),'keine Verniedlichung: '+t)}});
 test('Sprache k8: abwechslungsreiche Satzanfänge in Erklärungen und Vorführungen',()=>{
  const A=[];for(const {s} of schritte()){const t=(s.warum||s.text).k8;if(s.art!='zeig'&&!s.warum)continue;
   const W=saetze(t).map(x=>x.split(' ')[0]);A.push(...W);

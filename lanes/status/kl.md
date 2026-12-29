@@ -4,27 +4,34 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `kl`
 
 ## Fortschritt
 
-KL.1, KL.2 und KL.3 fertig (3 von 6; in TASKS.md abgehakt). KL.4 zur Hälfte: Stufe 4 fertig (`57aaba3`, Vorführung korrigiert in `aa98ee4`), Stufe 5 offen, daher
-noch nicht abgehakt. Gate grün im Worktree: `node --test tests/*.test.mjs` 1244 von 1244, `node tools/check.mjs` in Ordnung
-(3 Hinweise, schon auf `main`).
+KL.1 bis KL.4 fertig (4 von 6; in TASKS.md abgehakt). KL.4: Stufe 4 in `57aaba3`/`aa98ee4`, Stufe 5 in diesem Commit.
+Gate grün im Worktree: `node --test tests/*.test.mjs` 1288 von 1288, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-KL.4 Scheibe 2: Stufe 5 (`kinder/stufen/5.json`, `k8`): mitte, entwicklung, italienisch, schwarz_e4, schwarz_d4, fallen; Rochade gehört
-zur Entwicklung. Plan (mit dem Berater abgestimmt):
-- Eröffnungsthemen **nicht** in `ENGINE` aufnehmen. In Eröffnungsstellungen liegen viele Züge 20 bis 60 cp auseinander, die Lücke
-  von 200 cp scheitert. Stattdessen feste Regeln in `soll()` (tools/kinder.mjs), alle Lösungen zugelassen, zum Beispiel: Bauer
-  auf d4/e4/d5/e5 (mitte), Leichtfigur verlässt die Grundreihe oder Rochade (entwicklung), noch nicht entwickelte Figuren antippen
-  (`felder`). Neue Felder- oder Wahl-Regeln auch in `FELDREGEL`/`WAHLREGEL` im Test eintragen.
-- Stockfish-Fenster nur für `fallen`. Dort verliert der falsche Zug wirklich Material oder lässt Matt zu. `fallen` also in `ENGINE`
-  oder als `regel` mit vorhandenem Engine-Thema.
-- Italienisch bis Zug 6 mit Warum je Zug passt nicht in eine Lektion (höchstens 10 Schritte). Deshalb zwei Lektionen: Züge 1 bis 3
-  und Züge 4 bis 6, oder zwei Züge je `zeig`.
-- Keine Stellung doppelt, über alle Stufen hinweg (erste vier FEN-Felder). Die Grundstellung und 1.e4 e5 2.Nf3 Nc6 je nur einmal.
-- Stufe 5 eintragen in `DATEIEN`, `STUFEN` (tools/kinder.mjs) und `STUFEN`/`MIN` im Test.
-- Bauskript nach Muster `/tmp/kl04/bau4.mjs`. Es übernimmt vorhandene `sf` und füllt `ziel` aus `soll(a, sf)`. Ablauf: bau, dann
-  `STOCKFISH=$HOME/.local/bin/stockfish node tools/kinder.mjs` im Hintergrund, dann noch einmal bau, dann `node tools/kinder.mjs`
-  bis 0 Fehler. Schnellprobe für Kandidaten: `/tmp/kl04/pr.mjs` (Tiefe 16). Sprache prüfen: `/tmp/kl04/sprache.mjs`.
+KL.5: Texte für `k5`, `k11`, `k14` zu Stufe 0 bis 3 (`k5` sehr kurz, fast alles gezeigt; `k11` mehr Hintergrund; `k14` sachlich).
+Vorschlag: je Stufen-Datei die Felder titel, ziel, text, hilfe, warum und wahl um `k5`/`k11`/`k14` ergänzen. Die Sprachtests
+gelten bisher nur für `k8`; für die anderen Gruppen eigene Grenzen festlegen (k5 höchstens 8 Wörter je Satz). Der Test
+„k5 fehlt noch, also gilt k8" in tests/kl-stufen.test.mjs muss dann umgestellt werden.
+
+## KL.4 Stufe 5 Die Eröffnung (kinder/stufen/5.json)
+
+- 9 Lektionen, 42 Aufgaben, 9 Spiele: mitte, entwicklung (Figuren herausbringen; Rochade), italienisch (Züge 1 bis 3; 4 bis 6),
+  schwarz_e4 (1…e5), schwarz_d4 (1…d5), fallen (nach 1. e4 e5: Seekadettenmatt, Blackburne-Schilling, Angelrute, Narrenmatt;
+  nach 1. d4 d5: Elefantenfalle, Damengambit mit b5, Englund, Lasker). Je Thema eine Lektion (MIN 1), Italienisch zwei.
+- Eröffnungsthemen nicht im Stockfish-Fenster (Züge liegen dort 20 bis 60 cp auseinander), sondern feste Regeln in `soll()`:
+  `mitte` (Bauer nach d4, e4, d5, e5), `entwicklung` (Springer oder Läufer verlässt sein Startfeld, Springer nicht an den Rand,
+  oder Rochade), `unentwickelt` (Felder; eigene Springer und Läufer auf dem Startfeld). `mitte` und `entwicklung` nur mit
+  `sicher()`: danach keine eigene Figur ungedeckt oder von einer billigeren angegriffen (außer beim gleichwertigen Schlagen),
+  kein Matt in einem Zug. Italienisch nach `BUCH` in tools/kinder.mjs (Stellung -> Zug der Partie).
+- Einmalig mit Stockfish (Tiefe 16) geprüft, nicht im Gate: jede zugelassene Lösung höchstens 100 cp unter dem besten Zug.
+  Stellungen, in denen eine Regel einen schwachen Zug zuließ (zum Beispiel Springer e7 nach 1. e4 e5 2. Sf3 Sc6 3. Sc3), sind
+  nicht aufgenommen.
+- `fallen` steht in `ENGINE` (Tiefe 20, OK 130, Lücke 200). Aufgaben bestrafen den Fehler, das Ausweichen steht in Vorführung
+  und Warum. Ausweichaufgaben scheiterten an der Lücke (viele Züge gut). Ausnahme fallen-1-a1: dxe5 und Le6 meiden das Matt.
+- Spiele: `halten` (6 Züge, −11 bis 18 cp) für die Eröffnung, `mehr` (4 Züge, 536 und 810 cp) für die Fallen.
+- Vorführungen nachgespielt: Seekadettenmatt endet matt, Elefantenfalle mit Figur gegen Bauer.
+- Sprachtest: „Italienischen" zählt nicht als Verniedlichung. Häufigster Satzanfang in allen Stufen: „Der" mit 14,1 %.
 
 ## KL.4 Stufe 4 Erste Taktik (kinder/stufen/4.json)
 
