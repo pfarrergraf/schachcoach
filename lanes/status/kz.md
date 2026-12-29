@@ -326,7 +326,7 @@ Browser geprüft: Der Ablauf und die Knöpfe des kleinen Spiels sind unveränder
 
 ## KZ.12 (29.12., Antwort kz-kz12): Zugang finden und wechseln
 
-- Erledigt in b65d8bd, bereit. `zugang.js`: Zeichen oben links (`#zug` in index.html, `Zu.kopf()` aus `tab()`), nur auf der Startseite
+- Erledigt in b65d8bd, main hereingemergt (Konflikt in der tab()-Zeile von app.js: Md.aus() von main und Zu.kopf beide behalten), Nachtrag aac894b, bereit aac894b. `zugang.js`: Zeichen oben links (`#zug` in index.html, `Zu.kopf()` aus `tab()`), nur auf der Startseite
   und erst ab zwei Zugängen, auf der Bühne ausgeblendet, auch im Kinderzugang sichtbar. Antippen: „Wer spielt?“ abbrechbar
   (Abbrechen, Zurück-Taste, Rand). Hürde wie bisher nur beim Wechsel aus einem Kinderzugang zu einem Erwachsenen (`huerdeNoetig`);
   Kind → Kind ohne Hürde (Annahme: „weiter“ = die Regel aus KZ.1 bleibt).
@@ -337,10 +337,11 @@ Browser geprüft: Der Ablauf und die Knöpfe des kleinen Spiels sind unveränder
   nächsten Seitenwechsel). Fenster räumen am `close`-Ereignis auf (Chrome lässt ein zweites Escape nicht mehr abbrechen).
 - Einstellungen: „Zugänge“ ganz oben, je Zugang eine Zeile mit „Jetzt“ bzw. „Wechseln“, dazu „Weiteren Zugang anlegen“ und
   „Zugänge verwalten“. CSS in style.css (kinder.css verlangt ab KZ.2 56 px, der Kopf hat 44 px).
-- Tests: tests/kz12.test.mjs (Gate). Browser tests/kz12-sicht.mjs, 412×790 mit Berührung, hell und dunkel je 52/52. kz6-sicht grün.
-  tests/kz1-sicht.mjs ist schon seit KZ.2 veraltet (klickt `nav` im Kinderzugang, der die Navigation ausblendet), nicht von KZ.12.
+- Tests: tests/kz12.test.mjs (Gate). Browser tests/kz12-sicht.mjs, 412×790 mit Berührung, hell und dunkel je 63/63 (mit Fertig an jeder
+  Stelle, Löschen bis auf einen Zugang). kz6-sicht grün. tests/kz1-sicht.mjs bricht im Kinderzugang an `nav [data-t=me]` ab
+  (Kinderansicht blendet die Navigation aus); vermutlich seit KZ.2, nicht auf älterem Stand nachgestellt.
 
 ## Nächster Schritt
 
-KZ.12 ist bereit (b65d8bd). Weiter mit KZ.11 (c) Tagesplan für den großen Knopf (Hinweise im Beiblatt unter `next`), dann (d) Partie
+KZ.12 ist bereit (aac894b). Weiter mit KZ.11 (c) Tagesplan für den großen Knopf (Hinweise im Beiblatt unter `next`), dann (d) Partie
 mit Uhr, danach Browserprüfung für (a) bis (d) und KZ.11 abhaken.
