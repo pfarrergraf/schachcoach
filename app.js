@@ -180,7 +180,6 @@ let zgZu;zgMeld=()=>{const s=$('#side');if(!s)return;let e=$('#zgl');
   e.onclick=v=>{v.stopPropagation();const k=v.target.closest('[data-zg]')?.dataset.zg;if(k)({z:()=>zgSchritt(-1),p:zgPause,v:()=>zgSchritt(1),t:zgTempo,k:zgKann,s:zgSkip})[k]()};$('#top').append(e)}
  clearTimeout(zgZu);if(zgN||zgL||zgP)e.hidden=false;else zgZu=setTimeout(()=>e.hidden=true,600);
  const p=e.querySelector('[data-zg=p]');e.querySelector('[data-zg=k]').hidden=!(zgJ&&zgJ.a===alive);p.textContent=zgP?'▶︎':'⏸︎';p.ariaLabel=zgP?'Weiter':'Pause';e.querySelector('[data-zg=t]').textContent=String(S.rate||1).replace('.',',')+'×'};
-async function show(moves,ms=850){for(const m of moves){await pause(ms);B.set(m.after,{last:m});tick()}}
 // ZG.5 Folge aus einer Zeile pv ab fen (Verwerten, Endspiel, Chance „Stark!“): jeder Zug mit seinem Grund als Satz (zugSatz), den die
 // Schicht vorführt, Schritt wie in folgeZeig; den ersten erklärt meist schon der Satz davor (erklaert), dann wartet still() nur auf dessen Vorführung.
 async function zeigZeile(fen,pv,n,ich,{erklaert=true}={}){for(let i=0;i<Math.min(n,pv?.length||0);i++){const z=Wl.zug(fen,pv[i]);if(!z)break;const p=[[z.from,z.to]];
@@ -643,7 +642,7 @@ function ernstHTML(r,kopf,side){const card=f=>{const m=new Chess(f.fen).move(f.s
 // stärkste Antwort des Gegners auf dem Brett: bei einem Fehler als erster Schritt der Widerlegung, bei einem sicheren Zug über antwortZeig (BE.26: urteilErklaer,
 // mit r = erste Zeile einer Rechnung, die es schon gibt).
 const urteilFrage=san=>`Dein Zug: ${de(san)}. ${satz('uebung_urteil')}`;
-async function antwortZeig(fen,r=null){if(!new Chess(fen).moves().length)return;if(!r){[r]=await analyse(fen,{ms:300});alive()}const u=r?.pv?.[0],m=u&&new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)return;say(`Stärkste Antwort deines Gegners: ${de(m.san)}.`);await show([m])}
+async function antwortZeig(fen,r=null){if(!new Chess(fen).moves().length)return;if(!r){[r]=await analyse(fen,{ms:300});alive()}const u=r?.pv?.[0],m=u&&new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)return;say(`Stärkste Antwort deines Gegners: ${de(m.san)}.`);await still(850,[[m.from,m.to]]);B.set(m.after,{last:m});tick()}
 // Sicher oder Fehler? Echte Züge aus der Statistik beurteilen. BE.33: als Fehler nur Züge, die wirklich etwas verlieren (Wl.verliert: Wert
 // danach höchstens -1,5), nicht schon jeder Zug mit Abstand zum besten (verpasste Chance); eigene Fehler nur, wenn sie Material kosten
 // (muster.js: einsteller, drohung, aufgemacht, matt) oder Wl.verliert.

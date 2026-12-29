@@ -987,11 +987,12 @@ test('BE.25: nach der Antwort steht die stärkste Antwort des Gegners auf dem Br
  assert.doesNotMatch(fn('async function paarFrage(','\nasync function')+fn('async function pruefung(','\nconst pruefKnoepfe'),/antwortZeig|widerlegt|show\(/,'Prüfung: Ergebnis erst am Ende');
  // antwortZeig mit Attrappen: zeigt den ersten Zug der Rechnung als Zug des Gegners; ohne Antwort (Matt) bleibt es still
  const code=a.match(/\nasync function antwortZeig[^\n]*/)[0];
- const lauf=async(r,fen)=>{const log=[],brett=[];const f=new Function('analyse','alive','Chess','say','show','de',code+'\nreturn antwortZeig')(async()=>r?[r]:[],()=>{},Chess,t=>log.push(t),async l=>brett.push(...l.map(m=>m.san)),de);await f(fen);return{log,brett}};
+ // ZG.5: der Satz nennt den Zug, still(ms,p) wartet auf seine Vorführung durch die Schicht (p = sein Pfeil), danach steht er auf dem Brett
+ const lauf=async(r,fen)=>{const log=[],brett=[],pf=[];const f=new Function('analyse','alive','Chess','say','still','B','tick','de',code+'\nreturn antwortZeig')(async()=>r?[r]:[],()=>{},Chess,t=>log.push(t),async(ms,p)=>pf.push(p),{set:(f,o)=>{assert.equal(f,o.last.after);brett.push(o.last.san)}},()=>{},de);await f(fen);assert.equal(pf.length,brett.length);return{log,brett,pf}};
  const fen='rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';
- assert.deepEqual(await lauf({cp:-30,pv:['g8f6','e4e5']},fen),{log:['Stärkste Antwort deines Gegners: Sf6.'],brett:['Nf6']});
- assert.deepEqual(await lauf(null,fen),{log:[],brett:[]});
- const matt='r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 0 4',f=new Function('analyse','alive','Chess','say','show','de',code+'\nreturn antwortZeig')(async()=>{throw new Error('Stockfish rechnet nach Matt')},()=>{},Chess,()=>assert.fail('say nach Matt'),async()=>assert.fail('show nach Matt'),de);
+ assert.deepEqual(await lauf({cp:-30,pv:['g8f6','e4e5']},fen),{log:['Stärkste Antwort deines Gegners: Sf6.'],brett:['Nf6'],pf:[[['g8','f6']]]});
+ assert.deepEqual(await lauf(null,fen),{log:[],brett:[],pf:[]});
+ const matt='r1bqkb1r/pppp1Qpp/2n2n2/4p3/2B1P3/8/PPPP1PPP/RNB1K1NR b KQkq - 0 4',f=new Function('analyse','alive','Chess','say','still','B','tick','de',code+'\nreturn antwortZeig')(async()=>{throw new Error('Stockfish rechnet nach Matt')},()=>{},Chess,()=>assert.fail('say nach Matt'),async()=>assert.fail('still nach Matt'),{set:()=>assert.fail('Brett nach Matt')},()=>{},de);
  await f(matt);
  const pr='8/1P6/8/8/8/8/6k1/K7 w - - 0 1';assert.deepEqual((await lauf({cp:900,pv:['b7b8q']},pr)).brett,['b8=Q'])});
 

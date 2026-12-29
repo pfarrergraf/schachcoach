@@ -143,8 +143,10 @@ test('ZG.5 zeigZeile: je Zug ein Satz über say, still(700,p) wartet auf die Vor
  assert.deepEqual(r,[false,false,true,true,true,true,true]);
  // Satz davor (Chance „Stark!“, Verwerten nach dem eigenen …Dd5, der schon auf dem Brett steht) spielt den ersten Zug aus der Stellung, in der er erscheint
  for(const t of [`Stark! ${zeile(F,pv)}`,`${de('Qd5')}. Damit gibst du den Vorteil her. ${zeile(F,pv)}`])assert.equal(Zg.spieltZug(Zg.vorfuehrung(t,{fen:F}).bilder,F,'c3','d5'),true,t);
- // Einbau: nur antwortZeig nutzt noch show (ein Zug, den sein Satz nennt); Chance stellt das Brett vor dem Satz zurück, sonst läse die Schicht ihn in der falschen Stellung
- assert.deepEqual([...app.matchAll(/[^\w.]show\(/g)].length,2,'Definition und antwortZeig');assert.match(teil('async function antwortZeig(','\n'),/await show\(\[m\]\)/);
+ // Einbau: antwortZeig spielt den Zug, den sein Satz nennt, nicht noch einmal (ZG.5: still mit seinem Pfeil, dann B.set; show gibt es nicht mehr);
+ // Chance stellt das Brett vor dem Satz zurück, sonst läse die Schicht ihn in der falschen Stellung
+ assert.doesNotMatch(app,/[^\w.]show\(/);assert.match(teil('async function antwortZeig(','\n'),/say\(`Stärkste Antwort deines Gegners: \$\{de\(m\.san\)\}\.`\);await still\(850,\[\[m\.from,m\.to\]\]\);B\.set\(m\.after,\{last:m\}\)/);
+ {const f='rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1';assert.equal(Zg.spieltZug(Zg.vorfuehrung(`Stärkste Antwort deines Gegners: ${de('Nf6')}.`,{fen:f}).bilder,f,'g8','f6'),true)}
  assert.match(app,/say\('','task'\);B\.set\(f\);say\(`Stark! \$\{zeile\(f,pv\)\}`,'good'\);await zeigZeile\(f,pv,6,side\);break/);
  assert.match(app,/Damit gibst du den Vorteil her\. \$\{zeile\(m\.after,r\.pv\)\}`,'trap'\);await zeigZeile\(m\.after,r\.pv,1,side\);/);
  assert.match(app,/await zeigZeile\(m\.after,r\.pv,1,side,\{erklaert:false\}\)\}await pause\(1200\)/)});
