@@ -245,14 +245,36 @@ export async function baumSparring(ctx,B,opt={}){stil();const {B:Br,say,ask,acts
  say(b.text,b.richtig==b.gesamt&&b.gesamt?'good':'',null);
  return{...b,ergebnis:erg}}
 
-// Muster-Karten: kurze Karte mit Brett, Text, Falle; bei eigenem Zug kleine Frage; „Zeig es“ spielt die Zugfolge vor.
-export async function musterLauf(ctx,B,{id=null,n=6,rng=Math.random}={}){stil();const {B:Br,say,ask,acts,input,choose,pause,alive,de,talk}=ctx,side=B.seite;
+// Muster-Karten: kurze Karte mit Brett; Titel, Text und Falle werden gesprochen. Bei eigenem Zug: Merkmal und Zugfrage, nach dem Zug
+// die Erklärkette (RU.3, unterschied.js musterKette): warum der Zug jetzt geht, was der gespielte Zug bewirkt, die nächsten Züge.
+// „Zeig es“ spielt die Zugfolge vor, „Unterschied zeigen“ stellt die ein bis zwei nächsten Verwandten aufs Brett.
+// ctx.ru = unterschied.json (fehlt sie, ohne Merkmal und Gründe); ctx.widerlege?(fen, san) -> Folge aus widerlegung.js oder null.
+export async function musterLauf(ctx,B,{id=null,n=6,rng=Math.random}={}){stil();const {B:Br,say,ask,acts,input,choose,pause,alive,de,talk}=ctx,side=B.seite,D=ctx.ru||null;
+ // erst hier geladen: begleiter.js importiert baum.js, unterschied.js importiert begleiter.js (statisch wäre das ein Ring beim Laden)
+ const Ur=await import('./unterschied.js');
  const karten=id?[musterKarte(B,B.muster.find(m=>m.id==id))]:musterZufall(B,{rng,n});let richtig=0,gefragt=0;
+ const sag=(t,c='')=>t&&say(de(t),c);
  for(const k of karten){Br.set(k.fen,{side});
-  talk.innerHTML=`<div class="bm"><h3>${esc(k.t)}</h3>${boxHTML('muster',k.x)}${k.f?boxHTML('falle',k.f):''}</div>`;
-  if(k.eigenerZug){ask('Welcher Zug passt zum Muster?','',null);acts([['Tipp',()=>ctx.hint?.(new Chess(k.fen).move(k.sollZug).lan.slice(0,2))]]);const {m}=await input(side);alive();Br.can=null;acts([]);gefragt++;
-   if(musterPruefe(k,m.san)){richtig++;say('Richtig.','good',null)}else say(`Gesucht war ${de(k.sollZug)}.`,'trap',null)}
-  else ask('Das Muster: '+k.t,'',null);
-  if(k.folge.length){const v=await choose([['Zeig es',1,1],['Weiter',0]]);alive();if(v){acts([]);await fzSpielen(ctx,B,k.fen,k.folge,side);await pause(800);Br.set(k.fen,{side})}}
-  await choose([[k===karten.at(-1)?'Fertig':'Nächste Karte',1,1]]);alive()}
+  talk.innerHTML=`<div class="bm"><h3>Muster-Karte</h3><div class="sub">${esc(B.name)}</div></div>`;
+  say(k.t,'');say(k.x,'');if(k.f)say(k.f,'trap');
+  let K=null;
+  if(k.eigenerZug){K=Ur.musterKette(D,B,k,null);const mk=K.merkmal;if(mk&&!(k.x||'').includes(mk)&&!(k.f||'').includes(mk))sag(mk);
+   ask(Ur.KARTE.frage,'');acts([['Tipp',()=>ctx.hint?.(new Chess(k.fen).move(k.sollZug).lan.slice(0,2))]]);const {m}=await input(side);alive();Br.can=null;acts([]);gefragt++;
+   const san=m?.san||null;K=Ur.musterKette(D,B,k,san);
+   if(musterPruefe(k,san)){richtig++;sag(Ur.KARTE.richtig,'good')}
+   else{const g=K.gespielt;
+    if(g){sag(g.saetze[0],g.art=='auch'?'':'trap');for(const t of g.saetze.slice(1))sag(t)}
+    else{sag(Ur.KARTE.gesucht.replace('{zug}',k.sollZug),'trap');let mm=null;try{mm=san&&new Chess(k.fen).move(san)}catch{}
+     if(mm){const e=ctx.erklaere?.(k.fen,mm.san);if(e?.t)sag(`${mm.san}. ${e.t}`);
+      else{const W=await ctx.widerlege?.(k.fen,mm.san);alive();if(W?.schritte?.length){sag(Ur.SATZ.folge.replace('{folge}',W.schritte.map(x=>x.san).join(' ')));if(W.ergebnis?.art!='nichts'&&W.ergebnis?.satz)sag(W.ergebnis.satz)}}}}
+    if(g?.art=='verwandte')sag(Ur.KARTE.gesucht.replace('{zug}',k.sollZug))}
+   if(k.folge[0])Br.set(k.folge[0].fen,{side,last:k.folge[0].last});
+   for(const t of K.jetzt)sag(t);for(const t of K.weiter)sag(t)}
+  else ask('Das Muster: '+k.t,'');
+  const zeig=K?Ur.unterschiedZeigen(D,B,k):[];let mehr=[k.folge.length&&['Zeig es','z'],zeig.length&&['Unterschied zeigen','u']].filter(Boolean);
+  for(;;){const v=await choose([...mehr,[k===karten.at(-1)?'Fertig':'Nächste Karte',0,1]]);alive();if(!v)break;mehr=mehr.filter(x=>x[1]!=v);acts([]);
+   if(v=='z'){await fzSpielen(ctx,B,k.fen,k.folge,side);await pause(800);Br.set(k.fen,{side})}
+   else for(const u of zeig){const c=new Chess(u.fen),mv=c.move({from:u.zt.slice(0,2),to:u.zt.slice(2,4),promotion:u.zt[4]});Br.set(u.fen,{side});Br.hint?.(u.felder);
+    for(const t of u.saetze){sag(t);if(t==Ur.KARTE.dortZug.replace('{zug}',u.zug))Br.arrows?.([[mv.from,mv.to]])}
+    await choose([[u===zeig.at(-1)?'Zurück zur Karte':'Nächste ähnliche Stellung',1,1]]);alive();if(u===zeig.at(-1)){Br.set(k.fen,{side});sag(Ur.KARTE.zurueck)}}}}
  acts([]);ask('');return{karten:karten.length,gefragt,richtig}}

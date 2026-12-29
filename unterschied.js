@@ -4,7 +4,7 @@
 // unterschied(hier,dort) -> der sichtbare Unterschied als Liste von Feldern mit einem Satz je Eintrag (höchstens drei).
 // gruende(D,B,id) -> Merkmal, warum der Zug jetzt geht, und je Verwandter beide Gründe, aus unterschied.json (D; RU.2).
 import {Chess} from './chess.js';
-import {positionen} from './baum.js';
+import {positionen,finde} from './baum.js';
 import * as Bg from './begleiter.js';
 import * as Wl from './widerlegung.js';
 import * as Wa from './warum.js';
@@ -157,6 +157,11 @@ export const SATZ={
  dWeg:'{zug} geht dort nicht: Auf {f} steht dort {kein}.',
  dBesetzt:'{zug} geht dort nicht: Auf {f} steht dort schon eine eigene Figur.',
  dGesperrt:'{zug} geht dort nicht: Der Weg über {f} ist dort versperrt.',
+ // dieselben Gründe aus Sicht der gezeigten Stellung (RU.3, „Unterschied zeigen“: das Brett zeigt die Verwandte)
+ hNicht:'{zug} geht hier nicht.',
+ hWeg:'{zug} geht hier nicht: Auf {f} steht {kein}.',
+ hBesetzt:'{zug} geht hier nicht: Auf {f} steht schon eine eigene Figur.',
+ hGesperrt:'{zug} geht hier nicht: Der Weg über {f} ist versperrt.',
  folge:'Es folgt {folge}.',
 };
 
@@ -248,8 +253,8 @@ export const folgeSan=(fen,zt,L)=>folgeVon(fen,zt,L)?.san??null;
 // san0 = Zug als SAN aus der Stellung, in der er gespielt wird (für nicht spielbare Züge)
 export function grundSaetze(fen,zt,g,wo,san0=null){const m=zugIn(fen,zt),san=m?.san||san0||zt,H=wo=='hier';
  if(g=='a')return{saetze:[fuell(H?SATZ.hAuch:SATZ.dAuch,{zug:san})]};
- if(g?.[0]=='n'){const x=g[1];if(!x)return{saetze:[fuell(SATZ.dNicht,{zug:san})]};
-  return{saetze:[fuell(x.t=='weg'?SATZ.dWeg:x.t=='besetzt'?SATZ.dBesetzt:SATZ.dGesperrt,{zug:san,f:x.f,kein:KEIN[x.a]})]}}
+ if(g?.[0]=='n'){const x=g[1];if(!x)return{saetze:[fuell(H?SATZ.hNicht:SATZ.dNicht,{zug:san})]};
+  return{saetze:[fuell(x.t=='weg'?(H?SATZ.hWeg:SATZ.dWeg):x.t=='besetzt'?(H?SATZ.hBesetzt:SATZ.dBesetzt):(H?SATZ.hGesperrt:SATZ.dGesperrt),{zug:san,f:x.f,kein:KEIN[x.a]})]}}
  const [cp,f]=g,o=[fuell(entsch(cp)?(H?SATZ.hEntscheidend:SATZ.dEntscheidend):(H?SATZ.hKostet:SATZ.dKostet),{zug:san,cp:Wl.bauern(cp)})];
  const F=f?folgeVon(fen,zt,f.split(' ')):null;
  if(F?.san.length){o.push(fuell(SATZ.folge,{folge:F.san.join(' ')}));if(F.ergebnis.art!='nichts')o.push(F.ergebnis.satz)}
@@ -264,3 +269,40 @@ export function gruende(D,B,id){const S=stellungen(B),a=S.ix.get(id),E=a&&D?.[B.
  const R=new Map((E.r||[]).map(r=>[r[0],r]));
  const verw=verwandte(B,id).map(v=>{const d=S.ix.get(v.id),r=R.get(d.zt);return{...v,dortHier:r?grund(a.fen,d.zt,r[1],'hier',d.zug):null,hierDort:r?grund(d.fen,a.zt,r[2],'dort',a.zug):null}});
  return{merkmal:E.m?merkmalSatz(k,E.m):null,jetzt:(E.j||[]).map(b=>jetztSatz(k,b)).filter(Boolean),verwandte:verw}}
+
+// ---------- RU.3 Musterkarten: Erklärkette nach dem Zug und „Unterschied zeigen“. Sätze mit englischer SAN (Anzeige mit de()).
+// Feste Sätze der Karte (RU.6: eine Liste für tools/stimme.mjs)
+export const KARTE={
+ frage:'Dein Zug. Welcher Zug setzt das Muster jetzt um?',
+ richtig:'Richtig.',
+ gesucht:'Gesucht war {zug}.',
+ auch:'{zug} geht hier auch, das Muster ist aber {soll}.',
+ aehnlich:'{zug} ist der Zug aus einer ähnlichen Stellung.',
+ dann:'So geht es weiter.',
+ dannZug:'Dann kommt {zug}.',
+ zeige:'So sieht eine ähnliche Stellung aus.',
+ dortZug:'Hier spielst du {zug}.',
+ zurueck:'Zurück zur Karte.',
+};
+const uci=m=>m.from+m.to+(m.promotion||'');
+// Karte k (musterKarte aus baum.js) -> Knoten-ID der Kartenstellung und Gründe, nur wenn der Repertoire-Zug dort der Kartenzug ist
+export function karteGruende(D,B,k){const id=finde(B,k.pfad.split(' ').filter(Boolean)),n=id&&B.K[id];
+ if(!n?.e||!k.sollZug||norm(n.e.m)!=norm(k.sollZug))return{id,g:null};return{id,g:gruende(D,B,id)}}
+// Die nächsten Züge der Zugfolge ab Index ab, je ein Grund aus warum.js (ohne belegbaren Grund: „Dann kommt …“)
+export function folgeSaetze(k,ab=1){const o=[];for(let i=ab;i<k.folge.length;i++){const fen=i?k.folge[i-1].fen:k.fen,san=k.folge[i].san,nx=k.folge[i+2]?.san;
+  o.push(Wa.satz(fen,san,Wa.bausteine(fen,san,nx?[nx]:[]).slice(0,2))||fuell(KARTE.dannZug,{zug:san}))}
+ return o.length?[KARTE.dann,...o]:[]}
+// Erklärkette nach dem Zug san auf der Karte k: {richtig, auch, merkmal, jetzt, gespielt, weiter, verwandte}.
+// gespielt (nur bei falschem Zug): {art:'verwandte'|'auch', id?, saetze, folge?}; null = kein Beleg in den Daten (dann erklaere/Engine).
+export function musterKette(D,B,k,san){const {id,g}=karteGruende(D,B,k),m=san&&zugIn(k.fen,san),richtig=!!m&&norm(m.san)==norm(k.sollZug);
+ const n=id&&B.K[id],S=g?stellungen(B):null;let gespielt=null;
+ if(m&&!richtig){const v=g?.verwandte.find(v=>v.legalHier&&S.ix.get(v.id)?.zt==uci(m));
+  if(v?.dortHier?.art=='auch'||(n?.e?.ok||[]).some(x=>norm(x)==norm(m.san)))gespielt={art:'auch',saetze:[fuell(KARTE.auch,{zug:m.san,soll:k.sollZug})]};
+  else if(v)gespielt={art:'verwandte',id:v.id,saetze:[fuell(KARTE.aehnlich,{zug:m.san}),...(v.dortHier?.saetze||[])],...(v.dortHier?.folge?{folge:v.dortHier.folge}:{})}}
+ const jetzt=g?.jetzt||[];
+ return{richtig,auch:gespielt?.art=='auch',merkmal:g?.merkmal||null,jetzt,gespielt,weiter:folgeSaetze(k,jetzt.length?1:0),verwandte:g?.verwandte||[]}}
+// „Unterschied zeigen“: die ersten n Verwandten der Kartenstellung, aus Sicht der Verwandten (das Brett zeigt sie):
+// [{id, fen, zug, zt, felder, saetze}] – Unterschied, Zug dort, warum der Kartenzug dort nicht (oder auch) geht.
+export function unterschiedZeigen(D,B,k,{n=MASS.karten}={}){const {id,g}=karteGruende(D,B,k);if(!g)return[];const S=stellungen(B),a=S.ix.get(id),E=D[B.farbe][epd(a.fen)],R=new Map((E.r||[]).map(r=>[r[0],r]));
+ return g.verwandte.slice(0,n).map(v=>{const d=S.ix.get(v.id),U=unterschied(d,a,{seite:B.seite}),r=R.get(d.zt),gr=r&&r[2]!=null?grundSaetze(d.fen,a.zt,r[2],'hier',a.zug).saetze:[];
+  return{id:v.id,fen:d.fen,zug:d.zug,zt:d.zt,felder:[...new Set(U.flatMap(x=>x.felder))],saetze:[KARTE.zeige,...U.map(x=>x.text),fuell(KARTE.dortZug,{zug:d.zug}),...gr]}})}
