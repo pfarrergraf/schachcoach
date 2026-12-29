@@ -1,6 +1,6 @@
 {
   "lane": "ru",
-  "ready": "855ddf9",
+  "ready": "6fdcebb",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -19,7 +19,7 @@
     "tools/check.mjs (RU.7, nach dem ZG.10-Block, 3 Zeilen; Datei gehört nicht zur Spur ru): // RU.7 Ton-Lücken, nur Hinweis: neue stumme Coach-Texte (say/ask mit stummem drittem Argument, Satz nur über innerHTML) ohne Grund; bekannte in docs/ton-luecken.md (neu: node tools/ton-luecken.mjs --schreiben)\\nif(!process.env.LF&&!only.length)try{const T=await import('./ton-luecken.mjs'),N=T.neu(T.luecken(null),T.bekannt());warn+=N.length;for(const x of N.slice(0,10))console.log('Hinweis stummer Text:',x.wo,x.datei+':'+x.zeile,x.art,'–',x.text);if(N.length>10)console.log('Hinweis stummer Text: …',N.length-10,'weitere')}\\ncatch(error){warn++;console.log('Hinweis Ton-Lücken nicht geprüft:',error.message)}  — geprüft: 0,5 s, heute 0 Hinweise. Andere Spuren: docs/ton-luecken.md listet 38 offene Stellen außerhalb von ru (app.js anderer Spuren, kapitel.js, varianten.js, folgen.js, coachpartie-lauf.js, vertiefung-lauf.js) mit Vorschlag; widerlegung.js-Vorlage 'In der Partie kam {zug}.' hat keine Sprechform (Zug am Satzende) -> 'Gespielt wurde: {zug}.'"
   ],
   "questions": [],
-  "next": "RU.7 Teil 2: die 11 offenen Stellen mit 'zuständig ru' in docs/ton-luecken.md schließen (app.js zugKarte 4, baum.js baumWahl/baumAnsehen 3, kette.js 4): feste Sätze in saetze.js FEST und drittes Argument weg; 'Spiele alles von vorn bis Zug ${n}.' und zugKarte-Sätze in 'fester Satz: Zug.'; Fließtext in kette.js/baum.js zusätzlich sagen oder begründet lassen (grund() im Werkzeug); Repertoire-Notizen (316 ohne Sprechform) als Satzliste für tools/stimme.mjs (z. B. in RU6_SAETZE), Sparring bleibt BE.3. Vor app.js-Änderungen grep -n null tests/*.test.mjs. Danach node tools/ton-luecken.mjs --schreiben (70 s), RU.7 in TASKS abhaken. Dann RU.8 docs/unterschied.md. Browser (Port 8977) offen: Zwillinge durchspielen, Kofferpacken mit RU.11-Namen, erste Zugkarte, Ladezeit.",
+  "next": "RU.7 Teil 2: die 12 offenen Stellen mit 'zuständig ru' in docs/ton-luecken.md schließen (app.js zugKarte 4, baum.js baumWahl/baumAnsehen/baumSparring-ask 4, kette.js 4): feste Sätze in saetze.js FEST und drittes Argument weg; 'Spiele alles von vorn bis Zug ${n}.' und zugKarte-Sätze in 'fester Satz: Zug.'; Fließtext in kette.js/baum.js zusätzlich sagen oder begründet lassen (grund() im Werkzeug); Repertoire-Notizen (316 ohne Sprechform) als Satzliste für tools/stimme.mjs (z. B. in RU6_SAETZE), Sparring bleibt BE.3. Vor app.js-Änderungen grep -n null tests/*.test.mjs. Danach node tools/ton-luecken.mjs --schreiben (70 s), RU.7 in TASKS abhaken. Dann RU.8 docs/unterschied.md. Browser (Port 8977) offen: Zwillinge durchspielen, Kofferpacken mit RU.11-Namen, erste Zugkarte, Ladezeit.",
   "round": {
     "turns": 45,
     "minutes": 45,

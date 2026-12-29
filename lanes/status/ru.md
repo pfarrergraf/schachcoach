@@ -4,8 +4,8 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `ru`
 
 ## Fortschritt
 
-RU.1 bis RU.6, RU.9, RU.10 und RU.11 fertig (9 von 11), RU.7 Teil 1 (Liste der Ton-Lücken). Gate auf dem RU.7-Commit grün:
-`node --test tests/*.test.mjs` 1063 bestanden, 0 fehlgeschlagen, `node tools/check.mjs` in Ordnung (3 Hinweise).
+RU.1 bis RU.6, RU.9, RU.10 und RU.11 fertig (9 von 11), RU.7 Teil 1 (Liste der Ton-Lücken). main 9dbbf7b hereingeholt (bf8ac35). Gate auf 6fdcebb grün:
+`node --test tests/*.test.mjs` 1065 bestanden, 0 fehlgeschlagen, `node tools/check.mjs` in Ordnung (3 Hinweise).
 
 ## RU.1: Verwandte finden (`unterschied.js`, Commit 73aa53a)
 
@@ -238,17 +238,17 @@ check.mjs in Ordnung). `ready` = f34ee8834a.
   (feste Teile fehlen in der Satzliste), zusammengesetzt (Daten oder Zahl mitten im Satz). Satzliste = `tools/stimme.mjs` TEXTE +
   `RU6_SAETZE` (noch nicht verdrahtet) + Zugansagen; Prüfung mit `voice.js segments` wie `tests/ru6.test.mjs`. Daten über
   `zeigen-abdeckung.mjs texte()` (Kofferpacken-Antworten ausgenommen, sie stehen auf Knöpfen). Lauf etwa 70 s.
-- **Stand:** 105 Stellen im Quelltext, 49 offen, 56 mit Grund (Sparring BE.3, Zahl im Satz, Klasse stat, Fehlermeldung). Daten:
+- **Stand:** 106 Stellen im Quelltext, 50 offen, 56 mit Grund (Sparring BE.3, Zahl im Satz, Klasse stat, Fehlermeldung). Daten:
   Repertoire-Notizen 316 von 319 ohne Sprechform (in keiner Satzliste), Widerlegung 243 von 352 (Engine-Sätze mit Zahl und Zug in der
-  Mitte); Lektion, Warum, Kofferpacken, Muster, Begleiter, Blickschule vollständig. Offen in eigenen Dateien: 11 (zugKarte 4,
-  baumWahl/baumAnsehen 3, kette.js 4).
+  Mitte); Lektion, Warum, Kofferpacken, Muster, Begleiter, Blickschule vollständig. Offen in eigenen Dateien: 12 (zugKarte 4,
+  baumWahl/baumAnsehen 3, Sparring-ask 1 – BE.3 gilt nur für say –, kette.js 4).
 - **Hinweis in `npm run check`:** über wiring (tools/check.mjs gehört nicht zur Spur, zuletzt zg). `neu(luecken(null), bekannt())`, nur
   statische Arten, 0,5 s. Bekannte Stellen als JSON-Block in `docs/ton-luecken.md` (Schlüssel Datei|Funktion|Art|Textanfang, ohne Zeile).
 - `- [ ] RU.7` bleibt offen, bis die eigenen Stellen geschlossen sind (Teil 2).
 
 ## Nächster Schritt
 
-RU.7 Teil 2: die 11 eigenen offenen Stellen aus `docs/ton-luecken.md` schließen (feste Sätze in `saetze.js` FEST und ohne stummes
+RU.7 Teil 2: die 12 eigenen offenen Stellen aus `docs/ton-luecken.md` schließen (feste Sätze in `saetze.js` FEST und ohne stummes
 drittes Argument; `Spiele alles von vorn bis Zug ${n}.` und zugKarte-Sätze in „fester Satz: Zug.“; Fließtext in kette.js/baum.js
 zusätzlich sagen oder als Überschrift begründen; Repertoire-Notizen als Satzliste für `tools/stimme.mjs`, Sparring bleibt BE.3), dann
 `node tools/ton-luecken.mjs --schreiben`, RU.7 abhaken. Vor Änderungen an app.js `grep -n null tests/*.test.mjs` (fremde Tests halten
