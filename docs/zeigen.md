@@ -148,6 +148,9 @@ Jeder Text aus `say()` in `app.js` geht durch `zgText()`; einen zweiten Weg gibt
   die einen eigenen künftigen Zug nennt („Welcher Turmzug bereitet ...e5 vor?“), zeigt deshalb weniger, als sie sagt.
 - **Fragen mit doppelten Figuren** und **die Materialbilanz am Ende der Widerlegung**: siehe ZG.10 unten.
 - **Figuren, die laut Satz weg sind** („Schwarz gewinnt die Dame.“, „Dein Springer ist weg.“).
+- **Antwortknöpfe der Mehrfachwahl im Kofferpacken** (`o0`, `o1`, … in `linien.json`): Sie erscheinen als Knöpfe (`choose()`),
+  nicht über `say()`, und keiner wird am Brett gezeigt. Vor der Wahl verriete ein Bild die richtige Antwort oder malte eine
+  falsche Behauptung aufs Brett („Die Dame deckt den Läufer f4.“); nach der Wahl zeigt die Erklärung `w` das Richtige.
 
 ## Neue Texte schreiben (so, dass die Schicht sie zeigen kann)
 
@@ -355,17 +358,18 @@ mit (`texte()`: `ziel` nur bei Tipps). So sind 167 Tipp-Texte aufgelöst, alle v
 Mit Verb und Beziehung bekommen 145 Texte eine neue oder zusätzliche Marke, alle von Hand geprüft. Die offenen Texte gehen von 521 auf
 308 zurück, davon 149 durch die Ausnahme für Fragen mit doppelten Figuren. Offen bleiben Fragen, die einen eigenen künftigen Zug
 nennen („Welcher Turmzug bereitet ...e5 vor?“: `verdeckt()` nimmt ihn heraus), Fragen zu König und Dame ohne prüfbare Beziehung
-(„Der König ist noch in der Mitte. Was jetzt?“), Mehrzahl („Die Damen stehen sich gegenüber.“), die übrigen Tipps und
-Kofferpacken.
+(„Der König ist noch in der Mitte. Was jetzt?“), Mehrzahl („Die Damen stehen sich gegenüber.“) und die übrigen Tipps. Die 25
+Kofferpacken-Fälle waren alle Antwortknöpfe der Mehrfachwahl (Ausnahme „Antwortknopf der Mehrfachwahl“, siehe „Bewusst nicht
+gezeigt“); keine Frage und keine Erklärung `w` im Kofferpacken ist offen.
 
 <!-- ohne:anfang -->
-Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 303 offene Texte, 153 bewusst nicht gezeigt.
+Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 278 offene Texte, 178 bewusst nicht gezeigt.
 
 | Übungsform | offen | bewusst nicht gezeigt | Beispiele (offen) |
 |---|--:|--:|---|
 | Lektion | 278 | 149 | „Ein Doppelschritt vor dem König.“ „Greif den Läufer an.“ „Genauso gut. Die Dame kommt dann einen Zug später.“ |
 | Warum | 0 | 0 | – |
-| Kofferpacken | 25 | 0 | „Die Dame verhindert die schwarze Rochade.“ „Dein König steht in der Mitte unsicher; die lange Rochade bringt ihn weg und den Turm auf die d-Linie.“ „Du öffnest die h-Linie für deinen Turm.“ |
+| Kofferpacken | 0 | 25 | – |
 | Repertoire | 0 | 0 | – |
 | Musterkarten | 0 | 0 | – |
 | Begleiter | 0 | 0 | – |
@@ -392,6 +396,8 @@ beginnt („Deckt e5.“, nicht bei Fragen); verneinte Beziehung ohne Pfeil; Pla
 Seite setzt aus, Kennzeichen Variante); Drohung und Plan des Gegners („Jetzt droht ...a6.“, „Gegen ...Db6“); Figur in
 Kurzform („den Sc6“); Ziel als Gattung, wenn genau eine Figur passt („Er greift die Dame an.“). Vorher: 61,7 % vollständig.
 Aussagekräftig ist die Zahl „vollständig“; „zeigt etwas“ ist fast immer erfüllt, weil jedes genannte Feld eine Marke bekommt.
+Im Kofferpacken zählen die Antwortknöpfe mit: Für sie misst die Abdeckung, was die Schicht zeigen könnte, nicht was die App zeigt
+(Knöpfe zeigt sie nie, siehe „Bewusst nicht gezeigt“).
 
 Offen für ZG.5: Die App zeigt die Kofferpacken-Fragen (`warumFrage` in `kette.js`) zur Stellung des Bretts, also nach Zug n;
 die Messung nimmt die Stellung vor dem Zug, nach dem die Frage fragt („Du spielst 8…e5“). Bis `warumFrage` diese Stellung an

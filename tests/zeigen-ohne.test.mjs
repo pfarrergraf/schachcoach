@@ -31,7 +31,11 @@ test('Ausnahmen: Materialbilanz am Ende der Widerlegung; Frage einer Lektion, di
  assert.equal(ausnahme(t('Bring den König weg.',{quelle:'x 0.3 q'})),null);
  assert.equal(ausnahme(t('Warum steht die Dame dort?',{form:'Kofferpacken',quelle:'k 4 q'})),null);
  assert.equal(ausnahme(t('Schwarz gewinnt die Dame.',{form:'Widerlegung',quelle:'Sf3 ergebnis'})),'Materialbilanz nach der Folge');
- assert.equal(ausnahme(t('Du gewinnst den Springer, weil er nicht mehr weg kann.',{form:'Kofferpacken',quelle:'k 4 w'})),null)});
+ assert.equal(ausnahme(t('Du gewinnst den Springer, weil er nicht mehr weg kann.',{form:'Kofferpacken',quelle:'k 4 w'})),null);
+ // Antwortknöpfe der Mehrfachwahl (o0, o1, …) zeigt die App nie am Brett; Frage q und Erklärung w bleiben ohne Ausnahme
+ for(const q of ['k 4 o0','k 4 o1','k 12 o2'])assert.equal(ausnahme(t('Die Dame verhindert die Rochade.',{form:'Kofferpacken',quelle:q})),'Antwortknopf der Mehrfachwahl',q);
+ for(const q of ['k 4 q','k 4 w'])assert.equal(ausnahme(t('Die Dame verhindert die Rochade.',{form:'Kofferpacken',quelle:q})),null,q);
+ assert.equal(ausnahme(t('Die Dame verhindert die Rochade.',{quelle:'x 0.1 o1'})),null)});
 
 test('ohne, liste, neu: nur, was nennt und nichts zeigt; bekannte Fälle melden nicht, neue schon',()=>{
  const T=[t('Spiel e4.'),t('Der Turm.'),t('Der Turm.',{quelle:'y 1.2 h'}),t('Entwicklung vor Material.'),

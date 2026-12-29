@@ -104,8 +104,11 @@ const doppelt=t=>{const F=[...t.text.matchAll(new RegExp(FIGUR.source,'giu'))];i
  const B=new Chess(t.fen).board().flat().filter(Boolean);
  return F.every(([w])=>{if(/[a-h]-Bauer/i.test(w))return false;const typ=ART.find(([r])=>r.test(w.split(/\s+/).at(-1)))?.[1];
   return['w','b'].every(c=>B.filter(f=>f.type==typ&&f.color==c).length>=2)})};
+// Antworten einer Mehrfachwahl im Kofferpacken (o0, o1, …) sind Knöpfe, keine Ausgabe über say(): die App zeigt keine davon am
+// Brett (choose() → acts()). Vor der Wahl verriete ein Bild die richtige oder malte eine falsche Behauptung; danach zeigt es w.
 export function ausnahme(t){
  if(t.form=='Widerlegung'&&/ ergebnis$/.test(t.quelle))return'Materialbilanz nach der Folge';
+ if(t.form=='Kofferpacken'&&/ o\d+$/.test(t.quelle))return'Antwortknopf der Mehrfachwahl';
  if(t.form=='Lektion'&&/ q$/.test(t.quelle)&&doppelt(t))return'Frage nennt eine von zwei gleichen Figuren';
  return null}
 // Frage und Tipp einer Lektion stehen, während das Brett auf den eigenen Zug wartet: die App zeigt sie verdeckt (zeigen.js)
