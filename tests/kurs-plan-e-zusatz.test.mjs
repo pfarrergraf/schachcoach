@@ -63,11 +63,11 @@ test('KE.5: Fehlzug-Anteile nur bei belegtem Zug und n ab 100, fehlende Daten ni
 });
 
 test('KE.5: ähnliches Lxh7+-Paar mit lokalem Halbzug und stärkster Gegenwehr für mu', () => {
-  assert.deepEqual(k.muster.map(m => m.geht), [false, true]);
-  assert.deepEqual(k.muster.map(m => m.ort.at), [20, 22]);
+  assert.deepEqual(k.muster.map(m => m.geht), [false, true, false]);
+  assert.deepEqual(k.muster.map(m => m.ort.at), [20, 22, 22]);
   for (const m of k.muster) {
-    assert.equal(m.id, null); assert.equal(m.zuordnung, 'mu-ausstehend');
-    assert.equal(m.kennungVorschlag, 'm-griechisches-geschenk');
+    assert.equal(m.id, 'm-griechisches-geschenk'); assert.equal(m.zuordnung, 'mu');
+    assert.ok(!('kennungVorschlag' in m));
     assert.equal(m.epd, epd(new Chess(m.fen)));
     const c = replay(m.fen, [m.zug]);
     assert.equal(c.fen(), m.antwort.fen); replay(c.fen(), m.antwort.z);
@@ -90,10 +90,10 @@ test('KE.5: Originalpartie, Stufen und erreichbare Statistik-Stellungen ohne zus
     assert.ok(a.bis > a.von); assert.ok([1400, 1800, 2200].includes(a.stufe));
     assert.equal(a.vertiefung, a.stufe > 1400);
   });
-  assert.deepEqual(k.stat.map(s => s.art), ['kern', 'weggabelung', 'falle', 'falle']);
+  assert.deepEqual(k.stat.map(s => s.art), ['kern', 'weggabelung', 'falle', 'falle', 'abweichung']);
   for (const s of k.stat) {
     const e = s.ort.art === 'hauptfilm' ? k.hauptfilm.stellungen[s.ort.at - 1].epd :
-      k.fallen.find(f => f.id === s.ort.id).gestellt.epd;
+      s.ort.art === 'kern' ? k.kern : k.fallen.find(f => f.id === s.ort.id).gestellt.epd;
     assert.equal(s.epd, e);
   }
 });

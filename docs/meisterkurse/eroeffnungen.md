@@ -124,7 +124,7 @@ ECO, Rangfolge und die vollständige Reproduzierbarkeit.
 ## London-Pilot KE.2
 
 Nur das Zuggerüst des Piloten liegt vor. KE.2 bleibt für die übrigen 19 Kurse offen.
-Die London-Rechnung KE.3 liegt separat vor (siehe unten); KE.4 und KE.5 bleiben offen.
+Die London-Rechnung KE.3, Fallen und Muster KE.5 sowie Abweichungen und Fragen KE.4 liegen separat vor (siehe unten).
 Abrufdatum: 2026-12-29. Zwischenstände und rohe Antworten liegen nur unter `/tmp/ke-*`.
 Sechs lesende Explorer-Abfragen, nacheinander mit mindestens einer Sekunde Abstand;
 keine Anmeldung, kein Schlüssel, kein 429. Die erste orientierende Aufbauabfrage wird
@@ -177,7 +177,7 @@ Je Stellung: FEN, Wert, Tiefe, bester Zug und vollständige SAN-PV; je gespielte
 Bei Fehlern: besteVerteidigung ist die stärkste Alternative vor dem Fehler; widerlegung ist die beste Antwortfolge nach dem Fehler.
 Die Varianten sind Engine-Hauptvarianten, keine Behauptung, dass jede Antwort erzwungen ist.
 Buchvergleich: alle erreichten Buchstellungen mit vom Engine-Zug abweichendem Buchzug, Folgestellung separat in derselben Tiefe gerechnet.
-Rechnungen liegen separat in kurse[0].rechnung; hauptfilm bleibt meisterfolge-ungeprueft, bis KE.4/KE.5 vorliegen.
+Rechnungen liegen separat in kurse[0].rechnung; hauptfilm selbst trägt keine Werte und bleibt unverändert.
 Nach der Aufgabe bei 44.Df7 folgt ausschließlich Engine-Material (E), keine Fortsetzung der Meisterpartie.
 Drohung zuerst: Qxg8+ Kxg8 Ra8+ Kf7 Rf8#. Nur zur Darstellung ist Weiß am Zug, Schwarz hat keinen Verteidigungszug ausgeführt.
 Nach Ra8+ ist auch Kh7 legal; darauf folgt Rh8 matt. Beide Königszüge sind erfasst.
@@ -210,10 +210,45 @@ Die beiden Fallenstellungen fehlen in human.json. n=0 bedeutet nicht erfasst, ni
 Unter n=100 oder ohne erfassten Fehlzug wird kein Anteil ausgegeben. n zählt Stellungsbesuche.
 Mustervergleich Lxh7+: vor h4 (-453 cp) geht es nicht, nach h4 Bb7 (401 cp) geht es.
 Die beste Verteidigung nach dem Opfer ist jeweils gerechnet; keine schwächere Lehrbuchantwort wird als beste ausgegeben.
-kurse/plan/muster.json fehlt noch: id=null, kennungVorschlag=m-griechisches-geschenk,
-Zuordnung durch mu ausstehend. FEN und lokaler Halbzug stehen zum identischen Übernehmen bereit.
+Alle Musterstellen tragen die mu-Kennung m-griechisches-geschenk. muStelle markiert die mit mu
+byte-identische FEN: eigene=geht nicht, geht=geht, gehtNicht=geht nicht.
+Dritte Stelle ist das mu-Gegenstück (h3 statt h4, sonst wie die Stelle, an der es geht): Lxh7+ -511 cp.
+Die mu-FEN stehen fest im Generator; kurse/plan/muster.json wird nur im Test gegengeprüft.
 partie enthält die belegte Originalpartie, unabhängig vom Buchintro des Hauptfilms.
 stat nennt Kern, erste Weggabelung nach 2.Lf4 und beide Fallenstellungen (EPD, ohne erfundene Häufigkeit).
 abschnitte deckt Halbzüge 0 bis 87 lückenlos ab; 1800/2200 sind redaktionelle Vertiefungsstufen.
 Fortsetzen: STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-linien.mjs --zusatz /tmp/ke-london-zusatz-cache.json
-Keine historische Zuschreibung ohne eigenen Beleg. KE.4 und die weiteren 19 Eröffnungen bleiben offen.
+Keine historische Zuschreibung ohne eigenen Beleg. Die weiteren 19 Eröffnungen bleiben offen.
+
+## London-Pilot KE.4 – Abweichungen und Fragen
+
+Regel: Knoten sind die Stellungen mit Schwarz am Zug ab 2.Lf4, auf der Hauptfolge und auf der Kernfolge 1.d4 d5 2.Lf4.
+Gezählt wird human.json: Stellungsbesuche des Knotens × Zuganteil (Knoten mit n unter 100 entfallen).
+Was per EPD in die Hauptfolge zurückführt (etwa 1…d5 2.Lf4 Sf6), ist Zugumstellung, keine Abweichung.
+Die drei größten Zahlen werden genommen; Knoten: kern, kern, kern.
+Antwort aus linien.json (B), Stellung per EPD gesucht; bei mehreren Linien die mit dem häufigeren nächsten schwarzen Zug.
+Je Abweichung 14 Buchhalbzüge, jede Stellung Tiefe 22, Knoten, Abweichung und Antwort Tiefe 26 (drei Varianten).
+Ab fünf Prozentpunkten Verlust für Schwarz steht eine Strafe als Engine-PV, sonst nur die Antwort des Repertoires (hier: antwort, antwort, antwort). Werte aus Weißsicht.
+
+| Rang | Zug | Besuche | Anteil | Verlust Schwarz | Antwort (Linie) | Engine | Abstand | Wert nach Folge |
+| ---: | --- | ---: | ---: | ---: | --- | --- | ---: | ---: |
+| 1 | 2…Nc6 | 15.903 | 30,750 % | 2.12 | e3 (london-v7) | e3 | 0.46 | +9 cp |
+| 2 | 2…e6 | 8.642 | 16,710 % | 0.83 | e3 (london-v5) | e3 | 0.46 | 0 cp |
+| 3 | 2…Bf5 | 8.306 | 16,060 % | 0.28 | e3 (london-v6) | c4 | 0.00 | -4 cp |
+
+Anteil ist der bedingte Zuganteil an der Kernstellung, nicht der Anteil aller Partien.
+stat erhält dazu die Kernstellung 1.d4 d5 2.Lf4 (art abweichung), an der alle drei abzweigen.
+Weicht der Buchzug vom Engine-Zug ab, stehen beide mit Abstand in Prozentpunkten (PLAN.md, Abschnitt 23).
+
+Fragen (Weiß am Zug, schon mit drei Varianten Tiefe 26 gerechnet): bester Zug gegen einen verlockenden falschen,
+Widerlegung als Engine-PV (E). Der verlockende Zug verliert mindestens fünf Prozentpunkte.
+
+| Nr. | Ort | Bester | Wert | Verlockend | Wert | Verlust | Grund |
+| ---: | --- | --- | ---: | --- | ---: | ---: | --- |
+| 1 | hauptfilm  62 | Qe1 | +177 | Rc5 | +41 | 12.0 | partiezug |
+| 2 | hauptfilm  56 | Nd6 | +171 | Rxe8+ | +39 | 11.7 | schlagen-mit-schach |
+| 3 | falle london-greek 20 | h4 | +70 | Bxh7+ | -453 | 40.5 | opfer-zu-frueh |
+| 4 | falle london-queen-trap 14 | Qc1 | -29 | Qxf5 | -480 | 32.7 | figur-schlagen |
+
+Frage 1 ist ein Partiezug von Weiß (Halbzug 63): gespielt Rc5 (?), stärker Qe1.
+Fortsetzen: STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-linien.mjs --abweichungen ~/.local/share/schachcoach/kurse/ke-london-abw.json

@@ -387,7 +387,7 @@ function pilotDokument(p, gerechnet = false) {
   return `## London-Pilot KE.2
 
 Nur das Zuggerüst des Piloten liegt vor. KE.2 bleibt für die übrigen 19 Kurse offen.
-${gerechnet ? 'Die London-Rechnung KE.3 liegt separat vor (siehe unten); KE.4 und KE.5 bleiben offen.' : 'KE.3 und KE.4 sind noch offen; keine Stellung trägt bereits eine Engine-Abnahme.'}
+${gerechnet ? 'Die London-Rechnung KE.3, Fallen und Muster KE.5 sowie Abweichungen und Fragen KE.4 liegen separat vor (siehe unten).' : 'KE.3 und KE.4 sind noch offen; keine Stellung trägt bereits eine Engine-Abnahme.'}
 Abrufdatum: ${p.abgerufen}. Zwischenstände und rohe Antworten liegen nur unter \`/tmp/ke-*\`.
 Sechs lesende Explorer-Abfragen, nacheinander mit mindestens einer Sekunde Abstand;
 keine Anmeldung, kein Schlüssel, kein 429. Die erste orientierende Aufbauabfrage wird
@@ -544,6 +544,206 @@ export async function rechneLondonZusatz(cacheDatei, {analyse, engine, fortschri
   return {...kopf, stellungen};
 }
 
+// KE.4: häufigste schwarze Abweichungen ab 2.Lf4 auf Hauptfolge und Kernfolge,
+// gezählt als Stellungsbesuche × Zuganteil; was per EPD zurückführt, ist keine Abweichung.
+const LONDON_KERN = ['d4', 'd5', 'Bf4'];
+const ABW_ANZAHL = 3, ABW_LAENGE = 14;
+// Die beiden London-Stellen von mu (Lxh7+ geht / geht nicht), hier fest, damit eine
+// Neuerzeugung von muster.json die Prüfung dieser Datei nicht rot färbt.
+export const MU_LONDON = {
+  geht: 'r2q1rk1/pb1nbppp/1pn1p3/2ppP3/3P3P/2PB1NB1/PP1N1PP1/R2QK2R w KQ - 1 12',
+  gehtNicht: 'r2q1rk1/pb1nbppp/1pn1p3/2ppP3/3P4/2PB1NBP/PP1N1PP1/R2QK2R w KQ - 1 12',
+};
+const londonSystem = () => JSON.parse(read('linien.json')).systeme.find(s => s.id === 'london');
+
+export function londonAbweichungStellungen(human, p = londonPilot()) {
+  const z = p.z.split(' '), haupt = new Set(), c = new Chess();
+  haupt.add(epd(c)); z.forEach(m => { c.move(m); haupt.add(epd(c)); });
+  const k = new Chess(); LONDON_KERN.forEach(m => k.move(m));
+  const knoten = [{weg: 'kern', z: LONDON_KERN, fen: k.fen()}];
+  const h = new Chess();
+  z.forEach((m, i) => { if (i >= 3 && h.turn() === 'b') knoten.push({weg: 'hauptfolge', z: z.slice(0, i), fen: h.fen()}); h.move(m); });
+  const kandidaten = [];
+  for (const kn of knoten) {
+    const d = human[epd(new Chess(kn.fen))];
+    if (!d || d[0] < 100) continue;
+    for (const [zug, anteil] of d[1]) {
+      const b = new Chess(kn.fen); b.move(zug);
+      if (haupt.has(epd(b))) continue;
+      kandidaten.push({...kn, n: d[0], zug, anteil, besuche: Math.round(d[0] * anteil), fenNach: b.fen()});
+    }
+  }
+  kandidaten.sort((a, b) => b.besuche - a.besuche || a.zug.localeCompare(b.zug));
+  const linien = londonSystem().linien.map(l => {
+    const lc = new Chess(), pos = [epd(lc)], zl = l.z.split(' ');
+    zl.forEach(m => { lc.move(m); pos.push(epd(lc)); });
+    return {id: l.id, z: zl, pos};
+  });
+  const gesehen = new Set();
+  return kandidaten.filter(a => !gesehen.has(epd(new Chess(a.fenNach))) && gesehen.add(epd(new Chess(a.fenNach))))
+    .slice(0, ABW_ANZAHL).map((a, i) => {
+      const key = epd(new Chess(a.fenNach));
+      const treffer = linien.map(l => ({l, j: l.pos.indexOf(key)})).filter(t => t.j >= 0 && t.j < t.l.z.length - 1);
+      if (!treffer.length || new Set(treffer.map(t => t.l.z[t.j])).size !== 1) throw Error(`Keine eindeutige Repertoireantwort: ${a.zug}`);
+      // Mehrere Repertoirelinien: weiter mit der, deren nächster schwarzer Zug in human.json häufiger ist.
+      const haeufig = t => {
+        const b = new Chess(a.fenNach); b.move(t.l.z[t.j]);
+        const d = human[epd(b)], m = d?.[1].find(m => m[0] === t.l.z[t.j + 1]);
+        return d && m ? d[0] * m[1] : 0;
+      };
+      const wahl = treffer.reduce((x, t) => haeufig(t) > haeufig(x) ? t : x);
+      const folge = wahl.l.z.slice(wahl.j, wahl.j + ABW_LAENGE);
+      const fc = new Chess(a.fenNach), fens = [];
+      folge.forEach(m => { fc.move(m); fens.push(fc.fen()); });
+      return {rang: i + 1, ...a, linie: wahl.l.id, linieAt: wahl.j,
+        weitereLinien: treffer.filter(t => t !== wahl).map(t => t.l.id), folge, fens};
+    });
+}
+
+export function muGegenstueck() {
+  const l = LONDON_LESSONS.find(l => l.id === 'london-greek');
+  const z = [...l.line.map(m => typeof m === 'string' ? m : Array.isArray(m) ? m[0] : m.m).slice(0, 20), 'h3', 'Bb7'];
+  const c = new Chess(); z.forEach(m => c.move(m));
+  if (c.fen() !== MU_LONDON.gehtNicht) throw Error('mu-Gegenstück nicht erreichbar');
+  return {z, fen: c.fen()};
+}
+
+const abwKopf = (engine, human) => ({v: 1, engine, threads: 8, tiefe: 22, schluesseltiefe: 26,
+  humanSha256: sha(human), linienSha256: sha(JSON.stringify(londonSystem().linien.map(l => [l.id, l.z]))), mu: MU_LONDON});
+
+export async function rechneLondonAbweichungen(cacheDatei, {analyse, engine, fortschritt = console.log}) {
+  const rootPath = resolve(fileURLToPath(root));
+  if (!isAbsolute(cacheDatei) || resolve(cacheDatei).startsWith(rootPath + '/')) throw Error('Externer Cache erforderlich');
+  const humanText = read('human.json'), kopf = abwKopf(engine, humanText);
+  const cache = existsSync(cacheDatei) ? JSON.parse(readFileSync(cacheDatei, 'utf8')) : {...kopf, k: {}};
+  for (const k of Object.keys(kopf)) if (JSON.stringify(cache[k]) !== JSON.stringify(kopf[k])) throw Error(`Abweichungscache passt nicht: ${k}`);
+  mkdirSync(dirname(cacheDatei), {recursive: true});
+  const stellungen = [], erledigt = new Set();
+  async function suche(fen, depth, multi) {
+    const key = `${depth}|${multi}|${fen}`;
+    if (erledigt.has(key)) return;
+    erledigt.add(key);
+    if (!cache.k[key]) {
+      cache.k[key] = {fen, ...bewerteZeilen(fen, await analyse(fen, {depth, multi}), depth, multi)};
+      writeFileSync(cacheDatei + '.tmp', JSON.stringify(cache) + '\n');
+      renameSync(cacheDatei + '.tmp', cacheDatei);
+      fortschritt(`KE.4: ${Object.keys(cache.k).length} Suchen gespeichert`);
+    }
+    stellungen.push(cache.k[key]);
+  }
+  for (const a of londonAbweichungStellungen(JSON.parse(humanText))) {
+    await suche(a.fen, 26, 3);
+    await suche(a.fenNach, 26, 3);
+    for (const [i, fen] of a.fens.entries()) await suche(fen, i ? 22 : 26, 1);
+  }
+  const g = muGegenstueck(), c = new Chess(g.fen);
+  await suche(g.fen, 26, 3);
+  c.move('Bxh7+'); await suche(c.fen(), 26, 1);
+  return {...kopf, stellungen};
+}
+
+export function londonAbweichungen(r, human, k, humanText = read('human.json')) {
+  const kopf = abwKopf(r.engine, humanText);
+  for (const key of Object.keys(kopf)) if (JSON.stringify(r[key]) !== JSON.stringify(kopf[key])) throw Error(`Abweichungsrechnung: ${key} passt nicht; neu rechnen mit node tools/kurs-linien.mjs --abweichungen <externer Cache>`);
+  if (!r.engine?.name || !/^[a-f0-9]{64}$/.test(r.engine.sha256)) throw Error('Abweichungsrechnung: Engine fehlt');
+  const benutzt = new Set();
+  function wert(fen, depth, multi) {
+    const s = r.stellungen.find(s => s.fen === fen && s.t === depth && s.varianten.length === Math.min(multi, new Chess(fen).moves().length));
+    if (!s || !Number.isFinite(s.cp) || s.cp !== s.varianten[0].cp) throw Error(`Abweichungsrechnung fehlt: ${fen}`);
+    benutzt.add(s);
+    const sign = new Chess(fen).turn() === 'w' ? 1 : -1;
+    for (const [i, v] of s.varianten.entries()) {
+      const c = new Chess(fen);
+      if (v.t < depth || !v.z.length || i && sign * v.cp > sign * s.varianten[i - 1].cp) throw Error('Abweichungs-PV ungültig');
+      v.z.forEach(m => { if (c.move(m).san !== m) throw Error('Abweichungs-SAN ungültig'); });
+    }
+    return s;
+  }
+  const pv = s => ({fen: s.fen, cp: s.cp, t: s.t, z: s.varianten[0].z, h: 'E'.repeat(s.varianten[0].z.length)});
+  const abweichungen = londonAbweichungStellungen(human, k.hauptfilm).map(a => {
+    const vor = wert(a.fen, 26, 3), nach = wert(a.fenNach, 26, 3);
+    const v = verlust(vor.cp, nach.cp, 'b'), fehler = v >= 5;
+    const werte = a.fens.map((fen, i) => wert(fen, i ? 22 : 26, 1));
+    const stellungen = a.folge.map((zug, i) => {
+      const s = i ? werte[i - 1] : nach, seite = new Chess(s.fen).turn(), l = verlust(s.cp, werte[i].cp, seite);
+      return {at: i, fen: s.fen, cp: s.cp, t: s.t, bester: s.varianten[0].z[0], gespielt: zug, seite,
+        nach: werte[i].cp, verlust: l, zeichen: zugzeichen(l)};
+    });
+    stellungen.push({at: a.folge.length, fen: werte.at(-1).fen, cp: werte.at(-1).cp, t: werte.at(-1).t,
+      bester: werte.at(-1).varianten[0].z[0], ende: true, weiter: werte.at(-1).varianten[0].z});
+    const antwort = stellungen[0];
+    return {rang: a.rang, weg: a.weg, knoten: {z: a.z, fen: a.fen, epd: epd(new Chess(a.fen)), n: a.n,
+      cp: vor.cp, t: vor.t, bester: vor.varianten[0].z[0], varianten: vor.varianten},
+      zug: a.zug, besuche: a.besuche, haeufigkeit: fehlzugStatistik(a.fen, a.zug, human),
+      z: [...a.z, a.zug], fen: a.fenNach, epd: epd(new Chess(a.fenNach)), cp: nach.cp, t: nach.t,
+      verlust: v, zeichen: zugzeichen(v), art: fehler ? 'strafe' : 'antwort',
+      ...(fehler ? {strafe: pv(nach)} : {}),
+      antwort: {zug: antwort.gespielt, h: 'B', quelle: {datei: 'linien.json', id: a.linie, at: a.linieAt},
+        weitereLinien: a.weitereLinien, engineBester: antwort.bester, varianten: nach.varianten,
+        abstand: antwort.verlust, buchGleichEngine: antwort.gespielt === antwort.bester},
+      folge: {z: a.folge, h: 'B'.repeat(a.folge.length), stellungen}};
+  });
+  // Mustergegenstück von mu: nur h3 statt h4, sonst wie die Stelle, an der Lxh7+ geht.
+  const g = muGegenstueck(), c = new Chess(g.fen); c.move('Bxh7+');
+  const gv = wert(g.fen, 26, 3), gn = wert(c.fen(), 26, 1);
+  const muster = [...k.muster.map(m => ({...m, id: 'm-griechisches-geschenk', zuordnung: 'mu',
+    muStelle: m.fen === MU_LONDON.geht ? 'geht' : m.fen === MU_LONDON.gehtNicht ? 'gehtNicht' : null})),
+  {id: 'm-griechisches-geschenk', zuordnung: 'mu', muStelle: 'gehtNicht', ort: {art: 'mu-gegenstueck', z: g.z, at: g.z.length},
+    fen: g.fen, epd: epd(new Chess(g.fen)), zug: 'Bxh7+', geht: false, cp: gv.cp, nach: gn.cp, t: 26,
+    verlust: verlust(gv.cp, gn.cp, 'w'), bester: gv.varianten[0].z[0], antwort: pv(gn)}];
+  for (const m of muster) delete m.kennungVorschlag;
+  if (muster[2].verlust < 5 || muster[2].nach >= 0) throw Error('mu-Gegenstück: Lxh7+ geht doch');
+  if (benutzt.size !== r.stellungen.length) throw Error('Unbenutzte Abweichungsrechnung');
+  const kern = new Chess(); LONDON_KERN.forEach(m => kern.move(m));
+  const stat = [...k.stat, {art: 'abweichung', epd: epd(kern), ort: {art: 'kern', z: LONDON_KERN}}];
+  return {rechnungAbweichungen: r, abweichungen, muster, stat, fragen: londonFragen(k)};
+}
+
+// Fragestellen für den Lernenden (Weiß am Zug): ein klar bester Zug und ein verlockender
+// falscher, beide schon mit drei Varianten Tiefe 26 gerechnet. Keine Lehrtexte.
+const FRAGEN = [
+  {ort: 'hauptfilm', at: 62, w: 'Rc5', verlockend: 'partiezug'},
+  {ort: 'hauptfilm', at: 56, w: 'Rxe8+', verlockend: 'schlagen-mit-schach'},
+  {ort: 'falle', id: 'london-greek', w: 'Bxh7+', verlockend: 'opfer-zu-frueh'},
+  {ort: 'falle', id: 'london-queen-trap', w: 'Qxf5', verlockend: 'figur-schlagen'},
+];
+export function londonFragen(k) {
+  const zusatz = fen => k.rechnungZusatz.stellungen.find(s => s.fen === fen && s.varianten.length === 3);
+  return FRAGEN.map((q, nr) => {
+    let s, falsch, ort;
+    if (q.ort === 'hauptfilm') {
+      s = k.rechnung.stellungen[q.at]; ort = {art: 'hauptfilm', at: q.at};
+      const v = s.varianten.find(v => v.z[0] === q.w);
+      falsch = {cp: v.cp, t: v.t, z: v.z.slice(1)};
+    } else {
+      const f = k.fallen.find(f => f.id === q.id);
+      if (q.id === 'london-greek') {
+        const m = k.muster.find(m => m.fen === f.fen && !m.geht);
+        s = zusatz(f.fen); ort = {art: 'falle', id: f.id, at: f.quelle.at};
+        falsch = {cp: m.nach, t: m.antwort.t, z: m.antwort.z};
+      } else {
+        s = zusatz(f.gestellt.fen); ort = {art: 'falle', id: f.id, at: f.gestellt.at};
+        falsch = {cp: f.strafe.cp, t: f.strafe.t, z: f.strafe.z};
+      }
+    }
+    const best = s.varianten[0], vl = verlust(best.cp, falsch.cp, 'w');
+    if (new Chess(s.fen).turn() !== 'w' || best.z[0] === q.w || vl < 5 || s.t < 26) throw Error(`Frage ${nr + 1} trägt nicht`);
+    const c = new Chess(s.fen); c.move(q.w);
+    falsch.z.forEach(m => { if (c.move(m).san !== m) throw Error('Widerlegung ungültig'); });
+    return {nr: nr + 1, ort, fen: s.fen, epd: epd(new Chess(s.fen)), seite: 'w',
+      m: best.z[0], mCp: best.cp, mFolge: best.z, t: s.t,
+      w: q.w, wCp: falsch.cp, verlust: vl, zeichen: zugzeichen(vl), verlockend: q.verlockend,
+      widerlegung: {z: falsch.z, h: 'E'.repeat(falsch.z.length), t: falsch.t},
+      ok: s.varianten.slice(1).filter(v => v.z[0] !== q.w && verlust(best.cp, v.cp, 'w') < 5)
+        .map(v => ({zug: v.z[0], cp: v.cp, verlust: verlust(best.cp, v.cp, 'w')}))};
+  });
+}
+
+function vorhandeneAbweichung() {
+  const datei = new URL('kurse/plan/eroeffnungen.json', root);
+  return existsSync(datei) ? JSON.parse(readFileSync(datei, 'utf8')).kurse[0].rechnungAbweichungen : undefined;
+}
+
 function vorhandenerZusatz() {
   const datei = new URL('kurse/plan/eroeffnungen.json', root);
   return existsSync(datei) ? JSON.parse(readFileSync(datei, 'utf8')).kurse[0].rechnungZusatz : undefined;
@@ -554,7 +754,7 @@ function vorhandeneRechnung() {
   return existsSync(datei) ? JSON.parse(readFileSync(datei, 'utf8')).kurse[0].rechnung : undefined;
 }
 
-export function erstelle(humanText = read('human.json'), namenText = read('openings.json'), rechnung = vorhandeneRechnung(), zusatz = vorhandenerZusatz()) {
+export function erstelle(humanText = read('human.json'), namenText = read('openings.json'), rechnung = vorhandeneRechnung(), zusatz = vorhandenerZusatz(), abw = vorhandeneAbweichung()) {
   const human = JSON.parse(humanText), namen = JSON.parse(namenText);
   const start = epd(new Chess()), gesamt = human[start][0];
   function eintrag([id, name, seite, z, grund]) {
@@ -577,6 +777,7 @@ export function erstelle(humanText = read('human.json'), namenText = read('openi
   kurse[0].hauptfilm = londonPilot();
   if (rechnung) kurse[0].rechnung = pruefeRechnung(kurse[0].hauptfilm, rechnung);
   if (zusatz) Object.assign(kurse[0], londonZusatz(zusatz, human, kurse[0].hauptfilm));
+  if (zusatz && rechnung && abw) Object.assign(kurse[0], londonAbweichungen(abw, human, kurse[0], humanText));
   return {v: 1, stand: 'auswahl', quelle: {datei: 'human.json', sha256: sha(humanText),
     ecoDatei: 'openings.json', ecoSha256: sha(namenText), start, gesamt,
     wertung: [1200, 1499], bezug: 'Stellungsbesuche in den ersten 16 Halbzügen geteilt durch Ausgangspartien',
@@ -682,13 +883,49 @@ Die beiden Fallenstellungen fehlen in human.json. n=0 bedeutet nicht erfasst, ni
 Unter n=100 oder ohne erfassten Fehlzug wird kein Anteil ausgegeben. n zählt Stellungsbesuche.
 Mustervergleich Lxh7+: vor h4 (${k.muster[0].nach} cp) geht es nicht, nach h4 Bb7 (${k.muster[1].nach} cp) geht es.
 Die beste Verteidigung nach dem Opfer ist jeweils gerechnet; keine schwächere Lehrbuchantwort wird als beste ausgegeben.
-kurse/plan/muster.json fehlt noch: id=null, kennungVorschlag=m-griechisches-geschenk,
-Zuordnung durch mu ausstehend. FEN und lokaler Halbzug stehen zum identischen Übernehmen bereit.
+Alle Musterstellen tragen die mu-Kennung m-griechisches-geschenk. muStelle markiert die mit mu
+byte-identische FEN: ${k.muster.map(m => (m.muStelle || 'eigene') + '=' + (m.geht ? 'geht' : 'geht nicht')).join(', ')}.
+Dritte Stelle ist das mu-Gegenstück (h3 statt h4, sonst wie die Stelle, an der es geht): Lxh7+ ${k.muster[2]?.nach} cp.
+Die mu-FEN stehen fest im Generator; kurse/plan/muster.json wird nur im Test gegengeprüft.
 partie enthält die belegte Originalpartie, unabhängig vom Buchintro des Hauptfilms.
 stat nennt Kern, erste Weggabelung nach 2.Lf4 und beide Fallenstellungen (EPD, ohne erfundene Häufigkeit).
 abschnitte deckt Halbzüge 0 bis 87 lückenlos ab; 1800/2200 sind redaktionelle Vertiefungsstufen.
 Fortsetzen: STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-linien.mjs --zusatz /tmp/ke-london-zusatz-cache.json
-Keine historische Zuschreibung ohne eigenen Beleg. KE.4 und die weiteren 19 Eröffnungen bleiben offen.
+Keine historische Zuschreibung ohne eigenen Beleg. Die weiteren 19 Eröffnungen bleiben offen.
+${abweichungDokument(k)}`;
+}
+
+function abweichungDokument(k) {
+  if (!k.abweichungen) return '';
+  const cp = n => (n > 0 ? '+' : '') + n;
+  return `
+## London-Pilot KE.4 – Abweichungen und Fragen
+
+Regel: Knoten sind die Stellungen mit Schwarz am Zug ab 2.Lf4, auf der Hauptfolge und auf der Kernfolge 1.d4 d5 2.Lf4.
+Gezählt wird human.json: Stellungsbesuche des Knotens × Zuganteil (Knoten mit n unter 100 entfallen).
+Was per EPD in die Hauptfolge zurückführt (etwa 1…d5 2.Lf4 Sf6), ist Zugumstellung, keine Abweichung.
+Die drei größten Zahlen werden genommen; Knoten: ${k.abweichungen.map(a => a.weg).join(', ')}.
+Antwort aus linien.json (B), Stellung per EPD gesucht; bei mehreren Linien die mit dem häufigeren nächsten schwarzen Zug.
+Je Abweichung ${k.abweichungen[0].folge.z.length} Buchhalbzüge, jede Stellung Tiefe 22, Knoten, Abweichung und Antwort Tiefe 26 (drei Varianten).
+Ab fünf Prozentpunkten Verlust für Schwarz steht eine Strafe als Engine-PV, sonst nur die Antwort des Repertoires (hier: ${k.abweichungen.map(a => a.art).join(', ')}). Werte aus Weißsicht.
+
+| Rang | Zug | Besuche | Anteil | Verlust Schwarz | Antwort (Linie) | Engine | Abstand | Wert nach Folge |
+| ---: | --- | ---: | ---: | ---: | --- | --- | ---: | ---: |
+${k.abweichungen.map(a => `| ${a.rang} | 2…${a.zug} | ${zahl(a.besuche)} | ${prozent(a.haeufigkeit.anteil)} | ${a.verlust.toFixed(2)} | ${a.antwort.zug} (${a.antwort.quelle.id}) | ${a.antwort.engineBester} | ${a.antwort.abstand.toFixed(2)} | ${cp(a.folge.stellungen.at(-1).cp)} cp |`).join('\n')}
+
+Anteil ist der bedingte Zuganteil an der Kernstellung, nicht der Anteil aller Partien.
+stat erhält dazu die Kernstellung 1.d4 d5 2.Lf4 (art abweichung), an der alle drei abzweigen.
+Weicht der Buchzug vom Engine-Zug ab, stehen beide mit Abstand in Prozentpunkten (PLAN.md, Abschnitt 23).
+
+Fragen (Weiß am Zug, schon mit drei Varianten Tiefe 26 gerechnet): bester Zug gegen einen verlockenden falschen,
+Widerlegung als Engine-PV (E). Der verlockende Zug verliert mindestens fünf Prozentpunkte.
+
+| Nr. | Ort | Bester | Wert | Verlockend | Wert | Verlust | Grund |
+| ---: | --- | --- | ---: | --- | ---: | ---: | --- |
+${k.fragen.map(q => `| ${q.nr} | ${q.ort.art} ${q.ort.id || ''} ${q.ort.at} | ${q.m} | ${cp(q.mCp)} | ${q.w} | ${cp(q.wCp)} | ${q.verlust.toFixed(1)} | ${q.verlockend} |`).join('\n')}
+
+${k.fragen.filter(q => q.verlockend === 'partiezug').map(q => `Frage ${q.nr} ist ein Partiezug von Weiß (Halbzug ${q.ort.at + 1}): gespielt ${q.w} (${q.zeichen}), stärker ${q.m}.`).join('\n')}
+Fortsetzen: STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-linien.mjs --abweichungen ~/.local/share/schachcoach/kurse/ke-london-abw.json
 `;
 }
 
@@ -709,7 +946,7 @@ function rechenDokument(r) {
     `Bei Fehlern: besteVerteidigung ist die stärkste Alternative vor dem Fehler; widerlegung ist die beste Antwortfolge nach dem Fehler.\n` +
     `Die Varianten sind Engine-Hauptvarianten, keine Behauptung, dass jede Antwort erzwungen ist.\n` +
     `Buchvergleich: alle erreichten Buchstellungen mit vom Engine-Zug abweichendem Buchzug, Folgestellung separat in derselben Tiefe gerechnet.\n` +
-    `Rechnungen liegen separat in kurse[0].rechnung; hauptfilm bleibt meisterfolge-ungeprueft, bis KE.4/KE.5 vorliegen.\n` +
+    `Rechnungen liegen separat in kurse[0].rechnung; hauptfilm selbst trägt keine Werte und bleibt unverändert.\n` +
     (r.schluss ? `Nach der Aufgabe bei 44.Df7 folgt ausschließlich Engine-Material (E), keine Fortsetzung der Meisterpartie.\n` +
       `Drohung zuerst: ${r.schluss.drohung.z.join(' ')}. Nur zur Darstellung ist Weiß am Zug, Schwarz hat keinen Verteidigungszug ausgeführt.\n` +
       `Nach Ra8+ ist auch Kh7 legal; darauf folgt Rh8 matt. Beide Königszüge sind erfasst.\n` +
@@ -724,11 +961,11 @@ function rechenDokument(r) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  if (!(args.length === 0 || args.length === 1 && args[0] === '--check' || args.length === 2 && ['--rechnen', '--zusatz'].includes(args[0]))) {
-    throw Error('Aufruf: node tools/kurs-linien.mjs [--check | --rechnen /externer/cache.json | --zusatz /externer/cache.json]');
+  if (!(args.length === 0 || args.length === 1 && args[0] === '--check' || args.length === 2 && ['--rechnen', '--zusatz', '--abweichungen'].includes(args[0]))) {
+    throw Error('Aufruf: node tools/kurs-linien.mjs [--check | --rechnen|--zusatz|--abweichungen /externer/cache.json]');
   }
-  let rechnung, zusatz;
-  if (['--rechnen', '--zusatz'].includes(args[0])) {
+  let rechnung, zusatz, abw;
+  if (['--rechnen', '--zusatz', '--abweichungen'].includes(args[0])) {
     const exe = process.env.STOCKFISH;
     if (!exe || !isAbsolute(exe)) throw Error('STOCKFISH muss ausdrücklich auf ein natives Programm zeigen');
     const {open} = await import('./engine.mjs');
@@ -738,11 +975,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const e = await open({exe, threads: 8, hash: 512});
     try {
       if (args[0] === '--rechnen') rechnung = await rechnePilot(londonPilot(), args[1], {analyse: e.analyse, engine});
-      else zusatz = await rechneLondonZusatz(args[1], {analyse: e.analyse, engine});
+      else if (args[0] === '--zusatz') zusatz = await rechneLondonZusatz(args[1], {analyse: e.analyse, engine});
+      else abw = await rechneLondonAbweichungen(args[1], {analyse: e.analyse, engine});
     }
     finally { e.close(); }
   }
-  const plan = erstelle(undefined, undefined, rechnung, zusatz);
+  const plan = erstelle(undefined, undefined, rechnung, zusatz, abw);
   const dateien = {'kurse/plan/eroeffnungen.json': JSON.stringify(plan, null, 2) + '\n',
     'docs/meisterkurse/eroeffnungen.md': dokument(plan)};
   for (const [name, text] of Object.entries(dateien)) {
