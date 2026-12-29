@@ -25,7 +25,8 @@ nur noch Züge, die nicht im Vorrat stehen. Die Daten erzeugt `tools/vorrat.mjs`
 - `f`: Folge nach dem Zug (SAN, beginnt mit der Antwort). Fehlt, wenn der Baum nach dem Zug weitergeht; dann ergibt
   `weg()` die Folge aus dem Baum. `r`: Grund, ein Satz, am Brett geprüft. `fa`: Name der Falle. `rep:1`: Repertoirezug.
 - **Baum:** Nach jedem Gegnerzug mit Anteil, nach der besten Verteidigung und nach jedem Fallenzug geht es weiter; nach
-  eigenen Zügen nur mit dem besten oder dem Repertoirezug. Alle anderen eigenen Züge stehen mit Abstand, Folge und Grund
+  eigenen Zügen nur mit dem Repertoirezug, ohne ihn mit dem besten (`folgezug()`). Weicht der Repertoirezug vom besten
+  ab, steht er trotzdem im Baum; die Liste dieser Fälle geht an die Spur bt (VR.5). Alle anderen eigenen Züge stehen mit Abstand, Folge und Grund
   da, damit der Coach jeden naheliegenden Zug sofort einordnen kann.
 
 ## Abfragen (`vorrat.js`, rein, nur `chess.js`)
@@ -36,7 +37,7 @@ nur noch Züge, die nicht im Vorrat stehen. Die Daten erzeugt `tools/vorrat.mjs`
 | `stellung(P, fen)` | Knoten mit `epd`, `am`, `eigen` oder `null` |
 | `einordnen(P, fen, zug)` | `{m, k, art, d, t, a?, n?, f:[SAN], r?, fa?}` oder `null` (dann rechnet der Browser) |
 | `ziehe(P, fen, zufall, {min, ohneFehler})` | Gegnerzug nach Zahl der Partien; ohne Beleg der beste Zug |
-| `bester(P, fen)`, `weiter(P, fen)`, `weg(P, fen, zug, max)`, `name(P, fen)` | bester Zug, Äste des Baums, Folge, Name |
+| `bester(P, fen)`, `folgezug(P, fen)`, `weiter(P, fen)`, `weg(P, fen, zug, max)`, `name(P, fen)` | bester Zug, Zug des Baums, Äste, Folge, Name |
 
 Beispiel Coach-Partie (Spur co): Gegnerzug ziehen, eigenen Zug einordnen.
 
@@ -67,9 +68,19 @@ Größe aus einem Ersatzpaket gleicher Form mit zufälligen Folgen (echte Folgen
 | Slawisch | 214 | ≈ 1 360 | ≈ 60 kB |
 | Italienisch | 772 | ≈ 6 530 | ≈ 260 kB |
 
-Rechenzeit (Stichprobe 16 Stellungen, 4 Prozesse zu 4 Fäden, `nice -n 15`): Tiefe 24 mit drei Varianten ≈ 15 s je
-Stellung, Tiefe 30 ≈ 39 s. An 73 % der eigenen Stellungen liegen die beiden besten Züge weniger als 15 Hundertstel
-auseinander; dort gilt Tiefe 30. London ≈ 25 Stunden, alle vier Systeme ≈ 53 Stunden bei 16 Fäden. Stellungen ab
-±300 beenden eine Linie früher, das senkt beides.
+Rechenzeit (`schaetzen alle --zeit 24 --tief 6`; je System 24 Stichproben aus den Stellungen mit Statistik, davon 6 mit
+Tiefe 30; 4 Prozesse zu 4 Fäden, `nice -n 15`, andere Spuren rechneten gleichzeitig). Tiefe 30 gilt an allen eigenen
+Stellungen, deren zwei beste Züge weniger als 15 Hundertstel auseinanderliegen (Anteil aus der Stichprobe, auch für die
+Linien ohne Statistik angesetzt), und an Fallen.
+
+| System | Tiefe 24 je Stellung | Tiefe 30 je Stellung | knappe eigene Stellungen | Stellungen mit Tiefe 30 | Stunden |
+|---|---|---|---|---|---|
+| Londoner System | 20 s | 59 s | 77 % | ≈ 5 800 | 37 |
+| Caro-Kann | 27 s | 59 s | 75 % | ≈ 3 300 | 24 |
+| Slawisch | 23 s | 64 s | 60 % | ≈ 400 | 3,5 |
+| Italienisch | 30 s | 96 s | 37 % | ≈ 1 300 | 20,5 |
+
+Zusammen etwa 85 Stunden bei 16 Fäden. Die Stichprobe ist klein (je System etwa 13 bis 19 eigene Stellungen, 6 mit
+Tiefe 30), die Zahlen sind also grob. Linien ab ±300 enden früher, das senkt die Zeit.
 
 Abschnitte zu Abdeckung, tatsächlicher Größe, Nachrechnen und den festen Sätzen folgen mit VR.2 bis VR.6.

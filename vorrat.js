@@ -11,7 +11,7 @@
 //           beginnt mit der Antwort; fehlt, wenn der Baum nach dem Zug weitergeht: dann gilt weg()), r?: Grund (ein Satz), fa?: Name der Falle (traps.json), rep?: 1 = Zug des Repertoires}
 //          Art k: 'b' bester, 'g' gleich gut, 's' spielbar, 'u' ungenau, 'f' Fehler (Schwellen in K, gilt für beide Seiten).
 // Im Baum weiter geht es nach jedem Zug des Gegners mit Anteil oder Art 'b' bzw. Falle, nach eigenen Zügen nur mit dem
-// besten (oder dem Repertoirezug); alle anderen eigenen Züge stehen nur mit Abstand, Folge und Grund da.
+// Repertoirezug (ohne ihn mit dem besten, folgezug()); alle anderen eigenen Züge stehen nur mit Abstand, Folge und Grund da.
 import {Chess} from './chess.js';
 export const V=1;
 
@@ -54,7 +54,9 @@ export const folge=f=>Array.isArray(f)?f:f?String(f).split(' ').filter(Boolean):
 // Folge eines Zugs, der im Baum weitergeht (dort fehlt `f`): je Stellung der beste Zug, höchstens max Halbzüge
 const zieh=(c,m)=>{try{return c.move(m)}catch{return null}};
 export function weg(P,fen,m,max=8){const c=new Chess(epd(fen)+' 0 1'),f=[];if(!zieh(c,m))return f;
- while(f.length<max){const b=bester(P,c.fen());if(!b||!zieh(c,b.m))break;f.push(b.m)}return f}
+ while(f.length<max){const b=folgezug(P,c.fen());if(!b||!zieh(c,b.m))break;f.push(b.m)}return f}
+// Zug, mit dem der Baum weitergeht: eigene Stellung der Repertoirezug (sonst der beste), Gegner die beste Verteidigung
+export function folgezug(P,fen){const S=stellung(P,fen);if(!S)return null;return(S.eigen&&S.z.find(z=>z.rep))||bester(P,fen)}
 
 // Bester Zug der Stellung (erster mit Art 'b', sonst kleinster Abstand)
 export function bester(P,fen){const S=stellung(P,fen);if(!S||!S.z.length)return null;return S.z.find(z=>z.k=='b')||[...S.z].sort((a,b)=>a.d-b.d)[0]}
@@ -68,4 +70,5 @@ export function ziehe(P,fen,zufall=Math.random,{min=K.ANTEIL_MIN,ohneFehler=fals
 
 // Züge, nach denen der Baum weitergeht (siehe Kopf), mit der Folgestellung
 export function weiter(P,fen){const S=stellung(P,fen);if(!S)return[];const c=new Chess(epd(fen)+' 0 1');
- return S.z.filter(z=>S.eigen?z.k=='b'||z.rep:(z.a||z.k=='b'||z.fa)).map(z=>{const d=new Chess(c.fen());return zieh(d,z.m)?{...z,fen:epd(d.fen())}:null}).filter(x=>x&&P.k[x.fen])}
+ const fz=folgezug(P,fen);
+ return S.z.filter(z=>S.eigen?z===fz:(z.a||z.k=='b'||z.fa)).map(z=>{const d=new Chess(c.fen());return zieh(d,z.m)?{...z,fen:epd(d.fen())}:null}).filter(x=>x&&P.k[x.fen])}

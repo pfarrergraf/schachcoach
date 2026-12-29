@@ -11,7 +11,9 @@ const P={v:1,id:'probe',name:'Londoner System',seite:'w',erzeugt:'2026-12-29',sf
  [E('d4')]:{n:'Damenbauernspiel',e:[20,24],p:400000,z:[{m:'d5',k:'b',d:0,t:24,a:.511,n:204400,f:'Bf4'},{m:'Nf6',k:'b',d:0,t:24,a:.116,n:46400},
   {m:'e5',k:'f',d:150,t:30,a:.084,n:33600,f:'dxe5 Nc6 Nf3',r:'Das Gambit bringt Schwarz keinen Ersatz für den Bauern.',fa:'Englund-Gambit'},{m:'g5',k:'f',d:180,t:24}]},
  [E('d4 d5')]:{e:[25,24],z:[{m:'Bf4',k:'b',d:0,t:24,rep:1,f:'Nf6 e3'},{m:'c4',k:'g',d:3,t:24},{m:'Bg5',k:'s',d:30,t:24,f:'h6 Bh4',r:'Der Läufer wird sofort angegriffen.'},{m:'e4',k:'f',d:210,t:24,a:.03,n:900,f:'dxe4',r:'Der Bauer e4 geht verloren.'}]},
- [E('d4 Nf6')]:{e:[22,24],z:[{m:'Bf4',k:'b',d:0,t:24,rep:1}]},
+ [E('d4 Nf6')]:{e:[22,24],z:[{m:'c4',k:'b',d:0,t:24},{m:'Bf4',k:'g',d:6,t:24,rep:1}]},
+ [E('d4 Nf6 Bf4')]:{e:[16,24],z:[{m:'d5',k:'b',d:0,t:24,a:.4,n:4000}]},
+ [E('d4 Nf6 Bf4 d5')]:{e:[18,24],z:[{m:'e3',k:'b',d:0,t:24,rep:1}]},
  [E('d4 e5')]:{n:'Englund-Gambit',e:[170,30],z:[{m:'dxe5',k:'b',d:0,t:30,rep:1,f:'Nc6 Nf3 Qe7'}]},
  [E('d4 d5 Bf4')]:{e:[24,24],z:[{m:'Nf6',k:'b',d:0,t:24}]}}};
 
@@ -45,8 +47,8 @@ test('Zug einordnen: bester, gleich gut, spielbar, häufiger Fehler; unbekannt g
  assert.equal(Vr.einordnen(P,f,'Nc3'),null,'nicht im Vorrat: Browser rechnet');assert.equal(Vr.einordnen(P,f,'Ke3'),null,'illegal');
  assert.equal(Vr.einordnen(P,fenNach('e4'),'e5'),null,'Stellung nicht im Vorrat');
  const g=Vr.einordnen(P,fenNach('d4'),'e5');assert.equal(g.fa,'Englund-Gambit');assert.equal(g.t,30);
- assert.deepEqual(Vr.einordnen(P,fenNach('d4'),'Nf6').f,['Bf4'],'ohne f: Folge aus dem Baum');
- assert.deepEqual(Vr.weg(P,fenNach(''),'d4'),['d5','Bf4','Nf6']);assert.deepEqual(Vr.weg(P,fenNach(''),'d4',2),['d5','Bf4']);assert.deepEqual(Vr.weg(P,fenNach(''),'Ke2'),[])});
+ assert.deepEqual(Vr.einordnen(P,fenNach('d4'),'Nf6').f,['Bf4','d5','e3'],'ohne f: Folge aus dem Baum, eigene Stellung mit dem Repertoirezug, nicht dem besten');
+ assert.deepEqual(Vr.weg(P,fenNach(''),'d4'),['d5','Bf4','Nf6','e3'],'Zugumstellung in den Knoten nach 1...Sf6 2.Lf4 d5');assert.deepEqual(Vr.weg(P,fenNach(''),'d4',2),['d5','Bf4']);assert.deepEqual(Vr.weg(P,fenNach(''),'Ke2'),[])});
 
 test('Gegnerzug nach Häufigkeit: Gewicht nach Partien, fester Zufall, ohne Beleg der beste Zug',()=>{
  const f=fenNach('d4'),sum=204400+46400+33600,at=x=>()=>x/sum;
@@ -59,7 +61,8 @@ test('Gegnerzug nach Häufigkeit: Gewicht nach Partien, fester Zufall, ohne Bele
 test('Weiter im Baum: nach eigenen Zügen nur der Repertoirezug, nach Gegnerzügen jeder mit Anteil, beste Verteidigung oder Falle',()=>{
  assert.deepEqual(Vr.weiter(P,fenNach('')).map(z=>z.m),['d4']);
  assert.deepEqual(Vr.weiter(P,fenNach('d4')).map(z=>z.m),['d5','Nf6','e5']);
- assert.equal(Vr.weiter(P,fenNach('d4'))[0].fen,E('d4 d5'));assert.deepEqual(Vr.bester(P,fenNach('d4 d5')).m,'Bf4')});
+ assert.equal(Vr.weiter(P,fenNach('d4'))[0].fen,E('d4 d5'));
+ assert.deepEqual(Vr.weiter(P,fenNach('d4 Nf6')).map(z=>z.m),['Bf4'],'Repertoirezug statt bestem');assert.equal(Vr.folgezug(P,fenNach('d4 Nf6')).m,'Bf4');assert.equal(Vr.bester(P,fenNach('d4 Nf6')).m,'c4');assert.deepEqual(Vr.bester(P,fenNach('d4 d5')).m,'Bf4')});
 
 test('Grenzen: vorrat.js ist rein (nur chess.js), keine Oberfläche, kein Netz außer dem übergebenen Abruf',()=>{
  const q=fs.readFileSync(new URL('../vorrat.js',import.meta.url),'utf8').split('\n').filter(l=>!l.startsWith('//')).join('\n');

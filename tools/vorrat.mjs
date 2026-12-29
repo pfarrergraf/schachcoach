@@ -78,10 +78,16 @@ async function schaetzen(ids,{zeit=0,tief=0}={}){const D={H:J('human.json'),E:J(
  for(const id of ids){const Z=zaehle(id,D),L=[...Z.k.values()],eig=L.filter(x=>x.eigen).length,extra=L.reduce((a,x)=>a+x.extra,0),fa=L.filter(x=>x.falle).length;
   const g=ersatz(Z,D),r={stellungen:Z.k.size,eigene:eig,gegner:Z.k.size-eig,extra,fallenStellungen:fa,fallen:Z.fallen.length,ohneDaten:Z.restNodes.length,rest:Z.rest,
    bisPly16:L.filter(x=>x.ply<=16).length,ersatz:g};
-  if(zeit){const s=await stichprobe(Z,zeit,tief);const N=Z.k.size+Z.rest,n30=Math.round(eig*s.eng)+fa,
-   cpu=(N-n30)*s.s24+n30*(s.s30||s.s24*6)+extra*s.s24*.6;Object.assign(r,{probe:s,tief30:n30,stunden:+(cpu/PROZESSE/3600).toFixed(1)})}
+  // Stunden bei FADEN Fäden: Tiefe 30 an allen eigenen Stellungen mit knappem Abstand (Anteil aus der Stichprobe, auch in
+  // den Linien ohne Statistik, dort ist jede zweite Stellung eine eigene) und an Fallen; häufige Züge außerhalb der drei
+  // Varianten kosten je eine Rechnung ohne MultiPV (etwa 0,6 einer Stellung).
+  if(zeit){const s=await stichprobe(Z,zeit,tief);const N=Z.k.size+Z.rest,eigAlle=eig+Math.round(Z.rest/2),n30=Math.min(N,Math.round(eigAlle*s.eng)+fa),
+   cpu=(N-n30)*s.s24+n30*(s.s30||s.s24*6)+extra*s.s24*.6;Object.assign(r,{probe:s,gesamt:N,tief30:n30,stunden:+(cpu/PROZESSE/3600).toFixed(1)})}
   aus[id]=r;console.log(id,JSON.stringify(r))}
- fs.mkdirSync(CACHE,{recursive:true});fs.writeFileSync(path.join(CACHE,'schaetzung.json'),JSON.stringify({am:new Date().toISOString(),aus},null,1));return aus}
+ // Ergebnisse je System zusammenführen; ein Lauf ohne --zeit behält die letzte Zeitprobe
+ fs.mkdirSync(CACHE,{recursive:true});const f=path.join(CACHE,'schaetzung.json'),alt=fs.existsSync(f)?JSON.parse(fs.readFileSync(f,'utf8')).aus||{}:{};
+ for(const [id,r] of Object.entries(aus))alt[id]=r.probe?{...r,am:new Date().toISOString()}:{...(alt[id]?.probe?{probe:alt[id].probe,gesamt:alt[id].gesamt,tief30:alt[id].tief30,stunden:alt[id].stunden,am:alt[id].am}:{}),...r};
+ fs.writeFileSync(f,JSON.stringify({aus:alt},null,1));return aus}
 
 if(process.argv[1]&&fileURLToPath(import.meta.url)==path.resolve(process.argv[1])){const [cmd,sys]=process.argv.slice(2),o=n=>{const i=process.argv.indexOf(n);return i>0?+process.argv[i+1]:0};
  if(cmd=='schaetzen')await schaetzen(sys=='alle'||!sys?Object.keys(SYSTEME):[sys],{zeit:o('--zeit'),tief:o('--tief')});

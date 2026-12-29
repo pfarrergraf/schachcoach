@@ -8,6 +8,10 @@
     "Format vorrat/<system>.json und Abfragen in docs/vorrat.md (für co und vt): einordnen() gibt null, wenn der Zug nicht im Vorrat steht; dann rechnet der Browser wie bisher. Noch keine Änderung an Shared Files nötig."
   ],
   "questions": [],
-  "next": "VR.2: in tools/vorrat.mjs den Befehl 'rechnen london' bauen (pool(4,{threads:4}), nice -n 15, STOCKFISH=$HOME/.local/bin/stockfish, Zwischenstand je Stellung als JSONL unter $HOME/.cache/schachcoach-vorrat/london.jsonl, fortsetzbar; Tiefe 24 MultiPV 3, Tiefe 30 wo Abstand der zwei besten < 15 oder Falle; Linie endet ab ±300 oder Halbzug 28). Englund-Fallen aus lessons/basis.js und lessons/ergaenzung.js als Zwangslinien dazunehmen. Lauf im Hintergrund starten (≈25 h), danach Paketbau 'packen london' aus dem Zwischenstand und Abdeckungsmessung (Anteil der Partien aus human.json bis Zug 6, 8, 10) schreiben. Annahmen und Schätzung: lanes/status/vr.md.",
-  "round": {"turns": 40, "minutes": 45, "account": "c3"}
+  "next": "VR.2: in tools/vorrat.mjs den Befehl 'rechnen london' bauen: pool(4,{threads:4}), nice -n 15, STOCKFISH=$HOME/.local/bin/stockfish; Tiefe 24 MultiPV 3, Tiefe 30 wo Abstand der zwei besten < 15 oder Falle; Linie endet ab ±300 oder Halbzug 28; eigene Stellung folgt dem Repertoirezug (folgezug). Zwischenstand: je fertige Stellung eine Zeile in $HOME/.cache/schachcoach-vorrat/london.jsonl, beim Fortsetzen fertige EPDs überspringen. Sperrdatei london.lock mit PID im selben Ordner: vor dem Start prüfen (läuft der Prozess noch, nicht neu starten). Start mit 'setsid nohup … &' (≈37 h). Englund-Fallen aus lessons/basis.js und lessons/ergaenzung.js als Zwangslinien dazunehmen. Währenddessen 'packen london' (Paket aus dem Zwischenstand, echte gzip-Größe messen) und Abdeckungsmessung (Anteil der Partien aus human.json bis Zug 6, 8, 10) schreiben. Annahmen und Schätzung: lanes/status/vr.md.",
+  "round": {
+    "turns": 60,
+    "minutes": 75,
+    "account": "c3"
+  }
 }

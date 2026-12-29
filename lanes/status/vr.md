@@ -17,12 +17,16 @@
 | Slawisch | 214 | ≈ 1 360 | ≈ 60 kB |
 | Italienisch | 772 | ≈ 6 530 | ≈ 260 kB |
 
-- Rechenzeit (16 Stichproben aus dem London-Baum, 4 Prozesse zu 4 Fäden, `nice -n 15`): Tiefe 24 mit MultiPV 3 im
-  Mittel 15,3 s je Stellung, Tiefe 30 im Mittel 38,5 s (4 Stichproben).
-- An 73 % der eigenen Stellungen liegen die beiden besten Züge unter 15 Hundertsteln auseinander; dort Tiefe 30 (Vorgabe).
-  Das treibt die Zeit: London ≈ 25 Stunden, alle vier ≈ 53 Stunden bei 16 Fäden. Linien ab ±300 enden früher.
-- Größe: London liegt knapp unter 600 kB; echte Folgen packen besser als die zufälligen im Ersatzpaket. Wird es größer,
-  kürze ich zuerst seltene Gegnerzüge (VR.3).
+- Rechenzeit aus `node tools/vorrat.mjs schaetzen alle --zeit 24 --tief 6` (Ergebnis auch in
+  `$HOME/.cache/schachcoach-vorrat/schaetzung.json`), 4 Prozesse zu 4 Fäden, `nice -n 15`, andere Spuren rechneten mit:
+  London 37 h (Tiefe 24: 20 s, Tiefe 30: 59 s je Stellung, 77 % knappe eigene Stellungen), Caro-Kann 24 h, Slawisch
+  3,5 h, Italienisch 20,5 h; zusammen etwa 85 h bei 16 Fäden.
+- Tiefe 30 an knappen eigenen Stellungen (Abstand der zwei besten unter 15, Vorgabe VR.2) treibt die Zeit; der Anteil
+  stammt aus je etwa 13 bis 19 eigenen Stichproben und gilt auch für die Linien ohne Statistik. Grob.
+- Größe: London liegt im Ersatzpaket knapp unter 600 kB. Das gilt erst als eingehalten, wenn das echte Paket gemessen
+  ist; wird es größer, kürze ich zuerst seltene Gegnerzüge (VR.3).
+- Die beiden London-Fallen aus `traps.json` gehen über 3.Sc3 (Jobava), nicht über den Repertoirezug. Annahme: Fallenlinien
+  dürfen vom Repertoire abweichen, wenn die ersten zwei eigenen Züge (1.d4, 2.Lf4) stimmen.
 
 ## Annahmen (statt Rückfragen)
 
@@ -41,7 +45,8 @@
 
 ## Nächster Schritt
 
-VR.2: `tools/vorrat.mjs rechnen london` bauen (Engine-Pool 4×4 Fäden, `nice -n 15`, Zwischenstand je Stellung in
-`$HOME/.cache/schachcoach-vorrat/london.jsonl`, fortsetzbar), Englund-Fallen aus den Lektionen einlesen, Lauf im
+VR.2: `tools/vorrat.mjs rechnen london` bauen (Engine-Pool 4×4 Fäden, `nice -n 15`, Zwischenstand je Stellung als eine
+Zeile in `$HOME/.cache/schachcoach-vorrat/london.jsonl`, beim Fortsetzen fertige EPDs überspringen; Sperrdatei mit PID
+im selben Ordner, vor dem Start prüfen; Start mit `setsid nohup`, damit der Lauf die Sitzung überlebt), Englund-Fallen aus den Lektionen einlesen, Lauf im
 Hintergrund starten, währenddessen Paketbau aus dem Zwischenstand und Abdeckungsmessung (Anteil der Partien aus
 `human.json` bis Zug 6, 8, 10) schreiben.
