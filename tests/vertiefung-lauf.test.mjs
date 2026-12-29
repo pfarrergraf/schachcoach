@@ -1,0 +1,74 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {Chess} from '../chess.js';
+import * as Vt from '../vertiefung.js';import * as Vl from '../vertiefung-lauf.js';import {bilder} from '../folgen.js';import {de} from '../explain.js';
+const D=JSON.parse(fs.readFileSync(new URL('../vertiefung.json',import.meta.url)));
+const finde=z=>Object.values(D.e).find(E=>E.zuege==z);
+const ENG=finde('d4 e5 dxe5'),CARO=finde('e4 c6 d4 d5 e5 Bf5'),LON=finde('d4 d5 Bf4 c5 e3');
+const T=new Set(Vt.texte(D)),epd=f=>f.split(' ').slice(0,4).join(' ');
+// richtige eigene Züge je Stellung (Antworten und ihre Wege, Verwertung, Züge der mattsetzenden Seite)
+function sollKarte(E){const W=Vt.daten(E),o=new Map,put=(fen,z)=>o.set(epd(fen)+'|'+new Chess(fen).turn(),z);
+ for(const a of W.antworten){let c=new Chess(W.start);c.move(a.zug);for(const [i,z] of Vt.weg(a).entries()){if(i%2==0)put(c.fen(),z);c.move(z)}}
+ if(W.verwertung){const c=new Chess(W.start);for(const [i,x] of W.verwertung.schritte.entries()){if(i%2)put(c.fen(),x.zug);c.move(x.zug)}}
+ for(const M of W.matts){const c=new Chess(M.fen);for(const m of M.zuege){if(m.color==M.seite)put(c.fen(),m.san);c.move(m.san)}}
+ return o}
+// Kontext-Attrappe wie in tests/folgen.test.mjs und tests/baum.test.mjs
+function attrappe({zug='richtig',wahl=()=>undefined,E=ENG,bei=null}={}){const log=[],gesagt=[],K=sollKarte(E);let kn=[];
+ const B={fen:new Chess().fen(),side:null,can:null,pfeile:[],set(f,o){this.fen=f;this.side=o?.side},arrows(a){this.pfeile=a},badge(){}};
+ const ctx={B,acts:l=>{kn=l;bei?.('acts',l,ctx)},say:(t,c,v)=>{log.push(t);if(v!==null)gesagt.push(t);bei?.('say',t,ctx)},ask:t=>{if(t){log.push('?'+t);gesagt.push(t)}},
+  bar(){},line(){},tick(){},alive(){},talk:{replaceChildren(){}},hush(){},quiet:()=>Promise.resolve(),pause:async()=>{},
+  choose:async l=>{log.push('choose:'+l.map(x=>x[0]).join('/'));const w=wahl(l,ctx);if(w!==undefined)return w;if(l[0][0]=='Noch einmal')return 0;return l[0][1]},
+  input:async side=>{B.can=side;bei?.('input',side,ctx);const soll=K.get(epd(B.fen)+'|'+new Chess(B.fen).turn());const san=zug=='richtig'?soll:zug;
+   if(san===null)return new Promise(()=>{});const m=new Chess(B.fen).move(san);B.set(m.after,{side});return{m}}};
+ return{ctx,log,gesagt,knoepfe:()=>kn,druck:t=>kn.find(k=>k[0]==t)[1]()}}
+const warte=()=>new Promise(r=>setImmediate(r)),opt={warte};
+const gesprochenOk=g=>{for(const t of g)for(const s of t.split(/(?<=[.?!])\s+/))assert.ok(T.has(s)||T.has(t),'ohne Stimme: '+s)};
+
+test('Wege des Englund-Gambits: Folgen im Format von folgen.js, spielbar, jede Zeile hat einen Satz für die Stimme',()=>{
+ assert.deepEqual(Vt.wege(ENG).map(w=>w.id),['versuch','auskosten','fallen','ausspielen']);assert.equal(Vt.wege(ENG)[0].t,'Was Schwarz versuchen kann');assert.equal(Vt.wege(ENG)[1].t,'Vorteil auskosten');
+ for(const F of [Vl.folgeVersuch(ENG),Vl.folgeVerwertung(ENG),Vl.folgeMatts(ENG)]){const P=bilder(F);assert.ok(P.length>5,F.id);
+  for(const b of P){for(const [a,z] of b.a)assert.match(a+z,/^([a-h][1-8]){2}$/);if(b.text)assert.ok(T.has(b.text),F.id+': '+b.text)}}
+ const P=bilder(Vl.folgeVersuch(ENG));assert.ok(P.some(b=>b.text=='In vier von zehn Partien spielt Schwarz: Sc6.'));assert.ok(P.some(b=>b.text=='Deine Antwort: Sf3.'&&b.a.length==1&&b.a[0][0]+b.a[0][1]=='g1f3'));
+ const M=bilder(Vl.folgeMatts(ENG));assert.ok(M.some(b=>b.m=='?'&&b.zug.san=='Bc3'),'erster Zug des Opfers mit Zeichen');assert.equal(new Chess(M.at(-1).fen).isCheckmate(),true)});
+
+test('Was Schwarz versuchen kann: alle Antworten vorgespielt, dann jede als Frage; falsch kommt mit dem gesuchten Zug zurück',async()=>{
+ const A=attrappe();const r=await Vl.versuch(A.ctx,ENG,opt);assert.equal(r.weg,'versuch');assert.equal(r.gefragt,5);assert.equal(r.richtig,5);assert.equal(r.raus,false);
+ assert.ok(A.log.includes('?Schwarz spielt: Sc6. Was jetzt?'));assert.ok(A.log.some(t=>t.startsWith('Richtig. Sf3 deckt')));gesprochenOk(A.gesagt);
+ const F=attrappe({zug:'a3'});const f=await Vl.versuch(F.ctx,ENG,opt);assert.equal(f.richtig,0);assert.equal(f.verfehlt.length,5);assert.deepEqual(f.verfehlt.map(x=>x.soll),ENG.antworten.map(a=>a.antwort));
+ assert.ok(f.verfehlt.every(x=>x.ist=='a3'&&new Chess(x.fen).turn()=='w'));assert.ok(F.log.includes('Gesucht war: Sf3. Sf3 deckt den Bauern auf e5 und entwickelt eine Figur.'));gesprochenOk(F.gesagt)});
+
+test('Vorteil auskosten: Verwertung vorgespielt, dann selbst gegen die beste Verteidigung; London und Caro-Kann heißen anders',async()=>{
+ const A=attrappe();const r=await Vl.auskosten(A.ctx,ENG,opt);assert.equal(r.gefragt,6);assert.equal(r.richtig,6);
+ assert.ok(A.log.includes('Jetzt du: Spiel es selbst gegen die beste Verteidigung.'));assert.ok(A.log.at(-1).startsWith('Am Ende'));gesprochenOk(A.gesagt);
+ for(const E of [CARO,LON]){assert.ok(E.verwertung.cp<Vt.K.BEQUEM_CP);const w=Vt.wege(E).find(w=>w.id=='auskosten');assert.equal(w.t,'Wie es weitergeht');
+  const B=attrappe({E});const s=await Vl.auskosten(B.ctx,E,opt);assert.equal(s.richtig,s.gefragt);assert.ok(B.log.includes('Jetzt du: Spiel den Weg selbst.'));
+  assert.ok(!B.log.some(t=>/Vorteil|gewonnen/.test(t)),'kein Vorteil unter der Schwelle');gesprochenOk(B.gesagt)}});
+
+test('Fallen und Matts: zuschauen, dann die Züge der Seite selbst setzen, die die Falle stellt (Brett aus ihrer Sicht)',async()=>{const seiten=[];
+ const A=attrappe({bei:(art,x)=>{if(art=='input')seiten.push(x)}});const r=await Vl.fallen(A.ctx,ENG,opt);assert.equal(r.gefragt,3);assert.equal(r.richtig,3);
+ assert.deepEqual([...new Set(seiten)],['b']);assert.ok(A.log.includes('Jetzt du: Stell die Falle selbst.'));assert.ok(A.log.includes('Du spielst Schwarz.'));
+ assert.ok(new Chess(A.ctx.B.fen).isCheckmate());assert.ok(A.log.includes('Am Ende steht Matt. Geschafft.'));gesprochenOk(A.gesagt)});
+
+test('Ausspielen: Antworten nach Anteil gewichtet, Weg bis zum Ende oder Stelle der Abweichung',async()=>{
+ assert.equal(Vl.waehle(ENG.antworten,()=>0).zug,'Nc6');assert.equal(Vl.waehle(ENG.antworten,()=>.9999).zug,'Qe7');
+ let n=0;const z={};for(let i=0;i<4000;i++){const a=Vl.waehle(ENG.antworten,()=>(i+.5)/4000);z[a.zug]=(z[a.zug]||0)+1}assert.ok(z.Nc6>z.d6&&z.d6>z.Bc5&&z.Bc5>z.f6&&z.f6>z.Qe7);
+ const A=attrappe();const r=await Vl.ausspielen(A.ctx,ENG,{...opt,rng:()=>0});assert.equal(r.gefragt,3);assert.equal(r.richtig,3);assert.ok(A.log.some(t=>t.startsWith('Du bist dem Weg bis zum Ende gefolgt.')));
+ const F=attrappe({zug:'a3'});const f=await Vl.ausspielen(F.ctx,ENG,{...opt,rng:()=>0});assert.equal(f.verfehlt.length,1);assert.deepEqual({soll:f.verfehlt[0].soll,ist:f.verfehlt[0].ist},{soll:'Nf3',ist:'a3'});
+ assert.ok(F.log.includes('Hier bist du vom Weg abgewichen. Der Weg war: Sf3.'));assert.equal(F.ctx.B.pfeile.length,2);assert.equal(epd(F.ctx.B.fen),epd(f.verfehlt[0].fen));gesprochenOk([...A.gesagt,...F.gesagt]);
+ // Noch einmal: zweite Partie mit anderer Antwort
+ let k=0;const N=attrappe({wahl:l=>l[0][0]=='Noch einmal'?(k++?0:1):undefined});const q=[.99,0];const s=await Vl.ausspielen(N.ctx,ENG,{...opt,rng:()=>q.shift()});assert.equal(k,2);assert.ok(s.gefragt>=4)});
+
+test('Jeder Weg lässt sich jederzeit verlassen: beim Zuschauen, bei der Frage, an der Auswahl',async()=>{
+ // beim Zuschauen nach dem zweiten Satz
+ let n=0;const A=attrappe({bei:(art,t,ctx)=>{if(art=='say'&&++n==2)setImmediate(()=>A.druck('Zur Auswahl'))}});
+ const r=await Vl.versuch(A.ctx,ENG,{warte:()=>new Promise(r=>setTimeout(r,5))});assert.equal(r.raus,true);assert.equal(r.gefragt,0);assert.deepEqual(A.knoepfe(),[]);
+ // bei der Frage: input hängt, bis „Zur Auswahl“ gedrückt wird
+ const B=attrappe({zug:null,bei:(art)=>{if(art=='input')setImmediate(()=>B.druck('Zur Auswahl'))}});const s=await Vl.auskosten(B.ctx,ENG,opt);assert.equal(s.raus,true);assert.equal(B.ctx.B.can,null);
+ // an einer Auswahl im Weg (Weiter nach der Falle)
+ const C=attrappe({wahl:l=>l.find(x=>x[0]=='Zur Auswahl')?.[1]});const t=await Vl.fallen(C.ctx,ENG,opt);assert.equal(t.raus,true);assert.equal(t.richtig,3);
+ // Auswahl der Wege: ein Weg, dann Zurück
+ const W=[];const M=attrappe({wahl:l=>{if(l.at(-1)[0]=='Zurück'&&l.length==5){W.push(l.map(x=>x[0]));return W.length==1?'fallen':null}}});
+ const e=await Vl.mehrWissen(M.ctx,ENG,opt);assert.deepEqual(W[0],['Was Schwarz versuchen kann','Vorteil auskosten','Fallen und Matts','Ausspielen','Zurück']);assert.equal(e.length,1);assert.equal(e[0].weg,'fallen');
+ assert.ok(M.log.includes('?Was möchtest du sehen?'))});
+
+test('Sätze der Wege: keine Person, keine offenen Platzhalter, in texte() für die Stimme',()=>{
+ for(const E of Object.values(D.e))for(const t of Vt.laufSaetze(E)){assert.doesNotMatch(t,/\{\w+\}/);assert.ok(T.has(de(t)),t)}
+ assert.ok(T.has('Gesucht war: Sf3.'));assert.ok(T.has('Hier bist du vom Weg abgewichen. Der Weg war: Sf3.'))});

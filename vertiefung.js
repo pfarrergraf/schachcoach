@@ -81,6 +81,26 @@ export const FEST={
  falleGegner:'Die Falle von {gegner}: {titel}.',
  karteZug:'Es entsteht durch den Zug von {seite}: {zug}.',
  karteOft:'Auf dieser Spielstärke kam die Stellung in {n} Partien vor.',
+ // VT.4: Wege von „Mehr wissen“ (vertiefung-lauf.js); Titel der Wege stehen nur auf Knöpfen
+ wegVersuch:'Was {gegner} versuchen kann',
+ wegAuskosten:'Vorteil auskosten',
+ wegWeiter:'Wie es weitergeht',
+ wegFallen:'Fallen und Matts',
+ wegAusspielen:'Ausspielen',
+ wahl:'Was möchtest du sehen?',
+ deinZug:'Dein Zug?',
+ richtig:'Richtig.',
+ gesucht:'Gesucht war: {zug}.',
+ selbstFrage:'Jetzt du: Was spielst du gegen jeden Zug?',
+ selbstAuskosten:'Jetzt du: Spiel es selbst gegen die beste Verteidigung.',
+ selbstWeiter:'Jetzt du: Spiel den Weg selbst.',
+ selbstMatt:'Jetzt du: Setz das Matt selbst.',
+ selbstFalle:'Jetzt du: Stell die Falle selbst.',
+ duSpielst:'Du spielst {seite}.',
+ geschafft:'Geschafft.',
+ ausspielen:'Du spielst gegen den Coach. Der Coach zieht so oft wie echte Spieler auf dieser Spielstärke.',
+ wegEnde:'Du bist dem Weg bis zum Ende gefolgt.',
+ abweichung:'Hier bist du vom Weg abgewichen. Der Weg war: {zug}.',
 };
 
 const SEITE={w:'Weiß',b:'Schwarz'},anders=f=>f=='w'?'b':'w';
@@ -205,8 +225,40 @@ export function saetze(E){const s0=start(E);if(!s0)return[];const o=[],add=(art,
   if(g)add('ergebnis',ergebnis(g.fen,E.seite,s0).satz);if(V.cp!=null)add('lage',satzLage(V.cp))}
  for(const M of E.matts||[])add('matt',satzMatt(M,E.seite));
  return o}
-// Gesprochene Sätze aller Einträge (für tools/stimme.mjs: eine Zeile). Ohne stumme Zeilen, mit de().
-export const texte=D=>[...new Set(Object.values(D?.e||{}).flatMap(E=>saetze(E).filter(x=>!x.stumm).map(x=>de(x.t))))];
+// Gesprochene Sätze aller Einträge (für tools/stimme.mjs: eine Zeile). Ohne stumme Zeilen, mit de(); dazu die Sätze der Wege.
+export const texte=D=>[...new Set(Object.values(D?.e||{}).flatMap(E=>[...saetze(E).filter(x=>!x.stumm).map(x=>x.t),...laufSaetze(E)].map(de)))];
+
+// ---------- 6b. Wege von „Mehr wissen“ (VT.4, Ablauf in vertiefung-lauf.js)
+// Werte der Wege an einer Stelle: Hier wird später der Vorrat der Spur vr (vorrat.js) als erste Quelle angeschlossen.
+// -> {start, seite, gegner, antworten, verwertung|null, matts:[{...M, fen (Beginn der Folge), zuege (chess.js), ende}]} oder null
+export function daten(E){const s0=E&&start(E);if(!s0)return null;
+ const matts=(E.matts||[]).map(M=>{const a=spiele(M.ab||'',s0),g=a&&spiele(M.folge,a.fen);return g?.zuege.length?{...M,fen:a.fen,zuege:g.zuege,ende:g.fen}:null}).filter(Boolean);
+ return{start:s0,seite:E.seite,gegner:anders(E.seite),antworten:(E.antworten||[]).filter(a=>spiele([a.zug,a.antwort],s0)),verwertung:E.verwertung?.schritte?.length&&spiele(E.verwertung.schritte.map(x=>x.zug),s0)?E.verwertung:null,matts}}
+// Vorteil erst ab „bequemer“ (K.BEQUEM_CP); darunter heißt der Weg „Wie es weitergeht“
+export const vorteil=Vw=>['gewonnen','klar','bequem'].includes(wortVon(Vw?.cp));
+// Die Wege, die der Eintrag hergibt, in fester Reihenfolge -> [{id, t}]
+export function wege(E){const W=daten(E);if(!W)return[];const o=[];
+ if(W.antworten.length)o.push({id:'versuch',t:fuell(FEST.wegVersuch,{gegner:SEITE[W.gegner]})});
+ if(W.verwertung)o.push({id:'auskosten',t:vorteil(W.verwertung)?FEST.wegAuskosten:FEST.wegWeiter});
+ if(W.matts.length)o.push({id:'fallen',t:FEST.wegFallen});
+ if(W.antworten.length)o.push({id:'ausspielen',t:FEST.wegAusspielen});
+ return o}
+export const satzGesucht=z=>fuell(FEST.gesucht,{zug:z});
+export const satzAbweichung=z=>fuell(FEST.abweichung,{zug:z});
+export const satzDuSpielst=f=>fuell(FEST.duSpielst,{seite:SEITE[f]});
+// Satz am Ende einer Falle oder eines Matts, vom Brett gezählt (aus Sicht des Lernenden)
+export const satzMattEnde=(E,M)=>ergebnis(M.ende,E.seite,M.fen).satz;
+// Ausspielen: Weg nach einer Antwort des Gegners (eigene Antwort, dann die Folge im Wechsel)
+export const weg=a=>[a.antwort,...san(a.folge)];
+// Gesprochene Sätze der Wege (SAN; texte() übersetzt)
+export function laufSaetze(E){const W=daten(E);if(!W)return[];
+ const o=[FEST.wahl,FEST.deinZug,FEST.richtig,FEST.geschafft],add=(...t)=>o.push(...t.filter(Boolean)),eigen=new Set;
+ if(W.antworten.length){add(FEST.selbstFrage,FEST.ausspielen,FEST.wegEnde);
+  for(const a of W.antworten){eigen.add(a.antwort);const f=weg(a);for(let i=0;i<f.length;i+=2)add(satzAbweichung(f[i]))}}
+ if(W.verwertung){add(vorteil(W.verwertung)?FEST.selbstAuskosten:FEST.selbstWeiter);W.verwertung.schritte.forEach((x,i)=>{if(i%2)eigen.add(x.zug)})}
+ for(const M of W.matts){add(M.art=='matt'?FEST.selbstMatt:FEST.selbstFalle,satzMattEnde(E,M));if(M.seite!=E.seite)add(satzDuSpielst(M.seite));for(const z of M.zuege)if(z.color==M.seite)add(satzGesucht(z.san))}
+ for(const z of eigen)add(satzGesucht(z));
+ return o}
 
 // ---------- 6a. Namen zeigen (VT.3)
 // Eintrag zur benannten Stellung, nur für die Seite des Lernenden (die Sätze sagen „du“): an der Stellung selbst oder einen
