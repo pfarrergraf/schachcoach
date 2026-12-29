@@ -239,7 +239,9 @@ spielt normal weiter, die Variante zählt dann nicht. Tests: `tests/coachpartie-
   bleibt unverändert.
 - **Ende jeder Lektion**: „Selbst üben“ führt in die Fallen-Runde (`falleAusLektion`). Ohne kritischen Zug (`ab` null) ist das
   die Übung der Zeile selbst ab dem ersten Zug: der Coach spielt die Züge der Gegenseite, der Kopf nennt keine Falle, und der
-  Satz „Er kann auch anders angreifen“ entfällt. Weitere Pfade der Lektion (`alt`) folgen als nächste Varianten.
+  Satz „Er kann auch anders angreifen“ entfällt (`falleStart` setzt `uebung`). Bei einem Nebenzug heißt die Wahl „Zurück zur
+  Hauptvariante“, und wer die Linie verlässt, hört „Damit hast du die Linie der Übung verlassen.“ statt „… der Falle ausgewichen“.
+  Weitere Pfade der Lektion (`alt`) folgen als nächste Varianten.
 - **Heute**: Baustein `{typ:'coach', system, seite, sek}` aus `heuteItems(faellig)` im Format von `kette.heuteItems`. Fällig ist
   ein System, solange es noch keinen eigenen Lernstand gibt (CO.6), wenn eine seiner Kofferpacken-Linien fällig ist
   (`systemStand(…).faellig`); das System mit den meisten fälligen Linien kommt, höchstens eines, ab 15 Minuten Tagesbudget.

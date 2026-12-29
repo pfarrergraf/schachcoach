@@ -1,7 +1,7 @@
 // CO.4 Einstiege: Brücke Gruppe der Lektionen -> System des Baums, „Selbst üben“ am Ende jeder Lektion, Baustein Coach-Partie für
 // „Heute“ und die Verdrahtung in app.js (nur als Text geprüft; im Browser prüft CO.7).
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import * as Bm from '../baum.js';import * as Co from '../coachpartie.js';import {fallenLauf,KNOPF} from '../coachpartie-lauf.js';
+import {Chess} from '../chess.js';import * as Bm from '../baum.js';import * as Co from '../coachpartie.js';import {fallenLauf,KNOPF} from '../coachpartie-lauf.js';
 import {de} from '../explain.js';import {LESSONS} from '../lessons.js';
 const lade=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
 const D=lade('repertoire.json'),baum={weiss:Bm.baum(D,'weiss'),schwarz:Bm.baum(D,'schwarz')};
@@ -52,3 +52,17 @@ test('app.js: Coach-Partie als erster Weg der Gruppe, Kofferpacken als „Linien
  assert.ok(app.includes('Co.heuteItems(')&&app.includes("it.typ=='coach'")&&app.includes("coach:'Coach-Partie'"));
  // Quellen an einer Stelle für beide Abläufe (Fallen-Runde und Coach-Partie)
  assert.equal(app.match(/async function coQuellen\(/g).length,1);assert.equal(app.match(/await coQuellen\(\)/g).length,2);assert.ok(app.includes('fallenLauf(ctxB(),f,q)')&&app.includes('coachLauf(ctxB(),{system:id},q,'))});
+
+test('Übung ohne Falle, Nebenzug: Wahl „Zurück zur Hauptvariante“ (nicht „zur Falle“), nach dem Verlassen kein Satz mit „Falle“',async()=>{
+ const pfad=['d4','d5','Bf4','Nf6','e3'],f={id:'lektion:t',titel:'Probe',farbe:'weiss',quelle:'lektion',pfad,ab:null,ok:{},alt:[],extra:[]};
+ const fv=new Chess;fv.move('d4');fv.move('d5');const F=fv.fen(),uci=z=>{const c=new Chess(F),m=c.move(z);return m.from+m.to};
+ const W={[Co.epd(F)]:[{cp:40,pv:[uci('Bf4')]},{cp:10,pv:[uci('Nf3')]},{cp:0,pv:[uci('c4')]}]};
+ assert.equal(Co.falleStart(f,{linie:pfad}).uebung,true);
+ const Q=['d4','Nf3',null],K=[Co.WAHL.meine,KNOPF.fertig],log=[],knoepfe=[],koepfe=[];let jetzt=[];
+ const ctx={talk:{set innerHTML(h){koepfe.push(h)}},B:{can:null,set(){}},say:t=>log.push(t),ask:()=>{},bar:()=>{},pause:async()=>{},alive:()=>true,de,acts:l=>{jetzt=l},
+  input:()=>{const z=Q.shift();if(z===null){setTimeout(()=>jetzt.find(x=>x[0]==KNOPF.beenden)[1](),0);return new Promise(()=>{})}return Promise.resolve({m:{san:z}})},
+  choose:async l=>{knoepfe.push(...l.map(y=>y[0]));const k=K.shift(),x=l.find(y=>y[0]==k);assert.ok(x,'Knopf fehlt: '+k+' in '+l.map(y=>y[0]));return x[1]}};
+ const e=await fallenLauf(ctx,f,{baum,wert:p=>W[Co.epd(p)]??null,rechne:nie},{varianten:[{linie:pfad,quelle:'lektion',zug:null}],rng:()=>0});
+ assert.ok(knoepfe.includes(Co.WAHL.haupt)&&!knoepfe.includes(Co.WAHL.falle),knoepfe.join(' | '));
+ assert.deepEqual(e.bestanden,[null]);assert.ok(log.includes(Co.FEST.linieVerlassen),log.join('\n'));
+ assert.ok(![...log,...knoepfe,...koepfe].some(t=>/Falle/.test(t)),[...log,...knoepfe].filter(t=>/Falle/.test(t)).join('\n'))});

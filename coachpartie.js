@@ -261,7 +261,8 @@ export const mehrSaetze=m=>({schritte:m.folge?.schritte||[],ergebnis:m.folge?.er
 // runde(start, quellen, optionen) -> Zustand s
 //  start   {system} (Zug 1 eines Systems; Farbe aus dem Baum) oder {farbe, pfad:[SAN] | fen} (Lektion, Falle, benannte Stellung);
 //          Fallen-Runde (CO.3): dazu linie:[SAN] ab der Grundstellung (beide Seiten, siehe varianten) und ok {epd: [SAN]}: solange
-//          die Partie der Linie folgt, spielt der Coach ihre Züge (quelle 'falle') und der eigene Zug der Linie ist der Maßstab
+//          die Partie der Linie folgt, spielt der Coach ihre Züge (quelle 'falle') und der eigene Zug der Linie ist der Maßstab;
+//          uebung: true (Zeile ohne Falle, CO.4): Wahl „Zurück zur Hauptvariante“ statt „Zurück zur Falle“, Abschluss ohne „Falle“
 //  quellen wie urteil (baum = {weiss, schwarz}, wert, rechne, warum …) und für den Gegner: vorrat, mensch (human.json), buch (book.json),
 //          spiele(fen) -> Zug (Stockfish auf der Stufe), name(fen) -> Name außerhalb des Baums (openings.json),
 //          begleite(farbe, sans) -> [{t}|Text] (Begleiter nach dem Gegnerzug; nur gegen den Coach, entscheidet der Aufrufer)
@@ -271,7 +272,7 @@ export const mehrSaetze=m=>({schritte:m.folge?.schritte||[],ergebnis:m.folge?.er
 //  hinweise (Fallen-Notizen des Baums zur Stelle, erst wenn der Zug steht: weiter, zeigen, waehle)};
 //  bei 'wahl' s.waehle('meine'|'haupt'); s.mehr(urteil) rechnet die Folge auf Abruf; s.beende(); s.abschluss()
 export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=null,mehr=false,luecken=false}={}){
- const q=quellen,system=start.system??null;let farbe=start.farbe??null;
+ const q=quellen,system=start.system??null,uebung=!!start.uebung;let farbe=start.farbe??null;
  if(!farbe&&system)farbe=['weiss','schwarz'].find(f=>q.baum?.[f]?.systeme?.some(x=>x.id==system))??null;
  if(!farbe)throw new Error('Farbe oder System fehlt');
  const B=q.baum?.[farbe],seite=farbe=='weiss'?'w':'b',c=new Chess(start.fen||undefined),vor=[];if(!start.fen)for(const z of start.pfad||[])vor.push(c.move(z).san);
@@ -315,7 +316,7 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   // die Antwort auf den letzten Gegnerzug der Linie misst sich am Baum oder an der Rechnung; ohne Urteil zählt sie nicht
   if(s.aufLinie&&!x.linie&&!r.stufe)s.falle.ungeprueft=true;
   if(x.linie&&r.zug!=x.linie){if(!r.stufe){s.falle.ungeprueft=true;s.aufLinie=false}
-   else if(!['ungenau','fehler'].includes(r.stufe)){x.wahlUrteil=r;x.zurueck=x.linie;return{urteil:r,aktion:'wahl',falle:true,versuch:x.versuche.length,zug:x.linie}}}
+   else if(!['ungenau','fehler'].includes(r.stufe)){x.wahlUrteil=r;x.zurueck=x.linie;return{urteil:r,aktion:'wahl',falle:!uebung,versuch:x.versuche.length,zug:x.linie}}}
   // spielbar außerhalb des Baums: keine Hauptvariante, zu der es zurückginge, also weiter
   if(r.stufe=='spielbar'&&r.haupt){x.wahlUrteil=r;return{urteil:r,aktion:'wahl',versuch:x.versuche.length,zug:best}}
   if(r.stufe=='ungenau'||r.stufe=='fehler'){
@@ -338,7 +339,7 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   // Fallen-Runde: bestanden, wenn die Linie zu Ende gespielt ist und der Coach keinen Zug zeigen musste; null = per Wahl verlassen
   // (endet die Linie mit Matt oder Remis, steht dieses Ende da, die Linie ist trotzdem gespielt)
   const f=s.falle,bestanden=!f?undefined:f.verlassen?null:!f.gezeigt&&!f.ungeprueft&&(s.ende=='falle'||s.aufLinie&&ply()>=linie.length&&['matt','remis'].includes(s.ende));
-  t.push(!f?FEST.nochEine:bestanden?FEST.bestanden:bestanden===null?FEST.umgangen:FEST.nichtBestanden);
+  t.push(!f?FEST.nochEine:bestanden?FEST.bestanden:bestanden===null?(uebung?FEST.linieVerlassen:FEST.umgangen):FEST.nichtBestanden);
   return{ende:s.ende,zuege:s.zuege.length,abweichungen:ab,merken:merk.slice(0,3),karten,gesehen:s.neuGesehen,bestanden,saetze:t,satz:t.join(' ')}};
  return s}
 
@@ -356,6 +357,7 @@ Object.assign(FEST,{
  bestanden:'Geschafft. Diese Variante sitzt.',
  nichtBestanden:'Diese Variante üben wir noch einmal.',
  umgangen:'Damit bist du der Falle ausgewichen.',
+ linieVerlassen:'Damit hast du die Linie der Übung verlassen.', // Übung ohne Falle (start.uebung, CO.4)
  naechste:'Der Gegner kann auch anders angreifen. Nächste Variante?',
 });
 WAHL.falle='Zurück zur Falle';
@@ -428,7 +430,7 @@ export function varianten(f,q={},{tiefe=K.FALLE_TIEFE}={}){const out=[],pfad=san
  if(!out.length&&pfad.length)dazu(pfad,f.quelle,null); // kennt niemand eine Antwort an der Abzweigung, bleibt der Pfad selbst
  return out.slice(0,K.VARIANTEN_MAX)}
 // Start der Runde zu einer Variante: runde(falleStart(f, v), quellen, optionen)
-export const falleStart=(f,v)=>({farbe:f.farbe,linie:v.linie,ok:f.ok||{}});
+export const falleStart=(f,v)=>({farbe:f.farbe,linie:v.linie,ok:f.ok||{},...(f.ab==null?{uebung:true}:{})});
 
 // ---------- Einstiege (CO.4): Gruppe der Lektionen -> System des Baums, Baustein für „Heute“
 // lessons.js und repertoire.json benennen ihre Systeme verschieden (und linien.json noch einmal anders: carovor, slaw …); die
