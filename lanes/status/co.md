@@ -359,9 +359,31 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   (`gegnerAufbau`, Quellen, einmal je Runde), Abdeckung (`tools/co-absicht.mjs`) und der Befund oben. Keine neuen festen Sätze.
 - co-q6 beantwortet (ja, 60 statt 30): neuer Punkt CO.12.
 
+## CO.12 Was der Gegner vorhat (29.12., läuft)
+
+- **Abdeckung vorher** (`node tools/co-absicht.mjs 60`, vor jedem Satz): 390 benannte Stellungen, 14 mit Satz (Baum 4,
+  Begleiter 10), gewichtet 2,2 %. Die 60 wahrscheinlichsten Lücken stehen eingefroren in `tests/coachpartie-absicht12.test.mjs`
+  (`ZIEL`): London 12, Caro-Kann 9, Slawisch 5, Italienisch 23, Sizilianisch/Beschleunigter Drache 11 (nicht in der Reihenfolge des
+  Auftrags genannt, kommt als fünfte Gruppe).
+- **Scheibe 1 (96c340c, bereit mit main 8180bba): London 12 von 12.** `absicht.json` (`{<EPD>: {t, s}}`, Schlüssel per `Co.epd`
+  erzeugt), vierte Quelle von `gegnerAufbau(fen, {…, absicht})` als `quelle:'absicht'`, hinter dem Baum. Begründung der Stelle:
+  der Test verlangt, dass kein Schlüssel eine Stellung ist, die Tafel, Begleiter oder Baum schon abdecken; damit ist die Reihenfolge
+  gleichgültig und die 14 bisherigen Sätze bleiben unverändert. Weitergabe: `runde` gibt `q.absicht` mit, `app.js` `coQuellen`
+  lädt `absicht.json` (eine Zeile, über `need`), die Vertiefung bekommt sie über `coachLauf` mit `coach:coQuellen`. `sw.js`: nur
+  die Dateiliste. `tools/co-absicht.mjs` zählt die neue Quelle.
+- **Prüfung je Satz** (Test): jede genannte Figur steht auf ihrem Feld („dein …“ in der eigenen Farbe), jeder genannte Zug des
+  Gegners („...X“) steht in einem Weg des Prüfeintrags und ist der Reihe nach legal (eigene Züge übersprungen: Zugseite getauscht),
+  jedes Feld des Satzes ist im Eintrag genannt und wird mit chess.js geprüft (Angriff, Deckung, leere Felder), höchstens 200
+  Zeichen, höchstens zwei Sätze, kein `kann`, `?`, Falle, Achtung, kein erwarteter Zug (`enthaelt`, englisch und deutsch).
+  Zweiter Durchgang nur Sprache: vier Sätze geglättet (Komma-Reihung, doppeltes „und“). Englund: nur der Entwicklungsgedanke,
+  kein Wort zum Bauernangebot oder zur Damenfalle (sonst verriete der Satz dxe5).
+- **Abdeckung nach Scheibe 1:** 26/390, gewichtet **19,4 %** (Absicht 12, Baum 4, Begleiter 10); London 23/57.
+- **Offen:** Sparring (`baum.js`) ruft `gegnerAufbau` bisher nicht auf, eine „Namenskarte“ gibt es im Code nicht (gemeint ist
+  vermutlich die Ansage des Namens in Sparring oder Musterkarte); der Zugriff dort kommt in einer späteren Scheibe. CO.12 bleibt
+  offen, bis alle 60 Sätze stehen und der Zugriff überall läuft.
+
 ## Nächster Schritt
 
-CO.12 Was der Gegner vorhat: Abdeckung vorher messen (`node tools/co-absicht.mjs 60`, heute 14/390, gewichtet 2,2 %), dann
-`absicht.json` (Schlüssel EPD) mit je ein bis zwei Sätzen für die 60 wahrscheinlichsten Lücken, Reihenfolge London, Caro-Kann,
-Slawisch, Italienisch; Zugriff an einer Stelle (vierte Quelle von `gegnerAufbau`, auch für Sparring, Vertiefung, Namenskarte).
-Genaueres im Beiblatt unter `next`.
+CO.12 Scheibe 2: Caro-Kann, 9 Sätze für `ZIEL.caro` in `tests/coachpartie-absicht12.test.mjs` (Gegner ist Weiß), je mit Prüfeintrag
+in `PRUEF`, dann `FERTIG` um 'caro' ergänzen; danach Slawisch (5), Italienisch (23), Sizilianisch (11); zuletzt Sparring und
+Namensansage an `gegnerAufbau` anschließen. Genaueres im Beiblatt unter `next`.
