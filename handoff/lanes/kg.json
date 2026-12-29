@@ -1,19 +1,20 @@
 {
  "lane": "kg",
- "ready": "e330b73",
- "ready_base": "91f6169",
+ "ready": "ae2cc40",
+ "ready_base": "7a56349",
  "done": false,
  "waits_on": [],
  "wiring": [
   "tests/syntax.test.mjs, 1 Zeile: kinder/*.js in die Liste der geprüften Module aufnehmen (wie lessons/ und kapitel/); heute prüft der Test kinder/gegner.js nicht.",
   "TASKS.md, Schnittstelle der Kinder-Spuren, 1–2 Zeilen (und docs/kinder.md durch KZ), nur Zusätze: zug(fen, {staerke, rng, rechne, gedaechtnis}) – gedaechtnis ist ein Objekt je Partie (nötig für „nie mehr als eine geschenkte Figur in vier Zügen“); ab Stärke 6 mit rechne kommt ein Promise, Aufrufer immer await; rechne(fen, {multi, depth}) hat die Form von analyse() in engine.js, in der App (fen, o) => analyse(fen, {...o, bg: true}). anpassen(staerke, ergebnis) bleibt wie festgelegt; die Stärke kann ±0,25 tragen (erster Sieg/erste Niederlage), Anzeige rundet. warnung(fen, uci, {gedaechtnis}) – dritter Parameter optional, ein eigenes Objekt je Partie für das Kind; höchstens drei Warnungen, dieselbe Frage zählt nicht neu; Rückgabe {art:'matt'|'dame'|'figur', felder, text:{k8,k5}}. Einzelheiten in docs/kinder-gegner.md.",
-  "sw.js (Dateiliste, durch KZ oder Integrator): kinder/gegner.js aufnehmen, sobald die Kinderansicht ihn lädt."
+  "sw.js (Dateiliste, durch KZ oder Integrator): kinder/gegner.js und kinder/aufgaben.json aufnehmen, sobald die Kinderansicht sie lädt.",
+  "TASKS.md, Schnittstelle der Kinder-Spuren, 1 Zeile Zusatz zu kinder/aufgaben.json: fen und zuege wie puzzles.json – fen ist die Stellung vor dem Zug des Gegners, zuege (UCI, Leerzeichen) beginnt mit diesem Zug, das Kind zieht zuege[1] und ggf. zuege[3]; je Thema 150, nach schwierigkeit geordnet. Themen: matt1 ungedeckt gabel fesselung spiess abzug grundreihe schaefermatt."
  ],
  "questions": [],
- "next": "KG.3 Aufgaben: tools/kinder-aufgaben.mjs liest ~/.local/share/schachcoach/puzzle.csv (Lichess, CC0, 1,2 GB; gestreamt, Spalten zuerst mit head prüfen), je Thema matt1 ungedeckt gabel fesselung spiess abzug grundreihe schaefermatt mindestens 120 Aufgaben, Wertung 400–1000, kurze Lösung, wenige Figuren zuerst, Schwierigkeit 1..5, Eindeutigkeit mit Stockfish geprüft (höchstens 8 Fäden, Engine wie KL), schreibt kinder/aufgaben.json ({v, themen:{<thema>:[[id, fen, zuege, schwierigkeit]]}}, höchstens 250 kB); Lizenzzeile in docs/lizenzen.md (laut KG-Grenzen erlaubt); Tests tests/kg-aufgaben.test.mjs. Turnier/Messung nur neu rechnen, wenn KIND/ENGINE in gegner.js geändert werden (node tests/kg-turnier.mjs --partien 200 --aus tests/kg-turnier-ergebnis.mjs, dann --messung 40 --aus tests/kg-messung-ergebnis.mjs; zusammen etwa 14 min bei 8 Fäden).",
+ "next": "KG.4 Turnierwissen: kinder/turnier.js exportiert REGELN im Lektionsformat von kinder/stufen.js ([{id, stufe, thema, titel, ziel, schritte}], Schritt {art:'zeig'|'zusammen'|'allein'|'spiel', fen, seite, text:{k8}, ziel?, hilfe?}), Themen uhr beruehrt notation remis ruhe; Inhalte laut TASKS.md KG.4 (Schachuhr, berührt–geführt, Aufschreiben mit Übung am Brett, Remis und Patt, unmöglicher Zug, Schiedsrichter, Hand geben, Ruhe, nach einer Niederlage; FIDE-Grundsätze in eigenen Worten, Abweichungen: „Frag vor dem Turnier nach“). Tests tests/kg-regeln.test.mjs nach dem Muster von tests/kl-stufen.test.mjs (Stellungen legal, richtig() aus stufen.js). Aufgaben neu bauen nur bei Änderung der Auswahl: STOCKFISH=$HOME/.local/bin/stockfish nice -n 15 node tools/kinder-aufgaben.mjs (etwa 5 min). Turnier/Messung nur neu rechnen, wenn KIND/ENGINE in gegner.js geändert werden (node tests/kg-turnier.mjs --partien 200 --aus tests/kg-turnier-ergebnis.mjs, dann --messung 40 --aus tests/kg-messung-ergebnis.mjs).",
  "round": {
-  "turns": 30,
-  "minutes": 35,
+  "turns": 35,
+  "minutes": 40,
   "account": "c1"
  }
 }

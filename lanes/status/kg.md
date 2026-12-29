@@ -26,6 +26,18 @@
   Höchstens drei je Partie, dieselbe Frage zählt nicht neu. 21 feste Sätze ohne Felder, Tests `tests/kg-warnung.test.mjs`
   (auch: in Kinderpartien stimmt jede Warnung am Brett). Etwa 15 ms je Frage.
 
+- **KG.3 erledigt**: `tools/kinder-aufgaben.mjs` → `kinder/aufgaben.json` (104 kB), je Thema `matt1 ungedeckt gabel
+  fesselung spiess abzug grundreihe schaefermatt` 150 Aufgaben, Schwierigkeit 1..5 in Fünfteln (je 30), innerhalb einer
+  Stufe wenige Figuren zuerst (mittlere Figurenzahl Stufe 1 → 5 etwa 9 → 23; Schäfermatt immer volles Brett). Filter:
+  Wertung 400–1000, RD ≤ 90, Beliebtheit ≥ 85, ≥ 200 Mal gespielt, höchstens zwei Züge des Kindes; jede Aufgabe genau
+  einem Thema (Vorrang schaefermatt, grundreihe, matt1, abzug, spiess, fesselung, gabel, ungedeckt; Taktik ohne Matt).
+  Auswahl reihum über 5 Wertungsstufen × 5 Figurenbänder, damit nicht nur Endspiele mit drei Figuren kommen.
+  Eindeutigkeit: chess.js (genau ein Mattzug am Ende) und Stockfish (MultiPV 2, Tiefe 18, 8 Fäden, nice 15) für jeden
+  Zug des Kindes: bester Zug = Lösung, zweiter setzt nicht matt bzw. ≥ 200 cp schlechter. Je Thema 160 geprüft, 150
+  behalten (Lichess-Aufgaben sind schon fast immer eindeutig). Lauf etwa 5 min:
+  `STOCKFISH=$HOME/.local/bin/stockfish nice -n 15 node tools/kinder-aufgaben.mjs`. Gate-Test `tests/kg-aufgaben.test.mjs`
+  ohne Engine und ohne CSV. Lizenzzeile in `docs/lizenzen.md` (Lichess-Aufgaben, CC0).
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - `zug` liefert bis Stärke 5 sofort einen UCI-String, ab 6 mit `rechne` ein Promise: Aufrufer immer `await`.
@@ -38,12 +50,16 @@
   die App nicht neu (eine neue Frage bekäme dieselbe Antwort).
 - `anpassen(staerke, ergebnis)` wie in der Schnittstelle; die zurückgegebene Stärke kann ±0,25 tragen, zug und Anzeige runden.
 - „Gewinnt mindestens 60 %“ = echte Siege durch Matt; 300 Halbzüge Grenze, keine Wertung nach Material.
+- `kinder/aufgaben.json`: `fen` und `zuege` wie `puzzles.json` (Lichess-Form): `fen` ist die Stellung vor dem Zug des
+  Gegners, `zuege` (UCI, Leerzeichen) beginnt mit diesem Zug; das Kind zieht `zuege[1]` und ggf. `zuege[3]`. So kann die
+  Kinderansicht den Zug des Gegners zeigen und dieselbe Logik wie die Aufgaben der App nehmen.
 - „Etwa Vereinsanfänger“ = Stärke 8 übersieht noch Figuren, aber selten (gemessen, siehe oben); keine Wertungszahl.
 
 ## Nächster Schritt
 
-KG.3 Aufgaben: `tools/kinder-aufgaben.mjs` liest `~/.local/share/schachcoach/puzzle.csv` (Lichess, CC0, 1,2 GB, gestreamt),
-wählt je Thema `matt1 ungedeckt gabel fesselung spiess abzug grundreihe schaefermatt` mindestens 120 Aufgaben mit Wertung
-400–1000 und kurzer Lösung, wenige Figuren zuerst, prüft Eindeutigkeit mit Stockfish (höchstens 8 Fäden), schreibt
-`kinder/aufgaben.json` (`{v, themen:{<thema>:[[id, fen, zuege, schwierigkeit 1..5]]}}`, höchstens 250 kB); Lizenzzeile in
-`docs/lizenzen.md` ergänzen (laut KG-Grenzen erlaubt). Tests in `tests/kg-aufgaben.test.mjs`.
+KG.4 Turnierwissen: `kinder/turnier.js` exportiert `REGELN` im Format der Lektionen aus `kinder/stufen.js`
+(`[{id, stufe, thema, titel, ziel, schritte}]`, Schritt `{art, fen, seite, text:{k8}, …}`), Themen `uhr beruehrt notation
+remis ruhe` (Patt unter `remis`). Inhalte: Schachuhr, berührt – geführt, Aufschreiben (mit Übung am Brett, `art:'allein'`
+mit `ziel` SAN), Remis und Patt, unmöglicher Zug, Schiedsrichter rufen, Hand geben, Ruhe vor dem Zug, nach einer
+Niederlage; nach den FIDE-Grundsätzen in eigenen Worten, wo Kinderturniere abweichen: „Frag vor dem Turnier nach“.
+Tests `tests/kg-regeln.test.mjs` (Form wie `tests/kl-stufen.test.mjs`, Stellungen legal, `richtig()` aus stufen.js).
