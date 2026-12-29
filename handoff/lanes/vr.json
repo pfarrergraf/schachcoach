@@ -1,0 +1,17 @@
+{
+ "lane": "vr",
+ "ready": null,
+ "ready_base": null,
+ "done": false,
+ "waits_on": [],
+ "wiring": [
+  "Format vorrat/<system>.json und Abfragen in docs/vorrat.md (für co und vt): einordnen() gibt null, wenn der Zug nicht im Vorrat steht; dann rechnet der Browser wie bisher. Noch keine Änderung an Shared Files nötig."
+ ],
+ "questions": [],
+ "next": "Antworten vr-q1 und vr-stufen lesen: Stufe 1 nach VR.2/VR.3 auf main bauen und starten (alter Lauf ist beendet, 105 Stellungen gesichert); währenddessen VR.4, VR.5, sw.js.",
+ "round": {
+  "turns": 60,
+  "minutes": 90,
+  "account": "c3"
+ }
+}
