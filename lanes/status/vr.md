@@ -43,6 +43,10 @@
   Abdeckung 76,9 / 75,6 / 75,6 %; 51 Abweichungen für bt (50 spielbar, 1 ungenau ohne Partien), Abschnitt in
   `docs/vorrat-abweichungen.md`; 8 fertige Folgen in `vorrat/caro-folgen.json` (46 Kandidaten, 7 ohne Gewinn, 2 doppelt).
   Slawisch rechnete nur 9 min (1 311 Stellungen, passt zur Schätzung ≈ 1 360), Italienisch läuft seit 03:44 MEZ (≤ 2 h).
+- **Slawisch gepackt** (29.12. 04:05 MEZ): Stufe 1 in 9 min (16×1), 1 311 Stellungen, 72 kB gzip, nicht gekürzt,
+  Abdeckung 86,2 / 86,2 / 86,2 %, 0 Befunde, 0 Lücken; 20 Abweichungen für bt, alle spielbar (Abschnitt in
+  `docs/vorrat-abweichungen.md`); 1 fertige Folge in `vorrat/slaw-folgen.json` (5 Kandidaten, 1 ohne Gewinn, 0 doppelt;
+  die übrigen vier Fehler stehen in derselben Stellung nach 4. … dxc4 5. e4, die Folge zeigt drei davon).
 
 ## Umfang vor dem Rechnen (gemessen 29.12.2026)
 
@@ -113,12 +117,12 @@
 
 ## Nächster Schritt
 
-Kette beobachten: `cat $HOME/.cache/schachcoach-vorrat/stufe1.log`, `tail -1 $HOME/.cache/schachcoach-vorrat/<id>.log`
-(Zeiten in UTC, MEZ = UTC + 1), `pgrep -af '^node tools/vorrat.mjs rechnen'`. London und Caro-Kann sind gepackt.
-**Slawisch ist fertig („ende slaw“):** `node tools/vorrat.mjs packen slaw` (unter 1 min), `node tools/vorrat.mjs pruefen slaw`
-(Tabellenzeilen) als Abschnitt an `docs/vorrat-abweichungen.md` (Muster: Abschnitt Caro-Kann), Zeile in der Tabelle
-„Pakete: Größe und Abdeckung“ in `docs/vorrat.md`, dann `node tools/vorrat.mjs folgen slaw` und Zahlen in den Abschnitt
-„Fertige Folgen“ (Kandidaten ohne Gewinn/doppelt; verschiedene Schritttexte), `vorrat/slaw.json` und
-`vorrat/slaw-folgen.json` committen, Gate, `ready` setzen. Danach ital ebenso, sobald `stufe1.log` „ende ital“ zeigt.
-Stufe 2 erst, wenn alle vier Pakete aus Stufe 1 stehen (dann `--prozesse 32`). VR.2 und VR.3 erst nach Stufe 2 abhaken,
-VR.4 nach den Folgen aller vier Systeme. Kette nie aus dem Worktree neu starten.
+Kette beobachten: `cat $HOME/.cache/schachcoach-vorrat/stufe1.log`, `tail -1 $HOME/.cache/schachcoach-vorrat/ital.log`
+(Zeiten in UTC, MEZ = UTC + 1), `pgrep -af '^node tools/vorrat.mjs rechnen'`. London, Caro-Kann und Slawisch sind gepackt.
+**Sobald `stufe1.log` „ende ital“ zeigt** (Italienisch rechnet seit 03:44 MEZ, Grenze 2 h, also bis spätestens ≈ 05:45):
+`node tools/vorrat.mjs packen ital`, `node tools/vorrat.mjs pruefen ital` (Tabellenzeilen) als Abschnitt an
+`docs/vorrat-abweichungen.md` (Muster: Abschnitt Slawisch), Zeile in der Tabelle „Pakete: Größe und Abdeckung“ in
+`docs/vorrat.md`, dann `node tools/vorrat.mjs folgen ital` und Zahlen in den Abschnitt „Fertige Folgen“ (Kandidaten ohne
+Gewinn/doppelt; verschiedene Schritttexte), `vorrat/ital.json` und `vorrat/ital-folgen.json` committen, Gate, `ready`
+setzen; dann VR.4 in TASKS.md abhaken (alle vier Systeme haben Folgen). Stufe 2 erst danach (`--prozesse 32`, Fäden laut
+Antwortdatei). VR.2 und VR.3 erst nach Stufe 2 abhaken. Kette nie aus dem Worktree neu starten.

@@ -193,7 +193,8 @@ Probe neu und vergleicht). Format wie `folgen.js` (`teile`, `k`, `s`, Schritte `
   `widerlegung.js`: Gewinn zählt, wenn der nächste Zug ihn nicht zurückschlägt, danach weiter, solange der Angreifer schlägt
   oder Schach gibt, Ende nach dem größten Gewinn, Matt sofort, höchstens sieben Halbzüge. Der Satz dazu ist `ergebnis().satz`
   aus `widerlegung.js` (Material vor und nach der Strafe, gezählt ab der Stellung nach dem Fehler). Ohne Materialgewinn oder
-  Matt entfällt der Kandidat: London 16 von 68, dazu 2 doppelte; Caro-Kann 7 von 46, dazu 2 doppelte.
+  Matt entfällt der Kandidat: London 16 von 68, dazu 2 doppelte; Caro-Kann 7 von 46, dazu 2 doppelte; Slawisch 1 von 5, kein doppelter (die übrigen vier Fehler stehen alle in
+  derselben Stellung, daher nur eine Folge mit drei davon; der Baum ist klein).
 - **Fehlerzeichen** aus dem Verlust an Gewinnaussicht wie bei Lichess (Formel von `folgen.test.mjs`): `?` ab 10, `??` ab 15
   Prozentpunkten; weniger als 10 entfällt (bei +7 ist ein Zug mit 200 Abstand nur ungenau).
 - **Doppelte** entfallen: gleiche Stellung (EPD) und gleicher Fehlerzug wie in `folgen.js` oder den Kapitelfolgen
@@ -204,7 +205,8 @@ Probe neu und vergleicht). Format wie `folgen.js` (`teile`, `k`, `s`, Schritte `
   wie die Pakete beim ersten Abruf in `sc-vorrat` ab.
 
 **Feste Sätze für die Vertonung:** 7 in `FS`, 8 in `MERK`, 17 in `HAEUFIG`, dazu die Ergebnissätze aus `widerlegung.js`.
-Verschiedene Schritttexte: London 25 (8 Folgen, 14 kB, gzip 2 kB), Caro-Kann 22 (8 Folgen, 12 kB, gzip 2 kB).
+Verschiedene Schritttexte: London 25 (8 Folgen, 14 kB, gzip 2 kB), Caro-Kann 22 (8 Folgen, 12 kB, gzip 2 kB),
+Slawisch 7 (1 Folge, 2 kB, gzip 1 kB).
 
 ## Pakete: Größe und Abdeckung
 
@@ -216,6 +218,7 @@ Repertoire); in Klammern Linien, die vorher entschieden sind (±300). Alle Werte
 |---|---|---|---|---|---|---|---|---|---|
 | Londoner System samt Englund-Gambit | 1 (52 min, 16 Prozesse) | 11 174 | 9 291 | 108 Gegnerzüge unter p = 1,5 · 10⁻⁴ | 578 kB | 73,7 % (0,4 %) | 72,4 % (1,3 %) | 72,2 % (1,5 %) | 99, alle spielbar |
 | Caro-Kann | 1 (57 min, 16 Prozesse) | 8 110 | 8 110 | nicht nötig | 484 kB | 76,9 % (0,2 %) | 75,6 % (0,6 %) | 75,6 % (0,6 %) | 51, davon 1 ungenau |
+| Slawisch | 1 (9 min, 16 Prozesse) | 1 311 | 1 311 | nicht nötig | 72 kB | 86,2 % (0 %) | 86,2 % (0 %) | 86,2 % (0 %) | 20, alle spielbar |
 
 Ungekürzt hätte London 691 kB (Abdeckung 74,5 / 73,3 / 73,1 %); das Kürzen kostet also etwa 0,8 Prozentpunkte.
 Liste der Abweichungen: [vorrat-abweichungen.md](vorrat-abweichungen.md).
