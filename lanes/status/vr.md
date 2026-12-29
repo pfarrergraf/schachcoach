@@ -94,7 +94,7 @@
   Italienisch (2 h, bis ≈ 07:40). Stand 03:07: 2 886 Stellungen nach 28 min, p bis 5,2e-4 (langsamer als London).
 - **Caro-Kann Stufe 1 fertig** (29.12. 03:35 MEZ, 8 110 Stellungen, 13 ausgelassen, offen 0); Slawisch rechnet seit 03:35 (≤ 1 h).
   Packen von Caro-Kann ist die nächste Scheibe.
-- **VR.4 London fertig** (29.12. 03:50 MEZ, Commit bbaa340): `node tools/vorrat.mjs folgen <system|alle>` schreibt
+- **VR.4 London fertig** (29.12. 03:50 MEZ, Commits bbaa340, cdc9405): `node tools/vorrat.mjs folgen <system|alle>` schreibt
   `vorrat/<system>-folgen.json` nur aus dem Paket, ohne Engine (Format wie `folgen.js`, Beschreibung `docs/vorrat.md`,
   Abschnitt „Fertige Folgen“). London: 68 Kandidaten (Art `f`, ab 2 % oder Falle), 2 doppelt zu `folgen.js`, 16 ohne
   Materialgewinn oder Matt (entfallen: Satz wäre stärker als die Rechnung), 8 Folgen (je Stellung eine, bis zu drei
@@ -102,7 +102,7 @@
   Sätze. `tests/vorrat-folgen.test.mjs` erzeugt die Datei zur Probe neu und prüft Quelle, Zeichen, Strafe, Sätze, Doppelte.
   Annahmen: (a) eigene Datei statt Feld im Paket (London 578 von 600 kB; „Zeig mir“ braucht den Baum nicht); (b) Strafe
   gezählt ab der Stellung nach dem Fehler wie `widerlegung.js`; (c) Fehlerzeichen erst ab `?` (10 Prozentpunkte), sonst
-  entfällt der Kandidat; (d) Folgen des Gegners haben nur dann „Hier darfst du nicht hineintappen“, wenn ein eigener
+  entfällt der Kandidat; „So geht es richtig“ nur mit bestem oder gleich gutem Zug (nicht mit einem spielbaren Repertoirezug); (d) Folgen des Gegners haben nur dann „Hier darfst du nicht hineintappen“, wenn ein eigener
   Fehler danach mindestens 2 % hat (folgen.test.mjs verlangt den Teil für `FOLGEN`; die Vorrat-Folgen sind eine eigene Liste).
   VR.4 bleibt offen, bis Caro-Kann, Slawisch und Italienisch ihre Folgen haben.
 

@@ -1,13 +1,14 @@
 {
  "lane": "vr",
- "ready": "bbaa3400eb61038be08808061db6ebafbc246df0",
+ "ready": "cdc940560d1907bd4d634f1fc413534c4f352948",
  "ready_base": null,
  "done": false,
  "waits_on": [],
  "wiring": [
   "Format vorrat/<system>.json und Abfragen in docs/vorrat.md (für co und vt): einordnen() gibt null, wenn der Zug nicht im Vorrat steht; dann rechnet der Browser wie bisher. Erstes echtes Paket: vorrat/london.json (578 kB gzip, 9 291 Stellungen). Offline: sw.js legt vorrat/<id>.json beim ersten Abruf in sc-vorrat ab (C unverändert). vorrat.js selbst steht noch nicht in F: sobald co oder vt es aus app.js importieren, muss der Integrator 'vorrat.js' in F von sw.js aufnehmen und C zusammen mit FASSUNG in app.js hochzählen (je 1 Zeile).",
   "An bt (VR.5): Abweichungen Repertoire gegen Vorrat London in docs/vorrat-abweichungen.md: 99 Stellungen, alle 'spielbar' (Repertoirezug 15–49 cp hinter dem besten Zug bei Tiefe 20–30), keine 'ungenau', kein 'Fehler' – kein Handlungsdruck, nur Kandidaten. tests/vorrat-waechter.test.mjs prüft die Prüfsumme der Repertoirezüge an den Stellungen eines Pakets: ändert bt einen Repertoirezug in einer gepackten Stellung, wird der Test rot, bis vr neu packt (node tools/vorrat.mjs packen <system>, rechnet nichts, etwa 2 min, kürzt selbst auf ≤ 600 kB).",
-  "VR.4 fertige Folgen (Format folgen.js) in vorrat/<system>-folgen.json: {v, id, gruppe, paket, folgen:[{id:'vr-london-N', gruppe, side, titel, kurz, teile, q}]}; erste Datei vorrat/london-folgen.json (8 Folgen, 14 kB, gzip 2 kB). Einbindung in „Zeig mir“ (Integrator, folgen.js/app.js): Datei per fetch oder JSON-Import laden und wie FOLGEN zeigen (bilder/zeige nehmen sie unverändert); als eigene Liste neben FOLGEN, weil Folgen des Gegners nicht immer 'Hier darfst du nicht hineintappen' haben (folgen.test.mjs verlangt das für FOLGEN). Vertonung: tools/stimme.mjs muss die Texte der Dateien aufnehmen (etwa 3 Zeilen wie bei kapitel/*-folgen.json; London 26 verschiedene Sätze, alle fest). folgen-wert.json kennt die Stellungen noch nicht (tools/folgen-wert.mjs, nur falls die Folgen in FOLGEN aufgehen). sw.js: der Name passt schon auf die Regel für vorrat/<id>.json."
+  "VR.4 fertige Folgen (Format folgen.js) in vorrat/<system>-folgen.json: {v, id, gruppe, paket, folgen:[{id:'vr-london-N', gruppe, side, titel, kurz, teile, q}]}; erste Datei vorrat/london-folgen.json (8 Folgen, 14 kB, gzip 2 kB). Einbindung in „Zeig mir“ (Integrator, folgen.js/app.js): Datei per fetch oder JSON-Import laden und wie FOLGEN zeigen (bilder/zeige nehmen sie unverändert); als eigene Liste neben FOLGEN, weil Folgen des Gegners nicht immer 'Hier darfst du nicht hineintappen' haben (folgen.test.mjs verlangt das für FOLGEN). Vertonung: tools/stimme.mjs muss die Texte der Dateien aufnehmen (etwa 3 Zeilen wie bei kapitel/*-folgen.json; London 26 verschiedene Sätze, alle fest). folgen-wert.json kennt die Stellungen noch nicht (tools/folgen-wert.mjs, nur falls die Folgen in FOLGEN aufgehen). sw.js: der Name passt schon auf die Regel für vorrat/<id>.json.",
+  "Kopplung VR.4: tests/vorrat-folgen.test.mjs erzeugt vorrat/<system>-folgen.json zur Probe neu und hängt dabei an folgen.js, kapitel/*-folgen.json bzw. KAPITEL.folgen (Doppelte über EPD und Fehlerzug) und openings.json (Titel). Wird der Test nach einer Änderung dort rot, lässt vr node tools/vorrat.mjs folgen <system> laufen (ohne Engine, Sekunden) und committet die Datei neu."
  ],
  "questions": [
   {
@@ -16,10 +17,10 @@
    "since": "2026-12-29T03:55+01:00"
   }
  ],
- "next": "Caro-Kann ist fertig (stufe1.log 'ende caro'): node tools/vorrat.mjs packen caro (≈ 2 min, kürzt selbst), pruefen caro (Tabellenzeilen), Abweichungen als Abschnitt an docs/vorrat-abweichungen.md, Zeile in docs/vorrat.md (Tabelle 'Pakete: Größe und Abdeckung'), dann node tools/vorrat.mjs folgen caro (fertige Folgen ohne Engine; Zahlen in docs/vorrat.md Abschnitt 'Fertige Folgen'), lanes/status/vr.md, vorrat/caro.json und vorrat/caro-folgen.json committen, Gate, ready setzen. Danach slaw (sobald 'ende slaw'), ital ebenso. VR.4 erst abhaken, wenn alle vier Systeme Folgen haben; VR.2/VR.3 nach Stufe 2 (--prozesse 32, erst nach allen vier Paketen). Kette nie aus dem Worktree neu starten; prüfen nur verankert: pgrep -af '^node tools/vorrat.mjs rechnen'.",
+ "next": "Caro-Kann ist fertig (stufe1.log 'ende caro'): node tools/vorrat.mjs packen caro (≈ 2 min, kürzt selbst), pruefen caro (Tabellenzeilen), Abweichungen als Abschnitt an docs/vorrat-abweichungen.md, Zeile in docs/vorrat.md (Tabelle 'Pakete: Größe und Abdeckung'), dann node tools/vorrat.mjs folgen caro (fertige Folgen ohne Engine; Zahlen in docs/vorrat.md Abschnitt 'Fertige Folgen'), lanes/status/vr.md, vorrat/caro.json und vorrat/caro-folgen.json committen, Gate, ready setzen. Danach slaw (sobald 'ende slaw'), ital ebenso. VR.4 erst abhaken, wenn alle vier Systeme Folgen haben; VR.2/VR.3 nach Stufe 2 (--prozesse 32, erst nach allen vier Paketen). Kette nie aus dem Worktree neu starten; prüfen nur verankert: pgrep -af '^node tools/vorrat.mjs rechnen'. Hinweis: „So geht es richtig“ zeigt nur Züge der Art b/g (London Folge 7 jetzt Bd3 statt Nbd2 mit 18 cp Abstand); pruefeFolgen prüft das und die ausgelassene Chance.",
  "round": {
-  "turns": 45,
-  "minutes": 35,
+  "turns": 55,
+  "minutes": 45,
   "account": "c1"
  }
 }
