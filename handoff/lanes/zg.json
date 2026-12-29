@@ -1,17 +1,17 @@
 {
   "lane": "zg",
-  "ready": "64647984f7be630e1696a891c8fbe665fcf296ba",
-  "ready_base": "497c84f5a8298e766fdbc28834f640b9b53d32d3",
+  "ready": "934a2ee149122aad1f7c943a03b6544ae64311a2",
+  "ready_base": "1475fbc3f39b0cebb2b1d8220cf0ef86d25f7934",
   "done": false,
   "waits_on": [],
   "wiring": [
     "voice.js: Signal für den Takt der Vorführung: beim Start jedes Clips in pump() melden, welcher Teil des Texts t jetzt gesprochen wird – als Zeichenposition in t (bevorzugt) oder als Index in sentences(t), z. B. opt.onseg?.(t, pos). Ein Clipindex reicht nicht: segments() fasst Sätze zusammen und teilt Sätze mit Zügen. speak/norm bleiben unverändert. Bis dahin schätzt app.js die Dauer (62 ms je Zeichen ÷ Tempo) und wartet am Ende auf V.quiet(). (etwa 2 Zeilen)"
   ],
   "questions": [],
-  "next": "ZG.4 (ZG.3 bereit, main am 29.12. hereingeholt, sw.js sc-51: Einbau in say(), Regeln in lanes/status/zg.md unter ZG.3). tools/zeigen-abdeckung.mjs: über alle festen Texte mit ihrer richtigen Stellung laufen – Wege je Übungsform stehen in tests/zeigen-einbau.test.mjs (formen()); warum.json: warum/nicht vor dem Zug, plan.s nach Zug und Antwort. Bericht (Anteil Sätze mit Feld/Zug, die etwas zeigen, Ziel ≥ 90 %; häufigste nicht aufgelöste Wendungen) als Abschnitt in docs/zeigen.md; Test über alle Texte: jeder Zug regelgerecht, jeder Pfeil stimmt (0 Verstöße). Dann Regeln in zeigen.js nachschärfen; bekannte Lücke: „Sein Springer auf c6 greift deinen Bauern auf a7 und deine Dame auf d8 an.“ (Blickschule) ergibt keine Pfeile. Vor ready: main hereinholen, C/FASSUNG = main plus eins (check.mjs), Gate im Hintergrund (>10 min). Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978, playwright-core aus /mnt/c/ai/1x1/node_modules, chromium_headless_shell-1255.",
+  "next": "ZG.5 (ZG.4 bereit: tools/zeigen-abdeckung.mjs, Bericht in docs/zeigen.md, vollständig 61,7 % -> 68,9 %, 0 Verstöße). Erklärungen aus Daten mit eigener Folge (Widerlegung W.schritte, warum.json plan.f, Faustregeln, Musterkarten fz, Taktik-Folge) über dieselbe Vorführung (vorfuehrung/vorZeig in app.js) vorführen, Grund je Zug als Satz zum Zug; vorhandene Knöpfe wie „Zeig es“ nutzen die Schicht, kein zweiter Mechanismus. Dabei warumFrage in kette.js (Spur ru) die Stellung vor dem gefragten Zug an say() übergeben lassen (docs/zeigen.md, Abschnitt Abdeckung). Vor ready: main hereinholen, C/FASSUNG = main plus eins (check.mjs), Gate im Hintergrund und auf das Prozessende warten (TEST_RC/CHECK_RC in eigene, vorher geleerte Dateien). Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978, playwright-core aus /mnt/c/ai/1x1/node_modules, chromium_headless_shell-1255.",
   "round": {
-    "turns": 10,
-    "minutes": 15,
+    "turns": 75,
+    "minutes": 95,
     "account": "c3"
   }
 }

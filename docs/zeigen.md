@@ -1,0 +1,80 @@
+# Zeigen: jede Erklärung auch auf dem Brett
+
+Die Schicht `zeigen.js` (PLAN.md, Abschnitt 18) zerlegt jeden Coach-Text in Sätze und zeigt je Satz Felder, Figuren,
+Beziehungen als Pfeile und genannte Züge auf dem Brett. Grundsatz: nichts Falsches zeigen. Ein Zug erscheint nur, wenn er
+regelgerecht und eindeutig ist, ein Pfeil nur, wenn die Beziehung am Brett besteht; sonst bleibt höchstens das Feld markiert.
+Regeln, Grenzen und Hinweise für neue Texte folgen mit ZG.7.
+
+## Abdeckung (ZG.4)
+
+`tools/zeigen-abdeckung.mjs` läuft über alle festen Texte mit der Stellung, in der die App sie zeigt: Lektionen (Titel und
+Idee, Frage, Tipp, Erklärung, Gegnerkommentar, Hinweise zu anderen Zügen, Schluss), `warum.json` (warum und nicht vor dem
+Zug, Plan nach Zug und Antwort), Kofferpacken (Warum-Fragen aus `linien.json`, Stellung vor dem Zug, nach dem die Frage
+fragt), Notizen und Musterkarten aus `repertoire.json`, `begleiter.json` (Gegnerplan, Pläne), alle Sätze der geführten
+Blickschule und die festen Sätze der Widerlegung an den Beispielstellungen aus `widerlegung-wert.json`.
+Gezählt werden Sätze, die ein Feld oder einen Zug nennen. „Zeigt etwas“: das Brett markiert, zieht oder zeichnet etwas.
+„Vollständig“ ist strenger: jeder genannte Zug wird gespielt oder als „steht schon“ markiert, jede Beziehung bekommt einen
+Pfeil (verneinte Beziehungen wie „deckt e5 nicht mehr“ bewusst nicht), jede Umschreibung („nimmt auf d4“) wird ein Zug.
+`tests/zeigen-abdeckung.test.mjs` prüft über alle Texte: jeder Zug regelgerecht, jeder Pfeil stimmt (unabhängig über
+chess.js), 0 Verstöße, in jeder Übungsform mindestens 90 % „zeigt etwas“.
+
+Nachgeschärft nach der Liste (ZG.4, je Regel Tests in `tests/zeigen.test.mjs`): „er“ und Subjekt nach einem Zug, der schon
+auf dem Brett steht („Sf6. Er greift e4 an.“, „Mit ...c5 greift Schwarz deinen Bauern d4 an.“); Satz, der mit der Beziehung
+beginnt („Deckt e5.“, nicht bei Fragen); verneinte Beziehung ohne Pfeil; Plan einer Seite („Sf3, Lc4 und 0-0“, die andere
+Seite setzt aus, Kennzeichen Variante); Drohung und Plan des Gegners („Jetzt droht ...a6.“, „Gegen ...Db6“); Figur in
+Kurzform („den Sc6“); Ziel als Gattung, wenn genau eine Figur passt („Er greift die Dame an.“). Vorher: 61,7 % vollständig.
+Aussagekräftig ist die Zahl „vollständig“; „zeigt etwas“ ist fast immer erfüllt, weil jedes genannte Feld eine Marke bekommt.
+
+Offen für ZG.5: Die App zeigt die Kofferpacken-Fragen (`warumFrage` in `kette.js`) zur Stellung des Bretts, also nach Zug n;
+die Messung nimmt die Stellung vor dem Zug, nach dem die Frage fragt („Du spielst 8…e5“). Bis `warumFrage` diese Stellung an
+`say()` übergibt, sieht man dort weniger als hier gemessen. Ebenso beziehen sich Schluss und Idee einer Lektion oft auf Züge der
+ganzen Linie („Nach 5.0-0 Lc5 6.e5 …“), die in der Stellung des Schlusses oder der Grundstellung nicht spielbar sind.
+
+<!-- abdeckung:anfang -->
+Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs`: 13961 Texte, 22798 Sätze.
+
+- **Sätze mit Feld oder Zug, die etwas zeigen: 100,0 %** (9792 von 9793; Ziel ≥ 90 %).
+- Vollständig gezeigt (jeder genannte Zug gespielt oder als „steht schon“ markiert, jede Beziehung als Pfeil, jede Umschreibung als Zug): 68,9 % (6750 von 9793).
+- Verstöße (Zug nicht regelgerecht, Pfeil stimmt nicht am Brett): 0.
+
+| Übungsform | Sätze | mit Feld/Zug | zeigen etwas | vollständig |
+|---|--:|--:|--:|--:|
+| Lektion | 15930 | 6275 | 100,0 % | 75,9 % |
+| Warum | 441 | 294 | 100,0 % | 54,8 % |
+| Kofferpacken | 2972 | 2020 | 100,0 % | 50,1 % |
+| Repertoire | 698 | 325 | 100,0 % | 64,6 % |
+| Musterkarten | 43 | 31 | 100,0 % | 64,5 % |
+| Begleiter | 525 | 407 | 100,0 % | 73,5 % |
+| Blickschule | 1780 | 267 | 100,0 % | 80,1 % |
+| Widerlegung | 409 | 174 | 100,0 % | 42,5 % |
+
+Häufigste nicht aufgelöste Wendungen (□ = Feld, ZUG = Zug, N = Zahl; Teilsatz um die Stelle):
+
+| n | Wendung | Beispiel |
+|--:|---|---|
+| 167 | Zug: ZUG | Merke dir den Plan, nicht nur die Züge: Sbd2, Sf1, Sg3, dann d4 im richtigen Moment. |
+| 26 | Zug: ...□ | Der Läufer g5 gegen ...h6, ...g5, ...h5 gehört nur ins Repertoire, wenn du dein Spiel auf den Königsflügel gründen willst. |
+| 19 | Zug: ZUG und ZUG | Läufer f4 vor die Bauernkette, dann e3, c3, Sbd2 und Ld3. |
+| 16 | Beziehung: Er greift den Bauern □ an | Er greift den Bauern b6 an. |
+| 15 | Umschreibung: Er schlägt deinen Bauern auf □ | Er schlägt deinen Bauern auf e4. |
+| 15 | Zug: ZUG oder ZUG | Dein Plan: Tc1, Lb5 oder Ld3, Rochade, dann den Keil mit b5 weiterschieben. |
+| 14 | Beziehung: Er greift den Läufer □ an | Er greift den Läufer f4 an. |
+| 14 | Beziehung: Mit □ greifst du □ an | Mit b3 greifst du c4 an. |
+| 13 | Beziehung: Er deckt den Bauern □ | Er deckt den Bauern d5. |
+| 13 | Umschreibung: Schwarz tauscht auf □ und öffnet sich die c-Linie | Schwarz tauscht auf d4 und öffnet sich die c-Linie. |
+| 13 | Zug: □ und ZUG | Gegen 1...Sf6 2...c5 und ...Db6: der Springer nach b5. |
+| 13 | Zug: ZUG ZUG N | Nach 5.0-0 Lc5 6.e5 entsteht der Max-Lange-Angriff. |
+| 12 | Umschreibung: ZUG schlägt den Bauern auf □ | cxd4 schlägt den Bauern auf d4, besetzt das Zentrum und greift den Läufer auf c5 an. |
+| 12 | Zug: □ □ N | Sie entsteht auch nach 1.e4 c6 2.d4 d5 3.exd5 cxd5 4.c4. |
+| 12 | Zug: ZUG und ...□ | Englund-Gambit: gegen ...d6, ...Lc5 und ...f6. |
+| 11 | Beziehung: Er greift den Springer □ an | Er greift den Springer e5 an. |
+| 11 | Umschreibung: Er schlägt deine Dame auf □ | Er schlägt deine Dame auf d7. |
+| 11 | Zug: □ und ...□ | Fesselst du den Springer f6, spielt Schwarz oft ...h6 und ...g5. |
+| 10 | Zug: ZUG und | Der Überfall auf c2: ...Lf5 und ...Sb4. |
+| 9 | Beziehung: der □ deckt | Du drückst auf den Springer, der e5 deckt, sicherst deinen Läufer und baust mit c3 und d4 ein starkes Zentrum. |
+| 9 | Beziehung: Der Bauer □ greift □ an | Der Bauer e5 greift f6 an, …Sf6 verliert also eine Figur. |
+| 9 | Zug: ...□ und | Spielt er gegen dein London ...Sf6, ...c5 und ...Db6, deckst du b2 nicht. |
+| 9 | Zug: dann ...□ | Gegen Italienisch: ruhig stehen, dann ...d5. |
+| 9 | Zug: den dein Läufer seit ZUG nicht mehr deckt | Die Dame b6 greift den Bauern b2 an, den dein Läufer seit Lf4 nicht mehr deckt. |
+| 9 | Zug: ZUG □ N | Nach 3.Sd2 Sf6 4.e5 Sfd7 5.Ld3 c5 6.c3 Sc6 7.Sgf3 gilt: Schwarz hat f6 als Hebel, du hast d4 zu halten. |
+<!-- abdeckung:ende -->
