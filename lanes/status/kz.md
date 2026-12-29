@@ -343,5 +343,5 @@ Browser geprüft: Der Ablauf und die Knöpfe des kleinen Spiels sind unveränder
 
 ## Nächster Schritt
 
-KZ.12 ist bereit (aac894b). Weiter mit KZ.11 (c) Tagesplan für den großen Knopf (Hinweise im Beiblatt unter `next`), dann (d) Partie
+KZ.12 ist bereit (2ffc5b6, main hereingemergt, Konflikt in style.css gelöst: beide Regelblöcke behalten). Weiter mit KZ.11 (c) Tagesplan für den großen Knopf (Hinweise im Beiblatt unter `next`), dann (d) Partie
 mit Uhr, danach Browserprüfung für (a) bis (d) und KZ.11 abhaken.

@@ -1,6 +1,6 @@
 {
  "lane": "kz",
- "ready": "aac894b",
+ "ready": "2ffc5b6",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -10,8 +10,8 @@
  "questions": [],
  "next": "KZ.12 ist erledigt (aac894b). KZ.11 (c) Tagesplan (TASKS.md, Abschnitt KZ). Vorab beachten: plan() nimmt geplante Lektionen als erledigt an, ein Plantag kann also „Rätsel (gabel)“ nennen, obwohl gabel noch nicht gelernt ist – in aufgaben() bei leerer Liste mit h.thema auf alle gelernten Themen zurückfallen (erst dann BALD); fällige r|-Karten anderer Themen dürfen trotzdem zuerst kommen. Der große nächste Schritt (naechster() in kinder/ansicht.js) folgt dem Trainingsplan, wenn ein Turnier eingetragen ist: plan() aus kinder/turnier.js (über turnierPlan()) für heute; Bausteine der Reihe nach (lektion/regeln → Lektion, aufgaben → Rätsel mit h.thema, partie → Partie, wiederholung/leicht → passend), erledigte Bausteine des Tages im Stand merken, danach „Für heute bist du fertig“ (fester Satz). Rätsel gibt es schon: L.aufgaben(h) in kinder/lauf.js, h.thema beschränkt auf ein Thema; Kachel 'aufgaben' in LAEUFE. Danach (d) Partie mit Uhr (10 Minuten, abschaltbar auf der Elternseite); Browserprüfung 390×800 und 820×1180 am Ende für (a) bis (d). KZ.11 erst nach (d) abhaken.",
  "round": {
-  "turns": 55,
-  "minutes": 65,
+  "turns": 6,
+  "minutes": 8,
   "account": "c1"
  }
 }
