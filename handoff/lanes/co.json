@@ -1,16 +1,15 @@
 {
   "lane": "co",
-  "ready": "77ec1dc678",
-  "ready_base": "811ca3d",
+  "ready": "344535a",
+  "ready_base": "0648031",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "tools/stimme.mjs: feste Sätze der Coach-Partie aufnehmen, 2 Zeilen: im Import-Block `import {FEST as CO} from '../coachpartie.js';`, hinter den Faustregel-Zeilen `for(const t of Object.values(CO))if(!t.includes('{'))neu('co',t);` (weiter 29 Sätze ohne Platzhalter, nachgezählt nach CO.9: alle neuen Sätze aus CO.9 haben Platzhalter und bleiben stumm; 'Abgewichen bist du in Zug {nr}.' entfällt; davon 28 neu, 'Das ist der beste Zug.' gibt es schon in warum.js)",
-    "optional – tests/te.test.mjs TE.10 (Spur te) und sw.js: coachpartie.js lädt warum.js erst bei Bedarf (import() nur mit quellen.warum), TE.10 bleibt grün; offline fehlen nach einem Fassungswechsel nur die Gründe aus warum.js. Wer das will: TE.10 lockern und 'warum.js' in die sw.js-Liste F (1 Zeile Test, 1 Eintrag).",
-    "sw.js: 'vorrat.js' neu in der Dateiliste F (coachpartie.js importiert es fest; schon im ready-Commit). Fassung C zieht der Integrator."
+    "tools/stimme.mjs: feste Sätze der Coach-Partie aufnehmen, 2 Zeilen: im Import-Block `import {FEST as CO} from '../coachpartie.js';`, hinter den Faustregel-Zeilen `for(const t of Object.values(CO))if(!t.includes('{'))neu('co',t);` (jetzt 33 Sätze ohne Platzhalter, nachgezählt nach CO.5: neu kNichts, wennZieh, selbst, selbstEnde; davon 32 neu, 'Das ist der beste Zug.' gibt es schon in warum.js)",
+    "optional – tests/te.test.mjs TE.10 (Spur te) und sw.js: coachpartie.js lädt warum.js erst bei Bedarf (import() nur mit quellen.warum), TE.10 bleibt grün; offline fehlen nach einem Fassungswechsel nur die Gründe aus warum.js. Wer das will: TE.10 lockern und 'warum.js' in die sw.js-Liste F (1 Zeile Test, 1 Eintrag)."
   ],
   "questions": [],
-  "next": "CO.5 Vertiefen an jeder Stelle (TASKS.md CO.5): nach jeder Erklärung dieselbe Zeile „Warum?“ (Kette: Folge, verlockende Züge, Rangliste), „Andere Variante“, „Was wäre, wenn …“ (eigenen Zug aufs Brett, prüfen lassen), „Selbst spielen“, „Weiter“ – als Funktion (z. B. vertiefen(ctx, stelle, quellen) in coachpartie-lauf.js), die auch andere Abläufe rufen können; in coachLauf/fallenLauf nach dem Urteil einbauen; jedes Angebot kehrt zur Stelle zurück. Quellen dafür: Vorrat zuerst (q.wert/q.vorrat aus vorratQuellen, eingebaut über mitVorrat in app.js coLauf; Gründe r und Fallen fa des Vorrats sind noch nicht genutzt – Kandidat für „Warum?“ über Vo.einordnen), sonst Rechnung. Danach CO.6 (abschluss.karten verbuchen; Heute-'fällig' hängt bis dahin an Kofferpacken), CO.7 Browserprüfung (python3 -m http.server 8981 --bind 127.0.0.1, Playwright aus ~/.npm/_npx/fd3bca3c548369c0/node_modules, 390×844). TE.7 hat jetzt eine feste Obergrenze (200 kB), nichts mehr nachziehen. Vor ready main hereinholen.",
+  "next": "CO.6 Lernstand und Abwechslung (TASKS.md CO.6): gesehene und bestandene Varianten merken über vorhandene Karten (lernen.js/kette.js ansehen, wie Kofferpacken Karten führt; abschluss().karten = z|<epd>|<SAN> und abschluss().gesehen = schluessel(fen,SAN) aus coachpartie.js runde, fallenLauf liefert bestanden je Variante), Ungesehenes zuerst (opt.gesehen an coachLauf/fallenLauf aus dem Lernstand statt nur aus dem Lauf), Verfehltes kommt als Karte wieder, je System Übersicht „8 von 14 Varianten gesehen, 5 sicher“ (Zahl der Varianten: Gegnerzüge mit Anteil im Baum/Vorrat des Systems – festlegen und begründen); Heute-Baustein heuteItems: 'fällig' dann aus dem eigenen Lernstand statt Kofferpacken. Antwortart für docs/kompetenz.md unter wiring. app.js liegt in KERN (TE.7, 200 kB fest): dort nur Zeichen, Logik in coachpartie*.js. Danach CO.7 Browserprüfung (python3 -m http.server 8981 --bind 127.0.0.1, Playwright aus ~/.npm/_npx/fd3bca3c548369c0/node_modules, 390×844; dabei die CO.5-Zeile nach jedem Zug prüfen: Klick „Weiter“ je Zug zumutbar?), CO.8 Doku (docs/coachpartie.md inkl. CO.5-Sätze). Vor ready main hereinholen; bei tests/te.test.mjs Fassung von main.",
   "round": {
     "turns": 45,
     "minutes": 40,
