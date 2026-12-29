@@ -97,15 +97,16 @@ export async function abwaegenZeigen(ctx,A,opt={}){const {B:Br,choose,alive}=ctx
 // wie in der Coach-Partie (Plan im ersten Satz), dann abwaegenZeigen. „Mit {stark} weiter“: der stärkere Zug steht auf dem Brett, du spielst
 // die eigenen Züge seiner Folge selbst (der Coach antwortet mit der Folge; ein anderer Zug: der Coach zeigt den Zug der Folge), dann zurück zur
 // Stelle, der Planzug wird genannt („Hier spielst du d3.“); Baum bzw. Karte gehen mit ihm weiter (nach dem stärkeren Zug kennt der Baum keine
-// Stellung). Feste Sätze: FEST.selbst, selbstEnde. opt = {rng, last (letzter Zug vor der Stelle)} -> {wahl:'plan'|'stark', gefragt, richtig (Züge der Folge)}
-export async function abwaegenUeben(ctx,A,zug,opt={}){const {B:Br,ask,acts,choose,pause,alive}=ctx,{sag}=aufbau(ctx,{}),T=A.text,side=A.fen.split(' ')[1];
+// Stellung). Feste Sätze: FEST.selbst, selbstEnde. opt = {rng, last (letzter Zug vor der Stelle), sag (ST.2: Sprecher des Laufs, sprecher(ctx); ohne ihn
+// ein eigener), einmal (Stimme von „Dein Zug?“ über das Gedächtnis des Laufs)} -> {wahl:'plan'|'stark', gefragt, richtig (Züge der Folge)}
+export async function abwaegenUeben(ctx,A,zug,opt={}){const {B:Br,ask,acts,choose,pause,alive}=ctx,sag=opt.sag||aufbau(ctx,{}).sag,einmal=opt.einmal||(v=>v),T=A.text,side=A.fen.split(' ')[1];
  const kopf=zug==A.plan?[Co.FEST.plan,T.mehr]:[Co.FEST.bester,Co.fuell(Co.FEST.planStark,{plan:A.plan}),T.bringt];for(const t of kopf)sag(t,'good');
  const wahl=await abwaegenZeigen(ctx,A,{sag,schon:kopf.join(' '),rng:opt.rng,last:opt.last,absicht:!!opt.absicht});let gefragt=0,richtig=0;
  if(wahl!='stark')return{wahl,gefragt,richtig};
  const c=new Chess(A.fen),m0=c.move(A.stark);Br.set(c.fen(),{side,last:m0});let zg=sag(Co.FEST.selbst);
  for(const san of A.folge){const m=zugVon(c.fen(),san);if(!m)break;
   if(c.turn()!=side){await pause(650);alive();c.move(m.san);Br.set(c.fen(),{side,last:m});continue}
-  gefragt++;ask(`Dein Zug? (Zug ${c.fen().split(' ')[5]})`,'',zg?null:DEIN_ZUG);zg=true;   // ST.2: FEST.selbst hat zum Zug aufgefordert, „Dein Zug?“ nur in der Schrift
+  gefragt++;ask(`Dein Zug? (Zug ${c.fen().split(' ')[5]})`,'',zg?null:einmal(DEIN_ZUG));zg=true;   // ST.2: FEST.selbst hat zum Zug aufgefordert, „Dein Zug?“ nur in der Schrift
   acts(ctx.hint?[[KNOPF.tipp,()=>ctx.hint(m.from)]]:[]);
   const r=await ctx.input(side);alive();Br.can=null;acts([]);ask('');
   if(r?.m?.san==m.san)richtig++;else sag(Co.fuell(Co.FEST.zeigen,{best:m.san}),'trap');
@@ -205,6 +206,8 @@ function aufbau(ctx,quellen){const de=ctx.de||(t=>t),schon=new Set,
   sag=(t,cls='',v)=>{const d=deText(t,de);let w=v!==undefined?v:FESTE.has(t)?t:TAFEL.has(t)?d:sprechfassung(d);if(v===undefined&&w&&!schon.has(w))w=ohneSchon(w,schon);if(w&&schon.has(w))w=null;else if(w)schon.add(w);ctx.say(d,cls,w);return!!w};
  const ton=new Map,begleite=ctx.begleite?(f,sans)=>{const a=ctx.begleite(f,sans)||[];for(const b of a)if(b?.t)ton.set(b.t,b);return a}:quellen.begleite;
  return{sag,ton,q:{...quellen,begleite},neueRunde:()=>schon.clear()}}
+// ST.2: ein Sprecher für einen ganzen Lauf außerhalb der Coach-Runde (Sparring): feste Sätze der Abwägung höchstens einmal je Lauf
+export const sprecher=ctx=>aufbau(ctx,{}).sag;
 const kopf=(talk,titel,sub)=>{if(talk)talk.innerHTML=`<div class="bm"><h3>${esc(titel)}</h3><div class="sub">${esc(sub)}</div></div>`};
 // Abschluss: je Abweichung ein Satz (Zug, was geschah, was richtig war), welche Stellen als Karten wiederkommen, worin die Falle bestand
 // (der letzte Satz ist das Ergebnis)

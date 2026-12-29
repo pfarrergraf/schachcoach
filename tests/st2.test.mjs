@@ -251,3 +251,24 @@ test('ST.2: Zug mitten im Clipstart – neuer Satz spricht zu Ende, jeder Clip h
    assert.equal(q,'still',`Zug ${d} ms nach Clipstart: Ton hängt`);assert.deepEqual(fertig,['Das ist die Italienische Partie.'],`${d} ms`);
    await zz(20);assert.equal(an.filter(x=>x).length,an.filter(x=>!x).length,`${d} ms: Beginn und Ende je Clip ${an}`);assert.equal(an.at(-1),false)}}
  finally{V.opt.spricht=V.opt.onseg=null;V.opt.on=false;globalThis.fetch=alt.fetch;globalThis.Audio=alt.Audio;URL.createObjectURL=alt.c;URL.revokeObjectURL=alt.r}});
+
+// Nachprüfung ST.2: abwaegenUeben baute je Aufruf einen eigenen Sprecher; zwei Abwägungen in einem Lauf sprachen FEST.selbst, selbstEnde
+// und abwFrage zweimal. Mit den heutigen Tafeldaten kommen im Sparring keine zwei Abwägungen in einem Lauf vor (die Tafelstellungen liegen
+// auf getrennten Wegen); geprüft ist darum abwaegenUeben mit dem Sprecher des Laufs und, im Quelltext, dass baumSparring ihn weitergibt.
+test('ST.2 Abwägung: zwei Abwägungen mit dem Sprecher eines Laufs sprechen die festen Sätze einmal; „Dein Zug?“ über das Gedächtnis des Laufs',async()=>{
+ const {sprecher}=await import('../coachpartie-lauf.js');
+ const P='e4 e5 Nf3 Nc6 Bc4 d6 c3 Bg4'.split(' '),c=new Chess;P.forEach(z=>c.move(z));const T=Co.ABWAEGEN[c.fen().split(' ').slice(0,4).join(' ')],A=Co.abwaegung(c.fen(),{},T?.plan);assert.ok(A?.stark,'Abwägung fehlt');
+ const ctx=selbstCtx(f=>{const g=new Chess(f),z=A.folge.find(s=>{try{return new Chess(f).move(s)}catch{return false}});return z||g.moves()[0]},l=>l.find(x=>x[1]=='stark')?'stark':undefined);
+ const sag=sprecher(ctx),gesprochen=new Set,einmal=v=>v&&!gesprochen.has(v)?(gesprochen.add(v),v):null;
+ for(let i=0;i<2;i++){const r=await abwaegenUeben(ctx,A,A.stark,{rng:()=>0,sag,einmal});assert.equal(r.wahl,'stark');assert.ok(r.gefragt>0)}
+ for(const f of [Co.FEST.selbst,Co.FEST.selbstEnde,Co.FEST.abwFrage]){const S=ctx.log.filter(x=>x.art=='say'&&x.t==f);
+  assert.equal(S.length,2,f);assert.deepEqual(S.map(x=>x.v),[f,null],f)}
+ // erste Abwägung: FEST.selbst fordert zum Zug auf; zweite: FEST.selbst stumm, „Dein Zug?“ spricht einmal (Gedächtnis des Laufs)
+ const D=ctx.log.filter(x=>x.art=='ask'&&x.t.startsWith('Dein Zug?')).map(x=>x.v);assert.deepEqual(D.filter(Boolean),['Dein Zug?']);
+ // ohne Sprecher des Laufs bleibt es wie bisher: jede Abwägung für sich
+ const c2=selbstCtx(f=>{const g=new Chess(f),z=A.folge.find(s=>{try{return new Chess(f).move(s)}catch{return false}});return z||g.moves()[0]},l=>l.find(x=>x[1]=='stark')?'stark':undefined);
+ for(let i=0;i<2;i++)await abwaegenUeben(c2,A,A.stark,{rng:()=>0});
+ assert.deepEqual(c2.log.filter(x=>x.art=='say'&&x.t==Co.FEST.selbst).map(x=>x.v),[Co.FEST.selbst,Co.FEST.selbst]);
+ // Sparring: ein Sprecher je Lauf, „Dein Zug?“ über dessen einmal
+ const B=fs.readFileSync(new URL('../baum.js',import.meta.url),'utf8');
+ assert.match(B,/abwSag\?\?=L\.sprecher\(ctx\);await L\.abwaegenUeben\(ctx,A,m\.san,\{[^}]*sag:abwSag,einmal\}\)/)});
