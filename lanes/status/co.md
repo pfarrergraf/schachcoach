@@ -58,6 +58,14 @@
 - Vorrat (Spur vr, Antwort 29.12.): wird als Quelle `wert` übergeben – die Werte kommen an einer Stelle herein
   (`zeilen()` in `coachpartie.js`: erst `wert`, dann `rechne`); gerechnet wird nur, was der Vorrat nicht kennt.
 
+- **CO.4 erledigt** (2744310): Gruppenseite unter „Üben“ zuerst „Mit dem Coach spielen“ (`coachLauf` ab Zug 1 des Systems), darunter
+  das Kofferpacken als „Linien festigen“ (Überschrift „Auswendig lernen“ entfällt). Brücke Gruppe → System fest in `coachpartie.js`
+  (`SYSTEM_DER_GRUPPE`: london, ital, caro, slav, bdrachen; Test gegen `lessons.js` und `repertoire.json`). „Selbst üben“ jetzt am
+  Ende **jeder** Lektion (alle 144 Zeilen geben eine Übung; ohne Falle spielt der Coach die Gegenseite, Kopf ohne „Falle“, kein
+  „Nächste Variante?“-Satz). „Heute“: Baustein Coach-Partie (`Co.heuteItems`, `typ:'coach'`, 240 s, ab 15 min Budget, höchstens
+  einer), Quellen an einer Stelle (`coQuellen` in `app.js`). app.js +11/−7 (zusammen mit CO.3 18 von 40). 5 Tests
+  (`tests/coachpartie-einstieg.test.mjs`). main (CO.9) hereingeholt, Gate grün (872, check ok).
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Fallen-Runde: TASKS nennt „Er kann auch anders angreifen. Nächste Variante?“; da kein Satz eine Person nennen darf
@@ -83,9 +91,13 @@
 - Autopilot: Zug des Systems = häufigster eigener Zug in den Geschwisterstellungen (andere Gegnerantworten auf denselben
   Zug), mindestens zwei; nur als Zusatz zu `ungenau`/`fehler`.
 
+- CO.4 „fällig“ für den Heute-Baustein: solange CO.6 keinen eigenen Lernstand bringt, ist ein System fällig, wenn eine seiner
+  Kofferpacken-Linien fällig ist. `ander` (Gegen Nebenzüge) hat keine Lektionsgruppe und darum keinen Einstieg auf der
+  Gruppenseite. „Mein Repertoire“ als Baum (`baum.js`) bleibt unberührt; der Einstieg je System ist die Gruppenseite.
+- CO.9 kam während CO.4 auf main („vor CO.4“); CO.4 war da schon fertig. CO.9 ist der nächste Punkt.
+
 ## Nächster Schritt
 
-CO.4 Einstiege: in „Mein Repertoire“ (app.js `bmKnopf`/Baum-Menü) „Mit dem Coach spielen“ als erster Weg je System
-(`coachLauf(ctxB(), {system}, quellen)`), Kofferpacken als „Linien festigen“ darunter; „Selbst üben“ am Ende von Lektionen
-(Fallen-Lektionen haben es schon); Baustein in „Heute“ über die vorhandene Bausteine-Schnittstelle (`plan.js` nur als wiring).
-app.js-Budget: noch 33 von 40 Zeilen.
+CO.9 Fallen-Runde vertiefen (TASKS.md CO.9, a bis f): Grund zu jedem richtigen Zug (Lektion, Folge, Warum, Begleiter), Absicht/Drohung
+nach jedem Gegnerzug, Runde bis zum Ergebnis der Folge weiterspielen, Folge auf dem Brett mit Grund bei einem Fehler, Abschluss je
+Abweichung in einem Satz, neuester Satz ganz sichtbar. Danach CO.5.
