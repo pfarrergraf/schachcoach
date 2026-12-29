@@ -52,7 +52,7 @@ test('KZ.5 Leichter und Schwerer gehen immer, ganze Stufen, gespeichert, zwische
 const DAME='r3k3/8/8/8/8/8/8/3QK3 w - - 0 1';
 test('KZ.5 Warnung vor einem groben Fehler: Grund, Felder auf dem Brett, Zurücknehmen stellt die Stellung wieder her',async()=>{const st=speicher({[Zu.sk(K.STAND)]:STAND()});
  const b=buehne({st,fen:DAME,zuege:[{san:'Qa4'},{wahl:KN.zurueck},{knopf:KN.aufhoeren}]});await L.spielen(b.h);
- const w=b.log.say.find(x=>x[1]==='trap');assert.ok(w,'gewarnt');assert.doesNotMatch(w[0],/[a-h][1-8]/,'der Grund, nicht der bessere Zug');
+ const w=b.log.say.find(x=>x[1]==='trap');assert.ok(w,'gewarnt');assert.equal(typeof w[0],'string','Text je Altersgruppe aufgelöst');assert.doesNotMatch(w[0],/[a-h][1-8]/,'der Grund, nicht der bessere Zug');
  assert.ok(b.log.hints.some(x=>x.length),'Felder markiert');assert.equal(b.log.fens.at(-1),DAME,'zurückgenommen');assert.deepEqual(b.log.choose[0],[KN.zurueck,KN.weiter])});
 
 test('KZ.5 Warnung abstellbar (gespeichert) und höchstens dreimal je Partie',async()=>{let st=speicher({[Zu.sk(K.STAND)]:STAND()});
@@ -74,7 +74,7 @@ test('KZ.5 Was will er? in der Partie',async()=>{const b=buehne({fen:'1r2k3/8/8/
 
 test('KZ.5 Probewarnung in der Form von warnung(): Matt zugelassen, Dame, Figur verloren; sonst null',()=>{
  const m=L.probeWarnung('rnbqkbnr/pppp1ppp/8/4p3/8/5P2/PPPPP1PP/RNBQKBNR w KQkq - 0 2','g2g4');assert.equal(m.art,'matt');assert.deepEqual(m.felder,['d8','h4']);
- assert.equal(L.probeWarnung(DAME,'d1a4').art,'dame');
+ const d=L.probeWarnung(DAME,'d1a4');assert.equal(d.art,'dame');assert.deepEqual(d.text,{k8:P.warn.dame},'Text in der Form der Schnittstelle');
  const n=L.probeWarnung('1r2k3/8/8/8/8/8/8/2N1K3 w - - 0 1','c1b3');assert.equal(n.art,'haengt');assert.deepEqual(n.felder,['b3']);
  assert.equal(L.probeWarnung(DAME,'d1d2'),null);
  for(const t of Object.values(P.warn))assert.doesNotMatch(t,/[a-h][1-8]|\d/)});

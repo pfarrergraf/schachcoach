@@ -222,10 +222,10 @@ const mitZug=(fen,u)=>{const C=new Chess(fen);return uciZug(C,u)?C:null};
 
 // Probe für G.warnung (KG.2) in derselben Form {art, felder, text}: Matt in einem zugelassen, Dame verloren, Figur verloren (vermeidbar)
 export function probeWarnung(fen,uci){const C=mitZug(fen,uci);if(!C||C.isGameOver())return null;const nach=C.fen();
- const l=G.einschaetzen(nach),m=l.find(x=>x.matt);if(m)return{art:'matt',felder:[m.von,m.nach],text:PSATZ.warn.matt};
+ const l=G.einschaetzen(nach),m=l.find(x=>x.matt);if(m)return{art:'matt',felder:[m.von,m.nach],text:{k8:PSATZ.warn.matt}};
  const d=l.filter(x=>x.flags.includes('c')&&C.get(x.nach)?.type==='q'&&x.netto>=3).sort((a,b)=>b.netto-a.netto)[0];
- if(d)return{art:'dame',felder:[d.nach],text:PSATZ.warn.dame};
- if(G.geschenkt(fen,uci)){const b=l.filter(x=>x.flags.includes('c')).sort((a,b)=>b.netto-a.netto)[0];return{art:'haengt',felder:b?[b.nach]:[uci.slice(2,4)],text:PSATZ.warn.haengt}}
+ if(d)return{art:'dame',felder:[d.nach],text:{k8:PSATZ.warn.dame}};
+ if(G.geschenkt(fen,uci)){const b=l.filter(x=>x.flags.includes('c')).sort((a,b)=>b.netto-a.netto)[0];return{art:'haengt',felder:b?[b.nach]:[uci.slice(2,4)],text:{k8:PSATZ.warn.haengt}}}
  return null}
 
 // Was will er? Seine beste Drohung in der Stellung, in der das Kind am Zug ist → {art, pfeil?}
@@ -283,7 +283,7 @@ export const spielen=h=>{const st=speicher(h),S=h.S,stand0=lesen(st),p=partieSta
    const m=(()=>{try{return C.move(r.m.san)}catch{return null}})();if(!m){zeige();continue}
    const uci=m.from+m.to+(m.promotion||''),e={fen:vor,uci};
    if(warnen&&warnungen<WARN_MAX&&!C.isCheckmate()){const w=await (G.warnung??probeWarnung)(vor,uci);c.alive();
-    if(w){warnungen++;B.hint(w.felder||[]);c.say(w.text||PSATZ.warn.haengt,'trap');
+    if(w){warnungen++;B.hint(w.felder||[]);c.say(tx(w.text,h.gruppe)||PSATZ.warn.haengt,'trap');
      const v=await c.choose([[PKNOPF.zurueck,'z',1],[PKNOPF.weiter,'w']]);c.alive();B.hint([]);
      if(v==='z'){C.undo();zeige();verlauf.push({fen:vor,uci,zurueckgenommen:true});continue}e.warnung=w.art}}
    if(verlauf.at(-1)?.zurueckgenommen&&verlauf.at(-1).fen===vor)e.zurueck=true;
