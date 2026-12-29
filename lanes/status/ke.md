@@ -2,7 +2,7 @@
 
 ## Ergebnis (30.12.)
 
-Commit 0ed7448. Nur London; Hauptfilm (z, buch, start) unverändert, damit
+Commits 0ed7448 und 2c5f887 (ready). Nur London; Hauptfilm (z, buch, start) unverändert, damit
 rechenQuelle und mu-londonAbgleich gleich bleiben. Keine Lehrtexte.
 
 - abweichungen: die drei häufigsten schwarzen Abweichungen ab 2.Lf4 auf
@@ -22,6 +22,9 @@ rechenQuelle und mu-londonAbgleich gleich bleiben. Keine Lehrtexte.
   main). muStelle markiert die FEN, die mit mu byte-identisch ist (geht). Neu
   gerechnet ist das mu-Gegenstück gehtNicht (h3 statt h4): Lxh7+ −511 cp. Die
   mu-FEN stehen fest im Generator; nur der Test liest muster.json.
+- stat: zusätzlich art=abweichung an der Kernstellung 1.d4 d5 2.Lf4.
+- linienSha256 hasht nur Kennung und Züge der London-Linien; Textänderungen
+  anderer Spuren an linien.json färben main nicht rot.
 - Cache: ~/.local/share/schachcoach/kurse/ke-london-abw.json (48 Suchen,
   8 Fäden, nice 15). Fortsetzen mit `--abweichungen <cache>`.
 
@@ -34,15 +37,18 @@ rechenQuelle und mu-londonAbgleich gleich bleiben. Keine Lehrtexte.
 
 ## Offen
 
+- Fallen-Häufigkeit: beide London-Fallenstellungen fehlen in human.json (n=0).
+  london-greek liegt bei Halbzug 21, außerhalb der 16 Halbzüge in human.json;
+  london-queen-trap (Halbzug 14) ist nicht erfasst. ke-liefern verlangt Häufigkeit:
+  nächste Scheibe.
 - KE.2–KE.5 für die übrigen 19 Eröffnungen. TASKS.md bleibt deshalb unabgehakt.
-- Beobachtung: stat[0] (art kern) trägt die EPD nach 1.d4 Sf6 2.Lf4 (Hauptfolge),
-  nicht k.kern (1.d4 d5 2.Lf4). Wenn sf die Kernstellung zählen soll, gehört hier
-  k.kern hin; die Daten sind unverändert, weil sf darauf baut.
 
 ## Nächster Schritt
 
-Übrige 19 Eröffnungen in einem fortsetzbaren Sammelskript, das alle Hauptfolgen
-in einem Lauf rechnet: zuerst Kandidaten aus linien.json und, falls sinnvoll,
-dem Meister-Explorer (gecacht), Herkunft je Halbzug; dann Rechnung nach KE.3
-und Abweichungen nach KE.4 mit denselben Regeln wie London. Zwischenstand unter
-~/.local/share/schachcoach/kurse/. Native Engine mit höchstens 8 Fäden, nice 15.
+Je Seite eine Falle mit belegter Häufigkeit im 16-Halbzug-Fenster suchen.
+Regel: Knoten mit n ≥ 100 auf Kernfolge, Hauptfolge und den drei
+Abweichungslinien; ein Zug mit echtem Anteil, der in Tiefe 22 mindestens
+10 Punkte verliert. Dann Strafe, Verteidigung und gesund in Tiefe 26 wie
+bisher, als zusätzliche fallen-Einträge. Ohne Kandidaten: Regel und Befund
+melden. Erst danach die übrigen 19 Eröffnungen in einem fortsetzbaren
+Sammelskript unter ~/.local/share/schachcoach/kurse/. Höchstens 8 Fäden, nice 15.
