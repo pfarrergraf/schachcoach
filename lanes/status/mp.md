@@ -47,6 +47,20 @@
   Blattinhalt), dazu ein CLI-Lauf mit echtem Stockfish (übersprungen, wenn keiner da ist), Ausgabe ohne Text aus dem Ton.
 - Gate grün: 1428/1428, `node tools/check.mjs` ohne Fehler (3 Hinweise wie auf main).
 
+- MP.5 erledigt (bereit 9e9518b). `tools/mitdenken.py pruefen`: reiner Kern `pruefe(z, antwort, paket)` gegen
+  `zuordnung.json` (ohne neue Engine-Suche): jede Stelle mit Gesagtem genau einmal, stille Stellen und `nachher` nie,
+  gespielter Zug als Zug verglichen, höchstens zwei Ursachen, Zitat wörtlich im Wortlaut des Satzes dieser Stelle (Leerraum
+  und NFC angeglichen, an Wortgrenzen), `besser` unter den besten Engine-Zügen und besser als der gespielte, Züge im Satz
+  möglich (Stellung oder Nullzug, nur eindeutige Zugmarken, kein Englisch); Engine-Regeln: `nicht_getraut` nur mit
+  `besser`, `richtig_gedacht` nicht ab Verlust 10, `nicht_gesehen` nur bei ernster Drohung oder Verlust ab 10.
+  Ganz angenommen → `angenommen.json`, sonst Gründe in `pruefung.json` (Angenommenes bleibt). Geänderte Antwort wird ohne
+  `--neu` neu geprüft, kaputte zurückgewiesen. `zusammenfassen()` → `denken.json` (Muster ab drei Belegen, neueste 60
+  Stellen); `meine.py` legt es bei `profil` als Feld `denken` ins Profil und sofort über `denken_ins_profil()`.
+  Arbeitsblatt-Anweisung an die Regeln angeglichen.
+- Test `tests/mp5.test.mjs`: jede Regel mit Grund, Matt-Stelle ohne Engine-Befund, Zusammenfassung 2 gegen 3 Belege,
+  CLI-Läufe (Codezaun, Zurückweisung, Neuprüfung, Profil, Ausgabe ohne Zitate), Profil-Neubau behält `denken`.
+- Gate grün: 1452/1452, `node tools/check.mjs` ohne Fehler (3 Hinweise wie auf main).
+
 ## Nächster Schritt
 
-MP.5 `pruefen` (siehe Beiblatt `next`).
+MP.6 (siehe Beiblatt `next`).
