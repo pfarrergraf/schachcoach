@@ -403,7 +403,7 @@ Auch in diesen Zweigen wird die stärkste Fortsetzung zuerst gespeichert, danebe
 Keine Aussage über Häufigkeit; alle zehn Beispiele sind konstruierte legale Übungsstellungen.
 
 London-Abgleich: Hauptfilmquelle yh8eWsbQ,
-Zugfolgen-SHA-256 59a928af21cc1d53f0edc7a88a36b9a6f0183b774e78ab9a565a6e558f9d9cab.
+Zugfolgen-SHA-256 225d9f4c2a1a1615438af6d3d73be612e1b09ef84b96f2d9d8cca0b7e58ed621.
 Zusätzliche London-Abweichung; nicht Stellung der gewählten Meisterpartie. Kein Beleg für ihre Häufigkeit.
 Das h7-Muster benötigt daher einen eigenen Abweichungsteil bei KE/KA, keine Änderung der Meisterpartie.
 
