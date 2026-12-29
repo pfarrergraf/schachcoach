@@ -4,7 +4,9 @@
 // unterschied(hier,dort) -> der sichtbare Unterschied als Liste von Feldern mit einem Satz je Eintrag (höchstens drei).
 // gruende(D,B,id) -> Merkmal, warum der Zug jetzt geht, und je Verwandter beide Gründe, aus unterschied.json (D; RU.2).
 import {Chess} from './chess.js';
-import {positionen,finde} from './baum.js';
+import {positionen,finde,baum,musterKarte,ZW_OHNE} from './baum.js';
+import {de} from './explain.js';
+import {sentences,moveParts} from './voice.js';
 import * as Bg from './begleiter.js';
 import * as Wl from './widerlegung.js';
 import * as Wa from './warum.js';
@@ -128,12 +130,13 @@ const ziel=m=>m.flags.includes('e')?m.to[0]+m.from[1]:m.to;
 export function zwischen(a,b){const ax=a.charCodeAt(0)-97,ay=+a[1]-1,bx=b.charCodeAt(0)-97,by=+b[1]-1,dx=Math.sign(bx-ax),dy=Math.sign(by-ay),o=[];
  if(!(ax==bx||ay==by||Math.abs(bx-ax)==Math.abs(by-ay)))return o;for(let x=ax+dx,y=ay+dy;x!=bx||y!=by;x+=dx,y+=dy)o.push(String.fromCharCode(97+x)+(y+1));return o}
 
-// Feste Sätze. Der Zug ({zug}, englische SAN; Anzeige übersetzt mit de()) steht am Satzanfang oder am Satzende.
+// Feste Sätze. Der Zug ({zug}, englische SAN; Anzeige übersetzt mit de()) steht am Satzanfang oder allein nach einem Doppelpunkt
+// (RU.6: so setzt die Stimme festen Satz und Zugansage zusammen; ein Zug in der Satzmitte bliebe stumm).
 export const SATZ={
  // Merkmal: woran man die Stellung erkennt (verrät den eigenen Zug nicht)
  mStart:'Die Partie beginnt, du hast Weiß.',
- mZug:'Sein letzter Zug war {zug}.',
- mTeil:'Sein letzter Zug {zug} {teil}.',
+ mZug:'{zug} war sein letzter Zug.',
+ mTeil:'Sein letzter Zug: {zug} {teil}.',
  mSchach:'Er hat dir gerade Schach gegeben.',
  mGeschlagen:'Er hat gerade {ein} geschlagen.',
  mFigur:'Er hat gerade mit {dat} gezogen.',
@@ -162,7 +165,6 @@ export const SATZ={
  hWeg:'{zug} geht hier nicht: Auf {f} steht {kein}.',
  hBesetzt:'{zug} geht hier nicht: Auf {f} steht schon eine eigene Figur.',
  hGesperrt:'{zug} geht hier nicht: Der Weg über {f} ist versperrt.',
- folge:'Es folgt {folge}.',
 };
 
 // Kontext einer Stellung mit eigenem Zug: {fen, san, m, p:{fen,san,m} (Stellung vor seinem letzten Zug), g:{…} (vor deinem letzten Zug)}
@@ -257,7 +259,7 @@ export function grundSaetze(fen,zt,g,wo,san0=null){const m=zugIn(fen,zt),san=m?.
   return{saetze:[fuell(x.t=='weg'?(H?SATZ.hWeg:SATZ.dWeg):x.t=='besetzt'?(H?SATZ.hBesetzt:SATZ.dBesetzt):(H?SATZ.hGesperrt:SATZ.dGesperrt),{zug:san,f:x.f,kein:KEIN[x.a]})]}}
  const [cp,f]=g,o=[fuell(entsch(cp)?(H?SATZ.hEntscheidend:SATZ.dEntscheidend):(H?SATZ.hKostet:SATZ.dKostet),{zug:san,cp:Wl.bauern(cp)})];
  const F=f?folgeVon(fen,zt,f.split(' ')):null;
- if(F?.san.length){o.push(fuell(SATZ.folge,{folge:F.san.join(' ')}));if(F.ergebnis.art!='nichts')o.push(F.ergebnis.satz)}
+ if(F?.san.length&&F.ergebnis.art!='nichts')o.push(F.ergebnis.satz);   // die Folge selbst zeigt das Brett (Spieler und Zug je Schritt)
  return F?{saetze:o,folge:F.san,ergebnis:F.ergebnis.art!='nichts'?F.ergebnis.satz:null}:{saetze:o}}
 
 // Alles zu einer Stellung (Knoten-ID) aus den Daten D (unterschied.json): {merkmal, jetzt:[Satz], verwandte:[{…verwandte(), dortHier, hierDort}]}.
@@ -275,21 +277,21 @@ export function gruende(D,B,id){const S=stellungen(B),a=S.ix.get(id),E=a&&D?.[B.
 export const KARTE={
  frage:'Dein Zug. Welcher Zug setzt das Muster jetzt um?',
  richtig:'Richtig.',
- gesucht:'Gesucht war {zug}.',
- auch:'{zug} geht hier auch, das Muster ist aber {soll}.',
+ gesucht:'Gesucht war: {zug}.',
+ auch:'{zug} geht hier auch. Das Muster ist aber: {soll}.',
  aehnlich:'{zug} ist der Zug aus einer ähnlichen Stellung.',
  dann:'So geht es weiter.',
- dannZug:'Dann kommt {zug}.',
+ dannZug:'Dann kommt: {zug}.',
  zeige:'Sieht fast gleich aus, aber hier ist ein anderer Zug richtig.',
- dortZug:'Hier spielst du {zug}.',
+ dortZug:'Hier spielst du: {zug}.',
  zurueck:'Zurück zur Karte.',
  // RU.10: Urteil über den gespielten Zug (vor dem Abstand), was er zulässt, Spieler je Zug der Folge
  spielbar:'{zug} ist spielbar.',
  ungenau:'{zug} ist ungenau.',
  fehler:'{zug} ist ein Fehler.',
- laesst:'Damit lässt du {zug} zu.',
- er:'Er spielt {zug}.',
- du:'Du spielst {zug}.',
+ laesst:'{zug} lässt du damit zu.',
+ er:'Er spielt: {zug}.',
+ du:'Du spielst: {zug}.',
 };
 const uci=m=>m.from+m.to+(m.promotion||'');
 // Karte k (musterKarte aus baum.js) -> Knoten-ID der Kartenstellung und Gründe, nur wenn der Repertoire-Zug dort der Kartenzug ist
@@ -340,10 +342,10 @@ export const folgeTexte=S=>S.map((s,i)=>!i&&s.seite=='a'&&tut(s)?[fuell(KARTE.la
 export const UEBUNG={
  tipp:'Woran erkennst du die Stellung?',
  figur:'Diese Figur zieht.',
- zug:'Gesucht ist {zug}.',
+ zug:'Gesucht ist: {zug}.',
  verwechselt:'{zug} ist der Zug aus einer ähnlichen Stellung.',
- dort:'Dort spielst du {zug}.',
- aehnlich:'Ähnliche Stellung, dort spielst du {zug}.',
+ dort:'Dort spielst du: {zug}.',
+ aehnlich:'Ähnliche Stellung, dort spielst du: {zug}.',
 };
 // Knoten-ID der Stellung fen mit eigenem Zug (EPD; bei Zugumstellung zuerst der Knoten, dessen Zug soll ist), sonst null
 export function knotenVon(B,fen,soll=null){const S=stellungen(B);S.ep??=S.liste.reduce((m,s)=>{const k=epd(s.fen);(m.get(k)||m.set(k,[]).get(k)).push(s);return m},new Map);
@@ -377,15 +379,19 @@ export const ZW={
  trio:'Drei Stellungen, die fast gleich aussehen. In jeder gehört ein anderer Zug.',
  frage:'Dein Zug. Welcher Zug gehört in diese Stellung?',
  richtig:'Richtig.',
- falsch:'Gesucht war {zug}.',
+ falsch:'Gesucht war: {zug}.',
  unterschied:'Der Unterschied:',
  wechsel:'Jetzt beide Stellungen im Wechsel.',
- hier:'Hier spielst du {zug}.',
+ hier:'Hier spielst du: {zug}.',
  sicher:'Fehlerfrei. Das Paar sitzt jetzt sicher.',
  morgen:'Fehlerfrei. Morgen kommt das Paar noch einmal.',
  mitTipp:'Mit Tipp gelöst. Das Paar kommt wieder.',
  fehler:'Noch nicht fehlerfrei. Das Paar kommt bald wieder.',
  fehlt:'Diese Stellungen stehen nicht mehr im Repertoire.',
+ // Kopf der Auswahl (baum.js zwillingWahl)
+ keine:'Für diese Farbe sind keine ähnlichen Stellungen gefunden.',
+ offen:'Zuerst die Stellungen, die du verwechselt hast.',
+ neu:'Noch keine Verwechslung. Hier sind die Stellungen, die sich am meisten ähneln.',
 };
 export const zwSchluessel=(farbe,a,b)=>[farbe,...[a,b].sort()].join('|');
 // Stellung (Eintrag aus stellungen(B)) zu einer EPD oder null
@@ -406,3 +412,31 @@ export function zwGruppe(B,paar,offen=[]){const [farbe,a,b]=paar.split('|');if(f
  return o.length>=2?o:null}
 // Der Unterschied der beiden ersten Stellungen in einem Satz (das Wichtigste zuerst) mit seinen Feldern, oder null
 export function zwUnterschied(B,G){const u=unterschied(G[0].s,G[1].s,{seite:B.seite,max:1})[0];return u?{text:u.text,felder:u.felder}:null}
+
+// ---------- RU.6 Hörbar: alle Sätze dieser Schicht (RU.1 bis RU.5 und RU.10) als Bausteine für tools/stimme.mjs
+// ru6Texte(D, R) -> jeder Text, den Musterkarten, Tipp, Verwechslung, kurzer Unterschied und Zwillinge aus den Daten bilden können, so wie
+// die App ihn sagt (Züge deutsch). D = unterschied.json, R = repertoire.json. Dazu die Abstände, die das Urteil der Engine (zugUrteil) nennen kann. Nicht dabei: Sätze aus der Widerlegung einer Engine-Folge
+// (ctx.widerlege, widerlegung.js) und aus erklaere (eigene Satzlisten). Dauer über das ganze Repertoire: etwa eine halbe Minute.
+const BEISPIEL='Nf3';
+export function ru6Texte(D,R){const o=new Set,roh=t=>{if(t)o.add(t)},add=t=>{if(t)o.add(de(t))},alle=l=>l.forEach(add);
+ for(const T of [SATZ,KARTE,UEBUNG,ZW])for(const t of Object.values(T))if(!/\{(?!zug\}|soll\})/.test(t))add(fuell(t,{zug:BEISPIEL,soll:BEISPIEL}));
+ roh(ZW_OHNE);
+ for(let cp=GRUND.AUCH_CP;cp<Wl.K.LAGE_ENTSCHIEDEN_CP;cp+=10)add(fuell(SATZ.hKostet,{zug:BEISPIEL,cp:Wl.bauern(cp)}));
+ // von einer Folge sagt folgeTexte nur beim ersten Zug mehr als Spieler und Zug (die stehen schon oben als Vorlage); Zugumstellungen
+ // und Paare in beiden Richtungen führen oft zur selben Folge
+ const schon=new Set,erster=(start,sans)=>{const k=start+'|'+sans?.[0];if(!sans?.length||schon.has(k))return;schon.add(k);alle(folgeTexte(schritteVon(start,sans.slice(0,1))).flat())};
+ for(const farbe of ['weiss','schwarz']){const B=baum(R,farbe),S=stellungen(B);
+  // Musterkarten (RU.3, RU.10): Kartentext, die Zugfolge mit Gründen, „Unterschied zeigen“ samt erstem Zug der Folge
+  for(const k of B.muster.map(m=>musterKarte(B,m))){roh(k.t);roh(k.x);roh(k.f);roh('Das Muster: '+k.t);alle(folgeSaetze(k,0));
+   for(const u of unterschiedZeigen(D,B,k)){alle(u.saetze);add(u.ergebnis);if(u.folge)erster(u.folge.start,u.folge.san)}}
+  // jede Stellung mit eigenem Zug (RU.3 bis RU.5): Merkmal, jetzt, der Unterschied in beide Richtungen (Zwillinge ordnen das Paar nach
+  // EPD), die Verwechslung mit Grund, Ergebnis und erstem Zug der Folge
+  for(const a of S.liste){const g=gruende(D,B,a.id);if(!g)continue;add(g.merkmal);alle(g.jetzt);
+   for(const v of g.verwandte){const d=S.ix.get(v.id);for(const [x,y] of [[a,d],[d,a]])for(const max of [1,3])alle(unterschied(x,y,{seite:B.seite,max}).map(u=>u.text));
+    const h=v.dortHier,m=h?.folge&&v.legalHier&&zugIn(a.fen,d.zt);if(h&&v.legalHier){add(h.saetze[0]);add(h.ergebnis)}if(m)erster(m.after,h.folge)}}}
+ return[...o]}
+// Bausteine für die Stimme, wie voice.js segments() sie sucht: steht ein Zug am Satzanfang, der Rest des Satzes (die Zugansage kommt aus
+// dem Paket zuege), sonst der ganze Satz. Aufruf in tools/stimme.mjs unter wiring; nach jeder neuen repertoire.json oder unterschied.json
+// neu vertonen.
+export const bausteineVon=t=>sentences(t).map(s=>{const m=moveParts(s);return m?s.slice(m.len).replace(/^[\s.,:!?]+/,''):s}).filter(Boolean);
+export const RU6_SAETZE=(D,R)=>[...new Set(ru6Texte(D,R).flatMap(bausteineVon))];

@@ -51,7 +51,9 @@ test('RU.1 Laufzeit über den ganzen Baum beider Farben unter 5 s',()=>{const la
  let ms=lauf();if(ms>=5000)ms=Math.min(ms,lauf());assert.ok(ms<5000,Math.round(ms)+' ms CPU')});
 
 test('RU.1 Modul ist rein: kein DOM, kein Speicher, keine Engine',()=>{const s=fs.readFileSync(new URL('../unterschied.js',import.meta.url),'utf8');
- assert.doesNotMatch(s,/document\.|window\.|localStorage|indexedDB|Worker\(|fetch\(|engine\.js/);const imp=[...s.matchAll(/from '([^']+)'/g)].map(m=>m[1]).sort();assert.deepEqual(imp,['./baum.js','./begleiter.js','./chess.js','./warum.js','./widerlegung.js'])});
+ assert.doesNotMatch(s,/document\.|window\.|localStorage|indexedDB|Worker\(|fetch\(|engine\.js/);const imp=[...s.matchAll(/from '([^']+)'/g)].map(m=>m[1]).sort();assert.deepEqual(imp,['./baum.js','./begleiter.js','./chess.js','./explain.js','./voice.js','./warum.js','./widerlegung.js']);
+ // RU.6: aus explain.js nur de, aus voice.js nur die reinen Zerleger sentences und moveParts (die Satzliste zerlegt wie die Stimme)
+ assert.match(s,/import \{de\} from '\.\/explain\.js'/);assert.match(s,/import \{sentences,moveParts\} from '\.\/voice\.js'/)});
 
 test('RU.1 docs/unterschied.md beschreibt das Maß mit den Konstanten aus dem Modul',()=>{const d=fs.readFileSync(new URL('../docs/unterschied.md',import.meta.url),'utf8');
  for(const [k,v] of Object.entries(U.MASS))assert.ok(d.includes(`\`${k}\``)&&d.includes(String(v).replace(/^0/,'')),`${k}=${v} fehlt in docs/unterschied.md`)});
