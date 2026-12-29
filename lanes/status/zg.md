@@ -198,7 +198,9 @@
 
 ## Nächster Schritt
 
-ZG.10 zweiter Teil: In `zeigen.js` eine bestimmte Figur ohne Feld markieren („Der Turm.“, „Der a-Bauer.“, „Greif den Springer
+ZG.10 zweiter Teil: Erst messen, wie viele Tipps die Eindeutigkeitsregel löst (meist stehen zwei Türme oder Springer je Seite);
+löst sie wenig, übergibt der Tipp-Aufruf in `app.js` das Feld der ziehenden Figur (wie die zweite Tippstufe, bewusst entscheiden).
+Die Ausnahme „Frage vor dem eigenen Zug“ zurücknehmen oder eng fassen: `verdeckt()` schützt die Antwort schon. In `zeigen.js` eine bestimmte Figur ohne Feld markieren („Der Turm.“, „Der a-Bauer.“, „Greif den Springer
 an.“, „Sein König“), wenn die Farbe aus dem Text (dein/sein/weiß/schwarz) oder dem Ablauf folgt (Tipp: Seite am Zug; nach einem
 Zug: der Gegner) und genau eine solche Figur passt; sonst nichts. Dann `node tools/zeigen-abdeckung.mjs --ohne --schreiben`,
 Rest bewerten, bei 0 offenen in geführten Abläufen abhaken. Danach ZG.5 (`warumFrage` in `kette.js` soll die Stellung vor dem
