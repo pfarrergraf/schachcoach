@@ -731,7 +731,7 @@ auf eine Person beziehen. Kein Push. Nicht warten: Gegen die Schnittstelle mit e
 - [x] MA.4 Nach der Partie und unter „Ich“: Liste der Aufnahmen (Datum, Dauer, Übergabestand), anhören, löschen (mit Rückfrage),
   „An den PC geben“ über das Teilen-Menü des Geräts, sonst als Datei speichern; immer verschlüsselt. Nach dem Teilen gilt eine
   Aufnahme als „übergeben“, gelöscht wird nur von Hand. Speicherbedarf anzeigen.
-- [ ] MA.5 Rückweg: Feld `denken` anzeigen. An der Stelle im Partieblick bzw. bei der Fehlstellung „Das hast du gedacht:
+- [x] MA.5 Rückweg: Feld `denken` anzeigen. An der Stelle im Partieblick bzw. bei der Fehlstellung „Das hast du gedacht:
   …“, die Ursache in einem Satz, der bessere Zug auf dem Brett gezeigt; unter „Ich“ die häufigsten Ursachen. Fehlerstellen
   mit Ursache speisen die passende Übung (Drohung sehen, Rechnen, Bewerten, Plan). Probedaten in den Tests.
 - [ ] MA.6 Browserprüfung mit künstlichem Mikrofon (Chromium: `--use-fake-device-for-media-stream`), 390×800 hell und dunkel: Partie
