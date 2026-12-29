@@ -7,9 +7,11 @@
 //     rechnet den Baum (Zwischenstand <system>.jsonl, fortsetzbar, Sperrdatei <system>.lock). Start im Hintergrund:
 //     setsid nohup nice -n 15 env STOCKFISH=$HOME/.local/bin/stockfish node tools/vorrat.mjs rechnen london \
 //       >> $HOME/.cache/schachcoach-vorrat/london.log 2>&1 < /dev/null &
+//   node tools/vorrat.mjs packen <system>
+//     schreibt vorrat/<system>.json aus dem Zwischenstand (auch während des Laufs: Teilbaum) und misst gzip und Abdeckung.
 // Zwischenstände liegen außerhalb des Repositorys unter $HOME/.cache/schachcoach-vorrat.
 import fs from 'fs';import os from 'os';import path from 'path';import zlib from 'zlib';import {fileURLToPath} from 'url';
-import {Chess} from '../chess.js';import {epd,K,folge} from '../vorrat.js';
+import {Chess} from '../chess.js';import {epd,K,folge,art,V,weiter as weiterVon} from '../vorrat.js';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),J=f=>JSON.parse(fs.readFileSync(path.join(ROOT,f),'utf8'));
 export const CACHE=path.join(os.homedir(),'.cache','schachcoach-vorrat');
@@ -32,27 +34,27 @@ export function repertoire(R){const M=new Map,seen=new Set;
 
 const top=(o,f)=>Object.entries(o||{}).sort((a,b)=>f(b[1])-f(a[1]))[0]?.[0];
 // Zugfolgen einer Lektion (lessons/ANLEITUNG.md): Hauptlinie, je falscher Zug (`w`) Präfix + Zug + Strafe, je `alt`
-// Präfix bis Halbzug `at` + Nebenlinie (mit deren `w`). -> [[SAN]]
+// Präfix bis Halbzug `at` + Nebenlinie (mit deren `w`). -> [[SAN]], je Linie `ab` = Index des falschen Zugs (sonst Länge)
 const zugVon=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m;
 export function lektionsLinien(L){const aus=[];
- const linie=(items,pre)=>{const z=items.map(zugVon);aus.push([...pre,...z]);
-  items.forEach((x,i)=>{for(const [m,v] of Object.entries(x?.w||{}))aus.push([...pre,...z.slice(0,i),m,...folge(Array.isArray(v)?v[1]:'')])})};
+ const mit=(l,ab)=>Object.assign(l,{ab}),linie=(items,pre)=>{const z=items.map(zugVon);aus.push(mit([...pre,...z],pre.length+z.length));
+  items.forEach((x,i)=>{for(const [m,v] of Object.entries(x?.w||{}))aus.push(mit([...pre,...z.slice(0,i),m,...folge(Array.isArray(v)?v[1]:'')],pre.length+i))})};
  linie(L.line,[]);const main=L.line.map(zugVon);
  for(const a of Array.isArray(L.alt)?L.alt:L.alt?[L.alt]:[])linie(a.line,main.slice(0,a.at));
  return aus.filter(l=>{const c=new Chess;try{for(const m of l)if(!c.move(m))return false;return true}catch{return false}})}
 
 // Fallen eines Systems: traps.json (erste `fest` eigene Züge nach `vor` folgen dem Repertoire) und die Lektionen aus
-// SYSTEME[id].lektionen (D.L). -> {fallen:[Name], zwang: Map EPD -> Map SAN -> Name der Falle}
+// SYSTEME[id].lektionen (D.L). -> {fallen:[Name], zwang: Map EPD -> Map SAN -> Name der Falle ('' vor dem Fallenzug)}
 export function zwangslinien(id,D,rep=repertoire(D.R[SYSTEME[id].rep])){const S=SYSTEME[id],v=S.vor?S.vor.split(' '):[];
  const T=D.T.filter(t=>{const c=new Chess;const z=t.line.split(' ');
   if(v.some((m,i)=>z[i]!=m))return false;let eig=0;for(let i=0;i<z.length;i++){const am=c.turn();
    if(i>=v.length&&am==S.seite&&eig<S.fest){const r=rep.get(epd(c.fen()));if(r&&r!=z[i])return false;if(!r&&S.erst&&i==0&&z[i]!=S.erst)return false;eig++}
    if(!c.move(z[i]))return false}return true});
- const zwang=new Map,add=(l,name)=>{const c=new Chess;for(const m of l){const e=epd(c.fen());if(!zwang.has(e))zwang.set(e,new Map);
-  if(!zwang.get(e).has(m))zwang.get(e).set(m,name);try{if(!c.move(m))break}catch{break}}};
- for(const t of T)add([...t.line.split(' '),t.bad,t.punish],t.name);
+ const zwang=new Map,add=(l,name,ab)=>{const c=new Chess;for(const [i,m] of l.entries()){const e=epd(c.fen());if(!zwang.has(e))zwang.set(e,new Map);
+  if(!zwang.get(e).get(m))zwang.get(e).set(m,i>=ab?name:'');try{if(!c.move(m))break}catch{break}}};
+ for(const t of T){const l=t.line.split(' ');add([...l,t.bad,t.punish],t.name,l.length)}
  const lek=(D.L||[]).filter(l=>(S.lektionen||[]).includes(l.id));
- for(const l of lek)for(const z of lektionsLinien(l))add(z,l.title);
+ for(const l of lek)for(const z of lektionsLinien(l))add(z,l.title,z.ab);
  return{fallen:[...T.map(t=>t.name),...lek.map(l=>l.title)],zwang}}
 
 // Baum ohne Engine ablaufen. Eigene Stellung: Repertoirezug, sonst book.json, elite.json, human.json (Ersatz für den
@@ -142,8 +144,48 @@ export async function rechne(id,D,{E,datei,maxply=MAXPLY,log=()=>{}}){const S=SY
   log(`Halbzug ${ply}: ${ebene.length} Stellungen, neu gerechnet ${neu}, ${((Date.now()-t0)/6e4).toFixed(1)} min`);ebene=naechste;ply++}
  return{stellungen:seen.size,neu}}
 
+// ---- Packen (VR.2, VR.3): Paket vorrat/<id>.json aus dem Zwischenstand (Format: Kopf von vorrat.js) ----
+// Baum wie beim Rechnen; Stellungen ohne Rechnung fehlen (ein Paket aus einem laufenden Lauf ist ein Teilbaum).
+// Zug-Werte: Varianten aus der Stellung selbst; Züge im Baum außerhalb der Varianten aus dem Kind (Tiefe des Kinds);
+// häufige eigene Züge aus x. `f` fehlt, wenn das Kind im Paket steht (dann gilt weg()). Folgen höchstens FOLGE Halbzüge.
+export const FOLGE=8;
+const sanFolge=(fen,pv,max=FOLGE)=>{const c=new Chess(fen),f=[];for(const u of pv){if(f.length>=max)break;try{const m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)break;f.push(m.san)}catch{break}}return f};
+export function packe(id,D,M,{erzeugt=new Date().toISOString().slice(0,10)}={}){const S=SYSTEME[id],rep=repertoire(D.R[S.rep]),{zwang}=zwangslinien(id,D,rep),ctx={S,rep,H:D.H,zwang};
+ const namen=new Map(Object.entries(D.O||{})),fens=new Map,ply=new Map;
+ const c=new Chess;for(const m of S.vor?S.vor.split(' '):[])c.move(m);let ebene=[c.fen()],p0=c.history().length;fens.set(epd(c.fen()),c.fen());ply.set(epd(c.fen()),p0);
+ const kids=new Map;// EPD -> [[SAN, Kind-EPD]]
+ while(ebene.length){const nx=[];for(const fen of ebene){const e=epd(fen),r=M.get(e);if(!r)continue;const L=[];
+   for(const m of kinder(fen,r,{...ctx,ply:ply.get(e)})){const f=nach(fen,m);if(!f)continue;const k=epd(f);if(!M.has(k))continue;L.push([m,k]);
+    if(!fens.has(k)){fens.set(k,f);ply.set(k,ply.get(e)+1);nx.push(f)}}kids.set(e,L)}ebene=nx;p0++}
+ const k={};
+ for(const [e,fen] of fens){const r=M.get(e);if(!r)continue;const eigen=fen.split(' ')[1]==S.seite,best=r.l[0]?.cp??0,h=D.H[e],p=h?.[0]||0,z=[],im=new Map(kids.get(e)||[]);
+  const add=(m,cp,t,pv)=>{if(z.some(y=>y.m==m))return;const d=Math.max(0,best-cp),o={m,k:z.length?(art(d)=='b'?'g':art(d)):'b',d,t};
+   const hm=h?.[1]?.find(y=>y[0]==m);if(hm){o.a=hm[1];o.n=Math.round(hm[1]*p)}
+   const f=nach(fen,m);if(!im.has(m)&&pv){const s=sanFolge(f,pv);if(s.length)o.f=s.join(' ')}
+   const fa=zwang.get(e)?.get(m);if(fa)o.fa=fa;if(eigen&&rep.get(e)==m)o.rep=1;z.push(o)};
+  for(const x of r.l){const m=sanVon(fen,x.pv[0]);if(m)add(m,x.cp,r.t,x.pv.slice(1))}
+  for(const [m,kk] of im){const y=M.get(kk);if(y?.l[0])add(m,-y.l[0].cp,y.t,null)}
+  for(const [m,y] of Object.entries(r.x||{}))add(m,-y.cp,y.depth,y.pv);
+  const v=eigen?best:-best,n=namen.get(e);k[e]={...(n?{n}:{}),e:[v,r.t],...(p?{p}:{}),z}}
+ return{v:V,id,name:S.name,seite:S.seite,erzeugt,sf:{tiefe:TIEFE,schluessel:TIEF,multi:MULTI},k}}
+
+// Abdeckung (VR.2): Anteil der Partien aus human.json, die bis Zug N im Baum bleiben. Eigene Stellung: alles folgt dem
+// Zug des Baums (folgezug, die Annahme: der Schüler spielt sein Repertoire). Gegner: je Zug im Baum dessen Anteil `a`;
+// Züge ohne Anteil (jenseits der Statistik) zählen nicht. Zug N = Halbzug 2N (Weiß) bzw. 2N-1 vor dem eigenen Zug N
+// (Schwarz: Stellung nach dem N-ten Zug von Weiß). `entschieden`: Linien, die vorher ab ±ENTSCHIEDEN endeten.
+// Weil human.json bei Halbzug 16 endet, ist der Wert für spätere Züge nur eine obere Schranke (gleich dem Wert bei Zug 8).
+export function abdeckung(P,zuege=[6,8,10],start){const c=new Chess(start||undefined);for(const m of start?[]:(SYSTEME[P.id]?.vor||'').split(' ').filter(Boolean))c.move(m);
+ const ziel=N=>P.seite=='w'?2*N:2*N-1,max=Math.max(...zuege.map(ziel));let ebene=new Map([[epd(c.fen()),1]]),ply=c.history().length;const aus={},ent=new Map;let tot=0;
+ const fenOf=e=>e+' 0 1';
+ while(ply<max){const nx=new Map;
+  for(const [e,w] of ebene){const x=P.k[e];if(!x)continue;const eigen=e.split(' ')[1]==P.seite,L=weiterVon(P,fenOf(e));
+   if(!L.length){if(Math.abs(x.e[0])>=ENTSCHIEDEN)tot+=w;continue}
+   for(const z of L){const g=eigen?w:w*(z.a||0);if(g>0)nx.set(z.fen,(nx.get(z.fen)||0)+g)}}
+  ebene=nx;ply++;ent.set(ply,tot);for(const N of zuege)if(ziel(N)==ply)aus[N]={weiter:+[...ebene.values()].reduce((a,b)=>a+b,0).toFixed(4),entschieden:+tot.toFixed(4)}}
+ return aus}
+
 export async function daten(){const L=[...(await import('../lessons/basis.js')).LESSONS,...(await import('../lessons/ergaenzung.js')).LESSONS];
- return{H:J('human.json'),E:J('elite.json'),B:J('book.json'),T:J('traps.json'),R:J('repertoire.json'),L}}
+ return{H:J('human.json'),E:J('elite.json'),B:J('book.json'),T:J('traps.json'),R:J('repertoire.json'),O:J('openings.json'),L}}
 
 async function rechnen(id,{grenze=MAXPLY}={}){const datei=path.join(CACHE,id+'.jsonl'),lock=path.join(CACHE,id+'.lock');
  if(!SYSTEME[id])throw Error('Unbekanntes System: '+id);
@@ -153,6 +195,10 @@ async function rechnen(id,{grenze=MAXPLY}={}){const datei=path.join(CACHE,id+'.j
  console.log(new Date().toISOString(),'rechnen',id,'Engine',E.kind,E.path,'Prozesse',PROZESSE,'Fäden',FADEN,'bis Halbzug',grenze);
  try{const r=await rechne(id,await daten(),{E,datei,maxply:grenze,log:s=>console.log(new Date().toISOString(),s)});console.log('fertig',JSON.stringify(r))}
  finally{E.close()}}
+
+async function packen(id){const D=await daten(),M=lies(path.join(CACHE,id+'.jsonl')),P=packe(id,D,M),s=JSON.stringify(P);
+ fs.mkdirSync(path.join(ROOT,'vorrat'),{recursive:true});fs.writeFileSync(path.join(ROOT,'vorrat',id+'.json'),s);
+ const r={gerechnet:M.size,stellungen:Object.keys(P.k).length,roh:s.length,gzip:zlib.gzipSync(s,{level:9}).length,abdeckung:abdeckung(P)};console.log(id,JSON.stringify(r));return r}
 
 async function stichprobe(Z,n,m){const {pool}=await import('./engine.mjs');const E=await pool(PROZESSE,{threads:FADEN/PROZESSE,hash:256});
  const L=[...Z.k.entries()].filter(([,x])=>x.ply<MAXPLY),pick=Array.from({length:Math.min(n,L.length)},(_,i)=>L[Math.floor(i*L.length/n)]);
@@ -179,5 +225,6 @@ async function schaetzen(ids,{zeit=0,tief=0}={}){const D=await daten();const aus
 
 if(process.argv[1]&&fileURLToPath(import.meta.url)==path.resolve(process.argv[1])){const [cmd,sys]=process.argv.slice(2),o=n=>{const i=process.argv.indexOf(n);return i>0?+process.argv[i+1]:0};
  if(cmd=='rechnen'&&sys)await rechnen(sys,{grenze:o('--grenze')||MAXPLY});
+ else if(cmd=='packen'&&sys)await packen(sys);
  else if(cmd=='schaetzen')await schaetzen(sys=='alle'||!sys?Object.keys(SYSTEME):[sys],{zeit:o('--zeit'),tief:o('--tief')});
- else{console.log('Aufruf: node tools/vorrat.mjs schaetzen <system|alle> [--zeit N] [--tief M] | rechnen <system> [--grenze PLY]');process.exit(1)}}
+ else{console.log('Aufruf: node tools/vorrat.mjs schaetzen <system|alle> [--zeit N] [--tief M] | rechnen <system> [--grenze PLY] | packen <system>');process.exit(1)}}

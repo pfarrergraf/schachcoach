@@ -1,7 +1,7 @@
 // VR.2: Rechnen des Baums ohne echte Engine (Ersatz-Engine), Fortsetzen, Sperrdatei, Fallen aus den Lektionen.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
-import {Chess} from '../chess.js';import {epd} from '../vorrat.js';
-import {daten,lektionsLinien,zwangslinien,kinder,stelle,rechne,lies,sperre,entsperre,repertoire,SYSTEME,TIEFE,TIEF,MULTI,ENTSCHIEDEN} from '../tools/vorrat.mjs';
+import {Chess} from '../chess.js';import * as Vr from '../vorrat.js';const {epd}=Vr;
+import {packe,abdeckung,daten,lektionsLinien,zwangslinien,kinder,stelle,rechne,lies,sperre,entsperre,repertoire,SYSTEME,TIEFE,TIEF,MULTI,ENTSCHIEDEN} from '../tools/vorrat.mjs';
 const D=await daten();
 const fenNach=s=>{const c=new Chess;for(const m of s.split(' ').filter(Boolean))c.move(m);return c.fen()};
 const tmp=()=>fs.mkdtempSync(path.join(os.tmpdir(),'vorrat-'));
@@ -52,3 +52,24 @@ test('Sperrdatei: lebender Prozess sperrt, toter wird übernommen',()=>{
  const dir=tmp(),f=path.join(dir,'x.lock');fs.writeFileSync(f,String(process.ppid));assert.equal(sperre(f),false);
  fs.writeFileSync(f,'2147483646');assert.equal(sperre(f),true);assert.equal(+fs.readFileSync(f,'utf8'),process.pid);
  entsperre(f);assert.ok(!fs.existsSync(f));fs.rmSync(dir,{recursive:true})});
+
+test('Packen aus dem Zwischenstand: Format aus vorrat.js, Folge nur ohne Kind im Paket, Falle nur am Fallenzug, Abfragen gehen',async()=>{
+ const dir=tmp(),datei=path.join(dir,'london.jsonl');await rechne('london',D,{E:ersatzEngine(),datei,maxply:3});
+ const P=packe('london',D,lies(datei),{erzeugt:'2026-12-29'});assert.equal(P.v,Vr.V);assert.equal(P.seite,'w');assert.ok(Object.keys(P.k).length>10);
+ for(const [e,x] of Object.entries(P.k)){assert.equal(typeof x.e[1],'number',e);const fen=e+' 0 1';
+  if(x.z.length)assert.equal(x.z[0].k,'b',e);for(const z of x.z){assert.ok(z.d>=0&&z.t>0&&'bgsuf'.includes(z.k),e+' '+z.m);
+   const h=D.H[e]?.[1]?.find(y=>y[0]==z.m);if(z.a!==undefined)assert.equal(z.a,h[1]);else assert.ok(!h,e+' '+z.m+' ohne Anteil');
+   const d=new Chess(fen);d.move(z.m);if(P.k[epd(d.fen())])assert.equal(z.f,undefined,e+' '+z.m);
+   if(z.f){const c=new Chess(d.fen());for(const m of z.f.split(' '))c.move(m)}}}
+ const start=P.k[epd(new Chess().fen())];assert.ok(!start.z.some(z=>z.fa),'Falle am ersten Zug');assert.ok(start.z.find(z=>z.m=='d4').rep);
+ const falle=fenNach('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2');assert.match(P.k[epd(falle)].z.find(z=>z.m=='Bc3').fa,/Mattfalle/);
+ const u=Vr.einordnen(P,falle,'Bc3'),nachBc3=fenNach('d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Bc3');// Kind im Paket: Folge aus dem Baum
+ assert.match(u.fa,/Mattfalle/);assert.ok(P.k[epd(nachBc3)]);assert.equal(u.f[0],Vr.bester(P,nachBc3).m);
+ assert.ok(Vr.weiter(P,fenNach('d4')).length>=3);fs.rmSync(dir,{recursive:true})});
+
+test('Abdeckung: eigene Züge tragen alles weiter, Gegnerzüge ihren Anteil, entschiedene Linien getrennt',()=>{
+ const f=s=>epd(fenNach(s)),z=(m,o={})=>({m,k:'b',d:0,t:24,...o});
+ const P={v:1,id:'probe',seite:'w',k:{[f('')]:{e:[20,24],z:[z('d4',{rep:1})]},
+  [f('d4')]:{e:[20,24],z:[z('d5',{a:.6,n:6}),z('Nf6',{k:'g',d:5,a:.3,n:3}),z('e6',{k:'g',d:5,a:.1,n:1,f:'c4'})]},
+  [f('d4 d5')]:{e:[20,24],z:[z('Bf4',{rep:1})]},[f('d4 Nf6')]:{e:[400,24],z:[z('c4',{f:'e6'})]},[f('d4 d5 Bf4')]:{e:[20,24],z:[]}}};
+ assert.deepEqual(abdeckung(P,[1,2]),{1:{weiter:.9,entschieden:0},2:{weiter:0,entschieden:.3}})});
