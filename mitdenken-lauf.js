@@ -16,7 +16,9 @@ export const SAETZE={knopf:'Laut mitdenken',laeuft:'Aufnahme läuft',pausiert:'A
  mikroWeg:'Das Mikrofon ist gerade nicht erreichbar. Sobald es wieder frei ist, geht die Aufnahme weiter.',
  mikroDa:d=>`Das Mikrofon ist wieder da. Die Aufnahme hat dort eine stille Stelle von ${d}.`,
  mikroEnde:'Das Mikrofon ist nicht mehr erreichbar. Die Aufnahme bis hier ist gesichert.',
- speicher:'Die Aufnahme lässt sich auf diesem Gerät gerade nicht sichern.'};
+ speicher:'Die Aufnahme lässt sich auf diesem Gerät gerade nicht sichern.',
+ einladung:'Sag, was der Gegner will, welche Züge du siehst und warum du dich entscheidest.',
+ schalter:'Nimmt auf, was du während der Partie laut denkst, verschlüsselt und nur auf diesem Gerät. Das Mikrofon geht erst mit dem Start an.'};
 
 // Ohne Schlüssel kein Knopf; im Kinderzugang nie (istKind gilt für jeden Zugang mit Altersgruppe)
 export const darf=(pub,zugang)=>!!pub&&!Zu.istKind(zugang);
@@ -122,3 +124,47 @@ export async function knopf({doc=globalThis.document,zugang,schluessel,melde=()=
  b.onclick=async()=>{b.disabled=true;let an=null;const a=aufnahme({doc,...opt,melde:t=>an?an.melde(t):melde(t)});
   if(!await a.start()){b.disabled=false;return}an=anzeige(a,{doc,...(opt.takt?{takt:opt.takt,halt:opt.halt}:{}),beiStopp:()=>{b.disabled=false}});gestartet(a,pub,an)};
  return b}
+
+// ---------- MA.3 Einbau in Partie (art 'spiel'), Coach-Partie ('coach') und Sparring ('sparring'). Eine Aufnahme je Partie bzw. Runde:
+// in einer gemeinsamen ersetzte der Halbzug der nächsten Runde die Zeitmarken der vorigen. Der Schalter ist gemerkt (Zu.sk), der Schlüssel
+// wird einmal beim Start der App geladen (vorab), damit im Antippen ohne Warten entschieden wird: Mikrofon und AudioContext nur von dort.
+// ply = Halbzug der Partie aus der FEN vor dem Zug (1. e4 = 1, 1… e5 = 2), in allen drei Arten gleich. Es zählt der eingegebene Zug.
+export const MERK='sc-mitdenken-an';
+let PUB=null,LAUF=null;
+export async function vorab(o){PUB=await angeboten(o);return PUB}
+export const bietet=(zugang=Zu.aktuell())=>darf(PUB,zugang);
+export const gewaehlt=(ls=globalThis.localStorage)=>{try{return ls?.getItem(Zu.sk(MERK))==='1'}catch{return false}};
+export const merke=(an,ls=globalThis.localStorage)=>{try{ls?.setItem(Zu.sk(MERK),an?'1':'0')}catch{}};
+export const plyVon=fen=>{const p=String(fen||START).split(' ');return(Math.max(1,parseInt(p[5],10)||1)-1)*2+(p[1]==='b'?2:1)};
+export const lauf=()=>LAUF;
+// Schalter für die Seiten (wie sw() in app.js); ohne Angebot versteckt, vorab() in app.js blendet ihn ein. zeile: nur die Zeile für eine Liste
+export const schalterZeile=(ls)=>`<button class="row sw" role="switch" aria-checked="${gewaehlt(ls)}" data-md${bietet()?'':' hidden'}><span class="tx"><b>${SAETZE.knopf}</b><small>${SAETZE.schalter}</small></span><i class="knob"></i></button>`;
+export const schalter=(ls)=>`<div data-mdl${bietet()?'':' hidden'}><h3 class="sec">${SAETZE.knopf}</h3><div class="list">${schalterZeile(ls).replace(' hidden>','>')}</div></div>`;
+// Startet im Antippen eine Aufnahme, wenn der Schalter an ist und die Funktion angeboten wird. Ohne seite ist es ein Vorstart (app.js vor
+// dem Laden): das erste an() mit seite übernimmt ihn, auch wenn er gescheitert ist (kein zweites Fragen); Einladung und Meldungen des
+// Vorstarts warten bis dahin (die Runde leert sonst die Zeile danach). Züge vor der Freigabe warten und stehen dann bei 0. Nach dem
+// Start einmal die Einladung (sage), danach keine Rückmeldung zum Gesagten. -> Promise<true | false> (false: aus, verweigert, abgebrochen)
+export function an({art='spiel',seite,fen}={},{sage=()=>{},melde=()=>{},ls,zugang,sp=null,...opt}={}){
+ if(LAUF&&!LAUF.belegt&&LAUF.art==art&&seite){const L=LAUF;L.belegt=true;L.a.setze({seite,fen:fen||START});for(const f of L.halt.splice(0))f();
+  return L.los.then(ok=>{if(!ok&&LAUF===L)LAUF=null;return ok})}
+ if(LAUF)LAUF.ende();
+ if(!gewaehlt(ls)||!darf(PUB,zugang??Zu.aktuell()))return Promise.resolve(false);
+ const S=sp||speicher(),warte=[];let anz=null;
+ const spaet=f=>t=>L.belegt?f(t):L.halt.push(()=>f(t));
+ const a=aufnahme({art,sp:S,...opt,melde:t=>anz?anz.melde(t):spaet(melde)(t)});
+ const L={a,art,belegt:!!seite,halt:[],
+  zug({san,vor,ply}){const z={ply:ply??plyVon(vor),san,vor};if(a.stand==='aus')warte.push(z);else a.zug(z)},
+  async ende(ergebnis){if(LAUF===L)LAUF=null;if(!await L.los||a.stand==='fertig')return null;if(ergebnis!=null)a.setze({ergebnis});anz?.weg();return a.stopp()}};
+ if(seite)a.setze({seite,fen:fen||START});
+ L.los=a.start().then(async ok=>{if(ok&&LAUF===L){
+   anz=anzeige(a,{...(opt.doc?{doc:opt.doc}:{}),...(opt.takt?{takt:opt.takt,halt:opt.halt}:{}),beiStopp:()=>{if(LAUF===L)LAUF=null}});
+   for(const z of warte.splice(0))a.zug(z);spaet(sage)(SAETZE.einladung);return true}
+  if(LAUF===L&&L.belegt)LAUF=null;   // ein gescheiterter Vorstart bleibt stehen, bis die Runde ihn übernimmt
+  // abgebrochen, während die Freigabe offen war: nichts aufnehmen, nichts liegen lassen
+  if(ok){await a.stopp();try{await S.loeschen(a.id)}catch{}}return false});
+ LAUF=L;return L.los}
+export const zug=z=>LAUF?.zug(z);
+export const coach=an=>LAUF?.a.coach(an);
+export const aus=ergebnis=>LAUF?LAUF.ende(ergebnis):Promise.resolve(null);
+// Für coachpartie-lauf.js und baum.js (ctx.md): an, zug, aus und der Schalter im Sparring-Menü
+export const einbau=(opt={})=>({an:o=>an(o,opt),zug,aus,bietet:()=>bietet(opt.zugang),gewaehlt:()=>gewaehlt(opt.ls),merke:x=>merke(x,opt.ls)});

@@ -725,7 +725,7 @@ auf eine Person beziehen. Kein Push. Nicht warten: Gegen die Schnittstelle mit e
   wach halten; App im Hintergrund oder Mikrofon weg: Lücke vermerken, beim Zurückkommen ehrlich melden und weiter
   aufnehmen. Deutliches Zeichen „Aufnahme läuft“ mit Dauer, Pause und Stopp, ohne das Brett zu verkleinern. Freigabe
   verweigert: ein klarer Satz, die Partie läuft ohne Aufnahme weiter. Im Kinderzugang gibt es die Funktion nicht (Test).
-- [ ] MA.3 Einbau in Partie gegen den Coach (`play`), Coach-Partie und Sparring: Schalter vor dem Start, gemerkt; je Zug
+- [x] MA.3 Einbau in Partie gegen den Coach (`play`), Coach-Partie und Sparring: Schalter vor dem Start, gemerkt; je Zug
   eine Zeitmarke; Zeiten, in denen der Coach spricht, stehen im Kopf. Eine kurze Einladung zum Denken einmal zu Beginn
   („Sag, was der Gegner will, welche Züge du siehst und warum du dich entscheidest.“), danach keine Rückmeldung zum Gesagten.
 - [ ] MA.4 Nach der Partie und unter „Ich“: Liste der Aufnahmen (Datum, Dauer, Übergabestand), anhören, löschen (mit Rückfrage),
@@ -752,7 +752,7 @@ selbst nach der Schnittstelle bauen, Ton dafür mit der vorhandenen TTS-Umgebung
   Zwischenordner ausführen; das echte Paar legt der Integrator an.
 - [x] MP.2 `holen`: neue `.scm`-Dateien aus dem in `~/.kai/schachcoach/mitdenken.json` eingetragenen Ordner lesen, entschlüsseln,
   prüfen, ablegen; schon Bekanntes überspringen, Beschädigtes melden, Quelldateien nie löschen.
-- [ ] MP.3 `abschrift`: lokal abschreiben, Deutsch, mit Zeit je Wort (vorhanden: faster-whisper large-v3, large-v3-german,
+- [x] MP.3 `abschrift`: lokal abschreiben, Deutsch, mit Zeit je Wort (vorhanden: faster-whisper large-v3, large-v3-german,
   CrisperWhisper, Parakeet v3; an drei Testaufnahmen mit Schachwörtern vergleichen, das beste nehmen). Feldnamen und
   Figuren richtigstellen („Springer eff drei“ → Sf3), nur wenn der Zug in der Stellung möglich ist, sonst Wortlaut lassen.
   Stellen, in denen der Coach spricht, ausblenden. Erfundene Sätze in Stille erkennen und verwerfen.

@@ -68,3 +68,33 @@ herein; ohne Angabe gelten die echten. Die Tests (`tests/ma-aufnahme.test.mjs`) 
 - **Freigabe verweigert** oder keine Aufnahme möglich: ein Satz, kein Zeichen, die Partie läuft ohne Aufnahme weiter.
 - **Schnittstelle für MA.3:** `aufnahme({art, melde})` → `start()`, `pause()`, `weiter()`, `stopp()` (liefert den
   letzten Stand), `setze({seite, fen, ergebnis})`, `zug({ply, san, vor})`, `coach(an)`, `kopf`, `dauer`, `stand`.
+
+## Einbau (MA.3): Partie, Coach-Partie, Sparring
+
+- **Schalter** „Laut mitdenken“, gemerkt je Profil (`localStorage`, Schlüssel `Zu.sk('sc-mitdenken-an')`), ohne Wahl aus.
+  Er steht auf der Seite „Partie“ vor „Neue Partie“, auf der Eröffnungsseite unter „Mit dem Coach spielen“ und im
+  Sparring-Menü bei den Einstellungen. Ohne `mitdenken.pub` oder im Kinderzugang ist er versteckt; `vorab()` lädt den
+  Schlüssel einmal beim Start der App, damit beim Antippen ohne Warten entschieden wird.
+- **Eine Aufnahme je Partie bzw. Runde** (`art` `spiel`, `coach`, `sparring`). „Noch eine Runde“, die nächste Variante
+  einer Falle oder ein neues Sparring beginnen eine neue Aufnahme; in einer gemeinsamen ersetzte der Halbzug der neuen
+  Runde die Zeitmarken der alten.
+- **Start im Antippen:** `an({art, seite, fen}, opt)` ruft das Mikrofon noch im Klick auf (Partie: in `game()` vor dem
+  ersten `await`; Coach-Partie und Sparring: Vorstart in app.js ohne Seite, die Runde übernimmt ihn mit Seite und
+  Stellung). Der erste Zug wartet, bis die Freigabe entschieden ist; Züge davor stehen bei `t = 0`. Verweigert: ein Satz,
+  die Partie läuft ohne Aufnahme; ein verweigerter Vorstart wird von der Runde übernommen (kein zweites Fragen). Einladung
+  und Meldungen eines Vorstarts erscheinen erst nach dem Kopf der Runde. Abgebrochen, während die Freigabe offen ist: es
+  bleibt keine Aufnahme liegen.
+- **Einladung** einmal nach dem Start der Aufnahme: „Sag, was der Gegner will, welche Züge du siehst und warum du dich
+  entscheidest.“ Danach keine Rückmeldung zum Gesagten.
+- **Züge:** `ply` = Halbzug der Partie aus der FEN vor dem Zug (`1. e4` = 1, `1… e5` = 2), in allen drei Arten gleich, auch
+  wenn die Aufnahme bei einer späteren Stellung beginnt (Kopf `fen`). Eigener Zug: gleich nach der Eingabe, vor Analyse und
+  Rückfragen. Es zählt der **eingegebene** Zug; ein zweiter Versuch am selben Halbzug (Coach-Partie „noch einmal“,
+  Rücknahme) ersetzt ihn. Im Sparring (nach einem falschen Zug der Repertoirezug) und in der Coach-Partie (Wahl, Abwägung,
+  „zeigen“) kann danach ein anderer Zug auf dem Brett stehen als der eingegebene: `vor` des nächsten Zugs ist dann die
+  maßgebliche Stellung. Vorführungen (Folgen, Fallen zeigen, Vertiefen) und „Selbst spielen“ sind keine Züge der Partie.
+- **Coach spricht:** `voice.js` meldet über `opt.spricht(an)` Beginn und Ende jedes Clips, auch beim Abbruch über `hush()`;
+  app.js leitet das an `coach(an)` der laufenden Aufnahme. Zwischen den Clips eines Satzes entstehen kurze Pausen, also
+  mehrere Spannen.
+- **Ende:** Partie und Ernstfall mit Uhr mit Ergebnis wie PGN (`1-0`, `0-1`, `1/2-1/2`; Aufgeben und Zeit verlieren). Coach-Partie und Sparring enden ohne
+  `ergebnis`. Jeder Wechsel der Ansicht (`tab()`, `start()`) beendet eine laufende Aufnahme; fehlt `ergebnis` bei einer
+  Partie, wurde sie abgebrochen.

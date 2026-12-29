@@ -52,3 +52,45 @@ test('ST.2: Züge von Schwarz mit „…“ sind Zugansagen (deText schreibt …
  assert.deepEqual(segments('Lf4 übersieht …exf4.',has),[norm('Läufer nach f4'),'übersieht',norm('Bauer schlägt f4')]);
  assert.deepEqual(segments('Der Gegner spielt …Sf6.',has),[norm('Der Gegner spielt'),norm('Springer nach f6')]);
  assert.deepEqual(segments('…Sf6',has),[norm('Springer nach f6')])});
+
+// ST.2 Sparring (baum.js baumSparring): Attrappe wie tests/coachpartie-abwaegen-baum.test.mjs, say und ask mit Stimme wie app.js (v = t)
+const {Chess}=await import('../chess.js');const Ln=await import('../lernen.js');
+const epd=f=>f.split(' ').slice(0,4).join(' ');
+function sparSchein(B,falsch=new Set,begleite){const log=[];let n=0;
+ const Brett={fen:new Chess().fen(),can:null,set(f){this.fen=f},hint(){},arrows(){}},P=Bm.positionen(B);
+ const zug=f=>{n++;if(falsch.has(n)){const c=new Chess(f),soll=[...P.values()].find(p=>epd(p.fen)==epd(f));
+   return c.moves().find(m=>m!=B.K[[...P].find(([,p])=>p===soll)[0]].e?.m)}for(const [id,p] of P)if(epd(p.fen)==epd(f))return B.K[id].e?.m;return null};
+ const ctx={B:Brett,de,say:(t,c='',v=t)=>log.push({art:'say',t,c,v}),ask:(t,c='',v=t)=>{if(t)log.push({art:'ask',t,v})},acts:()=>{},
+  talk:{innerHTML:'',lastElementChild:null,querySelectorAll:()=>[],querySelector:()=>null},pause:async()=>{},alive:()=>{},bar:()=>{},stand:Ln.neuerStand(),
+  kat:{nach:{zug:[]},karten:new Map},save:()=>{},choose:async l=>l.find(x=>x[0]=='Weiter')?.[1]??l[0][1],
+  input:async()=>{const san=zug(Brett.fen);return{m:new Chess(Brett.fen).move(san)}},begleite};
+ return{ctx,log}}
+
+test('ST.2 Sparring: jede Meldung spricht, nur Statistik und Buchende-Zeile (über die Aufgabe gesprochen) bleiben stumm',async()=>{
+ for(const f of ['weiss','schwarz']){const B=baum[f],{ctx,log}=sparSchein(B,new Set([2]));const r=await Bm.baumSparring(ctx,B,{rng:()=>0});
+  const S=log.filter(x=>x.art=='say'),stat=S.at(-1);assert.equal(stat.t,r.text);assert.equal(stat.v,null,'Statistik stumm');
+  // dieselbe Sprechfassung höchstens einmal je Lauf (wiederholt: stumm)
+  const schon=new Set;for(const x of S.slice(0,-1)){if(x.t.startsWith('Buch endet')){assert.equal(x.v,null);continue}
+   const sf=x.t.startsWith('Gesucht war')?x.t.replace(/^Gesucht war (.+) \(Zug \d+\)\.$/,'Gesucht war: $1.'):sprechfassung(x.t);
+   if(schon.has(sf))assert.equal(x.v,null,'doppelt: '+x.t);else{assert.equal(x.v,sf,x.t);schon.add(sf)}}
+  // falscher Zug: gesprochen ohne Zugnummer
+  const g=S.find(x=>x.t.startsWith('Gesucht war'));assert.ok(g,S.map(x=>x.t).join('\n'));assert.match(g.t,/ \(Zug \d+\)\.$/);
+  assert.equal(g.v,g.t.replace(/^Gesucht war (.+) \(Zug \d+\)\.$/,'Gesucht war: $1.'),'wie kette.js und app.js');
+  // „Richtig.“ höchstens einmal gesprochen
+  const R=S.filter(x=>x.t=='Richtig.');assert.ok(R.length>1);assert.deepEqual(R.map(x=>x.v),['Richtig.',...R.slice(1).map(()=>null)]);
+  // Hinweise: Zugumstellung über dieselbe Sprechfassung (lang: gekürzt)
+  const U=S.filter(x=>x.t.startsWith('Diese Stellung kennst du auch über')).map(x=>x.v).filter(Boolean);assert.equal(new Set(U).size,U.length);
+  if(f=='weiss')assert.deepEqual(U.filter(v=>v==KURZ_UMSTELLUNG),[KURZ_UMSTELLUNG],'zwei lange Zugumstellungen, gesprochen nur einmal')}});
+
+test('ST.2 Sparring: „Dein Zug?“ spricht einmal je Lauf, die Zugnummer nie; das Buchende über die Aufgabenzeile',async()=>{
+ const B=baum.weiss,{ctx,log}=sparSchein(B);await Bm.baumSparring(ctx,B,{rng:()=>0});
+ const A=log.filter(x=>x.art=='ask');assert.ok(A.length>2,JSON.stringify(A));
+ const be=A.filter(x=>x.v&&x.v!='Dein Zug?');for(const x of be)assert.match(x.v,/^Bis Zug \d+ ist das Theorie\./);
+ const dz=A.filter(x=>!be.includes(x));assert.match(dz[0].t,/^Dein Zug.*\(Zug \d+\)$/);
+ assert.deepEqual(dz.map(x=>x.v),['Dein Zug?',...dz.slice(1).map(()=>null)])});
+
+test('ST.2 Sparring: Begleiter ohne Stimme (v null) sprechen die Sprechfassung, mit Stimme ihr v, jede Fassung einmal je Lauf',async()=>{
+ const B=baum.weiss,{ctx,log}=sparSchein(B,new Set,()=>[{t:'Meist kommt jetzt Sf6.',cls:'',v:null},{t:'Der Gegner will e5.',cls:'',v:'Gegnerplan e5'}]);
+ await Bm.baumSparring(ctx,B,{rng:()=>0});const S=log.filter(x=>x.art=='say');
+ const a=S.filter(x=>x.t=='Meist kommt jetzt Sf6.'),b=S.filter(x=>x.t=='Der Gegner will e5.');assert.ok(a.length>1&&b.length>1,S.map(x=>x.t).join('\n'));
+ assert.deepEqual(a.map(x=>x.v),[sprechfassung(a[0].t),...a.slice(1).map(()=>null)]);assert.deepEqual(b.map(x=>x.v),['Gegnerplan e5',...b.slice(1).map(()=>null)])});

@@ -10,17 +10,35 @@
   Doku `docs/mitdenken.md`. Gate grün (1375 Tests, check in Ordnung).
 - `mitdenken.pub` gibt es noch nicht (legt MP an); die App blendet die Funktion bis dahin aus. Kein Eintrag in `sw.js`
   nötig, solange niemand das Modul lädt.
-- **MA.2 erledigt** (9ecc55c): `mitdenken-lauf.js` – `darf`/`angeboten`/`knopf` (nur mit Schlüssel, nie im Kinderzugang,
+- **MA.2 erledigt** (9ecc55c, Nachbesserung 5a68aa7): `mitdenken-lauf.js` – `darf`/`angeboten`/`knopf` (nur mit Schlüssel, nie im Kinderzugang,
   Mikrofon erst nach Antippen), `aufnahme()` (mono, Echounterdrückung, 24 kbit/s, Typ aus `MIMES`, Ton über AudioContext
   in eigenen Zielstrom → Mikrofon neu anschließbar, eine Datei; Stücke alle 3 s sofort mit Kopf in DB `sc-mitdenken`;
   `fertig` erst nach letztem Stück; Lücken für Hintergrund/mute/ended mit ehrlicher Meldung; Wake Lock, neu nach
   Rückkehr), `anzeige()` (fest über dem Kopf, Dauer, Pause/Weiter, Stopp, Meldungen), `speicher()` (liste, eine, stuecke,
-  ton, loeschen). Tests `tests/ma-aufnahme.test.mjs` (10) mit Fakes. CSS `.md-*` in `style.css`. Gate grün (1392 Tests).
-- Offen für MA.6 (Browser): ob Hintergrund auf iOS den AudioContext anhält und die Tonachse dann zur Wanduhr passt.
+  ton, loeschen). Nachbesserung: nur „läuft/pausiert“ ist Live-Region, AudioContext schon im Antippen (läuft er nicht: direkt vom Mikrofon),
+  keine Hintergrund-Meldung in der Pause, Speicherfehler einmal gemeldet. Tests `tests/ma-aufnahme.test.mjs` (11) mit Fakes.
+  CSS `.md-*` in `style.css`. Gate grün (1393 Tests).
+- Offen für MA.6 (Browser): ob Hintergrund auf iOS den AudioContext anhält und die Tonachse dann zur Wanduhr passt
+  (Doku markiert es als ungeprüft); bei 390 px liegt das Zeichen über dem Titel zwischen Zurück und Ton – breitester Fall
+  „Aufnahme pausiert 12:34“ prüfen.
+
+- **MA.3 erledigt** (0172fc2, Nachbesserung 58eddeb): Einbau in Partie (`game` in app.js, art `spiel`), Coach-Partie (`coachLauf`,
+  `fallenLauf`, art `coach`) und Sparring (`baumSparring`, art `sparring`). Schalter gemerkt (`Zu.sk('sc-mitdenken-an')`) auf
+  der Seite „Partie“, unter dem Üben-Abschnitt der Eröffnungsseite und im Sparring-Menü; Schlüssel einmal beim Start
+  (`vorab`). Eine Aufnahme je Partie bzw. Runde (sonst überschriebe der Halbzug der nächsten Runde die vorige). Start im
+  Antippen (Partie vor dem ersten `await`, Coach/Sparring per Vorstart in app.js, die Runde übernimmt ihn), erster Zug wartet
+  auf die Freigabe; Abbruch während der Freigabe hinterlässt nichts. `ply` aus der FEN vor dem Zug (1. e4 = 1), eigener Zug
+  gleich nach der Eingabe. Coach-Zeiten über neues `V.opt.spricht` (voice.js: Beginn/Ende jedes Clips, auch bei `hush`).
+  Einladung einmal je Aufnahme. Ende mit PGN-Ergebnis (Partie), jeder `tab()`/`start()` beendet eine laufende Aufnahme.
+  `sw.js` Liste F: `mitdenken.js`, `mitdenken-lauf.js`. Test-Attrappen nach `tests/ma-fakes.mjs`, neue Tests
+  `tests/ma-einbau.test.mjs` (15). Auch der Ernstfall mit Uhr nimmt auf; „Selbst spielen“ in der Vertiefung zählt nicht;
+  ein verweigerter Vorstart fragt nicht zweimal. Gate grün (siehe Beiblatt).
+- **Für den Integrator:** `sw.js` hat zwei neue Einträge in F, die Cache-Nummer (`sc-55`, `FASSUNG` in app.js) habe ich
+  nicht geändert – sie muss beim Merge hochgezählt werden, sonst laden installierte Apps die neuen Module nicht aus dem Cache.
 
 ## Nächster Schritt
 
-MA.3 Einbau: Schalter „Laut mitdenken“ vor dem Start von Partie (`play` in app.js), Coach-Partie (`coachpartie-lauf.js`)
-und Sparring (`baum.js`), gemerkt (localStorage über `Zu.sk`). Je Zug `a.zug({ply,san,vor})`, beim Sprechen des Coachs
-`a.coach(true/false)` (voice.js nur, falls `onseg` nicht reicht), zu Beginn einmal die Einladung zum Denken, am Ende
-`a.setze({ergebnis})` und `a.stopp()`. `sw.js` Liste F: `mitdenken.js`, `mitdenken-lauf.js` (nicht `mitdenken.pub`).
+MA.4 Liste der Aufnahmen: nach der Partie und unter „Ich“ (Datum, Dauer, Übergabestand), anhören (`speicher().ton(id)` als
+Blob mit `mime`), löschen mit Rückfrage, „An den PC geben“ über `navigator.share` mit Datei (sonst Download), immer
+verschlüsselt (`M.packen(kopf, ton)` → `M.verschluesseln(paket, pub)`, Name `M.dateiname`), danach `uebergeben:true` im
+Satz der DB; Speicherbedarf (`navigator.storage.estimate` und Summe der Stücke). Tests mit den Attrappen aus `tests/ma-fakes.mjs`.
