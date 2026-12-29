@@ -6,7 +6,7 @@
 //
 // Regeln je Schlüssel (Stellung mit dem Gegner am Zug), vor jeder Rechnung festgelegt:
 // 1. quellen: Lektionen und Folgen „Zeig mir“ der Seite des Lernenden, deren Weg durch die Stellung führt (auch über Zugumstellung).
-// 2. name: nameVon(openings.json); fehlt ein Eintrag, fehlt der Name.
+// 2. name: nameImEintrag(openings.json), am Weg des Eintrags wie nameVon; fehlt ein Eintrag, fehlt der Name.
 // 3. antworten: Züge aus human.json ab ANTEIL_MIN, höchstens ANTWORTEN_MAX, häufigste zuerst. Der beste Zug von Stockfish ist
 //    immer dabei (beste:true); steht er nicht unter den häufigen, ersetzt er den seltensten (mit Anteil, wenn human.json ihn kennt,
 //    sonst ohne und am Ende). Eigene Antwort = bester Zug danach, folge = die nächsten FOLGE Halbzüge der Hauptvariante,
@@ -74,7 +74,7 @@ export async function main(){
   const lv=async fen=>{const c=new Chess(fen);if(c.isCheckmate())return c.turn()==ich?-Vt.K.MATT_CP:Vt.K.MATT_CP;if(c.isDraw()||c.isStalemate())return 0;
    const r=await an(fen);return c.turn()==ich?r.cp:-r.cp};
   const e={zuege:P.zuege,seite:ich,quellen:quellen(key,ich)};
-  const n=Vt.nameVon(O,P.zuege);if(n){const {ply,...N}=n;e.name=N}
+  const N=Vt.nameImEintrag(O,P.zuege,P.zuege);if(N)e.name=N
   const h=H[key];if(h)e.n=h[0];
   // Antworten
   const r0=await an(s0),beste=sanUci(s0,r0.pv[0]);
