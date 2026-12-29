@@ -182,6 +182,12 @@
   Materialbilanz). In der App erreichen Marken auf Fragen das Brett nur über Antippen und „Zeig es mir“: `zgFrei` sperrt die
   Vorführung von selbst, solange das Brett wartet (`B._can`).
 
+- **ZG.7 erledigt** (Doku, während app.js/style.css für CO.10 gesperrt sind, Antwort zg-co10): `docs/zeigen.md` hat jetzt
+  „Regeln (ZG.1)“ mit Beispielen aus `tests/zeigen.test.mjs` (Sätze, Notation, nacktes Feld, Figur mit Feld, Beziehungen mit
+  Farbtabelle und Bedingung am Brett, Subjekt, Umschreibungen, „steht schon“, Zugfolge, Varianten, Plan, Drohung),
+  „Vorführung und Einbau (ZG.2, ZG.3)“, „Bewusst nicht gezeigt“ (gesammelt, mit Grund) und „Neue Texte schreiben“ (11 Hinweise).
+  Test `tests/zeigen-doku.test.mjs`: Abschnitte und Marken der Werkzeuge vorhanden, Pfeiltabelle passt zu `ZFARBE`.
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Züge eines Satzes ohne Variante gelten für die folgenden Sätze desselben Absatzes; Züge einer Variante nur im eigenen
@@ -253,4 +259,5 @@ Tipp: Widerlegung, „Noch einmal versuchen“, dann der Tipp mit Marken in der 
 einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“), den `verdeckt()` herausnimmt – entscheiden, ob dann nur das
 Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern); König/Dame ohne prüfbare Beziehung, Mehrzahl („Die Damen
 stehen sich gegenüber.“), „ist weg“. (3) Tipps (109, `node tools/zeigen-abdeckung.mjs --ohne | grep " h –"`) und Kofferpacken (27)
-sichten – Texte erst nach Ende des Textschlusses ändern. Dann ZG.5 (`warumFrage` in `kette.js`), ZG.7, ZG.6 (Leiste `#zgl` in 390 px).
+sichten – Texte erst nach Ende des Textschlusses ändern. Dann ZG.5 (`warumFrage` in `kette.js`), ZG.6 (Leiste `#zgl` in 390 px). app.js (zg-Teile)
+und style.css erst nach dem Merge von CO.10 ändern (Antwort zg-co10); bis dahin nur zeigen.js, Werkzeug, Tests, Doku.
