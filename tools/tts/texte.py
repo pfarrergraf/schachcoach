@@ -23,6 +23,9 @@ LAUT = {"a": "a", "b": "be", "c": "ze", "d": "de", "e": "e", "f": "eff", "g": "g
 def sprechtext(t, buchstaben="laut"):
     """buchstaben: 'laut' = Lautnamen (be, de, eff), 'roh' = Buchstabe unverändert."""
     b = (lambda c: LAUT[c]) if buchstaben == "laut" else (lambda c: c)
+    t = re.sub(r"\bBei (?:0-0-0|O-O-O)\b", "Bei der langen Rochade", t)
+    t = re.sub(r"\bBei (?:0-0|O-O)\b", "Bei der kurzen Rochade", t)
+    t = re.sub(r"\b([a-h][18])([DTLS])(?![a-z0-9])", lambda m: f"{m[1]} {FIGUR[m[2]]}", t)  # Umwandlung ohne "=": "e8D"
     t = re.sub(r"0-0-0|O-O-O", "lange Rochade", t)
     t = re.sub(r"0-0|O-O", "kurze Rochade", t)
 
