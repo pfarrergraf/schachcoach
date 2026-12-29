@@ -8,189 +8,195 @@ export default {
    "stark": 2,
    "schwach": 1,
    "partien": 200,
-   "siege": 141,
-   "remis": 52,
-   "niederlagen": 7,
-   "plies": 132,
+   "siege": 142,
+   "remis": 58,
+   "niederlagen": 0,
+   "plies": 142,
    "rochade": {
-    "1": 0.04,
+    "1": 0.07,
     "2": 0.1
    },
    "geschenkeJeZug": {
-    "1": 0.079,
-    "2": 0.098
+    "1": 0.097,
+    "2": 0.112
    },
    "verstoesse": 0,
    "gruende": {
     "50": 2,
-    "patt": 24,
-    "matt": 148,
-    "material": 19,
-    "grenze": 7
+    "matt": 142,
+    "patt": 21,
+    "material": 23,
+    "grenze": 11,
+    "wiederholung": 1
    },
-   "siegQuote": 0.705,
-   "punkte": 0.835
+   "siegQuote": 0.71,
+   "punkte": 0.855
   },
   {
    "stark": 3,
    "schwach": 2,
    "partien": 200,
-   "siege": 140,
-   "remis": 48,
-   "niederlagen": 12,
-   "plies": 126,
+   "siege": 155,
+   "remis": 34,
+   "niederlagen": 11,
+   "plies": 122,
    "rochade": {
-    "2": 0.07,
-    "3": 0.56
+    "2": 0.06,
+    "3": 0.61
    },
    "geschenkeJeZug": {
-    "2": 0.075,
-    "3": 0.07
+    "2": 0.092,
+    "3": 0.081
    },
    "verstoesse": 0,
    "gruende": {
-    "50": 3,
-    "matt": 152,
-    "patt": 17,
-    "material": 20,
-    "grenze": 4,
-    "wiederholung": 4
+    "50": 7,
+    "matt": 166,
+    "patt": 5,
+    "material": 17,
+    "wiederholung": 3,
+    "grenze": 2
    },
-   "siegQuote": 0.7,
-   "punkte": 0.82
+   "siegQuote": 0.775,
+   "punkte": 0.86
   },
   {
    "stark": 4,
    "schwach": 3,
    "partien": 200,
-   "siege": 157,
-   "remis": 30,
-   "niederlagen": 13,
-   "plies": 110,
+   "siege": 151,
+   "remis": 40,
+   "niederlagen": 9,
+   "plies": 113,
    "rochade": {
-    "3": 0.53,
-    "4": 0.79
+    "3": 0.59,
+    "4": 0.8
    },
    "geschenkeJeZug": {
-    "3": 0.069,
-    "4": 0.051
+    "3": 0.087,
+    "4": 0.066
    },
    "verstoesse": 0,
    "gruende": {
-    "50": 2,
-    "matt": 170,
-    "patt": 10,
-    "material": 11,
-    "wiederholung": 6,
-    "grenze": 1
+    "50": 1,
+    "matt": 160,
+    "material": 19,
+    "patt": 5,
+    "wiederholung": 12,
+    "grenze": 3
    },
-   "siegQuote": 0.785,
-   "punkte": 0.86
+   "siegQuote": 0.755,
+   "punkte": 0.855
   },
   {
    "stark": 5,
    "schwach": 4,
    "partien": 200,
-   "siege": 169,
-   "remis": 15,
-   "niederlagen": 16,
-   "plies": 100,
+   "siege": 147,
+   "remis": 28,
+   "niederlagen": 25,
+   "plies": 120,
    "rochade": {
-    "4": 0.7,
-    "5": 0.91
+    "4": 0.83,
+    "5": 0.92
    },
    "geschenkeJeZug": {
-    "4": 0.058,
-    "5": 0.026
+    "4": 0.074,
+    "5": 0.054
    },
    "verstoesse": 0,
    "gruende": {
-    "matt": 185,
-    "material": 6,
-    "wiederholung": 8,
-    "grenze": 1
+    "50": 1,
+    "matt": 172,
+    "material": 15,
+    "wiederholung": 10,
+    "grenze": 2
    },
-   "siegQuote": 0.845,
-   "punkte": 0.882
+   "siegQuote": 0.735,
+   "punkte": 0.805
   },
   {
    "stark": 6,
    "schwach": 5,
    "partien": 200,
-   "siege": 189,
-   "remis": 9,
-   "niederlagen": 2,
-   "plies": 74,
+   "siege": 149,
+   "remis": 25,
+   "niederlagen": 26,
+   "plies": 123,
    "rochade": {
-    "5": 0.77,
-    "6": 0.81
+    "5": 0.83,
+    "6": 0.88
    },
    "geschenkeJeZug": {
-    "5": 0.033,
-    "6": 0.028
+    "5": 0.068,
+    "6": 0.056
    },
    "verstoesse": 0,
    "gruende": {
-    "matt": 191,
-    "wiederholung": 8,
-    "material": 1
+    "50": 6,
+    "matt": 175,
+    "grenze": 5,
+    "patt": 1,
+    "material": 9,
+    "wiederholung": 4
    },
-   "siegQuote": 0.945,
-   "punkte": 0.968
+   "siegQuote": 0.745,
+   "punkte": 0.807
   },
   {
    "stark": 7,
    "schwach": 6,
    "partien": 200,
-   "siege": 143,
-   "remis": 24,
-   "niederlagen": 33,
-   "plies": 113,
+   "siege": 134,
+   "remis": 28,
+   "niederlagen": 38,
+   "plies": 127,
    "rochade": {
-    "6": 0.81,
-    "7": 0.9
+    "6": 0.78,
+    "7": 0.86
    },
    "geschenkeJeZug": {
-    "6": 0.036,
-    "7": 0.028
+    "6": 0.069,
+    "7": 0.058
    },
    "verstoesse": 0,
    "gruende": {
-    "50": 3,
-    "matt": 176,
-    "wiederholung": 16,
-    "material": 2,
-    "grenze": 3
+    "50": 7,
+    "matt": 172,
+    "material": 15,
+    "wiederholung": 4,
+    "patt": 1,
+    "grenze": 1
    },
-   "siegQuote": 0.715,
-   "punkte": 0.775
+   "siegQuote": 0.67,
+   "punkte": 0.74
   },
   {
    "stark": 8,
    "schwach": 7,
    "partien": 200,
-   "siege": 164,
-   "remis": 23,
-   "niederlagen": 13,
-   "plies": 110,
+   "siege": 161,
+   "remis": 13,
+   "niederlagen": 26,
+   "plies": 111,
    "rochade": {
-    "7": 0.89,
-    "8": 0.96
+    "7": 0.73,
+    "8": 0.84
    },
    "geschenkeJeZug": {
-    "7": 0.033,
-    "8": 0.025
+    "7": 0.069,
+    "8": 0.059
    },
    "verstoesse": 0,
    "gruende": {
     "50": 1,
-    "matt": 177,
-    "wiederholung": 18,
+    "matt": 187,
+    "wiederholung": 4,
     "grenze": 3,
-    "material": 1
+    "material": 5
    },
-   "siegQuote": 0.82,
-   "punkte": 0.877
+   "siegQuote": 0.805,
+   "punkte": 0.838
   }
  ]
 };

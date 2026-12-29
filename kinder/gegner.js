@@ -10,17 +10,17 @@ const WERT={p:1,n:3,b:3,r:5,q:9,k:100};
 // Vorlieben: rochade, schach, angriff, raus (Leichtfigur von der Grundreihe), dame (Dame früh heraus), endspiel (König einengen),
 // mitte (Figuren zur Mitte statt an den Rand, Mittelbauern; wächst mit der Stärke).
 const KIND=[null,
- {schlag:.4, deckung:0,  haengen:0,  matt:.3, abwehr:0,  tau:3,  rochade:0,  schach:.6,angriff:.2, raus:.3,dame:.5,endspiel:0,mitte:0},
- {schlag:.7, deckung:.15,haengen:.1, matt:.6, abwehr:.1, tau:1.3,rochade:.4, schach:.5,angriff:.25,raus:.4,dame:.4,endspiel:.5,mitte:.2},
- {schlag:.85,deckung:.5, haengen:.5, matt:.75,abwehr:.35,tau:.9, rochade:3,  schach:.4,angriff:.3, raus:.5,dame:.2,endspiel:.8,mitte:.4},
- {schlag:.95,deckung:.75,haengen:.75, matt:.9, abwehr:.6, tau:.6, rochade:3,  schach:.3,angriff:.3, raus:.5,dame:.1,endspiel:1.1,mitte:.6},
- {schlag:1,  deckung:.92,haengen:.92,matt:1,  abwehr:.85,tau:.4, rochade:3,  schach:.25,angriff:.3,raus:.4,dame:0, endspiel:1.4,mitte:.8}];
+ {schlag:.35,deckung:0,  haengen:0,  matt:.2, abwehr:0,  tau:3.5,rochade:0,  schach:.6, angriff:.2, raus:.3,dame:.5,endspiel:0,  mitte:0},
+ {schlag:.75,deckung:.15,haengen:.1, matt:.7, abwehr:.1, tau:1.3,rochade:.4, schach:.5, angriff:.25,raus:.4,dame:.4,endspiel:.9, mitte:.2},
+ {schlag:.9, deckung:.55,haengen:.55,matt:.85,abwehr:.35,tau:.8, rochade:4,  schach:.4, angriff:.3, raus:.5,dame:.2,endspiel:1.1,mitte:.4},
+ {schlag:1,  deckung:.8, haengen:.8, matt:.95,abwehr:.7, tau:.5, rochade:3,  schach:.3, angriff:.3, raus:.5,dame:.1,endspiel:1.3,mitte:.6},
+ {schlag:1,  deckung:.92,haengen:.92,matt:1,  abwehr:.85,tau:.4, rochade:3,  schach:.25,angriff:.3, raus:.4,dame:0, endspiel:1.4,mitte:.8}];
 // Ab Stärke 6: Kandidaten der Engine (MultiPV), daraus wählt er mit Streuung tau (Bauern), höchstens verlust (cp)
 // unter dem besten; mit Wahrscheinlichkeit fehler zieht er wie ein Kind der Stärke 5.
 const ENGINE=[null,null,null,null,null,null,
- {multi:5,depth:4,tau:.45,verlust:300,fehler:.15},
- {multi:5,depth:6,tau:.3, verlust:200,fehler:.07},
- {multi:4,depth:8,tau:.15,verlust:120,fehler:.02}];
+ {multi:6,depth:2,tau:.9,verlust:400,fehler:.45},
+ {multi:6,depth:3,tau:.7,verlust:300,fehler:.3},
+ {multi:5,depth:5,tau:.5,verlust:220,fehler:.18}];
 export const STAERKEN=8;
 
 // Reproduzierbarer Zufall für Tests und das Turnier der Stärken.
@@ -67,9 +67,35 @@ export function einschaetzen(fen){const c=new Chess(fen),wir=c.turn(),sie=wir=='
   c.undo()}
  const best=Math.max(...liste.map(x=>x.netto));for(const x of liste)x.geschenkt=x.netto<=-2&&best-x.netto>=2;
  return liste}
+// Zwei Halbzüge: was kostet der Zug x, wenn der Gegner die beste Antwort findet (Gabel, Fesselung, Abzug, Matt)?
+// Nach seiner Antwort rettet man eine hängende Figur oder schlägt zurück. Im Schach werden die eigenen Antworten
+// ausgerechnet (es sind wenige), denn oft bleibt nur ein Zug, der etwas kostet.
+// Für die Geschwindigkeit mit den inneren Zuglisten von chess.js (_moves, _makeMove, _undoMove; die Datei liegt fest im
+// Repository): moves({verbose:true}) baut für jeden Zug zwei FEN und wäre hier zwanzigmal langsamer.
+const nimmt=m=>(m.captured?WERT[m.captured]:0)+(m.promotion?WERT[m.promotion]-1:0);
+function tiefNetto(fen,x){const c=new Chess(fen),wir=c.turn(),sie=wir=='w'?'b':'w';c.move({from:x.uci.slice(0,2),to:x.uci.slice(2,4),promotion:x.uci[4]});
+ let schlimmst=-Infinity;for(const r of c._moves()){c._makeMove(r);let wert;const genommen=nimmt(r);
+  if(c.inCheck()){const antworten=c._moves();if(!antworten.length)wert=100;
+   else{let best=-Infinity;for(const q of antworten){c._makeMove(q);best=Math.max(best,nimmt(q)-haengt(c.board(),wir).alle);c._undoMove()}
+    wert=genommen-best}}
+  else{const B=c.board(),h=[];let zurueck=0;
+   for(let i=0;i<8;i++)for(let j=0;j<8;j++){const p=B[i][j];if(!p||p.type=='k')continue;
+    if(p.color==wir){const v=abtausch(B,i,j,sie);if(v>0)h.push(v)}else zurueck=Math.max(zurueck,abtausch(B,i,j,wir))}
+   h.sort((a,b)=>b-a);const h0=h[0]||0,h1=h[1]||0;
+   wert=genommen+Math.min(h1,h0-zurueck)}
+  c._undoMove();if(wert>schlimmst)schlimmst=wert}
+ return x.gewinn-Math.max(0,schlimmst==-Infinity?0:schlimmst)}
+// Was ein Zug nach einem oder zwei Halbzügen kostet (das Schlimmere von beiden).
+const wert=(fen,x)=>Math.min(x.netto,x.tief??=tiefNetto(fen,x));
+// Geschenk = kostet mindestens zwei Einheiten, und ein anderer Zug kostet zwei weniger. Erst schnell gegen das beste
+// netto nach einem Halbzug (eine obere Schranke); nur wenn das „Geschenk“ sagt, gegen den besten Wert aller Züge.
+function geschenk(fen,liste,x){const v=wert(fen,x),schnell=Math.max(...liste.map(y=>y.netto));
+ if(!(v<=-2&&schnell-v>=2))return false;return Math.max(...liste.map(y=>wert(fen,y)))-v>=2}
+// geschenkt(fen, uci): verschenkt dieser Zug vermeidbar mindestens eine Leichtfigur? (Für Tests und das Turnier.)
+export function geschenkt(fen,uci){const l=einschaetzen(fen),x=l.find(y=>y.uci==uci);return!!x&&geschenk(fen,l,x)}
 function koenig(B,farbe){for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=B[r][f];if(p&&p.type=='k'&&p.color==farbe)return[r,f]}return[0,0]}
 function gegnerMatt(fen,uci){const c=new Chess(fen);c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]});
- for(const m of c.moves()){c.move(m);const t=c.isCheckmate();c.undo();if(t)return true}return false}
+ for(const m of c._moves()){c._makeMove(m);const t=c.inCheck()&&!c._moves().length;c._undoMove();if(t)return true}return false}
 const MITTE=q=>(7-Math.abs('abcdefgh'.indexOf(q[0])-3.5)*2-Math.abs(+q[1]-4.5)*2)/7;
 const gumbel=rng=>-Math.log(-Math.log(Math.max(1e-12,Math.min(1-1e-12,rng()))));
 
@@ -78,7 +104,7 @@ function gefuehl(x,P,sieht){let s=0;
  if(x.gewinn&&sieht.schlag(x))s+=x.gewinn;
  if(sieht.deckung)s-=x.verlustZiel;if(sieht.haengen)s-=x.verlustRest;
  if(x.matt&&sieht.matt)s+=50;
- if(x.patt&&x.vorne>=2&&sieht.matt)s-=20;
+ if(x.patt&&x.vorne>=2&&(sieht.matt||sieht.deckung))s-=20;
  if(x.schach)s+=P.schach;s+=P.angriff*x.angriff;
  const grund=x.farbe=='w'?'1':'8',frueh=x.zugNr<=12;
  if(x.flags.includes('k')||x.flags.includes('q'))s+=P.rochade;
@@ -93,44 +119,53 @@ function gefuehl(x,P,sieht){let s=0;
  if(!frueh&&x.figur=='p'&&P.endspiel)s+=P.endspiel*.8*((x.farbe=='w'?+x.nach[1]:9-+x.nach[1])/8)**3;
  return s}
 
-// Geschenkt = mindestens eine Leichtfigur netto verloren, obwohl es vermeidbar war (siehe einschaetzen).
+// Geschenkt = mindestens eine Leichtfigur netto verloren, obwohl es vermeidbar war: nach dem Abtausch (einschaetzen)
+// oder nach der besten Antwort des Gegners (tiefNetto); vermeidbar heißt, ein anderer Zug kostet zwei Einheiten weniger.
 // Nie mehr als ein Geschenk in vier eigenen Zügen: das Gedächtnis gehört zur Partie und wird vom Aufrufer mitgegeben.
 // Fehlt es, verschenkt der Gegner gar nichts Vermeidbares.
 function darfSchenken(g){if(!g)return false;const n=g.zuege||0;return!(g.geschenkt||[]).some(i=>i>n-4)}
-function merken(g,x){if(!g)return;g.zuege=(g.zuege||0)+1;g.geschenkt=(g.geschenkt||[]).filter(i=>i>g.zuege-5);if(x?.geschenkt)g.geschenkt.push(g.zuege)}
+function merken(g,fen,liste,x){if(!g)return;g.zuege=(g.zuege||0)+1;g.geschenkt=(g.geschenkt||[]).filter(i=>i>g.zuege-5);
+ if(geschenk(fen,liste,x))g.geschenkt.push(g.zuege)}
+// Erster Zug der Reihe, der kein Geschenk ist; null, wenn es in der Reihe keinen gibt.
+function ohneGeschenk(fen,reihe,liste,pruefe=()=>true){for(const x of reihe)if(pruefe(x)&&!geschenk(fen,liste,x))return x;return null}
 
 function kindZug(fen,s,rng,liste,g){const P=KIND[s];
  const sieht={schlag:()=>rng()<P.schlag,deckung:rng()<P.deckung,haengen:rng()<P.haengen,matt:rng()<P.matt,abwehr:rng()<P.abwehr};
  // Mit großem Vorsprung (ab fünf Bauern) wird auch ein Kind ruhiger und streut weniger.
- const tau=P.tau*(liste[0].vorne-liste[0].gewinn>=5?.4:1),frei=darfSchenken(g),
-  reihe=liste.map(x=>({x,w:gefuehl(x,P,sieht)+tau*gumbel(rng)})).sort((a,b)=>b.w-a.w);
- const erlaubt=reihe.filter(({x})=>frei||!x.geschenkt),wahl=erlaubt.length?erlaubt:reihe;
- if(sieht.abwehr)for(const{x}of wahl.slice(0,6))if(!gegnerMatt(fen,x.uci))return x;
- return wahl[0].x}
+ const tau=P.tau*(liste[0].vorne-liste[0].gewinn>=5?.4:1),
+  reihe=liste.map(x=>({x,w:gefuehl(x,P,sieht)+tau*gumbel(rng)})).sort((a,b)=>b.w-a.w).map(v=>v.x),
+  sicher=x=>!sieht.abwehr||!gegnerMatt(fen,x.uci);
+ if(!darfSchenken(g))return ohneGeschenk(fen,reihe,liste,sicher)||ohneGeschenk(fen,reihe,liste);
+ return reihe.slice(0,6).find(sicher)||reihe[0]}
 
 // zug(fen, {staerke 1..8, rng, rechne, gedaechtnis}) → UCI. Bis Stärke 5 sofort (ohne Engine), ab 6 mit rechne ein
 // Promise auf UCI. rechne(fen, {multi, depth}) liefert wie analyse() in engine.js [{cp, pv:[uci…]}] aus Sicht des Ziehenden.
 // Fehlt rechne, zieht Stärke 6 bis 8 wie ein starkes Kind (Stärke 5, ohne Streuung). Immer mit await aufrufen.
 export function zug(fen,{staerke=3,rng=Math.random,rechne,gedaechtnis}={}){
  const s=Math.max(1,Math.min(STAERKEN,Math.round(staerke)||1)),liste=einschaetzen(fen);if(!liste.length)return null;
- if(s<=5||!rechne){const x=kindZug(fen,Math.min(s,5),rng,liste,gedaechtnis);merken(gedaechtnis,x);return x.uci}
+ if(s<=5||!rechne){const x=kindZug(fen,Math.min(s,5),rng,liste,gedaechtnis);merken(gedaechtnis,fen,liste,x);return x.uci}
  const E=ENGINE[s],nach=new Map(liste.map(x=>[x.uci,x])),wurf=rng();
  return Promise.resolve(rechne(fen,{multi:E.multi,depth:E.depth})).then(a=>{
   const kand=(a||[]).filter(v=>v?.pv?.[0]&&nach.has(v.pv[0])).sort((p,q)=>q.cp-p.cp);let x;
   if(!kand.length||wurf<E.fehler)x=kindZug(fen,5,rng,liste,gedaechtnis);
-  else{const best=kand[0].cp,frei=darfSchenken(gedaechtnis),
+  else{const best=kand[0].cp,
     w=kand.filter(v=>v.cp>=best-E.verlust).map(v=>({x:nach.get(v.pv[0]),w:v.cp/100+.3*gefuehl(nach.get(v.pv[0]),KIND[5],{schlag:()=>false})+E.tau*gumbel(rng)}))
-     .sort((p,q)=>q.w-p.w);x=w.find(v=>frei||!v.x.geschenkt)?.x;
-   // Alle Kandidaten der Engine verlieren nach dem Abtausch eine Figur und ein Geschenk ist gerade nicht erlaubt:
-   // dann wie ein starkes Kind, das die Regel einhält.
+     .sort((p,q)=>q.w-p.w).map(v=>v.x);
+   // Ist gerade kein Geschenk erlaubt und verlieren alle Kandidaten der Engine eine Figur (nach einem oder zwei
+   // Halbzügen; echte Opfer eingeschlossen), zieht er wie ein starkes Kind, das die Regel einhält.
+   x=darfSchenken(gedaechtnis)?w[0]:ohneGeschenk(fen,w,liste);
    if(!x)x=kindZug(fen,5,rng,liste,gedaechtnis)}
-  merken(gedaechtnis,x);return x.uci})}
+  merken(gedaechtnis,fen,liste,x);return x.uci})}
 
-// anpassen(staerke, ergebnisse) → Stärke. ergebnisse: Partien seit der letzten Änderung aus Sicht des Kindes,
-// 'sieg' | 'remis' | 'niederlage' (oder 1, 0.5, 0), die letzte zuletzt. Zwei Siege nacheinander: eine Stufe stärker;
-// zwei Niederlagen nacheinander: eine Stufe schwächer. Nach einer Änderung beginnt der Aufrufer eine neue Liste.
-export function anpassen(staerke,ergebnisse){const s=Math.max(1,Math.min(STAERKEN,Math.round(staerke)||1)),
- e=[].concat(ergebnisse??[]).map(x=>x===1||x=='sieg'?1:x===0||x=='niederlage'?0:.5).slice(-2);
- if(e.length==2&&e[0]==1&&e[1]==1)return Math.min(STAERKEN,s+1);
- if(e.length==2&&e[0]==0&&e[1]==0)return Math.max(1,s-1);
+// anpassen(staerke, ergebnis) → Stärke. ergebnis aus Sicht des Kindes: 'sieg' | 'remis' | 'niederlage' (oder 1, 0.5, 0).
+// Zwei Siege nacheinander: eine Stufe stärker; zwei Niederlagen nacheinander: eine Stufe schwächer. Den ersten Sieg
+// (die erste Niederlage) trägt die Stärke selbst als +0,25 (−0,25) mit, darum genügt es, das Ergebnis jeder Partie
+// zurückzugeben; zug und die Anzeige runden. Statt eines Ergebnisses geht auch die Liste seit der letzten Änderung.
+const PUNKT=x=>x===1||x=='sieg'?1:x===0||x=='niederlage'?0:.5;
+export function anpassen(staerke,ergebnis){const roh=+staerke||1,s=Math.max(1,Math.min(STAERKEN,Math.round(roh)));
+ if(Array.isArray(ergebnis)){const e=ergebnis.map(PUNKT).slice(-2);
+  return e.length==2&&e[0]==e[1]&&e[0]!=.5?Math.max(1,Math.min(STAERKEN,s+(e[0]?1:-1))):s}
+ const e=PUNKT(ergebnis),offen=roh-s;
+ if(e==1)return offen>0||s==STAERKEN?Math.min(STAERKEN,s+(offen>0)):s+.25;
+ if(e==0)return offen<0||s==1?Math.max(1,s-(offen<0)):s-.25;
  return s}
