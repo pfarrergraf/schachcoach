@@ -7,6 +7,7 @@ Hier wird es entschlüsselt, abgeschrieben, Zügen zugeordnet und eingeordnet; d
 Aufruf (WSL2, aus dem Repo-Wurzelordner):
   uv run --no-project --with cryptography python tools/mitdenken.py schluessel [--pub mitdenken.pub]
   uv run --no-project --with cryptography python tools/mitdenken.py holen [--ordner PFAD]
+  uv run --no-project --with chess python tools/mitdenken.py abschrift [--paket NAME] [--neu]
 
 Stufen
   schluessel  Schlüsselpaar P-256 anlegen. Privat (PKCS#8, PEM) nach <Ordner>/mitdenken.key, nur für den Nutzer lesbar;
@@ -18,6 +19,11 @@ Stufen
               als kopf.json und ton.<endung> ablegen. Bekanntes (SHA-256 der Quelldatei in bekannt.json) wird übersprungen,
               Beschädigtes mit Dateinamen gemeldet (Rückgabe 1), die übrigen trotzdem abgelegt. Quelldateien werden nur
               gelesen. Ausgegeben werden nur Dateinamen, nie Ordnerpfade.
+  abschrift   Jedes abgelegte Paket ohne abschrift.json lokal abschreiben: faster-whisper large-v3 (Deutsch, Zeit je Wort) im
+              ASR-Venv (~/parakeet_uv, änderbar mit MITDENKEN_ASR_PY), GPU nur über `kai gpu run`; Coach- und Lückenzeiten
+              werden vorher stummgeschaltet und danach verworfen, ebenso Wörter ohne Sprache (Silero-VAD), Floskeln und
+              Schleifen. Züge werden nur richtiggestellt, wenn sie in der Stellung genau einen legalen Zug benennen
+              („Springer eff drei“ → Sf3); der Wortlaut bleibt daneben erhalten. Ergebnis: roh.json und abschrift.json im Paket.
 
 Private Daten liegen nur in <Ordner> = ~/.kai/schachcoach (änderbar mit MITDENKEN_DIR, z. B. für Tests) und unter
 .cache/meine/denken/. Ton, Abschrift, Befunde, Schlüssel und Ordnerpfade nie ins Repository.
@@ -263,6 +269,312 @@ def cmd_holen(a):
     return 1 if kaputt else 0
 
 
+# ---------------------------------------------------------------- MP.3 abschrift: Nachbearbeitung (stdlib + python-chess)
+
+LINIE = {'a': 'a', 'ah': 'a', 'b': 'b', 'be': 'b', 'bee': 'b', 'beh': 'b', 'c': 'c', 'ce': 'c', 'cé': 'c', 'zeh': 'c',
+         'ze': 'c', 'd': 'd', 'de': 'd', 'dee': 'd', 'deh': 'd', 'e': 'e', 'eh': 'e', 'f': 'f', 'eff': 'f', 'ef': 'f',
+         'g': 'g', 'ge': 'g', 'geh': 'g', 'h': 'h', 'ha': 'h', 'hah': 'h'}
+REIHE = {'eins': 1, 'zwei': 2, 'zwo': 2, 'drei': 3, 'vier': 4, 'fünf': 5, 'fuenf': 5, 'sechs': 6, 'sieben': 7, 'acht': 8,
+         **{str(i): i for i in range(1, 9)}}
+FIGUR = {'könig': 'K', 'koenig': 'K', 'dame': 'Q', 'turm': 'R', 'läufer': 'B', 'laeufer': 'B', 'springer': 'N',
+         'pferd': 'N', 'bauer': 'P'}
+SCHLAG = {'schlägt', 'nimmt', 'schlage', 'nehme', 'schlagen', 'nehmen', 'x'}
+DEUTSCH = str.maketrans('NBRQ', 'SLTD')  # SAN-Figuren → deutsch; die Linie b ist klein und bleibt
+ENGLISCH = str.maketrans('SLTD', 'NBRQ')
+VERB = {'kommt', 'geht', 'zieht', 'springt', 'läuft', 'ziehe', 'gehe', 'kann', 'könnte', 'soll', 'sollte', 'muss', 'will'}
+ROCHADE = re.compile(r'^roch|^ro\w*cha\w*de$')  # auch „Rorschade“ (faster-whisper)
+SAN_WORT = re.compile(r'^([KDTLSNBRQ])?([a-h])?([1-8])?([x:])?([a-h][1-8])(?:=?([DTLSQRBN]))?[+#]?$')
+FLOSKEL = re.compile(r'untertitel|zuschauen|zuhören|abonnier|bis zum nächsten mal|amara\.org|copyright|\bzdf\b|\bswr\b|'
+                     r'\bard\b|vielen dank\.?$', re.I)
+RAND_COACH = 200  # ms um Coach- und Lückenzeiten
+SATZ_PAUSE = 1500  # ms Pause trennt Sätze
+
+
+def _rein(w):
+    return w.strip(' .,;:!?"„“”‚‘’()[]…«»-').lower()  # auch „E -vier“ (primeline)
+
+
+def stellung_bei(kopf, ms):
+    """FEN der Stellung auf dem Brett zur Zeit ms: vor dem ersten Zug mit t > ms; nach dem letzten Zug dessen Folge."""
+    import chess
+    zuege = sorted(kopf.get('zuege') or [], key=lambda z: z['t'])
+    for z in zuege:
+        if z['t'] > ms:
+            return z['vor']
+    if not zuege:
+        return kopf['fen']
+    b = chess.Board(zuege[-1]['vor'])
+    try:
+        b.push_san(zuege[-1]['san'])
+    except ValueError:
+        return zuege[-1]['vor']
+    return b.fen()
+
+
+def _feld(t, i):
+    """Feld ab Token i → (feld, verbraucht) oder None. 'e5', 'F3', 'eff drei', 'e 5'."""
+    if i < len(t) and re.fullmatch(r'[a-h][1-8]', t[i]):
+        return t[i], 1
+    if i + 1 < len(t) and t[i] in LINIE and t[i + 1] in REIHE:
+        return LINIE[t[i]] + str(REIHE[t[i + 1]]), 2
+    return None
+
+
+def _linie_allein(t, i):
+    return i < len(t) and t[i] in LINIE and _feld(t, i) is None
+
+
+def _passende(board, figur, ziel, von_linie=None, von_feld=None, schlag=None, umw=None):
+    import chess
+    zf = chess.parse_square(ziel)
+    treffer = []
+    for m in board.legal_moves:
+        p = board.piece_at(m.from_square)
+        if m.to_square != zf or chess.piece_symbol(p.piece_type).upper() != figur:
+            continue
+        if von_linie and chess.square_file(m.from_square) != 'abcdefgh'.index(von_linie):
+            continue
+        if von_feld and m.from_square != chess.parse_square(von_feld):
+            continue
+        if schlag is not None and board.is_capture(m) != schlag:
+            continue
+        if umw and (m.promotion is None or chess.piece_symbol(m.promotion).upper() != umw):
+            continue
+        treffer.append(m)
+    return treffer
+
+
+def _versuch(t, i, board):
+    """Zugbeschreibung ab Token i → (move oder None, verbraucht) oder None; move nur, wenn genau ein legaler Zug passt."""
+    import chess
+    w = t[i]
+    # Rochade: [kurze|lange|große] Rochade
+    if ROCHADE.match(w) or (w.rstrip('enr') in ('kurz', 'lang', 'groß', 'gross') and i + 1 < len(t)
+                            and ROCHADE.match(t[i + 1])):
+        lang = w.startswith(('lang', 'groß', 'gross'))
+        art = None if ROCHADE.match(w) else ('O-O-O' if lang else 'O-O')
+        n = 1 if ROCHADE.match(w) else 2
+        kand = [m for m in board.legal_moves if board.is_castling(m)
+                and (art is None or (board.is_queenside_castling(m) == (art == 'O-O-O')))]
+        return (kand[0] if len(kand) == 1 else None), n
+    # Kurzschrift in einem Wort: Sf3, Lxe5, Nf3, dxe5, exd5
+    m = SAN_WORT.match(t.roh[i])
+    if m and (m.group(1) or m.group(4)):
+        ok = _passende(board, (m.group(1) or 'P').translate(ENGLISCH), m.group(5), von_linie=m.group(2),
+                       schlag=True if m.group(4) else None, umw=(m.group(6) or '').translate(ENGLISCH) or None)
+        return (ok[0] if len(ok) == 1 else None), 1
+    j = i
+    fig = FIGUR.get(w)
+    if fig:
+        j += 1
+        while j < len(t) and j - i <= 2 and t[j] in VERB:  # „Läufer kommt nach f4“
+            j += 1
+    else:
+        fig = 'P'
+    von_linie = von_feld = None
+    schlag = None
+    # Ausgang: Feld oder Linie vor einem Schlag-/Zielwort („e4 nimmt d5“, „d nimmt e5“, „Springer b d2“)
+    f = _feld(t, j)
+    if f and j + f[1] < len(t) and (t[j + f[1]] in SCHLAG or _feld(t, j + f[1])):
+        von_feld, j = f[0], j + f[1]
+    elif _linie_allein(t, j) and j + 1 < len(t) and (t[j + 1] in SCHLAG or _feld(t, j + 1)):
+        von_linie, j = LINIE[t[j]], j + 1
+    if j < len(t) and t[j] in SCHLAG:
+        schlag, j = True, j + 1
+        if j < len(t) and t[j] == 'auf':
+            j += 1
+    elif j > i and j < len(t) and t[j] == 'nach':  # „Läufer nach f4“, „Bauer nach e4“
+        j += 1
+    elif j > i and j < len(t) and t[j] == 'auf':  # „Läufer auf c4“ beschreibt nur: Wortlaut, auch kein Bauernzug c4
+        f = _feld(t, j + 1)
+        return None, j + 1 - i + (f[1] if f else 0)
+    f = _feld(t, j)
+    if not f:
+        return None
+    ziel, j = f[0], j + f[1]
+    if fig == 'P' and schlag is None and von_linie is None and von_feld is None:
+        schlag = False  # bloßes Feld: nur ein Bauernzug ohne Schlag
+        if j - i == f[1] and any(FIGUR.get(x, 'P') != 'P' for x in t[max(0, i - 3):i]):
+            return None, j - i  # kurz nach einer Figur gemeint, nicht der Bauer („Springer greift dann e4 an“)
+    umw = None
+    if fig == 'P' and ziel[1] in '18' and j < len(t) and FIGUR.get(t[j]) in ('Q', 'R', 'B', 'N'):
+        umw, j = FIGUR[t[j]], j + 1
+    ok = _passende(board, fig, ziel, von_linie, von_feld, schlag, umw)
+    # auch ohne Treffer die ganze Wortfolge überspringen: sonst würde aus „Dame d drei“ der Bauernzug d3
+    return (ok[0] if len(ok) == 1 else None), j - i
+
+
+class _Token(list):
+    pass
+
+
+def finde_zuege(woerter, fen):
+    """Wörter [{w, von, bis}] einer Stelle → [(i, n, move)] für jede Wortfolge, die genau einen legalen Zug benennt."""
+    import chess
+    board = chess.Board(fen)
+    t = _Token(_rein(x['w']) for x in woerter)
+    t.roh = [x['w'].strip(' .,;:!?"„“”()…') for x in woerter]
+    aus, i = [], 0
+    while i < len(t):
+        r = _versuch(t, i, board) if t[i] else None
+        if r:
+            if r[0]:
+                aus.append((i, r[1], r[0]))
+            i += r[1]
+        else:
+            i += 1
+    return aus
+
+
+def deutsch_san(board, move):
+    return board.san(move).translate(DEUTSCH)
+
+
+def _in(ms, paare, rand=0):
+    return any(a - rand <= ms <= b + rand for a, b in paare)
+
+
+def _ueberlapp(von, bis, sprache):
+    return sum(max(0, min(bis, b) - max(von, a)) for a, b in sprache)
+
+
+def nachbearbeite(woerter, kopf, sprache=None, modell=None):
+    """Rohe Wörter [{w, von, bis, p?}] (ms ab Tonbeginn) → Abschrift.
+
+    Coach- und Lückenzeiten fallen weg (Wortmitte, ±RAND_COACH), ebenso Wörter ohne Sprache laut VAD (sprache = [[von,bis]],
+    None = unbekannt), Sätze mit Floskeln, die Whisper in Stille erfindet, und Schleifen. Züge werden nur richtiggestellt,
+    wenn die Wortfolge in der Stellung zu dem Zeitpunkt (Seite am Zug) genau einen legalen Zug benennt.
+    """
+    import chess
+    weg = {'coach': 0, 'luecken': 0, 'stille': 0, 'floskel': 0, 'schleife': 0}
+    gut = []
+    for x in woerter:
+        w = str(x.get('w', '')).strip()
+        if not w:
+            continue
+        von, bis = float(x['von']), float(x['bis'])
+        mitte = (von + bis) / 2
+        if _in(mitte, kopf.get('coach') or [], RAND_COACH):
+            weg['coach'] += 1
+        elif _in(mitte, kopf.get('luecken') or [], RAND_COACH):
+            weg['luecken'] += 1
+        elif sprache is not None and _ueberlapp(von, bis, sprache) < 0.25 * max(bis - von, 1):
+            weg['stille'] += 1
+        else:
+            gut.append({'w': w, 'von': round(von), 'bis': round(bis), **({'p': round(x['p'], 3)} if 'p' in x else {})})
+    # Sätze: Satzzeichen oder lange Pause
+    saetze, cur = [], []
+    for k, x in enumerate(gut):
+        if cur and x['von'] - cur[-1]['bis'] > SATZ_PAUSE:
+            saetze.append(cur)
+            cur = []
+        cur.append(x)
+        if x['w'][-1:] in '.?!':
+            saetze.append(cur)
+            cur = []
+    if cur:
+        saetze.append(cur)
+    aus, behalten = [], []
+    for s in saetze:
+        wortlaut = ' '.join(x['w'] for x in s)
+        rein = [_rein(x['w']) for x in s]
+        if FLOSKEL.search(wortlaut):
+            weg['floskel'] += len(s)
+            continue
+        if len(rein) >= 4 and len(set(rein)) <= max(1, len(rein) // 3):
+            weg['schleife'] += len(s)
+            continue
+        fen = stellung_bei(kopf, s[0]['von'])
+        board = chess.Board(fen)
+        zuege, teile, i = [], [], 0
+        for (a, n, m) in finde_zuege(s, fen):
+            teile += [x['w'] for x in s[i:a]]
+            san = deutsch_san(board, m)
+            satzzeichen = re.search(r'[.,;:!?]+$', s[a + n - 1]['w'])
+            teile.append(san + (satzzeichen.group(0) if satzzeichen else ''))
+            zuege.append({'wortlaut': ' '.join(x['w'] for x in s[a:a + n]), 'san': san, 'uci': m.uci(), 'vor': fen,
+                          'von': s[a]['von'], 'bis': s[a + n - 1]['bis']})
+            i = a + n
+        teile += [x['w'] for x in s[i:]]
+        aus.append({'von': s[0]['von'], 'bis': s[-1]['bis'], 'wortlaut': wortlaut, 'text': ' '.join(teile),
+                    'zuege': zuege})
+        behalten += s
+    return {'v': 1, 'modell': modell, 'woerter': behalten, 'saetze': aus, 'verworfen': weg}
+
+
+ASR_MODELL = 'Systran/faster-whisper-large-v3'  # Vergleich der vier Modelle: docs/mitdenken-pc.md
+ASR_PY = os.environ.get('MITDENKEN_ASR_PY') or os.path.expanduser('~/parakeet_uv/.venv/bin/python')
+KAI = os.environ.get('MITDENKEN_KAI') or os.path.expanduser('~/.local/bin/kai')
+
+
+def cmd_asr(a):
+    """Interner Schritt im ASR-Venv (faster-whisper, GPU, über kai): je Auftrag Ton → roh.json {modell, woerter, sprache}.
+    Coach- und Lückenzeiten werden vorher stummgeschaltet; sprache = Silero-VAD-Intervalle in ms. Prozessende entlädt das Modell."""
+    from huggingface_hub import snapshot_download
+    from faster_whisper import WhisperModel, decode_audio
+    from faster_whisper.vad import get_speech_timestamps, VadOptions
+    with open(a.auftrag, encoding='utf-8') as f:
+        auftraege = json.load(f)
+    modell = WhisperModel(snapshot_download(ASR_MODELL, local_files_only=True), device='cuda', compute_type='float16')
+    for job in auftraege:
+        with open(job['kopf'], encoding='utf-8') as f:
+            kopf = json.load(f)
+        x = decode_audio(job['ton'], sampling_rate=16000)
+        for von, bis in kopf['coach'] + kopf['luecken']:
+            x[int(von * 16):int(bis * 16)] = 0
+        sprache = [[round(s['start'] / 16), round(s['end'] / 16)]
+                   for s in get_speech_timestamps(x, VadOptions(min_silence_duration_ms=500))]
+        segs, _ = modell.transcribe(x, language='de', word_timestamps=True, condition_on_previous_text=False, beam_size=5,
+                                    vad_filter=False)
+        woerter = [{'w': w.word.strip(), 'von': w.start * 1000, 'bis': w.end * 1000, 'p': w.probability}
+                   for s in segs for w in s.words]
+        _schreibe(job['aus'], json.dumps({'modell': ASR_MODELL, 'woerter': woerter, 'sprache': sprache},
+                                         ensure_ascii=False).encode('utf-8'))
+    return 0
+
+
+def cmd_abschrift(a):
+    pakete = sorted(d for d in glob.glob(os.path.join(glob.escape(ABLAGE), '*', 'kopf.json')))
+    pakete = [os.path.dirname(k) for k in pakete if not a.paket or os.path.basename(os.path.dirname(k)) == a.paket]
+    offen = [d for d in pakete if a.neu or not os.path.exists(os.path.join(d, 'abschrift.json'))]
+    if not offen:
+        print(f'abschrift: nichts zu tun ({len(pakete)} Pakete schon abgeschrieben).')
+        return 0
+    jobs = []
+    for d in offen:
+        ton = [t for t in glob.glob(os.path.join(glob.escape(d), 'ton.*')) if not t.endswith('.neu')]
+        if len(ton) == 1:
+            jobs.append({'ton': ton[0], 'kopf': os.path.join(d, 'kopf.json'), 'aus': os.path.join(d, 'roh.json')})
+        else:
+            print(f'kein Ton: {os.path.basename(d)}', file=sys.stderr)
+    auftrag = os.path.join(ABLAGE, 'asr-auftrag.json')
+    _schreibe(auftrag, json.dumps(jobs).encode('utf-8'))
+    import subprocess
+    env = {**os.environ, 'HF_HUB_OFFLINE': '1', 'TRANSFORMERS_OFFLINE': '1'}
+    r = subprocess.run([KAI, 'gpu', 'run', '--klasse', 'stapel', '--name', 'mitdenken', '--', ASR_PY, '-B',
+                        os.path.abspath(__file__), '_asr', auftrag], env=env, stdout=subprocess.DEVNULL,
+                       stderr=subprocess.PIPE, text=True)
+    os.remove(auftrag)
+    if r.returncode:
+        # nur die letzte Zeile (Fehlerart), nie Pfade oder Text aus dem Ton
+        art = re.match(r'\w*(Error|Exception)\b', (r.stderr.strip().splitlines() or [''])[-1])
+        print(f'Abschrift fehlgeschlagen: {art.group(0) if art else "unbekannt"} (Rückgabe {r.returncode})', file=sys.stderr)
+        return 1
+    for job in jobs:
+        d = os.path.dirname(job['kopf'])
+        with open(job['kopf'], encoding='utf-8') as f:
+            kopf = json.load(f)
+        with open(job['aus'], encoding='utf-8') as f:
+            roh = json.load(f)
+        ab = nachbearbeite(roh['woerter'], kopf, roh['sprache'], roh['modell'])
+        _schreibe(os.path.join(d, 'abschrift.json'), json.dumps(ab, ensure_ascii=False, indent=1).encode('utf-8'))
+        weg = ', '.join(f'{k} {n}' for k, n in ab['verworfen'].items() if n) or 'nichts'
+        print(f'abgeschrieben: {os.path.basename(d)} – {len(ab["saetze"])} Sätze, '
+              f'{sum(len(s["zuege"]) for s in ab["saetze"])} Züge erkannt; verworfen: {weg}')
+    print(f'abschrift: {len(jobs)} abgeschrieben.')
+    return 0 if len(jobs) == len(offen) else 1
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog='mitdenken.py', description=__doc__.split('\n')[0])
     sub = p.add_subparsers(dest='cmd', required=True)
@@ -272,6 +584,13 @@ def main(argv=None):
     h = sub.add_parser('holen', help='neue .scm-Pakete entschlüsseln, prüfen, ablegen')
     h.add_argument('--ordner', help='Eingangsordner statt des Eintrags in mitdenken.json')
     h.set_defaults(f=cmd_holen)
+    s = sub.add_parser('abschrift', help='abgelegte Pakete lokal abschreiben (faster-whisper, GPU über kai)')
+    s.add_argument('--paket', help='nur dieses Paket (Ordnername in der Ablage)')
+    s.add_argument('--neu', action='store_true', help='auch schon Abgeschriebenes neu abschreiben')
+    s.set_defaults(f=cmd_abschrift)
+    r = sub.add_parser('_asr')  # intern, läuft im ASR-Venv
+    r.add_argument('auftrag')
+    r.set_defaults(f=cmd_asr)
     a = p.parse_args(argv)
     return a.f(a)
 
