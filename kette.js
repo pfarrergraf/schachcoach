@@ -247,11 +247,16 @@ export async function kettenLauf(ctx,id,{block=BLOCK.std,direktPruefung=false}={
   fertigKoffer(ctx,id,s)}
  return pruefen(ctx,id,st)}
 // Ein Schritt des Laufs auf dem Brett. Nach einem Fehler geht es nur wenige Züge zurück, auf Wunsch wird der Block noch einmal gezeigt.
+// RU.4: ctx.ru = unterschied.json, ctx.rb = {w, b} Bäume aus baum.js (ohne beides wie bisher). Tipp in Stufen, Verwechslung nach falschem
+// Zug, kurzer Unterschied nach dem richtigen (einmal je Stellung und Tag, ohne Bestätigung). Erst hier geladen: unterschied.js und
+// baum.js importieren kette.js.
+const ruLaden=ctx=>ctx.ru&&ctx.rb?Promise.all([import('./unterschied.js'),import('./baum.js')]):Promise.resolve([null,null]);
 async function zugSpielen(ctx,s,x,block=false){const {B,say,ask,acts,input,choose,pause,alive,bar,de}=ctx,a=s.a,side=a.seite;
  if(x.art=='coach'){await pause(450);alive();const c=new Chess(x.fen),m=c.move(x.san);B.set(c.fen(),{side,last:m});return}
- bar?.(x.ply/endePly(a,s.ziel));acts([['Tipp',()=>{ctx.hint?.(x.lan.slice(0,2))}]]);
- const {m}=await input(side);alive();const r=s.antworte(m.san);if(r.ok)return;
- acts([]);const c=new Chess(x.fen),mm=c.move(r.soll);B.set(c.fen(),{side,last:mm});say(`Gesucht war ${de(r.soll)} (Zug ${r.n}).`,'trap',`Gesucht war: ${de(r.soll)}.`);
+ const [Ur,Bm]=await ruLaden(ctx);alive();const H=Ur?.hilfe(ctx.ru,ctx.rb[side],x.fen,x.soll)||null,hf=Bm?.ruHilfe(ctx,Ur,H,{side,fen:x.fen,von:x.lan.slice(0,2)});
+ bar?.(x.ply/endePly(a,s.ziel));acts([['Tipp',()=>hf?hf.tipp():ctx.hint?.(x.lan.slice(0,2))]]);
+ const {m}=await input(side);alive();const r=s.antworte(m.san);if(r.ok){if(hf){acts([]);await hf.richtig(ctx.stand,(side=='w'?'weiss':'schwarz')+' '+Ur.epd(x.fen));alive()}return}
+ acts([]);if(hf){await hf.falsch(m);alive()}const c=new Chess(x.fen),mm=c.move(r.soll);B.set(c.fen(),{side,last:mm});say(`Gesucht war ${de(r.soll)} (Zug ${r.n}).`,'trap',`Gesucht war: ${de(r.soll)}.`);
  {const e=ctx.erklaere?.(x.fen,r.soll);if(e?.t)say(`${de(r.soll)}. ${e.t}`)}   // Warum dieser Zug (TE.8); bei richtigen Zügen bleibt die Kette ohne Text im Fluss
  const v=await choose([[r.von==1?'Von Zug 1 wiederholen':`Ab Zug ${r.von} wiederholen`,1,1],...(block?[['Block noch einmal zeigen',2]]:[])]);alive();
  if(v==2){s.zeigen();return}
