@@ -653,7 +653,40 @@ darauf angepasst; `app.js` blieb unverändert.
   gepackt nach grober Schätzung schon allein über 250 000 Zeichen Code. Dann gibt `teilen` weiter keinen Code (Datei und
   Link gehen). Die Zeile `profil.json: …` beim Neubau zeigt beide Zahlen; Frage be-q2 im Beiblatt.
 
+## BE.32 Karte „sicher oder Fehler“: wer zieht, warum das Urteil stimmt
+
+- be-q2 beantwortet mit (a): so lassen, Datei und Link reichen; kein neuer Punkt.
+- **Wer zieht** (`app.js`): `wer(fen,ich)` setzt „Dein Zug:“ oder „Dein Gegner:“ vor einen Satz mit Zug, nach der Farbe am Zug
+  (nie nach Angreifer und Verteidiger, die je Folge wechseln). `folgeZeig` nimmt `ich` (Farbe des Lernenden; sonst die des
+  Zugs der Karte, bei den Wegen ohne Zug die Seite am Zug vor der Folge) und nennt bei **jedem Schritt jeder Folge** den
+  Spieler – auch in Taktik, Fehler- und Zugkarte, eigener Idee, Pointe und Folgeentscheidung. Der Vorsatz ist ein eigener
+  Satz (Doppelpunkt), der Zug bleibt am Satzanfang (Stimme: `segments`); „Dein Zug:“ nutzt den Clip von „Dein Zug.“.
+  `widerlegung.js` ist unverändert: Die Sätze bekommen den Spieler dort, wo die Karte sie zusammensetzt.
+- **Warum sicher** (Zweig „sicher“ in `urteilErklaer`, nach richtigem wie falschem Urteil, denn er hängt am Zug, nicht an der
+  Antwort), alles aus der einen Rechnung nach dem Zug: (1) „Dein Zug: exd4 schlägt den Bauern auf d4.“ (ohne Baustein die
+  Absicht: „Dein Zug: Sf3. Du entwickelst den Springer.“); (2) die naheliegenden Schläge und Schachs des Gegners (`schlaege`:
+  jeder Schlag aufs Feld des Zugs und was `Wl.naheliegend` nennt, höchstens drei, die verlockenden immer ausgewählt und
+  zuletzt gezeigt): verlockend mit `verlockendSatz` und – der
+  erste – seiner Widerlegung als Folge, Schluss „Dxd4 wäre für deinen Gegner ein Fehler.“; sonst „… holt das Material nur
+  zurück.“ oder „… gewinnt nichts.“ (Material entlang der Zeile ab der Stellung **vor** dem Zug gezählt; gewinnt der Gegner
+  dort doch etwas, fällt der Zug weg); keiner: „Dein Gegner hat keinen Schlag und kein Schach, mit dem er etwas gewinnt.“;
+  (3) die stärkste Antwort auf dem Brett (`antwortZeig`, BE.25), (4) „Danach stehst du …“ (Wort aus `Wl.wort`, Wert aus Sicht
+  des Lernenden, ohne Zahl, damit der Satz Ton hat), (5) „Dein nächster Zug: d5 greift den Läufer auf c4 an.“ mit Pfeil.
+  Fehlerzug: unverändert die Widerlegung als Folge, jetzt mit Spieler je Schritt.
+- Pflichtfall (r1bqkb1r/pppp1ppp/2n2n2/4p3/2BPP3/5N2/PPP2PPP/RNBQK2R b, exd4; Werte erfunden): „Dein Zug: exd4 schlägt den
+  Bauern auf d4. | Dein Gegner: Sxd4 holt das Material nur zurück. | Dein Gegner: Lxf7+ gewinnt nichts. | Dein Gegner: Dxd4
+  liegt nahe, kostet aber 7,2 Bauern. | Dein Zug: Sxd4 schlägt die Dame auf d4 und greift den Springer auf f3 an. | Dein Gegner:
+  Sxd4 schlägt den Springer auf d4 und ist die beste Verteidigung. | Dein Zug: Lc5 … | Schwarz gewinnt die Dame für einen
+  Springer. | Dxd4 wäre für deinen Gegner ein Fehler. | Stärkste Antwort deines Gegners: e5. | Danach ist die Stellung
+  ausgeglichen. | Dein nächster Zug: d5 greift den Läufer auf c4 an.“
+- Tests (`tests/be.test.mjs`, BE.32 und BE.26 neu gefasst): Pflichtfall wörtlich; sicherer Zug ohne Schlag (Sf3); Fehlerzug
+  Dd4; Auswahl der Schläge (verlockendes stilles Schach hinter drei Schlägen bleibt); ein Test prüft in allen Läufen (auch
+  hinter „Mehr“), dass jeder Satz, der mit einem Zug beginnt, den nur der Gegner ziehen kann, den
+  Gegner nennt; Stimme (Vorsatz, Zug, Rest als getrennte Clips). Die Tests vor BE.32 prüfen Inhalt und Reihenfolge der
+  Schritte ohne den Vorsatz (`ohneWer`). Gate: 707 Tests grün, `check.mjs` in Ordnung.
+- Nicht geändert: Ergebnissätze nennen weiter die Farbe („Schwarz gewinnt die Dame.“); sie enthalten keinen Zug.
+
 ## Nächster Schritt
 
-BE.27 bereit. Alle Punkte des Abschnitts BE sind abgehakt; offen sind nur die wiring-Punkte im Beiblatt
-(Integrator).
+BE.32 bereit. Alle Punkte des Abschnitts BE sind abgehakt; offen sind nur die wiring-Punkte im Beiblatt (Integrator):
+neue feste Sätze aus BE.32 vertonen.
