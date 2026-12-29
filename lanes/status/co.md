@@ -29,9 +29,10 @@
   Brett + nur neue Gründe, „Zurücknehmen“, Brett vor den Zug; `zeigen` „Hier spielst du …“; Abschluss (abgewichen, was
   merken, Karten) und „Noch eine Runde“ mit allem Gesehenen. Lage jetzt auch mit Hinweisen des Baums (Übergang,
   Zugumstellung, Falle) und dem Begleiter (`quellen.begleite` bzw. `ctx.begleite`, Weg ab Grundstellung inkl. Startweg),
-  durch denselben Filter. `spielbar` außerhalb des Baums: keine Wahl, weiter. `deText`: deutsche Notation auch nach „…“
+  durch denselben Filter; Fallen-Notizen des Baums erst nach dem Zug (sie nennen oft die Lösung), Begleiter schweigt ab
+  bloßer Stellung. `spielbar` außerhalb des Baums: keine Wahl, weiter. `deText`: deutsche Notation auch nach „…“
   (`de` aus `explain.js` lässt `…Nf6` stehen – dort nicht geändert, Shared File). 9 neue Tests (`tests/coachpartie-lauf.test.mjs`
-  mit Schein-Kontext, 2 in `coachpartie-runde`). Gate grün (718 Tests, check ok).
+  mit Schein-Kontext, 2 in `coachpartie-runde`). Gate grün (720 Tests, check ok). Offen für den Einbau: Karten aus dem Abschluss verbuchen.
 - Vorrat (Spur vr, Antwort 29.12.): wird als Quelle `wert` übergeben – die Werte kommen an einer Stelle herein
   (`zeilen()` in `coachpartie.js`: erst `wert`, dann `rechne`); gerechnet wird nur, was der Vorrat nicht kennt.
 

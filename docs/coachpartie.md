@@ -132,9 +132,11 @@ deshalb früh, weil er neu ist. Sind alle gesehen, wieder nach Anteil.
 - Vor dem eigenen Zug sagt der Coach, wo man steht (`lage`): Name, wenn er neu ist, den Zug des Gegners, ob er vom
   Plan abweicht oder ein Fehler ist, den Hinweis des Baums. Nie den erwarteten Zug: Hinweise, die ihn englisch oder
   deutsch enthalten, und die Hinweise zu Fehlern des Gegners („bestrafen: dxe5“) entfallen. Was der Gegnerzug ändert,
-  kommt aus den Hinweisen des Baums zur Stelle (Übergang, Zugumstellung, Falle; der Hinweis zum Gegnerfehler nicht, dafür
+  kommt aus den Hinweisen des Baums zur Stelle (Übergang, Zugumstellung; der Hinweis zum Gegnerfehler nicht, dafür
   steht „Das ist ein Fehler des Gegners“) und vom Begleiter (`quellen.begleite`, mit dem ganzen Weg ab Grundstellung,
-  auch dem Startweg einer Lektion); alles durch denselben Filter, jeder Text einmal.
+  auch dem Startweg einer Lektion; ab bloßer Stellung ohne Weg schweigt er); alles durch denselben Filter, jeder Text
+  einmal. Fallen-Notizen des Baums kommen erst, wenn der Zug steht (`hinweise` von `antworte` bzw. `waehle`): sie nennen
+  oft die Lösung („Antworte sofort 4.d4!“), und der Coach stellt die Falle, statt sie anzukündigen (PLAN 21.5).
 - `bester`, `gleich`: weiter. `spielbar`: Wahl „In meiner Variante weiter“ oder „Zurück zur Hauptvariante“ – nur im
   Baum; außerhalb gibt es keine Hauptvariante, zu der es zurückginge, dann geht es weiter.
   `ungenau`, `fehler`: Folge zeigen (`mehr`, `mehrSaetze`: nur Schritte und neue Gründe, nie der Satz der Kurzfassung

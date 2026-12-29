@@ -161,3 +161,13 @@ test('Was der Gegnerzug ändert: Hinweise des Baums und Begleiter, ohne den erwa
  assert.equal(d.lage.filter(t=>t=='Er will Sg4 spielen.').length,1);assert.ok(!d.lage.some(t=>t.startsWith('Jetzt spielst du')),d.lage.join(' | '));
  // der Hinweis zum Gegnerfehler kommt nicht doppelt: lageFehler steht dafür
  assert.deepEqual(Co.lage({zug:'Bc5',kante:{k:'f',h:'Fehler.'},zusatz:['Plan.','Plan.','Jetzt Lxf7+.'],soll:'Bxf7+'}),['Der Gegner spielt Bc5.',Co.FEST.lageFehler,'Plan.'])});
+
+test('Fallen-Notizen des Baums erst nach dem Zug; Begleiter schweigt ab bloßer Stellung',async()=>{
+ let n=0;for(const f of ['weiss','schwarz']){const B=baum[f],P=Bm.positionen(B);
+  for(const [id,k] of Object.entries(B.K)){if(!k.e||!k.no?.f||P.get(id).pfad.length>12)continue;const soll=Co.eigenZug(B,k).m;
+   const s=Co.runde({farbe:f,pfad:P.get(id).pfad},{baum,rechne:nie},{rng:()=>0}),d=await s.schritt();if(d.art!='du'||d.soll!=soll)continue;
+   assert.ok(!d.lage.includes(k.no.f),'vor dem Zug: '+k.no.f);const r=await s.antworte(soll);assert.equal(r.aktion,'weiter');
+   assert.ok(r.hinweise.includes(k.no.f),'nach dem Zug: '+k.no.f);n++}}
+ assert.ok(n>=3,'Knoten mit Falle: '+n);
+ let gefragt=0;const s=Co.runde({farbe:'weiss',fen:fen('d4 d5')},{baum,rechne:nie,begleite:()=>{gefragt++;return['x']}},{rng:()=>0});
+ const d=await s.schritt();assert.equal(d.art,'du');assert.equal(gefragt,0);assert.ok(!d.lage.includes('x'))});

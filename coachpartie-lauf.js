@@ -43,10 +43,14 @@ async function spiele(ctx,s,sag,ton){const {B:Br,ask,acts,choose,pause,alive,bar
     for(const t of f.saetze)sag(t,'trap');
     if(f.schritte.length){await choose([[KNOPF.zurueck,1,1]]);alive()}else{await pause(700);alive()}
     Br.set(u.fen,{side,last:letzter(s)});sag(Co.FEST.nochmal);continue}
-   if(r.aktion=='wahl'){const w=await choose([[Co.WAHL.meine,'meine'],[Co.WAHL.haupt,'haupt',1]]);alive();s.waehle(w);Br.set(s.fen,{side,last:letzter(s)});break}
+   // Fallen-Notizen des Baums erst, wenn der Zug steht
+   if(r.aktion=='wahl'){const w=await choose([[Co.WAHL.meine,'meine'],[Co.WAHL.haupt,'haupt',1]]);alive();const z=s.waehle(w);Br.set(s.fen,{side,last:letzter(s)});
+    for(const t of z.hinweise||[])sag(t);break}
    Br.set(s.fen,{side,last:letzter(s)});
-   if(r.aktion=='zeigen'){sag(Co.fuell(Co.FEST.zeigen,{best:r.zug}));await choose([[KNOPF.weiter,1,1]]);alive();break}
-   await pause(u.stufe=='bester'?400:900);alive();break}}}
+   if(r.aktion=='zeigen')sag(Co.fuell(Co.FEST.zeigen,{best:r.zug}));
+   for(const t of r.hinweise||[])sag(t);
+   if(r.aktion=='zeigen'){await choose([[KNOPF.weiter,1,1]]);alive();break}
+   await pause(u.stufe=='bester'&&!r.hinweise?.length?400:900);alive();break}}}
 
 // coachLauf(ctx, start, quellen, opt) – start und quellen wie coachpartie.js runde, opt wie dort (rng, gesehen, ende, mehr, luecken)
 // und titel. Nach jeder Runde der Abschluss und „Noch eine Runde“ (mit allem, was schon gesehen ist: Ungesehenes zuerst).

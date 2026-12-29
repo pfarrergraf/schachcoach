@@ -81,3 +81,10 @@ test('Noch eine Runde: die zweite kennt, was die erste gesehen hat, und geht ein
  const e=await coachLauf(ctx,{system:'london'},{baum,mensch,rechne:nie},{rng:zufall(7),ende:1});
  assert.equal(e.runden,2);const [a,b]=e.alle;assert.ok(a.gesehen.length&&b.gesehen.length);
  for(const x of b.gesehen)assert.ok(!a.gesehen.includes(x),x);assert.deepEqual(e.gesehen.sort(),[...a.gesehen,...b.gesehen].sort())});
+
+test('Fallen-Notiz des Baums: nach dem Urteil gesagt, nicht in der Lage davor',async()=>{
+ const B=baum.weiss,P=Bm.positionen(B),[id,k]=Object.entries(B.K).find(([i,x])=>x.e&&x.no?.f&&P.get(i).pfad.length<=8);
+ const soll=Co.eigenZug(B,k).m,ctx=schein([soll],[KNOPF.fertig]);
+ await coachLauf(ctx,{farbe:'weiss',pfad:P.get(id).pfad},{baum,rechne:nie},{rng:()=>0,ende:+P.get(id).fen.split(' ')[5]});
+ const S=gesagt(ctx),i=S.indexOf(deText(k.no.f,de)),j=S.indexOf(Co.FEST.haupt);
+ assert.ok(j>=0,S.join('\n'));assert.ok(i>j,'Notiz nach dem Urteil: '+S.join('\n'));assert.equal(S.filter(t=>t==deText(k.no.f,de)).length,1)});

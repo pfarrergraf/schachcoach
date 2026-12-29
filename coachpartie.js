@@ -207,7 +207,9 @@ Object.assign(FEST,{
 // Knöpfe der Wahl bei „spielbar“ (Beschriftung, nicht gesprochen)
 export const WAHL={meine:'In meiner Variante weiter',haupt:'Zurück zur Hauptvariante'};
 export const schluessel=(fen,san)=>epd(fen)+'|'+san;
-const HINWEIS=['uebergang','umstellung','falle','falle-gegen'];
+// vor dem Zug nur, was die Stelle einordnet; Fallen-Notizen verraten oft die Lösung und kommen erst nach dem Zug (PLAN 21.5:
+// der Coach stellt die Falle, er kündigt sie nicht an)
+const HINWEIS=['uebergang','umstellung'],NACHHER=['falle','falle-gegen'];
 
 // Knoten zu einer Stellung im Baum einer Farbe, gleich wer am Zug ist -> {B, id, n} oder null
 function knotenBei(B,fen){if(!B?.K)return null;const id=index(B).get(epd(fen));return id==null?null:{B,id,n:B.K[id]}}
@@ -259,7 +261,8 @@ export const mehrSaetze=m=>({schritte:m.folge?.schritte||[],ergebnis:m.folge?.er
 //          begleite(farbe, sans) -> [{t}|Text] (Begleiter nach dem Gegnerzug; nur gegen den Coach, entscheidet der Aufrufer)
 //  optionen rng, gesehen (Menge von schluessel), ende (Zugnummer; sonst 12 bis 15 per Zufall), mehr, luecken
 // Ablauf: await s.schritt() -> {art:'gegner', san, fen, nach, quelle, anteil, neu} | {art:'du', fen, nr, lage:[Sätze], soll} |
-//  {art:'ende', grund, text}; await s.antworte(san) -> {urteil (urteilKurz), aktion:'weiter'|'wahl'|'nochmal'|'zeigen', versuch, zug};
+//  {art:'ende', grund, text}; await s.antworte(san) -> {urteil (urteilKurz), aktion:'weiter'|'wahl'|'nochmal'|'zeigen', versuch, zug,
+//  hinweise (Fallen-Notizen des Baums zur Stelle, erst wenn der Zug steht: weiter, zeigen, waehle)};
 //  bei 'wahl' s.waehle('meine'|'haupt'); s.mehr(urteil) rechnet die Folge auf Abruf; s.beende(); s.abschluss()
 export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=null,mehr=false,luecken=false}={}){
  const q=quellen,system=start.system??null;let farbe=start.farbe??null;
@@ -283,11 +286,13 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   if(nr()>s.endeZug)return aus('zug',FEST.endeZug);
   const k=knotenBei(B,s.fen),imBaum=!!k,name=k?Bm.positionen(B).get(k.id)?.name??null:q.name?.(s.fen)??null,soll=sollAn(s.fen);
   // was der Gegnerzug ändert: Hinweise des Baums zur Stelle (ohne den zum Gegnerfehler, den sagt lageFehler) und der Begleiter
-  const zusatz=[...(k?Bm.hinweise(B,k.id).filter(h=>HINWEIS.includes(h.art)).map(h=>h.text):[]),
-   ...(q.begleite?.(farbe,[...vor,...s.hist.map(h=>h.san)])||[]).map(b=>b?.t??b)];
+  // (der geht den Weg ab Grundstellung: ohne ihn, also bei Start ab bloßer Stellung, schweigt er)
+  const hw=k?Bm.hinweise(B,k.id):[],zusatz=[...hw.filter(h=>HINWEIS.includes(h.art)).map(h=>h.text),
+   ...(start.fen?[]:q.begleite?.(farbe,[...vor,...s.hist.map(h=>h.san)])||[]).map(b=>b?.t??b)];
   const l=lage({name,nameNeu:!!name&&name!=s.name,zug:s.letzter?.san??null,kante:s.letzter?.kante??null,imBaum,warImBaum:s.imBaum,soll,zusatz});
   if(name)s.name=name;s.imBaum=imBaum;s.letzter=null;
-  s.offen={fen:s.fen,nr:nr(),ply:s.hist.length,soll,versuche:[],urteil:null,wahl:null,gezeigt:false,gespielt:null};
+  s.offen={fen:s.fen,nr:nr(),ply:s.hist.length,soll,versuche:[],urteil:null,wahl:null,gezeigt:false,gespielt:null,
+   hinweise:hw.filter(h=>NACHHER.includes(h.art)).map(h=>h.text)};
   return{art:'du',fen:s.fen,nr:nr(),lage:l,soll}};
  const fertig=(san,wert)=>{const x=s.offen;ziehen(san,'ich');x.gespielt=Wl.zug(x.fen,san).san;s.wert=wert;s.zuege.push(x);s.offen=null};
  s.antworte=async san=>{const x=s.offen;if(!x||x.wahlUrteil&&!x.wahl)throw new Error('Kein Zug erwartet');
@@ -297,10 +302,10 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   if(r.stufe=='spielbar'&&r.haupt){x.wahlUrteil=r;return{urteil:r,aktion:'wahl',versuch:x.versuche.length,zug:best}}
   if(r.stufe=='ungenau'||r.stufe=='fehler'){
    if(x.versuche.filter(v=>v.stufe=='ungenau'||v.stufe=='fehler').length<K.VERSUCHE||!best)return{urteil:r,aktion:'nochmal',versuch:x.versuche.length,zug:null};
-   x.gezeigt=true;fertig(best,wertVon(best));return{urteil:r,aktion:'zeigen',versuch:x.versuche.length,zug:best}}
-  fertig(r.zug,r.cp);return{urteil:r,aktion:'weiter',versuch:x.versuche.length,zug:r.zug}};
+   x.gezeigt=true;fertig(best,wertVon(best));return{urteil:r,aktion:'zeigen',versuch:x.versuche.length,zug:best,hinweise:x.hinweise}}
+  fertig(r.zug,r.cp);return{urteil:r,aktion:'weiter',versuch:x.versuche.length,zug:r.zug,hinweise:x.hinweise}};
  s.waehle=w=>{const x=s.offen,r=x?.wahlUrteil;if(!r)throw new Error('Keine Wahl offen');if(w!='meine'&&w!='haupt')throw new Error('Wahl: meine oder haupt');
-  x.wahl=w;const z=w=='meine'?r.zug:r.haupt??r.bester;fertig(z,z==r.zug?r.cp:z==r.bester?r.bestCp:null);return{zug:z}};
+  x.wahl=w;const z=w=='meine'?r.zug:r.haupt??r.bester;fertig(z,z==r.zug?r.cp:z==r.bester?r.bestCp:null);return{zug:z,hinweise:x.hinweise}};
  s.mehr=r=>urteilMehr(r,uq);
  s.beende=()=>{if(!s.ende){s.ende='wunsch';s.offen=null}return{art:'ende',grund:'wunsch',text:FEST.endeWunsch}};
  // Abschluss: wo abgewichen wurde (erster Versuch nicht der Zug des Repertoires bzw. nicht der beste), was merken (Gründe der
