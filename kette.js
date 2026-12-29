@@ -79,6 +79,50 @@ export function pruefung(idx,id){const a=auf(idx,id),s={a,pos:0,tiefe:0,ende:fal
 // Weicht der Gegner später ab: Abzweigpunkte der Linie bei Halbzug p (nur Hinweis, wenn die Gegnerzüge in einer anderen Variante liegen)
 export const abzweigAn=(L,p)=>(L.az||[]).filter(([ply])=>ply>=p-1&&ply<=p+1).map(([ply,san,lid])=>({ply,san,linie:lid}));
 
+// ---------- 3a. Linien-Namen (RU.11): Eine Linie heißt nach dem Zug, mit dem sie sich von allen anderen Linien ihres Systems trennt
+// (erster Halbzug nach dem längsten gemeinsamen Anfang mit einer anderen Linie), am Brett gelesen: Figur, Ziel, Schlag, Schach, Angriff.
+// Gleiche Namen im System bekommen den früheren Zug, an dem sie sich trennen („über 1…Sf6“), oder „früh“ dazu. linien.json bleibt unverändert.
+export const NAME_MAX=40;
+const FIG={p:['Bauer','den Bauern','dem Bauern','Bauern'],n:['Springer','den Springer','dem Springer','Springer'],b:['Läufer','den Läufer','dem Läufer','Läufer'],
+ r:['Turm','den Turm','dem Turm','Türme'],q:['Dame','die Dame','der Dame','Damen'],k:['König','den König','dem König','Könige']},WERT={p:1,n:3,b:3,r:5,q:9,k:0};
+export const deSan=s=>String(s).replace(/[NBRQK]/g,c=>({N:'S',B:'L',R:'T',Q:'D',K:'K'})[c]);
+export const zugMarke=(ply,san)=>`${zugNr(ply)}${ply%2?'…':'.'}${deSan(san)}`;
+const lcp=(x,y)=>{let i=0;while(i<x.length&&i<y.length&&x[i]==y[i])i++;return i};
+// Sätze zu einem Zug am Brett, vom genauesten zum kürzesten; frueh: „früh“ nach dem Verb. eigen: nur Kurzformen (ohne „Er“).
+export function zugSaetze(fen,san,{eigen=false,frueh=false}={}){const c=new Chess(fen),m=c.move(san),[N,A,D,P]=FIG[m.piece],to=m.to,schach=c.inCheck(),f=frueh?' früh':'',F=frueh?'Früh: ':'';
+ const er=(verb,rest)=>`Er ${verb}${f} ${rest}`;let l=[],k=[];
+ if(m.flags.includes('k')||m.flags.includes('q')){const w=m.flags.includes('k')?'kurz':'lang';l=[er('rochiert',w)];k=[`${F}${w=='kurz'?'Kurze':'Lange'} Rochade`]}
+ else if(m.captured){const s=schach?' mit Schach':'';
+  if(m.captured==m.piece&&m.piece!='p'){l=[er('tauscht',`die ${P} auf ${to}${s}`)];k=[`${F}${N}tausch auf ${to}${s}`]}
+  else{l=[er('schlägt',`mit ${D} auf ${to}${s}`),er('schlägt',`auf ${to}${s}`)];k=[`${F}${N} schlägt auf ${to}${s}`]}}
+ else if(schach){l=[er('gibt',`mit ${D} auf ${to} Schach`)];k=[`${F}${N} auf ${to} mit Schach`]}
+ else{const g=m.color=='w'?'b':'w',ziel=[];
+  for(const r of c.board())for(const q of r)if(q&&q.color==g&&q.type!='k'&&c.attackers(q.square,m.color).includes(to)&&(WERT[q.type]>WERT[m.piece]||!c.attackers(q.square,g).length))ziel.push(q);
+  ziel.sort((x,y)=>WERT[y.type]-WERT[x.type]);const z=ziel[0];
+  if(z){const was=z.type=='p'?z.square:`${FIG[z.type][1]} ${z.square}`;l=[er('greift',`mit ${D} ${was} an`),er('greift',`${was} an`)];k=[`${F}${N} greift ${z.square} an`]}
+  else if((m.piece=='n'||m.piece=='b')&&m.from[1]==(m.color=='w'?'1':'8')){l=[er('entwickelt',`${A} nach ${to}`)];k=[`${F}${N} nach ${to}`]}
+  else{l=[er(m.piece=='p'||m.piece=='k'?'zieht':'stellt',`${A} nach ${to}`)];k=[`${F}${N} nach ${to}`]}}
+ return{saetze:eigen?k:[...l,...k],figur:m.piece,farbe:m.color,nach:to,fenNach:c.fen()}}
+// Namen aller Linien eines Systems: Map id -> {name, abzweig ('ab 2…Sc6'), ply, san, eigen, fen, figur, nach}. Wird im Index gemerkt.
+export function linienNamen(idx,sid){const ck='nm:'+sid;let o=idx.cache.get(ck);if(o)return o;
+ const S=idx.sys.get(sid),ls=S.linien.map(L=>auf(idx,L.id)),info=new Map;
+ for(const a of ls){let k=0;for(const b of ls)if(b!==a)k=Math.max(k,lcp(a.zuege,b.zuege));
+  k=Math.min(Math.max(k,S.vor?S.vor.split(' ').length-1:0),a.zuege.length-1);   // nie innerhalb der Startzüge des Systems (System mit einer Linie)
+  info.set(a.id,{a,k,eigen:a.eigen[k]})}
+ const satz=(x,o={},rest='')=>{const s=zugSaetze(x.a.fen[x.k],x.a.zuege[x.k],{eigen:x.eigen,...o}).saetze;return(s.find(t=>(t+rest).length<=NAME_MAX)??s.at(-1))+rest};
+ for(const x of info.values())x.name=satz(x);
+ // Gleichstand: je Linie die nächste gleichnamige suchen; trennen sie sich vor dem Abzweigzug, kommt dieser frühere Zug dazu, sonst „früh“
+ const gruppen=()=>{const g=new Map;for(const x of info.values())g.set(x.name,[...(g.get(x.name)||[]),x]);return[...g.values()].filter(v=>v.length>1)};
+ for(const grp of gruppen())for(const x of grp){let d=-1;for(const y of grp)if(y!==x)d=Math.max(d,lcp(x.a.zuege,y.a.zuege));
+  x.name=d<x.k?satz(x,{},` (über ${zugMarke(d,x.a.zuege[d])})`):satz(x,{frueh:true})}
+ for(const grp of gruppen())for(const x of grp)x.name=satz(x,{},` (${zugMarke(x.k,x.a.zuege[x.k])})`);
+ o=new Map;for(const [id,x] of info){const z=zugSaetze(x.a.fen[x.k],x.a.zuege[x.k]);
+  o.set(id,{name:x.name,abzweig:'ab '+zugMarke(x.k,x.a.zuege[x.k]),ply:x.k,san:x.a.zuege[x.k],eigen:x.eigen,fen:x.a.fen[x.k],figur:z.figur,nach:z.nach})}
+ idx.cache.set(ck,o);return o}
+export const linienName=(idx,id)=>linienNamen(idx,idx.sn.get(id).id).get(id);
+// Alle Namen beider Farben (für tools/stimme.mjs, falls die Namen vertont werden): Liste ohne Doppel
+export const RU11_NAMEN=daten=>{const i=index(daten);return[...new Set(daten.systeme.flatMap(S=>[...linienNamen(i,S.id).values()].map(x=>x.name+'.')))]};
+
 // ---------- 4. Fortschritt (stand.kette, liegt im Lernstand von lernen.js und wird mit ihm gespeichert)
 export const kstand=stand=>stand.kette??={v:1,l:{}};
 const heute=jetzt=>Ln.tag(jetzt);
@@ -183,13 +227,15 @@ export const RU9_SAETZE=(()=>{const o=new Set([...Object.values(QUELLE_SATZ),...
 
 // ---------- 6. Oberfläche. ctx ={B, say, ask, acts, input, choose, pause, alive, bar, line, de, talk (Element #talk), stand, kat, idx, save, hint?}
 // Texte laufen über ctx.say/ctx.ask, damit die Trainerstimme mitspricht (Zuglisten bleiben stumm).
-const CSS=`.kt{padding:4px 2px}.kt .kh{margin:6px 0 4px;font-size:20px;font-weight:600}.kt .rek{font-size:56px;font-weight:700;line-height:1.1;margin:8px 0}.kt .rek small{font-size:20px;font-weight:500;color:var(--sec,#636366)}
+const CSS=`.kt{padding:4px 2px}.kt .kh{margin:6px 0 4px;font-size:20px;font-weight:600}.kt .kab{margin:-2px 0 6px;font-size:14px;color:var(--sec,#636366)}.kt .rek{font-size:56px;font-weight:700;line-height:1.1;margin:8px 0}.kt .rek small{font-size:20px;font-weight:500;color:var(--sec,#636366)}
 .kt .etap{display:flex;gap:3px;margin:10px 0}.kt .etap i{flex:1;height:8px;border-radius:4px;background-color:var(--fill,#7878801f);background-repeat:no-repeat}.kt .etap i.now{box-shadow:0 0 0 2px var(--tint,#0a84ff)}
 .kt .mut{color:var(--sec,#636366);font-size:15px;line-height:1.4;margin:4px 2px}.kt .sec:first-child{margin-top:4px}.kt .les{width:100%}.kt .seg{margin-top:6px}
 .kt .zl{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 2px}.kt .zg{font:inherit;font-size:15px;padding:4px 8px;border-radius:8px;border:0;background:var(--fill,#7878801f);color:inherit}.kt .zg.sf{font-style:italic;opacity:.8}.kt .zg.on{box-shadow:0 0 0 2px var(--tint,#0a84ff)}
 .kt .be{flex-basis:100%;font-size:14px;color:var(--sec,#636366);border-left:3px solid var(--tint,#0a84ff);padding:2px 8px;margin:2px 0}.kt .zi{min-height:1.4em}`;
 export const stil=()=>{if(typeof document!='undefined'&&!document.getElementById('kt-css')){const s=document.createElement('style');s.id='kt-css';s.textContent=CSS;document.head.append(s)}};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Kopf jeder Übung (RU.11): oben der Name der Linie, darunter klein System und Abzweigzug, damit man jederzeit weiß, wo man ist
+export const kopfHTML=(idx,a,vor='')=>{const n=linienName(idx,a.id);return`<div class="kh">${esc(vor+n.name)}</div><div class="kab">${esc(a.S.name)} · ${esc(n.abzweig)}</div>`};
 // Ein Zug je Nummer: „1. e4 c5  2. Sf3 Sc6“; nur wenn der Block mit Schwarz beginnt „1… c5“
 export const zugText=(a,plies,de)=>plies.map((p,i)=>(p.ply%2==0?(i?'  ':'')+`${p.n}.\u00a0`:i?'\u00a0':`${p.n}…\u00a0`)+de(p.san)).join('');
 // RU.9: Zugliste zum Antippen (data-p = Halbzug), Buchzüge und Stockfish-Züge unterscheidbar, Buchende als Marke nach dem letzten Buchzug
@@ -215,7 +261,7 @@ const rowText=(x)=>{const a=x.linie,th=theorieZug(a);return(x.neu?'Neu':x.pruefu
 // Auswahl: Systeme (eines oder mehrere), Modus, Blockgröße, Linie. Liefert {linie, block, modus:'lernen'|'pruefen'} oder null (zurück).
 export async function kettenWahl(ctx,{system,systeme,block=BLOCK.std,modus='lernen'}){stil();const {talk,stand,idx,acts}=ctx,ids=systeme||[system];let bl=block,md=modus;
  return new Promise(res=>{const z=()=>{const t=ids.map(sid=>{const S=idx.sys.get(sid),st=systemStand(stand,idx,sid);
-   return`<h3 class="sec"><span>${esc(S.name)}</span><span>${st.gesichert} von ${st.linien.length} gesichert${st.faellig?`, ${st.faellig} fällig`:''}</span></h3><div class="list">${st.linien.map(x=>`<button class="les" data-l="${esc(x.linie.id)}"><span class="tx"><b>${esc(x.linie.n||S.name)}</b><small>${esc(rowText(x))}</small><span class="pb" aria-hidden="true"><i style="--v:${x.laenge?Math.min(100,Math.max(x.tiefe,x.gelernt)/x.laenge*100):0}%"></i></span></span>${x.faellig&&!x.neu?'<em class="verw">fällig</em>':''}</button>`).join('')}</div>`}).join('');
+   return`<h3 class="sec"><span>${esc(S.name)}</span><span>${st.gesichert} von ${st.linien.length} gesichert${st.faellig?`, ${st.faellig} fällig`:''}</span></h3><div class="list">${st.linien.map(x=>`<button class="les" data-l="${esc(x.linie.id)}"><span class="tx"><b>${esc(linienName(idx,x.linie.id).name)}</b><small>${esc(linienName(idx,x.linie.id).abzweig)} · ${esc(rowText(x))}</small><span class="pb" aria-hidden="true"><i style="--v:${x.laenge?Math.min(100,Math.max(x.tiefe,x.gelernt)/x.laenge*100):0}%"></i></span></span>${x.faellig&&!x.neu?'<em class="verw">fällig</em>':''}</button>`).join('')}</div>`}).join('');
   talk.innerHTML=`<div class="kt"><h3 class="sec"><span>Was möchtest du tun?</span></h3>${modusHTML(md)}${md=='lernen'?`<h3 class="sec"><span>Züge pro Block</span></h3>${segHTML(bl)}<div class="mut">Ich zeige dir einen Block, du spielst ihn nach. Danach kommen Züge dazu, bis die Linie sitzt.</div>`:'<div class="mut">Ohne Anzeige und ohne Tipp, so weit du kommst. Beim ersten Fehler ist Schluss. Dein Rekord bleibt stehen.</div>'}${t}</div>`;
   talk.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{bl=+b.dataset.b;z()});talk.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{md=b.dataset.m;z()});
   talk.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>res({linie:b.dataset.l,block:bl,modus:md}))};
@@ -225,7 +271,7 @@ export async function kettenWahl(ctx,{system,systeme,block=BLOCK.std,modus='lern
 export async function kettenLauf(ctx,id,{block=BLOCK.std,direktPruefung=false}={}){stil();
  const {B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk,stand,kat,idx,save}=ctx,a=auf(idx,id),side=a.seite,th=Math.min(theorieZug(a),a.laenge);let hinweis=false;
  const W=ctx.wert||null,tiefe=sfTiefe(idx,W),be=buchende(a,W,{tiefe});
- const kopf=(s,txt,liste='')=>{talk.innerHTML=`<div class="kt"><div class="kh">${esc(a.name||a.S.name)}</div>${balkenHTML(a.laenge,{gelernt:s?.gelernt||0,jetzt:s?(s.gelernt||0)+1:0,tiefe:status(stand,idx,id).tiefe})}<div class="mut">${esc(txt||'')}</div>${liste}</div>`};
+ const kopf=(s,txt,liste='')=>{talk.innerHTML=`<div class="kt">${kopfHTML(idx,a)}${balkenHTML(a.laenge,{gelernt:s?.gelernt||0,jetzt:s?(s.gelernt||0)+1:0,tiefe:status(stand,idx,id).tiefe})}<div class="mut">${esc(txt||'')}</div>${liste}</div>`};
  const spiel=async(plies,sek=650)=>{for(const p of plies){await pause(sek);alive();const c=new Chess(p.fen),m=c.move(p.san);B.set(c.fen(),{side,last:m})}};
  let st=null;
  if(!direktPruefung){
@@ -263,7 +309,7 @@ async function zugSpielen(ctx,s,x,block=false){const {B,say,ask,acts,input,choos
  s.ab(r.von);B.set(a.fen[s.pos],{side});ask(`Noch einmal ab Zug ${r.von}.`)}
 // Nach einer Prüfung: nur die Stelle mit dem Fehler üben. Beginnt wenige Züge davor und geht bis zur schon gelernten Tiefe.
 export async function fehlerRunde(ctx,id,{tiefe}){stil();const {B,say,ask,acts,bar,stand,idx,talk}=ctx,a=auf(idx,id),n=Math.min(a.laenge,tiefe+1),st=status(stand,idx,id),von=rueckZug(n),s=koffer(idx,id);
- s.ab(von,Math.max(n,st.gelernt,st.rekord));talk.innerHTML=`<div class="kt"><div class="kh">${esc(a.name||a.S.name)}</div><div class="mut">Zug ${von} bis ${s.ziel}. Bei einem Fehler geht es nur ein paar Züge zurück.</div></div>`;
+ s.ab(von,Math.max(n,st.gelernt,st.rekord));talk.innerHTML=`<div class="kt">${kopfHTML(idx,a)}<div class="mut">Zug ${von} bis ${s.ziel}. Bei einem Fehler geht es nur ein paar Züge zurück.</div></div>`;
  B.set(a.fen[s.pos],{side:a.seite});ask(`Noch einmal ab Zug ${von}.`);
  for(;;){const x=s.schritt();if(x.art=='ende')break;await zugSpielen(ctx,s,x)}
  acts([]);ask('');bar?.(null);say('Geschafft. Diese Züge sitzen jetzt besser.','good');return{fehler:s.fehlerNr}}
@@ -275,7 +321,7 @@ async function warumFrage(ctx,s,id,z){const {say,ask,choose,alive,stand,save}=ct
 // Prüfung: ohne Anzeige, ohne Tipp. Ergebnis wird verbucht und als Zugkarten übergeben. Rückgabe {tiefe, von, rekord, neuerRekord, fehler, abzweig}.
 export async function pruefen(ctx,id){stil();const {B,say,ask,acts,input,pause,alive,bar,de,talk,stand,kat,idx,save}=ctx,a=auf(idx,id),side=a.seite,vorher=status(stand,idx,id).rekord,t0=Date.now();
  const p=pruefung(idx,id);B.set(a.fen[0],{side});let abz=[];
- talk.innerHTML=`<div class="kt"><div class="kh">Prüfung: ${esc(a.name||a.S.name)}</div><div class="mut">Ohne Anzeige so weit wie möglich. Beim ersten Fehler ist Schluss.</div></div>`;ask('Prüfung. Spiel die Linie von vorn, so weit du kommst.');
+ talk.innerHTML=`<div class="kt">${kopfHTML(idx,a,'Prüfung: ')}<div class="mut">Ohne Anzeige so weit wie möglich. Beim ersten Fehler ist Schluss.</div></div>`;ask('Prüfung. Spiel die Linie von vorn, so weit du kommst.');
  for(;;){const x=p.schritt();
   if(x.art=='coach'){await pause(350);alive();const c=new Chess(x.fen),m=c.move(x.san);B.set(c.fen(),{side,last:m});continue}
   if(x.art=='du'){bar?.(x.ply/a.zuege.length);const ab=new Promise(r=>acts([['Aufgeben',()=>r({m:null})]]));const r=await Promise.race([input(side),ab]);alive();B.can=null;if(!r.m){p.aufgeben();break}
@@ -285,7 +331,7 @@ export async function pruefen(ctx,id){stil();const {B,say,ask,acts,input,pause,a
  const neu=e.tiefe>vorher;acts([]);ask('');bar?.(null);
  const alt=abz.map(z=>idx.lin.get(z.linie)).filter(Boolean)[0],th=Math.min(theorieZug(a),a.laenge);
  const txt=`${neu?'Neuer Rekord.':`Rekord: ${Math.max(vorher,e.tiefe)} von ${a.laenge}.`} ${e.fehler?`Bei Zug ${e.fehler.n} war ${de(e.fehler.soll)} gesucht.`:'Fehlerfrei bis zum Ende.'}${alt?` Der Gegner kann hier auch ${de(abz[0].san)} spielen: Übe die Variante „${alt.n}“.`:''}${e.fehler&&e.fehler.n>th?` Ab Zug ${th+1} sind die Züge Engine-Vorschläge, keine feste Theorie.`:''}`;
- talk.innerHTML=`<div class="kt"><div class="kh">${esc(a.name||a.S.name)}</div><div class="rek">${e.tiefe}<small> von ${a.laenge} Zügen</small></div>${balkenHTML(a.laenge,{gelernt:e.tiefe,tiefe:e.tiefe})}<div class="mut">${esc(txt)}</div>${zugListeHTML(a,plyListe(a,0,e.fehler?Math.min(a.zuege.length,e.fehler.ply+1):a.zuege.length),de,{ende:buchende(a,ctx.wert||null,{tiefe:sfTiefe(idx,ctx.wert)})})}</div>`;
+ talk.innerHTML=`<div class="kt">${kopfHTML(idx,a)}<div class="rek">${e.tiefe}<small> von ${a.laenge} Zügen</small></div>${balkenHTML(a.laenge,{gelernt:e.tiefe,tiefe:e.tiefe})}<div class="mut">${esc(txt)}</div>${zugListeHTML(a,plyListe(a,0,e.fehler?Math.min(a.zuege.length,e.fehler.ply+1):a.zuege.length),de,{ende:buchende(a,ctx.wert||null,{tiefe:sfTiefe(idx,ctx.wert)})})}</div>`;
  antippbar(ctx,a,{W:ctx.wert||null,tiefe:sfTiefe(idx,ctx.wert)});   // RU.9: nach der Prüfung jeder Zug antippbar
  say(e.fehler?`${e.tiefe} von ${a.laenge} Zügen. ${neu?'Neuer Rekord.':''}`.trim():`Alle ${a.laenge} Züge. Stark!`,e.tiefe>=a.laenge?'good':'',e.tiefe>=a.laenge?'Alle Züge richtig. Stark!':zuegeRichtig(e.tiefe)+(neu?' Neuer Rekord.':''));
  return{tiefe:e.tiefe,von:a.laenge,rekord:Math.max(vorher,e.tiefe),neuerRekord:neu,fehler:e.fehler,abzweig:abz,gesichert:status(stand,idx,id).tiefe}}
