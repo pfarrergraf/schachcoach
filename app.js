@@ -940,7 +940,7 @@ async function stepItem(it,se){if(it.typ=='kapitel'){const t0=Date.now();await k
  if(it.typ=='blitz'){await musterblitz(se);return{}}
  if(it.typ=='plan'){const t0=performance.now(),r=await tue(it.x);alive();se.zugabe((performance.now()-t0)/1e3);pruefPlan();return{idee:r?.idee}}   // BE.19: Fehlerkarte der Kur
  if(it.typ=='baum'&&it.art=='zwilling'){const T=await baumHol(FB[it.seite]);await ruHol();alive();if(T){const t0=Date.now();await Bm.zwillingLauf(ctxB(),T,it.paar);alive();se.zugabe((Date.now()-t0)/1e3)}return{}}   // RU.5
- if(it.typ=='baum'){const T=await baumHol(it.farbe);await ruHol();await need('absicht','absicht.json',null);alive();if(T){const t0=Date.now();await Bm.baumSparring(ctxB(),T,bOpt());alive();se.zugabe((Date.now()-t0)/1e3)}return{}}
+ if(it.typ=='baum'){const T=await baumHol(it.farbe);await ruHol();alive();if(T){const t0=Date.now();await Bm.baumSparring(ctxB(),T,bOpt());alive();se.zugabe((Date.now()-t0)/1e3)}return{}}
  if(it.typ=='coach'){const t0=Date.now();await coLauf(it.system);alive();se.zugabe((Date.now()-t0)/1e3);return{}}
  if(it.typ=='kette'){await lwert();await ruHol();alive();const t0=Date.now(),r=await Kt.pruefen(ctxK(),it.linie);alive();se.zugabe((Date.now()-t0)/1e3);
   const v=await choose([...(r.tiefe<r.von?[['Fehler wiederholen','f',r.tiefe<it.tiefe]]:[]),...(r.tiefe<it.tiefe?[['Block noch einmal lernen','l']]:[]),['Weiter','x',r.tiefe>=it.tiefe]]);alive();
@@ -1022,7 +1022,7 @@ function kofferBericht(){if(!LZ||!IDX)return'';const sy=IDX.daten.systeme.filter
 const BM={},FB={w:'weiss',b:'schwarz'},repDaten=()=>need('repertoire','repertoire.json',null);
 // Lücken (London gegen frühes …Db6) sind standardmäßig im Sparring: genau diese Linien will Benjamin lernen; der Schalter bleibt
 const bOpt=()=>({mehr:false,zweig:'haupt',luecken:true,...(S.baum||{})});
-async function baumHol(farbe){await lernen();const d=await repDaten();await lwert();if(!d)return null;if(!BM[farbe]){BM[farbe]=Bm.baum(d,farbe);Bm.registriere(K,BM[farbe])}if(farbe=='weiss')await begl();return BM[farbe]}
+async function baumHol(farbe){await lernen();const d=await repDaten();await lwert();if(!d)return null;if(!BM[farbe]){BM[farbe]=Bm.baum(d,farbe);Bm.registriere(K,BM[farbe])}if(farbe=='weiss')await begl();await need('absicht','absicht.json',null);return BM[farbe]}   // CO.12: absicht.json für Sparring (ctxB)
 // RU.4: unterschied.js (erst bei Bedarf; lädt es nicht, etwa offline ohne warum.js, bleibt alles wie bisher), unterschied.json und die Bäume beider Farben für Tipp in Stufen, Verwechslung und kurzen Unterschied (Sparring, Kofferpacken,
 // Zugkarten). Ohne Daten bleibt alles wie bisher.
 let Ur=null;const RUB={},ruHol=async()=>{try{Ur??=await import('./unterschied.js')}catch{return null}const U=await need('unterschied','unterschied.json',null),d=await repDaten();if(U&&d)for(const f of['weiss','schwarz'])RUB[f]??=BM[f]||Bm.baum(d,f);return U};
@@ -1042,7 +1042,7 @@ function bmKnopf(side){const f=FB[side],st=LZ?Bm.baumStatus(LZ,f):null;
  return`<button class="les kk" data-bm="${f}"><span class="tx"><b>Mein Repertoire</b><small>${!st||st.neu?'Alle Antworten als Baum: Abweichungen, Fallen, Übergänge. Dazu Sparring.':`Letztes Sparring vor ${st.tage} ${st.tage==1?'Tag':'Tagen'}${st.quote!=null?`, ${Math.round(st.quote*100)} % richtig`:''}`}</small></span></button>`}
 function baumStart(farbe){start('Mein Repertoire',async()=>{const T=await baumHol(farbe);alive();if(!T){say('Der Repertoire-Baum ist nicht geladen.');await choose([['Zurück',1,1]]);alive();return tab('lessons')}
  for(;;){vtAn();fin(true);$('#talk').replaceChildren();ask('');line('');const w=await Bm.baumWahl(ctxB(),T,{vorgabe:bOpt()});alive();if(!w)return tab('lessons');S.baum={mehr:w.mehr,zweig:w.zweig,luecken:w.luecken};save();
-  fin(false);$('#talk').replaceChildren();if(w.modus=='ansehen')await Bm.baumAnsehen(ctxB(),T);else if(w.modus=='sparring'){await ruHol();await need('absicht','absicht.json',null);alive();await Bm.baumSparring(ctxB(),T,{mehr:w.mehr,zweig:w.zweig,luecken:w.luecken})}else if(w.modus=='zwillinge'){await ruHol();alive();await Bm.zwillinge(ctxB(),T)}else{const U=await need('unterschied','unterschied.json',null);alive();await Bm.musterLauf({...ctxB(),ru:U},T,{n:6})}alive();
+  fin(false);$('#talk').replaceChildren();if(w.modus=='ansehen')await Bm.baumAnsehen(ctxB(),T);else if(w.modus=='sparring'){await ruHol();alive();await Bm.baumSparring(ctxB(),T,{mehr:w.mehr,zweig:w.zweig,luecken:w.luecken})}else if(w.modus=='zwillinge'){await ruHol();alive();await Bm.zwillinge(ctxB(),T)}else{const U=await need('unterschied','unterschied.json',null);alive();await Bm.musterLauf({...ctxB(),ru:U},T,{n:6})}alive();
   if(!await choose([['Noch etwas',1,1],['Fertig',0]])){alive();return tab('lessons')}alive()}})}
 function baumBericht(){if(!LZ)return'';const z=['weiss','schwarz'].map(f=>[f,Bm.baumStatus(LZ,f)]).filter(([,st])=>!st.neu);if(!z.length)return'';
  return`<h3 class="sec">Mein Repertoire (Sparring)</h3><div class="list">${z.map(([f,st])=>`<div class="row"><span class="tx"><b>${Bm.FARBNAME[f]}</b><small>${st.laeufe} ${st.laeufe==1?'Sparring':'Sparrings'}, zuletzt vor ${st.tage} ${st.tage==1?'Tag':'Tagen'}</small></span><span class="soft">${st.quote==null?'–':pct(st.quote)}</span></div>`).join('')}</div>`}
