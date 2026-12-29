@@ -23,7 +23,7 @@ Nach CO.10 (Spur co): `node tests/vt-sicht.mjs "<Weg>"` erneut laufen lassen, H�
   dem kleinsten Piloteintrag, 1067), 101 als tiefste je Lektion oder Folge. Rund 11 Minuten Stockfish je Eintrag (16 Fäden):
   18 bis 37 Stunden, Obergrenze. Größe rund 25 kB je Eintrag, also für die Reihe `vertiefung.json` teilen.
 - Lücke Häufigkeiten: 86 von 247 benannten Stellungen (Gegner am Zug) fehlen in `human.json`.
-- Zahlen für die Stimme: `texte` 210, `namenTexte` 191 (die Lücken unten nennen noch die alte Zahl 334).
+- Zahlen für die Stimme: `texte` 210, `namenTexte` 191.
 
 ## VT.6 Browserprüfung 390×844 (Port 8979, `tests/vt-sicht.mjs`, nicht im Gate)
 
@@ -382,7 +382,7 @@ Nach CO.10 (Spur co): `node tests/vt-sicht.mjs "<Weg>"` erneut laufen lassen, H�
 
 ## Lücken
 
-- Stimme für Namen: `namenTexte` deckt die Stellungen der Lektionen und Folgen ab (334 Sätze). Die Folgen des Kapitels (`kapitel/vorstoss-folgen.json`) bringen derzeit keinen weiteren Namen. Namen, die nur im Sparring oder
+- Stimme für Namen: `namenTexte` deckt die Stellungen der Lektionen und Folgen ab (191 Sätze seit VT.9). Die Folgen des Kapitels (`kapitel/vorstoss-folgen.json`) bringen derzeit keinen weiteren Namen. Namen, die nur im Sparring oder
   in der Partie erreicht werden, stehen da, bleiben aber stumm, bis sie gerendert sind (`voice.js` spielt nur vorhandene Clips).
 - Einige Namen in `openings.json` sind holprig übersetzt (z. B. „Königsspringerspiel, normal Variante“); VT zeigt sie wie
   vorhanden.
