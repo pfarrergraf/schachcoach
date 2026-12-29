@@ -359,7 +359,7 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   (`gegnerAufbau`, Quellen, einmal je Runde), Abdeckung (`tools/co-absicht.mjs`) und der Befund oben. Keine neuen festen Sätze.
 - co-q6 beantwortet (ja, 60 statt 30): neuer Punkt CO.12.
 
-## CO.12 Was der Gegner vorhat (29.12., läuft)
+## CO.12 Was der Gegner vorhat (29.12., erledigt)
 
 - **Abdeckung vorher** (`node tools/co-absicht.mjs 60`, vor jedem Satz): 390 benannte Stellungen, 14 mit Satz (Baum 4,
   Begleiter 10), gewichtet 2,2 %. Die 60 wahrscheinlichsten Lücken stehen eingefroren in `tests/coachpartie-absicht12.test.mjs`
@@ -435,11 +435,15 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   3.d4, 3.Sc3 und 3.c3 wiederholten den Satz zu 2.Sf3 (d4 vorbereiten, Lc4 gleich oft), 2.d4 und 2.c3 den zu 1.e4 („zwei Bauern in der
   Mitte“); umgeschrieben. Zweiter Durchgang: Wortstellung „entwickelt sich Weiß“, Häufigkeitswörter auf die Schwelle gebracht.
 - **Abdeckung nach Scheibe 5:** 74/390, gewichtet **81,8 %** (Absicht 60, Baum 4, Begleiter 10); Sizilianisch 11/35.
-- **Offen:** Sparring (`baum.js`) ruft `gegnerAufbau` bisher nicht auf, eine „Namenskarte“ gibt es im Code nicht (gemeint ist
-  vermutlich die Ansage des Namens in Sparring oder Musterkarte); der Zugriff dort kommt in einer späteren Scheibe. CO.12 bleibt
-  offen, bis alle 60 Sätze stehen und der Zugriff überall läuft.
+- **Scheibe 6 (57068fb, 6c546bc):** Die „Namenskarte“ ist die Karte hinter dem Namen in der Kopfzeile (`vtEl`, `Vt.karte`); sie zeigt
+  den Satz jetzt als Zeile `absicht` nach Zug und Anteil. Sparring: `Co.sparAufbau` sagt an jeder eigenen Stelle mit neuem Namen im
+  Baum, was der Aufbau des Gegners will (Reihenfolge wie `gegnerAufbau`, nie mit dem erwarteten Zug, nichts doppelt zu Begleiter und
+  Hinweisen; ein Satz der Tafel kommt danach in `abwaegenUeben` nicht noch einmal). `absicht.json` lädt `baumHol`, `ctxB` gibt
+  `absicht` und `begleiter` mit. Die Muster-Karte sagt keinen Namen an und bleibt ohne. Vertiefung bekommt die Datei schon über
+  `coQuellen`. Tests: `tests/coachpartie-sparring12.test.mjs` (3). Gate auf dem Merge mit main: 1354/1354, check grün.
+  Keine neuen festen Sätze. **CO.12 abgehakt; alle CO-Punkte erledigt.**
 
 ## Nächster Schritt
 
-CO.12 Scheibe 6: Sparring (`baum.js`) und die Namensansage (Sparring/Musterkarte) an `Co.gegnerAufbau` mit `absicht` anschließen, mit
-Tests; erst dann CO.12 in TASKS.md abhaken. Genaueres im Beiblatt unter `next`.
+Nichts offen: alle CO-Punkte in TASKS.md sind abgehakt (Beiblatt `done: true`). Offen bleibt nur die Verdrahtung unter `wiring`
+(Integrator: Audio der festen Sätze, docs/kompetenz.md).

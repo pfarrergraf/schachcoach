@@ -547,14 +547,14 @@ export function eintragZu(D,fen,seite){const k=epd(fen);
 // zeilen: was es ist (durch welchen Zug), wie oft (Anteil des Zugs und Zahl der Partien aus human.json), was der Gegner will und
 // wie es objektiv steht (beides nur aus vertiefung.json, bewertet bei bester Verteidigung). Fehlt eine Angabe, fehlt die Zeile.
 // -> {name, titel, zeilen:[{art, t (SAN), stumm?}]} oder null (keine benannte Stellung)
-// CO.12: absicht = absicht.json ({<EPD>: {t, s}}): was der Aufbau des Gegners will, nach Zug und Anteil
+// CO.12: absicht = Satz aus absicht.json (Co.absichtSatz, nur wenn du am Zug bist): was der Aufbau des Gegners will, nach Zug und Anteil
 export function karte(D,O,H,fen,{last=null,seite=null,absicht=null}={}){const N=zerlege(O?.[schl(fen)]);if(!N)return null;
  const o=[],add=(art,t,x={})=>{if(t)o.push({art,t,...x})};
  const vor=last?.before&&Wl.zug(last.before,last.san)?.after,weg=vor&&epd(vor)==epd(fen);
  if(weg){add('zug',fuell(FEST.karteZug,{seite:SEITE[last.color],zug:last.san}));
   const h=H?.[epd(last.before)]?.[1]?.find(x=>x[0]==last.san),t=h&&anteilText(h[1]);
   add('anteil',h&&h[1]>=0.95?fuell(FEST.fastImmer,{gegner:SEITE[last.color],zug:last.san}):t&&fuell(FEST.anteil,{anteil:t,gegner:SEITE[last.color],zug:last.san}))}
- add('absicht',absicht?.[epd(fen)]?.t);
+ add('absicht',absicht);
  const n=H?.[epd(fen)]?.[0];add('oft',n?fuell(FEST.karteOft,{n:zahlDe(n)}):null,{stumm:true});
  const E=eintragZu(D,fen,seite)?.[1];
  if(E){add('versuch',satzVersuch(E));add('lage',satzLage(E.antworten?.find(a=>a.beste)?.cp))}

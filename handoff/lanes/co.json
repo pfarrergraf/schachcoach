@@ -1,21 +1,22 @@
 {
  "lane": "co",
- "ready": "3f79f49",
- "ready_base": "ae883ea",
- "done": false,
+ "ready": "6c546bc",
+ "ready_base": "5fc2adb",
+ "done": true,
  "waits_on": [],
  "wiring": [
   "docs/kompetenz.md, Abschnitt „Antwort (Übungskanal …)“, 2–3 Zeilen: neue Antwortart der Coach-Partie (CO.6) `{t, k:'a', id:'co|<epd>|<SAN des Gegners>', y:'coach', o, s, kp:'eroeffnung', e?}` – je Variante eines Systems mit Ergebnis (o 1 = Abschnitt bis zur nächsten Variante ohne ungenauen Zug, Fehler oder gezeigten Zug), s = Dauer der Runde geteilt durch die Abschnitte, e = erste Begegnung der Variante. kp steht immer dabei, kompetenzKarte wird nicht gefragt; wer will, ergänzt in kompetenz.js KARTE_KOMPETENZ coach:'eroeffnung' (1 Eintrag, optional). Verfehlte Züge laufen zusätzlich als y 'zug' (Zugkarte) bzw. Fehlerkarte durch die vorhandenen Karten. Zu entscheiden: ein verfehlter Zug zählt damit zweimal (co|… und z|…, beide eroeffnung), und die Behaltensquote sieht aus Coach-Runden nur Fehler; lernen.js kennt kein Fälligmachen ohne Protokoll.",
   "audio: neuer fester Satz `FEST.treuAussen` in coachpartie.js („Du hast keinen schwächeren Zug gespielt, auch außerhalb deines Repertoires.“) – tools/stimme.mjs sammelt ihn (neu('co', …)); aufnehmen, wer audio/ pflegt (1 Satz).",
   "CO.11 audio: 2 neue feste Sätze in Co.FEST (plan, abwFrage) sammelt tools/stimme.mjs schon (Zeile 48). Dazu 37 feste Sätze der Tafel ABWAEGEN mit Zügen in SAN: in tools/stimme.mjs nach Zeile 48 `import {abwaegenTexte} from '../coachpartie.js'` (oben zum vorhandenen Import) und `for(const t of abwaegenTexte())neu('co',de(t));` – mit de() wie die Faustregel-Sätze mit Zügen, damit der Schlüssel zur gesprochenen Form passt. Zusammen 39 Sätze.",
   "CO.11 (d) audio: 4 Sätze aus den Notizen des Baums (repertoire.json no.p, Gegenstand der Gegner) spricht jetzt die Lage der Coach-Partie an benannten Stellungen: „Weiß bereitet ein Königsfianchetto vor.“, „Weiß will schnell rochieren.“, „Weiß will den Bauern mit e3 und Lxc4 oder über Se5 und Sxc4 zurückholen. a4 hindert dich an ...b5.“, „Sein Läufer c8 sitzt hinter den eigenen Bauern, deiner steht schon auf f4.“ (Übergang, sagt die Lage schon als Hinweis) – in tools/stimme.mjs: `import {abdeckung} from './co-absicht.mjs'` und `for(const x of abdeckung())if(x.quelle=='baum')neu('co',x.text);` (schon deutsche Notation, ohne de()). Tafel- und Begleiter-Sätze sammelt stimme.mjs schon. Zusammen 4 Sätze.",
-  "CO.12 audio: neue Sätze in absicht.json ({<EPD>:{t,s}}, schon deutsche Notation, ohne de()), jetzt alle 60 (London 12, Caro-Kann 9, Slawisch 5, Italienisch 23, Sizilianisch 11). In tools/stimme.mjs nach der Zeile der Coach-Partie (`for(const t of Object.values(CO))…`): `for(const v of Object.values(json('absicht.json')))neu('co',v.t);` – direkt aus der Datei, nicht über abdeckung(), damit kein Satz fehlt. 1 Zeile."
+  "CO.12 audio: neue Sätze in absicht.json ({<EPD>:{t,s}}, schon deutsche Notation, ohne de()), jetzt alle 60 (London 12, Caro-Kann 9, Slawisch 5, Italienisch 23, Sizilianisch 11). In tools/stimme.mjs nach der Zeile der Coach-Partie (`for(const t of Object.values(CO))…`): `for(const v of Object.values(json('absicht.json')))neu('co',v.t);` – direkt aus der Datei, nicht über abdeckung(), damit kein Satz fehlt. 1 Zeile.",
+  "CO.12 Scheibe 6: keine neuen festen Sätze; Sparring und Namenskarte zeigen die Sätze aus absicht.json, die die vorige Zeile schon für stimme.mjs sammelt."
  ],
  "questions": [],
- "next": "CO.12 Scheibe 6 (letzte): Sparring (baum.js, baumSparring) und die Ansage des Namens (Sparring bzw. Musterkarte; eine 'Namenskarte' gibt es im Code nicht) an Co.gegnerAufbau(fen,{B,begleiter,absicht,soll}) anschließen – wie in coachpartie.js Zeile ~501 (nur wenn der Name neu ist, soll = erwarteter eigener Zug, Satz nie mit dem soll-Zug). absicht.json lädt app.js schon (Zeile ~985, CO.11 (d)/CO.12) – prüfen, wie der Sparring-Kontext es bekommt; app.js ist kein Shared File, darf aber nur gezielt geändert werden (kz ändert dort Speicherschlüssel/Start). Tests: Sparring nach 1.d4 d5 zeigt A[epd].t bei neuem Namen, still ohne absicht. Danach CO.12 in TASKS.md abhaken (nur - [ ] -> - [x], im selben Commit) und done prüfen (alle CO-Punkte erledigt?). Werkzeuge für Sätze werden nicht mehr gebraucht (alle 60 stehen, node tools/co-absicht.mjs 5 zeigt 74). Vor ready immer main hereinholen und das Gate auf dem Merge laufen lassen.",
+ "next": "Nichts offen: alle CO-Punkte in TASKS.md abgehakt (CO.12 mit Scheibe 6: Co.sparAufbau im Sparring, Zeile 'absicht' auf der Namenskarte Vt.karte, absicht.json in baumHol geladen). Nur noch wiring für den Integrator. Neue Arbeit erst nach neuem Punkt in TASKS.md oder Antwort in handoff/answers/co.md.",
  "round": {
-  "turns": 30,
-  "minutes": 35,
+  "turns": 45,
+  "minutes": 30,
   "account": "c1"
  }
 }
