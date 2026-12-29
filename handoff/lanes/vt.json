@@ -1,13 +1,15 @@
 {
   "lane": "vt",
-  "ready": "aa4dccf3f01e0d6a1b42cce2e8683d5fe88e8952",
-  "ready_base": "2371f726b6dc5584952e26f91e32ec9c66d1750f",
+  "ready": "f570d2aa423b6e13c6226decfebfb865fbc6d3e2",
+  "ready_base": "6ec798a3046679625b2bece4813cff8a6e5b7496",
   "done": false,
   "waits_on": [
+    "Integrator: Verdrahtung ctx.coach in app.js vtMehr (wiring, 1 Zeile), dann Browserprüfung Ausspielen",
     "Integrator: Meldung nach dem Textschluss (vt-schluss), erst dann feste Sätze/Namen/Titel ändern (nächste Fassung der Namen)",
     "co: CO.10 auf main, dann node tests/vt-sicht.mjs erneut (Höhe des Verlaufs)"
   ],
   "wiring": [
+    "app.js vtMehr (Zeile ~51), Ausspielen gegen den Coach (f570d2a): im Kontext von Vl.mehrWissen ein Feld coach, das die Quellen wie coLauf (Zeile ~968) baut, 1 Zeile: coach:async s=>{const H=await human(),c=new Map;return mitVorrat({baum:{weiss:await baumHol('weiss'),schwarz:await baumHol('schwarz')},mensch:H,buch:await book(),warum:D.warum,rechne:(x,o={})=>rechner(URTEIL_BIS,c)(x,o),spiele:x=>gegner(new Chess(x),H,S.lvl)},s)} (gern coLauf darauf umstellen, dann eine gemeinsame Hilfsfunktion). Kein stand/kat in diesen Kontext: gebucht wird über Vl.uebergabe. Ohne das Feld bleibt der einfache Ablauf.",
     "tools/stimme.mjs: Sätze der Vertiefung und Namen (Stand VT.7: texte 210 + namenTexte 191 Sätze; VT.8 e bringt zwei feste Sätze – „Jetzt du: Wie gehst du der Falle aus dem Weg?“ (selbstAbwehr) und „Ein erzwungenes Matt für dich gibt es auf diesen Wegen nicht.“ (keinMatt) – und „Du spielst Schwarz.“ (duSpielst) entfällt; alles über das vorhandene vtTexte, keine neue Import-Zeile). Import: import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js'; und bilder zum vorhandenen Import aus '../folgen.js'. Zwei Zeilen neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t); (LESSONS ist dort PATH; texte() liefert schon mit de(); ein Name enthält einen Zug in App-Schreibweise: „Das ist das London-System mit Le2.“). VT.9: tools/stimme.mjs braucht keine Änderung; namenTexte liefert jetzt deutsche, auf Eröffnung + eine Variante gekürzte Namenssätze (333 → 191 verschiedene).",
     "Integrator, Liste zu vt-q1 (Repertoirezug mehr als 10 cp schlechter, Abstand aus moegl Tiefe 18, MultiPV): Englund 1.d4 e5 2.dxe5 Lc5: Repertoire Sf3 (spielbar) / stärker Sc3, 30 cp; 2...f6: Sf3 (spielbar) / e4, 33 cp; London 1.d4 d5 2.Lf4 c5 3.e3 Sf6: c3 (gleich gut) / dxc5, 11 cp; London 2.Lf4 Sf6 3.e3 e6 4.Sf3 Sc6: c3 (gleich gut) / c4, 19 cp. Unter 10 cp: ...c4 (Sf3 sogar 1 cp vor b3), ...Ld6 Lg3 2, ...c5 c3 2, ...Le7 c3 6. Verwertung London 2...c5 3.e3, Schritt 5: Repertoire Db3 / Sf3, 16 cp. Kein Shared File; nur zur Prüfung des Repertoires.",
     "docs/kompetenz.md, Abschnitt „Antwort (Übungskanal)“, 1 Satz: Antworten der Vertiefung (VT.5, vertiefung-lauf.js uebergabe) sind gewöhnliche Zugkarten-Antworten {k:'a', y:'zug', id:'z|<epd>|<SAN>', o, s:3, kp:'eroeffnung'?(aus kompetenzVon), e?} – keine neue Antwortart, kein u; Herkunft nur am Ziel der Karte (ziel.runde='vertiefung', ziel.l='vt:<zuege>').",
@@ -19,10 +21,10 @@
     "app.js vtMehr (Zeile ~51), VT.6: die Zeile #neben („Nebenvarianten · Was wäre wenn?“ aus varianten.js) bleibt während „Mehr wissen“ sichtbar und antippbar; beim Start verbergen und danach zurückstellen, z. B. const nb=$('#neben'),nh=nb?.hidden;if(nb)nb.hidden=true; … im then-Zweig if(nb)nb.hidden=nh;. 1–2 Zeilen. Dazu Hinweis an co (CO.10): in der Vertiefung ist der Verlauf bei laufender Vorführung 125 px hoch; die dritte Blase eines Urteils („Das erlaubt Schwarz: …“) liegt während der Folge unter dem Rand. Nach CO.10 prüft vt mit node tests/vt-sicht.mjs nach."
   ],
   "questions": [],
-  "next": "Vl.ausspielen (vertiefung-lauf.js, Weg „Ausspielen“) an die Coach-Partie anschließen: coachpartie*.js liegt auf main; eigene Scheibe mit Test. Keine festen Sätze/Namen/Titel ändern bis zur Meldung des Integrators (vt-schluss); danach nächste Fassung der Namen: 161 von 3330 openings.json-Namen mit englischen Wörtern (King's 56, Bishop 36, Queen 16, Double 8, English 7) – WORT_DE/ABSCHNITT_DE in vertiefung.js. Nach CO.10 auf main: python3 -m http.server 8979 --bind 127.0.0.1, dann node tests/vt-sicht.mjs \"Vorteil auskosten\" (und die anderen drei Wege), HOEHE und „Satz nicht sichtbar“ prüfen. Fertig: VT.1–VT.9, vt-q1 (A); Doku docs/vertiefung.md vollständig (VT.7). app.js-Budget: KERN_MAX in tests/te.test.mjs (bei Konflikt Fassung von main). Werkzeug: STOCKFISH=$HOME/.local/bin/stockfish node tools/vertiefung.mjs.",
+  "next": "Fertig: Ausspielen spielt mit ctx.coach die Coach-Partie (f570d2a, Doku docs/vertiefung.md „Ausspielen gegen den Coach“). Sobald ctx.coach in app.js vtMehr verdrahtet ist: python3 -m http.server 8979 --bind 127.0.0.1, im Browser Eröffnungen › Damengambit › Englund-Lektion › Namenszeile › „Möchtest du mehr wissen?“ › Ausspielen prüfen (deutsche Züge, Zur Auswahl in jeder Zeile, zurück zur Auswahl), dann den einfachen Ablauf in vertiefung-lauf.js ausspielen entfernen und die Tests darauf (Zeilen ~79–89, 145, 201 in tests/vertiefung-lauf.test.mjs) auf die Coach-Partie umstellen. Keine festen Sätze/Namen/Titel ändern bis zur Meldung des Integrators (vt-schluss); danach nächste Fassung der Namen: 161 von 3330 openings.json-Namen mit englischen Wörtern (King's 56, Bishop 36, Queen 16, Double 8, English 7) – WORT_DE/ABSCHNITT_DE in vertiefung.js. Nach CO.10 auf main: node tests/vt-sicht.mjs \"Vorteil auskosten\" (und die anderen drei Wege), HOEHE und „Satz nicht sichtbar“ prüfen. app.js-Budget: KERN_MAX in tests/te.test.mjs (bei Konflikt Fassung von main). Werkzeug: STOCKFISH=$HOME/.local/bin/stockfish node tools/vertiefung.mjs.",
   "round": {
-    "turns": 25,
-    "minutes": 30,
+    "turns": 30,
+    "minutes": 35,
     "account": "c1"
   }
 }
