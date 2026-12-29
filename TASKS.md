@@ -1064,11 +1064,11 @@ läuft das nicht, in Node zählen. Kein Stockfish. Nichts ins Netz. Schnittstell
   „online“; „3000“ gibt es fast nur dort) und `GM` (Großmeister am Brett, FIDE, aus den Broadcasts). Lichess-Wertung und FIDE-Wertung nie in einer Stufe mischen; in `stufen.md` nennen, dass Lichess-Zahlen
   höher liegen als FIDE-Zahlen. Gezählt wird der Zug des Spielers der Stufe (wie `elite.py`), Bullet ausgelassen, Bedenkzeit nennen. Ein Durchlauf baut je Stufe einen Zugbaum bis Halbzug 40
   (Stellungen ab n = 20 behalten) als fortsetzbaren Zwischenstand außerhalb des Repos; `tools/stufen.py baum`. Zahl der Partien je Stufe in `stufen.md`.
-- [ ] SF.2 `tools/stufen.py bauen` schreibt `kurse/stufen.json` `{v:1, stufen:[{k, von, bis, art:'online'|'brett', quelle, partien}], k:{<EPD>:{<stufe>:[n, [[san, anteil, punkte], …]]}}}`
+- [x] SF.2 `tools/stufen.py bauen` schreibt `kurse/stufen.json` `{v:1, stufen:[{k, von, bis, art:'online'|'brett', quelle, partien}], k:{<EPD>:{<stufe>:[n, [[san, anteil, punkte], …]]}}}`
   (EPD = erste vier FEN-Felder wie in `human.json`; höchstens vier Züge je Stufe, Anteil ab 3 %; `punkte` = Ergebnis des Ziehenden mit diesem Zug, 0 bis 1; **unter n = 100 nur `[n]` ohne Züge**).
   Stellungen: die Kernstellungen und jede Stellung der Hauptfolgen, Abweichungen, Fallen und `stat`-Stellen aus `kurse/plan/eroeffnungen.json`, die `s`-Stellungen aus `kurse/plan/muster.json`, alle
   `{stat:'<EPD>'}` in `kurse/*.json`, dazu je Kernstellung die Stellungen nach den drei häufigsten Antworten. Der Lauf ist wiederholbar (neue Stellungen kommen dazu, sobald ke und mu liefern; der
   Integrator ruft ihn später selbst auf). Datei höchstens 600 kB. **Erste Fassung mit den 20 Kernstellungen und allem, was für London auf main liegt, dann sofort `ready`.**
-- [ ] SF.3 `docs/meisterkurse/stufen.md`: Quellen, Lizenzen, Stufen, Partien je Stufe, Grenzen (Monat der Daten, Online gegen Brett, kleine Mengen), drei Beispiele „wo sich das Spiel der Starken
+- [x] SF.3 `docs/meisterkurse/stufen.md`: Quellen, Lizenzen, Stufen, Partien je Stufe, Grenzen (Monat der Daten, Online gegen Brett, kleine Mengen), drei Beispiele „wo sich das Spiel der Starken
   unterscheidet“ (Stellungen, in denen der häufigste Zug von 1400 und von 2200+ auseinanderfallen, mit Zahlen). Test: jede EPD gültig, Anteile je Stufe höchstens 1, kein Zug unter n = 100, jeder
   Zug in der Stellung legal, jede Kernstellung der Liste vorhanden, Stufen vollständig beschrieben.
