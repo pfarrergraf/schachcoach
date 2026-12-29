@@ -422,8 +422,50 @@
     "pruefung": "offen"
   },
   {
-    "id": "n-kurze-seite",
+    "id": "n-turm-grundreihenmatt",
     "rang": 30,
+    "gruppe": "turmendspiele",
+    "titel": "Grundreihenmatt im Turmendspiel",
+    "fen": "7k/6pp/1r6/8/8/8/8/R5K1 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 5
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-springergabel-turm",
+    "rang": 31,
+    "gruppe": "leichtfiguren",
+    "titel": "Die Springergabel gewinnt den letzten Turm",
+    "fen": "6r1/7k/8/3N1K2/8/8/P7/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 5
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-laeuferspiess-turm",
+    "rang": 32,
+    "gruppe": "leichtfiguren",
+    "titel": "Der Läuferspieß gewinnt den Turm",
+    "fen": "7r/8/5k2/8/8/4K3/P7/2B5 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 5
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-kurze-seite",
+    "rang": 33,
     "gruppe": "turmendspiele",
     "titel": "Die kurze Seite",
     "fen": "4k3/R7/4K3/4P3/8/8/8/1r6 b - - 0 1",
@@ -438,7 +480,7 @@
   },
   {
     "id": "n-passiv-springerbauer",
-    "rang": 31,
+    "rang": 34,
     "gruppe": "turmendspiele",
     "titel": "Passiv gegen den Springerbauern",
     "fen": "r5k1/1R6/6K1/6P1/8/8/8/8 b - - 0 1",
@@ -453,7 +495,7 @@
   },
   {
     "id": "n-passiv-laeuferbauer",
-    "rang": 32,
+    "rang": 35,
     "gruppe": "turmendspiele",
     "titel": "Passiv gegen den Läuferbauern",
     "fen": "r5k1/1R6/6K1/5P2/8/8/8/8 w - - 0 1",
@@ -468,7 +510,7 @@
   },
   {
     "id": "n-zwei-tuerme",
-    "rang": 33,
+    "rang": 36,
     "gruppe": "grundmatts",
     "titel": "Matt mit zwei Türmen",
     "fen": "8/8/8/4k3/8/8/8/RR2K3 w - - 0 1",
@@ -482,7 +524,7 @@
   },
   {
     "id": "n-getrennte-freibauern",
-    "rang": 34,
+    "rang": 37,
     "gruppe": "bauernendspiele",
     "titel": "Getrennte Freibauern halten den König fern",
     "fen": "8/8/3k4/1P3P2/8/8/8/K7 w - - 0 1",
@@ -496,7 +538,7 @@
   },
   {
     "id": "n-randbauer-abgedraengt",
-    "rang": 35,
+    "rang": 38,
     "gruppe": "bauernendspiele",
     "titel": "Der eigene König sperrt den Randbauern",
     "fen": "8/P1k5/K7/8/8/8/8/8 w - - 0 1",
@@ -510,7 +552,7 @@
   },
   {
     "id": "n-doppelbauer",
-    "rang": 36,
+    "rang": 39,
     "gruppe": "bauernendspiele",
     "titel": "Doppelbauern gegen den Blockadekönig",
     "fen": "8/8/4k3/8/4K3/4P3/4P3/8 w - - 0 1",
@@ -524,7 +566,7 @@
   },
   {
     "id": "n-turm-frontal",
-    "rang": 37,
+    "rang": 40,
     "gruppe": "turmendspiele",
     "titel": "Frontalschachs gegen den Freibauern",
     "fen": "4k3/R7/4r3/8/3K4/4P3/8/8 b - - 0 1",
@@ -538,7 +580,7 @@
   },
   {
     "id": "n-turm-verbundene-bauern",
-    "rang": 38,
+    "rang": 41,
     "gruppe": "turmendspiele",
     "titel": "Der Turm gegen verbundene Freibauern",
     "fen": "8/8/8/5k2/8/3pp3/8/K6R w - - 0 1",
@@ -552,7 +594,7 @@
   },
   {
     "id": "n-turm-randbauer-remis",
-    "rang": 39,
+    "rang": 42,
     "gruppe": "turmendspiele",
     "titel": "Der Randbauer rettet sich gegen den Turm",
     "fen": "8/8/8/8/8/p7/k7/1R5K b - - 0 1",
@@ -566,7 +608,7 @@
   },
   {
     "id": "n-turm-bauern-viertere",
-    "rang": 40,
+    "rang": 43,
     "gruppe": "turmendspiele",
     "titel": "Zwei verbundene Bauern im Turmendspiel",
     "fen": "r7/4k3/8/8/4KPP1/8/8/3R4 w - - 0 1",
@@ -580,7 +622,7 @@
   },
   {
     "id": "n-springer-randbauer",
-    "rang": 41,
+    "rang": 44,
     "gruppe": "leichtfiguren",
     "titel": "Springer und Randbauer gegen den König",
     "fen": "7k/8/5K1P/5N2/8/8/8/8 w - - 0 1",
@@ -594,7 +636,7 @@
   },
   {
     "id": "n-springer-blockade",
-    "rang": 42,
+    "rang": 45,
     "gruppe": "leichtfiguren",
     "titel": "Der Springer blockiert den Randbauern",
     "fen": "8/8/8/8/8/2N5/p4K2/k7 w - - 0 1",
@@ -608,7 +650,7 @@
   },
   {
     "id": "n-laeufer-diagonale",
-    "rang": 43,
+    "rang": 46,
     "gruppe": "leichtfiguren",
     "titel": "Der Läufer stoppt den Freibauern von fern",
     "fen": "8/7k/8/8/8/4p3/8/K1B5 w - - 0 1",
@@ -622,7 +664,7 @@
   },
   {
     "id": "n-laeufer-zwei-fluegel",
-    "rang": 44,
+    "rang": 47,
     "gruppe": "leichtfiguren",
     "titel": "Der Läufer gegen getrennte Freibauern",
     "fen": "8/7k/8/8/p2K3p/2B5/8/8 w - - 0 1",
@@ -636,7 +678,7 @@
   },
   {
     "id": "n-dame-springerbauer",
-    "rang": 45,
+    "rang": 48,
     "gruppe": "damenendspiele",
     "titel": "Dame gegen Springerbauer auf der siebten Reihe",
     "fen": "8/8/8/4K3/8/8/1p5Q/1k6 w - - 0 1",
@@ -650,7 +692,7 @@
   },
   {
     "id": "n-dame-randbauer-remis",
-    "rang": 46,
+    "rang": 49,
     "gruppe": "damenendspiele",
     "titel": "Der Randbauer auf der siebten Reihe hält remis",
     "fen": "8/8/8/8/3K4/4Q3/p7/k7 b - - 0 1",
@@ -664,7 +706,7 @@
   },
   {
     "id": "n-dame-koenigshilfe",
-    "rang": 47,
+    "rang": 50,
     "gruppe": "damenendspiele",
     "titel": "Der nahe König gegen den Läuferbauern",
     "fen": "8/8/8/8/8/3K4/2p4Q/1k6 w - - 0 1",
@@ -677,8 +719,246 @@
     "pruefung": "offen"
   },
   {
+    "id": "n-turm-spiess",
+    "rang": 51,
+    "gruppe": "turmendspiele",
+    "titel": "Der Turmspieß gegen den ungedeckten Turm",
+    "fen": "7r/8/8/7k/8/8/8/K3R3 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-turm-bauer-mit-schach",
+    "rang": 52,
+    "gruppe": "turmendspiele",
+    "titel": "Den Freibauern mit Schach erobern",
+    "fen": "8/2p4k/8/8/8/8/8/K1R5 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-turm-umwandlung-schach",
+    "rang": 53,
+    "gruppe": "turmendspiele",
+    "titel": "Umwandlung mit Schach im Turmendspiel",
+    "fen": "8/6P1/r5k1/8/8/8/8/1RK5 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-turm-bauern-von-hinten",
+    "rang": 54,
+    "gruppe": "turmendspiele",
+    "titel": "Den gegnerischen Freibauern von hinten angreifen",
+    "fen": "8/7k/8/8/p7/8/6K1/R7 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-turm-abtausch-freibauer",
+    "rang": 55,
+    "gruppe": "turmendspiele",
+    "titel": "Turmtausch vor der Umwandlung",
+    "fen": "3rk3/8/4PK2/8/8/8/8/3R4 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-turm-randbauer-unterstuetzung",
+    "rang": 56,
+    "gruppe": "turmendspiele",
+    "titel": "Der König unterstützt den Turm gegen den Randbauern",
+    "fen": "8/8/8/8/8/p7/k1K5/7R w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-springer-bauer-gabel",
+    "rang": 57,
+    "gruppe": "leichtfiguren",
+    "titel": "Mit der Springergabel den Bauern stoppen",
+    "fen": "8/7k/8/3N3p/8/8/8/K7 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-laeufer-gleichfarbig-opfer",
+    "rang": 58,
+    "gruppe": "leichtfiguren",
+    "titel": "Abtausch gleichfarbiger Läufer gegen den letzten Bauern",
+    "fen": "7k/8/3p4/4b3/1B6/8/K7/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-springer-umwandlung-decken",
+    "rang": 59,
+    "gruppe": "leichtfiguren",
+    "titel": "Der Springer deckt das Umwandlungsfeld",
+    "fen": "7k/3P4/4N3/8/8/8/8/K7 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-laeufer-umwandlung-decken",
+    "rang": 60,
+    "gruppe": "leichtfiguren",
+    "titel": "Der Läufer sichert die Umwandlung",
+    "fen": "7k/3P4/8/B7/8/8/8/K7 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-dame-spiess",
+    "rang": 61,
+    "gruppe": "damenendspiele",
+    "titel": "Der Damenspieß gewinnt die Dame",
+    "fen": "7q/8/5kP1/8/8/8/8/K1Q5 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-dame-schlaegt-turm",
+    "rang": 62,
+    "gruppe": "damenendspiele",
+    "titel": "Mit Schach den letzten Turm gewinnen",
+    "fen": "3r3k/8/8/8/8/8/8/K2Q4 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-damentausch-freibauer",
+    "rang": 63,
+    "gruppe": "damenendspiele",
+    "titel": "Damentausch in das gewonnene Bauernendspiel",
+    "fen": "3qk3/8/4PK2/8/8/8/8/3Q4 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-randbauer-siebte-blockiert",
+    "rang": 64,
+    "gruppe": "bauernendspiele",
+    "titel": "Der blockierte Randbauer auf der siebten Reihe",
+    "fen": "7k/7P/7K/8/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-bauernrennen-schach",
+    "rang": 65,
+    "gruppe": "bauernendspiele",
+    "titel": "Im Bauernrennen mit Schach umwandeln",
+    "fen": "7k/3P4/8/8/8/8/6p1/K7 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-bauer-schlaegt-umwandlung",
+    "rang": 66,
+    "gruppe": "umwandlungen-rettungen",
+    "titel": "Schlagend mit Schach umwandeln",
+    "fen": "7r/6P1/7k/8/8/8/8/K7 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-opposition-bauernopfer",
+    "rang": 67,
+    "gruppe": "bauernendspiele",
+    "titel": "Ein Bauernopfer öffnet dem König den Weg",
+    "fen": "8/4k3/5p2/4K1P1/5P2/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
     "id": "n-vancura",
-    "rang": 48,
+    "rang": 68,
     "gruppe": "turmendspiele",
     "titel": "Die Vancura-Stellung",
     "fen": "R7/6k1/P4r2/8/3K4/8/8/8 b - - 0 1",
@@ -693,7 +973,7 @@
   },
   {
     "id": "n-springerunterverwandlung-schach",
-    "rang": 49,
+    "rang": 69,
     "gruppe": "umwandlungen-rettungen",
     "titel": "Springerunterverwandlung mit Schach",
     "fen": "8/4k1P1/5r2/8/8/8/8/7K w - - 0 1",
@@ -706,8 +986,22 @@
     "pruefung": "offen"
   },
   {
+    "id": "n-springerunterverwandlung-gabel",
+    "rang": 70,
+    "gruppe": "umwandlungen-rettungen",
+    "titel": "Die Springerumwandlung gabelt König und Dame",
+    "fen": "8/4k1P1/5q2/8/8/1K6/P7/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 2,
+      "lernwert": 5
+    },
+    "pruefung": "offen"
+  },
+  {
     "id": "n-dame-bauer",
-    "rang": 50,
+    "rang": 71,
     "gruppe": "damenendspiele",
     "titel": "Dame gegen Bauer",
     "fen": "8/8/8/3K4/8/8/3pk3/7Q w - - 0 1",
@@ -722,7 +1016,7 @@
   },
   {
     "id": "n-springer-bauer-stoppen",
-    "rang": 51,
+    "rang": 72,
     "gruppe": "leichtfiguren",
     "titel": "Den Freibauern mit König und Springer stoppen",
     "fen": "8/6k1/8/4NK2/4p3/8/8/8 w - - 0 1",
@@ -735,8 +1029,22 @@
     "pruefung": "offen"
   },
   {
+    "id": "n-springer-letzten-bauern-schlagen",
+    "rang": 73,
+    "gruppe": "leichtfiguren",
+    "titel": "Der Springer beseitigt den letzten Bauern",
+    "fen": "7k/8/8/8/4p3/2N5/8/K7 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "nutzen": {
+      "haeufigkeit": 3,
+      "lernwert": 3
+    },
+    "pruefung": "offen"
+  },
+  {
     "id": "n-reti",
-    "rang": 52,
+    "rang": 74,
     "gruppe": "bauernendspiele",
     "titel": "Rétis Rettung",
     "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
@@ -751,7 +1059,7 @@
   },
   {
     "id": "n-trebuchet",
-    "rang": 53,
+    "rang": 75,
     "gruppe": "bauernendspiele",
     "titel": "Trébuchet: wer zuerst zieht, verliert",
     "fen": "8/8/8/3p1K2/3P4/1k6/8/8 w - - 0 1",
@@ -766,7 +1074,7 @@
   },
   {
     "id": "n-dame-laeuferbauer",
-    "rang": 54,
+    "rang": 76,
     "gruppe": "damenendspiele",
     "titel": "Dame gegen Läuferbauer",
     "fen": "8/8/8/8/3K4/1Q6/2p5/1k6 b - - 0 1",
@@ -781,7 +1089,7 @@
   },
   {
     "id": "n-turmunterverwandlung",
-    "rang": 55,
+    "rang": 77,
     "gruppe": "umwandlungen-rettungen",
     "titel": "Turmunterverwandlung gegen Patt",
     "fen": "8/k1P5/2K5/8/8/8/8/8 w - - 0 1",
@@ -795,7 +1103,7 @@
   },
   {
     "id": "n-patt-turmopfer",
-    "rang": 56,
+    "rang": 78,
     "gruppe": "umwandlungen-rettungen",
     "titel": "Patt nach dem Turmopfer",
     "fen": "8/7R/8/8/8/6k1/5q2/7K w - - 0 1",
@@ -809,7 +1117,7 @@
   },
   {
     "id": "n-laeuferopfer-letzter-bauer",
-    "rang": 57,
+    "rang": 79,
     "gruppe": "umwandlungen-rettungen",
     "titel": "Das Läuferopfer gegen den letzten Bauern",
     "fen": "8/8/8/8/8/1k6/p7/1B5K w - - 0 1",
@@ -822,8 +1130,120 @@
     "pruefung": "offen"
   },
   {
+    "id": "n-turm-zwei-getrennte",
+    "rang": 80,
+    "gruppe": "turmendspiele",
+    "titel": "Der Turm gegen weit getrennte Freibauern",
+    "fen": "7k/8/8/8/3K4/p6p/8/4R3 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 2,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-springer-gegen-springer-freibauer",
+    "rang": 81,
+    "gruppe": "leichtfiguren",
+    "titel": "Der Springer beseitigt die Blockade",
+    "fen": "4n2k/2N1P3/5K2/8/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 2,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-laeufer-gegen-springer-freibauer",
+    "rang": 82,
+    "gruppe": "leichtfiguren",
+    "titel": "Der Läufer beseitigt die Springerblockade",
+    "fen": "4n2k/4P3/5K2/1B6/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 2,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-laeufer-zwei-verbundene",
+    "rang": 83,
+    "gruppe": "leichtfiguren",
+    "titel": "Der Läufer opfert sich gegen verbundene Bauern",
+    "fen": "7k/8/8/8/4p3/2Kp4/8/1B6 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "nutzen": {
+      "haeufigkeit": 2,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-dame-verbundene-freibauern",
+    "rang": 84,
+    "gruppe": "damenendspiele",
+    "titel": "Die Dame blockiert verbundene Freibauern",
+    "fen": "k7/8/8/8/8/1pp2K2/8/3Q4 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 2,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-dame-umwandlung-schach",
+    "rang": 85,
+    "gruppe": "damenendspiele",
+    "titel": "Die neue Dame kommt mit Schach",
+    "fen": "8/6P1/q5k1/8/8/8/1Q6/2K5 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "nutzen": {
+      "haeufigkeit": 2,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-patt-damenopfer",
+    "rang": 86,
+    "gruppe": "umwandlungen-rettungen",
+    "titel": "Patt nach dem Damenopfer",
+    "fen": "8/7Q/8/8/8/6k1/5q2/7K w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "nutzen": {
+      "haeufigkeit": 2,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
+    "id": "n-springeropfer-letzter-bauer",
+    "rang": 87,
+    "gruppe": "umwandlungen-rettungen",
+    "titel": "Das Springeropfer gegen den letzten Bauern",
+    "fen": "8/8/8/8/8/1kN5/p7/7K w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "nutzen": {
+      "haeufigkeit": 2,
+      "lernwert": 4
+    },
+    "pruefung": "offen"
+  },
+  {
     "id": "n-turm-laeufer",
-    "rang": 58,
+    "rang": 88,
     "gruppe": "leichtfiguren",
     "titel": "Turm gegen Läufer: die richtige Ecke",
     "fen": "7k/R7/6K1/8/2b5/8/8/8 b - - 0 1",
@@ -838,7 +1258,7 @@
   },
   {
     "id": "n-zwei-laeufer",
-    "rang": 59,
+    "rang": 89,
     "gruppe": "grundmatts",
     "titel": "Matt mit zwei Läufern",
     "fen": "8/8/4k3/8/8/8/8/2B1KB2 w - - 0 1",
@@ -852,7 +1272,7 @@
   },
   {
     "id": "n-laeufer-springer",
-    "rang": 60,
+    "rang": 90,
     "gruppe": "grundmatts",
     "titel": "Matt mit Läufer und Springer",
     "fen": "8/8/4k3/8/8/8/8/2B1K1N1 w - - 0 1",

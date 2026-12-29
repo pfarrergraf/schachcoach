@@ -4,14 +4,14 @@
   "done": false,
   "waits_on": [],
   "wiring": [
-    "Runner-Gate: 148/152 Testdateien grün. Dieselben vier fremden, gegen main unveränderten Dateien scheitern: be-messung (uv-Cache read-only), syntax (spawnSync node EPERM), profil und varianten (erwartete Kindprozess-Ausgabe leer; Ursache nicht abschließend belegt). Einzeln nachgestellt. Details lanes/status/kn.md. Volles Runner-Gate vor Merge erforderlich.",
-    "KU/KA: Auswahlpaket in kurse/plan/endspiele.json jetzt 60 Einträge, alle 25 vorhanden-Zuordnungen und bisherige Kennungen erhalten; Nutzenränge neu sortiert. Pilotkennungen n-turmmatt, n-schluesselfelder, n-lucena stabil. Weiterhin pruefung:offen; Urteile und Vorführfolgen folgen in KN.2/KN.3. Keine Integration in index.json veranlasst."
+    "Runner-Gate: 150/154 Testdateien grün; dieselben vier fremden, gegen main unveränderten Dateien scheitern wie zuvor: be-messung (uv-Cache read-only), syntax (spawnSync node EPERM), profil und varianten (erwartete Kindprozess-Ausgabe leer; Ursache nicht abschließend belegt). Nach den letzten Änderungen wiederholt und einzeln nachgestellt. KN-Datei grün, 11 interne Tests; check grün mit drei vorhandenen Hinweisen. Details lanes/status/kn.md. Volles Runner-Gate vor Merge erforderlich.",
+    "KU/KA: Auswahlpaket in kurse/plan/endspiele.json jetzt 90 Einträge; alle bisherigen 60 Einträge bis auf die Nutzenränge unverändert, alle 25 vorhanden-Zuordnungen und Pilotkennungen stabil. Weiterhin pruefung:offen; Urteile und Vorführfolgen folgen in KN.2/KN.3. Keine Integration in index.json veranlasst."
   ],
   "questions": [],
-  "next": "KN.1 nächstes Paket mit 30–40 neuen eigenständigen Stellungen ergänzen (dann 90–100), Nutzenränge, docs/meisterkurse/endspiele.md und tests/kurs-plan-n.test.mjs aktualisieren. Alle bisherigen 60 Kennungen und die 25 vorhanden-Zuordnungen erhalten. KN.1 erst mit 200 abhaken. Danach KN.2 reproduzierbare Tablebase-Urteile und KN.3 zuerst drei vollständig geprüfte Pilotfolgen.",
+  "next": "KN.1 nächstes Paket mit 30–40 neuen eigenständigen Stellungen ergänzen (dann 120–130), Nutzenränge, docs/meisterkurse/endspiele.md und tests/kurs-plan-n.test.mjs aktualisieren. Alle bisherigen 90 Kennungen und die 25 vorhanden-Zuordnungen erhalten. KN.1 erst mit 200 abhaken. Danach KN.2 reproduzierbare Tablebase-Urteile und KN.3 zuerst drei vollständig geprüfte Pilotfolgen.",
   "round": {
     "turns": 1,
-    "minutes": 13,
-    "account": "x1"
+    "minutes": 15,
+    "account": "x2"
   }
 }
