@@ -44,7 +44,7 @@ async function spiele(ctx,s,sag,ton){const {B:Br,ask,acts,choose,pause,alive,bar
     if(f.schritte.length){await choose([[KNOPF.zurueck,1,1]]);alive()}else{await pause(700);alive()}
     Br.set(u.fen,{side,last:letzter(s)});sag(Co.FEST.nochmal);continue}
    // Fallen-Notizen des Baums erst, wenn der Zug steht
-   if(r.aktion=='wahl'){const w=await choose([[Co.WAHL.meine,'meine'],[Co.WAHL.haupt,'haupt',1]]);alive();const z=s.waehle(w);Br.set(s.fen,{side,last:letzter(s)});
+   if(r.aktion=='wahl'){const w=await choose([[Co.WAHL.meine,'meine'],[r.falle?Co.WAHL.falle:Co.WAHL.haupt,'haupt',1]]);alive();const z=s.waehle(w);Br.set(s.fen,{side,last:letzter(s)});
     for(const t of z.hinweise||[])sag(t);break}
    Br.set(s.fen,{side,last:letzter(s)});
    if(r.aktion=='zeigen')sag(Co.fuell(Co.FEST.zeigen,{best:r.zug}));
@@ -55,16 +55,40 @@ async function spiele(ctx,s,sag,ton){const {B:Br,ask,acts,choose,pause,alive,bar
 // coachLauf(ctx, start, quellen, opt) – start und quellen wie coachpartie.js runde, opt wie dort (rng, gesehen, ende, mehr, luecken)
 // und titel. Nach jeder Runde der Abschluss und „Noch eine Runde“ (mit allem, was schon gesehen ist: Ungesehenes zuerst).
 // -> {runden, abschluss (der letzten Runde), alle:[abschluss], gesehen:[schluessel]}
-export async function coachLauf(ctx,start,quellen={},opt={}){const {ask,acts,choose,alive,bar,talk}=ctx,de=ctx.de||(t=>t);
- const sag=(t,cls='',v)=>ctx.say(deText(t,de),cls,v!==undefined?v:FESTE.has(t)?t:null);
- // Begleiter (wie baumSparring): Klasse und Stimme bleiben am Satz, die Lage filtert ihn wie die übrigen
+// sag (deutsche Notation, feste Sätze mit Stimme), Begleiter (wie baumSparring: Klasse und Stimme bleiben am Satz, die Lage filtert
+// ihn wie die übrigen) und die Quellen mit diesem Begleiter
+function aufbau(ctx,quellen){const de=ctx.de||(t=>t),sag=(t,cls='',v)=>ctx.say(deText(t,de),cls,v!==undefined?v:FESTE.has(t)?t:null);
  const ton=new Map,begleite=ctx.begleite?(f,sans)=>{const a=ctx.begleite(f,sans)||[];for(const b of a)if(b?.t)ton.set(b.t,b);return a}:quellen.begleite;
- const q={...quellen,begleite},alle=[];let gesehen=new Set(opt.gesehen||[]);
+ return{sag,ton,q:{...quellen,begleite}}}
+const kopf=(talk,titel,sub)=>{if(talk)talk.innerHTML=`<div class="bm"><h3>${esc(titel)}</h3><div class="sub">${esc(sub)}</div></div>`};
+// Abschluss: wo abgewichen, was merken, welche Stellen als Karten wiederkommen (der letzte Satz ist das Ergebnis)
+const sagAbschluss=(sag,a)=>{sag(a.saetze[0]);for(const t of a.merken)sag(t);for(const t of a.saetze.slice(1))sag(t)};
+
+export async function coachLauf(ctx,start,quellen={},opt={}){const {ask,acts,choose,alive,bar,talk}=ctx,{sag,ton,q}=aufbau(ctx,quellen);
+ const alle=[];let gesehen=new Set(opt.gesehen||[]);
  for(;;){const s=Co.runde(start,q,{...opt,gesehen});
-  if(talk)talk.innerHTML=`<div class="bm"><h3>${esc(opt.titel||'Mit dem Coach spielen')}</h3><div class="sub">Du spielst ${s.farbe=='weiss'?'Weiß':'Schwarz'}. Der Coach ordnet jeden deiner Züge ein.</div></div>`;
+  kopf(talk,opt.titel||'Mit dem Coach spielen',`Du spielst ${s.farbe=='weiss'?'Weiß':'Schwarz'}. Der Coach ordnet jeden deiner Züge ein.`);
   await spiele(ctx,s,sag,ton);
-  const a=s.abschluss();alle.push(a);acts([]);ask('');bar?.(null);
-  // Abschluss: wo abgewichen, was merken, welche Stellen als Karten wiederkommen, dann die Frage nach der nächsten Runde
-  sag(a.saetze[0]);for(const t of a.merken)sag(t);for(const t of a.saetze.slice(1))sag(t);
+  const a=s.abschluss();alle.push(a);acts([]);ask('');bar?.(null);sagAbschluss(sag,a);
   gesehen=s.gesehen;const v=await choose([[KNOPF.nochEine,1,1],[KNOPF.fertig,0]]);alive();
   if(!v)return{runden:alle.length,abschluss:a,alle,gesehen:[...gesehen]}}}
+
+// fallenLauf(ctx, falle, quellen, opt) – CO.3: die Varianten einer Falle (coachpartie.js falleAus…, varianten) nacheinander als Runden;
+// der Coach stellt die Falle, du spielst selbst. Bestanden: „Nächste Variante“ (der Satz FEST.naechste); nicht bestanden oder
+// ausgewichen: „Diese Variante noch einmal“ zuerst. opt wie coachLauf, dazu varianten (sonst Co.varianten(falle, quellen)).
+// -> {varianten, bestanden:[true|false|null je Variante; true bleibt, wenn sie einmal bestanden ist], alle:[abschluss], gesehen}
+export async function fallenLauf(ctx,falle,quellen={},opt={}){const {ask,acts,choose,alive,bar,talk}=ctx,{sag,ton,q}=aufbau(ctx,quellen);
+ const V=opt.varianten||Co.varianten(falle,quellen),bestanden=V.map(()=>undefined),alle=[];let gesehen=new Set(opt.gesehen||[]),i=0;
+ const fertig=()=>({varianten:V.length,bestanden:bestanden.map(b=>b===undefined?null:b),alle,gesehen:[...gesehen]});
+ while(i<V.length){const s=Co.runde(Co.falleStart(falle,V[i]),q,{...opt,gesehen});
+  kopf(talk,falle.titel||'Falle',`Variante ${i+1} von ${V.length}. Du spielst ${s.farbe=='weiss'?'Weiß':'Schwarz'}, der Coach stellt die Falle.`);
+  await spiele(ctx,s,sag,ton);
+  const a=s.abschluss();alle.push(a);acts([]);ask('');bar?.(null);sagAbschluss(sag,a);gesehen=s.gesehen;
+  if(bestanden[i]!==true)bestanden[i]=a.bestanden;
+  const weiter=i+1<V.length,K=Co.KNOPF_FALLE;
+  if(a.bestanden&&weiter)sag(Co.FEST.naechste);
+  const L=a.bestanden?[...(weiter?[[K.naechste,'n',1]]:[]),[K.nochmal,'w'],[KNOPF.fertig,0,!weiter]]
+   :[[K.nochmal,'w',1],...(weiter?[[K.naechste,'n']]:[]),[KNOPF.fertig,0]];
+  const w=await choose(L);alive();
+  if(!w)return fertig();if(w=='n')i++}
+ return fertig()}
