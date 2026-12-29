@@ -83,7 +83,7 @@ test('lektionen(): ohne Daten leer, nach laden() mit Texten der Gruppe, ohne Pr�
 // Sprache je Altersgruppe wie in der Prüfung: kurze, vollständige Sätze, kein „Dann“ am Satzanfang, kein Lob ohne Grund.
 // k8 höchstens 12 Wörter je Satz; k5 höchstens 8 Wörter und 4 Sätze, nie länger als k8 (fast alles zeigt das Brett);
 // k11 höchstens 14 Wörter (mehr Hintergrund), k14 höchstens 16 (sachlich). KL.5: k5, k11, k14 fertig für die Stufen in FERTIG.
-const GRUPPEN=['k8','k5','k11','k14'],WORTE={k8:12,k5:8,k11:14,k14:16},FERTIG=[0];
+const GRUPPEN=['k8','k5','k11','k14'],WORTE={k8:12,k5:8,k11:14,k14:16},FERTIG=[0,1];
 const saetze=s=>s.replace(/„[^“]*“/g,'X').split(/(?<=[.!?])\s+/).filter(Boolean);
 const woerter=s=>s.split(/\s+/).filter(w=>/[A-Za-zÄÖÜäöüß0-9]/.test(w)).length;
 // alle Textobjekte [wo, {k8, k5?, …}]
