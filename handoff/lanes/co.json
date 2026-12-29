@@ -1,26 +1,21 @@
 {
  "lane": "co",
- "ready": "eac4f03",
- "ready_base": "994ba48",
- "done": true,
+ "ready": "8180bba",
+ "ready_base": "7a56349",
+ "done": false,
  "waits_on": [],
  "wiring": [
   "docs/kompetenz.md, Abschnitt „Antwort (Übungskanal …)“, 2–3 Zeilen: neue Antwortart der Coach-Partie (CO.6) `{t, k:'a', id:'co|<epd>|<SAN des Gegners>', y:'coach', o, s, kp:'eroeffnung', e?}` – je Variante eines Systems mit Ergebnis (o 1 = Abschnitt bis zur nächsten Variante ohne ungenauen Zug, Fehler oder gezeigten Zug), s = Dauer der Runde geteilt durch die Abschnitte, e = erste Begegnung der Variante. kp steht immer dabei, kompetenzKarte wird nicht gefragt; wer will, ergänzt in kompetenz.js KARTE_KOMPETENZ coach:'eroeffnung' (1 Eintrag, optional). Verfehlte Züge laufen zusätzlich als y 'zug' (Zugkarte) bzw. Fehlerkarte durch die vorhandenen Karten. Zu entscheiden: ein verfehlter Zug zählt damit zweimal (co|… und z|…, beide eroeffnung), und die Behaltensquote sieht aus Coach-Runden nur Fehler; lernen.js kennt kein Fälligmachen ohne Protokoll.",
   "audio: neuer fester Satz `FEST.treuAussen` in coachpartie.js („Du hast keinen schwächeren Zug gespielt, auch außerhalb deines Repertoires.“) – tools/stimme.mjs sammelt ihn (neu('co', …)); aufnehmen, wer audio/ pflegt (1 Satz).",
   "CO.11 audio: 2 neue feste Sätze in Co.FEST (plan, abwFrage) sammelt tools/stimme.mjs schon (Zeile 48). Dazu 37 feste Sätze der Tafel ABWAEGEN mit Zügen in SAN: in tools/stimme.mjs nach Zeile 48 `import {abwaegenTexte} from '../coachpartie.js'` (oben zum vorhandenen Import) und `for(const t of abwaegenTexte())neu('co',de(t));` – mit de() wie die Faustregel-Sätze mit Zügen, damit der Schlüssel zur gesprochenen Form passt. Zusammen 39 Sätze.",
-  "CO.11 (d) audio: 4 Sätze aus den Notizen des Baums (repertoire.json no.p, Gegenstand der Gegner) spricht jetzt die Lage der Coach-Partie an benannten Stellungen: „Weiß bereitet ein Königsfianchetto vor.“, „Weiß will schnell rochieren.“, „Weiß will den Bauern mit e3 und Lxc4 oder über Se5 und Sxc4 zurückholen. a4 hindert dich an ...b5.“, „Sein Läufer c8 sitzt hinter den eigenen Bauern, deiner steht schon auf f4.“ (Übergang, sagt die Lage schon als Hinweis) – in tools/stimme.mjs: `import {abdeckung} from './co-absicht.mjs'` und `for(const x of abdeckung())if(x.quelle=='baum')neu('co',x.text);` (schon deutsche Notation, ohne de()). Tafel- und Begleiter-Sätze sammelt stimme.mjs schon. Zusammen 4 Sätze."
+  "CO.11 (d) audio: 4 Sätze aus den Notizen des Baums (repertoire.json no.p, Gegenstand der Gegner) spricht jetzt die Lage der Coach-Partie an benannten Stellungen: „Weiß bereitet ein Königsfianchetto vor.“, „Weiß will schnell rochieren.“, „Weiß will den Bauern mit e3 und Lxc4 oder über Se5 und Sxc4 zurückholen. a4 hindert dich an ...b5.“, „Sein Läufer c8 sitzt hinter den eigenen Bauern, deiner steht schon auf f4.“ (Übergang, sagt die Lage schon als Hinweis) – in tools/stimme.mjs: `import {abdeckung} from './co-absicht.mjs'` und `for(const x of abdeckung())if(x.quelle=='baum')neu('co',x.text);` (schon deutsche Notation, ohne de()). Tafel- und Begleiter-Sätze sammelt stimme.mjs schon. Zusammen 4 Sätze.",
+  "CO.12 audio: neue Sätze in absicht.json ({<EPD>:{t,s}}, schon deutsche Notation, ohne de()), heute 12 (London), am Ende 60. In tools/stimme.mjs nach der Zeile der Coach-Partie (`for(const t of Object.values(CO))…`): `for(const v of Object.values(json('absicht.json')))neu('co',v.t);` – direkt aus der Datei, nicht über abdeckung(), damit kein Satz fehlt. 1 Zeile."
  ],
- "questions": [
-  {
-   "id": "co-q6",
-   "text": "CO.11 (d): Soll die Coach-Partie in den Lücken eigene Sätze zur Absicht des Gegners bekommen? Vorschlag: die 30 wahrscheinlichsten benannten Stellungen ohne Satz (node tools/co-absicht.mjs 30), je ein am Brett geprüfter Satz über den Aufbau des Gegners; hebt die gewichtete Abdeckung von 2,2 % auf etwa 67 %, kostet 30 neue feste Sätze für die Vertonung. Ohne Antwort bleibt es bei Begleiter, Baum-Notizen und Tafel.",
-   "since": "2026-12-29"
-  }
- ],
- "next": "Abschnitt CO ist vollständig (CO.1–CO.11 abgehakt, bereit eac4f03 mit main 994ba48 hereingeholt, Gate grün: 1246 Tests, check in Ordnung). Nur falls co-q6 mit Ja beantwortet wird: Tafel ABSICHT nach EPD in coachpartie.js als vierte Quelle von gegnerAufbau (nach Tafel ABWAEGEN, Begleiter, Baum) für die 30 wahrscheinlichsten Lücken aus `node tools/co-absicht.mjs 30`; Gegenstand ist der Gegner, nie der eigene erwartete Zug, keine Falle ankündigen; jeden Satz am Brett prüfen (Test wie tests/coachpartie-abwaegen.test.mjs), Abdeckung im Statusbericht, die Sätze unter wiring (Audio, tools/stimme.mjs sammelt über abdeckung()). Browser-Skripte der Prüfung 390×800 liegen unter /tmp/co7/ (abw.mjs, spar.mjs, paar.mjs; Treiber drv2.mjs/drv3.mjs erzwingen Gegnerzüge).",
+ "questions": [],
+ "next": "CO.12 Scheibe 2 (Caro-Kann, 9 Sätze; Gegner ist Weiß, wir Schwarz). Ziel-Liste steht eingefroren in tests/coachpartie-absicht12.test.mjs (ZIEL.caro, Reihenfolge = Wahrscheinlichkeit). Ablauf wie Scheibe 1: (1) `node /tmp/co12-luecken.mjs caro 12` gibt soll und FEN (fehlt /tmp: `node tools/co-absicht.mjs 60` und für soll abdeckung() aus tools/co-absicht.mjs, Feld soll). (2) Sätze in eine JSON-Datei {\"caro\":{\"<pfad>\":\"<Satz>\"}} und mit einem kleinen Skript in absicht.json eintragen: Schlüssel nur per Co.epd(new Chess nach pfad).fen()), s = System-ID aus abdeckung (caro). Regeln: Gegnerzüge als ...X in deutscher Notation (die Testregex zuegeIm erwartet drei Punkte), Figur direkt vor Feld heißt: steht jetzt dort; Ziele als ...Zug schreiben; kein 'kann', kein '?', keine Falle; den soll-Zug nie nennen und inhaltlich nicht andeuten; ≤200 Zeichen, ≤2 Sätze. (3) In PRUEF je Pfad {wege:[[englische SAN des Gegners…]], felder:[alle Felder außerhalb der Züge], pruef:st=>{chess.js-Asserts}}; FERTIG um 'caro' ergänzen; Untergrenze in tests/coachpartie-absicht.test.mjs (>=26) anheben. (4) Zweiter Durchgang nur Richtigkeit und Sprache. (5) Abdeckung nachher (`node tools/co-absicht.mjs 5`, Kopfzeilen) in lanes/status/co.md und docs/coachpartie.md (Stand-Zeilen im Abschnitt CO.12 und Abdeckung zählen), wiring-Zahl der Sätze anpassen. Danach Slawisch (5), Italienisch (23), Sizilianisch/bdrachen (11). Zuletzt: Sparring (baum.js) und die Namensansage (Sparring/Musterkarte; eine 'Namenskarte' gibt es im Code nicht) an Co.gegnerAufbau mit absicht anschließen, erst dann CO.12 in TASKS.md abhaken.",
  "round": {
-  "turns": 75,
-  "minutes": 70,
+  "turns": 40,
+  "minutes": 45,
   "account": "c1"
  }
 }

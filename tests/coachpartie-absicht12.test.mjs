@@ -1,0 +1,103 @@
+// CO.12: Was der Gegner vorhat – absicht.json (Schlüssel EPD) für die 60 wahrscheinlichsten benannten Stellungen ohne Satz.
+// Jeder Satz am Brett geprüft: genannte Figuren auf ihrem Feld, genannte Züge des Gegners der Reihe nach legal (eigene Züge dazwischen
+// übersprungen: Zugseite getauscht), jedes genannte Feld in einer Prüfung; kein Satz nennt den erwarteten Zug. Keine Rechnung.
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {Chess} from '../chess.js';import * as Bm from '../baum.js';import * as Co from '../coachpartie.js';import {de} from '../explain.js';
+import {abdeckung} from '../tools/co-absicht.mjs';
+const lies=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url)));
+const D=lies('repertoire.json'),BG=lies('begleiter.json'),A=lies('absicht.json');
+const fen=s=>{const c=new Chess;for(const x of s.split(' ').filter(Boolean))assert.ok(c.move(x),s+': '+x);return c.fen()};
+
+// Ziel, eingefroren vor CO.12 (`node tools/co-absicht.mjs 60`, 14/390, gewichtet 2,2 %): Pfade je System, wahrscheinlichste zuerst
+const ZIEL={
+ london:['d4 d5','d4 d5 Bf4 Nc6','d4 d5 Bf4 Nf6','d4 Nf6','d4 e6','d4 e5','d4 d5 Bf4 Bf5','d4 g6','d4 c6','d4 Nf6 Bf4 g6','d4 d6','d4 c5'],
+ caro:['e4','e4 c6 d4','e4 c6 Nf3','e4 c6 d4 d5 e5','e4 c6 Nf3 d5 exd5 cxd5 Ne5','e4 c6 Bc4','e4 c6 d4 d5 exd5','e4 c6 Nc3','e4 c6 d4 d5 Nc3 dxe4 Nxe4'],
+ slav:['d4','d4 d5 c4','d4 d5 Bf4','d4 d5 Nf3','d4 d5 c4 c6 Nc3'],
+ ital:['e4 e5','e4 e5 Nf3 Nc6','e4 c5','e4 e5 Nf3 Nc6 Bc4 Nf6','e4 d5','e4 e5 Nf3 Nc6 Bc4 Bc5','e4 e6','e4 c6','e4 d5 exd5 Qxd5','e4 e5 Nf3 d6',
+  'e4 e5 Nf3 Nc6 Bc4 h6','e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5','e4 e5 Nf3 Nf6','e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6','e4 c5 c3 Nc6','e4 c6 d4 d5 e5 Bf5',
+  'e4 e6 d4 d5 e5 c5','e4 d6','e4 e5 Nf3 d6 d4 exd4','e4 d5 exd5 Qxd5 Nc3 Qa5','e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6','e4 d5 exd5 Qxd5 Nc3 Qd8','e4 g6'],
+ bdrachen:['e4 c5 Nf3','e4 c5 Bc4','e4 c5 Nf3 Nc6 d4','e4 c5 Nf3 Nc6 Bc4','e4 c5 d4','e4 c5 Nc3','e4 c5 Nf3 Nc6 Bb5','e4 c5 c3',
+  'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6','e4 c5 Nf3 Nc6 Nc3','e4 c5 Nf3 Nc6 c3']};
+const FERTIG=['london'];
+
+// Prüfeintrag je Pfad: wege = Züge des Gegners (englisch), der Reihe nach legal; jeder Zug „...X“ im Satz steht in einem Weg.
+// felder = alle Felder des Satzes außerhalb der Züge; pruef(st) prüft sie am Brett (st(weg) = Stellung nach den Zügen des Weges).
+// Regel: jede Behauptung gilt in st(weg), also ohne einen eigenen Zug; ein Ziel („gegen b2“, „zielt auf c2“) heißt angegriffen und
+// schwach (nicht von einer passenden Figur gedeckt bzw. öfter angegriffen als gedeckt), sonst setzte der Satz den eigenen Zug voraus.
+const schwach=(c,f,geg)=>{const ich=geg=='w'?'b':'w';return deck(c,f,geg).length>deck(c,f,ich).length};
+const deck=(c,f,w)=>c.attackers(f,w);
+const PRUEF={
+ 'd4 d5':{wege:[['Nf6','e6','c5']],felder:['d5','e4','d4'],pruef:st=>{const c=st([]);assert.ok(deck(c,'e4','b').includes('d5'));
+  assert.ok(deck(st(['Nf6','e6','c5']),'d4','b').includes('c5'))}},
+ 'd4 d5 Bf4 Nc6':{wege:[['Bf5','Nf6','e6','Nb4']],felder:['c6','c2'],pruef:st=>{const c=st([]);assert.equal(c.get('c7')?.type,'p');
+  const d=st(['Bf5','Nf6','e6','Nb4']);assert.ok(deck(d,'c2','b').includes('b4'));assert.ok(schwach(d,'c2','b'),'c2 öfter angegriffen als gedeckt')}},
+ 'd4 d5 Bf4 Nf6':{wege:[['c5','Nc6','Qb6']],felder:['d4','b2','f4'],pruef:st=>{const c=st(['c5','Nc6','Qb6']);
+  for(const f of ['c5','c6'])assert.ok(deck(c,'d4','b').includes(f),f);assert.ok(deck(c,'b2','b').includes('b6'));assert.ok(schwach(c,'b2','b'));
+  assert.deepEqual(deck(c,'b2','w').filter(f=>c.get(f).type=='b'),[]);assert.equal(c.get('c1'),undefined)}},
+ 'd4 Nf6':{wege:[['d5'],['g6','Bg7','d6','e5']],felder:['d4'],pruef:st=>assert.ok(deck(st(['g6','Bg7','d6','e5']),'d4','b').includes('e5'))},
+ 'd4 e6':{wege:[['d5','c5'],['b6','Bb7']],felder:['f8','d4','e4'],pruef:st=>{assert.equal(st([]).get('e7'),undefined);
+  assert.ok(deck(st(['d5','c5']),'d4','b').includes('c5'));assert.ok(deck(st(['b6','Bb7']),'e4','b').includes('b7'))}},
+ 'd4 e5':{wege:[['Nc6','Bc5']],felder:['e5','d4'],pruef:st=>{assert.ok(deck(st([]),'d4','b').includes('e5'));
+  const c=st(['Nc6','Bc5']);for(const f of ['c6','c5'])assert.ok(deck(c,'d4','b').includes(f),f)}},
+ 'd4 d5 Bf4 Bf5':{wege:[['e6','Nf6','c5','Nc6','Qb6']],felder:['b2'],pruef:st=>{const c=st([]);
+  for(const [a,b] of [['f4','f5'],['d4','d5']])assert.deepEqual([c.get(a)?.type,c.get(b)?.type],[c.get(b)?.type,c.get(a)?.type]);// spiegelbildlich
+  const d=st(['e6','Nf6','c5','Nc6','Qb6']);assert.ok(deck(d,'b2','b').includes('b6'));assert.ok(schwach(d,'b2','b'))}},
+ 'd4 g6':{wege:[['Bg7','d6','e5'],['c5']],felder:[],pruef:st=>{assert.ok(deck(st(['Bg7']),'d4','b').includes('g7'));// lange Diagonale bis d4
+  assert.ok(deck(st(['Bg7','d6','e5']),'d4','b').includes('e5'));assert.ok(deck(st(['c5']),'d4','b').includes('c5'))}},
+ 'd4 c6':{wege:[['d5','Bf5','e6'],['d5','Bg4','e6']],felder:['c8'],pruef:st=>{assert.equal(st([]).get('c8')?.type,'b');
+  // erst ...d5 öffnet dem Läufer den Weg nach f5 und g4; nach ...d5 und ...e6 wäre er eingesperrt, darum vorher
+  const lz=c=>tausch(c).moves({square:'c8'});for(const m of ['Bf5','Bg4'])assert.ok(lz(st(['d5'])).includes(m),m);
+  assert.ok(!lz(st(['d5','e6'])).some(m=>/f5|g4/.test(m)))}},
+ 'd4 Nf6 Bf4 g6':{wege:[['Bg7','O-O','d6','e5'],['Nh5']],felder:['d4','f4'],pruef:st=>{
+  assert.ok(deck(st(['Bg7','O-O','d6','e5']),'d4','b').includes('e5'));assert.ok(deck(st(['Nh5']),'f4','b').includes('h5'))}},
+ 'd4 d6':{wege:[['e5'],['Nf6','Nbd7','e5'],['g6','Bg7']],felder:['d4'],pruef:st=>{assert.ok(deck(st(['e5']),'d4','b').includes('e5'));
+  assert.ok(deck(st(['Nf6','Nbd7','e5']),'e5','b').includes('d7'))}},
+ 'd4 c5':{wege:[['cxd4']],felder:['c5','d4'],pruef:st=>{assert.ok(deck(st([]),'d4','b').includes('c5'));
+  const c=st(['cxd4']);assert.ok(!'12345678'.split('').some(r=>c.get('c'+r)?.type=='p'&&c.get('c'+r)?.color=='b'),'c-Linie halboffen')}}};
+
+const ENG={S:'N',L:'B',T:'R',D:'Q',K:'K'},engl=z=>ENG[z[0]]?ENG[z[0]]+z.slice(1):z;
+const zuegeIm=t=>[...t.matchAll(/\.\.\.([SLTDK]?[a-h]?[1-8]?x?[a-h][1-8]|O-O(?:-O)?)/g)].map(m=>engl(m[1]));
+const FIG={Läufer:'b',Springer:'n',Turm:'r',Dame:'q',König:'k',Bauer:'p',Bauern:'p'};
+// eigene Züge überspringen: Zugseite tauschen, kein En passant
+const tausch=c=>{const f=c.fen().split(' ');f[1]=f[1]=='w'?'b':'w';f[3]='-';return new Chess(f.join(' '))};
+function stellungNach(pfad,weg){let c=new Chess(fen(pfad));const geg=c.turn()=='w'?'b':'w';
+ for(const m of weg){if(c.turn()!=geg)c=tausch(c);assert.ok(c.move(m),pfad+': '+weg.join(' ')+' – '+m+' nicht legal')}return c}
+
+test('absicht.json: Schlüssel sind EPDs benannter Lücken, nie von Tafel, Begleiter oder Baum abgedeckt; Form und Länge',()=>{
+ const L=new Map(abdeckung(D,BG,{}).filter(x=>!x.text).map(x=>[Co.epd(x.fen),x]));
+ for(const [k,v] of Object.entries(A)){assert.equal(Co.epd(k+' 0 1'),k,k);const x=L.get(k);assert.ok(x,'keine benannte Lücke: '+k);
+  assert.equal(v.s,x.system,k);assert.ok(v.t.length<=200,v.t.length+': '+v.t);assert.match(v.t,/^[A-ZÄÖÜ].*[.]$/,v.t);
+  assert.ok((v.t.match(/[.!](\s|$)/g)||[]).length<=2,'höchstens zwei Sätze: '+v.t);
+  assert.doesNotMatch(v.t,/\?|Falle|Achtung|Moment|Autopilot|deine Hand|Halt|\bkann\b|Wege/,v.t);
+  assert.doesNotMatch(v.t,/\.\.\.[NBRQ]/,'deutsche Notation: '+v.t);assert.ok(!Co.enthaelt(v.t,x.soll,de),v.t+' / '+x.soll)}});
+
+test('Jede fertige Gruppe der Ziel-Liste hat ihre Sätze; jeder Satz hat einen Prüfeintrag',()=>{
+ const pfadVon={};for(const [s,l] of Object.entries(ZIEL))for(const p of l)pfadVon[Co.epd(fen(p))]=p;
+ assert.equal(Object.values(ZIEL).flat().length,60);
+ for(const s of FERTIG)for(const p of ZIEL[s])assert.ok(A[Co.epd(fen(p))],s+' ohne Satz: '+p);
+ for(const k of Object.keys(A)){assert.ok(pfadVon[k],'nicht in der Ziel-Liste: '+k);assert.ok(PRUEF[pfadVon[k]],'kein Prüfeintrag: '+pfadVon[k])}});
+
+test('Jeder Satz am Brett: Figuren auf ihrem Feld, Züge des Gegners der Reihe nach legal, jedes Feld geprüft',()=>{
+ for(const [p,P] of Object.entries(PRUEF)){const k=Co.epd(fen(p)),t=A[k]?.t;if(!t)continue;const c0=new Chess(fen(p)),ich=c0.turn();
+  // Züge: jeder genannte steht in einem Weg, jeder Weg ist legal
+  const im=zuegeIm(t),alle=P.wege.flat();for(const m of im)assert.ok(alle.includes(m),p+': '+m+' in keinem Weg');
+  for(const m of alle)assert.ok(im.includes(m),p+': Weg-Zug '+m+' steht nicht im Satz');for(const w of P.wege)stellungNach(p,w);
+  // Figur vor Feld: steht dort (mit „dein“ in der eigenen Farbe)
+  for(const m of t.matchAll(/(\bdein\w*\s+)?\b(Läufer|Springer|Turm|Dame|König|Bauern?)\s+([a-h][1-8])\b/g)){const x=c0.get(m[3]);
+   assert.equal(x?.type,FIG[m[2]],p+': '+m[0]);if(m[1])assert.equal(x.color,ich,p+': '+m[0])}
+  // Felder außerhalb der Züge = felder des Eintrags
+  const f=[...new Set([...t.replace(/\.\.\.\S+/g,'').matchAll(/\b[a-h][1-8]\b/g)].map(m=>m[0]))].sort();
+  assert.deepEqual(f,[...P.felder].sort(),p+': Felder im Satz');P.pruef(w=>stellungNach(p,w))}});
+
+test('Ablauf: gegnerAufbau nimmt absicht.json, wenn keine andere Quelle etwas sagt; ohne Datei bleibt es still',()=>{
+ const B=Bm.baum(D,'weiss'),F=fen('d4 d5');
+ assert.equal(Co.gegnerAufbau(F,{B,begleiter:BG}),null);
+ assert.deepEqual(Co.gegnerAufbau(F,{B,begleiter:BG,absicht:A}),{text:A[Co.epd(F)].t,quelle:'absicht'});
+ // ein Satz, der den erwarteten Zug nennt, zählt nicht
+ assert.equal(Co.gegnerAufbau(F,{B,absicht:{[Co.epd(F)]:{t:'Schwarz wartet auf Lf4.'}},soll:'Bf4'}),null)});
+
+test('Runde: nach 1.d4 d5 steht der Satz gleich hinter dem Zug des Gegners',async()=>{
+ const baum={weiss:Bm.baum(D,'weiss'),schwarz:Bm.baum(D,'schwarz')},nie=()=>{throw new Error('keine Rechnung')};
+ const s=Co.runde({farbe:'weiss',pfad:['d4']},{baum,rechne:nie,begleiter:BG,absicht:A,vorrat:f=>Co.epd(f)==Co.epd(fen('d4'))?[{san:'d5',a:1}]:null},{rng:()=>0});
+ const g=await s.schritt();assert.equal(g.san,'d5');const d=await s.schritt();assert.equal(d.art,'du');
+ assert.ok(d.lage.includes(A[Co.epd(fen('d4 d5'))].t),d.lage.join('\n'))});

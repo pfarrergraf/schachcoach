@@ -42,8 +42,8 @@ test('Stellung ohne neuen Namen: kein Satz zum Aufbau, die Bausteine des Zugs bl
 
 test('Abdeckung: jeder Satz nennt nicht den erwarteten Zug und kündigt nichts an; Untergrenze, Quellen bekannt',()=>{
  const A=abdeckung(D,BG),mit=A.filter(x=>x.text);
- assert.ok(A.length>=350,'benannte Stellungen: '+A.length);assert.ok(mit.length>=14,'mit Absichtssatz: '+mit.length);
- for(const x of mit){assert.ok(['tafel','begleiter','baum'].includes(x.quelle));assert.ok(!Co.enthaelt(x.text,x.soll,de),x.text+' / '+x.soll);
+ assert.ok(A.length>=350,'benannte Stellungen: '+A.length);assert.ok(mit.length>=26,'mit Absichtssatz: '+mit.length);
+ for(const x of mit){assert.ok(['tafel','begleiter','baum','absicht'].includes(x.quelle));assert.ok(!Co.enthaelt(x.text,x.soll,de),x.text+' / '+x.soll);
   assert.doesNotMatch(x.text,/\?|Falle|Achtung|\bkann\b|Wege/,x.text)}
  // kein eigener Plan aus den Notizen („du“ als Gegenstand)
  for(const x of mit.filter(x=>x.quelle=='baum'))assert.match(x.text,/^(Weiß|Schwarz|Sein|Seine) /,x.text)});

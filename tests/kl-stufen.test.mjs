@@ -1,4 +1,4 @@
-// KL.2 und KL.3: Lektionen der Stufen 0 bis 3 (kinder/stufen.js, kinder/stufen/*.json). Rechnet nichts mit Stockfish, vergleicht
+// KL.2 bis KL.4: Lektionen der Stufen 0 bis 4 (kinder/stufen.js, kinder/stufen/*.json). Rechnet nichts mit Stockfish, vergleicht
 // nur mit den gespeicherten Bewertungen aus tools/kinder.mjs.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'fs';
 import {Chess} from '../chess.js';
@@ -6,16 +6,16 @@ import * as S from '../kinder/stufen.js';
 import {fehler,mitEngine,aufgabenVon,spieleVon,spielFehler,TIEFE} from '../tools/kinder.mjs';
 
 const lies=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
-const STUFEN=[0,1,2,3],D=Object.fromEntries(STUFEN.map(n=>[n,lies(S.DATEIEN[n])])),P=lies('kinder/pruefung.json');
+const STUFEN=[0,1,2,3,4],D=Object.fromEntries(STUFEN.map(n=>[n,lies(S.DATEIEN[n])])),P=lies('kinder/pruefung.json');
 const alle=()=>STUFEN.flatMap(n=>D[n].l.map(L=>({n,L})));
 const schritte=()=>alle().flatMap(({n,L})=>L.schritte.map(s=>({n,L,s})));
 const FELD=/^[a-h][1-8]$/,ARTEN=['zeig','zusammen','allein','spiel'];
 const FELDREGEL=['turm','laeufer','dame','koenig','springer','bauer','schach','abwehr','ungedeckt','deckt','eigen','drohung'],WAHLREGEL=['matt','patt'],SCHACHREGEL=['schach','abwehr','matt','patt'];
-// Lektionen je Thema: eine in Stufe 0 und 1 (je Figur und Regel), zwei in Stufe 2 und 3
-const MIN={0:1,1:1,2:2,3:2};
+// Lektionen je Thema: eine in Stufe 0 und 1 (je Figur und Regel), zwei ab Stufe 2
+const MIN={0:1,1:1,2:2,3:2,4:2};
 const stellung=f=>f.split(' ').slice(0,4).join(' ');
 
-test('jedes Thema hat Lektionen: Stufe 0 und 1 je eine, Stufe 2 und 3 je zwei',()=>{
+test('jedes Thema hat Lektionen: Stufe 0 und 1 je eine, ab Stufe 2 je zwei',()=>{
  for(const n of STUFEN){const T=S.STUFEN[n].themen;
   for(const t of T)assert.ok(D[n].l.filter(L=>L.thema==t).length>=MIN[n],'Stufe '+n+' '+t);
   for(const L of D[n].l)assert.ok(T.includes(L.thema),L.id+' gehört nicht zu Stufe '+n)}});
@@ -65,7 +65,7 @@ test('jedes Spiel kann sein Ziel erreichen',()=>{
   assert.deepEqual(spielFehler(s,D[n].sf[s.id]),[],s.id);assert.ok(D[n].sf[s.id].t>=TIEFE,s.id)}});
 
 test('lektionen(): ohne Daten leer, nach laden() mit Texten der Gruppe, ohne Prüfregel; richtig() für Schritte',()=>{
- assert.deepEqual(S.lektionen(4),[]);
+ assert.deepEqual(S.lektionen(6),[]);
  for(const n of STUFEN){assert.equal(S.laden(n,D[n]),D[n].l.length);const L=S.lektionen(n,'k8'),K=S.lektionen(n,'k5');
   assert.deepEqual(K,L,'k5 fehlt noch, also gilt k8');assert.equal(L.length,D[n].l.length);
   for(const l of L){assert.equal(l.stufe,n);assert.equal(typeof l.titel,'string');assert.equal(typeof l.ziel,'string');

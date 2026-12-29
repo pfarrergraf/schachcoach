@@ -4,7 +4,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as L from '../kinder/lauf.js';import * as K from '../kinder/ansicht.js';import * as M from '../kinder/stufen.js';import * as Zu from '../zugang.js';
 const speicher=(o={})=>{const m=new Map(Object.entries(o));return{m,getItem:k=>m.has(k)?m.get(k):null,setItem:(k,v)=>m.set(k,String(v))}};
 const lies=n=>JSON.parse(fs.readFileSync(new URL('../'+M.DATEIEN[n],import.meta.url),'utf8'));
-const ROH=Object.fromEntries([0,1,2,3].map(n=>[n,lies(n)]));
+const NR=Object.keys(M.DATEIEN).map(Number),ROH=Object.fromEntries(NR.map(n=>[n,lies(n)]));
 // Stand nach der Prüfung: Ergebnis mit Stufe n (pruefen() in lauf.js schreibt stufe = e.stufe)
 const NACH=n=>JSON.stringify({v:1,einstieg:'ja',pruefung:{z:{},ergebnis:{stufe:n,kann:[],ueben:[],satz:{k8:'Fertig.'}}},stufe:n,fertig:{}});
 
@@ -18,8 +18,8 @@ function buehne({st,S}){const log={ask:[],say:[],fens:[],tab:null,seite:null,sta
 
 test('KZ.8 ladeStufen: alle Dateien von DATEIEN geladen, die Stufe des Kindes zuerst angefragt, Stufen ohne Datei bleiben Probe',async()=>{
  const reihe=[],S=await K.ladeStufen(M,async n=>{reihe.push(n);return ROH[n]},2);
- assert.deepEqual(reihe,[2,0,1,3]);
- for(const n of[0,1,2,3]){const l=S.lektionen(n,'k8');assert.equal(l.length,ROH[n].l.length,'Stufe '+n);assert.ok(l.every(x=>!x.probe),'Stufe '+n+' echt')}
+ assert.deepEqual(reihe,[2,...NR.filter(n=>n!=2)]);
+ for(const n of NR){const l=S.lektionen(n,'k8');assert.equal(l.length,ROH[n].l.length,'Stufe '+n);assert.ok(l.every(x=>!x.probe),'Stufe '+n+' echt')}
  for(const s of S.STUFEN.filter(s=>!(s.id in M.DATEIEN)))assert.ok(S.lektionen(s.id,'k8').every(x=>x.probe),'Stufe '+s.id+' ohne Datei: Probe');
  assert.equal(S.STUFEN,M.STUFEN)});
 
@@ -31,7 +31,7 @@ test('KZ.8 eine Datei, die nicht lädt, betrifft nur ihre Stufe',async()=>{const
  try{const S=await K.ladeStufen(m,async n=>{if(n===1)throw Error('404');return{l:[{id:'x'}]}},1);
   assert.deepEqual(S.lektionen(0,'k8'),[{id:'x'}]);assert.ok(S.lektionen(1,'k8').length&&S.lektionen(1,'k8').every(x=>x.probe))}finally{console.warn=warn}});
 
-for(const n of[0,1,2,3])test(`KZ.8 Stufe ${n}: vom Ergebnis der Prüfung bis in den ersten Schritt der ersten echten Lektion`,async()=>{
+for(const n of NR)test(`KZ.8 Stufe ${n}: vom Ergebnis der Prüfung bis in den ersten Schritt der ersten echten Lektion`,async()=>{
  const S=await K.ladeStufen(M,async k=>ROH[k],n),st=speicher({[Zu.sk(K.STAND)]:NACH(n)}),L0=ROH[n].l[0],s0=L0.schritte[0];
  // Startseite nach „Zum Start“: der große Knopf führt in die erste Lektion der Stufe
  const s=K.naechster(K.lesen(st),S,'k8');assert.equal(s.art,'lektion');assert.equal(s.stufe,n);assert.equal(s.id,L0.id);
@@ -96,7 +96,7 @@ test('KZ.8 (e) in der Lektion: erster Fehlversuch mit Grund, ruhig',async()=>{co
 
 test('KZ.8 (f) kein doppeltes Satzzeichen im nächsten Schritt',async()=>{const S=await K.ladeStufen(M,async k=>ROH[k],2);
  const s=K.naechster(JSON.parse(NACH(2)),S,'k8');assert.equal(s.satz,'Weiter mit: Nichts verschenken. Heute: Was ist eine Figur wert? Tipp auf den großen Knopf.');
- for(const n of[0,1,2,3])for(const L0 of S.lektionen(n,'k8')){const x=K.naechster({...JSON.parse(NACH(n)),fertig:Object.fromEntries(S.lektionen(n,'k8').filter(y=>y!==L0&&S.lektionen(n,'k8').indexOf(y)<S.lektionen(n,'k8').indexOf(L0)).map(y=>[y.id,'2026-12-29']))},S,'k8');
+ for(const n of NR)for(const L0 of S.lektionen(n,'k8')){const x=K.naechster({...JSON.parse(NACH(n)),fertig:Object.fromEntries(S.lektionen(n,'k8').filter(y=>y!==L0&&S.lektionen(n,'k8').indexOf(y)<S.lektionen(n,'k8').indexOf(L0)).map(y=>[y.id,'2026-12-29']))},S,'k8');
   assert.ok(!/[.!?]\./.test(x.satz),x.satz)}});
 
 test('KZ.8 (g) die Aufgabe zu „ungedeckt“ setzt das Wort nicht voraus',()=>{const t=P.t.ungedeckt;assert.equal(t.text.k8,'Welche schwarze Figur wird von niemandem beschützt?');
