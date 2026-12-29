@@ -241,6 +241,12 @@
 
 ## Annahmen (ohne Rückfrage getroffen)
 
+- ZG.5 (29.12., 7aaf4e3): Folgen aus Daten laufen über `folgeZeig` → `say` → Schicht; `still(ms, p)` (mit Pfeil) wartet auf die
+  Vorführung des Satzes zum Zug, wenn sie genau diesen Zug spielt (`Zg.spieltZug`), sonst Pfeil wie bisher. Der Weg über `still`
+  ist gewählt, weil die be-Tests `folgeZeig` mit fester Namensliste ausführen (keine neuen Namen im Abschnitt BE.9 möglich) und
+  den `say`-Aufruf per Regex festhalten. Pfeil des vorigen Schritts wird vor dem Satz gelöscht (`B.arrows([])`), sonst liefe ab
+  Schritt 2 nichts von selbst. Bleibt Pfeil: Bauernzug als nacktes Feld („h7 droht die Umwandlung“), Einstellung „nur auf Tippen“.
+  Im Browser (ZG.6) prüfen: bei Schritt 2+ zieht die Figur genau einmal (Ende der Vorführung, dann `B.set`, nur Mikroaufgaben dazwischen).
 - ZG.5 (29.12.): `kette.js` gehört nicht zu den ZG-Dateien, nur `warumFrage` und ein neuer Export `frageStellung` daneben sind
   geändert (RU.4/RU.9-Teile unberührt); bei einem Konflikt mit ru dort nachsehen.
 
@@ -326,6 +332,9 @@
 
 ## Nächster Schritt
 
+ZG.5: Widerlegung, Taktik-Folge und Wege (`folgeZeig`) laufen seit 7aaf4e3 über die Vorführung. Offen in ZG.5: `show(pvLine(…))` in
+app.js (Endspiel-Training ~659/668, Taktik „Stark!“ ~1210: spielt Züge ohne Satz je Zug, und `show`s `B.set` beendet die Vorführung
+des Satzes davor), `faustFolge`, Musterkarten, Warum-Plan der Lektion (`e.plan.f`, Werkzeug liest nur `plan.f[0]`).
 ZG.10 bleibt offen bis 0 offene Fälle (jetzt 242, alle Lektion: 101 Fragen, 82 Tipps, 25 „Auch gut“, 11 Fallen-Antworten,
 23 Intros, Ideen und Schlüsse). Übrige offene Fragen: 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“),
 den `verdeckt()` herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern);
