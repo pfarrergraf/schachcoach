@@ -89,6 +89,7 @@ def kanon(t):
     t = t.lower().replace("ß", "ss")
     t = re.sub(r"\b([a-h])\s?([1-8])\b", lambda m: f"{m[1]} {ZIFFERN[m[2]]}", t)
     t = re.sub(r"\b([a-h])([a-h])\s?([1-8])\b", lambda m: f"{m[1]} {m[2]} {ZIFFERN[m[3]]}", t)
+    t = re.sub(r"(\d),(\d)", r"\1 komma \2", t)
     t = re.sub(r"[^\wäöü ]+", " ", t)
     t = re.sub(r"\d+", lambda m: zahl(int(m[0])), t)
     return [KANON.get(w, w) for w in t.split()]
@@ -131,5 +132,6 @@ def sprech_app(roh):
     t = t.replace("...", "").replace(" %", " Prozent")
     t = re.sub(r"(?<![^\W\d_])(?<!\d)([a-h])(?![^\W\d_]|\d|\.)", lambda m: LAUT[m[1]], t)  # einzelner Buchstabe
     t = sprechtext(t)
+    t = re.sub(r"(\d+),(\d+)", lambda m: zahl(int(m[1])) + " Komma " + " ".join(zahl(int(c)) for c in m[2]), t)  # 0,3 Bauern
     t = re.sub(r"(?<![\d,.])\d+(?![\d])", lambda m: zahl(int(m[0])), t)
     return re.sub(r"\s+", " ", t).strip()
