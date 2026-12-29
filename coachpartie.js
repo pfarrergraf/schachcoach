@@ -266,7 +266,7 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
  if(!farbe&&system)farbe=['weiss','schwarz'].find(f=>q.baum?.[f]?.systeme?.some(x=>x.id==system))??null;
  if(!farbe)throw new Error('Farbe oder System fehlt');
  const B=q.baum?.[farbe],seite=farbe=='weiss'?'w':'b',c=new Chess(start.fen||undefined),vor=[];if(!start.fen)for(const z of start.pfad||[])vor.push(c.move(z).san);
- const s={farbe,system,seite,fen:c.fen(),hist:[],zuege:[],gesehen:new Set(gesehen),neuGesehen:[],ende:null,endeZug:ende??K.ENDE_VON+Math.floor(rng()*(K.ENDE_BIS-K.ENDE_VON+1)),
+ const s={farbe,system,seite,fen:c.fen(),vor,hist:[],zuege:[],gesehen:new Set(gesehen),neuGesehen:[],ende:null,endeZug:ende??K.ENDE_VON+Math.floor(rng()*(K.ENDE_BIS-K.ENDE_VON+1)),
   name:null,imBaum:!!knotenBei(B,c.fen()),wert:null,offen:null,letzter:null};
  const uq={...q,system},nr=()=>+s.fen.split(' ')[5];
  const ziehen=(san,wer)=>{const ch=new Chess(s.fen),m=ch.move(san);s.hist.push({fen:s.fen,san:m.san,wer});s.fen=ch.fen();return m};
@@ -312,5 +312,5 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
     for(const g of r.gruende)if(g.art!='abstand'&&!merk.includes(g.text))merk.push(g.text)}}
   const t=[ab.length?fuell(FEST.abgewichen,{nr:liste([...new Set(ab.map(a=>a.nr))].map(String))}):FEST.treu];
   if(karten.length)t.push(FEST.karten);t.push(FEST.nochEine);
-  return{ende:s.ende,zuege:s.zuege.length,abweichungen:ab,merken:merk.slice(0,3),karten,gesehen:s.neuGesehen,satz:t.join(' ')}};
+  return{ende:s.ende,zuege:s.zuege.length,abweichungen:ab,merken:merk.slice(0,3),karten,gesehen:s.neuGesehen,saetze:t,satz:t.join(' ')}};
  return s}

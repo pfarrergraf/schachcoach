@@ -131,8 +131,12 @@ deshalb früh, weil er neu ist. Sind alle gesehen, wieder nach Anteil.
 
 - Vor dem eigenen Zug sagt der Coach, wo man steht (`lage`): Name, wenn er neu ist, den Zug des Gegners, ob er vom
   Plan abweicht oder ein Fehler ist, den Hinweis des Baums. Nie den erwarteten Zug: Hinweise, die ihn englisch oder
-  deutsch enthalten, und die Hinweise zu Fehlern des Gegners („bestrafen: dxe5“) entfallen.
-- `bester`, `gleich`: weiter. `spielbar`: Wahl „In meiner Variante weiter“ oder „Zurück zur Hauptvariante“.
+  deutsch enthalten, und die Hinweise zu Fehlern des Gegners („bestrafen: dxe5“) entfallen. Was der Gegnerzug ändert,
+  kommt aus den Hinweisen des Baums zur Stelle (Übergang, Zugumstellung, Falle; der Hinweis zum Gegnerfehler nicht, dafür
+  steht „Das ist ein Fehler des Gegners“) und vom Begleiter (`quellen.begleite`, mit dem ganzen Weg ab Grundstellung,
+  auch dem Startweg einer Lektion); alles durch denselben Filter, jeder Text einmal.
+- `bester`, `gleich`: weiter. `spielbar`: Wahl „In meiner Variante weiter“ oder „Zurück zur Hauptvariante“ – nur im
+  Baum; außerhalb gibt es keine Hauptvariante, zu der es zurückginge, dann geht es weiter.
   `ungenau`, `fehler`: Folge zeigen (`mehr`, `mehrSaetze`: nur Schritte und neue Gründe, nie der Satz der Kurzfassung
   noch einmal), zurücknehmen, neu versuchen. Nach dem zweiten Fehlversuch (`K.VERSUCHE`) zeigt der Coach den Zug und
   spielt ihn: eine dritte Runde Raten lehrt nichts mehr, und die Runde darf nie hängen.
@@ -144,6 +148,26 @@ deshalb früh, weil er neu ist. Sind alle gesehen, wieder nach Anteil.
   ersten Versuch, mit dem Zug des Repertoires, sonst dem besten), neu gesehene Schlüssel für die nächste Runde.
 
 Tests: `tests/coachpartie-runde.test.mjs` (ohne Rechnung: Züge im Baum brauchen keine, sonst Werte aus den Fällen oder von Hand).
+
+### Auf dem Bildschirm (`coachpartie-lauf.js`)
+
+`coachLauf(ctx, start, quellen, opt)` bekommt wie `baumSparring` alles übergeben (`ctx`: Brett `B`, `say`, `ask`, `acts`,
+`input`, `choose`, `pause`, `alive`, `bar`, `de`, `talk`, `hint`, `begleite`); er rechnet nicht selbst und kennt weder
+`engine.js` noch `app.js`. Je Schritt der Runde:
+
+- Gegnerzug: Brett setzen.
+- Eigener Zug: die Sätze der Lage, dann der Zug (oder „Runde beenden“, ohne Umweg über `app.js`: der Knopf und das Brett
+  laufen um die Wette). Das Urteil der Kurzfassung genau einmal je Antwort. `wahl`: die zwei Knöpfe aus `WAHL`.
+  `nochmal`: Folge über `s.mehr` und `mehrSaetze` auf dem Brett, dazu nur die neuen Gründe, „Zurücknehmen“, Brett vor den
+  Zug, „Nimm den Zug zurück …“. `zeigen`: „Hier spielst du …“, Brett nach dem Zug; der Satz des Urteils nicht noch einmal,
+  wenn er derselbe ist wie beim ersten Versuch.
+- Ende: der Satz des Endes, der Abschluss (wo abgewichen, was merken, Karten), „Noch eine Runde“ mit allem, was schon
+  gesehen ist (Ungesehenes zuerst) oder „Fertig“. Rückgabe `{runden, abschluss, alle, gesehen}`; verbucht wird beim Einbau.
+
+Alles Gesagte läuft über `say`, damit die Vorführung auf dem Brett (Spur zg) von selbst greift. Feste Sätze sprechen,
+Sätze mit Zug oder Zahl bleiben stumm; Begleitersätze behalten Klasse und Stimme. Züge stehen in deutscher Notation, auch
+nach „…“ (`deText`: `de` aus `explain.js` wandelt nur nach Leerzeichen, Punkt oder Klammer). Tests:
+`tests/coachpartie-lauf.test.mjs` mit einem Schein-Kontext.
 
 ## Feste Sätze
 
