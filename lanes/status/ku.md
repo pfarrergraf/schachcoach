@@ -52,6 +52,6 @@ Stand 30.12.2026, Runde 4 (Konto c1).
 
 ## Nächster Schritt
 
-KU.2, Scheibe 2: „Ab hier selbst spielen“ in `kurse-lauf.js` (Knopf im Film; Gegner aus `ueben[].baum` nach EPD, sonst eine hereingereichte Engine
-`ctx.engine(fen)`; Rückweg an dieselbe `nr`), dann KU.2 abhaken. Danach KU.3 (Liste „Meisterkurse“, Knopf „Link zu dieser Stelle“), KU.4 (Karten in `lernen.js`,
-Fortschritt), KU.5, KU.6, KU.7b. Einzelheiten im Beiblatt (`next`).
+KU.2, Scheibe 2 (Reihenfolge des Integrators, 30.12. 00:07): „Ab hier selbst spielen“ (gegen `baum`, sonst hereingereichte Engine, Rückweg an dieselbe `nr`;
+danach KU.2 abhaken), Wiederholung (Kartentyp `kurs` in `lernen.js`, Fortschritt je Kurs), Tafel für `{stat}`, Frage vor `tiefer`-Teilen, gemischte Übung
+„Geht das hier?“, dann `ready`. Danach KU.3, KU.5, KU.6 und der Rest von KU.7b. Einzelheiten im Beiblatt (`next`).
