@@ -4,16 +4,38 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `kl`
 
 ## Fortschritt
 
-KL.1, KL.2 und KL.3 fertig (3 von 6; in TASKS.md abgehakt). Gate grün im Worktree: `node --test tests/*.test.mjs` 1218 von 1218,
-`node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+KL.1, KL.2 und KL.3 fertig (3 von 6; in TASKS.md abgehakt). KL.4 zur Hälfte: Stufe 4 fertig (`57aaba3`), Stufe 5 offen, daher
+noch nicht abgehakt. Gate grün im Worktree: `node --test tests/*.test.mjs` 1244 von 1244, `node tools/check.mjs` in Ordnung
+(3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-KL.4 (Stufe 4 und 5, `k8`): `kinder/stufen/4.json` und `5.json`, in `DATEIEN` (kinder/stufen.js), `STUFEN` (tools/kinder.mjs) und
-im Test eintragen. Stufe 4: gabel, fesselung, spiess, abzug (Engine-Regeln mit `muster()` gibt es schon). Stufe 5: mitte,
-entwicklung, italienisch (Weiß bis Zug 6, Warum je Zug), schwarz_e4 (1…e5), schwarz_d4 (1…d5), fallen. Für Stufe 5 fehlen Regeln in
-`soll()`; Eröffnungszüge als `zeig` mit `zuege`, Aufgaben über das Stockfish-Fenster (Thema in `ENGINE` aufnehmen oder `regel`).
-Bauskript nach dem Muster `/tmp/kl01/bau.mjs` (übernimmt vorhandene `sf`), danach `STOCKFISH=… node tools/kinder.mjs`.
+KL.4 Scheibe 2: Stufe 5 (`kinder/stufen/5.json`, `k8`): mitte, entwicklung, italienisch, schwarz_e4, schwarz_d4, fallen; Rochade gehört
+zur Entwicklung. Plan (mit dem Berater abgestimmt):
+- Eröffnungsthemen **nicht** in `ENGINE` aufnehmen. In Eröffnungsstellungen liegen viele Züge 20 bis 60 cp auseinander, die Lücke
+  von 200 cp scheitert. Stattdessen feste Regeln in `soll()` (tools/kinder.mjs), alle Lösungen zugelassen, zum Beispiel: Bauer
+  auf d4/e4/d5/e5 (mitte), Leichtfigur verlässt die Grundreihe oder Rochade (entwicklung), noch nicht entwickelte Figuren antippen
+  (`felder`). Neue Felder- oder Wahl-Regeln auch in `FELDREGEL`/`WAHLREGEL` im Test eintragen.
+- Stockfish-Fenster nur für `fallen`. Dort verliert der falsche Zug wirklich Material oder lässt Matt zu. `fallen` also in `ENGINE`
+  oder als `regel` mit vorhandenem Engine-Thema.
+- Italienisch bis Zug 6 mit Warum je Zug passt nicht in eine Lektion (höchstens 10 Schritte). Deshalb zwei Lektionen: Züge 1 bis 3
+  und Züge 4 bis 6, oder zwei Züge je `zeig`.
+- Keine Stellung doppelt, über alle Stufen hinweg (erste vier FEN-Felder). Die Grundstellung und 1.e4 e5 2.Nf3 Nc6 je nur einmal.
+- Stufe 5 eintragen in `DATEIEN`, `STUFEN` (tools/kinder.mjs) und `STUFEN`/`MIN` im Test.
+- Bauskript nach Muster `/tmp/kl04/bau4.mjs`. Es übernimmt vorhandene `sf` und füllt `ziel` aus `soll(a, sf)`. Ablauf: bau, dann
+  `STOCKFISH=$HOME/.local/bin/stockfish node tools/kinder.mjs` im Hintergrund, dann noch einmal bau, dann `node tools/kinder.mjs`
+  bis 0 Fehler. Schnellprobe für Kandidaten: `/tmp/kl04/pr.mjs` (Tiefe 16). Sprache prüfen: `/tmp/kl04/sprache.mjs`.
+
+## KL.4 Stufe 4 Erste Taktik (kinder/stufen/4.json)
+
+- 8 Lektionen, je Thema zwei: gabel (Springer; Bauer und Dame), fesselung (Läufer; Turm), spiess (Turm und Dame; Läufer),
+  abzug (Springer; Läufer, Turm und Bauer). Jede Lektion: zeig, zusammen, dreimal allein, Spiel (`mehr`, 4 Züge).
+- 32 Aufgaben im Stockfish-Fenster (Tiefe 20, OK 130, Lücke 200). Jede Lösung besteht `muster()`: Gabel trifft zwei Figuren ab
+  Wert 3, Spieß und Abzug geben Schach, Fesselung bindet an den König. Ein Drittel der Aufgaben mit Schwarz.
+- Material vorher meist ausgeglichen, damit nur der Taktikzug gewinnt. Steht eine Seite schon klar besser, liegen andere Züge
+  im Fenster. Keine Stellung mit Mattmöglichkeit.
+- 8 Spiele erreichen ihr Ziel (Tiefe 30, 268 bis 1258 cp).
+- Sprache: `/tmp/kl04/sprache.mjs` ohne Befund. Häufigster Satzanfang in allen Stufen: „Der“ mit 14,9 %.
 
 ## KL.2 Lektionen Stufe 0 und 1 (kinder/stufen/0.json, 1.json)
 

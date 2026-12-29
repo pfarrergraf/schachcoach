@@ -41,7 +41,7 @@
 - Browser (tests/kz4-sicht.mjs, neu; Lektion per Route in stufen.js eingespielt, da KL noch keine liefert): 390×800 hell und
   820×1180 dunkel, je 20/20 (alle Schrittarten, Hilfe in Stufen, Schlusssatz, Datum, eine Karte, erster Zugang unberührt).
 
-- KZ.5 erledigt (300dae1 + 9fda47f, bereit 9fda47f). `spielen(h)` in `kinder/lauf.js` gegen `kinder/gegner.js` (KG.1): Farbe wechselt
+- KZ.5 erledigt (8fab46f + 4e935bc + 758ead3, bereit 758ead3). `spielen(h)` in `kinder/lauf.js` gegen `kinder/gegner.js` (KG.1): Farbe wechselt
   je Partie (erste Weiß), erste Stärke aus der Stufe, danach `G.anpassen`; „Leichter“/„Schwerer“ (ganze Stufe, 1–8, gespeichert),
   „Was will er?“ (Pfeil + fester Satz), „Warnung aus/an“, „Aufhören“ immer da. Warnung nach dem Zug, höchstens 3 je Partie, mit
   Grund und Feldern, „Zurücknehmen“/„Weiterspielen“; `G.warnung` (KG.2) fehlt auf main, bis dahin `probeWarnung` in derselben
@@ -60,7 +60,8 @@
 - Die Warnung prüft auch einen Zug, der eine schon angegriffene Dame stehen lässt („danach kann er deine Dame schlagen“).
 - Rückblick erst ab zwei Zügen des Kindes; Reihenfolge der Auswahl siehe docs/kinder.md. Abstellen der Warnung in der Partie
   selbst (kein weiterer Eingriff in app.js); KZ.6 kann den Schalter für Eltern zeigen (`partie.warnen`).
-- Sobald KG.2 `warnung` liefert, nimmt `spielen` sie ohne Änderung (`G.warnung ?? probeWarnung`).
+- Sobald KG.2 `warnung` liefert, nimmt `spielen` sie ohne Änderung (`G.warnung ?? probeWarnung`); `text` darf String oder
+  `{k8,…}` sein (über `tx` je Altersgruppe), die Probe liefert schon die Form der Schnittstelle.
 
 ## Gerätestimme im Kinderzugang (kz-q1)
 

@@ -19,14 +19,14 @@ Dieses Dokument beschreibt, was KZ daraus baut. Keine Namen, kein Alter, kein Fo
 - Darunter Weg, Spielen, Aufgaben, Für Eltern; ganz unten immer „Nochmal hören“ und „Tempo“.
 - Weg: die Stufen als Pfad, fertig, „Hier bist du“ oder später. Keine Zahlen, keine Punkte, keine Serie, kein Vergleich.
 - Tippflächen mindestens 56 px, nur Farben der App, hell und dunkel. Hochkant auf dem Handy wird das Brett größer.
-- Für Eltern öffnet bis KZ.6 die Verwaltung der Zugänge (hinter der Rechenfrage). Was noch nicht gebaut ist
-  (Aufgaben), zeigt einen ruhigen Satz mit „Zurück“.
+- Für Eltern öffnet die Elternseite hinter der Rechenfrage (KZ.6). Was noch nicht gebaut ist (Aufgaben), zeigt einen
+  ruhigen Satz mit „Zurück“.
 
 ### Stand des Kindes
 
 Schlüssel `sc-kinder` (je Zugang über `Zu.sk`):
-`{v:1, einstieg:null|'ja'|'bisschen'|'nein', pruefung:null|{z, ergebnis?}, stufe:<Stufen-id, Zahl 0–6>|null, fertig:{<lektion-id>:'JJJJ-MM-TT'}, partie?:{staerke, farbe, warnen}}`.
-Die Ansicht liest ihn nur; die Abläufe (`kinder/lauf.js`, KZ.3 ff.) schreiben ihn.
+`{v:1, einstieg:null|'ja'|'bisschen'|'nein', pruefung:null|{z, ergebnis?}, stufe:<Stufen-id, Zahl 0–6>|null, fertig:{<lektion-id>:'JJJJ-MM-TT'}, partie?:{staerke, farbe, warnen}, zeit?:{'JJJJ-MM-TT':sek}, turnier?:{datum:'JJJJ-MM-TT', minuten:10|15|20}|null}`.
+Die Abläufe (`kinder/lauf.js`, KZ.3 ff.) schreiben ihn; die Ansicht schreibt nur `zeit` und auf der Elternseite `turnier` und `partie.warnen`.
 
 ### Stufen und Probedaten
 
@@ -87,6 +87,25 @@ nächsten Lektion kommen die fälligen Karten, höchstens zwei, nur diese eine S
 - Stand: `partie: {staerke, farbe (die letzte), warnen}` im Stand des Kindes. Stärke 6 bis 8 rechnen mit der Engine
   (`analyse` aus app.js); ohne sie spielt der Gegner wie Stärke 5.
 
+## Für Eltern (KZ.6, `elternDaten`, `elternHtml` in `kinder/ansicht.js`)
+
+„Für Eltern“ stellt zuerst die Rechenfrage auf die Seite (`Zu.frageHuerde`); falsch: „Das stimmt nicht.“, „Zurück“ führt zum Start.
+Danach eine Seite für Erwachsene, nicht gesprochen (braucht keine Clips). Jede Zahl steht in einem Satz, der sie erklärt.
+
+- Was schon sitzt: je Stufe „x von y Lektionen abgeschlossen“ mit Titeln, dazu was die erste Prüfung gezeigt hat (`ergebnis.kann`) und wie viele
+  Aufgaben beim ersten Mal Hilfe brauchten (Karten in `sc-kinder-karten`).
+- Was als Nächstes kommt (`naechster()`), Hilfe am echten Brett (`HILFE` je Stufe, eigene Texte, dazu zwei Sätze, die immer gelten).
+- Übungszeit der letzten sieben Tage aus `zeit`: ein Ablauf (Einstieg, Prüfung, Lektion, Partie) zählt vom Start bis zur Rückkehr zum Start
+  (`home()`), höchstens 30 Minuten je Mal, unter fünf Sekunden nicht, nach dem Tag auf dem Gerät; 60 Tage bleiben. Wird die App mitten im
+  Ablauf geschlossen, zählt dieser nicht.
+- Turnier: Tag (bis drei Monate voraus) und Minuten je Tag; der Plan kommt aus `kinder/turnier.js` `plan()` (KG.5), bis dahin aus
+  `probePlan` in derselben Form: jeder siebte Tag frei, Partien mit Uhr ab vier Wochen vorher, die letzte Woche kürzer, am Tag davor nur
+  Leichtes. Gezeigt werden die nächsten sieben Tage und ein Satz mit Zahl der Tage und Übungstage.
+- Schalter Warnung (`partie.warnen`), Sichern und mitnehmen: `Zu.exportieren`/`Zu.importieren` nehmen alle Schlüssel des Zugangs
+  (`…@<id>`) als Code mit; der Import ersetzt den Stand ganz, ein fremder oder kaputter Code ändert nichts, danach lädt die App neu. Die
+  Partien-Datenbank gehört nicht dazu.
+- Zugänge verwalten (ohne zweite Hürde, `Zu.verwalten({ohneHuerde:true})`).
+
 ### Stimme
 
 Die Stimme spielt nur vorab gesprochene Clips (`voice.js`); Sätze ohne Clip bleiben stumm, der Text steht immer da. Für
@@ -95,4 +114,4 @@ Kinderzugänge ist die Stimme an, solange nichts anderes gespeichert ist. Die S�
 ## Browserprüfung
 
 `tests/kz1-sicht.mjs` (Zugänge), `tests/kz2-sicht.mjs` (Kinderansicht), `tests/kz3-sicht.mjs` (Prüfung) und
-`tests/kz4-sicht.mjs` (Lektion, mit eingespielter Probelektion), `tests/kz5-sicht.mjs` (Partie), Server auf Port 8983; nicht im Gate.
+`tests/kz4-sicht.mjs` (Lektion, mit eingespielter Probelektion), `tests/kz5-sicht.mjs` (Partie), `tests/kz6-sicht.mjs` (Für Eltern), Server auf Port 8983; nicht im Gate.
