@@ -51,7 +51,7 @@
   Fallen-Lektion neuer Knopf „Selbst üben“ → `falleAusLektion`; Quellen Baum, human, book, warum, Rechnung wie das Urteil
   (je Aufruf neue Zeitgrenze, ein Speicher), Gegner außerhalb der Linie wie in der Partie. sw.js: `coachpartie.js`,
   `coachpartie-lauf.js`, Fassung sc-52. 3 Tests (`tests/coachpartie-fallenlauf.test.mjs`). Auf main rebased, Gate grün (855, check ok).
-  Im Browser noch nicht geprüft (CO.7). Karten aus dem Abschluss werden noch nicht verbucht (CO.6).
+  Im Browser geprüft in CO.7 (unten); Karten aus dem Abschluss verbucht seit CO.6.
 - `warum.js`: TE.10 (`tests/te.test.mjs`) verlangt, dass die App es nicht lädt und es nicht in der sw.js-Liste steht.
   `coachpartie.js` lädt es darum erst bei Bedarf (`import()` nur mit `quellen.warum`, wie `baum.js` → `unterschied.js`);
   fehlt es offline, fehlen nur seine Gründe. Optional (Integrator): TE.10 lockern und `'warum.js'` in die Liste aufnehmen.
