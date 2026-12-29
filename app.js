@@ -893,9 +893,9 @@ const plan=()=>PC&&PC.day==today()?PC.p:(PC={day:today(),p:planNeu()}).p;
 async function stepItem(it,se){if(it.typ=='kapitel'){const t0=Date.now();await kapSchritt(await kapHol(it.id),null,true);alive();se.zugabe((Date.now()-t0)/1e3);return{}}
  if(it.typ=='blitz'){await musterblitz(se);return{}}
  if(it.typ=='plan'){const t0=performance.now(),r=await tue(it.x);alive();se.zugabe((performance.now()-t0)/1e3);pruefPlan();return{idee:r?.idee}}   // BE.19: Fehlerkarte der Kur
- if(it.typ=='baum'){const T=await baumHol(it.farbe);alive();if(T){const t0=Date.now();await Bm.baumSparring(ctxB(),T,bOpt());alive();se.zugabe((Date.now()-t0)/1e3)}return{}}
+ if(it.typ=='baum'){const T=await baumHol(it.farbe);await ruHol();alive();if(T){const t0=Date.now();await Bm.baumSparring(ctxB(),T,bOpt());alive();se.zugabe((Date.now()-t0)/1e3)}return{}}
  if(it.typ=='coach'){const t0=Date.now();await coLauf(it.system);alive();se.zugabe((Date.now()-t0)/1e3);return{}}
- if(it.typ=='kette'){await lwert();const t0=Date.now(),r=await Kt.pruefen(ctxK(),it.linie);alive();se.zugabe((Date.now()-t0)/1e3);
+ if(it.typ=='kette'){await lwert();await ruHol();alive();const t0=Date.now(),r=await Kt.pruefen(ctxK(),it.linie);alive();se.zugabe((Date.now()-t0)/1e3);
   const v=await choose([...(r.tiefe<r.von?[['Fehler wiederholen','f',r.tiefe<it.tiefe]]:[]),...(r.tiefe<it.tiefe?[['Block noch einmal lernen','l']]:[]),['Weiter','x',r.tiefe>=it.tiefe]]);alive();
   if(v=='f'){const t1=Date.now();await Kt.fehlerRunde(ctxK(),it.linie,r);alive();se.zugabe((Date.now()-t1)/1e3);await choose([['Weiter','x',1]]);alive()}
   if(v=='l'){const t1=Date.now();await Kt.kettenLauf(ctxK(),it.linie,{block:S.kblock||5});alive();se.zugabe((Date.now()-t1)/1e3);await choose([['Weiter','x',1]]);alive()}return{}}
@@ -908,14 +908,14 @@ const inRep=g=>S.rep?!!S.rep[g]:REP.includes(g);
 const gname=g=>g.replace(/ \((Weiß|Schwarz)\)$/,'');
 function setRep(g,v){S.rep??=Object.fromEntries([...new Set(LESSONS.map(l=>l.group))].map(x=>[x,REP.includes(x)]));S.rep[g]=v;save()}
 // ---------- Kofferpacken (kette.js): Eröffnungslinien in wachsenden Blöcken lernen
-const ctxK=()=>({B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,idx:IDX,wert:D.lw||null,ton:v=>{if(S.voice&&v){V.hush();V.talk(v)}},save,hint:sq=>B.hint(sq)});
+const ctxK=()=>({B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,idx:IDX,wert:D.lw||null,ru:D.unterschied||null,rb:D.unterschied?{w:BM.weiss||RUB.weiss,b:BM.schwarz||RUB.schwarz}:null,ton:v=>{if(S.voice&&v){V.hush();V.talk(v)}},save,hint:sq=>B.hint(sq)});
 // RU.9: linien-wert.json (Spur bt, docs/buch-und-engine.md) ist freiwillig; fehlt sie, zeigt kette.js/baum.js nur, was linien.json und repertoire.json hergeben
 const lwert=()=>'lw' in D?Promise.resolve(D.lw):load('linien-wert.json').then(v=>D.lw=v,()=>D.lw=null);
 const SZ=g=>/^Sizilianisch: (Beschleunigter Drache|gegen Nebenvarianten)/.test(g);   // Sizilianisch im Kofferpacken = Beschleunigter Drache + Nebenvarianten
 const KS=g=>IDX?IDX.daten.systeme.filter(s=>SZ(g)?SZ(s.gruppe):s.gruppe==g).map(s=>s.id):[];
 function kk(g){const ids=KS(g);if(!ids.length)return'';const st=ids.map(i=>Kt.systemStand(LZ,IDX,i)),h=Kt.status(LZ,IDX,IDX.sys.get(ids[0]).linien[0].id),n=st.reduce((a,x)=>a+x.linien.length,0),ok=st.reduce((a,x)=>a+x.gesichert,0),f=st.reduce((a,x)=>a+x.faellig,0);
  return`<button class="les kk" data-k="${esc(g)}"><span class="tx"><b>Linien festigen</b><small>${h.rekord?`Rekord Hauptlinie ${h.rekord} von ${h.laenge} Zügen`:'Linien Zug für Zug lernen'} · ${ok} von ${n} gesichert</small><span class="pb" aria-hidden="true"><i style="--v:${h.laenge?Math.min(100,Math.max(h.rekord,h.gelernt)/h.laenge*100):0}%"></i></span></span>${f?'<em class="verw">fällig</em>':''}</button>`}
-function koffer(g){start('Kofferpacken',async()=>{await lernen();await lwert();alive();const ids=KS(g);if(!ids.length){say('Dafür gibt es noch keine Linien.');await choose([['Zurück',1,1]]);alive();return tab('lessons')}
+function koffer(g){start('Kofferpacken',async()=>{await lernen();await lwert();await ruHol();alive();const ids=KS(g);if(!ids.length){say('Dafür gibt es noch keine Linien.');await choose([['Zurück',1,1]]);alive();return tab('lessons')}
  Kt.registriere(K,IDX,{systeme:ids});let md='lernen';
  for(;;){fin(true);$('#talk').replaceChildren();ask('');line('');const w=await Kt.kettenWahl(ctxK(),{systeme:ids,block:S.kblock||5,modus:md});alive();if(!w)return tab('lessons');S.kblock=w.block;md=w.modus;save();
   fin(false);$('#talk').replaceChildren();const r=w.modus=='pruefen'?await Kt.pruefen(ctxK(),w.linie):await Kt.kettenLauf(ctxK(),w.linie,{block:w.block});alive();
@@ -966,11 +966,16 @@ const BM={},FB={w:'weiss',b:'schwarz'},repDaten=()=>need('repertoire','repertoir
 // Lücken (London gegen frühes …Db6) sind standardmäßig im Sparring: genau diese Linien will Benjamin lernen; der Schalter bleibt
 const bOpt=()=>({mehr:false,zweig:'haupt',luecken:true,...(S.baum||{})});
 async function baumHol(farbe){await lernen();const d=await repDaten();await lwert();if(!d)return null;if(!BM[farbe]){BM[farbe]=Bm.baum(d,farbe);Bm.registriere(K,BM[farbe])}if(farbe=='weiss')await begl();return BM[farbe]}
+// RU.4: unterschied.js (erst bei Bedarf; lädt es nicht, etwa offline ohne warum.js, bleibt alles wie bisher), unterschied.json und die Bäume beider Farben für Tipp in Stufen, Verwechslung und kurzen Unterschied (Sparring, Kofferpacken,
+// Zugkarten). Ohne Daten bleibt alles wie bisher.
+let Ur=null;const RUB={},ruHol=async()=>{try{Ur??=await import('./unterschied.js')}catch{return null}const U=await need('unterschied','unterschied.json',null),d=await repDaten();if(U&&d)for(const f of['weiss','schwarz'])RUB[f]??=BM[f]||Bm.baum(d,f);return U};
+const ruKarte=async k=>{const side=k.seite,f=FB[side];let H=null;try{const U=await ruHol(),T=BM[f]||RUB[f];H=U&&T?Ur.hilfe(U,T,k.fen,k.soll):null}catch{}if(!H)return null;
+ const hf=Bm.ruHilfe({B,say,pause,alive,de,talk:$('#talk'),hint:sq=>B.hint(sq)},Ur,H,{side,fen:k.fen});return{tipp:hf.tipp,falsch:m=>hf.falsch(m,{spielen:false}),richtig:()=>hf.richtig(LZ,f+' '+Ur.epd(k.fen))}};
 // Begleiter (BE.3, begleiter.js): nur Weiß (Aufbau london-c5), nur gegen den Coach (Bg.darf). Ohne Daten oder ohne Eintrag schweigt er.
 let BG=null;const begl=async()=>{if(BG)return BG;const d=await repDaten(),b=await need('begleiter','begleiter.json',null);if(d&&b)BG=Bg.begleiter(BM.weiss||Bm.baum(d,'weiss'),b);return BG};
 // BE.23: Gegnerplan und Pläne stehen als Ganzes in begleiter.json (tools/stimme.mjs, Paket begleiter) und sprechen; Sätze mit Zug oder Zahl bleiben stumm
 const BGK={droht:'trap',ueblich:'stat'},BGV=new Set(['gegnerplan','plan']),begleite=(G,sans,o)=>Ln.begleitung(Bg.eintrag(G,sans),{modus:'coach',darf:Bg.darf,de,...o})?.saetze.map(x=>({t:x.t,cls:BGK[x.k]||'',v:BGV.has(x.k)||BE.includes(x.t)?x.t:null}))||[];
-const ctxB=()=>{const gesagt=new Set;return{B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,save,hint:sq=>B.hint(sq),idx:IDX,wert:D.lw||null,imRep:inRep,ton:v=>{if(S.voice&&v){V.hush();V.talk(v)}},// RU.9: Buch und Engine
+const ctxB=()=>{const gesagt=new Set;return{B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,save,hint:sq=>B.hint(sq),idx:IDX,wert:D.lw||null,ru:D.unterschied||null,imRep:inRep,ton:v=>{if(S.voice&&v){V.hush();V.talk(v)}},// RU.9: Buch und Engine
  widerlege:(fen,san)=>{const m=Wl.zug(fen,san);return m?rechnend(()=>wlFolge(m.after)).catch(()=>null):null},// RU.3: Folge eines falschen Zugs auf der Muster-Karte
  urteile:(fen,san)=>rechnend(async()=>{const r=rechner(URTEIL_BIS),R=await Wl.urteilKurz(fen,san,r);return R?.urteil?.t=='fehler'?Wl.urteilMehr(R,r):R}).catch(()=>null),// RU.10: Urteil mit Abstand, bei Fehler mit Widerlegung
  begleite:(farbe,sans)=>farbe=='weiss'&&BG?begleite(BG,sans,{stufe:S.help,zug:false,gesagt}):[]}};
@@ -978,7 +983,7 @@ function bmKnopf(side){const f=FB[side],st=LZ?Bm.baumStatus(LZ,f):null;
  return`<button class="les kk" data-bm="${f}"><span class="tx"><b>Mein Repertoire</b><small>${!st||st.neu?'Alle Antworten als Baum: Abweichungen, Fallen, Übergänge. Dazu Sparring.':`Letztes Sparring vor ${st.tage} ${st.tage==1?'Tag':'Tagen'}${st.quote!=null?`, ${Math.round(st.quote*100)} % richtig`:''}`}</small></span></button>`}
 function baumStart(farbe){start('Mein Repertoire',async()=>{const T=await baumHol(farbe);alive();if(!T){say('Der Repertoire-Baum ist nicht geladen.');await choose([['Zurück',1,1]]);alive();return tab('lessons')}
  for(;;){vtAn();fin(true);$('#talk').replaceChildren();ask('');line('');const w=await Bm.baumWahl(ctxB(),T,{vorgabe:bOpt()});alive();if(!w)return tab('lessons');S.baum={mehr:w.mehr,zweig:w.zweig,luecken:w.luecken};save();
-  fin(false);$('#talk').replaceChildren();if(w.modus=='ansehen')await Bm.baumAnsehen(ctxB(),T);else if(w.modus=='sparring')await Bm.baumSparring(ctxB(),T,{mehr:w.mehr,zweig:w.zweig,luecken:w.luecken});else{const U=await need('unterschied','unterschied.json',null);alive();await Bm.musterLauf({...ctxB(),ru:U},T,{n:6})}alive();
+  fin(false);$('#talk').replaceChildren();if(w.modus=='ansehen')await Bm.baumAnsehen(ctxB(),T);else if(w.modus=='sparring'){await ruHol();alive();await Bm.baumSparring(ctxB(),T,{mehr:w.mehr,zweig:w.zweig,luecken:w.luecken})}else{const U=await need('unterschied','unterschied.json',null);alive();await Bm.musterLauf({...ctxB(),ru:U},T,{n:6})}alive();
   if(!await choose([['Noch etwas',1,1],['Fertig',0]])){alive();return tab('lessons')}alive()}})}
 function baumBericht(){if(!LZ)return'';const z=['weiss','schwarz'].map(f=>[f,Bm.baumStatus(LZ,f)]).filter(([,st])=>!st.neu);if(!z.length)return'';
  return`<h3 class="sec">Mein Repertoire (Sparring)</h3><div class="list">${z.map(([f,st])=>`<div class="row"><span class="tx"><b>${Bm.FARBNAME[f]}</b><small>${st.laeufe} ${st.laeufe==1?'Sparring':'Sparrings'}, zuletzt vor ${st.tage} ${st.tage==1?'Tag':'Tagen'}</small></span><span class="soft">${st.quote==null?'–':pct(st.quote)}</span></div>`).join('')}</div>`}
@@ -1005,15 +1010,18 @@ const erklaereZug=(fen,san)=>{const k=K?.karten.get(Ln.zugId(fen,san));return k?
 async function zugKarte(k){const side=k.seite,v=k.vor;let last=null;
  if(v){B.set(v.fen,{side});const c=new Chess(v.fen);for(const z of v.zuege){await pause(450);last=c.move(z);B.set(c.fen(),{last});tick()}}else B.set(k.fen,{side});
  ask(Ln.zielText(k),'',null);const t0=performance.now(),E=Ln.erklaerung(k,LESSONS,D.warum),W=E?.w,nz=new Set;let tipp=false,ok=null,schwer=false,falsch=0,sek=null,idee=false,zug=null;const wc=new Map();
- for(;;){acts([['Tipp',()=>{tipp=true;B.hint(new Chess(k.fen).move(k.soll).from)}]]);const{m}=await input(side);alive();acts([]);sek??=(performance.now()-t0)/1e3;
+ // RU.4 (ruKarte, nur in Stellungen des Repertoires): Tipp in Stufen, Verwechslung, kurzer Unterschied. typeof: te.test.mjs prüft zugKarte losgelöst
+ const R=typeof ruKarte=='function'?await ruKarte(k):null;alive();
+ for(;;){acts([['Tipp',()=>{tipp=true;if(R)R.tipp();else B.hint(new Chess(k.fen).move(k.soll).from)}]]);const{m}=await input(side);alive();acts([]);sek??=(performance.now()-t0)/1e3;
   const r=Ln.bewerte(k,m.san,{book:D.book});
   if(r.urteil=='richtig'||r.urteil=='ok'){ok??=true;zug=m.san;ask('');if(r.urteil=='ok'){say(`${de(m.san)}. ${r.text||'Auch gut.'} Das Ziel hier: ${de(k.soll)}.`,'good');if(W)say(de(W.warum),'');else if(E?.t)say(`${de(k.soll)}. ${E.t}`)}else if(W)say(de(W.warum),'good');else say(`${de(m.san)}. ${E?.t||'Richtig.'}`,'good');
    // TE.10: Eintrag aus warum.json geht vor t; BE.23: seine Sätze (warum, nicht, plan) sprechen, tools/stimme.mjs vertont sie (Paket warum)
    if(W)for(const n of W.nicht||[])if(!nz.has(n.m))say(de(n.s),'stat');
-   if(E?.idee&&!idee)say(`Die Idee: ${E.idee}`,'stat',null);if(W?.plan?.s)say(de(W.plan.s),'stat');else if(E?.plan.length)say(`Als Nächstes: ${E.plan.map(p=>p.replace(/^(\d+[.…])(.+)$/,(_,n,z)=>n+de(z))).join(', dann ')}.`,'stat',null);if(E?.ende)say(E.ende,'stat');break}
+   if(E?.idee&&!idee)say(`Die Idee: ${E.idee}`,'stat',null);if(W?.plan?.s)say(de(W.plan.s),'stat');else if(E?.plan.length)say(`Als Nächstes: ${E.plan.map(p=>p.replace(/^(\d+[.…])(.+)$/,(_,n,z)=>n+de(z))).join(', dann ')}.`,'stat',null);if(E?.ende)say(E.ende,'stat');if(R){await R.richtig();alive()}break}
   if(r.urteil=='andereLinie'){ok??=true;schwer=true;say(`Das ist in einer anderen Lektion richtig. ${Ln.zielText(k)}`,'trap','Das ist in einer anderen Lektion richtig.');await choose([['Noch einmal',1,1]]);alive();B.set(k.fen,{side,last});continue}
   ok=false;falsch++;const ms=[];if(r.folge){const d=new Chess(m.after);for(const s of r.folge.split(' ').filter(Boolean)){try{ms.push(d.move(s))}catch{break}}}
-  let zeig=false,wl=false;const nw=!r.text&&W?.nicht?.find(n=>n.m==m.san);if(r.text)say(r.text,'trap');
+  let zeig=false,wl=false;const V=R&&!r.text?await R.falsch(m):null;alive();const nw=!r.text&&!V&&W?.nicht?.find(n=>n.m==m.san);if(r.text)say(r.text,'trap');
+  else if(V){zeig=V.art=='auch';if(V.folge){const d=new Chess(m.after);for(const s of V.folge){try{ms.push(d.move(s))}catch{break}}if(V.ergebnis)say(de(V.ergebnis),'')}}   // RU.4: Zug einer ähnlichen Stellung
   else if(nw){nz.add(nw.m);say(de(nw.s),nw.cp<50?'':'trap',null);if(nw.cp<50)zeig=true;else{const d=new Chess(m.after);for(const s of nw.f||[]){try{ms.push(d.move(s))}catch{break}}}}
   else{// TE.9: kein Lektionstext, Stockfish vergleicht mit dem Sollzug. Nie „bester Zug“ behaupten.
    const SPIELBAR=50,MATT=8500,s=new Chess(k.fen).move(k.soll),[a,b]=new Chess(m.after).isGameOver()?[[],[]]:await Promise.all([m.after,s.after].map(f=>analyse(f,{ms:300}).catch(sonst([]))));alive();
