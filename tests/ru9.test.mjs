@@ -65,7 +65,7 @@ test('Übersicht je System: Zahl der Linien, Buchtiefe kürzeste/mittlere/längs
  const L=D.systeme[0].linien[0],u=K.uebersicht(idx,D.systeme[0].id,wertAttrappe(L,{e:()=>-40}));assert.equal(u.wo,'buch');assert.equal(u.haupt,-40);assert.match(u.text,/am Buchende: Hauptlinie −0,4 \(etwas besser für Schwarz\)/)});
 
 test('Feste Sätze: Liste für tools/stimme.mjs, ohne Person, kurz, jeder gesprochene Satz dieser Schicht steht darin',()=>{
- assert.ok(K.RU9_SAETZE.length>=20);for(const t of K.RU9_SAETZE){assert.ok(t.length<=220);assert.match(t,/^[A-ZÄÖÜ].*\.$/);assert.doesNotMatch(t,/Benjamin/)}
+ assert.ok(K.RU9_SAETZE.length>=20);for(const t of K.RU9_SAETZE){assert.ok(t.length<=220);assert.match(t,/^[A-ZÄÖÜ].*[.?:]$/,'Satz, Frage oder „fester Satz:“ vor einem Zug (RU.7)');assert.doesNotMatch(t,/Benjamin/)}
  assert.equal(new Set(K.RU9_SAETZE).size,K.RU9_SAETZE.length)});
 
 // ---------- Kofferpacken (Oberfläche, Attrappen wie tests/kette.test.mjs)

@@ -50,8 +50,10 @@ const literal=s=>/^(['"])(?:\\.|(?!\1).)*\1$/.test(s)?s.slice(1,-1).replace(/\\(
 // Fließtext in HTML: sichtbarer Text ohne Tags, ganze Sätze (mindestens vier Wörter und ein Satzzeichen)
 export const fliesstext=s=>{const t=s.replace(/\$\{[^}]*\}/g,' X ').replace(/<[^>]*>/g,' ').replace(/&\w+;/g,' ').replace(/\\n/g,' ');
  return(t.match(/[A-ZÄÖÜ][^<>`'"{}]*?[a-zäöüß][^<>`'"{}]*?[.!?](?=\s|$)/g)||[]).map(x=>x.replace(/\s+/g,' ').trim()).filter(x=>x.split(' ').length>=4)};
+// Überschriften (h1 bis h6, auch mit Tags darin) sind kein Fließtext
+export const ohneKopf=s=>s.replace(/<h([1-6])\b[^>]*>[\s\S]*?<\/h\1>/g,' ');
 export function art(a){
- if(a.fn=='innerHTML'){const st=[...a.args[0].matchAll(/(['"`])((?:\\.|(?!\1)[\s\S])*)\1/g)].flatMap(m=>fliesstext(m[2]));return st.length?{art:'text',text:st[0],n:st.length}:{art:'leer'}}
+ if(a.fn=='innerHTML'){const st=[...a.args[0].matchAll(/(['"`])((?:\\.|(?!\1)[\s\S])*)\1/g)].flatMap(m=>fliesstext(ohneKopf(m[2])));return st.length?{art:'text',text:st[0],n:st.length}:{art:'leer'}}
  const [t,,v]=a.args;if(!t||STUMM.test(t))return{art:'leer'};
  if(a.args.length>=3&&STUMM.test(v))return{art:'stumm',text:t};
  if(a.args.length>=3&&/(?:\?|&&|\|\|)[^,]*(?:null|''|false)|(?:null|''|false)\s*:/.test(v))return{art:'bedingt',text:t,v};
@@ -93,12 +95,23 @@ export const stuecke=q=>[...q.matchAll(/(['"`])((?:\\.|(?!\1)[\s\S])*)\1/g)].map
 
 // Sprechform eines Textes: 'ja' | 'zusammengesetzt' (Satz mit Daten oder Zahl im Satz) | 'nein' (feste Teile fehlen in der Satzliste)
 // has(k): Satz k (voice.js norm) ist ein fester Satz oder eine Zugansage
+// Satz je Wert fest: eine Zahl im Satz zählt als gesprochen, wenn der Satz für jede Zahl von 1 bis 20 vertont ist (saetze.js alle(); die
+// längste Linie in linien.json hat 20 Züge)
+export const ZAHLEN=Array.from({length:20},(_,i)=>i+1);
 export function sprechform(t,has){let z=false,lauf=[];const pruef=()=>{const ok=!lauf.length||segments(lauf.join(' '),has);lauf=[];return ok};
- for(const s of sentences(t)){const r=s.replace(/^§[.!?:]?$/,'');if(r.includes('§')||!r){if(r)z=true;if(!pruef())return'nein';continue}lauf.push(r)}
+ for(const s of sentences(t)){if(/^[^§]*§[^§]*$/.test(s)&&ZAHLEN.every(n=>has(norm(s.replace('§',n))))){lauf.push(s.replace('§','7'));continue}
+  const r=s.replace(/^§[.!?:]?$/,'');if(r.includes('§')||!r){if(r)z=true;if(!pruef())return'nein';continue}lauf.push(r)}
  if(!pruef())return'nein';return z?'zusammengesetzt':'ja'}
 
 // Gründe, warum eine Stelle bewusst stumm bleibt (wie ausnahme() in tools/zeigen-abdeckung.mjs); null = offen
+// einzelne Stellen, die bewusst Anzeige bleiben: [Datei, Funktion, Art, Text, Grund]
+export const STELLEN=[
+ ['baum.js','baumWahl','text',/Stellungen, bis Zug/,'Bericht mit Zahlen (Stellungen, Tiefe, Fallen, Übergänge, letztes Sparring): bleibt Anzeige im Kopf'],
+ ['kette.js','fehlerRunde','text',/Zug X bis X/,'Kopf mit Zugnummern; die Aufgabenzeile spricht „Noch einmal ab Zug …“ und den Satz dazu (ask, drittes Argument)'],
+ ['kette.js','kettenWahl','text',/./,'Auswahlmenü: Beschreibung des Modus wie ein Knopftext; gesprochen wird die Übung selbst'],
+ ['kette.js','pruefen','text',/Ohne Anzeige/,'Kopf der Prüfung; die Aufgabenzeile spricht denselben Inhalt (ask, drittes Argument)']];
 export function grund(x){const t=x.text||'';
+ for(const [d,f,a,re,g] of STELLEN)if(x.datei==d&&x.funktion==f&&x.art==a&&re.test(t))return g;
  if(x.funktion=='baumSparring'&&x.fn=='say')return'BE.3: im Sparring spricht nur der Begleiter (tests/be.test.mjs); Buchende über die Aufgabenzeile';
  if(x.funktion=='start')return'Fehlermeldung der App';
  if(/\$\{[^}]*(?:\.length\b|\bn\b|\bsek\b|\bzeit\b|\.r\b|\bd\b|\.zuege\b|\.treffer\b|\.tiefe\b|\.laenge\b|\.richtig\b|\bDate\b|toFixed|\bround\b|\brt\b|\.nr\b|\.ziel\b|\.limit\b|\.sek\b)/.test(t)||/\d/.test(t.replace(/\$\{[^}]*\}/g,'')))return'Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs';
@@ -136,7 +149,7 @@ export async function satzliste(){const {TEXTE}=await import('./stimme.mjs'),H=n
 // Texte aus den Daten (zeigen-abdeckung texte(): Lektion, Warum, Kofferpacken, Repertoire, Musterkarten, Begleiter, Blickschule,
 // Widerlegung): je Text die Sprechform. Kofferpacken nennt Züge mit Nummer („5.Sbd2“) mitten im Satz – die Stimme kann das nicht.
 export const DATEN_GRUND={
- Repertoire:'Notizen aus repertoire.json (Fehler an der Kante, Falle, Übergang, Plan) stehen in keiner Satzliste; im Sparring bewusst stumm (BE.3). Vorschlag: als Datenliste für tools/stimme.mjs wie RU6_SAETZE',
+ Repertoire:'Notizen aus repertoire.json (Fehler an der Kante, Falle, Übergang, Plan): im Sparring bewusst stumm (BE.3), in „Baum ansehen“ Kästen zum Lesen. Gut zwei Drittel nennen Züge mitten im Satz („Lf4 vor e3. Danach e3, Sf3, c3“), die übrigen Zahlen („1,5 Bauerneinheiten“) oder Namen; eine Satzliste allein hilft nicht. Vorschlag: beim Erzeugen von repertoire.json Sätze ohne Zug und Zahl in der Mitte („fester Satz: Zug.“) bilden, dann als Datenliste in tools/stimme.mjs wie RU6_SAETZE',
  Widerlegung:'Sätze rechnet widerlegung.js aus der Engine (Material, Bauernwert mit Zahl, Zug mitten im Satz); vertont sind nur die festen Teile aus FEST. Vorschlag: Vorlagen als „fester Satz: Zug.“ (widerlegung.js, Integrator)'};
 export async function datenLuecken(has){const {texte}=await import('./zeigen-abdeckung.mjs'),T=await texte(),je={};
  for(const t of T){if(t.form=='Kofferpacken'&&/ o\d+$/.test(t.quelle))continue;// Antworten stehen auf Knöpfen

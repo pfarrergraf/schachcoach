@@ -260,7 +260,7 @@ function fzFolge(fen,fz){const c=new Chess(fen),o=[];for(const s of fz){const m=
 export async function baumAnsehen(ctx,B,{start=null}={}){stil();const {B:Br,ask,acts,talk,pause,alive,de,say}=ctx,side=B.seite,a=ansicht(B,{start});
  for(;;){Br.set(a.fen,{side,last:a.last});const n=a.notizen(),o=a.zuege(),eig=a.eigen();
   const gen=o.filter(x=>x.art=='gegner'),mein=o.find(x=>x.art=='eigen'),zw=o.filter(x=>x.art=='zweig');
-  ask(eig?`Dein Zug im Repertoire: ${de(mein.san)}.`:gen.length?'Was spielt dein Gegner?':'Hier endet der Baum.','',null);
+  ask(eig?`Dein Zug im Repertoire: ${de(mein.san)}.`:gen.length?'Was spielt dein Gegner?':'Hier endet der Baum.');
   const nt=[];if(n.luecke)nt.push(boxHTML('luecke','Diese Linie kennst du noch nicht. Lerne sie zuerst mit den Lektionen.'));
   if(n.plan)nt.push(boxHTML('plan',n.plan));
   if(n.falle)nt.push(boxHTML(n.fallenGegen?'falle-gegen':'falle',n.falle,n.fallenZuege?`<br><button data-fz="1">Falle zeigen</button>`:''));
@@ -279,7 +279,7 @@ export async function baumAnsehen(ctx,B,{start=null}={}){stil();const {B:Br,ask,
   if(x.t=='ende'){acts([]);return{id:a.id,pfad:a.pfad()}}
   if(x.t=='zug')a.vor(x.san);else if(x.t=='zurueck')a.zurueck();else if(x.t=='anfang')a.anfang();else if(x.t=='kan')a.kanonisch();
   else if(x.t=='falle'){const f=fzFolge(a.fen,n.fallenZuege);acts([]);await fzSpielen(ctx,B,a.fen,f,side);
-   say(n.fallenGegen?'So schlägt er zu. Pass auf, dass du nicht so spielst.':'So bestrafst du ihn.',n.fallenGegen?'trap':'good',null);await pause(900);Br.set(a.fen,{side,last:a.last})}}}
+   say(n.fallenGegen?'So schlägt er zu. Pass auf, dass du nicht so spielst.':'So bestrafst du ihn.',n.fallenGegen?'trap':'good');await pause(900);Br.set(a.fen,{side,last:a.last})}}}
 
 // RU.9: Zugliste nach dem Sparring (data-i = Index); Marke „Buch endet“ vor dem ersten eigenen Stockfish-Zug
 export function sparListeHTML(zl,de=deStd){if(!zl.length)return'';let o='<h3>Die Züge der Partie</h3><div class="zs" aria-label="Züge zum Antippen">';

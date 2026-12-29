@@ -36,3 +36,26 @@ test('Doku: Abschnitte Stand und bekannt, Liste lesbar; statischer Lauf über da
  const b=T.bekannt(d);assert.ok(Array.isArray(b)&&b.length>0&&b.every(k=>k.split('|').length==4));
  for(const t of ['Sparring','Zahl im Satz','npm run check','RU6_SAETZE'])assert.ok(d.includes(t),t);
  const t0=Date.now(),X=T.luecken(null);assert.ok(X.length>0&&Date.now()-t0<5000);assert.ok(X.every(x=>T.STATISCH.includes(x.art)),'ohne Satzliste nur statische Arten')});
+
+// RU.7 Teil 2: Überschriften sind kein Fließtext, Zahl im Satz zählt bei vertonten Werten 1 bis 20, einzelne Stellen mit Grund
+test('Werkzeug: Überschrift mit Tags zählt nicht, Satz je Zahl vertont ist gesprochen, STELLEN geben den Grund',()=>{
+ const X=L(`function f(){talk.innerHTML=\`<h3 class="sec"><span>Was möchtest du tun?</span></h3><b>x</b>\`}`);assert.deepEqual(X,[],'Überschrift');
+ const Z=new Set([...T.ZAHLEN.map(n=>norm(`Noch einmal ab Zug ${n}.`)),norm('Gut gespielt.')]),hz=k=>Z.has(k);
+ assert.equal(T.sprechform('Noch einmal ab Zug §. Gut gespielt.',hz),'ja');Z.delete(norm('Noch einmal ab Zug 20.'));assert.equal(T.sprechform('Noch einmal ab Zug §.',hz),'zusammengesetzt','ein Wert fehlt');
+ const S=T.luecken(null,{dateien:['baum.js'],quelle:()=>"async function baumWahl(){talk.innerHTML=`<div class=\"sub\">${n} Stellungen, bis Zug ${t}, ${f} Fallen.</div>`}"});
+ assert.equal(S.length,1);assert.match(S[0].grund,/Bericht mit Zahlen/)});
+
+// Repo: die Stellen der Spur ru sind zu (stumm, nur HTML, Sprechform), gemessen an der Satzliste von tools/stimme.mjs
+const ST=import('../tools/stimme.mjs'),HS=import('../voice.js');
+const satz=async()=>{const {TEXTE}=await ST,{hash,segments}=await HS,H=new Set(Object.values(TEXTE).flatMap(Object.keys)),has=k=>H.has(hash(k));return{has,sag:t=>segments(t,has)}};
+test('Repo: keine offene Ton-Lücke der Spur ru; TON steht in der Satzliste und im Quelltext',async()=>{const {has}=await satz(),{TON}=await import('../kette.js');
+ const offen=T.luecken(has).filter(x=>x.zustaendig=='ru'&&!x.grund);assert.deepEqual(offen.map(x=>`${x.datei}:${x.zeile} ${x.art} ${x.text.slice(0,60)}`),[]);
+ const Q=['app.js','baum.js','kette.js'].map(f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8')).join('\n');
+ for(const t of TON){assert.ok(has(norm(t)),'Satzliste: '+t);assert.ok(Q.includes(t.replace(/:$/,'')),'Quelltext: '+t)}});
+
+// Zugkarten: gesprochene Zielzeile (Lektionstitel bzw. „Dein Zug.“) und „Zug. Text des ok-Zugs“ für jede Karte des Katalogs
+test('Zugkarte: Zielzeile und ok-Texte aller Karten lassen sich sprechen',async()=>{const {sag}=await satz(),{kat,Ln}=await import('./lernen-daten.mjs');
+ const a=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8'),i=a.indexOf('const zl=k.ziel'),j=a.indexOf('ask(Ln.zielText(k)',i),{bis}=T.argumente(a,j+3);
+ const zeile=new Function('k','Ln','ask',a.slice(i,bis)+';');let n=0;const fehlt=[];
+ for(const k of kat.nach.zug){let v;zeile(k,Ln,(t,c,x)=>v=x);n++;if(!v||!sag(v))fehlt.push(v);for(const t of Object.values(k.ok||{}))if(!sag(`Sf3. ${t}`))fehlt.push(t)}
+ assert.ok(n>100);assert.deepEqual(fehlt.slice(0,5),[])});
