@@ -884,7 +884,7 @@ Nicht: Dateien von st, `folgen.js`, `zeigen.js`, `board.js` (nur lesen und benut
 - [ ] KU.3 Einbau: Eintrag „Meisterkurse“ (Liste aus `kurse/index.json`, Eröffnungen und Endspiele getrennt, Stand je Kurs), Start eines Kurses, fester Link
   `#kurs=<id>&zug=<nr>` (öffnet die App genau an der Stelle, auch beim ersten Besuch und bei schon offener App), Knopf „Link zu dieser Stelle“ (kopiert). Vorhandene
   Endspiele aus `endspiele.js` erscheinen in derselben Liste und werden nicht doppelt gebaut.
-- [ ] KU.4 Wiederholung: Fragen mit `karte:true` werden Karten in `lernen.js` (Kennung stabil, gleiche Stellung nie doppelt mit vorhandenen Zugkarten); falsche Antworten kommen früher wieder.
+- [x] KU.4 Wiederholung: Fragen mit `karte:true` werden Karten in `lernen.js` (Kennung stabil, gleiche Stellung nie doppelt mit vorhandenen Zugkarten); falsche Antworten kommen früher wieder.
   Fortschritt je Kurs (gesehen bis, Fragen richtig beim ersten Versuch) im Stand der App.
 - [ ] KU.5 Browserprüfung `tests/kurse-sicht.mjs` (Playwright wie `tests/*-sicht.mjs`): beide Probekurse bei 390×800, 412×790 und 1280×800, hell und dunkel, je ein Bild von Film, Frage,
   falscher Antwort mit Widerlegung, Selberspielen und Link-Einstieg; Bilder ansehen (nichts überlappt, Text ohne Scrollen lesbar, Brett nicht verdeckt). Pfade der Bilder im Status.

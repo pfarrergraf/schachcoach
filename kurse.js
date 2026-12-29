@@ -71,8 +71,8 @@ export function texte(K,{sprueche}={}){const o=[];for(const T of K.teile){for(co
  return[...new Set(o.filter(t=>typeof t=='string'&&t.trim()))]}
 
 // Wiederholungskarten aus Fragen mit karte:true. id stabil über Kurs, Stellung und Zug.
-// merk = Kennung des Merkspruchs (oder der alte Satz).
-export const karten=K=>bilder(K).filter(b=>b.frage?.karte).map(b=>{const m=zug(b.fen,ohne(b.frage.m));return{id:`kurs|${K.id}|${epd(b.fen)}|${m.san}`,kurs:K.id,nr:b.nr,fen:b.fen,seite:b.frage.seite,san:m.san,q:b.frage.q,t:b.frage.t,merk:K.merksatz}});
+// merk = Kennung des Merkspruchs (oder der alte Satz); h, ok, w aus der Frage, damit die Karte ohne den Kurs erklären kann (lernen.js, KU.4).
+export const karten=K=>bilder(K).filter(b=>b.frage?.karte).map(b=>{const m=zug(b.fen,ohne(b.frage.m));return{id:`kurs|${K.id}|${epd(b.fen)}|${m.san}`,kurs:K.id,art:K.art,nr:b.nr,fen:b.fen,seite:b.frage.seite,san:m.san,q:b.frage.q,t:b.frage.t,merk:K.merksatz,...b.frage.h?{h:b.frage.h}:{},...b.frage.ok?{ok:b.frage.ok}:{},...b.frage.w?{w:b.frage.w}:{}}});
 
 // Fester Link: #kurs=<id>&zug=<nr> (nr fehlt: 1); ausLink liefert {id, nr} oder null (zug fehlt: 1)
 export const link=(K,nr=1)=>`#kurs=${encodeURIComponent(K.id??K)}&zug=${nr}`;

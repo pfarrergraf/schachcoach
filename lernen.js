@@ -11,8 +11,8 @@ const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.lengt
 const rnd=(r,a)=>a[Math.floor(r()*a.length)];
 // Stellschrauben an einer Stelle. Dauer in Sekunden (Startwerte geschätzt, werden aus Messwerten ersetzt).
 export const P={retention:.9,maxS:180,leiter:[1,3,7,21,60],reserve:.08,
- prior:{zug:10,fehler:35,taktik:40,sicher:8,endspiel:120,blitz:90,lektionszug:15,lektionbasis:30},
- zeit:{zug:[2,8],fehler:[8,45],sicher:[3,12],endspiel:[0,1e9]},   // [leicht unter, schwer über] Sekunden
+ prior:{zug:10,fehler:35,taktik:40,sicher:8,endspiel:120,blitz:90,lektionszug:15,lektionbasis:30,kurs:15},
+ zeit:{zug:[2,8],kurs:[3,15],fehler:[8,45],sicher:[3,12],endspiel:[0,1e9]},   // [leicht unter, schwer über] Sekunden
  limits:[10,7,5],logMax:1200,seenMax:3000,
  uhren:{'3+2':[3,2],'5+3':[5,3],'10+5':[10,5],'15+10':[15,10]}};
 export const FOKUS_BENJAMIN=['Italienisch und Evans-Gambit (Weiß)','Londoner System (Weiß)','Caro-Kann (Schwarz)','Slawisch (Schwarz)','Sizilianisch'];
@@ -85,7 +85,27 @@ export function katalog({lessons=[],pfad=null,puzzles=[],book=null,human=null,en
  const wertung=[...nach.taktik].sort((a,b)=>a.rating-b.rating);
  return{karten,nach,lek,wertung,lessons,pfad:pfad||lessons,
   zaehle(){const z={};for(const t in nach)z[t]=nach[t].length;z.falle=nach.sicher.filter(k=>k.urteil=='falle').length;z.sicherAusLoesung=nach.sicher.filter(k=>k.quelle=='loesung').length;z.sicherAusBuch=nach.sicher.filter(k=>k.quelle=='buch').length;z.sicherAusPartien=nach.sicher.filter(k=>k.quelle=='partien').length;z.mehrdeutig=nach.zug.filter(k=>k.mehrdeutig).length;z.positionen=new Set(nach.zug.map(k=>k.epd)).size;return z}}}
-export const karteAus=(kat,stand,id)=>kat.karten.get(id)||(stand.karten[id]?.fen?{id,typ:stand.karten[id].typ,fen:stand.karten[id].fen,san:stand.karten[id].san,seite:stand.karten[id].fen.split(' ')[1],best:stand.karten[id].best,motiv:stand.karten[id].motiv,art:stand.karten[id].art}:null);
+export const karteAus=(kat,stand,id)=>kat.karten.get(id)||(stand.karten[id]?.typ=='kurs'?kursAus(stand,id):null)||(stand.karten[id]?.fen?{id,typ:stand.karten[id].typ,fen:stand.karten[id].fen,san:stand.karten[id].san,seite:stand.karten[id].fen.split(' ')[1],best:stand.karten[id].best,motiv:stand.karten[id].motiv,art:stand.karten[id].art}:null);
+
+// ---------- Meisterkurse (KU.4). Karten kommen aus Ku.karten(K) (Fragen mit karte:true), der Kurs wird erst beim Abspielen geladen;
+// darum trägt der Stand die Karte selbst (fen, san, Frage, Erklärung, ok, w). Gleiche Stellung nie doppelt: steht dort schon eine
+// Zugkarte (Katalog) oder eine Kurskarte eines anderen Kurses, zählt die Antwort für diese bzw. bringt sie bei einem Fehler früher.
+// Fortschritt je Kurs in stand.ku[id] = {bis: gesehen bis Schritt nr, r: {nr: 1|0 richtig beim ersten Versuch im letzten Durchgang}}.
+const KURS_FELD=['kurs','art','nr','fen','san','seite','q','t','h','merk','ok','w'];
+function kursAus(stand,id){const c=stand.karten[id];if(!c?.fen)return null;const k={id,typ:'kurs',seite:c.fen.split(' ')[1]};for(const f of KURS_FELD)if(c[f]!=null)k[f]=c[f];return k}
+const kursP=(stand,id)=>(stand.ku??={})[id]??={bis:0,r:{}};
+export function kursGesehen(stand,id,nr){const p=kursP(stand,id);if(!(nr>p.bis))return false;p.bis=nr;return true}
+// e = Ergebnis einer Frage aus kurse-lauf.js ({nr, fehl, tipp, erst, geloest}); k = Karte aus Ku.karten(K) zu dieser Frage oder null
+export function kursFrage(stand,kat,id,e,k=null,{jetzt=Date.now()}={}){kursP(stand,id).r[e.nr]=e.erst?1:0;if(!k?.fen)return null;
+ const heute=tag(jetzt),g=e.erst?3:e.geloest?2:1,ep=epd(k.fen),frueh=c=>{if(c&&g==1)c.f=Math.min(c.f??heute,heute+1)};
+ const z=kat?.nach?.zug?.find(x=>x.epd==ep);if(z){frueh(stand.karten[z.id]);return{id:z.id,zug:true}}
+ const kid=Object.keys(stand.karten).find(i=>i.startsWith('kurs|')&&stand.karten[i].fen&&epd(stand.karten[i].fen)==ep)||k.id;let c=stand.karten[kid];
+ if(c&&c.f>heute){frueh(c);return{id:kid}}   // schon geplant (etwa Film zweimal am Tag): nur ein Fehler holt sie vor
+ if(!c){c=stand.karten[kid]={typ:'kurs'};for(const f of KURS_FELD)if(k[f]!=null)c[f]=k[f]}
+ return{id:kid,...antwort(stand,kursAus(stand,kid),{ok:!!e.geloest,tipp:!!e.tipp,fehl:e.fehl||0,note:g,jetzt})}}
+// Stand eines Kurses für die Liste: gesehen bis, Anteil (mit anzahl = Ku.anzahl(K)), Fragen richtig beim ersten Versuch / beantwortet
+export function kursStand(stand,id,{anzahl=null}={}){const p=stand.ku?.[id];if(!p)return null;const r=Object.values(p.r);
+ return{bis:p.bis,anteil:anzahl?Math.min(1,p.bis/anzahl):null,richtig:r.filter(Boolean).length,beantwortet:r.length}}
 
 // ---------- Spielstand
 // Version 2 (TE.1): Antworten tragen Karte, Tipp, Fehlversuche, Kompetenz und erste Begegnung. Ältere Einträge bleiben unverändert stehen.

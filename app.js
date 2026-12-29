@@ -932,7 +932,7 @@ function jetzt(){const f=(PF?`<p class="soft" role="alert" style="margin:20px 16
 function planListe(){const p=PS();if(!p)return'';const n=S.pn||10,l=PL.s.slice(0,n);return`<h3 class="sec">Dein Plan zu 2000</h3>${PL.s.length>10?`<div class="seg" id="pn" role="group" aria-label="Länge des Plans" style="margin-top:0">${[10,20,50,100].filter(x=>x<=PL.s.length||x==10).map(x=>`<button data-n="${x}" aria-pressed="${n==x}" class="${n==x?'on':''}">${x}</button>`).join('')}</div>`:''}<div class="list" style="margin-top:12px">${l.map((s,i)=>`<details class="${p.done[s.t]?'ok':''}"><summary><span>${i+1}. ${esc(s.t)}</span></summary><p>${esc(s.d||'')}</p>${s.w?`<p class="soft">Warum: ${esc(s.w)}</p>`:''}${p.done[s.t]?`<button data-auf="${i}">Wieder öffnen</button>`:`${stand(i)[2]?`<p class="soft">Stand: ${esc(stand(i)[2])}</p>`:''}<div class="kn">${TUN[s.x[0]]?`<button class="p" data-w="${i}">${TUN[s.x[0]]}</button>`:''}<button data-ok="${i}">Abhaken</button></div>`}</details>`).join('')}</div>
  ${PL.blick?.length?`<h3 class="sec">Fünf Blicke auf dein Spiel</h3><div class="list">${PL.blick.map(b=>`<details><summary><span>${esc(b.t)}</span></summary>${b.p.map(x=>`<p>${esc(x)}</p>`).join('')}</details>`).join('')}</div>${PL.hin?`<p class="soft" style="margin:8px 16px 0;font-size:13px">${esc(PL.hin)}</p>`:''}`:''}`}
 // ---------- Geführte Einheit (Planer: lernen.js)
-const LBL={coach:'Coach-Partie',kapitel:'Kapitel',plan:'Plan',blitz:'Musterblitz',zug:'Wiederholung',fehler:'Dein Fehler',taktik:'Taktik',sicher:'Sicher oder Falle?',endspiel:'Endspiel',lektion:'Neue Lektion',kette:'Eröffnungslinie',baum:'Sparring'};
+const LBL={coach:'Coach-Partie',kapitel:'Kapitel',plan:'Plan',blitz:'Musterblitz',zug:'Wiederholung',fehler:'Dein Fehler',taktik:'Taktik',sicher:'Sicher oder Falle?',endspiel:'Endspiel',lektion:'Neue Lektion',kette:'Eröffnungslinie',baum:'Sparring',kurs:'Wiederholung: Meisterkurse'};
 const lbl=it=>it.typ=='plan'?it.t:it.typ=='baum'?(it.art=='zwilling'?'Ähnliche Stellungen':`Sparring ${Bm.FARBNAME[it.farbe]}`):LBL[it.typ];
 const fokus=()=>{const g=[...new Set(LESSONS.map(l=>l.group))].filter(inRep);return g.length?g:null};
 function planNeu(){LZ.th=S.th;const g=Pr.gewichte(Pr.profil(),extraDenk()),mins=budget()/60,ps=planSchritte(mins),ks=kurSchritte(Math.max(0,mins-ps.reduce((a,x)=>a+x.sek,0)/60)),p=Ln.plane(LZ,K,{minuten:mins,fokus:fokus(),taktikzahl:S.r,schritte:[...ps,...ks],...(g?{fehlerGewicht:g.fehler,haeufigsterDenkfehler:g.haeufigster}:{})})
@@ -955,9 +955,9 @@ async function stepItem(it,se){if(it.typ=='kapitel'){const t0=Date.now();await k
   if(v=='l'){const t1=Date.now();await Kt.kettenLauf(ctxK(),it.linie,{block:S.kblock||5});alive();se.zugabe((Date.now()-t1)/1e3);await choose([['Weiter','x',1]]);alive()}return{}}
  if(it.typ=='lektion'){const r=await lesson(LESSONS.find(l=>l.id==it.lektion));se.zugabe(r?.sek||0);return{}}
  const k=K.karten.get(it.id)||Ln.karteAus(K,LZ,it.id);if(!k)return{};let res;globalThis.scKarte=k;globalThis.scN=(globalThis.scN||0)+1;   // Prüfhaken für Browsertests
- if(it.typ=='zug'){res=await zugKarte(k);alive();const m=res.zug&&Wl.zug(k.fen,res.zug);if(m)await richtigZeig(k.fen,m,{back:{fen:m.after,last:m},urteil:false,eintrag:res.eintrag,c:res.idee.c})}else if(it.typ=='fehler')res=await mistake(k);else if(it.typ=='sicher')res=await sicherKarte(k);
+ if(it.typ=='zug'){res=await zugKarte(k);alive();const m=res.zug&&Wl.zug(k.fen,res.zug);if(m)await richtigZeig(k.fen,m,{back:{fen:m.after,last:m},urteil:false,eintrag:res.eintrag,c:res.idee.c})}else if(it.typ=='fehler')res=await mistake(k);else if(it.typ=='sicher')res=await sicherKarte(k);else if(it.typ=='kurs')res=await kursKarte(k);
  else if(it.typ=='taktik')res=await puzzle(null,[k.pid,k.fen,k.zuege.join(' '),k.rating,k.themen]);else if(it.typ=='endspiel')res=await ending(ENDSPIELE.find(e=>e.id==k.eid));
- alive();if(!res)return{};const a=se.antwort(it,res);if(a&&['zug','fehler','endspiel'].includes(it.typ))say(`${NOTE[a.note]}. ${wann(a)}`,'stat',null);return res}
+ alive();if(!res)return{};const a=se.antwort(it,res);if(a&&['zug','fehler','endspiel','kurs'].includes(it.typ))say(`${NOTE[a.note]}. ${wann(a)}`,'stat',null);return res}
 const inRep=g=>S.rep?!!S.rep[g]:REP.includes(g);
 const gname=g=>g.replace(/ \((Weiß|Schwarz)\)$/,'');
 function setRep(g,v){S.rep??=Object.fromEntries([...new Set(LESSONS.map(l=>l.group))].map(x=>[x,REP.includes(x)]));S.rep[g]=v;save()}
@@ -1283,10 +1283,23 @@ if('serviceWorker'in navigator&&isSecureContext){const alt=navigator.serviceWork
 // KU.2: Meisterkurs über den festen Link #kurs=<id>&zug=<nr>, auch beim ersten Besuch und bei offener App. Abspieler und Kurs werden erst hier
 // nachgeladen (nicht in der Startliste); der Link verschwindet aus der Adresse, damit Zurück nicht wieder in den Kurs führt
 // a = alive dieses Laufs (nicht das jeweils aktuelle): ein neuer Link bei offener App beendet den alten Film
+// KU.4: lernen() lädt den Lernstand nebenher (kein Warten beim Link-Einstieg); stelle und frage schreiben Fortschritt und Karten hinein, sobald er da ist
 function kursStart(id,ab=1){start('Meisterkurs',async()=>{const a=alive,[Kl,Ku]=await Promise.all([import('./kurse-lauf.js'),import('./kurse.js')]),K=await load('kurse/'+id+'.json').catch(()=>null);a();
- if(!K?.teile)throw new Error('Diesen Kurs gibt es nicht.');$('#title').textContent=K.titel;const W=await load('kurse/'+id+'.wert.json').catch(()=>null);a();
+ if(!K?.teile)throw new Error('Diesen Kurs gibt es nicht.');$('#title').textContent=K.titel;const W=await load('kurse/'+id+'.wert.json').catch(()=>null);a();lernen().catch(()=>{});const KK=Ku.karten(K);
  for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:f=>wert(f?Ku.wertVon(W,f):null),
+   stelle:nr=>{if(LZ&&Ln.kursGesehen(LZ,id,nr))Ln.speichern(LZ)},frage:e=>{if(!LZ)return;Ln.kursFrage(LZ,kurKat(),id,e,KK.find(k=>k.nr==e.nr)||null);save()},
    engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best}},K,{ab});a();ab=1;
   const v=await choose([['Noch einmal','w',1],['Fertig','x']]);a();if(v=='x')return tab('lessons')}})}
-const kursLink=()=>{const m=/^#kurs=([a-z0-9-]+)(?:&zug=(\d+))?$/.exec(location.hash);if(!m)return;try{history.replaceState(null,'',location.pathname+location.search)}catch{}kursStart(m[1],+(m[2]||1))};
+const kurKat=()=>K;   // der Katalog (in kursStart verdeckt K den Kurs)
+// Wiederholungskarte aus einem Meisterkurs (Ln.kursFrage): Frage des Kurses, Zug auf dem Brett; ok zählt als richtig, w nennt den Grund;
+// nach zwei Fehlversuchen Tipp (der Tipp der Frage, sonst das Startfeld), nach dem dritten die Lösung mit Erklärung
+async function kursKarte(k){const side=k.seite,ohne=x=>String(x).replace(/[!?]+$/,'').replace(/[+#]$/,''),fd=(o,m)=>Object.entries(o||{}).find(([x])=>ohne(x)==ohne(m))?.[1],t0=performance.now();let tipp=false,fehl=0,sek=null;
+ const zt=()=>{tipp=true;if(k.h)say(`Tipp: ${k.h}`,'stat');else B.hint(new Chess(k.fen).move(k.san).from)};B.set(k.fen,{side});ask(k.q||'Dein Zug.');
+ for(;;){acts([['Tipp',zt]]);const{m}=await input(side);alive();acts([]);sek??=(performance.now()-t0)/1e3;const ja=ohne(m.san)==ohne(k.san),ok=ja?null:fd(k.ok,m.san);
+  if(ja||ok){ask('');if(ok)say(`${de(m.san)}. ${ok}`,'good');say(`${de(k.san)}. ${k.t||'Richtig.'}`,ja?'good':'');return{ok:!fehl,tipp,fehl,sek}}
+  fehl++;const w=fd(k.w,m.san);say(w?[].concat(w)[0]:`${de(m.san)} ist es nicht.`,'trap');
+  if(fehl>=3){const c=new Chess(k.fen),z=c.move(k.san);B.set(c.fen(),{side,last:z});say(`${de(k.san)}. ${k.t||''}`.trim());return{ok:false,tipp,fehl,sek}}
+  if(fehl==2)zt();await pause(900);alive();B.set(k.fen,{side})}}
+// Präfix '#kurs=' prüfen, das Format liest Ku.ausLink (eine Quelle mit Ku.link)
+const kursLink=async()=>{if(!location.hash.startsWith('#kurs='))return;const p=(await import('./kurse.js')).ausLink(location.hash);try{history.replaceState(null,'',location.pathname+location.search)}catch{}if(p)kursStart(p.id,p.nr)};
 kursLink();addEventListener('hashchange',kursLink);
