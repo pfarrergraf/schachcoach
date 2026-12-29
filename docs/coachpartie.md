@@ -414,11 +414,11 @@ Gelernt wird der Zug, der zum Plan passt; Stockfish prüft den Plan, es ersetzt 
 - **Sparring und Musterkarten** (`baum.js`, `abwaegenUeben(ctx, A, zug, {rng, last})` in `coachpartie-lauf.js`, nur Stellungen
   der Tafel, `Co.abwaegung(fen, {}, Repertoire-Zug)`): Plan- und stärkerer Zug zählen beide als richtig (`s.antworte(san, {auch})`,
   keine Karte als Fehler, kein „Gesucht war …“). Urteil wie in der Coach-Partie (Planzug: „Das ist dein Plan.“ und der zweite
-  Satz der Tafel; stärkerer Zug: „Dein Plan ist … Beide Züge sind richtig.“ und was er bringt), dann `abwaegenZeigen`. „Mit d3
+  Satz der Tafel; stärkerer Zug: „Das ist der beste Zug.“, „Dein Plan ist … Beide Züge sind richtig.“ und was er bringt), dann `abwaegenZeigen`. „Mit d3
   weiter“: der Baum bzw. die Karte geht mit dem Planzug weiter. „Mit Db3 weiter“: Db3 steht auf dem Brett, „Spiel von hier aus
   selbst weiter. Der Coach antwortet.“, du spielst die eigenen Züge der Folge der Tafel selbst (der Coach antwortet mit ihr; ein
-  anderer Zug: „Hier spielst du …“ und der Zug der Folge), „Genug probiert. Zurück zur Stelle.“, dann geht der Baum mit dem
-  Planzug weiter (nach dem stärkeren Zug kennt der Baum keine Stellung; die Coach-Partie spielt dort frei weiter). Keine neuen
+  anderer Zug: „Hier spielst du …“ und der Zug der Folge), „Genug probiert. Zurück zur Stelle.“, das Brett steht wieder an der
+  Stelle, „Hier spielst du d3.“, dann geht der Baum mit dem Planzug weiter (nach dem stärkeren Zug kennt der Baum keine Stellung; die Coach-Partie spielt dort frei weiter). Keine neuen
   festen Sätze. Im Sparring liegt 4…Lg4 auf dem Nebenzug 1.e4 (Zweig „alt“ oder „zufall“).
 - **Vertiefung:** „Weg ausspielen“ ist eine Coach-Partie (`coachLauf`), die Abwägung läuft dort von selbst; „Zur Auswahl“ steht
   in jeder Knopfzeile daneben (drei Antworten und „Zur Auswahl“ als Reihe) und verlässt auch die Abwägung sauber.

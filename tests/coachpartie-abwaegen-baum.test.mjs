@@ -49,7 +49,7 @@ test('Sparring: Db3 an 4…Lg4 ist richtig; mit Db3 weiter spielt die Folge selb
  const r=await Bm.baumSparring(A.ctx,B,{rng:()=>0});const S=A.gesagt(),t=S.map(x=>x.t);
  for(const x of S)assert.doesNotMatch(x.t,ENGLISCH,x.t);
  // Urteil: Plan im ersten Satz, dann was Db3 bringt; nichts doppelt
- const p=t.indexOf(Co.fuell(Co.FEST.planStark,{plan:'d3'}));assert.ok(p>=0,t.join('\n'));assert.equal(t[p+1],D(T.bringt));assert.equal(t.filter(x=>x==D(T.bringt)).length,1);
+ const p=t.indexOf(Co.fuell(Co.FEST.planStark,{plan:'d3'}));assert.ok(p>0,t.join('\n'));assert.equal(t[p-1],Co.FEST.bester);assert.equal(t[p+1],D(T.bringt));assert.equal(t.filter(x=>x==D(T.bringt)).length,1);
  // die Folge selbst: Lxf7+ richtig, Da4 statt Da3 -> der Coach zeigt Da3, Dxa5 richtig; dann zurück zur Stelle
  const L=A.log,j=L.findIndex(x=>x.art=='say'&&x.t==Co.FEST.selbst);assert.ok(j>0);
  assert.deepEqual(L.slice(j).filter(x=>x.art=='input').map(x=>x.san).slice(0,3),['Bxf7+','Qa4','Qxa5']);
@@ -58,7 +58,10 @@ test('Sparring: Db3 an 4…Lg4 ist richtig; mit Db3 weiter spielt die Folge selb
  assert.ok(L.some(x=>x.art=='choose'&&x.k[0]==KNOPF.stelle&&x.k.length==1));
  // gezählt wie der Repertoire-Zug, kein Fehler; danach steht d3 auf dem Brett (der Baum geht weiter)
  assert.equal(r.richtig,r.gesamt);assert.deepEqual(r.fehler,[]);assert.ok(!t.some(x=>/Gesucht war|Gut, aber/.test(x)));
- const k=L.findIndex(x=>x.art=='say'&&x.t==Co.FEST.selbstEnde);assert.ok(L.slice(k).some(x=>x.art=='set'&&epd(x.fen)==epd(fen(PFAD.join(' ')+' d3'))))});
+ // zurück zur Stelle, der Planzug wird genannt, erst dann steht d3 auf dem Brett
+ const k=L.findIndex(x=>x.art=='say'&&x.t==Co.FEST.selbstEnde),h=L.findIndex((x,i)=>i>k&&x.art=='say'&&x.t=='Hier spielst du d3.'),
+  d3=L.findIndex((x,i)=>i>k&&x.art=='set'&&epd(x.fen)==epd(fen(PFAD.join(' ')+' d3')));
+ assert.ok(h>k&&d3>h,'Planzug genannt vor dem Brett nach d3');assert.ok(L.slice(k,h).some(x=>x.art=='set'&&epd(x.fen)==epd(F)),'Brett zurück an der Stelle')});
 
 test('Sparring: s.antworte zählt den zweiten richtigen Zug (auch) wie den Repertoire-Zug',()=>{
  const s=Bm.sparring(zu(BW,PFAD),{rng:()=>0});let x;for(let g=0;g<20;g++){x=s.schritt();if(x.art=='du'&&epd(x.fen)==epd(F))break;if(x.art=='du')s.antworte(x.soll)}
@@ -69,7 +72,14 @@ test('Musterkarte an 4…Lg4: Db3 ist richtig, Abwägung, mit d3 weiter erklärt
  const B={...BW,muster:[{id:'t-lg4',t:'Titel',x:'Text',pfad:PFAD.join(' '),fz:['d3','h6']}]};
  for(const [z,w] of [['Qb3','plan'],['d3','plan']]){const A=attrappe(B,{zug:()=>z,knopf:l=>l.some(y=>y[0]==knopf('plan'))?w:undefined});
   const r=await Bm.musterLauf(A.ctx,B,{id:'t-lg4',rng:()=>0});assert.equal(r.gefragt,1);assert.equal(r.richtig,1,z);
-  const S=A.gesagt(),t=S.map(x=>x.t);pruefeSaetze(S);assert.ok(t.includes(Co.FEST.abwFrage),z);assert.ok(t.includes(D(T.grund)))}});
+  const S=A.gesagt(),t=S.map(x=>x.t);pruefeSaetze(S);assert.ok(t.includes(Co.FEST.abwFrage),z);assert.ok(t.includes(D(T.grund)))}
+ // mit Db3 weiter: die Folge selbst, zurück, „Hier spielst du d3.“, dann erklärt die Karte den Planzug weiter (Brett nach d3)
+ const nach=s=>epd(fen(PFAD.join(' ')+' '+s)),Z={[epd(F)]:'Qb3',[nach('Qb3 Na5')]:'Bxf7+',[nach('Qb3 Na5 Bxf7+ Ke7')]:'Qa3',[nach('Qb3 Na5 Bxf7+ Ke7 Qa3 Kxf7')]:'Qxa5'};
+ const A=attrappe(B,{zug:f=>Z[epd(f)],knopf:l=>l.some(y=>y[0]==knopf('stark'))?'stark':undefined});
+ const r=await Bm.musterLauf(A.ctx,B,{id:'t-lg4',rng:()=>0});assert.equal(r.richtig,1);const L=A.log,t=A.gesagt().map(x=>x.t);
+ assert.deepEqual(L.filter(x=>x.art=='input').map(x=>x.san),['Qb3','Bxf7+','Qa3','Qxa5']);assert.ok(!t.some(x=>x.startsWith('Hier spielst du D')),'alle Züge der Folge richtig');
+ const k=L.findIndex(x=>x.art=='say'&&x.t=='Hier spielst du d3.');assert.ok(k>L.findIndex(x=>x.art=='say'&&x.t==Co.FEST.selbstEnde));
+ assert.ok(L.slice(k).some(x=>x.art=='set'&&epd(x.fen)==nach('d3')),'die Karte geht mit d3 weiter')});
 
 // Vertiefung „Ausspielen“: coachLauf setzt abwaegen; Notation und Knopfzeilen über den Kontext der Vertiefung (S.fremd: de, „Zur Auswahl“)
 import * as Vl from '../vertiefung-lauf.js';

@@ -88,10 +88,10 @@ export async function abwaegenZeigen(ctx,A,opt={}){const {B:Br,choose,alive}=ctx
 // CO.11 (b) in Sparring und Musterkarten (baum.js, ohne Runde): zug = eigener Zug, Plan- oder stärkerer Zug von A (mit Tafel). Zuerst das Urteil
 // wie in der Coach-Partie (Plan im ersten Satz), dann abwaegenZeigen. „Mit {stark} weiter“: der stärkere Zug steht auf dem Brett, du spielst
 // die eigenen Züge seiner Folge selbst (der Coach antwortet mit der Folge; ein anderer Zug: der Coach zeigt den Zug der Folge), dann zurück zur
-// Stelle; Baum bzw. Karte gehen mit dem Planzug weiter (nach dem stärkeren Zug kennt der Baum keine Stellung). Feste Sätze: FEST.selbst,
-// selbstEnde. opt = {rng, last (letzter Zug vor der Stelle)} -> {wahl:'plan'|'stark', gefragt, richtig (Züge der Folge)}
+// Stelle, der Planzug wird genannt („Hier spielst du d3.“); Baum bzw. Karte gehen mit ihm weiter (nach dem stärkeren Zug kennt der Baum keine
+// Stellung). Feste Sätze: FEST.selbst, selbstEnde. opt = {rng, last (letzter Zug vor der Stelle)} -> {wahl:'plan'|'stark', gefragt, richtig (Züge der Folge)}
 export async function abwaegenUeben(ctx,A,zug,opt={}){const {B:Br,ask,acts,choose,pause,alive}=ctx,{sag}=aufbau(ctx,{}),T=A.text,side=A.fen.split(' ')[1];
- const kopf=zug==A.plan?[Co.FEST.plan,T.mehr]:[Co.fuell(Co.FEST.planStark,{plan:A.plan}),T.bringt];for(const t of kopf)sag(t,'good');
+ const kopf=zug==A.plan?[Co.FEST.plan,T.mehr]:[Co.FEST.bester,Co.fuell(Co.FEST.planStark,{plan:A.plan}),T.bringt];for(const t of kopf)sag(t,'good');
  const wahl=await abwaegenZeigen(ctx,A,{sag,schon:kopf.join(' '),rng:opt.rng,last:opt.last});let gefragt=0,richtig=0;
  if(wahl!='stark')return{wahl,gefragt,richtig};
  const c=new Chess(A.fen),m0=c.move(A.stark);Br.set(c.fen(),{side,last:m0});sag(Co.FEST.selbst);
@@ -101,7 +101,8 @@ export async function abwaegenUeben(ctx,A,zug,opt={}){const {B:Br,ask,acts,choos
   const r=await ctx.input(side);alive();Br.can=null;acts([]);ask('');
   if(r?.m?.san==m.san)richtig++;else sag(Co.fuell(Co.FEST.zeigen,{best:m.san}),'trap');
   c.move(m.san);Br.set(c.fen(),{side,last:m})}
- await pause(600);alive();sag(Co.FEST.selbstEnde);await choose([[KNOPF.stelle,1,1]]);alive();return{wahl,gefragt,richtig}}
+ await pause(600);alive();sag(Co.FEST.selbstEnde);await choose([[KNOPF.stelle,1,1]]);alive();
+ Br.set(A.fen,{side,last:opt.last??null});sag(Co.fuell(Co.FEST.zeigen,{best:A.plan}));return{wahl,gefragt,richtig}}
 
 // die Angebote der Zeile ohne „Weiter“; „Andere Variante“ nur, wenn der Gegner vorher auch anders spielen konnte
 const angebote=(stelle,q)=>{const g=stelle.gegner,hatAndere=!!g&&Co.gegnerKandidaten(g.fen,q,{farbe:stelle.farbe,system:stelle.system}).some(x=>x.san!=g.san);
