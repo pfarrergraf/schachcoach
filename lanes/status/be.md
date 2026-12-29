@@ -726,7 +726,24 @@ darauf angepasst; `app.js` blieb unverändert.
   bei Bedarf). Gate nach Merge von main grün: 1066 Tests, check.mjs in Ordnung.
 - Ton: `tools/stimme.mjs` sammelt die Folgen schon je id (6a4aa02); die neuen Sätze brauchen einen Tonlauf für die `vr-…`-Pakete.
 
+## BE.35 – Vorführung im Takt der Stimme (2560d69, 07d9600, bereit f229509)
+
+- `voice.js`: `segments(text, has, at)` füllt optional `at` mit der Zeichenposition jedes Clips im Text (Rückgabe, `speak`, `norm`
+  unverändert; zusammengefasste Sätze ein Clip, eine Position; Zug am Satzanfang, Rest danach eigene Position). `pump` meldet vor
+  jedem Clip `opt.onseg?.(text, pos)` und danach bzw. beim Überspringen (fehlender Clip, Paket fehlt) `pos = text.length`.
+- `app.js` `vorfuehren`: Spricht die Stimme den gezeigten Text (`d.v === d.t`, `L.ton`), wechselt der Satz auf dem Brett erst, wenn sie
+  beim nächsten Satz ist, und springt vor, wenn sie voraus ist (nur vorwärts). Züge innerhalb eines Satzes behalten ihre Zeit (ein
+  Signal unterbricht ihren Takt nicht). Ohne Signal (Ton aus, Gerät ohne Clips, Text zu Ende, `hush`, Text ≠ gesprochener Text)
+  bleibt die geschätzte Dauer; verstummt die Stimme, ohne den Text zu beenden, fällt die Vorführung auf die Schätzung zurück.
+  Die Meldungen liegen je Text mit laufender Nummer (`zgSt`, höchstens 30); eine Vorführung zählt nur Meldungen nach ihrem `vorZeig`
+  (also nach dem `talk` dazu) – sonst hing eine Blase an der Stimme der nächsten bzw. sprang nach erneutem Abspielen auf eine alte
+  Position (beides mit Test nachgestellt, dann behoben). Das Ende wartet nur noch, bis dieser Text gesprochen ist.
+- Verdrahtung `V.opt.onseg=…` steht vor `const vo=` (außerhalb der Ausschnitte, die Tests der Spuren zg und te aus app.js ziehen).
+- Tests (`tests/be.test.mjs`, BE.35): Positionen; Attrappe für Audio, fetch und Blob-URLs, Clipdauer = Bytes/Tempo: Meldungen und
+  Zeiten bei Tempo 1, 1,5 und 2; Brett folgt der Stimme (Abstand ≤ 30 ms, Schätzung bewusst falsch gesetzt); Stimme voraus; ohne
+  Signal Schätzung geteilt durch Tempo; fehlender Clip; zwei Blasen nacheinander; erneutes Abspielen nach `hush`.
+
 ## Nächster Schritt
 
-BE.34 fertig, bereit d8827e1. Nächster Punkt: BE.35 (Vorführung im Takt der Stimme: `voice.js` meldet `opt.onseg?.(text, pos)`
-beim Start jedes Clips, `app.js` nutzt das statt der geschätzten Dauer). Vorher main hereinholen, mit der Spur zg abstimmen.
+BE.35 fertig, bereit f229509 (Merge mit main, Gate grün: 1080 Tests, check.mjs in Ordnung). Nächster Punkt: BE.36 (erzeugte Folgen
+erklären, nicht nur zählen; Teile a–g im Punkt). Vorher main hereinholen.
