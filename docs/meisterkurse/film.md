@@ -18,11 +18,11 @@ die Übersicht sucht keine Videos und lädt vor dem Abspielen keine Videodatei.
 
 Prüfung: `node --test tests/kurs-seite*.test.mjs`. Der Browser prüft auf einem eigenen freien Loopback-Port bei 390×800 und
 1280×800 jeweils hell/dunkel, Kursadresse, Kopfmetadaten, Links, Videoregeln, HTML als Text,
-leere Liste, fehlenden/ungültigen Index und unbekannte Kennung. Testdaten kommen ausschließlich
-vom begrenzten Testserver; sie werden nie als Produktionsindex geschrieben. Acht Screenshots unter
-`/tmp/schachcoach-kurse/film/kf-seitentest/{handy,desktop}.{light,dark}[.kurs].png`.
-Beide KF-Browserabnahmen warten bei belegtem Port höchstens 20 Sekunden aufeinander; sie weichen
-nicht auf einen anderen Port aus. Kein zusätzliches Paket nötig.
+leere Liste, fehlenden/ungültigen Index, unbekannte Kennung, Gruppe Muster, Merkspruch und Stufenfilter. Testdaten kommen ausschließlich
+vom begrenzten Testserver; sie werden nie als Produktionsindex geschrieben. Zwölf Screenshots unter
+`/tmp/schachcoach-kurse/film/kf-seitentest/{handy,desktop}.{light,dark}[.kurs|.stufe].png`.
+Beide KF-Browserabnahmen lauschen auf einem freien Loopback-Port (`listen(0)`), parallele Gates stören
+sich nicht. Kein zusätzliches Paket nötig.
 
 ## Metadaten (KF.3)
 
@@ -69,10 +69,44 @@ Es wird nichts hochgeladen.
 Prüfung mit synthetischen Kursen und Zeitleisten: `node --test tests/kurs-film-meta.test.mjs`.
 Der Renderablauf und die Bildabnahme stehen unten. Seit KF.5 verwendet der Renderer die KU-Kurse.
 
+## Kern, Tafeln und Dauer (KF.6)
+
+Das Video zeigt den **Kern**: quer `kurse.kern(K)`, hochkant `kurse.kurz(kurse.kern(K))`. Teile mit `tiefer:true`
+fehlen; an ihrer Stelle stehen genau **zwei Sekunden** „Vertiefung für Stufe <n>: Link in der Beschreibung“ auf dem
+letzten Brett davor. Hochkant nur, wenn der Kurs keine `kurzfassung` hat (eine Kurzfassung enthält nie
+Vertiefungsteile, `kern` entfernt sie daraus). Schrittnummern bleiben die des
+ganzen Kurses (Links und App spielen den ganzen Kurs).
+
+- **Merkspruch** als Schlusstafel, genau **drei Sekunden**, quer und hochkant: Text aus `kurse/merksprueche.json`
+  über `merksatz` (Kennung). Fehlt er, gibt es keine Tafel und einen Hinweis.
+- Beide Tafeln sind stumm (der Stimme-B-Export enthält den Vertiefungssatz nicht), bilden kein eigenes Kapitel und
+  werden nie auf zehn Sekunden aufgefüllt.
+- **Statistiktafel** für `{stat}`: „So wird hier gespielt“, je Stufe aus `kurse/stufen.json` (Reihenfolge wie
+  `stufen[]`, `GM` heißt Großmeister) Zahl der Partien und die drei häufigsten Züge in deutscher Notation; unter
+  100 Partien „zu wenige für Anteile“. Quer rechts unter dem Satz, hochkant direkt unter dem Brett; Schrift
+  mindestens 27 px auch bei sieben Stufen. Je Zeile 1,5 s mehr Lesezeit. Fehlt die Stellung in der Datei: keine
+  Tafel, Hinweis. Probekurse (`probe:true`) lesen zusätzlich `probe-stufen.json` und `probe-merksprueche.json`
+  (wie `tools/kurs-pruef.mjs`).
+- **Falle**: gelbes Kennzeichen „Falle · Weiß stellt sie“ (`fuer`) über dem Kapitel, auf allen Bildern des Fallenteils.
+- **Muster**: kleine Zeile „Muster: <Titel>“ aus `kurse/<m-id>.json` (Verweise am Schritt und Teil, sonst am Kurs);
+  ohne Datei die Kennung ohne Vorsilbe.
+- **Dauer**: `node tools/kurs-film.mjs <id> --plan [--format quer|hoch]` rechnet Zeitleiste und Dauer ohne Rendern.
+  Liegt der Kern quer unter 8 oder über 15 Minuten, meldet die CLI es auf stderr und im Ergebnis (`meldungen`).
+
+Metadaten (`tools/kurs-meta.mjs`): erste Zeile „Stufe <n>: verständlich ab <n> Elo, Vertiefungen für …“, danach
+Kurzbeschreibung und Merkspruch; Kapitelmarken mit „Falle (Weiß stellt sie): …“; Abschnitt „Vertiefungen“ mit
+Link `#kurs=<id>&zug=<nr>` je `tiefer`-Teil; belegte Partien (`quellen` mit `art:'partie'`) unter „Partien“ als
+„Weiß – Schwarz, Ort Jahr, Ergebnis (url)“, überlieferte mit „der Überlieferung nach“; Muster-Titel als Stichwörter.
+Musterkurse (`m-…`, Stichwort „Schachmuster“) sind erlaubt.
+
+Kursübersicht: dritte Gruppe „Muster“, Filter „Deine Stufe“ als Links (`kurse.html?stufe=1600` zeigt Kurse, deren
+Kern bis 1600 verständlich ist; ohne `stufe` im Index: für alle), je Kurs „ab Stufe <n>“ und der Merkspruch. Dafür
+braucht `kurse/index.json` die optionalen Felder `stufe` und `merkspruch` (Text) – Wunsch an KU/Integrator.
+
 ## Rendern (KF.1, KU-Anbindung KF.5)
 
-Der Renderer liest `kurse/<id>.json` und `kurse/<id>.wert.json`. Quer verwendet er alle
-Bilder aus `kurse.bilder(K)`, hochkant zuerst `kurse.kurz(K)` und dann dessen Bilder.
+Der Renderer liest `kurse/<id>.json` und `kurse/<id>.wert.json`. Quer verwendet er die
+Bilder aus `kurse.bilder(kurse.kern(K))`, hochkant `kurse.kurz(kurse.kern(K))` (siehe KF.6).
 Die Kurzfassung beginnt nötigenfalls in der von KU berechneten Startstellung. Schrittnummern
 in der Zeitleiste bleiben die des vollständigen Kurses, damit Mitspiellinks passen.
 Die alten Folgen-Kennungen werden von der CLI nicht mehr angenommen; `folgenbilder` bleibt

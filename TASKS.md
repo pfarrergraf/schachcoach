@@ -925,7 +925,7 @@ Fragen hat dieselbe Form), danach auf `kurse.bilder` umstellen. Stockfish nicht 
   Website werden können: je Kurs eine eigene Adresse (`kurse.html?k=<id>`), Titel und Beschreibung im Kopf. Browserprüfung bei 390×800 und 1280×800, Bilder im Status.
 - [x] KF.5 Umstellen auf `kurse.bilder`/`kurz` und die Probekurse von KU, sobald sie auf main liegen; `docs/meisterkurse/film.md` (Aufruf, Formate, Dauer je Film, Größe, Reihenfolge der Schritte bis
   zum fertigen Video samt Ton vom Integrator).
-- [ ] KF.6 **Nachtrag (Schnittstelle, letzter Punkt):** Das Video zeigt den Kern (`kurse.kern(K)`, ohne `tiefer`-Teile; an deren Stelle zwei Sekunden „Vertiefung für Stufe <n>: Link in der
+- [x] KF.6 **Nachtrag (Schnittstelle, letzter Punkt):** Das Video zeigt den Kern (`kurse.kern(K)`, ohne `tiefer`-Teile; an deren Stelle zwei Sekunden „Vertiefung für Stufe <n>: Link in der
   Beschreibung“). Tafel für `{stat}` im Bild (quer rechts unter dem Satz, hochkant unter dem Brett; groß genug für das Handy), Kennzeichen „Falle“ mit Seite, Merkspruch als Schlusstafel
   (drei Sekunden, quer und hochkant), Musterverweis als kleine Zeile („Muster: griechisches Geschenk“). Metadaten: Stufe im Titel oder in der ersten Zeile, Muster als Stichwörter,
   Partiebezug mit Quelle in der Beschreibung, Kapitelmarken auch für Fallen. Kursübersicht: dritte Gruppe „Muster“, Filter nach Stufe, je Kurs der Merkspruch. Dauer des Kerns im Status

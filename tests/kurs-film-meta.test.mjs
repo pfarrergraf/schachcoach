@@ -65,7 +65,7 @@ test('Kurs-Metadaten: Fehler bleiben sichtbar; kein Pfadausbruch oder ungeeignet
   assert.equal(metadaten(K, [...Z.slice(0, -1), {...Z.at(-1), t1:180}], {format:'hoch'}).format, 'hoch');
   assert.throws(() => pruefeFilmordner(fileURLToPath(new URL('../', import.meta.url))), /Filmordner/);
 });
-test('Kommandozeilenablauf: ein Kurs und alle Kurse schreiben JSON und Text ohne Video', t => {
+test('Kommandozeilenablauf: ein Kurs und alle Kurse schreiben JSON und Text ohne Video', async t => {
   const root = '/tmp/schachcoach-kurse/film';
   fs.mkdirSync(root, {recursive:true});
   const dir = fs.mkdtempSync(path.join(root, 'meta-test-')), kurse = path.join(dir, 'kurse');
@@ -81,20 +81,43 @@ test('Kommandozeilenablauf: ein Kurs und alle Kurse schreiben JSON und Text ohne
   }
   fs.writeFileSync(path.join(kurse, 'index.json'), JSON.stringify([{id:K.id}, {id:N.id}]));
   const cli = (...args) => main([...args, '--kurse-dir', kurse, '--film-dir', dir]);
-  const einzeln = cli('e-probe', '--basis', 'https://example.org/');
+  const einzeln = await cli('e-probe', '--basis', 'https://example.org/');
   assert.equal(einzeln.length, 1);
   assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'meta/e-probe.quer.json'))).kapitel[0].link, 'https://example.org/#kurs=e-probe&zug=0');
   assert.match(fs.readFileSync(path.join(dir, 'meta/e-probe.quer.txt'), 'utf8'), /Stichwörter: Schach/);
-  assert.equal(cli('alle').length, 2);
+  assert.equal((await cli('alle')).length, 2);
   assert.ok(fs.existsSync(path.join(dir, 'meta/n-probe.quer.json')));
-  assert.throws(() => cli('e-fehlt'), /ENOENT/);
+  await assert.rejects(() => cli('e-fehlt'), /ENOENT/);
   fs.rmSync(path.join(dir, 'meta'), {recursive:true});
   fs.writeFileSync(path.join(dir, 'n-probe.quer.json'), JSON.stringify(Z.slice(0, 1)));
-  assert.throws(() => cli('alle'), /Mindestens drei Kapitelmarken/);
+  await assert.rejects(() => cli('alle'), /Mindestens drei Kapitelmarken/);
   assert.ok(!fs.existsSync(path.join(dir, 'meta')), 'Keine halbe Serie bei ungültiger Zeitleiste');
-  assert.throws(() => cli('e-probe', '--unbekannt', 'x'), /Option/);
-  assert.throws(() => main(['e-probe', '--format']), /Option/);
-  assert.throws(() => cli('e-probe', '--format', 'rund'), /Format/);
+  await assert.rejects(() => cli('e-probe', '--unbekannt', 'x'), /Option/);
+  await assert.rejects(() => main(['e-probe', '--format']), /Option/);
+  await assert.rejects(() => cli('e-probe', '--format', 'rund'), /Format/);
   fs.writeFileSync(path.join(kurse, 'e-probe.json'), JSON.stringify({...K, id:'n-probe'}));
-  assert.throws(() => cli('e-probe'), /Kurskennung passt nicht/);
+  await assert.rejects(() => cli('e-probe'), /Kurskennung passt nicht/);
+});
+// KF.6: Stufe in der ersten Zeile, Merkspruch aus der gemeinsamen Datei, Vertiefungslinks, Fallen in den Kapitelmarken, Muster als Stichwörter, Partiebezug.
+test('Kurs-Metadaten KF.6: Kern-Zeitleiste des Probekurses mit Stufe, Falle, Vertiefung, Muster und Partie', async () => {
+  const {kursbilder, drehplan, kursdaten} = await import('../tools/kurs-film.mjs');
+  const lies = n => JSON.parse(fs.readFileSync(new URL('../kurse/' + n, import.meta.url)));
+  const P = lies('probe-e.json'), daten = kursdaten(P), zeit = drehplan(kursbilder(P, lies('probe-e.wert.json'), daten)).zeitleiste;
+  const partie = {k:'p1', art:'partie', weiss:'Weißspieler', schwarz:'Schwarzspieler', ort:'Testort', jahr:1900, ergebnis:'1-0', url:'https://example.org/partie', legende:true};
+  const M = metadaten({...P, id:'e-probe', quellen:[...P.quellen, partie]}, zeit, daten);
+  const [kopf, , kapitel] = M.beschreibung.split('\n\n');
+  assert.equal(kopf.split('\n')[0], 'Stufe 1400: verständlich ab 1400 Elo, Vertiefungen für 2000.');
+  assert.ok(kopf.includes(lies('probe-merksprueche.json')['probe-e'].text));
+  assert.ok(!/probe-e\./.test(kopf), 'Kennung statt Merkspruch');
+  assert.match(kapitel, /^\d:\d\d Falle \(Weiß stellt sie\): Die Falle mit b6 — .*#kurs=e-probe&zug=16$/mu);
+  assert.ok(!kapitel.includes('Was ein Meister hier sieht'), 'tiefer-Teil ist kein Kapitel im Film');
+  assert.ok(M.beschreibung.includes(`Vertiefungen:\nStufe 2000: Was ein Meister hier sieht — ${BASIS}#kurs=e-probe&zug=19`));
+  assert.ok(M.beschreibung.includes('Partien:\n- Weißspieler – Schwarzspieler, Testort 1900, 1-0, der Überlieferung nach (https://example.org/partie)'));
+  assert.ok(!/Quellen:[^]*Weißspieler/u.test(M.beschreibung), 'Partie nicht doppelt');
+  assert.ok(M.stichwoerter.includes(lies('probe-m.json').titel));
+  assert.ok(M.kapitel.length >= 3 && M.kapitel.some(k => k.falle === 'w'));
+  assert.throws(() => metadaten({...P, id:'e-probe'}, zeit, {sprueche:{}}), /Merkspruch fehlt/);
+  const Mu = metadaten({...lies('probe-m.json'), id:'m-probe'}, Z, kursdaten(lies('probe-m.json')));
+  assert.ok(Mu.stichwoerter.includes('Schachmuster'));
+  assert.match(Mu.beschreibung.split('\n')[0], /^Stufe 1600: verständlich ab 1600 Elo\.$/);
 });
