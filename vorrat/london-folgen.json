@@ -8,14 +8,15 @@
    "id": "vr-london-1",
    "gruppe": "Londoner System (Weiß)",
    "side": "w",
-   "titel": "Englund-Gambit: Vorsicht im 5. Zug",
+   "art": "falle",
+   "titel": "Englund-Gambit: Das Schach auf f2 kostet die Dame und einen Bauern",
    "kurz": "Schwarz gewinnt die Dame und einen Bauern für einen Läufer",
    "teile": [
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "d4 e5 dxe5 Bc5 Nf3 d5 exd6 Ne7",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Du bist am Zug.",
       [
        "dxe7",
        "Das ist ein grober Fehler. Etwa jeder dritte Spieler auf deiner Stufe zieht hier so.",
@@ -25,7 +26,7 @@
       ],
       [
        "Bxf2+ Kxf2 Qxd1",
-       "Schwarz gewinnt die Dame und einen Bauern für einen Läufer."
+       "Schwarz gewinnt die Dame und einen Bauern für einen Läufer. Danach stehst du deutlich schlechter."
       ]
      ]
     },
@@ -35,7 +36,7 @@
      "z": [
       [
        "Bf4",
-       "Richtig ist dieser Zug.",
+       "Richtig ist dieser Zug. Danach stehst du deutlich besser.",
        {
         "a": "c1f4"
        }
@@ -78,14 +79,15 @@
    "id": "vr-london-2",
    "gruppe": "Londoner System (Weiß)",
    "side": "w",
-   "titel": "Englund-Gambit: Vorsicht im 5. Zug",
+   "art": "fehler",
+   "titel": "Englund-Gambit: Der Schlag auf f4 kostet einen Läufer",
    "kurz": "Schwarz gewinnt einen Läufer",
    "teile": [
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Du bist am Zug.",
       [
        "Nc3",
        "Das ist ein grober Fehler. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
@@ -95,7 +97,7 @@
       ],
       [
        "Qxf4",
-       "Schwarz gewinnt einen Läufer."
+       "Schwarz gewinnt einen Läufer. Danach ist die Stellung ausgeglichen."
       ]
      ]
     },
@@ -105,14 +107,14 @@
      "z": [
       [
        "c3",
-       "Das ist ein grober Fehler. Etwa jeder zehnte Spieler auf deiner Stufe zieht hier so.",
+       "Auch dieser Zug ist ein grober Fehler. Etwa jeder zehnte Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
        "Qxf4",
-       "Schwarz gewinnt einen Läufer."
+       "Das Ergebnis ist dasselbe. Danach stehst du deutlich schlechter."
       ]
      ]
     },
@@ -121,15 +123,15 @@
      "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+",
      "z": [
       [
-       "Nbd2",
-       "Das ist ein grober Fehler. Etwa jeder zwölfte Spieler auf deiner Stufe zieht hier so.",
+       "Qd2",
+       "Auch dieser Zug ist ein grober Fehler. Etwa jeder fünfzehnte Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
-       "Qxf4",
-       "Schwarz gewinnt einen Läufer."
+       "Qxb2 c3 Qxa1",
+       "Schwarz gewinnt einen Turm und einen Bauern. Danach stehst du deutlich schlechter."
       ]
      ]
     },
@@ -139,7 +141,7 @@
      "z": [
       [
        "Bd2",
-       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       "Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du deutlich besser.",
        {
         "a": "f4d2"
        }
@@ -182,11 +184,11 @@
       "n": 196
      },
      {
-      "m": "Nbd2",
-      "d": 739,
-      "t": 23,
-      "a": 0.0769,
-      "n": 156
+      "m": "Qd2",
+      "d": 703,
+      "t": 24,
+      "a": 0.0616,
+      "n": 125
      }
     ]
    }
@@ -195,14 +197,15 @@
    "id": "vr-london-3",
    "gruppe": "Londoner System (Weiß)",
    "side": "w",
-   "titel": "Englund-Gambit: Vorsicht im 7. Zug",
+   "art": "fehler",
+   "titel": "Englund-Gambit: Das Schach auf c2 kostet die Dame und einen Bauern",
    "kurz": "Schwarz gewinnt die Dame und einen Bauern für einen Springer",
    "teile": [
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Du bist am Zug.",
       [
        "Rb1",
        "Das ist ein grober Fehler. Etwa jeder vierte Spieler auf deiner Stufe zieht hier so.",
@@ -212,7 +215,7 @@
       ],
       [
        "Nxc2+ Qxc2 Qxc2",
-       "Schwarz gewinnt die Dame und einen Bauern für einen Springer."
+       "Schwarz gewinnt die Dame und einen Bauern für einen Springer. Danach stehst du deutlich schlechter."
       ]
      ]
     },
@@ -222,31 +225,14 @@
      "z": [
       [
        "Rc1",
-       "Das ist ein grober Fehler. Etwa jeder zwölfte Spieler auf deiner Stufe zieht hier so.",
+       "Auch dieser Zug ist ein grober Fehler. Etwa jeder zwölfte Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
        "Nxa2 Nxa2 Qxa2",
-       "Schwarz gewinnt einen Bauern."
-      ]
-     ]
-    },
-    {
-     "k": "Hier darfst du nicht hineintappen",
-     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4",
-     "z": [
-      [
-       "Na4",
-       "Das ist ein grober Fehler. Etwa jeder fünfundzwanzigste Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "??"
-       }
-      ],
-      [
-       "Nxc2+ Qxc2 Qxc2",
-       "Schwarz gewinnt die Dame und einen Bauern für einen Springer."
+       "Schwarz gewinnt einen Bauern. Danach ist die Stellung ausgeglichen."
       ]
      ]
     },
@@ -256,7 +242,7 @@
      "z": [
       [
        "Nd4",
-       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       "Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du deutlich besser.",
        {
         "a": "f3d4"
        }
@@ -297,13 +283,6 @@
       "t": 20,
       "a": 0.0765,
       "n": 27
-     },
-     {
-      "m": "Na4",
-      "d": 1206,
-      "t": 19,
-      "a": 0.0397,
-      "n": 14
      }
     ]
    }
@@ -312,14 +291,15 @@
    "id": "vr-london-4",
    "gruppe": "Londoner System (Weiß)",
    "side": "w",
-   "titel": "Damenbauernspiel: Der Fehler des Gegners im 4. Zug",
+   "art": "verwerten",
+   "titel": "Damenbauernspiel: Mit dem Schlag auf d5 einen Bauern gewinnen",
    "kurz": "Weiß gewinnt einen Bauern",
    "teile": [
     {
      "k": "Der Fehler des Gegners",
      "s": "d4 d5 Bf4 Bf5 c4 e6 Nc3",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Dein Gegner ist am Zug.",
       [
        "a6",
        "Das ist ein Fehler. Etwa jeder fünfzehnte Spieler auf deiner Stufe zieht hier so.",
@@ -334,7 +314,7 @@
      "z": [
       [
        "cxd5 exd5 Qb3 Nc6 Qxb7",
-       "Weiß gewinnt einen Bauern."
+       "Weiß gewinnt einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -373,14 +353,15 @@
    "id": "vr-london-5",
    "gruppe": "Londoner System (Weiß)",
    "side": "w",
-   "titel": "Mittelgambit: Vorsicht im 2. Zug",
+   "art": "fehler",
+   "titel": "Mittelgambit: Der Schlag auf d4 kostet einen Bauern",
    "kurz": "Schwarz gewinnt einen Bauern",
    "teile": [
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "d4 e5",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Du bist am Zug.",
       [
        "e4",
        "Das ist ein Fehler. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
@@ -390,7 +371,7 @@
       ],
       [
        "exd4",
-       "Schwarz gewinnt einen Bauern."
+       "Schwarz gewinnt einen Bauern. Danach ist die Stellung ausgeglichen."
       ]
      ]
     },
@@ -400,7 +381,7 @@
      "z": [
       [
        "dxe5",
-       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       "Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du leicht besser.",
        {
         "a": "d4e5"
        }
@@ -442,14 +423,15 @@
    "id": "vr-london-6",
    "gruppe": "Londoner System (Weiß)",
    "side": "w",
-   "titel": "Englund-Gambit: Der Fehler des Gegners im 8. Zug",
+   "art": "verwerten",
+   "titel": "Englund-Gambit: Mit dem Schlag auf b4 einen Läufer gewinnen",
    "kurz": "Weiß gewinnt einen Läufer für einen Bauern",
    "teile": [
     {
      "k": "Der Fehler des Gegners",
      "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Dein Gegner ist am Zug.",
       [
        "Qa5",
        "Das ist ein grober Fehler. Etwa jeder neunte Spieler auf deiner Stufe zieht hier so.",
@@ -464,7 +446,7 @@
      "z": [
       [
        "Nxb4 Nxb4 Rxb4 Qxa2 e3",
-       "Weiß gewinnt einen Läufer für einen Bauern."
+       "Weiß gewinnt einen Läufer für einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -503,14 +485,15 @@
    "id": "vr-london-7",
    "gruppe": "Londoner System (Weiß)",
    "side": "w",
-   "titel": "Moderne Verteidigung: Vorsicht im 5. Zug",
+   "art": "fehler",
+   "titel": "Moderne Verteidigung: Der Schlag auf e4 kostet einen Bauern",
    "kurz": "Schwarz gewinnt einen Bauern",
    "teile": [
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "d4 g6 Nf3 Bg7 e4 d6 c3 Nf6",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Du bist am Zug.",
       [
        "Bg5",
        "Das ist ein grober Fehler. Etwa jeder zehnte Spieler auf deiner Stufe zieht hier so.",
@@ -520,7 +503,7 @@
       ],
       [
        "Nxe4",
-       "Schwarz gewinnt einen Bauern."
+       "Schwarz gewinnt einen Bauern. Danach stehst du leicht schlechter."
       ]
      ]
     },
@@ -530,31 +513,14 @@
      "z": [
       [
        "Be3",
-       "Das ist ein grober Fehler. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
+       "Auch dieser Zug ist ein grober Fehler. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
        "Nxe4",
-       "Schwarz gewinnt einen Bauern."
-      ]
-     ]
-    },
-    {
-     "k": "Hier darfst du nicht hineintappen",
-     "s": "d4 g6 Nf3 Bg7 e4 d6 c3 Nf6",
-     "z": [
-      [
-       "Be2",
-       "Das ist ein Fehler. Etwa jeder fünfzigste Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "?"
-       }
-      ],
-      [
-       "Nxe4",
-       "Schwarz gewinnt einen Bauern."
+       "Das Ergebnis ist dasselbe. Danach stehst du leicht schlechter."
       ]
      ]
     },
@@ -564,7 +530,7 @@
      "z": [
       [
        "Bd3",
-       "Richtig ist dieser Zug.",
+       "Richtig ist dieser Zug. Danach ist die Stellung ausgeglichen.",
        {
         "a": "f1d3"
        }
@@ -605,13 +571,6 @@
       "t": 19,
       "a": 0.0279,
       "n": 9
-     },
-     {
-      "m": "Be2",
-      "d": 161,
-      "t": 19,
-      "a": 0.0217,
-      "n": 7
      }
     ]
    }
@@ -620,14 +579,15 @@
    "id": "vr-london-8",
    "gruppe": "Londoner System (Weiß)",
    "side": "w",
-   "titel": "Damenbauernspiel: Der Fehler des Gegners im 7. Zug",
+   "art": "verwerten",
+   "titel": "Damenbauernspiel: Mit dem Schlag auf d5 einen Bauern gewinnen (2)",
    "kurz": "Weiß gewinnt einen Bauern",
    "teile": [
     {
      "k": "Der Fehler des Gegners",
      "s": "d4 d5 Bf4 Nc6 e3 f6 Nf3 e5 dxe5 fxe5 Nxe5 Nxe5 Bxe5",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Dein Gegner ist am Zug.",
       [
        "Qe7",
        "Das ist ein grober Fehler. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
@@ -642,7 +602,7 @@
      "z": [
       [
        "Qxd5",
-       "Weiß gewinnt einen Bauern."
+       "Weiß gewinnt einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -652,7 +612,7 @@
      "z": [
       [
        "Bd6",
-       "Das ist ein grober Fehler. Etwa jeder achte Spieler auf deiner Stufe zieht hier so.",
+       "Auch dieser Zug ist ein grober Fehler. Etwa jeder achte Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
@@ -664,7 +624,7 @@
      "z": [
       [
        "Bxg7 Nf6 Bxh8",
-       "Weiß gewinnt einen Turm und einen Bauern."
+       "Weiß gewinnt einen Turm und einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -673,8 +633,8 @@
      "s": "d4 d5 Bf4 Nc6 e3 f6 Nf3 e5 dxe5 fxe5 Nxe5 Nxe5 Bxe5",
      "z": [
       [
-       "Qg5",
-       "Das ist ein grober Fehler. Etwa jeder zwölfte Spieler auf deiner Stufe zieht hier so.",
+       "Ne7",
+       "Auch dieser Zug ist ein grober Fehler. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
@@ -685,8 +645,8 @@
      "k": "So nutzt du den Fehler",
      "z": [
       [
-       "Bxc7",
-       "Weiß gewinnt einen Bauern."
+       "Qh5+ Ng6 Bd3 Qe7 Bxg6+ hxg6 Qxg6+",
+       "Weiß gewinnt einen Springer und einen Bauern für einen Läufer. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -726,11 +686,11 @@
       "n": 16
      },
      {
-      "m": "Qg5",
-      "d": 302,
+      "m": "Ne7",
+      "d": 228,
       "t": 20,
-      "a": 0.0833,
-      "n": 10
+      "a": 0.0333,
+      "n": 4
      }
     ]
    }

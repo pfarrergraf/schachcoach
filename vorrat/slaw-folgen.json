@@ -8,14 +8,15 @@
    "id": "vr-slaw-1",
    "gruppe": "Slawisch (Schwarz)",
    "side": "b",
-   "titel": "Slawisch: Vorsicht im 5. Zug",
+   "art": "fehler",
+   "titel": "Slawisch: Der Schlag auf c4 kostet einen Bauern",
    "kurz": "Weiß gewinnt einen Bauern",
    "teile": [
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 e4",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Du bist am Zug.",
       [
        "e6",
        "Das ist ein Fehler. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
@@ -25,7 +26,7 @@
       ],
       [
        "e5 Nd5 Bxc4",
-       "Weiß gewinnt einen Bauern."
+       "Weiß gewinnt einen Bauern. Danach stehst du deutlich schlechter."
       ]
      ]
     },
@@ -42,24 +43,7 @@
       ],
       [
        "Ng5 Bg4 f3 Bc8 Bxc4",
-       "Weiß gewinnt einen Bauern."
-      ]
-     ]
-    },
-    {
-     "k": "Hier darfst du nicht hineintappen",
-     "s": "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 e4",
-     "z": [
-      [
-       "Nbd7",
-       "Das ist ein grober Fehler. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "??"
-       }
-      ],
-      [
-       "Bxc4",
-       "Weiß gewinnt einen Bauern."
+       "Das Ergebnis ist dasselbe. Danach stehst du deutlich schlechter."
       ]
      ]
     },
@@ -69,7 +53,7 @@
      "z": [
       [
        "b5",
-       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       "Richtig ist dieser Zug aus deinem Repertoire. Danach ist die Stellung ausgeglichen.",
        {
         "a": "b7b5"
        }
@@ -110,13 +94,6 @@
       "t": 23,
       "a": 0.0485,
       "n": 5
-     },
-     {
-      "m": "Nbd7",
-      "d": 190,
-      "t": 23,
-      "a": 0.0291,
-      "n": 3
      }
     ]
    }

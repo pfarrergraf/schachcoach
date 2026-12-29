@@ -8,14 +8,15 @@
    "id": "vr-caro-1",
    "gruppe": "Caro-Kann (Schwarz)",
    "side": "b",
-   "titel": "Caro-Kann: Vorsicht im 6. Zug",
+   "art": "fehler",
+   "titel": "Caro-Kann: Der Schlag auf f7 kostet einen Bauern",
    "kurz": "Weiß gewinnt einen Bauern",
    "teile": [
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng5 e6 N1f3",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Du bist am Zug.",
       [
        "Nf6",
        "Das ist ein grober Fehler. Etwa jeder fünfte Spieler auf deiner Stufe zieht hier so.",
@@ -25,7 +26,7 @@
       ],
       [
        "Ne5 Qa5+ Bd2 Bb4 Ngxf7",
-       "Weiß gewinnt einen Bauern."
+       "Weiß gewinnt einen Bauern. Danach stehst du deutlich schlechter."
       ]
      ]
     },
@@ -35,14 +36,14 @@
      "z": [
       [
        "Bg4",
-       "Das ist ein grober Fehler. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.",
+       "Auch dieser Zug ist ein grober Fehler. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
        "Nxf7 Kxf7 Ne5+ Ke8 Qxg4",
-       "Weiß gewinnt einen Läufer und einen Bauern für einen Springer."
+       "Weiß gewinnt einen Läufer und einen Bauern für einen Springer. Danach stehst du deutlich schlechter."
       ]
      ]
     },
@@ -52,14 +53,14 @@
      "z": [
       [
        "c5",
-       "Das ist ein grober Fehler. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
+       "Auch dieser Zug ist ein grober Fehler. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
        "Ne5 f6 g4 Qxd4 Qxd4 cxd4 gxf5",
-       "Weiß gewinnt einen Läufer für einen Bauern."
+       "Weiß gewinnt einen Läufer für einen Bauern. Danach stehst du deutlich schlechter."
       ]
      ]
     },
@@ -69,7 +70,7 @@
      "z": [
       [
        "h6",
-       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       "Richtig ist dieser Zug aus deinem Repertoire. Danach ist die Stellung ausgeglichen.",
        {
         "a": "h7h6"
        }
@@ -125,14 +126,15 @@
    "id": "vr-caro-2",
    "gruppe": "Caro-Kann (Schwarz)",
    "side": "b",
-   "titel": "Caro-Kann: Der Fehler des Gegners im 6. Zug",
+   "art": "verwerten",
+   "titel": "Caro-Kann: Mit dem Schlag auf f7 einen Springer gewinnen",
    "kurz": "Schwarz gewinnt einen Springer",
    "teile": [
     {
      "k": "Der Fehler des Gegners",
      "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng5 e6",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Dein Gegner ist am Zug.",
       [
        "Nxf7",
        "Das ist ein grober Fehler. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
@@ -147,7 +149,7 @@
      "z": [
       [
        "Kxf7",
-       "Schwarz gewinnt einen Springer."
+       "Schwarz gewinnt einen Springer. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -186,14 +188,15 @@
    "id": "vr-caro-3",
    "gruppe": "Caro-Kann (Schwarz)",
    "side": "b",
-   "titel": "Caro-Kann: Der Fehler des Gegners im 6. Zug",
+   "art": "verwerten",
+   "titel": "Caro-Kann: Mit dem Schlag auf h1 einen Turm gewinnen",
    "kurz": "Schwarz gewinnt einen Turm für einen Bauern",
    "teile": [
     {
      "k": "Der Fehler des Gegners",
      "s": "e4 c6 Bc4 d5 exd5 cxd5 Bb3 Bf5 Qf3 e6",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Dein Gegner ist am Zug.",
       [
        "g4",
        "Das ist ein grober Fehler. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
@@ -208,7 +211,7 @@
      "z": [
       [
        "Be4 Ba4+ Nd7 Qb3 Bxh1 Qxb7 Rc8",
-       "Schwarz gewinnt einen Turm für einen Bauern."
+       "Schwarz gewinnt einen Turm für einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -247,14 +250,15 @@
    "id": "vr-caro-4",
    "gruppe": "Caro-Kann (Schwarz)",
    "side": "b",
-   "titel": "Caro-Kann: Der Fehler des Gegners im 6. Zug",
+   "art": "verwerten",
+   "titel": "Caro-Kann: Mit dem Schlag auf e5 einen Springer gewinnen",
    "kurz": "Schwarz gewinnt einen Springer für einen Bauern",
    "teile": [
     {
      "k": "Der Fehler des Gegners",
      "s": "e4 c6 Nf3 d5 exd5 cxd5 Bb5+ Nc6 Ne5 Bd7",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Dein Gegner ist am Zug.",
       [
        "Qf3",
        "Das ist ein grober Fehler. Etwa jeder fünfte Spieler auf deiner Stufe zieht hier so.",
@@ -269,7 +273,7 @@
      "z": [
       [
        "Nxe5 Qxd5 Nc6",
-       "Schwarz gewinnt einen Springer für einen Bauern."
+       "Schwarz gewinnt einen Springer für einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -279,7 +283,7 @@
      "z": [
       [
        "O-O",
-       "Das ist ein grober Fehler. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
+       "Auch dieser Zug ist ein grober Fehler. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
@@ -291,29 +295,7 @@
      "z": [
       [
        "Nxe5 Bxd7+ Qxd7",
-       "Schwarz gewinnt einen Springer."
-      ]
-     ]
-    },
-    {
-     "k": "Der Fehler des Gegners",
-     "s": "e4 c6 Nf3 d5 exd5 cxd5 Bb5+ Nc6 Ne5 Bd7",
-     "z": [
-      [
-       "Qh5",
-       "Das ist ein grober Fehler. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "??"
-       }
-      ]
-     ]
-    },
-    {
-     "k": "So nutzt du den Fehler",
-     "z": [
-      [
-       "Nxe5 Bxd7+ Nxd7 Qxd5 Qb6",
-       "Schwarz gewinnt einen Springer für einen Bauern."
+       "Schwarz gewinnt einen Springer. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -351,13 +333,6 @@
       "t": 20,
       "a": 0.0252,
       "n": 3
-     },
-     {
-      "m": "Qh5",
-      "d": 656,
-      "t": 20,
-      "a": 0.0252,
-      "n": 3
      }
     ]
    }
@@ -366,14 +341,15 @@
    "id": "vr-caro-5",
    "gruppe": "Caro-Kann (Schwarz)",
    "side": "b",
-   "titel": "Caro-Kann: Der Fehler des Gegners im 5. Zug",
+   "art": "verwerten",
+   "titel": "Caro-Kann: Mit Schach auf a5 einen Läufer gewinnen",
    "kurz": "Schwarz gewinnt einen Läufer",
    "teile": [
     {
      "k": "Der Fehler des Gegners",
      "s": "e4 c6 Bc4 d5 exd5 cxd5 Bb5+ Nc6",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Dein Gegner ist am Zug.",
       [
        "d3",
        "Das ist ein grober Fehler. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
@@ -388,7 +364,7 @@
      "z": [
       [
        "Qa5+ Nc3 d4 Bxc6+ bxc6 Ne2 dxc3",
-       "Schwarz gewinnt einen Läufer."
+       "Schwarz gewinnt einen Läufer. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -427,14 +403,15 @@
    "id": "vr-caro-6",
    "gruppe": "Caro-Kann (Schwarz)",
    "side": "b",
-   "titel": "Caro-Kann: Vorsicht im 6. Zug",
+   "art": "fehler",
+   "titel": "Caro-Kann: Der Schlag auf f7 kostet einen Bauern (2)",
    "kurz": "Weiß gewinnt einen Bauern",
    "teile": [
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6 Nf3",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Du bist am Zug.",
       [
        "h6",
        "Das ist ein grober Fehler. Etwa jeder zwölfte Spieler auf deiner Stufe zieht hier so.",
@@ -444,7 +421,7 @@
       ],
       [
        "Ne5 Qd6 Bf4 Nd7 Nxf7",
-       "Weiß gewinnt einen Bauern."
+       "Weiß gewinnt einen Bauern. Danach stehst du deutlich schlechter."
       ]
      ]
     },
@@ -454,7 +431,7 @@
      "z": [
       [
        "e6",
-       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       "Richtig ist dieser Zug aus deinem Repertoire. Danach ist die Stellung ausgeglichen.",
        {
         "a": "e7e6"
        }
@@ -496,14 +473,15 @@
    "id": "vr-caro-7",
    "gruppe": "Caro-Kann (Schwarz)",
    "side": "b",
-   "titel": "Caro-Kann: Vorsicht im 5. Zug",
+   "art": "fehler",
+   "titel": "Caro-Kann: Der Schlag auf e4 kostet einen Läufer",
    "kurz": "Weiß gewinnt einen Läufer",
    "teile": [
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 f3",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Du bist am Zug.",
       [
        "Bxe4",
        "Das ist ein Fehler. Etwa jeder siebte Spieler auf deiner Stufe zieht hier so.",
@@ -513,7 +491,7 @@
       ],
       [
        "fxe4",
-       "Weiß gewinnt einen Läufer."
+       "Weiß gewinnt einen Läufer. Danach stehst du leicht schlechter."
       ]
      ]
     },
@@ -523,7 +501,7 @@
      "z": [
       [
        "e6",
-       "Richtig ist dieser Zug. Dieser Zug steht in deinem Repertoire.",
+       "Richtig ist dieser Zug aus deinem Repertoire. Danach ist die Stellung ausgeglichen.",
        {
         "a": "e7e6"
        }
@@ -565,14 +543,15 @@
    "id": "vr-caro-8",
    "gruppe": "Caro-Kann (Schwarz)",
    "side": "b",
-   "titel": "Caro-Kann: Der Fehler des Gegners im 5. Zug",
+   "art": "verwerten",
+   "titel": "Caro-Kann: Mit Schach auf h4 einen Springer gewinnen",
    "kurz": "Schwarz gewinnt einen Springer",
    "teile": [
     {
      "k": "Der Fehler des Gegners",
      "s": "e4 c6 d4 d5 e5 Bf5 f4 e6",
      "z": [
-      "Schau dir diese Stellung genau an.",
+      "Dein Gegner ist am Zug.",
       [
        "g4",
        "Das ist ein grober Fehler. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.",
@@ -587,7 +566,7 @@
      "z": [
       [
        "Qh4+ Kd2 Be4 Nf3 Qf2+ Qe2 Qxf3",
-       "Schwarz gewinnt einen Springer."
+       "Schwarz gewinnt einen Springer. Danach stehst du deutlich besser."
       ]
      ]
     },
