@@ -188,9 +188,18 @@
 - ZG.9: Die Stimme spricht in der Kurzfassung nur den ersten Satz. Gibt es dafür keinen eigenen Clip, bleibt sie still
   (`voice.js` bildet keine Ersatzstimme).
 
+- ZG.10 (erster Teil): `node tools/zeigen-abdeckung.mjs --ohne` listet je Übungsform die festen Texte, die ein Feld, einen Zug
+  oder eine bestimmte Figur („den Turm“, „deinen e-Bauern“) nennen und auf dem Brett nichts zeigen (Bedingung wie `zgText`).
+  Bewusst ausgenommen: Frage der Lektion vor dem eigenen Zug, Materialbilanz am Ende der Widerlegung. Stand: 678 offen
+  (Lektion 642, davon 480 Tipps; Kofferpacken 34; Warum 1; Begleiter 1), 254 ausgenommen. Felder und Züge ohne Bild: keine.
+  Bekannte Fälle in `tools/zeigen-ohne.json`, `npm run check` meldet neue als Hinweis (kostet rund 20 s). Laufzeittexte
+  (Taktik-Folge, Fehlerkarte, Coach-Partie, Vertiefung, Matt, Endspiele, Sparring) und Ausgaben an `say()` vorbei sind nicht
+  erfasst; so in `docs/zeigen.md` vermerkt. ZG.10 bleibt offen, bis die geführten Abläufe 0 offene Fälle haben.
+
 ## Nächster Schritt
 
-ZG.9 bereit. Weiter: ZG.10 (Kein Text ohne Brett: Werkzeug oder Test listet je Übungsform die Coach-Ausgaben, die Feld, Figur
-oder Zug nennen und nichts zeigen; `npm run check` meldet neue Fälle als Hinweis; Liste und Stand in `docs/zeigen.md`). Danach
-ZG.5: `warumFrage` (`kette.js`, Spur ru) soll die Stellung vor dem gefragten Zug an `say()` übergeben; häufigste offene Wendungen in
-`docs/zeigen.md`. Bei ZG.6 auch die Leiste `#zgl` mit „Das kann ich schon“ in 390 px ansehen.
+ZG.10 zweiter Teil: In `zeigen.js` eine bestimmte Figur ohne Feld markieren („Der Turm.“, „Der a-Bauer.“, „Greif den Springer
+an.“, „Sein König“), wenn die Farbe aus dem Text (dein/sein/weiß/schwarz) oder dem Ablauf folgt (Tipp: Seite am Zug; nach einem
+Zug: der Gegner) und genau eine solche Figur passt; sonst nichts. Dann `node tools/zeigen-abdeckung.mjs --ohne --schreiben`,
+Rest bewerten, bei 0 offenen in geführten Abläufen abhaken. Danach ZG.5 (`warumFrage` in `kette.js` soll die Stellung vor dem
+gefragten Zug an `say()` übergeben), ZG.7, ZG.6 (dabei die Leiste `#zgl` in 390 px ansehen).

@@ -1,7 +1,7 @@
 {
   "lane": "zg",
-  "ready": "b8411b3d7e6a1eee1eec50640f3d5ce53fb97a52",
-  "ready_base": "0648031",
+  "ready": "30bbbe5fc335e7f9ef31d5b77ccaafc3e0952522",
+  "ready_base": "b8411b3",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -9,10 +9,10 @@
     "voice.js (ZG.8): Anhalten statt Verstummen – export function pause(){el?.pause()} und export function resume(){el?.play().catch(()=>{})} (onpause beendet den Clip nur bei g!=gen, ein einfaches Anhalten ist also sicher). Dann ruft zgPause in app.js V.pause()/V.resume() statt V.hush(), und die Stimme läuft nach „Weiter“ mit. Bis dahin verstummt sie bei Pause, die Vorführung läuft danach still weiter. (etwa 2 Zeilen)"
   ],
   "questions": [],
-  "next": "ZG.9 fertig und abgehakt (bereit: Merge-Commit b8411b3 auf main 0648031). „Das kann ich schon“: Knopf data-zg=k in der ZG.8-Leiste #zgl, zgJ={k,a:alive} aus zgKurz, zgKann (Kurz-Bereich in app.js vor 'const ask=') setzt Zg.bekannt und überspringt mit zgBis bis zur nächsten vollen Erklärung; Tests in tests/zeigen-kurz.test.mjs (lauf() hat jetzt pause/zgSkip und Uhr auf Abruf). Weiter: ZG.10 Kein Text ohne Brett – Werkzeug (z. B. tools/zeigen-abdeckung.mjs erweitern oder eigenes tools/zeigen-ohne.mjs) bzw. Test listet je Übungsform die Coach-Ausgaben, die Feld/Figur/Zug nennen und nichts zeigen (Zg.schritte ohne Bilder); Ziel in geführten Abläufen: keine; tools/check.mjs ist Shared? nein, aber prüfen ob 'npm run check' = tools/check.mjs – neue Fälle nur als Hinweis; Liste und Stand in docs/zeigen.md. Danach ZG.5 (warumFrage in kette.js soll die Stellung vor dem gefragten Zug an say() übergeben), ZG.7, ZG.6 (Browser 390×844, dabei Leiste #zgl mit flex-wrap ansehen). Achtung Tests: zeigen-tempo lauf() schneidet 'let VF=null' bis '// Antippen: Satz' (neue Namen dort deklarieren, z. B. Zeile mit let zgP); be.test talkLauf schneidet 'function say(' bis 'const ask=' ohne LZ/Zg (try/catch in zgKurz); zeigen-einbau zählt zgText( genau 2, zeigen-kurz zählt zgKurz( genau 2. TE.7 KERN_MAX fest (nur Integrator); in tests/te.test.mjs immer main nehmen. C/FASSUNG in sw.js und app.js nicht anfassen. Vor ready: main hereinholen, Gate im Vordergrund mit timeout 600000. Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978.",
+  "next": "ZG.10 erster Teil bereit (30bbbe5): tools/zeigen-abdeckung.mjs --ohne (nenntBrett/FIGUR/ZUGNAME, ausnahme, zeigtEtwas, ohne, liste, neu, ohneBericht), Liste tools/zeigen-ohne.json, Hinweis in tools/check.mjs (nur warn, nicht bei LF/only), Abschnitt 'Kein Text ohne Brett (ZG.10)' mit Markern <!-- ohne:anfang/ende --> in docs/zeigen.md, Tests tests/zeigen-ohne.test.mjs. Stand 678 offen (Lektion 642, davon 480 Tipps h; Kofferpacken 34), fast alles bestimmte Figur ohne Feld. ZG.10 NICHT abgehakt. Weiter: ZG.10 zweiter Teil in zeigen.js (schritte): bestimmte Figur ohne Feld ('Der Turm.', 'Der a-Bauer.', 'Greif den Springer an.', 'Sein König') als figuren-Marke, wenn Farbe aus Text (dein/sein/weiß/schwarz) oder Ablauf folgt (Tipp: Seite am Zug = seite; nach Zug/letzter: Gegner) und genau eine Figur passt (Gattungsregel um Zeile 150 'Gattung ohne Feld eindeutig machen' wiederverwenden); Tests in tests/zeigen.test.mjs; zeigen-abdeckung.test (0 Verstöße) muss grün bleiben. Dann node tools/zeigen-abdeckung.mjs --ohne --schreiben (schreibt Liste+Stand neu), Rest bewerten (neue Ausnahme nur mit Grund in docs und Test), bei 0 offen in geführten Abläufen ZG.10 in TASKS.md abhaken. Danach ZG.5 (warumFrage in kette.js soll Stellung vor dem gefragten Zug an say() übergeben), ZG.7, ZG.6 (Browser 390x844, Leiste #zgl mit flex-wrap). Achtung Tests: zeigen-tempo lauf() schneidet 'let VF=null' bis '// Antippen: Satz'; be.test talkLauf schneidet 'function say(' bis 'const ask='; zeigen-einbau zählt zgText( genau 2, zeigen-kurz zählt zgKurz( genau 2. TE.7: in tests/te.test.mjs immer main nehmen. C/FASSUNG in sw.js und app.js nicht anfassen. check dauert jetzt ~35 s (texte() ~13 s). Vor ready: main hereinholen, Gate im Vordergrund mit timeout 600000. Browser über kai gpu run --klasse stapel --name zg, Server nur Port 8978.",
   "round": {
-    "turns": 30,
-    "minutes": 25,
+    "turns": 32,
+    "minutes": 30,
     "account": "c3"
   }
 }
