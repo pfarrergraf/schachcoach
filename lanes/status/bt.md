@@ -25,6 +25,11 @@
   Wahl ist immer `bester` oder `gleichwertig`, der Verlust ist derselbe wie in der Prüfung. `--tiefe` entfällt;
   `sf.tiefe` in `linien.json` wird 26.
 
+- **BT.1 und BT.2 fertig (29.12., ready 24b8977).** Prüflauf 03:49 beendet: 5539 Stellungen, 0 Fehler, 3483 mit
+  Tiefe 30. `linien-wert.json` 213 kB (103 Linien, 2350 Baumknoten), in der Dateiliste von `sw.js`. Bericht in
+  `docs/buch-und-engine.md` mit Einordnung: 35 eigene Stockfish-Züge in den Linien und 15 im Baum sind `schwächer`
+  (meist 10–40 Hundertstel; größte: `grandprix-v3` 15…Ne5 106, Baum `12z` g6 88, `1d2` b4 53), 43 gegnerische.
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Werte stehen je Linie vollständig (auch der gemeinsame Vorlauf der Varianten), damit jede Linie für sich lesbar ist.
@@ -38,13 +43,14 @@
   Prüflauf rechnet nur neue Stellungen. Auswahl bei Gleichstand (nicht stabil, innerhalb von 10 Hundertsteln): der
   Systemzug, sonst der erste.
 
+- Der Prüflauf lief nach Freigabe des Integrators mit 14 × 2 = 28 Fäden statt der 12 aus TASKS.md. Deshalb prüft
+  `tests/linien-wert.test.mjs` nur noch, dass die Fädenzahl im Kopf steht (ganze Zahl > 0), keine Obergrenze.
+
 ## Nächster Schritt
 
-Lauf prüfen: `uv run --no-project --with chess python tools/linien-pruef.py stand` und
-`tail ~/.local/share/schachcoach/linien-pruef.log`. Keinen zweiten Lauf starten, solange die Sperrdatei einen lebenden
-Prozess nennt (`kill -0 <pid>`). Ist der Prozess tot und der Lauf nicht fertig, mit demselben Befehl neu starten (setzt
-fort): `setsid nohup env STOCKFISH=$HOME/.local/bin/stockfish uv run --no-project --with chess python tools/linien-pruef.py rechnen --motoren 14 --faeden 2 >> ~/.local/share/schachcoach/linien-pruef.log 2>&1 < /dev/null &`.
-Ist der Lauf fertig: `linien-pruef.py schreiben`, `node --test tests/linien-wert.test.mjs`, `linien-wert.json` in die
-Dateiliste von `sw.js`, `linien-pruef.py bericht` (BT.2), Spur-Gate, BT.1 und BT.2 abhaken, committen, `ready` setzen.
-BT.3 ist im Code vorbereitet (linien.py 6b3b267/76dccd5, repertoire.py 7580270): beide wählen Stockfish-Züge über
-`SF.wahl` aus dem Zwischenstand. Reihenfolge in BT.3: `linien.py bauen`, dann `repertoire.py bauen`, dann `rechnen`, `schreiben`.
+BT.3. Fäden höchstens 16 ohne Rückfrage; `linien.py bauen` und `repertoire.py` nehmen als Vorgabe `MAXFAEDEN` (28) –
+beim Aufruf auf 16 begrenzen und den Lauf vorher im Beiblatt nennen. Reihenfolge: `linien.py bauen`, dann
+`repertoire.py bauen` (`--prozesse` höchstens 12), dann `linien-pruef.py rechnen` (nur neue Stellungen), `schreiben`,
+`bericht`, Einordnung (nach `<!-- /bericht -->`) aktualisieren, Änderungen zählen (Linien, Züge, Baumstellungen,
+Fragen in `tools/linien-fragen.json`). Ziel: kein eigener Stockfish-Zug `schwächer`. Achtung `tests/linien.test.mjs:33`
+(Linienverlust höchstens 25).
