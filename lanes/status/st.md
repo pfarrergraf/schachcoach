@@ -24,9 +24,15 @@
   Dieselbe Sprechfassung („Dein Zug?“, „Richtig.“, gekürzte Zugumstellung, im Weiß-Baum zweimal hintereinander) höchstens einmal je Lauf.
   Buchende weiter über die Aufgabenzeile, Statistik stumm. Alte Tests BE.3/BE.23 (`tests/be.test.mjs`) und RU.9 (`tests/ru9.test.mjs`)
   verlangten „stumm“ bzw. genau eine gesprochene Aufgabe: auf die ST-Regel angepasst. Begleiter mit `v:null` sprechen die Sprechfassung (getestet). Gate grün: 1416/1416, check ohne Fehler.
+- ST.2 Teil Kofferpacken (bereit 293a571): `kette.js` `kettenLauf`/`zugSpielen`: Blockansage, „Spiele alles von vorn bis Zug N.“,
+  „Wie viele Züge weiter?“, „Gesucht war: X.“, Erklärung zum gesuchten Zug (über `sprechfassung`) und „Noch einmal ab Zug N.“ höchstens
+  einmal je Lauf gesprochen (`einmal(s,v)`, Set je Kofferpacken-Zustand in einer WeakMap); Warum-Frage „Zug N: …“ gesprochen nur die Frage.
+  „Geschafft: x von y Zügen.“ steht nur im Kopf (Statistik). Zahlen („bis Zug 8“) bleiben gesprochen (ST.1-Bausteine). Test in
+  `tests/st2.test.mjs` (zwei Fehler am selben Zug). Gate grün: 1444/1444, check ohne Fehler.
 - Beobachtet für ST.3: „Eröffnung: Damenbauernspiel: beschleunigt London-System.“
 
 ## Nächster Schritt
 
-ST.2 Kofferpacken (`kette.js`, ab ~Zeile 285; vieles spricht schon, siehe Beiblatt `next`), danach Fallen, Vertiefung, Lektion;
+ST.2 Fallen (Lauf, der `aufbau` aus `coachpartie-lauf.js` nutzt – prüfen, ob dort schon alles spricht), danach Vertiefung
+(`vertiefung-lauf.js`; `tests/vertiefung-lauf.test.mjs:207/229` auf ST-Regel anpassen), Lektion (`app.js` `userMove`);
 zuletzt Browser-Prüfung von Reihenfolge und Dauer (Port 8988).
