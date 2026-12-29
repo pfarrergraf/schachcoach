@@ -59,6 +59,16 @@
   London-Hauptlinie 7…Ld6 8.Lg3 Lxg3 9.hxg3 Se4 (ungenau, 8,8 %) als Fehler mit Bauerngewinn (2 statt 1); die Folge nach
   Db6 und die „Warum?“-Zeilen nach 2.dxe5 (…f6 Sc3 statt …Sge7 e3) und nach 1.d4 (…c5 statt …d5) sind andere.
 
+- **VR.3 Rest vorbereitet** (29.12., ohne Rechnung): System `ander` (Schwarz gegen Nebenzüge, `teil: 'ander'`, ohne
+  feste Startzüge) in `SYSTEME`. An der Grundstellung nur die Züge, deren Knoten in `repertoire.json` zum System
+  gehören; Anteile aus `human.json` (Partien nach dem Zug), bezogen auf alle Partien des Systems (`hVon`). Annahme:
+  „Gegnerzüge ab 2 %“ gilt dort relativ zum System (Sf3, c4, e3, g3, b3, f4, d3, b4, Sc3, g4; h3 und a3 entfallen).
+  Keine Fallen aus anderen Systemen (erster Zug muss zum System gehören). Die vier gerechneten Systeme zählen
+  unverändert (Vergleich gegen HEAD: gleiche Stellungen, gleiche Fallen). Umfang: bis Halbzug 14 3 800 Stellungen
+  (Stufe 1 etwa 7–25 min, Stufe 2 19–36 min, 165 kB gzip), bis 28 10 520 (19–68 min, 53–100 min, 416 kB); rund 370
+  bekannte Stellungen liegen per Zugumstellung schon in `slaw.jsonl`/`caro.jsonl`. Tests `tests/vorrat-ander.test.mjs`.
+  `bdrachen` erst, wenn sein Repertoire steht. Rechnen erst nach Antwort `vr-rest`.
+
 ## Umfang vor dem Rechnen (gemessen 29.12.2026)
 
 | System | Stellungen mit Statistik | bis Zug 14 | gzip (Ersatzpaket) |
@@ -256,11 +266,10 @@
 
 ## Nächster Schritt
 
-`ready` steht auf 15441ee: Caro-Kann, Slawisch und Italienisch Stufe 2 samt Folgen und Schnitt-Fix (Gate 1127/1127,
-check ok, auf main 7ec0e8e). Die Antwort `vr-frei` (08:58) hat die Textsperre aufgehoben, die Frage `vr-texte-alle`
-ist damit erledigt (Annahme: die Sätze aus dem Schnitt-Fix gehen in die nächste Fassung). Neu unter questions:
-`vr-ital` – die zwei Italienisch-Stellungen nach 4.c3 (…Lg4: d3 +0,45 gegen Db3 +1,16; …Sf6: d3 +0,23 gegen Sg5 +0,80,
-Tiefe 30) mit Häufigkeit und Begründung für den Eigentümer.
-Danach: VR.6 (Rechenzeit Stufe 2 je System, Zahl der festen Sätze in `docs/vorrat.md`), dann `ander` für VR.3 vorbereiten
-(in `SYSTEME`, Umfang messen, rechnen erst nach Antwort `vr-rest`).
-Kette nie aus dem Worktree neu starten; prüfen nur verankert: `pgrep -af '^node tools/vorrat.mjs rechnen'`.
+`ready` steht auf dem Commit „VR.3 Rest vorbereitet“ (System `ander` in `tools/vorrat.mjs`, Tests, Umfang in
+`docs/vorrat.md`; Gate 1134/1134, check ok). 95ad72b ist auf main. Offen: `vr-rest` (Freigabe und Tiefe für `ander`,
+Schätzung jetzt im Text der Frage) und `vr-ital` (Eigentümer). Nach Freigabe: Stufe 1 rechnen
+(`setsid nohup nice -n 15 env STOCKFISH=$HOME/.local/bin/stockfish node tools/vorrat.mjs rechnen ander --stufe 1 --min 0.00001
+[--grenze 14] >> $HOME/.cache/schachcoach-vorrat/ander.log 2>&1 < /dev/null &`), dann packen; vor `folgen ander` braucht
+`ander` eine `gruppe` (Lektionsgruppe in lessons.js) und einen Eintrag in `FOLGEN_VON` (vorrat.js), sonst wird
+`tests/be-vorrat-folgen.test.mjs` rot. Prüfen nur verankert: `pgrep -af '^node tools/vorrat.mjs rechnen'`.

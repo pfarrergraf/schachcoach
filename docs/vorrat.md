@@ -122,6 +122,28 @@ Stufe 2 nimmt die Werte aus Stufe 1 mit (je EPD gilt die tiefste Zeile) und rech
 braucht; ohne Stufe 1 käme sie auf etwa die Summe beider Spalten. Stellungszahlen weichen ab, weil tiefere Werte
 andere beste Züge und frühere Entscheidungen (±300) bringen und der Baum danach anders weitergeht.
 
+### Rest des Repertoires: Gegen Nebenzüge (`ander`, vorbereitet 29.12.2026, noch nicht gerechnet)
+
+Schwarz gegen alles außer 1.e4 und 1.d4. Das System hat keine festen Startzüge (`vor: ''`), sondern `teil: 'ander'`:
+an der Grundstellung stehen nur die Züge, deren Knoten in `repertoire.json` zum System gehören (Feld `s`). `human.json`
+kennt an der Grundstellung nur die vier häufigsten Züge; `hVon()` setzt dort deshalb die Zahl der Partien nach dem Zug
+ein und bezieht den Anteil auf alle Partien des Systems (185 017): Sf3 22 %, c4 18 %, e3 16 %, g3 11 %, b3 8 %, f4 7 %,
+d3 5 %, b4 4 %, Sc3 4 %, g4 3 %; h3 und a3 (unter 1 %) entfallen. Dieselben Anteile stehen im Paket (`z[].a`, `p` der
+Wurzel = Partien des Systems), so ziehen `ziehe()` und `abdeckung()` an der Wurzel innerhalb des Systems. Fallen aus
+Caro-Kann, Slawisch und London gehören nicht dazu (erster Zug außerhalb des Systems); `traps.json` und die Lektionen
+haben keine eigene Falle gegen die Nebenzüge.
+
+Umfang ohne Engine (`zaehle`, wie oben „alle“ = bekannte Stellungen plus geschätzte Linien ohne Statistik):
+
+| bis Halbzug | Stellungen bekannt | alle | Ersatzpaket gzip | Stufe 1 | Stufe 2 |
+|---|---|---|---|---|---|
+| 14 (`maxply` in `repertoire.json`) | 1 226 | 3 800 | 165 kB | 7–25 min | 19–36 min |
+| 28 (wie die anderen Systeme) | 1 257 | 10 520 | 416 kB | 19–68 min | 53–100 min |
+
+Die Zeiten rechnen die gemessenen Minuten je Stellung („alle“) der vier Systeme hoch (Stufe 1 0,11–0,39 s, Stufe 2
+0,30–0,57 s). Rund 370 der bekannten Stellungen sind über Zugumstellung schon in `slaw.jsonl` und `caro.jsonl`
+gerechnet (etwa 1.c4 c6 2.d4 d5); `rechne` übernimmt Zwischenstände anderer Systeme bisher nicht.
+
 ## Rechnen und Packen (`tools/vorrat.mjs`)
 
 ```bash

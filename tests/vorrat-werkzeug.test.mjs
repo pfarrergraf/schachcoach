@@ -7,7 +7,7 @@ const fenNach=s=>{const c=new Chess;for(const m of s.split(' ').filter(Boolean))
 
 test('Vorgaben aus TASKS.md (VR.2, VR.3): Tiefe 24 mit drei Varianten, 30 an Schlüsselstellen, bis Zug 14, 16 Fäden, Zwischenstand außerhalb des Repositorys',()=>{
  assert.equal(TIEFE,24);assert.equal(TIEF,30);assert.equal(MULTI,3);assert.equal(MAXPLY,28);assert.ok(FADEN<=16);
- assert.deepEqual(Object.keys(SYSTEME),['london','caro','slaw','ital']);assert.ok(!CACHE.startsWith(new URL('..',import.meta.url).pathname))});
+ assert.deepEqual(Object.keys(SYSTEME),['london','caro','slaw','ital','ander']);assert.ok(!CACHE.startsWith(new URL('..',import.meta.url).pathname))});
 
 test('Repertoire als Abbildung: eigener Zug je Stellung',()=>{
  const w=repertoire(D.R.weiss),b=repertoire(D.R.schwarz);
