@@ -783,7 +783,7 @@ gedachtem Index testen.
   weglassen, Zahlen („Zug 3“, „noch 4 Züge“) als eigene Bausteine; ganze Sätze gehen vor. Fehlt ein Baustein, bleibt es wie
   bisher stumm (`miss`), nie ein halber Satz. Position für das Mitlaufen (`at`) stimmt je Baustein. Eindeutigkeit: „a“ und
   „b“ als Wörter nicht mit Feldern verwechseln.
-- [ ] ST.2 **Zuerst die Coach-Runde**, dann Sparring, Kofferpacken, Fallen, Vertiefung, Lektion: jede Meldung bekommt eine
+- [x] ST.2 **Zuerst die Coach-Runde**, dann Sparring, Kofferpacken, Fallen, Vertiefung, Lektion: jede Meldung bekommt eine
   Sprechfassung. Lange Zugfolgen gesprochen kürzen, wenn mehr als vier Halbzüge („Diese Stellung kennst du auch aus einer
   anderen Zugfolge.“); „Dein Zug?“ statt der Zugnummer; Statistik darf stumm bleiben. Nicht mehr sagen als nötig: wiederholte Sätze
   („Dein Zug?“) höchstens einmal je Runde sprechen. Reihenfolge und Dauer im Browser prüfen: Der Lernende darf jederzeit

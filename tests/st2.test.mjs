@@ -154,3 +154,23 @@ test('ST.2 Lektion: „Dein Zug?“ höchstens einmal je Lauf, auch über die St
  for(const m of U.matchAll(/say\(([^;]*?),null\)/g))assert.match(m[1],/,'stat'$/,m[0]);
  // der Lernende darf jederzeit ziehen: der Zug beendet den Ton
  assert.match(a,/const hush=\(\)=>\{V\.hush\(\);/);assert.match(a,/function input\(side\)\{[^}]*B\.onmove=m=>\{hush\(\);/)});
+
+// Browserprüfung 29.12.: nach „Selbst spielen“ sprach der Coach „Dein Zug?“ noch einmal, direkt nach „Spiel von hier aus selbst weiter.“
+const {vertiefen,abwaegenUeben}=await import('../coachpartie-lauf.js');
+function selbstCtx(zug=f=>new Chess(f).moves()[0],knopf=()=>undefined){const log=[],Brett={fen:new Chess().fen(),can:null,set(f){this.fen=f},hint(){},arrows(){}};
+ const ctx={log,B:Brett,de,say:(t,c='',v=t)=>log.push({art:'say',t,v}),ask:(t,c='',v=t)=>{if(t)log.push({art:'ask',t,v})},acts(){},bar(){},pause:async()=>{},alive(){},
+  talk:{innerHTML:'',lastElementChild:null,querySelectorAll:()=>[],querySelector:()=>null},
+  choose:async l=>{const w=knopf(l);return w!==undefined?w:l.find(x=>x[0]==KNOPF.weiter||x[0]==KNOPF.stelle)?.[1]??l[0][1]},
+  input:async()=>({m:new Chess(Brett.fen).move(zug(Brett.fen))})};
+ return ctx}
+test('ST.2 Coach-Runde: „Selbst spielen“ fordert mit dem festen Satz zum Zug auf, „Dein Zug?“ dort nur in der Schrift',async()=>{
+ const c=new Chess;c.move('d4');c.move('d5');const ctx=selbstCtx(f=>{const g=new Chess(f);return['Bf4','e3','Nf3','c3','Nbd2','Bd3','h3'].find(z=>{try{return new Chess(f).move(z)}catch{return false}})||g.moves()[0]});
+ await vertiefen(ctx,{fen:c.fen(),zug:'Bf4',farbe:'weiss',system:'london',gegner:null,vorLetzter:null,mass:null,soll:null},{baum,rechne:nie},{zuerst:'selbst',rng:()=>0});
+ const j=ctx.log.findIndex(x=>x.art=='say'&&x.t==Co.FEST.selbst),A=ctx.log.slice(j).filter(x=>x.art=='ask'&&x.t.startsWith('Dein Zug?'));
+ assert.ok(j>=0&&A.length>0,JSON.stringify(ctx.log));assert.deepEqual(A.map(x=>x.v),A.map(()=>null))});
+test('ST.2 Abwägung: in „Selbst spielen“ der Folge spricht „Dein Zug?“ nicht, der feste Satz davor schon',async()=>{
+ const P='e4 e5 Nf3 Nc6 Bc4 d6 c3 Bg4'.split(' '),c=new Chess;P.forEach(z=>c.move(z));const T=Co.ABWAEGEN[c.fen().split(' ').slice(0,4).join(' ')],A=Co.abwaegung(c.fen(),{},T?.plan);assert.ok(A?.stark,'Abwägung fehlt');
+ const ctx=selbstCtx(f=>{const g=new Chess(f),z=A.folge.find(s=>{try{return new Chess(f).move(s)}catch{return false}});return z||g.moves()[0]},l=>l.find(x=>x[1]=='stark')?'stark':undefined);
+ const r=await abwaegenUeben(ctx,A,A.stark,{rng:()=>0});assert.equal(r.wahl,'stark');assert.ok(r.gefragt>0);
+ assert.ok(ctx.log.some(x=>x.art=='say'&&x.t==Co.FEST.selbst));
+ const D=ctx.log.filter(x=>x.art=='ask'&&x.t.startsWith('Dein Zug?'));assert.equal(D.length,r.gefragt);assert.deepEqual(D.map(x=>x.v),D.map(()=>null))});
