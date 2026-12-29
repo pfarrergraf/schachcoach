@@ -1,0 +1,30 @@
+// Lernweg für Kinder und Einsteiger (docs/vision-2500/PLAN.md, Abschnitt 24.3; TASKS.md, Schnittstelle der Kinder-Spuren).
+// Reines Modul: kein DOM, kein Speicher, keine Engine. Texte sind {k8, k5?, k11?, k14?}; fehlt eine Gruppe, gilt k8.
+// Jedes Thema gehört genau zu einer Stufe. Die Lektionen folgen mit KL.2 bis KL.4; bis dahin liefert lektionen() [].
+export const STUFEN=[
+ {id:0,titel:{k8:'So ziehen die Figuren'},themen:['turm','laeufer','dame','koenig','springer','bauer','schlagen']},
+ {id:1,titel:{k8:'Schach, Matt und Sonderregeln'},themen:['schach','abwehr','matt','patt','rochade','umwandlung','enpassant']},
+ {id:2,titel:{k8:'Nichts verschenken'},themen:['wert','gedeckt','ungedeckt','tausch','drohung']},
+ {id:3,titel:{k8:'Matt setzen'},themen:['matt1','mattdame','mattturm','grundreihe','schaefermatt']},
+ {id:4,titel:{k8:'Erste Taktik'},themen:['gabel','fesselung','spiess','abzug']},
+ {id:5,titel:{k8:'Die Eröffnung'},themen:['mitte','entwicklung','italienisch','schwarz_e4','schwarz_d4','fallen']},
+ {id:6,titel:{k8:'Dein erstes Turnier'},themen:['uhr','beruehrt','notation','remis','ruhe']}];
+
+// Anzeigenamen der Themen, kurz genug für eine Aufzählung in einem Satz.
+export const NAMEN={turm:'Turmzüge',laeufer:'Läuferzüge',dame:'Damenzüge',koenig:'Königszüge',springer:'Springerzüge',
+ bauer:'Bauernzüge',schlagen:'Schlagen',schach:'Schach erkennen',abwehr:'Schach abwehren',matt:'Matt erkennen',patt:'Patt erkennen',
+ rochade:'Rochade',umwandlung:'Umwandlung',enpassant:'en passant',wert:'Werte der Figuren',gedeckt:'gedeckte Figuren',
+ ungedeckt:'ungedeckte Figuren finden',tausch:'Tauschen',drohung:'die Frage „Was will er?“',matt1:'Matt in einem Zug',
+ mattdame:'Matt mit der Dame',mattturm:'Matt mit zwei Türmen',grundreihe:'Grundreihenmatt',schaefermatt:'Schäfermatt',
+ gabel:'Gabel',fesselung:'Fesselung',spiess:'Spieß',abzug:'Abzug',mitte:'Kampf um die Mitte',entwicklung:'Figuren herausbringen',
+ italienisch:'Italienisch',schwarz_e4:'Schwarz gegen 1. e4',schwarz_d4:'Schwarz gegen 1. d4',fallen:'Eröffnungsfallen',
+ uhr:'Schachuhr',beruehrt:'berührt – geführt',notation:'Mitschreiben',remis:'Remis',ruhe:'Ruhe vor dem Zug'};
+
+const VON=Object.fromEntries(STUFEN.flatMap(s=>s.themen.map(t=>[t,s.id])));
+// Stufe eines Themas oder undefined
+export const stufeVon=t=>VON[t];
+// Text in der Altersgruppe, sonst k8
+export const text=(t,gruppe='k8')=>t==null?null:typeof t=='string'?t:t[gruppe]??t.k8;
+
+// -> [{id, stufe, thema, titel, ziel, schritte}]; folgt mit KL.2 bis KL.4
+export function lektionen(stufe,gruppe='k8'){return[]}
