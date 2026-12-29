@@ -933,6 +933,7 @@ let BG=null;const begl=async()=>{if(BG)return BG;const d=await repDaten(),b=awai
 const BGK={droht:'trap',ueblich:'stat'},BGV=new Set(['gegnerplan','plan']),begleite=(G,sans,o)=>Ln.begleitung(Bg.eintrag(G,sans),{modus:'coach',darf:Bg.darf,de,...o})?.saetze.map(x=>({t:x.t,cls:BGK[x.k]||'',v:BGV.has(x.k)||BE.includes(x.t)?x.t:null}))||[];
 const ctxB=()=>{const gesagt=new Set;return{B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),stand:LZ,kat:K,erklaere:erklaereZug,save,hint:sq=>B.hint(sq),idx:IDX,wert:D.lw||null,imRep:inRep,ton:v=>{if(S.voice&&v){V.hush();V.talk(v)}},// RU.9: Buch und Engine
  widerlege:(fen,san)=>{const m=Wl.zug(fen,san);return m?rechnend(()=>wlFolge(m.after)).catch(()=>null):null},// RU.3: Folge eines falschen Zugs auf der Muster-Karte
+ urteile:(fen,san)=>rechnend(async()=>{const r=rechner(URTEIL_BIS),R=await Wl.urteilKurz(fen,san,r);return R?.urteil?.t=='fehler'?Wl.urteilMehr(R,r):R}).catch(()=>null),// RU.10: Urteil mit Abstand, bei Fehler mit Widerlegung
  begleite:(farbe,sans)=>farbe=='weiss'&&BG?begleite(BG,sans,{stufe:S.help,zug:false,gesagt}):[]}};
 function bmKnopf(side){const f=FB[side],st=LZ?Bm.baumStatus(LZ,f):null;
  return`<button class="les kk" data-bm="${f}"><span class="tx"><b>Mein Repertoire</b><small>${!st||st.neu?'Alle Antworten als Baum: Abweichungen, Fallen, Übergänge. Dazu Sparring.':`Letztes Sparring vor ${st.tage} ${st.tage==1?'Tag':'Tagen'}${st.quote!=null?`, ${Math.round(st.quote*100)} % richtig`:''}`}</small></span></button>`}

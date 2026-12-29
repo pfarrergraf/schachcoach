@@ -307,27 +307,47 @@ export async function musterLauf(ctx,B,{id=null,n=6,rng=Math.random}={}){stil();
  const Ur=await import('./unterschied.js');
  const karten=id?[musterKarte(B,B.muster.find(m=>m.id==id))]:musterZufall(B,{rng,n});let richtig=0,gefragt=0;
  const sag=(t,c='')=>t&&say(de(t),c);
+ // RU.10: nach dem Zug kommt jeder Satz erst, wenn der vorige gesprochen ist; pause löst dabei den Anker der ersten Blase (BE.8),
+ // so steht der neueste Satz immer direkt unter dem Brett
+ const sp=async(t,c='')=>{if(!t)return;await pause(250);alive();sag(t,c)};
+ // Folge auf dem Brett (Schritte aus Ur.schritteVon): je Zug der Satz mit Spieler, Pfeil, dann der Zug
+ // Knöpfe einblenden: die Knopfzeile wächst und verkleinert den Verlauf, darum danach den neuesten Satz wieder ins Bild holen
+ const wahl=l=>{const p=choose(l);talk.lastElementChild?.scrollIntoView?.({block:'nearest'});return p};
+ const spiele=async S=>{const T=Ur.folgeTexte(S);for(let i=0;i<S.length;i++){const s=S[i];Br.arrows?.([[s.m.from,s.m.to]]);for(const t of T[i])await sp(t);await pause(600);alive();Br.set(s.m.after,{side,last:s.m})}};
  for(const k of karten){Br.set(k.fen,{side});
   talk.innerHTML=`<div class="bm"><h3>Muster-Karte</h3><div class="sub">${esc(B.name)}</div></div>`;
   say(k.t,'');say(k.x,'');if(k.f)say(k.f,'trap');
   let K=null;
   if(k.eigenerZug){K=Ur.musterKette(D,B,k,null);const mk=K.merkmal;if(mk&&!(k.x||'').includes(mk)&&!(k.f||'').includes(mk))sag(mk);
-   ask(Ur.KARTE.frage,'');acts([['Tipp',()=>ctx.hint?.(new Chess(k.fen).move(k.sollZug).lan.slice(0,2))]]);const {m}=await input(side);alive();Br.can=null;acts([]);gefragt++;
-   const san=m?.san||null;K=Ur.musterKette(D,B,k,san);
-   if(musterPruefe(k,san)){richtig++;sag(Ur.KARTE.richtig,'good')}
-   else{const g=K.gespielt;
-    if(g){sag(g.saetze[0],g.art=='auch'?'':'trap');for(const t of g.saetze.slice(1))sag(t)}
-    else{sag(Ur.KARTE.gesucht.replace('{zug}',k.sollZug),'trap');let mm=null;try{mm=san&&new Chess(k.fen).move(san)}catch{}
-     if(mm){const e=ctx.erklaere?.(k.fen,mm.san);if(e?.t)sag(`${mm.san}. ${e.t}`);
-      else{const W=await ctx.widerlege?.(k.fen,mm.san);alive();if(W?.schritte?.length){sag(Ur.SATZ.folge.replace('{folge}',W.schritte.map(x=>x.san).join(' ')));if(W.ergebnis?.art!='nichts'&&W.ergebnis?.satz)sag(W.ergebnis.satz)}}}}
-    if(g?.art=='verwandte')sag(Ur.KARTE.gesucht.replace('{zug}',k.sollZug))}
+   ask(Ur.KARTE.frage,'');acts([['Tipp',()=>ctx.hint?.(new Chess(k.fen).move(k.sollZug).lan.slice(0,2))]]);const {m}=await input(side);alive();Br.can=null;acts([]);ask('');gefragt++;
+   const san=m?.san||null;K=Ur.musterKette(D,B,k,san);let mm=null;try{mm=san&&new Chess(k.fen).move(san)}catch{}
+   const gesucht=Ur.KARTE.gesucht.replace('{zug}',k.sollZug);
+   if(musterPruefe(k,san)){richtig++;await sp(Ur.KARTE.richtig,'good')}
+   else if(K.gespielt?.art=='auch')await sp(K.gespielt.saetze[0]);
+   else if(K.gespielt){const g=K.gespielt;await sp(g.saetze[0],'trap');for(const t of g.saetze.slice(1))await sp(t);   // Verwechslung: Zug einer Verwandten, Abstand
+    if(g.folge?.length&&mm){Br.set(mm.after,{side,last:mm});await spiele(Ur.schritteVon(mm.after,g.folge));await sp(g.ergebnis)}
+    await sp(gesucht)}
+   else if(mm){// Urteil mit Abstand (wie die Zugkarten), dann was der Zug zulässt und die Folge auf dem Brett; ohne Engine wie bisher
+    const R=await ctx.urteile?.(k.fen,mm.san);alive();const U=Ur.zugUrteil(R,k.sollZug);
+    if(U){await sp(U.saetze[0],U.art=='ungenau'||U.art=='fehler'?'trap':'');for(const t of U.saetze.slice(1))await sp(t)}else await sp(gesucht,'trap');
+    const e=ctx.erklaere?.(k.fen,mm.san);
+    if(e?.t)await sp(`${mm.san}. ${e.t}`);
+    else if(!U||U.art=='ungenau'||U.art=='fehler'){let W=R?.widerlegung;if(!W?.schritte?.length){W=await ctx.widerlege?.(k.fen,mm.san);alive()}
+     if(W?.schritte?.length){Br.set(mm.after,{side,last:mm});await spiele(Ur.schritteVon(mm.after,W.schritte.map(x=>x.san),W.schritte.map(x=>x.satz)));if(W.ergebnis?.art!='nichts')await sp(W.ergebnis?.satz)}}
+    if(U&&U.art!='auch')await sp(gesucht)}
+   else await sp(gesucht,'trap');
    if(k.folge[0])Br.set(k.folge[0].fen,{side,last:k.folge[0].last});
-   for(const t of K.jetzt)sag(t);for(const t of K.weiter)sag(t)}
+   for(const t of K.jetzt)await sp(t);
+   // die nächsten Züge der Zugfolge: je Zug der Grund, dann der Zug auf dem Brett
+   if(K.weiter.length){await sp(K.weiter[0]);for(let j=1;j<K.weiter.length;j++){const i=K.weiterAb+j-1,f=k.folge[i];if(!f)break;if(!i)Br.set(k.fen,{side});
+     Br.arrows?.([[f.last.from,f.last.to]]);await sp(K.weiter[j]);await pause(600);alive();Br.set(f.fen,{side,last:f.last})}}}
   else ask('Das Muster: '+k.t,'');
   const zeig=K?Ur.unterschiedZeigen(D,B,k):[];let mehr=[k.folge.length&&['Zeig es','z'],zeig.length&&['Unterschied zeigen','u']].filter(Boolean);
-  for(;;){const v=await choose([...mehr,[k===karten.at(-1)?'Fertig':'Nächste Karte',0,1]]);alive();if(!v)break;mehr=mehr.filter(x=>x[1]!=v);acts([]);
+  for(;;){const v=await wahl([...mehr,[k===karten.at(-1)?'Fertig':'Nächste Karte',0,1]]);alive();if(!v)break;mehr=mehr.filter(x=>x[1]!=v);acts([]);
    if(v=='z'){await fzSpielen(ctx,B,k.fen,k.folge,side);await pause(800);Br.set(k.fen,{side})}
-   else for(const u of zeig){const c=new Chess(u.fen),mv=c.move({from:u.zt.slice(0,2),to:u.zt.slice(2,4),promotion:u.zt[4]});Br.set(u.fen,{side});Br.hint?.(u.felder);
-    for(const t of u.saetze){sag(t);if(t==Ur.KARTE.dortZug.replace('{zug}',u.zug))Br.arrows?.([[mv.from,mv.to]])}
-    await choose([[u===zeig.at(-1)?'Zurück zur Karte':'Nächste ähnliche Stellung',1,1]]);alive();if(u===zeig.at(-1)){Br.set(k.fen,{side});sag(Ur.KARTE.zurueck)}}}}
+   else for(const u of zeig){const c=new Chess(u.fen),mv=c.move({from:u.zt.slice(0,2),to:u.zt.slice(2,4),promotion:u.zt[4]});await pause(250);alive();Br.set(u.fen,{side});Br.hint?.(u.felder);
+    for(const t of u.saetze){await sp(t);if(t==Ur.KARTE.dortZug.replace('{zug}',u.zug))Br.arrows?.([[mv.from,mv.to]])}
+    // Kartenzug in der ähnlichen Stellung und was er dort zulässt, auf dem Brett gespielt
+    if(u.folge){await pause(600);alive();Br.set(u.folge.start,{side,last:u.folge.m});await spiele(Ur.schritteVon(u.folge.start,u.folge.san));await sp(u.ergebnis)}
+    await wahl([[u===zeig.at(-1)?'Zurück zur Karte':'Nächste ähnliche Stellung',1,1]]);alive();if(u===zeig.at(-1)){Br.set(k.fen,{side});await sp(Ur.KARTE.zurueck)}}}}
  acts([]);ask('');return{karten:karten.length,gefragt,richtig}}
