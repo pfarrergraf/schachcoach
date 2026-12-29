@@ -446,12 +446,14 @@ export function pruefeFolgen(F,P){const aus=[];if(F.paket!==P.rep?.pruef)aus.pus
   if(f.art!==artVon(q.z[0],eig))aus.push(wo+'Art passt nicht: '+f.art);
   if(F.folgen.filter(g=>g.titel==f.titel).length>1)aus.push(wo+'Titel doppelt: '+f.titel);if(/\(\d+\)$/.test(f.titel))aus.push(wo+'Titel mit Nummer: '+f.titel);
   // BE.36: Strafe Zug für Zug hinter dem Fehlerzug (im selben Teil, beim Gegner im nächsten), du und dein Gegner statt der Farben
-  const hinter=y=>{for(const [j,t] of f.teile.entries()){const i=t.z.findIndex(v=>Array.isArray(v)&&v[0]==y);if(i<0)continue;const r=t.z.slice(i+1).filter(Array.isArray);return r.length?r:(f.teile[j+1]?.z||[]).filter(Array.isArray)}return[]};
+  // Fehlerzug = erster Zug eines Teils mit Zeichen (dieselbe Zugschrift kann vorher in einer anderen Strafe stehen)
+  const teilVon=y=>f.teile.findIndex(t=>{const v=t.z.find(Array.isArray);return v&&v[0]==y&&v[2]?.m});
+  const hinter=y=>{const j=teilVon(y);if(j<0)return[];const r=f.teile[j].z.filter(Array.isArray).slice(1);return r.length?r:(f.teile[j+1]?.z||[]).filter(Array.isArray)};
   for(const y of q.z){const z=x.z.find(v=>v.m==y.m);
    if(!z||z.d!==y.d||z.t!==y.t||z.k!=='f'||z.a!==y.a||z.n!==y.n||z.fa!==y.fa){aus.push(wo+y.m+': Quelle nicht im Paket');continue}
    if(!Number.isInteger(y.t)||y.t<=0)aus.push(wo+y.m+': Wert ohne Tiefe');
    const mk=zeichen(eig?x.e[0]:-x.e[0],y.d),c=new Chess(q.e+' 0 1');c.move(y.m);const {L,erg}=schnitt(c.fen(),linie(P,q.e+' 0 1',z));
-   const i=T.findIndex(v=>Array.isArray(v)&&v[0]==y.m),fz=T[i];
+   const fz=f.teile[teilVon(y.m)]?.z.find(Array.isArray);
    if(!fz||fz[2]?.m!==mk||mk!='?'&&mk!='??')aus.push(wo+y.m+': Fehlerzeichen passt nicht zum Wert ('+mk+')');
    else if(fz[1]!==fehlerSatz(mk,y.a,vorMk,fehlerGrund(q.e+' 0 1',y.m,c.fen(),L,erg).satz))aus.push(wo+y.m+': Satz zum Fehlerzug passt nicht');
    if(!stillOk(c.fen(),L,erg))aus.push(wo+y.m+': Strafe beginnt mit einem stillen Zug');
