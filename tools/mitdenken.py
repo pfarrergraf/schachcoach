@@ -8,6 +8,7 @@ Aufruf (WSL2, aus dem Repo-Wurzelordner):
   uv run --no-project --with cryptography python tools/mitdenken.py schluessel [--pub mitdenken.pub]
   uv run --no-project --with cryptography python tools/mitdenken.py holen [--ordner PFAD]
   uv run --no-project --with chess python tools/mitdenken.py abschrift [--paket NAME] [--neu]
+  uv run --no-project --with chess python tools/mitdenken.py zuordnen [--paket NAME] [--neu] [--tiefe 14]
 
 Stufen
   schluessel  Schlüsselpaar P-256 anlegen. Privat (PKCS#8, PEM) nach <Ordner>/mitdenken.key, nur für den Nutzer lesbar;
@@ -24,6 +25,9 @@ Stufen
               werden vorher stummgeschaltet und danach verworfen, ebenso Wörter ohne Sprache (Silero-VAD), Floskeln und
               Schleifen. Züge werden nur richtiggestellt, wenn sie in der Stellung genau einen legalen Zug benennen
               („Springer eff drei“ → Sf3); der Wortlaut bleibt daneben erhalten. Ergebnis: roh.json und abschrift.json im Paket.
+  zuordnen    Jeden Satz dem eigenen Zug zuordnen, vor dem er fiel; je eigenem Zug Stellung, gespielter Zug, Bedenkzeit (ohne
+              Lücken) und Stockfish (~/sf19 oder SF=…, ein Thread, feste Tiefe): drei beste Züge, Verlust, Drohung des
+              Gegners (Nullzug). Ergebnis: zuordnung.json (für die Prüfung) und arbeitsblatt.md (für die Einordnung) im Paket.
 
 Private Daten liegen nur in <Ordner> = ~/.kai/schachcoach (änderbar mit MITDENKEN_DIR, z. B. für Tests) und unter
 .cache/meine/denken/. Ton, Abschrift, Befunde, Schlüssel und Ordnerpfade nie ins Repository.
@@ -575,6 +579,254 @@ def cmd_abschrift(a):
     return 0 if len(jobs) == len(offen) else 1
 
 
+# ------------------------------------------------------------------ zuordnen
+URSACHEN = {
+    'nicht_gesehen': 'Etwas Wichtiges (Drohung, Schlagzug, Antwort des Gegners) kommt im Gesagten nicht vor, obwohl über '
+                     'genau diese Stelle gesprochen wird.',
+    'falsch_bewertet': 'Die Stellung oder ein Zug wurde gesehen, aber falsch eingeschätzt („steht gut“, „ist egal“).',
+    'falsch_gerechnet': 'Eine Folge wurde vorausgerechnet, aber mit einem Fehler (Zug übersehen, Reihenfolge, Ergebnis).',
+    'nicht_getraut': 'Der bessere Zug wurde genannt oder erwogen, aber aus Vorsicht oder Zweifel nicht gespielt.',
+    'ohne_plan': 'Gezogen ohne Ziel: das Gesagte nennt keinen Grund, keine Absicht, nur Raten oder Abwarten.',
+    'richtig_gedacht': 'Der Gedanke stimmt: Bewertung oder Rechnung passen zur Engine (auch bei einem guten Zug).',
+}
+TIEFE = 14            # wie meine.py analyse
+DROHUNG_MIN = 10.0    # Gewinnprozent-Punkte, ab denen ein Nullzug-Ergebnis als Drohung gilt (wie LOSS_MIN in meine.py)
+
+
+def wp(cp):  # Gewinnchance in Prozent, dieselbe Formel wie meine.py
+    return 50 + 50 * (2 / (1 + math.exp(-0.00368208 * max(-1500, min(1500, cp)))) - 1)
+
+
+def mate_cp(n):
+    return (10000 - 10 * abs(n)) * (1 if n >= 0 else -1)
+
+
+def _zug(board, san):
+    """Zug aus dem Kopf (englische SAN der App; deutsche Kurzschrift wird auch genommen)."""
+    try:
+        return board.parse_san(san)
+    except ValueError:
+        return board.parse_san(san.translate(str.maketrans('SLTD', 'NBRQ')))
+
+
+def _luecke(von, bis, luecken):
+    return sum(max(0, min(bis, b) - max(von, a)) for a, b in luecken)
+
+
+def find_sf():  # wie meine.py
+    for c in [os.environ.get('SF'), os.path.expanduser('~/sf19')]:
+        if c and os.path.isfile(c):
+            return c
+    raise SystemExit('Stockfish nicht gefunden (SF=… setzen oder ~/sf19).')
+
+
+class Engine:
+    """Stockfish über python-chess: ein Thread, feste Tiefe – wiederholbar für die Prüfung in MP.5."""
+
+    def __init__(self, exe, tiefe=TIEFE):
+        import subprocess, chess.engine
+        self.e = chess.engine.SimpleEngine.popen_uci([exe], stderr=subprocess.DEVNULL)
+        self.e.configure({'Threads': 1, 'Hash': 64})
+        self.tiefe = tiefe
+
+    def __call__(self, fen, n=3, zuege=None):
+        """[(uci, cp aus Sicht der Seite am Zug)] der n besten (nur unter zuege, wenn gegeben)."""
+        import chess, chess.engine
+        b = chess.Board(fen)
+        kw = {'root_moves': [chess.Move.from_uci(u) for u in zuege]} if zuege else {}
+        infos = self.e.analyse(b, chess.engine.Limit(depth=self.tiefe), multipv=n, **kw)
+        aus = []
+        for i in infos:
+            if 'pv' not in i or not i['pv']:
+                continue
+            s = i['score'].pov(b.turn)
+            aus.append((i['pv'][0].uci(), mate_cp(s.mate()) if s.is_mate() else s.score()))
+        return aus
+
+    def close(self):
+        self.e.quit()
+
+
+def _ende(b):
+    """Bewertung ohne Engine für beendete Stellungen (Seite am Zug), sonst None."""
+    if b.is_checkmate():
+        return -10000
+    if b.is_stalemate() or b.is_insufficient_material():
+        return 0
+    return None
+
+
+def bewerte(fen, zug, analyse):
+    """Engine-Befund vor dem eigenen Zug: drei beste, gespielter Zug, Verlust, Drohung des Gegners (Nullzug)."""
+    import chess
+    b = chess.Board(fen)
+    beste = analyse(fen, 3)
+    werte = dict(beste)
+    if zug.uci() in werte:
+        cp_zug = werte[zug.uci()]
+    else:
+        nach = b.copy(stack=False)
+        nach.push(zug)
+        e = _ende(nach)
+        cp_zug = -e if e is not None else analyse(fen, 1, [zug.uci()])[0][1]
+    cp_best = max(beste[0][1], cp_zug)
+    drohung = None
+    if not b.is_check():
+        nb = b.copy(stack=False)
+        nb.push(chess.Move.null())
+        if _ende(nb) is None:
+            d = analyse(nb.fen(), 1)
+            if d:
+                u, cp_gegner = d[0]
+                m = chess.Move.from_uci(u)
+                gewinn = round(max(0.0, wp(cp_gegner) - wp(-cp_best)), 1)
+                drohung = {'san': deutsch_san(nb, m), 'uci': u, 'cp': cp_gegner, 'gewinn': gewinn,
+                           'ernst': gewinn >= DROHUNG_MIN}
+    return {'beste': [{'san': deutsch_san(b, chess.Move.from_uci(u)), 'uci': u, 'cp': cp} for u, cp in beste],
+            'cp_zug': cp_zug, 'verlust_cp': max(0, cp_best - cp_zug),
+            'verlust': round(max(0.0, wp(cp_best) - wp(cp_zug)), 1), 'drohung': drohung}
+
+
+def zuordne(kopf, abschrift, analyse, tiefe=None):
+    """Jeden Satz dem eigenen Zug zuordnen, vor dem er fiel (erster eigener Zug mit t > Satzbeginn); je eigenem Zug Stellung,
+    gespielter Zug, Bedenkzeit (ohne Lücken) und Engine-Befund. analyse(fen, n, zuege=None) → [(uci, cp)] (Seite am Zug)."""
+    import chess
+    seite = chess.WHITE if kopf['seite'] == 'w' else chess.BLACK
+    zuege = sorted(kopf.get('zuege') or [], key=lambda z: z['t'])
+    luecken = kopf.get('luecken') or []
+    stellen, prev_t = [], 0
+    for k, z in enumerate(zuege):
+        b = chess.Board(z['vor'])
+        if b.turn == seite:
+            m = _zug(b, z['san'])
+            st = {'nr': len(stellen) + 1, 'ply': z['ply'], 'zugnr': b.fullmove_number, 'fen': z['vor'],
+                  'zug': deutsch_san(b, m), 'uci': m.uci(), 't': z['t'],
+                  'bedenkzeit': round(max(0, z['t'] - prev_t - _luecke(prev_t, z['t'], luecken))),
+                  'gegner_t': prev_t if k else None, 'saetze': []}
+            e = _ende(b)
+            st.update(bewerte(z['vor'], m, analyse) if e is None else {})
+            stellen.append(st)
+        prev_t = z['t']
+    nachher = []
+    for i, s in enumerate(abschrift.get('saetze') or []):
+        satz = {'id': f's{i + 1}', 'von': s['von'], 'bis': s['bis'], 'wortlaut': s['wortlaut'], 'text': s['text'],
+                'zuege': [z['san'] for z in s.get('zuege') or []]}
+        ziel = next((st for st in stellen if st['t'] > s['von']), None)
+        if ziel is None:
+            nachher.append(satz)
+            continue
+        # vor dem Zug des Gegners gesprochen, der diesem eigenen Zug vorausging: in der Bedenkzeit des Gegners
+        satz['waehrend_gegner'] = ziel['gegner_t'] is not None and s['von'] < ziel['gegner_t']
+        ziel['saetze'].append(satz)
+    return {'v': 1, 'id': kopf.get('id'), 'art': kopf.get('art'), 'beginn': kopf.get('beginn'), 'seite': kopf['seite'],
+            'ergebnis': kopf.get('ergebnis'), 'tiefe': tiefe, 'stellen': stellen, 'nachher': nachher}
+
+
+def _bauern(cp):
+    if abs(cp) >= 9000:
+        n = (10000 - abs(cp)) // 10
+        return ('+' if cp > 0 else '−') + f'M{n}'
+    return ('+' if cp >= 0 else '−') + f'{abs(cp) / 100:.2f}'.replace('.', ',')
+
+
+def _sek(ms):
+    return f'{ms / 1000:.1f}'.replace('.', ',') + ' s'
+
+
+def arbeitsblatt(z, paket):
+    """Arbeitsblatt (Markdown) für die Einordnung durch Claude, mit Anweisung und strengem Antwortformat."""
+    farbe = 'Weiß' if z['seite'] == 'w' else 'Schwarz'
+    mit = [st for st in z['stellen'] if st['saetze']]
+    still = [st for st in z['stellen'] if not st['saetze'] and st.get('verlust', 0) >= DROHUNG_MIN]
+    L = [f'# Arbeitsblatt Laut mitdenken – {paket}', '',
+         f'Partie: {z.get("art") or "?"}, Beginn {z.get("beginn") or "?"}, der Spieler hat {farbe}'
+         + (f', Ergebnis {z["ergebnis"]}' if z.get('ergebnis') else '')
+         + f'. Engine: Stockfish, Tiefe {z.get("tiefe")}; Bewertungen in Bauern aus Sicht des Spielers '
+         '(+ gut für ihn), Verlust und Drohung in Prozentpunkten Gewinnchance.',
+         '', '## Anweisung', '',
+         'Der Spieler hat während der Partie laut gedacht. Unten steht je eigenem Zug, was er davor gesagt hat, dazu die '
+         'Stellung und der Befund der Engine. Ordne jede Stelle mit Gesagtem ein: Warum kam der Zug so zustande?', '',
+         '- Nur die Stellen unter „Stellen mit Gesagtem“ einordnen, jede genau einmal (Feld `nr`).',
+         '- Schweigen heißt „nichts gesagt“, nie „nicht gesehen“. Stellen ohne Gesagtes bekommen keine Ursache.',
+         '- Jede Ursache braucht ein wörtliches Zitat: eine zusammenhängende Wortfolge, Zeichen für Zeichen aus dem '
+         '„Wortlaut“ eines Satzes genau dieser Stelle (nicht aus „gelesen“), mit der Satz-ID (`satz`).',
+         '- `nicht_gesehen` nur, wenn der Spieler über genau die Sache spricht und das Entscheidende darin fehlt.',
+         '- Lässt das Gesagte keine Ursache erkennen, ist `ursachen` leer.',
+         '- Züge nur in deutscher Kurzschrift (Sf3, Lxe5, O-O) und nur Züge, die in der Stellung der Stelle möglich sind. '
+         '`besser` ist einer der besten Züge der Engine oder null.',
+         '- Engine-Aussagen (Bewertung, Verlust, Drohung) nur aus diesem Blatt, nichts selbst rechnen.',
+         '- `satz`: ein kurzer Satz an den Spieler, in Du-Form, ohne Fachjargon.', '',
+         '### Ursachen', '']
+    L += [f'- `{k}`: {v}' for k, v in URSACHEN.items()]
+    L += ['', '## Antwortformat', '',
+          'Antworte nur mit diesem JSON, ohne Text davor oder danach:', '', '```json',
+          json.dumps({'v': 1, 'paket': paket, 'stellen': [
+              {'nr': 1, 'zug': 'Lxe5', 'ursachen': [{'art': 'falsch_gerechnet', 'satz': 's1',
+                                                       'zitat': 'wörtlich aus dem Wortlaut'}],
+               'besser': 'Sf3', 'satz': 'Ein kurzer Satz an den Spieler.'}]}, ensure_ascii=False, indent=1),
+          '```', '',
+          f'`art` ∈ {", ".join(URSACHEN)}. `zug` ist der gespielte Zug der Stelle. Höchstens zwei Ursachen je Stelle.', '',
+          f'## Stellen mit Gesagtem ({len(mit)})', '']
+    for st in mit:
+        L += [f'### Stelle {st["nr"]} – Zug {st["zugnr"]}{"." if z["seite"] == "w" else "…"} {st["zug"]}', '',
+              f'- Stellung (FEN): `{st["fen"]}`', f'- Gespielt: {st["zug"]}, Bedenkzeit {_sek(st["bedenkzeit"])}']
+        if 'beste' in st:
+            L.append('- Engine: beste Züge ' + ', '.join(f'{x["san"]} ({_bauern(x["cp"])})' for x in st['beste'])
+                     + f'; gespielt {st["zug"]} ({_bauern(st["cp_zug"])}); Verlust {st["verlust"]:.1f}'.replace('.', ',')
+                     + ' Prozentpunkte Gewinnchance')
+            d = st['drohung']
+            L.append('- Drohung des Gegners: ' + (
+                f'{d["san"]} (gewönne {d["gewinn"]:.1f} Prozentpunkte)'.replace('.', ',') if d and d['ernst']
+                else 'keine' + (f' (bester Gegnerzug wäre {d["san"]})' if d else '')))
+        else:
+            L.append('- Engine: Partie zu Ende, keine Bewertung')
+        L += ['- Gesagt:', '']
+        for s in st['saetze']:
+            wann = ', in der Bedenkzeit des Gegners' if s['waehrend_gegner'] else ''
+            L.append(f'  - `{s["id"]}` [{_sek(s["von"])}{wann}] Wortlaut: „{s["wortlaut"]}“')
+            if s['text'] != s['wortlaut']:
+                L.append(f'    gelesen: „{s["text"]}“')
+        L.append('')
+    if still:
+        L += [f'## Ohne Gesagtes – nicht einordnen ({len(still)})', '',
+              'Hier hat der Spieler nichts gesagt. Keine Ursache vergeben, auch nicht `nicht_gesehen`.', '']
+        L += [f'- Stelle {st["nr"]}: Zug {st["zugnr"]} {st["zug"]}, Verlust {st["verlust"]:.1f}'.replace('.', ',')
+              for st in still]
+        L.append('')
+    if z['nachher']:
+        L += ['## Nach dem letzten eigenen Zug – nicht einordnen', '']
+        L += [f'- `{s["id"]}` [{_sek(s["von"])}] „{s["wortlaut"]}“' for s in z['nachher']]
+        L.append('')
+    return '\n'.join(L)
+
+
+def cmd_zuordnen(a):
+    pakete = sorted(glob.glob(os.path.join(glob.escape(ABLAGE), '*', 'abschrift.json')))
+    pakete = [os.path.dirname(k) for k in pakete if not a.paket or os.path.basename(os.path.dirname(k)) == a.paket]
+    offen = [d for d in pakete if a.neu or not os.path.exists(os.path.join(d, 'arbeitsblatt.md'))]
+    if not offen:
+        print(f'zuordnen: nichts zu tun ({len(pakete)} Pakete schon zugeordnet).')
+        return 0
+    eng = Engine(find_sf(), a.tiefe)
+    try:
+        for d in offen:
+            name = os.path.basename(d)
+            with open(os.path.join(d, 'kopf.json'), encoding='utf-8') as f:
+                kopf = json.load(f)
+            with open(os.path.join(d, 'abschrift.json'), encoding='utf-8') as f:
+                ab = json.load(f)
+            z = zuordne(kopf, ab, eng, a.tiefe)
+            _schreibe(os.path.join(d, 'zuordnung.json'), json.dumps(z, ensure_ascii=False, indent=1).encode('utf-8'))
+            _schreibe(os.path.join(d, 'arbeitsblatt.md'), arbeitsblatt(z, name).encode('utf-8'))
+            mit = sum(1 for st in z['stellen'] if st['saetze'])
+            print(f'zugeordnet: {name} – {len(z["stellen"])} eigene Züge, {mit} mit Gesagtem, '
+                  f'{sum(len(st["saetze"]) for st in z["stellen"])} Sätze zugeordnet, {len(z["nachher"])} danach')
+    finally:
+        eng.close()
+    print(f'zuordnen: {len(offen)} Arbeitsblätter geschrieben.')
+    return 0
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog='mitdenken.py', description=__doc__.split('\n')[0])
     sub = p.add_subparsers(dest='cmd', required=True)
@@ -588,6 +840,11 @@ def main(argv=None):
     s.add_argument('--paket', help='nur dieses Paket (Ordnername in der Ablage)')
     s.add_argument('--neu', action='store_true', help='auch schon Abgeschriebenes neu abschreiben')
     s.set_defaults(f=cmd_abschrift)
+    z = sub.add_parser('zuordnen', help='Sätze den eigenen Zügen zuordnen, Stockfish dazu, Arbeitsblatt je Partie')
+    z.add_argument('--paket', help='nur dieses Paket (Ordnername in der Ablage)')
+    z.add_argument('--neu', action='store_true', help='auch schon Zugeordnetes neu zuordnen')
+    z.add_argument('--tiefe', type=int, default=TIEFE, help=f'Suchtiefe (Standard {TIEFE})')
+    z.set_defaults(f=cmd_zuordnen)
     r = sub.add_parser('_asr')  # intern, läuft im ASR-Venv
     r.add_argument('auftrag')
     r.set_defaults(f=cmd_asr)

@@ -99,3 +99,33 @@ Gewählt: faster-whisper large-v3 (die meisten Züge, wenigste Fehler, schon im 
 nichts als Stille verworfen werden, ein Wort blieb außerhalb der Sätze. Die zwei fehlenden Züge sind Hörfehler
 („d drei“ → „die 3“, „e drei“ → „Hier 2“). Parakeet hat die genaueren Wortzeiten und wäre die Wahl, falls die GPU
 belegt ist.
+
+## Zuordnen
+
+    uv run --no-project --with chess python tools/mitdenken.py zuordnen [--paket NAME] [--neu] [--tiefe 14]
+
+- Nimmt jedes Paket mit `abschrift.json`, aber ohne `arbeitsblatt.md` (`--neu`: alle, `--paket`: nur dieses).
+- Eigene Züge sind die, deren `vor` die Seite `seite` am Zug hat (nicht `ply`). Die SAN im Kopf darf englisch (wie von
+  der App) oder deutsch sein; ausgegeben wird deutsch.
+- Jeder Satz gehört zum ersten eigenen Zug mit `t` größer als der Satzbeginn (streng: ein Satz, der genau mit dem Zug
+  beginnt, gehört schon zum nächsten). Beginnt er vor dem Gegnerzug davor, ist er `waehrend_gegner` (in der Bedenkzeit
+  des Gegners gesprochen). Sätze nach dem letzten eigenen Zug stehen unter `nachher` und werden nicht eingeordnet.
+- Bedenkzeit = `t` des eigenen Zugs minus `t` des Zugs davor (beim ersten Zug ab Tonbeginn), ohne die Zeit in `luecken`.
+- Stockfish wie bei `meine.py` (`SF=…` oder `~/sf19`), über python-chess, ein Thread, Hash 64, feste Tiefe (Standard 14;
+  die Tiefe steht in `zuordnung.json`, damit MP.5 nachrechnen kann). Je eigenem Zug: die drei besten Züge (MultiPV 3),
+  der Wert des gespielten Zugs (aus der Liste oder eigens mit nur diesem Zug gerechnet), Verlust in cp und in
+  Prozentpunkten Gewinnchance (dieselbe Formel wie `meine.py`), Drohung des Gegners: sein bester Zug nach einem Nullzug
+  mit dem Gewinn gegenüber dem besten eigenen Zug, `ernst` ab 10 Prozentpunkten. Im Schach kein Nullzug (`drohung`
+  null). Matt und Patt werden ohne Engine bewertet; in einer schon beendeten Stellung fehlt der Engine-Befund.
+- `zuordnung.json` im Paketordner: `{v, id, art, beginn, seite, ergebnis, tiefe, stellen:[{nr, ply, zugnr, fen, zug,
+  uci, t, bedenkzeit, gegner_t, beste:[{san, uci, cp}], cp_zug, verlust_cp, verlust, drohung:{san, uci, cp, gewinn,
+  ernst}|null, saetze:[{id, von, bis, wortlaut, text, zuege, waehrend_gegner}]}], nachher:[…]}`; cp aus Sicht des
+  Spielers, Satz-IDs `s1, s2, …` in der Reihenfolge der Abschrift. MP.5 prüft gegen diese Datei, nicht gegen das Blatt.
+- `arbeitsblatt.md` daneben: Anweisung für Claude, die sechs Ursachen, das Antwortformat und je Stelle mit Gesagtem
+  Stellung, Zug, Bedenkzeit, Engine-Befund und die Sätze mit ID, Zeit, Wortlaut (und „gelesen“, wenn Züge
+  richtiggestellt wurden). Stille Züge mit Verlust ab 10 Prozentpunkten stehen unter „Ohne Gesagtes – nicht einordnen“.
+- Antwortformat (nur JSON): `{v:1, paket, stellen:[{nr, zug, ursachen:[{art, satz, zitat}], besser, satz}]}`. `art` ist
+  eine der Ursachen der Schnittstelle, `satz` in einer Ursache die Satz-ID, `zitat` eine zusammenhängende Wortfolge aus
+  dem Wortlaut dieses Satzes, höchstens zwei Ursachen je Stelle, `ursachen` leer, wenn das Gesagte nichts erkennen
+  lässt; `besser` ein Engine-Zug oder null; `satz` auf Stellenebene ein kurzer Satz an den Spieler.
+- Ausgabe nur Paketname und Zahlen. Drei Probepakete mit je fünf eigenen Zügen brauchten zusammen 7 s (Tiefe 14).
