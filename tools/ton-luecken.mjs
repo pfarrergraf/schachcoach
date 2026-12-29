@@ -4,8 +4,8 @@
 // aber nicht aus festen Sätzen (tools/stimme.mjs TEXTE) und Zugansagen zusammensetzen (voice.js segments() liefert null).
 // (1) und (2) liest das Werkzeug aus dem Quelltext (Aufrufe mit ihren Argumenten, Bildschirm aus der umgebenden Funktion);
 // (3) prüft feste Texte im Quelltext (Zeichenketten, Vorlagen mit Zug vorn) und die Texte aus den Daten (zeigen-abdeckung texte()).
-// Aufruf: node tools/ton-luecken.mjs [--schreiben]  (--schreiben ersetzt den Abschnitt „Stand“ in docs/ton-luecken.md und
-// schreibt tools/ton-luecken.json, die Liste der bekannten Lücken; npm run check meldet neue als Hinweis)
+// Aufruf: node tools/ton-luecken.mjs [--schreiben]  (--schreiben ersetzt in docs/ton-luecken.md die Abschnitte „stand“ und „bekannt“,
+// die Liste der bekannten Lücken; npm run check meldet neue als Hinweis)
 import fs from 'node:fs';import {segments,sentences,norm,hash} from '../voice.js';
 
 // Dateien mit Coach-Texten (say, ask, innerHTML); board.js fehlt mit Absicht: dessen say() ist die Ansage für Bildschirmleser (aria-live)
@@ -99,9 +99,9 @@ export function sprechform(t,has){let z=false,lauf=[];const pruef=()=>{const ok=
 
 // Gründe, warum eine Stelle bewusst stumm bleibt (wie ausnahme() in tools/zeigen-abdeckung.mjs); null = offen
 export function grund(x){const t=x.text||'';
- if(x.funktion=='baumSparring'&&x.art!='text')return'BE.3: im Sparring spricht nur der Begleiter (tests/be.test.mjs); Buchende über die Aufgabenzeile';
+ if(x.funktion=='baumSparring'&&x.fn=='say')return'BE.3: im Sparring spricht nur der Begleiter (tests/be.test.mjs); Buchende über die Aufgabenzeile';
  if(x.funktion=='start')return'Fehlermeldung der App';
- if(/\$\{[^}]*(?:\.length|\bn\b|sek|zeit|\.r\b|\bd\b|zuege|treffer|tiefe|laenge|richtig|von|Date|toFixed|round|rt\b|nr\b)/.test(t)||/\d/.test(t.replace(/\$\{[^}]*\}/g,'')))return'Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs';
+ if(/\$\{[^}]*(?:\.length\b|\bn\b|\bsek\b|\bzeit\b|\.r\b|\bd\b|\.zuege\b|\.treffer\b|\.tiefe\b|\.laenge\b|\.richtig\b|\bDate\b|toFixed|\bround\b|\brt\b|\.nr\b|\.ziel\b|\.limit\b|\.sek\b)/.test(t)||/\d/.test(t.replace(/\$\{[^}]*\}/g,'')))return'Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs';
  if(x.klasse=='stat')return'Klasse stat: Bericht, Wertung oder Herkunft (spricht nur ab Stimmstufe 2 und nie mit Zahl)';
  return null}
 const VORSCHLAG={
@@ -118,7 +118,7 @@ export function luecken(has,{dateien=DATEIEN,quelle=lies}={}){const L=[];
   if(x.art=='stumm'||x.art=='bedingt'){const S=stuecke(x.text),f=S.map(t=>has?sprechform(t,has):'?');e={art:x.art,sprechbar:!S.length?'daten':!has?'?':f.includes('nein')?'nein':f.includes('zusammengesetzt')?'zusammengesetzt':'ja'}}
   else if(x.art=='text')e={art:'text'};
   else if(has&&(x.art=='fest'||x.art=='vorlage')){const f=sprechform(x.art=='fest'?x.text:fuellen(x.text),has);if(f!='ja')e={art:f}}
-  if(!e)continue;const y={wo:bild(a),datei:d,funktion:a.funktion,zeile:a.zeile,...e,text:x.text.replace(/\s+/g,' ').slice(0,200),klasse};
+  if(!e)continue;const y={wo:bild(a),datei:d,funktion:a.funktion,fn:a.fn,zeile:a.zeile,...e,text:x.text.replace(/\s+/g,' ').slice(0,200),klasse};
   const g=grund(y);if(g)y.grund=g;y.vorschlag=(VORSCHLAG[y.art]||(()=>''))(y);y.zustaendig=zustaendig(a);y.schluessel=schluessel(y);delete y.klasse;L.push(y)}
  return L}
 // stabiler Schlüssel ohne Zeilennummer (app.js ändern viele Spuren): Datei, Funktion, Art, Anfang des Textes

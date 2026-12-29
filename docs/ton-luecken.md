@@ -44,7 +44,7 @@ die Sprechform (Art 3) prüft nur das Werkzeug selbst. Nach dem Schließen oder 
 ## Stand
 
 <!-- stand:anfang -->
-Stand 2026-12-29, `node tools/ton-luecken.mjs`: 105 Stellen im Quelltext, davon 49 offen und 56 mit Grund.
+Stand 2026-12-29, `node tools/ton-luecken.mjs`: 106 Stellen im Quelltext, davon 50 offen und 56 mit Grund.
 Sprechform geprüft gegen die Satzliste aus `tools/stimme.mjs` (dazu 3518 RU-Sätze, die erst nach dem wiring RU.6 vertont werden) und die Zugansagen.
 
 Spalten: **stumm** = drittes Argument von `say`/`ask` stumm; **bedingt** = stumm in einem Zweig; **nur HTML** = Fließtext nur über `innerHTML`;
@@ -63,14 +63,14 @@ Spalten: **stumm** = drittes Argument von `say`/`ask` stumm; **bedingt** = stumm
 | Folgen | 1 | – | – | – | – | „`${de(b.zug.san)}${b.m}`“ |
 | Heute / Training | 1 (1) | – | – | – | – | – |
 | Kapitel | 10 (8) | 3 (1) | – | – | – | „`${o.opfer=='w'?'Weiß':'Schwarz'} will ${de(o.zug)} spielen.`“ |
-| Kofferpacken | – | 1 (1) | 3 | – | 3 (2) | „Was möchtest du tun?“ |
+| Kofferpacken | – | 1 (1) | 3 | – | 3 (1) | „Was möchtest du tun?“ |
 | Lektion | 2 (2) | – | – | – | 1 | „${de(m.san)}. Das ist ${loss>=150?'ein Fehler':'ungenau'}.${g?` ${g}`:''}“ |
 | Matt in Zügen | 1 (1) | – | – | – | 1 (1) | – |
 | Mein Repertoire | 2 | – | 1 | – | – | „Mein Repertoire: X X Stellungen, bis Zug X , X Fallen, X Übergänge.“ |
 | Musterblitz | 6 (3) | 1 | – | – | – | „'Bereit?'“ |
 | Nachbesprechung | 1 (1) | 1 | – | – | – | „x.t“ |
 | Nebenvarianten (Lektion) | 4 | 1 | – | – | – | „'Zurück zur Lektion.'“ |
-| Partie gegen den Coach | 4 (4) | – | – | – | – | – |
+| Partie gegen den Coach | 5 (5) | – | – | – | – | – |
 | Prüfung | 4 (4) | – | – | – | – | – |
 | Sicher oder Falle? | 1 | – | – | – | – | „`${opp=='w'?'Weiß':'Schwarz'} ist am Zug. Wie nutzt du den Fehler aus?`“ |
 | Sparring | 5 (5) | 3 (3) | – | – | – | – |
@@ -130,8 +130,9 @@ Je Übungsform: Texte aus den Daten (wie `tools/zeigen-abdeckung.mjs` sie sammel
 | Mein Repertoire | `baum.js:263` baumAnsehen | stumm | eig?`Dein Zug im Repertoire: ${de(mein.san)}.`:gen.length?'Was spielt dein Gegner?':'Hier endet der Baum.' | Satz fehlt in der Satzliste: in saetze.js FEST aufnehmen | ru |
 | Mein Repertoire | `baum.js:282` baumAnsehen | stumm | n.fallenGegen?'So schlägt er zu. Pass auf, dass du nicht so spielst.':'So bestrafst du ihn.' | Satz fehlt in der Satzliste: in saetze.js FEST aufnehmen | ru |
 | Kofferpacken | `kette.js:265` kettenWahl | text | Was möchtest du tun? | Fließtext nur im DOM: Satz zusätzlich über say() bzw. ask() sagen oder als Überschrift lassen | ru |
-| Kofferpacken | `kette.js:283` kettenLauf | zusammengesetzt | Spiele alles von vorn bis Zug ${s.ziel}. | Daten oder Zahl mitten im Satz: in „fester Satz: Zug.“ umformen oder Satz je Wert fest machen | ru |
+| Kofferpacken | `kette.js:309` zugSpielen | zusammengesetzt | Noch einmal ab Zug ${r.von}. | Daten oder Zahl mitten im Satz: in „fester Satz: Zug.“ umformen oder Satz je Wert fest machen | ru |
 | Kofferpacken | `kette.js:312` fehlerRunde | text | X Zug X bis X . | Fließtext nur im DOM: Satz zusätzlich über say() bzw. ask() sagen oder als Überschrift lassen | ru |
+| Kofferpacken | `kette.js:313` fehlerRunde | zusammengesetzt | Noch einmal ab Zug ${von}. | Daten oder Zahl mitten im Satz: in „fester Satz: Zug.“ umformen oder Satz je Wert fest machen | ru |
 | Kofferpacken | `kette.js:324` pruefen | text | X Ohne Anzeige so weit wie möglich. | Fließtext nur im DOM: Satz zusätzlich über say() bzw. ask() sagen oder als Überschrift lassen | ru |
 | Coach-Partie | `coachpartie-lauf.js:58` vertiefen | stumm | 'Was wäre, wenn …?' | Satz fehlt in der Satzliste: in saetze.js FEST aufnehmen | andere Spur |
 | Coach-Partie | `coachpartie-lauf.js:124` aufbau | bedingt | deText(t,de) | stummer Zweig: Satz fehlt in der Satzliste: in saetze.js FEST aufnehmen | andere Spur |
@@ -166,6 +167,7 @@ Je Übungsform: Texte aus den Daten (wie `tools/zeigen-abdeckung.mjs` sie sammel
 | Taktik | `app.js:505` erklaere | stumm | k | Klasse stat: Bericht, Wertung oder Herkunft (spricht nur ab Stimmstufe 2 und nie mit Zahl) |
 | Partie gegen den Coach | `app.js:545` game | stumm | t | Klasse stat: Bericht, Wertung oder Herkunft (spricht nur ab Stimmstufe 2 und nie mit Zahl) |
 | Partie gegen den Coach | `app.js:550` game | stumm | st | Klasse stat: Bericht, Wertung oder Herkunft (spricht nur ab Stimmstufe 2 und nie mit Zahl) |
+| Partie gegen den Coach | `app.js:556` game | stumm | x.h\|\|satz('eroeffnung_stufe1') | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
 | Partie gegen den Coach | `app.js:578` game | stumm | gx | Klasse stat: Bericht, Wertung oder Herkunft (spricht nur ab Stimmstufe 2 und nie mit Zahl) |
 | Partie gegen den Coach | `app.js:578` game | stumm | st | Klasse stat: Bericht, Wertung oder Herkunft (spricht nur ab Stimmstufe 2 und nie mit Zahl) |
 | Chance verwerten | `app.js:642` verwerten | stumm | `Hier standest du auf Gewinn, ${monat(x)}. ${!x.win?'Es wurde nur remis.':x.win==side?'Dein nächster | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
@@ -190,23 +192,22 @@ Je Übungsform: Texte aus den Daten (wie `tools/zeigen-abdeckung.mjs` sie sammel
 | Sparring | `baum.js:319` baumSparring | stumm | x.text | BE.3: im Sparring spricht nur der Begleiter (tests/be.test.mjs); Buchende über die Aufgabenzeile |
 | Sparring | `baum.js:321` baumSparring | bedingt | b.t | BE.3: im Sparring spricht nur der Begleiter (tests/be.test.mjs); Buchende über die Aufgabenzeile |
 | Sparring | `baum.js:324` baumSparring | stumm | be.text | BE.3: im Sparring spricht nur der Begleiter (tests/be.test.mjs); Buchende über die Aufgabenzeile |
-| Sparring | `baum.js:325` baumSparring | bedingt | x.zweig?`Dein Zug (${x.zweig})?`:`Dein Zug im Repertoire? (Zug ${x.n})` | BE.3: im Sparring spricht nur der Begleiter (tests/be.test.mjs); Buchende über die Aufgabenzeile |
+| Sparring | `baum.js:325` baumSparring | bedingt | x.zweig?`Dein Zug (${x.zweig})?`:`Dein Zug im Repertoire? (Zug ${x.n})` | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
 | Sparring | `baum.js:331` baumSparring | stumm | r.gut\|\|V?.art=='auch'?`Gut, aber in deinem Repertoire spielst du ${de(r.soll)}.`:`Gesucht war ${de(r | BE.3: im Sparring spricht nur der Begleiter (tests/be.test.mjs); Buchende über die Aufgabenzeile |
 | Sparring | `baum.js:332` baumSparring | bedingt | e?.t?`${de(m.san)}. ${e.t}`:'Richtig.' | BE.3: im Sparring spricht nur der Begleiter (tests/be.test.mjs); Buchende über die Aufgabenzeile |
 | Sparring | `baum.js:340` baumSparring | stumm | b.text | BE.3: im Sparring spricht nur der Begleiter (tests/be.test.mjs); Buchende über die Aufgabenzeile |
-| Kofferpacken | `kette.js:309` zugSpielen | zusammengesetzt | Noch einmal ab Zug ${r.von}. | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
-| Kofferpacken | `kette.js:313` fehlerRunde | zusammengesetzt | Noch einmal ab Zug ${von}. | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
+| Kofferpacken | `kette.js:283` kettenLauf | zusammengesetzt | Spiele alles von vorn bis Zug ${s.ziel}. | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
 | Kofferpacken | `kette.js:336` pruefen | bedingt | e.fehler?`${e.tiefe} von ${a.laenge} Zügen. ${neu?'Neuer Rekord.':''}`.trim():`Alle ${a.laenge} Züge | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
 | Coach-Partie | `coachpartie-lauf.js:90` spiele | stumm | `Dein Zug? (Zug ${x.nr})` | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
 | Kapitel | `kapitel.js:90` blick | stumm | `${Math.round(sek)} Sekunden. Das geht noch schneller.` | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
 | Kapitel | `kapitel.js:92` blick | stumm | `${ok} von ${R.length} richtig erkannt.` | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
 | Kapitel | `kapitel.js:118` spiel | stumm | `Deine Zeit: ${Math.max(0,ZEIT-Math.floor((Date.now()-t0)/1e3))} Sekunden.` | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
 | Kapitel | `kapitel.js:118` spiel | bedingt | strafK?.erst&&S==1?SATZ.strafe:'Du bist am Zug.' | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
-| Kapitel | `kapitel.js:140` runde | stumm | `${treffer} von ${von} Fallen sauber gelöst.` | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
+| Kapitel | `kapitel.js:140` runde | stumm | `${treffer} von ${von} Fallen sauber gelöst.` | Klasse stat: Bericht, Wertung oder Herkunft (spricht nur ab Stimmstufe 2 und nie mit Zahl) |
 | Kapitel | `kapitel.js:152` voraus | stumm | F.zug.map((s,j)=>{const p=(erst=='b')+j;return(p%2?j?'':`${nr}… `:`${nr+(p>>1)}. `)+de(s)}).join(' ' | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
 | Kapitel | `kapitel.js:156` voraus | stumm | `${ok} von ${n} richtig vorausgesehen.` | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
 | Kapitel | `kapitel.js:160` pruefen | stumm | `${SATZ.halten} Zug ${n+1} von ${p.zuege}.` | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
-| Kapitel | `kapitel.js:171` mitraten | stumm | `${ok} von ${von} Zügen gut.` | Zahl im Satz (Zeit, Zählung, Wertung): bleibt Anzeige, Sätze mit Zahl stumm wie in tests/be.test.mjs |
+| Kapitel | `kapitel.js:171` mitraten | stumm | `${ok} von ${von} Zügen gut.` | Klasse stat: Bericht, Wertung oder Herkunft (spricht nur ab Stimmstufe 2 und nie mit Zahl) |
 <!-- stand:ende -->
 
 ## Bekannte offene Stellen (für `npm run check`)
