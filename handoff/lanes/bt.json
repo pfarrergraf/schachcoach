@@ -1,6 +1,6 @@
 {
  "lane": "bt",
- "ready": "ca8cb04",
+ "ready": "29bf1f1",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -10,10 +10,10 @@
   "Befund außerhalb von BT, unverändert durch BT.3: 93 Stellungen, in denen repertoire.json einen anderen eigenen Zug spielt als eine Linie in linien.json, und 221 Baumknoten, deren kf auf eine Linie zeigt, die nicht durch die Stellung läuft (Baum vom 26.12. aus älteren Linien). Beheben hieße repertoire.py bauen oder ein eigener Abgleich; Entscheidung beim Integrator."
  ],
  "questions": [],
- "next": "BT.4: Wächter-Test in tests/linien-wert.test.mjs nach dem Entwurf ~/.local/share/schachcoach/bt4-waechter.mjs.txt (kein eigener Stockfish-Zug schwächer, Linien und Baum; Prüfsumme und Vollständigkeit prüft die Datei schon), Gegenprobe mit künstlich verschlechtertem Wert; TASKS.md BT.4 abhaken. Danach BT.5: aus ~/.local/share/schachcoach/linien-ersetzen.json (31 Linien) und repertoire-ersetzen.json (15 Knoten) zählen, welche Zugansagen/Sätze neu gebraucht werden (tools/stimme.mjs, tools/zeigen-abdeckung.mjs) und welche Lernkarten (Ln.zugId(fen,san)) wegfallen; dazu die neu nummerierten Folgen vr-caro-1…8.",
+ "next": "BT.5: aus ~/.local/share/schachcoach/linien-ersetzen.json (31 Linien) und repertoire-ersetzen.json (15 Knoten) zählen, welche Zugansagen/festen Sätze neu gebraucht werden (tools/stimme.mjs, tools/zeigen-abdeckung.mjs) und welche Lernkarten (Ln.zugId(fen,san)) wegfallen; dazu die neu nummerierten Folgen vr-caro-1…8. Ergebnis mit Zahlen unter wiring; keine festen Sätze ändern (Textschluss 07:45), nur melden. TASKS.md BT.5 abhaken, dann done: true.",
  "round": {
-  "turns": 45,
-  "minutes": 35,
+  "turns": 10,
+  "minutes": 8,
   "account": "c1"
  }
 }
