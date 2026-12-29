@@ -174,8 +174,10 @@ export const ausspielen=(ctx,E,opt={})=>rahmen(ctx,E,'ausspielen',opt,async(S,za
 
 export const LAUF={versuch,auskosten,fallen,ausspielen};
 // „Möchtest du mehr wissen?“: Auswahl der Wege, bis „Zurück“. -> [Ergebnis je gegangenem Weg]
+// Das Brett gehört ab hier der Vertiefung: Ein Zug an der Auswahl oder beim Zuschauen darf nicht die wartende Lektion darunter
+// weiterziehen (deren Frage stünde sonst mitten in der Vertiefung); app.js stellt can danach zurück.
 export async function mehrWissen(ctx,E,opt={}){const L=Vt.wege(E),erg=[];
- for(;;){ctx.alive();ctx.ask(de(Vt.FEST.wahl));const v=await ctx.choose([...L.map((w,i)=>[w.t,w.id,!i]),['Zurück',null]]);ctx.alive();ctx.ask('');
+ for(;;){ctx.alive();ctx.B.can=null;ctx.ask(de(Vt.FEST.wahl));const v=await ctx.choose([...L.map((w,i)=>[w.t,w.id,!i]),['Zurück',null]]);ctx.alive();ctx.ask('');
   if(v==null)break;erg.push(await LAUF[v](ctx,E,opt))}
  ctx.acts([]);return erg}
 

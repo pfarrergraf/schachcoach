@@ -2,12 +2,12 @@
 // in die Auswahl (erste Frage absichtlich falsch, sonst zufällig bzw. der genannte gesuchte Zug). Misst: Brett ganz sichtbar, letzte Blase
 // im sichtbaren Teil von #talk (nach 1,5 s), Höhe des Verlaufs mit und ohne Leiste der Vorführung, Sackgasse (25 Takte ohne Änderung).
 // Server vorher: python3 -m http.server 8979 --bind 127.0.0.1. Aufruf: node tests/vt-sicht.mjs "Fallen und Matts" [tiefer=1] [Schritte=600]
-// (PW = Pfad zu playwright/index.mjs, CHROME = headless-shell, PORT; Bilder nach /tmp/vt6)
+// (PW = Pfad zu playwright/index.mjs, CHROME = headless-shell, PORT, H = Höhe des Fensters, Standard 844; Bilder nach /tmp/vt6)
 import {Chess} from '../chess.js';import {LESSONS} from '../lessons.js';import {mkdirSync} from 'node:fs';
 mkdirSync('/tmp/vt6',{recursive:true});const PORT=process.env.PORT||8979;
 const {chromium}=await import(process.env.PW||process.env.HOME+'/.npm/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs');
 const b=await chromium.launch({executablePath:process.env.CHROME||process.env.HOME+'/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'});
-const p=await b.newPage({viewport:{width:390,height:844}});
+const p=await b.newPage({viewport:{width:390,height:+(process.env.H||844)}});
 p.on('pageerror',e=>console.log('PAGEERR',e.message));
 p.on('console',m=>{if(m.type()=='error')console.log('CONSOLE',m.text().slice(0,200))});
 const st=()=>p.evaluate(()=>{const v=e=>e&&e.offsetParent!==null&&!e.hidden;const T=document.querySelector('#talk'),bd=document.querySelector('#board').getBoundingClientRect();
