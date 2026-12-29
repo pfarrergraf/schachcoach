@@ -9,8 +9,10 @@
 //       >> $HOME/.cache/schachcoach-vorrat/london.log 2>&1 < /dev/null &
 //   node tools/vorrat.mjs packen <system>
 //     schreibt vorrat/<system>.json aus dem Zwischenstand (auch während des Laufs: Teilbaum) und misst gzip und Abdeckung.
+//   node tools/vorrat.mjs pruefen [system|alle]
+//     Wächter ohne Rechnung (pruefe) und Abweichungen zum Repertoire (abweichungen, für die Spur bt).
 // Zwischenstände liegen außerhalb des Repositorys unter $HOME/.cache/schachcoach-vorrat.
-import fs from 'fs';import os from 'os';import path from 'path';import zlib from 'zlib';import {fileURLToPath} from 'url';
+import fs from 'fs';import os from 'os';import crypto from 'crypto';import path from 'path';import zlib from 'zlib';import {fileURLToPath} from 'url';
 import {Chess} from '../chess.js';import {epd,K,folge,art,V,weiter as weiterVon,folgezug as folgezugVon} from '../vorrat.js';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),J=f=>JSON.parse(fs.readFileSync(path.join(ROOT,f),'utf8'));
@@ -182,12 +184,15 @@ export async function rechne(id,D,{E,datei,maxply=MAXPLY,stufe=1,min=0,bis=Infin
 // häufige eigene Züge aus x. `f` fehlt, wenn das Kind im Paket steht (dann gilt weg()). Folgen höchstens FOLGE Halbzüge.
 export const FOLGE=8;
 const sanFolge=(fen,pv,max=FOLGE)=>{const c=new Chess(fen),f=[];for(const u of pv){if(f.length>=max)break;try{const m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!m)break;f.push(m.san)}catch{break}}return f};
-export function packe(id,D,M,{erzeugt=new Date().toISOString().slice(0,10)}={}){const S=SYSTEME[id],rep=repertoire(D.R[S.rep]),{zwang}=zwangslinien(id,D,rep),ctx={S,rep,H:D.H,zwang};
+// luecken (Liste, wird gefüllt): Repertoirezüge, die der Baum spielen würde, deren Folgestellung aber nicht gerechnet ist
+// ({e, m}); am Halbzug-Ende und ab ±ENTSCHIEDEN fehlt nichts. Kopf `rep`: Prüfsumme (repPruef) und Zahl der Lücken.
+export function packe(id,D,M,{erzeugt=new Date().toISOString().slice(0,10),luecken=[]}={}){const S=SYSTEME[id],rep=repertoire(D.R[S.rep]),{zwang}=zwangslinien(id,D,rep),ctx={S,rep,H:D.H,zwang};
  const namen=new Map(Object.entries(D.O||{})),fens=new Map,ply=new Map;
  const c=new Chess;for(const m of S.vor?S.vor.split(' '):[])c.move(m);let ebene=[c.fen()],p0=c.history().length;fens.set(epd(c.fen()),c.fen());ply.set(epd(c.fen()),p0);
  const kids=new Map;// EPD -> [[SAN, Kind-EPD]]
  while(ebene.length){const nx=[];for(const fen of ebene){const e=epd(fen),r=M.get(e);if(!r)continue;const L=[];
-   for(const m of kinder(fen,r,{...ctx,ply:ply.get(e)})){const f=nach(fen,m);if(!f)continue;const k=epd(f);if(!M.has(k))continue;L.push([m,k]);
+   for(const m of kinder(fen,r,{...ctx,ply:ply.get(e)})){const f=nach(fen,m);if(!f)continue;const k=epd(f);
+    if(!M.has(k)){if(fen.split(' ')[1]==S.seite&&rep.get(e)==m)luecken.push({e,m});continue}L.push([m,k]);
     if(!fens.has(k)){fens.set(k,f);ply.set(k,ply.get(e)+1);nx.push(f)}}kids.set(e,L)}ebene=nx;p0++}
  const k={};
  for(const [e,fen] of fens){const r=M.get(e);if(!r)continue;const eigen=fen.split(' ')[1]==S.seite,best=r.l[0]?.cp??0,h=D.H[e],p=h?.[0]||0,z=[],im=new Map(kids.get(e)||[]);
@@ -200,7 +205,38 @@ export function packe(id,D,M,{erzeugt=new Date().toISOString().slice(0,10)}={}){
   for(const [m,y] of Object.entries(r.x||{}))add(m,-y.cp,y.depth,y.pv);
   const v=eigen?best:-best,n=namen.get(e);k[e]={...(n?{n}:{}),e:[v,r.t],...(p?{p}:{}),z}}
  const T=[...fens.keys()].map(e=>M.get(e)?.t).filter(Boolean);
- return{v:V,id,name:S.name,seite:S.seite,erzeugt,sf:{tiefe:T.length?Math.min(...T):0,schluessel:T.length?Math.max(...T):0,multi:MULTI},k}}
+ const P={v:V,id,name:S.name,seite:S.seite,erzeugt,sf:{tiefe:T.length?Math.min(...T):0,schluessel:T.length?Math.max(...T):0,multi:MULTI},k};
+ P.rep={...repPruef(P,rep),offen:luecken.length};return P}
+
+// ---- Wächter (VR.5): prüft ein Paket ohne Rechnung ----
+// Prüfsumme der Repertoireseite, soweit das Paket von ihr abhängt: je eigene Stellung im Paket mit Repertoirezug die
+// Zeile „EPD Zug“, sortiert, SHA-256 (16 Zeichen). Texte, Muster und andere Systeme in repertoire.json zählen nicht.
+export function repPruef(P,rep){const L=Object.keys(P.k).filter(e=>e.split(' ')[1]==P.seite&&rep.has(e)).map(e=>e+' '+rep.get(e)).sort();
+ return{n:L.length,pruef:crypto.createHash('sha256').update(L.join('\n')).digest('hex').slice(0,16)}}
+// -> Liste der Befunde (leer = in Ordnung): Format, legale Züge und Folgen, jeder Wert mit Tiefe, Art passt zum Abstand,
+// Anteil, Partien und p wie in human.json, rep:1 genau am Repertoirezug, Prüfsumme und Tiefen im Kopf.
+const repVon=new WeakMap,repGemerkt=R=>{if(!repVon.has(R))repVon.set(R,repertoire(R));return repVon.get(R)};
+export function pruefe(P,D){const S=SYSTEME[P.id],aus=[],rep=S?repGemerkt(D.R[S.rep]):new Map,T=[],tief=t=>Number.isInteger(t)&&t>0;
+ if(!S)return['unbekanntes System '+P.id];if(P.v!==V||P.seite!==S.seite)aus.push('Kopf: v oder seite falsch');
+ for(const [e,x] of Object.entries(P.k)){const c=(()=>{try{return new Chess(e+' 0 1')}catch{return null}})(),h=D.H[e],eigen=e.split(' ')[1]==P.seite,w=e+':';
+  if(!c||epd(c.fen())!=e){aus.push(w+' keine gültige EPD');continue}
+  if(!Array.isArray(x.e)||!Number.isFinite(x.e[0])||!tief(x.e[1]))aus.push(w+' Bewertung ohne Tiefe');else T.push(x.e[1]);
+  if((x.p||0)!==(h?.[0]||0))aus.push(w+' p '+x.p+' statt '+(h?.[0]||0)+' (human.json)');
+  if(x.z.length&&(x.z[0].k!='b'||x.z[0].d!==0))aus.push(w+' erster Zug nicht der beste');
+  for(const [i,z] of x.z.entries()){const v=w+' '+z.m+':',d=new Chess(c.fen());let ok=false;try{ok=!!d.move(z.m)}catch{}
+   if(!ok){aus.push(v+' nicht legal');continue}if(!tief(z.t))aus.push(v+' Wert ohne Tiefe');
+   if(!Number.isFinite(z.d)||z.d<0)aus.push(v+' Abstand fehlt');else if(i&&z.k!=(art(z.d)=='b'?'g':art(z.d)))aus.push(v+' Art '+z.k+' passt nicht zu Abstand '+z.d);
+   const hm=h?.[1]?.find(y=>y[0]==z.m);
+   if(z.a!==undefined||z.n!==undefined){if(!hm||z.a!==hm[1]||z.n!==Math.round(hm[1]*h[0]))aus.push(v+' Anteil oder Partien ohne Beleg')}else if(hm)aus.push(v+' Anteil fehlt');
+   if(!!z.rep!=(eigen&&rep.get(e)==z.m))aus.push(v+(z.rep?' rep:1, Repertoire hat '+(rep.get(e)||'nichts'):' Repertoirezug ohne rep:1'));
+   if(z.f!==undefined){const f=new Chess(d.fen());for(const m of folge(z.f)){let g=false;try{g=!!f.move(m)}catch{}if(!g){aus.push(v+' Folge nicht spielbar bei '+m);break}}}}}
+ const q=repPruef(P,rep);if(P.rep?.pruef!==q.pruef||P.rep?.n!==q.n)aus.push('Prüfsumme des Repertoires weicht ab ('+(P.rep?.pruef||'fehlt')+' statt '+q.pruef+'): neu packen');
+ if(T.length&&(P.sf?.tiefe!==Math.min(...T)||P.sf?.schluessel!==Math.max(...T)))aus.push('Kopf: sf.tiefe oder sf.schluessel passt nicht zu den Knoten');
+ return aus}
+// Für die Spur bt: eigene Stellungen, an denen der Repertoirezug nach dem Vorrat (höhere Tiefe als repertoire.json)
+// spielbar, ungenau oder ein Fehler ist -> [{e, rep, best, d, t, k}]; „gleich gut“ zählt nicht.
+export function abweichungen(P){const aus=[];for(const [e,x] of Object.entries(P.k)){if(e.split(' ')[1]!=P.seite)continue;
+ const r=x.z.find(z=>z.rep);if(r&&'suf'.includes(r.k))aus.push({e,rep:r.m,best:x.z[0].m,d:r.d,t:r.t,k:r.k})}return aus}
 
 // Abdeckung (VR.2): Anteil der Partien aus human.json, die bis Zug N im Baum bleiben. Eigene Stellung: alles folgt dem
 // Zug des Baums (folgezug, die Annahme: der Schüler spielt sein Repertoire). Gegner: je Zug im Baum dessen Anteil `a`;
@@ -231,9 +267,19 @@ async function rechnen(id,{grenze=MAXPLY,stufe=1,min=0,stunden=0,prozesse=16,fae
   console.log(new Date().toISOString(),r.zeit?'abgebrochen (Zeit)':'fertig',JSON.stringify(r))}
  finally{E.close()}}
 
-async function packen(id){const D=await daten(),M=lies(path.join(CACHE,id+'.jsonl')),P=packe(id,D,M),s=JSON.stringify(P);
+async function packen(id){const D=await daten(),M=lies(path.join(CACHE,id+'.jsonl')),luecken=[],P=packe(id,D,M,{luecken}),s=JSON.stringify(P);
  fs.mkdirSync(path.join(ROOT,'vorrat'),{recursive:true});fs.writeFileSync(path.join(ROOT,'vorrat',id+'.json'),s);
- const r={gerechnet:M.size,stellungen:Object.keys(P.k).length,roh:s.length,gzip:zlib.gzipSync(s,{level:9}).length,abdeckung:abdeckung(P)};console.log(id,JSON.stringify(r));return r}
+ const r={gerechnet:M.size,stellungen:Object.keys(P.k).length,roh:s.length,gzip:zlib.gzipSync(s,{level:9}).length,abdeckung:abdeckung(P),
+  luecken:luecken.length,befunde:pruefe(P,D).length,abweichungen:abweichungen(P).length};console.log(id,JSON.stringify(r));
+ for(const l of luecken.slice(0,10))console.log('  Repertoirezug ohne gerechnetes Kind:',l.e,l.m);return r}
+
+// Alle Pakete in vorrat/ prüfen; Abweichungen zum Repertoire als Liste (für wiring an bt)
+async function pruefen(ids){const D=await daten();let schlecht=0;
+ for(const id of ids){const f=path.join(ROOT,'vorrat',id+'.json');if(!fs.existsSync(f)){console.log(id,'kein Paket');continue}
+  const P=JSON.parse(fs.readFileSync(f,'utf8')),b=pruefe(P,D),a=abweichungen(P);schlecht+=b.length;
+  console.log(id,JSON.stringify({befunde:b.length,abweichungen:a.length,lueckenBeimPacken:P.rep?.offen}));for(const x of b.slice(0,20))console.log('  Befund:',x);
+  for(const x of a)console.log('  Abweichung:',JSON.stringify(x))}
+ if(schlecht)process.exitCode=1}
 
 async function stichprobe(Z,n,m){const {pool}=await import('./engine.mjs');const E=await pool(PROZESSE,{threads:FADEN/PROZESSE,hash:256});
  const L=[...Z.k.entries()].filter(([,x])=>x.ply<MAXPLY),pick=Array.from({length:Math.min(n,L.length)},(_,i)=>L[Math.floor(i*L.length/n)]);
@@ -261,5 +307,6 @@ async function schaetzen(ids,{zeit=0,tief=0}={}){const D=await daten();const aus
 if(process.argv[1]&&fileURLToPath(import.meta.url)==path.resolve(process.argv[1])){const [cmd,sys]=process.argv.slice(2),o=n=>{const i=process.argv.indexOf(n);return i>0?+process.argv[i+1]:0};
  if(cmd=='rechnen'&&sys)await rechnen(sys,{grenze:o('--grenze')||MAXPLY,stufe:o('--stufe')||1,min:o('--min'),stunden:o('--stunden'),prozesse:o('--prozesse')||16,faeden:o('--faeden')||1});
  else if(cmd=='packen'&&sys)await packen(sys);
+ else if(cmd=='pruefen')await pruefen(sys=='alle'||!sys?Object.keys(SYSTEME):[sys]);
  else if(cmd=='schaetzen')await schaetzen(sys=='alle'||!sys?Object.keys(SYSTEME):[sys],{zeit:o('--zeit'),tief:o('--tief')});
- else{console.log('Aufruf: node tools/vorrat.mjs schaetzen <system|alle> [--zeit N] [--tief M] | rechnen <system> [--stufe 1|2] [--min P] [--stunden H] [--prozesse N] [--faeden T] [--grenze PLY] | packen <system>');process.exit(1)}}
+ else{console.log('Aufruf: node tools/vorrat.mjs schaetzen <system|alle> [--zeit N] [--tief M] | rechnen <system> [--stufe 1|2] [--min P] [--stunden H] [--prozesse N] [--faeden T] [--grenze PLY] | packen <system> | pruefen [system|alle]');process.exit(1)}}
