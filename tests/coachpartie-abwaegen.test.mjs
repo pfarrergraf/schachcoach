@@ -99,7 +99,9 @@ test('Systemzug mit Abstand über 40, ohne Verlust: Plan des Systems statt ungen
  const f=fen('d4 e5'),wert=()=>({lines:[{cp:80,pv:['d4e5','b8c6']},{cp:40,pv:['g1f3','e5d4']},{cp:30,pv:['e2e3','e5d4']},{cp:20,pv:['c1f4','b8c6']}]});
  const r=await Co.urteilKurz(f,'Bf4',{baum,wert});
  assert.equal(r.stufe,'spielbar');assert.equal(r.plan.zug,'Bf4');assert.equal(r.autopilot,null);
- assert.ok(r.satz.startsWith(Co.FEST.planSystem+' Stockfish sieht noch mehr in dxe5, etwa 0,6 Bauern.'),r.satz);assert.doesNotMatch(r.satz,ABWERTEND);
+ assert.equal(r.satz,'Gegen …d5, …Nf6 und …e6 ist Bf4 dein Zug; hier spielt dein Repertoire dxe5. dxe5 ist hier etwa 0,6 Bauern stärker.');
+ // in einer Übung (soll) bleibt derselbe Zug der Autopilot
+ const u=await Co.urteilKurz(f,'Bf4',{baum,wert,soll:x=>Co.epd(x)==Co.epd(f)?{m:'dxe5',ok:[]}:null});assert.ok(u.autopilot);assert.equal(u.plan,null);assert.equal(u.stufe,'ungenau');
  // dieselbe Stellung, Bf4 verliert den Läufer (…exf4): Autopilot wie im Pflichtfall CO.1
  const v=()=>({lines:[{cp:80,pv:['d4e5','b8c6']},{cp:40,pv:['g1f3','e5d4']},{cp:30,pv:['e2e3','e5d4']},{cp:20,pv:['c1f4','e5f4']}]});
  const a=await Co.urteilKurz(f,'Bf4',{baum,wert:v});assert.ok(a.autopilot);assert.equal(a.plan,null);assert.match(a.satz,/Autopilot/)});

@@ -264,8 +264,10 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   Piloten (4…Lg4: d3 / Db3, 71; 4…Sf6: d3 / Sg5, 57) und zwei im Londoner System (…Lf5 …e6 …c5: Sbd2 / Lxb8, 45; …Lf5 …h6:
   Sbd2 / c4, 40). Caro-Kann, Slawisch und Nebenzüge haben keine (ihre „u“-Zeilen stehen ohne Partien).
 - Urteil: beide Züge `bester`; am Planzug „Das ist dein Plan.“ + „Stockfish sieht noch mehr in …, weil …“ + Beitrag des Zugs;
-  am stärkeren Zug „Dein Plan ist … Beide Züge sind richtig.“ Zug des Systems ohne Verlust (bis 100): `spielbar` mit
-  `urteil.plan`, nie „ungenau“ / „nicht unter den drei besten“ (der Wächter fand 1.d4 g6 Lf4 mit „nicht unter den drei besten“).
+  am stärkeren Zug „Dein Plan ist … Beide Züge sind richtig.“ Zug des Systems ohne Verlust (bis 100) in der freien Partie:
+  `spielbar` mit `urteil.plan`, Satz „Gegen … ist … dein Zug; hier spielt dein Repertoire …“, nie „ungenau“ / „nicht unter den drei
+  besten“ (der Wächter fand 1.d4 g6 Lf4 mit „nicht unter den drei besten“). In Übungen (Fallen-Runde, Lektion) bleibt der
+  Autopilot: ein Durchlauf über 79 Fallen fand 38 Stellen, die sonst weich geworden wären (London 5: Sf3 statt Sc3).
 - Vorrat Italienisch ist jetzt Quelle der Coach-Partie.
 - **Annahme:** Die zwei London-Stellungen bekommen dieselbe Behandlung wie die Piloten; ihr Merkmal (b7 ungedeckt, Diagonale a4–e8)
   ist am Brett geprüft, Aussagen über Materialgewinn stehen nicht im Text, weil der Vorrat dort keinen zeigt.

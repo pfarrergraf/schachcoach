@@ -116,7 +116,7 @@ export function weg(nach,pv,max=Wl.K.WEG_MAX){const c=new Chess(nach),a=c.turn()
 // wenn der Zug nicht darunter ist, die Stellung danach), ohne Folge; urteilMehr rechnet bei ungenau und Fehler die Folge auf Abruf.
 // fen = Stellung vor dem Zug, zug = SAN oder UCI, quellen siehe oben. ->
 // {fen, zug, uci, stufe, rang, abstand (cp, gekappt)|null, bester (SAN), haupt (SAN des Repertoires)|null, quelle:'baum'|'wert'|'rechnung',
-//  cp, bestCp, autopilot:{zug, gegen}|null, plan:{zug, gegen}|null (CO.11: Zug des Systems, der nichts verliert), abwaegen (abwaegung)|null, weg (Ergebnis entlang der Zeile, siehe weg)|null, folge (widerlegung.js)|null,
+//  cp, bestCp, autopilot:{zug, gegen}|null, plan:{zug, gegen}|null (CO.11: Zug des Systems, der nichts verliert, freie Partie), abwaegen (abwaegung)|null, weg (Ergebnis entlang der Zeile, siehe weg)|null, folge (widerlegung.js)|null,
 //  mehr (urteilMehr hat noch etwas zu rechnen), gruende:[{art, text}], satz, fertig; nach urteilMehr dazu neu:[{art, text}]}
 export async function urteilKurz(fen,zug,quellen={}){const m=Wl.zug(fen,zug);if(!m)throw new Error('Zug nicht legal: '+zug);
  // soll(fen) -> {m, ok} (Fallen-Runde): der Zug der Übung geht dem Baum vor, der Zug des Baums zählt dann als gleich gut
@@ -139,10 +139,11 @@ export async function urteilKurz(fen,zug,quellen={}){const m=Wl.zug(fen,zug);if(
   o.bester=o.rang==1?m.san:b.san;
   o.stufe=stufeVon(o.rang,o.abstand,Wl.vorschau(fen,ich.pv,Wl.K.WEG_MAX).n)}
  // Autopilot: der gespielte Zug ist der Zug des Systems aus den verwandten Stellungen, hier aber schlechter als der Zug des Baums.
- // CO.11 (PLAN 23.4): verliert er nichts (höchstens PLAN_MAX_CP, kein Material, kein Matt), bleibt er Planzug und heißt weder ungenau noch
- // „nicht unter den drei besten“ (auch als spielbar nicht)
+ // CO.11 (PLAN 23.4): verliert er nichts (höchstens PLAN_MAX_CP, kein Material, kein Matt), heißt er in der freien Partie weder ungenau noch
+ // „nicht unter den drei besten“ (auch als spielbar nicht). In einer Übung (soll: Fallen-Runde, Lektion) bleibt es der Autopilot: dort ist
+ // genau dieser Zug oft die Lehre (London 5: Sf3 statt Sc3)
  if(k&&haupt&&m.san!=haupt&&['spielbar','ungenau','fehler'].includes(o.stufe)){const s=systemZug(k.B,k.id);
-  if(s&&s.zug==m.san){if(o.abstand<=K.PLAN_MAX_CP&&!(Wl.vorschau(fen,ich.pv,Wl.K.WEG_MAX).n<0)){o.stufe='spielbar';o.plan=s}else o.autopilot=s}}
+  if(s&&s.zug==m.san){if(!q.soll&&o.abstand<=K.PLAN_MAX_CP&&!(Wl.vorschau(fen,ich.pv,Wl.K.WEG_MAX).n<0)){o.stufe='spielbar';o.plan=s}else if(o.stufe!='spielbar')o.autopilot=s}}
  // CO.11: Planzug und stärkerer Zug nebeneinander (beide richtig), wenn einer von beiden gespielt ist
  const ab=eb?abwaegung(fen,q,Wl.zug(fen,eb.m)?.san):null;if(ab&&(m.san==ab.plan||m.san==ab.stark))o.abwaegen=ab;
  const schlecht=['ungenau','fehler'].includes(o.stufe);
@@ -215,20 +216,25 @@ export const ohneAnkuendigung=t=>(t||'').match(/[^.!?]+(?:[.!?]+|$)/g)?.map(x=>x
 
 // ---------- Der Satz des Coachs: Rang, Grund, Urteil (PLAN 21.1)
 // bekannt = Gründe, die schon gesagt sind (CO.9: bei Wiederholung kurz); gilt nur für gute Züge, nach einem Fehler alles
+// Züge des Gegners in den verwandten Stellungen (Autopilot, CO.11); Züge von Schwarz mit „…“
+const gegenListe=o=>{const x=o.autopilot||o.plan,p=o.fen.split(' ')[1]=='w'?'…':'';return liste(x.gegen.slice(0,K.AUTOPILOT_NENNEN).map(s=>p+s))};
 export function satz(o,bekannt=null){const t=[],v={zug:o.zug,best:o.bester},gut=o.stufe=='bester'||o.stufe=='gleich';
  // CO.11 (PLAN 23.5): der Plan steht im ersten Satz, der stärkere Zug im zweiten, die Zahl höchstens dort
  const A=o.abwaegen,amPlan=A&&o.zug==A.plan;
  if(amPlan)t.push(FEST.plan,A.text?.mehr??fuell(FEST.planMehr,{zug:A.stark,cp:Wl.bauern(A.abstand)}));
- else if(o.plan)t.push(FEST.planSystem,fuell(FEST.planMehr,{zug:o.bester,cp:Wl.bauern(o.abstand)}));
+ // Zug des Systems aus den verwandten Stellungen: wo er dein Zug ist und was das Repertoire hier spielt, dann der Abstand (nicht „Plan“: das
+ // Repertoire spielt hier anderes)
+ else if(o.plan){t.push(fuell(FEST.systemWo,{zug:o.zug,haupt:o.haupt,gegen:gegenListe(o)}));
+  t.push(o.bester==o.haupt?fuell(FEST.systemMehr,{haupt:o.haupt,cp:Wl.bauern(o.abstand)}):fuell(FEST.planMehr,{zug:o.bester,cp:Wl.bauern(o.abstand)}))}
  else if(o.stufe=='bester')t.push(o.quelle=='baum'?FEST.haupt:o.quelle=='linie'?FEST.linie:FEST.bester);
  else if(o.stufe=='gleich')t.push(fuell(o.quelle=='baum'?FEST.gleichBaum:o.quelle=='linie'?FEST.gleichLinie:FEST.gleich,v));
  // spielbar: nennt der Abstand den besseren Zug schon („Stockfish zieht … vor, um … Bauern“), fehlt „Noch besser ist …“ – sonst stünde er
  // doppelt da, und der Satz vor der Wahl wäre zu lang für die Handybreite (CO.7)
  else if(o.stufe=='spielbar'){t.push(o.rang==3?FEST.rang3:o.rang==2?FEST.rang2:FEST.rangWeiter);if(!o.gruende.some(g=>g.art=='abstand'))t.push(fuell(FEST.nochBesser,v))}
- else if(o.stufe){if(o.autopilot)t.push(FEST.autopilot,fuell(FEST.autopilotWo,{zug:o.zug,gegen:liste(o.autopilot.gegen.slice(0,K.AUTOPILOT_NENNEN).map(s=>'…'+s))}));
+ else if(o.stufe){if(o.autopilot)t.push(FEST.autopilot,fuell(FEST.autopilotWo,{zug:o.zug,gegen:gegenListe(o)}));
   t.push(fuell(o.stufe=='fehler'?FEST.fehler:FEST.ungenau,v))}
  if(A&&!amPlan)t.push(fuell(FEST.planStark,{plan:A.plan}));
- else if(o.quelle!='baum'&&o.quelle!='linie'&&o.haupt&&o.haupt!=o.zug&&o.haupt!=o.bester)t.push(fuell(o.hauptQuelle=='linie'?FEST.linieHier:FEST.repertoire,{haupt:o.haupt}));
+ else if(!o.plan&&o.quelle!='baum'&&o.quelle!='linie'&&o.haupt&&o.haupt!=o.zug&&o.haupt!=o.bester)t.push(fuell(o.hauptQuelle=='linie'?FEST.linieHier:FEST.repertoire,{haupt:o.haupt}));
  // CO.10 (e): bei gleich nennt der Satz den Zug zuletzt („Sf3 ist so gut wie …“), dann fällt der vorangestellte Zug eines Grundes weg („Sf3. Du
  // entwickelst …“); bei ungenau und Fehler steht zuletzt der richtige Zug, da bleibt er stehen
  const nennt=o.stufe=='gleich',ohneZug=x=>nennt&&x.startsWith(o.zug+'. ')?x.slice(o.zug.length+2):x;
@@ -246,7 +252,8 @@ Object.assign(K,{
 });
 Object.assign(FEST,{
  plan:'Das ist dein Plan.',
- planSystem:'Das ist der Plan deines Systems.',
+ systemWo:'Gegen {gegen} ist {zug} dein Zug; hier spielt dein Repertoire {haupt}.',
+ systemMehr:'{haupt} ist hier etwa {cp} Bauern stärker.',
  planMehr:'Stockfish sieht noch mehr in {zug}, etwa {cp} Bauern.',
  planStark:'Dein Plan ist {plan}. Beide Züge sind richtig.',
  abwFrage:'Woran erkennst du, dass sich das Abweichen hier lohnt?',

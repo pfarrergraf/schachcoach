@@ -401,10 +401,13 @@ Gelernt wird der Zug, der zum Plan passt; Stockfish prüft den Plan, es ersetzt 
   Tafel (ohne Eintrag: „Stockfish sieht noch mehr in …, etwa … Bauern.“), dann was der Zug beiträgt. Der Plan steht im ersten
   Satz, die Zahl höchstens im zweiten. Am stärkeren Zug: „Das ist der beste Zug.“, „Dein Plan ist … Beide Züge sind richtig.“,
   was er sofort bringt. `urteil.abwaegen` trägt die ganze Abwägung für den Ablauf.
-- **Zug des Systems** (aus den verwandten Stellungen, `systemZug`) außerhalb der drei besten oder bis 100 Hundertstel hinter dem
-  besten, ohne Materialverlust: Stufe `spielbar` mit `urteil.plan`, Satz „Das ist der Plan deines Systems. Stockfish sieht noch
-  mehr in …, etwa … Bauern.“ – nie „ungenau“, nie „nicht unter den drei besten“. Verliert er Material oder mehr als 100
-  Hundertstel, bleibt es der Autopilot (Pflichtfall 1.d4 e5 Lf4).
+- **Zug des Systems** (aus den verwandten Stellungen, `systemZug`) in der freien Coach-Partie, bis 100 Hundertstel hinter dem
+  besten, ohne Materialverlust: Stufe `spielbar` mit `urteil.plan`, Satz „Gegen …d5, …Sf6 und …e6 ist Lf4 dein Zug; hier spielt
+  dein Repertoire dxe5. dxe5 ist hier etwa 0,6 Bauern stärker.“ – nie „ungenau“, nie „nicht unter den drei besten“, aber auch
+  nicht „Plan“, denn das Repertoire spielt hier anderes. Verliert er Material oder mehr als 100 Hundertstel, bleibt es der
+  Autopilot (Pflichtfall 1.d4 e5 Lf4). **In einer Übung** (Fallen-Runde, Lektion: `quellen.soll`) bleibt es immer der Autopilot:
+  Ein Durchlauf über alle 79 Fallen fand 38 Stellen, an denen der Systemzug sonst weich geworden wäre, darunter London 5
+  (Sf3 statt Sc3 gegen …Db6), wo genau dieser Zug die Lehre ist. Die Gegnerzüge im Satz tragen „…“ nur, wenn Schwarz sie zieht.
 - **Wächter:** ein Test geht alle eigenen Stellungen der Bäume mit Vorratsknoten durch (London, Italienisch, Caro-Kann,
   Slawisch, Nebenzüge) und prüft für den Zug des Repertoires und den Zug des Systems, dass kein abwertendes Wort fällt.
 - Der Vorrat des Italienischen (`vorrat/ital.json`) ist jetzt Quelle der Coach-Partie (`VORRAT_DES_SYSTEMS`, Weiß ab 1.e4).
@@ -428,7 +431,7 @@ Der Coach sagt nur, was eine Quelle trägt; was er nicht belegen kann, sagt er e
 - **Häufigkeiten** nur aus Daten (Vorrat `a`, `human.json`, Baum) und nur als „in 12 von hundert Partien“; unter einem
   halben oder über 99,5 Prozent nennt er keine Zahl.
 - Am **Planzug** zuerst den Plan („Das ist dein Plan.“), dann, was Stockfish noch sieht, und warum (CO.11); ein Zug des eigenen
-  Systems, der nichts verliert, heißt nie „ungenau“ oder „nicht unter den drei besten“.
+  Systems, der nichts verliert, heißt in der freien Partie nie „ungenau“ oder „nicht unter den drei besten“.
 - Den **Zug des Repertoires** als Tatsache („Dein Repertoire spielt hier Lf4.“), wenn die Rechnung einen anderen Zug
   vorzieht; der Vergleichssatz nennt immer den Zug, an dem Rang und Abstand gemessen sind.
 - Im **Abschluss** je Abweichung einen Satz (Zug, was geschah, was richtig war), die Karten, die Übersicht des Systems.
@@ -557,7 +560,8 @@ bleiben stumm. Kein Satz nennt eine Person.
 | `selbst` | Spiel von hier aus selbst weiter. Der Coach antwortet. |
 | `selbstEnde` | Genug probiert. Zurück zur Stelle. |
 | `plan` | Das ist dein Plan. |
-| `planSystem` | Das ist der Plan deines Systems. |
+| `systemWo` | Gegen {gegen} ist {zug} dein Zug; hier spielt dein Repertoire {haupt}. |
+| `systemMehr` | {haupt} ist hier etwa {cp} Bauern stärker. |
 | `planMehr` | Stockfish sieht noch mehr in {zug}, etwa {cp} Bauern. |
 | `planStark` | Dein Plan ist {plan}. Beide Züge sind richtig. |
 | `abwFrage` | Woran erkennst du, dass sich das Abweichen hier lohnt? |
