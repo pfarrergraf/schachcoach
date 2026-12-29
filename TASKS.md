@@ -1029,7 +1029,7 @@ der Partie; nur Tatsachen: Spieler, Ort, Jahr, Züge; keine Kommentare übernehm
 fortsetzbar unter `$HOME/.local/share/schachcoach/kurse/muster/` (sonst `/tmp/schachcoach-kurse/muster/`). Schnittstelle Meisterkurse gilt (Regeln für alle, Nachtrag).
 **Fertig heißt:** `npm test` und `npm run check` grün; Abnahmen MU.1 bis MU.5.
 
-- [ ] MU.1 Katalog in `kurse/plan/muster.json`: 30 bis 40 Einträge `{id:'m-<name>', rang, name, familie, stufe, zeichen:[Stichpunkte], bedingungen:[{k, kurz}], in:[mindestens drei Eröffnungen,
+- [x] MU.1 Katalog in `kurse/plan/muster.json`: 30 bis 40 Einträge `{id:'m-<name>', rang, name, familie, stufe, zeichen:[Stichpunkte], bedingungen:[{k, kurz}], in:[mindestens drei Eröffnungen,
   als Kennung e-… aus der Liste oder mit Namen], lerngewinn:{haeufig, verlust, uebertragbar, geschaetzt:true|false}}`. Pflicht darin: Schwäche f7/f2, griechisches Geschenk (Lxh7+), Grundreihe,
   Abzug und Doppelschach, Turm auf der siebten Reihe, Fesselung auf der e-Linie, Springervorposten, Minoritätsangriff, isolierter Damenbauer, schlechter Läufer, offene h-Linie, Königsangriff bei
   ungleichen Rochaden, Gabel, Spieß, Überlastung, Ablenkung, Hinlenkung, ersticktes Matt, Läuferpaar, Freibauer, Bauernhebel, schwache Felderfarbe, Zwischenzug, Opfer auf e6/f7, Dauerschach als Rettung.

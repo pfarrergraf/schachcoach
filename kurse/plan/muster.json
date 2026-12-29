@@ -1,0 +1,1160 @@
+{
+  "v": 1,
+  "stand": "auswahl",
+  "quelle": {
+    "zielwertung": [
+      1200,
+      1800
+    ],
+    "messwertung": [
+      1200,
+      1499
+    ],
+    "dateien": [
+      {
+        "datei": "human.json",
+        "sha256": "0e25ac0ae1cffb9a531c52dc687aff8917882637598a201024401ef896991756"
+      },
+      {
+        "datei": "traps.json",
+        "sha256": "2da061a12b35b4ad2e962ae90c0a766d7f955f0c2d81e502bcd9e1db670c8552"
+      }
+    ],
+    "gesamt": 1644008,
+    "grenzen": [
+      "Nur frühe Stellungen; keine Stichprobe für 1500–1800.",
+      "Keine vollständigen Motivlabels oder Ergebnisdaten je Motiv; alle Rangfaktoren geschätzt.",
+      "Zugspuren sind keine geprüften Motive; Zugbesuche aus gerundeten Anteilen näherungsweise.",
+      "Stellungs- und Fallenbesuche überlappen; weder summieren noch als Partienhäufigkeit ausgeben."
+    ]
+  },
+  "rechnung": {
+    "formel": "haeufig * verlust * uebertragbar",
+    "haeufig": "Geschätzter Partienanteil mit lehrreicher Gelegenheit, 0 bis 1; beide Farben, 1200–1800.",
+    "verlust": "Geschätzte verlorene Gewinnaussicht beim Verkennen der Gelegenheit, 0 bis 1; keine Centipawns.",
+    "uebertragbar": "Geschätzter Nutzwert über Eröffnungen und Phasen, 0 bis 1; 1 = sehr breit.",
+    "gleichstand": "Kennung aufsteigend"
+  },
+  "zaehlung": [
+    {
+      "id": "m-f7-f2",
+      "san": "^[BNRQ]xf[27][+#]?$",
+      "motiv": null,
+      "stellungen": 446,
+      "zugbesuche": 22647,
+      "fallen": 4,
+      "fallenBesuche": 2765
+    },
+    {
+      "id": "m-griechisches-geschenk",
+      "san": "^Bxh[27]\\+$",
+      "motiv": null,
+      "stellungen": 0,
+      "zugbesuche": 0,
+      "fallen": 0,
+      "fallenBesuche": 0
+    },
+    {
+      "id": "m-opfer-e6-f7",
+      "san": "^[BNRQ]x(e6|f7|e3|f2)[+#]?$",
+      "motiv": null,
+      "stellungen": 514,
+      "zugbesuche": 34457,
+      "fallen": 4,
+      "fallenBesuche": 2765
+    },
+    {
+      "id": "m-gabel",
+      "san": null,
+      "motiv": "Gabel",
+      "stellungen": null,
+      "zugbesuche": null,
+      "fallen": 1,
+      "fallenBesuche": 255
+    }
+  ],
+  "muster": [
+    {
+      "id": "m-gabel",
+      "name": "Gabel",
+      "familie": "Doppelangriff",
+      "stufe": 1400,
+      "zeichen": [
+        "Zwei Ziele im Angriff einer Figur",
+        "König oder ungedeckte Schwerfigur als Ziel"
+      ],
+      "bedingungen": [
+        {
+          "k": "ziele",
+          "kurz": "Mindestens zwei lohnende Ziele"
+        },
+        {
+          "k": "sicherheit",
+          "kurz": "Gabelzug nicht mit Tempo widerlegbar"
+        }
+      ],
+      "in": [
+        "e-italienisch",
+        "e-caro-kann",
+        "e-london"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.45,
+        "verlust": 0.35,
+        "uebertragbar": 1,
+        "geschaetzt": true
+      },
+      "gewicht": 0.1575,
+      "rang": 1
+    },
+    {
+      "id": "m-grundreihe",
+      "name": "Grundreihe",
+      "familie": "Mattnetz",
+      "stufe": 1400,
+      "zeichen": [
+        "König hinter eigenen Bauern",
+        "Turm oder Dame mit Zugang zur letzten Reihe"
+      ],
+      "bedingungen": [
+        {
+          "k": "luft",
+          "kurz": "Kein nutzbares Fluchtfeld"
+        },
+        {
+          "k": "zugang",
+          "kurz": "Eindringfeld erreichbar; Zwischenstellungen prüfen"
+        }
+      ],
+      "in": [
+        "e-caro-kann",
+        "e-slawisch",
+        "e-spanisch"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.3,
+        "verlust": 0.45,
+        "uebertragbar": 0.95,
+        "geschaetzt": true
+      },
+      "gewicht": 0.12825,
+      "rang": 2
+    },
+    {
+      "id": "m-ueberlastung",
+      "name": "Überlastung",
+      "familie": "Verteidiger",
+      "stufe": 1600,
+      "zeichen": [
+        "Eine Figur erfüllt mehrere Deckungsaufgaben",
+        "Matt- oder Materialdrohung bindet den Verteidiger"
+      ],
+      "bedingungen": [
+        {
+          "k": "aufgaben",
+          "kurz": "Zwei nicht gleichzeitig erfüllbare Aufgaben"
+        },
+        {
+          "k": "reihenfolge",
+          "kurz": "Kein Gegenschach zwischen den Drohungen"
+        }
+      ],
+      "in": [
+        "e-london",
+        "e-italienisch",
+        "e-slawisch"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.32,
+        "verlust": 0.32,
+        "uebertragbar": 0.95,
+        "geschaetzt": true
+      },
+      "gewicht": 0.09728,
+      "rang": 3
+    },
+    {
+      "id": "m-abzug",
+      "name": "Abzugsangriff",
+      "familie": "Doppelangriff",
+      "stufe": 1400,
+      "zeichen": [
+        "Eigene Figur vor einer Linienfigur",
+        "Ziel hinter dem abziehenden Stein"
+      ],
+      "bedingungen": [
+        {
+          "k": "linie",
+          "kurz": "Linie nach dem Abzug offen"
+        },
+        {
+          "k": "tempo",
+          "kurz": "Abziehende Figur schafft eine zweite Drohung oder rettet sich"
+        }
+      ],
+      "in": [
+        "e-russisch",
+        "e-italienisch",
+        "e-caro-kann"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.28,
+        "verlust": 0.34,
+        "uebertragbar": 0.95,
+        "geschaetzt": true
+      },
+      "gewicht": 0.09044000000000002,
+      "rang": 4
+    },
+    {
+      "id": "m-ablenkung",
+      "name": "Ablenkung",
+      "familie": "Verteidiger",
+      "stufe": 1600,
+      "zeichen": [
+        "Ein Verteidiger hält ein wichtiges Feld",
+        "Schlagangebot entfernt den Verteidiger"
+      ],
+      "bedingungen": [
+        {
+          "k": "zwang",
+          "kurz": "Ablehnung des Angebots ebenfalls geprüft"
+        },
+        {
+          "k": "ersatz",
+          "kurz": "Kein anderer Verteidiger übernimmt die Aufgabe"
+        }
+      ],
+      "in": [
+        "e-italienisch",
+        "e-london",
+        "e-schottisch"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.28,
+        "verlust": 0.34,
+        "uebertragbar": 0.9,
+        "geschaetzt": true
+      },
+      "gewicht": 0.08568000000000002,
+      "rang": 5
+    },
+    {
+      "id": "m-bauernhebel",
+      "name": "Bauernhebel",
+      "familie": "Bauernstruktur",
+      "stufe": 1600,
+      "zeichen": [
+        "Bauernkontakt an einer Kette",
+        "Linienöffnung durch Vorstoß oder Abtausch"
+      ],
+      "bedingungen": [
+        {
+          "k": "ruecknahme",
+          "kurz": "Beide Schlagrichtungen berechnet"
+        },
+        {
+          "k": "oeffnung",
+          "kurz": "Geöffnete Linie nützt den eigenen Figuren"
+        }
+      ],
+      "in": [
+        "e-caro-vorstoss",
+        "e-slawisch",
+        "e-spanisch"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.5,
+        "verlust": 0.18,
+        "uebertragbar": 0.95,
+        "geschaetzt": true
+      },
+      "gewicht": 0.08549999999999999,
+      "rang": 6
+    },
+    {
+      "id": "m-zwischenzug",
+      "name": "Zwischenzug",
+      "familie": "Zugfolge",
+      "stufe": 1600,
+      "zeichen": [
+        "Erwartetes Zurückschlagen",
+        "Schach oder stärkere Drohung verfügbar"
+      ],
+      "bedingungen": [
+        {
+          "k": "tempo",
+          "kurz": "Zwischendrohung zwingender als die gegnerische"
+        },
+        {
+          "k": "rueckkehr",
+          "kurz": "Ursprüngliches Material danach noch rückgewinnbar oder kompensiert"
+        }
+      ],
+      "in": [
+        "e-russisch",
+        "e-caro-kann",
+        "e-slawisch"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.3,
+        "verlust": 0.3,
+        "uebertragbar": 0.95,
+        "geschaetzt": true
+      },
+      "gewicht": 0.08549999999999999,
+      "rang": 7
+    },
+    {
+      "id": "m-koenig-im-zentrum",
+      "name": "König im Zentrum",
+      "familie": "Königsangriff",
+      "stufe": 1400,
+      "zeichen": [
+        "Unrochierter König",
+        "Entwicklungsvorsprung und zentrale Hebel"
+      ],
+      "bedingungen": [
+        {
+          "k": "linien",
+          "kurz": "Zentrum vor der gegnerischen Konsolidierung zu öffnen"
+        },
+        {
+          "k": "opfer",
+          "kurz": "Materialgabe durch konkrete Drohungen gedeckt"
+        }
+      ],
+      "in": [
+        "e-italienisch",
+        "e-schottisch",
+        "e-mittelgambit"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.32,
+        "verlust": 0.3,
+        "uebertragbar": 0.85,
+        "geschaetzt": true
+      },
+      "gewicht": 0.0816,
+      "rang": 8
+    },
+    {
+      "id": "m-freibauer",
+      "name": "Freibauer",
+      "familie": "Bauernstruktur",
+      "stufe": 1400,
+      "zeichen": [
+        "Kein gegnerischer Bauer vor dem Bauern auf gleicher oder benachbarter Linie",
+        "Umwandlungsfeld als Ziel"
+      ],
+      "bedingungen": [
+        {
+          "k": "blockade",
+          "kurz": "Blockade und Königsdistanz geprüft"
+        },
+        {
+          "k": "rennen",
+          "kurz": "Gegnerisches Bauernrennen nicht schneller"
+        }
+      ],
+      "in": [
+        "e-caro-kann",
+        "e-slawisch",
+        "e-spanisch"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.4,
+        "verlust": 0.22,
+        "uebertragbar": 0.9,
+        "geschaetzt": true
+      },
+      "gewicht": 0.0792,
+      "rang": 9
+    },
+    {
+      "id": "m-spiess",
+      "name": "Spieß",
+      "familie": "Linienmotiv",
+      "stufe": 1400,
+      "zeichen": [
+        "Wertvolle Figur vor einem zweiten Ziel",
+        "Offene Linie oder Diagonale"
+      ],
+      "bedingungen": [
+        {
+          "k": "zwang",
+          "kurz": "Vorderes Ziel muss weichen"
+        },
+        {
+          "k": "hinten",
+          "kurz": "Hinteres Ziel danach nicht ausreichend gedeckt"
+        }
+      ],
+      "in": [
+        "e-spanisch",
+        "e-caro-kann",
+        "e-slawisch"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.25,
+        "verlust": 0.35,
+        "uebertragbar": 0.9,
+        "geschaetzt": true
+      },
+      "gewicht": 0.07875,
+      "rang": 10
+    },
+    {
+      "id": "m-f7-f2",
+      "name": "Schwäche f7/f2",
+      "familie": "Königsangriff",
+      "stufe": 1400,
+      "zeichen": [
+        "Früher Druck gegen f7 beziehungsweise f2",
+        "König als einziger oder gebundener Verteidiger"
+      ],
+      "bedingungen": [
+        {
+          "k": "angreifer",
+          "kurz": "Genügend Angreifer oder konkrete Gabeldrohung"
+        },
+        {
+          "k": "flucht",
+          "kurz": "Königsflucht und Rückgabe des Materials geprüft"
+        }
+      ],
+      "in": [
+        "e-italienisch",
+        "e-laeuferspiel",
+        "e-russisch"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.35,
+        "verlust": 0.27,
+        "uebertragbar": 0.8,
+        "geschaetzt": true
+      },
+      "gewicht": 0.0756,
+      "rang": 11
+    },
+    {
+      "id": "m-hinlenkung",
+      "name": "Hinlenkung",
+      "familie": "Verteidiger",
+      "stufe": 1600,
+      "zeichen": [
+        "Zielfeld für Gabel oder Mattnetz",
+        "Schlagangebot mit Tempo"
+      ],
+      "bedingungen": [
+        {
+          "k": "annahme",
+          "kurz": "Annahme führt zum Folgemotiv"
+        },
+        {
+          "k": "ablehnung",
+          "kurz": "Beste Ablehnung verliert ebenfalls oder rechtfertigt den Zug"
+        }
+      ],
+      "in": [
+        "e-italienisch",
+        "e-london",
+        "e-koenigsgambit"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.23,
+        "verlust": 0.35,
+        "uebertragbar": 0.85,
+        "geschaetzt": true
+      },
+      "gewicht": 0.068425,
+      "rang": 12
+    },
+    {
+      "id": "m-springervorposten",
+      "name": "Springervorposten",
+      "familie": "Figurenqualität",
+      "stufe": 1600,
+      "zeichen": [
+        "Bauerngedecktes Feld im gegnerischen Lager",
+        "Gegnerischer Bauer kann den Springer nicht leicht vertreiben"
+      ],
+      "bedingungen": [
+        {
+          "k": "halt",
+          "kurz": "Abtausch oder Bauernhebel gegen den Springer geprüft"
+        },
+        {
+          "k": "wirkung",
+          "kurz": "Reale Ziele vom Vorposten erreichbar"
+        }
+      ],
+      "in": [
+        "e-london",
+        "e-caro-kann",
+        "e-spanisch"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.38,
+        "verlust": 0.18,
+        "uebertragbar": 0.9,
+        "geschaetzt": true
+      },
+      "gewicht": 0.061560000000000004,
+      "rang": 13
+    },
+    {
+      "id": "m-doppelschach",
+      "name": "Doppelschach",
+      "familie": "Doppelangriff",
+      "stufe": 1600,
+      "zeichen": [
+        "Abziehende Figur gibt selbst Schach",
+        "Linienfigur gibt gleichzeitig Schach"
+      ],
+      "bedingungen": [
+        {
+          "k": "doppelt",
+          "kurz": "Beide Schachgebote nach dem Zug vorhanden"
+        },
+        {
+          "k": "koenig",
+          "kurz": "Alle legalen Königszüge geprüft"
+        }
+      ],
+      "in": [
+        "e-italienisch",
+        "e-russisch",
+        "e-koenigsgambit"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.16,
+        "verlust": 0.45,
+        "uebertragbar": 0.85,
+        "geschaetzt": true
+      },
+      "gewicht": 0.061200000000000004,
+      "rang": 14
+    },
+    {
+      "id": "m-dauerschach",
+      "name": "Dauerschach als Rettung",
+      "familie": "Verteidigung",
+      "stufe": 1600,
+      "zeichen": [
+        "Offener gegnerischer König",
+        "Schachserie trotz Materialnachteil"
+      ],
+      "bedingungen": [
+        {
+          "k": "zyklus",
+          "kurz": "Schachserie gegen alle Königsfluchten aufrechtzuerhalten"
+        },
+        {
+          "k": "schutz",
+          "kurz": "Kein Schachblock oder Damentausch beendet die Serie"
+        }
+      ],
+      "in": [
+        "e-koenigsgambit",
+        "e-schottisch",
+        "Sizilianisch: Alapin"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.18,
+        "verlust": 0.4,
+        "uebertragbar": 0.85,
+        "geschaetzt": true
+      },
+      "gewicht": 0.06119999999999999,
+      "rang": 15
+    },
+    {
+      "id": "m-fesselung-e-linie",
+      "name": "Fesselung auf der e-Linie",
+      "familie": "Linienmotiv",
+      "stufe": 1400,
+      "zeichen": [
+        "Turm oder Dame auf offener e-Linie",
+        "Figur vor König oder Dame auf der e-Linie"
+      ],
+      "bedingungen": [
+        {
+          "k": "bindung",
+          "kurz": "Abzug öffnet Schach oder verliert das Ziel"
+        },
+        {
+          "k": "druck",
+          "kurz": "Zusätzlicher Angriff auf den gefesselten Stein möglich"
+        }
+      ],
+      "in": [
+        "e-russisch",
+        "e-italienisch",
+        "e-schottisch"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.25,
+        "verlust": 0.28,
+        "uebertragbar": 0.85,
+        "geschaetzt": true
+      },
+      "gewicht": 0.059500000000000004,
+      "rang": 16
+    },
+    {
+      "id": "m-turm-siebte",
+      "name": "Turm auf der siebten Reihe",
+      "familie": "Turmaktivität",
+      "stufe": 1600,
+      "zeichen": [
+        "Offene Einbruchslinie",
+        "Bauern auf der vorletzten Reihe oder abgeschnittener König"
+      ],
+      "bedingungen": [
+        {
+          "k": "einbruch",
+          "kurz": "Turm sicher auf der siebten beziehungsweise zweiten Reihe"
+        },
+        {
+          "k": "aktivitaet",
+          "kurz": "Ziele vorhanden; gegnerisches Gegenspiel geprüft"
+        }
+      ],
+      "in": [
+        "e-slawisch",
+        "e-caro-kann",
+        "e-spanisch"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.3,
+        "verlust": 0.22,
+        "uebertragbar": 0.9,
+        "geschaetzt": true
+      },
+      "gewicht": 0.0594,
+      "rang": 17
+    },
+    {
+      "id": "m-ungleiche-rochaden",
+      "name": "Königsangriff bei ungleichen Rochaden",
+      "familie": "Königsangriff",
+      "stufe": 1600,
+      "zeichen": [
+        "Könige auf verschiedenen Flügeln",
+        "Bauernvorstöße mit Linienöffnung"
+      ],
+      "bedingungen": [
+        {
+          "k": "tempo",
+          "kurz": "Eigener Angriff erreicht ein konkretes Ziel rechtzeitig"
+        },
+        {
+          "k": "zentrum",
+          "kurz": "Gegnerische Öffnung im Zentrum geprüft"
+        }
+      ],
+      "in": [
+        "Sizilianisch: Drachenvariante",
+        "Französisch",
+        "Damengambit"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.24,
+        "verlust": 0.3,
+        "uebertragbar": 0.8,
+        "geschaetzt": true
+      },
+      "gewicht": 0.0576,
+      "rang": 18
+    },
+    {
+      "id": "m-offene-linie",
+      "name": "Offene Linie besetzen",
+      "familie": "Turmaktivität",
+      "stufe": 1400,
+      "zeichen": [
+        "Linie ohne Bauern",
+        "Turmzug oder Verdopplung möglich"
+      ],
+      "bedingungen": [
+        {
+          "k": "eindringen",
+          "kurz": "Einbruchsfeld oder konkretes Angriffsziel"
+        },
+        {
+          "k": "kontrolle",
+          "kurz": "Abtauschfolge auf der Linie und Gegenspiel geprüft"
+        }
+      ],
+      "in": [
+        "e-caro-kann",
+        "e-slawisch",
+        "e-spanisch"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.44,
+        "verlust": 0.14,
+        "uebertragbar": 0.9,
+        "geschaetzt": true
+      },
+      "gewicht": 0.05544000000000001,
+      "rang": 19
+    },
+    {
+      "id": "m-laeuferpaar",
+      "name": "Läuferpaar",
+      "familie": "Figurenqualität",
+      "stufe": 1600,
+      "zeichen": [
+        "Zwei Läufer gegen Läufer und Springer oder zwei Springer",
+        "Öffnungsfähiges Zentrum"
+      ],
+      "bedingungen": [
+        {
+          "k": "raum",
+          "kurz": "Beide Läufer erhalten wirksame Diagonalen"
+        },
+        {
+          "k": "stabilitaet",
+          "kurz": "Keine dauerhafte Blockade oder akute Taktik dagegen"
+        }
+      ],
+      "in": [
+        "e-spanisch",
+        "e-slawisch",
+        "Damengambit"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.4,
+        "verlust": 0.15,
+        "uebertragbar": 0.9,
+        "geschaetzt": true
+      },
+      "gewicht": 0.054,
+      "rang": 20
+    },
+    {
+      "id": "m-schlechter-laeufer",
+      "name": "Schlechter Läufer",
+      "familie": "Figurenqualität",
+      "stufe": 1600,
+      "zeichen": [
+        "Eigene festgelegte Bauern auf Läuferfarbe",
+        "Wenige aktive Diagonalen"
+      ],
+      "bedingungen": [
+        {
+          "k": "festgelegt",
+          "kurz": "Bauernkette nicht kurzfristig mit günstigem Hebel zu lösen"
+        },
+        {
+          "k": "aufgabe",
+          "kurz": "Defensive Rolle des Läufers vor Abtausch berücksichtigen"
+        }
+      ],
+      "in": [
+        "e-caro-vorstoss",
+        "Französisch",
+        "e-slawisch"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.36,
+        "verlust": 0.16,
+        "uebertragbar": 0.9,
+        "geschaetzt": true
+      },
+      "gewicht": 0.05184,
+      "rang": 21
+    },
+    {
+      "id": "m-offene-h-linie",
+      "name": "Offene h-Linie",
+      "familie": "Königsangriff",
+      "stufe": 1600,
+      "zeichen": [
+        "h-Linie offen oder durch Schlagzug zu öffnen",
+        "Gegnerischer König am Königsflügel"
+      ],
+      "bedingungen": [
+        {
+          "k": "zugang",
+          "kurz": "Turm oder Dame erreicht die h-Linie"
+        },
+        {
+          "k": "flucht",
+          "kurz": "Flucht über Zentrum und Verteidiger am Einbruchsfeld geprüft"
+        }
+      ],
+      "in": [
+        "e-london",
+        "Sizilianisch: Drachenvariante",
+        "e-koenigsgambit"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.18,
+        "verlust": 0.32,
+        "uebertragbar": 0.8,
+        "geschaetzt": true
+      },
+      "gewicht": 0.04608,
+      "rang": 22
+    },
+    {
+      "id": "m-isolierter-damenbauer",
+      "name": "Isolierter Damenbauer",
+      "familie": "Bauernstruktur",
+      "stufe": 1800,
+      "zeichen": [
+        "d-Bauer ohne eigene Bauern auf c- und e-Linie",
+        "Aktive Figuren oder Blockadefeld vor dem Bauern"
+      ],
+      "bedingungen": [
+        {
+          "k": "aktivitaet",
+          "kurz": "Entwicklung und Linienaktivität kompensieren die Schwäche"
+        },
+        {
+          "k": "hebel",
+          "kurz": "Vorstoß d4–d5 beziehungsweise d5–d4 konkret möglich oder verhindert"
+        }
+      ],
+      "in": [
+        "Damengambit: Tarrasch",
+        "Caro-Kann: Panow",
+        "Sizilianisch: Alapin"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.28,
+        "verlust": 0.2,
+        "uebertragbar": 0.8,
+        "geschaetzt": true
+      },
+      "gewicht": 0.044800000000000006,
+      "rang": 23
+    },
+    {
+      "id": "m-schwache-felderfarbe",
+      "name": "Schwache Felderfarbe",
+      "familie": "Felderschwächen",
+      "stufe": 1800,
+      "zeichen": [
+        "Mehrere ungedeckte Felder gleicher Farbe",
+        "Passender Läufer fehlt oder ist abgetauscht"
+      ],
+      "bedingungen": [
+        {
+          "k": "zugang",
+          "kurz": "Eigene Figuren erreichen die schwachen Felder"
+        },
+        {
+          "k": "dauer",
+          "kurz": "Bauern können die Felder nicht günstig zurückkontrollieren"
+        }
+      ],
+      "in": [
+        "e-beschleunigter-drache",
+        "e-caro-kann",
+        "Französisch"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.3,
+        "verlust": 0.18,
+        "uebertragbar": 0.8,
+        "geschaetzt": true
+      },
+      "gewicht": 0.0432,
+      "rang": 24
+    },
+    {
+      "id": "m-opfer-e6-f7",
+      "name": "Opfer auf e6/f7",
+      "familie": "Königsangriff",
+      "stufe": 1800,
+      "zeichen": [
+        "Kontakt gegen e6 oder f7",
+        "Läufer, Springer oder Turm mit Zugang"
+      ],
+      "bedingungen": [
+        {
+          "k": "kompensation",
+          "kurz": "Konkreter Angriff oder Materialrückgewinn gegen beste Annahme"
+        },
+        {
+          "k": "ablehnung",
+          "kurz": "Beste Ablehnung ebenfalls berechnet"
+        }
+      ],
+      "in": [
+        "e-italienisch",
+        "Französisch",
+        "Sizilianisch: Scheveningen"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.18,
+        "verlust": 0.3,
+        "uebertragbar": 0.75,
+        "geschaetzt": true
+      },
+      "gewicht": 0.0405,
+      "rang": 25
+    },
+    {
+      "id": "m-griechisches-geschenk",
+      "name": "Griechisches Geschenk",
+      "familie": "Königsangriff",
+      "stufe": 1600,
+      "zeichen": [
+        "Läuferdiagonale b1–h7 beziehungsweise b8–h2",
+        "Rochierter König mit Bauer auf h7 beziehungsweise h2"
+      ],
+      "bedingungen": [
+        {
+          "k": "diagonale",
+          "kurz": "Läufer erreicht h7/h2 mit Schach"
+        },
+        {
+          "k": "springer",
+          "kurz": "Springer erreicht g5/g4 mit Tempo"
+        },
+        {
+          "k": "dame",
+          "kurz": "Dame erreicht h5/h4 rechtzeitig"
+        },
+        {
+          "k": "f6",
+          "kurz": "Kein wirksamer Springer-Verteidiger auf f6/f3"
+        },
+        {
+          "k": "g5",
+          "kurz": "Springerzug nach g5/g4 nicht günstig zu schlagen"
+        },
+        {
+          "k": "flucht",
+          "kurz": "Königswege über g6/f5 beziehungsweise g3/f4 konkret geprüft"
+        },
+        {
+          "k": "zentrum",
+          "kurz": "Rolle des Bauern e5/e4 und der Läuferdiagonale c1–h6 beziehungsweise c8–h3 geprüft"
+        },
+        {
+          "k": "verteidigung",
+          "kurz": "Annahme, Ablehnung, Kg8 und Kg6 jeweils mit bester Fortsetzung berechnet"
+        }
+      ],
+      "in": [
+        "e-london",
+        "Französisch",
+        "Colle-System",
+        "Damengambit",
+        "Sizilianisch: Alapin"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.16,
+        "verlust": 0.34,
+        "uebertragbar": 0.7,
+        "geschaetzt": true
+      },
+      "gewicht": 0.03808,
+      "rang": 26
+    },
+    {
+      "id": "m-rueckstaendiger-bauer",
+      "name": "Rückständiger Bauer",
+      "familie": "Bauernstruktur",
+      "stufe": 1800,
+      "zeichen": [
+        "Bauer hinter den Nachbarbauern",
+        "Vorrückfeld vom Gegner kontrolliert"
+      ],
+      "bedingungen": [
+        {
+          "k": "fixieren",
+          "kurz": "Bauer kann nicht günstig vorstoßen oder abtauschen"
+        },
+        {
+          "k": "angreifen",
+          "kurz": "Halboffene Linie oder Figurenweg zum Bauern verfügbar"
+        }
+      ],
+      "in": [
+        "Sizilianisch: Sweschnikow",
+        "Französisch",
+        "e-spanisch"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.24,
+        "verlust": 0.17,
+        "uebertragbar": 0.8,
+        "geschaetzt": true
+      },
+      "gewicht": 0.03264,
+      "rang": 27
+    },
+    {
+      "id": "m-blockade",
+      "name": "Blockade",
+      "familie": "Bauernstruktur",
+      "stufe": 1800,
+      "zeichen": [
+        "Angreifbarer Bauer mit freiem Feld davor",
+        "Springer oder König als Blockadefigur"
+      ],
+      "bedingungen": [
+        {
+          "k": "halt",
+          "kurz": "Blockadefigur nicht günstig vertreibbar"
+        },
+        {
+          "k": "freiheit",
+          "kurz": "Eigene Figuren bleiben aktiv; kein überlegener Hebel dagegen"
+        }
+      ],
+      "in": [
+        "Französisch",
+        "Damengambit: Tarrasch",
+        "Sizilianisch: Alapin"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.25,
+        "verlust": 0.16,
+        "uebertragbar": 0.8,
+        "geschaetzt": true
+      },
+      "gewicht": 0.032,
+      "rang": 28
+    },
+    {
+      "id": "m-ersticktes-matt",
+      "name": "Ersticktes Matt",
+      "familie": "Mattnetz",
+      "stufe": 1600,
+      "zeichen": [
+        "König von eigenen Steinen eingeschlossen",
+        "Springer mit Schachzug zum König"
+      ],
+      "bedingungen": [
+        {
+          "k": "flucht",
+          "kurz": "Alle Fluchtfelder blockiert oder gedeckt"
+        },
+        {
+          "k": "schlagen",
+          "kurz": "Mattgebender Springer nicht schlagbar; Opferablehnung geprüft"
+        }
+      ],
+      "in": [
+        "e-italienisch",
+        "e-caro-kann",
+        "Budapester Gambit"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.1,
+        "verlust": 0.45,
+        "uebertragbar": 0.7,
+        "geschaetzt": true
+      },
+      "gewicht": 0.0315,
+      "rang": 29
+    },
+    {
+      "id": "m-minoritaetsangriff",
+      "name": "Minoritätsangriff",
+      "familie": "Bauernstruktur",
+      "stufe": 1800,
+      "zeichen": [
+        "Bauernminorität gegen Bauernmehrheit am Flügel",
+        "Carlsbader Struktur oder vergleichbare Hebel"
+      ],
+      "bedingungen": [
+        {
+          "k": "schwaeche",
+          "kurz": "Hebel schafft angreifbaren rückständigen oder isolierten Bauern"
+        },
+        {
+          "k": "gegenangriff",
+          "kurz": "Gegnerischer Zentrums- oder Königsangriff nicht schneller"
+        }
+      ],
+      "in": [
+        "Damengambit: Abtausch",
+        "Caro-Kann: Abtausch",
+        "Nimzoindisch: Carlsbader Struktur"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.18,
+        "verlust": 0.2,
+        "uebertragbar": 0.75,
+        "geschaetzt": true
+      },
+      "gewicht": 0.026999999999999996,
+      "rang": 30
+    },
+    {
+      "id": "m-zugzwang",
+      "name": "Zugzwang",
+      "familie": "Verteidigung",
+      "stufe": 2000,
+      "zeichen": [
+        "Jeder Zug gibt eine Deckung oder ein Schlüsselfeld auf",
+        "Wenige freie Tempozuege"
+      ],
+      "bedingungen": [
+        {
+          "k": "vollstaendig",
+          "kurz": "Alle legalen Wartezüge geprüft"
+        },
+        {
+          "k": "tempo",
+          "kurz": "Zugrecht, Opposition und Bauernreserven berücksichtigt"
+        }
+      ],
+      "in": [
+        "e-caro-kann",
+        "e-slawisch",
+        "e-spanisch"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.12,
+        "verlust": 0.32,
+        "uebertragbar": 0.7,
+        "geschaetzt": true
+      },
+      "gewicht": 0.026879999999999998,
+      "rang": 31
+    },
+    {
+      "id": "m-festung",
+      "name": "Festung",
+      "familie": "Verteidigung",
+      "stufe": 2200,
+      "zeichen": [
+        "Materielles Ungleichgewicht ohne Einbruchsfeld",
+        "Stabile Blockade und Wartezüge"
+      ],
+      "bedingungen": [
+        {
+          "k": "durchbruch",
+          "kurz": "Alle Bauernhebel und Opferdurchbrüche geprüft"
+        },
+        {
+          "k": "halten",
+          "kurz": "Verteidigungsaufstellung gegen Zugzwang haltbar"
+        }
+      ],
+      "in": [
+        "e-caro-kann",
+        "e-spanisch",
+        "Damengambit"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.08,
+        "verlust": 0.4,
+        "uebertragbar": 0.65,
+        "geschaetzt": true
+      },
+      "gewicht": 0.020800000000000003,
+      "rang": 32
+    }
+  ]
+}

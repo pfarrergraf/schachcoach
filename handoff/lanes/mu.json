@@ -1,0 +1,19 @@
+{
+  "lane": "mu",
+  "ready": null,
+  "done": false,
+  "waits_on": [],
+  "wiring": [
+    "Gate außerhalb MU, gegenüber main unverändert: tests/be-messung.test.mjs scheitert an uv-Cache-Schreibzugriff (Read-only file system). Einzelaufruf bestätigt.",
+    "Gate außerhalb MU, gegenüber main unverändert: tests/syntax.test.mjs meldet spawnSync /usr/bin/node EPERM. Einzelaufruf bestätigt.",
+    "Gate außerhalb MU, gegenüber main unverändert: tests/profil.test.mjs BE.28 erwartet Schlüsseldatei-fehlt auf stderr, erhält leere Ausgabe; tests/varianten.test.mjs erwartet v-falle-kostet-nur, erhält leere Ausgabe. Einzelaufrufe bestätigen; Ursache dieser beiden Fehlschläge nicht abschließend eingegrenzt. Integrator prüft volles Gate außerhalb der Sandbox.",
+    "KU/SF: neue Auswahl unter kurse/plan/muster.json, Array muster; stabile m-IDs, in-Liste, Rang und Bedingungen mit k/kurz. Noch keine geht/gehtNicht und keine Engine-Urteile; diese folgen mit MU.2. Keine Shared-File-Änderung für MU.1 erforderlich."
+  ],
+  "questions": [],
+  "next": "MU.2 vollständig: m-griechisches-geschenk mit je fünf geht/gehtNicht aus mindestens vier Eröffnungen, je eine London-Stellung pro Gruppe. Zuerst kurse/plan/eroeffnungen.json auf main und gegebenenfalls die Antwortdatei erneut lesen; derzeit nur KE.1-Auswahl, keine London-Hauptfolge. Legale s-Folgen, ähnliche Gegenbeispiele, beste Verteidigung einschließlich Kg6/Kg8, Tiefe 26 / MultiPV 3 mit höchstens vier Stockfish-Fäden unter nice -n 15; belegte Partie für den Piloten. Zwischenstände unter /tmp/schachcoach-kurse/muster/ (außerhalb des Worktrees keine Schreibrechte). Erst nach vollständigem MU.2 ready:true im Commit-Auftrag.",
+  "round": {
+    "turns": 1,
+    "minutes": 14,
+    "account": "x2"
+  }
+}
