@@ -226,6 +226,12 @@
   alt/neu über alle `texte()` und Zieltexte: nur diese 73 Sätze ändern sich; Lösungszug nie vorgespielt (Prüfung A 0, B 2 wie
   bisher). Test: neue Regel mit je zwei greift/nicht, im Test „Gedachter Zug“ prüft der Fall „Gegen ...c5 und ...Db6 …“ den
   Rückweg jetzt mit „Wer deckt b2?“ (schlägt vor 590063f fehl), weil „In anderen Lektionen …“ nun die eigene Regel trifft. Kein Satz geändert.
+- **ZG.10 zehnter Teil (29.12.)**: Konditional nach Vorspann (`istVariante()`: Verb am Anfang auch nach „…:“ ohne Komma im
+  Vorspann) und „geht nicht“ (`VERWORFEN`: nur wenn der Satz mit dem Zug beginnt, „...d5 geht vorerst nicht.“). Beide Sätze sind
+  Varianten; die Frage danach steht in der Stellung der Karte und behält bei ausstehendem Zug ihre Figur (stafford 0.12 q: Läufer
+  c5; sizi-bdrachen-maroczy 0.15 q: Läufer c8). Offen 305 → 303. Vergleich alt/neu über alle `texte()` und Zieltexte: 35 Sätze,
+  davon 4 im Bild (diese beiden Texte), 31 Konditionale nach „Merke:“, „Merksatz:“ o. ä. nur im Kennzeichen Variante (gleiche
+  Züge, kein Folgesatz anders). Test: neue Regel mit je zwei greift/nicht. Kein Satz geändert.
 
 ## Annahmen (ohne Rückfrage getroffen)
 
@@ -295,11 +301,10 @@
 
 ## Nächster Schritt
 
-ZG.10 bleibt offen bis 0 offene Fälle. Zieltexte mit „In anderen Lektionen“ erledigt (Regel `WAHL`). Offen: „Noch eine Falle:
-Rochierst du jetzt, …“ (Konditional nach Vorspann) und „...d5 geht vorerst nicht.“ (Verneinung) – Regel, keine Textänderung.
-Übrige offene Fragen (104): 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“), den `verdeckt()`
+ZG.10 bleibt offen bis 0 offene Fälle (jetzt 303: Lektion 278, Kofferpacken 25). Konditional nach Vorspann und „geht nicht“
+erledigt. Übrige offene Fragen: 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“), den `verdeckt()`
 herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern); König/Dame ohne
-prüfbare Beziehung, Mehrzahl („Die Damen stehen sich gegenüber.“), „ist weg“. Tipps (109, `node tools/zeigen-abdeckung.mjs --ohne
+prüfbare Beziehung, Mehrzahl („Die Damen stehen sich gegenüber.“), „ist weg“. Tipps (`node tools/zeigen-abdeckung.mjs --ohne
 | grep " h –"`) und Kofferpacken (25) sichten. Texte der Lektionen und Daten bleiben laut ZG-Grenzen unverändert. Dann ZG.5
 (`warumFrage` in `kette.js`), ZG.6 (fünf Stellen im Browser, Leiste `#zgl` in 390 px; Skript-Vorlage `/tmp/zgpw/zg10.mjs`: Lektion
 über Eröffnungen → `[data-g]` → `[data-l]`, `#task .zs.an` zeigt den laufenden Satz der Frage).
