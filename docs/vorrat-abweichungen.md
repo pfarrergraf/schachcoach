@@ -196,31 +196,33 @@ Handlungsdruck.
 | `rn1qkb1r/pp3ppp/2p1pn2/3p1b2/2PP4/2N1PN2/PP2BPPP/R1BQK2R b KQkq -` | 112 | dxc4 | h6 | 15 | 24 | s |
 | `rn1qkb1r/pp2pppp/2p2n2/2Pp1b2/3P4/4PN2/PP3PPP/RNBQKB1R b KQkq -` | 0 | e6 | g6 | 15 | 24 | s |
 
-## Italienisch (Stufe 1, gepackt am 29.12.2026)
+## Italienisch (Stufe 2, gepackt am 29.12.2026)
 
-19 Abweichungen: 15 `s` (spielbar, 16 bis 31 Hundertstel Abstand), vier `u` (ungenau, 57 bis 76): nach 1.e4 e5 2.Sf3 Sc6
-3.Lc4 d6 4.c3 spielt das Repertoire gegen 4…Lg4 d3, der Vorrat Db3 (76, 432 Partien), gegen 4…Sf6 d3, der Vorrat Sg5
-(65, 330 Partien); dazu zwei Stellungen mit weißer Dame auf d4 ohne Partien in `human.json` (Dd5 statt Dd3, g4 statt
-Sc3). Kein Fehler. Tiefe: 10 × 20, 9 × 24. Stufe 2 kann die Liste noch verschieben.
+19 Abweichungen: 16 `s` (spielbar, 16 bis 37 Hundertstel Abstand), drei `u` (ungenau, 57 bis 71). Weiter mit
+Handlungsbedarf: nach 1.e4 e5 2.Sf3 Sc6 3.Lc4 d6 4.c3 spielt das Repertoire gegen 4…Lg4 d3, der Vorrat Db3 (71 bei
+Tiefe 30, Stufe 1: 76; 432 Partien), gegen 4…Sf6 d3, der Vorrat Sg5 (57 bei Tiefe 30, Stufe 1: 65; 330 Partien). Neu
+ungenau, ohne Partien in `human.json`: nach 3…f5 4.d4 f4 spielt das Repertoire dxe5, der Vorrat Sxe5 (57). Die beiden
+Stellungen mit weißer Dame auf d4 aus Stufe 1 (Dd5, g4) entfallen. Kein Fehler. Tiefe: 11 × 24, 8 × 30.
+Gegenüber Stufe 1: 13 Stellungen in beiden Listen (Abstände verschoben), 6 entfallen, 6 neu.
 
 | Stellung (EPD) | p | Repertoire | Vorrat bester | Abstand | Tiefe | Art |
 |---|---|---|---|---|---|---|
-| `r2qkbnr/ppp2ppp/2np4/4p3/2B1P1b1/2P2N2/PP1P1PPP/RNBQK2R w KQkq -` | 432 | d3 | Qb3 | 76 | 24 | u |
-| `r1bqkb1r/ppp2ppp/2np1n2/4p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq -` | 330 | d3 | Ng5 | 65 | 24 | u |
-| `r1bqkbnr/pp3pp1/3p3p/2p5/2BQP3/2N5/PPP2PPP/R1B1K2R w KQkq -` | 0 | Qd5 | Qd3 | 59 | 20 | u |
-| `r1bqkb1r/pppp1pp1/7p/4P2n/2BQ4/8/PPP2PPP/RNB1K2R w KQkq -` | 0 | g4 | Nc3 | 57 | 20 | u |
-| `r1bqkbnr/pppp1pp1/7p/4n3/2BNP3/8/PPP2PPP/RNBQK2R w KQkq -` | 270 | Bb3 | Be2 | 31 | 24 | s |
-| `r1bqkbnr/pp1p1ppp/2p5/8/2BpP3/8/PPPP1PPP/RNBQ1RK1 w kq -` | 0 | c3 | Re1 | 29 | 20 | s |
-| `r1bqkb1r/ppp2pp1/2np1n1p/4p3/2B1P3/2P2N2/PP1P1PPP/RNBQ1RK1 w kq -` | 108 | d3 | d4 | 28 | 20 | s |
-| `r1bqk2r/1pp2pp1/p1np1n1p/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQR1K1 w kq -` | 0 | h3 | b4 | 28 | 24 | s |
+| `r2qkbnr/ppp2ppp/2np4/4p3/2B1P1b1/2P2N2/PP1P1PPP/RNBQK2R w KQkq -` | 432 | d3 | Qb3 | 71 | 30 | u |
+| `r1bqkb1r/ppp2ppp/2np1n2/4p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq -` | 330 | d3 | Ng5 | 57 | 30 | u |
+| `r1bqkbnr/pppp2pp/2n5/4p3/2BPPp2/5N2/PPP2PPP/RNBQK2R w KQkq -` | 0 | dxe5 | Nxe5 | 57 | 24 | u |
+| `r1bqk2r/1pp2pp1/p1np1n1p/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQR1K1 w kq -` | 0 | h3 | a4 | 37 | 30 | s |
+| `r1bqk1nr/ppp2pp1/1bnp3p/8/2BPP3/5N2/PP3PPP/RNBQ1RK1 w kq -` | 212 | h3 | Nc3 | 29 | 24 | s |
+| `r1bqk2r/ppp2ppp/2np4/2b1p3/2B1P1n1/2PP1N2/PP3PPP/RNBQ1RK1 w kq -` | 0 | h3 | b4 | 29 | 24 | s |
+| `r1bqkbnr/pp1p1ppp/2p5/8/2BpP3/8/PPPP1PPP/RNBQ1RK1 w kq -` | 0 | c3 | Re1 | 28 | 24 | s |
 | `r1bqk1nr/ppp1bppp/2np4/4p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq -` | 192 | a4 | Qb3 | 27 | 24 | s |
-| `r1bqk1nr/ppppbppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq -` | 2207 | c3 | d4 | 25 | 24 | s |
-| `r1bqk1nr/ppp2ppp/2np4/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq -` | 2181 | O-O | d4 | 23 | 24 | s |
-| `r1bqk1nr/1ppp1ppp/p1n5/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq -` | 289 | O-O | d4 | 19 | 20 | s |
-| `r1bq1rk1/1ppp1ppp/p1n2n2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 w - -` | 0 | Re1 | d4 | 19 | 20 | s |
-| `r2qk1nr/ppp2pp1/2np3p/2b1p3/2B1P1b1/2PP1N2/PP3PPP/RNBQ1RK1 w kq -` | 0 | Re1 | h3 | 19 | 20 | s |
-| `r2qk2r/ppp2ppp/2npbn2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 w kq -` | 0 | Nbd2 | Bxe6 | 17 | 20 | s |
-| `r1bq1rk1/ppp1bppp/3p1n2/n3p3/2B1P3/2PP1N2/PP3PPP/RNBQR1K1 w - -` | 0 | Bb3 | Bb5 | 17 | 20 | s |
-| `r2qk1nr/ppp2ppp/2np4/2b1p3/2B1P1b1/2P2N2/PP1P1PPP/RNBQ1RK1 w kq -` | 283 | d3 | h3 | 16 | 24 | s |
-| `r1bqkb1r/pppp1ppp/5n2/8/2BpP3/8/PPPP1PPP/RNBQ1RK1 w kq -` | 0 | d3 | Re1 | 16 | 20 | s |
-| `r1bq1rk1/ppp2pp1/2np1n1p/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQR1K1 w - -` | 0 | h3 | b4 | 16 | 24 | s |
+| `r1bqkb1r/ppp2pp1/2np1n1p/4p3/2B1P3/2P2N2/PP1P1PPP/RNBQ1RK1 w kq -` | 108 | d3 | d4 | 26 | 24 | s |
+| `r1bqkbnr/pppp1pp1/7p/4n3/2BNP3/8/PPP2PPP/RNBQK2R w KQkq -` | 270 | Bb3 | Be2 | 25 | 30 | s |
+| `r1bqk1nr/ppppbppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq -` | 2207 | c3 | O-O | 24 | 30 | s |
+| `r1bqk1nr/1ppp1ppp/p1n5/2b1p3/2B1P3/2P2N2/PP1P1PPP/RNBQK2R w KQkq -` | 289 | O-O | d4 | 23 | 24 | s |
+| `r2qk1nr/ppp2ppp/2np4/2b1p3/2B1P1b1/2P2N2/PP1P1PPP/RNBQ1RK1 w kq -` | 283 | d3 | h3 | 21 | 30 | s |
+| `r2qk2r/ppp2ppp/2npbn2/2b1p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 w kq -` | 0 | Nbd2 | Bxe6 | 21 | 24 | s |
+| `r1bqkb1r/pppp1ppp/5n2/8/2BpP3/8/PPPP1PPP/RNBQ1RK1 w kq -` | 0 | d3 | Re1 | 20 | 24 | s |
+| `r1bq1rk1/ppp1bppp/2np1n2/4p3/2B1P3/2PP1N2/PP3PPP/RNBQ1RK1 w - -` | 108 | Re1 | a4 | 19 | 30 | s |
+| `r1bqk2r/ppppbppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq -` | 1164 | c3 | Nc3 | 17 | 30 | s |
+| `r1bqkb1r/ppp2ppp/2n5/3np1N1/2B5/3P4/PPP2PPP/RNBQK2R w KQkq -` | 104 | O-O | Nc3 | 16 | 24 | s |
+| `r2qk1nr/ppp2pp1/2np3p/2b1p3/2B1P1b1/2PP1N2/PP3PPP/RNBQ1RK1 w kq -` | 0 | Re1 | h3 | 16 | 24 | s |

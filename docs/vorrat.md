@@ -194,7 +194,7 @@ Probe neu und vergleicht). Format wie `folgen.js` (`teile`, `k`, `s`, Schritte `
   oder Schach gibt, Ende nach dem größten Gewinn, Matt sofort, höchstens sieben Halbzüge. Der Satz dazu ist `ergebnis().satz`
   aus `widerlegung.js` (Material vor und nach der Strafe, gezählt ab der Stellung nach dem Fehler). Ohne Materialgewinn oder
   Matt entfällt der Kandidat: London 16 von 68, dazu 2 doppelte; Caro-Kann 7 von 46, dazu 2 doppelte; Slawisch 1 von 5, kein doppelter (die übrigen vier Fehler stehen alle in
-  derselben Stellung, daher nur eine Folge mit drei davon; der Baum ist klein); Italienisch 38 von 106, kein doppelter.
+  derselben Stellung, daher nur eine Folge mit drei davon; der Baum ist klein); Italienisch 43 von 111, kein doppelter.
 - **Fehlerzeichen** aus dem Verlust an Gewinnaussicht wie bei Lichess (Formel von `folgen.test.mjs`): `?` ab 10, `??` ab 15
   Prozentpunkten; weniger als 10 entfällt (bei +7 ist ein Zug mit 200 Abstand nur ungenau).
 - **Doppelte** entfallen: gleiche Stellung (EPD) und gleicher Fehlerzug wie in `folgen.js` oder den Kapitelfolgen
@@ -206,7 +206,7 @@ Probe neu und vergleicht). Format wie `folgen.js` (`teile`, `k`, `s`, Schritte `
 
 **Feste Sätze für die Vertonung:** 7 in `FS`, 8 in `MERK`, 17 in `HAEUFIG`, dazu die Ergebnissätze aus `widerlegung.js`.
 Verschiedene Schritttexte: London 25 (8 Folgen, 14 kB, gzip 2 kB), Caro-Kann 22 (8 Folgen, 12 kB, gzip 2 kB),
-Slawisch 7 (1 Folge, 2 kB, gzip 1 kB), Italienisch 27 (8 Folgen, 14 kB, gzip 2 kB).
+Slawisch 7 (1 Folge, 2 kB, gzip 1 kB), Italienisch 27 (8 Folgen, 23 kB, gzip 3 kB).
 
 ## Pakete: Größe und Abdeckung
 
@@ -219,7 +219,7 @@ Repertoire); in Klammern Linien, die vorher entschieden sind (±300). Alle Werte
 | Londoner System samt Englund-Gambit | 2 (141 min, 16 Prozesse) | 11 015 | 9 415 | 92 Gegnerzüge unter p = 1,4 · 10⁻⁴ | 585 kB | 73,8 % (0,4 %) | 71,6 % (2,4 %) | 71,6 % (2,4 %) | 95, alle spielbar |
 | Caro-Kann | 2 (83 min, 16 Prozesse) | 8 136 | 8 136 | nicht nötig | 484 kB | 76,9 % (0,2 %) | 74,7 % (0,6 %) | 74,4 % (0,9 %) | 48, davon 1 ungenau |
 | Slawisch | 2 (20 min, 16 Prozesse) | 1 207 | 1 207 | nicht nötig | 65 kB | 86,2 % (0 %) | 86,2 % (0 %) | 86,2 % (0 %) | 20, alle spielbar |
-| Italienisch | 1 (15 min, 16 Prozesse) | 2 696 | 2 696 | nicht nötig | 177 kB | 76,4 % (4,7 %) | 72,1 % (8,6 %) | 71,6 % (9,1 %) | 19, davon 4 ungenau |
+| Italienisch | 2 (41 min, 16 Prozesse) | 2 647 | 2 647 | nicht nötig | 175 kB | 76,4 % (4,7 %) | 71,5 % (9,0 %) | 70,5 % (10,1 %) | 19, davon 3 ungenau |
 
 Ungekürzt (11 015 Stellungen) läge London bei 74,4 / 72,3 / 72,2 % Abdeckung; das Kürzen kostet also etwa 0,6
 Prozentpunkte (Stufe 1: 691 kB ungekürzt, 0,8 Prozentpunkte). Stufe 2 entscheidet mehr Linien früher (Zug 8: 2,4 statt
@@ -229,6 +229,9 @@ sind (Zug 10: 0,9 statt 0,6 %); eine Lücke beim Packen (Repertoirezug Lxf3 ohne
 Slawisch Stufe 2: Abdeckung wie Stufe 1, aber 104 Stellungen weniger (1 207 statt 1 311). Nur 381 Stellungen stehen in
 beiden Paketen; in 105 davon ist bei Tiefe 24/30 ein anderer Zug der beste als bei 20/24, und wo kein Repertoirezug
 festliegt, geht der Baum danach anders weiter. Repertoirezüge unverändert, keine Lücke beim Packen.
+Italienisch Stufe 2: Zug 6 wie Stufe 1, Zug 8 und 10 liegen 0,6 und 1,1 Prozentpunkte darunter, weil mehr Linien früher
+entschieden sind (Zug 10: 10,1 statt 9,1 %); 49 Stellungen weniger (2 647 statt 2 696). Eine Lücke beim Packen
+(Repertoirezug Lxf7+ ohne gerechnetes Kind).
 Liste der Abweichungen: [vorrat-abweichungen.md](vorrat-abweichungen.md).
 
 Abschnitte zu den übrigen Systemen folgen mit VR.3, die Gesamtzahl der festen Sätze mit VR.6.
