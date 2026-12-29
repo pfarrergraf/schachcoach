@@ -1,6 +1,6 @@
 {
   "lane": "ru",
-  "ready": "c0d4f1ae65",
+  "ready": "f34ee8834a",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -17,8 +17,8 @@
   "questions": [],
   "next": "RU.11 (TASKS Abschnitt RU): Linien im Kofferpacken nach dem benennen, was der Gegner tut. kettenWahl (kette.js) zeigt heute x.linie.n (aus linien.json, z. B. 'Damenbauernspiel: beschleunigt London-System – ab 2.Lf4 Sc6'). Neue reine Funktion (kette.js oder eigene Datei tests-gedeckt) linienName(idx, L) -> {name (<=40 Zeichen, deutsch, 'Er stellt den Läufer nach f5', 'Er greift mit der Dame b2 an', 'Er entwickelt früh den Springer nach c6'), abzweig ('ab 2…Sc6')}: Abzweigzug = erster Halbzug, in dem L von der Hauptlinie bzw. den anderen Linien des Systems abweicht (L.az, a.zuege), Satz aus dem Zug am Brett (Figur, Ziel, Schlag, Angriff über widerlegung.js-Bausteine bzw. begleiter.js angreifer), Gegner-Zug bevorzugt; je System eindeutig (bei Gleichstand nächsten unterscheidenden Zug dazunehmen). linien.json NICHT ändern. Anzeige: in kettenWahl als Titel, darunter klein der Abzweigzug, Eröffnungsname höchstens als Überschrift; während kettenLauf/pruefen oben im kopf (kh). Neue feste Sätze unter wiring (tools/stimme.mjs). Tests tests/ru11.test.mjs: alle Systeme beider Farben, eindeutig je System, Länge, keine Person, Figur steht nach dem Zug wirklich dort. Danach RU.5, dann RU.6 (ready). Offen aus RU.4: Kofferpacken und erste Zugkarte im Browser prüfen (tests/ru4-sicht.mjs erweitern, Port 8977, 'Überspringen' der zg-Vorführung klicken) und Ladezeit vor der ersten Zugkarte messen.",
   "round": {
-    "turns": 8,
-    "minutes": 10,
+    "turns": 9,
+    "minutes": 5,
     "account": "c3"
   }
 }

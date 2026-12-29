@@ -150,6 +150,12 @@ genommen, `app.js` um RU.4 +613 Byte gzip auf 49707 nachgezogen). Gate auf 52001
 `git merge main` nach Merge-Notiz: Konflikt nur in `tests/te.test.mjs` (GRUND app.js), RU.4 +613 und zg-q1 +163 vereint (49870).
 Spur-Gate grün (969 Tests, check.mjs in Ordnung). `ready` = c0d4f1ae65.
 
+## 29.12. · Merge main (f34ee8834a)
+
+`git merge main` nach Merge-Notiz: Konflikt nur in `tests/te.test.mjs`. main (811ca3d) ersetzt GRUND durch eine feste Obergrenze für den Kern
+(KERN_MAX 200 kB, ändert nur der Integrator); Fassung von main übernommen, ru zieht dort nichts mehr nach. Spur-Gate grün (971 Tests,
+check.mjs in Ordnung). `ready` = f34ee8834a.
+
 ## Nächster Schritt
 
 RU.11: Linien im Kofferpacken nach dem benennen, was der Gegner tut (kurzer deutscher Name aus dem Abzweigzug, höchstens 40 Zeichen, je
