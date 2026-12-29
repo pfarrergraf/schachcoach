@@ -186,7 +186,7 @@ Probe neu und vergleicht). Format wie `folgen.js` (`teile`, `k`, `s`, Schritte `
 - **Je Stellung eine Folge:** der häufigste Fehler (Fallen zuerst) ganz, bis zu zwei weitere Fehler derselben Stellung mit
   ihrer Strafe dahinter. Reihenfolge: Fallen, dann Erreichenswahrscheinlichkeit mal Anteil der Fehler; höchstens acht je System.
 - **Eigener Fehler:** „Hier darfst du nicht hineintappen“ (Fehlerzug mit Zeichen, Häufigkeit, Strafe), „So geht es richtig“
-  (Zug des Baums, `folgezug()`), „Merksatz“. **Fehler des Gegners:** „Der Fehler des Gegners“, „So nutzt du den Fehler“
+  (Zug des Baums, `folgezug()`, wenn er bester oder gleich gut ist, sonst der beste), „Merksatz“. **Fehler des Gegners:** „Der Fehler des Gegners“, „So nutzt du den Fehler“
   (Verwertung bis zum greifbaren Vorteil), wenn es einen häufigen eigenen Fehler danach gibt „Hier darfst du nicht
   hineintappen“ (die Chance auslassen), „Merksatz“. Matt am Ende ergibt ein Mattbild mit eigenem Merksatz.
 - **Strafe:** Folge des Zugs (`f`, sonst je Stellung der beste Zug des Baums und dessen `f`), geschnitten wie `folge()` in
