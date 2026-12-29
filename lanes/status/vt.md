@@ -4,15 +4,12 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (a), (b), (c) im Ablauf, (f), (g) erledigt, (d) aus dem Vorrat
-erledigt (Rest: Stockfish-Folgen, wo der Baum vor dem Gewinn endet), vt-q1 nach Entscheidung (A) umgesetzt; (e) offen. Gate grün
-im Worktree: `node --test tests/*.test.mjs` 1042 von 1042, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (a), (b), (c) im Ablauf, (d), (f), (g) erledigt, vt-q1 nach
+Entscheidung (A) umgesetzt; (e) offen. Gate grün im Worktree: `node --test tests/*.test.mjs` 1053 von 1053, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-VT.8 (d) Rest: Für Fehler mit Art 'f', deren Folge im Vorrat vor dem Gewinn endet (Englund 4...Sxe5, London ...Db6), die Folge
-mit Stockfish in `tools/vertiefung.mjs` bis zur ruhigen Stelle mit Gewinn rechnen (Tiefe 20, Cache) und im Eintrag ablegen
-(Feld `fehler`, gelesen nur in `Vt.fehler`, Vorrat bleibt erste Quelle). Danach VT.8 (e): „Fallen und Matts“ zeigt zuerst die Fallen, in die der Gegner läuft, und die Mattbilder für die eigene Seite; zur Falle
+VT.8 (e): „Fallen und Matts“ zeigt zuerst die Fallen, in die der Gegner läuft, und die Mattbilder für die eigene Seite; zur Falle
 des Gegners übt der Lernende die Abwehr aus eigener Sicht. Gibt es für eine Stellung kein erzwungenes Matt, sagt der Bericht das.
 Danach VT.8 abhaken, dann VT.6 (Browser), VT.7 (Doku). `Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe nach VT.8.
 
@@ -25,12 +22,19 @@ Danach VT.8 abhaken, dann VT.6 (Browser), VT.7 (Doku). `Vl.ausspielen` an die Co
 - Warum der Gewinn zählt: Mit Art und Anteil allein (2 %) kamen sechs Fehler, keiner gewann etwas auf dem Brett (Englund
   5...Dxb2: am Ende gleiches Material). Unter „wie du sie bestrafst“ wäre das ein Widerspruch.
 - Ablauf: nach dem selbst gespielten Weg „Weiter“, dann „Häufige Fehler von Schwarz und wie du sie bestrafst.“ und je Fehler Weg,
-  Fehler mit Anteil und Art, Antwort mit Grund, Folge, Ergebnis, Lage; ohne Fehler der Satz „Einen häufigen Fehler von Weiß, der
-  Material kostet, gibt es hier nicht.“ Keine Fragen, keine Buchung; Sätze mit Zug stumm.
-- Stand: drei Fehler über zwei Einträge. Englund 2...Lc5 3.Sf3 Lxf2+ 4.Kxf2 (0,9 %, Läufer gegen Bauern, greifbar), 2...f6 3.Sf3
-  fxe5 4.Sxe5 Df6 (0,7 %, ein Bauer); London-Hauptlinie ...Lb4+ c3 La5 (2,1 %, ein Bauer). London 2...c5 3.e3 und Caro-Kann: keiner.
-- Lücke im Vorrat (Vorschlag für die nächste Runde, siehe Nächster Schritt): Englund 2...f6 3.Sf3 Sc6 4.e4 Sxe5 (1 %) gewinnt nach
-  5.Sxe5 fxe5 6.Dh5+ den Turm, der Baum endet nach 5.Sxe5; London ...Sc6 Sf3 Db6 (2,6 %, 189 cp) endet mitten im Abtausch.
+  Fehler mit Anteil und Art, Antwort mit Grund, Folge, Ergebnis, Lage; ohne Fehler folgt gleich nach dem Ergebnis (ohne „Weiter“)
+  der Satz „Einen häufigen Fehler von Weiß, der Material kostet, gibt es hier nicht.“ Keine Fragen, keine Buchung; Sätze mit Zug stumm.
+- Folge nach einem Fehler bis 15 Halbzüge (`K.FEHLER_FOLGE_MAX`, Verwertung bleibt bei 12): London ...Db6 gewinnt den Bauern d5
+  erst im 13. Halbzug, das steht schon im Vorrat.
+- Zweite Quelle `fehler` im Eintrag (Regel 9 in `tools/vertiefung.mjs`): Liefert der Vorrat keinen Gewinn, rechnet Stockfish für
+  Fehler der Art 'f' weiter (Folge des Vorrats, dann Repertoire bzw. Hauptvariante, Tiefe 22, Cache); endet die Folge mit einem
+  eigenen Schlagzug, den der Gegner zurückschlagen könnte, zeigt sie das Zurückschlagen und die Strafe. `Vt.fehler` liest das
+  Feld nur ohne Gewinn im Vorrat und meldet offene Fälle (`opt.offen`); `pruefe` prüft die Einträge. Zugumstellung: dieselbe
+  Stellung nach dem Fehler einmal, mit dem häufigeren Weg.
+- Stand (vorher drei Fehler über zwei Einträge): fünf über drei. Englund 2...f6 3.Sf3 Sc6 4.e4 Sxe5 (0,95 %; 5.Sxe5 fxe5 6.Dh5+ g6
+  7.Dxe5+ De7 8.Dxh8, ein Turm mehr, aus `fehler`), 2...Lc5 3.Sf3 Lxf2+ 4.Kxf2 (0,9 %, Läufer gegen Bauern), 2...f6 3.Sf3 fxe5
+  4.Sxe5 Df6 (0,7 %, ein Bauer); London 2...c5 3.e3 Sc6 4.Sf3 Db6 (2,6 %, ein Bauer nach 13 Halbzügen); London-Hauptlinie
+  ...Lb4+ c3 La5 (2,1 %, ein Bauer). Caro-Kann: keiner.
 - Stimme: zwei neue feste Sätze je Seite (Einleitung, kein Fehler) über `vtTexte`, keine neue Import-Zeile.
 
 ## vt-q1 (A) Repertoirezug als Antwort (`tools/vertiefung.mjs` Regel 8, `vertiefung.js` repertoire/satzStaerker, `vertiefung-lauf.js` selbst)
