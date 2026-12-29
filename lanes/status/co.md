@@ -221,11 +221,13 @@
   Coach-Runden geben der Behaltensquote nur Fehler (richtige Züge laufen bewusst nicht durch die Karten). lernen.js hat keinen Weg, eine Karte
   ohne Protokoll fällig zu machen; geprüft: kein Leser des Protokolls wirft bei `y:'coach'` (bericht, minutenJeKompetenz, uebung, hebe).
 
-## CO.10 Platz für den Text (29.12., bereit 4f105c1, Häkchen offen: Vertiefung bei 760)
+## CO.10 Platz für den Text (29.12., bereit 25ddce8, Häkchen offen: Vertiefung bei 760)
 
 Umgesetzt: (a) Angebote als **eine** rollbare Reihe 44 px (`acts` mit `art:'reihe'`), „Weiter“ rechts fest (sticky);
-„Runde beenden“ auf der Zurück-Taste (`ctx.zurueck`, Name der Taste für Vorleser „Runde beenden“, nur solange der eigene
-Zug offen ist; Android-Zurück über `popstate` → `halt` ebenso). Wahl, Ende einer Fallen-Variante und Ende der Runde als
+„Runde beenden“ auf der Zurück-Taste für die **ganze Runde** (`mitEnde` in coachpartie-lauf.js über `ctx.zurueck`: kürzt die
+Erklärung ab, beendet Warten, Wahl und Zug im Wettlauf, dann Abschluss mit Lernstand; Name der Taste „Runde beenden“, nach
+dem Abschluss wieder „Zurück“). Browser geprüft: Taste und Browser-Zurück (`popstate`), je während der Erklärung und beim
+offenen Zug → Abschluss auf der Bühne („Noch eine Runde“, „Fertig“). Zuerst galt die Taste nur beim offenen Zug (4f105c1). Wahl, Ende einer Fallen-Variante und Ende der Runde als
 Paar in einer Zeile. (b) Leiste der Vorführung eine Zeile Zeichen (⏮ ⏸ ⏭ 1× ✓ »; „Das kann ich schon“ und
 „Überspringen“ als Zeichen mit Text für Vorleser) **in der Kopfzeile über dem Titel**, Zurück und Ton bleiben frei: nimmt
 dem Verlauf nichts, die Höhe springt nicht (gemessen 0 px). Gilt für alle Abläufe. Der Eröffnungsname (`#vtname`, vt)
@@ -245,12 +247,17 @@ laufender Vorführung; Skripte `/tmp/co7/alle.mjs <fall> <höhe>`, `/tmp/co7/vt.
 | Kofferpacken London v9 | 294 | 210 | Knöpfe 66, Aufgabe 45 |
 | Sparring Mein Repertoire | 291 | 207 | Knöpfe 66, Aufgabe 45 |
 | Vertiefung (Englund → Name → „Möchtest du mehr wissen?“) | 226 | **142** | Frage 85 (drei Zeilen), Zeile 25, Knöpfe 66 |
+| Coach-Partie mit allen Angeboten (Warum?, Andere Variante, Was wäre, wenn …, Selbst spielen) | 291 | 207 | wie Coach-Partie |
 
+Reihe mit „Weiter“: läuft sichtbar über (abgeschnittener Knopf unter Verlauf), „Weiter“ ganz sichtbar rechts (gemessen).
 Vorher: Coach-Partie 79 px bei 844 (Leiste 100, Knöpfe 178, Aufgabe 45). Leiste sichtbar in 98 % der Proben, Sprung 0.
 Vertiefung bei 760 bleibt unter dem Ziel: die Frage der Vertiefung hat drei Zeilen. Frage co-q5 im Beiblatt.
+Hinweis für vt: Der Name (`#vtname`) steht jetzt in der Kopfzeile und liegt unter der Leiste, solange eine Vorführung läuft
+(er ist antippbar, sobald sie ruht, 600 ms nach dem Ende). `tests/vt-sicht.mjs` klickt `#vtname` beim wartenden Zug; das
+sollte passen, sonst dort auf `#zgl[hidden]` warten.
 
 ## Nächster Schritt
 
-CO.10 bereit auf 4f105c1 (main 6ec798a hereingeholt, Gate grün), Häkchen offen wegen Vertiefung bei 760 (co-q5). Nach der
+CO.10 bereit auf 25ddce8 (main 3519a95 hereingeholt, Gate grün), Häkchen offen wegen Vertiefung bei 760 (co-q5). Nach der
 Antwort: entweder Häkchen setzen oder die gewählte Maßnahme bauen und `/tmp/co7/vt.mjs 760` erneut messen (Server im
 Worktree: `python3 -m http.server 8981 --bind 127.0.0.1`). Sonst alle Punkte CO.1 bis CO.9 erledigt.
