@@ -1,6 +1,6 @@
 {
   "lane": "kn",
-  "ready": null,
+  "ready": "7e720057fbb0ac41a4f23933e2eff074dfd53106",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -9,5 +9,9 @@
   ],
   "questions": [],
   "next": "KN.1 nächstes Paket mit 30–40 neuen eigenständigen Endspielen ergänzen (dann 60–70), Nutzenränge und docs/meisterkurse/endspiele.md aktualisieren, tests/kurs-plan-n.test.mjs mitziehen. Vorhandene Kennungen und 25 vorhanden-Zuordnungen erhalten. KN.1 erst mit 200 abhaken. Danach KN.2 reproduzierbare Tablebase-Urteile und KN.3 drei Pilotfolgen.",
-  "round": {"turns": 1, "minutes": 12, "account": "x2"}
+  "round": {
+    "turns": 1,
+    "minutes": 12,
+    "account": "x2"
+  }
 }
