@@ -1,5 +1,5 @@
 // Sammelt alle festen Coach-Texte -> texte.json {paket:{hash:gesprochener Text}}.  node tools/stimme.mjs <ausgabe.json> [roh.json = Hash -> Originaltext, für tools/tts/serie.py]
-import fs from 'fs';import {PATH as LESSONS} from '../lessons.js';import {THEME,speak,de} from '../explain.js';import {hash,norm,sentences,KURZ_UMSTELLUNG} from '../voice.js';
+import fs from 'fs';import {PATH as LESSONS} from '../lessons.js';import {THEME,speak,de} from '../explain.js';import {hash,norm,sentences,segments,KURZ_UMSTELLUNG} from '../voice.js';
 import * as KI from '../kinder/lauf.js';import * as KA from '../kinder/ansicht.js';import * as KP from '../kinder/pruefung.js';import * as KS from '../kinder/stufen.js';
 import * as F from '../saetze.js';import {vVon} from '../varianten.js';import {FOLGEN,texte as folgenTexte,bilder} from '../folgen.js';
 import {texte as vtTexte,namenTexte,namenDe,lektionFens,anteilText,FEST as VT} from '../vertiefung.js';import {sprechfassung} from '../voice.js';import {deText} from '../coachpartie-lauf.js';import {FEST as CO} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {baum,hinweise} from '../baum.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
@@ -55,12 +55,15 @@ for(const t of Object.values(CO))if(!t.includes('{'))neu('co',t);
 // der Schlüssel bleibt; OFFEN nennt sie, auch schon aufgenommene)
 const AKK=['den Bauern','den Springer','den Läufer','den Turm','die Dame','den König'],FIGD=['dem Bauern','dem Springer','dem Läufer','dem Turm','der Dame','dem König'],
  ANTEIL=[...new Set(Array.from({length:950},(_,i)=>anteilText((i+5)/1000)).filter(Boolean))],
- WERTE={art:AKK,hinter:AKK,mit:FIGD,dem:FIGD,gegner:['Weiß','Schwarz'],seite:['Weiß','Schwarz'],anteil:ANTEIL,
+ WERTE={art:AKK.slice(0,5),hinter:AKK,mit:FIGD,dem:FIGD,gegner:['Weiß','Schwarz'],seite:['Weiß','Schwarz'],anteil:ANTEIL,
   wer:['Der Bauer','Der Springer','Der Läufer','Der Turm','Die Dame'],ihn:['ihn','sie']};
 export const OFFEN=new Set;const STUECK=new Set; // schon als ganzer Satz gesammelt (etwa „Dein Zug?“): kein „…“, der Clip gilt für beides
-const ausschreiben=t=>{const m=t.match(/\{(\w+)\}(-Linie|\. Reihe)?/g)?.map(x=>x.match(/\{(\w+)\}(.*)/)).find(([,k,r])=>WERTE[k]||k=='l'&&r);if(!m)return[t];
- const [x,k,r]=m,L=k=='l'?(r=='-Linie'?[...'abcdefgh']:[...'12345678']):WERTE[k];return L.flatMap(w=>ausschreiben(t.replace('{'+k+'}',w)))};
-const stuecke=(p,t)=>{for(const v of ausschreiben(t)){const S=v.split(/\{\w+\}/),teil=/^[a-zäöü{]/.test(v);
+// Werte je Vorlage, wo die Aufrufstelle andere füllt als WERTE (widerlegung.js umwandlung: EIN; ergUmwandlung: ZU; absEntwickelt, warum.js entwickelt: ART der Figur)
+const JE=new Map([[WL.umwandlung,{art:['eine Dame','einen Turm','einen Läufer','einen Springer']}],[WL.ergUmwandlung,{art:['Dame','Turm','Läufer','Springer']}],
+ [WL.absEntwickelt,{art:['den Springer','den Läufer','den Turm','die Dame']}],[WA.entwickelt,{art:['den Springer','den Läufer','den Turm','die Dame']}]]);
+const ausschreiben=(t,W=WERTE)=>{const m=t.match(/\{(\w+)\}(-Linie|\. Reihe)?/g)?.map(x=>x.match(/\{(\w+)\}(.*)/)).find(([,k,r])=>W[k]||k=='l'&&r);if(!m)return[t];
+ const [x,k,r]=m,L=k=='l'?(r=='-Linie'?[...'abcdefgh']:[...'12345678']):W[k];return L.flatMap(w=>ausschreiben(t.replace('{'+k+'}',w),W))};
+const stuecke=(p,t)=>{for(const v of ausschreiben(t,{...WERTE,...JE.get(t)})){const S=v.split(/\{\w+\}/),teil=/^[a-zäöü{]/.test(v);
  for(const [i,c] of S.entries()){const L=sentences(c);for(const [j,x0] of L.entries()){const x=x0.replace(/^[\s.,:;!?–()]+|[\s,:;–(]+$/g,'');if(!/\p{L}/u.test(x))continue;
   const offen=i<S.length-1&&j==L.length-1,dazu=teil&&i==0&&j==0?['und '+x]:[];
   for(const y of [x,...dazu]){const k=hash(norm(y)),ganz=seen[k]&&!STUECK.has(k);neu(p,y);if(ganz)continue;STUECK.add(k);if(offen)OFFEN.add(k)}}}}};
@@ -73,16 +76,20 @@ for(let n=41;n<=100;n++)neu('co',String(n)); // ST.4: „in {p} von hundert Part
 for(let n=1;n<100;n++)neu('co',(n/10).toFixed(1).replace('.',',')); // ST.4: Bauernwerte „um 0,4 Bauern“ (warum.js bauern: eine Stelle nach dem Komma, höchstens 9,9)
 for(const a of 'abcdefgh')for(let r=1;r<9;r++)neu('co',a+r); // ST.4: Felder („deckt den Läufer auf“ + „f4“)
 // ST.4: Material („Am Ende hast du“ + „einen Turm“ + „und“ + „einen Bauern“ + „mehr“), wie vertiefung.js was() und widerlegung.js
-{const EIN=['einen Bauern','einen Springer','einen Läufer','einen Turm','eine Dame'],MEHR=['Bauern','Springer','Läufer','Türme','Damen'],Z=['zwei','drei','vier','fünf','sechs','sieben','acht','neun'];
- for(const t of [...EIN,...MEHR.flatMap(m=>Z.map(z=>z+' '+m)),'und'])neu('co',t)}
+{const EIN=['einen Bauern','einen Springer','einen Läufer','einen Turm','eine Dame'],MEHR=['Bauern','Springer','Läufer','Türme','Damen'],Z=['zwei','drei','vier','fünf','sechs','sieben','acht'];
+ for(const t of [...EIN,...Z.map(z=>z+' Bauern'),...MEHR.slice(1).map(m=>'zwei '+m),'und'])neu('co',t)} // mehr als zwei Figuren einer Art Unterschied: kommt nicht vor
 // ST.4: „Sf3 läuft in die Falle …“ (coachpartie.js kFalle): der Rest des Satzes mit dem Namen der Falle aus dem Vorrat
 {const FA=new Set;for(const f of fs.readdirSync(new URL('../vorrat/',import.meta.url)).filter(f=>/^[a-z]+\.json$/.test(f)))for(const k of Object.values(json('vorrat/'+f).k))for(const z of k.z||[])if(z.fa)FA.add(z.fa);
  for(const n of [...FA].sort())neu('co',deText(CO.kFalle.replace(/^\{zug\} /,'').replace('{name}',n),de))}
 for(const n of namenDe(json('repertoire.json')))neu('co',n+'.'); // ST.3: „Eröffnung:“ + Name, wie die Coach-Runde ihn ansagt
 // ST.4: Notizen des Repertoires (Plan, Übergang, Zugumstellung, Fallen, Fehler an der Kante, Ende des Baums), wie Sparring und Coach-Runde sie sprechen
-for(const f of ['weiss','schwarz']){const B=baum(json('repertoire.json'),f),T=new Set(['Hier endet der Baum. Ab jetzt spielst du nach Plan.','Hier endet die Statistik. Ab jetzt spielst du nach Plan.','Die Partie ist zu Ende.','Hier endet der Baum.']);
- for(const [id,n] of Object.entries(B.K)){for(const h of hinweise(B,id,{plan:true}))T.add(h.text);for(const k of n.g||[])if(k.h&&k.k=='f')T.add(k.h)}
+const K=new Set;for(const f of ['weiss','schwarz']){const B=baum(json('repertoire.json'),f),T=new Set(['Hier endet der Baum. Ab jetzt spielst du nach Plan.','Hier endet die Statistik. Ab jetzt spielst du nach Plan.','Die Partie ist zu Ende.','Hier endet der Baum.']);
+ for(const [id,n] of Object.entries(B.K)){for(const h of hinweise(B,id,{plan:true}))T.add(h.text);for(const k of n.g||[])if(k.h&&k.k=='f')K.add(k.h)}
  for(const t of T)neu('co',sprechfassung(deText(t,de)))}
+// Fehler an der Kante („Hier kannst du ihn bestrafen: Tb1.“, „Das ist ein Fehler: er verliert etwa 3,4 Bauerneinheiten. …“): aus Bausteinen,
+// ganz nur, was sich so nicht zusammensetzt (die lange Fortsetzung fällt gesprochen weg, voice.js sprechfassung)
+for(const t of ['Hier kannst du ihn bestrafen.','Mögliche Fortsetzung:','Das ist ein Fehler:','Bauerneinheiten.'])neu('co',t);neu('co','er verliert etwa');OFFEN.add(hash(norm('er verliert etwa')));
+for(const t of K){const w=sprechfassung(deText(t,de));if(!segments(w,k=>!!seen[hash(k)]))neu('co',w)}
 // Unterschiede (RU.6): je Eröffnungssystem ein Paket, darin nach Stellung – was nacheinander kommt, liegt im selben Teil
 const UD=json('unterschied.json'),UR=json('repertoire.json'),ru6=new Set(Ur.RU6_SAETZE(UD,UR)),slug=t=>String(t||'rest').toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-').replace(/^-|-$/g,'');
 for(const farbe of ['weiss','schwarz']){const B=baum(UR,farbe),S=Ur.stellungen(B),weg=x=>x.pfad.join(' ');
