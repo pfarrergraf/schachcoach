@@ -265,8 +265,58 @@ check.mjs in Ordnung). `ready` = f34ee8834a.
 - **Tests (`tests/ru7.test.mjs`, +3):** Werkzeugregeln am künstlichen Quelltext; im Repo keine offene Stelle der Spur ru (Satzliste von
   stimme.mjs, 4 s); jede Zugkarte des Katalogs kann Zielzeile und ok-Texte sprechen.
 
+## RU.8: `docs/unterschied.md` (Commits 5cfa5bb, 089a7fe)
+
+- Doku ergänzt um: API der RU.3- bis RU.6-Funktionen, Lernstand (`stand.ru.d/s/p`), Tabelle Konstanten (`MASS`, `GRUND` mit
+  `FEHLER_CP`, `ZWILLING`, `NAME_MAX`, `LAGE_ENTSCHIEDEN_CP`), zehn Regeln für die Sätze, alle Vorlagen aus `SATZ`, `KARTE`,
+  `UEBUNG`, `ZW` wörtlich, Listen für die Stimme (`RU6_SAETZE` 3 568, `RU9_SAETZE` 43, `RU11_NAMEN` 81), Abdeckung je System,
+  Anleitung Neu berechnen (Engine-Lauf, `--texte`, `--abdeckung`, Tests, neu vertonen, Cache-Nummer durch den Integrator).
+  Alte Merkmal-Beispiele an die RU.6-Fassung angeglichen.
+- `tools/unterschied.mjs --abdeckung`: Tabelle je System aus dem vorhandenen `unterschied.json`, ohne Engine, schreibt nichts (2 s).
+- Abdeckung (Stellungen mit eigenem Zug, „alle vier“ = Merkmal, jetzt, dortHier, hierDort):
+
+  | Farbe | System | Stellungen | alle vier |
+  |---|---|---:|---:|
+  | Weiß | Londoner System | 487 | 459 |
+  | Weiß | Italienisch | 627 | 583 |
+  | Schwarz | Caro-Kann | 401 | 361 |
+  | Schwarz | Slawisch | 306 | 294 |
+  | Schwarz | Gegen Nebenzüge | 369 | 354 |
+  | Schwarz | Beschleunigter Drache | 159 | 149 |
+
+  (dazu die Grundstellung für Weiß). Die Zahlen gelten bis zur neuen `unterschied.json` der Spur bt.
+- `tests/ru8.test.mjs` (4): Abschnitte der Abnahme, jede Konstante mit Wert in der Tabelle, jede Satzliste und jede Vorlage
+  wörtlich, jedes System beider Farben in der Abdeckung.
+- Browser (Rauchtest, `tests/ru4-sicht.mjs`, Port 8977, nach dem Merge von main): keine Seitenfehler, Tipp in Stufen und
+  Verwechslung vollständig sichtbar; 6 von 32 Sätzen kurz unter dem Rand, alle nach dem **richtigen** Zug (bekannter
+  `say()`-Befund, wiring). **Nicht** im Browser geprüft: Zwillinge durchspielen, Kofferpacken mit RU.11-Namen, erste Zugkarte,
+  Ladezeit vor der ersten Zugkarte.
+
+## Schlussprüfung im Browser (29.12., `tests/ru-zw-sicht.mjs`, 390×844, Port 8977)
+
+- **Ähnliche Stellungen unterscheiden** (Mein Repertoire → Weiß): Liste nach 0,3 s, 3 Paare (Sbd2 · Db3, Sf3 · Sc3, Se5 · e4)
+  mit Unterschied in einer Zeile. Erstes Paar durchgespielt: Frage richtig („Richtig.“), Frage absichtlich falsch („Gesucht
+  war: Sbd2.“ mit „Weiter“), „Der Unterschied:“, Wechsel mit beiden „Hier spielst du: …“, Schluss „Noch nicht fehlerfrei. Das
+  Paar kommt bald wieder.“ Keine Seitenfehler.
+- **Befund und Behebung:** „Gesucht war: …“ blieb beim Messpunkt 450 ms 16 px unter dem Rand (in zwei Läufen): erscheint
+  „Weiter“, schrumpft `#talk` um 50 px, und niemand rollt nach. `zwillingLauf` hält jetzt wie `musterLauf` (RU.10) den
+  neuesten Satz per ResizeObserver im Bild (Kopf `data-zw`, abgemeldet am Ende). Danach 0 von 5 Sätzen unsichtbar. Das
+  erste Bild nach einer Änderung zählt nicht (sanftes Rollen läuft noch; `ROH=1` zeigt alle Messungen).
+- **Kofferpacken Weiß** (Italienisch und Evans-Gambit): Auswahl nach 0,1–0,3 s, 11 Linien, Namen eindeutig, längster 32
+  Zeichen, jede mit Abzweig („ab 6…a5“). Kopf der Übung = Name der Auswahl, darunter „Italienisch · ab 6…a5“. Angetippter Zug
+  der Liste zeigt Herkunft und Bewertung sichtbar (RU.9). Der Kopf ragt 10 px über `#talk` – nur der leere Rand der
+  Info-Zeile, kein Inhalt.
+- **Erster eigener Zug im Kofferpacken**: nach „Ich habe sie“ in 0,02–0,4 s, 1. e4 angenommen. Von der Wahl der Linie bis dahin
+  7,5–7,9 s, davon 6,5 s der vorgespielte Block (10 Halbzüge × 650 ms, gewollt); Laden selbst unter 0,4 s. „Tipp“ in der
+  **Grundstellung** markiert nur den Bauern e2 (alter Hinweis, dreimal gleich): `Ur.hilfe` gibt dort `null`, weil die
+  Grundstellung keine Stellung von `stellungen(B)` ist. Betrifft nur den ersten Zug mit Weiß; ab 1…e5 gibt es die Stufen. Bewusst
+  so gelassen (Änderung an `stellungen` verschöbe Zwillinge und Abdeckung kurz vor Schluss).
+- **Zugkarte** („Wiederholung“ in der geführten Einheit; frischer Stand, eine Karte 3.Lc4 vor 20 Tagen über `lernen.js` verbucht):
+  erscheint nach Musterblitz und Taktik, die ohne Antwort auslaufen (gut 2 min). Zielzeile sichtbar. Tipp in drei Stufen:
+  „Sc6 war sein letzter Zug.“ → „Diese Figur zieht.“ (Feld markiert) → „Gesucht ist: Lc4.“; 3.Lc4 angenommen mit Warum und Plan.
+  Während der Vorführung danach (Spur zg) ragt die letzte Blase unter den Rand – der bekannte `say()`-Befund (wiring), nicht
+  in Dateien der Spur ru. Keine Seitenfehler in allen drei Teilen.
+
 ## Nächster Schritt
 
-RU.8 `docs/unterschied.md` (Format, Maß für die Nähe mit Begründung, Konstanten, Regeln für die Sätze, Abdeckung je System,
-Neuberechnen, Liste der festen Sätze) und abhaken; danach `done`. Offen im Browser (Port 8977): „Ähnliche Stellungen unterscheiden“
-durchspielen, Kofferpacken mit RU.11-Namen und erste Zugkarte prüfen (`tests/ru4-sicht.mjs`), Ladezeit vor der ersten Zugkarte messen.
+Spur fertig (`done: true`). Offen ist nur Verdrahtung des Integrators (Beiblatt `wiring`).
