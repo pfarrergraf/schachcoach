@@ -1,6 +1,6 @@
 {
   "lane": "ru",
-  "ready": "fefaf0f",
+  "ready": "d7ee332af6",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -20,10 +20,10 @@
     "tools/stimme.mjs (RU.6 sammelt es endgültig): RU.5 bringt 13 feste Sätze in Ur.ZW, 2 davon mit {zug}: for(const t of Object.values(Ur.ZW))if(!t.includes('{'))add('coach',t) (1 Zeile, 11 Sätze)"
   ],
   "questions": [],
-  "next": "RU.6 (TASKS Abschnitt RU): alle Sätze aus RU.1 bis RU.5 als feste Sätze oder 'fester Satz, dann Zug'; eine Liste (etwa Ur.RU6_SAETZE aus UEBUNG, KARTE, SATZ, ZW und Kt.RU9_SAETZE) für tools/stimme.mjs mit Zahl unter wiring; die drei Kopfsätze von baum.js zwillingWahl ('Für diese Farbe …', 'Zuerst die Stellungen …', 'Noch keine Verwechslung …') in Ur.ZW verschieben; Test: kein Satz dieser Schicht mit stummem dritten Argument (tests/ru6.test.mjs). Danach ready setzen. Offen im Browser (Port 8977): 'Ähnliche Stellungen unterscheiden' einmal durchspielen, Kofferpacken mit RU.11-Namen und erste Zugkarte prüfen (tests/ru4-sicht.mjs, 'Überspringen' der zg-Vorführung klicken), Ladezeit vor der ersten Zugkarte messen.",
+  "next": "RU.6 (TASKS Abschnitt RU): alle Sätze aus RU.1 bis RU.5 als feste Sätze oder 'fester Satz, dann Zug'; eine Liste (etwa Ur.RU6_SAETZE aus UEBUNG, KARTE, SATZ, ZW und Kt.RU9_SAETZE) für tools/stimme.mjs mit Zahl unter wiring; die drei Kopfsätze von baum.js zwillingWahl ('Für diese Farbe …', 'Zuerst die Stellungen …', 'Noch keine Verwechslung …') und 'Die Daten zu ähnlichen Stellungen sind nicht geladen.' (baum.js zwillinge) in Ur.ZW verschieben; Test: kein Satz dieser Schicht mit stummem dritten Argument (tests/ru6.test.mjs). Danach ready setzen. Offen im Browser (Port 8977): 'Ähnliche Stellungen unterscheiden' einmal durchspielen, Kofferpacken mit RU.11-Namen und erste Zugkarte prüfen (tests/ru4-sicht.mjs, 'Überspringen' der zg-Vorführung klicken), Ladezeit vor der ersten Zugkarte messen.",
   "round": {
-    "turns": 40,
-    "minutes": 35,
+    "turns": 55,
+    "minutes": 45,
     "account": "c3"
   }
 }

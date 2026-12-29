@@ -4,8 +4,8 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `ru`
 
 ## Fortschritt
 
-RU.1 bis RU.5, RU.9, RU.10 und RU.11 fertig (8 von 11). Gate auf fefaf0f grün: `node --test tests/*.test.mjs` 1015 bestanden,
-0 fehlgeschlagen, `node tools/check.mjs` in Ordnung (3 Hinweise). `ready` = fefaf0f (RU.5; RU.11 88ea2ddee1 liegt schon auf main).
+RU.1 bis RU.5, RU.9, RU.10 und RU.11 fertig (8 von 11). main mit 20ea6bd hereingeholt (Merge d7ee332af6). Gate auf d7ee332af6 grün:
+`node --test tests/*.test.mjs` 1030 bestanden, 0 fehlgeschlagen, `node tools/check.mjs` in Ordnung (3 Hinweise). `ready` = d7ee332af6.
 
 ## RU.1: Verwandte finden (`unterschied.js`, Commit 73aa53a)
 
@@ -174,13 +174,14 @@ check.mjs in Ordnung). `ready` = f34ee8834a.
 - Bewusst so: „ab …“ zeigt, wo die Linie eindeutig wird, nicht wo sie von ihrer Elternlinie abgeht (london-v5: „ab 3…Ld6“, nicht 2…e6).
 - Kartentitel (`karte()`, `a.name`) und „Heute“ zeigen weiter den Eröffnungsnamen aus linien.json; bei Bedarf eigene Scheibe.
 
-## RU.5: Zwillinge üben (`baum.js`, `unterschied.js`, `app.js`, Commit fefaf0f)
+## RU.5: Zwillinge üben (`baum.js`, `unterschied.js`, `app.js`, Commits fefaf0f, feaf050)
 
 - **Tabelle im Lernstand:** `stand.ru.p` neben dem Tagesmerker `d`/`s` aus RU.4 (den `kurzFaellig` täglich leert; `p` bleibt).
   Schlüssel `farbe|epd|epd` (sortiert), Eintrag `{f, a, b, n, t, u, s, m}`: Farbe, beide EPDs, Zahl der Verwechslungen, Tage mit
   fehlerfreiem Durchgang, letzter Durchgang, sicher, letzte Verwechslung. EPDs statt Knoten-IDs, weil sich die IDs mit jeder neuen
   `repertoire.json` ändern; zur Laufzeit über `knotenVon` aufgelöst, verschwundene Stellungen werden übersprungen. Höchstens 40 Paare.
-- **Gemerkt** wird an einer Stelle, `ruHilfe.falsch` (Sparring, Kofferpacken, Zugkarten), nur bei `art:'verwandte'`
+- **Gemerkt** wird in `ruHilfe.falsch` (Sparring, Kofferpacken, Zugkarten) und auf den Musterkarten (`musterLauf`, `musterKette`
+  liefert dafür die EPD der Verwandten), nur bei `art:'verwandte'`
   („geht hier auch“ ist keine Verwechslung). Die Zugkarten geben dafür jetzt `stand:LZ` an `ruHilfe`.
 - **Sicher** nach drei fehlerfreien Durchgängen ohne Tipp an drei verschiedenen Tagen. **Annahme:** Ein Fehler im Durchgang oder eine
   neue Verwechslung irgendwo setzt die Tage zurück und öffnet ein sicheres Paar wieder (sonst zählte „sicher“ auch nach Rückfällen).
@@ -196,7 +197,8 @@ check.mjs in Ordnung). `ready` = f34ee8834a.
 - **Heute:** `zwHeuteItems` liest nur die Tabelle, ein offenes Paar, das heute noch nicht geübt wurde, ab 10 Minuten Budget. Kartenart
   `baum` mit `art:'zwilling'` (Kompetenz Eröffnung wie das Sparring; ein eigenes `typ` verlangt einen Eintrag in `kompetenz.js`,
   `tests/kompetenz.test.mjs`).
-- Tests `tests/ru5.test.mjs` (12). Im Browser noch nicht geprüft.
+- Alle Leser von `y` im Protokoll sind abgesichert (`kp` hat Vorrang, sonst `try`), `stand.tg` wird in der App nicht nach Arten beschriftet.
+- Tests `tests/ru5.test.mjs` (13). Im Browser noch nicht geprüft.
 
 ## Nächster Schritt
 
