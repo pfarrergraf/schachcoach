@@ -898,7 +898,7 @@ eine Abfrage je Sekunde, Antworten zwischenspeichern, bei 429 eine Minute Pause,
 feste Tiefe, Zwischenstand fortsetzbar außerhalb des Repos.
 **Fertig heißt:** `npm test` und `npm run check` grün; Abnahmen KE.1 bis KE.4.
 
-- [ ] KE.1 Auswahl: Häufigkeit bei 1200–1500 aus `human.json` (Anteil der Partien, die die Kernstellung erreichen; Zahl nennen). Reihenfolge: zuerst das Repertoire der App (London, Italienisch,
+- [x] KE.1 Auswahl: Häufigkeit bei 1200–1500 aus `human.json` (Anteil der Partien, die die Kernstellung erreichen; Zahl nennen). Reihenfolge: zuerst das Repertoire der App (London, Italienisch,
   Caro-Kann, Beschleunigter Drache, Slawisch), danach die häufigsten Eröffnungen der Gegner, gegen die der Lernende spielen muss (aus Sicht des Repertoires: was kommt nach 1.d4, nach 1.e4 e5,
   gegen 1.e4 c6, gegen 1.d4 d5 c4 c6 …). Je Eröffnung: Kennung `e-<name>`, Name, ECO, Seite des Lernenden, Kernstellung (EPD), Anteil, Begründung in einem Satz. `docs/meisterkurse/eroeffnungen.md` mit Tabelle. **Dann `ready`.**
 - [ ] KE.2 **Zuerst London (Pilot), danach in der Reihenfolge der Liste:** Hauptfolge bis Matt oder Zug 30+. Bevorzugt eine echte Meisterpartie, die der Hauptlinie des Repertoires folgt, die der Lernende
