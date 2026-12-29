@@ -58,6 +58,11 @@ erlaubte Züge → ziehen, sonst Felder antippen; `['e4']` ist ein Zug, für das
 - `spiel`: das Kind zieht, die Antworten kommen aus `zuege` (der Reihe nach), sonst ein Zufallszug; höchstens sechs Züge
   oder „Spiel beenden“ (der einzige Knopf, zurückhaltend: das Kind soll ziehen; führt zum Ergebnis). Im Aufgabenkasten das Ziel,
   darunter „Geholt: … · Verloren: …“ und in eigener Zeile „Noch … Züge“. Ab zehn Minuten fallen Spiel und Nachholen weg.
+  Ein Matt in einem Zug nimmt der Gegner immer, vor allem anderen. Ein Eintrag in `zuege` darf eine Liste sein
+  (`["Qh5","Qf3"]`): der erste, der erlaubt ist und nichts verschenkt; passt keiner, fällt er weg. Sonst zieht der Gegner der
+  Kinder (Stärke 3), bei `ziel:'halten'` ohne Dame oder Turm einzustellen. Hat das Kind ein drohendes Matt verhindert, beginnt
+  das Ergebnis mit „Du hast das Matt verhindert.“; wird es matt, heißt es „Diesmal hat er dich matt gesetzt.“, dann zeigt ein
+  Pfeil in der Stellung davor einen Zug gegen das Matt, das Mattfeld markiert: „So schützt du dich vor dem Matt.“
 - Ende: `fertig[id]` = Datum, ein Satz „Heute hast du gelernt: <ziel>.“ (`gelerntSatz`; endet das Ziel auf „?“ oder „!“, kein
   Punkt dahinter), Knopf zum Start. „Später weiter“ ist in jedem Schritt außer dem Spiel da (dort über den Pfeil oben links); abgebrochen wird nichts abgehakt, beim nächsten Mal beginnt dieselbe Lektion von vorn.
 
