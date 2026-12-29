@@ -1,6 +1,6 @@
 {
   "lane": "kf",
-  "ready": null,
+  "ready": "bcc26fa3211c85e58919555246cda32b7cacfe9a",
   "done": false,
   "waits_on": [],
   "wiring": [
