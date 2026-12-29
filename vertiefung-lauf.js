@@ -12,6 +12,7 @@ import * as Co from './coachpartie.js';
 import * as Wl from './widerlegung.js';
 import * as Vr from './vorrat.js';
 import {coachLauf} from './coachpartie-lauf.js';
+import {sprechfassung} from './voice.js';
 
 const RAUS_T='Zur Auswahl';
 class Raus extends Error{}
@@ -59,7 +60,9 @@ export async function urteil(fen,ist,{wert=null,rechne=null}={}){const m=zugIn(f
  return{stufe:u.stufe,ok:STUFE_OK.includes(u.stufe),wieder:!['bester','gleich','spielbar'].includes(u.stufe),klasse:STUFE_KLASSE[u.stufe],bester:u.bester,saetze:t,folge}}
 
 // ---------- 3. Sitzung eines Wegs: Knopf „Zur Auswahl“ neben allen anderen, alive wirft dann Raus (nicht Stop)
-function sitzung(ctx,warte,Q={},titel=''){let raus=false,vor=null;const weck=[];
+// ST.2: jede Meldung spricht ihre Sprechfassung (voice.js; Sätze mit Zug aus Bausteinen), dieselbe höchstens einmal je Weg (wiederholt
+// stumm, die Schrift bleibt): „Dein Zug?“, „Richtig.“, die Frage beim zweiten Mal
+function sitzung(ctx,warte,Q={},titel=''){let raus=false,vor=null;const weck=[],schon=new Set,einmal=v=>v&&!schon.has(v)?(schon.add(v),v):null;
  const verlass=()=>{raus=true;ctx.hush?.();const v=vor;vor=null;v?.();for(const f of weck.splice(0))f()};
  const alive=()=>{ctx.alive();if(raus)throw new Raus};
  const acts=l=>{vor=l.find(x=>x?.[0]=='Vor')?.[1]||null;ctx.acts([...l,[RAUS_T,verlass]])};
@@ -69,8 +72,8 @@ function sitzung(ctx,warte,Q={},titel=''){let raus=false,vor=null;const weck=[];
   zeige:async F=>{if(F)await Fo.zeige({...ctx,acts,alive},F,warte);vor=null;alive();ctx.line(titel);acts([])},
   input:async side=>{acts([]);const r=await Promise.race([ctx.input(side),bisRaus().then(()=>null)]);ctx.B.can=null;alive();ctx.ask('');acts([]);return r},
   choose:async l=>{const v=await Promise.race([ctx.choose([...l,[RAUS_T,Raus]]),bisRaus().then(()=>Raus)]);if(v===Raus)raus=true;alive();return v},
-  sag:(t,c='',stumm=false)=>ctx.say(de(t),c,stumm?null:undefined),
-  frage:t=>ctx.ask(de(t)),
+  sag:(t,c='')=>{const d=de(t);ctx.say(d,c,einmal(sprechfassung(d)))},
+  frage:t=>{const d=de(t);ctx.ask(d,'',einmal(sprechfassung(d)))},
   setze:(fen,side,last=null)=>{ctx.B.set(fen,{side,...(last?{last}:{})})},
   // Zug des Gegners (oder der Gegenseite) auf dem Brett
   ziehe:async(fen,san,side)=>{await ctx.pause(450);alive();const m=zugIn(fen,san);ctx.B.set(m.after,{side,last:m});ctx.tick?.();return m},
@@ -84,8 +87,8 @@ function sitzung(ctx,warte,Q={},titel=''){let raus=false,vor=null;const weck=[];
    if(ist&&auch.includes(ist)){const x=zugIn(fen,ist);ctx.B.set(x.after,{side,last:x});S.sag(Vt.FEST.richtig+(auchSatz?' '+auchSatz:''),'good');
     await ctx.pause(600);alive();return{ok:true,ist,m:x,stufe:'bester',wieder:false}}
    const u=ist?await urteil(fen,ist,Q):null;alive();
-   if(u){const x=zugIn(fen,ist);ctx.B.set(x.after,{side,last:x});for(const t of u.saetze)S.sag(t,u.klasse,true);
-    const F=u.folge;if(F.length){S.sag(Co.fuell(Vt.FEST.erlaubt,{gegner:side=='w'?'Schwarz':'Weiß'})+' '+(Vt.satzZug(x.after,F[0].san,null,F[2]?.san)||F[0].san+'.'),'',true);
+   if(u){const x=zugIn(fen,ist);ctx.B.set(x.after,{side,last:x});for(const t of u.saetze)S.sag(t,u.klasse);
+    const F=u.folge;if(F.length){S.sag(Co.fuell(Vt.FEST.erlaubt,{gegner:side=='w'?'Schwarz':'Weiß'})+' '+(Vt.satzZug(x.after,F[0].san,null,F[2]?.san)||F[0].san+'.'));
      for(const y of F){await ctx.pause(750);alive();ctx.B.set(y.after,{side,last:y})}await ctx.pause(900);alive()}}
    ctx.B.set(m.after,{side,last:m});ctx.B.arrows?.([[m.from,m.to,'#15781b']]);S.sag(Vt.satzGesucht(soll)+gr,u?.ok?'good':u?.stufe=='spielbar'?'':'trap');
    await S.choose([['Weiter',1,1]]);const wieder=u?u.wieder:true;
@@ -111,12 +114,12 @@ async function rahmen(ctx,E,weg,opt,f){const titel=de(Vt.wege(E).find(w=>w.id==w
 // ---------- 4. Die vier Wege
 // Zweite Ebene (VT.8 c): Paket des Vorrats zum Eintrag (opt.vorrat: Paket oder null für Tests, sonst vorrat.js lade); ohne -> null
 const vorratZu=(E,opt)=>opt.vorrat!==undefined?Promise.resolve(opt.vorrat):Promise.resolve(Vt.vorratVon(E)).then(id=>id?Vr.lade(id):null).catch(()=>null);
-// Zweige einer Ebene zum Zuschauen: Zug des Gegners mit Anteil, eigene Antwort mit Grund, Lage (Sätze mit Zug stumm). Danach
+// Zweige einer Ebene zum Zuschauen: Zug des Gegners mit Anteil, eigene Antwort mit Grund, Lage (alles gesprochen, ST.2). Danach
 // „Hier weiter vertiefen“ in diesen Zweig, solange der Vorrat ihn kennt und weder der Vorteil greifbar noch EBENE_BIS_ZUG erreicht ist.
 // Wer tiefer geht, folgt diesem Weg: Danach geht es zur nächsten Frage, ohne die übrigen Zweige darüber noch einmal abzuspielen.
 async function zweige(S,P,L,side){
- for(const z of L.zweige){S.setze(L.fen,side);const m1=await S.ziehe(L.fen,z.zug,side);const t=Vt.satzAnteil(z,side);if(t)S.sag(t,'',true);
-  await S.ziehe(m1.after,z.antwort,side);S.sag(Vt.FEST.antwort.replace('{zug}',z.antwort)+(z.grund?' '+z.grund:''),'',true);
+ for(const z of L.zweige){S.setze(L.fen,side);const m1=await S.ziehe(L.fen,z.zug,side);const t=Vt.satzAnteil(z,side);if(t)S.sag(t);
+  await S.ziehe(m1.after,z.antwort,side);S.sag(Vt.FEST.antwort.replace('{zug}',z.antwort)+(z.grund?' '+z.grund:''));
   const l=Vt.satzLage(z.cp);if(l)S.sag(l);if(z.ende)S.sag(z.ende=='vorteil'?Vt.FEST.tieferVorteil:Vt.FEST.tieferZug,z.ende=='vorteil'?'good':'');
   const N=!z.ende&&Vt.ebene(P,z.fen,side);
   if(await S.choose(N?[[Vt.FEST.tiefer,1,1],['Weiter',0]]:[['Weiter',0,1]]))return zweige(S,P,N,side)}}
@@ -130,14 +133,14 @@ export const versuch=(ctx,E,opt={})=>rahmen(ctx,E,'versuch',opt,async(S,zaehle)=
   const P=await VP;S.alive();const L=P&&Vt.ebene(P,zugIn(m1.after,a.antwort).after,side);
   if(L&&!L.ende&&await S.choose([[Vt.FEST.tiefer,1,1],['Weiter',0]]))await zweige(S,P,L,side)}});
 // VT.8 d: häufige Fehler des Gegners (Vt.fehler) auf dem Brett: Weg bis vor den Fehler, Fehler mit Anteil und Art, eigene Antwort
-// mit Grund, Folge bis zum Gewinn (ohne Fehler mit Gewinn ein Satz, fehlerKeine). Sätze mit Zug und das gezählte Ergebnis bleiben stumm (wie die zweite Ebene: Der Vorrat steht
-// nicht in der Liste der Stimme), Einleitung und Lage werden gesprochen. Nach jedem Fehler „Weiter“.
+// mit Grund, Folge bis zum Gewinn (ohne Fehler mit Gewinn ein Satz, fehlerKeine). Alles gesprochen (ST.2: Sätze mit Zug aus Bausteinen).
+// Nach jedem Fehler „Weiter“.
 async function fehlerZeigen(S,E,L){const side=E.seite,s0=Vt.start(E);S.sag(Vt.FEST.fehlerEin.replace('{gegner}',side=='w'?'Schwarz':'Weiß'));
  for(const f of L){let fen=s0;S.setze(fen,side);for(const z of f.ab)fen=(await S.ziehe(fen,z,side)).after;
-  fen=(await S.ziehe(fen,f.zug,side)).after;S.sag(Vt.satzFehler(f,side),'trap',true);
-  fen=(await S.ziehe(fen,f.folge[0],side)).after;S.sag(Vt.FEST.antwort.replace('{zug}',f.folge[0])+(f.grund?' '+f.grund:''),'',true);
+  fen=(await S.ziehe(fen,f.zug,side)).after;S.sag(Vt.satzFehler(f,side),'trap');
+  fen=(await S.ziehe(fen,f.folge[0],side)).after;S.sag(Vt.FEST.antwort.replace('{zug}',f.folge[0])+(f.grund?' '+f.grund:''));
   for(const z of f.folge.slice(1))fen=(await S.ziehe(fen,z,side)).after;
-  S.sag(f.ergebnis.satz,'',true);const l=Vt.satzLage(f.cp);if(l)S.sag(l,f.greifbar?'good':'');
+  S.sag(f.ergebnis.satz);const l=Vt.satzLage(f.cp);if(l)S.sag(l,f.greifbar?'good':'');
   await S.choose([['Weiter',1,1]])}}
 // „Vorteil auskosten“ (unter K.BEQUEM_CP „Wie es weitergeht“): Verwertung vorgespielt, dann selbst gegen die beste Verteidigung,
 // danach (VT.8 d) die häufigen Fehler des Gegners aus dem Vorrat zum Zuschauen
@@ -176,8 +179,9 @@ export const LAUF={versuch,auskosten,fallen,ausspielen};
 // „Möchtest du mehr wissen?“: Auswahl der Wege, bis „Zurück“. -> [Ergebnis je gegangenem Weg]
 // Das Brett gehört ab hier der Vertiefung: Ein Zug an der Auswahl oder beim Zuschauen darf nicht die wartende Lektion darunter
 // weiterziehen (deren Frage stünde sonst mitten in der Vertiefung); app.js stellt can danach zurück.
+// ST.2: die Frage der Auswahl spricht nur beim ersten Mal
 export async function mehrWissen(ctx,E,opt={}){const L=Vt.wege(E),erg=[];
- for(;;){ctx.alive();ctx.B.can=null;ctx.ask(de(Vt.FEST.wahl));const v=await ctx.choose([...L.map((w,i)=>[w.t,w.id,!i]),['Zurück',null]]);ctx.alive();ctx.ask('');
+ for(let n=0;;n++){ctx.alive();ctx.B.can=null;const w=de(Vt.FEST.wahl);ctx.ask(w,'',n?null:w);const v=await ctx.choose([...L.map((w,i)=>[w.t,w.id,!i]),['Zurück',null]]);ctx.alive();ctx.ask('');
   if(v==null)break;erg.push(await LAUF[v](ctx,E,opt))}
  ctx.acts([]);return erg}
 

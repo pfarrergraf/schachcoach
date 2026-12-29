@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {Chess} from '../chess.js';
-import * as Vt from '../vertiefung.js';import * as Vl from '../vertiefung-lauf.js';import {bilder} from '../folgen.js';import {de} from '../explain.js';
+import * as Vt from '../vertiefung.js';import * as Vl from '../vertiefung-lauf.js';import {bilder} from '../folgen.js';import {de} from '../explain.js';import {sprechfassung,moveParts} from '../voice.js';
 const D=JSON.parse(fs.readFileSync(new URL('../vertiefung.json',import.meta.url)));
 const finde=z=>Object.values(D.e).find(E=>E.zuege==z);
 const ENG=finde('d4 e5 dxe5'),CARO=finde('e4 c6 d4 d5 e5 Bf5'),LON=finde('d4 d5 Bf4 c5 e3');
@@ -11,16 +11,20 @@ function sollKarte(E){const W=Vt.daten(E),o=new Map,put=(fen,z)=>o.set(epd(fen)+
  for(const M of W.matts){if(M.seite!=E.seite){if(M.abwehr)put(M.fen,M.abwehr);continue}const c=new Chess(M.fen);for(const m of M.zuege){if(m.color==M.seite)put(c.fen(),m.san);c.move(m.san)}}
  return o}
 // Kontext-Attrappe wie in tests/folgen.test.mjs und tests/baum.test.mjs
-function attrappe({zug='richtig',wahl=()=>undefined,E=ENG,bei=null}={}){const log=[],gesagt=[],K=sollKarte(E);let kn=[];
+function attrappe({zug='richtig',wahl=()=>undefined,E=ENG,bei=null}={}){const log=[],gesagt=Object.assign([],{v:new Map}),stimme=[],K=sollKarte(E);let kn=[];
  const B={fen:new Chess().fen(),side:null,can:null,pfeile:[],set(f,o){this.fen=f;this.side=o?.side;log.push('brett:'+f)},arrows(a){this.pfeile=a},badge(){}};
- const ctx={B,acts:l=>{kn=l;bei?.('acts',l,ctx)},say:(t,c,v)=>{log.push(t);if(v!==null)gesagt.push(t);bei?.('say',t,ctx)},ask:t=>{if(t){log.push('?'+t);gesagt.push(t)}},
+ const ctx={B,acts:l=>{kn=l;bei?.('acts',l,ctx)},say:(t,c,v=t)=>{log.push(t);stimme.push({art:'say',t,v});if(v!==null){gesagt.push(t);gesagt.v.set(t,v)}bei?.('say',t,ctx)},ask:(t,c,v=t)=>{if(t){log.push('?'+t);stimme.push({art:'ask',t,v});if(v!==null){gesagt.push(t);gesagt.v.set(t,v)}}},
   bar(){},line(t){ctx.zeile=t},zeile:null,tick(){},alive(){},talk:{replaceChildren(){}},hush(){},quiet:()=>Promise.resolve(),pause:async()=>{},
   choose:async l=>{log.push('choose:'+l.map(x=>x[0]).join('/'));const w=wahl(l,ctx);if(w!==undefined)return w;if(l[0][0]=='Noch einmal')return 0;return l[0][1]},
   input:async side=>{B.can=side;bei?.('input',side,ctx);const soll=K.get(epd(B.fen)+'|'+new Chess(B.fen).turn());const san=typeof zug=='function'?zug(B.fen,soll):zug=='richtig'?soll:zug;
    if(san===null)return new Promise(()=>{});const m=new Chess(B.fen).move(san);B.set(m.after,{side});return{m}}};
- return{ctx,log,gesagt,knoepfe:()=>kn,druck:t=>kn.find(k=>k[0]==t)[1]()}}
+ return{ctx,log,gesagt,stimme,knoepfe:()=>kn,druck:t=>kn.find(k=>k[0]==t)[1]()}}
 const warte=()=>new Promise(r=>setImmediate(r)),opt={warte};
-const gesprochenOk=g=>{for(const t of g)for(const s of t.split(/(?<=[.?!])\s+/))assert.ok(T.has(s)||T.has(t),'ohne Stimme: '+s)};
+// ST.2: gesprochen wird die Sprechfassung; feste Sätze stehen in der Liste der Stimme (Vt.texte), Sätze mit Zug setzen sich aus Bausteinen zusammen (ST.4)
+const mitZug=s=>s.split(/\s+/).some(w=>moveParts(w.replace(/^[…(]+/,''))?.len>=2);
+// (Meldung mit Zug oder Zahl; X: Sätze aus dem Vorrat, die nicht in Vt.texte stehen)
+const gesprochenOk=(g,X=[])=>{for(const t of g){assert.equal(g.v.get(t),sprechfassung(t),t);if(mitZug(t)||/\d/.test(t)||X.includes(t))continue;
+ for(const s of t.split(/(?<=[.?!])\s+/))assert.ok(T.has(s)||T.has(t),'ohne Stimme: '+s)}};
 
 test('Wege des Englund-Gambits: Folgen im Format von folgen.js, spielbar, jede Zeile hat einen Satz für die Stimme',()=>{
  assert.deepEqual(Vt.wege(ENG).map(w=>w.id),['versuch','auskosten','fallen','ausspielen']);assert.equal(Vt.wege(ENG)[0].t,'Was Schwarz versuchen kann');assert.equal(Vt.wege(ENG)[1].t,'Vorteil auskosten');
@@ -193,7 +197,7 @@ test('VT.8 g: Über den Fragen steht der Titel des Wegs, nicht die Überschrift 
  let bei6=null;const A=attrappe({bei:(art,x,ctx)=>{if(art=='input'&&bei6==null)bei6=ctx.zeile}});await Vl.versuch(A.ctx,ENG,opt);
  assert.equal(bei6,'Was Schwarz versuchen kann');assert.ok(A.log.includes('?Schwarz spielt: Sc6. Was jetzt?'))});
 
-test('VT.8 c im Ablauf: nach der Frage „Hier weiter vertiefen“, Zweige auf dem Brett, Sätze mit Zug stumm, Schluss an Zug 10',async()=>{
+test('VT.8 c im Ablauf: nach der Frage „Hier weiter vertiefen“, Zweige auf dem Brett, Sätze mit Zug gesprochen, Schluss an Zug 10',async()=>{
  const P=JSON.parse(fs.readFileSync(new URL('../vorrat/london.json',import.meta.url))),T8=Vt.FEST.tiefer;
  const W=Vt.daten(ENG),nachSf3=new Chess(W.start);nachSf3.move('Nc6');nachSf3.move('Nf3');const L=Vt.ebene(P,nachSf3.fen(),'w');
  // tiefer entlang eines Wegs, der bis Zug 10 reicht (kein fester Weg: beim Kürzen des Pakets enden manche Zweige früher), sonst „Weiter“
@@ -204,7 +208,7 @@ test('VT.8 c im Ablauf: nach der Frage „Hier weiter vertiefen“, Zweige auf d
  const knopf=A.log.indexOf('choose:'+T8+'/Weiter/Zur Auswahl');assert.ok(knopf>A.log.indexOf('?Schwarz spielt: Sc6. Was jetzt?'),'Knopf nach der Frage');
  for(const z of L.zweige.slice(0,1))assert.ok(A.log.indexOf('brett:'+z.fen)>knopf,z.zug+' '+z.antwort+' auf dem Brett');
  assert.ok(A.log.includes(de('Deine Antwort: Bf4. '+L.zweige[0].grund)));assert.ok(A.log.includes(de(Vt.satzAnteil(L.zweige[0],'w'))));
- assert.ok(!A.gesagt.includes(de('Deine Antwort: Bf4. '+L.zweige[0].grund))&&!A.gesagt.includes(de(Vt.satzAnteil(L.zweige[0],'w'))),'Sätze mit Zug bleiben stumm');
+ assert.ok(A.gesagt.includes(de('Deine Antwort: Bf4. '+L.zweige[0].grund))&&A.gesagt.includes(de(Vt.satzAnteil(L.zweige[0],'w'))),'Sätze mit Zug sprechen (ST.2)');
  assert.ok(A.gesagt.includes(Vt.FEST.tieferZug),'Schluss an Zug 10 gesagt');gesprochenOk(A.gesagt);
  // Nach dem Abstieg geht es zur nächsten Frage: Die übrigen Zweige der ersten Ebene (d6 Lg5 …) kommen nicht mehr
  const ende=A.log.indexOf(Vt.FEST.tieferZug),d6=A.log.indexOf('?Schwarz spielt: d6. Was jetzt?');assert.ok(ende<d6);
@@ -222,13 +226,13 @@ test('vt-q1: Antwort ist der Repertoirezug; wer den stärkeren Zug spielt, hat r
  assert.equal(r.gefragt,5);assert.equal(r.richtig,5,'Sc3 zählt als richtig, keine Wiederholung');assert.equal(r.fragen.find(x=>x.ist=='Nc3').ok,true);
  assert.ok(A.log.includes('Richtig. Noch etwas stärker: Sc3, um drei Zehntel Bauern. Sc3 entwickelt eine Figur.'));gesprochenOk(A.gesagt)});
 
-test('VT.8 d im Ablauf: nach „Vorteil auskosten“ die häufigen Fehler des Gegners auf dem Brett, Sätze mit Zug stumm, keine neuen Fragen',async()=>{
+test('VT.8 d im Ablauf: nach „Vorteil auskosten“ die häufigen Fehler des Gegners auf dem Brett, Sätze mit Zug gesprochen, keine neuen Fragen',async()=>{
  const P=JSON.parse(fs.readFileSync(new URL('../vorrat/london.json',import.meta.url))),L=Vt.fehler(P,ENG),ein=de(Vt.FEST.fehlerEin.replace('{gegner}','Schwarz'));
  const A=attrappe();const r=await Vl.auskosten(A.ctx,ENG,{...opt,vorrat:P});assert.equal(r.gefragt,6,'die Fehler stellen keine Fragen');assert.equal(r.richtig,6);
  const i=A.log.indexOf(ein);assert.ok(i>A.log.findIndex(t=>t.startsWith('Am Ende')),'nach dem Ergebnis der besten Verteidigung');assert.ok(A.gesagt.includes(ein));
- for(const f of L){const t=de(Vt.satzFehler(f,'w')),j=A.log.indexOf(t);assert.ok(j>i,t);assert.ok(!A.gesagt.includes(t),'stumm: '+t);
+ for(const f of L){const t=de(Vt.satzFehler(f,'w')),j=A.log.indexOf(t);assert.ok(j>i,t);assert.ok(A.gesagt.includes(t),'gesprochen (ST.2): '+t);
   assert.ok(A.log.indexOf('brett:'+f.ende,j)>j,f.zug+': Folge bis zum Ende auf dem Brett');assert.ok(A.log.includes(de('Deine Antwort: '+f.folge[0]+'.'+(f.grund?' '+f.grund:''))))}
- assert.equal(A.log.filter(t=>t=='choose:Weiter/Zur Auswahl').length>=L.length+1,true);gesprochenOk(A.gesagt);
+ assert.equal(A.log.filter(t=>t=='choose:Weiter/Zur Auswahl').length>=L.length+1,true);gesprochenOk(A.gesagt,L.map(f=>de(f.ergebnis.satz)));
  // Caro-Kann: Der Lernende ist Schwarz, die Fehler macht Weiß
  const C=JSON.parse(fs.readFileSync(new URL('../vorrat/caro.json',import.meta.url))),B=attrappe({E:CARO});await Vl.auskosten(B.ctx,CARO,{...opt,vorrat:C});
  assert.equal(Vt.fehler(C,CARO).length,0);const kein=de(Vt.FEST.fehlerKeine.replace('{gegner}','Weiß'));assert.ok(B.gesagt.includes(kein),'kein Fehler mit Gewinn: das sagt ein Satz');
@@ -295,3 +299,23 @@ test('Ausspielen mit der Coach-Partie und dem echten London-Paket: gerechnet wir
  assert.ok(n>=24);for(const f of gerechnet)assert.ok(!V.wert(f)&&!W.wert(f),'gerechnet, obwohl bekannt: '+f);
  // die Stellungen des Eintrags selbst kommen ohne Rechnung aus
  assert.ok(gerechnet.every(f=>+f.split(' ')[5]>=5),gerechnet.join(' | '))});
+
+// ST.2 Vertiefung: jede Meldung spricht ihre Sprechfassung, dieselbe höchstens einmal je Weg (wiederholt stumm, die Schrift bleibt), keine
+// Zugnummer. Stumm bleibt sonst nur das Zeichen am Zug beim Zuschauen (folgen.js: „Lc3??“)
+test('ST.2 Vertiefung: jede Meldung spricht, dieselbe Sprechfassung einmal je Weg, „Dein Zug?“ einmal, die Auswahl einmal',async()=>{
+ const P=JSON.parse(fs.readFileSync(new URL('../vorrat/london.json',import.meta.url))),pruef=(S,weg)=>{const schon=new Set;
+  for(const x of S){assert.doesNotMatch(x.v||'',/\(Zug \d+\)|^Zug \d+:/,x.t);const sf=sprechfassung(x.t);
+   if(x.v==null){assert.ok(/^\S+[?!]+$/.test(x.t)||schon.has(sf),weg+' stumm ohne Grund: '+x.t);continue}
+   assert.equal(x.v,x.art=='say'&&x.v===x.t?x.t:sf,x.t);schon.add(x.v)}};
+ // falsch an jeder Frage: Urteil, „Das erlaubt …“, „Gesucht war“, am Ende dieselben Fragen noch einmal (gesprochen nur beim ersten Mal)
+ const F=attrappe({zug:'a3'});await Vl.versuch(F.ctx,ENG,opt);pruef(F.stimme,'versuch');
+ const ur=F.stimme.filter(x=>x.art=='say'&&/ist (ein Fehler|ungenau)|geht auch/.test(x.t));assert.ok(ur.length);for(const t of new Set(ur.map(x=>x.t)))assert.ok(ur.find(x=>x.t==t).v,'Urteil gesprochen: '+t);
+ assert.ok(F.stimme.some(x=>x.t.startsWith('Das erlaubt')&&x.v),'Folge gesprochen');
+ const fr=F.stimme.filter(x=>x.t=='Schwarz spielt: Sc6. Was jetzt?');assert.equal(fr.length,2);assert.deepEqual(fr.map(x=>x.v),[fr[0].t,null]);
+ // Vorteil auskosten mit den Fehlern des Gegners aus dem Vorrat: „Dein Zug?“ einmal, Fehler, Antwort und Ergebnis gesprochen
+ const A=attrappe();await Vl.auskosten(A.ctx,ENG,{...opt,vorrat:P});pruef(A.stimme,'auskosten');
+ const dz=A.stimme.filter(x=>x.t==Vt.FEST.deinZug);assert.ok(dz.length>1);assert.deepEqual(dz.map(x=>x.v),[Vt.FEST.deinZug,...dz.slice(1).map(()=>null)]);
+ for(const f of Vt.fehler(P,ENG))for(const t of [de(Vt.satzFehler(f,'w')),de(f.ergebnis.satz)])assert.ok(A.stimme.some(x=>x.t==t&&x.v),t);
+ // Auswahl: die Frage nach dem Weg spricht nur beim ersten Mal
+ let n=0;const W=attrappe({wahl:l=>l.at(-1)[0]=='Zurück'?(n++<2?'auskosten':null):undefined});await Vl.mehrWissen(W.ctx,ENG,{...opt,vorrat:null});
+ const w=W.stimme.filter(x=>x.t==de(Vt.FEST.wahl));assert.equal(w.length,3);assert.deepEqual(w.map(x=>x.v),[w[0].t,null,null])});
