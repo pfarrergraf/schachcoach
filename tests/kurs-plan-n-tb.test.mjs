@@ -136,7 +136,7 @@ test('KN.3 Lehrfolge Lucena baut die Brücke, die zäheste Verteidigung steht da
  const e=liste.find(e=>e.id==='n-lucena');
  assert.deepEqual(e.folge.slice(0,13),['Rd1+','Ke7','Rd4','Ra1','Kc7','Rc1+','Kb6','Rb1+','Kc6','Rc1+','Kb5','Rb1+','Rb4']);
  assert.equal(e.ende,'umwandlung');assert.ok(e.zaeh.length);assert.notDeepEqual(e.zaeh,e.folge);
- assert.deepEqual(e.fehler.map(f=>f.m),['Kc5','Rb4']);
+ assert.deepEqual(e.fehler.map(f=>f.m),['Kc5','b8=Q']);
 });
 
 test('KN.3 verlockende Fehler: Patt beim Turmmatt, Bauer vor dem König bei den Schlüsselfeldern',()=>{

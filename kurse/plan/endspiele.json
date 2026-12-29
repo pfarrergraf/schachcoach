@@ -2695,11 +2695,11 @@
         "ende": "tablebase"
       },
       {
-        "fen": "8/1P2k3/1K6/8/3R4/8/8/1r6 w - - 8 5",
-        "m": "Rb4",
+        "fen": "5r2/1P6/2K1k3/8/3R4/8/8/8 w - - 10 6",
+        "m": "b8=Q",
         "tb": "draw",
         "widerlegung": [
-          "Rxb4+"
+          "Rxb8"
         ],
         "ende": "tablebase"
       }

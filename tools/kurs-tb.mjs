@@ -117,7 +117,7 @@ export const LEHRE={
  'n-lucena':{stufe:1600,plan:['Rd1+','Rd4'],
   lehre:['Rd1+','Ke7','Rd4','Ra1','Kc7','Rc1+','Kb6','Rb1+','Kc6','Rc1+','Kb5','Rb1+','Rb4'],fehler:[
   {vor:'Rd1+ Ke7 Kc7 Rc2+ Kb6 Rb2+',m:'Kc5',widerlegung:['Rxb7']},
-  {vor:'Rd1+ Ke7 Rd4 Ra1 Kc7 Rc1+ Kb6 Rb1+',m:'Rb4',widerlegung:['Rxb4+']}]}
+  {vor:'Rd1+ Ke7 Rd4 Ke6 Kc7 Rc2+ Kb6 Rf2 Kc6 Rf8',m:'b8=Q',widerlegung:['Rxb8']}]}
 };
 
 export async function pilot(e,tb){

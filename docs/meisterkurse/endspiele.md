@@ -12,8 +12,8 @@ Der achtsteinige Bauerndurchbruch ist mit Stockfish Tiefe 30 berechnet.
 Die übrigen 86 Ziele bleiben Auswahlvorgaben (`pruefung: "offen"`), auch bei
 übernommenen Stellungen. Historische Angaben in endspiele.js ersetzen
 keinen reproduzierbaren Beleg in KN.2.
-Tablebase-Abfragen für die Piloten (eindeutige Stellungen im Cache): **534**
-(479 bis zum ersten Pilotstand, 55 neue für Lehrfolge, Fehlzüge, Widerlegungen und Vorprüfungen
+Tablebase-Abfragen für die Piloten (eindeutige Stellungen im Cache): **594**
+(479 bis zum ersten Pilotstand, 115 neue für Lehrfolge, Fehlzüge, Widerlegungen und die Fehlersuche
 am 30.12.). Wiederholungen lesen den Cache; zusätzliche HTTP-Aufrufe wegen
 Drosselung sind darin nicht enthalten.
 
@@ -217,7 +217,7 @@ Widerlegung, `ende: patt` das Patt unmittelbar nach dem Fehlzug.
 | Schlüsselfelder | Start | 1.e4 | remis | 1…Kd6 2.Kf2 Ke5 |
 | Schlüsselfelder | Start | 1.Ke1 | remis | 1…Kd5 2.Kd2 Kd4 |
 | Lucena | nach 1.Td1+ Ke7 2.Kc7 Tc2+ 3.Kb6 Tb2+ | 4.Kc5 | remis | 4…Txb7 |
-| Lucena | nach 1.Td1+ Ke7 2.Td4 Ta1 3.Kc7 Tc1+ 4.Kb6 Tb1+ | 5.Tb4 (Brücke zu früh, Turm ungedeckt) | remis | 5…Txb4+ |
+| Lucena | nach 1.Td1+ Ke7 2.Td4 Ke6 3.Kc7 Tc2+ 4.Kb6 Tf2 5.Kc6 Tf8 (Linie `zaeh`) | 6.b8=D (zu früh umgewandelt, Tf8 deckt b8) | remis | 6…Txb8 |
 
 Abweichung vom Vorschlag des Integrators (Eintrag 29.12. 23:58): Der Versuch
 ohne Brücke ist laut Tablebase **kein** Gewinnverlust. 2.Kc7 (DTM 42 statt 38
@@ -226,7 +226,10 @@ der König zurückgehen und die Brücke später bauen kann. Erst wenn der König
 den Bauern verlässt (4.Ka5 oder 4.Kc5), ist der Gewinn weg. Ebenso ist beim
 Turmmatt ein Schach, das den König aus dem Kasten lässt, nur ein Umweg (zum
 Beispiel 7.Ta7+ mit DTM 22 statt 16), kein Fehler im Sinne der Tablebase;
-deshalb stehen dort zwei Patts.
+deshalb stehen dort zwei Patts. Auf beiden Lucena-Linien verlieren sonst fast nur
+Turmeinsteller den Gewinn (Durchsuchung aller weißen Züge beider Linien gegen
+die Tablebase); ein zu früher Brückenzug wie 5.Tb4 bei Kb6 lässt den Turm
+ungedeckt und ist deshalb nicht aufgenommen.
 
 `stufe` ist bei Turmmatt und Schlüsselfeldern 1400, bei Lucena 1600.
 `muster: []` bleibt bis zum vorliegenden Musterkatalog leer; es werden keine
