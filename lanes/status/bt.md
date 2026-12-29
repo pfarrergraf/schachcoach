@@ -30,6 +30,14 @@
   `docs/buch-und-engine.md` mit Einordnung: 35 eigene Stockfish-Züge in den Linien und 15 im Baum sind `schwächer`
   (meist 10–40 Hundertstel; größte: `grandprix-v3` 15…Ne5 106, Baum `12z` g6 88, `1d2` b4 53), 43 gegnerische.
 
+- **BT.3 läuft (29.12., ab 04:03).** `linien.py bauen --threads 16` rechnet die Linien mit den Werten des Prüflaufs neu.
+  Fehlende Stellungen und Kandidatenzüge außerhalb der besten drei bekommen eine eigene Suche (Tiefe 26 bzw. 30), etwa
+  3 bis 5 Suchen je Minute. Allein London brauchte über 170. Behoben, bevor es lief: In `bauen` überdeckte eine lokale
+  Variable `P` das Prüfmodul (Absturz beim Start). `repertoire.py` nimmt für Stockfish 16 Fäden und legt seinen
+  Tiefe-12-Speicher jetzt unter `~/.local/share/schachcoach/` ab statt im gesperrten Zwischenspeicher-Ordner des Repos.
+  Dieser Speicher beginnt deshalb leer. Ein abgelöster Neustart des Laufs (setsid) wurde vom Auto-Modus abgelehnt. Der
+  Lauf hängt darum an der Sitzung dieser Runde.
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Werte stehen je Linie vollständig (auch der gemeinsame Vorlauf der Varianten), damit jede Linie für sich lesbar ist.
