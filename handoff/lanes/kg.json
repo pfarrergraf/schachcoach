@@ -1,20 +1,24 @@
 {
  "lane": "kg",
- "ready": "ae2cc40",
- "ready_base": "7a56349",
+ "ready": "dfe2543",
+ "ready_base": "cd8014b",
  "done": false,
  "waits_on": [],
  "wiring": [
-  "tests/syntax.test.mjs, 1 Zeile: kinder/*.js in die Liste der geprüften Module aufnehmen (wie lessons/ und kapitel/); heute prüft der Test kinder/gegner.js nicht.",
+  "tests/syntax.test.mjs, 1 Zeile: kinder/*.js in die Liste der geprüften Module aufnehmen (wie lessons/ und kapitel/); heute prüft der Test weder kinder/gegner.js noch kinder/turnier.js.",
   "TASKS.md, Schnittstelle der Kinder-Spuren, 1–2 Zeilen (und docs/kinder.md durch KZ), nur Zusätze: zug(fen, {staerke, rng, rechne, gedaechtnis}) – gedaechtnis ist ein Objekt je Partie (nötig für „nie mehr als eine geschenkte Figur in vier Zügen“); ab Stärke 6 mit rechne kommt ein Promise, Aufrufer immer await; rechne(fen, {multi, depth}) hat die Form von analyse() in engine.js, in der App (fen, o) => analyse(fen, {...o, bg: true}). anpassen(staerke, ergebnis) bleibt wie festgelegt; die Stärke kann ±0,25 tragen (erster Sieg/erste Niederlage), Anzeige rundet. warnung(fen, uci, {gedaechtnis}) – dritter Parameter optional, ein eigenes Objekt je Partie für das Kind; höchstens drei Warnungen, dieselbe Frage zählt nicht neu; Rückgabe {art:'matt'|'dame'|'figur', felder, text:{k8,k5}}. Einzelheiten in docs/kinder-gegner.md.",
-  "sw.js (Dateiliste, durch KZ oder Integrator): kinder/gegner.js und kinder/aufgaben.json aufnehmen, sobald die Kinderansicht sie lädt.",
-  "TASKS.md, Schnittstelle der Kinder-Spuren, 1 Zeile Zusatz zu kinder/aufgaben.json: fen und zuege wie puzzles.json – fen ist die Stellung vor dem Zug des Gegners, zuege (UCI, Leerzeichen) beginnt mit diesem Zug, das Kind zieht zuege[1] und ggf. zuege[3]; je Thema 150, nach schwierigkeit geordnet. Themen: matt1 ungedeckt gabel fesselung spiess abzug grundreihe schaefermatt."
+  "TASKS.md, Schnittstelle der Kinder-Spuren, 1 Zeile Zusatz zu kinder/aufgaben.json: fen und zuege wie puzzles.json – fen ist die Stellung vor dem Zug des Gegners, zuege (UCI, Leerzeichen) beginnt mit diesem Zug, das Kind zieht zuege[1] und ggf. zuege[3]; je Thema 150, nach schwierigkeit geordnet. Themen: matt1 ungedeckt gabel fesselung spiess abzug grundreihe schaefermatt.",
+  "sw.js (Dateiliste, durch KZ oder Integrator): kinder/gegner.js, kinder/aufgaben.json und kinder/turnier.js aufnehmen, sobald die Kinderansicht sie lädt.",
+  "kinder/ansicht.js (KZ), stufen() Zeile 34: heute lädt niemand die Stufen-Daten (kein Aufruf von S.laden in *.js/*.html/*.mjs außer Tests), darum zeigt die Ansicht überall Probelektionen. Nötig nach dem import von stufen.js: je n in S.DATEIEN fetch + m.laden(n, json), dazu für Stufe 6 `import {REGELN} from './turnier.js'` und `m.laden(6, {l: REGELN})` (etwa 3 Zeilen). Stufe 6 nicht in stufen.js selbst laden: tests/kl-stufen.test.mjs erwartet S.lektionen(6) ohne Daten als []. Lektions-IDs uhr-1, beruehrt-1/2, notation-1/2, remis-1/2, ruhe-1/2 kollidieren mit keiner ID der Stufen 0–4.",
+  "TASKS.md, Schnittstelle der Kinder-Spuren (und docs/kinder.md durch KZ), 1 Zeile Zusatz zu kinder/turnier.js: REGELN ist Rohform wie kinder/stufen/<n>.json (.l) – Texte {k8}, Schritte mit aufgabe/ziel/hilfe/warum/wahl, dazu nur für Tests regel und je Lektion inhalt; Aufrufer gehen über S.laden(6,{l:REGELN}) und S.lektionen(6, gruppe), nie direkt.",
+  "kinder/ansicht.js (KZ), themaName Zeile 129, 1 Zeile: Rückfall auf NAMEN aus kinder/stufen.js (t=>PROBE_TITEL[t]||NAMEN[t]||t). plan() nennt jetzt Themen aller Stufen (lektion), der Stufe 6 (regeln) und der Rätsel (aufgaben: gabel, ungedeckt, …); PROBE_TITEL kennt nur Stufe 0–1, darum zeigt bausteinText sonst rohe Kennungen wie schwarz_e4 oder beruehrt.",
+  "docs/kinder.md (KZ), Zeile 101–103, 2 Zeilen: „bis dahin aus probePlan“ ersetzen – turnierPlan() nimmt jetzt plan() aus kinder/turnier.js; Regeln dort im Kopfkommentar (Woche am Turniertag, r%7: 2 frei, 0/5 Partie mit Uhr ab vier Wochen vorher, Turnierwissen vor der letzten Woche, letzte Woche kürzer ohne Neues, Aufholen kürzt nur neue Lektionen). probePlan kann danach weg (kz6 testet ihn noch)."
  ],
  "questions": [],
- "next": "KG.4 Turnierwissen: kinder/turnier.js exportiert REGELN im Lektionsformat von kinder/stufen.js ([{id, stufe, thema, titel, ziel, schritte}], Schritt {art:'zeig'|'zusammen'|'allein'|'spiel', fen, seite, text:{k8}, ziel?, hilfe?}), Themen uhr beruehrt notation remis ruhe; Inhalte laut TASKS.md KG.4 (Schachuhr, berührt–geführt, Aufschreiben mit Übung am Brett, Remis und Patt, unmöglicher Zug, Schiedsrichter, Hand geben, Ruhe, nach einer Niederlage; FIDE-Grundsätze in eigenen Worten, Abweichungen: „Frag vor dem Turnier nach“). Tests tests/kg-regeln.test.mjs nach dem Muster von tests/kl-stufen.test.mjs (Stellungen legal, richtig() aus stufen.js). Aufgaben neu bauen nur bei Änderung der Auswahl: STOCKFISH=$HOME/.local/bin/stockfish nice -n 15 node tools/kinder-aufgaben.mjs (etwa 5 min). Turnier/Messung nur neu rechnen, wenn KIND/ENGINE in gegner.js geändert werden (node tests/kg-turnier.mjs --partien 200 --aus tests/kg-turnier-ergebnis.mjs, dann --messung 40 --aus tests/kg-messung-ergebnis.mjs).",
+ "next": "KG.6 docs/kinder-gegner.md: Aufbau (gegner.js Stärken 1–5 ohne Engine, 6–8 mit rechne; warnung mit 21 festen Sätzen; aufgaben.json Quelle Lichess CC0, Filter, Eindeutigkeit; REGELN nach FIDE-Regeln in eigenen Worten; plan), gemessene Stärken (Tabellen stehen schon dort, gegen tests/kg-turnier-ergebnis.mjs und tests/kg-messung-ergebnis.mjs prüfen), Quellen, Zahl der festen Sätze. Nichts neu rechnen. Häkchen KG.6 in TASKS.md im selben Commit, danach done: true.",
  "round": {
-  "turns": 35,
-  "minutes": 40,
+  "turns": 30,
+  "minutes": 35,
   "account": "c1"
  }
 }

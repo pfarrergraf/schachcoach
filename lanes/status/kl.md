@@ -4,27 +4,50 @@ Stand: 29. Dezember 2026 · Konto c1 (claude, opus) · Branch `kl`
 
 ## Fortschritt
 
-KL.1, KL.2 und KL.3 fertig (3 von 6; in TASKS.md abgehakt). KL.4 zur Hälfte: Stufe 4 fertig (`57aaba3`), Stufe 5 offen, daher
-noch nicht abgehakt. Gate grün im Worktree: `node --test tests/*.test.mjs` 1244 von 1244, `node tools/check.mjs` in Ordnung
-(3 Hinweise, schon auf `main`).
+KL.1 bis KL.4 fertig (4 von 6; in TASKS.md abgehakt). KL.5 läuft: Stufe 0 fertig in `8082a0b` (Stufe 1 bis 3 offen, Haken erst danach).
+Gate grün im Worktree: `node --test tests/*.test.mjs` 1324 von 1324, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
-KL.4 Scheibe 2: Stufe 5 (`kinder/stufen/5.json`, `k8`): mitte, entwicklung, italienisch, schwarz_e4, schwarz_d4, fallen; Rochade gehört
-zur Entwicklung. Plan (mit dem Berater abgestimmt):
-- Eröffnungsthemen **nicht** in `ENGINE` aufnehmen. In Eröffnungsstellungen liegen viele Züge 20 bis 60 cp auseinander, die Lücke
-  von 200 cp scheitert. Stattdessen feste Regeln in `soll()` (tools/kinder.mjs), alle Lösungen zugelassen, zum Beispiel: Bauer
-  auf d4/e4/d5/e5 (mitte), Leichtfigur verlässt die Grundreihe oder Rochade (entwicklung), noch nicht entwickelte Figuren antippen
-  (`felder`). Neue Felder- oder Wahl-Regeln auch in `FELDREGEL`/`WAHLREGEL` im Test eintragen.
-- Stockfish-Fenster nur für `fallen`. Dort verliert der falsche Zug wirklich Material oder lässt Matt zu. `fallen` also in `ENGINE`
-  oder als `regel` mit vorhandenem Engine-Thema.
-- Italienisch bis Zug 6 mit Warum je Zug passt nicht in eine Lektion (höchstens 10 Schritte). Deshalb zwei Lektionen: Züge 1 bis 3
-  und Züge 4 bis 6, oder zwei Züge je `zeig`.
-- Keine Stellung doppelt, über alle Stufen hinweg (erste vier FEN-Felder). Die Grundstellung und 1.e4 e5 2.Nf3 Nc6 je nur einmal.
-- Stufe 5 eintragen in `DATEIEN`, `STUFEN` (tools/kinder.mjs) und `STUFEN`/`MIN` im Test.
-- Bauskript nach Muster `/tmp/kl04/bau4.mjs`. Es übernimmt vorhandene `sf` und füllt `ziel` aus `soll(a, sf)`. Ablauf: bau, dann
-  `STOCKFISH=$HOME/.local/bin/stockfish node tools/kinder.mjs` im Hintergrund, dann noch einmal bau, dann `node tools/kinder.mjs`
-  bis 0 Fehler. Schnellprobe für Kandidaten: `/tmp/kl04/pr.mjs` (Tiefe 16). Sprache prüfen: `/tmp/kl04/sprache.mjs`.
+KL.5 Stufe 1 (`kinder/stufen/1.json`, 143 Texte, dazu `wahl` in matt-1 und patt-1), danach Stufe 2 und 3, je eine Runde.
+Vorgehen wie bei Stufe 0: Texte als `"<id>|<feld>": [k5, k11, k14]` in `/tmp/kl5/t<n>.mjs` schreiben (Feld `titel`, `ziel`,
+`text`, `hilfe`, `warum`, `wahl0`…), mit `node /tmp/kl5/bau.mjs <n> /tmp/kl5/t<n>.mjs` einsetzen (bricht ab, wenn ein Text fehlt
+oder ein Schlüssel nicht passt; schreibt mit `schreibeStufe`, `sf` bleibt gleich), `node /tmp/kl5/pruef.mjs <n>` listet alle
+Sprachverstöße. Fehlt `/tmp/kl5`, die beiden Skripte neu schreiben (Stand siehe Abschnitt KL.5). Dann in `kinder/stufen.js`
+den Stufentitel ergänzen und in `tests/kl-stufen.test.mjs` die Stufe in `FERTIG` aufnehmen. `tools/kinder.mjs` nicht ausführen
+(schreibt `kinder/pruefung.json`, dort arbeitet kz).
+
+## KL.5 Texte für k5, k11, k14
+
+Grenzen (Tests in `tests/kl-stufen.test.mjs`, je Gruppe): `k5` höchstens 8 Wörter je Satz, höchstens 4 Sätze, nie mehr Wörter als
+`k8`; `k11` höchstens 14 Wörter je Satz, ein Satz mehr Hintergrund; `k14` höchstens 16 Wörter, sachlich, Fachwörter (Linie, Reihe,
+Diagonale) beim ersten Mal erklärt. Für alle: kein „Dann“ am Satzanfang, kein leeres Lob, keine Verniedlichung, keine zwei
+gleichen Satzanfänge hintereinander, kein Satzanfang über 25 %. Inhaltlich: jede Tatsache wie in `k8` (Felder, Zahlen, Farben),
+nichts Neues über die Stellung; `k5` nennt lieber die Figur („den schwarzen Bauern“) als das Feld. Vollständigkeitstest: In den
+Stufen in `FERTIG` hat jeder Text alle drei Gruppen, in den übrigen keinen; `lektionen(n,'k5')` gilt dort weiter als k8.
+
+Stufe 0 (`8082a0b`): 119 Texte und Stufentitel (`k5` „Die Figuren“, wie die Probedaten von kz). Satzanfänge: k5 höchstens 13 %
+(„Er“), k11 12 % („Nach“), k14 15 % („Die“).
+
+## KL.4 Stufe 5 Die Eröffnung (kinder/stufen/5.json)
+
+- 9 Lektionen, 42 Aufgaben, 9 Spiele: mitte, entwicklung (Figuren herausbringen; Rochade), italienisch (Züge 1 bis 3; 4 bis 6),
+  schwarz_e4 (1…e5), schwarz_d4 (1…d5), fallen (in den ersten Zügen: Seekadettenmatt, Blackburne-Schilling, Angelrute,
+  Narrenmatt; nach 1. d4: Elefantenfalle, Damengambit mit b5, Englund, Lasker). Je Thema eine Lektion (MIN 1), Italienisch zwei.
+- Eröffnungsthemen nicht im Stockfish-Fenster (Züge liegen dort 20 bis 60 cp auseinander), sondern feste Regeln in `soll()`:
+  `mitte` (Bauer nach d4, e4, d5, e5), `entwicklung` (Springer oder Läufer verlässt sein Startfeld, Springer nicht an den Rand,
+  oder Rochade), `unentwickelt` (Felder; eigene Springer und Läufer auf dem Startfeld). `mitte` und `entwicklung` nur mit
+  `sicher()`: danach keine eigene Figur ungedeckt oder von einer billigeren angegriffen (außer beim gleichwertigen Schlagen),
+  kein Matt in einem Zug. Die Aufgaben nennen deshalb „Springer oder Läufer“ bzw. „Bauer in die Mitte“, nicht nur „Figur“, damit
+  kein vernünftiger Damenzug als falsch gilt. Italienisch nach `BUCH` in tools/kinder.mjs (Stellung -> Zug der Partie).
+- Einmalig mit Stockfish (Tiefe 16) geprüft, nicht im Gate: jede zugelassene Lösung höchstens 100 cp unter dem besten Zug.
+  Stellungen, in denen eine Regel einen schwachen Zug zuließ (zum Beispiel Springer e7 nach 1. e4 e5 2. Sf3 Sc6 3. Sc3), sind
+  nicht aufgenommen.
+- `fallen` steht in `ENGINE` (Tiefe 20, OK 130, Lücke 200). Aufgaben bestrafen den Fehler; wie man ausweicht, sagt das Warum
+  („Weiß hätte … sollen“) oder die Vorführung. Ausweichaufgaben scheiterten an der Lücke (viele Züge gut). Ausnahme fallen-1-a1: dxe5 und Le6 meiden das Matt.
+- Spiele: `halten` (6 Züge, −11 bis 18 cp) für die Eröffnung, `mehr` (4 Züge, 536 und 810 cp) für die Fallen.
+- Vorführungen nachgespielt: Seekadettenmatt endet matt, Elefantenfalle mit Figur gegen Bauer.
+- Sprachtest: „Italienischen" zählt nicht als Verniedlichung. Häufigster Satzanfang in allen Stufen: „Der" mit 14,1 %.
 
 ## KL.4 Stufe 4 Erste Taktik (kinder/stufen/4.json)
 
@@ -35,6 +58,7 @@ zur Entwicklung. Plan (mit dem Berater abgestimmt):
 - Material vorher meist ausgeglichen, damit nur der Taktikzug gewinnt. Steht eine Seite schon klar besser, liegen andere Züge
   im Fenster. Keine Stellung mit Mattmöglichkeit.
 - 8 Spiele erreichen ihr Ziel (Tiefe 30, 268 bis 1258 cp).
+- Vorführungen (zeig) prüft das Gate nicht. Alle acht wurden mit Stockfish nachgespielt: Keine Antwort des Gegners widerlegt die Vorführung.
 - Sprache: `/tmp/kl04/sprache.mjs` ohne Befund. Häufigster Satzanfang in allen Stufen: „Der“ mit 14,9 %.
 
 ## KL.2 Lektionen Stufe 0 und 1 (kinder/stufen/0.json, 1.json)

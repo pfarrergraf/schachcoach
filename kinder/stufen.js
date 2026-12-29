@@ -12,7 +12,7 @@
 //             'halten' (keinen Wert verlieren, nicht matt werden), grenze = Zahl der eigenen Züge, hilfe.
 //   seite = Farbe des Kindes (unten auf dem Brett).
 export const STUFEN=[
- {id:0,titel:{k8:'So ziehen die Figuren'},themen:['turm','laeufer','dame','koenig','springer','bauer','schlagen']},
+ {id:0,titel:{k8:'So ziehen die Figuren',k5:'Die Figuren',k11:'So ziehen die Figuren',k14:'Die Zugregeln der Figuren'},themen:['turm','laeufer','dame','koenig','springer','bauer','schlagen']},
  {id:1,titel:{k8:'Schach, Matt und Sonderregeln'},themen:['schach','abwehr','matt','patt','rochade','umwandlung','enpassant']},
  {id:2,titel:{k8:'Nichts verschenken'},themen:['wert','gedeckt','ungedeckt','tausch','drohung']},
  {id:3,titel:{k8:'Matt setzen'},themen:['matt1','mattdame','mattturm','grundreihe','schaefermatt']},
@@ -37,7 +37,7 @@ export const stufeVon=t=>VON[t];
 export const text=(t,gruppe='k8')=>t==null?null:typeof t=='string'?t:t[gruppe]??t.k8;
 
 // Dateien mit Lektionen je Stufe (relativ zum Wurzelverzeichnis der App)
-export const DATEIEN={0:'kinder/stufen/0.json',1:'kinder/stufen/1.json',2:'kinder/stufen/2.json',3:'kinder/stufen/3.json',4:'kinder/stufen/4.json'};
+export const DATEIEN={0:'kinder/stufen/0.json',1:'kinder/stufen/1.json',2:'kinder/stufen/2.json',3:'kinder/stufen/3.json',4:'kinder/stufen/4.json',5:'kinder/stufen/5.json'};
 const D={};
 // Daten einer Stufe übergeben; -> Zahl der Lektionen
 export function laden(stufe,d){D[stufe]=d;return d.l.length}

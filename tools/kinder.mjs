@@ -1,29 +1,45 @@
 // Prüft die Aufgaben der Kinder-Prüfung (kinder/pruefung.json, TASKS.md KL.1) und der Lektionen (kinder/stufen/*.json,
-// KL.2 bis KL.4) mit chess.js und Stockfish.
+// KL.2 bis KL.4, Stufen 0 bis 5) mit chess.js und Stockfish.
 //   STOCKFISH=$HOME/.local/bin/stockfish node tools/kinder.mjs          rechnet fehlende Bewertungen, prüft, schreibt
 //   node tools/kinder.mjs --neu                                         rechnet alle Bewertungen neu
 // In den Lektionen prüft jeder Schritt mit `ziel` (zusammen, allein) nach seiner `regel` (sonst nach dem Thema der Lektion):
 // dieselben Regeln wie die Prüfung, dazu deckt (gedeckte Figuren des Gegners antippen), eigen (eigene ungedeckte Figuren
 // antippen), tausch, retten (Stockfish) und luft (Stockfish, danach kein Matt in einem Zug). Ein Spiel muss sein Ziel
 // erreichen können (Tiefe SPIEL): matt (Stockfish sieht Matt), mehr (mindestens MEHR cp), halten (höchstens HALTEN cp schlechter).
-// Was chess.js allein entscheidet (Felder, Schach, Matt, Patt, Sonderzüge), leitet soll() ab. Für Taktik und Wert gilt das
+// Was chess.js allein entscheidet (Felder, Schach, Matt, Patt, Sonderzüge), leitet soll() ab. Eröffnung (Stufe 5): mitte (Bauer
+// nach d4, e4, d5, e5), entwicklung (Springer oder Läufer verlässt sein Startfeld, Springer nicht an den Rand, oder Rochade) und
+// unentwickelt (eigene Springer und Läufer auf dem Startfeld antippen) nach festen Regeln, alle Lösungen zugelassen; mitte und
+// entwicklung nur mit sicher(): danach steht keine eigene Figur ungedeckt oder von einer billigeren Figur angegriffen (außer der
+// Figur, die gerade gleich viel oder mehr geschlagen hat), und der Gegner hat kein Matt in einem Zug. Italienisch nach BUCH (Stellung -> Züge der Partie). Für Taktik und Wert gilt das
 // Fenster aus Stockfish: richtig ist jeder Zug höchstens OK Bauerneinheiten (cp) unter dem besten, jeder andere liegt
 // mindestens LUECKE darunter. Das Gate rechnet nichts, es vergleicht nur mit den gespeicherten Bewertungen (`sf`).
 import fs from 'fs';import {fileURLToPath,pathToFileURL} from 'url';import {Chess} from '../chess.js';
 
 export const DATEI=new URL('../kinder/pruefung.json',import.meta.url),TIEFE=20,SPIEL=30,OK=130,LUECKE=200,MEHR=150,HALTEN=60;
-export const STUFEN=[0,1,2,3,4].map(n=>new URL('../kinder/stufen/'+n+'.json',import.meta.url));
+export const STUFEN=[0,1,2,3,4,5].map(n=>new URL('../kinder/stufen/'+n+'.json',import.meta.url));
 // Themen, deren Lösung Stockfish bestimmt (schaefermatt nur, wenn Schwarz verteidigt)
-export const ENGINE=['wert','gedeckt','gabel','fesselung','spiess','abzug','tausch','retten','luft'];
+export const ENGINE=['wert','gedeckt','gabel','fesselung','spiess','abzug','tausch','retten','luft','fallen'];
 export const mitEngine=a=>ENGINE.includes(a.thema)||a.thema=='schaefermatt'&&a.fen.split(' ')[1]=='b';
 const W={p:1,n:3,b:3,r:5,q:9,k:100};
 const figuren=(c,farbe)=>c.board().flat().filter(p=>p&&p.color==farbe);
 const ohne=s=>s.replace(/[+#]/g,'');
+const START={b1:'n',g1:'n',c1:'b',f1:'b',b8:'n',g8:'n',c8:'b',f8:'b'},MITTE=['d4','e4','d5','e5'];
+// Eröffnungswissen: Züge ab der Grundstellung -> erlaubte Antworten (mit Leerzeichen getrennt)
+export const BUCH={italienisch:[['e4 e5 Nf3','Nc6'],['e4 e5 Nf3 Nc6','Bc4'],['e4 e5 Nf3 Nc6 Bc4','Bc5'],['e4 e5 Bc4 Nc6','Nf3'],
+ ['e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6','d4'],['e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4','exd4'],['e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4','cxd4'],
+ ['e4 e5 Nf3 Nc6 Bc4 Bc5 c3 d6','d4']]};
+const lage=f=>f.split(' ').slice(0,3).join(' ');
+function buch(a){for(const [z,e] of BUCH[a.thema]){const c=new Chess();for(const m of z.split(' '))c.move(m);if(lage(c.fen())==lage(a.fen))return e.split(' ')}
+ throw Error(a.id+': Stellung nicht im Buch '+a.thema)}
+// Verliert der Zug nichts sofort? (siehe oben; Rochade ausgenommen)
+function sicher(c,m){if(m.san.startsWith('O-O'))return true;const ich=c.turn(),er=ich=='w'?'b':'w';c.move(m);
+ const ok=!c.moves().some(x=>x.endsWith('#'))&&!figuren(c,ich).some(p=>{if(p.type=='k'||p.square==m.to&&W[m.captured]>=W[m.piece])return false;const A=c.attackers(p.square,er);
+  return A.length&&(!c.isAttacked(p.square,ich)||A.some(q=>W[c.get(q).type]<W[p.type]))});c.undo();return ok}
 
 // Erwartete Lösung aus der Stellung -> Liste (Züge, Felder) oder Index; bei Engine-Themen die Züge im Fenster von sf
 export function soll(a,sf){
  const c=new Chess(a.fen),M=c.moves({verbose:true}),ich=c.turn(),er=ich=='w'?'b':'w';
- const von=typ=>{const P=figuren(c,ich).filter(p=>p.type==typ);if(P.length!=1)throw Error(a.id+': '+P.length+' Figuren '+typ);return M.filter(m=>m.from==P[0].square).map(m=>m.to)};
+ const R=ich=='w'?'1':'8',von=typ=>{const P=figuren(c,ich).filter(p=>p.type==typ);if(P.length!=1)throw Error(a.id+': '+P.length+' Figuren '+typ);return M.filter(m=>m.from==P[0].square).map(m=>m.to)};
  switch(a.thema){
   case'springer':return von('n');case'laeufer':return von('b');case'bauer':return von('p');case'turm':return von('r');case'dame':return von('q');case'koenig':return von('k');
   case'schlagen':return M.filter(m=>m.captured).map(m=>m.san);
@@ -39,6 +55,10 @@ export function soll(a,sf){
   case'eigen':return figuren(c,ich).filter(p=>p.type!='k'&&!c.isAttacked(p.square,ich)).map(p=>p.square);
   case'drohung':return figuren(c,ich).filter(p=>{if(p.type=='k')return false;const A=c.attackers(p.square,er);
    return A.length&&(!c.isAttacked(p.square,ich)||A.some(q=>W[c.get(q).type]<W[p.type]))}).map(p=>p.square);
+  case'mitte':return M.filter(m=>m.piece=='p'&&MITTE.includes(m.to)&&sicher(c,m)).map(m=>m.san);
+  case'entwicklung':return M.filter(m=>(m.san.startsWith('O-O')||START[m.from]==m.piece&&m.from[1]==R&&!(m.piece=='n'&&'ah'.includes(m.to[0])))&&sicher(c,m)).map(m=>m.san);
+  case'unentwickelt':return figuren(c,ich).filter(p=>START[p.square]==p.type&&p.square[1]==R).map(p=>p.square);
+  case'italienisch':return buch(a);
   case'matt1':case'mattdame':case'grundreihe':case'mattturm':case'schaefermatt':if(!mitEngine(a))return M.filter(m=>m.san.endsWith('#')).map(m=>m.san);
  }
  if(!mitEngine(a))throw Error(a.id+': Thema ohne Regel '+a.thema);

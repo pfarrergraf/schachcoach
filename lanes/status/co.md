@@ -382,12 +382,39 @@ sollte passen, sonst dort auf `#zgl[hidden]` warten.
   an und setzt auf schnelle Entwicklung mit ...Sc6 und ...Lc5.“ (vorher ...De7 „bringt die Figuren ins Spiel“ – falsch, sie verstellt
   Lf8; kein Wort zum Bauernangebot oder zur Damenfalle, sonst verriete der Satz dxe5).
 - **Abdeckung nach Scheibe 1:** 26/390, gewichtet **19,4 %** (Absicht 12, Baum 4, Begleiter 10); London 23/57.
+- **Scheibe 2: Caro-Kann 9 von 9** (Gegner ist Weiß). Züge des Gegners ohne Punkte wie in den Notizen des Baums („mit Sf3 und c3“);
+  der Test erkennt sie jetzt nach Farbe: Figurenzüge, Schlagzüge, Rochaden immer, ein bloßes Feld nur, wenn es als Bauernzug in einem
+  Weg steht (sonst Feld); kein „...“ und keine englische Figur bei Weiß. Folgezüge aus `vorrat/caro.json` geprüft (z. B. nach 2.Nf3 d5
+  ist exd5 häufiger als Sc3, darum kein „oft Sc3“; nach 2.Sc3 d5 ebenso kein „oft Sf3 und d4“, nur „hält er sich offen“). In der
+  Hauptvariante „kurz rochieren“ gestrichen: der Vorrat sagt dazu nichts Eindeutiges, und nach Sg3, h4, h5 rochiert Weiß oft lang. Nicht verraten: kein d5 in den vier Stellungen vor ...d5, kein Läufer c8 vor
+  ...e6 in Vorstoß und Hauptvariante, kein Wort zum Zurücknehmen im Abtausch. Ziele auf f7 (Hillbilly, Apocalypse) erst mit Dh5/Df3
+  im Weg schwach (2:1). Gegenproben (Weg ohne genannten Zug, Feld fehlt) schlagen fehl. Zweiter Durchgang: Dativ („der Dame und dem
+  Läufer f1“), „Der Springer e5 steht schon früh in der Mitte“ statt „springt“, „f7, das nur dein König deckt“.
+- **Abdeckung nach Scheibe 2:** 35/390, gewichtet **38,6 %** (Absicht 21, Baum 4, Begleiter 10); Caro-Kann 10/40.
+- **Scheibe 3: Slawisch 5 von 5** (Gegner ist Weiß). Folgezüge aus `vorrat/london.json` (nach 1.d4 d5: c4 29 %, Lf4 26 %, Sf3 16 %;
+  nach 2.Lf4 Sf6: e3 59 %, Sf3 25 %), `vorrat/ander.json` (nach 2.Sf3 c6: e3, Lf4, Sc3, c4) und `vorrat/slaw.json` (nach 2.c4 c6:
+  Sc3 49 %; nach 3.Sc3 Sf6: Sf3 37 %) – darum „am häufigsten Sc3“ bzw. „Sf3“, nach 2.Sf3 kein „oft“, nur „lässt Weiß noch offen“.
+  Nicht verraten: kein d5 vor ...d5, kein c6 vor ...c6, kein f6 und kein Lg5 vor ...Sf6. Nach 3.Sc3 kein „gegen d5“ (2 Angreifer,
+  2 Verteidiger), nur „greift an“. Gegenproben (Weg-Zug fehlt, Feld fehlt) schlagen fehl. Zweiter Durchgang: Zeitform beim Läufer
+  f4 („ist schon draußen, bevor e3 ihn einsperren würde“), „deckt das Feld e4“.
+- **Abdeckung nach Scheibe 3:** 40/390, gewichtet **44,2 %** (Absicht 26, Baum 4, Begleiter 10); Slawisch 6/60.
+- **Scheibe 4a: Italienisch 12 von 23** (Gegner ist Schwarz, Züge mit „...“), die 12 wahrscheinlichsten der Ziel-Liste. Anteile ab
+  2...Sc6 aus `vorrat/ital.json` (nach 3.Lc4: Sf6 33, Lc5 27, h6 18 %; nach 4.d3 im Zweispringerspiel: Lc5 46, h6 15, d5 14 %; nach
+  4.c3 im Giuoco Piano: Sf6 52, d6 29 %; im Pianissimo nach 5.c3: O-O 34, d6 27 %), davor aus `human.json` (nach 1.e4 e5 2.Sf3: Sc6 64 %;
+  nach 1.e4 c5 2.c3: Sc6 42, d6 15, e6 15 %) – darum „meist“, „am häufigsten“, „seltener“, „oft“ nur dort (im Pianissimo nur „oft“).
+  Nicht verraten: kein f3 nach 1...e5, kein c4 nach 2...Sc6, kein c3 nach 1...c5, 3...Lc5 und 4...Lc5, kein d4 nach 1...e6, 1...c6,
+  2...d6, 3...h6, kein d5 nach 1...d5 (darum nur „greift e4 an“), kein d3 und kein Wort zum Angriff auf e4 im Zweispringerspiel, nichts
+  zur gefährdeten Dame nach 2...Dxd5, nach 3...h6 kein Läufer c1 (käme erst nach dem eigenen d4 nach g5). Lc5 im Giuoco Piano nur
+  „blickt auf f2“ (1 Angreifer, 1 Verteidiger, nicht schwach); nach 1...c5 kein „gegen e4“ (c5 greift e4 nicht an). Gegenproben
+  (Weg-Zug fehlt, Feld fehlt, falsche Zugliste des Läufers) schlagen fehl. Zweiter Durchgang: „mit ...O-O rochieren“ doppelt, „ohne
+  Schwächen“ unbelegt, ...d5 im Zweispringerspiel als „seltener“.
+- **Abdeckung nach Scheibe 4a:** 52/390, gewichtet **65,7 %** (Absicht 38, Baum 4, Begleiter 10); Italienisch 12/141.
 - **Offen:** Sparring (`baum.js`) ruft `gegnerAufbau` bisher nicht auf, eine „Namenskarte“ gibt es im Code nicht (gemeint ist
   vermutlich die Ansage des Namens in Sparring oder Musterkarte); der Zugriff dort kommt in einer späteren Scheibe. CO.12 bleibt
   offen, bis alle 60 Sätze stehen und der Zugriff überall läuft.
 
 ## Nächster Schritt
 
-CO.12 Scheibe 2: Caro-Kann, 9 Sätze für `ZIEL.caro` in `tests/coachpartie-absicht12.test.mjs` (Gegner ist Weiß), je mit Prüfeintrag
-in `PRUEF`, dann `FERTIG` um 'caro' ergänzen; danach Slawisch (5), Italienisch (23), Sizilianisch (11); zuletzt Sparring und
-Namensansage an `gegnerAufbau` anschließen. Genaueres im Beiblatt unter `next`.
+CO.12 Scheibe 4b: die übrigen 11 Sätze Italienisch (`ZIEL.ital` ab 'e4 e5 Nf3 Nf6' in `tests/coachpartie-absicht12.test.mjs`), je mit
+Prüfeintrag in `PRUEF`, dann `FERTIG` um 'ital' ergänzen; danach Sizilianisch (11); zuletzt Sparring und Namensansage an
+`gegnerAufbau` anschließen. Genaueres im Beiblatt unter `next`.

@@ -1,4 +1,4 @@
-// KL.2 bis KL.4: Lektionen der Stufen 0 bis 4 (kinder/stufen.js, kinder/stufen/*.json). Rechnet nichts mit Stockfish, vergleicht
+// KL.2 bis KL.4: Lektionen der Stufen 0 bis 5 (kinder/stufen.js, kinder/stufen/*.json). Rechnet nichts mit Stockfish, vergleicht
 // nur mit den gespeicherten Bewertungen aus tools/kinder.mjs.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'fs';
 import {Chess} from '../chess.js';
@@ -6,16 +6,17 @@ import * as S from '../kinder/stufen.js';
 import {fehler,mitEngine,aufgabenVon,spieleVon,spielFehler,TIEFE} from '../tools/kinder.mjs';
 
 const lies=p=>JSON.parse(fs.readFileSync(new URL('../'+p,import.meta.url),'utf8'));
-const STUFEN=[0,1,2,3,4],D=Object.fromEntries(STUFEN.map(n=>[n,lies(S.DATEIEN[n])])),P=lies('kinder/pruefung.json');
+const STUFEN=[0,1,2,3,4,5],D=Object.fromEntries(STUFEN.map(n=>[n,lies(S.DATEIEN[n])])),P=lies('kinder/pruefung.json');
 const alle=()=>STUFEN.flatMap(n=>D[n].l.map(L=>({n,L})));
 const schritte=()=>alle().flatMap(({n,L})=>L.schritte.map(s=>({n,L,s})));
 const FELD=/^[a-h][1-8]$/,ARTEN=['zeig','zusammen','allein','spiel'];
-const FELDREGEL=['turm','laeufer','dame','koenig','springer','bauer','schach','abwehr','ungedeckt','deckt','eigen','drohung'],WAHLREGEL=['matt','patt'],SCHACHREGEL=['schach','abwehr','matt','patt'];
-// Lektionen je Thema: eine in Stufe 0 und 1 (je Figur und Regel), zwei ab Stufe 2
-const MIN={0:1,1:1,2:2,3:2,4:2};
+const FELDREGEL=['turm','laeufer','dame','koenig','springer','bauer','schach','abwehr','ungedeckt','deckt','eigen','drohung','unentwickelt'],WAHLREGEL=['matt','patt'],SCHACHREGEL=['schach','abwehr','matt','patt'];
+// Lektionen je Thema: eine in Stufe 0, 1 und 5 (je Figur, Regel, Eröffnungsthema), zwei in Stufe 2 bis 4; Italienisch in zwei Teilen
+const MIN={0:1,1:1,2:2,3:2,4:2,5:1};
 const stellung=f=>f.split(' ').slice(0,4).join(' ');
 
-test('jedes Thema hat Lektionen: Stufe 0 und 1 je eine, ab Stufe 2 je zwei',()=>{
+test('jedes Thema hat Lektionen: Stufe 0, 1 und 5 je eine, Stufe 2 bis 4 je zwei, Italienisch zwei',()=>{
+ assert.ok(D[5].l.filter(L=>L.thema=='italienisch').length>=2,'Italienisch bis Zug 6 in zwei Lektionen');
  for(const n of STUFEN){const T=S.STUFEN[n].themen;
   for(const t of T)assert.ok(D[n].l.filter(L=>L.thema==t).length>=MIN[n],'Stufe '+n+' '+t);
   for(const L of D[n].l)assert.ok(T.includes(L.thema),L.id+' gehört nicht zu Stufe '+n)}});
@@ -52,7 +53,7 @@ test('Aufgaben in der Form der Schnittstelle',()=>{
   assert.equal(s.aufgabe=='felder',FELDREGEL.includes(a.thema),a.id+': Regel '+a.thema+' passt nicht zu '+s.aufgabe);
   assert.equal(s.aufgabe=='wahl',WAHLREGEL.includes(a.thema),a.id+': Regel '+a.thema+' passt nicht zu '+s.aufgabe)}});
 
-test('jede Lösung stimmt: chess.js für Felder und Matt, Stockfish-Fenster für Wert, Tausch und Abwehr',()=>{
+test('jede Lösung stimmt: chess.js für Felder, Matt, Mitte und Entwicklung, Buch für Italienisch, Stockfish-Fenster für Wert, Tausch, Abwehr und Fallen',()=>{
  for(const n of STUFEN){const d=D[n];
   for(const a of aufgabenVon(d)){assert.deepEqual(fehler(a,d.sf[a.id]),[],a.id);
    if(mitEngine(a)){assert.equal(d.sf[a.id].fen,a.fen,a.id);assert.ok(d.sf[a.id].t>=TIEFE,a.id)}}
@@ -67,7 +68,9 @@ test('jedes Spiel kann sein Ziel erreichen',()=>{
 test('lektionen(): ohne Daten leer, nach laden() mit Texten der Gruppe, ohne Prüfregel; richtig() für Schritte',()=>{
  assert.deepEqual(S.lektionen(6),[]);
  for(const n of STUFEN){assert.equal(S.laden(n,D[n]),D[n].l.length);const L=S.lektionen(n,'k8'),K=S.lektionen(n,'k5');
-  assert.deepEqual(K,L,'k5 fehlt noch, also gilt k8');assert.equal(L.length,D[n].l.length);
+  if(FERTIG.includes(n))for(const g of GRUPPEN.slice(1)){const G=S.lektionen(n,g);assert.equal(G.length,L.length);
+   for(let i=0;i<L.length;i++){assert.equal(G[i].titel,D[n].l[i].titel[g]);assert.equal(G[i].schritte[0].text,D[n].l[i].schritte[0].text[g],'Gruppe '+g)}}
+  else assert.deepEqual(K,L,'k5 fehlt noch, also gilt k8');assert.equal(L.length,D[n].l.length);
   for(const l of L){assert.equal(l.stufe,n);assert.equal(typeof l.titel,'string');assert.equal(typeof l.ziel,'string');
    for(const s of l.schritte){assert.equal(typeof s.text,'string',s.id);assert.equal(s.regel,undefined,s.id);
     if(s.hilfe!=null)assert.equal(typeof s.hilfe,'string',s.id)}}}
@@ -77,18 +80,31 @@ test('lektionen(): ohne Daten leer, nach laden() mit Texten der Gruppe, ohne Pr�
  const p=S.lektionen(1).flatMap(l=>l.schritte).find(x=>x.id=='patt-1-zus');assert.equal(p.wahl.length,3);assert.equal(typeof p.wahl[1],'string');
  assert.ok(S.richtig(p,1));assert.ok(!S.richtig(p,0))});
 
-// Sprache (k8) wie in der Prüfung: kurze, vollständige Sätze, kein „Dann“ am Satzanfang, kein Lob ohne Grund
+// Sprache je Altersgruppe wie in der Prüfung: kurze, vollständige Sätze, kein „Dann“ am Satzanfang, kein Lob ohne Grund.
+// k8 höchstens 12 Wörter je Satz; k5 höchstens 8 Wörter und 4 Sätze, nie länger als k8 (fast alles zeigt das Brett);
+// k11 höchstens 14 Wörter (mehr Hintergrund), k14 höchstens 16 (sachlich). KL.5: k5, k11, k14 fertig für die Stufen in FERTIG.
+const GRUPPEN=['k8','k5','k11','k14'],WORTE={k8:12,k5:8,k11:14,k14:16},FERTIG=[0];
 const saetze=s=>s.replace(/„[^“]*“/g,'X').split(/(?<=[.!?])\s+/).filter(Boolean);
 const woerter=s=>s.split(/\s+/).filter(w=>/[A-Za-zÄÖÜäöüß0-9]/.test(w)).length;
-function texte(){const L=[];const rein=(o,w)=>{if(o?.k8)L.push([w,o.k8])};
+// alle Textobjekte [wo, {k8, k5?, …}]
+function objekte(){const L=[];const rein=(o,w)=>{if(o?.k8)L.push([w,o])};
  for(const {L:l} of alle()){rein(l.titel,l.id);rein(l.ziel,l.id)}
  for(const {s} of schritte()){for(const k of ['text','hilfe','warum'])rein(s[k],s.id);for(const x of s.wahl||[])rein(x,s.id)}
  return L}
-test('Sprache k8: höchstens 12 Wörter je Satz, kein „Dann“ am Anfang, kein leeres Lob, keine Verniedlichung',()=>{
- for(const [w,t] of texte()){for(const s of saetze(t)){assert.ok(woerter(s)<=12,w+': '+s);assert.ok(!/^(Dann|Und dann)\b/.test(s),w+': '+s)}
-  assert.ok(!/\b(Super|Toll|Prima|Klasse|Bravo|Spitze|Wow)\b/i.test(t),w+': '+t);assert.ok(!/\b(?!Zeichen\b)[A-ZÄÖÜ][a-zäöüß]+(chen|lein)\b/.test(t),'keine Verniedlichung: '+t)}});
-test('Sprache k8: abwechslungsreiche Satzanfänge in Erklärungen und Vorführungen',()=>{
- const A=[];for(const {s} of schritte()){const t=(s.warum||s.text).k8;if(s.art!='zeig'&&!s.warum)continue;
-  const W=saetze(t).map(x=>x.split(' ')[0]);A.push(...W);
-  for(let i=1;i<W.length;i++)assert.notEqual(W[i],W[i-1],s.id+': zweimal „'+W[i]+'“ hintereinander')}
- const n={};for(const w of A)n[w]=(n[w]||0)+1;const top=Math.max(...Object.values(n));assert.ok(top/A.length<=0.25,JSON.stringify(n))});
+const texte=g=>objekte().filter(([,o])=>o[g]).map(([w,o])=>[w,o[g]]);
+test('KL.5: in den fertigen Stufen hat jeder Text k5, k11 und k14, auch der Stufentitel; sonst keine Gruppe außer k8',()=>{
+ for(const n of STUFEN){const fertig=FERTIG.includes(n);
+  for(const g of GRUPPEN.slice(1))assert.equal(!!S.STUFEN[n].titel[g],fertig,'Stufe '+n+' Titel '+g);
+  const ids=new Set(D[n].l.flatMap(L=>[L.id,...L.schritte.map(s=>s.id)]));
+  for(const [w,o] of objekte())if(ids.has(w))for(const g of GRUPPEN.slice(1))assert.equal(typeof o[g]=='string'&&o[g].length>0,fertig,w+' '+g)}});
+for(const g of GRUPPEN){
+ test('Sprache '+g+': höchstens '+WORTE[g]+' Wörter je Satz, kein „Dann“ am Anfang, kein leeres Lob, keine Verniedlichung',()=>{
+  for(const [w,t] of texte(g)){for(const s of saetze(t)){assert.ok(woerter(s)<=WORTE[g],w+': '+s);assert.ok(!/^(Dann|Und dann)\b/.test(s),w+': '+s)}
+   assert.ok(!/\b(Super|Toll|Prima|Klasse|Bravo|Spitze|Wow)\b/i.test(t),w+': '+t);assert.ok(!/\b(?!(Zeichen|Italienischen)\b)[A-ZÄÖÜ][a-zäöüß]+(chen|lein)\b/.test(t),'keine Verniedlichung: '+t)}});
+ test('Sprache '+g+': abwechslungsreiche Satzanfänge in Erklärungen und Vorführungen',()=>{
+  const A=[];for(const {s} of schritte()){if(s.art!='zeig'&&!s.warum)continue;const t=(s.warum||s.text)[g];if(!t)continue;
+   const W=saetze(t).map(x=>x.split(' ')[0]);A.push(...W);
+   for(let i=1;i<W.length;i++)assert.notEqual(W[i],W[i-1],s.id+': zweimal „'+W[i]+'“ hintereinander')}
+  const n={};for(const w of A)n[w]=(n[w]||0)+1;const top=Math.max(...Object.values(n));assert.ok(top/A.length<=0.25,JSON.stringify(n))})}
+test('Sprache k5: sehr kurz, höchstens vier Sätze und nie länger als k8',()=>{
+ for(const [w,o] of objekte())if(o.k5){assert.ok(saetze(o.k5).length<=4,w+': '+o.k5);assert.ok(woerter(o.k5)<=woerter(o.k8),w+': k5 länger als k8: '+o.k5)}});
