@@ -1,10 +1,16 @@
-# Spur KF – Stand 30.12.2026
+# Spur KF – Stand 30.12.2026 (KF.6)
 
-## Diese Runde: Port-Fix (Antwort kf-port1)
+## Diese Runde: KF.6 (Kern, Tafeln, Metadaten, Übersicht)
 
-- Commit `054100c`: `filmserver(port=8992)` nimmt einen Port; Bildabnahme und Kursseitentest lauschen auf `listen(0,'127.0.0.1')` und navigieren zu `server.address().port`. Die alte EADDRINUSE-Warteschleife ist entfernt. 8992 bleibt nur Vorgabe beim Handaufruf von `tools/kurs-film.mjs`.
-- Neuer Test: zwei Filmserver gleichzeitig erhalten verschiedene Loopback-Ports und liefern nur Filmassets.
-- Prüfung: `node --test tests/kurs-film*.test.mjs tests/kurs-seite*.test.mjs` **22/22 grün** (`/tmp/kf-test.log`); `node tools/check.mjs` grün, 144 Lektionen, drei bestehende Gambit-Hinweise. Volle Suite laut Antwort kf-gate nicht gefahren.
+Drei Commits: Film `1f7e2be`, Metadaten `435c84c`, Übersicht/Doku/Status als Kopf. KF.6 in TASKS.md abgehakt; KF.1–KF.6 fertig.
+
+- **Film:** quer `kern(K)`, hochkant `kurz(kern(K))`, Schrittnummern des ganzen Kurses. Statt `tiefer`-Teil genau 2 s „Vertiefung für Stufe <n>: Link in der Beschreibung“; Merkspruch-Schlusstafel genau 3 s, beide stumm, ohne eigenes Kapitel. Statistiktafel quer rechts unter dem Satz, hochkant unter dem Brett (auch mit sieben Stufen geprüft); Kennzeichen „Falle · Weiß stellt sie“; Zeile „Muster: <Titel>“. `--plan` rechnet Dauer ohne Rendern und meldet Kern quer außerhalb 8–15 min.
+- **Dauer des Kerns (quer):** probe-e 171,5 s (2:52, Hinweis „kürzer als 8 Minuten“), probe-n 40,2 s (Hinweis). Hochkant probe-e 33,4 s. Es sind Probekurse; echte Kurse liegen noch nicht auf main.
+- **Probefilm:** `/tmp/schachcoach-kurse/film/kf6-probe/probe-e.quer.mp4` (171,5 s, 2.940.053 Bytes, stumm, über `kai gpu run`, CPU/libx264) mit `probe-e.quer.json`. Standbilder aus dem Film bei 145 s (Statistik + Falle) und 170,5 s (Merkspruch) angesehen.
+- **Standbilder (angesehen):** `/tmp/schachcoach-kurse/film/kf-bildtest/probe-e.<quer|hoch>.kf6-<stat|stat7|falle|vertiefung|merkspruch>.png`; Kursseite `/tmp/schachcoach-kurse/film/kf-seitentest/{handy,desktop}.{light,dark}[.kurs|.stufe].png`.
+- **Metadaten:** Merkspruch aus `merksprueche.json` statt Kennung (vorher stand „probe-e.“ im Text), erste Zeile Stufe, Abschnitt „Vertiefungen“ mit Link je `tiefer`-Teil, Fallen in den Kapitelmarken, Partien mit Quelle, Muster als Stichwörter, `m-`-Kurse.
+- **Übersicht:** Gruppe „Muster“, Filter „Deine Stufe“ als Links `kurse.html?stufe=<n>`, je Kurs „ab Stufe“ und Merkspruch. Braucht im Index die optionalen Felder `stufe` und `merkspruch` (wiring).
+- **Prüfung:** `node --test tests/kurs-film*.test.mjs tests/kurs-seite*.test.mjs` **29/29 grün** (`/tmp/kf-tests.log`); `node tools/check.mjs` grün, 144 Lektionen, drei bestehende Gambit-Hinweise. Volle Suite laut Antwort kf-gate nicht gefahren.
 
 ## Vorrunde: KF.5
 
@@ -38,4 +44,4 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-KF.6 als eigene Scheibe. `kurse.kern(K)` liegt jetzt in `kurse.js` (Zeile ~89), ebenso `bilder()` mit `stat`, `falle`, `muster`, `tiefer`, `stufe`. Zuerst prüfen, ob KU-Probekurse mit `tiefer`-Teilen, `{stat}`, Falle und Merkspruch vorhanden sind; dann Kern statt Vollkurs, Vertiefungshinweise, Statistiktafel, Fallenkennzeichen, Merkspruch-Schlusstafel, Musterzeile, Metadaten und Übersicht mit Stufen/Mustern umsetzen. Echten Stimme-B-Export liefert der Integrator später. KF.1–KF.5 abgeschlossen.
+KF.1–KF.6 abgeschlossen. Offen nur Wiring beim Integrator/KU: Indexfelder `stufe` und `merkspruch` (Text) in `tools/kurs-pruef.mjs --index`, später Stimme-B-Export und echte Kurse. Sobald echte Kurse auf main liegen: `node tools/kurs-film.mjs <id> --plan` je Kurs fahren und die Kerndauer hier nennen.
