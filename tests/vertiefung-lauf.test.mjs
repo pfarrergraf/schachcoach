@@ -111,7 +111,7 @@ test('Nach dem Neustart: registriere bringt geübte Fragen ohne Lektion zurück 
  const K2=kat();for(const id of nur)assert.equal(Ln.karteAus(K2,st,id),null,'ohne registriere unbekannt');
  const vorM=K2.nach.zug.filter(k=>k.mehrdeutig).length;assert.equal(Vl.registriere(K2,D,Ln.neuerStand()),0);assert.equal(K2.nach.zug.filter(k=>k.mehrdeutig).length,vorM,'Lektionskarten unverändert');
  assert.equal(Vl.registriere(K2,D,st),nur.length);for(const id of nur){const k=Ln.karteAus(K2,st,id);assert.equal(k.soll,K.karten.get(id).soll);assert.ok(k.vor)}
- assert.ok(Vl.registriere(kat(),D)>50,'ohne Lernstand alle Fragen')});
+ assert.ok(Vl.registriere(kat(),D)>=45,'ohne Lernstand alle Fragen (vt-q1: Repertoire-Antworten fallen mit Lektionskarten zusammen, 50 statt 61)')});
 
 test('Ausspielen und Fallen liefern fragen mit Stellung, auch die gelösten',async()=>{
  const A=attrappe();const a=await Vl.ausspielen(A.ctx,ENG,{...opt,rng:()=>0});assert.equal(a.fragen.length,a.gefragt);assert.ok(a.fragen.every(f=>f.ok&&f.ist==f.soll));

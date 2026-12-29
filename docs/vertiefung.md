@@ -68,7 +68,9 @@ danach zur nächsten Frage; die übrigen Zweige der höheren Ebenen spielt der A
 Eine Stellung hat in der ganzen App eine Hauptantwort; sonst lernt man in „Mehr wissen“ etwas anderes als in Sparring und
 Kofferpacken. Darum ist die eigene Antwort auf einen Zug des Gegners der Repertoirezug des Vorrats (`Vt.repertoire`), wenn er
 dort bester, gleich gut oder spielbar ist (Art `b`, `g`, `s`), auch wenn Stockfish einen anderen Zug vorzieht. Das Werkzeug
-markiert solche Antworten mit `rep:1`; Folge und `cp` gelten dann nach dem Repertoirezug.
+markiert solche Antworten mit `rep:1`; Folge und `cp` gelten dann nach dem Repertoirezug. Dieselbe Regel gilt für jeden eigenen
+Zug der Folge und der Verwertung (Werkzeug `linie`, Test „Eine Hauptantwort je Stellung“). Wer `antworten` liest (etwa die
+Coach-Partie): `staerker.zug` zählt ebenfalls als richtig.
 
 | Schwelle | Wert | Grund |
 |---|---|---|

@@ -30,6 +30,7 @@
 //    oder spielbar ist, ist er die Antwort (rep:1), auch wenn Stockfish einen anderen vorzieht; Folge = Hauptvariante nach ihm,
 //    cp = Bewertung nach ihm. Ist er laut moegl (eine MultiPV-Rechnung, also vergleichbar) um mehr als STAERKER_CP schlechter als
 //    der beste Zug dort, steht der unter staerker {zug, d, b?}. Die Fälle meldet der Lauf am Ende (Liste für den Integrator).
+//    Dieselbe Regel gilt für jeden eigenen Zug der Folge nach einer Antwort und der Verwertung (linie, rep): eine Hauptantwort je Stellung.
 // 6. versuch: Hat der Lernende zuletzt geschlagen und greift eine Antwort das Feld an: zurück. Sonst die erste Antwort ohne
 //    Schlag, deren Stein einen eigenen Stein angreift (der wertvollste): Angriff. Sonst die erste Falle des Gegners. Sonst keiner.
 import fs from 'fs';import path from 'path';import {fileURLToPath,pathToFileURL} from 'url';
@@ -87,10 +88,18 @@ export async function main(){
   if(!A.some(a=>a.zug==beste)){const x=h?.[1].find(x=>x[0]==beste);A=A.slice(0,Vt.K.ANTWORTEN_MAX-1);A.push(x?mitDaten(x):{zug:beste});A.sort((a,b)=>(b.anteil??-1)-(a.anteil??-1))}
   const vid=Vt.vorratVon(e),VP=vid&&json('vorrat/'+vid+'.json');
   const hv=(fen,uci,n)=>{const c=new Chess(fen),pv=[];for(const u of uci.slice(0,n)){const m=Wl.zug(c.fen(),u);if(!m)break;c.move(m.san);pv.push(m.san)}return pv};
+  // Regel 8 auf dem ganzen Weg: eigener Zug = Repertoirezug, wo der Vorrat einen kennt, sonst die Hauptvariante weiter; nach einem
+  // Wechsel auf den Repertoirezug die Hauptvariante der neuen Stellung. -> n Halbzüge SAN ab fen
+  const rep=fen=>VP&&new Chess(fen).turn()==ich?Vt.repertoire(VP,fen)?.m??null:null;
+  const linie=async(fen,n)=>{const o=[];let pv=(await an(fen))?.pv||[],j=0;
+   while(o.length<n){if(new Chess(fen).isGameOver())break;let z=pv[j]&&sanUci(fen,pv[j]);const rz=rep(fen);
+    if(rz&&rz!=z||!z){z=rz||sanUci(fen,(await an(fen))?.pv?.[0]);if(!z)break;o.push(z);fen=Wl.zug(fen,z).after;pv=(await an(fen))?.pv||[];j=0;continue}
+    o.push(z);fen=Wl.zug(fen,z).after;j++}
+   return o};
   for(const a of A){if(a.zug==beste)a.beste=true;const f1=Wl.zug(s0,a.zug).after,r=await an(f1);
-   let pv=hv(f1,r.pv,1+R.FOLGE);a.cp=r.cp;
+   let pv=await linie(f1,1+R.FOLGE);a.cp=r.cp;
    const rp=VP&&Vt.repertoire(VP,f1);
-   if(rp&&rp.m!=pv[0]){const f2=Wl.zug(f1,rp.m).after,r2=await an(f2);pv=[rp.m,...hv(f2,r2.pv,R.FOLGE)];a.cp=new Chess(f2).isCheckmate()?Vt.K.MATT_CP:-r2.cp;a.rep=1;
+   if(rp&&rp.m!=sanUci(f1,r.pv[0])){const f2=Wl.zug(f1,rp.m).after,r2=await an(f2);a.cp=new Chess(f2).isCheckmate()?Vt.K.MATT_CP:-r2.cp;a.rep=1;
     const L=await alleZuege(f1),bz=L&&hv(f1,L[0].pv,3),ri=L?.findIndex(l=>Wl.zug(f1,l.pv[0])?.san==rp.m);
     if(bz&&ri>0&&L[0].cp-L[ri].cp>Vt.K.STAERKER_CP){const b=Vt.bausteine(f1,bz[0],bz[2]);a.staerker={zug:bz[0],d:L[0].cp-L[ri].cp,...(b.length?{b}:{})};
      staerker.push(`${P.zuege} ${a.zug}: Repertoire ${rp.m} (${Vr.ARTEN[rp.k]}), stärker ${bz[0]}, Abstand ${a.staerker.d} cp (moegl Tiefe ${R.ALLE_TIEFE})`)}}
@@ -98,7 +107,7 @@ export async function main(){
   e.antworten=A;
   // Verwertung
   {const S=[];let fen=s0;
-   while(S.length<Vt.K.VERWERTUNG_MAX){const c=new Chess(fen);if(c.isGameOver())break;const r=await an(fen),zug=S.length?sanUci(fen,r.pv[0]):beste,m=Wl.zug(fen,zug);
+   while(S.length<Vt.K.VERWERTUNG_MAX){const c=new Chess(fen);if(c.isGameOver())break;const r=await an(fen),zug=S.length?rep(fen)||sanUci(fen,r.pv[0]):beste,m=Wl.zug(fen,zug);
     S.push({zug,fen});fen=m.after;
     if(m.color!=ich)continue;const c2=new Chess(fen);if(c2.isCheckmate())break;if(c2.isGameOver())break;
     const r2=await an(fen),ruhig=!Wl.zug(fen,r2.pv[0])?.captured,w=-r2.cp,mat=Vt.ergebnis(fen,ich).n;
