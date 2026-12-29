@@ -10,23 +10,46 @@
    "side": "w",
    "art": "falle",
    "titel": "Englund-Gambit: Das Schach auf f2 kostet die Dame und einen Bauern",
-   "kurz": "Schwarz gewinnt die Dame und einen Bauern für einen Läufer",
+   "kurz": "Dein Gegner gewinnt die Dame und einen Bauern für einen Läufer",
    "teile": [
+    {
+     "k": "Die Lage",
+     "s": "d4 e5 dxe5 Bc5 Nf3 d5 exd6",
+     "z": [
+      "Das ist das Englund-Gambit.",
+      [
+       "Ne7",
+       "Dein Gegner: Se7. Dein Gegner entwickelt den Springer."
+      ],
+      "Dein Gegner droht Lxd6.",
+      "Du bist am Zug."
+     ]
+    },
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "d4 e5 dxe5 Bc5 Nf3 d5 exd6 Ne7",
      "z": [
-      "Du bist am Zug.",
       [
        "dxe7",
-       "Das ist ein grober Fehler. Etwa jeder dritte Spieler auf deiner Stufe zieht hier so.",
+       "Das ist ein grober Fehler. Danach ist die Dame auf d1 angegriffen. Etwa jeder dritte Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
-       "Bxf2+ Kxf2 Qxd1",
-       "Schwarz gewinnt die Dame und einen Bauern für einen Läufer. Danach stehst du deutlich schlechter."
+       "Bxf2+",
+       "Dein Gegner: Lxf2+ gibt Schach und schlägt den Bauern auf f2.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "Kxf2",
+       "Dein Zug: Kxf2 schlägt den Läufer auf f2 und droht Matt mit Dxd8#."
+      ],
+      [
+       "Qxd1",
+       "Dein Gegner: Dxd1 schlägt die Dame auf d1 und fesselt den Läufer auf f1 an den Turm. Dein Gegner gewinnt die Dame und einen Bauern für einen Läufer. Danach stehst du deutlich schlechter."
       ]
      ]
     },
@@ -36,7 +59,7 @@
      "z": [
       [
        "Bf4",
-       "Richtig ist dieser Zug. Danach stehst du deutlich besser.",
+       "Dein Zug: Lf4. Du entwickelst den Läufer. Richtig ist dieser Zug. Danach stehst du deutlich besser.",
        {
         "a": "c1f4"
        }
@@ -49,7 +72,7 @@
      "z": [
       [
        "",
-       "Prüf vor jedem Zug, welche Schachgebote der Gegner danach hat.",
+       "Zieht eine Figur von einer Linie weg, kann die Figur dahinter angreifen.",
        {
         "a": "c5f2r"
        }
@@ -81,23 +104,37 @@
    "side": "w",
    "art": "fehler",
    "titel": "Englund-Gambit: Der Schlag auf f4 kostet einen Läufer",
-   "kurz": "Schwarz gewinnt einen Läufer",
+   "kurz": "Dein Gegner gewinnt einen Läufer",
    "teile": [
+    {
+     "k": "Die Lage",
+     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4",
+     "z": [
+      "Das ist das Englund-Gambit.",
+      [
+       "Qb4+",
+       "Dein Gegner: Db4+ gibt Schach und greift den Läufer auf f4 an."
+      ],
+      "Du bist am Zug."
+     ]
+    },
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+",
      "z": [
-      "Du bist am Zug.",
       [
        "Nc3",
-       "Das ist ein grober Fehler. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
+       "Das ist ein grober Fehler. Der Läufer auf f4 bleibt ungedeckt stehen. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
        "Qxf4",
-       "Schwarz gewinnt einen Läufer. Danach ist die Stellung ausgeglichen."
+       "Dein Gegner: Dxf4 schlägt den Läufer auf f4. Dein Gegner gewinnt einen Läufer. Danach ist die Stellung ausgeglichen.",
+       {
+        "m": "!"
+       }
       ]
      ]
     },
@@ -107,14 +144,17 @@
      "z": [
       [
        "c3",
-       "Auch dieser Zug ist ein grober Fehler. Etwa jeder zehnte Spieler auf deiner Stufe zieht hier so.",
+       "Auch dieser Zug ist ein grober Fehler. Der Läufer auf f4 bleibt ungedeckt stehen. Etwa jeder zehnte Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
        "Qxf4",
-       "Das Ergebnis ist dasselbe. Danach stehst du deutlich schlechter."
+       "Das Ergebnis ist dasselbe. Danach stehst du deutlich schlechter.",
+       {
+        "m": "!"
+       }
       ]
      ]
     },
@@ -124,14 +164,25 @@
      "z": [
       [
        "Qd2",
-       "Auch dieser Zug ist ein grober Fehler. Etwa jeder fünfzehnte Spieler auf deiner Stufe zieht hier so.",
+       "Auch dieser Zug ist ein grober Fehler. Der Zug übersieht Dxb2. Etwa jeder fünfzehnte Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
-       "Qxb2 c3 Qxa1",
-       "Schwarz gewinnt einen Turm und einen Bauern. Danach stehst du deutlich schlechter."
+       "Qxb2",
+       "Dein Gegner: Dxb2 schlägt den Bauern auf b2 und greift den Turm auf a1 an.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "c3",
+       "Dein Zug: c3 greift mit der Dame auf d2 die Dame auf b2 an."
+      ],
+      [
+       "Qxa1",
+       "Dein Gegner: Dxa1 schlägt den Turm auf a1 und fesselt den Springer auf b1 an den König. Dein Gegner gewinnt einen Turm und einen Bauern. Danach stehst du deutlich schlechter."
       ]
      ]
     },
@@ -141,7 +192,7 @@
      "z": [
       [
        "Bd2",
-       "Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du deutlich besser.",
+       "Dein Zug: Ld2 greift die Dame auf b4 an. Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du deutlich besser.",
        {
         "a": "f4d2"
        }
@@ -154,7 +205,7 @@
      "z": [
       [
        "",
-       "Prüf vor jedem Zug, was der Gegner danach schlagen kann.",
+       "Gibt dein Gegner Schach und greift zugleich etwas an, such die Antwort, die beides löst.",
        {
         "a": "b4f4r"
        }
@@ -199,23 +250,46 @@
    "side": "w",
    "art": "fehler",
    "titel": "Englund-Gambit: Das Schach auf c2 kostet die Dame und einen Bauern",
-   "kurz": "Schwarz gewinnt die Dame und einen Bauern für einen Springer",
+   "kurz": "Dein Gegner gewinnt die Dame und einen Bauern für einen Springer",
    "teile": [
+    {
+     "k": "Die Lage",
+     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3",
+     "z": [
+      "Das ist das Englund-Gambit.",
+      [
+       "Nb4",
+       "Dein Gegner: Sb4 greift den Bauern auf a2 an und greift den Bauern auf c2 an."
+      ],
+      "Dein Gegner droht Sxc2+.",
+      "Du bist am Zug."
+     ]
+    },
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4",
      "z": [
-      "Du bist am Zug.",
       [
        "Rb1",
-       "Das ist ein grober Fehler. Etwa jeder vierte Spieler auf deiner Stufe zieht hier so.",
+       "Das ist ein grober Fehler. Der Zug übersieht Sxc2+. Etwa jeder vierte Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
-       "Nxc2+ Qxc2 Qxc2",
-       "Schwarz gewinnt die Dame und einen Bauern für einen Springer. Danach stehst du deutlich schlechter."
+       "Nxc2+",
+       "Dein Gegner: Sxc2+ gibt Schach und schlägt den Bauern auf c2.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "Qxc2",
+       "Dein Zug: Dxc2 schlägt den Springer auf c2 und greift die Dame auf b2 an."
+      ],
+      [
+       "Qxc2",
+       "Dein Gegner: Dxc2 schlägt die Dame auf c2. Dein Gegner gewinnt die Dame und einen Bauern für einen Springer. Danach stehst du deutlich schlechter."
       ]
      ]
     },
@@ -225,14 +299,25 @@
      "z": [
       [
        "Rc1",
-       "Auch dieser Zug ist ein grober Fehler. Etwa jeder zwölfte Spieler auf deiner Stufe zieht hier so.",
+       "Auch dieser Zug ist ein grober Fehler. Der Zug übersieht Sxa2. Etwa jeder zwölfte Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
-       "Nxa2 Nxa2 Qxa2",
-       "Schwarz gewinnt einen Bauern. Danach ist die Stellung ausgeglichen."
+       "Nxa2",
+       "Dein Gegner: Sxa2 schlägt den Bauern auf a2, greift den Turm auf c1 an und greift den Springer auf c3 an.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "Nxa2",
+       "Dein Zug: Sxa2 schlägt den Springer auf a2."
+      ],
+      [
+       "Qxa2",
+       "Dein Gegner: Dxa2 schlägt den Springer auf a2. Dein Gegner gewinnt einen Bauern. Danach ist die Stellung ausgeglichen."
       ]
      ]
     },
@@ -242,22 +327,9 @@
      "z": [
       [
        "Nd4",
-       "Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du deutlich besser.",
+       "Dein Zug: Sd4 deckt den Bauern auf c2. Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du deutlich besser.",
        {
         "a": "f3d4"
-       }
-      ]
-     ]
-    },
-    {
-     "k": "Merksatz",
-     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Nb4 Rb1",
-     "z": [
-      [
-       "",
-       "Prüf vor jedem Zug, welche Schachgebote der Gegner danach hat.",
-       {
-        "a": "b4c2r"
        }
       ]
      ]
@@ -292,17 +364,28 @@
    "gruppe": "Londoner System (Weiß)",
    "side": "w",
    "art": "verwerten",
-   "titel": "Damenbauernspiel: Mit dem Schlag auf d5 einen Bauern gewinnen",
-   "kurz": "Weiß gewinnt einen Bauern",
+   "titel": "Damenbauernspiel: Nach dem Bauernzug nach a6 mit dem Schlag auf d5 einen Bauern gewinnen",
+   "kurz": "Du gewinnst einen Bauern",
    "teile": [
+    {
+     "k": "Die Lage",
+     "s": "d4 d5 Bf4 Bf5 c4 e6",
+     "z": [
+      "Das ist das Damenbauernspiel.",
+      [
+       "Nc3",
+       "Dein Zug: Sc3 greift den Bauern auf d5 an."
+      ],
+      "Dein Gegner ist am Zug."
+     ]
+    },
     {
      "k": "Der Fehler des Gegners",
      "s": "d4 d5 Bf4 Bf5 c4 e6 Nc3",
      "z": [
-      "Dein Gegner ist am Zug.",
       [
        "a6",
-       "Das ist ein Fehler. Etwa jeder fünfzehnte Spieler auf deiner Stufe zieht hier so.",
+       "Das ist ein Fehler. Der Bauer auf d5 bleibt angegriffen. Etwa jeder fünfzehnte Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "?"
        }
@@ -313,8 +396,23 @@
      "k": "So nutzt du den Fehler",
      "z": [
       [
-       "cxd5 exd5 Qb3 Nc6 Qxb7",
-       "Weiß gewinnt einen Bauern. Danach stehst du deutlich besser."
+       "cxd5",
+       "Dein Zug: cxd5 schlägt den Bauern auf d5.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "exd5",
+       "Dein Gegner: exd5 schlägt den Bauern auf d5."
+      ],
+      [
+       "Qb3 Nc6",
+       "Dein Gegner: Sc6 greift den Bauern auf d4 an."
+      ],
+      [
+       "Qxb7",
+       "Dein Zug: Dxb7 schlägt den Bauern auf b7 und greift den Springer auf c6 an. Du gewinnst einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -324,7 +422,7 @@
      "z": [
       [
        "",
-       "Nach einem Fehler des Gegners such zuerst nach Schlagzügen.",
+       "Rechne einen Schlagabtausch bis zum Ende.",
        {
         "a": "c4d5"
        }
@@ -355,23 +453,37 @@
    "side": "w",
    "art": "fehler",
    "titel": "Mittelgambit: Der Schlag auf d4 kostet einen Bauern",
-   "kurz": "Schwarz gewinnt einen Bauern",
+   "kurz": "Dein Gegner gewinnt einen Bauern",
    "teile": [
+    {
+     "k": "Die Lage",
+     "s": "d4",
+     "z": [
+      "Das ist das Englund-Gambit.",
+      [
+       "e5",
+       "Dein Gegner: e5."
+      ],
+      "Du bist am Zug."
+     ]
+    },
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "d4 e5",
      "z": [
-      "Du bist am Zug.",
       [
        "e4",
-       "Das ist ein Fehler. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
+       "Das ist ein Fehler. Der Bauer auf d4 bleibt angegriffen. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "?"
        }
       ],
       [
        "exd4",
-       "Schwarz gewinnt einen Bauern. Danach ist die Stellung ausgeglichen."
+       "Dein Gegner: exd4 schlägt den Bauern auf d4. Dein Gegner gewinnt einen Bauern. Danach ist die Stellung ausgeglichen.",
+       {
+        "m": "!"
+       }
       ]
      ]
     },
@@ -381,7 +493,7 @@
      "z": [
       [
        "dxe5",
-       "Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du leicht besser.",
+       "Dein Zug: dxe5 schlägt den Bauern auf e5. Richtig ist dieser Zug aus deinem Repertoire. Danach stehst du leicht besser.",
        {
         "a": "d4e5"
        }
@@ -394,7 +506,7 @@
      "z": [
       [
        "",
-       "Prüf vor jedem Zug, was der Gegner danach schlagen kann.",
+       "Greift dein Gegner etwas an, deck es oder bring es in Sicherheit, bevor du etwas anderes spielst.",
        {
         "a": "e5d4r"
        }
@@ -425,16 +537,28 @@
    "side": "w",
    "art": "verwerten",
    "titel": "Englund-Gambit: Mit dem Schlag auf b4 einen Läufer gewinnen",
-   "kurz": "Weiß gewinnt einen Läufer für einen Bauern",
+   "kurz": "Du gewinnst einen Läufer für einen Bauern",
    "teile": [
+    {
+     "k": "Die Lage",
+     "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3",
+     "z": [
+      "Das ist das Englund-Gambit.",
+      [
+       "Nd5",
+       "Dein Zug: Sd5 greift den Läufer auf b4 an."
+      ],
+      "Du drohst Lxb4.",
+      "Dein Gegner ist am Zug."
+     ]
+    },
     {
      "k": "Der Fehler des Gegners",
      "s": "d4 e5 dxe5 Nc6 Nf3 Qe7 Bf4 Qb4+ Bd2 Qxb2 Nc3 Bb4 Rb1 Qa3 Nd5",
      "z": [
-      "Dein Gegner ist am Zug.",
       [
        "Qa5",
-       "Das ist ein grober Fehler. Etwa jeder neunte Spieler auf deiner Stufe zieht hier so.",
+       "Das ist ein grober Fehler. Der Läufer auf b4 bleibt angegriffen. Etwa jeder neunte Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
@@ -445,8 +569,27 @@
      "k": "So nutzt du den Fehler",
      "z": [
       [
-       "Nxb4 Nxb4 Rxb4 Qxa2 e3",
-       "Weiß gewinnt einen Läufer für einen Bauern. Danach stehst du deutlich besser."
+       "Nxb4",
+       "Dein Zug: Sxb4 schlägt den Läufer auf b4 und greift den Springer auf c6 an.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "Nxb4",
+       "Dein Gegner: Sxb4 schlägt den Springer auf b4."
+      ],
+      [
+       "Rxb4",
+       "Dein Zug: Txb4 schlägt den Springer auf b4."
+      ],
+      [
+       "Qxa2",
+       "Dein Gegner: Dxa2 schlägt den Bauern auf a2."
+      ],
+      [
+       "e3",
+       "Du gewinnst einen Läufer für einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -456,7 +599,7 @@
      "z": [
       [
        "",
-       "Nach einem Fehler des Gegners such zuerst nach Schlagzügen.",
+       "Rechne einen Schlagabtausch bis zum Ende.",
        {
         "a": "d5b4"
        }
@@ -487,23 +630,38 @@
    "side": "w",
    "art": "fehler",
    "titel": "Moderne Verteidigung: Der Schlag auf e4 kostet einen Bauern",
-   "kurz": "Schwarz gewinnt einen Bauern",
+   "kurz": "Dein Gegner gewinnt einen Bauern",
    "teile": [
+    {
+     "k": "Die Lage",
+     "s": "d4 g6 Nf3 Bg7 e4 d6 c3",
+     "z": [
+      "Das ist die Moderne Verteidigung.",
+      [
+       "Nf6",
+       "Dein Gegner: Sf6 greift den Bauern auf e4 an."
+      ],
+      "Dein Gegner droht Sxe4.",
+      "Du bist am Zug."
+     ]
+    },
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "d4 g6 Nf3 Bg7 e4 d6 c3 Nf6",
      "z": [
-      "Du bist am Zug.",
       [
        "Bg5",
-       "Das ist ein grober Fehler. Etwa jeder zehnte Spieler auf deiner Stufe zieht hier so.",
+       "Das ist ein grober Fehler. Der Bauer auf e4 bleibt ungedeckt stehen. Etwa jeder zehnte Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
        "Nxe4",
-       "Schwarz gewinnt einen Bauern. Danach stehst du leicht schlechter."
+       "Dein Gegner: Sxe4 schlägt den Bauern auf e4 und greift den Läufer auf g5 an. Dein Gegner gewinnt einen Bauern. Danach stehst du leicht schlechter.",
+       {
+        "m": "!"
+       }
       ]
      ]
     },
@@ -513,14 +671,17 @@
      "z": [
       [
        "Be3",
-       "Auch dieser Zug ist ein grober Fehler. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
+       "Auch dieser Zug ist ein grober Fehler. Der Bauer auf e4 bleibt ungedeckt stehen. Etwa jeder vierzigste Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
        "Nxe4",
-       "Das Ergebnis ist dasselbe. Danach stehst du leicht schlechter."
+       "Dein Gegner: Sxe4 schlägt den Bauern auf e4. Das Ergebnis ist dasselbe. Danach stehst du leicht schlechter.",
+       {
+        "m": "!"
+       }
       ]
      ]
     },
@@ -530,7 +691,7 @@
      "z": [
       [
        "Bd3",
-       "Richtig ist dieser Zug. Danach ist die Stellung ausgeglichen.",
+       "Dein Zug: Ld3 deckt den Bauern auf e4. Richtig ist dieser Zug. Danach ist die Stellung ausgeglichen.",
        {
         "a": "f1d3"
        }
@@ -543,7 +704,7 @@
      "z": [
       [
        "",
-       "Prüf vor jedem Zug, was der Gegner danach schlagen kann.",
+       "Greift dein Gegner etwas an, deck es oder bring es in Sicherheit, bevor du etwas anderes spielst.",
        {
         "a": "f6e4r"
        }
@@ -580,17 +741,28 @@
    "gruppe": "Londoner System (Weiß)",
    "side": "w",
    "art": "verwerten",
-   "titel": "Damenbauernspiel: Mit dem Schlag auf d5 einen Bauern gewinnen (2)",
-   "kurz": "Weiß gewinnt einen Bauern",
+   "titel": "Damenbauernspiel: Nach dem Damenzug nach e7 mit dem Schlag auf d5 einen Bauern gewinnen",
+   "kurz": "Du gewinnst einen Bauern",
    "teile": [
+    {
+     "k": "Die Lage",
+     "s": "d4 d5 Bf4 Nc6 e3 f6 Nf3 e5 dxe5 fxe5 Nxe5 Nxe5",
+     "z": [
+      "Das ist das Damenbauernspiel.",
+      [
+       "Bxe5",
+       "Dein Zug: Lxe5 schlägt den Springer auf e5."
+      ],
+      "Dein Gegner ist am Zug."
+     ]
+    },
     {
      "k": "Der Fehler des Gegners",
      "s": "d4 d5 Bf4 Nc6 e3 f6 Nf3 e5 dxe5 fxe5 Nxe5 Nxe5 Bxe5",
      "z": [
-      "Dein Gegner ist am Zug.",
       [
        "Qe7",
-       "Das ist ein grober Fehler. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
+       "Das ist ein grober Fehler. Der Zug nimmt dem Bauern auf d5 die Deckung. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
@@ -602,7 +774,10 @@
      "z": [
       [
        "Qxd5",
-       "Weiß gewinnt einen Bauern. Danach stehst du deutlich besser."
+       "Dein Zug: Dxd5 schlägt den Bauern auf d5. Du gewinnst einen Bauern. Danach stehst du deutlich besser.",
+       {
+        "m": "!"
+       }
       ]
      ]
     },
@@ -612,7 +787,7 @@
      "z": [
       [
        "Bd6",
-       "Auch dieser Zug ist ein grober Fehler. Etwa jeder achte Spieler auf deiner Stufe zieht hier so.",
+       "Auch dieser Zug ist ein grober Fehler. Der Zug übersieht Lxg7. Etwa jeder achte Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
@@ -623,8 +798,19 @@
      "k": "So nutzt du den Fehler",
      "z": [
       [
-       "Bxg7 Nf6 Bxh8",
-       "Weiß gewinnt einen Turm und einen Bauern. Danach stehst du deutlich besser."
+       "Bxg7",
+       "Dein Zug: Lxg7 schlägt den Bauern auf g7 und greift den Turm auf h8 an.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "Nf6",
+       "Dein Gegner: Sf6 deckt den Bauern auf d5."
+      ],
+      [
+       "Bxh8",
+       "Dein Zug: Lxh8 schlägt den Turm auf h8. Du gewinnst einen Turm und einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -634,7 +820,7 @@
      "z": [
       [
        "Ne7",
-       "Auch dieser Zug ist ein grober Fehler. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
+       "Auch dieser Zug ist ein grober Fehler. Der Zug übersieht Dh5+. Etwa jeder dreißigste Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
@@ -645,8 +831,35 @@
      "k": "So nutzt du den Fehler",
      "z": [
       [
-       "Qh5+ Ng6 Bd3 Qe7 Bxg6+ hxg6 Qxg6+",
-       "Weiß gewinnt einen Springer und einen Bauern für einen Läufer. Danach stehst du deutlich besser."
+       "Qh5+",
+       "Dein Zug: Dh5+ gibt Schach.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "Ng6",
+       "Dein Gegner: Sg6 greift den Läufer auf e5 an."
+      ],
+      [
+       "Bd3",
+       "Dein Zug: Ld3 greift den Springer auf g6 an."
+      ],
+      [
+       "Qe7",
+       "Dein Gegner: De7 greift den Läufer auf e5 an."
+      ],
+      [
+       "Bxg6+",
+       "Dein Zug: Lxg6+ gibt Schach und schlägt den Springer auf g6."
+      ],
+      [
+       "hxg6",
+       "Dein Gegner: hxg6 schlägt den Läufer auf g6 und greift die Dame auf h5 an."
+      ],
+      [
+       "Qxg6+",
+       "Dein Zug: Dxg6+ gibt Schach und schlägt den Bauern auf g6. Du gewinnst einen Springer und einen Bauern für einen Läufer. Danach stehst du deutlich besser."
       ]
      ]
     },
@@ -656,7 +869,7 @@
      "z": [
       [
        "",
-       "Nach einem Fehler des Gegners such zuerst nach Schlagzügen.",
+       "Schau vor jedem Zug, welche Figur des Gegners ungedeckt ist.",
        {
         "a": "d1d5"
        }

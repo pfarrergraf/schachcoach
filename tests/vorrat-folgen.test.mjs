@@ -3,7 +3,7 @@
 // neu erzeugen lässt (ändert sich das Paket oder kommt eine Folge in folgen.js dazu: node tools/vorrat.mjs folgen <system>).
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {Chess} from '../chess.js';import {bilder} from '../folgen.js';import {LESSONS} from '../lessons.js';
-import {folgenPaket,pruefeFolgen,vorhandeneFolgen,zeichen,haeufig,HAEUFIG,schnitt,motiv,FS,MERK,SYSTEME} from '../tools/vorrat.mjs';
+import {folgenPaket,pruefeFolgen,vorhandeneFolgen,zeichen,haeufig,HAEUFIG,schnitt,motiv,FS,MERKSAETZE,SYSTEME} from '../tools/vorrat.mjs';
 const ordner=new URL('../vorrat/',import.meta.url),J=f=>JSON.parse(fs.readFileSync(new URL(f,ordner),'utf8'));
 const dateien=fs.existsSync(ordner)?fs.readdirSync(ordner).filter(f=>f.endsWith('-folgen.json')):[];
 const vorhanden=await vorhandeneFolgen(),namen=JSON.parse(fs.readFileSync(new URL('../openings.json',import.meta.url),'utf8'));
@@ -17,7 +17,7 @@ for(const f of dateien)test(f+': passt zum Paket, spielbar, neu erzeugt gleich',
  assert.deepEqual(folgenPaket(P,vorhanden,namen).F,F,'veraltet: node tools/vorrat.mjs folgen '+F.id);
  assert.equal(new Set(F.folgen.map(x=>x.id)).size,F.folgen.length);
  for(const x of F.folgen){assert.equal(x.gruppe,F.gruppe);assert.equal(x.side,P.seite);const B=bilder(x);
-  assert.ok(B.some(b=>b.k=='Merksatz'),x.id);assert.ok(B.some(b=>b.k=='Hier darfst du nicht hineintappen'||b.k=='So nutzt du den Fehler'),x.id);
+  assert.ok(B.filter(b=>b.k=='Merksatz').length<=1,x.id);assert.ok(B.some(b=>b.k=='Hier darfst du nicht hineintappen'||b.k=='So nutzt du den Fehler'),x.id);
   for(const b of B)for(const[a,z]of b.a){assert.match(a+z,/^([a-h][1-8]){2}$/);assert.notEqual(a,z)}
   // kein Fehlerzug, den eine vorhandene Folge schon zeigt
   for(const y of x.q.z)assert.ok(!vorhanden.has(x.q.e+' '+y.m),x.id+' doppelt: '+y.m)}});
@@ -50,7 +50,7 @@ test('Schnitt: nach dem größten Gewinn, solange geschlagen wird; Matt beendet;
  assert.deepEqual(m.L,['Bxc3','Qxc3','Qc1#']);assert.equal(m.erg.art,'matt');assert.equal(motiv(c,'Bxc3',m.erg),'matt');
  assert.equal(motiv(a,'Qxb2',r.erg),'schlaegt')});
 
-test('feste Sätze ohne Person und ohne Zugschrift',()=>{const alle=[...Object.values(FS),...HAEUFIG,...Object.values(MERK).flatMap(Object.values)];
+test('feste Sätze ohne Person und ohne Zugschrift',()=>{const alle=[...Object.values(FS).flatMap(x=>typeof x=='string'?x:Object.values(x)),...HAEUFIG,...MERKSAETZE];
  for(const t of alle){assert.ok(!/(?<![\wäöü])(?:[NBQR][a-h]?[1-8]?x?[a-h][1-8]|O-O)/.test(t),t);assert.ok(!/(?:^|[.!?:;] )(Er|Ihm|Ihn) /.test(t),t)}});
 
 test('Wächter: richtiger Zug muss bester oder gleich gut sein, ausgelassene Chance belegt',()=>{const F0=J('london-folgen.json'),P=J('london.json');

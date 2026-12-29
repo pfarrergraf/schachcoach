@@ -27,21 +27,25 @@ test('jede Folge läuft in der App durch (Fo.zeige) und spricht jeden Satz',asyn
 test('Titel sagen, was man lernt: eindeutig je Eröffnung, ohne Zugschrift und Zeichen; Sätze ohne Leerlauf und ohne Wiederholung',()=>{
  for(const P of PAKETE){const t=P.folgen.map(f=>f.titel);assert.equal(new Set(t).size,t.length,P.id)}
  for(const F of ALLE){assert.doesNotMatch(F.titel,/(?<![\wäöü])(?:[NBQRKSLTD][a-h]?[1-8]?x?[a-h][1-8]|O-O)|[!?]|Vorsicht im|im \d+\. Zug$/,F.titel);
-  assert.match(F.titel,/: (Das Schach auf|Der Schlag auf|Der Zug nach|Mit Schach auf|Mit dem Schlag auf|Mit dem Zug nach|Dieser Fehler|Nach dem Fehler)/,F.titel);
+  assert.match(F.titel,/: (Das Schach auf|Der Schlag auf|Der Zug nach|Mit Schach auf|Mit dem Schlag auf|Mit dem Zug nach|Dieser Fehler|Nach dem Fehler|Nach (dem \p{L}+(zug nach|schlag auf) [a-h][1-8]|der Rochade) )/u,F.titel);
+  assert.doesNotMatch(F.titel,/\(\d+\)/,F.id+': Titel mit Nummer (BE.36 f)');
   const T=bilder(F).filter(b=>b.text).map(b=>b.text);assert.equal(new Set(T).size,T.length,F.id+': Satz doppelt');
   assert.ok(!T.includes('Schau dir diese Stellung genau an.'),F.id);
-  for(const s of T.filter(s=>/gewinnt|Ergebnis/.test(s)))assert.match(s,/ Danach (stehst du|ist die)/,F.id+': Lage nach der Strafe')}
+  for(const s of T.filter(s=>/gewinnst?|Ergebnis/.test(s)))assert.match(s,/ Danach (stehst du|ist die)/,F.id+': Lage nach der Strafe')}
  // ein Ergebnis, das der Fehler davor schon hatte, steht nicht noch einmal da
- for(const F of ALLE){const E=F.teile.flatMap(t=>t.z).filter(Array.isArray).map(z=>z[1]).filter(s=>/gewinnt/.test(s)).map(s=>s.split('. Danach')[0]);
+ for(const F of ALLE){const E=F.teile.flatMap(t=>t.z).filter(Array.isArray).map(z=>z[1]).filter(s=>/(Du gewinnst|Dein Gegner gewinnt)/.test(s)).map(s=>s.split('. Danach')[0].replace(/^.*?(Du gewinnst|Dein Gegner gewinnt)/,'$1'));
   for(let i=1;i<E.length;i++)assert.notEqual(E[i],E[i-1],F.id)}});
 
 test('„Selbst üben“ nur, wo die Folge eine Abzweigung hat (falleAusFolge mit ab)',()=>{const D=J('repertoire.json'),baum={weiss:Bm.baum(D,'weiss'),schwarz:Bm.baum(D,'schwarz')};
- let mit=0,ohne=0;for(const F of ALLE){const f=Co.falleAusFolge(F,baum);if(f?.ab!=null){mit++;assert.ok(f.ab<=f.pfad.length,F.id)}else ohne++}
- assert.ok(mit>=10&&ohne>=1,`mit ${mit}, ohne ${ohne}`);
+ // BE.36 (e): mit „!“ am ersten Zug der Strafe auch beim Fehler des Gegners; ohne Runde bleibt nur die Folge, deren richtiger Zug nicht im Repertoire steht
+ const ohne=[];for(const F of ALLE){const f=Co.falleAusFolge(F,baum);if(f?.ab!=null)assert.ok(f.ab<=f.pfad.length,F.id);else ohne.push(F.id)}
+ assert.deepEqual(ohne,['vr-london-1']);
+ for(const F of ALLE.filter(F=>F.art=='verwerten'))assert.equal(Co.falleAusFolge(F,baum).quelle,'folge',F.id);
  assert.match(app,/if\(vr&&fa===undefined\)\{fa=Co\.falleAusFolge\(F,\{weiss:await baumHol\('weiss'\),schwarz:await baumHol\('schwarz'\)\}\);alive\(\);if\(fa\?\.ab==null\)fa=null\}/);
  assert.match(app,/\(!vr\|\|fa\)&&\['Selbst üben','k',!N\]/,'ohne Abzweigung fehlt der Knopf');
  assert.match(app,/const f=vr\?fa:Co\.falleAusFolge/,'kein Rückfall auf den Koffer für Vorrat-Folgen');
- assert.match(app,/vtKnopf\(\{folge:F\.id\}\)/,'„Möchtest du mehr wissen?“ nur mit Eintrag in vertiefung.json')});
+ assert.match(app,/vtKnopf\(\{folge:F\.id,fens:vr\?vrFens\(F\):null\}\)/,'„Möchtest du mehr wissen?“ nur mit Eintrag in vertiefung.json');
+ assert.match(app,/const E=Vt\.fuer\(d,q\)\[0\]\?\.\[1\]\|\|q\.fens\?\.map\(f=>Vt\.eintrag\(d,f\)\)\.find\(Boolean\)/,'Vorrat-Folge: Eintrag zur Stellung')});
 
 test('Laden erst beim Öffnen der Eröffnung, danach offline aus sc-vorrat',()=>{const sw=datei('sw.js'),F=eval(sw.match(/F=(\[.*?\]);\n/s)[1]);
  assert.ok(!F.some(f=>f.startsWith('vorrat/')),'nicht vorab');

@@ -10,23 +10,46 @@
    "side": "b",
    "art": "fehler",
    "titel": "Slawisch: Der Schlag auf c4 kostet einen Bauern",
-   "kurz": "Weiß gewinnt einen Bauern",
+   "kurz": "Dein Gegner gewinnt einen Bauern",
    "teile": [
+    {
+     "k": "Die Lage",
+     "s": "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4",
+     "z": [
+      "Das ist Slawisch.",
+      [
+       "e4",
+       "Dein Gegner: e4 greift mit dem Läufer auf f1 den Bauern auf c4 an."
+      ],
+      "Dein Gegner droht Lxc4.",
+      "Du bist am Zug."
+     ]
+    },
     {
      "k": "Hier darfst du nicht hineintappen",
      "s": "d4 d5 c4 c6 Nc3 Nf6 Nf3 dxc4 e4",
      "z": [
-      "Du bist am Zug.",
       [
        "e6",
-       "Das ist ein Fehler. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
+       "Das ist ein Fehler. Der Bauer auf c4 bleibt ungedeckt stehen. Etwa jeder sechste Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "?"
        }
       ],
       [
-       "e5 Nd5 Bxc4",
-       "Weiß gewinnt einen Bauern. Danach stehst du deutlich schlechter."
+       "e5",
+       "Dein Gegner: e5 greift den Springer auf f6 an.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "Nd5",
+       "Dein Zug: Sd5 greift den Springer auf c3 an."
+      ],
+      [
+       "Bxc4",
+       "Dein Gegner: Lxc4 schlägt den Bauern auf c4 und greift den Springer auf d5 an. Dein Gegner gewinnt einen Bauern. Danach stehst du deutlich schlechter."
       ]
      ]
     },
@@ -36,14 +59,33 @@
      "z": [
       [
        "Be6",
-       "Das ist ein grober Fehler. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.",
+       "Das ist ein grober Fehler. Der Bauer auf c4 bleibt angegriffen. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.",
        {
         "m": "??"
        }
       ],
       [
-       "Ng5 Bg4 f3 Bc8 Bxc4",
-       "Das Ergebnis ist dasselbe. Danach stehst du deutlich schlechter."
+       "Ng5",
+       "Dein Gegner: Sg5 greift den Läufer auf e6 an.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "Bg4",
+       "Dein Zug: Lg4 greift die Dame auf d1 an."
+      ],
+      [
+       "f3",
+       "Dein Gegner: f3 greift den Läufer auf g4 an."
+      ],
+      [
+       "Bc8",
+       "Dein Zug: Lc8 bringt den Läufer von g4 in Sicherheit."
+      ],
+      [
+       "Bxc4",
+       "Dein Gegner: Lxc4 schlägt den Bauern auf c4. Das Ergebnis ist dasselbe. Danach stehst du deutlich schlechter."
       ]
      ]
     },
@@ -53,7 +95,7 @@
      "z": [
       [
        "b5",
-       "Richtig ist dieser Zug aus deinem Repertoire. Danach ist die Stellung ausgeglichen.",
+       "Dein Zug: b5 deckt den Bauern auf c4. Richtig ist dieser Zug aus deinem Repertoire. Danach ist die Stellung ausgeglichen.",
        {
         "a": "b7b5"
        }
@@ -66,7 +108,7 @@
      "z": [
       [
        "",
-       "Prüf vor jedem Zug, welche Figuren der Gegner danach angreifen kann.",
+       "Greift dein Gegner etwas an, deck es oder bring es in Sicherheit, bevor du etwas anderes spielst.",
        {
         "a": "e4e5r"
        }
