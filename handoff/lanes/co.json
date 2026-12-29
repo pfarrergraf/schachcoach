@@ -1,7 +1,7 @@
 {
  "lane": "co",
- "ready": "4f105c1",
- "ready_base": "6ec798a",
+ "ready": "25ddce8",
+ "ready_base": "3519a95",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -11,11 +11,11 @@
  "questions": [
   {
    "id": "co-q5",
-   "text": "CO.10 (d) Vertiefung bei 390×760: Verlauf 142 px statt 180 (bei 844: 226, alle anderen Abläufe 207–210 bzw. 291–294). Es füllt die Frage der Vertiefung (drei Zeilen, 85 px bei 16 px Schrift), die Zeile #line (25) und die Knöpfe (66). Möglich: (1) so annehmen, (2) Fragen der Vertiefung kürzen (Spur vt), (3) Brett unter 844 Höhe kleiner (z. B. Breite min(100vw, 46dvh): bei 760 352 statt 390 px, gilt für alle Abläufe). Ohne Antwort bleibt CO.10 offen; der Stand ist bereit.",
+   "text": "CO.10 (d) Vertiefung (vt, mehrWissen) bei 390×760: Verlauf 142 px statt 180 (bei 844: 226, Coach-Partie auch mit allen CO.5-Angeboten offen, Fallen-Runde, Kofferpacken, Sparring: 207–210 bzw. 291–294). Es füllt die Frage der Vertiefung (drei Zeilen, 85 px bei 16 px Schrift), die Zeile #line (25) und die Knöpfe (66). Möglich: (1) so annehmen, (2) Fragen der Vertiefung kürzen (Spur vt), (3) Brett unter 844 Höhe kleiner (z. B. Breite min(100vw, 46dvh): bei 760 352 statt 390 px, gilt für alle Abläufe). Ohne Antwort bleibt CO.10 offen; der Stand ist bereit.",
    "since": "2026-12-29"
   }
  ],
- "next": "CO.10 bereit (4f105c1), Häkchen offen bis co-q5 beantwortet ist. Danach Häkchen in TASKS.md setzen oder die gewählte Maßnahme bauen; Messung: Server im Worktree python3 -m http.server 8981 --bind 127.0.0.1, dann node /tmp/co7/vt.mjs 760 (und alle.mjs <coach|fallen|koffer|sparring> <844|760>), Zahlen in lanes/status/co.md Abschnitt CO.10.",
+ "next": "CO.10 bereit (25ddce8), Häkchen offen bis co-q5 beantwortet ist. Danach Häkchen in TASKS.md setzen oder die gewählte Maßnahme bauen; Messung: Server im Worktree python3 -m http.server 8981 --bind 127.0.0.1, dann node /tmp/co7/vt.mjs 760 (und alle.mjs <coach|fallen|koffer|sparring> <844|760>), Zahlen in lanes/status/co.md Abschnitt CO.10.",
  "round": {
   "turns": 120,
   "minutes": 150,
