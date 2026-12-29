@@ -324,8 +324,23 @@ Browser geprüft: Der Ablauf und die Knöpfe des kleinen Spiels sind unveränder
   (Stufe 6 ist keine Probe mehr). Satzliste: `festeSaetze(…, [6])` liefert die Sätze der Stufe 6; tools/stimme.mjs nimmt bisher nur
   0 bis 5 (wiring). Browserprüfung kommt mit (b) bis (d) zusammen. Gate nach Merge von main: 1402 bestanden, 0 fehlgeschlagen; check ok.
 
+## KZ.12 (29.12., Antwort kz-kz12): Zugang finden und wechseln
+
+- Erledigt in b65d8bd, bereit. `zugang.js`: Zeichen oben links (`#zug` in index.html, `Zu.kopf()` aus `tab()`), nur auf der Startseite
+  und erst ab zwei Zugängen, auf der Bühne ausgeblendet, auch im Kinderzugang sichtbar. Antippen: „Wer spielt?“ abbrechbar
+  (Abbrechen, Zurück-Taste, Rand). Hürde wie bisher nur beim Wechsel aus einem Kinderzugang zu einem Erwachsenen (`huerdeNoetig`);
+  Kind → Kind ohne Hürde (Annahme: „weiter“ = die Regel aus KZ.1 bleibt).
+- Formular: oben „Abbrechen“; mit Namen bzw. Änderung erst „„Kind A“ nicht anlegen?“ (Weiter bearbeiten / Nicht anlegen), auch über
+  Zurück-Taste und Rand. Leerer Name: `aria-invalid`, Hinweis `#zg-nh` direkt unter dem Feld, Fokus.
+- Nach dem Anlegen: „Kind A ist angelegt. Jetzt öffnen?“, „Jetzt öffnen“ (Hauptknopf), „Später“, Satz `Zu.WECHSELN`. „Später“, Rand,
+  Zurück-Taste schließen; Zugang bleibt, Einstellungen schließen mit, Startseite zeigt `.zg-hinweis` (nur für die Sitzung, bis zum
+  nächsten Seitenwechsel). Fenster räumen am `close`-Ereignis auf (Chrome lässt ein zweites Escape nicht mehr abbrechen).
+- Einstellungen: „Zugänge“ ganz oben, je Zugang eine Zeile mit „Jetzt“ bzw. „Wechseln“, dazu „Weiteren Zugang anlegen“ und
+  „Zugänge verwalten“. CSS in style.css (kinder.css verlangt ab KZ.2 56 px, der Kopf hat 44 px).
+- Tests: tests/kz12.test.mjs (Gate). Browser tests/kz12-sicht.mjs, 412×790 mit Berührung, hell und dunkel je 52/52. kz6-sicht grün.
+  tests/kz1-sicht.mjs ist schon seit KZ.2 veraltet (klickt `nav` im Kinderzugang, der die Navigation ausblendet), nicht von KZ.12.
+
 ## Nächster Schritt
 
-KZ.11 (b) Rätsel ist bereit (bf803f3): Kachel „Rätsel“, fünf Aufgaben am Stück aus kinder/aufgaben.json, nur Gelerntes,
-Schwierigkeit adaptiv, Karten r|… für falsch Gelöstes. Weiter mit (c) Tagesplan für den großen Knopf, dann (d) Partie mit Uhr,
-danach Browserprüfung für (a) bis (d) und KZ.11 abhaken.
+KZ.12 ist bereit (b65d8bd). Weiter mit KZ.11 (c) Tagesplan für den großen Knopf (Hinweise im Beiblatt unter `next`), dann (d) Partie
+mit Uhr, danach Browserprüfung für (a) bis (d) und KZ.11 abhaken.
