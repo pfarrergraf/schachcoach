@@ -7,13 +7,13 @@ class Stop extends Error{}
 const T=k8=>({k8}),F='4k3/8/8/8/8/8/8/R3K3 w - - 0 1',STAND=JSON.stringify({v:1,einstieg:'nein',pruefung:null,stufe:0,fertig:{}});
 const lekt=schritte=>({id:'t-9',stufe:0,thema:'wert',titel:T('Probe'),ziel:T('Du zählst Werte.'),schritte});
 function buehne(schritte,zuege){const S={STUFEN:[{id:0,titel:T('Probe'),themen:['wert']}],lektionen:s=>s===0?[lekt(schritte)]:[]};
- const log={ask:[],say:[],kl:[],fens:[],arrows:[],hints:[],acts:[]};let knoepfe=[],zug=null;const st=speicher({[Zu.sk(K.STAND)]:STAND});
+ const log={ask:[],askKl:[],say:[],kl:[],fens:[],arrows:[],hints:[],acts:[]};let knoepfe=[],zug=null;const st=speicher({[Zu.sk(K.STAND)]:STAND});
  const B={el:{addEventListener:(t,f)=>{B.tip=f},removeEventListener:()=>{B.tip=null}},set(fen){B.fen=fen;log.fens.push(fen)},arrows:l=>log.arrows.push(l),hint:l=>log.hints.push(l),at:e=>e.sq,draw(){},can:null};
  const druecke=t=>{const k=knoepfe.find(x=>x[0]===t);assert.ok(k,'Knopf fehlt: '+t+' in '+knoepfe.map(x=>x[0]));k[1]()};
  const kind=()=>{const w=zuege.shift();assert.ok(w!==undefined,'keine Antwort mehr vorgesehen: '+log.ask.at(-1));
   if(w==='fertig')return druecke(L.KNOPF.beenden);if(w.san)return zug({m:{san:w.san}});
   if(w.felder){for(const sq of w.felder)B.tip({sq,preventDefault(){}});return druecke(L.KNOPF.pruefen)}return knoepfe[w.wahl][1]()};
- const c={B,say:(t,k)=>{log.say.push(t);log.kl.push(k)},ask:(t,_,v)=>log.ask.push(String(t).replace(/\u00a0/g,' ')),pause:async()=>{},alive:()=>{},tab:()=>{},start:(t,fn)=>fn(),
+ const c={B,say:(t,k)=>{log.say.push(t);log.kl.push(k)},ask:(t,k,v)=>{log.askKl.push(k||'');log.ask.push(String(t).replace(/\u00a0/g,' '))},pause:async()=>{},alive:()=>{},tab:()=>{},start:(t,fn)=>fn(),
   acts:l=>{knoepfe=l.filter(Boolean);log.acts.push(knoepfe.map(x=>x[0]));if(knoepfe.some(x=>x[0]===L.KNOPF.spaeter||x[0]===L.KNOPF.beenden))setTimeout(kind,0)},
   input:()=>new Promise(r=>{zug=r}),choose:async l=>l.find(x=>x[2])?.[1]??l[0][1]};
  return{h:{app:()=>c,S,gruppe:'k8',st,rate:()=>1,jetzt:()=>Date.UTC(2026,11,29,9),rng:()=>0,seite:()=>{}},log}}
@@ -57,6 +57,7 @@ test('KZ.9 (d) kleines Spiel: nach jedem Schlag, was gewonnen oder verloren ist;
  assert.ok(s.includes('Du hast 8 Punkte geholt: einen Turm und einen Springer. Verloren hast du 9 Punkte: eine Dame.'),s.join(' | '));
  assert.ok(s.includes(L.SSATZ.besser),'die Dame zu behalten war deutlich besser');
  assert.ok(b.log.arrows.some(a=>a.length===1&&a[0][0]==='d5'&&a[0][1]!=='c6'),'Pfeil: die Dame zieht woanders hin '+JSON.stringify(b.log.arrows.at(-1)));
+ const kl=b.log.askKl.filter((_,i)=>b.log.ask[i].includes('Geholt:'));assert.equal(kl[0],'','das Ziel wird zu Beginn gezeigt');assert.ok(kl.length>1&&kl.slice(1).every(k=>k==='stat'),'danach ändert sich nur der Zähler, keine neue Vorführung');
  assert.ok(b.log.acts.some(k=>k.length===1&&k[0]===L.KNOPF.beenden),'im Spiel nur „Spiel beenden“')});
 
 test('KZ.9 (d) verpasster Schlag: der bessere Zug als Pfeil; ohne Schlag ein ehrlicher Satz',async()=>{

@@ -624,7 +624,8 @@ echten auf main liegen. Änderungen an der Form nur, wenn nötig, und dann hier 
 - `kinder/pruefung.js` (KL): `start({gruppe})` → Zustand; `naechste(z)` → `{id, thema, art, fen, text, ziel, hilfe}` oder
   `null`; `antwort(z, {ok, tipp, sek})` → Zustand; `ergebnis(z)` → `{stufe, kann:[thema], ueben:[thema], satz}`.
 - `kinder/stufen.js` (KL): `STUFEN` `[{id, titel, themen}]`; `lektionen(stufe, gruppe)` → `[{id, stufe, thema, titel, ziel,
-  schritte}]`; Schritt `{art:'zeig'|'zusammen'|'allein'|'spiel', fen, seite, text, zuege?, pfeile?, felder?, ziel?, hilfe?}`.
+  schritte}]`; Schritt `{art:'zeig'|'zusammen'|'allein'|'spiel', fen, seite, text, zuege?, pfeile?, felder?, ziel?, hilfe?,
+  aufgabe?:'zug'|'felder'|'wahl', wahl?:[Text], warum?}` (docs/kinder.md, Abschnitt Lektion).
   `art` einer Aufgabe: `zug` (ziel = erlaubte SAN), `felder` (ziel = Felder zum Antippen), `wahl` (ziel = Index).
 - `kinder/gegner.js` (KG): `zug(fen, {staerke:1..8, rng, rechne})` → UCI; `anpassen(staerke, ergebnis)` → Stärke;
   `warnung(fen, uci)` → `null` oder `{art, felder, text}` (vor groben Fehlern des Kindes).
