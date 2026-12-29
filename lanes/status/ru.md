@@ -200,8 +200,32 @@ check.mjs in Ordnung). `ready` = f34ee8834a.
 - Alle Leser von `y` im Protokoll sind abgesichert (`kp` hat Vorrang, sonst `try`), `stand.tg` wird in der App nicht nach Arten beschriftet.
 - Tests `tests/ru5.test.mjs` (13). Im Browser noch nicht geprüft.
 
+## RU.6: Hörbar (`unterschied.js`, `baum.js`, `tests/ru6.test.mjs`)
+
+- **Form der Sätze:** Die Stimme (voice.js `segments`) setzt nur „Zug, dann fester Rest“ oder „fester Satz:“ + Zug zusammen; ein Zug in der
+  Satzmitte bleibt stumm. Umgestellt: `Gesucht war: {zug}.`, `Gesucht ist: {zug}.`, `Hier/Dort spielst du: {zug}.`, `Ähnliche Stellung,
+  dort spielst du: {zug}.`, `Dann kommt: {zug}.`, `Er spielt: {zug}.`, `Du spielst: {zug}.`, `{zug} lässt du damit zu.`,
+  `{zug} war sein letzter Zug.`, `Sein letzter Zug: {zug} {teil}.`, `{zug} geht hier auch. Das Muster ist aber: {soll}.`
+  `Es folgt {folge}.` (mehrere Züge in einem Satz) ist weg; die Folge zeigt das Brett mit Spieler je Zug (er wurde ohnehin nie gesagt).
+- **Liste:** `Ur.RU6_SAETZE(D, R)` (D = unterschied.json, R = repertoire.json) = Bausteine aus `ru6Texte`: alle Vorlagen, die Abstände
+  `kostet hier 0,3 … 9,9 Bauern` (Urteil der Engine, live), je Karte Text, Zugfolge mit Gründen und „Unterschied zeigen“, je Stellung
+  Merkmal, jetzt, Unterschied in beide Richtungen (max 1 und 3), Verwechslung mit Grund, Ergebnis und erstem Zug der Folge (nur der wird
+  mit Satz gesagt). Zerlegt wie die Stimme: Zug am Satzanfang ab, sonst ganzer Satz. Heute **3568 Bausteine, 174 326 Zeichen, ~30 s**.
+  Die meisten sind Unterschied-Sätze („Sein Bauer steht auf … statt auf …“) aus den Daten. Nach jeder neuen repertoire.json oder
+  unterschied.json neu vertonen.
+- **Nicht in der Liste (Annahme, eigene Schichten):** Widerlegung einer Engine-Folge auf der Musterkarte (`ctx.widerlege`, widerlegung.js)
+  und `erklaere`. Sparring-Zeile `baum.js` 331 („Gut, aber …“, „Gesucht war … (Zug n)“) bleibt stumm: BE.3 verlangt stummes `say()` im
+  Sparring, `tests/baum.test.mjs` prüft `/^say:Gesucht war /`.
+- `zwillingWahl`: Kopfzeilen in `Ur.ZW` (keine/offen/neu); „Die Daten … nicht geladen.“ als `Bm.ZW_OHNE` (wird gesagt, wenn unterschied.js
+  fehlt), in der Liste enthalten. `unterschied.js` importiert dafür `de` (explain.js) und `sentences`/`moveParts` (voice.js);
+  Reinheitstest in `tests/unterschied.test.mjs` entsprechend erweitert.
+- Test `tests/ru6.test.mjs` (5, ~22 s): Vorlagen ohne Zug in der Satzmitte; Liste eindeutig und jede Vorlage mit fünf Zugarten zerlegbar;
+  Musterkarte (richtig, Urteil, „auch“, Verwechslung, „Unterschied zeigen“), Hilfe (Tipp, Verwechslung mit Folge, kurzer Unterschied,
+  beide Farben), Zwillinge (falsch/richtig, Auswahl, ohne Daten): jeder `say`/`ask` mit Ton (drittes Argument nicht null) und aus Liste +
+  Zugansagen zusammensetzbar. Gegentest: alte Vorlage `Hier spielst du {zug}.` fällt durch.
+
 ## Nächster Schritt
 
-RU.6 (Hörbar: Liste aller festen Sätze aus RU.1 bis RU.5 für `tools/stimme.mjs`, Test ohne stummes drittes Argument), dann `ready`.
+RU.7 Ton-Lücken der ganzen App (`tools/ton-luecken.mjs` → `docs/ton-luecken.md`), dann RU.8 `docs/unterschied.md`.
 Offen im Browser (Port 8977): „Ähnliche Stellungen unterscheiden“ einmal durchspielen, Kofferpacken mit den neuen Namen und erste
 Zugkarte prüfen (`tests/ru4-sicht.mjs` erweitern, „Überspringen“ der zg-Vorführung klicken), Ladezeit vor der ersten Zugkarte messen.
