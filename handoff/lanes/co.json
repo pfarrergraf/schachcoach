@@ -1,7 +1,7 @@
 {
   "lane": "co",
-  "ready": "344535a",
-  "ready_base": "0648031",
+  "ready": "18402b4",
+  "ready_base": "cfb73c0",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -9,10 +9,10 @@
     "optional – tests/te.test.mjs TE.10 (Spur te) und sw.js: coachpartie.js lädt warum.js erst bei Bedarf (import() nur mit quellen.warum), TE.10 bleibt grün; offline fehlen nach einem Fassungswechsel nur die Gründe aus warum.js. Wer das will: TE.10 lockern und 'warum.js' in die sw.js-Liste F (1 Zeile Test, 1 Eintrag)."
   ],
   "questions": [],
-  "next": "CO.6 Lernstand und Abwechslung (TASKS.md CO.6): gesehene und bestandene Varianten merken über vorhandene Karten (lernen.js/kette.js ansehen, wie Kofferpacken Karten führt; abschluss().karten = z|<epd>|<SAN> und abschluss().gesehen = schluessel(fen,SAN) aus coachpartie.js runde, fallenLauf liefert bestanden je Variante), Ungesehenes zuerst (opt.gesehen an coachLauf/fallenLauf aus dem Lernstand statt nur aus dem Lauf), Verfehltes kommt als Karte wieder, je System Übersicht „8 von 14 Varianten gesehen, 5 sicher“ (Zahl der Varianten: Gegnerzüge mit Anteil im Baum/Vorrat des Systems – festlegen und begründen); Heute-Baustein heuteItems: 'fällig' dann aus dem eigenen Lernstand statt Kofferpacken. Antwortart für docs/kompetenz.md unter wiring. app.js liegt in KERN (TE.7, 200 kB fest): dort nur Zeichen, Logik in coachpartie*.js. Danach CO.7 Browserprüfung (python3 -m http.server 8981 --bind 127.0.0.1, Playwright aus ~/.npm/_npx/fd3bca3c548369c0/node_modules, 390×844; dabei die CO.5-Zeile nach jedem Zug prüfen: Klick „Weiter“ je Zug zumutbar?), CO.8 Doku (docs/coachpartie.md inkl. CO.5-Sätze). Vor ready main hereinholen; bei tests/te.test.mjs Fassung von main.",
+  "next": "CO.6 Lernstand und Abwechslung (TASKS.md CO.6): gesehene und bestandene Varianten merken über vorhandene Karten (lernen.js/kette.js ansehen, wie Kofferpacken Karten führt; abschluss().karten = z|<epd>|<SAN> und abschluss().gesehen = schluessel(fen,SAN) aus coachpartie.js runde, fallenLauf liefert bestanden je Variante), Ungesehenes zuerst (opt.gesehen an coachLauf/fallenLauf aus dem Lernstand statt nur aus dem Lauf), Verfehltes kommt als Karte wieder, je System Übersicht „8 von 14 Varianten gesehen, 5 sicher“ (Zahl der Varianten: Gegnerzüge mit Anteil im Baum/Vorrat des Systems – festlegen und begründen); Heute-Baustein heuteItems: 'fällig' dann aus dem eigenen Lernstand statt Kofferpacken. Antwortart für docs/kompetenz.md unter wiring. app.js liegt in KERN (TE.7, 200 kB fest): dort nur Zeichen, Logik in coachpartie*.js. Danach CO.7 Browserprüfung (python3 -m http.server 8981 --bind 127.0.0.1, Playwright aus ~/.npm/_npx/fd3bca3c548369c0/node_modules, 390×844; dabei die CO.5-Zeile nach jedem Zug prüfen: Klick „Weiter“ je Zug zumutbar?; die drei Sekunden gezielt an einer Stelle ohne Vorrat mit „Warum?“ messen, z. B. Italienisch), CO.8 Doku (docs/coachpartie.md inkl. CO.5-Sätze). Vor ready main hereinholen; bei tests/te.test.mjs Fassung von main.",
   "round": {
-    "turns": 45,
-    "minutes": 40,
+    "turns": 60,
+    "minutes": 55,
     "account": "c3"
   }
 }

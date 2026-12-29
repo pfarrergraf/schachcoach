@@ -71,8 +71,6 @@ Nicht als genannt zählen:
 
 Bewusst nicht gezeigt, mit Grund in der Liste:
 
-- **Frage einer Lektion vor dem eigenen Zug** („Welche Drohung kannst du gegen den Läufer aufstellen?“): Jedes Bild verriete
-  die Antwort. Der Tipp dazu zählt nicht als Ausnahme, denn Zeigen ist sein Zweck.
 - **Materialbilanz am Ende der Widerlegung** („Schwarz gewinnt die Dame.“): Die Folge wurde gerade vorgeführt, und die Figur ist
   geschlagen.
 
@@ -84,19 +82,38 @@ Nicht erfasst sind Texte, die erst zur Laufzeit entstehen, nämlich Taktik-Folge
 Mattbilder, Endspiele und Sparring. Ebenso fehlen Texte, die nicht über `say()` laufen: die Zusammenfassungen am Ende
 (`sumHTML`, `ernstHTML`) und die Zeile unter der Liste in `baum.js`. Für sie behauptet die Liste nichts.
 
-Offene Fälle bisher sind fast nur bestimmte Figuren ohne Feld, vor allem in den Tipps der Lektionen („Der Turm.“, „Der
-a-Bauer.“, „Greif den Springer an.“). Felder und Züge zeigt die Schicht schon überall. Nächster Schritt in `zeigen.js`:
-Eine bestimmte Figur bekommt eine Marke, wenn ihre Farbe aus dem Text oder aus dem Ablauf folgt und genau eine solche Figur
-passt. Im Tipp ist das die Seite am Zug, nach einem Zug der Gegner.
+Die Frage einer Lektion vor dem eigenen Zug ist keine Ausnahme mehr. Das Brett wartet dann auf den Zug des Lernenden, und
+die App zeigt Frage und Tipp durch `verdeckt()`: Züge dieser Seite und alles, was auf ihnen aufbaut, fallen weg. Eine Marke auf
+einer genannten Figur verrät nicht mehr als der Text. Das Werkzeug zählt Frage und Tipp deshalb ebenfalls verdeckt. Ein Tipp,
+der den gesuchten Zug nennt, ist damit offen, so wie er in der App erscheint.
+
+Bestimmte Figur ohne Feld (`zeigen.js`, ZG.10): „Der Turm.“, „Der a-Bauer.“, „Sein König steht in der Mitte.“, „Deine Dame“
+bekommen eine Marke, wenn die Farbe feststeht und genau eine Figur dieser Art und Farbe passt. Die Farbe ergibt sich so:
+
+- Aus dem Text: dein → eigene Seite; sein, ihr → Gegner (nicht, wenn Weiß oder Schwarz davor steht); weiße, schwarze.
+- Im Nominativ („Der Springer ist am Ziel.“) die Figur des letzten Zugs, wenn sie von dieser Art ist und der Zug der eigene
+  war. Im Tipp ist der letzte Zug der des Gegners. „Der Springer geht über den Rand.“ meint dort den eigenen Springer, nicht
+  den, der gerade gezogen hat.
+- Ein Satz nur aus der Figur („Der Turm.“) meint die eigene.
+
+Nichts bekommt eine Marke, wenn diese Bedingungen nicht greifen: ohne Farbe („Greif den Springer an.“), in der Mehrzahl, bei
+„der zweite Springer“ und wenn der Satz sagt, dass die Figur weg ist (gewonnen, verloren, geopfert, gegeben). Auch die einzige
+Figur ihrer Art bekommt ohne Farbe keine Marke: Nach „Schwarz gewinnt die Dame.“ steht nur noch die Dame des Gewinners, und
+sie wäre die falsche.
+
+Offen sind danach vor allem Tipps (371) und Fragen (304) der Lektionen mit einer Figur, von der zwei derselben Farbe auf dem
+Brett stehen („Der Springer geht über den Rand.“, „Der Läufer ist angegriffen. Wohin?“), und Ziele ohne Farbe. Nächster Schritt:
+Der Tipp-Aufruf übergibt den gesuchten Zug, und „Der Springer“ wird zur ziehenden Figur, wenn Art und Farbe passen. Das macht
+die erste Tippstufe zur zweiten („Diese Figur ist gefragt“) und ist deshalb eine bewusste Entscheidung.
 
 <!-- ohne:anfang -->
-Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 678 offene Texte, 254 bewusst nicht gezeigt.
+Stand 2026-12-29, `node tools/zeigen-abdeckung.mjs --ohne`: 773 offene Texte, 4 bewusst nicht gezeigt.
 
 | Übungsform | offen | bewusst nicht gezeigt | Beispiele (offen) |
 |---|--:|--:|---|
-| Lektion | 642 | 250 | „Ein Doppelschritt vor dem König.“ „Stell den Turm hinter deinen e-Bauern.“ „Der b-Bauer greift ihn an.“ |
+| Lektion | 744 | 0 | „Ein Doppelschritt vor dem König.“ „Der b-Bauer greift ihn an.“ „Greif den Läufer an.“ |
 | Warum | 1 | 0 | „Du hast die Dame gegen einen Läufer gewonnen. Bring den König in Sicherheit und tausche bei günstigem Materialverhältnis weitere Figuren.“ |
-| Kofferpacken | 34 | 0 | „Die Dame verhindert die schwarze Rochade.“ „Dein König steht in der Mitte unsicher; die lange Rochade bringt ihn weg und den Turm auf die d-Linie.“ „Du öffnest die h-Linie für deinen Turm.“ |
+| Kofferpacken | 27 | 0 | „Die Dame verhindert die schwarze Rochade.“ „Dein König steht in der Mitte unsicher; die lange Rochade bringt ihn weg und den Turm auf die d-Linie.“ „Du öffnest die h-Linie für deinen Turm.“ |
 | Repertoire | 0 | 0 | – |
 | Musterkarten | 0 | 0 | – |
 | Begleiter | 1 | 0 | „Nimm mit dem h-Bauern zurück. Dein Turm bekommt dadurch die halboffene h-Linie.“ |

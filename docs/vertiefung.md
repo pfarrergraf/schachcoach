@@ -61,6 +61,23 @@ danach zur nächsten Frage; die übrigen Zweige der höheren Ebenen spielt der A
   es erst, wenn der Weg beginnt (`vorrat.js` `lade`, offline über `sc-vorrat` in `sw.js`).
 - Die eigene Antwort ist der Zug des Baums (Repertoire, sonst der beste). Der Grund entsteht vom Brett (`satzZug` mit dem
   nächsten eigenen Zug des Baums); der Vorrat hat keine Gründe.
-- Abdeckung (29.12.): 12 von 20 Antworten der ersten Ebene haben eine zweite Ebene (Caro-Kann 5 von 5, Englund 3 von 5,
-  London 4 von 10). Bei den übrigen acht ist die Antwort der Vertiefung ein anderer Zug als der Repertoirezug im Vorrat, also
-  kennt der Vorrat die Stellung danach nicht. Liste und Frage dazu im Beiblatt der Spur.
+- Abdeckung: 20 von 20 Antworten der ersten Ebene haben eine zweite Ebene (vorher 12, siehe unten).
+
+### Repertoirezug als Antwort (vt-q1, Entscheidung 29.12.)
+
+Eine Stellung hat in der ganzen App eine Hauptantwort; sonst lernt man in „Mehr wissen“ etwas anderes als in Sparring und
+Kofferpacken. Darum ist die eigene Antwort auf einen Zug des Gegners der Repertoirezug des Vorrats (`Vt.repertoire`), wenn er
+dort bester, gleich gut oder spielbar ist (Art `b`, `g`, `s`), auch wenn Stockfish einen anderen Zug vorzieht. Das Werkzeug
+markiert solche Antworten mit `rep:1`; Folge und `cp` gelten dann nach dem Repertoirezug. Dieselbe Regel gilt für jeden eigenen
+Zug der Folge und der Verwertung (Werkzeug `linie`, Test „Eine Hauptantwort je Stellung“). Wer `antworten` liest (etwa die
+Coach-Partie): `staerker.zug` zählt ebenfalls als richtig.
+
+| Schwelle | Wert | Grund |
+|---|---|---|
+| stärkerer Zug nennen | mehr als 10 cp | Entscheidung vt-q1. Gemessen in `moegl` (eine MultiPV-Rechnung, Tiefe 18, alle Züge in derselben Suche, also vergleichbar; zwei getrennte Rechnungen auf Tiefe 22 streuen mehr als der Abstand). |
+
+Ist der Repertoirezug um mehr als das schlechter, steht der stärkere Zug unter `staerker` ({zug, d, b?}). Der Satz nennt Zug,
+Abstand in Worten und Grund („Noch etwas stärker: Sc3, um drei Zehntel Bauern. Sc3 entwickelt eine Figur.“; die Stimme spricht
+keine Ziffern). Wer den stärkeren Zug spielt, bekommt „Richtig.“ mit diesem Satz und keine Wiederholung. Stand der Rechnung
+(29.12.): acht Antworten sind Repertoirezüge, bei vier steht ein stärkerer Zug (Englund 2...Lc5: Sc3, 30 cp; 2...f6: e4,
+33 cp; London 2...c5 3.e3 Sf6: dxc5, 11 cp; London-Hauptlinie ...Sc6: c4, 19 cp).

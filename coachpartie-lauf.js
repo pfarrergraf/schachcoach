@@ -20,8 +20,9 @@ export const deText=(t,de)=>String(t).split('…').map(de).join('…');
 export async function mitVorrat(quellen,start,lade=vorratLaden){const P=await Promise.all(Co.vorratIds(start).map(id=>lade(id).catch(()=>null)));
  return{...quellen,...Co.vorratQuellen(P)}}
 // CO.4: Abschnitt „Üben“ der Gruppenseite (app.js): zuerst „Mit dem Coach spielen“ (data-cop -> fallen(system)), darunter k (das
-// Kofferpacken, „Linien festigen“); '' ohne System zur Gruppe und ohne k
-export const coachKnopf=(g,k='')=>{const id=Co.systemDerGruppe(g),b=id?`<button class="les kk" data-cop="${id}"><span class="tx"><b>Mit dem Coach spielen</b><small>Eine Partie ab dem ersten Zug. Der Coach ordnet jeden deiner Züge ein und antwortet wie echte Gegner.</small></span></button>`:'';
+// Kofferpacken, „Linien festigen“); '' ohne System zur Gruppe und ohne k. CO.6: mit dem Lernstand darunter die Übersicht des Systems
+// (gemerkt nach der letzten Runde, die Seite lädt weder Baum noch Vorrat)
+export const coachKnopf=(g,k='',stand=null)=>{const id=Co.systemDerGruppe(g),u=id&&Co.uebersichtVon(stand,id),b=id?`<button class="les kk" data-cop="${id}"><span class="tx"><b>Mit dem Coach spielen</b><small>Eine Partie ab dem ersten Zug. Der Coach ordnet jeden deiner Züge ein und antwortet wie echte Gegner.</small>${u?`<small class="co-u">${u.gesehen} von ${u.zahl} Varianten gesehen, ${u.sicher} sicher.</small>`:''}</span></button>`:'';
  return b||k?`<h3 class="sec">Üben</h3><div class="list">${b}${k}</div>`:''};
 export const KNOPF={nochEine:'Noch eine Runde',fertig:'Fertig',beenden:'Runde beenden',zurueck:'Zurücknehmen',weiter:'Weiter',tipp:'Tipp',
  warum:'Warum?',andere:'Andere Variante',wenn:'Was wäre, wenn …',selbst:'Selbst spielen',stelle:'Zurück zur Stelle'};
@@ -128,14 +129,19 @@ const kopf=(talk,titel,sub)=>{if(talk)talk.innerHTML=`<div class="bm"><h3>${esc(
 // (der letzte Satz ist das Ergebnis)
 const sagAbschluss=(sag,a)=>{for(const t of a.saetze)sag(t)};
 
-export async function coachLauf(ctx,start,quellen={},opt={}){const {ask,acts,choose,alive,bar,talk}=ctx,{sag,ton,q}=aufbau(ctx,quellen);
- const alle=[],bekannt=new Set;let gesehen=new Set(opt.gesehen||[]);
- for(;;){const s=Co.runde(start,q,{...opt,gesehen});
+export async function coachLauf(ctx,start,quellen={},opt={}){const {ask,acts,choose,alive,bar,talk}=ctx,{sag,ton,q}=aufbau(ctx,quellen),st=ctx.stand||null;
+ // CO.6: mit dem Lernstand (ctx.stand, ctx.kat, ctx.save wie kette.js) Ungesehenes über Runden und Tage hinweg zuerst, nach jeder Runde
+ // verbuchen, Verfehltes als Karte, die Übersicht des Systems als letzter Satz vor der Wahl
+ const alle=[],bekannt=new Set,liste=st&&start.system?Co.systemVarianten(start.system,q):null;let gesehen=new Set([...(opt.gesehen||[]),...Co.gesehenAus(st)]),u=null;
+ for(;;){const s=Co.runde(start,q,{...opt,gesehen}),t0=Date.now();
   kopf(talk,opt.titel||'Mit dem Coach spielen',`Du spielst ${s.farbe=='weiss'?'Weiß':'Schwarz'}. Der Coach ordnet jeden deiner Züge ein.`);
   await spiele(ctx,s,sag,ton,bekannt,q,{rng:opt.rng});
   const a=s.abschluss();alle.push(a);acts([]);ask('');bar?.(null);sagAbschluss(sag,a);
-  gesehen=s.gesehen;const v=await choose([[KNOPF.nochEine,1,1],[KNOPF.fertig,0]]);alive();
-  if(!v)return{runden:alle.length,abschluss:a,alle,gesehen:[...gesehen]}}}
+  if(st){merke(ctx,a,liste,(Date.now()-t0)/1e3);if(liste?.length){u=Co.uebersicht(st,liste);Co.systemVerbuchen(st,start.system,u);sag(Co.uebersichtSatz(systemName(q,start.system),u))}ctx.save?.()}
+  gesehen=st?new Set([...s.gesehen].filter(k=>st.co.g[k]?.[3]!==0)):s.gesehen;const v=await choose([[KNOPF.nochEine,1,1],[KNOPF.fertig,0]]);alive();
+  if(!v)return{runden:alle.length,abschluss:a,alle,gesehen:[...gesehen],uebersicht:u}}}
+const systemName=(q,id)=>['weiss','schwarz'].map(f=>q.baum?.[f]?.systeme?.find(x=>x.id==id)?.name).find(Boolean)||id;
+const merke=(ctx,a,liste,sek)=>{Co.verbuchen(ctx.stand,a,{liste,sek});Co.kartenVerbuchen(ctx.stand,ctx.kat,a)};
 
 // fallenLauf(ctx, falle, quellen, opt) – CO.3: die Varianten einer Falle (coachpartie.js falleAus…, varianten) nacheinander als Runden;
 // der Coach stellt die Falle, du spielst selbst. Bestanden: „Nächste Variante“ (der Satz FEST.naechste); nicht bestanden oder
@@ -143,12 +149,15 @@ export async function coachLauf(ctx,start,quellen={},opt={}){const {ask,acts,cho
 // Zeile selbst: der Kopf nennt keine Falle, und es fehlt der Satz „Er kann auch anders angreifen“. opt wie coachLauf, dazu varianten (sonst Co.varianten(falle, quellen)).
 // -> {varianten, bestanden:[true|false|null je Variante; true bleibt, wenn sie einmal bestanden ist], alle:[abschluss], gesehen}
 export async function fallenLauf(ctx,falle,quellen={},opt={}){const {ask,acts,choose,alive,bar,talk}=ctx,{sag,ton,q}=aufbau(ctx,quellen),bekannt=new Set;
- const V=opt.varianten||Co.varianten(falle,quellen),uebung=falle.ab==null,bestanden=V.map(()=>undefined),alle=[];let gesehen=new Set(opt.gesehen||[]),i=0;
- const fertig=()=>({varianten:V.length,bestanden:bestanden.map(b=>b===undefined?null:b),alle,gesehen:[...gesehen]});
+ // CO.6: mit dem Lernstand ungesehene und nie bestandene Varianten zuerst, Ergebnis je Variante und Verfehltes als Karte gemerkt
+ const st=ctx.stand||null,V0=opt.varianten||Co.varianten(falle,quellen),V=st?Co.falleReihenfolge(st,falle,V0):V0,uebung=falle.ab==null,bestanden=V.map(()=>undefined),alle=[];
+ let gesehen=new Set([...(opt.gesehen||[]),...Co.gesehenAus(st)]),i=0;
+ const fertig=()=>({varianten:V.length,reihenfolge:V.map(v=>v.zug),bestanden:bestanden.map(b=>b===undefined?null:b),alle,gesehen:[...gesehen]});
  while(i<V.length){const s=Co.runde(Co.falleStart(falle,V[i]),q,{...opt,gesehen});
   kopf(talk,falle.titel||'Falle',`Variante ${i+1} von ${V.length}. Du spielst ${s.farbe=='weiss'?'Weiß':'Schwarz'}, ${uebung?'der Coach spielt die Züge der Gegenseite':'der Coach stellt die Falle'}.`);
-  await spiele(ctx,s,sag,ton,bekannt,q,{rng:opt.rng});
+  const t0=Date.now();await spiele(ctx,s,sag,ton,bekannt,q,{rng:opt.rng});
   const a=s.abschluss();alle.push(a);acts([]);ask('');bar?.(null);sagAbschluss(sag,a);gesehen=s.gesehen;
+  if(st){merke(ctx,a,null,(Date.now()-t0)/1e3);Co.falleVerbuchen(st,falle,V[i],a.bestanden);ctx.save?.()}
   if(bestanden[i]!==true)bestanden[i]=a.bestanden;
   const weiter=i+1<V.length,K=Co.KNOPF_FALLE;
   if(a.bestanden&&weiter&&!uebung)sag(Co.FEST.naechste);

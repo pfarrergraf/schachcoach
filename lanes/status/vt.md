@@ -4,17 +4,28 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 
 ## Fortschritt
 
-VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (a), (b), (c) im Ablauf, (f), (g) erledigt, (d) und (e) offen; (c)
-hat eine offene Frage (vt-q1, Antworten gegen Repertoire). Gate grün im Worktree: `node --test tests/*.test.mjs` 996 von 996 (nach dem Hereinholen von `main`),
-`node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
+VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (a), (b), (c) im Ablauf, (f), (g) erledigt, vt-q1 nach Entscheidung (A)
+umgesetzt; (d) und (e) offen. Gate grün im Worktree: `node --test tests/*.test.mjs` 1011 von 1011, `node tools/check.mjs` in Ordnung
+(3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
 
 VT.8 (d): „Vorteil auskosten“ zeigt neben der besten Verteidigung auch, was bei den häufigen Fehlern des Gegners zu gewinnen ist,
 bis das Ergebnis auf dem Brett steht (Quelle: Vorrat, Gegnerzüge mit Anteil und Art 'u'/'f' entlang der Verwertung; Zugriff nur in
-`vertiefung.js` wie `ebene`). Danach (e) eigene Fallen und Mattbilder zuerst; dann VT.6 (Browser), VT.7 (Doku). Antwortet jemand
-auf vt-q1 mit „Repertoirezug“: `tools/vertiefung.mjs` nimmt als Antwort den Repertoirezug des Vorrats, wenn er gleich gut ist
-(neue Rechnung, `moegl` und Stimme ziehen nach). `Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe nach VT.8.
+`vertiefung.js` wie `ebene`). Danach (e) eigene Fallen und Mattbilder zuerst; dann VT.6 (Browser), VT.7 (Doku).
+`Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe nach VT.8.
+
+## vt-q1 (A) Repertoirezug als Antwort (`tools/vertiefung.mjs` Regel 8, `vertiefung.js` repertoire/satzStaerker, `vertiefung-lauf.js` selbst)
+
+- Antwort auf einen Gegnerzug = Repertoirezug des Vorrats, wenn Art b/g/s (`Vt.repertoire`); `rep:1`, Folge und cp danach.
+- Ist er laut `moegl` (eine MultiPV-Suche, Tiefe 18) um mehr als `K.STAERKER_CP` = 10 cp schlechter: `staerker {zug, d, b?}`,
+  Satz „Noch etwas stärker: Sc3, um drei Zehntel Bauern.“ plus Grund vom Brett (gesprochen, Abstand in Worten). Wer den stärkeren
+  Zug spielt: „Richtig.“ mit diesem Satz, keine Wiederholung (`selbst` Option `auch`).
+- Neu gerechnet (35 Stellungen, Cache): acht Antworten sind Repertoirezüge; zweite Ebene jetzt 20 von 20 (vorher 12).
+- Stärkerer Zug (Liste für den Integrator, Abstand aus `moegl`): Englund 2...Lc5 Sf3 (spielbar) / Sc3 30 cp; 2...f6 Sf3 (spielbar)
+  / e4 33 cp; London 2...c5 3.e3 Sf6 c3 (gleich gut) / dxc5 11 cp; London-Hauptlinie ...Sc6 c3 (gleich gut) / c4 19 cp.
+  Unter 10 cp (kein Satz): ...c4 Sf3 (1 cp besser als b3), ...Ld6 Lg3 2, ...c5 c3 2, ...Le7 c3 6.
+- Sätze für die Stimme: 210 (vorher 216; die Gesucht-Sätze der alten Antworten fallen weg, vier Stärker-Sätze und zwei Gründe kommen dazu).
 
 ## VT.8 (c) Zweite Ebene „Hier weiter vertiefen“ (`vertiefung.js` Abschnitt 6c, `vertiefung-lauf.js` versuch)
 

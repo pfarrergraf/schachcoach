@@ -247,9 +247,9 @@ spielt normal weiter, die Variante zählt dann nicht. Tests: `tests/coachpartie-
   Satz „Er kann auch anders angreifen“ entfällt (`falleStart` setzt `uebung`). Bei einem Nebenzug heißt die Wahl „Zurück zur
   Hauptvariante“, und wer die Linie verlässt, hört „Damit hast du die Linie der Übung verlassen.“ statt „… der Falle ausgewichen“.
   Weitere Pfade der Lektion (`alt`) folgen als nächste Varianten.
-- **Heute**: Baustein `{typ:'coach', system, seite, sek}` aus `heuteItems(items)` im Format von `kette.heuteItems`. Fällig ist
-  ein System, solange es noch keinen eigenen Lernstand gibt (CO.6), wenn der Plan des Tages eine seiner Kofferpacken-Linien zum
-  Prüfen bringt (`typ 'kette'`); das System mit den meisten kommt, höchstens eines, ab 15 Minuten Tagesbudget. `plan.js` bleibt
+- **Heute**: Baustein `{typ:'coach', system, seite, sek}` aus `heuteItems(items, {stand, imRep})` im Format von `kette.heuteItems`.
+  Fällig ist ein System mit Coach-Partie nach dem eigenen Lernstand (CO.6, unten); eines ohne, wenn der Plan des Tages eine seiner
+  Kofferpacken-Linien zum Prüfen bringt (`typ 'kette'`, der Einstieg). Höchstens eines, ab 15 Minuten Tagesbudget. `plan.js` bleibt
   unverändert; `app.js` fügt den Baustein wie Kofferpacken und Sparring in den Plan ein (eine Zeile, Startgröße zählt: TE.7).
 - Beide Abläufe holen ihre Quellen an einer Stelle (`coLauf` in `app.js`): Baum, `human.json`, `book.json`, Warum, Rechnung
   im Browser, Stockfish auf der Stufe; davor der Vorrat (`mitVorrat` in `coachpartie-lauf.js`): Pakete je System
@@ -259,6 +259,44 @@ spielt normal weiter, die Variante zählt dann nicht. Tests: `tests/coachpartie-
   Annahme: mit dem Vorrat zuerst greift der Filter `lu` (Linien, die du noch nicht kennst) des Baums in London und Caro-Kann kaum
   noch; der Gegner spielt, was echte Gegner spielen. Fehlt ein Paket (offline ohne Kopie,
   Italienisch, Drachen), bleibt es bei Baum, Büchern und Rechnung. `vorrat.js` steht in der Dateiliste von `sw.js`.
+
+## Lernstand und Abwechslung (CO.6)
+
+Liegt als `stand.co` im Lernstand von `lernen.js` (wie `stand.kette` und `stand.baum`) und wird mit ihm gespeichert. Die Abläufe
+lesen und schreiben ihn über `ctx.stand`, `ctx.kat`, `ctx.save` (wie `kette.js`); ohne `ctx.stand` bleibt alles wie vorher.
+
+- **Was eine Variante ist** (`systemVarianten`). Ein Gegnerzug an einer Stelle mit Wahl, den mindestens 5 von 100 Partien des Systems
+  erreichen (`K.VAR_MIN`; die Anteile entlang des Wegs malgenommen, je Stelle auf 1 gebracht), bis Zug 12 (`K.VAR_TIEFE`, so weit
+  geht jede Runde). Die Quellen sind dieselben wie für den Gegnerzug der Runde (`gegnerKandidaten`: Vorrat, Baum, `human.json`,
+  `book.json`), die eigenen Züge kommen aus dem Baum, sonst der beste des Vorrats. So zählen „Ungesehenes zuerst“ und die Übersicht
+  dasselbe, was der Coach auch spielt. Erzwungene Züge zählen nicht (1.e4 in Caro-Kann). Begründung der Schwelle: jeder Gegnerzug
+  im Baum wären 350 bis 670 je System (nie zu überblicken); ab 5 % sind es 11 bis 17 (London 11, Italienisch 17, Caro-Kann 16, Slawisch 15, Drachen 11) – die Größe von „8 von 14“, und jede davon
+  kommt in einer von zwanzig Partien wirklich aufs Brett. Annahme: in Italienisch zählen auch die Antworten auf 1.e4 außer 1…e5
+  (Sizilianisch, Französisch …), weil die Coach-Partie „Italienisch“ ab 1.e4 genau diese Gegner spielt.
+- **Gesehen und bestanden** (`verbuchen` nach jeder Runde, `abschluss().verlauf`). Jeder Gegnerzug der Runde gilt als gesehen
+  (`g[schlüssel] = [Runden, bestanden in Folge, Tag, letztes Ergebnis]`, höchstens `K.CO_MAX` = 2000, die zuletzt gesehenen
+  bleiben). Jede Variante bekommt das Ergebnis ihres Abschnitts: die eigenen Züge bis zur nächsten Variante, bestanden ohne
+  ungenauen Zug, Fehler oder gezeigten Zug (erster Versuch); ohne eigenen Zug mit Urteil nur gesehen. **Sicher** ist eine Variante
+  nach zwei Runden nacheinander ohne Fehler in ihrem Abschnitt (`K.SICHER`); ein Fehler setzt den Zähler zurück. In der
+  Fallen-Runde (ohne Liste) ist jeder Gegnerzug eine Variante, der Abschnitt also die Antwort darauf.
+- **Ungesehenes zuerst** (`gesehenAus`). Über Runden und Tage hinweg sind alle gemerkten Gegnerzüge gesehen, außer denen, deren
+  Abschnitt zuletzt verfehlt war: die kommen wie ungesehene wieder (`gegnerZug` zieht zuerst unter den ungesehenen).
+- **Verfehltes als Karte** (`kartenVerbuchen`). Der richtige Zug einer ungenauen oder falschen Stelle als Zugkarte des Katalogs
+  (`z|<epd>|<SAN>`: Baum, Lektion, Linie; `Ln.antwort` falsch, fällig am nächsten Tag), sonst als Fehlerkarte mit dem besten Zug
+  (`Ln.fehlerHinzu`). Richtige Züge gehen nicht durch die Karten: sie zählten sonst in die Behaltensquote und bremsten neue
+  Lektionen (`neuStopp`).
+- **Antwort im Protokoll.** Je Variante mit Ergebnis `{k:'a', id:'co|<schlüssel>', y:'coach', o, s, kp:'eroeffnung', e?}`
+  (`s`: Dauer der Runde geteilt durch die Abschnitte, `e` bei der ersten Begegnung der Variante). `kp` steht dabei, darum braucht
+  `kompetenzKarte` die Art nicht zu kennen.
+- **Übersicht je System.** Nach jeder Runde sagt der Coach „Londoner System: 8 von 14 Varianten gesehen, 5 sicher.“ und merkt sich
+  die Zahlen (`s[system] = {l, n, u:[Varianten, gesehen, sicher], o: zuletzt verfehlte}`). Die Gruppenseite zeigt sie unter „Mit dem
+  Coach spielen“ (`coachKnopf(g, k, stand)`), ohne Baum oder Vorrat zu laden; vor der ersten Runde steht dort nichts.
+- **Fallen-Runde.** Ergebnis je Variante (`f[falle.id|Zug der Abzweigung] = [Runden, je bestanden, letztes]`), beim nächsten Mal
+  zuerst die ungesehenen, dann die nie bestandenen, dann die bestandenen (`falleReihenfolge`), sonst in der Reihenfolge der Lektion.
+- **Heute.** Ein System mit Coach-Partie ist fällig nach drei Tagen ohne Runde (`K.HEUTE_ABSTAND`) oder, mit einer zuletzt
+  verfehlten Variante, schon am nächsten Tag; zuerst das mit den meisten verfehlten Varianten, dann die längste Pause.
+
+Tests: `tests/coachpartie-lernstand.test.mjs` (Schwellen an einem Schein-Vorrat, am echten Baum nur die Größenordnung).
 
 ## Fallen-Runde vertiefen (CO.9)
 

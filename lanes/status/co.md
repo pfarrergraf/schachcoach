@@ -145,7 +145,10 @@
   drei besten, Platz; gleich gute Züge ohne Platz), `andere(fen, san, q, {i})` (andere Gegnerzüge, häufigste zuerst, der Knopf noch einmal die
   nächste; deine Antwort aus dem Baum, sonst die beste), `vorratQuellen` dazu `einordnen(fen, zug?)`. „Selbst spielen“: kleine Runde ab der
   Stelle, drei eigene Züge, ohne Zeile darin. 7 Tests (`tests/coachpartie-co5.test.mjs`), Schein-Kontexte der Lauf-Tests drücken in der
-  Zeile „Weiter“, wenn kein eigener Knopf ansteht. Gate grün (998, check ok).
+  Zeile „Weiter“, wenn kein eigener Knopf ansteht. Nachtrag nach Review (eca74af): „Warum?“ misst wie das Urteil am Zug des Repertoires
+  bzw. der Übung (1.d4 d5 2.Lf4 hieß sonst „nicht unter den 3 besten“, jetzt „Stockfish zieht c4 um 0,2 Bauern vor; für dein Repertoire
+  zählt das nicht.“); „Was wäre, wenn …“ in der Fallen-Runde mit dem Zug der Übung und ihren Notizen (Sdb5 hinter dem Baum ohne Rechnung);
+  ohne Vorrat höchstens 2 + 2 Rechnungen je „Warum?“. 9 Tests. main hereingeholt, Gate grün (1017, check ok), bereit 18402b4.
 - Annahmen CO.5: keine Zeile bei „nochmal“ (vor dem zweiten Versuch verrieten Rangliste und „Was wäre, wenn“ den Zug). Der Vorrat London hat
   noch keine Gründe `r` (0 im Paket); sie werden genutzt, sobald sie da sind. Die Zeile kostet nach jedem Zug einen Klick („Weiter“), so
   wie TASKS.md CO.5 es verlangt; zu prüfen in CO.7.

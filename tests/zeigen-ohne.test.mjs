@@ -11,13 +11,15 @@ test('nennt: Feld, Zug, Rochade und bestimmte Figur; unbestimmte Figur, Wortteil
  for(const s of ['Schwarz gewinnt einen Springer.','Danach stehst du etwa 5 Bauern schlechter.','Nach dem Damentausch ist es ruhig.',
   'Du gibst das Läuferpaar her.','Du öffnest die h-Linie.','Entwicklung vor Material.','Eine Figur hängt.'])assert.ok(!nenntBrett(s),s)});
 
-test('zeigt etwas: Feld oder Zug ja, Figur ohne Feld (noch) nicht',()=>{
+test('zeigt etwas: Feld, Zug, eindeutige Figur ohne Feld; vor dem eigenen Zug wie in der App verdeckt',()=>{
  assert.ok(zeigtEtwas(t('Spiel e4.')));
- assert.ok(!zeigtEtwas(t('Der Turm.')));
- assert.ok(!zeigtEtwas(t('Entwicklung vor Material.')))});
+ assert.ok(!zeigtEtwas(t('Der Turm.')));assert.ok(zeigtEtwas(t('Der a-Bauer.')));
+ assert.ok(!zeigtEtwas(t('Entwicklung vor Material.')));
+ // Frage und Tipp einer Lektion warten auf den eigenen Zug: dessen Bild nimmt verdeckt() weg, wie in der App
+ assert.ok(zeigtEtwas(t('Spiel Sf3.')));assert.ok(!zeigtEtwas(t('Spiel Sf3.',{quelle:'x 0.1 h'})));assert.ok(!zeigtEtwas(t('Spiel Sf3.',{quelle:'x 0.1 q'})))});
 
-test('Ausnahmen: Frage vor dem eigenen Zug, Materialbilanz am Ende der Widerlegung; Tipp und andere Fragen nicht',()=>{
- assert.equal(ausnahme(t('Welche Drohung kannst du gegen den Läufer aufstellen?',{quelle:'x 0.3 q'})),'Frage vor dem eigenen Zug');
+test('Ausnahme nur die Materialbilanz am Ende der Widerlegung; Frage vor dem eigenen Zug, Tipp und andere Fragen nicht',()=>{
+ assert.equal(ausnahme(t('Welche Drohung kannst du gegen den Läufer aufstellen?',{quelle:'x 0.3 q'})),null);
  assert.equal(ausnahme(t('Wo steht deine Dame?',{quelle:'x 0.3 h'})),null);
  assert.equal(ausnahme(t('Bring den König weg.',{quelle:'x 0.3 q'})),null);
  assert.equal(ausnahme(t('Warum steht die Dame dort?',{form:'Kofferpacken',quelle:'k 4 q'})),null);
@@ -29,11 +31,11 @@ test('ohne, liste, neu: nur, was nennt und nichts zeigt; bekannte Fälle melden 
   t('Welche Figur greift den Läufer an?',{quelle:'x 0.3 q'}),t('Die Dame verhindert die Rochade.',{form:'Kofferpacken',quelle:'k 3 w'})];
  const O=ohne(T);
  assert.deepEqual(O.map(x=>[x.form,x.text,x.grund||'']),[['Lektion','Der Turm.',''],['Lektion','Der Turm.',''],
-  ['Lektion','Welche Figur greift den Läufer an?','Frage vor dem eigenen Zug'],['Kofferpacken','Die Dame verhindert die Rochade.','']]);
- const L=liste(O);assert.deepEqual(L.Lektion,['Der Turm.']);assert.deepEqual(L.Kofferpacken,['Die Dame verhindert die Rochade.']);assert.deepEqual(L.Blickschule,[]);
+  ['Lektion','Welche Figur greift den Läufer an?',''],['Kofferpacken','Die Dame verhindert die Rochade.','']]);
+ const L=liste(O);assert.deepEqual(L.Lektion,['Der Turm.','Welche Figur greift den Läufer an?']);assert.deepEqual(L.Kofferpacken,['Die Dame verhindert die Rochade.']);assert.deepEqual(L.Blickschule,[]);
  assert.deepEqual(neu(O,L),[]);
- assert.deepEqual(neu(O,{Lektion:['Der Turm.']}).map(x=>x.text),['Die Dame verhindert die Rochade.']);
- const B=ohneBericht(O);assert.match(B,/3 offene Texte, 1 bewusst nicht gezeigt/);assert.match(B,/\| Lektion \| 2 \| 1 \|/);assert.match(B,/\| Kofferpacken \| 1 \| 0 \|/)});
+ assert.deepEqual(neu(O,{Lektion:['Der Turm.']}).map(x=>x.text),['Welche Figur greift den Läufer an?','Die Dame verhindert die Rochade.']);
+ const B=ohneBericht(O);assert.match(B,/4 offene Texte, 0 bewusst nicht gezeigt/);assert.match(B,/\| Lektion \| 3 \| 0 \|/);assert.match(B,/\| Kofferpacken \| 1 \| 0 \|/)});
 
 test('Liste tools/zeigen-ohne.json: je Übungsform sortiert und ohne Doppel; Stand in docs/zeigen.md; check meldet nur Hinweis',()=>{
  const L=JSON.parse(fs.readFileSync(OHNE_DATEI,'utf8'));
