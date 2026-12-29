@@ -169,6 +169,19 @@
   1052 Tests). Nicht verdrahtet: `say(x.h)` nach falschem Zug (`userMove`) – dort steht das Brett schon anders; mit `{fen}` würde
   die Vorführung ohne `eingabe` den Lösungszug zeigen, deshalb bewusst ohne `ziel`.
 
+- **ZG.10 vierter Teil** (Commit b782c3a, Gate grün auf Merge d997772, 1067 Tests): `bestimmt()` in `zeigen.js` klärt eine Figur
+  ohne Farbe über die Beziehung im Satz. Nominativ: „ist angegriffen/bedroht/hängt“ → von der anderen Farbe angegriffen, „gibt
+  Schach“ → greift den König an. Sonst das letzte Verb vor der Figur im Teilsatz, wenn der Lernende handelt (Befehl ohne -t, du-Form
+  auf -st, „Welcher Zug …“), nur Füllwörter dazwischen (`WIRKT`, `handelt`, `LUECKE`): bring/zieh/stell/entwickle … eigen, greif/jag/
+  frag/vertreib gegnerisch, nimm/schlag/hol dir|zurück → schlagbare gegnerische (nicht direkt nach eigenem Schlagzug); „mit dem …“
+  eigen, „gegen die …“ gegnerisch (nicht beim Tausch); Ziel „nach f3“ nur für eine Figur, die dorthin kann. 145 Texte mit neuen
+  Marken, alle von Hand geprüft (dabei sieben Fehlgriffe gefunden und per Regel samt Test ausgeschlossen: „Holt Schwarz …“,
+  „Schlägt er …“, „Stellt er …“, „Nimmt“ als „Nimm“, „gegen“ beim Tausch, „Du nimmst den Läufer.“ nach Kxf7, „nach b8“
+  unerreichbar). Ausnahme im Werkzeug (`ausnahme()`): Frage einer Lektion ohne Feld/Zug, deren Figuren in beiden Farben doppelt
+  stehen. Stand: 308 offen (Lektion 281: Fragen 104, Tipps 109; Kofferpacken 27), 153 bewusst nicht gezeigt (149 Fragen, 4
+  Materialbilanz). In der App erreichen Marken auf Fragen das Brett nur über Antippen und „Zeig es mir“: `zgFrei` sperrt die
+  Vorführung von selbst, solange das Brett wartet (`B._can`).
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Züge eines Satzes ohne Variante gelten für die folgenden Sätze desselben Absatzes; Züge einer Variante nur im eigenen
@@ -220,13 +233,11 @@
 
 ## Nächster Schritt
 
-ZG.10 vierter Teil: Fragen der Lektionen (304 offen) nur aus dem Text klären – in `bestimmt()` eine Beziehung als Test für
-`eine(typ,c,test)`, z. B. „Der Läufer ist angegriffen. Wohin?“ → die vom Gegner angegriffene eigene Figur (chess.js `attackers`);
-Rest als enge Ausnahme „Frage nennt eine Figur, die zweimal in derselben Farbe steht“ mit Grund in `docs/zeigen.md` und Test.
-Fragen bekommen NIE `ziel`. Danach die übrigen 119 Tipps sichten (`node tools/zeigen-abdeckung.mjs --ohne | grep " h –"`; etwa
-„Ein Doppelschritt vor dem König.“, „Greif den Läufer an.“ – Ziel ohne Farbe) und Kofferpacken (27). Eigener Punkt: bei
-wartendem Brett (`B._can`) verhindert `zgFrei` jede Vorführung; prüfen, ob Marken ohne Züge von selbst erscheinen sollen, und dabei
-den Befund „erster Tipp während einer Vorführung verlor den Zug“ erneut testen. ZG.10 erst bei 0 offenen in geführten Abläufen
-abhaken. Zwei Lücken der Tipp-Verdrahtung: `say(x.h)` nach falschem Zug (ohne `fen`, gegen die Stellung nach dem Fehlzug; vermutlich
-erst nach `wrongShow` sagen, wenn `input()` wieder aussteht) und `zgAusf` („Ausführlich“, ohne `ziel`). Dann ZG.5 (`warumFrage` in
-`kette.js`), ZG.7, ZG.6 (Leiste `#zgl` in 390 px ansehen).
+ZG.10 fünfter Teil. (1) `zgFrei` bei wartendem Brett: prüfen, ob reine Marken (ohne Züge) von selbst erscheinen sollen, damit die
+Marken auf Fragen ohne Antippen sichtbar sind, und dabei den Befund „erster Tipp während einer Vorführung verlor den Zug“ erneut testen.
+(2) Übrige offene Fragen (104): 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“), den `verdeckt()`
+herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern); König/Dame ohne
+prüfbare Beziehung („Der König ist noch in der Mitte.“), Mehrzahl („Die Damen stehen sich gegenüber.“ → beide Damen?), „ist weg“.
+(3) Tipps (109, `node tools/zeigen-abdeckung.mjs --ohne | grep " h –"`) und Kofferpacken (27) sichten. ZG.10 erst bei 0 offenen
+abhaken. Zwei Lücken der Tipp-Verdrahtung: `say(x.h)` nach falschem Zug (vermutlich erst nach `wrongShow` sagen) und `zgAusf`
+(„Ausführlich“, ohne `ziel`). Dann ZG.5 (`warumFrage` in `kette.js`), ZG.7, ZG.6 (Leiste `#zgl` in 390 px).
