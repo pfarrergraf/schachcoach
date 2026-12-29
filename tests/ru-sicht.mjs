@@ -1,9 +1,9 @@
 // RU.10 Browserprüfung (nicht im Gate): Musterkarten Weiß, je Karte ein falscher Zug, dann „Unterschied zeigen“; misst nach jeder
 // Änderung im Verlauf, ob die letzte Blase im sichtbaren Teil von #talk liegt. Server vorher: python3 -m http.server 8977 --bind 127.0.0.1
 // Aufruf: node tests/ru-sicht.mjs [Karten]  (PW = Pfad zu playwright/index.mjs, CHROME = headless-shell; Messpunkt bei 450 ms zählt)
-const {chromium}=await import(process.env.PW||'/home/benjamin_graf/.npm/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs');
+const {chromium}=await import(process.env.PW||process.env.HOME+'/.npm/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs');
 const N=+(process.argv[2]||3);
-const b=await chromium.launch({executablePath:process.env.CHROME||'/home/benjamin_graf/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'});
+const b=await chromium.launch({executablePath:process.env.CHROME||process.env.HOME+'/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'});
 const p=await b.newPage({viewport:{width:390,height:844}});
 p.on('pageerror',e=>console.log('PAGEERR',e.message));
 await p.goto('http://127.0.0.1:8977/');await p.waitForTimeout(2500);

@@ -3,8 +3,8 @@
 // Blase im sichtbaren Teil von #talk liegt (Messpunkt 450 ms zählt; ROH=1 zeigt alle Messungen). Teil 2: Kofferpacken Weiß (erste Gruppe mit „Linien festigen“): RU.11-Namen in Auswahl und
 // Kopf, Ladezeiten, erster eigener Zug mit Tipp. Teil 3: Zugkarte („Wiederholung“) aus der geführten Einheit: Zielzeile, Tipp, 3.Lc4. Server vorher: python3 -m http.server 8977 --bind 127.0.0.1
 // Aufruf: node tests/ru-zw-sicht.mjs  (PW = Pfad zu playwright/index.mjs, CHROME = headless-shell). Bilder unter /tmp/ru-zw-*.png
-const {chromium}=await import(process.env.PW||'/home/benjamin_graf/.npm/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs');
-const b=await chromium.launch({executablePath:process.env.CHROME||'/home/benjamin_graf/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'});
+const {chromium}=await import(process.env.PW||process.env.HOME+'/.npm/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs');
+const b=await chromium.launch({executablePath:process.env.CHROME||process.env.HOME+'/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'});
 const p=await b.newPage({viewport:{width:390,height:844}});
 const fehler=[];p.on('pageerror',e=>{fehler.push(e.message);console.log('PAGEERR',e.message)});
 const task=async()=>(await p.locator('#task').textContent())||'';
