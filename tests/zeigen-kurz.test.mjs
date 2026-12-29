@@ -48,7 +48,7 @@ function lauf(){const code=teil('function say(','const ask=');
  const k={clientHeight:0,scrollTop:0,children:kids,append(p){kids.push(p)},get firstChild(){return kids[0]},get lastElementChild(){return kids.at(-1)}};
  const doc={createElement:mk,querySelectorAll:()=>[]},B={game:{fen:()=>PF},last:null,side:'w'},V={said:[],talk(v){V.said.push(v)},hush(){},quiet:async()=>{}};
  const LZ=Ln.neuerStand(),S={voice:true,vmode:2,zv:'auto'},Zg2={...Zg,vorfuehrung(){throw new Error('ohne Bilder')}};
- const f=new Function('$','document','S','V','B','Zg','Ln','LZ','hush','alive','let ank=null;'+code+'\nreturn {say}')(s=>s=='#talk'?k:{hidden:true},doc,S,V,B,Zg2,Ln,LZ,()=>{},()=>{});
+ const f=new Function('$','document','S','V','B','Zg','Ln','LZ','hush','let ank=null,alive=()=>{};'+code+'\nreturn {say,neu:()=>{alive=()=>{}}}')(s=>s=='#talk'?k:{hidden:true},doc,S,V,B,Zg2,Ln,LZ,()=>{});
  const knopf=p=>p.kids.find(x=>x?.textContent=='Ausführlich');
  return {...f,kids,V,LZ,knopf,antwort:o=>LZ.log.push({k:'a',t:Date.now(),o})}}
 
@@ -65,6 +65,7 @@ test('ZG.9 Einbau in say(): kurz nach drei Anzeigen mit richtiger Lösung, Stimm
  L.antwort(0);assert.equal(L.say(T).textContent,T,'nach Fehler voll');L.antwort(1);assert.equal(L.say(T).textContent,Zg.erster(T));
  // nur Erklärungen mit mehreren Sätzen, nicht Statistik oder Aufgabenkasten; der Zähler liegt im Lernstand
  const E='Gut gemacht.';for(let i=0;i<5;i++){L.say(E);L.antwort(1)}assert.equal(L.say(E).textContent,E);
+ const G='Lxc6. Genau.';for(let i=0;i<5;i++){L.say(G,'good');L.antwort(1)}assert.equal(L.say(G,'good').textContent,G,'kurzer Rest: nie nur der Zug');
  for(let i=0;i<5;i++){L.say(T+' ','stat',null);L.antwort(1)}assert.equal(L.say(T+' ','stat',null).textContent,T+' ');
  assert.deepEqual(Object.keys(L.LZ.zg),[Zg.kennung(T,PF)])});
 
@@ -75,3 +76,16 @@ test('ZG.9 Einbau: say() ohne Lernstand oder bei Fehlern der Zählung unverände
  assert.equal(f(()=>null,{},{},{},{},{...Zg,kennung(){throw 0}},Ln,Ln.neuerStand(),()=>{},()=>{}).zgKurz(T,T,'',PF),null);
  assert.equal((app.match(/\bzgKurz\(/g)||[]).length,2,'definiert und nur in say() gerufen');
  assert.match(teil('function say(','return p}'),/const t0=t,v0=v,kz=!tk&&zgKurz\(t,v,c,fen,voll\);if\(kz\)\[t,v\]=kz;/)});
+
+const TA=T,TB='Der Läufer b5 fesselt den Springer c6. Darum kann der Springer nicht ziehen, ohne den König zu entblößen.';
+const bekannt=L=>{for(let i=0;i<3;i++){L.antwort(1);L.say(TA);L.antwort(1);L.say(TB)}L.antwort(1);
+ assert.equal(L.say(TA).textContent,Zg.erster(TA));L.antwort(1);assert.equal(L.say(TB).textContent,Zg.erster(TB))};
+test('ZG.9 Fehler macht voll, auch wenn die Erklärung erst nach der Antwort erscheint (Idee nach der Taktikaufgabe)',()=>{
+ // je Karte: Antwort im Protokoll, danach ihre Erklärung – sie bekommt so das Ergebnis der nächsten Karte
+ const L=lauf();bekannt(L);L.antwort(0);assert.equal(L.say(TA).textContent,TA,'nach Fehler voll');
+ assert.equal(L.say(TB).textContent,TB,'bis zur nächsten richtigen Antwort alles voll');
+ L.antwort(1);assert.equal(L.say(TA).textContent,Zg.erster(TA),'seit der vollen Anzeige richtig gelöst: wieder kurz')});
+test('ZG.9 der Fehler-Merker endet mit der Übung; die Erklärung vor dem Fehler bekommt ihn trotzdem',()=>{
+ const L=lauf();bekannt(L);L.antwort(0);L.neu();
+ assert.equal(L.say(TA).textContent,Zg.erster(TA),'neue Übung: kein Fehler-Merker mehr');
+ assert.equal(L.say(TB).textContent,TB,'die vor dem Fehler gezeigte Erklärung ist wieder voll')});

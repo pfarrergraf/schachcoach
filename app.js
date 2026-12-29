@@ -119,12 +119,14 @@ function zeigText(p,sch,tipp){const t=p.textContent,o=[];let a=0;p.replaceChildr
   if(b<s.bis)e.append(t.slice(b,s.bis));if(M.length||s.pfeile.length)e.onclick=ev=>{ev.stopPropagation();tipp(i,null)};p.append(e);o.push(e);a=s.bis});
  if(a<t.length)p.append(t.slice(a));return o}
 // ZG.9 Kurzfassung für Bekanntes (Regeln: zeigen.js): Zähler im Lernstand (LZ.zg, mit ihm gespeichert). Was seit der letzten Antwort
-// erklärt wurde (zgOffen, nur in derselben Übung), bekommt das Ergebnis der nächsten Antwort im Protokoll des Lernstands. Nicht für
-// Aufgabenkasten, Statistik und einzelne Sätze. Kurz: erster Satz für Text, Stimme und Vorführung, dazu „Ausführlich“.
-let zgMarke,zgOffA=null;const zgOffen=new Set;
-function zgKurz(t,v,c,fen,voll){try{if(/\bstat\b/.test(c)||Zg.saetze(t).length<2||!LZ)return null;const Z=LZ.zg??={},r=Zg.neueAntworten(LZ.log,zgMarke);zgMarke=r.marke;
- if(r.oks.length){Zg.verbuche(Z,zgOffen,r.oks.every(Boolean));zgOffen.clear()}if(zgOffA!==alive){zgOffen.clear();zgOffA=alive}
- const k=Zg.kennung(t,fen||B.game.fen()),kurz=!voll&&Zg.kurz(Z[k]);Zg.gezeigt(Z,k,{voll:!kurz,tag:Ln.tag()});zgOffen.add(k);return kurz?[Zg.erster(t),v&&Zg.erster(v)]:null}catch{return null}}
+// erklärt wurde (zgOffen, nur in derselben Übung), bekommt das Ergebnis der nächsten Antwort im Protokoll des Lernstands. Nach einem
+// Fehler ist bis zur nächsten richtigen Antwort derselben Übung alles voll (zgFehl), auch was erst nach der Antwort erklärt wird.
+// Nicht für Aufgabenkasten, Statistik und Texte, deren Rest nach dem ersten Satz kurz ist. Kurz: erster Satz für Text, Stimme und
+// Vorführung, dazu „Ausführlich“.
+let zgMarke,zgOffA=null,zgFehl=false;const zgOffen=new Set;
+function zgKurz(t,v,c,fen,voll){try{const e1=Zg.erster(t);if(/\bstat\b/.test(c)||t.length-e1.length<25||!LZ)return null;const Z=LZ.zg??={},r=Zg.neueAntworten(LZ.log,zgMarke);zgMarke=r.marke;
+ if(r.oks.length){zgFehl=!r.oks.every(Boolean);Zg.verbuche(Z,zgOffen,!zgFehl);zgOffen.clear()}if(zgOffA!==alive){zgOffen.clear();zgOffA=alive;zgFehl=false}
+ const k=Zg.kennung(t,fen||B.game.fen()),kurz=!voll&&!zgFehl&&Zg.kurz(Z[k]);Zg.gezeigt(Z,k,{voll:!kurz,tag:Ln.tag()});zgOffen.add(k);return kurz?[e1,v&&Zg.erster(v)]:null}catch{return null}}
 // „Ausführlich“: dieselbe Blase mit dem ganzen Text, ganz gesprochen und vorgeführt (zählt als volle Anzeige)
 function zgAusf(p,t,c,v,fen){const k=document.createElement('button');k.className='zm';k.type='button';k.textContent='Ausführlich';
  k.onclick=e=>{e.stopPropagation();hush();const q=say(t,c,v,{fen,voll:true});if(q&&p.isConnected){p.replaceWith(q);zgRoll(q)}};p.append(' ',k)}

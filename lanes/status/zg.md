@@ -132,7 +132,7 @@
   zu ihm. Test mit Ersatz-Uhr in `tests/zeigen-tempo.test.mjs` (während: vorgeführter Satz; danach: neueste bzw. Anker; schlägt mit
   dem alten `zgRoll()` fehl). co kann CO.9 (f) danach im Browser wiederholen.
 
-- **ZG.9 erster Teil** (Kurzfassung, „Ausführlich“, Fehler): Je Erklärung aus `say()` mit mindestens zwei Sätzen ein Eintrag im
+- **ZG.9 erster Teil** (Kurzfassung, „Ausführlich“, Fehler): Je Erklärung aus `say()` mit mehr als einem Satz (Rest mindestens 25 Zeichen) ein Eintrag im
   Lernstand `LZ.zg` (Schlüssel `Zg.kennung`: Stellung ohne Zugzähler + Wortlaut; `n` volle Anzeigen, `o` Ergebnis danach, `t` Tag;
   höchstens 500). Reine Regeln in `zeigen.js` (`kennung`, `kurz`, `gezeigt`, `verbuche`, `neueAntworten`, `erster`), Einbau in
   `app.js` an einer Stelle (`zgKurz` in `say()`, Knopf `zgAusf`). Nach drei vollen Anzeigen und seither richtig gelöst: erster Satz
@@ -173,8 +173,11 @@
   Aufrufer übergeben keine Kartenstellung (`fen` meist nach dem Zug), daher kein Abgleich über Karten-IDs. Stattdessen bekommt
   jede Erklärung seit der letzten Antwort in derselben Übung (`alive`) das Ergebnis der nächsten Antwort im Protokoll
   (`k:'a'` mit `o`, Lektion `k:'l'` ohne Fehler; mehrere: alle müssen richtig sein). Eine Erklärung nach der Antwort (z. B. Idee
-  nach einer Taktikaufgabe) zählt zur nächsten Aufgabe derselben Übung. Gezählt wird beim nächsten `say()`, gespeichert mit dem
-  nächsten `save()`.
+  nach einer Taktikaufgabe) zählt zur nächsten Aufgabe derselben Übung. Darum gilt zusätzlich ein Fehler-Merker (`zgFehl`): Nach einer
+  falschen Antwort ist jede Erklärung voll, bis eine richtige Antwort derselben Übung verbucht ist, gleich ob sie vor oder nach der
+  Antwort erscheint. Eine neue Übung löscht den Merker. Kurzfassung nur, wenn der Rest nach dem ersten Satz mindestens 25 Zeichen
+  hat (nie nur „Lxc6.“ aus „Lxc6. Genau.“). Fehler- und Taktikkarten melden `ok` nur ohne Fehlversuch (geprüft). Gezählt wird beim
+  nächsten `say()`, gespeichert mit dem nächsten `save()`.
 - ZG.9: Die Stimme spricht in der Kurzfassung nur den ersten Satz. Gibt es dafür keinen eigenen Clip, bleibt sie still
   (`voice.js` bildet keine Ersatzstimme).
 

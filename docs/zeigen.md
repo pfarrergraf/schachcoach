@@ -28,7 +28,7 @@ keine eigene Uhr hat.
 
 ## Kurzfassung für Bekanntes (ZG.9)
 
-Jede Erklärung aus `say()` mit mindestens zwei Sätzen ist ein Eintrag im Lernstand (`lernen.js`, Feld `zg`; gespeichert,
+Jede Erklärung aus `say()` mit mehr als einem Satz ist ein Eintrag im Lernstand (`lernen.js`, Feld `zg`; gespeichert,
 exportiert und importiert mit ihm, höchstens 500 Einträge). Der Schlüssel ist die Stellung (ohne Zugzähler) und der Wortlaut.
 Aufgabenkasten und Statistik zählen nicht mit.
 
@@ -38,7 +38,10 @@ Aufgabenkasten und Statistik zählen nicht mit.
 - Nach drei vollen Anzeigen und seither richtig gelöst erscheint nur der erste Satz, im Text, in der Stimme und in der
   Vorführung. Dazu kommt der Knopf **Ausführlich**: Er setzt den ganzen Text an dieselbe Stelle, spricht ihn und führt ihn vor.
   Das zählt als volle Anzeige.
-- Nach einem Fehler erscheint die Erklärung wieder vollständig, bis die Aufgabe erneut richtig gelöst ist.
+- Nach einem Fehler erscheinen alle Erklärungen der Übung wieder vollständig, bis eine Antwort richtig ist. Das gilt auch für
+  Erklärungen, die erst nach der Antwort kommen, etwa die Idee nach einer Taktikaufgabe.
+- Ist der Rest nach dem ersten Satz kürzer als 25 Zeichen, bleibt der Text immer ganz. So bleibt von „Lxc6. Genau.“ nie nur
+  der Zug übrig.
 - Annahme: Die Stimme spricht den ersten Satz nur, wenn es für ihn allein einen Clip gibt. Sonst bleibt sie still, denn
   `voice.js` bildet keine Ersatzstimme.
 
