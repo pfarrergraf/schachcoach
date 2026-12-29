@@ -1,8 +1,12 @@
 # Coach-Partie (`coachpartie.js`)
 
 PLAN.md, Abschnitt 21: Eröffnungen mit dem Coach üben statt Linien pauken. Der Coach ordnet jeden eigenen Zug unter den
-Möglichkeiten ein, begründet ihn, lässt die Wahl und spielt wie echte Gegner. Dieses Dokument wächst mit den Punkten CO.1
-bis CO.8; vollständig wird es mit CO.8.
+Möglichkeiten ein, begründet ihn, lässt die Wahl und spielt wie echte Gegner. Aufbau: Urteil (CO.1), Runde und Ablauf
+(CO.2), Fallen-Runde (CO.3, CO.9), Einstiege (CO.4), Vertiefen (CO.5), Lernstand (CO.6), was der Coach sagt und was nicht,
+alle Schwellen auf einen Blick, feste Sätze (CO.8). Die Browserprüfung (CO.7) steht im Statusbericht der Spur.
+
+Module: `coachpartie.js` (rein: Urteil, Runde, Fallen, Lernstand, Sätze; kein DOM, keine Engine), `coachpartie-lauf.js`
+(Ablauf auf dem Bildschirm über einen übergebenen Kontext), `app.js` `coLauf` (holt die Quellen an einer Stelle).
 
 ## Urteil über den Zug (CO.1)
 
@@ -269,6 +273,35 @@ spielt normal weiter, die Variante zählt dann nicht. Tests: `tests/coachpartie-
   noch; der Gegner spielt, was echte Gegner spielen. Fehlt ein Paket (offline ohne Kopie,
   Italienisch, Drachen), bleibt es bei Baum, Büchern und Rechnung. `vorrat.js` steht in der Dateiliste von `sw.js`.
 
+## Vertiefen an jeder Stelle (CO.5)
+
+`vertiefen(ctx, stelle, quellen, opt)` in `coachpartie-lauf.js`: nach der Erklärung eines Zugs, der steht, die Zeile
+„Warum?“, „Andere Variante“, „Was wäre, wenn …“, „Selbst spielen“, „Weiter“. Gebaut für jeden Ablauf (`stelle` = Stellung
+vor dem Zug, Zug, Farbe, letzter Gegnerzug, Maßstab); eingebaut in Coach-Partie und Fallen-Runde. Die Angebote ändern den
+Lauf nicht (keine Antwort, kein Gesehen), jedes endet mit „Zurück zur Stelle“ auf dem Brett nach dem Zug, dann kommt die
+Zeile wieder: keine Sackgasse.
+
+- **Warum?** (`kette`): die Folge des Zugs auf dem Brett (`K.FOLGE_HALB` = 6 Halbzüge: genug für Schlag und Rückschlag
+  und den nächsten Plan, kürzer als jede Lektion), dann verlockende Züge, dann die Rangliste der `K.RANG_N` = 3 besten
+  (wie die Rechnung, `K.MULTI`). Verlockend ist ein Zug, den mindestens `K.VERLOCKEND_MIN` = 4 von 100 Menschen der
+  Stufe 1200 bis 1499 spielen (Vorrat `a`, sonst `human.json`) und der mehr als spielbar kostet (über `K.SPIELBAR_CP`);
+  höchstens `K.VERLOCKEND_MAX` = 2. Ohne Vorrat braucht jeder eine Rechnung (je etwa eine Sekunde); darum höchstens
+  `K.VERLOCKEND_RECHNE` = 1 davon: so antwortet „Warum?“ in Italienisch (kein Vorrat) nach höchstens 2,2 s statt bis
+  3,5 s (CO.7). Grund eines verlockenden Zugs: Satz des Vorrats, Falle des Vorrats, `nicht` aus Warum, sonst der Weg
+  der Rechnung, sonst sein Preis in Bauern. Ist der Zug der des Repertoires oder der Übung (`mass`), nennt die Rangliste
+  keinen Platz, sondern ehrlich den Abstand („…; für dein Repertoire zählt das nicht.“).
+- **Andere Variante** (`andere`): nur, wenn der Gegner vorher auch anders spielen konnte (Kandidaten wie `gegnerZug`).
+  Die häufigste andere Antwort, beim nächsten Antippen die nächste; dazu der Anteil („in 12 von hundert Partien“, nur aus
+  Daten), was sie will, und die eigene Antwort (Baum im System, sonst der beste Zug), vorgeführt `K.ANDERE_HALB` = 4
+  Halbzüge.
+- **Was wäre, wenn …**: Brett vor dem Zug, eigenen Zug ziehen, Urteil wie in der Runde (Kurzfassung, bei `mehr` die Folge
+  auf dem Brett); Maßstab ist der Zug der Übung, wenn es einen gibt.
+- **Selbst spielen**: eine Runde ab der Stelle über `K.SELBST_ZUEGE` = 3 eigene Züge (lang genug, um eine Idee
+  auszuprobieren, kurz genug, um die Stelle nicht zu vergessen), dann „Genug probiert. Zurück zur Stelle.“
+
+Mit co-q4 steht die Zeile bei `bester` und `gleich` ohne „Weiter“ und bleibt bis zum nächsten eigenen Zug erreichbar
+(siehe „Auf dem Bildschirm“). Tests: `tests/coachpartie-co5.test.mjs`, `tests/coachpartie-q4.test.mjs`.
+
 ## Lernstand und Abwechslung (CO.6)
 
 Liegt als `stand.co` im Lernstand von `lernen.js` (wie `stand.kette` und `stand.baum`) und wird mit ihm gespeichert. Die Abläufe
@@ -334,6 +367,149 @@ Aus der Browserprüfung (London 6 „Nicht im Autopilot spielen“ → „Selbst
 
 Tests: `tests/coachpartie-vertiefen.test.mjs` (Werte für h3 aus `tests/coachpartie-faelle.mjs`, Fall `autopilot-h3`).
 
+## Was der Coach sagt und was nicht
+
+Der Coach sagt nur, was eine Quelle trägt; was er nicht belegen kann, sagt er ehrlich oder gar nicht.
+
+**Er sagt:**
+
+- Das **Urteil** über den eigenen Zug in fünf Stufen (`bester` bis `fehler`), mit Rang („zweitbeste Möglichkeit“) und
+  Abstand in Bauern mit einer Nachkommastelle („um 0,2 Bauern“). Nie nur „richtig“ oder „falsch“: auch ein schwächerer Zug
+  bekommt seinen Platz.
+- **Gründe** nur aus Quellen, in der Reihenfolge von CO.1: Notiz der Übung (Lektion, Folge), `warum.json`, die Folge aus
+  `widerlegung.js`, Warnregeln aus `faustregeln.js`, Satz der Spur ru, Satz und Falle des Vorrats, Bausteine am Brett
+  (`zugSatz`, `drohung`: geprüft an der Stellung, nicht geraten). Gibt es keinen einfachen Grund, sagt er das mit dem
+  Abstand („einen einfachen Grund dafür gibt es hier nicht“).
+- Die **Lage** vor dem eigenen Zug: Name der Eröffnung (wenn neu), Zug des Gegners, was er will oder droht, ob er vom Plan
+  abweicht oder ein Fehler ist, ob die Stellung das Repertoire verlässt oder zurückkehrt, Übergang und Zugumstellung aus
+  dem Baum, den Begleiter.
+- **Häufigkeiten** nur aus Daten (Vorrat `a`, `human.json`, Baum) und nur als „in 12 von hundert Partien“; unter einem
+  halben oder über 99,5 Prozent nennt er keine Zahl.
+- Den **Zug des Repertoires** als Tatsache („Dein Repertoire spielt hier Lf4.“), wenn die Rechnung einen anderen Zug
+  vorzieht; der Vergleichssatz nennt immer den Zug, an dem Rang und Abstand gemessen sind.
+- Im **Abschluss** je Abweichung einen Satz (Zug, was geschah, was richtig war), die Karten, die Übersicht des Systems.
+  „Du bist die ganze Partie im Repertoire geblieben.“ nur, wenn jedes Urteil aus dem Baum oder der Übung kam; hat der
+  Gegner den Baum verlassen und kamen eigene Züge aus Vorrat oder Rechnung: „Du hast keinen schwächeren Zug gespielt,
+  auch außerhalb deines Repertoires.“ (Befund CO.7).
+
+**Er sagt nicht:**
+
+- Den **erwarteten eigenen Zug** vor dem Zug (`enthaelt`, englisch und deutsch: Hinweise, Begleiter und Absicht, die ihn
+  nennen, entfallen; „bestrafen: dxe5“ ebenso). Erst nach zwei Fehlversuchen zeigt er ihn („Hier spielst du …“).
+- Eine **Falle im Voraus**: Fallen-Notizen des Baums kommen erst nach dem Zug, Notizen der Übung ohne ankündigende Sätze
+  (`ohneAnkuendigung`: Fragen, „Falle“, „Achtung“, „Moment“ …); in der Fallen-Runde auch nicht „Diese Stellung steht nicht
+  mehr in deinem Repertoire.“ (Antwort co-co9ok). Worin die Falle bestand, sagt er nach dem Bestehen.
+- **Material aus einer abgebrochenen Folge**: das Ergebnis einer Folge ist nur ein Grund bei Matt oder gesichertem Gewinn
+  (CO.1, Gründe).
+- **Einen Abstand zwischen entschiedenen Stellungen** (über ±10 Bauern, Matt): dann „der Unterschied ist entscheidend“.
+- **Personen** (kein Satz nennt einen Spieler; Test), **Stockfish-Zahlen ohne Wort** (immer „Bauern“) und **Werte aus
+  einer Rechnung, die nicht fertig ist** („Die Rechnung ist hier noch nicht fertig.“).
+
+## Schwellen auf einen Blick
+
+Alle in `Co.K` (eine Stelle), begründet in den Abschnitten oben.
+
+| Schwelle | Wert | Wofür | Begründung |
+|---|---|---|---|
+| `MULTI` | 3 | Varianten der Rechnung im Browser | PLAN 21 |
+| `GLEICH_CP` | 10 | `gleich` | Rauschen einer Rechnung im Browser |
+| `SPIELBAR_CP`, `SPIELBAR_RANG` | 40, 3 | `spielbar` | Grenze von `tools/repertoire.py` für Notizzüge |
+| `FEHLER_CP` | 150 | `fehler` statt `ungenau` | wie `sf.fehler` in `repertoire.json` |
+| `KAPPE_CP` | 1000 | Werte kappen | darüber ist entschieden, kein Abstand |
+| `AUTOPILOT_MIN`, `AUTOPILOT_NENNEN` | 2, 3 | Zug des Systems, genannte Stellungen | ein Zug ist erst ab zwei Stellungen „dein Zug“; drei Beispiele reichen |
+| `ENDE_VON`, `ENDE_BIS` | 12, 15 | Ende der Runde | Baum der Kernsysteme bis Halbzug 20 |
+| `ENTSCHIEDEN_CP` | 300 | Ende bei entschiedener Stellung | eine Figur |
+| `VERSUCHE` | 2 | danach zeigt der Coach den Zug | eine dritte Runde Raten lehrt nichts, die Runde hängt nie |
+| `SELTEN`, `MENSCH_MIN` | 2 % | Ungesehenes zuerst, Züge aus `human.json` | wie die Gegnerknoten des Baums und der Vorrat |
+| `BUCH_CP` | 30 | Züge aus `book.json` | Rauschen der Buchwerte |
+| `FALLE_TIEFE`, `VARIANTEN_MAX` | 2, 5 | Länge einer Abzweigung, Varianten je Falle | Antwort zeigen ohne neue Linie; mehr ist Abfrage |
+| `HEUTE_SEK`, `HEUTE_ABSTAND` | 240, 3 | Baustein in „Heute“ | eine Runde mit Erklärungen; fällig nach drei Tagen |
+| `VAR_MIN`, `VAR_TIEFE` | 5 %, 24 | was eine Variante ist | 11 bis 17 je System, jede kommt in einer von zwanzig Partien |
+| `SICHER`, `CO_MAX` | 2, 2000 | sicher, Größe des Lernstands | zwei Runden nacheinander ohne Fehler |
+| `RANG_N`, `FOLGE_HALB` | 3, 6 | „Warum?“: Rangliste, Folge | wie `MULTI`; Schlag, Rückschlag, nächster Plan |
+| `VERLOCKEND_MIN`, `VERLOCKEND_MAX`, `VERLOCKEND_RECHNE` | 4 %, 2, 1 | verlockende Züge | „Warum?“ antwortet in unter drei Sekunden |
+| `ANDERE_HALB`, `SELBST_ZUEGE` | 4, 3 | „Andere Variante“, „Selbst spielen“ | kurz genug, um zur Stelle zurückzukehren |
+| `LESE_MS`, `LESE_MIN` | 62 ms je Zeichen, 1,8 s | weiter ohne Klick (co-q4) | Takt von `zeigen.js` `ablauf`; kurze Sätze nicht zu schnell |
+
 ## Feste Sätze
 
-`Co.FEST`. Sätze ohne `{…}` sind fest und können aufgenommen werden; Sätze mit Zug oder Zahl bleiben stumm.
+`Co.FEST`, alle Sätze des Coachs an einer Stelle (der Test `tests/coachpartie-doku.test.mjs` prüft, dass diese Liste
+vollständig ist). Sätze ohne `{…}` sind fest und können aufgenommen werden (`tools/stimme.mjs`); Sätze mit Zug oder Zahl
+bleiben stumm. Kein Satz nennt eine Person.
+
+| Schlüssel | Satz |
+|---|---|
+| `bester` | Das ist der beste Zug. |
+| `haupt` | Das ist der Zug deines Repertoires. |
+| `gleich` | {zug} ist so gut wie {best}. |
+| `gleichBaum` | {zug} ist so gut wie der Zug deines Repertoires, {best}. |
+| `rang2` | Du hast die zweitbeste Möglichkeit gewählt. |
+| `rang3` | Du hast die drittbeste Möglichkeit gewählt. |
+| `rangWeiter` | Dein Zug ist nicht unter den drei besten, aber nah dran. |
+| `nochBesser` | Noch besser ist {best}. |
+| `gehtAuch` | Dein Zug geht auch. |
+| `ungenau` | {zug} ist ungenau. Besser ist {best}. |
+| `fehler` | {zug} ist ein Fehler. Richtig ist {best}. |
+| `autopilot` | Jetzt bist du in den Autopiloten gefallen. |
+| `autopilotWo` | Gegen {gegen} ist {zug} dein Zug, hier nicht. |
+| `repertoire` | Dein Repertoire spielt hier {haupt}. |
+| `klein` | Stockfish zieht {best} vor, um {cp} Bauern; der Unterschied ist klein. |
+| `ohneGrund` | Stockfish zieht {best} vor, um {cp} Bauern; einen einfachen Grund dafür gibt es hier nicht. |
+| `entschieden` | Stockfish zieht {best} vor; der Unterschied ist entscheidend. |
+| `offen` | Die Rechnung ist hier noch nicht fertig. |
+| `droht` | {zug} droht {z}. |
+| `uebersieht` | {zug} übersieht {z}. |
+| `uebersiehtDrohung` | {zug} übersieht die Drohung {z}. |
+| `falleWar` | Die Falle war {zug}. |
+| `abwGrund` | Zug {nr}, {zug}: {was}; richtig war {best}. |
+| `abwUngenau` | Zug {nr}: {zug} war ungenau, richtig war {best}. |
+| `abwFehler` | Zug {nr}: {zug} war ein Fehler, richtig war {best}. |
+| `abwSpielbar` | Zug {nr}: {zug} geht auch, besser ist {best}. |
+| `abwGleich` | Zug {nr}: {zug} ist so gut wie {best}. |
+| `lageName` | Eröffnung: {name}. |
+| `lageZug` | Der Gegner spielt {zug}. |
+| `lageAbweichung` | Damit weicht der Gegner vom Plan deines Repertoires ab. |
+| `lageFehler` | Das ist ein Fehler des Gegners. Findest du die Strafe? |
+| `lageAussen` | Diese Stellung steht nicht mehr in deinem Repertoire. |
+| `lageZurueck` | Die Stellung steht wieder in deinem Repertoire. |
+| `nochmal` | Nimm den Zug zurück und versuch es noch einmal. |
+| `zeigen` | Hier spielst du {best}. |
+| `endeZug` | Die Eröffnung ist gespielt. Hier endet die Runde. |
+| `endeEntschieden` | Die Stellung ist entschieden. Hier endet die Runde. |
+| `endeMatt` | Matt. Die Partie ist zu Ende. |
+| `endeRemis` | Remis. Die Partie ist zu Ende. |
+| `endeWunsch` | Du hast die Runde beendet. |
+| `endeOffen` | Hier kennt der Coach keinen Zug mehr. Die Runde endet. |
+| `treu` | Du bist die ganze Partie im Repertoire geblieben. |
+| `treuAussen` | Du hast keinen schwächeren Zug gespielt, auch außerhalb deines Repertoires. |
+| `karten` | Diese Stellungen kommen als Karten wieder. |
+| `nochEine` | Noch eine Runde mit anderer Variante? |
+| `linie` | Das ist der Zug dieser Übung. |
+| `gleichLinie` | {zug} ist so gut wie der Zug dieser Übung, {best}. |
+| `linieHier` | Diese Übung spielt hier {haupt}. |
+| `endeFalle` | Hier endet die Variante. |
+| `bestanden` | Geschafft. Diese Variante sitzt. |
+| `nichtBestanden` | Diese Variante üben wir noch einmal. |
+| `umgangen` | Damit bist du der Falle ausgewichen. |
+| `linieVerlassen` | Damit hast du die Linie der Übung verlassen. |
+| `naechste` | Der Gegner kann auch anders angreifen. Nächste Variante? |
+| `uebersicht` | {name}: {g} von {z} Varianten gesehen, {s} sicher. |
+| `kFolge` | So geht es nach {zug} weiter: {folge}. |
+| `kBest` | Am stärksten ist hier {best}. |
+| `kDanach` | Danach kommen {liste}. |
+| `kPlatz` | Dein Zug {zug} steht auf Platz {platz}. |
+| `kNicht` | Dein Zug {zug} ist nicht unter den {n} besten. |
+| `kVerlockend` | Verlockend ist {zug}, viele spielen ihn hier. |
+| `kKostet` | {zug} kostet {cp} Bauern. |
+| `kFalle` | {zug} läuft in die Falle {name}. |
+| `kNichts` | Mehr weiß der Coach zu dieser Stelle nicht. |
+| `kRep` | Stockfish zieht {best} um {cp} Bauern vor; für dein Repertoire zählt das nicht. |
+| `kLinie` | Stockfish zieht {best} um {cp} Bauern vor; die Übung bleibt bei {zug}. |
+| `aStatt` | Statt {zug} spielt der Gegner auch {anders}. |
+| `aAnteil` | {anders} kommt in {p} von hundert Partien. |
+| `aAntwort` | Darauf spielst du {antwort}. |
+| `wennZieh` | Zieh einen Zug. Der Coach prüft ihn. |
+| `selbst` | Spiel von hier aus selbst weiter. Der Coach antwortet. |
+| `selbstEnde` | Genug probiert. Zurück zur Stelle. |
+
+Knöpfe (Beschriftung, nicht gesprochen): „In meiner Variante weiter“, „Zurück zur Hauptvariante“, „Zurück zur Falle“, „Nächste Variante“, „Diese Variante noch einmal“, „Noch eine Runde“, „Fertig“, „Runde beenden“, „Zurücknehmen“, „Weiter“, „Tipp“, „Warum?“, „Andere Variante“, „Was wäre, wenn …“, „Selbst spielen“, „Zurück zur Stelle“.

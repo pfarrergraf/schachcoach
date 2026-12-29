@@ -172,3 +172,17 @@ test('Fallen-Notizen des Baums erst nach dem Zug; Begleiter schweigt ab bloßer 
  assert.ok(n>=3,'Knoten mit Falle: '+n);
  let gefragt=0;const s=Co.runde({farbe:'weiss',fen:fen('d4 d5')},{baum,rechne:nie,begleite:()=>{gefragt++;return['x']}},{rng:()=>0});
  const d=await s.schritt();assert.equal(d.art,'du');assert.equal(gefragt,0);assert.ok(!d.lage.includes('x'))});
+
+test('Abschluss ohne Abweichung: „im Repertoire geblieben“ nur, wenn jedes Urteil aus dem Baum kam (CO.8)',async()=>{
+ const f=fen('a3 a6'),L={[epd(f)]:[{cp:20,pv:['e2e4']},{cp:5,pv:['d2d4']},{cp:0,pv:['g1f3']}]};
+ const s=Co.runde({farbe:'weiss',fen:f},{baum,wert:x=>L[epd(x)]??null},{rng:()=>0});assert.equal((await s.schritt()).art,'du');
+ const r=await s.antworte('e4');assert.equal(r.urteil.stufe,'bester');assert.equal(r.urteil.quelle,'wert');s.beende();
+ const a=s.abschluss();assert.equal(a.abweichungen.length,0);assert.equal(a.saetze[0],Co.FEST.treuAussen);
+ assert.ok(!a.satz.includes(Co.FEST.treu))});
+
+test('Dreimal dieselbe Stellung beendet die Runde als Remis (CO.7)',async()=>{
+ const f=fen('a3 a6'),mein=['Nf3','Ng1','Nf3','Ng1','Nf3'],sein=['Nf6','Ng8','Nf6','Ng8','Nf6'];let i=0,j=0;
+ const wert=x=>{const z=mein[i];return z?[{cp:0,pv:[uci(x,z)]}]:null};
+ const s=Co.runde({farbe:'weiss',fen:f},{baum,wert,spiele:x=>uci(x,sein[j++])},{rng:()=>0,ende:40});let e=null;
+ for(let k=0;k<30&&!e;k++){const x=await s.schritt();if(x.art=='ende')e=x;else if(x.art=='du'){const r=await s.antworte(mein[i]);assert.equal(r.aktion,'weiter');i++}}
+ assert.ok(e,'keine Ende');assert.equal(e.grund,'remis');assert.equal(e.text,Co.FEST.endeRemis);assert.equal(i,4,'Ende nach dem vierten eigenen Zug und …Sg8')});

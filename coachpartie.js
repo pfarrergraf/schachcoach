@@ -247,6 +247,7 @@ Object.assign(FEST,{
  endeWunsch:'Du hast die Runde beendet.',
  endeOffen:'Hier kennt der Coach keinen Zug mehr. Die Runde endet.',
  treu:'Du bist die ganze Partie im Repertoire geblieben.',
+ treuAussen:'Du hast keinen schwächeren Zug gespielt, auch außerhalb deines Repertoires.', // Urteile auch aus Vorrat oder Rechnung
  karten:'Diese Stellungen kommen als Karten wieder.',
  nochEine:'Noch eine Runde mit anderer Variante?',
 });
@@ -347,6 +348,8 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
  s.schritt=async()=>{if(s.ende)return{art:'aus'};if(s.offen)throw new Error('Erst antworten oder wählen');
   const ch=new Chess(s.fen);
   if(ch.isCheckmate())return aus('matt',FEST.endeMatt);if(ch.isGameOver())return aus('remis',FEST.endeRemis);
+  // dreimal dieselbe Stellung: ch kennt nur die FEN, nicht den Verlauf (CO.7: Caro-Kann lief viermal Sf1/Sg3 gegen Sf6/Sh5)
+  if(s.hist.filter(h=>epd(h.fen)==epd(s.fen)).length>=2)return aus('remis',FEST.endeRemis);
   // Fallen-Runde: die Linie ist gespielt und der eigene Zug darauf steht (endet sie mit dem Gegner, nach der Antwort darauf)
   if(s.aufLinie&&ply()>=linie.length&&ch.turn()!=seite)return aus('falle',FEST.endeFalle);
   if(!s.aufLinie&&s.wert!=null&&Math.abs(s.wert)>=K.ENTSCHIEDEN_CP)return aus('entschieden',FEST.endeEntschieden);
@@ -401,7 +404,8 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
     was:r.gruende.find(g=>!['abstand','zug'].includes(g.art))?.text??null});
    if(r.stufe=='ungenau'||r.stufe=='fehler'){if(soll)karten.push({id:'z|'+epd(x.fen)+'|'+soll,fen:x.fen,san:soll,zug:r.zug,nr:x.nr});
     for(const g of r.gruende)if(g.art!='abstand'&&!merk.includes(g.text))merk.push(g.text)}}
-  const t=ab.length?ab.map(abwSatz):[FEST.treu];
+  // „im Repertoire geblieben“ nur, wenn jedes Urteil aus Baum oder Linie kam (CO.8: der Gegner kann den Baum verlassen haben)
+  const t=ab.length?ab.map(abwSatz):[s.zuege.every(x=>!x.urteil||['baum','linie'].includes(x.urteil.quelle))?FEST.treu:FEST.treuAussen];
   if(karten.length)t.push(FEST.karten);
   // Fallen-Runde: bestanden, wenn die Linie zu Ende gespielt ist und der Coach keinen Zug zeigen musste; null = per Wahl verlassen
   // (endet die Linie mit Matt oder Remis, steht dieses Ende da, die Linie ist trotzdem gespielt)
