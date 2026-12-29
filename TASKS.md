@@ -846,7 +846,7 @@ Nicht: Dateien von st, `folgen.js`, `zeigen.js`, `board.js` (nur lesen und benut
 `audio/`, `kurse/plan/`, `tools/kurs-film*`, `kurse.html`. Stockfish höchstens 4 Fäden.
 **Fertig heißt:** `npm test` und `npm run check` grün; Abnahmen KU.1 bis KU.6.
 
-- [ ] KU.1 `kurse.js` nach der Schnittstelle, `tools/kurs-pruef.mjs <id|alle> [--index]` (Form, Legalität jeder Folge, jeder Frage und jeder Widerlegung,
+- [x] KU.1 `kurse.js` nach der Schnittstelle, `tools/kurs-pruef.mjs <id|alle> [--index]` (Form, Legalität jeder Folge, jeder Frage und jeder Widerlegung,
   Herkunft je Zug, Zugzeichen gegen `<id>.wert.json`, Aussagen „greift an/deckt/fesselt/Matt/Schach“ über `zeigen.js` gegen die Stellung, wo es geht; Eröffnung: Hauptfilm
   erreicht Matt oder Zug 30; Endspiel: Vorführung endet in Matt, Umwandlung oder Tablebase-Remis) und zwei Probekurse `kurse/probe-e.json`, `kurse/probe-n.json`
   (kurz, mit je zwei Fragen; als Probe gekennzeichnet). `docs/meisterkurse/format.md`. Tests. **Danach sofort `ready`** (KF, KA warten auf `kurse.js`).

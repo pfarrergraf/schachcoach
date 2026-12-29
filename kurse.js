@@ -1,0 +1,170 @@
+// Meisterkurse (PLAN.md, Abschnitt 26; Format: docs/meisterkurse/format.md). Rein: ohne DOM, Speicher und Engine.
+// Ein Kurs kurse/<id>.json ist ein Drehbuch für App, Film und festen Link. Hier: Prüfung (pruefe), Bilder für Abspieler und Film
+// (bilder, wie Fo.bilder in folgen.js, dazu frage, felder, nr), Schritte, Sätze für die Stimme, Wiederholungskarten, Link und Kurzfassung.
+// nr = laufende Nummer des Schritts über alle Teile, ab 1. Hauptfilm = alle Teile ohne art:'abweichung'.
+import {Chess} from './chess.js';import {beziehung} from './zeigen.js';
+
+export const ANFANG='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+export const HERKUNFT={B:'Buch/Theorie',M:'Meisterpartie',S:'Statistik',E:'Stockfish',T:'Tablebase'};
+export const ZEICHEN=['!!','!','!?','?!','?','??'];
+const ARTEN={eroeffnung:'e',endspiel:'n'},QUELLEN=['buch','partie','statistik','engine','tablebase'],ZIELE=['matt','gewinn','remis','umwandlung'];
+export const epd=f=>f.split(' ').slice(0,4).join(' ');
+const ohne=s=>s.replace(/[!?]+$/,''),zeichen=s=>s.match(/[!?]+$/)?.[0]||'';
+export const istFrage=x=>!!x&&typeof x=='object'&&!Array.isArray(x);
+const pfeile=a=>a?a.trim().split(/\s+/).map(p=>[p.slice(0,2),p.slice(2,4),p[4]=='r'?'#d62b1f':'#15781b']):[];
+const felder=f=>f?f.trim().split(/\s+/):[];
+const zug=(fen,san)=>{try{return new Chess(fen).move(san)}catch{return null}};
+// Folge in SAN ab fen: Liste der Züge (verbose) oder null, wenn einer nicht regelgerecht ist
+const folge=(fen,s)=>{const c=new Chess(fen),o=[];for(const m of s.trim().split(/\s+/).filter(Boolean)){try{o.push(c.move(ohne(m)))}catch{return null}}return o};
+
+// Brett am Anfang eines Teils: T.fen, sonst K.fen, sonst Grundstellung, dann T.s. Ohne fen und s geht der Teil am Ende des letzten Hauptteils weiter.
+function brett(K,T,haupt){if(!T.fen&&T.s==null&&haupt){const c=new Chess(haupt.f0);for(const m of haupt.z)c.move(m);return c}
+ const c=new Chess(T.fen||K.fen||ANFANG);if(T.s)for(const m of T.s.trim().split(/\s+/).filter(Boolean)){try{c.move(m)}catch{throw new Error(`Teil „${T.k}“: Vorlauf ${m} nicht regelgerecht`)}}return c}
+const stand=c=>{const L=c.history({verbose:true});return{f0:L[0]?.before||c.fen(),z:L.map(m=>m.san)}};
+
+// Bilder: je Zug ein Bild, der Text steht beim letzten Zug des Schritts. Eine Frage gibt zwei Bilder: die Frage (ohne Zug und ohne Pfeile,
+// damit nichts die Antwort verrät) und die Antwort m mit Erklärung t, Pfeilen a und Feldern f. h = Züge bis hierher, hk = Herkunft des Zugs,
+// vor = Stellung vor dem Schritt, roh = Zug wie im Kurs geschrieben. Wirft bei einem Zug, der nicht regelgerecht ist.
+export function bilder(K){const o=[];let nr=0,haupt=null;
+ for(const[ti,T]of K.teile.entries()){const ab=T.art=='abweichung',c=brett(K,T,haupt),neu=o.length;let last=c.history({verbose:true}).at(-1)||null;
+  const bild=x=>o.push({k:T.k,teil:ti,abweichung:ab,nr,anfang:o.length==neu,last,zug:null,text:'',m:'',frage:null,neben:0,a:[],felder:[],hk:'',...x,fen:c.fen(),h:c.history({verbose:true})});
+  const zieh=(san,wo)=>{try{return last=c.move(ohne(san))}catch{throw new Error(`Teil „${T.k}“, Schritt ${nr}: ${san} ist ${wo} nicht regelgerecht`)}};
+  for(const x of T.z){nr++;const vor=c.fen();
+   if(typeof x=='string'){bild({text:x,vor});continue}
+   if(istFrage(x)){bild({text:x.q,vor,frage:{...x,fen:vor,seite:c.turn(),nr}});const m=zieh(x.m,'als Antwort der Frage');
+    bild({zug:m,roh:x.m,text:x.t,m:zeichen(x.m),a:pfeile(x.a),felder:felder(x.f),hk:x.hk||'',vor,antwort:true});continue}
+   const[z,t,e={}]=x,Z=z.trim()?z.trim().split(/\s+/):[],L1=Z.length-1;
+   if(!Z.length){bild({text:t,vor,a:pfeile(e.a),felder:felder(e.f)});continue}
+   for(const[i,s]of Z.entries()){const m=zieh(s,'hier'),ende=i==L1,sagt=e.v?!i:ende;
+    bild({zug:m,roh:s,text:sagt?t:'',m:ende&&e.m||zeichen(s),neben:e.v?i?-1:L1:0,a:ende?pfeile(e.a):[],felder:ende?felder(e.f):[],hk:e.h?.[i]||'',vor})}}
+  if(!ab)haupt=stand(c)}
+ return o}
+
+// Schritte mit laufender Nummer: {nr, teil, k, abweichung, x (Schritt wie im Kurs), fen (Stellung davor)}
+export const schritte=K=>{const o=[];for(const b of bilder(K))if(!o.length||o.at(-1).nr!=b.nr)o.push({nr:b.nr,teil:b.teil,k:b.k,abweichung:b.abweichung,x:K.teile[b.teil].z[b.nr-1-K.teile.slice(0,b.teil).reduce((n,T)=>n+T.z.length,0)],fen:b.vor});return o};
+export const kapitel=K=>{let nr=1;return K.teile.map(T=>{const r={k:T.k,nr};nr+=T.z.length;return r})};
+export const anzahl=K=>K.teile.reduce((n,T)=>n+T.z.length,0);
+
+// Alle Sätze für die Stimme, ohne Doppelte: Schritte, Fragen (q, h, t, ok, w, sonst), Merksatz, Übungen
+export function texte(K){const o=[];for(const T of K.teile)for(const x of T.z){if(typeof x=='string')o.push(x);else if(Array.isArray(x))o.push(x[1]);
+  else o.push(x.q,x.h,x.t,...Object.values(x.ok||{}),...Object.values(x.w||{}).map(w=>[].concat(w)[0]),x.sonst)}
+ o.push(K.merksatz,...(K.ueben||[]).map(u=>u.text));return[...new Set(o.filter(t=>typeof t=='string'&&t.trim()))]}
+
+// Wiederholungskarten aus Fragen mit karte:true. id stabil über Kurs, Stellung und Zug.
+export const karten=K=>bilder(K).filter(b=>b.frage?.karte).map(b=>{const m=zug(b.fen,ohne(b.frage.m));return{id:`kurs|${K.id}|${epd(b.fen)}|${m.san}`,kurs:K.id,nr:b.nr,fen:b.fen,seite:b.frage.seite,san:m.san,q:b.frage.q,t:b.frage.t}});
+
+// Fester Link: #kurs=<id>&zug=<nr>; ausLink liefert {id, nr} oder null (nr fehlt: 1)
+export const link=(K,nr)=>`#kurs=${encodeURIComponent(K.id??K)}`+(nr>1?`&zug=${nr}`:'');
+export function ausLink(hash){const p=new URLSearchParams(String(hash||'').replace(/^#/,'')),id=p.get('kurs');if(!id||!/^[a-z0-9-]+$/.test(id))return null;
+ const n=parseInt(p.get('zug')||'1',10);return{id,nr:n>0?n:1}}
+
+// Kurzfassung: nur die Teile aus kurzfassung (Teilnummern ab 1); Teile, die weiterlaufen würden, bekommen ihre Startstellung als fen
+export function kurz(K){if(!K.kurzfassung?.length)return K;let haupt=null;const T2=[];
+ for(const[i,T]of K.teile.entries()){const c=brett(K,T,haupt),n=i+1;if(K.kurzfassung.includes(n))T2.push(!T.fen&&T.s==null&&haupt?{...T,fen:c.fen()}:T);
+  if(T.art!='abweichung'){for(const x of T.z){if(istFrage(x))c.move(ohne(x.m));else if(Array.isArray(x)&&x[0].trim())for(const s of x[0].trim().split(/\s+/))c.move(ohne(s))}haupt=stand(c)}}
+ const{kurzfassung,...R}=K;return{...R,teile:T2}}
+
+// Wert aus kurse/<id>.wert.json in Centipawns aus Sicht von Weiß; Matt in n = ±(10000-10n), Tablebase win/loss = ±10000, draw = 0.
+// Mattstellungen und Patt brauchen keinen Eintrag.
+export function wertVon(W,fen){const c=new Chess(fen);if(c.isCheckmate())return c.turn()=='w'?-1e4:1e4;if(c.isStalemate()||c.isInsufficientMaterial())return 0;
+ const e=W?.k?.[epd(fen)];if(!e)return null;if(e.tb)return{win:1e4,draw:0,loss:-1e4}[e.tb]??null;if(e.matt!=null)return Math.sign(e.matt)*(1e4-10*Math.abs(e.matt));return e.cp??null}
+const gew=c=>100/(1+Math.exp(-.00368208*c));
+// Verlust an Gewinnaussicht (Prozentpunkte) für die Seite, die zieht; null ohne Werte
+export function verlust(W,vor,nach){const a=wertVon(W,vor),b=wertVon(W,nach);if(a==null||b==null)return null;return(vor.split(' ')[1]=='w'?1:-1)*(gew(a)-gew(b))}
+// Stellungen, die einen Wert brauchen: jede Stellung des Films (vor und nach jedem Zug) und nach jedem ok- und w-Zug einer Frage
+export function stellungen(K){const s=new Set;for(const b of bilder(K)){s.add(b.fen);if(b.zug)s.add(b.zug.before);
+  if(b.frage)for(const k of[...Object.keys(b.frage.ok||{}),...Object.keys(b.frage.w||{})]){const m=zug(b.fen,ohne(k));if(m)s.add(m.after)}}
+ return[...s].filter(f=>{const c=new Chess(f);return!c.isCheckmate()&&!c.isStalemate()&&!c.isInsufficientMaterial()})}
+
+// Toleranzen wie tests/folgen.test.mjs: Zeichen ?! 3–12, ? 8–18, ?? ab 14 Punkte Verlust; ohne Zeichen höchstens 6,5, mit ! oder !! höchstens 4
+const MIN={'?!':3,'?':8,'??':14},MAX={'?!':12,'?':18};
+const STAERKER=/stärker wäre|besser wäre|stärker ist|besser ist/i;
+
+// Aussagen gegen die Stellung (vorsichtig: nur klare Widersprüche). „Springer auf e5 greift f7 an“ (greift, bedroht, deckt, schützt, fesselt):
+// die Beziehung muss vor oder nach dem Schritt bestehen. „ist matt“: die Stellung danach ist matt. „Schach!“ / „gibt Schach“: danach steht ein König im Schach.
+// Verneinte Sätze (nicht, kein) und Sätze mit Bedingung oder Drohung zählen nicht.
+const FIG='(?:Bauer|Springer|Läufer|Turm|Dame|König)\\p{L}*',REL={greift:'greift',bedroht:'greift',deckt:'deckt',schützt:'deckt',fesselt:'fesselt'};
+const AUSSAGE=new RegExp(`${FIG}\\s+(?:auf\\s+)?([a-h][1-8])\\s+(greift|bedroht|deckt|schützt|fesselt)\\p{L}*\\s+(?:[\\p{L}]+\\s+){0,3}?([a-h][1-8])(?![\\p{L}\\d])`,'gu');
+const VORBEHALT=/(?<!\p{L})(nicht|kein\p{L}*|droht|drohen|würde|wäre|wären|sonst|wenn|falls|könnte|soll)(?!\p{L})/iu;
+export function aussagen(text,vor,nach){const f=[];
+ for(const s of text.split(/(?<=[.!?…])\s+/)){if(VORBEHALT.test(s))continue;
+  for(const[,von,v,bis]of s.matchAll(AUSSAGE)){const art=REL[v];if(![vor,nach].some(p=>p&&beziehung(p,von,bis,art)))f.push(`„${s}“: ${von} ${v} ${bis} stimmt nicht`)}
+  if(/(?<!\p{L})(ist|setzt|steht)\s+(schach)?matt(?!\p{L})(?!\s+in\b)|Schachmatt/iu.test(s)&&!new Chess(nach).isCheckmate())f.push(`„${s}“: die Stellung ist nicht matt`);
+  if(/(^|\s)Schach!|gibt\s+Schach|ist\s+Schach(?!\p{L})/u.test(s)&&!new Chess(nach).inCheck())f.push(`„${s}“: kein Schach`)}
+ return f}
+
+// Prüfung. opt: {wert: Inhalt von <id>.wert.json, buch: book.json}. Ohne wert werden Zeichen nicht geprüft, ohne buch braucht jeder Zug Herkunft.
+// Liefert eine Liste von Fehlern (leer = gut).
+export function pruefe(K,{wert,buch}={}){const F=[],f=t=>F.push(t),str=x=>typeof x=='string'&&x.trim().length>0;
+ if(!K||typeof K!='object')return['kein Kurs'];
+ // Form
+ if(K.v!==1)f('v muss 1 sein');
+ const probe=K.probe===true;
+ if(!str(K.id)||!(probe?/^probe-[a-z0-9-]+$/:/^[en]-[a-z0-9-]+$/).test(K.id))f(`id ${K.id}: e-<name> oder n-<name> (Probe: probe-<name> mit probe:true)`);
+ if(!(K.art in ARTEN))f(`art ${K.art}: eroeffnung oder endspiel`);else if(!probe&&str(K.id)&&K.id[0]!=ARTEN[K.art])f(`id ${K.id} passt nicht zu art ${K.art}`);
+ if(!Number.isInteger(K.rang)||K.rang<1)f('rang: ganze Zahl ab 1');
+ for(const k of['titel','kurz','gruppe','merksatz'])if(!str(K[k]))f(k+' fehlt');
+ if(!['w','b'].includes(K.seite))f('seite: w oder b');
+ if(K.ziel!=null&&!['gewinn','remis'].includes(K.ziel))f('ziel: gewinn oder remis');
+ if(K.fen!=null){try{new Chess(K.fen)}catch{f('fen ungültig: '+K.fen)}}else if(K.art=='endspiel')f('Endspiel ohne fen');
+ if(!Array.isArray(K.quellen))f('quellen fehlt');else{const ks=new Set;for(const q of K.quellen){if(!str(q?.k)||ks.has(q.k))f('Quelle ohne eindeutiges k');ks.add(q?.k);
+  if(!QUELLEN.includes(q?.art))f(`Quelle ${q?.k}: art ${q?.art}`);if(!str(q?.text))f(`Quelle ${q?.k}: text fehlt`)}}
+ const hat=a=>(K.quellen||[]).some(q=>q.art==a);
+ if(!Array.isArray(K.teile)||!K.teile.length)return[...F,'teile fehlt'];
+ const n=anzahl(K);
+ for(const T of K.teile){if(!str(T?.k))f('Teil ohne k');if(T.art!=null&&T.art!='abweichung')f(`Teil „${T.k}“: art ${T.art}`);if(!Array.isArray(T.z)||!T.z.length){f(`Teil „${T.k}“ ohne Schritte`);continue}
+  if(T.fen!=null){try{new Chess(T.fen)}catch{f(`Teil „${T.k}“: fen ungültig`)}}
+  for(const x of T.z){if(typeof x=='string'){if(!str(x))f(`Teil „${T.k}“: leerer Text`);continue}
+   if(Array.isArray(x)){const[z,t,e={}]=x;if(typeof z!='string'||!str(t)||x.length>3||typeof e!='object'){f(`Teil „${T.k}“: Schritt [Züge, Text, {…}] erwartet`);continue}
+    for(const k of Object.keys(e))if(!['a','f','m','h','v','q'].includes(k))f(`Teil „${T.k}“: unbekannt ${k} in „${t.slice(0,40)}“`);
+    if(e.m&&!ZEICHEN.includes(e.m))f(`Teil „${T.k}“: Zeichen ${e.m}`);
+    if(e.a&&!/^([a-h][1-8]){2}r?(\s+([a-h][1-8]){2}r?)*$/.test(e.a.trim()))f(`Teil „${T.k}“: Pfeile ${e.a}`);
+    if(e.f&&!/^[a-h][1-8](\s+[a-h][1-8])*$/.test(e.f.trim()))f(`Teil „${T.k}“: Felder ${e.f}`);
+    const nz=z.trim()?z.trim().split(/\s+/).length:0;if(e.h!=null&&(typeof e.h!='string'||!/^[BMSET]*$/.test(e.h)||e.h.length!=nz))f(`Teil „${T.k}“: Herkunft h=${e.h} braucht ${nz} Buchstaben aus BMSET`);continue}
+   if(istFrage(x)){for(const k of['q','m','t','sonst'])if(!str(x[k]))f(`Frage in „${T.k}“: ${k} fehlt`);
+    if(x.hk!=null&&!/^[BMSET]$/.test(x.hk))f(`Frage in „${T.k}“: hk ${x.hk}`);if(x.m&&zeichen(x.m)&&!ZEICHEN.includes(zeichen(x.m)))f(`Frage in „${T.k}“: Zeichen an ${x.m}`);
+    for(const k of Object.keys(x))if(!['q','m','t','h','ok','w','sonst','a','f','hk','karte'].includes(k))f(`Frage in „${T.k}“: unbekannt ${k}`);continue}
+   f(`Teil „${T.k}“: Schritt unbekannter Form`)}}
+ if(K.kurzfassung!=null&&(!Array.isArray(K.kurzfassung)||K.kurzfassung.some(i=>!Number.isInteger(i)||i<1||i>K.teile.length)))f('kurzfassung: Teilnummern ab 1');
+ if(!Array.isArray(K.ueben))f('ueben fehlt (Liste, darf leer sein)');
+ if(F.length)return F;
+ // Legalität des Films
+ let P;try{P=bilder(K)}catch(e){return[e.message]}
+ for(const b of P){if(b.zug&&ohne(b.roh)!=b.zug.san)f(`Schritt ${b.nr}: schreibe ${b.zug.san} statt ${ohne(b.roh)}`)}
+ // Fragen: Seite, ok, w mit Widerlegung
+ for(const b of P.filter(x=>x.frage)){const Q=b.frage,wo=`Frage ${b.nr} („${Q.q.slice(0,30)}“)`;
+  if(Q.seite!=K.seite)f(`${wo}: am Zug ist nicht die Seite des Kurses`);
+  const m=zug(b.fen,ohne(Q.m));
+  for(const[s,t]of Object.entries(Q.ok||{})){const a=zug(b.fen,ohne(s));if(!a)f(`${wo}: ok ${s} nicht regelgerecht`);else{if(a.san!=s)f(`${wo}: schreibe ok ${a.san} statt ${s}`);if(a.san==m?.san)f(`${wo}: ok ${s} ist der gesuchte Zug`)}if(!str(t))f(`${wo}: ok ${s} ohne Text`)}
+  for(const[s,w]of Object.entries(Q.w||{})){const a=zug(b.fen,ohne(s)),[t,fo]=[].concat(w);if(!a){f(`${wo}: w ${s} nicht regelgerecht`);continue}
+   if(a.san!=s)f(`${wo}: schreibe w ${a.san} statt ${s}`);if(a.san==m?.san)f(`${wo}: w ${s} ist der gesuchte Zug`);if(!str(t))f(`${wo}: w ${s} ohne Grund`);
+   if(fo!=null&&(typeof fo!='string'||!folge(a.after,fo)))f(`${wo}: Widerlegung zu ${s} nicht regelgerecht: ${fo}`)}
+  if(Q.a&&!/^([a-h][1-8]){2}r?(\s+([a-h][1-8]){2}r?)*$/.test(Q.a.trim()))f(`${wo}: Pfeile ${Q.a}`);
+  if(Q.f&&!/^[a-h][1-8](\s+[a-h][1-8])*$/.test(Q.f.trim()))f(`${wo}: Felder ${Q.f}`)}
+ // Herkunft je Zug: ohne h nur, solange der Zug im Buch steht. M braucht eine Partie, T eine Tablebase in quellen.
+ for(const b of P.filter(x=>x.zug)){const ib=!!buch?.[epd(b.zug.before)]?.[b.zug.san];
+  if(!b.hk&&!ib)f(`Schritt ${b.nr}: ${b.zug.san} ohne Herkunft (h, bei Fragen hk)`);
+  if(b.hk=='M'&&!hat('partie'))f(`Schritt ${b.nr}: Herkunft M ohne Partie in quellen`);if(b.hk=='T'&&!hat('tablebase'))f(`Schritt ${b.nr}: Herkunft T ohne Tablebase in quellen`)}
+ // Zugzeichen gegen die Werte
+ if(wert){const fehlt=new Set;for(const s of stellungen(K))if(wertVon(wert,s)==null)fehlt.add(s);for(const s of fehlt)f(`ohne Bewertung: ${epd(s)}`);
+  for(const[i,b]of P.entries()){if(!b.zug)continue;const v=verlust(wert,b.zug.before,b.fen);if(v==null)continue;const w=`Schritt ${b.nr}: ${b.zug.san}${b.m} verliert ${v.toFixed(1)}`;
+   if(b.m.includes('?')){if(v<MIN[b.m]||v>(MAX[b.m]??101))f(w+' (Zeichen passt nicht)')}
+   else if(b.m=='!'||b.m=='!!'?v>4:v>6.5&&!STAERKER.test(P.slice(i).find(x=>x.text)?.text||''))f(w+' (braucht ein Zeichen oder den Hinweis auf den stärkeren Zug)')}
+  for(const b of P.filter(x=>x.frage))for(const s of Object.keys(b.frage.ok||{})){const a=zug(b.fen,ohne(s));const v=a&&verlust(wert,b.fen,a.after);if(v!=null&&v>6.5)f(`Frage ${b.nr}: ok ${s} verliert ${v.toFixed(1)}, ist nicht gleich gut`)}}
+ // Aussagen gegen die Stellung
+ for(const b of P){if(!b.text)continue;const vor=b.frage?b.fen:b.vor;for(const e of aussagen(b.text,vor,b.fen))f(`Schritt ${b.nr}: ${e}`)}
+ for(const b of P.filter(x=>x.frage)){for(const[s,t]of[...Object.entries(b.frage.ok||{}),...Object.entries(b.frage.w||{}).map(([s,w])=>[s,[].concat(w)[0]])]){const a=zug(b.fen,ohne(s));if(a&&typeof t=='string')for(const e of aussagen(t,b.fen,a.after))f(`Frage ${b.nr}, ${s}: ${e}`)}}
+ // Ende des Hauptfilms: Eröffnung bis Matt oder Zug 30, Endspiel bis Matt, Umwandlung oder Remis (Tablebase, Patt, zu wenig Material)
+ const H=P.filter(b=>!b.abweichung);if(!H.length)f('kein Hauptfilm (nur Abweichungen)');else{const e=H.at(-1),c=new Chess(e.fen),zl=H.filter(b=>b.zug).at(-1)?.zug;
+  if(K.art=='eroeffnung'&&!c.isCheckmate()&&+e.fen.split(' ')[5]<30)f(`Hauptfilm endet vor Zug 30 ohne Matt (Zug ${e.fen.split(' ')[5]})`);
+  if(K.art=='endspiel'){const remis=c.isStalemate()||c.isInsufficientMaterial()||wert?.k?.[epd(e.fen)]?.tb=='draw',um=!!zl?.promotion;
+   if(!c.isCheckmate()&&!um&&!remis)f('Vorführung endet nicht in Matt, Umwandlung oder Remis');
+   if(K.ziel=='remis'&&!remis)f('ziel remis, aber die Vorführung endet nicht remis');if(K.ziel=='gewinn'&&remis)f('ziel gewinn, aber die Vorführung endet remis')}}
+ // Übungen
+ for(const[i,u]of(K.ueben||[]).entries()){const wo=`Übung ${i+1}`;let c;try{c=new Chess(u.fen)}catch{f(wo+': fen ungültig');continue}
+  if(u.seite!=c.turn())f(wo+': seite muss am Zug sein');if(!ZIELE.includes(u.ziel))f(wo+': ziel '+u.ziel);if(!str(u.text))f(wo+': text fehlt');
+  if(u.zuege!=null&&!(Number.isInteger(u.zuege)&&u.zuege>0))f(wo+': zuege');
+  for(const[k,L]of Object.entries(u.baum||{})){let p;try{p=new Chess(k+' 0 1')}catch{f(`${wo}: baum-Stellung ungültig ${k}`);continue}
+   if(epd(p.fen())!=k&&k.split(' ').length!=4)f(`${wo}: baum-Schlüssel ist keine EPD`);if(p.turn()==u.seite)f(`${wo}: baum ${k}: dort zieht der Gegner`);
+   if(!Array.isArray(L)||!L.length||L.some(s=>!zug(p.fen(),s)))f(`${wo}: baum ${k}: Züge nicht regelgerecht`)}}
+ return F}
