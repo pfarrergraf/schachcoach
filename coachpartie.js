@@ -416,12 +416,16 @@ export function gegnerAufbau(fen,{B=null,begleiter=null,absicht=null,soll=null,d
  const g=(begleiter?.daten??begleiter)?.e?.[E]?.gegnerplan;if(ok(g))return{text:g,quelle:'begleiter'};
  const k=knotenBei(B,fen),gegen=new RegExp('^('+geg+'|Sein |Seine )');
  if(k)for(const t of [k.n.no?.p,k.n.u])for(const s of saetzeVon(t))if(gegen.test(s)&&!AUSWAHL.test(s)&&ok(s))return{text:s,quelle:'baum'};
- const a=absicht?.[E]?.t;return ok(a)?{text:a,quelle:'absicht'}:null}
+ const a=absichtSatz(absicht,fen);return ok(a)?{text:a,quelle:'absicht'}:null}
+// CO.12: der einzige Zugriff auf absicht.json. Jeder Satz spricht zu der Seite am Zug (der Gegner hat eben gezogen); seite = deine Farbe
+// ('w'|'b'): ist die andere Seite am Zug (eben dein eigener Zug, etwa auf der Namenskarte), kein Satz
+export const absichtSatz=(absicht,fen,seite=null)=>seite&&fen.split(' ')[1]!=seite?null:absicht?.[epd(fen)]?.t??null;
 // CO.12: Sparring (baum.js) – an einer Stelle, an der du ziehst (x = Schritt 'du' aus sparring.schritt()), sagt der Coach, was der Aufbau des
 // Gegners will, wenn der Name der Stellung neu ist (nameAlt = Name beim letzten eigenen Zug). gesagt = Texte, die dieser Lauf schon
-// gezeigt hat (Begleiter, Hinweise des Baums): steht der Satz darin, kommt er nicht noch einmal. -> {text, quelle} oder null
+// gezeigt hat: steht der Satz darin, kommt er nicht noch einmal. Nur Tafel und absicht.json: Begleiter und Notizen des Baums sagt das
+// Sparring schon selbst (Begleiter nach dem Gegnerzug, Plan der Stellung nach deiner Antwort). -> {text, quelle} oder null
 export function sparAufbau(B,x,{nameAlt=null,gesagt=new Set,absicht=null,begleiter=null}={}){if(!x?.name||x.name==nameAlt)return null;
- const ga=gegnerAufbau(x.fen,{B,begleiter,absicht,soll:x.soll});return ga&&![...gesagt].some(t=>t&&t.includes(ga.text))?ga:null}
+ const ga=gegnerAufbau(x.fen,{B,begleiter,absicht,soll:x.soll});return ga&&(ga.quelle=='tafel'||ga.quelle=='absicht')&&![...gesagt].some(t=>t&&t.includes(ga.text))?ga:null}
 // absicht = Satz zur Drohung oder Absicht des letzten Gegnerzugs (gegnerSatz oder Notiz der Übung); zusatz = weitere Texte zur Stelle (Hinweise des Baums, Begleiter): durch denselben Filter, jeder Text einmal
 // aufbau = was der Aufbau des Gegners will (gegnerAufbau, nur an benannten Stellen); steht er schon in einem Hinweis, sagt ihn der Hinweis
 export function lage({name=null,nameNeu=false,zug=null,absicht=null,aufbau=null,kante=null,imBaum=true,warImBaum=true,soll=null,zusatz=[]},de=deStd){const t=[];
