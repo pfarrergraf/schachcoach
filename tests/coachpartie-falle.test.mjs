@@ -38,7 +38,9 @@ test('Quellen: Lektion Englund-Gambit -> Abzweigung nach 6.Sc3, drei Varianten (
 
 test('Quellen: Folge „Zeig mir“ ohne die vorgeführten Fehler, Lektion mit weiteren Pfaden, traps.json im Repertoire',()=>{
  const f=Co.falleAusFolge(autopilot,baum);assert.equal(f.ab,11);
- assert.ok(!f.pfad.includes('Bc3')&&f.pfad[2]=='dxe5','Lf4?? und Lc3?? sind Fehler, kein Pfad');assert.equal(f.pfad.at(-1),'Rb1','endet mit deinem Zug');
+ assert.ok(!f.pfad.includes('Bc3')&&f.pfad[2]=='dxe5','Lf4?? und Lc3?? sind Fehler, kein Pfad');
+ // CO.9 (c): bis zur Pointe der Folge, auch hinter dem Baum (Sdb5 mit Angriff auf die Dame, a3), endet mit deinem Zug
+ assert.deepEqual(f.pfad.slice(11),['Nb4','Nd4','c5','Rb1','Qa3','Ndb5','Qa5','a3']);
  assert.deepEqual(Co.varianten(f,{baum,mensch}).map(v=>v.zug),['Nb4','Bb4','Qa3'],'CO.7: drei Abzweigungen');
  const n=Co.falleAusLektion(LESSONS.find(l=>l.id=='englund-nebenwege'));assert.equal(n.ab,null);
  assert.deepEqual(Co.varianten(n,{baum}).map(v=>v.linie[3]),['d6','Bc5','f6']);
@@ -66,7 +68,8 @@ test('Pflichtfall Englund, Läufer nach b4: Autopilot 2.Lf4, dann dxe5, die Fall
  r=await s.antworte('Nc3');assert.equal(r.aktion,'weiter');assert.equal(r.urteil.quelle,'baum');
  const {A}=await zuege(s,[['gegner','Bb4'],['du','Rb1'],['gegner','Qa3'],['du','Rb3']]);
  // 8.Tb3 ist der Zug der Lektion, der Baum spielt Sd5: Maßstab ist die Übung
- assert.equal(A.at(-1).urteil.quelle,'linie');assert.equal(A.at(-1).urteil.satz,Co.FEST.linie);
+ // CO.9 (a): mit dem Grund aus der Lektion
+ assert.equal(A.at(-1).urteil.quelle,'linie');assert.equal(A.at(-1).urteil.satz,Co.FEST.linie+' Du gewinnst Zug um Zug Zeit und stehst auf Gewinn.');
  x=await s.schritt();assert.deepEqual([x.art,x.grund,x.text],['ende','falle',Co.FEST.endeFalle]);
  const a=s.abschluss();assert.equal(a.bestanden,true);assert.equal(a.saetze.at(-1),Co.FEST.bestanden);
  assert.deepEqual(a.abweichungen.map(z=>[z.nr,z.zug]),[[2,'Bf4'],[6,'Bc3']]);assert.deepEqual(a.karten.map(k=>k.san),['dxe5','Nc3'])});
