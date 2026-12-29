@@ -1,13 +1,14 @@
 // Kursfilme ohne Engine und ohne öffentliche Tondateien. Ein Renderlauf, CPU/libx264.
-// node tools/kurs-film.mjs <Folgen-ID> --format quer|hoch --stumm
+// node tools/kurs-film.mjs <Kurs-ID> --format quer|hoch --stumm
 // Alternativ: --clips-dir <externer Stimme-B-Export>, siehe docs/meisterkurse/film.md.
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import {spawn, execFileSync} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {FOLGEN, bilder, leiste} from '../folgen.js';
+import {bilder, leiste} from '../folgen.js';
 import {de} from '../explain.js';
+import {bilder as kuBilder, kurz, wertVon} from '../kurse.js';
 import {segments, hash} from '../voice.js';
 import {filmordner, pruefeFilmordner} from './kurs-meta.mjs';
 
@@ -46,6 +47,19 @@ export function folgenbilder(F,werte){
   return {...b,nr,zeile:zugzeile(b.h),wert:leiste(cp),weiss:cp>=0,vorwert:Number.isFinite(werte[b.zug?.before]?.[0])?leiste(werte[b.zug.before][0]):null,vorweiss:(werte[b.zug?.before]?.[0]??0)>=0,felder:[]};
  });
 }
+// KU liefert Fragen und Antworten bereits getrennt. nr bleibt die Nummer im vollständigen Kurs,
+// auch wenn kurz() ausgelassene Teile entfernt und seine Bilder neu zählt.
+export function kursbilder(K,W,{format='quer'}={}){
+ if(!FORMATE[format])throw Error('Format muss quer oder hoch sein.');
+ const kurzfilm=format==='hoch',V=kurzfilm?kurz(K):K;
+ const teile=K.teile.map((_,i)=>i).filter(i=>!kurzfilm||!K.kurzfassung?.length||K.kurzfassung.includes(i+1));
+ const start=(T,i)=>T.slice(0,i).reduce((n,t)=>n+t.z.length,0);
+ return kuBilder(V).map(b=>{
+  const teil=teile[b.teil],nr=b.nr-start(V.teile,b.teil)+start(K.teile,teil);
+  const cp=wertVon(W,b.fen);if(!Number.isFinite(cp))throw Error('Bewertung fehlt für Schritt '+nr);
+  return {...b,nr,teil,frage:b.frage?{...b.frage,nr}:null,zeile:zugzeile(b.h),wert:leiste(cp),weiss:cp>=0};
+ });
+}
 const lesezeit=text=>Math.max(2,Math.ceil(((text||'').trim().split(/\s+/u).filter(Boolean).length/2.5+1)*FPS)/FPS);
 // Alle Zeiten entstehen in ganzen Videobildern. Die Pause verrät weder Zug noch Pfeile der Antwort.
 export function drehplan(P,{format='quer',dauer=()=>0}={}){
@@ -54,6 +68,12 @@ export function drehplan(P,{format='quer',dauer=()=>0}={}){
  const s=[];
  for(const [i,b]of P.entries()){
   if(!b.k?.trim()||!b.fen)throw Error('Kapitel oder Stellung fehlt in Bild '+i);
+  if(b.frage&&!b.zug){
+   const antwort=P[i+1];
+   if(!antwort?.antwort||antwort.nr!==b.nr||antwort.zug?.before!==b.fen)throw Error('Frage braucht ihr Antwortbild mit gleicher Nummer.');
+   s.push({...b,last:null,a:[],felder:[],m:'',text:b.frage.q||b.text||'Was spielst du?',phase:'frage',frames:5*FPS,ton:null});
+   continue;
+  }
   if(b.frage){
    if(!b.zug?.before)throw Error('Frage braucht eine Stellung vor dem Lösungszug.');
    const frage=typeof b.frage==='object'?b.frage.q:'Was spielst du?';
@@ -62,7 +82,7 @@ export function drehplan(P,{format='quer',dauer=()=>0}={}){
   }
   const text=b.text||'',ton=dauer(text),sek=Math.max(lesezeit(text),ton?ton+1:0);
   if(!Number.isFinite(sek)||!Number.isFinite(ton)||ton<0)throw Error('Ungültige Sprechdauer.');
-  s.push({...b,phase:b.frage?'antwort':'text',frames:Math.ceil(sek*FPS),ton:text||null});
+  s.push({...b,phase:b.frage||b.antwort?'antwort':'text',frames:Math.ceil(sek*FPS),ton:text||null});
  }
  // Kapitel bekommen mindestens zehn Sekunden; kein künstlicher Kapitelwechsel.
  for(let i=0;i<s.length;){let j=i+1;while(j<s.length&&s[j].k===s[i].k)j++;
@@ -155,7 +175,7 @@ export async function render(F,P,opt){
   await c('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:'dark'}]});
   await c('Page.navigate',{url:'http://127.0.0.1:8992/tools/kurs-film.html'});
   for(let i=0;!await js('window.bereit||false');i++){if(i>100)throw Error('Filmseite lädt nicht');await new Promise(r=>setTimeout(r,100))}
-  await js(`lade(${JSON.stringify({titel:F.titel,side:F.side,format:opt.format})})`);
+  await js(`lade(${JSON.stringify({titel:F.titel,side:F.seite||F.side,format:opt.format})})`);
   const liste=[],spur=opt.stumm?null:Buffer.alloc(Math.ceil(plan.sekunden*HZ)*2);let nr=0,frame=0;
   const foto=async (b,frames,rest=1)=>{await js(`bild(${JSON.stringify(b)},${rest})`);const name=String(nr++).padStart(6,'0')+'.jpg';
    const {data}=await c('Page.captureScreenshot',{format:'jpeg',quality:94});fs.writeFileSync(path.join(tmp,name),Buffer.from(data,'base64'));
@@ -178,9 +198,12 @@ export async function render(F,P,opt){
  }finally{if(ch)await ch.close();if(srv)await new Promise(r=>srv.close(r));fs.rmSync(tmp,{recursive:true,force:true,maxRetries:3,retryDelay:100})}
 }
 export async function main(args=process.argv.slice(2)){
- const opt=argumente(args),F=FOLGEN.find(f=>f.id===opt.id);if(!F)throw Error('Folge nicht gefunden: '+opt.id);
- const werte=JSON.parse(fs.readFileSync(path.join(ROOT,'folgen-wert.json'),'utf8'));
- return render(F,folgenbilder(F,werte),opt);
+ const opt=argumente(args),file=path.join(ROOT,'kurse',opt.id+'.json');
+ if(!fs.existsSync(file))throw Error('Kurs nicht gefunden: '+opt.id);
+ const K=JSON.parse(fs.readFileSync(file,'utf8'));
+ if(K.id!==opt.id)throw Error('Kurskennung passt nicht zur Datei.');
+ const W=JSON.parse(fs.readFileSync(path.join(ROOT,'kurse',opt.id+'.wert.json'),'utf8'));
+ return render(K,kursbilder(K,W,opt),opt);
 }
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){
  main().then(r=>console.log(JSON.stringify(r))).catch(e=>{console.error(e.message);process.exitCode=1});
