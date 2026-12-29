@@ -177,7 +177,10 @@ Test in `tests/vertiefung-lauf.test.mjs`). „Zur Auswahl“ steht in jeder
 Knopfzeile der Partie (auch neben „Noch eine Runde / Fertig“); danach schweigen Sätze und Knöpfe, die offene Eingabe gilt als
 „Runde beenden“, und der Weg endet ohne Abschluss. Gebucht wird nur über `uebergabe`: Der Lernstand wird der Partie nicht übergeben,
 `fragen` sind die Abweichungen (`soll` = Zug des Repertoires, sonst der beste; `ok` bei „gleich gut“), gelöste Züge stehen nicht
-darin (die Partie meldet keine Stellung dazu). Lädt `ctx.coach` nicht, bleibt der einfache Ablauf entlang der Antworten.
+darin (die Partie meldet keine Stellung dazu). Fehlt `ctx.coach` oder laden die Quellen nicht, steht ein Satz (`ausspielenFehlt`) und
+es geht zurück zur Auswahl; den einfachen Ablauf entlang der Antworten gibt es nicht mehr (29.12., nach der Browserprüfung mit
+`tests/vt-sicht.mjs "Ausspielen"`: Partie ab dem Eintrag bis „Noch eine Runde / Fertig / Zur Auswahl“, deutsche Züge, Zurücknehmen nach
+Fehlern, zurück in die Auswahl).
 
 ## Namen (VT.9)
 
@@ -210,7 +213,7 @@ Rechnungen im Cache: 511 Stellungen auf Tiefe 22, 74 Stellungen mit MultiPV auf 
   `fehler` braucht nur Englund, die übrigen liefert der Vorrat).
 - „Vorteil auskosten“ heißt nur bei Englund so; bei den drei anderen endet die Verwertung ausgeglichen, der Weg heißt dort
   „Wie es weitergeht“.
-- Gesprochene Sätze der Vertiefung (`texte`, für `tools/stimme.mjs`): 210 verschiedene, dazu 191 Namenssätze.
+- Gesprochene Sätze der Vertiefung (`texte`, für `tools/stimme.mjs`): 182 verschiedene (ohne die 28 Sätze des einfachen Ablaufs), dazu 191 Namenssätze.
 - Im Browser geprüft (390×844, VT.6): Englund über alle vier Wege. Die drei anderen Einträge laufen nur in
   `tests/vertiefung-lauf.test.mjs`.
 
@@ -318,8 +321,7 @@ folgen dieser Vorlage; Bausteine (kleingeschrieben) sind Teile eines Satzes übe
 | `keinMatt` | Ein erzwungenes Matt für dich gibt es auf diesen Wegen nicht. | 1 |  |
 | `geschafft` | Geschafft. | 1 |  |
 | `ausspielen` | Du spielst gegen den Coach. Der Coach zieht so oft wie echte Spieler auf dieser Spielstärke. | 1 |  |
-| `wegEnde` | Du bist dem Weg bis zum Ende gefolgt. | 1 |  |
-| `abweichung` | Hier bist du vom Weg abgewichen. Der Weg war: {zug}. | 28 |  |
+| `ausspielenFehlt` | Die Partie gegen den Coach lädt gerade nicht. Versuch es später noch einmal. | 1 | neu 29.12. |
 | `tiefer` | Hier weiter vertiefen | – | nur Knopf |
 | `tieferVorteil` | Hier ist der Vorteil greifbar. | 1 |  |
 | `tieferZug` | Bis hierhin reicht die Vorbereitung, ab hier spielst du nach Plan. | 1 |  |

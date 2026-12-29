@@ -161,32 +161,16 @@ export const fallen=(ctx,E,opt={})=>rahmen(ctx,E,'fallen',opt,async(S,zaehle)=>{
   for(const m of M.zuege){if(m.color!=side){fen=(await S.ziehe(fen,m.san,side)).after;continue}
    const r=await S.selbst(fen,m.san,side);zaehle(fen,m.san,r);fen=r.m.after}
   S.sag(Vt.satzMattEnde(E,M)+' '+Vt.FEST.geschafft,'good');await S.choose([['Weiter',1,1]])}});
-// Antwort des Gegners nach Anteil gewichtet (ohne Anteil: kleines Gewicht, die beste Verteidigung kommt so auch einmal)
-export function waehle(A,rng=Math.random){const w=A.map(a=>a.anteil??0.02),s=w.reduce((x,y)=>x+y,0);let r=rng()*s;
- for(const [i,a] of A.entries()){r-=w[i];if(r<0)return a}return A.at(-1)}
 // „Ausspielen“: mit ctx.coach(start) -> Quellen wie coachpartie.js runde (app.js, mit Vorrat) eine Coach-Partie (coachpartie-lauf.js
 // coachLauf) ab der Stellung des Eintrags; der Coach antwortet nach Häufigkeit, am Ende je Abweichung ein Satz. Werte: zuerst die der
 // Quellen (Vorrat), dann die der Vertiefung, dann die Rechnung. Gebucht wird nur über uebergabe: fragen sind die Abweichungen
-// (ok bei „gleich gut“), gelöste Züge stehen nicht darin. Ohne ctx.coach (oder wenn die Quellen nicht laden) der einfache Ablauf:
-// entlang der Antworten (eigene Antwort und Folge), nach der Partie die Stelle der Abweichung.
-async function coachSpiel(ctx,S,E,R,opt){const W=Vt.daten(E),start={farbe:E.seite=='w'?'weiss':'schwarz',pfad:Vt.spiele(E.zuege).zuege.map(m=>m.san)};
- const q=await Promise.resolve().then(()=>ctx.coach(start)).catch(()=>null);S.alive();if(!q)return false;S.sag(Vt.FEST.ausspielen);
+// (ok bei „gleich gut“), gelöste Züge stehen nicht darin. Ohne ctx.coach oder wenn die Quellen nicht laden: ein Satz, zurück zur Auswahl.
+export const ausspielen=(ctx,E,opt={})=>rahmen(ctx,E,'ausspielen',opt,async(S,zaehle,R)=>{const W=Vt.daten(E),start={farbe:E.seite=='w'?'weiss':'schwarz',pfad:Vt.spiele(E.zuege).zuege.map(m=>m.san)};
+ const q=ctx.coach?await Promise.resolve().then(()=>ctx.coach(start)).catch(()=>null):null;S.alive();if(!q){S.sag(Vt.FEST.ausspielenFehlt);return}S.sag(Vt.FEST.ausspielen);
  const r=await coachLauf(S.fremd(),start,{...q,wert:f=>q.wert?.(f)??W.wert?.(f)??null},{titel:de(Vt.FEST.wegAusspielen),rng:opt.rng,...(opt.ende?{ende:opt.ende}:{})});
  R.runden=r.runden;
  for(const a of r.alle){R.gefragt+=a.zuege;R.richtig+=a.zuege;
-  for(const x of a.abweichungen){const f={fen:x.fen,soll:x.haupt??x.bester,ist:x.zug},ok=STUFE_OK.includes(x.stufe);R.fragen.push({...f,ok,stufe:x.stufe});if(!ok){R.richtig--;R.verfehlt.push(f)}}}
- return true}
-export const ausspielen=(ctx,E,opt={})=>rahmen(ctx,E,'ausspielen',opt,async(S,zaehle,R)=>{const W=Vt.daten(E),side=E.seite,rng=opt.rng||Math.random;
- if(ctx.coach&&await coachSpiel(ctx,S,E,R,opt))return;
- for(;;){S.sag(Vt.FEST.ausspielen);const a=waehle(W.antworten,rng),wg=Vt.weg(a);S.setze(W.start,side);
-  let fen=(await S.ziehe(W.start,a.zug,side)).after,ab=null;
-  for(const [i,z] of wg.entries()){if(i%2){const m=zugIn(fen,z);if(!m)break;fen=(await S.ziehe(fen,z,side)).after;continue}
-   S.frage(Vt.FEST.deinZug);const r=await S.input(side),ist=r?.m?.san;R.gefragt++;R.fragen.push({fen,soll:z,ist:ist??null,ok:ist==z});
-   if(ist!=z){ab={fen,soll:z,ist:ist??null};R.verfehlt.push(ab);break}R.richtig++;const m=zugIn(fen,z);fen=m.after;S.setze(fen,side,m)}
-  if(ab){const m=zugIn(ab.fen,ab.soll),x=ab.ist&&zugIn(ab.fen,ab.ist);S.setze(ab.fen,side);
-   ctx.B.arrows?.([[m.from,m.to,'#15781b'],...(x?[[x.from,x.to,'#d62b1f']]:[])]);S.sag(Vt.satzAbweichung(ab.soll),'trap')}
-  else{const l=Vt.satzLage(a.cp);S.sag(Vt.FEST.wegEnde+(l?' '+l:''),'good')}
-  if(!await S.choose([['Noch einmal',1,1]]))break}});
+  for(const x of a.abweichungen){const f={fen:x.fen,soll:x.haupt??x.bester,ist:x.zug},ok=STUFE_OK.includes(x.stufe);R.fragen.push({...f,ok,stufe:x.stufe});if(!ok){R.richtig--;R.verfehlt.push(f)}}}});
 
 export const LAUF={versuch,auskosten,fallen,ausspielen};
 // „Möchtest du mehr wissen?“: Auswahl der Wege, bis „Zurück“. -> [Ergebnis je gegangenem Weg]
