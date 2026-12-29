@@ -306,7 +306,7 @@ test('ST.2 Vertiefung: jede Meldung spricht, dieselbe Sprechfassung einmal je We
  const P=JSON.parse(fs.readFileSync(new URL('../vorrat/london.json',import.meta.url))),pruef=(S,weg)=>{const schon=new Set;
   for(const x of S){assert.doesNotMatch(x.v||'',/\(Zug \d+\)|^Zug \d+:/,x.t);const sf=sprechfassung(x.t);
    if(x.v==null){assert.ok(/^\S+[?!]+$/.test(x.t)||schon.has(sf),weg+' stumm ohne Grund: '+x.t);continue}
-   assert.equal(x.v,x.art=='say'&&x.v===x.t?x.t:sf,x.t);schon.add(x.v)}};
+   assert.equal(x.v,sf,x.t);schon.add(x.v)}};
  // falsch an jeder Frage: Urteil, „Das erlaubt …“, „Gesucht war“, am Ende dieselben Fragen noch einmal (gesprochen nur beim ersten Mal)
  const F=attrappe({zug:'a3'});await Vl.versuch(F.ctx,ENG,opt);pruef(F.stimme,'versuch');
  const ur=F.stimme.filter(x=>x.art=='say'&&/ist (ein Fehler|ungenau)|geht auch/.test(x.t));assert.ok(ur.length);for(const t of new Set(ur.map(x=>x.t)))assert.ok(ur.find(x=>x.t==t).v,'Urteil gesprochen: '+t);
