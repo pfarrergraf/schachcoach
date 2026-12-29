@@ -14,7 +14,7 @@ const kl=await p.locator('.kd button').evaluateAll(a=>a.map(e=>Math.round(e.getB
 const sb=await p.evaluate(()=>document.querySelector('main').scrollHeight<=document.querySelector('main').clientHeight+4);ok(sb,'Startseite ohne Scrollen');await bild('start');
 await p.click('[data-kz=tempo]');ok(/schneller/.test(await p.locator('[data-kz=tempo]').innerText()),'Tempo schaltet weiter');await p.click('[data-kz=tempo]');await p.click('[data-kz=tempo]');
 await p.click('[data-kz=weg]');await p.waitForTimeout(200);ok(await p.locator('.kz-weg [aria-current=step]').count()==1,'Weg mit aktueller Stufe');await bild('weg');
-await p.click('[data-kz=heim]');await p.click('[data-kz=spielen]');await p.waitForTimeout(200);ok(await p.locator('.kd [data-kz=heim]').count()==1,'Spielen: ruhige Seite mit Zurück');await p.click('[data-kz=heim]');
+await p.click('[data-kz=heim]');await p.click('[data-kz=aufgaben]');await p.waitForTimeout(200);ok(await p.locator('.kd [data-kz=heim]').count()==1,'Aufgaben: ruhige Seite mit Zurück');await p.click('[data-kz=heim]');
 await p.click('[data-kz=los]');await p.waitForTimeout(300);ok(await p.locator('#stage').isVisible(),'Los: Einstieg auf der Bühne (KZ.3)');await p.click('#back');await p.waitForTimeout(300);
 ok(!(await p.locator('#set').isVisible()),'keine Einstellungen der Erwachsenen');
 await p.click('[data-kz=weg]');await p.evaluate(()=>document.querySelector('nav [data-t=home]').click());await p.waitForTimeout(200);ok(await p.locator('.kz-weg').count()==1,'Neuzeichnen von „Heute“ lässt den Weg stehen');await p.click('[data-kz=heim]');ok(await p.locator('.kd .kz-los').count()==1,'Zurück zur Startseite');

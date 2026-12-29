@@ -1232,13 +1232,14 @@ const VMODE=['Nur Fragen','Fragen und Erklärungen','Alles, auch Statistik'],TEM
 function tonSheet(){sheet('Ton',()=>{const rate=TEMPO.reduce((a,t)=>Math.abs(t[1]-S.rate)<Math.abs(a[1]-S.rate)?t:a)[1],mode=S.vmode??2;
   return`<h3 class="sec">Stimme</h3><div class="list" role="radiogroup" aria-label="Stimme">${[['aus','Aus'],['an','An']].map(([k,t])=>`<button class="row opt" role="radio" aria-checked="${(k=='an')==!!S.voice}" data-vid="${k}"><span class="tx"><b>${t}</b></span></button>`).join('')}</div>
   <h3 class="sec">Tempo</h3><div class="seg" role="group" aria-label="Tempo">${TEMPO.map(([t,r])=>`<button data-rate="${r}" aria-pressed="${r==rate}" class="${r==rate?'on':''}">${t}</button>`).join('')}</div>
-  <h3 class="sec">Vorlesen</h3><div class="list" role="radiogroup" aria-label="Vorlesen">${VMODE.map((t,i)=>`<button class="row opt" role="radio" aria-checked="${i==mode}" data-vm="${i}"><span class="tx"><b>${t}</b></span></button>`).join('')}</div><p class="soft" style="margin:8px 16px 0;font-size:13px">Der Text bleibt immer sichtbar. Sobald du ziehst, hört die Stimme auf.</p>
+  <h3 class="sec">Vorlesen</h3><div class="list" role="radiogroup" aria-label="Vorlesen">${VMODE.map((t,i)=>`<button class="row opt" role="radio" aria-checked="${i==mode}" data-vm="${i}"><span class="tx"><b>${t}</b></span></button>`).join('')}</div><p class="soft" style="margin:8px 16px 0;font-size:13px">Der Text bleibt immer sichtbar. Sobald du ziehst, hört die Stimme auf.</p>${Zu.istKind(Zu.aktuell())?`<h3 class="sec">${Ki.GERAET.titel}</h3><div class="list">${sw(Ki.geraetAn(),'data-geraet',Ki.GERAET.titel,Ki.GERAET.text)}</div>`:''}
   <h3 class="sec">Geräusche</h3><div class="list">${sw(S.tick??S.voice,'data-tick','Zuggeräusch')}</div>
   <div class="list" style="margin-top:12px"><button class="act" data-probe>Hörprobe</button></div>`},(r,paint)=>{
   const on=(s,f)=>r.querySelectorAll(s).forEach(b=>b.onclick=()=>f(b));
   on('[data-vid]',b=>{const id=b.dataset.vid;if(id=='aus'){S.voice=false;V.hush()}else S.voice=true;save();vo();paint();if(S.voice)listen('Ich lese dir jetzt vor.')});
   on('[data-rate]',b=>{S.rate=+b.dataset.rate;save();vo();paint();listen('So schnell spreche ich jetzt.')});
   on('[data-vm]',b=>{S.vmode=+b.dataset.vm;save();paint()});
+  on('[data-geraet]',()=>{const an=!Ki.geraetAn();Ki.geraetSetzen(an);if(!an)V.hush();paint()});
   on('[data-tick]',()=>{S.tick=!(S.tick??S.voice);save();vo();paint();if(S.tick)tick()});
   on('[data-probe]',()=>listen('Das ist meine Stimme. Sie liest dir Fragen und Erklärungen vor.'))})}
 // Fassung: dieselbe Kennung wie der Cache-Name C in sw.js (tools/check.mjs meldet, wenn sie abweichen)
@@ -1256,7 +1257,7 @@ function setSheet(){let fm='',such=false;const swOk='serviceWorker'in navigator&
   r.querySelector('[data-elite]').onclick=()=>{S.elite=S.elite===false;save();paint()};r.querySelector('[data-zv]').onclick=()=>{S.zv=S.zv=='tippen'?'auto':'tippen';save();paint()};r.querySelector('[data-ton]').onclick=()=>tonSheet();r.querySelector('[data-zug]').onclick=e=>Zu.verwalten({neu:e.currentTarget.dataset.zug=='neu'});const u=r.querySelector('[data-upd]');if(u)u.onclick=async()=>{such=true;fm='Ich suche …';paint();fm=await neueFassung(navigator.serviceWorker);such=false;paint()}},()=>{if(cur=='home'||cur=='lessons')tab(cur,0)})}
 $('#voice').onclick=tonSheet;$('#set').onclick=setSheet;vo();
 // KZ.2: Kinderzugang – eigene Startseite statt „Heute“ (jeder Weg über tab('home')), Stimme an, solange nichts gespeichert ist; KZ.3: Abläufe auf der Bühne über app()
-if(Zu.istKind(Zu.aktuell())){if(!('voice'in read()))S.voice=true;vo();PAGES.home=Ki.einrichten({S,save,vo,V,app:()=>({B,say,ask,acts,choose,input,pause,alive,start,tab,talk:$('#talk')})})}
+if(Zu.istKind(Zu.aktuell())){if(!('voice'in read()))S.voice=true;vo();PAGES.home=Ki.einrichten({S,save,vo,V,app:()=>({B,say,ask,acts,choose,input,pause,alive,start,tab,analyse,talk:$('#talk')})})}
 // Profil vom PC liegt in IndexedDB: vor dem ersten Bild laden, sonst sähe ladeMeine/abgleich kein Profil (bisMs 0) und nähme gedeckte Partien wieder auf
 Pr.linkLesen();const PRL=Pr.laden().catch(()=>{});await Promise.race([PRL,wait(4e3)]);
 // BE.28: Profil vom PC über den Link #profil=… bzw. höchstens stündlich; erst nach laden() (sonst gälte ein älteres als neu), wie die Datei ins Fehlertraining;

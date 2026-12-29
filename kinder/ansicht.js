@@ -25,7 +25,8 @@ const PROBE_TITEL={turm:'Der Turm',laeufer:'Der Läufer',dame:'Die Dame',koenig:
  matt1:'Matt in einem Zug',mattdame:'Matt mit der Dame',mattturm:'Matt mit zwei Türmen',grundreihe:'Die Grundreihe',schaefermatt:'Das Schäfermatt',gabel:'Die Gabel',fesselung:'Die Fesselung',spiess:'Der Spieß',abzug:'Der Abzug',
  mitte:'Die Mitte',entwicklung:'Figuren raus',italienisch:'Italienisch',schwarz_e4:'Mit Schwarz gegen e4',schwarz_d4:'Mit Schwarz gegen d4',fallen:'Fallen',
  uhr:'Die Uhr',beruehrt:'Berührt, geführt',notation:'Züge aufschreiben',remis:'Remis',ruhe:'Ruhig bleiben'};
-const probeLektionen=(ST,stufe)=>(ST.find(s=>s.id===stufe)?.themen||[]).map(th=>({id:stufe+'-'+th,stufe,thema:th,titel:T(PROBE_TITEL[th]||th),ziel:T(PROBE_TITEL[th]||th),
+// probe:true: die Lektion (kinder/lauf.js) zeigt dann nur einen ruhigen Satz und hakt nichts ab
+const probeLektionen=(ST,stufe)=>(ST.find(s=>s.id===stufe)?.themen||[]).map(th=>({id:stufe+'-'+th,stufe,thema:th,probe:true,titel:T(PROBE_TITEL[th]||th),ziel:T(PROBE_TITEL[th]||th),
   schritte:[{art:'zeig',fen:'8/8/8/8/8/8/8/8 w - - 0 1',seite:'w',text:T('Schau mal.')}]}));
 export const PROBE={STUFEN:PROBE_STUFEN,lektionen:(stufe,gruppe)=>probeLektionen(PROBE_STUFEN,stufe)};
 // Echte Stufen von KL, je Stufe ohne Lektionen die Probelektionen; fehlt das Modul, die Probedaten. Ein fehlendes Modul ist kein Fehler.
@@ -83,17 +84,45 @@ export function wegHtml({weg:w,rate=1}){const satz=w.some(s=>s.zustand==='jetzt'
  return`<div class="pg kd"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt" tabindex="-1">Dein Weg</h2><p class="kz-satz" id="kz-satz">${satz}</p>
  <ol class="kz-weg">${w.map(s=>`<li class="kz-${s.zustand}"${s.zustand==='jetzt'?' aria-current="step"':''}><i>${s.zustand==='fertig'?ic('fertig',22):''}</i><b>${esc(s.titel)}</b>${s.zustand==='jetzt'?'<small>Hier bist du</small>':''}</li>`).join('')}</ol>
  ${leisteHtml(rate)}</div>`}
-// Abläufe in kinder/lauf.js (je Art eine Funktion); was noch nicht fertig ist (KZ.4 bis KZ.6), zeigt einen ruhigen Satz statt eines Fehlers
-export const LAEUFE=['einstieg','pruefung'];
-// Was noch nicht fertig ist (KZ.3 bis KZ.6), zeigt einen ruhigen Satz statt eines Fehlers
+// Abläufe in kinder/lauf.js (je Art eine Funktion)
+export const LAEUFE=['einstieg','pruefung','lektion','spielen'];
+// Was noch nicht fertig ist (Aufgaben, KZ.6), zeigt einen ruhigen Satz statt eines Fehlers
 export const BALD={los:'Das kommt sehr bald. Dann fangen wir hier zusammen an.',pruefung:'Das kommt sehr bald. Dann machen wir hier weiter.',lektion:'Das kommt sehr bald. Dann lernst du hier Schritt für Schritt.',
- spielen:'Bald spielst du hier gegen einen freundlichen Gegner.',aufgaben:'Bald gibt es hier kleine Rätsel für dich.'};
+ aufgaben:'Bald gibt es hier kleine Rätsel für dich.'};
 export const baldHtml=({titel,satz,rate=1})=>`<div class="pg kd"><button class="kz-zurueck" data-kz="heim">${ic('zurueck',24)}Zurück</button><h2 class="lt" tabindex="-1">${esc(titel)}</h2><p class="kz-satz" id="kz-satz">${esc(satz)}</p>${leisteHtml(rate)}</div>`;
+
+// ---------- Rückfall auf die Sprachausgabe des Geräts, nur im Kinderzugang (Antwort kz-q1): Sätze ohne Clip spricht ausschließlich eine
+// lokal vorhandene deutsche Stimme, im eingestellten Tempo, Feldnamen getrennt („c 5“). Ohne solche Stimme bleibt nur der sichtbare Text.
+// Abschaltbar (Ton-Einstellungen des Kinderzugangs, eigener Schlüssel je Zugang). Der erste Zugang hat keinen Rückfall.
+export const GERAET={schluessel:'sc-geraet',titel:'Gerätestimme',text:'Sätze ohne Aufnahme liest die deutsche Stimme dieses Geräts vor. Gibt es keine, bleibt der Text.'};
+export const geraetAn=(st=globalThis.localStorage)=>{try{return st?.getItem(Zu.sk(GERAET.schluessel))!=='aus'}catch{return true}};
+export const geraetSetzen=(an,st=globalThis.localStorage)=>{try{st?.setItem(Zu.sk(GERAET.schluessel),an?'an':'aus')}catch{}};
+// Text für die Sprachausgabe: Züge in Worten, Feldnamen getrennt
+const FIG={S:'Springer',L:'Läufer',T:'Turm',D:'Dame',K:'König',N:'Springer',B:'Läufer',R:'Turm',Q:'Dame'};
+export const vorlesbar=t=>String(t??'').replace(/\b0-0-0\b/g,'lange Rochade').replace(/\b0-0\b/g,'kurze Rochade')
+ .replace(/\b([SLTDKNBRQ])[a-h]?[1-8]?(x?)([a-h][1-8])\b/g,(_,p,x,z)=>FIG[p]+(x?' schlägt ':' nach ')+z).replace(/\b[a-h]x([a-h][1-8])\b/g,'Bauer schlägt $1')
+ .replace(/([1-8])\+/g,'$1, Schach').replace(/([1-8])#/g,'$1, Matt').replace(/\b([a-h])([1-8])\b/g,'$1 $2').replace(/\s+/g,' ').trim();
+// Nur lokale deutsche Stimmen (Android meldet de_DE); de-DE und die Standardstimme zuerst
+export function stimme(l){const d=[...(l||[])].filter(v=>v?.localService===true&&/^de([-_]|$)/i.test(v.lang||''));
+ const de=v=>/^de[-_]DE$/i.test(v.lang);return d.find(v=>de(v)&&v.default)||d.find(de)||d[0]||null}
+// sy: speechSynthesis, U: SpeechSynthesisUtterance; an(): Schalter; rate(): Tempo, beim Sprechen gelesen. sprich(t) → Promise<boolean>
+// (true: gesprochen); akt hält die laufende Äußerung fest (Chrome räumt sie sonst weg, dann kommt kein onend). Sie endet immer: Ende, Fehler, stopp() oder spätestens nach einer Frist, falls der Browser nichts meldet.
+export function geraetStimme({sy=globalThis.speechSynthesis,U=globalThis.SpeechSynthesisUtterance,an=()=>true,rate=()=>1,frist=(s,r)=>4000+s.length*180/r}={}){
+ if(!sy||typeof U!='function')return null;let offen=null,akt=null;
+ const sprich=t=>{const s=vorlesbar(t),v=an()&&s?stimme(sy.getVoices?.()):null;if(!v)return Promise.resolve(false);offen?.(false);
+  return new Promise(res=>{const r=Math.max(.5,Math.min(3,+rate()||1));let uhr=0;const fertig=ok=>{if(offen!==fertig)return;offen=null;akt=null;clearTimeout(uhr);res(ok)};offen=fertig;
+   const u=new U(s);u.voice=v;u.lang=v.lang;u.rate=r;u.onend=()=>fertig(true);u.onerror=()=>fertig(false);uhr=setTimeout(()=>{fertig(false);try{sy.cancel()}catch{}},frist(s,r));
+   akt=u;try{sy.speak(u)}catch{fertig(false)}})};
+ const stopp=()=>{offen?.(false);try{sy.cancel()}catch{}};
+ return{sprich,stopp}}
 
 // ---------- Im Browser: in app.js eingehängt. ctx: {S, save, vo, V, app?:()=>{B, say, ask, acts, choose, input, pause, alive, start, tab, talk}}.
 // app() wird erst im Ablauf gerufen (alive gehört zur laufenden Übung). Die Abläufe (kinder/lauf.js) lädt die Ansicht erst beim Tippen.
 // Liefert die Funktion für PAGES.home. Bindet einmal per Delegation an #page; tab() bleibt unberührt.
 export function einrichten(ctx){const{S,save,vo,V}=ctx,seite=document.querySelector('#page');let D=null,letzt='';document.body.classList.add('kind');
+ // Rückfall (kz-q1): voice.js ruft opt.ersatz für Sätze ohne Clip und opt.ersatzStopp in hush() (Verdrahtung im Beiblatt). Ein Wechsel des
+ // Zugangs lädt die Seite neu, der erste Zugang bekommt den Haken also nie.
+ const G=geraetStimme({an:()=>geraetAn(),rate:()=>V.opt.rate});if(G){V.opt.ersatz=G.sprich;V.opt.ersatzStopp=G.stopp}
  const sag=t=>{letzt=t;if(S.voice){V.hush();V.talk(t)}};
  const nochmal=()=>{if(!letzt)return;const o=V.opt.on;V.opt.on=true;V.hush();V.talk(letzt);V.opt.on=o};
  // offen: Unterseite, die gerade zu sehen ist; zeichnet tab('home') neu (lernen(), Einstellungen), bleibt sie stehen

@@ -24,11 +24,69 @@
   „Nicht ganz.“ + `warum` über `say`), das Richtige auf dem Brett (Pfeil, Felder, falsche rot) bzw. im Satz. Stand nach jeder
   Antwort, Fortsetzen mit derselben Aufgabe; Ergebnisseite (was klappt, wo es losgeht, „Zum Start“) über `seite()` in
   `einrichten`. Einbau: eine Zeile in app.js (`app:()=>({B,say,…,start,tab})`), Abläufe per `import('./lauf.js')` erst beim Tippen.
-  Gate grün: 1203/1203, check ohne Fehler (3 Hinweise wie auf main).
+  Gate grün nach Merge von main (4b39dd6): 1208/1208, check ohne Fehler (3 Hinweise wie auf main).
 - Browser (tests/kz3-sicht.mjs, neu; tests/kz2-sicht.mjs angepasst): 390×800 und 820×1180, je hell und dunkel, alles grün
   (Einstieg, falsche und richtige Antwort, Abbrechen, Fortsetzen mit derselben Aufgabe, Prüfung bis zum Ende, Ergebnis
   übersteht Neuzeichnen, danach „Weiter mit“ der Stufe). Wählen-Aufgaben liegen auf dem Weg nach unten; im Browser kam der
   zufällige Weg nur über Ziehen und Antippen, Wählen prüft tests/kz3.test.mjs.
+
+- KZ.4 erledigt (1a4a4c1, nicht bereit: `ready` erst nach KZ.5). `lektion(h)` in `kinder/lauf.js` (Schlüssel `lektion` in
+  `LAEUFE`): zeigen (say, Pfeile, Züge vorgespielt), zusammen (Lösung zeigen, dann selbst), allein (1. Fehlversuch „noch einmal“,
+  2. Hilfe + Figur markiert, 3. Lösung zeigen und am Ende noch einmal), kleines Spiel (Antworten aus `zuege`, sonst Zufall,
+  höchstens sechs Züge), ab zehn Minuten kein Spiel und kein Nachholen. Ende: `fertig[id]`, „Heute hast du gelernt: …“.
+  Wiederholung: Stellen mit Fehlversuch werden Karten (Art `kind`) in einem eigenen lernen.js-Stand `sc-kinder-karten` je
+  Zugang (nicht `schachcoach-lernen`, das app.js als LZ im Speicher hält und beim nächsten save() überschriebe); höchstens zwei
+  fällige zu Beginn der nächsten Lektion. Probelektionen (`probe:true`) zeigen nur den ruhigen Satz, nichts wird abgehakt.
+  Gate grün: 1218/1218, check ohne Fehler (3 Hinweise wie auf main).
+- Browser (tests/kz4-sicht.mjs, neu; Lektion per Route in stufen.js eingespielt, da KL noch keine liefert): 390×800 hell und
+  820×1180 dunkel, je 20/20 (alle Schrittarten, Hilfe in Stufen, Schlusssatz, Datum, eine Karte, erster Zugang unberührt).
+
+- KZ.5 erledigt (300dae1 + 9fda47f, bereit 9fda47f). `spielen(h)` in `kinder/lauf.js` gegen `kinder/gegner.js` (KG.1): Farbe wechselt
+  je Partie (erste Weiß), erste Stärke aus der Stufe, danach `G.anpassen`; „Leichter“/„Schwerer“ (ganze Stufe, 1–8, gespeichert),
+  „Was will er?“ (Pfeil + fester Satz), „Warnung aus/an“, „Aufhören“ immer da. Warnung nach dem Zug, höchstens 3 je Partie, mit
+  Grund und Feldern, „Zurücknehmen“/„Weiterspielen“; `G.warnung` (KG.2) fehlt auf main, bis dahin `probeWarnung` in derselben
+  Form (Matt in einem zugelassen, Dame, Figur vermeidbar verloren). Danach genau ein Gutes und eins zum Üben aus der Partie, auf
+  dem Brett, beim Üben ein Versuch (überspringbar), dann „Noch eine Partie“ / „Zum Start“. Stand `partie:{staerke,farbe,warnen}`
+  im Stand des Kindes. `LAEUFE` + 'spielen', `BALD.spielen` entfällt. sw.js: `kinder/gegner.js` in die Liste (fehlte). app.js:
+  `analyse` an die Kinderansicht (Stärke 6–8; fällt die Engine aus, zieht der Gegner wie Stärke 5).
+  Gate grün nach Rebase auf main: 1273/1273, check ohne Fehler (3 Hinweise wie auf main).
+- Browser (tests/kz5-sicht.mjs, neu): 390×800 hell und 820×1180 dunkel, je 25/25 (Knöpfe ≥ 56 px, Antwort des Gegners, Was will er?,
+  Schwerer gespeichert, Warnung mit Zurücknehmen ohne Zugnennung, Aufhören ohne Stärkeänderung, Gutes vor Üben, Versuch bewertet,
+  zweite Partie mit Schwarz, erster Zugang unberührt).
+
+## Annahmen (KZ.5)
+
+- Erste Stärke je Stufe: 0–1 → 1, 2 → 2, 3–4 → 3, 5–6 → 4. „Aufhören“ zählt nicht als Ergebnis (keine Anpassung).
+- Die Warnung prüft auch einen Zug, der eine schon angegriffene Dame stehen lässt („danach kann er deine Dame schlagen“).
+- Rückblick erst ab zwei Zügen des Kindes; Reihenfolge der Auswahl siehe docs/kinder.md. Abstellen der Warnung in der Partie
+  selbst (kein weiterer Eingriff in app.js); KZ.6 kann den Schalter für Eltern zeigen (`partie.warnen`).
+- Sobald KG.2 `warnung` liefert, nimmt `spielen` sie ohne Änderung (`G.warnung ?? probeWarnung`).
+
+## Gerätestimme im Kinderzugang (kz-q1)
+
+- `kinder/ansicht.js`: `vorlesbar` (Züge in Worten, Feldnamen getrennt „c 5“), `stimme` (nur `localService` und `de`, auch `de_DE`;
+  de-DE und Standard zuerst), `geraetStimme` (Tempo beim Sprechen aus `V.opt.rate`, endet immer: Ende, Fehler, `stopp()`, Frist),
+  Schalter `geraetAn/geraetSetzen` unter `Zu.sk('sc-geraet')`, Standard an. `einrichten()` setzt `V.opt.ersatz`/`V.opt.ersatzStopp`;
+  ein Wechsel des Zugangs lädt neu, der erste Zugang bekommt den Haken nie.
+- `app.js` (Ton-Blatt): Schalter „Gerätestimme“ nur bei `Zu.istKind(Zu.aktuell())`, Text aus `Ki.GERAET`.
+- Wirksam erst mit der Verdrahtung in `voice.js` (Beiblatt `wiring`). Bis dahin bleibt es beim sichtbaren Text.
+- `tests/voice.test.mjs` prüft nur Dateien im Wurzelordner auf `speechSynthesis`/„Gerätestimme“; der Rückfall liegt in `kinder/` und app.js
+  nennt das Wort nicht selbst. Die Ausnahme ist vom Menschen entschieden (kz-q1); Kopfkommentar von voice.js beim Verdrahten anpassen.
+- Tests: `tests/kz4b.test.mjs` 6/6; Browser `tests/kz4b-sicht.mjs` 12/12 (voice.js per Route mit der vorgeschlagenen Verdrahtung,
+  Sprachausgabe gespielt): lokale Stimme, „a 4“, hush bricht ab, Schalter aus = still, erster Zugang ohne Schalter und Haken.
+- Offen: iOS spricht den ersten Satz womöglich erst nach einer Berührung; nicht umgangen.
+
+## Annahmen (KZ.4)
+
+- Schritt-Schnittstelle um drei freiwillige Felder ergänzt: `aufgabe:'zug'|'felder'|'wahl'` (ohne: Zahl → wählen, lauter erlaubte
+  Züge → ziehen, sonst Felder; `['e4']` ist ein Zug), `wahl:[Text]`, `warum`. In docs/kinder.md; TASKS.md über wiring.
+- Abbruch mitten in der Lektion: nichts abgehakt, nächstes Mal von vorn (Lektionen sind kurz); verbuchte Karten bleiben.
+- Hilfe und Lösung ohne Warnzeichen (ruhig), nur „Nicht ganz“ als Fehlversuch markiert.
+- Hilfe ab dem zweiten Fehlversuch auch ohne Hilfesatz: Zug → Figur markiert, Felder → ein Feld markiert, Wählen → eine falsche
+  Antwort fällt weg (ab drei Antworten); gibt es nichts anzubieten, nur „noch einmal“ (keine leere Ankündigung).
+- Zehn-Minuten-Grenze: danach fallen nur das Spiel und das Nachholen weg; alle übrigen Schritte „allein“ laufen noch. Eine
+  Untergrenze gibt es nicht – die Länge der Lektion (fünf bis zehn Minuten) liegt bei KL.
+- Löschen eines Zugangs entfernt `sc-kinder-karten@<id>` mit (zugang.js löscht jeden Schlüssel auf `@<id>`).
 
 ## Annahmen (KZ.3)
 
@@ -70,6 +128,11 @@
 - `tests/te.test.mjs` Zeile 159: Die Regex nagelte `localStorage.setItem('sc-kompetenz',…)` wörtlich fest; sie lässt jetzt
   auch `Zu.sk('sc-kompetenz')` zu. Nötig, weil der Schlüssel über zugang.js läuft; Absicht des Tests bleibt.
 
+- `app.js` Zeile mit `PAGES.home=Ki.einrichten`: `analyse` an die Kinderansicht übergeben (KZ.5, Stärke 6–8).
+- `app.js`, Ton-Blatt: Schalter „Gerätestimme“ (nur Kinderzugang, 2 Stellen). Geht über „nur, was für getrennte Zugänge nötig ist“
+  hinaus, ist aber die Vorgabe aus kz-q1 („in den Einstellungen des Kinderzugangs abschaltbar“). co arbeitet in app.js: vor dem
+  ready nach KZ.5 gegen main prüfen.
+
 ## Bekannte Grenzen
 
 - Ein Link `#plan=…` oder `#profil=…`, geöffnet während ein Kinderzugang aktiv ist, bleibt ungenutzt in der Adresse stehen
@@ -78,4 +141,5 @@
 
 ## Nächster Schritt
 
-KZ.4 Lektionsablauf (siehe `next` im Beiblatt). Danach Rückfall auf die Sprachausgabe des Geräts nur im Kinderzugang (Antwort kz-q1).
+KZ.6 Für Eltern (hinter der Hürde): was sitzt, was als Nächstes kommt, Hilfe am echten Brett, Turniertermin und Trainingsplan
+(`kinder/turnier.js`, KG.5; fehlt es: Probeplan in derselben Form), Minuten je Tag, Export, Schalter Warnung.

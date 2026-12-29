@@ -71,7 +71,7 @@ test('KZ.3 Rückmeldung zeigt auf dem Brett, was richtig gewesen wäre',()=>{P.l
 test('KZ.3 feste Sätze: kurz, ohne Zahl, ohne Lob ohne Grund',()=>{for(const t of Object.values(L.SATZ))for(const s of t.split(/(?<=[.?!])\s+/)){assert.ok(s.split(/\s+/).length<=12,s);assert.doesNotMatch(s,/\d|super|toll|klasse/i,s)}});
 
 test('KZ.3 Einbau: Abläufe laden erst beim Tippen, Dateien offline, kein Stand im Repository',()=>{const a=datei('kinder/ansicht.js'),sw=datei('sw.js');
- assert.match(a,/import\('\.\/lauf\.js'\)/);assert.deepEqual(K.LAEUFE,['einstieg','pruefung']);
+ assert.match(a,/import\('\.\/lauf\.js'\)/);assert.deepEqual(K.LAEUFE,['einstieg','pruefung','lektion','spielen']);
  for(const f of ['kinder/lauf.js','kinder/stufen.js','kinder/pruefung.js','kinder/pruefung.json'])assert.match(sw,new RegExp(`'${f.replace('.','\\.')}'`),f);
  assert.doesNotMatch(datei('kinder/lauf.js'),/localStorage\.setItem/,'schreibt nur über Zu.sk');assert.match(datei('kinder/lauf.js'),/Zu\.sk\(STAND\)/)});
 

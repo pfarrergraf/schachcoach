@@ -41,8 +41,8 @@ test('KZ.2 Startseite: großer nächster Schritt, darunter Weg, Spielen, Aufgabe
  assert.doesNotMatch(ohne,/\d/,'keine Zahl auf der Startseite');assert.doesNotMatch(ohne,/Punkt|Serie|in Folge|Rang|besser als|Sterne|Pokal/i,'keine Punktejagd, keine Serie, kein Vergleich');
  assert.match(K.startHtml({zugang:{...KIND,name:'<b>A'},schritt:K.naechster(stand({}),S,'k8')}),/Hallo, &#60;b&#62;A/,'Name maskiert')});
 
-test('KZ.2 Seiten für noch nicht fertige Abläufe: ruhiger Satz mit Zurück',()=>{for(const k of ['los','pruefung','lektion','spielen','aufgaben']){assert.ok(K.BALD[k]);assert.doesNotMatch(K.BALD[k],/Fehler|nicht verfügbar/)}
- const h=K.baldHtml({titel:'Spielen',satz:K.BALD.spielen});assert.match(h,/data-kz="heim"/);assert.match(h,/class="lt" tabindex="-1"/);assert.match(h,/data-kz="nochmal"/)});
+test('KZ.2 Seiten für noch nicht fertige Abläufe: ruhiger Satz mit Zurück',()=>{for(const k of ['los','pruefung','lektion','aufgaben']){assert.ok(K.BALD[k]);assert.doesNotMatch(K.BALD[k],/Fehler|nicht verfügbar/)}
+ const h=K.baldHtml({titel:'Aufgaben',satz:K.BALD.aufgaben});assert.match(h,/data-kz="heim"/);assert.match(h,/class="lt" tabindex="-1"/);assert.match(h,/data-kz="nochmal"/)});
 
 test('KZ.2 Gestaltung: Tippflächen mindestens 56 px, nur Farben der App, eigenes Brett nur hochkant',()=>{const c=datei('kinder/kinder.css'),kz=c.slice(c.indexOf('/* KZ.2'));
  for(const m of kz.matchAll(/min-height:(\d+)px/g))assert.ok(+m[1]>=56,'min-height '+m[1]);assert.match(kz,/\.kd button\{min-height:56px/);

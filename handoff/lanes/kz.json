@@ -1,25 +1,20 @@
 {
   "lane": "kz",
-  "ready": null,
-  "ready_base": null,
+  "ready": "9fda47f",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "sw.js: Cache-Version C (und FASSUNG in app.js) erhöhen – neue Dateien zugang.js, kinder/kinder.css, kinder/ansicht.js stehen in F (1 Zeile)",
-    "sw.js: kinder/stufen.js (KL) in F aufnehmen, sobald es auf main liegt (kinder/ansicht.js lädt es per import mit Rückfall)",
-    "Ton: Sätze der Kinderansicht (kinder/ansicht.js: naechster(), BALD, wegHtml) brauchen Clips im Tonindex, sonst stumm"
+    "sw.js: Cache-Version C (und FASSUNG in app.js) erhöhen. Die Kinder-Dateien stehen schon in F (zugang.js, kinder/kinder.css, kinder/ansicht.js, kinder/lauf.js, kinder/stufen.js, kinder/pruefung.js, kinder/pruefung.json, neu kinder/gegner.js aus KZ.5) – nicht noch einmal eintragen, cache.addAll scheitert an Dubletten (1 Zeile)",
+    "TASKS.md, Schnittstelle der Kinder-Spuren, Zeile Schritt: drei freiwillige Felder ergänzen – `aufgabe?:'zug'|'felder'|'wahl'` (Art der Eingabe; ohne: Zahl → wahl, lauter erlaubte Züge → zug, sonst felder; ['e4'] gilt als Zug), `wahl?:[Text]`, `warum?` (wie in docs/kinder.md, Abschnitt Lektion; 1 Zeile)",
+    "voice.js (Gerätestimme im Kinderzugang, kz-q1; Haken setzt kinder/ansicht.js einrichten(), 23690a8): in pump() in BEIDEN stummen Zweigen – `if(!seg){if(x)miss.add(t);…` (deckt auch: kein index.json/kein mp4) und `if(!bufs.every(Boolean)){…` – vor dem vorhandenen `opt.onseg?.(t,t.length);continue` einfügen: `if(opt.ersatz){opt.onseg?.(t,0);await opt.ersatz(t);if(g!=gen)break}`; in hush() nach `el?.pause();` `opt.ersatzStopp?.();`. miss.add(t) bleibt (Clipliste). Kopfkommentar von voice.js um die Ausnahme ergänzen, z. B. „Sprachausgabe des Geräts, nur im Kinderzugang“ – das Wort „Gerätestimme“ und speechSynthesis dürfen in Wurzeldateien nicht stehen (tests/voice.test.mjs); tests/voice.test.mjs prüft nur Wurzeldateien und bleibt grün. Genau so per Route geprüft in tests/kz4b-sicht.mjs (3 Ersetzungen, 12/12). 3 Zeilen",
+    "tests/voice.test.mjs: Ausnahme ausdrücklich machen – auch kinder/*.js prüfen, mit Erlaubnisliste nur für kinder/ansicht.js (Grund: Antwort kz-q1, Rückfall nur im Kinderzugang). Heute greift die Prüfung nur im Wurzelordner, app.js nennt den Titel nur über Ki.GERAET.titel (2 Zeilen)",
+    "Ton: feste Kindersätze brauchen Clips (voice.js zerlegt Texte in bekannte Sätze, ein Clip je Satz genügt): kinder/ansicht.js naechster(), BALD, wegHtml; kinder/lauf.js SATZ (frage, nein, los, weiter, spaeter, richtig, falsch, loesung, fehlt; neu KZ.4: nochmal, hilfe, zeigen, gleich, frueher, neu, gelernt, abbruch); Sätze aus kinder/pruefung.json (text, hilfe, warum, wahl; KL), ergebnis().satz (KL) und die Lektionstexte von KL (text, hilfe, warum, ziel). neu KZ.5: kinder/lauf.js PSATZ (start, startS, leichter, schwerer, sieg, niederlage, patt, remis, aufgehoert, staerker, schwaecher, warnAus, warnAn, droht.*, warn.*, gut.*, ueben.*, probier, besser, besserSchlag, nichtBesser; sieg/niederlage/remis/patt auch mit angehängtem staerker/schwaecher, je Satz ein Clip genügt), sobald KG.2 liefert die Texte von warnung(). Bis dahin stumm, Text sichtbar"
   ],
-  "questions": [
-    {
-      "id": "kz-q1",
-      "text": "„Alles gesprochen“: voice.js spielt nur vorab gesprochene Clips. Sollen Kinderzugänge für Sätze ohne Clip auf die Sprachausgabe des Browsers (speechSynthesis) zurückfallen, oder werden alle Kindersätze als Clips gerendert? Bis zur Antwort: Clips, sonst stumm, Text immer sichtbar.",
-      "since": "2026-12-29"
-    }
-  ],
-  "next": "KZ.3 Einstieg und Prüfung in kinder/lauf.js (DOM-Abläufe): Frage „Weißt du schon, wie man Schach spielt?“ (Ja / Ein bisschen / Noch nicht) schreibt stand.einstieg in Zu.sk('sc-kinder'); Ja/Ein bisschen → Prüfung über kinder/pruefung.js (KL; bis es auf main liegt Probedaten in der Form start/naechste/antwort/ergebnis aus TASKS.md, Rückfall per import wie stufen() in kinder/ansicht.js), Noch nicht → stufe 's0'. Aufgaben am Brett (zug/felder/wahl), Rückmeldung mit Erklärung auf dem Brett, abbrechen/fortsetzen (stand.pruefung.z), Ergebnis-Seite mit Knopf zum Start. Einhängen über ctx.abl={los,pruefung} in Ki.einrichten (app.js, bestehende Zeile nach vo()); Brett/say/choose aus app.js als ctx übergeben. Vor ready main hereinholen; ready nach KZ.3. Achtung: tests/kz2.test.mjs nagelt die app.js-Zeile `PAGES.home=Ki.einrichten({S,save,vo,V})` per Regex fest – beim Hinzufügen von abl mitziehen. Seiten in #page über zeig(html,satz,renderer) in einrichten, damit tab('home') sie nicht wegwirft.",
+  "questions": [],
+  "next": "KZ.6 Für Eltern (hinter der kleinen Hürde, Zu.huerde): was sitzt (Stand sc-kinder: fertig, pruefung.ergebnis.kann), was als Nächstes kommt (naechster()), wie man am echten Brett helfen kann; Turniertermin, Trainingsplan über kinder/turnier.js plan() (KG.5; fehlt es auf main: Probeplan in derselben Form, Schnittstelle TASKS.md), Minuten je Tag (Karten-Log sc-kinder-karten, Feld s), Export (Zugang-Export aus zugang.js), Schalter Warnung (Stand partie.warnen). Keine Zahl ohne Erklärung. Eltern-Knopf in kinder/ansicht.js ruft heute ctx.abl?.eltern oder Zu.verwalten. Erst TASKS.md Abschnitt KZ und KG.5 lesen, docs/kinder.md. Test tests/kz6.test.mjs (rein, HTML) und tests/kz6-sicht.mjs nach Vorlage kz5-sicht.mjs (Server python3 -m http.server 8983 --bind 127.0.0.1 im Hintergrund, per PID beenden).",
   "round": {
-    "turns": 40,
-    "minutes": 45,
+    "turns": 60,
+    "minutes": 75,
     "account": "c1"
   }
 }
