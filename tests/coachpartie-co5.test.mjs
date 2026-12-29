@@ -12,14 +12,20 @@ const epd=f=>f.split(' ').slice(0,4).join(' ');
 const fen=s=>{const c=new Chess;for(const x of s.split(' ').filter(Boolean))c.move(x);return c.fen()};
 const nie=()=>{throw new Error('hier darf nicht gerechnet werden')};
 const q={baum,mensch,...Co.vorratQuellen([L]),rechne:nie};
-const ZEILE=[KNOPF.warum,KNOPF.andere,KNOPF.wenn,KNOPF.selbst,KNOPF.weiter];
+const ZEILE=[KNOPF.warum,KNOPF.andere,KNOPF.wenn,KNOPF.selbst,KNOPF.weiter],OFFEN=ZEILE.slice(0,-1);
 
 // Schein-Kontext: zuege = SAN, null (= Knopf raus: „Runde beenden“ bzw. „Zurück zur Stelle“) oder Funktion (fen des Bretts) -> SAN;
 // knoepfe der Reihe nach ([Beschriftung, n]: erst in der Zeile nach n Zügen); steht der nächste nicht in einer Zeile, drückt der Schein „Weiter“. angeboten = alle Knopflisten.
+// co-q4: nach bester und gleich steht die Zeile ohne „Weiter“ (acts, es geht von selbst weiter); der Schein tippt dort den nächsten Knopf
+// sofort an, wenn er darin steht (und n passt), sonst läuft es weiter. Sie zählt mit zu angeboten. Steht sie neben dem Zug (mit
+// „Runde beenden“), sammelt sie neben (der Schein tippt dort nichts).
 function schein(zuege,knoepfe){const log=[],Q=[...zuege],K=[...knoepfe];let jetzt=[],brett=null,n=0;
- const ctx={log,angeboten:[],talk:{innerHTML:''},
+ const ctx={log,angeboten:[],neben:[],talk:{innerHTML:''},
   B:{can:null,set(f,o={}){brett=f;log.push({art:'set',fen:f,last:o.last?.san??null})},hint(){}},
-  say:(t,c='',v=t)=>{log.push({art:'say',t,c,v})},ask:()=>{},bar:()=>{},pause:async()=>{},alive:()=>true,de,acts:l=>{jetzt=l},
+  say:(t,c='',v=t)=>{log.push({art:'say',t,c,v})},ask:()=>{},bar:()=>{},pause:async()=>{},alive:()=>true,de,
+  acts:l=>{jetzt=l;const b=l.map(y=>y[0]);if(!b.includes(KNOPF.wenn)||b.includes(KNOPF.weiter))return;if(b.includes(KNOPF.beenden)){ctx.neben.push(b);return}
+   ctx.angeboten.push(b);const [k0,bei]=Array.isArray(K[0])?K[0]:[K[0],null];const x=l.find(y=>y[0]==k0);
+   if(x&&(bei==null||bei==n)){K.shift();log.push({art:'choose',k:k0});x[1]()}},
   input:side=>{let z=Q.shift();if(z===undefined)throw new Error('kein Zug mehr');if(typeof z=='function')z=z(brett);n++;log.push({art:'input',side,z});
    if(z===null){setTimeout(()=>jetzt.at(-1)[1](),0);return new Promise(()=>{})}return Promise.resolve({m:{san:z}})},
   choose:async l=>{ctx.angeboten.push(l.map(y=>y[0]));const [k0,bei]=Array.isArray(K[0])?K[0]:[K[0],null];
@@ -53,8 +59,10 @@ test('Coach-Partie 1.d4 e5 dxe5: jedes Angebot der Zeile, jedes kehrt zur Stelle
  const ctx=schein(['dxe5','e3',null],[KNOPF.warum,KNOPF.stelle,KNOPF.andere,KNOPF.stelle,KNOPF.andere,KNOPF.stelle,KNOPF.wenn,KNOPF.stelle,KNOPF.selbst,KNOPF.weiter,KNOPF.fertig]);
  const e=await coachLauf(ctx,{system:'london',pfad:['d4','e5']},q,{rng:()=>0,ende:2});
  const S=gesagt(ctx);
- // die Zeile nach dem Zug, der steht; nach jedem Angebot wieder dieselbe
- const Z=ctx.angeboten.filter(l=>l.includes(KNOPF.wenn));assert.deepEqual(Z[0],ZEILE);assert.equal(Z.length,6);
+ // die Zeile nach dem Zug, der steht (dxe5 ist bester: ohne „Weiter“, co-q4); nach jedem Angebot dieselbe mit „Weiter“, danach bleibt
+ // sie bis zum nächsten eigenen Zug ohne „Weiter“ stehen
+ const Z=ctx.angeboten.filter(l=>l.includes(KNOPF.wenn));assert.deepEqual(Z[0],OFFEN);assert.deepEqual(Z.slice(1,6),Array(5).fill(ZEILE));
+ assert.deepEqual(Z.slice(6),[OFFEN]);
  // Warum?: Folge auf dem Brett ab der Stelle vor dem Zug, dann Rangliste; danach steht das Brett wieder nach dxe5
  assert.ok(S.includes(deText('So geht es nach dxe5 weiter: Nc6 Nf3 d5 Bf4 Nge7 e3.',de)),S.join('\n'));
  assert.ok(S.includes('Am stärksten ist hier dxe5.')&&S.includes('Dein Zug dxe5 steht auf Platz 1.'));
@@ -77,7 +85,7 @@ test('Selbst spielen: drei eigene Züge ab der Stelle gegen den Coach, ohne Zeil
  const e=await coachLauf(ctx,{system:'london',pfad:['d4','e5']},q,{rng:()=>0,ende:2});
  const S=gesagt(ctx),i=S.indexOf(Co.FEST.selbst),j=S.indexOf(Co.FEST.selbstEnde);
  assert.ok(i>=0&&j>i,S.join('\n'));assert.equal(ctx.log.filter(x=>x.art=='input').length,4);
- assert.equal(ctx.angeboten.filter(l=>l.includes(KNOPF.wenn)).length,2,'Zeile nur in der Partie, nicht in „Selbst spielen“');
+ assert.deepEqual(ctx.angeboten.filter(l=>l.includes(KNOPF.wenn)),[OFFEN,ZEILE,OFFEN],'Zeile nur in der Partie, nicht in „Selbst spielen“');
  const L_=ctx.log,k=L_.findIndex(x=>x.art=='say'&&x.t==Co.FEST.selbstEnde),b=L_.slice(k).find(x=>x.art=='set');
  assert.deepEqual([b.fen,b.last],[fen('d4 e5 dxe5'),'dxe5']);assert.equal(e.abschluss.zuege,1)});
 

@@ -11,24 +11,26 @@ export function moveParts(s){const m=s.match(MV);if(!m)return null;const[all,cas
 export const norm=s=>speak(s).toLowerCase().replace(/[^a-zäöüß0-9]+/g,' ').trim();
 export function hash(s){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)}
 export const sentences=t=>t.split(/(?<=[.!?:])\s+/).filter(Boolean);
-// Text in vorhandene Clips zerlegen; null, wenn ein Teil fehlt
-export function segments(text,has){const s=sentences(text),o=[];
- for(let i=0;i<s.length;){let j=s.length;for(;j>i;j--){const k=norm(s.slice(i,j).join(' '));if(!k||has(k)){k&&o.push(k);break}}
+// Text in vorhandene Clips zerlegen; null, wenn ein Teil fehlt. at (BE.35): je Clip die Zeichenposition seines Anfangs im Text
+export function segments(text,has,at=[]){const s=sentences(text),o=[],st=[];for(let i=0,p=0;i<s.length;i++){p=text.indexOf(s[i],p);st.push(p);p+=s[i].length}
+ for(let i=0;i<s.length;){let j=s.length;for(;j>i;j--){const k=norm(s.slice(i,j).join(' '));if(!k||has(k)){k&&(o.push(k),at.push(st[i]));break}}
   if(j>i){i=j;continue}
-  const m=moveParts(s[i]);if(!m)return null;for(const p of m.parts){const k=norm(p);if(!has(k))return null;o.push(k)}
+  const m=moveParts(s[i]);if(!m)return null;for(const p of m.parts){const k=norm(p);if(!has(k))return null;o.push(k);at.push(st[i])}
   // Rest des Satzes, notfalls über den Doppelpunkt hinweg
-  const r=s[i].slice(m.len).replace(/^[\s.,:!?]+/,'');i++;if(r){let e=s.length;for(;e>=i;e--){const k=norm([r,...s.slice(i,e)].join(' '));if(has(k)){o.push(k);break}}if(e<i)return null;i=e}}
+  const r=s[i].slice(m.len).replace(/^[\s.,:!?]+/,''),ra=st[i]+s[i].length-r.length;i++;if(r){let e=s.length;for(;e>=i;e--){const k=norm([r,...s.slice(i,e)].join(' '));if(has(k)){o.push(k);at.push(ra);break}}if(e<i)return null;i=e}}
  return o}
-let idx=null,packs={},q=[],busy=false,idle=[],gen=0;export const miss=new Set;export const opt={on:false,rate:1};
+// opt.onseg(text, pos) (BE.35): beim Start jedes Clips die Zeichenposition im Text; pos = Länge des Texts: zu Ende gesprochen oder übersprungen
+let idx=null,packs={},q=[],busy=false,idle=[],gen=0;export const miss=new Set;export const opt={on:false,rate:1,onseg:null};
 const el=typeof Audio=='undefined'?null:new Audio();const kann=!!el?.canPlayType('audio/mp4; codecs="mp4a.40.2"');
 const load=()=>idx??=kann?fetch('audio/index.json').then(r=>r.ok?r.json():null).then(x=>x?.type=='audio/mp4'?x:null).catch(()=>null):Promise.resolve(null);
 const pack=n=>packs[n]??=fetch('audio/'+n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete packs[n];return null});
 export async function preload(name){if(!opt.on)return;const x=await load();for(const n of x?.packs||[])if([name,'zuege'].includes(n.split(/[~.]/)[0]))pack(n)}
 const play=(src,g)=>new Promise(r=>{const end=()=>{el.onended=el.onerror=el.onpause=null;r()};el.src=src;el.preservesPitch=true;el.defaultPlaybackRate=el.playbackRate=opt.rate;el.onended=el.onerror=end;el.onpause=()=>{if(g!=gen)end()};el.play().catch(end)});
 async function pump(){if(busy)return;busy=true;const g=gen;
- while(q.length&&g==gen){const t=q.shift(),x=await load();if(g!=gen)break;const seg=x&&segments(t,k=>hash(k)in x.clips);if(!seg){if(x)miss.add(t);continue}
-  const bufs=await Promise.all(seg.map(k=>pack(x.packs[x.clips[hash(k)][0]])));if(g!=gen)break;if(!bufs.every(Boolean))continue;
-  for(let i=0;i<seg.length&&g==gen;i++){const[,o,l]=x.clips[hash(seg[i])],u=URL.createObjectURL(new Blob([bufs[i].slice(o,o+l)],{type:x.type}));await play(u,g);URL.revokeObjectURL(u)}}
+ while(q.length&&g==gen){const t=q.shift(),x=await load();if(g!=gen)break;const at=[],seg=x&&segments(t,k=>hash(k)in x.clips,at);if(!seg){if(x)miss.add(t);opt.onseg?.(t,t.length);continue}
+  const bufs=await Promise.all(seg.map(k=>pack(x.packs[x.clips[hash(k)][0]])));if(g!=gen)break;if(!bufs.every(Boolean)){opt.onseg?.(t,t.length);continue}
+  for(let i=0;i<seg.length&&g==gen;i++){const[,o,l]=x.clips[hash(seg[i])],u=URL.createObjectURL(new Blob([bufs[i].slice(o,o+l)],{type:x.type}));opt.onseg?.(t,at[i]);await play(u,g);URL.revokeObjectURL(u)}
+  if(g==gen)opt.onseg?.(t,t.length)}
  if(g==gen){busy=false;idle.splice(0).forEach(f=>f())}}
 export function talk(t){if(!opt.on||!t)return;q.push(t);pump()}
 export function hush(){gen++;q=[];busy=false;el?.pause();idle.splice(0).forEach(f=>f())}

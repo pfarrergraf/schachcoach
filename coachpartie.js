@@ -633,7 +633,11 @@ Object.assign(K,{
  VERLOCKEND_RECHNE:1, // davon ohne Vorrat höchstens so viele mit einer Rechnung im Browser (je eine Sekunde): „Warum?“ antwortet so in unter drei Sekunden (CO.7)
  ANDERE_HALB:4,      // „Andere Variante“: Gegnerzug, deine Antwort und so weiter, so viele Halbzüge
  SELBST_ZUEGE:3,     // „Selbst spielen“: so viele eigene Züge ab der Stelle, dann zurück
+ LESE_MS:62,         // co-q4: nach bester und gleich ohne Klick weiter, frühestens nach der Lesezeit (je Zeichen, wie zeigen.js ablauf)
+ LESE_MIN:1800,      // und mindestens so lange; Stimme und Vorführung verlängern (pause wartet auf beide)
 });
+// co-q4: Lesezeit der Sätze zu einem Zug (ms), ohne Ton die Zeit, bis es von selbst weitergeht
+export const lesezeit=texte=>Math.max(K.LESE_MIN,texte.filter(Boolean).reduce((n,t)=>n+String(t).length,0)*K.LESE_MS);
 Object.assign(FEST,{
  kFolge:'So geht es nach {zug} weiter: {folge}.',
  kBest:'Am stärksten ist hier {best}.',

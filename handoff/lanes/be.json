@@ -1,6 +1,6 @@
 {
  "lane": "be",
- "ready": "ebdd36d",
+ "ready": "d8827e15e80824cec3e7641b187deba9425de7d9",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -26,7 +26,7 @@
   "BE.27 (Integrator, Hinweis): Profil neu bauen mit `meine.py profil`; die Zeile 'profil.json: …' nennt jetzt 'Code … KB, ohne messung … KB (höchstens 250)'. Danach `meine.py teilen` (kürzt nur im Code die ältesten Messwerte, wenn der Rest allein passt) und `node tools/profil-bin.mjs` neu (profil.bin behält alle Messwerte). messung ist jetzt Version 2 (docs/kompetenz.md Punkt 13); die App liest Version 1 und 2, alte Profile auf den Geräten gehen weiter."
  ],
  "questions": [],
- "next": "BE.34 fertig, bereit ebdd36d (Gate grün: 1064 Tests, check.mjs in Ordnung). Nächster Punkt BE.35: voice.js meldet beim Start jedes Clips opt.onseg?.(text,pos) (Zeichenposition im Text, segments() fasst Sätze zusammen und teilt Sätze mit Zügen), speak/norm unverändert; app.js nutzt das Signal statt der geschätzten Dauer (Fo.zeige/zeigen.js – Stellen der Spur zg beachten, vorher main hereinholen); ohne Signal bleibt die Schätzung. Tests mit Attrappe, Tempo 1,5 und 2.",
+ "next": "BE.34 fertig, bereit d8827e1 (Gate grün: 1066 Tests, check.mjs in Ordnung). Nächster Punkt BE.35: voice.js meldet beim Start jedes Clips opt.onseg?.(text,pos) (Zeichenposition im Text, segments() fasst Sätze zusammen und teilt Sätze mit Zügen), speak/norm unverändert; app.js nutzt das Signal statt der geschätzten Dauer (Fo.zeige/zeigen.js – Stellen der Spur zg beachten, vorher main hereinholen); ohne Signal bleibt die Schätzung. Tests mit Attrappe, Tempo 1,5 und 2.",
  "round": {
   "turns": 60,
   "minutes": 45,
