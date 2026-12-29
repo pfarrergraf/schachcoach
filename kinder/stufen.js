@@ -14,7 +14,7 @@
 export const STUFEN=[
  {id:0,titel:{k8:'So ziehen die Figuren',k5:'Die Figuren',k11:'So ziehen die Figuren',k14:'Die Zugregeln der Figuren'},themen:['turm','laeufer','dame','koenig','springer','bauer','schlagen']},
  {id:1,titel:{k8:'Schach, Matt und Sonderregeln',k5:'Schach und Matt',k11:'Schach, Matt und Sonderregeln',k14:'Schach, Matt, Patt und Sonderregeln'},themen:['schach','abwehr','matt','patt','rochade','umwandlung','enpassant']},
- {id:2,titel:{k8:'Nichts verschenken'},themen:['wert','gedeckt','ungedeckt','tausch','drohung']},
+ {id:2,titel:{k8:'Nichts verschenken',k5:'Nichts verschenken',k11:'Nichts verschenken',k14:'Kein Material verschenken'},themen:['wert','gedeckt','ungedeckt','tausch','drohung']},
  {id:3,titel:{k8:'Matt setzen'},themen:['matt1','mattdame','mattturm','grundreihe','schaefermatt']},
  {id:4,titel:{k8:'Erste Taktik'},themen:['gabel','fesselung','spiess','abzug']},
  {id:5,titel:{k8:'Die Eröffnung'},themen:['mitte','entwicklung','italienisch','schwarz_e4','schwarz_d4','fallen']},
