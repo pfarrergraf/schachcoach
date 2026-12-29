@@ -75,7 +75,7 @@ function say(t,c='',v=t,{fen,voll,ziel}={}){const tk=/\btask\b/.test(c);if(tk){c
 let VF=null,VQ=Promise.resolve(),vfN=0,vfQ=0,zgSegN=0;const zgSt=new Map;const vfAus=()=>{vfN++;VF?.()};B.onstop=vfAus;
 // ZG.8: zgP angehalten, zgSpr überspringt bis zum nächsten Schritt des Lernenden (nur in dieser Übung: alive), zgN wartende pause(),
 // zgTon spricht die Stimme (Rückruf beim Verstummen), zgL/zgLetzt laufende/letzte Vorführung. zgWarte: Tempo teilt die Zeit, zgWeck beendet sie, zgHalt hält bei Pause an.
-let zgP=false,zgSpr=null,zgBis=false,zgJ=null,zgN=0,zgTon=0,zgL=null,zgLetzt=null,zgMeld=()=>{};const zgW=new Set,zgT=ms=>ms/(S.rate||1),zgWeck=()=>{const l=[...zgW];zgW.clear();l.forEach(f=>f())};
+let zgP=false,zgSpr=null,zgBis=false,zgJ=null,zgN=0,zgTon=0,zgL=null,zgLetzt=null,zgD=null,zgMeld=()=>{};const zgW=new Set,zgT=ms=>ms/(S.rate||1),zgWeck=()=>{const l=[...zgW];zgW.clear();l.forEach(f=>f())};
 B.onwarte=()=>{zgSpr=null;zgJ=null};// wer auf einen Zug wartet (auch ohne input()), beendet das Überspringen (zgBis, zgJ: ZG.9 „Das kann ich schon“)
 const zgWarte=ms=>new Promise(r=>{const f=()=>{clearTimeout(t);zgW.delete(f);r()},t=setTimeout(f,zgSpr===alive?0:zgT(ms));zgW.add(f)});
 async function zgHalt(a){while(zgP&&a===alive)await new Promise(r=>zgW.add(r))}
@@ -98,7 +98,7 @@ const zgFrei=(d,P)=>S.zv!='tippen'&&(!B._can||Zg.nurMarken(P,B.game.fen()))&&!zg
 // Bezug eines Texts beim Erscheinen festhalten: Stellung, Brett, letzter Zug, Blickrichtung
 const zgBezug=(t,fen,ziel)=>({t,ziel,fen:fen||B.game.fen(),brett:B.game.fen(),seite:B.side,last:B.last&&{from:B.last.from,to:B.last.to,san:B.last.san}});
 const zgBilder=(d,ton)=>Zg.vorfuehrung(d.t,{...d,eingabe:B._can?{seite:B._can,fen:B.game.fen()}:null,msZeichen:62});
-function zgText(el,t,fen,{ton,v,auto,ziel}){let d,R;try{d=zgBezug(t,fen,ziel);d.v=v;R=zgBilder(d,ton)}catch{return}if(!R.bilder.length&&!R.schritte.some(s=>s.felder.length||s.figuren.length||s.zuege.length))return;
+function zgText(el,t,fen,{ton,v,auto,ziel}){let d,R;zgD=null;try{d=zgBezug(t,fen,ziel);d.v=v;R=zgBilder(d,ton)}catch{return}if(!R.bilder.length&&!R.schritte.some(s=>s.felder.length||s.figuren.length||s.zuege.length))return;zgD=d;
  const sp=zeigText(el,R.schritte,(i,m)=>zgTipp(d,sp,i,m));const k=document.createElement('button');k.className='zm zz';k.type='button';k.textContent='Zeig es mir';k.ariaLabel='Zeig es mir';
  k.onclick=e=>{e.stopPropagation();vfAus();if(ton&&S.voice){V.hush();V.talk(v)}vorZeig(d,{sp,ton:ton&&S.voice})};el.append(' ',k);
  if(auto&&R.bilder.length&&zgFrei(d,R.bilder))vorZeig(d,{sp,ton,P:R.bilder,auto})}
@@ -159,7 +159,12 @@ let pend;function input(side){ank=null;zgSpr=null;return new Promise(r=>{pend=r;
 const choose=(l,art)=>new Promise(r=>acts(Object.assign(l.map(([t,v,p])=>[t,()=>{acts([]);r(v)},p]),{art})));
 async function pause(ms){ank=null;const a=alive;zgN++;zgMeld();try{await Promise.all([zgWarte(ms),V.quiet(),VQ]);await zgHalt(a)}finally{zgN--;zgMeld()}a()}
 // kurze Pause, ohne auf die Stimme zu warten
-async function still(ms){const a=alive;await zgWarte(ms);await zgHalt(a);a()}
+async function still(ms,p){if(p)return zgStill(ms,p);const a=alive;await zgWarte(ms);await zgHalt(a);a()}
+// ZG.5 Folge aus Daten (folgeZeig): p = Pfeil des Zugs, den der eben erschienene Satz (zgD) erklärt. Führt die Schicht diesen Satz von selbst
+// vor und spielt dabei genau diesen Zug aus der Stellung des Bretts, wartet die Folge auf ihr Ende (Tempo, Pause, Überspringen wie dort);
+// sonst zeigt das Brett den Pfeil ms lang wie bisher (nur auf Tippen, Satz ohne lesbaren Zug wie „h7 droht …“).
+async function zgStill(ms,p){const a=alive,d=zgD;await VQ;a();const L=zgLetzt,[[von,nach]]=p;if(d&&L?.d===d&&d.brett==B.game.fen()&&Zg.spieltZug(L.P,d.brett,von,nach))return;
+ B.arrows(p);await zgWarte(ms);await zgHalt(a);a()}
 // ZG.8 Leiste, solange eine Erklärung läuft, in allen geführten Abläufen dieselbe (Regeln: docs/zeigen.md, „Tempo und Vorspulen“).
 // Überspringen ändert nur Wartezeiten, Stimme und Bilder, nie den Stand der Übung.
 function zgSchritt(r){const L=zgL;if(L){V.hush();L.ton=false;L.k=Zg.sprung(L.P,L.k,r);L.weck(0);return}if(r>0){V.hush();return zgWeck()}
@@ -261,7 +266,7 @@ async function folgeZeig(m,W,back,knopf,{vor=false,schluss,pointe=null,nach=null
   for(let i=0;;i++){let s=L?L.da(i):W.schritte[i]??null;if(s===null)break;if(i){await choose([['Weiter',1,1]]);alive()}
    if(s===undefined){s=await rechnend(()=>L.schritt(i));alive();if(!s)break}
    if(pointe&&i&&s.seite==ps&&(L?L.W:W).fertig){const fr=!!ent&&ent.n<Wl.K.ENTSCHEIDUNG_MAX&&!ent.gesehen.has(s.fen),p=await pointeBei(L?L.W:W,i,pointe,fr);alive();if(p)await(fr?entscheidZeig(p,s,pointe,ent):pointeZeig(p,s,pointe))}const z=Wl.zug(s.fen,s.uci),p=[[z.from,z.to,...s.seite=='a'&&!vor?[RED]:[]]];
-   B.arrows(p);ank=0;say(`${wer(s.fen,ich)} ${de(Wl.zeigSatz(s))}`,'');await still(700);B.set(z.after,{last:z});tick();B.arrows(p)}
+   B.arrows([]);ank=0;say(`${wer(s.fen,ich)} ${de(Wl.zeigSatz(s))}`,'');await still(700,p);B.set(z.after,{last:z});tick();B.arrows(p)}
   const E=(L?L.W:W).ergebnis,gew=E.art!='nichts';
   ank=0;say(de(E.satz),gew?vor?'good':'trap':'');const t=schluss===undefined?Wl.FEST.fehler.replace('{zug}',m.san):schluss;if(gew&&t)say(de(t),'');if(nach){await nach();nach=null}
   const k=await choose([['Nochmal zeigen','z'],[knopf||'Noch einmal versuchen','n',1]]);alive();if(k=='n')break}
