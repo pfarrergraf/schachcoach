@@ -1,14 +1,14 @@
 {
  "lane": "st",
- "ready": "b664b1a",
+ "ready": "186f3ed",
  "done": false,
  "waits_on": [],
  "wiring": [],
  "questions": [],
- "next": "ST.2 Vertiefung (vertiefung-lauf.js): in sitzung() je Sitzung ein Set 'einmal'; S.sag(t,c) spricht einmal(sprechfassung(de(t))) (voice.js), das stumm-Argument (true) an allen Aufrufen entfernen (selbst: u.saetze, FEST.erlaubt+satzZug; zweige: satzAnteil, antwort+grund; fehlerZeigen: satzFehler, antwort, ergebnis.satz); S.frage gibt einmal(d) als v an ctx.ask; mehrWissen FEST.wahl einmal je Aufruf. tests/vertiefung-lauf.test.mjs: Attrappe zeichnet v auf, gesprochenOk akzeptiert T.has oder v===sprechfassung(t); 207/229 von 'stumm' auf 'spricht Sprechfassung' drehen; vorher grep -rn vertiefung-lauf tests/ nach Quelltext-Regex. Neuer Test in tests/st2.test.mjs (Vl.versuch ENG mit a3-Fehler, Vl.auskosten mit vorrat/london.json). Danach Lektion (app.js userMove), zuletzt Browser-Prüfung Reihenfolge/Dauer (Port 8988); erst dann ST.2 abhaken. ST.4: KURZ_UMSTELLUNG, 'Dein Zug?', 'Richtig.', 'Gesucht war:' (Satzteil), 'Wie viele Züge weiter?', 'Schau zu und merk dir die Züge.', 'Spiele alles von vorn bis Zug', 'Noch einmal ab Zug' in tools/stimme.mjs aufnehmen.",
+ "next": "ST.2 Lektion (app.js userMove, Z. ~232: ask(x.h||`Dein Zug: ${de(x.m)}.`…) und ask(…'Dein Zug?'…); dazu die say-Aufrufe der Lektion (Urteil, 'Gesucht war' usw.) prüfen: jede Meldung spricht ihre Sprechfassung (voice.js sprechfassung), 'Dein Zug?' höchstens einmal je Lektion, keine Zugnummer; Muster: kette.js einmal(s,v), vertiefung-lauf.js sitzung einmal. app.js ist Spur-Datei (nicht Shared), aber ma arbeitet dort: klein halten. Test in tests/st2.test.mjs (app.js lässt sich nicht importieren: Quelltext-Regex wie be.test.mjs oder Logik herauslösen). Danach Browser-Prüfung Reihenfolge/Dauer (Port 8988, Coach-Runde 'Selbst üben': Ton bricht beim Ziehen ab); erst dann ST.2 in TASKS.md abhaken. Erledigt: Coach-Runde, Sparring, Kofferpacken, Fallen (b664b1a), Vertiefung (186f3ed). ST.4 sammeln: KURZ_UMSTELLUNG, 'Dein Zug?', 'Richtig.', 'Gesucht war:' (Satzteil), 'Wie viele Züge weiter?', 'Schau zu und merk dir die Züge.', 'Spiele alles von vorn bis Zug', 'Noch einmal ab Zug'; aus der Vertiefung: Urteilssätze ('X ist ungenau. Besser ist Y. Schwarz gewinnt einen Bauern.'), 'Abstand zum besten Zug: N Bauern.', 'Das erlaubt Schwarz:', Anteil-Sätze der zweiten Ebene, satzFehler, Ergebnis-Sätze aus dem Vorrat ('Am Ende hast du …').",
  "round": {
-  "turns": 20,
-  "minutes": 15,
+  "turns": 40,
+  "minutes": 30,
   "account": "c1"
  }
 }

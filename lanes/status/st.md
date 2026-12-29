@@ -33,6 +33,7 @@
 
 ## Nächster Schritt
 
-Fallen erledigt (b664b1a: `fallenLauf` nutzt `aufbau`/`spiele` der Coach-Runde, Test in `tests/st2.test.mjs`). Weiter mit Vertiefung
-(`vertiefung-lauf.js`: `sitzung` spricht Sprechfassung einmal je Weg, stumm-Argumente weg; `tests/vertiefung-lauf.test.mjs` 207/229 und
-`gesprochenOk` auf ST-Regel), dann Lektion (`app.js` `userMove`); zuletzt Browser-Prüfung von Reihenfolge und Dauer (Port 8988).
+ST.2 erledigt für Coach-Runde, Sparring, Kofferpacken, Fallen (b664b1a, nur Test) und Vertiefung (186f3ed: `sitzung` spricht die
+Sprechfassung einmal je Weg, kein stumm-Argument mehr; Auswahlfrage einmal). Offen: Lektion (`app.js` `userMove`), dann Browser-Prüfung
+von Reihenfolge und Dauer (Port 8988); danach ST.2 abhaken. Für ST.4 neu zu sammeln: Urteilssätze, „Abstand zum besten Zug: N Bauern.“,
+„Das erlaubt …:“, Anteil- und Fehlersätze, Ergebnis-Sätze aus dem Vorrat (Liste im Beiblatt unter `next`).
