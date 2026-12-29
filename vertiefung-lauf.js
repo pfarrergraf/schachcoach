@@ -20,12 +20,12 @@ export function folgeVersuch(E){const W=Vt.daten(E);if(!W)return null;const T=[]
  for(const a of W.antworten){const m1=zugIn(W.start,a.zug),m2=zugIn(m1.after,a.antwort),lage=Vt.satzLage(a.cp),z=[];
   z.push([a.zug,de(Vt.satzAnteil(a,E.seite)||'')]);
   z.push([a.antwort,de(Vt.FEST.antwort.replace('{zug}',a.antwort)),{a:pfeil(m2)}]);
-  const g=Vt.satzZug(m1.after,a.antwort,a.b);if(g)z.push(de(g));
+  const g=Vt.satzZug(m1.after,a.antwort,a.b,Vt.weg(a)[2]);if(g)z.push(de(g));
   if(a.folge&&Vt.spiele(a.folge,m2.after))z.push([a.folge,lage?de(lage):'']);else if(lage)z.push(de(lage));
   T.push({k:de(a.zug),s:E.zuege,z})}
  return{id:'vt-versuch',side:E.seite,titel:Vt.FEST.wegVersuch,teile:T}}
 export function folgeVerwertung(E){const W=Vt.daten(E),Vw=W?.verwertung;if(!Vw)return null;let fen=W.start;const z=[];
- for(const x of Vw.schritte){const m=zugIn(fen,x.zug);z.push([x.zug,de(Vt.satzZug(fen,x.zug,x.b)||'')]);fen=m.after}
+ for(const [i,x] of Vw.schritte.entries()){const m=zugIn(fen,x.zug);z.push([x.zug,de(Vt.satzZug(fen,x.zug,x.b,Vw.schritte[i+2]?.zug)||'')]);fen=m.after}
  z.push(de(Vt.ergebnis(fen,E.seite,W.start).satz));const l=Vt.satzLage(Vw.cp);if(l)z.push(de(l));
  return{id:'vt-auskosten',side:E.seite,titel:Vt.vorteil(Vw)?Vt.FEST.wegAuskosten:Vt.FEST.wegWeiter,teile:[{k:Vt.vorteil(Vw)?Vt.FEST.wegAuskosten:Vt.FEST.wegWeiter,s:E.zuege,z}]}}
 // Fallen: Der erste Zug des Opfers in der Folge bekommt „?“ (die Falle kostet ab 150 cp, docs/vertiefung.md)
@@ -69,7 +69,7 @@ async function rahmen(ctx,weg,opt,f){const S=sitzung(ctx,opt.warte),R={weg,gefra
 export const versuch=(ctx,E,opt={})=>rahmen(ctx,'versuch',opt,async(S,zaehle)=>{const W=Vt.daten(E),side=E.seite;
  await S.zeige(folgeVersuch(E));S.sag(Vt.FEST.selbstFrage);
  for(const a of W.antworten){const m1=zugIn(W.start,a.zug);S.setze(W.start,side);await S.ziehe(W.start,a.zug,side);
-  const g=Vt.satzZug(m1.after,a.antwort,a.b);
+  const g=Vt.satzZug(m1.after,a.antwort,a.b,Vt.weg(a)[2]);
   zaehle(m1.after,a.antwort,await S.selbst(m1.after,a.antwort,side,{frage:Vt.satzFrage(a,side),grund:g}))}});
 // „Vorteil auskosten“ (unter K.BEQUEM_CP „Wie es weitergeht“): Verwertung vorgespielt, dann selbst gegen die beste Verteidigung
 export const auskosten=(ctx,E,opt={})=>rahmen(ctx,'auskosten',opt,async(S,zaehle)=>{const W=Vt.daten(E),Vw=W.verwertung,side=E.seite;

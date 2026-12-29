@@ -1,18 +1,19 @@
 {
   "lane": "vt",
-  "ready": "18b38f642b4f1b2ddb020c62809f3a7db98ebd94",
-  "ready_base": "80e80a820fb82aea51f03708747e18056849d6c8",
+  "ready": "9321f2b109824e5f2579abba01ac561125fb494f",
+  "ready_base": "1475fbc3f39b0cebb2b1d8220cf0ef86d25f7934",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "tools/stimme.mjs: Sätze der Vertiefung und Namen (Stand VT.4: 208 + 334 Sätze). Import: import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js'; und bilder zum vorhandenen Import aus '../folgen.js'. Zwei Zeilen neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t); (LESSONS ist dort PATH; texte() liefert schon mit de(), Namen enthalten keine Züge).",
-    "docs/kompetenz.md, Abschnitt „Antwort (Übungskanal)“, 1 Satz: Antworten der Vertiefung (VT.5, vertiefung-lauf.js uebergabe) sind gewöhnliche Zugkarten-Antworten {k:'a', y:'zug', id:'z|<epd>|<SAN>', o, s:3, kp:'eroeffnung'?(aus kompetenzVon), e?} – keine neue Antwortart, kein u; Herkunft nur am Ziel der Karte (ziel.runde='vertiefung', ziel.l='vt:<zuege>')."
+    "tools/stimme.mjs: Sätze der Vertiefung und Namen (Stand VT.8 b: 212 + 334 Sätze). Import: import {texte as vtTexte,namenTexte,lektionFens} from '../vertiefung.js'; und bilder zum vorhandenen Import aus '../folgen.js'. Zwei Zeilen neben der warum-Zeile: for(const t of vtTexte(json('vertiefung.json')))neu('vertiefung',t); for(const t of namenTexte(json('openings.json'),[...LESSONS.flatMap(lektionFens),...FOLGEN.flatMap(F=>bilder(F).map(b=>b.fen))]))neu('vertiefung',t); (LESSONS ist dort PATH; texte() liefert schon mit de(), Namen enthalten keine Züge).",
+    "docs/kompetenz.md, Abschnitt „Antwort (Übungskanal)“, 1 Satz: Antworten der Vertiefung (VT.5, vertiefung-lauf.js uebergabe) sind gewöhnliche Zugkarten-Antworten {k:'a', y:'zug', id:'z|<epd>|<SAN>', o, s:3, kp:'eroeffnung'?(aus kompetenzVon), e?} – keine neue Antwortart, kein u; Herkunft nur am Ziel der Karte (ziel.runde='vertiefung', ziel.l='vt:<zuege>').",
+    "be (BE.33 c), kein Shared File: gemeinsame Funktion für „ist ein stiller Zug“ ist Vt.zweck(fen, san, weiter) in vertiefung.js (rein, nur Brett; Bausteine rettet/zielt/vor/frei/oeffnet/nimmt, höchstens 2; leer = Satz weglassen). Satz: Vt.satzZug(fen, san, null, weiter) liefert null statt „still“."
   ],
   "questions": [],
-  "next": "VT.6 Browser 390x844 (Port 8979, Browser-Platz über die Ressourcenklasse): Englund-Gambit von der Lektion über die Namenszeile in alle vier Wege; prüfen: Brett und laufender Satz gleichzeitig sichtbar, keine Sackgasse, Zur Auswahl/Zurück führen in die Lektion mit Stand zurück, Namenskarte mitten in der Lektion (Knopf nur bei B.can), keine Namenszeile während der Vertiefung, nach verfehltem Zug Karte z|… im localStorage schachcoach-lernen. Befund in lanes/status/vt.md. Danach VT.7 (docs/vertiefung.md). Vorrat (vr) -> Vt.daten, Coach-Partie (co) -> Vl.ausspielen, sobald auf main.",
+  "next": "VT.8 (a) mit Pflichtfall 1.d4 e5 2.dxe5 Sc6 3.Lf4 (Frage „Schwarz spielt: Sc6. Was jetzt?“, vertiefung-lauf.js versuch/S.selbst): Urteil über den gespielten Zug mit Abstand (auch „geht auch“), was er zulässt, Folge auf dem Brett, dann Knopf „Weiter“; nach einem Fehler dieselbe Frage später noch einmal. Werte aus vertiefung-wert.json bzw. vorrat.js (jetzt auf main, Pakete vorrat/ noch nicht) – Zugriff nur in Vt.daten. Danach VT.8 (g), (f), (c), (d), (e); dann VT.6 Browser 390x844 (siehe Statusbericht, Lücke Engine- statt Lektionszug), VT.7 Doku. VT.8 erst abhaken, wenn (a)–(g) fertig.",
   "round": {
     "turns": 40,
-    "minutes": 45,
+    "minutes": 35,
     "account": "c3"
   }
 }

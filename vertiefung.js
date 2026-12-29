@@ -65,6 +65,11 @@ export const FEST={
  frageWas:'Was jetzt?',
  deckt:'deckt {art} auf {z}',
  entwickelt:'entwickelt eine Figur',
+ // VT.8 (b): Zweck eines sonst stillen Zugs (zweck); einen Satz „ist ein stiller Zug“ gibt es nicht
+ frei:'gibt {art} auf {f} frei',
+ oeffnet:'öffnet die {l}-Linie',
+ zielt:'greift {art} auf {z} an',
+ nimmt:'nimmt {dem} auf {f} das Feld {z}',
  lageGewonnen:'Das ist gewonnen.',
  lageKlar:'Du hast klaren Vorteil.',
  lageBequem:'Deine Stellung ist bequemer zu spielen.',
@@ -105,6 +110,7 @@ export const FEST={
 
 const SEITE={w:'Weiß',b:'Schwarz'},anders=f=>f=='w'?'b':'w';
 const ART={p:'den Bauern',n:'den Springer',b:'den Läufer',r:'den Turm',q:'die Dame',k:'den König'},
+ DEM={n:'dem Springer',b:'dem Läufer',r:'dem Turm',q:'der Dame'},
  EIN={p:'einen Bauern',n:'einen Springer',b:'einen Läufer',r:'einen Turm',q:'eine Dame'},
  MEHR={p:'Bauern',n:'Springer',b:'Läufer',r:'Türme',q:'Damen'},
  ZAHL=['','ein','zwei','drei','vier','fünf','sechs','sieben','acht','neun'],
@@ -168,18 +174,57 @@ const EIGEN={
   if(!s||s.c!=m.color)return false;if(!Bg.angriffe(N,m.to).includes(b.z))return false;if(A[m.from]&&Bg.angriffe(A,m.from).includes(b.z)&&A[b.z]?.c==m.color)return false;
   return new Chess(m.after).attackers(b.z,anders(m.color)).length>0},
  entwickelt:(fen,z)=>{const m=zug1(fen,z);return!!m&&'nb'.includes(m.piece)&&m.from[1]==(m.color=='w'?'1':'8')},
+ // VT.8 (b), Rückfall für sonst stille Züge (zweck): Läufer oder Dame auf f sieht über das geräumte Feld weiter (begleiter.js 'f')
+ frei:(fen,z,b)=>!!zug1(fen,z)&&Bg.pruefe(fen,z,{t:'f',f:b.f}),
+ // der letzte eigene Bauer verlässt die Linie l (begleiter.js 'o')
+ oeffnet:(fen,z,b)=>!!zug1(fen,z)&&Bg.pruefe(fen,z,{t:'o',l:b.l}),
+ // der gezogene Stein greift die gegnerische Einheit auf z an (nicht den König), die er vorher nicht angriff; anders als 'greift'
+ // ohne Bedingung an die Deckung: „c4 greift den Bauern auf d5 an“
+ zielt:(fen,z,b)=>{const m=zug1(fen,z);if(!m)return false;const A=Bg.brett(fen),N=Bg.brett(m.after),e=N[b.z];
+  return!!e&&e.c!=m.color&&e.t!='k'&&Bg.angriffe(N,m.to).includes(b.z)&&!(A[b.z]?.c==e.c&&Bg.angriffe(A,m.from).includes(b.z))},
+ // ein Bauernzug nimmt der gegnerischen Figur auf f das Feld z: sie könnte jetzt dorthin ziehen, der Bauer deckt z neu, und vorher
+ // deckte kein eigener Bauer z
+ nimmt:(fen,z,b)=>{const m=zug1(fen,z);if(!m||m.piece!='p'||m.captured)return false;const A=Bg.brett(fen),N=Bg.brett(m.after),s=N[b.f];
+  if(!s||s.c==m.color||!DEM[s.t]||!Bg.angriffe(N,m.to).includes(b.z))return false;
+  if(Object.keys(A).some(q=>A[q].c==m.color&&A[q].t=='p'&&Bg.angriffe(A,q).includes(b.z)))return false;
+  return new Chess(m.after).moves({verbose:true}).some(g=>g.from==b.f&&g.to==b.z)},
 };
 export const ARTEN=[...Wl.ARTEN,...Object.keys(EIGEN)];
 export const pruefeBaustein=(fen,z,b)=>EIGEN[b?.t]?EIGEN[b.t](fen,z,b):Wl.pruefe(fen,z,b);
-const teilVon=(fen,z,b)=>{if(b.t=='deckt'){const m=zug1(fen,z);return fuell(FEST.deckt,{art:ART[Bg.brett(m.after)[b.z].t],z:b.z})}
+const teilVon=(fen,z,b)=>{const N=b.t in EIGEN?Bg.brett(zug1(fen,z).after):null;
+ if(b.t=='deckt'||b.t=='zielt')return fuell(FEST[b.t],{art:ART[N[b.z].t],z:b.z});
+ if(b.t=='frei')return fuell(FEST.frei,{art:ART[N[b.f].t],f:b.f});
+ if(b.t=='nimmt')return fuell(FEST.nimmt,{dem:DEM[N[b.f].t],f:b.f,z:b.z});
+ if(b.t=='oeffnet')return fuell(FEST.oeffnet,b);
  if(b.t=='entwickelt')return FEST.entwickelt;return Wl.teil(fen,z,b)};
-// Bausteine vom Brett: die von widerlegung.js, dazu deckt (eigene angegriffene Steine) und entwickelt; höchstens BAUSTEINE_MAX
-export function bausteine(fen,z){const m=zug1(fen,z);if(!m)return[];const o=Wl.bausteine(fen,z,null,false);
+// Bausteine vom Brett: die von widerlegung.js, dazu deckt (eigene angegriffene Steine) und entwickelt; höchstens BAUSTEINE_MAX.
+// Ist das alles leer, der Zweck des stillen Zugs (zweck, mit dem nächsten eigenen Zug der Folge `weiter`).
+export function bausteine(fen,z,weiter=null){const m=zug1(fen,z);if(!m)return[];const o=Wl.bausteine(fen,z,null,false);
  for(const q of Object.keys(Bg.brett(m.after)).sort())if(EIGEN.deckt(fen,z,{z:q}))o.push({t:'deckt',z:q});
- if(EIGEN.entwickelt(fen,z))o.push({t:'entwickelt'});return o.slice(0,Wl.K.BAUSTEINE_MAX)}
-// „Nf3 deckt den Bauern auf e5 und entwickelt eine Figur.“ (SAN; Anzeige mit de()). Ohne gespeicherte Bausteine die vom Brett;
-// „stiller Zug“ nur, wenn auch das Brett nichts hergibt.
-export function satzZug(fen,z,b=null){if(!zug1(fen,z))return null;const B=b?.length?b:bausteine(fen,z),t=[...new Set(B.map(x=>teilVon(fen,z,x)))];if(!t.length)t.push(Wl.FEST.still);return z+' '+liste(t)+'.'}
+ if(EIGEN.entwickelt(fen,z))o.push({t:'entwickelt'});return o.length?o.slice(0,Wl.K.BAUSTEINE_MAX):zweck(fen,z,weiter)}
+// VT.8 (b): was ein stiller Zug bewirkt, höchstens ZWECK_MAX Bausteine in dieser Reihenfolge: rettet (die Figur war von einem
+// Bauern oder einer geringeren Figur angegriffen oder ungedeckt angegriffen und steht jetzt sicher), zielt (greift an), vor
+// (bereitet den nächsten eigenen Zug der Folge vor, widerlegung.js), frei (Läufer vor Dame), oeffnet, nimmt. Leer, wenn das Brett
+// nichts hergibt: Dann entfällt der Satz. Auch für andere Spuren gedacht (ein Satz statt „ist ein stiller Zug“).
+export const ZWECK_MAX=2;
+export function zweck(fen,z,weiter=null){const m=zug1(fen,z);if(!m||m.captured||m.promotion||/[+#]/.test(m.san))return[];
+ const A=Bg.brett(fen),N=Bg.brett(m.after),g=anders(m.color),o=[],ok=b=>pruefeBaustein(fen,z,b)&&o.push(b);
+ if(m.piece!='k'){const an=Bg.angreifer(A,m.from,g),dk=Bg.angreifer(A,m.from,m.color);
+  if(an.some(q=>Bg.WERT[A[q].t]<Bg.WERT[m.piece])||an.length&&!dk.length)ok({t:'rettet',z:m.from})}
+ for(const q of Bg.angriffe(N,m.to).filter(q=>N[q]?.c==g).sort((a,b)=>Bg.WERT[N[b].t]-Bg.WERT[N[a].t]||a.localeCompare(b)))ok({t:'zielt',z:q});
+ // vor: nicht, wenn der nächste Zug nur den eben angegriffenen Stein schlägt („c5 greift d4 an“ sagt das schon)
+ if(weiter){const v=Wl.bausteine(fen,z,weiter,true).find(b=>b.t=='vor'),n=Bg.nullzug(m.after),w=v&&n&&Wl.zug(n,v.z);
+  if(v&&!(w?.captured&&o.some(b=>b.t=='zielt'&&b.z==w.to)))o.push(v)}
+ // frei und nimmt je nur einmal (der Läufer vor der Dame, die geringere Figur zuerst)
+ const fr=Object.keys(N).filter(q=>N[q].c==m.color&&'bq'.includes(N[q].t)).sort((a,b)=>N[a].t.localeCompare(N[b].t)||a.localeCompare(b));
+ fr.some(q=>ok({t:'frei',f:q}));
+ ok({t:'oeffnet',l:m.from[0]});
+ const gf=Object.keys(N).filter(f=>N[f].c==g&&DEM[N[f].t]).sort((a,b)=>Bg.WERT[N[a].t]-Bg.WERT[N[b].t]||a.localeCompare(b));
+ if(m.piece=='p')Bg.angriffe(N,m.to).some(q=>gf.some(f=>ok({t:'nimmt',f,z:q})));
+ return o.slice(0,ZWECK_MAX)}
+// „Nf3 deckt den Bauern auf e5 und entwickelt eine Figur.“ (SAN; Anzeige mit de()). Ohne gespeicherte Bausteine die vom Brett
+// (mit `weiter`, dem nächsten eigenen Zug der Folge); gibt das Brett nichts her, null: Der Satz entfällt, der Zug wird gezeigt.
+export function satzZug(fen,z,b=null,weiter=null){if(!zug1(fen,z))return null;const B=b?.length?b:bausteine(fen,z,weiter),t=[...new Set(B.map(x=>teilVon(fen,z,x)))];return t.length?z+' '+liste(t)+'.':null}
 
 // ---------- 5. Ergebnis vom Brett gezählt (nicht aus der Bewertung)
 const zaehle=(fen,f)=>{const o={p:0,n:0,b:0,r:0,q:0};for(const s of Object.values(Bg.brett(fen)))if(s.c==f&&s.t!='k')o[s.t]++;return o};
@@ -218,10 +263,10 @@ export function saetze(E){const s0=start(E);if(!s0)return[];const o=[],add=(art,
  for(const a of E.antworten||[]){const f1=Wl.zug(s0,a.zug)?.after;
   add('anteil',satzAnteil(a,E.seite),{zug:a.zug});add('frage',satzFrage(a,E.seite),{zug:a.zug});
   add('antwort',fuell(FEST.antwort,{zug:a.antwort}),{zug:a.antwort});
-  if(f1)add('grund',satzZug(f1,a.antwort,a.b),{fen:f1,zug:a.antwort});
+  if(f1)add('grund',satzZug(f1,a.antwort,a.b,san(a.folge)[1]),{fen:f1,zug:a.antwort});
   if(a.cp!=null)add('lage',satzLage(a.cp))}
  const V=E.verwertung;if(V?.schritte?.length){const g=spiele(V.schritte.map(x=>x.zug),s0);let fen=s0;
-  for(const x of V.schritte){const m=Wl.zug(fen,x.zug);if(!m)break;add('schritt',satzZug(fen,x.zug,x.b),{fen,zug:x.zug});fen=m.after}
+  for(const [i,x] of V.schritte.entries()){const m=Wl.zug(fen,x.zug);if(!m)break;add('schritt',satzZug(fen,x.zug,x.b,V.schritte[i+2]?.zug),{fen,zug:x.zug});fen=m.after}
   if(g)add('ergebnis',ergebnis(g.fen,E.seite,s0).satz);if(V.cp!=null)add('lage',satzLage(V.cp))}
  for(const M of E.matts||[])add('matt',satzMatt(M,E.seite));
  return o}

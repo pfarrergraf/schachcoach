@@ -74,15 +74,17 @@ export async function main(){
   if(!A.some(a=>a.zug==beste)){const x=h?.[1].find(x=>x[0]==beste);A=A.slice(0,Vt.K.ANTWORTEN_MAX-1);A.push(x?mitDaten(x):{zug:beste});A.sort((a,b)=>(b.anteil??-1)-(a.anteil??-1))}
   for(const a of A){if(a.zug==beste)a.beste=true;const f1=Wl.zug(s0,a.zug).after,r=await an(f1);
    const c=new Chess(f1),pv=[];for(const u of r.pv.slice(0,1+R.FOLGE)){const m=Wl.zug(c.fen(),u);if(!m)break;c.move(m.san);pv.push(m.san)}
-   a.antwort=pv[0];a.b=Vt.bausteine(f1,a.antwort);a.folge=pv.slice(1).join(' ');a.cp=r.cp;if(!a.b.length)delete a.b}
+   a.antwort=pv[0];a.b=Vt.bausteine(f1,a.antwort,pv[2]);a.folge=pv.slice(1).join(' ');a.cp=r.cp;if(!a.b.length)delete a.b}
   e.antworten=A;
   // Verwertung
   {const S=[];let fen=s0;
    while(S.length<Vt.K.VERWERTUNG_MAX){const c=new Chess(fen);if(c.isGameOver())break;const r=await an(fen),zug=S.length?sanUci(fen,r.pv[0]):beste,m=Wl.zug(fen,zug);
-    const b=Vt.bausteine(fen,zug);S.push(b.length?{zug,b}:{zug});fen=m.after;
+    S.push({zug,fen});fen=m.after;
     if(m.color!=ich)continue;const c2=new Chess(fen);if(c2.isCheckmate())break;if(c2.isGameOver())break;
     const r2=await an(fen),ruhig=!Wl.zug(fen,r2.pv[0])?.captured,w=-r2.cp,mat=Vt.ergebnis(fen,ich).n;
     if(ruhig&&(w>=Vt.K.GEWONNEN_CP||mat>=R.MATERIAL_MIN&&w>=Vt.K.KLAR_CP))break}
+   // Bausteine erst jetzt: der Zweck eines stillen Zugs braucht den nächsten eigenen Zug (VT.8 b)
+   for(const [i,x] of S.entries()){const b=Vt.bausteine(x.fen,x.zug,S[i+2]?.zug);delete x.fen;if(b.length)x.b=b}
    e.verwertung={schritte:S,cp:await lv(fen),tiefe:R.TIEFE}}
   // Wege für Matts und Fallen
   const wege=[];// [{ab:[san] ab s0}]

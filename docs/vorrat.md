@@ -56,6 +56,11 @@ Vr.name(P, fen);                               // 'Englund-Gambit'
 Vr.weiter(P, fen).map(z => [z.m, z.a, z.k]);   // Gegnerantworten mit Anteil und Art
 ```
 
+Offline (`sw.js`): Pakete stehen nicht in der Vorab-Liste. Der erste Abruf von `vorrat/<id>.json` legt sie im eigenen
+Zwischenspeicher `sc-vorrat` ab, der einen Fassungswechsel (`sc-NN`) überlebt. Danach kommt die Kopie sofort, im
+Hintergrund wird frisch geholt; ein neu gepacktes Paket wirkt also ab der nächsten Sitzung. Offline ohne Kopie scheitert
+`lade()`, der Aufrufer rechnet dann wie bisher selbst. Test: `tests/vorrat-sw.test.mjs`.
+
 ## Umfang (Schätzung vom 29.12.2026, `node tools/vorrat.mjs schaetzen alle`)
 
 Gezählt ohne Engine aus `human.json`, `elite.json`, `book.json`, `repertoire.json` und `traps.json`. Ab Halbzug 16
