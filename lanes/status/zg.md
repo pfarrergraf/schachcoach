@@ -157,6 +157,18 @@
   4 bewusst nicht gezeigt (Widerlegung). Vorher 678 offen + 250 Fragen als Ausnahme. Commit d87c5bb, Gate grün auf Merge 2b0a909
   (main 1d461cc, 1040 Tests).
 
+- **ZG.10 dritter Teil** (noch nicht abgehakt): Tipp mit gesuchtem Zug. `app.js` gibt bei `x.h` den Zug als `{ziel}` an `say()`
+  (Aufgabe ohne Frage über `ask(…,{ziel:x.h&&x.m})`, Knopf „Tipp“, `hint()` in der Partie mit Lektion); `say` → `zgText` →
+  `zgBezug` (`d.ziel`) → `vorfuehrung` → `schritte(opt.ziel)`. In `zeigen.js` `gesucht(k)` vor `bestimmt(k)`: Startfeld des Zugs,
+  wenn Art/Linie passen und der Satz die ziehende Figur nennt (`ZIEHT`: Nominativ oder bloßer Name am Satzanfang, dein…, „mit dem
+  …“, Akkusativ nur nach Bring/Entwickle/Zieh/Stell/Setz/Hol/Opfere/Führ); nie nach Greif, Verneinung (`NEGVOR`), Nebensatz
+  (`ZWEIT`), Mehrzahl, fremder Farbe; Geschlecht des Begleitworts geprüft. Gilt auch in Sätzen, die den Zug umschreiben (Marke z 0,
+  `verdeckt()` nimmt nur den Zug). Fragen nie. Werkzeug: `texte()` gibt `ziel` bei h, `pruefen`/`zeigtEtwas` reichen es weiter.
+  Alle 167 aufgelösten Texte und alle übrigen geänderten Marken (369 Zeilen) von Hand geprüft. Stand: 521 offen (Lektion 492:
+  Fragen 304, Tipps 119; Kofferpacken 27), 4 bewusst nicht gezeigt. Commit 13cdf29, Gate grün auf Merge 201c6ef (main 6a4aa02,
+  1052 Tests). Nicht verdrahtet: `say(x.h)` nach falschem Zug (`userMove`) – dort steht das Brett schon anders; mit `{fen}` würde
+  die Vorführung ohne `eingabe` den Lösungszug zeigen, deshalb bewusst ohne `ziel`.
+
 ## Annahmen (ohne Rückfrage getroffen)
 
 - Züge eines Satzes ohne Variante gelten für die folgenden Sätze desselben Absatzes; Züge einer Variante nur im eigenen
@@ -208,15 +220,11 @@
 
 ## Nächster Schritt
 
-ZG.10 dritter Teil: Tipps und Fragen der Lektionen, deren Figur zweimal in derselben Farbe steht („Der Springer geht über den
-Rand.“). Der Tipp-Aufruf in `app.js` (`userMove`, Knopf „Tipp“: `say(x.h)`; ebenso `hint` um Zeile 556) übergibt den gesuchten
-Zug als Option über `say` → `zgText`/`zgBezug` → `vorfuehrung` → `schritte` (`opt.ziel`, SAN). In `bestimmt()` gilt dann:
-nur Nominativ („Der Springer …“) oder „dein“, Art = Figur des gesuchten Zugs → deren Startfeld. Nie der Akkusativ („Greif den
-Springer an.“ meint den gegnerischen). Nur Tipps, nicht Fragen: Bei „Und jetzt der Springer?“ verriete die Marke die Wahl.
-Fragen nur aus dem Text klären (Beziehung, etwa „ist angegriffen“), den Rest als enge Ausnahme mit Grund und Test. Kein neuer
-`say(`-Aufruf und kein dritter `zgText(` (Tests zählen). `texte()` gibt für `h` den Zug `M(x)` mit, damit das Werkzeug dasselbe
-sieht. Befund: Bei Frage und Tipp ist `B._can` schon gesetzt, `zgFrei` verhindert die Vorführung von selbst; sie läuft nur auf
-Antippen oder „Zeig es mir“ (dann verdeckt). Prüfen, ob bei wartendem Brett wenigstens Marken ohne Züge von selbst erscheinen.
-Die erste Tippstufe wird so zur zweiten („Diese Figur ist gefragt“): in `docs/zeigen.md` begründen, Zähler `h`/`clean` nicht
-anfassen. Danach `--ohne --schreiben`, Rest bewerten; ZG.10 erst bei 0 offenen in geführten Abläufen abhaken. Dann ZG.5
-(`warumFrage` in `kette.js` übergibt die Stellung vor dem gefragten Zug an `say()`), ZG.7, ZG.6 (Leiste `#zgl` in 390 px ansehen).
+ZG.10 vierter Teil: Fragen der Lektionen (304 offen) nur aus dem Text klären – in `bestimmt()` eine Beziehung als Test für
+`eine(typ,c,test)`, z. B. „Der Läufer ist angegriffen. Wohin?“ → die vom Gegner angegriffene eigene Figur (chess.js `attackers`);
+Rest als enge Ausnahme „Frage nennt eine Figur, die zweimal in derselben Farbe steht“ mit Grund in `docs/zeigen.md` und Test.
+Fragen bekommen NIE `ziel`. Danach die übrigen 119 Tipps sichten (`node tools/zeigen-abdeckung.mjs --ohne | grep " h –"`; etwa
+„Ein Doppelschritt vor dem König.“, „Greif den Läufer an.“ – Ziel ohne Farbe) und Kofferpacken (27). Eigener Punkt: bei
+wartendem Brett (`B._can`) verhindert `zgFrei` jede Vorführung; prüfen, ob Marken ohne Züge von selbst erscheinen sollen, und dabei
+den Befund „erster Tipp während einer Vorführung verlor den Zug“ erneut testen. ZG.10 erst bei 0 offenen in geführten Abläufen
+abhaken. Dann ZG.5 (`warumFrage` in `kette.js`), ZG.7, ZG.6 (Leiste `#zgl` in 390 px ansehen).
