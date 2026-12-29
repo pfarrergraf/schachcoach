@@ -1,14 +1,14 @@
 {
  "lane": "mp",
- "ready": "dd96bd4",
+ "ready": "07b94fe",
  "done": false,
  "waits_on": [],
  "wiring": [],
  "questions": [],
- "next": "MP.3 `abschrift` in tools/mitdenken.py (MP.2 fertig: holen legt je Paket <Ablage>/<stamm>-<hash8>/kopf.json + ton.<endung> ab, Ablage = MEINE_DIR bzw. meine.py-Ordner + 'denken'; Funktionen entschluessele(), pruefe_scm1(), endung()). Zuerst Testaufnahmen: drei erfundene Partien mit Schachwörtern (\"Springer eff drei\", \"Läufer schlägt e5\", \"Rochade\") mit der vorhandenen TTS-Umgebung sprechen lassen (Ort der TTS-Umgebung im Repo/tools suchen, GPU nur über kai gpu run --klasse stapel --name mp), Ton nur in tmp. Dann faster-whisper large-v3, large-v3-german, CrisperWhisper, Parakeet v3 (nur schon vorhandene Modelle, offline) an den drei vergleichen, das beste nehmen; Wort-Zeitstempel, Coach-Zeiten aus kopf.coach ausblenden, Halluzinationen in Stille verwerfen, Zug-Normalisierung nur wenn legal in der Stellung (vor-FEN aus kopf.zuege). Test tests/mp3.test.mjs nur für die reine Normalisierung/Filterlogik (ohne GPU). Achtung: der lanes-Hook verweigert Bash-Befehle, deren Text den Punkt-cache-Pfad oder 'audio/' enthält – solche Texte nur mit Write/Edit schreiben. Nach Landung der App-Seite (Spur MA) ein echtes App-Paket gegen holen prüfen (bisher nur mit Node-WebCrypto gebauten Paketen gegengeprüft).",
+ "next": "MP.5 `pruefen` in tools/mitdenken.py (MP.4 fertig: zuordnen legt je Paket zuordnung.json und arbeitsblatt.md ab; Schema und Antwortformat in docs/mitdenken-pc.md Abschnitt Zuordnen). Antwort-JSON {v:1, paket, stellen:[{nr, zug, ursachen:[{art, satz, zitat}], besser, satz}]} gegen zuordnung.json prüfen, nicht gegen das Blatt: nr existiert und hat Sätze (stille Stellen und nachher nie einordnen – Schweigen = nichts gesagt), jede nr höchstens einmal, zug == stelle.zug, art in URSACHEN, satz-ID gehört zu dieser Stelle, zitat ist zusammenhängende Teilfolge des wortlaut dieses Satzes (Vergleich nach Leerraum-Normalisierung, sonst wörtlich), höchstens zwei Ursachen, besser null oder unter beste[].san und legal in fen, jeder in satz/zitat genannte Zug legal (deutsche Kurzschrift, _zug()), Engine-Aussage stimmt (z. B. nicht_getraut nur, wenn besser unter beste; richtig_gedacht nicht bei verlust >= 10 ohne Begründung – Regeln festlegen und dokumentieren). Zurückweisen mit Grund je Stelle, sonst angenommen.json im Paket. Dann denken zusammenfassen: {v:1, partien, ursachen:[{art, n, satz}] (Muster erst ab drei Belegen), stellen:[{fen, zug, besser, ursache, gesagt (Zitat), satz, tag}]} und über meine.py ins Profil (meine.py ansehen, wie das Profil geschrieben wird; denken nur hinzufügen). Test tests/mp5.test.mjs mit erfundener zuordnung.json. Wiederverwendbar: zuordne(), arbeitsblatt(), Engine, wp(), _zug(), deutsch_san(), URSACHEN. Testdaten (nicht dauerhaft, /tmp): /tmp/mp3-proben/meine/denken (drei Pakete, jetzt mit zuordnung.json), Aufruf mit MEINE_DIR=/tmp/mp3-proben/meine MITDENKEN_DIR=/tmp/mp3-proben/privat; Erzeuger in /tmp/mp3-werk (proben.json, tts.py über lokalen Snapshot-Pfad, bauen.py, asr.py, werten.py). Fehlt /tmp: für MP.6 den Erzeuger als tests/mp-proben.py ins Repo nehmen. Achtung: der lanes-Hook verweigert Bash-Texte mit dem Punkt-cache-Pfad oder 'audio/' – solche Texte nur mit Write/Edit. Gegenprobe mit echtem App-Paket nach Landung von MA steht aus.",
  "round": {
-  "turns": 14,
-  "minutes": 20,
+  "turns": 35,
+  "minutes": 40,
   "account": "c1"
  }
 }

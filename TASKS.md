@@ -756,7 +756,7 @@ selbst nach der Schnittstelle bauen, Ton dafür mit der vorhandenen TTS-Umgebung
   CrisperWhisper, Parakeet v3; an drei Testaufnahmen mit Schachwörtern vergleichen, das beste nehmen). Feldnamen und
   Figuren richtigstellen („Springer eff drei“ → Sf3), nur wenn der Zug in der Stellung möglich ist, sonst Wortlaut lassen.
   Stellen, in denen der Coach spricht, ausblenden. Erfundene Sätze in Stille erkennen und verwerfen.
-- [ ] MP.4 `zuordnen`: jeder Satz zum Zug, vor dem er fiel; dazu Stellung, gespielter Zug, Bedenkzeit, Stockfish (die drei besten
+- [x] MP.4 `zuordnen`: jeder Satz zum Zug, vor dem er fiel; dazu Stellung, gespielter Zug, Bedenkzeit, Stockfish (die drei besten
   Züge, Verlust, Drohung des Gegners). Ausgabe je Partie als Arbeitsblatt für die Einordnung durch Claude, mit Anweisung und
   strengem Antwortformat.
 - [ ] MP.5 `pruefen`: die Antwort annehmen, wenn jede Ursache mit wörtlichem Zitat aus der Abschrift belegt ist, jeder genannte Zug in
