@@ -77,7 +77,7 @@ const zgWarte=ms=>new Promise(r=>{const f=()=>{clearTimeout(t);zgW.delete(f);r()
 async function zgHalt(a){while(zgP&&a===alive)await new Promise(r=>zgW.add(r))}
 // Befund zg-tipp/zg-sicht: die neueste Blase und der laufende Satz der Vorführung stehen ganz im Bild von #talk, auch wenn Aufgabenkasten,
 // Knöpfe oder „Zeig es mir“ danach die Höhe ändern. Entscheidung zg-q1: Was Brett oder Stimme gerade zeigt, ist ganz sichtbar; läuft
-// nichts mehr (Ende der Vorführung, Stimme verstummt: erneut rollen), gilt BE.8: nach einem Zug höchstens bis zur ersten neuen Blase (ank)
+// nichts mehr (Stimme verstummt: erneut rollen; Ende der Vorführung: zur neuesten Blase, auch wenn eine ältere vorgeführt wurde), gilt BE.8: nach einem Zug höchstens bis zur ersten neuen Blase (ank)
 let zgSicht=null;function zgRoll(el){const k=$('#talk');if(el)zgSicht=el;el=zgSicht;if(!el?.isConnected||!k?.clientHeight||el.closest&&!el.closest('#talk'))return;
  let o=0;for(let x=el;x&&x!==k;x=x.offsetParent)o+=x.offsetTop;const u=o+el.offsetHeight,h=k.clientHeight;let t=k.scrollTop;
  if(u+8>t+h)t=u+8-h;if(o-8<t)t=o-8;if(ank?.isConnected&&!zgL&&!zgTon)t=Math.min(t,ank.offsetTop-10);t=Math.max(0,Math.round(t));if(t!=k.scrollTop)k.scrollTop=t}
@@ -99,7 +99,7 @@ function zgText(el,t,fen,{ton,v,auto}){let d,R;try{d=zgBezug(t,fen);R=zgBilder(d
 function vorZeig(d,o={}){const n=vfN;vfQ++;return VQ=VQ.then(()=>{vfQ--;return n==vfN&&vorfuehren(d,o)}).catch(()=>{})}
 // ZG.8: Bild L.k; Vor/Zurück setzen L.k und wecken (0), angehalten läuft keine Zeit, Tempo gilt ab dem nächsten Bild
 async function vorfuehren(d,{sp=[],ton=false,P=null,nur=null,auto=false}={}){if(auto&&!zgFrei(d))return;P??=zgBilder(d,ton).bilder;if(nur)P=nur(P);if(!P.length)return;
- let aus=false,weck=()=>{};const L={d,sp,P,k:0,ton,weck:x=>weck(x)},ende=()=>{if(aus)return;aus=true;if(VF==ende)VF=null;if(zgL==L)zgL=null;B.zeig(null);sp.forEach(x=>x.classList.remove('an'));weck();zgMeld();zgRoll()};
+ let aus=false,weck=()=>{};const L={d,sp,P,k:0,ton,weck:x=>weck(x)},ende=()=>{if(aus)return;aus=true;if(VF==ende)VF=null;if(zgL==L)zgL=null;B.zeig(null);sp.forEach(x=>x.classList.remove('an'));weck();zgMeld();zgRoll($('#talk').lastElementChild)};
  VF=ende;zgL=zgLetzt=L;zgMeld();
  while(L.k<P.length){const k=L.k,b=P[k];B.zeig(b);sp.forEach((x,j)=>x.classList.toggle('an',j==b.satz));zgRoll(sp[b.satz]);
   const w=await new Promise(r=>{weck=r;if(!zgP)setTimeout(()=>r(1),zgT(b.ms))});if(aus)return;if(w===1&&L.k==k)L.k++}

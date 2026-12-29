@@ -126,7 +126,11 @@
   und die Stimme nicht spricht (`zgTon`, in `say()` beim Sprechen gezählt; `V.quiet()` meldet das Verstummen, nur der letzte
   Aufruf setzt zurück). Am Ende der Vorführung (`ende`) und beim Verstummen rollt `zgRoll()` erneut, dann bleibt die erste
   neue Blase oben. `tests/be.test.mjs` blieb unverändert (dort läuft keine Stimme und keine Vorführung). Tests in
-  `tests/zeigen-einbau.test.mjs` (Vorführung, Stimme, Anker entfernt). TE.7: `GRUND` app.js +127. Nicht im Browser geprüft.
+  `tests/zeigen-einbau.test.mjs` (Vorführung, Stimme, Anker entfernt). TE.7: `GRUND` app.js +163. Nicht im Browser geprüft.
+  Dazu Browserbefund von co (CO.9 f, `lanes/status/co.md`): Die Auto-Vorführung einer älteren Blase ließ den Verlauf an ihrem Satz
+  stehen, der neueste Satz lag unter den Knöpfen. Jetzt rollt `ende` zur neuesten Blase (`#talk` letztes Kind), mit Anker höchstens bis
+  zu ihm. Test mit Ersatz-Uhr in `tests/zeigen-tempo.test.mjs` (während: vorgeführter Satz; danach: neueste bzw. Anker; schlägt mit
+  dem alten `zgRoll()` fehl). co kann CO.9 (f) danach im Browser wiederholen.
 
 ## Annahmen (ohne Rückfrage getroffen)
 

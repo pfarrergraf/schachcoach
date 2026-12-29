@@ -104,7 +104,7 @@ test('Sichtbarkeit: neueste Blase und laufender Satz ganz im Bild; BE.8, sobald 
  ({k,el,roll}=lauf(A,null,1));roll(el(500,80));assert.equal(k.scrollTop,288,'Stimme: Satz ganz sichtbar');
  ({k,el,roll}=lauf({isConnected:false,offsetTop:210}));roll(el(500,80));assert.equal(k.scrollTop,288,'Anker entfernt: alte Regel');
  // nach dem Ende rollt app.js erneut: Vorführung (ende) und Stimme (V.quiet, nur der letzte Aufruf setzt zurück)
- assert.match(app,/weck\(\);zgMeld\(\);zgRoll\(\)\};/,'Ende der Vorführung rollt erneut');
+ assert.match(app,/weck\(\);zgMeld\(\);zgRoll\(\$\('#talk'\)\.lastElementChild\)\};/,'Ende der Vorführung: zur neuesten Blase');
  assert.match(app,/if\(ton\)\{V\.talk\(v\);const n=\+\+zgTon;V\.quiet\(\)\.then\(\(\)=>\{if\(n==zgTon\)\{zgTon=0;zgRoll\(\)\}\}\)\}/,'Stimme verstummt: erneut rollen');
  // Einbau: nach jeder Blase (nach dem Knopf „Zeig es mir“), je Satz der Vorführung und bei jeder Höhenänderung von #talk
  const say=app.slice(app.indexOf('function say('),app.indexOf('return p}',app.indexOf('function say('))+9);
