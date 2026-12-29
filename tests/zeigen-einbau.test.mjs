@@ -148,6 +148,20 @@ test('ZG.10 Vorführung von selbst bei ausstehendem Zug: nur reine Marken, Züge
  ({B,go}=lauf('Der Springer c6 greift e5 an.'));r=go();B._can='w';B.f=START;await r;assert.equal(B.gezeigt.length,0);
  assert.ok(!Zg.nurMarken([],IT));assert.ok(!Zg.nurMarken(lauf('Der Springer c6 greift e5 an.').P,START))});
 
+// ZG.10 (Browser, Lektion Evans-Gambit): die Frage im Aufgabenkasten zeigte ihre Marken nie von selbst (auto war dort aus). Jetzt
+// läuft der Kasten mit auto 'k': nur wenn beim Start ein Zug aussteht und nur reine Marken bleiben; ohne ausstehenden Zug nichts.
+test('ZG.10 Aufgabenkasten: Frage zeigt Marken von selbst, nur bei ausstehendem Zug',async()=>{
+ assert.match(app,/zgText\(tk\?\$\('#task'\):p,t,fen,\{ton,v,ziel,auto:zgSpr!==alive&&!\/\\bstat\\b\/\.test\(c\)&&\(tk\?'k':true\)\}\)/);
+ assert.match(app,/if\(auto&&!zgFrei\(d,P\)\)return;if\(auto=='k'&&!B\._can\)return;/);
+ const Zg=await import('../zeigen.js'),a=app.indexOf('let VF=null'),code=app.slice(a,app.indexOf('\n// Antippen: Satz',a));
+ const lauf=t=>{const B={game:{fen:()=>B.f},f:IT,side:'w',_can:null,gezeigt:[],zeig(b){if(b)B.gezeigt.push(b)}},$=s=>({hidden:true});
+  const g=new Function('$','B','S','V','Zg','ank',code+'\nreturn {vorZeig}')($,B,{zv:'auto'},{quiet:async()=>{}},Zg,null);
+  const d={t,fen:IT,brett:IT,seite:'w',last:null};return {B,go:()=>g.vorZeig(d,{P:Zg.vorfuehrung(t,d).bilder,auto:'k'})}};
+ let {B,go}=lauf('Welche Figur greift e5 an?');let r=go();B._can='w';await r;assert.ok(B.gezeigt.length,'Zug steht aus: Marken laufen');
+ assert.ok(B.gezeigt.every(b=>b.zug==null&&b.fen==IT));
+ ({B,go}=lauf('Welche Figur greift e5 an?'));await go();assert.equal(B.gezeigt.length,0,'kein Zug steht aus: Kasten bleibt still');
+ ({B,go}=lauf('Schwarz droht ...Sd4. Was tust du?'));r=go();B._can='w';await r;assert.equal(B.gezeigt.length,0,'bleibt ein Zug, nichts von selbst')});
+
 test('ZG.10 Tipp-Verdrahtung: nach falschem Zug erst nach der Widerlegung in der echten Stellung, „Ausführlich“ behält das Ziel',()=>{
  const um=app.slice(app.indexOf('async function userMove('),app.indexOf('// Fehlzug: rotes Feld'));
  // vor wrongShow stünde das Brett noch auf der Stellung nach dem Fehlzug: falscher Bezug, und die Widerlegung bräche die Vorführung ab
