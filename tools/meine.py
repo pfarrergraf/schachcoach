@@ -991,9 +991,6 @@ def schwarm_karten(games):
     return out, muster, z
 
 
-PH_JS = {'o': 'auf', 'm': 'mitte', 'e': 'end'}
-
-
 def messung_art(f, g):
     k = f['k']
     if k == 'Einsteller':
@@ -1005,28 +1002,57 @@ def messung_art(f, g):
     return 'stellung'
 
 
+ART_KURZ = {'einsteller': 'e', 'aufgemacht': 'a', 'drohung': 'd', 'matt': 'm', 'chance': 'c', 'geschenk': 'g', 'stellung': 's'}
+VORTEIL_CP, VERWERTET_UNTER_CP, VERLUST_DECKEL = 300, 100, 1000   # wie K in kompetenz.js
+
+
 def messung(games):
-    """Schlüssel `messung` für meine.js mitProfil (Format: docs/kompetenz.md, Punkt 13)"""
-    partien, fehler = [], []
-    for g in games:
-        if g['t'] == 'bullet':
-            continue
+    """Schlüssel `messung` für meine.js mitProfil, Version 2 (Format: docs/kompetenz.md, Punkt 13).
+    Spalten statt Zeilen, ohne Kennungen: meine.js gleicht Browser-Partien über `at` ab. Je Fehler nur, was partie() liest."""
+    gs = sorted((g for g in games if g['t'] != 'bullet' and g.get('at') is not None), key=lambda g: g['at'])
+    dt, s, zn, f, vor = [], [], [], [], gs[0]['at'] if gs else 0
+    for g in gs:
         c = g['c']
-        win = c if g['r'] == 1 else ('b' if c == 'w' else 'w') if g['r'] == 0 else ''
+        win = c if g['r'] == 1 else ('b' if c == 'w' else 'w') if g['r'] == 0 else '='
         cps = [r[3] for r in g['rows'] if r[3] is not None]
-        mx = max(-1000, min(1000, max(cps))) if cps else None
-        partien.append([g['id'], g['at'], 'classical' if g['t'] == 'klassisch' else g['t'], c, len(g['rows']), win, g.get('st'), mx])
-        fens, n = set(), 0
-        for f in sorted(g['fehl'], key=lambda f: f['p']):
-            if n >= 5:
+        dt.append(g['at'] - vor)
+        vor = g['at']
+        s.append(g['t'][0] + c + win + ('t' if g.get('st') == 'outoftime' else '.') + ('+' if cps and max(cps) >= VORTEIL_CP else '.'))
+        zn.append(len(g['rows']))
+        fens, l = set(), []
+        for x in sorted(g['fehl'], key=lambda x: x['p']):
+            if len(l) >= 5:
                 break
-            if f['fen'] in fens:
+            if x['fen'] in fens:
                 continue
-            fens.add(f['fen'])
-            n += 1
-            fehler.append([g['id'], f['p'] // 2 + 1, messung_art(f, g), PH_JS[f['ph']], f['cb'], f['ca'],
-                           'zeitnot' if f['z'] else 'vorschnell' if f['s'] else None])
-    return {'v': 1, 'partien': partien, 'fehler': fehler}
+            fens.add(x['fen'])
+            l.append(ART_KURZ[messung_art(x, g)] + x['ph'] + ('z' if x['z'] else 'v' if x['s'] else '')
+                     + ('w' if x['cb'] >= VORTEIL_CP and x['ca'] < VERWERTET_UNTER_CP else '') + str(min(VERLUST_DECKEL, max(0, x['cb'] - x['ca']))))
+        f.append(' '.join(l))
+    return {'v': 2, 't0': gs[0]['at'] if gs else 0, 'dt': dt, 's': ''.join(s), 'zn': zn, 'f': f}
+
+
+def code_laenge(p):
+    """Länge des Codes zum Einfügen, wie cmd_teilen ihn baut"""
+    return len('SCP1:') + 4 * -(-len(gzip.compress(json.dumps(p, ensure_ascii=False, separators=(',', ':')).encode('utf8'), 9)) // 3)
+
+
+def messung_bremse(p, m):
+    """Zweite Bremse: `m` als p['messung'] einsetzen, der Code zum Einfügen (cmd_teilen) höchstens CODE_MAX. Der Baum bleibt;
+    es gehen die ältesten Messwerte, je Schritt ein Zehntel. Ergebnis: Zahl der weggelassenen Partien."""
+    p['messung'], weg = m, 0
+    while code_laenge(p) > CODE_MAX and weg < len(m['dt']) - 1:
+        weg = min(len(m['dt']) - 1, weg + max(1, (len(m['dt']) - weg) // 10))
+        p['messung'] = messung_kuerzen(m, weg)
+    return weg
+
+
+def messung_kuerzen(m, n):
+    """die ältesten n Partien aus `messung` entfernen"""
+    if n <= 0:
+        return m
+    t0 = m['t0'] + sum(m['dt'][:n + 1])
+    return {'v': 2, 't0': t0, 'dt': [0] + m['dt'][n + 1:], 's': m['s'][5 * n:], 'zn': m['zn'][n:], 'f': m['f'][n:]}
 
 
 def cmd_profil(a):
@@ -1068,12 +1094,14 @@ def cmd_profil(a):
         for k in ks:
             del p['baum'][k]
         s = json.dumps(p, ensure_ascii=False, separators=(',', ':'))
-    p['messung'] = messung(games)
+    m = messung(games)
+    weg = messung_bremse(p, m)
     s = json.dumps(p, ensure_ascii=False, separators=(',', ':'))
     open(PROF, 'w', encoding='utf8').write(s)
     if zk:
         print('Schwarm-Karten:', dict(zk))
-    print(f'profil.json: {len(s.encode("utf8")) / 1024:.0f} KB, {len(games)} Partien, {len(fehler)} Fehlstellungen, {len(p["baum"])} Baumknoten, {len(hinw)} Hinweise, messung {len(json.dumps(p["messung"], separators=(",", ":"))) // 1024} KB ({time.time() - t0:.0f}s)')
+    print(f'profil.json: {len(s.encode("utf8")) / 1024:.0f} KB, Code {code_laenge(p) // 1000} KB (höchstens {CODE_MAX // 1000}), {len(games)} Partien, {len(fehler)} Fehlstellungen, {len(p["baum"])} Baumknoten, {len(hinw)} Hinweise, '
+          f'messung {len(json.dumps(p["messung"], separators=(",", ":"))) // 1024} KB, {len(p["messung"]["dt"])} Partien' + (f' (die ältesten {len(m["dt"]) - len(p["messung"]["dt"])} weggelassen)' if weg else '') + f' ({time.time() - t0:.0f}s)')
     return 0
 
 

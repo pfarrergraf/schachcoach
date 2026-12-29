@@ -338,6 +338,28 @@ Die Module sind fertig und getestet; der Einbau gehört TE. Je Punkt: wo, was, U
     weil `zaehlt()` und `deckel()` den Rest ohnehin verwerfen, und halten das Profil klein: `Pr.speichern` scheitert sonst
     am Speicherlimit, und dann fehlt das ganze Profil.
 
+    **Version 2** (BE.27, schreibt `tools/meine.py` seit 29.12.2026; `mitProfil` liest beide): Version 1 war bei rund
+    7 000 Partien etwa 1 MB groß, und das Profil passte nicht mehr in den Code zum Einfügen. Spalten statt Zeilen, ohne
+    Kennungen, je Fehler nur, was `partie()` liest:
+
+    ```js
+    {v:2, t0,          // `at` der ältesten Partie (ms)
+     dt:[ms],          // je Partie, nach `at` sortiert: Abstand zur vorigen (die erste 0)
+     s:'…',            // je Partie 5 Zeichen: sp (b|r|k = blitz|rapid|classical), me (w|b), win (w|b|=), t = auf Zeit verloren
+                       // sonst '.', + = mx ≥ 300 (VORTEIL_CP) sonst '.'
+     zn:[n],           // je Partie eigene Züge
+     f:['…']}          // je Partie die Fehler (höchstens 5, nach `zug`), durch Leerzeichen getrennt, '' ohne Fehler:
+                       // art (e a d m c g s), ph (o m e = auf mitte end), ur (z|v|leer), w = vor ≥ 300 und nach < 100
+                       // (Verwertungsfehler), dann der Verlust min(1000, max(0, vor − nach)); Beispiel `emvw700`
+    ```
+
+    Ohne Kennung gleicht `mitProfil` Browser-Partien über `at` ab (beide Lichess `createdAt` in ms) und gibt den
+    Profilpartien die Kennung `'pc'+at`. `vor`/`nach` setzt es so, dass `partie()` Verlust und Verwertungsfehler genau
+    wie mit Version 1 rechnet (Test in `tests/be-messung.test.mjs`); andere Werte lesen daraus nichts. `meine.py` bremst
+    zweimal: erst den Baum ohne `messung` (höchstens 1 MB), dann den Code zum Einfügen (`CODE_MAX`, 250 000 Zeichen)
+    mit `messung` – dort gehen die ältesten Partien aus `messung`, der Baum bleibt. Die Zeile `profil.json: …` nennt
+    die Codelänge und wie viele Partien weggelassen wurden.
+
     **Zuordnung der Kategorien:**
 
     | `k` (meine.py) | `art` | Bedingung |

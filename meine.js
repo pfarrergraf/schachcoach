@@ -30,12 +30,23 @@ export const deName=k=>{const[f,n]=k.split(': ');return n?`${NAMEN[n]||n} mit ${
 // Kompetenzprofil (TE.3): nur ausgewertete Partien (n gesetzt); partie() filtert unausgewertete nicht.
 export const kompetenzStand=({antworten=[],partien=[],fehler=[],profil=false,modell=null,jetzt=Date.now()}={})=>stand(modell,{antworten,partien:partien.filter(g=>g&&g.n!=null),fehler,profil},{jetzt});
 // Profil vom PC (TE.6): `messung` aus tools/meine.py hat je Partie Vorrang; Format in docs/kompetenz.md Punkt 13.
-const SP_PC={klassisch:'classical'};
-export function mitProfil(browser,prof){const m=prof?.messung;if(m?.v!==1||!Array.isArray(m.partien)||!Array.isArray(m.fehler))return browser||null;
+// Version 2 (BE.27) hat keine Kennungen: Browser-Partien gleichen über `at` (Lichess createdAt, ms) ab. Je Fehler stehen nur
+// gedeckelter Verlust und Verwertungsfehler ja/nein; vor/nach werden so gesetzt, dass partie() dasselbe rechnet wie mit Version 1.
+const SP_PC={klassisch:'classical'},SP2={b:'blitz',r:'rapid',k:'classical'},ART2={e:'einsteller',a:'aufgemacht',d:'drohung',m:'matt',c:'chance',g:'geschenk',s:'stellung'},
+ PH2={o:'auf',m:'mitte',e:'end'},UR2={z:'zeitnot',v:'vorschnell'};
+function messung1(m){if(!Array.isArray(m.partien)||!Array.isArray(m.fehler))return null;
  const n={},fehler=[];for(const [id,zug,art,ph,vor,nach,ur] of m.fehler){if(!id||!art)continue;n[id]=(n[id]||0)+1;fehler.push({id,zug,art,ph,vor,nach,...(ur?{ur}:{})})}
- const partien=m.partien.filter(x=>x?.[0]&&Number.isFinite(x[1])&&Number.isFinite(x[4])).map(([id,at,sp,me,zn,win,st,mx])=>({id,at,sp:SP_PC[sp]||sp,v:'standard',me,zn,win:win||'',st,...(Number.isFinite(mx)?{mx}:{}),n:n[id]||0}));
- const ids=new Set(partien.map(g=>g.id));
- return{partien:[...partien,...(browser?.partien||[]).filter(g=>g&&!ids.has(g.id))],fehler:[...fehler,...(browser?.fehler||[]).filter(e=>e&&!ids.has(e.id))],profil:true}}
+ return{partien:m.partien.filter(x=>x?.[0]&&Number.isFinite(x[1])&&Number.isFinite(x[4])).map(([id,at,sp,me,zn,win,st,mx])=>({id,at,sp:SP_PC[sp]||sp,v:'standard',me,zn,win:win||'',st,...(Number.isFinite(mx)?{mx}:{}),n:n[id]||0})),fehler}}
+function messung2(m){const {t0,dt,s,zn,f}=m;if(!Number.isFinite(t0)||!Array.isArray(dt)||typeof s!='string'||s.length!=5*dt.length||!Array.isArray(zn)||!Array.isArray(f))return null;
+ const partien=[],fehler=[],u=KK.VERWERTET_UNTER_CP;let at=t0;
+ dt.forEach((d,i)=>{at+=d;const [sp,me,win,st,mx]=s.slice(5*i,5*i+5),id='pc'+at;if(!Number.isFinite(d)||!Number.isFinite(zn[i])||!SP2[sp])return;let n=0;
+  for(const x of String(f[i]||'').split(' ')){const r=/^([eadmcgs])([ome])([zv]?)(w?)(\d+)$/.exec(x);if(!r)continue;const nach=r[4]?u-1:u;n++;
+   fehler.push({id,art:ART2[r[1]],ph:PH2[r[2]],vor:nach+ +r[5],nach,...(r[3]?{ur:UR2[r[3]]}:{})})}
+  partien.push({id,at,sp:SP2[sp],v:'standard',me,zn:zn[i],win:win=='='?'':win,...(st=='t'?{st:'outoftime'}:{}),...(mx=='+'?{mx:KK.VORTEIL_CP}:{}),n})});
+ return{partien,fehler}}
+export function mitProfil(browser,prof){const m=prof?.messung,x=m?.v===1?messung1(m):m?.v===2?messung2(m):null;if(!x)return browser||null;
+ const ids=new Set(x.partien.map(g=>g.id)),ats=new Set(x.partien.map(g=>g.at)),alt=(browser?.partien||[]).filter(g=>g&&(ids.has(g.id)||ats.has(g.at))),weg=new Set(alt.map(g=>g.id));
+ return{partien:[...x.partien,...(browser?.partien||[]).filter(g=>g&&!weg.has(g.id))],fehler:[...x.fehler,...(browser?.fehler||[]).filter(e=>e&&!weg.has(e.id)&&!ids.has(e.id))],profil:true}}
 
 // Kur im Tagesplan (TE.5, docs/kompetenz.md Punkte 9 bis 11): neue Kandidaten vor dem ersten Schritt starten, empfohlen nur
 // laufende Kuren; A, B, E nur mit eigenem Fehler in `pool`. x = ['kur', komp, form] bzw. ['regel', id] für tue().
