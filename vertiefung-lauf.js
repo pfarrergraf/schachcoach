@@ -104,12 +104,13 @@ async function rahmen(ctx,E,weg,opt,f){const titel=de(Vt.wege(E).find(w=>w.id==w
 const vorratZu=(E,opt)=>opt.vorrat!==undefined?Promise.resolve(opt.vorrat):Promise.resolve(Vt.vorratVon(E)).then(id=>id?Vr.lade(id):null).catch(()=>null);
 // Zweige einer Ebene zum Zuschauen: Zug des Gegners mit Anteil, eigene Antwort mit Grund, Lage (Sätze mit Zug stumm). Danach
 // „Hier weiter vertiefen“ in diesen Zweig, solange der Vorrat ihn kennt und weder der Vorteil greifbar noch EBENE_BIS_ZUG erreicht ist.
+// Wer tiefer geht, folgt diesem Weg: Danach geht es zur nächsten Frage, ohne die übrigen Zweige darüber noch einmal abzuspielen.
 async function zweige(S,P,L,side){
  for(const z of L.zweige){S.setze(L.fen,side);const m1=await S.ziehe(L.fen,z.zug,side);const t=Vt.satzAnteil(z,side);if(t)S.sag(t,'',true);
   await S.ziehe(m1.after,z.antwort,side);S.sag(Vt.FEST.antwort.replace('{zug}',z.antwort)+(z.grund?' '+z.grund:''),'',true);
   const l=Vt.satzLage(z.cp);if(l)S.sag(l);if(z.ende)S.sag(z.ende=='vorteil'?Vt.FEST.tieferVorteil:Vt.FEST.tieferZug,z.ende=='vorteil'?'good':'');
   const N=!z.ende&&Vt.ebene(P,z.fen,side);
-  if(await S.choose(N?[[Vt.FEST.tiefer,1,1],['Weiter',0]]:[['Weiter',0,1]]))await zweige(S,P,N,side)}}
+  if(await S.choose(N?[[Vt.FEST.tiefer,1,1],['Weiter',0]]:[['Weiter',0,1]]))return zweige(S,P,N,side)}}
 // „Was Schwarz versuchen kann“: jede Antwort vorgespielt (Anteil, eigene Antwort, Grund, Lage), danach als Frage, dann auf Wunsch
 // eine Ebene tiefer (VT.8 c)
 export const versuch=(ctx,E,opt={})=>rahmen(ctx,E,'versuch',opt,async(S,zaehle)=>{const W=Vt.daten(E),side=E.seite,VP=vorratZu(E,opt);

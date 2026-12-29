@@ -188,6 +188,9 @@ test('VT.8 c im Ablauf: nach der Frage „Hier weiter vertiefen“, Zweige auf d
  assert.ok(A.log.includes(de('Deine Antwort: Bf4. '+L.zweige[0].grund)));assert.ok(A.log.includes(de(Vt.satzAnteil(L.zweige[0],'w'))));
  assert.ok(!A.gesagt.includes(de('Deine Antwort: Bf4. '+L.zweige[0].grund))&&!A.gesagt.includes(de(Vt.satzAnteil(L.zweige[0],'w'))),'Sätze mit Zug bleiben stumm');
  assert.ok(A.gesagt.includes(Vt.FEST.tieferZug),'Schluss an Zug 10 gesagt');gesprochenOk(A.gesagt);
+ // Nach dem Abstieg geht es zur nächsten Frage: Die übrigen Zweige der ersten Ebene (d6 Lg5 …) kommen nicht mehr
+ const ende=A.log.indexOf(Vt.FEST.tieferZug),d6=A.log.indexOf('?Schwarz spielt: d6. Was jetzt?');assert.ok(ende<d6);
+ assert.ok(!A.log.slice(ende,d6).includes('brett:'+L.zweige[1].fen),'kein Zurückspulen durch die Geschwister');
  // ohne Vorrat (oder Antwort, die der Vorrat nicht kennt): kein Knopf
  const O=attrappe();await Vl.versuch(O.ctx,ENG,{...opt,vorrat:null});assert.ok(!O.log.some(t=>t.includes(T8)));
  assert.ok(!A.log.some((t,i)=>t.includes(T8)&&A.log.slice(0,i).reverse().find(x=>x.startsWith('?'))=='?Schwarz spielt: Lc5. Was jetzt?'),'Lc5 Sc3 kennt der Vorrat nicht')});

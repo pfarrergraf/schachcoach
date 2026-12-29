@@ -52,7 +52,8 @@ bleibt es bei „Gesucht war“. `urteilMehr` läuft hier nicht: Es rechnet Stel
 In „Was Schwarz versuchen kann“ kommt nach jeder Frage der Knopf „Hier weiter vertiefen“, wenn der Vorrat der Spur vr
 (`vorrat/<system>.json`, `docs/vorrat.md`) die Stellung nach der eigenen Antwort kennt. Dann zeigt der Ablauf je Zweig den Zug
 des Gegners mit Anteil, die eigene Antwort mit Grund und die Lage; nach jedem Zweig wieder „Hier weiter vertiefen“ (in diesen
-Zweig) oder „Weiter“, bis der Vorteil greifbar ist oder Zug 10 erreicht ist. Die zweite Ebene stellt keine Fragen und bucht nichts
+Zweig) oder „Weiter“ (nächster Zweig), bis der Vorteil greifbar ist oder Zug 10 erreicht ist. Wer tiefer gegangen ist, kommt
+danach zur nächsten Frage; die übrigen Zweige der höheren Ebenen spielt der Ablauf nicht noch einmal ab. Die zweite Ebene stellt keine Fragen und bucht nichts
 (VT.5); Sätze mit Zug bleiben stumm, die festen Sätze (Lage, Schluss) stehen in `laufSaetze`.
 
 - Quelle: nur `vertiefung.js` liest den Vorrat (`ebene`, `greifbar`, `vorratVon`), das Paket kommt als Argument. Welches Paket

@@ -260,7 +260,7 @@ test('VT.8 c: tiefer bis Zug 10 oder bis der Vorteil greifbar ist, nie darüber 
  const P=vorrat('london');let n=0,ende=0;
  const lauf=(fen,d)=>{const L=Vt.ebene(P,fen,'w');if(!L)return;for(const z of L.zweige){n++;const nr=+z.fen.split(' ')[5];assert.ok(nr<=Vt.K.EBENE_BIS_ZUG,z.fen);
   if(nr>=Vt.K.EBENE_BIS_ZUG)assert.ok(z.ende,z.fen+': Zug 10 ist Schluss');if(z.ende){ende++;continue}if(d<2)lauf(z.fen,d+1)}};
- lauf(zn(S0,'Nc6','Nf3'),0);assert.ok(n>20&&ende>=0);
+ lauf(zn(S0,'Nc6','Nf3'),0);assert.ok(n>20,n+' Zweige');
  // erster Zweig immer weiter: endet mit Schluss an Zug 10
  let fen=zn(S0,'Nc6','Nf3'),z;for(let i=0;i<20;i++){z=Vt.ebene(P,fen,'w').zweige[0];if(z.ende)break;fen=z.fen}
  assert.equal(z.ende,'zug');assert.equal(+z.fen.split(' ')[5],Vt.K.EBENE_BIS_ZUG);

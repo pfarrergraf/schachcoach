@@ -5,7 +5,7 @@ Stand: 29. Dezember 2026 · Konto c3 (claude, opus) · Branch `vt`
 ## Fortschritt
 
 VT.1 bis VT.5 fertig (5 von 8). VT.8 (Integrator, vor VT.6): (a), (b), (c) im Ablauf, (f), (g) erledigt, (d) und (e) offen; (c)
-hat eine offene Frage (vt-q1, Antworten gegen Repertoire). Gate grün im Worktree: `node --test tests/*.test.mjs` 968 von 968,
+hat eine offene Frage (vt-q1, Antworten gegen Repertoire). Gate grün im Worktree: `node --test tests/*.test.mjs` 996 von 996 (nach dem Hereinholen von `main`),
 `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf `main`).
 
 ## Nächster Schritt
@@ -26,6 +26,7 @@ auf vt-q1 mit „Repertoirezug“: `tools/vertiefung.mjs` nimmt als Antwort den 
   Baums; Grund vom Brett (`satzZug`, der Vorrat hat keine Gründe), Lage aus `e`. Schluss nach dem eigenen Zug Nummer 10 oder
   bei greifbarem Vorteil (wie der Schluss der Verwertung, `K.MATERIAL_MIN` jetzt an einer Stelle, `tools/vertiefung.mjs`
   liest ihn von dort). Pflichtfall Englund 2…Sc6 3.Sf3: De7 (64 %) Lf4, d6 (10 %) Lg5, Lc5 (10 %) Lf4, d5 (beste) Lf4.
+- Nach einem Abstieg geht es zur nächsten Frage (kein Zurückspulen durch die Geschwister aller Ebenen).
 - Keine neuen Fragen, nichts für VT.5; Sätze mit Zug stumm. Feste Sätze neu: `tieferVorteil`, `tieferZug` (in `laufSaetze`
   mit den vier Lage-Sätzen): `texte()` 213 → 216.
 - Abdeckung: 12 von 20 Antworten haben eine zweite Ebene (Caro-Kann 5/5, Englund 3/5, London 4 von 10).
