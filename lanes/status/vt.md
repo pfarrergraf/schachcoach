@@ -10,11 +10,19 @@ Zeile geändert (rechne im Kontext von „Mehr wissen“), keine neue.
 
 ## Nächster Schritt
 
-VT.8 (g): In den Fragen steht noch die Überschrift des letzten Abschnitts („De7“ bei der Frage nach Sc6) – nach `S.zeige` die
-Überschrift in `#talk` leeren oder durch den Titel des Wegs ersetzen (`vertiefung-lauf.js`, rahmen/zeige). Danach (f) Name bleibt
-innerhalb eines Eintrags (Zugweg), (c) zweite Ebene mit „Hier weiter vertiefen“ (Vorrat, sonst eigene Rechnung im Werkzeug),
-(d) häufige Fehler des Gegners in der Verwertung, (e) eigene Fallen und Mattbilder zuerst; dann VT.6 (Browser), VT.7 (Doku).
+VT.8 (f): Der Name bleibt innerhalb eines Eintrags (Zugweg) – „Englund-Gambit“ springt durch Zugumstellung zu „Nimzowitsch-
+Verteidigung, Kennedy Variante, Hammer Gambit“; Namen in `vertiefung.js` (nameText/namenTexte) und im Werkzeug an den Zugweg des
+Eintrags binden, Test. Danach (c) zweite Ebene „Hier weiter vertiefen“ (Vorrat, sonst eigene Rechnung im Werkzeug), (d) häufige
+Fehler des Gegners in der Verwertung, (e) eigene Fallen und Mattbilder zuerst; dann VT.6 (Browser), VT.7 (Doku).
 `Vl.ausspielen` an die Coach-Partie anschließen: eigene Scheibe nach VT.8. VT.8 erst abhaken, wenn (a)–(g) fertig sind.
+
+## VT.8 (g) Überschrift über den Fragen (`vertiefung-lauf.js`, sitzung und rahmen)
+
+- Ursache: `folgen.js` `zeige` setzt `line(b.k)` je Abschnitt; nach dem Zuschauen blieb die letzte Überschrift („De7“) stehen.
+- Jetzt: `rahmen` setzt zu Beginn und `S.zeige` nach dem Zuschauen den Titel des Wegs (`Vt.wege(E)`, z. B. „Was Schwarz versuchen
+  kann“); `S.ende` leert die Zeile (zurück in der Auswahl steht keine Überschrift). Gilt für alle vier Wege.
+- Test: in jedem Weg steht bei jeder Eingabe der Titel des Wegs, am Ende die leere Zeile; Pflichtfall Frage nach Sc6 nach dem
+  Abschnitt De7 (der Test schlägt am alten Stand mit „De7 | De7 | …“ fehl).
 
 ## VT.8 (a) Falscher Zug mit Begründung (`vertiefung-lauf.js` urteil und selbst, `vertiefung.js` werte)
 

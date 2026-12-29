@@ -56,13 +56,14 @@ export async function urteil(fen,ist,{wert=null,rechne=null}={}){const m=zugIn(f
  return{stufe:u.stufe,ok:STUFE_OK.includes(u.stufe),wieder:!['bester','gleich','spielbar'].includes(u.stufe),klasse:STUFE_KLASSE[u.stufe],bester:u.bester,saetze:t,folge}}
 
 // ---------- 3. Sitzung eines Wegs: Knopf „Zur Auswahl“ neben allen anderen, alive wirft dann Raus (nicht Stop)
-function sitzung(ctx,warte,Q={}){let raus=false,vor=null;const weck=[];
+function sitzung(ctx,warte,Q={},titel=''){let raus=false,vor=null;const weck=[];
  const verlass=()=>{raus=true;ctx.hush?.();const v=vor;vor=null;v?.();for(const f of weck.splice(0))f()};
  const alive=()=>{ctx.alive();if(raus)throw new Raus};
  const acts=l=>{vor=l.find(x=>x?.[0]=='Vor')?.[1]||null;ctx.acts([...l,[RAUS_T,verlass]])};
  const bisRaus=()=>new Promise(r=>weck.push(r));
  const S={alive,acts,
-  zeige:async F=>{if(F)await Fo.zeige({...ctx,acts,alive},F,warte);vor=null;alive();acts([])},
+  // Nach dem Zuschauen steht über den Fragen der Titel des Wegs, nicht die Überschrift des letzten Abschnitts (VT.8 g)
+  zeige:async F=>{if(F)await Fo.zeige({...ctx,acts,alive},F,warte);vor=null;alive();ctx.line(titel);acts([])},
   input:async side=>{acts([]);const r=await Promise.race([ctx.input(side),bisRaus().then(()=>null)]);ctx.B.can=null;alive();acts([]);return r},
   choose:async l=>{const v=await Promise.race([ctx.choose([...l,[RAUS_T,Raus]]),bisRaus().then(()=>Raus)]);if(v===Raus)raus=true;alive();return v},
   sag:(t,c='',stumm=false)=>ctx.say(de(t),c,stumm?null:undefined),
@@ -83,16 +84,16 @@ function sitzung(ctx,warte,Q={}){let raus=false,vor=null;const weck=[];
    ctx.B.set(m.after,{side,last:m});ctx.B.arrows?.([[m.from,m.to,'#15781b']]);S.sag(Vt.satzGesucht(soll)+gr,u?.ok?'good':u?.stufe=='spielbar'?'':'trap');
    await S.choose([['Weiter',1,1]]);const wieder=u?u.wieder:true;
    return{ok:!!u?.ok,ist,m,stufe:u?.stufe??null,wieder,...(wieder?{nochmal:{fen,soll,side,frage,grund}}:{})}},
-  ende:()=>{ctx.hush?.();ctx.ask('');ctx.acts([])}};
+  ende:()=>{ctx.hush?.();ctx.ask('');ctx.line('');ctx.acts([])}};
  return S}
 // Rahmen: Ergebnis {weg, gefragt, richtig, verfehlt:[{fen, soll, ist}], fragen:[{fen, soll, ist, ok, stufe?}], raus}; fragen für VT.5
 // (Lernstand, uebergabe; eine wiederholte Frage steht zweimal darin, die schlechtere Antwort zählt); ist = null heißt: ohne
 // Antwort verlassen. Nach einem Fehler (unter „spielbar“, siehe urteil) kommt dieselbe Frage am Ende des Wegs noch einmal (VT.8 a),
 // mit derselben Frage und demselben Grund, einmal je Frage.
-async function rahmen(ctx,E,weg,opt,f){const S=sitzung(ctx,opt.warte,{wert:Vt.daten(E)?.wert,rechne:ctx.rechne}),R={weg,gefragt:0,richtig:0,verfehlt:[],fragen:[],raus:false};
+async function rahmen(ctx,E,weg,opt,f){const titel=de(Vt.wege(E).find(w=>w.id==weg)?.t||''),S=sitzung(ctx,opt.warte,{wert:Vt.daten(E)?.wert,rechne:ctx.rechne},titel),R={weg,gefragt:0,richtig:0,verfehlt:[],fragen:[],raus:false};
  const Q=[],zaehle=(fen,soll,r,neu=true)=>{const x={fen,soll,ist:r.ist??null};R.gefragt++;R.fragen.push({...x,ok:!!r.ok,...(r.stufe?{stufe:r.stufe}:{})});if(r.ok)R.richtig++;else R.verfehlt.push(x);
   if(neu&&r.nochmal)Q.push(r.nochmal)};
- try{ctx.talk?.replaceChildren?.();ctx.ask('');await f(S,zaehle,R);
+ try{ctx.talk?.replaceChildren?.();ctx.ask('');ctx.line(titel);await f(S,zaehle,R);
   if(Q.length)S.sag(Vt.FEST.nochmal);
   for(const q of Q){S.setze(q.fen,q.side);zaehle(q.fen,q.soll,await S.selbst(q.fen,q.soll,q.side,{frage:q.frage,grund:q.grund}),false)}}catch(e){if(!(e instanceof Raus))throw e;R.raus=true}
  S.ende();return R}

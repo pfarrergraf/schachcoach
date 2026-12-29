@@ -14,7 +14,7 @@ function sollKarte(E){const W=Vt.daten(E),o=new Map,put=(fen,z)=>o.set(epd(fen)+
 function attrappe({zug='richtig',wahl=()=>undefined,E=ENG,bei=null}={}){const log=[],gesagt=[],K=sollKarte(E);let kn=[];
  const B={fen:new Chess().fen(),side:null,can:null,pfeile:[],set(f,o){this.fen=f;this.side=o?.side;log.push('brett:'+f)},arrows(a){this.pfeile=a},badge(){}};
  const ctx={B,acts:l=>{kn=l;bei?.('acts',l,ctx)},say:(t,c,v)=>{log.push(t);if(v!==null)gesagt.push(t);bei?.('say',t,ctx)},ask:t=>{if(t){log.push('?'+t);gesagt.push(t)}},
-  bar(){},line(){},tick(){},alive(){},talk:{replaceChildren(){}},hush(){},quiet:()=>Promise.resolve(),pause:async()=>{},
+  bar(){},line(t){ctx.zeile=t},zeile:null,tick(){},alive(){},talk:{replaceChildren(){}},hush(){},quiet:()=>Promise.resolve(),pause:async()=>{},
   choose:async l=>{log.push('choose:'+l.map(x=>x[0]).join('/'));const w=wahl(l,ctx);if(w!==undefined)return w;if(l[0][0]=='Noch einmal')return 0;return l[0][1]},
   input:async side=>{B.can=side;bei?.('input',side,ctx);const soll=K.get(epd(B.fen)+'|'+new Chess(B.fen).turn());const san=typeof zug=='function'?zug(B.fen,soll):zug=='richtig'?soll:zug;
    if(san===null)return new Promise(()=>{});const m=new Chess(B.fen).move(san);B.set(m.after,{side});return{m}}};
@@ -166,3 +166,13 @@ test('VT.8 a Übergabe: „spielbar“ (geht auch) bucht nichts, „ungenau“ b
  const K=kat(),st=Ln.neuerStand(),[f1,f2]=Vl.fragen(ENG);
  assert.equal(Vl.uebergabe(st,K,ENG,[{fragen:[{...f1,ist:'a3',ok:false,stufe:'spielbar'},{...f2,ist:'a3',ok:false,stufe:'ungenau'}]}],{jetzt:T0}),1);
  assert.ok(!st.karten[zid(f1)]);assert.equal(st.log.filter(e=>e.k=='a')[0].o,0)});
+
+test('VT.8 g: Über den Fragen steht der Titel des Wegs, nicht die Überschrift des letzten Abschnitts; am Ende ist die Zeile leer',async()=>{
+ const titel=Object.fromEntries(Vt.wege(ENG).map(w=>[w.id,w.t]));
+ for(const weg of ['versuch','auskosten','fallen','ausspielen']){const zl=[];
+  const A=attrappe({bei:(art,x,ctx)=>{if(art=='input')zl.push(ctx.zeile)}});await Vl.LAUF[weg](A.ctx,ENG,{...opt,rng:()=>0});
+  assert.ok(zl.length>0,weg);assert.deepEqual([...new Set(zl)],[titel[weg]],weg+': '+zl.join(' | '));assert.equal(A.ctx.zeile,'',weg+': Zeile am Ende')}
+ // Pflichtfall: die Frage nach Sc6 kommt nach dem Abschnitt „De7“ (letzte Antwort im Zuschauen)
+ const P=bilder(Vl.folgeVersuch(ENG));assert.ok(P.some(b=>/De7/.test(b.k||'')),'Zuschauen hat einen Abschnitt De7');
+ let bei6=null;const A=attrappe({bei:(art,x,ctx)=>{if(art=='input'&&bei6==null)bei6=ctx.zeile}});await Vl.versuch(A.ctx,ENG,opt);
+ assert.equal(bei6,'Was Schwarz versuchen kann');assert.ok(A.log.includes('?Schwarz spielt: Sc6. Was jetzt?'))});
