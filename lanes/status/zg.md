@@ -345,10 +345,10 @@
   (1136 Tests, check ok, `--ohne` 0 NEU).
 
 ## Nächster Schritt
-ZG.5: „Stark!“-Folge im Browser geprüft und der Doppelzug behoben (bc9f8a5). Als Nächstes `antwortZeig` (`show([m])` nach „Stärkste
-Antwort deines Gegners: …“) im selben Verfahren prüfen (Browser-Protokoll je Bild, Vorlage `/tmp/zgpw/stark.mjs`) und auf
-`still(ms,p)` + `B.set` umbauen, be.test 990 dann anpassen. Danach `faustFolge`, Musterkarten (baum.js/ru), Warum-Plan der Lektion
-(`e.plan.f`). ZG.5 erst abhaken, wenn alle Quellen über die Schicht laufen. Danach ZG.10 und ZG.6.
+ZG.5: `antwortZeig` spielt den Zug nicht mehr doppelt (8abb4d3): Satz „Stärkste Antwort deines Gegners: …“, `still(850,p)` wartet auf
+die Vorführung der Schicht, dann `B.set`; `show()` gibt es nicht mehr. Im Browser noch ungeprüft (kein schneller Einstieg, Teil von
+ZG.6). Als Nächstes `faustFolge`, Musterkarten (baum.js/ru), Warum-Plan der Lektion (`e.plan.f`). ZG.5 erst abhaken, wenn alle
+Quellen über die Schicht laufen. Danach ZG.10 und ZG.6.
 ZG.10 bleibt offen bis 0 offene Fälle (jetzt 242, alle Lektion: 101 Fragen, 82 Tipps, 25 „Auch gut“, 11 Fallen-Antworten,
 23 Intros, Ideen und Schlüsse). Übrige offene Fragen: 45 nennen einen eigenen künftigen Zug („Welcher Turmzug bereitet ...e5 vor?“),
 den `verdeckt()` herausnimmt – entscheiden, ob dann nur das Feld bleiben darf (Designfrage, `verdeckt()` nicht pauschal lockern);
