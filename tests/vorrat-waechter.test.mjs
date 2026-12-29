@@ -11,7 +11,7 @@ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vorrat-w-')),datei=path.join(dir
 await rechne('london',D,{E:ersatzEngine(),datei,maxply:3});const M=lies(datei);fs.rmSync(dir,{recursive:true});
 const P0=packe('london',D,M,{erzeugt:'2026-12-29'}),neu=()=>structuredClone(P0);
 
-const ordner=new URL('../vorrat/',import.meta.url),pakete=fs.existsSync(ordner)?fs.readdirSync(ordner).filter(f=>f.endsWith('.json')):[];
+const ordner=new URL('../vorrat/',import.meta.url),pakete=fs.existsSync(ordner)?fs.readdirSync(ordner).filter(f=>f.endsWith('.json')&&!f.endsWith('-folgen.json')):[];
 for(const f of pakete)test('Paket '+f+': Wächter ohne Befund',()=>{const P=JSON.parse(fs.readFileSync(new URL(f,ordner),'utf8'));
  assert.equal(P.id+'.json',f);assert.ok(SYSTEME[P.id],'unbekanntes System');assert.deepEqual(pruefe(P,D).slice(0,20),[])});
 
