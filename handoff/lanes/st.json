@@ -1,14 +1,14 @@
 {
  "lane": "st",
- "ready": "293a571",
+ "ready": "b664b1a",
  "done": false,
  "waits_on": [],
  "wiring": [],
  "questions": [],
- "next": "ST.2 Fallen: finden, wo der Fallen-Lauf liegt (grep -n 'fallen' app.js coachpartie-lauf.js; nutzt aufbau() aus coachpartie-lauf.js – dessen sag gibt schon die Sprechfassung) und prüfen, ob jede Meldung spricht, 'Dein Zug?' ohne Zugnummer und einmal je Lauf; Test in tests/st2.test.mjs. Danach Vertiefung (vertiefung-lauf.js; tests/vertiefung-lauf.test.mjs:207/229 verlangen 'Sätze mit Zug stumm' – nach ST-Regel anpassen wie be.test.mjs/ru9.test.mjs in 1f9e728), Lektion (app.js userMove). Muster für 'einmal je Lauf': kette.js einmal(s,v) (293a571), baum.js baumSparring einmal(). ST.2 erst abhaken, wenn alle Abläufe fertig und Reihenfolge/Dauer im Browser (Port 8988) geprüft sind. ST.4: KURZ_UMSTELLUNG, 'Dein Zug?', 'Richtig.', 'Gesucht war:' (Satzteil), 'Wie viele Züge weiter?', 'Schau zu und merk dir die Züge.', 'Spiele alles von vorn bis Zug', 'Noch einmal ab Zug' in tools/stimme.mjs aufnehmen.",
+ "next": "ST.2 Vertiefung (vertiefung-lauf.js): in sitzung() je Sitzung ein Set 'einmal'; S.sag(t,c) spricht einmal(sprechfassung(de(t))) (voice.js), das stumm-Argument (true) an allen Aufrufen entfernen (selbst: u.saetze, FEST.erlaubt+satzZug; zweige: satzAnteil, antwort+grund; fehlerZeigen: satzFehler, antwort, ergebnis.satz); S.frage gibt einmal(d) als v an ctx.ask; mehrWissen FEST.wahl einmal je Aufruf. tests/vertiefung-lauf.test.mjs: Attrappe zeichnet v auf, gesprochenOk akzeptiert T.has oder v===sprechfassung(t); 207/229 von 'stumm' auf 'spricht Sprechfassung' drehen; vorher grep -rn vertiefung-lauf tests/ nach Quelltext-Regex. Neuer Test in tests/st2.test.mjs (Vl.versuch ENG mit a3-Fehler, Vl.auskosten mit vorrat/london.json). Danach Lektion (app.js userMove), zuletzt Browser-Prüfung Reihenfolge/Dauer (Port 8988); erst dann ST.2 abhaken. ST.4: KURZ_UMSTELLUNG, 'Dein Zug?', 'Richtig.', 'Gesucht war:' (Satzteil), 'Wie viele Züge weiter?', 'Schau zu und merk dir die Züge.', 'Spiele alles von vorn bis Zug', 'Noch einmal ab Zug' in tools/stimme.mjs aufnehmen.",
  "round": {
-  "turns": 14,
-  "minutes": 10,
+  "turns": 20,
+  "minutes": 15,
   "account": "c1"
  }
 }

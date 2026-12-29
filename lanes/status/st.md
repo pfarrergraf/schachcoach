@@ -33,6 +33,6 @@
 
 ## Nächster Schritt
 
-ST.2 Fallen (Lauf, der `aufbau` aus `coachpartie-lauf.js` nutzt – prüfen, ob dort schon alles spricht), danach Vertiefung
-(`vertiefung-lauf.js`; `tests/vertiefung-lauf.test.mjs:207/229` auf ST-Regel anpassen), Lektion (`app.js` `userMove`);
-zuletzt Browser-Prüfung von Reihenfolge und Dauer (Port 8988).
+Fallen erledigt (b664b1a: `fallenLauf` nutzt `aufbau`/`spiele` der Coach-Runde, Test in `tests/st2.test.mjs`). Weiter mit Vertiefung
+(`vertiefung-lauf.js`: `sitzung` spricht Sprechfassung einmal je Weg, stumm-Argumente weg; `tests/vertiefung-lauf.test.mjs` 207/229 und
+`gesprochenOk` auf ST-Regel), dann Lektion (`app.js` `userMove`); zuletzt Browser-Prüfung von Reihenfolge und Dauer (Port 8988).
