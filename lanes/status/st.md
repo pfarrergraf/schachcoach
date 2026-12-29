@@ -30,10 +30,18 @@
   „Geschafft: x von y Zügen.“ steht nur im Kopf (Statistik). Zahlen („bis Zug 8“) bleiben gesprochen (ST.1-Bausteine). Test in
   `tests/st2.test.mjs` (zwei Fehler am selben Zug). Gate grün: 1444/1444, check ohne Fehler.
 - Beobachtet für ST.3: „Eröffnung: Damenbauernspiel: beschleunigt London-System.“
+- ST.2 abgeschlossen (bereit 2a618a5): Browserprüfung mit Chromium (headless, Port 8988, `voice.js` `talk`/`hush` im Server
+  mitgeschnitten, `audio/` nicht ausgeliefert). Coach-Runde „Mit dem Coach spielen“ (8 Züge, dreimal „Selbst spielen“) und Lektion
+  ital-main (als gelernt, 9 Züge, ein Fehlzug): Ton in der Reihenfolge der Schrift („Eröffnung: …“, „Der Gegner spielt …“, Absicht),
+  jeder eigene Zug ruft `hush` (Ton bricht ab), keine Konsolenfehler. Gefunden und behoben: nach „Selbst spielen“ (`vertiefen`,
+  `abwaegenUeben`) kam „Dein Zug?“ noch einmal, direkt nach „Spiel von hier aus selbst weiter.“; jetzt nur in der Schrift
+  (`spiele` o.zugGesagt). Danach im Browser einmal „Dein Zug?“ je Runde. Dauer der Clips nicht messbar (keine Clips, `audio/` tabu):
+  die Hörprobe mit echten Clips macht der Integrator nach dem Einsprechen (ST.4). Gate grün: 1483/1483, check ohne Fehler.
+- Beobachtet in der Lektion (nicht ST): ein bewusst falscher erster Zug (a3 statt e4) zählt als „Weiter geht es mit: e4“, am Ende
+  „Fehlerfrei. Stark!“; gesprochen wird dabei „a3.“ allein.
 
 ## Nächster Schritt
 
-ST.2 erledigt für Coach-Runde, Sparring, Kofferpacken, Fallen (b664b1a), Vertiefung (186f3ed) und Lektion (1d27292: „Dein Zug?“
-höchstens einmal je Lauf, dasselbe Gesagte auch für die Stolperer; übrige Lektionsmeldungen sprechen schon, Statistik stumm). Im Code
-belegt: `input` ruft beim Zug `hush()` → `V.hush()`, der Ton bricht beim Ziehen ab. Offen vor dem Abhaken von ST.2: Browser-Prüfung
-von Reihenfolge und Dauer (Port 8988, Coach-Runde „Selbst üben“ und eine Lektion; `V.talk` mitschneiden). Danach ST.3.
+ST.3: Eröffnungsnamen in Schrift und Ton richtig beugen („Beschleunigtes London-System“ statt „beschleunigt London-System“, gesehen als
+„Eröffnung: Damenbauernspiel: beschleunigt London-System.“). Regel in `vertiefung.js` für Beugung vor dem Nomen, über alle Namen des
+Repertoires und des Vorrats geprüft; Liste der Namen, die in den Übungen vorkommen können, für die Vertonung. Danach ST.4.

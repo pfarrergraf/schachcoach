@@ -1,14 +1,14 @@
 {
  "lane": "st",
- "ready": "1d27292",
+ "ready": "2a618a5",
  "done": false,
  "waits_on": [],
  "wiring": [],
  "questions": [],
- "next": "ST.2 Browser-Prüfung, dann abhaken: Port 8988, Coach-Runde 'Selbst üben' und eine Lektion (quiz = schon gelernt, damit 'Dein Zug?' kommt) durchspielen, V.talk/V.hush mitschneiden (z. B. per Init-Skript window-Hook); prüfen: Reihenfolge der Meldungen wie in der Schrift, 'Dein Zug?' einmal je Lauf, Ziehen beendet den Ton (im Code belegt: app.js input -> B.onmove -> hush() -> V.hush()). Kein Playwright im Repo: Chrome per tools/film.mjs-Muster (CHROME-Pfad, DevTools) oder uvx playwright. Gelingt die Prüfung nicht, als waits_on 'Mensch: Hörprobe' eintragen und mit ST.3 weitermachen (vertiefung.js Beugung der Eröffnungsnamen). Erledigt ST.2: Coach-Runde, Sparring, Kofferpacken, Fallen (b664b1a), Vertiefung (186f3ed), Lektion (1d27292). Hinweis: folgen.js zeige spricht b.text ohne sprechfassung (Shared File); taucht dort eine lange Folge auf -> wiring 'folgen.js zeige: say(b.text,\\'\\',sprechfassung(b.text))', 1 Zeile. ST.4 sammeln: KURZ_UMSTELLUNG, 'Dein Zug?', 'Richtig.', 'Gesucht war:' (Satzteil), 'Wie viele Züge weiter?', 'Schau zu und merk dir die Züge.', 'Spiele alles von vorn bis Zug', 'Noch einmal ab Zug'; aus der Vertiefung: Urteilssätze ('X ist ungenau. Besser ist Y. Schwarz gewinnt einen Bauern.'), 'Abstand zum besten Zug: N Bauern.', 'Das erlaubt Schwarz:', Anteil-Sätze der zweiten Ebene, satzFehler, Ergebnis-Sätze aus dem Vorrat ('Am Ende hast du …'); aus der Lektion: 'Und jetzt du.', 'ist auch ein guter Zug', 'Weiter geht es mit:', 'Diese Figur ist gefragt:', 'Das ist ein Fehler.', 'Das ist ungenau.', 'Wenn du nichts tust:'.",
+ "next": "ST.3: Eröffnungsnamen beugen („Beschleunigtes London-System“ statt „beschleunigt London-System“; gesehen: „Eröffnung: Damenbauernspiel: beschleunigt London-System.“). Regel in vertiefung.js (Beugung vor dem Nomen), Test über alle Namen von repertoire.json und vorrat/*.json; Liste der Namen, die in Übungen vorkommen können, für die Vertonung (für ST.4). ST.2 ist abgehakt (2a618a5: Browserprüfung Coach-Runde und Lektion, „Dein Zug?“ nach „Selbst spielen“ stumm). Prüfskript der Browserprüfung lag nur in /tmp (Chromium per CDP, Server rewritet voice.js talk/hush und hängt window.__T an app.js). Hinweis: folgen.js zeige spricht b.text ohne sprechfassung (Shared File); taucht dort eine lange Folge auf -> wiring 'folgen.js zeige: say(b.text,\\'\\',sprechfassung(b.text))', 1 Zeile. ST.4 sammeln: KURZ_UMSTELLUNG, 'Dein Zug?', 'Richtig.', 'Gesucht war:' (Satzteil), 'Wie viele Züge weiter?', 'Schau zu und merk dir die Züge.', 'Spiele alles von vorn bis Zug', 'Noch einmal ab Zug'; aus der Vertiefung: Urteilssätze ('X ist ungenau. Besser ist Y. Schwarz gewinnt einen Bauern.'), 'Abstand zum besten Zug: N Bauern.', 'Das erlaubt Schwarz:', Anteil-Sätze der zweiten Ebene, satzFehler, Ergebnis-Sätze aus dem Vorrat ('Am Ende hast du …'); aus der Lektion: 'Und jetzt du.', 'ist auch ein guter Zug', 'Weiter geht es mit:', 'Diese Figur ist gefragt:', 'Das ist ein Fehler.', 'Das ist ungenau.', 'Wenn du nichts tust:'. Dazu aus der Coach-Runde: 'Spiel von hier aus selbst weiter. Der Coach antwortet.', 'Genug probiert. Zurück zur Stelle.', 'Die Rechnung ist hier noch nicht fertig.'.",
  "round": {
-  "turns": 20,
-  "minutes": 20,
+  "turns": 45,
+  "minutes": 45,
   "account": "c1"
  }
 }
