@@ -72,6 +72,10 @@ Stand 30.12.2026, Runde 7 (Konto c1).
 
 ## Annahmen (selbst entschieden)
 
+- `in:` gegen `linien.json`: ein System `<id>` gilt als Kennung `e-<id>` (`e-alapin`, aber auch `e-ital`, `e-carovor`, die anders heißen als in der Planliste);
+  die Planliste `kurse/plan/eroeffnungen.json` (Kurse und Kandidaten) ist die eigentliche Quelle. Einwände von ka/ke bitte über den Integrator.
+- „Hinweis, kein Mangel“ (Wunsch ka) als Info-Zeile des Werkzeugs umgesetzt, nicht als Hinweis: Ein Hinweis hält einen Kurs auf `entwurf`, genau das sollte wegfallen.
+
 - Probekurse heißen `probe-<name>` mit `probe:true` (die Schnittstelle kennt nur `e-`/`n-`); sie stehen nie im Index.
 - `pruefe(K, {wert, buch})`: das Modul ist rein, Werkzeug und Tests reichen `book.json` und Werte herein. Ohne Herkunft darf ein Zug nur sein,
   solange Stellung und Zug in `book.json` stehen.
