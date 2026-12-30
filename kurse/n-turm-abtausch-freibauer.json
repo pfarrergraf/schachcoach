@@ -63,8 +63,8 @@
      "t": "König b6 stellt sich vor den Bauern und bahnt ihm den Weg. So kommt der schwarze König nicht mehr vor deinen Bauern.",
      "h": "Der König gehört vor den Bauern, nicht neben oder hinter ihn.",
      "ok": {
-      "Kc6": "Auch König c6 steht vor dem Bauern und gewinnt. Bis zur Dame brauchst du so nur etwas länger.",
-      "Kb5": "König b5 geht direkt vor den Bauern. Auch das gewinnt, braucht aber ein paar Züge mehr.",
+      "Kc6": "König c6 steht schräg vor dem Bauern und gewinnt ebenfalls. Bis zur Dame brauchst du so einen Zug länger.",
+      "Kb5": "König b5 geht direkt vor den Bauern. Auch das gewinnt, dauert aber ebenfalls einen Zug länger.",
       "Kd6": "König d6 hält den schwarzen König vom Bauern fern. Auch das gewinnt, dauert aber am längsten."
      },
      "w": {
