@@ -323,7 +323,7 @@
      },
      "w": {
       "Bg4": [
-       "Der Läufer nach g4 kommt zu früh. Weiß greift ihn mit dem Springer nach e5 an, und meist geht er gleich wieder nach c8 zurück. Dann hast du zwei Züge verloren, und Weiß steht besser.",
+       "Der Läufer nach g4 kommt zu früh. Weiß greift ihn mit dem Springer nach e5 an, und am besten geht er gleich wieder nach c8 zurück. Dann hast du zwei Züge verloren, und Weiß steht besser.",
        "Ne5 Bc8"
       ],
       "Bf5": [
@@ -408,7 +408,7 @@
     ],
     [
      "Nd7 Nxd7 Nxc3 bxc3 Qxd7",
-     "Die beste Verteidigung: Dein Springer kommt nach d7 und bietet den Tausch an. Weiß schlägt, dein anderer Springer schlägt auf c3, und die Dame nimmt auf d7 zurück. Jetzt deckt kein weißer Springer mehr das Feld e4.",
+     "Eine der besten Verteidigungen: Dein Springer kommt nach d7 und bietet den Tausch an. Weiß schlägt, dein anderer Springer schlägt auf c3, Weiß nimmt mit dem Bauern zurück, und deine Dame schlägt auf d7. Jetzt deckt kein weißer Springer mehr das Feld e4.",
      {
       "h": "EEEEE",
       "f": "e4"
@@ -423,7 +423,7 @@
      }
     ],
     "Die Bilanz: Material ist gleich. Aber dein Läufer hat sechs Züge gemacht, die weißen Bauern beherrschen die Mitte, und du hast noch nicht rochiert. Stockfish sieht Weiß klar besser.",
-    "Auch nach f5 statt h5 kommt der Läufer nicht zur Ruhe. Weiß tauscht auf d5. Schlägst du mit dem Bauern zurück, greift die weiße Dame von b3 aus deine Bauern auf b7 und d5 an.",
+    "Auch nach f5 statt h5 kommt der Läufer nicht zur Ruhe. Weiß tauscht auf d5 und stellt den Bauern nach e4, der deinen Läufer wieder angreift. Stockfish sieht Weiß auch dann klar besser.",
     "Richtig ist nach dem Springer auf e5 der Rückzug nach c8. Dann hast du nur Zeit verloren, und Weiß steht etwas besser. Noch besser: Zieh den Läufer gar nicht erst nach g4, sondern schlag auf c4."
    ]
   },

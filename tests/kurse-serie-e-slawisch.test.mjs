@@ -238,8 +238,8 @@ test('e-slawisch: Abzweigung S1 Läufer gejagt: nach g4 und h5 jagen die Bauern 
  // Ende: Material gleich, Weiß klar besser (mindestens zwei Bauern)
  const z=B.filter(b=>b.zug).at(-1);assert.equal(z.zug.san,'Be6');assert.equal(material(z.fen),0);assert.ok(W.k[Ku.epd(z.fen)].cp>=200,`${W.k[Ku.epd(z.fen)].cp}`);
  assert.match(B.at(-3).text,/^Die Bilanz: Material ist gleich\. Aber dein Läufer hat sechs Züge gemacht.*klar besser\.$/);
- // Satz: nach f5 statt h5 tauscht Weiß auf d5, und die Dame von b3 greift b7 und d5 an
- const f5=nach(bh.zug.before,'Bf5 cxd5 cxd5 Qb3');assert.ok(f5.attackers('b7','w').length&&f5.attackers('d5','w').some(q=>f5.get(q).type=='q'));
+ // Satz: nach f5 statt h5 tauscht Weiß auf d5, und der Bauer nach e4 greift den Läufer an, gleich wie Schwarz zurückschlägt
+ for(const r of['Nxd5','cxd5']){const f5=nach(bh.zug.before,`Bf5 cxd5 ${r} e4`);assert.ok(f5.attackers('f5','w').includes('e4'),r)}
  assert.match(B.at(-2).text,/^Auch nach f5 statt h5/);assert.match(B.at(-1).text,/^Richtig ist nach dem Springer auf e5 der Rückzug nach c8.*schlag auf c4\.$/)});
 
 test('e-slawisch: Abzweigung S2 Läufer auf d6: der Bauer nach e5 greift Läufer und Springer an, Weiß behält eine Figur für einen Bauern',()=>{
