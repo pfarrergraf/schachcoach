@@ -1,6 +1,6 @@
 {
   "lane": "kf",
-  "ready": "9fb3bfd04a92a5c94c75ff3b463bad329a690f2c",
+  "ready": "62f8cf62ea0dbdebd585b86104a66e1216c9f925",
   "done": false,
   "waits_on": [
     "ke: kurzfassung n-fern auf [1,2,5,7] (siehe wiring); danach n-fern quer und hoch neu"
