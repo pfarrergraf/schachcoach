@@ -68,6 +68,23 @@ das Werkzeug fügt keine Werbeformulierungen hinzu. Quellen brauchen einen Text;
 Bei `alle` werden alle Eingaben geprüft, bevor die erste Metadatendatei geschrieben wird.
 Es wird nichts hochgeladen.
 
+Für ein lokales YouTube-Paket mit Vorschaubild:
+
+```sh
+node tools/kurs-meta.mjs n-lucena --vorschaubild --film-dir /tmp/schachcoach-kurse/film
+```
+
+Die Option `--vorschaubild` ergänzt `meta/<id>.<format>.svg` und `.png` in **1280×720**.
+Das eigenständige SVG bettet die vorhandenen Schachfiguren ein und zeigt die erste Stellung des Filmkerns,
+aus Sicht der Kursfarbe, mit Kurstitel, Kursart und Stufe. Die PNG-Fassung entsteht mit dem bereits
+benötigten ffmpeg (Decoder `librsvg`), auf der CPU und ohne Browser oder Netz.
+JSON und Text nennen die PNG-Datei als `vorschaubild` beziehungsweise „Vorschaubild“.
+Die vorhandene Zeitleiste `<id>.<format>.json` bleibt die Quelle der Kapitelmarken; sie muss vom zugehörigen
+Film stammen. Nach einem neuen Render Metadaten und Bild erneut erzeugen. Das Vorschaubild benötigt
+zusätzlich die Kursbewertung `<id>.wert.json`, genau wie der Film. Ohne die Option bleibt der reine
+Metadatenlauf unverändert und benötigt ffmpeg nicht. Produktionsläufe wie andere Renderaufträge über
+`kai gpu run --klasse stapel --name kf -- <Befehl>` starten.
+
 Prüfung mit synthetischen Kursen und Zeitleisten: `node --test tests/kurs-film-meta.test.mjs`.
 Der Renderablauf und die Bildabnahme stehen unten. Seit KF.5 verwendet der Renderer die KU-Kurse.
 
