@@ -108,6 +108,18 @@ Stand 30.12.2026 (Konto c1).
   Text über `Ku.merkspruch({merksatz:k.merk})`, Fehler → ohne Spruch); `kursKarte` holt ihn beim Öffnen nebenher und zeigt ihn nach dem Lösungssatz als Blase `merk` (gesprochen über `say`),
   richtig wie nach drei Fehlversuchen. Test in `tests/kurse-karten.test.mjs` (Attrappe: Reihenfolge, Fehlversuche, ohne Spruch keine Blase). Kein neuer fester Satz (der Merkspruch steht in `texte(K)`, Clip schon da).
   Nicht im Browser gefahren (Planer wählt die Karte nicht gezielt). Gate 1918/1918 grün, check in Ordnung.
+- **ku-ton8 (1) Merksprüche und Index** (Arbeit `4cfb4d79`): acht Merksprüche in `kurse/merksprueche.json` nach den Sachkernen von ka (Status ka Z. 5–8, wiring) und ke
+  (Status ke „Sprüche“), sachlich nachgeschärft: m-zugzwang „Hat er keinen Wartezug mehr, schadet ihm jeder Zug sehr.“ (Vorschlag „…verliert“ behauptete zu viel);
+  m-f7-f2 „Deckt nur der König f7, greif es mit zwei Figuren an.“; m-ueberlastung „Ein Wächter, zwei Aufgaben: Greif beide an, er hält nur eine.“ (Vorschlag „dient keinem voll“
+  widersprach dem Sachkern „erfüllt nur eine“); m-abzug „Zieht der vordere Stein mit Drohung fort, trifft der hintere dort.“; m-bauernhebel „Erst rechnen, dann hebeln: Wem nützt
+  die Linie, die sich öffnet?“; n-philidor „Erst die Sechste sperren, nach dem Bauernzug Schach von hinten.“; n-koenigsdurchbruch „Weicht sein König zur Seite, dringt deiner
+  auf der anderen ein.“; n-bauernrennen „Zähl die Schritte, dann prüf: Deckt deine neue Dame sein Umwandlungsfeld?“ (Vorschlag hatte 13 Wörter). Alle ≤ 11 Wörter.
+  `kurs-pruef --index`: neu `Ku.standNeu` – `geprueft` nur ohne Fehler/Hinweise **und** wenn der Kurs schon `geprueft` war oder mit `--frei=<id>[,<id>]` freigegeben ist;
+  neue Kurse kommen als `entwurf` (vorher wurden sie sofort `geprueft`, und jeder spätere Hinweis wäre für ka/ke ein harter Fehler geworden). `--index` mit einer einzelnen
+  Kennung bricht jetzt ab (vorher kürzte es den Index auf diesen einen Kurs; ke's wiring nennt genau diesen Aufruf). `kurse/index.json` neu: 24 Kurse, neu als entwurf
+  n-bauernrennen, n-koenigsdurchbruch, n-philidor, m-ueberlastung, m-abzug, m-bauernhebel, m-f7-f2, m-zugzwang; die 16 alten unverändert bis auf `schritte`
+  (n-fern 27, e-italienisch 90, m-grundreihe 38). Test in tests/kurse-nachtrag.test.mjs. Volles Gate auf dem Commit 1935/1935, 0 Skip; `check` in Ordnung
+  (vor dem Commit schlägt nur kurs-film-kern fehl, weil es die Arbeitskopie mit HEAD vergleicht).
 
 ## Annahmen (selbst entschieden)
 
@@ -206,8 +218,14 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-Wenn `grep "bedingungKurz\|SAETZE.besser\|KURS.besser" tools/stimme.mjs` trifft: in `uebe` Überschrift `SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)` und nach dem
-besseren Zug `SAETZE.besser` mit `Ku.zugWorte(…)`. Sonst Rest KU.7b (2): Kennzeichen einer Falle im Abspieler aus `b.falle` (`fuer`: wer stellt sie, `gesund`: ist der Köderzug
-gesund oder nicht; Satz als `SAETZE`-Vorlage, einmal je Teil wie `kennst`, nicht an einer Frage), Test in tests/kurse-lauf.test.mjs (probe-e hat eine Falle), dann KU.7 in
-TASKS.md **noch nicht** abhaken: vorher (3) im Musterkurs die Eröffnungen aus `in` als Link (Kurs im Index) oder Text (Name über `planNamen`, eroeffnungen `name`) zeigen,
-am ersten Bild oder auf der Schlusskarte, über `ctx.verweis` (Auftrag ku-index2). Erst dann KU.7 `- [x]`.
+ku-ton8 (2) Kurston auf zweite Adresse **vorbereiten** (nichts anlegen, nichts veröffentlichen): Die Konstante gibt es schon, `voice.js:55 KURSTON='audio/kurse/'`
+(Stimm-Agent), Laden in `voice.js:59 kursTon`, Offline-Speicher in `sw.js` (Cache-Nummer/FASSUNG nicht ändern). Zuerst klären, was davon in KU-Dateien gehen kann;
+was in voice.js/sw.js nötig ist (absolute Basis, `fetch` mit `mode:'cors'`, Cache-Schlüssel über fremde Adresse, Fehlerfall ohne Konsolenfehler), als `wiring` beschreiben.
+Test mit zwei Ursprüngen auf **einem** Port (`http://localhost:8990` und `http://127.0.0.1:8990` sind verschiedene Ursprünge; CORS-Kopf vom Testserver), Test ins Gate.
+Danach KU.7b (2): Wenn `grep "bedingungKurz\|SAETZE.besser\|KURS.besser" tools/stimme.mjs` trifft: in `uebe` Überschrift `SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)`
+und nach dem besseren Zug `SAETZE.besser` mit `Ku.zugWorte(…)` (der Integrator gibt beide an die Stimme weiter, nicht darauf warten). Sonst Kennzeichen einer Falle im
+Abspieler aus `b.falle` (`fuer`: wer stellt sie, `gesund`: ist der Köderzug gesund oder nicht; Satz als `SAETZE`-Vorlage, einmal je Teil wie `kennst`, nicht an einer
+Frage), Test in tests/kurse-lauf.test.mjs (probe-e hat eine Falle); dann (3) im Musterkurs die Eröffnungen aus `in` als Link (Kurs im Index) oder Text (Name über
+`planNamen`, eroeffnungen `name`) zeigen, am ersten Bild oder auf der Schlusskarte, über `ctx.verweis` (Auftrag ku-index2). Erst dann KU.7 `- [x]`.
+Laufend (ku-ton8 (1)): KU pflegt `kurse/index.json` und `kurse/merksprueche.json`; neue Kurse anderer Spuren mit Merkspruch nach Sachkern, Index mit `alle --index`
+(entwurf), nach der Gegenlesung `--frei=<id>`.
