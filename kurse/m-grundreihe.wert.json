@@ -1,7 +1,7 @@
 {"v":1,"k":{
 "2R3k1/1p3ppp/pq2pn2/8/3PnB2/1B2P3/PQ3PPP/6K1 b - -":{"matt":2,"t":245},
 "2Rq2k1/1p3ppp/p3pn2/8/3PnB2/1B2P3/PQ3PPP/6K1 w - -":{"matt":2,"t":245},
-"2q3k1/1p3ppp/p3pn2/8/3PnB2/1B2P3/PQ3PPP/6K1 w - -":{"cp":10,"t":25},
+"2q3k1/1p3ppp/p3pn2/8/3PnB2/1B2P3/PQ3PPP/6K1 w - -":{"cp":22,"t":25},
 "2r3k1/1p1n1ppp/pq2p3/8/3PnB2/1B2P3/PQ3PPP/2R3K1 b - -":{"cp":0,"t":32},
 "2r3k1/1p3ppp/pq2pn2/8/3PnB2/1B2P2P/PQ3PP1/2R3K1 b - -":{"cp":171,"t":26},
 "2r3k1/1p3ppp/pq2pn2/8/3PnB2/1B2P3/PQ3PPP/2R3K1 w - -":{"matt":3,"t":245},
@@ -19,6 +19,7 @@
 "8/5pk1/1Q4p1/7p/PR5P/5P2/2r3PK/3r4 b - -":{"cp":1075,"t":27},
 "q1R3k1/1p3ppp/p3pn2/8/3PnB2/1B2P3/PQ3PPP/6K1 b - -":{"cp":19,"t":24},
 "q1r3k1/1p3ppp/p3pn2/8/3PnB2/1B2P3/PQ3PPP/2R3K1 w - -":{"cp":455,"t":37},
+"q1r3k1/1p3ppp/p3pn2/8/3PnB2/1B2PP2/PQ4PP/2R3K1 b - -":{"cp":472,"t":39},
 "r2R2k1/pp3ppp/8/3QPb2/8/5N2/Pq2BPPP/5RK1 b - -":{"matt":1,"t":245},
 "r2r2k1/pp3ppp/3R4/3QPb2/8/5N2/Pq2BPPP/5RK1 w - -":{"matt":2,"t":245}
 }}

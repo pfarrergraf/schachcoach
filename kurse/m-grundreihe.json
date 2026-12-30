@@ -207,7 +207,7 @@
    "k": "Ein Stein Unterschied",
    "fen": "q1r3k1/1p3ppp/p3pn2/8/3PnB2/1B2P3/PQ3PPP/2R3K1 w - - 5 21",
    "z": [
-    "Dieselbe Stellung, nur steht die schwarze Dame auf a8 statt auf b6. Von dort sieht sie das Feld c8.",
+    "Fast dieselbe Stellung, nur steht die schwarze Dame auf a8 statt auf b6. Geht der Schlag auf c8 auch hier?",
     [
      "Rxc8+??",
      "Der Schlag sieht aus wie eben: Schach, und der König hat kein Fluchtfeld.",
@@ -225,7 +225,37 @@
       "h": "E"
      }
     ],
-    "Vor dem Tausch stand Weiß laut Stockfish gut vier Bauern besser, danach ist es ausgeglichen. Besser zieht der Bauer nach f3 und greift den Springer e4 an."
+    "Vor dem Tausch stand Weiß laut Stockfish gut vier Bauern besser, danach ist es ausgeglichen. Besser gewinnt Weiß hier eine Figur."
+   ]
+  },
+  {
+   "k": "Den Springer fangen",
+   "fen": "q1r3k1/1p3ppp/p3pn2/8/3PnB2/1B2P3/PQ3PPP/2R3K1 w - - 5 21",
+   "z": [
+    {
+     "q": "Die Dame auf a8 deckt c8. Welche schwarze Figur kannst du stattdessen fangen?",
+     "m": "f3",
+     "t": "Der Bauer zieht nach f3 und greift den Springer e4 an.",
+     "h": "Schau, welche schwarze Figur in deiner Hälfte steht.",
+     "w": {
+      "Rxc8+": [
+       "Die Dame auf a8 schlägt zurück. Statt Matt hast du nur die Türme getauscht.",
+       "Qxc8"
+      ]
+     },
+     "sonst": "Damit lässt du eine Figur stehen. Der Bauer nach f3 greift den Springer e4 an, und der findet kein sicheres Feld mehr.",
+     "hk": "E",
+     "karte": true,
+     "a": "f3e4"
+    },
+    [
+     "",
+     "Der Springer hat kein sicheres Feld mehr: Jedes Feld, auf das er springen kann, deckst du.",
+     {
+      "f": "c3 c5 d2 d6 f2 g3 g5"
+     }
+    ],
+    "Laut Stockfish stehst du jetzt gut vier Bauern besser. Geht das Muster nicht, such den nächsten Angriff."
    ]
   },
   {
@@ -247,10 +277,17 @@
    "k": "Die zweite Reihe",
    "fen": "3r4/5pk1/1Q4p1/7p/PR5P/3q1PP1/2r5/1R4K1 b - - 0 29",
    "z": [
-    "Jetzt geht es um deinen eigenen König. Beschleunigter Drache, Schwarz ist am Zug. Vor deinem König sind die Felder f2, g2 und h2 frei.",
+    "Jetzt geht es um deinen eigenen König. Beschleunigter Drache, Schwarz ist am Zug.",
     [
      "",
-     "Doch der schwarze Turm auf c2 beherrscht die ganze zweite Reihe.",
+     "Vor deinem König sind drei Felder frei: f2, g2 und h2. Steht er damit sicher?",
+     {
+      "f": "f2 g2 h2"
+     }
+    ],
+    [
+     "",
+     "Nein. Der schwarze Turm auf c2 beherrscht die ganze zweite Reihe.",
      {
       "a": "c2h2",
       "f": "f2 g2 h2"
@@ -286,7 +323,7 @@
    "k": "Ein Bauer Unterschied",
    "fen": "3r4/5pk1/1Q4p1/7p/PR5P/3q1P2/2r3P1/1R4K1 b - - 0 29",
    "z": [
-    "Dieselbe Stellung, nur steht dein Bauer noch auf g2 statt auf g3. Er versperrt dem Turm c2 den Weg nach h2.",
+    "Fast dieselbe Stellung, nur steht dein Bauer noch auf g2 statt auf g3. Geht das Damenopfer auch hier?",
     [
      "Qd1+??",
      "Schwarz versucht dasselbe Opfer.",
@@ -350,6 +387,6 @@
   1,
   2,
   3,
-  7
+  8
  ]
 }
