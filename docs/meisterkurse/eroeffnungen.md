@@ -274,9 +274,16 @@ Beim Einsammeln wird jedes Ergebnis gegen `SERIE`, Kern, Seite und die SHA-256 v
 - `stat`: Status gegen `kurse/stufen.json` (gezaehlt, erfasst-ohne-besuche, stellung-nicht-erfasst, jenseits-ply); keine Zahl geschätzt.
 - `partie`: Meisterpartie als Bezug (ke-q1, Tabelle unten); die Hauptfolge bleibt B/S/E.
 
-Noch kein Serienkurs eingesammelt.
+| Kurs | Halbzüge (Ende) | Herkunft | Abw. | Fallen | Fragen | stat gezählt | Muster |
+| --- | --- | --- | ---: | --- | ---: | ---: | --- |
+| e-italienisch | 60 (laenge) | B 40, S 0, E 20 | 3 | stellen ja, meiden ja | 2 | 2/4 | m-f7-f2, m-opfer-e6-f7 |
+| e-caro-kann | 60 (laenge) | B 40, S 0, E 20 | 3 | stellen ja, meiden ja | 2 | 2/4 | m-f7-f2, m-opfer-e6-f7 |
+| e-beschleunigter-drache | 60 (laenge) | B 40, S 0, E 20 | 3 | stellen ja, meiden ja | 1 | 2/4 | – |
+| e-slawisch | 60 (laenge) | B 40, S 0, E 20 | 3 | stellen ja, meiden ja | 4 | 3/4 | – |
 
+London: 2 häufigkeitsbelegte Fallen ergänzt (`fallenSerie`, `fallenSuche`, `statSerie`); Hauptfilm unverändert.
 
+Für sf noch nicht gezählt: e-italienisch falle (Halbzug 9); e-italienisch falle (Halbzug 10); e-caro-kann falle (Halbzug 10); e-caro-kann falle (Halbzug 13); e-beschleunigter-drache falle (Halbzug 12); e-beschleunigter-drache falle (Halbzug 11); e-slawisch falle (Halbzug 6).
 
 ### Meisterpartien je Eröffnung (ke-q1)
 
@@ -289,10 +296,10 @@ Die Partie ist der Bezug zur Eröffnung, nicht die Hauptfolge; `hauptfolgeGemein
 
 | Kurs | Partie | Turnier, Ort, Datum | Erg. | Tempo | Halbzüge | Kern bei | gleich mit Hauptfolge |
 | --- | --- | --- | --- | --- | ---: | ---: | ---: |
-| e-italienisch | [Caruana, F. – Carlsen, M.](https://explorer.lichess.ovh/masters/pgn/O9l9DaGM) | CCT Final KO 2023, Toronto CAN, 2023.12.14 | 1-0 | schnell | 71 | 5 | – |
-| e-caro-kann | [Carlsen, M. – Rapport, R.](https://explorer.lichess.ovh/masters/pgn/xaWW1Qbq) | FIDE World Rapid Team, Almaty KAZ, 2024.08.02 | 0-1 | schnell | 45 | 2 | – |
-| e-beschleunigter-drache | [Firouzja, Alireza – Abdusattorov, Nodirbek](https://explorer.lichess.ovh/masters/pgn/99jlOhc5) | FIDE World Rapid Team, London ENG, 2025.06.13 | 0-1 | schnell | 168 | 8 | – |
-| e-slawisch | [Carlsen, M. – Firouzja, Alireza](https://explorer.lichess.ovh/masters/pgn/760Lo8sq) | CCT Final Playoff 2023, Toronto CAN, 2023.12.12 | 0-1 | schnell | 72 | 4 | – |
+| e-italienisch | [Caruana, F. – Carlsen, M.](https://explorer.lichess.ovh/masters/pgn/O9l9DaGM) | CCT Final KO 2023, Toronto CAN, 2023.12.14 | 1-0 | schnell | 71 | 5 | 8 |
+| e-caro-kann | [Carlsen, M. – Rapport, R.](https://explorer.lichess.ovh/masters/pgn/xaWW1Qbq) | FIDE World Rapid Team, Almaty KAZ, 2024.08.02 | 0-1 | schnell | 45 | 2 | 4 |
+| e-beschleunigter-drache | [Firouzja, Alireza – Abdusattorov, Nodirbek](https://explorer.lichess.ovh/masters/pgn/99jlOhc5) | FIDE World Rapid Team, London ENG, 2025.06.13 | 0-1 | schnell | 168 | 8 | 3 |
+| e-slawisch | [Carlsen, M. – Firouzja, Alireza](https://explorer.lichess.ovh/masters/pgn/760Lo8sq) | CCT Final Playoff 2023, Toronto CAN, 2023.12.12 | 0-1 | schnell | 72 | 4 | 4 |
 | e-laeuferspiel | [Aravindh, Chithambaram VR. – Artemiev, V.](https://explorer.lichess.ovh/masters/pgn/dK25MFyF) | 10th Gashimov Mem Rapid, Shusha AZE, 2024.09.27 | 0-1 | schnell | 154 | 3 | – |
 | e-philidor | [Karthikeyan, M2. – Panchanathan, M.](https://explorer.lichess.ovh/masters/pgn/jkjtZQxS) | 58th Biel Master Open, Biel SUI, 2025.07.18 | 1-0 | klassisch | 91 | 4 | – |
 | e-schottisch | [Christiansen, Johan-Sebastian – Tabatabaei, M.](https://explorer.lichess.ovh/masters/pgn/o2Y0j68p) | Bundesliga 2024-25, Deggendorf GER, 2025.04.26 | 0-1 | klassisch | 174 | 5 | – |
