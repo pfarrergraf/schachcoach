@@ -1,0 +1,383 @@
+{
+ "v": 1,
+ "id": "m-spiess",
+ "art": "muster",
+ "rang": 10,
+ "stufe": 1400,
+ "titel": "Der Spieß",
+ "kurz": "Wann ein Schach auf einer Linie den Stein dahinter gewinnt und wann ein gedeckter Stein oder ein schlagbarer Angreifer alles verhindert",
+ "seite": "w",
+ "gruppe": "Doppelangriff",
+ "merksatz": "m-spiess",
+ "quellen": [
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26, drei Varianten) und Werte in m-spiess.wert.json; Nachprüfung mit Tiefe 22: Spanisch einen Zug vor dem Läuferzug nach a6 Schwarz gut fünf Bauern besser (König nach e7 oder d7), danach Weiß gut sieben Bauern besser, mit dem Turmschach auf h8 ebenso wie mit dem Königszug nach g2; Caro-Kann einen Zug vor dem Springerzug nach h4 ausgeglichen bei fast jedem Zug, danach Schwarz gut sechs Bauern besser; Italienisch einen Zug vor dem Königszug nach f6 Schwarz gut drei Bauern schlechter, danach gut sechs, mit dem Läuferschach ebenso wie mit dem Bauernzug nach b3; mit der Dame auf g8 Damenschach auf f5 gut sieben Bauern für Weiß, Läuferschach auf g5 knapp sechs Bauern für Schwarz"
+  }
+ ],
+ "zeichen": [
+  "Der gegnerische König oder die Dame steht auf einer offenen Linie, Reihe oder Diagonale.",
+  "Dahinter steht auf derselben Linie ein zweiter Stein.",
+  "Dein Turm, dein Läufer oder deine Dame kann diese Linie mit Schach oder Angriff betreten."
+ ],
+ "bedingungen": [
+  {
+   "k": "zwang",
+   "text": "Der vordere Stein muss weichen: Keiner kann deinen Angreifer schlagen, und keiner kann dazwischenziehen. Steht ein Stein bereit, der ihn nimmt, weicht der König gar nicht erst.",
+   "f": "g5 g8 c8"
+  },
+  {
+   "k": "hinten",
+   "text": "Der hintere Stein ist danach nicht gedeckt: Du schlägst ihn, und keiner schlägt zurück. Ist er gedeckt, tauschst du nur.",
+   "f": "a8 c8 a6"
+  }
+ ],
+ "in": [
+  "e-spanisch",
+  "e-caro-kann",
+  "e-slawisch",
+  "e-italienisch"
+ ],
+ "geht": [
+  {
+   "fen": "r3k3/6p1/bp1p4/1p2p2R/2p5/P7/1PPN1Pr1/R4K2 w q - 1 23",
+   "s": "e4 e5 Nf3 Nc6 Bb5 Nf6 d4 Nxd4 Nxd4 exd4 Qxd4 c5 Qd3 a6 e5 Ng4 Qe4 Qg5 Kd1 c4 Qe1 Qf4 Qb4 b6 Qxf8+ Rxf8 Bxf4 axb5 Ke1 f6 h3 fxe5 hxg4 Rxf4 Rxh7 Rxg4 Rh5 Rxg2 Kf1 Bb7 Nd2 d6 a3 Ba6",
+   "aus": "e-spanisch",
+   "m": "Rh8+",
+   "folge": [
+    "Kd7",
+    "Rxa8"
+   ],
+   "warum": "Mit Schach auf h8 zwingt der Turm den König von der achten Reihe, und dahinter fällt der ungedeckte Turm a8."
+  },
+  {
+   "fen": "r4k2/5p1p/1p1P1n2/rPp5/2K4N/P1R1R3/5PP1/8 b - - 2 38",
+   "s": "e4 c6 d3 Nf6 Nc3 g6 e5 Nh5 Bd2 c5 h4 d5 exd6 Qxd6 Be2 Qc6 d4 Qd7 d5 Qd6 Nh3 Qe5 Nb5 Bg4 Ba5 Na6 Bc3 Qxe2+ Qxe2 Bxe2 Kxe2 Bg7 Rad1 Bxc3 bxc3 Rd8 c4 Nf6 a3 O-O Rd3 Ne8 h5 Nac7 Nxa7 Ra8 Nb5 Nxb5 cxb5 gxh5 Re3 Nf6 c4 Rfe8 Rc1 b6 Rcc3 Kf8 Kd3 h4 Ng5 Ra7 Nf3 e6 Nxh4 exd5 cxd5 Rea8 Kc4 Ng8 Nf5 Ra5 d6 Nf6 Nh4",
+   "aus": "e-caro-kann",
+   "m": "Ra4+",
+   "folge": [
+    "Kb3",
+    "Rxh4"
+   ],
+   "warum": "Mit Schach auf a4 vertreibt der schwarze Turm den König von der vierten Reihe, und dahinter fällt der Springer h4."
+  },
+  {
+   "fen": "r1q4r/1pp1b2p/p4k2/7Q/2nPPBn1/2P5/PP3PP1/RN3RK1 w - - 5 18",
+   "s": "e4 e5 Nf3 Nc6 Bc4 Be7 h3 d6 O-O g5 d4 g4 hxg4 Bxg4 c3 a6 Qb3 Na5 Bxf7+ Kf8 Qd1 Kxf7 Nxe5+ dxe5 Qxg4 Nf6 Qf5 Qc8 Qxe5 Nc4 Bf4 Ng4 Qh5+ Kf6",
+   "aus": "e-italienisch",
+   "m": "Bg5+",
+   "folge": [
+    "Kg7",
+    "Bxe7"
+   ],
+   "warum": "Der Läufer gibt auf g5 Schach. Der König weicht, und dahinter fällt der Läufer e7."
+  }
+ ],
+ "gehtNicht": [
+  {
+   "fen": "r1b1k3/6p1/1p1p4/1p2p2R/2p5/P7/1PPN1Pr1/R4K2 w q - 1 23",
+   "s": "e4 e5 Nf3 Nc6 Bb5 Nf6 d4 Nxd4 Nxd4 exd4 Qxd4 c5 Qd3 a6 e5 Ng4 Qe4 Qg5 Kd1 c4 Qe1 Qf4 Qb4 b6 Qxf8+ Rxf8 Bxf4 axb5 Ke1 f6 h3 fxe5 hxg4 Rxf4 Rxh7 Rxg4 Rh5 Rxg2 Kf1 Bb7 Nd2 d6 a3 Bc8",
+   "aus": "e-spanisch",
+   "m": "Rh8+",
+   "folge": [
+    "Ke7",
+    "Rxc8"
+   ],
+   "warum": "Diesmal steht hinter dem König der Läufer c8, und den deckt der Turm a8. Du tauschst nur, und der Turm g2 entkommt mit Schach.",
+   "fehlt": "hinten",
+   "besser": "Kxg2"
+  },
+  {
+   "fen": "r5qr/1pp1b2p/p4k2/7Q/2nPPBn1/2P5/PP3PP1/RN3RK1 w - - 5 18",
+   "s": "e4 e5 Nf3 Nc6 Bc4 Be7 h3 d6 O-O g5 d4 g4 hxg4 Bxg4 c3 a6 Qb3 Na5 Bxf7+ Kf8 Qd1 Kxf7 Nxe5+ dxe5 Qxg4 Nf6 Qf5 Qg8 Qxe5 Nc4 Bf4 Ng4 Qh5+ Kf6",
+   "aus": "e-italienisch",
+   "m": "Bg5+",
+   "folge": [
+    "Qxg5",
+    "Qxg5+"
+   ],
+   "warum": "Hier steht die schwarze Dame auf g8 und schlägt den Läufer auf g5. Der König muss gar nicht weichen.",
+   "fehlt": "zwang",
+   "besser": "Qf5+"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Schach mit Folgen",
+   "fen": "r3k3/6p1/bp1p4/1p2p2R/2p5/P7/1PPN1Pr1/R4K2 w q - 1 23",
+   "z": [
+    "Ein Spieß ist ein Angriff auf einer Linie. Vorn steht ein wertvoller Stein, der weichen muss, und dahinter ein zweiter, der dann fällt.",
+    "Spanisch, dreiundzwanzigster Zug. Ganz links auf der achten Reihe steht der schwarze Turm, weiter rechts auf e8 sein König.",
+    {
+     "q": "Dein Turm kann auf h8 Schach geben. Was steht auf der achten Reihe hinter dem König?",
+     "m": "Rh8+",
+     "t": "Richtig, Schach auf h8. Der König muss die achte Reihe verlassen, und dahinter nimmt dein Turm den Turm a8. Den deckt keiner, denn der Läufer steht auf a6.",
+     "h": "Geh die achte Reihe von h8 bis a8 entlang. Was steht dort, und wer deckt es?",
+     "ok": {
+      "Kxg2": "Auch gut: Der Turm auf g2 ist ungedeckt, und dein König nimmt ihn. Laut Stockfish gewinnt das fast ebenso viel."
+     },
+     "w": {
+      "Rxe5+": [
+       "Auch das ist Schach, doch der Bauer auf d6 schlägt deinen Turm. Danach holst du dir zwar den Turm g2, aber laut Stockfish ist es dann ausgeglichen.",
+       "dxe5 Kxg2 Bb7+"
+      ]
+     },
+     "sonst": "Such ein Schach auf einer Linie, hinter dem König ein ungedeckter Stein steht.",
+     "hk": "E",
+     "karte": true,
+     "a": "h5h8",
+     "f": "a8"
+    },
+    [
+     "Kd7",
+     "Nach d7 weicht der König aus.",
+     {
+      "h": "E",
+      "a": "e8d7"
+     }
+    ],
+    [
+     "Rxa8",
+     "Jetzt fällt der Turm a8.",
+     {
+      "h": "E",
+      "a": "h8a8",
+      "f": "a8"
+     }
+    ],
+    "Einen Zug vorher stand Schwarz laut Stockfish noch klar besser. Erst der Läuferzug nach a6 hat beide Türme ohne Deckung gelassen."
+   ]
+  },
+  {
+   "k": "Ein Läuferfeld Unterschied",
+   "fen": "r1b1k3/6p1/1p1p4/1p2p2R/2p5/P7/1PPN1Pr1/R4K2 w q - 1 23",
+   "z": [
+    "Gleiche Stellung, doch der schwarze Läufer steht auf c8 statt auf a6. Lohnt das Turmschach auch hier?",
+    [
+     "Rh8+??",
+     "Wieder gibt dein Turm auf h8 Schach.",
+     {
+      "h": "E",
+      "a": "h5h8"
+     }
+    ],
+    [
+     "Ke7",
+     "Nach e7 geht der König. Hinter ihm steht jetzt der Läufer c8, und den deckt der Turm a8.",
+     {
+      "h": "E",
+      "a": "e8e7r",
+      "f": "c8 a8"
+     }
+    ],
+    [
+     "Rxc8",
+     "Nimmt dein Turm den Läufer,",
+     {
+      "h": "E",
+      "a": "h8c8"
+     }
+    ],
+    [
+     "Rxf2+",
+     "gibt der schwarze Turm erst selbst Schach.",
+     {
+      "h": "E",
+      "a": "g2f2r"
+     }
+    ],
+    [
+     "Kxf2",
+     "Dein König nimmt ihn,",
+     {
+      "h": "E",
+      "a": "f1f2"
+     }
+    ],
+    [
+     "Rxc8",
+     "und der Turm a8 holt sich deinen Turm.",
+     {
+      "h": "E",
+      "a": "a8c8r"
+     }
+    ],
+    "Vor dem Turmschach sah Stockfish noch einen klaren Gewinn, jetzt ist fast alles weg. Besser nimmt dein König sofort den Turm g2, denn der ist auch hier ungedeckt."
+   ]
+  },
+  {
+   "k": "Auf der Diagonale",
+   "fen": "r1q4r/1pp1b2p/p4k2/7Q/2nPPBn1/2P5/PP3PP1/RN3RK1 w - - 5 18",
+   "z": [
+    "Italienisch, Ungarische Verteidigung, achtzehnter Zug. Auf f6 steht der schwarze König, schräg dahinter auf derselben Diagonale der Läufer e7.",
+    [
+     "Bg5+",
+     "Dein Läufer gibt auf g5 Schach.",
+     {
+      "h": "E",
+      "a": "f4g5",
+      "f": "f6 e7"
+     }
+    ],
+    [
+     "Kg7",
+     "Der König muss weichen, denn keiner kann den Läufer schlagen.",
+     {
+      "h": "E",
+      "a": "f6g7"
+     }
+    ],
+    [
+     "Bxe7",
+     "Jetzt nimmt dein Läufer den Läufer e7.",
+     {
+      "h": "E",
+      "a": "g5e7",
+      "f": "e7"
+     }
+    ],
+    "Laut Stockfish gewinnt hier auch der Bauernzug nach b3, denn Schwarz stand schon schlecht. Der Spieß holt die Figur aber sofort. Hätte Schwarz den König nach g7 statt nach f6 gezogen, wäre der Spieß ausgeblieben."
+   ]
+  },
+  {
+   "k": "Die Dame steht auf g8",
+   "fen": "r5qr/1pp1b2p/p4k2/7Q/2nPPBn1/2P5/PP3PP1/RN3RK1 w - - 5 18",
+   "z": [
+    "Noch einmal diese Stellung, aber die schwarze Dame steht auf g8 statt auf c8.",
+    {
+     "q": "Wieder steht der König auf f6 vor dem Läufer e7. Lohnt das Läuferschach auf g5 noch, oder gibt es Besseres?",
+     "m": "Qf5+",
+     "t": "Gib mit der Dame auf f5 Schach. Von g8 aus deckt die schwarze Dame f5 nicht mehr. Weichen muss der König nach g7, und deine Dame nimmt den Springer g4 mit Schach.",
+     "h": "Kann ein schwarzer Stein deinen Läufer auf g5 schlagen?",
+     "ok": {
+      "Nd2": "Auch stark: Dein Springer bietet zuerst den Tausch auf d2 an, und das Damenschach auf f5 folgt danach."
+     },
+     "w": {
+      "Bg5+": [
+       "Die Dame auf g8 schlägt deinen Läufer. Nimmst du mit der Dame zurück, schlägt der König, und dir fehlt eine Figur.",
+       "Qxg5 Qxg5+ Kxg5"
+      ]
+     },
+     "sonst": "Stockfish findet Stärkeres. Prüf zuerst, ob ein schwarzer Stein dein Schach einfach schlagen kann, und such dann eines, das keiner nehmen kann.",
+     "hk": "E",
+     "karte": true,
+     "a": "h5f5",
+     "f": "g8 g5"
+    },
+    [
+     "Kg7",
+     "Nach g7 flieht der König.",
+     {
+      "h": "E",
+      "a": "f6g7"
+     }
+    ],
+    [
+     "Qxg4+",
+     "Mit Schach holt sich deine Dame den Springer.",
+     {
+      "h": "E",
+      "a": "f5g4",
+      "f": "g4"
+     }
+    ],
+    "Ein Spieß braucht einen Angreifer, den keiner schlagen kann. Steht ein Stein bereit, der ihn nimmt, weicht der König gar nicht erst."
+   ]
+  },
+  {
+   "k": "Der Spieß trifft dich",
+   "fen": "r4k2/5p1p/1p1P1n2/rPp2N2/2K5/P1R1R3/5PP1/8 w - - 1 38",
+   "z": [
+    "Caro-Kann, achtunddreißigster Zug. Diesmal droht der Spieß dir selbst. Dein König hat c4 betreten, und von a5 aus kann der schwarze Turm auf der vierten Reihe Schach geben.",
+    [
+     "Nh4??",
+     "Dein Springer zieht von f5 nach h4, auf dieselbe Reihe wie dein König.",
+     {
+      "h": "E",
+      "a": "f5h4"
+     }
+    ],
+    [
+     "Ra4+",
+     "Prompt kommt das Turmschach auf a4.",
+     {
+      "h": "E",
+      "a": "a5a4r",
+      "f": "c4 h4"
+     }
+    ],
+    [
+     "Kb3",
+     "Dein König muss die Reihe verlassen.",
+     {
+      "h": "E",
+      "a": "c4b3"
+     }
+    ],
+    [
+     "Rxh4",
+     "Und der Turm nimmt den Springer h4.",
+     {
+      "h": "E",
+      "a": "a4h4r",
+      "f": "h4"
+     }
+    ],
+    "Vorher war es laut Stockfish ausgeglichen, jetzt fehlt dir eine Figur. Stell keine ungedeckte Figur auf die Linie deines Königs, wenn der Gegner dort Schach geben kann."
+   ]
+  },
+  {
+   "k": "Was Schwarz vorher tut",
+   "art": "abweichung",
+   "fen": "r3k3/1b4p1/1p1p4/1p2p2R/2p5/P7/1PPN1Pr1/R4K2 b q - 0 22",
+   "z": [
+    [
+     "Ke7",
+     "Statt den Läufer wegzuziehen, verlässt der schwarze König die achte Reihe. Der Läufer bleibt auf b7 und deckt den Turm a8 und den Turm g2. Schwarz bleibt so laut Stockfish klar im Vorteil.",
+     {
+      "h": "E",
+      "a": "e8e7",
+      "f": "a8 g2"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "r3k3/6p1/bp1p4/1p2p2R/2p5/P7/1PPN1Pr1/R4K2 w q - 1 23",
+   "z": [
+    "Bevor du auf einer Linie Schach gibst, prüfst du drei Dinge.",
+    [
+     "",
+     "Erstens: Steht hinter dem König oder der Dame ein zweiter Stein auf derselben Linie?",
+     {
+      "a": "h8a8",
+      "f": "e8 a8"
+     }
+    ],
+    [
+     "",
+     "Zweitens: Muss der vordere Stein weichen? Kann keiner deinen Angreifer schlagen oder dazwischenziehen?",
+     {
+      "f": "h8"
+     }
+    ],
+    [
+     "",
+     "Drittens: Ist der hintere Stein ungedeckt? Sonst tauschst du nur.",
+     {
+      "f": "a8"
+     }
+    ],
+    "Bei einem Nein suchst du einen anderen Zug. Umgekehrt gilt: Steht dein eigener König auf einer offenen Linie, stell keine ungedeckte Figur dahinter."
+   ]
+  }
+ ],
+ "ueben": [],
+ "kurzfassung": [
+  1,
+  2,
+  7
+ ]
+}
