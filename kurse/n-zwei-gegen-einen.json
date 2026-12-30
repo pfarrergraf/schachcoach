@@ -43,7 +43,7 @@
        "gxf4+"
       ]
      },
-     "sonst": "Damit verschenkst du den Gewinn. Dein König muss jetzt Kurs auf die Mitte nehmen, damit er später den Vorstoß des f-Bauern decken kann.",
+     "sonst": "Damit verschenkst du den Gewinn. Auf h3 steht dein König ungünstig, und Schwarz hält mit genauem Spiel das Remis.",
      "hk": "T",
      "karte": true
     },
@@ -144,7 +144,7 @@
      "w": {
       "g4": "Auch der Doppelschritt nach g4 gibt den Zug ab. Er verbraucht aber beide Schritte auf einmal, und damit hält Schwarz das Remis."
      },
-     "sonst": "Damit verschenkst du den Gewinn. Ein Königszug zurück oder zur Seite gibt die Gegenüberstellung auf, und Schwarz hält remis.",
+     "sonst": "Damit verschenkst du den Gewinn. Nach einem Rückzug des Königs auf die dritte Reihe oder dem Schritt nach e4 hält Schwarz das Remis.",
      "hk": "T",
      "karte": true,
      "muster": [

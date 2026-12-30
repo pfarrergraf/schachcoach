@@ -301,6 +301,7 @@ Neue Lesebefunde in /mnt/c/ai/Schachcoach/handoff/answers/ke.md gehen vor. Sonst
 - Tests in `tests/kurse-serie-b.test.mjs`: IDS ergänzt, zwei eigene Tests (Brettaussagen: Schlagen mit Schach nach f4, Gegenüberstellung und gesperrtes e4, ungedecktes f4+, gedeckter Bruch, nach g4 nur noch f4+ als Bauernzug, nach g3 nur Königszüge und g4 frei, Gegenüberstellung auf g4/g5, h7 bewacht g8, Übung bis Matt; zweiter Test gegen Zuglisten, Werte, KN.6-Fehler und Baum). Eigene Datei 40/40, 0 Skips. Kursprüfung gut (24 Schritte, 4 Fragen), einziger Hinweis fehlender Merkspruch.
 - Sichtprüfung 390×800 hell/dunkel auf Port 8995: 36 Bilder „alles sichtbar“ (`/tmp/ke-r64/sicht2.log`, Bilder `/tmp/kurse-serie-e-sicht/n-zwei-gegen-einen/`). Das Sichtskript liest die Vertiefungsstufe jetzt aus dem Kurs (`/tmp/ke-r64/sicht-endspiel.mjs`); der erste Lauf scheiterte nur an der fest eingetragenen Stufe 1800.
 - Exaktes Spur-Gate: `node --test tests/*.test.mjs` 2168 Tests, 2167 bestanden, 0 Fehler, 1 Skip (fremd); `node tools/check.mjs` grün (144 Lektionen, 3 Hinweise). Logs `/tmp/ke-r64/gate-tests.log`, `gate-check.log`. Keine Shared Files geändert.
+- Nachbesserung (zweiter Commit): Zwei sonst-Texte stellten eine Regel auf, die ein ok-Zug widerlegt (Start: „Kurs auf die Mitte“ trotz Kh2; aufgesparter Schritt: „Königszug zur Seite hält remis“ trotz Kg4). Jetzt nur noch über die tatsächlichen Remiszüge (h3; Rückzug auf die dritte Reihe oder e4). Gate danach erneut grün: 2168/0/1 Skip, check grün (`/tmp/ke-r64/gate-tests2.log`, `gate-check2.log`).
 
 ### Sprüche · Runde 64
 
