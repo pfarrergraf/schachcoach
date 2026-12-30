@@ -3,6 +3,7 @@
 // (node tools/kurs-tb.mjs --serie); fehlt die Ablage, laufen die Tablebase-Tests nicht.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE} from '../tools/kurs-tb.mjs';
+import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
 const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
@@ -17,6 +18,31 @@ function tb(id){const A=ablage(id);if(!A?.stellungen)return null;const S={...A.s
 const TB=Object.fromEntries(IDS.map(id=>[id,tb(id)])),ohneTB=IDS.some(id=>!TB[id])&&'externe Tablebase-Ablage fehlt: '+path.join(TB_ABLAGE,'serie')
  ||IDS.some(id=>K[id].teile.some(T=>T.fen&&!ablage(id)?.stellungen?.[Ku.epd(T.fen)])&&!ablage(id,'zusatz'))&&'Zusatz-Belege fehlen: node tests/kurse-serie-b-zusatz.mjs <id>';
 const weiss=(fen,t)=>fen.split(' ')[1]=='w'?t.tb:{win:'loss',loss:'win',draw:'draw'}[t.tb];
+
+// ke-tempo1: Der aufgesparte Zug wird erklärt; die zweite Frage prüft danach
+// die Rettung des angegriffenen Freibauern statt die Erklärung zu wiederholen.
+test('Reservetempo: offene Einstiegsfrage, Zugzwang erklärt, zweite Frage am angegriffenen Bauern',()=>{
+ const k=K['n-reserve-tempo'],B=Ku.bilder(k),F=B.filter(b=>b.frage);
+ assert.equal(F.length,2);
+ assert.equal(Ku.epd(F[0].frage.fen),Ku.epd(k.fen));
+ assert.doesNotMatch(k.teile[0].z[0]+' '+F[0].frage.q,/h3|zwei einzelne|zweiten Zug|Doppelschritt.*verliert/);
+ const h4=B.find(b=>b.zug?.san=='h4'&&b.haupt);assert.match(h4.text,/Zugzwang/);assert.ok(!h4.frage);
+ const Q=F[1].frage;assert.equal(Ku.epd(Q.fen),'8/8/3K4/7p/3Pk2P/8/8/8 w - -');
+ assert.equal(Q.m,'d5');assert.deepEqual(Object.keys(Q.ok),['Kc5']);
+ const schwarz=new Chess(Q.fen.replace(' w ',' b '));
+ assert.ok(schwarz.moves({verbose:true}).some(m=>m.from=='e4'&&m.to=='d4'&&m.captured=='p'));
+ // Jeder andere Königszug lässt den Bauern auf d4 tatsächlich ungedeckt.
+ for(const s of new Chess(Q.fen).moves().filter(s=>![Q.m,...Object.keys(Q.ok)].includes(s))){
+  const c=new Chess(Q.fen);c.move(s);assert.ok(c.moves().includes('Kxd4'),s+': d4 muss schlagbar sein')}
+ assert.equal(k.ueben[0].ziel,'umwandlung');assert.doesNotMatch(k.ueben[0].text,/matt/i);
+ const c=new Chess(k.fen);let n=0;
+ for(const b of B.filter(b=>b.haupt&&b.zug)){
+  const m=c.move(b.zug.san);if(m.color==k.seite)n++;
+  const ende=uebungEnde(k.ueben[0],c,n,m);
+  if(m.promotion){assert.equal(ende.bestanden,true);assert.ok(!c.isCheckmate());break}
+  assert.equal(ende,null,'Übung läuft bis zur Umwandlung weiter');
+ }
+});
 
 test('Paket B: Prüfung ohne Fehler, Werte vollständig, nur erwartete Hinweise',()=>{
  for(const id of IDS){assert.deepEqual(Ku.pruefe(K[id],{wert:W[id],buch}),[],id);

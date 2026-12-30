@@ -23,7 +23,7 @@
   {
    "k": "Ein Schritt ist mehr wert als zwei",
    "z": [
-    "Der Doppelschritt sieht schneller aus. Hier verliert er sogar: Du brauchst zwei einzelne Bauernzüge, um Schwarz zum Ausweichen zu zwingen.",
+    "Beide Könige sind an die d-Bauern gebunden. Dein h-Bauer steht noch auf seiner Ausgangsreihe. Wie nutzt du das?",
     [
      "",
      "Dein König greift den Bauern auf d5 an. Der schwarze König deckt ihn von e4 aus. Dein Bauer auf h2 hat noch die Wahl zwischen einem und zwei Feldern.",
@@ -33,17 +33,17 @@
      }
     ],
     {
-     "q": "Die Könige halten sich am d-Bauern fest. Wie bewahrst du dir mit dem h-Bauern einen zweiten Zug?",
+     "q": "Beide Könige können nicht weg. Welcher Bauernzug gewinnt?",
      "m": "h3",
-     "t": "Nur ein Feld nach vorn. So bleibt dir der Schritt nach h4 für später. Der schwarze König darf die Deckung von d5 noch nicht aufgeben.",
+     "t": "Nur ein Feld nach vorn. So bleibt dir der Schritt nach h4 für später. Schwarz hat noch einen Bauernzug, sein König muss d5 noch nicht aufgeben.",
      "h": "Teile den möglichen Doppelschritt in zwei einzelne Züge auf.",
      "w": {
       "h4": [
-       "Du verbrauchst beide Schritte auf einmal. Schwarz antwortet mit dem Bauern nach h5. Beide h-Bauern stehen fest, und dein König muss ausweichen. Nach König b5 schlägt Schwarz auf d4; bei bester Gegenwehr verlierst du.",
+       "Du verbrauchst beide Schritte auf einmal. Schwarz antwortet mit dem Bauern nach h5. Beide h-Bauern stehen fest, und dein König muss ausweichen. Nach König b5 schlägt Schwarz auf d4. Spielt Schwarz genau, verlierst du.",
        "h5 Kb5 Kxd4 Ka4"
       ]
      },
-     "sonst": "Dein König muss die Stellung halten. Nur der kleine Bauernschritt erhält hier den Gewinn.",
+     "sonst": "Dein König deckt d4. Geht er weg, schlägt Schwarz den Bauern und gewinnt. Nur der kleine Bauernschritt erhält hier den Gewinn.",
      "hk": "T",
      "karte": true,
      "a": "h2h3",
@@ -56,25 +56,23 @@
    "z": [
     [
      "h5",
-     "Schwarz zieht seinen Bauern nach h5. Er hofft, deine Bauern festzulegen, während sein König d5 weiter deckt.",
+     "Schwarz zieht seinen Bauern nach h5. Es ist sein letzter Bauernzug. Jetzt bist du wieder am Zug.",
      {
       "h": "T"
      }
     ],
-    {
-     "q": "Schwarz hat den Bauern auf h5 gestellt. Mit welchem Zug zwingst du jetzt seinen König, die Deckung von d5 aufzugeben?",
-     "m": "h4",
-     "t": "Jetzt passt der zweite Schritt. Die h-Bauern stehen sich gegenüber und können nicht mehr ziehen. Schwarz muss nun mit seinem König ausweichen. Danach kannst du den Bauern auf d5 schlagen.",
-     "h": "Dein König bleibt auf c5. Verbrauche jetzt den aufgesparten Bauernzug.",
-     "sonst": "Weicht dein König aus, statt den Bauern vorzuschieben, gibst du den Gewinn her und verlierst bei bestem Spiel.",
-     "hk": "T",
-     "karte": true,
-     "a": "h3h4",
-     "f": "d5 e4"
-    },
+    [
+     "h4",
+     "Jetzt passt der zweite Schritt. Die h-Bauern stehen fest. Schwarz ist im Zugzwang: Er muss seinen König bewegen und die Deckung von d5 aufgeben.",
+     {
+      "h": "T",
+      "a": "h3h4",
+      "f": "d5 e4"
+     }
+    ],
     [
      "Kf4",
-     "Der schwarze König weicht nach f4. Nun ist der Bauer auf d5 nicht mehr gedeckt.",
+     "Der schwarze König weicht nach f4. Nun ist der Bauer auf d5 nicht mehr gedeckt. Schwarz hofft, später deinen h-Bauern zu schlagen.",
      {
       "h": "T"
      }
@@ -94,16 +92,30 @@
    "z": [
     [
      "Kf5 Kd6 Ke4",
-     "Schwarz kommt wieder näher. Dein König geht vor den Freibauern und hält dessen Weg frei.",
+     "Dein König geht nach d6 und nimmt dem schwarzen König die Felder e5 und e6. Schwarz greift von e4 aus deinen Bauern auf d4 an.",
      {
       "h": "TTT"
      }
     ],
+    {
+     "q": "Schwarz greift deinen Freibauern von e4 aus an. Wie bringst du ihn sofort in Sicherheit?",
+     "m": "d5",
+     "t": "Der Bauer zieht aus dem Angriff nach d5. Dein König auf d6 deckt ihn dort.",
+     "h": "Prüfe, welches Feld dein König unmittelbar vor dem Bauern schützt.",
+     "ok": {
+      "Kc5": "Dein König deckt d4 von c5 aus. Das gewinnt ebenfalls, doch der Bauer kommt noch nicht voran."
+     },
+     "sonst": "Ohne Deckung für d4 oder den Bauernvorstoß bleibt nur remis, weil Schwarz deinen Freibauern schlagen kann.",
+     "hk": "T",
+     "karte": true,
+     "a": "d4d5",
+     "f": "d5 d6 e4"
+    },
     [
-     "d5 Kf5 Kc6",
-     "Du schiebst den Bauern nach d5. Dein König tritt nach c6 zur Seite und deckt den nächsten Schritt nach d6.",
+     "Kf5 Kc6",
+     "Dein König tritt nach c6 zur Seite und deckt den nächsten Schritt nach d6.",
      {
-      "h": "TTT",
+      "h": "TT",
       "a": "d5d6",
       "f": "c6 d6"
      }
@@ -117,7 +129,7 @@
     ],
     [
      "d7 Kg3 d8=Q",
-     "Der d-Bauer erreicht d8 und wird zur Dame. Der schwarze König steht noch auf g3 und kommt zu spät.",
+     "Der d-Bauer erreicht d8 und wird zur Dame. Der schwarze h-Bauer kommt zu spät.",
      {
       "h": "TTT",
       "f": "d8 g3"
@@ -151,7 +163,7 @@
       "h": "TTTTTTTT"
      }
     ],
-    "Der kleine Schritt nach h3 hat die Königsstellung entschieden. Danach wurde aus dem gewonnenen Bauern eine Dame und schließlich Matt."
+    "Der kleine Schritt nach h3 hat den Zugzwang entschieden. Danach wurde aus dem gewonnenen Bauern eine Dame und schließlich Matt."
    ]
   }
  ],
@@ -165,8 +177,8 @@
   {
    "fen": "8/8/7p/2Kp4/3Pk3/8/7P/8 w - - 0 1",
    "seite": "w",
-   "ziel": "matt",
-   "text": "Jetzt du: Spare den zweiten Bauernzug auf, gewinne den d-Bauern und setze gegen die beste Verteidigung matt.",
+   "ziel": "umwandlung",
+   "text": "Jetzt du: Spare den zweiten Bauernzug auf, gewinne den d-Bauern und bringe deinen Freibauern gegen die beste Verteidigung zur Umwandlung.",
    "baum": {
     "8/8/7p/2Kp4/3Pk3/7P/8/8 b - -": [
      "h5"
