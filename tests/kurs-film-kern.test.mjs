@@ -2,9 +2,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {bilder} from '../kurse.js';
+import {bilder,wertVon} from '../kurse.js';
 import {kapitelmarken} from '../tools/kurs-meta.mjs';
-import {kursbilder,drehplan,stattafel,statpfeile,STATFARBEN,dauerHinweis,kursdaten,argumente,serienauftraege,serie,standbildzeiten,serienkennung,filmuebersicht,mainstand,tonblob,stilleAus,tonbefund,tonpruefung} from '../tools/kurs-film.mjs';
+import {filmwert,kursbilder,drehplan,stattafel,statpfeile,STATFARBEN,dauerHinweis,kursdaten,argumente,serienauftraege,serie,standbildzeiten,serienkennung,filmuebersicht,mainstand,tonblob,stilleAus,tonbefund,tonpruefung} from '../tools/kurs-film.mjs';
 
 const lies=n=>JSON.parse(fs.readFileSync(new URL('../kurse/'+n,import.meta.url)));
 const K=lies('probe-e.json'),W=lies('probe-e.wert.json'),daten=kursdaten(K);
@@ -254,4 +254,25 @@ test('Tonprüfung: Tonspur, Ton- gleich Bildlänge, längste Stille, jede gespro
    assert.equal(marke.pruefung.ok,false);assert.equal(marke.pruefung.tonspur,true);
   }finally{fs.rmSync(film,{recursive:true,force:true})}
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
+});
+
+test('kf-film8: Bewertung ohne Schachzeichen, „M8“ an der Leiste, Klartext für die Zugzeile, Tablebase-Gewinn ohne Zahl',()=>{
+ const start='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',matt='rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3';
+ assert.deepEqual(filmwert(1e4-80,start),{t:'M8',p:100,klar:'Weiß setzt in 8 Zügen matt'});
+ assert.deepEqual(filmwert(1e4-120,start),{t:'M12',p:100,klar:'Weiß setzt in 12 Zügen matt'});
+ assert.deepEqual(filmwert(-(1e4-10),start),{t:'M1',p:0,klar:'Schwarz setzt in 1 Zug matt'});
+ assert.deepEqual(filmwert(-1e4,matt),{t:'Matt',p:0});
+ assert.deepEqual(filmwert(1e4,start),{t:'Sieg',p:100,klar:'Weiß gewinnt (Endspieldatenbank)'});
+ assert.deepEqual(filmwert(-1e4,start),{t:'Sieg',p:0,klar:'Schwarz gewinnt (Endspieldatenbank)'});
+ assert.equal(filmwert(130,start).t,'+1,3');assert.equal(filmwert(130,start).klar,undefined);assert.equal(filmwert(0,start).t,'0,0');
+ // Echte Kurse in beiden Formaten: nirgends „#“; London hat Engine-Matt, Lucena Tablebase-Gewinn; offene Fragen ohne Leiste und Klartext.
+ const ids=JSON.parse(fs.readFileSync(new URL('../kurse/index.json',import.meta.url))).map(e=>e.id??e).filter(id=>fs.existsSync(new URL('../kurse/'+id+'.wert.json',import.meta.url)));
+ assert.ok(ids.includes('e-london')&&ids.includes('n-lucena'));
+ const t=new Set;
+ for(const id of ids){const L=lies(id+'.json'),WL=lies(id+'.wert.json');
+  for(const format of ['quer','hoch'])for(const s of kursbilder(L,WL,{...kursdaten(L),format})){
+   if(!s.wert)continue;assert.ok(!s.wert.t.includes('#'),id+': '+s.wert.t);if(Math.abs(wertVon(WL,s.fen))>9000)assert.match(s.wert.t,/^(M\d+|Matt|Sieg)$/,id);t.add(id+':'+s.wert.t.replace(/\d+/,'N'))}}
+ assert.ok(t.has('e-london:MN')&&t.has('n-lucena:Sieg'),[...t].join());
+ const L=lies('e-london.json'),fragen=drehplan(kursbilder(L,lies('e-london.wert.json'),kursdaten(L))).szenen.filter(s=>s.phase==='frage');
+ assert.ok(fragen.length>0&&fragen.every(s=>s.wert===null));
 });
