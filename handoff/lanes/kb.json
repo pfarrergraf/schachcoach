@@ -1,7 +1,6 @@
 {
   "lane": "kb",
-  "ready": "9b9a47f8",
-  "ready_base": "b43bbaad",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -21,10 +20,10 @@
     "kf/Integrator: e-italienisch nach kb-ital6 (9b9a47f8, nach dem Merge 0e1cfe2e nachgeholt): drei Sätze geändert – Falle Df3 Bilanz 'vorn' statt 'klar vorn'; Läuferpaar-Teil: Schritt nach b4 endet mit 'Doch der schwarze Bauer ist bis b4 gelaufen und greift deinen Bauern auf c3 an.', neuer Satz 'Darum schlägst du als Nächstes zuerst auf b4. …', Schlusssatz ohne a-Linie. Ein Schritt mehr (Nummern ab 'Was du mitnimmst' +1); Stimmen dieser Sätze und Links aus kurs-meta neu."
   ],
   "questions": [],
-  "next": "ready 9b9a47f8 = e-italienisch nach kb-ital6 auf main b43bbaad, Spur-Gate grün (1898 pass, check ok); nur bei neuer Merge-Notiz nachsehen. Zuerst handoff/answers/kb.md auf Antworten nach kb-ital6 (07:52) prüfen. Dann e-caro-kann R1 – genau wie zuvor geplant: Gerüst kurse/e-caro-kann.json mit Teilen 1–4 (Einstieg 'Wer steht besser?' nach 3.Sc3 dxe4 4.Sxe4 Sf6 5.Sg5 h6 6.Sxf7 Kxf7 als Ratesatz; 'Die Antwort auf e4' q c6, q d5; 'Der Läufer kommt vor e6 heraus' q Lf5; 'Weiß tauscht den Läufer' q Lxd3), Format wie kurse/e-italienisch.json (seite 'b', gruppe 'Caro-Kann (Schwarz)', merksatz 'e-caro-kann', stand 'entwurf'), dazu tests/kurse-serie-e-caro-kann.test.mjs nach Vorlage tests/kurse-serie-e-italienisch.test.mjs (b.frage.seite 'b', Hinweisfilter 'kein Verweis auf ein Muster'; Bedingungen, die erst mit dem ganzen Kurs gelten, vorerst weglassen). Vorher prüfen, ob andere Tests über alle kurse/*.json laufen (z. B. tests/stimme-kurse.test.mjs, kurs-pruef in tools/check.mjs) und mit einem halben Kurs rot werden; dann Teile so vollständig anlegen, dass sie grün bleiben. Werte: nice -n 15 env STOCKFISH=/home/benjamin_graf/.local/bin/stockfish node tools/kurs-pruef.mjs e-caro-kann --wert. Durchsicht später KURS=e-caro-kann GROESSEN=390x800 node tests/kurse-serie-e-sicht.mjs (Server python3 -m http.server 9000 --bind 127.0.0.1). ready erst, wenn der Kurs ganz ist (R5). KB.5 erst abhaken, wenn alle sieben Kurse liegen. Offener Punkt e-italienisch: Schlussteil 'So gewinnst du daraus' (Kandidat 32...Lxb4/Sxb4).",
+  "next": "e-caro-kann R2 (R1 liegt als Commit auf kb, ready bleibt null bis R5). Zuerst handoff/answers/kb.md auf Neues nach kb-ital6 (07:52) prüfen. Dann Teile 5–7 in kurse/e-caro-kann.json genau nach lanes/status/kb.md 'Nächster Schritt' / 'KB.5 Schritt 3' (Hebel c5 mit ok Da6, Bauer zurückholen Sxc5 und h5, Feld e4 mit Sxc3 – vorher Stockfish Tiefe 26). Im Test tests/kurse-serie-e-caro-kann.test.mjs die Liste UNFERTIG anpassen (Zugnummer des Filmendes). Werte: nice -n 15 env STOCKFISH=/home/benjamin_graf/.local/bin/stockfish KURS_SEKUNDEN=5 node tools/kurs-pruef.mjs e-caro-kann --wert. Takt: R3 Etappen ab Zug 21 + Schluss 'Was du mitnimmst'; R4 Vertiefungen A–C, beide Fallen, Partie Carlsen–Rapport, Tafeln (nur in Vertiefungen, Film zu kurz bis Minute zwei); R5 'So gewinnst du daraus', Übungen, kurzfassung, Durchsicht 390x800, UNFERTIG leer, ready. KB.5 erst abhaken, wenn alle sieben Kurse liegen. Offener Punkt e-italienisch: Schlussteil 'So gewinnst du daraus' (Eigentümer entscheidet).",
   "round": {
-    "turns": 16,
-    "minutes": 12,
+    "turns": 30,
+    "minutes": 30,
     "account": "c1"
   }
 }

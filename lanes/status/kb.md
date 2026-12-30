@@ -259,6 +259,12 @@ der Teil zeigt dann den Weg dahin. Musterverweise (m-f7-f2, m-opfer-e6-f7) **nic
 Sf3 32 % (n 7556), bei GM d4 76 % (n 1050) – Pointe: je stärker, desto öfter d4; Vereinsspieler weichen fast jedes dritte Mal
 mit dem Springer aus. (2) nach 3.e5: Lf5 58 % auf 1400 (n 1579), c5 32 % – Pointe: beide Antworten sind gesund, die Mehrheit
 nimmt den Läufer heraus. (Keine Tafel zu h4 nach 3…Lf5: ein Satz „wird hier nicht behandelt“ wäre ein Satz über den Kurs selbst.)
+**Nachtrag R1 (08:36)**: An der Stellung selbst geht keine Tafel: `kurs-film --plan` setzt den Zug nach e5 auf rund 86 s,
+den Tausch auf d3 auf rund 117 s; `kurse/stufen.json` führt im Hauptweg nur Stellungen bis zum dritten schwarzen Zug. In R4
+entscheiden: (a) eine Tafel mit `stat:'<epd nach 3.e5>'` (EPD statt true, wie Tafel 2 in e-italienisch) am Anfang von Teil 5,
+der nach R2 hinter Minute zwei liegt – vorher mit `kurs-film --plan` und der Durchsicht prüfen, wie eine Tafel wirkt, deren
+Stellung nicht auf dem Brett steht; der Serientest prüft dann wie bei e-italienisch t0 ≥ 120 s; oder (b) beide Tafeln in die
+Vertiefungen ((1) in (B) nach 1.e4 c6) und das als Abweichung vom Plan im Status und an den Integrator melden.
 
 **Übungen (2)**: `kurse.js:262` verlangt, dass `seite` am Zug ist → Schwarz am Zug: (1) Planstellung nach 20.a4 (vor Tc8),
 `ziel:'remis'`, `zuege:15`, Wert |cp| < 60; (2) Falle nach 6.Sxf7 (Schwarz am Zug, Kxf7 gewinnt eine Figur), Wert aus Sicht
@@ -277,20 +283,19 @@ und Schluss 11; R4 Vertiefungen A–C und Falle; R5 „So gewinnst du daraus“ 
 
 ## Nächster Schritt
 
-**08:15 kb-ital6 nachgeholt (9b9a47f8)**: 0e1cfe2e lag um 08:03 auf main, aber ohne die zwei Textstellen aus kb-ital6 (07:52,
-in der Runde davor übersehen). Jetzt berichtigt: (1) Falle „Die Dame eilt nach f3“, Bilanz „Stockfish sieht Schwarz vorn“ statt
-„klar vorn“. (2) „Das Läuferpaar wird geteilt“: Schritt nach b4 nennt den Angriff auf c3 (Pfeil b4→c3), danach neuer Satz
-„Darum schlägst du als Nächstes zuerst auf b4. Ziehst du stattdessen den Turm nach d7, läuft der schwarze Bauer bis c2, und
-Stockfish sieht Schwarz rund einen Bauern vorn.“ Stockfish Tiefe 24 nach b4: cxb4 +0,09, Se4 +0,01, Tc1 −0,26, Td7 −0,97.
-`cxb4` steht als Satz, nicht als Zug, weil der Hauptweg laut Serientest genau die Folge von ke bis Zug 30 ist. Der Nebensatz
-„und dein Turm will auf die offene a-Linie“ ist gestrichen (nach cxb4 steht der schwarze Turm auf a8, die Linie gehört nicht
-dir). Ein Schritt mehr: Schrittnummern ab dem Teil „Was du mitnimmst“ um eins verschoben. Spur-Gate grün (1898 pass, check
-ok). `ready` = 9b9a47f8. Stimmen für die drei geänderten Sätze neu (Wiring kf).
+**08:36 e-caro-kann R1 fertig (Commit `feat(kb): e-caro-kann R1 …`)**: `kurse/e-caro-kann.json` mit Teil 1 „Wer steht besser?“
+(Stellung nach Sxf7 Kxf7, Stockfish −2,14 aus Sicht von Weiß), Teil 2 „Die Antwort auf e4“ (Fragen c6 mit ok e6, d5), Teil 3
+„Der Läufer kommt vor e6 heraus“ (Frage Lf5 mit ok c5), Teil 4 „Weiß tauscht den Läufer“ (Frage Lxd3 mit ok Lg6 und Se7), alle
+vier Fragen als Karte; `kurse/e-caro-kann.wert.json` (17 Stellungen) und `tests/kurse-serie-e-caro-kann.test.mjs`. Im Test
+steht die Liste `UNFERTIG`: genau die Meldungen des halben Kurses (Fehler „Hauptfilm endet vor Zug 30“, Hinweise Merkspruch,
+zwei Fallen, Muster, Statistik, Partie). Jede Runde kürzt sie; in R5 ist sie leer. Kein Gate-Test läuft `pruefe` über alle
+Kursdateien (geprüft), darum bleibt das Gate mit dem halben Kurs grün. Der Kurs steht nicht in `kurse/index.json` (App zeigt ihn
+nicht). Spur-Gate grün (1908 pass, check ok). `ready` = null (9b9a47f8 ist gemergt, 18ed5d2d), bis der Kurs ganz ist.
 
-**e-caro-kann (Freigabe kb-weiter5)**: Plan und Hauptweg stehen oben unter „KB.5 Schritt 3“. Nächste Runde R1: Gerüst
-`kurse/e-caro-kann.json` mit den Teilen 1–4 (Einstieg „Wer steht besser?“ nach Sxf7 Kxf7, „Die Antwort auf e4“, „Der Läufer
-kommt vor e6 heraus“, „Weiß tauscht den Läufer“) und `tests/kurse-serie-e-caro-kann.test.mjs` (Vorlage
-`tests/kurse-serie-e-italienisch.test.mjs`; was erst mit allen Teilen gilt – Fragenzahl, Fallen, Übungen, Dauer – vorerst als
-`todo` markieren oder weglassen und in R5 scharf schalten). `node tools/kurs-pruef.mjs e-caro-kann` darf nur bekannte
-Hinweise zur Unvollständigkeit zeigen; dann Spur-Gate. `ready` erst, wenn der Kurs ganz ist (R5); bis dahin bleibt `ready`
-auf 9b9a47f8, solange der nicht gemergt ist.
+**Nächste Runde R2**: Teile 5–7 nach dem Plan oben: „Der Hebel gegen die Kette“ (6…Da5+ als Schritt, 7.Sbd2, Frage 7…c5 mit ok
+Da6 samt Warum, 8.0-0 Sd7 9.dxc5 Se7), „Den Bauern zurückholen“ (10.Sb3 Da4 11.Sbd4 Sg6 12.b3 Da5 13.c3, Frage 13…Sxc5; 14.De2
+Se4 15.h4, Frage 15…h5), „Das Feld e4“ (16.Sg5, Frage 16…Sxc3 – vorher Stockfish Tiefe 26: trägt Sxc3, sonst Frage 14…Se4;
+17.Dc2 Se4 18.Sxe4 dxe4 19.Dxe4 Da6 20.a4 Tc8). Plan-Frage 2 (18…dxe4, Fehlzug Db6) bewusst nur als Schritt (Pflicht-Rückschlag,
+Begründung oben unter Teil 7) – im Test ausdrücklich ausnehmen, wenn die Plan-Fragen geprüft werden. Danach in `UNFERTIG` die
+Zugnummer anpassen (Hauptfilm bis Zug 20), Werte mit `nice -n 15 env STOCKFISH=/home/benjamin_graf/.local/bin/stockfish
+KURS_SEKUNDEN=5 node tools/kurs-pruef.mjs e-caro-kann --wert`, Spur-Gate.

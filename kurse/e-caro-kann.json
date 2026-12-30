@@ -1,0 +1,68 @@
+{
+ "v": 1,
+ "id": "e-caro-kann",
+ "art": "eroeffnung",
+ "rang": 3,
+ "stufe": 1400,
+ "stand": "entwurf",
+ "titel": "Caro-Kann: der Läufer kommt vor e6 heraus",
+ "kurz": "Bauer nach c6 und d5, der helle Läufer nach f5 vor dem Bauern nach e6, dann der Hebel c5 gegen die weiße Bauernkette",
+ "seite": "b",
+ "gruppe": "Caro-Kann (Schwarz)",
+ "merksatz": "e-caro-kann",
+ "quellen": [
+  {
+   "k": "buch",
+   "art": "buch",
+   "text": "Eröffnungslinien der App (linien.json, Linien carovor-h und carovor-v5), zusammengestellt in kurse/plan/eroeffnungen.json"
+  },
+  {
+   "k": "stufen",
+   "art": "statistik",
+   "text": "Lichess-Partien nach Stufen (kurse/stufen.json)."
+  },
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026), Werte in e-caro-kann.wert.json"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Wer steht besser?",
+   "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7 Kxf7",
+   "z": [
+    ["", "Weiß hat gerade mit dem Springer auf f7 geschlagen, dein König hat zurückgeschlagen und steht jetzt selbst auf f7. Wer steht besser?", {"f": "f7"}],
+    ["", "Schwarz, also du. Weiß hat einen ganzen Springer für einen einzigen Bauern gegeben, und Stockfish sieht dich klar vorn. Wie es dazu kommt, zeige ich dir.", {"f": "f7"}]
+   ]
+  },
+  {
+   "k": "Die Antwort auf e4",
+   "s": "",
+   "z": [
+    ["e4", "Weiß beginnt mit dem Königsbauern nach e4.", {"h": "B"}],
+    {"q": "Du willst bald mit dem Bauern nach d5 gegen e4 vorgehen. Welcher Bauernzug bereitet das vor, ohne deinen Läufer auf c8 einzusperren?", "m": "c6", "t": "Der Bauer geht nach c6. Er deckt das Feld d5, und die Diagonale deines Läufers auf c8 bleibt offen. Das ist die Caro-Kann-Verteidigung.", "h": "Der Bauer, der d5 decken soll, steht am Damenflügel neben deinem d-Bauern.", "ok": {"e6": "Der Bauer nach e6 deckt d5 ebenso, schließt aber die Diagonale deines Läufers auf c8. Das ist die Französische Verteidigung, eine andere Eröffnung."}, "sonst": "In diesem Kurs antwortest du mit dem Bauern nach c6: Er bereitet d5 vor und lässt deinem Läufer auf c8 den Weg frei.", "hk": "B", "karte": true, "a": "c6d5", "f": "d5"},
+    ["d4", "Weiß stellt den zweiten Bauern in die Mitte, nach d4.", {"h": "B", "f": "d4 e4"}],
+    {"q": "Weiß hat jetzt zwei Bauern in der Mitte. Mit welchem Bauernzug greifst du den Bauern auf e4 an?", "m": "d5", "t": "Der Bauer geht nach d5 und greift e4 an. Schlägt Weiß auf d5, schlägst du mit dem Bauern von c6 zurück und hast wieder einen Bauern in der Mitte.", "h": "Der Bauer auf c6 deckt schon das Feld, auf das dein d-Bauer jetzt will.", "sonst": "Jetzt kommt der Bauer nach d5. Genau dafür steht dein Bauer auf c6.", "hk": "B", "karte": true, "a": "d5e4", "f": "e4"},
+    "Weiß hat nun drei häufige Wege: auf d5 schlagen, den Bauern auf e4 mit einem Springer decken oder mit dem Bauern nach e5 vorrücken. Am häufigsten ist der Vorstoß nach e5."
+   ]
+  },
+  {
+   "k": "Der Läufer kommt vor e6 heraus",
+   "z": [
+    ["e5", "Weiß rückt mit dem Bauern nach e5 vor. Die weißen Bauern auf d4 und e5 bilden eine Kette, die in dein Lager zeigt.", {"h": "B", "f": "d4 e5"}],
+    {"q": "Dein Läufer auf c8 hat noch freie Bahn. Wohin stellst du ihn, bevor dein Bauer nach e6 die Diagonale schließt?", "m": "Bf5", "t": "Der Läufer geht nach f5. Er steht jetzt außerhalb deiner Bauern, und erst danach ziehst du den Bauern nach e6. Das ist der Kern von Caro-Kann.", "h": "Such ein Feld auf der Diagonale von c8, das kein weißer Bauer angreift.", "ok": {"c5": "Der Bauer nach c5 greift sofort die Basis der weißen Kette auf d4 an und ist ebenso gut. Nur bleibt dann offen, wohin dein Läufer später geht."}, "sonst": "Erst der Läufer, dann der Bauer nach e6: Steht der Läufer auf f5, sperrt ihn dein eigener Bauer nicht mehr ein.", "hk": "B", "karte": true, "a": "c8f5", "f": "f5"}
+   ]
+  },
+  {
+   "k": "Weiß tauscht den Läufer",
+   "z": [
+    ["Nf3 e6", "Weiß entwickelt den Springer nach f3. Jetzt ziehst du den Bauern nach e6, denn dein Läufer steht schon draußen.", {"h": "BB", "f": "f5 e6"}],
+    ["Bd3", "Weiß stellt seinen Läufer nach d3 und bietet den Tausch an.", {"h": "B", "a": "d3f5"}],
+    {"q": "Der weiße Läufer auf d3 steht deinem Läufer auf f5 gegenüber. Was ist hier die einfachste Lösung für deinen Läufer?", "m": "Bxd3", "t": "Du schlägst auf d3. Die weißen Bauern stehen auf den dunklen Feldern d4 und e5, darum war gerade der helle weiße Läufer stark. Jetzt ist er vom Brett.", "h": "Dein Läufer darf zuerst schlagen.", "ok": {"Bg6": "Der Läufer weicht nach g6 aus und bleibt auf derselben Diagonale. Spielbar, aber dann entscheidet Weiß, wann auf g6 getauscht wird.", "Ne7": "Der Springer nach e7 deckt deinen Läufer. Schlägt Weiß auf f5, nimmt dein Springer zurück und steht dort gut."}, "sonst": "Tauschen ist hier am einfachsten: Danach fehlt Weiß der Läufer, der auf deinen Königsflügel zielen würde.", "hk": "B", "karte": true, "a": "f5d3", "f": "d3"},
+    ["Qxd3", "Die weiße Dame schlägt zurück. In der Französischen Verteidigung bleibt dein heller Läufer oft hinter den eigenen Bauern eingesperrt. Hier hat er sich gegen den Läufer getauscht, der Weiß bei Bauern auf d4 und e5 am meisten nützt.", {"h": "B"}]
+   ]
+  }
+ ],
+ "ueben": []
+}
