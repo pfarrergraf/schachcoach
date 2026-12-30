@@ -75,7 +75,9 @@ window.bild=async (b,rest=1)=>{
  const schluss=$('#schluss');schluss.hidden=b.phase!=='merkspruch';$('#spruch').textContent=b.phase==='merkspruch'?b.text:'';
  $('#text').textContent=b.text||'';$('#pause').style.visibility=b.phase==='frage'?'visible':'hidden';$('#pause i').style.width=Math.max(0,Math.min(1,rest))*100+'%';
  passe($('#text'),F.format==='hoch'?49:42,30);if(!schluss.hidden)passe($('#spruch'),F.format==='hoch'?66:64,40);passe($('#zugzeile'),F.format==='hoch'?29:31,23);
- still();await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));still();
+ // Standbilder brauchen keinen Animationstakt: In inaktiven Tabs kann er ausbleiben.
+ // pruefe() misst das fertige Layout; captureScreenshot übernimmt danach das Zeichnen.
+ still();
  const fehler=window.pruefe();if(fehler.length)throw Error(fehler.join('; '));return true;
 };
 window.pruefe=()=>{const fehler=[];for(const id of ['kopf','titel','board','wert','inhalt','marke','kapitel','zugzeile','phase','text','tafel','muster','pause','hinweis','schluss','spruch']){

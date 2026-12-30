@@ -132,6 +132,18 @@ test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Tex
   assert.deepEqual(await js('pruefe()'),[]);
   // Gegenprobe: mit normalem Bindestrich bricht dieselbe Zeile nach „WM-“.
   assert.equal(await js(`document.querySelector('#titel').textContent=${JSON.stringify(london.titel)};${zeilen}`),2);
+  // Ein inaktiver Tab liefert unter Umständen keine Animationsframes. Auch dann
+  // muss ein fertiges Standbild zurückkehren, damit der Renderer es aufnehmen kann.
+  const werteLondon=JSON.parse(fs.readFileSync(new URL('../kurse/e-london.wert.json',import.meta.url)));
+  const szene=kursbilder(london,werteLondon,{format:'hoch',...kursdaten(london)}).at(-1);
+  assert.equal(await js(`(async()=>{const raf=window.requestAnimationFrame;let timer;
+   window.requestAnimationFrame=()=>0;
+   try{return await Promise.race([bild(${JSON.stringify({...szene,phase:'merkspruch'})}),
+    new Promise(resolve=>{timer=setTimeout(()=>resolve('Animationsframe fehlt'),1000)})])}
+   finally{window.requestAnimationFrame=raf;clearTimeout(timer)}})()`),true);
+  assert.deepEqual(await js('pruefe()'),[]);
+  const {data:stillbild}=await c('Page.captureScreenshot',{format:'png'});
+  assert.ok(Buffer.from(stillbild,'base64').length>0,'Standbild ohne Animationstakt aufgenommen');
   t.diagnostic('Zwölf KU-Standbilder und zehn KF.6-Tafeln: '+out);
  }finally{
   if(ch)await ch.close();if(srv)await new Promise(r=>srv.close(r));

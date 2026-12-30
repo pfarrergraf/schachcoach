@@ -2,6 +2,19 @@
 
 Nächste Scheibe kf-reihen8: Trenner-/Ansagesegmente aus Stimme-B-Export bauen und/oder geprüfte Segmente per Streamkopie zusammensetzen. reihendateien prüft jetzt Codec-Konfiguration, Zeitbasis und Schlüsselbildanfang und liefert codecGeprueft:true samt segmentformat. Vor Zusammenbau erneut prüfen; konservativ identische Codec-Konfiguration erforderlich. Weiterhin fehlende Einzelfilme/Ansagen anhand externer Exporte prüfen, kein Upload.
 
+
+## Runde x2, 30.12.2026: Gate-Reparatur nach d029288148
+
+Genau eine Scheibe: den Fehler `Browser-Zeitlimit: Runtime.evaluate` aus dem Integrations-Gate behoben. `tools/kurs-film.html` wartet vor Standbildern nicht mehr auf zwei Animationsframes, die in inaktiven Tabs ausbleiben können. Stattdessen misst die vorhandene Überlaufprüfung das fertige Layout; die anschließende Screenshot-Aufnahme zeichnet es. Keine Änderung an der 30-Sekunden-Fehlerschranke, an Shared Files oder an Kursdaten.
+
+Regression: Die Browser-Bildabnahme ersetzt `requestAnimationFrame` vorübergehend durch eine Funktion ohne Rückruf. `bild()` muss trotzdem innerhalb einer Sekunde erfolgreich zurückkehren, die Layoutprüfung bestehen und einen PNG-Screenshot erlauben. Die ursprüngliche Wartebedingung würde diese Gegenprobe nicht bestehen. Fokussierter Browserlauf einschließlich vollständigem stummen Probekursfilm: 2/2 bestanden, keine übersprungen (46,36 s; `/tmp/kf-bild-verified.log`). Dokumentation in `docs/meisterkurse/film.md` ergänzt.
+
+Spur-Gate im Worktree mit genau den geforderten Befehlen:
+- `node --test tests/*.test.mjs`: außerhalb der Sandbox vollständig grün, 1967/1967 bestanden, 0 Fehler, 0 übersprungen, 301,75 s; Exit 0. Log `/tmp/kf-unit-outside.log`.
+- `node tools/check.mjs`: grün, 144 Lektionen, drei bestehende Gambit-Hinweise; Exit 0. Log `/tmp/kf-lessons-gate.log`.
+
+Der vorherige Unit-Versuch innerhalb der Sandbox lieferte nur `testCodeFailure` ohne Detaildiagnose und blieb stehen; gezielt beendet, nachdem der vollständige Lauf außerhalb gestartet war. Kein grünes Sandbox-Ergebnis behauptet. Der grüne vollständige Lauf liegt knapp über dem 5-Minuten-Limit des Runners; bei gleicher Last könnte dessen Zeitlimit greifen. Keine neuen Abhängigkeiten, keine Netz-/Live-Aufrufe, keine GPU-Nutzung und kein Upload. Commit und Ready-SHA setzt ausschließlich der Runner über `handoff/lanes/kf.commit.json`.
+
 ## Runde x2, 30.12.2026: Codec- und Schlüsselbildprüfung für kf-reihen8
 
 Genau eine technische Scheibe: `reihendateien` prüft H.264 (1920×1080, 30 fps, yuv420p), AAC-LC, identische Codec-Konfiguration (SHA256), Profile und Zeitbasen aller Film-/Ansagesegmente. Erstes Videopaket muss Schlüsselbild bei Präsentationszeit null sein; negative DTS durch B-Frames bleiben erlaubt. Ergebnis enthält `codecGeprueft:true` und `segmentformat`. Konservativ: auch möglicherweise umpackbare Unterschiede führen zum Abbruch. Kein Zusammenschnitt, kein neuer Film, kein Upload.

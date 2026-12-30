@@ -294,6 +294,9 @@ vollständigen Kurses und der Kurzfassung auf Überlauf. Ausgabe:
 Er prüft die tatsächlichen PNG-Maße, Bildgrenzen und Überlauf aller Textkästen, das quadratische
 vollständige Brett einschließlich Figuren und Koordinaten sowie Anzahl und gültige Geometrie
 der Kurspfeile. Ein absichtlich überlanger Text muss den Überlaufwächter auslösen.
+Ein weiterer Test unterdrückt Animationsframes wie in einem inaktiven Tab: `bild()` muss
+trotzdem das fertige Layout liefern und ein Screenshot muss aufnehmbar sein. Standbilder
+warten deshalb nicht auf `requestAnimationFrame`; die Layoutprüfung erfolgt vor der Aufnahme.
 Eine echte KU-Frage samt Antwort prüft die Seite am Zug, den Pausenbalken und
 das Verbergen der Lösungspfeile bis zur Auflösung, jeweils in beiden Formaten.
 Fehlen ffmpeg oder Chromium, wird die Bildabnahme ausdrücklich mit Grund übersprungen.
