@@ -122,7 +122,7 @@ for(const id of SERIE)test(`KN.6 ${id}: kompakte Folge bis Matt oder gesichertes
    const v=new Chess(e.fen);for(const san of f.vor){assert.ok(!san.includes('='));v.move(san);}
    assert.equal(v.fen(),f.fen,id+' belegter Nebenweg zur Fehlerstellung');
   }else assert.ok(fragen.has(epd(f.fen)),id+' Fehlzug gehört zum Kern vor der Umwandlung');
-  assert.ok(!f.m.includes('='),id+' keine themenfremde Unterverwandlungsfrage');
+  assert.ok(!/=[RBN]/.test(f.m),id+' keine themenfremde Unterverwandlungsfrage');
   assert.ok((e.ziel==='remis'?['loss']:['draw','loss']).includes(f.tb));
   a.move(f.m);for(const san of f.widerlegung)a.move(san);
   assert.equal(new URL(f.quelle.url).searchParams.get('fen'),`${epd(a.fen())} 0 1`);
@@ -989,6 +989,28 @@ test('KN.6 Frontalschach: Turm schacht von vorn, König bleibt vor dem Bauern',(
  assert.deepEqual(e.fehler[0].widerlegung,['Rxe7+']);
  // Steht der König schon auf d6, ist das Frontalschach zu nah: Ke6 droht Ra8#.
  assert.deepEqual(e.fehler[1].widerlegung,['Ke6']);
+});
+
+test('KN.6 Verbundene Freibauern: der angegriffene Bauer zieht vor, dann deckt d6 den Bauern e7',async t=>{
+ const e=liste.find(e=>e.id==='n-verbundene-freibauern');
+ assert.equal(e.ziel,'gewinn');assert.equal(e.urteil.tb,'win');
+ assert.equal(e.folge.join(' '),'e7 Kg6 d7 Kf5 d8=Q');assert.equal(e.ende,'umwandlung');
+ const c=new Chess(e.fen);for(const san of [...e.folge,...e.bisMatt])c.move(san);assert.ok(c.isCheckmate());
+ assert.deepEqual(e.fehler.map(f=>[f.vor,f.m,f.tb,f.widerlegung,f.ende]),[
+  [['Kb2','Kg6','Kc3','Kf6'],'Kd4','draw',['Kxe6','d7','Kxd7'],'materialremis'],
+  [['Kb2','Kg6','Kc3','Kf6','e7','Kf7'],'e8=Q+','draw',['Kxe8','d7+','Kxd7'],'materialremis']]);
+ for(const f of e.fehler){const a=new Chess(e.fen);for(const san of f.vor)a.move(san);assert.equal(epd(a.fen()),epd(f.fen));}
+ // Gedeckt durch d6: Nach einem Königszug darf Schwarz e7 nicht schlagen.
+ const b=new Chess(e.fehler[1].fen);b.move('Kd4');assert.ok(!b.moves().includes('Kxe7'));
+ let r;try{r=JSON.parse(await fs.readFile(serieDatei(e)));}catch(x){if(x.code!=='ENOENT')throw x;return t.skip('externe Ablage fehlt: '+serieDatei(e));}
+ // Greift der König e6 an, gewinnen nur die Bauernzüge; jeder Königszug hält nur remis.
+ const vorher=r.stellungen[epd(e.fehler[0].fen)].zuege;
+ assert.deepEqual(vorher.filter(z=>z.tb==='loss').map(z=>z.san).sort(),['d7','e7']);
+ assert.ok(vorher.filter(z=>z.san.startsWith('K')).every(z=>z.tb==='draw'));
+ // Mit dem Bauern auf e7 gewinnen nur die Königszüge; Umwandeln oder d7 gibt die Deckung auf.
+ const danach=r.stellungen[epd(e.fehler[1].fen)].zuege;
+ assert.ok(danach.filter(z=>z.tb==='loss').every(z=>z.san.startsWith('K')));
+ assert.ok(danach.filter(z=>!z.san.startsWith('K')).every(z=>z.tb==='draw'));
 });
 
 test('KN.1 --liste: Rang nach Lerngewinn, Gleichstand nach Kennung, Pilotrang als Schranke',()=>{
