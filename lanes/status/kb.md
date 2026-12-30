@@ -213,6 +213,12 @@ einzeln und im vollen Spur-Gate grün. Danach rot und nicht von kb: `kurs-plan-n
 gemeinsame Ablage `~/.local/share/schachcoach/kurse/tb/serie/` wurde um 07:38 von einer anderen Spur neu geschrieben und
 passt nicht mehr zu `kurse/n-fern.json` auf main.
 
+**Merge-Notiz 46dd04189b (rot: unit)**: einziger Fehler ist wieder `KN.6 n-fern … externe Belege`. Ursache belegt: die
+externe Ablage `serie/n-fern.json` trägt den Eintrag aus dem noch nicht gemergten kn-Commit 397dd1b1 („n-fern auf neue
+Startstellung“, bisMatt Kd3 Ke5 Kc3 …); `kurse/plan/endspiele.json` auf main und in allen anderen Worktrees hat noch Kc4 Ke3
+Kc5 …. kb ändert weder Ablage noch Plan. Volles Spur-Gate auf a7a1616a: 1888 pass, 1 fail (nur dieser), check ok. `ready`
+bleibt `null`, bis kn 397dd1b1 auf main liegt; dann rebasen, Gate, `ready` 93bbd888-Nachfolger setzen.
+
 Danach: Erst die Antwort des Integrators auf den Stand lesen (e-italienisch). Ist nichts offen und gibt der Integrator e-caro-kann frei:
 KB.5 weiter mit `e-caro-kann` (Schwarz-Eröffnung, `seite:'b'`: aus Sicht von Schwarz erzählen und fragen), von Anfang an mit
 den Regeln aus kb-ital1 (Schockeinstieg mit Frage, Fehler nur wo es Fehler sind, ok-Texte mit Warum und ohne Doppel, Stockfish-
