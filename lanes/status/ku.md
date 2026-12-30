@@ -52,6 +52,13 @@ Stand 30.12.2026, Runde 6 (Konto c1).
   Probedaten auf alle sieben Stufen erweitert (mit `[n]` und `punkte:null`). Sichtprüfung: `tests/kurse-sicht.mjs` mit Tafel-Bild und 412×790, 66 Ansichten
   sichtbar (Tafel ganz im Gesprächsfeld, kein Zug abgeschnitten). Tests +2 (`kurse-lauf.test.mjs`); Gate: alle Tests, die die geänderten Dateien lesen (510/510), `check` in Ordnung.
   Grenze: Bei sieben vollen Stufen und einem dreizeiligen Satz wird es bei 390×800 knapp; dann rollt das Gesprächsfeld an die Tafel (Satz oben angeschnitten).
+- **KU.7b (4) Frage vor der Vertiefung** (bereit `4e37966`): Kommt der Film im Fluss (auch über Vor) an den ersten `tiefer`-Teil, fragt er „Jetzt kommt eine Vertiefung
+  für Stufe <n>: „<Titel>“. Willst du sie sehen?“ mit „Zurück“, „Ja, zeigen“, „Nein, weiter“ (eine Reihe). Die Wahl gilt für den Lauf und wird über `ctx.tiefer(wahl)`
+  in `stand.ku[id].tiefer` gemerkt (`lernen.js` neu `kursTiefer`); gemerkt = keine Frage mehr. Nein springt dorthin, wo der Kern weitergeht (erstes Bild nach den
+  `tiefer`-Teilen, wie `kern`), meldet den letzten übersprungenen Schritt als gesehen (Kurs zählt als ganz gesehen), Zurück und Vor lassen die Vertiefung dann aus;
+  Zurück oder ein Link in den Teil spielt ihn ohne Frage. Nach dem Film bietet `app.js` „Vertiefung ansehen“ an (merkt Ja, startet am ersten `tiefer`-Teil). Ohne
+  `ctx.tiefer` keine Frage. Tests +5 (`kurse-lauf`, `kurse-karten`, mit gebautem Kurs, dessen Vertiefung in der Mitte liegt); `kurse-sicht.mjs` mit Bild der Frage
+  (probe-e, 6 Ansichten sichtbar). Gate: alle Tests, die die geänderten Dateien lesen (685/685), `check` in Ordnung.
 
 ## Annahmen (selbst entschieden)
 
@@ -78,10 +85,12 @@ Stand 30.12.2026, Runde 6 (Konto c1).
   Eigene Sätze des Abspielers (`SAETZE`: „Richtig.“, „Ich zeige dir die Lösung.“) laufen ohne Stimme (KU.6). Der Link verschwindet nach dem Öffnen aus der Adresse, damit Zurück nicht wieder in den Kurs führt.
 - Selbst spielen: `engine.js` setzt keine Fäden, Stockfish bleibt bei seiner Voreinstellung (1 Faden), die Grenze „höchstens 4“ hält ohne Änderung an der Shared File.
   Beim Selbstspielen kein `ctx.stelle` (der Fortschritt „gesehen bis“ zählt nur den Film). Aus `baum` immer der erste Zug (vorhersagbar, testbar).
+- Vertiefung: Die gemerkte Wahl ersetzt die Frage; der Weg zurück ist „Vertiefung ansehen“ nach dem Film (oder Zurück in den Teil). Die Frage zeigt noch das Brett
+  des Schritts davor, nicht die Startstellung der Vertiefung.
 - KU.4: Verlangt eine Zugkarte in derselben Stellung einen anderen Zug als die Kursfrage, entsteht keine Kurskarte (die Frage zählt nur für den
   Fortschritt); zwei Karten mit widersprüchlichem Ziel wären schlimmer. Fortschritt `r` je Frage zeigt den letzten Durchgang, nicht den allerersten.
 
 ## Nächster Schritt
 
-KU.7b weiter (Reihenfolge des Integrators 30.12. 00:07): Frage vor `tiefer`-Teilen, dann gemischte Übung „Geht das hier?“.
-Danach KU.3 (Liste mit `Ln.kursStand`), KU.5, KU.6 und der Rest von KU.7b. Einzelheiten im Beiblatt (`next`).
+KU.7b weiter: gemischte Übung „Geht das hier?“ über `Ku.mischung`. Danach KU.3 (Liste mit `Ln.kursStand`), KU.5, KU.6 und der Rest von KU.7b.
+Einzelheiten im Beiblatt (`next`).
