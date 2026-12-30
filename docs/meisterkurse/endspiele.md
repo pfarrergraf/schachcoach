@@ -14,9 +14,10 @@ prüft `node tools/kurs-tb.mjs --liste` das Urteil der Startstellung
 (`pruefung: "tablebase"`, `urteil` mit Quelle). Bisher ist das nur das Urteil:
 Lehrfolge, Fehler und Baum fehlen dort überwiegend noch (KN.3).
 
-### KN.6: erstes Serienpaket
+### KN.6: Serienpakete
 
-Für `n-opposition`, `n-quadrat`, `n-damenmatt`, `n-sechste` und `n-halten`
+Für `n-opposition`, `n-quadrat`, `n-damenmatt`, `n-sechste`, `n-halten`,
+`n-turm-grundreihenmatt` und `n-fern`
 erzeugt das Werkzeug zusätzlich die Vorführung und ein bis drei Fehlzugfragen.
 Bei Gewinn geht es bis zum Matt: `folge` endet gegebenenfalls schon bei der
 Umwandlung, `bisMatt` enthält dann den Rest. Im Remis endet die Vorführung
@@ -45,6 +46,11 @@ enthält keine solche Gelegenheit. Der Nebenweg erhält bei jedem Aufbauzug
 das Gewinnurteil, behauptet aber keine zäheste Verteidigung.
 Die Widerlegung eines Fehlers zeigt bis zu vier beste Halbzüge mit
 anschließendem exaktem Tablebase-Urteil; sie behauptet kein erzwungenes Matt.
+Beim Grundreihenmatt erzwingt Ta8+ Tb8 Txb8# das Matt. Die Fehlzugfrage
+Ra7 lenkt auf die siebte Reihe ab und verpasst den zwingenden Gewinn;
+die Widerlegung ist nur h6 (Luft): Gegen Turm und zwei Mehrbauern fällt
+das Tablebase-Urteil auf Verlust, nicht bloß auf Remis.
+Kuratierte Fehlzugfragen ersetzen die automatisch gesammelten Königstempi.
 
 Fortsetzbar wiederholen, stets unter der gemeinsamen Netzsperre:
 
@@ -59,7 +65,7 @@ Ablage zusätzlich mit jedem Tablebase-Beleg, den Alternativen und der
 zähesten Gegenwehr. Die bisherige Grenze von 40 Halbzügen nach der
 Umwandlung entfällt; der gesamte Lauf bleibt auf 240 Halbzüge begrenzt.
 
-Abgenommenes erstes Serienpaket (30.12.):
+Erstes Serienpaket und die beiden vorgezogenen Endspiele aus Paket 2 (30.12.):
 
 | Kennung | Folge | Nach Umwandlung bis Matt | Ende | Fehler | Tablebase-Belege |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -68,14 +74,16 @@ Abgenommenes erstes Serienpaket (30.12.):
 | n-damenmatt | 17 | 0 | Matt | 1 | 244 |
 | n-sechste | 9 | 12 | Matt | 3 | 191 |
 | n-halten | 11 | 0 | blanke Könige nach e8=D+ Kxe8 | 3 | 35 |
+| n-turm-grundreihenmatt | 3 | 0 | Matt | 1 | 6 |
+| n-fern | 5 | 16 | Matt | 1 | 260 |
 
-Längen sind Halbzüge. Das Paket belegt **1003 unterschiedliche Stellungen**;
+Längen sind Halbzüge. Die sieben Endspiele belegen **1269 unterschiedliche Stellungen**;
 die Zählung umfasst die Alternativen und Fehlerwege. Diese Belege stammen
 aus zwischengespeicherten Tablebase-Abfragen, nicht aus Engine-Schätzungen.
-Die vollständige Liste mit 120 Einträgen belegt jetzt 165726 Bytes.
+Die vollständige Liste mit 120 Einträgen belegt jetzt 167548 Bytes.
 Eine Offline-Wiederholung des Pakets erzeugt dieselbe Datei bytegleich und
 verursacht null neue Tablebase-Abfragen. Neue Belege wurden in mehreren
-fortsetzbaren Läufen ergänzt; die Zahl 1003 zählt daher die eindeutigen
+fortsetzbaren Läufen ergänzt; die Zahl 1269 zählt daher die eindeutigen
 belegten Stellungen, nicht nur die Abfragen des letzten Teilaufrufs.
 
 Die 30 Stellungen des vierten Pakets wurden vor der Aufnahme gegen die
