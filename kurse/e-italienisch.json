@@ -13,7 +13,7 @@
  "quellen": [
   {"k":"buch","art":"buch","text":"Eröffnungslinien der App (linien.json, Linien ital-h, ital-v1, ital-v2 und ital-v3), zusammengestellt in kurse/plan/eroeffnungen.json"},
   {"k":"caruana-carlsen","art":"partie","text":"Fabiano Caruana gegen Magnus Carlsen, Champions Chess Tour Finals 2023 in Toronto, Schnellschach; gleiche Züge bis 4...Lc5, danach 5.Lg5","weiss":"Fabiano Caruana","schwarz":"Magnus Carlsen","ort":"Toronto","jahr":2023,"ergebnis":"1-0","url":"https://explorer.lichess.ovh/masters/pgn/O9l9DaGM","zuege":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 Bg5 h6 Bh4 Be7 Bg3 d6 a4 O-O a5 Be6 Bxe6 fxe6 c3 b5 Qb3 Qd7 O-O a6 Nbd2 Nh5 Rfd1 g5 h3 Nf4 Bxf4 Rxf4 d4 Raf8 d5 Nd8 Nf1 h5 Ne3 g4 hxg4 hxg4 Nh2 Rxf2 Nexg4 R2f4 c4 bxc4 Qg3 Kh7 Qh3+ Kg8 Ra3 Bg5 Rg3 Qg7 Nf3 Rxf3 gxf3 Kf7 Nf2 Ke7 Rc1 Rh8 Qg4 Nf7 Rxc4 Kd8 dxe6"},
-  {"k":"stufen","art":"statistik","text":"Lichess-Partien nach Stufen (kurse/stufen.json). Datenlücken: Die Stellungen der beiden Fallen stehen nicht in kurse/stufen.json; ihre Häufigkeit stammt aus human.json (Lichess 1200 bis 1499): Springer nach g4 in 7 Prozent von 2710 Partien, Dame nach f3 in 22 Prozent von 4092 Partien."},
+  {"k":"stufen","art":"statistik","text":"Lichess-Partien nach Stufen (kurse/stufen.json). Datenlücken: Die Stellungen der beiden Fallen stehen nicht in kurse/stufen.json; ihre Häufigkeit stammt aus human.json (Lichess 1200 bis 1499): Springer nach g4 in 7 Prozent von 2710 Partien, Dame nach f3 in 22 Prozent von 4092 Partien. Die Häufigkeit der Abzweigungen ab Zug 6 stammt ebenfalls aus human.json; für die Antworten nach dem Fehler und für die Züge 8 bis 15 des Hauptwegs fehlt die Zahl (unter 100 Partien)."},
   {"k":"sf","art":"engine","text":"Stockfish (Entwicklungsstand Dezember 2026), Werte in e-italienisch.wert.json"}
  ],
  "teile": [
@@ -148,6 +148,11 @@
    "Die Bilanz: Schwarz hat zwei Bauern mehr, und Stockfish sieht Schwarz klar vorn. Gehst du statt des Springers mit dem König nach f1, fällt der Bauer auf e4 genauso, und rochieren kannst du nicht mehr.",
    "Die Falle ist gesund: Die schwarze Rochade ist ein guter Zug. Im Hauptweg rochierst du zuerst und stellst den Bauern erst viel später nach d4."
   ]},
+  {"k":"Zuerst die Rochade", "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O", "z": [
+   ["","Noch einmal die Stellung vor dem Fehler: Schwarz hat rochiert, dein König steht auf e1, und der Bauer nach d4 lockt.",{"f":"e1"}],
+   {"q":"Was spielst du jetzt, damit dein Bauer später sicher nach d4 ziehen kann?","m":"O-O","t":"Du rochierst. Jetzt kann der Läufer von b4 aus kein Schach mehr geben, und ein Springer auf c3 wäre nicht gefesselt.","h":"Denk an das Schach von b4.","ok":{"Nbd2":"Auch gut: Der Springer kommt ins Spiel. Die Rochade folgt gleich, erst danach der Bauer nach d4."},"w":{"d4":["Das ist der Fehler aus dem letzten Teil. Schwarz schlägt auf d4, gibt mit dem Läufer auf b4 Schach und holt sich deinen Bauern auf e4.","exd4 cxd4 Bb4+ Nc3 Nxe4"]},"sonst":"Am besten ist die Rochade. Erst wenn dein König sicher steht, kommt der Bauer nach d4 in Frage.","hk":"E","karte":true,"f":"g1"},
+   "Damit stehst du wieder im Hauptweg. Dort ziehst du den Bauern erst im 15. Zug nach d4, und dann trifft kein Schach auf b4 mehr deinen König."
+  ]},
   {"k":"Der Bauer auf a6", "art":"falle", "fuer":"w", "gesund":true, "haeufig":{"n":980,"anteil":0.091,"stufe":"1400"}, "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 h6 O-O", "verteidigung":{"s":"d6","t":"Richtig ist der Bauer nach d6. Er deckt den Bauern auf e5, und dein Bauernzug nach d4 bringt dann nichts."}, "z": [
    ["","Schwarz hat den Bauern nach h6 gezogen, und du hast rochiert.",{"f":"h6"}],
    ["a6","Nun zieht Schwarz noch einen Randbauern, nach a6. Der Läufer soll sich auf a7 verstecken können.",{"h":"S","m":"?","a":"c5a7"}],
@@ -186,6 +191,19 @@
    ["Bxd1 Nxe4","Du nimmst mit dem Läufer zurück. Deinen Bauern auf e4 deckt niemand mehr, und der Springer schlägt ihn.",{"h":"EE","f":"e4"}],
    "Die Bilanz: Schwarz hat einen Bauern mehr, und die Damen sind vom Brett. Stockfish sieht Schwarz klar vorn. Nimmst du die Dame mit dem Turm zurück, fällt der Bauer auf e4 genauso, und dann greifen Springer und Läufer zusammen deinen Bauern auf f2 an.",
    "Die Falle ist gesund: Der Bauer nach d5 ist ein guter Zug, im Hauptweg spielt Schwarz ihn auch. Dort schlägst du sofort auf d5."
+  ]},
+  {"k":"Zu früh nach d5", "art":"falle", "fuer":"w", "gesund":true, "haeufig":{"n":980,"anteil":0.071,"stufe":"1400"}, "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 h6 O-O", "verteidigung":{"s":"d6","t":"Richtig ist der Bauer nach d6. Er deckt den Bauern auf e5, und danach rochiert Schwarz in Ruhe."}, "z": [
+   ["","Schwarz hat den Randbauern nach h6 gezogen, und sein König steht noch in der Mitte. Das Warnzeichen: Den Bauern auf f7 deckt nur der König, den Bauern auf b7 nur der Läufer auf c8.",{"f":"f7 b7"}],
+   ["d5","Manche stoßen jetzt den Bauern nach d5. Er greift deinen Läufer auf c4 und deinen Bauern auf e4 an. Das ist der Fehler.",{"h":"S","m":"?","a":"d5c4r d5e4r"}],
+   {"q":"Dein Läufer und dein Bauer auf e4 sind angegriffen. Was spielst du?","m":"exd5","t":"Du schlägst auf d5. Dein Bauer verlässt e4, bevor Schwarz ihn holen kann, und du hast einen Bauern mehr.","h":"Ein Schlag löst beide Angriffe auf einmal.","w":{"Bb3":["Der Läufer ist in Sicherheit, aber jetzt fällt dein Bauer auf e4: Schwarz schlägt dort, tauscht die Damen und nimmt mit dem Springer.","dxe4 dxe4 Qxd1 Bxd1 Nxe4"]},"sonst":"Am stärksten ist der Schlag auf d5. Er gewinnt einen Bauern und rettet zugleich deinen Bauern auf e4.","hk":"E","karte":true,"a":"e4d5","f":"d5"},
+   ["Nxd5","Schwarz nimmt mit dem Springer zurück. Das Material ist wieder gleich.",{"h":"E"}],
+   ["Qb3","Deine Dame kommt nach b3. Sie greift den Bauern auf b7 an und steht hinter deinem Läufer: Zusammen greifen beide den Springer auf d5 an, und dahinter liegt f7.",{"h":"E","a":"b3b7 c4d5","f":"f7"}],
+   ["Be6","Schwarz deckt den Springer mit dem Läufer. Doch jetzt deckt niemand mehr den Bauern auf b7.",{"h":"E","f":"b7"}],
+   ["Qxb7","Deine Dame schlägt auf b7 und greift den Springer auf c6 an.",{"h":"E","a":"b7c6"}],
+   ["Nde7 Qb5","Der andere Springer deckt ihn von e7 aus. Deine Dame geht nach b5: Sie fesselt den Springer auf c6 an den König und greift den Läufer auf c5 an.",{"h":"EE","a":"b5c6 b5c5"}],
+   ["Bd6 Bxe6 fxe6","Der Läufer weicht nach d6 aus. Du tauschst auf e6.",{"h":"EEE"}],
+   "Die Bilanz: Du hast einen Bauern mehr, und Schwarz hat zwei Bauern hintereinander auf der e-Linie. Stockfish sieht Weiß klar vorn. Besser nimmt Schwarz nicht auf d5 zurück, sondern zieht den Springer nach e7. Dann schlägt dein Springer auf e5, und auch so behältst du einen Bauern mehr.",
+   "Die Falle ist gesund: Dein letzter Zug war die Rochade. Mit dem Bauern nach d6 hätte Schwarz e5 gedeckt und danach rochiert."
   ]},
   {"k":"Was du mitnimmst", "z": [
    "Der Läufer kommt nach c4 und zielt auf f7. Dann folgen die ruhigen Bauern nach d3 und c3, die Rochade und der Turm nach e1.",
