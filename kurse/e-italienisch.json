@@ -69,7 +69,7 @@
    ["Qxg5","Die schwarze Dame schlägt einfach deinen Springer auf g5.",{"h":"E","f":"g5"}],
    ["Bxd5 Nd4","Du holst dir den Springer auf d5 zurück. Aber jetzt springt der schwarze Springer nach d4. Er greift deine Dame an und droht auf c2 eine Gabel gegen deinen König und deinen Turm.",{"h":"EE","a":"d4f3r d4c2r","f":"c2"}],
    ["Qxf7+ Kd8","Deine Dame weicht aus und schlägt dabei auf f7, mit Schach. Der König geht nach d8. Doch auf c2 und g2 brennt es. Das ist die Stellung vom Anfang.",{"h":"EE","f":"c2 g2"}],
-   "Die Bilanz: Du hast sogar einen Bauern mehr. Aber dein König steht noch in der Mitte, und Stockfish sieht Schwarz klar vorn.",
+   "Die Bilanz: Du hast sogar einen Bauern mehr. Aber dein König steht noch in der Mitte, und Stockfish sieht Schwarz vorn.",
    "Die Falle ist für Schwarz nicht gesund: Gegen den richtigen Zug steht Weiß besser. Schwarz hofft nur auf deinen Fehler."
   ]},
   {"k":"Diesmal richtig", "tiefer":true, "stufe":1800, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5", "z": [
@@ -130,8 +130,9 @@
    ["cxb6 Ng5 Bg6 Nh4","Schwarz nimmt das Opfer an. Deine Springer jagen jetzt den hellen Läufer, erst von g5, dann von h4 aus. Er findet kein ruhiges Feld mehr.",{"h":"EEEE","a":"h4g6"}],
    ["Ba3 Rbd2 Be7 Re2 Nc6","Schwarz sucht mit dem anderen Läufer Ziele. Dein Turm weicht zweimal aus, und so bekommt dein Läufer auf c1 den Weg frei: Er deckt jetzt den Springer auf g5.",{"h":"EEEEE","a":"c1g5"}],
    {"q":"Schwarz hat noch beide Läufer. Wie wirst du einen davon los?","m":"Nxg6","t":"Dein Springer schlägt den Läufer auf g6. Ohne Läuferpaar hat Schwarz keinen Vorteil mehr.","h":"Einer deiner Springer greift einen Läufer an.","ok":{"Be3":"Spielbar: erst die Entwicklung. Der Tausch auf g6 läuft dir nicht weg."},"sonst":"Dein Springer auf h4 kann den Läufer auf g6 schlagen.","hk":"E","karte":true,"f":"g6"},
-   ["hxg6 Rb2 b5 axb5 axb5 Be3 b4","Danach öffnet sich die a-Linie, und endlich kommt auch dein Läufer ins Spiel.",{"h":"EEEEEEE"}],
-   "Für den Bauern auf b6 hast du die aktiveren Figuren, und Stockfish sieht die Stellung ausgeglichen. Beide Seiten haben ihren Plan umgesetzt: Schwarz hat das Läuferpaar bekommen, und du hast es ihm wieder genommen. Mit ihnen spielst du weiter, und dein Turm will auf die offene a-Linie."
+   ["hxg6 Rb2 b5 axb5 axb5 Be3 b4","Danach öffnet sich die a-Linie, und endlich kommt auch dein Läufer ins Spiel. Doch der schwarze Bauer ist bis b4 gelaufen und greift deinen Bauern auf c3 an.",{"h":"EEEEEEE","a":"b4c3r"}],
+   "Darum schlägst du als Nächstes zuerst auf b4. Ziehst du stattdessen den Turm nach d7, läuft der schwarze Bauer bis c2, und Stockfish sieht Schwarz rund einen Bauern vorn.",
+   "Für den Bauern auf b6 hast du die aktiveren Figuren, und Stockfish sieht die Stellung ausgeglichen. Beide Seiten haben ihren Plan umgesetzt: Schwarz hat das Läuferpaar bekommen, und du hast es ihm wieder genommen."
   ]},
   {"k":"Was du mitnimmst", "z": [
    "Der Läufer kommt nach c4 und zielt auf f7. Dann folgen die ruhigen Bauern nach d3 und c3, die Rochade und der Turm nach e1.",
