@@ -6,11 +6,11 @@ import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spie
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
 const K=lies('kurse/e-slawisch.json'),W=lies('kurse/e-slawisch.wert.json'),buch=lies('book.json'),S=lies('kurse/stufen.json');
 const plan=lies('kurse/plan/eroeffnungen.json').kurse.find(k=>k.id=='e-slawisch');
-const ABZ=['Der Läufer wird gejagt','Der Läufer auf d6'];
+const ABZ=['Der Läufer wird gejagt','Der Läufer auf d6','Der Läufer nach g5','Die Dame schlägt auf d6'];
 const P=Ku.bilder(K),fragen=P.filter(b=>b.frage),haupt=P.filter(b=>b.haupt),T=Ku.texte(K,{sprueche:{}});
 const nach=(fen,z)=>{const c=new Chess(fen);for(const m of z.split(' '))c.move(m);return c};
 
-// R6: Hauptweg ganz (Teile 1 bis 11) mit beiden Fallen, Vertiefungen A bis D, zwei Tafeln und den Abzweigungen S1, S2; es fehlen S3, W1 bis W3 und Übungen.
+// R7: Hauptweg ganz (Teile 1 bis 11) mit beiden Fallen, Vertiefungen A bis D, zwei Tafeln und den Abzweigungen S1 bis S3 und W1; es fehlen W2, W3 und Übungen.
 // Die Falle auf c4 bleibt ohne haeufig: ab dem Bauern nach b5 gibt es keine Stellung mehr in human.json (wiring).
 const UNFERTIG={fehler:[],
  hinweise:['Merkspruch e-slawisch fehlt in kurse/merksprueche.json','kein Verweis auf ein Muster','Falle „Der Läufer schlägt auf c4“ ohne haeufig']};
@@ -259,3 +259,42 @@ test('e-slawisch: Abzweigung S2 Läufer auf d6: der Bauer nach e5 greift Läufer
  const z=B.filter(b=>b.zug).at(-1);assert.equal(z.zug.san,'Nxb5');assert.equal(material(z.fen),2);assert.ok(W.k[Ku.epd(z.fen)].cp>=500,`${W.k[Ku.epd(z.fen)].cp}`);
  const d=new Chess(z.fen);assert.ok(d.isAttacked('c4','w'));assert.ok(!d.isAttacked('c4','b'));
  assert.match(B.at(-2).text,/^Die Bilanz: Weiß hat eine Figur für einen Bauern.*klar vorn\.$/);assert.match(B.at(-1).text,/^Richtig ist der Läufer nach b4 oder nach e7/)});
+
+test('e-slawisch: Abzweigung S3 Dame auf d6: der Bauer lockt, Dame und Springer setzen auf h7 matt',()=>{
+ const i=K.teile.findIndex(T=>T.k=='Die Dame schlägt auf d6'),T0=K.teile[i],B=P.filter(b=>b.teil==i);
+ assert.equal(K.teile[i-1].k,'Wer deckt h7?');assert.equal(T0.art,'abweichung');assert.ok(T0.tiefer&&T0.stufe>K.stufe);
+ // beginnt in der Stellung der Frage Springer nach f6 (Hauptfilm), deren Fehlzug die Dame auf d6 ist
+ const nf=fragen.find(b=>b.haupt&&b.frage.m=='Nf6'&&b.frage.w?.Qxd6);assert.equal(Ku.epd(B[0].fen),Ku.epd(nf.fen));assert.ok(nf.frage.w.Qxd6);assert.ok(B.every(b=>!b.frage));
+ // keine Daten: keine Zahl, Herkunft E
+ assert.ok(!/jeder|viele|Prozent/i.test(B.map(b=>b.text||'').join(' ')));assert.ok(B.filter(b=>b.zug).every(b=>b.hk=='E'));
+ // Warnsignal: d6 ohne Schutz, auf h7 zielen Dame und Springer, nur der König deckt
+ const c=new Chess(nf.fen);assert.deepEqual(c.attackers('d6','w'),[]);assert.deepEqual(c.attackers('h7','w').sort(),['c2','g5']);assert.deepEqual(c.attackers('h7','b'),['g8']);
+ const qd=B.find(b=>b.zug?.san=='Qxd6');assert.equal(qd.m,'??');assert.equal(W.k[Ku.epd(qd.fen)].matt,1);
+ const z=B.filter(b=>b.zug).at(-1);assert.equal(z.zug.san,'Qxh7#');assert.ok(new Chess(z.fen).isCheckmate());
+ // richtig: nach dem Springer nach f6 deckt er h7
+ assert.ok(nach(nf.fen,'Nf6').attackers('h7','b').includes('f6'));
+ assert.match(B.at(-2).text,/^Das Warnsignal war da: Dame und Springer/);assert.match(B.at(-1).text,/^Richtig ist der Springer von d5 nach f6\. Er deckt h7/)});
+
+test('e-slawisch: Abzweigung W1 Läufer nach g5: dein Läufer nimmt e4 den Verteidiger, nach dem Damentausch zwei Bauern mehr',()=>{
+ const i=K.teile.findIndex(T=>T.k=='Der Läufer nach g5'),T0=K.teile[i],B=P.filter(b=>b.teil==i);
+ assert.equal(K.teile[i-1].k,'Der Bauer kommt nach e5');assert.equal(T0.art,'abweichung');assert.ok(T0.tiefer&&T0.stufe>K.stufe);
+ // beginnt im Hauptfilm vor dem weißen Bauern nach e5; statt dessen der Läufer nach g5
+ const e5=haupt.find(b=>b.zug?.san=='e5');assert.equal(Ku.epd(B[0].fen),Ku.epd(e5.zug.before));
+ assert.ok(!/jeder|viele|Prozent/i.test(B.map(b=>b.text||'').join(' ')));assert.ok(B.filter(b=>b.zug).every(b=>b.hk=='E'));
+ const bg=B.find(b=>b.zug?.san=='Bg5');assert.equal(bg.m,'??');assert.ok(W.k[Ku.epd(bg.zug.before)].cp-W.k[Ku.epd(bg.fen)].cp>=250);
+ // Warnsignal: e4 hängt an Springer c3 und Dame c2, angegriffen von Springer f6 und Läufer b7
+ const c=new Chess(bg.fen);assert.deepEqual(c.attackers('e4','w').sort(),['c2','c3']);assert.deepEqual(c.attackers('e4','b').sort(),['b7','f6']);
+ // die Frage aus Sicht von Schwarz, Fehlzüge mit Werten (nach dem Zug, aus Sicht von Weiß)
+ const q=B.find(b=>b.frage);assert.equal(q.frage.m,'Bxc3');assert.equal(q.frage.seite,'b');assert.ok(q.frage.karte);
+ const w=s=>W.k[Ku.epd(nach(q.fen,s).fen())].cp;assert.ok(w('Nxe4')>=500);assert.ok(w('O-O')>=100);assert.ok(Math.abs(w('h6'))<=50);
+ assert.equal(nach(q.fen,'Nxe4 Bxd8').get('d8')?.color,'w');
+ // nach dem Zurückschlagen der Dame deckt niemand e4; der Springer greift Dame und Läufer an, der Läufer die Dame
+ const qx=B.find(b=>b.zug?.san=='Qxc3');assert.equal(qx.m,'?');assert.deepEqual(new Chess(qx.fen).attackers('e4','w'),[]);
+ const nx=new Chess(B.find(b=>b.zug?.san=='Nxe4').fen);for(const f of['c3','g5'])assert.ok(nx.attackers(f,'b').includes('e4'),f);assert.ok(nx.attackers('d8','w').includes('g5'));
+ // Ende: Damen getauscht, Schwarz zwei Bauern mehr, klar vorn
+ const z=B.filter(b=>b.zug).at(-1);assert.equal(z.zug.san,'Kxd8');assert.equal(material(z.fen),-2);assert.ok(W.k[Ku.epd(z.fen)].cp<=-400,`${W.k[Ku.epd(z.fen)].cp}`);
+ assert.ok(!/q/i.test(z.fen.split(' ')[0]));
+ // Satz: besser 12.e5 Lb4 13.exf6 gxf6, jede Seite verliert einen Springer, auch dann hat Schwarz zwei Bauern mehr
+ const bx=B.find(b=>b.zug?.san=='Bxc3');assert.equal(material(nach(bx.fen,'e5 Bb4 exf6 gxf6').fen()),-2);
+ assert.match(B.at(-3).text,/^Die Bilanz: Die Damen sind getauscht, und du hast zwei Bauern mehr\..*klar vorn\.$/);
+ assert.match(B.at(-2).text,/^Besser für Weiß ist nach dem Schlagen auf c3 der Bauer nach e5/);assert.match(B.at(-1).text,/^Richtig ist für Weiß der Bauer nach e5/)});
