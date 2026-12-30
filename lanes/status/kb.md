@@ -397,3 +397,17 @@ Abzweigungen etwa +12 s, Grenze 960 s). Hochkant unverändert 150,9 s.
 13…Sxc5; Teil hinter „Den Bauern zurückholen“, `s` = Hauptfolge bis 13.c3). Je Linie Stockfish Tiefe 24 bis zum Endkriterium verlängern, Test je
 Abzweigung, wert.json neu, Gate. Einfügen hinter dem Teil, an dem die Linie abzweigt (W2 hinter „Der Läufer kommt vor e6 heraus“, Teil 10);
 `kurzfassung` dann mitziehen. R9 S3 und W3, R10 Durchsicht 390×800 und `ready`.
+
+**R8 fertig (30.12., Commit `feat(kb): e-caro-kann R8 …`)**: zwei Abzweigungen als Teile `tiefer:true`, `art:'abweichung'`, `stufe` 1600:
+- **W2 „Der Bauer sofort nach c5“** (Teil 11, nach „Der Läufer kommt vor e6 heraus“; `s` = bis 3…c5, dort ok-Antwort): 4.c3 Sc6 5.Sf3 cxd4 6.cxd4 Lg4 7.Le2 e6
+  (alle S; weiße Züge je ≥ 38 %, n ≥ 217), Warnsatz d4, 8.h3?! (S, jeder Vierte, n 217; −66), Frage 8…Lxf3, 9.Lxf3, Frage 9…Db6 (ok Sge7: Springer nach f5),
+  Satz „am besten Le3, gibt b2; Stockfish sieht dich etwas vorn“ (Tiefe 24 −0,45), 10.0-0? (E; −211), Frage 10…Dxd4 (w Sxd4: 11.Lxd5! exd5 12.Le3 Lc5 13.Sc3 Se6 14.Sa4,
+  Gabel, Tiefe 24 0,00), 11.Dxd4 Sxd4 12.Ld1 Sc6 13.f4 Lc5+ 14.Kh2 Sge7 (−180), Bilanz Mehrbauer ohne Damen. **Abweichung vom Plan R6**: Dort stand 10…Sxd4 11.Dxd4??;
+  Tiefe 24 zeigt, dass nach 10…Sxd4 11.Lxd5 ausgleicht und 10…Dxd4 der richtige Zug ist (−2,0 bis −2,2).
+- **S2 „Die Dame nach c7“** (Teil 15, nach „Den Bauern zurückholen“; `s` = Hauptfolge bis 13.c3): Ratesatz (e5 ein drittes Mal angreifen), 13…Dc7? (+240),
+  14.b4! (deckt c5), Satz: Schlagen auf e5 holt den Bauern, aber f4–f5 (Tiefe 24 +3,3 bis +4,4), 14…a6 15.Te1 Le7 16.a4 (+302), Bilanz Weiß Mehrbauer, Schlusssatz Springer.
+- `kurzfassung` [2, 10, 13]. Film quer 790,5 s (+4 s, zwei Karten), hochkant 150,9 s. Tests: Vertiefungsliste mit sieben Teilen, je Abzweigung ein Test.
+  `kurs-pruef --wert`: gut (137 Schritte, 18 Fragen, 196 Stellungen). Spur-Gate grün (1964 pass, check ok).
+**Nächste Runde R9**: S3 (Hauptfolge bis 15.h4, 15…Le7? 16.h5 +1,85, 16…Sf8? +2,45; Ratesatz nach der Frage 15…h5; Teil hinter „Den Bauern zurückholen“ bzw. hinter S2)
+und W3 (Hauptfolge bis 14…Se4, 15.Sb5? a6 16.Sbd4 Dxc3 −1,41; Frage 15…a6 für Schwarz) wie W2/S2: je Linie Stockfish Tiefe 24 bis Endkriterium (|Wert| ≥ 100 und
+Mehrbauer, besser ≥ 300), Test je Abzweigung, wert.json neu, Gate. Dann R10 Durchsicht 390×800 und `ready`.

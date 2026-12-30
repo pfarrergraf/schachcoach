@@ -82,7 +82,7 @@ test('e-caro-kann: Fallen aus dem Plan, beide Seiten, Häufigkeit aus human.json
  assert.equal(lehr.frage.m,'Bxf3');assert.deepEqual(Object.keys(lehr.frage.w),['Bh5']);assert.deepEqual(Object.keys(lehr.frage.ok).sort(),['Bd7','Bf5'])});
 
 test('e-caro-kann: Vertiefungen Abtausch, Springer nach f3 und Läufer nach c4 aus dem Plan; Partie aus dem Plan',()=>{
- const V=K.teile.filter(T=>T.tiefer);assert.deepEqual(V.map(T=>T.k),['Nach dem Springer auf f7','Der Abtausch auf d5','Der Läufer nach f4','Der Springer nach f3','Der Läufer nach c4']);
+ const V=K.teile.filter(T=>T.tiefer);assert.deepEqual(V.map(T=>T.k),['Nach dem Springer auf f7','Der Abtausch auf d5','Der Läufer nach f4','Der Springer nach f3','Der Läufer nach c4','Der Bauer sofort nach c5','Die Dame nach c7']);
  for(const T of V){assert.equal(T.art,'abweichung');assert.ok(T.stufe>K.stufe)}
  // Weg eines Teils: s, dann Züge der Schritte und richtige Antworten der Fragen
  const weg=T=>{const c=new Chess();for(const m of [...T.s.split(' '),...T.z.flatMap(x=>Array.isArray(x)?x[0].split(' '):Ku.istFrage(x)?[x.m]:[])].filter(Boolean))c.move(m);return c.history()};
@@ -175,3 +175,33 @@ test('e-caro-kann: Abzweigung W1 Läufer nach f4: der Bauer nach h3 ist ungenau,
  // Ende: Schwarz rochiert, hat einen Bauern mehr und steht über einen Bauern vorn
  const z=B.filter(b=>b.zug).at(-1);assert.equal(z.zug.san,'O-O');assert.equal(material(z.fen),-1);assert.ok(W.k[Ku.epd(z.fen)].cp<=-100);
  assert.match(B.at(-2).text,/^Die Bilanz: Du hast einen Bauern mehr/);assert.match(B.at(-1).text,/Läufer nach e2/)});
+
+test('e-caro-kann: Abzweigung W2 Bauer sofort nach c5: h3 ist ungenau, nach der Rochade fällt d4, die Damen gehen vom Brett',()=>{
+ const i=K.teile.findIndex(T=>T.k=='Der Bauer sofort nach c5'),T0=K.teile[i],B=P.filter(b=>b.teil==i);
+ assert.equal(K.teile[i-1].k,'Der Läufer kommt vor e6 heraus');assert.equal(T0.art,'abweichung');assert.ok(T0.tiefer&&T0.stufe>K.stufe);
+ // erreichbar: der Bauer nach c5 ist eine ok-Antwort der Frage im Teil davor
+ const q0=fragen.find(b=>b.teil==i-1);assert.ok(q0.frage.ok.c5);assert.equal(T0.s,'e4 c6 d4 d5 e5 c5');
+ // Daten: jeder weiße Zug vor h3 ist häufig (n ≥ 100, mindestens 30 %); h3 spielt jeder Vierte, Verlust passt zu ?!
+ const h3=B.find(b=>b.zug?.san=='h3');
+ for(const b of B.slice(0,B.indexOf(h3)).filter(b=>b.zug?.color=='w')){assert.ok(H[Ku.epd(b.zug.before)][0]>=100,b.zug.san);assert.ok(anteilH(b.zug.before,b.zug.san)>=0.3,b.zug.san)}assert.equal(h3.m,'?!');const a=anteilH(h3.zug.before,'h3');assert.ok(a>=0.22&&a<0.28,`h3 ${a}`);assert.match(h3.text,/^Jeder vierte Spieler/);
+ const fr=B.filter(b=>b.frage);assert.deepEqual(fr.map(b=>b.frage.m),['Bxf3','Qb6','Qxd4']);assert.ok(fr.every(b=>b.frage.karte&&b.frage.seite=='b'));
+ // die Rochade ist der eigentliche Fehler (?), Le3 hält fast das Gleichgewicht (Satz davor)
+ const oo=B.find(b=>b.zug?.san=='O-O');assert.equal(oo.m,'?');assert.ok(W.k[Ku.epd(oo.fen)].cp-W.k[Ku.epd(oo.zug.before)].cp<=-100);assert.match(B[B.indexOf(oo)-1].text,/Läufer nach e3/);
+ // Springer statt Dame: Weiß opfert auf d5 und gleicht aus (Stockfish Tiefe 24: 0,00)
+ assert.deepEqual(Object.keys(fr[2].frage.w),['Nxd4']);assert.match(fr[2].frage.w.Nxd4[1],/^Bxd5 exd5 Be3/);
+ const c=new Chess(fr[2].fen);c.move('Nxd4');assert.ok(W.k[Ku.epd(c.fen())].cp>=-60);
+ // Ende: Damen getauscht, Schwarz einen Bauern mehr und klar vorn
+ const z=B.filter(b=>b.zug).at(-1);assert.equal(material(z.fen),-1);assert.ok(!/q/i.test(z.fen.split(' ')[0]));assert.ok(W.k[Ku.epd(z.fen)].cp<=-150,`${W.k[Ku.epd(z.fen)].cp}`);
+ assert.match(B.at(-2).text,/^Die Bilanz: Du hast einen Bauern mehr/)});
+
+test('e-caro-kann: Abzweigung S2 Dame nach c7: der Bauer nach b4 hält c5, Weiß bleibt einen Bauern vorn',()=>{
+ const i=K.teile.findIndex(T=>T.k=='Die Dame nach c7'),T0=K.teile[i],B=P.filter(b=>b.teil==i);
+ assert.equal(K.teile[i-1].k,'Den Bauern zurückholen');assert.equal(T0.art,'abweichung');assert.ok(T0.tiefer&&T0.stufe>K.stufe);
+ // beginnt in der Stellung der Frage nach dem Rückschlag auf c5 (Hauptfolge)
+ const q0=fragen.find(b=>b.teil==i-1&&b.frage.m=='Nxc5');assert.equal(Ku.epd(B[0].fen),Ku.epd(q0.fen));
+ const qc7=B.find(b=>b.zug?.san=='Qc7');assert.equal(qc7.m,'?');const b4=B.find(b=>b.zug?.san=='b4');assert.equal(b4.m,'!');
+ assert.ok(W.k[Ku.epd(qc7.fen)].cp>=200);assert.ok(B.every(b=>!b.frage));
+ // Ende: Weiß einen Bauern mehr (c5, gedeckt von b4), Wert mindestens drei Bauern
+ const z=B.filter(b=>b.zug).at(-1);assert.equal(material(z.fen),1);assert.ok(W.k[Ku.epd(z.fen)].cp>=300,`${W.k[Ku.epd(z.fen)].cp}`);
+ const c=new Chess(z.fen);assert.equal(c.get('c5')?.type,'p');assert.equal(c.get('b4')?.color,'w');
+ assert.match(B.at(-2).text,/^Die Bilanz: Weiß hat einen Bauern mehr/);assert.match(B.at(-1).text,/Springer/)});
