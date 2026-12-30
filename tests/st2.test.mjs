@@ -139,14 +139,14 @@ test('ST.2 Fallen: jede Meldung spricht, „Dein Zug?“ einmal je Variante ohne
  const WH={[epd(fv)]:[{cp:250,pv:uci(fv,'Nc3 Bb4 Rb1')},{cp:120,pv:uci(fv,'e3 Bb4')},{cp:90,pv:uci(fv,'Nd4 Nxd4')}],[epd(fn)]:[{cp:600,pv:uci(fn,'Bb4 Qd2 Bxc3 Qxc3 Qc1#')}]};
  const q={baum,mensch,wert:f=>WH[epd(f)]??null,rechne:nie},englund=Co.falleAusLektion(LEK.find(l=>l.id=='englund')),V=Co.varianten(englund,{baum,mensch});
  const eigene=v=>v.linie.filter((_,i)=>i%2==0),z=eigene(V[0]),i=z.indexOf('Nc3');
- const Z=[...z.slice(0,i),'Bc3','Bc3',...z.slice(i+1),...V.flatMap(eigene)],F=Co.KNOPF_FALLE,K=[KNOPF.zurueck,KNOPF.weiter,F.nochmal,F.naechste,F.naechste,KNOPF.fertig];
+ const Z=[...z.slice(0,i),'Bc3','Bc3',...z.slice(i+1),...V.flatMap(eigene)],F=Co.KNOPF_FALLE,K=[KNOPF.zurueck,F.nochmal,F.naechste,F.naechste,KNOPF.fertig];
  const log=[],ctx={talk:{innerHTML:''},B:{can:null,set(){}},say:(t,c='',v=t)=>log.push({art:'say',t,v}),ask:(t,c='',v=t)=>{if(t)log.push({art:'ask',t,v})},
   bar(){},pause:async()=>{},alive:()=>true,de,acts(){},input:()=>Promise.resolve({m:{san:Z.shift()}}),
   choose:async l=>{if(l.some(y=>y[0]==KNOPF.wenn)&&!l.some(y=>y[0]==K[0]))return'weiter';const k=K.shift();log.push({art:'runde'});return l.find(y=>y[0]==k)[1]}};
  const e=await fallenLauf(ctx,englund,q,{rng:()=>0});assert.deepEqual(e.bestanden,[true,true,true]);assert.equal(Z.length,0);
  const S=log.filter(x=>x.art=='say');assert.ok(S.some(x=>x.t=='Hier spielst du Sc3.')&&S.some(x=>x.t==Co.FEST.naechste),S.map(x=>x.t).join('\n'));
  for(const x of S)if(x.v!=null){assert.ok(x.v==x.t||ohneFeste(x.v)==ohneFeste(sprechfassung(x.t)),x.t);assert.doesNotMatch(x.v,/\(Zug \d+\)/)}
- // Runden: je Variante ein Abschnitt bis zur Wahl nach dem Abschluss (Zurück und Weiter in der ersten Variante liegen mitten in der Runde)
+ // Runden: je Variante ein Abschnitt bis zur Wahl nach dem Abschluss (Zurück in der ersten Variante liegt mitten in der Runde; DL.3: kein „Weiter“)
  const R=[[]];for(const x of log)if(x.art=='runde'){if(R.at(-1).some(y=>y.art=='say'&&[Co.FEST.bestanden,Co.FEST.nichtBestanden].includes(y.t)))R.push([])}else R.at(-1).push(x);
  assert.equal(R.length,5,'vier Runden und der Rest');
  for(const r of R)einmalJeRunde(r,t=>t==Co.FEST.naechste||/^Hier spielst du /.test(t)?t:null);   // Nachprüfung: einmal je Variante
@@ -189,7 +189,7 @@ test('ST.2 Lektion: „Dein Zug?“ höchstens einmal je Lauf, auch über die St
  assert.match(a,/const hush=\(\)=>\{V\.hush\(\);/);assert.match(a,/function input\(side\)\{[^}]*B\.onmove=m=>\{hush\(\);/)});
 
 // Browserprüfung 29.12.: nach „Selbst spielen“ sprach der Coach „Dein Zug?“ noch einmal, direkt nach „Spiel von hier aus selbst weiter.“
-const {vertiefen,abwaegenUeben}=await import('../coachpartie-lauf.js');
+const {vertiefen,abwaegenUeben,sprecher}=await import('../coachpartie-lauf.js');
 function selbstCtx(zug=f=>new Chess(f).moves()[0],knopf=()=>undefined){const log=[],Brett={fen:new Chess().fen(),can:null,set(f){this.fen=f},hint(){},arrows(){}};
  const ctx={log,B:Brett,de,say:(t,c='',v=t)=>log.push({art:'say',t,v}),ask:(t,c='',v=t)=>{if(t)log.push({art:'ask',t,v})},acts(){},bar(){},pause:async()=>{},alive(){},
   talk:{innerHTML:'',lastElementChild:null,querySelectorAll:()=>[],querySelector:()=>null},
@@ -218,11 +218,12 @@ test('ST.2 Coach-Runde: dieselbe Sprechfassung höchstens einmal je Runde, die S
  // erste Runde (die zweite nimmt eine andere Variante): die gekürzte Zugumstellung zweimal in der Schrift, einmal im Ton
  const U=R[0].filter(x=>x.art=='say'&&x.t.startsWith('Diese Stellung kennst du auch über '));assert.equal(U.length,2,R[0].map(x=>x.t).join('\n'));
  assert.deepEqual(U.map(x=>x.v),[KURZ_UMSTELLUNG,null])});
+// DL.3: jede Frage aus dem Blatt ist ein eigener Aufruf von vertiefen (zuerst), mit dem Sprecher der Runde (sag, ton aus spiele)
 test('ST.2 Coach-Runde: zweimal „Selbst spielen“ – der feste Satz spricht einmal, beim zweiten Mal spricht stattdessen „Dein Zug?“',async()=>{
- const c=new Chess;c.move('d4');c.move('d5');let n=0;
- const ctx=selbstCtx(f=>{const g=new Chess(f);return['Bf4','e3','Nf3','c3','Nbd2','Bd3','h3'].find(z=>{try{return new Chess(f).move(z)}catch{return false}})||g.moves()[0]},
-  l=>l.some(x=>x[1]=='selbst')&&n++<1?'selbst':undefined);
- await vertiefen(ctx,{fen:c.fen(),zug:'Bf4',farbe:'weiss',system:'london',gegner:null,vorLetzter:null,mass:null,soll:null},{baum,rechne:nie},{zuerst:'selbst',rng:()=>0});
+ const c=new Chess;c.move('d4');c.move('d5');
+ const ctx=selbstCtx(f=>{const g=new Chess(f);return['Bf4','e3','Nf3','c3','Nbd2','Bd3','h3'].find(z=>{try{return new Chess(f).move(z)}catch{return false}})||g.moves()[0]});
+ const st={fen:c.fen(),zug:'Bf4',farbe:'weiss',system:'london',gegner:null,vorLetzter:null,mass:null,soll:null},R={sag:sprecher(ctx),ton:new Map,zuerst:'selbst',rng:()=>0};
+ for(let i=0;i<2;i++)await vertiefen(ctx,st,{baum,rechne:nie},R);
  const J=ctx.log.flatMap((x,i)=>x.art=='say'&&x.t==Co.FEST.selbst?[i]:[]);assert.equal(J.length,2,JSON.stringify(ctx.log));
  assert.deepEqual(J.map(i=>ctx.log[i].v),[Co.FEST.selbst,null]);
  const A=j=>ctx.log.slice(j+1).filter(x=>x.art=='ask'&&x.t.startsWith('Dein Zug?'));

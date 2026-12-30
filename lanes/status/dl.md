@@ -2,11 +2,48 @@
 
 ## Nächster Schritt
 
-DL.3: „Coach fragen“ als Knopf in `#zgl` neben Ton und Tempo (Sprechblase), Blatt von unten mit den vier ganzen Sätzen
-(„Warum ist der Zug gut?“, „Was hätte der Gegner noch spielen können?“, „Einen anderen Zug ausprobieren“, „Ab hier allein spielen“).
-Die Angebote der Coach-Partie stehen heute in `coachpartie-lauf.js` (`coachKnopf`, Aufrufe von `acts`); die Partie läuft danach ohne „Weiter“.
-Nur nach Fehler oder verpasster Chance ein einzelner Vorschlag im Verlauf. Proben: `tests/dl-leiste-sicht.mjs`, Port 9002.
-Neue Abläufe in `app.js`: am Anfang `const lebt=alive;` und nach jedem `await` `lebt()`; `node tools/laeufe.mjs` muss 0 Stellen melden.
+DL.4: Wie viel der Coach redet (ausführlich, kurz, nur bei Fehlern) als Abschnitt im selben Blatt „Coach fragen“ (`fragenSheet` in `app.js`),
+gemerkt in `S` (wie `S.vmode`). „Kurz“: nur der erste Satz des Urteils; „nur bei Fehlern“: bei `bester`/`gleich` ein Häkchen am Feld und sofort
+weiter (in `spiele`, `coachpartie-lauf.js`: der Zweig mit `vonSelbst`), Fehler immer erklärt. Daumen rechts oder links als Wahl (Leiste spiegeln).
+Das Blatt ist heute nur offen, wenn es Fragen gibt (`zgFr.l.length`); für DL.4 muss es auch gesperrt-ohne-Fragen die Einstellung zeigen.
+Neue Abläufe in `app.js`: `const lebt=alive;` und `lebt()` nach jedem `await` (`node tools/laeufe.mjs` → 0). Proben: `tests/dl-fragen-sicht.mjs`,
+`tests/dl-leiste-sicht.mjs` auf Port 9002.
+
+## Stand 30.12. (DL.3 fertig)
+
+**Leiste:** neuer Knopf `data-zg="f"` („Coach fragen“, Sprechblase als data-URL in `style.css`, keine neue Icon-Datei, also nichts für `sw.js`)
+zwischen Tempo und Mehr. Er steht, sobald ein Lauf `ctx.fragen` meldet, bis `start()` (springt nie); ohne Fragen `aria-disabled`. Er öffnet
+`sheet('Coach fragen')` mit ganzen Sätzen; ein Satz schließt das Blatt und fragt. `ctxB` bindet `fragen`/`vorschlag` an den eigenen Lauf
+(ein verlassener Lauf meldet nichts auf die neue Seite). `fragen` setzt wie `acts` das Überspringen (`zgSpr`) zurück.
+
+**Coach-Partie (`coachpartie-lauf.js` `spiele`):** die Angebote stehen nicht mehr in `#acts`, sondern im Blatt (`KNOPF.warum/andere/wenn/selbst`
+sind jetzt die ganzen Sätze). Nach **jedem** Zug, der steht, geht es nach der Lesezeit von selbst weiter (auch nach `zeigen`, `spielbar`, Wahl,
+Abwägung); vorher hielt dort `vertiefe()` mit „Weiter“ an. Eine Frage beantwortet `vertiefen(…,{zuerst})` genau einmal (keine Zeile, kein
+„Weiter“ danach), „Zurück zur Stelle“ nach einer Folge bleibt. „Was hätte der Gegner noch spielen können?“ zählt je Stelle weiter (`stelle.ia`).
+**Vorschlag im Verlauf** (`ctx.vorschlag`, Knopf in `#talk`, ohne Stimme, bis zum nächsten eigenen Zug): nach `zeigen` „Warum ist der Zug gut?“,
+nach `spielbar` ohne Hauptvariante „Einen anderen Zug ausprobieren“; nach Wahl und Abwägung keiner (bewusste Entscheidung). In „Selbst spielen“
+keine Fragen. Die Wahl („In meiner Variante weiter“ …) und die Abwägung bleiben Knöpfe.
+
+**Leiste schmal:** mit dem vierten Knopf passte „Zurück zur Stelle“ bei 390 px nicht mehr neben den Hauptplatz, die Leiste kippte in die volle
+Reihe (alle Knöpfe 5 px tiefer). `zgActs` setzt `data-voll` jetzt nur, wenn außer dem Hauptknopf noch Knöpfe da sind; der Hauptknopf allein
+bricht um.
+
+**Tests:** `tests/dl-fragen.test.mjs` (kein „Weiter“ bei bester/Fehler/spielbar, Vorschlag nur nach Fehler bzw. verpasster Chance, angetippt
+erklärt er den gezeigten Zug, wird zurückgenommen; Leiste, Bindung an den Lauf). Browserprobe `tests/dl-fragen-sicht.mjs` (nicht im Gate):
+412×790 und 390×700, hell und dunkel – Knopf von Anfang an gesperrt da, nach dem ersten Zug frei, an einer Stelle, Blatt mit den Sätzen, Frage
+schließt es, Coach antwortet, kein „Weiter“ und keine Fragen in der Zeile: alles OK. `tests/dl-leiste-sicht.mjs` danach ebenfalls ohne Fehler
+(Tipper je vier Züge 11–12).
+
+**Angepasste fremde Tests** (Scheine bekommen `fragen`, kein „Weiter“ nach dem Zeigen/nach Angeboten): `coachpartie-co5`, `coachpartie-q4`,
+`coachpartie-co10`, `coachpartie-lauf`, `coachpartie-fallenlauf`, `ma-einbau`, `st2` (zweimal „Selbst spielen“: zwei Aufrufe mit dem Sprecher der Runde).
+
+**Nachtrag:** „Ausspielen“ der Vertiefung (`vtMehr` → `vertiefung-lauf.js` `coachLauf(S.fremd())`) hatte keinen `fragen` im ctx; jetzt
+gebunden an `id===run`, nach der Vertiefung räumt `vtMehr` den Knopf. `coLauf` meldet `fragen([])` schon vor dem Laden (sonst rückten Mehr und
+`#acts` beim Erscheinen um 48 px). `tests/st4-lauf.mjs` (ST.4, im Gate über `st4.test.mjs`) tippt die Fragen nicht mehr an, weil sein Schein
+kein `fragen` hat; mit `fragen` verschiebt sich die gemeinsame Zufallsfolge und das Sparring meldet einen stummen Satz („Buch endet nach Zug 5 ·
+es steht +0,8 …“, `baum.js`, nicht DL) – unter `wiring`.
+
+**Veraltet (nicht meine Datei):** `docs/coachpartie.md` Z. 175–186 und 313 beschreiben noch die Zeile der Angebote mit „Weiter“ (siehe `wiring`).
 
 ## Stand 30.12. (DL.6 fertig)
 

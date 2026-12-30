@@ -49,7 +49,7 @@ test('DL.2: Tipp auf eine eigene Figur während der Erklärung beendet sie, frem
 test('DL.2: Knöpfe, die nicht in die Zeile passen, stehen als volle Reihe darüber; entschieden nach dem Inhalt, der Hauptknopf bleibt unten rechts',()=>{
  const f=app.match(/function zgActs\(\)\{[\s\S]*?\n if\(zgHk!==p\)\{zgHk=p;zgMeld\(\)\}\}/);assert.ok(f,'zgActs');const z=f[0];
  assert.ok(!/zgN|zgL|zgP\b|\[data-zg=s\]/.test(z),'nicht danach, ob „Weiterspielen“ steht: sonst sprängen Knöpfe');
- assert.match(z,/a\.setAttribute\('data-mess',''\)[^\n]*a\.removeAttribute\('data-mess'\);if\(n>frei\+1\)a\.setAttribute\('data-voll',''\)/,'natürliche Breite gemessen, dann entschieden');
+ assert.match(z,/a\.setAttribute\('data-mess',''\)[^\n]*a\.removeAttribute\('data-mess'\);if\(n>frei\+1&&l\.some\(x=>x!==p\)\)a\.setAttribute\('data-voll',''\)/,'natürliche Breite gemessen, dann entschieden; der Hauptknopf allein bricht um (DL.3)');
  assert.match(z,/!a\.classList\.contains\('reihe'\)&&!document\.body\.classList\.contains\('kind'\)/,'Angebote der Coach-Partie rollen bis DL.3; Kinderzugang wie bisher');
  assert.match(css,/#zgl #acts\[data-mess\] button\{flex:none!important;white-space:nowrap!important/);
  assert.match(css,/body:not\(\.kind\) #zgl #acts\[data-voll\]\{order:-1;flex:1 1 100%;flex-wrap:wrap/);

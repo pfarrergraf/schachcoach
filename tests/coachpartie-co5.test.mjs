@@ -16,15 +16,15 @@ const ZEILE=[KNOPF.warum,KNOPF.andere,KNOPF.wenn,KNOPF.selbst,KNOPF.weiter],OFFE
 
 // Schein-Kontext: zuege = SAN, null (= Knopf raus: „Runde beenden“ bzw. „Zurück zur Stelle“) oder Funktion (fen des Bretts) -> SAN;
 // knoepfe der Reihe nach ([Beschriftung, n]: erst in der Zeile nach n Zügen); steht der nächste nicht in einer Zeile, drückt der Schein „Weiter“. angeboten = alle Knopflisten.
-// co-q4: nach bester und gleich steht die Zeile ohne „Weiter“ (acts, es geht von selbst weiter); der Schein tippt dort den nächsten Knopf
-// sofort an, wenn er darin steht (und n passt), sonst läuft es weiter. Sie zählt mit zu angeboten. Steht sie neben dem Zug (mit
-// „Runde beenden“), sammelt sie neben (der Schein tippt dort nichts).
+// DL.3: in der Partie stehen die Fragen im Blatt „Coach fragen“ (ctx.fragen, ohne „Weiter“, es geht von selbst weiter); der Schein tippt dort
+// den nächsten Knopf sofort an, wenn er darin steht (und n passt), sonst läuft es weiter. Sie zählen mit zu angeboten. Die Knöpfe neben dem
+// Zug (mit „Runde beenden“) sammelt neben.
 function schein(zuege,knoepfe){const log=[],Q=[...zuege],K=[...knoepfe];let jetzt=[],brett=null,n=0;
  const ctx={log,angeboten:[],neben:[],talk:{innerHTML:''},
   B:{can:null,set(f,o={}){brett=f;log.push({art:'set',fen:f,last:o.last?.san??null})},hint(){}},
   say:(t,c='',v=t)=>{log.push({art:'say',t,c,v})},ask:()=>{},bar:()=>{},pause:async()=>{},alive:()=>true,de,
-  acts:l=>{jetzt=l;const b=l.map(y=>y[0]);if(!b.includes(KNOPF.wenn)||b.includes(KNOPF.weiter))return;if(b.includes(KNOPF.beenden)){ctx.neben.push(b);return}
-   ctx.angeboten.push(b);const [k0,bei]=Array.isArray(K[0])?K[0]:[K[0],null];const x=l.find(y=>y[0]==k0);
+  acts:l=>{jetzt=l;const b=l.map(y=>y[0]);if(b.includes(KNOPF.beenden))ctx.neben.push(b)},
+  fragen:l=>{const b=l.map(y=>y[0]);if(!b.length)return;ctx.angeboten.push(b);const [k0,bei]=Array.isArray(K[0])?K[0]:[K[0],null];const x=l.find(y=>y[0]==k0);
    if(x&&(bei==null||bei==n)){K.shift();log.push({art:'choose',k:k0});x[1]()}},
   input:side=>{let z=Q.shift();if(z===undefined)throw new Error('kein Zug mehr');if(typeof z=='function')z=z(brett);n++;log.push({art:'input',side,z});
    if(z===null){setTimeout(()=>jetzt.at(-1)[1](),0);return new Promise(()=>{})}return Promise.resolve({m:{san:z}})},
@@ -62,13 +62,12 @@ test('andere: die häufigste andere Antwort zuerst, der Knopf noch einmal die n�
 
 test('Coach-Partie 1.d4 e5 dxe5: jedes Angebot der Zeile, jedes kehrt zur Stelle zurück, der Lauf bleibt unberührt',async()=>{
  const stelle=fen('d4 e5 dxe5');
- const ctx=schein(['dxe5','e3',null],[KNOPF.warum,KNOPF.stelle,KNOPF.andere,KNOPF.stelle,KNOPF.andere,KNOPF.stelle,KNOPF.wenn,KNOPF.stelle,KNOPF.selbst,KNOPF.weiter,KNOPF.fertig]);
+ const ctx=schein(['dxe5','e3',null],[KNOPF.warum,KNOPF.stelle,KNOPF.andere,KNOPF.stelle,KNOPF.andere,KNOPF.stelle,KNOPF.wenn,KNOPF.stelle,KNOPF.selbst,KNOPF.fertig]);
  const e=await coachLauf(ctx,{system:'london',pfad:['d4','e5']},q,{rng:()=>0,ende:2});
  const S=gesagt(ctx);
- // die Zeile nach dem Zug, der steht (dxe5 ist bester: ohne „Weiter“, co-q4); nach jedem Angebot dieselbe mit „Weiter“, danach bleibt
- // sie bis zum nächsten eigenen Zug ohne „Weiter“ stehen
- const Z=ctx.angeboten.filter(l=>l.includes(KNOPF.wenn));assert.deepEqual(Z[0],OFFEN);assert.deepEqual(Z.slice(1,6),Array(5).fill(ZEILE));
- assert.deepEqual(Z.slice(6),[OFFEN]);
+ // DL.3: die Fragen nach dem Zug, der steht, im Blatt; nach jeder Antwort wieder dieselben, nie mit „Weiter“, bis zum nächsten eigenen Zug
+ const Z=ctx.angeboten.filter(l=>l.includes(KNOPF.wenn));assert.deepEqual(Z,Array(6).fill(OFFEN));
+ assert.ok(!ctx.angeboten.some(l=>l.includes(KNOPF.weiter)),'kein „Weiter“');
  // Warum?: Folge auf dem Brett ab der Stelle vor dem Zug, dann Rangliste; danach steht das Brett wieder nach dxe5
  assert.ok(S.includes(satzFolge('d4 e5','dxe5')),S.join('\n'));
  assert.ok(S.includes('Am stärksten ist hier dxe5.')&&S.includes('Dein Zug dxe5 steht auf Platz 1.'));
@@ -87,21 +86,21 @@ test('Coach-Partie 1.d4 e5 dxe5: jedes Angebot der Zeile, jedes kehrt zur Stelle
 
 test('Selbst spielen: drei eigene Züge ab der Stelle gegen den Coach, ohne Zeile darin, dann zurück zur Stelle',async()=>{
  const rep=f=>Vo.folgezug(L,f).m;
- const ctx=schein(['dxe5','dxe5',rep,rep],[KNOPF.selbst,KNOPF.weiter,KNOPF.fertig]);
+ const ctx=schein(['dxe5','dxe5',rep,rep],[KNOPF.selbst,KNOPF.fertig]);
  const e=await coachLauf(ctx,{system:'london',pfad:['d4','e5']},q,{rng:()=>0,ende:2});
  const S=gesagt(ctx),i=S.indexOf(Co.FEST.selbst),j=S.indexOf(Co.FEST.selbstEnde);
  assert.ok(i>=0&&j>i,S.join('\n'));assert.equal(ctx.log.filter(x=>x.art=='input').length,4);
- assert.deepEqual(ctx.angeboten.filter(l=>l.includes(KNOPF.wenn)),[OFFEN,ZEILE,OFFEN],'Zeile nur in der Partie, nicht in „Selbst spielen“');
+ assert.deepEqual(ctx.angeboten.filter(l=>l.includes(KNOPF.wenn)),[OFFEN,OFFEN],'Fragen nur in der Partie, nicht in „Selbst spielen“');
  const L_=ctx.log,k=L_.findIndex(x=>x.art=='say'&&x.t==Co.FEST.selbstEnde),b=L_.slice(k).find(x=>x.art=='set');
  assert.deepEqual([b.fen,b.last],[fen('d4 e5 dxe5'),'dxe5']);assert.equal(e.abschluss.zuege,1)});
 
 test('Keine Zeile vor dem zweiten Versuch (nochmal): sie verriete den Zug',async()=>{
  const rechne=(f,{alle=false}={})=>{const r=WERTE[epd(f)+'|'+(alle?'a':'')];if(!r)throw new Error('Wert fehlt: '+f);return r};
- const ctx=schein(['Bf4','Bf4'],[KNOPF.zurueck,KNOPF.weiter,KNOPF.fertig]);
+ const ctx=schein(['Bf4','Bf4'],[KNOPF.zurueck,KNOPF.fertig]);
  await coachLauf(ctx,{system:'london',pfad:['d4','e5']},{baum,rechne},{rng:()=>0,ende:2});
  const A=ctx.angeboten;assert.deepEqual(A[0],[KNOPF.zurueck]);
- // nach dem Zeigen (dxe5 steht) ersetzt die Zeile den Knopf „Weiter“
- assert.deepEqual(A[1],ZEILE);
+ // nach dem Zeigen (dxe5 steht) die Fragen im Blatt, kein „Weiter“ (DL.3)
+ assert.deepEqual(A[1],OFFEN);
  assert.ok(!A.some(l=>l.includes(KNOPF.weiter)&&!l.includes(KNOPF.wenn)),'kein einzelnes „Weiter“ mehr')});
 
 test('Fallen-Runde Englund-Gambit: die Zeile auch dort, „Warum?“ und zurück zur Stelle',async()=>{

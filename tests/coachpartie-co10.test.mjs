@@ -1,4 +1,4 @@
-// CO.10: Platz für den Text. „Runde beenden“ liegt auf der Zurück-Taste (ctx.zurueck), die Angebote stehen in einer rollbaren Reihe,
+// CO.10: Platz für den Text. „Runde beenden“ liegt auf der Zurück-Taste (ctx.zurueck), die Angebote stehen seit DL.3 im Blatt „Coach fragen“ (ctx.fragen),
 // die Wahl als Paar; im Satz steht der Zug nicht doppelt („Sf3 ist so gut wie …, Lf4. Sf3. Du entwickelst …“).
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {Chess} from '../chess.js';import * as Bm from '../baum.js';import * as Co from '../coachpartie.js';import * as Wl from '../widerlegung.js';
@@ -16,15 +16,16 @@ test('CO.10 (e): der vorangestellte Zug eines Grundes fällt weg, wenn der Satz 
  assert.equal(Co.satz(o,new Set([g])),'Nf3 ist so gut wie der Zug deines Repertoires, Bf4.','bei Wiederholung nur der Kopf')});
 
 test('CO.10 (a): mit ctx.zurueck kein Knopf „Runde beenden“; die Zurück-Taste beendet die Runde und wird danach freigegeben',async()=>{
- const A=[],Z=[];let halt=null;const Q=['d4',null];
+ const A=[],Z=[],F=[];let halt=null;const Q=['d4',null];
  const ctx={B:{can:null,set(){},hint(){}},say(){},ask(){},bar(){},pause:async()=>{},alive:()=>true,de,
-  acts:l=>A.push({k:l.filter(Boolean).map(x=>x[0]),art:l.art||''}),zurueck:(f,t)=>{halt=f;Z.push(f?t:null)},
+  acts:l=>A.push({k:l.filter(Boolean).map(x=>x[0]),art:l.art||''}),fragen:l=>F.push(l.map(x=>x[0])),zurueck:(f,t)=>{halt=f;Z.push(f?t:null)},
   input:()=>{const z=Q.shift();if(z===null){setTimeout(()=>halt(),0);return new Promise(()=>{})}return Promise.resolve({m:{san:z}})},
   choose:async(l,art)=>{const k=l.map(x=>x[0]);A.push({k,art,choose:1});return k.includes(KNOPF.fertig)?0:k.includes(KNOPF.weiter)?'weiter':l.at(-1)[1]}};
  await coachLauf(ctx,{system:'london'},{baum,rechne:nie},{rng:()=>0,ende:3});
  assert.ok(A.every(x=>!x.k.includes(KNOPF.beenden)),JSON.stringify(A));
  assert.ok(Z.includes(KNOPF.beenden),'Zurück-Taste heißt „Runde beenden“');assert.equal(Z.at(-1),null,'nach der Runde wieder frei');assert.equal(halt,null);
- const reihe=A.filter(x=>x.k.includes(KNOPF.warum));assert.ok(reihe.length&&reihe.every(x=>x.art=='reihe'),JSON.stringify(reihe));
+ assert.ok(A.every(x=>!x.k.includes(KNOPF.warum)),'DL.3: keine Angebote in der Zeile');assert.ok(F.some(l=>l.includes(KNOPF.warum)),JSON.stringify(F));
+ assert.deepEqual(F.at(-1),[],'nach der Runde nichts mehr zu fragen');
  assert.ok(A.some(x=>x.choose&&x.k.includes(KNOPF.fertig)),'Abschluss erreicht')});
 
 test('CO.10 (a): die Zurück-Taste beendet die Runde auch mitten in einer Erklärung (Warten hängt), dann Abschluss und Taste frei',async()=>{

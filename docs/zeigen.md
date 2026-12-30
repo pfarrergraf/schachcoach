@@ -185,7 +185,7 @@ Knöpfe des Ablaufs (eine rollbare Reihe), rechts der Hauptknopf (60 px hoch). T
 er dort; sonst heißt er **Weiterspielen**, solange eine Erklärung läuft: ein Ablauf wartet in `pause()`, eine Vorführung läuft oder ist
 angehalten (dann „Weiter“). Eine gesprochene Frage, während der Lernende dran ist, zählt nicht. Ohne Aufgabe bleibt der Platz leer; kein
 Knopf wechselt die Stelle. Passen die Knöpfe des Ablaufs nicht neben den Hauptplatz (Ende einer Lektion, Partie mit vier Knöpfen), stehen sie
-als volle Reihe darüber; der Hauptknopf bleibt unten rechts. Die Angebote der Coach-Partie rollen bis DL.3 in der Zeile. Im Kinderzugang bleibt die Bühne wie vorher (Ton oben, Knopfzeile unten, keine
+als volle Reihe darüber; der Hauptknopf bleibt unten rechts. Steht nur der Hauptknopf da, bricht seine Beschriftung um, die Zeile bleibt. Im Kinderzugang bleibt die Bühne wie vorher (Ton oben, Knopfzeile unten, keine
 Werkzeugzeile); dort erscheint „Weiter“ nur, wenn die Erklärung beim Verlassen der App angehalten wurde, und ein Tipp auf eine eigene Figur beendet sie. **Mehr** öffnet darüber eine zweite Reihe mit Satz zurück, Pause, Satz vor, „Das kann ich schon“ und den
 Ton-Einstellungen (Escape oder ein Tipp daneben schließt sie). Die Kopfzeile trägt auf der Bühne nur Zurück und Titel, darunter den
 Fortschritt. Die Zeile ist so hoch wie die frühere Knopfzeile: Brett und Verlauf behalten ihre Größe. Sie sitzt an einer Stelle: Alle Abläufe warten nur über `pause()`/`still()` (die Module
@@ -203,6 +203,17 @@ keine eigene Uhr hat.
   beendet Vor die laufende Wartezeit, und Zurück zeigt den letzten Satz der zuletzt gezeigten Erklärung noch einmal.
 - **Pause** hält Vorführung und Ablauf an, Weiter setzt beide fort. Die Stimme verstummt, weil `voice.js` nicht anhalten kann
   (Verdrahtung beim Integrator gemeldet); danach läuft die Vorführung still im Tempo weiter.
+- **Coach fragen** (Sprechblase neben Ton und Tempo, DL.3) steht in der Coach-Partie und in den Fallen-Runden vom Start bis zum
+  Verlassen an derselben Stelle; solange es nichts zu fragen gibt (vor dem ersten Zug, während einer Antwort, im Abschluss), ist er
+  gesperrt. Er öffnet ein Blatt von unten mit ganzen Sätzen zum letzten eigenen Zug, der steht: „Warum ist der Zug gut?“, „Was hätte der
+  Gegner noch spielen können?“ (nur, wenn der Gegner vorher auch anders spielen konnte; jedes Mal die nächste andere Antwort), „Einen
+  anderen Zug ausprobieren“, „Ab hier allein spielen“. Ein Satz schließt das Blatt, der Coach antwortet und kehrt zum Brett von jetzt
+  zurück. Die Fragen gelten bis zum nächsten eigenen Zug. Die Partie läuft nach jedem Zug ohne „Weiter“ von selbst weiter (Lesezeit
+  bzw. Stimme; Weiterspielen oder ein Tipp aufs Brett kürzt ab). Nur nach einem Fehler, bei dem der Coach den richtigen Zug zeigt
+  („Warum ist der Zug gut?“), oder nach einem spielbaren Zug, der eine bessere Chance auslässt („Einen anderen Zug ausprobieren“),
+  steht die Frage zusätzlich als einzelner Knopf im Verlauf, ohne Stimme, bis zum nächsten eigenen Zug. Wahl und Abwägung bleiben
+  Entscheidungen mit eigenen Knöpfen. Ablauf: `coachpartie-lauf.js` (`spiele`, `ctx.fragen`, `ctx.vorschlag`), Knopf und Blatt: `app.js`
+  (`fragen`, `fragenSheet`, `vorschlag`); ein verlassener Lauf meldet nichts mehr auf die neue Seite.
 - **Tempo** 1×, 1,5×, 2× als Schalter in der Leiste und als Einstellung unter „Ton“. Es gilt für die Stimme (Abspielrate in
   `voice.js`), für die Bilder der Vorführung und für die Wartezeiten der Abläufe. Ältere Werte (0,8×, 1,25×) gehen beim
   nächsten Schalten in die Reihe über.

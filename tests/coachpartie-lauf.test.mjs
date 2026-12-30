@@ -33,7 +33,7 @@ test('deText: auch Züge von Schwarz nach „…“ in deutscher Notation',()=>{
  assert.equal(deText('Gegen …Nf6 und …Bb4 ist Bf4 dein Zug.',de),'Gegen …Sf6 und …Lb4 ist Lf4 dein Zug.')});
 
 test('Pflichtfall 1.d4 e5 Lf4, Lf4: Urteil einmal, Folge, zurück vor den Zug, nach dem zweiten Versuch zeigt der Coach dxe5',async()=>{
- const ctx=schein(['Bf4','Bf4'],[KNOPF.zurueck,KNOPF.weiter,KNOPF.fertig]);
+ const ctx=schein(['Bf4','Bf4'],[KNOPF.zurueck,KNOPF.fertig]);   // DL.3: nach dem Zeigen kein „Weiter“
  const e=await coachLauf(ctx,{system:'london',pfad:['d4','e5']},{baum,rechne},{rng:()=>0,ende:2});
  const S=gesagt(ctx),vor=fen('d4 e5');
  const r=await Co.urteilKurz(vor,'Bf4',{baum,rechne,system:'london'}),satz=deText(r.satz,de);

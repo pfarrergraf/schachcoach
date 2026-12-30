@@ -29,13 +29,14 @@ export async function mitVorrat(quellen,start,lade=vorratLaden){const P=await Pr
 export const coachKnopf=(g,k='',stand=null)=>{const id=Co.systemDerGruppe(g),u=id&&Co.uebersichtVon(stand,id),b=id?`<button class="les kk" data-cop="${id}"><span class="tx"><b>Mit dem Coach spielen</b><small>Eine Partie ab dem ersten Zug. Der Coach ordnet jeden deiner Züge ein und antwortet wie echte Gegner.</small>${u?`<small class="co-u">${u.gesehen} von ${u.zahl} Varianten gesehen, ${u.sicher} sicher.</small>`:''}</span></button>`:'';
  return b||k?`<h3 class="sec">Üben</h3><div class="list">${b}${k}</div>`:''};
 export const KNOPF={nochEine:'Noch eine Runde',fertig:'Fertig',beenden:'Runde beenden',zurueck:'Zurücknehmen',weiter:'Weiter',tipp:'Tipp',
- warum:'Warum?',andere:'Andere Variante',wenn:'Was wäre, wenn …',selbst:'Selbst spielen',stelle:'Zurück zur Stelle'};
+ warum:'Warum ist der Zug gut?',andere:'Was hätte der Gegner noch spielen können?',wenn:'Einen anderen Zug ausprobieren',selbst:'Ab hier allein spielen',
+ stelle:'Zurück zur Stelle'};   // DL.3: die vier Fragen als ganze Sätze (Blatt „Coach fragen“, ctx.fragen)
 
-// Eigener Zug oder „Runde beenden“ (bzw. raus = andere Beschriftung) -> Zug (chess.js) oder null; an = Angebote der offenen Zeile
-// (co-q4, [Beschriftung, Schlüssel] davor) -> {angebot: Schlüssel}, der Zug bleibt dann offen. CO.10: Mit ctx.zurueck (app.js, in der
-// Runde von mitEnde) liegt „Runde beenden“ auf der Zurück-Taste statt in der Zeile; die Angebote stehen in einer rollbaren Reihe.
-const zugOderEnde=(ctx,side,extra,raus=KNOPF.beenden,an=[])=>new Promise(r=>{const z=raus==KNOPF.beenden?ctx.zurueck:null,res=x=>{z?.(null);r(x)};z?.(()=>res(null),raus);
- ctx.acts(Object.assign([...an.map(([t,k])=>[t,()=>res({angebot:k})]),...extra,...z?[]:[[raus,()=>res(null)]]],{art:an.length?'reihe':''}));Promise.resolve(ctx.input(side)).then(r=>res(r?.m??null))});
+// Eigener Zug oder „Runde beenden“ (bzw. raus = andere Beschriftung) -> Zug (chess.js) oder null; frage = Versprechen, das mit dem Schlüssel
+// einer Frage zur offenen Stelle erfüllt wird (DL.3: Blatt „Coach fragen“ oder Vorschlag im Verlauf) -> {angebot: Schlüssel}, der Zug bleibt
+// dann offen. CO.10: Mit ctx.zurueck (app.js, in der Runde von mitEnde) liegt „Runde beenden“ auf der Zurück-Taste statt in der Zeile.
+const zugOderEnde=(ctx,side,extra,raus=KNOPF.beenden,frage=null)=>new Promise(r=>{const z=raus==KNOPF.beenden?ctx.zurueck:null,res=x=>{z?.(null);r(x)};z?.(()=>res(null),raus);
+ ctx.acts([...extra,...z?[]:[[raus,()=>res(null)]]]);frage?.then(k=>res({angebot:k}));Promise.resolve(ctx.input(side)).then(r=>res(r?.m??null))});
 // Züge nacheinander aufs Brett (ab fen), je Zug ein Satz, wenn satz(i, m) einen liefert
 async function vorfuehren(ctx,fen,linie,side,satz=()=>null){const c=new Chess(fen);
  for(let i=0;i<linie.length;i++){await ctx.pause(750);ctx.alive();const vor=c.fen(),m=zugVon(vor,linie[i]);if(!m)break;c.move(m.san);ctx.B.set(c.fen(),{side,last:m});const t=satz(i,m,vor);if(t)for(const x of[].concat(t))ctx.sag(x)}}
@@ -46,21 +47,23 @@ async function vorfuehren(ctx,fen,linie,side,satz=()=>null){const c=new Chess(fe
 // stelle = {fen (vor dem Zug), zug (SAN, der steht), farbe, system?, gegner?:{fen, san} (letzter Gegnerzug davor), vorLetzter? (Zug davor,
 //  für das Brett), mass? ('baum' | 'linie': der Zug ist der des Repertoires bzw. der Übung), soll? {m, ok} (Zug der Übung an der Stelle,
 //  Maßstab für „Was wäre, wenn …“), notiz?(fen, san)}; quellen wie coachpartie.js runde; opt = {sag?, ton? (sonst aus ctx), weiter (Beschriftung), rng,
-//  zuerst? (Angebot, das schon angetippt ist: co-q4, die Zeile ohne „Weiter“), heim? (stellt nach jedem Angebot das Brett wieder her; sonst nach dem Zug)}
+//  zuerst? (Angebot, das schon angetippt ist: DL.3, nur dieses eine, danach keine Zeile und kein „Weiter“), heim? (stellt nach jedem Angebot das Brett
+//  wieder her; sonst nach dem Zug)}
 // -> Liste der gewählten Angebote ('warum', 'andere', 'wenn', 'selbst')
 export async function vertiefen(ctx,stelle,quellen={},opt={}){const {B:Br,choose,alive,ask,acts}=ctx,a=opt.sag?opt:aufbau(ctx,quellen),{sag,ton}=a,q=opt.sag?quellen:a.q;
  const side=stelle.farbe=='weiss'?'w':'b',last=zugVon(stelle.fen,stelle.zug),nach=last.after,
   uq={...q,system:stelle.system??null,...(stelle.notiz?{notiz:stelle.notiz}:{}),...(stelle.soll?{soll:f=>Co.epd(f)==Co.epd(stelle.fen)?stelle.soll:null}:{})};
  const C={...ctx,sag},g=stelle.gegner,zurueck=opt.heim||(()=>Br.set(nach,{side,last})),vor=()=>Br.set(stelle.fen,{side,last:stelle.vorLetzter??null}),erg=[];
- const A=angebote(stelle,q);let ia=0,w=opt.zuerst||null;
+ const A=angebote(stelle,q);let w=opt.zuerst||null;
  const halt=async()=>{await choose([[KNOPF.stelle,1,1]]);alive()};
- for(;;w=null){if(!w){acts([]);w=await choose([...A,[opt.weiter||KNOPF.weiter,'weiter',1]],'reihe');alive()}
+ for(;;w=null){if(!w){if(opt.zuerst)return erg;acts([]);w=await choose([...A,[opt.weiter||KNOPF.weiter,'weiter',1]],'reihe');alive()}
   if(w=='weiter'||!w)return erg;erg.push(w);
   if(w=='warum'){const k=await Co.kette(stelle.fen,stelle.zug,uq,{mass:stelle.mass??null});alive();const [f0,...rest]=k.saetze;
    // die Folge auf dem Brett (ab der Stelle vor dem Zug), dann verlockende Züge und Rangliste
    if(k.folge.length>1){vor();sag(f0);await vorfuehren(C,stelle.fen,k.folge,side);for(const t of rest)sag(t);await halt()}
    else{for(const t of k.saetze)sag(t)}}
-  else if(w=='andere'){const v=await Co.andere(g.fen,g.san,uq,{farbe:stelle.farbe,system:stelle.system,i:ia++});alive();
+  else if(w=='andere'){const i=stelle.ia||0;stelle.ia=i+1;   // DL.3: je Stelle die nächste andere Antwort, auch über einzelne Fragen hinweg
+   const v=await Co.andere(g.fen,g.san,uq,{farbe:stelle.farbe,system:stelle.system,i});alive();
    Br.set(g.fen,{side,last:null});for(const t of v.saetze)sag(t);
    await vorfuehren(C,g.fen,v.linie,side,i=>i==1?v.antwortSaetze:null);await halt()}
   else if(w=='wenn'){vor();sag(Co.FEST.wennZieh);ask('Was wäre, wenn …?','',null);const m=await zugOderEnde(ctx,side,[],KNOPF.stelle);alive();Br.can=null;acts([]);ask('');
@@ -131,32 +134,37 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
   const mass=z==x.linie?'linie':z==u?.haupt?u.hauptQuelle||'baum':u?.zug==z&&['baum','linie'].includes(u.quelle)?u.quelle:null;
   return{fen:x.fen,zug:z,farbe:s.farbe,system:s.system,gegner:gv?{fen:gv.fen,san:gv.san}:null,vorLetzter:gv?zugVon(gv.fen,gv.san):null,
    mass,soll:x.linie?{m:x.linie,ok:x.lok||[]}:null,notiz:s.notiz}};
- const vertiefe=async()=>{if(zeile){await vertiefen(ctx,stelle(),q,{sag,ton,rng:o.rng});alive()}};
- // co-q4: nach bester und gleich ohne Klick weiter, sobald der Satz gesprochen bzw. vorgeführt ist (ohne Ton nach der Lesezeit); ein Tipp
- // aufs Brett oder „Überspringen“ kürzt ab. offen = Stelle dieses Zugs: ihre Zeile (ohne „Weiter“) bleibt bis zum nächsten eigenen Zug
- // stehen; ein angetipptes Angebot (gew) hält den Ablauf an, vertieft und kehrt zum Brett von jetzt zurück
+ // co-q4, DL.3: nach jedem Zug, der steht, geht es ohne Klick weiter, sobald der Satz gesprochen bzw. vorgeführt ist (ohne Ton nach der
+ // Lesezeit); ein Tipp aufs Brett oder „Weiterspielen“ kürzt ab. offen = Stelle dieses Zugs: ihre Fragen stehen bis zum nächsten eigenen Zug
+ // im Blatt „Coach fragen“ (ctx.fragen, app.js; leer: der Knopf steht gesperrt); eine angetippte Frage (gew) hält den Ablauf an, wird
+ // beantwortet und kehrt zum Brett von jetzt zurück. Nur wo sie sich lohnt (lohnt: nach einem Fehler, den der Coach zeigt, „Warum ist der
+ // Zug gut?“; nach einem spielbaren Zug, der eine bessere Chance auslässt, „Einen anderen Zug ausprobieren“), steht eine Frage zusätzlich als
+ // einzelner Vorschlag im Verlauf (ctx.vorschlag -> weg, nimmt ihn zurück), bis zum nächsten eigenen Zug. In „Selbst spielen“ (zeile false) keine Fragen.
  // ST.2: „Dein Zug?“ spricht höchstens einmal je Runde, die Zugnummer nie; o.zugGesagt: schon gesagt (Selbst spielen, nach FEST.selbst)
- let offen=null,gew=null,weck=null,zugGesagt=!!o.zugGesagt;
- const jetzt=()=>Br.set(s.fen,{side,last:letzter(s)}),zeigeOffen=()=>acts(Object.assign(angebote(offen,q).map(([t,k])=>[t,()=>{gew=k;weck?.()}]),{art:'reihe'}));
- const halte=async k=>{gew=null;await vertiefen(ctx,offen,q,{sag,ton,rng:o.rng,zuerst:k,heim:jetzt});alive()};
- const vonSelbst=async texte=>{offen=stelle();zeigeOffen();const tipp=()=>{ctx.ueberspring?.();weck?.()},el=Br.el;el?.addEventListener('pointerdown',tipp);
+ let offen=null,gew=null,weck=null,weg=null,zugGesagt=!!o.zugGesagt;
+ const jetzt=()=>Br.set(s.fen,{side,last:letzter(s)}),frag=k=>{gew=k;weck?.()},
+  zeigeOffen=()=>{if(zeile)ctx.fragen?.(offen?angebote(offen,q).map(([t,k])=>[t,()=>frag(k)]):[])},
+  ohneVorschlag=()=>{weg?.();weg=null},zu=()=>{offen=null;ohneVorschlag();zeigeOffen()};
+ const halte=async k=>{gew=null;ohneVorschlag();ctx.fragen?.([]);await vertiefen(ctx,offen,q,{sag,ton,rng:o.rng,zuerst:k,heim:jetzt});alive();zeigeOffen()};
+ const vonSelbst=async(texte,lohnt=null)=>{offen=stelle();zeigeOffen();if(lohnt&&ctx.vorschlag)weg=ctx.vorschlag(KNOPF[lohnt],()=>{weg=null;frag(lohnt)});
+  const tipp=()=>{ctx.ueberspring?.();weck?.()},el=Br.el;el?.addEventListener('pointerdown',tipp);
   try{await Promise.race([pause(Co.lesezeit(texte)),new Promise(r=>weck=r)])}finally{weck=null;el?.removeEventListener('pointerdown',tipp)}alive();
-  if(gew){await halte(gew);zeigeOffen()}};
- Br.set(s.fen,{side,last:letzter(s)});acts([]);
- for(let guard=0;guard<300;guard++){const x=await s.schritt();alive();
+  while(gew)await halte(gew)};
+ Br.set(s.fen,{side,last:letzter(s)});acts([]);zeigeOffen();
+ try{for(let guard=0;guard<300;guard++){const x=await s.schritt();alive();
   if(x.art=='aus')return;
-  if(x.art=='ende'){offen=null;acts([]);sag(x.grund=='zug'&&o.endeZug||x.text);await pause(500);alive();return}
+  if(x.art=='ende'){zu();acts([]);sag(x.grund=='zug'&&o.endeZug||x.text);await pause(500);alive();return}
   if(x.art=='gegner'){await pause(520);alive();ctx.md?.zug({san:x.san,vor:x.fen});Br.set(x.nach,{side,last:zugVon(x.fen,x.san)});bar?.(Math.min(1,s.hist.length/(2*s.endeZug)));continue}
   // du: ein Angebot, das während des Gegnerzugs angetippt wurde; dann wo man steht (nie der erwartete Zug), dann der eigene Zug, bis er steht
-  if(gew)await halte(gew);
+  while(gew)await halte(gew);
   for(const t of x.lage){const b=ton.get(t);if(b)sag(t,b.cls||'',b.v??undefined);else sag(t)}
   let gesagt=null;
   for(let v=0;v<20;v++){let m;
    for(;;){ask(`Dein Zug? (Zug ${x.nr})`,'',zugGesagt?null:DEIN_ZUG);zugGesagt=true;
     const tipp=x.soll&&ctx.hint?[[KNOPF.tipp,()=>ctx.hint(zugVon(x.fen,x.soll)?.from)]]:[];
-    m=await zugOderEnde(ctx,side,tipp,o.raus,offen?angebote(offen,q):[]);alive();Br.can=null;acts([]);
+    m=await zugOderEnde(ctx,side,tipp,o.raus,offen&&zeile?new Promise(r=>{weck=()=>r(gew);if(gew)weck()}):null);weck=null;alive();Br.can=null;acts([]);
     if(!m?.angebot)break;ask('');await halte(m.angebot)}
-   offen=null;
+   zu();
    if(!m){s.beende();ask('');if(!o.raus)sag(Co.FEST.endeWunsch);return}
    ctx.md?.zug({san:m.san,vor:x.fen});   // MA.3: der eingegebene Zug, auch ein Versuch, den der nächste ersetzt
    ask('');const r=await s.antworte(m.san);alive();const u=r.urteil;
@@ -172,21 +180,21 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
     for(const t of f.saetze)sag(t,'trap');
     if(f.schritte.length){await choose([[KNOPF.zurueck,1,1]]);alive()}else{await pause(700);alive()}
     Br.set(u.fen,{side,last:letzter(s)});sag(Co.FEST.nochmal);continue}
-   // CO.11: Abwägung (nur Coach-Partie): beide Züge nebeneinander, Frage, Wahl; kein automatisches Weiter (co-q4). Was die Lage schon sagte
-   // (d: Aufbau des Gegners an einer benannten Stelle), kommt nicht doppelt
+   // CO.11: Abwägung (nur Coach-Partie): beide Züge nebeneinander, Frage, Wahl. Was die Lage schon sagte (d: Aufbau des Gegners an einer
+   // benannten Stelle), kommt nicht doppelt. Abwägung und Wahl sind Entscheidungen; danach geht es wie nach jedem Zug von selbst weiter (DL.3)
    if(r.aktion=='abwaegen'){const w=await abwaegenZeigen(ctx,r.abwaegen,{sag,schon:[...x.lage,st].join(' '),absicht:x.absicht,rng:o.rng,last:letzter(s)});alive();const z=s.waehle(w);
-    Br.set(s.fen,{side,last:letzter(s)});for(const t of z.hinweise||[])sag(t);await vertiefe();break}
+    Br.set(s.fen,{side,last:letzter(s)});for(const t of z.hinweise||[])sag(t);if(zeile)await vonSelbst(z.hinweise||[]);break}
    // Fallen-Notizen des Baums erst, wenn der Zug steht
    if(r.aktion=='wahl'){const w=await choose([[Co.WAHL.meine,'meine'],[r.falle?Co.WAHL.falle:Co.WAHL.haupt,'haupt',1]],'paar');alive();const z=s.waehle(w);Br.set(s.fen,{side,last:letzter(s)});
-    for(const t of z.hinweise||[])sag(t);await vertiefe();break}
+    for(const t of z.hinweise||[])sag(t);if(zeile)await vonSelbst(z.hinweise||[]);break}
    Br.set(s.fen,{side,last:letzter(s)});
-   if(r.aktion=='zeigen')sag(Co.fuell(Co.FEST.zeigen,{best:r.zug}));
+   const zs=r.aktion=='zeigen'?Co.fuell(Co.FEST.zeigen,{best:r.zug}):null;if(zs)sag(zs);
    for(const t of r.hinweise||[])sag(t);
-   // die Zeile ersetzt nach dem Zeigen den Knopf „Weiter“; bei bester und gleich geht es von selbst weiter; in „Selbst spielen“ wie vorher
-   if(zeile&&r.aktion!='zeigen'&&(u.stufe=='bester'||u.stufe=='gleich')){await vonSelbst([st,...(r.hinweise||[])]);break}
-   if(zeile){await vertiefe();break}
-   if(r.aktion=='zeigen'){await choose([[KNOPF.weiter,1,1]]);alive();break}
+   // DL.3: kein „Weiter“ mehr, auch nicht nach dem Zeigen; in „Selbst spielen“ wie vorher
+   if(zeile){await vonSelbst([st,zs,...(r.hinweise||[])],zs?'warum':u.stufe=='spielbar'?'wenn':null);break}
+   if(zs){await choose([[KNOPF.weiter,1,1]]);alive();break}
    await pause(u.stufe=='bester'&&!r.hinweise?.length?400:900);alive();break}}}
+ finally{if(zeile){ohneVorschlag();ctx.fragen?.([])}}}
 
 // coachLauf(ctx, start, quellen, opt) – start und quellen wie coachpartie.js runde, opt wie dort (rng, gesehen, ende, mehr, luecken)
 // und titel. Nach jeder Runde der Abschluss und „Noch eine Runde“ (mit allem, was schon gesehen ist: Ungesehenes zuerst).
