@@ -1,4 +1,18 @@
-# Spur KF – Stand 30.12.2026 (London aus aktuellem main mit Ton fertig; Schlüsselfelder und Lucena als Nächstes)
+# Spur KF – Stand 30.12.2026 07:15 (London und Schlüsselfelder aus aktuellem main mit Ton fertig; Lucena als Nächstes)
+
+## Runde c3, 30.12.2026 07:03–07:15: n-schluesselfelder mit Ton gerendert
+
+Genau eine Scheibe: n-schluesselfelder quer und hochkant mit Ton aus dem aktuellen Kurs. Kein Code geändert.
+
+- Vor dem Render belegt: `git rev-parse HEAD:kurse/n-schluesselfelder.json` = `main:…` = **980c15a9**; `kurse/merksprueche.json` HEAD = main = **0cb27d74**. Tonexport `~/.local/share/schachcoach/kurse/stimme/n-schluesselfelder/` (index.json, kurs.bin) vorhanden.
+- Aufruf: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-schluesselfelder`, Exit 0, Log `/tmp/kf-render-schluessel.log`. Wartete bis 07:03 auf die Reservierung schach-ton, Render um 07:07 fertig.
+- `render.json` beider Formate: Kurs 980c15a9, `n-schluesselfelder.wert.json` 2703a372, Merksprüche 0cb27d74, Ton-Index 86852631.
+- **quer:** 192,2 s (3:12), Tonspur vorhanden, Bild = Ton = 192,2 s, längste Stille 8,5 s (−40 dB), 18 Szenen, keine stumme Szene; Hinweis des Werkzeugs: Kern kürzer als 8 Minuten. mp4 sha256 bb24583f1ff3b70c….
+- **hoch:** 157,8 s (2:38), 1080×1920, Tonspur vorhanden, Bild = Ton = 157,8 s, längste Stille 7,2 s, 14 Szenen, keine stumme Szene. mp4 sha256 5a39d007f346d97f….
+- Angesehene Standbilder: `standbilder/n-schluesselfelder.quer.frage.png` (Frage „Bauer oder König: Was ziehst du zuerst?“, Brett und Text lesbar, keine Musterzeile) und `standbilder/n-schluesselfelder.hoch.einstieg.png` (Einstiegstext vollständig, nicht abgeschnitten; schmale Bewertungsleiste zeigt nur „#“, siehe kf-film8 Punkt 1).
+- Nicht geprüft: Satzanfang gegen Zug an einzelnen Stellen von Hand; belegt ist nur die Werkzeugprüfung (jede gesprochene Szene hat Ton, Ton- gleich Bildlänge).
+- n-lucena in dieser Runde nicht gerendert (eigene Runde laut Plan).
+
 
 ## Runde x2, 30.12.2026 06:40–06:47: London aus aktuellem main mit Ton neu gerendert
 
@@ -304,7 +318,7 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-Genau nächste Scheibe: n-schluesselfelder quer und hoch mit Ton rendern, vorher mainstand gegen main prüfen (Kurs-Blob 980c15a9). Aufruf: /home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-schluesselfelder. Standardablage ~/.local/share/schachcoach/kurse/film/, bei Schreibschutz --film-dir /tmp/schachcoach-kurse/film. Blob-Hashes, Dauer, Tonprüfung und angesehene Standbilder dokumentieren. Danach eigene Runde für n-lucena (a1636e3e); keine weiteren Kurse beginnen. Annahmeschluss 07:30, Stand spätestens 07:45 festhalten. London aus dieser Runde ist fertig und muss bei unveränderten Eingaben nicht erneut rendern.
+Genau nächste Scheibe, eigene Runde: n-lucena quer und hoch mit Ton rendern. Vorher prüfen, dass `git rev-parse HEAD:kurse/n-lucena.json` gleich `git rev-parse main:kurse/n-lucena.json` ist (a1636e3e). Aufruf: `/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-lucena` (Log nach /tmp umleiten). Danach Blobs, Dauer, Tonprüfung aus `n-lucena.<format>.render.json` und zwei angesehene Standbilder dokumentieren. Keine weiteren Kurse beginnen (Annahmeschluss 07:30). Erst nach Lucena die drei Punkte aus kf-film8: (1) Bewertung „+#8“ → „Matt in 8“, schmale Leiste „M8“ (hochkant zeigt die schmale Leiste derzeit nur „#“, gesehen im Einstiegsbild n-schluesselfelder hoch); (2) geschützter Bindestrich im Hochkant-Titel „WM-Kampf“; (3) London-Statistikszene (quer 75,4–85,7 s, 3,6 s Ton bei zwei Sätzen) prüfen, fehlenden Satz unter wiring melden.
 
 ## Runde x1, 30.12.2026: Musterzeile auf den betreffenden Abschnitt begrenzt
 
