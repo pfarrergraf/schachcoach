@@ -451,6 +451,14 @@ export function ziele(c, zug) {
   return z;
 }
 
+// Grundreihe: Schwerfigur gibt Schach auf der Grundreihe des Königs; flucht = Königszüge von ihr weg.
+const grund = c => c.turn() === 'w' ? '1' : '8';
+export function grundreihe(c, zug) {
+  const reihe = grund(c), k = c.board().flat().find(t => t?.type === 'k' && t.color === c.turn());
+  return {schach:'rq'.includes(zug.piece) && zug.to[1] === reihe && k.square[1] === reihe && c.inCheck(),
+    flucht:c.moves({verbose:true}).filter(z => z.piece === 'k' && z.to[1] !== reihe).length};
+}
+
 // motiv: Brettbedingung jeder geht-Stellung nach dem Schlüsselzug.
 // fehlt[k].brett: gilt nach dem Schlüsselzug im Gegenbeispiel; fehlt[k].antwort: bester Gegenzug.
 export const MUSTER3 = {
@@ -459,6 +467,14 @@ export const MUSTER3 = {
     fehlt: {
       ziele: {brett: (c, zug) => ziele(c, zug).length < 2},
       sicherheit: {antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] === zug.to},
+    },
+  },
+  'm-grundreihe': {
+    motiv: (c, zug) => {const g = grundreihe(c, zug); return g.schach && !g.flucht;},
+    fehlt: {
+      luft: {brett: (c, zug) => grundreihe(c, zug).flucht > 0},
+      // Eindringfeld öfter verteidigt als vom Angreifer nachgedeckt.
+      zugang: {brett: (c, zug) => c.attackers(zug.to, c.turn()).length > c.attackers(zug.to, zug.color).length},
     },
   },
 };
@@ -476,6 +492,18 @@ export const STELLEN3 = [
   {muster:'m-gabel', id:'gabel-damengambit-d4', ja:'gabel-damengambit', fehlt:'ziele', i:7, ersatz:'Nd4',
     warum:'Springer d4 steht außerhalb der Gabel; Da4+ trifft nur den König, Dxd4 gewinnt ihn direkt',
     vergleich:'Schwarzer Springer d4 statt b4'},
+  {muster:'m-grundreihe', id:'grundreihe-caro-vorstoss', aus:'e-caro-vorstoss',
+    s:'e4 c6 d4 d5 e5 Bf5 Be3 e6 Nd2 Ne7 Ngf3 Nd7 Be2 c5 O-O Nc6 c4 Be7 cxd5 exd5 dxc5 Bxc5 Bxc5 Nxc5 Nb3 Qb6 Nxc5 Qxc5 Rc1 Qb6 Qxd5 Qxb2 Rxc6 O-O Rd6 Rfd8', m:'Rxd8+',
+    warum:'König g8 ohne Luft hinter f7, g7, h7; d8 nur vom Turm a8 gedeckt, die Dame d5 deckt nach'},
+  {muster:'m-grundreihe', id:'grundreihe-slawisch', aus:'e-slawisch',
+    s:'d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 e6 Bf4 Bb4 Rc1 O-O e3 Bxc3+ bxc3 Bd7 Ne5 a6 Be2 Bb5 c4 dxc4 Nxc4 Nbd7 O-O Rc8 Qd2 Ne4 Qb2 Bxc4 Rxc4 Rxc4 Bxc4 Qb6 Bb3 Rc8 Rc1 Ndf6', m:'Rxc8+',
+    warum:'König g8 ohne Luft; c8 ungedeckt, die Zwischenzüge Qd8 und Ne8 halten die Grundreihe nicht'},
+  {muster:'m-grundreihe', id:'grundreihe-drache', aus:'e-beschleunigter-drache',
+    s:'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6 Qd4 Nf6 e5 Nd5 Nc3 Bg7 Nxd5 cxd5 Qxd5 Rb8 Bc4 O-O O-O d6 exd6 Be6 dxe7 Qxe7 Qd3 Bxb2 Rb1 Bxc4 Qxc4 Rbc8 Qa6 Bxc1 Rfxc1 Rc3 Rb7 Qg5 Qf6', m:'Qxc1#',
+    warum:'Weiß droht Qg7 matt, doch König g1 hat hinter f2, g2, h2 keine Luft; Turm c1 ist ungedeckt'},
+  {muster:'m-grundreihe', id:'grundreihe-slawisch-qa8', ja:'grundreihe-slawisch', fehlt:'zugang', i:35, ersatz:'Qa8',
+    warum:'Dame a8 deckt c8 über die achte Reihe; Rxc8+ Qxc8 tauscht nur den Turm',
+    vergleich:'Schwarze Dame a8 statt b6'},
 ];
 
 export function zugfolge3(x, stellen = STELLEN3) {
@@ -493,6 +521,8 @@ function wertung3(fen, m, r) {
     verlustCp:Math.max(0, sign * (centi(r.vorher.varianten[0].wert) - centi(zugwert)))};
 }
 
+// Setzt m matt, bleibt die Rechnung nach dem Zug leer; Wert und Folge kommen dann aus "vorher".
+// Ein Gegenbeispiel verliert mindestens 1,5 Bauern zum besten Zug und gewinnt selbst nicht mehr klar.
 // Alle Stellungen in einem fortsetzbaren Lauf; verfehlte Schwellen werden protokolliert,
 // der Lauf geht weiter. Übernommen wird nur ein Muster, das pruefeMuster3 besteht.
 export async function rechneMuster3(ordner, stellen = STELLEN3) {
@@ -501,17 +531,18 @@ export async function rechneMuster3(ordner, stellen = STELLEN3) {
   try {
     for (const x of stellen) {
       const s = zugfolge3(x, stellen), c = spiele(s), fen = c.fen();
-      const m = x.ja ? stellen.find(y => y.id === x.ja).m : x.m;
+      // Kanonisches SAN in der eigenen Stellung: das Schach des Partners kann hier kein Matt sein.
+      const m = new Chess(fen).move(x.ja ? stellen.find(y => y.id === x.ja).m : x.m).san;
       const vorher = await rechnung(fen);
       c.move(m);
       const r = {motor, vorher, zug:await rechnung(c.fen())};
       const w = wertung3(fen, m, r);
       Object.assign(r, {zugwert:w.zugwert, verlustCp:w.verlustCp, zugwertAus:w.zugwertAus});
       const aus = x.ja ? stellen.find(y => y.id === x.ja).aus : x.aus;
-      const stelle = {id:x.id, paar:x.ja ?? x.id, fen, s, aus, m, folge:[m, ...r.zug.varianten[0].folge], warum:x.warum,
+      const stelle = {id:x.id, paar:x.ja ?? x.id, fen, s, aus, m, folge:[m, ...(r.zug.varianten[0]?.folge ?? [])], warum:x.warum,
         ...(x.ja ? {fehlt:x.fehlt, besser:vorher.varianten[0].folge[0], vergleich:x.vergleich} : {}), rechnung:r};
-      const ok = x.ja ? w.verlustCp >= 150
-        : w.sign * centi(w.zugwert) >= motor.klarGewinnCp && w.sign * centi(r.zug.varianten[0].wert) >= motor.klarGewinnCp && w.verlustCp <= 30;
+      const ok = x.ja ? w.verlustCp >= 150 && w.sign * centi(w.zugwert) < motor.klarGewinnCp
+        : w.sign * centi(w.zugwert) >= motor.klarGewinnCp && w.sign * centi(r.zug.varianten[0]?.wert ?? w.zugwert) >= motor.klarGewinnCp && w.verlustCp <= 30;
       console.log(`${x.id}: Wert ${centi(w.zugwert)}, Verlust ${w.verlustCp}${ok ? '' : ' – verworfen'}`);
       if (!ok) {verworfen.push({id:x.id, wert:w.zugwert, verlustCp:w.verlustCp}); continue;}
       (je[x.muster] ??= {id:x.muster, geht:[], gehtNicht:[]})[x.ja ? 'gehtNicht' : 'geht'].push(stelle);
@@ -557,20 +588,20 @@ export function pruefeMuster3(p, seen = new Set()) {
       const w = wertung3(x.fen, x.m, r);
       if (JSON.stringify(r.zugwert) !== JSON.stringify(w.zugwert) || r.verlustCp !== w.verlustCp ||
           r.zugwertAus !== w.zugwertAus) fail(label + ': Abstand/Wertquelle');
-      if (JSON.stringify(x.folge) !== JSON.stringify([x.m, ...r.zug.varianten[0].folge])) fail(label + ': beste Verteidigung');
+      if (JSON.stringify(x.folge) !== JSON.stringify([x.m, ...(r.zug.varianten[0]?.folge ?? [])])) fail(label + ': beste Verteidigung');
       spiele(x.folge, x.fen);
       if (group === 'geht') {
         if (x.paar !== x.id || x.fehlt || x.besser) fail(label + ': geht ohne Gegenbeispielfelder');
         if (!spec.motiv(c, zug)) fail(label + ': Motiv am Brett fehlt');
-        if (w.sign * centi(w.zugwert) < 200 || w.sign * centi(r.zug.varianten[0].wert) < 200 || w.verlustCp > 30) fail(label + ': Gewinnschwelle');
+        if (w.sign * centi(w.zugwert) < 200 || w.sign * centi(r.zug.varianten[0]?.wert ?? w.zugwert) < 200 || w.verlustCp > 30) fail(label + ': Gewinnschwelle');
       } else {
         const b = spec.fehlt[x.fehlt];
         if (!b) {fail(label + ': unbekannte Bedingung ' + x.fehlt); continue;}
-        if (w.verlustCp < 150 || x.besser !== r.vorher.varianten[0].folge[0]) fail(label + ': Gegenbeispielschwelle');
+        if (w.verlustCp < 150 || w.sign * centi(w.zugwert) >= 200 || x.besser !== r.vorher.varianten[0].folge[0]) fail(label + ': Gegenbeispielschwelle');
         if (b.brett && !b.brett(c, zug)) fail(label + ': Bedingung ' + x.fehlt + ' am Brett nicht verletzt');
         if (b.antwort && !b.antwort(r.zug.varianten[0].folge[0], zug)) fail(label + ': Widerlegung ' + x.fehlt + ' nicht bester Zug');
         const ja = p.geht?.find?.(y => y.id === x.paar);
-        if (!ja || ja.aus !== x.aus || ja.m !== x.m || !x.vergleich) {fail(label + ': Paar fehlt'); continue;}
+        if (!ja || ja.aus !== x.aus || ja.m.replace(/[+#]$/, '') !== x.m.replace(/[+#]$/, '') || !x.vergleich) {fail(label + ': Paar fehlt'); continue;}
         const a = spiele('', x.fen), d = [];
         const bb = spiele('', ja.fen);
         for (const file of 'abcdefgh') for (const rank of '12345678') {

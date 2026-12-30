@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pruefeMuster3, zugfolge3, ziele, spiele, MUSTER3, STELLEN3} from '../tools/kurs-muster.mjs';
+import {pruefeMuster3, zugfolge3, ziele, grundreihe, spiele, MUSTER3, STELLEN3} from '../tools/kurs-muster.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('../kurse/plan/muster.json', import.meta.url), 'utf8'));
 const geliefert = plan.muster.filter(x => MUSTER3[x.id] && x.geht);
@@ -88,4 +88,21 @@ test('MU.3: beschädigte Belege werden abgewiesen', () => {
   bad(p => {p.gehtNicht[0] = null;});
   // Ein geht-Paar als Gegenbeispiel ausgeben scheitert an der Schwelle.
   bad(p => {p.gehtNicht[0] = {...structuredClone(p.geht[0]), fehlt:'sicherheit', besser:p.geht[0].m, vergleich:'x'};});
+});
+
+test('MU.3 Grundreihe (in Arbeit): Motiv am Brett und zugang im Gegenbeispiel', () => {
+  const spec = MUSTER3['m-grundreihe'];
+  const nach = x => {const c = spiele(zugfolge3(x)); const m = x.ja ? STELLEN3.find(y => y.id === x.ja).m : x.m; return {c, zug:c.move(m)};};
+  const g = STELLEN3.filter(x => x.muster === 'm-grundreihe');
+  for (const x of g.filter(x => !x.ja)) {
+    const {c, zug} = nach(x);
+    assert.ok(spec.motiv(c, zug), x.id);
+    assert.ok(!spec.fehlt.luft.brett(c, zug) && !spec.fehlt.zugang.brett(c, zug), x.id);
+  }
+  // Matt in einem Zug: keine Folge nach dem Schlüsselzug, das Motiv gilt trotzdem.
+  assert.ok(nach(g.find(x => x.id === 'grundreihe-drache')).c.isCheckmate());
+  const qa8 = g.find(x => x.id === 'grundreihe-slawisch-qa8');
+  const {c, zug} = nach(qa8);
+  assert.ok(spec.fehlt.zugang.brett(c, zug));
+  assert.deepEqual(grundreihe(c, zug), {schach:true, flucht:0});
 });
