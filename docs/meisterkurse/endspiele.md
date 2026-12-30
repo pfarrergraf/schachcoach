@@ -971,3 +971,35 @@ Ablage. Serienlauf ohne neue Abfrage, zwei Offline-Läufe bytegleich.
 Für Netztest, Erkundung und Trockenläufe waren 37 neue
 Tablebase-Abfragen nötig (einzeln unter `flock`). `kurse/plan/endspiele.json`
 hat jetzt 242196 Bytes.
+
+## KN.6: Getrennte Freibauern halten den König fern (Rang 34)
+
+`n-getrennte-freibauern` gewinnt, Weiß am Zug. Zwischen b5 und f5
+liegen drei Linien; der König auf d6 kann nicht beide Bauern zugleich
+aufhalten. Laut Tablebase gewinnt in der Ausgangsstellung jeder Zug, am
+schnellsten `b6`, `f6`, `Ka2` und `Kb2` (Matt in 24). Die Vorführfolge
+nimmt `b6` und zeigt den Gedanken: Greift der König einen Bauern an,
+zieht der andere. `b6 Kc6 f6 Kd6 b7 Ke6 b8=Q`, danach `bisMatt` mit 18
+Halbzügen bis `Qh4#`.
+
+Die geplante Fehlerfrage „König greift einen Bauern an“ gibt es nicht:
+Nach `Ka2 Kc5` gewinnt jeder weiße Zug, auch `Kb3`, das b5 preisgibt.
+Der Fehler kommt erst, wenn ein Bauer gefallen ist. Dann muss der andere
+sofort laufen (Quadratregel), jeder Königszug hält nur remis:
+
+- Nebenweg `Ka2 Kc5 Kb3 Kxb5`: Nur `f6` gewinnt. Fehler `Kc3` (der König
+  will den f-Bauern begleiten), Widerlegung `Kc5` (Tablebase-Remis).
+- Nebenweg `f6 Ke6 f7 Kxf7`: `f7` ist ein Köder, der König geht nach f7
+  aus dem Weg des b-Bauern. Nur `b6` gewinnt. Fehler `Kb2`, Widerlegung
+  `Ke6` (Tablebase-Remis), der König erreicht das Quadrat des b-Bauern.
+
+Beide Widerlegungen sind auf einen Halbzug gekürzt (`n: 1`), wie bei
+Rang 33. Der Plan `b6` ist in `SERIENPLAN` festgelegt, damit die Wahl
+nicht vom alphabetischen Gleichstand abhängt.
+
+Alle Alternativen und besten Antworten liegen mit 280 Stellungsbelegen
+in `serie/n-getrennte-freibauern.d97ccb2c.json` in der gemeinsamen
+Ablage. Serienlauf ohne neue Abfrage, zwei Offline-Läufe bytegleich.
+Für Erkundung und Trockenläufe waren rund 150 neue Tablebase-Abfragen
+nötig (einzeln unter `flock`). `kurse/plan/endspiele.json` hat jetzt
+243840 Bytes.

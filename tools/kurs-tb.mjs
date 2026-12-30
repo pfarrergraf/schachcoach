@@ -135,7 +135,7 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-damentausch-freibauer','n-turm-bauern-viertere','n-dame-bauer','n-laeufer-diagonale','n-dame-springerbauer','n-dreieck','n-turm-spiess-randbauer',
  'n-turm-umwandlung-schach','n-turm-verbundene-bauern','n-turm-bauer-mit-schach',
  'n-opposition-bauernopfer','n-passiv-laeuferbauer','n-philidor-von-hinten','n-turm-randbauer-g7','n-springer-bauer-gabel',
- 'n-randbauer-abschneiden','n-turm-seitenschach','n-turm-frontal','n-verbundene-freibauern'];
+ 'n-randbauer-abschneiden','n-turm-seitenschach','n-turm-frontal','n-verbundene-freibauern','n-getrennte-freibauern'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -229,7 +229,9 @@ export const SERIENPLAN={
  // Remis: Der Turm schacht von vorn; greift der König ihn an, zieht er auf die achte Reihe und schacht von dort.
  'n-turm-frontal':['Rd6+','Rd8','Rc8+','Rb8+','Rc8+'],
  // e7 steht sofort unter dem Schutz von d6 – derselbe Gedanke wie in den Fehlerfragen.
- 'n-verbundene-freibauern':['e7']
+ 'n-verbundene-freibauern':['e7'],
+ // Greift der König einen Bauern an, zieht der andere: Nach b6 Kc6 läuft f6, nach Kd6 b7.
+ 'n-getrennte-freibauern':['b6']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -336,7 +338,11 @@ const SERIENFEHLER={
  // e7; die Umwandlung mit Schach gibt diese Deckung auf (Kxe8). Widerlegung je ein Halbzug: Danach
  // hält jeder weiße Zug remis, das Werkzeug gäbe sonst ohne Not auch den zweiten Bauern her.
  'n-verbundene-freibauern':[{vor:['Kb2','Kg6','Kc3','Kf6'],m:'Kd4',n:1},
-  {vor:['Kb2','Kg6','Kc3','Kf6','e7','Kf7'],m:'e8=Q+',n:1}]
+  {vor:['Kb2','Kg6','Kc3','Kf6','e7','Kf7'],m:'e8=Q+',n:1}],
+ // Nach Ka2 Kc5 gewinnt jeder weiße Zug; der Fehler kommt erst, wenn der König einen Bauern geschlagen hat.
+ // Dann muss der andere sofort laufen (Quadratregel), jeder Königszug hält nur remis. Im zweiten Nebenweg
+ // ist f7 ein Köder: Der König geht nach f7 aus dem Weg, nur b6 gewinnt, Kb2 kommt einen Takt zu spät.
+ 'n-getrennte-freibauern':[{vor:['Ka2','Kc5','Kb3','Kxb5'],m:'Kc3',n:1},{vor:['f6','Ke6','f7','Kxf7'],m:'Kb2',n:1}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung

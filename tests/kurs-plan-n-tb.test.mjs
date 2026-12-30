@@ -1017,6 +1017,26 @@ test('KN.6 Verbundene Freibauern: der angegriffene Bauer zieht vor, dann deckt d
  assert.ok(rest.some(z=>z.san==='Kc5'));
 });
 
+test('KN.6 Getrennte Freibauern: greift der König einen Bauern an, läuft der andere',async t=>{
+ const e=liste.find(e=>e.id==='n-getrennte-freibauern');
+ assert.equal(e.ziel,'gewinn');assert.equal(e.urteil.tb,'win');
+ assert.equal(e.folge.join(' '),'b6 Kc6 f6 Kd6 b7 Ke6 b8=Q');assert.equal(e.ende,'umwandlung');
+ const c=new Chess(e.fen);for(const san of [...e.folge,...e.bisMatt])c.move(san);assert.ok(c.isCheckmate());
+ assert.deepEqual(e.fehler.map(f=>[f.vor,f.m,f.tb,f.widerlegung,f.ende]),[
+  [['Ka2','Kc5','Kb3','Kxb5'],'Kc3','draw',['Kc5'],'tablebase'],
+  [['f6','Ke6','f7','Kxf7'],'Kb2','draw',['Ke6'],'tablebase']]);
+ for(const f of e.fehler){const a=new Chess(e.fen);for(const san of f.vor)a.move(san);assert.equal(epd(a.fen()),epd(f.fen));}
+ let r;try{r=JSON.parse(await fs.readFile(serieDatei(e)));}catch(x){if(x.code!=='ENOENT')throw x;return t.skip('externe Ablage fehlt: '+serieDatei(e));}
+ // Solange beide Bauern stehen, gewinnt jeder weiße Zug, auch wenn der König b5 angreift.
+ assert.ok(r.stellungen[epd('8/8/8/1Pk2P2/8/8/K7/8 w - - 2 2')].zuege.every(z=>z.tb==='loss'));
+ // Ist ein Bauer gefallen, gewinnt nur der Lauf des anderen; jeder Königszug hält nur remis.
+ for(const [f,lauf] of [[e.fehler[0],'f6'],[e.fehler[1],'b6']]){
+  const z=r.stellungen[epd(f.fen)].zuege;
+  assert.deepEqual(z.filter(z=>z.tb==='loss').map(z=>z.san),[lauf]);
+  assert.ok(z.filter(z=>z.san.startsWith('K')).every(z=>z.tb==='draw'));
+ }
+});
+
 test('KN.1 --liste: Rang nach Lerngewinn, Gleichstand nach Kennung, Pilotrang als Schranke',()=>{
  const e=(id,h)=>({id,lerngewinn:{haeufig:h,verlust:0.5,uebertragbar:1,geschaetzt:true}});
  const l=ordne([e('n-b',0.1),e('n-c',0.2),e('n-a',0.1)]);
