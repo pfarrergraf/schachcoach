@@ -2,12 +2,24 @@
 
 ## Sprüche
 
+- m-ueberlastung (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Ein Verteidiger mit zwei Aufgaben erfüllt nur eine; greif beide gedeckten Steine an, wenn der Gegner keinen Zwischenzug hat. Vorschlag: „Wer zwei Herren dienen soll, dient keinem voll.“ (8 Wörter). Der Kurs trägt ihn: Einstieg („kann nicht an zwei Orten zugleich sein“), Teil 1 („Der Bauer konnte nur eine seiner beiden Aufgaben erfüllen“), Prüfliste Punkt 1 und Schlusssatz.
 - m-f7-f2 (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Auf f7 schlägst du nur zu, wenn allein der König den Punkt deckt und ein zweiter Stein den Schlag stützt. Vorschlag: „Deckt nur der König f7, tut ein gestützter Schlag dort weh.“ (11 Wörter). Der Kurs trägt ihn: Teil 1 („Wer deckt den Bauern dort? Nur der König“), die Paare Springer h6/f6 (Deckung) und Läufer b5/c4 (Stütze), Prüfliste Punkt 1 und 2.
 - m-zugzwang (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Zugzwang gibt es nur, wenn der Gegner aussetzen möchte und keinen Wartezug mehr hat. Vorschlag: „Wer gern aussetzen will und nicht darf, verliert.“ (8 Wörter). Der Kurs trägt ihn: Prüfliste Punkt 1 („Würde Schwarz jetzt gern aussetzen?“) und Punkt 3 (Wartezüge), Schlusssatz („hebst du dir einen Wartezug auf“).
 - m-gabel: Spruch aus `kurse/merksprueche.json` („Zwei Ziele, ein Zug: Für beide ist selten Zeit genug.“). Der Kurs trägt ihn: „Für den Turm war keine Zeit mehr“, „Für den Springer blieb keine Zeit“, Prüfliste Punkt 2 „Dann die Zeit“.
 - m-grundreihe: Spruch aus `kurse/merksprueche.json` („Ein Luftloch zur rechten Zeit, und das Matt ist weit.“). Der Kurs trägt ihn: verlockender Fehler h3 in „Dazwischen hilft nicht“ (Luftloch, aber jetzt fehlt die Zeit), „Die zweite Reihe“ (Luftloch hilft nur, wenn der Gegner es nicht beherrscht), Schlusssatz der Prüfliste.
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
+
+## Stand 30.12. 09:15 (KA.6 m-ueberlastung, ready 0fe6e1eb)
+
+- Neu `kurse/m-ueberlastung.json` (Rang 3, Stufe 1600, „Die Überlastung“, Gruppe Verteidiger) mit `.wert.json`; alle Stellungen aus `kurse/plan/muster.json` (mu), folge = Liste ohne ersten Zug.
+- Teile: Ein Bauer, zwei Aufgaben (Italienisch, Dxg6 fxg6 Lxe6; verlockender Fehler Lxe6 Dxg5, danach nur +1,75) · Der Bauer auf d5 (London, Txe4 dxe4 Sxc4, +7,2; ok Sxc4, ebenso gut; Fehler Dxe4 dxe4, −2,8) · Ein Springer Unterschied (f4 statt e5: Txe4?? dxe4, roter Pfeil; vorher +0,1, danach −4,3; besser Sh5) · Der Turm auf a8 (Slawisch, Lxa5; nimmt der Turm a8 den Läufer, setzt Txc8 matt; Schwarz tauscht Sxg3 hxg3, +7,5; Fehler Lb6 Sxg3, 0,0) · Dein Läufer hat zwei Aufgaben (Caro-Kann, Schwarz am Zug: Txa5 Lxa5 exd4, verbundene Freibauern, −8,1) · Ein Turm Unterschied (Tf5 statt Tf1: Txa5?? Txe5+ Kf7 Lxa5, Zwischenschach; vorher −8,0, danach 0,0; besser exd4) · Was Schwarz vorher tut (abweichung, vor Td8: Turm c4 nach c7 zurück, 0,0, Stockfish Tiefe 22) · Prüfliste (Aufgaben, Angriff, Antworten). Kurzfassung [2,3,8].
+- Txa5 im Caro-Paar trägt `??`, nicht `?`: kurs-pruef verlangt ab 14 Prozentpunkten Gewinnverlust `??` (hier 45, vom Gewinn zum Remis).
+- `aus` der beiden London-Stellungen ist im Kurs „London-System mit Springer f6 und d5“: die Zugfolge 1.d4 Sf6 2.Lf4 d5 trifft die Kernstellung von e-london (1.d4 d5 2.Lf4, Schwarz am Zug) nicht, kurs-pruef meldete es als Lesehinweis. `in`: e-italienisch, e-london, e-slawisch, e-caro-kann.
+- Kein Partiebezug (keiner belegt). Keine Statistik-Tafel.
+- Test: `tests/kurse-serie-m.test.mjs` eigener Test (Paare e5/f4 und f1/f5, Bauer d5 deckt c4 und e4, Txa5 Txc8 matt, Zwischenschach nur mit Tf5, Abweichung eine Stelle vor Td8, Bilanzen mit Vorzeichen, ok Sxc4).
+- Durchsicht 390x800 hell, VOLL=1: 34 Bilder ok (Fragen richtig und mit Fehlzug, Prüfliste, Geht das hier? 6 von 6). Gate grün (1912 pass, 0 fail, 4 übersprungen; check.mjs in Ordnung).
+- Für KAI zum Sprechen: m-ueberlastung ganz (neu).
 
 ## Stand 30.12. 08:52 (KA.6 m-f7-f2, ready ac827ab0)
 
@@ -259,4 +271,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-KA.6 weiter: m-ueberlastung (Stellungen in kurse/plan/muster.json). m-zugzwang und m-f7-f2 warten nur auf den Merkspruch (Integrator).
+KA.6 weiter: m-abzug (Rang 4; Stellungen in kurse/plan/muster.json, 3 geht, 2 gehtNicht), danach m-ablenkung und m-bauernhebel. m-zugzwang, m-f7-f2 und m-ueberlastung warten nur auf den Merkspruch (Integrator).
