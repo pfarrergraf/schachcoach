@@ -1,21 +1,21 @@
 {
   "lane": "ka",
-  "ready": "0aa6de0f15",
+  "ready": "3667345602",
   "done": false,
-  "waits_on": [
-    "KU: fester Einbau KU.3 für KA.3 (Durchsicht am Brett; bis dahin Link #kurs=<id>&zug=<nr>)"
-  ],
+  "waits_on": [],
   "wiring": [
     "Gate-Hinweis: tests/kurse-pilot.test.mjs prüft Werte, Fragen und Herkunft T gegen die externe Tablebase-Ablage von kn (TB_ABLAGE, ~/.local/share/schachcoach/kurse/tb, erzeugt mit node tools/kurs-tb.mjs --pilot); fehlt sie auf der Gate-Maschine, werden diese drei Tests übersprungen statt rot (wie kurs-plan-n-tb). Wunsch an KU bleibt: kurs-pruef --wert soll Endspielwerte aus dieser Ablage statt Stockfish-cp nehmen (ca. 10 Zeilen)",
     "kurse/index.json: n-turmmatt, n-schluesselfelder, n-lucena aufnehmen (node tools/kurs-pruef.mjs alle --index; nur Integrator); n-schluesselfelder bleibt entwurf, bis m-zugzwang als Musterkurs existiert",
     "Statistik-Schritte ({stat}) für e-london: kurse/stufen.json von sf fehlt noch, Lücke",
-    "Hinweis an sf: tools/stufen.mjs schluessel() spielt jedes Teil-s ab der Grundstellung; kurse.js (brett) nimmt T.fen, sonst K.fen. Für Endspielkurse mit K.fen müsste der Walker s ab der fen der Kursdatei spielen (ca. 3 Zeilen). ka nutzt bis dahin fen statt s (n-lucena Teil 'Die zäheste Verteidigung')."
+    "Wunsch an kn: node tools/kurs-tb.mjs --pilot soll die Ablage über die Umwandlung hinaus füllen, bis zum Matt (KQK nach n-lucena 9.b8=D und n-schluesselfelder e8=D, zäheste Verteidigung). Dann werden die E-Züge der Teile 'Bis zum Matt' zu T. Bis dahin erster Halbzug T, Rest Stockfish E.",
+    "Hinweis an sf (bleibt): tools/stufen.mjs schluessel() spielt jedes Teil-s ab der Grundstellung; ka nutzt in Endspielkursen fen statt relativem s.",
+    "Bitte gegenlesen: Haken n-lucena 'steht nicht in Lucenas Buch von 1497' (Quelle buch). Das ist allgemeines Wissen und offline nicht geprüft. Bei Zweifel den ersten Satz von Teil 1 und die Quelle 'lucena' streichen."
   ],
   "questions": [],
-  "next": "Nacharbeit Endspiele (Integrator-Lesung 30.12. 00:50 und kn e9e0f8f/3d7771f): n-turmmatt 'Ab in die Ecke' Kc5 Kb7 Kb5 statt über c4, Satz 'war über c4 schon unterwegs' streichen; 'Was spielst du?' durch aufgabennennende Fragen ersetzen; n-lucena zäheste Verteidigung: warum Kc6 (am Brett prüfen); Lucena-Lehrweg mit der neuen folge der Liste abgleichen (1.Td1+ Ke7 2.Td4 Ta1 ... 7.Tb4) und Fehlzug 6.b8=D? Txb8 als verlockenden Fehler einbauen. Danach Musterkurs kurse/m-griechisches-geschenk.json aus kurse/plan/muster.json, dann e-london.",
+  "next": "Musterkurs kurse/m-griechisches-geschenk.json aus kurse/plan/muster.json (ka-muster1): Paar london-ja/london-nein, je >=3 geht und gehtNicht aus >=3 Eröffnungen; in gehtNicht zuerst Sg5+ mit Pfeil und warum es scheitert (Lxg5: Le7 deckt g5, kein h-Bauer), Stockfish-geprüft, E; dann ehrliche Bilanz mit Wert; belegte Partie, Merkspruch in kurse/merksprueche.json, gemischte Übung. Danach KA.3 Durchsicht am Brett (Link #kurs=<id>&zug=<nr>, auch 412x790).",
   "round": {
-    "turns": 18,
-    "minutes": 15,
+    "turns": 40,
+    "minutes": 45,
     "account": "c1"
   }
 }

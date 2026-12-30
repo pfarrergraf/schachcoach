@@ -1,39 +1,42 @@
 # Spur KA – Meisterkurse: Pilot
 
-## Stand 30.12.
+## Stand 30.12. (Nacharbeit Endspiele, ready 3667345602)
 
-**KA.2 fertig: drei Endspielkurse.** Die Dateien `kurse/n-turmmatt.json`, `kurse/n-schluesselfelder.json` und `kurse/n-lucena.json` liegen samt `.wert.json` vor. Dazu kommt `kurse/merksprueche.json` mit drei von fünf Sprüchen. Test: `tests/kurse-pilot.test.mjs`.
+**KA.2 fertig und nachgearbeitet** nach der Integrator-Lesung (ka-lesung1) und der Rückmeldung von KAI (ka-kai0055). Die drei Endspielkurse liegen unter `kurse/n-turmmatt.json`, `kurse/n-schluesselfelder.json` und `kurse/n-lucena.json`, jeweils mit `.wert.json`. `kurse/merksprueche.json` enthält drei von fünf Sprüchen. Test: `tests/kurse-pilot.test.mjs`.
 
 | Kurs | Stufe | Schritte | Fragen | Ende | Herkunft |
 |---|---|---:|---:|---|---|
-| n-turmmatt | 1400 | 20 | 4 | Matt (Ra6#), KN-Folge mit zähester Verteidigung | alles T |
-| n-schluesselfelder | 1400 | 18 | 4 | Umwandlung e8=Q, KN-Folge | alles T |
-| n-lucena | 1600 | 20 | 3 | Umwandlung b8=Q nach der Brücke Rb4 | T bis 4…Rb2+, ab 5.Kc6 E (Brücke mit Schachs liegt nicht in der Liste) |
+| n-turmmatt | 1400 | 21 | 4 | Matt (Ra6#) im Hauptfilm | alles T |
+| n-schluesselfelder | 1400 | 21 | 4 | Umwandlung e8=Q, dann „Bis zum Matt“ (tiefer, 1600) Qh1# | T; nach der Umwandlung ab dem 2. Halbzug E |
+| n-lucena | 1600 | 29 | 4 | Umwandlung b8=Q (Folge der Liste), dann „Bis zum Matt“ (tiefer, 1800) Qc7# | Hauptfilm und zäheste Verteidigung alles T; nach der Umwandlung ab dem 2. Halbzug E |
 
-- **Werte:** Sie stammen aus den Tablebase-Tabellen von KN. Seit kn d6213e8 liegen die vollen Tabellen nicht mehr in `kurse/plan/endspiele.json`, sondern in der Ablage außerhalb des Repos (`~/.local/share/schachcoach/kurse/tb/<id>.json`, erzeugt mit `node tools/kurs-tb.mjs --pilot`). Der Pilot-Test liest sie dort; fehlt die Ablage, überspringt er die drei Tablebase-Tests (Werte, Fragen, Herkunft T) statt rot zu werden. Die Tabellen rechnen aus Sicht der Seite am Zug, die Werte sind auf die Sicht von Weiß umgerechnet.
-- **Fragen:** Der Test verlangt, dass der gesuchte Zug und jeder `ok`-Zug gewinnen und kein `w`-Zug gewinnt. Bei voller Zugliste der Tablebase gilt zusätzlich: Sagt `sonst` „gewinnt noch“, gewinnt jeder übrige Zug wirklich; sonst steht jeder gewinnende Zug in `ok`.
-- **Verlockende Fehler mit Widerlegung** (alle aus Tablebase oder Stockfish):
-  - Turmmatt: Rd4+/Rc4/Re4?? (Turm hängt), Ka6 und Rb7 (Patt).
-  - Schlüsselfelder: e3/e4 zu früh, Ke3? ohne Opposition, e4? statt e3 (kein Wartezug).
-  - Lucena: Ra1 (Turmtausch), der Turm neben dem König, und an der Brücke Kc5/Kc4/Ka5/Ka4?, die die b-Linie öffnen, worauf Rxb7 remis hält.
-- **Lucena:** Der Hauptfilm ist die Lehrfolge mit der Brücke: Rd1+ Ke7 Rd4 Ke6 Kc7 Rc2+ Kb6 Rb2+ Kc6 Rc2+ Kb5 Rb2+ Rb4. Die DTM-zäheste Verteidigung 4…Rf2 läuft als zweite Linie (`art:'abweichung'`) bis Rxb7 Kxb7, also Turm gegen König.
-  - **Lücke:** Den Versuch ohne Brücke behauptet der Kurs nicht als Fehler. Nach Rd1+ Ke7 gewinnen auch Kc7 und Kc8 laut Tablebase noch; sie stehen ehrlich als `ok` drin. Verlockende Fehler von kn fehlen noch und kommen später.
-- **Texte aus `endspiele.js`:** Titel und Stellung stimmen überein (Test). Die Tipps sind als Tipp der Fragen übernommen, der Schlüsselfelder-Satz wörtlich.
-- **Muster:** Schlüsselfelder verweist bei der Opposition auf `m-zugzwang`. Das ergibt einen Hinweis, bis es den Musterkurs gibt.
-- **Merksprüche:**
-  - n-turmmatt: „Turm sperrt, König drückt: Reihe für Reihe an den Rand.“
-  - n-schluesselfelder: „Der König geht voran, der Bauer kommt nach.“
-  - n-lucena: „Erst Schach, dann Brücke: Der Turm baut deinem König den Weg.“
-- **Gate-Reparatur 30.12.:** Das volle Gate auf f27948b756 war rot, weil der Pilot-Test noch das alte Feld `stellungen` der Liste las. Behoben in 417051f. Der Lucena-Übungsbaum ist wie die neue Liste (167 statt 137 Stellungen).
-- **Gate:** `node --test tests/*.test.mjs` mit 1650 von 1650 grün und `node tools/check.mjs` grün (drei alte Hinweise), beide im Worktree. Dazu `kurs-pruef` je Kurs: gut.
+**Was sich in dieser Scheibe geändert hat**
+- **Turmmatt:** Statt über c4 geht es mit Kc5 Kb7 Kb5 weiter. Laut Tablebase ist das gleich schnell, und der Turm bleibt gedeckt. Der Satz „war über c4 schon unterwegs“ ist gestrichen. Für Kb5 fehlt in der Ablage die Zugliste der Stellung davor. Belegt ist der Zug trotzdem: Die Stellung danach steht mit DTM 8 in der Ablage, die Stellung davor hat DTM 9. Der Test erkennt diesen Beleg jetzt an.
+- **Lucena:** Der Hauptfilm ist jetzt genau die Folge der Liste: 1.Td1+ Ke7 2.Td4 Ta1 3.Kc7 … 7.Tb4 Txb4+ Kxb4 Ke6 b8=D. Alle Züge tragen T, die alten E-Züge ab 5.Kc6 sind weg.
+  - Die zäheste Verteidigung zweigt nach 2.Td4 ab: Ke6 Kc7 Tc2+ Kb6 Tf2 Kc6 Tf8, dann Ta4 Tb8 Ta5 Td8 Ta8 Td1 Te8+ Kf7 b8=D. Diese Linie kommt aus der Liste (`zaeh`), alles T.
+  - Warum Kc6: Der König deckt b7 weiter und macht die b-Linie frei. Der Turm kann dann hinter den Bauern oder über die a-Linie nach a8.
+  - Neue Frage nach 5…Tf8 mit dem verlockenden Fehler 6.b8=D? Txb8 von kn. Auch b8=T/L/S und Td8 sind als Fehler erklärt.
+- **Bis zum Matt:** Lucena und Schlüsselfelder haben einen letzten Teil mit `tiefer:true`: drei Etappen, je ein Satz, kein neuer Lehrstoff.
+  - Der erste Halbzug nach der Umwandlung ist T, weil die Ablage hier endet. Danach rechnet Stockfish (E, Tiefe 32). Der Test prüft, dass der Mattabstand nie wächst.
+  - KAI wollte Tablebase-Züge. Das scheitert an der Ablage, nicht an mir; siehe Wiring.
+- **Haken:**
+  - Turmmatt: das Patt als Einstieg.
+  - Schlüsselfelder: „Von deinen sechs Zügen gewinnen nur zwei.“ Das stimmt laut Tablebase, nur Kf2 und Kg2 gewinnen.
+  - Lucena: „Die Stellung steht nicht in Lucenas Buch von 1497.“ Quelle: `buch`, Lucena, Repetición de Amores y Arte de Ajedrez, Salamanca 1497.
+  - **Bitte gegenlesen:** Die Lucena-Aussage stammt aus allgemeinem schachhistorischem Wissen und ließ sich offline nicht prüfen. Im Repo belegt sie nichts. Stimmt sie nicht, bitte den ersten Satz des Kurses und die Quelle streichen.
+- **Hoffnung des Verteidigers:** je ein Satz. Im Turmmatt ist es das Patt, bei den Schlüsselfeldern der zu frühe Bauernzug, bei Lucena die Schachs von hinten.
+- **Fragen:** Jede Frage nennt die Lage. „Was spielst du?“ kommt nicht mehr vor. Der Test verlangt, dass jede Frage über alle drei Kurse nur einmal vorkommt.
+- **Gate:** `node --test tests/*.test.mjs` 1677 von 1677 grün und `node tools/check.mjs` grün (drei alte Hinweise), beide im Worktree. `kurs-pruef` gibt für jeden Kurs „gut“; als Hinweis bleibt nur m-zugzwang bei den Schlüsselfeldern.
 
 ## Offen
 
-- KA.3 (Durchsicht am Brett) wartet auf den Abspieler KU.2 und den Einbau KU.3.
-- Musterkurs `m-griechisches-geschenk` und KA.1 `e-london` kommen in den nächsten Scheiben.
+- Musterkurs `m-griechisches-geschenk` ist die nächste Scheibe, danach KA.3, die Durchsicht am Brett per Link `#kurs=<id>&zug=<nr>`, auch bei 412×790. `e-london` baut seit 30.12. 01:15 die Spur kb.
 
 ## Nächster Schritt
 
-(30.12.: Gate-Rot auf cd51e5881a behoben: n-lucena Teil „Die zäheste Verteidigung“ startet über `fen` statt relativem `s`, weil tools/stufen.mjs `s` ab der Grundstellung spielt. kg-gegner-Zeitüberschreitung 1003 ms war Last auf der Gate-Maschine, lokal grün.)
+Musterkurs `kurse/m-griechisches-geschenk.json` aus `kurse/plan/muster.json`, wie in ka-muster1 bestellt:
+- Paar london-ja/london-nein, je mindestens drei `geht` und drei `gehtNicht` aus mindestens drei Eröffnungen.
+- In `gehtNicht` zuerst den Zug zeigen, den der Lernende im Kopf hat (Sg5+), mit Pfeil. Dazu, warum er scheitert: Lxg5, weil Le7 g5 deckt und kein h-Bauer zurückschlägt. Mit Stockfish prüfen und als E kennzeichnen. Erst danach kommt die ehrliche Bilanz mit Wert.
+- Belegte Partie, Merkspruch in `kurse/merksprueche.json`, gemischte Übung.
 
-Zuerst die Endspiele nacharbeiten. Das sind die drei Punkte aus der Integrator-Lesung vom 30.12. um 00:50: Kc5 im Turmmatt, aufgabennennende Fragen statt „Was spielst du?“ und die Begründung für Kc6 in der Lucena-Verteidigung. Dazu kommt der neue Lucena-Lehrweg der Liste (1.Td1+ Ke7 2.Td4 Ta1 … 7.Tb4) samt dem Fehlzug 6.b8=D? Txb8 von kn. Danach folgt der Musterkurs `kurse/m-griechisches-geschenk.json` aus `kurse/plan/muster.json` (Paar london-ja/london-nein, je mindestens drei `geht` und `gehtNicht` aus mindestens drei Eröffnungen, belegte Partie, Merkspruch), dann `e-london`.
+Danach KA.3: Durchsicht am Brett für die vier Kurse, auch bei 412×790.
