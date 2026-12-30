@@ -135,7 +135,7 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-damentausch-freibauer','n-turm-bauern-viertere','n-dame-bauer','n-laeufer-diagonale','n-dame-springerbauer','n-dreieck','n-turm-spiess-randbauer',
  'n-turm-umwandlung-schach','n-turm-verbundene-bauern','n-turm-bauer-mit-schach',
  'n-opposition-bauernopfer','n-passiv-laeuferbauer','n-philidor-von-hinten','n-turm-randbauer-g7','n-springer-bauer-gabel',
- 'n-randbauer-abschneiden','n-turm-seitenschach'];
+ 'n-randbauer-abschneiden','n-turm-seitenschach','n-turm-frontal'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -225,7 +225,9 @@ export const SERIENPLAN={
  // Der König auf b6 hält c7 und b7; der Bauer läuft ohne Umweg durch.
  'n-randbauer-abschneiden':['a6','a7','a8=Q'],
  // Remis: Der König bleibt auf der kurzen Seite, der Turm schacht von der langen Seite aus der Ferne.
- 'n-turm-seitenschach':['Ra6+','Ra5+','Ra6+']
+ 'n-turm-seitenschach':['Ra6+','Ra5+','Ra6+'],
+ // Remis: Der Turm schacht von vorn aus der Ferne; greift der König ihn an, weicht er bis zur Grundreihe aus.
+ 'n-turm-frontal':['Rd6+','Rd1','Rc1+','Rd1+','Rc1+']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -322,7 +324,9 @@ const SERIENFEHLER={
  // Passiv auf der Grundreihe fehlt dem Turm die Schachdistanz; steht der König auf f6,
  // sperrt e6 das Seitenschach (nur Rf1+ hält); Ke8 läuft vor dem König auf d6 ins Schach Rh8+.
  'n-turm-seitenschach':[{vor:[],m:'Ra8'},{vor:['Ra6+','Kf5','Ra1','Kf6'],m:'Ra6+'},
-  {vor:['Ra6+','Kd5','Ra5+','Kd6'],m:'Ke8'}]
+  {vor:['Ra6+','Kd5','Ra5+','Kd6'],m:'Ke8'}],
+ // Re7 bietet den Tausch an: Nach Rxe7+ Kxe7 ist das Bauernendspiel verloren. Kd8 stellt sich in die Opposition und läuft ins Schach Ra8+.
+ 'n-turm-frontal':[{vor:[],m:'Re7',n:1},{vor:['Rd6+','Kc5','Rd1','e4','Rc1+','Kd6'],m:'Kd8'}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung
@@ -341,7 +345,9 @@ export const SERIENGEGNER={
  // Nach a2 bleibt Schwarz nur noch das Patt.
  'n-randbauer':['Ka1','a2'],
  // Der König sucht vergeblich Schutz vor den Seitenschachs; die Stellung wiederholt sich.
- 'n-turm-seitenschach':['Kd5','Kd6','Kd5']
+ 'n-turm-seitenschach':['Kd5','Kd6','Kd5'],
+ // Der König greift den Turm an und rückt vor; die Schachs von vorn treiben ihn zurück, die Stellung wiederholt sich.
+ 'n-turm-frontal':['Kc5','e4','Kd6','Kc6','Kd6']
 };
 // Gegenbeispiele zum Kurs: dieselbe Idee eine Linie weiter. Remis endet nach
 // den Lehrzügen (Tablebase-Remis), Gewinn mit der Umwandlung; jeder Halbzug belegt.

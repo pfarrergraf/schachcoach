@@ -969,6 +969,26 @@ test('KN.6 Seitenschach: König auf der kurzen Seite, Turm schacht aus der Ferne
  assert.equal(e.fehler[2].widerlegung[0],'Rh8+');
 });
 
+test('KN.6 Frontalschach: Turm schacht von vorn aus der Ferne, König bleibt vor dem Bauern',()=>{
+ const e=liste.find(e=>e.id==='n-turm-frontal'),c=new Chess(e.fen);
+ assert.equal(e.ziel,'remis');assert.equal(e.seite,'b');assert.equal(e.urteil.tb,'draw');
+ assert.equal(e.folge.join(' '),'Rd6+ Kc5 Rd1 e4 Rc1+ Kd6 Rd1+ Kc6 Rc1+ Kd6 Rd1+ Kc6 Rc1+ Kd6');
+ assert.equal(e.ende,'tablebase');assert.equal(e.bisMatt,undefined);
+ for(const [i,san] of e.folge.entries()){c.move(san);
+  if(i%2===0&&i!==2)assert.ok(c.inCheck(),`${san} gibt Schach`);
+  assert.equal(c.get('e8')?.type,'k','der König bleibt vor dem Bauern auf e8');}
+ assert.ok(c.isThreefoldRepetition());
+ assert.deepEqual(e.fehler.map(f=>[f.vor??[],f.m,f.tb]),[[[],'Re7','loss'],
+  [['Rd6+','Kc5','Rd1','e4','Rc1+','Kd6'],'Kd8','loss']]);
+ for(const f of e.fehler){const a=new Chess(e.fen);for(const san of f.vor)a.move(san);assert.equal(epd(a.fen()),epd(f.fen));}
+ // Der Turmtausch führt ins verlorene Bauernendspiel.
+ assert.deepEqual(e.fehler[0].widerlegung,['Rxe7+']);
+ // Kd8 in der Opposition: Ra8+ erzwingt den Tausch, König und Bauer gewinnen.
+ const b=new Chess(e.fehler[1].fen);b.move('Kd8');for(const san of e.fehler[1].widerlegung)b.move(san);
+ assert.deepEqual(e.fehler[1].widerlegung,['Ra8+','Rc8','Rxc8+','Kxc8']);
+ assert.equal(b.board().flat().filter(Boolean).length,3);
+});
+
 test('KN.1 --liste: Rang nach Lerngewinn, Gleichstand nach Kennung, Pilotrang als Schranke',()=>{
  const e=(id,h)=>({id,lerngewinn:{haeufig:h,verlust:0.5,uebertragbar:1,geschaetzt:true}});
  const l=ordne([e('n-b',0.1),e('n-c',0.2),e('n-a',0.1)]);
