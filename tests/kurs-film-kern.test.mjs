@@ -189,6 +189,27 @@ test('Serie: danach Metadaten aller vorhandenen Filme und Filmübersicht neu',as
  }finally{fs2.rmSync(film,{recursive:true,force:true})}
 });
 
+test('Merksprüche anderer Kurse: weder Abbruch der main-Prüfung noch veraltete Renderkennung, der eigene Spruch schon',async()=>{
+ const os=await import('node:os'),path=await import('node:path');
+ const K={id:'n-a',merksatz:'n-a'},spr=(eigen,fremd)=>JSON.stringify({'n-a':{text:eigen,fuer:'n-a'},'n-b':{text:fremd,fuer:'n-b'}});
+ const main={'kurse/n-a.json':'aaa','kurse/n-a.wert.json':'www','kurse/merksprueche.json':'mmm'},hier={...main,'kurse/merksprueche.json':'neu'};
+ const blob=args=>args[0]==='hash-object'?hier[args[2]]??null:main[args[3].slice(args[3].indexOf(':')+1)]??null;
+ const datei=inhalt=>({blob,zeige:f=>f.endsWith('merksprueche.json')?spr('Alt','Alt'):JSON.stringify(K),lies:f=>f.endsWith('merksprueche.json')?inhalt:JSON.stringify(K)});
+ assert.deepEqual(mainstand('n-a',datei(spr('Alt','Neu'))),hier);
+ assert.throws(()=>mainstand('n-a',datei(spr('Neu','Alt'))),/merksprueche.json \(Worktree neu, main mmm\)/);
+ // Weicht schon der Kurs ab, bleibt auch die Merkspruchzeile in der Meldung.
+ assert.throws(()=>mainstand('n-a',{...datei(spr('Alt','Neu')),blob:a=>a[0]==='hash-object'&&a[2]==='kurse/n-a.json'?'alt':blob(a)}),/n-a.json \(Worktree alt.*merksprueche.json/);
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'kf-spruch-'));
+ try{
+  for(const f of ['n-opposition.json','n-opposition.wert.json'])fs.copyFileSync(new URL('../kurse/'+f,import.meta.url),path.join(dir,f));
+  const echt=lies('merksprueche.json'),schreib=o=>fs.writeFileSync(path.join(dir,'merksprueche.json'),JSON.stringify(o));
+  const kennung=()=>serienkennung({args:['n-opposition','--format','quer','--stumm']},{kurseDir:dir});
+  schreib(echt);const vorher=kennung();
+  schreib({...echt,'n-neu':{text:'Ein neuer Spruch eines anderen Kurses.',fuer:'n-neu'}});assert.equal(kennung(),vorher);
+  schreib({...echt,'n-opposition':{...echt['n-opposition'],text:'Geänderter eigener Spruch.'}});assert.notEqual(kennung(),vorher);
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});
+
 test('Serie: Kurs, Bewertung und Merksprüche müssen dem Stand auf main entsprechen, sonst bricht sie vor dem ersten Film ab',async()=>{
  const main={'kurse/n-a.json':'aaa','kurse/n-a.wert.json':'www','kurse/merksprueche.json':'mmm'};let hier={...main};
  const blob=args=>args[0]==='hash-object'?hier[args[2]]??null:main[args[3].slice(args[3].indexOf(':')+1)]??null;
