@@ -1,5 +1,6 @@
 [
 {"id":"n-turmmatt","art":"endspiel","rang":2,"titel":"Matt mit dem Turm","kurz":"Wand bauen, König holen, Turmschach im richtigen Moment und das Patt vermeiden","seite":"w","gruppe":"Grundmatts","stand":"geprueft"},
 {"id":"n-schluesselfelder","art":"endspiel","rang":4,"titel":"Die Schlüsselfelder","kurz":"Erst der König, dann der Bauer: Schlüsselfelder, Opposition und der aufgesparte Bauernzug","seite":"w","gruppe":"Bauernendspiele","stand":"entwurf"},
-{"id":"n-lucena","art":"endspiel","rang":8,"titel":"Lucena: die Brücke bauen","kurz":"Mit Turmschach und Brücke holst du den König vor dem eigenen Bauern heraus","seite":"w","gruppe":"Turmendspiele","stand":"geprueft"}
+{"id":"n-lucena","art":"endspiel","rang":8,"titel":"Lucena: die Brücke bauen","kurz":"Mit Turmschach und Brücke holst du den König vor dem eigenen Bauern heraus","seite":"w","gruppe":"Turmendspiele","stand":"geprueft"},
+{"id":"e-london","art":"eroeffnung","rang":1,"titel":"Londoner System: der Plan aus dem WM-Kampf","kurz":"Läufer nach f4, Pyramide, Springer nach e5: so spielte Ding Liren das London zum Sieg","seite":"w","gruppe":"Londoner System (Weiß)","stand":"entwurf"}
 ]
