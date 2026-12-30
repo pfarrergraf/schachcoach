@@ -1,6 +1,6 @@
 # Spur KA – Meisterkurse: Pilot
 
-## Stand 30.12. (Musterkurs, ready c9b757fc)
+## Stand 30.12. (Musterkurs, ready 43844b5b)
 
 **Musterkurs `m-griechisches-geschenk` fertig** (ka-muster1). `kurs-pruef` meldet „gut“: 30 Schritte und 3 Fragen. Es bleiben nur drei Hinweise, `in: Kurs e-london/e-colle/e-alapin gibt es nicht`. Deshalb bleibt der Kurs `entwurf`, bis diese Kurse existieren. Test: `tests/kurse-pilot-muster.test.mjs`.
 
@@ -15,6 +15,7 @@
 - **Merkspruch:** „Erst g5 prüfen, dann h7 nehmen.“ Damit stehen 4 von 5 Sprüchen in `kurse/merksprueche.json`; den fünften (e-london) trägt kb ein.
 - **Gemischte Übung:** Sie ist `Ku.mischung(K)` über geht und gehtNicht, `ueben` bleibt leer. Der Test prüft, dass alle 14 Stellen vorkommen und nie zweimal hintereinander dieselbe Eröffnung. Die App ruft `mischung` noch nicht auf (siehe Wiring).
 - **Werte:** `node tools/kurs-pruef.mjs m-griechisches-geschenk --wert` mit `STOCKFISH=~/.local/bin/stockfish`, `KURS_SEKUNDEN=5` und nice 15. 52 Stellungen.
+- **Nach dem Gegenlesen (43844b5b):** Nach h5+ hat der König drei Felder. Kf5 und Kf6 laufen laut Stockfish ins Matt, das sagt jetzt der Text. In der Lasker-Partie steht „Bauer gab die Dame“, denn auch Lh4 war möglich. Die `sonst`-Texte sagen nicht mehr „solide“, weil sie auch auf grobe Fehler antworten. Die Bedingung `dame` hat keinen Pfeil mehr, denn bei alapin-dame-nein steht die Dame auf b3.
 - **Gate:** `node --test tests/*.test.mjs` 1691 von 1691 grün, `node tools/check.mjs` grün (drei alte Hinweise).
 
 ## Stand 30.12. (Nacharbeit Endspiele, ready 3667345602)
