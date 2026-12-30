@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {pruefeMuster3, zugfolge3, ziele, spiele, MUSTER3, STELLEN3} from '../tools/kurs-muster.mjs';
+
+const plan = JSON.parse(readFileSync(new URL('../kurse/plan/muster.json', import.meta.url), 'utf8'));
+const geliefert = plan.muster.filter(x => MUSTER3[x.id] && x.geht);
+const epd = fen => fen.split(' ').slice(0, 4).join(' ');
+
+test('MU.3: gelieferte Muster folgen dem Rang und bestehen die Prüfung', () => {
+  assert.ok(geliefert.length >= 1);
+  // Lieferung in Rangfolge: keine Lücke vor dem letzten gelieferten Muster.
+  const raenge = geliefert.map(x => x.rang);
+  assert.deepEqual(raenge, raenge.map((_, i) => i + 1));
+  const seen = new Set();
+  for (const x of geliefert) {
+    assert.deepEqual(pruefeMuster3(x, seen), [], x.id);
+    assert.ok(new Set([...x.geht, ...x.gehtNicht].map(s => s.aus)).size >= 3);
+    for (const s of [...x.geht, ...x.gehtNicht]) assert.ok(x.in.includes(s.aus), s.id);
+  }
+  // Keine Stellung doppelt, auch nicht gegen den Piloten.
+  const pilot = plan.muster.find(x => x.id === 'm-griechisches-geschenk');
+  for (const s of [...pilot.geht, ...pilot.gehtNicht]) assert.ok(!seen.has(epd(s.fen)), s.id);
+});
+
+test('MU.3: Stellungen stammen aus STELLEN3; Gegenbeispiel = eine geänderte Zugentscheidung', () => {
+  for (const x of geliefert) for (const s of [...x.geht, ...x.gehtNicht]) {
+    const quelle = STELLEN3.find(y => y.id === s.id);
+    assert.ok(quelle, s.id);
+    assert.equal(quelle.muster, x.id);
+    assert.equal(s.s, zugfolge3(quelle));
+    if (!quelle.ja) continue;
+    const ja = STELLEN3.find(y => y.id === quelle.ja);
+    const a = ja.s.split(' '), b = s.s.split(' ');
+    assert.equal(a.length, b.length);
+    assert.deepEqual(a.map((m, i) => m !== b[i] ? i : -1).filter(i => i >= 0), [quelle.i]);
+    assert.equal(s.paar, ja.id);
+    assert.equal(s.fehlt, quelle.fehlt);
+  }
+});
+
+test('MU.3 Gabel: Ziele am Brett und Widerlegung je Bedingung', () => {
+  const gabel = plan.muster.find(x => x.id === 'm-gabel');
+  assert.ok(gabel.geht.length >= 3 && gabel.gehtNicht.length >= 2);
+  assert.deepEqual(new Set(gabel.gehtNicht.map(x => x.fehlt)), new Set(['ziele', 'sicherheit']));
+  const nach = s => {const c = spiele(s.s); return {c, zug:c.move(s.m)};};
+  for (const s of gabel.geht) {
+    const {c, zug} = nach(s);
+    assert.ok(ziele(c, zug).length >= 2, s.id);
+  }
+  const d6 = gabel.gehtNicht.find(x => x.id === 'gabel-london-d6');
+  // d6 verstellt f4–c7: nach Dxc7 fehlt die Rücknahme Lxc7.
+  assert.ok(spiele(d6.s).get('d6'));
+  assert.ok(!spiele('Nc7+ Qxc7', d6.fen).moves().includes('Bxc7'));
+  assert.ok(spiele('Nc7+ Qxc7', gabel.geht.find(x => x.id === 'gabel-london').fen).moves().includes('Bxc7'));
+  assert.equal(d6.folge[1], 'Qxc7');
+  const d4 = gabel.gehtNicht.find(x => x.id === 'gabel-damengambit-d4');
+  const {c, zug} = nach(d4);
+  assert.deepEqual(ziele(c, zug), ['ke8']);
+  assert.equal(d4.besser, 'Qxd4');
+});
+
+test('MU.3: beschädigte Belege werden abgewiesen', () => {
+  const gabel = plan.muster.find(x => x.id === 'm-gabel');
+  const bad = change => {
+    const p = structuredClone(gabel);
+    change(p);
+    assert.ok(pruefeMuster3(p).length, 'beschädigter Beleg muss scheitern');
+  };
+  bad(p => {p.id = 'm-unbekannt';});
+  bad(p => {p.geht = p.geht.slice(0, 1);});
+  bad(p => {p.gehtNicht.pop();});
+  bad(p => {p.geht[0].s += ' a6';});
+  bad(p => {p.geht[0].rechnung.vorher.t = 25;});
+  bad(p => {p.geht[0].rechnung.zug.varianten.reverse();});
+  bad(p => {p.geht[0].rechnung.zugwert = {cp:10};});
+  bad(p => {p.geht[0].folge = [p.geht[0].m];});
+  bad(p => {p.geht[0].m = 'Nf3';});
+  bad(p => {p.geht[1] = structuredClone(p.geht[0]); p.geht[1].id = 'kopie';});
+  bad(p => {p.gehtNicht[0].fehlt = 'beliebig';});
+  bad(p => {p.gehtNicht.forEach(x => {x.fehlt = 'sicherheit';});});
+  bad(p => {p.gehtNicht.forEach(x => {x.fehlt = 'ziele';});});
+  bad(p => {p.gehtNicht[0].besser = 'a4';});
+  bad(p => {p.gehtNicht[0].paar = 'falsch';});
+  bad(p => {p.gehtNicht[0].aus = 'Französisch';});
+  bad(p => {p.gehtNicht[0].rechnung.verlustCp = 0;});
+  bad(p => {p.geht.forEach(x => {x.aus = 'e-london';}); p.gehtNicht.forEach(x => {x.aus = 'e-london';});});
+  bad(p => {p.gehtNicht[0] = null;});
+  // Ein geht-Paar als Gegenbeispiel ausgeben scheitert an der Schwelle.
+  bad(p => {p.gehtNicht[0] = {...structuredClone(p.geht[0]), fehlt:'sicherheit', besser:p.geht[0].m, vergleich:'x'};});
+});

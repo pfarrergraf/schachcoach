@@ -234,7 +234,7 @@ function sanPV(fen, pv) {
 
 // Nur auf expliziten Aufruf. Kein Netzwerk, keine GPU, kein Rückfall auf .cache/.
 // Der Aufrufer startet mit nice -n 15; genau ein Prozess, höchstens vier Fäden.
-export async function rechnePilot(ordner, {depth = 26} = {}) {
+async function rechenwerk(ordner, depth = 26) {
   mkdirSync(ordner, {recursive:true});
   const exe = process.env.STOCKFISH;
   if (!exe || !exe.startsWith('/') || !existsSync(exe)) throw new Error('STOCKFISH: absoluten nativen Enginepfad angeben');
@@ -257,6 +257,11 @@ export async function rechnePilot(ordner, {depth = 26} = {}) {
     renameSync(file + '.tmp', file);
     return result;
   }
+  return {engine, motor, rechnung};
+}
+
+export async function rechnePilot(ordner, {depth = 26} = {}) {
+  const {engine, motor, rechnung} = await rechenwerk(ordner, depth);
   const geht = [], gehtNicht = [];
   try {
     for (const p of PILOTPAARE) for (const positiv of [true, false]) {
@@ -314,35 +319,40 @@ export const PARTIE = {
   zuege:'f4 d5 e3 Nf6 b3 e6 Bb2 Be7 Bd3 b6 Nc3 Bb7 Nf3 Nbd7 O-O O-O Ne2 c5 Ng3 Qc7 Ne5 Nxe5 Bxe5 Qc6 Qe2 a6 Nh5 Nxh5 Bxh7+ Kxh7 Qxh5+ Kg8 Bxg7 Kxg7 Qg4+ Kh7 Rf3 e5 Rh3+ Qh6 Rxh6+ Kxh6 Qd7 Bf6 Qxb7 Kg7 Rf1 Rab8 Qd7 Rfd8 Qg4+ Kf8 fxe5 Bg7 e6 Rb7 Qg6 f6 Rxf6+ Bxf6 Qxf6+ Ke8 Qh8+ Ke7 Qg7+ Kxe6 Qxb7 Rd6 Qxa6 d4 exd4 cxd4 h4 d3 Qxd3',
 };
 
+export function pruefeRechnung(r, fen, label = 'Rechnung') {
+  const errors = [];
+  const fail = s => errors.push(s);
+  if (!r || r.fen !== fen || r.t !== 26 || r.multi !== 3 || r.varianten?.length !== Math.min(3, new Chess(fen).moves().length)) {
+    fail(label + ': Rechnung/FEN/Tiefe/MultiPV'); return errors;
+  }
+  let last = Infinity;
+  const sign = new Chess(fen).turn() === 'w' ? 1 : -1;
+  const starts = new Set();
+  for (const v of r.varianten) {
+    const w = v.wert;
+    if (!w || (Object.hasOwn(w, 'cp') === Object.hasOwn(w, 'matt')) ||
+        !Number.isFinite(centi(w)) || (w.matt !== undefined && (!Number.isInteger(w.matt) || !w.matt)) ||
+        !Number.isInteger(v.t) || v.t < 26) {
+      fail(label + ': Wert/Tiefe'); continue;
+    }
+    if (!Array.isArray(v.folge) || !v.folge.length) {fail(label + ': PV fehlt');continue;}
+    if (starts.has(v.folge[0])) fail(label + ': doppelte MultiPV');
+    starts.add(v.folge[0]);
+    try {spiele(v.folge, fen);} catch {fail(label + ': illegale PV');}
+    const score = sign * centi(w);
+    if (score > last) fail(label + ': Reihenfolge/Vorzeichen');
+    last = score;
+  }
+  return errors;
+}
+
 // Diese Übernahmeprüfung braucht keine Engine. Sie verwirft auch formal plausible,
 // aber unvollständige Messungen, falsche Vorzeichen und vertauschte Gegenbeispiele.
 export function pruefePilot(p) {
   if (!p || typeof p !== 'object') return ['Pilot fehlt'];
   const errors = [], seen = new Set();
   const fail = s => errors.push(s);
-  function calc(r, fen, label) {
-    if (!r || r.fen !== fen || r.t !== 26 || r.multi !== 3 || r.varianten?.length !== Math.min(3, new Chess(fen).moves().length)) {
-      fail(label + ': Rechnung/FEN/Tiefe/MultiPV'); return;
-    }
-    let last = Infinity;
-    const sign = new Chess(fen).turn() === 'w' ? 1 : -1;
-    const starts = new Set();
-    for (const v of r.varianten) {
-      const w = v.wert;
-      if (!w || (Object.hasOwn(w, 'cp') === Object.hasOwn(w, 'matt')) ||
-          !Number.isFinite(centi(w)) || (w.matt !== undefined && (!Number.isInteger(w.matt) || !w.matt)) ||
-          !Number.isInteger(v.t) || v.t < 26) {
-        fail(label + ': Wert/Tiefe'); continue;
-      }
-      if (!Array.isArray(v.folge) || !v.folge.length) {fail(label + ': PV fehlt');continue;}
-      if (starts.has(v.folge[0])) fail(label + ': doppelte MultiPV');
-      starts.add(v.folge[0]);
-      try {spiele(v.folge, fen);} catch {fail(label + ': illegale PV');}
-      const score = sign * centi(w);
-      if (score > last) fail(label + ': Reihenfolge/Vorzeichen');
-      last = score;
-    }
-  }
+  const calc = (r, fen, label) => errors.push(...pruefeRechnung(r, fen, label));
   for (const group of ['geht', 'gehtNicht']) {
     const a = p[group];
     if (!Array.isArray(a) || a.length < 5) {fail(group + ': mindestens fünf');continue;}
@@ -425,6 +435,160 @@ export function pruefePilot(p) {
   return errors;
 }
 
+// MU.3: weitere Muster nach Rang, gerechnet wie der Pilot. Je Stellung ein Schlüsselzug m;
+// Werte aus Weißsicht, der Schlüsselzug darf auch von Schwarz kommen. Ein Gegenbeispiel
+// ändert genau eine Zugentscheidung seines geht-Partners (ein Stein steht anders) und
+// nennt die verletzte Bedingung; ihr Mechanismus ist am Brett oder als bester Zug prüfbar.
+const WERT = {p:1, n:3, b:3, r:5, q:9, k:100};
+// Lohnende Ziele des gezogenen Steins: König, wertvollerer oder ungedeckter Stein.
+export function ziele(c, zug) {
+  const z = [];
+  for (const file of 'abcdefgh') for (const rank of '12345678') {
+    const q = file + rank, t = c.get(q);
+    if (!t || t.color === zug.color || !c.attackers(q, zug.color).includes(zug.to)) continue;
+    if (t.type === 'k' || WERT[t.type] > WERT[zug.piece] || (t.type !== 'p' && !c.isAttacked(q, t.color))) z.push(t.type + q);
+  }
+  return z;
+}
+
+// motiv: Brettbedingung jeder geht-Stellung nach dem Schlüsselzug.
+// fehlt[k].brett: gilt nach dem Schlüsselzug im Gegenbeispiel; fehlt[k].antwort: bester Gegenzug.
+export const MUSTER3 = {
+  'm-gabel': {
+    motiv: (c, zug) => ziele(c, zug).length >= 2,
+    fehlt: {
+      ziele: {brett: (c, zug) => ziele(c, zug).length < 2},
+      sicherheit: {antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] === zug.to},
+    },
+  },
+};
+
+export const STELLEN3 = [
+  {muster:'m-gabel', id:'gabel-italienisch', aus:'e-italienisch', s:'e4 e5 Nf3 Nc6 Bc4 Be7 Ng5 h6', m:'Nxf7',
+    warum:'Läufer c4 deckt f7; der Springer greift Dame d8 und Turm h8 an'},
+  {muster:'m-gabel', id:'gabel-london', aus:'e-london', s:'d4 d5 Bf4 c5 e3 Nc6 Nc3 Nf6 Nb5 a6', m:'Nc7+',
+    warum:'Läufer f4 deckt c7; Schach auf e8 und Angriff auf Turm a8'},
+  {muster:'m-gabel', id:'gabel-damengambit', aus:'Damengambit', s:'d4 d5 c4 dxc4 Nc3 Nc6 d5 Nb4', m:'Qa4+',
+    warum:'Schach auf e8 und Angriff auf den ungedeckten Springer b4'},
+  {muster:'m-gabel', id:'gabel-london-d6', ja:'gabel-london', fehlt:'sicherheit', i:1, ersatz:'d6',
+    warum:'Bauer d6 verstellt die Diagonale f4–c7; die Dame schlägt den Springer auf c7',
+    vergleich:'Schwarzer d-Bauer d6 statt d5'},
+  {muster:'m-gabel', id:'gabel-damengambit-d4', ja:'gabel-damengambit', fehlt:'ziele', i:7, ersatz:'Nd4',
+    warum:'Springer d4 steht außerhalb der Gabel; Da4+ trifft nur den König, Dxd4 gewinnt ihn direkt',
+    vergleich:'Schwarzer Springer d4 statt b4'},
+];
+
+export function zugfolge3(x, stellen = STELLEN3) {
+  if (!x.ja) return x.s;
+  const s = stellen.find(y => y.id === x.ja).s.split(' ');
+  s[x.i] = x.ersatz;
+  return s.join(' ');
+}
+
+function wertung3(fen, m, r) {
+  const sign = new Chess(fen).turn() === 'w' ? 1 : -1;
+  const kandidat = r.vorher.varianten.find(v => v.folge[0] === m);
+  const zugwert = kandidat?.wert ?? r.zug.varianten[0].wert;
+  return {sign, zugwert, zugwertAus:kandidat ? 'vorher' : 'zug',
+    verlustCp:Math.max(0, sign * (centi(r.vorher.varianten[0].wert) - centi(zugwert)))};
+}
+
+// Alle Stellungen in einem fortsetzbaren Lauf; verfehlte Schwellen werden protokolliert,
+// der Lauf geht weiter. Übernommen wird nur ein Muster, das pruefeMuster3 besteht.
+export async function rechneMuster3(ordner, stellen = STELLEN3) {
+  const {engine, motor, rechnung} = await rechenwerk(ordner);
+  const je = {}, verworfen = [];
+  try {
+    for (const x of stellen) {
+      const s = zugfolge3(x, stellen), c = spiele(s), fen = c.fen();
+      const m = x.ja ? stellen.find(y => y.id === x.ja).m : x.m;
+      const vorher = await rechnung(fen);
+      c.move(m);
+      const r = {motor, vorher, zug:await rechnung(c.fen())};
+      const w = wertung3(fen, m, r);
+      Object.assign(r, {zugwert:w.zugwert, verlustCp:w.verlustCp, zugwertAus:w.zugwertAus});
+      const aus = x.ja ? stellen.find(y => y.id === x.ja).aus : x.aus;
+      const stelle = {id:x.id, paar:x.ja ?? x.id, fen, s, aus, m, folge:[m, ...r.zug.varianten[0].folge], warum:x.warum,
+        ...(x.ja ? {fehlt:x.fehlt, besser:vorher.varianten[0].folge[0], vergleich:x.vergleich} : {}), rechnung:r};
+      const ok = x.ja ? w.verlustCp >= 150
+        : w.sign * centi(w.zugwert) >= motor.klarGewinnCp && w.sign * centi(r.zug.varianten[0].wert) >= motor.klarGewinnCp && w.verlustCp <= 30;
+      console.log(`${x.id}: Wert ${centi(w.zugwert)}, Verlust ${w.verlustCp}${ok ? '' : ' – verworfen'}`);
+      if (!ok) {verworfen.push({id:x.id, wert:w.zugwert, verlustCp:w.verlustCp}); continue;}
+      (je[x.muster] ??= {id:x.muster, geht:[], gehtNicht:[]})[x.ja ? 'gehtNicht' : 'geht'].push(stelle);
+      writeFileSync(join(ordner, 'muster3-zwischenstand.json'), JSON.stringify({je, verworfen}, null, 2)+'\n');
+    }
+  } finally {engine.close();}
+  const lieferungen = [], fehler = {};
+  for (const l of Object.values(je)) {
+    const e = pruefeMuster3(l);
+    if (e.length) fehler[l.id] = e; else lieferungen.push(l);
+  }
+  const out = {lieferungen, verworfen, fehler};
+  writeFileSync(join(ordner, 'muster3.json'), JSON.stringify(out, null, 2)+'\n');
+  return out;
+}
+
+const epd = fen => fen.split(' ').slice(0, 4).join(' ');
+export function pruefeMuster3(p, seen = new Set()) {
+  const spec = MUSTER3[p?.id];
+  if (!spec) return ['Unbekanntes Muster ' + p?.id];
+  const errors = [], ids = new Set();
+  const fail = s => errors.push(p.id + ': ' + s);
+  for (const group of ['geht', 'gehtNicht']) {
+    if (!Array.isArray(p[group]) || p[group].length < 2) {fail(group + ': mindestens zwei'); continue;}
+    for (const x of p[group]) try {
+      const label = x.id;
+      if (!x.id || ids.has(x.id)) fail('doppelte oder fehlende Kennung');
+      ids.add(x.id);
+      const c = spiele(x.s);
+      if (c.fen() !== x.fen) fail(label + ': s/FEN');
+      if (seen.has(epd(x.fen))) fail(label + ': doppelte Stellung');
+      seen.add(epd(x.fen));
+      if (!x.aus || !x.warum || !x.paar) fail(label + ': Beschreibung');
+      const r = x.rechnung;
+      if (!r?.motor || r.motor.t !== 26 || r.motor.multi !== 3 || r.motor.threads !== 4 ||
+          r.motor.nice !== 15 || r.motor.sicht !== 'weiss' || !/^[0-9a-f]{64}$/.test(r.motor.sha256)) {
+        fail(label + ': Enginebeleg'); continue;
+      }
+      errors.push(...pruefeRechnung(r.vorher, x.fen, label + ' vorher'));
+      const zug = c.move(x.m);
+      if (zug.san !== x.m) fail(label + ': kanonisches SAN');
+      errors.push(...pruefeRechnung(r.zug, c.fen(), label + ' Zug'));
+      const w = wertung3(x.fen, x.m, r);
+      if (JSON.stringify(r.zugwert) !== JSON.stringify(w.zugwert) || r.verlustCp !== w.verlustCp ||
+          r.zugwertAus !== w.zugwertAus) fail(label + ': Abstand/Wertquelle');
+      if (JSON.stringify(x.folge) !== JSON.stringify([x.m, ...r.zug.varianten[0].folge])) fail(label + ': beste Verteidigung');
+      spiele(x.folge, x.fen);
+      if (group === 'geht') {
+        if (x.paar !== x.id || x.fehlt || x.besser) fail(label + ': geht ohne Gegenbeispielfelder');
+        if (!spec.motiv(c, zug)) fail(label + ': Motiv am Brett fehlt');
+        if (w.sign * centi(w.zugwert) < 200 || w.sign * centi(r.zug.varianten[0].wert) < 200 || w.verlustCp > 30) fail(label + ': Gewinnschwelle');
+      } else {
+        const b = spec.fehlt[x.fehlt];
+        if (!b) {fail(label + ': unbekannte Bedingung ' + x.fehlt); continue;}
+        if (w.verlustCp < 150 || x.besser !== r.vorher.varianten[0].folge[0]) fail(label + ': Gegenbeispielschwelle');
+        if (b.brett && !b.brett(c, zug)) fail(label + ': Bedingung ' + x.fehlt + ' am Brett nicht verletzt');
+        if (b.antwort && !b.antwort(r.zug.varianten[0].folge[0], zug)) fail(label + ': Widerlegung ' + x.fehlt + ' nicht bester Zug');
+        const ja = p.geht?.find?.(y => y.id === x.paar);
+        if (!ja || ja.aus !== x.aus || ja.m !== x.m || !x.vergleich) {fail(label + ': Paar fehlt'); continue;}
+        const a = spiele('', x.fen), d = [];
+        const bb = spiele('', ja.fen);
+        for (const file of 'abcdefgh') for (const rank of '12345678') {
+          const q = file + rank;
+          if (JSON.stringify(a.get(q)) !== JSON.stringify(bb.get(q))) d.push(q);
+        }
+        if (d.length !== 2) fail(label + ': kein ähnliches Einzelstein-Paar');
+      }
+    } catch (e) {fail((x?.id || group) + ': ' + e.message);}
+  }
+  const alle = [...(p.geht ?? []), ...(p.gehtNicht ?? [])];
+  if (new Set(alle.map(x => x?.aus)).size < 3) fail('mindestens drei Eröffnungen');
+  const fehlt = (p.gehtNicht ?? []).map(x => x?.fehlt);
+  if (new Set(fehlt).size < Math.min(2, Object.keys(spec.fehlt).length)) fail('Gegenbeispiele nicht über die Bedingungen gestreut');
+  if (fehlt.some(k => fehlt.filter(y => y === k).length > 2)) fail('mehr als zwei Gegenbeispiele je Bedingung');
+  return errors;
+}
+
 function gespeicherterPilot() {
   const p = new URL('kurse/plan/muster.json', root);
   if (!existsSync(p)) return {};
@@ -432,7 +596,14 @@ function gespeicherterPilot() {
   return Object.fromEntries(['geht', 'gehtNicht', 'quellen', 'londonAbgleich'].filter(k => m?.[k]).map(k => [k, m[k]]));
 }
 
-export function erstelle(pilot = gespeicherterPilot()) {
+function gespeicherteLieferungen() {
+  const p = new URL('kurse/plan/muster.json', root);
+  if (!existsSync(p)) return [];
+  return JSON.parse(readFileSync(p, 'utf8')).muster.filter(x => MUSTER3[x.id] && x.geht)
+    .map(x => ({id:x.id, geht:x.geht, gehtNicht:x.gehtNicht}));
+}
+
+export function erstelle(pilot = gespeicherterPilot(), lieferungen = gespeicherteLieferungen()) {
   const h = read('human.json'), t = read('traps.json');
   const muster = structuredClone(AUSWAHL).map(x => ({...x,
     gewicht: x.lerngewinn.haeufig * x.lerngewinn.verlust * x.lerngewinn.uebertragbar,
@@ -441,6 +612,15 @@ export function erstelle(pilot = gespeicherterPilot()) {
   Object.assign(muster.find(x => x.id === 'm-griechisches-geschenk'),
     Object.fromEntries(['geht', 'gehtNicht', 'quellen', 'londonAbgleich']
       .filter(k => pilot[k]).map(k => [k, pilot[k]])));
+  // Keine Stellung doppelt, auch nicht zwischen Pilot und MU.3.
+  const seen = new Set([...(pilot.geht ?? []), ...(pilot.gehtNicht ?? [])].map(x => epd(x.fen)));
+  for (const l of lieferungen) {
+    const errors = pruefeMuster3(l, seen);
+    if (errors.length) throw new Error(errors.join('\n'));
+    const ziel = muster.find(x => x.id === l.id);
+    Object.assign(ziel, {geht:l.geht, gehtNicht:l.gehtNicht});
+    ziel.in = [...new Set([...ziel.in, ...l.geht.map(x => x.aus)])];
+  }
   return {v: 1, stand: 'auswahl', quelle: {
     zielwertung: [1200, 1800], messwertung: [1200, 1499],
     dateien: [{datei: 'human.json', sha256: sha(h)}, {datei: 'traps.json', sha256: sha(t)}],
@@ -501,12 +681,34 @@ Nur Stammdaten und Züge übernommen, keine fremden Kommentare.
 `;
 }
 
+function mu3Dokument(plan) {
+  const liste = plan.muster.filter(x => MUSTER3[x.id] && x.geht);
+  if (!liste.length) return '';
+  const score = w => w.matt !== undefined ? `Matt ${w.matt}` : (w.cp / 100).toFixed(2);
+  return `## MU.3 – weitere Muster nach Rang
+
+Je Muster mindestens zwei Stellungen, in denen der Schlüsselzug geht, und zwei ähnliche, in denen er nicht geht,
+aus mindestens drei Eröffnungen. Gleiche Schwellen und Rechnung wie im Pilot (Tiefe 26, MultiPV 3, Werte aus Weißsicht).
+Jedes Gegenbeispiel ändert genau eine Zugentscheidung seines Partners, ein Stein steht anders,
+und nennt die verletzte Bedingung; höchstens zwei Gegenbeispiele je Bedingung.
+Der Mechanismus der Bedingung ist geprüft: am Brett nach dem Schlüsselzug oder als bester Gegenzug der Rechnung.
+In der JSON heißen die Felder \`zug\`, \`zugwert\` und \`zugwertAus\`; im Pilot \`opfer\`, \`opferwert\` und \`opferwertAus\`.
+Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über Häufigkeit.
+
+${liste.map(x => `### ${x.rang}. ${x.name} (${x.id})
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+${[...x.geht, ...x.gehtNicht].map(s => `| ${s.id} | ${s.fehlt ? 'geht nicht' : 'geht'} | ${s.aus} | ${s.m} | ${score(s.rechnung.zugwert)} | ${s.rechnung.verlustCp / 100} | ${s.fehlt ?? '–'} | ${s.besser ?? '–'} | ${s.vergleich ?? '–'} |`).join('\n')}
+`).join('\n')}`;
+}
+
 export function dokument(plan) {
   const zahl = x => x.toFixed(5);
   return `# Musterkatalog – MU.1 und Pilot MU.2
 
 ${plan.muster.length} Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-${plan.muster.some(x => x.geht) ? 'Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; übrige Muster ohne Stellungsurteil.' : 'Stand: Auswahl; Pilotrechnung noch offen.'}
+${plan.muster.some(x => x.geht) ? `Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für ${plan.muster.filter(x => MUSTER3[x.id] && x.geht).map(x => x.id).join(', ') || 'kein weiteres Muster'}.` : 'Stand: Auswahl; Pilotrechnung noch offen.'}
 
 ## Rechnung und Grenzen
 
@@ -558,10 +760,11 @@ ${x.bedingungen.map(b => `- ${b.k}: ${b.kurz}`).join('\n')}
 Eröffnungen: ${x.in.join('; ')}.
 `).join('\n')}
 ${pilotDokument(plan.muster.find(x => x.id === 'm-griechisches-geschenk'))}
+${mu3Dokument(plan)}
 ## Noch offene Belege
 
-MU.3–MU.5: weitere Stellungen, Gegenbeispiele und Partiebezüge je Familie sowie deren Abnahme.
-Nur der Pilot trägt geprüfte Stellungen und eine Partiequelle. Die übrigen Quellenfelder bleiben weg.
+MU.3–MU.5: Stellungen der übrigen Muster, Partiebezüge je Familie sowie deren Abnahme.
+Nur der Pilot trägt eine Partiequelle. Die übrigen Quellenfelder bleiben weg.
 
 Erzeugen: \`node tools/kurs-muster.mjs\`; bestehende Pilotmessungen bleiben erhalten.
 Prüfen: \`node tools/kurs-muster.mjs --check\`.
@@ -570,11 +773,19 @@ Neu rechnen (fortsetzbar, genau ein Stockfish mit vier Fäden, keine GPU):
 \`STOCKFISH=$HOME/.local/bin/stockfish nice -n 15 node tools/kurs-muster.mjs --rechnen /tmp/schachcoach-kurse/muster/t26\`
 
 Nach vollständiger Rechnung: \`node tools/kurs-muster.mjs --uebernehmen /tmp/schachcoach-kurse/muster/t26/pilot.json\`.
+MU.3 ebenso mit \`--rechnen3 /tmp/schachcoach-kurse/muster/mu3/t26\` und \`--uebernehmen3 /tmp/schachcoach-kurse/muster/mu3/t26/muster3.json\`.
 Keine zusätzlichen Pakete. Native Stockfish-Datei nur für die Rechnung; Tests bleiben ohne Engine und Netz.
 `;
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  if (process.argv.includes('--rechnen3')) {
+    const ordner = process.argv[process.argv.indexOf('--rechnen3') + 1];
+    if (!ordner || ordner.startsWith('--')) throw new Error('--rechnen3 <Zwischenordner>');
+    const r = await rechneMuster3(resolve(ordner));
+    console.log(JSON.stringify({lieferungen:r.lieferungen.map(x => x.id), verworfen:r.verworfen, fehler:r.fehler}, null, 1));
+    process.exit(0);
+  }
   if (process.argv.includes('--rechnen')) {
     const ordner = process.argv[process.argv.indexOf('--rechnen') + 1];
     if (!ordner || ordner.startsWith('--')) throw new Error('--rechnen <Zwischenordner>');
@@ -582,7 +793,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     process.exit(0);
   }
   const input = process.argv.indexOf('--uebernehmen');
-  const plan = input < 0 ? erstelle() : erstelle(JSON.parse(readFileSync(process.argv[input + 1], 'utf8')));
+  const input3 = process.argv.indexOf('--uebernehmen3');
+  let plan;
+  if (input3 >= 0) {
+    const neu = JSON.parse(readFileSync(process.argv[input3 + 1], 'utf8')).lieferungen;
+    plan = erstelle(gespeicherterPilot(), [...gespeicherteLieferungen().filter(x => !neu.some(y => y.id === x.id)), ...neu]);
+  } else plan = input < 0 ? erstelle() : erstelle(JSON.parse(readFileSync(process.argv[input + 1], 'utf8')));
   if (input >= 0 || plan.muster.some(x => x.geht)) {
     const errors = pruefePilot(plan.muster.find(x => x.id === 'm-griechisches-geschenk'));
     if (errors.length) throw new Error(errors.join('\n'));

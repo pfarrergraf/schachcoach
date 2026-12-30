@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {erstelle, dokument, zaehle, pruefePilot, spiele, PILOTPAARE} from '../tools/kurs-muster.mjs';
+import {erstelle, dokument, zaehle, pruefePilot, spiele, PILOTPAARE, MUSTER3} from '../tools/kurs-muster.mjs';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const plan = JSON.parse(read('kurse/plan/muster.json'));
@@ -34,9 +34,10 @@ test('MU.1: 30–40 eindeutige Muster einschließlich aller Pflichtmotive', () =
     assert.ok(x.in.length >= 3);
     assert.equal(new Set(x.in).size, x.in.length);
     assert.equal(x.merksatz, undefined);
-    // Nur der vollständig geprüfte Pilot darf bereits Stellungsurteile tragen.
+    // Stellungsurteile nur beim Piloten und bei MU.3-Mustern mit eigener Prüfung (tests/kurs-plan-m3).
     if (x.id !== 'm-griechisches-geschenk') {
-      for (const k of ['geht', 'gehtNicht', 'quellen']) assert.equal(x[k], undefined);
+      assert.equal(x.quellen, undefined);
+      if (!MUSTER3[x.id]) for (const k of ['geht', 'gehtNicht']) assert.equal(x[k], undefined);
     }
   }
 });
