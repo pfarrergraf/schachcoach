@@ -1,0 +1,1305 @@
+{
+ "v": 1,
+ "id": "n-fern",
+ "art": "endspiel",
+ "rang": 9,
+ "stufe": 1600,
+ "titel": "Der entfernte Freibauer",
+ "kurz": "Der Randbauer lenkt den König ab. Prüfe, wann dein König den anderen Flügel erreicht.",
+ "seite": "w",
+ "gruppe": "Bauernendspiele",
+ "fen": "8/5p2/5k2/P7/5K2/5P2/8/8 w - - 0 1",
+ "ziel": "gewinn",
+ "merksatz": "n-fern",
+ "quellen": [
+  {
+   "k": "tb",
+   "art": "tablebase",
+   "text": "Lichess-Tablebase: Urteil, Vorführfolge, Fehlzug und beste Gegenwehr aus der geprüften Endspielliste.",
+   "url": "https://tablebase.lichess.ovh/standard?fen=8%2F5p2%2F5k2%2FP7%2F5K2%2F5P2%2F8%2F8%20w%20-%20-%200%201"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Zwei weit entfernte Aufgaben",
+   "z": [
+    "Der schwarze König kann nicht überall zugleich sein. Links droht dein Freibauer durchzulaufen, rechts stehen sich die Bauern gegenüber.",
+    [
+     "",
+     "Der Bauer auf a5 ist frei: Kein schwarzer Bauer steht vor ihm oder auf einer Nachbarlinie. Dein König deckt den Bauern auf f3.",
+     {
+      "h": "",
+      "f": "a5 f3 f7",
+      "a": "a5a8"
+     }
+    ],
+    {
+     "q": "Dein Freibauer steht auf a5, der schwarze König auf f6. Wie zwingst du ihn, sich um den Damenflügel zu kümmern?",
+     "m": "a6",
+     "t": "Der Bauer rückt nach a6. Nur noch zwei Schritte fehlen bis zur Dame. Der schwarze König muss nach links, wenn er ihn aufhalten will.",
+     "h": "Mach die Drohung am weit entfernten Flügel dringlich.",
+     "ok": {
+      "Ke3": "Von e3 aus deckt dein König weiter den Bauern auf f3. Der Randbauer bleibt als zweite Drohung stehen.",
+      "Ke4": "Dein König geht ins Zentrum und hält den Gewinn fest. Der Vorstoß am Rand macht die Drohung aber sofort sichtbar.",
+      "Kg3": "Auch von g3 aus schützt dein König f3. Der Freibauer bleibt frei, doch mit seinem Vorstoß geht es schneller.",
+      "Kg4": "Dein König hält sich neben dem Bauern auf f3 bereit. Am anderen Flügel kannst du den Druck sofort erhöhen."
+     },
+     "sonst": "Nutze den freien a-Bauern, damit Schwarz sich zwischen den Flügeln entscheiden muss.",
+     "hk": "T",
+     "karte": true,
+     "a": "a6a8"
+    }
+   ]
+  },
+  {
+   "k": "Der König kommt zu spät",
+   "z": [
+    [
+     "Ke6",
+     "Schwarz geht nach e6 in Richtung des Freibauern. Er hofft, ihn noch auf dem Weg zum Umwandlungsfeld zu erreichen.",
+     {
+      "h": "T"
+     }
+    ],
+    [
+     "a7",
+     "Du schiebst weiter. Nur ein Schritt fehlt, und der schwarze König ist noch weit entfernt.",
+     {
+      "h": "T",
+      "a": "a7a8"
+     }
+    ],
+    [
+     "Kd5",
+     "Der König geht weiter nach links. Auch von d5 aus kann er das Feld a8 nicht rechtzeitig erreichen.",
+     {
+      "h": "T"
+     }
+    ],
+    [
+     "a8=Q+",
+     "Der Bauer wird mit Schach zur Dame. Gegen die längste Gegenwehr läuft er also selbst durch; du musst ihn hier nicht opfern.",
+     {
+      "h": "T",
+      "f": "a8"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Wann der Köder nicht reicht",
+   "art": "abweichung",
+   "fen": "8/5p2/5k2/P7/5K2/5P2/8/8 w - - 0 1",
+   "z": [
+    "Zurück zur Anfangsstellung. Der Randbauer kann auch ein Köder sein: Läuft der König zu ihm, muss dein König am anderen Flügel etwas gewinnen. Dafür darf er nicht zu weit wegstehen.",
+    [
+     "a6 Ke6 a7 Kd6",
+     "Diesmal geht Schwarz nach d6. Auch das verliert, aber sein König bleibt näher am Randbauern.",
+     {
+      "h": "TTTT"
+     }
+    ],
+    [
+     "Kg4 Kc6 Kh4 Kb6",
+     "Du versäumst zweimal die Umwandlung. Schwarz läuft weiter zum Randbauern. Dein König steht nun auf h4 und ist weit vom schwarzen Bauern auf f7 entfernt.",
+     {
+      "h": "TTTT"
+     }
+    ],
+    {
+     "q": "Schwarz greift von b6 aus deinen Bauern auf a7 an. Dein König steht auf h4. Was sichert den Gewinn sofort?",
+     "m": "a8=Q",
+     "t": "Du wandelst jetzt um. Der schwarze König kann die Dame auf a8 nicht schlagen. Als bloßer Köder wäre der Bauer hier zu schade: Dein König steht für den Weg nach f7 ungünstig.",
+     "h": "Der Bauer kann noch selbst durchlaufen. Nutze das freie Umwandlungsfeld.",
+     "ok": {
+      "a8=R": "Ein Turm auf a8 gewinnt ebenfalls gegen den einzelnen Bauern. Mit der Dame setzt du jedoch schneller matt.",
+      "f4": "Der Bauer auf f4 nimmt dem schwarzen König e5 und g5. Auch nach dem Verlust des Randbauern bleibt genug für den Gewinn.",
+      "Kg5": "Von g5 aus erreicht dein König f6, wenn Schwarz den Randbauern nimmt. So wird der Bauer tatsächlich zum Köder.",
+      "a8=B": "Auch mit einem Läufer bleibt diese Stellung gewonnen. Die Dame bringt das Matt aber deutlich schneller.",
+      "a8=N+": "Die Umwandlung zum Springer gibt Schach und gewinnt ebenfalls. Mit einer Dame ist der Weg zum Matt kürzer."
+     },
+     "w": {
+      "Kh5": [
+       "Dein König bleibt zu weit weg. Schwarz schlägt den Randbauern; bei bestem Spiel bleibt nur remis.",
+       "Kxa7"
+      ]
+     },
+     "sonst": "Dein König steht dann zu weit vom anderen Flügel entfernt. Nach dem Verlust des Randbauern bleibt nur remis.",
+     "hk": "T",
+     "karte": true,
+     "f": "a7 a8 f7"
+    },
+    "Der entfernte Freibauer gewinnt nicht von allein. Bevor du ihn als Köder opferst, zähle den Weg deines Königs zum anderen Flügel."
+   ]
+  },
+  {
+   "k": "Was du mitnimmst",
+   "z": [
+    "Der entfernte Freibauer stellt den gegnerischen König vor zwei Aufgaben. Kommt er nicht rechtzeitig heran, wandelst du um.",
+    "Der Freibauer muss nicht selbst zur Dame werden. Holt ihn der König, gehört dir der andere Flügel nur dann, wenn dein eigener König rechtzeitig dort ankommt."
+   ]
+  },
+  {
+   "k": "Bis zum Matt",
+   "tiefer": true,
+   "stufe": 1800,
+   "z": [
+    [
+     "Kc4 Ke3 Kc5 Qd8 Kc4 Qd6 Kc3",
+     "Zurück zur Stellung mit der neuen Dame auf a8: Dein König kommt nach e3, und die Dame treibt den schwarzen König aus der Mitte.",
+     {
+      "h": "TTTTTTT"
+     }
+    ],
+    [
+     "Qc5+ Kb2 Kd2 Kb1 Kc3 Ka1 Kb3 Kb1 Qg1#",
+     "Dein König drängt den schwarzen König an den Rand. Die Dame setzt auf g1 matt.",
+     {
+      "h": "TTTTTTTTT"
+     }
+    ],
+    "Erst drohte der Bauer am entfernten Flügel, dann beendeten Dame und König gemeinsam die Partie."
+   ]
+  }
+ ],
+ "kurzfassung": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "ueben": [
+  {
+   "fen": "8/5p2/5k2/P7/5K2/5P2/8/8 w - - 0 1",
+   "seite": "w",
+   "ziel": "matt",
+   "text": "Jetzt du: Nutze den entfernten Freibauern und setze gegen die beste Verteidigung matt.",
+   "baum": {
+    "8/5p2/5k2/P7/8/4KP2/8/8 b - -": [
+     "Ke5",
+     "Kf5",
+     "Kg5",
+     "Ke6",
+     "Kg6",
+     "Ke7",
+     "Kg7"
+    ],
+    "8/5p2/5k2/P7/4K3/5P2/8/8 b - -": [
+     "Ke6",
+     "Ke7"
+    ],
+    "8/5p2/5k2/P7/8/5PK1/8/8 b - -": [
+     "Ke5",
+     "Kf5",
+     "Kg5",
+     "Ke6",
+     "Kg6",
+     "Ke7",
+     "Kg7"
+    ],
+    "8/5p2/5k2/P7/6K1/5P2/8/8 b - -": [
+     "Ke5",
+     "Ke6",
+     "Kg6",
+     "Ke7"
+    ],
+    "8/5p2/P4k2/8/5K2/5P2/8/8 b - -": [
+     "Ke6"
+    ],
+    "8/5p2/P3k3/8/8/4KP2/8/8 b - -": [
+     "Kd5",
+     "Ke5",
+     "Kf5",
+     "Kd6",
+     "Kf6",
+     "Kd7",
+     "Ke7"
+    ],
+    "8/5p2/P3k3/8/4K3/5P2/8/8 b - -": [
+     "Kd6"
+    ],
+    "8/5p2/P3k3/8/8/5PK1/8/8 b - -": [
+     "Kd5",
+     "Ke5",
+     "Kf5",
+     "Kd6",
+     "Kf6",
+     "Kd7",
+     "Ke7"
+    ],
+    "8/5p2/P3k3/8/6K1/5P2/8/8 b - -": [
+     "Kd5",
+     "Ke5",
+     "Kd6",
+     "Kf6",
+     "Kd7",
+     "Ke7",
+     "f6"
+    ],
+    "8/5p2/P3k3/6K1/8/5P2/8/8 b - -": [
+     "Kd5",
+     "Ke5",
+     "Kd6",
+     "Kd7",
+     "Ke7",
+     "f6+"
+    ],
+    "8/P4p2/4k3/8/5K2/5P2/8/8 b - -": [
+     "Kd5",
+     "Kd6"
+    ],
+    "8/P4p2/8/3k4/8/4KP2/8/8 b - -": [
+     "Kc5",
+     "Ke5",
+     "Kc6",
+     "Ke6"
+    ],
+    "8/P4p2/8/3k4/8/5PK1/8/8 b - -": [
+     "Kc4",
+     "Kd4",
+     "Kc5",
+     "Ke5",
+     "Kc6",
+     "Kd6",
+     "Ke6"
+    ],
+    "8/P4p2/8/3k4/6K1/5P2/8/8 b - -": [
+     "Kc4",
+     "Kd4",
+     "Kc5",
+     "Ke5",
+     "Kc6",
+     "Kd6"
+    ],
+    "8/P4p2/8/3k1K2/8/5P2/8/8 b - -": [
+     "Kc4",
+     "Kd4",
+     "Kc5"
+    ],
+    "8/P4p2/8/3k2K1/8/5P2/8/8 b - -": [
+     "Kc4",
+     "Kd4",
+     "Kc5",
+     "Ke5",
+     "Kc6",
+     "Kd6"
+    ],
+    "R7/5p2/8/3k4/5K2/5P2/8/8 b - -": [
+     "Kc4",
+     "Kd4",
+     "Kc5",
+     "Kc6",
+     "Kd6",
+     "Ke6",
+     "f6"
+    ],
+    "B7/5p2/8/3k4/5K2/5P2/8/8 b - -": [
+     "Ke6"
+    ],
+    "N7/5p2/8/3k4/5K2/5P2/8/8 b - -": [
+     "Kd6",
+     "Ke6"
+    ],
+    "Q7/5p2/8/3k4/5K2/5P2/8/8 b - -": [
+     "Kc4",
+     "Kd4",
+     "Kc5"
+    ],
+    "5Q2/5p2/8/8/2k2K2/5P2/8/8 b - -": [
+     "Kc3",
+     "Kd3",
+     "Kd4",
+     "Kb5",
+     "Kd5",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/2k2K2/Q4P2/8/8 b - -": [
+     "Kd4",
+     "Kb5",
+     "Kd5",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/2Q5/8/2k2K2/5P2/8/8 b - -": [
+     "Kd3",
+     "Kd4"
+    ],
+    "3Q4/5p2/8/8/2k2K2/5P2/8/8 b - -": [
+     "Kc3",
+     "Kb4",
+     "Kb5",
+     "Kc5",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/2k2K2/5P2/Q7/8 b - -": [
+     "Kc5"
+    ],
+    "8/Q4p2/8/8/2k2K2/5P2/8/8 b - -": [
+     "Kc3",
+     "Kd3",
+     "Kd5"
+    ],
+    "8/1Q3p2/8/8/2k2K2/5P2/8/8 b - -": [
+     "Kc5",
+     "f5"
+    ],
+    "4Q3/5p2/8/8/2k2K2/5P2/8/8 b - -": [
+     "Kd3",
+     "Kc5",
+     "Kd5"
+    ],
+    "6Q1/5p2/8/8/2k2K2/5P2/8/8 b - -": [
+     "Kc3",
+     "Kd3",
+     "Kc5",
+     "Kd5"
+    ],
+    "Q7/5p2/8/8/2k1K3/5P2/8/8 b - -": [
+     "f5+"
+    ],
+    "Q7/5p2/8/4K3/2k5/5P2/8/8 b - -": [
+     "Kd3",
+     "f6+"
+    ],
+    "8/5p2/8/8/2k2K2/5P2/8/Q7 b - -": [
+     "Kd3",
+     "Kc5",
+     "Kd5",
+     "f6"
+    ],
+    "8/5p2/8/8/Q1k2K2/5P2/8/8 b - -": [
+     "Kd3"
+    ],
+    "8/5p2/8/8/2k1QK2/5P2/8/8 b - -": [
+     "Kc5"
+    ],
+    "8/5p2/8/Q7/2k2K2/5P2/8/8 b - -": [
+     "Kd4"
+    ],
+    "8/5p2/Q7/8/2k2K2/5P2/8/8 b - -": [
+     "Kd5"
+    ],
+    "1Q6/5p2/8/8/2k2K2/5P2/8/8 b - -": [
+     "Kc5"
+    ],
+    "2Q5/5p2/8/8/2k2K2/5P2/8/8 b - -": [
+     "Kd3",
+     "Kd4",
+     "Kd5"
+    ],
+    "7Q/5p2/8/8/2k2K2/5P2/8/8 b - -": [
+     "Kd3",
+     "Kc5",
+     "Kd5",
+     "f6",
+     "f5"
+    ],
+    "Q7/5p2/8/8/2k5/5PK1/8/8 b - -": [
+     "Kc5"
+    ],
+    "Q7/5p2/8/8/2k3K1/5P2/8/8 b - -": [
+     "Kc5"
+    ],
+    "Q7/5p2/8/5K2/2k5/5P2/8/8 b - -": [
+     "Kd4"
+    ],
+    "Q7/5p2/8/6K1/2k5/5P2/8/8 b - -": [
+     "Kc3",
+     "Kd3",
+     "Kd4",
+     "Kc5"
+    ],
+    "Q7/5p2/8/8/2k5/4KP2/8/8 b - -": [
+     "Kc5"
+    ],
+    "Q7/5p2/8/2k5/5P2/4K3/8/8 b - -": [
+     "Kd6",
+     "f6"
+    ],
+    "8/5p2/8/2k5/8/4KP2/Q7/8 b - -": [
+     "Kb5",
+     "Kb6",
+     "Kc6",
+     "Kd6"
+    ],
+    "8/5p2/8/2k5/8/Q3KP2/8/8 b - -": [
+     "Kd5",
+     "Kc6"
+    ],
+    "8/5p2/8/2k5/4Q3/4KP2/8/8 b - -": [
+     "Kb5",
+     "Kb6",
+     "Kd6"
+    ],
+    "8/5p2/8/Q1k5/8/4KP2/8/8 b - -": [
+     "Kc4",
+     "Kc6",
+     "Kd6"
+    ],
+    "8/5p2/Q7/2k5/8/4KP2/8/8 b - -": [
+     "Kd5"
+    ],
+    "8/Q4p2/8/2k5/8/4KP2/8/8 b - -": [
+     "Kc4",
+     "Kd5",
+     "Kc6",
+     "Kd6"
+    ],
+    "8/1Q3p2/8/2k5/8/4KP2/8/8 b - -": [
+     "Kd6"
+    ],
+    "2Q5/5p2/8/2k5/8/4KP2/8/8 b - -": [
+     "Kd5",
+     "Kd6"
+    ],
+    "4Q3/5p2/8/2k5/8/4KP2/8/8 b - -": [
+     "Kd5",
+     "Kd6"
+    ],
+    "5Q2/5p2/8/2k5/8/4KP2/8/8 b - -": [
+     "Kd5"
+    ],
+    "6Q1/5p2/8/2k5/8/4KP2/8/8 b - -": [
+     "Kc4",
+     "Kd5",
+     "Kc6",
+     "Kd6"
+    ],
+    "7Q/5p2/8/2k5/8/4KP2/8/8 b - -": [
+     "Kc4",
+     "Kd5",
+     "Kc6",
+     "Kd6",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/2k5/8/4KP2/8/Q7 b - -": [
+     "Kc6",
+     "Kd6"
+    ],
+    "8/5p2/8/2k5/Q7/4KP2/8/8 b - -": [
+     "Kd6"
+    ],
+    "1Q6/5p2/8/2k5/8/4KP2/8/8 b - -": [
+     "Kd5"
+    ],
+    "Q7/5p2/8/2k5/8/5P2/3K4/8 b - -": [
+     "Kc4",
+     "Kd6",
+     "f6"
+    ],
+    "Q7/5p2/8/2k5/8/5P2/4K3/8 b - -": [
+     "Kc4",
+     "Kd6",
+     "f6"
+    ],
+    "Q7/5p2/8/2k5/8/5P2/5K2/8 b - -": [
+     "Kc4",
+     "Kd6",
+     "f6",
+     "f5"
+    ],
+    "Q7/5p2/8/2k5/8/3K1P2/8/8 b - -": [
+     "Kd6"
+    ],
+    "Q7/5p2/8/2k5/4K3/5P2/8/8 b - -": [
+     "f5+"
+    ],
+    "Q7/5p2/8/2k5/5K2/5P2/8/8 b - -": [
+     "Kc4",
+     "Kd4",
+     "f6"
+    ],
+    "3Q4/5p2/8/2k5/8/4KP2/8/8 b - -": [
+     "Kc4",
+     "Kb5",
+     "Kc6",
+     "f6",
+     "f5"
+    ],
+    "3Q4/5p2/8/8/2k2P2/4K3/8/8 b - -": [
+     "Kb5",
+     "Kc5",
+     "f6"
+    ],
+    "8/5p2/8/8/2kQ4/4KP2/8/8 b - -": [
+     "Kb5"
+    ],
+    "8/5p2/8/Q7/2k5/4KP2/8/8 b - -": [
+     "f6"
+    ],
+    "8/5p2/8/6Q1/2k5/4KP2/8/8 b - -": [
+     "f6",
+     "f5"
+    ],
+    "8/3Q1p2/8/8/2k5/4KP2/8/8 b - -": [
+     "Kc5"
+    ],
+    "8/5p2/8/8/2k5/4KP2/8/3Q4 b - -": [
+     "Kc5"
+    ],
+    "8/5p2/8/8/2k5/4KP2/3Q4/8 b - -": [
+     "Kc5"
+    ],
+    "8/5p2/8/8/2k5/3QKP2/8/8 b - -": [
+     "Kc5"
+    ],
+    "8/5p2/8/8/2k4Q/4KP2/8/8 b - -": [
+     "Kc5",
+     "Kd5"
+    ],
+    "8/5p2/1Q6/8/2k5/4KP2/8/8 b - -": [
+     "Kd5"
+    ],
+    "8/5p2/5Q2/8/2k5/4KP2/8/8 b - -": [
+     "Kd5"
+    ],
+    "8/2Q2p2/8/8/2k5/4KP2/8/8 b - -": [
+     "Kd5"
+    ],
+    "8/4Qp2/8/8/2k5/4KP2/8/8 b - -": [
+     "Kd5"
+    ],
+    "2Q5/5p2/8/8/2k5/4KP2/8/8 b - -": [
+     "Kd5"
+    ],
+    "4Q3/5p2/8/8/2k5/4KP2/8/8 b - -": [
+     "Kc5",
+     "Kd5"
+    ],
+    "5Q2/5p2/8/8/2k5/4KP2/8/8 b - -": [
+     "Kd5"
+    ],
+    "6Q1/5p2/8/8/2k5/4KP2/8/8 b - -": [
+     "Kc5",
+     "Kd5"
+    ],
+    "7Q/5p2/8/8/2k5/4KP2/8/8 b - -": [
+     "Kc5",
+     "Kd5",
+     "f6"
+    ],
+    "3Q4/5p2/8/8/2k5/5P2/3K4/8 b - -": [
+     "Kc5"
+    ],
+    "3Q4/5p2/8/8/2k5/5P2/4K3/8 b - -": [
+     "Kc5"
+    ],
+    "3Q4/5p2/8/8/2k5/5P2/5K2/8 b - -": [
+     "Kc3",
+     "Kb4",
+     "Kb5",
+     "Kc5",
+     "f6",
+     "f5"
+    ],
+    "3Q4/5p2/8/8/2k1K3/5P2/8/8 b - -": [
+     "f5+"
+    ],
+    "1Q6/5p2/8/8/2k5/4KP2/8/8 b - -": [
+     "Kd5"
+    ],
+    "8/5p2/3Q4/8/2k5/4KP2/8/8 b - -": [
+     "Kc3",
+     "Kb5",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/8/2kQKP2/8/8 b - -": [
+     "Kb2",
+     "Kb4"
+    ],
+    "8/5p2/2Q5/8/8/2k1KP2/8/8 b - -": [
+     "Kb2",
+     "Kb3",
+     "Kb4"
+    ],
+    "8/5p2/3Q4/8/5P2/2k1K3/8/8 b - -": [
+     "Kc4",
+     "f5",
+     "f6"
+    ],
+    "8/5p2/8/8/3Q4/2k1KP2/8/8 b - -": [
+     "Kc2"
+    ],
+    "8/5p2/8/8/5Q2/2k1KP2/8/8 b - -": [
+     "Kc2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/3Q4/8/2k1KP2/8/8 b - -": [
+     "Kc2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/Q7/8/8/2k1KP2/8/8 b - -": [
+     "Kc2",
+     "Kb4",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/1Q6/8/8/2k1KP2/8/8 b - -": [
+     "Kc2",
+     "Kc4",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/5Q2/8/8/2k1KP2/8/8 b - -": [
+     "Kc2",
+     "Kb4",
+     "Kc4"
+    ],
+    "8/2Q2p2/8/8/8/2k1KP2/8/8 b - -": [
+     "Kb4"
+    ],
+    "8/3Q1p2/8/8/8/2k1KP2/8/8 b - -": [
+     "Kc2",
+     "Kb3",
+     "Kb4",
+     "Kc4",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/8/2k1KP2/8/3Q4 b - -": [
+     "Kb4",
+     "Kc4"
+    ],
+    "8/5p2/8/8/8/2k1KP2/3Q4/8 b - -": [
+     "Kc4"
+    ],
+    "8/5p2/8/8/8/2k1KP2/7Q/8 b - -": [
+     "Kb3",
+     "Kb4",
+     "Kc4",
+     "f6"
+    ],
+    "8/5p2/8/8/8/Q1k1KP2/8/8 b - -": [
+     "Kc4"
+    ],
+    "8/5p2/8/8/8/2k1KPQ1/8/8 b - -": [
+     "Kb3",
+     "Kb4",
+     "Kc4",
+     "f6"
+    ],
+    "8/5p2/8/4Q3/8/2k1KP2/8/8 b - -": [
+     "Kc4"
+    ],
+    "8/5p2/7Q/8/8/2k1KP2/8/8 b - -": [
+     "f6"
+    ],
+    "8/4Qp2/8/8/8/2k1KP2/8/8 b - -": [
+     "Kc4"
+    ],
+    "1Q6/5p2/8/8/8/2k1KP2/8/8 b - -": [
+     "Kc4"
+    ],
+    "3Q4/5p2/8/8/8/2k1KP2/8/8 b - -": [
+     "Kc4"
+    ],
+    "5Q2/5p2/8/8/8/2k1KP2/8/8 b - -": [
+     "Kc4"
+    ],
+    "8/5p2/3Q4/8/8/2k2P2/4K3/8 b - -": [
+     "Kc4"
+    ],
+    "8/5p2/3Q4/8/8/2k2P2/5K2/8 b - -": [
+     "Kb2",
+     "Kc2",
+     "Kb3",
+     "Kc4",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/3Q4/8/4K3/2k2P2/8/8 b - -": [
+     "f6",
+     "f5+"
+    ],
+    "8/5p2/3Q4/8/5K2/2k2P2/8/8 b - -": [
+     "Kb2",
+     "Kc2",
+     "Kb3",
+     "Kc4",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/1Q6/2k1KP2/8/8 b - -": [
+     "Kxb4"
+    ],
+    "8/5p2/8/2Q5/8/2k1KP2/8/8 b - -": [
+     "Kb2",
+     "Kb3"
+    ],
+    "8/5p2/8/2Q5/8/3K1P2/1k6/8 b - -": [
+     "Kb1",
+     "Kb3",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/2Q5/5P2/4K3/1k6/8 b - -": [
+     "Ka1",
+     "Kb1",
+     "Ka2",
+     "Kb3",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/1Q6/4KP2/1k6/8 b - -": [
+     "Kc2"
+    ],
+    "8/5p2/8/8/2Q5/4KP2/1k6/8 b - -": [
+     "Ka1",
+     "Kb1",
+     "Ka3",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/2Q5/8/8/4KP2/1k6/8 b - -": [
+     "Ka1",
+     "Kb1",
+     "Ka2",
+     "Ka3",
+     "Kb3",
+     "f6",
+     "f5"
+    ],
+    "8/2Q2p2/8/8/8/4KP2/1k6/8 b - -": [
+     "Ka1",
+     "Kb1",
+     "Ka2",
+     "Ka3",
+     "Kb3",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/2Q5/8/5P2/1k2K3/8 b - -": [
+     "Ka1",
+     "Kb1",
+     "Ka2",
+     "Kb3",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/2Q5/3K4/5P2/1k6/8 b - -": [
+     "Kb3",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/2Q5/4K3/5P2/1k6/8 b - -": [
+     "Ka1",
+     "Kb1",
+     "Ka2",
+     "Kb3",
+     "f6",
+     "f5+"
+    ],
+    "8/5p2/8/8/3Q4/4KP2/1k6/8 b - -": [
+     "Kc2"
+    ],
+    "8/5p2/8/Q7/8/4KP2/1k6/8 b - -": [
+     "Kc2"
+    ],
+    "8/5p2/8/1Q6/8/4KP2/1k6/8 b - -": [
+     "Kc2",
+     "Kc3"
+    ],
+    "8/5p2/8/3Q4/8/4KP2/1k6/8 b - -": [
+     "Kc2",
+     "Kc3"
+    ],
+    "8/5p2/8/4Q3/8/4KP2/1k6/8 b - -": [
+     "Kc2",
+     "Kb3"
+    ],
+    "8/5p2/8/5Q2/8/4KP2/1k6/8 b - -": [
+     "Kb3",
+     "Kc3"
+    ],
+    "8/5p2/8/6Q1/8/4KP2/1k6/8 b - -": [
+     "Kc2",
+     "Kb3",
+     "Kc3",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/7Q/8/4KP2/1k6/8 b - -": [
+     "Kc2",
+     "Kb3",
+     "Kc3",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/1Q6/8/8/4KP2/1k6/8 b - -": [
+     "Kc2",
+     "Kc3"
+    ],
+    "8/5p2/3Q4/8/8/4KP2/1k6/8 b - -": [
+     "Kc2",
+     "Kc3"
+    ],
+    "8/Q4p2/8/8/8/4KP2/1k6/8 b - -": [
+     "Kc2",
+     "Kc3"
+    ],
+    "8/4Qp2/8/8/8/4KP2/1k6/8 b - -": [
+     "Kc2",
+     "Kc3"
+    ],
+    "2Q5/5p2/8/8/8/4KP2/1k6/8 b - -": [
+     "Kb3"
+    ],
+    "5Q2/5p2/8/8/8/4KP2/1k6/8 b - -": [
+     "Kc2",
+     "Kb3",
+     "Kc3"
+    ],
+    "8/5p2/8/2Q5/8/5P2/1k3K2/8 b - -": [
+     "Ka1",
+     "Kb1",
+     "Ka2",
+     "Kb3",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/2Q5/5K2/5P2/1k6/8 b - -": [
+     "Kb1",
+     "Ka2",
+     "Kb3",
+     "Ka1",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/8/4KP2/1k6/2Q5 b - -": [
+     "Kxc1"
+    ],
+    "8/5p2/8/8/8/4KP2/1kQ5/8 b - -": [
+     "Kxc2"
+    ],
+    "8/5p2/8/8/8/Q3KP2/1k6/8 b - -": [
+     "Kxa3"
+    ],
+    "8/5p2/8/2Q5/8/5P2/1k1K4/8 b - -": [
+     "Kb1",
+     "Kb3",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/8/Q4P2/3K4/1k6 b - -": [
+     "f5",
+     "f6"
+    ],
+    "8/5p2/8/8/8/5P2/3K4/1kQ5 b - -": [
+     "Ka2"
+    ],
+    "8/5p2/8/8/8/5P2/2QK4/1k6 b - -": [
+     "Ka1"
+    ],
+    "8/5p2/8/8/1Q6/5P2/3K4/1k6 b - -": [
+     "Ka1",
+     "Ka2"
+    ],
+    "8/5p2/8/1Q6/8/5P2/3K4/1k6 b - -": [
+     "Ka1",
+     "Ka2"
+    ],
+    "8/5p2/1Q6/8/8/5P2/3K4/1k6 b - -": [
+     "Ka1",
+     "Ka2"
+    ],
+    "8/5p2/8/2Q5/5P2/8/3K4/1k6 b - -": [
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/8/5P2/3K4/1k4Q1 b - -": [
+     "Ka2",
+     "Kb2"
+    ],
+    "8/5p2/8/8/8/5P2/3K1Q2/1k6 b - -": [
+     "Kb2"
+    ],
+    "8/5p2/8/8/8/2Q2P2/3K4/1k6 b - -": [
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/8/4QP2/3K4/1k6 b - -": [
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/2Q5/5P2/3K4/1k6 b - -": [
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/3Q4/5P2/3K4/1k6 b - -": [
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/Q7/8/5P2/3K4/1k6 b - -": [
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/3Q4/8/5P2/3K4/1k6 b - -": [
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/4Q3/8/5P2/3K4/1k6 b - -": [
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/5Q2/8/5P2/3K4/1k6 b - -": [
+     "Kb2"
+    ],
+    "8/5p2/8/6Q1/8/5P2/3K4/1k6 b - -": [
+     "Ka1",
+     "Ka2",
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/2Q5/8/8/5P2/3K4/1k6 b - -": [
+     "Ka2",
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/3Q4/8/8/5P2/3K4/1k6 b - -": [
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "8/Q4p2/8/8/8/5P2/3K4/1k6 b - -": [
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "8/2Q2p2/8/8/8/5P2/3K4/1k6 b - -": [
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "8/4Qp2/8/8/8/5P2/3K4/1k6 b - -": [
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "2Q5/5p2/8/8/8/5P2/3K4/1k6 b - -": [
+     "Ka2",
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "5Q2/5p2/8/8/8/5P2/3K4/1k6 b - -": [
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/2Q5/8/5P2/8/1k1K4 b - -": [
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/2Q5/8/3K1P2/8/1k6 b - -": [
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/7Q/8/5P2/3K4/1k6 b - -": [
+     "f5"
+    ],
+    "8/5p2/8/2Q5/8/5P2/8/1k2K3 b - -": [
+     "Ka1",
+     "Ka2",
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/2Q5/8/5P2/4K3/1k6 b - -": [
+     "Ka1",
+     "Ka2",
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/2Q5/8/4KP2/8/1k6 b - -": [
+     "Ka1",
+     "Ka2",
+     "Kb2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/2Q5/8/2K2P2/8/1k6 b - -": [
+     "Ka1",
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/8/2K2P2/5Q2/k7 b - -": [
+     "Kb1",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/8/Q1K2P2/8/k7 b - -": [
+     "Kb1"
+    ],
+    "8/5p2/8/8/1Q6/2K2P2/8/k7 b - -": [
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/1Q6/8/2K2P2/8/k7 b - -": [
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/1Q6/8/8/2K2P2/8/k7 b - -": [
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/2Q5/8/5P2/2K5/k7 b - -": [
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/2Q5/5P2/2K5/8/k7 b - -": [
+     "Kb1",
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/8/2K2P2/8/k5Q1 b - -": [
+     "Ka2"
+    ],
+    "8/5p2/8/8/8/2K1QP2/8/k7 b - -": [
+     "Kb1",
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/2Q5/2K2P2/8/k7 b - -": [
+     "Kb1",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/3Q4/2K2P2/8/k7 b - -": [
+     "Kb1",
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/Q7/8/2K2P2/8/k7 b - -": [
+     "Kb1"
+    ],
+    "8/5p2/8/3Q4/8/2K2P2/8/k7 b - -": [
+     "Kb1",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/4Q3/8/2K2P2/8/k7 b - -": [
+     "Kb1",
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/5Q2/8/2K2P2/8/k7 b - -": [
+     "Ka2",
+     "f6"
+    ],
+    "8/5p2/8/6Q1/8/2K2P2/8/k7 b - -": [
+     "Kb1",
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/7Q/8/2K2P2/8/k7 b - -": [
+     "Kb1",
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/2Q5/8/8/2K2P2/8/k7 b - -": [
+     "Kb1",
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/3Q4/8/8/2K2P2/8/k7 b - -": [
+     "Kb1",
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "8/Q4p2/8/8/8/2K2P2/8/k7 b - -": [
+     "Kb1"
+    ],
+    "8/2Q2p2/8/8/8/2K2P2/8/k7 b - -": [
+     "Kb1",
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "8/4Qp2/8/8/8/2K2P2/8/k7 b - -": [
+     "Kb1",
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "5Q2/5p2/8/8/8/2K2P2/8/k7 b - -": [
+     "Kb1",
+     "Ka2",
+     "f6",
+     "f5"
+    ],
+    "2Q5/5p2/8/8/8/2K2P2/8/k7 b - -": [
+     "Kb1"
+    ],
+    "8/5p2/8/2Q5/8/5P2/3K4/k7 b - -": [
+     "Kb1",
+     "Kb2"
+    ],
+    "8/5p2/8/2Q5/8/3K1P2/8/k7 b - -": [
+     "Kb1",
+     "Kb2"
+    ],
+    "8/5p2/8/2Q5/1K6/5P2/8/k7 b - -": [
+     "Ka2",
+     "Kb2"
+    ],
+    "8/5p2/8/2Q5/2K5/5P2/8/k7 b - -": [
+     "Ka2",
+     "Kb2"
+    ],
+    "8/5p2/8/2Q5/3K4/5P2/8/k7 b - -": [
+     "Kb2"
+    ],
+    "8/5p2/8/2Q5/8/1K3P2/8/k7 b - -": [
+     "Kb1",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/2Q5/5P2/1K6/8/1k6 b - -": [
+     "Ka1",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/8/QK3P2/8/1k6 b - -": [
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/8/1KQ2P2/8/1k6 b - -": [
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/8/1K3P2/2Q5/1k6 b - -": [
+     "Ka1"
+    ],
+    "8/5p2/8/8/8/1K3P2/5Q2/1k6 b - -": [
+     "Ka1",
+     "Kc1",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/8/1K2QP2/8/1k6 b - -": [
+     "Ka1",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/1Q6/1K3P2/8/1k6 b - -": [
+     "Ka1",
+     "Kc1",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/2Q5/1K3P2/8/1k6 b - -": [
+     "Ka1",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/Q7/8/1K3P2/8/1k6 b - -": [
+     "Kc1",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/4Q3/8/1K3P2/8/1k6 b - -": [
+     "Kc1",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/6Q1/8/1K3P2/8/1k6 b - -": [
+     "Ka1",
+     "f6",
+     "f5"
+    ],
+    "8/4Qp2/8/8/8/1K3P2/8/1k6 b - -": [
+     "Ka1",
+     "Kc1",
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/8/3Q4/1K3P2/8/1k6 b - -": [
+     "Kc1"
+    ],
+    "8/5p2/8/1Q6/8/1K3P2/8/1k6 b - -": [
+     "Kc1"
+    ],
+    "8/5p2/8/3Q4/8/1K3P2/8/1k6 b - -": [
+     "Kc1"
+    ],
+    "8/5p2/8/5Q2/8/1K3P2/8/1k6 b - -": [
+     "Ka1"
+    ],
+    "8/5p2/2Q5/8/8/1K3P2/8/1k6 b - -": [
+     "f6",
+     "f5"
+    ],
+    "8/5p2/3Q4/8/8/1K3P2/8/1k6 b - -": [
+     "Kc1"
+    ],
+    "8/2Q2p2/8/8/8/1K3P2/8/1k6 b - -": [
+     "f6",
+     "f5"
+    ],
+    "2Q5/5p2/8/8/8/1K3P2/8/1k6 b - -": [
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/2Q5/8/K4P2/8/1k6 b - -": [
+     "f6",
+     "f5"
+    ],
+    "8/5p2/8/7Q/8/1K3P2/8/1k6 b - -": [
+     "Kc1"
+    ],
+    "8/5p2/1Q6/8/8/1K3P2/8/1k6 b - -": [
+     "Kc1"
+    ],
+    "8/Q4p2/8/8/8/1K3P2/8/1k6 b - -": [
+     "Kc1"
+    ],
+    "5Q2/5p2/8/8/8/1K3P2/8/1k6 b - -": [
+     "Kc1"
+    ],
+    "8/5p2/8/2Q5/1K6/5P2/8/1k6 b - -": [
+     "Ka2",
+     "Kb2"
+    ],
+    "8/5p2/8/2Q5/2K5/5P2/8/1k6 b - -": [
+     "Kc1",
+     "Ka2",
+     "Kb2",
+     "Kc2"
+    ],
+    "8/5p2/8/2Q5/K7/5P2/8/1k6 b - -": [
+     "Kb2"
+    ]
+   }
+  }
+ ]
+}
