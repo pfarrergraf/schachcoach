@@ -226,8 +226,8 @@ export const SERIENPLAN={
  'n-randbauer-abschneiden':['a6','a7','a8=Q'],
  // Remis: Der König bleibt auf der kurzen Seite, der Turm schacht von der langen Seite aus der Ferne.
  'n-turm-seitenschach':['Ra6+','Ra5+','Ra6+'],
- // Remis: Der Turm schacht von vorn aus der Ferne; greift der König ihn an, weicht er bis zur Grundreihe aus.
- 'n-turm-frontal':['Rd6+','Rd1','Rc1+','Rd1+','Rc1+']
+ // Remis: Der Turm schacht von vorn; greift der König ihn an, zieht er auf die achte Reihe und schacht von dort.
+ 'n-turm-frontal':['Rd6+','Rd8','Rc8+','Rb8+','Rc8+']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -325,8 +325,10 @@ const SERIENFEHLER={
  // sperrt e6 das Seitenschach (nur Rf1+ hält); Ke8 läuft vor dem König auf d6 ins Schach Rh8+.
  'n-turm-seitenschach':[{vor:[],m:'Ra8'},{vor:['Ra6+','Kf5','Ra1','Kf6'],m:'Ra6+'},
   {vor:['Ra6+','Kd5','Ra5+','Kd6'],m:'Ke8'}],
- // Re7 bietet den Tausch an: Nach Rxe7+ Kxe7 ist das Bauernendspiel verloren. Kd8 stellt sich in die Opposition und läuft ins Schach Ra8+.
- 'n-turm-frontal':[{vor:[],m:'Re7',n:1},{vor:['Rd6+','Kc5','Rd1','e4','Rc1+','Kd6'],m:'Kd8'}]
+ // Re7 bietet den Tausch an: Nach Rxe7+ Kxe7 ist das Bauernendspiel verloren. Steht der König schon auf d6,
+ // scheitert das Frontalschach Rd8+ an Ke6 (droht Ra8#). Beide Widerlegungen auf einen Halbzug gekürzt,
+ // sonst spielte die eigene Seite den schnellsten Verlust statt der Verteidigung.
+ 'n-turm-frontal':[{vor:[],m:'Re7',n:1},{vor:['Rd6+','Kc5','Rd8','e4','Rc8+','Kd6'],m:'Rd8+',n:1}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung
@@ -346,8 +348,8 @@ export const SERIENGEGNER={
  'n-randbauer':['Ka1','a2'],
  // Der König sucht vergeblich Schutz vor den Seitenschachs; die Stellung wiederholt sich.
  'n-turm-seitenschach':['Kd5','Kd6','Kd5'],
- // Der König greift den Turm an und rückt vor; die Schachs von vorn treiben ihn zurück, die Stellung wiederholt sich.
- 'n-turm-frontal':['Kc5','e4','Kd6','Kc6','Kd6']
+ // Der König greift den Turm an und weicht den Schachs von vorn nach b6 und c6 aus; die Stellung wiederholt sich.
+ 'n-turm-frontal':['Kc5','e4','Kb6','Kc6','Kb6']
 };
 // Gegenbeispiele zum Kurs: dieselbe Idee eine Linie weiter. Remis endet nach
 // den Lehrzügen (Tablebase-Remis), Gewinn mit der Umwandlung; jeder Halbzug belegt.

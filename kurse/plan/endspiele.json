@@ -7512,26 +7512,26 @@
     },
     "plan": [
       "Rd6+",
-      "Rd1",
-      "Rc1+",
-      "Rd1+",
-      "Rc1+"
+      "Rd8",
+      "Rc8+",
+      "Rb8+",
+      "Rc8+"
     ],
     "folge": [
       "Rd6+",
       "Kc5",
-      "Rd1",
+      "Rd8",
       "e4",
-      "Rc1+",
-      "Kd6",
-      "Rd1+",
+      "Rc8+",
+      "Kb6",
+      "Rb8+",
       "Kc6",
-      "Rc1+",
-      "Kd6",
-      "Rd1+",
+      "Rc8+",
+      "Kb6",
+      "Rb8+",
       "Kc6",
-      "Rc1+",
-      "Kd6"
+      "Rc8+",
+      "Kb6"
     ],
     "ende": "tablebase",
     "fehler": [
@@ -7552,29 +7552,26 @@
         }
       },
       {
-        "fen": "4k3/R7/3K4/8/4P3/8/8/2r5 b - - 2 4",
+        "fen": "2r1k3/R7/3K4/8/4P3/8/8/8 b - - 2 4",
         "vor": [
           "Rd6+",
           "Kc5",
-          "Rd1",
+          "Rd8",
           "e4",
-          "Rc1+",
+          "Rc8+",
           "Kd6"
         ],
-        "m": "Kd8",
+        "m": "Rd8+",
         "tb": "loss",
         "widerlegung": [
-          "Ra8+",
-          "Rc8",
-          "Rxc8+",
-          "Kxc8"
+          "Ke6"
         ],
         "ende": "tablebase",
         "quelle": {
           "art": "tablebase",
-          "url": "https://tablebase.lichess.ovh/standard?fen=2k5%2F8%2F3K4%2F8%2F4P3%2F8%2F8%2F8%20w%20-%20-%200%201",
-          "stand": "2026-12-30T18:51:06.893Z",
-          "sha256": "689d08f4885f5e5f1ed0b2add8adf5e3d148ef33d9940accfbb9e6da4ba493cb"
+          "url": "https://tablebase.lichess.ovh/standard?fen=3rk3%2FR7%2F4K3%2F8%2F4P3%2F8%2F8%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T18:59:25.052Z",
+          "sha256": "7d5aab05c5b44500e1638f64dc387a98c9866143da3d0c08af7fc707df08ec8e"
         }
       }
     ]

@@ -912,25 +912,29 @@ Sekunde Abstand über das Werkzeug).
 `n-turm-frontal` hält remis, Schwarz am Zug. Laut Tablebase halten in
 der Ausgangsstellung `Rd6+`, die übrigen Turmzüge auf der sechsten
 Reihe sowie `Kd8` und `Kf8`. Die Vorführfolge nimmt das Frontalschach:
-`Rd6+ Kc5 Rd1 e4 Rc1+ Kd6 Rd1+ Kc6 Rc1+ Kd6 Rd1+ Kc6 Rc1+ Kd6`. Greift
-der König den Turm an, weicht dieser bis zur Grundreihe aus und schacht
-von dort aus der Ferne; der schwarze König bleibt vor dem Bauern auf
-e8, die Stellung wiederholt sich dreimal (`ende: tablebase`).
+`Rd6+ Kc5 Rd8 e4 Rc8+ Kb6 Rb8+ Kc6 Rc8+ Kb6 Rb8+ Kc6 Rc8+ Kb6`. Jedes
+Schach kommt von vorn, also auf der Linie des Königs aus Laufrichtung
+des Bauern. Greift der König den Turm an, zieht dieser auf die achte
+Reihe und schacht von dort; der schwarze König bleibt vor dem Bauern
+auf e8, die Stellung wiederholt sich dreimal (`ende: tablebase`).
 
 Zwei Fehler, beide gegen die Tablebase belegt:
 
 - `Re7` in der Ausgangsstellung bietet den Turmtausch an: nach
-  `Rxe7+ Kxe7` ist das Bauernendspiel verloren (Widerlegung auf den
-  Tausch gekürzt, weil das Werkzeug für die eigene Seite sonst den
-  schnellsten Verlust `Kd8` statt des Zurückschlagens wählt).
-- Nach `Rd6+ Kc5 Rd1 e4 Rc1+ Kd6` verliert `Kd8` (König in die
-  Opposition): `Ra8+ Rc8 Rxc8+ Kxc8`, danach gewinnen König und
-  Bauer. Nur `Kf8` und die Turmzüge halten.
+  `Rxe7+ Kxe7` ist das Bauernendspiel verloren.
+- Nach `Rd6+ Kc5 Rd8 e4 Rc8+ Kd6` verliert das Frontalschach `Rd8+`:
+  `Ke6` droht `Ra8#`. Hier halten nur `Kf8`, `Rb8` und die Turmzüge
+  `Rc1` bis `Rc4`.
 
-Alle haltenden Alternativen und besten Antworten liegen mit 62
-Stellungsbelegen in `serie/n-turm-frontal.f06ecbcf.json` in der
-gemeinsamen Ablage. Serienlauf ohne neue Abfrage, zwei Offline-Läufe
-bytegleich. Für Netztest, Erkundung und Fehlerprüfung waren 319
-neue Tablebase-Abfragen nötig (einzeln unter `flock`, je eine halbe
-Sekunde Abstand über das Werkzeug). `kurse/plan/endspiele.json` hat
-jetzt 240719 Bytes.
+Beide Widerlegungen sind auf einen Halbzug gekürzt: Das Werkzeug wählt
+für die eigene Seite sonst den schnellsten Verlust (`Kd8` statt
+`Kxe7`, `Ra8` statt einer Verteidigung) und nicht die zäheste.
+
+Alle haltenden Alternativen und besten Antworten liegen mit 48
+Stellungsbelegen in `serie/n-turm-frontal.ef5f743a.json` in der
+gemeinsamen Ablage (die ältere `f06ecbcf` mit Schachs von hinten bleibt
+liegen). Serienlauf ohne neue Abfrage, zwei Offline-Läufe bytegleich.
+Für Netztest, Erkundung und Fehlerprüfung waren 347 neue
+Tablebase-Abfragen nötig (einzeln unter `flock`, je eine halbe Sekunde
+Abstand über das Werkzeug). `kurse/plan/endspiele.json` hat jetzt
+240667 Bytes.
