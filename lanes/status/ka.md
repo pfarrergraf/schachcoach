@@ -1,5 +1,18 @@
 # Spur KA – Meisterkurse: Pilot
 
+## Stand 30.12. (KA.3 Durchsicht am Brett, Musterkurs dunkel und hell, Prüfliste und Übung)
+
+Nach ka-serie1 (03:31) hat der Integrator e-london, die drei Endspiele und den Musterkurs (hell) bei allen drei Größen schon durchgespielt. Von ka kam noch der Musterkurs im dunklen Schema dazu, dazu die Prüfliste und die Übung „Geht das hier?“ in beiden Schemata.
+
+- **Werkzeug:** `tests/ka-sicht.mjs` (nicht im Gate; Server `python3 -m http.server 8997 --bind 127.0.0.1`, dann `node tests/ka-sicht.mjs`, `SCHEMA=light` für hell). Jede Breite und jedes Schema bekommt einen frischen Besuch über `#kurs=m-griechisches-geschenk&zug=<nr>`. Gemessen wird wie in `tests/kurse-sicht.mjs`: Brett ganz im Bild, letzte Blase sichtbar, alle Knöpfe im Bild, kein waagrechtes Scrollen. `Math.random` ist 0, damit die Reihenfolge der Übung feststeht.
+- **Fragen:** Alle drei Fragen (Bild 3 Läufer schlägt h7, Bild 5 Springer nach g5, Bild 26 h4) wurden je einmal richtig beantwortet und einmal falsch. Bei Bild 26 war der falsche Zug der verlockende Fehler Lxh7+: Der Grund steht als rote Blase da, danach zeigt das Brett die Widerlegung Kxh7 Sg5+ Lxg5 mit rotem Pfeil. Bei 3 und 5 gibt es kein `w`; dort habe ich den naheliegenden Fehlzug gespielt (Sg5 ohne Opfer bzw. Damenschach von c2), und es kam der `sonst`-Text.
+- **Prüfliste:** Alle sechs Bilder (35–40) zeigen die Felder und Pfeile. Punkt vier zeigt einen roten Pfeil e7–g5 und grüne Pfeile h4–g5 und e5–f6. Danach läuft der Film an den Knopf „Geht das hier?“.
+- **Übung:** Bei 390×800 wurden alle 14 Stellen beantwortet, abwechselnd richtig und falsch. Danach habe ich jeweils den verlangten Zug gespielt: Lxh7+ bei `geht`, `besser` bei `gehtNicht`. Bei 412 und 1280 waren es drei Stellen, dann „Beenden“ und „Noch einmal üben“. Antwort, „Dafür fehlt“ mit Feldern und Pfeilen sowie Zugaufforderung erscheinen in jeder Größe ohne Überlauf.
+- **Ergebnis:** dunkel 90 Bilder, hell 93 Bilder (mit dem zweiten Bild der Widerlegung); keine Seitenfehler, keine Konsolenfehler, alles sichtbar. Angesehen habe ich unter anderem die Widerlegung bei Bild 26 (390 hell und dunkel), Prüfliste Punkt 4 (390 dunkel), Punkt 2 (1280 dunkel) sowie Übung 7 und 8 (390).
+- **Bilder:** `~/.local/share/schachcoach/kurse/sicht/ka/m-griechisches-geschenk-<390x800|412x790|1280x800>-<dark|light>-<film|f3|f5|f26>[-richtig|-fehler|-widerlegung|-widerlegung2].png`, `…-pruef35` bis `…-pruef40`, `…-geht<i>[-richtig|-falsch|-zug]`, `…-geht-ende`.
+- **Werkzeugschwäche (KU, unter wiring):** In „Geht das hier?“ sind die Pfeile der Bedingung immer grün (`kurse-lauf.js` uebe, fest `#15781b`). Das gilt auch für den Schlagzug des schwarzen Läufers e7–g5 bei der Bedingung „g5“ (Stellen 7 und 8). In der Prüfliste des Films ist derselbe Pfeil rot. Vorschlag: Die Farbe in `bedingungen[].a` angeben lassen, oder Pfeile, die von einer Figur der Gegenseite ausgehen, rot zeichnen. Für KF ist mir nichts aufgefallen.
+- **Gate (nach Rebase auf main a4ff1947, mit dem neuen Merkspruch von KAI):** `node --test tests/*.test.mjs` 1762 von 1762 grün, `node tools/check.mjs` grün (drei alte Hinweise).
+
 ## Stand 30.12. (Gegenlesung ka-gegen2, kurzfassung des Musterkurses, ready 713121cc)
 
 ka-gegen2 (03:04) war in der Runde davor übersehen worden; jetzt ist sie in einem Durchgang erledigt (Commit 5c50114b). Die Züge von mu sind unverändert, geändert sind nur Texte, `aus`, `kurz`, zwei neue Schritte und die kurzfassung.
@@ -113,8 +126,8 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Offen
 
-- KA.3: Durchsicht am Brett per Link `#kurs=<id>&zug=<nr>` für n-turmmatt, n-schluesselfelder, n-lucena und m-griechisches-geschenk, bei 390×800, 412×790 und 1280×800. `e-london` baut seit 30.12. 01:15 die Spur kb.
+- KA.4: KB.3 ist inzwischen abgehakt. Vor dem Abhaken prüfen, ob `e-london` auf main alles aus KA.4 enthält, was kb übernommen hat.
 
 ## Nächster Schritt
 
-KA.3: Durchsicht am Brett. Testserver auf Port 8997, Playwright, Link `#kurs=<id>&zug=<nr>` für n-turmmatt, n-schluesselfelder, n-lucena und m-griechisches-geschenk, jeweils bei 390x800, 412x790 und 1280x800. Jede Frage einmal richtig und einmal mit dem verlockenden Fehler (`w`) beantworten. Beim Musterkurs auch die Prüfliste und danach „Geht das hier?“. Bilder in den Status, Werkzeugschwächen unter `wiring`. Danach `ready` und KA.3 abhaken.
+Reihenfolge nach ka-serie2 (KA.6): zuerst zwei Endspiele, `n-opposition` und `n-quadrat` (KA.5), dann `ready`. Danach zwei Musterkurse, `m-gabel` und `m-grundreihe` (KA.6), dann `ready`. Danach geht es im Wechsel weiter; wird die Zeit knapp, haben die Muster Vorrang. Bei den Endspielen kommen Züge und Urteile aus KN.6 (`kurse/plan/endspiele.json`, Baum in `~/.local/share/schachcoach/kurse/tb/serie/<id>.json`); fehlt etwas, holst du es mit `tools/kurs-tb.mjs` über `flock …/netz.lock`. Die Form folgt `n-lucena`, neu entstehen nur `kurse/<id>.json`, `kurse/<id>.wert.json` und `tests/kurse-serie-a*.mjs`. Den Merkspruch schlägst du hier im Status vor (Sachkern plus Fassung, KB.5). Vorsicht bei `m-grundreihe` und `m-gabel`: Die Einwände aus ka-mugegen1 gelten (grundreihe-drache-zweite-rb3, gabel-damengambit-d4), bis mu sie berichtigt hat.

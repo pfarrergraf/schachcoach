@@ -1035,7 +1035,7 @@ Nichts aus dem Netz. Stockfish höchstens 4 Fäden. Maßstab für Texte: Schnitt
   Minuten); zwei Übungen (Selberspielen ab der Planstellung und ab der Gewinnstellung). `node tools/kurs-pruef.mjs e-london` ohne Fehler.
 - [x] KA.2 Drei Endspiele: je Ziel, Merksatz, Vorführung bis Matt, Umwandlung oder Remis mit der zähesten Verteidigung, zwei bis vier Fragen, ein bis zwei verlockende Fehlzüge mit Widerlegung,
   Übung gegen beste Gegenwehr (`baum` von KN). Die vorhandenen Texte aus `endspiele.js` (Titel, Tipps) aufnehmen, nicht widersprechen.
-- [ ] KA.3 Eigene Durchsicht am Brett: jeden Kurs in der App durchspielen (Playwright, 390×800 und 1280×800), jede Frage einmal richtig und einmal mit dem verlockenden Fehler; Bilder im Status.
+- [x] KA.3 Eigene Durchsicht am Brett: jeden Kurs in der App durchspielen (Playwright, 390×800 und 1280×800), jede Frage einmal richtig und einmal mit dem verlockenden Fehler; Bilder im Status.
   Liste der Schwächen, die das Werkzeug betreffen (für KU, KF), unter `wiring`. Dann `ready`.
 - [ ] KA.4 **Nachtrag (Schnittstelle, letzter Punkt), gilt für KA.1 bis KA.3 mit:** `e-london` beginnt mit einer Frage oder einem Schockmoment und enthält: das Muster „griechisches Geschenk“
   einmal, wo es geht, und einmal in einer ähnlichen Stellung, wo es nicht geht (Stellungen von mu und ke), je eine Falle für jede Seite (`art:'falle'`, mit Häufigkeit, richtiger Verteidigung,
