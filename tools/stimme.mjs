@@ -2,6 +2,7 @@
 import fs from 'fs';import {PATH as LESSONS} from '../lessons.js';import {THEME,speak,de} from '../explain.js';import {hash,norm,sentences,segments,KURZ_UMSTELLUNG} from '../voice.js';
 import * as KI from '../kinder/lauf.js';import * as KA from '../kinder/ansicht.js';import * as KP from '../kinder/pruefung.js';import * as KS from '../kinder/stufen.js';
 import * as F from '../saetze.js';import {vVon} from '../varianten.js';import {FOLGEN,texte as folgenTexte,bilder} from '../folgen.js';
+import {texte as kursTexte} from '../kurse.js';import {SAETZE as KURS} from '../kurse-lauf.js';import {saetze as zSaetze} from '../zeigen.js';
 import {texte as vtTexte,namenTexte,namenDe,lektionFens,anteilText,FEST as VT} from '../vertiefung.js';import {sprechfassung} from '../voice.js';import {deText} from '../coachpartie-lauf.js';import {FEST as CO} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {baum,hinweise} from '../baum.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
 import {FOLGEN as BS_FOLGEN,folge as bsFolge} from '../blickschule.js';import {FEST as WL} from '../widerlegung.js';import {FEST as WA} from '../warum.js';import {KATALOG,kontrolle,FEST as FA} from '../faustregeln.js';import {texte as kapitelTexte} from '../kapitel.js';
 const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
@@ -116,6 +117,14 @@ for(const g of ['k8','k5','k11','k14']){const{bereiche}=await KI.festeSaetze({S,
 const th=Object.keys(PJ.t),erg=(v,ent={})=>KP.ergebnis({verlauf:v,ent,fertig:true,s:0}).satz.k8,ok=t=>({thema:t,ok:true});
 for(let n=0;n<8;n++)kind('kinder',erg([],n?{[n-1]:'ja'}:{0:'nein'}));
 for(const a of th){kind('kinder',erg([ok(a)]));for(const b of th)if(a!=b)kind('kinder',erg([ok(a),ok(b)]))}
+// Meisterkurse: je Kurs ein Paket kurs-<id> (lädt nur, wer den Kurs spielt), dazu kurs-fest. Getrennt wie zeigen.js saetze(): so findet segments()
+// den ganzen Schritt und die gekürzte Ansage „nur der erste Satz“ (app.js zgKurz). Stumm bleibt, was kurse-lauf.js ohne Stimme zeigt (say(…, null)).
+const sprueche=json('kurse/merksprueche.json'),kurs=(p,t)=>{for(const x of zSaetze(String(t??'')))neu(p,x.text)};
+for(const f of fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^[enm]-[a-z0-9-]+\.json$/.test(f)&&!f.endsWith('.wert.json')).sort()){const C=json('kurse/'+f);
+ for(const t of [...kursTexte(C,{sprueche}),...(C.bedingungen||[]).map(b=>KURS.fehlt.replace('{t}',b.text))])kurs('kurs-'+C.id,t)}
+for(const e of Object.values(sprueche))kurs('kurs-'+e.fuer,e.text);
+// Wiederholungskarten (app.js kursKarte): „Tipp: …“, „Richtig.“, „Sf3 ist es nicht.“
+for(const t of ['Tipp','Richtig.','Dein Zug.','ist es nicht.'])neu('kurs-fest',t);
 // ST.4: offene Teile mit „…“ am Ende (Satzmelodie für die Aufnahme)
 for(const k of OFFEN)if(seen[k]){const p=seen[k];P[p][k]=P[p][k].replace(/[\s.…]*$/,'')+' …';R[k]=R[k].replace(/[\s.…]*$/,'')+' …'}
 export const TEXTE=P;
