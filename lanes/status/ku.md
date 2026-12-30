@@ -255,7 +255,9 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12.: Neuer Kurs auf main ohne Merkspruch und Index-Eintrag: n-kurze-seite (ke, Rang 35, Seite Schwarz, Remiskurs).
-- Sachkern (ke): Der König verteidigt auf der kurzen Seite des Bauern, der Turm gibt von der langen Seite mit Abstand seitliche Schachs. Vorschlag „König kurz, Turm mit Weite: Schachs von der langen Seite.“ nicht übernommen: Der Anfang „König“ steht schon bei zwei Sprüchen, und es bleibt offen, wessen König gemeint ist. Eingetragen: „Dein König zur kurzen Seite, von der langen Seite Turmschachs mit Abstand.“ (12 Wörter).
-- Index neu erzeugt, nur diese Zeile übernommen (entwurf, 13 Schritte). Die Zeile e-slawisch wieder entfernt (ein harter Fehler: Hauptfilm endet bei Zug 13; kb baut). Kein Test erwartete den Spruch als fehlend.
-Bereit ist 1c51a826. Das Spur-Gate ist grün (2153 Tests, 0 fail, 3 skip; check ok). Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
+30.12.: Zwei neue Kurse auf main ohne Merkspruch und Index-Eintrag, beide in 2fb74a7d nachgetragen.
+- m-doppelschach (ka). Sachkern: Ein Doppelschach lohnt sich nur, wenn die Linie hinter dem ziehenden Stein frei ist und seinem König kein Fluchtfeld bleibt. Vorschlag „Zwei Schachs auf einmal – doch zähl die Felder des Königs.“ nicht übernommen: Er beginnt mit „Zwei“ wie m-gabel, und es bleibt offen, wessen König gemeint ist. Eingetragen: „Beim Doppelschach muss sein König ziehen: Zähl zuerst seine freien Felder.“ (11 Wörter).
+- n-dame-schlaegt-turm (ke). Sachkern: Den ungedeckten Turm mit Schach schlagen, bevor ein Königszug die eigene Dame kostet; danach hilft der König beim Damenmatt. Vorschlag „Erst den Turm mit Schach kassieren, dann den König hinzuführen.“ nicht übernommen: Er beginnt mit „Erst“ wie fünf Sprüche (n-turm-abtausch-freibauer fast wortgleich), und „den König“ ist offen. Eingetragen: „Schlag den Turm zuerst mit Schach, dann hol deinen König zum Matt.“ (11 Wörter).
+- Index neu erzeugt, nur diese beiden Zeilen übernommen (beide entwurf). Die Zeile e-slawisch wieder entfernt (weiter ein harter Fehler: Hauptfilm endet bei Zug 13; kb baut). Kein Test erwartete einen der Sprüche als fehlend.
+- Gate: Der erste Lauf hatte einen Fehlschlag in BE.35 (tests/be.test.mjs, zeitabhängig, Load ~40); die Datei allein dreimal grün, der zweite volle Lauf grün.
+Bereit ist 2fb74a7d. Das Spur-Gate ist grün (2159 Tests, 0 fail, 3 skip; check ok). Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
