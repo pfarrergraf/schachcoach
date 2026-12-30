@@ -122,7 +122,8 @@ export const LEHRE={
 
 export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halten',
  'n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-springergabel-turm','n-turm-hinter-freibauer',
- 'n-philidor','n-vancura','n-kurze-seite','n-falscher-laeufer','n-bauernrennen'];
+ 'n-philidor','n-vancura','n-kurze-seite','n-falscher-laeufer','n-bauernrennen',
+ 'n-koenigsdurchbruch','n-turm-aktiver-koenig'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -144,7 +145,9 @@ export const SERIENPLAN={
  // In die Ecke vor dem Bauern, die der Läufer nicht beherrscht.
  'n-falscher-laeufer':['Ke7','Kf7','Kg8','Kh8','Kg8','Kh8'],
  // Sofort laufen: Die Dame auf a8 deckt h1 über die lange Diagonale.
- 'n-bauernrennen':['a6','a7','a8=Q']
+ 'n-bauernrennen':['a6','a7','a8=Q'],
+ 'n-koenigsdurchbruch':['Kd4'],
+ 'n-turm-aktiver-koenig':['Kf6']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -167,7 +170,11 @@ const SERIENFEHLER={
  // Der König greift den Bauern an, statt in die Ecke zu laufen.
  'n-falscher-laeufer':[{vor:['Ke7','h5'],m:'Kf6'},{vor:'Ke7 h5 Kf7 h6 Kg8 Kg5'.split(' '),m:'Kf7'}],
  // Der König will den Bauern aufhalten und kostet das Tempo: h1=D deckt a8.
- 'n-bauernrennen':[{vor:[],m:'Kb2',n:5}]
+ 'n-bauernrennen':[{vor:[],m:'Kb2',n:5}],
+ // Seitlich eindringen statt mit Kd2 zurückzuweichen.
+ 'n-koenigsdurchbruch':[{vor:[],m:'Kd2'}],
+ // Das sofortige Schach lässt dem schwarzen König Zeit und gibt den Gewinn ab.
+ 'n-turm-aktiver-koenig':[{vor:[],m:'Ra8+'}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung

@@ -2575,7 +2575,85 @@
         "stand": "2026-12-30T02:25:33.862Z",
         "sha256": "b5288a7d1f5bfebf301362a881caa88c6e35604ddacaaeaee12452f4ca148feb"
       }
-    }
+    },
+    "plan": [
+      "Kd4"
+    ],
+    "folge": [
+      "Kd4",
+      "Ke6",
+      "Kc4",
+      "Kd6",
+      "Kb5",
+      "Kd5",
+      "Kxa5",
+      "Kc5",
+      "Ka6",
+      "Kc6",
+      "a5",
+      "Kc7",
+      "Kb5",
+      "Kb7",
+      "Kc4",
+      "Ka6",
+      "Kd4",
+      "Kb5",
+      "Ke5",
+      "Kxa5",
+      "Kxf5",
+      "Kb6",
+      "Ke5",
+      "Kc6",
+      "f5",
+      "Kc7",
+      "f6",
+      "Kd7",
+      "Kd5",
+      "Kd8",
+      "Kd6",
+      "Ke8",
+      "Ke6",
+      "Kf8",
+      "f7",
+      "Kg7",
+      "Ke7",
+      "Kg6",
+      "f8=Q"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Kg5",
+      "Qf2",
+      "Kg4",
+      "Kf6",
+      "Kh3",
+      "Qg1",
+      "Kh4",
+      "Qg2",
+      "Kh5",
+      "Qg5#"
+    ],
+    "fehler": [
+      {
+        "fen": "8/8/3k4/p4p2/P4P2/4K3/8/8 w - - 0 1",
+        "vor": [],
+        "m": "Kd2",
+        "tb": "draw",
+        "widerlegung": [
+          "Kc5",
+          "Kc3",
+          "Kd5",
+          "Kd3"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2Fp2k1p2%2FP4P2%2F3K4%2F8%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T05:20:46.626Z",
+          "sha256": "17a7ee07e43104cba33ca98e9107c98b3870fdf32976afdd0c7d32ee98d00513"
+        }
+      }
+    ]
   },
   {
     "id": "n-lucena",
@@ -3861,7 +3939,99 @@
         "stand": "2026-12-30T02:00:53.121Z",
         "sha256": "830560fbd08e1fb5b87ca446fbcfd6924d6978305739186f9de00a9d214988b8"
       }
-    }
+    },
+    "plan": [
+      "Kf6"
+    ],
+    "folge": [
+      "Kf6",
+      "Rf1",
+      "f5",
+      "Ke8",
+      "Ra8+",
+      "Kd7",
+      "Rf8",
+      "Re1",
+      "Kf7",
+      "Re7+",
+      "Kg6",
+      "Re1",
+      "f6",
+      "Rg1+",
+      "Kf7",
+      "Rf1",
+      "Rh8",
+      "Ra1",
+      "Kg7",
+      "Rg1+",
+      "Kf8",
+      "Ra1",
+      "f7",
+      "Rb1",
+      "Rg8",
+      "Ke6",
+      "Rg6+",
+      "Kf5",
+      "Rd6",
+      "Rb8+",
+      "Ke7",
+      "Ra8",
+      "f8=Q+"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Rxf8",
+      "Kxf8",
+      "Ke4",
+      "Ke7",
+      "Ke5",
+      "Rd1",
+      "Ke4",
+      "Ke6",
+      "Ke3",
+      "Kf5",
+      "Ke2",
+      "Rd4",
+      "Ke3",
+      "Rd5",
+      "Kf2",
+      "Kf4",
+      "Ke2",
+      "Rd4",
+      "Kf2",
+      "Rd2+",
+      "Ke1",
+      "Ke3",
+      "Kf1",
+      "Kf3",
+      "Kg1",
+      "Ra2",
+      "Kh1",
+      "Kg3",
+      "Kg1",
+      "Ra1#"
+    ],
+    "fehler": [
+      {
+        "fen": "3k4/R7/8/4K3/5P2/8/8/7r w - - 0 1",
+        "vor": [],
+        "m": "Ra8+",
+        "tb": "draw",
+        "widerlegung": [
+          "Ke7",
+          "f5",
+          "Rb1",
+          "f6+"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=R7%2F4k3%2F5P2%2F4K3%2F8%2F8%2F8%2F1r6%20b%20-%20-%200%201",
+          "stand": "2026-12-30T05:26:51.563Z",
+          "sha256": "8e9f6b11b42b755e73b71d28b8503eee34e0b8b068de730d1fa218f1d64e4c84"
+        }
+      }
+    ]
   },
   {
     "id": "n-turm-abschneiden",
