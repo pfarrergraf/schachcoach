@@ -41,6 +41,20 @@ test('e-london: Stufen-Zahlen im Text stammen aus kurse/stufen.json',()=>{
  assert.equal(['1400','1600','1800','2000'].reduce((s,k)=>s+(nachBuch[k]?.[0]||0),0),18);assert.ok(T.includes('nur 18 Mal'));
  for(const b of P.filter(b=>b.stat))assert.ok(S.k[b.stat],b.stat)});
 
+// KB.3 (kb-stat1): Jeder Statistik-Schritt sagt in einem Satz, was aus der Tafel folgt; die Aussage gilt für alle Stufen mit n ≥ 100
+test('e-london: der Satz jedes Statistik-Schritts folgt aus kurse/stufen.json',()=>{
+ const S=lies('kurse/stufen.json'),stat=P.filter(b=>b.stat),satz=e=>stat.find(b=>b.stat==e)?.text;assert.equal(stat.length,3);
+ const reihen=e=>Object.entries(S.k[e]).filter(([k,r])=>k!='GM'&&r[0]>=100),anteil=(r,z)=>r[1]?.find(x=>x[0]==z)?.[1]??0;
+ const laeufer='rnbqkb1r/pppppppp/5n2/8/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq -';
+ assert.match(satz(laeufer),/fast gleich oft: der Bauer nach g6, nach d5 und nach e6/);assert.equal(reihen(laeufer).length,6);
+ for(const[k,r]of reihen(laeufer)){const a=['g6','d5','e6'].map(z=>anteil(r,z));
+  assert.deepEqual(r[1].slice(0,3).map(x=>x[0]).sort(),['d5','e6','g6'],k);assert.ok(Math.max(...a)-Math.min(...a)<=0.1,`${k}: ${a}`)}
+ const e3='rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq -',c5=reihen(e3).map(([,r])=>anteil(r,'c5'));
+ assert.match(satz(e3),/Je stärker die Spieler, desto öfter kommt jetzt der Bauer nach c5/);assert.equal(c5.length,6);
+ assert.ok(c5.every((a,i)=>!i||a>c5[i-1]),`c5 nach Stufe: ${c5}`);
+ const geschenk=stat.at(-1).stat;assert.match(satz(geschenk),/selten/);
+ assert.ok(Object.values(S.k[geschenk]).reduce((s,r)=>s+r[0],0)<100)});
+
 test('e-london: mit allen richtigen Antworten läuft der Film bis zum Ende',async()=>{
  let fen=null;const zuege=fragen.map(b=>b.frage.m.replace(/[!?]+$/,''));
  const ctx={B:{set(f){fen=f},arrows(){},badge(){},hint(){},can:null},say(){},acts(){},bar(){},line(){},wert(){},tick(){},alive(){},talk:{replaceChildren(){}},hush(){},quiet:()=>Promise.resolve(),

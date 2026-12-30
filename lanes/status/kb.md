@@ -58,8 +58,29 @@
   Offen fürs Video: Das Gegenbeispiel zum griechischen Geschenk (Sg5+ Lxg5) liegt jetzt in der Vertiefung; im Video bleibt nur
   die Hälfte, in der es geht (die Frage nach h4 sagt aber, warum sofort zu früh ist).
 
+- **KB.3 erledigt (30.12.)**: Durchsicht am Brett mit `tests/kurse-london-sicht.mjs` (Playwright, nicht im Gate; Server
+  `python3 -m http.server 9000`), 390×800, 412×790, 1280×800, je hell und dunkel, jeder Durchgang ein frischer Besuch:
+  Einstieg, Statistik-Tafel, Frage vor der ersten Vertiefung (hell „Ja, zeigen“ → Teil „Gegen den Bauern auf g6“, dunkel
+  „Nein, weiter“ → „Die Pyramide“), dann alle 13 Fragen je einmal mit dem verlockenden Fehlzug (`w`, sonst ein naheliegender Zug
+  → `sonst`) und danach richtig. Gemessen: Brett ganz im Bild, letzte Blase sichtbar, Knöpfe im Bild, kein waagrechtes Scrollen,
+  Tafel ganz sichtbar, Grund bzw. sonst-Satz und „Richtig.“ erscheinen. Ergebnis: 6 × 46 Bilder, **alles sichtbar, keine
+  Seitenfehler**. Bilder: `/tmp/kurse-london-sicht/<B>x<H>-<light|dark>-<film|tafel|tiefer|tiefer-ja|tiefer-nein|f<nr>-frage|f<nr>-fehler|f<nr>-widerlegung|f<nr>-richtig>.png`.
+  Angesehen: `390x800-light-{tiefer,tafel,f32-widerlegung,f20-fehler}`, `390x800-dark-{tafel,f80-widerlegung}`,
+  `412x790-dark-tiefer-nein`, `412x790-light-f100-richtig`, `1280x800-light-tafel`, `1280x800-dark-f59-fehler`.
+  Widerlegungen laufen am Brett (Lxh7+? → Lxg5 mit rotem Pfeil, Txe8+? → Turm mit Schach auf e1, Ld3? → Lxd3).
+- Befunde aus der Durchsicht, behoben:
+  - Die drei Statistik-Sätze nannten keine Erkenntnis (kb-stat1). Jetzt: „Auf jeder Stufe kommen drei Antworten fast gleich oft:
+    der Bauer nach g6, nach d5 und nach e6.“ · „Je stärker die Spieler, desto öfter kommt jetzt der Bauer nach c5.“ (8, 10, 13,
+    21, 35, 57 % von 1400 bis 2500+) · „In den Daten ist diese Stellung selten.“ Neuer Test hält jede Aussage gegen
+    `kurse/stufen.json` (nur Stufen mit n ≥ 100, GM-Reihe n 82 beim c5-Satz ausgenommen). „nur 24 Prozent“ → „24 Prozent“.
+  - `sonst` in roter Warnblase sagte „Das ist spielbar“ (Frage Sbd2) bzw. „Das geht auch“ (Frage Db3) zu *jedem* anderen Zug,
+    auch zu groben Fehlern. Jetzt neutral: „Im Londoner System geht dein Springer von b1 nach d2. So bleibt das Feld c3 frei für
+    deinen Bauern.“ · „Die schärfste Idee ist die Dame nach b3. Dort greift sie den Bauern auf b7 an.“
+- Schwächen des Werkzeugs (unter `wiring`): Die Tafel blendet unter 470 px Containerbreite den dritten Zug aus (`style.css:250`);
+  das gilt bei allen drei Größen, auch bei 1280×800 (Gesprächsspalte ca. 400 px). e6 ist darum nur auf 1800 sichtbar, obwohl der
+  Satz drei Antworten nennt. Die Wahl vor der ersten Vertiefung gilt für alle tiefer-Teile (bestätigt: Nein springt hinter Teil 3
+  und lässt auch „An Dings Stelle“ aus). Der Kurstitel wird auf 390/412 im Kopf abgeschnitten („Londoner System: der Plan aus d…“).
+
 ## Nächster Schritt
 
-1. KB.3: Durchsicht am Brett (Playwright, 390×800, 412×790, 1280×800, hell und dunkel; jede Frage einmal richtig, einmal mit dem
-   verlockenden Fehler), dabei auch die Frage „Ja, zeigen / Nein, weiter“ vor der ersten Vertiefung (jetzt schon Teil 3, Stufe 1600)
-   prüfen. Bilder im Status, Schwächen des Werkzeugs unter `wiring`. Dann `ready` und `done`.
+Keiner. Spur übergeben (`done: true`). Offen nur die Punkte unter `wiring` für ku bzw. den Integrator.

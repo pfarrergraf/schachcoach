@@ -26,8 +26,8 @@
    "Das Londoner System ist ein Aufbau. Du spielst fast immer dieselben Züge, und dein Plan bleibt derselbe.",
    ["d4 Nf6","Du beginnst mit dem Damenbauern. Schwarz stellt seinen Springer nach f6.",{"h":"BB","a":"d2d4"}],
    {"q":"Dein Damenbauer steht auf d4. Welcher Läufer kommt im Londoner System als Erstes heraus, und wohin?","m":"Bf4","t":"Der Läufer geht nach f4. Er muss heraus, bevor dein Bauer nach e3 zieht. Sonst sperrt der Bauer ihn ein.","h":"Denk an den Läufer, den dein Bauer auf e3 später einsperren würde.","ok":{"Nf3":"Auch gut. So begann Ding selbst, und sein Läufer kam einen Zug später nach f4.","c4":"Ein starker Zug, aber eine andere Eröffnung. Im Londoner System kommt zuerst der Läufer."},"sonst":"Das ist nicht der Londoner Aufbau. Hier kommt zuerst der Läufer heraus, solange sein Weg noch frei ist.","hk":"B","a":"c1f4","f":"e3"},
-   {"stat":true,"text":"So antworten die Stufen auf deinen Läufer."},
-   "Auf Stufe 1400 kam diese Stellung 1020 Mal vor. 28 Prozent zogen den Bauern nach g6, nur 24 Prozent den Bauern nach d5.",
+   {"stat":true,"text":"Auf jeder Stufe kommen drei Antworten fast gleich oft: der Bauer nach g6, nach d5 und nach e6."},
+   "Auf Stufe 1400 kam diese Stellung 1020 Mal vor. 28 Prozent zogen den Bauern nach g6, 24 Prozent den Bauern nach d5.",
    "Dein Plan ändert sich dadurch nicht. Bauer nach e3, Springer nach f3, Bauer nach c3: Der Aufbau passt fast immer."
   ]},
   {"k":"Gegen den Bauern auf g6", "art":"abweichung", "tiefer":true, "stufe":1600, "s":"d4 Nf6 Bf4", "z": [
@@ -38,12 +38,12 @@
   ]},
   {"k":"Die Pyramide", "z": [
    ["d5 e3","Schwarz besetzt mit dem Bauern die Mitte. Du stellst den Bauern nach e3, und dein Läufer steht schon draußen.",{"h":"BB","a":"e3d4","f":"d4"}],
-   {"stat":true,"text":"Und so spielen die Stufen jetzt mit Schwarz."},
+   {"stat":true,"text":"Je stärker die Spieler, desto öfter kommt jetzt der Bauer nach c5."},
    "Auf Stufe 1400 kam diese Stellung 737 Mal vor. Nur 8 Prozent spielten den Bauern nach c5, so wie die Meister.",
    "Häufiger kamen der Bauer nach e6, der Springer nach c6 oder der Läufer nach f5. Dein Aufbau bleibt derselbe: Springer nach f3, Bauer nach c3, Springer nach d2. Die Reihenfolge passt du dem Gegner an.",
    ["c5","Hier spielt Schwarz wie die Meister. Der Bauer auf c5 greift dein Zentrum an.",{"h":"B","a":"c5d4r"}],
    ["Nf3 Nc6","Dein Springer kommt nach f3 und deckt den Bauern auf d4. Schwarz antwortet mit dem Springer nach c6.",{"h":"BB","a":"f3d4 c6d4r"}],
-   {"q":"Bauer und Springer von Schwarz zielen jetzt auf d4. Wohin entwickelst du deinen zweiten Springer?","m":"Nbd2","t":"Der Springer geht nach d2, nicht nach c3. So bleibt c3 frei für deinen Bauern. Dann steht die Pyramide aus c3, d4 und e3.","h":"Das Feld c3 brauchst du noch für einen Bauern.","ok":{"Be2":"Auch gut. Der Springer kommt dann im nächsten Zug nach d2.","c3":"Auch gut. Die Pyramide steht, und der Springer folgt nach d2. Nach dem Bauern auf c3 kann Schwarz dir aber eine Falle stellen. Die zeige ich dir gleich."},"sonst":"Das ist spielbar. Im Londoner System geht der Springer aber nach d2, damit der Bauer nach c3 ziehen kann.","hk":"B","karte":true,"a":"b1d2","f":"c3"}
+   {"q":"Bauer und Springer von Schwarz zielen jetzt auf d4. Wohin entwickelst du deinen zweiten Springer?","m":"Nbd2","t":"Der Springer geht nach d2, nicht nach c3. So bleibt c3 frei für deinen Bauern. Dann steht die Pyramide aus c3, d4 und e3.","h":"Das Feld c3 brauchst du noch für einen Bauern.","ok":{"Be2":"Auch gut. Der Springer kommt dann im nächsten Zug nach d2.","c3":"Auch gut. Die Pyramide steht, und der Springer folgt nach d2. Nach dem Bauern auf c3 kann Schwarz dir aber eine Falle stellen. Die zeige ich dir gleich."},"sonst":"Im Londoner System geht dein Springer von b1 nach d2. So bleibt das Feld c3 frei für deinen Bauern.","hk":"B","karte":true,"a":"b1d2","f":"c3"}
   ]},
   {"k":"Schwarz will deinen Läufer tauschen", "art":"abweichung", "tiefer":true, "stufe":1600, "s":"d4 Nf6 Bf4 d5 e3", "muster":["m-griechisches-geschenk"], "z": [
    ["e6 Nf3 Bd6","Schwarz stellt den Bauern nach e6 und den Läufer nach d6. Er bietet den Tausch gegen deinen starken Läufer an.",{"h":"BBB","a":"d6f4r"}],
@@ -60,7 +60,7 @@
   {"k":"Das griechische Geschenk", "art":"falle", "fuer":"w", "gesund":true, "haeufig":{"n":31,"stufe":"2500+"}, "s":"d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3 b6 e4 Be7 e5 Nd7", "muster":["m-griechisches-geschenk"], "verteidigung":{"s":"h6","t":"Richtig wäre der Bauer nach h6. Dann steht auf h7 kein Bauer mehr, den dein Läufer mit Schach schlagen kann, und dein Springer kommt nicht mehr nach g5."}, "z": [
    ["","Diese Stellung entsteht, wenn Schwarz seinen Läufer nach d6 stellt und du nach g3 ausweichst. In Dings Partie kam dieses Muster nicht vor, in deinen Partien schon: das griechische Geschenk, das Läuferopfer auf h7.",{"a":"d3h7","f":"h7"}],
    {"q":"Dein Läufer auf d3 zielt auf h7, aber sofort zu opfern scheitert. Welcher Bauernzug bereitet das Opfer vor?","m":"h4","t":"Der Bauer geht nach h4 und deckt das Feld g5. Schlägt Schwarz dort später, nimmt dein Bauer zurück, und die h-Linie öffnet sich für deinen Turm.","h":"Denk an das Feld g5 und an deinen Turm auf h1.","w":{"Bxh7+":["Zu früh. Der Läufer auf e7 deckt g5, und dein Springer geht dort verloren.","Kxh7 Ng5+ Bxg5"]},"sonst":"Das bereitet nichts vor. Der Bauernzug, den du suchst, deckt das Feld g5.","hk":"B","karte":true,"a":"h4g5 h1h7","f":"g5"},
-   {"stat":true,"text":"So oft kam diese Stellung in den Daten vor."},
+   {"stat":true,"text":"In den Daten ist diese Stellung selten."},
    "Nur bei Spielern ab 2500, und dort 31 Mal. Wie oft Vereinsspieler hier in die Falle tappen, ist nicht erfasst.",
    ["Bb7","Schwarz stellt den Läufer auf die lange Diagonale und merkt nichts. Das ist der Fehler.",{"h":"B","m":"??"}],
    ["Bxh7+","Jetzt geht das Opfer. Der Läufer schlägt auf h7 mit Schach.",{"h":"B","a":"d3h7"}],
@@ -73,7 +73,7 @@
    ["Bf5","Schwarz stellt seinen Läufer nach f5, so wie du deinen nach f4.",{"h":"B","a":"c8f5"}],
    "Stockfish mag hier am liebsten deinen Läufer nach d3, der den Läufer auf f5 abtauscht. Ich zeige dir eine Idee, die du dir leicht merkst.",
    ["c4 e6","Dein Bauer geht nach c4. Schwarz schließt mit e6 die Mitte. Jetzt fehlt sein Läufer auf c8, und der Bauer auf b7 ist ungedeckt.",{"h":"BE","f":"b7"}],
-   {"q":"Der Bauer auf b7 ist ungedeckt, und deine Dame hat freie Bahn. Wohin stellst du sie?","m":"Qb3","t":"Die Dame geht nach b3 und greift den Bauern auf b7 an. Das ist die Idee gegen den frühen Läufer auf f5.","h":"Deine Dame will auf die Diagonale zu b7.","ok":{"Nc3":"Auch gut. Die Dame kommt dann einen Zug später nach b3."},"sonst":"Das geht auch. Die schärfste Idee ist aber die Dame nach b3 gegen den Bauern auf b7.","hk":"B","a":"b3b7","f":"b7"},
+   {"q":"Der Bauer auf b7 ist ungedeckt, und deine Dame hat freie Bahn. Wohin stellst du sie?","m":"Qb3","t":"Die Dame geht nach b3 und greift den Bauern auf b7 an. Das ist die Idee gegen den frühen Läufer auf f5.","h":"Deine Dame will auf die Diagonale zu b7.","ok":{"Nc3":"Auch gut. Die Dame kommt dann einen Zug später nach b3."},"sonst":"Die schärfste Idee ist die Dame nach b3. Dort greift sie den Bauern auf b7 an.","hk":"B","a":"b3b7","f":"b7"},
    ["Nc6 Nc3","Schwarz lässt den Bauern stehen. Schlägst du auf b7, springt sein Springer nach b4 und droht eine Gabel auf c2. Darum bringst du erst deinen Springer nach c3.",{"h":"EE","a":"c6b4r"}]
   ]},
   {"k":"Der vergiftete Läufer", "art":"falle", "fuer":"b", "gesund":true, "haeufig":{"n":20,"stufe":"2200"}, "s":"d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 c3 Qb6 Qb3 c4 Qc2", "verteidigung":{"s":"Qc1","t":"Richtig ist der Rückzug der Dame nach c1. Dort deckt sie den Bauern auf b2, und die Stellung bleibt ungefähr ausgeglichen."}, "z": [
