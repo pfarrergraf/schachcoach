@@ -62,7 +62,10 @@ test('e-london: Nachtrag vollständig, beide Fallen mit Häufigkeit aus kurse/st
   else{assert.equal(e,undefined);assert.match(satz,/nicht erfasst/)}
   assert.match(satz,/nicht erfasst/)}
  const Ab=K.teile.filter(T=>T.art=='abweichung');assert.ok(Ab.length>=2&&Ab.length<=3,`${Ab.length} Abweichungen`);
- const Ti=K.teile.filter(T=>T.tiefer);assert.ok(Ti.length>=1&&Ti.length<=2);for(const T of Ti)assert.ok(T.stufe>=1800);
+ // KAI 30.12. 02:27 (kb-q1): Abweichungen laufen als Vertiefung (App auf Wunsch, im Video per Link), Hauptfilm und beide Fallen bleiben im Video
+ for(const T of Ab){assert.equal(T.tiefer,true,T.k);assert.ok(T.stufe>K.stufe,T.k)}
+ const Ti=K.teile.filter(T=>T.tiefer&&T.art!='abweichung');assert.ok(Ti.length>=1&&Ti.length<=2);for(const T of Ti)assert.ok(T.stufe>=1800);
+ const Ke=Ku.kern(K);assert.ok(!Ke.teile.some(T=>T.art=='abweichung'||T.tiefer));assert.deepEqual(Ke.teile.filter(T=>T.art=='falle').map(T=>T.fuer).sort(),['b','w']);
  assert.equal(P.filter(b=>b.stat).length>=2,true);
  assert.equal(K.ueben.length,2);assert.ok(K.kurzfassung.length>=1)});
 
