@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE,serieDatei} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig','n-turm-abschneiden'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig','n-turm-abschneiden','n-turm-siebte-reihe'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{
@@ -459,4 +459,25 @@ test('Abschneiden: d-Linie gesperrt, Schachs vertreiben den König, e6 braucht n
  assert.equal(r.board().flat().filter(p=>p?.color=='w'&&p.type=='r').length,1);
  assert.equal(r.board().flat().filter(p=>p?.color=='b'&&p.type!='k').length,0);
  assert.equal(k.ueben[0].ziel,'umwandlung');
+});
+
+// Siebte Reihe: Bauer g6 gibt Schach, nur das Schlagen gewinnt; danach hält der Turm von a7 den König auf der Grundreihe,
+// der König deckt g5 (g6 liefe ins Matt), und der g-Bauer läuft, sobald der schwarze König beim a-Bauern ist.
+test('n-turm-siebte-reihe: Schach vom Bauern, Turm sperrt die Grundreihe, König deckt g5, zweiter Bauer läuft',()=>{
+ const k=K['n-turm-siebte-reihe'],Q=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage),c=new Chess(k.fen);
+ assert.equal(Q.length,3);assert.ok(c.inCheck(),'Bauer g6 gibt Schach');assert.ok(!c.isAttacked('g6','b'),'g6 ungedeckt');
+ assert.ok(['f7','g7','h7'].every(s=>c.isAttacked(s,'w')),'Turm sperrt die siebte Reihe');
+ const d=new Chess(k.fen);d.move(Q[0].m);const m=new Chess(d.fen().replace(' b ',' w '));m.move('Rb8');assert.ok(m.isCheckmate(),'Mattdrohung von b8');
+ const ra=Ku.bilder(k).find(b=>b.zug?.san=='Ra7'),r=new Chess(ra.zug.after);assert.ok(['e7','f7','g7'].every(s=>r.isAttacked(s,'w'))&&r.isAttacked('a2','w'),'a7 deckt a2 und sperrt');
+ assert.ok(new Chess(Q[1].fen).isAttacked('g5','b'),'g5 angegriffen');
+ const g=new Chess(Q[1].fen);g.move('g6');g.move(Q[1].w.g6[1]);assert.ok(g.isCheckmate(),'g6 läuft ins Matt');
+ const a=new Chess(Q[1].fen);a.move('a5');assert.ok(a.moves().includes('Rxg5'),'nach a5 fällt g5');
+ const s8=new Chess(Q[1].fen);s8.move('Ra8+');assert.ok(!s8.moves().includes('Rxg5'),'nach dem Schach kein Schlagen');
+ for(const z of ['Rc7','Re7','Rd7+']){const e=new Chess(Q[2].fen);e.move(z);assert.ok(!e.isAttacked('a6','w'),z+': a6 ungedeckt')}
+ const e=new Chess(Q[2].fen);e.move('Rc7');assert.ok(!e.isAttacked('c7','w'),'Turm c7 hängt');
+ assert.equal(k.ueben[0].ziel,'umwandlung');assert.ok(!k.muster&&Q.every(q=>!q.muster),'m-turm-siebte gibt es noch nicht');
+ const A=ablage(k.id);if(!A)return;
+ const zl=fen=>A.stellungen[Ku.epd(fen)].zuege,gew=fen=>zl(fen).filter(z=>z.tb=='loss').map(z=>z.san).sort();
+ for(const q of Q.slice(0,2))assert.deepEqual([q.m,...Object.keys(q.ok||{})].sort(),gew(q.fen),q.q);
+ assert.deepEqual(Object.keys(Q[2].w).sort(),zl(Q[2].fen).filter(z=>z.tb!='loss').map(z=>z.san).sort(),'nur Rc7, Re7, Rd7+ gewinnen nicht');
 });

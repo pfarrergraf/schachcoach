@@ -1,11 +1,11 @@
 {
   "lane": "ke",
-  "ready": "cd20e4ca0be5cccd2ea133d58174471db6c63a4f",
+  "ready": "64948f9f2bd6aa10fa3911fd2ec7ea169105a3bf",
   "done": false,
   "waits_on": [],
   "questions": [],
   "wiring": [
-    "n-turm-abtausch-freibauer neue Startstellung (ke-abtausch13): bereit-Kopf enthält b65ac730 = Inhalt von kn 825e631f (Cherry-pick, identisch mit handoff/lanes/kn-abtausch.patch; 825e631f ist KEIN Vorfahr, kn-Übergabedateien unverändert) und cd20e4ca (Kursumbau). Integrator: handoff/lanes/kn-abtausch.patch kann danach weg; kn darf 825e631f/f96135ec nicht erneut übernehmen. Keine Shared Files. Nachvertonung: alle Sätze des Kurses sind neu (Teile 1 bis 3, Was du mitnimmst, Bis zum Matt); Kurzfassung [1,2,4] (Vor dem Tausch rechnen, Der König geht vor den Bauern, Was du mitnimmst). Merkspruch-Sachkern unverändert: Tausch die Türme erst, wenn dein König danach dem Bauern den Weg bahnt.",
+    "n-turm-abtausch-freibauer neue Startstellung (ke-abtausch13): bereit-Kopf enthält b65ac730 = Inhalt von kn 825e631f (Cherry-pick, identisch mit handoff/lanes/kn-abtausch.patch; 825e631f ist KEIN Vorfahr, kn-Übergabedateien unverändert) und cd20e4ca + 64948f9f (Kursumbau). Integrator: handoff/lanes/kn-abtausch.patch kann danach weg; kn darf 825e631f/f96135ec nicht erneut übernehmen. Keine Shared Files. Nachvertonung: alle Sätze des Kurses sind neu (Teile 1 bis 3, Was du mitnimmst, Bis zum Matt); Kurzfassung [1,2,4] (Vor dem Tausch rechnen, Der König geht vor den Bauern, Was du mitnimmst). Merkspruch-Sachkern unverändert: Tausch die Türme erst, wenn dein König danach dem Bauern den Weg bahnt.",
     "n-fern (cb098618): kurzfassung [1,2,5,7] wie ke-fernkurz9; kf kann n-fern quer und hoch neu bauen.",
     "n-philidor (66434665 + c6e327b1), keine Shared Files. Geänderte Sätze für die Stimme: Schritt 4 Antwort »Nach a1, weit hinter den weißen König. Von dort drohen Schachs von hinten. So hältst du remis.« · Schritt 5 »Weiß rückt mit dem König nach d6. Jetzt droht Matt mit dem Turm auf h8.« · Frage 6 »Weiß droht Matt auf h8. Wie kommst du ihm zuvor?« · Antwort 6 »Schach von hinten. Der König muss erst ausweichen, für das Matt bleibt keine Zeit. Das hält remis.« · ok Ra6+, sonst (Frage 6), ok Rc3 und Rf3 (Frage 2). Kurzfassung unverändert.",
     "n-springergabel-turm (0246f3571f + 45cfdb4d40), keine Shared Files außer dem KE.6-Haken in TASKS.md: kurse/n-springergabel-turm.json + .wert.json, tests/kurse-serie-b.test.mjs (IDS + eigener Test). Integrator: kurse/index.json als Entwurf (node tools/kurs-pruef.mjs n-springergabel-turm --index); Merkspruch n-springergabel-turm fehlt noch in kurse/merksprueche.json (Spruch-Paket).",
