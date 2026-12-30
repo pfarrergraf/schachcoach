@@ -204,7 +204,16 @@ Stockfish Tiefe 26 (24 Fäden) für den d6-Teil, Tiefe 22 bis 24 für den Rest; 
 
 ## Nächster Schritt
 
-Erst die Antwort des Integrators auf e6039b18 lesen (e-italienisch). Ist nichts offen und gibt der Integrator e-caro-kann frei:
+**07:40 kb-ital4 umgesetzt (bc6605c5)**: Teil „Der Bauer auf d6“, Frage nach Dd7, Fehlzug Lxf7+: Folge jetzt Qxf7 Qxb7 Kd7
+Qxa8 Bxf3, Text: Dame schlägt zurück; holst du b7 und den Turm a8, steht die Dame in der Ecke im Abseits; König nach d7;
+Läufer schlägt auf f3 und reißt den Königsflügel auf; Stockfish sieht Schwarz vorn (Tiefe 24: nach Dxb7 −1,37, nach Lxf3
+−1,25 aus Sicht von Weiß). Pfeile a8/f3: trägt das Format nicht (Pfeile nur je Frage, `kurse.js:232`). wert.json ändert sich
+nicht (kurs-pruef rechnet w-Folgen nicht). Merge-Notiz 8fd4f97c50: einziger Fehler war `kg-gegner` (1608 ms unter Last),
+einzeln und im vollen Spur-Gate grün. Danach rot und nicht von kb: `kurs-plan-n-tb` „KN.6 n-fern … externe Belege“ – die
+gemeinsame Ablage `~/.local/share/schachcoach/kurse/tb/serie/` wurde um 07:38 von einer anderen Spur neu geschrieben und
+passt nicht mehr zu `kurse/n-fern.json` auf main.
+
+Danach: Erst die Antwort des Integrators auf den Stand lesen (e-italienisch). Ist nichts offen und gibt der Integrator e-caro-kann frei:
 KB.5 weiter mit `e-caro-kann` (Schwarz-Eröffnung, `seite:'b'`: aus Sicht von Schwarz erzählen und fragen), von Anfang an mit
 den Regeln aus kb-ital1 (Schockeinstieg mit Frage, Fehler nur wo es Fehler sind, ok-Texte mit Warum und ohne Doppel, Stockfish-
 Strecke in Etappen, Schlussteil „So gewinnst du daraus“ versuchen). Alles aus `kurse/plan/eroeffnungen.json`, Zahlen aus
