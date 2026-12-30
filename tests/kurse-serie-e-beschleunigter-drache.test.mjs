@@ -8,11 +8,10 @@ const K=lies('kurse/e-beschleunigter-drache.json'),W=lies('kurse/e-beschleunigte
 const plan=lies('kurse/plan/eroeffnungen.json').kurse.find(k=>k.id=='e-beschleunigter-drache');
 const P=Ku.bilder(K),fragen=P.filter(b=>b.frage),haupt=P.filter(b=>b.haupt),T=Ku.texte(K,{sprueche:{}});
 
-// R4: Hauptfilm ganz (bis Zug 30) mit Schluss; offen sind Vertiefungen, Falle meiden, Tafel, Abzweigungen, Übungen.
+// R5: Hauptfilm, Vertiefungen, beide Fallen, Tafel und Partie liegen; offen sind Abzweigungen und Übungen.
 // Die Falle auf g3 bleibt ohne haeufig: ab dem Bauern nach e5 gibt es keine Stellung mehr in human.json (wiring).
 const UNFERTIG={fehler:[],
- hinweise:['Merkspruch e-beschleunigter-drache fehlt in kurse/merksprueche.json','keine Falle, in die die Seite des Kurses tappen kann',
-  'kein Verweis auf ein Muster','kein Statistik-Schritt {stat}','keine belegte Partie in quellen','Falle „Der Läufer auf g3“ ohne haeufig']};
+ hinweise:['Merkspruch e-beschleunigter-drache fehlt in kurse/merksprueche.json','kein Verweis auf ein Muster','Falle „Der Läufer auf g3“ ohne haeufig']};
 
 test('e-beschleunigter-drache: Prüfung mit Werten und Buch, nur die Meldungen des unfertigen Kurses',()=>{
  assert.deepEqual(Ku.pruefe(K,{wert:W,buch}),UNFERTIG.fehler);
@@ -100,3 +99,52 @@ test('e-beschleunigter-drache: Falle auf g3 im Film, gesund, endet in der Stellu
  // richtig verteidigt ist es ausgeglichen, nach dem Fehler steht Schwarz klar besser
  const c=new Chess(fz.fen);c.move('Bxg5');assert.ok(Math.abs(W.k[Ku.epd(c.fen())].cp)<60);assert.ok(W.k[Ku.epd(fb.at(-1).fen)].cp<=-300);
  const satz=T.z.filter(x=>typeof x=='string').join(' ');assert.match(satz,/Falle ist gesund/);assert.doesNotMatch(satz,/[Vv]iele/)});
+
+// R5: Vertiefungen aus plan.abweichungen (Springer nach c3, Läufer nach c4; der Läufer nach e3 zuerst ist eine Zugumstellung) und der Bauer nach c4 (Stockfish-Bester, Partie)
+test('e-beschleunigter-drache: Vertiefungen aus dem Plan, Zugumstellung, Partie Firouzja gegen Abdusattorov',()=>{
+ const V=K.teile.filter(T=>T.tiefer);assert.deepEqual(V.map(T=>T.k),['Der Bauer nach c4','Der Springer nach c3','Der Läufer nach c4']);
+ for(const T of V){assert.equal(T.art,'abweichung');assert.ok(T.stufe>K.stufe)}
+ const weg=T=>{const c=new Chess();for(const m of [...T.s.split(' '),...T.z.flatMap(x=>Array.isArray(x)?x[0].split(' '):Ku.istFrage(x)?[x.m]:[])].filter(Boolean))c.move(m);return c};
+ for(const a of plan.abweichungen.filter(a=>a.zug!='Be3')){const T=V.find(T=>weg(T).history().slice(0,a.z.length).join(' ')==a.z.join(' '));assert.ok(T,a.z.join(' '));
+  assert.deepEqual(weg(T).history().slice(a.z.length,a.z.length+a.folge.z.length),a.folge.z,T.k)}
+ // Läufer zuerst nach e3: nach dem Springer nach f6 dieselbe Stellung wie in der Vertiefung Springer nach c3; das sagt der Teil
+ const be3=plan.abweichungen.find(a=>a.zug=='Be3'),c=new Chess();for(const m of [...be3.z,...be3.folge.z.slice(0,3)])c.move(m);
+ const nc3=fragen.find(b=>b.k=='Der Springer nach c3'),n=new Chess(nc3.fen);n.move(nc3.frage.m);assert.equal(Ku.epd(c.fen()),Ku.epd(n.fen()));
+ assert.ok(K.teile.find(T=>T.k=='Der Springer nach c3').z.some(x=>typeof x=='string'&&/Dieselbe Stellung.*zuerst den Läufer nach e3/.test(x)));
+ // Bauer nach c4: Weiß leicht vorn, aber nicht deutlich; Springer nach c3 ausgeglichen
+ const ende=T=>W.k[Ku.epd(P.filter(b=>b.k==T).at(-1).fen)].cp;assert.ok(ende('Der Bauer nach c4')>0&&ende('Der Bauer nach c4')<60);assert.ok(Math.abs(ende('Der Springer nach c3'))<60);
+ const q=K.quellen.find(q=>q.art=='partie');assert.equal(q.url,plan.partie.adresse);assert.equal(q.zuege,plan.partie.z);assert.equal(q.ergebnis,'0-1');
+ assert.ok(q.zuege.startsWith('e4 c5 Nf3 g6 d4 cxd4 Nxd4 Nc6 c4 Bg7 Be3 Qb6 Nb5 Qa5+'),'Läufer nach g7, Dame über b6 nach a5');
+ assert.match(K.teile.find(T=>T.k=='Der Bauer nach c4').z.filter(x=>typeof x=='string').join(' '),/Firouzja.*Abdusattorov.*über b6 nach a5.*gewann mit Schwarz/)});
+
+// Läufer nach c4: der Springer nach d7 greift e5 an; nach d5 holt der Läufer einen Bauern und greift a8 an. Ende: ein Bauer weniger, ausgeglichen.
+test('e-beschleunigter-drache: Läufer nach c4, Springer nach d7, Ende mit einem Bauern weniger ausgeglichen',()=>{
+ const q=fragen.find(b=>b.k=='Der Läufer nach c4');assert.equal(q.frage.m,'Nd7');assert.deepEqual(Object.keys(q.frage.ok),['dxe5']);assert.deepEqual(Object.keys(q.frage.w),['Nd5']);
+ const c=new Chess(q.fen);for(const m of ['Nd5',...q.frage.w.Nd5[1].split(' ')])c.move(m);assert.ok(c.get('a8')?.type=='r'&&c.get('d5')?.type=='b'&&c.isAttacked('a8','w'),'Läufer greift den Turm an');
+ const e=P.filter(b=>b.k=='Der Läufer nach c4').at(-1),brett=e.fen.split(' ')[0],z=ch=>[...brett].filter(x=>x==ch).length;
+ assert.equal(z('P'),z('p')+1);assert.ok(Math.abs(W.k[Ku.epd(e.fen)].cp)<60);assert.match(e.text,/einen Bauern weniger.*ausgeglichen/)});
+
+// Falle meiden (fuer:'w', wie plan.fallen meiden): Bauer nach e6, der Springer springt über b5 nach d6; Häufigkeit aus human.json
+test('e-beschleunigter-drache: Falle Loch auf d6 aus dem Plan, im Film, gesund, Häufigkeit aus human.json',()=>{
+ const H=lies('human.json'),T=K.teile.find(T=>T.art=='falle'&&T.fuer=='w'),pf=plan.fallen.find(f=>f.art=='meiden');
+ assert.ok(T&&!T.tiefer);assert.equal(T.k,'Das Loch auf d6');
+ const b=P.find(x=>x.falle?.verteidigung===T.verteidigung&&x.falle.fehlzug);assert.equal(b.falle.fehlzug.san,pf.fehler);assert.equal(Ku.epd(b.falle.fehlzug.fen),pf.gestellt.epd);
+ assert.equal(T.verteidigung.s,pf.verteidigung.z[0]);assert.equal(T.gesund,pf.gesund.erfuellt);
+ const h=H[pf.gestellt.epd];assert.equal(T.haeufig.n,h[0]);assert.equal(T.haeufig.stufe,'1400');assert.equal(Math.round(T.haeufig.anteil*100),Math.round(h[1].find(x=>x[0]=='e6')[1]*100));
+ const fb=P.filter(x=>x.k==T.k&&x.zug);assert.deepEqual(fb.map(x=>[x.zug.san,x.m]),[['e6','??'],['Ndb5',''],['Kf8',''],['Nd6','']]);assert.ok(W.k[Ku.epd(fb.at(-1).fen)].cp>=250);
+ // Satz zur Dame nach d2: mehr als jeder vierte (human.json, n ≥ 100), danach Weiß weiter besser
+ const nach=new Chess(b.falle.fehlzug.fen);nach.move('e6');const d2=H[Ku.epd(nach.fen())];assert.ok(d2[0]>=100);const a=d2[1].find(x=>x[0]=='Qd2')[1];assert.ok(a>0.25&&a<1/3);
+ const satz=T.z.filter(x=>typeof x=='string').join(' ');assert.match(satz,/Mehr als jeder vierte.*Dame nach d2/);assert.match(satz,/Falle ist gesund/);
+ // Lehrstelle in der Vertiefung Springer nach c3: q Springer nach f6, Fehlzug e6 mit dem Sprung nach d6
+ const lehr=fragen.find(x=>Ku.epd(x.fen)==pf.gestellt.epd);assert.ok(lehr&&lehr.tiefer);assert.equal(lehr.frage.m,'Nf6');assert.deepEqual(lehr.frage.w.e6[1],'Ndb5 Kf8 Nd6')});
+
+// Tafel am Kern: im Film läge sie vor Minute zwei, darum am Anfang der Vertiefung Bauer nach c4
+test('e-beschleunigter-drache: eine Tafel am Kern, in der Vertiefung, Zahlen aus kurse/stufen.json',async()=>{
+ const stat=P.filter(b=>b.stat),anteil=(r,m)=>r[1].find(x=>x[0]==m)?.[1]??0;assert.equal(stat.length,1);
+ const t=stat[0],r=S.k[t.stat];assert.equal(t.stat,plan.kern);assert.ok(t.tiefer);assert.equal(t.k,'Der Bauer nach c4');assert.deepEqual(t.statStufen,['1400','2500+']);
+ assert.ok(anteil(r['1400'],'Nc3')>0.3&&anteil(r['1400'],'Nc3')<1/3);assert.ok(anteil(r['1400'],'Nxc6')>0.3);
+ assert.equal(r['2500+'][1][0][0],'c4');assert.ok(r['2500+'][0]>=100);
+ const {execFileSync}=await import('node:child_process'),film=new URL('../tools/kurs-film.mjs',import.meta.url).pathname;
+ const quer=JSON.parse(execFileSync(process.execPath,[film,'e-beschleunigter-drache','--plan'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}));
+ // Kernstellung nach 4…g6: letzter Schritt von „Die Antwort auf e4“ ohne Tafelhinweis
+ const kern=quer.zeitleiste.filter(z=>z.k=='Die Antwort auf e4'&&!z.tafel).at(-1);assert.ok(kern.t0<120,'Kern vor Minute zwei: '+kern.t0);assert.ok(!quer.zeitleiste.some(z=>z.stat))});
