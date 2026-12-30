@@ -515,9 +515,19 @@ Falle stellen ersetzt durch 6.Lxc4? bxc4, sechs Abzweigungen S1–S3/W1–W3, da
   Abweichung vom Plan: dxc4 verliert bei Tiefe 24 nichts mehr gegen e6 (Plan Tiefe 22: 0,46), darum e6 ohne „Stockfish zieht vor“.
 - `kurs-pruef`: nur Fehler „Hauptfilm endet vor Zug 30“ und die sechs Hinweise des unfertigen Kurses.
 - Spur-Gate grün (2128 pass, check ok).
-**Nächster Schritt**: e-slawisch R3 – Teile 5–7 mit Falle stellen (`fuer:'b'`, Köder 5…b5, Fehler 6.Lxc4? bxc4 7.Da4, muss genau in der Einstiegsstellung enden; Verteidigung 6.Le2),
-dann 6.Le2 e6 7.0-0, q 7…Lb4 (w Ld6), 8.Dc2 Sbd7 9.a4 q 9…Lb7, 10.axb5 cxb5, 11.e5 q 11…Sd5 (w 0-0, Se4, Sg8), 12.Sxb5 S7b6; Werte vorher mit Tiefe 24 nachrechnen
-(`node /tmp/kbdr/ln.mjs 24 3 "<Zeile>"`). UNFERTIG anpassen (Falle stellen erfüllt dann einen Hinweis).
+**e-slawisch R3 fertig (30.12., Commit `009d894e`)**: Teile 5–7 und Falle stellen.
+- „b5 hält den Bauern“: 5.e4, q 5…b5 (Tiefe 24 −0,02; w Lg4 6.Lxc4 e6 +0,92 „deutlich besser“, w e6 6.Lxc4 +1,53 „klar besser“; kein ok).
+- Falle „Der Läufer schlägt auf c4“ (`fuer:'b'`, gesund, ohne haeufig, im Film): Köder b5, Ratesatz, 6.Lxc4?? (Zeichen laut kurs-pruef), bxc4, 7.Da4 (kein Schach, c6 sperrt),
+  Bilanz „einen Läufer für einen Bauern“ (c6 deckt Sb8, nur c4 fällt; −5,00), Satz 6.Sxb5 cxb5 (−4,89), verteidigung 6.Le2 (−0,05). Endet in der Einstiegsstellung (Test).
+- „Der Läufer nach b4“: 6.Le2 e6 7.0-0, q 7…Lb4 (+0,16; ok Le7 +0,08, a5 0,00, Lb7 −0,01; w Ld6 8.e5 Le7 9.exf6 +6,10), 8.Dc2 Sbd7 9.a4, q 9…Lb7 (+0,28; ok Db6 +0,40;
+  a6 +0,53 nicht als ok), 10.axb5 cxb5.
+- „Der Bauer kommt nach e5“: 11.e5, q 11…Sd5 (+0,25; w 0-0 exf6 +5,54, Se4 Sxe4 Lxe4 Dxe4 +5,71, Sg8 Sxb5 +2,48), 12.Sxb5 (c4 hängt an Le2/Dc2) S7b6 (+0,18, Bauern gleich).
+- Tests: Falle-Test wie Drache, neuer Test der Fragen b5 bis Sd5; UNFERTIG Zug 13, Hinweis „keine Falle, die … stellt“ weg, „Falle … ohne haeufig“ dazu (wiring wie Drache).
+- Spur-Gate grün (2140 pass, check ok). Ausgaben /tmp/kbsl/r3a.out, r3b.out.
+**Nächster Schritt**: e-slawisch R4 – Teile 8–11 laut „KB.5 Schritt 5“: 13.b3, q 13…c3 (ok cxb3), 14.Sd6+ Lxd6 15.exd6 0-0; „Wer deckt h7?“ 16.Sg5, q 16…Sf6
+(w Dxd6?? Dxh7#, Dxg5?? Lxg5; ok g6 prüfen), 17.La3 a5 18.d7, q 18…h6 (w Dxd7? Lxf8); „Der Bauer d7 fällt“ 19.Sf3 … 24.Dxb4 Dxd7 in zwei Schritten, danach
+Stockfish-Strecke 25–30 höchstens ein Schritt (Hauptfilm muss Zug 30 erreichen, h ab Halbzug 41 `E`), Bilanz Minusbauer offen; „Was du mitnimmst“. Werte vorher Tiefe 24
+(`node /tmp/kbdr/ln.mjs 24 3 "<Zeile>"`), dann `kurs-pruef --wert`, UNFERTIG.fehler leer.
 e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort).
 
 **e-beschleunigter-drache R8 fertig (30.12., Commits `c80adf05` und Nachtrag)**: Abzweigungen W2 und W3 (`tiefer`, `art:'abweichung'`, stufe 1600, Herkunft E, keine Zahl). Damit liegen alle sechs Abzweigungen.
