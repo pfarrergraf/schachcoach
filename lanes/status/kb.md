@@ -338,7 +338,7 @@ den Verteidiger f4 ab, danach holt die Dame e5. Zweites Motiv (Fallen und Abzwei
 
 **Teile (Entwurf, je Runde ein bis zwei)**:
 1. Einstieg „Wer steht besser?“ (Ratesatz): Stellung nach 12.Lg3?? h4 (`r1b1k1nr/p1qpppb1/2p5/4P1p1/7p/2N3B1/PPP1QPPP/2KR1B1R w kq - 0 13`,
-   Tiefe 24 −5,13): der Läufer g3 hat kein Feld mehr (f4 deckt g5, h2/f2 eigene Bauern). Dann „Wie es dazu kommt“; Hauptteil mit `s:''`.
+   Tiefe 24 −5,13): der Läufer g3 hat kein Feld mehr (f4 deckt der Bauer g5, h2 und f2 sind eigene Bauern, h4 kostet ihn gegen den Bauern g5). Dann „Wie es dazu kommt“; Hauptteil mit `s:''`.
 2. „Die Antwort auf e4“: q 1…c5, Schritte bis 4.Sxd4, q 4…g6 (m; Läufer nach g7 ohne d6, d5 bleibt in einem Zug möglich). ok Sf6 (Tiefe 22 bester).
 3. „Weiß tauscht auf c6“: 5.Sxc6, q 5…bxc6 (zur Mitte schlagen; w dxc6 mit Damentausch, d-Linie offen, König kann nicht rochieren – mit Tiefe 24 prüfen).
 4. „Der Bauer kommt nach e5“: 6.Sc3 Lg7 7.Ld2 Sf6 8.e5, q 8…Sg8 (ok Sd5 +0,11; w Sh5 → S2, Sg4?? 9.Dxg4 +4,96, Se4? 9.Sxe4 +5,34).
@@ -375,6 +375,9 @@ den Verteidiger f4 ab, danach holt die Dame e5. Zweites Motiv (Fallen und Abzwei
 Nach Zug 8: S3, W1, W2, W3 (Pflicht ≥ 2). Paare: W1/S3 (e5 ungedeckt gegen e5 zu früh genommen), Falle stellen/W2 (der Läufer auf g5 bzw. g3).
 **Offen für die Bauphase**: S1 endet bisher ohne Material (+3,1, König kommt nach Sd6+ nicht mehr zur Rochade): in der Baurunde 8–12 Halbzüge weiter rechnen;
 erreicht die Linie keinen Materialgewinn oder ≥ +300, Ersatz 6.Le3 Db6? (6 % von n 506; 7.Sd5 Da5+ 8.Ld2 Dd8 9.Lc3 +1,36, ebenfalls verlängern).
+Reserve mit Daten, falls S2 oder S3 das Endkriterium nicht erreichen: 6.Sf3 e6? (5.Sc3 Lg7 6.Sf3; 31 % von n 151; 7.Sb5 a6 8.Sd6+ +2,00; Motiv wie die Falle meiden).
+Test: Der Serientest darf die Zuordnung Falle ↔ `plan.fallen` (e-caro-kann-Test Zeile 56 und 70–73: `fehler`, `verteidigung`, `gesund`) für die Falle `fuer:'b'` nicht übernehmen;
+kein gemeinsamer Test und `kurs-pruef` binden Kurs-Fallen an `plan.fallen` (geprüft per grep), darum genügt `wiring`.
 W1 und W3 ebenfalls auf ≥ 100 und +1 Bauer bzw. ≥ 300 verlängern. Endkriterium und Test wie bei e-caro-kann (Endwert aus wert.json, Material).
 Fragen: bei Weiß-Fehlern ist die Strafe ein schwarzer Zug (q W1 9…Lxe5, W2 13…Dxg5+, W3 14…Sg4); bei Schwarz-Fehlern Frage vor dem Fehler aus Sicht
 von Schwarz (S2 und S3 hängen an den Fragen 8…Sg8 und 10…h5 des Hauptwegs, dort Ratesatz „Was, wenn …“; S1 q 5…Lg7, w Sxd4).
