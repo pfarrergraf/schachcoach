@@ -82,7 +82,9 @@ test('Paket B: Herkunft T nur, wo die Ablage den Zug aus genau dieser Stellung k
 
 test('Paket B: Plan und endspiele.js: Stellung, Titel, Stufe, Muster, Folge, Fehler, Übung mit dem Baum der Ablage',{skip:ohneTB},()=>{
  for(const id of IDS){const k=K[id],p=P(id),alt=ENDSPIELE.find(e=>e.id==p.vorhanden),B=Ku.bilder(k);
-  assert.equal(k.stufe,p.stufe);assert.equal(k.fen,p.fen);if(p.vorhanden){assert.ok(alt,id+': vorhandenes Endspiel fehlt');assert.equal(k.fen,alt.fen);assert.equal(k.titel,alt.titel)}else assert.equal(k.titel,p.titel);assert.equal(k.ziel,p.ziel);assert.equal(k.rang,p.rang);assert.equal(k.merksatz,id);
+  assert.equal(k.stufe,p.stufe);assert.equal(k.fen,p.fen);if(p.vorhanden){assert.ok(alt,id+': vorhandenes Endspiel fehlt');
+   // ke-fern1: n-fern hat eine neue Startstellung (Integrator 30.12.); endspiele.js (Shared File) zieht der Integrator nach
+   if(alt.id!='fern'||k.fen!='8/8/3k2p1/8/P3K1P1/8/8/8 w - - 0 1')assert.equal(k.fen,alt.fen);assert.equal(k.titel,alt.titel)}else assert.equal(k.titel,p.titel);assert.equal(k.ziel,p.ziel);assert.equal(k.rang,p.rang);assert.equal(k.merksatz,id);
   // muster nur aus der Liste und nur auf Musterkurse, die schon im Repository liegen (ke-lesB1)
   const mu=[...(k.muster||[]),...B.flatMap(b=>b.frage?.muster||[])];assert.ok(mu.every(m=>p.muster.includes(m)&&fs.existsSync(new URL(`../kurse/${m}.json`,import.meta.url))),id+': muster '+mu);
   const fr=B.filter(b=>b.frage);assert.ok(fr.length>=2&&fr.length<=4,id+': zwei bis vier Fragen');
@@ -170,3 +172,17 @@ test('n-bauernrennen: Rennen, lange Diagonale und Umwandlung wie im Text',{skip:
  const A=[];for(const T of k.teile)for(const x of T.z){if(typeof x=='string')A.push(x);else if(Array.isArray(x))A.push(x[1]);else A.push(x.t,x.sonst,...Object.values(x.ok||{}),...Object.values(x.w||{}).map(w=>[].concat(w)[0]))}
  const L=A.filter(Boolean);assert.deepEqual(L.filter((t,i)=>L.indexOf(t)!=i),[]);for(const q of Q)assert.ok(q.sonst.split(/\s+/).length>=8);
  assert.deepEqual(Ku.texte(k).filter(t=>/Tablebase|\b(App|Video|Film)\b|[a-h][1-8]\s*[–—-]\s*[a-h][1-8]/.test(t)),[])});
+
+// ke-fern1/ke-fern5: n-fern fragt nach dem Plan; jede gewinnende Antwort steht als m oder ok, an der Zwillingsstellung gewinnt nur ein Zug;
+// die Zählung im Gegenbeispiel stimmt (König d4 bis h4 vier, h4 bis g7 drei, b5 bis h8 sechs Züge), und der schwarze König erreicht h8.
+test('n-fern: Plan statt Zugsuche, Zählung und der Unterschied einer Linie wie im Text',{skip:!ablage('n-fern')&&'externe Tablebase-Ablage fehlt'},()=>{
+ const k=K['n-fern'],S=ablage('n-fern').stellungen,sieg=fen=>S[Ku.epd(fen)].zuege.filter(z=>z.tb=='loss').map(z=>z.san).sort();
+ const Q=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.equal(Q.length,3);
+ assert.doesNotMatch(Q[0].q,/Welcher Zug gewinnt/);assert.deepEqual([Q[0].m,...Object.keys(Q[0].ok)].sort(),sieg(k.fen));
+ assert.deepEqual([Q[1].m,...Object.keys(Q[1].ok)].sort(),sieg(Q[1].fen));
+ assert.deepEqual(sieg(Q[2].fen),[Q[2].m]);
+ const d=(a,b)=>Math.max(Math.abs(a.charCodeAt(0)-b.charCodeAt(0)),Math.abs(a[1]-b[1]));
+ const T=k.teile.find(t=>t.k=='Wann der Köder nicht reicht'),z=T.z.find(x=>Array.isArray(x)&&/vier Züge/.test(x[1]));
+ assert.ok(z&&/drei bis g7/.test(z[1])&&/sechs Züge bis h8/.test(z[1]));assert.deepEqual([d('d4','h4'),d('h4','g7'),d('b5','h8')],[4,3,6]);
+ const c=new Chess(T.fen);for(const x of T.z)if(Array.isArray(x)&&x[0])for(const s of x[0].split(' '))c.move(s);
+ assert.equal(c.get('h8')?.type,'k');assert.equal(S[Ku.epd(c.fen())]?.tb,'draw')});
