@@ -255,7 +255,7 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12.: Neuer Kurs auf main ohne Merkspruch und Index-Eintrag: n-dame-spiess (ke, Rang 32, Seite Weiß).
-- Sachkern (ke): Diagonalschach zwingt den König vor seiner Dame zum Weichen, dann fällt die Dame; ein Bauernzug davor verpasst den Gewinn. Vorschlag „Erst den König jagen, dann die Dame schlagen.“ nicht übernommen (Anfang „Erst“ wie sieben vorhandene Sprüche, „jagen“ falsch: es ist ein einziges Schach). Eingetragen: „Der Bauer wartet: Diagonalschach, dann fällt die Dame hinter seinem König.“ (11 Wörter; Abstand zu n-turm-spiess und m-spiess gewahrt).
-- Index neu erzeugt; nur diese Zeile übernommen (Stand entwurf, 11 Schritte), e-slawisch-Zeile wieder entfernt (harte Fehler, kb baut). Kein Test erwartete den Spruch als fehlend.
-Bereit ist 2a9aa2eb. Das Spur-Gate ist grün (2146 Tests, 0 fail, 2 skip; check ok). Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
+30.12.: Neuer Kurs auf main ohne Merkspruch und Index-Eintrag: n-kurze-seite (ke, Rang 35, Seite Schwarz, Remiskurs).
+- Sachkern (ke): Der König verteidigt auf der kurzen Seite des Bauern, der Turm gibt von der langen Seite mit Abstand seitliche Schachs. Vorschlag „König kurz, Turm mit Weite: Schachs von der langen Seite.“ nicht übernommen: Der Anfang „König“ steht schon bei zwei Sprüchen, und es bleibt offen, wessen König gemeint ist. Eingetragen: „Dein König zur kurzen Seite, von der langen Seite Turmschachs mit Abstand.“ (12 Wörter).
+- Index neu erzeugt, nur diese Zeile übernommen (entwurf, 13 Schritte). Die Zeile e-slawisch wieder entfernt (ein harter Fehler: Hauptfilm endet bei Zug 13; kb baut). Kein Test erwartete den Spruch als fehlend.
+Bereit ist 1c51a826. Das Spur-Gate ist grün (2153 Tests, 0 fail, 3 skip; check ok). Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
