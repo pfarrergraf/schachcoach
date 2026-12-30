@@ -175,7 +175,10 @@ ohne belegte Partie; Falle ohne `haeufig`; Falle mit `haeufig.n` ab 100 ohne `an
 weniger als drei Eröffnungen in `in` oder einer Kennung in `in`, die es weder als Kurs noch in `kurse/plan/eroeffnungen.json` (Kurse und Kandidaten)
 oder `linien.json` (System `<id>` als `e-<id>`) gibt; eine geplante Eröffnung ohne Kurs ist erlaubt (Info des Werkzeugs, kein Hinweis; der Abspieler
 zeigt sie als Text statt als Link, `inKurse(M, kurse)`); `muster`-Verweis auf eine Kennung ohne Musterkurs; `stat` ohne Eintrag
-in `kurse/stufen.json`; `stat`-Stufe, die `kurse/stufen.json` nicht kennt; Kapitel mit mehr als einer Frage vor dem ersten Zug.
+in `kurse/stufen.json`; `stat`-Stufe, die `kurse/stufen.json` nicht kennt; Kapitel mit mehr als einer Frage vor dem ersten Zug. Seit KU.9f: mehr als zwei Statistik-Schritte
+im Hauptfilm (Nebenteile zählen nicht); Tafel, deren Stufen (die gewählten `stufen`, sonst alle) alle unter 100 Partien liegen oder keinen Zug zeigen;
+die Wörter „nicht erfasst“, „zu wenig Partien“, „in deinen Partien“ in einem gesprochenen Feld (`texte(K)`, Groß/klein egal; die Statistik stammt
+nie aus den eigenen Partien, fehlende Zahlen zeigt die Tafel selbst); Merkspruch mit mehr als zwölf Wörtern (Striche zählen nicht).
 
 **Hinweise der Gegenlesung** (`regeln(K, {plan, linien})`, Integrator 30.12.; nie Fehler, auch nicht bei `geprueft`, ändern den Stand im Index nicht;
 das Werkzeug zeigt sie als `Hinweis (Lesung)`): (a) deutsche Kurznotation in einem Satz aus `texte(K)` (`Lxg5`, `Ke3`, `Dc2+`, `e8=D`; `deutsch(t)`;

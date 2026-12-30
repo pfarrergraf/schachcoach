@@ -72,6 +72,27 @@ test('Statistik-Schritt: stufen (höchstens drei) als statStufen in bilder (KU.9
  K.teile[4].z[0].stufen=['1400','3000'];assert.deepEqual(stF(pe(K)),[]);assert.deepEqual(stH(hw(K)),['Schritt 16: stat-Stufe 3000 fehlt in kurse/stufen.json']);
  assert.deepEqual(stH(Ku.hinweise(K,{sprueche,kurse})),[],'ohne stufen.json kein Urteil')});
 
+test('Hinweise KU.9f: Statistik im Hauptfilm, Tafel unter n = 100, Datenwörter, Merkspruch',()=>{const nur=(re,K,o)=>(o?Ku.hinweise(K,o):hw(K)).filter(h=>re.test(h));
+ // höchstens zwei {stat} im Hauptfilm; die Tafel in der Falle (Nebenteil) zählt nicht
+ let K=kopie(E);K.teile[0].z.push({stat:true},{stat:true});assert.deepEqual(nur(/Hauptfilm/,K),[]);
+ K.teile[0].z.push({stat:true});assert.deepEqual(nur(/Hauptfilm/,K),['Hauptfilm: 3 Statistik-Schritte (höchstens zwei)']);
+ // Tafel: gewählte Stufen alle unter 100 (1600 n 64, GM n 40) → Hinweis; eine Stufe darüber genügt; ohne Wahl zählen alle Stufen
+ const tf=/Tafel ohne Stufe/;K=kopie(E);assert.deepEqual(nur(tf,K),[]);
+ K.teile[4].z[0].stufen=['1600','GM'];assert.deepEqual(nur(tf,K),['Schritt 16: Tafel ohne Stufe mit mindestens 100 Partien']);
+ K.teile[4].z[0].stufen=['1600','1400'];assert.deepEqual(nur(tf,K),[]);
+ K=kopie(E);const ep=Ku.bilder(K).find(b=>b.stat).stat,S=kopie(stufen);for(const k in S.k[ep])S.k[ep][k]=[99];assert.deepEqual(nur(tf,K,{sprueche,stufen:S,kurse}),['Schritt 16: Tafel ohne Stufe mit mindestens 100 Partien']);
+ assert.deepEqual(nur(tf,K,{sprueche,kurse}),[],'ohne stufen.json kein Urteil');
+ // Wörter über fehlende oder eigene Daten in gesprochenen Feldern (Satz, Statistik-Text, Frage), Groß/klein egal; Quellen sind nicht gesprochen
+ const dw=/\(gesprochen\)/;K=kopie(E);K.teile[0].z.push('Das kommt in deinen Partien oft vor.');K.teile[4].z[0].text='Zu wenig  Partien für eine Zahl.';
+ const fr=K.teile[1].z.find(Ku.istFrage);fr.h='Dieser Zug ist nicht erfasst.';K.quellen.push({k:'x',art:'buch',text:'nicht erfasst'});
+ const D=nur(dw,K);assert.equal(D.length,3,JSON.stringify(D));hat(D,/^„in deinen Partien“/);hat(D,/^„Zu wenig {2}Partien“/);hat(D,/^„nicht erfasst“ in „Dieser Zug/);
+ K=kopie(E);K.teile[0].z.push('In deiner Partie zählt nur der Plan.');assert.deepEqual(nur(dw,K),[]);
+ // Merkspruch: höchstens zwölf Wörter, Gedankenstrich zählt nicht
+ const mk=/Merkspruch mit/,sp=t=>({...sprueche,'probe-e':{text:t,fuer:'probe-e'}});K=kopie(E);
+ assert.deepEqual(nur(mk,K,{sprueche:sp('eins zwei drei vier fünf sechs sieben acht neun zehn elf – zwölf.')}),[]);
+ assert.deepEqual(nur(mk,K,{sprueche:sp('eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn.')}),['Merkspruch mit 13 Wörtern (höchstens zwölf)']);
+ K.merksatz='Ein alter Satz im Kurs mit viel zu vielen Wörtern für einen kurzen Merkspruch.';hat(nur(mk,K),/Merkspruch mit 14 Wörtern/)});
+
 test('Falle: anteil ab n = 100 optional, wenn kurse/stufen.json den Fehlzug nicht ausweist (KU.9d)',()=>{const ohne=x=>x.filter(t=>/haeufig ohne anteil/.test(t));
  // 2000: n 180, b6 steht nicht in der Liste (unter der Zählschwelle) → kein Fehler, kein Hinweis
  let K=kopie(E);K.teile[4].haeufig={n:180,stufe:2000};assert.deepEqual(pe(K),[]);assert.deepEqual(ohne(hw(K)),[]);

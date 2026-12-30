@@ -900,7 +900,7 @@ Nicht: Dateien von st, `folgen.js`, `zeigen.js`, `board.js` (nur lesen und benut
   mit Sprung in den Musterkurs und zurück, gemischte Übung „Geht das hier?“ (Ja/Nein, dann Zug; Ergebnis je Muster im Stand der App, falsche kommen früher wieder), Merkspruch als
   Schlusstafel und auf der Karte. Sichtprüfung dieser Teile in `tests/kurse-sicht.mjs` (Tafel bei 390×800 ohne Scrollen neben dem Brett lesbar).
 
-- [ ] KU.9 **Aus `PILOT OK` (KAI 30.12. 03:37), in dieser Reihenfolge, nach je einem Punkt `ready`:** (a) **Brett springt nicht:** Bei offener Frage bleibt der Platz der Bewertungsleiste frei
+- [x] KU.9 **Aus `PILOT OK` (KAI 30.12. 03:37), in dieser Reihenfolge, nach je einem Punkt `ready`:** (a) **Brett springt nicht:** Bei offener Frage bleibt der Platz der Bewertungsleiste frei
   (leer, neutral), das Brett behält seine Größe (heute 382 → 412 → 382 Pixel bei 412×790). Sichttest misst die Brettbreite vor, in und nach der Frage. (b) **Merkspruch als Schlusskarte** über den
   Knöpfen „Noch einmal / Selbst üben / Fertig“, mit dem Brett der letzten Stellung, gesprochen wie jeder Satz; damit endet auch ein Kurs mit `tiefer`-Schlussteil nicht mit einem Zug. (c) Wahl vor
   einer Vertiefung **je Teil** merken, nicht für alle `tiefer`-Teile (Wunsch kb). (d) `haeufig.anteil` optional, wenn der Fehlzug unter der Zählschwelle liegt (Wunsch kb). (e) `{stat}`-Schritt darf
