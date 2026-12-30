@@ -95,16 +95,16 @@ Eröffnungen: e-italienisch; e-caro-kann; e-london; Damengambit.
 Zeichen: König hinter eigenen Bauern; Turm oder Dame mit Zugang zur letzten Reihe.
 
 - luft: Kein nutzbares Fluchtfeld
-- zugang: Eindringfeld erreichbar; Zwischenstellungen prüfen
+- zugang: Schlagen und Dazwischenziehen widerlegen den Einbruch nicht
 
 Eröffnungen: e-caro-kann; e-slawisch; e-spanisch; e-caro-vorstoss; e-beschleunigter-drache.
 
 ### 3. Überlastung (m-ueberlastung)
 
-Zeichen: Eine Figur erfüllt mehrere Deckungsaufgaben; Matt- oder Materialdrohung bindet den Verteidiger.
+Zeichen: Ein Stein erfüllt mehrere Deckungsaufgaben; Matt- oder Materialdrohung bindet den Verteidiger.
 
-- aufgaben: Zwei nicht gleichzeitig erfüllbare Aufgaben
-- reihenfolge: Kein Gegenschach zwischen den Drohungen
+- aufgaben: Beide Aufgaben des Verteidigers benennen
+- reihenfolge: Rücknahme, Ablehnung und wirksame Zwischenzüge prüfen
 
 Eröffnungen: e-london; e-italienisch; e-slawisch; e-caro-kann.
 
@@ -421,8 +421,9 @@ Nur Stammdaten und Züge übernommen, keine fremden Kommentare.
 
 Je Muster mindestens zwei Stellungen, in denen der Schlüsselzug geht, und zwei ähnliche, in denen er nicht geht,
 aus mindestens drei Eröffnungen. Gleiche Schwellen und Rechnung wie im Pilot (Tiefe 26, MultiPV 3, Werte aus Weißsicht).
-Jedes Gegenbeispiel ändert genau eine Zugentscheidung seines Partners, ein Stein steht anders,
-und nennt die verletzte Bedingung; höchstens zwei Gegenbeispiele je Bedingung.
+Jedes Gegenbeispiel ändert genau eine Zugentscheidung seines Partners und nennt die verletzte Bedingung.
+Beim Paar grundreihe-drache-zweite-rb3 bleibt dabei zusätzlich der weiße Bauer auf c2 stehen;
+dies ist keine reine Steinversetzung. Die übrigen Paare versetzen einen Stein ohne Materialänderung; höchstens zwei Gegenbeispiele je Bedingung.
 Ein Gegenbeispiel verliert mindestens 1,50 gegenüber dem besten Zug und gewinnt selbst nicht mehr klar (unter 2,00 für die ziehende Seite).
 Setzt der Schlüsselzug sofort matt, bleibt die Rechnung nach dem Zug leer; Wert und Folge stammen aus der Rechnung davor.
 Der Mechanismus der Bedingung ist geprüft: am Brett nach dem Schlüsselzug oder als bester Gegenzug der Rechnung.
@@ -432,6 +433,8 @@ fehlt dort eine legale Ablehnung, muss die Suchvorlage sie ausdrücklich nennen.
 bleibt unbeschränkt und bestimmt die beste Verteidigung über alle Züge. Ersatzdeckung zählt nur mit legaler Rücknahme
 auf jeden billigeren Schlag des Ziels; die Zugfolge und der gerechnete Abstand entscheiden über das Urteil.
 In der JSON heißen die Felder `zug`, `zugwert` und `zugwertAus`; im Pilot `opfer`, `opferwert` und `opferwertAus`.
+Die gezeigten Folgen enden beim Motivgewinn beziehungsweise seiner Widerlegung.
+Die vollständigen Enginevarianten bleiben als Rechnungsbelege erhalten; spätere Züge darin sind keine Lehrfolge.
 Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über Häufigkeit.
 
 ### 1. Gabel (m-gabel)

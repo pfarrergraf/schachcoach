@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pruefeMuster3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, spiele, MUSTER3, STELLEN3} from '../tools/kurs-muster.mjs';
+import {pruefeMuster3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, spiele, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('../kurse/plan/muster.json', import.meta.url), 'utf8'));
 const geliefert = plan.muster.filter(x => MUSTER3[x.id] && x.geht);
@@ -283,4 +283,41 @@ test('MU.3 Ablenkung: drei Eröffnungen; Annahme, Ablehnung und Ersatzdeckung be
   bad(p => {p.geht[0].rechnung.zweige[0].s = ['a3', 'a6'];});
   bad(p => {p.geht[0].rechnung.zweige.push(p.geht[0].rechnung.zweige[0]);});
   bad(p => {for (const s of p.gehtNicht) s.fehlt = s.fehlt === 'zwang' ? 'ersatz' : 'zwang';});
+});
+
+
+test('MU Gegenlesung: gesprochene Felder enthalten Klartext und je Satz einen Gedanken', () => {
+  for (const p of geliefert) for (const s of [...p.geht, ...p.gehtNicht]) {
+    assert.deepEqual(redaktion3(s.warum), [], s.id);
+  }
+  for (const text of ['Nach Rxd1 flieht der König.', 'Da4+ trifft nur den König.', 'Nach Txd4 fällt der Bauer.', 'Es folgt axb5.', 'Dann 0-0.']) {
+    assert.ok(redaktion3(text).includes('Zugschrift im gesprochenen Feld'), text);
+  }
+  assert.ok(redaktion3('Ein Gedanke; ein zweiter Gedanke.').length);
+  assert.deepEqual(redaktion3('Der Turm auf d4 fällt. Der König flieht nach f2.'), []);
+});
+
+test('MU Gegenlesung: Inventarvergleich erkennt auch den stehen gebliebenen Bauern', () => {
+  const abweichend = [];
+  for (const p of geliefert) for (const s of p.gehtNicht) {
+    const ja = p.geht.find(y => y.id === s.paar);
+    if (!paarinventar3(s.fen, ja.fen)) abweichend.push(s.id);
+  }
+  assert.deepEqual(abweichend, ['grundreihe-drache-zweite-rb3']);
+});
+
+test('MU Gegenlesung: Lehrfolgen enden vor den beanstandeten späteren Fehlern', () => {
+  const stellen = geliefert.flatMap(p => [...p.geht, ...p.gehtNicht]);
+  const hole = id => stellen.find(s => s.id === id);
+  assert.deepEqual(hole('ueberlastung-slawisch').folge, ['Bxa5', 'Nxg3', 'hxg3']);
+  assert.deepEqual(hole('gabel-damengambit-d4').folge, ['Qa4+', 'b5', 'Qd1']);
+  for (const s of stellen.filter(x => STELLEN3.find(y => y.id === x.id)?.bis)) {
+    const quelle = STELLEN3.find(y => y.id === s.id);
+    assert.equal(s.folge.length, quelle.bis);
+    assert.deepEqual(s.folge, [s.m, ...s.rechnung.zug.varianten[0].folge].slice(0, quelle.bis));
+    // Die Rechnung bleibt als vollständiger Beleg erhalten.
+    assert.ok(s.rechnung.zug.varianten[0].folge.length >= s.folge.length);
+  }
+  assert.match(hole('grundreihe-drache-zweite-rb3').warum, /Fluchtfelder/);
+  assert.doesNotMatch(hole('gabel-damengambit-d4').warum, /nur den König/);
 });
