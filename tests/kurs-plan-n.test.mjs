@@ -201,11 +201,16 @@ test('KN.1 drittes Paket: Umwandlungsfeld gedeckt und Abtausch ins Bauernendspie
   assert.ok(c.isAttacked('d8','w'),id);
   c.move('d8=Q+');assert.ok(c.isCheck(),id);
  }
- for(const [id,zug] of [['turm-abtausch-freibauer','Rxd8+'],['damentausch-freibauer','Qxd8+']]){
-  const c=new Chess(plan.find(e=>e.id===`n-${id}`).fen);
-  c.move(zug);c.move('Kxd8');c.move('e7+');
-  assert.ok(c.isCheck(),id);
-  assert.deepEqual(c.board().flat().filter(Boolean).map(p=>p.type).sort(),['k','k','p'],id);
+ {const c=new Chess(plan.find(e=>e.id==='n-damentausch-freibauer').fen);
+  c.move('Qxd8+');c.move('Kxd8');c.move('e7+');
+  assert.ok(c.isCheck());
+  assert.deepEqual(c.board().flat().filter(Boolean).map(p=>p.type).sort(),['k','k','p']);
+ }
+ // Turmtausch ohne Schach; danach König gegen König und b-Bauer.
+ {const c=new Chess(plan.find(e=>e.id==='n-turm-abtausch-freibauer').fen);
+  c.move('Rxd8');assert.ok(!c.isCheck());c.move('Kxd8');
+  assert.deepEqual(c.board().flat().filter(Boolean).map(p=>p.type).sort(),['k','k','p']);
+  assert.ok(c.moves().includes('b5'));
  }
 });
 

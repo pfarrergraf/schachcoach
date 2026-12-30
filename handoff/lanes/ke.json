@@ -1,10 +1,11 @@
 {
   "lane": "ke",
-  "ready": null,
+  "ready": "cd20e4ca0be5cccd2ea133d58174471db6c63a4f",
   "done": false,
   "waits_on": [],
   "questions": [],
   "wiring": [
+    "n-turm-abtausch-freibauer neue Startstellung (ke-abtausch13): bereit-Kopf enthält b65ac730 = Inhalt von kn 825e631f (Cherry-pick, identisch mit handoff/lanes/kn-abtausch.patch; 825e631f ist KEIN Vorfahr, kn-Übergabedateien unverändert) und cd20e4ca (Kursumbau). Integrator: handoff/lanes/kn-abtausch.patch kann danach weg; kn darf 825e631f/f96135ec nicht erneut übernehmen. Keine Shared Files. Nachvertonung: alle Sätze des Kurses sind neu (Teile 1 bis 3, Was du mitnimmst, Bis zum Matt); Kurzfassung [1,2,4] (Vor dem Tausch rechnen, Der König geht vor den Bauern, Was du mitnimmst). Merkspruch-Sachkern unverändert: Tausch die Türme erst, wenn dein König danach dem Bauern den Weg bahnt.",
     "n-fern (cb098618): kurzfassung [1,2,5,7] wie ke-fernkurz9; kf kann n-fern quer und hoch neu bauen.",
     "n-philidor (66434665 + c6e327b1), keine Shared Files. Geänderte Sätze für die Stimme: Schritt 4 Antwort »Nach a1, weit hinter den weißen König. Von dort drohen Schachs von hinten. So hältst du remis.« · Schritt 5 »Weiß rückt mit dem König nach d6. Jetzt droht Matt mit dem Turm auf h8.« · Frage 6 »Weiß droht Matt auf h8. Wie kommst du ihm zuvor?« · Antwort 6 »Schach von hinten. Der König muss erst ausweichen, für das Matt bleibt keine Zeit. Das hält remis.« · ok Ra6+, sonst (Frage 6), ok Rc3 und Rf3 (Frage 2). Kurzfassung unverändert.",
     "n-springergabel-turm (0246f3571f + 45cfdb4d40), keine Shared Files außer dem KE.6-Haken in TASKS.md: kurse/n-springergabel-turm.json + .wert.json, tests/kurse-serie-b.test.mjs (IDS + eigener Test). Integrator: kurse/index.json als Entwurf (node tools/kurs-pruef.mjs n-springergabel-turm --index); Merkspruch n-springergabel-turm fehlt noch in kurse/merksprueche.json (Spruch-Paket).",
@@ -47,10 +48,10 @@
     "n-turm-aktiver-koenig (Runde 55): neuer Entwurf, 22 Schritte, zwei Kartenfragen, 66 Tablebase-Werte, vollständiger Übungsbaum mit 338 Stellungen. Integrator: einen Merkspruch nach Sachkern unter Sprüche im Status schreiben, danach kurse/index.json als Entwurf ergänzen (je ein Eintrag). Keine Shared Files geändert. Browserdurchsicht auf 8995 zweimal an Socket-EPERM gescheitert; Gate-Ergebnis im Status. Für Nachvertonung alle Texte dieses neuen Kurses einsammeln. Eigene Tests 23/23 ohne Skip und check grün; volles Gate 177/194, 17 fremde unveränderte Dateien rot, Sandboxursachen separat bestätigt. Runner: volles Gate außerhalb der Sandbox ausführen.",
     "Runde 56: n-turm-abschneiden (Rang 17) als Entwurf fertig, keine Shared Files geändert. Integrator: Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md ergänzen (1 Eintrag), danach kurse/index.json als Entwurf ergänzen (1 Eintrag). 17 Schritte, zwei Kartenfragen, 58 Tablebase-Werte, kompletter Offline-Übungsbaum mit 292 Verteidigungsstellungen. Keine Live-Aufrufe. Browserdurchsicht auf 8995 zweimal durch Socket-EPERM blockiert. Eigene Paket-B-Prüfung 24/24 ohne Skip, check grün; finales volles Gate 177/194 Dateien, 17 fremde unveränderte Dateien rot, darunter separat bestätigte Sandboxursachen (SpawnSync EPERM, uv-Cache schreibgeschützt). Runner: volles Gate außerhalb der Sandbox prüfen; Einzelheiten/Logs im Status."
   ],
-  "next": "Neue Antwort zu ke-abtausch13 prüfen: lokaler Merge 825e631f kollidierte zuvor in handoff/lanes/kn.json und lanes/status/kn.md und wurde abgebrochen. Ohne neue Freigabe nicht erneut versuchen. Liegt die neue Startstellung in kurse/plan/endspiele.json auf main, n-turm-abtausch-freibauer vorrangig umbauen. n-turm-abschneiden ist als Entwurf übergeben; nachrangig n-turm-siebte-reihe (Rang 19) aus vorhandenen KN.6-Offline-Belegen bauen. n-turm-spiess und n-turm-bauer warten für die Matt-Vertiefung auf KU/KN (wiring Runde 53); keine halbe Textscheibe. Neue Lesebefunde gehen vor neuen Kursen. Keine Live-Aufrufe.",
+  "next": "n-turm-siebte-reihe (Rang 19) aus den vorhandenen KN.6-Offline-Belegen bauen (Absicht/Hoffnung vorher notieren). n-turm-spiess und n-turm-bauer warten für die Matt-Vertiefung auf KU/KN (wiring Runde 53); keine halbe Textscheibe. Neue Lesebefunde gehen vor neuen Kursen. Keine Live-Aufrufe.",
   "round": {
-    "turns": 31,
-    "minutes": 14,
-    "account": "x2"
+    "turns": 30,
+    "minutes": 25,
+    "account": "c3"
   }
 }
