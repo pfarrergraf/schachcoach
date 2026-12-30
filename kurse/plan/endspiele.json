@@ -2393,7 +2393,7 @@
     "rang": 9,
     "gruppe": "bauernendspiele",
     "titel": "Der entfernte Freibauer",
-    "fen": "8/5p2/5k2/P7/5K2/5P2/8/8 w - - 0 1",
+    "fen": "8/8/3k2p1/8/P3K1P1/8/8/8 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
     "vorhanden": "fern",
@@ -2412,73 +2412,173 @@
     "urteil": {
       "tb": "win",
       "dtz": 1,
-      "dtm": 21,
+      "dtm": 29,
       "sicht": "am-zug",
       "quelle": {
         "art": "tablebase",
-        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F5p2%2F5k2%2FP7%2F5K2%2F5P2%2F8%2F8%20w%20-%20-%200%201",
-        "stand": "2026-12-30T01:42:03.518Z",
-        "sha256": "89ba68b9a8fcbc208bacee346c7e94939aa706611d3e836ed639cbfe00da61b4"
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F3k2p1%2F8%2FP3K1P1%2F8%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T05:49:17.065Z",
+        "sha256": "13fd0f8dd114b8cabc7993ea6bdd25b2c26d9cec647239dbd8d671ff2e5d3c25"
       }
     },
     "plan": [
-      "a6",
-      "a7",
-      "a8=Q"
+      "a5",
+      "Kf4",
+      "Kg5",
+      "Kxg6"
     ],
     "folge": [
-      "a6",
-      "Ke6",
-      "a7",
-      "Kd5",
-      "a8=Q+"
+      "a5",
+      "Kc5",
+      "Kf4",
+      "Kb5",
+      "Kg5",
+      "Kxa5",
+      "Kxg6",
+      "Ka4",
+      "g5",
+      "Ka3",
+      "Kf5",
+      "Ka2",
+      "g6",
+      "Kb1",
+      "g7",
+      "Kc2",
+      "g8=Q"
     ],
     "ende": "umwandlung",
     "bisMatt": [
-      "Kc4",
-      "Ke3",
-      "Kc5",
-      "Qd8",
-      "Kc4",
-      "Qd6",
+      "Kd3",
+      "Ke5",
       "Kc3",
-      "Qc5+",
+      "Ke4",
+      "Kc2",
+      "Kd4",
       "Kb2",
-      "Kd2",
+      "Kc4",
       "Kb1",
-      "Kc3",
-      "Ka1",
       "Kb3",
+      "Kc1",
+      "Qd5",
       "Kb1",
-      "Qg1#"
+      "Qd1#"
     ],
     "fehler": [
       {
-        "fen": "8/P4p2/1k6/8/7K/5P2/8/8 w - - 5 5",
+        "fen": "8/8/3k4/5KP1/8/8/8/8 w - - 3 8",
         "vor": [
-          "a6",
-          "Ke6",
-          "a7",
-          "Kd6",
-          "Kg4",
+          "a5",
           "Kc6",
-          "Kh4",
-          "Kb6"
+          "Kd4",
+          "Kb5",
+          "g5",
+          "Kxa5",
+          "Ke5",
+          "Kb5",
+          "Kf6",
+          "Kc6",
+          "Kxg6",
+          "Kd7",
+          "Kf5",
+          "Kd6"
         ],
-        "m": "Kh5",
+        "m": "Kf4",
         "tb": "draw",
         "widerlegung": [
-          "Kxa7",
-          "f4",
-          "Kb6",
-          "f5"
+          "Ke6",
+          "g6",
+          "Kf6",
+          "g7"
         ],
         "ende": "tablebase",
         "quelle": {
           "art": "tablebase",
-          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F5p2%2F1k6%2F5P1K%2F8%2F8%2F8%2F8%20b%20-%20-%200%201",
-          "stand": "2026-12-30T03:22:36.126Z",
-          "sha256": "ef1ba410306cacf8c2f1b71ba743ab3ef2c06e1a06cd515fe32fe9dbef75989a"
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F6P1%2F5k2%2F8%2F5K2%2F8%2F8%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T06:33:48.497Z",
+          "sha256": "9112e1785b952a92716a843b91321b84ea364a3426cec29c5b6c61ed1b5ff10a"
+        }
+      }
+    ],
+    "vergleich": [
+      {
+        "fen": "8/8/2k5/8/1P1K3p/7P/8/8 w - - 0 1",
+        "tb": "draw",
+        "dtz": 0,
+        "dtm": 0,
+        "folge": [
+          "b5+",
+          "Kxb5",
+          "Ke4",
+          "Kc6",
+          "Kf4",
+          "Kd7",
+          "Kg4",
+          "Ke7",
+          "Kxh4",
+          "Kf7",
+          "Kg5",
+          "Kg8",
+          "Kh6",
+          "Kh8"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F2k5%2F8%2F1P1K3p%2F7P%2F8%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T06:27:17.157Z",
+          "sha256": "730276f5ec05fee671cc1faabc18b21a0a264db1c55d3dd312d0248e6f45a9b4"
+        },
+        "schluss": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=7k%2F8%2F7K%2F8%2F8%2F7P%2F8%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T06:27:24.044Z",
+          "sha256": "024d18cee80847c565ae25cad6e5f0f3ab9730f3d8f9c83503ee18ad1fab374a"
+        }
+      },
+      {
+        "fen": "8/8/2k5/8/1P1K2p1/6P1/8/8 w - - 0 1",
+        "tb": "win",
+        "dtz": 1,
+        "dtm": 37,
+        "folge": [
+          "b5+",
+          "Kxb5",
+          "Ke4",
+          "Kc4",
+          "Kf4",
+          "Kd5",
+          "Kxg4",
+          "Ke6",
+          "Kg5",
+          "Kf7",
+          "Kh6",
+          "Ke6",
+          "g4",
+          "Kf7",
+          "g5",
+          "Kg8",
+          "Kg6",
+          "Kf8",
+          "Kh7",
+          "Ke7",
+          "g6",
+          "Kd6",
+          "g7",
+          "Kc5",
+          "g8=Q"
+        ],
+        "ende": "umwandlung",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F2k5%2F8%2F1P1K2p1%2F6P1%2F8%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T06:27:29.336Z",
+          "sha256": "d5fddf7d04c29f8d62aeb672bae25bca5ec1cbe3cd81e07263c615c6658584d3"
+        },
+        "schluss": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=6Q1%2F7K%2F8%2F2k5%2F8%2F8%2F8%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T06:33:49.017Z",
+          "sha256": "78ca8e30874afe16bf1021500dd8e22ca3e40f0f945361cdb63e477531196783"
         }
       }
     ]
@@ -4062,7 +4162,89 @@
         "stand": "2026-12-30T02:01:22.173Z",
         "sha256": "738da0617760d562758e42c421bc55de604ea1e6a9289f1b8853259f0371bc7c"
       }
-    }
+    },
+    "plan": [
+      "Rd1"
+    ],
+    "folge": [
+      "Rd1",
+      "Rh5+",
+      "Kf6",
+      "Rh6+",
+      "Kf7",
+      "Rh7+",
+      "Kg6",
+      "Rh2",
+      "e6",
+      "Re2",
+      "Kf7",
+      "Rf2+",
+      "Ke8",
+      "Ra2",
+      "e7",
+      "Rf2",
+      "Rc1+",
+      "Kb7",
+      "Rc4",
+      "Kb6",
+      "Kd7",
+      "Rd2+",
+      "Ke6",
+      "Rg2",
+      "e8=Q"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Re2+",
+      "Kd7",
+      "Rxe8",
+      "Kxe8",
+      "Kb5",
+      "Rc1",
+      "Kb4",
+      "Kd7",
+      "Kb5",
+      "Kc7",
+      "Kb4",
+      "Kb6",
+      "Kb3",
+      "Ka5",
+      "Kb2",
+      "Rc4",
+      "Kb3",
+      "Kb5",
+      "Ka2",
+      "Ka4",
+      "Kb2",
+      "Kb4",
+      "Ka1",
+      "Ka3",
+      "Kb1",
+      "Kb3",
+      "Ka1",
+      "Rc1#"
+    ],
+    "fehler": [
+      {
+        "fen": "2k5/8/8/4PK2/8/8/7r/R7 w - - 0 1",
+        "vor": [],
+        "m": "e6",
+        "tb": "draw",
+        "widerlegung": [
+          "Rf2+",
+          "Ke4",
+          "Re2+",
+          "Kd3"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=2k5%2F8%2F4P3%2F8%2F8%2F3K4%2F4r3%2FR7%20b%20-%20-%200%201",
+          "stand": "2026-12-30T05:55:36.164Z",
+          "sha256": "f84ac0971c4bdfa680deab905bf25af164544ce86b9cc917f96d27e3010e92e8"
+        }
+      }
+    ]
   },
   {
     "id": "n-turm-hinter-freibauer",
@@ -4237,7 +4419,83 @@
         "stand": "2026-12-30T02:00:55.059Z",
         "sha256": "5535fde932f157c1111be59889412cdce4144d0ab710b52d8e4110a7f67bdc7d"
       }
-    }
+    },
+    "plan": [
+      "Kxg6"
+    ],
+    "folge": [
+      "Kxg6",
+      "Kf8",
+      "Ra7",
+      "Rc1",
+      "a4",
+      "Rc6+",
+      "Kh7",
+      "Rc5",
+      "Kh6",
+      "Rc1",
+      "a5",
+      "Rh1+",
+      "Kg6",
+      "Ra1",
+      "a6",
+      "Ke8",
+      "Kf6",
+      "Kd8",
+      "g6",
+      "Kc8",
+      "g7",
+      "Rf1+",
+      "Ke5",
+      "Re1+",
+      "Kd4",
+      "Rd1+",
+      "Ke3",
+      "Rg1",
+      "g8=Q+"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Rxg8",
+      "Ra8+",
+      "Kc7",
+      "Rxg8",
+      "Kb6",
+      "Kd4",
+      "Kxa6",
+      "Kc5",
+      "Kb7",
+      "Rg7+",
+      "Kc8",
+      "Kd6",
+      "Kb8",
+      "Kc6",
+      "Ka8",
+      "Kb6",
+      "Kb8",
+      "Rg8#"
+    ],
+    "fehler": [
+      {
+        "fen": "6k1/1R6/6p1/5KP1/8/8/P7/r7 w - - 0 1",
+        "vor": [],
+        "m": "Ke5",
+        "tb": "draw",
+        "widerlegung": [
+          "Rxa2",
+          "Kd4",
+          "Ra1",
+          "Kc3"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=6k1%2F1R6%2F6p1%2F6P1%2F8%2F2K5%2F8%2Fr7%20b%20-%20-%200%201",
+          "stand": "2026-12-30T06:01:09.663Z",
+          "sha256": "07df05a85a376efa69eb9cfdfbc15ebb7cdb1a04d1ce0325aa73236c95a52117"
+        }
+      }
+    ]
   },
   {
     "id": "n-turm-spiess",
@@ -4270,7 +4528,68 @@
         "stand": "2026-12-30T01:42:08.534Z",
         "sha256": "470856c4fbc4514a78a9888e7ed77c1bdb9e0583ddae07c717f206ee639e322b"
       }
-    }
+    },
+    "plan": [
+      "Rh1+",
+      "Rxh8"
+    ],
+    "folge": [
+      "Rh1+",
+      "Kg4",
+      "Rxh8",
+      "Kf4",
+      "Kb2",
+      "Ke4",
+      "Kc2",
+      "Kd4",
+      "Re8",
+      "Kc5",
+      "Kc3",
+      "Kd5",
+      "Re1",
+      "Kc5",
+      "Rd1",
+      "Kb5",
+      "Kd4",
+      "Kb6",
+      "Kc4",
+      "Kc6",
+      "Kb4",
+      "Kb6",
+      "Rc1",
+      "Ka6",
+      "Kc5",
+      "Kb7",
+      "Kb5",
+      "Ka7",
+      "Kc6",
+      "Ka8",
+      "Kc7",
+      "Ka7",
+      "Ra1#"
+    ],
+    "ende": "matt",
+    "fehler": [
+      {
+        "fen": "7r/8/8/7k/8/8/8/K3R3 w - - 0 1",
+        "vor": [],
+        "m": "Re5+",
+        "tb": "draw",
+        "widerlegung": [
+          "Kg4",
+          "Ka2",
+          "Rh1",
+          "Ka3"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F4R3%2F6k1%2FK7%2F8%2F7r%20b%20-%20-%200%201",
+          "stand": "2026-12-30T06:37:34.681Z",
+          "sha256": "ba1cc0f2ed399f53c18d9890ab9d54388d7c0542cbc97cad2f6d44af1580abf4"
+        }
+      }
+    ]
   },
   {
     "id": "n-gedeckter-freibauer",

@@ -123,7 +123,8 @@ export const LEHRE={
 export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halten',
  'n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-springergabel-turm','n-turm-hinter-freibauer',
  'n-philidor','n-vancura','n-kurze-seite','n-falscher-laeufer','n-bauernrennen',
- 'n-koenigsdurchbruch','n-turm-aktiver-koenig'];
+ 'n-koenigsdurchbruch','n-turm-aktiver-koenig',
+ 'n-turm-abschneiden','n-turm-siebte-reihe','n-turm-spiess'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -132,7 +133,8 @@ export const SERIENPLAN={
  'n-sechste':['Kd6'],
  'n-halten':['Ke7'],
  'n-turm-grundreihenmatt':['Ra8+','Rxb8#'],
- 'n-fern':['a6','a7','a8=Q'],
+ // Der a-Bauer ist Köder; der König geht derweil zum g-Bauern und schlägt auf g6.
+ 'n-fern':['a5','Kf4','Kg5','Kxg6'],
  'n-reserve-tempo':['h3','h4'],
  'n-springergabel-turm':['Nf6+','Nxg8'],
  'n-turm-hinter-freibauer':['Rb1','b6'],
@@ -147,12 +149,19 @@ export const SERIENPLAN={
  // Sofort laufen: Die Dame auf a8 deckt h1 über die lange Diagonale.
  'n-bauernrennen':['a6','a7','a8=Q'],
  'n-koenigsdurchbruch':['Kd4'],
- 'n-turm-aktiver-koenig':['Kf6']
+ 'n-turm-aktiver-koenig':['Kf6'],
+ // Die d-Linie sperrt den schwarzen König vom Freibauern ab.
+ 'n-turm-abschneiden':['Rd1'],
+ // Aus dem Bauernschach nehmen; der Turm hält den König auf Reihe acht.
+ 'n-turm-siebte-reihe':['Kxg6'],
+ 'n-turm-spiess':['Rh1+','Rxh8']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
  'n-turm-grundreihenmatt':[{vor:[],m:'Ra7',n:1}],
- 'n-fern':[{vor:'a6 Ke6 a7 Kd6 Kg4 Kc6 Kh4 Kb6'.split(' '),m:'Kh5'}],
+ // Die Startstellung verzeiht früh jeden König- und Bauernzug (Tablebase):
+ // Der Fehler kommt erst, wenn der König seinem letzten Bauern nicht vorangeht.
+ 'n-fern':[{vor:'a5 Kc6 Kd4 Kb5 g5 Kxa5 Ke5 Kb5 Kf6 Kc6 Kxg6 Kd7 Kf5 Kd6'.split(' '),m:'Kf4'}],
  'n-damenmatt':[{vor:'Qd3 Ke6 Qe4+ Kf6 Qd5 Kg6 Qe5 Kf7 Qd6 Kg7 Qe6 Kh7 Qf6 Kg8 Qe7 Kh8'.split(' '),m:'Qf7'}],
  // h4 verbraucht beide Tempi auf einmal: Nach h5 steht Weiß selbst im Zugzwang.
  'n-reserve-tempo':[{vor:[],m:'h4'}],
@@ -174,18 +183,59 @@ const SERIENFEHLER={
  // Seitlich eindringen statt mit Kd2 zurückzuweichen.
  'n-koenigsdurchbruch':[{vor:[],m:'Kd2'}],
  // Das sofortige Schach lässt dem schwarzen König Zeit und gibt den Gewinn ab.
- 'n-turm-aktiver-koenig':[{vor:[],m:'Ra8+'}]
+ 'n-turm-aktiver-koenig':[{vor:[],m:'Ra8+'}],
+ // Den Bauern vorschieben, bevor der gegnerische König abgeschnitten ist.
+ 'n-turm-abschneiden':[{vor:[],m:'e6'}],
+ // Das Schach verlassen, ohne den Bauern zu nehmen, gibt den Gewinn ab.
+ 'n-turm-siebte-reihe':[{vor:[],m:'Ke5'}],
+ // Das naheliegende Schach auf der e-Linie verpasst den Turmspieß.
+ 'n-turm-spiess':[{vor:[],m:'Re5+'}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung
 // weiter, so dass die Folge in eine belegte Zugwiederholung mündet.
 export const SERIENGEGNER={
+ // Schwarz nimmt den Köder, sobald es geht (gleich zäh wie das Abwarten).
+ 'n-fern':['Kc5','Kb5','Kxa5'],
  'n-philidor':['e6','Kd6','Ke5','Kd6'],
  'n-vancura':['Kc5','Kb6','Kb7','Kb8','Kc7','Kb6'],
  'n-kurze-seite':['Ra8+','Ke7','Kd6','Kd7','Kd6'],
  // Kh6 wäre Patt: Weiß kommt mit dem falschen Läufer nicht weiter.
  'n-falscher-laeufer':['h5','h6','Kg5','Kg6','h7+','Kh6']
 };
+// Gegenbeispiele zum Kurs: dieselbe Idee eine Linie weiter. Remis endet nach
+// den Lehrzügen (Tablebase-Remis), Gewinn mit der Umwandlung; jeder Halbzug belegt.
+export const VERGLEICH={
+ 'n-fern':[
+  // Randbauer: Der König läuft nach dem Köder in die Ecke h8.
+  {fen:'8/8/2k5/8/1P1K3p/7P/8/8 w - - 0 1',ziel:'remis',
+   plan:['b5+','Ke4','Kf4','Kg4','Kxh4','Kg5','Kh6'],gegner:['Kxb5','Kc6','Kd7','Ke7','Kf7','Kg8','Kh8']},
+  // g-Bauer: Die Ecke fehlt, der König wird verdrängt.
+  {fen:'8/8/2k5/8/1P1K2p1/6P1/8/8 w - - 0 1',ziel:'gewinn',plan:['b5+','Ke4','Kf4','Kxg4']}]
+};
+export async function vergleich(v,tb,lade){
+ const c=new Chess(v.fen),seite=c.turn(),soll=v.ziel==='gewinn'?1:0,folge=[];
+ const fuer=d=>wert(d.category)*(c.turn()===seite?1:-1);
+ const start=await lade(c.fen());
+ if(fuer(start)!==soll)throw Error(`Vergleich ${v.fen}: Ziel stimmt nicht mit Tablebase überein`);
+ let eigene=0,fremde=0,ende;
+ for(let ply=0;ply<120;ply++){
+  const d=await lade(c.fen());
+  if(c.isGameOver()){ende=c.isCheckmate()?'matt':c.isStalemate()?'patt':'materialremis';break;}
+  const eigen=c.turn()===seite;
+  if(soll===0&&eigene>=v.plan.length&&fremde>=v.gegner.length){ende='tablebase';break;}
+  let m;
+  if(eigen){const san=v.plan[eigene++];m=soll?besterLernzug(d,san):beste(d).find(x=>x.san===san);}
+  else{const z=gegenwehr(d),san=v.gegner?.[fremde++];m=z.find(x=>x.san===san)??(soll?z[0]:undefined);}
+  if(!m)throw Error(`Vergleich ${v.fen}: Zug ${folge.length} hält das Ergebnis nicht`);
+  const zug=c.move(m.san);folge.push(m.san);
+  if(fuer(await lade(c.fen()))!==soll)throw Error(`Vergleich ${v.fen}: Folge ändert das Ergebnis`);
+  if(soll&&zug.promotion){ende='umwandlung';break;}
+ }
+ if(!ende)throw Error(`Vergleich ${v.fen}: Folge endet nicht`);
+ return {fen:v.fen,tb:soll?'win':'draw',dtz:start.dtz,dtm:start.dtm,folge,ende,
+  quelle:projektion(await tb.lade(v.fen)).quelle,schluss:projektion(await tb.lade(c.fen())).quelle};
+}
 export async function serie(e,tb,{plan=SERIENPLAN[e.id]??[],gegner=SERIENGEGNER[e.id]??[]}={}){
  const stellungen={},auch={},baum={},folge=[],kandidaten=[],wahl={};
  const lade=async fen=>{const b=await tb.lade(fen);stellungen[epd(fen)]=projektion(b);return b.antwort;};
@@ -261,11 +311,12 @@ export async function serie(e,tb,{plan=SERIENPLAN[e.id]??[],gegner=SERIENGEGNER[
    quelle:stellungen[epd(a.fen())].quelle});
  }
  if(!fehler.length)throw Error(`${e.id}: keine geeignete Fehlzugfrage`);
+ const verg=[];for(const v of VERGLEICH[e.id]??[])verg.push(await vergleich(v,tb,lade));
  const {auch:_,baum:__,stellungen:___,...rest}=e;
  const eintrag={...rest,pruefung:'tablebase',urteil:{tb:soll?'win':'draw',dtz:start.dtz,dtm:start.dtm,
   sicht:'am-zug',quelle:stellungen[epd(e.fen)].quelle},plan,
   folge:umw===undefined?folge:folge.slice(0,umw),ende:umw===undefined?ende:'umwandlung',
-  ...(umw===undefined?{}:{bisMatt:folge.slice(umw)}),fehler};
+  ...(umw===undefined?{}:{bisMatt:folge.slice(umw)}),fehler,...(verg.length?{vergleich:verg}:{})};
  return {eintrag,stellungen,auch,baum};
 }
 

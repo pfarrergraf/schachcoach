@@ -19,8 +19,9 @@ Lehrfolge, Fehler und Baum fehlen dort überwiegend noch (KN.3).
 Für `n-opposition`, `n-quadrat`, `n-damenmatt`, `n-sechste`, `n-halten`,
 `n-turm-grundreihenmatt`, `n-fern`, `n-reserve-tempo`, `n-springergabel-turm`
 `n-turm-hinter-freibauer`, `n-philidor`, `n-vancura`, `n-kurze-seite`,
-`n-falscher-laeufer`, `n-bauernrennen`, `n-koenigsdurchbruch` und
-`n-turm-aktiver-koenig` erzeugt das Werkzeug zusätzlich die Vorführung und ein bis drei Fehlzugfragen.
+`n-falscher-laeufer`, `n-bauernrennen`, `n-koenigsdurchbruch`,
+`n-turm-aktiver-koenig`, `n-turm-abschneiden`, `n-turm-siebte-reihe` und
+`n-turm-spiess` erzeugt das Werkzeug zusätzlich die Vorführung und ein bis drei Fehlzugfragen.
 Bei Gewinn geht es bis zum Matt: `folge` endet gegebenenfalls schon bei der
 Umwandlung, `bisMatt` enthält dann den Rest. Im Remis endet die Vorführung
 mit Patt, Materialremis, Zugwiederholung oder der 50-Züge-Regel; das genaue
@@ -80,6 +81,24 @@ Remis ab. Aktiver König im Turmendspiel: Kf6 führt den König vor den Bauern;
 das sofortige Schach Ta8+ hält nur remis. Beide Gewinnlinien führen gegen
 zäheste Verteidigung bis zum Matt. Die Fehlzugfragen
 stehen jeweils vor dem ersten Zug und sind mit Widerlegung belegt.
+Abschneiden: Td1 sperrt den schwarzen König vom e-Bauern ab; e6 zu früh
+gibt den Gewinn zum Remis ab. Siebte Reihe: Weiß steht im Bauernschach,
+Kxg6 nimmt den Schach gebenden Bauern und hält den Gewinn. Der Turm auf
+b7 sperrt dabei die siebte Reihe; Ke5 statt Schlagen hält nur remis.
+Turmspieß: Th1+ zwingt den König von der h-Linie und gewinnt den Turm
+auf h8. Das Schach Te5+ verpasst den Spieß und hält nur remis.
+
+Entfernter Freibauer (neue Startstellung 8/8/3k2p1/8/P3K1P1/8/8/8 w,
+Matt in 29): a5 ist der Köder, Weiß geht mit Kf4, Kg5 zum g-Bauern,
+Schwarz nimmt a5, Kxg6 und der g-Bauer läuft durch. Die Stellung verzeiht
+in den ersten Zügen jeden König- und Bauernzug; der Fehlzug steht deshalb
+auf einem belegten Nebenweg am Ende: Mit Bauer g5 gegen König d6 hält nur
+Kf6 (bzw. g6, Kg6, Kg4) den Gewinn, der Rückzug Kf4 lässt Ke6 zu, remis.
+`vergleich` liefert zwei belegte Gegenbeispiele mit bester Gegenwehr:
+8/8/2k5/8/1P1K3p/7P/8/8 w ist remis (nach b5+ Kxb5 holt Weiß den h-Bauern,
+Schwarz erreicht h8), der Zwilling 8/8/2k5/8/1P1K2p1/6P1/8/8 w gewinnt
+(Matt in 37; nach Kxg4 wird der König vom g-Bauern verdrängt, Folge bis
+zur Umwandlung). Belege beider Folgen liegen mit in serie/n-fern.json.
 
 Fortsetzbar wiederholen, stets unter der gemeinsamen Netzsperre:
 
@@ -104,7 +123,7 @@ Serienpakete einschließlich der beiden aktiven Könige (30.12.):
 | n-sechste | 9 | 12 | Matt | 3 | 191 |
 | n-halten | 11 | 0 | blanke Könige nach e8=D+ Kxe8 | 3 | 35 |
 | n-turm-grundreihenmatt | 3 | 0 | Matt | 1 | 6 |
-| n-fern | 5 | 16 | Matt | 1 | 260 |
+| n-fern | 17 | 14 | Matt | 1 | 328 |
 | n-reserve-tempo | 17 | 16 | Matt | 1 | 273 |
 | n-springergabel-turm | 17 | 14 | Matt | 1 | 294 |
 | n-turm-hinter-freibauer | 21 | 34 | Matt | 2 | 332 |
@@ -115,6 +134,9 @@ Serienpakete einschließlich der beiden aktiven Könige (30.12.):
 | n-bauernrennen | 5 | 22 | Matt | 1 | 282 |
 | n-koenigsdurchbruch | 39 | 10 | Matt | 1 | 215 |
 | n-turm-aktiver-koenig | 33 | 30 | Matt | 1 | 376 |
+| n-turm-abschneiden | 25 | 28 | Matt | 1 | 325 |
+| n-turm-siebte-reihe | 29 | 18 | Matt | 1 | 305 |
+| n-turm-spiess | 33 | 0 | Matt | 1 | 299 |
 
 Längen sind Halbzüge. Die siebzehn Endspiele belegen **3172 unterschiedliche Stellungen**;
 die Zählung umfasst die Alternativen und Fehlerwege. Diese Belege stammen
