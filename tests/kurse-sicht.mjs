@@ -1,5 +1,5 @@
 // KU.2/KU.5 Browserprüfung (nicht im Gate): beide Probekurse über den festen Link, je Breite und Farbschema ein frischer Besuch
-// (#kurs=<id>&zug=1 → Film; mit Statistik-Schritt dessen Tafel), dann bei offener App ein neuer Link an die erste Frage (hashchange → Frage), bei probe-n dazu ein bekannter
+// (#kurs=<id>&zug=1 → Film; mit Statistik-Schritt dessen Tafel; mit Vertiefung die Frage davor), dann bei offener App ein neuer Link an die erste Frage (hashchange → Frage), bei probe-n dazu ein bekannter
 // Fehler (Ra8+ → Grund und Widerlegung), dann an der Frage „Selbst spielen“ (ein Zug, Gegenzug) und „Zurück zum Film“. Misst: Brett ganz im Bild, letzte Blase sichtbar, Knöpfe sichtbar, kein waagrechtes Scrollen.
 // Server vorher: python3 -m http.server 8990 --bind 127.0.0.1. Aufruf: node tests/kurse-sicht.mjs (PW, CHROME, PORT; Bilder nach /tmp/kurse-sicht)
 import {mkdirSync,readFileSync} from 'node:fs';import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
@@ -22,6 +22,8 @@ for(const id of KURSE){const K=JSON.parse(readFileSync(new URL(`../kurse/${id}.j
   await p.goto(URL0+Ku.link(K,1));await p.waitForTimeout(3200);await bild('film');
   // KU.7b: Statistik-Schritt mit Tafel (Probedaten, sieben Stufen): ganz im Gesprächsfeld, ohne Scrollen, kein Zug abgeschnitten
   const st=Ku.bilder(K).find(b=>b.stat);if(st){await p.evaluate(h=>location.hash=h,Ku.link(K,st.nr));await p.locator('#talk .tafel').waitFor({timeout:15000});await p.waitForTimeout(600);await bild('tafel')}
+  // KU.7b: Frage vor der Vertiefung – Link auf den Schritt davor, der Film läuft im Fluss an die Frage (frischer Besuch, nichts gemerkt)
+  const ti=Ku.bilder(K).findIndex(b=>b.tiefer);if(ti>0){await p.evaluate(h=>location.hash=h,Ku.link(K,Ku.bilder(K)[ti-1].nr));await p.getByRole('button',{name:'Ja, zeigen',exact:true}).waitFor({timeout:30000});await p.waitForTimeout(400);await bild('tiefer')}
   await p.evaluate(h=>location.hash=h,Ku.link(K,q1.nr));await p.getByRole('button',{name:'Lösung',exact:true}).waitFor({timeout:15000});await p.waitForTimeout(600);await bild('frage');
   if(id=='probe-n'){await zieh(p,'a1','a8',K.seite);await p.waitForTimeout(2600);await bild('fehler');await p.waitForTimeout(3000);await bild('widerlegung')}
   // Selbst spielen an der Frage: Lösungszug selbst ziehen, Gegner antwortet (baum oder Engine), dann zurück an dieselbe Frage

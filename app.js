@@ -1289,8 +1289,12 @@ function kursStart(id,ab=1){start('Meisterkurs',async()=>{const a=alive,[Kl,Ku]=
  const ST=Ku.bilder(K).some(b=>b.stat)?Ku.stufenFuer(K,await load('kurse/stufen.json').catch(()=>null),K.probe?await load('kurse/probe-stufen.json').catch(()=>null):null):null;a();
  for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:f=>wert(f?Ku.wertVon(W,f):null),
    stelle:nr=>lernen().then(()=>{if(Ln.kursGesehen(LZ,id,nr))Ln.speichern(LZ)}).catch(()=>{}),frage:e=>lernen().then(()=>{Ln.kursFrage(LZ,kurKat(),id,e,KK.find(k=>k.nr==e.nr)||null);save()}).catch(()=>{}),
-   engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best},stufen:ST,tafel:kursTafel},K,{ab});a();ab=1;
-  const v=await choose([['Noch einmal','w',1],['Fertig','x']]);a();if(v=='x')return tab('lessons')}})}
+   engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best},stufen:ST,tafel:kursTafel,
+   tiefer:v=>v===undefined?(LZ?Ln.kursTiefer(LZ,id):null):lernen().then(()=>{Ln.kursTiefer(LZ,id,v);Ln.speichern(LZ)}).catch(()=>{})},K,{ab});a();ab=1;
+  // Vertiefung ausgelassen: „Vertiefung ansehen“ merkt Ja und startet am ersten tiefer-Teil
+  const tn=LZ&&Ln.kursTiefer(LZ,id)===false&&Ku.kapitel(K).find(t=>t.tiefer)?.nr;
+  const v=await choose([['Noch einmal','w',1],tn&&['Vertiefung ansehen','t'],['Fertig','x']].filter(Boolean));a();if(v=='x')return tab('lessons');
+  if(v=='t'){Ln.kursTiefer(LZ,id,true);Ln.speichern(LZ);ab=tn}}})}
 // KU.7b: Tafel des Statistik-Schritts (Ku.tafel) unter dem Satz; online und am Brett getrennt, je Zug Anteil und Punkte (ohne Punkte die Zahl der Partien)
 function kursTafel(T){const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},pz=x=>Math.round(x*100)+' %',d=el('div','tafel');
  for(const[art,t]of[['online','Online (Lichess-Wertung)'],['brett','Am Brett (Großmeister)']]){const R=T.filter(r=>r.art==art);if(!R.length)continue;const g=el('div','gr');g.append(el('span','',t));
