@@ -1,6 +1,6 @@
 {
   "lane": "ke",
-  "ready": "658af431ff0c121ae307c894e940fa7b04e3eb21",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "questions": [],
@@ -26,12 +26,13 @@
     "KU (wie Wunsch n-bauernrennen/n-fern): auch n-koenigsdurchbruch übt mit ziel umwandlung auf f8; f8=S oder f8=L würden als bestanden gelten, bis uebungEnde nur die Dame wertet.",
     "ke-philidor8 umgesetzt: n-philidor.json + .wert.json (3 Fragen, 31 Offline-Tablebase-Werte, Baum 32 Stellungen, Remis durch dreifache Wiederholung); genehmigter einzelner LISTE-Eintrag in serie-a entfernt, komplette Prüfung in serie-b. n-halten.kurzfassung auf [1,3,4]. Integrator: genau einen Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md schreiben und n-philidor in kurse/index.json als Entwurf ergänzen. Keine Shared Files geändert. Browser 8995 zweimal listen EPERM; eigene 15/15 ohne Skip, check grün; vollständiges Spur-Gate 171/187 Testdateien, 16 fremde Fehler (Sandbox bzw. KG-Zeitgrenzen), Einzelheiten im Status. Runner muss das volle Gate außerhalb der Sandbox fahren.",
     "KE.6 n-turm-hinter-freibauer fertig: kurse/n-turm-hinter-freibauer.json + .wert.json; Tests in tests/kurse-serie-b.test.mjs. Sieben Teile, zwei Fragen, 59 Offline-Tablebase-Werte, Baum mit 293 Verteidigungsstellungen. Integrator: Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md schreiben und kurse/index.json als Entwurf ergänzen (je ein Eintrag). Kein muster-Verweis auf fehlendes m-freibauer. Browserdurchsicht 390×800 durch zweimaliges Socket-EPERM auf 8995 blockiert. Spur-Gate 173/187 Testdateien grün, 14 bestätigte Sandbox-/Unterprozessfehler in gegenüber main unveränderten Dateien; eigene 16/16 ohne Skip und check grün. Einzelheiten und Logs im Status. Bereit nach Sandbox-Ausnahme; Runner fährt volles Gate.",
-    "KE.6 n-turm-spiess fertig: kurse/n-turm-spiess.json + .wert.json und tests/kurse-serie-b.test.mjs; acht Teile, zwei Fragen, 34 Offline-Tablebase-Werte, Baum 276 Stellungen. Integrator: genau einen Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md schreiben und kurse/index.json als Entwurf ergänzen (je ein Eintrag). Keine Shared Files geändert, kein Verweis auf fehlendes m-spiess. Eigene 17/17 ohne Skip, check grün; vollständiges Spur-Gate 172/187 Testdateien, 15 fremde rote Dateien gegenüber main unverändert: kg-warnung einzeln 5/5 grün, 14 bestätigte Sandbox-/Unterprozessfehler. Browser 8995 zweimal Socket-EPERM. Details und Logs im Status; bereit nach Sandbox-/Fremdbefund-Regel."
+    "KE.6 n-turm-spiess fertig: kurse/n-turm-spiess.json + .wert.json und tests/kurse-serie-b.test.mjs; acht Teile, zwei Fragen, 34 Offline-Tablebase-Werte, Baum 276 Stellungen. Integrator: genau einen Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md schreiben und kurse/index.json als Entwurf ergänzen (je ein Eintrag). Keine Shared Files geändert, kein Verweis auf fehlendes m-spiess. Eigene 17/17 ohne Skip, check grün; vollständiges Spur-Gate 172/187 Testdateien, 15 fremde rote Dateien gegenüber main unverändert: kg-warnung einzeln 5/5 grün, 14 bestätigte Sandbox-/Unterprozessfehler. Browser 8995 zweimal Socket-EPERM. Details und Logs im Status; bereit nach Sandbox-/Fremdbefund-Regel.",
+    "Merge-Notiz 5e00d33859 erneut geprüft (Runde 34): genau KG-Zeitgrenzen rot: kg-gegner 1134 ms/1000 ms, kg-warnung 5526 ms/300 ms; Dateien und Module gegenüber main unverändert, nicht KE. Neues vollständiges Spur-Gate 173/187 Dateien grün: beide KG-Dateien grün, 14 bekannte Sandboxfehler (EPERM/uv schreibgeschützt), eigene Serie B direkt 17/17 ohne Skip; check grün. Integrator/KG: bitte lastabhängige Wanduhr-Grenzen behandeln; KE ändert keine fremden Tests. Runner bitte volles Gate außerhalb der Sandbox; ready nach ausdrücklicher Sandbox-/Fremdbefund-Regel. Logs und Diff-Abgleich im Status Runde 34."
   ],
   "next": "n-gedeckter-freibauer (KE.6, nächster Kurs) offline aus kurse/plan/endspiele.json und Ablage tb/serie/n-gedeckter-freibauer.json bauen. Zuerst Absicht und Hoffnung im Status notieren; n-turm-spiess ist zur Lesung übergeben. n-springergabel-turm NICHT beginnen; Live verboten.",
   "round": {
-    "turns": 33,
-    "minutes": 15,
+    "turns": 34,
+    "minutes": 6,
     "account": "x1"
   }
 }

@@ -531,3 +531,43 @@ Spur-Gate (exakte Befehle im Worktree; STOCKFISH auf freigegebene lokale Engine)
 
 Integrator: genau einen Merkspruch nach Sachkern unter „Sprüche“ schreiben, danach
 kurse/index.json als Entwurf ergänzen (je ein Eintrag). Muster erst verknüpfen, wenn vorhanden.
+
+## Runde 34 · Merge-Gate 5e00d33859 (30.12.)
+
+Diese Runde behandelt nur die Merge-Notiz, keinen neuen Kurs. Ausgangspunkt: Branch ke,
+HEAD d521368b. Im Runner-Log sind genau zwei Fehler ausgewiesen, beide in KG:
+`kg-gegner` (langsamster Zug 1134 ms, Grenze 1000 ms) und `kg-warnung`
+(langsamste Warnung 5526 ms, Grenze 300 ms). Beide Testdateien und ihre Module
+sind gegenüber main unverändert. Änderungen daran liegen außerhalb der Spur KE.
+Systemlast beim Nachprüfen: 86,57 / 81,05 / 75,25.
+
+Prüfungen im Worktree, unveränderte Gate-Befehle:
+
+- `node --test tests/*.test.mjs`: 173/187 Testdateien grün, 14 rot, keine Skips,
+  163,9 Sekunden. Beide KG-Dateien und Serie B im vollständigen Lauf grün.
+  Log: `/tmp/ke-unit-5e00d33859.log`.
+- `node tools/check.mjs`: grün, 144 Lektionen, drei vorhandene Hinweise;
+  STOCKFISH auf `/home/benjamin_graf/.local/bin/stockfish` gesetzt.
+  Log: `/tmp/ke-check-5e00d33859.log`.
+- Eigene Tests zusätzlich direkt: `node tests/kurse-serie-b.test.mjs`, 17/17 grün,
+  keine Skips. Log: `/tmp/ke-eigene-direkt-5e00d33859.log`.
+- Die 14 roten Dateien entsprechen den bereits in Runde 33 dokumentierten
+  Sandboxfehlern: be-messung, kurs-film-bild, kurs-film-kern, kurs-film-meta,
+  kurs-film, kurs-seite-browser, kurse-london, kurse-nachtrag, kurse-pilot-muster,
+  kurse-serie-e-italienisch, kurse-serie-m, profil, syntax und varianten.
+  Aktuell erneut bestätigt: spawnSync node meldet EPERM; be-messung kann den
+  uv-Zwischenspeicher nicht beschreiben; kurse-nachtrag direkt 25/26 grün,
+  allein der Werkzeug-Unterprozess scheitert mit spawnSync /usr/bin/node EPERM.
+  Logs: `/tmp/ke-be-direkt-5e00d33859.log`, `/tmp/ke-nachtrag-direkt-5e00d33859.log`.
+  13 dieser Testdateien sind gegenüber main unverändert. Bei kurse-nachtrag
+  enthält main zusätzlich einen KU-Test zu standNeu; die aktuelle rote Stelle
+  betrifft den unveränderten Werkzeug-Unterprozess.
+- Separater gemeinsamer KG-Lauf: Warnung grün, Gegner-Dateiprozess rot,
+  `/tmp/ke-kg-5e00d33859.log`; zeigt die Schwankung gegenüber dem vollen Lauf.
+  Gegner danach direkt ohne Dateiprozess-Kapselung: 12/12 grün, keine Skips,
+  `/tmp/ke-kg-gegner-direkt-5e00d33859.log`.
+
+Keine Kursdaten und keine Shared Files geändert. Keine neuen Abhängigkeiten.
+Bereitmeldung nach Sandbox-/Fremdbefund-Regel: Der Runner muss das volle Gate
+außerhalb der Sandbox erneut ausführen. Die fremden KG-Zeitgrenzen bleiben unter
+wiring gemeldet; keine Grenzlockerung durch KE.
