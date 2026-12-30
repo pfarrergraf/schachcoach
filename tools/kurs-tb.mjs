@@ -121,7 +121,8 @@ export const LEHRE={
 };
 
 export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halten',
- 'n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-springergabel-turm','n-turm-hinter-freibauer'];
+ 'n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-springergabel-turm','n-turm-hinter-freibauer',
+ 'n-philidor','n-vancura','n-kurze-seite','n-falscher-laeufer'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -133,7 +134,15 @@ export const SERIENPLAN={
  'n-fern':['a6','a7','a8=Q'],
  'n-reserve-tempo':['h3','h4'],
  'n-springergabel-turm':['Nf6+','Nxg8'],
- 'n-turm-hinter-freibauer':['Rb1','b6']
+ 'n-turm-hinter-freibauer':['Rb1','b6'],
+ // Remis: Turm auf die sechste, nach e6 von hinten Schach geben.
+ 'n-philidor':['Ra6','Ra1','Rd1+','Re1+'],
+ // Turm greift a6 von der Seite an und schacht, sobald der König naht.
+ 'n-vancura':['Kh7','Rf5+','Rf6+','Rf7+','Rf8+','Rf7+','Rf6+'],
+ // König auf die kurze Seite, Turm schacht von der langen.
+ 'n-kurze-seite':['Kf8','Kg7','Rb7+','Rb6+','Rb7+'],
+ // In die Ecke vor dem Bauern, die der Läufer nicht beherrscht.
+ 'n-falscher-laeufer':['Ke7','Kf7','Kg8','Kh8','Kg8','Kh8']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -145,16 +154,34 @@ const SERIENFEHLER={
  // a4 läuft mit dem Bauern und lässt die Gabel Sf6+ aus: nur noch remis.
  'n-springergabel-turm':[{vor:[],m:'a4'}],
  // Der König zuerst lässt den Turm seitlich stehen; b7 zu früh nimmt dem Turm die Hilfe.
- 'n-turm-hinter-freibauer':[{vor:[],m:'Kd4'},{vor:'Rb1 Kg6 b6 Kf5'.split(' '),m:'b7'}]
+ 'n-turm-hinter-freibauer':[{vor:[],m:'Kd4'},{vor:'Rb1 Kg6 b6 Kf5'.split(' '),m:'b7'}],
+ // Turmtausch ins verlorene Bauernendspiel; passiv auf die Grundreihe, wenn
+ // der Bauer auf e6 steht; Königszug statt Schach von hinten.
+ 'n-philidor':[{vor:[],m:'Rh3'},{vor:['Ra6','e6'],m:'Ra8'},{vor:'Ra6 e6 Ra1 Kd6'.split(' '),m:'Kf8'}],
+ // König zum Bauern; Turm verlässt die sechste Reihe; Warten statt Schach.
+ 'n-vancura':[{vor:[],m:'Kf7'},{vor:['Kh7','Kc5'],m:'Rf1'},{vor:'Kh7 Kc5 Rf5+ Kb6'.split(' '),m:'Kg7'}],
+ // König auf die lange Seite; Turm greift den Bauern von hinten an.
+ 'n-kurze-seite':[{vor:[],m:'Kd8'},{vor:'Kf8 Ra8+ Kg7 Ke7'.split(' '),m:'Re1'}],
+ // Der König greift den Bauern an, statt in die Ecke zu laufen.
+ 'n-falscher-laeufer':[{vor:['Ke7','h5'],m:'Kf6'},{vor:'Ke7 h5 Kf7 h6 Kg8 Kg5'.split(' '),m:'Kf7'}]
 };
 
-export async function serie(e,tb,{plan=SERIENPLAN[e.id]??[]}={}){
+// Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung
+// weiter, so dass die Folge in eine belegte Zugwiederholung mündet.
+export const SERIENGEGNER={
+ 'n-philidor':['e6','Kd6','Ke5','Kd6'],
+ 'n-vancura':['Kc5','Kb6','Kb7','Kb8','Kc7','Kb6'],
+ 'n-kurze-seite':['Ra8+','Ke7','Kd6','Kd7','Kd6'],
+ // Kh6 wäre Patt: Weiß kommt mit dem falschen Läufer nicht weiter.
+ 'n-falscher-laeufer':['h5','h6','Kg5','Kg6','h7+','Kh6']
+};
+export async function serie(e,tb,{plan=SERIENPLAN[e.id]??[],gegner=SERIENGEGNER[e.id]??[]}={}){
  const stellungen={},auch={},baum={},folge=[],kandidaten=[],wahl={};
  const lade=async fen=>{const b=await tb.lade(fen);stellungen[epd(fen)]=projektion(b);return b.antwort;};
  const c=new Chess(e.fen),start=await lade(c.fen()),soll=e.ziel==='gewinn'?1:0;
  const fuer=(d,c)=>wert(d.category)*(c.turn()===e.seite?1:-1);
  if(fuer(start,c)!==soll)throw Error(`${e.id}: Ziel stimmt nicht mit Tablebase überein`);
- let eigene=0,umw,ende;
+ let eigene=0,fremde=0,umw,ende;
  for(let ply=0;ply<=240;ply++){
   const d=await lade(c.fen());
   if(c.isCheckmate()){ende='matt';break;}
@@ -182,9 +209,11 @@ export async function serie(e,tb,{plan=SERIENPLAN[e.id]??[]}={}){
    }
   }else{
    const z=gegenwehr(d);baum[key]=z.map(x=>x.san);
+   const g=wahl[key]??gegner[fremde++];
    // Im Remis darf der Angreifer seinen Bauern vorbringen, solange das
    // Ergebnis hält. Sonst zeigt die Linie nur nutzloses Königspendeln.
-   m=soll===0?[...z].sort((a,b)=>Number(b.san.includes('=Q'))-Number(a.san.includes('=Q'))||Number(/^[a-h]/.test(b.san))-Number(/^[a-h]/.test(a.san))||a.san.localeCompare(b.san,'en'))[0]:z[0];
+   m=z.find(x=>x.san===g)??(soll===0?[...z].sort((a,b)=>Number(b.san.includes('=Q'))-Number(a.san.includes('=Q'))||Number(/^[a-h]/.test(b.san))-Number(/^[a-h]/.test(a.san))||a.san.localeCompare(b.san,'en'))[0]:z[0]);
+   wahl[key]=m.san;
   }
   const zug=c.move(m.san);folge.push(m.san);
   if(soll===1&&zug.promotion&&umw===undefined)umw=folge.length;
