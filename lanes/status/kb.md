@@ -442,9 +442,19 @@ plausibel spielt und dessen Widerlegung in ein bis zwei Sätzen erklärbar ist; 
 - Test S3 (Abzweigstelle Halbzug 33, keine Zahl, Herkunft E, Zeichen ??, Verlust ≥ 300, Angreifer a1/c2 gegen Verteidiger a5, Ende Material +1 und ≥ 300, Sb5-Motiv legal,
   w Sxc3 ≥ 200); Vertiefungsliste mit neun Teilen. `kurs-pruef --wert`: gut (154 Schritte, 20 Fragen, 214 Stellungen). `kurzfassung` [2, 10, 13] unverändert.
   Film quer 794,5 s (+2 s Karte). Spur-Gate grün (1994 pass, check ok). `ready` bleibt null bis R11.
-**Nächste Runde R11**: Durchsicht 390×800 hell und dunkel (`KURS=e-caro-kann GROESSEN=390x800 node tests/kurse-serie-e-sicht.mjs`, Bilder unter
-`/tmp/kurse-serie-e-sicht/e-caro-kann/`), Texte der sechs Abzweigungen einmal am Stück lesen (doppelte Sätze, Wörter Film/Buch, Zahlen nur mit Daten),
-**Pflicht vor `ready`**: Die Frage 15…h5 nennt Sxc3 jetzt als Fehler, „Das Feld e4“ verlangt 16…Sxc3 zwei Halbzüge später als richtig – dort einen Satz ergänzen,
-warum es jetzt geht (Tiefe 22: 16.Sg5 Sxc3 17.De1 Lc5 −0,33; Vermutung: ohne Springer f3 ist der Springer d4 ungedeckt; vorher mit `forced.mjs` prüfen).
-Texte schon berichtigt in R10: „Zieht er etwa nach b5“ (Se2+ wird einfach genommen), „Am besten deckst du ihn mit der Dame nach c7“ (Dc7 nicht erzwungen).
-`kurs-film --plan`, Gate, dann `ready` setzen und Verdrahtung (index, merksprueche, kf Stimmen, Codex-Gegenlesung) im Beiblatt aktualisieren.
+**R11 fertig (30.12., Commit `feat(kb): e-caro-kann R11 …`, `stand` entwurf, ready)**: letzte Runde vor der Übergabe.
+- **Pflichtpunkt Sxc3**: Antwort der Frage 16…Sxc3 („Das Feld e4“) um drei Sätze ergänzt: einen Zug vorher war das ein Fehler; jetzt deckt kein Springer von f3 mehr d4;
+  fesselt Weiß mit der Dame nach e1, greift der Läufer von c5 den Springer d4 an, und Weiß muss ihn mit dem Läufer nach e3 decken. Stockfish Tiefe 22 (forced.mjs):
+  nach 16.Sg5 Sxc3: 17.Dc2 +0,48 (Hauptweg), 17.De1 −0,21 (Lc5), 17.Dd3/Df3 0,00, 17.Db2 −1,29. Nach 17.De1 Lc5: Le3 −0,34 einziger Zug; Ld2 −4,04, Sgf3 −1,55, Sb5 −4,01.
+  Gegenprobe ohne Sg5 (15…Sxc3 16.De1): Lc5 +4,86 (17.Ld2, Springer f3 hält d4), Dc7 +2,99 – passt zum w-Text der Frage h5.
+- **Durchsicht 390×800** hell und dunkel, zweimal: lange w-Texte (S1 Lg4, W1 Lh5, W2 Sxd4) passten nicht in die Blase → gekürzt, im zweiten Lauf alle Fragen richtig und mit
+  Fehlzug sichtbar. Bleibt rot (beide Läufe, hell und dunkel): Tafel in der Vertiefung „Der Springer nach f3“ ist höher als der Sprechbereich, abgeschnitten bei „Am Brett
+  (Großmeister)“ (`/tmp/kurse-serie-e-sicht/e-caro-kann/390x800-light-tafel.png`). app.js, style.css, Tafeltext und Daten seit R5 unverändert; Layoutfrage für ku, unter
+  `wiring`, kein Hindernis für ready. Sichttest: FEHLZUG für die vier neuen Fragen ohne `w` ergänzt (e6, Lh5, Dc7, Le7).
+- **Texte am Stück gelesen** (Teile 4, 7, 11, 15, 16, 18): keine Wörter Film/App/Buch in Sätzen, Zahlen nur mit Daten. Doppelte Bilanz in W3 (gleich wie W1) ersetzt durch
+  „Du hast einen Bauern mehr, beide Könige haben rochiert …“; in „Der Bauer sofort nach c5“ „Schau wieder auf“ → „Schau auf … nur noch die Dame und der Springer“.
+- Geänderte Sätze für kf (Stimmen): t der Frage Sxc3 („Das Feld e4“), w Lg4 (Teil 4), w Lh5 (Teil 7), w Sxd4 (Teil 11), Bilanz W3 (Teil 16), Schritt „Schau auf“ (Teil 11).
+- `kurs-pruef --wert`: gut (154 Schritte, 20 Fragen, 214 Stellungen). Film quer 813,3 s (Grenze 960), `kurzfassung` [2, 10, 13]. Spur-Gate grün (2009 pass, check ok).
+
+**Nächste Runde**: e-caro-kann liegt als ready vor (Verdrahtung im Beiblatt). Weiter mit KB.5 `e-beschleunigter-drache`: Plan aus `kurse/plan/eroeffnungen.json` lesen, Plan und
+Hauptweg hier notieren (wie bei e-caro-kann), gleich mit sechs Abzweigungen nach kb-varianten8/kb-q-var1 planen. e-italienisch und e-caro-kann nicht mehr ändern.

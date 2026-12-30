@@ -14,7 +14,8 @@ const FEHLZUG={'e-italienisch':[['Dein Läufer auf f1 will','Be2'],['Der schwarz
  ['Dein Bauer steht auf d3','Nc3'],['Die e-Linie ist halb offen','Nxe5'],['Der schwarze Läufer fesselt','Qe2'],['Dein Läufer wird angegriffen','Bxf7+'],
  ['Der schwarze Springer steht auf b8','Qe2'],['Dein Springer auf e3 sucht','Nd5'],['Dein Bauer steht auf b5','Kf1'],['Schwarz hat noch beide Läufer','Ngf3']],
  'e-caro-kann':[['Du willst bald','e5'],['Weiß hat jetzt zwei Bauern','e6'],['Der Bauer auf h3 greift deinen Läufer an. Die','Bf5'],['Dein Läufer auf c8','e6'],
- ['Der weiße Läufer auf d3','Bg4'],['Die weißen Bauern auf d4','Qb6'],['Der weiße Bauer auf h4','O-O-O'],['Der weiße Springer auf g5','Qxc3']]}[KURS]||[];
+ ['Der weiße Läufer auf d3','Bg4'],['Die weißen Bauern auf d4','Qb6'],['Der weiße Bauer auf h4','O-O-O'],['Der weiße Springer auf g5','Qxc3'],
+ ['Die weiße Dame steht jetzt auf f3','e6'],['Der Bauer auf h3 greift deinen Läufer an. Was','Bh5'],['Mit welchem Damenzug','Qc7'],['Der Springer ist zurück auf d4','Be7']]}[KURS]||[];
 const fehlzug=F=>FEHLZUG.find(([q])=>F.q.startsWith(q))?.[1];
 let fehler=0;const befund=[];
 const mess=p=>p.evaluate(()=>{const v=e=>e&&e.offsetParent!==null&&!e.hidden,bd=document.querySelector('#board').getBoundingClientRect(),T=document.querySelector('#talk');
