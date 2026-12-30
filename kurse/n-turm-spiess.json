@@ -29,7 +29,7 @@
      "Der Turm auf h8 ist ungedeckt. Davor steht sein König auf h5. Schau, ob du beide auf derselben Linie angreifen kannst.",
      {
       "f": "h5 h8",
-      "a": "h1h8"
+      "a": "h5h8"
      }
     ],
     {
@@ -84,7 +84,7 @@
    "z": [
     [
      "Kb2 Ke4 Kc2 Kd4",
-     "Dein König kommt von a1 über b2 nach c2. Schwarz stellt sich auf d4 entgegen. Allein darf dein König nicht näher heran.",
+     "Dein König kommt von a1 über b2 nach c2. Schwarz stellt sich auf d4 entgegen. Näher dürfen sich die Könige nie kommen, deshalb hilft jetzt dein Turm.",
      {
       "h": "TTTT"
      }

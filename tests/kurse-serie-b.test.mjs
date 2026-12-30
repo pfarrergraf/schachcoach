@@ -275,6 +275,8 @@ test('n-turm-spiess: Schach räumt die Linie, jede Königsantwort verliert den T
  }
  const anders=new Chess(k.fen);anders.move('Re5+');assert.ok(anders.inCheck());anders.move('Kg4');
  assert.ok(!anders.moves().some(s=>s.includes('xh8')),'Schach auf e5 legt keinen Turm frei');
+ // ke-les-n-turm-spiess: Vor der ersten Frage verrät kein Pfeil das Lösungsfeld h1.
+ for(const b of B.slice(0,B.findIndex(b=>b.frage)))assert.ok(!(b.a||[]).some(p=>p[0]=='h1'||p[1]=='h1'),'Pfeil vor der Frage zeigt h1');
  const ende=new Chess(k.fen);for(const b of B.filter(b=>b.haupt&&b.zug))ende.move(b.zug.san);
  assert.ok(ende.isCheckmate());assert.equal(ende.get('c7')?.type,'k');
  for(const f of ['b6','b7','b8'])assert.ok(ende.isAttacked(f,'w'),f+' vom König gesperrt');
