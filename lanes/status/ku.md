@@ -255,5 +255,5 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12. 15:55: Neuer Kurs m-ablenkung (ka) hatte keinen Merkspruch. Eingetragen: „Lock den einzigen Wächter fort, dann gehört dir, was er bewacht.“ (11 Wörter; Vorschlag von ka „… dann triffst du seinen Ort“ nicht übernommen, weil der Turm auf f8 steht, das Matt aber auf f7 fällt, dem Feld, das er bewacht; „einzigen“ trägt die Bedingung aus „Ein zweiter Verteidiger“). Index neu erzeugt (34 Kurse, m-ablenkung entwurf, 25 Schritte).
-In bfc7d8a5, Spur-Gate grün (2052 Tests, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
+30.12. 16:40: Neuer Kurs n-turm-aktiver-koenig (ke) hatte keinen Merkspruch. Eingetragen: „Weich dem Schach zum Bauern hin aus, nie von ihm weg.“ (11 Wörter; Vorschlag von ke „Bleib beim Bauern, auch im Schach.“ nicht übernommen, weil man im Schach nicht bleiben kann; der Kurs zeigt: Ausweichen auf die h-Linie verliert, Kf7/Kf5 beim Bauern gewinnt). Index neu erzeugt (35 Kurse, n-turm-aktiver-koenig entwurf, 22 Schritte).
+In 55f76ef1, Spur-Gate grün (2061 Tests, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
