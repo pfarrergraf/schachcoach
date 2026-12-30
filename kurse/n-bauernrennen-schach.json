@@ -24,7 +24,7 @@
  ],
  "teile": [
   {
-   "k": "Wer zuerst Schach gibt",
+   "k": "Zwei Bauern vor dem Ziel",
    "z": [
     "Beide Bauern stehen einen Schritt vor dem Ziel: deiner auf d7, der schwarze auf g2. Du bist mit Weiß am Zug.",
     "Schwarz hofft, dass er gleich nach dir ebenfalls eine Dame bekommt. Mit je einer Dame auf dem Brett wäre dein Vorsprung dahin.",
@@ -67,7 +67,7 @@
      "ok": {
       "Qd1": "Von d1 aus bewacht deine Dame die erste Reihe bis zum Feld g1. Das gewinnt, das Schach auf der g-Linie ist aber schneller.",
       "Qd4+": "Das Schach auf der Diagonale treibt den König weg, und von d4 aus sieht deine Dame zugleich das Feld g1. Das gewinnt etwas langsamer.",
-      "Qb6": "Auf b6 steht deine Dame auf der langen Diagonale bis g1 und bewacht das Umwandlungsfeld. Auch so gewinnst du, nur etwas langsamer.",
+      "Qb6": "Auf b6 steht deine Dame auf der Diagonale über d4 bis g1 und bewacht das Umwandlungsfeld. Auch so gewinnst du, nur etwas langsamer.",
       "Qc7+": "Das Schach von c7 zwingt den König zum Ausweichen, und du hast danach noch einen Zug gegen den Bauern. Der Gewinn bleibt, dauert aber länger.",
       "Qd7+": "Mit dem Schach auf d7 gewinnst du ebenfalls einen Zug, bevor der Bauer weiterkann. Das reicht zum Sieg, braucht aber mehr Züge.",
       "Qe7+": "Von e7 aus ist dein Schach ebenfalls sicher, denn der König kann die Dame nicht erreichen. Danach hältst du den Bauern auf, nur auf einem längeren Weg."
