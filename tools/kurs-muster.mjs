@@ -522,6 +522,28 @@ export function ablenkung(c, zug) {
   return out;
 }
 
+// Bauernhebel: Ein Bauer schlägt einen Bauern oder greift nach dem Zug einen gegnerischen Bauern an.
+// Ein Bauer, der eine Figur schlägt, ist kein Hebel.
+export function hebel(c, zug) {
+  if (zug.piece !== 'p' || (zug.captured && zug.captured !== 'p')) return false;
+  if (zug.captured) return true;
+  const f = zug.to.charCodeAt(0), r = String(Number(zug.to[1]) + (zug.color === 'w' ? 1 : -1));
+  return [-1, 1].some(d => {
+    const t = 'abcdefgh'.includes(String.fromCharCode(f + d)) && '12345678'.includes(r) ? c.get(String.fromCharCode(f + d) + r) : null;
+    return t?.type === 'p' && t.color !== zug.color;
+  });
+}
+// Geöffnete Linie: Eine eigene Linienfigur sieht nach dem Hebel durch das geräumte Ausgangsfeld hindurch.
+export function hebellinie(c, zug) {
+  const xy = s => [s.charCodeAt(0) - 97, Number(s[1]) - 1], [fx, fy] = xy(zug.from), out = [];
+  for (const s of c.attackers(zug.from, zug.color)) {
+    if (!'brq'.includes(c.get(s).type)) continue;
+    const [ax, ay] = xy(s), bx = fx + Math.sign(fx - ax), by = fy + Math.sign(fy - ay);
+    if (bx >= 0 && bx < 8 && by >= 0 && by < 8 && c.attackers(String.fromCharCode(97 + bx) + (by + 1), zug.color).includes(s)) out.push(s + zug.from);
+  }
+  return out;
+}
+
 // f7/f2: Schlag auf das Feld neben dem König der Grundstellung; deckung = andere Verteidiger als der König.
 const f7f2 = (c, zug) => !!zug.captured && zug.to === (zug.color === 'w' ? 'f7' : 'f2');
 const f7deckung = (c, zug) => c.attackers(zug.to, c.turn()).filter(q => c.get(q).type !== 'k');
@@ -572,6 +594,17 @@ export const MUSTER3 = {
         antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] !== zug.to,
       },
       ersatz: {brett: (c, zug) => ablenkung(c, zug).some(x => x.ersatz.length > 0)},
+    },
+  },
+  'm-bauernhebel': {
+    motiv: (c, zug) => hebel(c, zug) && hebellinie(c, zug).length > 0,
+    fehlt: {
+      oeffnung: {brett: (c, zug) => hebel(c, zug) && !hebellinie(c, zug).length},
+      // Die Linie öffnet sich, aber der Gegner schlägt den Hebelbauern mit Vorteil.
+      ruecknahme: {
+        brett: (c, zug) => hebel(c, zug) && hebellinie(c, zug).length > 0,
+        antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] === zug.to,
+      },
     },
   },
   'm-f7-f2': {
@@ -664,6 +697,21 @@ export const STELLEN3 = [
   {muster:'m-ablenkung', id:'ablenkung-london-qb5', bis:4, ja:'ablenkung-london', fehlt:'ersatz', i:69, ersatz:'Rd8',
     warum:'Die Dame steht auf b5 statt auf e8. Nach dem Schlagabtausch auf e4 schlägt der Springer den Turm auf c4. Die Dame nimmt dort zurück. Den Turm sofort mit dem Springer zu schlagen ist besser.',
     vergleich:'Schwarze Dame b5 statt e8; der eingeschobene Turmzug Rd8 endet nach Rb8 auf demselben Feld'},
+  {muster:'m-bauernhebel', id:'hebel-spanisch', bis:3, aus:'e-spanisch',
+    s:'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O a4 b4 g4', m:'d5',
+    warum:'Der Bauer greift den Bauern auf e4 an. Er räumt die Diagonale des Läufers. Der Läufer schlägt den Bauern auf g4. Er fesselt den Springer auf f3 an die Dame.'},
+  {muster:'m-bauernhebel', id:'hebel-caro-vorstoss', bis:3, aus:'e-caro-vorstoss',
+    s:'e4 c6 d4 d5 e5 Bf5 Be3 e6 Nd2 Ne7 Ngf3 Nd7 Be2 c5 O-O b5', m:'dxc5',
+    warum:'Der Bauer schlägt auf c5. Der Läufer auf e3 sieht jetzt bis c5 und hält den Bauern.'},
+  {muster:'m-bauernhebel', id:'hebel-slawisch', bis:3, aus:'e-slawisch',
+    s:'d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 e5', m:'dxe5',
+    warum:'Der Bauer schlägt auf e5 und öffnet die d-Linie. Die Dame greift den Bauern auf d5 an.'},
+  {muster:'m-bauernhebel', id:'hebel-spanisch-nh6', bis:2, ja:'hebel-spanisch', fehlt:'ruecknahme', i:7, ersatz:'Nh6',
+    warum:'Der Springer steht auf h6 statt auf f6. Er deckt den Bauern auf d5 nicht. Der Läufer schlägt ihn.',
+    vergleich:'Schwarzer Springer h6 statt f6'},
+  {muster:'m-bauernhebel', id:'hebel-caro-vorstoss-bh6', bis:2, ja:'hebel-caro-vorstoss', fehlt:'oeffnung', i:6, ersatz:'Bh6',
+    warum:'Der Läufer steht auf h6 statt auf e3. Durch das geräumte Feld sieht keine weiße Figur. Der Bauer auf g7 schlägt den Läufer.',
+    vergleich:'Weißer Läufer h6 statt e3'},
   {muster:'m-f7-f2', id:'f7-laeuferspiel', aus:'e-laeuferspiel', s:'e4 e5 Bc4 Nc6 Qh5 Nf6', m:'Qxf7#',
     warum:'Den Bauern auf f7 deckt nur der König. Der Läufer auf c4 stützt die Dame. Sie schlägt auf f7 und setzt matt.'},
   {muster:'m-f7-f2', id:'f7-philidor-legall', aus:'e-philidor', s:'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1', m:'Bxf7+',

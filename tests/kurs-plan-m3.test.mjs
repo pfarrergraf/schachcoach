@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, spiele, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
+import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, hebel, hebellinie, spiele, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('../kurse/plan/muster.json', import.meta.url), 'utf8'));
 const geliefert = plan.muster.filter(x => MUSTER3[x.id] && x.geht);
@@ -439,4 +439,62 @@ test('MU Werkzeug: Brettbehauptungen „ungedeckt“, „nur“, „frei“ beim
   // Feldbeziehungen aus kurse.js dürfen in irgendeiner Stellung der Folge stimmen.
   meldet('4k3/8/8/8/3n4/8/8/Q3K3 w - - 0 1', 'Qa4+', 'Die Dame auf a4 greift den Springer auf c6 an.');
   still('4k3/8/8/8/3n4/8/8/Q3K3 w - - 0 1', 'Qa4+', 'Die Dame auf a4 greift den Springer auf d4 an.');
+});
+
+test('MU.3 Bauernhebel: Kontakt zu einem Bauern und eigene Linie durch das geräumte Feld', () => {
+  const nach = (fen, san) => {const c = spiele('', fen), zug = c.move(san); return [hebel(c, zug), hebellinie(c, zug)];};
+  assert.deepEqual(nach('4k3/8/8/3pp3/3P4/8/8/3QK3 w - - 0 1', 'dxe5'), [true, ['d1d4']]);
+  // Ein Bauer, der eine Figur schlägt, ist kein Hebel.
+  assert.equal(nach('4k3/8/8/3pn3/3P4/8/8/3QK3 w - - 0 1', 'dxe5')[0], false);
+  // Vorstoß mit Kontakt; ohne gegnerischen Bauern kein Hebel.
+  assert.deepEqual(nach('4k3/8/8/1p6/8/8/P7/R3K3 w - - 0 1', 'a4'), [true, ['a1a2']]);
+  assert.equal(nach('4k3/8/8/8/8/8/P7/R3K3 w - - 0 1', 'a4')[0], false);
+  // Kontakt ohne Linienfigur hinter dem Bauern.
+  assert.deepEqual(nach('4k3/8/8/3pp3/3P4/8/8/4K3 w - - 0 1', 'dxe5'), [true, []]);
+  // Schwarzer Hebel: der Läufer sieht über das geräumte Feld d7.
+  assert.deepEqual(nach('2b1k3/3p4/8/8/4P3/8/8/4K3 b - - 0 1', 'd5'), [true, ['c8d7']]);
+});
+
+test('MU.3 Bauernhebel: drei Eröffnungen, geöffnete Linie und Rücknahme belegt', () => {
+  const a = plan.muster.find(x => x.id === 'm-bauernhebel');
+  const spec = MUSTER3[a.id];
+  assert.ok(a.geht.length >= 3 && a.gehtNicht.length >= 2);
+  assert.deepEqual(new Set(a.geht.map(s => s.aus)), new Set(['e-spanisch', 'e-caro-vorstoss', 'e-slawisch']));
+  assert.deepEqual(new Set(a.gehtNicht.map(x => x.fehlt)), new Set(['oeffnung', 'ruecknahme']));
+  const nach = s => {const c = spiele(s.s); return {c, zug:c.move(s.m)};};
+  const geht = id => a.geht.find(s => s.id === id);
+  for (const [id, linie] of [['hebel-spanisch', 'c8d7'], ['hebel-caro-vorstoss', 'e3d4'], ['hebel-slawisch', 'd1d4']]) {
+    const {c, zug} = nach(geht(id));
+    assert.ok(hebellinie(c, zug).includes(linie), id);
+    assert.ok(spec.motiv(c, zug) && !spec.fehlt.oeffnung.brett(c, zug), id);
+  }
+  // Der Gewinn läuft über die geöffnete Linie.
+  assert.deepEqual(geht('hebel-spanisch').folge, ['d5', 'exd5', 'Bxg4']);
+  assert.deepEqual(geht('hebel-slawisch').folge, ['dxe5', 'Ne4', 'Qxd5']);
+  // Schwarzer Schlüsselzug: Werte aus Weißsicht.
+  assert.ok(geht('hebel-spanisch').rechnung.zugwert.cp <= -200);
+  const nh6 = a.gehtNicht.find(s => s.fehlt === 'ruecknahme');
+  const r = nach(nh6);
+  assert.ok(spec.fehlt.ruecknahme.brett(r.c, r.zug));
+  assert.equal(nh6.folge[1], 'Bxd5');
+  assert.ok(spec.fehlt.ruecknahme.antwort(nh6.folge[1], r.zug));
+  const bh6 = a.gehtNicht.find(s => s.fehlt === 'oeffnung');
+  const o = nach(bh6);
+  assert.ok(spec.fehlt.oeffnung.brett(o.c, o.zug) && hebel(o.c, o.zug));
+  for (const s of a.gehtNicht) {
+    const p = spiele(geht(s.paar).s), q = spiele(s.s), diff = [];
+    for (const f of 'abcdefgh') for (const rank of '12345678') {
+      const sq = f + rank;
+      if (JSON.stringify(p.get(sq)) !== JSON.stringify(q.get(sq))) diff.push(sq);
+    }
+    // Genau ein versetzter Stein, ohne Materialänderung.
+    assert.equal(diff.length, 2);
+    const [u, v] = diff;
+    assert.deepEqual(p.get(u), q.get(v));
+    assert.deepEqual(p.get(v), q.get(u));
+  }
+  // Eine Widerlegung der anderen Bedingung darf den Beleg nicht ersetzen.
+  const vertauscht = structuredClone(a);
+  for (const s of vertauscht.gehtNicht) s.fehlt = s.fehlt === 'oeffnung' ? 'ruecknahme' : 'oeffnung';
+  assert.ok(pruefeMuster3(vertauscht).length > 0);
 });
