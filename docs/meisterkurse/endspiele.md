@@ -878,3 +878,31 @@ Stellungsbelegen in `serie/n-randbauer-abschneiden.08d6122e.json`
 in der gemeinsamen Ablage. Zwei Offline-Läufe sind bytegleich;
 für diesen Eintrag waren 5 neue Tablebase-Abfragen nötig
 (3 zur Prüfung des Fehlers, 2 im Serienlauf).
+
+Nachtrag: Für Rang 60 waren es 6 Live-Abfragen, nicht 5 (dazu ein
+ungecachter Netztest vor dem Lauf).
+
+## KN.6: Seitenschach von der langen Seite (Rang 31)
+
+`n-turm-seitenschach` hält remis, Schwarz am Zug. Laut Tablebase halten
+in der Ausgangsstellung nur `Ra6+` und die ruhigen Turmzüge `Ra1` bis
+`Ra4`. Die Vorführfolge nimmt das Seitenschach: `Ra6+ Kd5 Ra5+ Kd6
+Ra6+ Kd5 Ra5+ Kd6 Ra6+ Kd5`, der König bleibt auf f8, jeder schwarze Zug
+ist ein Schach aus der Ferne, die Stellung wiederholt sich dreimal
+(`ende: tablebase`).
+
+Drei Fehler, jeder gegen die Tablebase belegt:
+
+- `Ra8` in der Ausgangsstellung: passiv auf der Grundreihe verliert
+  nach dem Spieß `Rh8+ Kg7 Rxa8`.
+- Nach `Ra6+ Kf5 Ra1 Kf6` hält nur `Rf1+`; das Seitenschach `Ra6+`
+  verliert, weil `e6` dazwischenzieht und `Rh8#` folgt.
+- Nach `Ra6+ Kd5 Ra5+ Kd6` verliert `Ke8` (König vor den weißen König)
+  nach `Rh8+ Kf7 e6+`.
+
+Alle haltenden Alternativen und besten Antworten liegen mit 41
+Stellungsbelegen in `serie/n-turm-seitenschach.c5de561c.json` in der
+gemeinsamen Ablage. Serienlauf ohne neue Abfrage, zwei Offline-Läufe
+bytegleich. Für die Erkundung der Seitenlinien und Fehler waren 123
+neue Tablebase-Abfragen nötig (einzeln unter `flock`, je eine halbe
+Sekunde Abstand über das Werkzeug).

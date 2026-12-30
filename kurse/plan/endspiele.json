@@ -5584,7 +5584,93 @@
         "stand": "2026-12-30T02:01:23.884Z",
         "sha256": "a729d6b4ab56e5f77d5d4c34ab8a5693c500ade8dbe1dacac40967bb2e0dd4c2"
       }
-    }
+    },
+    "plan": [
+      "Ra6+",
+      "Ra5+",
+      "Ra6+"
+    ],
+    "folge": [
+      "Ra6+",
+      "Kd5",
+      "Ra5+",
+      "Kd6",
+      "Ra6+",
+      "Kd5",
+      "Ra5+",
+      "Kd6",
+      "Ra6+",
+      "Kd5"
+    ],
+    "ende": "tablebase",
+    "fehler": [
+      {
+        "fen": "5k2/7R/4K3/r3P3/8/8/8/8 b - - 0 1",
+        "vor": [],
+        "m": "Ra8",
+        "tb": "loss",
+        "widerlegung": [
+          "Rh8+",
+          "Kg7",
+          "Rxa8",
+          "Kh7"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=R7%2F7k%2F4K3%2F4P3%2F8%2F8%2F8%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T18:30:59.795Z",
+          "sha256": "1c76f8f7bbb2f2a784c73f010839472dd1ec8bff4deb6d14661aa2a2464744ad"
+        }
+      },
+      {
+        "fen": "5k2/7R/5K2/4P3/8/8/8/r7 b - - 4 3",
+        "vor": [
+          "Ra6+",
+          "Kf5",
+          "Ra1",
+          "Kf6"
+        ],
+        "m": "Ra6+",
+        "tb": "loss",
+        "widerlegung": [
+          "e6",
+          "Ke8",
+          "Rh8#"
+        ],
+        "ende": "matt",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=4k2R%2F8%2Fr3PK2%2F8%2F8%2F8%2F8%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T18:31:00.611Z",
+          "sha256": "ffe7ec6fa4e5956b4e591a081c445be7c0bfdd821f8b3acb4a27289ee5bbfbbf"
+        }
+      },
+      {
+        "fen": "5k2/7R/3K4/r3P3/8/8/8/8 b - - 4 3",
+        "vor": [
+          "Ra6+",
+          "Kd5",
+          "Ra5+",
+          "Kd6"
+        ],
+        "m": "Ke8",
+        "tb": "loss",
+        "widerlegung": [
+          "Rh8+",
+          "Kf7",
+          "e6+",
+          "Kg6"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=7R%2F8%2F3KP1k1%2Fr7%2F8%2F8%2F8%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T18:31:03.117Z",
+          "sha256": "71934270b886b10343538195c4e1bb05ea0585ed87b59f74edf4534ca13908db"
+        }
+      }
+    ]
   },
   {
     "id": "n-dame-spiess",
