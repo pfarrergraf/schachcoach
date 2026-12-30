@@ -583,8 +583,10 @@ test('MU Gegenlesung: Lehrfolgen enden vor den beanstandeten späteren Fehlern',
     assert.deepEqual(s.folge, pv.slice(0, quelle.bis));
     // Nach Matt gibt es keine weiteren PV-Züge, auch beim sofortigen Matt nicht.
     // Nicht beendete Lehrfolgen bleiben gegenüber dem vollständigen Beleg gekürzt.
+    // Beim Dauerschach bricht Stockfish die Variante an der Wiederholung ab; dort darf die Folge die ganze Variante zeigen.
+    const spec = MUSTER3[quelle.muster];
     if (spiele(s.folge, s.fen).isGameOver()) assert.equal(pv.length, s.folge.length, s.id);
-    else assert.ok(pv.length > s.folge.length, s.id);
+    else assert.ok(pv.length > s.folge.length || (spec.ziel === 'remis' && !s.fehlt && spec.folge(s)), s.id);
   }
   assert.match(hole('grundreihe-drache-zweite-g2').warum, /g2/);
   assert.doesNotMatch(hole('gabel-damengambit-d4').warum, /nur den König/);
