@@ -1,0 +1,312 @@
+{
+ "v": 1,
+ "id": "m-f7-f2",
+ "art": "muster",
+ "rang": 11,
+ "stufe": 1400,
+ "titel": "Der schwache Punkt f7",
+ "kurz": "Am Anfang deckt nur der König f7 und f2: wann ein Schlag dort matt setzt oder Material gewinnt und wann er nur eine Figur kostet",
+ "seite": "w",
+ "gruppe": "Königsangriff",
+ "merksatz": "m-f7-f2",
+ "quellen": [
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26) und Werte in m-f7-f2.wert.json; Nachprüfung der Philidor-Stellung nach dem Springerschlag auf e5 mit Tiefe 22 (Schwarz schlägt zurück: etwa plus 2,5 für Weiß)"
+  }
+ ],
+ "zeichen": [
+  "Früh in der Partie zielen zwei deiner Steine auf f7.",
+  "Den Bauern auf f7 deckt nur der König.",
+  "Der Schlag dort setzt matt oder greift zwei Ziele zugleich an."
+ ],
+ "bedingungen": [
+  {
+   "k": "deckung",
+   "text": "Nur der König deckt f7: Kein Springer, kein Läufer und keine Dame von Schwarz kann dort zurückschlagen.",
+   "f": "f7 h6"
+  },
+  {
+   "k": "angreifer",
+   "text": "Ein zweiter Stein stützt den Schlag: Schlägt der König zurück, steht er im Schach dieses Steins und darf es nicht.",
+   "f": "b5 c4"
+  }
+ ],
+ "in": [
+  "e-laeuferspiel",
+  "e-italienisch",
+  "e-philidor"
+ ],
+ "geht": [
+  {
+   "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+   "s": "e4 e5 Bc4 Nc6 Qh5 Nf6",
+   "aus": "e-laeuferspiel",
+   "m": "Qxf7#",
+   "folge": [],
+   "warum": "Den Bauern auf f7 deckt nur der König. Der Läufer auf c4 stützt die Dame. Sie schlägt auf f7 und setzt matt."
+  },
+  {
+   "fen": "r1bqkb1r/pppp1pp1/2n2n1p/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+   "s": "e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 h6",
+   "aus": "e-italienisch",
+   "m": "Nxf7",
+   "folge": [
+    "Qe7",
+    "Nxh8"
+   ],
+   "warum": "Den Bauern auf f7 deckt nur der König. Der Springer schlägt ihn mit Rückendeckung des Läufers. Er greift die Dame und den Turm an. Schwarz rettet die Dame und verliert den Turm."
+  },
+  {
+   "fen": "rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P3/2N5/PPPP1PPP/R1BbK2R w KQkq - 0 6",
+   "s": "e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1",
+   "aus": "e-philidor",
+   "m": "Bxf7+",
+   "folge": [
+    "Ke7",
+    "Nd5#"
+   ],
+   "warum": "Schwarz hat die Dame genommen. Der Läufer schlägt auf f7 mit Schach. Der Springer auf e5 stützt ihn. Der König muss nach e7. Der zweite Springer setzt auf d5 matt."
+  }
+ ],
+ "gehtNicht": [
+  {
+   "fen": "r1bqkb1r/pppp1ppp/2n4n/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+   "s": "e4 e5 Bc4 Nc6 Qh5 Nh6",
+   "aus": "e-laeuferspiel",
+   "m": "Qxf7+",
+   "folge": [
+    "Nxf7"
+   ],
+   "warum": "Der Springer steht auf h6 statt auf f6. Er deckt den Bauern auf f7. Schlägt die Dame dort mit Schach, verliert sie sich an den Springer.",
+   "fehlt": "deckung",
+   "besser": "Nc3"
+  },
+  {
+   "fen": "r1bqkb1r/pppp1pp1/2n2n1p/1B2p1N1/4P3/8/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+   "s": "e4 e5 Nf3 Nc6 Bb5 Nf6 Ng5 h6",
+   "aus": "e-spanisch",
+   "m": "Nxf7",
+   "folge": [
+    "Kxf7"
+   ],
+   "warum": "Der Läufer steht auf b5 statt auf c4. Er stützt den Springer auf f7 nicht. Der König schlägt den Springer.",
+   "fehlt": "angreifer",
+   "besser": "Nf3"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Nur der König deckt f7",
+   "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+   "z": [
+    "Am Anfang der Partie deckt nur der König den Bauern auf f7. Bei dir ist es der Bauer auf f2. Das ist der schwächste Punkt im Lager.",
+    "Läuferspiel, vierter Zug. Deine Dame steht auf h5, dein Läufer auf c4. Schwarz hat eben den Springer nach f6 gestellt und greift die Dame an.",
+    {
+     "q": "Dame und Läufer zielen beide auf f7. Wer deckt den Bauern dort?",
+     "m": "Qxf7#",
+     "t": "Nur der König. Die Dame schlägt auf f7, matt: Der Läufer deckt sie, also darf der König nicht zurückschlagen.",
+     "h": "Zähle, wer f7 angreift und wer es deckt.",
+     "w": {
+      "Qxe5+": [
+       "Das Schach auf e5 kostet die Dame. Der Springer auf c6 deckt e5 und schlägt sie.",
+       "Nxe5"
+      ]
+     },
+     "sonst": "Damit verpasst du das Matt. Den Bauern auf f7 deckt nur der König, und gegen Dame und Läufer zusammen reicht das nicht.",
+     "hk": "E",
+     "karte": true,
+     "a": "h5f7 c4f7",
+     "f": "f7"
+    },
+    "Matt im vierten Zug. Der König stand neben f7, aber auf ein gedecktes Feld darf er nicht schlagen."
+   ]
+  },
+  {
+   "k": "Ein Springer Unterschied",
+   "fen": "r1bqkb1r/pppp1ppp/2n4n/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4",
+   "z": [
+    "Fast dieselbe Stellung, nur steht der schwarze Springer auf h6 statt auf f6. Geht der Schlag auf f7 auch hier?",
+    [
+     "Qxf7+??",
+     "Die Dame schlägt wie eben auf f7, diesmal nur mit Schach.",
+     {
+      "h": "E",
+      "a": "h5f7"
+     }
+    ],
+    [
+     "Nxf7",
+     "Doch der Springer von h6 schlägt zurück. Er hat f7 die ganze Zeit gedeckt.",
+     {
+      "h": "E",
+      "a": "h6f7r",
+      "f": "h6"
+     }
+    ],
+    "Vor dem Schlag stand es laut Stockfish ausgeglichen, danach fehlt dir die Dame. Besser entwickelst du den Springer nach c3 und deckst dabei den Bauern e4."
+   ]
+  },
+  {
+   "k": "Der Springer auf f7",
+   "fen": "r1bqkb1r/pppp1pp1/2n2n1p/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+   "z": [
+    "Italienisch mit dem Zweispringerspiel, fünfter Zug. Dein Springer auf g5 und dein Läufer auf c4 zielen auf f7. Schwarz hat eben den Bauern nach h6 gezogen und greift den Springer an.",
+    {
+     "q": "Der Springer auf g5 ist angegriffen. Wohin mit ihm?",
+     "m": "Nxf7",
+     "t": "Der Springer schlägt auf f7. Der Läufer deckt ihn, und von dort greift er die Dame und den Turm zugleich an.",
+     "h": "Zähle, wer f7 deckt.",
+     "w": {
+      "Nf3": [
+       "Der Rückzug gibt den Bauern e4 her. Schwarz schlägt ihn mit dem Springer.",
+       "Nxe4"
+      ]
+     },
+     "sonst": "Damit lässt du den Punkt f7 los. Dort schlägt dein Springer, gedeckt vom Läufer, und greift Dame und Turm an.",
+     "hk": "E",
+     "karte": true,
+     "a": "g5f7 c4f7",
+     "f": "f7"
+    },
+    [
+     "Qe7",
+     "Schwarz rettet die Dame.",
+     {
+      "h": "E",
+      "a": "d8e7"
+     }
+    ],
+    [
+     "Nxh8",
+     "Dein Springer schlägt den Turm auf h8.",
+     {
+      "h": "E",
+      "a": "f7h8"
+     }
+    ],
+    "Laut Stockfish stehst du jetzt etwa sieben Bauern besser. Der Fehler war der Bauernzug nach h6. Richtig war vorher der Bauer nach d5: Er sperrt die Linie deines Läufers."
+   ]
+  },
+  {
+   "k": "Ein Läufer Unterschied",
+   "fen": "r1bqkb1r/pppp1pp1/2n2n1p/1B2p1N1/4P3/8/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+   "z": [
+    "Fast dieselbe Stellung, nur steht dein Läufer auf b5 statt auf c4. Geht der Springerschlag auch hier?",
+    [
+     "Nxf7??",
+     "Der Springer schlägt wie eben auf f7.",
+     {
+      "h": "E",
+      "a": "g5f7"
+     }
+    ],
+    [
+     "Kxf7",
+     "Doch der König schlägt zurück. Vom Feld b5 aus deckt der Läufer f7 nicht.",
+     {
+      "h": "E",
+      "a": "e8f7r",
+      "f": "b5"
+     }
+    ],
+    "Schon vorher stand Schwarz laut Stockfish etwas besser, denn der Springer hat auf g5 hier nichts zu tun. Nach dem Opfer fehlt dir eine Figur. Besser geht der Springer nach f3 zurück."
+   ]
+  },
+  {
+   "k": "Schach auf f7",
+   "fen": "rn1qkbnr/ppp2p1p/3p2p1/4N3/2B1P3/2N5/PPPP1PPP/R1BbK2R w KQkq - 0 6",
+   "z": [
+    "Philidor-Verteidigung, sechster Zug. Dein Springer hat auf e5 geschlagen, und Schwarz hat dafür deine Dame genommen.",
+    {
+     "q": "Deine Dame ist weg. Welcher Zug trifft jetzt den schwachen Punkt?",
+     "m": "Bxf7+",
+     "t": "Der Läufer schlägt auf f7 mit Schach. Der Springer auf e5 deckt ihn.",
+     "h": "Der Läufer auf c4 und der Springer auf e5 zielen auf dasselbe Feld.",
+     "w": {
+      "Kxd1": [
+       "Du holst die Figur zurück, aber dann schlägt Schwarz deinen Springer auf e5. Für Dame und Springer hast du nur einen Läufer und einen Bauern.",
+       "dxe5"
+      ]
+     },
+     "sonst": "Damit verpasst du ein Matt in zwei Zügen. Den Bauern auf f7 deckt nur der König, und dein Springer auf e5 stützt den Läufer.",
+     "hk": "E",
+     "karte": true,
+     "a": "c4f7 e5f7",
+     "f": "f7"
+    },
+    [
+     "Ke7",
+     "Der König muss nach e7. Das Feld d7 deckt dein Springer, und zurückschlagen darf er nicht.",
+     {
+      "h": "E",
+      "a": "e8e7",
+      "f": "d7"
+     }
+    ],
+    [
+     "Nd5#",
+     "Der zweite Springer springt nach d5, matt.",
+     {
+      "h": "E",
+      "a": "c3d5",
+      "f": "d6 e6 e8 f6"
+     }
+    ],
+    "Schwarz hat eine Dame mehr und ist trotzdem matt. Der Läuferzug nach d1 war der Fehler. Schlägt Schwarz stattdessen deinen Springer, holt deine Dame den Läufer auf g4, und du bist einen Bauern voraus."
+   ]
+  },
+  {
+   "k": "Was Schwarz vorher tut",
+   "art": "abweichung",
+   "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+   "z": [
+    [
+     "d5",
+     "Schwarz nimmt dir das Muster vorher weg: Der Bauer zieht nach d5 und sperrt die Linie deines Läufers nach f7. Ohne den Läufer stützt niemand deinen Springer auf f7.",
+     {
+      "h": "E",
+      "a": "d7d5",
+      "f": "f7"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "r1bqkb1r/pppp1pp1/2n2n1p/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+   "z": [
+    "Bevor du auf f7 zuschlägst, prüfst du drei Dinge.",
+    [
+     "",
+     "Zuerst die Deckung: Steht ein Springer auf h6 oder ein Läufer auf e6, schlägt er zurück. Hier deckt nur der König.",
+     {
+      "f": "f7"
+     }
+    ],
+    [
+     "",
+     "Dann die Stütze: Dein Läufer auf c4 deckt das Feld, also darf der König nicht zurückschlagen.",
+     {
+      "a": "c4f7"
+     }
+    ],
+    [
+     "",
+     "Zuletzt das Ziel: Der Schlag muss matt setzen oder zwei Steine zugleich angreifen, hier Dame und Turm.",
+     {
+      "f": "d8 h8"
+     }
+    ],
+    "Fehlt ein Punkt, such einen anderen Zug. Und deinen eigenen Bauern auf f2 behältst du genauso im Auge."
+   ]
+  }
+ ],
+ "ueben": [],
+ "kurzfassung": [
+  1,
+  2,
+  7
+ ]
+}
