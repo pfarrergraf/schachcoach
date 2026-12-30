@@ -7810,7 +7810,86 @@
         "stand": "2026-12-30T01:42:23.595Z",
         "sha256": "0330ff316d10136fd7d92e401f2e73a6a9bf55cf11350d7f5feaafc1ce613b32"
       }
-    }
+    },
+    "plan": [
+      "gxf6+"
+    ],
+    "folge": [
+      "gxf6+",
+      "Kf7",
+      "Kf5",
+      "Kf8",
+      "Kg6",
+      "Ke8",
+      "f5",
+      "Kd7",
+      "f7",
+      "Ke7",
+      "Kg7",
+      "Kd6",
+      "f6",
+      "Kc5",
+      "f8=Q+"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Kc4",
+      "f7",
+      "Kb3",
+      "Qc5",
+      "Ka2",
+      "f8=Q",
+      "Ka1",
+      "Qa3+",
+      "Kb1",
+      "Qf5#"
+    ],
+    "fehler": [
+      {
+        "fen": "8/5k2/5P2/4K3/5P2/8/8/8 w - - 1 2",
+        "vor": [
+          "gxf6+",
+          "Kf7"
+        ],
+        "m": "f5",
+        "tb": "draw",
+        "widerlegung": [
+          "Kf8",
+          "f7",
+          "Kxf7",
+          "f6"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F5k2%2F5P2%2F4K3%2F8%2F8%2F8%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T12:08:10.359Z",
+          "sha256": "a497abf659f6acee9bd3a38dcfefdf723cb3dcb4eddca47c9d384b7ce6b97a0c"
+        }
+      },
+      {
+        "fen": "8/4k3/8/5Kp1/5P2/8/8/8 w - - 0 2",
+        "vor": [
+          "Kf5",
+          "fxg5"
+        ],
+        "m": "fxg5",
+        "tb": "draw",
+        "widerlegung": [
+          "Kf7",
+          "g6+",
+          "Kg7",
+          "Ke4"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F6k1%2F6P1%2F8%2F4K3%2F8%2F8%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T16:16:18.056Z",
+          "sha256": "7ff9f4ad78197e17bdae2f1071b5f7e0d2934b6138198f3ad991be80fa132914"
+        }
+      }
+    ]
   },
   {
     "id": "n-passiv-laeuferbauer",
