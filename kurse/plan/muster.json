@@ -10250,7 +10250,7 @@
             "Nxd4+",
             "Bxd4"
           ],
-          "warum": "Der weiße Läufer steht auf e3 statt auf d2. Er deckt den Bauern auf d4. Nach dem Schach schlägt Weiß den Springer. Schwarz bekommt sein Material nicht zurück.",
+          "warum": "Der weiße Läufer steht auf e3 statt auf d2. Er deckt den Bauern auf d4. Nach dem Schach schlägt der Läufer den Springer. Schwarz hat für den Springer nur einen Bauern bekommen.",
           "fehlt": "rueckkehr",
           "besser": "Bxc5",
           "vergleich": "Weißer Läufer e3 statt d2",

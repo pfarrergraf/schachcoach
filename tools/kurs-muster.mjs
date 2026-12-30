@@ -768,7 +768,7 @@ export const STELLEN3 = [
     warum:'Der schwarze König steht auf e7 statt auf g8. Der Turmschlag auf c8 ist kein Schach. Die schwarze Dame setzt auf d1 matt.',
     vergleich:'Schwarzer König e7 statt g8; Schwarz rochiert nicht'},
   {muster:'m-zwischenzug', id:'zwischen-caro-vorstoss-be3', bis:2, ja:'zwischen-caro-vorstoss', fehlt:'rueckkehr', i:20, ersatz:'Be3',
-    warum:'Der weiße Läufer steht auf e3 statt auf d2. Er deckt den Bauern auf d4. Nach dem Schach schlägt Weiß den Springer. Schwarz bekommt sein Material nicht zurück.',
+    warum:'Der weiße Läufer steht auf e3 statt auf d2. Er deckt den Bauern auf d4. Nach dem Schach schlägt der Läufer den Springer. Schwarz hat für den Springer nur einen Bauern bekommen.',
     vergleich:'Weißer Läufer e3 statt d2'},
   {muster:'m-f7-f2', id:'f7-laeuferspiel', aus:'e-laeuferspiel', s:'e4 e5 Bc4 Nc6 Qh5 Nf6', m:'Qxf7#',
     warum:'Den Bauern auf f7 deckt nur der König. Der Läufer auf c4 stützt die Dame. Sie schlägt auf f7 und setzt matt.'},
