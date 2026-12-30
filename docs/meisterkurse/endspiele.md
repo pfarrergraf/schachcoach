@@ -713,3 +713,21 @@ Gegenwehr liegen in der externen Ablage
 0 Netzabfragen. Plan-Datei jetzt 214094 Bytes; die bereits gemeldete
 Größenentscheidung bleibt beim Integrator. Vollständige Antworttabellen
 stehen weiterhin ausschließlich außerhalb des Repositories.
+
+
+## KN.6: Läufer gegen entfernten Freibauern (Rang 48)
+
+`n-laeufer-diagonale` hält remis. Die Vorführfolge lautet intern
+`Ba3 e2 Bb4 e1=Q+ Bxe1`: Der Läufer bewacht von b4 das Umwandlungsfeld
+e1. Auch eine Umwandlung mit Schach hilft Schwarz nicht; nach dem
+Schlagen bleiben nur König und Läufer gegen König (Materialremis).
+Der weiße König bleibt währenddessen auf a1.
+
+Die belegte Fehlerfrage folgt nach `Ba3 e2`: `Ka2` verliert nach
+`e1=Q`. Das verspätete `Bb4` rettet dann nicht mehr: `Qxb4`.
+Alle haltenden Alternativen, die besten Antworten und 16 Stellungsbelege
+liegen in `serie/n-laeufer-diagonale.a5ad82ee.json` (in dieser Sandbox
+unter `/tmp/schachcoach-kurse/tb/serie/`; vom Integrator in die gemeinsame
+Ablage zu übernehmen). Zwei Offline-Läufe sind bytegleich; keine neuen
+Tablebase-Abfragen. Die sofortige Alternative `Bxe3` hält ebenfalls remis
+und bleibt ausdrücklich als zulässiger Zug in der Ablage enthalten.

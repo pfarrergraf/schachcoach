@@ -132,7 +132,7 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-gedeckter-freibauer','n-laeuferspiess-turm','n-turm-bauer',
  'n-ungleiche-laeufer','n-randbauer','n-turm-abtausch-freibauer','n-vierte-reihe-opposition','n-ferne-opposition',
  'n-dame-spiess','n-matt-statt-patt','n-dame-schlaegt-turm','n-bauernrennen-schach','n-zwei-gegen-einen','n-dame-dauerschach',
- 'n-damentausch-freibauer','n-turm-bauern-viertere','n-dame-bauer'];
+ 'n-damentausch-freibauer','n-turm-bauern-viertere','n-dame-bauer','n-laeufer-diagonale'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -194,7 +194,9 @@ export const SERIENPLAN={
  // Die Bauern ziehen gemeinsam; gegen das Seitenschach deckt der Turm auf d4.
  'n-turm-bauern-viertere':['g5','Rd4'],
  // Mit Schach den König vor den Bauern zwingen; erst dann den eigenen heranführen.
- 'n-dame-bauer':['Qe4+','Qd3+','Qe3+','Kd4']
+ 'n-dame-bauer':['Qe4+','Qd3+','Qe3+','Kd4'],
+ // Der Läufer erreicht von a3 über b4 die Umwandlungsdiagonale e1.
+ 'n-laeufer-diagonale':['Ba3','Bb4','Bxe1']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -261,7 +263,9 @@ const SERIENFEHLER={
  // König zu früh heranführen: Der Bauer wandelt um, das Damenendspiel ist remis.
  'n-dame-bauer':[{vor:[],m:'Kc4'},
   {vor:['Qe4+','Kf1'],m:'Kd4'},
-  {vor:['Qe4+','Kf1','Qd3+','Ke1'],m:'Ke4'}]
+  {vor:['Qe4+','Kf1','Qd3+','Ke1'],m:'Ke4'}],
+ // Nach e2 muss der Läufer e1 bewachen; ein Königszug lässt die Dame zu.
+ 'n-laeufer-diagonale':[{vor:['Ba3','e2'],m:'Ka2'}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung
