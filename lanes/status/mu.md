@@ -2,11 +2,11 @@
 
 ## Ergebnis dieser Runde
 
-`m-zwischenzug` (Rang 7) vollständig, Commit f127e108:
+`m-zwischenzug` (Rang 7) vollständig, Commits f127e108 und 8347e563:
 
 - Neues Brettprädikat `zwischenzug(c, zug)` in `tools/kurs-muster.mjs`: Der Gegner hat eben auf X geschlagen, die Rücknahme auf X wäre legal, stattdessen kommt ein anderer Zug mit Schach oder Angriff auf ein lohnendes Ziel (`ziele`). Braucht die Zugfolge im Verlauf.
 - geht (je T26/MultiPV 3, Verlust 0): `zwischen-slawisch` (Rxc8+ Nf8 Qxb3, Matt in 9), `zwischen-caro-vorstoss` (Schwarz Nxd4+ Nxd4 Nxc5, −4,22), `zwischen-caro-kann` (Schwarz Rxe2+ Kxe2 Bxf4, −10,20). Jede Folge endet mit dem Rückschlag auf dem ursprünglichen Schlagfeld (Test).
-- gehtNicht: `zwischen-slawisch-ke7` (fehlt `tempo`: König e7 statt g8, Rxc8 ist kein Schach, Qd1#) und `zwischen-caro-vorstoss-be3` (fehlt `rueckkehr`: Läufer e3 statt d2 deckt d4, Bxd4). Beide Einzelsteinpaare mit gleichem Inventar; Bedingungen = Katalogschlüssel `tempo`/`rueckkehr`, unverändert.
+- gehtNicht: `zwischen-slawisch-ke7` (fehlt `tempo`: König e7 statt g8, Rxc8 ist kein Schach, Qd1#) und `zwischen-caro-vorstoss-be3` (fehlt `rueckkehr`: Läufer e3 statt d2 deckt d4, Bxd4; der Turm kommt auf c5 zurück, verloren ist der Springer für einen Bauern). Beide Einzelsteinpaare mit gleichem Inventar; Bedingungen = Katalogschlüssel `tempo`/`rueckkehr`, unverändert.
 - `in` von m-zwischenzug um `e-caro-vorstoss` ergänzt (automatisch aus den Stellungen).
 
 ## Vollständige Stellungsreihen in Rangfolge

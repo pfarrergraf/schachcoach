@@ -1,6 +1,6 @@
 {
   "lane": "mu",
-  "ready": "c77ace022417e603fe9c3e2d910a29e37ea85c78",
+  "ready": "8347e563357686c4c9e1ffcb4ba828de727d8bc4",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -25,7 +25,7 @@
     "SF: m-bauernhebel ergänzt fünf s-Stellungen bei Halbzug 17 (Spanisch und Gegenbeispiel), 16 (Caro-Vorstoß und Gegenbeispiel) und 10 (Slawisch) in kurse/plan/muster.json. Beim nächsten ohnehin vorgesehenen Stufen-Neubau berücksichtigen; kein Neubau durch mu.",
     "KN/KA: mu-patt1 geliefert. Neue Kennungen m-patt ('Patt als Rettung', Verteidigung, 1600, Rang 32) und m-unterverwandlung (Umwandlung, 1800, Rang 34) in kurse/plan/muster.json, je mit Zusatzfeld endspiele: m-patt → n-patt-damenopfer, n-patt-turmopfer, n-matt-statt-patt; m-unterverwandlung → n-turmunterverwandlung, n-springerunterverwandlung-schach, n-springerunterverwandlung-gabel. KN kann diese Kennungen in endspiele.json unter muster eintragen (kurs-plan-n prüft nur, dass sie existieren). Rangänderung: m-festung 32 → 33; Ränge 1–31 und alle gelieferten Muster unverändert. Katalog 34 Muster. Keine Shared Files.",
     "Alle Leser von zaehlung: je SAN-Regel neues Feld gelegenheiten (Zahl der EPDs mit legalem passendem Zug, gespielt oder nicht; bewusst ohne Besuchssumme). kurs-linien liest nur id/san, keine Änderung nötig. Griechisches Geschenk bleibt Rang 26 (Bxh7+ legal in 10 EPDs, gespielt in 0; Begründung in docs/meisterkurse/muster.md).",
-    "KA/KU: m-zwischenzug geliefert (Rang 7): drei geht – zwischen-slawisch (Rxc8+ Nf8 Qxb3, e-slawisch), zwischen-caro-vorstoss (Schwarz Nxd4+ Nxd4 Nxc5, e-caro-vorstoss), zwischen-caro-kann (Schwarz Rxe2+ Kxe2 Bxf4, e-caro-kann); jede Folge endet mit dem Rückschlag auf dem Schlagfeld des Gegners. Zwei Einzelstein-Gegenbeispiele: zwischen-slawisch-ke7 (fehlt tempo, König e7 statt g8, Rxc8 ohne Schach, Qd1#, besser axb3) und zwischen-caro-vorstoss-be3 (fehlt rueckkehr, Läufer e3 statt d2 deckt d4, Bxd4, besser Bxc5). Bedingungsschlüssel tempo/rueckkehr wie im Katalog. Neues Brettprädikat zwischenzug in tools/kurs-muster.mjs. Bekanntes Stelle-Format, keine Leseränderung, keine Shared Files.",
+    "KA/KU: m-zwischenzug geliefert (Rang 7): drei geht – zwischen-slawisch (Rxc8+ Nf8 Qxb3, e-slawisch), zwischen-caro-vorstoss (Schwarz Nxd4+ Nxd4 Nxc5, e-caro-vorstoss), zwischen-caro-kann (Schwarz Rxe2+ Kxe2 Bxf4, e-caro-kann); jede Folge endet mit dem Rückschlag auf dem Schlagfeld des Gegners. Zwei Einzelstein-Gegenbeispiele: zwischen-slawisch-ke7 (fehlt tempo, König e7 statt g8, Rxc8 ohne Schach, Qd1#, besser axb3) und zwischen-caro-vorstoss-be3 (fehlt rueckkehr, Läufer e3 statt d2 deckt d4, Bxd4, besser Bxc5; der Turm kommt auf c5 zurück, verloren ist der Springer für einen Bauern). Bedingungsschlüssel tempo/rueckkehr wie im Katalog. Neues Brettprädikat zwischenzug in tools/kurs-muster.mjs; es braucht die Zugfolge im Verlauf (aus s nachspielen), aus fen allein liefert es null. Bekanntes Stelle-Format, keine Leseränderung, keine Shared Files.",
     "SF: m-zwischenzug ergänzt fünf s-Stellungen bei Halbzug 40 (Slawisch und Gegenbeispiel), 33 (Caro-Vorstoß und Gegenbeispiel) und 33 (Caro-Kann). Beim nächsten ohnehin vorgesehenen Stufen-Neubau berücksichtigen; kein Neubau durch mu."
   ],
   "questions": [],
