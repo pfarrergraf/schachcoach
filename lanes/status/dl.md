@@ -37,6 +37,12 @@ schließt es, Coach antwortet, kein „Weiter“ und keine Fragen in der Zeile: 
 **Angepasste fremde Tests** (Scheine bekommen `fragen`, kein „Weiter“ nach dem Zeigen/nach Angeboten): `coachpartie-co5`, `coachpartie-q4`,
 `coachpartie-co10`, `coachpartie-lauf`, `coachpartie-fallenlauf`, `ma-einbau`, `st2` (zweimal „Selbst spielen“: zwei Aufrufe mit dem Sprecher der Runde).
 
+**Nachtrag:** „Ausspielen“ der Vertiefung (`vtMehr` → `vertiefung-lauf.js` `coachLauf(S.fremd())`) hatte keinen `fragen` im ctx; jetzt
+gebunden an `id===run`, nach der Vertiefung räumt `vtMehr` den Knopf. `coLauf` meldet `fragen([])` schon vor dem Laden (sonst rückten Mehr und
+`#acts` beim Erscheinen um 48 px). `tests/st4-lauf.mjs` (ST.4, im Gate über `st4.test.mjs`) tippt die Fragen nicht mehr an, weil sein Schein
+kein `fragen` hat; mit `fragen` verschiebt sich die gemeinsame Zufallsfolge und das Sparring meldet einen stummen Satz („Buch endet nach Zug 5 ·
+es steht +0,8 …“, `baum.js`, nicht DL) – unter `wiring`.
+
 **Veraltet (nicht meine Datei):** `docs/coachpartie.md` Z. 175–186 und 313 beschreiben noch die Zeile der Angebote mit „Weiter“ (siehe `wiring`).
 
 ## Stand 30.12. (DL.6 fertig)

@@ -67,4 +67,7 @@ test('DL.3 app.js: Fragen und Vorschlag gehören dem eigenen Lauf; start() räum
  assert.match(app,/function zgFrMeld\(\)\{[^\n]*b\.hidden=!an;b\.ariaDisabled=String\(!\(an&&zgFr\.l\.length\)\)\}/,'steht, solange der Lauf ihn meldet; gesperrt ohne Fragen');
  assert.match(app,/sheet\('Coach fragen',/);assert.match(app,/f:fragenSheet/);
  assert.match(app,/function fragen\(l\)\{if\(l\.length\)zgSpr=null;/,'wie Knöpfe in #acts: Weiterspielen überspringt nicht über die nächste Stelle hinaus');
+ assert.match(app,/const coLauf=async f=>\{const lebt=alive;fragen\(\[\]\);const q=await/,'der Knopf steht ab dem Start, nicht erst nach dem Laden');
+ assert.match(app,/coach:coQuellen,fragen:l=>\{if\(id===run\)fragen\(l\)\},vorschlag:\(t,fn\)=>id===run\?vorschlag\(t,fn\):\(\)=>\{\}\},E\)/,'„Ausspielen“ der Vertiefung fragt auch');
+ assert.match(app,/if\(id!==run\)return;zgFr=null;zgFrMeld\(\);/,'nach der Vertiefung ist der Knopf weg');
  assert.match(app,/function vorschlag\(t,fn\)\{const a=alive,[^\n]*\n b\.onclick=\(\)=>\{p\.remove\(\);if\(a!==alive\)return;hush\(\);fn\(\)\}/)});
