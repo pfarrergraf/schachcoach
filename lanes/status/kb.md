@@ -49,11 +49,17 @@
   Text: „zwischen 2100 und 2400 nur 20 Mal … ab 2500 viel öfter, fast immer Dc1 … deiner Stufe nicht erfasst“. Beide alten
   Hinweise erledigt (Musterkurs liegt auf main); `hinweise` und `pruefe` von e-london leer, im Test gehalten.
 
+- **kb-q1 umgesetzt (30.12., 6aab4ee9)**: Die drei Abweichungen (g6, Läufertausch Ld6, Lf5) tragen `tiefer:true, stufe:1600`;
+  Quer-Video = Hauptfilm + beide Fallen, `node tools/kurs-film.mjs e-london --plan` 15:04 (vorher 18:00), ohne Bündeln im
+  Mittelteil; hochkant [1,2,4] 2:34. Schlusssatz in „Was du mitnimmst“ nennt die drei Vertiefungen und den Link; kurs-meta.mjs
+  listet alle vier Vertiefungen mit `#kurs=e-london&zug=<nr>` in der Beschreibung. Falle „Das griechische Geschenk“ beginnt
+  ohne Rückbezug („Dieselbe Stellung noch einmal“ → Herkunft Ld6/Lg3). Kern: 9 Fragen, 6 mit `karte`. Test hält: Abweichungen
+  tiefer mit Stufe über dem Kurs, echte Vertiefung 1–2 ab 1800, `kern(K)` ohne Abweichung, beide Fallen drin. Gate grün (1722).
+  Offen fürs Video: Das Gegenbeispiel zum griechischen Geschenk (Sg5+ Lxg5) liegt jetzt in der Vertiefung; im Video bleibt nur
+  die Hälfte, in der es geht (die Frage nach h4 sagt aber, warum sofort zu früh ist).
+
 ## Nächster Schritt
 
-1. kb-q1 umsetzen (Antwort KAI 02:27): die drei Abweichungen bekommen `tiefer:true` (dafür je eine `stufe` über 1400, z. B. 1600,
-   da `tiefer` eine Stufe über der des Kurses verlangt), Quer-Video = Hauptfilm + beide Fallen, höchstens 16 Minuten; liegt es
-   darüber, zuerst im Mittelteil bündeln, nicht an Wendepunkt, Fallen, Mattschluss. Test `Ti.length<=2` in
-   `tests/kurse-london.test.mjs` anpassen; im Video per Link nennen (Schlusssatz). Nachrechnen: `node tools/kurs-film.mjs e-london --plan`.
-2. KB.3: Durchsicht am Brett (Playwright, 390×800, 412×790, 1280×800, hell und dunkel; jede Frage einmal richtig, einmal mit dem
-   verlockenden Fehler), Bilder im Status, Schwächen des Werkzeugs unter `wiring`. Dann `ready` und `done`.
+1. KB.3: Durchsicht am Brett (Playwright, 390×800, 412×790, 1280×800, hell und dunkel; jede Frage einmal richtig, einmal mit dem
+   verlockenden Fehler), dabei auch die Frage „Ja, zeigen / Nein, weiter“ vor der ersten Vertiefung (jetzt schon Teil 3, Stufe 1600)
+   prüfen. Bilder im Status, Schwächen des Werkzeugs unter `wiring`. Dann `ready` und `done`.
