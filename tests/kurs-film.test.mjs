@@ -43,6 +43,16 @@ test('Frage: volle fünf Sekunden vor dem Lösungszug ohne verräterische Pfeile
  const vorher={nr:6,k:'Plan',fen:e5.after,last:e5,h:[],a:[['d2','d4']],felder:[],m:'',text:'Schwarz stellt sich in die Mitte.',wert:{t:'0,0',p:50},weiss:true};
  const q=drehplan([vorher,{...b,fen:sf3.after,zug:sf3,last:sf3,a:[['g1','f3']]}]).szenen[1];
  assert.equal(q.phase,'frage');assert.equal(q.last,e5);assert.deepEqual(q.a,[['e7','e5',GEGNERPFEIL]]);
+ // Das Textbild davor steht in derselben Stellung: ohne Leiste und ohne Klartext („Matt in 1 für Weiß“), sonst verriete es die Frage.
+ const mattVorher={...vorher,wert:{t:'M1',p:100,klar:'Matt in 1 für Weiß'}},vs=drehplan([mattVorher,{...b,fen:sf3.after,zug:sf3,last:sf3,a:[['g1','f3']]}]).szenen;
+ assert.equal(vs[0].phase,'text');assert.equal(vs[0].wert,null);assert.equal(vs[0].text,vorher.text);assert.equal(mattVorher.wert.klar,'Matt in 1 für Weiß');
+ assert.deepEqual(vs[2].wert,b.wert,'die Auflösung behält ihre Bewertung');
+ // Andere Stellung davor (hier die Stellung vor 1…e5): die Bewertung bleibt.
+ const anders={...mattVorher,fen:c.history({verbose:true})[0].after},va=drehplan([anders,{...b,fen:sf3.after,zug:sf3,last:sf3,a:[['g1','f3']]}]).szenen;
+ assert.deepEqual(va[0].wert,mattVorher.wert);
+ // Frage ohne Lösungszug (Antwort im nächsten Bild) in derselben Stellung wie das Textbild davor: ebenso ohne Bewertung.
+ const fr={...mattVorher,nr:8,frage:{q:'Was spielt Weiß?',t:'Springer f3.'}},an={...b,nr:8,fen:sf3.after,zug:sf3,last:sf3,frage:null,antwort:true};
+ const vf=drehplan([mattVorher,fr,an]).szenen;assert.equal(vf[1].phase,'frage');assert.equal(vf[0].wert,null);assert.deepEqual(vf[2].wert,b.wert);
  assert.equal(plan.sekunden,10);
  assert.throws(()=>drehplan([{...b,zug:null}]),/Antwortbild/);
 });
@@ -138,7 +148,9 @@ for(const id of ['probe-e','probe-n']){
    assert.equal(plan.szenen.filter(b=>b.phase==='frage').length,P.filter(b=>b.frage).length);
    for(const [i,b]of plan.szenen.entries()){
     assert.equal(b.nr,P[i].nr);
-    if(b.phase!=='frage'){assert.ok(Number.isFinite(b.wert.p));continue}
+    if(b.phase!=='frage'){
+     const vorFrage=b.phase==='text'&&plan.szenen[i+1]?.phase==='frage'&&plan.szenen[i+1].fen===b.fen;
+     if(vorFrage)assert.equal(b.wert,null,'Textbild vor der Frage in gleicher Stellung ohne Bewertung');else assert.ok(Number.isFinite(b.wert.p));continue}
     const antwort=plan.szenen[i+1];
     // Die offene Frage verrät nichts: keine Bewertung, und die Zeile nennt den Zug davor, nicht die Antwort.
     assert.equal(b.wert,null);assert.notEqual(b.zeile,antwort.zeile);assert.equal(b.zeile,zugzeile(antwort.h.slice(0,-1)));
