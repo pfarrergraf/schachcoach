@@ -134,7 +134,7 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-dame-spiess','n-matt-statt-patt','n-dame-schlaegt-turm','n-bauernrennen-schach','n-zwei-gegen-einen','n-dame-dauerschach',
  'n-damentausch-freibauer','n-turm-bauern-viertere','n-dame-bauer','n-laeufer-diagonale','n-dame-springerbauer','n-dreieck','n-turm-spiess-randbauer',
  'n-turm-umwandlung-schach','n-turm-verbundene-bauern','n-turm-bauer-mit-schach',
- 'n-opposition-bauernopfer','n-passiv-laeuferbauer'];
+ 'n-opposition-bauernopfer','n-passiv-laeuferbauer','n-philidor-von-hinten'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -214,7 +214,9 @@ export const SERIENPLAN={
  // Aus dem Schach f6+ heraus tauschen; danach nimmt nur Kf5 die Opposition.
  'n-opposition-bauernopfer':['gxf6+'],
  // Gegen den Läuferbauern reicht die passive Verteidigung nicht: Nach f6 verliert jeder schwarze Zug.
- 'n-passiv-laeuferbauer':['f6']
+ 'n-passiv-laeuferbauer':['f6'],
+ // Rückenschach treibt den König zurück; danach bleibt das Umwandlungsfeld e8 gedeckt.
+ 'n-philidor-von-hinten':['Rf1+']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -298,7 +300,9 @@ const SERIENFEHLER={
  // Der Bauernzug statt Kf5 gibt die Opposition ab; nach Kf5 fxg5 muss der König zurückschlagen.
  'n-opposition-bauernopfer':[{vor:['gxf6+','Kf7'],m:'f5'},{vor:['Kf5','fxg5'],m:'fxg5'}],
  // Kf6 verstellt dem Bauern das Feld f6; f7+ zu früh lässt den König nach f8 vor den Bauern.
- 'n-passiv-laeuferbauer':[{vor:[],m:'Kf6'},{vor:['f6','Rd8'],m:'f7+'}]
+ 'n-passiv-laeuferbauer':[{vor:[],m:'Kf6'},{vor:['f6','Rd8'],m:'f7+'}],
+ // Ohne Rückenschach gewinnt Rh8+; vor e8 darf der König später nicht weichen.
+ 'n-philidor-von-hinten':[{vor:[],m:'Kd8'},{vor:['Rf1+','Ke5','Kd8','e7+'],m:'Kc7'}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung
@@ -307,6 +311,7 @@ export const SERIENGEGNER={
  // Schwarz nimmt den Köder, sobald es geht (gleich zäh wie das Abwarten).
  'n-fern':['Kc5','Kb5','Kxa5'],
  'n-philidor':['e6','Kd6','Ke5','Kd6'],
+ 'n-philidor-von-hinten':['Ke5','e7+','e8=Q+'],
  'n-vancura':['Kc5','Kb6','Kb7','Kb8','Kc7','Kb6'],
  'n-kurze-seite':['Ra8+','Ke7','Kd6','Kd7','Kd6'],
  // Kh6 wäre Patt: Weiß kommt mit dem falschen Läufer nicht weiter.

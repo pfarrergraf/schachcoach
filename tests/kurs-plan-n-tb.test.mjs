@@ -582,6 +582,20 @@ test('KN.6 Passiv gegen den Läuferbauern: nach f6 verliert jeder schwarze Zug',
  assert.equal(e.fehler[1].widerlegung[0],'Kf8','der König stellt sich vor den Bauern');
 });
 
+test('KN.6 Philidor von hinten: Rückenschach und Blockade retten das Remis',()=>{
+ const e=liste.find(e=>e.id==='n-philidor-von-hinten'),c=new Chess(e.fen);
+ assert.equal(e.seite,'b');assert.equal(e.urteil.tb,'draw');
+ assert.deepEqual(e.folge.slice(0,7),['Rf1+','Ke5','Kd8','e7+','Kd7','e8=Q+','Kxe8']);
+ for(const san of e.folge.slice(0,7))c.move(san);
+ assert.equal(c.board().flat().filter(Boolean).length,4,'nach der Blockade nur Könige und Türme');
+ assert.equal(c.get('e8').type,'k');assert.equal(c.get('e8').color,'b');
+ for(const san of e.folge.slice(7))c.move(san);
+ assert.ok(c.isThreefoldRepetition());assert.equal(e.ende,'tablebase');
+ assert.deepEqual(e.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'Kd8','loss'],[['Rf1+','Ke5','Kd8','e7+'],'Kc7','loss']]);
+ assert.equal(e.fehler[0].widerlegung[0],'Rh8+','ohne Rückenschach vertreibt der Turm den König');
+ assert.equal(e.fehler[1].widerlegung[0],'e8=Q+','der König muss das Umwandlungsfeld kontrollieren');
+});
+
 test('KN.6 Ablage nach Inhalt: Name aus Kennung und sha256 des Eintrags',()=>{
  const e={id:'n-x',fen:'8/8/8/8/8/8/8/K6k w - - 0 1'};
  assert.match(serieName(e),/^n-x\.[0-9a-f]{8}\.json$/);
