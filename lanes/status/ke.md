@@ -2,8 +2,11 @@
 
 ## Ergebnis (30.12., Runde nach ke-serie1)
 
-Commit 6cbf1b0: `node tools/kurs-linien.mjs --serie <externer Ordner>` (nur Werkzeug und
-Test, London-Ausgabe byte-gleich, `--check` grün). Noch keine neuen Plandaten.
+Commits 6cbf1b0 und 5638fcb: `node tools/kurs-linien.mjs --serie <externer Ordner>` (nur
+Werkzeug und Test, London-Ausgabe byte-gleich, `--check` grün). Noch keine neuen Plandaten.
+5638fcb: Cache nur an Engine/Fäden gebunden (Rebase und andere Spuren ändern linien.json),
+Fallen und Fragen erst ab dem Kern (sonst gewinnt der gemeinsame Stamm 1.e4 e5 …),
+E-Züge ohne dreifache Wiederholung (Stockfish sieht die Partiegeschichte nicht).
 
 - Hauptfolge je Eröffnung ohne Meisterpartie (ke-serie1 verlangt zwei unabhängige
   Quellen, TASKS KE erlaubt nur den Lichess-Meister-Explorer → Frage ke-q1):
@@ -27,7 +30,10 @@ Test, London-Ausgabe byte-gleich, `--check` grün). Noch keine neuen Plandaten.
 
 ## Lauf
 
-- Start 30.12. 01:12, pid in `~/.local/share/schachcoach/kurse/serie/serie.pid`,
+- London-Fallen mit Häufigkeit: unter der Regel kein Kandidat (Hauptfilm ab Halbzug 3
+  und drei Abweichungslinien; kein Zug mit Anteil ≥ 5 % verliert 10 Punkte).
+  Vorschlag: Suche auf den human.json-Teilbaum ab Kern ausweiten.
+- Neustart 30.12. 01:18 mit 5638fcb (zuerst 01:12), pid in `~/.local/share/schachcoach/kurse/serie/serie.pid`,
   Log `serie.log`, je Kurs `<id>.cache.json` und fertig `<id>.json`.
   8 Fäden, Hash 512, nice 15. Reihenfolge: London (nur Fallen), dann Rang 2–20.
 - Fortsetzen nach Abbruch: derselbe Befehl (siehe Beiblatt next); fertige Kurse
