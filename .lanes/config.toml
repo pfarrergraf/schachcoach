@@ -253,7 +253,7 @@ budget = { rounds_per_day = 100 }
 tool = "claude"
 model = "opus"
 effort = "high"
-accounts = ["c3", "c1"]
+accounts = ["c1", "c2", "c3"]
 max_turns = 200
 timeout = "90m"
 
@@ -271,7 +271,7 @@ timeout = "90m"
 tool = "claude"
 model = "opus"
 effort = "high"
-accounts = ["c3"]
+accounts = ["c1", "c2", "c3"]
 max_turns = 200
 timeout = "90m"
 
