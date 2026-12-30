@@ -38,7 +38,7 @@
      "q": "Welcher Springerzug trifft König und Turm zugleich?",
      "m": "Nf6+",
      "t": "Von f6 aus gibt der Springer Schach auf h7 und greift zugleich den Turm auf g8 an. Der König muss aus dem Schach, und danach nimmst du den Turm.",
-     "h": "Ein Schach zwingt den König zum Ausweichen. Greift derselbe Zug noch etwas an, bleibt das ungeschützt.",
+     "h": "Ein Schach zwingt den König zum Ausweichen. Trifft derselbe Zug noch eine zweite Figur, kommt Schwarz nicht dazu, sie in Sicherheit zu bringen.",
      "w": {
       "a4": [
        "Der Bauer läuft los, aber der Turm ist schneller. Er stellt sich auf der a-Linie hinter den Bauern, und mehr als remis bleibt dir nicht.",
@@ -75,7 +75,7 @@
     ],
     [
      "Kf7",
-     "Schwarz greift deinen Springer an. Er hofft, ihn zu schlagen und danach mit dem König in die Ecke a8 zu laufen.",
+     "Schwarz nimmt den Springer nicht sofort, denn das verliert schneller. Auf f7 greift sein König ihn weiter an und steht einen Schritt näher an der Ecke a8.",
      {
       "h": "T",
       "f": "g8 a8"
@@ -88,7 +88,7 @@
    "z": [
     [
      "",
-     "Ein Randbauer hat eine Schwäche: Steht der schwarze König in der Ecke vor ihm, wird es remis. Darum geht es jetzt, nicht um den Springer.",
+     "Ein Randbauer hat eine Schwäche: Ist der Springer weg und steht der schwarze König in der Ecke vor dem Bauern, wird es remis. Darum geht es jetzt, nicht um den Springer.",
      {
       "f": "a8 b7 b8",
       "a": "a2a8"
@@ -145,7 +145,7 @@
    "z": [
     [
      "a4 Kg6 a5 Kf5",
-     "Jetzt läuft der Bauer. Den Springer zu schlagen kostet Schwarz nur Zeit, also jagt sein König dem Bauern hinterher.",
+     "Jetzt läuft der Bauer. Jeder schwarze Zug verliert; sein König geht in die Mitte und zögert das Ende nur hinaus.",
      {
       "h": "TTTT",
       "a": "a4a8"
@@ -153,7 +153,7 @@
     ],
     [
      "a6 Ke4 a7 Kd3 a8=Q",
-     "Der schwarze König stand nie im Quadrat des Bauern. Der Bauer wird zur Dame, und dein Springer steht noch immer auf g8.",
+     "Der Bauer wird zur Dame. Dein König auf d6 hat dem schwarzen König den kurzen Weg zur Ecke versperrt, und dein Springer steht noch immer auf g8.",
      {
       "h": "TTTTT",
       "a": "a7a8"
