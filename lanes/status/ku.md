@@ -114,7 +114,7 @@ Stand 30.12.2026, Runde 7 (Konto c1).
 
 ## Nächster Schritt
 
-KU.3: Liste „Meisterkurse“ aus `kurse/index.json` mit Stand je Kurs (`Ln.kursStand`), Endspiele aus `endspiele.js` in derselben Liste, Knopf „Link zu dieser Stelle“.
-Beim Start eines Kurses die Übungen (`ueben`) anbieten, `halten` über `Ku.zielText`/`Ku.haltenErgebnis`.
-Danach KU.5, KU.6 und der Rest von KU.7b (Fallen-Kennzeichen, Musterverweis mit Sprung, Merkspruch-Schlusstafel und auf der Karte).
-Einzelheiten im Beiblatt (`next`).
+Übungen nach dem Film / halten (KAI ku-planziel1): nach dem Film die Übungen (`ueben`) anbieten, `halten` über `Ku.zielText`/`Ku.haltenErgebnis` mit eigener Bewertung (`analyse`, ≥ 1,5 s).
+KU.3 ist fertig und abgehakt (`129f5402`): Liste „Meisterkurse“ (Eröffnungen › Sammlung) mit Stand je Kurs, alte Endspiele ohne Doppel, Knopf „Link zu dieser Stelle“ in der Pause.
+Bilder: `/tmp/kurse-sicht/liste-*.png`, `/tmp/kurse-sicht/probe-n-*-pause.png` (alle 390/412/1280, hell und dunkel: sichtbar, kein Querscrollen).
+Danach KU.5, KU.6 und der Rest von KU.7b. Einzelheiten im Beiblatt (`next`).
