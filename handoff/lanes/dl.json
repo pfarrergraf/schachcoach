@@ -1,20 +1,22 @@
 {
   "lane": "dl",
-  "ready": "ac648575",
-  "ready_base": "a01bc6ab",
+  "ready": "d7ea00fb",
+  "ready_base": "28fccd3d",
   "done": false,
   "waits_on": [
-    "Integrator: Wahl der Bedienung (Fernbedienung, Ein Knopf, Spielmodus) über handoff/answers/dl.md – blockiert DL.1–DL.4 nicht"
+    "Integrator: Wahl der Bedienung (Fernbedienung, Ein Knopf, Spielmodus) über handoff/answers/dl.md – blockiert DL.3–DL.6 nicht"
   ],
   "wiring": [
-    "Stimme (keine Shared File): 48 neue Sätze nach DL.1 (ur 32, ur-ital 3, ur-ander 1, ur-bdrachen 1, vertiefung 2, vr-ander-6, vr-caro-1/2/6, vr-ital-8 4, vr-london-1), vollständige Liste in lanes/status/dl.md, Abschnitt 'Neue Sätze für die Stimme'; Tonpakete vr-ital-4…8 neu, weil die IDs aufgerückt sind",
-    "Hinweis Integrator: ac648575 ändert erzeugte Daten außerhalb der DL-Grenzen (vorrat/*-folgen.json, unterschied.json, vertiefung.json, docs/widerlegung.md). Bei Merge-Konflikt ohne Engine neu erzeugen: node tools/vorrat.mjs folgen alle; node tools/unterschied.mjs --texte; STOCKFISH=/nonexistent node tools/vertiefung.mjs"
+    "Stimme (keine Shared File): 48 neue Sätze nach DL.1 (Liste in lanes/status/dl.md, Abschnitt 'Neue Sätze für die Stimme'); DL.2 bringt keine neuen Sätze",
+    "sw.js/FASSUNG: d7ea00fb ändert index.html, style.css und app.js (Leiste unten). Damit Handys die neue Leiste bekommen, beim Merge die Fassung wie üblich hochzählen (nicht DL-Grenze)",
+    "Hinweis Integrator: tests/zeigen-kurz.test.mjs (ZG.9) in d7ea00fb angepasst: prüfte den alten Knopf 'Überspringen' in der Kopfzeile, jetzt data-zg=\"k\" in index.html und k:zgKann",
+    "Hinweis Integrator: tests/kz3-sicht.mjs (nicht im Gate) meldet 'Start bietet die angefangene Prüfung an' auch auf dem alten Stand: mit echter Aufnahme dauert 'Später weiter' ca. 2,9 s, die Probe wartet 2,5 s"
   ],
   "questions": [],
-  "next": "DL.2 Leiste nach unten: app.js (Leiste, acts, zg*), coachpartie-lauf.js, style.css, index.html lesen; feste Zeile unten (links Ton/Tempo, rechts Hauptknopf 'Weiterspielen' statt 'Überspringen'), Kopfzeile nur Zurück/Titel/Fortschritt, Vor/Zurück/Pause/'Das kann ich schon' im Blatt von unten; Tipp auf eigene Figur bricht Erklärung ab. Eigene Tests, Port 9002.",
+  "next": "DL.6 (Auftrag in handoff/answers/dl.md 30.12. 10:40, nicht in TASKS.md): in app.js alle Abläufe mit 'await …;alive()' nach einem await finden, eigenen Lauf festhalten (const a=alive; a()) wie pause()/kursStart; Test, der solche Stellen findet; Browserprobe je Ablauf (Zeig mir, Lektion, Coach-Partie, Meisterkurs, Taktik, Kapitel, Blickschule) mitten im Reden verlassen und anderen öffnen, mit Ton, 15 s nichts vom alten. Danach DL.3 ('Coach fragen' als Knopf in #zgl neben Ton/Tempo, Blatt von unten). Probe: tests/dl-leiste-sicht.mjs auf Port 9002.",
   "round": {
-    "turns": 55,
-    "minutes": 60,
+    "turns": 120,
+    "minutes": 95,
     "account": "c1"
   }
 }
