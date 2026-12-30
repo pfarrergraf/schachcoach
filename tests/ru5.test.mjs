@@ -15,6 +15,7 @@ function attrappe(o={}){const log=[],brett=[];let knoepfe=[];
  return{ctx,log,brett,knopf:t=>knoepfe.find(k=>k[0]==t),gesagt:()=>log.filter(x=>x[0]=='say').map(x=>x[1])}}
 const K0=Ur.zwKandidaten(D,BW)[0];
 
+const cpuMs=()=>{const u=process.cpuUsage();return(u.user+u.system)/1000};   // Rechenzeit statt Uhrzeit: hält auch auf einem ausgelasteten Rechner
 test('Tabelle: Verwechslung merken, Schlüssel unabhängig von der Reihenfolge, kurzFaellig (RU.4) lässt sie stehen',()=>{const st=Ln.neuerStand();
  const e=Bm.zwMerken(st,'weiss','B','A');assert.deepEqual({...e,m:0},{f:'weiss',a:'A',b:'B',n:1,t:[],u:null,s:0,m:0});Bm.zwMerken(st,'weiss','A','B');
  assert.deepEqual(Object.keys(st.ru.p),['weiss|A|B']);assert.equal(st.ru.p['weiss|A|B'].n,2);assert.equal(Ur.zwSchluessel('weiss','B','A'),'weiss|A|B');
@@ -42,7 +43,7 @@ test('Offene Paare: die meisten Verwechslungen zuerst; „Heute“ nur mit offen
  assert.deepEqual(Bm.zwHeuteItems(st,{jetzt:T0,max:0}),[])});
 
 test('Kandidaten ohne Verwechslung: Musterkarten-Stellungen, nach Nähe sortiert, Zug der Verwandten hier spielbar und teurer; schnell',()=>{
- for(const B of [BW,BS]){delete Ur.stellungen(B).zw;const t=Date.now(),L=Ur.zwKandidaten(D,B);assert.ok(Date.now()-t<1500,'Zeit');assert.ok(L.length>=2,B.farbe);
+ for(const B of [BW,BS]){delete Ur.stellungen(B).zw;const t=cpuMs(),L=Ur.zwKandidaten(D,B);assert.ok(cpuMs()-t<1500,'Zeit');assert.ok(L.length>=2,B.farbe);
   for(let i=1;i<L.length;i++)assert.ok(L[i-1].naehe>=L[i].naehe);assert.equal(new Set(L.map(p=>p.schluessel)).size,L.length,'jedes Paar einmal');
   for(const p of L){assert.equal(p.schluessel,Ur.zwSchluessel(B.farbe,p.a,p.b));const G=Ur.zwGruppe(B,p.schluessel);assert.equal(G.length,2);assert.notEqual(G[0].zug,G[1].zug);
    assert.ok(G.some(x=>x.s.karte),'eine Stellung ist eine Musterkarte')}

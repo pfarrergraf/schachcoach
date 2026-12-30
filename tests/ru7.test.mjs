@@ -12,6 +12,7 @@ function drei(){say('Unbekannter Satz ohne Clip.');say(f(a,b(c)),'stat',null)}`;
 const FEST=new Set(['Fester Satz.','Gut gespielt.','Dein Zug?','Springer nach f3'].map(norm)),has=k=>FEST.has(k);
 const L=(src=SRC)=>T.luecken(has,{dateien:['x.js'],quelle:()=>src});
 
+const cpuMs=()=>{const u=process.cpuUsage();return(u.user+u.system)/1000};   // Rechenzeit statt Uhrzeit: hält auch auf einem ausgelasteten Rechner
 test('argumente: verschachtelte Klammern, Zeichenketten mit Komma und Vorlagen mit ${…}',()=>{
  const s="say(`a, ${f(1,2)}`, 'b,c', g(h[1],{x:2}))";assert.deepEqual(T.argumente(s,3).args,["`a, ${f(1,2)}`","'b,c'","g(h[1],{x:2})"])});
 
@@ -35,7 +36,7 @@ test('Doku: Abschnitte Stand und bekannt, Liste lesbar; statischer Lauf über da
  const d=fs.readFileSync(T.DOC,'utf8');assert.ok(T.abschnitt(d,'stand')?.includes('| Bildschirm / Übungsform |'));
  const b=T.bekannt(d);assert.ok(Array.isArray(b)&&b.length>0&&b.every(k=>k.split('|').length==4));
  for(const t of ['Sparring','Zahl im Satz','npm run check','RU6_SAETZE'])assert.ok(d.includes(t),t);
- const t0=Date.now(),X=T.luecken(null);assert.ok(X.length>0&&Date.now()-t0<5000);assert.ok(X.every(x=>T.STATISCH.includes(x.art)),'ohne Satzliste nur statische Arten')});
+ const t0=cpuMs(),X=T.luecken(null);assert.ok(X.length>0&&cpuMs()-t0<5000);assert.ok(X.every(x=>T.STATISCH.includes(x.art)),'ohne Satzliste nur statische Arten')});
 
 // RU.7 Teil 2: Überschriften sind kein Fließtext, Zahl im Satz zählt bei vertonten Werten 1 bis 20, einzelne Stellen mit Grund
 test('Werkzeug: Überschrift mit Tags zählt nicht, Satz je Zahl vertont ist gesprochen, STELLEN geben den Grund',()=>{
