@@ -236,7 +236,7 @@ test('SF.3: stufen.md nennt Quellen, Lizenzen, jede Stufe mit Partien, Grenzen u
     assert.ok(DOC.includes(`| ${s.k==='2500+'?'2500+ online':s.k} |`),s.k);
     assert.ok(DOC.includes(`| ${s.partien} |`),s.k+' Partien');
   }
-  for(const w of ['CC0','CC BY-SA 4.0','Lichess-Zahlen liegen höher als FIDE-Zahlen','Bullet','Bedenkzeit','Grenzen','online','Brett','n = 100'])
+  for(const w of ['CC0','CC BY-SA 4.0','Lichess-Zahlen liegen höher als FIDE-Zahlen','Bullet','Bedenkzeit','Grenzen','online','Brett','n = 100','weniger als 100 Partien','mehr Tage zu zählen'])
     assert.ok(DOC.includes(w),w);
   const ex=DOC.split('## Wo sich das Spiel der Starken unterscheidet')[1].split('## ')[0];
   assert.equal((ex.match(/^\d\. /gm)||[]).length,3);

@@ -448,7 +448,7 @@ export function dokument(out, plan, quellen) {
     `Kommen Abweichungen, Fallen oder neue Kurse dazu, denselben Befehl wiederholen.\n\n`+
     `## Wo sich das Spiel der Starken unterscheidet\n\n${ex || 'Noch keine Stellung mit genug Partien in beiden Stufen.'}\n\n`+
     `## Grenzen\n\n`+
-    `- Monat und Zeitraum: siehe Tabelle. Die Stufen 1400 bis 2200 stammen aus dem Anfang der Lichess-Monatsdatei November 2026 und decken damit nur den in der Tabelle genannten Tag ab; 2500+ online und GM stammen aus anderen, längeren Zeiträumen.\n`+
+    `- Monat und Zeitraum: siehe Tabelle. Die Stufen 1400 bis 2200 stammen aus dem Anfang der Lichess-Monatsdatei November 2026 und decken damit nur den in der Tabelle genannten Tag ab; deshalb haben dort viele Stellungen weniger als 100 Partien. Die Rohdatei ist vollständig gezählt (sie endet am selben Tag); mehr Tage zu zählen ist die naheliegende Erweiterung, braucht aber ein längeres Stück der Monatsdatei. 2500+ online und GM stammen aus anderen, längeren Zeiträumen.\n`+
     `- Online gegen Brett: andere Bedenkzeiten, andere Gegnerauswahl. Unterschiede zwischen 2500+ online und GM sind keine reine Stärkefrage.\n`+
     `- Kleine Mengen: unter n = ${MIN_N} keine Anteile, unter ${MIN_N} Partien eines Zuges keine Punktquote. Auch darüber ist ein Punktwert nur ein Ergebnis, keine Bewertung des Zuges.\n`+
     `- n zählt Stellungsbesuche, nicht Personen; Zugumstellungen landen in derselben Stellung, Wiederholungen zählen erneut.\n`+
