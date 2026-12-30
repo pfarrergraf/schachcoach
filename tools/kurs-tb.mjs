@@ -231,6 +231,67 @@ export async function durchbruch(e,analyse,quelle){
   engine:{varianten,stellungen}};
 }
 
+// KN.1/KN.2 Serie: Rang nach Lerngewinn, Gleichstand nach Kennung. Die Ränge
+// der Pilotkurse (kurse/n-*.json, Spur ka) dürfen sich dabei nicht verschieben.
+export function ordne(liste,pilotRang={}){
+ for(const e of liste){const {haeufig:h,verlust:v,uebertragbar:u}=e.lerngewinn;e.gewicht=+(h*v*u).toFixed(6);}
+ liste.sort((a,b)=>b.gewicht-a.gewicht||(a.id<b.id?-1:a.id>b.id?1:0));
+ liste.forEach((e,i)=>{e.rang=i+1;});
+ for(const [id,rang] of Object.entries(pilotRang)){
+  const e=liste.find(e=>e.id===id);
+  if(e&&e.rang!==rang)throw Error(`${id}: Rang ${e.rang} statt ${rang} wie im Pilotkurs`);
+ }
+ return liste;
+}
+
+// Urteil der Startstellung für offene Einträge mit höchstens sieben Steinen.
+// Passt es nicht zum Ziel, bleibt der Eintrag offen und wird gemeldet.
+export async function urteil(e,tb){
+ const c=new Chess(e.fen);
+ if(e.pruefung!=='offen'||c.board().flat().filter(Boolean).length>7)return {eintrag:e};
+ const b=await tb.lade(e.fen),d=b.antwort;
+ const ergebnis=wert(d.category)*(c.turn()===e.seite?1:-1),soll=e.ziel==='gewinn'?1:0;
+ if(ergebnis!==soll)return {eintrag:e,abweichung:`${e.id}: Ziel ${e.ziel}, Tablebase ${d.category} für ${c.turn()} am Zug`};
+ return {eintrag:{...e,pruefung:'tablebase',
+  urteil:{tb:soll?'win':'draw',dtz:d.dtz,dtm:d.dtm,sicht:'am-zug',quelle:projektion(b).quelle}}};
+}
+
+const zahl=x=>String(x).replace('.',',');
+export function tabelle(liste){
+ return liste.map(e=>{
+  const {haeufig:h,verlust:v,uebertragbar:u}=e.lerngewinn;
+  const steine=new Chess(e.fen).board().flat().filter(Boolean).length;
+  return `| ${e.rang} | ${e.titel} | ${e.gruppe} | ${e.seite} | ${e.ziel} | ${e.urteil?.tb??e.urteil?.ergebnis??'offen'} | ${steine} | ${zahl(h)} × ${zahl(v)} × ${zahl(u)} = ${zahl(e.gewicht)} | ${e.stufe} | ${e.muster.length?e.muster.join(', '):'–'} |`;
+ }).join('\n');
+}
+
+async function listeMain(tb){
+ const ziel=new URL('kurse/plan/endspiele.json',ROOT),liste=JSON.parse(await fs.readFile(ziel));
+ const pilotRang={};
+ for(const id of PILOTEN){
+  try{pilotRang[id]=JSON.parse(await fs.readFile(new URL(`kurse/${id}.json`,ROOT))).rang;}catch(e){if(e.code!=='ENOENT')throw e;}
+ }
+ const schreibe=async()=>{
+  const tmp=new URL('kurse/plan/endspiele.json.tmp',ROOT);
+  await fs.writeFile(tmp,JSON.stringify(liste,null,2)+'\n');await fs.rename(tmp,ziel);
+ };
+ ordne(liste,pilotRang);await schreibe();
+ const abweichungen=[];let neu=0;
+ for(const [i,e] of liste.entries()){
+  const r=await urteil(e,tb);
+  if(r.abweichung)abweichungen.push(r.abweichung);
+  else if(r.eintrag!==e){liste[i]=r.eintrag;neu++;await schreibe();}
+ }
+ const doku=new URL('docs/meisterkurse/endspiele.md',ROOT),text=await fs.readFile(doku,'utf8');
+ const kopf='| ---: | --- | --- | :---: | --- | --- | ---: | ---: | ---: | --- |\n';
+ const a=text.indexOf(kopf);if(a<0)throw Error('Tabellenkopf in endspiele.md fehlt');
+ const b=text.indexOf('\n\n',a);
+ await fs.writeFile(doku,text.slice(0,a+kopf.length)+tabelle(liste)+text.slice(b));
+ console.log(`${liste.length} Einträge geordnet; ${neu} neue Tablebase-Urteile; ${liste.filter(e=>e.pruefung==='offen').length} offen`);
+ for(const x of abweichungen)console.log('ABWEICHUNG '+x);
+ console.log(`Neue Tablebase-Abfragen: ${tb.abfragen}; Cache: ${tb.cache}`);
+}
+
 async function engineMain(){
  const exe=process.env.STOCKFISH;
  if(!exe||!path.isAbsolute(exe))throw Error('STOCKFISH muss einen absoluten nativen Programmpfad nennen');
@@ -252,10 +313,11 @@ async function main(){
  const args=process.argv.slice(2),offline=args.includes('--offline');
  if(args.length===1&&args[0]==='--durchbruch')return engineMain();
  const ci=args.indexOf('--cache');
- if(args.some((a,i)=>!['--pilot','--offline','--cache'].includes(a)&&i!==ci+1))throw Error('Aufruf: node tools/kurs-tb.mjs --pilot [--offline] [--cache /tmp/…]');
+ if(args.some((a,i)=>!['--pilot','--liste','--offline','--cache'].includes(a)&&i!==ci+1)||args.includes('--pilot')===args.includes('--liste'))throw Error('Aufruf: node tools/kurs-tb.mjs --pilot|--liste [--offline] [--cache /tmp/…]');
  const cache=ci<0?undefined:args[ci+1];if(ci>=0&&!cache)throw Error('--cache braucht einen Pfad');
  const ziel=new URL('kurse/plan/endspiele.json',ROOT),liste=JSON.parse(await fs.readFile(ziel));
  const tb=new Tablebase({cache,offline});
+ if(args.includes('--liste'))return listeMain(tb);
  for(const id of PILOTEN){
   const i=liste.findIndex(e=>e.id===id);if(i<0)throw Error(`Pilot fehlt: ${id}`);
   const {eintrag,stellungen}=await pilot(liste[i],tb);liste[i]=eintrag;
