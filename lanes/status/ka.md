@@ -1,5 +1,69 @@
 # Spur KA – Meisterkurse: Pilot
 
+## Stand 30.12. (Gegenlesung ka-gegen2, kurzfassung des Musterkurses, ready 5c50114b)
+
+ka-gegen2 (03:04) war in der Runde davor übersehen worden; jetzt ist sie in einem Durchgang erledigt (Commit 5c50114b). Die Züge von mu sind unverändert, geändert sind nur Texte, `aus`, `kurz`, zwei neue Schritte und die kurzfassung.
+
+- **FEHLER 1–6:** geht[1]: „kein Läufer deckt g5“, die Dame muss geben. In gehtNicht[1], [3] und [4] steht jetzt „kein Bauer schlägt zurück“, weil der Läufer c1 nehmen könnte; [0] bleibt „niemand“, denn dort kann wirklich niemand. Bei geht[4] und gehtNicht[4] heißt die Herkunft `aus` jetzt „1.e4 e6 ohne d5“ statt „Französisch“. Die Frage in Teil 1 sagt jetzt „Drei deiner Figuren zielen auf den schwarzen König“ statt „nur der Bauer h7“. Bedingung f6: „steht keiner, höchstens einer kann noch hin“. Statt „mehr als drei Bauern“ steht „rund vier Bauern“ (d24 +5,3, d28 +4,1, Wertdatei d21 +3,4).
+- **Mängel:** (b) Diagonale und Springer sind als „Voraussetzung, die in jedem Beispiel erfüllt ist“ gekennzeichnet; mu hat dafür kein Gegenbeispiel (Wunsch unter wiring). (c) Bei geht[4] steht Kh8 zuerst, eigene Rechnung d22: Kh8 +6,35, Kxh7 +9,9. Bei geht[2] ist „am besten“ entschärft. (d) „Erst vorbereiten“ zeigt jetzt die beste Antwort f5: Sie sperrt die Diagonale, Lxh7+ ist dann nicht möglich. Danach folgt Sg5 Lxg5 Lxg5, Weiß steht weiter +3,1 bis +3,3 (E). (e) In keinem gesprochenen Satz steht mehr ein Figurenzug; ein Test prüft `Ku.texte`. (f) `kurz`: „… und woran es scheitert“. (g) Nach Sdf3 steht der Satz „Auch das Damenschach von c2 gewinnt; das zeigt der London-Kurs.“ (d24: Dc2+ +4,45, Sdf3 +3,64). Lasker: „ohne Springer auf f3“, „Dann die Gabel“. In quellen steht überall „Johann Hermann Bauer“ (ka-quellen2).
+- **(C) n-schluesselfelder:** Der Bauernzug e3 bei „Nur ein Zug gewinnt“ hat jetzt ein eigenes `w`: „zu früh, du brauchst ihn später … Ke4 direkt vor deinen Bauern, remis“. Laut Tablebase-Ablage ist e3 remis; nach Stockfish (KPK) halten Ke4 und Ke5.
+- **kurzfassung m-griechisches-geschenk:** [1,8] = Einstieg, Opfer bis Damengewinn, Prüfliste und Merkspruch, hochkant 155 s (`kurs-film --plan --format hoch`). Der Kern ist durch die neuen Texte auf 319 s gewachsen (Teil 1 116 s, Bauer 50 s, vorbereiten 44 s, Prüfliste 39 s). Für das Gegenbeispiel „Ein Bauer Unterschied“ (50 s) ist in der kurzfassung kein Platz mehr.
+- **Tests:** neu in `tests/kurse-pilot-muster.test.mjs` sind ka-gegen2 (Zugschrift, „Französisch“ nur mit d5, kein Bauer statt niemand, Kh8 zuerst, f5, c2) und die Kurzfassung (Dauer über `kurs-film --plan`, Ende mit der Merkspruch-Tafel). Neu in `tests/kurse-pilot.test.mjs` ist e3.
+- **Gate:** `node --test tests/*.test.mjs` 1732 von 1732 grün, `node tools/check.mjs` grün.
+
+## Stand 30.12. (Merge main, ka-quellen1 und ka-lucena3, ready 2e8a443e)
+
+- **Merge:** `git merge main` (1dc5e95b). Der Konflikt in `kurse/merksprueche.json` ist gelöst: Der Eintrag `e-london` von kb bleibt, für `m-griechisches-geschenk` gilt der neue Spruch der Prüfliste („Schach auf h7, Schach auf g5, Dame nach h5, g5 und f6 im Griff.“). Der alte Spruch „Erst g5 prüfen, dann h7 nehmen.“ entfällt.
+- **ka-quellen1:** Die Zugfolge Lasker–Johann Bauer, Amsterdam 1889, ist jetzt an zwei weiteren Quellen bestätigt und in `quellen` eingetragen: chessfolio (gleiche Zugfolge) und playstockfish (Zugumstellung 6.Sf3 Lb7 7.Sc3, ab Zug 8 gleich), beide „abgerufen 2026-12-30“. Im Sprechtext steht davon nichts. Der Einstieg gibt Troja nicht mehr als Herkunft aus. Er lautet jetzt: „Woher der Name kommt, weiß niemand genau. Er erinnert an das Trojanische Pferd. In Vergils Aeneis heißt es dazu: …“. Greco fehlt im Sprechtext, steht aber in `quellen` (`name-herkunft`, Oxford Companion nach Wikipedia, Greek gift sacrifice). Der `waits_on`-Eintrag ist damit erledigt.
+- **ka-lucena3:** In n-lucena stehen jetzt „nach Td4“, „wählt aber Tf2“ und „droht weiter Ta8“; die Zugfelder sind unverändert. Ein neuer Test in `tests/kurse-pilot.test.mjs` prüft alle vier Kurse: Englische Figurenbuchstaben dürfen nur in Zuglisten und Zugfeldern stehen, nicht in Sätzen. Gegenprobe: Mit „Rd4“ wird der Test rot.
+- **Gate:** `node --test tests/*.test.mjs` 1729 von 1729 grün, `node tools/check.mjs` grün, `kurs-pruef m-griechisches-geschenk` „gut“.
+- **Filmdauer nachgemessen** (`kurs-film --plan`): m-griechisches-geschenk Kern 272 s, n-lucena Kern 268 s, n-lucena hochkant mit kurzfassung [1,2,3,5] 147 s. **Lücke:** m-griechisches-geschenk hat keine kurzfassung, deshalb bricht `--format hoch` ab („länger als drei Minuten“). Das bestand schon vor dieser Runde und kommt als nächster Punkt.
+
+## Stand 30.12. (Musterkurs nach ka-muster2, ready c6feb721)
+
+Fünf Nacharbeiten aus ka-muster2 am Musterkurs `m-griechisches-geschenk`, Commits c78b032c und c6feb721. `kurs-pruef` gibt „gut“ (38 Schritte, 3 Fragen). Als Hinweise bleiben nur e-colle und e-alapin in `in`.
+
+- **(1) Einstieg:** Erster Satz zum Namen: das Trojanische Pferd und Vergils Vers „Ich fürchte die Griechen, auch wenn sie Geschenke bringen.“ Die Quelle steht in `quellen` (`vergil-aeneis`, Aeneis II, Vers 49). Greco ist **weggelassen**, weil die Spur ohne Netz arbeitet und im Repo keine Quelle mit Zugfolge liegt. Bringt der Integrator eine Quelle für Greco, kommt ein Satz dazu (optional, siehe Offen).
+- **(2) Name:** Statt „Bauer gab die Dame“ steht jetzt „Schwarz gab die Dame“. Der Quellentext nennt „Emanuel Lasker gegen Johann Hermann Bauer“. Ein Test verbietet „gegen Bauer“ und „Bauer gab/nahm/…“ am Satzanfang.
+- **(3) Prüfliste:** Neuer letzter Teil „Die Prüfliste“ ab der Stellung london-ja. Er enthält vier gesprochene Punkte, jeder mit Pfeil und Feld: d3h7, f3g5, d1h5 sowie g5/f6 mit dem roten Pfeil e7g5, h4g5 und e5f6. Der vierte Punkt begründet f6 so: „dein Bauer e5 hält das Feld f6, von dem aus ein Springer h7 decken würde“. Das widerspricht nicht dem ersten Teil, in dem Sxf6 erst nach exf6 kommt. Der Teil steht hinter der Lasker-Vertiefung, also bietet die App direkt danach „Geht das hier?“ an (`Kl.uebe`, app.js:1300). Der Merkspruch lautet jetzt „Schach auf h7, Schach auf g5, Dame nach h5, g5 und f6 im Griff.“
+- **(4) Verteidiger:** Neue Abweichung „Was Schwarz dagegen tut“ ab der Stellung vor Lb7. Sie steht direkt nach den beiden London-Abweichungen. Schwarz spielt h6 (Stockfishs erste Wahl, E): Auf h7 steht dann kein Bauer mehr, und h6 deckt g5. Weiß steht danach laut Werten +0,76, nach Lb7 +3,44. Das ist absichtlich kein `art:'falle'`, denn ohne Häufigkeit gäbe es einen Hinweis, und eine Zahl gibt es nicht.
+- **(5) Lasker–Bauer:** Eine zweite unabhängige Quelle ist in der Spur ohne Netz nicht zu bekommen. muster.md:415 nennt dieselbe Wikipedia-Seite. Die Partie bleibt drin; dafür steht ein Eintrag unter `waits_on` für den Integrator.
+- **Gate:** `node --test tests/*.test.mjs` 1715 von 1715 grün, `node tools/check.mjs` grün.
+
+## Stand 30.12. (Gegenlesung ka-gegen1 und kurzfassung ka-kurz1, ready 80954465)
+
+Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 und 80954465). Es gab keine Zugänderung, nur Text, Quellen und kurzfassung. Neue Tests stehen in `tests/kurse-pilot.test.mjs`: Schlüsselfelder rücken mit (gegen die Tablebase-Ablage), kurzfassung, Lucena-Quellen.
+
+- **Fehler 1 (Schlüsselfelder, Kf3):** Der Tipp lautet jetzt „Geh gerade nach vorn, noch nicht in die Mitte.“
+- **Fehler 2 (Lucena, Ra1 an beiden Stellen):** „Auf a1 deckt niemand deinen Turm. Schwarz schlägt ihn einfach …“, kein Turmtausch mehr.
+- **Lucena:**
+  - (a) Ra5 ist jetzt ein eigener Schritt mit Grund. Der Zug droht weiter Ra8. Gibt Schwarz den Turm für den Bauern (Txb7 Kxb7), steht der weiße Turm schon als Wand auf der fünften Reihe. Laut Tablebase ist Ra5 der schnellste Zug (DTM 28; Ra8 sofort 30, weil dann Txb7 kommt). Rd8 räumt b8 vor dem Angriff von a8. Rd1 holt den Turm für Schachs von hinten, „zu spät“. Die Folge bleibt die der Liste, alles T.
+  - (b) Bei Rd4 steht jetzt „später stellt er sich auf b4 … Das wird die Brücke.“ Bei Rb4 wird einmal erklärt, warum der Zug Brücke heißt (geschützter Übergang).
+  - (c) Die Frage lautet jetzt „Wie bereitest du die Umwandlung vor?“, der Tipp „Hol zuerst deinen Turm dazu.“
+  - (d) „… nicht sofort Schach gibt, sondern zuerst seinen König nach e6 zieht.“ und „Schwarz könnte weiter Schach geben, wählt aber Rf2.“
+  - (e) Bei Rc2 und Rd8 steht jetzt „ungedeckt in die Reihe des schwarzen Turms“.
+  - (f) Quellen: Müller/Lamprecht, FCE 2001, S. 179 (mit Salvio 1634 und Genovino), Hooper/Whyld, Oxford Companion, 2. Aufl. 1992, S. 238, und Wikipedia mit URL. Der Haken nennt zusätzlich Salvio 1634 als älteste erhaltene Behandlung.
+- **Schlüsselfelder:**
+  - (a) Die Opposition ist bei Ke3 genau erklärt: dieselbe Linie, genau ein Feld dazwischen, wer ziehen muss, verliert den Platz, und Schwarz kann zur Seite oder zurück.
+  - (b) Bei e3 steht jetzt: „mit ihm rücken die Schlüsselfelder: Für den Bauern auf e3 sind es d5, e5 und f5. Dein König steht schon auf f5.“ Der Test prüft jede Stellung der Ablage mit König auf einem Schlüsselfeld (e2 und e3), jede ist ein Gewinn.
+  - (c) w.e4 ist begründet: Die Schlüsselfelder rücken nach d6, e6 und f6, und Ke6 besetzt eines davon. w.e3 ist begründet: Der König bleibt stehen, und Schwarz nutzt den Zug für Kf5 gegenüber.
+  - (d) „Er steht auf einem Schlüsselfeld, und eines genügt.“
+  - (e) „stellt sich auf die Linie deines Bauern“.
+  - (f) Die Frage lautet jetzt „Dein König steht weit vorn, der Bauer noch auf e2. Wie geht es weiter?“, der Tipp „Später brauchst du einen Wartezug.“
+  - (g) „Naheliegend“.
+- **Turmmatt:**
+  - (a) Die Frage lautet jetzt „… aber allein setzt er nicht matt. Welcher Zug holt ihm Hilfe?“
+  - (b) Der Kasten ist beim ersten Auftreten erklärt (Wand und Brettrand). Der Satz „Schach musst du dafür gar nicht geben“ ist gestrichen.
+  - (c) Die drei sonst-Texte nennen jetzt, was fehlt: Der König bleibt hinten, der Kasten bleibt groß, der König kommt nicht näher.
+  - (d) „genau gegenüber: auf derselben Linie, ein Feld dazwischen“.
+  - (e) Der Satz „Lass ihm ein Feld, bis das Matt kommt“ stand im Schlusstext des Kurses, nicht in `merksprueche.json`. Er lautet jetzt „Das letzte Feld nimmst du ihm erst mit dem Matt.“ Der Merkspruch des Kurses ist unverändert, deshalb ist die Spruchdatei nicht im Diff.
+- **kurzfassung** (gemessen mit `node tools/kurs-film.mjs <id> --format hoch --plan`):
+  - n-turmmatt [1,3,4,5,6]: 172 s, mit dem Patt. kf hatte 156 s gemessen; durch die längeren Texte bleiben jetzt nur 8 s bis drei Minuten.
+  - n-lucena [1,2,3,5]: 154 s.
+  - n-schluesselfelder [1,2,3,5]: 156 s. Nicht bestellt, aber nötig, denn der ganze Kern dauert 205 s. Der Kurzfilm endet mit e3, ohne Umwandlung. Bitte von kf gegenlesen lassen.
+- **rang:** Die Änderung von kn liegt noch nicht auf main. Sie betrifft nur Zeile 5, darum ist kein Konflikt zu erwarten.
+- **Gate:** `node --test tests/*.test.mjs` 1708 von 1708 grün, `node tools/check.mjs` grün (drei alte Hinweise), `kurs-pruef` „gut“ für alle drei Kurse; als Hinweis bleibt nur m-zugzwang.
+
 ## Stand 30.12. (Musterkurs, ready 43844b5b)
 
 **Musterkurs `m-griechisches-geschenk` fertig** (ka-muster1). `kurs-pruef` meldet „gut“: 30 Schritte und 3 Fragen. Es bleiben nur drei Hinweise, `in: Kurs e-london/e-colle/e-alapin gibt es nicht`. Deshalb bleibt der Kurs `entwurf`, bis diese Kurse existieren. Test: `tests/kurse-pilot-muster.test.mjs`.
@@ -52,4 +116,4 @@
 
 ## Nächster Schritt
 
-KA.3: Durchsicht am Brett. Testserver auf Port 8997, Playwright. Für jeden der vier Kurse jede Frage einmal richtig und einmal mit dem verlockenden Fehler beantworten. Bilder in den Status, Schwächen des Werkzeugs unter `wiring` (für KU, KF). Danach `ready`, dann KA.3 in TASKS.md abhaken.
+KA.3: Durchsicht am Brett. Testserver auf Port 8997, Playwright, Link `#kurs=<id>&zug=<nr>` für n-turmmatt, n-schluesselfelder, n-lucena und m-griechisches-geschenk, jeweils bei 390x800, 412x790 und 1280x800. Jede Frage einmal richtig und einmal mit dem verlockenden Fehler (`w`) beantworten. Beim Musterkurs auch die Prüfliste und danach „Geht das hier?“. Bilder in den Status, Werkzeugschwächen unter `wiring`. Danach `ready` und KA.3 abhaken.

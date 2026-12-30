@@ -1,25 +1,18 @@
 {
   "lane": "kb",
-  "ready": "b017c67e",
-  "ready_base": "f0a19d4e",
+  "ready": "57bacaa0",
+  "ready_base": "960a36de",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "kurse/stufen.json (Spur sf): Stellung nach 1.d4 Sf6 2.Lf4 d5 3.e3 c5 4.Sf3 Sc6 5.c3 Db6 6.Db3 c4 7.Dc2 Lf5 (EPD r3kb1r/pp2pppp/1qn2n2/3p1b2/2pP1B2/2P1PN2/PPQ2PPP/RN2KB1R w KQkq -) mitzählen, damit die Falle „Der vergiftete Läufer“ ein haeufig bekommt. Achtung: Sobald sf diese EPD zählt, wird tests/kurse-london.test.mjs rot (erwartet dort keinen Eintrag), bis e-london haeufig trägt; dann meldet kb das nach.",
-    "kurse/m-griechisches-geschenk.json (mu/ka): Musterkurs fehlt noch; e-london verweist darauf (Hinweis in kurs-pruef)",
-    "docs/meisterkurse/format.md / kurse.js (Integrator): Formatlücke: Übung ab der Planstellung hat kein passendes ziel ('den Plan halten'); e-london nimmt vorläufig ziel:'remis' mit zuege:15"
+    "docs/meisterkurse/format.md / kurse.js (Integrator/ku): Formatlücke: Übung ab der Planstellung hat kein passendes ziel ('den Plan halten'); e-london nimmt vorläufig ziel:'remis' mit zuege:15 (laut KAI 02:27 vorerst so lassen)",
+    "kurse.js (ku): haeufig mit n >= 100 verlangt anteil > 0; ist der Fehlzug in kurse/stufen.json nicht ausgewiesen (nur Dc1 99,6 % bei 2500+, n 4877), lässt sich kein ehrlicher anteil angeben. e-london weicht auf stufe 2200 (n 20) aus. Vorschlag: anteil optional, wenn der Fehlzug unter der Zählschwelle liegt."
   ],
-  "questions": [
-    {
-      "id": "kb-q1",
-      "text": "Das Quer-Video von e-london (kern() = alles außer tiefer) dauert mit drei Abweichungen und zwei Fallen 19:38 min; der Hauptfilm allein 13:16 min, die Nebenteile 6:28 min. kurs-film meldet 'länger als 15 Minuten'. Gilt 'Kern 8 bis 15 Minuten' für den Hauptfilm oder für das Video? Falls für das Video: Nebenteile im Quer-Video weglassen (kurs-film) oder einzelne Nebenteile als tiefer markieren?",
-      "since": "2026-12-30"
-    }
-  ],
-  "next": "KB.3: Durchsicht am Brett wie KA.3 (Playwright, 390x800, 412x790, 1280x800, hell und dunkel; jede Frage einmal richtig, einmal mit dem verlockenden Fehler; 13 Fragen, davon 5 in Nebenteilen), Bilder in lanes/status/kb.md, Schwächen des Werkzeugs unter wiring. Testserver nur Port 9000. Vorher Antwort auf kb-q1 in handoff/answers/kb.md lesen (Videolänge). Dann ready und done.",
+  "questions": [],
+  "next": "kb-q1 ist beantwortet (handoff/answers/kb.md, KAI 02:27): die drei Abweichungen in kurse/e-london.json bekommen tiefer:true mit stufe über 1400 (z. B. 1600), Quer-Video = Hauptfilm + beide Fallen, höchstens 16 min (node tools/kurs-film.mjs e-london --plan); darüber zuerst im Mittelteil bündeln, nicht an Wendepunkt/Fallen/Mattschluss. Test Ti.length<=2 in tests/kurse-london.test.mjs anpassen; Schlusssatz nennt die Abweichungen per Link. Danach KB.3 (Durchsicht am Brett, Playwright, Port 9000), dann ready und done.",
   "round": {
-    "turns": 50,
-    "minutes": 65,
+    "turns": 30,
+    "minutes": 20,
     "account": "c1"
   }
 }

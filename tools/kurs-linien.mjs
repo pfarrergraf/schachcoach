@@ -1517,6 +1517,9 @@ function statMitStatus(stat, fallen, stufen) {
   });
 }
 
+// Ergebnis <id>.json des Serienlaufs, nicht <id>.cache.json; Kurs-IDs dürfen Ziffern tragen (e-damenbauer-e6).
+export const istSerieDatei = f => /^e-[a-z0-9-]+\.json$/.test(f);
+
 export function einsammeln(planText, ergebnisse, texte) {
   const plan = JSON.parse(planText), serie = vorhandeneSerie(planText), stufen = JSON.parse(texte.stufen);
   const uebernommen = [], uebersprungen = [];
@@ -1559,7 +1562,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   let rechnung, zusatz, abw, serie;
   if (args[0] === '--einsammeln') {
     const {readdirSync} = await import('node:fs');
-    const dateien = readdirSync(args[1]).filter(f => /^e-[a-z-]+\.json$/.test(f)).sort();
+    const dateien = readdirSync(args[1]).filter(istSerieDatei).sort();
     const r = einsammeln(read('kurse/plan/eroeffnungen.json'), dateien.map(f => JSON.parse(readFileSync(`${args[1]}/${f}`, 'utf8'))),
       {human: read('human.json'), linien: read('linien.json'), muster: read('kurse/plan/muster.json'), stufen: read('kurse/stufen.json')});
     serie = r.serie;

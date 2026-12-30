@@ -10,7 +10,8 @@
 // ctx.tiefer(wahl) gemerkt (ctx.tiefer() liefert die gemerkte Wahl oder null). Nein springt dorthin, wo der Kern weitergeht (erstes Bild nach den tiefer-Teilen),
 // meldet den letzten übersprungenen Schritt als gesehen, und Zurück/Vor lassen die Vertiefung dann ebenfalls aus. Vor zählt als Fluss; Zurück oder ein Link in den Teil spielt ihn ohne Frage.
 // Ohne ctx.tiefer keine Frage, die Vertiefung läuft mit.
-// ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), frage?(ergebnis), stufen?, tafel?(zeilen), tiefer?(wahl?)}.
+// In der Pause zusätzlich „Link zu dieser Stelle“ (nur mit ctx.link): ctx.link(nr) mit der Nummer des Schritts, der gerade steht (KU.3).
+// ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), frage?(ergebnis), stufen?, tafel?(zeilen), tiefer?(wahl?), link?(nr)}.
 // Liefert {fertig:true, fragen:[{nr, versuche, fehl, tipp, erst, geloest}]} (erst = richtig beim ersten Versuch ohne Tipp; für KU.4).
 import {Chess} from './chess.js';import {de} from './explain.js';import * as Ku from './kurse.js';
 
@@ -24,7 +25,12 @@ export const SAETZE={richtig:'Richtig.',loesung:'Ich zeige dir die Lösung.',son
  geht:'Geht „{name}“ hier?',gehtZeile:'Geht das hier? {i} von {n}',ja1:'Ja',nein1:'Nein',beenden:'Beenden',
  gehtJa:'Richtig, hier geht es.',gehtDoch:'Doch, hier geht es.',nichtJa:'Richtig, hier geht es nicht.',nichtDoch:'Hier geht es nicht.',fehlt:'Dafür fehlt: {t}',
  spielZug:'Dann spiel den Zug.',stattdessen:'Was spielst du stattdessen?',zugTipp:'Die Figur, die zieht, steht auf {f}.',
- gewonnen:'Matt. Du hast gewonnen.',verloren:'Matt. Diesmal gewinnt der Gegner.',patt:'Patt. Die Partie endet remis.',remis:'Remis. Die Partie ist zu Ende.'};
+ gewonnen:'Matt. Du hast gewonnen.',verloren:'Matt. Diesmal gewinnt der Gegner.',patt:'Patt. Die Partie endet remis.',remis:'Remis. Die Partie ist zu Ende.',
+ ueben:'Selbst üben',uebZeile:'Übung {i} von {n}',neu:'Neu beginnen',hoechstens:'Dafür hast du höchstens {n} Züge.',remisZuege:'Halte {n} Züge lang durch.',bewerten:'Ich bewerte die Stellung.',
+ ueMatt:'Matt. Geschafft.',ueMattGegner:'Matt. Diesmal gewinnt der Gegner. Versuch es noch einmal.',ueDurch:'Der Bauer ist durch. Geschafft.',ueGehalten:'Gehalten. Geschafft.',
+ ueGewinn:'Geschafft. Du stehst auf Gewinn.',ueGewinnNicht:'Die Züge sind um, und du stehst noch nicht auf Gewinn. Versuch es noch einmal.',ueZuegeUm:'Die Züge sind um. Versuch es noch einmal.',
+ ueZuEnde:'Die Partie ist zu Ende, aber das Ziel ist nicht erreicht. Versuch es noch einmal.',ueVerloren:'Die Stellung ist jetzt verloren. Versuch es noch einmal.',
+ ohneWert:'Ich kann die Stellung gerade nicht bewerten. Versuch es später noch einmal.'};
 const UCI=/^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const mache=(c,s)=>{try{return typeof s!='string'?null:UCI.test(s)?c.move({from:s.slice(0,2),to:s.slice(2,4),promotion:s[4]}):c.move(s.replace(/[!?]+$/,''))}catch{return null}};
 
@@ -37,7 +43,8 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
  const weg=n=>wahl===false&&P[n]?.tiefer,hinter=n=>{while(n<P.length&&P[n].tiefer)n++;return n};
  const zurueck=()=>{let n=anf(Math.max(0,anf(i)-1));while(n>0&&weg(n))n=anf(n-1);geh(weg(n)?anf(i):n)},vor=()=>{if(!P[i])return;let n=i<ende(i)?ende(i):i+1;if(weg(n))n=hinter(n);if(aus&&n<P.length)n=ende(n);geh(n);gesprungen=false};
  const selbstKnopf=['Selbst spielen',()=>{if(!P[i])return;wunsch=true;geh(i)}];
- const klein=l=>Object.assign(l,{art:'klein'}),knoepfe=()=>acts(klein([['Zurück',zurueck],aus?['Weiter',()=>{aus=false;knoepfe();weck('sprung')},1]:['Pause',()=>{aus=true;hush();knoepfe();weck('halt')}],['Vor',vor],selbstKnopf]));
+ const klein=l=>Object.assign(l,{art:'klein'}),knoepfe=()=>acts(klein([['Zurück',zurueck],aus?['Weiter',()=>{aus=false;knoepfe();weck('sprung')},1]:['Pause',()=>{aus=true;hush();knoepfe();weck('halt')}],['Vor',vor],selbstKnopf,
+  ...aus&&ctx.link?[['Link zu dieser Stelle',()=>{if(P[i])ctx.link(P[i].nr)}]]:[]]));
  // Stumm oder ohne Clip: Zeit zum Lesen statt Zeit zum Hören
  const lese=(t,nach=1000)=>{const t0=Date.now();return Promise.race([new Promise(r=>weck=r),(async()=>{await quiet();const d=Date.now()-t0;if(d<t.length*25)await warte(Math.max(1800,t.length*62)-d);await warte(nach)})()])};
  const zeig=b=>{B.set(b.fen,{side:K.seite,last:b.last});if(b.a.length)B.arrows(b.a);if(b.m&&b.zug)B.badge(b.last.to,b.m,FARBE[b.m]);if(b.felder.length)B.hint(b.felder);ctx.wert?.(b.frage?null:b.fen)};
@@ -123,3 +130,38 @@ export async function uebe(ctx,M,L,{warte=ms=>new Promise(r=>setTimeout(r,ms))}=
    else{await vorspielen(S,[ziel],'#15781b');if(aus||await Promise.race([warten(),warte(1600)])=='aus')break}}
   const e={id:S.id,muster:S.muster??M.id,geht:S.geht,jaNein,zug:ziel?r:null,erst:jaNein&&r!==false};R.push(e);ctx.muster?.(e)}
  hush();ctx.bar?.(1);return{fertig:!aus,stellen:R}}
+
+// Übung nach dem Film (u aus K.ueben): Ende einer Übung als reine Funktion. c = Partie nach dem Zug m, n = eigene Züge bisher, cp = Bewertung aus Sicht von Weiß
+// (undefined: noch nicht geholt, null: nicht zu haben). Liefert null (weiter), {bewerten:true} (erst ctx.bewerte, dann noch einmal mit cp) oder {bestanden, satz, v?}.
+// matt: Matt gesetzt; umwandlung: eigener Zug wandelt um; gewinn: Matt, oder nach zuege eigenen Zügen mindestens GEWINN Bauern; remis: nach zuege (ohne: 12) eigenen Zügen
+// oder bei Spielende, nicht matt und nicht unter VERLOREN Bauern; halten: Ku.haltenErgebnis nach zuege Zügen oder bei Spielende. Endstellungen ohne Engine (Matt ±1e4, sonst 0).
+// Bei matt, umwandlung, gewinn ist zuege die Höchstzahl eigener Züge (ohne: bis die Partie endet). Ohne Bewertung zählt bei gewinn nur Matt, bei remis das Brett.
+export const GEWINN=3,VERLOREN=-2.5;const grenze=u=>u.zuege??(u.ziel=='remis'?12:null);
+export function uebungEnde(u,c,n,m,cp){const ich=m.color==u.seite,matt=c.isCheckmate(),aus=c.isGameOver(),mx=grenze(u),voll=mx!=null&&n>=mx,e=(bestanden,satz,v)=>v==null?{bestanden,satz}:{bestanden,satz,v};
+ if(u.ziel=='halten'){if(!aus&&!voll)return null;const w=matt?(c.turn()=='w'?-1e4:1e4):aus?0:cp;if(w===undefined)return{bewerten:true};
+  const r=Ku.haltenErgebnis(u,w,n,aus);return r?e(r.bestanden,r.satz,r.v):e(null,SAETZE.ohneWert)}
+ if(matt)return ich?e(true,SAETZE.ueMatt):e(false,SAETZE.ueMattGegner);
+ if(u.ziel=='umwandlung'&&ich&&m.promotion)return e(true,SAETZE.ueDurch);
+ if(aus)return u.ziel=='remis'?e(true,SAETZE.ueGehalten):e(false,SAETZE.ueZuEnde);
+ if(!voll||!ich)return null;if(u.ziel!='gewinn'&&u.ziel!='remis')return e(false,SAETZE.ueZuegeUm);if(cp===undefined)return{bewerten:true};
+ const v=cp==null?null:(u.seite=='w'?cp:-cp)/100;
+ return u.ziel=='gewinn'?(v!=null&&v>=GEWINN?e(true,SAETZE.ueGewinn,v):e(false,SAETZE.ueGewinnNicht,v)):v!=null&&v<VERLOREN?e(false,SAETZE.ueVerloren,v):e(true,SAETZE.ueGehalten,v)}
+
+// Übung u spielen: der Lernende zieht u.seite ab u.fen, der Gegner aus u.baum[epd], sonst ctx.engine(fen) (UCI oder SAN); ohne beides SAETZE.ohneGegner.
+// Vorher u.text und Ku.zielText(u) (bei halten) bzw. die Zahl der Züge. Bewertet wird nur, wenn uebungEnde es verlangt: ctx.bewerte(fen) → cp aus Sicht von Weiß
+// (in app.js eine eigene Rechnung, nicht die Werte des Kurses). Leiste aus, keine Notation. Knöpfe „Neu beginnen“ (von vorn) und „Beenden“.
+// Liefert {ziel, bestanden:true|false|null (beendet, ohne Gegner, ohne Bewertung), n, v?}.
+export async function uebung(ctx,u,{nr=1,von=1}={}){const{B,say,acts,line,tick,alive,talk,hush}=ctx,klein=l=>Object.assign(l,{art:'klein'}),mx=grenze(u);let weck=()=>{},aus=null;
+ const warten=()=>new Promise(r=>weck=r),knopf=(t,w)=>[t,()=>{aus=w;hush();B.can=null;weck(w)}];
+ for(;;){const c=new Chess(u.fen);let n=0,e=null;aus=null;hush();talk.replaceChildren();B.can=null;ctx.wert?.(null);B.set(c.fen(),{side:u.seite});ctx.bar?.(0);
+  line(von>1?SAETZE.uebZeile.replace('{i}',nr).replace('{n}',von):SAETZE.ueben,null);acts(klein([knopf(SAETZE.neu,'neu'),knopf(SAETZE.beenden,'aus')]));
+  say(u.text);const zt=Ku.zielText(u);if(zt)say(zt,'stat');else if(mx!=null)say((u.ziel=='remis'?SAETZE.remisZuege:SAETZE.hoechstens).replace('{n}',mx),'stat');
+  const gegner=async()=>{const L=u.baum?.[Ku.epd(c.fen())];if(L?.length)return L[0];if(!ctx.engine)return null;try{return await Promise.race([warten(),ctx.engine(c.fen())])}catch{return null}};
+  const ende=async m=>{const r=uebungEnde(u,c,n,m);if(!r?.bewerten)return r;say(SAETZE.bewerten,'stat');let cp=null;
+   if(ctx.bewerte)try{cp=await Promise.race([warten(),ctx.bewerte(c.fen())])}catch{}alive();return aus?null:uebungEnde(u,c,n,m,typeof cp=='number'?cp:null)};
+  for(;;){alive();const r=await Promise.race([warten(),Promise.resolve(ctx.input(u.seite)).then(x=>({m:x?.m??null}))]);alive();B.can=null;if(aus||!r?.m)break;
+   const m=mache(c,r.m.san);if(!m)continue;n++;B.set(c.fen(),{side:u.seite,last:m});tick();if((e=await ende(m))||aus)break;
+   const s=await gegner();alive();if(aus)break;const g=mache(c,s);if(!g){e={bestanden:null,satz:SAETZE.ohneGegner};break}
+   B.set(c.fen(),{side:u.seite,last:g});tick();if((e=await ende(g))||aus)break}
+  if(aus=='neu')continue;acts([]);if(aus||!e)return{ziel:u.ziel,bestanden:null,n};
+  say(e.satz,e.bestanden?'good':e.bestanden===false?'trap':'stat');return e.v==null?{ziel:u.ziel,bestanden:e.bestanden,n}:{ziel:u.ziel,bestanden:e.bestanden,n,v:e.v}}}

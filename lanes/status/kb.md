@@ -43,7 +43,17 @@
   - Offene Hinweise: kein Musterkurs `m-griechisches-geschenk` (mu/ka), Falle „Der vergiftete Läufer“ ohne `haeufig` (sf: Stellung
     nach 7…Lf5 nicht in stufen.json). Tests: `tests/kurse-london.test.mjs` (11 Tests).
 
+- **Merge main (30.12.)**: Konflikt `kurse/merksprueche.json` gelöst (e-london und m-griechisches-geschenk beide behalten).
+  sf zählt jetzt die Stellung nach 7…Lf5: Falle „Der vergiftete Läufer“ trägt `haeufig {n:20, stufe:'2200'}` (online 2100–2399;
+  2500+ hat n = 4877, verlangte aber einen `anteil`, und der Anteil von Dxf5 ist dort nicht ausgewiesen, nur Dc1 99,6 %).
+  Text: „zwischen 2100 und 2400 nur 20 Mal … ab 2500 viel öfter, fast immer Dc1 … deiner Stufe nicht erfasst“. Beide alten
+  Hinweise erledigt (Musterkurs liegt auf main); `hinweise` und `pruefe` von e-london leer, im Test gehalten.
+
 ## Nächster Schritt
 
-KB.3: Durchsicht am Brett (Playwright, 390×800, 412×790, 1280×800, hell und dunkel; jede Frage einmal richtig, einmal mit dem
-verlockenden Fehler), Bilder im Status, Schwächen des Werkzeugs unter `wiring`. Dann `ready` und `done`.
+1. kb-q1 umsetzen (Antwort KAI 02:27): die drei Abweichungen bekommen `tiefer:true` (dafür je eine `stufe` über 1400, z. B. 1600,
+   da `tiefer` eine Stufe über der des Kurses verlangt), Quer-Video = Hauptfilm + beide Fallen, höchstens 16 Minuten; liegt es
+   darüber, zuerst im Mittelteil bündeln, nicht an Wendepunkt, Fallen, Mattschluss. Test `Ti.length<=2` in
+   `tests/kurse-london.test.mjs` anpassen; im Video per Link nennen (Schlusssatz). Nachrechnen: `node tools/kurs-film.mjs e-london --plan`.
+2. KB.3: Durchsicht am Brett (Playwright, 390×800, 412×790, 1280×800, hell und dunkel; jede Frage einmal richtig, einmal mit dem
+   verlockenden Fehler), Bilder im Status, Schwächen des Werkzeugs unter `wiring`. Dann `ready` und `done`.

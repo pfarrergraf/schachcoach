@@ -1,4 +1,24 @@
-# Spur KE – ke-q1 fertig (Meisterpartien), Paket 1 fertig gerechnet
+# Spur KE – Paket 3 eingesammelt (12 von 19 Serienkursen im Plan)
+
+## Ergebnis (30.12. 03:20, Runde Paket 3)
+
+Paket 3 (ready): Spanisch, Damenbauer e6, Wien, Mittelgambit aus
+~/.local/share/schachcoach/kurse/serie/paket3 eingesammelt. Trockenlauf: pruefeKurs für alle
+grün, je 60 Halbzüge, drei Abweichungen, beide Fallen gefunden, Meisterpartie gesetzt.
+Fehler behoben: `--einsammeln` übersah Dateien mit Ziffer in der Kurs-ID (e-damenbauer-e6),
+Filter jetzt `istSerieDatei` mit Test über alle Kurs-IDs.
+Neue stat-Fallen ohne Zählung in stufen.json (an sf): e-spanisch Halbzug 7 und 12,
+e-damenbauer-e6 8 und 9, e-wien 9 und 10, e-mittelgambit 9.
+Gate: kurs-plan-e* 35/35, check.mjs, --check grün. Serie rechnet weiter (e-englund).
+
+## Ergebnis (30.12. 02:40, Runde Paket 2)
+
+Commit 78c020b0 (ready): Läuferspiel, Philidor, Schottisch, Indisch gegen London aus
+~/.local/share/schachcoach/kurse/serie/paket2 eingesammelt. Trockenlauf: pruefeKurs für alle
+grün, je 60 Halbzüge, drei Abweichungen, beide Fallen gefunden, Meisterpartie gesetzt.
+Neue stat-Fallen ohne Zählung in stufen.json (an sf): e-laeuferspiel Halbzug 14,
+e-philidor 9 und 10, e-schottisch 9, e-indisch-gegen-london 5 und 8.
+Gate: kurs-plan-e* 34/34, check.mjs, --check grün. Serie rechnet weiter (e-spanisch).
 
 ## Ergebnis (30.12. 02:03, Runde ke-q1)
 
@@ -74,16 +94,13 @@ E-Züge ohne dreifache Wiederholung (Stockfish sieht die Partiegeschichte nicht)
 
 ## Offen
 
-- ke-q1 beantwortet (30.12. 01:22): Meisterpartie nur, wenn die Masters-Partie im lokalen Auszug
-  ~/.local/share/schachcoach/roh/elite/ mit denselben Zügen steht (sonst eine Wikipedia-Abfrage je Partie);
-  sonst partie = null. Noch nicht gebaut.
-
 - Einsammeln (Generator übernimmt fertige `<id>.json` nach kurse[i], prüft offline),
   muster per SAN-Regel aus muster.json, abschnitte/stufe, stat gegen stufen.json.
 - KE.2–KE.5 erst abhaken, wenn alle 20 Eröffnungen fertig sind.
 
 ## Nächster Schritt
 
-Paket 1 eingesammelt (3d61af8d, ready; Einsammel-Test startet jetzt vom Plan ohne serieQuelle). Läuferspiel und
-Philidor fertig, Schottisch rechnet. Sobald vier neue Eröffnungen fertig sind: Paket 2 in eigenem Unterordner
-einsammeln, Gate, Commit, ready; neue stellung-nicht-erfasst-Stellen an sf. Bis dahin wartet die Spur auf die Rechnung.
+Paket 3 eingesammelt (ready). Serie rechnet weiter (Englund läuft). Sobald vier weitere
+Eröffnungen fertig sind (Englund, Russisch, Caro Sf3, Königsgambit): Paket 4 im Unterordner
+paket4 einsammeln, Gate, Commit, ready; neue stellung-nicht-erfasst-Stellen an sf.
+Bis dahin wartet die Spur auf die Rechnung.

@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 32 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; übrige Muster ohne Stellungsurteil.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung.
 
 ## Rechnung und Grenzen
 
@@ -88,7 +88,7 @@ Zeichen: Zwei Ziele im Angriff einer Figur; König oder ungedeckte Schwerfigur a
 - ziele: Mindestens zwei lohnende Ziele
 - sicherheit: Gabelzug nicht mit Tempo widerlegbar
 
-Eröffnungen: e-italienisch; e-caro-kann; e-london.
+Eröffnungen: e-italienisch; e-caro-kann; e-london; Damengambit.
 
 ### 2. Grundreihe (m-grundreihe)
 
@@ -97,7 +97,7 @@ Zeichen: König hinter eigenen Bauern; Turm oder Dame mit Zugang zur letzten Rei
 - luft: Kein nutzbares Fluchtfeld
 - zugang: Eindringfeld erreichbar; Zwischenstellungen prüfen
 
-Eröffnungen: e-caro-kann; e-slawisch; e-spanisch.
+Eröffnungen: e-caro-kann; e-slawisch; e-spanisch; e-caro-vorstoss; e-beschleunigter-drache.
 
 ### 3. Überlastung (m-ueberlastung)
 
@@ -106,7 +106,7 @@ Zeichen: Eine Figur erfüllt mehrere Deckungsaufgaben; Matt- oder Materialdrohun
 - aufgaben: Zwei nicht gleichzeitig erfüllbare Aufgaben
 - reihenfolge: Kein Gegenschach zwischen den Drohungen
 
-Eröffnungen: e-london; e-italienisch; e-slawisch.
+Eröffnungen: e-london; e-italienisch; e-slawisch; e-caro-kann.
 
 ### 4. Abzugsangriff (m-abzug)
 
@@ -417,10 +417,54 @@ Doppelläuferopfer als verwandte Erweiterung; nicht identisch mit der Springer-g
 Vollständige Partie und alle Züge bis zur Musterstellung stehen im JSON, legal im Test nachgespielt.
 Nur Stammdaten und Züge übernommen, keine fremden Kommentare.
 
+## MU.3 – weitere Muster nach Rang
+
+Je Muster mindestens zwei Stellungen, in denen der Schlüsselzug geht, und zwei ähnliche, in denen er nicht geht,
+aus mindestens drei Eröffnungen. Gleiche Schwellen und Rechnung wie im Pilot (Tiefe 26, MultiPV 3, Werte aus Weißsicht).
+Jedes Gegenbeispiel ändert genau eine Zugentscheidung seines Partners, ein Stein steht anders,
+und nennt die verletzte Bedingung; höchstens zwei Gegenbeispiele je Bedingung.
+Ein Gegenbeispiel verliert mindestens 1,50 gegenüber dem besten Zug und gewinnt selbst nicht mehr klar (unter 2,00 für die ziehende Seite).
+Setzt der Schlüsselzug sofort matt, bleibt die Rechnung nach dem Zug leer; Wert und Folge stammen aus der Rechnung davor.
+Der Mechanismus der Bedingung ist geprüft: am Brett nach dem Schlüsselzug oder als bester Gegenzug der Rechnung.
+In der JSON heißen die Felder `zug`, `zugwert` und `zugwertAus`; im Pilot `opfer`, `opferwert` und `opferwertAus`.
+Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über Häufigkeit.
+
+### 1. Gabel (m-gabel)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| gabel-italienisch | geht | e-italienisch | Nxf7 | 9.31 | 0 | – | – | – |
+| gabel-london | geht | e-london | Nc7+ | 6.72 | 0 | – | – | – |
+| gabel-damengambit | geht | Damengambit | Qa4+ | 4.57 | 0 | – | – | – |
+| gabel-london-d6 | geht nicht | e-london | Nc7+ | -7.01 | 5.9 | sicherheit | Na3 | Schwarzer d-Bauer d6 statt d5 |
+| gabel-damengambit-d4 | geht nicht | Damengambit | Qa4+ | -0.62 | 7.41 | ziele | Qxd4 | Schwarzer Springer d4 statt b4 |
+
+### 2. Grundreihe (m-grundreihe)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| grundreihe-caro-vorstoss | geht | e-caro-vorstoss | Rxd8+ | Matt 2 | 0 | – | – | – |
+| grundreihe-slawisch | geht | e-slawisch | Rxc8+ | Matt 3 | 0 | – | – | – |
+| grundreihe-drache | geht | e-beschleunigter-drache | Qxc1# | Matt -1 | 0 | – | – | – |
+| grundreihe-drache-zweite | geht | e-beschleunigter-drache | Qd1+ | Matt -2 | 0 | – | – | – |
+| grundreihe-slawisch-qa8 | geht nicht | e-slawisch | Rxc8+ | 0.22 | 4.25 | zugang | f3 | Schwarze Dame a8 statt b6 |
+| grundreihe-drache-zweite-rb3 | geht nicht | e-beschleunigter-drache | Qd1+ | 7.89 | 7.89 | luft | Qe2 | Schwarzer Turm b3 statt c2, weißer Bauer c2 |
+
+### 3. Überlastung (m-ueberlastung)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| ueberlastung-london | geht | e-london | Rxe4 | 7.42 | 0.26 | – | – | – |
+| ueberlastung-slawisch | geht | e-slawisch | Bxa5 | 7.53 | 0 | – | – | – |
+| ueberlastung-caro-zweispringer | geht | e-caro-kann | Rxa5 | -8.45 | 0 | – | – | – |
+| ueberlastung-italienisch | geht | e-italienisch | Qxg6 | 7.27 | 0 | – | – | – |
+| ueberlastung-london-nf4 | geht nicht | e-london | Rxe4 | -4.36 | 4.43 | aufgaben | Nh5 | Weißer Springer f4 statt e5 |
+| ueberlastung-caro-zweispringer-rf5 | geht nicht | e-caro-kann | Rxa5 | 0.00 | 7.25 | reihenfolge | exd4 | Weißer Turm f5 statt f1 |
+
 ## Noch offene Belege
 
-MU.3–MU.5: weitere Stellungen, Gegenbeispiele und Partiebezüge je Familie sowie deren Abnahme.
-Nur der Pilot trägt geprüfte Stellungen und eine Partiequelle. Die übrigen Quellenfelder bleiben weg.
+MU.3–MU.5: Stellungen der übrigen Muster, Partiebezüge je Familie sowie deren Abnahme.
+Nur der Pilot trägt eine Partiequelle. Die übrigen Quellenfelder bleiben weg.
 
 Erzeugen: `node tools/kurs-muster.mjs`; bestehende Pilotmessungen bleiben erhalten.
 Prüfen: `node tools/kurs-muster.mjs --check`.
@@ -429,4 +473,5 @@ Neu rechnen (fortsetzbar, genau ein Stockfish mit vier Fäden, keine GPU):
 `STOCKFISH=$HOME/.local/bin/stockfish nice -n 15 node tools/kurs-muster.mjs --rechnen /tmp/schachcoach-kurse/muster/t26`
 
 Nach vollständiger Rechnung: `node tools/kurs-muster.mjs --uebernehmen /tmp/schachcoach-kurse/muster/t26/pilot.json`.
+MU.3 ebenso mit `--rechnen3 /tmp/schachcoach-kurse/muster/mu3/t26` und `--uebernehmen3 /tmp/schachcoach-kurse/muster/mu3/t26/muster3.json`.
 Keine zusätzlichen Pakete. Native Stockfish-Datei nur für die Rechnung; Tests bleiben ohne Engine und Netz.

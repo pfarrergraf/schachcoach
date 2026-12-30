@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {Chess} from '../chess.js';
-import {Tablebase,validiere,beste,gegenwehr,epd,wert,PILOTEN,pilot,durchbruch,TB_ABLAGE} from '../tools/kurs-tb.mjs';
+import {Tablebase,validiere,beste,gegenwehr,epd,wert,PILOTEN,pilot,durchbruch,TB_ABLAGE,ordne,urteil} from '../tools/kurs-tb.mjs';
 
 const liste=JSON.parse(await fs.readFile(new URL('../kurse/plan/endspiele.json',import.meta.url)));
 const fen='8/8/8/4k3/8/8/8/R3K3 w - - 0 1';
@@ -253,4 +253,34 @@ test('KN.5 unvollständige Tiefe, falscher Gewinn und illegale PV liefern keinen
   await assert.rejects(durchbruch(e,async()=>r?[r]:[],{art:'engine'}));
  }
  await assert.rejects(durchbruch({...e,id:'n-test'},()=>assert.fail('Engine-Aufruf'),{}),/nur für/);
+});
+
+test('KN.1 --liste: Rang nach Lerngewinn, Gleichstand nach Kennung, Pilotrang als Schranke',()=>{
+ const e=(id,h)=>({id,lerngewinn:{haeufig:h,verlust:0.5,uebertragbar:1,geschaetzt:true}});
+ const l=ordne([e('n-b',0.1),e('n-c',0.2),e('n-a',0.1)]);
+ assert.deepEqual(l.map(x=>[x.id,x.rang,x.gewicht]),[['n-c',1,0.1],['n-a',2,0.05],['n-b',3,0.05]]);
+ assert.throws(()=>ordne([e('n-lucena',0.1),e('n-neu',0.2)],{'n-lucena':1}),/Rang 2 statt 1/);
+});
+
+test('KN.2 --liste: Urteil aus Sicht der Lernseite, Abweichung bleibt offen, mehr als sieben Steine unberührt',async t=>{
+ const cache=await fs.mkdtemp(path.join(os.tmpdir(),'kn-tb-liste-'));
+ t.after(()=>fs.rm(cache,{recursive:true,force:true}));
+ let kat='loss';
+ const tb=new Tablebase({cache,sleep:async()=>{},fetcher:async url=>{
+  const f=decodeURIComponent(url.split('fen=')[1]);
+  return ok({category:kat,dtz:kat==='loss'?-3:0,dtm:null,moves:new Chess(f).moves().map(san=>({san,category:kat==='loss'?'win':'draw',dtz:0,dtm:null}))});
+ }});
+ // Schwarz am Zug verliert: Lernender Weiß gewinnt.
+ const g={id:'n-x',fen:'3k4/2r5/3K4/8/8/8/8/4Q3 b - - 0 1',seite:'w',ziel:'gewinn',pruefung:'offen'};
+ const r=await urteil(g,tb);
+ assert.equal(r.eintrag.pruefung,'tablebase');assert.equal(r.eintrag.urteil.tb,'win');assert.equal(r.eintrag.urteil.dtz,-3);
+ assert.equal(r.eintrag.urteil.dtm,null);assert.equal(r.eintrag.urteil.quelle.art,'tablebase');
+ assert.equal(g.pruefung,'offen','Eingabe unverändert');
+ const falsch=await urteil({...g,seite:'b',ziel:'remis'},tb);
+ assert.equal(falsch.eintrag.pruefung,'offen');assert.match(falsch.abweichung,/Ziel remis, Tablebase loss/);
+ kat='cursed-win';
+ const fluch=await urteil({...g,id:'n-y',fen:'3k4/2r5/3K4/8/8/8/8/4Q3 w - - 0 1'},tb);
+ assert.ok(fluch.abweichung,'cursed-win zählt nicht als Gewinn');
+ const gross={id:'n-z',fen:'6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1',seite:'w',ziel:'gewinn',pruefung:'offen'};
+ assert.equal((await urteil(gross,tb)).eintrag,gross);
 });

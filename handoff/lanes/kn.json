@@ -1,22 +1,18 @@
 {
   "lane": "kn",
-  "ready": null,
+  "ready": "feea7ac32730a3f2011c3a024dc81f57b3911d9b",
   "done": false,
-  "waits_on": [
-    "Integrator: 3110af2e (KN.5b/c) mergen zusammen mit dem Rang-Abgleich in den ka-Kursen: kurse/n-turmmatt.json \"rang\": 2 -> 5, kurse/n-schluesselfelder.json \"rang\": 4 -> 2, kurse/n-lucena.json \"rang\": 8 -> 12 (je 1 Zeile), dazu dieselben drei Ränge in kurse/index.json. Sonst schlägt tests/kurse-pilot.test.mjs:49 (k.rang===p.rang) fehl; das ist der einzige rote Test, eigene Tests und check sind grün."
-  ],
+  "waits_on": [],
   "wiring": [
-    "kurse/n-turmmatt.json Zeile 5: \"rang\": 5 (statt 2)",
-    "kurse/n-schluesselfelder.json Zeile 5: \"rang\": 2 (statt 4)",
-    "kurse/n-lucena.json Zeile 5: \"rang\": 12 (statt 8)",
-    "kurse/index.json Zeilen 2–4: \"rang\" ebenso angleichen (n-turmmatt 5, n-schluesselfelder 2, n-lucena 12); kein Test prüft das, nur Datenstimmigkeit.",
-    "Stufe, baum, folge, urteil der Piloten unverändert (Regeneration offline bytegleich). Für mu: Patt als Rettung und Unterverwandlung haben in kurse/plan/muster.json keine Kennung; die Endspiele dazu bleiben ohne Muster."
+    "kurse/index.json: rang angleichen (n-turmmatt 5, n-schluesselfelder 2, n-lucena 12) – sagt der Integrator selbst zu.",
+    "Vorschlag KAI 02:12 für ka/ku: die Gleichheitsprüfung k.rang===p.rang in tests/kurse-pilot.test.mjs:49 streichen und den Rang im Index aus kurse/plan/endspiele.json nehmen (tools/kurs-pruef.mjs), weil sich die Ränge mit KN.1 noch mehrfach ändern.",
+    "mu: Patt als Rettung und Unterverwandlung haben in kurse/plan/muster.json keine Kennung (weitergegeben vom Integrator)."
   ],
   "questions": [],
-  "next": "Ist 3110af2e gemergt (git log main enthält es) oder gibt es eine Antwort dazu: ready auf den dann aktuellen Kopf setzen bzw. Antwort umsetzen. Sonst KN.1 vorbereiten, ohne die Pilotränge anzufassen: Liste 91–200 in einem fortsetzbaren Skriptlauf (Pakete 30–40), je Eintrag stufe, muster (nur aus muster.json), lerngewinn {haeufig,verlust,uebertragbar,geschaetzt:true} + gewicht, Ränge nach gewicht absteigend, Gleichstand nach Kennung (Test erzwingt das). Bei Gewinnendspielen die Folge in der Ablage bis zum Matt. Vorher: Testgrenze bisMatt<=40 lockern; bei dtm:null (6–7 Steine) DTM-Minimum-Test und besterLernzug (DTZ-Rückfall) anpassen. Die Tabelle in docs/meisterkurse/endspiele.md enthält H × V × Ü = Gewicht | Stufe | Muster.",
+  "next": "Ist feea7ac gemergt, mit KN.1 weitermachen; die Pilotränge in kurse/n-*.json nicht mehr anfassen. Dazu ein fortsetzbarer Skriptlauf für die Liste 91–200 (Pakete 30–40). Je Eintrag: stufe, muster (nur aus kurse/plan/muster.json), lerngewinn {haeufig,verlust,uebertragbar,geschaetzt:true} + gewicht; Ränge nach gewicht absteigend, Gleichstand nach Kennung (Test erzwingt das). Bei Gewinnendspielen die Folge in der Ablage bis zum Matt. Vorher: die Testgrenze bisMatt<=40 lockern; bei dtm:null (6–7 Steine) DTM-Minimum-Test und besterLernzug (DTZ-Rückfall) anpassen. Tabelle in docs/meisterkurse/endspiele.md: H × V × Ü = Gewicht | Stufe | Muster.",
   "round": {
-    "turns": 24,
-    "minutes": 25,
+    "turns": 9,
+    "minutes": 6,
     "account": "c3"
   }
 }
