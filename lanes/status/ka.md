@@ -1,5 +1,24 @@
 # Spur KA – Meisterkurse: Pilot
 
+## Stand 30.12. (Gegenlesung ka-gegen2, kurzfassung des Musterkurses, ready 5c50114b)
+
+ka-gegen2 (03:04) war in der Runde davor übersehen worden; jetzt ist sie in einem Durchgang erledigt (Commit 5c50114b). Die Züge von mu sind unverändert, geändert sind nur Texte, `aus`, `kurz`, zwei neue Schritte und die kurzfassung.
+
+- **FEHLER 1–6:** geht[1]: „kein Läufer deckt g5“, die Dame muss geben. In gehtNicht[1], [3] und [4] steht jetzt „kein Bauer schlägt zurück“, weil der Läufer c1 nehmen könnte; [0] bleibt „niemand“, denn dort kann wirklich niemand. Bei geht[4] und gehtNicht[4] heißt die Herkunft `aus` jetzt „1.e4 e6 ohne d5“ statt „Französisch“. Die Frage in Teil 1 sagt jetzt „Drei deiner Figuren zielen auf den schwarzen König“ statt „nur der Bauer h7“. Bedingung f6: „steht keiner, höchstens einer kann noch hin“. Statt „mehr als drei Bauern“ steht „rund vier Bauern“ (d24 +5,3, d28 +4,1, Wertdatei d21 +3,4).
+- **Mängel:** (b) Diagonale und Springer sind als „Voraussetzung, die in jedem Beispiel erfüllt ist“ gekennzeichnet; mu hat dafür kein Gegenbeispiel (Wunsch unter wiring). (c) Bei geht[4] steht Kh8 zuerst, eigene Rechnung d22: Kh8 +6,35, Kxh7 +9,9. Bei geht[2] ist „am besten“ entschärft. (d) „Erst vorbereiten“ zeigt jetzt die beste Antwort f5: Sie sperrt die Diagonale, Lxh7+ ist dann nicht möglich. Danach folgt Sg5 Lxg5 Lxg5, Weiß steht weiter +3,1 bis +3,3 (E). (e) In keinem gesprochenen Satz steht mehr ein Figurenzug; ein Test prüft `Ku.texte`. (f) `kurz`: „… und woran es scheitert“. (g) Nach Sdf3 steht der Satz „Auch das Damenschach von c2 gewinnt; das zeigt der London-Kurs.“ (d24: Dc2+ +4,45, Sdf3 +3,64). Lasker: „ohne Springer auf f3“, „Dann die Gabel“. In quellen steht überall „Johann Hermann Bauer“ (ka-quellen2).
+- **(C) n-schluesselfelder:** Der Bauernzug e3 bei „Nur ein Zug gewinnt“ hat jetzt ein eigenes `w`: „zu früh, du brauchst ihn später … Ke4 direkt vor deinen Bauern, remis“. Laut Tablebase-Ablage ist e3 remis; nach Stockfish (KPK) halten Ke4 und Ke5.
+- **kurzfassung m-griechisches-geschenk:** [1,8] = Einstieg, Opfer bis Damengewinn, Prüfliste und Merkspruch, hochkant 155 s (`kurs-film --plan --format hoch`). Der Kern ist durch die neuen Texte auf 319 s gewachsen (Teil 1 116 s, Bauer 50 s, vorbereiten 44 s, Prüfliste 39 s). Für das Gegenbeispiel „Ein Bauer Unterschied“ (50 s) ist in der kurzfassung kein Platz mehr.
+- **Tests:** neu in `tests/kurse-pilot-muster.test.mjs` sind ka-gegen2 (Zugschrift, „Französisch“ nur mit d5, kein Bauer statt niemand, Kh8 zuerst, f5, c2) und die Kurzfassung (Dauer über `kurs-film --plan`, Ende mit der Merkspruch-Tafel). Neu in `tests/kurse-pilot.test.mjs` ist e3.
+- **Gate:** `node --test tests/*.test.mjs` 1732 von 1732 grün, `node tools/check.mjs` grün.
+
+## Stand 30.12. (Merge main, ka-quellen1 und ka-lucena3, ready 2e8a443e)
+
+- **Merge:** `git merge main` (1dc5e95b). Der Konflikt in `kurse/merksprueche.json` ist gelöst: Der Eintrag `e-london` von kb bleibt, für `m-griechisches-geschenk` gilt der neue Spruch der Prüfliste („Schach auf h7, Schach auf g5, Dame nach h5, g5 und f6 im Griff.“). Der alte Spruch „Erst g5 prüfen, dann h7 nehmen.“ entfällt.
+- **ka-quellen1:** Die Zugfolge Lasker–Johann Bauer, Amsterdam 1889, ist jetzt an zwei weiteren Quellen bestätigt und in `quellen` eingetragen: chessfolio (gleiche Zugfolge) und playstockfish (Zugumstellung 6.Sf3 Lb7 7.Sc3, ab Zug 8 gleich), beide „abgerufen 2026-12-30“. Im Sprechtext steht davon nichts. Der Einstieg gibt Troja nicht mehr als Herkunft aus. Er lautet jetzt: „Woher der Name kommt, weiß niemand genau. Er erinnert an das Trojanische Pferd. In Vergils Aeneis heißt es dazu: …“. Greco fehlt im Sprechtext, steht aber in `quellen` (`name-herkunft`, Oxford Companion nach Wikipedia, Greek gift sacrifice). Der `waits_on`-Eintrag ist damit erledigt.
+- **ka-lucena3:** In n-lucena stehen jetzt „nach Td4“, „wählt aber Tf2“ und „droht weiter Ta8“; die Zugfelder sind unverändert. Ein neuer Test in `tests/kurse-pilot.test.mjs` prüft alle vier Kurse: Englische Figurenbuchstaben dürfen nur in Zuglisten und Zugfeldern stehen, nicht in Sätzen. Gegenprobe: Mit „Rd4“ wird der Test rot.
+- **Gate:** `node --test tests/*.test.mjs` 1729 von 1729 grün, `node tools/check.mjs` grün, `kurs-pruef m-griechisches-geschenk` „gut“.
+- **Filmdauer nachgemessen** (`kurs-film --plan`): m-griechisches-geschenk Kern 272 s, n-lucena Kern 268 s, n-lucena hochkant mit kurzfassung [1,2,3,5] 147 s. **Lücke:** m-griechisches-geschenk hat keine kurzfassung, deshalb bricht `--format hoch` ab („länger als drei Minuten“). Das bestand schon vor dieser Runde und kommt als nächster Punkt.
+
 ## Stand 30.12. (Musterkurs nach ka-muster2, ready c6feb721)
 
 Fünf Nacharbeiten aus ka-muster2 am Musterkurs `m-griechisches-geschenk`, Commits c78b032c und c6feb721. `kurs-pruef` gibt „gut“ (38 Schritte, 3 Fragen). Als Hinweise bleiben nur e-colle und e-alapin in `in`.
@@ -93,10 +112,8 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Offen
 
-- Optional (kein Blocker): Greco im Einstieg, nur wenn der Integrator eine Quelle mit Zugfolge liefert.
-
 - KA.3: Durchsicht am Brett per Link `#kurs=<id>&zug=<nr>` für n-turmmatt, n-schluesselfelder, n-lucena und m-griechisches-geschenk, bei 390×800, 412×790 und 1280×800. `e-london` baut seit 30.12. 01:15 die Spur kb.
 
 ## Nächster Schritt
 
-KA.3 (ka-muster2 ist in c6feb721 erledigt): Durchsicht am Brett. Testserver auf Port 8997, Playwright. Für jeden der vier Kurse jede Frage einmal richtig und einmal mit dem verlockenden Fehler beantworten. Bilder in den Status, Schwächen des Werkzeugs unter `wiring` (für KU, KF). Danach `ready`, dann KA.3 in TASKS.md abhaken.
+KA.3: Durchsicht am Brett. Testserver auf Port 8997, Playwright, Link `#kurs=<id>&zug=<nr>` für n-turmmatt, n-schluesselfelder, n-lucena und m-griechisches-geschenk, jeweils bei 390x800, 412x790 und 1280x800. Jede Frage einmal richtig und einmal mit dem verlockenden Fehler (`w`) beantworten. Beim Musterkurs auch die Prüfliste und danach „Geht das hier?“. Bilder in den Status, Werkzeugschwächen unter `wiring`. Danach `ready` und KA.3 abhaken.

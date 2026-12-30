@@ -101,3 +101,7 @@ test('ka-lucena3: In Sätzen deutsche Figurenbuchstaben (K D T L S), englische n
  assert.deepEqual(treffer,[]);
  assert.match(JSON.stringify(K['n-lucena']),/nach Td4\..*wählt aber Tf2\..*droht weiter Ta8\./s);
 });
+
+test('ka-gegen2 (C): Bei „Nur ein Zug gewinnt“ (Kf3) hat der verfrühte Bauernzug e3 einen eigenen Grund, nicht den Satz über den König',()=>{
+ const q=Ku.bilder(K['n-schluesselfelder']).find(b=>b.frage?.m=='Kf3').frage;assert.ok(Array.isArray(q.w.e3),'e3 unter w');
+ assert.match(q.w.e3[0],/zu früh/);assert.match(q.w.e3[0],/später/);assert.ok(new Chess(q.fen).move('e3')&&q.w.e3[1]=='Ke4')});

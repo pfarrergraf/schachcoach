@@ -68,7 +68,7 @@ test('Nacharbeit ka-muster2: Einstieg mit Vergil, Bauer nur als Name mit Vorname
  const texte=B.map(b=>b.text||'').concat(K.quellen.map(q=>q.text));
  assert.ok(!texte.some(t=>/gegen Bauer|(^|[.:] )Bauer (gab|nahm|spielte|zog)/.test(t)),'Johann Bauer oder Schwarz');
  // (4) Verteidiger: h6 statt Lb7, Weiß behält nur einen kleinen Vorteil statt des Opfers
- const V=K.teile.find(T=>T.art=='abweichung'&&T.z[0][0]=='h6');assert.ok(V);assert.equal(V.z[0][2].h,'E');assert.match(V.z[0][1],/Lb7/);
+ const V=K.teile.find(T=>T.art=='abweichung'&&T.z[0][0]=='h6');assert.ok(V);assert.equal(V.z[0][2].h,'E');assert.match(V.z[0][1],/Läufer nach b7/);
  const nachH6=B.find(b=>b.teil==K.teile.indexOf(V)&&b.zug?.san=='h6').zug.after,ja=K.geht.find(S=>S.aus=='e-london').fen;
  assert.ok(Ku.wertVon(W,nachH6)<150&&Ku.wertVon(W,ja)>=300,`${Ku.wertVon(W,nachH6)} ${Ku.wertVon(W,ja)}`);
  assert.ok(new Chess(V.fen).move('Bb7'),'Lb7 ist der Zug der Stelle london-ja');
@@ -78,3 +78,36 @@ test('Nacharbeit ka-muster2: Einstieg mit Vergil, Bauer nur als Name mit Vorname
  for(const[i,s]of[[0,'d3h7'],[1,'f3g5'],[2,'d1h5']])assert.match(pk[i][2].a,new RegExp(s));assert.match(pk[3][2].f,/g5/);assert.match(pk[3][2].f,/f6/);assert.match(pk[3][2].f,/e5/);assert.match(pk[3][1],/e5 hält das Feld f6/);
  // Merkspruch trägt genau diese Prüfung
  const sp=sprueche[K.merksatz].text;for(const f of['h7','g5','h5','f6'])assert.ok(sp.includes(f),sp)});
+
+test('Nacharbeit ka-gegen2: keine Zugschrift im Sprechtext, ehrliche Herkunft, kein Bauer statt niemand, Kh8 zuerst, f5 gegen h4',()=>{
+ // gesprochene Sätze ohne Figurenzüge (Züge zeigt das Brett); Bauernzüge und Felder bleiben
+ for(const t of Ku.texte(K,{sprueche}))assert.doesNotMatch(t,/\b[KDTLSNBRQ]x?[a-h][1-8]/,t);
+ // „Französisch“ nur bei einer echten Französischen Verteidigung
+ for(const S of[...K.geht,...K.gehtNicht])if(/Französisch/.test(S.aus))assert.ok(S.s.startsWith('e4 e6 d4 d5'),S.s);
+ // nach Lxh7+ Kxh7 Sg5+ Lxg5: kann eine weiße Figur auf g5 zurückschlagen, heißt es „kein Bauer“, nie „niemand“
+ for(const S of K.gehtNicht.filter(S=>S.fehlt=='g5')){const c=new Chess(S.fen);for(const z of['Bxh7+','Kxh7','Ng5+','Bxg5'])c.move(z);
+  const zurueck=c.moves({verbose:true}).filter(m=>m.to=='g5');if(zurueck.length)assert.match(S.warum,/kein Bauer/,S.fen);if(zurueck.length)assert.doesNotMatch(S.warum,/niemand/,S.fen)}
+ // geht[1]: die Dame kann g5 schlagen, also nicht „niemand schlägt“
+ assert.ok(K.geht.every(S=>!/Niemand schlägt den Springer/.test(S.warum)));
+ // beste Verteidigung Kh8 zuerst genannt (franz-h4-ja): Ablehnen kostet weniger als Annehmen
+ const h4=K.geht.find(S=>S.s?.startsWith('e4 e6 d4 Nf6 Bd3 Nc6 Nf3 Be7 h4'));assert.ok(h4.warum.indexOf('h8')>=0&&h4.warum.indexOf('h8')<h4.warum.indexOf('Nimmt er'));
+ // Bedingungen: f6 ohne Widerspruch zum Film, Läufer- und Springerschach als Voraussetzung gekennzeichnet (kein Gegenbeispiel dafür)
+ const bed=Object.fromEntries(K.bedingungen.map(b=>[b.k,b.text]));assert.match(bed.f6,/höchstens einer/);
+ // Prüfliste und Bedingung sagen dasselbe über f6 (Teil 1 zeigt f5 exf6 Sxf6: ein Springer kommt hin)
+ const p4=K.teile.at(-1).z.filter(Array.isArray)[3][1];assert.match(p4,/Höchstens ein Springer/);assert.doesNotMatch(p4,/schlägst du ihn/);
+ for(const k of['diagonale','springer']){assert.match(bed[k],/^Voraussetzung/);assert.ok(!K.gehtNicht.some(S=>S.fehlt==k))}
+ assert.doesNotMatch(K.kurz,/einziger Bauer/);
+ assert.ok(!B.some(b=>/mehr als drei Bauern|nur der Bauer h7/.test(b.text||b.frage?.q||'')));
+ // „Erst vorbereiten“: gegen h4 sperrt f5 die Diagonale (Lxh7+ unmöglich), Weiß bleibt nach dem Tausch auf g5 klar vorn
+ const V=K.teile.find(T=>T.k=='Erst vorbereiten'),i=K.teile.indexOf(V),c=new Chess(V.fen);c.move('h4');c.move('f5');
+ assert.ok(!c.moves().includes('Bxh7+'),'f5 sperrt die Diagonale');assert.equal(V.z.find(x=>Array.isArray(x)&&x[0]=='f5')[2].h,'E');
+ const nach=B.filter(b=>b.teil==i&&b.zug).at(-1).zug.after;assert.ok(Ku.wertVon(W,nach)>=200,`${Ku.wertVon(W,nach)}`);
+ // Teil 1: das Damenschach von c2 (London-Kurs) gewinnt auch
+ assert.match(K.teile[0].z.find(x=>Array.isArray(x)&&x[0]=='Ndf3')[1],/c2/);
+ assert.ok(K.quellen.filter(q=>/Bauer, Amsterdam/.test(q.text)).every(q=>/Johann Hermann Bauer/.test(q.text)))});
+
+test('Kurzfassung: Einstieg, Opfer und Gegenbeispiel h3 mit Merkspruch, ohne Vertiefung, hochkant höchstens drei Minuten (kurs-film --plan)',async()=>{
+ const kf=K.kurzfassung,bauer=K.teile.findIndex(T=>T.k=='Ein Bauer Unterschied')+1;assert.deepEqual(kf,[1,bauer],'Opfer, das trägt, und das Gegenbeispiel mit h3 (Merkspruch trägt die Prüfliste)');assert.ok(kf.every(n=>K.teile[n-1]&&!K.teile[n-1].tiefer));
+ const {execFileSync}=await import('node:child_process');
+ const r=JSON.parse(execFileSync(process.execPath,[new URL('../tools/kurs-film.mjs',import.meta.url).pathname,ID,'--plan','--format','hoch'],{encoding:'utf8'}));
+ assert.ok(r.sekunden<=180,`${r.sekunden} s`);assert.equal(r.zeitleiste.at(-1).tafel,'merkspruch')});
