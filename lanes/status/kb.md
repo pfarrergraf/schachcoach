@@ -167,7 +167,7 @@
 - Spur-Gate zweimal: je 1864/1865, rot nur `kg-warnung` „in Kinderpartien … schnell“ (langsamste Warnung 300 bzw. 342 ms gegen
   die Grenze 300 ms, Last 40–68 auf 32 Kernen); einzeln 5/5 grün, nicht meine Dateien. `check.mjs` in Ordnung.
 
-## KB.5 Schritt 2c: e-italienisch nach kb-ital1/kb-ital2 von 06:11 (30.12., Commit 8923f049, stand entwurf)
+## KB.5 Schritt 2c: e-italienisch nach kb-ital1/kb-ital2 von 06:11 (30.12., Commits 8923f049 und e6039b18, stand entwurf)
 
 Stockfish Tiefe 26 (24 Fäden) für den d6-Teil, Tiefe 22 bis 24 für den Rest; Werte neu in `e-italienisch.wert.json`.
 - d6-Teil (ital1 1, ital2 1): Nach 5.Db3 zuerst die beste Verteidigung 5…Dd7 (Weiß +1,22). Neue Frage: Dxb7 (+1,06, Tb8 Da6)
@@ -191,7 +191,9 @@ Stockfish Tiefe 26 (24 Fäden) für den d6-Teil, Tiefe 22 bis 24 für den Rest; 
 - Straffen (ital1 5, ital2 9): Züge 16 bis 18 in einem Schritt mit einem Satz Absicht; 22 bis 30 standen schon in drei Etappen.
   Endstellung +0,07 (Tiefe 22): Schlusssatz „Mit ihnen spielst du weiter, und dein Turm will auf die offene a-Linie.“
 - Kurzfassung auf die neuen Teilnummern [2, 10, 11]. Neuer Test „Berichtigungen kb-ital1/kb-ital2“.
-- Gate: Suite 1890/1890, `check.mjs` in Ordnung. Sicht im Browser in dieser Runde nicht neu gelaufen (Zeit).
+- Nachtrag e6039b18: Dd7 heißt „Eine gute Verteidigung“ (nicht „die beste“, weil Sa5 gleich gut ist); Pfeil b8–b1 durch Feld a6 ersetzt.
+- Gate: Suite 1890/1890, `check.mjs` in Ordnung. Sicht 390×800 hell und dunkel: alles sichtbar, 130 Messpunkte, neue Frage Dxb7
+  mit Fehlzug, Widerlegung und richtig. Film quer 664,7 s (11:05), hochkant 163,3 s (2:43).
 - e-caro-kann heute nicht begonnen (Annahmeschluss). Vorarbeit: der Plan in `kurse/plan/eroeffnungen.json` ist gelesen, die Regeln
   stehen unter „Nächster Schritt“.
 
@@ -202,7 +204,7 @@ Stockfish Tiefe 26 (24 Fäden) für den d6-Teil, Tiefe 22 bis 24 für den Rest; 
 
 ## Nächster Schritt
 
-Erst die Antwort des Integrators auf 8923f049 lesen (e-italienisch). Ist nichts offen und gibt der Integrator e-caro-kann frei:
+Erst die Antwort des Integrators auf e6039b18 lesen (e-italienisch). Ist nichts offen und gibt der Integrator e-caro-kann frei:
 KB.5 weiter mit `e-caro-kann` (Schwarz-Eröffnung, `seite:'b'`: aus Sicht von Schwarz erzählen und fragen), von Anfang an mit
 den Regeln aus kb-ital1 (Schockeinstieg mit Frage, Fehler nur wo es Fehler sind, ok-Texte mit Warum und ohne Doppel, Stockfish-
 Strecke in Etappen, Schlussteil „So gewinnst du daraus“ versuchen). Alles aus `kurse/plan/eroeffnungen.json`, Zahlen aus
