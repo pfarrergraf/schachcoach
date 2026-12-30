@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 34 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-f7-f2, m-zugzwang.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-f7-f2, m-zugzwang.
 
 ## Rechnung und Grenzen
 
@@ -159,7 +159,7 @@ Zeichen: Unrochierter König; Entwicklungsvorsprung und zentrale Hebel.
 - linien: Zentrum vor der gegnerischen Konsolidierung zu öffnen
 - opfer: Materialgabe durch konkrete Drohungen gedeckt
 
-Eröffnungen: e-italienisch; e-schottisch; e-mittelgambit.
+Eröffnungen: e-italienisch; e-schottisch; e-mittelgambit; e-caro-kann; Holländisch: Staunton-Gambit; e-spanisch.
 
 ### 9. Freibauer (m-freibauer)
 
@@ -472,6 +472,12 @@ Die gezeigten Folgen enden beim Motivgewinn beziehungsweise seiner Widerlegung.
 Die vollständigen Enginevarianten bleiben als Rechnungsbelege erhalten; spätere Züge darin sind keine Lehrfolge.
 Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über Häufigkeit.
 
+König im Zentrum: Die Brettprüfung verlangt ein Schach durch Läufer, Turm oder Dame gegen den König
+auf der d-/e-Linie in seinen drei hinteren Reihen. Ein zentrales Endspiel oder ein Springerschach allein genügt nicht.
+Das Caro-Paar enthält zusätzliche legale Turm-/Springertempi zum Vergleich Turm d1/e2;
+es behauptet keine historische Partiefolge. Das Gegenbeispiel auf e2 verliert nach Annahme des Damenopfers.
+Im Staunton-Paar steht derselbe g-Bauer auf g5 beziehungsweise g6; auf g6 unterbricht er die Schachdiagonale.
+
 Ausnahme Zugzwang: drei positive Stellungen und zwei Gegenbeispiele, höchstens sieben Steine.
 Das Urteil stammt aus der Lichess-Tablebase und gilt aus Sicht der jeweils ziehenden Seite.
 Vor dem Schlüsselzug gewinnt der Angreifer; danach verliert der Verteidiger bei jedem legalen Zug.
@@ -557,6 +563,16 @@ Beim erneuten `--rechnen3` werden die Tablebase-Belege aus der vorhandenen JSON 
 | zwischen-caro-kann | geht | e-caro-kann | Rxe2+ | -10.20 | 0 | – | – | – |
 | zwischen-slawisch-ke7 | geht nicht | e-slawisch | Rxc8 | Matt -1 | 110.09 | tempo | axb3 | Schwarzer König e7 statt g8; Schwarz rochiert nicht |
 | zwischen-caro-vorstoss-be3 | geht nicht | e-caro-vorstoss | Nxd4+ | 5.62 | 6.62 | rueckkehr | Bxc5 | Weißer Läufer e3 statt d2 |
+
+### 8. König im Zentrum (m-koenig-im-zentrum)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| zentrum-caro | geht | e-caro-kann | Qd8+ | Matt 3 | 0 | – | – | – |
+| zentrum-hollaendisch | geht | Holländisch: Staunton-Gambit | Qh5# | Matt 1 | 0 | – | – | – |
+| zentrum-spanisch | geht | e-spanisch | Qxe4+ | -6.31 | 0 | – | – | – |
+| zentrum-caro-re2 | geht nicht | e-caro-kann | Qd8+ | -10.48 | 18.83 | opfer | Rxe4 | Weißer Turm e2 statt d1. |
+| zentrum-hollaendisch-g6 | geht nicht | Holländisch: Staunton-Gambit | Qh5 | -9.63 | 14.16 | linien | fxg6 | Schwarzer Bauer g6 statt g5. |
 
 ### 11. Schwäche f7/f2 (m-f7-f2)
 

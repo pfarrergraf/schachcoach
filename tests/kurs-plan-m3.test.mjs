@@ -1,11 +1,53 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, hebel, hebellinie, zwischenzug, spiele, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
+import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, hebel, hebellinie, zwischenzug, zentrumschach, spiele, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('../kurse/plan/muster.json', import.meta.url), 'utf8'));
 const geliefert = plan.muster.filter(x => MUSTER3[x.id] && x.geht);
 const epd = fen => fen.split(' ').slice(0, 4).join(' ');
+
+test('MU.3 König im Zentrum: Linienzug, Blockade, Flügelkönig und zentrales Endspiel', () => {
+  const nach = (fen, san) => {const c = spiele('', fen); return zentrumschach(c, c.move(san));};
+  assert.deepEqual(nach('4k3/8/8/8/8/8/8/K2Q4 w - - 0 1', 'Qe1+'), ['e1']);
+  assert.deepEqual(nach('4k3/8/4b3/8/8/8/8/K2Q4 w - - 0 1', 'Qe1'), []);
+  assert.deepEqual(nach('6k1/8/8/8/8/8/8/K2Q4 w - - 0 1', 'Qg1+'), []);
+  assert.deepEqual(nach('8/8/8/4k3/8/8/8/K2Q4 w - - 0 1', 'Qe1+'), []);
+  // Ein Springerschach allein belegt keine offene Angriffslinie.
+  assert.deepEqual(nach('4k3/8/8/8/4N3/8/8/K7 w - - 0 1', 'Nf6+'), []);
+});
+
+test('MU.3 König im Zentrum: drei Eröffnungen, Matt und Gewinn mit beiden Farben', () => {
+  const a = plan.muster.find(x => x.id === 'm-koenig-im-zentrum');
+  assert.ok(a.geht?.length >= 3 && a.gehtNicht?.length >= 2);
+  assert.equal(new Set(a.geht.map(s => s.aus)).size, 3);
+  assert.deepEqual(new Set(a.gehtNicht.map(s => s.fehlt)), new Set(['linien', 'opfer']));
+  const nach = s => {const c = spiele(s.s); return {c, zug:c.move(s.m)};};
+  for (const s of a.geht) {
+    const {c, zug} = nach(s);
+    assert.ok(zentrumschach(c, zug).length, s.id);
+  }
+  const caro = a.geht.find(s => s.id === 'zentrum-caro');
+  const matt = spiele(caro.folge, caro.fen);
+  assert.ok(matt.isCheckmate());
+  const doppel = spiele(caro.folge.slice(0, 3), caro.fen);
+  assert.deepEqual(doppel.attackers('d8', 'w').sort(), ['d1', 'g5']);
+  const g6 = a.gehtNicht.find(s => s.fehlt === 'linien'), g = nach(g6);
+  assert.equal(g.c.get('g6').type, 'p');
+  assert.ok(!g.c.inCheck());
+  assert.deepEqual(g6.folge, ['Qh5', 'gxh5']);
+  const e2 = a.gehtNicht.find(s => s.fehlt === 'opfer'), e = nach(e2);
+  assert.ok(e.c.inCheck());
+  assert.equal(e2.folge[1], 'Kxd8');
+  assert.equal(spiele('Qd8+ Kxd8 Bg5+', e2.fen).attackers('d8', 'w').length, 1);
+  const spanisch = a.geht.find(s => s.id === 'zentrum-spanisch');
+  assert.ok(spanisch.rechnung.zugwert.cp <= -200);
+  assert.equal(spiele(spanisch.folge, spanisch.fen).get('f7')?.color, 'b');
+  // Dieselbe Bedingung darf nicht bloß eine andere Beschriftung erhalten.
+  const falsch = structuredClone(a);
+  for (const s of falsch.gehtNicht) s.fehlt = s.fehlt === 'linien' ? 'opfer' : 'linien';
+  assert.ok(pruefeMuster3(falsch).length > 0);
+});
 
 test('MU.3 Ablenkung: nur legale Annahmen; ein zweiter Verteidiger bleibt sichtbar', () => {
   const nach = fen => {const c = spiele('', fen); return ablenkung(c, c.move('f6'));};
@@ -378,9 +420,12 @@ test('MU Gegenlesung: Lehrfolgen enden vor den beanstandeten späteren Fehlern',
   for (const s of stellen.filter(x => !x.rechnung.tablebase && STELLEN3.find(y => y.id === x.id)?.bis)) {
     const quelle = STELLEN3.find(y => y.id === s.id);
     assert.equal(s.folge.length, quelle.bis);
-    assert.deepEqual(s.folge, [s.m, ...s.rechnung.zug.varianten[0].folge].slice(0, quelle.bis));
-    // Die Rechnung bleibt als vollständiger Beleg erhalten.
-    assert.ok(s.rechnung.zug.varianten[0].folge.length >= s.folge.length);
+    const pv = [s.m, ...(s.rechnung.zug.varianten[0]?.folge ?? [])];
+    assert.deepEqual(s.folge, pv.slice(0, quelle.bis));
+    // Nach Matt gibt es keine weiteren PV-Züge, auch beim sofortigen Matt nicht.
+    // Nicht beendete Lehrfolgen bleiben gegenüber dem vollständigen Beleg gekürzt.
+    if (spiele(s.folge, s.fen).isGameOver()) assert.equal(pv.length, s.folge.length, s.id);
+    else assert.ok(pv.length > s.folge.length, s.id);
   }
   assert.match(hole('grundreihe-drache-zweite-g2').warum, /g2/);
   assert.doesNotMatch(hole('gabel-damengambit-d4').warum, /nur den König/);
