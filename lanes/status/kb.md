@@ -22,10 +22,24 @@
 - Stufen-Aussagen nur mit Daten und n: nach 2.Lf4 auf 1400 g6 28 %, d5 24 % (n = 1020); nach 3.e3 c5 nur 8 % (n = 737);
   die Buchendstellung kam auf 1400–2000 nur 18 Mal vor → „nicht erfasst“.
 
+- **KB.2 erledigt** (Nachtrag, 18 Teile, 111 Schritte, 13 Fragen, `kurs-pruef`: gut, 2 Hinweise):
+  - Abweichungen (3, `art:'abweichung'`): „Gegen den Bauern auf g6“ (häufigste Antwort auf 1400, Frage h3), „Schwarz will deinen
+    Läufer tauschen“ (e6/Ld6, Frage Lg3, dann Aufbau bis e5 und das **Gegenbeispiel**: Lxh7+?? Kxh7 Sg5+? Lxg5, Bilanz; Bauer h2
+    statt h4, gleiche Begründung wie mu `london-nein`), „Der Läufer auf f5“ (Frage Db3 gegen b7, Stockfish-Alternative Ld3 genannt).
+  - Fallen: „Das griechische Geschenk“ (`fuer:'w'`, Frage h4 mit Fehlzug Lxh7+, Bb7??, Lxh7+, Sg5+, Kg8/Lxg5 enden matt,
+    `haeufig {n:31, stufe:'2500+'}` aus stufen.json, Text: Vereinsspieler nicht erfasst, Verteidigung h6) und „Der vergiftete Läufer“
+    (`fuer:'b'`, Lf5 als Köder, Dxf5?? Dxb2 … Dxa1, Verteidigung Dc1, ohne `haeufig`: Stellung nicht in stufen.json, Text „nicht erfasst“).
+  - Vertiefung „An Dings Stelle“ (`tiefer`, 1800): ke-Frage 1, De1 statt Tc5, Fehlzug Tc5 mit Widerlegung Dxc3.
+  - Lesung 2 eingearbeitet: Ratesatz vor 32…Dc1+, „Ab jetzt sitzt du auf Dings Platz“, Ding nur bei Abweichung/Fehler,
+    Gründe zu Lb1?! und Tf8?!, Zweck statt Zugliste in „Alle Figuren ins Spiel“ und „Die Mitte bricht auf“.
+  - Merkspruch `e-london` in `kurse/merksprueche.json`; `kurzfassung` [1,2,4] = 170 s hochkant (kurs-film --plan);
+    Übungen ab Buchende (+0,14, ziel remis, 15 Züge) und vor 44.Df7 (Matt in 9, ziel matt, 10 Züge).
+  - Zeichen nach eigenen Werten: Lxh7+ im Fallenfilm ohne `!` (verliert 5,3 bei 3 s), Kg6 Dc2+ nur als Pfeile (Werte bei 3 s
+    widersprüchlich, Kg6 ist laut tieferer Rechnung der beste Zug).
+  - Offene Hinweise: kein Musterkurs `m-griechisches-geschenk` (mu/ka), Falle „Der vergiftete Läufer“ ohne `haeufig` (sf: Stellung
+    nach 7…Lf5 nicht in stufen.json). Tests: `tests/kurse-london.test.mjs` (11 Tests).
+
 ## Nächster Schritt
 
-KB.2: Merkspruch `e-london` in `kurse/merksprueche.json` (Datei liegt bisher nur auf ka; beim Rebase beide Einträge
-behalten), Fallen london-greek (für Weiß) und london-queen-trap (für Schwarz, Dxf5??) aus `kurse/plan/eroeffnungen.json`
-`fallen`, Muster `m-griechisches-geschenk` geht/geht nicht (aus `muster`), 2–3 Abweichungen (`abweichungen`), ke-Frage 1
-(De1 statt Tc5) als Abweichung, Vertiefung ab 1800, `kurzfassung`, zwei Übungen. Danach Werte nachrechnen
-(`STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-pruef.mjs e-london --wert`).
+KB.3: Durchsicht am Brett (Playwright, 390×800, 412×790, 1280×800, hell und dunkel; jede Frage einmal richtig, einmal mit dem
+verlockenden Fehler), Bilder im Status, Schwächen des Werkzeugs unter `wiring`. Dann `ready` und `done`.

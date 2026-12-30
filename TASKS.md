@@ -1037,7 +1037,7 @@ Fallen, Fragen von ke), `kurse/plan/muster.json` (Paar london-ja/london-nein von
   mit je einem Satz zum Plan; der Lernende nimmt den Plan mit, nicht 44 Züge. Nach dem Buch jeweils sagen, was Spieler auf 1400 bis 2000 hier häufig anders machen und was dann gut ist (nur Zahlen
   aus `kurse/stufen.json`, mit n). Kapitel von ein bis zwei Minuten, ein Hauptgedanke je Kapitel, Kern 8 bis 15 Minuten. Mindestens sechs Fragen (vier mit `karte`); jede Frage nennt die Lage, nie
   nur „Was spielst du?“; jeder verlockende Fehlzug bekommt Grund und Widerlegung am Brett (Felder, Pfeile). `node tools/kurs-pruef.mjs e-london` ohne Fehler, dann `ready` (Zwischenstand genügt).
-- [ ] KB.2 Nachtrag vollständig: Muster „griechisches Geschenk“ einmal, wo es geht, einmal, wo es nicht geht (im Gegenbeispiel zuerst der gedachte Zug Sg5+ und warum er scheitert, dann die
+- [x] KB.2 Nachtrag vollständig: Muster „griechisches Geschenk“ einmal, wo es geht, einmal, wo es nicht geht (im Gegenbeispiel zuerst der gedachte Zug Sg5+ und warum er scheitert, dann die
   Bilanz), Verweis `muster:['m-griechisches-geschenk']`; zwei bis drei Abweichungen (`art:'abweichung'`); je eine Falle für jede Seite (`art:'falle'`, Häufigkeit nur aus Daten, sonst ehrlich
   „nicht erfasst“, richtige Verteidigung, `gesund`); mindestens zwei `{stat}`-Schritte; der belegte Partiebezug mit Quelle; genau ein Merkspruch; ein bis zwei Vertiefungen (`tiefer:true`, ab 1800);
   `kurzfassung` (ein Gedanke, höchstens drei Minuten); zwei Übungen (ab der Planstellung, ab der Gewinnstellung). Trockener Humor erlaubt, nie albern, nie auf Kosten des Lernenden.
