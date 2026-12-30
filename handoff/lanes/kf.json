@@ -1,17 +1,19 @@
 {
   "lane": "kf",
-  "ready": "ac0ec6a69c719d0be72480e28121c23d6e522011",
+  "ready": "7e3284cfc43600131dfb145431e55cd81c7dec43",
   "done": false,
-  "waits_on": [],
+  "waits_on": [
+    "ke: kurzfassung in kurse/n-halten.json kürzen (Vorschlag [1,3,4]), erst dann n-halten hochkant"
+  ],
   "wiring": [
     "KU/Integrator (kurse.js, Shared): Statistik-Schritt soll optional stufen:['1400','2000','GM'] tragen dürfen (Prüfung Zeile ~192 lässt nur stat,text,muster zu) und bilder() reicht es als statStufen durch. tools/kurs-film.mjs nimmt dann diese höchstens drei Stufen, sonst 1400/2000/GM. Etwa 2 Zeilen.",
     "KU/Integrator: tools/kurs-pruef.mjs --index soll je Eintrag die optionalen Felder stufe (K.stufe) und merkspruch (Text aus kurse/merksprueche.json über K.merksatz) schreiben. kurse-seite.js liest sie und kommt ohne sie aus. Etwa 2 Zeilen.",
     "ke (kurse/n-halten.json, Feld kurzfassung): hochkant mit Ton jetzt 196,2 s (über 3 min). Vorschlag kurzfassung [1,3,4] (Gegenüber, Gerade zurück, Was du mitnimmst) = 140,0 s, gerechnet mit dem echten Ton aus stimme/n-halten/, Lesezeit unverändert. Alternativen [1,2,4] 137,4 s, [1,3] 115,8 s. 1 Zeile."
   ],
   "questions": [],
-  "next": "n-damenmatt, n-sechste, n-opposition sind mit Ton quer und hoch fertig (Status: Tabelle). Genau nächste Scheibe: kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-gabel n-quadrat n-turm-grundreihenmatt n-halten (Ton seit f0cc30b3 auf main; n-halten hochkant bricht erwartungsgemäß ab, bis ke die kurzfassung kürzt, Querfilm entsteht), Log in Datei, je Film Dauer, Blob, Tonprüfung, ein Standbild in lanes/status/kf.md. Danach die schon gerenderten Filme mit neuem Renderer neu: n-schluesselfelder, n-turmmatt, n-lucena, e-london, m-griechisches-geschenk.",
+  "next": "m-gabel, n-quadrat, n-turm-grundreihenmatt quer+hoch und n-halten quer sind mit Ton fertig (Status: Tabelle oben). Genau nächste Scheibe: die fünf älteren Filme mit Renderer-Stand kf-film8 neu: vorher je Kurs 'git diff --quiet main -- kurse/<id>.json' und stimme/<id>/ prüfen, dann kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-schluesselfelder n-turmmatt n-lucena e-london m-griechisches-geschenk > /tmp/kf-serie12.log 2>&1 (im Hintergrund, London quer lang); je Film Dauer, Blob, Tonprüfung, ein Standbild in lanes/status/kf.md. n-halten hochkant erst nach ke-Kürzung (--serie n-halten).",
   "round": {
-    "turns": 30,
+    "turns": 14,
     "minutes": 25,
     "account": "c3"
   }
