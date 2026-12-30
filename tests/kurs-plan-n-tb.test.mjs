@@ -142,6 +142,32 @@ test('KN.6 Grundreihenmatt: Matt erzwingen statt auf die siebte Reihe wechseln',
  assert.deepEqual(e.fehler[0].widerlegung,['h6']);
 });
 
+test('KN.6 Bauernrennen: sofort laufen, ein Königstempo verliert das Rennen',()=>{
+ const e=liste.find(e=>e.id==='n-bauernrennen');
+ assert.equal(e.fen,'7k/8/8/P7/7p/8/8/K7 w - - 0 1');
+ assert.deepEqual(e.folge.filter((_,i)=>i%2===0),['a6','a7','a8=Q']);
+ const c=new Chess(e.fen);for(const san of e.folge)c.move(san);
+ assert.equal(c.get('a8').type,'q');assert.ok(c.isAttacked('h1','w'),'die Dame deckt h1');
+ assert.deepEqual(e.fehler.map(f=>[f.m,f.tb]),[['Kb2','loss']]);
+ assert.deepEqual(e.fehler[0].widerlegung,['h3','a6','h2','a7','h1=Q']);
+});
+
+test('KN.6 Remis-Kurse: Lehrbuchversuche des Angreifers enden in Wiederholung oder Patt',()=>{
+ const soll={
+  'n-philidor':['Ra6 e6 Ra1 Kd6 Rd1+ Ke5 Re1+','tablebase',['Rh3','Ra8','Kf8']],
+  'n-vancura':['Kh7 Kc5 Rf5+ Kb6 Rf6+ Kb7 Rf7+ Kb8 Rf8+','tablebase',['Kf7','Rf1','Kg7']],
+  'n-kurze-seite':['Kf8 Ra8+ Kg7 Ke7 Rb7+ Kd6 Rb6+','tablebase',['Kd8','Re1']],
+  'n-falscher-laeufer':['Ke7 h5 Kf7 h6 Kg8 Kg5 Kh8 Kg6 Kg8 h7+ Kh8 Kh6','patt',['Kf6','Kf7']]};
+ for(const [id,[anfang,ende,fehler]] of Object.entries(soll)){
+  const e=liste.find(e=>e.id===id),c=new Chess(e.fen);
+  assert.deepEqual(e.folge.slice(0,anfang.split(' ').length),anfang.split(' '),id);
+  assert.equal(e.ende,ende,id);assert.deepEqual(e.fehler.map(f=>f.m),fehler,id);
+  assert.ok(e.fehler.every(f=>f.tb==='loss'),id);
+  for(const san of e.folge)c.move(san);
+  assert.ok(ende==='patt'?c.isStalemate():c.isThreefoldRepetition(),id);
+ }
+});
+
 for(const id of SERIE)test(`KN.6 ${id}: alle Züge, Alternativen und Fehler gegen externe Belege`,async t=>{
  const datei=path.join(TB_ABLAGE,'serie',id+'.json');
  let r;try{r=JSON.parse(await fs.readFile(datei,'utf8'));}catch(e){if(e.code==='ENOENT')return t.skip('externe Ablage fehlt');throw e;}

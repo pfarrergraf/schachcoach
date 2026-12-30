@@ -63,6 +63,48 @@ test('Prüfung: Falle',()=>{let K=kopie(E);delete K.teile[4].fuer;delete K.teile
  // ohne haeufig nur ein Hinweis
  K=kopie(E);delete K.teile[4].haeufig;assert.deepEqual(pe(K),[]);hat(hw(K),/ohne haeufig/)});
 
+test('Statistik-Schritt: stufen (höchstens drei) als statStufen in bilder (KU.9e)',()=>{const st=K=>Ku.bilder(K).find(b=>b.stat),stF=F=>F.filter(f=>/stat stufen/.test(f)),stH=H=>H.filter(h=>/stat-Stufe/.test(h));
+ assert.equal(st(E).statStufen,null,'ohne stufen wählt der Film selbst');
+ let K=kopie(E);K.teile[4].z[0].stufen=['1400',2000,'GM'];assert.deepEqual(stF(pe(K)),[]);assert.deepEqual(st(K).statStufen,['1400','2000','GM']);assert.deepEqual(stH(hw(K)),[]);
+ K.teile[4].z[0].stufen=[2500];assert.deepEqual(st(K).statStufen,['2500+'],'Kursstufe 2500 heißt in stufen.json 2500+');assert.deepEqual(stH(hw(K)),[]);
+ // Gegenbeispiele: vier Stufen, doppelt (auch 2000 und '2000'), leer, keine Liste, unbekannte Stufe
+ for(const x of[['1400','1600','2000','GM'],[2000,'2000'],[],'GM',[null]]){K.teile[4].z[0].stufen=x;assert.equal(stF(pe(K)).length,1,JSON.stringify(x))}
+ K.teile[4].z[0].stufen=['1400','3000'];assert.deepEqual(stF(pe(K)),[]);assert.deepEqual(stH(hw(K)),['Schritt 16: stat-Stufe 3000 fehlt in kurse/stufen.json']);
+ assert.deepEqual(stH(Ku.hinweise(K,{sprueche,kurse})),[],'ohne stufen.json kein Urteil')});
+
+test('Hinweise KU.9f: Statistik im Hauptfilm, Tafel unter n = 100, Datenwörter, Merkspruch',()=>{const nur=(re,K,o)=>(o?Ku.hinweise(K,o):hw(K)).filter(h=>re.test(h));
+ // höchstens zwei {stat} im Hauptfilm; die Tafel in der Falle (Nebenteil) zählt nicht
+ let K=kopie(E);K.teile[0].z.push({stat:true},{stat:true});assert.deepEqual(nur(/Hauptfilm/,K),[]);
+ K.teile[0].z.push({stat:true});assert.deepEqual(nur(/Hauptfilm/,K),['Hauptfilm: 3 Statistik-Schritte (höchstens zwei)']);
+ // Tafel: gewählte Stufen alle unter 100 (1600 n 64, GM n 40) → Hinweis; eine Stufe darüber genügt; ohne Wahl zählen alle Stufen
+ const tf=/Tafel ohne Stufe/;K=kopie(E);assert.deepEqual(nur(tf,K),[]);
+ K.teile[4].z[0].stufen=['1600','GM'];assert.deepEqual(nur(tf,K),['Schritt 16: Tafel ohne Stufe mit mindestens 100 Partien']);
+ K.teile[4].z[0].stufen=['1600','1400'];assert.deepEqual(nur(tf,K),[]);
+ K=kopie(E);const ep=Ku.bilder(K).find(b=>b.stat).stat,S=kopie(stufen);for(const k in S.k[ep])S.k[ep][k]=[99];assert.deepEqual(nur(tf,K,{sprueche,stufen:S,kurse}),['Schritt 16: Tafel ohne Stufe mit mindestens 100 Partien']);
+ assert.deepEqual(nur(tf,K,{sprueche,kurse}),[],'ohne stufen.json kein Urteil');
+ // Wörter über fehlende oder eigene Daten in gesprochenen Feldern (Satz, Statistik-Text, Frage), Groß/klein egal; Quellen sind nicht gesprochen
+ const dw=/\(gesprochen\)/;K=kopie(E);K.teile[0].z.push('Das kommt in deinen Partien oft vor.');K.teile[4].z[0].text='Zu wenig  Partien für eine Zahl.';
+ const fr=K.teile[1].z.find(Ku.istFrage);fr.h='Dieser Zug ist nicht erfasst.';K.quellen.push({k:'x',art:'buch',text:'nicht erfasst'});
+ const D=nur(dw,K);assert.equal(D.length,3,JSON.stringify(D));hat(D,/^„in deinen Partien“/);hat(D,/^„Zu wenig {2}Partien“/);hat(D,/^„nicht erfasst“ in „Dieser Zug/);
+ K=kopie(E);K.teile[0].z.push('In deiner Partie zählt nur der Plan.');assert.deepEqual(nur(dw,K),[]);
+ // Merkspruch: höchstens zwölf Wörter, Gedankenstrich zählt nicht
+ const mk=/Merkspruch mit/,sp=t=>({...sprueche,'probe-e':{text:t,fuer:'probe-e'}});K=kopie(E);
+ assert.deepEqual(nur(mk,K,{sprueche:sp('eins zwei drei vier fünf sechs sieben acht neun zehn elf – zwölf.')}),[]);
+ assert.deepEqual(nur(mk,K,{sprueche:sp('eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn.')}),['Merkspruch mit 13 Wörtern (höchstens zwölf)']);
+ K.merksatz='Ein alter Satz im Kurs mit viel zu vielen Wörtern für einen kurzen Merkspruch.';hat(nur(mk,K),/Merkspruch mit 14 Wörtern/)});
+
+test('Falle: anteil ab n = 100 optional, wenn kurse/stufen.json den Fehlzug nicht ausweist (KU.9d)',()=>{const ohne=x=>x.filter(t=>/haeufig ohne anteil/.test(t));
+ // 2000: n 180, b6 steht nicht in der Liste (unter der Zählschwelle) → kein Fehler, kein Hinweis
+ let K=kopie(E);K.teile[4].haeufig={n:180,stufe:2000};assert.deepEqual(pe(K),[]);assert.deepEqual(ohne(hw(K)),[]);
+ // Gegenbeispiel 1400: stufen.json führt b6 mit 31 % → Hinweis mit Zahl, ohne stufen kein Urteil
+ K=kopie(E);K.teile[4].haeufig={n:520,stufe:1400};assert.deepEqual(pe(K),[]);assert.deepEqual(ohne(hw(K)),['Falle „Die Falle mit b6“: haeufig ohne anteil, kurse/stufen.json führt b6 bei 1400 mit 31 %']);
+ assert.deepEqual(ohne(Ku.hinweise(K,{sprueche,kurse})),[]);
+ // 2500 als Kursstufe liest den Schlüssel 2500+ (b6 mit 7 %)
+ K=kopie(E);K.teile[4].haeufig={n:2410,stufe:2500};hat(ohne(hw(K)),/b6 bei 2500\+ mit 7 %/);
+ // mit anteil still; anteil 0 oder Text bleibt ein Fehler
+ K=kopie(E);K.teile[4].haeufig={n:520,anteil:.31,stufe:1400};assert.deepEqual(ohne(hw(K)),[]);
+ for(const a of[0,'31 %',null]){K=kopie(E);K.teile[4].haeufig={n:520,anteil:a,stufe:1400};if(a===null)assert.deepEqual(pe(K),[]);else hat(pe(K),/anteil zwischen 0 und 1/)}});
+
 test('Prüfung: belegte Partie',()=>{const oper='e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#';
  const q={k:'oper',art:'partie',text:'Opernpartie',weiss:'Paul Morphy',schwarz:'Herzog Karl von Braunschweig und Graf Isouard',ort:'Paris',jahr:1858,ergebnis:'1-0',url:'https://www.chessgames.com/perl/chessgame?gid=1233404',zuege:oper};
  let K=kopie(E);K.quellen.push(q);assert.deepEqual(pe(K),[]);assert.ok(!hw(K).some(h=>/belegte Partie/.test(h)));

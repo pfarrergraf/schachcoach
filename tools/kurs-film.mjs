@@ -310,7 +310,8 @@ function standbilder(video,zeitleiste){
 // Serie: alle Kurse aus kurse/index.json (oder die genannten) je quer und hochkant, höchstens zwei Renderläufe zugleich,
 // danach Metadaten und Standbilder. Ein Fehler (z. B. hochkant über drei Minuten) hält die übrigen Filme nicht auf.
 // node tools/kurs-film.mjs --serie [id …] --stumm [--film-dir …]
-export function serienauftraege(args,index=()=>JSON.parse(fs.readFileSync(path.join(ROOT,'kurse','index.json'),'utf8')).filter(k=>['entwurf','geprueft'].includes(k.stand)).map(k=>k.id),
+const indexIds=()=>JSON.parse(fs.readFileSync(path.join(ROOT,'kurse','index.json'),'utf8')).filter(k=>['entwurf','geprueft'].includes(k.stand)).map(k=>k.id);
+export function serienauftraege(args,index=indexIds,
  {stimmeDir=path.join(os.homedir(),'.local/share/schachcoach/kurse/stimme')}={}){
  const i=args.findIndex(a=>a.startsWith('--')),ids=i<0?args:args.slice(0,i),rest=i<0?[]:args.slice(i);
  if(rest.includes('--format')||rest.includes('--plan'))throw Error('Die Serie rendert immer quer und hochkant; --format und --plan nur beim Einzelaufruf.');
@@ -336,14 +337,59 @@ export function serienkennung(a,{kurseDir=path.join(ROOT,'kurse'),quellen=[
  if(!opt.stumm){const {A,lokal}=stimmeExport(opt.clipsDir);add(A);for(const pack of A.packs){add(pack);h.update(fs.readFileSync(lokal(pack)))}}
  return h.digest('hex');
 }
+// Vor jedem Serienlauf: Kurs, Bewertung und Merksprüche im Worktree müssen dem Stand auf main entsprechen,
+// sonst entstünde ein Film aus einem alten Kurs. Die Blob-Hashes stehen danach in <id>.<f>.render.json.
+const git=args=>{try{return execFileSync('git',args,{cwd:ROOT,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()||null}catch{return null}};
+export function mainstand(id,{ref='main',blob=git}={}){
+ argumente([id,'--stumm']);const blobs={},ab=[];
+ for(const f of ['kurse/'+id+'.json','kurse/'+id+'.wert.json','kurse/merksprueche.json']){
+  const hier=blob(['hash-object','--',f]),dort=blob(['rev-parse','--verify','-q',ref+':'+f]);blobs[f]=hier;
+  if(!hier||hier!==dort)ab.push(`${f} (Worktree ${hier?.slice(0,8)||'fehlt'}, ${ref} ${dort?.slice(0,8)||'fehlt'})`);
+ }
+ if(ab.length)throw Error(`Kurs ${id} weicht vom Stand auf ${ref} ab: ${ab.join('; ')}. Erst main hereinholen (git merge ${ref}), dann neu starten.`);
+ return blobs;
+}
+// Ton-Index als Git-Blob-Hash, damit er sich mit „git hash-object“ nachprüfen lässt.
+export function tonblob(clipsDir){
+ const b=fs.readFileSync(stimmeExport(clipsDir).lokal('index.json'));
+ return createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex');
+}
 const dateistand=f=>{const s=fs.statSync(f);if(!s.isFile()||!s.size)throw Error('Leere oder fehlende Filmdatei: '+f);return [s.size,s.mtimeMs]};
-export async function serie(args,{einzeln=film,meta=metaMain,bilder=standbilder,parallel=1,kennung=serienkennung,index,stimmeDir}={}){
+// Übersicht nach der Serie: Metadaten aller vorhandenen Filme neu (außer den eben geschriebenen) und uebersicht.json im Filmordner.
+const BILDFOLGE=['einstieg','frage','antwort','statistik','merkspruch'];
+function tonspurDa(video){
+ try{return JSON.parse(execFileSync('ffprobe',['-v','error','-select_streams','a','-show_entries','stream=codec_type','-of','json',video],{encoding:'utf8'})).streams.length>0}
+ catch{return null}
+}
+export async function filmuebersicht(out,ids,{schon=new Set(),meta=metaMain,tonspur=tonspurDa}={}){
+ for(const id of ids)argumente([id,'--stumm']);
+ const dir=pruefeFilmordner(out),bilderDir=path.join(dir,'standbilder');
+ const pngs=fs.existsSync(bilderDir)?fs.readdirSync(bilderDir).filter(n=>n.endsWith('.png')):[];
+ const rang=n=>{const i=BILDFOLGE.indexOf(n.split('.').at(-2));return i<0?BILDFOLGE.length:i};
+ const liste=[];
+ for(const id of ids)for(const format of ['quer','hoch']){
+  const name=id+'.'+format,video=path.join(dir,name+'.mp4');
+  if(!fs.existsSync(video)){liste.push({id,format,fehlt:true});continue}
+  const e={id,format,video:name+'.mp4'};
+  try{const z=JSON.parse(fs.readFileSync(path.join(dir,name+'.json'),'utf8'));e.sekunden=z.length?z.at(-1).t1:0}catch{e.sekunden=null}
+  e.ton=tonspur(video);e.meta='meta/'+name+'.txt';
+  e.standbilder=pngs.filter(n=>n.startsWith(name+'.')).sort((a,b)=>rang(a)-rang(b)||a.localeCompare(b)).map(n=>'standbilder/'+n);
+  if(!schon.has(name))try{await meta([id,'--format',format,'--film-dir',dir])}catch(err){e.metaFehler=err.message}
+  liste.push(e);
+ }
+ const ziel=path.join(dir,'uebersicht.json'),tmp=ziel+'.tmp';
+ fs.writeFileSync(tmp,JSON.stringify(liste,null,1)+'\n');fs.renameSync(tmp,ziel);
+ return liste;
+}
+export async function serie(args,{einzeln=film,meta=metaMain,bilder=standbilder,parallel=1,kennung=serienkennung,index,stimmeDir,uebersicht=filmuebersicht,stand=mainstand}={}){
  // Der Produktionsport gehört genau einem Renderer; parallele Arbeiter würden denselben Port belegen.
  if(parallel!==1)throw Error('Die Serie rendert nacheinander auf Port 8992.');
- const auftraege=serienauftraege(args,index,{stimmeDir}),ergebnis=[];
+ const auftraege=serienauftraege(args,index,{stimmeDir}),ergebnis=[],schon=new Set(),ordner=new Set();
+ // Abweichung von main bricht die ganze Serie vor dem ersten Film ab, mit Datei und beiden Hashes in der Meldung.
+ const staende=new Map(stand?[...new Set(auftraege.map(a=>a.id))].map(id=>[id,stand(id)]):[]);
  for(const a of auftraege){
   try{
-   const opt=argumente(a.args),out=opt.filmDir||filmordner(),name=a.id+'.'+a.format;
+   const opt=argumente(a.args),out=opt.filmDir||filmordner(),name=a.id+'.'+a.format;ordner.add(out);
    const marker=path.join(out,name+'.render.json'),video=path.join(out,name+'.mp4'),zeitleiste=path.join(out,name+'.json');
    const key=kennung?kennung(a):null;let r,uebersprungen=false;
    if(key){try{const alt=JSON.parse(fs.readFileSync(marker,'utf8'));
@@ -352,23 +398,29 @@ export async function serie(args,{einzeln=film,meta=metaMain,bilder=standbilder,
     }
    }catch(e){if(!['ENOENT'].includes(e.code)&&!(e instanceof SyntaxError))throw e}}
    if(!r)r=await einzeln(a.args);
-   await meta([a.id,'--format',a.format,...opt.filmDir?['--film-dir',opt.filmDir]:[]]);
+   await meta([a.id,'--format',a.format,...opt.filmDir?['--film-dir',opt.filmDir]:[]]);schon.add(name);
    const zeit=JSON.parse(fs.readFileSync(r.zeitleiste,'utf8'));
    const stand=bilder(r.video,zeit);
    if(key){
     if(kennung(a)!==key)throw Error('Eingaben während des Renderns geändert; nächster Aufruf rendert erneut.');
-    const tmp=marker+'.tmp';fs.writeFileSync(tmp,JSON.stringify({kennung:key,dateien:[dateistand(video),dateistand(zeitleiste)],
+    const blobs={...staende.get(a.id),ton:opt.stumm?null:tonblob(opt.clipsDir)};
+    const tmp=marker+'.tmp';fs.writeFileSync(tmp,JSON.stringify({kennung:key,dateien:[dateistand(video),dateistand(zeitleiste)],blobs,
      ergebnis:{sekunden:r.sekunden,meldungen:r.meldungen}})+'\n');fs.renameSync(tmp,marker);
    }
    ergebnis.push({id:a.id,format:a.format,video:r.video,sekunden:r.sekunden,standbilder:stand,meldungen:r.meldungen,uebersprungen,stumm:opt.stumm});
   }catch(e){ergebnis.push({id:a.id,format:a.format,fehler:e.message})}
  }
+ // Die Übersicht umfasst den ganzen Index, nicht nur die eben gerenderten Kurse.
+ let alle=[];try{alle=(index||indexIds)()}catch{}
+ const ids=[...new Set([...alle,...auftraege.map(a=>a.id)])];
+ for(const out of ordner)try{await uebersicht(out,ids,{schon})}catch(e){ergebnis.push({id:'uebersicht',format:'',fehler:e.message})}
  return ergebnis;
 }
 export async function main(args=process.argv.slice(2)){
  if(args[0]==='--serie'){const r=await serie(args.slice(1));
   for(const f of r){if(f.fehler)console.error(`Fehler ${f.id} ${f.format}: ${f.fehler}`);for(const m of f.meldungen||[])console.error(`Hinweis ${f.id} ${f.format}: ${m}`)}
   if(r.some(f=>f.fehler))process.exitCode=1;return r}
+ if(!args.includes('--plan'))mainstand(argumente(args).id);
  const r=await film(args);for(const m of r.meldungen)console.error('Hinweis: '+m);
  return r;
 }

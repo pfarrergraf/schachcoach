@@ -325,7 +325,103 @@
               "cp": 931
             },
             "verlustCp": 0,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": [
+              {
+                "i": 3,
+                "fen": "r1bNk2r/ppppb1p1/2n2n1p/4p3/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 0 6",
+                "rechnung": {
+                  "fen": "r1bNk2r/ppppb1p1/2n2n1p/4p3/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 0 6",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "cp": 869
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Kxd8",
+                        "d3",
+                        "d5",
+                        "exd5",
+                        "Nd4",
+                        "c3",
+                        "Re8",
+                        "h3",
+                        "Nf5",
+                        "Na3",
+                        "Bc5",
+                        "O-O",
+                        "e4",
+                        "d4",
+                        "Bd6",
+                        "Nb5",
+                        "a6",
+                        "Nxd6",
+                        "Nxd6"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 873
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Bxd8",
+                        "O-O",
+                        "d5",
+                        "exd5",
+                        "Nd4",
+                        "c3",
+                        "Bg4",
+                        "f3",
+                        "Nxf3+",
+                        "gxf3",
+                        "Bh3",
+                        "Re1",
+                        "O-O",
+                        "Bf1",
+                        "Bxf1",
+                        "Rxf1",
+                        "Nxd5",
+                        "d4",
+                        "exd4",
+                        "cxd4",
+                        "Bh4",
+                        "Nc3",
+                        "Nxc3"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 874
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Nxd8",
+                        "d4",
+                        "d6",
+                        "O-O",
+                        "exd4",
+                        "c3",
+                        "dxc3",
+                        "Nxc3",
+                        "Bg4",
+                        "Qb3",
+                        "c6",
+                        "Be3",
+                        "Nd7",
+                        "Be2",
+                        "h5",
+                        "f4",
+                        "Nc5"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         {
@@ -529,7 +625,8 @@
               "cp": 672
             },
             "verlustCp": 0,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": []
           }
         },
         {
@@ -773,7 +870,8 @@
               "cp": 457
             },
             "verlustCp": 0,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": []
           }
         }
       ],
@@ -1003,7 +1101,8 @@
               "cp": -701
             },
             "verlustCp": 590,
-            "zugwertAus": "zug"
+            "zugwertAus": "zug",
+            "gegner": []
           }
         },
         {
@@ -1258,7 +1357,8 @@
               "cp": -62
             },
             "verlustCp": 741,
-            "zugwertAus": "zug"
+            "zugwertAus": "zug",
+            "gegner": []
           }
         }
       ]
@@ -1417,7 +1517,8 @@
               "matt": 2
             },
             "verlustCp": 0,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": []
           }
         },
         {
@@ -1583,7 +1684,30 @@
               "matt": 3
             },
             "verlustCp": 0,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": [
+              {
+                "i": 3,
+                "fen": "3R2k1/1p3ppp/p3pn2/8/3PnB2/1B2P3/PQ3PPP/6K1 b - - 0 22",
+                "rechnung": {
+                  "fen": "3R2k1/1p3ppp/p3pn2/8/3PnB2/1B2P3/PQ3PPP/6K1 b - - 0 22",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "matt": 1
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Ne8",
+                        "Rxe8#"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
           }
         },
         {
@@ -1700,7 +1824,8 @@
               "matt": -1
             },
             "verlustCp": 0,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": []
           }
         },
         {
@@ -1808,7 +1933,8 @@
               "matt": -2
             },
             "verlustCp": 0,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": []
           }
         }
       ],
@@ -2037,7 +2163,8 @@
               "cp": 22
             },
             "verlustCp": 425,
-            "zugwertAus": "zug"
+            "zugwertAus": "zug",
+            "gegner": []
           }
         },
         {
@@ -2224,7 +2351,48 @@
               "cp": 1034
             },
             "verlustCp": 10964,
-            "zugwertAus": "zug"
+            "zugwertAus": "zug",
+            "gegner": [
+              {
+                "i": 3,
+                "fen": "8/5pk1/1Q4p1/7p/PR5P/5P2/2r3P1/3r2K1 w - - 0 31",
+                "rechnung": {
+                  "fen": "8/5pk1/1Q4p1/7p/PR5P/5P2/2r3P1/3r2K1 w - - 0 31",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "cp": 1087
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Kh2",
+                        "Rdd2",
+                        "Kh3",
+                        "Rd7",
+                        "Qe3",
+                        "Rc8",
+                        "Rb8",
+                        "Rxb8",
+                        "Qe5+",
+                        "Kh7",
+                        "Qxb8",
+                        "f6",
+                        "Qb4",
+                        "Ra7",
+                        "Qd4",
+                        "Rf7",
+                        "Kh2",
+                        "f5",
+                        "a5",
+                        "Rb7"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]
@@ -2475,7 +2643,8 @@
               "cp": 742
             },
             "verlustCp": 26,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": []
           }
         },
         {
@@ -2710,7 +2879,8 @@
               "cp": 753
             },
             "verlustCp": 0,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": []
           }
         },
         {
@@ -2930,7 +3100,8 @@
               "cp": -845
             },
             "verlustCp": 0,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": []
           }
         },
         {
@@ -3163,7 +3334,8 @@
               "cp": 727
             },
             "verlustCp": 0,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": []
           }
         }
       ],
@@ -3393,7 +3565,8 @@
               "cp": -436
             },
             "verlustCp": 443,
-            "zugwertAus": "zug"
+            "zugwertAus": "zug",
+            "gegner": []
           }
         },
         {
@@ -3607,7 +3780,122 @@
               "cp": 0
             },
             "verlustCp": 725,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": [
+              {
+                "i": 3,
+                "fen": "2r5/1p3k2/1Pp4p/r1P1R2P/3Pp1p1/2B1b1P1/6K1/8 w - - 1 40",
+                "rechnung": {
+                  "fen": "2r5/1p3k2/1Pp4p/r1P1R2P/3Pp1p1/2B1b1P1/6K1/8 w - - 1 40",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "cp": 0
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Bxa5",
+                        "Bxd4",
+                        "Rxe4",
+                        "Bxc5",
+                        "Rxg4",
+                        "Rd8",
+                        "Bc3",
+                        "Rd3",
+                        "Rf4+",
+                        "Kg8",
+                        "Rg4+"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": -23
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Rf5+",
+                        "Kg8",
+                        "Bxa5",
+                        "Ra8",
+                        "Be1",
+                        "Bxd4",
+                        "Rf4",
+                        "Ra2+",
+                        "Kf1",
+                        "Bxc5",
+                        "Rxg4+",
+                        "Kf7",
+                        "Rxe4",
+                        "Bxb6",
+                        "Rb4",
+                        "Be3",
+                        "Rxb7+",
+                        "Ke6",
+                        "Rb3",
+                        "Bd4",
+                        "Rd3",
+                        "c5",
+                        "Bd2",
+                        "Kd5",
+                        "Bxh6",
+                        "Rf2+",
+                        "Ke1",
+                        "Rh2",
+                        "Kd1",
+                        "Rxh5",
+                        "Bd2",
+                        "Rh1+",
+                        "Ke2",
+                        "Ke4",
+                        "Ra3",
+                        "Rh3",
+                        "Kd1",
+                        "c4",
+                        "Kc2",
+                        "Rh2",
+                        "Kd1"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": -894
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Rxe4",
+                        "Ra2+",
+                        "Kh1",
+                        "Re8",
+                        "Rxg4",
+                        "Rc2",
+                        "d5",
+                        "Rxc3",
+                        "dxc6",
+                        "bxc6",
+                        "Kg2",
+                        "Rb8",
+                        "Re4",
+                        "Bxc5",
+                        "Kh3",
+                        "Bd6",
+                        "Re2",
+                        "c5",
+                        "Rf2+",
+                        "Ke6",
+                        "Re2+",
+                        "Kd7",
+                        "Rd2",
+                        "Rb3",
+                        "Rxd6+",
+                        "Kxd6"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]
@@ -3657,25 +3945,7 @@
           "folge": [
             "Ng5",
             "g6",
-            "Bxf7+",
-            "Ke7",
-            "Bb3",
-            "Bg7",
-            "Nf7",
-            "Qf8",
-            "Nc3",
-            "Nf4",
-            "Nxh8",
-            "Bxh8",
-            "Nd5+",
-            "Kd8",
-            "Nxf4",
-            "exf4",
-            "c3",
-            "a5",
-            "O-O",
-            "Ne7",
-            "d4"
+            "Bxf7+"
           ],
           "warum": "Nach dem Springerabzug greift die Dame den Springer auf h5 an. Der abziehende Springer bedroht f7. Der Läufer deckt ihn auf g5.",
           "rechnung": {
@@ -3914,7 +4184,8 @@
               "cp": 627
             },
             "verlustCp": 0,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": []
           }
         },
         {
@@ -3927,31 +4198,7 @@
           "folge": [
             "Nxf5",
             "Bxe3",
-            "Nxe3",
-            "Nc6",
-            "O-O",
-            "Nge7",
-            "Nd2",
-            "Nxe5",
-            "Nf3",
-            "N5c6",
-            "c3",
-            "a6",
-            "b4",
-            "Qc7",
-            "g3",
-            "O-O",
-            "a4",
-            "Rfd8",
-            "Rc1",
-            "Rac8",
-            "Re1",
-            "h6",
-            "b5",
-            "Ne5",
-            "Nd4",
-            "N5g6",
-            "bxa6"
+            "Nxe3"
           ],
           "warum": "Der Springer schlägt den Läufer auf f5. Dadurch greift der Läufer auf e3 den anderen Läufer an. Nach dem Läufertausch nimmt der Springer auf e3 zurück.",
           "rechnung": {
@@ -4163,7 +4410,8 @@
               "cp": 623
             },
             "verlustCp": 0,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": []
           }
         },
         {
@@ -4176,28 +4424,7 @@
           "folge": [
             "Nxd2",
             "Nxd2",
-            "Bxd3",
-            "Rfe1",
-            "Bg6",
-            "Qd1",
-            "a5",
-            "Qe2",
-            "Rc7",
-            "Nf3",
-            "Bh5",
-            "Qe3",
-            "Bxf3",
-            "Qxf3",
-            "Ne7",
-            "Re3",
-            "Ng6",
-            "Qe2",
-            "Nf8",
-            "Re1",
-            "h5",
-            "f4",
-            "g6",
-            "Re5"
+            "Bxd3"
           ],
           "warum": "Der Springer schlägt den Springer auf d2. Er gibt dabei die Diagonale zum Läufer auf d3 frei. Nach der Rücknahme fällt dieser Läufer.",
           "rechnung": {
@@ -4421,7 +4648,8 @@
               "cp": -641
             },
             "verlustCp": 0,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": []
           }
         }
       ],
@@ -4435,57 +4663,7 @@
           "m": "Nxf5",
           "folge": [
             "Nxf5",
-            "Qxg5",
-            "Nd6+",
-            "Bxd6",
-            "exd6",
-            "Qxg2",
-            "Bf3",
-            "Qh3",
-            "c4",
-            "Nf6",
-            "cxd5",
-            "O-O",
-            "dxe6",
-            "Qxe6+",
-            "Kf1",
-            "Nc6",
-            "Kg2",
-            "Ne5",
-            "Re1",
-            "Qf5",
-            "Nc3",
-            "Qg5+",
-            "Kf1",
-            "Nfg4",
-            "Bxg4",
-            "Nxg4",
-            "Re4",
-            "Nxh2+",
-            "Ke2",
-            "Qh5+",
-            "Kd2",
-            "Qg6",
-            "Kc2",
-            "Rad8",
-            "Qh1",
-            "Qxd6",
-            "Rd1",
-            "Qh6",
-            "a4",
-            "Rxd1",
-            "Qxd1",
-            "Qg6",
-            "Kb3",
-            "h5",
-            "f3",
-            "Qf6",
-            "Ka2",
-            "Qxf3",
-            "Qd5",
-            "Nf1",
-            "Qe5",
-            "Nd2"
+            "Qxg5"
           ],
           "warum": "Der Läufer steht auf g5 statt auf e3. Er greift den Läufer auf c5 nicht an. Die Dame schlägt zuerst den Läufer auf g5.",
           "fehlt": "linie",
@@ -4733,7 +4911,8 @@
               "cp": -267
             },
             "verlustCp": 1191,
-            "zugwertAus": "zug"
+            "zugwertAus": "zug",
+            "gegner": []
           }
         },
         {
@@ -4745,30 +4924,7 @@
           "m": "Ng5",
           "folge": [
             "Ng5",
-            "Qxg5",
-            "O-O",
-            "Nf6",
-            "Nc3",
-            "Be7",
-            "a4",
-            "O-O",
-            "a5",
-            "Qh5",
-            "f3",
-            "d5",
-            "Nxd5",
-            "Nxd5",
-            "Bxd5",
-            "a6",
-            "c3",
-            "Nd8",
-            "e4",
-            "Be6",
-            "Kh1",
-            "Bd6",
-            "Bxe6",
-            "fxe6",
-            "Qb3"
+            "Qxg5"
           ],
           "warum": "Der Bauer auf e3 verstellt die Deckung des Springers durch den Läufer. Die Dame schlägt den abziehenden Springer und deckt dabei den Springer auf h5.",
           "fehlt": "tempo",
@@ -5028,7 +5184,8 @@
               "cp": -629
             },
             "verlustCp": 707,
-            "zugwertAus": "zug"
+            "zugwertAus": "zug",
+            "gegner": []
           }
         }
       ]
@@ -5077,29 +5234,7 @@
           "folge": [
             "Rxe4",
             "dxe4",
-            "Nxc4",
-            "Qb5",
-            "b3",
-            "f5",
-            "Qe7",
-            "Re8",
-            "Qd6",
-            "Kh7",
-            "Qc5",
-            "Qd7",
-            "Ra1",
-            "Rc8",
-            "Nb6",
-            "Rxc5",
-            "Nxd7",
-            "Rxc3",
-            "Nc5",
-            "f4",
-            "Nxe4",
-            "Rxb3",
-            "Nc5",
-            "Rb4",
-            "Nxe6"
+            "Nxc4"
           ],
           "warum": "Der Turm schlägt den Springer auf e4. Nimmt der Bauer zurück, verliert der Turm auf c4 seine Deckung. Der weiße Springer schlägt ihn.",
           "rechnung": {
@@ -5530,7 +5665,8 @@
               "cp": 717
             },
             "verlustCp": 19,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": []
           }
         },
         {
@@ -5543,31 +5679,7 @@
           "folge": [
             "Ng4",
             "Qg6",
-            "Qxb6",
-            "e4",
-            "Nxf6+",
-            "Qxf6",
-            "Nd4",
-            "Nxd4",
-            "Qxd4",
-            "Qe7",
-            "b4",
-            "f5",
-            "Qd5",
-            "Qf6",
-            "bxa5",
-            "Kh7",
-            "Qb5",
-            "Re5",
-            "Qf1",
-            "f4",
-            "a6",
-            "f3",
-            "g3",
-            "Ra5",
-            "Rxe4",
-            "Qg6",
-            "Ree1"
+            "Qxb6"
           ],
           "warum": "Der Springer räumt die e-Linie und bietet sich auf g4 an. Nimmt der schwarze Springer das Angebot an, verliert die Dame auf e4 ihre Deckung. Der Turm schlägt sie.",
           "rechnung": {
@@ -6109,7 +6221,8 @@
               "cp": 778
             },
             "verlustCp": 0,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": []
           }
         },
         {
@@ -6121,28 +6234,7 @@
           "m": "Nxb5",
           "folge": [
             "Nxb5",
-            "Qa6",
-            "Qh6+",
-            "Rg7",
-            "Bf6",
-            "Qa4+",
-            "b3",
-            "Qxg4+",
-            "Be2",
-            "Qg2",
-            "Qxg7+",
-            "Qxg7",
-            "Bxg7+",
-            "Kxg7",
-            "Nxc7",
-            "Bxf2",
-            "Nb5",
-            "Bc5",
-            "Nd6",
-            "b6",
-            "h5",
-            "Kh7",
-            "Kc2"
+            "Qa6"
           ],
           "warum": "Der Springer schlägt den Springer auf b5. Nimmt die Dame zurück, verliert der Turm auf c7 seine einzige Deckung. Der Läufer schlägt ihn.",
           "rechnung": {
@@ -6557,7 +6649,8 @@
               "cp": 845
             },
             "verlustCp": 0,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": []
           }
         }
       ],
@@ -6571,32 +6664,7 @@
           "m": "Ng4",
           "folge": [
             "Ng4",
-            "Qxe2",
-            "Nxf6+",
-            "Rxf6",
-            "Qxb6",
-            "Rg6",
-            "Nh2",
-            "Kh7",
-            "Qb5",
-            "Qe4",
-            "g3",
-            "Rd6",
-            "Qb3",
-            "Qe2",
-            "Rc1",
-            "f5",
-            "Qc2",
-            "Qxc2",
-            "Rxc2",
-            "Rd1+",
-            "Nf1",
-            "f4",
-            "Rd2",
-            "Re1",
-            "Rd5",
-            "f3",
-            "b3"
+            "Qxe2"
           ],
           "warum": "Der Turm steht auf e2 statt auf e1. Die Dame lehnt das Angebot ab und schlägt ihn. Der andere Turm kann auf e2 nicht zurückschlagen.",
           "fehlt": "zwang",
@@ -7174,7 +7242,8 @@
               "cp": 20
             },
             "verlustCp": 528,
-            "zugwertAus": "zug"
+            "zugwertAus": "zug",
+            "gegner": []
           }
         },
         {
@@ -7188,33 +7257,7 @@
             "Rxe4",
             "dxe4",
             "Nxc4",
-            "Qxc4",
-            "Qxe4",
-            "h5",
-            "Qe5",
-            "Rc8",
-            "Ra1",
-            "Qb3",
-            "Qe2",
-            "Rd8",
-            "h4",
-            "g6",
-            "Kh2",
-            "Rd7",
-            "Ra3",
-            "Qd5",
-            "Ra4",
-            "Qd6+",
-            "Qe5",
-            "Qxe5+",
-            "dxe5",
-            "Rd5",
-            "f4",
-            "Kg7",
-            "Rb4",
-            "Rxa5",
-            "Rxb7",
-            "Kf8"
+            "Qxc4"
           ],
           "warum": "Die Dame steht auf b5 statt auf e8. Nach dem Schlagabtausch auf e4 schlägt der Springer den Turm auf c4. Die Dame nimmt dort zurück. Den Turm sofort mit dem Springer zu schlagen ist besser.",
           "fehlt": "ersatz",
@@ -7692,7 +7735,119 @@
               "cp": 107
             },
             "verlustCp": 184,
-            "zugwertAus": "vorher"
+            "zugwertAus": "vorher",
+            "gegner": [
+              {
+                "i": 3,
+                "fen": "1r4k1/1p3pp1/p3p2p/Pq6/2NPp2Q/R1P4P/1P3PP1/6K1 b - - 0 38",
+                "rechnung": {
+                  "fen": "1r4k1/1p3pp1/p3p2p/Pq6/2NPp2Q/R1P4P/1P3PP1/6K1 b - - 0 38",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "cp": 91
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Qxc4",
+                        "Qxe4",
+                        "h5",
+                        "Qe5",
+                        "Rc8",
+                        "Ra1",
+                        "Qb3",
+                        "Qe2",
+                        "g6",
+                        "h4",
+                        "Rd8",
+                        "f3",
+                        "Rd7",
+                        "Kf2",
+                        "Kg7",
+                        "Kg3",
+                        "Kh7",
+                        "Ra3",
+                        "Qd5",
+                        "Ra4",
+                        "Qc6",
+                        "Qc4",
+                        "Qd6+",
+                        "f4",
+                        "Qb8",
+                        "Qc5",
+                        "Rd5",
+                        "Qe7",
+                        "Kg7",
+                        "Rc4",
+                        "Rf5"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 663
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Rf8",
+                        "b3",
+                        "Qc6",
+                        "Ra1",
+                        "f5",
+                        "Qf4",
+                        "Qb5",
+                        "Ra3",
+                        "Qc6",
+                        "Ra4",
+                        "Kh7",
+                        "Ne5",
+                        "Qd5",
+                        "Ra1",
+                        "Qxb3",
+                        "Qc1",
+                        "Rc8",
+                        "Ra3",
+                        "Qb5",
+                        "Qc2",
+                        "Kg8",
+                        "Ra1",
+                        "Rc7"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 664
+                      },
+                      "t": 26,
+                      "folge": [
+                        "e3",
+                        "b3",
+                        "exf2+",
+                        "Qxf2",
+                        "Rd8",
+                        "Qe3",
+                        "Qf5",
+                        "Ra1",
+                        "Qb5",
+                        "Rb1",
+                        "Qf5",
+                        "Rf1",
+                        "Qd5",
+                        "Qf2",
+                        "Rf8",
+                        "h4",
+                        "Qb5",
+                        "Qc2",
+                        "Qh5",
+                        "Ne5",
+                        "Qxh4"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
           }
         }
       ]

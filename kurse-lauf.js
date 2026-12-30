@@ -6,12 +6,13 @@
 // K.ueben[].baum[epd], sonst mit ctx.engine(fen) (UCI oder SAN), ohne beides kommt ein Hinweis. „Zurück zum Film“ führt an dieselbe Stelle.
 // Während einer offenen Frage bleibt die Bewertungsleiste aus (ctx.wert(null)) und die Notationszeile leer; die Lösung steht erst nach der Antwort.
 // Statistik-Schritt: ctx.tafel(Ku.tafel(ctx.stufen, b.stat)) nach dem Satz, je Stufe 1,5 s mehr Lesezeit; ohne Eintrag oder ohne ctx.tafel nur der Satz.
-// Vertiefung (tiefer-Teil): kommt der Film im Fluss an seinem ersten Bild an, fragt er „Ja, zeigen“ / „Nein, weiter“; die Wahl gilt für den ganzen Lauf und wird über
-// ctx.tiefer(wahl) gemerkt (ctx.tiefer() liefert die gemerkte Wahl oder null). Nein springt dorthin, wo der Kern weitergeht (erstes Bild nach den tiefer-Teilen),
-// meldet den letzten übersprungenen Schritt als gesehen, und Zurück/Vor lassen die Vertiefung dann ebenfalls aus. Vor zählt als Fluss; Zurück oder ein Link in den Teil spielt ihn ohne Frage.
+// Vertiefung (tiefer-Teil): kommt der Film im Fluss an seinem ersten Bild an, fragt er „Ja, zeigen“ / „Nein, weiter“; die Wahl gilt je Teil (KU.9c) und wird über
+// ctx.tiefer(nr, wahl) gemerkt, nr = erste Schrittnummer des Teils (Ku.kapitel); ctx.tiefer(nr) liefert die gemerkte Wahl oder null. Nein springt hinter den Teil
+// (und hinter folgende schon abgelehnte), meldet den letzten übersprungenen Schritt als gesehen, und Zurück/Vor lassen ihn dann ebenfalls aus. Vor zählt als Fluss;
+// Zurück oder ein Link in den Teil spielt ihn ohne Frage.
 // Ohne ctx.tiefer keine Frage, die Vertiefung läuft mit.
 // In der Pause zusätzlich „Link zu dieser Stelle“ (nur mit ctx.link): ctx.link(nr) mit der Nummer des Schritts, der gerade steht (KU.3).
-// ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), frage?(ergebnis), stufen?, tafel?(zeilen), tiefer?(wahl?), link?(nr)}.
+// ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), frage?(ergebnis), stufen?, tafel?(zeilen), tiefer?(nr, wahl?), link?(nr)}.
 // Liefert {fertig:true, fragen:[{nr, versuche, fehl, tipp, erst, geloest}]} (erst = richtig beim ersten Versuch ohne Tipp; für KU.4).
 import {Chess} from './chess.js';import {de} from './explain.js';import * as Ku from './kurse.js';
 
@@ -37,10 +38,10 @@ const mache=(c,s)=>{try{return typeof s!='string'?null:UCI.test(s)?c.move({from:
 export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,ms))}={}){const{B,say,acts,bar,line,tick,alive,talk,hush,quiet}=ctx,P=Ku.bilder(K),E=new Map;
  // Einheit = Bilder eines Schritts; Frage und Antwort sind je eine eigene Einheit
  const id=n=>P[n].nr+(P[n].antwort?'a':''),anf=n=>{while(n>0&&id(n-1)==id(n))n--;return n},ende=n=>{while(n<P.length-1&&id(n+1)==id(n))n++;return n};
- let i=P.findIndex(b=>b.nr>=ab),aus=false,weck=()=>{},behalte=false,wunsch=false,gesprungen=ab>1,wahl=ctx.tiefer?undefined:true;i=i<0?anf(P.length-1):anf(i);
+ let i=P.findIndex(b=>b.nr>=ab),aus=false,weck=()=>{},behalte=false,wunsch=false,gesprungen=ab>1;i=i<0?anf(P.length-1):anf(i);
  const geh=n=>{hush();B.can=null;i=n;gesprungen=true;weck('sprung')},schlaf=ms=>Promise.race([warte(ms),new Promise(r=>weck=r)]);
- // nach „Nein“ gehören die tiefer-Teile nicht mehr zum Weg; hinter = erstes Bild nach den tiefer-Teilen ab n (wo der Kern weitergeht)
- const weg=n=>wahl===false&&P[n]?.tiefer,hinter=n=>{while(n<P.length&&P[n].tiefer)n++;return n};
+ // W = Wahl je tiefer-Teil (Schlüssel tn: erste Schrittnummer des Teils); nach „Nein“ gehört der Teil nicht mehr zum Weg; hinter = erstes Bild ab n, das zum Weg gehört
+ const W=new Map,kap=Ku.kapitel(K),tn=n=>kap[P[n].teil].nr,weg=n=>!!P[n]?.tiefer&&W.get(tn(n))===false,hinter=n=>{while(n<P.length&&weg(n))n++;return n};
  const zurueck=()=>{let n=anf(Math.max(0,anf(i)-1));while(n>0&&weg(n))n=anf(n-1);geh(weg(n)?anf(i):n)},vor=()=>{if(!P[i])return;let n=i<ende(i)?ende(i):i+1;if(weg(n))n=hinter(n);if(aus&&n<P.length)n=ende(n);geh(n);gesprungen=false};
  const selbstKnopf=['Selbst spielen',()=>{if(!P[i])return;wunsch=true;geh(i)}];
  const klein=l=>Object.assign(l,{art:'klein'}),knoepfe=()=>acts(klein([['Zurück',zurueck],aus?['Weiter',()=>{aus=false;knoepfe();weck('sprung')},1]:['Pause',()=>{aus=true;hush();knoepfe();weck('halt')}],['Vor',vor],selbstKnopf,
@@ -81,11 +82,11 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
 
  knoepfe();
  while(i<P.length){alive();if(wunsch){wunsch=false;await selbst(P[i].fen);alive();i=anf(i);knoepfe();continue}
-  if(P[i].tiefer&&P[anf(i)].anfang&&!gesprungen){if(wahl===undefined)wahl=(await ctx.tiefer())??null;alive();
-   if(wahl==null){const b=P[i],n=i,t=SAETZE.tiefer.replace('{stufe}',b.stufe??'').replace('{k}',b.k);line(b.k,null);if(!behalte)talk.replaceChildren();behalte=false;say(t,'stat');
+  if(ctx.tiefer&&P[i].tiefer&&P[anf(i)].anfang&&!gesprungen){const tk=tn(i);if(!W.has(tk))W.set(tk,(await ctx.tiefer(tk))??null);alive();
+   if(W.get(tk)==null){const b=P[i],n=i,t=SAETZE.tiefer.replace('{stufe}',b.stufe??'').replace('{k}',b.k);line(b.k,null);if(!behalte)talk.replaceChildren();behalte=false;say(t,'stat');
     acts(klein([['Zurück',zurueck],[SAETZE.ja,()=>weck('ja'),1],[SAETZE.nein,()=>weck('nein')]]));const r=await new Promise(r=>weck=r);alive();knoepfe();
-    if(i!=n||r=='sprung')continue;wahl=r=='ja';ctx.tiefer(wahl)}
-   if(wahl===false){const n=hinter(i);ctx.stelle?.(P[n-1].nr);i=n;continue}}
+    if(i!=n||r=='sprung')continue;W.set(tk,r=='ja');ctx.tiefer(tk,r=='ja')}
+   if(W.get(tk)===false){const n=hinter(i);ctx.stelle?.(P[n-1].nr);i=n;continue}}
   gesprungen=false;
   const b=P[i],n=i;zeig(b);if(b.zug)tick();bar((i+1)/P.length);line(b.k,b.frage?null:{history:()=>b.h});ctx.stelle?.(b.nr);
   const T=b.stat&&ctx.tafel?Ku.tafel(ctx.stufen,b.stat):null,mehr=T?T.length*1500:0;

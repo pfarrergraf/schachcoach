@@ -9,7 +9,7 @@ const {chromium}=await import(process.env.PW||process.env.HOME+'/.npm/_npx/31e32
 const br=await chromium.launch({executablePath:process.env.CHROME||process.env.HOME+'/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'});
 const GROESSEN=(process.env.GROESSEN||'390x800,412x790,1280x800').split(',').map(g=>g.split('x').map(Number)),SCHEMA=(process.env.SCHEMA||'dark').split(','),id=process.env.KURS||'m-griechisches-geschenk';
 // Fehlzug je Frage ohne w: naheliegend, aber nicht gesucht
-const FEHL={'Bxh7+':'Ng5','Ng5+':'Qc2+'};let fehler=0;
+const FEHL={'Bxh7+':'Ng5','Ng5+':'Qc2+','Nc7+':'Na3','Qa4+':'a3'};let fehler=0;
 const K=JSON.parse(readFileSync(new URL(`../kurse/${id}.json`,import.meta.url))),B=Ku.bilder(K),FR=B.filter(b=>b.frage),PT=K.teile.length-1,PL=B.filter(b=>b.teil==PT).map(b=>b.nr).filter((x,i,a)=>a.indexOf(x)==i);
 const L=K.art=='muster'?Ku.mischung(K,undefined,()=>0,[]):[];
 const mess=p=>p.evaluate(()=>{const v=e=>e&&e.offsetParent!==null&&!e.hidden,bd=document.querySelector('#board').getBoundingClientRect(),T=document.querySelector('#talk');
@@ -18,7 +18,8 @@ const mess=p=>p.evaluate(()=>{const v=e=>e&&e.offsetParent!==null&&!e.hidden,bd=
   knoepfe:[...document.querySelectorAll('#acts button')].filter(v).map(b=>{const r=b.getBoundingClientRect();return r.bottom<=innerHeight+1&&r.top>=0?b.textContent:'!'+b.textContent}),
   quer:document.documentElement.scrollWidth<=innerWidth+1,zeile:document.querySelector('#line')?.textContent.slice(0,60)||'',letzt:last?.textContent.slice(0,110)||''}});
 const feld=async(p,sq,seite)=>{const r=await p.locator('#board').boundingBox(),f=sq.charCodeAt(0)-97,z=+sq[1]-1,s=Math.min(r.width,r.height)/8,x=seite=='w'?f:7-f,y=seite=='w'?7-z:z;return[r.x+(x+.5)*s,r.y+(y+.5)*s]};
-const zieh=async(p,fen,san,seite)=>{const m=new Chess(fen).move(san);for(const q of[m.from,m.to]){const[x,y]=await feld(p,q,seite);await p.mouse.click(x,y);await p.waitForTimeout(250)}};
+const zieh=async(p,fen,san,seite)=>{const m=new Chess(fen).move(san);for(const q of[m.from,m.to]){const[x,y]=await feld(p,q,seite);await p.mouse.click(x,y);await p.waitForTimeout(250)}
+ if(m.promotion){await p.locator('#promo').getByRole('button',{name:{q:'Dame',r:'Turm',b:'Läufer',n:'Springer'}[m.promotion],exact:true}).click();await p.waitForTimeout(250)}};
 const knopf=(p,name)=>p.getByRole('button',{name,exact:true});
 for(const[w,h]of GROESSEN)for(const cs of SCHEMA){const ctx=await br.newContext({viewport:{width:w,height:h},colorScheme:cs});await ctx.addInitScript(()=>{Math.random=()=>0});
  const p=await ctx.newPage(),tag=`${id}-${w}x${h}-${cs}`;

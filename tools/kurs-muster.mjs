@@ -5,6 +5,8 @@ import {resolve, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {Chess} from '../chess.js';
 import {open} from './engine.mjs';
+import {aussagen} from '../kurse.js';
+import {beziehung} from '../zeigen.js';
 
 const root = new URL('../', import.meta.url);
 const read = file => readFileSync(new URL(file, root), 'utf8');
@@ -617,34 +619,34 @@ export const STELLEN3 = [
   {muster:'m-ueberlastung', id:'ueberlastung-caro-zweispringer-rf5', bis:4, ja:'ueberlastung-caro-zweispringer', fehlt:'reihenfolge', i:68, ersatz:'Rf5',
     warum:'Der Turm auf f5 schlägt zuerst den Bauern auf e5 mit Schach. Danach schlägt der Läufer den Turm auf a5 zurück.',
     vergleich:'Weißer Turm f5 statt f1'},
-  {muster:'m-abzug', id:'abzug-italienisch', aus:'e-italienisch',
+  {muster:'m-abzug', id:'abzug-italienisch', bis:3, aus:'e-italienisch',
     s:'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Nh5', m:'Ng5',
     warum:'Nach dem Springerabzug greift die Dame den Springer auf h5 an. Der abziehende Springer bedroht f7. Der Läufer deckt ihn auf g5.'},
-  {muster:'m-abzug', id:'abzug-caro-vorstoss', aus:'e-caro-vorstoss',
+  {muster:'m-abzug', id:'abzug-caro-vorstoss', bis:3, aus:'e-caro-vorstoss',
     s:'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 cxd4 Nxd4 Bc5', m:'Nxf5',
     warum:'Der Springer schlägt den Läufer auf f5. Dadurch greift der Läufer auf e3 den anderen Läufer an. Nach dem Läufertausch nimmt der Springer auf e3 zurück.'},
-  {muster:'m-abzug', id:'abzug-london', aus:'e-london',
+  {muster:'m-abzug', id:'abzug-london', bis:3, aus:'e-london',
     s:'d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Bg3 Bd6 a4 O-O Bb5 a6 Bxd6 Qxd6 Be2 Rfc8 h3 h6 O-O Qd8 Qb3 Ne4 Bd3', m:'Nxd2',
     warum:'Der Springer schlägt den Springer auf d2. Er gibt dabei die Diagonale zum Läufer auf d3 frei. Nach der Rücknahme fällt dieser Läufer.'},
-  {muster:'m-abzug', id:'abzug-caro-vorstoss-bg5', ja:'abzug-caro-vorstoss', fehlt:'linie', i:10, ersatz:'Bg5',
+  {muster:'m-abzug', id:'abzug-caro-vorstoss-bg5', bis:2, ja:'abzug-caro-vorstoss', fehlt:'linie', i:10, ersatz:'Bg5',
     warum:'Der Läufer steht auf g5 statt auf e3. Er greift den Läufer auf c5 nicht an. Die Dame schlägt zuerst den Läufer auf g5.',
     vergleich:'Weißer Läufer g5 statt e3'},
-  {muster:'m-abzug', id:'abzug-italienisch-e3', ja:'abzug-italienisch', fehlt:'tempo', i:0, ersatz:'e3',
+  {muster:'m-abzug', id:'abzug-italienisch-e3', bis:2, ja:'abzug-italienisch', fehlt:'tempo', i:0, ersatz:'e3',
     warum:'Der Bauer auf e3 verstellt die Deckung des Springers durch den Läufer. Die Dame schlägt den abziehenden Springer und deckt dabei den Springer auf h5.',
     vergleich:'Weißer Bauer e3 statt e4'},
-  {muster:'m-ablenkung', id:'ablenkung-london', aus:'e-london',
+  {muster:'m-ablenkung', id:'ablenkung-london', bis:3, aus:'e-london',
     s:'d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Bg3 Bd6 a4 O-O Bb5 a6 Bxd6 Qxd6 Be2 Rfc8 h3 h6 O-O Qd8 Qb3 Ne4 Qd1 Qb6 Qb3 Qd8 Qd1 Nd6 Ne5 Qb6 Nxc6 Rxc6 Nb3 Ne4 a5 Qa7 Nc1 Nd6 Bd3 Qb8 Ra2 Bxd3 Nxd3 Ne4 Qg4 Rc7 Re1 Re7 Qf3 Qd6 Qf4 Qc6 Re3 Qb5 Ra3 Rc8 Qh4 Rec7 Qg4 Rc4 Qh4 Qe8 Ne5 Rb8', m:'Rxe4',
     warum:'Der Turm schlägt den Springer auf e4. Nimmt der Bauer zurück, verliert der Turm auf c4 seine Deckung. Der weiße Springer schlägt ihn.'},
-  {muster:'m-ablenkung', id:'ablenkung-italienisch', aus:'e-italienisch',
+  {muster:'m-ablenkung', id:'ablenkung-italienisch', bis:3, aus:'e-italienisch',
     s:'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 O-O a5 Re1 O-O h3 h6 Nbd2 Be6 a4 Ba7 Bb3 Qd7 Nc4 Rad8 Be3 Bxe3 Nxe3 Rfe8 Bxe6 Rxe6 Qb1 d5 Qc2 dxe4 dxe4 Qd3 Qb3 Qxe4 Qxb7 Rb8 Qxc7 Rb6', m:'Ng4',
     warum:'Der Springer räumt die e-Linie und bietet sich auf g4 an. Nimmt der schwarze Springer das Angebot an, verliert die Dame auf e4 ihre Deckung. Der Turm schlägt sie.'},
-  {muster:'m-ablenkung', id:'ablenkung-caro-vorstoss', aus:'e-caro-vorstoss',
+  {muster:'m-ablenkung', id:'ablenkung-caro-vorstoss', bis:2, aus:'e-caro-vorstoss',
     s:'e4 c6 d4 d5 e5 Bf5 Nc3 e6 g4 Bg6 Nge2 c5 h4 h5 Nf4 Bh7 Nxh5 Nc6 dxc5 Bxc5 Bg5 Qb6 Qd2 Nd4 O-O-O Bxc2 Nxg7+ Kf8 Nh5 Rc8 Nf6 Rc7 Nxg8 Rxg8 Bd8 Bxd1 Kxd1 Nb5', m:'Nxb5',
     warum:'Der Springer schlägt den Springer auf b5. Nimmt die Dame zurück, verliert der Turm auf c7 seine einzige Deckung. Der Läufer schlägt ihn.'},
-  {muster:'m-ablenkung', id:'ablenkung-italienisch-re2', ja:'ablenkung-italienisch', fehlt:'zwang', i:30, ersatz:'Re2',
+  {muster:'m-ablenkung', id:'ablenkung-italienisch-re2', bis:2, ja:'ablenkung-italienisch', fehlt:'zwang', i:30, ersatz:'Re2',
     warum:'Der Turm steht auf e2 statt auf e1. Die Dame lehnt das Angebot ab und schlägt ihn. Der andere Turm kann auf e2 nicht zurückschlagen.',
     vergleich:'Weißer Turm e2 statt e1; die Dame erreicht c7 weiterhin über c2 und b3'},
-  {muster:'m-ablenkung', id:'ablenkung-london-qb5', ja:'ablenkung-london', fehlt:'ersatz', i:69, ersatz:'Rd8',
+  {muster:'m-ablenkung', id:'ablenkung-london-qb5', bis:4, ja:'ablenkung-london', fehlt:'ersatz', i:69, ersatz:'Rd8',
     warum:'Die Dame steht auf b5 statt auf e8. Nach dem Schlagabtausch auf e4 schlägt der Springer den Turm auf c4. Die Dame nimmt dort zurück. Den Turm sofort mit dem Springer zu schlagen ist besser.',
     vergleich:'Schwarze Dame b5 statt e8; der eingeschobene Turmzug Rd8 endet nach Rb8 auf demselben Feld'},
 
@@ -655,6 +657,14 @@ export function zugfolge3(x, stellen = STELLEN3) {
   const s = stellen.find(y => y.id === x.ja).s.split(' ');
   s[x.i] = x.ersatz;
   return s.join(' ');
+}
+
+// Spätere Gegnerentscheidungen der Folge (Index 3, 5, …) unabhängig gerechnet; Index 1 ist die beste Antwort aus r.zug.
+const gegnerIndizes3 = folge => Array.from({length:Math.max(0, Math.ceil((folge.length - 3) / 2))}, (_, k) => 3 + 2 * k);
+export function gegnerabweichung3(g, gespielt) {
+  const sign = new Chess(g.fen).turn() === 'w' ? 1 : -1;
+  const wert = g.rechnung.varianten.find(v => v.folge[0] === gespielt)?.wert ?? g.nach?.varianten[0]?.wert;
+  return wert ? Math.max(0, sign * (centi(g.rechnung.varianten[0].wert) - centi(wert))) : NaN;
 }
 
 function wertung3(fen, m, r) {
@@ -694,7 +704,16 @@ export async function rechneMuster3(ordner, stellen = STELLEN3) {
       const w = wertung3(fen, m, r);
       Object.assign(r, {zugwert:w.zugwert, verlustCp:w.verlustCp, zugwertAus:w.zugwertAus});
       const aus = x.ja ? stellen.find(y => y.id === x.ja).aus : x.aus;
-      const stelle = {id:x.id, paar:x.ja ?? x.id, fen, s, aus, m, folge:[m, ...(r.zug.varianten[0]?.folge ?? [])].slice(0, x.bis), warum:x.warum,
+      const folge = [m, ...(r.zug.varianten[0]?.folge ?? [])].slice(0, x.bis);
+      r.gegner = [];
+      for (const i of gegnerIndizes3(folge)) {
+        const d = spiele(folge.slice(0, i), fen), g = {i, fen:d.fen(), rechnung:await rechnung(d.fen())};
+        if (!g.rechnung.varianten.some(v => v.folge[0] === folge[i])) {d.move(folge[i]); g.nach = await rechnung(d.fen());}
+        const a = gegnerabweichung3(g, folge[i]);
+        if (!(a <= 50)) console.log(`${x.id}: Gegnerzug ${i + 1} ${folge[i]} verliert ${a} cp – Folge vorher beenden (bis)`);
+        r.gegner.push(g);
+      }
+      const stelle = {id:x.id, paar:x.ja ?? x.id, fen, s, aus, m, folge, warum:x.warum,
         ...(x.ja ? {fehlt:x.fehlt, besser:vorher.varianten[0].folge[0], vergleich:x.vergleich} : {}), rechnung:r};
       const ok = x.ja ? w.verlustCp >= 150 && w.sign * centi(w.zugwert) < motor.klarGewinnCp
         : w.sign * centi(w.zugwert) >= motor.klarGewinnCp && w.sign * centi(r.zug.varianten[0]?.wert ?? w.zugwert) >= motor.klarGewinnCp && w.verlustCp <= 30;
@@ -723,6 +742,53 @@ export function redaktion3(text) {
   return hinweise;
 }
 
+// Brettbehauptungen im gesprochenen Feld. Zustände („ungedeckt“, „nur“, „frei“) gelten beim Schlüsselzug, also vor oder
+// direkt nach ihm, Deckungsaufgaben nur davor: Die Taktik selbst macht sie später wahr. Feldbeziehungen aus kurse.js
+// dürfen in irgendeiner Stellung der Folge stimmen. Verneinte und bedingte Sätze zählen nicht.
+const FIGUR3 = {Bauer:'p', Springer:'n', Läufer:'b', Turm:'r', Dame:'q', König:'k'};
+const FIG3 = '(Bauer|Springer|Läufer|Turm|Dame|König)\\p{L}*';
+const REIHE3 = ['erste', 'zweite', 'dritte', 'vierte', 'fünfte', 'sechste', 'siebte', 'achte'];
+const VORBEHALT3 = /(?<!\p{L})(nicht|kein\p{L}*|droht|drohen|würde|wäre|wären|sonst|wenn|falls|könnte|kann|können|soll|nimmt|schlägt\s+er)(?!\p{L})/iu;
+const felder3 = () => [...'abcdefgh'].flatMap(f => [...'12345678'].map(r => f + r));
+export function brett3(x) {
+  const c = spiele('', x.fen), P = [c.fen()];
+  for (const san of x.folge ?? [x.m]) {c.move(san); P.push(c.fen());}
+  const ziel = new Chess(x.fen).move(x.m).to;
+  const errors = [], amZug = test => P.slice(0, 2).some(fen => test(new Chess(fen)));
+  for (const s of (x.warum ?? '').split(/(?<=[.!?])\s+/)) {
+    if (P.slice(1).every((fen, i) => aussagen(s, P[i], fen).length)) errors.push(aussagen(s, P[0], P[1])[0] ?? `„${s}“: Beziehung stimmt nicht`);
+    if (VORBEHALT3.test(s)) continue;
+    for (const [, fig, q] of s.matchAll(new RegExp(`ungedeckt\\p{L}*\\s+${FIG3}\\s+auf\\s+([a-h][1-8])`, 'gu')))
+      if (!amZug(b => b.get(q)?.type === FIGUR3[fig] && !b.attackers(q, b.get(q).color).length)) errors.push(`„${s}“: ${q} ist beim Schlüsselzug gedeckt`);
+    if (/(?<!\p{L})frei(?!\p{L})/u.test(s) && !/(?<!\p{L})(gibt|geben|gab)(?!\p{L})/u.test(s)) {
+      const reihe = s.match(new RegExp(`(?<!\\p{L})(${REIHE3.join('|')})n?\\s+Reihe`, 'u')), linie = s.match(/(?<!\p{L})([a-h])-Linie/u);
+      const linienfelder = reihe ? [...'abcdefgh'].map(f => f + (REIHE3.indexOf(reihe[1]) + 1)) : linie ? [...'12345678'].map(r => linie[1] + r) : null;
+      if (linienfelder && !amZug(b => linienfelder.every(q => !b.get(q)))) errors.push(`„${s}“: ${reihe ? reihe[0] : linie[0]} ist beim Schlüsselzug nicht frei`);
+    }
+    const nur = s.match(new RegExp(`${FIG3}(?:\\s+auf\\s+([a-h][1-8]))?\\s+(greift|trifft|bedroht|deckt)\\p{L}*\\s+nur\\s+(?:den|die|das|einen|eine)?\\s*${FIG3}(?:\\s+auf\\s+([a-h][1-8]))?`, 'u'));
+    if (nur) {
+      const [, fig, feld, verb, zielfig, zielfeld] = nur;
+      const von = feld ?? (new Chess(P[1]).get(ziel)?.type === FIGUR3[fig] ? ziel : null), art = verb === 'deckt' ? 'deckt' : 'greift';
+      if (von && !amZug(b => {
+        const f = b.get(von);
+        if (f?.type !== FIGUR3[fig]) return false;
+        const t = felder3().filter(q => b.get(q) && q !== von && beziehung(b, von, q, art));
+        return t.length === 1 && b.get(t[0]).type === FIGUR3[zielfig] && (!zielfeld || t[0] === zielfeld);
+      })) errors.push(`„${s}“: ${von} ${verb} nicht nur ${zielfig}`);
+    }
+    const aufgabe = s.match(new RegExp(`${FIG3}\\s+auf\\s+([a-h][1-8])\\s+hat\\s+nur\\s+eine\\s+Deckungsaufgabe`, 'u'));
+    if (aufgabe) {
+      const [, fig, von] = aufgabe;
+      const b = new Chess(P[0]);
+      if (!(b.get(von)?.type === FIGUR3[fig] && felder3().filter(q => {
+        const z = b.get(q);
+        return z && q !== von && beziehung(b, von, q, 'deckt') && b.attackers(q, z.color === 'w' ? 'b' : 'w').length;
+      }).length === 1)) errors.push(`„${s}“: ${von} hat vor dem Schlüsselzug nicht genau eine Deckungsaufgabe`);
+    }
+  }
+  return errors;
+}
+
 export function paarinventar3(fen, partnerFen) {
   const inventar = fen => spiele('', fen).board().flat().filter(Boolean)
     .map(p => p.color + p.type).sort().join(' ');
@@ -746,6 +812,7 @@ export function pruefeMuster3(p, seen = new Set()) {
       seen.add(epd(x.fen));
       if (!x.aus || !x.warum || !x.paar) fail(label + ': Beschreibung');
       for (const hinweis of redaktion3(x.warum ?? '')) fail(label + ': ' + hinweis);
+      for (const e of brett3(x)) fail(label + ': ' + e);
       const r = x.rechnung;
       if (!r?.motor || r.motor.t !== 26 || r.motor.multi !== 3 || r.motor.threads !== 4 ||
           r.motor.nice !== 15 || r.motor.sicht !== 'weiss' || !/^[0-9a-f]{64}$/.test(r.motor.sha256)) {
@@ -763,6 +830,16 @@ export function pruefeMuster3(p, seen = new Set()) {
       const erwartet = quelle?.bis ? pv.slice(0, quelle.bis) : pv;
       if (JSON.stringify(x.folge) !== JSON.stringify(erwartet)) fail(label + ': beste Verteidigung');
       spiele(x.folge, x.fen);
+      const gegner = r.gegner ?? [];
+      if (JSON.stringify(gegner.map(g => g.i)) !== JSON.stringify(gegnerIndizes3(x.folge))) fail(label + ': spätere Gegnerzüge nicht gerechnet');
+      else for (const g of gegner) {
+        const d = spiele(x.folge.slice(0, g.i), x.fen), gespielt = x.folge[g.i];
+        errors.push(...pruefeRechnung(g.rechnung, d.fen(), `${label} Gegnerzug ${g.i + 1}`));
+        if (g.fen !== d.fen() || !g.rechnung?.varianten?.length) continue;
+        if (g.nach) {d.move(gespielt); errors.push(...pruefeRechnung(g.nach, d.fen(), `${label} nach Gegnerzug ${g.i + 1}`));}
+        const a = gegnerabweichung3(g, gespielt);
+        if (!(a <= 50)) fail(`${label}: Gegnerzug ${g.i + 1} ${gespielt} verliert ${a} cp gegen ${g.rechnung.varianten[0].folge[0]}`);
+      }
       if (p.id === 'm-ablenkung') {
         const legal = c.moves({verbose:true});
         const annahmen = legal.filter(a => a.captured && a.to === zug.to).map(a => a.san);
@@ -922,6 +999,10 @@ Jedes Paar versetzt genau einen Stein; Figuren- und Bauerninventar beider Stellu
 Ein Gegenbeispiel verliert mindestens 1,50 gegenüber dem besten Zug und gewinnt selbst nicht mehr klar (unter 2,00 für die ziehende Seite).
 Setzt der Schlüsselzug sofort matt, bleibt die Rechnung nach dem Zug leer; Wert und Folge stammen aus der Rechnung davor.
 Der Mechanismus der Bedingung ist geprüft: am Brett nach dem Schlüsselzug oder als bester Gegenzug der Rechnung.
+Jede Folge endet beim belegten Motivgewinn. Jede spätere Entscheidung des Gegners in der Folge ist eigens gerechnet
+(\`rechnung.gegner\`, Tiefe 26, MultiPV 3; außerhalb der drei Varianten zusätzlich die Stellung nach dem Zug) und liegt höchstens 0,50 hinter seinem besten Zug.
+Brettbehauptungen in \`warum\` sind geprüft: „ungedeckt … auf“, „nur“ und „frei“ beim Schlüsselzug (davor oder direkt danach),
+„nur eine Deckungsaufgabe“ vor dem Schlüsselzug, Feldbeziehungen in einer Stellung der Folge.
 Bei Ablenkung werden sämtliche legalen Annahmen des Angebots sowie eine Ablehnung als eigene Zweige gerechnet
 (\`rechnung.zweige\`, jeweils Tiefe 26, MultiPV 3). Die Ablehnung ist die beste in den drei Hauptvarianten enthaltene;
 fehlt dort eine legale Ablehnung, muss die Suchvorlage sie ausdrücklich nennen. Die Hauptrechnung nach dem Angebot

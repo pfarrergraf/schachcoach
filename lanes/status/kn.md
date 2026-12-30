@@ -1,46 +1,32 @@
-# Spur kn – KN.6, erstes Serienpaket
+# Spur kn – KN.6, zehntes Endspiel (Bauernrennen)
 
 ## Ergebnis
 
-Fertig: `n-opposition`, `n-quadrat`, `n-damenmatt`, `n-sechste`, `n-halten`.
-Gewinnfolgen führen gegen zäheste Verteidigung bis Matt; das Remisbeispiel
-endet nach e8=D+ Kxe8 mit blanken Königen. Geprüfte Lehrzüge: Kd4, a5,
-Dd3, Kd6, Ke7. Jeder Aufbauzug hält das Tablebase-Urteil.
+Bereit: b9249ff9. Neu: `n-bauernrennen` (Rang 8, Gewinn). Damit sind die zehn
+Endspiele aus der Vorgabe des Integrators vom 30.12. 04:10 fertig
+(`n-dame-gegen-bauer-siebte` fehlt in `endspiele.json`, dafür die nach Rang
+nächste Kennung `n-bauernrennen`); insgesamt 15 Serien-Endspiele.
 
-Im Repo: Plan, Folge, gegebenenfalls bisMatt, Ende, Starturteil und 1–3
-Fehlzugfragen. Die Fragen betreffen das Kursmotiv vor der Umwandlung;
-keine wiederholten Fragen und keine beiläufigen Unterverwandlungen.
-Die Pattfalle des Damenmatts steht in einem ausdrücklich belegten Nebenweg
-(`fehler[].vor`), der keine zäheste Verteidigung behauptet.
-
-Externe Ablage: `/home/benjamin_graf/.local/share/schachcoach/kurse/tb/serie/<id>.json`
-mit `eintrag`, `stellungen`, `auch`, `baum`. Kein Ausweichen nach /tmp nötig.
-1003 unterschiedliche Tablebase-Stellungen. Die gesamte Kursliste mit
-120 Einträgen belegt 165726 Bytes. Kein Shared File geändert; KN.6 ist erst
-für die ersten fünf fertig und bleibt deshalb in TASKS.md offen.
+Stellung berichtigt: Mit dem Bauern auf h5 (`7k/8/8/P6p/8/8/8/K7 w`) gewann
+jeder weiße Zug, ein Fehlzug war nicht möglich. Jetzt `7k/8/8/P7/7p/8/8/K7 w`:
+nur a6 gewinnt. Kennung, Rang, Titel, Lerngewinn, Stufe und Muster bleiben;
+Zeile in der Berichtigungstabelle von `docs/meisterkurse/endspiele.md`.
+Ein Kurs `kurse/n-bauernrennen.json` existiert noch nicht (auch nicht auf main).
+- Folge: a6 Kg7 a7 Kf6 a8=D, danach 22 Halbzüge bis Matt (Dg6#).
+- Fehler: Kb2 (König zum Bauern), Widerlegung h3 a6 h2 a7 h1=D, die schwarze Dame deckt a8 (Verlust).
 
 ## Prüfung
 
-- `node --test tests/kurs-plan-n*.mjs`: 45 bestanden, 0 Fehler, 0 übersprungen;
-  außerhalb der Sandbox mit Zugriff auf sämtliche externen Belege geprüft.
-- `node tools/check.mjs`: Exit 0, 144 Lektionen, drei vorhandene Hinweise.
-- `--serie --offline`: null neue Tablebase-Abfragen; Kursdatei bytegleich.
-- `node --test tests/*.test.mjs`: in der Sandbox ausgeführt, 169 von 179
-  Testdateien bestanden, zehn fremde Fehler. Gemäß Integratorantwort vom
-  30.12. 00:07 nicht erneut untersucht; für die Übergabe gelten eigene Tests
-  und check. Der Runner fährt das volle Gate vor dem Merge.
-- `git diff --check`: sauber.
-
-Protokolle: `/tmp/kn-own-tests.log`, `/tmp/kn-check.log`,
-`/tmp/kn-gate-tests.log`, `/tmp/kn-offline.log`.
-Kein Commit selbst ausgeführt. Bereit-Anforderung steht in
-`handoff/lanes/kn.commit.json`; die SHA setzt ausschließlich der Runner.
+- Eigene Tests (`kurs-plan-n-tb`, `kurs-plan-n`, `kurse-pilot`, `kurse`, dazu `kurse-serie-a`,
+  das den Eintrag liest): 103 bestanden, 0 Fehler, 0 übersprungen (mit externer Ablage).
+  Volle Suite nicht gefahren (Integrator 30.12. 00:12).
+- `node tools/check.mjs`: alles in Ordnung (3 vorhandene Hinweise), 144 Lektionen.
+- `--serie` unter der Netzsperre: 282 neue Abfragen (Erkundung vorher 5 außerhalb des Repos);
+  `--serie --offline` zweimal: 0 Abfragen, bytegleich; die übrigen Einträge unverändert.
+- 2590 eindeutige belegte Stellungen; `endspiele.json` 180654 Bytes.
 
 ## Nächster Schritt
 
-KN.6, Paket 2: `n-turm-grundreihenmatt`, `n-fern`, `n-reserve-tempo`,
-`n-springergabel-turm`, `n-turm-hinter-freibauer`. Starturteile zuerst prüfen.
-`SERIE`/`SERIENPLAN` ergänzen, die ersten fünf samt Tests behalten. Dasselbe
-Werkzeug fortsetzbar unter der Netzsperre ausführen; nach je fünf ready.
-Kein neuer Listenblock 121–200 vor KN.6. Hinweise der vorherigen Runde zum
-Schach in der Startstellung von n-turm-siebte-reihe bleiben für später gültig.
+Angehalten (Vorgabe 30.12. 04:10): wartet auf „Integrator: x1 sparen“. Danach
+KN.1 (Liste 121 bis 200) bzw. was der Integrator in `handoff/answers/kn.md` vorgibt.
+KN.6 ohne TASKS-Haken (die Serie geht weiter, sobald freigegeben).

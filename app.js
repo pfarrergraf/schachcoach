@@ -1291,14 +1291,14 @@ function kursStart(id,ab=1){start('Meisterkurs',async()=>{wert(null,1);const a=a
  for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:f=>kw(f?Ku.wertVon(W,f):null),
    stelle:nr=>lernen().then(()=>{if(Ln.kursGesehen(LZ,id,nr))Ln.speichern(LZ)}).catch(()=>{}),frage:e=>lernen().then(()=>{Ln.kursFrage(LZ,kurKat(),id,e,KK.find(k=>k.nr==e.nr)||null);save()}).catch(()=>{}),
    engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best},stufen:ST,tafel:kursTafel,link:nr=>kursKopie(location.origin+location.pathname+Ku.link(K,nr)),
-   tiefer:v=>v===undefined?Promise.race([lernen().then(()=>Ln.kursTiefer(LZ,id)),new Promise(r=>setTimeout(r,1500,null))]).catch(()=>null):lernen().then(()=>{Ln.kursTiefer(LZ,id,v);Ln.speichern(LZ)}).catch(()=>{})},K,{ab});a();ab=1;
+   tiefer:(nr,v)=>v===undefined?Promise.race([lernen().then(()=>Ln.kursTiefer(LZ,id,nr)),new Promise(r=>setTimeout(r,1500,null))]).catch(()=>null):lernen().then(()=>{Ln.kursTiefer(LZ,id,nr,v);Ln.speichern(LZ)}).catch(()=>{})},K,{ab});a();ab=1;
   // KU.9b: Schlusskarte mit dem Merkspruch über den Knöpfen, gesprochen; das Brett der letzten Stellung bleibt stehen
   if(MS){$('#talk').replaceChildren();say(MS,'merk')}
-  // Vertiefung ausgelassen: „Vertiefung ansehen“ merkt Ja und startet am ersten tiefer-Teil
-  const tn=LZ&&Ln.kursTiefer(LZ,id)===false&&Ku.kapitel(K).find(t=>t.tiefer)?.nr;
+  // Vertiefung ausgelassen: „Vertiefung ansehen“ merkt Ja für den ersten ausgelassenen tiefer-Teil und startet dort (KU.9c: Wahl je Teil)
+  const tn=LZ&&Ku.kapitel(K).find(t=>t.tiefer&&Ln.kursTiefer(LZ,id,t.nr)===false)?.nr;
   const mu=K.art=='muster'&&(K.geht?.length||K.gehtNicht?.length),ue=K.ueben?.length?K.ueben:null;
   const v=await choose([mu&&['Geht das hier?','g',1],ue&&[Kl.SAETZE.ueben,'u',!mu],['Noch einmal','w',!mu&&!ue],tn&&['Vertiefung ansehen','t'],['Fertig','x']].filter(Boolean));a();if(v=='x')return tab('lessons');
-  if(v=='t'){Ln.kursTiefer(LZ,id,true);Ln.speichern(LZ);ab=tn}
+  if(v=='t'){Ln.kursTiefer(LZ,id,tn,true);Ln.speichern(LZ);ab=tn}
   // Übungen nach dem Film (K.ueben) der Reihe nach; Gegner aus baum, sonst Stockfish; bewertet wird mit eigener Rechnung (1,5 s), cp aus Sicht von Weiß
   for(let u=v,x=0;u=='u'||u=='n';){if(u=='n')x++;const r=await Kl.uebung({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:kw,
     engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best},bewerte:async f=>{const[r]=await rechne(f,{ms:1500});a();return r?.cp==null?null:new Chess(f).turn()=='w'?r.cp:-r.cp}},ue[x],{nr:x+1,von:ue.length});a();

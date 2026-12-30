@@ -139,6 +139,7 @@ Stand 30.12.2026 04:05 (Konto c1).
 
 ## Nächster Schritt
 
-KU.9 (a) Brett springt nicht (bf7db930) und (b) Merkspruch als Schlusskarte (19b22ced) fertig, ready 19b22ced; Sichttest misst die Brettbreite vor, in und nach der Frage
-(390: 360 px, 412: 382 px, 1280: 645 px, gleich) und prüft die Karte über den Knöpfen (probe-n, probe-e, probe-m, n-turmmatt, hell und dunkel: alles sichtbar).
-Weiter mit KU.9 (c) Wahl je tiefer-Teil merken, dann (d)–(f), danach Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
+KU.9 (e) fertig, ready 77bf76e1: Statistik-Schritt darf `stufen:[…]` tragen (eine bis drei verschiedene Stufen, 2500 → '2500+'), `bilder()` liefert `statStufen` (sonst null),
+pruefe meldet mehr als drei/doppelt/leer als Fehler, hinweise eine Stufe, die kurse/stufen.json nicht kennt. Test mit Gegenbeispielen, format.md nachgezogen.
+Tests kurse-*/lernen/app/kurs-pruef 780 grün, check ok, kurs-pruef alle ohne neue Meldung.
+Weiter mit KU.9 (f), danach KU.9 abhaken; dazu ku-ton2 und ku-strich1, dann Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).

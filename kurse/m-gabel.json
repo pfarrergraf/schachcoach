@@ -1,0 +1,310 @@
+{
+ "v": 1,
+ "id": "m-gabel",
+ "art": "muster",
+ "rang": 1,
+ "stufe": 1400,
+ "titel": "Die Gabel",
+ "kurz": "Ein Zug, zwei Ziele: wann die Gabel gewinnt und wann sie ins Leere geht",
+ "seite": "w",
+ "gruppe": "Doppelangriff",
+ "merksatz": "m-gabel",
+ "quellen": [
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26) und Werte in m-gabel.wert.json; Nachprüfung der Stellung vor h6 und des Läuferschlags auf f7 mit Tiefe 22"
+  }
+ ],
+ "zeichen": [
+  "Zwei wertvolle Steine des Gegners stehen so, dass eine deiner Figuren beide mit einem Zug erreicht.",
+  "Eines der Ziele ist der König, die Dame, ein Turm oder eine Figur ohne Schutz.",
+  "Am gefährlichsten gabelt der Springer: Seinen Angriff kann kein Stein verstellen."
+ ],
+ "bedingungen": [
+  {
+   "k": "ziele",
+   "text": "Deine Figur greift zwei lohnende Ziele zugleich an: den König, die Dame, einen Turm oder eine Figur ohne Schutz.",
+   "f": "d4"
+  },
+  {
+   "k": "sicherheit",
+   "text": "Das Gabelfeld ist sicher: Wer deine Figur dort schlägt, verliert mehr, als er gewinnt. Und kein Zug des Gegners rettet beide Ziele.",
+   "f": "d6 c7"
+  }
+ ],
+ "in": [
+  "e-london",
+  "e-italienisch",
+  "e-caro-kann"
+ ],
+ "geht": [
+  {
+   "fen": "r1bqkb1r/1p2pppp/p1n2n2/1Npp4/3P1B2/4P3/PPP2PPP/R2QKBNR w KQkq - 0 6",
+   "s": "d4 d5 Bf4 c5 e3 Nc6 Nc3 Nf6 Nb5 a6",
+   "aus": "e-london",
+   "m": "Nc7+",
+   "folge": [
+    "Kd7",
+    "Nxa8"
+   ],
+   "warum": "Der Springer springt mit Schach nach c7 und greift zugleich den Turm a8 an. Dein Läufer f4 deckt das Feld c7."
+  },
+  {
+   "fen": "r1bqkbnr/ppp1pppp/8/3P4/1np5/2N5/PP2PPPP/R1BQKBNR w KQkq - 1 5",
+   "s": "d4 d5 c4 dxc4 Nc3 Nc6 d5 Nb4",
+   "aus": "Angenommenes Damengambit",
+   "m": "Qa4+",
+   "folge": [
+    "c6",
+    "Qxb4"
+   ],
+   "warum": "Deine Dame gibt von a4 Schach und greift zugleich den Springer b4 an. Ihn schützt keine schwarze Figur."
+  },
+  {
+   "fen": "r1bqk1nr/ppppbpp1/2n4p/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+   "s": "e4 e5 Nf3 Nc6 Bc4 Be7 Ng5 h6",
+   "aus": "e-italienisch",
+   "m": "Nxf7",
+   "folge": [
+    "Nf6",
+    "Nxd8",
+    "Kxd8"
+   ],
+   "warum": "Der Springer schlägt f7 und greift Dame und Turm an. Die Dame hat kein freies Feld, und dein Läufer c4 deckt den Springer."
+  }
+ ],
+ "gehtNicht": [
+  {
+   "fen": "r1bqkb1r/1p2pppp/p1np1n2/1Np5/3P1B2/4P3/PPP2PPP/R2QKBNR w KQkq - 0 6",
+   "s": "d4 d6 Bf4 c5 e3 Nc6 Nc3 Nf6 Nb5 a6",
+   "aus": "London-System gegen d6",
+   "m": "Nc7+",
+   "folge": [
+    "Qxc7"
+   ],
+   "warum": "Der Bauer d6 steht zwischen deinem Läufer und c7. Springt dein Springer mit Schach nach c7, schlägt ihn die Dame. Besser zieht er zurück nach a3.",
+   "fehlt": "sicherheit",
+   "besser": "Na3"
+  },
+  {
+   "fen": "r1bqkbnr/ppp1pppp/8/3P4/2pn4/2N5/PP2PPPP/R1BQKBNR w KQkq - 1 5",
+   "s": "d4 d5 c4 dxc4 Nc3 Nc6 d5 Nd4",
+   "aus": "Angenommenes Damengambit",
+   "m": "Qa4+",
+   "folge": [
+    "b5",
+    "Qd1"
+   ],
+   "warum": "Das Damenschach von a4 greift den Springer auf d4 nicht an. Außer dem König trifft die Dame nur Bauern, kein zweites lohnendes Ziel. Dafür steht der Springer ohne Schutz: Deine Dame schlägt ihn sofort.",
+   "fehlt": "ziele",
+   "besser": "Qxd4"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Schach und Turm",
+   "fen": "r1bqkb1r/1p2pppp/p1n2n2/1Npp4/3P1B2/4P3/PPP2PPP/R2QKBNR w KQkq - 0 6",
+   "z": [
+    "Eine Figur greift zwei Ziele zugleich an, und der Gegner kann nur eines retten. Das ist die Gabel.",
+    "London-System, sechster Zug. Schwarz greift deinen Springer b5 mit dem Bauern a6 an.",
+    {
+     "q": "Der Springer auf b5 ist angegriffen. Wo trifft er zwei Ziele auf einmal?",
+     "m": "Nc7+",
+     "t": "Der Springer springt nach c7 und gibt Schach. Zugleich greift er den Turm a8 an, und dein Läufer f4 deckt das Feld.",
+     "h": "Suche ein Feld, von dem aus der Springer Schach gibt.",
+     "sonst": "So flieht dein Springer nur vor dem Bauern. Der Sprung nach c7 mit Schach gewinnt dagegen den Turm.",
+     "hk": "E",
+     "karte": true,
+     "a": "c7e8 c7a8 f4c7"
+    },
+    [
+     "Kd7",
+     "Der König muss aus dem Schach. Nähme die Dame den Springer, schlüge dein Läufer zurück, und die Dame wäre weg.",
+     {
+      "h": "E"
+     }
+    ],
+    [
+     "Nxa8",
+     "Für den Turm war keine Zeit mehr. Dein Springer holt ihn sich.",
+     {
+      "h": "E"
+     }
+    ],
+    "Laut Stockfish steht Weiß jetzt rund sieben Bauern besser. Der Springer ist die liebste Gabelfigur, denn seinen Angriff kann niemand verstellen."
+   ]
+  },
+  {
+   "k": "Ein Bauer Unterschied",
+   "fen": "r1bqkb1r/1p2pppp/p1np1n2/1Np5/3P1B2/4P3/PPP2PPP/R2QKBNR w KQkq - 0 6",
+   "z": [
+    "Dieselbe Aufstellung, nur steht der schwarze Bauer auf d6 statt auf d5. Er steht zwischen deinem Läufer und dem Feld c7.",
+    [
+     "Nc7+??",
+     "Der Sprung sieht aus wie eben: Schach, und der Turm a8 hängt.",
+     {
+      "a": "c7e8 c7a8",
+      "h": "E"
+     }
+    ],
+    [
+     "Qxc7",
+     "Doch die Dame schlägt den Springer. Dein Läufer kommt nicht nach c7, der Bauer d6 versperrt ihm den Weg.",
+     {
+      "a": "d8c7r f4c7r",
+      "f": "d6",
+      "h": "E"
+     }
+    ],
+    "Vor dem Sprung stand Schwarz laut Stockfish etwa einen Bauern besser, danach rund sieben. Besser zieht dein Springer zurück nach a3."
+   ]
+  },
+  {
+   "k": "Schach und Springer",
+   "fen": "r1bqkbnr/ppp1pppp/8/3P4/1np5/2N5/PP2PPPP/R1BQKBNR w KQkq - 1 5",
+   "z": [
+    "Angenommenes Damengambit: Schwarz hat den Bauern c4 genommen und seinen Springer nach b4 gestellt. Keine schwarze Figur schützt ihn dort.",
+    {
+     "q": "Der schwarze Springer auf b4 steht ohne Schutz. Wie gewinnst du ihn?",
+     "m": "Qa4+",
+     "t": "Die Dame zieht nach a4 und gibt Schach. Zugleich greift sie den Springer b4 an. Schwarz muss zuerst das Schach abwehren.",
+     "h": "Suche ein Schach, das auch das Feld b4 trifft.",
+     "sonst": "Treibst du den Springer nur weg, bringt er sich in Sicherheit. Das Damenschach von a4 trifft ihn und den König zugleich.",
+     "hk": "E",
+     "karte": true,
+     "a": "a4e8 a4b4"
+    },
+    [
+     "c6",
+     "Schwarz stellt den Bauern nach c6 dazwischen.",
+     {
+      "h": "E"
+     }
+    ],
+    [
+     "Qxb4",
+     "Für den Springer blieb keine Zeit. Deine Dame nimmt ihn.",
+     {
+      "h": "E"
+     }
+    ],
+    "Laut Stockfish steht Weiß jetzt gut vier Bauern besser."
+   ]
+  },
+  {
+   "k": "Ein Ziel ist zu wenig",
+   "fen": "r1bqkbnr/ppp1pppp/8/3P4/2pn4/2N5/PP2PPPP/R1BQKBNR w KQkq - 1 5",
+   "z": [
+    "Ein Feld anders: Der schwarze Springer steht auf d4 statt auf b4.",
+    {
+     "q": "Wieder steht ein schwarzer Springer allein in deiner Hälfte. Was tust du?",
+     "m": "Qxd4",
+     "t": "Die Dame schlägt den Springer einfach. Er steht ohne Schutz, dafür braucht es keine Gabel.",
+     "h": "Zähle zuerst die Ziele. Wer schützt den Springer?",
+     "w": {
+      "Qa4+": [
+       "Das Schach sieht aus wie eben, doch es greift den Springer auf d4 nicht an. Schwarz stellt den Bauern nach b5 dazwischen, und deine Dame muss zurück.",
+       "b5 Qd1"
+      ]
+     },
+     "sonst": "Damit lässt du einen ganzen Springer stehen. Deine Dame kann ihn auf d4 schlagen.",
+     "hk": "E",
+     "karte": true,
+     "f": "d4"
+    },
+    "Erst die Ziele zählen, dann gabeln. Mit nur einem lohnenden Ziel ist ein Schach bloß ein Schach."
+   ]
+  },
+  {
+   "k": "Die gefangene Dame",
+   "fen": "r1bqk1nr/ppppbpp1/2n4p/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R w KQkq - 0 5",
+   "z": [
+    "Italienisch: Dein Springer steht auf g5 und zielt auf f7.",
+    "Ehrlich gesagt war der Sprung nach g5 ein Fehler: Schwarz hätte den Springer mit dem Läufer e7 schlagen können. Doch Schwarz spielt h6 und will ihn verjagen.",
+    {
+     "q": "Den Bauern f7 deckt nur noch der König. Was macht dein Springer?",
+     "m": "Nxf7",
+     "t": "Der Springer schlägt f7 und greift Dame und Turm an. Die Dame hat kein freies Feld, und dein Läufer c4 deckt den Springer.",
+     "h": "Der Springer muss weg. Warum nicht mit Gewinn?",
+     "w": {
+      "Bxf7+": [
+       "Der Läufer schlägt mit Schach, doch danach steht er im Angriff des Königs. Nach dem Tausch auf g8 ist der Vorteil weg.",
+       "Kf8 Bxg8 Kxg8"
+      ]
+     },
+     "sonst": "Damit lässt du die Chance aus. Auf f7 hätte dein Springer Dame und Turm zugleich angegriffen.",
+     "hk": "E",
+     "karte": true,
+     "a": "f7d8 f7h8 c4f7"
+    },
+    [
+     "Nf6",
+     "Die Dame ist nicht zu retten. Schwarz entwickelt wenigstens seinen Springer.",
+     {
+      "h": "E"
+     }
+    ],
+    [
+     "Nxd8 Kxd8",
+     "Dein Springer nimmt die Dame, der König schlägt zurück. Für den Springer hast du Dame und Bauer bekommen.",
+     {
+      "h": "EE"
+     }
+    ],
+    "Laut Stockfish steht Weiß damit rund neun Bauern besser."
+   ]
+  },
+  {
+   "k": "Was Schwarz besser tut",
+   "art": "abweichung",
+   "fen": "r1bqk1nr/ppppbppp/2n5/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R b KQkq - 5 4",
+   "z": [
+    [
+     "Bxg5",
+     "Schwarz nimmt dir die Gabel vorher weg: Statt h6 schlägt der Läufer e7 sofort den Springer. Ohne Springer gibt es keine Gabel, und dir fehlt eine Figur.",
+     {
+      "h": "E",
+      "a": "e7g5"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "r1bqkb1r/1p2pppp/p1n2n2/1Npp4/3P1B2/4P3/PPP2PPP/R2QKBNR w KQkq - 0 6",
+   "z": [
+    "Bevor du gabelst, prüfst du drei Dinge.",
+    [
+     "",
+     "Zuerst die Ziele: Von c7 aus greift dein Springer den König und den Turm a8 an.",
+     {
+      "a": "b5c7 c7e8 c7a8",
+      "f": "e8 a8"
+     }
+    ],
+    [
+     "",
+     "Dann die Zeit: Weil es Schach ist, muss Schwarz zuerst den König retten. Für den Turm bleibt kein Zug.",
+     {
+      "f": "e8 a8"
+     }
+    ],
+    [
+     "",
+     "Zuletzt das Feld: Dein Läufer f4 deckt c7. Wer den Springer dort schlägt, verliert mehr.",
+     {
+      "a": "f4c7",
+      "f": "c7"
+     }
+    ],
+    "Fehlt ein Punkt, such einen anderen Zug."
+   ]
+  }
+ ],
+ "ueben": [],
+ "kurzfassung": [
+  1,
+  2
+ ]
+}

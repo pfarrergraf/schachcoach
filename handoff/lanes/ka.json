@@ -1,22 +1,23 @@
 {
   "lane": "ka",
-  "ready": "713121cc",
+  "ready": "ef72cb03",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "kurse/index.json: n-turmmatt, n-schluesselfelder, n-lucena, m-griechisches-geschenk aufnehmen (node tools/kurs-pruef.mjs alle --index; nur Integrator). n-schluesselfelder bleibt entwurf bis m-zugzwang; m-griechisches-geschenk bleibt entwurf, bis e-colle und e-alapin als Kurse existieren (e-london liegt seit kb auf main) (Hinweis „in: Kurs … gibt es nicht“). e-colle und e-alapin sind in kurse/plan/eroeffnungen.json nur Kandidaten; bleiben sie ungebaut, bitte über in entscheiden (mu nannte Colle-System und Alapin).",
-    "Gate-Hinweis: tests/kurse-pilot.test.mjs prüft Werte, Fragen und Herkunft T gegen die externe Tablebase-Ablage von kn (TB_ABLAGE, ~/.local/share/schachcoach/kurse/tb, erzeugt mit node tools/kurs-tb.mjs --pilot); fehlt sie auf der Gate-Maschine, werden diese drei Tests übersprungen statt rot (wie kurs-plan-n-tb). Wunsch an KU bleibt: kurs-pruef --wert soll Endspielwerte aus dieser Ablage statt Stockfish-cp nehmen (ca. 10 Zeilen)",
-    "Wunsch an kn: node tools/kurs-tb.mjs --pilot soll die Ablage über die Umwandlung hinaus füllen, bis zum Matt (KQK nach n-lucena 9.b8=D und n-schluesselfelder e8=D, zäheste Verteidigung). Dann werden die E-Züge der Teile 'Bis zum Matt' zu T. Bis dahin erster Halbzug T, Rest Stockfish E.",
+    "kurse/index.json: n-opposition und n-quadrat aufnehmen (stand entwurf, Gegenlesung n-opposition ka-gegenA1 ist eingearbeitet). n-schluesselfelder kann aus entwurf heraus: der Verweis auf m-zugzwang ist entfernt (ka-schluessel1). Merksprüche beider Kurse stehen schon in kurse/merksprueche.json.",
+    "Für KAI zum Nachsprechen: die geänderten Sätze in n-schluesselfelder (9), n-lucena (4, davon Kc5 zusätzlich zur Liste) und n-opposition (ka-gegenA1) stehen mit Satzanfang in lanes/status/ka.md, Abschnitt „Stand … n-quadrat“.",
+    "n-quadrat: Die Liste nennt muster m-freibauer; der Kurs liegt nicht auf main, darum kein Verweis. Sobald m-freibauer existiert, kann ein Verweis an Frage 1.",
+    "Gate-Hinweis: tests/kurse-pilot.test.mjs und tests/kurse-serie-a.test.mjs prüfen gegen die externe Tablebase-Ablage (TB_ABLAGE, ~/.local/share/schachcoach/kurse/tb); fehlt sie, werden diese Tests übersprungen statt rot. Wunsch an KU bleibt: kurs-pruef --wert soll Endspielwerte aus dieser Ablage nehmen (ca. 10 Zeilen).",
+    "Wunsch an kn: node tools/kurs-tb.mjs --pilot soll die Pilot-Ablage bis zum Matt füllen (KQK nach n-lucena 9.b8=D und n-schluesselfelder e8=D). Dann werden die E-Züge der Teile 'Bis zum Matt' zu T.",
     "Hinweis an sf (bleibt): tools/stufen.mjs schluessel() spielt jedes Teil-s ab der Grundstellung; ka nutzt in Endspielkursen fen statt relativem s.",
-    "Bitte an kf: n-schluesselfelder hat jetzt kurzfassung [1,2,3,5] (156 s hochkant, nicht bestellt, aber nötig: ganzer Kern 205 s). Der Kurzfilm endet mit dem aufgesparten Bauernzug e3, ohne Umwandlung. n-turmmatt [1,3,4,5,6] misst nach den längeren Texten 172 s statt 156 s, also nur 8 s Luft bis drei Minuten.",
-    "Wunsch an mu (kurse/plan/muster.json, nicht ka): (1) franz-h4-ja und franz-h4-nein sind keine Französische Verteidigung (e4 e6 d4 Nf6, ohne d5); ka führt sie als aus „1.e4 e6 ohne d5“, die Liste sagt noch „Französisch“. (2) Bei franz-h4-ja ist Kh8 die beste Verteidigung (d22 +6,35 gegen Kxh7 +9,9), die folge zeigt Kxh7; ka nennt Kh8 im warum zuerst. (3) Für die Bedingungen diagonale und springer gibt es kein Gegenbeispiel; ka kennzeichnet sie als Voraussetzung. Mit je einer Stelle (fehlt diagonale/springer) aus dem Suchskript würden sie zu echten Prüfpunkten.",
-    "Hinweis an kf: m-griechisches-geschenk hat jetzt kurzfassung [1,5] (hochkant 168 s): Opfer bis Damengewinn, dann das Gegenbeispiel h3 statt h4, am Ende die Merkspruch-Tafel, die die Prüfliste trägt. Die gesprochene Prüfliste (Teil 8, 39 s) passt nicht mehr hinein. Der Kern ist nach ka-gegen2 auf 319 s gewachsen."
+    "Wunsch an mu (kurse/plan/muster.json): (1) franz-h4-ja/-nein sind keine Französische Verteidigung (ohne d5). (2) Bei franz-h4-ja ist Kh8 die beste Verteidigung. (3) Für die Bedingungen diagonale und springer fehlt ein Gegenbeispiel.",
+    "Wunsch an KU (kurse-lauf.js uebe, ca. 3 Zeilen): In „Geht das hier?“ sind Pfeile der Bedingung fest grün, auch der Schlagzug der Gegenseite e7–g5; im Film ist derselbe Pfeil rot. Vorschlag: Farbe in bedingungen[].a erlauben oder Pfeile der Gegenseite rot."
   ],
   "questions": [],
-  "next": "KA.3 Durchsicht am Brett: Testserver Port 8997, Playwright, Link #kurs=<id>&zug=<nr> für n-turmmatt, n-schluesselfelder, n-lucena, m-griechisches-geschenk bei 390x800, 412x790 und 1280x800; jede Frage einmal richtig und einmal mit dem verlockenden Fehler (w); beim Musterkurs auch die Prüfliste (letzter Teil) und danach die Übung „Geht das hier?“ (Kl.uebe, app.js:1300). Bilder in lanes/status/ka.md, Werkzeugschwächen unter wiring (KU, KF); dann ready und KA.3 in TASKS.md abhaken (nur - [ ] -> - [x]). Vorher handoff/answers/ka.md auf Einträge nach 03:06 (ka-quellen2) prüfen; ka-gegen2 und ka-quellen2 sind erledigt in 5c50114b und 713121cc. KA.4 erst abhaken, wenn kb e-london geliefert hat (KB.3 offen).",
+  "next": "KA.6: m-gabel bauen (Maßstab kurse/m-griechisches-geschenk.json; Stellungen, Bedingungen, Rechnung nur aus kurse/plan/muster.json; Einwand gabel-damengambit-d4 aus ka-mugegen1 beachten: 'Da4+ trifft nur den König' ist falsch, Folge vor 17…0-0 beenden). Merkspruch aus kurse/merksprueche.json ('Zwei Ziele, ein Zug: Für beide ist selten Zeit genug.'), Text passend. Test tests/kurse-serie-m*.mjs. Dann m-grundreihe (mu hat in aa1650cc ein neues Grundreihenpaar geliefert, prüfen; Spruch 'Ein Luftloch zur rechten Zeit, und das Matt ist weit.'), dann ready. Danach m-zugzwang (vor m-ueberlastung, ka-gegenA1). Vorher handoff/answers/ka.md auf Einträge nach 04:51 (ka-gegenA1, erledigt) prüfen. Kein Verweis auf Kurse, die nicht auf main liegen; keine Zugschrift und kein Feld–Feld-Strich in Sätzen. Durchsicht: python3 -m http.server 8997 --bind 127.0.0.1, KURS=<id> GROESSEN=390x800 SCHEMA=light node tests/ka-sicht.mjs (kann jetzt Umwandlung). Nebenbei KA.4 prüfen (e-london auf main, siehe Status unter Offen).",
   "round": {
-    "turns": 45,
-    "minutes": 35,
+    "turns": 60,
+    "minutes": 75,
     "account": "c1"
   }
 }

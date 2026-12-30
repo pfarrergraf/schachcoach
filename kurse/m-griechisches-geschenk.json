@@ -517,7 +517,8 @@
      "f5 g6",
      "Gegen die Dame auf h7 und h8 hat Schwarz keine Verteidigung mehr.",
      {
-      "h": "EE"
+      "h": "EE",
+      "f": "h7 h8"
      }
     ]
    ]

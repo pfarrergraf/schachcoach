@@ -1,4 +1,60 @@
-# Spur KF – Stand 30.12.2026 (KF.8b Musterkurs gerendert, KF.8c Serie fortsetzbar und mit Ton je Kurs)
+# Spur KF – Stand 30.12.2026 (Blob-Prüfung gegen main fest in der Serie; Filme von 05:10 sind veraltet)
+
+## Runde c3, 30.12.2026 ~06:00: Blob-Prüfung gegen main (kf-london5, kf-ton3 Punkt 1)
+
+**Berichtigung zur Runde 05:10:** Die dort genannte Herkunft „main 8e045d47“ für e-london war falsch. Der Worktree stand auf
+a0777a86 und enthielt 8e045d47 nicht. Belegt mit `git rev-parse --short=8 a0777a86:kurse/<id>.json` gegen `main:…`:
+
+| Kurs | Film 05:10 aus | main jetzt |
+|---|---|---|
+| e-london | 83f0274a | 0356f24a |
+| n-lucena | 1858fcab | a1636e3e |
+| m-griechisches-geschenk | 25724867 | a396e458 |
+| n-schluesselfelder | b4e15c46 | 980c15a9 |
+| n-turmmatt | 3f244297 | 3f244297 (gleich) |
+
+Dazu `kurse/merksprueche.json` cbd642ec → 8cb17d4c. Damit sind alle Filme von 05:10 außer n-turmmatt aus einem alten
+Kurs gerendert. Den Haken an KF.8 darf ich nicht zurücknehmen (nur `[ ]` → `[x]` erlaubt); das steht unter `wiring`.
+
+- main hereingeholt (Merge auf cdbd7cc9). `git diff --quiet main -- kurse/` ist sauber.
+- `tools/kurs-film.mjs`: `mainstand(id)` vergleicht `kurse/<id>.json`, `kurse/<id>.wert.json` und
+  `kurse/merksprueche.json` (`git hash-object`) mit `git rev-parse main:<pfad>`. Die Serie prüft alle Kurse vor dem
+  ersten Film. Bei einer Abweichung bricht sie ganz ab, die Meldung nennt Datei und beide Hashes. Der Einzelaufruf ohne
+  `--plan` prüft ebenso. `render.json` bekommt `blobs` (die drei Pfade sowie `ton` = Git-Blob-Hash der `index.json` des
+  Tonexports, `null` bei stumm). Live geprüft: Gegen `a0777a86` meldet sie „kurse/e-london.json (Worktree 0356f24a,
+  a0777a86 83f0274a); kurse/merksprueche.json (…)“.
+- Nebenbei behoben: Die Serie gab der Filmübersicht `schon` nicht als Option weiter, deshalb entstanden die eben
+  geschriebenen Metadaten doppelt.
+- Tests in `tests/kurs-film-kern.test.mjs`: Abweichung und fehlende Datei melden, Serie rendert dann nichts, echtes Git
+  gegen HEAD, `blobs` in render.json, Ton-Blob gleich `git hash-object`. Doku in `docs/meisterkurse/film.md`.
+- Gerendert wurde nichts. KAI kf-ton3: London und n-schluesselfelder erst nach der Tonmeldung. n-damenmatt und
+  n-sechste sind noch nicht auf main.
+- Gate: `node --test tests/*.test.mjs` 1826/1826 grün, `node tools/check.mjs` in Ordnung (3 Hinweise).
+
+## Runde c3, 30.12.2026 05:10: London endgültig, vier Kurse mit Ton, Übersicht (KF.8 abgehakt)
+
+Commit `3e97cd3d`: Die Serie schreibt am Ende die Metadaten aller vorhandenen Filme des ganzen Index neu (die eben geschriebenen nicht doppelt) und `<Filmordner>/uebersicht.json` (je Kurs/Format Video, Sekunden, Tonspur laut ffprobe, Metadatenpfad, Standbilder; `fehlt` bzw. `metaFehler`). Test in `tests/kurs-film-kern.test.mjs`, Doku `docs/meisterkurse/film.md`. Die Kursübersicht `kurse.html` lädt `kurse/index.json` zur Laufzeit; dort ist nichts zu erzeugen.
+
+Ein Lauf (04:55–05:05, exit 0): `kai gpu run --klasse stapel --name kf --nicht-warten -- node tools/kurs-film.mjs --serie e-london n-lucena n-turmmatt n-schluesselfelder m-griechisches-geschenk`. Ton automatisch aus `~/.local/share/schachcoach/kurse/stimme/<id>/`; kein „Stimme-B-Clip fehlt“.
+
+| Film | quer | hoch | Ton |
+|---|---|---|---|
+| e-london (main 8e045d47, kb e8f97a18) | **915,9 s (15:16)**, unter 16 min | 167,4 s | stumm (kein Export) |
+| n-lucena | 270,2 s | 149,2 s | ja |
+| n-turmmatt | 184,5 s | 160,3 s | ja |
+| n-schluesselfelder | 187,0 s | 152,6 s | ja |
+| m-griechisches-geschenk | 322,5 s | 168,8 s | ja |
+
+- Hinweise „Kern kürzer als 8 Minuten“ bei den drei Endspielen und dem Musterkurs, wie bisher erwartet.
+- Ton und Bild, je Tonfilm drei Stellen (früh, Mitte, letzter gesprochener Satz). Satzanfang = Sprechbeginn laut ffmpeg silencedetect (−40 dB, 0,25 s) gegen den Segmentanfang `t0`; unabhängig davon der Bildwechsel aus den Filmbildern (192×108 grau, mittlere Differenz t0−0,6→t0−0,2 „ruhig“ gegen t0−0,2→t0+0,3 „Wechsel“). Überall setzt die Stimme 0,01–0,03 s nach dem Bildwechsel ein, vorher steht das Bild (Differenz ≤ 0,08, Wechsel 1,2–10,8):
+  - n-lucena quer 15,2 s +0,01 · 131,0 s +0,02 · 257,8 s +0,01; hoch 15,2 s +0,01 · 75,2 s +0,03 · 138,8 s +0,01
+  - n-turmmatt quer 10,2 s +0,01 · 91,0 s +0,03 · 169,3 s +0,01; hoch 10,2 s +0,01 · 66,8 s +0,03 · 145,1 s +0,01
+  - n-schluesselfelder quer 13,6 s +0,01 · 98,4 s +0,01 · 173,0 s +0,02; hoch 13,6 s +0,01 · 82,4 s +0,02 · 140,6 s +0,02
+  - m-griechisches-geschenk quer 12,2 s +0,02 · 159,4 s +0,01 · 315,7 s +0,01; hoch 12,2 s +0,02 · 78,8 s +0,03 · 146,4 s +0,03
+  - Die Merkspruch-Schlusstafel (je 3 s) ist in allen acht Tonfilmen stumm (volumedetect −91 dB); der Merkspruch wird im Teil davor gesprochen. n-lucena spricht ab 0,0 s.
+- `uebersicht.json`: zehn Filme, Ton true bei acht, false bei London; Standbilder je Film 4 bis 6 (London mit Statistiktafel 5; der Musterkurs behält zusätzlich die handgezogenen Bilder).
+- Angesehen: `e-london.quer.einstieg.png` (WM 2023, Partie 6, ohne Musterzeile), `e-london.quer.merkspruch.png` (neuer Merkspruch „Erst der Läufer, dann e3: Sonst ist seine Freiheit vorbei.“).
+- London mit Ton: Sobald KAI den Export unter `stimme/e-london/` ablegt, rendert derselbe Serienaufruf nur London neu (Inhaltskennung).
 
 ## Runde c3, 30.12.2026: Musterkurs gerendert, Serie fortsetzbar (KF.8b/c)
 
@@ -174,7 +230,12 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-KF.8 bleibt offen (8b London, 8c Ton und Übersicht). (1) Ton: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-lucena n-turmmatt` **ohne** `--stumm` (Serie wählt den Export je Kurs); danach n-schluesselfelder und m-griechisches-geschenk. Möglich: „Stimme-B-Clip fehlt“, bisher ist nur der Kopf des Exports geprüft. (2) London endgültig, sobald kb `e8f97a18` auf main ist (`git merge-base --is-ancestor e8f97a18 main`; Stand dieser Runde: noch nicht). (3) Lücke KF.8c: Nach der Serie `tools/kurs-meta.mjs alle` und die Kursübersicht neu erzeugen; die Serie schreibt bisher nur Metadaten je Film.
+kf-ton3 Punkt 2: Prüfung nach dem Render als Werkzeug in `tools/kurs-film.mjs`. Sie prüft, ob eine Tonspur da ist,
+ob Ton- und Bildlänge gleich sind (ffprobe je Stream), die längste stille Strecke (silencedetect −40 dB) und ob jede
+Szene mit `ton` in der Zeitleiste hörbaren Ton hat. Das Ergebnis kommt in `render.json` unter `pruefung`, mit Test.
+Danach Punkt 3: Vorschaubild 1280×720, Titel, Beschreibung und Kapitel lokal für n-lucena, n-turmmatt und
+m-griechisches-geschenk. Erst rendern (`kai gpu run … --serie`), wenn KAI den Ton für London meldet oder neue Kurse
+auf main liegen. Die Serie rendert dann wegen der neuen Merksprüche ohnehin alles neu.
 
 ## Runde x1, 30.12.2026: Musterzeile auf den betreffenden Abschnitt begrenzt
 
