@@ -1,11 +1,11 @@
-// KE.6: Serienkurse Endspiele, Paket B (n-damenmatt, n-sechste, n-halten, n-turm-grundreihenmatt, n-fern, n-reserve-tempo; Integrator ke-baeume1) gegen die KN.6-Daten.
+// KE.6: Serienkurse Endspiele, Paket B (n-damenmatt, n-sechste, n-halten, n-turm-grundreihenmatt, n-fern, n-reserve-tempo, n-koenigsdurchbruch; Integrator ke-baeume1) gegen die KN.6-Daten.
 // Folge, bisMatt und Fehler aus kurse/plan/endspiele.json, Baum und Tablebase-Belege aus der Ablage TB_ABLAGE/serie/<id>.json
 // (node tools/kurs-tb.mjs --serie); fehlt die Ablage, laufen die Tablebase-Tests nicht.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{return JSON.parse(fs.readFileSync(path.join(TB_ABLAGE,dir,id+'.json'),'utf8'))}catch{return null}};
@@ -186,3 +186,23 @@ test('n-fern: Plan statt Zugsuche, Zählung und der Unterschied einer Linie wie 
  assert.ok(z&&/drei bis g7/.test(z[1])&&/sechs Züge bis h8/.test(z[1]));assert.deepEqual([d('d4','h4'),d('h4','g7'),d('b5','h8')],[4,3,6]);
  const c=new Chess(T.fen);for(const x of T.z)if(Array.isArray(x)&&x[0])for(const s of x[0].split(' '))c.move(s);
  assert.equal(c.get('h8')?.type,'k');assert.equal(S[Ku.epd(c.fen())]?.tb,'draw')});
+
+// ke-weiter4: n-koenigsdurchbruch. Nur König d4 gewinnt (d2 remis, d3 verliert: nach König d5 ist es die Startstellung nach König d4
+// mit vertauschten Farben, Schwarz in Opposition); nach e6 dringt nur der König über c4 oder c5 ein; auf a5 sperrt König c5 die b-Felder;
+// an der dritten Frage gewinnt jeder Zug und jeder steht als Antwort oder in ok.
+test('n-koenigsdurchbruch: Opposition, Eindringen auf der freien Seite, Köder wie im Text',{skip:!ablage('n-koenigsdurchbruch')&&'externe Tablebase-Ablage fehlt'},()=>{
+ const k=K['n-koenigsdurchbruch'],S=ablage('n-koenigsdurchbruch').stellungen,zl=fen=>S[Ku.epd(fen)].zuege,sieg=fen=>zl(fen).filter(z=>z.tb=='loss').map(z=>z.san).sort();
+ const Q=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.equal(Q.length,3);
+ assert.deepEqual(sieg(k.fen),['Kd4']);assert.equal(zl(k.fen).find(z=>z.san=='Kd2').tb,'draw');assert.equal(zl(k.fen).find(z=>z.san=='Kd3').tb,'win');
+ assert.deepEqual(Object.keys(Q[0].w).sort(),['Kd2','Kd3']);assert.match(Q[0].sonst,/Schwarz gewinnt/);
+ assert.ok(zl(k.fen).filter(z=>!['Kd4','Kd2','Kd3'].includes(z.san)).every(z=>z.tb=='win'),'sonst: alle übrigen verlieren');
+ const spiegel=fen=>{const [b,f]=fen.split(' ');return b.split('/').reverse().map(r=>r.replace(/[a-z]/gi,x=>x==x.toLowerCase()?x.toUpperCase():x.toLowerCase())).join('/')+' '+(f=='w'?'b':'w')};
+ const nach=(fen,z)=>{const c=new Chess(fen);for(const s of z)c.move(s);return Ku.epd(c.fen())};
+ assert.equal(spiegel(nach(k.fen,['Kd3','Kd5'])),Ku.epd(nach(k.fen,['Kd4'])).split(' ').slice(0,2).join(' '));
+ assert.equal(nach(Q[1].fen,['Kd3','Kd5']),nach(k.fen,['Kd3','Kd5']),'zweite Frage: d3 führt in dieselbe verlorene Stellung');
+ assert.deepEqual([Q[1].m,...Object.keys(Q[1].ok)].sort(),sieg(Q[1].fen));assert.deepEqual(Object.keys(Q[1].w).sort(),['Kc3','Kd3','Ke3']);
+ assert.ok(zl(Q[1].fen).filter(z=>['Kc3','Ke3'].includes(z.san)).every(z=>z.tb=='draw'));
+ const ein='8/8/8/K1k2p2/P4P2/8/8/8 w - - 0 1';assert.deepEqual(new Chess(ein).moves(),['Ka6']);
+ for(const f of ['b4','b5','b6'])assert.ok(new Chess(ein).isAttacked(f,'b'),f);
+ assert.deepEqual([Q[2].m,...Object.keys(Q[2].ok)].sort(),new Chess(Q[2].fen).moves().sort());assert.deepEqual([Q[2].m,...Object.keys(Q[2].ok)].sort(),sieg(Q[2].fen));
+ const vor=new Chess(Q[2].fen.replace(' w ',' b '));for(const f of ['a6','a7','a8'])assert.ok(vor.isAttacked(f,'b'),f)});
