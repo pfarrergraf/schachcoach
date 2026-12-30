@@ -139,7 +139,6 @@ Stand 30.12.2026 04:05 (Konto c1).
 
 ## Nächster Schritt
 
-ku-sicht1 (answers 03:19) zusammen mit ku-pilot1 (03:37): (1) `tests/kurse-sicht.mjs` robust bei m-griechisches-geschenk (Frage vor dem tiefer-Teil lösen
-oder Link auf den ersten tiefer-Schritt); (2) „Geht das hier?“ bei Nein: erst `warum` mit Feldern, dann „Besser ist …“ mit Pfeil, Bedingung nur als Überschrift,
-Knopf „Weiter“; (3) Tafel-Kopf „Punkte für Weiß/Schwarz“, Zeile antippen zeigt Pfeile, Kurstitel bei 390 zweizeilig; ku-pilot1: Merkspruch als Schlusskarte
-(gesprochen), Platz der Leiste bei Fragen leer reservieren (Brett springt nicht). Danach KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
+KU.9 (a) Brett springt nicht (bf7db930) und (b) Merkspruch als Schlusskarte (19b22ced) fertig, ready 19b22ced; Sichttest misst die Brettbreite vor, in und nach der Frage
+(390: 360 px, 412: 382 px, 1280: 645 px, gleich) und prüft die Karte über den Knöpfen (probe-n, probe-e, probe-m, n-turmmatt, hell und dunkel: alles sichtbar).
+Weiter mit KU.9 (c) Wahl je tiefer-Teil merken, dann (d)–(f), danach Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
