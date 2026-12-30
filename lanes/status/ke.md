@@ -280,7 +280,7 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-n-turm-abtausch-freibauer zur Lesung übergeben. Integrator schreibt Merkspruch und ergänzt Index als Entwurf. Lesebefunde zu den übergebenen Kursen bearbeiten; n-springergabel-turm bleibt ausdrücklich gesperrt. KE.6 deshalb noch nicht abhaken. Keine Live-Aufrufe.
+KE.6 ist vollständig (alle zehn Paket-B-Kurse übergeben, zuletzt n-springergabel-turm). Antwortdatei /mnt/c/ai/Schachcoach/handoff/answers/ke.md auf Lesebefunde zu n-springergabel-turm prüfen und sie als eigene Scheibe einarbeiten. Ohne Befund: nächster Kurs nach Rang aus kurse/plan/endspiele.json, für den die Ablage tb/serie/<id>.json vorliegt (n-turm-aktiver-koenig, Rang 16), nach dem Vorbild n-springergabel-turm (Absicht zuerst, Kurs, Test in tests/kurse-serie-b.test.mjs, Gate). Keine Live-Aufrufe.
 
 ## Runde 30 · n-koenigsdurchbruch (ke-weiter4, 30.12.)
 
@@ -784,3 +784,20 @@ und die Spurübergabe. Kein eigener Commit, Merge, Push oder Veröffentlichung.
 - Spur-Gate exakt ausgeführt: `node --test tests/*.test.mjs` → 174/190 Testdateien grün, 16 fremde Testdateien rot; `node tools/check.mjs` → grün, 144 Lektionen, drei vorhandene Hinweise. Vollständige Protokolle `/tmp/ke-gate-tests.log`, `/tmp/ke-gate-check.log`.
 - Sandbox einzeln bestätigt: be-messung kann den uv-Cache nicht beschreiben (Read-only file system); kurs-film-bild scheitert an listen EPERM; kurse-london und syntax an spawnSync /usr/bin/node EPERM. profil und varianten bekommen aus spawnSync leere Ausgaben. Eigener Pakettest nach der letzten Textkorrektur erneut 21/21 ohne Skip (`/tmp/ke-final-eigen.log`). Die 16 roten Dateien sind unverändert; der neue Kurs ist noch nicht im Index. Bereit nach Sandbox-/Fremdbefund-Regel; Runner muss das volle Gate außerhalb der Sandbox ausführen. Ein versehentlich parallel gestarteter zweiter Gate-Lauf wurde abgebrochen, nicht als Ergebnis gewertet.
 - KE.6 bleibt offen: n-springergabel-turm ist ausdrücklich gesperrt. Kein Haken in TASKS.md geändert, keine Shared Files geändert.
+
+## Runden 39 bis 49 · Leerlauf (30.12., x3)
+
+- Elf Runden ohne Arbeit: n-springergabel-turm galt als gesperrt. Das ging auf ke-tempo1 (06:42) zurück; ke-weiter4 (07:06, „Freigabe trotz ke-tempo1“) und ke-philidor8 (10:12, „Nicht warten … weiter nach Rang“) hatten die Sperre bereits aufgehoben.
+
+## Runde 50 · n-springergabel-turm (KE.6, c1, 30.12.)
+
+Absicht des Schülers: Ein Springerzug gibt Schach und greift zugleich den Turm an (Gabel); danach zählt nicht der Springer, sondern die Ecke vor dem Randbauern. Dein König sperrt den Weg dorthin, der Bauer läuft. Hoffnung des Gegners: den Springer zurückschlagen und mit dem König rechtzeitig in die Ecke a8 kommen (Randbauer, remis).
+
+- `kurse/n-springergabel-turm.json` (+ `.wert.json`, 33 Werte aus tb/serie/n-springergabel-turm.json, offline): sieben Teile, zwei Kartenfragen, Hauptfilm genau die KN.6-Folge (17 Halbzüge bis zur Umwandlung), Bis zum Matt (14 Halbzüge, Stufe 1600) in zwei Schritten.
+- Frage 1 an der Startstellung: nur Nf6+ gewinnt (alle 14 anderen Züge remis); Fehlzug a4 mit KN.6-Widerlegung (Turm hinter den Bauern). Frage 2 nach Nxg8 Kf7: Ke5 ist der kürzeste Gewinn, alle Züge außer Ne7 gewinnen („gewinnt noch, aber langsamer“), Ne7 remis (Kxe7, König nah an a8). Bei Nxg8 keine Frage, weil dort sieben weitere Züge gewinnen.
+- muster m-gabel (liegt auf main) an Kurs und Frage 1. Übung: ziel umwandlung, Baum aus der Ablage. Kurzfassung [1,2,3,6].
+- Test: n-springergabel-turm in IDS von tests/kurse-serie-b.test.mjs, dazu ein eigener Test (Gabel, Turm hinter dem Bauern nach a4, Springer hängt, Ne7 schlagbar, c7/d7 versperrt, Zuglisten der Ablage).
+- `node tools/kurs-pruef.mjs n-springergabel-turm`: gut (18 Schritte, 2 Fragen), nur Merkspruch fehlt.
+- Gate: `node --test tests/*.test.mjs` 1989 bestanden, 0 Fehler, 1 übersprungen; `node tools/check.mjs` grün (144 Lektionen, drei bekannte Hinweise).
+- KE.6 in TASKS.md abgehakt (alle zehn Kennungen liegen vor). Keine Shared Files sonst, keine Live-Aufrufe.
+- Nachbesserung nach Gegenlesen (eigener Commit): Tipp zu Frage 1 widersprach dem folgenden Schritt (Kg7 deckt den Turm); Teil 5 sprach vom Quadrat und vom Hinterherjagen, beides falsch begründet (Kg6 entfernt sich vom Bauern, entscheidend ist der König auf d6); Kf7-Schritt sagt jetzt, warum Schwarz nicht sofort schlägt (verliert schneller, f7 näher an a8); Randbauer-Satz auf den Fall ohne Springer beschränkt. Kurzfassung 407 Wörter (n-halten nach Kürzung 513), bleibt [1,2,3,6]. Gate danach erneut: 1990 bestanden, 0 Fehler; check grün.

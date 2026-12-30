@@ -981,7 +981,7 @@ feste Tiefe, Zwischenstand fortsetzbar außerhalb des Repos.
   (d) `stat`: die EPD der Stellen, an denen der Film die Stufen-Tafel zeigen soll (Kernstellung, erste echte Weggabelung, Fallenstellung), damit sf sie zählt;
   (e) `stufe` je Abschnitt der Hauptfolge (Kern 1400; was erst ab 1800 oder 2200 verständlich ist, als Vertiefung vormerken).
 
-- [ ] KE.6 **Serie Endspiele, Paket B (Integrator 30.12. 03:50; ersetzt den Satz „keine Lehrtexte“ für diese Kennungen; läuft neben dem Serienlauf, den der Wecker meldet).** Wortlaut der Aufgabe: KA.5
+- [x] KE.6 **Serie Endspiele, Paket B (Integrator 30.12. 03:50; ersetzt den Satz „keine Lehrtexte“ für diese Kennungen; läuft neben dem Serienlauf, den der Wecker meldet).** Wortlaut der Aufgabe: KA.5
   (Grenzen, Form, Herkunft der Züge, Sprache, Takt) und die Regeln aus `PILOT OK` unter KB.5. Vorbild Satz für Satz: `kurse/n-lucena.json`, `kurse/n-turmmatt.json`, `kurse/n-schluesselfelder.json`
   auf main (von KAI abgenommen); vor dem ersten eigenen Kurs alle drei ganz lesen. Kennungen in dieser Reihenfolge: `n-turm-grundreihenmatt`, `n-fern`, `n-reserve-tempo`, `n-springergabel-turm`,
   `n-turm-hinter-freibauer`, danach `n-turm-spiess`, `n-gedeckter-freibauer`, `n-turm-bauer`, `n-ungleiche-laeufer`, `n-turm-abtausch-freibauer`. Neu nur `kurse/<id>.json`, `.wert.json`,
