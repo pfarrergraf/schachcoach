@@ -1293,8 +1293,13 @@ function kursStart(id,ab=1){start('Meisterkurs',async()=>{const a=alive,[Kl,Ku]=
    tiefer:v=>v===undefined?Promise.race([lernen().then(()=>Ln.kursTiefer(LZ,id)),new Promise(r=>setTimeout(r,1500,null))]).catch(()=>null):lernen().then(()=>{Ln.kursTiefer(LZ,id,v);Ln.speichern(LZ)}).catch(()=>{})},K,{ab});a();ab=1;
   // Vertiefung ausgelassen: „Vertiefung ansehen“ merkt Ja und startet am ersten tiefer-Teil
   const tn=LZ&&Ln.kursTiefer(LZ,id)===false&&Ku.kapitel(K).find(t=>t.tiefer)?.nr;
-  const v=await choose([['Noch einmal','w',1],tn&&['Vertiefung ansehen','t'],['Fertig','x']].filter(Boolean));a();if(v=='x')return tab('lessons');
-  if(v=='t'){Ln.kursTiefer(LZ,id,true);Ln.speichern(LZ);ab=tn}}})}
+  const mu=K.art=='muster'&&(K.geht?.length||K.gehtNicht?.length);
+  const v=await choose([mu&&['Geht das hier?','g',1],['Noch einmal','w',!mu],tn&&['Vertiefung ansehen','t'],['Fertig','x']].filter(Boolean));a();if(v=='x')return tab('lessons');
+  if(v=='t'){Ln.kursTiefer(LZ,id,true);Ln.speichern(LZ);ab=tn}
+  // KU.7b: gemischte Übung „Geht das hier?“; zuletzt falsche Stellen kommen zuerst, das Ergebnis je Stelle steht in LZ (Ln.kursMuster)
+  if(v=='g'){await Promise.race([lernen().catch(()=>{}),wait(1500)]);a();await Kl.uebe({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert,
+    muster:e=>{if(LZ){Ln.kursMuster(LZ,id,e);Ln.speichern(LZ)}}},K,Ku.mischung(K,undefined,Math.random,LZ?Ln.kursMuster(LZ,id):[]));a();$('#title').textContent=K.titel;
+   const u=await choose([['Zurück zum Kurs','w',1],['Fertig','x']]);a();if(u=='x')return tab('lessons');ab=1}}})}
 // KU.7b: Tafel des Statistik-Schritts (Ku.tafel) unter dem Satz; online und am Brett getrennt, je Zug Anteil und Punkte (ohne Punkte die Zahl der Partien)
 function kursTafel(T){const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},pz=x=>Math.round(x*100)+' %',d=el('div','tafel');
  for(const[art,t]of[['online','Online (Lichess-Wertung)'],['brett','Am Brett (Großmeister)']]){const R=T.filter(r=>r.art==art);if(!R.length)continue;const g=el('div','gr');g.append(el('span','',t));

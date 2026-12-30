@@ -80,3 +80,9 @@ test('Kurs: Wahl vor der Vertiefung je Kurs gemerkt, Stand bleibt unberührt; Ne
   bar(){},line(){},tick(){},alive(){},talk:{replaceChildren(){}},hush(){},quiet:()=>Promise.resolve(),input:()=>{const m=Q.get(fen);return m?Promise.resolve({m:new Chess(fen).move(m)}):new Promise(()=>{})},
   stelle:nr=>Ln.kursGesehen(R,E.id,nr),tiefer:v=>Ln.kursTiefer(R,E.id,v)};let kn=[];
  await spiele(ctx,E,{warte:w});assert.equal(Ln.kursTiefer(R,E.id),false);assert.equal(Ln.kursStand(R,E.id,{anzahl:Ku.anzahl(E)}).anteil,1)});
+
+test('Musterübung: Ergebnis je Stelle in stand.ku[id].g, zuletzt falsche kommen zuerst',()=>{const S=Ln.neuerStand();
+ assert.deepEqual(Ln.kursMuster(S,'probe-m'),[]);assert.equal(S.ku,undefined,'Lesen legt nichts an');
+ assert.equal(Ln.kursMuster(S,'probe-m',{id:'probe-m|geht|1',erst:true}),true);assert.equal(Ln.kursMuster(S,'probe-m',{id:'probe-m|nicht|2',erst:false}),false);
+ assert.deepEqual(S.ku['probe-m'].g,{'probe-m|geht|1':1,'probe-m|nicht|2':0});assert.deepEqual(Ln.kursMuster(S,'probe-m'),['probe-m|nicht|2']);
+ Ln.kursMuster(S,'probe-m',{id:'probe-m|nicht|2',erst:true});assert.deepEqual(Ln.kursMuster(S,'probe-m'),[]);assert.equal(Ln.kursStand(S,'probe-m').beantwortet,0,'zählt nicht als Frage des Films')});
