@@ -1,4 +1,57 @@
-# Spur KF – Stand 30.12.2026 (Blob-Prüfung gegen main fest in der Serie; Tonprüfung nach dem Render; Filme von 05:10 sind veraltet)
+# Spur KF – Stand 30.12.2026 (London aus aktuellem main mit Ton fertig; Schlüsselfelder und Lucena als Nächstes)
+
+## Runde x2, 30.12.2026 06:40–06:47: London aus aktuellem main mit Ton neu gerendert
+
+Scheibe: ausschließlich `e-london` quer und hochkant. Renderer unverändert; keine Shared Files geändert.
+`mainstand()` bestätigt vor dem Lauf die Übereinstimmung mit main. Die bisherige Synchronisationsblockade ist behoben.
+
+Aufruf: `/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie e-london`.
+Exit 0, seriell auf Port 8992, CPU/libx264 innerhalb der KAI-Reservierung. Der erste Sandboxversuch scheiterte ausschließlich
+an KAIs schreibgeschützter Sperrdatei; derselbe Lauf wurde anschließend mit genehmigter erweiterter Ausführung erfolgreich ausgeführt.
+Renderprotokoll: `/tmp/kf-london-render.log`. Kein Upload.
+
+Gemeinsame Blob-Hashes beider neuer `.render.json`:
+
+- Kurs: `0356f24a5cebe36b50453478555f907786ecca13`
+- Bewertungen: `a2def06b71680c70c7c58a27a5a864604dd6649b`
+- Merksprüche: `0cb27d74da5c1d6893c7c97781e14a29625e9296`
+- Externer Ton-Index: `8b1ca5aff1b28424d9da6cc4e815ebcf07d02980`
+
+Ablage: `/home/benjamin_graf/.local/share/schachcoach/kurse/film/`.
+
+| Datei | Dauer | Größe | Automatische Tonprüfung | Längste Stille |
+|---|---:|---:|---|---:|
+| `e-london.quer.mp4` | 879,933 s (14:39,9) | 29.037.444 Bytes | grün, 88 gesprochene Szenen | 7,695 s |
+| `e-london.hoch.mp4` | 145,133 s (2:25,1) | 5.043.602 Bytes | grün, 14 gesprochene Szenen | 6,761 s |
+
+Bild- und Tonlänge stimmen jeweils auf 0,001 s überein; keine gesprochene Szene ohne hörbaren Ton. Dies ist der automatische
+ffprobe-/silencedetect-Befund, keine akustische Inhaltsabnahme. Begleitdateien `e-london.{quer,hoch}.{json,render.json}`
+liegen neben den Filmen; Metadaten unter `meta/e-london.{quer,hoch}.{json,txt}`, Filmübersicht wurde durch die Serie erneuert.
+
+Die erste Statistiktafel liegt laut tatsächlicher Filmzeitleiste in **Die Pyramide**, quer ab **75,367 s**, hoch ab **73,367 s**.
+Die Bilder aus `kursbilder()` belegen: quer 11 Bilder mit Musterzeile, alle ausschließlich in **Das griechische Geschenk**;
+hoch keine Musterzeile, weil die Kurzfassung diesen Teil nicht enthält. Quer bleibt unter 16 Minuten, hoch unter drei Minuten.
+
+Sechs neue Standbilder mit `view_image` angesehen: `standbilder/e-london.{quer,hoch}.{frage,statistik,merkspruch}.png`.
+Brett ganz sichtbar, Lehrtext und Tafeln lesbar, Statistik mit Herkunft je Zeile, Frage mit Weiß am Zug und ohne Bewertungsleiste,
+Merkspruch mit Schlussstellung. Beispielpfade:
+`/home/benjamin_graf/.local/share/schachcoach/kurse/film/standbilder/e-london.quer.statistik.png` und
+`/home/benjamin_graf/.local/share/schachcoach/kurse/film/standbilder/e-london.hoch.frage.png`.
+
+Prüfungen:
+
+- Vorgeschriebenes `node --test tests/*.test.mjs` mit erweiterter Ausführung: **1880/1881 grün**, ein fremder
+  Laufzeitfehler in `tests/kg-warnung.test.mjs:61` (langsamste Warnung 338 ms); Log `/tmp/kf-gate-tests-host.log`.
+  Keine Änderung an dieser fremden Datei; kein grünes Gesamtgate behauptet. Runner muss das volle Gate vor Merge fahren.
+- Eigenes Gate `node --test tests/kurs-film*.mjs tests/kurs-seite*.mjs`: **40/40 grün**, nichts übersprungen;
+  `/tmp/kf-own-tests-current.log`.
+- Vorgeschriebenes `node tools/check.mjs`: **grün**, 144 Lektionen, drei bekannte Hinweise;
+  `/tmp/kf-gate-check-host.log` (auch der Sandboxlauf ist grün).
+
+Bereit zur Übergabe gemäß Regel für Befunde außerhalb der Spurgrenzen. `TASKS.md` unverändert (KF.8 ist bereits abgehakt;
+keine Behauptung, dass alle übrigen alten Filme erneuert seien). Noch offen: `n-schluesselfelder` und `n-lucena` aus aktuellem
+Kursstand mit Ton neu rendern, jeweils als eigene Runde. Keine neuen Abhängigkeiten.
+
 
 ## Runde c3, 30.12.2026 ~06:30: Tonprüfung nach dem Render (kf-ton3 Punkt 2)
 
@@ -251,7 +304,7 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-Nach Synchronisierung durch Integrator/Runner zuerst mainstand für e-london, n-schluesselfelder und n-lucena prüfen. Ton für alle drei freigegeben (kf-ton6 / 06:36). Genau die nächste Scheibe e-london quer und hoch mit Ton über kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie e-london rendern; bei fehlendem Schreibrecht auf Standardausgabe --film-dir /tmp/schachcoach-kurse/film verwenden. Blob-Hashes, Tonprüfung, Dauer, erste Statistiktafel und Musterzeile anhand der neuen Dateien belegen. Danach eigene nächste Runde für n-schluesselfelder, dann n-lucena; keine weiteren Kurse beginnen. Annahmeschluss 07:30 laut Antwortdatei. Bisherige sechs externe Marker enthalten keine blobs/pruefung, keine aktuelle Abnahme behaupten.
+Genau nächste Scheibe: n-schluesselfelder quer und hoch mit Ton rendern, vorher mainstand gegen main prüfen (Kurs-Blob 980c15a9). Aufruf: /home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-schluesselfelder. Standardablage ~/.local/share/schachcoach/kurse/film/, bei Schreibschutz --film-dir /tmp/schachcoach-kurse/film. Blob-Hashes, Dauer, Tonprüfung und angesehene Standbilder dokumentieren. Danach eigene Runde für n-lucena (a1636e3e); keine weiteren Kurse beginnen. Annahmeschluss 07:30, Stand spätestens 07:45 festhalten. London aus dieser Runde ist fertig und muss bei unveränderten Eingaben nicht erneut rendern.
 
 ## Runde x1, 30.12.2026: Musterzeile auf den betreffenden Abschnitt begrenzt
 
