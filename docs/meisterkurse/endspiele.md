@@ -1003,3 +1003,34 @@ Ablage. Serienlauf ohne neue Abfrage, zwei Offline-Läufe bytegleich.
 Für Erkundung und Trockenläufe waren rund 150 neue Tablebase-Abfragen
 nötig (einzeln unter `flock`). `kurse/plan/endspiele.json` hat jetzt
 243840 Bytes.
+
+## KN.6: Turm hinter dem Bauern (Rang 37)
+
+`n-turm-bauern-von-hinten` gewinnt, Weiß am Zug. Der Turm auf a1 steht
+schon hinter dem a-Bauern. Laut Tablebase gewinnt in der Ausgangsstellung
+jeder weiße Zug, am schnellsten `Rxa4` (Matt in 19 Halbzügen). Die
+Vorführfolge nimmt `Rxa4` und führt das Turmmatt bis `Rf8#` vor
+(`SERIENPLAN` legt `Rxa4` fest).
+
+Der Fehler kommt erst auf Nebenwegen, auf denen der Turm die a-Linie
+verlassen hat und der Bauer auf a2 steht. Der eingestellte Turm auf b2
+(`Rb1 a3 Rb2? axb2`) und reine Turmmattfehler sind bewusst keine Fragen:
+
+- Nebenweg `Rb1 a3 Rb3 a2`: Nur `Ra3` (zurück hinter den Bauern) und die
+  Schachs `Rh3+`, `Rb7+` gewinnen. Fehler `Kf3` (der König will helfen),
+  Widerlegung `a1=Q`; Dame gegen Turm gewinnt für Schwarz.
+- Nebenweg `Rc1 a3 Kf3 a2`: Der Turm muss auf die Grundreihe (`Ra1`,
+  `Rf1`, `Rg1`, …) oder der König geht nach vorn. Fehler `Rc2`, der
+  Seitenangriff auf a2, hält a1 nicht; Widerlegung `a1=Q`. Auch jeder
+  andere Turmzug auf der c-Linie verliert.
+
+Beide Widerlegungen sind auf einen Halbzug gekürzt (`n: 1`): Die
+Umwandlung zeigt den Gedanken, die Dame-gegen-Turm-Linie gehört nicht
+in diesen Kurs.
+
+Alle Alternativen und besten Antworten liegen mit 184 Stellungsbelegen
+in `serie/n-turm-bauern-von-hinten.933fc0aa.json` in der gemeinsamen
+Ablage. Serienlauf ohne neue Abfrage, zwei Offline-Läufe bytegleich.
+Für Erkundung und Trockenlauf waren 15 neue Tablebase-Abfragen nötig
+(einzeln unter `flock`). `kurse/plan/endspiele.json` hat jetzt 245380
+Bytes.

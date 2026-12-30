@@ -1037,6 +1037,29 @@ test('KN.6 Getrennte Freibauern: greift der König einen Bauern an, läuft der a
  }
 });
 
+test('KN.6 Turm hinter dem Bauern: hat der Turm die a-Linie verlassen, muss er zurück',async t=>{
+ const e=liste.find(e=>e.id==='n-turm-bauern-von-hinten');
+ assert.equal(e.ziel,'gewinn');assert.equal(e.urteil.tb,'win');
+ assert.equal(e.folge[0],'Rxa4');assert.equal(e.ende,'matt');assert.equal(e.bisMatt,undefined);
+ const c=new Chess(e.fen);for(const san of e.folge)c.move(san);assert.ok(c.isCheckmate());
+ assert.deepEqual(e.fehler.map(f=>[f.vor,f.m,f.tb,f.widerlegung,f.ende]),[
+  [['Rb1','a3','Rb3','a2'],'Kf3','loss',['a1=Q'],'tablebase'],
+  [['Rc1','a3','Kf3','a2'],'Rc2','loss',['a1=Q'],'tablebase']]);
+ for(const f of e.fehler){const a=new Chess(e.fen);for(const san of f.vor)a.move(san);assert.equal(epd(a.fen()),epd(f.fen));}
+ let r;try{r=JSON.parse(await fs.readFile(serieDatei(e)));}catch(x){if(x.code!=='ENOENT')throw x;return t.skip('externe Ablage fehlt: '+serieDatei(e));}
+ // In der Ausgangsstellung gewinnt jeder weiße Zug; Rxa4 am schnellsten.
+ const start=r.stellungen[epd(e.fen)].zuege;
+ assert.ok(start.every(z=>z.tb==='loss'));assert.equal(start[0].san,'Rxa4');
+ // Steht der Bauer auf a2, gewinnt neben Schachs nur der Turm hinter dem Bauern; der König kommt zu spät.
+ const z1=r.stellungen[epd(e.fehler[0].fen)].zuege;
+ assert.deepEqual(z1.filter(z=>z.tb==='loss').map(z=>z.san).sort(),['Ra3','Rb7+','Rh3+']);
+ // Der Turm auf der c-Linie muss auf die Grundreihe (oder der Bauer wird später geschlagen); jeder Turmzug
+ // auf der c-Linie, auch der Seitenangriff Rc2, lässt a1=Q zu.
+ const z2=r.stellungen[epd(e.fehler[1].fen)].zuege;
+ assert.ok(['Ra1','Rf1','Rg1'].every(san=>z2.find(z=>z.san===san).tb==='loss'));
+ assert.ok(z2.filter(z=>/^Rc[2-8]$/.test(z.san)).every(z=>z.tb==='win'));
+});
+
 test('KN.1 --liste: Rang nach Lerngewinn, Gleichstand nach Kennung, Pilotrang als Schranke',()=>{
  const e=(id,h)=>({id,lerngewinn:{haeufig:h,verlust:0.5,uebertragbar:1,geschaetzt:true}});
  const l=ordne([e('n-b',0.1),e('n-c',0.2),e('n-a',0.1)]);
