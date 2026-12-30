@@ -33,9 +33,9 @@
       "Ra1": "Auch von hinten hält dein Turm remis, doch die Schranke auf der sechsten Reihe ist leichter zu führen.",
       "Ra2": "Auf a2 bleibt das Remis erhalten; dein König versperrt dem Bauern weiter den Weg.",
       "Rb3": "Von b3 kannst du die sechste Reihe später noch sperren; dein König bleibt vor dem Bauern.",
-      "Rc3": "Auch c3 hält remis, weil dein König den Bauern auf der e-Linie weiter aufhält.",
+      "Rc3": "Von c3 sperrt dein Turm die c-Linie, dort kommt der weiße König nicht hin. Dein König bleibt vor dem Bauern, das hält remis.",
       "Re3": "Der Turm greift den Bauern auf e5 an und hält hier ebenfalls remis.",
-      "Rf3": "Auch von f3 hältst du remis; die sechste Reihe kannst du später noch sperren.",
+      "Rf3": "Von f3 sperrt dein Turm die f-Linie, und dein König bleibt vor dem Bauern. Das hält remis.",
       "Rg3": "Nach g3 bleibt es remis, doch dein Turm hält den weißen König noch nicht fern.",
       "Ra4": "Die vierte Reihe reicht hier noch zum Remis; auf der sechsten sperrst du den König sofort aus.",
       "Ra5+": "Das Schach hält ebenfalls remis, aber die Sperre auf der sechsten Reihe gelingt ohne Schach.",
@@ -67,7 +67,7 @@
     {
      "q": "Der Bauer steht auf e6 und versperrt seinem König den Weg. Wohin gehört dein Turm jetzt?",
      "m": "Ra1",
-     "t": "Nach a1, weit hinter den weißen König. Von dort drohen Schachs auf der ersten Reihe. So hältst du remis.",
+     "t": "Nach a1, weit hinter den weißen König. Von dort drohen Schachs von hinten. So hältst du remis.",
      "h": "Hinter dem weißen König ist Platz für deinen Turm.",
      "ok": {
       "Ra2": "Auch auf a2 hältst du remis: Dein Turm steht weit genug hinten für Schachs.",
@@ -90,7 +90,7 @@
     },
     [
      "Kd6",
-     "Weiß rückt mit dem König nach d6. Sein Bauer auf e6 schützt ihn nicht vor Schachs von hinten.",
+     "Weiß rückt mit dem König nach d6. Jetzt droht Matt mit dem Turm auf h8.",
      {
       "h": "T"
      }
@@ -101,12 +101,12 @@
    "k": "Schachs von hinten",
    "z": [
     {
-     "q": "Der weiße König kommt nach d6. Wie verhinderst du den nächsten Bauernschritt?",
+     "q": "Weiß droht Matt auf h8. Wie kommst du ihm zuvor?",
      "m": "Rd1+",
-     "t": "Schach von hinten. Der König muss ausweichen und kann den Bauern nicht vorschieben. Das hält remis.",
+     "t": "Schach von hinten. Der König muss erst ausweichen, für das Matt bleibt keine Zeit. Das hält remis.",
      "h": "Greif den König entlang seiner Linie an.",
      "ok": {
-      "Ra6+": "Auch das Schach von der Seite hält remis, weil der König seinen Bauern nicht sofort weiterführen kann."
+      "Ra6+": "Das Schach von der Seite wehrt das Matt ebenso ab: Der König muss erst ausweichen. Das hält remis."
      },
      "w": {
       "Kf8": [
@@ -114,7 +114,7 @@
        "e7+ Ke8 Rh8+ Kf7"
       ]
      },
-     "sonst": "Das verliert: Ohne rechtzeitiges Schach kann Weiß den Bauern weiter nach vorn bringen.",
+     "sonst": "Das verliert: Ohne Schach kommt Weiß zum Zug, und das Turmschach auf h8 oder der Bauer entscheidet.",
      "hk": "T",
      "karte": true
     },

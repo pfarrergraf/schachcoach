@@ -1,11 +1,11 @@
 {
   "lane": "ke",
-  "ready": "0246f3571f9cfb8da2f98d83182820be10b2e3a2",
+  "ready": "45cfdb4d40ea608da73852d401047814c071954d",
   "done": false,
   "waits_on": [],
   "questions": [],
   "wiring": [
-    "n-springergabel-turm (0246f3571f), keine Shared Files außer dem KE.6-Haken in TASKS.md: kurse/n-springergabel-turm.json + .wert.json, tests/kurse-serie-b.test.mjs (IDS + eigener Test). Integrator: kurse/index.json als Entwurf (node tools/kurs-pruef.mjs n-springergabel-turm --index); Merkspruch n-springergabel-turm fehlt noch in kurse/merksprueche.json (Spruch-Paket).",
+    "n-springergabel-turm (0246f3571f + 45cfdb4d40), keine Shared Files außer dem KE.6-Haken in TASKS.md: kurse/n-springergabel-turm.json + .wert.json, tests/kurse-serie-b.test.mjs (IDS + eigener Test). Integrator: kurse/index.json als Entwurf (node tools/kurs-pruef.mjs n-springergabel-turm --index); Merkspruch n-springergabel-turm fehlt noch in kurse/merksprueche.json (Spruch-Paket).",
     "n-halten (d73c4960, 030b6311), keine Shared Files: kurse/n-halten.json + .wert.json; tests/kurse-serie-b.test.mjs hat jetzt einen Zweig für Kurse mit ziel remis (w verliert, jeder haltende Zug in ok, Hauptfilm endet remis); bitte nicht als Ballast entfernen. Tablebase-Belege der Abweichung 'Gerade zurück' in ~/.local/share/schachcoach/kurse/tb/zusatz/n-halten.json. Integrator: kurse/index.json n-halten als Entwurf (node tools/kurs-pruef.mjs n-halten --index). Keine Szene: Philidors Dritte-Reihe-Verteidigung ist ein Turmendspiel, kein anderer Beleg.",
     "Paket B berichtigt (ke-lesB1, ke-gegenB1): kurse/n-damenmatt.json, kurse/n-sechste.json (+ .wert.json, neuer Teil 'Am Rand'), tests/kurse-serie-b.test.mjs, neu tests/kurse-serie-b-zusatz.mjs (Erzeuger der Zusatz-Belege, nicht im Gate). Keine Shared Files. n-sechste hat keinen muster-Verweis mehr; Tablebase-Belege für den Rand-Teil in ~/.local/share/schachcoach/kurse/tb/zusatz/n-sechste.json (Test liest sie mit). KE.6 bleibt offen (10 Kurse).",
     "Integrator: kurse/index.json n-damenmatt und n-sechste als Entwurf (node tools/kurs-pruef.mjs alle --index); Merksprüche stehen schon auf main.",
@@ -34,10 +34,10 @@
     "KE.6 n-ungleiche-laeufer fertig: kurse/n-ungleiche-laeufer.json + .wert.json und tests/kurse-serie-b.test.mjs; sechs Teile, 15 Schritte, zwei Kartenfragen, 29 Offline-Stellungswerte, kompletter Baum mit 36 Verteidigungsstellungen. Integrator: genau einen Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md schreiben und kurse/index.json als Entwurf ergänzen (je ein Eintrag), danach Texte nachvertonen. Keine Shared Files geändert, kein Verweis auf fehlende m-festung/m-blockade. Eigene 20/20 ohne Skip und im Gesamtgate grün; check grün. Gesamtgate 175/190 Dateien, dieselben 15 fremden roten Dateien wie Runde 36, gegenüber main unverändert. Separate Probe bestätigt spawnSync EPERM; Browser 8995 zweimal listen EPERM. Details und Logs im Status Runde 37; bereit nach Sandbox-/Fremdbefund-Regel. Runner bitte volles Gate und Browser außerhalb der Sandbox bestätigen.",
     "KE.6 n-turm-abtausch-freibauer fertig: kurse/n-turm-abtausch-freibauer.json + .wert.json, Paket-B-Test erweitert. 13 Schritte, 2 Kartenfragen, 28 Tablebase-Werte, kompletter Baum (188 Stellungen), keine Shared Files. Integrator: Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md schreiben (ein Eintrag), dann kurse/index.json als Entwurf ergänzen (ein Eintrag). Eigene Tests 21/21 ohne Skip; check grün. Volles Gate 174/190 Testdateien, 16 fremde rote Dateien; Sandboxfehler uv-Cache read-only, listen EPERM und spawnSync EPERM einzeln bestätigt, Details/Logs im Status. Browser auf 8995 zweimal Socket-EPERM. Runner prüft außerhalb der Sandbox. KE.6 bleibt wegen gesperrtem n-springergabel-turm offen."
   ],
-  "next": "Antwortdatei /mnt/c/ai/Schachcoach/handoff/answers/ke.md auf Lesebefunde zu n-springergabel-turm prüfen und als eigene Scheibe einarbeiten. Ohne Befund: KE.6 ist vollständig; nach ke-philidor8 ('weiter nach Rang') den nächsten Kurs aus kurse/plan/endspiele.json bauen, für den tb/serie/<id>.json offline vorliegt: n-turm-aktiver-koenig (Rang 16), dann n-turm-abschneiden (17), n-turm-siebte-reihe (19). Vorbild n-springergabel-turm: Absicht zuerst in den Status, Kurs + .wert.json aus der Ablage, Fragen nur an Stellungen mit klarer Zugliste (alle Gewinnzüge in ok oder 'gewinnt noch'), Test in tests/kurse-serie-b.test.mjs, Gate. Keine Live-Aufrufe.",
+  "next": "Antwortdatei /mnt/c/ai/Schachcoach/handoff/answers/ke.md auf Lesebefunde zu n-springergabel-turm prüfen und als eigene Scheibe einarbeiten. Ohne Befund: KE.6 ist vollständig; nach ke-philidor8 ('weiter nach Rang') den nächsten Kurs aus kurse/plan/endspiele.json bauen, für den tb/serie/<id>.json offline vorliegt: n-turm-aktiver-koenig (Rang 16), dann n-turm-abschneiden (17), n-turm-siebte-reihe (19). Vor dem Bau prüfen, dass die Kennung nicht in der LISTE von tests/kurse-serie-a.test.mjs oder bei einer anderen Spur steht (n-randbauer gehört zu Serie A, überspringen). Vorbild n-springergabel-turm: Absicht zuerst in den Status, Kurs + .wert.json aus der Ablage, Fragen nur an Stellungen mit klarer Zugliste (alle Gewinnzüge in ok oder 'gewinnt noch'), Test in tests/kurse-serie-b.test.mjs, Gate. Keine Live-Aufrufe.",
   "round": {
-    "turns": 30,
-    "minutes": 25,
+    "turns": 40,
+    "minutes": 35,
     "account": "c1"
   }
 }
