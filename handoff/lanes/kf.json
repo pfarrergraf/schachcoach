@@ -6,13 +6,13 @@
   "wiring": [
     "KU/Integrator (kurse.js, Shared): Statistik-Schritt soll optional stufen:['1400','2000','GM'] tragen dürfen (Prüfung Zeile ~192 lässt nur stat,text,muster zu) und bilder() reicht es als statStufen durch. tools/kurs-film.mjs nimmt dann diese höchstens drei Stufen, sonst 1400/2000/GM. Etwa 2 Zeilen.",
     "KU/Integrator: tools/kurs-pruef.mjs --index soll je Eintrag die optionalen Felder stufe (K.stufe) und merkspruch (Text aus kurse/merksprueche.json über K.merksatz) schreiben. kurse-seite.js liest sie und kommt ohne sie aus. Etwa 2 Zeilen.",
-    "Integrator (TASKS.md, 1 Zeichen): KF.8 auf [ ] zurücksetzen, wie der Orchestrator in kf-london5 verlangt. Die Filme von 05:10 stammen aus alten Kursständen (e-london 83f0274a statt 0356f24a, ebenso n-lucena, m-griechisches-geschenk und n-schluesselfelder; Tabelle in lanes/status/kf.md). Die Spur darf nur [ ] → [x] setzen. Wieder abhaken, sobald die Serie aus main gerendert hat."
+    "Runner/Integrator: Gesamtgate 1880/1881; fremder Laufzeitfehler tests/kg-warnung.test.mjs:61 (langsamste Warnung 338 ms), /tmp/kf-gate-tests-host.log. KF-Gate 40/40 und node tools/check.mjs grün. Vor Merge volles Gate erneut ausführen; keine fremden Dateien geändert."
   ],
   "questions": [],
-  "next": "KF.8 / kf-ton4: e-london mit Ton quer und hoch rendern. KAI hat in der Antwortdatei am 30.12. um 05:49 den vollständigen Stimme-B-Export (268 Clips, Kursblob 0356f24a) freigegeben. Zuerst Antwortdatei erneut auf neue Freigaben prüfen, dann Kurs-, Bewertungs- und Merkspruchdateien gegen main vergleichen (die feste mainstand-Prüfung ist vorhanden). Lauf: /home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf --nicht-warten -- node tools/kurs-film.mjs --serie e-london > /tmp/kf-london-ton.out 2> /tmp/kf-london-ton.err. Danach Blob-Hashes, Dauer und pruefung aus render.json, erste Statistiktafel (soll erst in Die Pyramide liegen), Musterzeile nur im Geschenk-Teil und Standbilder im Status belegen. n-schluesselfelder erst nach ausdrücklicher Tonfreigabe rendern; n-damenmatt/n-sechste sind im aktuellen Index noch nicht enthalten. Die drei Vorschaupakete aus dieser Runde nach den zugehörigen Neurendern mit den neuen Zeitleisten erneut erzeugen (--vorschaubild).",
+  "next": "Genau nächste Scheibe: n-schluesselfelder quer und hoch mit Ton rendern, vorher mainstand gegen main prüfen (Kurs-Blob 980c15a9). Aufruf: /home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-schluesselfelder. Standardablage ~/.local/share/schachcoach/kurse/film/, bei Schreibschutz --film-dir /tmp/schachcoach-kurse/film. Blob-Hashes, Dauer, Tonprüfung und angesehene Standbilder dokumentieren. Danach eigene Runde für n-lucena (a1636e3e); keine weiteren Kurse beginnen. Annahmeschluss 07:30, Stand spätestens 07:45 festhalten. London aus dieser Runde ist fertig und muss bei unveränderten Eingaben nicht erneut rendern.",
   "round": {
     "turns": 1,
-    "minutes": 20,
+    "minutes": 7,
     "account": "x2"
   }
 }
