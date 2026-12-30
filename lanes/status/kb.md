@@ -220,10 +220,15 @@ statt sich mit h5 jagen zu lassen.
    (zu früh, t0 < 120), siehe Tafeln.
 3. „Der Läufer kommt vor e6 heraus“: 3.e5, q 3…Lf5 (Kernidee). Gegenzug c5 als ok mit Warum (auch gut, 32 % auf 1400).
 4. „Weiß tauscht den Läufer“: 4.Sf3 e6 5.Ld3, q 5…Lxd3 (der gute weiße Läufer verschwindet), 6.Dxd3.
-5. „Der Hebel gegen die Kette“: q 6…Da5+ oder gleich 7…c5 (Plan: die Basis d4 angreifen); 8.0-0 Sd7 9.dxc5 Se7.
+5. „Der Hebel gegen die Kette“: 6…Da5+ als Schritt (Satz: Schach, Weiß muss den Springer nach d2 stellen), 7.Sbd2, dann
+   q 7…c5 (m; Plan: die Basis d4 angreifen). Stockfish-Bester dort ist Da6 (c5 verliert 1,9): Da6 als ok mit Warum (bietet
+   den Damentausch an, ohne den hellen Läufer fehlt Weiß dann der Angriff). 8.0-0 Sd7 9.dxc5 Se7.
 6. „Den Bauern zurückholen“: 10.Sb3 Da4 11.Sbd4 Sg6 12.b3 Da5 13.c3, q 13…Sxc5; 14.De2 Se4 15.h4, q 15…h5 (h4–h5 aufhalten).
-7. „Das Feld e4“: 16.Sg5 Sxc3 17.Dc2 Se4 18.Sxe4, **Frage 2 aus dem Plan**: q 18…dxe4 (m, +0,42), Fehlzug Db6?? (w, Tiefe 26
-   +4,93, Widerlegung Sxe6 Dxe6 Sg5 …: Opfer auf e6, die Dame wird vertrieben, Weiß greift an). 19.Dxe4 Da6 20.a4 Tc8.
+7. „Das Feld e4“: 16.Sg5, q 16…Sxc3 (m, der Bauer c3 hängt; Stockfish-Bester Td8, Sxc3 verliert 1,1 → Td8 als ok mit Warum)
+   17.Dc2 Se4 18.Sxe4 dxe4 19.Dxe4 Da6 20.a4 Tc8. **Plan-Frage 2 (18…dxe4, Fehlzug Db6??) NICHT als Frage**: 18…dxe4 ist ein
+   Pflicht-Rückschlag (sonst fehlt eine Figur), Db6 ist nur „zweitbester“, weil alles andere eine Figur verliert – keine
+   verlockende Fehlantwort. dxe4 nur als Schritt. Alternative Kernfrage, falls 16…Sxc3 nicht trägt: 14…Se4 (Stockfish-Bester
+   Dxc3, Verlust 2,6) – in R2 mit Stockfish Tiefe 26 entscheiden.
 8.–9. Stockfish-Strecke ab Zug 21 in drei Etappen, je ein Gedanke: (a) 21.Lg5 Le7 22.Lxe7 Sxe7 23.Td1 0-0 – Läufer
    tauschen, König in Sicherheit; (b) 24.Df3 g6 25.Sb5 Sd5 26.Td3 Da5 27.Sd6 Tc3 – Springer nach d5, Turm auf die offene
    c-Linie; (c) 28.Txc3 Sxc3 29.De3 Db4 30.g3 b6 – der Springer auf c3 bindet Weiß, b6 sichert c5.
@@ -234,9 +239,12 @@ statt sich mit h5 jagen zu lassen.
 11. „Was du mitnimmst“ (drei Vertiefungen nennen, Schlusssatz, der im Kopf bleibt; kein Wort über Film/App/Buch).
 
 **Vertiefungen (`tiefer:true`, `art:'abweichung'`)**: (A) „Der Abtausch auf d5“: 3.exd5 cxd5 4.Sc3 Sf6 5.Sf3 Sc6 6.Lb5 Lg4
-7.h3, **Frage 1 aus dem Plan** q 7…Lxf3 (m, −0,02), Fehlzug Lh5?? (w, +1,75, 40 % von n 198 in human.json; Widerlegung g4 Lg6
-Se5 …: der Läufer wird abgeschnitten, c6 hängt), ok Ld7 (2,1) und Lf5 (2,8) mit Warum. Das ist zugleich die Falle `meiden`
-(`fuer:'w'`, setzender Zug h3 `gesund`: −0,02, besterAnderer 0-0). Partiebezug hier: Carlsen gegen Rapport, FIDE-Schnellschach-
+7.h3, **Frage 1 aus dem Plan** q 7…Lxf3 (m, −0,02), Fehlzug Lh5?? (w, +1,75; Widerlegung g4 Lg6 Se5 …: der Läufer wird
+abgeschnitten, c6 hängt), ok Ld7 (2,1) und Lf5 (2,8) mit Warum. **Falle `meiden` als eigener Teil** direkt danach (der Test
+der Vorlage verlangt je einen Teil `art:'falle'` für `fuer` 'b' und 'w', Fehlzug = `plan.fallen[].fehler`, Stellung =
+`gestellt.epd`): „Der Läufer läuft nach h5“, `art:'falle'`, `fuer:'w'`, `gesund:true` (h3 −0,02, besterAnderer 0-0),
+`haeufig` {n 198, anteil 0.40, stufe '1400'} aus human.json, `verteidigung` {s 'Bxf3', t 'Richtig ist …'}, s ab Startstellung
+wie „Der Springer nach g4“ in e-italienisch. Partiebezug in (A): Carlsen gegen Rapport, FIDE-Schnellschach-
 WM der Mannschaften, Almaty 2024, 0-1 (Abtausch mit 4.Ld3, Schwarz spielt den Hebel e5). (B) „Der Springer nach f3“
 (2.Sf3, 33 % auf 1400): d5 exd5 cxd5 d4 Sc6 Lb5 Sf6 0-0 Lg4 h3 Lxf3 Dxf3 – dasselbe Motiv wie in (A), darum kurz.
 (C) „Der Läufer nach c4“ (2.Lc4, 10 %): d5 exd5 cxd5 Lb3 Sf6 Sf3 Lg4 0-0 Sc6 h3 Lh5 d4 (Lh5 hier ohne g4-Problem, weil Weiß
@@ -250,10 +258,12 @@ der Teil zeigt dann den Weg dahin. Musterverweise (m-f7-f2, m-opfer-e6-f7) **nic
 **Tafeln (höchstens zwei, erste t0 ≥ 120 s)**: (1) nach 1.e4 c6, in Vertiefung (B) oder später: Weiß im 2. Zug auf 1400 d4 39 %,
 Sf3 32 % (n 7556), bei GM d4 76 % (n 1050) – Pointe: je stärker, desto öfter d4; Vereinsspieler weichen fast jedes dritte Mal
 mit dem Springer aus. (2) nach 3.e5: Lf5 58 % auf 1400 (n 1579), c5 32 % – Pointe: beide Antworten sind gesund, die Mehrheit
-nimmt den Läufer heraus. Alternativ (2) nach 3…Lf5: auf 1400 meist Sf3 (36 %, n 918), ab 2200 meist h4 (2500+: 41 %) –
-nur, wenn ein Satz sagen darf, dass h4 hier nicht behandelt wird (sonst weglassen).
+nimmt den Läufer heraus. (Keine Tafel zu h4 nach 3…Lf5: ein Satz „wird hier nicht behandelt“ wäre ein Satz über den Kurs selbst.)
 
-**Übungen (2)**: ab Planstellung nach 20…Tc8 und nach 30…b6, `seite:'b'`, `ziel:'remis'`, `zuege:15` (wie e-italienisch).
+**Übungen (2)**: `kurse.js:262` verlangt, dass `seite` am Zug ist → Schwarz am Zug: (1) Planstellung nach 20.a4 (vor Tc8),
+`ziel:'remis'`, `zuege:15`, Wert |cp| < 60; (2) Falle nach 6.Sxf7 (Schwarz am Zug, Kxf7 gewinnt eine Figur), Wert aus Sicht
+Schwarz ≥ 150, wie die zweite Übung in e-italienisch (Test dort: `w(falle)>=150`, Vorzeichen für seite 'b' umdrehen). Beide
+Stellungen müssen im Kurs vorkommen (Test: `P.some(b=>epd==…)`).
 
 **Takt je Runde (ein Teil)**: R1 Gerüst `kurse/e-caro-kann.json` mit Teilen 1–4 + Test `tests/kurse-serie-e-caro-kann.test.mjs`
 (Vorlage e-italienisch, `b.frage.seite` = 'b', Hinweisfilter „kein Verweis auf ein Muster“); R2 Teile 5–7; R3 Etappen 8–9
