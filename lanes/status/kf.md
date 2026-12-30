@@ -27,20 +27,18 @@ Kern quer je unter acht Minuten (bei Endspielen erwartet, CLI meldet es als Hinw
 
 **Prüfung:** `node --test tests/kurs-film*.test.mjs tests/kurs-seite*.test.mjs` **32/32 grün**; `node tools/check.mjs` grün (144 Lektionen, drei bestehende Gambit-Hinweise); `git diff --check` sauber.
 
-### e-london als Probe aus dem Stand `57bacaa0` (kb, noch nicht auf main)
+### e-london aus main (kb `6aab4ee9`, Abweichungen als Vertiefung)
 
-Gerendert aus einer Kopie unter `/tmp/kf-london57` (Werkzeug dieses Zweigs, nur `kurse/e-london.json`, `e-london.wert.json` und `merksprueche.json` aus `57bacaa0`; nichts davon im Zweig). Nach dem Merge von kb nur neu rendern, wenn sich die Kursdatei geändert hat.
+Zuerst als Probe aus `57bacaa0` gerendert (quer 18:01, über der Grenze; an kb gemeldet). Inzwischen lag kb `6aab4ee9` auf main: main hereingeholt (`53fda1e`), neu gerendert über `kai gpu run` (wartete etwa 25 Minuten auf das Kanzelclips-Gate).
 
 | Film | Dauer | Bytes | Fragen |
 | --- | ---: | ---: | ---: |
-| `e-london.quer.mp4` (Kern) | 1080,7 s (**18:01**) | 20.190.582 | 12 |
+| `e-london.quer.mp4` (Kern) | 903,7 s (**15:04**, Grenze 16:00) | 16.714.704 | 9 |
 | `e-london.hoch.mp4` (kurzfassung 1,2,4) | 154,4 s (2:34) | 3.067.743 | – |
 
-Metadaten `meta/e-london.<quer|hoch>.{json,txt}` jetzt vorhanden (Merkspruch da). **Standbilder (angesehen):** quer Frage („Welcher Läufer kommt … heraus?“, „Schwarz: Springer nach f6“ als blauer Pfeil, ohne Leiste), quer und hoch Statistik (drei Zeilen 1400 / 2000 / Großmeister mit Herkunft, Farbfelder und Pfeile d5 kräftig, g6 und e6 blass, „Weiß holt … %“, beim Großmeister unter 100 Partien je Zug ohne Quote), hoch Merkspruch („Läufer raus, Pyramide bauen, dann alle Figuren zum König.“ unter dem Schlussbrett). Nichts abgeschnitten.
+Quer mit vier Tafeln „Vertiefung für Stufe …“ und Merkspruch. Metadaten `meta/e-london.<quer|hoch>.{json,txt}`. **Standbilder (angesehen):** quer Einstieg (Schlussstellung der WM-Partie, Leiste +#8), Frage („Welcher Läufer …?“, blauer Pfeil g8–f6, ohne Leiste, „Weiß am Zug“), Auflösung (grüner Pfeil c1–f4, „Weiß: Läufer nach f4“), Merkspruch neben dem Mattbild; quer und hoch Statistik (drei Zeilen 1400 / 2000 / Großmeister mit Herkunft, Farbfelder, Pfeile d5 kräftig, g6/e6 blass, „Weiß holt … %“); hoch Merkspruch unter dem Schlussbrett. Nichts abgeschnitten.
 
-**An kb (über Integrator): e-london quer 18:01, Grenze 16:00** (Hauptfilm plus beide Fallen, kf-laenge1). Es fehlen gut zwei Minuten. Dauer je Teil (Sekunden): Aufgegeben 22 · Der Läufer zuerst 56 · Gegen den Bauern auf g6 43 · Die Pyramide 74 · Schwarz will deinen Läufer tauschen 105 · Das griechische Geschenk 95 · Der Läufer auf f5 56 · Der vergiftete Läufer 68 · Das Zentrum hält 68 · Läufer und Springer werden aktiv 79 · Alle Figuren ins Spiel 69 · Die Mitte bricht auf 100 · Der Wendepunkt 56 (+2 Vertiefung) · Die Verwertung 85 · Was droht 30 · Die beste Verteidigung 42 · Was du mitnimmst 30 (+3 Merkspruch). Vorschlag: einen Nebenteil (z. B. „Gegen den Bauern auf g6“ oder „Der Läufer auf f5“) auf `tiefer:true` setzen und „Schwarz will deinen Läufer tauschen“ / „Die Mitte bricht auf“ um je einen Schritt kürzen.
-
-Nebenbei: Bei Schritten ohne eigenes Muster zeigt die Musterzeile das Kursmuster („Muster: Das griechische Geschenk“ schon beim zweiten Zug). So in KF.6 abgenommen; falls störend, nur Schritte mit eigenem Muster beschriften.
+Nebenbei: Bei Schritten ohne eigenes Muster zeigt die Musterzeile das Kursmuster („Muster: Das griechische Geschenk“ schon beim Einstieg und beim zweiten Zug). So in KF.6 abgenommen; falls störend, nur Schritte mit eigenem Muster beschriften.
 
 ## Vorrunde: Statistiktafel, 16 Minuten, zügige Folgen (kf-stat1, kf-laenge1)
 
@@ -151,4 +149,4 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-KF.1–KF.7 abgehakt. Offen sind nur noch Filme, die auf Kurse anderer Spuren warten: (1) `m-griechisches-geschenk` quer und hochkant, sobald ka seine Nachbesserung auf main hat (`kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-griechisches-geschenk --stumm`); (2) e-london neu rendern, wenn kb gemergt hat und sich `kurse/e-london.json` gegenüber `57bacaa0` geändert hat (`git diff 57bacaa0 main -- kurse/e-london.json`), dann `--serie e-london --stumm`. Danach Standbilder ansehen, Tabelle hier ergänzen.
+KF.1–KF.7 abgehakt; Endspiele und e-london gerendert. Offen: `m-griechisches-geschenk` quer und hochkant, sobald ka seine Nachbesserung auf main hat (`kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-griechisches-geschenk --stumm`), dann Standbilder ansehen und Tabelle hier ergänzen. Ändert sich eine Kursdatei später (Endspiel-Nacharbeit „Bis zum Matt“, e-london), genügt derselbe Aufruf mit der Kennung.
