@@ -12,6 +12,7 @@ Genau eine Scheibe: n-schluesselfelder quer und hochkant mit Ton aus dem aktuell
 - Angesehene Standbilder: `standbilder/n-schluesselfelder.quer.frage.png` (Frage „Bauer oder König: Was ziehst du zuerst?“, Brett und Text lesbar, keine Musterzeile) und `standbilder/n-schluesselfelder.hoch.einstieg.png` (Einstiegstext vollständig, nicht abgeschnitten; schmale Bewertungsleiste zeigt nur „#“, siehe kf-film8 Punkt 1).
 - Nicht geprüft: Satzanfang gegen Zug an einzelnen Stellen von Hand; belegt ist nur die Werkzeugprüfung (jede gesprochene Szene hat Ton, Ton- gleich Bildlänge).
 - n-lucena in dieser Runde nicht gerendert (eigene Runde laut Plan).
+- Spur-Gate auf 6f6d6d76: `node --test tests/*.test.mjs` **1890/1890 grün** (Log `/tmp/kf-gate-tests-c3.log`), `node tools/check.mjs` Exit 0 (`/tmp/kf-gate-check-c3.log`).
 
 
 ## Runde x2, 30.12.2026 06:40–06:47: London aus aktuellem main mit Ton neu gerendert
