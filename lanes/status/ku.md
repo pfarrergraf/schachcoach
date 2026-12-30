@@ -139,6 +139,7 @@ Stand 30.12.2026 04:05 (Konto c1).
 
 ## Nächster Schritt
 
-KU.9 (a) Brett springt nicht (bf7db930) und (b) Merkspruch als Schlusskarte (19b22ced) fertig, ready c96cd8c3 (dazu: Merkspruch nie gekürzt, Leistenplatz schon beim Kursstart); Sichttest misst die Brettbreite vor, in und nach der Frage
-(390: 360 px, 412: 382 px, 1280: 645 px, gleich) und prüft die Karte über den Knöpfen (probe-n, probe-e, probe-m, n-turmmatt, hell und dunkel: alles sichtbar).
-Weiter mit KU.9 (c) Wahl je tiefer-Teil merken, dann (d)–(f), danach Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
+KU.9 (c) Wahl vor einer Vertiefung je Teil fertig, ready e5e213a4: lernen.js kursTiefer(stand,id,nr,wahl?) mit stand.ku[id].tiefer = {nr: bool} (alte Form true/false wird gelesen),
+Frage vor jedem tiefer-Teil ohne gemerkte Wahl, „Vertiefung ansehen“ startet am ersten ausgelassenen Teil. Tests: kurse-lauf/kurse-karten 769 grün, check ok; Sichttest probe-e mit eigenem
+Besuch „Nein“ → Schlusskarte mit „Vertiefung ansehen“ → Teil läuft → Knopf weg (390 hell, 1280 dunkel, alles sichtbar).
+Weiter mit KU.9 (d)–(f), dazu ku-ton2 und ku-strich1, dann Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
