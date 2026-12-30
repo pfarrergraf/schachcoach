@@ -1,6 +1,6 @@
 {
  "lane": "ku",
- "ready": "954dfa15",
+ "ready": "15cb3d9d",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -40,9 +40,9 @@
   "voice.js (Spur st/Integrator), ku-ton8 (2): VORLADEN des Kurstons ist Teil des Auftrags und fehlt auf beiden Adressen (app.js:1290 preload('kurs-'+id) sucht nur im Hauptindex, tools/pakete.mjs überspringt kurs-, kursTon holt nur die Indizes; offline liegt nur Gesprochenes vor). Lösung nur in voice.js, ca. 1 Zeile: in kursTon bei opt.on für jedes gefundene {b,x} und jedes p aus x.packs pack(b+p) aufrufen. Dazu 1 Kommentarzeile bei KURSTON: 'Umzug: absolute Adresse mit / am Ende, zugleich KT in sw.js gleich setzen (tests/kurse-ton-adresse.test.mjs prüft es), Server mit Access-Control-Allow-Origin.' Laden, Offline-Speicher (sw.js KT, in 9dc1c4ff) und Fehlerfall brauchen in voice.js nichts."
  ],
  "questions": [],
- "next": "KU.7b wie im Statusbericht 'Nächster Schritt': Kennzeichen einer Falle im Abspieler aus b.falle (fuer, gesund; SAETZE-Vorlage einmal je Teil wie kennst in spiele, nicht an einer Frage), Test in tests/kurse-lauf.test.mjs mit probe-e; dann (3) Eröffnungen aus in als Link/Text über ctx.verweis, erst dann KU.7 - [x]. Laufend: kurse/index.json und kurse/merksprueche.json pflegen (alle --index → entwurf, nach Gegenlesung --frei=<id>).",
+ "next": "KU.7b (3) wie im Statusbericht 'Nächster Schritt': im Musterkurs die Eröffnungen aus in als Link (Kurs im Index, ctx.verweis) oder Text (planNamen) am ersten Bild oder auf der Schlusskarte, Test in tests/kurse-lauf.test.mjs mit probe-m; dann KU.7 - [x]. Falle-Kennzeichen ist erledigt (661b5c10, falleSaetze in kurse-lauf.js). Laufend: kurse/index.json und kurse/merksprueche.json pflegen (alle --index → entwurf, nach Gegenlesung --frei=<id>).",
  "round": {
-  "turns": 20,
+  "turns": 22,
   "minutes": 20,
   "account": "c1"
  }
