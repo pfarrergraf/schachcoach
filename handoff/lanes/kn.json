@@ -1,6 +1,6 @@
 {
   "lane": "kn",
-  "ready": "4d97f84cd6e8adb02745480d59d993018e989637",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -9,10 +9,10 @@
     "mu: Patt als Rettung und Unterverwandlung haben in kurse/plan/muster.json keine Kennung (betrifft u. a. n-saavedra, n-rasender-turm, n-matt-statt-patt)."
   ],
   "questions": [],
-  "next": "Zuerst die 15 Einträge, deren Ziel der Tablebase widerspricht (Liste in lanes/status/kn.md und docs/meisterkurse/endspiele.md, Abschnitt Stand), berichtigen oder streichen: FEN so ändern, dass Titel und Lehre stimmen, oder den Eintrag durch einen geprüften neuen ersetzen (Gewicht < 0,036). Ausnahme: n-koenigsdurchbruch (Rang 11, Gewicht 0,036 = Lucena, liegt nur wegen der Kennung davor) nur an der FEN berichtigen, Kennung und lerngewinn behalten, nicht streichen, sonst rutscht Lucena auf 11 und --liste bricht ab. Danach node tools/kurs-tb.mjs --liste, bis 0 abweichen. In der Doku nachtragen: vierte-reihe-opposition und zwei-gegen-einen entstanden ebenfalls aus gescheiterten Entwürfen. Dann Paket 5 (121–160): Entwürfe zuerst gegen die Tablebase prüfen (Tablebase-Klasse aus tools/kurs-tb.mjs), mit stufe, muster und lerngewinn aufnehmen, --liste. Vor KN.3 in der Serie klären: Die Piloten belegen mit auch/baum/fehler etwa 85 KB, bei 200 Einträgen wären es mehrere MB, der Integrator verlangt deutlich unter 200 KB. Vorschlag: baum und auch in die Ablage, im Repo nur folge, bisMatt und fehler; notfalls als Frage an den Integrator. Dann bisMatt-Testgrenze lockern; bei dtm:null den DTM-Minimum-Test und besterLernzug (DTZ-Rückfall) anpassen.",
+  "next": "KN.6 Paket 2: n-turm-grundreihenmatt, n-fern, n-reserve-tempo, n-springergabel-turm, n-turm-hinter-freibauer. Zuerst Starturteile prüfen, fehlende Urteile ergänzen oder die Stellung berichtigen. SERIE und SERIENPLAN in tools/kurs-tb.mjs um diese fünf erweitern (die ersten fünf samt Tests erhalten). Vorführung bis Matt bzw. gesichertem Remis, 1–3 thematisch passende Fehler; auch/baum in der externen Ablage serie/<id>.json. Nur ein Tablebase-Prozess: flock $HOME/.local/share/schachcoach/kurse/tb/netz.lock node tools/kurs-tb.mjs --serie. Danach offline bytegleiche Wiederholung und eigene Tests plus check, dann ready. Die ersten fünf von KN.6 sind fertig; KN.6 bleibt insgesamt offen, deshalb kein TASKS-Haken. KN.1 (121–200) wartet weiterhin hinter KN.6.",
   "round": {
-    "turns": 50,
-    "minutes": 55,
-    "account": "c3"
+    "turns": 70,
+    "minutes": 30,
+    "account": "x1"
   }
 }
