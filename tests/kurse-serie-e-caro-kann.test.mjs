@@ -82,7 +82,7 @@ test('e-caro-kann: Fallen aus dem Plan, beide Seiten, Häufigkeit aus human.json
  assert.equal(lehr.frage.m,'Bxf3');assert.deepEqual(Object.keys(lehr.frage.w),['Bh5']);assert.deepEqual(Object.keys(lehr.frage.ok).sort(),['Bd7','Bf5'])});
 
 test('e-caro-kann: Vertiefungen Abtausch, Springer nach f3 und Läufer nach c4 aus dem Plan; Partie aus dem Plan',()=>{
- const V=K.teile.filter(T=>T.tiefer);assert.deepEqual(V.map(T=>T.k),['Der Abtausch auf d5','Der Springer nach f3','Der Läufer nach c4']);
+ const V=K.teile.filter(T=>T.tiefer);assert.deepEqual(V.map(T=>T.k),['Nach dem Springer auf f7','Der Abtausch auf d5','Der Läufer nach f4','Der Springer nach f3','Der Läufer nach c4']);
  for(const T of V){assert.equal(T.art,'abweichung');assert.ok(T.stufe>K.stufe)}
  // Weg eines Teils: s, dann Züge der Schritte und richtige Antworten der Fragen
  const weg=T=>{const c=new Chess();for(const m of [...T.s.split(' '),...T.z.flatMap(x=>Array.isArray(x)?x[0].split(' '):Ku.istFrage(x)?[x.m]:[])].filter(Boolean))c.move(m);return c.history()};
@@ -132,3 +132,44 @@ test('e-caro-kann: Kurzfassung höchstens drei Teile, hochkant höchstens drei M
  assert.ok(K.kurzfassung.length>=1&&K.kurzfassung.length<=3);for(const n of K.kurzfassung)assert.ok(K.teile[n-1]&&!K.teile[n-1].tiefer,n);
  const {execFileSync}=await import('node:child_process'),film=new URL('../tools/kurs-film.mjs',import.meta.url).pathname;
  const hoch=JSON.parse(execFileSync(process.execPath,[film,'e-caro-kann','--plan','--format','hoch'],{encoding:'utf8'}));assert.ok(hoch.sekunden<=180,`${hoch.sekunden} s`)});
+
+// kb-varianten8 (Eigentümer 30.12.): Abzweigungen ab Zug 7, je Seite, überspringbar, Stockfish Tiefe 24 (Plan „Abzweigungen R6“ im Statusbericht).
+// Material in Bauerneinheiten aus Sicht von Weiß
+const material=fen=>{const v={p:1,n:3,b:3,r:5,q:9,k:0};let s=0;for(const ch of fen.split(' ')[0])if(v[ch.toLowerCase()]!=null)s+=ch==ch.toUpperCase()?v[ch.toLowerCase()]:-v[ch];return s};
+const H=lies('human.json'),anteilH=(fen,m)=>H[Ku.epd(fen)][1].find(x=>x[0]==m)?.[1]??0;
+
+test('e-caro-kann: Abzweigung S1 nach dem Springer auf f7: der Läufer nach g4 kostet die Figur, der Bauer nach c5 behält sie',()=>{
+ const i=K.teile.findIndex(T=>T.k=='Nach dem Springer auf f7'),T0=K.teile[i],B=P.filter(b=>b.teil==i);
+ assert.equal(K.teile[i-1].k,'Der Springer schlägt auf f7');assert.equal(T0.art,'abweichung');assert.ok(T0.tiefer&&T0.stufe>K.stufe);
+ // beginnt in der Stellung nach dem Rückschlag des Königs (Ende der Falle, Einstieg)
+ assert.equal(T0.s,K.teile[0].s);
+ const fr=B.find(b=>b.frage);assert.equal(fr.frage.m,'c5');assert.equal(fr.frage.seite,'b');assert.ok(fr.frage.karte);
+ // Daten: n 184, Läufer nach g4 jeder Vierte, c5 kommt vor (Herkunft S)
+ const h=H[Ku.epd(fr.fen)];assert.ok(h[0]>=100);const g4=anteilH(fr.fen,'Bg4');assert.ok(g4>=0.22&&g4<0.3,`Bg4 ${g4}`);assert.ok(anteilH(fr.fen,'c5')>0);assert.equal(fr.frage.hk,'S');
+ assert.deepEqual(Object.keys(fr.frage.w),['Bg4']);assert.match(fr.frage.w.Bg4[0],/^Jeder vierte Spieler/);
+ // Widerlegung: Schach auf e5, der Springer holt die Figur zurück; Weiß hat danach einen Bauern mehr (Stockfish Tiefe 24: +5,90)
+ const c=new Chess(fr.fen);c.move('Bg4');assert.equal(material(c.fen()),-2);for(const m of fr.frage.w.Bg4[1].split(' '))c.move(m);
+ assert.equal(c.history()[1],'Ne5+');assert.equal(c.history().at(-1),'Nxg4');assert.equal(material(c.fen()),1);
+ // richtige Antwort: die Figur bleibt, Schwarz klar vorn
+ const z=B.filter(b=>b.zug).at(-1);assert.equal(material(z.fen),-2);assert.ok(W.k[Ku.epd(z.fen)].cp<=-150,`${W.k[Ku.epd(z.fen)].cp}`);
+ for(const s of Object.keys(fr.frage.ok)){const d=new Chess(fr.fen);d.move(s);assert.ok(W.k[Ku.epd(d.fen())].cp<=-150,s)}
+ assert.match(B.at(-2).text,/^Die Bilanz: .*klar vorn\.$/)});
+
+test('e-caro-kann: Abzweigung W1 Läufer nach f4: der Bauer nach h3 ist ungenau, nach dem Tausch auf f3 fällt d4',()=>{
+ const i=K.teile.findIndex(T=>T.k=='Der Läufer nach f4'),T0=K.teile[i],B=P.filter(b=>b.teil==i);
+ assert.equal(K.teile[i-1].k,'Der Abtausch auf d5');assert.equal(T0.art,'abweichung');assert.ok(T0.tiefer&&T0.stufe>K.stufe);
+ // erreichbar: jeder schwarze Zug vor der Abzweigung steht im Abtausch
+ const ab=K.teile[i-1].s+' '+K.teile[i-1].z.filter(Array.isArray).map(x=>x[0]).join(' ');assert.ok(ab.startsWith(T0.s.split(' ').slice(0,5).join(' ')));
+ for(const m of T0.s.split(' ').filter((_,j)=>j%2))assert.ok(ab.split(' ').includes(m),m);
+ const f4=B.find(b=>b.zug?.san=='Bf4');assert.ok(H[Ku.epd(f4.zug.before)][0]>=100&&anteilH(f4.zug.before,'Bf4')>0);
+ // fast jeder Dritte zieht h3 (n ≥ 100); Verlust passt zu ?!
+ const h3=B.find(b=>b.zug?.san=='h3');assert.equal(h3.m,'?!');assert.ok(H[Ku.epd(h3.zug.before)][0]>=100);
+ const a=anteilH(h3.zug.before,'h3');assert.ok(a>0.28&&a<1/3,`h3 ${a}`);assert.match(h3.text,/^Fast jeder dritte Spieler/);
+ assert.ok(W.k[Ku.epd(h3.fen)].cp-W.k[Ku.epd(h3.zug.before)].cp<=-60);
+ const fr=B.filter(b=>b.frage);assert.deepEqual(fr.map(b=>b.frage.m),['Bxf3','Nxd4']);assert.ok(fr.every(b=>b.frage.karte&&b.frage.seite=='b'));
+ // beide Rückschläge kosten Weiß etwa gleich viel (der Satz sagt 'ebenso viel')
+ const q=B.find(b=>b.zug?.san=='Qxf3');
+ assert.ok(Math.abs(W.k[Ku.epd(q.fen)].cp-W.k[Ku.epd(q.zug.before)].cp)<=40);
+ // Ende: Schwarz rochiert, hat einen Bauern mehr und steht über einen Bauern vorn
+ const z=B.filter(b=>b.zug).at(-1);assert.equal(z.zug.san,'O-O');assert.equal(material(z.fen),-1);assert.ok(W.k[Ku.epd(z.fen)].cp<=-100);
+ assert.match(B.at(-2).text,/^Die Bilanz: Du hast einen Bauern mehr/);assert.match(B.at(-1).text,/Läufer nach e2/)});

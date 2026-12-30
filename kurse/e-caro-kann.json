@@ -78,6 +78,22 @@
    ]
   },
   {
+   "k": "Nach dem Springer auf f7",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7 Kxf7",
+   "z": [
+    ["Nf3", "Weiß hat für den Springer nur einen Bauern bekommen. Jetzt stellt er den zweiten Springer nach f3.", {"h": "S"}],
+    ["", "Pass auf: Dein König steht auf f7, und der weiße Springer kann jederzeit mit Schach nach e5 springen. Jede Figur, die er von dort angreift, muss gedeckt sein.", {"f": "e5 f7"}],
+    {"q": "Du hast eine Figur mehr, aber dein König steht noch auf f7. Mit welchem Bauernzug greifst du die weiße Mitte an, ohne dem Springer ein Ziel zu geben?", "m": "c5", "t": "Der Bauer geht nach c5 und greift den Bauern auf d4 an. Keine deiner Figuren steht ungedeckt, und die Figur mehr bleibt dir.", "h": "Der Bauer auf d4 steht in der Mitte. Ein Bauer vom Damenflügel kann ihn angreifen.", "ok": {"e6": "Der Bauer nach e6 öffnet deinem Läufer auf f8 den Weg. Springt der Springer mit Schach nach e5, geht dein König nach g8, und die Figur mehr bleibt dir.", "Nbd7": "Der Springer nach d7 deckt das Feld e5, so dass der weiße Springer dort nicht mehr hinkommt. Er steht aber deinem Läufer auf c8 im Weg."}, "w": {"Bg4": ["Jeder vierte Spieler fesselt hier mit dem Läufer den Springer an die Dame. Der Springer springt trotzdem nach e5, denn er gibt dabei Schach und greift deinen Läufer an. Dein König muss weichen, dann schlägt der Springer auf g4. Weiß hat die Figur zurück und einen Bauern mehr, und Stockfish sieht Weiß klar vorn.", "Ne5+ Ke8 Nxg4"]}, "sonst": "Gib dem Springer auf e5 kein Ziel. Der Bauer nach c5 greift die Mitte an, und jede deiner Figuren bleibt gedeckt.", "hk": "S", "karte": true, "a": "c5d4", "f": "d4"},
+    ["Bc4+ e6", "Weiß gibt mit dem Läufer von c4 Schach. Dein Bauer geht nach e6 und stellt sich dazwischen.", {"h": "EE", "a": "c4f7r"}],
+    ["Qe2 Nc6", "Die weiße Dame greift den Bauern auf e6 an, doch dein König deckt ihn. Dein Springer kommt nach c6 und greift den Bauern auf d4 ein zweites Mal an.", {"h": "EE", "a": "e2e6r c6d4"}],
+    "Die Bilanz: Du hast eine ganze Figur, Weiß dafür nur einen Bauern. Dein König steht noch offen, aber deine Figuren kommen heraus, und Stockfish sieht dich klar vorn.",
+    "Das Warnzeichen merkst du dir: Steht dein König offen, prüf vor jedem Zug, welche Figur ein Schach des Springers angreifen würde."
+   ]
+  },
+  {
    "k": "Der Läufer läuft nach h5",
    "art": "falle",
    "fuer": "w",
@@ -113,6 +129,27 @@
     ["O-O", "Weiß bringt den König in Sicherheit.", {"h": "B"}],
     "Die Stellung ist ausgeglichen. Deine Bauern stehen fest, und die halb offene c-Linie gehört dir.",
     "Auch Magnus Carlsen schlug 2024 im Schnellschach gegen Richárd Rapport auf d5, stellte danach aber den Läufer nach d3. Rapport gewann mit Schwarz."
+   ]
+  },
+  {
+   "k": "Der Läufer nach f4",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "e4 c6 d4 d5 exd5 cxd5 Nc3 Nf6 Nf3 Nc6",
+   "z": [
+    ["Bf4 Bg4", "Beim Abtausch stellt Weiß den Läufer manchmal nach f4 statt nach b5. Dein Läufer fesselt wieder den Springer auf f3 an die Dame.", {"h": "SS", "a": "g4d1"}],
+    ["", "Schau auf den Bauern auf d4: Ihn decken nur die Dame und der Springer auf f3, und dein Springer auf c6 greift ihn an.", {"f": "d4"}],
+    ["h3", "Fast jeder dritte Spieler greift deinen Läufer jetzt mit dem Bauern nach h3 an. Das ist ungenau.", {"h": "S", "m": "?!", "a": "h3g4r"}],
+    {"q": "Der Bauer auf h3 greift deinen Läufer an. Anders als nach dem Läufer auf b5 ist dein Springer auf c6 frei. Was machst du mit dem Läufer?", "m": "Bxf3", "t": "Der Läufer schlägt auf f3. Jetzt muss Weiß wählen: Schlägt der Bauer zurück, sind die weißen Bauern am Königsflügel zerrissen. Schlägt die Dame zurück, deckt sie den Bauern auf d4 nicht mehr.", "h": "Denk an den Bauern auf d4 und daran, wer ihn deckt.", "sonst": "Schlag auf f3. Damit nimmst du dem Bauern auf d4 einen Verteidiger, und Weiß muss ihn hergeben oder seine Bauern zerreißen lassen.", "hk": "E", "karte": true, "a": "g4f3", "f": "f3 d4"},
+    "Schlägt der Bauer zurück, stehen zwei weiße Bauern auf der f-Linie hintereinander und der Bauer auf h3 allein. Stockfish sieht dich dann vorn. Die Dame zurückzuschlagen kostet Weiß ebenso viel.",
+    ["Qxf3", "Weiß schlägt mit der Dame zurück. Sie hat jetzt die Linie bis d4 verlassen.", {"h": "E"}],
+    {"q": "Die weiße Dame steht jetzt auf f3. Welcher weiße Bauer hat keinen Schutz mehr, und mit welcher Figur holst du ihn dir?", "m": "Nxd4", "t": "Dein Springer schlägt auf d4 und greift dabei die Dame auf f3 an. Du hast einen Bauern mehr.", "h": "Such den Bauern, den bis eben die Dame gedeckt hat.", "sonst": "Der Bauer auf d4 ist frei, seit die Dame weggezogen ist. Dein Springer schlägt ihn und greift dabei die Dame an.", "hk": "E", "karte": true, "a": "d4f3", "f": "d4"},
+    ["Qd3 Nc6", "Die Dame weicht nach d3 aus und greift deinen Springer an. Er kehrt nach c6 zurück.", {"h": "EE"}],
+    ["O-O-O e6 Kb1 Bd6", "Weiß rochiert lang. Du stellst den Bauern nach e6 und den Läufer nach d6.", {"h": "EEEE"}],
+    ["Bc1 O-O", "Der weiße Läufer weicht dem Tausch aus, und dein König geht mit der Rochade in Sicherheit.", {"h": "EE", "f": "g8"}],
+    "Die Bilanz: Du hast einen Bauern mehr, dein König steht sicher, und Stockfish sieht dich gut einen Bauern vorn.",
+    "Richtig wäre für Weiß der Läufer nach e2 gewesen. Dann deckt die Dame weiter den Bauern auf d4, und die Stellung ist ausgeglichen."
    ]
   },
   {
@@ -248,7 +285,7 @@
    ]
   }
  ],
- "kurzfassung": [2, 8, 10],
+ "kurzfassung": [2, 10, 12],
  "ueben": [
   {"fen": "r3kb1r/pp3pp1/q3p1n1/4P2p/P2NQ2P/1P6/5PP1/R1B2RK1 b kq - 0 20", "seite": "b", "ziel": "remis", "zuege": 15, "text": "Spiel den Plan selbst: der Turm auf die offene c-Linie, dann der König in Sicherheit. Halte die Stellung fünfzehn Züge lang mindestens ausgeglichen."},
   {"fen": "rnbqkb1r/pp2pNp1/2p2n1p/8/3P4/8/PPP2PPP/R1BQKBNR b KQkq - 0 6", "seite": "b", "ziel": "remis", "zuege": 10, "text": "Der weiße Springer hat auf f7 geschlagen und greift deine Dame und deinen Turm an. Nutze den Fehler und spiel die nächsten zehn Züge sicher weiter."}

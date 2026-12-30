@@ -31,10 +31,10 @@
       "since": "2026-12-30 10:30"
     }
   ],
-  "next": "e-caro-kann R7 (kb-varianten8): zuerst handoff/answers/kb.md auf Neues nach 10:12 prüfen (kb-q-var1). Dann laut lanes/status/kb.md 'Abzweigungen R6' die ersten zwei bauen: S1 (Falle-Weg bis 6.Sxf7 Kxf7 7.Sf3, Frage 7…c5, Fehlantwort Lg4 mit 8.Se5+ Ke8 9.Sxg4, +5,90; n 184, Lg4 25 %) und W1 (Abtausch 4.Sc3 Sf6 5.Sf3 Sc6 6.Lf4 Lg4 7.h3?, Frage 7…Lxf3, dann 8.gxf3 bzw. 8.Dxf3? Sxd4; 7.h3 31 % von n 146) als Teile tiefer:true, art:'abweichung'. Je Linie vorher Stockfish Tiefe 24 bis zum Endkriterium verlängern (/tmp/kbsf/sf.mjs, fen.mjs, forced.mjs; fehlen sie, aus dem Muster in sf.mjs neu schreiben), Test je Abzweigung in tests/kurse-serie-e-caro-kann.test.mjs, wert.json neu (kurs-pruef --wert), Gate. ready bleibt null bis R10 (alle sechs, Durchsicht 390x800). e-italienisch nicht mehr ändern. KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
+  "next": "e-caro-kann R8 (kb-varianten8): zuerst handoff/answers/kb.md auf Neues nach 10:12 prüfen (kb-q-var1). R7 hat S1 ('Nach dem Springer auf f7', Teil 4) und W1 ('Der Läufer nach f4', Teil 7) gebaut. Jetzt laut lanes/status/kb.md 'Nächste Runde R8': W2 (3.e5 c5 4.c3 Sc6 5.Sf3 cxd4 6.cxd4 Lg4 7.Le2 e6 8.h3?, Frage 8…Lxf3, Frage 9…Db6, 10.0-0? Sxd4) als Teil hinter 'Der Läufer kommt vor e6 heraus' und S2 (Hauptfolge bis 13.c3, 13…Dc7? 14.b4!) hinter 'Den Bauern zurückholen', je tiefer:true, art:'abweichung', stufe 1600; kurzfassung mitziehen (Teile 'Die Antwort auf e4', 'Der Läufer kommt vor e6 heraus', 'Der Hebel gegen die Kette'). Je Linie Stockfish Tiefe 24 (/tmp/kbsf/sf.mjs, fen.mjs, forced.mjs, hj.mjs für human.json; fehlen sie, aus dem Muster neu schreiben), Test je Abzweigung wie S1/W1 in tests/kurse-serie-e-caro-kann.test.mjs, wert.json neu (kurs-pruef --wert), Gate. ready bleibt null bis R10 (alle sechs, Durchsicht 390x800). e-italienisch nicht mehr ändern. KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
   "round": {
-    "turns": 30,
-    "minutes": 45,
+    "turns": 35,
+    "minutes": 50,
     "account": "c1"
   }
 }

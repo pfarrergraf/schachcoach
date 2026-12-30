@@ -375,3 +375,18 @@ Erreichbarkeitsfilter, Endkriterium, Fragen, Takt. kb-q-var1 weiter offen (ohne 
 Abtausch mit 6.Lf4) als Teile `tiefer:true`, `art:'abweichung'` bauen; je Linie zuerst Stockfish Tiefe 24 bis zum Endkriterium verlängern
 (`node /tmp/kbsf/sf.mjs "<Zeile>" von bis 24 3`; Werte nach dem letzten Zug mit `/tmp/kbsf/fen.mjs <fen> 24 3`; erzwungene Züge mit `/tmp/kbsf/forced.mjs`);
 Test je Abzweigung (Häufigkeit aus human.json, Endwert/Material), wert.json neu (`kurs-pruef --wert`), Gate. `ready` bleibt null bis R10.
+
+**R7 fertig (30.12., Commit `feat(kb): e-caro-kann R7 …`)**: zwei Abzweigungen als Teile `tiefer:true`, `art:'abweichung'`, `stufe` 1600:
+- **S1 „Nach dem Springer auf f7“** (Teil 4, direkt nach der Falle; `s` = Einstieg): 7.Sf3 (S), Warnsatz (Schach auf e5), Frage 7…c5 (karte, hk S;
+  ok e6, Sbd7 mit Grund; w Lg4 „Jeder vierte Spieler …“ mit Se5+ Ke8 Sxg4, Stockfish Tiefe 24 +5,35 bis +5,90), dann 8.Lc4+ e6 9.De2 Sc6 (E),
+  Bilanz Figur gegen Bauer, wert.json −242.
+- **W1 „Der Läufer nach f4“** (Teil 7, nach „Der Abtausch auf d5“): 6.Lf4 Lg4 (SS), Warnsatz d4, 7.h3?! (S, fast jeder Dritte, n 146; −95),
+  Frage 7…Lxf3 (Satz: gxf3 zerreißt die Bauern, Dame zurück kostet ebenso viel), 8.Dxf3 (−127), Frage 8…Sxd4, 9.Dd3 Sc6 10.0-0-0 e6 11.Kb1 Ld6
+  12.Lc1 0-0 (Tiefe 24 je −1,1 bis −1,3), Bilanz Mehrbauer, Schlusssatz „richtig wäre der Läufer nach e2“ (Tiefe 24 −0,06/−0,18; nicht in wert.json).
+- `kurzfassung` [2, 10, 12] (dieselben Teile, Nummern verschoben). Film quer 786,5 s. Tests: Vertiefungsliste mit fünf Teilen, je Abzweigung ein Test
+  (Daten, Material, Werte). `kurs-pruef --wert`: gut (113 Schritte, 15 Fragen, 165 Stellungen). Spur-Gate grün (1952 pass, check ok).
+**Nächste Runde R8**: W2 („Der Vorstoß mit c5“: 3.e5 c5 4.c3 Sc6 5.Sf3 cxd4 6.cxd4 Lg4 7.Le2 e6 8.h3?, Frage 8…Lxf3 9.Lxf3, Frage 9…Db6 (d4 und b2),
+10.0-0? Sxd4 11.Dxd4?? bzw. Le3 Dxb2; Daten in der Tabelle oben) und S2 (Hauptfolge bis 13.c3, 13…Dc7? 14.b4! +2,61, als Ratesatz nach der Frage
+13…Sxc5; Teil hinter „Den Bauern zurückholen“, `s` = Hauptfolge bis 13.c3). Je Linie Stockfish Tiefe 24 bis zum Endkriterium verlängern, Test je
+Abzweigung, wert.json neu, Gate. Einfügen hinter dem Teil, an dem die Linie abzweigt (W2 hinter „Der Läufer kommt vor e6 heraus“, Teil 10);
+`kurzfassung` dann mitziehen. R9 S3 und W3, R10 Durchsicht 390×800 und `ready`.
