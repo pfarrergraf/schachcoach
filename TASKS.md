@@ -1169,7 +1169,7 @@ Heute liegt die Leiste der Erklärung oben in der Kopfzeile (CO.10), unten stehe
 `voice.js` (`speak`, `norm`, `hash`), `audio/`. Texte für neue Clips unter `wiring` nennen. Kein Lernstand ändert sich, Kinderzugang und Kurse laufen weiter. Nichts pushen oder veröffentlichen. Auf niemanden warten: Fehlt etwas, im Status notieren und den nächsten Punkt nehmen.
 **Maß:** 412 × 790 und 390 × 700 (Chrome mit Adresszeile), hell und dunkel; Ziel je Knopf mindestens 48 px, der Hauptknopf 60 px hoch und unten rechts; das Brett bleibt so groß wie heute, der Verlauf behält mindestens drei Zeilen.
 
-- [ ] DL.1 Falscher Satz: „Lf4 fesselt den Bauern auf c7 an den Springer“ (nach 1.d4 Sf6 2.Lf4) stimmt nicht, denn der Springer b8 ist vom Turm gedeckt. `fesselungen` in `widerlegung.js` zählt heute jede wertvollere Figur dahinter.
+- [x] DL.1 Falscher Satz: „Lf4 fesselt den Bauern auf c7 an den Springer“ (nach 1.d4 Sf6 2.Lf4) stimmt nicht, denn der Springer b8 ist vom Turm gedeckt. `fesselungen` in `widerlegung.js` zählt heute jede wertvollere Figur dahinter.
   Neu: Eine Fesselung gilt nur, wenn dahinter der König steht oder das Schlagen der hinteren Figur wirklich Material gewinnt (Wert höher als der des Angreifers, oder ungedeckt). Bauern als vordere Einheit nur vor König oder Dame. Dazu Tests mit diesem Fall,
   einer echten Fesselung an Dame und König und einem Spieß; alle festen Sätze und Vorratsdaten zählen, die sich dadurch ändern, zehn davon selbst nachprüfen. Gibt es für Lf4 keinen Baustein mehr, muss trotzdem ein wahrer Grund kommen
   (der Läufer ist entwickelt, bevor der Bauer nach e3 ihn einsperrt). Als erstes, eigener Commit, `ready`.

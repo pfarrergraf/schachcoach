@@ -265,7 +265,7 @@
       ],
       [
        "Qb3",
-       "Dein Gegner: Db3 deckt den Bauern auf c4.",
+       "Dein Gegner: Db3 greift den Bauern auf b7 an.",
        {
         "m": "!"
        }
@@ -556,7 +556,14 @@
      "k": "So nutzt du den Fehler",
      "z": [
       [
-       "Qd4! Nxf7",
+       "Qd4",
+       "Dein Zug: Dd4 greift den Springer auf e5 an.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "Nxf7",
        "Dein Gegner: Sxf7 schlägt den Bauern auf f7 und greift den Turm auf h8 an."
       ],
       [
