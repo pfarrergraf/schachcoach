@@ -37,13 +37,11 @@ test('e-london: Stufen-Zahlen im Text stammen aus kurse/stufen.json',()=>{
  assert.equal(Math.round(nachLaeufer[1].find(z=>z[0]=='g6')[1]*100),28);assert.equal(Math.round(nachLaeufer[1].find(z=>z[0]=='d5')[1]*100),24);
  const nachE3=S.k['rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq -']['1400'];
  assert.equal(nachE3[0],737);assert.ok(T.includes('737 Mal'));assert.equal(Math.round(nachE3[1].find(z=>z[0]=='c5')[1]*100),8);
- const nachBuch=S.k['r2qkb1r/pp3ppp/2n1pn2/3p1b2/3P1B2/2P2N2/PP1N1PPP/R2QKB1R w KQkq -'];
- assert.equal(['1400','1600','1800','2000'].reduce((s,k)=>s+(nachBuch[k]?.[0]||0),0),18);assert.ok(T.includes('nur 18 Mal'));
  for(const b of P.filter(b=>b.stat))assert.ok(S.k[b.stat],b.stat)});
 
 // KB.3 (kb-stat1): Jeder Statistik-Schritt sagt in einem Satz, was aus der Tafel folgt; die Aussage gilt für alle Stufen mit n ≥ 100
 test('e-london: der Satz jedes Statistik-Schritts folgt aus kurse/stufen.json',()=>{
- const S=lies('kurse/stufen.json'),stat=P.filter(b=>b.stat),satz=e=>stat.find(b=>b.stat==e)?.text;assert.equal(stat.length,3);
+ const S=lies('kurse/stufen.json'),stat=P.filter(b=>b.stat),satz=e=>stat.find(b=>b.stat==e)?.text;assert.equal(stat.length,2);
  const reihen=e=>Object.entries(S.k[e]).filter(([k,r])=>k!='GM'&&r[0]>=100),anteil=(r,z)=>r[1]?.find(x=>x[0]==z)?.[1]??0;
  const laeufer='rnbqkb1r/pppppppp/5n2/8/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq -';
  assert.match(satz(laeufer),/^Online kommen auf jeder Stufe drei Antworten fast gleich oft: der Bauer nach g6, nach d5 und nach e6/);assert.equal(reihen(laeufer).length,6);
@@ -55,8 +53,7 @@ test('e-london: der Satz jedes Statistik-Schritts folgt aus kurse/stufen.json',(
  const e3='rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq -',c5=reihen(e3).map(([,r])=>anteil(r,'c5'));
  assert.match(satz(e3),/Je stärker die Spieler, desto öfter kommt jetzt der Bauer nach c5/);assert.equal(c5.length,6);
  assert.ok(c5.every((a,i)=>!i||a>c5[i-1]),`c5 nach Stufe: ${c5}`);
- const geschenk=stat.at(-1).stat;assert.match(satz(geschenk),/selten/);
- assert.ok(Object.values(S.k[geschenk]).reduce((s,r)=>s+r[0],0)<100)});
+});
 
 test('e-london: mit allen richtigen Antworten läuft der Film bis zum Ende',async()=>{
  let fen=null;const zuege=fragen.map(b=>b.frage.m.replace(/[!?]+$/,''));
@@ -75,9 +72,9 @@ test('e-london: Nachtrag vollständig, beide Fallen mit Häufigkeit aus kurse/st
  // Häufigkeit nur aus kurse/stufen.json; fehlt die Stellung dort, fehlt haeufig, und der Text sagt „nicht erfasst“
  for(const T of Fa){const b=P.find(x=>x.falle?.verteidigung===T.verteidigung&&x.falle.fehlzug);const e=S.k[Ku.epd(b.falle.fehlzug.fen)];
   const satz=T.z.filter(x=>typeof x=='string').join(' ');
-  if(T.haeufig){assert.equal(e?.[T.haeufig.stufe]?.[0],T.haeufig.n);assert.ok(satz.includes(T.haeufig.n+' Mal'),T.k)}
-  else{assert.equal(e,undefined);assert.match(satz,/nicht erfasst/)}
-  assert.match(satz,/nicht erfasst/)}
+  assert.ok(T.haeufig,T.k);assert.equal(e?.[T.haeufig.stufe]?.[0],T.haeufig.n);
+  // gesund ausdrücklich gesagt (Eigentümer, kb-gegen2 4), passend zum Feld
+  assert.match(satz,T.gesund?/(Falle ist|ist die Falle) gesund/:/nicht gesund/,T.k)}
  const Ab=K.teile.filter(T=>T.art=='abweichung');assert.ok(Ab.length>=2&&Ab.length<=3,`${Ab.length} Abweichungen`);
  // KAI 30.12. 02:27 (kb-q1): Abweichungen laufen als Vertiefung (App auf Wunsch, im Video per Link), Hauptfilm und beide Fallen bleiben im Video
  for(const T of Ab){assert.equal(T.tiefer,true,T.k);assert.ok(T.stufe>K.stufe,T.k)}
@@ -115,3 +112,14 @@ test('e-london: geht und geht nicht sind die Stellungen london-ja und london-nei
  const M=lies('kurse/plan/muster.json'),stellen=[];const such=o=>{if(Array.isArray(o))o.forEach(such);else if(o&&typeof o=='object'){if(['london-ja','london-nein'].includes(o.id)&&o.fen)stellen[o.id]=Ku.epd(o.fen);Object.values(o).forEach(such)}};such(M);
  const vor=P.filter(b=>b.zug?.san=='Bxh7+').map(b=>[Ku.epd(b.zug.before),!!b.falle]);
  assert.deepEqual(vor,[[stellen['london-nein'],false],[stellen['london-ja'],true]])});
+
+// KB.5 / PILOT OK (KAI 30.12. 03:37 und 03:48): höchstens zwei Tafeln, die erste nicht im Hauptfilm vor der Pyramide,
+// kein Satz über fehlende Daten (steht in quellen), kein Personenbezug, Schluss mit einem Satz statt mit einem Zug
+test('e-london: Regeln aus PILOT OK',()=>{
+ const stat=P.filter(b=>b.stat);assert.ok(stat.length<=2);
+ const imFilm=stat.filter(b=>!b.tiefer);assert.equal(imFilm.length,1);assert.equal(K.teile[imFilm[0].teil].k,'Die Pyramide');
+ const T=Ku.texte(K,{sprueche:{}}).join(' ');
+ assert.doesNotMatch(T,/nicht erfasst|in den Daten|selten|nur \d+ Mal|in deinen Partien|Beschreibung|Links?\b/);
+ assert.ok(K.quellen.find(q=>q.art=='statistik').text.includes('Datenlücken'));
+ assert.ok(K.quellen.filter(q=>q.art=='partie').length>=3);
+ assert.equal(typeof K.teile.at(-1).z.at(-1),'string');assert.equal(Ku.kern(K).teile.at(-1).k,'Was du mitnimmst');});
