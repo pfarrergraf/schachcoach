@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 32 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-f7-f2.
 
 ## Rechnung und Grenzen
 
@@ -175,10 +175,10 @@ Eröffnungen: e-spanisch; e-caro-kann; e-slawisch.
 
 Zeichen: Früher Druck gegen f7 beziehungsweise f2; König als einziger oder gebundener Verteidiger.
 
-- angreifer: Genügend Angreifer oder konkrete Gabeldrohung
-- flucht: Königsflucht und Rückgabe des Materials geprüft
+- deckung: Feld f7 beziehungsweise f2 nur vom König gedeckt
+- angreifer: Ein zweiter eigener Stein stützt den Schlag
 
-Eröffnungen: e-italienisch; e-laeuferspiel; e-russisch.
+Eröffnungen: e-italienisch; e-laeuferspiel; e-russisch; e-philidor.
 
 ### 12. Hinlenkung (m-hinlenkung)
 
@@ -491,6 +491,16 @@ Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über H
 | ablenkung-caro-vorstoss | geht | e-caro-vorstoss | Nxb5 | 8.45 | 0 | – | – | – |
 | ablenkung-italienisch-re2 | geht nicht | e-italienisch | Ng4 | 0.20 | 5.28 | zwang | Qxb6 | Weißer Turm e2 statt e1; die Dame erreicht c7 weiterhin über c2 und b3 |
 | ablenkung-london-qb5 | geht nicht | e-london | Rxe4 | 1.07 | 1.84 | ersatz | Nxc4 | Schwarze Dame b5 statt e8; der eingeschobene Turmzug Rd8 endet nach Rb8 auf demselben Feld |
+
+### 11. Schwäche f7/f2 (m-f7-f2)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| f7-laeuferspiel | geht | e-laeuferspiel | Qxf7# | Matt 1 | 0 | – | – | – |
+| f7-philidor-legall | geht | e-philidor | Bxf7+ | Matt 2 | 0 | – | – | – |
+| f7-zweispringer-h6 | geht | e-italienisch | Nxf7 | 7.16 | 0 | – | – | – |
+| f7-laeuferspiel-nh6 | geht nicht | e-laeuferspiel | Qxf7+ | -10.45 | 10.61 | deckung | Nc3 | Schwarzer Springer h6 statt f6 |
+| f7-zweispringer-bb5 | geht nicht | e-italienisch | Nxf7 | -5.25 | 4.78 | angreifer | Nf3 | Weißer Läufer b5 statt c4 |
 
 ## Noch offene Belege
 
