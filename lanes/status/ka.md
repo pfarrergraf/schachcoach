@@ -3,8 +3,19 @@
 ## Sprüche
 
 - m-gabel: Spruch aus `kurse/merksprueche.json` („Zwei Ziele, ein Zug: Für beide ist selten Zeit genug.“). Der Kurs trägt ihn: „Für den Turm war keine Zeit mehr“, „Für den Springer blieb keine Zeit“, Prüfliste Punkt 2 „Dann die Zeit“.
+- m-grundreihe: Spruch aus `kurse/merksprueche.json` („Ein Luftloch zur rechten Zeit, und das Matt ist weit.“). Der Kurs trägt ihn: verlockender Fehler h3 in „Dazwischen hilft nicht“ (Luftloch, aber jetzt fehlt die Zeit), „Die zweite Reihe“ (Luftloch hilft nur, wenn der Gegner es nicht beherrscht), Schlusssatz der Prüfliste.
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
+
+## Stand 30.12. 07:05 (KA.6 m-grundreihe, ready 7781c771)
+
+- **Kurs `m-grundreihe`** (neu: kurse/m-grundreihe.json, .wert.json; 7 Teile, 34 Schritte, 3 Fragen). Stellungen nur aus kurse/plan/muster.json: Caro-Vorstoß (Turm schlägt auf d8, Dame setzt matt), Slawisch (Dame und Springer stellen sich dazwischen, Matt in drei), Paar Dame b6/a8 (fehlt zugang, Rxc8+ tauscht nur, besser f3, +4,55 → +0,19), Verteidigerteil (art abweichung, Stellung vor 20…Sdf6 aus s: 20…Txc1+ hält etwa 0,0; h6 verliert dort −7,8, Stockfish Tiefe 20), „Die zweite Reihe“ (Drache, Schwarz opfert auf d1, Turm c2 beherrscht f2, g2, h2), neues Paar von mu (aa1650cc) Bauer g3/g2: geprüft als reine Steinversetzung (nur g2/g3 verschieden; mit g2 flieht der König nach h2, Schwarz hat die Dame für einen Turm gegeben, +10,75), Prüfliste (Fluchtfeld, Wächter zählen, Dazwischenstellen). grundreihe-drache-zweite-rb3 nicht verwendet (steht nicht mehr in der Liste). Kein Partiebezug: keine belegte Szene gefunden, darum weggelassen.
+- **Bedingungen:** luft (f g2 h2, Gegenbeispiel Drache g2), zugang (f a8 c8, Gegenbeispiel Slawisch Dame a8). Nur Felder, keine Pfeile (Pfeile in „Geht das hier?“ immer grün).
+- **Fragen:** Turm schlägt auf d8 (Caro), Turm schlägt auf c8 mit verlockendem Fehler h3 (Widerlegung: Dame nach d8 deckt die Grundreihe, +1,71 statt Matt), Turm schlägt auch die Dame auf d8. kurzfassung [1,2,3,7], hochkant 171 s.
+- **Test:** tests/kurse-serie-m.test.mjs rechnet die Listenwerte jetzt aus Sicht der Seite am Zug (Matt und Schwarz am Zug); Gegenbeispiel: Musterzug unter +2 und Spitzenzug (= besser) mindestens 1,5 Bauern besser. Neuer Test m-grundreihe (beide Paare, Turm c2 und Feld h2, Verteidiger, h3 zu spät). tests/ka-sicht.mjs: Fehlzug h3 für Fragen mit Rxd8+.
+- **Durchsicht:** KURS=m-grundreihe GROESSEN=390x800 SCHEMA=light VOLL=1 node tests/ka-sicht.mjs: alles sichtbar (Bilder in /tmp/ka/sicht, nicht aufgehoben).
+- **Für KAI zum Ton:** m-grundreihe ganz (neu).
+- **Gate:** `node --test tests/*.test.mjs` 1882 von 1882 grün, `node tools/check.mjs` grün; kurs-pruef m-grundreihe „gut“.
 
 ## Stand 30.12. 06:30 (n-quadrat nach ka-gegenA2 und ka-quadrat3 (1), ready)
 
@@ -210,4 +221,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-KA.6 `m-grundreihe` (mu aa1650cc: neues Grundreihenpaar als reine Steinversetzung, prüfen, grundreihe-drache-zweite-rb3 nicht nehmen; Spruch „Ein Luftloch zur rechten Zeit, und das Matt ist weit.“), ready; dann `m-zugzwang` und `m-f7-f2`, sobald mu Stellungen hat, sonst `m-ueberlastung` (28…Txd4 ist ein weiterer Fehler von Schwarz). Ab 07:30 keinen neuen Kurs mehr anfangen.
+Erst die Uhr: Ab 07:30 keinen neuen Kurs anfangen, nur Antworten in handoff/answers/ka.md nach 05:43 abarbeiten (Berichtigungen an fertigen Kursen). Vor 07:30: KA.6 `m-zugzwang` oder `m-f7-f2`, falls mu in kurse/plan/muster.json Stellungen geliefert hat, sonst `m-ueberlastung` (Folge vor 28…Txd4 beenden, das ist ein weiterer Fehler von Schwarz), danach ready.
