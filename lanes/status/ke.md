@@ -1,4 +1,20 @@
-# Spur KE – Paket B berichtigt (ke-lesB1, ke-gegenB1), weiter mit n-halten
+# Spur KE – Gate 92dd50a0 behoben, weiter mit n-halten
+
+## Gate-Fix (30.12., aed088d0)
+
+Das volle Gate auf 92dd50a0 war rot (5 Tests). Kein Fehler im Kursinhalt, sondern zwei Tests
+anderer Spuren, die Paket B nicht kannten:
+
+- `tests/kurse-serie-a.test.mjs` (ka) nahm n-damenmatt, n-sechste, n-halten noch in seine LISTE auf.
+  Er liest nur `tb/serie/`, nicht `tb/zusatz/`, kennt keine Remisfrage („Am Rand“ verlangt ke-gegenB1)
+  und las beim Patt-Fehlzug Dame f7 (Text statt Liste) `w[m][1]` als Buchstaben. Die drei Kennungen
+  sind aus der LISTE genommen (sie gingen mit ke-baeume1 an ke); `tests/kurse-serie-b.test.mjs` prüft
+  sie vollständig und prüft die Einmaligkeit der Fragen jetzt auch über die Serie-A-Kurse.
+- `tests/kurs-stufen.test.mjs` (sf), SF.2: verglich die Schlüssel der Probe mit dem ganzen Repo;
+  jede Kursdatei mit fen bringt eigene Schlüssel mit (Paket B: 4), Rand war 3. Jetzt Vergleich mit
+  dem Plan allein (2283 gegen 2297).
+- Lehre: vor „bereit“ immer das ganze Spur-Gate (`node --test tests/*.test.mjs`), nicht nur die
+  eigenen Testdateien.
 
 ## Befund
 
@@ -62,7 +78,7 @@ nicht rebasen, jetzt auf 8e045d47).
 
 ## Nächster Schritt
 
-n-halten schreiben: KN.6-Daten in kurse/plan/endspiele.json, Baum in `tb/serie/n-halten.json`,
+n-halten schreiben (Gate vorher immer ganz): KN.6-Daten in kurse/plan/endspiele.json, Baum in `tb/serie/n-halten.json`,
 Merkspruch „Gerade zurück, dann gegenüber: So rettest du das Remis hinüber.“ Danach
 n-turm-grundreihenmatt und n-fern (Bäume von kn auf main 80f5ee94), nach je zwei Kursen ready.
 Paket 5 der Rechnung wartet weiter nur auf e-caro-vorstoss.json. Serienprozess niemals stoppen
