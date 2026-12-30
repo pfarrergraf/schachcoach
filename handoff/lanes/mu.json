@@ -1,10 +1,8 @@
 {
   "lane": "mu",
-  "ready": "156b42d004054e15e498f50af2209fdd6c9869d7",
+  "ready": "b9f75381b652bd9082832e148bb2cbd4fab763cb",
   "done": false,
-  "waits_on": [
-    "Integrator: erneute Arbeitsfreigabe nach mu-schluss1 (Annahmeschluss; keine neue Scheibe beginnen)."
-  ],
+  "waits_on": [],
   "wiring": [
     "KE/KA: London-Paar unter kurse/plan/muster.json → m-griechisches-geschenk verfügbar (london-ja/london-nein). Zusätzliche Abweichung, nicht Stellung des Hauptfilms; für den Pilotfilm eigenen Abweichungsteil verwenden. Kein Hash der Hauptfolge mehr (mu-hash1): die Prüfung 'außerhalb der Hauptfolge' rechnet aus den aktuellen Daten.",
     "KU/SF: Pilot liefert geht/gehtNicht im vereinbarten Stelle-Format mit s, fen, aus, m, folge, warum sowie fehlt/besser bei Gegenbeispielen; zusätzliche Felder id, paar, vergleich, rechnung (motor, vorher, opfer, zweige, opferwert, verlustCp). Werte aus Weißsicht, Tiefe 26. Griechisches Geschenk jetzt 6 geht / 8 gehtNicht; fehlt ∈ {g5, f6, flucht, dame}. Mehrere gehtNicht können denselben paar-Partner haben (colle, london).",
@@ -22,13 +20,15 @@
     "SF: m-f7-f2 ergänzt fünf s-Stellungen bei Halbzug 6 (Läuferspiel und Gegenbeispiel), 8 (Zweispringer und Gegenbeispiel) und 10 (Legall) in kurse/plan/muster.json. Beim nächsten ohnehin vorgesehenen Stufen-Neubau berücksichtigen; kein Neubau durch mu.",
     "KA/KU: m-zugzwang vollständig (mu-vorrang2/3): drei geht aus e-slawisch/e-spanisch/e-caro-kann, zwei gehtNicht. IDs zugzwang-slawisch, zugzwang-spanisch, zugzwang-caro-kann; Gegenbeispiele zugzwang-slawisch-wartezug (vollstaendig: Kf7 hält) und zugzwang-caro-kann-reserve (tempo: a5 hält). Beide vergeben Gewinn zu Remis; besser hält Gewinn. Caro-Paar ändert nur den letzten Zug der Zuleitung (a5/a6). rechnung.tablebase={vorher,zug,nullzug?}, Ergebnisklassen aus Sicht am Zug, vollständige Züge und rohe Antwort samt Herkunft/Datum/Hash offline prüfbar. Die Folge kommt aus der Tablebase, nicht aus der Stockfish-PV; Zusatzrechnung T26/MultiPV3 unverändert im bekannten Format. Keine Shared Files. Partiebezug für Verteidigung/Zugzwang bleibt MU.4 offen (kein neuer Zweiquellen-Beleg).",
     "SF/KN: fünf Zugzwang-Stellungen in kurse/plan/muster.json bei Halbzug 100, 102, 132 (je Paar gleiche Länge). Beim nächsten Stufen-Neubau nur Vorstufen bis 40 aufnehmen. 13 gezielte Tablebase-Abfragen; neue Rohbelege wegen Sandbox unter /tmp/schachcoach-kurse/tb/roh, alle verwendeten Originalantworten zusätzlich dauerhaft in rechnung.tablebase.*.antwort. Keine erneute Abfrage nötig; MU --rechnen3 übernimmt vorhandene Belege aus muster.json.",
-    "KA/KU: mu-gabel1 geliefert: viertes echtes Gabel-geht gabel-london-koenig-turm (e-london), Folge Nc7+ Kd7 Nxa8, T26/MultiPV3 +6,19 aus Weißsicht, Abstand 0. König und Turm haben vor der Gabel legale Züge. Nur angehängt; sämtliche bisherigen Kennungen, Stellungen, Folgen und Rechnungen unverändert (vollständiger JSON-Vergleich bei Übernahme). Keine Shared Files. SF: neue s-Stellung bei Halbzug 10 beim nächsten ohnehin vorgesehenen Stufen-Neubau berücksichtigen."
+    "KA/KU: mu-gabel1 geliefert: viertes echtes Gabel-geht gabel-london-koenig-turm (e-london), Folge Nc7+ Kd7 Nxa8, T26/MultiPV3 +6,19 aus Weißsicht, Abstand 0. König und Turm haben vor der Gabel legale Züge. Nur angehängt; sämtliche bisherigen Kennungen, Stellungen, Folgen und Rechnungen unverändert (vollständiger JSON-Vergleich bei Übernahme). Keine Shared Files. SF: neue s-Stellung bei Halbzug 10 beim nächsten ohnehin vorgesehenen Stufen-Neubau berücksichtigen.",
+    "KA/KU: m-bauernhebel geliefert (Rang 6): drei geht – hebel-spanisch (Schwarz ...d5, e-spanisch, Folge d5 exd5 Bxg4, Wert aus Weißsicht -4,73), hebel-caro-vorstoss (dxc5, Folge dxc5 a6 c3, +5,02), hebel-slawisch (dxe5, Folge dxe5 Ne4 Qxd5, +4,02) – und zwei Einzelstein-Gegenbeispiele: hebel-spanisch-nh6 (fehlt ruecknahme, Springer h6 statt f6, Bxd5, besser Nxg4) und hebel-caro-vorstoss-bh6 (fehlt oeffnung, Läufer h6 statt e3, gxh6, besser Be3). Bei hebel-caro-vorstoss-bh6 entscheidet, dass der Läufer auf h6 hängt (gxh6); die fehlende Linie durch d4 ist nur die Brettbedingung. Im Film als Warnung vor dem hängenden Läufer erzählen, nicht als Beleg, dass ein Hebel ohne Linie scheitert. Neue Brettprädikate hebel/hebellinie in tools/kurs-muster.mjs. Bekanntes Stelle-Format, keine Leseränderung, keine Shared Files.",
+    "SF: m-bauernhebel ergänzt fünf s-Stellungen bei Halbzug 17 (Spanisch und Gegenbeispiel), 16 (Caro-Vorstoß und Gegenbeispiel) und 10 (Slawisch) in kurse/plan/muster.json. Beim nächsten ohnehin vorgesehenen Stufen-Neubau berücksichtigen; kein Neubau durch mu."
   ],
   "questions": [],
-  "next": "Anhalten gemäß mu-schluss1. Abschlussstand in lanes/status/mu.md: acht gelieferte Stellungsreihen (52 Stellungen), 24 offene in Rangfolge; MU.4-Zweiquellen-Belege offen. Nach erneuter Freigabe m-bauernhebel, danach mu-patt1. MU.3/MU.4/MU.5 bleiben offen; keine weiteren TASKS-Häkchen.",
+  "next": "mu-patt1 (answers 02:15, freigegeben durch mu-weiter1 06:53): (1) Katalogeinträge Patt als Rettung und Unterverwandlung in MU.1-Form (Funktion m(...) in tools/kurs-muster.mjs, Rang aus Formel, in mit drei Eröffnungen/Endspielbezug), dann node tools/kurs-muster.mjs und --check; Rang-/Lücken-Tests in tests/kurs-plan-m*.mjs anpassen, VORRANG-Ausnahme beachten. (2) Häufigkeitszählung m-griechisches-geschenk prüfen (SPUREN/zaehle), ggf. Satz in docs. Achtung: neue Einträge verschieben Ränge; Rangänderungen gelieferter Muster unter wiring melden (andere Spuren lesen rang); danach das nächste offene Muster nach neuem Rang (bisher m-zwischenzug, Rang 7). Suchwerkzeuge: ~/.local/share/schachcoach/kurse/muster/mu3/hebel*.mjs (Kandidatensuche aus linien.json + eroeffnungen.json, Paarsuche, Probe je Index); T26-Cache ~/.local/share/schachcoach/kurse/muster/mu3/t26, Lauf nur für ein Muster: lauf-hebel.mjs als Vorlage (STELLEN3 filtern), dann --uebernehmen3 <ordner>/muster3.json.",
   "round": {
-    "turns": 57,
-    "minutes": 5,
-    "account": "x2"
+    "turns": 75,
+    "minutes": 60,
+    "account": "c3"
   }
 }
