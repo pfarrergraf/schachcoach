@@ -384,6 +384,12 @@ export function regeln(K,{plan,linien}={}){const H=[],h=t=>H.push(t);if(!obj(K)|
 export const eroeffnungen=(plan,linien)=>new Set([...plan?.kurse||[],...plan?.auswahl?.kandidaten||[]].map(k=>k.id).concat((linien?.systeme||[]).map(s=>'e-'+s.id)));
 // Eröffnungen in `in` eines Musterkurses: {id, kurs:true} mit Kurs (Verweis als Link), {id, kurs:false} nur geplant (Verweis als Text).
 export const inKurse=(M,kurse)=>(M.in||[]).map(id=>({id,kurs:!!kurse?.[id]}));
+// Verweis „Das kennst du aus …“ (KU.7b) am Bild n von P = bilder(K): Verweise des Teils (an jedem seiner Bilder) und des Schritts (K.muster bleibt Kursangabe).
+// Je Kennung {id, titel, kurs}: kurs = es gibt den Kurs in index (kurse/index.json, Liste) → Link; sonst nur Text mit dem Namen aus namen (planNamen); ohne Namen fällt er weg.
+export function verweisAm(K,P,n,index,namen){const b=P[n];if(!b)return[];const I=new Map((Array.isArray(index)?index:[]).map(e=>[e.id,e]));
+ return[...new Set([...K.teile[b.teil]?.muster||[],...b.muster||[]])].map(id=>({id,titel:I.get(id)?.titel??namen?.[id]??null,kurs:I.has(id)})).filter(v=>v.titel)}
+// Namen geplanter Kurse aus kurse/plan/*.json (kurse, auswahl.kandidaten, muster; je {id, name})
+export const planNamen=(...P)=>Object.fromEntries(P.flatMap(p=>[...p?.kurse||[],...p?.auswahl?.kandidaten||[],...p?.muster||[]]).filter(x=>x?.id&&x.name).map(x=>[x.id,x.name]));
 // Eintrag in kurse/index.json; merkspruch = Text aus kurse/merksprueche.json, fehlt ohne Text; schritte = anzahl(K) (für den Stand in der Liste);
 // vorhanden = Kennung der Übung in endspiele.js, die der Kurs ersetzt (aus kurse/plan/endspiele.json, Feld vorhanden)
 export function eintrag(K,stand,sprueche,vorhanden){const t=merkspruch(K,sprueche);

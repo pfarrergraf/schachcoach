@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 34 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-f7-f2, m-zugzwang.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-f7-f2, m-zugzwang.
 
 ## Rechnung und Grenzen
 
@@ -150,7 +150,7 @@ Zeichen: Erwartetes Zurückschlagen; Schach oder stärkere Drohung verfügbar.
 - tempo: Zwischendrohung zwingender als die gegnerische
 - rueckkehr: Ursprüngliches Material danach noch rückgewinnbar oder kompensiert
 
-Eröffnungen: e-russisch; e-caro-kann; e-slawisch.
+Eröffnungen: e-russisch; e-caro-kann; e-slawisch; e-caro-vorstoss.
 
 ### 8. König im Zentrum (m-koenig-im-zentrum)
 
@@ -547,6 +547,16 @@ Beim erneuten `--rechnen3` werden die Tablebase-Belege aus der vorhandenen JSON 
 | hebel-slawisch | geht | e-slawisch | dxe5 | 4.02 | 0 | – | – | – |
 | hebel-spanisch-nh6 | geht nicht | e-spanisch | d5 | -0.11 | 3.18 | ruecknahme | Nxg4 | Schwarzer Springer h6 statt f6 |
 | hebel-caro-vorstoss-bh6 | geht nicht | e-caro-vorstoss | dxc5 | -2.88 | 3.67 | oeffnung | Be3 | Weißer Läufer h6 statt e3 |
+
+### 7. Zwischenzug (m-zwischenzug)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| zwischen-slawisch | geht | e-slawisch | Rxc8+ | Matt 10 | 0 | – | – | – |
+| zwischen-caro-vorstoss | geht | e-caro-vorstoss | Nxd4+ | -4.22 | 0 | – | – | – |
+| zwischen-caro-kann | geht | e-caro-kann | Rxe2+ | -10.20 | 0 | – | – | – |
+| zwischen-slawisch-ke7 | geht nicht | e-slawisch | Rxc8 | Matt -1 | 110.09 | tempo | axb3 | Schwarzer König e7 statt g8; Schwarz rochiert nicht |
+| zwischen-caro-vorstoss-be3 | geht nicht | e-caro-vorstoss | Nxd4+ | 5.62 | 6.62 | rueckkehr | Bxc5 | Weißer Läufer e3 statt d2 |
 
 ### 11. Schwäche f7/f2 (m-f7-f2)
 
