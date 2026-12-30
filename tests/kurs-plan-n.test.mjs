@@ -27,7 +27,7 @@ function stellungsgruppe(fen){
  return bilder.sort()[0];
 }
 
-test('KN.1/KN.5 drei Pakete: Pflichtfelder, Stufe, Muster und Rang nach Lerngewinn',()=>{
+test('KN.1/KN.5 alle Pakete: Pflichtfelder, Stufe, Muster und Rang nach Lerngewinn',()=>{
  assert.ok(plan.length>=90&&plan.length<=200);
  assert.equal(new Set(plan.map(e=>e.id)).size,plan.length);
  for(const [i,e] of plan.entries()){
@@ -40,7 +40,16 @@ test('KN.1/KN.5 drei Pakete: Pflichtfelder, Stufe, Muster und Rang nach Lerngewi
   if(['n-turmmatt','n-schluesselfelder','n-lucena'].includes(e.id)){
    assert.equal(e.pruefung,'tablebase');assert.equal(e.urteil.tb,e.ziel==='gewinn'?'win':'draw');
   }else if(e.id==='n-durchbruch')assert.equal(e.pruefung,'engine');
-  else assert.equal(e.pruefung,'offen');
+  else if(e.pruefung==='tablebase'){
+   // Urteil der Lernseite; DTZ/DTM tragen das Vorzeichen der Zugseite.
+   assert.equal(e.urteil.tb,e.ziel==='gewinn'?'win':'draw',e.id);
+   assert.equal(e.urteil.quelle.art,'tablebase',e.id);
+   assert.equal(e.urteil.quelle.url,'https://tablebase.lichess.ovh/standard?fen='+encodeURIComponent(e.fen),e.id);
+   assert.match(e.urteil.quelle.sha256,/^[0-9a-f]{64}$/,e.id);
+   const amZug=new Chess(e.fen).turn()===e.seite?1:-1;
+   assert.equal(Math.sign(e.urteil.dtz),e.ziel==='gewinn'?amZug:0,e.id+' DTZ-Vorzeichen');
+   assert.ok(new Chess(e.fen).board().flat().filter(Boolean).length<=7,e.id);
+  }else assert.equal(e.pruefung,'offen',e.id);
   assert.equal(e.nutzen,undefined,e.id+' alte Ordinalwerte ersetzt');
   const {haeufig,verlust,uebertragbar,geschaetzt,...sonst}=e.lerngewinn;
   assert.deepEqual(sonst,{},e.id);assert.equal(geschaetzt,true,e.id);
@@ -194,4 +203,35 @@ test('KN.1 drittes Paket: Umwandlungsfeld gedeckt und Abtausch ins Bauernendspie
   assert.ok(c.isCheck(),id);
   assert.deepEqual(c.board().flat().filter(Boolean).map(p=>p.type).sort(),['k','k','p'],id);
  }
+});
+
+const P4=['turm-spiess-randbauer','turm-randbauer-g7','philidor-von-hinten','dame-gegen-turm','turm-gegen-springer-remis',
+ 'turm-randbauer-koenig-davor','turm-zwei-bauern-sechste','turm-laeufer-falsche-ecke','turm-bauer-abschneiden-reihe',
+ 'turm-laeuferbauer-zweite','turm-verbundene-zweite','turm-springer-gegen-turm','turm-laeufer-gegen-turm','turm-springer-gefangen',
+ 'dame-turm-festung','dame-randbauer-koenig-nah','dame-gegen-springer','dame-dauerschach','matt-statt-patt','zwei-springer-remis',
+ 'dame-turm-treppe','randbauer-abschneiden','randbauer-koenig-c8','zwei-gegen-einen','springerbauer-g7','vierte-reihe-opposition',
+ 'gleichfarbig-koenig-davor','ungleiche-laeufer-zwei-bauern','saavedra','rasender-turm'];
+
+test('KN.1 viertes Paket: 30 neue Stellungen, jede vor der Aufnahme gegen die Tablebase geprüft',()=>{
+ assert.equal(new Set(P4).size,30);
+ for(const id of P4){
+  const e=plan.find(e=>e.id===`n-${id}`);assert.ok(e,id);
+  assert.equal(e.vorhanden,undefined,id);
+  assert.equal(e.pruefung,'tablebase',id);
+  assert.ok(e.gewicht<plan.find(p=>p.id==='n-lucena').gewicht,id+' verschiebt keinen Pilotrang');
+ }
+});
+
+test('KN.1 viertes Paket: Patt, Unterverwandlung, Spieß und Dauerschach stehen wirklich auf dem Brett',()=>{
+ const spiele=(id,zuege)=>{const c=new Chess(plan.find(e=>e.id===`n-${id}`).fen);const z=zuege.map(m=>c.move(m));return {c,z};};
+ assert.ok(spiele('matt-statt-patt',['Qd8#']).c.isCheckmate());
+ assert.ok(spiele('matt-statt-patt',['Qd6']).c.isStalemate(),'Qd6 deckt b8: Patt');
+ const saavedra=['c7','Rd6+','Kb5','Rd5+','Kb4','Rd4+','Kb3','Rd3+','Kc2','Rd4'];
+ assert.ok(spiele('saavedra',[...saavedra,'c8=Q','Rc4+','Qxc4']).c.isStalemate(),'Dame setzt patt');
+ assert.ok(!spiele('saavedra',[...saavedra,'c8=R']).c.isGameOver(),'Turm spielt weiter');
+ assert.ok(spiele('rasender-turm',['Rh3+','Kc2','Rc3+','Kxc3']).c.isStalemate());
+ const {z}=spiele('turm-spiess-randbauer',['Rh8','Rxa7','Rh7+','Ke6','Rxa7']);
+ assert.ok(z[2].san.endsWith('+'));assert.equal(z.at(-1).captured,'r');
+ const d=spiele('dame-dauerschach',['Qe8+','Kh7','Qh5+','Kg8','Qe8+']);
+ assert.ok(d.z.every((m,i)=>i%2||m.san.endsWith('+')));assert.deepEqual(d.c.moves(),['Kh7']);
 });

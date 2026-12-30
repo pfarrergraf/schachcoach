@@ -1,6 +1,6 @@
 # Spur ku – Meisterkurse: Format, Prüfung, Abspieler (Abschnitt KU)
 
-Stand 30.12.2026, Runde 6 (Konto c1).
+Stand 30.12.2026, Runde 7 (Konto c1).
 
 ## Erledigt
 
@@ -64,7 +64,17 @@ Stand 30.12.2026, Runde 6 (Konto c1).
   der verletzten Bedingung, dann `warum` mit vorgespielter Widerlegung. `Ln.kursMuster` merkt das Ergebnis je Stelle (`stand.ku[id].g`), zuletzt falsche kommen
   zuerst. Tests +6; `kurse-sicht.mjs` mit `KURSE=probe-m` (36 Ansichten sichtbar, Bilder angesehen). Gate: Tests der geänderten Dateien 675/675, `check` in Ordnung.
 
+- **Werkzeugwünsche kf/ka** (bereit `d394e44`): `kurs-pruef --index` schreibt je Eintrag `stufe` und `merkspruch` (Text aus `kurse/merksprueche.json`;
+  fehlen sie im Kurs, fehlt das Feld), Musterkurse waren schon drin. `in:` eines Musterkurses darf eine Eröffnung ohne Kurs nennen, wenn sie in
+  `kurse/plan/eroeffnungen.json` (Kurse, Kandidaten) oder `linien.json` (`e-<system>`) steht: Info-Zeile, kein Hinweis; unbekannte Kennung bleibt Hinweis.
+  Neu in `kurse.js`: `eintrag`, `eroeffnungen(plan, linien)`, `inKurse(M, kurse)` (für den Verweis als Link oder Text). Probelauf `--index` (nicht committet):
+  `m-griechisches-geschenk` wird `geprueft`, Index-Test grün.
+
 ## Annahmen (selbst entschieden)
+
+- `in:` gegen `linien.json`: ein System `<id>` gilt als Kennung `e-<id>` (`e-alapin`, aber auch `e-ital`, `e-carovor`, die anders heißen als in der Planliste);
+  die Planliste `kurse/plan/eroeffnungen.json` (Kurse und Kandidaten) ist die eigentliche Quelle. Einwände von ka/ke bitte über den Integrator.
+- „Hinweis, kein Mangel“ (Wunsch ka) als Info-Zeile des Werkzeugs umgesetzt, nicht als Hinweis: Ein Hinweis hält einen Kurs auf `entwurf`, genau das sollte wegfallen.
 
 - Probekurse heißen `probe-<name>` mit `probe:true` (die Schnittstelle kennt nur `e-`/`n-`); sie stehen nie im Index.
 - `pruefe(K, {wert, buch})`: das Modul ist rein, Werkzeug und Tests reichen `book.json` und Werte herein. Ohne Herkunft darf ein Zug nur sein,

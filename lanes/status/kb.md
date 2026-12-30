@@ -22,10 +22,38 @@
 - Stufen-Aussagen nur mit Daten und n: nach 2.Lf4 auf 1400 g6 28 %, d5 24 % (n = 1020); nach 3.e3 c5 nur 8 % (n = 737);
   die Buchendstellung kam auf 1400–2000 nur 18 Mal vor → „nicht erfasst“.
 
+- **KB.2 erledigt** (Nachtrag, 18 Teile, 111 Schritte, 13 Fragen, `kurs-pruef`: gut, 2 Hinweise):
+  - Abweichungen (3, `art:'abweichung'`): „Gegen den Bauern auf g6“ (häufigste Antwort auf 1400, Frage h3), „Schwarz will deinen
+    Läufer tauschen“ (e6/Ld6, Frage Lg3, dann Aufbau bis e5 und das **Gegenbeispiel** = mu `london-nein`: h3?! Lb7, Lxh7+?? Kxh7
+    Sg5+? Lxg5, Bilanz, besser die Rochade), „Der Läufer auf f5“ (Frage Db3 gegen b7, Stockfish-Alternative Ld3 genannt).
+    Das „geht“ ist mu `london-ja` (Test hält beide Stellungen gegen `kurse/plan/muster.json`).
+  - Fallen: „Das griechische Geschenk“ (`fuer:'w'`, Frage h4 mit Fehlzug Lxh7+, Bb7??, Lxh7+, Sg5+, Kg8/Lxg5 enden matt,
+    `haeufig {n:31, stufe:'2500+'}` aus stufen.json, Text: Vereinsspieler nicht erfasst, Verteidigung h6) und „Der vergiftete Läufer“
+    (`fuer:'b'`, Lf5 als Köder, Dxf5?? Dxb2 … Dxa1, Verteidigung Dc1, ohne `haeufig`: Stellung nicht in stufen.json, Text „nicht erfasst“).
+  - Vertiefung „An Dings Stelle“ (`tiefer`, 1800): ke-Frage 1, De1 statt Tc5, Fehlzug Tc5 mit Widerlegung Dxc3.
+  - Lesung 2 eingearbeitet: Ratesatz vor 32…Dc1+, „Ab jetzt sitzt du auf Dings Platz“, Ding nur bei Abweichung/Fehler,
+    Gründe zu Lb1?! und Tf8?!, Zweck statt Zugliste in „Alle Figuren ins Spiel“ und „Die Mitte bricht auf“.
+  - Wendepunkt: Tc5 nur „Fehler“, dann Ratesatz, erst bei Dc1+ die Auflösung (c3 ungedeckt), De1 nur in der Vertiefung.
+  - Dauer (kurs-film --plan, Lesezeit): Hauptfilm 13:16 min, Nebenteile 6:28 min; das Quer-Video (`kern()` = alles außer `tiefer`)
+    dauert 19:38 min, das Werkzeug meldet „länger als 15 Minuten“ (Frage kb-q1). Längstes Kapitel 120 s.
+  - Merkspruch `e-london` in `kurse/merksprueche.json`; `kurzfassung` [1,2,4] = 170 s hochkant (kurs-film --plan);
+    Übungen ab Buchende (+0,14, ziel remis, 15 Züge) und vor 44.Df7 (Matt in 9, ziel matt, 10 Züge).
+  - Zeichen nach eigenen Werten: Lxh7+ im Fallenfilm ohne `!` (verliert 5,3 bei 3 s), Kg6 Dc2+ nur als Pfeile (Werte bei 3 s
+    widersprüchlich, Kg6 ist laut tieferer Rechnung der beste Zug).
+  - Offene Hinweise: kein Musterkurs `m-griechisches-geschenk` (mu/ka), Falle „Der vergiftete Läufer“ ohne `haeufig` (sf: Stellung
+    nach 7…Lf5 nicht in stufen.json). Tests: `tests/kurse-london.test.mjs` (11 Tests).
+
+- **Merge main (30.12.)**: Konflikt `kurse/merksprueche.json` gelöst (e-london und m-griechisches-geschenk beide behalten).
+  sf zählt jetzt die Stellung nach 7…Lf5: Falle „Der vergiftete Läufer“ trägt `haeufig {n:20, stufe:'2200'}` (online 2100–2399;
+  2500+ hat n = 4877, verlangte aber einen `anteil`, und der Anteil von Dxf5 ist dort nicht ausgewiesen, nur Dc1 99,6 %).
+  Text: „zwischen 2100 und 2400 nur 20 Mal … ab 2500 viel öfter, fast immer Dc1 … deiner Stufe nicht erfasst“. Beide alten
+  Hinweise erledigt (Musterkurs liegt auf main); `hinweise` und `pruefe` von e-london leer, im Test gehalten.
+
 ## Nächster Schritt
 
-KB.2: Merkspruch `e-london` in `kurse/merksprueche.json` (Datei liegt bisher nur auf ka; beim Rebase beide Einträge
-behalten), Fallen london-greek (für Weiß) und london-queen-trap (für Schwarz, Dxf5??) aus `kurse/plan/eroeffnungen.json`
-`fallen`, Muster `m-griechisches-geschenk` geht/geht nicht (aus `muster`), 2–3 Abweichungen (`abweichungen`), ke-Frage 1
-(De1 statt Tc5) als Abweichung, Vertiefung ab 1800, `kurzfassung`, zwei Übungen. Danach Werte nachrechnen
-(`STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-pruef.mjs e-london --wert`).
+1. kb-q1 umsetzen (Antwort KAI 02:27): die drei Abweichungen bekommen `tiefer:true` (dafür je eine `stufe` über 1400, z. B. 1600,
+   da `tiefer` eine Stufe über der des Kurses verlangt), Quer-Video = Hauptfilm + beide Fallen, höchstens 16 Minuten; liegt es
+   darüber, zuerst im Mittelteil bündeln, nicht an Wendepunkt, Fallen, Mattschluss. Test `Ti.length<=2` in
+   `tests/kurse-london.test.mjs` anpassen; im Video per Link nennen (Schlusssatz). Nachrechnen: `node tools/kurs-film.mjs e-london --plan`.
+2. KB.3: Durchsicht am Brett (Playwright, 390×800, 412×790, 1280×800, hell und dunkel; jede Frage einmal richtig, einmal mit dem
+   verlockenden Fehler), Bilder im Status, Schwächen des Werkzeugs unter `wiring`. Dann `ready` und `done`.

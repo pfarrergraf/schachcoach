@@ -15,11 +15,23 @@
       "geschaetzt": true
     },
     "gewicht": 0.1,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
     "muster": [
       "m-zugzwang"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 37,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F4k3%2F8%2F4K3%2F8%2F4P3%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:00.637Z",
+        "sha256": "a31ed4c4fdcee735bfd0eeb6f86c017a21d78a66241fd20023d77b566425e169"
+      }
+    }
   },
   {
     "id": "n-schluesselfelder",
@@ -518,11 +530,23 @@
       "geschaetzt": true
     },
     "gewicht": 0.081,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 25,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2FP4k2%2F8%2F8%2FK7%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:01.056Z",
+        "sha256": "a17e85f70ea1ed880f5b348de9d9da402472d3470226a569d1e57bad7aa7297b"
+      }
+    }
   },
   {
     "id": "n-damenmatt",
@@ -540,9 +564,21 @@
       "geschaetzt": true
     },
     "gewicht": 0.0675,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 13,
+      "dtm": 13,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F4k3%2F8%2F8%2F8%2F3QK3%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:01.535Z",
+        "sha256": "e50d09e32c29e9bd0edc9180f46e958ee53897af5079429182f603bb3be0b120"
+      }
+    }
   },
   {
     "id": "n-turmmatt",
@@ -1834,11 +1870,23 @@
       "geschaetzt": true
     },
     "gewicht": 0.048,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
     "muster": [
       "m-zugzwang"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 3,
+      "dtm": 21,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=4k3%2F8%2F4K3%2F4P3%2F8%2F8%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:02.019Z",
+        "sha256": "8c4dd584c189f70e092463a6426efe04e3adb09a9f1d223ad18f6f2696451efc"
+      }
+    }
   },
   {
     "id": "n-halten",
@@ -1856,11 +1904,23 @@
       "geschaetzt": true
     },
     "gewicht": 0.045,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
     "muster": [
       "m-zugzwang"
-    ]
+    ],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=4k3%2F8%2F8%2F4K3%2F4P3%2F8%2F8%2F8%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:02.533Z",
+        "sha256": "9a1f5d6d36a9449691926b9a00eb6882164869c3b72f264f87d826234dbc7f3e"
+      }
+    }
   },
   {
     "id": "n-bauernrennen",
@@ -1877,11 +1937,23 @@
       "geschaetzt": true
     },
     "gewicht": 0.042,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 27,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7k%2F8%2F8%2FP6p%2F8%2F8%2F8%2FK7%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:03.026Z",
+        "sha256": "60b3cdeaef698a27d5ce866e21ca197126fc7ec09beeaed1bee9d03e4f115526"
+      }
+    }
   },
   {
     "id": "n-fern",
@@ -1899,11 +1971,23 @@
       "geschaetzt": true
     },
     "gewicht": 0.04,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 21,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F5p2%2F5k2%2FP7%2F5K2%2F5P2%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:03.518Z",
+        "sha256": "89ba68b9a8fcbc208bacee346c7e94939aa706611d3e836ed639cbfe00da61b4"
+      }
+    }
   },
   {
     "id": "n-turm-grundreihenmatt",
@@ -1920,11 +2004,23 @@
       "geschaetzt": true
     },
     "gewicht": 0.0384,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
     "muster": [
       "m-grundreihe"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 3,
+      "dtm": 3,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7k%2F6pp%2F1r6%2F8%2F8%2F8%2F8%2FR5K1%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:04.110Z",
+        "sha256": "335847b7f99979214c292122e6010f0877663c271fbe9c92fa4d456f58ed6285"
+      }
+    }
   },
   {
     "id": "n-koenigsdurchbruch",
@@ -2906,11 +3002,23 @@
       "geschaetzt": true
     },
     "gewicht": 0.035,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [
       "m-zugzwang"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 29,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F4k3%2F4p3%2F4K3%2F4P3%2FP7%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:05.034Z",
+        "sha256": "569230ca16f35f1136a4b182b72da85be0e947e7e028e89dabb650d5452e6828"
+      }
+    }
   },
   {
     "id": "n-springergabel-turm",
@@ -2927,11 +3035,23 @@
       "geschaetzt": true
     },
     "gewicht": 0.0342,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
     "muster": [
       "m-gabel"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 3,
+      "dtm": 31,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=6r1%2F7k%2F8%2F3N1K2%2F8%2F8%2FP7%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:05.534Z",
+        "sha256": "662157657883ef0bc57798d8ecef11cd559ba70c7cdccc334a775f549602527d"
+      }
+    }
   },
   {
     "id": "n-philidor",
@@ -2949,9 +3069,21 @@
       "geschaetzt": true
     },
     "gewicht": 0.034,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=4k3%2F7R%2F8%2F3KP3%2F8%2Fr7%2F8%2F8%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:06.041Z",
+        "sha256": "1e5ff0fed762063f7c15d48bf180fd1752c5aff0b7e808e2283a82d0d9b459d9"
+      }
+    }
   },
   {
     "id": "n-turm-aktiver-koenig",
@@ -3006,11 +3138,23 @@
       "geschaetzt": true
     },
     "gewicht": 0.0256,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 1,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7k%2FP7%2F6K1%2F8%2F8%2F8%2F8%2FR7%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:07.535Z",
+        "sha256": "555940f9a04c21cb931b1fca40161954d6150d243c76f36aefbe3cb627ce685e"
+      }
+    }
   },
   {
     "id": "n-turm-siebte-reihe",
@@ -3048,11 +3192,23 @@
       "geschaetzt": true
     },
     "gewicht": 0.024,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
     "muster": [
       "m-spiess"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 3,
+      "dtm": 33,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7r%2F8%2F8%2F7k%2F8%2F8%2F8%2FK3R3%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:08.534Z",
+        "sha256": "470856c4fbc4514a78a9888e7ed77c1bdb9e0583ddae07c717f206ee639e322b"
+      }
+    }
   },
   {
     "id": "n-gedeckter-freibauer",
@@ -3069,11 +3225,23 @@
       "geschaetzt": true
     },
     "gewicht": 0.0224,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 27,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F5k2%2F8%2F3Pp3%2F3KP3%2F8%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:09.034Z",
+        "sha256": "81d540ecd858859ba79f191a7ca627527a8ecd24a2d3fd37e9c2bc90946fb77e"
+      }
+    }
   },
   {
     "id": "n-laeuferspiess-turm",
@@ -3112,9 +3280,21 @@
       "geschaetzt": true
     },
     "gewicht": 0.021,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 17,
+      "dtm": 41,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7K%2F8%2F2k5%2F1p6%2F8%2F8%2F8%2F5R2%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:10.036Z",
+        "sha256": "ad4741ba58f2934d4db458613e8b346f1c829d52b76e2172b758bb4063caf257"
+      }
+    }
   },
   {
     "id": "n-ungleiche-laeufer",
@@ -3132,12 +3312,24 @@
       "geschaetzt": true
     },
     "gewicht": 0.021,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [
       "m-festung",
       "m-blockade"
-    ]
+    ],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F2k1b3%2F1p1p4%2F1K6%2F6B1%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:10.737Z",
+        "sha256": "fd491df8ece1618093718e482690e1eabb3ace71d37eac2e86aa8f8c08df747c"
+      }
+    }
   },
   {
     "id": "n-bauernhebel",
@@ -3177,9 +3369,21 @@
       "geschaetzt": true
     },
     "gewicht": 0.018,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F8%2Fp7%2Fk7%2F2K5%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:11.543Z",
+        "sha256": "f1badbb2b586b4fd268ef92548a3a1f0951458a68bd4008e2e1683773e860992"
+      }
+    }
   },
   {
     "id": "n-turm-abtausch-freibauer",
@@ -3196,15 +3400,60 @@
       "geschaetzt": true
     },
     "gewicht": 0.0175,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 3,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=3rk3%2F8%2F4PK2%2F8%2F8%2F8%2F8%2F3R4%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:12.041Z",
+        "sha256": "1d60ef84e51a6c04bfc03fc706c18f319ea407deadc721a20ea2b93883dcff7c"
+      }
+    }
+  },
+  {
+    "id": "n-vierte-reihe-opposition",
+    "rang": 28,
+    "gruppe": "bauernendspiele",
+    "titel": "Bauer auf der vierten: Opposition vor dem König",
+    "fen": "8/8/3k4/8/2KP4/8/8/8 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.06,
+      "verlust": 0.45,
+      "uebertragbar": 0.6,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0162,
+    "pruefung": "tablebase",
+    "stufe": 1600,
+    "muster": [
+      "m-zugzwang"
+    ],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F3k4%2F8%2F2KP4%2F8%2F8%2F8%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:38:08.258Z",
+        "sha256": "aa75cca903b95891f1fce67a4d3b68ac80c86a8ba9ae957f5d50176c1fdacc7c"
+      }
+    }
   },
   {
     "id": "n-ferne-opposition",
-    "rang": 28,
+    "rang": 29,
     "gruppe": "bauernendspiele",
     "titel": "Die entfernte Opposition",
     "fen": "8/8/4k3/8/8/4P3/4K3/8 w - - 0 1",
@@ -3224,8 +3473,39 @@
     ]
   },
   {
+    "id": "n-philidor-von-hinten",
+    "rang": 30,
+    "gruppe": "turmendspiele",
+    "titel": "Philidor: Schachs von hinten",
+    "fen": "4k3/7R/4PK2/8/8/8/8/r7 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.05,
+      "verlust": 0.5,
+      "uebertragbar": 0.6,
+      "geschaetzt": true
+    },
+    "gewicht": 0.015,
+    "pruefung": "tablebase",
+    "stufe": 1800,
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=4k3%2F7R%2F4PK2%2F8%2F8%2F8%2F8%2Fr7%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:35:59.641Z",
+        "sha256": "a9e855267ef6cae16bb9dd56cce04735af074ae7a82b87abf487f14dffc29ec4"
+      }
+    }
+  },
+  {
     "id": "n-turm-seitenschach",
-    "rang": 29,
+    "rang": 31,
     "gruppe": "turmendspiele",
     "titel": "Seitenschachs gegen den Freibauern",
     "fen": "6k1/R7/4K3/1r2P3/8/8/8/8 b - - 0 1",
@@ -3244,7 +3524,7 @@
   },
   {
     "id": "n-dame-spiess",
-    "rang": 30,
+    "rang": 32,
     "gruppe": "damenendspiele",
     "titel": "Der Damenspieß gewinnt die Dame",
     "fen": "7q/8/5kP1/8/8/8/8/K1Q5 w - - 0 1",
@@ -3257,15 +3537,27 @@
       "geschaetzt": true
     },
     "gewicht": 0.0144,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
     "muster": [
       "m-spiess"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 3,
+      "dtm": 21,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7q%2F8%2F5kP1%2F8%2F8%2F8%2F8%2FK1Q5%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:13.549Z",
+        "sha256": "c4113ce20c459cfc1137c86e2d37a6918d01c5f9504c011265d12eed10e5534c"
+      }
+    }
   },
   {
     "id": "n-verbundene-freibauern",
-    "rang": 31,
+    "rang": 33,
     "gruppe": "bauernendspiele",
     "titel": "Verbundene Freibauern ohne Königshilfe",
     "fen": "8/7k/3PP3/8/8/8/8/K7 w - - 0 1",
@@ -3278,15 +3570,27 @@
       "geschaetzt": true
     },
     "gewicht": 0.0144,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 13,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F7k%2F3PP3%2F8%2F8%2F8%2F8%2FK7%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:14.046Z",
+        "sha256": "2b2c8e4565fc6c8621103e23f764751aeab1633b32c92ec4fdd6b600392bdf7c"
+      }
+    }
   },
   {
     "id": "n-getrennte-freibauern",
-    "rang": 32,
+    "rang": 34,
     "gruppe": "bauernendspiele",
     "titel": "Getrennte Freibauern halten den König fern",
     "fen": "8/8/3k4/1P3P2/8/8/8/K7 w - - 0 1",
@@ -3299,15 +3603,27 @@
       "geschaetzt": true
     },
     "gewicht": 0.012,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 25,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F3k4%2F1P3P2%2F8%2F8%2F8%2FK7%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:14.553Z",
+        "sha256": "42dc6fce846f21376f7a3d8c4aa81a11c6502c0eee579899709806a302bbb702"
+      }
+    }
   },
   {
     "id": "n-kurze-seite",
-    "rang": 33,
+    "rang": 35,
     "gruppe": "turmendspiele",
     "titel": "Die kurze Seite",
     "fen": "4k3/R7/4K3/4P3/8/8/8/1r6 b - - 0 1",
@@ -3321,13 +3637,56 @@
       "geschaetzt": true
     },
     "gewicht": 0.012,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1800,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=4k3%2FR7%2F4K3%2F4P3%2F8%2F8%2F8%2F1r6%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:15.050Z",
+        "sha256": "0d0d0ab10d4e4abba08d71948bac9264195c024fb00d472408cd12075cb3bbea"
+      }
+    }
+  },
+  {
+    "id": "n-matt-statt-patt",
+    "rang": 36,
+    "gruppe": "grundmatts",
+    "titel": "Matt statt Patt mit der Dame",
+    "fen": "k7/8/1K6/8/8/8/8/3Q4 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.05,
+      "verlust": 0.6,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.012,
+    "pruefung": "tablebase",
+    "stufe": 1400,
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 1,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K6%2F8%2F8%2F8%2F8%2F3Q4%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:18.131Z",
+        "sha256": "a0e15f9d2bfec60184a47af4d9fe825cb5052d7cf95f0c4702ff2574a3cc41ab"
+      }
+    }
   },
   {
     "id": "n-turm-bauern-von-hinten",
-    "rang": 34,
+    "rang": 37,
     "gruppe": "turmendspiele",
     "titel": "Den gegnerischen Freibauern von hinten angreifen",
     "fen": "8/7k/8/8/p7/8/6K1/R7 w - - 0 1",
@@ -3340,15 +3699,27 @@
       "geschaetzt": true
     },
     "gewicht": 0.012,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 19,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F7k%2F8%2F8%2Fp7%2F8%2F6K1%2FR7%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:15.552Z",
+        "sha256": "7936afa2530ef47905f13c7dbcf042ad6d1548891e224bb9322257f3b993e96d"
+      }
+    }
   },
   {
     "id": "n-durchbruch",
-    "rang": 35,
+    "rang": 38,
     "gruppe": "bauernendspiele",
     "titel": "Der Bauerndurchbruch",
     "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
@@ -3639,7 +4010,7 @@
   },
   {
     "id": "n-zwei-tuerme",
-    "rang": 36,
+    "rang": 39,
     "gruppe": "grundmatts",
     "titel": "Matt mit zwei Türmen",
     "fen": "8/8/8/4k3/8/8/8/RR2K3 w - - 0 1",
@@ -3652,13 +4023,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.0108,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 8,
+      "dtm": 11,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F4k3%2F8%2F8%2F8%2FRR2K3%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:16.070Z",
+        "sha256": "09dca5b3fbbf3346b4f0434ce9675ceea51f36def892dc8876c78139742af8b7"
+      }
+    }
   },
   {
     "id": "n-dame-schlaegt-turm",
-    "rang": 37,
+    "rang": 40,
     "gruppe": "damenendspiele",
     "titel": "Mit Schach den letzten Turm gewinnen",
     "fen": "3r3k/8/8/8/8/8/8/K2Q4 w - - 0 1",
@@ -3671,13 +4054,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.0105,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 19,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=3r3k%2F8%2F8%2F8%2F8%2F8%2F8%2FK2Q4%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:16.558Z",
+        "sha256": "1d3d2dc825228661638b51dc75ccdaf89cba1183aa028d53534bff271019ec9e"
+      }
+    }
   },
   {
     "id": "n-bauernrennen-schach",
-    "rang": 38,
+    "rang": 41,
     "gruppe": "bauernendspiele",
     "titel": "Im Bauernrennen mit Schach umwandeln",
     "fen": "7k/3P4/8/8/8/8/6p1/K7 w - - 0 1",
@@ -3690,15 +4085,94 @@
       "geschaetzt": true
     },
     "gewicht": 0.01,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 23,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7k%2F3P4%2F8%2F8%2F8%2F8%2F6p1%2FK7%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:17.059Z",
+        "sha256": "fff11a2878452f10a89c64ca145dfedf7ebb1fe7ab5b2453e20f8c89f34b5aaf"
+      }
+    }
+  },
+  {
+    "id": "n-zwei-gegen-einen",
+    "rang": 42,
+    "gruppe": "bauernendspiele",
+    "titel": "Zwei gegen einen: das Reservetempo behalten",
+    "fen": "8/8/8/5kp1/8/5PK1/6P1/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.05,
+      "verlust": 0.4,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.01,
+    "pruefung": "tablebase",
+    "stufe": 1800,
+    "muster": [
+      "m-zugzwang",
+      "m-freibauer"
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 3,
+      "dtm": 53,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F5kp1%2F8%2F5PK1%2F6P1%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:37:35.513Z",
+        "sha256": "f7d8e8dd5641dbf27826975f5be7f274b8e8bd1c9a64d59d55bf88afcb6521e2"
+      }
+    }
+  },
+  {
+    "id": "n-dame-dauerschach",
+    "rang": 43,
+    "gruppe": "umwandlungen-rettungen",
+    "titel": "Dauerschach mit der Dame",
+    "fen": "6k1/6p1/8/8/8/8/pq6/4Q1K1 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.6,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.009,
+    "pruefung": "tablebase",
+    "stufe": 1600,
+    "muster": [
+      "m-dauerschach"
+    ],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=6k1%2F6p1%2F8%2F8%2F8%2F8%2Fpq6%2F4Q1K1%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:37:35.669Z",
+        "sha256": "485fbb166299a3aa9884ed34c9233dfe5157b8c634479cf8c270fda210be2bbf"
+      }
+    }
   },
   {
     "id": "n-damentausch-freibauer",
-    "rang": 39,
+    "rang": 44,
     "gruppe": "damenendspiele",
     "titel": "Damentausch in das gewonnene Bauernendspiel",
     "fen": "3qk3/8/4PK2/8/8/8/8/3Q4 w - - 0 1",
@@ -3711,15 +4185,27 @@
       "geschaetzt": true
     },
     "gewicht": 0.009,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 21,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=3qk3%2F8%2F4PK2%2F8%2F8%2F8%2F8%2F3Q4%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:17.567Z",
+        "sha256": "08c532abdfc72dbb55550d02a82fec064247f26233b4fe862ac66aa4b513600f"
+      }
+    }
   },
   {
     "id": "n-springer-bauer-gabel",
-    "rang": 40,
+    "rang": 45,
     "gruppe": "leichtfiguren",
     "titel": "Mit der Springergabel den Bauern stoppen",
     "fen": "8/7k/8/3N3p/8/8/8/K7 w - - 0 1",
@@ -3732,15 +4218,27 @@
       "geschaetzt": true
     },
     "gewicht": 0.009,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [
       "m-gabel"
-    ]
+    ],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F7k%2F8%2F3N3p%2F8%2F8%2F8%2FK7%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:18.065Z",
+        "sha256": "087e8aa60304b376b9b34df9ab4a9989ce73c7315354187b06a195ca82e22443"
+      }
+    }
   },
   {
     "id": "n-turm-bauern-viertere",
-    "rang": 41,
+    "rang": 46,
     "gruppe": "turmendspiele",
     "titel": "Zwei verbundene Bauern im Turmendspiel",
     "fen": "r7/4k3/8/8/4KPP1/8/8/3R4 w - - 0 1",
@@ -3753,15 +4251,27 @@
       "geschaetzt": true
     },
     "gewicht": 0.0088,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1800,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 45,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=r7%2F4k3%2F8%2F8%2F4KPP1%2F8%2F8%2F3R4%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:18.626Z",
+        "sha256": "6aa2bcc484a127e69b0953c63aa61c07cc5cdba0e82e3b2a3163fe3f281090ea"
+      }
+    }
   },
   {
     "id": "n-dame-bauer",
-    "rang": 42,
+    "rang": 47,
     "gruppe": "damenendspiele",
     "titel": "Dame gegen Bauer",
     "fen": "8/8/8/3K4/8/8/3pk3/7Q w - - 0 1",
@@ -3775,13 +4285,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.00825,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 12,
+      "dtm": 15,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F3K4%2F8%2F8%2F3pk3%2F7Q%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:19.067Z",
+        "sha256": "63aa942ae6c9f2ad77f459349dfcb349e3a95e01ae79aac77c54c55b1006281f"
+      }
+    }
   },
   {
     "id": "n-laeufer-diagonale",
-    "rang": 43,
+    "rang": 48,
     "gruppe": "leichtfiguren",
     "titel": "Der Läufer stoppt den Freibauern von fern",
     "fen": "8/7k/8/8/8/4p3/8/K1B5 w - - 0 1",
@@ -3794,13 +4316,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.008,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F7k%2F8%2F8%2F8%2F4p3%2F8%2FK1B5%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:19.567Z",
+        "sha256": "deb9c2e862a33925325276771bd220f53f5da7611e2d1d6d2167c974ef43f074"
+      }
+    }
   },
   {
     "id": "n-turm-frontal",
-    "rang": 44,
+    "rang": 49,
     "gruppe": "turmendspiele",
     "titel": "Frontalschachs gegen den Freibauern",
     "fen": "4k3/R7/4r3/8/3K4/4P3/8/8 b - - 0 1",
@@ -3813,13 +4347,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.008,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1800,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=4k3%2FR7%2F4r3%2F8%2F3K4%2F4P3%2F8%2F8%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:20.072Z",
+        "sha256": "ee3a43f7e474f670cee3b20c6e2f933179b55f6cab25c8331f91f6f0e6dadb52"
+      }
+    }
   },
   {
     "id": "n-dame-springerbauer",
-    "rang": 45,
+    "rang": 50,
     "gruppe": "damenendspiele",
     "titel": "Dame gegen Springerbauer auf der siebten Reihe",
     "fen": "8/8/8/4K3/8/8/1p5Q/1k6 w - - 0 1",
@@ -3832,13 +4378,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.0075,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 11,
+      "dtm": 15,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F4K3%2F8%2F8%2F1p5Q%2F1k6%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:20.571Z",
+        "sha256": "08ed7b3ea23b26a2401df0ce7c3e9bdd7b10bb9e2f5bcbb30e7bf39818e7b002"
+      }
+    }
   },
   {
     "id": "n-dreieck",
-    "rang": 46,
+    "rang": 51,
     "gruppe": "bauernendspiele",
     "titel": "Das Dreiecksmanöver",
     "fen": "8/1p1k4/1P6/2PK4/8/8/8/8 w - - 0 1",
@@ -3852,15 +4410,27 @@
       "geschaetzt": true
     },
     "gewicht": 0.0075,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1800,
     "muster": [
       "m-zugzwang"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 15,
+      "dtm": 27,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F1p1k4%2F1P6%2F2PK4%2F8%2F8%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:21.071Z",
+        "sha256": "d0efd9d55df932dc0d9c672b03cb40831329f2091f0b7602862542747a7dbb01"
+      }
+    }
   },
   {
     "id": "n-falscher-laeufer",
-    "rang": 47,
+    "rang": 52,
     "gruppe": "leichtfiguren",
     "titel": "Der falsche Läufer",
     "fen": "8/3k4/8/8/6KP/3B4/8/8 b - - 0 1",
@@ -3874,15 +4444,61 @@
       "geschaetzt": true
     },
     "gewicht": 0.0075,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [
       "m-festung"
-    ]
+    ],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F3k4%2F8%2F8%2F6KP%2F3B4%2F8%2F8%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:21.571Z",
+        "sha256": "15c9db6c5305553735792a1abec02a5e2a05ddfd9ca562d1dd6466f4b6f2f58d"
+      }
+    }
+  },
+  {
+    "id": "n-turm-spiess-randbauer",
+    "rang": 53,
+    "gruppe": "turmendspiele",
+    "titel": "Der Turmspieß hinter dem Randbauern",
+    "fen": "R7/P4k2/8/8/8/8/r7/6K1 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.5,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0075,
+    "pruefung": "tablebase",
+    "stufe": 1800,
+    "muster": [
+      "m-spiess",
+      "m-freibauer"
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 13,
+      "dtm": 41,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=R7%2FP4k2%2F8%2F8%2F8%2F8%2Fr7%2F6K1%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:35:58.854Z",
+        "sha256": "ccc0903b4f85cd4b7d1084de29031aa4b6c15e376d4f80a8aac8e6d9a73041d9"
+      }
+    }
   },
   {
     "id": "n-turm-umwandlung-schach",
-    "rang": 48,
+    "rang": 54,
     "gruppe": "turmendspiele",
     "titel": "Umwandlung mit Schach im Turmendspiel",
     "fen": "8/6P1/r5k1/8/8/8/8/1RK5 w - - 0 1",
@@ -3895,15 +4511,27 @@
       "geschaetzt": true
     },
     "gewicht": 0.0075,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 17,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F6P1%2Fr5k1%2F8%2F8%2F8%2F8%2F1RK5%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:22.073Z",
+        "sha256": "35e87b4a3a33ad58e9cdd8deac0ada0484e512daa44673527434cab236b13bd4"
+      }
+    }
   },
   {
     "id": "n-turm-verbundene-bauern",
-    "rang": 49,
+    "rang": 55,
     "gruppe": "turmendspiele",
     "titel": "Der Turm gegen verbundene Freibauern",
     "fen": "8/8/8/5k2/8/3pp3/8/K6R w - - 0 1",
@@ -3916,13 +4544,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.0075,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1800,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 7,
+      "dtm": 39,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F5k2%2F8%2F3pp3%2F8%2FK6R%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:22.574Z",
+        "sha256": "edd0d96e63843f0502a2e67d358cef9ad44e1b7c0402cdc6409c181ba4f37008"
+      }
+    }
   },
   {
     "id": "n-turm-bauer-mit-schach",
-    "rang": 50,
+    "rang": 56,
     "gruppe": "turmendspiele",
     "titel": "Den Freibauern mit Schach erobern",
     "fen": "8/2p4k/8/8/8/8/8/K1R5 w - - 0 1",
@@ -3935,13 +4575,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.0072,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 25,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F2p4k%2F8%2F8%2F8%2F8%2F8%2FK1R5%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:23.073Z",
+        "sha256": "76967146726b7c4453726116496ae8ae99c90d79e00bdf44b86f0e9a177d9f48"
+      }
+    }
   },
   {
     "id": "n-opposition-bauernopfer",
-    "rang": 51,
+    "rang": 57,
     "gruppe": "bauernendspiele",
     "titel": "Ein Bauernopfer öffnet dem König den Weg",
     "fen": "8/4k3/5p2/4K1P1/5P2/8/8/8 w - - 0 1",
@@ -3954,15 +4606,27 @@
       "geschaetzt": true
     },
     "gewicht": 0.00675,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1800,
     "muster": [
       "m-zugzwang"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 25,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F4k3%2F5p2%2F4K1P1%2F5P2%2F8%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:23.595Z",
+        "sha256": "0330ff316d10136fd7d92e401f2e73a6a9bf55cf11350d7f5feaafc1ce613b32"
+      }
+    }
   },
   {
     "id": "n-passiv-laeuferbauer",
-    "rang": 52,
+    "rang": 58,
     "gruppe": "turmendspiele",
     "titel": "Passiv gegen den Läuferbauern",
     "fen": "r5k1/1R6/6K1/5P2/8/8/8/8 w - - 0 1",
@@ -3976,13 +4640,153 @@
       "geschaetzt": true
     },
     "gewicht": 0.00675,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 2000,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 29,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=r5k1%2F1R6%2F6K1%2F5P2%2F8%2F8%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:24.075Z",
+        "sha256": "c7c2c3484526faf1a5ee5d507498c46265b5dd5a9432f44efac5f08b14fa9f55"
+      }
+    }
+  },
+  {
+    "id": "n-turm-randbauer-g7",
+    "rang": 59,
+    "gruppe": "turmendspiele",
+    "titel": "Der König auf g7 hält den Randbauern",
+    "fen": "R7/P5k1/8/8/8/8/r7/6K1 w - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.5,
+      "uebertragbar": 0.45,
+      "geschaetzt": true
+    },
+    "gewicht": 0.00675,
+    "pruefung": "tablebase",
+    "stufe": 1800,
+    "muster": [
+      "m-festung"
+    ],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=R7%2FP5k1%2F8%2F8%2F8%2F8%2Fr7%2F6K1%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:35:59.162Z",
+        "sha256": "05069f3cbe85cb9913d6b9d2afe17fbc5d529edebadb121bc428a834fae1ff9f"
+      }
+    }
+  },
+  {
+    "id": "n-randbauer-abschneiden",
+    "rang": 60,
+    "gruppe": "bauernendspiele",
+    "titel": "Den König vom Randbauern abschneiden",
+    "fen": "5k2/8/1K6/P7/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.04,
+      "verlust": 0.4,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0064,
+    "pruefung": "tablebase",
+    "stufe": 1400,
+    "muster": [
+      "m-freibauer"
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 19,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=5k2%2F8%2F1K6%2FP7%2F8%2F8%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:19.845Z",
+        "sha256": "7da6b61476897f1febe56927e72ffc35a94921cda1976419202ff788a3e3cd2c"
+      }
+    }
+  },
+  {
+    "id": "n-randbauer-koenig-c8",
+    "rang": 61,
+    "gruppe": "bauernendspiele",
+    "titel": "Gegen den Randbauern nach c8",
+    "fen": "8/3k4/8/PK6/8/8/8/8 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.04,
+      "verlust": 0.4,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0064,
+    "pruefung": "tablebase",
+    "stufe": 1600,
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F3k4%2F8%2FPK6%2F8%2F8%2F8%2F8%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:37:36.611Z",
+        "sha256": "ee053dad5c771a68b30aa3553939b34f54ab77094e7a3dd39775fa4f95bb7902"
+      }
+    }
+  },
+  {
+    "id": "n-dame-turm-treppe",
+    "rang": 62,
+    "gruppe": "grundmatts",
+    "titel": "Das Treppenmatt mit Dame und Turm",
+    "fen": "8/8/8/4k3/8/8/8/R2QK3 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.04,
+      "verlust": 0.3,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.006,
+    "pruefung": "tablebase",
+    "stufe": 1400,
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 6,
+      "dtm": 9,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F4k3%2F8%2F8%2F8%2FR2QK3%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:19.417Z",
+        "sha256": "f488f383f86a90e5f20c88d24c6e099600af4dec1ac7457b5228b4db457e3254"
+      }
+    }
   },
   {
     "id": "n-doppelbauer",
-    "rang": 53,
+    "rang": 63,
     "gruppe": "bauernendspiele",
     "titel": "Doppelbauern gegen den Blockadekönig",
     "fen": "8/8/4k3/8/4K3/4P3/4P3/8 w - - 0 1",
@@ -4001,7 +4805,7 @@
   },
   {
     "id": "n-laeufer-zwei-fluegel",
-    "rang": 54,
+    "rang": 64,
     "gruppe": "leichtfiguren",
     "titel": "Der Läufer gegen getrennte Freibauern",
     "fen": "8/7k/8/8/p2K3p/2B5/8/8 w - - 0 1",
@@ -4014,13 +4818,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.006,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1800,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F7k%2F8%2F8%2Fp2K3p%2F2B5%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:25.105Z",
+        "sha256": "48bf24d854647b8b285bde8efc635e7e5d624c5d2a2b2229c5dd3d3cf1e10374"
+      }
+    }
   },
   {
     "id": "n-passiv-springerbauer",
-    "rang": 55,
+    "rang": 65,
     "gruppe": "turmendspiele",
     "titel": "Passiv gegen den Springerbauern",
     "fen": "r5k1/1R6/6K1/6P1/8/8/8/8 b - - 0 1",
@@ -4034,13 +4850,58 @@
       "geschaetzt": true
     },
     "gewicht": 0.006,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 2000,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=r5k1%2F1R6%2F6K1%2F6P1%2F8%2F8%2F8%2F8%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:25.579Z",
+        "sha256": "c03915903e2bfda3e9a3f592cdb2cac2b44f76170264c59f7d50196b126e47da"
+      }
+    }
+  },
+  {
+    "id": "n-springerbauer-g7",
+    "rang": 66,
+    "gruppe": "bauernendspiele",
+    "titel": "Der Springerbauer: der einzige Gewinnzug",
+    "fen": "6k1/8/5KP1/8/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.5,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.006,
+    "pruefung": "tablebase",
+    "stufe": 1600,
+    "muster": [
+      "m-zugzwang"
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 9,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=6k1%2F8%2F5KP1%2F8%2F8%2F8%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:37:31.230Z",
+        "sha256": "62ea625d6eba5fcb2a9a550cd052c5192a4964e61207130fd50391ad2b6574bd"
+      }
+    }
   },
   {
     "id": "n-trebuchet",
-    "rang": 56,
+    "rang": 67,
     "gruppe": "bauernendspiele",
     "titel": "Trébuchet: wer zuerst zieht, verliert",
     "fen": "8/8/8/3p1K2/3P4/1k6/8/8 w - - 0 1",
@@ -4054,15 +4915,27 @@
       "geschaetzt": true
     },
     "gewicht": 0.006,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [
       "m-zugzwang"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 5,
+      "dtm": 31,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F3p1K2%2F3P4%2F1k6%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:26.081Z",
+        "sha256": "212e3d5eee21018c23a0a9537895306b6e701dfdfbf568d0a1d4905985d9ca5d"
+      }
+    }
   },
   {
     "id": "n-laeufer-gleichfarbig-opfer",
-    "rang": 57,
+    "rang": 68,
     "gruppe": "leichtfiguren",
     "titel": "Abtausch gleichfarbiger Läufer gegen den letzten Bauern",
     "fen": "7k/8/3p4/4b3/1B6/8/K7/8 w - - 0 1",
@@ -4075,13 +4948,58 @@
       "geschaetzt": true
     },
     "gewicht": 0.0054,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7k%2F8%2F3p4%2F4b3%2F1B6%2F8%2FK7%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:26.583Z",
+        "sha256": "0418d8ed5bc51017679f5f47d255089b0daa6f2cca6b3fd64fe64ecf203fcb93"
+      }
+    }
+  },
+  {
+    "id": "n-ungleiche-laeufer-zwei-bauern",
+    "rang": 69,
+    "gruppe": "leichtfiguren",
+    "titel": "Ungleiche Läufer: verbundene Freibauern mit dem König",
+    "fen": "8/3k4/8/3PP3/3K4/8/4Bb2/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.4,
+      "uebertragbar": 0.45,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0054,
+    "pruefung": "tablebase",
+    "stufe": 1800,
+    "muster": [
+      "m-freibauer"
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 9,
+      "dtm": 41,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F3k4%2F8%2F3PP3%2F3K4%2F8%2F4Bb2%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:22.722Z",
+        "sha256": "914b40bf9c79bf482d75cd6d891c52fbaf1a2d1d4ea8c0b6e93b0fe3e0d618de"
+      }
+    }
   },
   {
     "id": "n-bauer-schlaegt-umwandlung",
-    "rang": 58,
+    "rang": 70,
     "gruppe": "umwandlungen-rettungen",
     "titel": "Schlagend mit Schach umwandeln",
     "fen": "7r/6P1/7k/8/8/8/8/K7 w - - 0 1",
@@ -4094,15 +5012,27 @@
       "geschaetzt": true
     },
     "gewicht": 0.0052,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 19,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7r%2F6P1%2F7k%2F8%2F8%2F8%2F8%2FK7%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:27.081Z",
+        "sha256": "a16100684ce16244395bac097e2333c9c93c7ec1d11856989c70192e594bffbb"
+      }
+    }
   },
   {
     "id": "n-laeufer-umwandlung-decken",
-    "rang": 59,
+    "rang": 71,
     "gruppe": "leichtfiguren",
     "titel": "Der Läufer sichert die Umwandlung",
     "fen": "7k/3P4/8/B7/8/8/8/K7 w - - 0 1",
@@ -4115,15 +5045,27 @@
       "geschaetzt": true
     },
     "gewicht": 0.00504,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 11,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7k%2F3P4%2F8%2FB7%2F8%2F8%2F8%2FK7%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:27.582Z",
+        "sha256": "997e926ee41a0b0f18bf70e3b65733b4f934981e0f4f2e784a9f25861413f871"
+      }
+    }
   },
   {
     "id": "n-dame-randbauer-remis",
-    "rang": 60,
+    "rang": 72,
     "gruppe": "damenendspiele",
     "titel": "Der Randbauer auf der siebten Reihe hält remis",
     "fen": "8/8/8/8/3K4/4Q3/p7/k7 b - - 0 1",
@@ -4142,7 +5084,7 @@
   },
   {
     "id": "n-dame-umwandlung-schach",
-    "rang": 61,
+    "rang": 73,
     "gruppe": "damenendspiele",
     "titel": "Die neue Dame kommt mit Schach",
     "fen": "8/6P1/q5k1/8/8/8/1Q6/2K5 w - - 0 1",
@@ -4155,15 +5097,60 @@
       "geschaetzt": true
     },
     "gewicht": 0.0048,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 9,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F6P1%2Fq5k1%2F8%2F8%2F8%2F1Q6%2F2K5%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:28.587Z",
+        "sha256": "ebc35114b743244247363ab6425db7b8883fc5ab175ac640ccec61aa5ef15adf"
+      }
+    }
+  },
+  {
+    "id": "n-gleichfarbig-koenig-davor",
+    "rang": 74,
+    "gruppe": "leichtfiguren",
+    "titel": "Gleichfarbige Läufer: der König vor dem Bauern",
+    "fen": "3k4/8/8/3P4/3K4/8/8/2B3b1 w - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.4,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0048,
+    "pruefung": "tablebase",
+    "stufe": 1800,
+    "muster": [
+      "m-blockade"
+    ],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=3k4%2F8%2F8%2F3P4%2F3K4%2F8%2F8%2F2B3b1%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:22.154Z",
+        "sha256": "369e0862aad50d36fce1711ec76f7651c6a82365667b50fb9b74d40ce5a52d40"
+      }
+    }
   },
   {
     "id": "n-randbauer-abgedraengt",
-    "rang": 62,
+    "rang": 75,
     "gruppe": "bauernendspiele",
     "titel": "Der eigene König sperrt den Randbauern",
     "fen": "8/P1k5/K7/8/8/8/8/8 w - - 0 1",
@@ -4182,7 +5169,7 @@
   },
   {
     "id": "n-springer-blockade",
-    "rang": 63,
+    "rang": 76,
     "gruppe": "leichtfiguren",
     "titel": "Der Springer blockiert den Randbauern",
     "fen": "8/8/8/8/8/2N5/p4K2/k7 w - - 0 1",
@@ -4195,15 +5182,27 @@
       "geschaetzt": true
     },
     "gewicht": 0.0048,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [
       "m-blockade"
-    ]
+    ],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F8%2F2N5%2Fp4K2%2Fk7%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:29.595Z",
+        "sha256": "94ca7f794241ff13dce32d42bb0d37ddf5fb5cd287115d6fca289feacdaed9e8"
+      }
+    }
   },
   {
     "id": "n-springer-umwandlung-decken",
-    "rang": 64,
+    "rang": 77,
     "gruppe": "leichtfiguren",
     "titel": "Der Springer deckt das Umwandlungsfeld",
     "fen": "7k/3P4/4N3/8/8/8/8/K7 w - - 0 1",
@@ -4216,15 +5215,122 @@
       "geschaetzt": true
     },
     "gewicht": 0.0048,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
     "muster": [
       "m-freibauer"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 5,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7k%2F3P4%2F4N3%2F8%2F8%2F8%2F8%2FK7%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:30.084Z",
+        "sha256": "50233de8e7e15c9d1c6082c387a70649d26523323ead9cd0e5a05864088cedb4"
+      }
+    }
+  },
+  {
+    "id": "n-turm-bauer-abschneiden-reihe",
+    "rang": 78,
+    "gruppe": "turmendspiele",
+    "titel": "Turm gegen Bauer: den König auf der Reihe abschneiden",
+    "fen": "8/8/8/8/3pk3/8/R7/6K1 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.4,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0048,
+    "pruefung": "tablebase",
+    "stufe": 1800,
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 9,
+      "dtm": 31,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F3pk3%2F8%2FR7%2F6K1%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:14.194Z",
+        "sha256": "b12095d3d20211cb52dc038e475cc3dfaef37b244a36a7a80c361a1e12221c58"
+      }
+    }
+  },
+  {
+    "id": "n-turm-laeuferbauer-zweite",
+    "rang": 79,
+    "gruppe": "turmendspiele",
+    "titel": "Turm gegen den Läuferbauern auf der zweiten Reihe",
+    "fen": "7K/8/8/8/8/8/1kp5/3R4 w - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.4,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0048,
+    "pruefung": "tablebase",
+    "stufe": 1600,
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7K%2F8%2F8%2F8%2F8%2F8%2F1kp5%2F3R4%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:14.686Z",
+        "sha256": "ea907c9ac45578624f7f77d668f2b688941ca727f0fbbbe698662d45142cdf4b"
+      }
+    }
+  },
+  {
+    "id": "n-turm-randbauer-koenig-davor",
+    "rang": 80,
+    "gruppe": "turmendspiele",
+    "titel": "Der König vor dem Randbauern hält",
+    "fen": "k7/8/8/P7/8/K7/7R/2r5 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.4,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0048,
+    "pruefung": "tablebase",
+    "stufe": 1800,
+    "muster": [
+      "m-festung"
+    ],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F8%2FP7%2F8%2FK7%2F7R%2F2r5%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:12.630Z",
+        "sha256": "20e0293ab7565544ee88381ad139f7c67879bf32b180ea2f84ccc564a2042087"
+      }
+    }
   },
   {
     "id": "n-turm-randbauer-remis",
-    "rang": 65,
+    "rang": 81,
     "gruppe": "turmendspiele",
     "titel": "Der Randbauer rettet sich gegen den Turm",
     "fen": "8/8/8/8/8/p7/k7/1R5K b - - 0 1",
@@ -4243,7 +5349,7 @@
   },
   {
     "id": "n-springer-bauer-stoppen",
-    "rang": 66,
+    "rang": 82,
     "gruppe": "leichtfiguren",
     "titel": "Den Freibauern mit König und Springer stoppen",
     "fen": "8/6k1/8/4NK2/4p3/8/8/8 w - - 0 1",
@@ -4256,13 +5362,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.00456,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F6k1%2F8%2F4NK2%2F4p3%2F8%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:31.085Z",
+        "sha256": "189328b0bed0cdab142b664117441db0dcacae1f7a8f3281493a0d41395c50e7"
+      }
+    }
   },
   {
     "id": "n-dame-laeuferbauer",
-    "rang": 67,
+    "rang": 83,
     "gruppe": "damenendspiele",
     "titel": "Dame gegen Läuferbauer",
     "fen": "8/8/8/8/3K4/1Q6/2p5/1k6 b - - 0 1",
@@ -4276,13 +5394,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.0045,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F3K4%2F1Q6%2F2p5%2F1k6%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:31.633Z",
+        "sha256": "77885a41080a0a9bb4551c26eba2ca5451c63dfe8c375a7bd665a9dd7b10a1d0"
+      }
+    }
   },
   {
     "id": "n-springer-letzten-bauern-schlagen",
-    "rang": 68,
+    "rang": 84,
     "gruppe": "leichtfiguren",
     "titel": "Der Springer beseitigt den letzten Bauern",
     "fen": "7k/8/8/8/4p3/2N5/8/K7 w - - 0 1",
@@ -4295,13 +5425,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.0042,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7k%2F8%2F8%2F8%2F4p3%2F2N5%2F8%2FK7%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:32.087Z",
+        "sha256": "067e55969bfc4a20c82718dea54618b14faa96d1addc61a683d46f4fdf806d48"
+      }
+    }
   },
   {
     "id": "n-dame-koenigshilfe",
-    "rang": 69,
+    "rang": 85,
     "gruppe": "damenendspiele",
     "titel": "Der nahe König gegen den Läuferbauern",
     "fen": "8/8/8/8/8/3K4/2p4Q/1k6 w - - 0 1",
@@ -4314,13 +5456,58 @@
       "geschaetzt": true
     },
     "gewicht": 0.004,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1800,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 5,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F8%2F3K4%2F2p4Q%2F1k6%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:32.588Z",
+        "sha256": "e0627fe20a5e9bc13ea360f116e80c7f10fd52307ba97698a4ddbcd12fd722df"
+      }
+    }
+  },
+  {
+    "id": "n-turm-zwei-bauern-sechste",
+    "rang": 86,
+    "gruppe": "turmendspiele",
+    "titel": "Zwei Bauern auf der sechsten schlagen den Turm",
+    "fen": "r7/8/5PP1/8/8/8/k7/6K1 b - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.5,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.004,
+    "pruefung": "tablebase",
+    "stufe": 1800,
+    "muster": [
+      "m-freibauer"
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": -2,
+      "dtm": -58,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=r7%2F8%2F5PP1%2F8%2F8%2F8%2Fk7%2F6K1%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:13.207Z",
+        "sha256": "b3316311e7cb001a9ba4e9076f22a4763588388acecb9cf625a76394fc6b021c"
+      }
+    }
   },
   {
     "id": "n-vancura",
-    "rang": 70,
+    "rang": 87,
     "gruppe": "turmendspiele",
     "titel": "Die Vancura-Stellung",
     "fen": "R7/6k1/P4r2/8/3K4/8/8/8 b - - 0 1",
@@ -4334,13 +5521,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.004,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 2200,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=R7%2F6k1%2FP4r2%2F8%2F3K4%2F8%2F8%2F8%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:33.103Z",
+        "sha256": "44faf7fd938db53320ea7fecbf349dd8c3ca8b405518a9035cee7c88058ebac5"
+      }
+    }
   },
   {
     "id": "n-patt-damenopfer",
-    "rang": 71,
+    "rang": 88,
     "gruppe": "umwandlungen-rettungen",
     "titel": "Patt nach dem Damenopfer",
     "fen": "8/7Q/8/8/8/6k1/5q2/7K w - - 0 1",
@@ -4353,13 +5552,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.00364,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F7Q%2F8%2F8%2F8%2F6k1%2F5q2%2F7K%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:33.591Z",
+        "sha256": "905712dfc6ef2d83fffaf5452573f3ef5724d2d33a3f72bcebdf59337b4a582f"
+      }
+    }
   },
   {
     "id": "n-laeufer-randbauer-richtig",
-    "rang": 72,
+    "rang": 89,
     "gruppe": "leichtfiguren",
     "titel": "Der richtige Läufer beim Randbauern",
     "fen": "7k/8/5K1P/8/6B1/8/8/8 w - - 0 1",
@@ -4378,7 +5589,7 @@
   },
   {
     "id": "n-patt-turmopfer",
-    "rang": 73,
+    "rang": 90,
     "gruppe": "umwandlungen-rettungen",
     "titel": "Patt nach dem Turmopfer",
     "fen": "8/7R/8/8/8/6k1/5q2/7K w - - 0 1",
@@ -4391,13 +5602,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.0035,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F7R%2F8%2F8%2F8%2F6k1%2F5q2%2F7K%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:34.591Z",
+        "sha256": "58dea0fed5b6eff63480bfbef5b1f8c745603da5a8d3605dbc2c813b527d74cd"
+      }
+    }
   },
   {
     "id": "n-laeuferopfer-letzter-bauer",
-    "rang": 74,
+    "rang": 91,
     "gruppe": "umwandlungen-rettungen",
     "titel": "Das Läuferopfer gegen den letzten Bauern",
     "fen": "8/8/8/8/8/1k6/p7/1B5K w - - 0 1",
@@ -4410,13 +5633,58 @@
       "geschaetzt": true
     },
     "gewicht": 0.00328,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F8%2F1k6%2Fp7%2F1B5K%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:35.097Z",
+        "sha256": "7a7c311b79a665f2aa84bdca071c1568d3b660783c37816a109aa03d33f5bdc9"
+      }
+    }
+  },
+  {
+    "id": "n-turm-gegen-springer-remis",
+    "rang": 92,
+    "gruppe": "turmendspiele",
+    "titel": "Turm gegen Springer am König",
+    "fen": "8/8/8/8/4n3/3k4/8/3K3R b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.4,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0032,
+    "pruefung": "tablebase",
+    "stufe": 2000,
+    "muster": [
+      "m-festung"
+    ],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F4n3%2F3k4%2F8%2F3K3R%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:12.371Z",
+        "sha256": "50f730e7ef8957e46dc9610c3775c428c366e130039f60e67963ced3e8ccc6aa"
+      }
+    }
   },
   {
     "id": "n-turm-randbauer-unterstuetzung",
-    "rang": 75,
+    "rang": 93,
     "gruppe": "turmendspiele",
     "titel": "Der König unterstützt den Turm gegen den Randbauern",
     "fen": "8/8/8/8/8/p7/k1K5/7R w - - 0 1",
@@ -4429,13 +5697,58 @@
       "geschaetzt": true
     },
     "gewicht": 0.0032,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 3,
+      "dtm": 3,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F8%2Fp7%2Fk1K5%2F7R%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:35.591Z",
+        "sha256": "65e0692fdde15cfea02923fe1bbd0e961416c0fdc246186cc458cde59f907cb7"
+      }
+    }
+  },
+  {
+    "id": "n-turm-verbundene-zweite",
+    "rang": 94,
+    "gruppe": "turmendspiele",
+    "titel": "Zwei Bauern auf der zweiten Reihe schlagen den Turm",
+    "fen": "8/8/8/8/8/4k3/3pp3/K6R w - - 0 1",
+    "seite": "b",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.4,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0032,
+    "pruefung": "tablebase",
+    "stufe": 1800,
+    "muster": [
+      "m-freibauer"
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": -6,
+      "dtm": -18,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F8%2F4k3%2F3pp3%2FK6R%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:15.298Z",
+        "sha256": "b6eeb68351f7c2c5aa0d4edcd4f67c5f1676cfe2d4f904e20b35cc757191434a"
+      }
+    }
   },
   {
     "id": "n-springeropfer-letzter-bauer",
-    "rang": 76,
+    "rang": 95,
     "gruppe": "umwandlungen-rettungen",
     "titel": "Das Springeropfer gegen den letzten Bauern",
     "fen": "8/8/8/8/8/1kN5/p7/7K w - - 0 1",
@@ -4448,13 +5761,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.00312,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F8%2F1kN5%2Fp7%2F7K%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:36.092Z",
+        "sha256": "b5ac1ad3697ed3b0d9e863bcbf12c6d10113be82b86f4adfc99b913e3de5ba82"
+      }
+    }
   },
   {
     "id": "n-laeufer-zwei-verbundene",
-    "rang": 77,
+    "rang": 96,
     "gruppe": "leichtfiguren",
     "titel": "Der Läufer opfert sich gegen verbundene Bauern",
     "fen": "7k/8/8/8/4p3/2Kp4/8/1B6 w - - 0 1",
@@ -4467,13 +5792,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.00304,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7k%2F8%2F8%2F8%2F4p3%2F2Kp4%2F8%2F1B6%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:36.592Z",
+        "sha256": "8ca7f7f5ab034c3d88d8538f0412c3af3c662adf8317224d95838f191d8de5c8"
+      }
+    }
   },
   {
     "id": "n-turm-zwei-getrennte",
-    "rang": 78,
+    "rang": 97,
     "gruppe": "turmendspiele",
     "titel": "Der Turm gegen weit getrennte Freibauern",
     "fen": "7k/8/8/8/3K4/p6p/8/4R3 w - - 0 1",
@@ -4486,13 +5823,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.0028,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1800,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 3,
+      "dtm": 29,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7k%2F8%2F8%2F8%2F3K4%2Fp6p%2F8%2F4R3%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:37.092Z",
+        "sha256": "1cbf1149fc3075d0fc9e7ab834b96d6d1b9a7dd5c85ffee3bd6d21321427a5ea"
+      }
+    }
   },
   {
     "id": "n-randbauer-siebte-blockiert",
-    "rang": 79,
+    "rang": 98,
     "gruppe": "bauernendspiele",
     "titel": "Der blockierte Randbauer auf der siebten Reihe",
     "fen": "7k/7P/7K/8/8/8/8/8 w - - 0 1",
@@ -4505,13 +5854,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.0027,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1400,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7k%2F7P%2F7K%2F8%2F8%2F8%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:37.590Z",
+        "sha256": "593f5594b5d5c91e707ebcd218595e6365a99e3f6dff747f60e04c9054af5e84"
+      }
+    }
   },
   {
     "id": "n-springer-randbauer",
-    "rang": 80,
+    "rang": 99,
     "gruppe": "leichtfiguren",
     "titel": "Springer und Randbauer gegen den König",
     "fen": "7k/8/5K1P/5N2/8/8/8/8 w - - 0 1",
@@ -4524,13 +5885,122 @@
       "geschaetzt": true
     },
     "gewicht": 0.0024,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1800,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 7,
+      "dtm": 19,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7k%2F8%2F5K1P%2F5N2%2F8%2F8%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:38.093Z",
+        "sha256": "7b351f26202e632d3d34a80de2ee29812acba594b5033fd2016ce9034b2a5bb7"
+      }
+    }
+  },
+  {
+    "id": "n-dame-gegen-turm",
+    "rang": 100,
+    "gruppe": "damenendspiele",
+    "titel": "Dame gegen Turm",
+    "fen": "3k4/2r5/3K4/8/8/8/8/4Q3 b - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.01,
+      "verlust": 0.5,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.002,
+    "pruefung": "tablebase",
+    "stufe": 2000,
+    "muster": [
+      "m-spiess"
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": -44,
+      "dtm": -52,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=3k4%2F2r5%2F3K4%2F8%2F8%2F8%2F8%2F4Q3%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:00.139Z",
+        "sha256": "4f9bd0200640c341479e831180e190ece6f27b658d53356993bdb152db942501"
+      }
+    }
+  },
+  {
+    "id": "n-dame-turm-festung",
+    "rang": 101,
+    "gruppe": "umwandlungen-rettungen",
+    "titel": "Die Festung mit Turm und Bauer gegen die Dame",
+    "fen": "6k1/6p1/5r2/8/8/8/8/3Q2K1 w - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.01,
+      "verlust": 0.5,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.002,
+    "pruefung": "tablebase",
+    "stufe": 2000,
+    "muster": [
+      "m-festung"
+    ],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=6k1%2F6p1%2F5r2%2F8%2F8%2F8%2F8%2F3Q2K1%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:16.626Z",
+        "sha256": "507523a865fae5ab32886bd8e1205b1df385037d84c34fa85f02778556fbc4fa"
+      }
+    }
+  },
+  {
+    "id": "n-dame-randbauer-koenig-nah",
+    "rang": 102,
+    "gruppe": "damenendspiele",
+    "titel": "Die Dame gegen den Randbauern mit nahem König",
+    "fen": "8/8/8/8/8/2K5/p6Q/1k6 b - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.01,
+      "verlust": 0.5,
+      "uebertragbar": 0.35,
+      "geschaetzt": true
+    },
+    "gewicht": 0.00175,
+    "pruefung": "tablebase",
+    "stufe": 1800,
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": -2,
+      "dtm": -10,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F8%2F2K5%2Fp6Q%2F1k6%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:17.126Z",
+        "sha256": "123804301e0e046007251a03b6a928e0d99decb0a61259b534157d0c0e0df0eb"
+      }
+    }
   },
   {
     "id": "n-laeufer-gegen-springer-freibauer",
-    "rang": 81,
+    "rang": 103,
     "gruppe": "leichtfiguren",
     "titel": "Der Läufer beseitigt die Springerblockade",
     "fen": "4n2k/4P3/5K2/1B6/8/8/8/8 w - - 0 1",
@@ -4543,15 +6013,27 @@
       "geschaetzt": true
     },
     "gewicht": 0.00168,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1800,
     "muster": [
       "m-blockade"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 9,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=4n2k%2F4P3%2F5K2%2F1B6%2F8%2F8%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:38.595Z",
+        "sha256": "703373c5a26d56b4e50b80c808a07b1c29a70c508ae016c1f717eecf4d99f18a"
+      }
+    }
   },
   {
     "id": "n-springer-gegen-springer-freibauer",
-    "rang": 82,
+    "rang": 104,
     "gruppe": "leichtfiguren",
     "titel": "Der Springer beseitigt die Blockade",
     "fen": "4n2k/2N1P3/5K2/8/8/8/8/8 w - - 0 1",
@@ -4564,15 +6046,27 @@
       "geschaetzt": true
     },
     "gewicht": 0.0016,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1800,
     "muster": [
       "m-blockade"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 9,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=4n2k%2F2N1P3%2F5K2%2F8%2F8%2F8%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:39.093Z",
+        "sha256": "ccb569a23918c38d92409060c131657de694c29837b54bd0e943039d0b4617b8"
+      }
+    }
   },
   {
     "id": "n-dame-verbundene-freibauern",
-    "rang": 83,
+    "rang": 105,
     "gruppe": "damenendspiele",
     "titel": "Die Dame blockiert verbundene Freibauern",
     "fen": "k7/8/8/8/8/1pp2K2/8/3Q4 w - - 0 1",
@@ -4585,13 +6079,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.00152,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1800,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 15,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F8%2F8%2F8%2F1pp2K2%2F8%2F3Q4%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:39.595Z",
+        "sha256": "27d771e5361a4d29d0d4c80e2b7587801e3e42276c0bf097d5e86974573b0348"
+      }
+    }
   },
   {
     "id": "n-springerunterverwandlung-gabel",
-    "rang": 84,
+    "rang": 106,
     "gruppe": "umwandlungen-rettungen",
     "titel": "Die Springerumwandlung gabelt König und Dame",
     "fen": "8/4k1P1/5q2/8/8/1K6/P7/8 w - - 0 1",
@@ -4612,7 +6118,7 @@
   },
   {
     "id": "n-zwei-laeufer",
-    "rang": 85,
+    "rang": 107,
     "gruppe": "grundmatts",
     "titel": "Matt mit zwei Läufern",
     "fen": "8/8/4k3/8/8/8/8/2B1KB2 w - - 0 1",
@@ -4625,13 +6131,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.0015,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 2000,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 31,
+      "dtm": 31,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F4k3%2F8%2F8%2F8%2F8%2F2B1KB2%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:40.595Z",
+        "sha256": "1cc04825ccec476c483b47ee5da75a76522f29c3f59e6bd4ba9f8282f87cfbba"
+      }
+    }
   },
   {
     "id": "n-turmunterverwandlung",
-    "rang": 86,
+    "rang": 108,
     "gruppe": "umwandlungen-rettungen",
     "titel": "Turmunterverwandlung gegen Patt",
     "fen": "8/k1P5/2K5/8/8/8/8/8 w - - 0 1",
@@ -4644,13 +6162,25 @@
       "geschaetzt": true
     },
     "gewicht": 0.00126,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1800,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 3,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2Fk1P5%2F2K5%2F8%2F8%2F8%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:41.136Z",
+        "sha256": "8e3e1a951a3098f3be8162cee3fdaf9fa52949fab6eb63fa31ea97039e82e976"
+      }
+    }
   },
   {
     "id": "n-reti",
-    "rang": 87,
+    "rang": 109,
     "gruppe": "bauernendspiele",
     "titel": "Rétis Rettung",
     "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
@@ -4664,13 +6194,56 @@
       "geschaetzt": true
     },
     "gewicht": 0.00125,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 2000,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7K%2F8%2Fk1P5%2F7p%2F8%2F8%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:41.630Z",
+        "sha256": "0957bba979c33ac22aeb9e332c432093b667b36d8452dea9a0cb602561a7c474"
+      }
+    }
+  },
+  {
+    "id": "n-rasender-turm",
+    "rang": 110,
+    "gruppe": "umwandlungen-rettungen",
+    "titel": "Der rasende Turm",
+    "fen": "8/8/8/8/4Q3/1K6/p6r/k7 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.005,
+      "verlust": 0.6,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0012,
+    "pruefung": "tablebase",
+    "stufe": 1800,
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F4Q3%2F1K6%2Fp6r%2Fk7%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:37:38.715Z",
+        "sha256": "e5ae174711a4c25f984beb95254d230e5c8cd0918c9e2840f3b85311afea6be0"
+      }
+    }
   },
   {
     "id": "n-springerunterverwandlung-schach",
-    "rang": 88,
+    "rang": 111,
     "gruppe": "umwandlungen-rettungen",
     "titel": "Springerunterverwandlung mit Schach",
     "fen": "8/4k1P1/5r2/8/8/8/8/7K w - - 0 1",
@@ -4689,7 +6262,7 @@
   },
   {
     "id": "n-turm-laeufer",
-    "rang": 89,
+    "rang": 112,
     "gruppe": "leichtfiguren",
     "titel": "Turm gegen Läufer: die richtige Ecke",
     "fen": "7k/R7/6K1/8/2b5/8/8/8 b - - 0 1",
@@ -4703,15 +6276,244 @@
       "geschaetzt": true
     },
     "gewicht": 0.0012,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 2200,
     "muster": [
       "m-festung"
-    ]
+    ],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=7k%2FR7%2F6K1%2F8%2F2b5%2F8%2F8%2F8%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:42.599Z",
+        "sha256": "0fa22ded494eed5d410253def983f5e6e137802206fcc5ae0ab34c532d638798"
+      }
+    }
+  },
+  {
+    "id": "n-turm-springer-gefangen",
+    "rang": 113,
+    "gruppe": "turmendspiele",
+    "titel": "Turm gegen Springer: der Springer in der Ecke",
+    "fen": "8/8/8/8/5k2/8/1R6/n3K3 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.01,
+      "verlust": 0.4,
+      "uebertragbar": 0.3,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0012,
+    "pruefung": "tablebase",
+    "stufe": 1800,
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 5,
+      "dtm": 33,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F5k2%2F8%2F1R6%2Fn3K3%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:38:08.752Z",
+        "sha256": "79315f808dca32f8749d08c3011a0d02b2b8110b5ac572cdb8f2d94e7d196005"
+      }
+    }
+  },
+  {
+    "id": "n-turm-laeufer-gegen-turm",
+    "rang": 114,
+    "gruppe": "turmendspiele",
+    "titel": "Turm und Läufer gegen Turm halten",
+    "fen": "8/8/3k4/8/8/8/1r6/2B1KR2 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.01,
+      "verlust": 0.35,
+      "uebertragbar": 0.3,
+      "geschaetzt": true
+    },
+    "gewicht": 0.00105,
+    "pruefung": "tablebase",
+    "stufe": 2200,
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F3k4%2F8%2F8%2F8%2F1r6%2F2B1KR2%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:16.386Z",
+        "sha256": "724cc4852fd181c07dbf0f842c9b7f41bdfd541dcb54ec766a2542f99bfcd6a9"
+      }
+    }
+  },
+  {
+    "id": "n-turm-springer-gegen-turm",
+    "rang": 115,
+    "gruppe": "turmendspiele",
+    "titel": "Turm und Springer gegen Turm halten",
+    "fen": "4k3/8/8/8/2N5/8/1r6/R3K3 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.01,
+      "verlust": 0.3,
+      "uebertragbar": 0.3,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0009,
+    "pruefung": "tablebase",
+    "stufe": 2200,
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=4k3%2F8%2F8%2F8%2F2N5%2F8%2F1r6%2FR3K3%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:15.621Z",
+        "sha256": "227c6ba44226d3de999afa01f389cca8e8534a39f6332ed19f0df0553a128b24"
+      }
+    }
+  },
+  {
+    "id": "n-zwei-springer-remis",
+    "rang": 116,
+    "gruppe": "grundmatts",
+    "titel": "Zwei Springer setzen nicht matt",
+    "fen": "8/8/8/4k3/8/8/8/1N2K1N1 w - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.01,
+      "verlust": 0.3,
+      "uebertragbar": 0.3,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0009,
+    "pruefung": "tablebase",
+    "stufe": 1600,
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F4k3%2F8%2F8%2F8%2F1N2K1N1%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:18.630Z",
+        "sha256": "f1cbbfd79292a4c331d1d425253178bcc3dd6ec3743d6953c52aef3b25b6556c"
+      }
+    }
+  },
+  {
+    "id": "n-dame-gegen-springer",
+    "rang": 117,
+    "gruppe": "damenendspiele",
+    "titel": "Dame gegen Springer",
+    "fen": "8/8/8/4k3/4n3/8/8/3QK3 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.005,
+      "verlust": 0.4,
+      "uebertragbar": 0.3,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0006,
+    "pruefung": "tablebase",
+    "stufe": 2000,
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 31,
+      "dtm": 33,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F4k3%2F4n3%2F8%2F8%2F3QK3%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:37:37.465Z",
+        "sha256": "037e8eef60a83aa684f4bd861964c290fc6c63d2ca273aa5aa4505f145dd381a"
+      }
+    }
+  },
+  {
+    "id": "n-saavedra",
+    "rang": 118,
+    "gruppe": "umwandlungen-rettungen",
+    "titel": "Die Saavedra-Studie",
+    "fen": "8/8/1KP5/3r4/8/8/8/k7 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.002,
+      "verlust": 0.6,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0006,
+    "pruefung": "tablebase",
+    "stufe": 2200,
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 1,
+      "dtm": 51,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F1KP5%2F3r4%2F8%2F8%2F8%2Fk7%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:37:37.637Z",
+        "sha256": "a42fde4f1962ec4fe1a636244fd02160ee13116995821c5f9b04bcece5a71f3c"
+      }
+    }
+  },
+  {
+    "id": "n-turm-laeufer-falsche-ecke",
+    "rang": 119,
+    "gruppe": "turmendspiele",
+    "titel": "Turm gegen Läufer: die falsche Ecke",
+    "fen": "k7/7R/1K6/8/8/8/4b3/8 b - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.005,
+      "verlust": 0.4,
+      "uebertragbar": 0.3,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0006,
+    "pruefung": "tablebase",
+    "stufe": 2200,
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": -4,
+      "dtm": -4,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=k7%2F7R%2F1K6%2F8%2F8%2F8%2F4b3%2F8%20b%20-%20-%200%201",
+        "stand": "2026-12-30T01:36:13.748Z",
+        "sha256": "3c0d2cf6bb90e797a1111ab7546e9a518c34c395ea2512b1cb1a3d427e072163"
+      }
+    }
   },
   {
     "id": "n-laeufer-springer",
-    "rang": 90,
+    "rang": 120,
     "gruppe": "grundmatts",
     "titel": "Matt mit Läufer und Springer",
     "fen": "8/8/4k3/8/8/8/8/2B1K1N1 w - - 0 1",
@@ -4724,8 +6526,20 @@
       "geschaetzt": true
     },
     "gewicht": 0.0003,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 2200,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "win",
+      "dtz": 59,
+      "dtm": 59,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F4k3%2F8%2F8%2F8%2F8%2F2B1K1N1%20w%20-%20-%200%201",
+        "stand": "2026-12-30T01:42:43.149Z",
+        "sha256": "99375992369685e90acc9d3275956402b7343ca1d75415af5a84950ebcf15079"
+      }
+    }
   }
 ]

@@ -47,3 +47,54 @@ test('e-london: mit allen richtigen Antworten läuft der Film bis zum Ende',asyn
   input:()=>{const s=zuege.shift();if(s==null)return new Promise(()=>{});return Promise.resolve({m:new Chess(fen).move(s)})},frage(){},stelle(){}};
  const r=await spiele(ctx,K,{warte:()=>new Promise(r=>setImmediate(r))});
  assert.equal(r.fertig,true);assert.ok(r.fragen.every(f=>f.erst&&f.geloest))});
+
+// KB.2 Nachtrag: Fallen, Muster, Abweichungen, Vertiefung, Merkspruch, Kurzfassung, Übungen
+test('e-london: Nachtrag vollständig, beide Fallen mit Häufigkeit aus kurse/stufen.json, kein Hinweis',()=>{
+ const S=lies('kurse/stufen.json'),sprueche=lies('kurse/merksprueche.json');
+ assert.deepEqual(Ku.hinweise(K,{sprueche,stufen:S}),[]);assert.deepEqual(Ku.pruefe(K),[]);
+ assert.equal(sprueche['e-london'].fuer,'e-london');assert.equal(Ku.merkspruch(K,sprueche),sprueche['e-london'].text);
+ const Fa=K.teile.filter(T=>T.art=='falle');assert.deepEqual(Fa.map(T=>T.fuer).sort(),['b','w']);
+ for(const T of Fa){assert.equal(typeof T.gesund,'boolean');assert.ok(T.verteidigung?.s&&T.verteidigung?.t)}
+ // Häufigkeit nur aus kurse/stufen.json; fehlt die Stellung dort, fehlt haeufig, und der Text sagt „nicht erfasst“
+ for(const T of Fa){const b=P.find(x=>x.falle?.verteidigung===T.verteidigung&&x.falle.fehlzug);const e=S.k[Ku.epd(b.falle.fehlzug.fen)];
+  const satz=T.z.filter(x=>typeof x=='string').join(' ');
+  if(T.haeufig){assert.equal(e?.[T.haeufig.stufe]?.[0],T.haeufig.n);assert.ok(satz.includes(T.haeufig.n+' Mal'),T.k)}
+  else{assert.equal(e,undefined);assert.match(satz,/nicht erfasst/)}
+  assert.match(satz,/nicht erfasst/)}
+ const Ab=K.teile.filter(T=>T.art=='abweichung');assert.ok(Ab.length>=2&&Ab.length<=3,`${Ab.length} Abweichungen`);
+ // KAI 30.12. 02:27 (kb-q1): Abweichungen laufen als Vertiefung (App auf Wunsch, im Video per Link), Hauptfilm und beide Fallen bleiben im Video
+ for(const T of Ab){assert.equal(T.tiefer,true,T.k);assert.ok(T.stufe>K.stufe,T.k)}
+ const Ti=K.teile.filter(T=>T.tiefer&&T.art!='abweichung');assert.ok(Ti.length>=1&&Ti.length<=2);for(const T of Ti)assert.ok(T.stufe>=1800);
+ const Ke=Ku.kern(K);assert.ok(!Ke.teile.some(T=>T.art=='abweichung'||T.tiefer));assert.deepEqual(Ke.teile.filter(T=>T.art=='falle').map(T=>T.fuer).sort(),['b','w']);
+ assert.equal(P.filter(b=>b.stat).length>=2,true);
+ assert.equal(K.ueben.length,2);assert.ok(K.kurzfassung.length>=1)});
+
+test('e-london: griechisches Geschenk einmal mit Erfolg, einmal zu früh (zuerst Sg5+, dann Lxg5)',()=>{
+ const M='m-griechisches-geschenk';const mit=K.teile.filter(T=>T.muster?.includes(M));assert.ok(mit.length>=2);
+ const geht=P.filter(b=>b.falle?.fuer=='w'&&b.zug?.san=='Bxh7+');assert.equal(geht.length,1);
+ assert.ok(new Chess(geht[0].zug.before).get('h4')?.type=='p','Bauer auf h4 beim Opfer, das geht');
+ const nicht=P.filter(b=>!b.haupt&&!b.falle&&b.zug).map(b=>b.zug.san);const i=nicht.indexOf('Bxh7+');
+ assert.ok(i>=0);assert.deepEqual(nicht.slice(i,i+4),['Bxh7+','Kxh7','Ng5+','Bxg5'])});
+
+test('e-london: Zahlen der Nebenteile gegen kurse/stufen.json',()=>{
+ const S=lies('kurse/stufen.json');
+ const nachLaeufer=S.k['rnbqkb1r/pppppppp/5n2/8/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq -']['1400'];
+ assert.equal(nachLaeufer[1][0][0],'g6','g6 ist auf 1400 die häufigste Antwort');
+ const T=K.teile.find(T=>T.k=='Gegen den Bauern auf g6');assert.match(JSON.stringify(T.z),/häufigste Antwort/)});
+
+test('e-london: Kurzfassung hochkant höchstens drei Minuten (kurs-film --plan)',async()=>{
+ const {execFileSync}=await import('node:child_process');
+ const r=JSON.parse(execFileSync(process.execPath,[new URL('../tools/kurs-film.mjs',import.meta.url).pathname,'e-london','--plan','--format','hoch'],{encoding:'utf8'}));
+ assert.ok(r.sekunden<=180,`${r.sekunden} s`)});
+
+test('e-london: Übungen ab der Planstellung (ausgeglichen) und ab der Gewinnstellung (Matt in höchstens zuege)',()=>{
+ const [plan,gewinn]=K.ueben;const w=u=>W.k[Ku.epd(u.fen)];
+ assert.equal(plan.ziel,'remis');assert.ok(Math.abs(w(plan).cp)<50);
+ assert.ok(haupt.some(b=>Ku.epd(b.fen)==Ku.epd(plan.fen)),'Planstellung aus dem Film');
+ assert.equal(gewinn.ziel,'matt');assert.ok(w(gewinn).matt>0&&w(gewinn).matt<=gewinn.zuege);
+ assert.ok(haupt.some(b=>Ku.epd(b.fen)==Ku.epd(gewinn.fen)),'Gewinnstellung aus der Partie')});
+
+test('e-london: geht und geht nicht sind die Stellungen london-ja und london-nein aus kurse/plan/muster.json',()=>{
+ const M=lies('kurse/plan/muster.json'),stellen=[];const such=o=>{if(Array.isArray(o))o.forEach(such);else if(o&&typeof o=='object'){if(['london-ja','london-nein'].includes(o.id)&&o.fen)stellen[o.id]=Ku.epd(o.fen);Object.values(o).forEach(such)}};such(M);
+ const vor=P.filter(b=>b.zug?.san=='Bxh7+').map(b=>[Ku.epd(b.zug.before),!!b.falle]);
+ assert.deepEqual(vor,[[stellen['london-nein'],false],[stellen['london-ja'],true]])});

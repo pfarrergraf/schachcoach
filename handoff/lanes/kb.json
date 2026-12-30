@@ -1,11 +1,18 @@
 {
   "lane": "kb",
-  "ready": "dd5fffca",
-  "ready_base": "580406e",
+  "ready": "57bacaa0",
+  "ready_base": "960a36de",
   "done": false,
   "waits_on": [],
-  "wiring": [],
+  "wiring": [
+    "docs/meisterkurse/format.md / kurse.js (Integrator/ku): Formatlücke: Übung ab der Planstellung hat kein passendes ziel ('den Plan halten'); e-london nimmt vorläufig ziel:'remis' mit zuege:15 (laut KAI 02:27 vorerst so lassen)",
+    "kurse.js (ku): haeufig mit n >= 100 verlangt anteil > 0; ist der Fehlzug in kurse/stufen.json nicht ausgewiesen (nur Dc1 99,6 % bei 2500+, n 4877), lässt sich kein ehrlicher anteil angeben. e-london weicht auf stufe 2200 (n 20) aus. Vorschlag: anteil optional, wenn der Fehlzug unter der Zählschwelle liegt."
+  ],
   "questions": [],
-  "next": "KB.2 in kurse/e-london.json: Merkspruch e-london in kurse/merksprueche.json (nur dieser Eintrag; liegt bisher auf ka), Fallen london-greek (fuer w) und london-queen-trap (fuer b) aus kurse/plan/eroeffnungen.json kurse[0].fallen, Muster m-griechisches-geschenk geht/geht nicht aus kurse[0].muster (im Gegenbeispiel zuerst Sg5+ und warum es scheitert), 2-3 Abweichungen aus kurse[0].abweichungen, ke-Frage 1 (De1 statt Tc5) als Abweichung, Vertiefung tiefer:true ab 1800, kurzfassung, zwei Uebungen; danach STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-pruef.mjs e-london --wert und Zugzeichen an die eigenen Werte anpassen. Stand und Details: lanes/status/kb.md",
-  "round": {"turns": 45, "minutes": 50, "account": "c1"}
+  "next": "kb-q1 ist beantwortet (handoff/answers/kb.md, KAI 02:27): die drei Abweichungen in kurse/e-london.json bekommen tiefer:true mit stufe über 1400 (z. B. 1600), Quer-Video = Hauptfilm + beide Fallen, höchstens 16 min (node tools/kurs-film.mjs e-london --plan); darüber zuerst im Mittelteil bündeln, nicht an Wendepunkt/Fallen/Mattschluss. Test Ti.length<=2 in tests/kurse-london.test.mjs anpassen; Schlusssatz nennt die Abweichungen per Link. Danach KB.3 (Durchsicht am Brett, Playwright, Port 9000), dann ready und done.",
+  "round": {
+    "turns": 30,
+    "minutes": 20,
+    "account": "c1"
+  }
 }
