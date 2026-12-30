@@ -1006,7 +1006,7 @@ Nichts aus dem Netz. Stockfish höchstens 4 Fäden. Maßstab für Texte: Schnitt
 - [ ] KA.1 **(seit 30.12. 01:15 bei der Spur kb, Abschnitt KB; ka baut `e-london` nicht)** `e-london`: Hauptfilm aus der Folge von KE bis Matt oder Zug 30+: Absicht der Eröffnung, Plan beider Seiten, Mittelspiel, Übergang, Verwertung bis zum Ende; Kapitel so, dass jedes für sich
   verständlich ist; mindestens sechs Fragen an Entscheidungen (davon vier mit `karte`), zwei bis drei Abweichungen (`art:'abweichung'`) mit Strafe oder Antwort; `kurzfassung` (ein Gedanke, höchstens drei
   Minuten); zwei Übungen (Selberspielen ab der Planstellung und ab der Gewinnstellung). `node tools/kurs-pruef.mjs e-london` ohne Fehler.
-- [ ] KA.2 Drei Endspiele: je Ziel, Merksatz, Vorführung bis Matt, Umwandlung oder Remis mit der zähesten Verteidigung, zwei bis vier Fragen, ein bis zwei verlockende Fehlzüge mit Widerlegung,
+- [x] KA.2 Drei Endspiele: je Ziel, Merksatz, Vorführung bis Matt, Umwandlung oder Remis mit der zähesten Verteidigung, zwei bis vier Fragen, ein bis zwei verlockende Fehlzüge mit Widerlegung,
   Übung gegen beste Gegenwehr (`baum` von KN). Die vorhandenen Texte aus `endspiele.js` (Titel, Tipps) aufnehmen, nicht widersprechen.
 - [ ] KA.3 Eigene Durchsicht am Brett: jeden Kurs in der App durchspielen (Playwright, 390×800 und 1280×800), jede Frage einmal richtig und einmal mit dem verlockenden Fehler; Bilder im Status.
   Liste der Schwächen, die das Werkzeug betreffen (für KU, KF), unter `wiring`. Dann `ready`.

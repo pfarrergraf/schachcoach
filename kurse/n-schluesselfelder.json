@@ -1,0 +1,110 @@
+{
+ "v": 1,
+ "id": "n-schluesselfelder",
+ "art": "endspiel",
+ "rang": 4,
+ "stufe": 1400,
+ "titel": "Die Schlüsselfelder",
+ "kurz": "Erst der König, dann der Bauer: Schlüsselfelder, Opposition und der aufgesparte Bauernzug",
+ "seite": "w",
+ "gruppe": "Bauernendspiele",
+ "fen": "8/8/2k5/8/8/8/4P3/5K2 w - - 0 1",
+ "ziel": "gewinn",
+ "merksatz": "n-schluesselfelder",
+ "quellen": [
+  {"k":"tb","art":"tablebase","text":"Lichess-Tablebase: Urteile und beste Gegenwehr","url":"https://tablebase.lichess.ovh/standard?fen=8%2F8%2F2k5%2F8%2F8%2F8%2F4P3%2F5K2%20w%20-%20-%200%201"}
+ ],
+ "teile": [
+  {"k":"König oder Bauer?", "z": [
+   "Ein Bauer mehr, und bis e8 scheint der Weg frei. Oder doch nicht?",
+   {"q":"Bauer oder König: Was ziehst du zuerst?","m":"Kf2","t":"Zuerst der König. Allein ist der Bauer zu langsam; dein König muss vor ihm her laufen und ihm den Weg bahnen.","h":"Zieh zuerst den König, der Bauer wartet.","ok":{"Kg2":"Auch gut. Von g2 kommt dein König ebenso rechtzeitig nach vorn."},"w":{"e4":["Der Bauer läuft allein los. Der schwarze König stellt sich vor ihn, und deiner kommt zu spät.","Kd6"],"e3":["Auch ein Schritt ist zu früh. Der schwarze König kommt nach d5 und hält den Bauern auf.","Kd5"],"Ke1":["Der König geht zur Seite statt nach vorn. Schwarz ist zuerst vor deinem Bauern.","Kd5"],"Kg1":["Von g1 kommt dein König zu spät. Schwarz erreicht die Felder vor dem Bauern zuerst.","Kd6"]},"sonst":"Zuerst muss dein König nach vorn.","hk":"T","a":"f2f4"},
+   ["Kd5","Schwarz eilt ins Zentrum. Er will sich vor deinen Bauern stellen.",{"h":"T"}],
+   ["","Für den Bauern auf e2 sind d4, e4 und f4 die Schlüsselfelder. Steht dein König auf einem davon, gewinnst du.",{"f":"d4 e4 f4"}]
+  ]},
+  {"k":"Die Opposition", "z": [
+   {"q":"Nur ein Zug gewinnt. Welcher?","m":"Kf3","t":"Nach f3. Kommt Schwarz nach e5, stellst du dich mit Ke3 genau gegenüber, und dann muss er weichen.","h":"Geh schräg nach vorn.","w":{"Ke3":["Sieht direkt aus, aber Schwarz stellt sich mit Ke5 gegenüber. Jetzt musst du weichen, und er hält dich auf.","Ke5"],"e4+":["Der Bauer geht zu früh. Schwarz schlägt ihn einfach.","Kxe4"]},"sonst":"Damit kommt dein König nicht rechtzeitig nach vorn. Schwarz erreicht die Felder vor deinem Bauern zuerst.","hk":"T","f":"e4 f4"},
+   ["Ke5","Schwarz stellt sich dir in den Weg.",{"h":"T"}],
+   {"q":"Was spielst du?","m":"Ke3","t":"Ke3! Die Könige stehen sich gegenüber, und Schwarz ist am Zug. Das heißt Opposition: Er muss zur Seite, und dein König kommt nach d4 oder f4.","h":"Stell dich dem König genau gegenüber, so dass er ziehen muss.","w":{"e4":["Der Bauernzug verbraucht dein Tempo. Schwarz bleibt mit Ke6 vor dir stehen.","Ke6"],"e3":["Damit bist wieder du am Zug, wenn sich die Könige gegenüberstehen. Schwarz hält mit Kf5 die Felder vor deinem Bauern.","Kf5"]},"sonst":"Damit überlässt du Schwarz die Opposition. Er bleibt vor dir, und du kommst nicht an ihm vorbei.","hk":"T","karte":true,"muster":["m-zugzwang"],"f":"d4 f4"},
+   ["Kd5 Kf4","Schwarz weicht nach d5 aus, und dein König geht nach f4. Das erste Schlüsselfeld ist erreicht.",{"h":"TT","f":"f4"}]
+  ]},
+  {"k":"Immer wieder gegenüber", "z": [
+   ["Ke6 Ke4","Schwarz versucht es noch einmal. Mit Ke4 stellst du dich wieder gegenüber.",{"h":"TT","f":"e4 e6"}],
+   ["Kd6 Kf5","Schwarz muss weichen, und dein König geht schräg nach vorn.",{"h":"TT"}],
+   ["Ke7","Der schwarze König stellt sich vor deinen Bauern.",{"h":"T"}],
+   {"q":"Jetzt darf der Bauer los. Aber wie weit?","m":"e3","t":"Nur ein Feld. So hebst du dir den zweiten Schritt auf: Mit e3–e4 hast du später einen Wartezug, wenn du die Opposition brauchst.","h":"Spar dir einen Bauernzug auf.","ok":{"Ke5":"Auch gut. Dein König bleibt vorn, und der Bauer kommt danach."},"w":{"e4":["Zwei Felder sind zu viel. Nach Kf7 steht Schwarz dir gegenüber, und dein Bauer hat keinen Wartezug mehr.","Kf7"],"Kg6":["Dein König lässt den Bauern im Stich. Schwarz läuft hin und holt ihn sich.","Ke6"]},"sonst":"Das gewinnt noch, kostet aber Zeit. Dein König stand schon richtig.","hk":"T"}
+  ]},
+  {"k":"Der Bauer läuft durch", "z": [
+   ["Kd6 e4","Schwarz kommt wieder näher. Jetzt machst du den aufgesparten Schritt.",{"h":"TT"}],
+   ["Ke7 Ke5","Die Könige stehen sich wieder gegenüber. Diesmal muss Schwarz ziehen.",{"h":"TT","f":"e5 e7"}],
+   ["Kd7 Kf6 Kd8 Kf7","Dein König geht an ihm vorbei und besetzt die Felder vor dem Bauern. Jetzt hält ihn niemand mehr auf.",{"h":"TTTT","f":"e7 e8"}],
+   ["Kc7 e5 Kb6 e6 Kb5 e7 Kc4 e8=Q","Der Bauer läuft durch und wird zur Dame.",{"h":"TTTTTTTT"}]
+  ]},
+  {"k":"Was du mitnimmst", "z": [
+   "Dein König geht voran, der Bauer folgt. Steht der König auf einem Schlüsselfeld, gewinnst du.",
+   "Stellt sich der andere König in den Weg, hol dir die Opposition: Stell dich ihm gegenüber, wenn er ziehen muss."
+  ]}
+ ],
+ "ueben": [
+  {"fen":"8/8/2k5/8/8/8/4P3/5K2 w - - 0 1","seite":"w","ziel":"umwandlung","text":"Jetzt du: Bring den Bauern zur Dame. Erst der König, dann der Bauer.", "baum": {
+   "8/8/2k5/8/8/8/4P1K1/8 b - -": ["Kd5","Kd6"],
+   "8/8/2k5/8/8/8/4PK2/8 b - -": ["Kd5","Kd6"],
+   "8/8/8/3k4/8/5K2/4P3/8 b - -": ["Ke5"],
+   "8/8/8/4k3/8/4K3/4P3/8 b - -": ["Kd5","Kf5","Kd6","Kf6"],
+   "8/8/8/3k4/8/3K4/4P3/8 b - -": ["Ke5"],
+   "8/8/8/3k4/5K2/8/4P3/8 b - -": ["Ke6"],
+   "8/8/4k3/8/4K3/8/4P3/8 b - -": ["Kd6","Kf6"],
+   "8/8/3k4/8/3K4/8/4P3/8 b - -": ["Ke6"],
+   "8/8/3k4/8/5K2/8/4P3/8 b - -": ["Ke6"],
+   "8/8/3k4/8/8/5K2/4P3/8 b - -": ["Ke5"],
+   "8/8/3k4/5K2/8/8/4P3/8 b - -": ["Ke7"],
+   "8/4k3/8/4K3/8/8/4P3/8 b - -": ["Kd7","Kf7"],
+   "8/4k3/8/8/4K3/8/4P3/8 b - -": ["Ke6"],
+   "8/4k3/8/8/5K2/8/4P3/8 b - -": ["Kf6"],
+   "8/4k3/8/6K1/8/8/4P3/8 b - -": ["Ke6"],
+   "8/4k3/8/8/6K1/8/4P3/8 b - -": ["Ke6"],
+   "8/4k3/8/5K2/8/4P3/8/8 b - -": ["Kd6","Kd7","Kf7"],
+   "8/8/3k1K2/8/8/4P3/8/8 b - -": ["Kd5"],
+   "8/8/3k4/8/5K2/4P3/8/8 b - -": ["Ke6"],
+   "8/8/3k4/5K2/4P3/8/8/8 b - -": ["Ke7"],
+   "8/4k3/8/4K3/4P3/8/8/8 b - -": ["Kd7"],
+   "8/3k4/8/3K4/4P3/8/8/8 b - -": ["Ke7"],
+   "8/3k4/8/5K2/4P3/8/8/8 b - -": ["Ke7","Kd6"],
+   "8/3k4/5K2/8/4P3/8/8/8 b - -": ["Kd8"],
+   "3k4/8/5K2/4P3/8/8/8/8 b - -": ["Ke8"],
+   "3k4/8/4K3/8/4P3/8/8/8 b - -": ["Kc7","Kc8","Ke8"],
+   "3k4/8/8/5K2/4P3/8/8/8 b - -": ["Ke7"],
+   "3k4/5K2/8/8/4P3/8/8/8 b - -": ["Kc7","Kd7","Kc8"],
+   "8/2k5/4K3/8/4P3/8/8/8 b - -": ["Kc6","Kc8"],
+   "8/2k1K3/8/8/4P3/8/8/8 b - -": ["Kc6","Kc8"],
+   "8/2k5/5K2/8/4P3/8/8/8 b - -": ["Kd7"],
+   "8/2k5/6K1/8/4P3/8/8/8 b - -": ["Kd6"],
+   "8/2k3K1/8/8/4P3/8/8/8 b - -": ["Kd6"],
+   "8/2k2K2/8/4P3/8/8/8/8 b - -": ["Kb6","Kc6","Kb7","Kd7"],
+   "8/8/1k3K2/4P3/8/8/8/8 b - -": ["Kb5","Kc5","Kc6","Kb7","Kc7"],
+   "4K3/8/1k6/4P3/8/8/8/8 b - -": ["Ka5","Kb5","Kc5","Ka6","Kc6","Ka7","Kb7","Kc7"],
+   "5K2/8/1k6/4P3/8/8/8/8 b - -": ["Ka5","Kb5","Kc5","Ka6","Kc6","Ka7","Kb7","Kc7"],
+   "8/8/1k4K1/4P3/8/8/8/8 b - -": ["Kc5","Kc6","Kc7"],
+   "8/4K3/1k6/4P3/8/8/8/8 b - -": ["Kc6","Kc7"],
+   "8/6K1/1k6/4P3/8/8/8/8 b - -": ["Kc5","Kc6","Kc7"],
+   "6K1/8/1k6/4P3/8/8/8/8 b - -": ["Ka5","Kb5","Kc5","Ka6","Kc6","Ka7","Kb7","Kc7"],
+   "8/8/1k2K3/4P3/8/8/8/8 b - -": ["Kc6","Kc7"],
+   "8/5K2/1k2P3/8/8/8/8/8 b - -": ["Kb5","Kc5","Kc6"],
+   "8/8/4PK2/1k6/8/8/8/8 b - -": ["Kc6"],
+   "8/8/4P1K1/1k6/8/8/8/8 b - -": ["Kc6"],
+   "8/6K1/4P3/1k6/8/8/8/8 b - -": ["Ka4","Kb4","Kc4","Ka5","Kc5","Ka6","Kb6","Kc6"],
+   "4K3/8/4P3/1k6/8/8/8/8 b - -": ["Ka4","Kb4","Kc4","Ka5","Kc5","Ka6","Kb6","Kc6"],
+   "5K2/8/4P3/1k6/8/8/8/8 b - -": ["Ka4","Kb4","Kc4","Ka5","Kc5","Kb6","Kc6"],
+   "6K1/8/4P3/1k6/8/8/8/8 b - -": ["Kb4","Kc4","Kc5","Kb6","Kc6"],
+   "8/4K3/4P3/1k6/8/8/8/8 b - -": ["Kc6"],
+   "8/4PK2/8/1k6/8/8/8/8 b - -": ["Kc4","Kc5"],
+   "8/4P3/4K3/8/2k5/8/8/8 b - -": ["Kd3","Kd4","Kc5"],
+   "8/4P3/5K2/8/2k5/8/8/8 b - -": ["Kb3","Kc3","Kd3","Kb4","Kd4","Kb5","Kc5","Kd5"],
+   "8/4P3/6K1/8/2k5/8/8/8 b - -": ["Kb3","Kc3","Kd3","Kb4","Kd4","Kb5","Kc5","Kd5"],
+   "8/4P1K1/8/8/2k5/8/8/8 b - -": ["Kb3","Kc3","Kd3","Kb4","Kd4","Kb5","Kc5","Kd5"],
+   "5K2/4P3/8/8/2k5/8/8/8 b - -": ["Kb3","Kc3","Kd3","Kb4","Kd4","Kc5","Kd5"],
+   "4K3/4P3/8/8/2k5/8/8/8 b - -": ["Kb3","Kc3","Kd3","Kb4","Kd4","Kb5","Kc5","Kd5"],
+   "6K1/4P3/8/8/2k5/8/8/8 b - -": ["Kc3","Kd3","Kd4","Kc5","Kd5"],
+   "4R3/5K2/8/8/2k5/8/8/8 b - -": ["Kd5"]
+  }}
+ ]
+}
