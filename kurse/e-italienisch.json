@@ -255,7 +255,7 @@
   ]},
   {"k":"Der Läufer schlägt auf f2", "art":"falle", "fuer":"w", "gesund":true, "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O O-O d5 exd5 Nxd5 Re1", "verteidigung":{"s":"Bg4","t":"Schwarz hätte den Läufer auf c5 stehen lassen sollen. Stattdessen zieht der andere Läufer nach g4, so geht der Hauptweg weiter."}, "z": [
    ["","Wieder steht dein Turm auf e1. Seit er von f1 fortgezogen ist, deckt nur noch dein König den Bauern f2, und der Läufer auf c5 zielt genau dorthin.",{"f":"f2","a":"c5f2r"}],
-   ["","Für Schwarz ist das ein Warnzeichen, kein Angebot. Ein Schlag auf f2 trifft nur, wenn ein zweiter Stein nachsetzt. Hier steht der Springer von Schwarz auf d5, weit weg von deinem König.",{"f":"d5 f2"}],
+   ["","Für Schwarz ist das ein Warnzeichen, kein Angebot. Ein Schlag auf f2 trifft nur, wenn ein zweiter Stein nachsetzt. Vom Feld d5 aus kann der schwarze Springer deinem König danach kein Schach geben.",{"f":"d5 f2"}],
    ["Bxf2+","Manche schlagen trotzdem mit dem Läufer auf f2, mit Schach. Das ist ein schwerer Fehler.",{"h":"E","m":"??","a":"c5f2r"}],
    {"q":"Der Läufer gibt Schach und greift zugleich deinen Turm auf e1 an. Was tust du?","m":"Kxf2","t":"Mit dem König nimmst du den Läufer. Kein schwarzer Stein deckt ihn, und dein Turm auf e1 bleibt stehen.","h":"Schau, welche Felder der Läufer auf f2 angreift.","w":{"Kh1":["Dein König flieht in die Ecke, und der Läufer schlägt deinen Turm auf e1.","Bxe1 Qxe1"],"Kf1":["Dein König flieht nach f1, und der Läufer schlägt deinen Turm auf e1.","Bxe1 Nxe1"]},"sonst":"Nimm den Läufer mit dem König, sonst fällt dein Turm auf e1.","hk":"E","karte":true,"a":"g1f2","f":"e1"},
    ["","Dein König steht nun offen auf f2, aber kein schwarzer Stein setzt nach. Käme die Dame mit Schach nach h4, würde dein Springer sie schlagen.",{"a":"f3h4"}],
@@ -272,7 +272,7 @@
    ["d4","Dein Bauer nach d4 versperrt dem Läufer den Weg nach f2 und greift ihn an.",{"h":"E","a":"d4c5"}],
    ["Rad8","Den Läufer lässt Schwarz stehen und stellt den Turm hinter den Springer auf d5. Nimmst du jetzt den Läufer, springt der Springer fort, und der Turm greift deine Dame an.",{"h":"E","a":"d8d1r","f":"d5"}],
    ["Re4 Qxh3","Dein Turm greift die Dame an. Sie weicht aus und schlägt dabei den Bauern h3.",{"h":"EE","a":"e4h4"}],
-   ["Qf1 Qxf1+","Deine Dame stellt sich vor den König, und Schwarz tauscht die Damen.",{"h":"EE"}],
+   ["Qf1 Qxf1+","Deine Dame geht nach f1 und bietet den Tausch an, Schwarz nimmt an.",{"h":"EE"}],
    ["Kxf1 exd4","Dein König nimmt zurück, und der Bauer e5 schlägt auf d4.",{"h":"EE","f":"d4"}],
    "Die Bilanz: Zwei Bauern bist du los, und deine Bauern auf f2 und f3 stehen zerrissen. Stockfish sieht Schwarz klar vorn. Der Schlag mit dem Bauern hat deinen König geöffnet.",
    "Die Falle ist gesund: Der Tausch auf f3 kostet Schwarz nur das Läuferpaar. Nimmst du mit der Dame zurück, stehst du lediglich leicht besser."
@@ -280,7 +280,7 @@
   {"k":"Mit der Dame zurück", "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O O-O d5 exd5 Nxd5 Re1 Bg4 h3 Bxf3", "z": [
    ["","Noch einmal die Stellung vor dem Fehler: Der Läufer hat deinen Springer auf f3 geschlagen.",{"f":"f3"}],
    {"q":"Womit nimmst du auf f3 zurück, ohne deinen König zu entblößen?","m":"Qxf3","t":"Die Dame nimmt zurück. Der Bauer g2 bleibt vor deinem König, und von f3 aus deckt die Dame den Bauern f2.","h":"Lass die Bauern vor deinem König stehen.","w":{"gxf3":["Der Bauer öffnet deinen König. Darauf zieht die Dame nach h4 und holt sich den Bauern h3.","Qh4 d4 Rad8 Re4 Qxh3"]},"sonst":"Am besten nimmt die Dame zurück. So bleibt der Bauer g2 vor deinem König.","hk":"E","karte":true,"a":"f3f2","f":"g2"},
-   "Merke: Schlägt der Gegner vor deinem König, nimm möglichst mit einer Figur zurück, nicht mit einem Bauern der Rochadestellung."
+   "Merke: Zielt ein Läufer schon auf f2 und deckt nur der Bauer g2 den Bauern h3, nimm auf f3 mit der Dame zurück, nicht mit dem Bauern."
   ]},
   {"k":"Was du mitnimmst", "z": [
    "Der Läufer kommt nach c4 und zielt auf f7. Dann folgen die ruhigen Bauern nach d3 und c3, die Rochade und der Turm nach e1.",
