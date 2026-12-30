@@ -130,7 +130,7 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-koenigsdurchbruch','n-turm-aktiver-koenig',
  'n-turm-abschneiden','n-turm-siebte-reihe','n-turm-spiess',
  'n-gedeckter-freibauer','n-laeuferspiess-turm','n-turm-bauer',
- 'n-ungleiche-laeufer','n-randbauer'];
+ 'n-ungleiche-laeufer','n-randbauer','n-turm-abtausch-freibauer'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -170,7 +170,9 @@ export const SERIENPLAN={
  // blockiert dann auf d1 und weicht dem König nach c2 aus.
  'n-ungleiche-laeufer':['Bf3','Bg4','Bd1','Bc2'],
  // Remis: Der König bleibt auf der c-Linie und sperrt den anderen in die Ecke.
- 'n-randbauer':['Kc2','Kc1','Kc2']
+ 'n-randbauer':['Kc2','Kc1','Kc2'],
+ // Erst die Türme tauschen, damit der Freibauer ungehindert durchläuft.
+ 'n-turm-abtausch-freibauer':['Rxd8+','Kf7','e7','e8=Q']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -216,7 +218,9 @@ const SERIENFEHLER={
  // Der Läufer im Zentrum geht verloren: Kxd5, und d2 ist nicht mehr zu halten.
  'n-ungleiche-laeufer':[{vor:[],m:'Ka4',n:1},{vor:['Bf3','d3'],m:'Bd5',n:1}],
  // Der König verlässt die c-Linie: Kb2 befreit den schwarzen König.
- 'n-randbauer':[{vor:[],m:'Kd2'}]
+ 'n-randbauer':[{vor:[],m:'Kd2'}],
+ // Vor dem Turmtausch verliert Weiß nach Rxd1 erst den Turm, dann den Bauern.
+ 'n-turm-abtausch-freibauer':[{vor:[],m:'e7'}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung
