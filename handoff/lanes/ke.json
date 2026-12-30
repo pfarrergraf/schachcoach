@@ -1,23 +1,16 @@
 {
   "lane": "ke",
-  "ready": "2c5f887150f7c1a0b4f6f68c535817249a8ac0e0",
+  "ready": null,
   "done": false,
-  "waits_on": [
-    "Integrator: Pilot"
+  "waits_on": [],
+  "questions": [
+    {"id": "ke-q1", "text": "Meisterpartie als Rahmen der Hauptfolge: ke-serie1 verlangt die Zugfolge an zwei unabhängigen Quellen, TASKS KE erlaubt als Netz nur explorer.lichess.ovh/masters. Welche zweite Quelle ist erlaubt (z. B. lichess.org-Partieexport oder eine bestimmte Seite)? Bis dahin: Hauptfolge B/S/E ohne Meisterpartie, partie = null.", "since": "2026-12-30T01:15"}
   ],
-  "questions": [],
   "wiring": [
-    "Keine Shared Files geändert. TASKS.md KE.2–KE.5 bleiben offen (übrige 19 Eröffnungen).",
-    "KA: London-Hauptfilm unverändert: 14 Buchhalbzüge B aus london-h, danach 73 M, Zugumstellung vermerkt. rechnung enthält 88 Stellungen; Schluss E erst nach Aufgabe 44.Df7, Drohung mit hypothetischem weißen Zugrecht und beste Verteidigung getrennt.",
-    "KA: kurse[0].abweichungen = 2…Sc6/2…e6/2…Lf5 an der Kernstellung (Besuche × Zuganteil aus human.json, Antwort aus linien.json als B, 14 Buchhalbzüge mit Wert und Tiefe; keine Strafe, weil keine Abweichung 5 Punkte verliert). kurse[0].fragen = vier Fragen für Weiß (m, w, Widerlegung als E, ok). Keine Lehrtexte.",
-    "KA/sf: Fallen-Häufigkeit: beide London-Fallenstellungen fehlen in human.json (n=0, status=stellung-nicht-erfasst). london-greek liegt bei Halbzug 21, human.json zählt nur die ersten 16 Halbzüge; london-queen-trap (Halbzug 14) liegt im Fenster, ist aber nicht erfasst. Fehlende Daten nie als null Prozent darstellen. Eine häufigkeitsbelegte Falle je Seite folgt als nächste Scheibe.",
-    "mu: kurse[0].muster trägt id m-griechisches-geschenk; muStelle markiert die mit mu identische FEN (geht). Das mu-Gegenstück gehtNicht (h3 statt h4) ist als dritte Stelle gerechnet (Lxh7+ -511 cp, Tiefe 26). Der KE-Test hält die beiden e-london-FEN aus muster.json fest; bei Neuerzeugung von muster.json bitte beibehalten oder KE Bescheid geben.",
-    "sf: stat hat zusätzlich art=abweichung mit k.kern (1.d4 d5 2.Lf4, 51.717 Besuche); stat[0] art=kern bleibt die Filmstellung nach 1.d4 Sf6 2.Lf4."
+    "Keine Shared Files geändert. TASKS.md KE.2–KE.5 bleiben offen bis alle 20 Eröffnungen fertig sind.",
+    "sf: Nach dem Einsammeln jedes Pakets stehen neue stat-EPDs (Kern, Weggabelung, Fallen) in kurse/plan/eroeffnungen.json; bitte in kurse/stufen.json zählen. Bis dahin status stellung-nicht-erfasst, keine Zahl.",
+    "mu: Die London-Musterstellen (MU_LONDON) bleiben unverändert."
   ],
-  "next": "ANGEHALTEN gemäß ke-pause1 (Integrator 30.12. 00:28): nichts rechnen, bis in handoff/answers/ke.md 'Pilot steht' steht. Danach zuerst London abschließen: je Seite eine Falle mit belegter Häufigkeit im 16-Halbzug-Fenster von human.json suchen. Regel: Knoten mit n ≥ 100 auf Kernfolge, Hauptfolge und den drei Abweichungslinien; ein Zug mit echtem Anteil, der in Tiefe 22 mindestens 10 Punkte verliert. Fallen, die Weiß stellt: ein schwarzer Fehlzug; Fallen, in die Weiß tappt: ein weißer Fehlzug. Dann Strafe und Verteidigung in Tiefe 26 und gesund wie bei den vorhandenen Fallen, als zusätzliche Einträge in fallen (fortsetzbarer externer Cache). Gibt es keinen Kandidaten: Suchregel und Ergebnis melden. Erst danach die übrigen 19 Eröffnungen in einem fortsetzbaren Sammelskript (ein Lauf für alle Hauptfolgen, KE.2/3/4 mit den London-Regeln, Zwischenstand unter ~/.local/share/schachcoach/kurse/). Native Engine höchstens 8 Fäden, nice 15. Eigene Tests tests/kurs-plan-e*.mjs und node tools/check.mjs; kein Gesamttest in der Spur.",
-  "round": {
-    "turns": 6,
-    "minutes": 3,
-    "account": "c3"
-  }
+  "next": "Serienlauf läuft seit 30.12. 01:12 (pid: cat ~/.local/share/schachcoach/kurse/serie/serie.pid; Log serie.log daneben). 1) Lauf prüfen: kill -0 $(cat …/serie.pid); grep -E 'fertig|FEHLER' …/serie.log. Bei FEHLER: Ursache beheben, Test ergänzen, Lauf neu starten (fertige Kurse werden übersprungen): cd Worktree && STOCKFISH=$HOME/.local/bin/stockfish setsid nohup nice -n 15 node tools/kurs-linien.mjs --serie $HOME/.local/share/schachcoach/kurse/serie >> …/serie.log 2>&1 < /dev/null &. 2) Einsammeln bauen (offline, ohne Engine): erstelle() liest fertige <id>.json aus einem festen externen Ordner NICHT, sondern die Ergebnisse werden einmalig in kurse/plan/eroeffnungen.json übernommen (z. B. Option --einsammeln <ordner>, die kurse[i] um hauptfolge/rechnung/abweichungen/fallen/fallenSuche/fragen/stat/partie ergänzt; bei --check die vorhandenen Felder aus der Datei übernehmen wie bei London, nie neu ableiten). London: fallen um die häufigkeitsbelegten Einträge ergänzen (nur zusätzlich). Dazu muster (SAN-Regel aus muster.json, Halbzug), abschnitte (Kern/Buch 1400, bis Halbzug 30 1400, 30–60 1800, danach 2200, als Vorschlag markiert), stat gegen stufen.json (sonst stellung-nicht-erfasst), Doku-Abschnitt in docs/meisterkurse/eroeffnungen.md. Prüftest tests/kurs-plan-e-serie.test.mjs um eine Prüfung der eingesammelten Daten erweitern (pruefeKurs). 3) Paket 1 = e-italienisch, e-caro-kann, e-beschleunigter-drache, e-slawisch (+ London-Fallen): Gate (node --test tests/kurs-plan-e*.test.mjs; node tools/check.mjs; node tools/kurs-linien.mjs --check), Commit, ready. Danach Pakete zu vier in Rangfolge. Keine ganze Suite in der Spur, kein Warten mit sleep.",
+  "round": {"turns": 22, "minutes": 25, "account": "c3"}
 }

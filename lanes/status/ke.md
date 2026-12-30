@@ -1,52 +1,51 @@
-# Spur KE – London KE.4 bereit (Abweichungen, Fragen, Muster verlinkt)
+# Spur KE – Sammelrechnung der übrigen 19 Eröffnungen läuft (ke-serie1)
 
-## Ergebnis (30.12.)
+## Ergebnis (30.12., Runde nach ke-serie1)
 
-Commits 0ed7448 und 2c5f887 (ready). Nur London; Hauptfilm (z, buch, start) unverändert, damit
-rechenQuelle und mu-londonAbgleich gleich bleiben. Keine Lehrtexte.
+Commit 6cbf1b0: `node tools/kurs-linien.mjs --serie <externer Ordner>` (nur Werkzeug und
+Test, London-Ausgabe byte-gleich, `--check` grün). Noch keine neuen Plandaten.
 
-- abweichungen: die drei häufigsten schwarzen Abweichungen ab 2.Lf4 auf
-  Hauptfolge und Kernfolge 1.d4 d5 2.Lf4. Gezählt in human.json als Besuche des
-  Knotens × Zuganteil; was per EPD in die Hauptfolge zurückführt (1…d5 2.Lf4 Sf6),
-  gilt als Zugumstellung. Ergebnis: 2…Sc6 (15.903), 2…e6 (8.642), 2…Lf5 (8.306),
-  alle an der Kernstellung. Antwort aus linien.json (v7, v5, v6; B), je 14
-  Buchhalbzüge. Jede Stellung hat Tiefe 22; Knoten, Abweichung und Antwort
-  Tiefe 26 mit drei Varianten. Keine Abweichung verliert 5 Punkte, also gibt es
-  keine Strafe, nur Antworten. Bei 2…Lf5 spielt das Buch e3, die Engine c4
-  (Abstand 0,00 Punkte, notiert).
-- fragen: vier Fragen für Weiß, alle aus vorhandener Tiefe-26-Rechnung:
-  Halbzug 63 De1 statt des Partiezugs Tc5? (12 Punkte), Halbzug 57 Sd6 statt
-  Txe8+? (11,7), Fallenstellung h4 statt Lxh7+?? (40,5), Dc1 statt Dxf5??
-  (32,7). Jede Widerlegung ist eine Engine-PV (E).
-- muster: alle Stellen tragen m-griechisches-geschenk (muster.json liegt auf
-  main). muStelle markiert die FEN, die mit mu byte-identisch ist (geht). Neu
-  gerechnet ist das mu-Gegenstück gehtNicht (h3 statt h4): Lxh7+ −511 cp. Die
-  mu-FEN stehen fest im Generator; nur der Test liest muster.json.
-- stat: zusätzlich art=abweichung an der Kernstellung 1.d4 d5 2.Lf4.
-- linienSha256 hasht nur Kennung und Züge der London-Linien; Textänderungen
-  anderer Spuren an linien.json färben main nicht rot.
-- Cache: ~/.local/share/schachcoach/kurse/ke-london-abw.json (48 Suchen,
-  8 Fäden, nice 15). Fortsetzen mit `--abweichungen <cache>`.
+- Hauptfolge je Eröffnung ohne Meisterpartie (ke-serie1 verlangt zwei unabhängige
+  Quellen, TASKS KE erlaubt nur den Lichess-Meister-Explorer → Frage ke-q1):
+  Kern (B, wenn in linien.json, sonst S), dann Buch der Lernseite aus linien.json (B;
+  Gegnerzug = häufigster Buchzug laut human.json), dann human.json (S: Knoten n ≥ 100,
+  häufigster Zug, nur wenn er bei Tiefe 22 unter 5 Punkten verliert), dann Stockfish
+  Zug für Zug (E, Tiefe 22) bis Halbzug 60, bei Mattwert weiter bis Matt (≤ 120).
+- Rechnung wie London: Tiefe 22, Schlüsselstellungen (Buchende, Verlust ab 5, Opfer,
+  Materialübergang, Matt) Tiefe 26 mit drei Varianten, Fixpunkt; Buchzug ≠ Engine-Zug
+  als `buchGleichEngine`.
+- Abweichungen: drei häufigste Gegnerzüge ab Kern, die die Hauptfolge per EPD
+  verlassen (Besuche × Anteil, n ≥ 100); Antwort und 12 Halbzüge B/S/E; Strafe ab 5.
+- Fallen (auch London, nur zusätzlich): Knoten n ≥ 100 auf Hauptfolge und
+  Abweichungslinien, Zug mit Anteil ≥ 5 %, Verlust ab 10 Punkten bei Tiefe 22; je
+  Seite der häufigste (stellen = Gegnerfehler, meiden = eigener Fehler). Danach
+  Tiefe 26 mit drei Varianten: Strafe, Verteidigung, gesund (≤ 5 Punkte gegen den
+  besten anderen Zug des Fallenstellers). Ohne Kandidat: `fallenSuche.gefunden=false`.
+- Fragen: Lernender am Zug, häufiger Zug (≥ 5 %) mit Verlust ab 5 (Tiefe 26);
+  Ersatz bis mindestens zwei: Zweitbester der Hauptfolge mit Verlust ab 10.
+- stat: Kern, erste Weggabelung, Fallenstellungen (EPD). partie: null mit Grund.
+
+## Lauf
+
+- Start 30.12. 01:12, pid in `~/.local/share/schachcoach/kurse/serie/serie.pid`,
+  Log `serie.log`, je Kurs `<id>.cache.json` und fertig `<id>.json`.
+  8 Fäden, Hash 512, nice 15. Reihenfolge: London (nur Fallen), dann Rang 2–20.
+- Fortsetzen nach Abbruch: derselbe Befehl (siehe Beiblatt next); fertige Kurse
+  werden übersprungen, Suchen kommen aus dem Cache.
 
 ## Prüfung
 
-- node --test tests/kurs-plan-e*.mjs: 24/24 grün; tests/kurs-plan-m.test.mjs 8/8.
+- node --test tests/kurs-plan-e*.test.mjs: 28/28 grün (neu: kurs-plan-e-serie, Ersatz-Engine).
 - node tools/check.mjs: Exit 0, 144 Lektionen, drei bekannte Hinweise.
 - node tools/kurs-linien.mjs --check: Exit 0.
-- Die ganze Suite läuft gemäß ke-liefern nicht in der Spur; der Runner fährt sie vor dem Merge.
 
 ## Offen
 
-- Fallen-Häufigkeit: beide London-Fallenstellungen fehlen in human.json (n=0).
-  london-greek liegt bei Halbzug 21, außerhalb der 16 Halbzüge in human.json;
-  london-queen-trap (Halbzug 14) ist nicht erfasst. ke-liefern verlangt Häufigkeit:
-  nächste Scheibe.
-- KE.2–KE.5 für die übrigen 19 Eröffnungen. TASKS.md bleibt deshalb unabgehakt.
+- Einsammeln (Generator übernimmt fertige `<id>.json` nach kurse[i], prüft offline),
+  muster per SAN-Regel aus muster.json, abschnitte/stufe, stat gegen stufen.json.
+- KE.2–KE.5 erst abhaken, wenn alle 20 Eröffnungen fertig sind.
 
 ## Nächster Schritt
 
-Angehalten gemäß ke-pause1 (Integrator 30.12. 00:28): KE.4 London ist gemergt
-(2c5f887), waits_on „Integrator: Pilot“. Nichts rechnen, bis in
-handoff/answers/ke.md „Pilot steht“ steht. Danach zuerst die Fallen mit belegter
-Häufigkeit für London (Regel im Beiblatt unter next), dann die übrigen
-19 Eröffnungen in einem fortsetzbaren Sammelskript.
+Lauf prüfen (pid, Log), fertige Kurse einsammeln: zuerst Paket 1 (Italienisch,
+Caro-Kann, Beschleunigter Drache, Slawisch) plus London-Fallen; dann ready.
