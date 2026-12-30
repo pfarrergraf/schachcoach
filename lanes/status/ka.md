@@ -21,7 +21,8 @@
 - Prüfung eine Stelle vorher (Stockfish Tiefe 22): Caro vor 10…Se4 Schwarz +5,35 (Dd5 bietet den Damentausch an = Verteidigerteil `abweichung`); Holländisch vor 3…Sc6 Schwarz schon −5,16 (Sf6 deckt h5; der Kurs sagt ehrlich, dass Schwarz schon klar schlechter stand und dass es die kürzeste, keine typische Form des Musters ist); Spanisch vor 6.Sxf7 −0,36 (Sf3, auch Sg4 als `ok`).
 - Fragen (3, alle Karte, alle mit w-Fehlzug samt Folge): Caro Dd8+ (Fehlzug Dxe4, Dxe4); Holländisch Dh5# (Lxg5 bleibt klar besser, +5,5, aber das Matt ist vorbei – so gesagt); Spanisch an der Stellung vor 6.Sxf7: Sf3 (Fehlzug Sxf7 mit Dxe4+ De2 Dxe2+ Kxe2 Kxf7, −6,6).
 - `in`: nur Kennungen der Eröffnungsliste (Holländisch aus der Liste von mu weggelassen, steht nur in `aus`). Satzanfänge gegen alle m-/n-Kurse geprüft (keine Dopplung mehr). Kurzfassung Teile 1, 2, 7.
-- Durchsicht 390x800 light voll: alles sichtbar. Spur-Gate grün (2050 pass, check ok).
+- Nachgebessert (4610f854): Der König steht neben der d-Linie, nicht auf ihr (Frage und Prüfliste Punkt 1, Pfeil jetzt von der Dame d3 nach d8); Holländisch nennt die leeren Felder g6 und f7 (unterscheidet das Paar); nur der Damenschlag auf e4 ist Schach.
+- Durchsicht 390x800 light voll: alles sichtbar. Spur-Gate grün auf 4610f854 (2050 pass, check ok).
 
 ## Stand 30.12. 14:55 (ka-ital7 abgeschlossen: S6 und W5 gebaut, zehn Abzweigungen)
 
