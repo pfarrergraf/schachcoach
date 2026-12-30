@@ -241,8 +241,20 @@ Stand 30.12.2026 (Konto c1).
   m-griechisches-geschenk): Satz und Knopf sichtbar, Brettbreite mit und ohne Knopf gleich, Sprung nach e-london, keine Konsolenfehler. Gate 1969/1969, `check` in Ordnung.
   Die Vorlage liegt nicht in `SAETZE` (tools/stimme.mjs gehört st und sammelt jede SAETZE-Zeile ohne STUMM roh ein); gefüllter Satz je Musterkurs unter `wiring`.
 
+## Runde 30.12. (ku-ton8 (1), Sprüche Serie B)
+
+- Merksprüche (Entwurf) nach dem Sachkern in lanes/status/ke.md:
+  n-gedeckter-freibauer „Der gedeckte Freibauer wartet: Erst stoppt der König den fernen Bauern.“,
+  n-turm-bauer „Erst sperrt der Turm, dann kommt der König: Der Bauer fällt zuletzt.“,
+  n-turm-spiess „Schach auf der Linie: Weicht der König, fällt der Turm dahinter.“,
+  n-turm-hinter-freibauer „Der Turm gehört hinter den Freibauern, der König an seine Seite.“,
+  n-ungleiche-laeufer „König hält den einen Bauern, Läufer den anderen – auf sicheren Feldern.“
+- kurse/index.json neu erzeugt (fünf neue Einträge mit Stand entwurf; e-italienisch hat jetzt 135 statt 90 Schritte wegen der neuen Abzweigungen von ka).
+- Kursprüfung aller Kurse gut. Gate: 1978/1978, check in Ordnung. Commit f8bc21b3.
+- Falle: kurs-film-kern (Test 604) vergleicht den Worktree mit HEAD, also erst committen, dann das Gate laufen lassen.
+
 ## Nächster Schritt
 
-Alle Punkte von KU sind abgehakt. Laufend (ku-ton8 (1)): vier neue Kurse auf main ohne Indexeintrag und ohne Merkspruch: n-gedeckter-freibauer,
-n-turm-bauer, n-turm-hinter-freibauer, n-turm-spiess (merksatz = eigene Kennung, fehlt in kurse/merksprueche.json). Sachkern aus Status/wiring der Spur ke
-(lanes/status/ke.md, handoff/lanes/ke.json) lesen, Merksprüche kurz und sachlich wahr eintragen, dann `node tools/kurs-pruef.mjs alle --index` (Stand entwurf), Test, Gate, ready.
+Alle Punkte von KU sind abgehakt. Laufend (ku-ton8 (1)): Alle 29 Kurse auf main haben Merkspruch und Indexeintrag. Kommt ein neuer Kurs ohne beides
+auf main, den Sachkern aus dem Status der Spur (ke/ka, „Sprüche“) lesen, den Spruch eintragen, `node tools/kurs-pruef.mjs alle --index`, committen,
+Gate, ready.
