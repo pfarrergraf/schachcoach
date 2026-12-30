@@ -272,9 +272,9 @@ Probevideos und Bildabnahme mit Pfaden stehen in `lanes/status/kf.md`.
    Die neue Zeitleiste berücksichtigt die echten Sprechzeiten. Das überschreibt die stummen
    Dateien im gleichen Ausgabeordner; zur Aufbewahrung einen anderen erlaubten Unterordner wählen.
 4. Erst danach Metadaten erzeugen: `node tools/kurs-meta.mjs e-<kurs> --format quer --film-dir <Filmordner>`
-   und entsprechend hochkant. Das braucht reguläre Kurskennungen und mindestens drei Kapitel von
-   je zehn Sekunden. Die technischen Proben (und eine einteilige Kurzfassung) erfüllen diesen
-   Veröffentlichungsvertrag bewusst nicht; dafür keine künstlichen Kapitel erfinden.
+   und entsprechend hochkant. Das braucht reguläre Kurskennungen; quer zusätzlich mindestens drei
+   Kapitel von je zehn Sekunden. Hochkant entfällt der Kapitelblock, wenn die Kurzfassung das nicht
+   erfüllt. Die technischen Proben erfüllen den Vertrag quer bewusst nicht; keine künstlichen Kapitel erfinden.
 5. Film, Ton, Zeitleiste, Quellen und Mitspiellinks abnehmen lassen. Kopieren, Indexeintrag und
    Veröffentlichen bleiben beim Integrator bzw. Eigentümer; der Renderer lädt nichts hoch.
 
