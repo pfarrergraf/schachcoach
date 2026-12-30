@@ -93,6 +93,8 @@ test('Nacharbeit ka-gegen2: keine Zugschrift im Sprechtext, ehrliche Herkunft, k
  const h4=K.geht.find(S=>S.s?.startsWith('e4 e6 d4 Nf6 Bd3 Nc6 Nf3 Be7 h4'));assert.ok(h4.warum.indexOf('h8')>=0&&h4.warum.indexOf('h8')<h4.warum.indexOf('Nimmt er'));
  // Bedingungen: f6 ohne Widerspruch zum Film, Läufer- und Springerschach als Voraussetzung gekennzeichnet (kein Gegenbeispiel dafür)
  const bed=Object.fromEntries(K.bedingungen.map(b=>[b.k,b.text]));assert.match(bed.f6,/höchstens einer/);
+ // Prüfliste und Bedingung sagen dasselbe über f6 (Teil 1 zeigt f5 exf6 Sxf6: ein Springer kommt hin)
+ const p4=K.teile.at(-1).z.filter(Array.isArray)[3][1];assert.match(p4,/Höchstens ein Springer/);assert.doesNotMatch(p4,/schlägst du ihn/);
  for(const k of['diagonale','springer']){assert.match(bed[k],/^Voraussetzung/);assert.ok(!K.gehtNicht.some(S=>S.fehlt==k))}
  assert.doesNotMatch(K.kurz,/einziger Bauer/);
  assert.ok(!B.some(b=>/mehr als drei Bauern|nur der Bauer h7/.test(b.text||b.frage?.q||'')));
@@ -104,8 +106,8 @@ test('Nacharbeit ka-gegen2: keine Zugschrift im Sprechtext, ehrliche Herkunft, k
  assert.match(K.teile[0].z.find(x=>Array.isArray(x)&&x[0]=='Ndf3')[1],/c2/);
  assert.ok(K.quellen.filter(q=>/Bauer, Amsterdam/.test(q.text)).every(q=>/Johann Hermann Bauer/.test(q.text)))});
 
-test('Kurzfassung: Einstieg und Prüfliste mit Merkspruch, ohne Vertiefung, hochkant höchstens drei Minuten (kurs-film --plan)',async()=>{
- const kf=K.kurzfassung;assert.deepEqual([kf[0],kf.at(-1)],[1,K.teile.length],'Teil 1 und die Prüfliste');assert.ok(kf.every(n=>K.teile[n-1]&&!K.teile[n-1].tiefer));
+test('Kurzfassung: Einstieg, Opfer und Gegenbeispiel h3 mit Merkspruch, ohne Vertiefung, hochkant höchstens drei Minuten (kurs-film --plan)',async()=>{
+ const kf=K.kurzfassung,bauer=K.teile.findIndex(T=>T.k=='Ein Bauer Unterschied')+1;assert.deepEqual(kf,[1,bauer],'Opfer, das trägt, und das Gegenbeispiel mit h3 (Merkspruch trägt die Prüfliste)');assert.ok(kf.every(n=>K.teile[n-1]&&!K.teile[n-1].tiefer));
  const {execFileSync}=await import('node:child_process');
  const r=JSON.parse(execFileSync(process.execPath,[new URL('../tools/kurs-film.mjs',import.meta.url).pathname,ID,'--plan','--format','hoch'],{encoding:'utf8'}));
  assert.ok(r.sekunden<=180,`${r.sekunden} s`);assert.equal(r.zeitleiste.at(-1).tafel,'merkspruch')});

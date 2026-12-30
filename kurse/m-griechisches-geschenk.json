@@ -65,7 +65,7 @@
   },
   {
    "k": "springer",
-   "text": "Voraussetzung, die in jedem Beispiel erfüllt ist: Nach dem Schlagen springt dein Springer mit Schach nach g5.",
+   "text": "Voraussetzung, die in jedem Beispiel erfüllt ist: Nimmt der König den Läufer, springt dein Springer mit Schach nach g5.",
    "f": "f3 g5",
    "a": "f3g5"
   },
@@ -426,7 +426,7 @@
     ],
     [
      "Ndf3",
-     "Der zweite Springer kommt nach. Auch das Damenschach von c2 gewinnt; das zeigt der London-Kurs.",
+     "Der zweite Springer kommt nach. Auch das Damenschach von c2 gewinnt.",
      {
       "h": "E"
      }
@@ -440,7 +440,7 @@
     ],
     [
      "Kh6 Nf7+",
-     "Nach f5 oder f6 läuft der König ins Matt, also geht er nach h6. Jetzt gabelt der Springer König und Dame.",
+     "Geht der König nach f5 oder f6, läuft er ins Matt, also geht er nach h6. Jetzt gabelt der Springer König und Dame.",
      {
       "h": "EE",
       "a": "f7h6 f7d8"
@@ -663,7 +663,7 @@
     ],
     [
      "",
-     "Zweitens: Nach dem Schlagen springt dein Springer mit Schach nach g5.",
+     "Zweitens: Nimmt der König den Läufer, springt dein Springer mit Schach nach g5.",
      {
       "a": "f3g5",
       "f": "g5"
@@ -679,7 +679,7 @@
     ],
     [
      "",
-     "Viertens: g5 und f6 sind geklärt. Schlägt ein Läufer auf g5, nimmt dein Bauer h4 zurück. Auf f6 steht kein Springer, und dein Bauer e5 hält das Feld f6: Kommt einer hin, schlägst du ihn.",
+     "Viertens: g5 und f6 sind geklärt. Schlägt ein Läufer auf g5, nimmt dein Bauer h4 zurück. Auf f6 steht kein Springer, und dein Bauer e5 hält das Feld f6 unter Beschuss: Höchstens ein Springer kommt noch hin.",
      {
       "a": "e7g5r h4g5 e5f6",
       "f": "g5 f6 e5"
@@ -692,6 +692,6 @@
  "ueben": [],
  "kurzfassung": [
   1,
-  8
+  5
  ]
 }
