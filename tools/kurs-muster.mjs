@@ -78,7 +78,7 @@ export const AUSWAHL = [
     ['e-slawisch', 'e-caro-kann', 'e-spanisch']),
   m('springervorposten', 'Springervorposten', 'Figurenqualität', 1600, [.38, .18, .9],
     ['Bauerngedecktes Feld im gegnerischen Lager', 'Gegnerischer Bauer kann den Springer nicht leicht vertreiben'],
-    [['halt', 'Abtausch oder Bauernhebel gegen den Springer geprüft'], ['wirkung', 'Reale Ziele vom Vorposten erreichbar']],
+    [['halt', 'Kein gegnerischer Bauer auf einer benachbarten Linie kann das Feld erreichen'], ['deckung', 'Ein eigener Bauer deckt den Springer; Rücknahmen geprüft']],
     ['e-london', 'e-caro-kann', 'e-spanisch']),
   m('fesselung-e-linie', 'Fesselung auf der e-Linie', 'Linienmotiv', 1400, [.25, .28, .85],
     ['Turm oder Dame auf offener e-Linie', 'Figur vor König oder Dame auf der e-Linie'],
@@ -520,6 +520,22 @@ export function koenigshinlenkung(c, zug) {
   return out;
 }
 
+// Strenge Teilmenge der Vorposten: ruhiger Springerzug auf die fünfte/sechste
+// (für Schwarz vierte/dritte) Reihe. Ein gegnerischer Nachbarbauer vor dem Feld
+// zählt bereits als möglicher Vertreiber, auch wenn sein Vorstoß noch Zeit kostet.
+// Deckung ist geometrisch; ob sie taktisch genügt, belegt die Rechnung separat.
+export function springervorposten(c, zug) {
+  if (zug.piece !== 'n' || zug.captured || c.inCheck()) return null;
+  const rank = Number(zug.to[1]);
+  if (zug.color === 'w' ? rank < 5 || rank > 6 : rank < 3 || rank > 4) return null;
+  const deckung = c.attackers(zug.to, zug.color).filter(q => c.get(q).type === 'p');
+  const bauern = c.board().flat().filter(t => t?.type === 'p' && t.color !== zug.color &&
+    Math.abs(t.square.charCodeAt(0) - zug.to.charCodeAt(0)) === 1 &&
+    (zug.color === 'w' ? Number(t.square[1]) > rank : Number(t.square[1]) < rank)).map(t => t.square);
+  const ruecknahmen = c.moves({verbose:true}).filter(m => m.to === zug.to && m.captured).map(m => m.san);
+  return {deckung, bauern, ruecknahmen};
+}
+
 // Lohnende Ziele des gezogenen Steins: König, wertvollerer oder ungedeckter Stein.
 export function ziele(c, zug) {
   const z = [];
@@ -701,6 +717,38 @@ const zwischen = (a, b) => {
   return out;
 };
 export const MUSTER3 = {
+  'm-springervorposten': {
+    motiv: (c, zug) => {
+      const v = springervorposten(c, zug);
+      return !!v?.deckung.length && !v.bauern.length;
+    },
+    // Nach der besten Antwort bleibt der Springer als Stützpunkt oder erzwingt
+    // einen Tausch mit Bauernrücknahme. Mindestens ein weiterer eigener Planzug.
+    folge: x => {
+      if (x.folge.length < 3) return false;
+      const c = spiele('', x.fen), zug = c.move(x.m);
+      for (let i = 1; i < x.folge.length; i++) {
+        const m = c.move(x.folge[i]);
+        if (c.get(zug.to)?.type === 'n' && c.get(zug.to)?.color === zug.color) continue;
+        if (m.color === zug.color || m.to !== zug.to || m.captured !== 'n' || !x.folge[i + 1]) return false;
+        const rueck = c.move(x.folge[++i]);
+        const ende = spiele(x.folge, x.fen).get(zug.to);
+        return rueck.piece === 'p' && rueck.to === zug.to && !!rueck.captured &&
+          ende?.type === 'p' && ende.color === zug.color;
+      }
+      return true;
+    },
+    fehlt: {
+      halt: {
+        brett: (c, zug) => {const v = springervorposten(c, zug); return !!v?.deckung.length && v.bauern.length > 0;},
+        antwort: (san, zug) => {const m = new Chess(zug.after).move(san); return m.piece === 'p' && m.to === zug.to;},
+      },
+      deckung: {
+        brett: (c, zug) => {const v = springervorposten(c, zug); return !!v && !v.deckung.length && !v.bauern.length;},
+        antwort: (san, zug) => {const m = new Chess(zug.after).move(san); return m.piece !== 'p' && m.to === zug.to && !!m.captured;},
+      },
+    },
+  },
   'm-hinlenkung': {
     motiv: (c, zug) => koenigshinlenkung(c, zug).some(x => x.doppelschach.length),
     folge: x => {
@@ -845,6 +893,14 @@ export const MUSTER3 = {
 };
 
 export const STELLEN3 = [
+  // Springervorposten: derselbe Stützpunkt mit Turmtempo und möglichem Läufertausch.
+  {"muster": "m-springervorposten", "id": "vorposten-london", "aus": "e-london", "s": "d4 d5 Bf4 f5 e3 Nh6 Nf3 e6 Bd3 Be7 O-O O-O Nbd2 Rf7", "m": "Ne5", "bis": 3, "warum": "Der Bauer d4 deckt den Springer. Kein schwarzer Bauer kann den Vorposten vertreiben. Der Springer greift den Turm f7 an."},
+  {"muster": "m-springervorposten", "id": "vorposten-slawisch", "aus": "e-slawisch", "s": "d4 d5 c4 c6 Nf3 f5 Bf4 Nh6 e3 e6 Bd3 Be7 O-O O-O Nbd2 Rf7", "m": "Ne5", "bis": 3, "warum": "Der Bauer d4 deckt den Springer. Kein schwarzer Bauer kann den Vorposten vertreiben. Der Springer greift den Turm f7 an."},
+  {"muster": "m-springervorposten", "id": "vorposten-caro", "aus": "e-caro-kann", "s": "e4 c6 d4 d5 exd5 cxd5 Nf3 f5 Bf4 Nh6 Bd3 e6 O-O Be7 Nbd2 O-O Re1 Rf7", "m": "Ne5", "bis": 3, "warum": "Der Bauer d4 deckt den Springer. Kein schwarzer Bauer kann den Vorposten vertreiben. Der Springer greift den Turm f7 an."},
+  {"muster": "m-springervorposten", "id": "vorposten-london-tausch", "aus": "e-london", "s": "d4 d5 Bf4 f5 e3 Nh6 Nf3 e6 Be2 Bd6 O-O O-O Nbd2 Qe8 Bg5 a6 c4 Rf7", "m": "Ne5", "bis": 3, "warum": "Der Bauer d4 deckt den Springer. Der Läufer tauscht den Vorposten ab. Nach der Bauernrücknahme behält Weiß das Läuferpaar."},
+  {"muster": "m-springervorposten", "id": "vorposten-london-f6", "ja": "vorposten-london", "fehlt": "halt", "i": 3, "ersatz": "f6", "bis": 3, "vergleich": "Schwarzer Bauer f6 statt f5.", "warum": "Der Bauer f6 schlägt den Springer. Die Bauerndeckung allein reicht nicht gegen einen angreifenden Bauern."},
+  {"muster": "m-springervorposten", "id": "vorposten-london-tausch-d3", "ja": "vorposten-london-tausch", "fehlt": "deckung", "i": 0, "ersatz": "d3", "bis": 2, "vergleich": "Weißer Bauer d3 statt d4.", "warum": "Der Bauer steht auf d3. Nach dem Läuferschlag fehlt die Rücknahme mit einem Bauern."},
+
   // Dasselbe konstruierte Mattnetz; keine unabhängigen Häufigkeitsbelege.
   {"muster": "m-hinlenkung", "id": "hin-caro", "aus": "e-caro-kann", "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4 a3 a6 Re1 Nd6 Rd1 Ne4 Nf3 Qb5 Ng1 Qe5", "m": "Qd8+", "bis": 5, "warum": "Das Damenopfer lenkt den König auf die d-Linie. Der Läufer zieht mit Doppelschach ab. Danach setzt der Turm oder der Läufer matt."},
   {"muster": "m-hinlenkung", "id": "hin-mittelgambit", "aus": "e-mittelgambit", "s": "e4 e5 d4 d5 exd5 Qxd5 Nc3 Qe6 dxe5 Nf6 Ne4 Qxe5 Qd3 Nxe4 Bd2 a6 O-O-O h6", "m": "Qd8+", "bis": 5, "warum": "Der König nimmt die Dame auf d8. Der Läufer räumt die Turmlinie mit Doppelschach. Nach dem Königszug setzt der Turm matt."},
@@ -1561,6 +1617,21 @@ aber die Dame deckt später d8 und verhindert auch dort das schnelle Matt. Die z
 jetzt \`alternativen\`: Sie umfasst andere Annahmen ebenso wie echte Ablehnungen des Materials.
 Jeder positive Zweig muss Matt ergeben, die Hauptfolge beim Matt enden. Im alternativen Gegenbeispiel
 ist das Doppelschach noch kein Gewinnbeleg; beide Annahmen werden separat gerechnet.
+
+Springervorposten: konstruierte Planbeispiele aus London, Slawisch und Caro-Kann.
+Sie zeigen bewusst denselben Stützpunkt e5 mit Bauerndeckung d4 und Tempo gegen den Turm f7;
+das ist kein Häufigkeitsbeleg und keine Behauptung, dass ein Vorposten allein jede Stellung gewinnt.
+Auch hier bleiben die Schwellen unverändert: mindestens +2,00 aus Sicht der ziehenden Seite,
+höchstens 0,30 hinter dem Bestzug. Die kurze Folge zeigt die Besetzung und den nächsten Planzug,
+gegebenenfalls einen günstigen Läufertausch mit Bauernrücknahme statt eines bleibenden Springers.
+Die Brettprüfung ist bewusst streng: ruhiger Springerzug auf die fünfte/sechste Reihe
+(für Schwarz vierte/dritte), eigener deckender Bauer, kein gegnerischer Bauer auf einer Nachbarlinie,
+der das Feld durch Vorstoß erreichen könnte. Eine solche Möglichkeit zählt auch bei noch blockiertem Vorstoß.
+Das ersetzt nicht die Rechnung von Figurenabtausch und Gegenspiel. Die beiden Bedingungen heißen
+\`halt\` (gegnerische Bauern) und \`deckung\` (eigene Bauerndeckung); das frühere allgemeine \`wirkung\` entfällt.
+Im f-Paar nimmt der schwarze Bauer von f6 den Springer, von f5 geht das nicht.
+Im d-Paar fehlt mit Bauer d3 die Rücknahme nach dem Läuferschlag; mit d4 ist sie möglich.
+Alle Paarstellungen behalten dasselbe Inventar und unterscheiden sich durch genau einen Bauernzug.
 
 König im Zentrum: Die Brettprüfung verlangt ein Schach durch Läufer, Turm oder Dame gegen den König
 auf der d-/e-Linie in seinen drei hinteren Reihen. Ein zentrales Endspiel oder ein Springerschach allein genügt nicht.

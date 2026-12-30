@@ -1,11 +1,73 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, mattablenkung, hebel, hebellinie, zwischenzug, zentrumschach, spiele, freibauernzug, spiess, spiesszwang, MUSTER3, STELLEN3, koenigshinlenkung, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
+import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, mattablenkung, hebel, hebellinie, zwischenzug, zentrumschach, spiele, freibauernzug, spiess, spiesszwang, MUSTER3, STELLEN3, koenigshinlenkung, springervorposten, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('../kurse/plan/muster.json', import.meta.url), 'utf8'));
 const geliefert = plan.muster.filter(x => MUSTER3[x.id] && x.geht);
 const epd = fen => fen.split(' ').slice(0, 4).join(' ');
+
+test('MU.3 Springervorposten: Bauerndeckung, künftige Vertreibung und legale Rücknahme', () => {
+  const nach = (fen, san) => {const c = spiele('', fen); return springervorposten(c, c.move(san));};
+  assert.deepEqual(nach('7k/8/8/2p1p3/4P3/2N5/8/7K w - - 0 1', 'Nd5'),
+    {deckung:['e4'], bauern:[], ruecknahmen:[]});
+  // Auf c6 kann der Bauer sofort nehmen; von c7 kann er das Feld später erreichen.
+  assert.deepEqual(nach('7k/8/2p5/4p3/4P3/2N5/8/7K w - - 0 1', 'Nd5').bauern, ['c6']);
+  assert.deepEqual(nach('7k/2p5/8/4p3/4P3/2N5/8/7K w - - 0 1', 'Nd5').bauern, ['c7']);
+  assert.deepEqual(nach('7k/8/8/2p1p3/8/2N1P3/8/7K w - - 0 1', 'Nd5').deckung, []);
+  assert.deepEqual(nach('3r3k/8/8/2p1p3/4P3/2N5/8/7K w - - 0 1', 'Nd5').ruecknahmen, ['Rxd5']);
+  // Schwarz ist gespiegelt: d4 wird von e5 gedeckt; der weiße c2-Bauer könnte vertreiben.
+  assert.deepEqual(nach('7k/8/2n5/4p3/8/8/2P5/7K b - - 0 1', 'Nd4'),
+    {deckung:['e5'], bauern:['c2'], ruecknahmen:[]});
+  assert.equal(nach('7k/8/8/8/4P3/2N5/8/7K w - - 0 1', 'Ne2'), null);
+  assert.equal(nach('7k/8/8/3p4/4P3/2N5/8/7K w - - 0 1', 'Nxd5'), null);
+  assert.equal(nach('8/7k/8/4P3/6N1/8/8/7K w - - 0 1', 'Nf6+'), null);
+});
+
+test('MU.3 Springervorposten: Stützpunkt bleibt oder wird mit dem Bauern zurückgenommen', () => {
+  const spec = MUSTER3['m-springervorposten'];
+  const fen = '7k/8/2b5/2p1p3/4P3/2N5/8/7K w - - 0 1';
+  const x = {fen, m:'Nd5', folge:['Nd5', 'Bxd5', 'exd5']};
+  assert.ok(spec.folge(x));
+  assert.equal(spec.folge({...x, folge:['Nd5', 'Bxd5']}), false);
+  assert.equal(spec.folge({...x, folge:['Nd5', 'Bxd5', 'Kg1']}), false);
+  const ruhig = {...x, folge:['Nd5', 'Kh7', 'Kg1']};
+  assert.ok(spec.folge(ruhig));
+  assert.equal(spec.folge({...x, folge:['Nd5', 'Kh7', 'Ne3']}), false);
+});
+
+test('MU.3 Springervorposten: drei Eröffnungen, Turmtempo und zwei unabhängige Fehlbedingungen', () => {
+  const p = plan.muster.find(x => x.id === 'm-springervorposten');
+  assert.ok(p.geht.length >= 3);
+  assert.equal(new Set(p.geht.map(x => x.aus)).size, 3);
+  assert.deepEqual(new Set(p.gehtNicht.map(x => x.fehlt)), new Set(['halt', 'deckung']));
+  for (const x of p.geht) {
+    const c = spiele(x.s), zug = c.move(x.m), v = springervorposten(c, zug);
+    assert.deepEqual(v.deckung, ['d4']);
+    assert.deepEqual(v.bauern, []);
+    assert.ok(ziele(c, zug).includes('rf7'));
+    assert.ok(MUSTER3[p.id].folge(x));
+    assert.ok(x.rechnung.zugwert.cp >= 200);
+    assert.ok(x.rechnung.verlustCp <= 30);
+  }
+  const halt = p.gehtNicht.find(x => x.fehlt === 'halt');
+  const deckung = p.gehtNicht.find(x => x.fehlt === 'deckung');
+  assert.equal(halt.folge[1], 'fxe5');
+  assert.equal(deckung.folge[1], 'Bxe5');
+  const tausch = p.geht.find(x => x.id === 'vorposten-london-tausch');
+  assert.deepEqual(tausch.folge, ['Ne5', 'Bxe5', 'dxe5']);
+  const ende = spiele(tausch.folge, tausch.fen);
+  assert.equal(ende.board().flat().filter(t => t?.type === 'b' && t.color === 'w').length, 2);
+  assert.equal(ende.board().flat().filter(t => t?.type === 'b' && t.color === 'b').length, 1);
+  const get = x => {const c = spiele(x.s); return springervorposten(c, c.move(x.m));};
+  assert.deepEqual(get(halt).deckung, ['d4']);
+  assert.deepEqual(get(halt).bauern, ['f6']);
+  assert.deepEqual(get(deckung).deckung, []);
+  assert.deepEqual(get(deckung).bauern, []);
+  const falsch = structuredClone(p);
+  for (const x of falsch.gehtNicht) x.fehlt = x.fehlt === 'halt' ? 'deckung' : 'halt';
+  assert.ok(pruefeMuster3(falsch).length > 0);
+});
 
 test('MU.3 Spieß: Strahl, Wertfolge, Zwang und Deckung hinten', () => {
   const nach = fen => {const c = spiele('', fen), zug = c.move('Rd1'); return [spiess(c, zug), spiesszwang(c, zug)];};
