@@ -385,6 +385,13 @@ Test je Abzweigung (Häufigkeit aus human.json, Endwert/Material), wert.json neu
   12.Lc1 0-0 (Tiefe 24 je −1,1 bis −1,3), Bilanz Mehrbauer, Schlusssatz „richtig wäre der Läufer nach e2“ (Tiefe 24 −0,06/−0,18; nicht in wert.json).
 - `kurzfassung` [2, 10, 12] (dieselben Teile, Nummern verschoben). Film quer 786,5 s. Tests: Vertiefungsliste mit fünf Teilen, je Abzweigung ein Test
   (Daten, Material, Werte). `kurs-pruef --wert`: gut (113 Schritte, 15 Fragen, 165 Stellungen). Spur-Gate grün (1952 pass, check ok).
+**R7 Nachtrag (Gegenlesung)**: S1-Antwort und sonst sagten „keine Figur ungedeckt“ (falsch: Dame und Türme sind ungedeckt) → jetzt „ein Schach auf e5
+träfe keine deiner Figuren“; „seinen anderen Springer“ statt „den zweiten“. W1-Frage 7…Lxf3 hat jetzt w Lh5 (die Frage nennt den freien Springer c6,
+und in „Der Läufer nach c4“ war Lh5 richtig): g4 Lg6 Se5 Sd7 Sxg6 hxg6, der Bauer d4 deckt den Springer e5, Chance auf d4 vorbei (Tiefe 24 +0,14).
+S1-Endkriterium: Die +5,90 stehen nur in der w-Folge (Endstellung nicht in wert.json, Material im Test: Weiß +1 Bauer bei gleichen Leichtfiguren);
+der Hauptweg der Abzweigung (c5) endet bei −242 für Schwarz, Test ≤ −150. Film quer 786,5 s statt 783,3: jede `tiefer`-Stelle bekommt im Film eine
+Karte „Vertiefung …“ von 2 s (tools/kurs-film.mjs:124), so vorgesehen; das R10-Kriterium heißt darum „Film wächst nur um diese Karten“ (bei sechs
+Abzweigungen etwa +12 s, Grenze 960 s). Hochkant unverändert 150,9 s.
 **Nächste Runde R8**: W2 („Der Vorstoß mit c5“: 3.e5 c5 4.c3 Sc6 5.Sf3 cxd4 6.cxd4 Lg4 7.Le2 e6 8.h3?, Frage 8…Lxf3 9.Lxf3, Frage 9…Db6 (d4 und b2),
 10.0-0? Sxd4 11.Dxd4?? bzw. Le3 Dxb2; Daten in der Tabelle oben) und S2 (Hauptfolge bis 13.c3, 13…Dc7? 14.b4! +2,61, als Ratesatz nach der Frage
 13…Sxc5; Teil hinter „Den Bauern zurückholen“, `s` = Hauptfolge bis 13.c3). Je Linie Stockfish Tiefe 24 bis zum Endkriterium verlängern, Test je

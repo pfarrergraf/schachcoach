@@ -166,7 +166,9 @@ test('e-caro-kann: Abzweigung W1 Läufer nach f4: der Bauer nach h3 ist ungenau,
  const h3=B.find(b=>b.zug?.san=='h3');assert.equal(h3.m,'?!');assert.ok(H[Ku.epd(h3.zug.before)][0]>=100);
  const a=anteilH(h3.zug.before,'h3');assert.ok(a>0.28&&a<1/3,`h3 ${a}`);assert.match(h3.text,/^Fast jeder dritte Spieler/);
  assert.ok(W.k[Ku.epd(h3.fen)].cp-W.k[Ku.epd(h3.zug.before)].cp<=-60);
- const fr=B.filter(b=>b.frage);assert.deepEqual(fr.map(b=>b.frage.m),['Bxf3','Nxd4']);assert.ok(fr.every(b=>b.frage.karte&&b.frage.seite=='b'));
+ const fr=B.filter(b=>b.frage);assert.deepEqual(fr.map(b=>b.frage.m),['Bxf3','Nxd4']);
+ // der Läufer nach h5 (in „Der Läufer nach c4“ richtig) ist hier falsch: der Bauer auf d4 stützt den Springer auf e5
+ assert.deepEqual(Object.keys(fr[0].frage.w),['Bh5']);assert.match(fr[0].frage.w.Bh5[0],/Bauer auf d4/);assert.match(fr[0].frage.w.Bh5[1],/Ne5/);assert.ok(fr.every(b=>b.frage.karte&&b.frage.seite=='b'));
  // beide Rückschläge kosten Weiß etwa gleich viel (der Satz sagt 'ebenso viel')
  const q=B.find(b=>b.zug?.san=='Qxf3');
  assert.ok(Math.abs(W.k[Ku.epd(q.fen)].cp-W.k[Ku.epd(q.zug.before)].cp)<=40);

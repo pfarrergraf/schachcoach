@@ -21,7 +21,7 @@
     "kurse/m-f7-f2.json (Integrator): e-caro-kann verweist bei der Falle 6.Sxf7?? (Teil „Der Springer schlägt auf f7“, Schritt Nxf7) auf m-f7-f2. Vorschlag: e-caro-kann in m-f7-f2.in aufnehmen (1 Zeile). Plan-Muster m-opfer-e6-f7 nicht gesetzt (Kurs gibt es nicht).",
     "Integrator (Abweichung vom Plan, Nachtrag R1): Film-Tafel von e-caro-kann steht nach 2…d5 (Teil „Der Läufer kommt vor e6 heraus“; e5 fast jeder Zweite auf 1400, GM öfter; exd5 in Spalte 2, bei 390 px sichtbar), nicht nach 3.e5. Zweite Tafel in Vertiefung „Der Springer nach f3“.",
     "Format (Integrator/ku): e-caro-kann „So gewinnst du daraus“ ist art:'abweichung' ohne tiefer (bleibt im Film, verlängert die Hauptfolge nicht), obwohl es keine Gegnerabweichung, sondern ein gesetzter Fehler (31.Dh6?) ist; Herkunft dafür 'E', weil BMSET keinen Buchstaben für einen gewählten Fehlzug hat. Bitte entscheiden, ob das so bleibt.",
-    "Nach ready von e-caro-kann: kurse/index.json eintragen (stand entwurf); kurse/merksprueche.json Merkspruch (Vorschlag im Status unter 'Sprüche'; der Schlusssatz 'erst der Läufer heraus, dann der Hebel gegen die Kette' liegt nah daran, ggf. nach dem Spruch anpassen); kf: Stimmen und Probefilm (quer 13:03, hochkant 2:31, kurzfassung [2, 8, 10]); Codex-Gegenlesung.",
+    "Nach ready von e-caro-kann: kurse/index.json eintragen (stand entwurf); kurse/merksprueche.json Merkspruch (Vorschlag im Status unter 'Sprüche'; der Schlusssatz 'erst der Läufer heraus, dann der Hebel gegen die Kette' liegt nah daran, ggf. nach dem Spruch anpassen); kf: Stimmen und Probefilm (Stand R7: quer 13:07, hochkant 2:31, kurzfassung [2, 10, 12]; ändert sich bis R10 noch); Codex-Gegenlesung.",
     "tests/kg-gegner.test.mjs:14 (fremd): 'unter einer Sekunde' fällt bei Last 82 im vollen Gate (langsamster Zug 1046 ms), allein grün. Gate von R5 vorher grün (1930 pass)."
   ],
   "questions": [
@@ -33,8 +33,8 @@
   ],
   "next": "e-caro-kann R8 (kb-varianten8): zuerst handoff/answers/kb.md auf Neues nach 10:12 prüfen (kb-q-var1). R7 hat S1 ('Nach dem Springer auf f7', Teil 4) und W1 ('Der Läufer nach f4', Teil 7) gebaut. Jetzt laut lanes/status/kb.md 'Nächste Runde R8': W2 (3.e5 c5 4.c3 Sc6 5.Sf3 cxd4 6.cxd4 Lg4 7.Le2 e6 8.h3?, Frage 8…Lxf3, Frage 9…Db6, 10.0-0? Sxd4) als Teil hinter 'Der Läufer kommt vor e6 heraus' und S2 (Hauptfolge bis 13.c3, 13…Dc7? 14.b4!) hinter 'Den Bauern zurückholen', je tiefer:true, art:'abweichung', stufe 1600; kurzfassung mitziehen (Teile 'Die Antwort auf e4', 'Der Läufer kommt vor e6 heraus', 'Der Hebel gegen die Kette'). Je Linie Stockfish Tiefe 24 (/tmp/kbsf/sf.mjs, fen.mjs, forced.mjs, hj.mjs für human.json; fehlen sie, aus dem Muster neu schreiben), Test je Abzweigung wie S1/W1 in tests/kurse-serie-e-caro-kann.test.mjs, wert.json neu (kurs-pruef --wert), Gate. ready bleibt null bis R10 (alle sechs, Durchsicht 390x800). e-italienisch nicht mehr ändern. KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
   "round": {
-    "turns": 35,
-    "minutes": 50,
+    "turns": 42,
+    "minutes": 60,
     "account": "c1"
   }
 }
