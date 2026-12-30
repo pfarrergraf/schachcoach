@@ -25,6 +25,7 @@ QWEN_PY = os.path.expanduser("~/qwen3_tts/.venv/bin/python")
 SCHWELLE = 0.15
 ROH = Path(os.path.expanduser("~/.cache/schach-tts"))  # Zwischendateien auf ext4: auf /mnt/c blieb ffmpeg wiederholt hängen
 BITRATE = "36k"
+SPITZE = -1.0  # höchste Spitze eines Clips in dB
 
 
 def lev(r, h):
@@ -105,8 +106,15 @@ def kodieren(roh, ziel):
     except Exception:  # zu kurz zum Messen: einstufig
         ln = "loudnorm=I=-18:TP=-2:LRA=11"
     tmp = roh.with_suffix(".m4a")
-    ffmpeg(["-loglevel", "error", "-y", "-i", str(roh), "-af", TRIM + "," + ln + ",alimiter=limit=0.79:level=disabled", "-ar", "24000", "-ac", "1",
-                    "-c:a", "aac", "-b:a", BITRATE, "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-movflags", "+faststart", str(tmp)], check=True)
+    leiser = 0.0
+    for _ in range(5):  # AAC schwingt über den Begrenzer hinaus: bis die Spitze höchstens SPITZE ist, leiser kodieren
+        ffmpeg(["-loglevel", "error", "-y", "-i", str(roh), "-af", TRIM + "," + ln + ",alimiter=limit=0.79:level=disabled,volume=" + f"{-leiser:.2f}dB", "-ar", "24000", "-ac", "1",
+                        "-c:a", "aac", "-b:a", BITRATE, "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-movflags", "+faststart", str(tmp)], check=True)
+        m = ffmpeg(["-hide_banner", "-i", str(tmp), "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
+        spitze = float(re.search(r"max_volume: (-?[\d.]+) dB", m).group(1))
+        if spitze <= SPITZE:
+            break
+        leiser += spitze - SPITZE + 0.3
     teil = ziel.with_suffix(".teil")
     shutil.copyfile(tmp, teil); os.replace(teil, ziel); tmp.unlink()
 

@@ -4,8 +4,9 @@ const C='sc-56',AU='sc-ton-b',EN='sc-engine',F=['./','index.html','style.css','a
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F).then(()=>c.add('elite.json').catch(()=>{}))).then(()=>self.skipWaiting())));
 // Alte Sprachpakete: was nicht mehr im Tonindex steht, fliegt aus sc-ton-b. Ohne lesbaren Index bleibt alles liegen.
 // alt: der bisher gespeicherte Index, dessen Pakete die offene Seite noch braucht, wenn sie ihn statt des neuen bekam.
-const TI='audio/index.json',putzen=async(x,alt)=>{const p=x?.packs;if(!Array.isArray(p)||!p.length)return;const q=new Set([...p,...(Array.isArray(alt?.packs)?alt.packs:[])]),c=await caches.open(AU);
- await Promise.all((await c.keys()).filter(r=>!q.has(decodeURIComponent(new URL(r.url).pathname.split('/').pop()))).map(r=>c.delete(r)))};
+// wo: Pfad des Index. Jeder Index (Hauptindex, je Kurs audio/kurse/<id>/index.json) räumt nur die Pakete seines eigenen Ordners.
+const TI='audio/index.json',putzen=async(x,alt,wo=TI)=>{const d=new URL('./',new URL(wo,self.location)).pathname;const p=x?.packs;if(!Array.isArray(p)||!p.length)return;const q=new Set([...p,...(Array.isArray(alt?.packs)?alt.packs:[])]),c=await caches.open(AU);
+ await Promise.all((await c.keys()).filter(r=>{const u=new URL(r.url).pathname,i=u.lastIndexOf('/')+1;return u.slice(0,i)==d&&!q.has(decodeURIComponent(u.slice(i)))}).map(r=>c.delete(r)))};
 // Vorrat-Pakete (VR) in eigenem Zwischenspeicher, unabhängig von C
 const VO='sc-vorrat';
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(async k=>{const alt=k.some(x=>/^sc-([1-9]|1[012])$/.test(x));await Promise.all(k.filter(x=>x!=C&&x!=AU&&x!=EN&&x!=VO).map(x=>caches.delete(x)));await self.clients.claim();
@@ -25,8 +26,8 @@ self.addEventListener('fetch',e=>{if(e.request.method!='GET'||!e.request.url.sta
  if(/\/audio\/.*\.bin$/.test(e.request.url))return e.respondWith((async()=>{const c=await caches.open(AU),h=await c.match(e.request);if(h)return h;const r=await fetch(e.request);if(r.ok)c.put(e.request,r.clone());return r})());
  // Neu geladener Tonindex: danach die Pakete aufräumen, die weder er noch der bisher gespeicherte nennt
  // (die Seite kann nach 1,5 s den alten bekommen haben); was nur der alte nennt, geht beim nächsten Laden.
- const u=new URL(e.request.url),neu=u.pathname.endsWith('/'+TI);let ix;
- const net=caches.open(C).then(c=>fetch(e.request,{cache:'no-cache'}).then(async r=>{if(r.ok&&!u.search){if(neu){const alt=await c.match(e.request).then(h=>h?.json()).catch(()=>null);ix=r.clone().json().then(x=>putzen(x,alt))}c.put(e.request,r.clone())}return r}));net.catch(()=>{});
+ const u=new URL(e.request.url),neu=/\/audio\/(kurse\/[a-z0-9-]+\/)?index\.json$/.test(u.pathname);let ix;
+ const net=caches.open(C).then(c=>fetch(e.request,{cache:'no-cache'}).then(async r=>{if(r.ok&&!u.search){if(neu){const alt=await c.match(e.request).then(h=>h?.json()).catch(()=>null);ix=r.clone().json().then(x=>putzen(x,alt,u.pathname))}c.put(e.request,r.clone())}return r}));net.catch(()=>{});
  if(neu)e.waitUntil(net.then(()=>ix).catch(()=>{}));
  e.respondWith((async()=>{const hit=await caches.open(C).then(c=>c.match(e.request,{ignoreSearch:true}));
   if(!hit)return net;return Promise.race([net.catch(()=>hit),new Promise(r=>setTimeout(()=>r(hit),1500))])})())});
