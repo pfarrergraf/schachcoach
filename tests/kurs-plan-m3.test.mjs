@@ -139,15 +139,18 @@ test('MU.3 Grundreihe: Motiv am Brett, zugang und luft im Gegenbeispiel', () => 
   const q = nach(qa8);
   assert.ok(spec.fehlt.zugang.brett(q.c, q.zug));
   assert.deepEqual(grundreihe(q.c, q.zug), {schach:true, flucht:0});
-  // Opfer auf d1: Turm c2 sperrt die zweite Reihe; steht er auf b3, flieht der König nach dem Abtausch.
+  // Opfer auf d1: Turm c2 sperrt die zweite Reihe; steht der Bauer noch auf g2, flieht der König nach h2.
   const zweite = gr.geht.find(x => x.id === 'grundreihe-drache-zweite');
   assert.deepEqual(zweite.folge.slice(0, 3), ['Qd1+', 'Rxd1', 'Rxd1#']);
-  const rb3 = gr.gehtNicht.find(x => x.id === 'grundreihe-drache-zweite-rb3');
-  const l = nach(rb3);
+  const g2 = gr.gehtNicht.find(x => x.id === 'grundreihe-drache-zweite-g2');
+  const l = nach(g2);
   assert.ok(spec.fehlt.luft.brett(l.c, l.zug));
-  assert.ok(spiele('Qd1+ Rxd1 Rxd1+', rb3.fen).moves().includes('Kf2'));
+  assert.deepEqual(spiele('Qd1+ Rxd1 Rxd1+', g2.fen).moves(), ['Kh2']);
   assert.equal(spiele('Qd1+ Rxd1 Rxd1#', zweite.fen).isCheckmate(), true);
-  assert.equal(rb3.folge[1], 'Rxd1');
+  assert.deepEqual(g2.folge, ['Qd1+', 'Rxd1', 'Rxd1+', 'Kh2']);
+  assert.ok(paarinventar3(g2.fen, zweite.fen));
+  // Ein stehen gebliebener Bauer (Turm b3 statt c2, Bauer c2 bleibt) ist kein Einzelstein-Paar mehr.
+  assert.equal(paarinventar3('3r4/5pk1/1Q4p1/7p/PR5P/1r1q1PP1/2P5/1R4K1 b - - 0 29', zweite.fen), false);
 });
 
 test('MU.3 Überlastung: Verteidiger mit zwei Aufgaben, aufgaben und reihenfolge im Gegenbeispiel', () => {
@@ -297,13 +300,13 @@ test('MU Gegenlesung: gesprochene Felder enthalten Klartext und je Satz einen Ge
   assert.deepEqual(redaktion3('Der Turm auf d4 fällt. Der König flieht nach f2.'), []);
 });
 
-test('MU Gegenlesung: Inventarvergleich erkennt auch den stehen gebliebenen Bauern', () => {
+test('MU Gegenlesung: alle Paare mit gleichem Figuren- und Bauerninventar', () => {
   const abweichend = [];
   for (const p of geliefert) for (const s of p.gehtNicht) {
     const ja = p.geht.find(y => y.id === s.paar);
     if (!paarinventar3(s.fen, ja.fen)) abweichend.push(s.id);
   }
-  assert.deepEqual(abweichend, ['grundreihe-drache-zweite-rb3']);
+  assert.deepEqual(abweichend, []);
 });
 
 test('MU Gegenlesung: Lehrfolgen enden vor den beanstandeten späteren Fehlern', () => {
@@ -318,6 +321,6 @@ test('MU Gegenlesung: Lehrfolgen enden vor den beanstandeten späteren Fehlern',
     // Die Rechnung bleibt als vollständiger Beleg erhalten.
     assert.ok(s.rechnung.zug.varianten[0].folge.length >= s.folge.length);
   }
-  assert.match(hole('grundreihe-drache-zweite-rb3').warum, /Fluchtfelder/);
+  assert.match(hole('grundreihe-drache-zweite-g2').warum, /g2/);
   assert.doesNotMatch(hole('gabel-damengambit-d4').warum, /nur den König/);
 });

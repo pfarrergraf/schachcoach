@@ -422,8 +422,7 @@ Nur Stammdaten und Züge übernommen, keine fremden Kommentare.
 Je Muster mindestens zwei Stellungen, in denen der Schlüsselzug geht, und zwei ähnliche, in denen er nicht geht,
 aus mindestens drei Eröffnungen. Gleiche Schwellen und Rechnung wie im Pilot (Tiefe 26, MultiPV 3, Werte aus Weißsicht).
 Jedes Gegenbeispiel ändert genau eine Zugentscheidung seines Partners und nennt die verletzte Bedingung.
-Beim Paar grundreihe-drache-zweite-rb3 bleibt dabei zusätzlich der weiße Bauer auf c2 stehen;
-dies ist keine reine Steinversetzung. Die übrigen Paare versetzen einen Stein ohne Materialänderung; höchstens zwei Gegenbeispiele je Bedingung.
+Jedes Paar versetzt genau einen Stein; Figuren- und Bauerninventar beider Stellungen sind gleich. Höchstens zwei Gegenbeispiele je Bedingung.
 Ein Gegenbeispiel verliert mindestens 1,50 gegenüber dem besten Zug und gewinnt selbst nicht mehr klar (unter 2,00 für die ziehende Seite).
 Setzt der Schlüsselzug sofort matt, bleibt die Rechnung nach dem Zug leer; Wert und Folge stammen aus der Rechnung davor.
 Der Mechanismus der Bedingung ist geprüft: am Brett nach dem Schlüsselzug oder als bester Gegenzug der Rechnung.
@@ -456,7 +455,7 @@ Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über H
 | grundreihe-drache | geht | e-beschleunigter-drache | Qxc1# | Matt -1 | 0 | – | – | – |
 | grundreihe-drache-zweite | geht | e-beschleunigter-drache | Qd1+ | Matt -2 | 0 | – | – | – |
 | grundreihe-slawisch-qa8 | geht nicht | e-slawisch | Rxc8+ | 0.22 | 4.25 | zugang | f3 | Schwarze Dame a8 statt b6 |
-| grundreihe-drache-zweite-rb3 | geht nicht | e-beschleunigter-drache | Qd1+ | 7.89 | 7.89 | luft | Qe2 | Schwarzer Turm b3 statt c2, weißer Bauer c2 |
+| grundreihe-drache-zweite-g2 | geht nicht | e-beschleunigter-drache | Qd1+ | 10.34 | 109.64 | luft | Qd2 | Weißer Bauer g2 statt g3; der h-Bauer erreicht h4 über h3 |
 
 ### 3. Überlastung (m-ueberlastung)
 
