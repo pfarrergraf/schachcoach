@@ -139,8 +139,6 @@ Stand 30.12.2026 04:05 (Konto c1).
 
 ## Nächster Schritt
 
-ku-strich1 fertig, ready e5234a54: `regeln` meldet als Hinweis (Lesung) zwei Felder mit Strich ohne Leerzeichen (`e3–e4`, `b1-h7`) in gesprochenen Sätzen,
-Vorschlag „von e3 nach e4“; `zeichen` und `quellen` ausgenommen, ein Strich mit Leerzeichen ist ein Gedankenstrich. Neu `strich(t)` in kurse.js. Test mit Gegenbeispielen
-(tests/kurse-nachtrag.test.mjs 'Regel f'), format.md nachgezogen. Tests kurse-*/lernen/app/kurs-pruef/merksprueche 817 grün, check ok; in echten Kursen keine Strich-Meldung.
-Fremder Befund: `kurs-pruef alle` gibt 1 zurück (quer: Satzanfang „dein bauer steht auf“ in 4 Kursen seit n-opposition/n-sechste), an den Integrator gemeldet.
-Weiter mit ku-ton2 (kursTon an Wiederholungskarten), dann aria-label der leeren Leiste, Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
+ku-ton2 fertig, ready 7843e0dc: Wiederholungskarte aus einem Kurs (app.js kursKarte) ruft `V.kursTon?.(k.kurs)` vor dem ersten Satz; Test mit Attrappe in tests/kurse-karten.test.mjs
+(schlägt ohne Änderung fehl). Browserprobe 412x790: n-turmmatt holt eigenen und festen Kurston-Index (200), Kurs ohne Tonordner wird nicht angefragt, kein Konsolenfehler.
+Schmales Gate 827 grün, check ok. Weiter mit aria-label der leeren Leiste ('Bewertung ausgeblendet'), dann Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
