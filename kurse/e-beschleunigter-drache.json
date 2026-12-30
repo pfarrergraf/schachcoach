@@ -274,10 +274,42 @@
    ]
   },
   {
+   "k": "Die Dame greift zweimal an",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6 Nc3 Bg7 Bd2 Nf6 e5 Ng8 Qe2 Qc7 Bf4 h5 O-O-O g5 Bxg5 Qxe5",
+   "z": [
+    ["", "Zurück zur Stellung, in der deine Dame den Bauern auf e5 geholt hat. Sie greift die weiße Dame und den Läufer auf g5 an. Was, wenn Weiß die Damen nicht tauschen will?", {"a": "e5e2 e5g5", "f": "e2 g5"}],
+    ["Qf3", "Die weiße Dame weicht nach f3 aus und greift deinen Bauern auf c6 an. Das ist ein schwerer Fehler.", {"h": "E", "m": "??", "a": "f3c6"}],
+    "Dein Bauer auf d7 deckt den Bauern auf c6. Schau lieber auf den Läufer auf g5: Keine weiße Figur deckt ihn, und hinter ihm steht auf derselben Diagonale der weiße König auf c1.",
+    {"q": "Der weiße Läufer auf g5 hat keinen Schutz, und deine Dame steht auf e5. Was spielst du?", "m": "Qxg5+", "t": "Deine Dame schlägt den Läufer auf g5, und zwar mit Schach gegen den König auf c1. Weiß muss zuerst den König retten und bekommt die Figur nicht zurück.", "h": "Deine Dame steht auf derselben Reihe wie der Läufer.", "w": {"d5": ["Der Bauer nach d5 schützt zwar deinen Bauern auf c6, aber der Läufer bekommt Zeit. Er geht nach f4 und greift deine Dame an. Dann ist die Figur weg, die du hättest schlagen können, und die Stellung ist ausgeglichen.", "Bf4"]}, "sonst": "Schlag mit der Dame auf g5. Der Läufer hat keinen Schutz, und du schlägst ihn mit Schach.", "hk": "E", "karte": true, "a": "e5g5", "f": "g5 c1"},
+    ["Kb1", "Der weiße König weicht nach b1 aus.", {"h": "E", "f": "b1"}],
+    "Auch die weiße Dame nach d3 hätte den Läufer nicht gerettet: Er bleibt ohne Schutz, und deine Dame schlägt ihn ebenso mit Schach.",
+    "Die Bilanz: Du hast einen Läufer mehr, und Stockfish sieht dich klar vorn.",
+    "Richtig ist der Läufer nach e3: Dort deckt ihn die weiße Dame, und er stellt sich zwischen die beiden Damen."
+   ]
+  },
+  {
    "k": "Der König geht in die Mitte",
    "z": [
     ["d6 Bf3 Bd7 Rhe1 e5 Be3 Ke7", "Dein Bauer geht nach d6, und dein Läufer deckt von d7 den Bauern auf c6 gegen den weißen Läufer. Dann vertreibt dein Bauer nach e5 den Läufer von d4, und dein König geht nach e7. Ohne Damen droht ihm in der Mitte kein Matt, und von dort deckt er den Bauern auf d6.", {"h": "BBBBBBB", "f": "e7 d6"}],
     ["Bg5 Bh6 h4 Bxg5+ hxg5 Ne8", "Der weiße Läufer fesselt von g5 aus deinen Springer an den König. Du stellst deinen Läufer nach h6 dagegen. Weiß deckt mit dem Bauern nach h4, und du tauschst die Läufer mit Schach. Der Bauer schlägt zurück und vertreibt deinen Springer nach e8. Jetzt steht der weiße Bauer auf g5 weit vorn, und kein Bauer deckt ihn mehr.", {"h": "BBBBEE", "f": "g5"}]
+   ]
+  },
+  {
+   "k": "Zwei Bauern für den Läufer",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6 Nc3 Bg7 Bd2 Nf6 e5 Ng8 Qe2 Qc7 Bf4 h5 O-O-O g5 Bxg5 Qxe5 Be3 Nf6 Bd4 Qxe2 Bxe2 d6 Bf3 Bd7 Rhe1 e5",
+   "z": [
+    ["", "Zurück zur Stellung nach deinem Bauern auf e5. Er greift den Läufer auf d4 an. Was, wenn Weiß zählt? Den Bauern greifen der Läufer und der Turm auf e1 an, und nur dein Bauer auf d6 deckt ihn. Zwei gegen einen, klingt nach einem freien Bauern, oder?", {"a": "d4e5 e1e5", "f": "e5 d6"}],
+    ["Bxe5", "Der Läufer schlägt auf e5. Das ist ein schwerer Fehler.", {"h": "E", "m": "??"}],
+    ["dxe5 Rxe5+", "Dein Bauer schlägt den Läufer, und der Turm nimmt den Bauern auf e5 mit Schach. Weiß hat jetzt zwei Bauern für den Läufer.", {"h": "EE", "a": "e5e8"}],
+    {"q": "Der Turm auf e5 gibt Schach. Achte auf den weißen Läufer auf f3: Er zielt auf deinen Bauern auf c6 und dahinter auf deinen Turm auf a8. Wohin geht dein König?", "m": "Kf8", "t": "Dein König geht nach f8. Dort steht er sicher, und dein Läufer auf d7 deckt weiter den Bauern auf c6.", "h": "Such ein Feld, auf dem dein Läufer auf d7 weiter den Bauern auf c6 decken kann.", "w": {"Be6": ["Der Läufer nach e6 stellt sich dazwischen. Dann deckt er aber den Bauern auf c6 nicht mehr: Der weiße Läufer schlägt dort mit Schach und nimmt danach deinen Turm auf a8. Dann steht Weiß besser.", "Bxc6+ Ke7 Bxa8"], "Kd8": ["Auf d8 steht dein König hinter dem Läufer auf d7, und die d-Linie ist offen. Der Turm auf d1 fesselt den Läufer, und er deckt den Bauern auf c6 nicht mehr. Der weiße Läufer schlägt auf c6 und greift deinen Turm auf a8 an. Dann ist dein Vorteil weg.", "Bxc6"]}, "sonst": "Geh mit dem König nach f8. Dort deckt dein Läufer auf d7 weiter den Bauern auf c6, und der weiße Läufer auf f3 hat nichts zu schlagen.", "hk": "E", "karte": true, "a": "f3a8", "f": "f8 c6"},
+    "Die Bilanz: Weiß hat zwei Bauern für den Läufer. Ein Läufer ist mehr wert als zwei Bauern, und Stockfish sieht dich klar vorn. Als Nächstes kommt dein Läufer von g7 mit Schach nach h6 ins Spiel.",
+    "Richtig zieht Weiß den Läufer nach e3 zurück. Beim Zählen zählt auch, wer schlägt: Nimmt der Läufer einen gedeckten Bauern, bekommt Weiß für ihn nur zwei Bauern."
    ]
   },
   {
