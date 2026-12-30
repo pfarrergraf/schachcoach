@@ -1,5 +1,21 @@
-# Spur KF – Stand 30.12.2026 (n-damenmatt, n-sechste, n-opposition mit Ton fertig; m-gabel, n-quadrat, n-turm-grundreihenmatt, n-halten als Nächstes)
+# Spur KF – Stand 30.12.2026 (m-gabel, n-quadrat, n-turm-grundreihenmatt mit Ton quer und hoch fertig, n-halten nur quer; als Nächstes Neu-Render der fünf älteren Filme)
 
+## Runde c3, 30.12.2026: m-gabel, n-quadrat, n-turm-grundreihenmatt, n-halten mit Ton (kf-serie9 Teil 2)
+
+Aufruf: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-gabel n-quadrat n-turm-grundreihenmatt n-halten`, Log `/tmp/kf-serie11.log`, Exit 1 nur wegen n-halten hochkant (erwartet, „Hochkant länger als drei Minuten“), alle übrigen sieben Filme entstanden. Vorher: `kai gpu status` frei, `git diff --quiet main -- kurse/<id>.json` für alle vier sauber, Ton unter `stimme/<id>/` (index.json, kurs.bin). Kursblob in `render.json` = `git rev-parse main:kurse/<id>.json` (verglichen).
+
+| Film | Kursblob | Dauer | Tonprüfung (render.json) |
+|---|---|---|---|
+| m-gabel quer | 912425fb | 259,2 s (4:19) | ok, Ton = Bild, längste Stille 6,9 s, 31 Szenen, keine stumme |
+| m-gabel hoch | 912425fb | 133,1 s (2:13) | ok, längste Stille 6,1 s, 16 Szenen |
+| n-quadrat quer | d75a1084 | 198,1 s (3:18) | ok, längste Stille 7,4 s, 22 Szenen |
+| n-quadrat hoch | d75a1084 | 144,2 s (2:24) | ok, längste Stille 7,1 s, 16 Szenen |
+| n-turm-grundreihenmatt quer | 071bb046 | 84,8 s (1:25) | ok, längste Stille 6,8 s, 7 Szenen |
+| n-turm-grundreihenmatt hoch | 071bb046 | 84,8 s (1:25) | ok, 7 Szenen (Kurs so kurz, dass hoch = ganzer Kurs) |
+| n-halten quer | 8447b2fa | 196,2 s (3:16) | ok, längste Stille 8,0 s, 19 Szenen |
+| n-halten hoch | – | – | **nicht gerendert**: Kurzfassung zu lang, wartet auf ke (Vorschlag `[1,3,4]` unter `wiring`) |
+
+Hinweis des Werkzeugs bei allen Querfilmen: Kern kürzer als 8 Minuten (kein Fehler). Angesehene Standbilder: `m-gabel.quer.antwort.png` (Sc7+ mit Pfeilen auf Ta8 und Ke8, Läufer f4 deckt, Leiste +6,9, Text lesbar), `n-quadrat.hoch.einstieg.png` (Titel einzeilig, „Sieg“ an der Leiste, Klartext „Weiß gewinnt“, Text vollständig), `n-halten.quer.frage.png` (Brett aus Sicht von Schwarz, „Schwarz am Zug“, keine Leiste bei offener Frage), `n-turm-grundreihenmatt.hoch.antwort.png` (Ta8+, Bauern g7/h7 umrandet, „Sieg“). Nicht geprüft: Satzanfang gegen Zug von Hand.
 ## Runde c3, 30.12.2026: n-damenmatt, n-sechste, n-opposition mit Ton (kf-serie9)
 
 Aufruf: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-damenmatt n-sechste n-opposition` (Ton automatisch aus `~/.local/share/schachcoach/kurse/stimme/<id>/`), exit 0, Log `/tmp/kf-serie10.log`. Kursblob im Worktree = main (`git rev-parse HEAD:kurse/<id>.json` gegen `main:`), von `--serie` erneut geprüft und in `<id>.<format>.render.json` geschrieben. Renderer-Stand mit kf-film8 (Mattangaben „M8“/„Matt in 8“, geschützter Bindestrich).
@@ -352,7 +368,7 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-Querfilm und Hochkantfilm mit Ton für m-gabel, n-quadrat, n-turm-grundreihenmatt (Ton seit f0cc30b3 auf main, Ordner `stimme/<id>/` vorhanden) und n-halten nur quer (hochkant erst nach neuer `kurzfassung` von ke): `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-gabel n-quadrat n-turm-grundreihenmatt n-halten` (n-halten hochkant bricht dort mit „Hochkant länger als drei Minuten“ ab, ohne die übrigen Filme aufzuhalten; der Querfilm entsteht). Danach die schon gerenderten Filme mit dem neuen Renderer neu (n-schluesselfelder, n-turmmatt, n-lucena, e-london, m-griechisches-geschenk); `--serie` überspringt nichts, weil sich die Inhaltskennung geändert hat.
+Die schon gerenderten Filme mit dem Renderer-Stand kf-film8 (Mattangaben „M8“/„Sieg“, geschützter Bindestrich) neu, mit Ton, quer und hoch: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-schluesselfelder n-turmmatt n-lucena e-london m-griechisches-geschenk` (vorher je Kurs `git diff --quiet main -- kurse/<id>.json` und `ls ~/.local/share/schachcoach/kurse/stimme/<id>/`; London quer dauert am längsten, Log in Datei). n-halten hochkant erst, wenn ke die `kurzfassung` in `kurse/n-halten.json` gekürzt hat (Vorschlag `[1,3,4]`); dann `--serie n-halten`.
 
 ## Runde c3, 30.12.2026: kf-film8 Punkt 2 und 3
 
