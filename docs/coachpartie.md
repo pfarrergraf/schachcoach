@@ -601,6 +601,7 @@ bleiben stumm. Kein Satz nennt eine Person.
 | `endeOffen` | Hier kennt der Coach keinen Zug mehr. Die Runde endet. |
 | `treu` | Du bist die ganze Partie im Repertoire geblieben. |
 | `treuAussen` | Du hast keinen schwächeren Zug gespielt, auch außerhalb deines Repertoires. |
+| `treuOffen` | Nicht jeder Zug ließ sich beurteilen; bei den anderen hast du keinen schwächeren Zug gespielt. |
 | `karten` | Diese Stellungen kommen als Karten wieder. |
 | `nochEine` | Noch eine Runde mit anderer Variante? |
 | `linie` | Das ist der Zug dieser Übung. |
