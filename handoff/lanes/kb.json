@@ -1,0 +1,11 @@
+{
+  "lane": "kb",
+  "ready": "dd5fffca",
+  "ready_base": "580406e",
+  "done": false,
+  "waits_on": [],
+  "wiring": [],
+  "questions": [],
+  "next": "KB.2 in kurse/e-london.json: Merkspruch e-london in kurse/merksprueche.json (nur dieser Eintrag; liegt bisher auf ka), Fallen london-greek (fuer w) und london-queen-trap (fuer b) aus kurse/plan/eroeffnungen.json kurse[0].fallen, Muster m-griechisches-geschenk geht/geht nicht aus kurse[0].muster (im Gegenbeispiel zuerst Sg5+ und warum es scheitert), 2-3 Abweichungen aus kurse[0].abweichungen, ke-Frage 1 (De1 statt Tc5) als Abweichung, Vertiefung tiefer:true ab 1800, kurzfassung, zwei Uebungen; danach STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-pruef.mjs e-london --wert und Zugzeichen an die eigenen Werte anpassen. Stand und Details: lanes/status/kb.md",
+  "round": {"turns": 45, "minutes": 50, "account": "c1"}
+}
