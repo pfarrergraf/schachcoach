@@ -226,7 +226,7 @@ export async function durchbruch(e,analyse,quelle){
   if(ende.cp<200)throw Error('Umwandlung nicht als gewonnen berechnet');
   varianten.push({nach:antwort,folge,ende:'umwandlung',fen:c.fen()});
  }
- return {...e,stufe:1400,muster:[],pruefung:'engine',
+ return {...e,stufe:e.stufe??1400,muster:e.muster??[],pruefung:'engine',
   urteil:{ergebnis:'win',cp:start.cp,sicht:'weiss',quelle},
   engine:{varianten,stellungen}};
 }

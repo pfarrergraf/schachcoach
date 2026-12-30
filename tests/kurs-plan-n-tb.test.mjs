@@ -217,7 +217,7 @@ test('KN.5 Durchbruch: beide Schlagantworten mit Tiefe 30 bis gewonnene Umwandlu
  assert.equal(new Chess(e.fen).board().flat().filter(Boolean).length,8);
  assert.equal(e.pruefung,'engine');assert.equal(e.urteil.ergebnis,'win');
  assert.equal(e.urteil.tb,undefined);assert.equal(e.urteil.sicht,'weiss');
- assert.equal(e.stufe,1400);assert.ok(Array.isArray(e.muster));
+ assert.equal(e.stufe,1600);assert.ok(e.muster.includes('m-freibauer'));
  const q=e.urteil.quelle;assert.equal(q.art,'engine');assert.equal(q.tiefe,30);
  assert.ok(q.threads>=1&&q.threads<=8);assert.match(q.binarySha256,/^[a-f0-9]{64}$/);
  assert.ok(Number.isFinite(Date.parse(q.stand)));

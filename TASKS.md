@@ -996,7 +996,7 @@ nach ihrem üblichen Namen heißen (Lucena, Philidor, Vancura, Réti-Studie …)
   oder Opposition; ein Turmendspiel: Lucena), dann `ready`.
 - [ ] KN.4 Test: jede FEN legal, höchstens ein Eintrag je Stellung (auch gespiegelt), Urteil = Ziel, jede Folge legal und endet wie angegeben, jede Stellung mit Quelle des Urteils, Rang lückenlos 1 bis 200.
   `docs/meisterkurse/endspiele.md`: Tabelle (Rang, Name, Gruppe, Ziel, Urteil, Steine), Gewichtung, Zahl der Tablebase-Abfragen.
-- [ ] KN.5 **Nachtrag und Befund des Gegenlesens:** (a) Rang 14 (Bauerndurchbruch) hat acht Steine: Urteil mit Stockfish Tiefe 30, Folge 1.b6 mit **beiden** Schlagantworten durchgerechnet,
+- [x] KN.5 **Nachtrag und Befund des Gegenlesens:** (a) Rang 14 (Bauerndurchbruch) hat acht Steine: Urteil mit Stockfish Tiefe 30, Folge 1.b6 mit **beiden** Schlagantworten durchgerechnet,
   Vermerk `engine` („berechnet“) statt Tablebase. Dasselbe für jede Stellung über sieben Steinen. (b) Je Eintrag `stufe` (1400 bis 2500: ab welcher Spielstärke man das braucht und versteht) und,
   wo es passt, `muster:[Kennungen aus kurse/plan/muster.json]` (zum Beispiel Turm auf der siebten Reihe, Abzug, Patt als Rettung). (c) Die Reihenfolge ist Lerngewinn: Häufigkeit in der Praxis
   mal verlorene halbe und ganze Punkte bei 1200–1800 mal Übertragbarkeit; die Rechnung steht in `docs/meisterkurse/endspiele.md` (Schätzwerte als solche kennzeichnen).

@@ -6,7 +6,8 @@ import {ENDSPIELE} from '../endspiele.js';
 
 const plan=JSON.parse(fs.readFileSync(new URL('../kurse/plan/endspiele.json',import.meta.url)));
 const gruppen=new Set(['grundmatts','bauernendspiele','turmendspiele','leichtfiguren','damenendspiele','umwandlungen-rettungen']);
-const nutzen=e=>e.nutzen.haeufigkeit*e.nutzen.lernwert;
+const MUSTER=new Set(JSON.parse(fs.readFileSync(new URL('../kurse/plan/muster.json',import.meta.url))).muster.map(m=>m.id));
+const STUFEN=[1400,1600,1800,2000,2200,2500];
 
 // Bauern erlauben nur die Linienspiegelung und mit Farbtausch die
 // Reihenspiegelung. Ohne Bauern sind auch Drehungen/Diagonalen äquivalent.
@@ -26,7 +27,7 @@ function stellungsgruppe(fen){
  return bilder.sort()[0];
 }
 
-test('KN.1 drei Pakete: Pflichtfelder, Rang und nachvollziehbare Nutzenreihenfolge',()=>{
+test('KN.1/KN.5 drei Pakete: Pflichtfelder, Stufe, Muster und Rang nach Lerngewinn',()=>{
  assert.ok(plan.length>=90&&plan.length<=200);
  assert.equal(new Set(plan.map(e=>e.id)).size,plan.length);
  for(const [i,e] of plan.entries()){
@@ -40,8 +41,15 @@ test('KN.1 drei Pakete: Pflichtfelder, Rang und nachvollziehbare Nutzenreihenfol
    assert.equal(e.pruefung,'tablebase');assert.equal(e.urteil.tb,e.ziel==='gewinn'?'win':'draw');
   }else if(e.id==='n-durchbruch')assert.equal(e.pruefung,'engine');
   else assert.equal(e.pruefung,'offen');
-  for(const n of Object.values(e.nutzen))assert.ok(Number.isInteger(n)&&n>=1&&n<=5,e.id);
-  if(i)assert.ok(nutzen(plan[i-1])>=nutzen(e),e.id);
+  assert.equal(e.nutzen,undefined,e.id+' alte Ordinalwerte ersetzt');
+  const {haeufig,verlust,uebertragbar,geschaetzt,...sonst}=e.lerngewinn;
+  assert.deepEqual(sonst,{},e.id);assert.equal(geschaetzt,true,e.id);
+  for(const x of [haeufig,verlust,uebertragbar])assert.ok(Number.isFinite(x)&&x>0&&x<=1,e.id);
+  assert.equal(e.gewicht,+(haeufig*verlust*uebertragbar).toFixed(6),e.id);
+  if(i){const v=plan[i-1];assert.ok(v.gewicht>e.gewicht||v.gewicht===e.gewicht&&v.id<e.id,e.id+' Lerngewinn absteigend, Gleichstand nach Kennung');}
+  assert.ok(STUFEN.includes(e.stufe),e.id);
+  assert.ok(Array.isArray(e.muster)&&new Set(e.muster).size===e.muster.length,e.id);
+  for(const m of e.muster)assert.ok(MUSTER.has(m),e.id+': '+m);
  }
  assert.deepEqual(new Set(plan.map(e=>e.gruppe)),gruppen);
  for(const id of ['n-turmmatt','n-schluesselfelder','n-lucena'])assert.ok(plan.some(e=>e.id===id),id);
