@@ -121,30 +121,56 @@ test('MU.1: jede Zählung gegen die Quelldaten und beide Artefakte reproduzierba
 
 const pilot = plan.muster.find(x => x.id === 'm-griechisches-geschenk');
 
-test('MU.2: zehn erreichbare Stellungen, vollständige Rechnungen und beide Königswege', () => {
+test('MU.2: erreichbare Stellungen, vollständige Rechnungen und beide Königswege', () => {
   assert.deepEqual(pruefePilot(pilot), []);
-  assert.equal(pilot.geht.length, 5);
-  assert.equal(pilot.gehtNicht.length, 5);
-  assert.deepEqual(new Set(pilot.geht.map(x => x.paar)), new Set(PILOTPAARE.map(x => x.id)));
+  assert.equal(pilot.geht.length, PILOTPAARE.filter(p => !p.ja).length);
+  assert.equal(pilot.gehtNicht.length, PILOTPAARE.length);
+  assert.deepEqual(new Set(pilot.geht.map(x => x.paar)), new Set(PILOTPAARE.filter(p => !p.ja).map(x => x.id)));
+  // mu-vielfalt: Gegenbeispiele streuen über die Bedingungen.
+  assert.deepEqual(new Set(pilot.gehtNicht.map(x => x.fehlt)), new Set(['g5', 'f6', 'flucht', 'dame']));
   for (const p of PILOTPAARE) {
-    const ja = pilot.geht.find(x => x.paar === p.id);
-    const nein = pilot.gehtNicht.find(x => x.paar === p.id);
+    const ja = pilot.geht.find(x => x.paar === (p.ja ?? p.id));
+    const nein = pilot.gehtNicht.find(x => x.id === p.id + '-nein');
+    assert.equal(nein.paar, ja.paar);
+    assert.equal(nein.fehlt, p.fehlt);
     assert.equal(ja.s, p.s);
     assert.equal(nein.s, p.s.split(' ').map(m => m === p.nein ? p.ersatz : m).join(' '));
-    // Der Springer f3 kann erst nach Annahme mit Schach nach g5; der Läufer e7
-    // darf ihn in den Negativbeispielen ohne tragfähige Fortsetzung entfernen.
+    // Der Springer f3 kann erst nach Annahme mit Schach nach g5.
     const c = spiele(nein.s);
     assert.equal(c.get('f3')?.type, 'n');
     assert.equal(c.get('h7')?.type, 'p');
     assert.equal(c.get('f6'), undefined);
-    spiele('Bxh7+ Kxh7 Ng5+ Bxg5', nein.fen);
     for (const x of [ja, nein]) {
       assert.deepEqual(spiele(x.s).get('e5'), {type:'p', color:'w'});
       assert.ok(spiele('Bxh7+', x.fen).isCheck());
       assert.ok(spiele('Bxh7+ Kxh7 Ng5+', x.fen).isCheck());
-      assert.ok(spiele('Bxh7+ Kxh7 Ng5+ Kg8', x.fen).moves().includes('Qh5'));
     }
-    assert.ok(nein.rechnung.zweige.some(x => x.s.join(' ') === 'Bxh7+ Kxh7 Ng5+ Bxg5'));
+    const dh5 = fen => spiele('Bxh7+ Kxh7 Ng5+ Kg8', fen).moves().some(m => /^Qx?h5/.test(m));
+    assert.ok(dh5(ja.fen));
+    assert.equal(dh5(nein.fen), p.fehlt !== 'dame');
+    const best = k => nein.rechnung.zweige.find(x => x.s.join(' ') === k).rechnung.varianten[0].folge[0];
+    if (p.fehlt === 'f6') {
+      // Zwei Springer erreichen f6; im Partner nur einer, der nach exf6 fehlt.
+      const nach = fen => spiele('Bxh7+ Kxh7 Ng5+ Kg8 Qh5', fen).moves().filter(m => /^N[a-h]?f6$/.test(m));
+      assert.equal(nach(nein.fen).length, 2);
+      assert.equal(nach(ja.fen).length, 1);
+      assert.match(best('Bxh7+ Kxh7 Ng5+ Kg8 Qh5'), /^N[a-h]?f6$/);
+      assert.equal(best('Bxh7+ Kxh7 Ng5+'), 'Kg8');
+    } else if (p.fehlt === 'flucht') {
+      // Sh5 deckt f4: der Läufer kann den König auf h6 nicht mehr mit Abzug angreifen.
+      assert.equal(c.get('h5')?.type, 'n');
+      assert.equal(best('Bxh7+ Kxh7 Ng5+'), 'Kh6');
+      assert.ok(spiele('Bxh7+ Kxh7 Ng5+ Kh6 Bf4', nein.fen).moves().includes('Nxf4'));
+      assert.ok(!spiele('Bxh7+ Kxh7 Ng5+ Kh6 Bf4', ja.fen).moves().some(m => /xf4/.test(m)));
+    } else if (p.fehlt === 'dame') {
+      assert.equal(spiele(ja.s).get('e2')?.type, 'q');
+      assert.equal(c.get('b3')?.type, 'q');
+      assert.equal(best('Bxh7+ Kxh7 Ng5+'), 'Kg8');
+    } else {
+      spiele('Bxh7+ Kxh7 Ng5+ Bxg5', nein.fen);
+      assert.ok(nein.rechnung.zweige.some(x => x.s.join(' ') === 'Bxh7+ Kxh7 Ng5+ Bxg5'));
+    }
+    if (p.fehlt !== 'g5') continue;
     if (p.nein === 'h4') {
       assert.equal(c.get('h3')?.type, 'p');
       assert.equal(spiele(ja.s).get('h4')?.type, 'p');
@@ -176,6 +202,10 @@ test('MU.2: unvollständige, illegale und falsch bewertete Belege werden abgewie
   bad(p => {p.geht[0].rechnung.zweige.pop();});
   bad(p => {p.geht[0].folge = ['Bxh7+', 'Kxh7', 'Qh8#'];});
   bad(p => {p.gehtNicht[0].fehlt = 'beliebig';});
+  bad(p => {p.gehtNicht.forEach(x => {if (x.fehlt !== 'g5') x.fehlt = 'g5';});});
+  bad(p => {const x = p.gehtNicht.find(x => x.fehlt === 'flucht'); x.rechnung.zweige = x.rechnung.zweige.filter(z => z.s.length !== 3);});
+  bad(p => {const x = p.gehtNicht.find(x => x.fehlt === 'f6'); x.rechnung.zweige.find(z => z.s.length === 5).rechnung.varianten.reverse();});
+  bad(p => {p.gehtNicht.find(x => x.fehlt === 'dame').fehlt = 'f6';});
   bad(p => {p.gehtNicht[0].besser = 'a4';});
   bad(p => {p.gehtNicht[0].rechnung.zweige.find(x => x.s.at(-1) === 'Bxg5').rechnung.varianten[0].wert = {cp:500};});
   bad(p => {p.gehtNicht[0].paar = 'falsches-paar';});

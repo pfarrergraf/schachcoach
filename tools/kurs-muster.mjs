@@ -190,7 +190,34 @@ export const PILOTPAARE = [
     s:'e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3 e6 cxd4 Nc6 Bd3 Bb4+ Nc3 O-O', nein:'Bb4+', ersatz:'Be7'},
   {id:'franz-h4', aus:'Französisch', fehlt:'g5', unterschied:'h-Bauer h4 statt h3; auf g5 Rücknahme mit Öffnung der h-Linie',
     s:'e4 e6 d4 Nf6 Bd3 Nc6 Nf3 Be7 h4 O-O e5 Nd5', nein:'h4', ersatz:'h3'},
+  // Weitere Bedingungen (mu-vielfalt). Mit ja: nur Gegenbeispiel, Partner ist die geht-Stellung jenes Paares.
+  {id:'colle-f6', ja:'colle', aus:'Colle-System', fehlt:'f6', unterschied:'Schwarzer Springer e8 statt c6; von e8 kann ein zweiter Springer nach f6',
+    s:'d4 d5 Nf3 Nf6 e3 e6 Bd3 Be7 h4 O-O Nbd2 c5 c3 Nc6 e4 cxd4 e5 Nd7 cxd4 b6 a3 Bb7', nein:'Nc6', ersatz:'Ne8',
+    warumNein:'Nach Kg8 Dh5 gehen Springer e8 und d7 nach f6; nach exf6 deckt wieder ein Springer auf f6 h7 und h5'},
+  {id:'london-flucht', ja:'london', aus:'e-london', fehlt:'flucht', unterschied:'Schwarzer Springer h5 statt d7; er deckt f4 und greift Lg3 an',
+    s:'d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3 b6 e4 Be7 e5 Nd7 h4 Bb7', nein:'Nd7', ersatz:'Nh5',
+    warumNein:'König flieht nach Sg5+ auf h6; Springer h5 deckt f4, Lf4 mit Abzug durch Sxe6+ fehlt'},
+  {id:'alapin-dame', aus:'Sizilianisch: Alapin', fehlt:'dame', unterschied:'Weiße Dame e2 statt b3; nur von e2 erreicht sie h5',
+    s:'e4 c5 c3 Nf6 e5 Nd5 d4 cxd4 Nf3 e6 cxd4 Nc6 Bd3 Bb4+ Nc3 O-O Qe2 b6', nein:'Qe2', ersatz:'Qb3',
+    warumJa:'Dame e2 erreicht h5 über f3 und g4; Läufer b4 deckt g5 nicht',
+    warumNein:'Dame b3 erreicht h5 nicht; nach Sg5+ Kg8 fehlt Dh5'},
 ];
+
+// Zusätzliche Zweige je fehlender Bedingung, nach Lxh7+ Kxh7 Sg5+ (N).
+// Kg8 und Kg6 rechnet jede Stellung; der Mechanismus ist der beste Zug im Zweig.
+const N = ['Bxh7+', 'Kxh7', 'Ng5+'];
+export function zweigeFuer(fehlt) {
+  const z = [[...N, 'Kg8'], [...N, 'Kg6']];
+  if (fehlt === 'g5') z.push([...N, 'Bxg5']);
+  if (fehlt === 'f6') z.push([...N], [...N, 'Kg8', 'Qh5']);
+  if (fehlt === 'flucht' || fehlt === 'dame') z.push([...N]);
+  return z;
+}
+export const MECHANISMUS = {
+  f6: [['Bxh7+ Kxh7 Ng5+', /^Kg8$/], ['Bxh7+ Kxh7 Ng5+ Kg8 Qh5', /^N[a-h]?f6$/]],
+  flucht: [['Bxh7+ Kxh7 Ng5+', /^K[gh]6$/]],
+  dame: [['Bxh7+ Kxh7 Ng5+', /^Kg8$/]],
+};
 
 export function spiele(s, fen) {
   const c = fen ? new Chess(fen) : new Chess();
@@ -233,13 +260,13 @@ export async function rechnePilot(ordner, {depth = 26} = {}) {
   const geht = [], gehtNicht = [];
   try {
     for (const p of PILOTPAARE) for (const positiv of [true, false]) {
+      if (positiv && p.ja) continue;
       const s = positiv ? p.s : p.s.split(' ').map(m => m === p.nein ? p.ersatz : m).join(' ');
       const c = spiele(s), fen = c.fen(), vorher = await rechnung(fen);
       c.move('Bxh7+');
       const opfer = await rechnung(c.fen());
       const zweige = [];
-      for (const k of ['Kg8', 'Kg6', ...(!positiv ? ['Bxg5'] : [])]) {
-        const prefix = ['Bxh7+', 'Kxh7', 'Ng5+', k];
+      for (const prefix of positiv ? zweigeFuer() : zweigeFuer(p.fehlt)) {
         const b = spiele(prefix, fen);
         zweige.push({s:prefix, rechnung:await rechnung(b.fen())});
       }
@@ -247,13 +274,13 @@ export async function rechnePilot(ordner, {depth = 26} = {}) {
       const best = vorher.varianten[0];
       const opferwert = kandidat?.wert ?? opfer.varianten[0].wert;
       const verlust = Math.max(0, centi(best.wert) - centi(opferwert));
-      const stelle = {id:p.id + (positiv ? '-ja' : '-nein'), paar:p.id, fen, s, aus:p.aus, m:'Bxh7+',
+      const stelle = {id:p.id + (positiv ? '-ja' : '-nein'), paar:p.ja ?? p.id, fen, s, aus:p.aus, m:'Bxh7+',
         folge:['Bxh7+', ...opfer.varianten[0].folge],
         warum:positiv
-          ? (p.nein === 'h4' ? 'h4 ermöglicht hxg5 mit Öffnung der h-Linie; Königsfluchten berechnet'
-            : 'Schwarzer Läufer b4 deckt g5 nicht; Sg5+ und Dh5 möglich')
-          : (p.nein === 'h4' ? 'Läufer e7 deckt g5; Bauer h3 kann auf g5 nicht zurücknehmen'
-            : 'Läufer e7 deckt g5; Sg5+ kann mit Lxg5 beantwortet werden'),
+          ? (p.warumJa ?? (p.nein === 'h4' ? 'h4 ermöglicht hxg5 mit Öffnung der h-Linie; Königsfluchten berechnet'
+            : 'Schwarzer Läufer b4 deckt g5 nicht; Sg5+ und Dh5 möglich'))
+          : (p.warumNein ?? (p.nein === 'h4' ? 'Läufer e7 deckt g5; Bauer h3 kann auf g5 nicht zurücknehmen'
+            : 'Läufer e7 deckt g5; Sg5+ kann mit Lxg5 beantwortet werden')),
         ...(!positiv ? {fehlt:p.fehlt, besser:best.folge[0]} : {}),
         vergleich:p.unterschied, rechnung:{motor, vorher, opfer, zweige, opferwert,
           verlustCp:verlust, opferwertAus:kandidat ? 'vorher' : 'opfer'}};
@@ -333,7 +360,7 @@ export function pruefePilot(p) {
       const springer = spiele('Bxh7+ Kxh7 Ng5+', x.fen);
       if (!springer.isCheck()) fail(label + ': Springer ohne Schach');
       const dame = spiele('Bxh7+ Kxh7 Ng5+ Kg8', x.fen);
-      if (!dame.moves().includes('Qh5')) fail(label + ': Dame erreicht h5 nicht');
+      if (dame.moves().some(m => /^Qx?h5/.test(m)) !== (x.fehlt !== 'dame')) fail(label + ': Dame h5/Bedingung dame');
       const epd = c.fen().split(' ').slice(0,4).join(' ');
       if (seen.has(epd)) fail(label + ': doppelte Stellung');
       seen.add(epd);
@@ -355,18 +382,23 @@ export function pruefePilot(p) {
       if (group === 'geht') {
         if (centi(w) < 200 || centi(r.opfer.varianten[0].wert) < 200 || loss > 30) fail(label + ': Gewinnschwelle');
       } else {
-        if (loss < 150 || x.besser !== r.vorher.varianten[0].folge[0] || x.fehlt !== 'g5') fail(label + ': Gegenbeispielschwelle/Bedingung');
+        if (loss < 150 || x.besser !== r.vorher.varianten[0].folge[0] || !['g5', ...Object.keys(MECHANISMUS)].includes(x.fehlt)) fail(label + ': Gegenbeispielschwelle/Bedingung');
       }
-      const antworten = ['Kg8', 'Kg6', ...(group === 'gehtNicht' ? ['Bxg5'] : [])];
+      const antworten = zweigeFuer(group === 'gehtNicht' ? x.fehlt : undefined).map(z => z.join(' '));
       if (r.zweige?.length !== antworten.length) {fail(label + ': Königswege/Widerlegung');continue;}
       for (const k of antworten) {
-        const branch = r.zweige.find(b => b.s?.join(' ') === `Bxh7+ Kxh7 Ng5+ ${k}`);
+        const branch = r.zweige.find(b => b.s?.join(' ') === k);
         if (!branch) {fail(label + ': ' + k + ' fehlt');continue;}
         calc(branch.rechnung, spiele(branch.s, x.fen).fen(), label + ' ' + k);
-        if (k === 'Bxg5' && centi(branch.rechnung.varianten[0].wert) > -150) fail(label + ': Lxg5 widerlegt Sg5+ nicht');
+        if (k.endsWith('Bxg5') && centi(branch.rechnung.varianten[0].wert) > -150) fail(label + ': Lxg5 widerlegt Sg5+ nicht');
+      }
+      for (const [k, zug] of group === 'gehtNicht' ? MECHANISMUS[x.fehlt] ?? [] : []) {
+        const branch = r.zweige.find(b => b.s?.join(' ') === k);
+        if (!zug.test(branch?.rechnung?.varianten?.[0]?.folge?.[0] ?? '')) fail(label + ': Widerlegung ' + x.fehlt + ' nicht bester Zug nach ' + k);
       }
     } catch (e) {fail((x?.id || group) + ': ' + e.message);}
   }
+  if (Array.isArray(p.gehtNicht) && new Set(p.gehtNicht.map(x => x?.fehlt)).size < 4) fail('gehtNicht: mindestens vier verschiedene fehlende Bedingungen');
   for (const x of Array.isArray(p.gehtNicht) ? p.gehtNicht : []) try {
     const y = Array.isArray(p.geht) && p.geht.find(y => y?.paar === x?.paar);
     if (!y || y.aus !== x.aus) {fail(x.id + ': Paar fehlt');continue;}
@@ -441,19 +473,21 @@ Weniger als drei legale Züge: alle legalen Antworten statt erfundener dritter V
 In jeder Rechnung stehen FEN, Tiefe, Bewertung aus Weißsicht und legale SAN-PVs.
 Eine gewonnene Stellung wird nicht als erzwungenes Matt bezeichnet.
 
-| Paar | Eröffnung | Opfer geht | Abstand | Opfer geht nicht | Verlust | Besser | Unterschied |
-| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
-${p.geht.map(a => {
-    const b = p.gehtNicht.find(b => b.paar === a.paar);
-    return `| ${a.paar} | ${a.aus} | ${score(a.rechnung.opferwert)} | ${a.rechnung.verlustCp / 100} | ${score(b.rechnung.opferwert)} | ${b.rechnung.verlustCp / 100} | ${b.besser} | ${a.vergleich} |`;
+| Gegenbeispiel | Eröffnung | Opfer geht | Abstand | Opfer geht nicht | Verlust | Fehlt | Besser | Unterschied |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
+${p.gehtNicht.map(b => {
+    const a = p.geht.find(a => a.paar === b.paar);
+    return `| ${b.id} | ${a.aus} | ${score(a.rechnung.opferwert)} | ${a.rechnung.verlustCp / 100} | ${score(b.rechnung.opferwert)} | ${b.rechnung.verlustCp / 100} | ${b.fehlt} | ${b.besser} | ${b.vergleich} |`;
   }).join('\n')}
 
 Die Hauptfolge jeder Stellung beginnt mit Lxh7+ und zeigt dann die beste Verteidigung.
 Die getrennten Königswege beginnen jeweils nach Lxh7+ Kxh7 Sg5+ mit Kg8 oder Kg6;
 sie sind bedingte Alternativen, keine Behauptung, Schwarz müsse vorher auf h7 nehmen.
-Bei jedem Gegenbeispiel ist auch die Antwort Lxg5 auf Sg5+ separat berechnet.
+Bei jedem Gegenbeispiel ist zusätzlich der Zweig der verletzten Bedingung berechnet:
+g5 mit Lxg5 nach Sg5+, f6 mit Kg8 Dh5 und Sf6 als bestem Zug, flucht mit dem besten Königsweg nach Sg5+,
+dame mit Kg8, nach dem die Dame h5 nicht erreicht.
 Auch in diesen Zweigen wird die stärkste Fortsetzung zuerst gespeichert, daneben die beiden anderen PVs.
-Keine Aussage über Häufigkeit; alle zehn Beispiele sind konstruierte legale Übungsstellungen.
+Keine Aussage über Häufigkeit; alle ${p.geht.length + p.gehtNicht.length} Beispiele sind konstruierte legale Übungsstellungen.
 
 London-Abgleich: Hauptfilmquelle ${p.londonAbgleich.hauptfilmQuelle};
 die Stellungen werden gegen die aktuelle Hauptfolge geprüft.

@@ -387,20 +387,25 @@ Weniger als drei legale Züge: alle legalen Antworten statt erfundener dritter V
 In jeder Rechnung stehen FEN, Tiefe, Bewertung aus Weißsicht und legale SAN-PVs.
 Eine gewonnene Stellung wird nicht als erzwungenes Matt bezeichnet.
 
-| Paar | Eröffnung | Opfer geht | Abstand | Opfer geht nicht | Verlust | Besser | Unterschied |
-| --- | --- | ---: | ---: | ---: | ---: | --- | --- |
-| london | e-london | 4.01 | 0 | -4.53 | 5.07 | O-O | h-Bauer h4 statt h3; auf g5 Rücknahme mit Öffnung der h-Linie |
-| franz-b4 | Französisch | 7.06 | 0 | -1.44 | 4.98 | h4 | Schwarzer Läufer b4 statt e7; von e7 kann er auf g5 schlagen |
-| colle | Colle-System | 6.12 | 0 | -4.81 | 5.48 | b4 | h-Bauer h4 statt h3; auf g5 Rücknahme mit Öffnung der h-Linie |
-| alapin | Sizilianisch: Alapin | 3.79 | 0 | -3.71 | 4.63 | h4 | Schwarzer Läufer b4 statt e7; von e7 kann er auf g5 schlagen |
-| franz-h4 | Französisch | 6.93 | 0 | -1.78 | 2.75 | O-O | h-Bauer h4 statt h3; auf g5 Rücknahme mit Öffnung der h-Linie |
+| Gegenbeispiel | Eröffnung | Opfer geht | Abstand | Opfer geht nicht | Verlust | Fehlt | Besser | Unterschied |
+| --- | --- | ---: | ---: | ---: | ---: | --- | --- | --- |
+| london-nein | e-london | 4.01 | 0 | -4.53 | 5.07 | g5 | O-O | h-Bauer h4 statt h3; auf g5 Rücknahme mit Öffnung der h-Linie |
+| franz-b4-nein | Französisch | 7.06 | 0 | -1.44 | 4.98 | g5 | h4 | Schwarzer Läufer b4 statt e7; von e7 kann er auf g5 schlagen |
+| colle-nein | Colle-System | 6.12 | 0 | -4.81 | 5.48 | g5 | b4 | h-Bauer h4 statt h3; auf g5 Rücknahme mit Öffnung der h-Linie |
+| alapin-nein | Sizilianisch: Alapin | 3.79 | 0 | -3.71 | 4.63 | g5 | h4 | Schwarzer Läufer b4 statt e7; von e7 kann er auf g5 schlagen |
+| franz-h4-nein | Französisch | 6.93 | 0 | -1.78 | 2.75 | g5 | O-O | h-Bauer h4 statt h3; auf g5 Rücknahme mit Öffnung der h-Linie |
+| colle-f6-nein | Colle-System | 6.12 | 0 | -0.67 | 5.53 | f6 | Ng5 | Schwarzer Springer e8 statt c6; von e8 kann ein zweiter Springer nach f6 |
+| london-flucht-nein | e-london | 4.01 | 0 | -2.26 | 2.59 | flucht | Bh2 | Schwarzer Springer h5 statt d7; er deckt f4 und greift Lg3 an |
+| alapin-dame-nein | Sizilianisch: Alapin | 5.23 | 0 | -3.50 | 5.01 | dame | O-O | Weiße Dame e2 statt b3; nur von e2 erreicht sie h5 |
 
 Die Hauptfolge jeder Stellung beginnt mit Lxh7+ und zeigt dann die beste Verteidigung.
 Die getrennten Königswege beginnen jeweils nach Lxh7+ Kxh7 Sg5+ mit Kg8 oder Kg6;
 sie sind bedingte Alternativen, keine Behauptung, Schwarz müsse vorher auf h7 nehmen.
-Bei jedem Gegenbeispiel ist auch die Antwort Lxg5 auf Sg5+ separat berechnet.
+Bei jedem Gegenbeispiel ist zusätzlich der Zweig der verletzten Bedingung berechnet:
+g5 mit Lxg5 nach Sg5+, f6 mit Kg8 Dh5 und Sf6 als bestem Zug, flucht mit dem besten Königsweg nach Sg5+,
+dame mit Kg8, nach dem die Dame h5 nicht erreicht.
 Auch in diesen Zweigen wird die stärkste Fortsetzung zuerst gespeichert, daneben die beiden anderen PVs.
-Keine Aussage über Häufigkeit; alle zehn Beispiele sind konstruierte legale Übungsstellungen.
+Keine Aussage über Häufigkeit; alle 14 Beispiele sind konstruierte legale Übungsstellungen.
 
 London-Abgleich: Hauptfilmquelle yh8eWsbQ;
 die Stellungen werden gegen die aktuelle Hauptfolge geprüft.
