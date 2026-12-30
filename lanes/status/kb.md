@@ -137,6 +137,66 @@
   Ja/Nein. Bilder unter `/tmp/kurse-serie-e-sicht/e-italienisch/`. Befund: Tafel h6 zeigt bei 390 px nur zwei Spalten, h6 steht
   dort an dritter Stelle (bekannter style.css-Punkt, wiring).
 
+## KB.5 Schritt 2b: e-italienisch nach kb-ital1 (30.12., Commit 18aad6c9, stand entwurf)
+
+- (8) Einstieg: neuer erster Teil „Wer steht besser?“ mit der Stellung nach 8.Dxf7+ Kd8 aus der Falle „Zu früh auf f7“
+  (Stockfish −2,09): „Weiß hat gerade mit Schach auf f7 geschlagen und hat einen Bauern mehr. Wer steht besser?“, dann
+  „Schwarz. … Wie es dazu kommt und wie du es vermeidest, zeige ich dir.“ Der Hauptfilm beginnt danach mit `s:''` in der
+  Grundstellung; in der Falle verweist „Das ist die Stellung vom Anfang.“ zurück. Kurzfassung [2, 9, 10] (ohne Einstieg,
+  weil dort die Auflösung fehlt), hochkant 160 s, quer 660 s, erste Tafel bei 177 s.
+- (1) Frage nach 4…Lg4: d4 steht unter `ok` („gut und der häufigste Zug; die Dame nach b3 ist deutlich stärker, weil b7 und
+  f7 zugleich hängen“), h3 ebenfalls; d3 verliert 6,8 Punkte und darf darum nicht `ok` sein (`kurse.js:250`, Schwelle 6,5),
+  der `sonst`-Satz nennt ihn „spielbar“. Fehlzug ist jetzt Sxe5 (e5 doppelt gedeckt, Sxe5 −6). Der Plan von ke führt d4 als
+  `w`; der Test weicht für diese Frage bewusst ab.
+- (2) Falle Springer g4: Rochade hält +0,73 (d4 +2,17, Verlust 11,9) und darf nicht `ok` sein; kein `w`, weil sie kein Fehler
+  ist. Der `sonst`-Satz sagt: Rochade hält einen kleinen Vorteil (Turm und Bauer für Springer und Läufer kein Geschäft für
+  Schwarz, nach 6.O-O Sxf2 +2,38), aber erst der Bauernzug bestraft den Ausflug.
+- (3) „ohne Nachbarn“ stand schon nicht mehr drin. (4) b8 heißt jetzt „Ausgangsfeld“ bzw. „von b8 zurück“.
+- (5) h6/c3 (Stockfish −0,36): „Du bekommst dafür etwas Spiel, mehr nicht: Dein Vorsprung in der Entwicklung ist weg.“
+- (6) Kein „Auch gut“ mehr, kein `ok`/`sonst`/Tipp doppelt, jedes `ok` mit Warum (Test).
+- (7) Verweis `m-f7-f2` herausgenommen (Kurs, Falle, Vertiefung). Wieder eintragen, sobald der Musterkurs auf main liegt.
+- (9) Züge 22 bis 30 in drei Etappen mit je einem Gedanken (Springer jagen den hellen Läufer; Turm weicht aus, Läufer deckt
+  g5; a-Linie offen, Läufer kommt ins Spiel), Fragen b6 und Sxg6 bleiben. **Offen: Schlussteil „So gewinnst du daraus“.**
+  Gesucht entlang der besten Folge ab der Endstellung (Stockfish 16–24, Fehler ab 1,5 Bauern): der naheliegendste Fehler
+  ist 32…Lxb4 oder Sxb4 (der Bauer b4 ist vergiftet, +5,6 bzw. +5,0), der Vorteil entsteht aber nur über Turm gegen
+  Läufer und Springer bei gleichem Material und lässt sich in einem Satz nicht ehrlich erklären. Nach rund 20 Minuten
+  abgebrochen wie verlangt; der Kurs endet weiter mit „Was du mitnimmst“.
+- Sicht 390×800 hell und dunkel (`KURS=e-italienisch GROESSEN=390x800 node tests/kurse-serie-e-sicht.mjs`): alle 17 Fragen
+  mit Fehlzug und richtig, alles sichtbar. Ein Befund war das Skript selbst: Die App fragt jetzt vor jeder Vertiefung
+  (Wahl je Teil), nach „Nein“ kommt die Frage zu „Der Bauer auf h6“; Skript angepasst, danach grün.
+- Spur-Gate zweimal: je 1864/1865, rot nur `kg-warnung` „in Kinderpartien … schnell“ (langsamste Warnung 300 bzw. 342 ms gegen
+  die Grenze 300 ms, Last 40–68 auf 32 Kernen); einzeln 5/5 grün, nicht meine Dateien. `check.mjs` in Ordnung.
+
+## KB.5 Schritt 2c: e-italienisch nach kb-ital1/kb-ital2 von 06:11 (30.12., Commits 8923f049 und e6039b18, stand entwurf)
+
+Stockfish Tiefe 26 (24 Fäden) für den d6-Teil, Tiefe 22 bis 24 für den Rest; Werte neu in `e-italienisch.wert.json`.
+- d6-Teil (ital1 1, ital2 1): Nach 5.Db3 zuerst die beste Verteidigung 5…Dd7 (Weiß +1,22). Neue Frage: Dxb7 (+1,06, Tb8 Da6)
+  mit Fehlzug Lxf7+ (Dxf7, dann Dxb7 Kd7 Dxa8 Lxf3: Schwarz +1,6), als Falle für Weiß bezeichnet. „Ungenau“ bezieht sich jetzt
+  ausdrücklich auf den Läuferzug nach g4.
+- **Abweichung von der Anweisung:** Den Springer nach a5 nenne ich nicht „Fehler“. Tiefe 26: 5…Sa5 −1,23, 5…Dd7 −1,22, also
+  gleich gut; beide kosten einen Bauern. Häufigkeit: Die Stellung steht weder in `kurse/stufen.json` noch in `human.json`.
+  Darum eigener Vertiefungsteil „Der Springer nach a5“ (nach dem d6-Teil): „Schwarz hat eine zweite Verteidigung, die ebenso viel
+  kostet“, am Ende „Den Bauern kostet schon der ungenaue Läuferzug nach g4.“
+- g4-Teil (ital1 4, ital2 2): „und du hättest eine Figur für zwei Bauern gewonnen“ (6.d4 Sxf2 7.Kxf2 exd4 cxd4 Sxd4: +5,7).
+  Zeichen für 5…Sg4 jetzt `?` (Prüfung grün); 5…d6 −0,18 gegen 5…Sg4 d4 −2,47.
+- Falle (ital1 3, ital2 4): Titel „Die Dame eilt nach f3“; der Springer auf d4 „greift deine Dame an und droht auf c2 eine Gabel“,
+  die Dame „weicht aus und schlägt dabei auf f7“. „Diesmal richtig“: statt 5…Sxd5 spielt Schwarz besser 5…Sa5 (−0,11 gegen
+  schlechter für Sxd5), Satz ergänzt.
+- h6-Teil (ital2 3): „Im Moment hast du einen Bauern weniger. Dein Springer holt ihn bald auf d4 zurück“ (7…Sd7 Te1 Sc5 Sxd4, +0,43);
+  c3: „Schwarz gewinnt … deinen Bauern auf e4 … Du bekommst dafür nur wenig“.
+- Wörter (ital1 2, ital2 5 bis 8): „Stellung vom ruhigen Weg“ statt Hauptfilm; „Schwarz schlägt zurück“; „Bis hierher reicht die
+  Theorie“; „Ohne Damen zählt jetzt der Plan“; b6 heißt in der Frage „Bauernopfer“, danach „Schwarz nimmt das Opfer an“;
+  „Such diesmal den richtigen Zug“; Schluss „Die Italienische Partie ist kein Überfall, sondern ein Plan: erst alles aufstellen,
+  dann der Bauer nach d4.“ (ital2 5 und 6: „Läufer und Springer draußen“, „a-Bauern werden getauscht“ standen nicht mehr drin.)
+- Straffen (ital1 5, ital2 9): Züge 16 bis 18 in einem Schritt mit einem Satz Absicht; 22 bis 30 standen schon in drei Etappen.
+  Endstellung +0,07 (Tiefe 22): Schlusssatz „Mit ihnen spielst du weiter, und dein Turm will auf die offene a-Linie.“
+- Kurzfassung auf die neuen Teilnummern [2, 10, 11]. Neuer Test „Berichtigungen kb-ital1/kb-ital2“.
+- Nachtrag e6039b18: Dd7 heißt „Eine gute Verteidigung“ (nicht „die beste“, weil Sa5 gleich gut ist); Pfeil b8–b1 durch Feld a6 ersetzt.
+- Gate: Suite 1890/1890, `check.mjs` in Ordnung. Sicht 390×800 hell und dunkel: alles sichtbar, 130 Messpunkte, neue Frage Dxb7
+  mit Fehlzug, Widerlegung und richtig. Film quer 664,7 s (11:05), hochkant 163,3 s (2:43).
+- e-caro-kann heute nicht begonnen (Annahmeschluss). Vorarbeit: der Plan in `kurse/plan/eroeffnungen.json` ist gelesen, die Regeln
+  stehen unter „Nächster Schritt“.
+
 ### Sprüche
 
 - **e-italienisch** – Sachkern: Erst die ruhigen Bauern c3 und d3 und die Rochade, der Bauer nach d4 kommt erst, wenn alles steht;
@@ -144,6 +204,23 @@
 
 ## Nächster Schritt
 
-KB.5 weiter mit `e-caro-kann` (Schwarz-Eröffnung, `seite:'b'`: aus Sicht von Schwarz erzählen und fragen): alles aus
-`kurse/plan/eroeffnungen.json`, Zahlen aus `kurse/stufen.json`, Form wie `e-italienisch`; Durchsicht mit
-`KURS=e-caro-kann node tests/kurse-serie-e-sicht.mjs` (FEHLZUG-Liste für den Kurs dort ergänzen). Danach `ready`.
+**07:40 kb-ital4 umgesetzt (bc6605c5)**: Teil „Der Bauer auf d6“, Frage nach Dd7, Fehlzug Lxf7+: Folge jetzt Qxf7 Qxb7 Kd7
+Qxa8 Bxf3, Text: Dame schlägt zurück; holst du b7 und den Turm a8, steht die Dame in der Ecke im Abseits; König nach d7;
+Läufer schlägt auf f3 und reißt den Königsflügel auf; Stockfish sieht Schwarz vorn (Tiefe 24: nach Dxb7 −1,37, nach Lxf3
+−1,25 aus Sicht von Weiß). Pfeile a8/f3: trägt das Format nicht (Pfeile nur je Frage, `kurse.js:232`). wert.json ändert sich
+nicht (kurs-pruef rechnet w-Folgen nicht). Merge-Notiz 8fd4f97c50: einziger Fehler war `kg-gegner` (1608 ms unter Last),
+einzeln und im vollen Spur-Gate grün. Danach rot und nicht von kb: `kurs-plan-n-tb` „KN.6 n-fern … externe Belege“ – die
+gemeinsame Ablage `~/.local/share/schachcoach/kurse/tb/serie/` wurde um 07:38 von einer anderen Spur neu geschrieben und
+passt nicht mehr zu `kurse/n-fern.json` auf main.
+
+**Merge-Notiz 46dd04189b (rot: unit)**: einziger Fehler ist wieder `KN.6 n-fern … externe Belege`. Ursache belegt: die
+externe Ablage `serie/n-fern.json` trägt den Eintrag aus dem noch nicht gemergten kn-Commit 397dd1b1 („n-fern auf neue
+Startstellung“, bisMatt Kd3 Ke5 Kc3 …); `kurse/plan/endspiele.json` auf main und in allen anderen Worktrees hat noch Kc4 Ke3
+Kc5 …. kb ändert weder Ablage noch Plan. Volles Spur-Gate auf a7a1616a: 1888 pass, 1 fail (nur dieser), check ok. `ready`
+bleibt `null`, bis kn 397dd1b1 auf main liegt; dann rebasen, Gate, `ready` 93bbd888-Nachfolger setzen.
+
+Danach: Erst die Antwort des Integrators auf den Stand lesen (e-italienisch). Ist nichts offen und gibt der Integrator e-caro-kann frei:
+KB.5 weiter mit `e-caro-kann` (Schwarz-Eröffnung, `seite:'b'`: aus Sicht von Schwarz erzählen und fragen), von Anfang an mit
+den Regeln aus kb-ital1 (Schockeinstieg mit Frage, Fehler nur wo es Fehler sind, ok-Texte mit Warum und ohne Doppel, Stockfish-
+Strecke in Etappen, Schlussteil „So gewinnst du daraus“ versuchen). Alles aus `kurse/plan/eroeffnungen.json`, Zahlen aus
+`kurse/stufen.json`; Durchsicht mit `KURS=e-caro-kann node tests/kurse-serie-e-sicht.mjs` (FEHLZUG-Liste ergänzen). Danach `ready`.
