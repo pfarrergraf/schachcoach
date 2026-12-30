@@ -140,7 +140,8 @@ test('e-italienisch: Abzweigungen ab Zug 6 (ka-ital7), Fehler beider Seiten mit 
   'Der Bauer auf a6':{fuer:'w',fehler:'a6',strafe:['d4','Ba7','Nxe5'],wv:20,cp:200},
   'Der Springer am Rand':{fuer:'w',fehler:'Na5',strafe:['b4','Nxc4','bxc5','Na5','Nxe5'],wv:20,cp:120},
   'Der Läufer weicht nach b3':{fuer:'b',fehler:'Bb3',strafe:['dxe4','dxe4','Qxd1','Bxd1','Nxe4'],wv:20,cp:-120},
-  'Zu früh nach d5':{fuer:'w',fehler:'d5',strafe:['exd5','Nxd5','Qb3','Be6','Qxb7'],wv:20,cp:200}};
+  'Zu früh nach d5':{fuer:'w',fehler:'d5',strafe:['exd5','Nxd5','Qb3','Be6','Qxb7'],wv:20,cp:200},
+  'Der Bauer rückt nach b5':{fuer:'b',fehler:'b5',strafe:['Na5','Bb3','d5','exd5','Nxb3','axb3','Nxd5'],wv:20,cp:-120}};
  assert.deepEqual(Ab.map(T=>T.k),Object.keys(soll));
  const i=K.teile.findIndex(T=>T.k=='Was du mitnimmst');assert.equal(i,K.teile.length-1);
  for(const T of Ab){const o=soll[T.k],wo=T.k;assert.equal(T.fuer,o.fuer,wo);assert.equal(T.gesund,true,wo);assert.ok(T.stufe>K.stufe,wo);
@@ -189,5 +190,14 @@ test('e-italienisch: Abzweigungen ab Zug 6 (ka-ital7), Fehler beider Seiten mit 
  assert.equal(wert(e5,'w')-wert(e5,'b'),1);assert.equal(bau('w')-bau('b'),1);assert.deepEqual(['e6','e5'].map(f=>e5.get(f)?.type+e5.get(f)?.color),['pb','pb']);
  // die beste Verteidigung 7…Se7 (Stockfish Tiefe 24 vor 7…Sxd5) steht in der Bilanz
  assert.match(K.teile[ti('Zu früh nach d5')].z.filter(x=>typeof x=='string').join(' '),/Springer nach e7.*e5.*Bauern mehr/s);
+ // Bauer nach b5: vorher bewacht b4 das Feld a5, danach springt der Springer dorthin; am Ende ein Bauer weniger, Schwarz mit beiden Läufern, Doppelbauer b3/b5
+ const w2=P.find(x=>x.teil==ti('Der Bauer rückt nach b5')&&x.zug?.san=='b5'),v5=new Chess(w2.zug.before);
+ assert.equal(v5.get('b4')?.type+v5.get('b4')?.color,'pw');assert.equal(v5.get('c6')?.type,'n');assert.equal(v5.get('c4')?.type,'b');
+ const e6=new Chess(P.filter(x=>x.teil==ti('Der Bauer rückt nach b5')).at(-1).fen),fig=(f,t)=>e6.board().flat().filter(x=>x&&x.color==f&&x.type==t).length;
+ assert.equal(wert(e6,'b')-wert(e6,'w'),1);assert.equal(fig('b','b'),2);assert.equal(fig('w','b'),1);assert.deepEqual(['b3','b5'].map(f=>e6.get(f)?.type+e6.get(f)?.color),['pw','pw']);
+ // Erst der Bauer nach a4: Entscheidungsfrage direkt nach dem Teil, an der Stellung vor 7.b5, Fehlzug b5 mit der Folge bis zum Tausch des Läufers
+ const r2=K.teile[ti('Der Bauer rückt nach b5')+1];assert.equal(r2.k,'Erst der Bauer nach a4');assert.equal(r2.tiefer,true);assert.ok(!r2.art);
+ const qa=fragen.find(b=>b.teil==ti('Erst der Bauer nach a4'));assert.equal(qa.frage.m,'a4');assert.ok(qa.frage.karte);
+ assert.equal(Ku.epd(qa.fen),Ku.epd(w2.zug.before));assert.equal([].concat(qa.frage.w.b5)[1],'Na5 Bb3 d5 exd5 Nxb3 axb3 Nxd5');
  // keine zwei Karten mit gleicher Stellung und gleichem Zug
  const ids=Ku.karten(K).map(c=>c.id);assert.equal(new Set(ids).size,ids.length)});

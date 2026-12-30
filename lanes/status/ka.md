@@ -12,6 +12,16 @@
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
 
+## Stand 30.12. 13:45 (ka-ital7: W2 mit Entscheidungsfrage gebaut)
+
+Zwei weitere Teile in `kurse/e-italienisch.json` vor „Was du mitnimmst“ (Hauptweg und Kurzfassung [2, 10, 11] unverändert). Werte Stockfish Tiefe 24 aus Sicht Weiß:
+- „Der Bauer rückt nach b5“ (W2, `art:'falle'`, `fuer:'b'`, `haeufig` 103 / 14,6 %): nach 5…0-0 6.b4 Lb6 (6…Lb6 −0,22 hinter 6…Le7 0,00, gesund) 7.b5? (vorher +0,23 mit 7.a4). Warnzeichen: Der Springer c6 will nach a5 gegen den Läufer c4, nur der Bauer b4 verbietet es. 7…Sa5! (+1,48 für Schwarz; 7…Se7 nur +0,39) 8.Lb3 d5 9.exd5 Sxb3 10.axb3 Sxd5 (Material gleich, −1,59) 11.0-0 Te8 12.c4 Sb4 13.Le3 Sxd3 (−1,56; wert-Datei −1,56): Schwarz einen Bauern mehr und beide Läufer, Weiß mit Doppelbauer b3/b5. d3 deckt nur die Dame, angegriffen von Springer b4 und Dame d8 (offene d-Linie). Die Folge bis 13…Sxd3 ist die Stockfish-Hauptvariante; 11.Ta4 hält den Bauern länger, steht aber noch schlechter (−1,71). verteidigung 7.a4.
+- „Erst der Bauer nach a4“ (Entscheidungsfrage zu W2, `tiefer`, `stufe:1600`, kein Fallen-Teil) direkt danach: Frage an der Stellung nach 6…Lb6 (dort stand noch keine Frage, Karten-ID eindeutig), richtig 7.a4 (+0,23), Fehlzug 7.b5 mit Widerlegung Sa5 Lb3 d5 exd5 Sxb3 axb3 Sxd5. Andere Züge (Sbd2, h3, 0-0 je +0,04) bekommen den sonst-Satz. Schlusssatz: „Ein Bauer, der vorrückt, bewacht die Felder hinter sich nicht mehr.“
+- `kurs-pruef --wert`: gut (164 Schritte, 23 Fragen), einziger Hinweis wie vorher „kein Verweis auf ein Muster“. Test „Abzweigungen ab Zug 6 (ka-ital7)“: soll-Tabelle um W2 erweitert; dazu vor b5 Bauer b4, Springer c6, Läufer c4; am Ende ein Bauer weniger, Schwarz zwei Läufer, Weiß einer, Bauern b3/b5; Entscheidungsfrage direkt danach an der Stellung vor 7.b5 mit Fehlzug b5 samt Folge.
+- Durchsicht 390x800 hell, VOLL=1 (zweimal): 83 Bilder ok, neue Frage f158 richtig, Fehlzug, Widerlegung am Brett. Neu rot (in beiden Läufen, nicht durch diese Runde): f22 (fehler/widerlegung), f51-richtig, f136-richtig mit `blase:false`. Ursache ist ku 661b5c10 (Kennzeichen einer Falle im Abspieler): Die zwei roten Kästen „Achtung, eine Falle …“ und „Die Falle ist gesund …“ schieben auf 390x800 die Textblase unter die Knöpfe, der Satz ist abgeschnitten (Bild `e-italienisch-390x800-light-f136-richtig.png`). Befund an ku im Beiblatt. Dazu die 11 alten Fragen ohne `w` (wie vorher).
+- Gate grün: 1986 bestanden, 0 Fehler, 0 übersprungen; check.mjs in Ordnung (3 alte Hinweise).
+- Für KAI zum Sprechen: die beiden neuen Teile ganz.
+
 ## Stand 30.12. 12:55 (ka-ital7: Entscheidungsfrage zu W1, S2 gebaut)
 
 Zwei weitere Teile in `kurse/e-italienisch.json` (Hauptweg und Kurzfassung [2, 10, 11] unverändert). Werte Stockfish Tiefe 24 aus Sicht Weiß:
@@ -360,4 +370,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-ka-ital7 weiter (Vorrang vor KA.6): als Nächstes W2 (5…0-0 6.b4 Lb6 7.b5? Sa5! 8.Lb3 d5 9.exd5 Sxb3 10.axb3 Sxd5, −1,63, Material gleich: ehrlich als Läuferpaar und schwache Bauern sagen oder Folge weiter rechnen, bis Material fällt) und S5 (Hauptweg 8.Te1 Sf4? 9.Sxe5!, Zahl fehlt), danach W4 oder W5. Damit wären es acht Abzweigungen; S4 entfällt (gleiches Motiv wie S2). m-zwischenzug, sobald mus Stellungen auf main sind (vorher jede geht-Stellung prüfen wie bei m-ablenkung).
+ka-ital7 weiter (Vorrang vor KA.6): gebaut sind W1, S1, S3, W3, S2, W2 (zwei mit Entscheidungsfrage). Als Nächstes S5 (Hauptweg 8.Te1 Sf4? 9.Sxe5! Sxe5 10.Txe5 Ld6 11.Lxf4, +1,34, Zahl fehlt), danach W4 oder W5. Damit wären es acht Abzweigungen; S4 entfällt (gleiches Motiv wie S2). m-zwischenzug: die Stellungen liegen jetzt in kurse/plan/muster.json auf main; abwechselnd mit ka-ital7 (vorher jede geht-Stellung prüfen wie bei m-ablenkung).
