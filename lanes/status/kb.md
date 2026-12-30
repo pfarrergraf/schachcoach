@@ -401,6 +401,98 @@ Fassung: „Läufer nach g7, Dame nach c7 – erst h5, dann g5, dann fällt e5.�
 `UNFERTIG`); R3 Teile 5–7 mit Falle stellen; R4 Endspiel 8, Schluss 9; R5 Vertiefungen A–D und Falle meiden, Tafel; R6 S1, S2 (vorher S1 verlängern); R7 S3, W1;
 R8 W2, W3; R9 Übungen, Kurzfassung, wert.json, Durchsicht 390×800, `ready`.
 
+## KB.5 Schritt 5: e-slawisch – Plan und Hauptweg (30.12., R1 nur Plan)
+
+Quelle: `kurse/plan/eroeffnungen.json`, Eintrag `e-slawisch` (seite `b`, D10, Hauptfolge „serie-ohne-meisterpartie“, 60 Halbzüge, 40 Buch + 20 Stockfish;
+Buch ab Halbzug 9 aus `linien.json` slaw-v5 = Geller-Gambit 5.e4, nicht die Theorie-Hauptlinie 5.a4). Zahlen nur aus `kurse/stufen.json` (Tafeln) bzw. human.json
+(`haeufig`, Abzweigungen). Aus Sicht von Schwarz. Rechnungen: Stockfish Tiefe 24 (MultiPV 3) mit /tmp/kbdr/ln.mjs, Fehlzug-Suche je Hauptweg-Stellung mit
+/tmp/kbdr/allm.mjs Tiefe 14 (Ausgaben /tmp/kbsl/*.out, Datenbaum /tmp/kbsf/tree.mjs). Werte aus Sicht von Weiß. Werte zu ok-/w-Zügen in den Teilen
+ohne „Tiefe 24“ stammen aus der Tiefe-14-Suche: in der Baurunde mit Tiefe 24 nachrechnen, bevor sie in einen Text kommen.
+
+**Hauptweg**: 1.d4 d5 2.c4 c6 (Kern) 3.Sf3 Sf6 4.Sc3 dxc4 5.e4 b5 6.Le2 e6 7.0-0 Lb4 8.Dc2 Sbd7 9.a4 Lb7 10.axb5 cxb5 11.e5 Sd5 12.Sxb5 S7b6
+13.b3 c3 14.Sd6+ Lxd6 15.exd6 0-0 16.Sg5 Sf6 17.La3 a5 18.d7 h6 19.Sf3 Le4 20.Dxc3 Sbd5 (Buchende) 21.Dc4 Sb4 22.Lxb4 axb4 23.Txa8 Lxa8 24.Dxb4 Dxd7
+25.Ta1 Dc6 26.Dc5 Db7 27.Lc4 Se4 28.Da7 Sd6 29.Dxb7 Lxb7 30.Se5 Td8. Werte (Tiefe 22) durchgehend 0,0 bis +0,4.
+Daten (human.json): 4.Sc3 n 1817 (dxc4 nur 7 %), 5.e4 n 161 (55 %), danach n 103 (Lg4 31 %, b5 29 %, e6 17 %); ab 5…b5 keine Stellung mehr.
+**Material (Lehre aus Italienisch)**: ab 20…Sbd5 hat Weiß einen Bauern mehr (34:33, bei 24…Dxd7 25:24, am Ende 16:15), Stockfish trotzdem 0,0 bis +0,2.
+Der Kurs sagt das offen: „Du hast einen Bauern weniger, aber der weiße d-Bauer ist allein und deine Figuren stehen aktiv; Stockfish sieht Gleichstand.“
+Ende bei 24…Dxd7 (Bauer d7 geholt, Türme getauscht), Stockfish-Strecke 25–30 höchstens ein Schritt; nie nur „ausgeglichen“.
+
+**Roter Faden**: c6 stützt d5, ohne den Läufer c8 einzusperren (Unterschied zu e6). Nach dxc4 hält b5 den Bauern c4 (Geller). Erstes Nebenmotiv:
+geht der Läufer c8 zu früh heraus, fehlt die Deckung von b7 (Db3) – Falle meiden, S1. Zweites: h7, sobald Weiß mit Sg5 und Dc2 zielt – Frage 16…Sf6, S3, W3.
+Drittes: der Bauer c4/c3 als Stachel (Falle stellen, W2).
+
+**Teile (Entwurf, je Runde ein bis zwei)**:
+1. Einstieg „Wer steht besser?“ (Ratesatz): Stellung nach 6.Lxc4? bxc4 7.Da4+ (Tiefe 24 −4,80): Weiß gibt Schach und holt gleich c4 zurück, trotzdem steht Schwarz
+   klar besser: Läufer gegen zwei Bauern. Dann „Wie es dazu kommt“; Hauptteil mit `s:''`.
+2. „Die Antwort auf das Damengambit“: 1.d4 d5 2.c4, q 2…c6 (m; d5 stützen, Läufer c8 bleibt frei). ok e6 (Stockfish-Bester, Verlust 0,55) und dxc4 je mit Warum.
+3. „Erst der Springer“: 3.Sf3, q 3…Sf6 (m, Plan Frage 3; w Lf5 19 % von n 2412: 4.cxd5 cxd5 5.Db3 +0,92, dann 5…Sf6 6.Dxb7 Sbd7 +0,96 Mehrbauer;
+   Verweis auf die Falle meiden). ok dxc4, e6.
+4. „Der Bauer c4“: 4.Sc3, q 4…dxc4 (Hauptweg; Stockfish-Bester e6, dxc4 verliert 0,46 → e6 ok mit Warum „Semi-Slawisch“). w Lg4 (29 % von n 1817) → S1.
+5. „b5 hält den Bauern“: 5.e4, q 5…b5 (m; Stockfish-Zweitbester Lg4 schon +0,91: 6.Lxc4 e6 +0,84; e6 17 %: 6.Lxc4 +1,55 – beide w mit Warum „Weiß holt c4
+   zurück und hat das Zentrum“; Lg4 hat 31 % von n 103). Dann **Falle stellen** (6.Lxc4?), Hauptweg 6.Le2 e6 7.0-0.
+6. „Der Läufer nach b4“: q 7…Lb4 (ok a5 +0,05, Le7 +0,06 als Bester; w Ld6?? → S2), 8.Dc2 Sbd7 9.a4, q 9…Lb7 (ok a6 +0,52), 10.axb5 cxb5.
+7. „Der Bauer kommt nach e5“: 11.e5 (W1 hängt hier), q 11…Sd5 (m; w 0-0?? 12.exf6 +5,72, Se4? 12.Sxe4 +5,55: e4 zweimal angegriffen, einmal gedeckt;
+   Sg8 +1,92), 12.Sxb5 S7b6.
+8. „Der Bauer c3“: 13.b3 (W2), q 13…c3 (m; ok cxb3 +0,42), 14.Sd6+ Lxd6 15.exd6 0-0.
+9. „Wer deckt h7?“: 16.Sg5, q 16…Sf6 (**einziger Zug**: fast jeder andere erlaubt 17.Dxh7#; w Dxd6?? 17.Dxh7# (Tiefe 24 M1), Dxg5?? 17.Lxg5 +7,8; ok g6 +0,59).
+   Diese Frage ist die Hauptfrage des Kurses, keine der sechs Abzweigungen. 17.La3 (W3) a5 18.d7, q 18…h6 (w Dxd7? 19.Lxf8 Kxf8 +2,59: der Turm f8 hängt am La3;
+   ok? Dc7 +1,13 nur Satz).
+10. „Der Bauer d7 fällt“: 19.Sf3 Le4 (greift Dc2 an) 20.Dxc3 Sbd5 (greift Dc3 an) 21.Dc4 Sb4 22.Lxb4 axb4 23.Txa8 Lxa8 24.Dxb4 Dxd7 – zwei Schritte mit je einer
+    Absicht, Bilanz mit dem Minusbauern wie oben.
+11. „Was du mitnimmst“ (c6/b5, b7 erst nach Lb7 sicher, h7 mit Sf6 decken; kein Wort über Film/App/Buch).
+
+**Fallen (`art:'falle'`, im Film, nicht tiefer)**:
+- **meiden** (`fuer:'w'`, wie Plan `fallen[1]`): 3.Sc3 Lf5? 4.Db3 (Tiefe 24 +1,37; Plan Tiefe 26 +1,52). `haeufig` n 5718, Lf5 0,2116 (human.json).
+  Beste Verteidigung 4…Db6 5.Dxb6 axb6 6.cxd5 +1,47 (kein Material, Doppelbauer b, Weiß klar besser); 4…Sf6? 5.Dxb7 Sbd7 +1,39 (Mehrbauer). Richtig 3…Sf6 (Hauptweg-
+  Zugumstellung). Ein Satz: dasselbe nach 3.Sf3 Lf5? 4.cxd5 cxd5 5.Db3 (Teil 3). Tafel 2 hier (siehe Tafeln).
+- **stellen** (`fuer:'b'`): **Abweichung vom Plan.** Plan `fallen[0]` (Köder 3…Lf5 nach 3.Sc3, Fehler 4.e3) ist laut Plan `gesund.erfuellt:false` (der Köder selbst
+  verliert gegen 4.Db3, siehe Falle meiden). Ersatz im Hauptweg: Köder 5…b5 (Hauptzug, 0,00), Fehler 6.Lxc4? bxc4 7.Da4+ (Tiefe 24 −4,80; nach Dxc4: Läufer gegen
+  zwei Bauern), Verteidigung 6.Le2 (0,00) oder 6.a4. Daneben als Satz: 6.Sxb5? cxb5 (−4,9). Keine Daten (ab 5…b5 keine Stellung) → kein `haeufig`, kein „viele“. → `wiring`.
+
+**Sechs Abzweigungen (kb-varianten8/kb-q-var1; `tiefer:true`, `art:'abweichung'`)**. Erreichbarkeit: alle schwarzen Züge davor sind Kurszüge (Hauptweg).
+Weiße Fehler mit Daten gibt es auf erreichbaren Wegen nicht (Datenbaum ab dem Kern, n ≥ 100: alle weißen Abweichungen ≤ 0,7, etwa 4.Sc3 Lg4 5.e3 34 %, 3.Sc3 Lf5 4.e3 11 %;
+die Daten zu 3.Sc3 dxc4 4.e4 b5 5.d5/a3 sind nicht erreichbar, der Kurs antwortet 3…Sf6) → die drei weißen Fehler sind Stockfish-Linien im Hauptweg (Herkunft `E`, keine Zahl).
+Schwarze Fehler mit Daten sind alle das b7-Motiv (3.Sf3 Lf5 19 %, 3.Sf3 Lg4 18 %, 4.Sc3 Lg4 29 %, 4.Sc3 Lf5 28 % nur +0,58); eins als Falle, eins als S1, der Rest als Satz.
+
+| Nr | Fehler von | Weg | Fehler | Daten | Strafe (Tiefe 24) | richtig | Motiv |
+|---|---|---|---|---|---|---|---|
+| S1 | Schwarz | Hauptweg bis 4.Sc3 | 4…Lg4?! | 29 % von n 1817 | 5.Se5 (greift den Läufer an, zielt auf f7/Db3) Lh5? 6.cxd5 Sxd5 7.g4 Lg6 8.h4 +3,02 (Läufer wird mit h5 gefangen) | 5…Lc8 +0,77 (Zeitverlust, kein Material); vorher 4…dxc4 | Läufer zu früh heraus |
+| S2 | Schwarz | Hauptweg bis 7.0-0 | 7…Ld6?? | – | 8.e5 Le7 9.exf6 +6,21 (Bauerngabel Ld6/Sf6) | 7…Lb4 | e4–e5 gabelt |
+| S3 | Schwarz | Hauptweg bis 16.Sg5 | 16…Dxd6?? | – | 17.Dxh7# | 16…Sf6 | h7 (hängt an Frage 16…Sf6: dort w-Text kurz, Abzweigung zeigt das Matt und die Deckung) |
+| W1 | Weiß | Hauptweg bis 10…cxb5 | 11.Lg5? | – | 11…Lxc3 12.Dxc3 Sxe4 13.Lxd8 Sxc3 14.bxc3 Kxd8 −5,06 (Läufer und Bauer mehr); besser für Weiß 12.e5 Lb4 13.exf6 gxf6 −2,58 (Schwarz behält den Mehrbauern) | 11.e5 | e4 hängt, sobald Sc3 weg ist |
+| W2 | Weiß | Hauptweg bis 12…S7b6 | 13.Dxc4?? | – | 13…Sxc4 14.Lxc4 −7,97 (Dame gegen Springer und Bauer) | 13.b3 | c4 ist vom Sb6 gedeckt |
+| W3 | Weiß | Hauptweg bis 16…Sf6 | 17.Sxh7? | – | 17…Sxh7 18.Dxc3 Dh4 −4,54 (Springer gegen Bauer, kein Angriff) | 17.La3 | nach Sf6 ist h7 gedeckt |
+
+Nach Zug 8: S3, W1, W2, W3 (Pflicht ≥ 2). Paare: S3/W3 (h7 offen bzw. gedeckt), Falle stellen/W2 (der Bauer c4 ist gedeckt).
+**Reserve** (alle Tiefe 24, Hauptweg): 14.Sxc3?? Sxc3 −6,39 (Weiß); 11…0-0?? 12.exf6 +5,72 und 11…Se4? 12.Sxe4 +5,55 (Schwarz, als w-Texte in Teil 7);
+18…Dxd7? 19.Lxf8 +2,59 (Schwarz, w-Text in Teil 9).
+**Offen für die Bauphase**: S1 auf Materialgewinn verlängern (nach 8.h4 droht h5; mit Tiefe 24 bis zum Läuferfang rechnen); geht das nicht, endet S1 bei +3,02 (≥ 300).
+Daneben als Satz in S1: 5…Lf5? 6.cxd5 h5 7.Db3 +2,99 (b7). Fragen: bei Weiß-Fehlern ist die Strafe ein schwarzer Zug (q W1 11…Lxc3, W2 13…Sxc4, W3 17…Sxh7);
+bei Schwarz-Fehlern Frage vor dem Fehler aus Sicht von Schwarz (S1 q 4…dxc4 mit w Lg4, S2 q 7…Lb4 mit w Ld6, S3 q 16…Sf6 mit w Dxd6).
+Test: Der Serientest darf die Zuordnung Falle ↔ `plan.fallen` für die Falle `fuer:'b'` nicht übernehmen (wie Drache). `plan.fragen` bindet kein gemeinsamer Test
+und `kurs-pruef` nicht (grep: nur `tests/kurs-plan-e-abweichung.test.mjs` für London, der Caro-Kann-Test Zeile 32 für seinen eigenen Plan).
+Plan-Fragen: Nr 1 (3.Sc3: m dxc4, w Lf5) → Falle meiden; Nr 2 (4.Sc3: m e6, w Lg4) → Hauptweg spielt dxc4 (e6 ok), Lg4 → S1; Nr 3 (3.Sf3: m Sf6, w Lf5) → Teil 3;
+Nr 4 (3.e3: m Lf5, w dxc4 6 % von n 1784, +0,79) → Vertiefung C.
+
+**Vertiefungen (`tiefer:true`, stufe 1600, aus Plan `abweichungen`)**: (A) „Der Springer nach c3 zuerst“ 3.Sc3 (49 % von n 11648): 3…Sf6 4.Sf3 (37 % von n 3394) dxc4 –
+Zugumstellung zum Hauptweg; 4.Lg5 (23 %) und 4.e3 (12 %) je ein Satz. Tafel 1 am Anfang (Stellung = Kern, `stat:true`). (B) „Weiß tauscht auf d5“ 3.cxd5 (12 %) cxd5
+4.Sc3 Sf6 5.Sf3 e6 6.Lf4 Lb4 7.Tc1 0-0 8.e3 Lxc3+ 9.bxc3 (Plan Folge, Buch); ein Satz: 4…Lf5? (14 % von n 1222) – wieder Db3 gegen b7; 3…Dxd5? (6 % von n 1448)
+4.Sc3 +1,63 (Tempo). (C) „Weiß spielt e3“ 3.e3 (11 %), q 3…Lf5 (Plan Frage 4; jetzt richtig: e3 sperrt den Läufer c1, gegen Db3 hilft Db6) bzw. Plan Folge
+3…Sf6 4.Sf3 Lf5 5.Sc3 e6 6.Sh4 Lg6 7.Sxg6 hxg6 8.Ld2 dxc4 9.Lxc4; hier die Partie Carlsen–Firouzja, Champions Chess Tour Finals, Toronto 2023, Schnellschach, 0-1
+(Plan `partie`, 3.e3 Sf6 4.Sc3 e6 …) in einem Satz: „Firouzja spielte Sf6 und e6 und gewann gegen Carlsen“ (`quellen` art partie). (D) „Weiß spielt a4“ 5.a4 (9 % von n 161;
+Theorie-Hauptzug, verhindert b5) Lf5 6.Se5 e6 7.f3 Lb4 8.Sxc4 0-0 (linien.json slaw-h): jetzt darf der Läufer heraus, weil b5 nicht mehr geht. Folge kurz, Tiefe 24.
+**Tafeln** (höchstens zwei; Kern liegt bei Halbzug 4, t0 sicher < 120 s): (1) Kern nach 2…c6: 1400 Sc3 50 %, Sf3 18 %, cxd5 12 % (n 1173); 2500+ Sf3 48 %, Sc3 30 %,
+cxd5 18 % (n 137767) – am Anfang von Vertiefung A. (2) nach 3.Sc3: 1400 Sf6 43 %, Lf5 19 %, e6 17 % (n 621); 2500+ Sf6 88 %, dxc4 5 %, e6 5 % (n 42624) – am Anfang
+der Falle meiden (Pointe: jeder Fünfte auf 1400 spielt Lf5, Starke fast nie). Beide in `kurse/stufen.json`; Lage mit `kurs-film --plan` prüfen (erste Tafel nicht vor 120 s).
+**Übungen (2, Schwarz am Zug)**: (1) nach 16.Sg5 (Hauptweg, +0,27), `ziel:'remis'`, `zuege` 15 („Deck h7“); (2) nach 6.Lxc4? (−4,36), `ziel:'remis'`, `zuege` 10
+(„Schlag den Läufer“). Beide Stellungen im Kurs.
+**Merkspruch (Vorschlag für den Integrator)**: Sachkern: c6 stützt d5 und lässt den Läufer c8 frei; nach dxc4 hält b5 den Bauern; der Läufer c8 geht erst heraus,
+wenn b7 nicht mehr hängt (Db3). Fassung: „c6 stützt d5, b5 hält c4 – und der Läufer wartet, bis b7 sicher ist.“
+
+**Takt**: R2 Gerüst `kurse/e-slawisch.json` mit Teilen 1–4 und Test `tests/kurse-serie-e-slawisch.test.mjs` (Vorlage e-beschleunigter-drache, Liste `UNFERTIG`);
+R3 Teile 5–7 mit Falle stellen; R4 Teile 8–11; R5 Vertiefungen A–D, Falle meiden, Tafeln; R6 S1 (vorher verlängern), S2; R7 S3, W1; R8 W2, W3;
+R9 Übungen, Kurzfassung, wert.json, Durchsicht 390×800, `ready`.
+
 ## Nächster Schritt
 
 **e-beschleunigter-drache R9 fertig, Kurs `ready` (30.12., Commit `650970dd`, `stand:'entwurf'`)**:
@@ -413,9 +505,11 @@ R8 W2, W3; R9 Übungen, Kurzfassung, wert.json, Durchsicht 390×800, `ready`.
   wird von den Knöpfen verdeckt (wie e-caro-kann, Punkt style.css:250 im wiring). Sichtskript: FEHLZUG-Liste für Drache, und ist der Schritt vor der ersten Vertiefung
   eine Frage (hier 4…g6), antwortet das Skript erst richtig.
 - Spur-Gate grün (2098 pass, check ok).
-**Nächster Schritt**: Kurs 5 `e-slawisch` – R1 nur Plan im Status (Abschnitt „KB.5 Schritt 5“) nach dem Muster von „KB.5 Schritt 4“: Quelle `kurse/plan/eroeffnungen.json`,
-Eintrag `e-slawisch` (Seite, Hauptfolge, Fallen, Abweichungen, Partie), Daten aus human.json/kurse/stufen.json, sechs bis zehn Abzweigungen halb Weiß halb Schwarz
-(kb-varianten8, kb-q-var1), je Stockfish Tiefe 24. e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort).
+**e-slawisch R1 fertig (30.12.)**: Plan steht unter „KB.5 Schritt 5“ (Hauptweg bis 24…Dxd7 mit offener Bilanz Minusbauer, Teile 1–11, Falle meiden wie Plan,
+Falle stellen ersetzt durch 6.Lxc4? bxc4, sechs Abzweigungen S1–S3/W1–W3, davon vier nach Zug 8, Vertiefungen A–D, zwei Tafeln, Übungen, Merkspruch, Takt).
+**Nächster Schritt**: e-slawisch R2 – Gerüst `kurse/e-slawisch.json` mit Teilen 1–4 (Einstieg 6.Lxc4? bxc4 7.Da4+, q 2…c6, q 3…Sf6, q 4…dxc4) und Test
+`tests/kurse-serie-e-slawisch.test.mjs` nach Vorlage e-beschleunigter-drache (Liste `UNFERTIG`), `stand:'entwurf'`, Werte in wert.json, Gate.
+e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort).
 
 **e-beschleunigter-drache R8 fertig (30.12., Commits `c80adf05` und Nachtrag)**: Abzweigungen W2 und W3 (`tiefer`, `art:'abweichung'`, stufe 1600, Herkunft E, keine Zahl). Damit liegen alle sechs Abzweigungen.
 - W2 „Die Dame greift zweimal an“ (hinter „Die Dame auf e5“, Start nach 12…Dxe5): 13.Df3?? (greift c6 an; d7 deckt c6), **q 13…Dxg5+** (w d5: versperrt nur den Weg nach c6, 14.Lf4 greift die Dame an, ausgeglichen), 14.Kb1.

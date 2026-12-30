@@ -1,6 +1,6 @@
 {
   "lane": "kb",
-  "ready": "09d045e4",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -26,13 +26,15 @@
     "tests/kg-gegner.test.mjs:14 (fremd): 'unter einer Sekunde' fällt bei Last 82 im vollen Gate (langsamster Zug 1046 ms), allein grün. Gate von R5 vorher grün (1930 pass).",
     "Plan e-beschleunigter-drache (Integrator): fallen[0] 'stellen' (Köder 6…e6, Fehler 7.Dd2) ist laut Plan gesund.erfuellt:false und gibt Schwarz nichts (nach 7.Dd2 noch +0,91 für Weiß). Ersatz im Kurs: Köder 11…g5 im Hauptweg, Fehler 12.Lg3?? h4 (Stockfish Tiefe 24 −5,13), ohne haeufig (keine Daten ab 8.e5). Bitte bestätigen oder anders entscheiden; Details lanes/status/kb.md 'KB.5 Schritt 4'.",
     "Falle 'Der Läufer auf g3' in e-beschleunigter-drache (fuer:'b', Köder 11…g5, Fehler 12.Lg3?? h4) hat kein haeufig: ab 8.e5 keine Stellung in human.json/kurse/stufen.json. kurs-pruef meldet dauerhaft den Hinweis 'Falle … ohne haeufig'; vor 'geprueft' braucht es eine Ausnahme (Falle aus Stockfish ohne Daten) oder Daten.",
-    "e-beschleunigter-drache ist ready (09d045e4, stand entwurf): kurse/index.json eintragen; kurse/merksprueche.json Merkspruch (Sachkern und Vorschlag im Status unter 'Sprüche'); kf: Stimmen und Probefilm (21 Teile, kurzfassung [12, 14, 16], hochkant 122,4 s, quer 647,4 s; zwei Übungen mit neuem Text); Codex-Gegenlesung, danach stand geprueft. Muster-Verweis: kein passender Musterkurs vorhanden (Hinweis 'kein Verweis auf ein Muster' bleibt)."
+    "e-beschleunigter-drache ist ready (09d045e4, stand entwurf): kurse/index.json eintragen; kurse/merksprueche.json Merkspruch (Sachkern und Vorschlag im Status unter 'Sprüche'); kf: Stimmen und Probefilm (21 Teile, kurzfassung [12, 14, 16], hochkant 122,4 s, quer 647,4 s; zwei Übungen mit neuem Text); Codex-Gegenlesung, danach stand geprueft. Muster-Verweis: kein passender Musterkurs vorhanden (Hinweis 'kein Verweis auf ein Muster' bleibt).",
+    "Plan e-slawisch (Integrator): fallen[0] 'stellen' (Köder 3…Lf5 nach 3.Sc3, Fehler 4.e3) ist laut Plan gesund.erfuellt:false (der Köder verliert selbst gegen 4.Db3). Ersatz im Kurs: Köder 5…b5 im Hauptweg, Fehler 6.Lxc4? bxc4 7.Da4+ (Stockfish Tiefe 24 −4,80, Läufer gegen zwei Bauern), ohne haeufig (ab 5…b5 keine Daten). kurs-pruef wird 'Falle … ohne haeufig' melden wie bei Drache. Bitte bestätigen oder anders entscheiden; Details lanes/status/kb.md 'KB.5 Schritt 5'.",
+    "Plan e-slawisch (Integrator, Hinweis): Die Hauptfolge folgt ab 5.e4 dem Geller-Gambit (linien.json slaw-v5, 55 % von n 161 auf 1400), nicht der Theorie-Hauptlinie 5.a4; 5.a4 kommt als Vertiefung D. Ab 20…Sbd5 hat Weiß einen Bauern mehr bei Stockfish 0,0 bis +0,2; der Kurs nennt das offen und endet bei 24…Dxd7."
   ],
   "questions": [],
-  "next": "KB.5 Kurs 5 e-slawisch, R1 nur Plan: im Status neuen Abschnitt 'KB.5 Schritt 5: e-slawisch – Plan und Hauptweg' nach dem Muster von 'KB.5 Schritt 4' anlegen (Quelle kurse/plan/eroeffnungen.json Eintrag e-slawisch: Seite, Hauptfolge mit Herkunft, Fallen samt gesund, Abweichungen, Partie, kern; Zahlen nur aus kurse/stufen.json, haeufig aus human.json; Hauptweg mit Werten Tiefe 22–24; Teile 1–9 (Einstieg Schock oder Frage, Fragen aus Sicht der Kursseite, kein Wort Film/App/Buch); zwei Fallen (je Seite, gesund prüfen); sechs Abzweigungen halb Weiß halb Schwarz nach Häufigkeit, mind. zwei nach Zug 8, je Stockfish Tiefe 24 bis Mehrmaterial oder >= 300 (kb-varianten8, kb-q-var1); Vertiefungen; Tafeln (höchstens zwei, erste nicht vor Minute zwei); Übungen; Merkspruch-Sachkern; Takt R2–R9). Stockfish: node /tmp/kbdr/ln.mjs 24 3 \"<Zeile>\"; jeder legale Zug: node /tmp/kbdr/allm.mjs 16 \"<Zeile>\" (fehlt /tmp/kbdr: nach Muster neu schreiben). e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort in handoff/answers/kb.md). KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
+  "next": "KB.5 e-slawisch R2: Plan steht in lanes/status/kb.md unter 'KB.5 Schritt 5' (Hauptweg bis 24…Dxd7, Teile 1–11, Fallen, sechs Abzweigungen S1–S3/W1–W3, Vertiefungen A–D, Tafeln, Übungen, Takt). Jetzt Gerüst kurse/e-slawisch.json mit Teilen 1–4 (Einstieg Ratesatz nach 6.Lxc4? bxc4 7.Da4+, q 2…c6, q 3…Sf6 mit w Lf5, q 4…dxc4 mit ok e6 und w Lg4) und Test tests/kurse-serie-e-slawisch.test.mjs nach Vorlage tests/kurse-serie-e-beschleunigter-drache.test.mjs (Liste UNFERTIG), stand:'entwurf', Werte in wert.json; ok-/w-Werte vorher mit Tiefe 24 nachrechnen (node /tmp/kbdr/ln.mjs 24 3 \"<Zeile>\"; fehlt /tmp/kbdr: nach Muster neu schreiben). Dann Spur-Gate, ready. e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort in handoff/answers/kb.md). KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
   "round": {
-    "turns": 40,
-    "minutes": 40,
+    "turns": 30,
+    "minutes": 35,
     "account": "c1"
   }
 }
