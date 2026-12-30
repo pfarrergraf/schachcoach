@@ -39,5 +39,7 @@
  "m-freibauer": {"text": "Bevor der Freibauer läuft: Wer hält ihn auf, wer ist zuerst da?", "fuer": "m-freibauer"},
  "m-spiess": {"text": "Vorne muss weichen, hinten deckt keiner – dann trifft der Spieß.", "fuer": "m-spiess"},
  "e-beschleunigter-drache": {"text": "Dame c7 und Läufer g7 gegen e5 – g5 verjagt seinen Verteidiger.", "fuer": "e-beschleunigter-drache"},
- "n-turm-siebte-reihe": {"text": "Von der Siebten sperrt dein Turm seinen König ein: Deine Bauern laufen.", "fuer": "n-turm-siebte-reihe"}
+ "n-turm-siebte-reihe": {"text": "Von der Siebten sperrt dein Turm seinen König ein: Deine Bauern laufen.", "fuer": "n-turm-siebte-reihe"},
+ "m-springervorposten": {"text": "Kein Bauer vertreibt ihn, ein Bauer stützt ihn – dann bleibt der Springer.", "fuer": "m-springervorposten"},
+ "n-laeuferspiess-turm": {"text": "Läuferschach holt den Turm, dein König deckt die Felder anderer Farbe.", "fuer": "n-laeuferspiess-turm"}
 }
