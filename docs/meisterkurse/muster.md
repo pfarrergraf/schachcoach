@@ -106,7 +106,7 @@ Zeichen: Eine Figur erfüllt mehrere Deckungsaufgaben; Matt- oder Materialdrohun
 - aufgaben: Zwei nicht gleichzeitig erfüllbare Aufgaben
 - reihenfolge: Kein Gegenschach zwischen den Drohungen
 
-Eröffnungen: e-london; e-italienisch; e-slawisch; Caro-Kann: Zweispringer.
+Eröffnungen: e-london; e-italienisch; e-slawisch; e-caro-kann.
 
 ### 4. Abzugsangriff (m-abzug)
 
@@ -456,10 +456,10 @@ Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über H
 | --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
 | ueberlastung-london | geht | e-london | Rxe4 | 7.42 | 0.26 | – | – | – |
 | ueberlastung-slawisch | geht | e-slawisch | Bxa5 | 7.53 | 0 | – | – | – |
-| ueberlastung-caro-zweispringer | geht | Caro-Kann: Zweispringer | Rxa5 | -8.45 | 0 | – | – | – |
+| ueberlastung-caro-zweispringer | geht | e-caro-kann | Rxa5 | -8.45 | 0 | – | – | – |
 | ueberlastung-italienisch | geht | e-italienisch | Qxg6 | 7.27 | 0 | – | – | – |
 | ueberlastung-london-nf4 | geht nicht | e-london | Rxe4 | -4.36 | 4.43 | aufgaben | Nh5 | Weißer Springer f4 statt e5 |
-| ueberlastung-caro-zweispringer-rf5 | geht nicht | Caro-Kann: Zweispringer | Rxa5 | 0.00 | 7.25 | reihenfolge | exd4 | Weißer Turm f5 statt f1 |
+| ueberlastung-caro-zweispringer-rf5 | geht nicht | e-caro-kann | Rxa5 | 0.00 | 7.25 | reihenfolge | exd4 | Weißer Turm f5 statt f1 |
 
 ## Noch offene Belege
 

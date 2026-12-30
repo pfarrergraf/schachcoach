@@ -2,9 +2,9 @@
 
 ## Stand
 
-MU.3: m-gabel, m-grundreihe und m-ueberlastung geliefert (Rang 1–3), zuletzt 0efa955f.
+MU.3: m-gabel, m-grundreihe und m-ueberlastung geliefert (Rang 1–3), zuletzt dieser Kopf.
 - m-ueberlastung (neu): Brettbedingung `ueberlastet(c, zug)` – ein Verteidiger deckt das Zielfeld des Schlüsselzugs und ist einziger Verteidiger eines weiteren angegriffenen Steins.
-  - geht: London Rxe4 (Bauer d5 deckt e4 und Turm c4; dxe4 Nxc4; Abstand 0,26), Slawisch Bxa5 (Turm a8 deckt a5 und c8; Rxa5 Rxc8#), Caro-Kann Zweispringer Rxa5 (Läufer c3 deckt a5 und d4; Bxa5 exd4), Italienisch Qxg6 (Bauer f7 deckt g6 und e6; fxg6 Bxe6). Werte 7,3–8,5, Tiefe 26.
+  - geht: London Rxe4 (Bauer d5 deckt e4 und Turm c4; dxe4 Nxc4; Abstand 0,26), Slawisch Bxa5 (räumt c7, Turm a8 muss a5 und c8 decken; Rxa5 Rxc8#, deshalb Nxg3 statt Rückschlag; Überschneidung mit Abzug im warum genannt), Caro-Kann Zweispringer Rxa5 (aus: e-caro-kann) (Läufer c3 deckt a5 und d4; Bxa5 exd4), Italienisch Qxg6 (Bauer f7 deckt g6 und e6; fxg6 Bxe6). Werte 7,3–8,5, Tiefe 26.
   - gehtNicht: London Springer f4 statt e5 (aufgaben: c4 nicht angegriffen; Verlust 4,43, besser Nh5), Caro-Kann Turm f5 statt f1 (reihenfolge: Überlastung steht am Brett, doch Rxe5+ kommt dazwischen; Verlust 7,25, besser exd4).
 - Suchwerkzeuge unter `$HOME/.local/share/schachcoach/kurse/muster/mu3/`: ueber.mjs (Theorielinien + Selbstspiel, Cache `ueber/spiele.json` mit 81 verlängerten Partien – für Abzug/Ablenkung wiederverwenden), ueber-echt.mjs (dynamischer Filter: Rücknahme des Verteidigers, dann schlägt der Angreifer den zweiten Stein), ueber-paar.mjs (Einzelstein-Partner, klassifiziert aufgaben/reihenfolge). Ältere Vorlagen opfer.mjs, luft.mjs.
 
