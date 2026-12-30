@@ -55,8 +55,13 @@ test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Tex
    assert.equal(await js("document.querySelector('#phase').textContent"),'Was spielst du? · '+(frage.fen.split(' ')[1]==='w'?'Weiß':'Schwarz')+' am Zug');
    assert.equal(await js("document.querySelectorAll('#board svg path').length"),0);
    assert.equal(await js("document.querySelector('#pause i').style.width"),'50%');
+   // KF.7: Bei offener Frage keine Bewertungsleiste, das Brett bleibt an seinem Platz; mit der Auflösung kommt sie wieder.
+   const brettVorher=await js("document.querySelector('#board').getBoundingClientRect().left");
+   assert.equal(await js("getComputedStyle(document.querySelector('#wert')).visibility"),'hidden');
    await js(`bild(${JSON.stringify(antwort)})`);
    assert.equal(await js("document.querySelectorAll('#board svg path').length"),b.a.length);
+   assert.equal(await js("getComputedStyle(document.querySelector('#wert')).visibility"),'visible');
+   assert.equal(await js("document.querySelector('#board').getBoundingClientRect().left"),brettVorher);
    // Der Wächter muss echten Überlauf erkennen, nicht nur gute Bilder bestätigen.
    assert.ok((await js("document.querySelector('#text').textContent='Wort '.repeat(4000);pruefe()" )).some(f=>f.includes('läuft über')));
    await assert.rejects(()=>js(`bild(${JSON.stringify({...b,text:'Wort '.repeat(4000)})})`),/Text passt nicht/);
@@ -66,15 +71,18 @@ test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Tex
    const voll=kern.find(x=>x.statTafel);
    const tafeln={stat:voll,
     stat7:{...voll,text:'Schau auf die Zahlen: Je stärker die Spieler, desto seltener kommt b6, und die Großmeister spielen fast immer h6 oder nehmen auf d4.',
-     statTafel:['1400','1600','1800','2000','2200','2500+','Großmeister'].map((stufe,i)=>({stufe,partien:(9000-i*1200)+' Partien',zuege:'Sxd4 31 % · cxd4 22 % · h6 12 %'}))},falle:kern.find(x=>x.marke&&!x.statTafel&&x.zug&&x.text),vertiefung:kern.find(x=>x.tafel==='vertiefung'),merkspruch:kern.find(x=>x.tafel==='merkspruch')};
+     statTafel:['1400','1600','1800','2000','2200','2500+','Großmeister'].map((stufe,i)=>({stufe,herkunft:i<6?'Lichess online':'am Brett',partien:i<5?190612-i*1200:9301405,zuege:['Sxd4','cxd4','0-0-0'].map((z,j)=>({zug:z+' '+(31-j*9)+' %',punkte:'punktet '+(52+j)+' %'}))}))},falle:kern.find(x=>x.marke&&!x.statTafel&&x.zug&&x.text),vertiefung:kern.find(x=>x.tafel==='vertiefung'),merkspruch:kern.find(x=>x.tafel==='merkspruch')};
    for(const [name,szene]of Object.entries(tafeln)){
     assert.ok(szene,name+' fehlt im Kern');
     await js(`bild(${JSON.stringify(szene)})`);assert.deepEqual(await js('pruefe()'),[],format+' '+name);
     const sicht=await js(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect();return {tafel:!q('#tafel').hidden,zeilen:q('#tafel').querySelectorAll('b').length,
      marke:q('#marke').hidden?'':q('#marke').textContent,schluss:!q('#schluss').hidden,spruch:q('#spruch').textContent,phase:q('#phase').textContent,muster:q('#muster').textContent,
-     unterBrett:r('#tafel').top>=r('#board').bottom-.5,rechts:r('#tafel').left>=r('#board').right,schrift:parseFloat(getComputedStyle(q('#tafel')).fontSize)}})()`);
+     unterBrett:r('#tafel').top>=r('#board').bottom-.5,rechts:r('#tafel').left>=r('#board').right,schrift:parseFloat(getComputedStyle(q('#tafel')).fontSize),
+     luecke:r('#tafel').top-r('#text').bottom,herkunft:[...q('#tafel').querySelectorAll('span')].map(e=>e.textContent)}})()`);
     assert.equal(sicht.tafel,name.startsWith('stat'));assert.equal(sicht.schluss,name==='merkspruch');
-    if(name.startsWith('stat')){assert.equal(sicht.zeilen,szene.statTafel.length);assert.ok(sicht.schrift>=27);assert.ok(format==='hoch'?sicht.unterBrett:sicht.rechts)}
+    if(name.startsWith('stat')){assert.equal(sicht.zeilen,szene.statTafel.length);assert.ok(sicht.schrift>=27);assert.ok(format==='hoch'?sicht.unterBrett:sicht.rechts)
+     // Jede Zeile nennt ihre Herkunft; quer steht die Tafel direkt unter dem Satz (kein leeres Drittel dazwischen).
+     assert.ok(sicht.herkunft.every((h,i)=>h.startsWith(szene.statTafel[i].herkunft)));if(format==='quer')assert.ok(sicht.luecke<=40,'Lücke '+sicht.luecke)}
     if(name!=='vertiefung'&&name!=='merkspruch')assert.equal(sicht.marke,'Falle · Weiß stellt sie');
     if(name==='vertiefung')assert.equal(sicht.phase,'Vertiefung');
     if(name==='merkspruch'){assert.equal(sicht.spruch,szene.text);
