@@ -1,6 +1,6 @@
 {
  "lane": "ku",
- "ready": "a156b2fa",
+ "ready": "8860336c",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -41,10 +41,10 @@
   "tools/stimme.mjs (Ton-Spur st, 2 Zeilen): je Musterkurs den gefüllten Satz einsammeln: import {KOMMT_IN} from '../kurse-lauf.js' und {inVerweise, aufzaehlen, planNamen} from '../kurse.js'; const L=inVerweise(C, json('kurse/index.json'), planNamen(json('linien.json'), json('kurse/plan/muster.json'), json('kurse/plan/eroeffnungen.json'))); if(L.length) kurs('kurs-'+C.id, KOMMT_IN.replace('{t}', aufzaehlen(L.map(x=>x.titel)))). Die Vorlage steht bewusst nicht in SAETZE (kein STUMM-Eintrag nötig). TASKS.md Schnittstelle (1 Zeile): kurse.js inVerweise(K,index,namen), aufzaehlen(titel); planNamen liest auch linien.json systeme; kurse-lauf.js KOMMT_IN."
  ],
  "questions": [],
- "next": "Merkspruch und Index für n-turm-abschneiden (ke) in a156b2fa; Spur-Gate grün (2075 Tests, 0 fail; check ok), ready. Nächste Runde: Prüfskript (je kurse/[emn]-*.json ohne .wert.json: id als Schlüssel in kurse/merksprueche.json, id in kurse/index.json), dann node tools/kurs-pruef.mjs alle --index und git diff kurse/index.json; bei neuen Kursen Sachkern in lanes/status/ke.md, ka.md bzw. kb.md (Haupt-Checkout /mnt/c/ai/Schachcoach) lesen, Spruch eintragen (kurz, sachlich wahr, höchstens zwölf Wörter, kein Anfang wie ein vorhandener Spruch, eindeutig wessen König gemeint ist, fuer=<id>), erst committen, dann Gate, ready. Neue Einträge in handoff/answers/ku.md nach 10:12 (ku-ton8) prüfen. Ist nichts offen: Beiblatt unverändert lassen und aufhören.",
+ "next": "Merkspruch und Index für m-freibauer (ka) in 8860336c; Spur-Gate grün (2076 Tests, 0 fail; check ok), ready. Nächste Runde: Prüfskript (je kurse/[emn]-*.json ohne .wert.json: id als Schlüssel in kurse/merksprueche.json, id in kurse/index.json), dann node tools/kurs-pruef.mjs alle --index und git diff kurse/index.json; bei neuen Kursen Sachkern in lanes/status/ke.md, ka.md bzw. kb.md (Haupt-Checkout /mnt/c/ai/Schachcoach) lesen, Spruch eintragen (kurz, sachlich wahr, höchstens zwölf Wörter, kein Anfang wie ein vorhandener Spruch, eindeutig wessen König gemeint ist, fuer=<id>), erst committen, dann Gate, ready. Neue Einträge in handoff/answers/ku.md nach 10:12 (ku-ton8) prüfen. Ist nichts offen: Beiblatt unverändert lassen und aufhören.",
  "round": {
-  "turns": 12,
-  "minutes": 12,
-  "account": "c3"
+  "turns": 8,
+  "minutes": 8,
+  "account": "c1"
  }
 }
