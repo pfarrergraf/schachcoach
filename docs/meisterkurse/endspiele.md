@@ -12,8 +12,8 @@ Der achtsteinige Bauerndurchbruch ist mit Stockfish Tiefe 30 berechnet.
 Die übrigen 86 Ziele bleiben Auswahlvorgaben (`pruefung: "offen"`), auch bei
 übernommenen Stellungen. Historische Angaben in endspiele.js ersetzen
 keinen reproduzierbaren Beleg in KN.2.
-Tablebase-Abfragen für die Piloten (eindeutige Stellungen im Cache): **594**
-(479 bis zum ersten Pilotstand, 115 neue für Lehrfolge, Fehlzüge, Widerlegungen und die Fehlersuche
+Tablebase-Abfragen für die Piloten (eindeutige Stellungen im Cache): **626**
+(479 bis zum ersten Pilotstand, 32 für die Mattfolgen nach der Umwandlung, 115 neue für Lehrfolge, Fehlzüge, Widerlegungen und die Fehlersuche
 am 30.12.). Wiederholungen lesen den Cache; zusätzliche HTTP-Aufrufe wegen
 Drosselung sind darin nicht enthalten.
 
@@ -168,6 +168,12 @@ und ohne Ablage; der tiefe Test vergleicht jede Linie, jede Alternative, den
 Baum und jeden Fehlzug mit den Tabellen in der Ablage und wird übersprungen,
 wenn sie fehlt. `node tools/kurs-tb.mjs --pilot --offline` erzeugt Ablage und
 Einträge aus dem Cache neu; das Ergebnis ist byteweise gleich.
+Bis zum Matt: Gewinnendspiele, deren Lehrfolge mit der Umwandlung endet, laufen
+in `bisMatt` weiter bis zum Matt (Lernender: kürzestes Matt laut DTM, bei
+Gleichstand alphabetisch; Gegner: längste Abwehr). Jede Stellung dieser Folge
+samt aller Kinder liegt in der Ablage; `auch` und `baum` decken sie nicht ab,
+damit der Eintrag klein bleibt. Schlüsselfelder: 15.e8=D Kd3 … 23.Db1# (16
+Halbzüge), Lucena: 9.b8=D Kf5 … 17.De2# (16 Halbzüge).
 Die Kategorien der Zugliste gelten jeweils für die danach ziehende Seite.
 DTZ/DTM sind vorzeichenbehaftet aus Sicht der Zugseite, `urteil.tb` bezeichnet
 das Zielergebnis der Lernseite. Ein fehlender DTM bleibt `null`.
@@ -239,8 +245,8 @@ nur den unten beschriebenen Engine-Nachweis, keinen vollständigen Übungsbaum.
 | Pilot | Halbzüge | Abschluss | Stellungen | Alternative Lernzüge | DTZ / DTM am Start |
 | --- | ---: | --- | ---: | ---: | --- |
 | n-turmmatt | 29 | matt | 252 | 227 | 27 / 27 |
-| n-schluesselfelder | 29 | umwandlung | 83 | 46 | 13 / 45 |
-| n-lucena | 17 (zäh 19) | umwandlung | 191 | 155 | 15 / 41 |
+| n-schluesselfelder | 29 (+16 bis Matt) | umwandlung, dann matt | 99 | 46 | 13 / 45 |
+| n-lucena | 17 (zäh 19, +16 bis Matt) | umwandlung, dann matt | 207 | 155 | 15 / 41 |
 
 
 ## KN.5a: Bauerndurchbruch mit acht Steinen

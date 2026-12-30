@@ -132,15 +132,21 @@ export async function pilot(e,tb){
  if(ergebnis!==(e.ziel==='gewinn'?1:0))throw Error(`${e.id}: Ziel stimmt nicht mit Tablebase überein`);
  // Eine Linie: vorgegebene Züge zuerst, danach eigene Züge nach Plan bzw.
  // kürzestem Gewinn und Gegenzüge mit der zähesten Verteidigung.
+ // Mit `bisMatt` läuft die Linie nach der Umwandlung weiter bis zum Matt
+ // (kürzestes Matt gegen die längste Abwehr); diese Stellungen landen nur in
+ // der Ablage, nicht in auch/baum des Repos.
  const linie=async vorgabe=>{
-  const c=new Chess(e.fen),folge=[];let eigene=0,ende;
-  for(let ply=0;ply<160;ply++){
+  const c=new Chess(e.fen),folge=[];let eigene=0,ende,umw;
+  for(let ply=0;ply<240;ply++){
    const d=await lade(c.fen());
    if(c.isCheckmate()){ende='matt';break;}
-   if(ply&&folge.at(-1).includes('=')&&fuer(d,c)===1){ende='umwandlung';break;}
+   if(umw===undefined&&ply&&folge.at(-1).includes('=')&&fuer(d,c)===1){
+    umw=ply;if(!vorgabe.bisMatt){ende='umwandlung';break;}
+   }
    if(c.isGameOver())throw Error(`${e.id}: unerwartetes Remis`);
    const key=epd(c.fen()),z=gegenwehr(d);let m;
-   if(c.turn()===e.seite){
+   if(umw!==undefined)m=c.turn()===e.seite?besterLernzug(d):z[0];
+   else if(c.turn()===e.seite){
     m=vorgabe.lehre?.[ply]!==undefined?beste(d).find(x=>x.san===vorgabe.lehre[ply]):besterLernzug(d,vorgabe.plan?.[eigene]);
     if(!m)throw Error(`${e.id}: Lehrzug ${vorgabe.lehre[ply]} hält das Ziel nicht`);
     eigene++;
@@ -159,9 +165,10 @@ export async function pilot(e,tb){
    c.move(m.san);folge.push(m.san);
   }
   if(!ende)throw Error(`${e.id}: Folge endet nicht`);
+  if(umw!==undefined&&vorgabe.bisMatt)return {folge:folge.slice(0,umw),ende:'umwandlung',bisMatt:folge.slice(umw)};
   return {folge,ende};
  };
- const haupt=await linie(cfg.lehre?{lehre:cfg.lehre}:{plan:cfg.plan});
+ const haupt=await linie({...(cfg.lehre?{lehre:cfg.lehre}:{plan:cfg.plan}),bisMatt:e.ziel==='gewinn'});
  const zaeh=cfg.lehre?(await linie({plan:cfg.plan})).folge:undefined;
  const fehler=[];
  for(const f of cfg.fehler){
@@ -183,7 +190,7 @@ export async function pilot(e,tb){
  const {stellungen:_,...rest}=e;
  const eintrag={...rest,stufe:cfg.stufe,muster:e.muster??[],pruefung:'tablebase',
   urteil:{tb:ergebnis===1?'win':'draw',dtz:start.dtz,dtm:start.dtm,sicht:'am-zug',quelle:stellungen[epd(e.fen)].quelle},
-  plan:cfg.plan,folge:haupt.folge,ende:haupt.ende,...(zaeh?{zaeh}:{}),auch,baum,fehler};
+  plan:cfg.plan,folge:haupt.folge,ende:haupt.ende,...(haupt.bisMatt?{bisMatt:haupt.bisMatt}:{}),...(zaeh?{zaeh}:{}),auch,baum,fehler};
  return {eintrag,stellungen};
 }
 
@@ -257,7 +264,7 @@ async function main(){
   // Ein fertiger Pilot bleibt auch bei späterem Netzabbruch erhalten.
   const tmp=new URL('kurse/plan/endspiele.json.tmp',ROOT);
   await fs.writeFile(tmp,JSON.stringify(liste,null,2)+'\n');await fs.rename(tmp,ziel);
-  console.log(`${id}: ${eintrag.folge.length} Halbzüge${eintrag.zaeh?`, zäh ${eintrag.zaeh.length}`:''}, ${Object.keys(stellungen).length} Belege, ${JSON.stringify(eintrag).length} Bytes`);
+  console.log(`${id}: ${eintrag.folge.length} Halbzüge${eintrag.bisMatt?`, bis Matt +${eintrag.bisMatt.length}`:''}${eintrag.zaeh?`, zäh ${eintrag.zaeh.length}`:''}, ${Object.keys(stellungen).length} Belege, ${JSON.stringify(eintrag).length} Bytes`);
  }
  console.log(`Neue Tablebase-Abfragen: ${tb.abfragen}; Cache: ${tb.cache}`);
 }

@@ -117,6 +117,11 @@ for(const id of PILOTEN)test(`KN.3 ${id}: Folge, Baum und Fehler legal und volls
   if(name==='zaeh'||e.ende==='matt'&&name==='folge')assert.ok(e.ende!=='matt'||c.isCheckmate());
   if(e.ende==='umwandlung')assert.match(folge.at(-1),/=/);
  }
+ // Gewinnendspiele laufen nach der Umwandlung in der Ablage bis zum Matt weiter.
+ if(e.ziel==='gewinn'&&e.ende!=='matt'){
+  const c=new Chess(e.fen);for(const san of [...e.folge,...e.bisMatt])c.move(san);
+  assert.ok(c.isCheckmate(),`${id}: bisMatt endet nicht matt`);assert.ok(e.bisMatt.length<=40);
+ }else assert.equal(e.bisMatt,undefined);
  assert.ok(e.fehler.length>=2&&e.fehler.length<=3,'zwei bis drei Fehler');
  for(const f of e.fehler){
   const a=new Chess(f.fen);assert.equal(a.turn(),e.seite);assert.ok(['loss','draw'].includes(f.tb));
@@ -177,6 +182,17 @@ for(const id of PILOTEN)test(`KN.2/3 ${id}: Urteile gegen die Tablebase-Ablage`,
   }
   const ende=belegt(c.fen());
   if(e.ende==='umwandlung')assert.equal(wert(ende.tb)*(c.turn()===e.seite?1:-1),1);
+ }
+ if(e.bisMatt){
+  // Nach der Umwandlung: kürzestes Matt gegen die längste Abwehr, jede Stellung belegt.
+  const c=new Chess(e.fen);for(const san of e.folge)c.move(san);
+  for(const san of e.bisMatt){
+   const s=belegt(c.fen()),d=daten(s);
+   if(c.turn()===e.seite){const z=beste(d),k=Math.min(...z.map(m=>Math.abs(m.dtm)));assert.equal(Math.abs(z.find(m=>m.san===san)?.dtm),k,san);}
+   else assert.ok(gegenwehr(d).some(m=>m.san===san),san);
+   c.move(san);
+  }
+  assert.ok(c.isCheckmate());belegt(c.fen());
  }
  for(const f of e.fehler){
   const a=new Chess(f.fen),d=belegt(a.fen()),z=d.zuege.find(m=>m.san===f.m);
