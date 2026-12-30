@@ -288,7 +288,20 @@ bitten, die Zeitgrenze lastfester zu machen (be.test.mjs gehört nicht ke).
 
 ## Nächster Schritt
 
-n-turm-siebte-reihe ist bereit (Runde 55). Nächste Scheibe: nächster Kurs nach Rang aus kurse/plan/endspiele.json, für den eine KN.6-Ablage unter ~/.local/share/schachcoach/kurse/tb/serie/ liegt und noch kein kurse/<id>.json existiert (Absicht/Hoffnung vorher notieren). n-turm-spiess und n-turm-bauer warten für die Matt-Vertiefung auf KU/KN (wiring Runde 53); keine halbe Textscheibe. Neue Lesebefunde gehen vor neuen Kursen. Keine Live-Aufrufe.
+n-laeuferspiess-turm ist bereit (Runde 57). Nächste Scheibe: n-randbauer (Rang 26; Ablage serie/n-randbauer.f9a39319.json liegt; vorher prüfen, ob Serie A ihn schon plant oder kurse/n-randbauer.json existiert), sonst n-vierte-reihe-opposition (28), n-ferne-opposition (29), n-dame-spiess (32). Absicht/Hoffnung vorher notieren. n-turm-spiess und n-turm-bauer warten für die Matt-Vertiefung auf KU/KN (wiring Runde 53). Neue Lesebefunde gehen vor neuen Kursen. Keine Live-Aufrufe.
+
+## Runde 57 · n-laeuferspiess-turm (Rang 22) aus der KN.6-Ablage (30.12., Konto c1)
+
+- Vorher notiert: Absicht des Schülers: König und Turm stehen auf derselben Diagonale; mit Schach vom Läufer (Spieß) muss der König weichen, dann fällt der Turm. Danach führen Läufer und König den c-Bauern: Der Läufer läuft auf dunklen Feldern, der Bauer muss über die hellen Felder c6 und c8, dort hilft nur der König. Am Schluss ein Wartezug des Läufers statt eines Königszugs, der Patt setzen würde. Hoffnung des Gegners: Weiß gibt kein Schach (Kf4 Rh1, der Turm entkommt; Ba3?? Rh3+ und der Läufer fällt), später den Bauern auf einem hellen Feld schlagen oder in der Ecke Patt erreichen.
+- Kurs aus `serie/n-laeuferspiess-turm.256992ab.json` (über `serieDatei`, keine Live-Aufrufe): fünf Teile, drei Kartenfragen. Frage 1 Start: nur Bb2+ gewinnt (muster m-spiess); w Kf4 mit KN.6-Widerlegung (Rh1 greift den Läufer c1 an) und Ba3 (verliert: Rh3+, danach Rxa3, mit chess.js geprüft); „sonst“ remis. Frage 2 nach Kc7 (Stellung 14): König d5 deckt das helle Feld c6, als einziger schnellster Zug (dtm 18, alle anderen Gewinnzüge ≥ 20); w c6 mit Kxc6 (danach zu wenig Material); „gewinnt noch, aber langsamer“. Frage 3 in der Ecke (Stellung 28): Wartezug des Läufers; Bc5 plus ok Bd4, Be3, Bf2, Bg1 = genau alle Züge mit dtm 4; w Kc7 und Kc8 (Patt); übrige Züge gewinnen langsamer. Keine Frage an Bxh8 (zu leicht) und an Stellung 10 (sieben Gewinnzüge).
+- Hauptfilm = die ganze Folge (33 Halbzüge) bis c8=Q#; kein bisMatt im Plan, also kein Teil „Bis zum Matt“, „Was du mitnimmst“ steht zuletzt. Kurzfassung [1,4,5]. Übung ziel umwandlung, Baum unverändert aus der Ablage (207 Stellungen). 40 Werte aus derselben T-Map wie `tb()`.
+- Test: IDS um n-laeuferspiess-turm ergänzt, dazu ein eigener Test (jede Königsantwort auf das Schach verliert den Turm, nach Kf4 Rh1 hängt c1 und der Turm steht sicher, nach Ba3 Rh3+ fällt der Läufer immer, dunkler Läufer und helle Felder c6/c8, König d5 deckt c6, c6 Kxc6 bringt zu wenig Material, Kc7/Kc8 Patt, Wartezüge lassen nur Kb8 und bewachen a7, Matt am Ende, Gewinnlisten gegen die Ablage).
+- Kursprüfung: gut (37 Schritte, 3 Fragen, Hinweis nur Merkspruch). Spur-Gate: `node --test tests/*.test.mjs` 2119/2119 grün, 0 Skips; `node tools/check.mjs` grün (144 Lektionen, 3 Hinweise).
+- Nachbesserung nach Gegenlesen (eigener Commit): vier Sätze mit falscher Geometrie berichtigt (König c4 steht hinter dem Bauern, nicht daneben; nach c4 kommt der König nicht heran, weil der Läufer c5 und der Bauer d5 bewacht; „sonst“ bei Frage 2 nennt d5, denn König b5 deckt c6 auch, ist aber langsamer; Weg des Königs über c5 und d6 nach d7). Gate danach erneut 2119/2119, 0 Skips; check grün.
+
+### Sprüche · Runde 57
+
+n-laeuferspiess-turm: Sachkern: Stehen König und Turm hintereinander auf einer Diagonale, gewinnt ein Läuferschach den Turm; danach hilft der König dem Bauern auf den Feldern, die der Läufer nicht erreicht. Vorschlag: Schach dem König, der Turm dahinter fällt.
 
 ## Runde 55 · n-turm-siebte-reihe (Rang 19) aus der KN.6-Ablage (30.12., Konto c1)
 
