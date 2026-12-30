@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 34 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-freibauer, m-spiess, m-f7-f2, m-hinlenkung, m-springervorposten, m-doppelschach, m-dauerschach, m-fesselung-e-linie, m-zugzwang.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-freibauer, m-spiess, m-f7-f2, m-hinlenkung, m-springervorposten, m-doppelschach, m-dauerschach, m-fesselung-e-linie, m-turm-siebte, m-zugzwang.
 
 ## Rechnung und Grenzen
 
@@ -238,10 +238,10 @@ Eröffnungen: e-russisch; e-philidor; e-vierspringer.
 
 Zeichen: Offene Einbruchslinie; Bauern auf der vorletzten Reihe oder abgeschnittener König.
 
-- einbruch: Turm sicher auf der siebten beziehungsweise zweiten Reihe
-- aktivitaet: Ziele vorhanden; gegnerisches Gegenspiel geprüft
+- einbruch: Einbruchsfeld sicher: Kein Schlagabtausch auf dem Feld gewinnt den Turm
+- aktivitaet: Ziele auf der Reihe, und der Gegner hat kein schnelleres Gegenspiel wie Schach oder Abzug
 
-Eröffnungen: e-slawisch; e-caro-kann; e-spanisch.
+Eröffnungen: e-caro-kann; e-spanisch; e-italienisch.
 
 ### 18. Königsangriff bei ungleichen Rochaden (m-ungleiche-rochaden)
 
@@ -723,6 +723,19 @@ Beim erneuten `--rechnen3` werden die Tablebase-Belege aus der vorhandenen JSON 
 | fessel-philidor | geht | e-philidor | Bf5 | -2.85 | 0 | – | – | – |
 | fessel-russisch-be6 | geht nicht | e-russisch | d4 | 0.04 | 4.05 | bindung | Ng5 | Schwarzer Läufer e6 statt g4. |
 | fessel-philidor-f3 | geht nicht | e-philidor | Bf5 | 5.13 | 5.13 | druck | d5 | Weißer Bauer f3 statt f4. |
+
+### 17. Turm auf der siebten Reihe (m-turm-siebte)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| turm-caro | geht | e-caro-kann | Rxb7 | 3.57 | 0 | – | – | – |
+| turm-caro-laeufer | geht | e-caro-kann | Re7 | 4.72 | 0 | – | – | – |
+| turm-spanisch | geht | e-spanisch | Rd7 | 4.53 | 0 | – | – | – |
+| turm-spanisch-doppel | geht | e-spanisch | Ree7 | 7.76 | 0 | – | – | – |
+| turm-italienisch | geht | e-italienisch | Rd7+ | 3.70 | 0 | – | – | – |
+| turm-italienisch-schwarz | geht | e-italienisch | Re2 | -5.85 | 0 | – | – | – |
+| turm-italienisch-e1 | geht nicht | e-italienisch | Rd7+ | -8.16 | 9.67 | einbruch | Kh1 | Weißer Turm e1 statt d4. |
+| turm-caro-laeufer-d3 | geht nicht | e-caro-kann | Re7 | -5.59 | 5.59 | aktivitaet | d5 | Weißer Läufer d3 statt f3. |
 
 ### 31. Zugzwang (m-zugzwang)
 
