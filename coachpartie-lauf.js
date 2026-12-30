@@ -1,6 +1,6 @@
 // Coach-Partie auf dem Bildschirm (TASKS.md, Abschnitt CO.2): Ablauf der Runde aus coachpartie.js. Bekommt wie baum.js baumSparring
 // alles übergeben, ctx = {B (Brett), say, ask, acts, input, choose, pause, alive, bar?, de, talk?, hint?, begleite?(farbe, sans) ->
-// [{t, cls, v?}]}. Erklärungen laufen nur über say (damit die Vorführung auf dem Brett, Spur zg, von selbst greift); keine eigene
+// [{t, cls, v?}], fragen?, vorschlag?, rede? (DL.4: 'voll'|'kurz'|'fehler', bei jedem Zug gelesen)}. Erklärungen laufen nur über say (damit die Vorführung auf dem Brett, Spur zg, von selbst greift); keine eigene
 // Rechnung: rechne, spiele, wert, vorrat, name stehen in den Quellen (siehe coachpartie.js runde). Beschreibung: docs/coachpartie.md.
 import {Chess} from './chess.js';
 import * as Co from './coachpartie.js';
@@ -15,6 +15,9 @@ const DEIN_ZUG='Dein Zug?';
 const KLASSE={bester:'good',gleich:'good',spielbar:'',ungenau:'trap',fehler:'trap'};
 const zugVon=(fen,san)=>{try{return new Chess(fen).move(san)}catch{return null}};
 // letzter Zug auf dem Brett, auch der letzte des Startwegs (Lektion, Falle)
+// DL.4: der erste Satz eines Urteils (der Kopf aus Co.FEST); ein Satz endet vor einem großen Anfang oder einem Zug („dxe5 schlägt …“,
+// das kennt zeigen.js saetze nicht), nicht nach einer nackten Zahl
+const ersterSatz=t=>t.match(/^.*?(?<!(?:^|[\s(])\d+)[.!?](?=\s+(?:[„"(…]|\p{Lu}|[a-h](?:x[a-h])?[1-8](?![\p{L}\d])))/u)?.[0]??t;
 const letzter=s=>{const h=s.hist.at(-1);if(h)return zugVon(h.fen,h.san);if(!s.vor?.length)return null;const c=new Chess;let m=null;for(const z of s.vor)m=c.move(z);return m};
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // de (explain.js) wandelt Figuren nur nach Anfang, Leerzeichen, Punkt oder Klammer; „…Nf6“ (Züge von Schwarz) darum stückweise
@@ -170,8 +173,13 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
    ask('');const r=await s.antworte(m.san);alive();const u=r.urteil;
    // das Urteil jeder Antwort genau einmal; zeigt der Coach nach dem zweiten Versuch den Zug, nicht denselben Satz noch einmal
    // nach einem Fehlversuch an der Stelle alles, sonst ohne die schon gesagten Gründe guter Züge
-   const st=Co.satz(u,v>0?null:bekannt);if(!(r.aktion=='zeigen'&&u.satz==gesagt))sag(st,KLASSE[u.stufe]??'');gesagt=u.satz;
-   if(u.stufe=='bester'||u.stufe=='gleich')for(const g of u.gruende)bekannt.add(g.text);
+   // DL.4 Wie viel der Coach redet (ctx.rede, Blatt „Coach fragen“): nur ein Zug, der einfach steht (weiter), wird gekürzt; Fehler, Zeigen,
+   // Abwägung und Wahl immer ganz. kurz: nur der erste Satz des Urteils; fehler: bester/gleich ohne Satz, ein Häkchen am Feld, sofort weiter
+   // (Fallen-Notizen sagt er trotzdem), spielbar wie kurz. Gründe gelten erst als bekannt, wenn sie ganz gesagt sind.
+   const rede=r.aktion=='weiter'&&!['ungenau','fehler'].includes(u.stufe)?ctx.rede?.()||'voll':'voll',gut=u.stufe=='bester'||u.stufe=='gleich';
+   const still=rede=='fehler'&&gut&&!r.hinweise?.length,ganz=Co.satz(u,v>0?null:bekannt),st=still?null:rede=='voll'?ganz:ersterSatz(ganz);
+   if(st&&!(r.aktion=='zeigen'&&u.satz==gesagt))sag(st,KLASSE[u.stufe]??'');gesagt=u.satz;
+   if(gut&&st==ganz)for(const g of u.gruende)bekannt.add(g.text);
    if(r.aktion=='nochmal'){
     // die Folge auf dem Brett (der eigene Zug steht schon), dazu nur, was die Kurzfassung noch nicht gesagt hat
     // CO.9 (d): jeder Zug der Folge mit seinem Satz, dann was der eigene Zug übersehen hat
@@ -188,6 +196,7 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
    if(r.aktion=='wahl'){const w=await choose([[Co.WAHL.meine,'meine'],[r.falle?Co.WAHL.falle:Co.WAHL.haupt,'haupt',1]],'paar');alive();const z=s.waehle(w);Br.set(s.fen,{side,last:letzter(s)});
     for(const t of z.hinweise||[])sag(t);if(zeile)await vonSelbst(z.hinweise||[]);break}
    Br.set(s.fen,{side,last:letzter(s)});
+   if(still){Br.badge?.(letzter(s)?.to,'✓','good');if(zeile){offen=stelle();zeigeOffen()}break}
    const zs=r.aktion=='zeigen'?Co.fuell(Co.FEST.zeigen,{best:r.zug}):null;if(zs)sag(zs);
    for(const t of r.hinweise||[])sag(t);
    // DL.3: kein „Weiter“ mehr, auch nicht nach dem Zeigen; in „Selbst spielen“ wie vorher

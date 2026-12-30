@@ -1,23 +1,28 @@
 {
   "lane": "dl",
-  "ready": "6fdde39e",
-  "ready_base": "28fccd3d",
-  "done": false,
+  "ready": "cdcbe189",
+  "ready_base": "d74e7594",
+  "done": true,
   "waits_on": [
-    "Integrator: Wahl der Bedienung (Fernbedienung, Ein Knopf, Spielmodus) über handoff/answers/dl.md – blockiert DL.3–DL.6 nicht"
+    "Integrator: Wahl der Bedienung (Fernbedienung, Ein Knopf, Spielmodus) über handoff/answers/dl.md – alle Punkte DL.1–DL.6 sind erledigt; kommt die Wahl, Spur neu starten"
   ],
   "wiring": [
-    "Stimme (keine Shared File): 48 neue Sätze nach DL.1 (Liste in lanes/status/dl.md, Abschnitt 'Neue Sätze für die Stimme'); DL.2 bringt keine neuen Sätze",
-    "sw.js/FASSUNG: DL.2 (d7ea00fb, 6fdde39e) ändert index.html, style.css und app.js (Leiste unten). Damit Handys sie bekommen, beim Merge die Fassung wie üblich hochzählen (nicht DL-Grenze)",
-    "kurse-lauf.js (Kurs-Spur, nicht DL), knoepfe() Zeile 50: Zurück/Pause/Vor des Kursfilms doppeln seit DL.2 die Leiste (Mehr: Satz zurück/Pause/Satz vor; Hauptknopf 'Weiter' bei Pause; der Film meldet seine Pause schon über zgPlayer). Ohne diese drei Knöpfe passt 'Selbst spielen' in die Zeile und der Verlauf bekommt bei 412×790 rund 54 px zurück (tests/kurse-sicht.mjs probe-e-412x790-*-tafel heute rot). Etwa 1 Zeile",
-    "Hinweis Integrator: tests/zeigen-kurz.test.mjs (ZG.9) in d7ea00fb angepasst: prüfte den alten Knopf 'Überspringen' in der Kopfzeile, jetzt data-zg=\"k\" in index.html und k:zgKann",
-    "Hinweis Integrator: tests/kz3-sicht.mjs (nicht im Gate) meldet 'Start bietet die angefangene Prüfung an' auch auf dem alten Stand (echte Aufnahme ca. 2,9 s, Probe wartet 2,5 s). tests/kurse-sicht.mjs scheitert auf dem alten Stand schon bei 390×800 (zwei Knöpfe 'Weiter')"
+    "sw.js/FASSUNG: DL.3, DL.4 und DL.5 (7e79df62, a3b414dd, cdcbe189) ändern index.html, style.css, app.js, coachpartie-lauf.js. Beim Merge die Fassung wie üblich hochzählen, damit Handys es bekommen. Keine neue Datei für den Precache",
+    "docs/coachpartie.md (nicht in den DL-Grenzen): Z. 175–186 (co-q4, CO.10) und 313 beschreiben noch die Zeile der Angebote mit „Weiter“. Seit DL.3: die Fragen stehen im Blatt „Coach fragen“ (ctx.fragen), nach jedem Zug geht es von selbst weiter, Vorschlag im Verlauf nach zeigen/spielbar (ctx.vorschlag); Beschreibung in docs/zeigen.md, Abschnitt Leiste. Etwa 6 Zeilen",
+    "Hinweis Integrator: fremde Tests in 82ecfff5 angepasst (Scheine bekommen fragen, kein „Weiter“ nach Zeigen/Angebot): coachpartie-co5, coachpartie-q4, coachpartie-co10, coachpartie-lauf, coachpartie-fallenlauf, ma-einbau, st2. KNOPF.warum/andere/wenn/selbst heißen jetzt 'Warum ist der Zug gut?', 'Was hätte der Gegner noch spielen können?', 'Einen anderen Zug ausprobieren', 'Ab hier allein spielen' (nur coachpartie-lauf.js und Tests benutzen sie)",
+    "tests/st4-lauf.mjs (ST.4, im Gate über st4.test.mjs): sein Schein hat kein ctx.fragen, tippt die Fragen der Coach-Partie seit DL.3 also nicht mehr an (Gate grün). Ergänzt man fragen:l=>{if(l.length&&rng()<angebot)l[Math.floor(rng()*l.length)][1]()} in kontext(), verschiebt sich die gemeinsame Zufallsfolge und st4.test.mjs meldet 'stumm ohne Grund: sparring:weiss4: Buch endet nach Zug 5 · es steht +0,8 … Ab hier schlägt Stockfish die Züge vor.' (baum.js Sparring, nicht DL). Für ST-Spur oder Integrator",
+    "Hinweis Integrator: zgActs setzt data-voll nur noch, wenn außer dem Hauptknopf weitere Knöpfe in #acts stehen (sonst kippte bei 390 px mit dem vierten Leistenknopf die Leiste um 5 px); tests/dl-leiste.test.mjs entsprechend",
+    "TASKS.md: DL.6 steht nicht im Abschnitt DL (Auftrag kam über handoff/answers/dl.md 30.12. 10:40). Falls gewünscht als erledigten Punkt nachtragen: '- [x] DL.6 Abläufe prüfen nach einem await ihren eigenen Lauf (tools/laeufe.mjs, tests/dl-lauf.test.mjs)' – 1 Zeile",
+    "Stimme (keine Shared File): 48 neue Sätze nach DL.1 (Liste in lanes/status/dl.md, Abschnitt 'Neue Sätze für die Stimme'); DL.2, DL.3 und DL.6 bringen keine neuen Sätze (Fragen und Vorschlag sind Knöpfe ohne Stimme)",
+    "kurse-lauf.js (Kurs-Spur, nicht DL), knoepfe() Zeile 50: Zurück/Pause/Vor des Kursfilms doppeln seit DL.2 die Leiste (Mehr: Satz zurück/Pause/Satz vor; Hauptknopf 'Weiter' bei Pause). Ohne diese drei Knöpfe passt 'Selbst spielen' in die Zeile und der Verlauf bekommt bei 412×790 rund 54 px zurück. Etwa 1 Zeile",
+    "Hinweis Integrator: tests/zeigen-kurz.test.mjs (ZG) in cdcbe189 angepasst: prüfte B.onwarte wörtlich, jetzt B.onwarte=()=>{zgSpr=null;zgJ=null;zgMeld()} (DL.5: ist der Lernende dran, steht kein „Weiterspielen“)",
+    "Stimme: DL.4 und DL.5 bringen keine neuen Sätze"
   ],
   "questions": [],
-  "next": "DL.6 (Auftrag in handoff/answers/dl.md 30.12. 10:40, nicht in TASKS.md): in app.js alle Abläufe mit 'await …;alive()' nach einem await finden, eigenen Lauf festhalten (const a=alive; a()) wie pause()/kursStart; Test, der solche Stellen findet; Browserprobe je Ablauf (Zeig mir, Lektion, Coach-Partie, Meisterkurs, Taktik, Kapitel, Blickschule) mitten im Reden verlassen und anderen öffnen, mit Ton, 15 s nichts vom alten. Danach DL.3 ('Coach fragen' als Knopf in #zgl neben Ton/Tempo, Blatt von unten; dann passen die Angebote der Coach-Partie nicht mehr in die rollbare Zeile). Proben: tests/dl-leiste-sicht.mjs auf Port 9002.",
+  "next": "Nichts offen. Alle Punkte DL.1–DL.6 erledigt (DL.5: tests/dl-runde-sicht.mjs, Tipper je Runde ohne Züge vorher 2–4, nachher 0; Zahlen in lanes/status/dl.md). Kommt die Wahl der Bedienung in handoff/answers/dl.md, daraus neue Punkte machen.",
   "round": {
-    "turns": 175,
-    "minutes": 150,
-    "account": "c1"
+    "turns": 120,
+    "minutes": 105,
+    "account": "c3"
   }
 }

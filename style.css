@@ -220,7 +220,10 @@ dialog.sh .sheet{max-height:88dvh;overflow:auto;overscroll-behavior:contain;padd
    (60 px hoch): der Hauptknopf des Ablaufs (.hk, bleibt in #acts) oder „Weiterspielen“. Volle Zeile nur, wo die Wahl groß sein muss. Kopfzeile: Zurück, Titel. */
 #side{position:relative}body:not(.kind):has(#stage:not([hidden])) #voice{display:none}body:not(.kind):has(#stage:not([hidden])) header::after{content:"";flex:none;width:44px}
 #zgl{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:2px;min-height:calc(66px + env(safe-area-inset-bottom));padding:3px max(14px,env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
-#zgl>button{flex:none;min-width:48px;min-height:48px;padding:0 8px;background:none;color:var(--tint);font-weight:500;font-size:16px}#zgl>button i{width:24px;height:24px;--i:url(icons/speaker.svg)}#zgl [data-zg=ton][data-off] i{--i:url(icons/speaker-off.svg)}
+#zgl>button{flex:none;min-width:48px;min-height:48px;padding:0 8px;background:none;color:var(--tint);font-weight:500;font-size:16px}
+/* DL.5: die Zeile der kleinen Knöpfe ist immer so hoch wie der Hauptknopf (60 px); steht die Wahl in der vollen Reihe oben, rutschten sie sonst 6 px.
+   Der Hauptknopf dort (data-voll) lässt die vier kleinen Knöpfe frei: 8 + 4×48 + 3×2 + Abstand + 14 rechts = 232 px */
+body:not(.kind) #zgl>button:not([data-zg=s]){margin-block:6px}#zgl>button i{width:24px;height:24px;--i:url(icons/speaker.svg)}#zgl [data-zg=ton][data-off] i{--i:url(icons/speaker-off.svg)}
 #zgl [data-zg=m] i{-webkit-mask:none;mask:none;background:radial-gradient(circle,currentColor 2.2px,transparent 2.7px) 0 50%/8px 8px repeat-x;width:24px;height:8px}#zgl [data-zg=m][aria-expanded=true]{background:var(--tint-bg)}
 body:not(.kind) #zgl #acts{flex:1 1 0;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-height:0;margin-left:4px;padding:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}body:not(.kind) #zgl #acts::-webkit-scrollbar{display:none}
 body:not(.kind) #zgl #acts button{flex:none;min-height:48px;padding:0 12px;font-size:15px;white-space:nowrap}body:not(.kind) #zgl #acts.paar button{flex:1 1 0;white-space:normal;line-height:1.2}body:not(.kind) #zgl #acts.gross button{flex:1 1 40%;min-height:64px;font-size:20px;white-space:normal}
@@ -231,15 +234,21 @@ body:not(.kind) #zgl #acts:is(.gross,.kz-wahl,[class*=kz-w]){order:-1;flex:1 1 1
 body.kind #zgl{display:contents}body.kind #zgl>button:not([data-zg=s]),body.kind #zgm{display:none}body.kind #zgl:not([data-p])>[data-zg=s]{display:none}body.kind #zgl>[data-zg=s]{margin:0 14px calc(10px + env(safe-area-inset-bottom)) auto}
 body.kind #acts{padding:8px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));min-height:calc(66px + env(safe-area-inset-bottom))}
 #zgl #acts[data-mess] button{flex:none!important;white-space:nowrap!important;max-width:none!important}body:not(.kind) #zgl #acts[data-voll]{order:-1;flex:1 1 100%;flex-wrap:wrap;overflow:visible;margin:0 0 6px}body:not(.kind) #zgl #acts[data-voll] button:not(.hk){flex:1 1 auto}
-body:not(.kind) #zgl #acts[data-voll] button.hk{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(3px + env(safe-area-inset-bottom));max-width:calc(100% - 180px);box-shadow:none}
+body:not(.kind) #zgl #acts[data-voll] button.hk{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(3px + env(safe-area-inset-bottom));max-width:calc(100% - 232px);box-shadow:none}
 #zgm{position:absolute;z-index:2;left:max(8px,env(safe-area-inset-left));bottom:calc(100% + 4px);display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 16px);padding:6px;border-radius:14px;background:var(--card);box-shadow:0 0 0 .5px var(--sep),0 6px 20px #00000029}
 #zgm button{min-width:48px;min-height:48px;padding:0 12px;background:none;color:var(--tint);font-weight:500;font-size:16px}#zgm [data-zg=k]{background:var(--tint-bg)}
 /* DL.3 „Coach fragen“: Sprechblase neben Ton und Tempo (gesperrt, solange es nichts zu fragen gibt; Platz bleibt), Vorschlag im Verlauf als Knopf */
 #zgl [data-zg=f] i{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 4.5h15A2 2 0 0 1 21.5 6.5v9a2 2 0 0 1-2 2H11l-4.5 3.5v-3.5h-2a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'/%3E%3Cpath d='M7.5 9.5h9M7.5 13h6' stroke='%23000' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E")}
-#zgl [data-zg=f][aria-disabled=true]{opacity:.38;cursor:default}
+/* DL.4 Daumen links (S.hand, Blatt „Coach fragen“): gespiegelt, Ton, Tempo, Fragen, Mehr rechts, Hauptknopf unten links; die übrigen Knöpfe in #acts
+   behalten ihre Lesereihenfolge (rechts neben dem Hauptknopf); große Wahl (volle Reihe oben) wie rechts, der Hauptknopf bleibt dort zuletzt. Kinderzugang unverändert */
+body[data-hand-l]:not(.kind) #zgl{flex-direction:row-reverse;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+body[data-hand-l]:not(.kind) #zgl>[data-zg=s]{margin-left:0;margin-right:auto}body[data-hand-l]:not(.kind) #zgl #acts{margin-left:0;margin-right:4px}
+body[data-hand-l]:not(.kind) #zgl #acts:not(.gross,.kz-wahl,[class*=kz-w]) button.hk{order:-9;margin-left:0;margin-right:auto;right:auto;left:0;box-shadow:10px 0 8px -2px var(--bg)}
+body[data-hand-l]:not(.kind) #zgl #acts[data-voll] button.hk{right:auto;left:max(14px,env(safe-area-inset-left));box-shadow:none}
+body[data-hand-l]:not(.kind) #zgm{left:auto;right:max(8px,env(safe-area-inset-right))}
 #talk p.vs{padding:0;background:none;animation:in .25s ease-out}#talk p.vs button{min-height:48px;padding:0 16px;border-radius:24px;background:var(--tint-bg);color:var(--tint);font-size:15px;font-weight:600;text-align:left}
-@media(min-width:860px){#zgl{padding:8px 0 0;min-height:68px}#zgm{left:0}body:not(.kind) #zgl #acts[data-voll] button.hk{right:0;bottom:0}}
-@media(orientation:landscape) and (max-height:600px){#zgl{padding:6px 0 0;min-height:66px}#zgm{left:0}body:not(.kind) #zgl #acts[data-voll] button.hk{right:0;bottom:0}}
+@media(min-width:860px){#zgl{padding:8px 0 0;min-height:68px}#zgm{left:0}body:not(.kind) #zgl #acts[data-voll] button.hk{right:0;bottom:0} body[data-hand-l]:not(.kind) #zgl{padding-left:0;padding-right:0}body[data-hand-l]:not(.kind) #zgm{left:auto;right:0}body[data-hand-l]:not(.kind) #zgl #acts[data-voll] button.hk{right:auto;left:0}}
+@media(orientation:landscape) and (max-height:600px){#zgl{padding:6px 0 0;min-height:66px}#zgm{left:0}body:not(.kind) #zgl #acts[data-voll] button.hk{right:0;bottom:0} body[data-hand-l]:not(.kind) #zgl{padding-left:0;padding-right:0}body[data-hand-l]:not(.kind) #zgm{left:auto;right:0}body[data-hand-l]:not(.kind) #zgl #acts[data-voll] button.hk{right:auto;left:0}}
 /* CO.10: Angebote in einer rollbaren Zeile (Hauptknopf rechts fest), zwei Wahlknöpfe nebeneinander; „Zeig es mir“ als Zeichen, Tippfläche 44 px */
 #acts.reihe,#acts.paar{flex-wrap:nowrap;gap:6px}#acts.reihe{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}#acts.reihe::-webkit-scrollbar{display:none}
 #acts.reihe button{flex:none;min-height:44px;padding:0 12px;font-size:15px;white-space:nowrap}#acts.reihe button.p{order:9;margin-left:auto;position:sticky;right:0;box-shadow:-10px 0 8px -2px var(--bg),16px 0 0 var(--bg)}

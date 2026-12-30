@@ -51,10 +51,10 @@ test('DL.3 verpasste Chance (spielbar außerhalb des Baums): „Einen anderen Zu
  assert.deepEqual(art(ctx,'vorschlag').map(x=>x.t),[KNOPF.wenn]);assert.deepEqual(art(ctx,'weg').map(x=>x.t),[KNOPF.wenn],'mit der Stelle zurückgenommen');
  assert.ok(!art(ctx,'zeile').some(x=>x.k.includes(KNOPF.weiter)));assert.deepEqual(art(ctx,'fragen').at(-1).k,[],'am Ende nichts mehr zu fragen')});
 
-test('DL.3 Leiste: Knopf „Coach fragen“ zwischen Tempo und Mehr, gesperrt bis es etwas zu fragen gibt; Icon ohne neue Datei',()=>{
+test('DL.3 Leiste: Knopf „Coach fragen“ zwischen Tempo und Mehr (seit DL.4 nie gesperrt: das Blatt trägt auch die Einstellungen); Icon ohne neue Datei',()=>{
  const html=datei('index.html'),css=datei('style.css'),zgl=html.slice(html.indexOf('<div id="zgl">')),pos=k=>zgl.indexOf(k);
  assert.ok(pos('data-zg="t"')<pos('data-zg="f"')&&pos('data-zg="f"')<pos('data-zg="m"'),'neben Ton und Tempo');
- assert.match(zgl,/<button type="button" data-zg="f" aria-label="Coach fragen" aria-haspopup="dialog" aria-disabled="true" hidden><i><\/i><\/button>/);
+ assert.match(zgl,/<button type="button" data-zg="f" aria-label="Coach fragen" aria-haspopup="dialog" hidden><i><\/i><\/button>/);
  assert.match(css,/#zgl \[data-zg=f\] i\{--i:url\("data:image\/svg\+xml,/,'Sprechblase als data-URL: sw.js kennt keine neue Icon-Datei');
  assert.match(css,/#zgl>button\{[^}]*min-width:48px;min-height:48px/,'48 px wie die Nachbarn');
  assert.match(css,/#talk p\.vs button\{min-height:48px/,'Vorschlag im Verlauf 48 px hoch')});
@@ -64,7 +64,7 @@ test('DL.3 app.js: Fragen und Vorschlag gehören dem eigenen Lauf; start() räum
  assert.match(app,/const ctxB=\(\)=>\{const gesagt=new Set,lauf=alive;return\{[^\n]*fragen:l=>\{if\(lauf===alive\)fragen\(l\)\},vorschlag:\(t,f\)=>lauf===alive\?vorschlag\(t,f\):\(\)=>\{\}/,
   'ein verlassener Lauf zeigt nichts auf der neuen Seite');
  assert.match(app,/function start\(title,fn\)\{[^\n]*zgFr=null;zgFrMeld\(\);/);
- assert.match(app,/function zgFrMeld\(\)\{[^\n]*b\.hidden=!an;b\.ariaDisabled=String\(!\(an&&zgFr\.l\.length\)\)\}/,'steht, solange der Lauf ihn meldet; gesperrt ohne Fragen');
+ assert.match(app,/function zgFrMeld\(\)\{[^\n]*b\.hidden=zgFr\?\.a!==alive\}/,'steht, solange der Lauf ihn meldet');
  assert.match(app,/sheet\('Coach fragen',/);assert.match(app,/f:fragenSheet/);
  assert.match(app,/function fragen\(l\)\{if\(l\.length\)zgSpr=null;/,'wie Knöpfe in #acts: Weiterspielen überspringt nicht über die nächste Stelle hinaus');
  assert.match(app,/const coLauf=async f=>\{const lebt=alive;fragen\(\[\]\);const q=await/,'der Knopf steht ab dem Start, nicht erst nach dem Laden');

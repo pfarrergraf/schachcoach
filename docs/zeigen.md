@@ -183,9 +183,10 @@ Eine feste Zeile unten im Daumenbereich (DL.2), in allen geführten Abläufen di
 Musterkarten, Fehlerkarte, Taktik-Folge, Blickschule, Coach-Partie). Links stehen Ton (an/aus mit einem Tipp), Tempo und „Mehr“, dann die
 Knöpfe des Ablaufs (eine rollbare Reihe), rechts der Hauptknopf (60 px hoch). Trägt der Ablauf einen Hauptknopf (`.p` in `#acts`), steht
 er dort; sonst heißt er **Weiterspielen**, solange eine Erklärung läuft: ein Ablauf wartet in `pause()`, eine Vorführung läuft oder ist
-angehalten (dann „Weiter“). Eine gesprochene Frage, während der Lernende dran ist, zählt nicht. Ohne Aufgabe bleibt der Platz leer; kein
+angehalten (dann „Weiter“). Eine gesprochene Frage, während der Lernende dran ist, zählt nicht. Ist er dran (das Brett nimmt seinen Zug),
+steht kein „Weiterspielen“ (DL.5: es verdeckte bei 390–412 px den Tipp); ein Tipp auf die eigene Figur (Tastatur: Enter oder Leertaste auf ihr) beendet die Erklärung. Ohne Aufgabe bleibt der Platz leer; kein
 Knopf wechselt die Stelle. Passen die Knöpfe des Ablaufs nicht neben den Hauptplatz (Ende einer Lektion, Partie mit vier Knöpfen), stehen sie
-als volle Reihe darüber; der Hauptknopf bleibt unten rechts. Steht nur der Hauptknopf da, bricht seine Beschriftung um, die Zeile bleibt. Im Kinderzugang bleibt die Bühne wie vorher (Ton oben, Knopfzeile unten, keine
+als volle Reihe darüber; der Hauptknopf bleibt unten rechts (höchstens so breit, dass Ton, Tempo, Fragen und Mehr frei bleiben; sonst bricht er um), Ton, Tempo und Mehr bleiben auf ihrer Höhe (ihre Zeile ist immer 60 px hoch). Steht nur der Hauptknopf da, bricht seine Beschriftung um, die Zeile bleibt. Im Kinderzugang bleibt die Bühne wie vorher (Ton oben, Knopfzeile unten, keine
 Werkzeugzeile); dort erscheint „Weiter“ nur, wenn die Erklärung beim Verlassen der App angehalten wurde, und ein Tipp auf eine eigene Figur beendet sie. **Mehr** öffnet darüber eine zweite Reihe mit Satz zurück, Pause, Satz vor, „Das kann ich schon“ und den
 Ton-Einstellungen (Escape oder ein Tipp daneben schließt sie). Die Kopfzeile trägt auf der Bühne nur Zurück und Titel, darunter den
 Fortschritt. Die Zeile ist so hoch wie die frühere Knopfzeile: Brett und Verlauf behalten ihre Größe. Sie sitzt an einer Stelle: Alle Abläufe warten nur über `pause()`/`still()` (die Module
@@ -204,8 +205,9 @@ keine eigene Uhr hat.
 - **Pause** hält Vorführung und Ablauf an, Weiter setzt beide fort. Die Stimme verstummt, weil `voice.js` nicht anhalten kann
   (Verdrahtung beim Integrator gemeldet); danach läuft die Vorführung still im Tempo weiter.
 - **Coach fragen** (Sprechblase neben Ton und Tempo, DL.3) steht in der Coach-Partie und in den Fallen-Runden vom Start bis zum
-  Verlassen an derselben Stelle; solange es nichts zu fragen gibt (vor dem ersten Zug, während einer Antwort, im Abschluss), ist er
-  gesperrt. Er öffnet ein Blatt von unten mit ganzen Sätzen zum letzten eigenen Zug, der steht: „Warum ist der Zug gut?“, „Was hätte der
+  Verlassen an derselben Stelle und ist nie gesperrt (DL.4). Er öffnet ein Blatt von unten, oben mit ganzen Sätzen zum letzten eigenen
+  Zug, der steht (vor dem ersten Zug, während einer Antwort und im Abschluss steht dort nur „Fragen kannst du nach deinem nächsten Zug
+  stellen.“): „Warum ist der Zug gut?“, „Was hätte der
   Gegner noch spielen können?“ (nur, wenn der Gegner vorher auch anders spielen konnte; jedes Mal die nächste andere Antwort), „Einen
   anderen Zug ausprobieren“, „Ab hier allein spielen“. Ein Satz schließt das Blatt, der Coach antwortet und kehrt zum Brett von jetzt
   zurück. Die Fragen gelten bis zum nächsten eigenen Zug. Die Partie läuft nach jedem Zug ohne „Weiter“ von selbst weiter (Lesezeit
@@ -214,6 +216,16 @@ keine eigene Uhr hat.
   steht die Frage zusätzlich als einzelner Knopf im Verlauf, ohne Stimme, bis zum nächsten eigenen Zug. Wahl und Abwägung bleiben
   Entscheidungen mit eigenen Knöpfen. Ablauf: `coachpartie-lauf.js` (`spiele`, `ctx.fragen`, `ctx.vorschlag`), Knopf und Blatt: `app.js`
   (`fragen`, `fragenSheet`, `vorschlag`); ein verlassener Lauf meldet nichts mehr auf die neue Seite.
+- **Wie viel der Coach redet** (DL.4, im Blatt „Coach fragen“, gemerkt in `S.rede`, gelesen bei jedem Zug über `ctx.rede`):
+  *Ausführlich* wie bisher; *Kurz* sagt bei einem Zug, der einfach steht, nur den ersten Satz des Urteils („Das ist der Zug deines
+  Repertoires.“), die Lesezeit wird entsprechend kürzer; *Nur bei Fehlern* sagt bei bestem oder gleich gutem Zug nichts, setzt ein
+  Häkchen ans Zielfeld (`B.badge`, bis zum Gegnerzug) und spielt sofort weiter; die Fragen zu diesem Zug stehen trotzdem im Blatt.
+  Ein spielbarer Zug bekommt dort wie bei „Kurz“ den ersten Satz und seinen Vorschlag. Fehler, ungenaue Züge, das Zeigen des richtigen
+  Zugs, Abwägung und Wahl kommen immer ganz, Fallen-Notizen auch nach einem guten Zug. Gründe guter Züge zählen erst als bekannt
+  (Kurzfassung bei Wiederholung), wenn sie ganz gesagt sind. Ohne `ctx.rede` (andere Läufe) bleibt alles ausführlich.
+- **Daumen** rechts oder links (DL.4, im selben Blatt, `S.hand`, `body[data-hand-l]`, `zgHand` beim Laden): links ist die Leiste
+  gespiegelt, Ton, Tempo, Fragen und Mehr stehen rechts, der Hauptknopf unten links; die übrigen Knöpfe in `#acts` behalten ihre
+  Lesereihenfolge rechts neben ihm. `zgActs` misst den freien Platz dann links von Mehr. Kinderzugang unverändert.
 - **Tempo** 1×, 1,5×, 2× als Schalter in der Leiste und als Einstellung unter „Ton“. Es gilt für die Stimme (Abspielrate in
   `voice.js`), für die Bilder der Vorführung und für die Wartezeiten der Abläufe. Ältere Werte (0,8×, 1,25×) gehen beim
   nächsten Schalten in die Reihe über.

@@ -117,7 +117,7 @@ test('ZG.9 „Das kann ich schon“ nur in derselben Übung; „Überspringen“
  L.zgKann();L.zgSkip();assert.equal(L.zust().zgBis,false,'Überspringen hebt das Halten bei Neuem auf');
  // Knopf in der ZG.8-Leiste (seit DL.2 unten unter „Mehr“; „Überspringen“ heißt dort „Weiterspielen“), sichtbar nur mit einer Erklärung dieser Übung; der Zug des Lernenden beendet ihn
  assert.match(fs.readFileSync(new URL('../index.html',import.meta.url),'utf8'),/data-zg="k" hidden>Das kann ich schon</);assert.match(app,/k:zgKann/);assert.match(app,/else zgSkip\(\)\}/);
- assert.match(app,/querySelector\('\[data-zg=k\]'\)\.hidden=!\(zgJ&&zgJ\.a===alive\)/);assert.match(app,/B\.onwarte=\(\)=>\{zgSpr=null;zgJ=null\}/)});
+ assert.match(app,/querySelector\('\[data-zg=k\]'\)\.hidden=!\(zgJ&&zgJ\.a===alive\)/);assert.match(app,/B\.onwarte=\(\)=>\{zgSpr=null;zgJ=null;zgMeld\(\)\}/)});
 test('ZG.9 bekannt(): mindestens drei, Ergebnis richtig, vorhandene Zahl bleibt',()=>{
  const zg={a:{n:5,t:1}};Zg.bekannt(zg,'a',4);Zg.bekannt(zg,'b',4);assert.deepEqual(zg,{a:{n:5,o:1,t:4},b:{n:3,o:1,t:4}});
  assert.equal(Zg.kurz(zg.a),true);Zg.verbuche(zg,['a'],false);assert.equal(Zg.kurz(zg.a),false)});

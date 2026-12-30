@@ -2,12 +2,71 @@
 
 ## Nächster Schritt
 
-DL.4: Wie viel der Coach redet (ausführlich, kurz, nur bei Fehlern) als Abschnitt im selben Blatt „Coach fragen“ (`fragenSheet` in `app.js`),
-gemerkt in `S` (wie `S.vmode`). „Kurz“: nur der erste Satz des Urteils; „nur bei Fehlern“: bei `bester`/`gleich` ein Häkchen am Feld und sofort
-weiter (in `spiele`, `coachpartie-lauf.js`: der Zweig mit `vonSelbst`), Fehler immer erklärt. Daumen rechts oder links als Wahl (Leiste spiegeln).
-Das Blatt ist heute nur offen, wenn es Fragen gibt (`zgFr.l.length`); für DL.4 muss es auch gesperrt-ohne-Fragen die Einstellung zeigen.
-Neue Abläufe in `app.js`: `const lebt=alive;` und `lebt()` nach jedem `await` (`node tools/laeufe.mjs` → 0). Proben: `tests/dl-fragen-sicht.mjs`,
-`tests/dl-leiste-sicht.mjs` auf Port 9002.
+Alle Punkte DL.1–DL.6 erledigt. Offen ist nur die Wahl der Bedienung (Fernbedienung, Ein Knopf, Spielmodus), die der Integrator über
+`handoff/answers/dl.md` sagt; kommt sie, daraus neue Punkte machen. Bis dahin nichts zu tun.
+
+## Stand 30.12. (DL.5 fertig)
+
+**Probe** `tests/dl-runde-sicht.mjs` (nicht im Gate): eine Runde der Coach-Partie bis zwölf Züge (London, sonst ein Zug, der nichts einstellt;
+was der Coach zurücknehmen ließ, nicht noch einmal), in 412×790 und 390×700, hell und dunkel, mit Ton (Clips geladen, Knopf Ton an) und ohne.
+Getippt wird nur, wo der Ablauf wartet (Zug, „Zurücknehmen“, Hauptknopf einer Wahl, „Weiter“); mit `EILE=1` zusätzlich „Weiterspielen“/
+„Überspringen“ einmal je neuem Text. Geprüft je Schritt (300 ms): Ton, Tempo, Fragen, Mehr an einer Stelle, Hauptknopf rechts unten 60 px,
+kein Knopf angeschnitten oder außerhalb, Leiste nicht über dem Brett, Verlauf ≥ drei Zeilen. Der alte Stand kommt per `ctx.route` aus
+`git archive 28fccd3d` (ohne Tonordner und Tabu-Dateien), kein zweiter Server. Zufall per Saat fest, die Partien weichen trotzdem leicht ab
+(Gegnerzüge hängen am Takt); eine Runde endet teils vor zwölf Zügen („Noch eine Runde“), gezählt wird dann bis dorthin.
+
+**Drei Befunde, behoben:**
+1. Ist der Lernende dran und läuft noch der Rest einer Erklärung, verdeckte „Weiterspielen“ den Knopf „Tipp“ zur Hälfte (412 und 390 px;
+   vor DL.4 genauso). Jetzt: `zgMeld` zeigt „Weiterspielen“ nicht, solange `B.can` (außer angehalten: „Weiter“); `B.onwarte` meldet die Leiste
+   neu. Ein Tipp auf die eigene Figur beendet die Erklärung (DL.2). Test in `tests/dl-leiste.test.mjs`; `tests/zeigen-kurz.test.mjs` (fremd)
+   prüfte `B.onwarte` wörtlich, angepasst.
+2. Am Ende der Runde („Fertig“ als volle Reihe oben, „Noch eine Runde“ unten rechts) rutschten Ton, Tempo, Fragen, Mehr 6 px tiefer und der
+   Hauptknopf berührte die Reihe darüber: die untere Zeile war nur 48 px hoch. Jetzt `#zgl>button:not([data-zg=s]){margin-block:6px}`
+   (Zeile immer 60 px, in der einzeiligen Leiste ändert sich nichts).
+3. Ebenfalls am Rundenende lag „Noch eine Runde“ bei 390 px über „Mehr“ (rechter und linker Daumen; die Probe prüft jetzt jedes Knopfpaar auf
+   Überlappung): `max-width` des Hauptknopfs unter der vollen Reihe stammte aus der Zeit mit drei kleinen Knöpfen (`100% - 180px`), jetzt
+   `100% - 232px`; bei 390 px bricht er zweizeilig um. Nachher am Rundenende 390/412, rechts/links: nichts übereinander.
+
+Dazu Tastatur: da „Weiterspielen“ fehlt, solange der Lernende dran ist, beendet jetzt auch Enter/Leertaste auf der eigenen Figur die
+Erklärung wie ein Tipp (`keydown` neben dem `pointerdown` in `app.js`, Test in `tests/dl-leiste.test.mjs`).
+
+**Tipper für eine Runde** (stumm; „Bedienung“ = alles außer Zügen und „Zurücknehmen“; Züge je 2 Tipper, mit Wiederholungen nach Zurücknehmen):
+
+| Stand | Maß | Züge | Tipper | Züge | Zurücknehmen | Bedienung |
+|---|---|---|---|---|---|---|
+| vorher (28fccd3d), nötig | 412×790 | 12 | 26 | 24 | 0 | 2 („Weiter“) |
+| vorher, nötig | 390×700 | 12 | 34 | 28 | 2 | 4 („Weiter“) |
+| nachher, nötig | 412×790 hell/dunkel | 11*/12 | 31/27 | 28/26 | 3/1 | 0/0 |
+| nachher, nötig | 390×700 hell/dunkel | 12/12 | 30/27 | 28/26 | 2/1 | 0/0 |
+| nachher mit Ton | 412 hell/dunkel, 390 hell/dunkel | 12/12/10*/11* | 34/31/33/38 | – | 3/2/4/5 | je 1 (Ton an) |
+| vorher, eilig | 412×790 / 390×700 | 12/12 | 47/43 | 28/26 | 2/1 | 17/16 |
+| nachher, eilig | 412×790 / 390×700 | 12/8* | 35/33 | 24/20 | 0/2 | 11/11 |
+| nachher, eilig (zweiter Lauf) | 390 hell / 390 dunkel / 390 links | 12/12/12 | 47/53/48 | 30/32/30 | 3/4/3 | 14/17/15 |
+
+(* Runde vorher zu Ende.) Ergebnis: Wer die Partie laufen lässt, tippt nachher außer seinen Zügen nichts mehr (vorher 2–4 × „Weiter“ je
+zwölf Züge). Wer eilt, tippt je Zugversuch etwa ein Fünftel weniger auf die Leiste (vorher 1,2 je Zug, nachher 0,9–1,1), die Summe hängt
+an der Zahl der Rücknahmen (jede bringt einen Zug und ein Überspringen mehr). Die Rücknahmen hängen an der Partie, nicht an der Bedienung.
+
+**Bilder** (`/tmp/dl5`, angesehen: 412 hell bei Zug 3 vorher mit halbem Tipp, 390 dunkel Zug 7 am Zug, 412 dunkel mit Ton beim Reden,
+Rundenende 412 vor und nach der Korrektur): nichts verdeckt, Verlauf drei bis vier Zeilen, Häkchen und Fragenblatt aus DL.4 unverändert.
+Gegenprobe: `tests/dl-rede-sicht.mjs` (Daumen links, „Nur bei Fehlern“) und `tests/dl-leiste-sicht.mjs` grün. Am Rand: der Knopf „Zeig es mir“
+im Verlauf ist 28×20 px (ZG, nicht DL; `dl-leiste-sicht` nennt ihn), wie vorher.
+
+## Stand 30.12. (DL.4 fertig)
+
+**Blatt „Coach fragen“** (`fragenSheet`, `app.js`) öffnet jetzt immer (Knopf nie gesperrt, `aria-disabled` und die blasse Regel sind weg):
+oben die Fragen (ohne Fragen ein Satz „Fragen kannst du nach deinem nächsten Zug stellen.“), dann „Wie viel der Coach redet“ (Ausführlich,
+Kurz, Nur bei Fehlern; `S.rede`, Vorgabe `voll`) und „Daumen“ (Rechts, Links; `S.hand`). Eine Wahl bleibt im offenen Blatt markiert.
+**Lauf** (`spiele`, `coachpartie-lauf.js`): `ctx.rede()` (aus `ctxB`) bei jedem Zug, der einfach steht (aktion `weiter`, nicht ungenau/fehler).
+Kurz: erster Satz des Urteils (`ersterSatz`, eigene Regel, weil `zeigen.js saetze` vor „dxe5 schlägt …“ nicht trennt). Nur bei Fehlern:
+bester/gleich ohne Satz, `B.badge(feld,'✓','good')` nach `Br.set`, Fragen der Stelle trotzdem gemeldet, kein Warten; mit Fallen-Notiz wird
+geredet; spielbar wie kurz mit Vorschlag. Gründe zählen nur als bekannt, wenn sie ganz gesagt sind. Ohne `ctx.rede` byte-gleicher Ablauf (Test).
+**Daumen links:** `body[data-hand-l]` (`zgHand`, beim Laden und bei der Wahl), CSS spiegelt `#zgl` (row-reverse), Hauptknopf `order:-9` links,
+`#zgm` rechts, `data-voll`-Hauptknopf links, beide Media-Queries; `zgActs` misst links von Mehr. Kinderzugang ausgenommen.
+**Tests:** `tests/dl-rede.test.mjs` (6, im Gate), DL.3-Prüfungen in `tests/dl-fragen.test.mjs` auf „nie gesperrt“ angepasst. Browser:
+`tests/dl-rede-sicht.mjs` 4 Züge in 412×790 und 390×700, hell und dunkel, alles OK (Blatt vor dem ersten Zug, Spiegelung, Häkchen 4 von 4,
+kein Urteil guter Züge im Verlauf, nichts springt, nach Neuladen weiter links); `tests/dl-fragen-sicht.mjs` 390×700 OK (öffnet das Blatt nun
+erst, wenn Fragen darin stehen). Keine neuen Sätze für die Stimme (gekürzte Urteile sind die ersten Bausteine, das Häkchen ist stumm).
 
 ## Stand 30.12. (DL.3 fertig)
 

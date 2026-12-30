@@ -26,7 +26,7 @@ test('DL.2: Maße: Knöpfe der Leiste mindestens 48 px, der Hauptknopf 60 px hoc
 
 test('DL.2: Hauptknopf: Ablauf-Hauptknopf (.hk) vor „Weiterspielen“; eine gemeinsame Pause; keine eigene Halte-Logik',()=>{
  assert.match(app,/s:\(\)=>zgP\?zgPause\(\):zgWeiter\(\)/);assert.match(app,/function zgWeiter\(\)\{if\(zgP\)zgPause\(\);if\(B\._can\)\{hush\(\);zgWeck\(\);zgMeld\(\)\}else zgSkip\(\)\}/);
- assert.match(app,/if\(zgHk\)s\.hidden=true;else if\(zgN\|\|zgL\|\|zgP\)s\.hidden=false/,'eine gesprochene Frage ist keine Erklärung');
+ assert.match(app,/if\(zgHk\|\|B\.can&&!zgP\)s\.hidden=true;else if\(zgN\|\|zgL\|\|zgP\)s\.hidden=false/,'eine gesprochene Frage ist keine Erklärung (DL.5: dran = kein Weiterspielen)');
  assert.equal((app.match(/zgP=!zgP/g)||[]).length,1,'umgeschaltet wird nur in zgPause');assert.match(app,/p:zgPause/);
  assert.match(app,/document\.addEventListener\('visibilitychange'[^\n]*zgAnhalten\(\)/,'App verlassen hält wie bisher an');
  assert.match(app,/querySelector\('\[data-zg=k\]'\)\.hidden=!\(zgJ&&zgJ\.a===alive\)/,'„Das kann ich schon“ wie ZG.9')});
@@ -66,3 +66,32 @@ test('DL.2: Ton schaltet unten mit einem Tipp, Einstellungen im Blatt „Mehr“
  assert.match(app,/const t=\$\('#zgl \[data-zg=ton\]'\);t\.toggleAttribute\('data-off',!S\.voice\);t\.ariaPressed=String\(!!S\.voice\)/);
  assert.match(app,/e:tonSheet/);assert.match(app,/closest\?\.\('#zgm,\[data-zg=m\]'\)\)zgMehr\(false\)/);assert.match(app,/v\.key=='Escape'&&!\$\('#zgm'\)\.hidden/);
  assert.match(app,/zgWeck\(\);Md\.aus\(\);zgMehr\(false\);/,'neuer Ablauf schließt Mehr')});
+
+test('DL.5: ist der Lernende dran (B.can), steht kein „Weiterspielen“ (verdeckte den Tipp); angehalten bleibt „Weiter“, sonst wie DL.2',()=>{
+ const z=app.match(/zgMeld=\(\)=>\{const e=\$\('#zgl'\);[^\n]*\n[^\n]*\n[^\n]*\};/);assert.ok(z,'zgMeld');
+ const lauf=st=>{const s={hidden:true,textContent:''},knopf=()=>({hidden:false,textContent:''}),e={querySelector:q=>q=='[data-zg=s]'?s:knopf(),toggleAttribute(){}},uhr=[];
+  new Function('st','e','uhr',`let {zgN,zgL,zgP,zgHk,zgJ}=st,zgZu,zgMeld;const B={can:st.can},S={rate:1},alive=()=>{},$=()=>e,clearTimeout=()=>{},setTimeout=f=>uhr.push(f);${z[0]};zgMeld()`)(st,e,uhr);
+  uhr.forEach(f=>f());return s};
+ const E={zgN:1,zgL:null,zgP:false,zgHk:null,zgJ:null,can:null};
+ assert.equal(lauf(E).hidden,false,'Erklärung läuft, nicht dran: Weiterspielen');assert.equal(lauf(E).textContent,'Weiterspielen');
+ assert.equal(lauf({...E,can:'w'}).hidden,true,'dran: kein Weiterspielen, Tipp behält seinen Platz');
+ assert.equal(lauf({...E,zgN:0,zgL:{},can:'w'}).hidden,true,'auch nicht während einer Vorführung, wenn das Brett schon den Zug nimmt');
+ const p=lauf({...E,can:'w',zgP:true});assert.equal(p.hidden,false,'angehalten: Weiter bleibt');assert.equal(p.textContent,'Weiter');
+ assert.equal(lauf({...E,zgHk:{}}).hidden,true,'Hauptknopf des Ablaufs hat den Platz');
+ assert.match(app,/B\.onwarte=\(\)=>\{zgSpr=null;zgJ=null;zgMeld\(\)\}/,'wartet das Brett auf einen Zug, wird die Leiste neu gemeldet')});
+
+test('DL.5: die Zeile der kleinen Knöpfe ist immer 60 px hoch (48 + 2×6), auch wenn die Wahl in der vollen Reihe oben steht',()=>{
+ assert.match(css,/body:not\(\.kind\) #zgl>button:not\(\[data-zg=s\]\)\{margin-block:6px\}/);
+ assert.match(css,/#zgl>\[data-zg=s\],body:not\(\.kind\) #zgl #acts button\.hk\{min-height:60px;height:60px/,'Hauptknopf 60 px');
+ assert.match(css,/#zgl #acts\[data-voll\] button\.hk\{position:absolute;[^}]*max-width:calc\(100% - 232px\)/,'Hauptknopf unter der vollen Reihe lässt Ton, Tempo, Fragen, Mehr frei (390 px: „Noch eine Runde“ lag über Mehr)')});
+
+test('DL.5: Enter/Leertaste auf der eigenen Figur beendet die Erklärung wie ein Tipp (Tastatur hat dann kein „Weiterspielen“ mehr)',()=>{
+ const z=app.match(/B\.el\.addEventListener\('keydown',(v=>\{[^\n]*\}),true\);/);assert.ok(z,'Handler im Fang-Durchlauf');
+ const zgWeiter=app.match(/function zgWeiter\(\)\{[^\n]*/)[0];
+ const lauf=(st,key)=>{const L=[];const f=new Function('st','L',`let {zgN,zgL,zgP,zgTon,zgPl}=st;const alive=st.alive,B={_can:st.can,side:st.side,cur:st.cur,game:{get:q=>st.brett[q]}},$=()=>({hidden:false});
+   const hush=()=>L.push('hush'),zgWeck=()=>L.push('weck'),zgMeld=()=>{},zgSkip=()=>L.push('skip'),zgPause=()=>{L.push('pause');zgP=false};${zgWeiter};return ${z[1]}`)(st,L);f({key});return L};
+ const brett={e2:{color:'w',type:'p'},e7:{color:'b',type:'p'}},S={zgN:1,zgL:null,zgP:false,zgTon:0,can:'w',side:'w',cur:'e2',brett};
+ assert.deepEqual(lauf(S,'Enter'),['hush','weck'],'dran: Enter auf eigener Figur verstummt');assert.deepEqual(lauf(S,' '),['hush','weck'],'Leertaste ebenso');
+ assert.deepEqual(lauf(S,'ArrowUp'),[],'Pfeile nicht');assert.deepEqual(lauf({...S,cur:'e7'},'Enter'),[],'fremde Figur nicht');
+ assert.deepEqual(lauf({...S,cur:null},'Enter'),[],'ohne Cursor nicht');assert.deepEqual(lauf({...S,zgN:0},'Enter'),[],'ohne Erklärung nichts');
+ assert.deepEqual(lauf({...S,can:null},'Enter'),['skip'],'noch nicht dran: wie Weiterspielen')});
