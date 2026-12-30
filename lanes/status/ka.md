@@ -2,8 +2,20 @@
 
 ## Sprüche
 
+- m-gabel: Spruch aus `kurse/merksprueche.json` („Zwei Ziele, ein Zug: Für beide ist selten Zeit genug.“). Der Kurs trägt ihn: „Für den Turm war keine Zeit mehr“, „Für den Springer blieb keine Zeit“, Prüfliste Punkt 2 „Dann die Zeit“.
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
+
+## Stand 30.12. (KA.6 m-gabel, ready)
+
+- **m-gabel** (`kurse/m-gabel.json`, Stufe 1400, Rang 1 wie die Liste von mu, 30 Schritte, 4 Fragen mit Karte; `kurse/m-gabel.wert.json` 22 Stellungen, Stockfish 3 s). Alle fünf Stellen der Liste (Stand mu 6644dad9, nach der Gegenlesung ka-mugegen1): geht London (Springer nach c7), angenommenes Damengambit (Damenschach von a4 gegen Springer b4), Italienisch (Springer schlägt f7); gehtNicht London gegen d6 (fehlt sicherheit, besser Sa3) und Damengambit mit Springer d4 (fehlt ziele, besser Dxd4). Folgen sind die Rechnung der Liste, nach dem Motivgewinn beendet.
+- **Aufbau:** Schach und Turm (London, Frage) → Ein Bauer Unterschied (d6 statt d5 verstellt den Läufer, Sc7+?? Dxc7 mit rotem Pfeil, Bilanz rund −1 → −7) → Schach und Springer (Frage) → Ein Ziel ist zu wenig (Frage Dxd4, verlockender Fehler Da4+ mit Widerlegung b5 Dd1; nirgends „nur den König“) → Die gefangene Dame (Italienisch, Frage, verlockender Fehler Lxf7+ mit Widerlegung Kf8 Lxg8 Kxg8, +0,05) → Nebenteil „Was Schwarz besser tut“ → Die Prüfliste (drei Punkte: Ziele, Zeit, Feld; danach „Geht das hier?“ mit allen fünf Stellen).
+- **Italienisch ehrlich:** Nach 4.Sg5 gewinnt Lxg5 eine Figur (Stockfish Tiefe 22: −7,0). Der Kurs sagt, dass der Sprung nach g5 ein Fehler war, und zeigt Lxg5 als Verteidigung („nimmt dir die Gabel vorher weg“). Wunsch an mu unter wiring: eine Italienisch-Gabel aus einer gesunden Folge.
+- **aus:** „Angenommenes Damengambit“ (1.d4 d5 2.c4 dxc4) statt „Damengambit“; „London-System gegen d6“ statt e-london (kurs-pruef meldete sonst „aus passt nicht zu s“). `in`: e-london, e-italienisch, e-caro-kann. Kein Haken: in mu und im Repo keine belegte Quelle, also weggelassen.
+- **Test** `tests/kurse-serie-m.test.mjs` (gilt für m-gabel, m-grundreihe, m-zugzwang, m-ueberlastung, sobald vorhanden): Stellen, Folgen, fehlt/besser und Vorzeichen wie die Liste; reines Paar (genau ein Stein versetzt) als Hauptteil mit rotem Pfeil und Bilanz; Verteidiger-Nebenteil; Prüfliste am Schluss; gemischte Übung; keine Zugschrift, kein Feld–Feld-Strich; regeln() leer; Kurzfassung ≤ 180 s.
+- **n-quadrat (ka-ready2):** „Schwarz geht zurück nach e3. Am Rand neben deinem König wäre er noch schneller matt.“ → „Schwarz geht zurück nach e3. Den Bauern hält er nicht mehr auf.“ (für KAI zum Nachsprechen, nur der zweite Satz).
+- **Durchsicht am Brett** (390×800 hell, `KURS=m-gabel VOLL=1 node tests/ka-sicht.mjs`): 34 Bilder, jede Frage richtig und falsch, Prüfliste, alle fünf Stellen der Übung, keine Fehler. `tests/ka-sicht.mjs` kennt jetzt Fehlzüge für Sc7+ (Sa3) und Da4+ (a3). Bilder unter `~/.local/share/schachcoach/kurse/sicht/ka/`.
+- **Gate:** `node --test tests/*.test.mjs` 1817 von 1817 grün, `node tools/check.mjs` grün (drei alte Hinweise), `kurs-pruef alle` ohne Fehler und ohne Satzanfang-Hinweis.
 
 ## Stand 30.12. (KA.5 n-quadrat, ka-gegenA1, ka-schluessel1; ready mit beiden Endspielen)
 
@@ -164,4 +176,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-KA.6 Musterkurse, in dieser Reihenfolge (ka-teilung1, ka-gegenA1): `m-gabel`, `m-grundreihe`, dann `m-zugzwang` (trägt Opposition, Schlüsselfelder, die Sechste), dann `m-ueberlastung`. Nach `m-gabel` und `m-grundreihe` ready. Maßstab `m-griechisches-geschenk`; Stellungen nur aus `kurse/plan/muster.json` (mu). Einwände ka-mugegen1 beachten (grundreihe-drache-zweite-rb3: mu hat in aa1650cc ein neues Grundreihenpaar geliefert, prüfen; gabel-damengambit-d4). Merksprüche aus `kurse/merksprueche.json` (m-gabel „Zwei Ziele, ein Zug …“, m-grundreihe „Ein Luftloch zur rechten Zeit …“), Kurstexte passend dazu.
+KA.6 weiter: `m-grundreihe` (mu aa1650cc: neues Grundreihenpaar als reine Steinversetzung, prüfen; Spruch „Ein Luftloch zur rechten Zeit, und das Matt ist weit.“), ready; dann `m-zugzwang` (trägt Opposition, Schlüsselfelder, die Sechste), ready; dann `m-ueberlastung` (ka-mugegen1 (3): ueberlastung-slawisch 28…Txd4 ist ein weiterer Fehler von Schwarz). Maßstab `m-griechisches-geschenk` und `m-gabel`; Test `tests/kurse-serie-m.test.mjs` nimmt neue Kurse automatisch auf. Befunde der Gegenlesung zu n-quadrat/n-opposition (sonnet) als kleine Berichtigung, sobald sie in der Antwortdatei stehen.
