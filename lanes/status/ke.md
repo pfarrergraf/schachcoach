@@ -186,6 +186,8 @@ nicht rebasen, jetzt auf 8e045d47).
 
 ## Sprüche
 
+- n-turm-hinter-freibauer, Sachkern für den Integrator: Der Turm deckt den Freibauern von hinten; vor dem Schritt auf die siebte Reihe muss hier der eigene König heran. Deckt er den Bauern, kann der Turm die Linie wechseln. Bitte genau einen kurzen Spruch schreiben.
+
 - n-philidor, Sachkern für den Integrator: Erst sperrt der Turm die sechste Reihe; nach dem
   Bauernvorstoß halten Schachs von hinten das Remis. Bitte genau einen Spruch schreiben.
 
@@ -270,11 +272,7 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-ke-philidor8 fertig; Integrator liest n-philidor, schreibt den Merkspruch und ergänzt den
-Index als Entwurf. In der nächsten Runde n-turm-hinter-freibauer (KE.6, rang 18) bauen,
-dann n-turm-spiess. Zuerst Absicht und Hoffnung notieren, nur Offline-Belege aus Plan und
-Ablage nutzen. Vorbilder n-lucena/n-turmmatt. n-springergabel-turm NICHT beginnen.
-Live bleibt verboten. Die Serie-A-Sperre für Philidor ist nach ke-philidor8 aufgehoben.
+n-turm-hinter-freibauer fertig; Integrator liest den Kurs, schreibt den Merkspruch und ergänzt den Index als Entwurf. Nächste Scheibe: n-turm-spiess offline aus kurse/plan/endspiele.json und Ablage tb/serie/n-turm-spiess.json. Zuerst Absicht des Schülers und Hoffnung des Gegners im Status notieren. n-springergabel-turm NICHT beginnen; keine Live-Aufrufe.
 
 ## Runde 30 · n-koenigsdurchbruch (ke-weiter4, 30.12.)
 
@@ -442,3 +440,49 @@ Spur-Gate (exakt im Worktree ausgeführt):
   das volle Gate vor dem Merge außerhalb der Sandbox; Browserabnahme 390×800 bleibt offen.
 
 KE.6 bleibt offen, weil weitere Kurse fehlen. TASKS.md unverändert.
+
+## Laufende Scheibe: n-turm-hinter-freibauer
+
+Absicht des Schülers: Den angegriffenen Freibauern zuerst von hinten decken, dann den König heranholen und die Blockade auf b8 lösen. Hoffnung des Gegners: Den Bauern auf b8 aufhalten und den weißen König mit Schachs fernhalten. Plan und vollständige Offline-Ablage liegen vor; keine Live-Abfragen.
+
+## Runde 32 · n-turm-hinter-freibauer (KE.6, Konto x1, 30.12.)
+
+Ein Kurs vollständig aus der vorhandenen KN.6-Liste und Offline-Ablage: sieben Teile,
+zwei Kartenfragen, 21 Halbzüge Hauptfolge und 34 weitere bis zum Matt. 59 Tablebase-Werte;
+Übungsbaum mit 293 Verteidigungsstellungen. Alle gewinnenden Antworten stehen als m oder ok,
+beide KN.6-Fehlzüge mit vollständiger Widerlegung am jeweiligen Ort. Kein unbelegter historischer
+Haken und kein Verweis auf den noch fehlenden Musterkurs m-freibauer.
+
+Die Paket-B-Tests prüfen zusätzlich diesen Kurs (Hauptfolge, Mattfortsetzung, Herkunft,
+Fragen gegen alle legalen Züge, Bewertungen gegen die Ablage, Übungsbaum und Sprache).
+Ein neuer Bretttest prüft Angriff auf b5, Deckung von hinten auch nach b6, das freigehaltene
+Feld b7 und die Zwischenzugfolge nach der Umwandlung: Nach Rxb8 deckt König c7 den Turm;
+erst Rc1+ Kd6 erlaubt Kxb8. Keine Shared Files geändert. KE.6 bleibt offen; TASKS.md unverändert.
+
+Gezielt: node tests/kurse-serie-b.test.mjs 16/16 grün, keine Skips.
+node tools/kurs-pruef.mjs n-turm-hinter-freibauer gut (20 Schritte laut Werkzeug, zwei Fragen),
+nur erwarteter Hinweis auf den fehlenden Merkspruch. git diff --check grün.
+Browserdurchsicht 390×800 offen: Der HTTP-Server auf 127.0.0.1:8995 scheitert zweimal bereits
+beim Socket-Anlegen (PermissionError EPERM); Logs /tmp/ke-hinter-server.log und
+/tmp/ke-hinter-server-retry.log. Kein Browser gestartet, kein anderer Port verwendet.
+
+Integrator: Merkspruch nach Sachkern unter „Sprüche“ schreiben, danach kurse/index.json als
+Entwurf ergänzen (je ein Eintrag). Muster erst verknüpfen, wenn m-freibauer vorhanden ist.
+Keine neuen Abhängigkeiten, keine GPU, keine Live-Aufrufe.
+
+Spur-Gate dieser Runde (exakte Befehle im Worktree, STOCKFISH auf die freigegebene lokale Engine gesetzt):
+
+- `node --test tests/*.test.mjs`: 173/187 Testdateien grün, 14 rot, keine Skips,
+  246,5 Sekunden; /tmp/ke-hinter-gate-tests.log. Eigene Serie A und B grün.
+- `node tools/check.mjs`: grün, 144 Lektionen, drei vorhandene Hinweise;
+  /tmp/ke-hinter-gate-check.log.
+- Alle 14 roten Dateien stimmen mit main überein und wurden einzeln nachgeprüft:
+  be-messung (uv-Zwischenspeicher schreibgeschützt), kurs-film-bild, kurs-film und
+  kurs-seite-browser (listen EPERM), kurs-film-kern/-meta (spawnSync git/ffmpeg EPERM),
+  kurse-london, kurse-nachtrag, kurse-pilot-muster, kurse-serie-e-italienisch,
+  kurse-serie-m und syntax (spawnSync node EPERM). profil und varianten erwarten
+  Fehlermeldungen aus Unterprozessen, erhalten jedoch leere Ausgabe; separate
+  spawnSync-Probe meldet ebenfalls error EPERM. Einzelprotokolle:
+  /tmp/ke-hinter-<Testdatei>.log. Keine fremden Dateien geändert.
+- Bereitmeldung nach der ausdrücklichen Sandbox-Ausnahme. Runner führt das volle Gate
+  vor dem Merge außerhalb der Sandbox aus; Browserabnahme bei 390×800 bleibt offen.
