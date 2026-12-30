@@ -280,7 +280,7 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-n-turm-abtausch-freibauer zur Lesung übergeben. Integrator schreibt Merkspruch und ergänzt Index als Entwurf. Lesebefunde zu den übergebenen Kursen bearbeiten; n-springergabel-turm bleibt ausdrücklich gesperrt. KE.6 deshalb noch nicht abhaken. Keine Live-Aufrufe.
+Auf neue Lesebefunde oder ausdrückliche Freigabe in /mnt/c/ai/Schachcoach/handoff/answers/ke.md warten (letzte Antwort: ke-philidor8). n-turm-abtausch-freibauer ist übergeben; n-springergabel-turm bleibt ausdrücklich gesperrt. KE.6 nicht abhaken. Ohne neuen Auftrag keine neue Kursscheibe. Keine Live-Aufrufe.
 
 ## Runde 30 · n-koenigsdurchbruch (ke-weiter4, 30.12.)
 
@@ -784,3 +784,10 @@ und die Spurübergabe. Kein eigener Commit, Merge, Push oder Veröffentlichung.
 - Spur-Gate exakt ausgeführt: `node --test tests/*.test.mjs` → 174/190 Testdateien grün, 16 fremde Testdateien rot; `node tools/check.mjs` → grün, 144 Lektionen, drei vorhandene Hinweise. Vollständige Protokolle `/tmp/ke-gate-tests.log`, `/tmp/ke-gate-check.log`.
 - Sandbox einzeln bestätigt: be-messung kann den uv-Cache nicht beschreiben (Read-only file system); kurs-film-bild scheitert an listen EPERM; kurse-london und syntax an spawnSync /usr/bin/node EPERM. profil und varianten bekommen aus spawnSync leere Ausgaben. Eigener Pakettest nach der letzten Textkorrektur erneut 21/21 ohne Skip (`/tmp/ke-final-eigen.log`). Die 16 roten Dateien sind unverändert; der neue Kurs ist noch nicht im Index. Bereit nach Sandbox-/Fremdbefund-Regel; Runner muss das volle Gate außerhalb der Sandbox ausführen. Ein versehentlich parallel gestarteter zweiter Gate-Lauf wurde abgebrochen, nicht als Ergebnis gewertet.
 - KE.6 bleibt offen: n-springergabel-turm ist ausdrücklich gesperrt. Kein Haken in TASKS.md geändert, keine Shared Files geändert.
+
+## Runde 39 · Übergabestand geprüft (30.12., x3)
+
+- Beiblatt, nächsten Schritt, Abschnitt KE und ausschließlich die eigene Antwortdatei gelesen. Seit ke-philidor8 keine neuen Lesebefunde oder Freigaben. Der Arbeitsbaum war sauber.
+- Alle bislang freigegebenen Paket-B-Kurse sind übergeben; n-springergabel-turm bleibt ausdrücklich gesperrt. KE.6 bleibt offen. Keine weitere freigegebene Kursscheibe aus dem aktuellen Auftrag vorhanden.
+- waits_on benennt nun die fehlenden Lesebefunde beziehungsweise Freigabe. Vorhandene ready-SHA unverändert, done bleibt false. Keine Kursdateien, Tests oder Shared Files geändert.
+- Nur Übergabemetadaten geändert; keine erneuten Gates und keine neue Bereitmeldung. Der Gate-Befund der vorigen Kursscheibe steht in Runde 38. Keine Live-Aufrufe, kein Commit durch die Spur.

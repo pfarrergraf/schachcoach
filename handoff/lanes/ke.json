@@ -2,7 +2,9 @@
   "lane": "ke",
   "ready": "84946feadf05535649b27f5ce10271caaec89fb1",
   "done": false,
-  "waits_on": [],
+  "waits_on": [
+    "Integrator: Lesebefunde zu den übergebenen Kursen oder ausdrückliche Freigabe für n-springergabel-turm; derzeit keine weitere freigegebene Kursscheibe offen."
+  ],
   "questions": [],
   "wiring": [
     "n-halten (d73c4960, 030b6311), keine Shared Files: kurse/n-halten.json + .wert.json; tests/kurse-serie-b.test.mjs hat jetzt einen Zweig für Kurse mit ziel remis (w verliert, jeder haltende Zug in ok, Hauptfilm endet remis); bitte nicht als Ballast entfernen. Tablebase-Belege der Abweichung 'Gerade zurück' in ~/.local/share/schachcoach/kurse/tb/zusatz/n-halten.json. Integrator: kurse/index.json n-halten als Entwurf (node tools/kurs-pruef.mjs n-halten --index). Keine Szene: Philidors Dritte-Reihe-Verteidigung ist ein Turmendspiel, kein anderer Beleg.",
@@ -33,10 +35,10 @@
     "KE.6 n-ungleiche-laeufer fertig: kurse/n-ungleiche-laeufer.json + .wert.json und tests/kurse-serie-b.test.mjs; sechs Teile, 15 Schritte, zwei Kartenfragen, 29 Offline-Stellungswerte, kompletter Baum mit 36 Verteidigungsstellungen. Integrator: genau einen Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md schreiben und kurse/index.json als Entwurf ergänzen (je ein Eintrag), danach Texte nachvertonen. Keine Shared Files geändert, kein Verweis auf fehlende m-festung/m-blockade. Eigene 20/20 ohne Skip und im Gesamtgate grün; check grün. Gesamtgate 175/190 Dateien, dieselben 15 fremden roten Dateien wie Runde 36, gegenüber main unverändert. Separate Probe bestätigt spawnSync EPERM; Browser 8995 zweimal listen EPERM. Details und Logs im Status Runde 37; bereit nach Sandbox-/Fremdbefund-Regel. Runner bitte volles Gate und Browser außerhalb der Sandbox bestätigen.",
     "KE.6 n-turm-abtausch-freibauer fertig: kurse/n-turm-abtausch-freibauer.json + .wert.json, Paket-B-Test erweitert. 13 Schritte, 2 Kartenfragen, 28 Tablebase-Werte, kompletter Baum (188 Stellungen), keine Shared Files. Integrator: Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md schreiben (ein Eintrag), dann kurse/index.json als Entwurf ergänzen (ein Eintrag). Eigene Tests 21/21 ohne Skip; check grün. Volles Gate 174/190 Testdateien, 16 fremde rote Dateien; Sandboxfehler uv-Cache read-only, listen EPERM und spawnSync EPERM einzeln bestätigt, Details/Logs im Status. Browser auf 8995 zweimal Socket-EPERM. Runner prüft außerhalb der Sandbox. KE.6 bleibt wegen gesperrtem n-springergabel-turm offen."
   ],
-  "next": "Lesebefunde zu den übergebenen Kursen bearbeiten. n-turm-abtausch-freibauer liegt zur Lesung vor; Integrator ergänzt Merkspruch und Index. n-springergabel-turm ausdrücklich NICHT beginnen; KE.6 bleibt offen. Keine neue Kursscheibe außerhalb der freigegebenen Kennungen; Live bleibt verboten.",
+  "next": "Zuerst die Antwortdatei /mnt/c/ai/Schachcoach/handoff/answers/ke.md auf neue Lesebefunde oder ausdrückliche Freigaben prüfen. n-turm-abtausch-freibauer ist übergeben; keine neuen Lesebefunde seit ke-philidor8. n-springergabel-turm NICHT beginnen, KE.6 nicht abhaken. Ohne neuen Auftrag keine neue Kursscheibe und keine wiederholten Gates; Live bleibt verboten.",
   "round": {
-    "turns": 38,
-    "minutes": 15,
+    "turns": 39,
+    "minutes": 3,
     "account": "x3"
   }
 }
