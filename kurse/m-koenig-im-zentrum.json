@@ -60,7 +60,7 @@
    "aus": "Holländisch: Staunton-Gambit",
    "m": "Qh5#",
    "folge": [],
-   "warum": "Vor dem König auf e8 fehlen der f- und der g-Bauer. Ein Damenzug nach h5 setzt sofort matt."
+   "warum": "Die Felder g6 und f7 sind leer, die Diagonale von h5 nach e8 ist frei. Ein Damenzug nach h5 setzt sofort matt."
   },
   {
    "fen": "r1b1kbnr/1pp2Npp/p1p5/8/3qP3/8/PPPP1PPP/RNBQK2R b KQkq - 0 6",
@@ -110,7 +110,7 @@
     "Steht der König noch in der Mitte, während deine Figuren schon bereitstehen, kann ein Opfer die Linie zu ihm aufreißen. Dann zählt die Zeit mehr als das Material.",
     "Caro-Kann, elfter Zug. Du hast lang rochiert, Schwarz hat einen Springer mehr, und sein König steht noch auf e8.",
     {
-     "q": "Auf der d-Linie steht zwischen deiner Dame und dem schwarzen König kein Stein mehr. Welcher Zug reißt sie auf?",
+     "q": "Direkt neben dem schwarzen König auf e8 liegt die offene d-Linie. Wie zwingst du ihn auf diese Linie?",
      "m": "Qd8+",
      "t": "Deine Dame geht mit Schach nach d8 und gibt sich hin. Der König muss sie schlagen und steht danach auf der d-Linie, vor deinem Turm.",
      "h": "Welche Linie führt von deinem Turm zum Feld neben dem König?",
@@ -194,7 +194,7 @@
     "Holländisch, Staunton-Gambit, vierter Zug. Schwarz hat seinen f-Bauern verloren und den g-Bauern weit vorgeschoben.",
     "Das ist kein typischer Angriff durchs Zentrum, sondern die kürzeste Form des Musters: Der König steht noch auf seinem Ausgangsfeld, und eine Linie zu ihm ist frei.",
     {
-     "q": "Vor dem schwarzen König fehlen der f- und der g-Bauer. Welche Linie führt jetzt zu ihm?",
+     "q": "Der schwarze f-Bauer ist weg, der g-Bauer steht auf g5. Welche Linie führt jetzt zum König?",
      "m": "Qh5#",
      "t": "Nach h5 mit der Dame, und es ist matt. Kein Stein kann sich dazwischenstellen, und der König hat kein freies Feld.",
      "h": "Welche Diagonale endet auf e8?",
@@ -263,7 +263,7 @@
      "a": "e5f3",
      "f": "e1"
     },
-    "Solange dein eigener König auf e1 steht, ist jeder Schlag auf e4 ein Schach. Darum erst rochieren, dann Bauern sammeln."
+    "Solange dein eigener König auf e1 steht, ist jeder Damenschlag auf e4 ein Schach. Darum erst rochieren, dann Bauern sammeln."
    ]
   },
   {
@@ -289,9 +289,9 @@
     "Bevor du opferst, um an den König in der Mitte zu kommen, prüfst du drei Dinge.",
     [
      "",
-     "Erstens: Steht der König noch in der Mitte, und ist eine Linie zu ihm frei? Hier ist es die d-Linie.",
+     "Erstens: Steht der König noch in der Mitte, und liegt neben ihm eine offene Linie, auf die du ihn zwingen kannst? Hier ist es die d-Linie.",
      {
-      "a": "d1d8",
+      "a": "d3d8",
       "f": "e8"
      }
     ],
