@@ -41,5 +41,6 @@
  "e-beschleunigter-drache": {"text": "Dame c7 und Läufer g7 gegen e5 – g5 verjagt seinen Verteidiger.", "fuer": "e-beschleunigter-drache"},
  "n-turm-siebte-reihe": {"text": "Von der Siebten sperrt dein Turm seinen König ein: Deine Bauern laufen.", "fuer": "n-turm-siebte-reihe"},
  "m-springervorposten": {"text": "Kein Bauer vertreibt ihn, ein Bauer stützt ihn – dann bleibt der Springer.", "fuer": "m-springervorposten"},
- "n-laeuferspiess-turm": {"text": "Läuferschach holt den Turm, dein König deckt die Felder anderer Farbe.", "fuer": "n-laeuferspiess-turm"}
+ "n-laeuferspiess-turm": {"text": "Läuferschach holt den Turm, dein König deckt die Felder anderer Farbe.", "fuer": "n-laeuferspiess-turm"},
+ "n-vierte-reihe-opposition": {"text": "Stell dich seinem König entgegen, bleib seinem Bauern nah.", "fuer": "n-vierte-reihe-opposition"}
 }
