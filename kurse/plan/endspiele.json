@@ -6566,7 +6566,76 @@
         "stand": "2026-12-30T01:42:17.567Z",
         "sha256": "08c532abdfc72dbb55550d02a82fec064247f26233b4fe862ac66aa4b513600f"
       }
-    }
+    },
+    "plan": [
+      "Qxd8+",
+      "Kf7"
+    ],
+    "folge": [
+      "Qxd8+",
+      "Kxd8",
+      "Kf7",
+      "Kc7",
+      "e7",
+      "Kb6",
+      "e8=Q"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Kc5",
+      "Qa4",
+      "Kd5",
+      "Kf6",
+      "Kc5",
+      "Ke5",
+      "Kb6",
+      "Kd6",
+      "Kb7",
+      "Qa5",
+      "Kb8",
+      "Kc6",
+      "Kc8",
+      "Qa8#"
+    ],
+    "fehler": [
+      {
+        "fen": "3k4/8/4PK2/8/8/8/8/8 w - - 0 2",
+        "vor": [
+          "Qxd8+",
+          "Kxd8"
+        ],
+        "m": "e7+",
+        "tb": "draw",
+        "widerlegung": [
+          "Ke8",
+          "Ke5",
+          "Kxe7"
+        ],
+        "ende": "materialremis",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F4k3%2F8%2F4K3%2F8%2F8%2F8%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T10:53:32.109Z",
+          "sha256": "1ab3a5a4387969cb399922c50c9ffe0e2a3731923f8bf80de9aa8c00042c41bb"
+        }
+      },
+      {
+        "fen": "3qk3/8/4PK2/8/8/8/8/3Q4 w - - 0 1",
+        "vor": [],
+        "m": "e7",
+        "tb": "loss",
+        "widerlegung": [
+          "Qxd1"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=4k3%2F4P3%2F5K2%2F8%2F8%2F8%2F8%2F3q4%20w%20-%20-%200%201",
+          "stand": "2026-12-30T11:28:47.708Z",
+          "sha256": "5ef37eccdeadda6df10a39bd0f3dfa58daad976c2d899173a735f3e1d7930e17"
+        }
+      }
+    ]
   },
   {
     "id": "n-springer-bauer-gabel",
