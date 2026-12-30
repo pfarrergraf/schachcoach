@@ -31,7 +31,7 @@
     {
      "q": "Der a-Bauer steht vor der Umwandlung, und dir bleibt nur die Dame. Womit hältst du die Partie?",
      "m": "Qe6+",
-     "t": "Deine Dame gibt von e6 aus Schach. Solange du Schach bietest, hat Schwarz keine Zeit für den Bauern. Gewinnen kannst du hier nicht, aber mit Schach um Schach hältst du remis.",
+     "t": "Das Schach von e6 lässt Schwarz keine Zeit für den Bauern. Gewinnen kannst du hier nicht, aber so hältst du remis.",
      "h": "Nur ein Schach lässt Schwarz keine Zeit für die Umwandlung.",
      "ok": {
       "Qe8+": "Auch das Schach von e8 hält das Remis. Der schwarze König muss nach h7 und steht dort genauso ungeschützt vor deinen nächsten Schachs."
