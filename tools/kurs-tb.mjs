@@ -144,7 +144,7 @@ export const SERIENPLAN={
  // In die Ecke vor dem Bauern, die der Läufer nicht beherrscht.
  'n-falscher-laeufer':['Ke7','Kf7','Kg8','Kh8','Kg8','Kh8'],
  // Sofort laufen: Die Dame auf a8 deckt h1 über die lange Diagonale.
- 'n-bauernrennen':['a6','a7','a8=Q+']
+ 'n-bauernrennen':['a6','a7','a8=Q']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.

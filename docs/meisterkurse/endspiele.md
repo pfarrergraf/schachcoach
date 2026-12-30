@@ -111,7 +111,7 @@ Erstes bis drittes Serienpaket und Bauernrennen (30.12.):
 Längen sind Halbzüge. Die fünfzehn Endspiele belegen **2590 unterschiedliche Stellungen**;
 die Zählung umfasst die Alternativen und Fehlerwege. Diese Belege stammen
 aus zwischengespeicherten Tablebase-Abfragen, nicht aus Engine-Schätzungen.
-Die vollständige Liste mit 120 Einträgen belegt jetzt 180654 Bytes.
+Die vollständige Liste mit 120 Einträgen belegt jetzt 180653 Bytes.
 Eine Offline-Wiederholung des Pakets erzeugt dieselbe Datei bytegleich und
 verursacht null neue Tablebase-Abfragen. Neue Belege wurden in mehreren
 fortsetzbaren Läufen ergänzt; die Zahl 2590 zählt daher die eindeutigen
