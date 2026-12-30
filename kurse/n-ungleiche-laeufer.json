@@ -27,13 +27,13 @@
     {
      "q": "Dein König steht vor dem b-Bauern. Wie hältst du mit dem Läufer den anderen Bauern auf?",
      "m": "Bf3",
-     "t": "Dein Läufer richtet sich gegen d3. Dein König bleibt vor dem b-Bauern. So teilst du die Aufgaben und hältst remis. Auch andere sichere Züge halten die Stellung.",
+     "t": "Dein Läufer bewacht von f3 aus über e2 das Feld d1, wo der d-Bauer zur Dame will. Dein König bleibt vor dem b-Bauern. So teilst du die Aufgaben und hältst remis. Auch andere sichere Züge halten die Stellung.",
      "h": "Lass deinen König beim b-Bauern und halte den Läufer außer Reichweite des schwarzen Königs.",
      "ok": {
       "Bf1": "Von f1 aus bewacht dein Läufer d3 über e2. Dein König hält weiter den b-Bauern auf.",
       "Bh1": "Auf h1 bleibt der Läufer sicher. Über g2 und f3 kommt er wieder gegen den d-Bauern zum Einsatz.",
       "Bh3": "Von h3 aus kann dein Läufer über g4 zum Umwandlungsfeld d1 gelangen. Dein König bleibt beim b-Bauern.",
-      "Be4": "Auf e4 greift dein Läufer d5 an. Rückt der Bauer vor, kannst du gegen d3 oder d1 umgruppieren.",
+      "Be4": "Auf e4 bewacht dein Läufer d3. Dein König bleibt vor dem b-Bauern.",
       "Bb7": "Von b7 aus behält dein Läufer die Diagonale nach f3. Von dort kommt er wieder gegen den d-Bauern.",
       "Ba8": "Auf a8 steht dein Läufer sicher und kann über b7 nach f3 zurückkehren. Die Verteidigung bleibt möglich.",
       "Ka2": "Der Rückzug nach a2 hält remis. Auf einen Vormarsch des b-Bauern kann dein König wieder nach b3 kommen.",
@@ -49,7 +49,7 @@
      "sonst": "Auf c6 oder d5 wäre dein Läufer ungedeckt neben dem schwarzen König. Er kann ihn sofort schlagen und gewinnt.",
      "hk": "T",
      "karte": true,
-     "a": "b3b4 f3d3"
+     "a": "b3b4 f3d1"
     },
     [
      "d3",
@@ -70,14 +70,14 @@
      "t": "Von g4 aus führt die Diagonale über f3 und e2 nach d1. Dort kann dein Läufer den Bauern stoppen. Dein König bleibt beim b-Bauern, und du hältst remis.",
      "h": "Achte auf den schwarzen König: Er darf deinen Läufer nicht schlagen können.",
      "ok": {
-      "Bd1": "Auf d1 blockierst du den Bauern schon jetzt von vorn. Dein König bleibt vor dem anderen Bauern.",
+      "Bd1": "Auf d1 wartest du schon am Umwandlungsfeld des Bauern. Dein König bleibt vor dem anderen Bauern.",
       "Bh1": "Auf h1 bleibt dein Läufer außerhalb der Reichweite des Königs. Über g2 und f3 kommt er rechtzeitig nach d1.",
       "Bg2": "Nach g2 zurück hält remis: Dein Läufer kommt über f3 auf die Diagonale zum Umwandlungsfeld d1.",
       "Be4": "Von e4 aus greift dein Läufer d3 an. Solange dein König den b-Bauern aufhält, ist auch das ausreichend.",
       "Bh5": "Von h5 aus erreicht dein Läufer d1 über g4, f3 und e2. Der schwarze König kann ihn dort nicht angreifen.",
       "Bb7": "Auf b7 bleibt dein Läufer sicher. Er kann nach f3 zurückkehren und dann die Diagonale nach d1 übernehmen.",
       "Ba8": "Von a8 aus kann dein Läufer über b7 nach f3 zurück. Für den Weg nach d1 reicht die Zeit noch.",
-      "Ka2": "Der Königszug hält ebenfalls remis. Dein Läufer kann auf d2 nach d1 gehen, und dein König kehrt bei Bedarf nach b3 zurück."
+      "Ka2": "Der Königszug hält ebenfalls remis. Zieht der Bauer nach d2, stellt sich dein Läufer auf d1, und dein König kehrt bei Bedarf nach b3 zurück."
      },
      "w": {
       "Bd5": [
@@ -92,7 +92,7 @@
     },
     [
      "d2",
-     "Schwarz zieht den Bauern bis nach d2. Nur noch ein Schritt fehlt zur Umwandlung. Du musst deshalb nicht mit dem König hinterherlaufen.",
+     "Schwarz zieht den Bauern bis nach d2. Nur noch ein Schritt fehlt zur Umwandlung. Trotzdem muss dein König nicht hinterher: Dein Läufer kommt rechtzeitig nach d1.",
      {
       "h": "T",
       "f": "d2 d1"
@@ -148,7 +148,7 @@
    "z": [
     [
      "Bd1 Kd4",
-     "Dein Läufer kehrt vor den Bauern zurück. Schwarz geht wieder nach d4. Dein König bleibt auf b3 bei seiner Aufgabe.",
+     "Dein Läufer kehrt vor den Bauern zurück. Schwarz geht wieder nach d4. Dein König bleibt auf b3 bei seiner Aufgabe. Diese Stellung steht jetzt zum zweiten Mal auf dem Brett.",
      {
       "h": "TT",
       "f": "b3 b4 d1 d2"
@@ -156,7 +156,7 @@
     ],
     [
      "Bc2 Ke3",
-     "Du hältst erneut die Diagonale von c2 nach d1. Schwarz kommt wieder nach e3, ohne den Läufer angreifen zu können.",
+     "Du hältst erneut die Diagonale von c2 nach d1. Schwarz kommt wieder nach e3, ohne den Läufer angreifen zu können. Auch diese Stellung siehst du zum zweiten Mal.",
      {
       "h": "TT",
       "a": "c2d1"
@@ -177,7 +177,7 @@
    "z": [
     "Dein König hält den einen Bauern auf, dein Läufer den anderen. Zwei Bauern weniger müssen deshalb noch keine Niederlage sein.",
     "Der gegnerische Läufer kann deinen Läufer auf dessen Feldfarbe nie angreifen. Achte dafür umso genauer darauf, wie nah der gegnerische König kommt.",
-    "Hier genügt die Diagonale von c2 nach d1. Daraus folgt keine allgemeine Remisgarantie für jedes Endspiel mit ungleichfarbigen Läufern."
+    "Hier genügt die Diagonale von c2 nach d1. Nicht jedes Endspiel mit ungleichfarbigen Läufern ist remis."
    ]
   }
  ],
