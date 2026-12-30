@@ -1,10 +1,11 @@
 {
   "lane": "ke",
-  "ready": "64948f9f2bd6aa10fa3911fd2ec7ea169105a3bf",
+  "ready": "1e38bed240b1fd2efb70ec5a216482e264771054",
   "done": false,
   "waits_on": [],
   "questions": [],
   "wiring": [
+    "n-turm-siebte-reihe (5f6859de + 1e38bed2), keine Shared Files: kurse/n-turm-siebte-reihe.json + .wert.json, tests/kurse-serie-b.test.mjs (IDS + eigener Test). Integrator: kurse/index.json als Entwurf (node tools/kurs-pruef.mjs n-turm-siebte-reihe --index); Merkspruch n-turm-siebte-reihe fehlt in kurse/merksprueche.json (Spruch-Paket; Sachkern: Der Turm auf der siebten Reihe sperrt den König auf der Grundreihe, dann laufen die Bauern); muster m-turm-siebte erst verlinken, wenn kurse/m-turm-siebte.json existiert. Vertonung: alle Sätze neu, Kurzfassung [1,3,4] (Schach vom Bauern, Der zweite Bauer läuft, Was du mitnimmst).",
     "n-turm-abtausch-freibauer neue Startstellung (ke-abtausch13): bereit-Kopf enthält b65ac730 = Inhalt von kn 825e631f (Cherry-pick, identisch mit handoff/lanes/kn-abtausch.patch; 825e631f ist KEIN Vorfahr, kn-Übergabedateien unverändert) und cd20e4ca + 64948f9f (Kursumbau). Integrator: handoff/lanes/kn-abtausch.patch kann danach weg; kn darf 825e631f/f96135ec nicht erneut übernehmen. Keine Shared Files. Nachvertonung: alle Sätze des Kurses sind neu (Teile 1 bis 3, Was du mitnimmst, Bis zum Matt); Kurzfassung [1,2,4] (Vor dem Tausch rechnen, Der König geht vor den Bauern, Was du mitnimmst). Merkspruch-Sachkern unverändert: Tausch die Türme erst, wenn dein König danach dem Bauern den Weg bahnt.",
     "n-fern (cb098618): kurzfassung [1,2,5,7] wie ke-fernkurz9; kf kann n-fern quer und hoch neu bauen.",
     "n-philidor (66434665 + c6e327b1), keine Shared Files. Geänderte Sätze für die Stimme: Schritt 4 Antwort »Nach a1, weit hinter den weißen König. Von dort drohen Schachs von hinten. So hältst du remis.« · Schritt 5 »Weiß rückt mit dem König nach d6. Jetzt droht Matt mit dem Turm auf h8.« · Frage 6 »Weiß droht Matt auf h8. Wie kommst du ihm zuvor?« · Antwort 6 »Schach von hinten. Der König muss erst ausweichen, für das Matt bleibt keine Zeit. Das hält remis.« · ok Ra6+, sonst (Frage 6), ok Rc3 und Rf3 (Frage 2). Kurzfassung unverändert.",
@@ -48,10 +49,10 @@
     "n-turm-aktiver-koenig (Runde 55): neuer Entwurf, 22 Schritte, zwei Kartenfragen, 66 Tablebase-Werte, vollständiger Übungsbaum mit 338 Stellungen. Integrator: einen Merkspruch nach Sachkern unter Sprüche im Status schreiben, danach kurse/index.json als Entwurf ergänzen (je ein Eintrag). Keine Shared Files geändert. Browserdurchsicht auf 8995 zweimal an Socket-EPERM gescheitert; Gate-Ergebnis im Status. Für Nachvertonung alle Texte dieses neuen Kurses einsammeln. Eigene Tests 23/23 ohne Skip und check grün; volles Gate 177/194, 17 fremde unveränderte Dateien rot, Sandboxursachen separat bestätigt. Runner: volles Gate außerhalb der Sandbox ausführen.",
     "Runde 56: n-turm-abschneiden (Rang 17) als Entwurf fertig, keine Shared Files geändert. Integrator: Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md ergänzen (1 Eintrag), danach kurse/index.json als Entwurf ergänzen (1 Eintrag). 17 Schritte, zwei Kartenfragen, 58 Tablebase-Werte, kompletter Offline-Übungsbaum mit 292 Verteidigungsstellungen. Keine Live-Aufrufe. Browserdurchsicht auf 8995 zweimal durch Socket-EPERM blockiert. Eigene Paket-B-Prüfung 24/24 ohne Skip, check grün; finales volles Gate 177/194 Dateien, 17 fremde unveränderte Dateien rot, darunter separat bestätigte Sandboxursachen (SpawnSync EPERM, uv-Cache schreibgeschützt). Runner: volles Gate außerhalb der Sandbox prüfen; Einzelheiten/Logs im Status."
   ],
-  "next": "n-turm-siebte-reihe (Rang 19) aus den vorhandenen KN.6-Offline-Belegen bauen (Absicht/Hoffnung vorher notieren). n-turm-spiess und n-turm-bauer warten für die Matt-Vertiefung auf KU/KN (wiring Runde 53); keine halbe Textscheibe. Neue Lesebefunde gehen vor neuen Kursen. Keine Live-Aufrufe.",
+  "next": "Nächster Kurs nach Rang: n-laeuferspiess-turm (Rang 22) aus der KN.6-Ablage (tools/kurs-tb.mjs serieDatei(eintrag) existiert; Absicht/Hoffnung vorher im Status notieren), danach n-randbauer (26, prüfen ob Serie A ihn schon plant), n-vierte-reihe-opposition (28), n-ferne-opposition (29), n-dame-spiess (32). Vorgehen wie n-turm-siebte-reihe: Folge gegen Ablage ablaufen, Fragen nur an Stellungen mit wenigen Gewinnzügen, KN.6-Fehler als w, Werte/Baum per Skript aus der Ablage, IDS + eigener Test in tests/kurse-serie-b.test.mjs, kein muster ohne Datei. n-turm-spiess und n-turm-bauer warten für die Matt-Vertiefung auf KU/KN (wiring Runde 53). Neue Lesebefunde in handoff/answers/ke.md gehen vor neuen Kursen. Keine Live-Aufrufe.",
   "round": {
-    "turns": 30,
-    "minutes": 25,
-    "account": "c3"
+    "turns": 28,
+    "minutes": 30,
+    "account": "c1"
   }
 }
