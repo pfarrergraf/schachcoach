@@ -1,6 +1,6 @@
 {
   "lane": "kb",
-  "ready": "6ca10762",
+  "ready": "31b60028",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -32,10 +32,10 @@
     "Falle 'Der Läufer schlägt auf c4' in e-slawisch (fuer:'b', Köder 5…b5, Fehler 6.Lxc4?? bxc4 7.Da4) hat kein haeufig: ab 5…b5 keine Stellung in human.json. kurs-pruef meldet dauerhaft 'Falle … ohne haeufig' (wie Drache); vor 'geprueft' Ausnahme oder Daten nötig."
   ],
   "questions": [],
-  "next": "KB.5 e-slawisch R5: Vertiefungen A–D, Falle meiden, Tafeln laut lanes/status/kb.md „KB.5 Schritt 5“ und „Nächster Schritt“ (A Sc3 zuerst mit Tafel 1 stat nach 2…c6; B 3.cxd5; C 3.e3 mit Partie Carlsen–Firouzja Toronto 2023 in quellen; D 5.a4; Falle meiden 3.Sc3 Lf5? 4.Db3, haeufig n 5718 / 0,2116, Tafel 2 nach 3.Sc3). Werte Tiefe 24 (node /tmp/kbdr/ln.mjs 24 3 \"<Zeile>\"), dann node tools/kurs-pruef.mjs e-slawisch --wert, UNFERTIG.hinweise in tests/kurse-serie-e-slawisch.test.mjs aus der echten Ausgabe. Danach R6–R8 Abzweigungen S1–S3/W1–W3, R9 Übungen, Kurzfassung, Sicht 390x800. Spur-Gate, ready. e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort in handoff/answers/kb.md). KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
+  "next": "KB.5 e-slawisch R6: Abzweigungen S1 und S2 laut Tabelle in lanes/status/kb.md „KB.5 Schritt 5“ (S1 4…Lg4?! 5.Se5 Lh5? 6.cxd5 Sxd5 7.g4 Lg6 8.h4 – vorher mit Tiefe 24 bis zum Läuferfang verlängern, sonst Ende bei ≥ +3; Satz 5…Lf5? 6.cxd5 h5 7.Db3; S2 7…Ld6?? 8.e5 Le7 9.exf6), je tiefer:true, art:'abweichung', stufe 1600, Herkunft E, Zahl nur S1 (29 % von n 1817). Werte Tiefe 24 (node /tmp/kbdr/ln.mjs 24 3 \"<Zeile>\"), dann node tools/kurs-pruef.mjs e-slawisch --wert, Tests nach Vorlage Drache-Abzweigungen. Danach R7 S3, W1; R8 W2, W3; R9 Übungen, Kurzfassung, Sicht 390x800, ready mit wiring (index, Merkspruch, kf). e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort in handoff/answers/kb.md). KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
   "round": {
-    "turns": 30,
-    "minutes": 45,
+    "turns": 40,
+    "minutes": 60,
     "account": "c3"
   }
 }
