@@ -255,9 +255,8 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12.: Zwei neue Kurse auf main ohne Merkspruch und Index-Eintrag, beide in 2fb74a7d nachgetragen.
-- m-doppelschach (ka). Sachkern: Ein Doppelschach lohnt sich nur, wenn die Linie hinter dem ziehenden Stein frei ist und seinem König kein Fluchtfeld bleibt. Vorschlag „Zwei Schachs auf einmal – doch zähl die Felder des Königs.“ nicht übernommen: Er beginnt mit „Zwei“ wie m-gabel, und es bleibt offen, wessen König gemeint ist. Eingetragen: „Beim Doppelschach muss sein König ziehen: Zähl zuerst seine freien Felder.“ (11 Wörter).
-- n-dame-schlaegt-turm (ke). Sachkern: Den ungedeckten Turm mit Schach schlagen, bevor ein Königszug die eigene Dame kostet; danach hilft der König beim Damenmatt. Vorschlag „Erst den Turm mit Schach kassieren, dann den König hinzuführen.“ nicht übernommen: Er beginnt mit „Erst“ wie fünf Sprüche (n-turm-abtausch-freibauer fast wortgleich), und „den König“ ist offen. Eingetragen: „Schlag den Turm zuerst mit Schach, dann hol deinen König zum Matt.“ (11 Wörter).
-- Index neu erzeugt, nur diese beiden Zeilen übernommen (beide entwurf). Die Zeile e-slawisch wieder entfernt (weiter ein harter Fehler: Hauptfilm endet bei Zug 13; kb baut). Kein Test erwartete einen der Sprüche als fehlend.
-- Gate: Der erste Lauf hatte einen Fehlschlag in BE.35 (tests/be.test.mjs, zeitabhängig, Load ~40); die Datei allein dreimal grün, der zweite volle Lauf grün.
-Bereit ist 2fb74a7d. Das Spur-Gate ist grün (2159 Tests, 0 fail, 3 skip; check ok). Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
+30.12. abends: Ein neuer Kurs auf main ohne Merkspruch und Index-Eintrag, in 352349fc nachgetragen.
+- n-bauernrennen-schach (ke, Rang 41). Sachkern: Laufen beide Bauern um die Wette, gewinnt die Umwandlung mit Schach den entscheidenden Zug; danach bewacht die neue Dame sofort das Umwandlungsfeld des Gegners. Vorschlag „Erst mit Schach zur Dame, dann sein Feld bewacht.“ nicht übernommen: Er beginnt mit „Erst“ wie sieben Sprüche, und das Bewachen des Umwandlungsfelds sagt schon der Spruch von n-bauernrennen. Eingetragen: „Wandle mit Schach um, dann fehlt seinem Bauern der entscheidende Zug.“ (11 Wörter).
+- Index neu erzeugt, nur diese Zeile übernommen (entwurf, 13 Schritte). e-slawisch ist jetzt ohne harte Fehler („gut“, 6 Hinweise), bleibt aber draußen und ohne Spruch: tests/kurse-serie-e-slawisch.test.mjs erwartet „Merkspruch e-slawisch fehlt“ noch in UNFERTIG (kb baut). Kein Test erwartete den neuen Spruch als fehlend.
+- Gate grün (2166 Tests, 0 fail, 1 skip; check ok).
+Bereit ist 352349fc. Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
