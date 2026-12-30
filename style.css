@@ -115,19 +115,19 @@ dialog#promo::backdrop{background:#0000006b}
 #talk p.stat{background:var(--card);color:var(--sec);box-shadow:0 0 0 .5px var(--sep)}#talk p.stat::before{--i:url(icons/chart.svg);color:var(--tint)}#talk p.now.stat{color:var(--label);font-size:16px}
 /* VT.3: Namenszeile der Eröffnung über dem Text (vertiefung.js), Antippen öffnet die Karte */
 #vtname{flex:1;align-self:center;margin:0;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center!important;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--tint);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;text-align:left}.sh-b .vt-z{margin:0 16px 10px}
-header:has(#vtname:not([hidden])) #title,body:not(:has(#stage:not([hidden]))) #vtname{display:none}header:has(#zgl:not([hidden])) :is(#title,#vtname){visibility:hidden}/* CO.10: der Eröffnungsname steht an der Stelle des Titels */
+header:has(#vtname:not([hidden])) #title,body:not(:has(#stage:not([hidden]))) #vtname{display:none}/* CO.10: der Eröffnungsname steht an der Stelle des Titels */
 .vt-mehr{display:block;min-height:44px;margin:8px 0 10px;padding:8px 14px;border:1px solid var(--tint);border-radius:10px;background:none;font:inherit;font-size:16px;font-weight:600;color:var(--tint);cursor:pointer}.sh-b .vt-mehr{margin:6px 16px 12px}
 @keyframes in{from{transform:translateY(8px);opacity:0}}
 #task{flex:none;margin:4px max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));padding:10px 15px;border-radius:14px;background:var(--card);color:var(--label);font-size:18px;line-height:1.4;font-weight:500;box-shadow:0 0 0 1.5px var(--tint),0 3px 12px #00000014;max-height:9em;overflow:auto}
 #task.trap{background:var(--red-bg);color:var(--red-tx);box-shadow:0 0 0 1.5px var(--red)}
 #task.good{background:var(--green-bg);color:var(--green-tx);box-shadow:0 0 0 1.5px var(--green)}
-#acts{display:flex;gap:8px;padding:8px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));flex-wrap:wrap;align-content:flex-start;min-height:calc(66px + env(safe-area-inset-bottom))}
+#acts{display:flex;gap:8px;padding:6px max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left));flex-wrap:wrap;align-content:flex-start}
 #acts button{flex:1 1 auto;min-height:48px;padding:0 14px;font-size:16px}
 /* Breit: Brett links, Coach rechts */
 @media(min-width:860px){
  #stage{--bs:max(280px,min(calc(100dvh - 125px),calc(100vw - 500px)));flex-direction:row;justify-content:center;align-items:flex-start;gap:28px;padding:16px 24px}
  #board{width:calc(var(--bs) - var(--wb));border-radius:6px;overflow:hidden;box-shadow:0 8px 30px #00000026}
- #side{flex:none;width:400px;height:var(--bs)}#talk{padding:0 0 8px}#task{margin:0}#acts{padding:8px 0 0;min-height:56px}
+ #side{flex:none;width:400px;height:var(--bs)}#talk{padding:0 0 8px}#task{margin:0}#acts{padding:8px 0 0}
  #page .pg{padding-top:16px}
 }
 /* Niedrig und quer (Handy im Querformat): Brett links, Coach rechts, Brett mindestens 280 px */
@@ -216,8 +216,21 @@ dialog.sh .sheet{max-height:88dvh;overflow:auto;overscroll-behavior:contain;padd
 #talk .zm,#task .zm{display:inline-block;margin:2px 0 0;padding:1px 9px;border:1px solid #1f6fd6;border-radius:99px;background:none;color:#1f6fd6;font:600 12px/1.6 system-ui,sans-serif;cursor:pointer;vertical-align:baseline}
 #task .zs.an{background:#1f6fd626;border-radius:4px}
 /* CO.10: Leiste eine Zeile Zeichen in der Kopfzeile über dem Titel (Zurück links, Ton rechts bleiben frei); nimmt keinen Platz ein */
-header{position:relative}#zgl{position:absolute;top:env(safe-area-inset-top);bottom:0;left:calc(max(6px,env(safe-area-inset-left)) + 48px);right:calc(max(6px,env(safe-area-inset-right)) + 48px);display:flex;align-items:center;justify-content:center;gap:4px;background:var(--bar-bg)}#zgl[hidden]{display:none}
-#zgl button{flex:0 1 44px;min-width:36px;min-height:44px;padding:0;background:none;color:var(--tint);font-weight:500;font-size:15px}#zgl [data-zg=s]{background:var(--tint-bg);min-height:36px}#zgl button[hidden]{display:none}#zgl button i{width:20px;height:20px;background:currentColor;-webkit-mask:url(icons/check.svg) center/contain no-repeat;mask:url(icons/check.svg) center/contain no-repeat}#zgl [data-zg=s] i{-webkit-mask:url(icons/chevron-right.svg) left/55% no-repeat,url(icons/chevron-right.svg) right/55% no-repeat;mask:url(icons/chevron-right.svg) left/55% no-repeat,url(icons/chevron-right.svg) right/55% no-repeat}
+/* DL.2 Leiste unten (Daumenbereich), eine Zeile: links Ton, Tempo, Mehr (48 px), dann #acts (rollbar, Knöpfe 48 px), rechts der Hauptknopf
+   (60 px hoch): der Hauptknopf des Ablaufs (.hk, bleibt in #acts) oder „Weiterspielen“. Volle Zeile nur, wo die Wahl groß sein muss. Kopfzeile: Zurück, Titel. */
+#side{position:relative}body:has(#stage:not([hidden])) #voice{display:none}body:has(#stage:not([hidden])) header::after{content:"";flex:none;width:44px}
+#zgl{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:2px;min-height:calc(66px + env(safe-area-inset-bottom));padding:3px max(14px,env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#zgl>button{flex:none;min-width:48px;min-height:48px;padding:0 8px;background:none;color:var(--tint);font-weight:500;font-size:16px}#zgl>button i{width:24px;height:24px;--i:url(icons/speaker.svg)}#zgl [data-zg=ton][data-off] i{--i:url(icons/speaker-off.svg)}
+#zgl [data-zg=m] i{-webkit-mask:none;mask:none;background:radial-gradient(circle,currentColor 2.2px,transparent 2.7px) 0 50%/8px 8px repeat-x;width:24px;height:8px}#zgl [data-zg=m][aria-expanded=true]{background:var(--tint-bg)}
+#zgl #acts{flex:1 1 0;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-height:0;margin-left:4px;padding:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}#zgl #acts::-webkit-scrollbar{display:none}
+body:not(.kind) #zgl #acts button{flex:none;min-height:48px;padding:0 12px;font-size:15px;white-space:nowrap}body:not(.kind) #zgl #acts.paar button{flex:1 1 0;white-space:normal;line-height:1.2}body:not(.kind) #zgl #acts.gross button{flex:1 1 40%;min-height:64px;font-size:20px;white-space:normal}
+#zgl>[data-zg=s],body:not(.kind) #zgl #acts button.hk{min-height:60px;height:60px;min-width:130px;padding:0 16px;font-size:17px;font-weight:600;line-height:1.15;background:var(--btn);color:#fff}#zgl>[data-zg=s]{margin-left:auto}
+body:not(.kind) #zgl #acts button.hk{order:9;margin-left:auto;position:sticky;right:0;flex:none;max-width:60%;white-space:normal;text-align:center;box-shadow:-10px 0 8px -2px var(--bg)}
+#zgl #acts:is(.gross,.kz-wahl,[class*=kz-w]),body.kind #zgl #acts{order:-1;flex:1 1 100%;flex-wrap:wrap;overflow:visible;margin:0 0 6px}
+#zgm{position:absolute;z-index:2;left:max(8px,env(safe-area-inset-left));bottom:calc(100% + 4px);display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 16px);padding:6px;border-radius:14px;background:var(--card);box-shadow:0 0 0 .5px var(--sep),0 6px 20px #00000029}
+#zgm button{min-width:48px;min-height:48px;padding:0 12px;background:none;color:var(--tint);font-weight:500;font-size:16px}#zgm [data-zg=k]{background:var(--tint-bg)}
+@media(min-width:860px){#zgl{padding:8px 0 0;min-height:68px}#zgm{left:0}}
+@media(orientation:landscape) and (max-height:600px){#zgl{padding:6px 0 0;min-height:66px}#zgm{left:0}}
 /* CO.10: Angebote in einer rollbaren Zeile (Hauptknopf rechts fest), zwei Wahlknöpfe nebeneinander; „Zeig es mir“ als Zeichen, Tippfläche 44 px */
 #acts.reihe,#acts.paar{flex-wrap:nowrap;gap:6px}#acts.reihe{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}#acts.reihe::-webkit-scrollbar{display:none}
 #acts.reihe button{flex:none;min-height:44px;padding:0 12px;font-size:15px;white-space:nowrap}#acts.reihe button.p{order:9;margin-left:auto;position:sticky;right:0;box-shadow:-10px 0 8px -2px var(--bg),16px 0 0 var(--bg)}

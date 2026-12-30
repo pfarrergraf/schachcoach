@@ -2,9 +2,36 @@
 
 ## Nächster Schritt
 
-DL.2 (Leiste nach unten): in `app.js` die Leiste (`acts`, `bar`, CO.10-Kopfzeile) und `zg*` lesen, dazu `coachpartie-lauf.js`,
-`style.css`, `index.html`; feste Zeile unten (links Ton/Tempo, rechts Hauptknopf „Weiterspielen“ statt „Überspringen“), Kopfzeile
-nur Zurück, Titel, Fortschritt. Antwort des Integrators zur Bedienungsart (`handoff/answers/dl.md`) fehlt noch; DL.1–DL.4 gelten für alle drei.
+DL.6 (Auftrag in `handoff/answers/dl.md`, 30.12. 10:40, steht noch nicht in TASKS.md): in `app.js` alle Abläufe suchen, die nach einem
+`await` das globale `alive()` rufen (`await analyse/need/lernen/import/baumHol …;alive()`), den eigenen Lauf am Anfang festhalten
+(`const a=alive`) und `a()` rufen wie `pause()` und `kursStart`. Dazu Browserprobe je Ablauf (Zeig mir, Lektion, Coach-Partie,
+Meisterkurs, Taktik, Kapitel, Blickschule): mitten im Reden verlassen, einen anderen öffnen, mit Ton; 15 s lang nichts vom alten.
+Danach DL.3 („Coach fragen“ als Knopf in der neuen Leiste neben Ton und Tempo, Blatt von unten).
+
+## Stand 30.12. (DL.2 fertig)
+
+- **Leiste unten** (`index.html`, `#zgl` am Ende von `#side`): eine Zeile, links Ton (an/aus mit einem Tipp), Tempo, „Mehr“ (je 48 px),
+  dann `#acts` (rollbar, Knöpfe 48 px), rechts der Hauptknopf (60 px hoch, rechter Rand 14 px). Trägt der Ablauf einen Hauptknopf
+  (`.p` in `#acts`), bekommt er die Klasse `hk` und steht dort (bleibt in `#acts`: `vtMehr`, Kinderzugang, Browserproben unberührt);
+  sonst „Weiterspielen“ (wie früher „Überspringen“, `zgSkip`), solange gewartet oder vorgeführt wird, angehalten „Weiter“ (`zgPause`).
+  Ist der Lernende schon dran, verstummt nur, was läuft (`zgWeiter`), damit die Erklärung nach seinem Zug nicht stumm bleibt.
+- **Mehr** öffnet darüber eine zweite Reihe: Satz zurück, Pause, Satz vor, „Das kann ich schon“, „Ton …“ (Ton-Einstellungen). Schließt
+  mit Escape, Tipp daneben, neuem Ablauf. `aria-expanded`, alle Knöpfe mit Namen.
+- **Kopfzeile** auf der Bühne: nur Zurück und Titel (Ton oben ausgeblendet, Platzhalter rechts hält den Titel mittig), Fortschritt darunter.
+- **Tipp auf eine eigene Figur** während einer Erklärung beendet sie (Fang-Durchlauf auf `B.el`, Farbe `B._can||B.side`); ist er dran,
+  wählt derselbe Tipp schon die Figur (board.js unverändert).
+- **Pause** nur über `zgPause`/`zgAnhalten` (eine gemeinsame Pause, Antwort 11:15); keine eigene Halte-Logik.
+- **Maße** (`tests/dl-leiste-sicht.mjs`, Ton aus, gleiche Bilder vorher/nachher): Brett 412 bzw. 390 px wie vorher. Verlauf Coach-Partie
+  412×790: 267/215 px (vorher 267/215), 390×700: 199/147 (vorher 199/147); Lektion 390×700 mit Aufgabe und Tipp/Was droht?: 82 px (vorher 82).
+  Hell und dunkel, Breitbild 1280×800 und quer 844×390 angesehen. Hauptknopf und „Weiterspielen“ an derselben Stelle (kein Sprung).
+- **Übergang bis DL.3:** In der Coach-Partie teilen sich die Angebote (Warum?, Was wäre, wenn …, Selbst spielen) die Zeile mit
+  „Weiterspielen“; während der Lesezeit ist nur das erste ganz sichtbar, der Rest rollt. DL.3 legt sie in „Coach fragen“.
+- **Fremder Test angepasst:** `tests/zeigen-kurz.test.mjs` (ZG.9) prüfte den alten Knopf „Überspringen“ in der Kopfzeile; jetzt
+  `data-zg="k"` in `index.html` und `k:zgKann`. Die übrigen Textprüfungen (`let zgZu;`, `zgWeck();Md.aus();`, Stimmzeile in `say()`)
+  bleiben wörtlich erhalten.
+- **Kinderzugang:** `tests/kz3-sicht.mjs` (auf 9002) meldet „Start bietet die angefangene Prüfung an“, **auch mit dem alten Code** im
+  Worktree: mit echter Aufnahme dauert „Später weiter“ etwa 2,9 s, die Probe wartet 2,5 s. Nicht von DL.2; alle anderen Punkte grün.
+- Gate: `node --test tests/*.test.mjs` 1952/1952, `node tools/check.mjs` in Ordnung.
 
 ## Stand 30.12. (DL.1 fertig)
 

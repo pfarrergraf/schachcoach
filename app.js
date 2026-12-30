@@ -56,7 +56,7 @@ const vtAn=()=>{VTN={run,schon:new Set};vtEl.hidden=true;opens().catch(()=>{})};
 const vtArt=(l,wahl)=>l.filter(Boolean).length<=3?'paar':wahl?'reihe':'klein';let VTL=0;const vtMehr=E=>{if(VTL)return;VTL=1;$('#stage').classList.add('vtl');const g=[[...$('#acts').children],[...$('#talk').children]],k=$('#task'),kk=[k.textContent,k.className,k.hidden,k.onclick],f=B.game.fen(),sd=B.side,om=B.onmove,cn=B.can,pd=pend,id=run;Vl.mehrWissen({B,say,ask,acts:l=>acts(l.art?l:Object.assign(l,{art:vtArt(l)})),choose:l=>choose(l,vtArt(l,1)),input,pause,tick,alive,line,bar,talk:$('#talk'),hush:V.hush,quiet:V.quiet,rechne:(c=>(x,o={})=>rechner(URTEIL_BIS,c)(x,o))(new Map),coach:coQuellen},E).then(r=>{if(LZ&&K){Vl.uebergabe(LZ,K,E,r);save()}if(id!==run)return;$('#acts').replaceChildren(...g[0]);$('#talk').replaceChildren(...g[1]);[k.textContent,k.className,k.hidden,k.onclick]=kk;B.set(f,{side:sd});B.onmove=om;B.can=cn;pend=pd;line('')},e=>{if(!(e instanceof Stop))console.error(e)}).finally(()=>{VTL=0;$('#stage').classList.remove('vtl')})};
 // BE.36 (e): q.fens = Stellungen einer Vorrat-Folge (die späteste zuerst); ohne Eintrag zur Folge gilt der Eintrag der Stellung
 const vtKnopf=q=>need('vt','vertiefung.json',{}).then(d=>{const E=Vt.fuer(d,q)[0]?.[1]||q.fens?.map(f=>Vt.eintrag(d,f)).find(Boolean);if(!E||!Vt.wege(E).length)return;const b=document.createElement('button');b.className='vt-mehr';b.textContent='Möchtest du mehr wissen?';b.onclick=()=>vtMehr(E);$('#talk').append(b)}).catch(()=>{});
-function start(title,fn){const id=++run;halt=null;UEBEN=null;Vr.aus();if(!since)since=Date.now();fin(false);zgPl=null;V.hush();vfAus();zgP=false;zgWeck();Md.aus();B.can=null;wert(null);ask('');line('');try{if(!history.state?.st)history.pushState({st:1},'')}catch{}alive=()=>{if(id!==run)throw new Stop};$('#page').hidden=true;$('#stage').hidden=false;$('#back').hidden=false;$('#nav').hidden=true;$('#title').textContent=title;$('#title').classList.remove('zwei');$('#talk').replaceChildren();acts([]);bar(null);warm();$('#title').focus({preventScroll:true});
+function start(title,fn){const id=++run;halt=null;UEBEN=null;Vr.aus();if(!since)since=Date.now();fin(false);zgPl=null;V.hush();vfAus();zgP=false;zgWeck();Md.aus();zgMehr(false);B.can=null;wert(null);ask('');line('');try{if(!history.state?.st)history.pushState({st:1},'')}catch{}alive=()=>{if(id!==run)throw new Stop};$('#page').hidden=true;$('#stage').hidden=false;$('#back').hidden=false;$('#nav').hidden=true;$('#title').textContent=title;$('#title').classList.remove('zwei');$('#talk').replaceChildren();acts([]);bar(null);warm();$('#title').focus({preventScroll:true});
  return (async()=>{try{await fn();}catch(e){if(!(e instanceof Stop)){console.error(e);ask('');say(e.message||'Da ist etwas schiefgelaufen.','trap',null);acts([['Erneut versuchen',()=>start(title,fn),1],['Zurück',()=>tab(cur)]])}}})()}
 function bar(v){$('#bar').hidden=v==null;if(v!=null){$('#bar i').style.width=Math.round(v*100)+'%';$('#bar').setAttribute('aria-valuenow',Math.round(v*100))}}
 // Bewertungsleiste neben dem Brett. w: Bauern-Hundertstel aus Sicht von Weiß, Matt = ±(10000-10n), null: ausblenden
@@ -180,14 +180,27 @@ function zgAnhalten(){if(zgP)return V.hush();if(zgPl&&zgPl.a===alive)return zgPl
 function zgPause(){if(zgPl&&zgPl.a===alive)return zgPl.f(!zgP);zgP=!zgP;V.hush();if(zgL){zgL.ton=false;zgL.weck(0)}if(!zgP)zgWeck();zgMeld()}
 function zgSkip(){zgP=false;zgSpr=alive;zgBis=false;hush();zgWeck();zgMeld()}
 function zgTempo(){S.rate=Zg.naechstesTempo(S.rate);save();vo();zgMeld()}
-// CO.10: die Leiste ist eine Zeile Zeichen in der Kopfzeile über dem Titel (Zurück und Ton bleiben); sie nimmt dem Verlauf keinen Platz
-const ZGZ={k:1,s:1};// Zeichen per Maske in style.css
-let zgZu;zgMeld=()=>{const s=$('#side');if(!s)return;let e=$('#zgl');
- if(!e){e=document.createElement('div');e.id='zgl';e.hidden=true;e.setAttribute('role','group');e.ariaLabel='Erklärung steuern';
-  e.innerHTML=[['z','Zurück','⏮︎'],['p','',''],['v','Vor','⏭︎'],['t','Tempo',''],['k','','Das kann ich schon'],['s','','Überspringen']].map(([k,l,t])=>`<button type="button" data-zg="${k}"${l?` aria-label="${l}"`:''}>${ZGZ[k]?`<span class="vh">${t}</span><i aria-hidden="true"></i>`:t}</button>`).join('');
-  e.onclick=v=>{v.stopPropagation();const k=v.target.closest('[data-zg]')?.dataset.zg;if(k)({z:()=>zgSchritt(-1),p:zgPause,v:()=>zgSchritt(1),t:zgTempo,k:zgKann,s:zgSkip})[k]()};$('#top').append(e)}
- clearTimeout(zgZu);if(zgN||zgL||zgP)e.hidden=false;else zgZu=setTimeout(()=>e.hidden=true,600);
+// DL.2: die Leiste ist die feste Zeile unten in #side (index.html): links Ton, Tempo und „Mehr“ (Satz zurück, Pause, Satz vor, „Das kann ich
+// schon“, Ton-Einstellungen), dann #acts (rollbar), rechts der Hauptknopf. Trägt der Ablauf einen Hauptknopf (.p in #acts), steht er dort (Klasse hk,
+// bleibt in #acts); sonst heißt er „Weiterspielen“, solange eine Erklärung läuft (zgN: Warten samt Stimme, zgL: Vorführung), angehalten „Weiter“.
+// Eine gesprochene Frage, während der Lernende dran ist, ist keine Erklärung: Tipp, Was droht? behalten ihren Platz.
+// Er springt nie an eine andere Stelle; ohne Aufgabe bleibt der Platz leer.
+let zgZu;let zgHk=null;zgMeld=()=>{const e=$('#zgl');if(!e)return;const s=e.querySelector('[data-zg=s]');
+ clearTimeout(zgZu);if(zgHk)s.hidden=true;else if(zgN||zgL||zgP)s.hidden=false;else zgZu=setTimeout(()=>s.hidden=true,600);s.textContent=zgP?'Weiter':'Weiterspielen';
  const p=e.querySelector('[data-zg=p]');e.querySelector('[data-zg=k]').hidden=!(zgJ&&zgJ.a===alive);p.textContent=zgP?'▶︎':'⏸︎';p.ariaLabel=zgP?'Weiter':'Pause';e.querySelector('[data-zg=t]').textContent=String(S.rate||1).replace('.',',')+'×'};
+// Weiterspielen wie „Überspringen“; ist der Lernende schon dran, endet nur, was gerade läuft (sonst bliebe die Erklärung nach seinem Zug stumm)
+function zgWeiter(){if(zgP)zgPause();if(B._can){hush();zgWeck();zgMeld()}else zgSkip()}
+function zgMehr(an){const m=$('#zgm');if(!m)return;m.hidden=!an;$('#zgl [data-zg=m]').ariaExpanded=String(!!an)}
+function zgTonAn(){S.voice=!S.voice;if(!S.voice)V.hush();save();vo()}
+// der Hauptknopf des Ablaufs: der letzte sichtbare .p in #acts (rechts außen in derselben Zeile)
+function zgActs(){const a=$('#acts'),p=[...a.children].filter(x=>!x.hidden&&x.tagName=='BUTTON'&&x.classList.contains('p')).at(-1)||null;
+ for(const x of a.querySelectorAll('.hk'))if(x!==p)x.classList.remove('hk');if(p&&!p.classList.contains('hk'))p.classList.add('hk');if(zgHk!==p){zgHk=p;zgMeld()}}
+{const e=$('#zgl');e.onclick=v=>{const k=v.target.closest('[data-zg]')?.dataset.zg;if(!k)return;v.stopPropagation();if(k!='m'&&k!='z'&&k!='v'&&k!='p')zgMehr(false);
+  ({ton:zgTonAn,t:zgTempo,m:()=>zgMehr($('#zgm').hidden),z:()=>zgSchritt(-1),p:zgPause,v:()=>zgSchritt(1),k:zgKann,e:tonSheet,s:()=>zgP?zgPause():zgWeiter()})[k]()};
+ document.addEventListener('pointerdown',v=>{if(!v.target.closest?.('#zgm,[data-zg=m]'))zgMehr(false)},true);e.addEventListener('keydown',v=>{if(v.key=='Escape'&&!$('#zgm').hidden){zgMehr(false);e.querySelector('[data-zg=m]').focus()}});
+ new MutationObserver(zgActs).observe($('#acts'),{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});zgActs()}
+// DL.2: tippt der Lernende während einer Erklärung auf eine eigene Figur, endet sie; ist er dran, wählt derselbe Tipp schon die Figur (board.js)
+B.el.addEventListener('pointerdown',v=>{if(!(zgN||zgL||zgP||zgTon)||$('#stage').hidden)return;const q=B.at(v),f=q&&B.game.get(q);if(f&&f.color==(B._can||B.side))zgWeiter()},true);
 // ZG.5 Folge aus einer Zeile pv ab fen (Verwerten, Endspiel, Chance „Stark!“): jeder Zug mit seinem Grund als Satz (zugSatz), den die
 // Schicht vorführt, Schritt wie in folgeZeig; den ersten erklärt meist schon der Satz davor (erklaert), dann wartet still() nur auf dessen Vorführung.
 async function zeigZeile(fen,pv,n,ich,{erklaert=true}={}){for(let i=0;i<Math.min(n,pv?.length||0);i++){const z=Wl.zug(fen,pv[i]);if(!z)break;const p=[[z.from,z.to]];
@@ -1241,7 +1254,7 @@ V.opt.halt=zgAnhalten;
 if('mediaSession'in navigator)for(const[n,f]of[['pause',zgAnhalten],['stop',zgAnhalten],['play',()=>{if(zgP&&!document.hidden)zgPause()}]])try{navigator.mediaSession.setActionHandler(n,f)}catch{}
 V.opt.spricht=Md.coach;Md.vorab().then(()=>{document.querySelectorAll('[data-mdl],[data-md]').forEach(e=>e.hidden=!Md.bietet());if(cur=='me')Md.zeige($('#mdich'))}).catch(()=>{});   // MA.3
 V.opt.onseg=(t,pos)=>{zgSt.delete(t);zgSt.set(t,{pos,n:++zgSegN});if(zgSt.size>30)zgSt.delete(zgSt.keys().next().value);if(zgL?.d.t===t)zgL.weck(2)};
-const vo=()=>{V.opt.on=S.voice;S.rate=Zg.TEMPI.reduce((a,t)=>Math.abs(t-(S.rate||1))<Math.abs(a-(S.rate||1))?t:a);V.setRate(S.rate);BO.tick=S.tick??S.voice;const b=$('#voice');b.toggleAttribute('data-off',!S.voice);b.ariaLabel=S.voice?'Ton ist an, Ton-Einstellungen öffnen':'Ton ist aus, Ton-Einstellungen öffnen'};
+const vo=()=>{V.opt.on=S.voice;S.rate=Zg.TEMPI.reduce((a,t)=>Math.abs(t-(S.rate||1))<Math.abs(a-(S.rate||1))?t:a);V.setRate(S.rate);BO.tick=S.tick??S.voice;const b=$('#voice');b.toggleAttribute('data-off',!S.voice);b.ariaLabel=S.voice?'Ton ist an, Ton-Einstellungen öffnen':'Ton ist aus, Ton-Einstellungen öffnen';const t=$('#zgl [data-zg=ton]');t.toggleAttribute('data-off',!S.voice);t.ariaPressed=String(!!S.voice)};
 // ---------- Sheets (Ton, Einstellungen)
 function sheet(title,html,bind,onclose){const d=document.createElement('dialog');d.className='sh';d.setAttribute('aria-labelledby','sh-t');d.innerHTML=`<div class="sheet"><div class="sh-h"><h2 id="sh-t">${title}</h2><button class="x">Fertig</button></div><div class="sh-b"></div></div>`;const b=d.querySelector('.sh-b'),sc=d.querySelector('.sheet');
  const end=()=>{d.close();d.remove();onclose?.()},paint=()=>{const y=sc.scrollTop;b.innerHTML=html();bind(b,paint);sc.scrollTop=y};d.querySelector('.x').onclick=end;d.addEventListener('cancel',e=>{e.preventDefault();end()});d.onclick=e=>{if(e.target==d)end()};paint();document.body.append(d);d.showModal();d.querySelector('.x').focus()}
