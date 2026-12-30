@@ -3,9 +3,18 @@
   "ready": "ac648575",
   "ready_base": "a01bc6ab",
   "done": false,
-  "waits_on": ["Integrator: Wahl der Bedienung (Fernbedienung, Ein Knopf, Spielmodus) über handoff/answers/dl.md – blockiert DL.1–DL.4 nicht"],
-  "wiring": ["Stimme (keine Shared File): neue/geänderte Sätze in vorrat/ander-, caro-, ital-, london-folgen.json brauchen Clips, z. B. 'Dein Gegner: Lc4 greift den Bauern auf f7 an.', 'Dein Zug: Dd4 greift den Springer auf e5 an.', 'Dein Gegner: Dxd1 schlägt die Dame auf d1, fesselt den Läufer auf f1 an den Turm und greift den Läufer auf c1 an. …' und die neue Ital-Folge vr-ital-8 (Schlag auf d4); Liste per git diff a01bc6ab ac648575 -- vorrat/"],
+  "waits_on": [
+    "Integrator: Wahl der Bedienung (Fernbedienung, Ein Knopf, Spielmodus) über handoff/answers/dl.md – blockiert DL.1–DL.4 nicht"
+  ],
+  "wiring": [
+    "Stimme (keine Shared File): 48 neue Sätze nach DL.1 (ur 32, ur-ital 3, ur-ander 1, ur-bdrachen 1, vertiefung 2, vr-ander-6, vr-caro-1/2/6, vr-ital-8 4, vr-london-1), vollständige Liste in lanes/status/dl.md, Abschnitt 'Neue Sätze für die Stimme'; Tonpakete vr-ital-4…8 neu, weil die IDs aufgerückt sind",
+    "Hinweis Integrator: ac648575 ändert erzeugte Daten außerhalb der DL-Grenzen (vorrat/*-folgen.json, unterschied.json, vertiefung.json, docs/widerlegung.md). Bei Merge-Konflikt ohne Engine neu erzeugen: node tools/vorrat.mjs folgen alle; node tools/unterschied.mjs --texte; STOCKFISH=/nonexistent node tools/vertiefung.mjs"
+  ],
   "questions": [],
   "next": "DL.2 Leiste nach unten: app.js (Leiste, acts, zg*), coachpartie-lauf.js, style.css, index.html lesen; feste Zeile unten (links Ton/Tempo, rechts Hauptknopf 'Weiterspielen' statt 'Überspringen'), Kopfzeile nur Zurück/Titel/Fortschritt, Vor/Zurück/Pause/'Das kann ich schon' im Blatt von unten; Tipp auf eigene Figur bricht Erklärung ab. Eigene Tests, Port 9002.",
-  "round": {"turns": 40, "minutes": 45, "account": "c1"}
+  "round": {
+    "turns": 55,
+    "minutes": 60,
+    "account": "c1"
+  }
 }
