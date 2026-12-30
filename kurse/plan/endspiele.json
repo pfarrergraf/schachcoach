@@ -5450,7 +5450,80 @@
         "stand": "2026-12-30T01:35:59.641Z",
         "sha256": "a9e855267ef6cae16bb9dd56cce04735af074ae7a82b87abf487f14dffc29ec4"
       }
-    }
+    },
+    "plan": [
+      "Rf1+"
+    ],
+    "folge": [
+      "Rf1+",
+      "Ke5",
+      "Kd8",
+      "e7+",
+      "Kd7",
+      "e8=Q+",
+      "Kxe8",
+      "Kd4",
+      "Kd8",
+      "Kc3",
+      "Kc8",
+      "Kb2",
+      "Kb8",
+      "Ka2",
+      "Ka8",
+      "Ka3",
+      "Kb8",
+      "Ka2",
+      "Ka8",
+      "Ka3",
+      "Kb8",
+      "Ka2"
+    ],
+    "ende": "tablebase",
+    "fehler": [
+      {
+        "fen": "4k3/7R/4PK2/8/8/8/8/r7 b - - 0 1",
+        "vor": [],
+        "m": "Kd8",
+        "tb": "loss",
+        "widerlegung": [
+          "Rh8+",
+          "Kc7",
+          "e7",
+          "Rh1"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=7R%2F2k1P3%2F5K2%2F8%2F8%2F8%2F8%2F7r%20w%20-%20-%200%201",
+          "stand": "2026-12-30T10:59:38.373Z",
+          "sha256": "17d6df9d40da73b922c355f31af83a9e23d4ad56119659fb208024f9d3ca1d9f"
+        }
+      },
+      {
+        "fen": "3k4/4P2R/8/4K3/8/8/8/5r2 b - - 0 3",
+        "vor": [
+          "Rf1+",
+          "Ke5",
+          "Kd8",
+          "e7+"
+        ],
+        "m": "Kc7",
+        "tb": "loss",
+        "widerlegung": [
+          "e8=Q+",
+          "Kb6",
+          "Qb8+",
+          "Ka5"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=1Q6%2F7R%2F8%2Fk3K3%2F8%2F8%2F8%2F5r2%20w%20-%20-%200%201",
+          "stand": "2026-12-30T10:59:40.942Z",
+          "sha256": "57539e7bf83473b670b67baf6028d19a074c072705faee47bd2406100530a2f7"
+        }
+      }
+    ]
   },
   {
     "id": "n-turm-seitenschach",
