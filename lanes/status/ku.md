@@ -255,8 +255,8 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12. abends: Ein neuer Kurs auf main ohne Merkspruch und Index-Eintrag, in 352349fc nachgetragen.
-- n-bauernrennen-schach (ke, Rang 41). Sachkern: Laufen beide Bauern um die Wette, gewinnt die Umwandlung mit Schach den entscheidenden Zug; danach bewacht die neue Dame sofort das Umwandlungsfeld des Gegners. Vorschlag „Erst mit Schach zur Dame, dann sein Feld bewacht.“ nicht übernommen: Er beginnt mit „Erst“ wie sieben Sprüche, und das Bewachen des Umwandlungsfelds sagt schon der Spruch von n-bauernrennen. Eingetragen: „Wandle mit Schach um, dann fehlt seinem Bauern der entscheidende Zug.“ (11 Wörter).
-- Index neu erzeugt, nur diese Zeile übernommen (entwurf, 13 Schritte). e-slawisch ist jetzt ohne harte Fehler („gut“, 6 Hinweise), bleibt aber draußen und ohne Spruch: tests/kurse-serie-e-slawisch.test.mjs erwartet „Merkspruch e-slawisch fehlt“ noch in UNFERTIG (kb baut). Kein Test erwartete den neuen Spruch als fehlend.
-- Gate grün (2166 Tests, 0 fail, 1 skip; check ok).
-Bereit ist 352349fc. Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
+30.12. spät: Ein neuer Kurs auf main ohne Merkspruch und Index-Eintrag, in af25dba1 nachgetragen.
+- m-dauerschach (ka, Rang 15). Sachkern aus lanes/status/ka.md: Dauerschach rettet nur, wenn du ohne die Schachs verlierst und kein Stein ein Schach schlagen oder abfangen kann. Vorschlag „Steht's verloren, gib Schach um Schach – auf Feldern, die keiner bewacht.“ leicht geändert, damit klar ist, wer verloren steht: „Stehst du verloren, gib Schach um Schach – auf Feldern, die keiner deckt.“ (12 Wörter, kein anderer Spruch beginnt so).
+- Index neu erzeugt, nur diese Zeile übernommen (entwurf, 40 Schritte, keine Hinweise). e-slawisch bleibt draußen und ohne Spruch (tests/kurse-serie-e-slawisch.test.mjs erwartet „Merkspruch e-slawisch fehlt“ noch in UNFERTIG). Kein Test erwartete den neuen Spruch als fehlend.
+- Gate grün (2178 Tests, 0 fail, 1 skip; check ok).
+Bereit ist af25dba1. Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
