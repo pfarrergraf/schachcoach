@@ -255,5 +255,5 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12.: m-zwischenzug (Spur ka, neu auf main) mit Merkspruch „Vor dem Rückschlag ein Schach, wenn dein Ziel nicht fliehen kann.“ versorgt (Sachkern aus ka.md; Vorschlag „Erst das Schach, dann …“ umgestellt, weil er wie der Lucena-Spruch „Erst Schach, dann Brücke“ anfängt; Bedingung „wenn das Ziel nicht fliehen kann“ bleibt, sonst wäre der Spruch allgemein falsch) und Indexeintrag (entwurf, 31 Schritte); kurs-pruef m-zwischenzug: gut.
-In 3a00d6d8, Spur-Gate grün (2034 Tests, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
+30.12.: n-springergabel-turm (Spur ke, neu auf main) mit Merkspruch „Nach der Gabel zählt die Ecke: Sperr seinem König den Weg dorthin.“ versorgt (Sachkern aus ke.md Runde 50: nach der Gabel entscheidet die Ecke vor dem Randbauern, dein König sperrt den Weg; neuer Satzanfang „Nach“, elf Wörter) und Indexeintrag (entwurf, 18 Schritte, Rang 14); kurs-pruef n-springergabel-turm: gut, kein Hinweis; Index sonst unverändert.
+In 7367c1e5, Spur-Gate grün (2038 Tests, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
