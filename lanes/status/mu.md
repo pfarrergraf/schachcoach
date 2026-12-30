@@ -2,28 +2,26 @@
 
 ## Stand
 
-mu-hash1 erledigt (20f851e): hauptfilmSha256 und die Hash-Behauptung im Test gestrichen; die Prüfung, dass London-Stellungen außerhalb der Hauptfolge liegen, rechnet aus den aktuellen Daten.
-mu-vielfalt erledigt (aa069fc): m-griechisches-geschenk hat jetzt 6 geht und 8 gehtNicht; Gegenbeispiele streuen über g5 (5, bestehend), f6, flucht, dame.
-- colle-f6-nein (Partner colle-ja): Springer e8 statt c6; nach Kg8 Dh5 gehen zwei Springer nach f6. Verlust 5,53; bester Zug im Zweig Sef6.
-- london-flucht-nein (Partner london-ja): Springer h5 statt d7, deckt f4; nach Sg5+ ist Kh6 bester Zug. Verlust 2,59.
-- alapin-dame-ja/-nein (neues Paar): Dame e2 gegen b3; ja bester Zug +5,23, nein Verlust 5,01, Dh5 nach Kg8 illegal.
-Alle Tiefe 26, MultiPV 3, vier Fäden, nice 15; die zehn bestehenden Stellungen bytegleich (aus dem Cache), Kennungen stabil.
-pruefePilot prüft je fehlender Bedingung einen eigenen Widerlegungszweig und dass der Mechanismus der beste Zug ist; mindestens vier verschiedene Bedingungen.
-Gabel-Entwurf für MU.3 zurückgestellt unter /tmp/schachcoach-kurse/muster/gabel-wip.patch (alle drei Paare fehlt:'sicherheit' – muss gestreut werden).
+MU.3: m-gabel, m-grundreihe und m-ueberlastung geliefert (Rang 1–3), zuletzt dieser Kopf.
+- m-ueberlastung (neu): Brettbedingung `ueberlastet(c, zug)` – ein Verteidiger deckt das Zielfeld des Schlüsselzugs und ist einziger Verteidiger eines weiteren angegriffenen Steins.
+  - geht: London Rxe4 (Bauer d5 deckt e4 und Turm c4; dxe4 Nxc4; Abstand 0,26), Slawisch Bxa5 (räumt c7, Turm a8 muss a5 und c8 decken; Rxa5 Rxc8#, deshalb Nxg3 statt Rückschlag; Überschneidung mit Abzug im warum genannt), Caro-Kann Zweispringer Rxa5 (aus: e-caro-kann) (Läufer c3 deckt a5 und d4; Bxa5 exd4), Italienisch Qxg6 (Bauer f7 deckt g6 und e6; fxg6 Bxe6). Werte 7,3–8,5, Tiefe 26.
+  - gehtNicht: London Springer f4 statt e5 (aufgaben: c4 nicht angegriffen; Verlust 4,43, besser Nh5), Caro-Kann Turm f5 statt f1 (reihenfolge: Überlastung steht am Brett, doch Rxe5+ kommt dazwischen; Verlust 7,25, besser exd4).
+- Suchwerkzeuge unter `$HOME/.local/share/schachcoach/kurse/muster/mu3/`: ueber.mjs (Theorielinien + Selbstspiel, Cache `ueber/spiele.json` mit 81 verlängerten Partien – für Abzug/Ablenkung wiederverwenden), ueber-echt.mjs (dynamischer Filter: Rücknahme des Verteidigers, dann schlägt der Angreifer den zweiten Stein), ueber-paar.mjs (Einzelstein-Partner, klassifiziert aufgaben/reihenfolge). Ältere Vorlagen opfer.mjs, luft.mjs.
 
 ## Prüfung
 
-- node --test tests/kurs-plan-m.test.mjs: 8/8 grün.
-- npm run check: Exit 0 (144 Lektionen, drei bestehende Hinweise).
-- node tools/kurs-muster.mjs --check: JSON und Dokumentation reproduzierbar.
-- git diff --check: grün. Volle Suite laut Integrator (mu-pilot) nicht in der Spur.
+Aktuelle Runde (Konto x1, 30.12.2026):
+- `node --test tests/kurs-plan-m*.test.mjs`: Exit 0; beide Testdateien bestanden.
+- `node tools/check.mjs` mit `STOCKFISH=/home/benjamin_graf/.local/bin/stockfish`: Exit 0; 144 Lektionen, drei bekannte Hinweise.
+- `node --test tests/*.test.mjs`: Exit 1; Ausgabe nennt `tests/be-messung.test.mjs` als fehlgeschlagen und enthält keine abschließende Gesamtzählung. Diese Testdatei ist gegenüber main unverändert. Kein Eingriff in fremde Tests. Gemäß Integrator-Antwort mu-pilot übernimmt der Runner das volle Gate.
+- `git diff --check`: grün.
+- Protokolle dieser Runde: `/tmp/mu-own-tests.log`, `/tmp/mu-check.log`, `/tmp/mu-tests.log` (lokal, nicht Teil des Commits).
 
 ## Übergabe
 
-Commit-Auftrag handoff/lanes/mu.commit.json mit ready:true. Kein eigener Commit, kein Push.
-Beiblatt ready bleibt null; die Commit-SHA trägt ausschließlich der Runner ein. MU.3–MU.5 bleiben offen.
-Keine neuen Pakete. Native Stockfish-Datei nur zum erneuten Rechnen erforderlich. Keine GPU, kein Testserver, keine Live-Aufrufe.
+Integrator-Antwort mu-ready1 verlangt die sofortige Übergabe der gelieferten Muster. Die bisherige Wartebedingung „erst nach fünf Mustern“ ist aufgehoben. MU.3 bleibt offen; Abzug und Ablenkung folgen in weiteren Runden. Der Runner setzt die ready-SHA nach dem Commit.
+Offen aus Antwort mu-patt1 (kein Vorrang, nach den fünf Mustern): Patt als Rettung und Unterverwandlung als Muster aufnehmen; Rang des griechischen Geschenks prüfen.
 
 ## Nächster Schritt
 
-MU.3: erste Fünfergruppe nach Rang (m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung) als ein fortsetzbarer Skriptlauf über alle fünf Muster. Je Muster mindestens zwei geht und zwei gehtNicht aus mindestens drei Eröffnungen, Gegenbeispiele über die Bedingungen gestreut (je Bedingung höchstens zwei), Mechanismus je Bedingung prüfbar wie im Pilot (zweigeFuer/MECHANISMUS). Gabel-Entwurf /tmp/schachcoach-kurse/muster/kurs-muster.wip.mjs (ganze Datei, von Hand portieren; der Patch passt nicht mehr) als Ausgangspunkt; Kandidatensuche wie /tmp/schachcoach-kurse/muster/vielfalt/suche.mjs (Einzelstein-Mutationen, flach vorsortieren, dann Tiefe 26).
+m-abzug (Rang 4, Bedingungen linie, tempo; siehe kurse/plan/muster.json). Vorgehen wie Überlastung: Brettfunktion in tools/kurs-muster.mjs (Abzug: der gezogene Stein gibt eine Linie einer Langschrittfigur auf ein Ziel frei), MUSTER3-Eintrag, Suche mit Kopie von ueber.mjs (Cache spiele.json wiederverwenden, nur Filter tauschen), echt-Filter, Partner, STELLEN3, rechnen3 bei t26, uebernehmen3, Test. Danach m-ablenkung (zwang, ersatz). Zuvor den jetzigen Stand gemäß mu-ready1 integrieren lassen.

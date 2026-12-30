@@ -4,7 +4,7 @@ import {mkdtempSync, readFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {Chess} from '../chess.js';
-import {epd, rechneSerie, einsammeln, vorhandeneSerie, erstelle, dokument} from '../tools/kurs-linien.mjs';
+import {epd, rechneSerie, einsammeln, vorhandeneSerie, erstelle, dokument, istSerieDatei} from '../tools/kurs-linien.mjs';
 import {read, texte, plan, kurs, replay, analyse, pruefeKurs} from './kurs-plan-e-pruef.mjs';
 
 const alle = {...texte, muster: read('kurse/plan/muster.json'), stufen: read('kurse/stufen.json')};
@@ -68,4 +68,12 @@ test('KE-Einsammeln: Stub-Ergebnisse einmalig übernehmen, London nur Fallen erg
 
 test('KE-Einsammeln: eingesammelte Kurse im Plan sind vollständig und legal', () => {
   for (const k of plan.kurse.filter(k => k.serieQuelle)) pruefeEingesammelt(k);
+});
+
+test('KE-Einsammeln: --einsammeln findet jede Kurs-Datei, auch mit Ziffer, aber keinen Cache', () => {
+  for (const k of plan.kurse) {
+    assert.equal(istSerieDatei(`${k.id}.json`), true, k.id);
+    assert.equal(istSerieDatei(`${k.id}.cache.json`), false, k.id);
+  }
+  assert.ok(plan.kurse.some(k => /\d/.test(k.id)));
 });

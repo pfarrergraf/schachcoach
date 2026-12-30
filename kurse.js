@@ -307,9 +307,18 @@ export function hinweise(K,{sprueche,stufen,kurse,eroeffnungen}={}){const H=[],h
 export const eroeffnungen=(plan,linien)=>new Set([...plan?.kurse||[],...plan?.auswahl?.kandidaten||[]].map(k=>k.id).concat((linien?.systeme||[]).map(s=>'e-'+s.id)));
 // Eröffnungen in `in` eines Musterkurses: {id, kurs:true} mit Kurs (Verweis als Link), {id, kurs:false} nur geplant (Verweis als Text).
 export const inKurse=(M,kurse)=>(M.in||[]).map(id=>({id,kurs:!!kurse?.[id]}));
-// Eintrag in kurse/index.json; merkspruch = Text aus kurse/merksprueche.json, fehlt ohne Text
-export function eintrag(K,stand,sprueche){const t=merkspruch(K,sprueche);
- return{id:K.id,art:K.art,rang:K.rang,titel:K.titel,kurz:K.kurz,seite:K.seite,gruppe:K.gruppe,...K.stufe!=null?{stufe:K.stufe}:{},...t?{merkspruch:t}:{},stand}}
+// Eintrag in kurse/index.json; merkspruch = Text aus kurse/merksprueche.json, fehlt ohne Text; schritte = anzahl(K) (für den Stand in der Liste);
+// vorhanden = Kennung der Übung in endspiele.js, die der Kurs ersetzt (aus kurse/plan/endspiele.json, Feld vorhanden)
+export function eintrag(K,stand,sprueche,vorhanden){const t=merkspruch(K,sprueche);
+ return{id:K.id,art:K.art,rang:K.rang,titel:K.titel,kurz:K.kurz,seite:K.seite,gruppe:K.gruppe,...K.stufe!=null?{stufe:K.stufe}:{},...t?{merkspruch:t}:{},
+  schritte:anzahl(K),...vorhanden?{vorhanden}:{},stand}}
+// Liste „Meisterkurse“ (KU.3): Gruppen Eröffnungen, Endspiele, Muster (je nach rang), dann jede andere Art; leere Gruppen fehlen.
+// Endspiele aus endspiele.js stehen hinter den Endspielkursen, außer der Kurs ersetzt sie (vorhanden); Einträge {alt:i (Stelle in E), titel, kurz}.
+export const GRUPPEN={eroeffnung:'Eröffnungen',endspiel:'Endspiele',muster:'Muster'};
+export function liste(index,E=[]){const I=(Array.isArray(index)?index:[]).filter(e=>obj(e)&&e.id&&e.art),weg=new Set(I.map(e=>e.vorhanden).filter(Boolean));
+ const arten=[...new Set([...Object.keys(GRUPPEN),...I.map(e=>e.art)])],nach=(a,b)=>(a.rang??1e9)-(b.rang??1e9);
+ return arten.map(art=>({art,titel:GRUPPEN[art]||art,eintraege:[...I.filter(e=>e.art==art).sort(nach),
+  ...art=='endspiel'?E.flatMap((x,alt)=>weg.has(x.id)?[]:[{alt,titel:x.titel,kurz:x.text}]):[]]})).filter(g=>g.eintraege.length)}
 
 // Kursübergreifende Meldungen (bei „alle“): derselbe Merkspruch für mehrere Kurse, derselbe Spruchtext unter zwei Kennungen,
 // derselbe Satzanfang (erste vier Wörter) in mehr als drei Kursen. Liefert {<id>: [Meldung]}.

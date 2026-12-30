@@ -14,12 +14,23 @@ const mess=p=>p.evaluate(()=>{const v=e=>e&&e.offsetParent!==null&&!e.hidden,bd=
   quer:document.documentElement.scrollWidth<=innerWidth+1,tafel:(t=>!t||(t.getBoundingClientRect().bottom<=Math.min(innerHeight,tr.bottom)+1&&t.getBoundingClientRect().top>=Math.max(0,tr.top)-1&&[...t.querySelectorAll('.z>span')].every(s=>s.scrollWidth<=s.clientWidth+1)))(T.querySelector('.tafel')),titel:document.querySelector('#title').textContent,letzt:last?.textContent.slice(0,90)||'',hash:location.hash}});
 const feld=async(p,sq,seite)=>{const r=await p.locator('#board').boundingBox(),f=sq.charCodeAt(0)-97,z=+sq[1]-1,s=Math.min(r.width,r.height)/8,x=seite=='w'?f:7-f,y=seite=='w'?7-z:z;return[r.x+(x+.5)*s,r.y+(y+.5)*s]};
 const zieh=async(p,a,b,seite)=>{for(const q of[a,b]){const[x,y]=await feld(p,q,seite);await p.mouse.click(x,y);await p.waitForTimeout(250)}};
+// KU.3: Liste „Meisterkurse“ (Eröffnungen › Sammlung): Gruppen sichtbar, kein waagrechtes Scrollen, ein Kurs startet aus der Liste
+if(!process.env.OHNE_LISTE)for(const[w,h]of GROESSEN)for(const cs of SCHEMA){const ctx=await br.newContext({viewport:{width:w,height:h},colorScheme:cs}),p=await ctx.newPage(),tag=`liste-${w}x${h}-${cs}`;
+ p.on('pageerror',e=>{fehler++;console.log('PAGEERR',tag,e.message)});await p.goto(URL0);await p.waitForTimeout(1500);await p.locator('nav button[data-t="lessons"]').click();
+ await p.locator('[data-g="#kurse"]').click();await p.locator('#page .sec',{hasText:'Endspiele'}).waitFor({timeout:15000});await p.waitForTimeout(500);await p.screenshot({path:`${OUT}/${tag}.png`});
+ const m=await p.evaluate(()=>({gruppen:[...document.querySelectorAll('#page .sec')].map(e=>e.textContent),zeilen:document.querySelectorAll('#page [data-kurs],#page [data-ken]').length,quer:document.documentElement.scrollWidth<=innerWidth+1}));
+ const ok=m.quer&&m.zeilen>0;if(!ok)fehler++;console.log(ok?'ok  ':'FEHL',tag,JSON.stringify(m));
+ const k=p.locator('#page [data-kurs]').first();if(await k.count()){await k.click();await p.getByRole('button',{name:'Pause',exact:true}).waitFor({timeout:15000});await p.waitForTimeout(1500);await p.screenshot({path:`${OUT}/${tag}-start.png`})}
+ await ctx.close()}
 for(const id of KURSE){const K=JSON.parse(readFileSync(new URL(`../kurse/${id}.json`,import.meta.url))),q1=Ku.bilder(K).find(b=>b.frage);
  for(const[w,h]of GROESSEN)for(const cs of SCHEMA){const ctx=await br.newContext({viewport:{width:w,height:h},colorScheme:cs}),p=await ctx.newPage(),tag=`${id}-${w}x${h}-${cs}`;
   p.on('pageerror',e=>{fehler++;console.log('PAGEERR',tag,e.message)});p.on('console',m=>{if(m.type()=='error'&&!/favicon|404/.test(m.text()))console.log('CONSOLE',tag,m.text().slice(0,160))});
   const bild=async n=>{await p.screenshot({path:`${OUT}/${tag}-${n}.png`});const m=await mess(p);const ok=m.brett&&m.blase&&m.quer&&m.tafel&&!m.knoepfe.some(k=>k[0]=='!');if(!ok)fehler++;
    console.log(ok?'ok  ':'FEHL',`${tag}-${n}`,JSON.stringify(m))};
   await p.goto(URL0+Ku.link(K,1));await p.waitForTimeout(3200);await bild('film');
+  // KU.3: in der Pause der Knopf „Link zu dieser Stelle“ (fünf kleine Knöpfe, alle im Bild)
+  await p.getByRole('button',{name:'Pause',exact:true}).click();await p.getByRole('button',{name:'Link zu dieser Stelle',exact:true}).waitFor({timeout:5000});await bild('pause');
+  await p.getByRole('button',{name:'Weiter',exact:true}).click();
   // KU.7b: Statistik-Schritt mit Tafel (Probedaten, sieben Stufen): ganz im Gesprächsfeld, ohne Scrollen, kein Zug abgeschnitten
   const st=Ku.bilder(K).find(b=>b.stat);if(st){await p.evaluate(h=>location.hash=h,Ku.link(K,st.nr));await p.locator('#talk .tafel').waitFor({timeout:15000});await p.waitForTimeout(600);await bild('tafel')}
   // KU.7b: Frage vor der Vertiefung – Link auf den Schritt davor, der Film läuft im Fluss an die Frage (frischer Besuch, nichts gemerkt)

@@ -89,3 +89,15 @@ test('Kurzfassung je Endspiel ohne Vertiefung, Lucena-Haken mit Sekundärquelle'
  for(const id of IDS){const kf=K[id].kurzfassung;assert.ok(kf?.length>=3,id);assert.ok(kf.every(n=>K[id].teile[n-1]&&K[id].teile[n-1].tiefer!==true),id);
   assert.ok(kf.includes(1)&&kf.includes(K[id].teile.findIndex(T=>T.k=='Was du mitnimmst')+1),id+': Einstieg und Merksatz')}
  const q=K['n-lucena'].quellen;assert.ok(q.some(x=>/Fundamental Chess Endings/.test(x.text)&&/Salvio/.test(x.text))&&q.some(x=>/Oxford Companion/.test(x.text)))});
+
+test('ka-lucena3: In Sätzen deutsche Figurenbuchstaben (K D T L S), englische nur in Zuglisten und Zugfeldern',()=>{
+ const re=/(?<![A-Za-z])[QRBN][a-h1-8]?x?[a-h][1-8]|(?<![A-Za-z])=Q/,daten=['zuege','fen','m','a','f','s'],treffer=[];
+ // Zugschritt im Teil: [Züge, Satz, Optionen] – Index 0 ist die Zugliste
+ const lauf=(v,ort)=>{
+  if(typeof v==='string'){if(/[a-zäöü]{3} /.test(v)&&re.test(v))treffer.push(ort+': '+v.slice(0,80));return}
+  if(Array.isArray(v)){v.forEach((x,i)=>{if(!(i===0&&typeof v[1]==='string'))lauf(x,ort+'['+i+']')});return}
+  if(v&&typeof v==='object')for(const[k,x]of Object.entries(v))if(!daten.includes(k))lauf(x,ort+'.'+k)};
+ for(const id of[...IDS,'m-griechisches-geschenk'])lauf(lies(`kurse/${id}.json`),id);
+ assert.deepEqual(treffer,[]);
+ assert.match(JSON.stringify(K['n-lucena']),/nach Td4\..*wählt aber Tf2\..*droht weiter Ta8\./s);
+});
