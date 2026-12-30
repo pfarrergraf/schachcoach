@@ -35,5 +35,6 @@
  "n-springergabel-turm": {"text": "Nach der Gabel zählt die Ecke: Sperr seinem König den Weg dorthin.", "fuer": "n-springergabel-turm"},
  "n-turm-aktiver-koenig": {"text": "Weich dem Schach zum Bauern hin aus, nie von ihm weg.", "fuer": "n-turm-aktiver-koenig"},
  "m-koenig-im-zentrum": {"text": "Rochiert er nicht, opfere nur bei freier Linie und Schach danach.", "fuer": "m-koenig-im-zentrum"},
- "n-turm-abschneiden": {"text": "Sein König bleibt jenseits der Turmlinie, deiner bringt den Bauern durch.", "fuer": "n-turm-abschneiden"}
+ "n-turm-abschneiden": {"text": "Sein König bleibt jenseits der Turmlinie, deiner bringt den Bauern durch.", "fuer": "n-turm-abschneiden"},
+ "m-freibauer": {"text": "Bevor der Freibauer läuft: Wer hält ihn auf, wer ist zuerst da?", "fuer": "m-freibauer"}
 }

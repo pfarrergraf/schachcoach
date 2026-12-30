@@ -255,5 +255,5 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12. 17:00: Neuer Kurs m-koenig-im-zentrum (ka) hatte keinen Merkspruch. Eingetragen: „Rochiert er nicht, opfere nur bei freier Linie und Schach danach.“ (11 Wörter; trägt beide Bedingungen des Kurses: linien = Linie frei, opfer = nach der Annahme sofort Schach. Vorschlag von ka „… opfere – mit Nachschlag dabei.“ nicht übernommen, weil „Nachschlag“ im Schach eher das Zurückschlagen des Gegners meint). Index neu erzeugt (36 Kurse, m-koenig-im-zentrum entwurf, 29 Schritte).
-In 10887703, Spur-Gate grün (2065 Tests, 2061 pass, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
+30.12.: Neuer Kurs n-turm-abschneiden (ke) hatte keinen Merkspruch und keinen Index-Eintrag. Eingetragen: „Sein König bleibt jenseits der Turmlinie, deiner bringt den Bauern durch.“ (11 Wörter; Sachkern von ke: Turm hält den gegnerischen König vom Freibauern fern, der eigene König begleitet den Bauern. Vorschlag von ke „Den König sperrt der Turm, den Bauern führt der König.“ nicht übernommen, weil „König“ zweimal für verschiedene Könige steht.) Index neu erzeugt (37 Kurse, n-turm-abschneiden entwurf, 17 Schritte). kurs-pruef meldet für ke nur den Lesehinweis „Bedingung laeufer: in keinem gehtNicht als fehlt“.
+In a156b2fa, Spur-Gate grün (2075 Tests, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
