@@ -2,23 +2,38 @@
 
 ## Stand
 
-Diese Runde: eine Scheibe, die WERKZEUG-Punkte aus `mu-gegen1` (Variantenprüfung und Brettbehauptungen). MU.3–MU.5 bleiben offen; TASKS.md unverändert.
+Diese Runde hatte eine Scheibe: `m-f7-f2` vollständig. Es ist vorgezogen laut Integratorantwort `mu-vorrang2` (05:07), die den älteren Plan „viertes Gabel-geht“ überholt. MU.3–MU.5 bleiben offen, TASKS.md ist unverändert.
 
-- Variantenprüfung: `rechneMuster3` rechnet jede spätere Gegnerentscheidung einer Folge (Index 3, 5, …) eigens bei Tiefe 26, MultiPV 3 und legt sie unter `rechnung.gegner` ab. Liegt der gespielte Zug außerhalb der drei Varianten, wird zusätzlich die Stellung danach gerechnet (`nach`). `pruefeMuster3` verlangt die Einträge, prüft FEN und Rechnung und meldet jeden Gegnerzug, der mehr als 0,50 hinter dem besten liegt. Index 1 ist die beste Antwort aus der Rechnung nach dem Schlüsselzug.
-- Folgen von `m-abzug` und `m-ablenkung` enden jetzt beim belegten Motivgewinn (`bis` 2–4 statt 21–52 Halbzüge). Danach bleiben fünf spätere Gegnerentscheidungen. Alle fünf sind der beste oder fast beste Zug (Abstand höchstens 0,05).
-- Brettbehauptungen: `brett3` prüft in `warum` „ungedeckt … auf Feld“, „Figur greift/trifft/deckt nur …“, „Reihe/Linie … frei“, „hat nur eine Deckungsaufgabe“ und die Feldbeziehungen aus `aussagen` (kurse.js, nur importiert). Zustände („ungedeckt“, „nur“, „frei“) müssen beim Schlüsselzug stimmen (davor oder direkt danach), „nur eine Deckungsaufgabe“ vor ihm, weil die Taktik solche Sätze später von selbst wahr macht; nur Feldbeziehungen dürfen in irgendeiner Stellung der Folge stimmen. Verneinte und bedingte Sätze zählen nicht. Probe: „Der Bauer auf d5 hat nur eine Deckungsaufgabe“ wird in `ueberlastung-london` gemeldet, in `ueberlastung-london-nf4` nicht. Die alten Fehler der Gegenlesung („trifft nur den König“, „die zweite Reihe ist frei“ bei Bauer c2) werden gemeldet, die 27 gelieferten Texte nicht.
-- Rechnung unter `/tmp/mu-gegner/` (Cache aus den gespeicherten Rechnungen geimpft, nur fünf neue Stellungen). Cache dauerhaft unter `$HOME/.local/share/schachcoach/kurse/muster/mu3/t26`, Laufvorlage `.../mu3/lauf3.mjs <ordner>`.
+- geht (3):
+  - `f7-laeuferspiel`: Schäfermatt Qxf7#.
+  - `f7-philidor-legall`: Legalls Matt Bxf7+ Ke7 Nd5#.
+  - `f7-zweispringer-h6`: Italienisch/Zweispringer, 4…h6 Nxf7 Qe7 Nxh8, +7,16.
+- gehtNicht (2), je ein versetzter Stein mit gleichem Inventar:
+  - `f7-laeuferspiel-nh6`: fehlt `deckung`, der Springer auf h6 deckt f7. Qxf7+ Nxf7, −10,45, besser Nc3.
+  - `f7-zweispringer-bb5`: fehlt `angreifer`, der Läufer auf b5 stützt den Springer auf f7 nicht. Nxf7 Kxf7, −5,25, besser Nf3.
+- `MUSTER3['m-f7-f2']`:
+  - motiv: Schlag auf f7/f2; außer dem König deckt kein Stein das Feld; ein zweiter eigener Stein greift es an.
+  - `deckung`: ein anderer Verteidiger als der König.
+  - `angreifer`: keine Rückendeckung.
+  - Katalogbedingungen von `m-f7-f2` jetzt `deckung`/`angreifer` statt `angreifer`/`flucht`.
+- Test für den Rang: Vorgezogene Muster (`m-zugzwang`, `m-f7-f2`) sind von der Lückenprüfung ausgenommen.
+- Partiebezug: `m-f7-f2` gehört zur Familie Königsangriff. Deren Beleg ist schon Lasker–Bauer 1889 (Pilot), deshalb keine neue Partie.
+- Rechnung unter `/tmp/mu-f7/t26`. Neue Cachedateien liegen in `$HOME/.local/share/schachcoach/kurse/muster/mu3/t26`. Suchskripte: `/tmp/mu-f7/suche.mjs`, `/tmp/mu-f7/paar.mjs`.
 
 ## Prüfung
 
-- `node --test tests/kurs-plan-m*.test.mjs tests/kurse-pilot-muster.test.mjs`: 31 bestanden, 0 fehlgeschlagen.
+- `node --test tests/*.test.mjs`: 1783 bestanden, 0 fehlgeschlagen.
 - `node tools/check.mjs`: Exit 0; 144 Lektionen, drei bekannte Hinweise.
-- `node --test tests/*.test.mjs`: Exit 0; 1782 von 1782 bestanden.
 
 ## Übergabe
 
-Commit `feat(mu): Gegnerzüge der Folgen gerechnet, Brettbehauptungen geprüft` mit `ready` im Beiblatt. ka: Die Abzug- und Ablenkungsfolgen sind kürzer (siehe Wiring).
+- Commit `2cbafe0b`.
+- `ready` ist `null`: db00ee5e ist schon auf main, und laut `mu-vorrang2` kommt `ready` erst nach `m-zugzwang`.
 
 ## Nächster Schritt
 
-`m-gabel` vollständig machen gemäß `mu-weiter1`/`mu-gabel1`: ein viertes geht mit echter Gabel (beide Ziele könnten ziehen, eines fällt), Paare mit gleichem Inventar, `bis` beim Motivgewinn. Dann MU.3 nach Rang (m-bauernhebel), danach `mu-patt1`.
+`m-zugzwang` vollständig machen (mu-vorrang2):
+- Stellungen mit höchstens sieben Steinen, das Urteil aus der Tablebase-Ablage von kn, nichts doppelt abfragen.
+- gehtNicht: Stellungen, in denen der Gegner ein Reservetempo hat.
+- Danach `ready` setzen.
+- Dann `mu-gabel1` (viertes Gabel-geht), dann MU.3 nach Rang (`m-bauernhebel`), dann `mu-patt1`.
