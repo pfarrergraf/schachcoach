@@ -1,0 +1,241 @@
+{
+ "v": 1,
+ "id": "n-vierte-reihe-opposition",
+ "art": "endspiel",
+ "rang": 28,
+ "stufe": 1600,
+ "titel": "Bauer auf der vierten: Opposition vor dem König",
+ "kurz": "Ohne Bauern remis halten: dem König gegenüberstehen und rechtzeitig zum Bauern zurückkehren",
+ "seite": "b",
+ "gruppe": "Bauernendspiele",
+ "fen": "8/8/3k4/8/2KP4/8/8/8 b - - 0 1",
+ "ziel": "remis",
+ "merksatz": "n-vierte-reihe-opposition",
+ "quellen": [
+  {
+   "k": "tb",
+   "art": "tablebase",
+   "text": "Lichess-Tablebase: Urteile und beste Gegenwehr aus der KN.6-Ablage",
+   "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F3k4%2F8%2F2KP4%2F8%2F8%2F8%20b%20-%20-%200%201"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Dem König gegenüber",
+   "z": [
+    "Du hast keinen Bauern, Weiß schon. Nur einer deiner fünf Züge hält hier remis.",
+    {
+     "q": "Der weiße König will vor seinen Bauern. Wo stellst du dich ihm in den Weg?",
+     "m": "Kc6",
+     "t": "Nach c6, dem weißen König auf c4 genau gegenüber. Zwischen euch liegt ein Feld, und Weiß muss ziehen: Du hast die Opposition und hältst remis.",
+     "h": "Stell dich dem König gegenüber, mit einem Feld Abstand.",
+     "w": {
+      "Ke6": [
+       "Nach e6 gibst du den Weg über c5 frei. Weiß zieht mit dem König vor seinen Bauern und gewinnt.",
+       "Kc5"
+      ]
+     },
+     "sonst": "Damit verlierst du. Nur auf c6 hält dein König den weißen König davon ab, nach vorn zu kommen.",
+     "hk": "T",
+     "karte": true,
+     "f": "c4 c6"
+    },
+    [
+     "d5+",
+     "Weiß zieht den Bauern mit Schach. Er hofft, dass du danach zu weit vom Bauern wegläufst.",
+     {
+      "h": "T"
+     }
+    ],
+    [
+     "Kb6",
+     "Dein König weicht nach b6. Auch die anderen erlaubten Königszüge halten hier remis; entscheidend ist deine Antwort auf den nächsten Bauernzug.",
+     {
+      "h": "T"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Zurück an den Bauern",
+   "z": [
+    [
+     "d6",
+     "Der Bauer geht nach d6. Weiß möchte ihn umwandeln, aber sein König steht noch auf c4.",
+     {
+      "h": "T",
+      "f": "d6 c4"
+     }
+    ],
+    {
+     "q": "Der Bauer steht auf d6. Auf welchem Feld hält dein König noch remis?",
+     "m": "Kc6",
+     "t": "Wieder nach c6. Von dort greifst du den Bauern an und bist nah genug an d7 und d8. So bleibt es remis.",
+     "h": "Bleib direkt neben dem Bauern, statt dich auf die siebte Reihe zurückzuziehen.",
+     "w": {
+      "Kb7": [
+       "Nach b7 verlierst du den Anschluss. Der weiße König kommt nach d5, deckt den Bauern auf d6 und führt ihn zur Umwandlung.",
+       "Kd5"
+      ]
+     },
+     "sonst": "Damit kann Weiß gewinnen. Dein König muss nach c6 zurück, damit der Bauer ihm nicht entkommt.",
+     "hk": "T",
+     "karte": true,
+     "f": "d7 d8"
+    }
+   ]
+  },
+  {
+   "k": "Die Dame bleibt nicht",
+   "z": [
+    [
+     "d7",
+     "Weiß schiebt den Bauern weiter. Sein König ist immer noch zu weit weg, um ihn zu decken.",
+     {
+      "h": "T",
+      "f": "d7 c4"
+     }
+    ],
+    {
+     "q": "Der Bauer ist auf d7 angekommen. Wie verhinderst du, dass Weiß eine Dame behält?",
+     "m": "Kc7",
+     "t": "Nach c7 bewachst du d8. Wird der Bauer dort zur Dame, schlägst du sie sofort: remis.",
+     "h": "Du darfst den Bauern schlagen oder sein Umwandlungsfeld bewachen.",
+     "ok": {
+      "Kxd7": "Du schlägst den ungedeckten Bauern sofort. Es bleiben nur die beiden Könige: remis, ganz ohne Umwandlung."
+     },
+     "w": {
+      "Kd6": [
+       "Nach d6 erreichst du d8 nicht mehr in einem Zug. Weiß wandelt mit Schach um und behält die Dame.",
+       "d8=Q+"
+      ]
+     },
+     "sonst": "Damit verlierst du. Halte den König nah genug an d8 oder schlage den Bauern gleich auf d7.",
+     "hk": "T",
+     "karte": true
+    },
+    [
+     "d8=Q+",
+     "Der Bauer wird mit Schach zur Dame. Doch auf d8 steht sie ungedeckt neben deinem König.",
+     {
+      "h": "T"
+     }
+    ],
+    [
+     "Kxd8",
+     "Dein König schlägt die Dame. Nur die beiden Könige bleiben übrig: remis.",
+     {
+      "h": "T"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Was du mitnimmst",
+   "z": [
+    "Gegen den Bauern auf der vierten Reihe hältst du hier die Opposition: Dein König steht dem gegnerischen König gegenüber, und der andere muss ziehen.",
+    "Rückt der Bauer weiter vor, bleib in seiner Nähe. Hier kann sein König ihn nicht decken: Du fängst den Bauern oder seine neue Dame ab."
+   ]
+  }
+ ],
+ "kurzfassung": [
+  1,
+  2,
+  4
+ ],
+ "ueben": [
+  {
+   "fen": "8/8/3k4/8/2KP4/8/8/8 b - - 0 1",
+   "seite": "b",
+   "ziel": "remis",
+   "text": "Jetzt mit Schwarz: Halte den weißen König zurück und fang den Bauern ab.",
+   "baum": {
+    "8/8/2k5/8/2KP4/8/8/8 w - -": [
+     "d5+",
+     "Kb3",
+     "Kc3",
+     "Kd3",
+     "Kb4"
+    ],
+    "8/8/3k4/3P4/2K5/8/8/8 w - -": [
+     "Kb3",
+     "Kc3",
+     "Kd3",
+     "Kb4",
+     "Kd4",
+     "Kb5"
+    ],
+    "8/1k6/8/3P4/2K5/8/8/8 w - -": [
+     "d6",
+     "Kb3",
+     "Kc3",
+     "Kd3",
+     "Kb4",
+     "Kd4",
+     "Kb5",
+     "Kc5"
+    ],
+    "8/2k5/8/3P4/2K5/8/8/8 w - -": [
+     "d6+",
+     "Kb3",
+     "Kc3",
+     "Kd3",
+     "Kb4",
+     "Kd4",
+     "Kb5",
+     "Kc5"
+    ],
+    "8/3k4/8/3P4/2K5/8/8/8 w - -": [
+     "d6",
+     "Kb3",
+     "Kc3",
+     "Kd3",
+     "Kb4",
+     "Kd4",
+     "Kb5",
+     "Kc5"
+    ],
+    "8/8/1k6/3P4/2K5/8/8/8 w - -": [
+     "d6",
+     "Kb3",
+     "Kc3",
+     "Kd3",
+     "Kb4",
+     "Kd4"
+    ],
+    "8/8/2kP4/8/2K5/8/8/8 w - -": [
+     "d7",
+     "Kb3",
+     "Kc3",
+     "Kd3",
+     "Kb4",
+     "Kd4"
+    ],
+    "8/3k4/8/8/2K5/8/8/8 w - -": [
+     "Kb3",
+     "Kc3",
+     "Kd3",
+     "Kb4",
+     "Kd4",
+     "Kb5",
+     "Kc5",
+     "Kd5"
+    ],
+    "8/2kP4/8/8/2K5/8/8/8 w - -": [
+     "d8=B+",
+     "d8=N",
+     "d8=Q+",
+     "d8=R",
+     "Kb3",
+     "Kc3",
+     "Kd3",
+     "Kb4",
+     "Kd4",
+     "Kb5",
+     "Kc5",
+     "Kd5"
+    ]
+   }
+  }
+ ]
+}
