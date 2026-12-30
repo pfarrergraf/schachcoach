@@ -1,25 +1,26 @@
-# Runde 2026-12-30T15:20Z · c1 (claude): KN.6 Rang 46 vollständig, Rang 45 zurückgestellt
+# Runde 2026-12-30T15:30 · c1 (claude): n-turm-abtausch-freibauer umgestellt (KAI-Vorrang 14:59)
 
-Genau eine Scheibe abgeschlossen: n-turm-bauern-viertere (Rang 46, Gewinn,
-Matt in 45). Folge g5 Ra4+ Rd4 (Turm deckt das Seitenschach), Bauern
-gemeinsam vor, Spieß Rh8+ Kd7 Rxc8, f8=Q nach 31 Halbzügen, 14 weitere
-bis Qfa3#. Fehlzüge g6 (Kxf6, remis) und f7 (Turm hängt, loss). 457 Belege
-unter ~/.local/share/schachcoach/kurse/tb/serie/n-turm-bauern-viertere.f58c7787.json.
-Zwei Offline-Läufe bytegleich, 0 Netzabfragen; nur der Rang-46-Abschnitt in
-kurse/plan/endspiele.json geändert. Plan-Datei 211898 Bytes. Commit 2ddb9e14.
-
-Rang 45 (n-springer-bauer-gabel) zurückgestellt: Der Rohcache enthält nur
-die Pendellinie Ka2 h4 Ka1 h3 Nf6+; für die Gabel Nf6+ Nxh5 fehlen 108
-Stellungen, an /tmp/kn-fehlt-2.txt angehängt.
+Eine Scheibe: n-turm-abtausch-freibauer (Rang 27) startet jetzt bei
+3r4/4k3/8/2K5/1P6/8/8/3R4 w (Gewinn, Matt in 31). Befund der Gegenlesung an
+der Tablebase nachgeprüft und bestätigt: Am Start gewinnen nur Rxd8 (−30,
+schnellster), Re1+ (−50) und Rb1 (−64); nach Rxd8 Kxd8 nur Kb6, Kc6, Kb5,
+Kd6, der Bauernzug b5 hält nur remis. Damit trägt die erste Möglichkeit den
+Gedanken; die Ausweichstellung 3rk3/8/1PK5 wurde nicht gebraucht.
+Lehrweg Rxd8 Kxd8 Kb6 Kd7 b5 … b8=Q (13 Halbzüge), 18 weitere bis Qc1#.
+Fehlzüge: b5 nach dem Tausch (Kc7, remis) und Rh1 statt des Tauschs (Rc8+,
+remis). Re1+/Rb1 und Kc6/Kb5/Kd6 stehen als gleichwertige Gewinnzüge in auch.
+291 Belege unter serie/n-turm-abtausch-freibauer.5fb49e1b.json; erster Lauf
+online unter flock (271 Abfragen), zweiter offline bytegleich (0). Commit 825e631f.
 
 ## Prüfung
 
-- node --test tests/kurs-plan-n-tb.test.mjs tests/kurs-plan-n.test.mjs: 126/126.
-- node --test tests/kurse-serie-a.test.mjs tests/kurse-serie-b.test.mjs tests/kurse-pilot.test.mjs: 41/41.
+- Eigene Tests (kurs-plan-n-tb, kurs-plan-n): 126/126.
 - node tools/check.mjs: grün, 144 Lektionen, 3 vorhandene Hinweise.
-- Volle Suite gemäß Integrator-Vorgabe nicht in der Spur; der Runner fährt sie.
-- Logs: /tmp/kn-46-own.log, /tmp/kn-46-nachbar.log, /tmp/kn-46-check.log.
+- node --test tests/*.test.mjs: 2041/2046; rot nur die fünf ke-Tests in
+  tests/kurse-serie-b.test.mjs (Kurs noch auf alter Stellung). Muss mit dem
+  Umbau durch ke zusammen landen, Details im Beiblatt unter wiring.
+- Logs: /tmp/kn-s/gate-tests.log, /tmp/kn-s/gate-check.log.
 
 ## Nächster Schritt
 
-KN.6 Rang 47 n-dame-bauer (Gewinn) als nächste Scheibe; Standardfolge und Fehler Kc4/Kd4/Ke4 sind im Rohcache belegt. Danach 48 n-laeufer-diagonale (Remis, belegt). Zurückgestellt bis Belege: Rang 45 (108 FENs), 30/31, 33/34, 37, 39 (/tmp/kn-fehlt-2.txt); Rang 25 (Größe), Paket 5.
+Nach dem gemeinsamen Merge mit ke: KN.6 Rang 47 n-dame-bauer (Gewinn); Standardfolge und Fehler Kc4/Kd4/Ke4 sind im Rohcache belegt. Danach 48 n-laeufer-diagonale (Remis, belegt). Zurückgestellt bis Belege: Rang 45 (108 FENs), 30/31, 33/34, 37, 39 (/tmp/kn-fehlt-2.txt); Rang 25 (Größe), Paket 5.
