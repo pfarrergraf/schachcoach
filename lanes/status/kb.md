@@ -410,6 +410,8 @@ R8 W2, W3; R9 Übungen, Kurzfassung, wert.json, Durchsicht 390×800, `ready`.
   Hinweis „Falle … ohne haeufig“ bleibt (keine Daten ab 8.e5) → steht in UNFERTIG, Integrator per wiring.
 - „Die Dame auf e5“: Wiedereinstieg „Zurück zur Stellung nach deinem Bauern auf g5“, 12.Lxg5 Dxe5 13.Le3 Sf6 14.Ld4 Dxe2 15.Lxe2 (−0,06, „ohne Damen zählt jetzt der Plan“).
 - Stockfish Tiefe 24 (MultiPV 3, /tmp/kbdr/r3a.out): nach 12.Lxg5 Dxe5 bester 13.Le3 0,00 (danach Sh6 statt Sf6, beides 0,00); nach 11…g5 Lxg5 0,00, Le3 −0,33, Ld2 −0,49, De4?? −6,83.
+- Nachgelesen (Folge-Commit): „deckt nichts mehr e5“ → nur noch die weiße Dame deckt (De2 über die e-Linie); „kein sicheres Feld mehr“ → kann e5 nicht mehr sicher decken
+  (chess.js: nach 11…g5 deckt nur Lg3 weiter e5); b-Linie „halboffen“; Lf4-Satz umgestellt. Gate erneut grün (2047 pass, check ok).
 - Test: UNFERTIG Zug 15, Hinweis „keine Falle, die die Seite des Kurses stellt“ weg, „ohne haeufig“ dazu; neue Tests Fragen gegen e5 und Falle auf g3. Spur-Gate grün (2047 pass, check ok).
 **Nächster Schritt Drache R4**: Teil 8 Endspiel in zwei Schritten (15…d6 16.Lf3 Ld7 17.The1 e5 18.Le3 Ke7 – König in die Mitte, e5 sperrt; 19.Lg5 Lh6 20.h4 Lxg5+
 21.hxg5 Se8 – Läufer tauschen, g5 wird schwach), danach Stockfish-Strecke 22.Se4 … 30.Txh4 Sd6 höchstens ein Schritt (Hauptfilm muss Zug 30 erreichen;
