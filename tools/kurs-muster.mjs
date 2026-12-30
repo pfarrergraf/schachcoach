@@ -74,8 +74,8 @@ export const AUSWAHL = [
     ['e-italienisch', 'e-russisch', 'e-koenigsgambit', 'e-schottisch']),
   m('turm-siebte', 'Turm auf der siebten Reihe', 'Turmaktivität', 1600, [.30, .22, .9],
     ['Offene Einbruchslinie', 'Bauern auf der vorletzten Reihe oder abgeschnittener König'],
-    [['einbruch', 'Turm sicher auf der siebten beziehungsweise zweiten Reihe'], ['aktivitaet', 'Ziele vorhanden; gegnerisches Gegenspiel geprüft']],
-    ['e-slawisch', 'e-caro-kann', 'e-spanisch']),
+    [['einbruch', 'Einbruchsfeld sicher: Kein Schlagabtausch auf dem Feld gewinnt den Turm'], ['aktivitaet', 'Ziele auf der Reihe, und der Gegner hat kein schnelleres Gegenspiel wie Schach oder Abzug']],
+    ['e-caro-kann', 'e-spanisch', 'e-italienisch']),
   m('springervorposten', 'Springervorposten', 'Figurenqualität', 1600, [.38, .18, .9],
     ['Bauerngedecktes Feld im gegnerischen Lager', 'Gegnerischer Bauer kann den Springer nicht leicht vertreiben'],
     [['halt', 'Kein gegnerischer Bauer auf einer benachbarten Linie kann das Feld erreichen'], ['deckung', 'Ein eigener Bauer deckt den Springer; Rücknahmen geprüft']],
@@ -790,6 +790,22 @@ export function eFesselung(c, zug) {
   return out;
 }
 
+// Turm dringt auf die siebte (für Schwarz zweite) Reihe ein. Ziele: gegnerische Bauern auf dieser
+// Reihe und ein König auf der Grundreihe dahinter. Schlägt der Turm beim Eindringen eine Figur,
+// ist das gewöhnlicher Materialgewinn und zählt nicht. sicher: Der Gegner (am Zug) gewinnt im
+// Schlagabtausch auf dem Einbruchsfeld nichts.
+export function siebteReihe(c, zug) {
+  const reihe = zug.color === 'w' ? '7' : '2', grund = zug.color === 'w' ? '8' : '1';
+  if (zug.piece !== 'r' || zug.to[1] !== reihe || zug.from[1] === reihe || 'nbrq'.includes(zug.captured ?? 'p')) return null;
+  const feind = c.turn(), bauern = [], koenig = [];
+  for (const f of 'abcdefgh') {
+    const p = c.get(f + reihe), k = c.get(f + grund);
+    if (p?.color === feind && p.type === 'p') bauern.push(f + reihe);
+    if (k?.color === feind && k.type === 'k') koenig.push(f + grund);
+  }
+  return {bauern, koenig:koenig[0] ?? null, sicher:tausch(c.fen(), zug.to) === 0};
+}
+
 // motiv: Brettbedingung jeder geht-Stellung nach dem Schlüsselzug.
 // fehlt[k].brett: gilt nach dem Schlüsselzug im Gegenbeispiel; fehlt[k].antwort: bester Gegenzug.
 const zwischen = (a, b) => {
@@ -1058,6 +1074,44 @@ export const MUSTER3 = {
       },
     },
   },
+  // Der Turm bleibt auf der siebten Reihe und holt dort Material oder setzt matt.
+  // abstand: Der beste Zug ohne Einbruch liegt mindestens einen Bauern zurück.
+  'm-turm-siebte': {
+    abstand: 100,
+    motiv: (c, zug) => {
+      const t = siebteReihe(c, zug);
+      return !!t?.sicher && (t.bauern.length > 0 || !!t.koenig);
+    },
+    // Der eingedrungene Turm schlägt später auf derselben Reihe (oder die Folge endet matt),
+    // ohne dass der Gegner das Material sofort zurückholt.
+    folge: x => {
+      const c = spiele('', x.fen), zug = c.move(x.m), reihe = zug.to[1];
+      let feld = zug.to, nachschlag = false;
+      for (const san of x.folge.slice(1)) {
+        const a = c.move(san);
+        if (a.color !== zug.color) {if (a.to === feld) return false; continue;}
+        if (a.from !== feld) continue;
+        feld = a.to;
+        if (a.captured && a.to[1] === reihe) nachschlag = true;
+      }
+      return c.isCheckmate() || (nachschlag && reingewinn(x.fen, x.folge) >= 1);
+    },
+    fehlt: {
+      // Das Einbruchsfeld ist nicht sicher: der Turm geht im Schlagabtausch verloren.
+      einbruch: {
+        brett: (c, zug) => {const t = siebteReihe(c, zug); return !!t && !t.sicher && (t.bauern.length > 0 || !!t.koenig);},
+        antwort: (san, zug) => {const a = new Chess(zug.after).move(san); return a.to === zug.to && !!a.captured;},
+      },
+      // Der Turm steht sicher und hat Ziele, aber der Gegner ist mit eigenem Gegenspiel schneller.
+      aktivitaet: {
+        brett: (c, zug) => {const t = siebteReihe(c, zug); return !!t?.sicher && (t.bauern.length > 0 || !!t.koenig);},
+        antwort: (san, zug) => {
+          const c = new Chess(zug.after), a = c.move(san);
+          return a.to !== zug.to && (c.inCheck() || !!a.captured || !!a.promotion);
+        },
+      },
+    },
+  },
   'm-f7-f2': {
     motiv: (c, zug) => f7f2(c, zug) && !f7deckung(c, zug).length && c.attackers(zug.to, zug.color).length > 0,
     fehlt: {
@@ -1267,6 +1321,14 @@ export const STELLEN3 = [
   {"muster": "m-fesselung-e-linie", "id": "fessel-philidor", "aus": "e-philidor", "s": "e4 e5 Nf3 Nf6 Nc3 d6 d4 Nbd7 Bd3 g6 Bg5 exd4 Nxd4 a6 f4 Bg7 O-O O-O Qe1 h6 Bh4 Re8 Nd5 c6 Nxf6+ Nxf6 c3 Qa5 Nb3 Qb6+ Kh1 Nxe4 Bxe4", "m": "Bf5", "bis": 7, "warum": "Der schwarze Turm steht auf der e-Linie. Davor steht der weiße Läufer, dahinter die Dame. Der Läufer darf deshalb nicht wegziehen. Schwarz greift ihn zweimal an und holt die geopferte Figur zurück."},
   {"muster": "m-fesselung-e-linie", "id": "fessel-russisch-be6", "ja": "fessel-russisch", "fehlt": "bindung", "i": 17, "ersatz": "Be6", "bis": 2, "vergleich": "Schwarzer Läufer e6 statt g4.", "warum": "Der schwarze Läufer steht zwischen Springer und König. Der Springer ist nicht gefesselt. Er zieht mit Schach weg."},
   {"muster": "m-fesselung-e-linie", "id": "fessel-philidor-f3", "ja": "fessel-philidor", "fehlt": "druck", "i": 14, "ersatz": "f3", "bis": 2, "vergleich": "Weißer Bauer f3 statt f4.", "warum": "Der Bauer f3 deckt den gefesselten Läufer. Der Tausch bringt Schwarz die geopferte Figur nicht zurück."},
+  {"muster": "m-turm-siebte", "id": "turm-caro", "aus": "e-caro-kann", "s": "e4 c6 Nc3 c5 Nge2 Nc6 d4 cxd4 Nxd4 g6 Be3 Bg7 Qd2 d6 f3 Nf6 h3 Qa5 Nb3 Qc7 h4 Ne5 h5 Nxh5 Qf2 Nxf3+ gxf3 Bxc3+ bxc3 Be6 Bd4 Bxb3 Bb5+ Kf8 Bxh8 Bc4 Bxc4 Qxc4 Qd4 Qb5 a4 Qg5 Rb1 Kg8 Qd2 Qg3+ Qf2 Kxh8 Qxg3 Nxg3 Rh3 Nh5", "m": "Rxb7", "bis": 3, "warum": "Der weiße Turm dringt auf die siebte Reihe ein und nimmt dabei einen Bauern. Von dort greift er den nächsten Bauern auf derselben Reihe an. Schwarz kann ihn nicht rechtzeitig decken."},
+  {"muster": "m-turm-siebte", "id": "turm-caro-laeufer", "aus": "e-caro-kann", "s": "e4 c6 d3 Qc7 Bd2 d6 c4 Nd7 g3 a6 Nf3 b5 Na3 e6 Rc1 Qb8 Bg2 Ngf6 Nd4 Qb6 cxb5 Qxd4 Bc3 Qb6 bxc6 Ne5 c7 Be7 d4 Ned7 O-O Qxc7 e5 Nd5 Bb4 Qb7 Qe1 a5 Bxd6 Bxd6 exd6 O-O Nc4 N7f6 b3 Qb8 a4 Bd7 Nxa5 Rd8 Nc4 Qxb3 a5 Ra6 Qd2 Rb8 Ne5 Rxd6 g4 Qb7 f4 Qa7 g5 Ne8 f5 exf5 Nc4 Ndc7 Nxd6 Nxd6 Qe1 g6 Kh1 Ne4 Bxe4 Rb5 Qf2 Rxa5 Bf3 Nd5 Qb2 Ne3 Rfe1 Ng4", "m": "Re7", "bis": 7, "warum": "Der Turm zieht auf die siebte Reihe. Dort greift er den Läufer an, hinter dem die Dame steht. Der Läufer fällt."},
+  {"muster": "m-turm-siebte", "id": "turm-spanisch", "aus": "e-spanisch", "s": "e4 e5 Nf3 Nc6 Bb5 Nd4 Be2 Nf6 O-O Nxe2+ Qxe2 d6 Rd1 h6 d4 exd4 Nxd4 Bd7 a4 c6 Nc3 Qa5 Nf3 Rd8 Rd3 Be7 h3 Be6 Re3 Nd7 Nd4 Qe5 Nf5 Bg5 Rg3 Kf8 Bxg5 hxg5 Qe3 g4 hxg4 Bxf5 gxf5 Nf6 Qxa7 Rh6 Rd1 Nxe4 Nxe4 Kg8 Qd4 Qxd4 Rxd4 Re8 Rxd6 Rxe4 Rd8+ Kh7 Rd1 Reh4 Kf1 Rxa4", "m": "Rd7", "bis": 3, "warum": "Der Turm zieht auf die siebte Reihe. Dort stehen zwei schwarze Bauern, die er beide angreift. Er holt sich einen davon."},
+  {"muster": "m-turm-siebte", "id": "turm-spanisch-doppel", "aus": "e-spanisch", "s": "e4 e5 Nf3 Nc6 Bb5 Bc5 O-O d6 a4 Nf6 Bxc6+ bxc6 d3 a6 h3 h6 Nbd2 Bd7 a5 O-O c3 Nh7 b4 Ba7 Qc2 Ng5 Qd1 Ne6 Nb3 f5 exf5 Rxf5 Be3 Nf4 Re1 Qe7 d4 Raf8 Bxf4 Rxf4 Nbd2 Qe6 dxe5 Qg6 Kh1 c5 exd6 Qxd6 Qb3+ c4 Nxc4 Qd5 Rad1 Qxc4 Qxc4+ Rxc4 Rxd7 Rxc3", "m": "Ree7", "bis": 3, "warum": "Der zweite Turm kommt auf die siebte Reihe. Zwei Türme auf dieser Reihe greifen den Bauern vor dem König an. Er fällt mit Schach."},
+  {"muster": "m-turm-siebte", "id": "turm-italienisch", "aus": "e-italienisch", "s": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d5 Bb3 Be6 Ng5 Qd7 h3 dxe4 Bxe6 fxe6 Nxe4 Nxe4 dxe4 Qxd1+ Kxd1 Bc5 c3 Bxf2 Ke2 O-O Be3 Bg3 Rc1 Ne7 Bc5 Rae8 Rd1 Ng6 Bxf8 Nxf8 Kf3 Bf4 g3 Bg5 Na3 h5 Rd3 Be7 Nc4 b5 Nxe5 h4 gxh4 Bd6 Ng4 Ng6 e5 Rf8+ Kg3 Nxe5 Nxe5 Bxe5+ Kg2 Rf6 a3 Rg6+ Kh1 Rf6 Kg1 Bd6 Re1 Kf8 b4 Ke7 Re4 Bf4 Red4 e5", "m": "Rd7+", "bis": 3, "warum": "Der Turm dringt mit Schach auf die siebte Reihe ein. Der zweite Turm deckt ihn von hinten. Nach dem Königszug schlägt er einen Bauern."},
+  {"muster": "m-turm-siebte", "id": "turm-italienisch-schwarz", "aus": "e-italienisch", "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 d6 dxe5 Bg4 Bb5 dxe5 Qxd8+ Rxd8 Nc3 Bxf3 Bxc6+ bxc6 gxf3 Nf6 Na4 Nh5 c3 Nf4 Bxf4 exf4 b3 f5 Rd1 fxe4 Rxd8+ Kxd8 fxe4 Rg8 Ke2 g5 Rd1+ Ke7 Kf3 g4+ Kxf4 h5 Nc5 Bh6+ Kg3 Bg7 c4 Be5+ f4 h4+ Kxh4 Bxf4 Rd7+ Ke8 Rd3 Ke7 Rd1 Be5 Rd2 Bf6+ Kg3 Be5+ Kh4 g3 hxg3 Bxg3+ Kh3 Bd6 Nd3 Rg3+ Kh4 Re3 Kg5 Rxe4 c5 Bg3 Rd1 Kf7 Rd2 a5 Nf2 Rb4 Rb2 Ke6 Ng4 Re4 Nf2 Bh4+ Kg6 Bxf2 Rxf2 a4 Rf6+ Kd5 Rf5+ Kd4 Kf7 a3 Kf6", "m": "Re2", "bis": 9, "warum": "Der schwarze Turm dringt auf die zweite Reihe ein. Dort greift er den Bauern am Rand an. Weiß verliert ihn."},
+  {"muster": "m-turm-siebte", "id": "turm-italienisch-e1", "ja": "turm-italienisch", "fehlt": "einbruch", "i": 72, "ersatz": "Re1", "bis": 2, "vergleich": "Weißer Turm e1 statt d4.", "warum": "Der Turm auf der siebten Reihe steht ohne Deckung. Der König schlägt ihn."},
+  {"muster": "m-turm-siebte", "id": "turm-caro-laeufer-d3", "ja": "turm-caro-laeufer", "fehlt": "aktivitaet", "i": 78, "ersatz": "Bd3", "bis": 2, "vergleich": "Weißer Läufer d3 statt f3.", "warum": "Der weiße Läufer steht nicht mehr auf der langen Diagonale. Der schwarze Läufer zieht mit Schach weg. Dann schlägt die Dame den Turm auf der siebten Reihe."},
 ];
 
 export function zugfolge3(x, stellen = STELLEN3) {
@@ -1649,6 +1711,11 @@ export function pruefeMuster3(p, seen = new Set()) {
         if (spec.folge && !spec.folge(x)) fail(label + ': Folge zeigt das Motiv nicht');
         if (spec.ziel === 'remis') for (const e of remis3(x.fen, x.m, r, false)) fail(label + ': ' + e);
         else if (w.sign * centi(w.zugwert) < 200 || w.sign * centi(r.zug.varianten[0]?.wert ?? w.zugwert) < 200 || w.verlustCp > 30) fail(label + ': Gewinnschwelle');
+        // Strukturmuster: Der Plan trägt nur, wenn der beste Zug ohne das Muster mindestens um abstand zurückliegt.
+        if (spec.abstand) {
+          const ohne = r.vorher.varianten.find(v => {const d = spiele('', x.fen); return !spec.motiv(d, d.move(v.folge[0]));});
+          if (!ohne || w.sign * (centi(w.zugwert) - centi(ohne.wert)) < spec.abstand) fail(label + ': Abstand zum besten Zug ohne Muster');
+        }
       } else {
         const b = spec.fehlt[x.fehlt];
         if (!b) {fail(label + ': unbekannte Bedingung ' + x.fehlt); continue;}
