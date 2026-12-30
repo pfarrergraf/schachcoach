@@ -280,6 +280,40 @@ und Schluss 11; R4 Vertiefungen A–C und Falle; R5 „So gewinnst du daraus“ 
 genau den Meldungen des halben Kurses; jede Runde kürzt sie, in R5 ist sie leer. Kein Gate-Test läuft `pruefe` über alle
 Kursdateien, darum bleibt das Gate mit dem halben Kurs grün. Der Kurs steht nicht in `kurse/index.json` (App zeigt ihn nicht).
 
+**Abzweigungen R6 (30.12., Plan; Grundlage human.json und Stockfish Tiefe 24, MultiPV 3–4, Skripte nur unter /tmp/kbsf)**
+
+Datenlage: Die Hauptfolge hat ab 6…Da5+ keine Daten in human.json (die Stellung nach 6.Dxd3 hat n 1781, Da5+ ist darin unter 2 %;
+ab 7.Sbd2 keine Stellung mehr). Häufige Abweichungen gibt es nur an den Zügen 4 bis 6; Stellungen mit n ≥ 100 ab Zug 7 nur in Nebenlinien.
+Filter **Erreichbarkeit**: Jeder schwarze Zug auf dem Weg muss ein Kurszug oder eine `ok`-Antwort sein (sonst kommt der Lernende nie hin).
+Verworfen sind darum 5…Lg4-Linien (n 474, 8.h3? 30 %; 5…Lg4 ist im Kurs keine ok-Antwort), Abtausch mit 4…Sc6 (8.Lf4?/Ld3? Sxd4, n 158;
+Vertiefung A spielt 4…Sf6), 2.Sf3 d5 3.e5 Lg4 (Vertiefung B spielt 3.exd5), 3.exd5 Dxd5 und 2…e6. Verworfen wegen der Rechnung: 7.Sh4 in 2.Sf3 (laut Daten 6,9 Verlust,
+Tiefe 24 nur −0,06), 8.0-0 Db6 in 5…Lg4 (+0,56, zu klein). Weiße Fehler der Hauptfolge gezielt geprüft (Tiefe 22, je 6 Kandidaten nach 8…Sd7, 10…Da4, 13…Sxc5,
+14…Se4): fast alle innerhalb 0,4; nach 13…Sxc5 verlieren Lb2/La3/Le3 die Dame (zu plump); brauchbar nur 15.Sb5? (−1,41).
+
+Sechs neue Abzweigungen (je `tiefer:true`, eigener Teil), drei mit Daten, drei nur Stockfish (dort kein `haeufig`, kein „viele“, Herkunft `E`):
+
+| Nr | Fehler von | Weg (ab Startstellung) | Fehler | Daten | Strafe (Tiefe 24) | richtig |
+|---|---|---|---|---|---|---|
+| S1 | Schwarz | Falle-Weg 1.e4 c6 2.d4 d5 3.Sc3 dxe4 4.Sxe4 Sf6 5.Sg5 h6 6.Sxf7 Kxf7 7.Sf3 | 7…Lg4?? | n 184, Lg4 25 % (Lf5 7 %, Sd7 10 %) | 8.Se5+ Ke8 9.Sxg4 **+5,90** (9…Dd5 10.Se3 +5,95): die Figur ist zurück, König offen | 7…c5 −2,93 (Figur mehr bleibt) |
+| W1 | Weiß | Abtausch 3.exd5 cxd5 4.Sc3 Sf6 5.Sf3 Sc6 6.Lf4 Lg4 | 7.h3? | 6.Lf4 11 % von n 1252; 7.h3 31 % von n 146 (Sb5 15 %) | 7…Lxf3 (Frage für Schwarz, Kernmotiv) 8.gxf3 −1,08 (Bauern zerrissen); 8.Dxf3? Sxd4 9.Dd3 −1,32 (Mehrbauer) | 7.Le2 −0,18 |
+| W2 | Weiß | 3.e5 c5 (ok-Antwort in Teil 7) 4.c3 Sc6 5.Sf3 cxd4 6.cxd4 Lg4 7.Le2 e6 | 8.h3? | 4.c3 Sc6 69 %, 5.Sf3 cxd4 21 %, 6…Lg4 87 % (n 481), 7.Le2 38 % (n 470), 8.h3 25 % (n 217) | 8…Lxf3 9.Lxf3 Db6 (Frage: d4 und b2) 10.0-0? Sxd4 11.Dxd4 Dxd4 **−2,30**; nach 10.Le3 Dxb2 −0,50 | 8.0-0 +0,07 |
+| S2 | Schwarz | Hauptfolge bis 13.c3 | 13…Dc7? | keine (Stockfish) | 14.b4! +2,61 (b6 15.c6 +2,52): der Bauer c5 bleibt Mehrbauer | 13…Sxc5 +0,24 |
+| S3 | Schwarz | Hauptfolge bis 15.h4 | 15…Le7? | keine (Stockfish) | 16.h5 +1,85, 16…Sf8? +2,45 (Sh4 Sxh4 Lxh4): der Springer g6 wird vertrieben | 15…h5 +0,43 |
+| W3 | Weiß | Hauptfolge bis 14…Se4 | 15.Sb5? | keine (Stockfish) | 15…a6 16.Sbd4 Dxc3 −1,41 (Bauer c3 fällt) | 15.h4 +0,35 |
+
+S2 und S3 hängen an vorhandenen Fragen (13…Sxc5, 15…h5), deren `sonst` den Fehler nur kurz nennt; die Abzweigung zeigt die Strafe. Reserve: Falle Lh5 nach 8.Se5?? Lxd1 (6 % von n 109,
+−7,67; der Springer gab die Linie h5–d1 frei) als Satz im Teil „Der Läufer läuft nach h5“; 8.0-0 statt g4 (23 %) +0,02: Lh5 geht gut, wenn Weiß g4 auslässt.
+
+**Endkriterium (Test ab R7)**: S1 endet mit Wert ≥ +300 aus Sicht des Gewinners. Die übrigen (Tiefe 24 heute 1,1 bis 2,6): in R7ff je Linie mit Stockfish Tiefe 24 um
+8 bis 12 Halbzüge verlängern; erreicht sie 300, bis dorthin, sonst Ende beim gesicherten Mehrbauern. Test: Endwert (wert.json) ≥ 100 aus Sicht des Gewinners und
+Materialbilanz mindestens +1 Bauer; Text sagt dann „Mehrbauer“ / „klar besser“, nie „gewonnen“. Jede Abzweigung: Warnzeichen (ein Satz vor dem Fehler), Plan,
+Durchführung, Gegenspiel bzw. Widerlegung bei richtiger Antwort (der richtige Zug als `ok` oder als Satz mit Wert).
+
+**Fragen**: Bei Weiß-Fehlern ist die Strafe ein schwarzer Zug, also echte Frage für Schwarz (W1 7…Lxf3, Fehlantwort Lh5 mit g4; W2 9…Db6 bzw. 10…Sxd4; W3 15…a6). Bei Schwarz-Fehlern
+Frage vor dem Fehler aus Sicht von Schwarz (S1 q 7…c5, w Lg4 mit Folge Se5+ Ke8 Sxg4); S2/S3 haben die Frage schon in der Hauptfolge, dort Ratesatz („Was, wenn …“).
+
+**Takt**: R7 S1 und W1 (beide mit Daten), R8 W2 und S2, R9 S3 und W3, R10 Durchsicht 390×800, kurs-film --plan (Film darf nicht wachsen, alles `tiefer`), Gate, `ready`.
+
 ### Sprüche
 
 - **e-italienisch** – Sachkern: Erst die ruhigen Bauern c3 und d3 und die Rochade, der Bauer nach d4 kommt erst, wenn alles steht;
@@ -334,3 +368,10 @@ Gewinn/Matt bzw. Gegenspiel; sechs bis zehn auswählen, etwa halb Weiß, halb Sc
 Integrator das so sieht – sonst sechs neue). Dann R7ff je Runde zwei Abzweigungen bauen (Teile `tiefer:true`, `art:'abweichung'` bzw. `falle`), Test je
 Abzweigung (Häufigkeit aus human.json, Verlust aus wert.json, Durchführung endet mit |Wert| ≥ 300 oder Matt bzw. Widerlegung), Werte, Gate, Durchsicht,
 erst dann `ready`. Offener Punkt e-italienisch: ergänzt ka, dort nichts mehr ändern.
+
+**R6 fertig (30.12., nur Plan)**: „Abzweigungen R6“ oben unter KB.5 Schritt 3: sechs Abzweigungen (S1, W1, W2 mit Daten; S2, S3, W3 nur Stockfish),
+Erreichbarkeitsfilter, Endkriterium, Fragen, Takt. kb-q-var1 weiter offen (ohne Antwort gilt: sechs neue).
+**Nächste Runde R7**: S1 („Der Läufer nach g4 kostet die Figur“, an den Teil „Der Springer schlägt auf f7“ anschließend) und W1 („Weiß zieht h3 ohne Lb5“,
+Abtausch mit 6.Lf4) als Teile `tiefer:true`, `art:'abweichung'` bauen; je Linie zuerst Stockfish Tiefe 24 bis zum Endkriterium verlängern
+(`node /tmp/kbsf/sf.mjs "<Zeile>" von bis 24 3`; Werte nach dem letzten Zug mit `/tmp/kbsf/fen.mjs <fen> 24 3`; erzwungene Züge mit `/tmp/kbsf/forced.mjs`);
+Test je Abzweigung (Häufigkeit aus human.json, Endwert/Material), wert.json neu (`kurs-pruef --wert`), Gate. `ready` bleibt null bis R10.

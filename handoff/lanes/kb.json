@@ -27,14 +27,14 @@
   "questions": [
     {
       "id": "kb-q-var1",
-      "text": "kb-varianten8: Zählen die vorhandenen Abzweigungen von e-caro-kann (Vertiefungen Abtausch, Sf3, Lc4 ab Zug 2–3; Fallen Sxf7 und Lh5 ab Zug 6–7; Schluss Dh6 ab Zug 31) zu den sechs bis zehn, oder sollen sechs bis zehn neue ab Zug 8–15 hinein? Ohne Antwort plant kb sechs neue (drei je Seite) ab Zug 8–15.",
+      "text": "kb-varianten8: Zählen die vorhandenen Abzweigungen von e-caro-kann (Vertiefungen Abtausch, Sf3, Lc4 ab Zug 2–3; Fallen Sxf7 und Lh5 ab Zug 6–7; Schluss Dh6 ab Zug 31) zu den sechs bis zehn, oder sollen sechs bis zehn neue ab Zug 8–15 hinein? Ohne Antwort baut kb sechs neue (Plan R6 im Status: S1, W1, W2 mit Daten; S2, S3, W3 nur Stockfish, weil die Hauptfolge ab 6…Da5+ keine Daten in human.json hat und häufige Abweichungen an den Zügen 4–6 liegen).",
       "since": "2026-12-30 10:30"
     }
   ],
-  "next": "e-caro-kann R6 (kb-varianten8): Zuerst handoff/answers/kb.md auf Neues nach 10:12 (kb-varianten8) prüfen, v. a. Antwort auf kb-q-var1. Dann nach lanes/status/kb.md 'Nächste Runde R6': Abzweigungen ab Zug 8–15 planen (Häufigkeit aus human.json je Stellung der Hauptfolge Halbzug 14–30, Kandidaten beider Seiten, Stockfish Tiefe 24 mit /tmp/kbsf/sf.mjs, sechs bis zehn auswählen, halb Weiß halb Schwarz), Plan im Status; ab R7 je Runde zwei Abzweigungen bauen (tiefer:true) mit Test, Werte (kurs-pruef --wert), Durchsicht 390x800 Port 9000 (KURS=e-caro-kann GROESSEN=390x800 node tests/kurse-serie-e-sicht.mjs), Gate, erst dann ready. Kurs sonst fertig (R1–R5 auf kb, Kopf ebc14396). e-italienisch nicht mehr ändern (ka ergänzt). KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
+  "next": "e-caro-kann R7 (kb-varianten8): zuerst handoff/answers/kb.md auf Neues nach 10:12 prüfen (kb-q-var1). Dann laut lanes/status/kb.md 'Abzweigungen R6' die ersten zwei bauen: S1 (Falle-Weg bis 6.Sxf7 Kxf7 7.Sf3, Frage 7…c5, Fehlantwort Lg4 mit 8.Se5+ Ke8 9.Sxg4, +5,90; n 184, Lg4 25 %) und W1 (Abtausch 4.Sc3 Sf6 5.Sf3 Sc6 6.Lf4 Lg4 7.h3?, Frage 7…Lxf3, dann 8.gxf3 bzw. 8.Dxf3? Sxd4; 7.h3 31 % von n 146) als Teile tiefer:true, art:'abweichung'. Je Linie vorher Stockfish Tiefe 24 bis zum Endkriterium verlängern (/tmp/kbsf/sf.mjs, fen.mjs, forced.mjs; fehlen sie, aus dem Muster in sf.mjs neu schreiben), Test je Abzweigung in tests/kurse-serie-e-caro-kann.test.mjs, wert.json neu (kurs-pruef --wert), Gate. ready bleibt null bis R10 (alle sechs, Durchsicht 390x800). e-italienisch nicht mehr ändern. KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
   "round": {
-    "turns": 45,
-    "minutes": 60,
+    "turns": 30,
+    "minutes": 45,
     "account": "c1"
   }
 }
