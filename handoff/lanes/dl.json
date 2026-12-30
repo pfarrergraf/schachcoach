@@ -1,6 +1,6 @@
 {
   "lane": "dl",
-  "ready": "d7ea00fb",
+  "ready": null,
   "ready_base": "28fccd3d",
   "done": false,
   "waits_on": [
@@ -13,7 +13,7 @@
     "Hinweis Integrator: tests/kz3-sicht.mjs (nicht im Gate) meldet 'Start bietet die angefangene Prüfung an' auch auf dem alten Stand: mit echter Aufnahme dauert 'Später weiter' ca. 2,9 s, die Probe wartet 2,5 s"
   ],
   "questions": [],
-  "next": "DL.6 (Auftrag in handoff/answers/dl.md 30.12. 10:40, nicht in TASKS.md): in app.js alle Abläufe mit 'await …;alive()' nach einem await finden, eigenen Lauf festhalten (const a=alive; a()) wie pause()/kursStart; Test, der solche Stellen findet; Browserprobe je Ablauf (Zeig mir, Lektion, Coach-Partie, Meisterkurs, Taktik, Kapitel, Blickschule) mitten im Reden verlassen und anderen öffnen, mit Ton, 15 s nichts vom alten. Danach DL.3 ('Coach fragen' als Knopf in #zgl neben Ton/Tempo, Blatt von unten). Probe: tests/dl-leiste-sicht.mjs auf Port 9002.",
+  "next": "DL.2 nacharbeiten (d7ea00fb ist NICHT bereit): (1) Auswahlbildschirme (Lektionsende, Zeig-mir-Ende, Partie mit 4 Knöpfen, vtMehr paar) passen nicht in die eine Zeile: in zgActs prüfen, ob die Knöpfe neben dem belegten Hauptplatz passen, sonst #acts per data-voll als volle Reihe darüber und .hk absolut in den Hauptplatz; (2) Figuren-Tipp in Zeig mir/Kursfilm (zgPl) nicht zgSkip; (3) Kindermodus messen; (4) docs/zeigen.md Satz zur Stimme streichen. Danach DL.6 (Auftrag in handoff/answers/dl.md 30.12. 10:40, nicht in TASKS.md): in app.js alle Abläufe mit 'await …;alive()' nach einem await finden, eigenen Lauf festhalten (const a=alive; a()) wie pause()/kursStart; Test, der solche Stellen findet; Browserprobe je Ablauf (Zeig mir, Lektion, Coach-Partie, Meisterkurs, Taktik, Kapitel, Blickschule) mitten im Reden verlassen und anderen öffnen, mit Ton, 15 s nichts vom alten. Danach DL.3 ('Coach fragen' als Knopf in #zgl neben Ton/Tempo, Blatt von unten). Probe: tests/dl-leiste-sicht.mjs auf Port 9002.",
   "round": {
     "turns": 120,
     "minutes": 95,
