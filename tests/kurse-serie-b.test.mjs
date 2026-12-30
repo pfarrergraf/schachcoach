@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE,serieDatei} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{
@@ -387,4 +387,21 @@ test('n-turm-abtausch-freibauer: angegriffener Turm, erzwungenes Zurückschlagen
  assert.deepEqual([Q[0].m,...Object.keys(Q[0].ok)].sort(),gew(k.fen));
  assert.deepEqual(gew(Q[1].fen),['Kf7']);
  assert.equal(a.stellungen[Ku.epd(Q[1].fen)].zuege.find(z=>z.san=='e7+').tb,'draw');
+});
+
+// Springergabel: nur der Sprung nach f6 gewinnt; danach zählt die Ecke vor dem Randbauern, nicht der Springer.
+test('n-springergabel-turm: Gabel mit Schach, der Springer darf fallen, der König sperrt die Ecke',()=>{
+ const k=K['n-springergabel-turm'],Q=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage),c=new Chess(k.fen);
+ assert.equal(Q.length,2);c.move(Q[0].m);assert.ok(c.inCheck());
+ assert.ok(new Chess(c.fen().replace(' b ',' w ')).moves({verbose:true}).some(m=>m.from=='f6'&&m.to=='g8'&&m.captured=='r'),'Gabel greift den Turm an');
+ const r=new Chess(k.fen);for(const s of ['a4',...Q[0].w.a4[1].split(' ')])r.move(s);assert.equal(r.get('a1')?.type,'r','Turm hinter dem Bauern');
+ const d=new Chess(Q[1].fen);assert.equal(d.get('g8')?.type,'n');assert.ok(d.isAttacked('g8','b'),'Springer hängt');
+ d.move('Ne7');assert.ok(d.moves().includes('Kxe7'),'Ne7 läuft dem König in die Arme');
+ d.load(Q[1].fen);d.move(Q[1].m);d.move('Ke8');d.move('Kd6');for(const f of ['c7','d7'])assert.ok(d.isAttacked(f,'w'),f+' versperrt');
+ assert.equal(k.ueben[0].ziel,'umwandlung');
+ const a=ablage(k.id);if(!a)return;
+ const z=fen=>a.stellungen[Ku.epd(fen)].zuege;
+ assert.deepEqual(z(k.fen).filter(x=>x.tb=='loss').map(x=>x.san),['Nf6+']);
+ assert.deepEqual(z(Q[1].fen).filter(x=>x.tb!='loss').map(x=>x.san),['Ne7']);
+ assert.ok(z(Q[1].fen).filter(x=>x.san!='Ke5').every(x=>x.tb!='loss'||Math.abs(x.dtm)>Math.abs(z(Q[1].fen).find(y=>y.san=='Ke5').dtm)),'Ke5 ist der kürzeste Weg');
 });
