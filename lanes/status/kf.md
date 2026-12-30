@@ -22,7 +22,8 @@ Unter `~/.local/share/schachcoach/kurse/film/`, je mit `.json`-Zeitleiste; Metad
 
 Kern quer je unter acht Minuten (bei Endspielen erwartet, CLI meldet es als Hinweis); n-lucena wuchs mit der Nacharbeit von ka von 3:53 auf 4:28. Hochkant alle unter drei Minuten.
 
-**Standbilder (angesehen):** n-lucena hoch Frage (ohne Leiste, „Was spielst du? · Weiß am Zug“, Brett ganz), n-turmmatt hoch Auflösung (grüner Pfeil, Kastenfelder, Schachmarke, „Weiß: Turm nach a6, Schach“, Leiste mit #), n-schluesselfelder quer Merkspruch („Der König geht voran, der Bauer kommt nach.“ neben dem Brett der Schlussstellung). Nichts abgeschnitten.
+**Standbilder (alle 18 angesehen**, je Film Frage, Auflösung, Merkspruch): Frage ohne Leiste mit „Was spielst du? · Weiß am Zug“, letzter Gegnerzug als blauer Pfeil, wo es einen gibt (n-turmmatt; n-lucena und n-schluesselfelder fragen in der Ausgangsstellung); Auflösung mit grünem Pfeil, Leiste, Satz und Zug in Worten („Weiß: Turm nach d1, Schach“); Merkspruch-Tafel quer neben, hochkant unter dem Schlussbrett. Die Schlussbretter der Kurzfassungen passen zum letzten gezeigten Teil. Nichts abgeschnitten.
+**Am Kurs (an ka, nur Hinweis):** n-lucena endet mit Dame gegen König (nach Umwandlung, Turm weg); der Merkspruch „Erst Schach, dann Brücke: Der Turm baut deinem König den Weg.“ steht damit neben einem Brett ohne Turm. Falls gewollt: Schluss auf der Brücken-Stellung enden lassen.
 
 **Prüfung:** `node --test tests/kurs-film*.test.mjs tests/kurs-seite*.test.mjs` **32/32 grün**; `node tools/check.mjs` grün (144 Lektionen, drei bestehende Gambit-Hinweise); `git diff --check` sauber.
 
