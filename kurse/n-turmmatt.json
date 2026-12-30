@@ -18,18 +18,18 @@
   {"k":"Die Wand", "z": [
    "Ein ganzer Turm mehr, und trotzdem kannst du hier noch remis spielen: mit einem Patt. Wie du sicher matt setzt, zeigt dieser Kurs.",
    ["Ra4","Zuerst baust du eine Wand. Der Turm sperrt die ganze vierte Reihe.",{"h":"T","a":"a4h4"}],
-   "Der schwarze König sitzt jetzt in einem Kasten. Nach unten kommt er nicht mehr, und Schach musst du dafür gar nicht geben.",
+   "Der schwarze König sitzt jetzt in einem Kasten: Wand und Brettrand schließen ihn ein. Über die vierte Reihe kommt er nicht mehr.",
    ["Kd5","Schwarz bleibt dicht an der Wand.",{"h":"T"}]
   ]},
   {"k":"Der König hilft", "z": [
-   {"q":"Der Turm hält die Wand. Wer muss jetzt arbeiten?","m":"Kd2","t":"Dein König muss nach vorn. Allein setzt der Turm nie matt, er braucht deinen König als Helfer.","h":"Denk an die Figur, die noch auf der Grundreihe steht.","ok":{"Ke2":"Auch gut. Hauptsache, dein König geht nach vorn.","Kf2":"Auch gut. Auch von f2 kommt dein König schnell nach vorn.","Ra5+":"Das gewinnt auch, nach der Tablebase sogar gleich schnell. Aber dann darf der König wieder auf die vierte Reihe. Mit der Wand ist es einfacher."},"w":{"Rd4+":["Schach, aber der Turm steht ungedeckt direkt neben dem König.","Kxd4"],"Rc4":["Der Turm stellt sich neben den König, und niemand deckt ihn.","Kxc4"],"Re4":["Auch hier steht der Turm ungedeckt neben dem König.","Kxe4"]},"sonst":"Das gewinnt noch, aber langsamer. Jetzt muss dein König nach vorn.","hk":"T","a":"d2d4"},
+   {"q":"Der Turm hält die Wand, aber allein setzt er nicht matt. Welcher Zug holt ihm Hilfe?","m":"Kd2","t":"Dein König muss nach vorn. Allein setzt der Turm nie matt, er braucht deinen König als Helfer.","h":"Denk an die Figur, die noch auf der Grundreihe steht.","ok":{"Ke2":"Auch gut. Hauptsache, dein König geht nach vorn.","Kf2":"Auch gut. Auch von f2 kommt dein König schnell nach vorn.","Ra5+":"Das gewinnt auch, nach der Tablebase sogar gleich schnell. Aber dann darf der König wieder auf die vierte Reihe. Mit der Wand ist es einfacher."},"w":{"Rd4+":["Schach, aber der Turm steht ungedeckt direkt neben dem König.","Kxd4"],"Rc4":["Der Turm stellt sich neben den König, und niemand deckt ihn.","Kxc4"],"Re4":["Auch hier steht der Turm ungedeckt neben dem König.","Kxe4"]},"sonst":"Das gewinnt noch, aber langsamer, weil dein König hinten bleibt. Er muss jetzt nach vorn.","hk":"T","a":"d2d4"},
    ["Kc5 Kd3 Kd6 Kd4","Schwarz pendelt hin und her. Dein König geht ihm Schritt für Schritt entgegen und steht jetzt direkt an der Wand.",{"h":"TTTT"}]
   ]},
   {"k":"Der Kasten wird kleiner", "z": [
    ["Ke6","Schwarz weicht zur Seite aus.",{"h":"T"}],
    ["Ra5","Der Turm rückt eine Reihe vor. Jetzt ist die fünfte Reihe die Wand, und der Kasten wird kleiner.",{"h":"T","a":"a5h5"}],
-   ["Kd6","Schwarz stellt sich deinem König genau gegenüber.",{"h":"T","f":"d4 d6"}],
-   {"q":"Die Könige stehen sich genau gegenüber. Wie nutzt du das?","m":"Ra6+","t":"Turmschach! Dein König hält die Felder vor sich, also muss der schwarze König eine Reihe zurück.","h":"Stehen sich die Könige direkt gegenüber, treibt ein Turmschach ihn eine Reihe zurück.","ok":{"Re5":"Auch gut. Der Turm macht den Kasten von der Seite kleiner, und dein König deckt ihn."},"sonst":"Das gewinnt noch, aber langsamer. Die Könige stehen sich gegenüber: Das ist der Moment für das Turmschach.","hk":"T","a":"a6h6","f":"c5 d5 e5"}
+   ["Kd6","Schwarz stellt sich deinem König genau gegenüber: auf derselben Linie, ein Feld dazwischen.",{"h":"T","f":"d4 d6"}],
+   {"q":"Die Könige stehen sich genau gegenüber. Wie nutzt du das?","m":"Ra6+","t":"Turmschach! Dein König hält die Felder vor sich, also muss der schwarze König eine Reihe zurück.","h":"Stehen sich die Könige direkt gegenüber, treibt ein Turmschach ihn eine Reihe zurück.","ok":{"Re5":"Auch gut. Der Turm macht den Kasten von der Seite kleiner, und dein König deckt ihn."},"sonst":"Das gewinnt noch, aber langsamer, weil der Kasten so groß bleibt. Die Könige stehen sich gegenüber: Das ist der Moment für das Turmschach.","hk":"T","a":"a6h6","f":"c5 d5 e5"}
   ]},
   {"k":"Ab in die Ecke", "z": [
    ["Kd7 Ke5 Kc7 Kd5 Kb7","Schwarz flieht zur Seite. Dein König folgt ihm.",{"h":"TTTTT"}],
@@ -40,15 +40,16 @@
   ]},
   {"k":"Vorsicht, Patt", "z": [
    "Jetzt hofft Schwarz nur noch auf ein Patt. Er sitzt in der Ecke und wartet, dass du ihm das letzte Feld nimmst.",
-   {"q":"Ihm bleibt nur noch a7. Wie kommt dein König näher?","m":"Kc6","t":"Der König geht nach c6. Er deckt weiter den Turm und kommt näher, aber er lässt dem schwarzen König das Feld a7.","h":"Lass dem König ein Feld, solange du noch nicht matt setzen kannst.","w":{"Ka6":"Patt! Der schwarze König steht nicht im Schach, hat aber kein Feld mehr. Das ist remis.","Rb7":["Der Turm steht ungedeckt neben dem König.","Kxb7"],"Rb8+":["Schach, aber der Turm ist ungedeckt.","Kxb8"]},"sonst":"Das gewinnt noch, aber du verlierst Zeit. Dein König muss näher heran, ohne dem schwarzen das letzte Feld zu nehmen.","hk":"T","f":"a7"},
+   {"q":"Ihm bleibt nur noch a7. Wie kommt dein König näher?","m":"Kc6","t":"Der König geht nach c6. Er deckt weiter den Turm und kommt näher, aber er lässt dem schwarzen König das Feld a7.","h":"Lass dem König ein Feld, solange du noch nicht matt setzen kannst.","w":{"Ka6":"Patt! Der schwarze König steht nicht im Schach, hat aber kein Feld mehr. Das ist remis.","Rb7":["Der Turm steht ungedeckt neben dem König.","Kxb7"],"Rb8+":["Schach, aber der Turm ist ungedeckt.","Kxb8"]},"sonst":"Das gewinnt noch, aber du verlierst Zeit, weil dein König nicht näher kommt. Er muss heran, ohne dem schwarzen das letzte Feld zu nehmen.","hk":"T","f":"a7"},
    ["Ka7 Kc7 Ka8","Schwarz pendelt nach a7 und zurück. Dein König steht jetzt auf c7.",{"h":"TTT"}],
    {"q":"Wie setzt du matt?","m":"Ra6#","t":"Turm nach a6 ist matt. Dein König nimmt ihm b7 und b8, der Turm die a-Linie.","w":{"Rb7":"Patt! Der Turm ist gedeckt, und der König hat kein Feld mehr. Im Schach steht er aber nicht."},"sonst":"Das gewinnt noch, ist aber noch kein Matt. Suche das Schach, gegen das es kein freies Feld gibt.","hk":"T","karte":true,"a":"a6a8","f":"b7 b8"}
   ]},
   {"k":"Was du mitnimmst", "z": [
    "Der Turm baut die Wand. Dein König kommt dazu und drückt.",
-   "Stehen sich die Könige gegenüber, schiebt ein Turmschach den anderen eine Reihe zurück. Und kurz vor dem Ende: Lass ihm ein Feld, bis das Matt kommt."
+   "Stehen sich die Könige gegenüber, schiebt ein Turmschach den anderen eine Reihe zurück. Und kurz vor dem Ende: Das letzte Feld nimmst du ihm erst mit dem Matt."
   ]}
  ],
+ "kurzfassung": [1,3,4,5,6],
  "ueben": [
   {"fen":"8/8/8/4k3/8/8/8/R3K3 w - - 0 1","seite":"w","ziel":"matt","text":"Jetzt du: Setz selbst matt. Erst die Wand, dann der König, dann das Turmschach.", "baum": {
    "8/8/8/R3k3/8/8/8/4K3 b - -": ["Ke4","Kd6","Ke6","Kf6"],

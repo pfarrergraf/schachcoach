@@ -22,16 +22,16 @@
    ["","Für den Bauern auf e2 sind d4, e4 und f4 die Schlüsselfelder. Steht dein König auf einem davon, gewinnst du.",{"f":"d4 e4 f4"}]
   ]},
   {"k":"Die Opposition", "z": [
-   {"q":"Nur ein Zug gewinnt. Welcher?","m":"Kf3","t":"Nach f3. Kommt Schwarz nach e5, stellst du dich mit Ke3 genau gegenüber, und dann muss er weichen.","h":"Geh schräg nach vorn.","w":{"Ke3":["Sieht direkt aus, aber Schwarz stellt sich mit Ke5 gegenüber. Jetzt musst du weichen, und er hält dich auf.","Ke5"],"e4+":["Der Bauer geht zu früh. Schwarz schlägt ihn einfach.","Kxe4"]},"sonst":"Damit kommt dein König nicht rechtzeitig nach vorn. Schwarz erreicht die Felder vor deinem Bauern zuerst.","hk":"T","f":"e4 f4"},
+   {"q":"Nur ein Zug gewinnt. Welcher?","m":"Kf3","t":"Nach f3. Kommt Schwarz nach e5, stellst du dich mit Ke3 genau gegenüber, und dann muss er weichen.","h":"Geh gerade nach vorn, noch nicht in die Mitte.","w":{"Ke3":["Naheliegend, aber Schwarz stellt sich mit Ke5 gegenüber. Jetzt musst du weichen, und er hält dich auf.","Ke5"],"e4+":["Der Bauer geht zu früh. Schwarz schlägt ihn einfach.","Kxe4"]},"sonst":"Damit kommt dein König nicht rechtzeitig nach vorn. Schwarz erreicht die Felder vor deinem Bauern zuerst.","hk":"T","f":"e4 f4"},
    ["Ke5","Schwarz stellt sich dir in den Weg.",{"h":"T"}],
-   {"q":"Wie bringst du ihn dazu, Platz zu machen?","m":"Ke3","t":"Ke3! Die Könige stehen sich gegenüber, und Schwarz ist am Zug. Das heißt Opposition: Er muss zur Seite, und dein König kommt nach d4 oder f4.","h":"Stell dich dem König genau gegenüber, so dass er ziehen muss.","w":{"e4":["Der Bauernzug verbraucht dein Tempo. Schwarz bleibt mit Ke6 vor dir stehen.","Ke6"],"e3":["Damit bist wieder du am Zug, wenn sich die Könige gegenüberstehen. Schwarz hält mit Kf5 die Felder vor deinem Bauern.","Kf5"]},"sonst":"Damit überlässt du Schwarz die Opposition. Er bleibt vor dir, und du kommst nicht an ihm vorbei.","hk":"T","karte":true,"muster":["m-zugzwang"],"f":"d4 f4"},
-   ["Kd5 Kf4","Schwarz weicht nach d5 aus, und dein König geht nach f4. Das erste Schlüsselfeld ist erreicht.",{"h":"TT","f":"f4"}]
+   {"q":"Wie bringst du ihn dazu, Platz zu machen?","m":"Ke3","t":"Ke3! Die Könige stehen sich gegenüber, auf derselben Linie mit genau einem Feld dazwischen, und Schwarz ist am Zug. Das heißt Opposition: Wer ziehen muss, verliert den Platz. Schwarz muss zur Seite oder zurück, und dein König kommt auf ein Schlüsselfeld.","h":"Stell dich dem König genau gegenüber, so dass er ziehen muss.","w":{"e4":["Der Bauer läuft, aber dein König bleibt zurück. Mit dem Bauern rücken die Schlüsselfelder nach d6, e6 und f6, und Schwarz besetzt mit Ke6 selbst eines davon.","Ke6"],"e3":["Der kleine Bauernzug lässt deinen König, wo er ist. Schwarz nutzt den Zug und stellt sich mit Kf5 gegenüber, und jetzt musst du weichen.","Kf5"]},"sonst":"Damit überlässt du Schwarz die Opposition. Er bleibt vor dir, und du kommst nicht an ihm vorbei.","hk":"T","karte":true,"muster":["m-zugzwang"],"f":"d4 f4"},
+   ["Kd5 Kf4","Schwarz weicht nach d5 aus, und dein König geht nach f4. Er steht auf einem Schlüsselfeld, und eines genügt.",{"h":"TT","f":"f4"}]
   ]},
   {"k":"Immer wieder gegenüber", "z": [
    ["Ke6 Ke4","Schwarz versucht es noch einmal. Mit Ke4 stellst du dich wieder gegenüber.",{"h":"TT","f":"e4 e6"}],
    ["Kd6 Kf5","Schwarz muss weichen, und dein König geht schräg nach vorn.",{"h":"TT"}],
-   ["Ke7","Der schwarze König stellt sich vor deinen Bauern.",{"h":"T"}],
-   {"q":"Jetzt darf der Bauer los. Aber wie weit?","m":"e3","t":"Nur ein Feld. So hebst du dir den zweiten Schritt auf: Mit e3–e4 hast du später einen Wartezug, wenn du die Opposition brauchst.","h":"Spar dir einen Bauernzug auf.","ok":{"Ke5":"Auch gut. Dein König bleibt vorn, und der Bauer kommt danach."},"w":{"e4":["Zwei Felder sind zu viel. Nach Kf7 steht Schwarz dir gegenüber, und dein Bauer hat keinen Wartezug mehr.","Kf7"],"Kg6":["Dein König lässt den Bauern im Stich. Schwarz läuft hin und holt ihn sich.","Ke6"]},"sonst":"Das gewinnt noch, kostet aber Zeit. Dein König stand schon richtig.","hk":"T"}
+   ["Ke7","Der schwarze König stellt sich auf die Linie deines Bauern.",{"h":"T"}],
+   {"q":"Dein König steht weit vorn, der Bauer noch auf e2. Wie geht es weiter?","m":"e3","t":"Der Bauer geht ein Feld vor, und mit ihm rücken die Schlüsselfelder: Für den Bauern auf e3 sind es d5, e5 und f5. Dein König steht schon auf f5. Den zweiten Schritt hebst du dir auf: Mit e3–e4 hast du später einen Wartezug, wenn du die Opposition brauchst.","h":"Später brauchst du einen Wartezug.","f":"d5 e5 f5","ok":{"Ke5":"Auch gut. Dein König bleibt vorn, und der Bauer kommt danach."},"w":{"e4":["Zwei Felder sind zu viel. Nach Kf7 steht Schwarz dir gegenüber, und dein Bauer hat keinen Wartezug mehr.","Kf7"],"Kg6":["Dein König lässt den Bauern im Stich. Schwarz läuft hin und holt ihn sich.","Ke6"]},"sonst":"Das gewinnt noch, kostet aber Zeit. Dein König stand schon richtig.","hk":"T"}
   ]},
   {"k":"Der Bauer läuft durch", "z": [
    ["Kd6 e4","Schwarz kommt wieder näher. Jetzt machst du den aufgesparten Schritt.",{"h":"TT"}],
@@ -49,6 +49,7 @@
    ["Kg1 Kf3 Kh2 Qe1 Kh3 Qh1#","In der Ecke setzt die Dame matt, während dein König ihm die letzten Felder nimmt.",{"h":"EEEEEE","f":"g2 g3 g4"}]
   ]}
  ],
+ "kurzfassung": [1,2,3,5],
  "ueben": [
   {"fen":"8/8/2k5/8/8/8/4P3/5K2 w - - 0 1","seite":"w","ziel":"umwandlung","text":"Jetzt du: Bring den Bauern zur Dame. Erst der König, dann der Bauer.", "baum": {
    "8/8/2k5/8/8/8/4P1K1/8 b - -": ["Kd5","Kd6"],

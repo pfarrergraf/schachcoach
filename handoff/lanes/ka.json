@@ -1,6 +1,6 @@
 {
   "lane": "ka",
-  "ready": "c9b757fc",
+  "ready": "43844b5b",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -15,8 +15,8 @@
   "questions": [],
   "next": "KA.3 Durchsicht am Brett: Testserver Port 8997, Playwright, Link #kurs=<id>&zug=<nr> für n-turmmatt, n-schluesselfelder, n-lucena, m-griechisches-geschenk bei 390x800, 412x790 und 1280x800; jede Frage einmal richtig und einmal mit dem verlockenden Fehler (w); Bilder in lanes/status/ka.md, Werkzeugschwächen unter wiring (KU, KF); dann ready und KA.3 in TASKS.md abhaken (nur - [ ] -> - [x]). KA.4 erst abhaken, wenn kb e-london geliefert hat.",
   "round": {
-    "turns": 45,
-    "minutes": 50,
+    "turns": 55,
+    "minutes": 60,
     "account": "c1"
   }
 }
