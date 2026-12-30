@@ -17,7 +17,7 @@ Stand: 2026-12-30T20:50+01:00 · Konto c3 · eine Scheibe: MU.3 m-fesselung-e-li
 
 ## Prüfungen
 
-- node --test tests/*.test.mjs: Exit 0, 2124 Tests, 2124 pass, 0 fail.
+- node --test tests/*.test.mjs: Exit 0, 2124 Tests, 2124 pass, 0 fail (auch nach Testnachschärfung 90ddc3c0).
 - node tools/check.mjs: Exit 0, 144 Lektionen, drei bekannte Hinweise.
 - node tools/kurs-muster.mjs --check: Exit 0.
 - Rechnung: /tmp/schachcoach-kurse/muster/fessel/t26/muster3.json. Logs unter /tmp/schachcoach-kurse/muster/fessel/.
