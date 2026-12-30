@@ -255,6 +255,8 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-Alle Punkte von KU sind abgehakt. Laufend (ku-ton8 (1)): Alle 29 Kurse auf main haben Merkspruch und Indexeintrag. Kommt ein neuer Kurs ohne beides
-auf main, den Sachkern aus dem Status der Spur (ke/ka, „Sprüche“) lesen, den Spruch eintragen, `node tools/kurs-pruef.mjs alle --index`, committen,
-Gate, ready.
+30.12.: Gate auf cb159dbcff war rot (tests/kurse-ton-adresse.test.mjs, Browserteil: nur 'Kurs.' statt 'Kurs.','Fest.'). Ursache: die Attrappe
+ließ das echte Audio-Element die Text-Clips laden; dessen error (Code 4) beendete in voice.js den Clip und widerrief die Blob-Adresse, bevor
+die Attrappe den Text las (nur unter Last). Behoben in 73f67347 (src wird nur gemerkt), Spur-Gate grün (1986/1986, check ok), ready.
+Offen: n-turm-abtausch-freibauer ohne Merkspruch und Indexeintrag (Sachkern in lanes/status/ke.md, 'Sprüche'), dann `node tools/kurs-pruef.mjs alle --index`,
+committen, Gate, ready.
