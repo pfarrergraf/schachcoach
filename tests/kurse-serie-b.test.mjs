@@ -1,10 +1,10 @@
-// KE.6: Serienkurse Endspiele, Paket B (n-damenmatt, n-sechste, n-halten; Integrator ke-baeume1) gegen die KN.6-Daten.
+// KE.6: Serienkurse Endspiele, Paket B (n-damenmatt, n-sechste, n-halten, n-turm-grundreihenmatt; Integrator ke-baeume1) gegen die KN.6-Daten.
 // Folge, bisMatt und Fehler aus kurse/plan/endspiele.json, Baum und Tablebase-Belege aus der Ablage TB_ABLAGE/serie/<id>.json
 // (node tools/kurs-tb.mjs --serie); fehlt die Ablage, laufen die Tablebase-Tests nicht.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE} from '../tools/kurs-tb.mjs';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{return JSON.parse(fs.readFileSync(path.join(TB_ABLAGE,dir,id+'.json'),'utf8'))}catch{return null}};
@@ -25,7 +25,8 @@ test('Paket B: Prüfung ohne Fehler, Werte vollständig, nur erwartete Hinweise'
   assert.ok(H.every(h=>/^Merkspruch n-[a-z-]+ fehlt|^muster-Verweis m-[a-z-]+: kein Musterkurs/.test(h)),id+': '+H.join(' | '))}});
 
 test('Paket B: jeder Wert stammt aus der Tablebase der Ablage (umgerechnet auf Weiß)',{skip:ohneTB},()=>{
- for(const id of IDS){const E=Object.entries(W[id].k);assert.ok(E.length>=20,id);
+ for(const id of IDS){const E=Object.entries(W[id].k);// Kurze Mattfolgen brauchen keine zwanzig Stellungen; jede tatsächlich verwendete Stellung wird oben geprüft.
+  assert.ok(E.length>=Math.min(20,P(id).folge.length+1),id);
   for(const [e,v] of E){const t=TB[id].T[e];assert.ok(t&&v.tb,`${id}: ${e} ohne Tablebase-Beleg`);assert.equal(v.tb,weiss(e,t),`${id}: ${e}`);
    const s=e.split(' ')[1]=='w'?1:-1;assert.equal(v.dtm,s*(t.dtm??0)||0,`${id}: dtm ${e}`)}}});
 
@@ -51,11 +52,11 @@ test('Paket B: Fragen gegen die Zugliste; „sonst“ sagt nur „gewinnt noch�
 test('Paket B: Herkunft T nur, wo die Ablage den Zug aus genau dieser Stellung kennt',{skip:ohneTB},()=>{
  for(const id of IDS){let n=0;for(const b of Ku.bilder(K[id])){if(!b.zug)continue;assert.equal(b.hk,'T',`${id}: ${b.zug.san} ohne Herkunft T`);
    assert.ok(TB[id].Z[Ku.epd(b.zug.before)]?.some(z=>z.san==b.zug.san),`${id}: ${b.zug.san} nicht in der Ablage`);n++}
-  assert.ok(n>=10,id)}});
+  assert.ok(n>=Math.min(10,P(id).folge.length),id)}});
 
 test('Paket B: Plan und endspiele.js: Stellung, Titel, Stufe, Muster, Folge, Fehler, Übung mit dem Baum der Ablage',{skip:ohneTB},()=>{
  for(const id of IDS){const k=K[id],p=P(id),alt=ENDSPIELE.find(e=>e.id==p.vorhanden),B=Ku.bilder(k);
-  assert.equal(k.stufe,p.stufe);assert.equal(k.fen,p.fen);assert.equal(k.fen,alt.fen);assert.equal(k.titel,alt.titel);assert.equal(k.ziel,p.ziel);assert.equal(k.rang,p.rang);assert.equal(k.merksatz,id);
+  assert.equal(k.stufe,p.stufe);assert.equal(k.fen,p.fen);if(p.vorhanden){assert.ok(alt,id+': vorhandenes Endspiel fehlt');assert.equal(k.fen,alt.fen);assert.equal(k.titel,alt.titel)}else assert.equal(k.titel,p.titel);assert.equal(k.ziel,p.ziel);assert.equal(k.rang,p.rang);assert.equal(k.merksatz,id);
   // muster nur aus der Liste und nur auf Musterkurse, die schon im Repository liegen (ke-lesB1)
   const mu=[...(k.muster||[]),...B.flatMap(b=>b.frage?.muster||[])];assert.ok(mu.every(m=>p.muster.includes(m)&&fs.existsSync(new URL(`../kurse/${m}.json`,import.meta.url))),id+': muster '+mu);
   const fr=B.filter(b=>b.frage);assert.ok(fr.length>=2&&fr.length<=4,id+': zwei bis vier Fragen');

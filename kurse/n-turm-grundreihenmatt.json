@@ -1,0 +1,105 @@
+{
+ "v": 1,
+ "id": "n-turm-grundreihenmatt",
+ "art": "endspiel",
+ "rang": 10,
+ "stufe": 1400,
+ "titel": "Grundreihenmatt im Turmendspiel",
+ "kurz": "Die eigenen Bauern sperren den König ein: Nutze die offene Grundreihe sofort.",
+ "seite": "w",
+ "gruppe": "Turmendspiele",
+ "fen": "7k/6pp/1r6/8/8/8/8/R5K1 w - - 0 1",
+ "ziel": "gewinn",
+ "merksatz": "n-turm-grundreihenmatt",
+ "quellen": [
+  {
+   "k": "tb",
+   "art": "tablebase",
+   "text": "Lichess-Tablebase: Urteil, Vorführfolge, Fehlzug und beste Gegenwehr aus der geprüften Endspielliste.",
+   "url": "https://tablebase.lichess.ovh/standard?fen=7k%2F6pp%2F1r6%2F8%2F8%2F8%2F8%2FR5K1%20w%20-%20-%200%201"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Die Bauern als Gefängnis",
+   "z": [
+    "Schwarz hat zwei Bauern mehr. Trotzdem setzt du in zwei Zügen matt, wenn du die offene Grundreihe sofort nutzt.",
+    [
+     "",
+     "Die Bauern auf g7 und h7 nehmen ihrem eigenen König die Fluchtfelder. Auf g8 erreicht ihn dein Turm von der achten Reihe aus.",
+     {
+      "f": "g7 h7 g8",
+      "a": "a1a8 a8h8"
+     }
+    ],
+    {
+     "q": "Der König auf h8 steht hinter seinen Bauern. Wie nutzt du die offene achte Reihe?",
+     "m": "Ra8+",
+     "t": "Turm nach a8 gibt Schach auf der achten Reihe. Der König kann weder nach g7 noch nach h7, denn dort stehen seine Bauern. Auch g8 bleibt unter dem Angriff deines Turms.",
+     "h": "Gib Schach entlang der Reihe, auf der der König steht.",
+     "w": {
+      "Ra7": [
+       "Die siebte Reihe sieht verlockend aus, aber dein Zug gibt kein Schach. Schwarz zieht den Bauern nach h6 und öffnet h7 für seinen König. Der Mattangriff ist vorbei; bei bestem Spiel verlierst du sogar.",
+       "h6"
+      ]
+     },
+     "sonst": "Damit verpasst du den einzigen Gewinnzug. Schwarz bekommt Zeit für seine Bauern oder einen Turmangriff auf deinen König.",
+     "hk": "T",
+     "karte": true,
+     "a": "a8h8",
+     "f": "g7 h7"
+    }
+   ]
+  },
+  {
+   "k": "Der Turm muss dazwischen",
+   "z": [
+    [
+     "Rb8",
+     "Schwarz stellt seinen Turm auf b8 dazwischen. Er hofft, dass du deinen Angriff abbrichst und ihm Zeit für ein Fluchtfeld lässt.",
+     {
+      "h": "T",
+      "f": "b8",
+      "a": "b6b8"
+     }
+    ],
+    {
+     "q": "Der Turm auf b8 unterbricht dein Schach. Wie beendest du die Partie?",
+     "m": "Rxb8#",
+     "t": "Dein Turm schlägt auf b8 und setzt matt. Er greift h8 über die ganze Reihe an. Die schwarzen Bauern versperren weiterhin g7 und h7, und nach g8 darf der König wegen deines Turms nicht.",
+     "h": "Der eingeschobene Turm ist nicht gedeckt. Räume ihn mit Schach ab.",
+     "sonst": "Jeder andere Zug lässt den schwarzen Turm am Leben. Du verschenkst das Matt und gerätst bei bestem Spiel auf die Verlustseite.",
+     "hk": "T",
+     "karte": true,
+     "a": "b8h8",
+     "f": "g7 h7 g8"
+    }
+   ]
+  },
+  {
+   "k": "Was du mitnimmst",
+   "z": [
+    "Bauern vor dem König können ihn schützen, aber auch seine Fluchtfelder verstellen.",
+    "Prüfe bei einer offenen Grundreihe zuerst das Turmschach. Stellt sich der gegnerische Turm dazwischen, prüfe, ob du ihn mit Matt schlagen kannst."
+   ]
+  }
+ ],
+ "kurzfassung": [
+  1,
+  2,
+  3
+ ],
+ "ueben": [
+  {
+   "fen": "7k/6pp/1r6/8/8/8/8/R5K1 w - - 0 1",
+   "seite": "w",
+   "ziel": "matt",
+   "text": "Jetzt du: Nutze die offene Grundreihe und setze gegen die beste Verteidigung matt.",
+   "baum": {
+    "R6k/6pp/1r6/8/8/8/8/6K1 b - -": [
+     "Rb8"
+    ]
+   }
+  }
+ ]
+}
