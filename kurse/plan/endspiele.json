@@ -7708,7 +7708,76 @@
         "stand": "2026-12-30T01:42:23.073Z",
         "sha256": "76967146726b7c4453726116496ae8ae99c90d79e00bdf44b86f0e9a177d9f48"
       }
-    }
+    },
+    "plan": [
+      "Rxc7+"
+    ],
+    "folge": [
+      "Rxc7+",
+      "Kg6",
+      "Ka2",
+      "Kf5",
+      "Kb3",
+      "Ke4",
+      "Kc4",
+      "Ke3",
+      "Kd5",
+      "Kd3",
+      "Re7",
+      "Kc3",
+      "Kc5",
+      "Kd3",
+      "Re5",
+      "Kc2",
+      "Kc4",
+      "Kd2",
+      "Re4",
+      "Kc2",
+      "Rd4",
+      "Kb2",
+      "Rd2+",
+      "Kc1",
+      "Kc3",
+      "Kb1",
+      "Kb3",
+      "Kc1",
+      "Rd3",
+      "Kb1",
+      "Rd1#"
+    ],
+    "ende": "matt",
+    "fehler": [
+      {
+        "fen": "8/8/8/8/2K5/8/3R4/2k5 w - - 23 13",
+        "m": "Kb3",
+        "tb": "draw",
+        "widerlegung": [
+          "Kxd2"
+        ],
+        "ende": "materialremis",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F8%2F1K6%2F3k4%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T16:05:16.607Z",
+          "sha256": "110de68903dcb6bcc747f12d1cd7499460edcb2182e536a1487f3d447ef423fb"
+        }
+      },
+      {
+        "fen": "8/8/8/8/8/1K6/3R4/2k5 w - - 27 15",
+        "m": "Ka2",
+        "tb": "draw",
+        "widerlegung": [
+          "Kxd2"
+        ],
+        "ende": "materialremis",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F8%2F8%2FK2k4%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T16:05:17.608Z",
+          "sha256": "447d1ecc8f4ef1ad8a3b3d7204814b0b650bb496be67a95435ba3da84dfbac63"
+        }
+      }
+    ]
   },
   {
     "id": "n-opposition-bauernopfer",
