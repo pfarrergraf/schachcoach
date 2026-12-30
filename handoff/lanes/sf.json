@@ -1,11 +1,17 @@
 {
   "lane": "sf",
-  "ready": "e55589904e2884b3f8460694025a018799fcc387",
+  "ready": "e0fa902df95a422917de9738bc4cce243c89a1ba",
   "ready_base": "ca96fbb80ff07e05a8988b6599d63fc601b2edaa",
   "done": false,
-  "waits_on": ["Integrator: SF.1 abhaken? Der Zugbaum bis Halbzug 40 ist laut Antwort 30.12. 00:07 durch die Schlüsselmengen-Zählung ersetzt; Stufen, Partien je Stufe und Bedenkzeit stehen in docs/meisterkurse/stufen.md"],
+  "waits_on": [
+    "Integrator: SF.1 abhaken? Der Zugbaum bis Halbzug 40 ist laut Antwort 30.12. 00:07 durch die Schlüsselmengen-Zählung ersetzt; Stufen, Partien je Stufe und Bedenkzeit stehen in docs/meisterkurse/stufen.md"
+  ],
   "wiring": [],
   "questions": [],
-  "next": "Nach Merge: SF.1 abhaken, sobald der Integrator bestätigt (sonst Frage offen lassen). Kommen Abweichungen/Fallen/stat (ke, mu) oder neue Kurse auf main: node tools/stufen.mjs bauen (Rohdaten, ca. 10–20 min, Zwischenstand /tmp/schachcoach-kurse/stufen/zaehlung-<hash>/) und neu committen. Die alten Chargen unter /tmp/schachcoach-kurse/stufen/ sind nach dem Merge gelöscht; --chargen geht dann nicht mehr. Weiß/Remis/Schwarz je Stellung steht nicht im Schema (TASKS: punkte je Zug); nur auf Wunsch ergänzen.",
-  "round": {"turns": 40, "minutes": 50, "account": "c3"}
+  "next": "Nach Merge: SF.1 abhaken, sobald der Integrator bestätigt (sonst offen lassen). Kommen Abweichungen/Fallen/stat (ke, mu) oder neue Kurse kurse/[enm]-*.json auf main: node tools/stufen.mjs bauen (Rohdaten, ca. 16 min mit --worker 10, Zwischenstand /tmp/schachcoach-kurse/stufen/zaehlung-<hash>/, danach löschen) und kurse/stufen.json + docs/meisterkurse/stufen.md neu committen. Weiß/Remis/Schwarz je Stellung steht nicht im Schema (TASKS: punkte je Zug); nur auf Wunsch ergänzen.",
+  "round": {
+    "turns": 55,
+    "minutes": 75,
+    "account": "c3"
+  }
 }

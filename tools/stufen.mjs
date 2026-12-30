@@ -359,7 +359,7 @@ export function eintrag(moves) {
   if (n<MIN_N) return [n];
   return [n,list.sort((a,b)=>b[1][0]-a[1][0]||(a[0]<b[0]?-1:1))
     .filter(([,m])=>m[0]/n>=MIN_ANTEIL).slice(0,ZUEGE)
-    .map(([san,[c,p]])=>[san,floor3(c/n),round2(p/(2*c))])];
+    .map(([san,[c,p]])=>[san,floor3(c/n),c>=MIN_N?round2(p/(2*c)):null,c])];
 }
 
 // total: {stufe: {partien, seiten, tempo, datum, nodes: Map}}
@@ -375,8 +375,8 @@ export function bauen(total, plan) {
   }
   const k={};
   for (const epd of [...keep].sort()) {
-    k[epd]={};
-    for (const s of STUFEN) { const e=at(epd,s.k); if (e) k[epd][s.k]=e; }
+    const e=Object.fromEntries(STUFEN.map(s=>[s.k,at(epd,s.k)]).filter(([,x])=>x));
+    if (Object.keys(e).length) k[epd]=e;
   }
   return {v:1,ply:PLY,stufen,k};
 }
@@ -399,6 +399,7 @@ export function beispiele(out, plan, count=3) {
 }
 const label = k => k==='2500+'?'2500+ online':k;
 const pct = x => Math.round(x*100)+' %', dez = x => String(x).replace('.',',');
+const punkte = m => m[2]===null?`${m[3]} Partien, zu wenige für eine Punktquote`:`${m[3]} Partien, Punkte ${dez(m[2])}`;
 function zugfolge(weg) {
   return weg.split(' ').filter(Boolean).map((m,i)=>i%2?m:`${i/2+1}.${m}`).join(' ') || 'Grundstellung';
 }
@@ -409,9 +410,9 @@ export function dokument(out, plan, quellen) {
     const [hs,he]=high, a=low[1][0], b=he[1][0];
     const lowB=low[1].find(m=>m[0]===b[0]), highA=he[1].find(m=>m[0]===a[0]);
     return `${i+1}. **${info.von}**, nach ${zugfolge(info.weg)} (\`${epd}\`): `+
-      `Stufe 1400 spielt am häufigsten **${a[0]}** (${pct(a[1])} von n = ${low[0]}, Punkte ${dez(a[2])})`+
+      `Stufe 1400 spielt am häufigsten **${a[0]}** (${pct(a[1])} von n = ${low[0]}, ${punkte(a)})`+
       `${highA?`, ${label(hs)} nur zu ${pct(highA[1])}`:`, bei ${label(hs)} nicht unter den häufigsten Zügen`}. `+
-      `Stufe ${label(hs)} spielt am häufigsten **${b[0]}** (${pct(b[1])} von n = ${he[0]}, Punkte ${dez(b[2])})`+
+      `Stufe ${label(hs)} spielt am häufigsten **${b[0]}** (${pct(b[1])} von n = ${he[0]}, ${punkte(b)})`+
       `${lowB?`, 1400 nur zu ${pct(lowB[1])}`:`, bei 1400 nicht unter den häufigsten Zügen`}.`;
   }).join('\n');
   const kerne=plan.kerne.length, n=Object.keys(out.k).length;
@@ -435,10 +436,11 @@ export function dokument(out, plan, quellen) {
       `Nur im PGN als GM geführte Spieler; Partien ohne Spielort oder mit erkennbarem Online-Turnier fallen weg. Titel werden nicht aus Wertungszahlen geraten.\n\n`+
     `Quellen und Lizenzen wie in \`tools/elite.py\`. \`human.json\` und \`elite.json\` werden nicht benutzt und nicht verändert, die Carlsen-Dateien nicht gezählt.\n\n`+
     `## Form von \`kurse/stufen.json\`\n\n`+
-    `\`{v, ply, stufen:[{k, von, bis, art, quelle, partien, seiten, zeitraum, bedenkzeit}], k:{<EPD>:{<stufe>:[n, [[san, anteil, punkte], …]]}}}\`. `+
+    `\`{v, ply, stufen:[{k, von, bis, art, quelle, partien, seiten, zeitraum, bedenkzeit}], k:{<EPD>:{<stufe>:[n, [[san, anteil, punkte, zahl], …]]}}}\`. `+
     `EPD sind die ersten vier FEN-Felder wie in \`human.json\`. \`n\` = Stellungsbesuche der Stufe. Höchstens ${ZUEGE} Züge, jeder ab ${MIN_ANTEIL*100} %, `+
-    `\`anteil\` abgerundet auf drei Stellen, \`punkte\` = Ergebnis des Ziehenden nach diesem Zug (Sieg 1, Remis 0,5, Niederlage 0). `+
-    `**Unter n = ${MIN_N} steht nur \`[n]\`**, ohne Züge. Fehlt eine Stufe, kam die Stellung dort nicht vor.\n\n`+
+    `\`anteil\` abgerundet auf drei Stellen, \`zahl\` = wie oft der Zug in der Stufe gespielt wurde, \`punkte\` = Ergebnis des Ziehenden nach diesem Zug (Sieg 1, Remis 0,5, Niederlage 0), `+
+    `**nur wenn der Zug selbst ab ${MIN_N} Partien hat, sonst \`null\`**. `+
+    `**Unter n = ${MIN_N} steht nur \`[n]\`**, ohne Züge. Fehlt eine Stufe, kam die Stellung dort nicht vor; fehlt die Stellung ganz, ist sie in keiner Stufe erfasst.\n\n`+
     `## Welche Stellungen\n\n`+
     `Aus \`kurse/plan/eroeffnungen.json\`: jede Stellung auf dem Weg \`z\` zu den ${kerne} Kernstellungen; bei Kursen mit Hauptfilm (zuerst London) jede Stellung der Buchfolge, `+
     `der Filmpartie und der Meister-Abfragen bis Halbzug ${PLY}. Je Kernstellung die Stellungen nach den ${KINDER} häufigsten Antworten jeder Stufe (ab n = ${MIN_N}, Vereinigung über die Stufen). `+
@@ -448,7 +450,7 @@ export function dokument(out, plan, quellen) {
     `## Grenzen\n\n`+
     `- Monat und Zeitraum: siehe Tabelle. Die Stufen 1400 bis 2200 stammen aus dem Anfang der Lichess-Monatsdatei November 2026 und decken damit nur den in der Tabelle genannten Tag ab; 2500+ online und GM stammen aus anderen, längeren Zeiträumen.\n`+
     `- Online gegen Brett: andere Bedenkzeiten, andere Gegnerauswahl. Unterschiede zwischen 2500+ online und GM sind keine reine Stärkefrage.\n`+
-    `- Kleine Mengen: unter n = ${MIN_N} keine Anteile. Auch darüber ist ein Punktwert nur ein Ergebnis, keine Bewertung des Zuges.\n`+
+    `- Kleine Mengen: unter n = ${MIN_N} keine Anteile, unter ${MIN_N} Partien eines Zuges keine Punktquote. Auch darüber ist ein Punktwert nur ein Ergebnis, keine Bewertung des Zuges.\n`+
     `- n zählt Stellungsbesuche, nicht Personen; Zugumstellungen landen in derselben Stellung, Wiederholungen zählen erneut.\n`+
     `- Kein Bullet (Basis + 40 × Inkrement unter 180 Sekunden), keine ungewerteten Online-Partien, keine BOT-Partien, nur Standard aus der Grundstellung, nur beendete Partien `+
       `mit legaler Hauptfolge bis Halbzug ${PLY}. Klassisch heißt hier geschätzte Dauer ab 1500 Sekunden.\n\n`+
