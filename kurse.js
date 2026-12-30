@@ -91,14 +91,15 @@ export function kern(K){if(!K.teile.some(T=>T.tiefer===true))return K;const{teil
 
 // Gemischte Übung „Geht das hier?“ aus geht und gehtNicht eines Musterkurses M: höchstens n Stellen (fehlt n: alle), nie zweimal hintereinander
 // dieselbe Eröffnung (aus), solange das möglich ist. zufall() liefert [0,1) wie Math.random. Jede Stelle: {...Stelle, id, muster, geht, seite,
-// bedingung (bei gehtNicht die verletzte Bedingung)}; die id ist stabil (für den Stand der App).
-export function mischung(M,n,zufall=Math.random){const B=new Map((M.bedingungen||[]).map(b=>[b.k,b])),z=S=>({...S,muster:M.id,seite:S.fen.split(' ')[1]});
+// bedingung (bei gehtNicht die verletzte Bedingung)}; die id ist stabil (für den Stand der App). vorn = Kennungen, die zuerst kommen (falsch beantwortete),
+// soweit die Regel es erlaubt; bei kleinem n sind sie damit dabei.
+export function mischung(M,n,zufall=Math.random,vorn=[]){const V=new Set(vorn);const B=new Map((M.bedingungen||[]).map(b=>[b.k,b])),z=S=>({...S,muster:M.id,seite:S.fen.split(' ')[1]});
  let rest=[...(M.geht||[]).map((S,i)=>z({...S,id:`${M.id}|geht|${i+1}`,geht:true})),...(M.gehtNicht||[]).map((S,i)=>z({...S,id:`${M.id}|nicht|${i+1}`,geht:false,bedingung:B.get(S.fehlt)||null}))];
  const k=Math.min(n??rest.length,rest.length),o=[];
  // lassen sich aus R noch k Stellen ziehen, ohne Wiederholung hintereinander und nicht mit a am Anfang?
  const geht=(R,k,a)=>{const c=new Map;for(const S of R)c.set(S.aus,(c.get(S.aus)||0)+1);let s=0;for(const[g,x]of c)s+=Math.min(x,g==a?Math.floor(k/2):Math.ceil(k/2));return s>=k};
  while(o.length<k){const a=o.at(-1)?.aus,frei=rest.filter(S=>S.aus!=a);let C=frei.filter(S=>geht(rest.filter(x=>x!==S),k-o.length-1,S.aus));
-  if(!C.length)C=frei.length?frei:rest;const S=C[Math.min(C.length-1,Math.floor(zufall()*C.length))];o.push(S);rest=rest.filter(x=>x!==S)}
+  if(!C.length)C=frei.length?frei:rest;if(C.some(S=>V.has(S.id)))C=C.filter(S=>V.has(S.id));const S=C[Math.min(C.length-1,Math.floor(zufall()*C.length))];o.push(S);rest=rest.filter(x=>x!==S)}
  return o}
 
 // Tafel des Statistik-Schritts aus kurse/stufen.json S für die EPD ep: Zeilen in der Reihenfolge von S.stufen, je Stufe

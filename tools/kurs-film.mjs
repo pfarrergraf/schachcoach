@@ -1,5 +1,6 @@
 // Kursfilme ohne Engine und ohne öffentliche Tondateien. Ein Renderlauf, CPU/libx264.
 // node tools/kurs-film.mjs <Kurs-ID> --format quer|hoch --stumm
+// node tools/kurs-film.mjs --serie [Kurs-ID …] --stumm   (ohne IDs: alle aus kurse/index.json, je quer und hochkant)
 // Alternativ: --clips-dir <externer Stimme-B-Export>, siehe docs/meisterkurse/film.md.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -7,14 +8,14 @@ import http from 'node:http';
 import {spawn, execFileSync} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {bilder, leiste} from '../folgen.js';
-import {de} from '../explain.js';
+import {de,NAME} from '../explain.js';
 import {bilder as kuBilder, kurz, kern, wertVon, merkspruch} from '../kurse.js';
 import {segments, hash} from '../voice.js';
-import {filmordner, pruefeFilmordner} from './kurs-meta.mjs';
+import {filmordner, pruefeFilmordner, main as metaMain} from './kurs-meta.mjs';
 
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 export const FORMATE={quer:{width:1920,height:1080},hoch:{width:1080,height:1920}};
-const FPS=30,HZ=24000,TAFEL={vertiefung:2,merkspruch:3};
+const FPS=30,HZ=24000,TAFEL={vertiefung:2,merkspruch:3},SEITE={w:'Weiß',b:'Schwarz'};
 const ff=(args,opt={})=>execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y',...args],{maxBuffer:1<<28,...opt});
 const lauf=args=>new Promise((resolve,reject)=>{
  const p=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y',...args],{stdio:['ignore','ignore','pipe']});let fehler='';
@@ -34,30 +35,35 @@ export function argumente(args){
  if(opt.filmDir)pruefeFilmordner(opt.filmDir);
  return opt;
 }
+// Keine Notationszeile: nur der letzte Zug in Worten („Weiß: Bauer nach b6“), der Eigentümer liest Notation nicht im Kopf.
 export function zugzeile(h=[]){
- const paare=[];for(const m of h){const n=m.before?.split(' ')[5]||Math.floor(paare.length/2)+1;
-  if(m.color==='w')paare.push(`${n}. ${de(m.san)}`);else if(paare.length&& !paare.at(-1).includes('…') && /\d+\. /u.test(paare.at(-1)))paare[paare.length-1]+=' '+de(m.san);else paare.push(`${n}… ${de(m.san)}`);
- }
- // Letzte drei Zugpaare passen auch hochkant; die Stellung zeigt stets alle Züge.
- return paare.slice(-3).join('  ');
+ const m=h.at(-1);if(!m)return '';const wer=SEITE[m.color]||'';
+ if(/[kq]/.test(m.flags||''))return `${wer} rochiert ${m.flags.includes('k')?'kurz':'lang'}`;
+ const ende=m.san?.endsWith('#')?', matt':m.san?.endsWith('+')?', Schach':'';
+ return `${wer}: ${NAME[m.piece]} ${m.captured?'schlägt auf':'nach'} ${m.to}${m.promotion?', wird '+NAME[m.promotion]:''}${ende}`;
 }
 export function folgenbilder(F,werte){
  return bilder(F).map((b,nr)=>{
   const cp=werte[b.fen]?.[0];if(!Number.isFinite(cp))throw Error('Bewertung fehlt für Bild '+nr);
-  return {...b,nr,zeile:zugzeile(b.h),wert:leiste(cp),weiss:cp>=0,vorwert:Number.isFinite(werte[b.zug?.before]?.[0])?leiste(werte[b.zug.before][0]):null,vorweiss:(werte[b.zug?.before]?.[0]??0)>=0,felder:[]};
+  return {...b,nr,zeile:zugzeile(b.h),wert:leiste(cp),weiss:cp>=0,felder:[]};
  });
 }
 // KU liefert Fragen und Antworten bereits getrennt. Das Video zeigt den Kern (kern(K), ohne tiefer-Teile); hochkant davon die Kurzfassung.
 // nr bleibt die Nummer im vollständigen Kurs, auch wenn kern()/kurz() Teile entfernen und ihre Bilder neu zählen.
 // opt: stufen (kurse/stufen.json), sprueche (kurse/merksprueche.json), musterTitel {<id>: Titel}, meldungen (Liste, wird ergänzt).
-const STUFE_NAME={GM:'Großmeister'},SEITE={w:'Weiß',b:'Schwarz'};
+const STUFE_NAME={GM:'Großmeister'};
 const anteil=x=>`${Math.round(x*100)} %`;
-// Tafel „So wird hier gespielt“: je Stufe Zahl der Partien und die häufigsten Züge; unter 100 Partien keine Anteile.
+// Tafel „So wird hier gespielt“: je Stufe Herkunft (Lichess online oder am Brett, nie ohne Kennzeichnung), Zahl der Partien und die
+// häufigsten Züge; unter 100 Partien keine Anteile, die Punktquote eines Zugs erst, wenn er selbst mindestens 100-mal gespielt wurde.
+const HERKUNFT={online:'Lichess online',brett:'am Brett'};
 export function stattafel(stufen,ep){
  const e=stufen?.k?.[ep];if(!e||typeof e!=='object')return null;
- const folge=[...new Set([...(stufen.stufen||[]).map(s=>s.k),...Object.keys(e)])].filter(k=>Array.isArray(e[k])&&Number.isInteger(e[k][0]));
- return folge.map(k=>{const [n,z=[]]=e[k];
-  return {stufe:STUFE_NAME[k]||k,partien:n+(n===1?' Partie':' Partien'),zuege:n<100?'zu wenige für Anteile':z.slice(0,3).map(([san,a])=>`${de(san)} ${anteil(a)}`).join(' · ')}});
+ const meta=new Map((stufen.stufen||[]).map(s=>[s.k,s]));
+ const folge=[...new Set([...meta.keys(),...Object.keys(e)])].filter(k=>Array.isArray(e[k])&&Number.isInteger(e[k][0]));
+ if(!folge.length)return null;
+ return folge.map(k=>{const [n,z=[]]=e[k],m=meta.get(k);
+  return {stufe:STUFE_NAME[k]||k,herkunft:m?.quelle==='Probedaten'?'Probedaten':HERKUNFT[m?.art]||'Herkunft offen',partien:n,
+   zuege:n<100?[]:z.slice(0,3).map(([san,a,p])=>({zug:`${de(san)} ${anteil(a)}`,punkte:n*a>=100&&Number.isFinite(p)?`punktet ${anteil(p)}`:''}))}});
 }
 const musterName=(id,titel)=>titel?.[id]||id.replace(/^(m|probe)-/,'').replace(/-/g,' ');
 export function kursbilder(K,W,{format='quer',stufen=null,sprueche=null,musterTitel={},meldungen=[]}={}){
@@ -96,6 +102,9 @@ export function dauerHinweis(sekunden,format='quer'){
  return sekunden<480?`Kern dauert ${m(sekunden)} min, kürzer als 8 Minuten`:sekunden>900?`Kern dauert ${m(sekunden)} min, länger als 15 Minuten`:null;
 }
 const lesezeit=text=>Math.max(2,Math.ceil(((text||'').trim().split(/\s+/u).filter(Boolean).length/2.5+1)*FPS)/FPS);
+// Bei offener Frage steht nur der letzte Zug des Gegners als blauer Pfeil auf dem Brett, nie die Antwort.
+export const GEGNERPFEIL='#2f6fd6';
+const gegnerzug=(last,fen)=>last?.from&&last.color!==fen.split(' ')[1]?{last,a:[[last.from,last.to,GEGNERPFEIL]]}:{last:null,a:[]};
 // Alle Zeiten entstehen in ganzen Videobildern. Die Pause verrät weder Zug noch Pfeile der Antwort.
 export function drehplan(P,{format='quer',dauer=()=>0}={}){
  if(!FORMATE[format])throw Error('Format muss quer oder hoch sein.');
@@ -106,14 +115,15 @@ export function drehplan(P,{format='quer',dauer=()=>0}={}){
   if(b.frage&&!b.zug){
    const antwort=P[i+1];
    if(!antwort?.antwort||antwort.nr!==b.nr||antwort.zug?.before!==b.fen)throw Error('Frage braucht ihr Antwortbild mit gleicher Nummer.');
-   s.push({...b,last:null,a:[],felder:[],m:'',text:b.frage.q||b.text||'Was spielst du?',phase:'frage',frames:5*FPS,ton:null});
+   s.push({...b,...gegnerzug(b.last,b.fen),felder:[],m:'',wert:null,text:b.frage.q||b.text||'Was spielst du?',phase:'frage',frames:5*FPS,ton:null});
    continue;
   }
   if(b.frage){
    if(!b.zug?.before)throw Error('Frage braucht eine Stellung vor dem Lösungszug.');
    const frage=typeof b.frage==='object'?b.frage.q:'Was spielst du?';
-   s.push({...b,fen:b.zug.before,last:null,a:[],felder:[],m:'',zeile:zugzeile((b.h||[]).slice(0,-1)),
-    wert:b.vorwert||{t:'',p:50},weiss:b.vorweiss??true,text:frage||'Was spielst du?',phase:'frage',frames:5*FPS,ton:null});
+   const vor=P[i-1]?.fen===b.zug.before?P[i-1].last:null;
+   s.push({...b,fen:b.zug.before,...gegnerzug(vor,b.zug.before),felder:[],m:'',zeile:zugzeile((b.h||[]).slice(0,-1)),
+    wert:null,text:frage||'Was spielst du?',phase:'frage',frames:5*FPS,ton:null});
   }
   // Tafeln haben feste Längen und keinen Ton: Der Stimme-B-Export enthält den Vertiefungssatz nicht.
   if(b.tafel){s.push({...b,phase:b.tafel,frames:TAFEL[b.tafel]*FPS,ton:null});continue}
@@ -127,7 +137,7 @@ export function drehplan(P,{format='quer',dauer=()=>0}={}){
   const frames=s.slice(i,j).reduce((a,b)=>a+b.frames,0);let z=j-1;while(z>i&&s[z].tafel)z--;
   if(frames<10*FPS)s[z].frames+=10*FPS-frames;i=j;
  }
- let t=0;const zeitleiste=s.map(b=>{const t0=t/FPS;t+=b.frames;return {nr:b.nr,k:b.k,t0,t1:t/FPS,...b.falle?{falle:b.falle.fuer}:{},...b.tafel?{tafel:b.tafel}:{}}});
+ let t=0;const zeitleiste=s.map(b=>{const t0=t/FPS;t+=b.frames;return {nr:b.nr,k:b.k,t0,t1:t/FPS,...b.falle?{falle:b.falle.fuer}:{},...b.tafel?{tafel:b.tafel}:{},...b.statTafel?.length?{stat:true}:{},...b.phase==='frage'?{frage:true}:{}}});
  if(format==='hoch'&&t>180*FPS)throw Error('Hochkant länger als drei Minuten. Eine echte Kurzfassung wählen; keine Lesezeit kürzen.');
  const hinweis=dauerHinweis(t/FPS,format);
  return {szenen:s,zeitleiste,frames:t,sekunden:t/FPS,meldungen:hinweis?[hinweis]:[]};
@@ -206,7 +216,7 @@ export async function render(F,P,opt){
  const plan=drehplan(P,{format:opt.format,dauer:text=>ton(text).length/2/HZ});
  const tmp=fs.mkdtempSync(path.join(out,'render-'));let srv,ch;
  try{
-  srv=await filmserver();ch=filmbrowser(path.join(tmp,'profil'));
+  srv=await filmserver(0);ch=filmbrowser(path.join(tmp,'profil'));
   const {targetId}=await ch.cdp('Target.createTarget',{url:'about:blank'}),{sessionId}=await ch.cdp('Target.attachToTarget',{targetId,flatten:true});
   const c=(m,p)=>ch.cdp(m,p,sessionId),js=async expression=>{const r=await c('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||'Browser-JavaScript fehlgeschlagen');return r.result.value};
   await c('Emulation.setDeviceMetricsOverride',{...FORMATE[opt.format],deviceScaleFactor:1,mobile:false});
@@ -245,7 +255,7 @@ export function kursdaten(K,dir=path.join(ROOT,'kurse')){
  const musterTitel={};for(const id of refs)if(/^[a-z0-9-]+$/.test(id)){const M=kann(id+'.json');if(typeof M?.titel==='string')musterTitel[id]=M.titel}
  return {sprueche,stufen,musterTitel};
 }
-export async function main(args=process.argv.slice(2)){
+export async function film(args){
  const opt=argumente(args),file=path.join(ROOT,'kurse',opt.id+'.json');
  if(!fs.existsSync(file))throw Error('Kurs nicht gefunden: '+opt.id);
  const K=JSON.parse(fs.readFileSync(file,'utf8'));
@@ -253,7 +263,49 @@ export async function main(args=process.argv.slice(2)){
  const W=JSON.parse(fs.readFileSync(path.join(ROOT,'kurse',opt.id+'.wert.json'),'utf8'));
  const meldungen=[],P=kursbilder(K,W,{...opt,...kursdaten(K),meldungen});
  const r=opt.plan?(({sekunden,zeitleiste,meldungen})=>({sekunden,zeitleiste,meldungen}))(drehplan(P,{format:opt.format})):await render(K,P,opt);
- r.meldungen=[...meldungen,...r.meldungen];for(const m of r.meldungen)console.error('Hinweis: '+m);
+ r.meldungen=[...meldungen,...r.meldungen];return r;
+}
+// Standbilder je Film zum Ansehen: Einstieg, erste Frage (mitten in der Denkpause), ihre Auflösung, erste Statistiktafel, Schlusstafel mit Merkspruch.
+export function standbildzeiten(zeitleiste){
+ const i=zeitleiste.findIndex(z=>z.frage),mitte=z=>(z.t0+z.t1)/2,o=zeitleiste.length?[['einstieg',mitte(zeitleiste[0])]]:[];
+ if(i>=0){o.push(['frage',zeitleiste[i].t0+2.5]);if(zeitleiste[i+1])o.push(['antwort',zeitleiste[i+1].t0+1])}
+ const st=zeitleiste.find(z=>z.stat);if(st)o.push(['statistik',mitte(st)]);
+ const m=zeitleiste.find(z=>z.tafel==='merkspruch');if(m)o.push(['merkspruch',mitte(m)]);
+ return o;
+}
+function standbilder(video,zeitleiste){
+ const dir=pruefeFilmordner(path.join(path.dirname(video),'standbilder'));fs.mkdirSync(dir,{recursive:true});
+ return standbildzeiten(zeitleiste).map(([name,t])=>{const png=path.join(dir,path.basename(video,'.mp4')+'.'+name+'.png');
+  ff(['-ss',t.toFixed(3),'-i',video,'-frames:v','1',png]);return png});
+}
+// Serie: alle Kurse aus kurse/index.json (oder die genannten) je quer und hochkant, höchstens zwei Renderläufe zugleich,
+// danach Metadaten und Standbilder. Ein Fehler (z. B. hochkant über drei Minuten) hält die übrigen Filme nicht auf.
+// node tools/kurs-film.mjs --serie [id …] --stumm [--film-dir …]
+export function serienauftraege(args,index=()=>JSON.parse(fs.readFileSync(path.join(ROOT,'kurse','index.json'),'utf8')).map(k=>k.id)){
+ const i=args.findIndex(a=>a.startsWith('--')),ids=i<0?args:args.slice(0,i),rest=i<0?[]:args.slice(i);
+ if(rest.includes('--format')||rest.includes('--plan'))throw Error('Die Serie rendert immer quer und hochkant; --format und --plan nur beim Einzelaufruf.');
+ const liste=ids.length?ids:index();if(!liste.length||new Set(liste).size!==liste.length)throw Error('Kursliste ist leer oder enthält doppelte Kennungen.');
+ const auftraege=liste.flatMap(id=>['quer','hoch'].map(format=>({id,format,args:[id,'--format',format,...rest]})));
+ for(const a of auftraege)argumente(a.args);
+ return auftraege;
+}
+export async function serie(args,{einzeln=film,meta=metaMain,bilder=standbilder,parallel=2}={}){
+ const auftraege=serienauftraege(args),ergebnis=[];let n=0;
+ const arbeiter=async()=>{while(n<auftraege.length){const a=auftraege[n++];
+  try{const r=await einzeln(a.args);const fd=a.args.indexOf('--film-dir');
+   await meta([a.id,'--format',a.format,...fd>=0?['--film-dir',a.args[fd+1]]:[]]);
+   const zeit=JSON.parse(fs.readFileSync(r.zeitleiste,'utf8'));
+   ergebnis.push({id:a.id,format:a.format,video:r.video,sekunden:r.sekunden,standbilder:bilder(r.video,zeit),meldungen:r.meldungen});
+  }catch(e){ergebnis.push({id:a.id,format:a.format,fehler:e.message})}
+ }};
+ await Promise.all(Array.from({length:Math.min(parallel,auftraege.length)},arbeiter));
+ return auftraege.map(a=>ergebnis.find(r=>r.id===a.id&&r.format===a.format));
+}
+export async function main(args=process.argv.slice(2)){
+ if(args[0]==='--serie'){const r=await serie(args.slice(1));
+  for(const f of r){if(f.fehler)console.error(`Fehler ${f.id} ${f.format}: ${f.fehler}`);for(const m of f.meldungen||[])console.error(`Hinweis ${f.id} ${f.format}: ${m}`)}
+  if(r.some(f=>f.fehler))process.exitCode=1;return r}
+ const r=await film(args);for(const m of r.meldungen)console.error('Hinweis: '+m);
  return r;
 }
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){

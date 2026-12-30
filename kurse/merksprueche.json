@@ -2,5 +2,6 @@
  "n-turmmatt": {"text": "Turm sperrt, König drückt: Reihe für Reihe an den Rand.", "fuer": "n-turmmatt"},
  "n-schluesselfelder": {"text": "Der König geht voran, der Bauer kommt nach.", "fuer": "n-schluesselfelder"},
  "n-lucena": {"text": "Erst Schach, dann Brücke: Der Turm baut deinem König den Weg.", "fuer": "n-lucena"},
- "e-london": {"text": "Läufer raus, Pyramide bauen, dann alle Figuren zum König.", "fuer": "e-london"}
+ "e-london": {"text": "Läufer raus, Pyramide bauen, dann alle Figuren zum König.", "fuer": "e-london"},
+ "m-griechisches-geschenk": {"text": "Erst g5 prüfen, dann h7 nehmen.", "fuer": "m-griechisches-geschenk"}
 }

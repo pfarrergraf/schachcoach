@@ -1,32 +1,565 @@
 [
   {
-    "id": "n-damenmatt",
+    "id": "n-opposition",
     "rang": 1,
+    "gruppe": "bauernendspiele",
+    "titel": "Die Opposition gewinnen",
+    "fen": "8/8/4k3/8/4K3/8/4P3/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "opposition",
+    "lerngewinn": {
+      "haeufig": 0.2,
+      "verlust": 0.5,
+      "uebertragbar": 1,
+      "geschaetzt": true
+    },
+    "gewicht": 0.1,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": [
+      "m-zugzwang"
+    ]
+  },
+  {
+    "id": "n-schluesselfelder",
+    "rang": 2,
+    "gruppe": "bauernendspiele",
+    "titel": "Die Schlüsselfelder",
+    "fen": "8/8/2k5/8/8/8/4P3/5K2 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "schluesselfelder",
+    "lerngewinn": {
+      "haeufig": 0.18,
+      "verlust": 0.5,
+      "uebertragbar": 1,
+      "geschaetzt": true
+    },
+    "gewicht": 0.09,
+    "pruefung": "tablebase",
+    "stufe": 1400,
+    "muster": [
+      "m-zugzwang"
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 13,
+      "dtm": 45,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F2k5%2F8%2F8%2F8%2F4P3%2F5K2%20w%20-%20-%200%201",
+        "stand": "2026-12-29T22:46:11.016Z",
+        "sha256": "27fd2395fab27ac9d356ba7fea4d290cbb85011f3b47e37088194372ffc9a237"
+      }
+    },
+    "plan": [
+      "Kf2"
+    ],
+    "folge": [
+      "Kf2",
+      "Kd5",
+      "Kf3",
+      "Ke5",
+      "Ke3",
+      "Kd5",
+      "Kf4",
+      "Ke6",
+      "Ke4",
+      "Kd6",
+      "Kf5",
+      "Ke7",
+      "e3",
+      "Kd6",
+      "e4",
+      "Ke7",
+      "Ke5",
+      "Kd7",
+      "Kf6",
+      "Kd8",
+      "Kf7",
+      "Kc7",
+      "e5",
+      "Kb6",
+      "e6",
+      "Kb5",
+      "e7",
+      "Kc4",
+      "e8=Q"
+    ],
+    "ende": "umwandlung",
+    "auch": {
+      "8/8/2k5/8/8/8/4P3/5K2 w - -": [
+        "Kg2"
+      ],
+      "8/8/8/3k4/8/8/4PK2/8 w - -": [],
+      "8/8/8/4k3/8/5K2/4P3/8 w - -": [],
+      "8/8/8/3k4/8/4K3/4P3/8 w - -": [
+        "Kd3",
+        "Kf3"
+      ],
+      "8/8/4k3/8/5K2/8/4P3/8 w - -": [],
+      "8/8/3k4/8/4K3/8/4P3/8 w - -": [
+        "Kd4",
+        "Kf4",
+        "Kf3"
+      ],
+      "8/4k3/8/5K2/8/8/4P3/8 w - -": [
+        "Ke5",
+        "Ke4",
+        "Kf4",
+        "Kg5",
+        "Kg4"
+      ],
+      "8/8/3k4/5K2/8/4P3/8/8 w - -": [
+        "Kf6",
+        "Kf4"
+      ],
+      "8/4k3/8/5K2/4P3/8/8/8 w - -": [],
+      "8/3k4/8/4K3/4P3/8/8/8 w - -": [
+        "Kd5",
+        "Kf5"
+      ],
+      "3k4/8/5K2/8/4P3/8/8/8 w - -": [
+        "e5",
+        "Ke6",
+        "Kf5"
+      ],
+      "8/2k2K2/8/8/4P3/8/8/8 w - -": [
+        "Ke6",
+        "Ke7",
+        "Kf6",
+        "Kg6",
+        "Kg7"
+      ],
+      "8/5K2/1k6/4P3/8/8/8/8 w - -": [
+        "Kf6",
+        "Ke8",
+        "Kf8",
+        "Kg6",
+        "Ke7",
+        "Kg7",
+        "Kg8",
+        "Ke6"
+      ],
+      "8/5K2/4P3/1k6/8/8/8/8 w - -": [
+        "Kf6",
+        "Kg6",
+        "Kg7",
+        "Ke8",
+        "Kf8",
+        "Kg8",
+        "Ke7"
+      ],
+      "8/4PK2/8/8/2k5/8/8/8 w - -": [
+        "Ke6",
+        "Kf6",
+        "Kg6",
+        "Kg7",
+        "Kf8",
+        "Ke8",
+        "Kg8",
+        "e8=R"
+      ]
+    },
+    "baum": {
+      "8/8/2k5/8/8/8/4P1K1/8 b - -": [
+        "Kd5",
+        "Kd6"
+      ],
+      "8/8/2k5/8/8/8/4PK2/8 b - -": [
+        "Kd5",
+        "Kd6"
+      ],
+      "8/8/8/3k4/8/5K2/4P3/8 b - -": [
+        "Ke5"
+      ],
+      "8/8/8/4k3/8/4K3/4P3/8 b - -": [
+        "Kd5",
+        "Kf5",
+        "Kd6",
+        "Kf6"
+      ],
+      "8/8/8/3k4/8/3K4/4P3/8 b - -": [
+        "Ke5"
+      ],
+      "8/8/8/3k4/5K2/8/4P3/8 b - -": [
+        "Ke6"
+      ],
+      "8/8/4k3/8/4K3/8/4P3/8 b - -": [
+        "Kd6",
+        "Kf6"
+      ],
+      "8/8/3k4/8/3K4/8/4P3/8 b - -": [
+        "Ke6"
+      ],
+      "8/8/3k4/8/5K2/8/4P3/8 b - -": [
+        "Ke6"
+      ],
+      "8/8/3k4/8/8/5K2/4P3/8 b - -": [
+        "Ke5"
+      ],
+      "8/8/3k4/5K2/8/8/4P3/8 b - -": [
+        "Ke7"
+      ],
+      "8/4k3/8/4K3/8/8/4P3/8 b - -": [
+        "Kd7",
+        "Kf7"
+      ],
+      "8/4k3/8/8/4K3/8/4P3/8 b - -": [
+        "Ke6"
+      ],
+      "8/4k3/8/8/5K2/8/4P3/8 b - -": [
+        "Kf6"
+      ],
+      "8/4k3/8/6K1/8/8/4P3/8 b - -": [
+        "Ke6"
+      ],
+      "8/4k3/8/8/6K1/8/4P3/8 b - -": [
+        "Ke6"
+      ],
+      "8/4k3/8/5K2/8/4P3/8/8 b - -": [
+        "Kd6",
+        "Kd7",
+        "Kf7"
+      ],
+      "8/8/3k1K2/8/8/4P3/8/8 b - -": [
+        "Kd5"
+      ],
+      "8/8/3k4/8/5K2/4P3/8/8 b - -": [
+        "Ke6"
+      ],
+      "8/8/3k4/5K2/4P3/8/8/8 b - -": [
+        "Ke7"
+      ],
+      "8/4k3/8/4K3/4P3/8/8/8 b - -": [
+        "Kd7"
+      ],
+      "8/3k4/8/3K4/4P3/8/8/8 b - -": [
+        "Ke7"
+      ],
+      "8/3k4/8/5K2/4P3/8/8/8 b - -": [
+        "Ke7",
+        "Kd6"
+      ],
+      "8/3k4/5K2/8/4P3/8/8/8 b - -": [
+        "Kd8"
+      ],
+      "3k4/8/5K2/4P3/8/8/8/8 b - -": [
+        "Ke8"
+      ],
+      "3k4/8/4K3/8/4P3/8/8/8 b - -": [
+        "Kc7",
+        "Kc8",
+        "Ke8"
+      ],
+      "3k4/8/8/5K2/4P3/8/8/8 b - -": [
+        "Ke7"
+      ],
+      "3k4/5K2/8/8/4P3/8/8/8 b - -": [
+        "Kc7",
+        "Kd7",
+        "Kc8"
+      ],
+      "8/2k5/4K3/8/4P3/8/8/8 b - -": [
+        "Kc6",
+        "Kc8"
+      ],
+      "8/2k1K3/8/8/4P3/8/8/8 b - -": [
+        "Kc6",
+        "Kc8"
+      ],
+      "8/2k5/5K2/8/4P3/8/8/8 b - -": [
+        "Kd7"
+      ],
+      "8/2k5/6K1/8/4P3/8/8/8 b - -": [
+        "Kd6"
+      ],
+      "8/2k3K1/8/8/4P3/8/8/8 b - -": [
+        "Kd6"
+      ],
+      "8/2k2K2/8/4P3/8/8/8/8 b - -": [
+        "Kb6",
+        "Kc6",
+        "Kb7",
+        "Kd7"
+      ],
+      "8/8/1k3K2/4P3/8/8/8/8 b - -": [
+        "Kb5",
+        "Kc5",
+        "Kc6",
+        "Kb7",
+        "Kc7"
+      ],
+      "4K3/8/1k6/4P3/8/8/8/8 b - -": [
+        "Ka5",
+        "Kb5",
+        "Kc5",
+        "Ka6",
+        "Kc6",
+        "Ka7",
+        "Kb7",
+        "Kc7"
+      ],
+      "5K2/8/1k6/4P3/8/8/8/8 b - -": [
+        "Ka5",
+        "Kb5",
+        "Kc5",
+        "Ka6",
+        "Kc6",
+        "Ka7",
+        "Kb7",
+        "Kc7"
+      ],
+      "8/8/1k4K1/4P3/8/8/8/8 b - -": [
+        "Kc5",
+        "Kc6",
+        "Kc7"
+      ],
+      "8/4K3/1k6/4P3/8/8/8/8 b - -": [
+        "Kc6",
+        "Kc7"
+      ],
+      "8/6K1/1k6/4P3/8/8/8/8 b - -": [
+        "Kc5",
+        "Kc6",
+        "Kc7"
+      ],
+      "6K1/8/1k6/4P3/8/8/8/8 b - -": [
+        "Ka5",
+        "Kb5",
+        "Kc5",
+        "Ka6",
+        "Kc6",
+        "Ka7",
+        "Kb7",
+        "Kc7"
+      ],
+      "8/8/1k2K3/4P3/8/8/8/8 b - -": [
+        "Kc6",
+        "Kc7"
+      ],
+      "8/5K2/1k2P3/8/8/8/8/8 b - -": [
+        "Kb5",
+        "Kc5",
+        "Kc6"
+      ],
+      "8/8/4PK2/1k6/8/8/8/8 b - -": [
+        "Kc6"
+      ],
+      "8/8/4P1K1/1k6/8/8/8/8 b - -": [
+        "Kc6"
+      ],
+      "8/6K1/4P3/1k6/8/8/8/8 b - -": [
+        "Ka4",
+        "Kb4",
+        "Kc4",
+        "Ka5",
+        "Kc5",
+        "Ka6",
+        "Kb6",
+        "Kc6"
+      ],
+      "4K3/8/4P3/1k6/8/8/8/8 b - -": [
+        "Ka4",
+        "Kb4",
+        "Kc4",
+        "Ka5",
+        "Kc5",
+        "Ka6",
+        "Kb6",
+        "Kc6"
+      ],
+      "5K2/8/4P3/1k6/8/8/8/8 b - -": [
+        "Ka4",
+        "Kb4",
+        "Kc4",
+        "Ka5",
+        "Kc5",
+        "Kb6",
+        "Kc6"
+      ],
+      "6K1/8/4P3/1k6/8/8/8/8 b - -": [
+        "Kb4",
+        "Kc4",
+        "Kc5",
+        "Kb6",
+        "Kc6"
+      ],
+      "8/4K3/4P3/1k6/8/8/8/8 b - -": [
+        "Kc6"
+      ],
+      "8/4PK2/8/1k6/8/8/8/8 b - -": [
+        "Kc4",
+        "Kc5"
+      ],
+      "8/4P3/4K3/8/2k5/8/8/8 b - -": [
+        "Kd3",
+        "Kd4",
+        "Kc5"
+      ],
+      "8/4P3/5K2/8/2k5/8/8/8 b - -": [
+        "Kb3",
+        "Kc3",
+        "Kd3",
+        "Kb4",
+        "Kd4",
+        "Kb5",
+        "Kc5",
+        "Kd5"
+      ],
+      "8/4P3/6K1/8/2k5/8/8/8 b - -": [
+        "Kb3",
+        "Kc3",
+        "Kd3",
+        "Kb4",
+        "Kd4",
+        "Kb5",
+        "Kc5",
+        "Kd5"
+      ],
+      "8/4P1K1/8/8/2k5/8/8/8 b - -": [
+        "Kb3",
+        "Kc3",
+        "Kd3",
+        "Kb4",
+        "Kd4",
+        "Kb5",
+        "Kc5",
+        "Kd5"
+      ],
+      "5K2/4P3/8/8/2k5/8/8/8 b - -": [
+        "Kb3",
+        "Kc3",
+        "Kd3",
+        "Kb4",
+        "Kd4",
+        "Kc5",
+        "Kd5"
+      ],
+      "4K3/4P3/8/8/2k5/8/8/8 b - -": [
+        "Kb3",
+        "Kc3",
+        "Kd3",
+        "Kb4",
+        "Kd4",
+        "Kb5",
+        "Kc5",
+        "Kd5"
+      ],
+      "6K1/4P3/8/8/2k5/8/8/8 b - -": [
+        "Kc3",
+        "Kd3",
+        "Kd4",
+        "Kc5",
+        "Kd5"
+      ],
+      "4R3/5K2/8/8/2k5/8/8/8 b - -": [
+        "Kd5"
+      ]
+    },
+    "fehler": [
+      {
+        "fen": "8/8/2k5/8/8/8/4P3/5K2 w - - 0 1",
+        "m": "e4",
+        "tb": "draw",
+        "widerlegung": [
+          "Kd6",
+          "Kf2",
+          "Ke5"
+        ],
+        "ende": "tablebase"
+      },
+      {
+        "fen": "8/8/2k5/8/8/8/4P3/5K2 w - - 0 1",
+        "m": "Ke1",
+        "tb": "draw",
+        "widerlegung": [
+          "Kd5",
+          "Kd2",
+          "Kd4"
+        ],
+        "ende": "tablebase"
+      }
+    ],
+    "bisMatt": [
+      "Kd3",
+      "Ke6",
+      "Ke2",
+      "Kd5+",
+      "Kf3",
+      "Kd4",
+      "Kf2",
+      "Ke4",
+      "Ke2",
+      "Qb8",
+      "Kd1",
+      "Kd3",
+      "Kc1",
+      "Qb4",
+      "Kd1",
+      "Qb1#"
+    ]
+  },
+  {
+    "id": "n-quadrat",
+    "rang": 3,
+    "gruppe": "bauernendspiele",
+    "titel": "Die Quadratregel",
+    "fen": "8/8/8/8/P4k2/8/8/K7 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "quadrat",
+    "lerngewinn": {
+      "haeufig": 0.2,
+      "verlust": 0.45,
+      "uebertragbar": 0.9,
+      "geschaetzt": true
+    },
+    "gewicht": 0.081,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": [
+      "m-freibauer"
+    ]
+  },
+  {
+    "id": "n-damenmatt",
+    "rang": 4,
     "gruppe": "grundmatts",
     "titel": "Matt mit der Dame",
     "fen": "8/8/8/4k3/8/8/8/3QK3 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
     "vorhanden": "dame",
-    "nutzen": {
-      "haeufigkeit": 5,
-      "lernwert": 5
+    "lerngewinn": {
+      "haeufig": 0.15,
+      "verlust": 0.5,
+      "uebertragbar": 0.9,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.0675,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": []
   },
   {
     "id": "n-turmmatt",
-    "rang": 2,
+    "rang": 5,
     "gruppe": "grundmatts",
     "titel": "Matt mit dem Turm",
     "fen": "8/8/8/4k3/8/8/8/R3K3 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
     "vorhanden": "turm",
-    "nutzen": {
-      "haeufigkeit": 5,
-      "lernwert": 5
+    "lerngewinn": {
+      "haeufig": 0.12,
+      "verlust": 0.5,
+      "uebertragbar": 0.9,
+      "geschaetzt": true
     },
+    "gewicht": 0.054,
     "pruefung": "tablebase",
     "stufe": 1400,
     "muster": [],
@@ -1286,536 +1819,150 @@
     ]
   },
   {
-    "id": "n-opposition",
-    "rang": 3,
-    "gruppe": "bauernendspiele",
-    "titel": "Die Opposition gewinnen",
-    "fen": "8/8/4k3/8/4K3/8/4P3/8 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "vorhanden": "opposition",
-    "nutzen": {
-      "haeufigkeit": 5,
-      "lernwert": 5
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-schluesselfelder",
-    "rang": 4,
-    "gruppe": "bauernendspiele",
-    "titel": "Die Schlüsselfelder",
-    "fen": "8/8/2k5/8/8/8/4P3/5K2 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "vorhanden": "schluesselfelder",
-    "nutzen": {
-      "haeufigkeit": 5,
-      "lernwert": 5
-    },
-    "pruefung": "tablebase",
-    "stufe": 1400,
-    "muster": [],
-    "urteil": {
-      "tb": "win",
-      "dtz": 13,
-      "dtm": 45,
-      "sicht": "am-zug",
-      "quelle": {
-        "art": "tablebase",
-        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F2k5%2F8%2F8%2F8%2F4P3%2F5K2%20w%20-%20-%200%201",
-        "stand": "2026-12-29T22:46:11.016Z",
-        "sha256": "27fd2395fab27ac9d356ba7fea4d290cbb85011f3b47e37088194372ffc9a237"
-      }
-    },
-    "plan": [
-      "Kf2"
-    ],
-    "folge": [
-      "Kf2",
-      "Kd5",
-      "Kf3",
-      "Ke5",
-      "Ke3",
-      "Kd5",
-      "Kf4",
-      "Ke6",
-      "Ke4",
-      "Kd6",
-      "Kf5",
-      "Ke7",
-      "e3",
-      "Kd6",
-      "e4",
-      "Ke7",
-      "Ke5",
-      "Kd7",
-      "Kf6",
-      "Kd8",
-      "Kf7",
-      "Kc7",
-      "e5",
-      "Kb6",
-      "e6",
-      "Kb5",
-      "e7",
-      "Kc4",
-      "e8=Q"
-    ],
-    "ende": "umwandlung",
-    "auch": {
-      "8/8/2k5/8/8/8/4P3/5K2 w - -": [
-        "Kg2"
-      ],
-      "8/8/8/3k4/8/8/4PK2/8 w - -": [],
-      "8/8/8/4k3/8/5K2/4P3/8 w - -": [],
-      "8/8/8/3k4/8/4K3/4P3/8 w - -": [
-        "Kd3",
-        "Kf3"
-      ],
-      "8/8/4k3/8/5K2/8/4P3/8 w - -": [],
-      "8/8/3k4/8/4K3/8/4P3/8 w - -": [
-        "Kd4",
-        "Kf4",
-        "Kf3"
-      ],
-      "8/4k3/8/5K2/8/8/4P3/8 w - -": [
-        "Ke5",
-        "Ke4",
-        "Kf4",
-        "Kg5",
-        "Kg4"
-      ],
-      "8/8/3k4/5K2/8/4P3/8/8 w - -": [
-        "Kf6",
-        "Kf4"
-      ],
-      "8/4k3/8/5K2/4P3/8/8/8 w - -": [],
-      "8/3k4/8/4K3/4P3/8/8/8 w - -": [
-        "Kd5",
-        "Kf5"
-      ],
-      "3k4/8/5K2/8/4P3/8/8/8 w - -": [
-        "e5",
-        "Ke6",
-        "Kf5"
-      ],
-      "8/2k2K2/8/8/4P3/8/8/8 w - -": [
-        "Ke6",
-        "Ke7",
-        "Kf6",
-        "Kg6",
-        "Kg7"
-      ],
-      "8/5K2/1k6/4P3/8/8/8/8 w - -": [
-        "Kf6",
-        "Ke8",
-        "Kf8",
-        "Kg6",
-        "Ke7",
-        "Kg7",
-        "Kg8",
-        "Ke6"
-      ],
-      "8/5K2/4P3/1k6/8/8/8/8 w - -": [
-        "Kf6",
-        "Kg6",
-        "Kg7",
-        "Ke8",
-        "Kf8",
-        "Kg8",
-        "Ke7"
-      ],
-      "8/4PK2/8/8/2k5/8/8/8 w - -": [
-        "Ke6",
-        "Kf6",
-        "Kg6",
-        "Kg7",
-        "Kf8",
-        "Ke8",
-        "Kg8",
-        "e8=R"
-      ]
-    },
-    "baum": {
-      "8/8/2k5/8/8/8/4P1K1/8 b - -": [
-        "Kd5",
-        "Kd6"
-      ],
-      "8/8/2k5/8/8/8/4PK2/8 b - -": [
-        "Kd5",
-        "Kd6"
-      ],
-      "8/8/8/3k4/8/5K2/4P3/8 b - -": [
-        "Ke5"
-      ],
-      "8/8/8/4k3/8/4K3/4P3/8 b - -": [
-        "Kd5",
-        "Kf5",
-        "Kd6",
-        "Kf6"
-      ],
-      "8/8/8/3k4/8/3K4/4P3/8 b - -": [
-        "Ke5"
-      ],
-      "8/8/8/3k4/5K2/8/4P3/8 b - -": [
-        "Ke6"
-      ],
-      "8/8/4k3/8/4K3/8/4P3/8 b - -": [
-        "Kd6",
-        "Kf6"
-      ],
-      "8/8/3k4/8/3K4/8/4P3/8 b - -": [
-        "Ke6"
-      ],
-      "8/8/3k4/8/5K2/8/4P3/8 b - -": [
-        "Ke6"
-      ],
-      "8/8/3k4/8/8/5K2/4P3/8 b - -": [
-        "Ke5"
-      ],
-      "8/8/3k4/5K2/8/8/4P3/8 b - -": [
-        "Ke7"
-      ],
-      "8/4k3/8/4K3/8/8/4P3/8 b - -": [
-        "Kd7",
-        "Kf7"
-      ],
-      "8/4k3/8/8/4K3/8/4P3/8 b - -": [
-        "Ke6"
-      ],
-      "8/4k3/8/8/5K2/8/4P3/8 b - -": [
-        "Kf6"
-      ],
-      "8/4k3/8/6K1/8/8/4P3/8 b - -": [
-        "Ke6"
-      ],
-      "8/4k3/8/8/6K1/8/4P3/8 b - -": [
-        "Ke6"
-      ],
-      "8/4k3/8/5K2/8/4P3/8/8 b - -": [
-        "Kd6",
-        "Kd7",
-        "Kf7"
-      ],
-      "8/8/3k1K2/8/8/4P3/8/8 b - -": [
-        "Kd5"
-      ],
-      "8/8/3k4/8/5K2/4P3/8/8 b - -": [
-        "Ke6"
-      ],
-      "8/8/3k4/5K2/4P3/8/8/8 b - -": [
-        "Ke7"
-      ],
-      "8/4k3/8/4K3/4P3/8/8/8 b - -": [
-        "Kd7"
-      ],
-      "8/3k4/8/3K4/4P3/8/8/8 b - -": [
-        "Ke7"
-      ],
-      "8/3k4/8/5K2/4P3/8/8/8 b - -": [
-        "Ke7",
-        "Kd6"
-      ],
-      "8/3k4/5K2/8/4P3/8/8/8 b - -": [
-        "Kd8"
-      ],
-      "3k4/8/5K2/4P3/8/8/8/8 b - -": [
-        "Ke8"
-      ],
-      "3k4/8/4K3/8/4P3/8/8/8 b - -": [
-        "Kc7",
-        "Kc8",
-        "Ke8"
-      ],
-      "3k4/8/8/5K2/4P3/8/8/8 b - -": [
-        "Ke7"
-      ],
-      "3k4/5K2/8/8/4P3/8/8/8 b - -": [
-        "Kc7",
-        "Kd7",
-        "Kc8"
-      ],
-      "8/2k5/4K3/8/4P3/8/8/8 b - -": [
-        "Kc6",
-        "Kc8"
-      ],
-      "8/2k1K3/8/8/4P3/8/8/8 b - -": [
-        "Kc6",
-        "Kc8"
-      ],
-      "8/2k5/5K2/8/4P3/8/8/8 b - -": [
-        "Kd7"
-      ],
-      "8/2k5/6K1/8/4P3/8/8/8 b - -": [
-        "Kd6"
-      ],
-      "8/2k3K1/8/8/4P3/8/8/8 b - -": [
-        "Kd6"
-      ],
-      "8/2k2K2/8/4P3/8/8/8/8 b - -": [
-        "Kb6",
-        "Kc6",
-        "Kb7",
-        "Kd7"
-      ],
-      "8/8/1k3K2/4P3/8/8/8/8 b - -": [
-        "Kb5",
-        "Kc5",
-        "Kc6",
-        "Kb7",
-        "Kc7"
-      ],
-      "4K3/8/1k6/4P3/8/8/8/8 b - -": [
-        "Ka5",
-        "Kb5",
-        "Kc5",
-        "Ka6",
-        "Kc6",
-        "Ka7",
-        "Kb7",
-        "Kc7"
-      ],
-      "5K2/8/1k6/4P3/8/8/8/8 b - -": [
-        "Ka5",
-        "Kb5",
-        "Kc5",
-        "Ka6",
-        "Kc6",
-        "Ka7",
-        "Kb7",
-        "Kc7"
-      ],
-      "8/8/1k4K1/4P3/8/8/8/8 b - -": [
-        "Kc5",
-        "Kc6",
-        "Kc7"
-      ],
-      "8/4K3/1k6/4P3/8/8/8/8 b - -": [
-        "Kc6",
-        "Kc7"
-      ],
-      "8/6K1/1k6/4P3/8/8/8/8 b - -": [
-        "Kc5",
-        "Kc6",
-        "Kc7"
-      ],
-      "6K1/8/1k6/4P3/8/8/8/8 b - -": [
-        "Ka5",
-        "Kb5",
-        "Kc5",
-        "Ka6",
-        "Kc6",
-        "Ka7",
-        "Kb7",
-        "Kc7"
-      ],
-      "8/8/1k2K3/4P3/8/8/8/8 b - -": [
-        "Kc6",
-        "Kc7"
-      ],
-      "8/5K2/1k2P3/8/8/8/8/8 b - -": [
-        "Kb5",
-        "Kc5",
-        "Kc6"
-      ],
-      "8/8/4PK2/1k6/8/8/8/8 b - -": [
-        "Kc6"
-      ],
-      "8/8/4P1K1/1k6/8/8/8/8 b - -": [
-        "Kc6"
-      ],
-      "8/6K1/4P3/1k6/8/8/8/8 b - -": [
-        "Ka4",
-        "Kb4",
-        "Kc4",
-        "Ka5",
-        "Kc5",
-        "Ka6",
-        "Kb6",
-        "Kc6"
-      ],
-      "4K3/8/4P3/1k6/8/8/8/8 b - -": [
-        "Ka4",
-        "Kb4",
-        "Kc4",
-        "Ka5",
-        "Kc5",
-        "Ka6",
-        "Kb6",
-        "Kc6"
-      ],
-      "5K2/8/4P3/1k6/8/8/8/8 b - -": [
-        "Ka4",
-        "Kb4",
-        "Kc4",
-        "Ka5",
-        "Kc5",
-        "Kb6",
-        "Kc6"
-      ],
-      "6K1/8/4P3/1k6/8/8/8/8 b - -": [
-        "Kb4",
-        "Kc4",
-        "Kc5",
-        "Kb6",
-        "Kc6"
-      ],
-      "8/4K3/4P3/1k6/8/8/8/8 b - -": [
-        "Kc6"
-      ],
-      "8/4PK2/8/1k6/8/8/8/8 b - -": [
-        "Kc4",
-        "Kc5"
-      ],
-      "8/4P3/4K3/8/2k5/8/8/8 b - -": [
-        "Kd3",
-        "Kd4",
-        "Kc5"
-      ],
-      "8/4P3/5K2/8/2k5/8/8/8 b - -": [
-        "Kb3",
-        "Kc3",
-        "Kd3",
-        "Kb4",
-        "Kd4",
-        "Kb5",
-        "Kc5",
-        "Kd5"
-      ],
-      "8/4P3/6K1/8/2k5/8/8/8 b - -": [
-        "Kb3",
-        "Kc3",
-        "Kd3",
-        "Kb4",
-        "Kd4",
-        "Kb5",
-        "Kc5",
-        "Kd5"
-      ],
-      "8/4P1K1/8/8/2k5/8/8/8 b - -": [
-        "Kb3",
-        "Kc3",
-        "Kd3",
-        "Kb4",
-        "Kd4",
-        "Kb5",
-        "Kc5",
-        "Kd5"
-      ],
-      "5K2/4P3/8/8/2k5/8/8/8 b - -": [
-        "Kb3",
-        "Kc3",
-        "Kd3",
-        "Kb4",
-        "Kd4",
-        "Kc5",
-        "Kd5"
-      ],
-      "4K3/4P3/8/8/2k5/8/8/8 b - -": [
-        "Kb3",
-        "Kc3",
-        "Kd3",
-        "Kb4",
-        "Kd4",
-        "Kb5",
-        "Kc5",
-        "Kd5"
-      ],
-      "6K1/4P3/8/8/2k5/8/8/8 b - -": [
-        "Kc3",
-        "Kd3",
-        "Kd4",
-        "Kc5",
-        "Kd5"
-      ],
-      "4R3/5K2/8/8/2k5/8/8/8 b - -": [
-        "Kd5"
-      ]
-    },
-    "fehler": [
-      {
-        "fen": "8/8/2k5/8/8/8/4P3/5K2 w - - 0 1",
-        "m": "e4",
-        "tb": "draw",
-        "widerlegung": [
-          "Kd6",
-          "Kf2",
-          "Ke5"
-        ],
-        "ende": "tablebase"
-      },
-      {
-        "fen": "8/8/2k5/8/8/8/4P3/5K2 w - - 0 1",
-        "m": "Ke1",
-        "tb": "draw",
-        "widerlegung": [
-          "Kd5",
-          "Kd2",
-          "Kd4"
-        ],
-        "ende": "tablebase"
-      }
-    ]
-  },
-  {
     "id": "n-sechste",
-    "rang": 5,
+    "rang": 6,
     "gruppe": "bauernendspiele",
     "titel": "König vor dem Bauern",
     "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
     "vorhanden": "sechste",
-    "nutzen": {
-      "haeufigkeit": 5,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.12,
+      "verlust": 0.5,
+      "uebertragbar": 0.8,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.048,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": [
+      "m-zugzwang"
+    ]
   },
   {
     "id": "n-halten",
-    "rang": 6,
+    "rang": 7,
     "gruppe": "bauernendspiele",
     "titel": "Bauernendspiel halten",
     "fen": "4k3/8/8/4K3/4P3/8/8/8 b - - 0 1",
     "seite": "b",
     "ziel": "remis",
     "vorhanden": "halten",
-    "nutzen": {
-      "haeufigkeit": 5,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.12,
+      "verlust": 0.5,
+      "uebertragbar": 0.75,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.045,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": [
+      "m-zugzwang"
+    ]
   },
   {
-    "id": "n-quadrat",
-    "rang": 7,
+    "id": "n-bauernrennen",
+    "rang": 8,
     "gruppe": "bauernendspiele",
-    "titel": "Die Quadratregel",
-    "fen": "8/8/8/8/P4k2/8/8/K7 w - - 0 1",
+    "titel": "Das Bauernrennen berechnen",
+    "fen": "7k/8/8/P6p/8/8/8/K7 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "vorhanden": "quadrat",
-    "nutzen": {
-      "haeufigkeit": 5,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.12,
+      "verlust": 0.5,
+      "uebertragbar": 0.7,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.042,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": [
+      "m-freibauer"
+    ]
+  },
+  {
+    "id": "n-fern",
+    "rang": 9,
+    "gruppe": "bauernendspiele",
+    "titel": "Der entfernte Freibauer",
+    "fen": "8/5p2/5k2/P7/5K2/5P2/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "fern",
+    "lerngewinn": {
+      "haeufig": 0.1,
+      "verlust": 0.5,
+      "uebertragbar": 0.8,
+      "geschaetzt": true
+    },
+    "gewicht": 0.04,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-freibauer"
+    ]
+  },
+  {
+    "id": "n-turm-grundreihenmatt",
+    "rang": 10,
+    "gruppe": "turmendspiele",
+    "titel": "Grundreihenmatt im Turmendspiel",
+    "fen": "7k/6pp/1r6/8/8/8/8/R5K1 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.08,
+      "verlust": 0.6,
+      "uebertragbar": 0.8,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0384,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": [
+      "m-grundreihe"
+    ]
+  },
+  {
+    "id": "n-koenigsdurchbruch",
+    "rang": 11,
+    "gruppe": "bauernendspiele",
+    "titel": "Der aktive König dringt ein",
+    "fen": "8/5k2/8/3K1p2/5P2/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.1,
+      "verlust": 0.45,
+      "uebertragbar": 0.8,
+      "geschaetzt": true
+    },
+    "gewicht": 0.036,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-zugzwang"
+    ]
   },
   {
     "id": "n-lucena",
-    "rang": 8,
+    "rang": 12,
     "gruppe": "turmendspiele",
     "titel": "Lucena: die Brücke bauen",
     "fen": "1K1k4/1P6/8/8/8/8/r7/2R5 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
     "vorhanden": "lucena",
-    "nutzen": {
-      "haeufigkeit": 4,
-      "lernwert": 5
+    "lerngewinn": {
+      "haeufig": 0.08,
+      "verlust": 0.5,
+      "uebertragbar": 0.9,
+      "geschaetzt": true
     },
+    "gewicht": 0.036,
     "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [],
@@ -2724,238 +2871,503 @@
       "Re8+",
       "Kf7",
       "b8=Q"
+    ],
+    "bisMatt": [
+      "Kf5",
+      "Kc3",
+      "Ke4",
+      "Kc4",
+      "Ke3",
+      "Qg3+",
+      "Ke4",
+      "Qg5",
+      "Kf3",
+      "Kd3",
+      "Kf2",
+      "Qg4",
+      "Kf1",
+      "Ke3",
+      "Ke1",
+      "Qe2#"
+    ]
+  },
+  {
+    "id": "n-reserve-tempo",
+    "rang": 13,
+    "gruppe": "bauernendspiele",
+    "titel": "Das Reservetempo des Bauern",
+    "fen": "8/8/4k3/4p3/4K3/4P3/P7/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.1,
+      "verlust": 0.5,
+      "uebertragbar": 0.7,
+      "geschaetzt": true
+    },
+    "gewicht": 0.035,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-zugzwang"
+    ]
+  },
+  {
+    "id": "n-springergabel-turm",
+    "rang": 14,
+    "gruppe": "leichtfiguren",
+    "titel": "Die Springergabel gewinnt den letzten Turm",
+    "fen": "6r1/7k/8/3N1K2/8/8/P7/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.06,
+      "verlust": 0.6,
+      "uebertragbar": 0.95,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0342,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": [
+      "m-gabel"
     ]
   },
   {
     "id": "n-philidor",
-    "rang": 9,
+    "rang": 15,
     "gruppe": "turmendspiele",
     "titel": "Philidor: das Turmendspiel halten",
     "fen": "4k3/7R/8/3KP3/8/r7/8/8 b - - 0 1",
     "seite": "b",
     "ziel": "remis",
     "vorhanden": "philidor",
-    "nutzen": {
-      "haeufigkeit": 4,
-      "lernwert": 5
+    "lerngewinn": {
+      "haeufig": 0.08,
+      "verlust": 0.5,
+      "uebertragbar": 0.85,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.034,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
   },
   {
-    "id": "n-randbauer",
-    "rang": 10,
-    "gruppe": "bauernendspiele",
-    "titel": "Der Randbauer",
-    "fen": "8/8/8/8/8/p7/k7/2K5 w - - 0 1",
-    "seite": "w",
-    "ziel": "remis",
-    "vorhanden": "randbauer",
-    "nutzen": {
-      "haeufigkeit": 4,
-      "lernwert": 5
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-reserve-tempo",
-    "rang": 11,
-    "gruppe": "bauernendspiele",
-    "titel": "Das Reservetempo des Bauern",
-    "fen": "8/8/4k3/4p3/4K3/4P3/P7/8 w - - 0 1",
+    "id": "n-turm-aktiver-koenig",
+    "rang": 16,
+    "gruppe": "turmendspiele",
+    "titel": "Der aktive König im Turmendspiel",
+    "fen": "6k1/R7/8/4K3/5P2/8/8/7r w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 4,
-      "lernwert": 5
+    "lerngewinn": {
+      "haeufig": 0.1,
+      "verlust": 0.4,
+      "uebertragbar": 0.8,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.032,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
   },
   {
     "id": "n-turm-abschneiden",
-    "rang": 12,
+    "rang": 17,
     "gruppe": "turmendspiele",
     "titel": "Den König mit dem Turm abschneiden",
     "fen": "3k4/R7/8/4PK2/8/8/8/7r w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 4,
-      "lernwert": 5
+    "lerngewinn": {
+      "haeufig": 0.1,
+      "verlust": 0.35,
+      "uebertragbar": 0.9,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.0315,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
   },
   {
-    "id": "n-turm-seitenschach",
-    "rang": 13,
+    "id": "n-turm-hinter-freibauer",
+    "rang": 18,
     "gruppe": "turmendspiele",
-    "titel": "Seitenschachs gegen den Freibauern",
-    "fen": "6k1/R7/4K3/1r2P3/8/8/8/8 b - - 0 1",
-    "seite": "b",
-    "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 4,
-      "lernwert": 5
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-fern",
-    "rang": 14,
-    "gruppe": "bauernendspiele",
-    "titel": "Der entfernte Freibauer",
-    "fen": "8/5p2/5k2/P7/5K2/5P2/8/8 w - - 0 1",
+    "titel": "Turm hinter dem eigenen Freibauern",
+    "fen": "7k/P7/6K1/8/8/8/8/R7 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "vorhanden": "fern",
-    "nutzen": {
-      "haeufigkeit": 4,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.08,
+      "verlust": 0.4,
+      "uebertragbar": 0.8,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.0256,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-freibauer"
+    ]
+  },
+  {
+    "id": "n-turm-siebte-reihe",
+    "rang": 19,
+    "gruppe": "turmendspiele",
+    "titel": "Der Turm auf der siebten Reihe",
+    "fen": "6k1/1R6/6p1/5KP1/8/8/8/1r6 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.08,
+      "verlust": 0.4,
+      "uebertragbar": 0.75,
+      "geschaetzt": true
+    },
+    "gewicht": 0.024,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-turm-siebte"
+    ]
+  },
+  {
+    "id": "n-turm-spiess",
+    "rang": 20,
+    "gruppe": "turmendspiele",
+    "titel": "Der Turmspieß gegen den ungedeckten Turm",
+    "fen": "7r/8/8/7k/8/8/8/K3R3 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.05,
+      "verlust": 0.6,
+      "uebertragbar": 0.8,
+      "geschaetzt": true
+    },
+    "gewicht": 0.024,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": [
+      "m-spiess"
+    ]
+  },
+  {
+    "id": "n-gedeckter-freibauer",
+    "rang": 21,
+    "gruppe": "bauernendspiele",
+    "titel": "Der gedeckte Freibauer",
+    "fen": "8/5k2/8/3Pp3/3KP3/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.08,
+      "verlust": 0.4,
+      "uebertragbar": 0.7,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0224,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-freibauer"
+    ]
+  },
+  {
+    "id": "n-laeuferspiess-turm",
+    "rang": 22,
+    "gruppe": "leichtfiguren",
+    "titel": "Der Läuferspieß gewinnt den Turm",
+    "fen": "7r/8/5k2/8/8/4K3/P7/2B5 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.04,
+      "verlust": 0.6,
+      "uebertragbar": 0.9,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0216,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": [
+      "m-spiess"
+    ]
   },
   {
     "id": "n-turm-bauer",
-    "rang": 15,
+    "rang": 23,
     "gruppe": "turmendspiele",
     "titel": "Turm gegen Bauer",
     "fen": "7K/8/2k5/1p6/8/8/8/5R2 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
     "vorhanden": "turm-bauer",
-    "nutzen": {
-      "haeufigkeit": 4,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.06,
+      "verlust": 0.5,
+      "uebertragbar": 0.7,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.021,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
   },
   {
-    "id": "n-turm-hinter-freibauer",
-    "rang": 16,
-    "gruppe": "turmendspiele",
-    "titel": "Turm hinter dem eigenen Freibauern",
-    "fen": "7k/P7/6K1/8/8/8/8/R7 w - - 0 1",
+    "id": "n-ungleiche-laeufer",
+    "rang": 24,
+    "gruppe": "leichtfiguren",
+    "titel": "Ungleichfarbige Läufer",
+    "fen": "8/8/8/2k1b3/1p1p4/1K6/6B1/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "vorhanden": "ungleiche-laeufer",
+    "lerngewinn": {
+      "haeufig": 0.06,
+      "verlust": 0.5,
+      "uebertragbar": 0.7,
+      "geschaetzt": true
+    },
+    "gewicht": 0.021,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-festung",
+      "m-blockade"
+    ]
+  },
+  {
+    "id": "n-bauernhebel",
+    "rang": 25,
+    "gruppe": "bauernendspiele",
+    "titel": "Der Bauernhebel schafft einen Freibauern",
+    "fen": "k7/8/6p1/6Pp/7P/8/8/7K w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 4,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.06,
+      "verlust": 0.45,
+      "uebertragbar": 0.7,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.0189,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-bauernhebel",
+      "m-freibauer"
+    ]
+  },
+  {
+    "id": "n-randbauer",
+    "rang": 26,
+    "gruppe": "bauernendspiele",
+    "titel": "Der Randbauer",
+    "fen": "8/8/8/8/8/p7/k7/2K5 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "vorhanden": "randbauer",
+    "lerngewinn": {
+      "haeufig": 0.06,
+      "verlust": 0.5,
+      "uebertragbar": 0.6,
+      "geschaetzt": true
+    },
+    "gewicht": 0.018,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": []
+  },
+  {
+    "id": "n-turm-abtausch-freibauer",
+    "rang": 27,
+    "gruppe": "turmendspiele",
+    "titel": "Turmtausch vor der Umwandlung",
+    "fen": "3rk3/8/4PK2/8/8/8/8/3R4 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.05,
+      "verlust": 0.5,
+      "uebertragbar": 0.7,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0175,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-freibauer"
+    ]
   },
   {
     "id": "n-ferne-opposition",
-    "rang": 17,
+    "rang": 28,
     "gruppe": "bauernendspiele",
     "titel": "Die entfernte Opposition",
     "fen": "8/8/4k3/8/8/4P3/4K3/8 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 4,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.05,
+      "verlust": 0.5,
+      "uebertragbar": 0.6,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.015,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": [
+      "m-zugzwang"
+    ]
   },
   {
-    "id": "n-gedeckter-freibauer",
-    "rang": 18,
-    "gruppe": "bauernendspiele",
-    "titel": "Der gedeckte Freibauer",
-    "fen": "8/5k2/8/3Pp3/3KP3/8/8/8 w - - 0 1",
+    "id": "n-turm-seitenschach",
+    "rang": 29,
+    "gruppe": "turmendspiele",
+    "titel": "Seitenschachs gegen den Freibauern",
+    "fen": "6k1/R7/4K3/1r2P3/8/8/8/8 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.05,
+      "verlust": 0.5,
+      "uebertragbar": 0.6,
+      "geschaetzt": true
+    },
+    "gewicht": 0.015,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": []
+  },
+  {
+    "id": "n-dame-spiess",
+    "rang": 30,
+    "gruppe": "damenendspiele",
+    "titel": "Der Damenspieß gewinnt die Dame",
+    "fen": "7q/8/5kP1/8/8/8/8/K1Q5 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 4,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.6,
+      "uebertragbar": 0.8,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.0144,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": [
+      "m-spiess"
+    ]
   },
   {
     "id": "n-verbundene-freibauern",
-    "rang": 19,
+    "rang": 31,
     "gruppe": "bauernendspiele",
     "titel": "Verbundene Freibauern ohne Königshilfe",
     "fen": "8/7k/3PP3/8/8/8/8/K7 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 4,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.06,
+      "verlust": 0.4,
+      "uebertragbar": 0.6,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.0144,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": [
+      "m-freibauer"
+    ]
   },
   {
-    "id": "n-bauernrennen",
-    "rang": 20,
+    "id": "n-getrennte-freibauern",
+    "rang": 32,
     "gruppe": "bauernendspiele",
-    "titel": "Das Bauernrennen berechnen",
-    "fen": "7k/8/8/P6p/8/8/8/K7 w - - 0 1",
+    "titel": "Getrennte Freibauern halten den König fern",
+    "fen": "8/8/3k4/1P3P2/8/8/8/K7 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 4,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.05,
+      "verlust": 0.4,
+      "uebertragbar": 0.6,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.012,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-freibauer"
+    ]
   },
   {
-    "id": "n-koenigsdurchbruch",
-    "rang": 21,
-    "gruppe": "bauernendspiele",
-    "titel": "Der aktive König dringt ein",
-    "fen": "8/5k2/8/3K1p2/5P2/8/8/8 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 4,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-turm-aktiver-koenig",
-    "rang": 22,
+    "id": "n-kurze-seite",
+    "rang": 33,
     "gruppe": "turmendspiele",
-    "titel": "Der aktive König im Turmendspiel",
-    "fen": "6k1/R7/8/4K3/5P2/8/8/7r w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 4,
-      "lernwert": 4
+    "titel": "Die kurze Seite",
+    "fen": "4k3/R7/4K3/4P3/8/8/8/1r6 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "vorhanden": "kurze-seite",
+    "lerngewinn": {
+      "haeufig": 0.04,
+      "verlust": 0.5,
+      "uebertragbar": 0.6,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.012,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": []
   },
   {
-    "id": "n-turm-siebte-reihe",
-    "rang": 23,
+    "id": "n-turm-bauern-von-hinten",
+    "rang": 34,
     "gruppe": "turmendspiele",
-    "titel": "Der Turm auf der siebten Reihe",
-    "fen": "6k1/1R6/6p1/5KP1/8/8/8/1r6 w - - 0 1",
+    "titel": "Den gegnerischen Freibauern von hinten angreifen",
+    "fen": "8/7k/8/8/p7/8/6K1/R7 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 4,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.05,
+      "verlust": 0.4,
+      "uebertragbar": 0.6,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.012,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-freibauer"
+    ]
   },
   {
     "id": "n-durchbruch",
-    "rang": 24,
+    "rang": 35,
     "gruppe": "bauernendspiele",
     "titel": "Der Bauerndurchbruch",
     "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
     "vorhanden": "durchbruch",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 5
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.6,
+      "uebertragbar": 0.6,
+      "geschaetzt": true
     },
+    "gewicht": 0.0108,
     "pruefung": "engine",
-    "stufe": 1400,
-    "muster": [],
+    "stufe": 1600,
+    "muster": [
+      "m-freibauer",
+      "m-ablenkung"
+    ],
     "urteil": {
       "ergebnis": "win",
       "cp": 1097,
@@ -3226,166 +3638,6 @@
     }
   },
   {
-    "id": "n-dreieck",
-    "rang": 25,
-    "gruppe": "bauernendspiele",
-    "titel": "Das Dreiecksmanöver",
-    "fen": "8/1p1k4/1P6/2PK4/8/8/8/8 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "vorhanden": "dreieck",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 5
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-falscher-laeufer",
-    "rang": 26,
-    "gruppe": "leichtfiguren",
-    "titel": "Der falsche Läufer",
-    "fen": "8/3k4/8/8/6KP/3B4/8/8 b - - 0 1",
-    "seite": "b",
-    "ziel": "remis",
-    "vorhanden": "falscher-laeufer",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 5
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-ungleiche-laeufer",
-    "rang": 27,
-    "gruppe": "leichtfiguren",
-    "titel": "Ungleichfarbige Läufer",
-    "fen": "8/8/8/2k1b3/1p1p4/1K6/6B1/8 w - - 0 1",
-    "seite": "w",
-    "ziel": "remis",
-    "vorhanden": "ungleiche-laeufer",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 5
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-bauernhebel",
-    "rang": 28,
-    "gruppe": "bauernendspiele",
-    "titel": "Der Bauernhebel schafft einen Freibauern",
-    "fen": "k7/8/6p1/6Pp/7P/8/8/7K w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 5
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-laeufer-randbauer-richtig",
-    "rang": 29,
-    "gruppe": "leichtfiguren",
-    "titel": "Der richtige Läufer beim Randbauern",
-    "fen": "7k/8/5K1P/8/6B1/8/8/8 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 5
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-turm-grundreihenmatt",
-    "rang": 30,
-    "gruppe": "turmendspiele",
-    "titel": "Grundreihenmatt im Turmendspiel",
-    "fen": "7k/6pp/1r6/8/8/8/8/R5K1 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 5
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-springergabel-turm",
-    "rang": 31,
-    "gruppe": "leichtfiguren",
-    "titel": "Die Springergabel gewinnt den letzten Turm",
-    "fen": "6r1/7k/8/3N1K2/8/8/P7/8 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 5
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-laeuferspiess-turm",
-    "rang": 32,
-    "gruppe": "leichtfiguren",
-    "titel": "Der Läuferspieß gewinnt den Turm",
-    "fen": "7r/8/5k2/8/8/4K3/P7/2B5 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 5
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-kurze-seite",
-    "rang": 33,
-    "gruppe": "turmendspiele",
-    "titel": "Die kurze Seite",
-    "fen": "4k3/R7/4K3/4P3/8/8/8/1r6 b - - 0 1",
-    "seite": "b",
-    "ziel": "remis",
-    "vorhanden": "kurze-seite",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-passiv-springerbauer",
-    "rang": 34,
-    "gruppe": "turmendspiele",
-    "titel": "Passiv gegen den Springerbauern",
-    "fen": "r5k1/1R6/6K1/6P1/8/8/8/8 b - - 0 1",
-    "seite": "b",
-    "ziel": "remis",
-    "vorhanden": "passiv-springerbauer",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-passiv-laeuferbauer",
-    "rang": 35,
-    "gruppe": "turmendspiele",
-    "titel": "Passiv gegen den Läuferbauern",
-    "fen": "r5k1/1R6/6K1/5P2/8/8/8/8 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "vorhanden": "passiv-laeuferbauer",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
     "id": "n-zwei-tuerme",
     "rang": 36,
     "gruppe": "grundmatts",
@@ -3393,759 +3645,1069 @@
     "fen": "8/8/8/4k3/8/8/8/RR2K3 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.06,
+      "verlust": 0.3,
+      "uebertragbar": 0.6,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-getrennte-freibauern",
-    "rang": 37,
-    "gruppe": "bauernendspiele",
-    "titel": "Getrennte Freibauern halten den König fern",
-    "fen": "8/8/3k4/1P3P2/8/8/8/K7 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-randbauer-abgedraengt",
-    "rang": 38,
-    "gruppe": "bauernendspiele",
-    "titel": "Der eigene König sperrt den Randbauern",
-    "fen": "8/P1k5/K7/8/8/8/8/8 w - - 0 1",
-    "seite": "w",
-    "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-doppelbauer",
-    "rang": 39,
-    "gruppe": "bauernendspiele",
-    "titel": "Doppelbauern gegen den Blockadekönig",
-    "fen": "8/8/4k3/8/4K3/4P3/4P3/8 w - - 0 1",
-    "seite": "w",
-    "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-turm-frontal",
-    "rang": 40,
-    "gruppe": "turmendspiele",
-    "titel": "Frontalschachs gegen den Freibauern",
-    "fen": "4k3/R7/4r3/8/3K4/4P3/8/8 b - - 0 1",
-    "seite": "b",
-    "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-turm-verbundene-bauern",
-    "rang": 41,
-    "gruppe": "turmendspiele",
-    "titel": "Der Turm gegen verbundene Freibauern",
-    "fen": "8/8/8/5k2/8/3pp3/8/K6R w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-turm-randbauer-remis",
-    "rang": 42,
-    "gruppe": "turmendspiele",
-    "titel": "Der Randbauer rettet sich gegen den Turm",
-    "fen": "8/8/8/8/8/p7/k7/1R5K b - - 0 1",
-    "seite": "b",
-    "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-turm-bauern-viertere",
-    "rang": 43,
-    "gruppe": "turmendspiele",
-    "titel": "Zwei verbundene Bauern im Turmendspiel",
-    "fen": "r7/4k3/8/8/4KPP1/8/8/3R4 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-springer-randbauer",
-    "rang": 44,
-    "gruppe": "leichtfiguren",
-    "titel": "Springer und Randbauer gegen den König",
-    "fen": "7k/8/5K1P/5N2/8/8/8/8 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-springer-blockade",
-    "rang": 45,
-    "gruppe": "leichtfiguren",
-    "titel": "Der Springer blockiert den Randbauern",
-    "fen": "8/8/8/8/8/2N5/p4K2/k7 w - - 0 1",
-    "seite": "w",
-    "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-laeufer-diagonale",
-    "rang": 46,
-    "gruppe": "leichtfiguren",
-    "titel": "Der Läufer stoppt den Freibauern von fern",
-    "fen": "8/7k/8/8/8/4p3/8/K1B5 w - - 0 1",
-    "seite": "w",
-    "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-laeufer-zwei-fluegel",
-    "rang": 47,
-    "gruppe": "leichtfiguren",
-    "titel": "Der Läufer gegen getrennte Freibauern",
-    "fen": "8/7k/8/8/p2K3p/2B5/8/8 w - - 0 1",
-    "seite": "w",
-    "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-dame-springerbauer",
-    "rang": 48,
-    "gruppe": "damenendspiele",
-    "titel": "Dame gegen Springerbauer auf der siebten Reihe",
-    "fen": "8/8/8/4K3/8/8/1p5Q/1k6 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-dame-randbauer-remis",
-    "rang": 49,
-    "gruppe": "damenendspiele",
-    "titel": "Der Randbauer auf der siebten Reihe hält remis",
-    "fen": "8/8/8/8/3K4/4Q3/p7/k7 b - - 0 1",
-    "seite": "b",
-    "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-dame-koenigshilfe",
-    "rang": 50,
-    "gruppe": "damenendspiele",
-    "titel": "Der nahe König gegen den Läuferbauern",
-    "fen": "8/8/8/8/8/3K4/2p4Q/1k6 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-turm-spiess",
-    "rang": 51,
-    "gruppe": "turmendspiele",
-    "titel": "Der Turmspieß gegen den ungedeckten Turm",
-    "fen": "7r/8/8/7k/8/8/8/K3R3 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-turm-bauer-mit-schach",
-    "rang": 52,
-    "gruppe": "turmendspiele",
-    "titel": "Den Freibauern mit Schach erobern",
-    "fen": "8/2p4k/8/8/8/8/8/K1R5 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-turm-umwandlung-schach",
-    "rang": 53,
-    "gruppe": "turmendspiele",
-    "titel": "Umwandlung mit Schach im Turmendspiel",
-    "fen": "8/6P1/r5k1/8/8/8/8/1RK5 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-turm-bauern-von-hinten",
-    "rang": 54,
-    "gruppe": "turmendspiele",
-    "titel": "Den gegnerischen Freibauern von hinten angreifen",
-    "fen": "8/7k/8/8/p7/8/6K1/R7 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-turm-abtausch-freibauer",
-    "rang": 55,
-    "gruppe": "turmendspiele",
-    "titel": "Turmtausch vor der Umwandlung",
-    "fen": "3rk3/8/4PK2/8/8/8/8/3R4 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-turm-randbauer-unterstuetzung",
-    "rang": 56,
-    "gruppe": "turmendspiele",
-    "titel": "Der König unterstützt den Turm gegen den Randbauern",
-    "fen": "8/8/8/8/8/p7/k1K5/7R w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-springer-bauer-gabel",
-    "rang": 57,
-    "gruppe": "leichtfiguren",
-    "titel": "Mit der Springergabel den Bauern stoppen",
-    "fen": "8/7k/8/3N3p/8/8/8/K7 w - - 0 1",
-    "seite": "w",
-    "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-laeufer-gleichfarbig-opfer",
-    "rang": 58,
-    "gruppe": "leichtfiguren",
-    "titel": "Abtausch gleichfarbiger Läufer gegen den letzten Bauern",
-    "fen": "7k/8/3p4/4b3/1B6/8/K7/8 w - - 0 1",
-    "seite": "w",
-    "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-springer-umwandlung-decken",
-    "rang": 59,
-    "gruppe": "leichtfiguren",
-    "titel": "Der Springer deckt das Umwandlungsfeld",
-    "fen": "7k/3P4/4N3/8/8/8/8/K7 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-laeufer-umwandlung-decken",
-    "rang": 60,
-    "gruppe": "leichtfiguren",
-    "titel": "Der Läufer sichert die Umwandlung",
-    "fen": "7k/3P4/8/B7/8/8/8/K7 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-dame-spiess",
-    "rang": 61,
-    "gruppe": "damenendspiele",
-    "titel": "Der Damenspieß gewinnt die Dame",
-    "fen": "7q/8/5kP1/8/8/8/8/K1Q5 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
+    "gewicht": 0.0108,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": []
   },
   {
     "id": "n-dame-schlaegt-turm",
-    "rang": 62,
+    "rang": 37,
     "gruppe": "damenendspiele",
     "titel": "Mit Schach den letzten Turm gewinnen",
     "fen": "3r3k/8/8/8/8/8/8/K2Q4 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.5,
+      "uebertragbar": 0.7,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-damentausch-freibauer",
-    "rang": 63,
-    "gruppe": "damenendspiele",
-    "titel": "Damentausch in das gewonnene Bauernendspiel",
-    "fen": "3qk3/8/4PK2/8/8/8/8/3Q4 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-randbauer-siebte-blockiert",
-    "rang": 64,
-    "gruppe": "bauernendspiele",
-    "titel": "Der blockierte Randbauer auf der siebten Reihe",
-    "fen": "7k/7P/7K/8/8/8/8/8 w - - 0 1",
-    "seite": "w",
-    "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
+    "gewicht": 0.0105,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": []
   },
   {
     "id": "n-bauernrennen-schach",
-    "rang": 65,
+    "rang": 38,
     "gruppe": "bauernendspiele",
     "titel": "Im Bauernrennen mit Schach umwandeln",
     "fen": "7k/3P4/8/8/8/8/6p1/K7 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.04,
+      "verlust": 0.5,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.01,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-freibauer"
+    ]
   },
   {
-    "id": "n-bauer-schlaegt-umwandlung",
-    "rang": 66,
-    "gruppe": "umwandlungen-rettungen",
-    "titel": "Schlagend mit Schach umwandeln",
-    "fen": "7r/6P1/7k/8/8/8/8/K7 w - - 0 1",
+    "id": "n-damentausch-freibauer",
+    "rang": 39,
+    "gruppe": "damenendspiele",
+    "titel": "Damentausch in das gewonnene Bauernendspiel",
+    "fen": "3qk3/8/4PK2/8/8/8/8/3Q4 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.5,
+      "uebertragbar": 0.6,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.009,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-freibauer"
+    ]
   },
   {
-    "id": "n-opposition-bauernopfer",
-    "rang": 67,
-    "gruppe": "bauernendspiele",
-    "titel": "Ein Bauernopfer öffnet dem König den Weg",
-    "fen": "8/4k3/5p2/4K1P1/5P2/8/8/8 w - - 0 1",
+    "id": "n-springer-bauer-gabel",
+    "rang": 40,
+    "gruppe": "leichtfiguren",
+    "titel": "Mit der Springergabel den Bauern stoppen",
+    "fen": "8/7k/8/3N3p/8/8/8/K7 w - - 0 1",
     "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 4
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.5,
+      "uebertragbar": 0.6,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.009,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-gabel"
+    ]
   },
   {
-    "id": "n-vancura",
-    "rang": 68,
+    "id": "n-turm-bauern-viertere",
+    "rang": 41,
     "gruppe": "turmendspiele",
-    "titel": "Die Vancura-Stellung",
-    "fen": "R7/6k1/P4r2/8/3K4/8/8/8 b - - 0 1",
-    "seite": "b",
-    "ziel": "remis",
-    "vorhanden": "vancura",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 5
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-springerunterverwandlung-schach",
-    "rang": 69,
-    "gruppe": "umwandlungen-rettungen",
-    "titel": "Springerunterverwandlung mit Schach",
-    "fen": "8/4k1P1/5r2/8/8/8/8/7K w - - 0 1",
-    "seite": "w",
-    "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 5
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-springerunterverwandlung-gabel",
-    "rang": 70,
-    "gruppe": "umwandlungen-rettungen",
-    "titel": "Die Springerumwandlung gabelt König und Dame",
-    "fen": "8/4k1P1/5q2/8/8/1K6/P7/8 w - - 0 1",
+    "titel": "Zwei verbundene Bauern im Turmendspiel",
+    "fen": "r7/4k3/8/8/4KPP1/8/8/3R4 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 5
+    "lerngewinn": {
+      "haeufig": 0.04,
+      "verlust": 0.4,
+      "uebertragbar": 0.55,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.0088,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": [
+      "m-freibauer"
+    ]
   },
   {
     "id": "n-dame-bauer",
-    "rang": 71,
+    "rang": 42,
     "gruppe": "damenendspiele",
     "titel": "Dame gegen Bauer",
     "fen": "8/8/8/3K4/8/8/3pk3/7Q w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
     "vorhanden": "dame-bauer",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 3
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.5,
+      "uebertragbar": 0.55,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.00825,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
   },
   {
-    "id": "n-springer-bauer-stoppen",
-    "rang": 72,
+    "id": "n-laeufer-diagonale",
+    "rang": 43,
     "gruppe": "leichtfiguren",
-    "titel": "Den Freibauern mit König und Springer stoppen",
-    "fen": "8/6k1/8/4NK2/4p3/8/8/8 w - - 0 1",
+    "titel": "Der Läufer stoppt den Freibauern von fern",
+    "fen": "8/7k/8/8/8/4p3/8/K1B5 w - - 0 1",
     "seite": "w",
     "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 3
+    "lerngewinn": {
+      "haeufig": 0.04,
+      "verlust": 0.4,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.008,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": []
   },
   {
-    "id": "n-springer-letzten-bauern-schlagen",
-    "rang": 73,
-    "gruppe": "leichtfiguren",
-    "titel": "Der Springer beseitigt den letzten Bauern",
-    "fen": "7k/8/8/8/4p3/2N5/8/K7 w - - 0 1",
-    "seite": "w",
+    "id": "n-turm-frontal",
+    "rang": 44,
+    "gruppe": "turmendspiele",
+    "titel": "Frontalschachs gegen den Freibauern",
+    "fen": "4k3/R7/4r3/8/3K4/4P3/8/8 b - - 0 1",
+    "seite": "b",
     "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 3,
-      "lernwert": 3
+    "lerngewinn": {
+      "haeufig": 0.04,
+      "verlust": 0.4,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.008,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": []
   },
   {
-    "id": "n-reti",
-    "rang": 74,
+    "id": "n-dame-springerbauer",
+    "rang": 45,
+    "gruppe": "damenendspiele",
+    "titel": "Dame gegen Springerbauer auf der siebten Reihe",
+    "fen": "8/8/8/4K3/8/8/1p5Q/1k6 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.5,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0075,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
+  },
+  {
+    "id": "n-dreieck",
+    "rang": 46,
     "gruppe": "bauernendspiele",
-    "titel": "Rétis Rettung",
-    "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+    "titel": "Das Dreiecksmanöver",
+    "fen": "8/1p1k4/1P6/2PK4/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "dreieck",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.5,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0075,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": [
+      "m-zugzwang"
+    ]
+  },
+  {
+    "id": "n-falscher-laeufer",
+    "rang": 47,
+    "gruppe": "leichtfiguren",
+    "titel": "Der falsche Läufer",
+    "fen": "8/3k4/8/8/6KP/3B4/8/8 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "vorhanden": "falscher-laeufer",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.5,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0075,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-festung"
+    ]
+  },
+  {
+    "id": "n-turm-umwandlung-schach",
+    "rang": 48,
+    "gruppe": "turmendspiele",
+    "titel": "Umwandlung mit Schach im Turmendspiel",
+    "fen": "8/6P1/r5k1/8/8/8/8/1RK5 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.5,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0075,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": [
+      "m-freibauer"
+    ]
+  },
+  {
+    "id": "n-turm-verbundene-bauern",
+    "rang": 49,
+    "gruppe": "turmendspiele",
+    "titel": "Der Turm gegen verbundene Freibauern",
+    "fen": "8/8/8/5k2/8/3pp3/8/K6R w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.5,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0075,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": []
+  },
+  {
+    "id": "n-turm-bauer-mit-schach",
+    "rang": 50,
+    "gruppe": "turmendspiele",
+    "titel": "Den Freibauern mit Schach erobern",
+    "fen": "8/2p4k/8/8/8/8/8/K1R5 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.04,
+      "verlust": 0.4,
+      "uebertragbar": 0.45,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0072,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": []
+  },
+  {
+    "id": "n-opposition-bauernopfer",
+    "rang": 51,
+    "gruppe": "bauernendspiele",
+    "titel": "Ein Bauernopfer öffnet dem König den Weg",
+    "fen": "8/4k3/5p2/4K1P1/5P2/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.45,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.00675,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": [
+      "m-zugzwang"
+    ]
+  },
+  {
+    "id": "n-passiv-laeuferbauer",
+    "rang": 52,
+    "gruppe": "turmendspiele",
+    "titel": "Passiv gegen den Läuferbauern",
+    "fen": "r5k1/1R6/6K1/5P2/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "vorhanden": "passiv-laeuferbauer",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.45,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.00675,
+    "pruefung": "offen",
+    "stufe": 2000,
+    "muster": []
+  },
+  {
+    "id": "n-doppelbauer",
+    "rang": 53,
+    "gruppe": "bauernendspiele",
+    "titel": "Doppelbauern gegen den Blockadekönig",
+    "fen": "8/8/4k3/8/4K3/4P3/4P3/8 w - - 0 1",
     "seite": "w",
     "ziel": "remis",
-    "vorhanden": "reti",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.04,
+      "verlust": 0.3,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.006,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
+  },
+  {
+    "id": "n-laeufer-zwei-fluegel",
+    "rang": 54,
+    "gruppe": "leichtfiguren",
+    "titel": "Der Läufer gegen getrennte Freibauern",
+    "fen": "8/7k/8/8/p2K3p/2B5/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.4,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.006,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": []
+  },
+  {
+    "id": "n-passiv-springerbauer",
+    "rang": 55,
+    "gruppe": "turmendspiele",
+    "titel": "Passiv gegen den Springerbauern",
+    "fen": "r5k1/1R6/6K1/6P1/8/8/8/8 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "vorhanden": "passiv-springerbauer",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.4,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.006,
+    "pruefung": "offen",
+    "stufe": 2000,
+    "muster": []
   },
   {
     "id": "n-trebuchet",
-    "rang": 75,
+    "rang": 56,
     "gruppe": "bauernendspiele",
     "titel": "Trébuchet: wer zuerst zieht, verliert",
     "fen": "8/8/8/3p1K2/3P4/1k6/8/8 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
     "vorhanden": "trebuchet",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.6,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.006,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-zugzwang"
+    ]
+  },
+  {
+    "id": "n-laeufer-gleichfarbig-opfer",
+    "rang": 57,
+    "gruppe": "leichtfiguren",
+    "titel": "Abtausch gleichfarbiger Läufer gegen den letzten Bauern",
+    "fen": "7k/8/3p4/4b3/1B6/8/K7/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.4,
+      "uebertragbar": 0.45,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0054,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
+  },
+  {
+    "id": "n-bauer-schlaegt-umwandlung",
+    "rang": 58,
+    "gruppe": "umwandlungen-rettungen",
+    "titel": "Schlagend mit Schach umwandeln",
+    "fen": "7r/6P1/7k/8/8/8/8/K7 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.5,
+      "uebertragbar": 0.52,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0052,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": [
+      "m-freibauer"
+    ]
+  },
+  {
+    "id": "n-laeufer-umwandlung-decken",
+    "rang": 59,
+    "gruppe": "leichtfiguren",
+    "titel": "Der Läufer sichert die Umwandlung",
+    "fen": "7k/3P4/8/B7/8/8/8/K7 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.4,
+      "uebertragbar": 0.42,
+      "geschaetzt": true
+    },
+    "gewicht": 0.00504,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": [
+      "m-freibauer"
+    ]
+  },
+  {
+    "id": "n-dame-randbauer-remis",
+    "rang": 60,
+    "gruppe": "damenendspiele",
+    "titel": "Der Randbauer auf der siebten Reihe hält remis",
+    "fen": "8/8/8/8/3K4/4Q3/p7/k7 b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.5,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.005,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
+  },
+  {
+    "id": "n-dame-umwandlung-schach",
+    "rang": 61,
+    "gruppe": "damenendspiele",
+    "titel": "Die neue Dame kommt mit Schach",
+    "fen": "8/6P1/q5k1/8/8/8/1Q6/2K5 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.5,
+      "uebertragbar": 0.48,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0048,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-freibauer"
+    ]
+  },
+  {
+    "id": "n-randbauer-abgedraengt",
+    "rang": 62,
+    "gruppe": "bauernendspiele",
+    "titel": "Der eigene König sperrt den Randbauern",
+    "fen": "8/P1k5/K7/8/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.4,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0048,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
+  },
+  {
+    "id": "n-springer-blockade",
+    "rang": 63,
+    "gruppe": "leichtfiguren",
+    "titel": "Der Springer blockiert den Randbauern",
+    "fen": "8/8/8/8/8/2N5/p4K2/k7 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.4,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0048,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": [
+      "m-blockade"
+    ]
+  },
+  {
+    "id": "n-springer-umwandlung-decken",
+    "rang": 64,
+    "gruppe": "leichtfiguren",
+    "titel": "Der Springer deckt das Umwandlungsfeld",
+    "fen": "7k/3P4/4N3/8/8/8/8/K7 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.4,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0048,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": [
+      "m-freibauer"
+    ]
+  },
+  {
+    "id": "n-turm-randbauer-remis",
+    "rang": 65,
+    "gruppe": "turmendspiele",
+    "titel": "Der Randbauer rettet sich gegen den Turm",
+    "fen": "8/8/8/8/8/p7/k7/1R5K b - - 0 1",
+    "seite": "b",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.4,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0048,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
+  },
+  {
+    "id": "n-springer-bauer-stoppen",
+    "rang": 66,
+    "gruppe": "leichtfiguren",
+    "titel": "Den Freibauern mit König und Springer stoppen",
+    "fen": "8/6k1/8/4NK2/4p3/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.4,
+      "uebertragbar": 0.38,
+      "geschaetzt": true
+    },
+    "gewicht": 0.00456,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
   },
   {
     "id": "n-dame-laeuferbauer",
-    "rang": 76,
+    "rang": 67,
     "gruppe": "damenendspiele",
     "titel": "Dame gegen Läuferbauer",
     "fen": "8/8/8/8/3K4/1Q6/2p5/1k6 b - - 0 1",
     "seite": "b",
     "ziel": "remis",
     "vorhanden": "dame-laeuferbauer",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.5,
+      "uebertragbar": 0.45,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.0045,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
   },
   {
-    "id": "n-turmunterverwandlung",
-    "rang": 77,
-    "gruppe": "umwandlungen-rettungen",
-    "titel": "Turmunterverwandlung gegen Patt",
-    "fen": "8/k1P5/2K5/8/8/8/8/8 w - - 0 1",
+    "id": "n-springer-letzten-bauern-schlagen",
+    "rang": 68,
+    "gruppe": "leichtfiguren",
+    "titel": "Der Springer beseitigt den letzten Bauern",
+    "fen": "7k/8/8/8/4p3/2N5/8/K7 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.4,
+      "uebertragbar": 0.35,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0042,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": []
+  },
+  {
+    "id": "n-dame-koenigshilfe",
+    "rang": 69,
+    "gruppe": "damenendspiele",
+    "titel": "Der nahe König gegen den Läuferbauern",
+    "fen": "8/8/8/8/8/3K4/2p4Q/1k6 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.5,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.004,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": []
   },
   {
-    "id": "n-patt-turmopfer",
-    "rang": 78,
-    "gruppe": "umwandlungen-rettungen",
-    "titel": "Patt nach dem Turmopfer",
-    "fen": "8/7R/8/8/8/6k1/5q2/7K w - - 0 1",
-    "seite": "w",
-    "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-laeuferopfer-letzter-bauer",
-    "rang": 79,
-    "gruppe": "umwandlungen-rettungen",
-    "titel": "Das Läuferopfer gegen den letzten Bauern",
-    "fen": "8/8/8/8/8/1k6/p7/1B5K w - - 0 1",
-    "seite": "w",
-    "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-turm-zwei-getrennte",
-    "rang": 80,
+    "id": "n-vancura",
+    "rang": 70,
     "gruppe": "turmendspiele",
-    "titel": "Der Turm gegen weit getrennte Freibauern",
-    "fen": "7k/8/8/8/3K4/p6p/8/4R3 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-springer-gegen-springer-freibauer",
-    "rang": 81,
-    "gruppe": "leichtfiguren",
-    "titel": "Der Springer beseitigt die Blockade",
-    "fen": "4n2k/2N1P3/5K2/8/8/8/8/8 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-laeufer-gegen-springer-freibauer",
-    "rang": 82,
-    "gruppe": "leichtfiguren",
-    "titel": "Der Läufer beseitigt die Springerblockade",
-    "fen": "4n2k/4P3/5K2/1B6/8/8/8/8 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-laeufer-zwei-verbundene",
-    "rang": 83,
-    "gruppe": "leichtfiguren",
-    "titel": "Der Läufer opfert sich gegen verbundene Bauern",
-    "fen": "7k/8/8/8/4p3/2Kp4/8/1B6 w - - 0 1",
-    "seite": "w",
+    "titel": "Die Vancura-Stellung",
+    "fen": "R7/6k1/P4r2/8/3K4/8/8/8 b - - 0 1",
+    "seite": "b",
     "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 4
+    "vorhanden": "vancura",
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.5,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-dame-verbundene-freibauern",
-    "rang": 84,
-    "gruppe": "damenendspiele",
-    "titel": "Die Dame blockiert verbundene Freibauern",
-    "fen": "k7/8/8/8/8/1pp2K2/8/3Q4 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-dame-umwandlung-schach",
-    "rang": 85,
-    "gruppe": "damenendspiele",
-    "titel": "Die neue Dame kommt mit Schach",
-    "fen": "8/6P1/q5k1/8/8/8/1Q6/2K5 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 4
-    },
-    "pruefung": "offen"
+    "gewicht": 0.004,
+    "pruefung": "offen",
+    "stufe": 2200,
+    "muster": []
   },
   {
     "id": "n-patt-damenopfer",
-    "rang": 86,
+    "rang": 71,
     "gruppe": "umwandlungen-rettungen",
     "titel": "Patt nach dem Damenopfer",
     "fen": "8/7Q/8/8/8/6k1/5q2/7K w - - 0 1",
     "seite": "w",
     "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.01,
+      "verlust": 0.7,
+      "uebertragbar": 0.52,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.00364,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
+  },
+  {
+    "id": "n-laeufer-randbauer-richtig",
+    "rang": 72,
+    "gruppe": "leichtfiguren",
+    "titel": "Der richtige Läufer beim Randbauern",
+    "fen": "7k/8/5K1P/8/6B1/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.4,
+      "uebertragbar": 0.45,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0036,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
+  },
+  {
+    "id": "n-patt-turmopfer",
+    "rang": 73,
+    "gruppe": "umwandlungen-rettungen",
+    "titel": "Patt nach dem Turmopfer",
+    "fen": "8/7R/8/8/8/6k1/5q2/7K w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.01,
+      "verlust": 0.7,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0035,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
+  },
+  {
+    "id": "n-laeuferopfer-letzter-bauer",
+    "rang": 74,
+    "gruppe": "umwandlungen-rettungen",
+    "titel": "Das Läuferopfer gegen den letzten Bauern",
+    "fen": "8/8/8/8/8/1k6/p7/1B5K w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.4,
+      "uebertragbar": 0.41,
+      "geschaetzt": true
+    },
+    "gewicht": 0.00328,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
+  },
+  {
+    "id": "n-turm-randbauer-unterstuetzung",
+    "rang": 75,
+    "gruppe": "turmendspiele",
+    "titel": "Der König unterstützt den Turm gegen den Randbauern",
+    "fen": "8/8/8/8/8/p7/k1K5/7R w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.4,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0032,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
   },
   {
     "id": "n-springeropfer-letzter-bauer",
-    "rang": 87,
+    "rang": 76,
     "gruppe": "umwandlungen-rettungen",
     "titel": "Das Springeropfer gegen den letzten Bauern",
     "fen": "8/8/8/8/8/1kN5/p7/7K w - - 0 1",
     "seite": "w",
     "ziel": "remis",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 4
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.4,
+      "uebertragbar": 0.39,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.00312,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
+  },
+  {
+    "id": "n-laeufer-zwei-verbundene",
+    "rang": 77,
+    "gruppe": "leichtfiguren",
+    "titel": "Der Läufer opfert sich gegen verbundene Bauern",
+    "fen": "7k/8/8/8/4p3/2Kp4/8/1B6 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.4,
+      "uebertragbar": 0.38,
+      "geschaetzt": true
+    },
+    "gewicht": 0.00304,
+    "pruefung": "offen",
+    "stufe": 1600,
+    "muster": []
+  },
+  {
+    "id": "n-turm-zwei-getrennte",
+    "rang": 78,
+    "gruppe": "turmendspiele",
+    "titel": "Der Turm gegen weit getrennte Freibauern",
+    "fen": "7k/8/8/8/3K4/p6p/8/4R3 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.4,
+      "uebertragbar": 0.35,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0028,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": []
+  },
+  {
+    "id": "n-randbauer-siebte-blockiert",
+    "rang": 79,
+    "gruppe": "bauernendspiele",
+    "titel": "Der blockierte Randbauer auf der siebten Reihe",
+    "fen": "7k/7P/7K/8/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.03,
+      "verlust": 0.3,
+      "uebertragbar": 0.3,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0027,
+    "pruefung": "offen",
+    "stufe": 1400,
+    "muster": []
+  },
+  {
+    "id": "n-springer-randbauer",
+    "rang": 80,
+    "gruppe": "leichtfiguren",
+    "titel": "Springer und Randbauer gegen den König",
+    "fen": "7k/8/5K1P/5N2/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.02,
+      "verlust": 0.4,
+      "uebertragbar": 0.3,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0024,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": []
+  },
+  {
+    "id": "n-laeufer-gegen-springer-freibauer",
+    "rang": 81,
+    "gruppe": "leichtfiguren",
+    "titel": "Der Läufer beseitigt die Springerblockade",
+    "fen": "4n2k/4P3/5K2/1B6/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.01,
+      "verlust": 0.4,
+      "uebertragbar": 0.42,
+      "geschaetzt": true
+    },
+    "gewicht": 0.00168,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": [
+      "m-blockade"
+    ]
+  },
+  {
+    "id": "n-springer-gegen-springer-freibauer",
+    "rang": 82,
+    "gruppe": "leichtfiguren",
+    "titel": "Der Springer beseitigt die Blockade",
+    "fen": "4n2k/2N1P3/5K2/8/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.01,
+      "verlust": 0.4,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0016,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": [
+      "m-blockade"
+    ]
+  },
+  {
+    "id": "n-dame-verbundene-freibauern",
+    "rang": 83,
+    "gruppe": "damenendspiele",
+    "titel": "Die Dame blockiert verbundene Freibauern",
+    "fen": "k7/8/8/8/8/1pp2K2/8/3Q4 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.01,
+      "verlust": 0.4,
+      "uebertragbar": 0.38,
+      "geschaetzt": true
+    },
+    "gewicht": 0.00152,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": []
+  },
+  {
+    "id": "n-springerunterverwandlung-gabel",
+    "rang": 84,
+    "gruppe": "umwandlungen-rettungen",
+    "titel": "Die Springerumwandlung gabelt König und Dame",
+    "fen": "8/4k1P1/5q2/8/8/1K6/P7/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.005,
+      "verlust": 0.6,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0015,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": [
+      "m-gabel"
+    ]
+  },
+  {
+    "id": "n-zwei-laeufer",
+    "rang": 85,
+    "gruppe": "grundmatts",
+    "titel": "Matt mit zwei Läufern",
+    "fen": "8/8/4k3/8/8/8/8/2B1KB2 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.01,
+      "verlust": 0.5,
+      "uebertragbar": 0.3,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0015,
+    "pruefung": "offen",
+    "stufe": 2000,
+    "muster": []
+  },
+  {
+    "id": "n-turmunterverwandlung",
+    "rang": 86,
+    "gruppe": "umwandlungen-rettungen",
+    "titel": "Turmunterverwandlung gegen Patt",
+    "fen": "8/k1P5/2K5/8/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "gewinn",
+    "lerngewinn": {
+      "haeufig": 0.005,
+      "verlust": 0.6,
+      "uebertragbar": 0.42,
+      "geschaetzt": true
+    },
+    "gewicht": 0.00126,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": []
+  },
+  {
+    "id": "n-reti",
+    "rang": 87,
+    "gruppe": "bauernendspiele",
+    "titel": "Rétis Rettung",
+    "fen": "7K/8/k1P5/7p/8/8/8/8 w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "vorhanden": "reti",
+    "lerngewinn": {
+      "haeufig": 0.005,
+      "verlust": 0.5,
+      "uebertragbar": 0.5,
+      "geschaetzt": true
+    },
+    "gewicht": 0.00125,
+    "pruefung": "offen",
+    "stufe": 2000,
+    "muster": []
+  },
+  {
+    "id": "n-springerunterverwandlung-schach",
+    "rang": 88,
+    "gruppe": "umwandlungen-rettungen",
+    "titel": "Springerunterverwandlung mit Schach",
+    "fen": "8/4k1P1/5r2/8/8/8/8/7K w - - 0 1",
+    "seite": "w",
+    "ziel": "remis",
+    "lerngewinn": {
+      "haeufig": 0.005,
+      "verlust": 0.6,
+      "uebertragbar": 0.4,
+      "geschaetzt": true
+    },
+    "gewicht": 0.0012,
+    "pruefung": "offen",
+    "stufe": 1800,
+    "muster": []
   },
   {
     "id": "n-turm-laeufer",
-    "rang": 88,
+    "rang": 89,
     "gruppe": "leichtfiguren",
     "titel": "Turm gegen Läufer: die richtige Ecke",
     "fen": "7k/R7/6K1/8/2b5/8/8/8 b - - 0 1",
     "seite": "b",
     "ziel": "remis",
     "vorhanden": "turm-laeufer",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 3
+    "lerngewinn": {
+      "haeufig": 0.01,
+      "verlust": 0.4,
+      "uebertragbar": 0.3,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
-  },
-  {
-    "id": "n-zwei-laeufer",
-    "rang": 89,
-    "gruppe": "grundmatts",
-    "titel": "Matt mit zwei Läufern",
-    "fen": "8/8/4k3/8/8/8/8/2B1KB2 w - - 0 1",
-    "seite": "w",
-    "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 2,
-      "lernwert": 3
-    },
-    "pruefung": "offen"
+    "gewicht": 0.0012,
+    "pruefung": "offen",
+    "stufe": 2200,
+    "muster": [
+      "m-festung"
+    ]
   },
   {
     "id": "n-laeufer-springer",
@@ -4155,10 +4717,15 @@
     "fen": "8/8/4k3/8/8/8/8/2B1K1N1 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
-    "nutzen": {
-      "haeufigkeit": 1,
-      "lernwert": 2
+    "lerngewinn": {
+      "haeufig": 0.003,
+      "verlust": 0.5,
+      "uebertragbar": 0.2,
+      "geschaetzt": true
     },
-    "pruefung": "offen"
+    "gewicht": 0.0003,
+    "pruefung": "offen",
+    "stufe": 2200,
+    "muster": []
   }
 ]

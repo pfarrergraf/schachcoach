@@ -8,7 +8,7 @@ import {FOLGEN} from '../folgen.js';
 import {Chess} from '../chess.js';
 import {hash,norm} from '../voice.js';
 import {kapitelmarken} from '../tools/kurs-meta.mjs';
-import {FORMATE,argumente,zugzeile,folgenbilder,kursbilder,drehplan,dateiFuerURL,ladeStimme,pruefeVideo,concatListe,filmserver} from '../tools/kurs-film.mjs';
+import {FORMATE,argumente,zugzeile,folgenbilder,kursbilder,drehplan,dateiFuerURL,ladeStimme,pruefeVideo,concatListe,filmserver,GEGNERPFEIL} from '../tools/kurs-film.mjs';
 
 const werte=JSON.parse(fs.readFileSync(new URL('../folgen-wert.json',import.meta.url)));
 const F=FOLGEN[0],P=folgenbilder(F,werte);
@@ -32,11 +32,17 @@ test('Frage: volle fünf Sekunden vor dem Lösungszug ohne verräterische Pfeile
  const zug=new Chess().move('e4'),b={nr:7,k:'Plan',fen:zug.after,zug,last:zug,h:[zug],a:[['e2','e4']],felder:['e4'],m:'!',
   frage:{q:'Wie besetzt du das Zentrum?'},text:'Der Bauer besetzt das Zentrum.',wert:{t:'+0,2',p:51},weiss:true};
  const plan=drehplan([b]);const [frage,antwort]=plan.szenen;
- assert.equal(frage.frames,150);assert.equal(frage.fen,zug.before);assert.equal(frage.zeile,'');
+ assert.equal(frage.frames,150);assert.equal(frage.fen,zug.before);assert.equal(frage.zeile,'');assert.equal(frage.wert,null);
+ assert.deepEqual(antwort.wert,b.wert);
  assert.equal(frage.last,null);assert.deepEqual(frage.a,[]);assert.deepEqual(frage.felder,[]);assert.equal(frage.m,'');
  assert.equal(frage.phase,'frage');assert.equal(frage.text,b.frage.q);assert.equal(frage.ton,null);
  assert.equal(antwort.phase,'antwort');assert.equal(antwort.fen,zug.after);assert.equal(antwort.text,b.text);
  assert.deepEqual(plan.zeitleiste.map(z=>z.nr),[7,7]);assert.equal(plan.zeitleiste[1].t0,5);
+ // Steht davor der Zug des Gegners auf dem Brett, zeigt die Frage ihn als blauen Pfeil (nicht die Antwort).
+ const c=new Chess();c.move('e4');const e5=c.move('e5'),sf3=c.move('Nf3');
+ const vorher={nr:6,k:'Plan',fen:e5.after,last:e5,h:[],a:[['d2','d4']],felder:[],m:'',text:'Schwarz stellt sich in die Mitte.',wert:{t:'0,0',p:50},weiss:true};
+ const q=drehplan([vorher,{...b,fen:sf3.after,zug:sf3,last:sf3,a:[['g1','f3']]}]).szenen[1];
+ assert.equal(q.phase,'frage');assert.equal(q.last,e5);assert.deepEqual(q.a,[['e7','e5',GEGNERPFEIL]]);
  assert.equal(plan.sekunden,10);
  assert.throws(()=>drehplan([{...b,zug:null}]),/Antwortbild/);
 });
@@ -50,12 +56,16 @@ test('Filmplanung: Sprech- und Lesezeit werden nie für die Drei-Minuten-Grenze 
  assert.throws(()=>drehplan([]),/Keine Bilder/);
  assert.throws(()=>drehplan(P,{format:'rund'}),/Format/);
 });
-test('Zugzeile: deutsche Notation, eine Nummer je Paar, höchstens die letzten drei Paare',()=>{
- const c=new Chess();for(const z of 'e4 e5 Nf3 Nc6 Bc4 Bc5 O-O'.split(' '))c.move(z);
- const text=zugzeile(c.history({verbose:true}));
- assert.equal(text,'2. Sf3 Sc6  3. Lc4 Lc5  4. 0-0');
- const schwarz=new Chess('7k/8/8/8/8/8/8/K7 b - - 0 42');schwarz.move('Kg8');
- assert.equal(zugzeile(schwarz.history({verbose:true})),'42… Kg8');
+test('Zugzeile: keine Notation, nur der letzte Zug in Worten',()=>{
+ const c=new Chess();for(const z of 'e4 e5 Nf3 Nc6 Bc4 Bc5'.split(' '))c.move(z);
+ assert.equal(zugzeile(c.history({verbose:true})),'Schwarz: Läufer nach c5');
+ c.move('O-O');assert.equal(zugzeile(c.history({verbose:true})),'Weiß rochiert kurz');
+ const s=new Chess('4k3/8/8/8/8/8/8/R3K3 w Q - 0 1');s.move('O-O-O');assert.equal(zugzeile(s.history({verbose:true})),'Weiß rochiert lang');
+ const x=new Chess('4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1');x.move('exd5');assert.equal(zugzeile(x.history({verbose:true})),'Weiß: Bauer schlägt auf d5');
+ const u=new Chess('8/4P3/8/8/8/8/k7/4K3 w - - 0 1');u.move('e8=Q');assert.equal(zugzeile(u.history({verbose:true})),'Weiß: Bauer nach e8, wird Dame');
+ const m=new Chess('6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1');m.move('Ra8#');assert.equal(zugzeile(m.history({verbose:true})),'Weiß: Turm nach a8, matt');
+ const t=new Chess('4k3/8/8/8/8/8/8/R3K3 w - - 0 1');t.move('Ra8+');assert.equal(zugzeile(t.history({verbose:true})),'Weiß: Turm nach a8, Schach');
+ assert.equal(zugzeile([]),'');
 });
 test('CLI: explizite Stummwahl oder externer Export, gültige Kennung und geschützter Ausgabeort',()=>{
  assert.equal(argumente(['zeig-london-plan','--stumm','--format','hoch']).format,'hoch');
@@ -120,11 +130,17 @@ for(const id of ['probe-e','probe-n']){
    assert.equal(plan.szenen.length,P.length,'keine verdoppelten Fragen');
    assert.equal(plan.szenen.filter(b=>b.phase==='frage').length,P.filter(b=>b.frage).length);
    for(const [i,b]of plan.szenen.entries()){
-    assert.equal(b.nr,P[i].nr);assert.ok(Number.isFinite(b.wert.p));
-    if(b.phase!=='frage')continue;
+    assert.equal(b.nr,P[i].nr);
+    if(b.phase!=='frage'){assert.ok(Number.isFinite(b.wert.p));continue}
     const antwort=plan.szenen[i+1];
-    assert.equal(b.frage.nr,b.nr);assert.equal(b.frames,150);assert.equal(b.ton,null);assert.equal(b.last,null);
-    assert.deepEqual(b.a,[]);assert.deepEqual(b.felder,[]);assert.equal(b.m,'');
+    // Die offene Frage verrät nichts: keine Bewertung, und die Zeile nennt den Zug davor, nicht die Antwort.
+    assert.equal(b.wert,null);assert.notEqual(b.zeile,antwort.zeile);assert.equal(b.zeile,zugzeile(antwort.h.slice(0,-1)));
+    assert.equal(b.frage.nr,b.nr);assert.equal(b.frames,150);assert.equal(b.ton,null);
+    // Nur der letzte Zug des Gegners als blauer Pfeil, nie der Lösungszug.
+    const vor=antwort.h.at(-2);
+    if(vor){assert.equal(b.last.to,vor.to);assert.deepEqual(b.a,[[vor.from,vor.to,GEGNERPFEIL]]);assert.notEqual(vor.color,b.fen.split(' ')[1])}
+    else{assert.equal(b.last,null);assert.deepEqual(b.a,[])}
+    assert.deepEqual(b.felder,[]);assert.equal(b.m,'');
     assert.equal(antwort.phase,'antwort');assert.equal(b.nr,antwort.nr);
     assert.equal(b.fen,antwort.zug.before);assert.equal(antwort.fen,antwort.zug.after);
     assert.equal(antwort.text,P[i].frage.t);assert.equal(antwort.ton,antwort.text);

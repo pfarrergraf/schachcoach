@@ -1,18 +1,19 @@
 {
   "lane": "ke",
-  "ready": null,
+  "ready": "7803ced0",
   "done": false,
   "waits_on": [],
   "questions": [],
   "wiring": [
     "Keine Shared Files geändert. TASKS.md KE.2–KE.5 bleiben offen bis alle 20 Eröffnungen fertig sind.",
-    "sf: Nach dem Einsammeln jedes Pakets stehen neue stat-EPDs (Kern, Weggabelung, Fallen) in kurse/plan/eroeffnungen.json; bitte in kurse/stufen.json zählen. Bis dahin status stellung-nicht-erfasst, keine Zahl.",
-    "mu: Die London-Musterstellen (MU_LONDON) bleiben unverändert."
+    "sf: Nach dem Einsammeln jedes Pakets stehen stat-EPDs mit status 'stellung-nicht-erfasst' in kurse/plan/eroeffnungen.json (stat bzw. statSerie bei London); bitte in kurse/stufen.json zählen. Liste steht am Ende von docs/meisterkurse/eroeffnungen.md.",
+    "mu: Die London-Musterstellen (MU_LONDON) bleiben unverändert.",
+    "ka: partie je Serienkurs ist Bezug zur Eröffnung (nicht die Hauptfolge); Felder tempo, online, kernBei, hauptfolgeGemeinsamBis; Tabelle in docs/meisterkurse/eroeffnungen.md (Meisterpartien je Eröffnung)."
   ],
-  "next": "Serienlauf läuft seit 30.12. 01:25 mit Stand af93dd1 (Fallen: Linien zuerst, sonst Teilbaum ab Kern nach Besuchen, höchstens 400 Paare). 1) Lauf prüfen: D=~/.local/share/schachcoach/kurse/serie; kill -0 $(cat $D/serie.pid); grep -E 'fertig|FEHLER' $D/serie.log. Bei FEHLER: Ursache beheben, Test ergänzen, <id>.json löschen, neu starten (fertige Kurse übersprungen, Suchen aus Cache): cd Worktree && STOCKFISH=$HOME/.local/bin/stockfish setsid nohup nice -n 15 node tools/kurs-linien.mjs --serie $D >> $D/serie.log 2>&1 < /dev/null &. 2) Einsammeln bauen (offline): Option --einsammeln <ordner> übernimmt fertige <id>.json einmalig in kurse[i] von kurse/plan/eroeffnungen.json (hauptfolge, rechnung, abweichungen, fallen, fallenSuche, fragen, stat, partie=null mit Grund); erstelle()/--check übernimmt die Felder danach aus der Datei wie bei London, nie neu ableiten. London: nur fallen/fallenSuche ergänzen (e-london.json nurFallen). Dazu muster (SAN-Regel aus muster.json mit Halbzug), abschnitte (Kern/Buch 1400, bis Halbzug 30 1400, 30–60 1800, danach 2200, als Vorschlag markiert), stat gegen kurse/stufen.json (sonst status stellung-nicht-erfasst und unter wiring an sf melden), Doku-Abschnitt in docs/meisterkurse/eroeffnungen.md (inkl. Fallenregel mit Teilbaum-Ersatz und Deckel), Prüfung der eingesammelten Daten im Test (pruefeKurs/pruefeBaumweg aus tests/kurs-plan-e-serie.test.mjs wiederverwenden; Hauptfolge ≥ 60 Halbzüge oder Matt). 3) Paket 1 = e-italienisch, e-caro-kann, e-beschleunigter-drache, e-slawisch (+ London-Fallen): Gate (node --test tests/kurs-plan-e*.test.mjs; node tools/check.mjs; node tools/kurs-linien.mjs --check), Commit, ready. Danach Pakete zu vier in Rangfolge. 4) ke-q1 beantwortet: Meisterpartie nur, wenn Masters-Partie im lokalen Auszug ~/.local/share/schachcoach/roh/elite/ (PGN, nur lesen) mit denselben Zügen steht, sonst höchstens eine de/en.wikipedia-Abfrage je Partie, sonst partie=null; als eigene spätere Scheibe nach den Paketen. Keine ganze Suite, kein Warten mit sleep.",
+  "next": "ke-q1 ist fertig (7803ced0, ready). Paket 1 ist fertig gerechnet (London, Italienisch, Caro-Kann, Drache 00:47 UTC, Slawisch 00:55 UTC); die Serie rechnet weiter (pid in $D/serie.pid, NICHT stoppen). 1) D=~/.local/share/schachcoach/kurse/serie; P=$D/paket1; mkdir -p $P; cp $D/e-london.json $D/e-italienisch.json $D/e-caro-kann.json $D/e-beschleunigter-drache.json $D/e-slawisch.json $P/ (nur diese fünf, keine .cache.json). Optional Trockenlauf node /tmp/ke-dry.mjs $PWD $P e-london e-italienisch e-caro-kann e-beschleunigter-drache e-slawisch. 2) node tools/kurs-linien.mjs --einsammeln $P (partie wird in erstelle() aus PARTIEN überlagert, bleibt erhalten). 3) Gate: node --test tests/kurs-plan-e*.test.mjs > Datei; node tools/check.mjs; node tools/kurs-linien.mjs --check (nicht die ganze Suite). Commit feat(ke): Paket 1 (Italienisch, Caro-Kann, Drache, Slawisch, London-Fallen), ready. wiring: stat-EPDs mit stellung-nicht-erfasst an sf. Danach waits_on ['Rechnung: Serienlauf'] setzen (KAI-Wecker bei 9/13/17/20 fertig oder FEHLER). 4) Pakete zu vier in Rangfolge gleich (Unterordner paket2 … mit genau den vier neuen). Bei FEHLER im serie.log: Ursache beheben, Test, <id>.json löschen, Neustart: cd Worktree && STOCKFISH=$HOME/.local/bin/stockfish setsid nohup nice -n 15 node tools/kurs-linien.mjs --serie $D >> $D/serie.log 2>&1 < /dev/null &. Kein Warten mit sleep.",
   "round": {
-    "turns": 20,
-    "minutes": 20,
+    "turns": 30,
+    "minutes": 14,
     "account": "c3"
   }
 }

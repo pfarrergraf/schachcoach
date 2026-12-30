@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {bilder} from '../kurse.js';
 import {kapitelmarken} from '../tools/kurs-meta.mjs';
-import {kursbilder,drehplan,stattafel,dauerHinweis,kursdaten,argumente} from '../tools/kurs-film.mjs';
+import {kursbilder,drehplan,stattafel,dauerHinweis,kursdaten,argumente,serienauftraege,serie,standbildzeiten} from '../tools/kurs-film.mjs';
 
 const lies=n=>JSON.parse(fs.readFileSync(new URL('../kurse/'+n,import.meta.url)));
 const K=lies('probe-e.json'),W=lies('probe-e.wert.json'),daten=kursdaten(K);
@@ -40,13 +40,19 @@ test('Merkspruch als Schlusstafel: genau drei Sekunden, quer und hochkant, ohne 
  assert.ok(!P.some(b=>b.tafel==='merkspruch'));assert.ok(meldungen.some(m=>/Merkspruch fehlt/.test(m)));
 });
 
-test('Statistiktafel: Stufen in Dateireihenfolge, deutsche Züge, unter 100 Partien keine Anteile, fehlende Stellung gemeldet',()=>{
- const st={stufen:[{k:'1400'},{k:'2500+'},{k:'GM'}],k:{x:{GM:[40],'1400':[520,[['Nf3',0.314,0.5],['cxd4',0.22,0.5],['h6',0.12,0.5],['a6',0.1,0.5]]],'2500+':[1,[['b6',1,1]]]}}};
+test('Statistiktafel: Stufen in Dateireihenfolge mit Herkunft, Punktquote ab 100 Partien je Zug, unter 100 keine Anteile, fehlende Stellung gemeldet',()=>{
+ const st={stufen:[{k:'1400',art:'online'},{k:'2500+',art:'online'},{k:'GM',art:'brett'},{k:'2000',art:'online',quelle:'Probedaten'}],
+  k:{x:{GM:[40],'1400':[520,[['Nf3',0.314,0.5],['cxd4',0.22,0.48],['h6',0.12,0.55],['a6',0.1,0.5]]],'2500+':[1,[['b6',1,1]]],'2000':[300,[['e5',0.5,0.6]]]},leer:{}}};
  assert.deepEqual(stattafel(st,'x'),[
-  {stufe:'1400',partien:'520 Partien',zuege:'Sf3 31 % · cxd4 22 % · h6 12 %'},
-  {stufe:'2500+',partien:'1 Partie',zuege:'zu wenige für Anteile'},
-  {stufe:'Großmeister',partien:'40 Partien',zuege:'zu wenige für Anteile'}]);
+  {stufe:'1400',herkunft:'Lichess online',partien:520,zuege:[{zug:'Sf3 31 %',punkte:'punktet 50 %'},{zug:'cxd4 22 %',punkte:'punktet 48 %'},{zug:'h6 12 %',punkte:''}]},
+  {stufe:'2500+',herkunft:'Lichess online',partien:1,zuege:[]},
+  {stufe:'Großmeister',herkunft:'am Brett',partien:40,zuege:[]},
+  {stufe:'2000',herkunft:'Probedaten',partien:300,zuege:[{zug:'e5 50 %',punkte:'punktet 60 %'}]}]);
  assert.equal(stattafel(st,'y'),null);assert.equal(stattafel(null,'x'),null);
+ assert.equal(stattafel(st,'leer'),null,'leerer Eintrag zählt als fehlend');
+ // Echte Daten: jede Zeile trägt die Herkunft, Großmeister nur am Brett.
+ const echt=JSON.parse(fs.readFileSync(new URL('../kurse/stufen.json',import.meta.url))),ep=Object.keys(echt.k).find(e=>echt.k[e].GM&&echt.k[e]['1400']?.[1]);
+ const zeilen=stattafel(echt,ep);assert.ok(zeilen.every(z=>z.herkunft===(z.stufe==='Großmeister'?'am Brett':'Lichess online')));
  const P=kursbilder(K,W,daten),b=P.find(b=>b.stat);
  assert.ok(b.statTafel.length>=2);assert.equal(b.statTafel[0].stufe,'1400');
  const plan=drehplan(P),s=plan.szenen.find(x=>x.stat);
@@ -70,4 +76,30 @@ test('Dauer: Kern quer unter 8 oder über 15 Minuten wird gemeldet, hochkant nic
  assert.match(dauerHinweis(901),/länger als 15 Minuten/);assert.equal(dauerHinweis(100,'hoch'),null);
  assert.match(drehplan(kursbilder(K,W,daten)).meldungen[0],/kürzer als 8 Minuten/);
  assert.equal(argumente(['probe-e','--plan']).plan,true);
+});
+
+test('Serie: Kurse aus dem Index je quer und hochkant, höchstens zwei zugleich, ein Fehler hält die anderen nicht auf',async()=>{
+ const a=serienauftraege(['--stumm'],()=>['n-a','n-b']);
+ assert.deepEqual(a.map(x=>x.id+'.'+x.format),['n-a.quer','n-a.hoch','n-b.quer','n-b.hoch']);
+ assert.deepEqual(a[1].args,['n-a','--format','hoch','--stumm']);
+ assert.deepEqual(serienauftraege(['n-x','--stumm'],()=>{throw Error('Index nicht lesen')}).map(x=>x.id),['n-x','n-x']);
+ assert.throws(()=>serienauftraege([],()=>['n-a']),/Stimme-B-Export fehlt/);
+ assert.throws(()=>serienauftraege(['--stumm','--format','quer'],()=>['n-a']),/immer quer und hochkant/);
+ assert.throws(()=>serienauftraege(['n-a','n-a','--stumm']),/doppelte/);
+ const fs2=await import('node:fs'),os=await import('node:os'),path=await import('node:path');
+ const tmp=fs2.mkdtempSync(path.join(os.tmpdir(),'kf-serie-'));let laufen=0,hoechst=0;const meta=[];
+ try{
+  const r=await serie(['n-turmmatt','n-lucena','--stumm'],{parallel:2,
+   einzeln:async args=>{laufen++;hoechst=Math.max(hoechst,laufen);await new Promise(r=>setTimeout(r,20));laufen--;
+    if(args[0]==='n-lucena'&&args[2]==='hoch')throw Error('Hochkant länger als drei Minuten.');
+    const z=path.join(tmp,args[0]+'.'+args[2]+'.json');fs2.writeFileSync(z,JSON.stringify([{nr:0,k:'A',t0:0,t1:5,frage:true},{nr:0,k:'A',t0:5,t1:9},{nr:1,k:'A',t0:9,t1:12,tafel:'merkspruch'}]));
+    return {video:z.replace('.json','.mp4'),zeitleiste:z,sekunden:12,meldungen:[]}},
+   meta:async args=>{meta.push(args.join(' '))},bilder:(video,zeit)=>standbildzeiten(zeit).map(([n])=>n)});
+  assert.equal(hoechst,2);
+  assert.deepEqual(r.map(x=>x.fehler?'Fehler':x.standbilder.join('+')),['einstieg+frage+antwort+merkspruch','einstieg+frage+antwort+merkspruch','einstieg+frage+antwort+merkspruch','Fehler']);
+  assert.match(r[3].fehler,/drei Minuten/);assert.equal(meta.length,3);assert.ok(meta.includes('n-lucena --format quer'));
+ }finally{fs2.rmSync(tmp,{recursive:true,force:true})}
+ assert.deepEqual(standbildzeiten([{nr:0,k:'A',t0:0,t1:5,frage:true},{nr:0,k:'A',t0:5,t1:9},{nr:1,k:'A',t0:9,t1:12,tafel:'merkspruch'}]),[['einstieg',2.5],['frage',2.5],['antwort',6],['merkspruch',10.5]]);
+ assert.deepEqual(standbildzeiten([{nr:0,k:'A',t0:0,t1:4},{nr:1,k:'A',t0:4,t1:10,stat:true},{nr:2,k:'B',t0:10,t1:12,stat:true}]),[['einstieg',2],['statistik',7]]);
+ assert.deepEqual(standbildzeiten([{nr:0,k:'A',t0:0,t1:5}]),[['einstieg',2.5]]);assert.deepEqual(standbildzeiten([]),[]);
 });

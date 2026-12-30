@@ -91,11 +91,16 @@ export const karteAus=(kat,stand,id)=>kat.karten.get(id)||(stand.karten[id]?.typ
 // darum trägt der Stand die Karte selbst (fen, san, Frage, Erklärung, ok, w). Gleiche Stellung nie doppelt: steht dort schon eine
 // Zugkarte mit demselben Zug (Katalog, auch ungeübt) oder eine Kurskarte eines anderen Kurses, zählt die Antwort für diese. Verlangt die
 // Zugkarte dort einen anderen Zug, entsteht keine Karte (die Frage zählt nur für den Fortschritt), sonst fragten zwei Karten widersprüchlich.
-// Fortschritt je Kurs in stand.ku[id] = {bis: gesehen bis Schritt nr, r: {nr: 1|0 richtig beim ersten Versuch im letzten Durchgang}}.
+// Fortschritt je Kurs in stand.ku[id] = {bis: gesehen bis Schritt nr, r: {nr: 1|0 richtig beim ersten Versuch im letzten Durchgang}, tiefer?: Wahl vor Vertiefungen}.
 const KURS_FELD=['kurs','art','nr','fen','san','seite','q','t','h','merk','ok','w'];
 function kursAus(stand,id){const c=stand.karten[id];if(!c?.fen)return null;const k={id,typ:'kurs',seite:c.fen.split(' ')[1]};for(const f of KURS_FELD)if(c[f]!=null)k[f]=c[f];return k}
 const kursP=(stand,id)=>(stand.ku??={})[id]??={bis:0,r:{}};
 export function kursGesehen(stand,id,nr){const p=kursP(stand,id);if(!(nr>p.bis))return false;p.bis=nr;return true}
+// Wahl vor einer Vertiefung (tiefer-Teil) je Kurs: stand.ku[id].tiefer = true|false; ohne wahl die gemerkte Wahl oder null
+export function kursTiefer(stand,id,wahl){if(wahl===undefined)return stand?.ku?.[id]?.tiefer??null;kursP(stand,id).tiefer=!!wahl;return!!wahl}
+// Übung „Geht das hier?“ eines Musterkurses (Kl.uebe): e = {id, erst, …} je Stelle in stand.ku[id].g[e.id] = 1|0 (richtig: Ja/Nein und Zug ohne Hilfe);
+// ohne e die Kennungen, die zuletzt falsch waren – sie kommen in der nächsten Übung zuerst (Ku.mischung(M, n, zufall, vorn))
+export function kursMuster(stand,id,e){if(!e)return Object.entries(stand?.ku?.[id]?.g||{}).filter(([,r])=>!r).map(([k])=>k);(kursP(stand,id).g??={})[e.id]=e.erst?1:0;return!!e.erst}
 // e = Ergebnis einer Frage aus kurse-lauf.js ({nr, fehl, tipp, erst, geloest}); k = Karte aus Ku.karten(K) zu dieser Frage oder null
 export function kursFrage(stand,kat,id,e,k=null,{jetzt=Date.now()}={}){kursP(stand,id).r[e.nr]=e.erst?1:0;if(!k?.fen)return null;
  const heute=tag(jetzt),g=e.erst?3:e.geloest?2:1,ep=epd(k.fen),frueh=c=>{if(c&&g==1)c.f=Math.min(c.f??heute,heute+1)};

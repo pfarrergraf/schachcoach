@@ -1,4 +1,31 @@
-# Spur KE – Sammelrechnung der übrigen 19 Eröffnungen läuft (ke-serie1)
+# Spur KE – ke-q1 fertig (Meisterpartien), Paket 1 fertig gerechnet
+
+## Ergebnis (30.12. 02:03, Runde ke-q1)
+
+Commit 7803ced0 (ready): alle 19 Serienkurse haben `partie` – Masters-Explorer (Kernstellung,
+since=2023, topGames=15, nur Siege der Lernseite), vollständige Zugfolge exakt gleich im lokalen
+Broadcast-Auszug (roh/elite, 36 Monatsdateien, 781 757 Partien gelesen). Wahl: am Brett vor
+online/Armageddon, klassisch vor schnell (Tempo aus der ersten %clk), dann Rang. 7 klassisch,
+11 schnell, Englund Tempo unbekannt; Vierspringer nur online belegt (chess.com, flag online).
+19 Explorer- + 53 PGN-Abfragen, kein 429, keine Wikipedia-Abfrage. Tatsachen als PARTIEN im
+Skript, `meisterPartie()` prüft legal/kanonisch, Kern erreicht, Sieg der Lernseite; Overlay in
+erstelle(), übersteht --einsammeln (Round-Trip-Test grün). Sammelskript:
+~/.local/share/schachcoach/kurse/partien/ke-q1.mjs. Gate: kurs-plan-e* 34/34, check.mjs, --check grün.
+
+## Ergebnis (30.12. 01:40, Runde Einsammeln)
+
+Commit fc300e6 (ready): `node tools/kurs-linien.mjs --einsammeln <externer Ordner>` übernimmt
+fertige `<id>.json` einmalig in `kurse/plan/eroeffnungen.json` (ohne Engine). Prüfung je
+Ergebnis gegen SERIE, Kern, Seite, SHA-256 von human.json/linien.json, sonst Abbruch.
+Ergänzt `muster` (SAN-Regeln aus muster.json, Halbzug), `abschnitte` (Vorschlag
+1400/1800/2200), `stat[].status` gegen kurse/stufen.json, `partie=null` mit Grund ke-q1.
+London: nur `fallenSerie`, `fallenSuche`, `statSerie`, `musterSerie`; Hauptfilm, alte
+Fallen und stat byte-gleich. Prüfhelfer in tests/kurs-plan-e-pruef.mjs, neuer Test
+tests/kurs-plan-e-einsammeln.test.mjs. Gate: kurs-plan-e* 31/31, check.mjs, --check grün.
+Noch keine neuen Plandaten. Trockenlauf mit den echten Ergebnissen (London, Italienisch)
+besteht pruefeKurs: Italienisch 60 Halbzüge (40 B, 20 E), 3 Abweichungen, beide Fallen,
+2 Fragen; London 2 Baumfallen (Ne4 nach dxe5, e6 nach Ne4). Fallen-EPDs nicht in
+stufen.json (Halbzug 9/10) – nach dem Einsammeln an sf melden.
 
 ## Ergebnis (30.12., Runde nach ke-serie1)
 
@@ -57,5 +84,6 @@ E-Züge ohne dreifache Wiederholung (Stockfish sieht die Partiegeschichte nicht)
 
 ## Nächster Schritt
 
-Lauf prüfen (pid, Log); --einsammeln bauen; Paket 1 (Italienisch, Caro-Kann,
-Beschleunigter Drache, Slawisch) plus London-Fallen einsammeln, Gate, ready.
+Paket 1 einsammeln: London, Italienisch, Caro-Kann, Drache, Slawisch sind fertig (Slawisch 01:55 UTC 00:55);
+die Serie rechnet weiter (Läuferspiel …). Nur diese fünf <id>.json in einen Unterordner kopieren, dort
+--einsammeln, Gate, Commit, ready; stat-EPDs mit stellung-nicht-erfasst an sf.

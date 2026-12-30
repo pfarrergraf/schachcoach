@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spiele,SAETZE} from '../kurse-lauf.js';
+import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spiele,uebe,SAETZE} from '../kurse-lauf.js';
 const lade=id=>JSON.parse(fs.readFileSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const w=()=>new Promise(r=>setImmediate(r));
 
@@ -130,3 +130,64 @@ test('Kurslauf: Statistik-Schritt zeigt die Tafel nach dem Satz; ohne Eintrag nu
  const{T}=await lauf(Ku.stufenFuer(K,echteStufen,probeStufen));assert.equal(T.length,1);assert.equal(T[0].nach,st.text,'Tafel unter dem Satz');
  assert.deepEqual(T[0].t,Ku.tafel(Ku.stufenFuer(K,echteStufen,probeStufen),st.stat));assert.ok(T[0].t.some(r=>r.wenig)&&T[0].t.some(r=>r.zuege.some(z=>z.punkte==null)));
  const{o,T:T2}=await lauf({stufen:[],k:{}});assert.equal(T2.length,0);assert.ok(texte(o).includes(st.text))});
+
+// KU.7b: Frage vor einer Vertiefung (tiefer-Teil); merk = gemerkte Wahl (ctx.tiefer()), knopf = Antwort auf die Frage
+// der Lernende zieht an jeder Frage (auch einer wiederholten) den Zug des Kurses; zurueckAn = Stellung einer Frage, an der er beim ersten Mal statt zu ziehen „Zurück“ drückt
+function tieferLauf(K,{merk=null,knopf=null,ab=1,bei,zurueckAn}={}){let zur=0;const P=Ku.bilder(K),Q=new Map(P.filter(b=>b.frage).map(b=>[b.fen,b.frage.m.replace(/[!?]+$/,'')])),gemerkt=[],o=ctxFuer([],{aktion:o=>{
+  const t=o.ges.at(-1).t;if(t.startsWith('Jetzt kommt eine Vertiefung')&&knopf)setImmediate(()=>o.druck(knopf));bei?.(o,t)}});
+ o.ctx.input=()=>{const f=o.sets.at(-1),m=Q.get(f);if(f==zurueckAn&&!zur++){setImmediate(()=>o.druck('Zurück'));return new Promise(()=>{})}return m?Promise.resolve({m:new Chess(f).move(m)}):new Promise(()=>{})};
+ o.ctx.tiefer=v=>{if(v===undefined)return merk;gemerkt.push(v)};return spiele(o.ctx,K,{ab,warte:w}).then(r=>({r,o,gemerkt,P,T:texte(o),frage:texte(o).filter(t=>t.startsWith('Jetzt kommt eine Vertiefung'))}))}
+const tiefNr=P=>[...new Set(P.filter(b=>b.tiefer).map(b=>b.nr))];
+
+test('Vertiefung: Frage mit Stufe und Titel; Ja spielt den Teil und merkt die Wahl',async()=>{const K=lade('probe-e'),{r,o,gemerkt,P,T,frage}=await tieferLauf(K,{knopf:SAETZE.ja});
+ const b=P.find(b=>b.tiefer);assert.deepEqual(frage,[SAETZE.tiefer.replace('{stufe}',b.stufe).replace('{k}',b.k)]);assert.match(frage[0],/Stufe 2000/);
+ assert.deepEqual(gemerkt,[true]);for(const n of tiefNr(P))assert.ok(o.stellen.includes(n),'Schritt '+n);
+ for(const x of P.filter(b=>b.tiefer&&b.text))assert.ok(T.includes(x.text));assert.equal(r.fertig,true)});
+
+test('Vertiefung: Nein überspringt den Teil, meldet ihn als gesehen und beendet den Film',async()=>{const K=lade('probe-e'),{r,o,gemerkt,P,T}=await tieferLauf(K,{knopf:SAETZE.nein});
+ const N=tiefNr(P);assert.deepEqual(gemerkt,[false]);for(const x of P.filter(b=>b.tiefer&&b.text))assert.ok(!T.includes(x.text),x.text);
+ assert.ok(N.slice(0,-1).every(n=>!o.stellen.includes(n)));assert.equal(o.stellen.at(-1),N.at(-1),'Fortschritt reicht bis ans Ende');assert.equal(r.fertig,true)});
+
+test('Vertiefung: gemerkte Wahl ohne Frage; Link in den Teil spielt ihn; ohne ctx.tiefer keine Frage',async()=>{const K=lade('probe-e'),P=Ku.bilder(K),txt=P.find(b=>b.tiefer&&b.text).text;
+ const a=await tieferLauf(K,{merk:false});assert.deepEqual([a.frage.length,a.gemerkt.length,a.T.includes(txt)],[0,0,false]);
+ const b=await tieferLauf(K,{merk:true});assert.deepEqual([b.frage.length,b.T.includes(txt)],[0,true]);
+ const c=await tieferLauf(K,{merk:false,ab:tiefNr(P)[0]});assert.deepEqual([c.frage.length,c.T.includes(txt)],[0,true]);
+ const o=ctxFuer(P.filter(b=>b.frage).map(b=>b.frage.m.replace(/[!?]+$/,'')));await spiele(o.ctx,K,{warte:w});assert.ok(!texte(o).some(t=>t.startsWith('Jetzt kommt eine Vertiefung')))});
+
+test('Vertiefung in der Mitte: Nein landet dort, wo der Kern weitergeht; Zurück und Vor lassen sie aus',async()=>{const E=lade('probe-e'),t=E.teile,K={...E,teile:[t[0],t[1],t[5],t[2],t[3],t[4]]};
+ assert.deepEqual(Ku.pruefe(K),Ku.pruefe(E),'nicht schlechter als probe-e');const P=Ku.bilder(K),N=tiefNr(P),j=P.findIndex(b=>b.tiefer),h=P.findLastIndex(b=>b.tiefer)+1,vorher=P.slice(0,j).filter(b=>b.text).at(-1).text;
+ assert.equal(P[h].k,t[2].k);assert.ok(P[h].frage);
+ const {r,o,T}=await tieferLauf(K,{knopf:SAETZE.nein,zurueckAn:P[h].fen});
+ const nach=o.stellen.slice(o.stellen.indexOf(N.at(-1))+1);assert.equal(nach[0],P[h].nr,'nach Nein der nächste Kernschritt');
+ assert.ok(N.slice(0,-1).every(n=>!o.stellen.includes(n)),'Zurück führt nicht in die Vertiefung');assert.equal(T.filter(s=>s==vorher).length,2,'Zurück landet vor der Vertiefung');
+ assert.equal(r.fertig,true);
+ // Vor vom Schritt davor: im Fluss, also erst die Frage
+ const P0=P.slice(0,j).filter(b=>b.text).at(-1);let v=0;const f=await tieferLauf(K,{knopf:SAETZE.ja,ab:P0.nr,bei:(o,s)=>{if(s==P0.text&&!v++)setImmediate(()=>o.druck('Vor'))}});
+ assert.equal(f.frage.length,1);assert.ok(N.every(n=>f.o.stellen.includes(n)))});
+
+// KU.7b: „Geht das hier?“ – antworten = je Stelle 'Ja'|'Nein'|'Beenden'; zuege wie bei ctxFuer
+async function uebung(ids,antworten,zuege=[]){const M=lade('probe-m'),A=Ku.mischung(M),L=ids.map(i=>A.find(S=>S.id==`probe-m|${i}`)),fr=SAETZE.geht.replace('{name}','Das Läuferopfer auf h7'),G=[];
+ const o=ctxFuer(zuege,{aktion:o=>{(o.bei??=[]).push([o.ges.at(-1).t,o.kn.map(k=>k[0])]);if(o.ges.at(-1).t==fr){const a=antworten.shift();setImmediate(()=>o.druck(a))}}});o.ctx.muster=e=>G.push(e);
+ const r=await uebe(o.ctx,M,L,{warte:w});return{M,L,o,r,G,T:texte(o),fr}}
+const nach=(fen,zuege)=>{const c=new Chess(fen);for(const z of zuege)c.move(z);return c.fen()};
+
+test('Geht das hier?: geht – Ja, dann der Schlüsselzug; die Folge wird gezeigt, ohne Leiste und Notation',async()=>{const{L,o,r,G,T,fr}=await uebung(['geht|1'],['Ja'],['Bxh7+']),S=L[0];
+ assert.equal(T[0],fr);assert.ok(T.includes(SAETZE.gehtJa));assert.ok(T.includes(SAETZE.spielZug));assert.ok(T.includes(S.warum));
+ assert.ok(o.sets.includes(nach(S.fen,[S.m,...S.folge])),'die ganze Folge steht auf dem Brett');
+ assert.deepEqual(r,{fertig:true,stellen:[{id:'probe-m|geht|1',muster:'probe-m',geht:true,jaNein:true,zug:true,erst:true}]});assert.deepEqual(G,r.stellen);
+ assert.ok(o.werte.length&&o.werte.every(f=>f==null),'Bewertungsleiste bleibt aus');assert.ok(o.zeilen.every(z=>z.h==0),'keine Notation');
+ assert.equal(o.inputs,1,'vor Ja/Nein nimmt das Brett keinen Zug')});
+
+test('Geht das hier?: gehtNicht mit falschem Ja – verletzte Bedingung mit Feldern, Widerlegung, dann der bessere Zug',async()=>{const{L,o,r,T}=await uebung(['nicht|1'],['Ja'],['Ne5']),S=L[0];
+ assert.ok(T.includes(SAETZE.nichtDoch));const t=SAETZE.fehlt.replace('{t}',S.bedingung.text);assert.ok(T.includes(t));assert.ok(o.hints.some(h=>h.join()=='e5,g5'),'Felder der Bedingung');
+ assert.ok(T.indexOf(S.warum)>T.indexOf(t));const wid=nach(S.fen,[S.m,...S.folge]);assert.ok(o.sets.includes(wid),'Widerlegung vorgespielt');assert.ok(o.arrows.some(a=>a[0][2]=='#d62b1f'));
+ assert.ok(T.indexOf(SAETZE.stattdessen)>T.indexOf(S.warum));assert.deepEqual(o.bei.find(x=>x[0]==t)[1],[SAETZE.beenden],'nach der Antwort kein Ja/Nein mehr');assert.ok(o.sets.includes(nach(S.fen,['Ne5'])));
+ assert.deepEqual(r.stellen[0],{id:'probe-m|nicht|1',muster:'probe-m',geht:false,jaNein:false,zug:true,erst:false})});
+
+test('Geht das hier?: falscher Zug – sonst, nach zwei Fehlversuchen Tipp mit Startfeld, nach dem dritten die Lösung',async()=>{const{o,r,T}=await uebung(['nicht|2'],['Nein'],['a3','a3','a3']);
+ assert.ok(T.includes(SAETZE.nichtJa));assert.equal(T.filter(t=>t==SAETZE.sonst).length,3);const tp=T.findIndex(t=>t.includes(SAETZE.zugTipp.replace('{f}','b1')));
+ assert.ok(tp>0&&T.indexOf(SAETZE.loesung)>tp);assert.ok(o.hints.some(h=>h.join()=='b1'));
+ assert.deepEqual([r.stellen[0].jaNein,r.stellen[0].zug,r.stellen[0].erst],[true,false,false])});
+
+test('Geht das hier?: geht mit falschem Nein zählt falsch; Beenden hört an der nächsten Stelle auf',async()=>{const{r,T}=await uebung(['geht|2','nicht|1'],['Nein','Beenden'],['Bxh7+']);
+ assert.ok(T.includes(SAETZE.gehtDoch));assert.equal(r.fertig,false);assert.equal(r.stellen.length,1);assert.deepEqual([r.stellen[0].jaNein,r.stellen[0].zug,r.stellen[0].erst],[false,true,false])});
