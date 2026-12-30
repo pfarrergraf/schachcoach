@@ -173,7 +173,7 @@ test('MA.3 Ergebnis wie PGN: Matt, Remis, Aufgeben',()=>{
 
 test('MA.3 Stimme meldet Beginn und Ende jedes Clips, auch beim Abbruch; sw.js lädt die Module, nicht den Schlüssel',()=>{
  const v=lies('voice.js');assert.match(v,/const end=\(\)=>\{el\.onended=el\.onerror=el\.onpause=null;opt\.spricht\?\.\(false\);r\(\)\}/);
- assert.match(v,/el\.onpause=\(\)=>\{if\(g!=gen\)end\(\)\};opt\.spricht\?\.\(true\);el\.play\(\)/);assert.match(v,/export function hush\(\)\{gen\+\+;q=\[\];busy=false;el\?\.pause\(\)/,'hush hält an: onpause endet den Clip');
+ assert.match(v,/el\.onpause=\(\)=>\{if\(g!=gen\)end\(\);else if\(!el\.ended\)opt\.halt\?\.\(\)\};opt\.spricht\?\.\(true\);el\.play\(\)/);assert.match(v,/export function hush\(\)\{gen\+\+;q=\[\];busy=false;el\?\.pause\(\)/,'hush hält an: onpause endet den Clip');
  const w=lies('sw.js'),F=w.match(/F=\[([^\]]*)\]/)[1];for(const n of ['mitdenken.js','mitdenken-lauf.js'])assert.ok(F.includes(`'${n}'`),n);assert.ok(!F.includes('mitdenken.pub'));
  
  for(const [d,re] of [['coachpartie-lauf.js',/await ctx\.md\?\.an\(\{art:'coach',seite:s\.seite,fen:s\.fen\}\)/g],['baum.js',/await ctx\.md\?\.an\(\{art:'sparring',seite:side,fen:s\.fen\}\)/g]])
