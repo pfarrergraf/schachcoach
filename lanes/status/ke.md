@@ -288,7 +288,24 @@ bitten, die Zeitgrenze lastfester zu machen (be.test.mjs gehört nicht ke).
 
 ## Nächster Schritt
 
-Neue Lesebefunde in /mnt/c/ai/Schachcoach/handoff/answers/ke.md gehen vor. Sonst Rang 43 n-dame-dauerschach (ziel remis, ende tablebase, folge 27, Ablage vorhanden): zuerst prüfen, ob der Hauptfilm mit Wiederholung, Patt oder Material endet (Pflicht im Paket-B-Remistest); wenn nicht, unter wiring melden und Rang 44 n-damentausch-freibauer nehmen. Maßstab n-zwei-gegen-einen (Builder /tmp/ke-r64/bauen.mjs, Sichtprüfung /tmp/ke-r64/sicht-endspiel.mjs auf Port 8995; /tmp kann geleert sein). Offen an Lesebefunden nur noch der Aufbau „Bis zum Matt“ bei n-turm-spiess und n-turm-bauer (MUSS 2, wartet auf KU/KN, siehe wiring); n-turm-bauer KANN b bewusst nicht übernommen (Runde 65).
+Neue Lesebefunde in /mnt/c/ai/Schachcoach/handoff/answers/ke.md gehen vor. Am Rundenanfang prüfen, ob kurse/plan/endspiele.json für n-turm-spiess und n-turm-bauer bisMatt hat (dann MUSS 2 Aufbau „Bis zum Matt“). Sonst Rang 44 n-damentausch-freibauer (gewinn, folge 7, bisMatt 14, Ablage über serieDatei prüfen), genau eine Scheibe, Maßstab n-zwei-gegen-einen und n-dame-dauerschach (Builder /tmp/ke-r66/bauen.mjs, Sichtprüfung /tmp/ke-r64/sicht-endspiel.mjs mit KURS=… PORT=8995; /tmp kann geleert sein). Antworttexte auf Frage 1 mit Muster höchstens etwa 115 Zeichen, sonst verdeckt die Knopfzeile die Musterblase.
+
+## Runde 66 · n-dame-dauerschach (Rang 43) (30.12., Konto c3)
+
+- Rundenanfang: n-turm-abtausch-freibauer ist schon umgebaut (cd20e4ca, kn-Belege b65ac730 auf main), ke-abtausch13 damit erledigt. n-turm-spiess/n-turm-bauer: Plan hat weiter kein bisMatt, MUSS 2 (Aufbau) wartet weiter auf KN/KU.
+- Hauptfilm endet remis: Nach 27 Halbzügen steht die Stellung nach Da5+ (König a3) zum dritten Mal auf dem Brett (chess.js isThreefoldRepetition). Paket-B-Remistest erfüllbar, deshalb Rang 43 statt 44.
+- Absicht des Schülers (Weiß): Zwei Bauern weniger, der a-Bauer steht vor der Umwandlung. Mit Schach um Schach die Umwandlung verhindern; jedes Schach mit Abstand und nur von Feldern, die weder König noch schwarze Dame schlagen können; die Wiederholung sichert das Remis.
+- Hoffnung des Gegners (Schwarz): ein einziger ruhiger Zug (etwa Kf1), dann a1=D; oder ein Schach, das König oder Dame schlagen kann (Db4+ Dxb4), oder ein gieriges Dxa2+ (Kxa2); sonst mit dem König zur eigenen Dame laufen und dort Schutz finden.
+- Fragen (Ablage): Start Dauerschach mit De6+ (ok De8+, w Kf1 a1=D); König b6 nur De6+ (alle anderen Schachs sind schlagbar); König b3 neben der Dame nur Dd5+ (w Dxa2+ Kxa2).
+- Umgesetzt (fd4d1960, Nachbesserung im Folgecommit): kurse/n-dame-dauerschach.json + .wert.json (27 Werte aus der Ablage n-dame-dauerschach.577794fe.json, Baum 21 Stellungen), fünf Teile, 19 Schritte, drei Fragen, Kurzfassung [1,3,5], Übung ziel remis mit dem Baum der Ablage. Alle haltenden Züge stehen als Antwort oder ok (an der Ablage geprüft), alle w-Züge verlieren. IDS und ein eigener Test in tests/kurse-serie-b.test.mjs (Schachs am Start, schlagbare Schachs an b6, Dd5+ ohne Zwischenstellen, Dxa2+ Kxa2, jeder weiße Zug Schach, Wiederholung erst am letzten Zug).
+- Sichtprüfung 390×800 hell/dunkel auf Port 8995 mit /tmp/ke-r64/sicht-endspiel.mjs: erster Lauf verdeckte nach Frage 1 die Musterblase „Das kennst du aus ‚Das Dauerschach‘“ (Antwort 170 Zeichen, wie Runde 63). Antwort auf 113 Zeichen gekürzt, danach 26 Bilder „alles sichtbar“ (/tmp/ke-r66/sicht2.log, Bilder /tmp/kurse-serie-e-sicht/n-dame-dauerschach/).
+- kurs-pruef: gut (19 Schritte, 3 Fragen), einziger Hinweis: Merkspruch fehlt.
+- Spur-Gate nach der letzten Änderung: `node --test tests/*.test.mjs` 2182 Tests, 2181 grün, 0 Fehler, 1 Skip; `node tools/check.mjs` grün (144 Lektionen, 3 alte Hinweise). Logs /tmp/ke-r66/gate2.log, check2.log. Keine Shared Files, keine Live-Aufrufe.
+- Integrator: einen Merkspruch nach Sachkern (unten) in kurse/merksprueche.json, danach Entwurfseintrag in kurse/index.json (je 1 Eintrag). Alle Texte neu für Nachvertonung.
+
+### Sprüche · Runde 66
+
+n-dame-dauerschach: Sachkern: Weit im Nachteil rettet die Dame mit Schach um Schach; jedes Schach mit Abstand und nur von Feldern, die weder König noch gegnerische Dame erreichen, bis sich die Stellung dreimal wiederholt. Vorschlag: Schach um Schach, mit Abstand, bis zum dritten Mal.
 
 ## Runde 65 · Lesebefunde n-turm-spiess und n-turm-bauer, Textteil (30.12., Konto c3)
 
