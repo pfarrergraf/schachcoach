@@ -2,7 +2,24 @@
 
 ## Sprüche
 
-- n-opposition: Sachkern: Stehen sich die Könige mit einem Feld dazwischen gegenüber, muss weichen, wer ziehen muss; ist man selbst am Zug, gibt ein Bauernschritt um ein Feld den Zug ab (ein Doppelschritt verschenkt ihn). Fassung: „Wer ziehen muss, weicht – drum halt dir einen Bauernschritt bereit.“
+- n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
+- n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
+
+## Stand 30.12. (KA.5 n-quadrat, ka-gegenA1, ka-schluessel1; ready mit beiden Endspielen)
+
+- **n-quadrat** (`kurse/n-quadrat.json`, Stufe 1400, Rang 3, 18 Schritte, 2 Fragen; `kurse/n-quadrat.wert.json` 27 Stellungen, alle aus der Ablage `serie/n-quadrat.json`, kein Stockfish). Lehrweg genau die Folge von KN.6 (a5 … a8=D), „Bis zum Matt“ (1600) genau `bisMatt` bis Dg1#, dann ein Schlusssatz; alle Züge T.
+- **Haken** aus der Tablebase: Dein König steht in der Ecke, und bis zur neuen Dame ziehst du ihn kein einziges Mal. Titel und Tipps aus `endspiele.js` („Zähl die Schritte“, „Lauf sofort los“) aufgenommen. Das Quadrat steht am Brett: 25 Felder vor dem ersten Zug, dann 16, 9 und 4.
+- **Fragen:** (1) Start: nur a5 gewinnt; Kb1? mit der Widerlegung der Liste (Schwarz tritt nach e4 ins Quadrat), sonst-Text mit Warum. (2) Vor der Umwandlung: Dame; Turm gewinnt auch (länger), Läufer und Springer remis. „Worauf hofft Schwarz? Dass du zuerst deinen König holst.“
+- **Sachtest** in `tests/kurse-serie-a.test.mjs`: In jeder Stellung der Ablage mit Schwarz am Zug und Bauer hält genau der Königszug remis, der ins Quadrat führt (15 Stellungen, ohne Ausnahme); nach König nach b1 sind es genau e4 und e5.
+- **muster:** Die Liste nennt `m-freibauer`; den Kurs gibt es auf main nicht, deshalb kein Verweis (Regel aus ka-schluessel1).
+- **kurzfassung** [1,2,3,4] = ganzer Kern, 140 s hochkant (endet mit der Dame, die Pointe des Rennens).
+- **ka-gegenA1 (n-opposition):** alle MUSS-Punkte und die KANN-Punkte 4 bis 8 umgesetzt. König nach d4 ist als Umweg gerahmt („gibst die Opposition kurz her und holst sie mit dem Wartezug zurück“), e3 heißt „so geht es am schnellsten“, Frage „Welcher Zug verschenkt hier nichts?“, Patt-Falle in drei Sätzen, Zusammenfassung mit „Opposition“, sonst-Texte mit Warum, kein „Tablebase“ im Sprechtext. Punkt 9 nur teilweise: KA.5 erlaubt in „Bis zum Matt“ höchstens drei Sätze, darum zwei Schritte (Abzugsschach, dann Matt) statt je vier Züge ein Satz. Kern quer jetzt 177 s.
+- **ka-schluessel1:** `m-zugzwang` aus n-schluesselfelder und n-opposition entfernt. Geänderte Sätze (für KAI zum Nachsprechen), Anfang alt → neu:
+  - n-schluesselfelder: „Nach f3. Kommt Schwarz nach e5, stellst du dich mit Ke3 …“ → „… mit dem König auf e3 …“; „Naheliegend, aber Schwarz stellt sich mit Ke5 …“ → „… mit dem König auf e5 …“; „Der Bauernzug kommt zu früh. … mit Ke4 direkt vor deinen Bauern“ → „… auf e4, direkt vor deinen Bauern“; „Ke3! Die Könige stehen sich gegenüber …“ → „König nach e3! …“; „… und Schwarz besetzt mit Ke6 selbst eines davon“ → „… mit dem König auf e6 …“; „Der kleine Bauernzug lässt deinen König, wo er ist. … mit Kf5 gegenüber“ → „… mit dem König auf f5 …“; „Schwarz versucht es noch einmal. Mit Ke4 stellst du dich …“ → „… Mit dem König auf e4 …“; „Zwei Felder sind zu viel. Nach Kf7 steht Schwarz dir gegenüber“ → „Geht der schwarze König nach f7, steht er dir gegenüber“; „… Mit e3–e4 hast du später einen Wartezug“ → „Mit dem Schritt von e3 nach e4 …“.
+  - n-lucena: „Zurück zu dem Moment nach Td4.“ → „Zurück zu dem Moment, als dein Turm nach d4 ging.“; „… wählt aber Tf2.“ → „… zieht aber den Turm nach f2.“; „… droht weiter Ta8.“ → „… droht weiter, nach a8 zu gehen.“; **zusätzlich** (von kurs-pruef gemeldet, nicht in der Liste des Integrators): „… ein falscher Königszug wie Kc5 …“ → „… wie der nach c5 …“ (ok-Text zu Kc7 in Frage 2).
+  - Strich zwischen Feldern sonst nur noch in m-griechisches-geschenk („b1–h7“, Zeile 56); diese Runde nicht geändert.
+- **Durchsicht am Brett** (390×800 hell, `tests/ka-sicht.mjs`, jetzt auch mit Umwandlung über den Auswahldialog): n-quadrat 14 Bilder, n-opposition 19 Bilder, jede Frage richtig und mit dem Fehlzug, keine Seitenfehler. Bilder unter `~/.local/share/schachcoach/kurse/sicht/ka/`.
+- **Gate:** `node --test tests/*.test.mjs` 1803 von 1803 grün, `node tools/check.mjs` grün (drei alte Hinweise), `kurs-pruef alle` ohne Satzanfang-Hinweis.
 
 ## Stand 30.12. (KA.5 n-opposition, noch nicht ready: ready nach n-quadrat)
 
@@ -143,8 +160,8 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 ## Offen
 
 - KA.4: KB.3 ist inzwischen abgehakt. Vor dem Abhaken prüfen, ob `e-london` auf main alles aus KA.4 enthält, was kb übernommen hat.
+- KA.5: Der Anteil von ka (n-opposition, n-quadrat) ist fertig; n-damenmatt, n-sechste, n-halten schreibt ke (ka-teilung1). KA.5 bleibt offen, bis der Integrator entscheidet.
 
 ## Nächster Schritt
 
-`n-opposition` ist fertig (nicht ready). Jetzt `n-quadrat` wie `n-opposition` bauen: Liste in `kurse/plan/endspiele.json`, Ablage `serie/n-quadrat.json`; Werte mit einem Hilfsskript aus der Ablage (Kinder der Zuglisten mitnehmen, auf Weiß umrechnen), Rest mit `kurs-pruef --wert`; `tests/kurse-serie-a.test.mjs` nimmt den Kurs von selbst auf, nur einen eigenen Sachtest ergänzen. Dann Gate, `ready` auf den Kopf mit beiden Kursen.
-Reihenfolge nach ka-serie2 (KA.6): zuerst zwei Endspiele, `n-opposition` und `n-quadrat` (KA.5), dann `ready`. Danach zwei Musterkurse, `m-gabel` und `m-grundreihe` (KA.6), dann `ready`. Danach geht es im Wechsel weiter; wird die Zeit knapp, haben die Muster Vorrang. Bei den Endspielen kommen Züge und Urteile aus KN.6 (`kurse/plan/endspiele.json`, Baum in `~/.local/share/schachcoach/kurse/tb/serie/<id>.json`); fehlt etwas, holst du es mit `tools/kurs-tb.mjs` über `flock …/netz.lock`. Die Form folgt `n-lucena`, neu entstehen nur `kurse/<id>.json`, `kurse/<id>.wert.json` und `tests/kurse-serie-a*.mjs`. Den Merkspruch schlägst du hier im Status vor (Sachkern plus Fassung, KB.5). Vorsicht bei `m-grundreihe` und `m-gabel`: Die Einwände aus ka-mugegen1 gelten (grundreihe-drache-zweite-rb3, gabel-damengambit-d4), bis mu sie berichtigt hat.
+KA.6 Musterkurse, in dieser Reihenfolge (ka-teilung1, ka-gegenA1): `m-gabel`, `m-grundreihe`, dann `m-zugzwang` (trägt Opposition, Schlüsselfelder, die Sechste), dann `m-ueberlastung`. Nach `m-gabel` und `m-grundreihe` ready. Maßstab `m-griechisches-geschenk`; Stellungen nur aus `kurse/plan/muster.json` (mu). Einwände ka-mugegen1 beachten (grundreihe-drache-zweite-rb3: mu hat in aa1650cc ein neues Grundreihenpaar geliefert, prüfen; gabel-damengambit-d4). Merksprüche aus `kurse/merksprueche.json` (m-gabel „Zwei Ziele, ein Zug …“, m-grundreihe „Ein Luftloch zur rechten Zeit …“), Kurstexte passend dazu.
