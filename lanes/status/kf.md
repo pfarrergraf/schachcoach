@@ -1,6 +1,17 @@
 # Spur KF – Stand 30.12.2026 (KF.7, zweite Scheibe: e-london quer)
 
-## Diese Runde: e-london quer als Probefilm, zwei Tafelwünsche (kf-index1)
+## Diese Runde: Statistiktafel, 16 Minuten, zügige Folgen (kf-stat1, kf-laenge1)
+
+- **Tafel im Film höchstens drei Zeilen:** Stufen des Schritts (`statStufen`, sobald `kurse.js` es durchreicht, siehe wiring), sonst 1400, 2000, Großmeister; fehlt eine oder hat sie unter 100 Partien, rückt die nächste Stufe mit Zahlen nach. Reihenfolge wie `stufen[]`.
+- **Punkte aus Sicht des Lernenden:** „Weiß holt 52 %“ bzw. „Schwarz holt …“ nach `K.seite`; zieht der Gegner, 1 − Punkte des Ziehenden.
+- **Züge als Pfeile:** bis vier Farben (orange, violett, türkis, rosa), Farbfeld vor dem Zug in der Tafel; häufigster kräftig, die anderen blasser; nur wenn die Tafel zur Stellung auf dem Brett gehört.
+- Hochkant mit Tafel jetzt Brett 860 px (740 px nur bei mehr als drei Zeilen), weniger leere Fläche unten.
+- **Eröffnungen bis 16 Minuten** (`dauerHinweis(…, art)`, Endspiele und Muster 15). **Folgen ohne Satz 0,8 s je Halbzug** statt 2 s; Kapitel behalten ihre zehn Sekunden.
+- Dauer nach `--plan`: e-london quer 11:02 (vorher 12:21), n-turmmatt quer 3:01, n-lucena quer 3:53, n-schluesselfelder quer 2:49 / hoch 2:49; n-turmmatt hoch 3:01 (weiter über drei Minuten, kurzfassung von ka liegt seit 3db1dac6 auf main).
+- Standbilder angesehen (Bildtest probe-e, `kf6-stat` quer und hoch): drei Zeilen, Farbfelder, Pfeile b6/h6/cxd4 auf dem Brett, nichts abgeschnitten.
+- Gate: `node --test tests/kurs-film*.test.mjs tests/kurs-seite*.test.mjs` 31/31 grün, `node tools/check.mjs` grün (3 bestehende Hinweise).
+
+## Vorrunde: e-london quer als Probefilm, zwei Tafelwünsche (kf-index1)
 
 Commit `864ccf5` (Werkzeug, Tests), danach Doku/Status. main hereingeholt (Merge mit `374eb25`, e-london im Index). KF.7 **nicht** abgehakt: n-turmmatt.hoch und n-lucena.hoch fehlen weiter (keine `kurzfassung`), m-griechisches-geschenk steht nicht im Index.
 
@@ -98,4 +109,4 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-Wartet auf KA/kb: Merkspruch `e-london` in `kurse/merksprueche.json`, `kurzfassung` für n-turmmatt, n-lucena und e-london; auf den Integrator: m-griechisches-geschenk im Index. Danach `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie --stumm` (alle Kurse quer und hochkant samt Metadaten und Standbildern), Standbilder ansehen, Tabelle hier ergänzen, KF.7 abhaken, wenn alle Filme da sind.
+ka-Kurzfassungen liegen auf main (3db1dac6); wartet noch auf kb b017c67e (Merkspruch e-london, Fallen). Sobald auf main: main hereinholen, `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie --stumm` (alle Kurse quer und hochkant samt Metadaten und Standbildern, jetzt mit Drei-Zeilen-Tafel, Pfeilen und zügigen Folgen), Standbilder ansehen, Tabelle hier ergänzen, KF.7 abhaken, wenn alle Filme da sind.

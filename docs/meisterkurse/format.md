@@ -38,6 +38,17 @@ Schritt (im Objekt `{…}`) und Frage dürfen `muster:['m-…']` tragen. Ein Obj
 
 Jeder SAN-Zug wird genau so geschrieben, wie chess.js ihn schreibt (mit `+` und `#`); sonst meldet die Prüfung „schreibe … statt …“.
 
+## Übungen
+
+`{fen, seite, ziel:'matt'|'gewinn'|'remis'|'umwandlung'|'halten', text, zuege?, schwelle?, baum?:{<EPD>:[Gegenwehr als SAN, …]}}` – der Lernende spielt
+ab `fen` selbst (`seite` muss am Zug sein); der Gegner antwortet aus `baum` (Schlüssel EPD, dort zieht der Gegner), sonst Stockfish. `zuege` ist die Höchstzahl eigener Züge.
+
+- **`ziel:'halten'`** (Übung ab einer Planstellung): `zuege` und `schwelle` sind Pflicht. `schwelle` in Bauern aus Sicht der Übungsseite (−10 bis 10; `-0.5` = höchstens
+  ein halber Bauer schlechter). Bestanden, wenn die Bewertung nach `zuege` eigenen Zügen nicht unter `schwelle` liegt; endet die Partie vorher, zählt die Bewertung am Ende.
+  Die Startstellung braucht einen Wert in `<id>.wert.json` (`stellungen(K)` nimmt sie auf, `--wert` rechnet sie) und darf nicht schon unter der Schwelle liegen.
+  Sätze für den Lernenden in Klartext, ohne Notation und ohne das Wort Remis: `zielText(u)` vor der Übung („Halte die Stellung 15 Züge lang. Danach darfst du höchstens
+  einen halben Bauern schlechter stehen.“, gehört zu `texte(K)`), `haltenErgebnis(u, cp, n, vorbei)` danach.
+
 ## Herkunft `h` / `hk`
 
 `B` Buch/Theorie, `M` Meisterpartie (verlangt eine Quelle `art:'partie'`), `S` Statistik (`human.json`, `elite.json`), `E` Stockfish,
@@ -85,7 +96,10 @@ Gegenlesen und der Zeigen-Schicht im Abspieler. Fragen werden in der Stellung vo
 |---|---|
 | `pruefe(K, {wert, buch})` | Liste von harten Fehlern (leer = gut). Ohne `wert` keine Zeichenprüfung, ohne `buch` braucht jeder Zug Herkunft. |
 | `hinweise(K, {sprueche, stufen, kurse})` | zusätzliche Meldungen des Nachtrags für einen Kurs (siehe unten); `sprueche` = `kurse/merksprueche.json`, `stufen` = `kurse/stufen.json`, `kurse` = `{<id>: Kurs}` aller Kurse (ohne `kurse` kein Urteil über Verweise) |
+| `hinweise(K, {…, eroeffnungen})` | `eroeffnungen` = `eroeffnungen(plan, linien)`: Kennungen, die `in` auch ohne Kurs nennen darf (ohne die Liste gilt jede Kennung ohne Kurs als Hinweis) |
+| `eroeffnungen(plan, linien)` · `inKurse(M, kurse)` · `eintrag(K, stand, sprueche)` | Set der geplanten Eröffnungen · `[{id, kurs}]` für `in` (Link oder Text) · Eintrag in `kurse/index.json` |
 | `quer(Ks, {sprueche})` | kursübergreifende Meldungen `{<id>: [Meldung]}` (Merkspruch doppelt, gleicher Spruchtext, Satzanfang in mehr als drei Kursen) |
+| `zielText(u)` · `haltenErgebnis(u, cp, n, vorbei?)` | Satz zum Ziel einer Übung mit `ziel:'halten'` (sonst `null`) · nach dem `n`-ten eigenen Zug mit Bewertung `cp` (Centipawns aus Sicht von Weiß, wie `wertVon`): `null`, solange `n < zuege` und die Partie läuft, sonst `{bestanden, v, satz}` (`v` in Bauern aus Sicht der Übungsseite) |
 | `merkspruch(K, sprueche)` | Text des Merkspruchs: Kennung in `sprueche`, ein alter Satz in `merksatz` gilt weiter; `null`, wenn er fehlt |
 | `mischung(M, n, zufall)` | „Geht das hier?“ aus `geht` und `gehtNicht` eines Musterkurses: höchstens `n` Stellen (fehlt `n`: alle), nie zweimal hintereinander dieselbe Eröffnung (`aus`), solange es geht; `zufall()` wie `Math.random`. Jede Stelle `{…Stelle, id:'<muster>|geht|<i>'` bzw. `'<muster>|nicht|<i>', muster, geht, seite, bedingung}` (`bedingung` = die verletzte bei `gehtNicht`). Vierter Wert `vorn` (Kennungen, meist `Ln.kursMuster(stand, id)` = zuletzt falsch): diese Stellen kommen zuerst, soweit die Regel es erlaubt; bei kleinem `n` sind sie damit dabei |
 | `tafel(S, epd, {zuege=3})` | Zeilen der Statistik-Tafel aus `kurse/stufen.json` `S`: in der Reihenfolge von `S.stufen` je Stufe `{k, art:'online'\|'brett', n, wenig, zuege:[{san, anteil, punkte, anzahl}]}`; Zug alt `[san, anteil, punkte]` oder neu `[san, anteil, punkte\|null, anzahl]` (`punkte:null` = unter 100 Partien des Zugs, die App nennt dann `n` des Zugs); `wenig` unter `n` = 100; fehlt die Stellung: `null`. Der Abspieler zeigt sie nach dem Satz des Statistik-Schritts (je Stufe 1,5 s mehr Lesezeit), online und am Brett getrennt, am Handy zwei Züge je Stufe |
@@ -138,7 +152,9 @@ Beleg oder mit falschen Zügen, Stelle mit falscher Folge oder falschem `fehlt`.
 einem anderen Kurs, ist doppelt vergeben oder hat denselben Text wie ein anderer; derselbe Satzanfang (erste vier Wörter) in mehr als drei Kursen;
 Eröffnungskurs ohne Falle, die die Seite des Kurses stellt, ohne Falle, in die sie tappen kann, ohne Verweis auf ein Muster, ohne Statistik-Schritt,
 ohne belegte Partie; Falle ohne `haeufig`; Musterkurs mit weniger als zwei `geht` oder zwei `gehtNicht`, aus weniger als drei Eröffnungen, mit
-weniger als drei Kursen in `in` oder einem Kurs in `in`, den es nicht gibt; `muster`-Verweis auf eine Kennung ohne Musterkurs; `stat` ohne Eintrag
+weniger als drei Eröffnungen in `in` oder einer Kennung in `in`, die es weder als Kurs noch in `kurse/plan/eroeffnungen.json` (Kurse und Kandidaten)
+oder `linien.json` (System `<id>` als `e-<id>`) gibt; eine geplante Eröffnung ohne Kurs ist erlaubt (Info des Werkzeugs, kein Hinweis; der Abspieler
+zeigt sie als Text statt als Link, `inKurse(M, kurse)`); `muster`-Verweis auf eine Kennung ohne Musterkurs; `stat` ohne Eintrag
 in `kurse/stufen.json`; Kapitel mit mehr als einer Frage vor dem ersten Zug.
 
 ## Werkzeug und Index
@@ -150,7 +166,9 @@ node tools/kurs-pruef.mjs <id> --texte       # Sätze für die Stimme
 node tools/kurs-pruef.mjs alle --index       # kurse/index.json schreiben
 ```
 
-`kurse/index.json` `[{id, art, rang, titel, kurz, seite, gruppe, stand}]` ohne Probekurse, sortiert nach Art und Rang; `stand` ist
+`kurse/index.json` `[{id, art, rang, titel, kurz, seite, gruppe, stufe?, merkspruch?, stand}]` (Eintrag aus `eintrag(K, stand, sprueche)`;
+`stufe` = `K.stufe`, `merkspruch` = Text aus `kurse/merksprueche.json`, beide fehlen, wenn der Kurs sie nicht hat; Leser kommen ohne sie aus)
+ohne Probekurse, mit Musterkursen, sortiert nach Art und Rang; `stand` ist
 `geprueft`, wenn die Prüfung mit Werten fehlerfrei ist und keine Hinweise bleibt, sonst `entwurf` (`plan` bleibt den Listen unter `kurse/plan/` vorbehalten).
 Nur der Integrator committet den Index. Der Test verlangt: jeder Eintrag hat eine gültige Datei, ein geprüfter besteht die Prüfung und hat keine Hinweise.
 Das Werkzeug zählt als Kurse nur `e-`, `n-`, `m-` und `probe-<name>.json` ohne `.wert.json` und ohne die Probedaten.

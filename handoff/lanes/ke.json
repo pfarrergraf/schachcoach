@@ -1,19 +1,21 @@
 {
   "lane": "ke",
-  "ready": "7803ced0",
+  "ready": "3d61af8d",
   "done": false,
-  "waits_on": [],
+  "waits_on": [
+    "Rechnung: Serienlauf"
+  ],
   "questions": [],
   "wiring": [
     "Keine Shared Files geändert. TASKS.md KE.2–KE.5 bleiben offen bis alle 20 Eröffnungen fertig sind.",
-    "sf: Nach dem Einsammeln jedes Pakets stehen stat-EPDs mit status 'stellung-nicht-erfasst' in kurse/plan/eroeffnungen.json (stat bzw. statSerie bei London); bitte in kurse/stufen.json zählen. Liste steht am Ende von docs/meisterkurse/eroeffnungen.md.",
+    "sf: Paket 1 eingesammelt; stat-EPDs mit status 'stellung-nicht-erfasst' in kurse/plan/eroeffnungen.json (stat, bei London statSerie): e-italienisch falle Halbzug 9 und 10, e-caro-kann falle 10 und 13, e-beschleunigter-drache falle 11 und 12, e-slawisch falle 6. Bitte in kurse/stufen.json zählen; Liste am Ende von docs/meisterkurse/eroeffnungen.md (Abschnitt Serienkurse).",
     "mu: Die London-Musterstellen (MU_LONDON) bleiben unverändert.",
     "ka: partie je Serienkurs ist Bezug zur Eröffnung (nicht die Hauptfolge); Felder tempo, online, kernBei, hauptfolgeGemeinsamBis; Tabelle in docs/meisterkurse/eroeffnungen.md (Meisterpartien je Eröffnung)."
   ],
-  "next": "ke-q1 ist fertig (7803ced0, ready). Paket 1 ist fertig gerechnet (London, Italienisch, Caro-Kann, Drache 00:47 UTC, Slawisch 00:55 UTC); die Serie rechnet weiter (pid in $D/serie.pid, NICHT stoppen). 1) D=~/.local/share/schachcoach/kurse/serie; P=$D/paket1; mkdir -p $P; cp $D/e-london.json $D/e-italienisch.json $D/e-caro-kann.json $D/e-beschleunigter-drache.json $D/e-slawisch.json $P/ (nur diese fünf, keine .cache.json). Optional Trockenlauf node /tmp/ke-dry.mjs $PWD $P e-london e-italienisch e-caro-kann e-beschleunigter-drache e-slawisch. 2) node tools/kurs-linien.mjs --einsammeln $P (partie wird in erstelle() aus PARTIEN überlagert, bleibt erhalten). 3) Gate: node --test tests/kurs-plan-e*.test.mjs > Datei; node tools/check.mjs; node tools/kurs-linien.mjs --check (nicht die ganze Suite). Commit feat(ke): Paket 1 (Italienisch, Caro-Kann, Drache, Slawisch, London-Fallen), ready. wiring: stat-EPDs mit stellung-nicht-erfasst an sf. Danach waits_on ['Rechnung: Serienlauf'] setzen (KAI-Wecker bei 9/13/17/20 fertig oder FEHLER). 4) Pakete zu vier in Rangfolge gleich (Unterordner paket2 … mit genau den vier neuen). Bei FEHLER im serie.log: Ursache beheben, Test, <id>.json löschen, Neustart: cd Worktree && STOCKFISH=$HOME/.local/bin/stockfish setsid nohup nice -n 15 node tools/kurs-linien.mjs --serie $D >> $D/serie.log 2>&1 < /dev/null &. Kein Warten mit sleep.",
+  "next": "Paket 1 ist eingesammelt (3d61af8d, ready). Serie rechnet weiter (pid in $D/serie.pid, NICHT stoppen); fertig: e-laeuferspiel, e-philidor, e-schottisch; e-indisch-gegen-london läuft (01:32 UTC, 475 Suchen, kein FEHLER). Sobald vier neue <id>.json (ohne .cache) neben den Paket-1-Dateien liegen: D=~/.local/share/schachcoach/kurse/serie; P=$D/paket2; mkdir -p $P; cp nur die vier neuen <id>.json nach $P. Optional Trockenlauf node /tmp/ke-dry.mjs $PWD $P <ids> (Skript ggf. neu anlegen: einsammeln+erstelle+pruefeKurs). node tools/kurs-linien.mjs --einsammeln $P. Gate: node --test tests/kurs-plan-e*.test.mjs > Datei; node tools/check.mjs; node tools/kurs-linien.mjs --check. Commit feat(ke): Paket 2 (…), ready; wiring sf mit den neuen stellung-nicht-erfasst-Stellen (Liste am Ende von docs/meisterkurse/eroeffnungen.md). Danach waits_on ['Rechnung: Serienlauf']. Bei FEHLER im serie.log: Ursache beheben, Test, <id>.json löschen, Neustart: cd Worktree && STOCKFISH=$HOME/.local/bin/stockfish setsid nohup nice -n 15 node tools/kurs-linien.mjs --serie $D >> $D/serie.log 2>&1 < /dev/null &. Kein Warten mit sleep.",
   "round": {
-    "turns": 30,
-    "minutes": 14,
+    "turns": 5,
+    "minutes": 2,
     "account": "c3"
   }
 }

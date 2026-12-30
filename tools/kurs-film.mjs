@@ -8,6 +8,7 @@ import http from 'node:http';
 import {spawn, execFileSync} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {bilder, leiste} from '../folgen.js';
+import {Chess} from '../chess.js';
 import {de,NAME} from '../explain.js';
 import {bilder as kuBilder, kurz, kern, wertVon, merkspruch} from '../kurse.js';
 import {segments, hash} from '../voice.js';
@@ -55,15 +56,33 @@ const STUFE_NAME={GM:'Großmeister'};
 const anteil=x=>`${Math.round(x*100)} %`;
 // Tafel „So wird hier gespielt“: je Stufe Herkunft (Lichess online oder am Brett, nie ohne Kennzeichnung), Zahl der Partien und die
 // häufigsten Züge; unter 100 Partien keine Anteile, die Punktquote eines Zugs erst, wenn er selbst mindestens 100-mal gespielt wurde.
-const HERKUNFT={online:'Lichess online',brett:'am Brett'};
-export function stattafel(stufen,ep){
+// Im Film höchstens drei Zeilen: die Stufen des Schritts (statStufen), sonst 1400, 2000, Großmeister; fehlt eine oder hat sie unter 100 Partien,
+// rückt die nächste Stufe mit Zahlen nach. Punkte immer aus Sicht des Lernenden (seite), die Züge zugleich als farbige Pfeile.
+const HERKUNFT={online:'Lichess online',brett:'am Brett'},WAHL=['1400','2000','GM'];
+export const STATFARBEN=['#e8892b','#a35fd8','#1fa8a0','#d6457a'];
+export function stattafel(stufen,ep,{seite=null,wahl=WAHL}={}){
  const e=stufen?.k?.[ep];if(!e||typeof e!=='object')return null;
  const meta=new Map((stufen.stufen||[]).map(s=>[s.k,s]));
  const folge=[...new Set([...meta.keys(),...Object.keys(e)])].filter(k=>Array.isArray(e[k])&&Number.isInteger(e[k][0]));
  if(!folge.length)return null;
- return folge.map(k=>{const [n,z=[]]=e[k],m=meta.get(k);
+ const voll=k=>e[k][0]>=100,gewuenscht=k=>wahl.includes(k);
+ const rang=[...folge.filter(k=>gewuenscht(k)&&voll(k)),...folge.filter(k=>!gewuenscht(k)&&voll(k)),...folge.filter(k=>gewuenscht(k)&&!voll(k)),...folge.filter(k=>!gewuenscht(k)&&!voll(k))];
+ const zeigen=folge.filter(k=>rang.slice(0,3).includes(k));
+ // Farbe je Zug: häufigster (größter Anteil in einer gezeigten Zeile) zuerst.
+ const max=new Map;for(const k of zeigen)if(voll(k))for(const [san,a]of (e[k][1]||[]).slice(0,3))max.set(san,Math.max(max.get(san)??0,a));
+ const farbe=new Map([...max].sort((x,y)=>y[1]-x[1]).slice(0,STATFARBEN.length).map(([san],i)=>[san,STATFARBEN[i]]));
+ const zieht=ep.split(' ')[1],sicht=seite||zieht;
+ return zeigen.map(k=>{const [n,z=[]]=e[k],m=meta.get(k);
   return {stufe:STUFE_NAME[k]||k,herkunft:m?.quelle==='Probedaten'?'Probedaten':HERKUNFT[m?.art]||'Herkunft offen',partien:n,
-   zuege:n<100?[]:z.slice(0,3).map(([san,a,p])=>({zug:`${de(san)} ${anteil(a)}`,punkte:n*a>=100&&Number.isFinite(p)?`punktet ${anteil(p)}`:''}))}});
+   zuege:n<100?[]:z.slice(0,3).map(([san,a,p])=>({san,zug:`${de(san)} ${anteil(a)}`,farbe:farbe.get(san)||'',
+    punkte:n*a>=100&&Number.isFinite(p)?`${SEITE[sicht]} holt ${anteil(sicht===zieht?p:1-p)}`:''}))}});
+}
+// Pfeile der Tafel, nur wenn sie zur Stellung auf dem Brett gehört: häufigster Zug kräftig, die anderen blasser.
+export function statpfeile(tafel,ep,fen){
+ if(!tafel||fen.split(' ').slice(0,4).join(' ')!==ep)return [];
+ const san=new Map;for(const z of tafel)for(const x of z.zuege)if(x.farbe)san.set(x.san,x.farbe);
+ return [...san].sort((a,b)=>STATFARBEN.indexOf(a[1])-STATFARBEN.indexOf(b[1])).flatMap(([s,f],i)=>{
+  let m=null;try{m=new Chess(fen).move(s)}catch{}return m?[[m.from,m.to,i?f+'8c':f]]:[]});
 }
 const musterName=(id,titel)=>titel?.[id]||id.replace(/^(m|probe)-/,'').replace(/-/g,' ');
 export function kursbilder(K,W,{format='quer',stufen=null,sprueche=null,musterTitel={},meldungen=[]}={}){
@@ -76,11 +95,11 @@ export function kursbilder(K,W,{format='quer',stufen=null,sprueche=null,musterTi
  for(const b of kuBilder(V)){
   const teil=teile[b.teil],nr=b.nr-start(V.teile,b.teil)+start(K.teile,teil);
   const cp=wertVon(W,b.fen);if(!Number.isFinite(cp))throw Error('Bewertung fehlt für Schritt '+nr);
-  let tafel=null;if(b.stat){tafel=stattafel(stufen,b.stat);if(!tafel)meldungen.push(`Schritt ${nr}: keine Statistik für ${b.stat} in kurse/stufen.json, Tafel fehlt`)}
+  let tafel=null;if(b.stat){tafel=stattafel(stufen,b.stat,{seite:K.seite,...b.statStufen?.length?{wahl:b.statStufen}:{}});if(!tafel)meldungen.push(`Schritt ${nr}: keine Statistik für ${b.stat} in kurse/stufen.json, Tafel fehlt`)}
   const ref=[...new Set([...(b.muster||[]),...(K.teile[teil].muster||[])])],mz=ref.length?ref:K.muster||[];
   if(!je.has(teil))je.set(teil,[]);
   je.get(teil).push({...b,nr,teil,frage:b.frage?{...b.frage,nr}:null,zeile:zugzeile(b.h),wert:leiste(cp),weiss:cp>=0,
-   statTafel:tafel,marke:b.falle?`Falle · ${SEITE[b.falle.fuer]} stellt sie`:'',
+   statTafel:tafel,...tafel?{a:statpfeile(tafel,b.stat,b.fen)}:{},marke:b.falle?`Falle · ${SEITE[b.falle.fuer]} stellt sie`:'',
    musterZeile:mz.length?'Muster: '+mz.map(id=>musterName(id,musterTitel)).join(', '):''});
  }
  // An die Stelle eines tiefer-Teils treten zwei Sekunden Hinweis, im Kapitel davor und auf dessen letztem Brett.
@@ -96,17 +115,18 @@ export function kursbilder(K,W,{format='quer',stufen=null,sprueche=null,musterTi
  else meldungen.push('Merkspruch fehlt: keine Schlusstafel');
  return o;
 }
-// Ziel für den Kern quer: 8 bis 15 Minuten. Liefert die Meldung oder null.
-export function dauerHinweis(sekunden,format='quer'){
+// Ziel für den Kern quer: 8 bis 15 Minuten, bei Eröffnungen bis 16 (Hauptfilm samt Fallen, KAI 30.12.). Liefert die Meldung oder null.
+export function dauerHinweis(sekunden,format='quer',art=null){
  if(format!=='quer')return null;const m=x=>{const t=Math.floor(x);return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
- return sekunden<480?`Kern dauert ${m(sekunden)} min, kürzer als 8 Minuten`:sekunden>900?`Kern dauert ${m(sekunden)} min, länger als 15 Minuten`:null;
+ const bis=art==='eroeffnung'?16:15;
+ return sekunden<480?`Kern dauert ${m(sekunden)} min, kürzer als 8 Minuten`:sekunden>bis*60?`Kern dauert ${m(sekunden)} min, länger als ${bis} Minuten`:null;
 }
-const lesezeit=text=>Math.max(2,Math.ceil(((text||'').trim().split(/\s+/u).filter(Boolean).length/2.5+1)*FPS)/FPS);
+const ZUEGIG=0.8,lesezeit=text=>Math.max(2,Math.ceil(((text||'').trim().split(/\s+/u).filter(Boolean).length/2.5+1)*FPS)/FPS);
 // Bei offener Frage steht nur der letzte Zug des Gegners als blauer Pfeil auf dem Brett, nie die Antwort.
 export const GEGNERPFEIL='#2f6fd6';
 const gegnerzug=(last,fen)=>last?.from&&last.color!==fen.split(' ')[1]?{last,a:[[last.from,last.to,GEGNERPFEIL]]}:{last:null,a:[]};
 // Alle Zeiten entstehen in ganzen Videobildern. Die Pause verrät weder Zug noch Pfeile der Antwort.
-export function drehplan(P,{format='quer',dauer=()=>0}={}){
+export function drehplan(P,{format='quer',dauer=()=>0,art=null}={}){
  if(!FORMATE[format])throw Error('Format muss quer oder hoch sein.');
  if(!Array.isArray(P)||!P.length)throw Error('Keine Bilder im Kurs.');
  const s=[];
@@ -127,7 +147,9 @@ export function drehplan(P,{format='quer',dauer=()=>0}={}){
   }
   // Tafeln haben feste Längen und keinen Ton: Der Stimme-B-Export enthält den Vertiefungssatz nicht.
   if(b.tafel){s.push({...b,phase:b.tafel,frames:TAFEL[b.tafel]*FPS,ton:null});continue}
-  const text=b.text||'',ton=dauer(text),sek=Math.max(lesezeit(text)+1.5*(b.statTafel?.length||0),ton?ton+1:0);
+  // Züge einer Folge ohne Satz laufen zügig (0,8 s je Halbzug), damit der Mittelteil nicht steht.
+  const text=b.text||'',ton=dauer(text),zuegig=!text.trim()&&b.zug&&!b.frage&&!b.antwort&&!b.statTafel?.length;
+  const sek=zuegig?ZUEGIG:Math.max(lesezeit(text)+1.5*(b.statTafel?.length||0),ton?ton+1:0);
   if(!Number.isFinite(sek)||!Number.isFinite(ton)||ton<0)throw Error('Ungültige Sprechdauer.');
   s.push({...b,phase:b.frage||b.antwort?'antwort':'text',frames:Math.ceil(sek*FPS),ton:text||null});
  }
@@ -139,7 +161,7 @@ export function drehplan(P,{format='quer',dauer=()=>0}={}){
  }
  let t=0;const zeitleiste=s.map(b=>{const t0=t/FPS;t+=b.frames;return {nr:b.nr,k:b.k,t0,t1:t/FPS,...b.falle?{falle:b.falle.fuer}:{},...b.tafel?{tafel:b.tafel}:{},...b.statTafel?.length?{stat:true}:{},...b.phase==='frage'?{frage:true}:{}}});
  if(format==='hoch'&&t>180*FPS)throw Error('Hochkant länger als drei Minuten. Eine echte Kurzfassung wählen; keine Lesezeit kürzen.');
- const hinweis=dauerHinweis(t/FPS,format);
+ const hinweis=dauerHinweis(t/FPS,format,art);
  return {szenen:s,zeitleiste,frames:t,sekunden:t/FPS,meldungen:hinweis?[hinweis]:[]};
 }
 // Nur feste lokale Assets. Dieser Server kann weder Profil/Plan noch Tonarchive ausliefern.
@@ -213,7 +235,7 @@ export function pruefeVideo(probe,format,sekunden){
 export async function render(F,P,opt){
  const out=opt.filmDir?pruefeFilmordner(opt.filmDir):filmordner();fs.mkdirSync(out,{recursive:true});
  const ton=opt.stumm?()=>Buffer.alloc(0):ladeStimme(opt.clipsDir);
- const plan=drehplan(P,{format:opt.format,dauer:text=>ton(text).length/2/HZ});
+ const plan=drehplan(P,{format:opt.format,art:K.art,dauer:text=>ton(text).length/2/HZ});
  const tmp=fs.mkdtempSync(path.join(out,'render-'));let srv,ch;
  try{
   srv=await filmserver(0);ch=filmbrowser(path.join(tmp,'profil'));
@@ -262,7 +284,7 @@ export async function film(args){
  if(K.id!==opt.id)throw Error('Kurskennung passt nicht zur Datei.');
  const W=JSON.parse(fs.readFileSync(path.join(ROOT,'kurse',opt.id+'.wert.json'),'utf8'));
  const meldungen=[],P=kursbilder(K,W,{...opt,...kursdaten(K),meldungen});
- const r=opt.plan?(({sekunden,zeitleiste,meldungen})=>({sekunden,zeitleiste,meldungen}))(drehplan(P,{format:opt.format})):await render(K,P,opt);
+ const r=opt.plan?(({sekunden,zeitleiste,meldungen})=>({sekunden,zeitleiste,meldungen}))(drehplan(P,{format:opt.format,art:K.art})):await render(K,P,opt);
  r.meldungen=[...meldungen,...r.meldungen];return r;
 }
 // Standbilder je Film zum Ansehen: Einstieg, erste Frage (mitten in der Denkpause), ihre Auflösung, erste Statistiktafel, Schlusstafel mit Merkspruch.

@@ -46,6 +46,13 @@ test('Frage: volle fünf Sekunden vor dem Lösungszug ohne verräterische Pfeile
  assert.equal(plan.sekunden,10);
  assert.throws(()=>drehplan([{...b,zug:null}]),/Antwortbild/);
 });
+test('Filmplanung: Züge einer Folge ohne Satz laufen zügig (0,8 s je Halbzug), mit Satz bleibt die Lesezeit',()=>{
+ const c=new Chess(),z=['d4','d5','Bf4','Nf6'].map(s=>c.move(s)),bild=(m,text)=>({nr:1,k:'Aufbau',fen:m.after,zug:m,last:m,h:[m],a:[],felder:[],m:'',text,wert:{t:'0,0',p:50},weiss:true});
+ const s=drehplan([bild(z[0],''),bild(z[1],''),bild(z[2],''),bild(z[3],'Schwarz entwickelt den Springer, und Weiß hat seinen Läufer schon draußen.')]).szenen;
+ assert.deepEqual(s.slice(0,3).map(x=>x.frames),[24,24,24]);assert.ok(s[3].frames>=60);
+ // Das Kapitel bekommt trotzdem seine zehn Sekunden, aufgefüllt am letzten Bild.
+ assert.equal(s.reduce((a,b)=>a+b.frames,0),300);assert.deepEqual(s.slice(0,3).map(x=>x.frames),[24,24,24]);
+});
 test('Filmplanung: Sprech- und Lesezeit werden nie für die Drei-Minuten-Grenze gekürzt',()=>{
  const kurz={...P[0],text:'Kurzer Satz.'};
  assert.equal(drehplan([kurz],{dauer:()=>12}).sekunden,13);

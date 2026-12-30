@@ -83,13 +83,19 @@ ganzen Kurses (Links und App spielen den ganzen Kurs).
 - Beide Tafeln sind stumm (der Stimme-B-Export enthält den Vertiefungssatz nicht), bilden kein eigenes Kapitel und
   werden nie auf zehn Sekunden aufgefüllt.
 - **Statistiktafel** für `{stat}`: „So wird hier gespielt · Zahl = Partien“, je Stufe aus `kurse/stufen.json`
-  (Reihenfolge wie `stufen[]`, `GM` heißt Großmeister). Jede Zeile nennt ihre **Herkunft** aus `stufen[].art`
-  („Lichess online“ oder „am Brett“; Probedaten heißen so), nie eine Zeile ohne Kennzeichnung, dazu die Zahl der
-  Partien und die drei häufigsten Züge in deutscher Notation mit Anteil; darunter klein „punktet <x> %“ (Ergebnis des
-  Ziehenden nach dem Zug), aber nur, wenn der Zug selbst mindestens 100-mal gespielt wurde (`n × anteil ≥ 100`).
-  Unter 100 Partien „zu wenige für Anteile“. Quer direkt unter dem Satz (Satz wächst nur so weit wie nötig),
-  hochkant unter einem kleineren Brett (740 px), damit sieben Stufen passen; Schrift mindestens 27 px. Je Zeile
-  1,5 s mehr Lesezeit. Fehlt die Stellung in der Datei oder ist ihr Eintrag leer (`{}`): keine Tafel, Hinweis.
+  (Reihenfolge wie `stufen[]`, `GM` heißt Großmeister). Im Film **höchstens drei Zeilen**: die Stufen, die der
+  Schritt nennt (`statStufen`, sobald `kurse.js` das Feld durchreicht), sonst 1400, 2000 und Großmeister; fehlt eine
+  davon oder hat sie unter 100 Partien, rückt die nächste Stufe mit Zahlen nach. Die volle Tafel bleibt in der App.
+  Jede Zeile nennt ihre **Herkunft** aus `stufen[].art` („Lichess online“ oder „am Brett“; Probedaten heißen so),
+  nie eine Zeile ohne Kennzeichnung, dazu die Zahl der Partien und die drei häufigsten Züge in deutscher Notation mit
+  Anteil; darunter klein „Weiß holt <x> %“ bzw. „Schwarz holt <x> %“, **immer aus Sicht des Lernenden** (`K.seite`;
+  zieht der Gegner, ist es 1 − Punkte des Ziehenden), aber nur, wenn der Zug selbst mindestens 100-mal gespielt wurde
+  (`n × anteil ≥ 100`). Unter 100 Partien „zu wenige für Anteile“. Die Züge der Tafel stehen zugleich als **Pfeile**
+  auf dem Brett (nur wenn die Tafel zur Stellung auf dem Brett gehört): Farbe je Zug (bis vier Farben, ein Farbfeld vor
+  dem Zug in der Tafel), der häufigste kräftig, die anderen blasser. Quer direkt unter dem Satz (Satz wächst nur so
+  weit wie nötig), hochkant unter einem etwas kleineren Brett (860 px, bei mehr als drei Zeilen 740 px); Schrift
+  mindestens 27 px. Je Zeile 1,5 s mehr Lesezeit. Fehlt die Stellung in der Datei oder ist ihr Eintrag leer (`{}`):
+  keine Tafel, Hinweis.
   Probekurse (`probe:true`) lesen zusätzlich `probe-stufen.json` und `probe-merksprueche.json` (wie `tools/kurs-pruef.mjs`).
 - **Offene Frage ohne Bewertungsleiste** (KF.7): Während der Denkpause ist die Leiste unsichtbar (sie verriete die
   Antwort), das Brett bleibt an seinem Platz; mit der Auflösung kommt sie zurück.
@@ -101,7 +107,9 @@ ganzen Kurses (Links und App spielen den ganzen Kurs).
 - **Muster**: kleine Zeile „Muster: <Titel>“ aus `kurse/<m-id>.json` (Verweise am Schritt und Teil, sonst am Kurs);
   ohne Datei die Kennung ohne Vorsilbe.
 - **Dauer**: `node tools/kurs-film.mjs <id> --plan [--format quer|hoch]` rechnet Zeitleiste und Dauer ohne Rendern.
-  Liegt der Kern quer unter 8 oder über 15 Minuten, meldet die CLI es auf stderr und im Ergebnis (`meldungen`).
+  Liegt der Kern quer unter 8 oder über 15 Minuten (Eröffnungen: 16 Minuten, Hauptfilm samt beiden Fallen; Entscheidung
+  KAI 30.12.), meldet die CLI es auf stderr und im Ergebnis (`meldungen`). Abweichungen darüber tragen `tiefer:true` und
+  laufen nur in der App.
 
 Metadaten (`tools/kurs-meta.mjs`): erste Zeile „Stufe <n>: verständlich ab <n> Elo, Vertiefungen für …“, danach
 Kurzbeschreibung und Merkspruch; Kapitelmarken mit „Falle (Weiß stellt sie): …“; Abschnitt „Vertiefungen“ mit
@@ -176,7 +184,8 @@ erst nach erfolgreichem Encodieren an ihre endgültigen Namen verschoben. Vorher
 Maße, 30 Bilder pro Sekunde und die Übereinstimmung der Filmdauer mit der Zeitleiste (Toleranz: ein Bild).
 
 Stumme Filme bekommen mindestens zwei Sekunden je Bild und Lesezeit mit 2,5 Wörtern pro Sekunde,
-plus einer Sekunde. Kapitel dauern mindestens zehn Sekunden. Fragen stehen fünf Sekunden vor dem
+plus einer Sekunde. Züge einer Folge ohne Satz (kein Text, keine Frage, keine Tafel) laufen zügig mit 0,8 s je
+Halbzug, damit der Mittelteil nicht steht. Kapitel dauern mindestens zehn Sekunden. Fragen stehen fünf Sekunden vor dem
 Lösungszug, mit sichtbarem Balken; Lösungspfeile und Zugzeichen erscheinen erst bei der Auflösung.
 KU liefert getrennte Frage- und Antwortbilder. Der Renderer fügt keine zweite Frage hinzu.
 Beide Bilder verwenden dieselbe ursprüngliche Schrittnummer in der Zeitleiste; das Fragebild bleibt

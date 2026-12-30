@@ -1,9 +1,10 @@
 {
  "lane": "ku",
- "ready": "9d3cf15",
+ "ready": "d394e44",
  "done": false,
  "waits_on": [],
  "wiring": [
+  "kurse/index.json neu erzeugen (node tools/kurs-pruef.mjs alle --index): Einträge tragen jetzt stufe und merkspruch; m-griechisches-geschenk wird geprueft, weil in: e-colle/e-alapin als geplante Eröffnungen (Kandidaten in kurse/plan/eroeffnungen.json) gelten. TASKS.md Schnittstelle (nur Text, 1 Zeile): index.json-Eintrag zusätzlich stufe?, merkspruch?; Musterkurs-in darf geplante Eröffnungen ohne Kurs nennen (Volltext format.md).",
   "TASKS.md Schnittstelle Meisterkurse (nur Text, 2–3 Zeilen; Volltext in docs/meisterkurse/format.md, Abschnitt Nachtrag): pruefe(K) bleibt bei harten Fehlern ([] = gut); die zusätzlichen Meldungen liefern hinweise(K,{sprueche,stufen,kurse}) und quer(Ks,{sprueche}); sie sind Fehler, wenn kurse/index.json den Kurs als geprueft führt, und geprueft schreibt kurs-pruef nur ohne Hinweise.",
   "TASKS.md Schnittstelle, Falle: Feld verteidigung:{s:'SAN-Folge', t:'warum'}; Fehlzug = erster Zug im Teil von der Seite, die hineintappt (davor darf der Köder stehen), verteidigung.s beginnt in der Stellung davor; haeufig.stufe auch als Schlüssel aus stufen.json ('2500+', 'GM'). Falle (art:'falle') und Vertiefung (tiefer:true) sind Nebenteile wie art:'abweichung' (nicht im Hauptfilm, der nächste Teil ohne fen/s läuft am letzten Hauptteil weiter); bilder() liefert dafür haupt, tiefer, falle, stufe, stat, muster.",
   "TASKS.md Schnittstelle: neu merkspruch(K, sprueche) (Kennung oder alter Satz); Probedaten kurse/probe-stufen.json und kurse/probe-merksprueche.json gelten nur für Probekurse. Hinweis für sf (SF.2): diese beiden Dateien sind Probedaten, keine Kurse.",
@@ -17,10 +18,10 @@
   "TASKS.md Schnittstelle (nur Text, 1 Zeile): kurse-lauf.js uebe(ctx, M, L) „Geht das hier?“ (L = Ku.mischung(M, n, zufall, vorn), vorn = zuletzt falsche); lernen.js kursMuster(stand, id, e?) in stand.ku[id].g; ctx.muster?(e). Volltext in docs/meisterkurse/format.md."
  ],
  "questions": [],
- "next": "KU.3 (Liste 'Meisterkurse' aus kurse/index.json, Eröffnungen und Endspiele getrennt, Stand je Kurs über Ln.kursStand(LZ,id,{anzahl:Ku.anzahl(K)}), Endspiele aus endspiele.js in derselben Liste ohne Doppelbau, Start eines Kurses über kursStart(id) in app.js, Knopf 'Link zu dieser Stelle' kopiert Ku.link(K,nr); index.json ist leer, solange Probekurse fehlen: Liste muss leer/mit Endspielen allein gehen). Dann KU.5 (dabei Kurskarte im Tagesplan ansehen), KU.6 und der Rest von KU.7b (Fallen-Kennzeichen: wer stellt sie, gesund oder nicht; Musterverweis 'Das kennst du aus …' mit Sprung in den Musterkurs und zurück; Merkspruch als Schlusstafel und auf der Karte: kursKarte in app.js hat k.merk). 'Geht das hier?' ist fertig (9d3cf15: Kl.uebe, Ln.kursMuster, Ku.mischung vorn). Abhaken: KU.7 erst nach allen Teilen von (b). Tests je Teil in tests/kurse-lauf.test.mjs, Bilder in tests/kurse-sicht.mjs (Server: python3 -m http.server 8990 --bind 127.0.0.1; KURSE=probe-e oder probe-m für schnelle Läufe; Server danach per PID beenden, nicht mit pkill -f, das trifft die eigene Shell). Knöpfe im Film mit acts-Art 'klein'. Gate in der Spur: node --test tests/kurse*.test.mjs plus Tests, die geänderte Dateien lesen (grep -lE in tests/*.test.mjs), und node tools/check.mjs; das volle Gate fährt der Runner vor dem Merge.",
+ "next": "KU.3 (Werkzeugwünsche ku-index1/ku-index2 sind erledigt in d394e44; Liste 'Meisterkurse' aus kurse/index.json, Eröffnungen und Endspiele getrennt, Stand je Kurs über Ln.kursStand(LZ,id,{anzahl:Ku.anzahl(K)}), Endspiele aus endspiele.js in derselben Liste ohne Doppelbau, Start eines Kurses über kursStart(id) in app.js, Knopf 'Link zu dieser Stelle' kopiert Ku.link(K,nr); index.json ist leer, solange Probekurse fehlen: Liste muss leer/mit Endspielen allein gehen). Dann KU.5 (dabei Kurskarte im Tagesplan ansehen), KU.6 und der Rest von KU.7b (Fallen-Kennzeichen: wer stellt sie, gesund oder nicht; Musterverweis 'Das kennst du aus …' mit Sprung in den Musterkurs und zurück; Merkspruch als Schlusstafel und auf der Karte: kursKarte in app.js hat k.merk). 'Geht das hier?' ist fertig (9d3cf15/9f5d25e: Kl.uebe, Ln.kursMuster, Ku.mischung vorn, nach der Übung 'Noch einmal üben'). Bei KU.5 prüfen, ob Musterkurse mit zuletzt falschen Stellen (Ln.kursMuster(LZ,id).length) im Tagesplan auftauchen sollen. Abhaken: KU.7 erst nach allen Teilen von (b). Tests je Teil in tests/kurse-lauf.test.mjs, Bilder in tests/kurse-sicht.mjs (Server: python3 -m http.server 8990 --bind 127.0.0.1; KURSE=probe-e oder probe-m für schnelle Läufe; Server danach per PID beenden, nicht mit pkill -f, das trifft die eigene Shell). Knöpfe im Film mit acts-Art 'klein'. Gate in der Spur: node --test tests/kurse*.test.mjs plus Tests, die geänderte Dateien lesen (grep -lE in tests/*.test.mjs), und node tools/check.mjs; das volle Gate fährt der Runner vor dem Merge. Beim Musterverweis Ku.inKurse(M, kurse) nehmen: kurs:false → nur Text, kein Link.",
  "round": {
-  "turns": 35,
-  "minutes": 45,
+  "turns": 25,
+  "minutes": 25,
   "account": "c1"
  }
 }
