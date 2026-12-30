@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spiele,uebe,uebung as spieleUebung,uebungEnde,SAETZE,GEWINN} from '../kurse-lauf.js';
+import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spiele,uebe,uebung as spieleUebung,uebungEnde,SAETZE,GEWINN,WEITER_MS} from '../kurse-lauf.js';
 const lade=id=>JSON.parse(fs.readFileSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const w=()=>new Promise(r=>setImmediate(r));
 
@@ -175,7 +175,7 @@ test('Vertiefung in der Mitte: Nein landet dort, wo der Kern weitergeht; Zurück
 
 // KU.7b: „Geht das hier?“ – antworten = je Stelle 'Ja'|'Nein'|'Beenden'; zuege wie bei ctxFuer
 async function uebung(ids,antworten,zuege=[]){const M=lade('probe-m'),A=Ku.mischung(M),L=ids.map(i=>A.find(S=>S.id==`probe-m|${i}`)),fr=SAETZE.geht.replace('{name}','Das Läuferopfer auf h7'),G=[];
- const o=ctxFuer(zuege,{aktion:o=>{(o.bei??=[]).push([o.ges.at(-1).t,o.kn.map(k=>k[0])]);if(o.ges.at(-1).t==fr){const a=antworten.shift();setImmediate(()=>o.druck(a))}}});o.ctx.muster=e=>G.push(e);
+ const o=ctxFuer(zuege,{aktion:o=>{(o.bei??=[]).push([o.ges.at(-1).t,o.kn.map(k=>k[0])]);if(o.ges.at(-1).t==fr){const a=antworten.shift();setImmediate(()=>o.druck(a))}}});o.ctx.muster=e=>G.push(e);o.knVerlauf=[];const ac=o.ctx.acts;o.ctx.acts=l=>{ac(l);o.knVerlauf.push(o.kn.map(k=>k[0]))};
  const r=await uebe(o.ctx,M,L,{warte:w});return{M,L,o,r,G,T:texte(o),fr}}
 const nach=(fen,zuege)=>{const c=new Chess(fen);for(const z of zuege)c.move(z);return c.fen()};
 
@@ -186,11 +186,33 @@ test('Geht das hier?: geht – Ja, dann der Schlüsselzug; die Folge wird gezeig
  assert.ok(o.werte.length&&o.werte.every(f=>f==null),'Bewertungsleiste bleibt aus');assert.ok(o.zeilen.every(z=>z.h==0),'keine Notation');
  assert.equal(o.inputs,1,'vor Ja/Nein nimmt das Brett keinen Zug')});
 
-test('Geht das hier?: gehtNicht mit falschem Ja – verletzte Bedingung mit Feldern, Widerlegung, dann der bessere Zug',async()=>{const{L,o,r,T}=await uebung(['nicht|1'],['Ja'],['Ne5']),S=L[0];
- assert.ok(T.includes(SAETZE.nichtDoch));const t=SAETZE.fehlt.replace('{t}',S.bedingung.text);assert.ok(T.includes(t));assert.ok(o.hints.some(h=>h.join()=='e5,g5'),'Felder der Bedingung');
+test('Geht das hier?: gehtNicht mit falschem Ja – Bedingung mit Feldern, warum mit seinen Feldern, Widerlegung, bessere Zug mit grünem Pfeil, dann Weiter',async()=>{const{L,o,r,T}=await uebung(['nicht|1'],['Ja'],['Ne5']),S=L[0];
+ assert.ok(T.includes(SAETZE.nichtDoch));const t=SAETZE.fehlt.replace('{t}',S.bedingung.text);assert.ok(T.includes(t));
+ assert.ok(o.hints.some(h=>h.join()=='e5,g5'),'Felder der Bedingung');assert.ok(o.hints.some(h=>h.join()=='f3,h7'),'Felder aus warum');
  assert.ok(T.indexOf(S.warum)>T.indexOf(t));const wid=nach(S.fen,[S.m,...S.folge]);assert.ok(o.sets.includes(wid),'Widerlegung vorgespielt');assert.ok(o.arrows.some(a=>a[0][2]=='#d62b1f'));
  assert.ok(T.indexOf(SAETZE.stattdessen)>T.indexOf(S.warum));assert.deepEqual(o.bei.find(x=>x[0]==t)[1],[SAETZE.beenden],'nach der Antwort kein Ja/Nein mehr');assert.ok(o.sets.includes(nach(S.fen,['Ne5'])));
+ assert.ok(o.arrows.some(a=>a.length==1&&a[0].join()=='f3,e5,#15781b'),'grüner Pfeil für besser');
+ assert.ok(o.knVerlauf.some(l=>l.join()==['Weiter',SAETZE.beenden].join()),'nach der Antwort Weiter und Beenden');
  assert.deepEqual(r.stellen[0],{id:'probe-m|nicht|1',muster:'probe-m',geht:false,jaNein:false,zug:true,erst:false})});
+
+test('Geht das hier?: nach der Antwort wartet die Stelle auf Weiter; Beenden dort zählt die Stelle',async()=>{const M=lade('probe-m'),A=Ku.mischung(M),L=['geht|1','nicht|1'].map(i=>A.find(S=>S.id==`probe-m|${i}`));
+ const fr=SAETZE.geht.replace('{name}','Das Läuferopfer auf h7'),ww=ms=>ms>=WEITER_MS?new Promise(()=>{}):w();
+ const lauf=async knopf=>{let n=0;const o=ctxFuer(['Bxh7+','Ne5'],{aktion:o=>{if(o.ges.at(-1).t==fr)setImmediate(()=>o.druck(n++?'Nein':'Ja'))}}),q=uebe(o.ctx,M,L,{warte:ww});
+  for(let k=0;k<400&&o.kn[0]?.[0]!='Weiter';k++)await w();const vor=o.ges.length;for(let k=0;k<30;k++)await w();
+  assert.equal(o.ges.length,vor,'ohne Weiter geht es nicht weiter');assert.equal(o.ges.filter(g=>g.t==fr).length,1);o.druck(knopf);
+  if(knopf=='Weiter'){for(let k=0;k<800&&o.kn[0]?.[0]!='Weiter'||o.ges.filter(g=>g.t==fr).length<2;k++)await w();o.druck('Weiter')}return[o,await q]};
+ const[a,ra]=await lauf('Weiter');assert.equal(ra.fertig,true);assert.equal(ra.stellen.length,2);assert.equal(a.ges.filter(g=>g.t==fr).length,2);
+ const[,rb]=await lauf(SAETZE.beenden);assert.equal(rb.fertig,false);assert.deepEqual(rb.stellen.map(e=>e.id),['probe-m|geht|1'])});
+
+test('Kurse: zugWorte, felderIn, bedingungKurz',()=>{const S='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+ assert.equal(Ku.zugWorte(S,'Nf3'),'Der Springer zieht von g1 nach f3');assert.equal(Ku.zugWorte(S,'e4!'),'Der Bauer zieht von e2 nach e4');assert.equal(Ku.zugWorte(S,'Ke2'),null);
+ assert.equal(Ku.zugWorte('r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4','O-O'),'die kurze Rochade');
+ assert.equal(Ku.zugWorte('r1bqkbnr/pppp1ppp/2n5/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 2 3','Qxf7#'),'Die Dame schlägt von h5 auf f7, matt');
+ assert.equal(Ku.zugWorte('4k3/1P6/8/8/8/8/8/4K3 w - - 0 1','b8=Q+'),'Der Bauer zieht von b7 nach b8 und wird Dame, mit Schach');
+ assert.deepEqual(Ku.felderIn('Der Läufer e7 deckt g5, die h-Linie ist zu, e7 und b1-h7.'),['e7','g5']);
+ assert.equal(Ku.bedingungKurz({k:'x',text:'Dein Läufer schlägt auf h7.'}),'Dein Läufer schlägt auf h7.');
+ assert.equal(Ku.bedingungKurz({k:'x',text:'Lang.',kurz:'Dame zur h-Linie'}),'Dame zur h-Linie');
+ const M=lade('probe-m');assert.ok(Ku.pruefe({...M,bedingungen:[{...M.bedingungen[0],kurz:'x'.repeat(41)},...M.bedingungen.slice(1)]}).some(f=>f.includes('kurz')))});
 
 test('Geht das hier?: falscher Zug – sonst, nach zwei Fehlversuchen Tipp mit Startfeld, nach dem dritten die Lösung',async()=>{const{o,r,T}=await uebung(['nicht|2'],['Nein'],['a3','a3','a3']);
  assert.ok(T.includes(SAETZE.nichtJa));assert.equal(T.filter(t=>t==SAETZE.sonst).length,3);const tp=T.findIndex(t=>t.includes(SAETZE.zugTipp.replace('{f}','b1')));

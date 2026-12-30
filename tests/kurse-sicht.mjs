@@ -1,5 +1,5 @@
 // KU.2/KU.5 Browserprüfung (nicht im Gate): beide Probekurse über den festen Link, je Breite und Farbschema ein frischer Besuch
-// (#kurs=<id>&zug=1 → Film; bei Musterkursen nach dem Film „Geht das hier?“ mit Ja/Nein und Erklärung; mit Statistik-Schritt dessen Tafel; mit Vertiefung die Frage davor), dann bei offener App ein neuer Link an die erste Frage (hashchange → Frage), bei probe-n dazu ein bekannter
+// (#kurs=<id>&zug=1 → Film; bei Musterkursen nach dem Film „Geht das hier?“ mit Ja/Nein, Erklärung und „Weiter“; mit Statistik-Schritt dessen Tafel; mit Vertiefung die Frage davor), dann bei offener App ein neuer Link an die erste Frage (hashchange → Frage), bei probe-n dazu ein bekannter
 // Fehler (Ra8+ → Grund und Widerlegung), dann an der Frage „Selbst spielen“ (ein Zug, Gegenzug) und „Zurück zum Film“. Misst: Brett ganz im Bild und gleich breit (vor, in und nach der Frage, KU.9a), letzte Blase sichtbar, Knöpfe sichtbar, kein waagrechtes Scrollen.
 // Server vorher: python3 -m http.server 8990 --bind 127.0.0.1. Aufruf: node tests/kurse-sicht.mjs (PW, CHROME, PORT; Bilder nach /tmp/kurse-sicht)
 import {mkdirSync,readFileSync} from 'node:fs';import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
@@ -53,6 +53,9 @@ for(const id of KURSE){const K=JSON.parse(readFileSync(new URL(`../kurse/${id}.j
   if(K.art=='muster'){await p.getByRole('button',{name:'Geht das hier?',exact:true}).click({timeout:30000});
    await p.getByRole('button',{name:'Ja',exact:true}).waitFor({timeout:15000});await p.waitForTimeout(600);await bild('geht');
    await p.getByRole('button',{name:'Ja',exact:true}).click();await p.waitForTimeout(2500);await bild('geht-antwort');
+   // ku-sicht1: nach der Antwort bleibt die Stelle stehen, bis „Weiter“ (vorher, wo gefragt, die Lösung)
+   {const wt=p.getByRole('button',{name:'Weiter',exact:true}),lo=p.getByRole('button',{name:'Lösung',exact:true});for(let t=0;t<40&&!await wt.isVisible();t++){if(await lo.isVisible())await lo.click();await p.waitForTimeout(1000)}
+    await wt.waitFor({timeout:5000});await p.waitForTimeout(400);await bild('geht-weiter');await wt.click();await p.getByRole('button',{name:'Ja',exact:true}).waitFor({timeout:15000})}
    await p.getByRole('button',{name:'Beenden',exact:true}).click();await p.getByRole('button',{name:'Noch einmal üben',exact:true}).click({timeout:15000});await p.getByRole('button',{name:'Ja',exact:true}).waitFor({timeout:15000});await p.waitForTimeout(400);await bild('geht-wieder')}
   const bw=Object.values(BW);if(Math.max(...bw)-Math.min(...bw)>1){fehler++;console.log('FEHL',`${tag} Brett springt`,JSON.stringify(BW))}else console.log('ok  ',`${tag} Brett ${bw[0]} px`)
   await ctx.close()}}

@@ -69,7 +69,7 @@ export function texte(K,{sprueche}={}){const o=[];for(const T of K.teile){for(co
   else if(istStat(x))o.push(x.text);else o.push(x.q,x.h,x.t,...Object.values(x.ok||{}),...Object.values(x.w||{}).map(w=>[].concat(w)[0]),x.sonst)}
   o.push(T.verteidigung?.t)}
  o.push(merkspruch(K,sprueche),...(K.ueben||[]).flatMap(u=>[u.text,zielText(u)]));
- if(K.art=='muster')o.push(...(K.zeichen||[]),...(K.bedingungen||[]).map(b=>b.text),...[...(K.geht||[]),...(K.gehtNicht||[])].map(S=>S.warum));
+ if(K.art=='muster')o.push(...(K.zeichen||[]),...(K.bedingungen||[]).flatMap(b=>b.kurz?[b.text,b.kurz]:[b.text]),...[...(K.geht||[]),...(K.gehtNicht||[])].map(S=>S.warum));
  return[...new Set(o.filter(t=>typeof t=='string'&&t.trim()))]}
 
 // Wiederholungskarten aus Fragen mit karte:true. id stabil über Kurs, Stellung und Zug.
@@ -103,6 +103,16 @@ export function mischung(M,n,zufall=Math.random,vorn=[]){const V=new Set(vorn);c
  while(o.length<k){const a=o.at(-1)?.aus,frei=rest.filter(S=>S.aus!=a);let C=frei.filter(S=>geht(rest.filter(x=>x!==S),k-o.length-1,S.aus));
   if(!C.length)C=frei.length?frei:rest;if(C.some(S=>V.has(S.id)))C=C.filter(S=>V.has(S.id));const S=C[Math.min(C.length-1,Math.floor(zufall()*C.length))];o.push(S);rest=rest.filter(x=>x!==S)}
  return o}
+
+// „Geht das hier?“ bei Nein (ku-sicht1): Überschrift „Bedingung: …“ der verletzten Bedingung = b.kurz, sonst b.text (so sammelt tools/stimme.mjs den Satz ein).
+export const bedingungKurz=b=>String(b?.kurz||'').trim()||String(b?.text||'').trim();
+// Felder, die ein Satz nennt (in der Reihenfolge, ohne Doppel), zum Markieren am Brett
+export const felderIn=t=>[...new Set(String(t||'').match(/(?<![\p{L}\d-])[a-h][1-8](?![\p{L}\d-])/gu)||[])];
+// Zug in Worten ohne Notation, für „Besser ist: …“: „die kurze Rochade“, „Der Springer zieht von f3 nach g5“, „Der Läufer schlägt auf h7, mit Schach“, Umwandlung „… und wird Dame“
+const WORT={p:'Der Bauer',n:'Der Springer',b:'Der Läufer',r:'Der Turm',q:'Die Dame',k:'Der König'},ZU_W={q:'Dame',r:'Turm',b:'Läufer',n:'Springer'};
+export function zugWorte(fen,s){let m;try{m=new Chess(fen).move(String(s).replace(/[!?]+$/,''))}catch{return null}
+ const t=m.san.startsWith('O-O-O')?'die lange Rochade':m.san.startsWith('O-O')?'die kurze Rochade':`${WORT[m.piece]} ${m.captured?`schlägt von ${m.from} auf ${m.to}`:`zieht von ${m.from} nach ${m.to}`}${m.promotion?` und wird ${ZU_W[m.promotion]}`:''}`;
+ return t+(m.san.endsWith('#')?', matt':m.san.endsWith('+')?', mit Schach':'')}
 
 // Tafel des Statistik-Schritts aus kurse/stufen.json S für die EPD ep: Zeilen in der Reihenfolge von S.stufen, je Stufe
 // {k, art:'online'|'brett', n, wenig, zuege:[{san, anteil, punkte, anzahl}]}. Zug alt [san, anteil, punkte], neu [san, anteil, punkte|null, anzahl];
@@ -275,7 +285,7 @@ export function pruefe(K,{wert,buch}={}){const F=[],f=t=>F.push(t);
 function muster(K,f){
  if(!Array.isArray(K.zeichen)||!K.zeichen.length||K.zeichen.some(z=>!str(z)))f('zeichen: Liste von Sätzen');
  const ks=new Set;if(!Array.isArray(K.bedingungen)||!K.bedingungen.length)f('bedingungen fehlt');
- else for(const b of K.bedingungen){if(!str(b?.k)||ks.has(b.k))f('Bedingung ohne eindeutiges k');ks.add(b?.k);if(!str(b?.text))f(`Bedingung ${b?.k}: text fehlt`);
+ else for(const b of K.bedingungen){if(!str(b?.k)||ks.has(b.k))f('Bedingung ohne eindeutiges k');ks.add(b?.k);if(!str(b?.text))f(`Bedingung ${b?.k}: text fehlt`);if(b?.kurz!=null&&!(str(b.kurz)&&b.kurz.length<=40))f(`Bedingung ${b.k}: kurz höchstens 40 Zeichen`);
   if(b?.a!=null&&!(typeof b.a=='string'&&PF.test(b.a.trim())))f(`Bedingung ${b.k}: Pfeile ${b.a}`);if(b?.f!=null&&!(typeof b.f=='string'&&FF.test(b.f.trim())))f(`Bedingung ${b.k}: Felder ${b.f}`)}
  if(!Array.isArray(K.in)||K.in.some(r=>!/^(e|probe)-[a-z0-9-]+$/.test(r)))f('in: Liste von Kennungen e-<name>');
  for(const[art,nicht]of[['geht',false],['gehtNicht',true]]){if(!Array.isArray(K[art])){f(art+' fehlt (Liste)');continue}

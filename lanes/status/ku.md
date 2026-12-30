@@ -1,6 +1,6 @@
 # Spur ku – Meisterkurse: Format, Prüfung, Abspieler (Abschnitt KU)
 
-Stand 30.12.2026 04:05 (Konto c1).
+Stand 30.12.2026 (Konto c1).
 
 ## Erledigt
 
@@ -143,7 +143,31 @@ Stand 30.12.2026 04:05 (Konto c1).
   (rund 20 Sätze mit den Stichwörtern, keiner gemeldet; ob (d) dort echte Fehler übersieht, ist nicht von Hand geprüft). Tests +6 in `tests/kurse-nachtrag.test.mjs` (je Regel ein Gegenbeispiel,
   dazu „kein Wurf über alle Kurse“). Gate: volle Suite 1759/1760 bei Last 32; der eine Fehler `tests/profil.test.mjs` BE.29 (fremde Datei, Zeit) einzeln 29/29 grün; `check` in Ordnung.
 
+- **Eigentümer ku-bilanz1** (nur Ort und Vorschlag, die Stelle liegt in fremden Dateien, nichts geändert): Der Satz entsteht in
+  `widerlegung.js:324` `ergebnis(start, ende, a, S)` (Spur WL, `FEST.gewinntFuer`), aufgerufen über `app.js:458` `zeile(fen, pv)` → `Wl.vorschau(f, …)` aus
+  `chance()` (`app.js:1227`, „Stark! …“). `start` ist dort die Stellung **nach** dem Fehlzug Sxf7, der geschlagene Bauer f7 fehlt deshalb. Nachgerechnet:
+  heute `{art:'figur', n:1, satz:'Schwarz gewinnt einen Läufer und einen Springer für einen Turm.'}`; zählt man ab der Stellung **vor** Sxf7, liefert dieselbe
+  Funktion `{art:'nichts', n:0, satz:'Auf dem Brett ist noch kein Material gewonnen.'}`, auch das stimmt nicht. Vorschlag für WL (eine Scheibe mit Test):
+  (a) `zeile`/`vorschau` bekommen optional `vor` (Stellung vor dem Fehlzug, in `chance()` die Stellung vor `x.bad`); hat der Fehlzug geschlagen, zählt `ergebnis`
+  ab `vor`. Neue Art `tausch`, wenn beide Seiten etwas abgeben und |n| ≤ 1: „Schwarz bekommt Läufer und Springer, Weiß bekam Turm und Bauer. Nach Zählpunkten
+  6 gegen 6.“ (b) Nur bei `tausch` und Bewertung ≥ 1,5 Bauern für die Seite ein Grund aus geprüften Merkmalen: Leichtfiguren je Seite (Unterschied ≥ 2),
+  Damen noch auf dem Brett (= Mittelspiel), je gegnerischem Turm: offene oder halboffene Linie ja/nein (kein eigener Bauer auf der Linie). Satz
+  „Zwei Leichtfiguren sind im Mittelspiel meist stärker als Turm und Bauer“, mit „Der Turm hat noch keine offene Linie“ nur, wenn das Merkmal stimmt;
+  am Brett Felder der Leichtfiguren und des Turms markieren. Test: diese Stellung (Sätze wie oben) und ein Gegenbeispiel mit Turm auf offener Linie (ohne
+  Turmsatz). Eintrag unter `wiring` im Beiblatt.
+
+- **Integrator ku-sicht1 (1)+(2) stumm**: (1) war schon erledigt: tests/kurse-sicht.mjs läuft bei m-griechisches-geschenk bis zur Vertiefungsfrage
+  (Schritt 28 vor dem tiefer-Teil ist keine Frage mehr; 39 Ansichten ok). (2) „Geht das hier?“: nach der Antwort bleibt die Stelle stehen, Knöpfe **Weiter** und
+  Beenden (Beenden dort zählt die Stelle schon); bei gehtNicht werden die Felder markiert, die `warum` nennt (`Ku.felderIn`), bevor die Widerlegung läuft; der
+  bessere Zug kommt mit grünem Pfeil. Neu in `kurse.js`: `zugWorte(fen, san)` (Zug in Worten ohne Notation), `felderIn(t)`, `bedingungKurz(b)`, Feld `kurz?` je
+  Bedingung (höchstens 40 Zeichen, geht in `texte`). **Noch nicht gesprochen**: „Bedingung: …“ statt „Dafür fehlt: …“ und „Besser ist: …“, weil
+  `tests/stimme-kurse.test.mjs` „Dafür fehlt: “ fest abfragt und jeden gesprochenen Satz in der Sammlung von `tools/stimme.mjs` verlangt (beides Stimm-Agent,
+  Vorschlag unter `wiring`). Tests +3 in tests/kurse-lauf.test.mjs (Weiter wartet, Beenden zählt; Pfeil und Felder; Hilfsfunktionen). Sichttest
+  probe-m und m-griechisches-geschenk, 390/412/1280, hell und dunkel: 162 Ansichten ok, Bilder `/tmp/kurse-sicht/*-geht-weiter.png`.
+  Gate: 1891/1892, der eine Fehler `tests/kg-warnung.test.mjs` (Zeit 365 ms unter Last, fremde Datei) einzeln 5/5 grün; `check` in Ordnung.
+
 ## Nächster Schritt
 
-ku-index1 fertig, ready 679e748f (Satzanfang als Info mit Schwelle, Index mit 14 Kursen). Nächster Punkt: ku-bilanz1 (Bilanz der ganzen Schlagfolge auf der Karte „Chance“;
-zuerst Ort des Textes finden – liegt er in einer fremden Datei, nur Ort und Vorschlag hier nennen). Danach Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
+ku-bilanz1 als Ort und Vorschlag übergeben (fremde Dateien). ku-sicht1 (1)+(2) stumm fertig. Sobald der Stimm-Agent `tools/stimme.mjs` erweitert hat
+(siehe `wiring`): in `uebe` Überschrift `SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)` und nach dem besseren Zug `say('Besser ist: '+Ku.zugWorte(…)+'.')`.
+Bis dahin: ku-sicht1 (3) Tafel-Kopf „Punkte für Weiß/Schwarz“, Zeile antippen → Pfeile, Kurstitel bei 390 zweizeilig; danach KU.5, KU.6, Rest KU.7b.

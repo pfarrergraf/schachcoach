@@ -99,10 +99,12 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
 
 // Übung „Geht das hier?“ eines Musterkurses M (KU.7b) über L = Ku.mischung(M, n, zufall, vorn). Je Stelle erst Ja/Nein (das Brett nimmt noch keinen Zug),
 // dann der Zug: bei geht der Schlüsselzug m, bei gehtNicht der bessere Zug besser (fehlt er, endet die Stelle nach der Erklärung). gehtNicht: die verletzte
-// Bedingung mit ihren Feldern und Pfeilen, dann warum zur Widerlegung (m und folge, rote Pfeile); geht: nach dem Zug warum mit der folge. Falsche Züge wie
+// Bedingung mit ihren Feldern und Pfeilen, dann warum mit den Feldern, die es nennt (Ku.felderIn), dann die Widerlegung (m und folge, rote Pfeile); nach dem
+// besseren Zug dieser mit grünem Pfeil. geht: nach dem Zug warum mit der folge. Danach „Weiter“ zur nächsten Stelle. Falsche Züge wie
 // an einer Frage des Films: sonst, nach zwei Fehlversuchen der Tipp (Startfeld markiert), nach dem dritten oder mit „Lösung“ die Lösung. Bewertungsleiste aus,
 // keine Notation. ctx.muster?(e) je Stelle; „Beenden“ hört auf. Liefert {fertig, stellen:[{id, muster, geht, jaNein, zug, erst}]}
 // (zug = richtiger Zug ohne Hilfe, null ohne Zugfrage; erst = Ja/Nein richtig und Zug ohne Hilfe, für Ln.kursMuster).
+export const WEITER_MS=6e5;
 export async function uebe(ctx,M,L,{warte=ms=>new Promise(r=>setTimeout(r,ms))}={}){const{B,say,acts,line,tick,alive,talk,hush,quiet}=ctx,R=[],name=String(M.titel||'').replace(/^Probe:\s*/,'');
  let weck=()=>{},aus=false;const warten=()=>new Promise(r=>weck=r),halt=[SAETZE.beenden,()=>{aus=true;hush();B.can=null;weck('aus')}],klein=l=>Object.assign(l,{art:'klein'});
  const lese=(t,nach=1000)=>{const t0=Date.now();return Promise.race([warten(),(async()=>{await quiet();const d=Date.now()-t0;if(d<t.length*25)await warte(Math.max(1800,t.length*62)-d);await warte(nach)})()])};
@@ -123,13 +125,18 @@ export async function uebe(ctx,M,L,{warte=ms=>new Promise(r=>setTimeout(r,ms))}=
   if(S.geht)say(jaNein?SAETZE.gehtJa:SAETZE.gehtDoch,jaNein?'good':'trap');
   else{say(jaNein?SAETZE.nichtJa:SAETZE.nichtDoch,jaNein?'good':'trap');const b=S.bedingung;
    if(b){const t=SAETZE.fehlt.replace('{t}',b.text),f=b.f?.trim().split(/\s+/)||[],p=b.a?.trim().split(/\s+/).map(q=>[q.slice(0,2),q.slice(2,4),'#15781b'])||[];
-    say(t,'stat');if(f.length)B.hint(f);if(p.length)B.arrows(p);if(await lese(t)=='aus')break}
-   if(S.warum){say(S.warum,'trap');await vorspielen(S,[S.m,...S.folge||[]],'#d62b1f');if(aus||await lese(S.warum,800)=='aus')break}}
+    say(t,'stat');if(f.length)B.hint(f);if(p.length)B.arrows(p);if(await lese(t,400)=='aus')break}
+   // warum an dieser Stellung zuerst mit den Feldern, die es nennt, dann die Widerlegung
+   if(S.warum){const fw=Ku.felderIn(S.warum);B.set(S.fen,{side:S.seite});say(S.warum,'trap');if(fw.length)B.hint(fw);if(await Promise.race([warten(),warte(1500)])=='aus')break;
+    await vorspielen(S,[S.m,...S.folge||[]],'#d62b1f');if(aus||await lese(S.warum,800)=='aus')break}}
   let r=null;
   if(ziel){say(S.geht?SAETZE.spielZug:SAETZE.stattdessen,'stat');r=await zug(S,ziel);if(r===null)break;
    if(S.geht){if(S.warum)say(S.warum,'good');await vorspielen(S,[S.m,...S.folge||[]],'#15781b');if(aus||await lese(S.warum||'',1200)=='aus')break}
-   else{await vorspielen(S,[ziel],'#15781b');if(aus||await Promise.race([warten(),warte(1600)])=='aus')break}}
-  const e={id:S.id,muster:S.muster??M.id,geht:S.geht,jaNein,zug:ziel?r:null,erst:jaNein&&r!==false};R.push(e);ctx.muster?.(e)}
+   else{const z=mache(new Chess(S.fen),ziel);B.set(S.fen,{side:S.seite});B.arrows([[z.from,z.to,'#15781b']]);if(await Promise.race([warten(),warte(1200)])=='aus')break;
+    await vorspielen(S,[ziel],'#15781b');if(aus)break}}
+  const e={id:S.id,muster:S.muster??M.id,geht:S.geht,jaNein,zug:ziel?r:null,erst:jaNein&&r!==false};R.push(e);ctx.muster?.(e);
+  // nach der Antwort bleibt die Stelle stehen, bis „Weiter“ (oder „Beenden“); WEITER_MS nur als Rückfall
+  if(!aus){acts(klein([['Weiter',()=>weck('weiter'),1],halt]));if(await Promise.race([warten(),warte(WEITER_MS)])=='aus')break;acts(klein([halt]))}}
  hush();ctx.bar?.(1);return{fertig:!aus,stellen:R}}
 
 // Übung nach dem Film (u aus K.ueben): Ende einer Übung als reine Funktion. c = Partie nach dem Zug m, n = eigene Züge bisher, cp = Bewertung aus Sicht von Weiß
