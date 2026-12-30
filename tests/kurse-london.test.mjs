@@ -49,9 +49,9 @@ test('e-london: mit allen richtigen Antworten läuft der Film bis zum Ende',asyn
  assert.equal(r.fertig,true);assert.ok(r.fragen.every(f=>f.erst&&f.geloest))});
 
 // KB.2 Nachtrag: Fallen, Muster, Abweichungen, Vertiefung, Merkspruch, Kurzfassung, Übungen
-test('e-london: Nachtrag vollständig, nur die nicht erfasste Fallen-Häufigkeit bleibt als Hinweis',()=>{
+test('e-london: Nachtrag vollständig, beide Fallen mit Häufigkeit aus kurse/stufen.json, kein Hinweis',()=>{
  const S=lies('kurse/stufen.json'),sprueche=lies('kurse/merksprueche.json');
- assert.deepEqual(Ku.hinweise(K,{sprueche,stufen:S}),['Falle „Der vergiftete Läufer“ ohne haeufig']);
+ assert.deepEqual(Ku.hinweise(K,{sprueche,stufen:S}),[]);assert.deepEqual(Ku.pruefe(K),[]);
  assert.equal(sprueche['e-london'].fuer,'e-london');assert.equal(Ku.merkspruch(K,sprueche),sprueche['e-london'].text);
  const Fa=K.teile.filter(T=>T.art=='falle');assert.deepEqual(Fa.map(T=>T.fuer).sort(),['b','w']);
  for(const T of Fa){assert.equal(typeof T.gesund,'boolean');assert.ok(T.verteidigung?.s&&T.verteidigung?.t)}

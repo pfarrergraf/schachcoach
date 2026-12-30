@@ -76,13 +76,13 @@
    {"q":"Der Bauer auf b7 ist ungedeckt, und deine Dame hat freie Bahn. Wohin stellst du sie?","m":"Qb3","t":"Die Dame geht nach b3 und greift den Bauern auf b7 an. Das ist die Idee gegen den frühen Läufer auf f5.","h":"Deine Dame will auf die Diagonale zu b7.","ok":{"Nc3":"Auch gut. Die Dame kommt dann einen Zug später nach b3."},"sonst":"Das geht auch. Die schärfste Idee ist aber die Dame nach b3 gegen den Bauern auf b7.","hk":"B","a":"b3b7","f":"b7"},
    ["Nc6 Nc3","Schwarz lässt den Bauern stehen. Schlägst du auf b7, springt sein Springer nach b4 und droht eine Gabel auf c2. Darum bringst du erst deinen Springer nach c3.",{"h":"EE","a":"c6b4r"}]
   ]},
-  {"k":"Der vergiftete Läufer", "art":"falle", "fuer":"b", "gesund":true, "s":"d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 c3 Qb6 Qb3 c4 Qc2", "verteidigung":{"s":"Qc1","t":"Richtig ist der Rückzug der Dame nach c1. Dort deckt sie den Bauern auf b2, und die Stellung bleibt ungefähr ausgeglichen."}, "z": [
+  {"k":"Der vergiftete Läufer", "art":"falle", "fuer":"b", "gesund":true, "haeufig":{"n":20,"stufe":"2200"}, "s":"d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 c3 Qb6 Qb3 c4 Qc2", "verteidigung":{"s":"Qc1","t":"Richtig ist der Rückzug der Dame nach c1. Dort deckt sie den Bauern auf b2, und die Stellung bleibt ungefähr ausgeglichen."}, "z": [
    ["","Spielst du nach dem Springer auf c6 zuerst den Bauern nach c3, kann die Dame nach b6 kommen. Deine Dame deckt b2, und Schwarz jagt sie mit dem Bauern c4 nach c2.",{"f":"b2"}],
    ["Bf5","Jetzt kommt der Köder. Der schwarze Läufer stellt sich nach f5 und greift deine Dame an.",{"h":"B","a":"f5c2r"}],
    ["Qxf5","Du schlägst den Läufer. Das ist der Fehler.",{"h":"B","m":"??"}],
    ["Qxb2","Die schwarze Dame schlägt auf b2. Sie greift deinen Turm auf a1 an, und den kannst du nicht mehr retten.",{"h":"E","a":"b2a1r","f":"a1"}],
    ["Be2 e6 Qh3 Qxa1","Schwarz vertreibt erst deine Dame und schlägt dann den Turm. Für einen Läufer hast du einen Turm verloren.",{"h":"EEEE"}],
-   "Wie oft Spieler deiner Stufe hier schlagen, ist in den Daten nicht erfasst. Merk dir: Bevor du ein Geschenk nimmst, schau, was danach auf b2 hängt."
+   "Online zwischen 2100 und 2400 stand das Brett nur 20 Mal so. Ab 2500 kam sie viel öfter vor, und dort ging die Dame fast immer nach c1. Wie oft Spieler deiner Stufe hier schlagen, ist in den Daten nicht erfasst. Merk dir: Bevor du ein Geschenk nimmst, schau, was danach auf b2 hängt."
   ]},
   {"k":"Das Zentrum hält", "z": [
    ["cxd4","Schwarz tauscht auf d4.",{"h":"B"}],
