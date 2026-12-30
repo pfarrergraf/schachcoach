@@ -288,7 +288,26 @@ bitten, die Zeitgrenze lastfester zu machen (be.test.mjs gehört nicht ke).
 
 ## Nächster Schritt
 
-Neue Lesebefunde in /mnt/c/ai/Schachcoach/handoff/answers/ke.md gehen vor. Am Rundenanfang prüfen, ob kurse/plan/endspiele.json für n-turm-spiess und n-turm-bauer bisMatt hat (dann MUSS 2 Aufbau „Bis zum Matt“). Sonst Rang 44 n-damentausch-freibauer (gewinn, folge 7, bisMatt 14, Ablage über serieDatei prüfen), genau eine Scheibe, Maßstab n-zwei-gegen-einen und n-dame-dauerschach (Builder /tmp/ke-r66/bauen.mjs, Sichtprüfung /tmp/ke-r64/sicht-endspiel.mjs mit KURS=… PORT=8995; /tmp kann geleert sein). Antworttexte auf Frage 1 mit Muster höchstens etwa 115 Zeichen, sonst verdeckt die Knopfzeile die Musterblase.
+Neue Lesebefunde in /mnt/c/ai/Schachcoach/handoff/answers/ke.md gehen vor. Am Rundenanfang prüfen, ob kurse/plan/endspiele.json für n-turm-spiess und n-turm-bauer bisMatt hat (dann MUSS 2 Aufbau „Bis zum Matt“). Sonst die übersprungenen Ränge mit Folge und passender Ablage nach Rang: 30 n-philidor-von-hinten (remis), dann 31 n-turm-seitenschach (remis), 33 n-verbundene-freibauern, 34 n-getrennte-freibauern, danach 45. Genau eine Scheibe; Maßstab für Remiskurse n-dame-dauerschach (/tmp/ke-r66/bauen.mjs), für Gewinnkurse mit Bis zum Matt n-damentausch-freibauer (/tmp/ke-r67/bauen.mjs); Sichtprüfung KURS=… PORT=8995 node /tmp/ke-r64/sicht-endspiel.mjs (/tmp kann geleert sein). Antworttexte an Fragen mit Muster höchstens etwa 115 Zeichen.
+
+## Runde 67 · n-damentausch-freibauer (Rang 44) (30.12., Konto c1)
+
+- Rundenanfang: main (dd594fa6) per Fast-forward geholt. n-turm-spiess/n-turm-bauer: Plan hat weiter kein bisMatt, MUSS 2 (Aufbau) wartet weiter auf KN/KU.
+- Ablage n-damentausch-freibauer.a54a6181.json passt genau zum Planeintrag (folge 7, bisMatt 14, 202 Stellungen, Baum 183 Stellungen, 166 davon mit Dame → Übung ziel matt).
+- Absicht des Schülers (Weiß): Am Start steht Weiß im Schach (Dame d8 über e7), beide Damen greifen sich an. Nur der Tausch auf d8 mit Schach gewinnt, jeder andere Zug verliert die Dame auf d1. Die eigentliche Lehre danach: Nur der König nach f7 gewinnt, weil er e7 und e8 bewacht (d7 bewacht der Bauer); dann läuft der Bauer durch.
+- Hoffnung des Gegners (Schwarz): Weiß blockt das Schach mit e7 (dann Dame schlägt d1), oder schiebt nach dem Tausch zu früh e7+ (König e8, Deckung von e6 ist Patt), oder lässt den schwarzen König auf e7/e8 vor den Bauern.
+- Vorbeugung (Lehre n-turm-abtausch): Hier gewinnt am Start nur der Tausch (Ablage: alle anderen Züge verlieren), es gibt kein übersehenes schnelleres Matt; dtm 21 ist genau folge + bisMatt.
+- Fragen (Ablage): Start nur Tausch auf d8 mit Schach (w e7 → Dame schlägt d1, alle Königszüge verlieren ebenso die Dame); nach dem Rückschlag nur König nach f7 (w e7+ → König e8, Deckung von e6 ist Patt, sonst Kxe7; übrige Königszüge remis, Schwarz kommt nach e7/e8). Keine Frage nach c7 oder an der Umwandlung, dort gewinnen sieben Königszüge bzw. auch der Turm.
+- Umgesetzt: kurse/n-damentausch-freibauer.json + .wert.json (23 Werte aus der Ablage, Baum 183 Stellungen), fünf Teile, 14 Schritte, zwei Fragen (Muster m-freibauer an Frage 2, Antwort 96 Zeichen), Kurzfassung [1,2,3,4], „Bis zum Matt“ (stufe 2000) mit zwei Zugschritten und Schlusssatz, Übung ziel matt. kurs-pruef gut, nur Merkspruch offen. IDS und zwei Tests in tests/kurse-serie-b.test.mjs (Brett: Schach am Start, Damenverlust auf d1, f7 bewacht e7/e8, Patt nach e7+ Ke8 Ke6, Umwandlung, Übung bis Matt; Ablage: je ein Gewinnzug, dtm Start = Folge + Bis zum Matt, Fehler, Herkunft, Baum).
+- Sichtprüfung 390×800 hell/dunkel auf Port 8995 (/tmp/ke-r64/sicht-endspiel.mjs): 22 Bilder, „alles sichtbar“, Musterblase nach Frage 2 sichtbar (/tmp/ke-r67/sicht.log).
+- Spur-Gate: node --test tests/*.test.mjs 2205 Tests, 2204 bestanden, 0 Fehler, 1 Skip (/tmp/ke-r67/gate.log); node tools/check.mjs grün (144 Lektionen, drei alte Hinweise). Keine Shared Files, keine Live-Aufrufe.
+- Nachbesserung (Folgecommit): Satz nach dem Ausweichen hieß „Schwarz muss nach c7 ausweichen.“, Schwarz darf aber auch nach c8 (Ablage: beide verlieren). Neu: „Schwarz weicht nach c7 aus. Auch über c8 käme sein König nicht mehr vor den Bauern.“ Gate danach erneut: 2205 Tests, 0 Fehler, 1 Skip; check grün (/tmp/ke-r67/gate2.log).
+- Befund für die Reihenfolge: Rang 30 n-philidor-von-hinten, 31 n-turm-seitenschach, 33 n-verbundene-freibauern, 34 n-getrennte-freibauern haben inzwischen Folge und passende Ablage, aber noch keinen Kurs (auf keinem Zweig, in TASKS.md keiner anderen Spur zugeordnet). Die Folgen kamen erst am 30.12. zwischen 17:45 und 20:37 von kn (716c975b, 0ed659f9, 7d955895, 3c7f4fc5), deshalb haben frühere Runden sie übersprungen. Sie gehen vor Rang 45.
+
+### Sprüche · Runde 67
+
+n-damentausch-freibauer: Sachkern: Ist das Bauernendspiel nach dem Damentausch gewonnen, tausche (hier zugleich die Abwehr des Schachs); danach geht der König neben den Bauern nach vorn und bewacht dessen Felder, erst dann läuft der Bauer. Vorschlag: Erst tauschen, dann der König vor, dann der Bauer.
+
 
 ## Runde 66 · n-dame-dauerschach (Rang 43) (30.12., Konto c3)
 
