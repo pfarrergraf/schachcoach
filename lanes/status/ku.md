@@ -194,9 +194,17 @@ Stand 30.12.2026 (Konto c1).
   Gate: 1891/1892, der eine Fehler `tests/kg-warnung.test.mjs` (Zeit 365 ms unter Last, fremde Datei) einzeln 5/5 grün; `check` in Ordnung.
 - KU.6: `kurse.js` importiert jetzt `segments`, `moveParts`, `norm` aus `voice.js` (für `stimmLuecken`); kein Zyklus, `app.js` lädt `voice.js` ohnehin, in Node unschädlich (Audio abgefragt). Benennt der Stimm-Agent diese drei um, muss `stimmLuecken` mit.
 
+- **KU.7b (1) Verweis „Das kennst du aus …“** (`81938fe7`): `kurse.js` `verweisAm(K, P, n, index, namen)` (muster des Teils an jedem seiner Bilder und
+  des Schritts; Link nur, wenn der Kurs in `kurse/index.json` steht, sonst Text mit dem Namen aus `kurse/plan/muster.json`/`eroeffnungen.json` über `planNamen`;
+  ohne Namen kein Verweis; `K.muster` bleibt Kursangabe). `kurse-lauf.js` spricht `SAETZE.kennst` einmal je Teil, nie an einer Frage, und zeigt solange den Knopf
+  `SAETZE.zumKurs` → `ctx.verweis(id, nr)`. `app.js` lädt Index und Plannamen nur bei Verweisen; `kursStart(id, ab, zu)` bietet am Ende des Musterkurses
+  „Zurück zu „…““ (Hauptknopf) an dieselbe Stelle. Tests +3 in tests/kurse-lauf.test.mjs. Browserprobe 390 und 1280 auf 8990 (Skript /tmp/ku-probe/verweis.mjs):
+  e-london Schritt 32 → Satz und Knopf sichtbar → Sprung in m-griechisches-geschenk → Schlusswahl mit „Zurück zu …“ → wieder bei Schritt 32, keine Konsolenfehler.
+  Gate 1928/1928, `check` in Ordnung. Neue Sätze `kennst`, `zumKurs` unter `wiring` für den Stimm-Agenten.
+
 ## Nächster Schritt
 
-Wenn `grep "bedingungKurz\|besser" tools/stimme.mjs` trifft: in `uebe` Überschrift `SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)` und nach dem besseren Zug
-`SAETZE.besser` mit `Ku.zugWorte(…)`. Sonst Rest KU.7b: (1) Verweis „Das kennst du aus …“ im Abspieler (`b.muster` aus `bilder()`, Link nur über `Ku.inKurse`, wenn der
-Musterkurs existiert, sonst Text; Sprung in den Musterkurs und zurück an dieselbe Stelle), dann (2) Kennzeichen einer Falle (`b.falle`: wer stellt sie, gesund oder nicht).
-(3) Merkspruch auf der Karte ist erledigt (`2bc8f7cd`). Neue gesprochene Sätze nur als `SAETZE`-Vorlage und unter `wiring` für den Stimm-Agenten.
+Wenn `grep "bedingungKurz\|SAETZE.besser\|KURS.besser" tools/stimme.mjs` trifft: in `uebe` Überschrift `SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)` und nach dem
+besseren Zug `SAETZE.besser` mit `Ku.zugWorte(…)`. Sonst Rest KU.7b (2): Kennzeichen einer Falle im Abspieler aus `b.falle` (`fuer`: wer stellt sie, `gesund`: ist der Köderzug
+gesund oder nicht; Satz als `SAETZE`-Vorlage, einmal je Teil wie `kennst`, nicht an einer Frage), Test in tests/kurse-lauf.test.mjs (probe-e hat eine Falle), dann KU.7 in
+TASKS.md abhaken. Optional danach: im Musterkurs die Eröffnungen aus `in` als Link/Text (`Ku.inKurse`, Namen über `planNamen`) zeigen.
