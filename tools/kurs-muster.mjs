@@ -566,6 +566,15 @@ export function hebellinie(c, zug) {
   return out;
 }
 
+// Zwischenzug: Der Gegner hat eben auf X geschlagen, die Rücknahme auf X wäre legal. Stattdessen kommt
+// ein anderer Zug mit Schach oder mit Angriff auf ein lohnendes Ziel. Braucht die Zugfolge im Verlauf; liefert X oder null.
+export function zwischenzug(c, zug) {
+  const h = c.history({verbose:true}), vor = h.at(-2);
+  if (!vor?.captured || h.at(-1)?.san !== zug.san || zug.to === vor.to) return null;
+  const rueck = new Chess(h.at(-1).before).moves({verbose:true}).some(m => m.to === vor.to);
+  return rueck && (c.inCheck() || ziele(c, zug).length > 0) ? vor.to : null;
+}
+
 // f7/f2: Schlag auf das Feld neben dem König der Grundstellung; deckung = andere Verteidiger als der König.
 const f7f2 = (c, zug) => !!zug.captured && zug.to === (zug.color === 'w' ? 'f7' : 'f2');
 const f7deckung = (c, zug) => c.attackers(zug.to, c.turn()).filter(q => c.get(q).type !== 'k');
@@ -625,6 +634,18 @@ export const MUSTER3 = {
       // Die Linie öffnet sich, aber der Gegner schlägt den Hebelbauern mit Vorteil.
       ruecknahme: {
         brett: (c, zug) => hebel(c, zug) && hebellinie(c, zug).length > 0,
+        antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] === zug.to,
+      },
+    },
+  },
+  'm-zwischenzug': {
+    motiv: (c, zug) => !!zwischenzug(c, zug),
+    fehlt: {
+      // Kein Schach: Die Drohung des Gegners kommt zuerst, seine beste Antwort ist ein Schach oder Matt.
+      tempo: {brett: c => !c.inCheck(), antwort: san => /[+#]$/.test(san)},
+      // Der Zwischenzug zwingt, aber sein Stein wird geschlagen: Das Material kommt nicht zurück.
+      rueckkehr: {
+        brett: (c, zug) => !!zwischenzug(c, zug),
         antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] === zug.to,
       },
     },
@@ -734,6 +755,21 @@ export const STELLEN3 = [
   {muster:'m-bauernhebel', id:'hebel-caro-vorstoss-bh6', bis:2, ja:'hebel-caro-vorstoss', fehlt:'oeffnung', i:6, ersatz:'Bh6',
     warum:'Der Läufer steht auf h6 statt auf e3. Durch das geräumte Feld sieht keine weiße Figur. Der Bauer auf g7 schlägt den Läufer.',
     vergleich:'Weißer Läufer h6 statt e3'},
+  {muster:'m-zwischenzug', id:'zwischen-slawisch', bis:3, aus:'e-slawisch',
+    s:'d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 e6 Bf4 Bb4 Rc1 O-O e3 Bxc3+ bxc3 Bd7 Ne5 a6 Be2 Bb5 c4 dxc4 Nxc4 Nbd7 O-O Rc8 Qd2 Ne4 Qb2 Bxc4 Rxc4 Rxc4 Bxc4 Qb6 Bb3 Rc8 Rc1 Qxb3', m:'Rxc8+',
+    warum:'Die schwarze Dame hat den Läufer auf b3 geschlagen. Weiß schlägt zuerst den Turm auf c8 mit Schach. Der Springer stellt sich dazwischen. Danach schlägt die weiße Dame auf b3 zurück.'},
+  {muster:'m-zwischenzug', id:'zwischen-caro-vorstoss', bis:3, aus:'e-caro-vorstoss',
+    s:'e4 c6 d4 d5 e5 Bf5 c4 e6 Nc3 Ne7 Nf3 Nd7 h3 Bg6 cxd5 Nxd5 Bd3 Qa5 Bxg6 hxg6 Bd2 Qa6 Qe2 Qxe2+ Kxe2 Ne7 a4 c5 Rac1 a6 Ne4 Nc6 Rxc5', m:'Nxd4+',
+    warum:'Der weiße Turm hat den Bauern auf c5 geschlagen. Schwarz schlägt zuerst den Bauern auf d4 mit Schach. Weiß nimmt den Springer. Danach schlägt der andere Springer den Turm auf c5.'},
+  {muster:'m-zwischenzug', id:'zwischen-caro-kann', bis:3, aus:'e-caro-kann',
+    s:'e4 c6 d4 d5 exd5 cxd5 Bd3 Nf6 h3 Nc6 c3 e5 dxe5 Nxe5 Qe2 Ne4 Bb5+ Bd7 Nf3 Ng6 Be3 Bd6 Nbd2 O-O Bxd7 Qxd7 Rd1 Rfe8 Nxe4 Rxe4 Ng5 Nf4 Bxf4', m:'Rxe2+',
+    warum:'Der weiße Läufer hat den Springer auf f4 geschlagen. Schwarz schlägt zuerst die Dame auf e2 mit Schach. Der König nimmt zurück. Danach schlägt der Läufer auf f4 zurück.'},
+  {muster:'m-zwischenzug', id:'zwischen-slawisch-ke7', ja:'zwischen-slawisch', fehlt:'tempo', i:13, ersatz:'Ke7',
+    warum:'Der schwarze König steht auf e7 statt auf g8. Der Turmschlag auf c8 ist kein Schach. Die schwarze Dame setzt auf d1 matt.',
+    vergleich:'Schwarzer König e7 statt g8; Schwarz rochiert nicht'},
+  {muster:'m-zwischenzug', id:'zwischen-caro-vorstoss-be3', bis:2, ja:'zwischen-caro-vorstoss', fehlt:'rueckkehr', i:20, ersatz:'Be3',
+    warum:'Der weiße Läufer steht auf e3 statt auf d2. Er deckt den Bauern auf d4. Nach dem Schach schlägt der Läufer den Springer. Schwarz hat für den Springer nur einen Bauern bekommen.',
+    vergleich:'Weißer Läufer e3 statt d2'},
   {muster:'m-f7-f2', id:'f7-laeuferspiel', aus:'e-laeuferspiel', s:'e4 e5 Bc4 Nc6 Qh5 Nf6', m:'Qxf7#',
     warum:'Den Bauern auf f7 deckt nur der König. Der Läufer auf c4 stützt die Dame. Sie schlägt auf f7 und setzt matt.'},
   {muster:'m-f7-f2', id:'f7-philidor-legall', aus:'e-philidor', s:'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1', m:'Bxf7+',
