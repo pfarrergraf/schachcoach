@@ -881,7 +881,7 @@ Nicht: Dateien von st, `folgen.js`, `zeigen.js`, `board.js` (nur lesen und benut
 - [x] KU.2 Abspieler `kurse-lauf.js`: Film läuft wie „Zeig mir“ (Pfeile, Felder, Zeichen, Leiste, Zurück/Pause/Vor); an einer Frage hält er an, der Lernende zieht auf dem
   Brett; richtige Antwort, gleich gute (`ok`), bekannte falsche (`w`: Grund, Widerlegung wird vorgespielt, dann zurück zur Frage) und jeder andere Zug (`sonst`) werden erklärt;
   nach zwei Fehlversuchen Tipp, dann Auflösung. Jederzeit „Ab hier selbst spielen“: gegen `baum`, sonst Stockfish, mit Rückweg in den Film an dieselbe Stelle. Tests mit gedachtem `ctx`.
-- [ ] KU.3 Einbau: Eintrag „Meisterkurse“ (Liste aus `kurse/index.json`, Eröffnungen und Endspiele getrennt, Stand je Kurs), Start eines Kurses, fester Link
+- [x] KU.3 Einbau: Eintrag „Meisterkurse“ (Liste aus `kurse/index.json`, Eröffnungen und Endspiele getrennt, Stand je Kurs), Start eines Kurses, fester Link
   `#kurs=<id>&zug=<nr>` (öffnet die App genau an der Stelle, auch beim ersten Besuch und bei schon offener App), Knopf „Link zu dieser Stelle“ (kopiert). Vorhandene
   Endspiele aus `endspiele.js` erscheinen in derselben Liste und werden nicht doppelt gebaut.
 - [x] KU.4 Wiederholung: Fragen mit `karte:true` werden Karten in `lernen.js` (Kennung stabil, gleiche Stellung nie doppelt mit vorhandenen Zugkarten); falsche Antworten kommen früher wieder.

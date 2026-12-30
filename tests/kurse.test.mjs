@@ -124,3 +124,20 @@ test('Index: jeder Eintrag hat eine gültige Datei',()=>{const p=new URL('../kur
    assert.deepEqual(Ku.hinweise(K,{sprueche:kann('merksprueche.json'),stufen:kann('stufen.json'),kurse,eroeffnungen:Ku.eroeffnungen(kann('plan/eroeffnungen.json'),lies('linien.json'))}),[],e.id)}
   // stufe und merkspruch (seit 30.12.) wie im Kurs; ältere Indexe ohne die Felder gehen weiter
   if('stufe' in e)assert.equal(e.stufe,K.stufe,e.id);if('merkspruch' in e)assert.equal(e.merkspruch,Ku.merkspruch(K,lies('kurse/merksprueche.json')),e.id)}});
+
+// KU.3: Liste „Meisterkurse“ aus kurse/index.json, alte Endspiele aus endspiele.js ohne Doppel
+test('Liste: Gruppen nach Art und Rang, ersetzte Endspiele fallen weg',()=>{const E=[{id:'a',titel:'A',text:'a'},{id:'b',titel:'B',text:'b'},{id:'c',titel:'C',text:'c'}];
+ const I=[{id:'n-y',art:'endspiel',rang:5,titel:'Y',vorhanden:'b'},{id:'n-x',art:'endspiel',rang:2,titel:'X'},{id:'e-z',art:'eroeffnung',rang:1,titel:'Z'},{id:'m-q',art:'muster',rang:3,titel:'Q'},{id:'k-w',art:'kinder',rang:1,titel:'W'}];
+ const L=Ku.liste(I,E),g=a=>L.find(x=>x.art==a);
+ assert.deepEqual(L.map(x=>x.art),['eroeffnung','endspiel','muster','kinder'],'feste Reihenfolge, unbekannte Art geht nicht verloren');
+ assert.deepEqual(g('endspiel').eintraege.map(e=>e.id??e.alt),['n-x','n-y',0,2],'Kurse nach Rang, dann die Endspiele ohne Kurs');
+ for(const x of E.filter(x=>x.id!='b'))assert.equal(L.flatMap(g=>g.eintraege).filter(e=>e.titel==x.titel).length,1,'jedes Endspiel genau einmal');
+ assert.equal(g('endspiel').eintraege.find(e=>e.alt===0).kurz,'a');
+ const leer=Ku.liste([],E);assert.deepEqual(leer.map(x=>x.art),['endspiel']);assert.equal(leer[0].eintraege.length,E.length,'leerer Index: nur Endspiele');
+ assert.deepEqual(Ku.liste(null,[]),[]);assert.deepEqual(Ku.liste([{titel:'ohne id'}],[]),[])});
+
+test('Index-Eintrag: Schritte und ersetzte Übung',()=>{const e=Ku.eintrag(N,'entwurf',{},'turm');assert.equal(e.schritte,Ku.anzahl(N));assert.equal(e.vorhanden,'turm');
+ assert.equal('vorhanden' in Ku.eintrag(N,'entwurf',{}),false);
+ // jede Kennung in vorhanden gibt es in endspiele.js
+ const p=new URL('../kurse/plan/endspiele.json',import.meta.url);if(!fs.existsSync(p))return;
+ return import('../endspiele.js').then(({ENDSPIELE})=>{const ids=new Set(ENDSPIELE.map(e=>e.id));for(const k of JSON.parse(fs.readFileSync(p,'utf8')))if(k.vorhanden)assert.ok(ids.has(k.vorhanden),k.id+' → '+k.vorhanden)})});
