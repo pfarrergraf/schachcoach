@@ -532,9 +532,20 @@ Falle stellen ersetzt durch 6.Lxc4? bxc4, sechs Abzweigungen S1–S3/W1–W3, da
 - „Der Bauer auf d7 fällt“: 19.Sf3 Le4 20.Dxc3 Sbd5 | 21.Dc4 … 24.Dxb4 Dxd7 (E) | Bilanz-Satz (Weiß einen Bauern mehr, Figuren gleich, d4 allein, +0,05) | 25.Ta1 … 30.Se5 Td8 (E, ein Schritt, +0,10; Plan: Sf5, dann greifen Springer und Turm d4 an).
 - „Was du mitnimmst“ (6 Sätze). Test: neuer Test R4 (Fragen, Matt, Bilanzen, Material, Länge = Hauptfolge), UNFERTIG.fehler leer; alter Endtest sucht jetzt N7b6.
 - `kurs-pruef`: gut (54 Schritte, 10 Fragen), nur die sechs Hinweise. Spur-Gate grün (2149 pass, check ok).
-**Nächster Schritt**: e-slawisch R5 – Vertiefungen A–D, Falle meiden, Tafeln laut „KB.5 Schritt 5“ (A „Der Springer nach c3 zuerst“ mit Tafel 1 `stat`; B „Weiß tauscht auf d5“; C „Weiß spielt e3“
-mit Partie Carlsen–Firouzja in `quellen`; D „Weiß spielt a4“; Falle meiden 3.Sc3 Lf5? 4.Db3 mit `haeufig` n 5718 und Tafel 2). Werte Tiefe 24 (`node /tmp/kbdr/ln.mjs 24 3 "<Zeile>"`),
-dann `kurs-pruef e-slawisch --wert`, UNFERTIG.hinweise entsprechend kürzen (stat, Partie, „keine Falle, in die …“). Danach R6–R8 Abzweigungen, R9 Übungen/Kurzfassung/Sicht/ready.
+**e-slawisch R5 fertig (30.12.)**: Vertiefungen A–D, Falle meiden, zwei Tafeln. Werte Tiefe 24 (Sicht Weiß), Ausgaben /tmp/kbsl/r5a.out, r5b.out, r5c.out; Daten human.json mit /tmp/kbsl/hd.mjs.
+- Reihenfolge: Teil 2 „Die Antwort auf das Damengambit“ → B „Weiß tauscht auf d5“ → C „Weiß spielt e3“ → Teile 3, 4 → A „Der Springer nach c3 zuerst“ → D „Weiß spielt a4“ → Falle „Die Dame greift b7 an“ → Teil 5 …
+- B (Plan-Folge ganz, B): q 3…cxd5 (w Dxd5 4.Sc3 +1,74), q 4…Sf6 (ok e6 +0,29; w Lf5 5.Db3 +0,75, greift b7 und d5 an), Ende nach 9.bxc3 +0,24 (c3 allein auf halboffener c-Linie, a2 isoliert; Plan Lb5-Tausch, Da5).
+- C: der Plan-Folge gefolgt (3…Sf6 4.Sf3), q 4…Lf5 (+0,22; ok e6 +0,21, a6 +0,18; w dxc4 5.Lxc4 +0,66; nach 5.Db3 Db6 +0,05 / Dc7 +0,08), Abweichung von Plan-Frage 4 (dort q schon im 3. Zug).
+  Ende nach 9.Lxc4 +0,32. Partie Carlsen–Firouzja (Toronto 2023, Schnellschach, 0-1) als „anderer guter Aufbau“ (Sf6, e6, ohne Lf5), Quelle `carlsen-firouzja`; „Playoff“ nicht genannt (Daten widersprüchlich: turnier Playoff, Broadcast rr7).
+- A: Tafel 1 (Kern, 1400 Sc3 50 %, 2500+ Sf3 48 %/Sc3 30 %), q 3…Sf6 (ok dxc4 +0,11, e6 +0,18; w Lf5 4.Db3 als Lehrstelle zur Falle), 4.Sf3 dxc4 = Hauptweg-Stellung (Test). Sätze: 4.Lg5 dxc4 (−0,12 bis −0,25), 4.e3 Lf5 (+0,25).
+- D (linien slaw-h): q 5…Lf5 (+0,34; ok e6 +0,20; w b5 axb5 cxb5 Sxb5 +1,53, Ta1 greift a7 an). Warum: der Bauer c4 überwacht b3 (Test attackers), nicht „b5 geht nicht“. Ende nach 8…0-0 +0,28, Material gleich.
+- Falle meiden (`fuer:'w'`, im Film, haeufig n 5718 / 0,21 / 1400 aus human.json wie Italienisch): Tafel 2 (1400 Lf5 19 %, 2500+ Sf6 88 %), Ratesatz, 3…Lf5? 4.Db3 Db6 5.Dxb6 axb6 6.cxd5 Sf6 7.dxc6 bxc6
+  (+1,42, Weiß einen Bauern mehr – R1-Notiz „kein Material“ war falsch), Satz Sf6? Dxb7 (+1,43, auch Mehrbauer), Satz 3.Sf3-Fall, „Nur wenige … Dame nach b3“ (human.json 5,8 % von n 1288), gesund. Verteidigung Sf6.
+- Film quer 759,9 s, Tafel 2 im Film bei 137,2 s (≥ 120). `kurs-pruef`: gut (96 Schritte, 15 Fragen), nur Merkspruch, Muster, Falle c4 ohne haeufig.
+- Tests: 3 neue (Vertiefungen/Partie, Fragen der Vertiefungen, Falle Dame b7, Tafeln + Film); `nf6`/`dx` im alten Test auf `b.haupt` beschränkt. Spur-Gate grün (2163 pass, check ok).
+
+**Nächster Schritt**: e-slawisch R6 – Abzweigungen S1 (vorher mit Tiefe 24 verlängern, siehe „Offen für die Bauphase“) und S2 laut Tabelle in „KB.5 Schritt 5“ (`tiefer:true`, `art:'abweichung'`, stufe 1600,
+Herkunft E, keine Zahl ohne Daten; S1 hat 29 % von n 1817). Vorlage: Drache-Abzweigungen und deren Tests. Danach R7 S3, W1; R8 W2, W3; R9 Übungen/Kurzfassung/Sicht 390×800/ready.
 e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort).
 
 **e-beschleunigter-drache R8 fertig (30.12., Commits `c80adf05` und Nachtrag)**: Abzweigungen W2 und W3 (`tiefer`, `art:'abweichung'`, stufe 1600, Herkunft E, keine Zahl). Damit liegen alle sechs Abzweigungen.

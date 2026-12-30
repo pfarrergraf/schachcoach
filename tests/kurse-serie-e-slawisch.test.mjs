@@ -9,11 +9,10 @@ const plan=lies('kurse/plan/eroeffnungen.json').kurse.find(k=>k.id=='e-slawisch'
 const P=Ku.bilder(K),fragen=P.filter(b=>b.frage),haupt=P.filter(b=>b.haupt),T=Ku.texte(K,{sprueche:{}});
 const nach=(fen,z)=>{const c=new Chess(fen);for(const m of z.split(' '))c.move(m);return c};
 
-// R4: Hauptweg ganz (Teile 1 bis 11) mit der Falle, die Schwarz stellt; es fehlen Vertiefungen, Falle meiden, Tafeln, Abzweigungen, Übungen.
+// R5: Hauptweg ganz (Teile 1 bis 11) mit beiden Fallen, Vertiefungen A bis D und zwei Tafeln; es fehlen Abzweigungen und Übungen.
 // Die Falle auf c4 bleibt ohne haeufig: ab dem Bauern nach b5 gibt es keine Stellung mehr in human.json (wiring).
 const UNFERTIG={fehler:[],
- hinweise:['Merkspruch e-slawisch fehlt in kurse/merksprueche.json','keine Falle, in die die Seite des Kurses tappen kann',
-  'kein Verweis auf ein Muster','kein Statistik-Schritt {stat}','keine belegte Partie in quellen','Falle „Der Läufer schlägt auf c4“ ohne haeufig']};
+ hinweise:['Merkspruch e-slawisch fehlt in kurse/merksprueche.json','kein Verweis auf ein Muster','Falle „Der Läufer schlägt auf c4“ ohne haeufig']};
 
 test('e-slawisch: Prüfung mit Werten und Buch, nur die Meldungen des unfertigen Kurses',()=>{
  assert.deepEqual(Ku.pruefe(K,{wert:W,buch}),UNFERTIG.fehler);
@@ -38,13 +37,13 @@ test('e-slawisch: jede Frage aus Sicht von Schwarz, nennt die Lage, Fehlzüge mi
  for(const b of fragen){const gut=W.k[Ku.epd(nach(b.fen,b.frage.m).fen())].cp;
   for(const s of Object.keys(b.frage.ok||{}))assert.ok(W.k[Ku.epd(nach(b.fen,s).fen())].cp-gut<=30,`${b.frage.m}: ok ${s}`)}
  // der Läufer zu früh heraus: nach f5 fehlt die Deckung von b7, nach dem Tausch auf d5 greift die Dame b7 und d5 an
- const nf6=fragen.find(b=>b.frage.m=='Nf6');assert.deepEqual(Object.keys(nf6.frage.w),['Bf5']);
+ const nf6=fragen.find(b=>b.haupt&&b.frage.m=='Nf6');assert.deepEqual(Object.keys(nf6.frage.w),['Bf5']);
  const c=nach(nf6.fen,'Bf5 '+nf6.frage.w.Bf5[1]);
  for(const f of['b7','d5'])assert.ok(c.attackers(f,'w').some(x=>c.get(x).type=='q'),'Dame greift '+f+' an');
  assert.ok(!c.isAttacked('b7','b'),'b7 ungedeckt');
  assert.ok(W.k[Ku.epd(nach(nf6.fen,'Bf5').fen())].cp>=60,'Läufer nach f5: Weiß besser');
  // nach dem Springer nach c3: beide Läuferzüge kosten Zeit oder b7, verlieren aber kein Material (darum kein ?? in den Texten)
- const dx=fragen.find(b=>b.frage.m=='dxc4');assert.deepEqual(Object.keys(dx.frage.w).sort(),['Bf5','Bg4']);
+ const dx=fragen.find(b=>b.haupt&&b.frage.m=='dxc4');assert.deepEqual(Object.keys(dx.frage.w).sort(),['Bf5','Bg4']);
  assert.ok(nach(dx.fen,'Bg4 Ne5').attackers('g4','w').includes('e5'),'Springer greift den Läufer an');
  for(const s of['Bg4','Bf5']){const v=W.k[Ku.epd(nach(dx.fen,s).fen())].cp;assert.ok(v>=30&&v<200,s)}});
 
@@ -144,3 +143,70 @@ test('e-slawisch: Fragen von c3 bis h6, Matt auf h7 widerlegt, Ende mit offener 
  const e=new Chess(ende.fen);assert.ok(e.attackers('f5','b').includes('d6')&&!e.isAttacked('f5','w'),'Springer nach f5');
  const f5=new Chess(ende.fen.replace(' w ',' b '));f5.move('Nf5');assert.deepEqual(f5.attackers('d4','b').sort(),['d8','f5']);
  const letzt=K.teile.at(-1);assert.equal(letzt.k,'Was du mitnimmst');assert.ok(letzt.z.every(z=>typeof z=='string'))});
+
+// R5: Vertiefungen aus plan.abweichungen (A Springer nach c3 zuerst, B Tausch auf d5, C Bauer nach e3) und D Bauer nach a4 (linien.json slaw-h).
+// Werte Tiefe 24 im Statusbericht „KB.5 Schritt 5“; hier nur gegen e-slawisch.wert.json.
+const material=fen=>{const v={p:1,n:3,b:3,r:5,q:9,k:0};let s=0;for(const ch of fen.split(' ')[0])if(v[ch.toLowerCase()]!=null)s+=ch==ch.toUpperCase()?v[ch.toLowerCase()]:-v[ch];return s};
+const weg=T=>{const c=new Chess();for(const m of [...T.s.split(' '),...T.z.flatMap(x=>Array.isArray(x)?x[0].split(' '):Ku.istFrage(x)?[x.m]:[])].filter(Boolean))c.move(m);return c};
+const satz=T=>T.z.filter(x=>typeof x=='string').join(' ');
+test('e-slawisch: Vertiefungen A bis D, Zugumstellung, Folgen aus dem Plan, Partie Carlsen gegen Firouzja',()=>{
+ const V=K.teile.filter(T=>T.tiefer);assert.deepEqual(V.map(T=>T.k),['Weiß tauscht auf d5','Weiß spielt e3','Der Springer nach c3 zuerst','Weiß spielt a4']);
+ for(const T of V){assert.equal(T.art,'abweichung');assert.ok(T.stufe>K.stufe)}
+ const L=x=>Array.isArray(x)?x:x.split(' '),T=k=>K.teile.find(T=>T.k==k),ab=z=>plan.abweichungen.find(a=>a.zug==z),ende=k=>W.k[Ku.epd(P.filter(b=>b.k==k).at(-1).fen)].cp;
+ // B: genau die Folge des Plans
+ const b=ab('cxd5');assert.equal(weg(T('Weiß tauscht auf d5')).history().join(' '),[...L(b.knoten.z),b.zug,...L(b.folge.z)].join(' '));
+ // C: die Folge des Plans; die Frage nach dem Läufer kommt nach dem Springer nach f3
+ const c=ab('e3');assert.equal(weg(T('Weiß spielt e3')).history().join(' '),[...L(c.knoten.z),c.zug,...L(c.folge.z)].join(' '));
+ // A: nach dem Springer nach f3 und dem Schlagen auf c4 dieselbe Stellung wie im Hauptweg
+ const a=ab('Nc3'),A=weg(T('Der Springer nach c3 zuerst'));assert.equal(A.history().join(' '),[...L(a.knoten.z),a.zug,...L(a.folge.z).slice(0,3)].join(' '));
+ const dx=haupt.find(x=>x.zug?.san=='dxc4');assert.equal(Ku.epd(A.fen()),Ku.epd(dx.fen));assert.match(satz(T('Der Springer nach c3 zuerst'))+P.filter(x=>x.k=='Der Springer nach c3 zuerst').map(x=>x.text).join(' '),/genau die Stellung, die du schon kennst/);
+ // D: Bauer nach a4, Läufer nach f5, Springer holt c4 zurück; Material gleich
+ assert.equal(weg(T('Weiß spielt a4')).history().join(' '),plan.hauptfolge.z.split(' ').slice(0,8).join(' ')+' a4 Bf5 Ne5 e6 f3 Bb4 Nxc4 O-O');
+ assert.equal(material(weg(T('Weiß spielt a4')).fen()),0);
+ for(const k of['Weiß tauscht auf d5','Weiß spielt e3','Weiß spielt a4'])assert.ok(Math.abs(ende(k))<60,k);
+ // Partie: Carlsen spielte e3, Firouzja Springer nach f6 und Bauer nach e6 (nicht der Läufer nach f5) und gewann
+ const q=K.quellen.find(q=>q.art=='partie');assert.equal(q.url,plan.partie.adresse);assert.equal(q.zuege,plan.partie.z);assert.equal(q.ergebnis,plan.partie.ergebnis);assert.equal(q.jahr,plan.partie.jahr);
+ assert.ok(q.zuege.startsWith('d4 d5 c4 c6 e3 Nf6 Nc3 e6'));assert.ok(!q.zuege.split(' ').slice(0,20).includes('Bf5'));
+ assert.match(satz(T('Weiß spielt e3')),/Carlsen.*Toronto.*Firouzja.*anderen guten Aufbau.*gewann mit Schwarz/);assert.doesNotMatch(satz(T('Weiß spielt e3')),/Playoff|Stichkampf/)});
+
+test('e-slawisch: Fragen der Vertiefungen, Fehlzüge mit Widerlegung',()=>{
+ const q=(k,m)=>fragen.find(b=>b.k==k&&b.frage.m==m),v=(b,z)=>W.k[Ku.epd(nach(b.fen,z).fen())].cp;
+ // B: die Dame schlägt zurück, der Springer greift sie an; der Läufer nach f5 lässt b7 und d5 der Dame
+ const cx=q('Weiß tauscht auf d5','cxd5');assert.deepEqual(Object.keys(cx.frage.w),['Qxd5']);assert.ok(nach(cx.fen,'Qxd5 Nc3').attackers('d5','w').includes('c3'));assert.ok(v(cx,'Qxd5')-v(cx,'cxd5')>=80);
+ const bn=q('Weiß tauscht auf d5','Nf6'),bq=nach(bn.fen,'Bf5 Qb3');for(const f of['b7','d5'])assert.ok(bq.attackers(f,'w').includes('b3'),f);assert.ok(!bq.isAttacked('b7','b'));
+ // C: der Läufer nach f5 ist hier gut; gegen die Dame auf b3 decken die Dame nach b6 und nach c7 den Bauern b7; das Schlagen auf c4 holt der Läufer f1 zurück
+ const cf=q('Weiß spielt e3','Bf5');assert.ok(v(cf,'Bf5')<60);for(const d of['Qb6','Qc7'])assert.ok(nach(cf.fen,'Bf5 Qb3 '+d).attackers('b7','b').includes(d.slice(1)),d);
+ assert.ok(new Chess(cf.fen).attackers('c4','w').includes('f1'));assert.ok(v(cf,'dxc4')>v(cf,'Bf5'));assert.ok(cf.frage.q.includes('c1'));
+ // A: Lehrstelle zur Falle: der Läufer nach f5 lässt b7 hängen
+ const an=q('Der Springer nach c3 zuerst','Nf6');assert.ok(an.tiefer);assert.deepEqual(an.frage.w.Bf5[1],'Qb3');assert.ok(!nach(an.fen,'Bf5 Qb3').isAttacked('b7','b'));
+ // D: der Bauer auf c4 überwacht b3, darum ist b7 nach dem Läufer nach f5 sicher; der Bauer nach b5 kostet den Bauern c4 und a7 kommt unter Druck
+ const df=q('Weiß spielt a4','Bf5'),d=nach(df.fen,'Bf5');assert.ok(d.attackers('b3','b').includes('c4'));
+ assert.deepEqual(Object.keys(df.frage.w),['b5']);const b5=nach(df.fen,'b5 '+df.frage.w.b5[1]);assert.ok(b5.attackers('a7','w').includes('a1'));assert.ok(v(df,'b5')>=100)});
+
+// Falle meiden (fuer:'w', wie plan.fallen meiden): der Läufer nach f5 lässt b7 ohne Deckung, die Dame kommt nach b3; Häufigkeit aus human.json (wie e-italienisch)
+test('e-slawisch: Falle Dame gegen b7 aus dem Plan, im Film, gesund, Weiß gewinnt einen Bauern',()=>{
+ const H=lies('human.json'),T=K.teile.find(T=>T.art=='falle'&&T.fuer=='w'),pf=plan.fallen.find(f=>f.art=='meiden');
+ assert.ok(T&&!T.tiefer);assert.equal(T.k,'Die Dame greift b7 an');
+ const b=P.find(x=>x.falle?.verteidigung===T.verteidigung&&x.falle.fehlzug);assert.equal(b.falle.fehlzug.san,pf.fehler);assert.equal(Ku.epd(b.falle.fehlzug.fen),pf.gestellt.epd);
+ assert.equal(T.verteidigung.s,plan.abweichungen.find(a=>a.zug=='Nc3').antwort.zug);assert.equal(T.gesund,pf.gesund.erfuellt);
+ const h=H[pf.gestellt.epd];assert.equal(T.haeufig.n,h[0]);assert.equal(T.haeufig.stufe,'1400');assert.equal(Math.round(T.haeufig.anteil*100),Math.round(h[1].find(x=>x[0]=='Bf5')[1]*100));
+ const fb=P.filter(x=>x.k==T.k&&x.zug);
+ assert.deepEqual(fb.map(x=>[x.zug.san,x.m]),[['Bf5','?'],['Qb3',''],['Qb6',''],['Qxb6',''],['axb6',''],['cxd5',''],['Nf6',''],['dxc6',''],['bxc6','']]);
+ // nach dem Tausch auf d5 kann Schwarz nicht zurückschlagen (Springer c3); am Ende hat Weiß einen Bauern mehr, ebenso nach dem Springer nach f6 und dem Schlagen auf b7
+ assert.ok(new Chess(fb.find(x=>x.zug.san=='cxd5').fen).attackers('d5','w').includes('c3'));
+ assert.equal(material(fb.at(-1).fen),1);assert.ok(W.k[Ku.epd(fb.at(-1).fen)].cp>=100);
+ const n=new Chess(b.falle.fehlzug.fen);for(const m of'Bf5 Qb3 Nf6 Qxb7'.split(' '))n.move(m);assert.equal(material(n.fen()),1);
+ // die Dame nach b3 sofort: wenige (human.json, n ≥ 100, unter zehn Prozent)
+ const bf=new Chess(b.falle.fehlzug.fen);bf.move('Bf5');const hb=H[Ku.epd(bf.fen())];assert.ok(hb[0]>=100);assert.ok(hb[1].find(x=>x[0]=='Qb3')[1]<0.1);
+ const s=satz(T);assert.match(s,/Nur wenige.*Dame nach b3/);assert.match(s,/Falle ist gesund/);assert.match(s,/Weiß hat einen Bauern mehr/);assert.doesNotMatch(s,/beste Verteidigung/)});
+
+// Zwei Tafeln: am Kern (Vertiefung A, nicht im Film) und nach dem Springer nach c3 (Falle, im Film nicht vor Minute zwei)
+test('e-slawisch: zwei Tafeln aus kurse/stufen.json, im Film eine, nicht vor Minute zwei',async()=>{
+ const stat=P.filter(b=>b.stat),an=(r,m)=>r[1].find(x=>x[0]==m)?.[1]??0;assert.equal(stat.length,2);
+ const [t1,t2]=stat;assert.equal(t1.stat,plan.kern);assert.ok(t1.tiefer);assert.equal(t1.k,'Der Springer nach c3 zuerst');assert.deepEqual(t1.statStufen,['1400','2500+']);
+ const r1=S.k[t1.stat];assert.ok(an(r1['1400'],'Nc3')>=0.5&&an(r1['1400'],'Nc3')<0.55,'jeder Zweite');assert.equal(r1['2500+'][1][0][0],'Nf3');assert.ok(an(r1['2500+'],'Nc3')>0.25&&an(r1['2500+'],'Nc3')<1/3,'knapp ein Drittel');
+ assert.equal(t2.k,'Die Dame greift b7 an');assert.equal(t2.stat,plan.fallen.find(f=>f.art=='meiden').gestellt.epd);
+ const r2=S.k[t2.stat];assert.ok(an(r2['1400'],'Bf5')>0.17&&an(r2['1400'],'Bf5')<0.2,'fast jeder Fünfte');assert.ok(an(r2['2500+'],'Nf6')>0.85&&an(r2['2500+'],'Nf6')<0.9,'fast neun von zehn');
+ const {execFileSync}=await import('node:child_process'),film=new URL('../tools/kurs-film.mjs',import.meta.url).pathname;
+ const quer=JSON.parse(execFileSync(process.execPath,[film,'e-slawisch','--plan'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}));
+ const st=quer.zeitleiste.filter(z=>z.stat);assert.equal(new Set(st.map(z=>z.nr)).size,1);assert.ok(st[0].t0>=120,`erste Tafel bei ${st[0].t0} s`);assert.ok(quer.sekunden<=960,`${quer.sekunden} s`)});

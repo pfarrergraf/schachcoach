@@ -17,9 +17,26 @@
    "text": "Eröffnungslinien der App (linien.json, Linien slaw-h und slaw-v5), zusammengestellt in kurse/plan/eroeffnungen.json"
   },
   {
+   "k": "stufen",
+   "art": "statistik",
+   "text": "Lichess-Partien nach Stufen (kurse/stufen.json). Die Häufigkeit der Falle „Die Dame greift b7 an“ stammt aus human.json (Lichess 1200 bis 1499): Läufer nach f5 in 21 Prozent von 5718 Partien."
+  },
+  {
    "k": "sf",
    "art": "engine",
    "text": "Stockfish (Entwicklungsstand Dezember 2026), Werte in e-slawisch.wert.json"
+  },
+  {
+   "k": "carlsen-firouzja",
+   "art": "partie",
+   "text": "Magnus Carlsen gegen Alireza Firouzja, Champions Chess Tour Finals 2023 in Toronto, Schnellschach; Weiß spielte im dritten Zug den Bauern nach e3, Firouzja antwortete mit Springer nach f6 und Bauer nach e6",
+   "weiss": "Magnus Carlsen",
+   "schwarz": "Alireza Firouzja",
+   "ort": "Toronto",
+   "jahr": 2023,
+   "ergebnis": "0-1",
+   "url": "https://explorer.lichess.ovh/masters/pgn/760Lo8sq",
+   "zuege": "d4 d5 c4 c6 e3 Nf6 Nc3 e6 Nf3 Nbd7 Qc2 Bd6 Bd2 O-O O-O-O a6 e4 e5 dxe5 Nxe5 cxd5 cxd5 Bg5 Be6 exd5 Bd7 Kb1 Rc8 Bd3 h6 Bh4 Nxf3 gxf3 Be5 Rhe1 Bxc3 bxc3 g5 Bg3 Qa5 c4 Nxd5 Bh7+ Kh8 Be5+ f6 Be4 Ba4 Qd2 Qb6+ Bb2 Nf4 Qd6 Qxd6 Rxd6 Kg7 Bxb7 Rxc4 Re7+ Kg8 Bxa6 Rc2 Bd3 Nxd3 Rxd3 Rb8 Rb3 Bxb3 axb3 Rxf2 Bxf6 Rxb3+"
   }
  ],
  "ueben": [],
@@ -79,6 +96,175 @@
      "f": "d5"
     },
     "Weiß hat jetzt mehrere gute Wege: den Springer nach f3, den Springer nach c3 oder das Schlagen auf d5. Hier kommt zuerst der Springer nach f3; die anderen Wege zeige ich dir später."
+   ]
+  },
+  {
+   "k": "Weiß tauscht auf d5",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "d4 d5 c4 c6",
+   "z": [
+    [
+     "cxd5",
+     "Weiß tauscht sofort auf d5.",
+     {
+      "h": "S",
+      "f": "d5"
+     }
+    ],
+    {
+     "q": "Der weiße Bauer hat deinen Bauern auf d5 geschlagen. Mit welchem Stein schlägst du zurück, ohne dabei Zeit zu verlieren?",
+     "m": "cxd5",
+     "t": "Der Bauer von c6 schlägt zurück und steht wieder auf d5. Deine Dame bleibt zu Hause, und deinem Läufer auf c8 ist der Weg weiter frei.",
+     "h": "Es ist der Bauer, der d5 bisher gestützt hat.",
+     "w": {
+      "Qxd5": [
+       "Die Dame schlägt zwar auf d5, aber der Springer kommt mit Angriff auf sie nach c3. Sie muss wieder ziehen, und Weiß gewinnt Zeit für seine Entwicklung. Stockfish sieht Weiß klar besser.",
+       "Nc3"
+      ]
+     },
+     "sonst": "Schlag mit dem Bauern von c6 zurück. Dann steht wieder ein Bauer auf d5, und keine Figur muss früh ziehen.",
+     "hk": "B",
+     "karte": true,
+     "f": "d5"
+    },
+    [
+     "Nc3",
+     "Der weiße Springer kommt nach c3 und greift deinen Bauern auf d5 an.",
+     {
+      "h": "B",
+      "a": "c3d5"
+     }
+    ],
+    {
+     "q": "Der Springer auf c3 greift deinen Bauern auf d5 an, und die c-Linie ist jetzt offen. Welche Figur bringst du heraus, damit sie d5 ein zweites Mal deckt?",
+     "m": "Nf6",
+     "t": "Der Springer kommt nach f6 und deckt d5 zusammen mit der Dame. Er bereitet auch die Rochade vor.",
+     "h": "Es ist eine Leichtfigur vom Königsflügel, die auf d5 schaut.",
+     "ok": {
+      "e6": "Der Bauer nach e6 deckt d5 ebenso gut. Er sperrt aber deinen Läufer auf c8 ein, bevor der herausgekommen ist."
+     },
+     "w": {
+      "Bf5": [
+       "Der Läufer nach f5 kommt auch hier zu früh. Die Dame geht nach b3 und greift b7 und d5 zugleich an. Den Bauern auf b7 kannst du nur noch opfern, und Stockfish sieht Weiß besser.",
+       "Qb3"
+      ]
+     },
+     "sonst": "Bring den Springer nach f6. Er deckt d5, und dein Läufer auf c8 bleibt noch zu Hause bei b7.",
+     "hk": "B",
+     "karte": true,
+     "a": "f6d5",
+     "f": "d5"
+    },
+    [
+     "Nf3 e6",
+     "Weiß stellt den anderen Springer nach f3. Dein Bauer geht nach e6 und öffnet deinem Läufer auf f8 den Weg.",
+     {
+      "h": "BB"
+     }
+    ],
+    [
+     "Bf4 Bb4",
+     "Der weiße Läufer kommt nach f4. Dein Läufer geht nach b4 und fesselt den Springer auf c3 an den König.",
+     {
+      "h": "BB",
+      "a": "b4c3"
+     }
+    ],
+    [
+     "Rc1 O-O",
+     "Weiß deckt den Springer zusätzlich mit dem Turm von c1. Du rochierst.",
+     {
+      "h": "BB"
+     }
+    ],
+    [
+     "e3 Bxc3+ bxc3",
+     "Weiß öffnet mit dem Bauern nach e3 seinem Läufer auf f1 den Weg. Du tauschst auf c3, und der weiße Bauer von b2 schlägt zurück.",
+     {
+      "h": "BBB",
+      "f": "c3"
+     }
+    ],
+    "Jetzt steht der weiße Bauer auf c3 allein auf der halboffenen c-Linie, und auch der Bauer auf a2 hat keinen Nachbarn mehr. Dein Plan: Dein Läufer geht über d7 nach b5 und tauscht den weißen Läufer, deine Dame und deine Türme greifen über die c-Linie den Bauern auf c3 an. Dafür hast du das Läuferpaar abgegeben. Stockfish sieht Weiß ganz leicht vorn."
+   ]
+  },
+  {
+   "k": "Weiß spielt e3",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "d4 d5 c4 c6",
+   "z": [
+    [
+     "e3",
+     "Weiß stellt den Bauern nach e3. Er öffnet seinem Läufer auf f1 den Weg, sperrt aber den Läufer auf c1 hinter den eigenen Bauern ein.",
+     {
+      "h": "S",
+      "f": "c1"
+     }
+    ],
+    [
+     "Nf6 Nf3",
+     "Dein Springer kommt nach f6, der weiße Springer nach f3.",
+     {
+      "h": "BB"
+     }
+    ],
+    {
+     "q": "Der weiße Läufer auf c1 steht hinter dem Bauern auf e3 eingesperrt. Welche Figur bringst du jetzt heraus, bevor dein Bauer nach e6 ihr den Weg versperrt?",
+     "m": "Bf5",
+     "t": "Der Läufer kommt nach f5, bevor der Bauer nach e6 ihm den Weg versperrt. Hier ist der Läuferzug gut: Kommt die weiße Dame nach b3 gegen b7, deckst du mit der Dame nach b6 oder c7, und Stockfish sieht Gleichstand.",
+     "h": "Es ist die Figur, die sonst hinter deinem Bauern auf e6 eingesperrt wäre.",
+     "ok": {
+      "e6": "Der Bauer nach e6 ist laut Stockfish ebenso gut und hält d5 fest. Dann bleibt dein Läufer auf c8 aber hinter deinen Bauern.",
+      "a6": "Der Bauer nach a6 ist ebenfalls gut. Er bereitet den Bauern nach b5 vor, damit du später auf c4 schlagen und den Bauern halten kannst."
+     },
+     "w": {
+      "dxc4": [
+       "Das Schlagen auf c4 bringt hier nichts. Der Läufer auf f1 schlägt sofort zurück, denn der Bauer auf e3 hat ihm den Weg geöffnet. Dann hat Weiß die Mitte und die freiere Stellung, und Stockfish sieht Weiß etwas besser.",
+       "Bxc4"
+      ]
+     },
+     "sonst": "Bring jetzt den Läufer nach f5. Danach erst kommt der Bauer nach e6, und dein Läufer steht vor der Bauernkette.",
+     "hk": "B",
+     "karte": true,
+     "a": "c8f5",
+     "f": "f5"
+    },
+    [
+     "Nc3 e6",
+     "Weiß bringt den anderen Springer nach c3. Jetzt geht dein Bauer nach e6, dein Läufer ist ja schon draußen.",
+     {
+      "h": "BB"
+     }
+    ],
+    [
+     "Nh4 Bg6",
+     "Der Springer springt nach h4 und greift deinen Läufer an. Er weicht nach g6 aus.",
+     {
+      "h": "BB",
+      "a": "h4g6"
+     }
+    ],
+    [
+     "Nxg6 hxg6",
+     "Weiß tauscht den Springer gegen deinen Läufer. Du schlägst mit dem Bauern von h7 zurück, und dein Turm auf h8 steht jetzt auf der halboffenen h-Linie.",
+     {
+      "h": "BB",
+      "a": "h8h2"
+     }
+    ],
+    [
+     "Bd2 dxc4 Bxc4",
+     "Weiß stellt den Läufer nach d2. Du schlägst auf c4, und der weiße Läufer schlägt zurück.",
+     {
+      "h": "BBB"
+     }
+    ],
+    "Weiß hat das Läuferpaar, dafür steht deine Stellung fest. Dein Plan: Der Springer kommt nach d7, der Läufer nach b4 oder e7, und rochiert Weiß kurz, hilft deinem Turm die halboffene h-Linie. Stockfish sieht Weiß leicht vorn.",
+    "Auch Magnus Carlsen spielte 2023 im Schnellschach in Toronto gegen Alireza Firouzja im dritten Zug den Bauern nach e3. Firouzja wählte einen anderen guten Aufbau: Springer nach f6, Bauer nach e6, und den Läufer auf c8 ließ er zunächst zu Hause. Er gewann mit Schwarz."
    ]
   },
   {
@@ -151,6 +337,193 @@
      "a": "d5c4",
      "f": "c4"
     }
+   ]
+  },
+  {
+   "k": "Der Springer nach c3 zuerst",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "d4 d5 c4 c6",
+   "z": [
+    {
+     "stat": true,
+     "stufen": [
+      "1400",
+      "2500+"
+     ],
+     "text": "Auf Stufe 1400 zieht jeder Zweite hier den Springer nach c3. Bei den stärksten Spielern kommt am häufigsten der Springer nach f3, der Springer nach c3 nur in knapp einem Drittel der Partien."
+    },
+    [
+     "Nc3",
+     "Weiß bringt den Springer zuerst nach c3. Er greift deinen Bauern auf d5 ein zweites Mal an.",
+     {
+      "h": "S",
+      "a": "c3d5"
+     }
+    ],
+    {
+     "q": "Der Springer auf c3 greift d5 an, und dein Läufer auf c8 deckt noch den Bauern auf b7. Welche Figur entwickelst du, damit sie d5 zusätzlich deckt?",
+     "m": "Nf6",
+     "t": "Der Springer kommt nach f6 und deckt d5. Dein Läufer bleibt auf c8 und deckt weiter b7. Genau wie gegen den Springer nach f3.",
+     "h": "Diese Leichtfigur steht noch neben deinem König auf dem Königsflügel.",
+     "ok": {
+      "dxc4": "Das Schlagen auf c4 hält Stockfish hier für ebenso gut. Ohne Springer auf f6 kann Weiß dann aber sofort mit dem Bauern nach e4 die Mitte besetzen.",
+      "e6": "Der Bauer nach e6 ist ebenfalls gut und deckt d5. Dann steht dein Läufer auf c8 hinter der Bauernkette, das ist die Halbslawische Verteidigung."
+     },
+     "w": {
+      "Bf5": [
+       "Der Läufer nach f5 lässt b7 ohne Deckung. Die weiße Dame kommt nach b3 und greift b7 an, und du verlierst einen Bauern. Stockfish sieht Weiß klar besser.",
+       "Qb3"
+      ]
+     },
+     "sonst": "Bring den Springer nach f6. Er deckt d5, und der Läufer auf c8 wartet, solange er b7 decken muss.",
+     "hk": "S",
+     "karte": true,
+     "a": "f6d5",
+     "f": "d5 b7"
+    },
+    [
+     "Nf3 dxc4",
+     "Weiß stellt den anderen Springer nach f3, und du schlägst auf c4. Das ist genau die Stellung, die du schon kennst, nur in anderer Zugfolge.",
+     {
+      "h": "SB",
+      "f": "c4"
+     }
+    ],
+    "Stellt Weiß statt des Springers nach f3 den Läufer nach g5, schlägst du ebenfalls auf c4 und hältst den Bauern später mit dem Bauern nach b5. Stockfish sieht danach keinen Vorteil für Weiß.",
+    "Spielt Weiß den Bauern nach e3, sperrt er seinen Läufer auf c1 ein. Dein Springer auf f6 deckt d5 schon, und dann darf auch dein Läufer nach f5 heraus."
+   ]
+  },
+  {
+   "k": "Weiß spielt a4",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4",
+   "z": [
+    [
+     "a4",
+     "Weiß stellt den Bauern nach a4. Jetzt kannst du den Bauern auf c4 nicht mehr mit dem Bauern nach b5 halten. Das ist in der Theorie die übliche Antwort.",
+     {
+      "h": "B",
+      "f": "b5"
+     }
+    ],
+    {
+     "q": "Der weiße Bauer auf a4 verhindert deinen Bauern nach b5. Dafür steht dein Bauer noch auf c4 und überwacht das Feld b3. Welche Figur bringst du jetzt heraus?",
+     "m": "Bf5",
+     "t": "Der Läufer kommt nach f5, bevor der Bauer nach e6 ihm den Weg versperrt. Die weiße Dame kann b7 jetzt nicht von b3 aus angreifen: Dort würde sie dein Bauer auf c4 schlagen.",
+     "h": "Es ist die Figur, die in den anderen Stellungen auf b7 aufpassen musste.",
+     "ok": {
+      "e6": "Den Bauern nach e6 hält Stockfish für ebenso gut. Er öffnet deinem Läufer auf f8 den Weg, lässt aber den Läufer auf c8 hinter den Bauern."
+     },
+     "w": {
+      "b5": [
+       "Der Bauer nach b5 geht jetzt nicht mehr. Weiß schlägt auf b5, und nach deinem Rückschlag nimmt der Springer den Bauern. Dein Bauer auf c4 steht dann allein, und der Turm auf a1 greift über die offene a-Linie deinen Bauern auf a7 an. Stockfish sieht Weiß klar besser.",
+       "axb5 cxb5 Nxb5"
+      ]
+     },
+     "sonst": "Bring den Läufer nach f5. Solange dein Bauer auf c4 steht, kann die weiße Dame nicht nach b3, und b7 ist sicher.",
+     "hk": "B",
+     "karte": true,
+     "a": "c8f5",
+     "f": "b3"
+    },
+    [
+     "Ne5 e6",
+     "Der Springer springt nach e5 und zielt auf deinen Bauern auf c4. Dein Bauer geht nach e6 und öffnet deinem Läufer auf f8 den Weg.",
+     {
+      "h": "BB",
+      "a": "e5c4"
+     }
+    ],
+    [
+     "f3 Bb4",
+     "Weiß stellt den Bauern nach f3 und will mit dem Bauern nach e4 die Mitte besetzen. Dein Läufer geht nach b4 und fesselt den Springer auf c3.",
+     {
+      "h": "BB",
+      "a": "b4c3"
+     }
+    ],
+    [
+     "Nxc4 O-O",
+     "Der Springer holt sich den Bauern auf c4 zurück. Du rochierst.",
+     {
+      "h": "BB"
+     }
+    ],
+    "Das Material ist wieder gleich. Weiß will mit dem Bauern nach e4 deinen Läufer vertreiben und hat dann mehr Platz in der Mitte, deine Figuren stehen dafür aktiv. Stockfish sieht Weiß ganz leicht vorn."
+   ]
+  },
+  {
+   "k": "Die Dame greift b7 an",
+   "art": "falle",
+   "fuer": "w",
+   "gesund": true,
+   "haeufig": {
+    "n": 5718,
+    "anteil": 0.21,
+    "stufe": "1400"
+   },
+   "s": "d4 d5 c4 c6 Nc3",
+   "verteidigung": {
+    "s": "Nf6",
+    "t": "Richtig ist der Springer nach f6. Er deckt d5, und dein Läufer auf c8 deckt weiter den Bauern auf b7."
+   },
+   "z": [
+    [
+     "",
+     "Spielt Weiß den Springer schon im dritten Zug nach c3, entsteht diese Stellung. Der Springer greift deinen Bauern auf d5 an.",
+     {
+      "f": "c3 d5"
+     }
+    ],
+    {
+     "stat": true,
+     "stufen": [
+      "1400",
+      "2500+"
+     ],
+     "text": "Auf Stufe 1400 zieht hier fast jeder Fünfte den Läufer nach f5. Bei den stärksten Spielern antworten fast neun von zehn mit dem Springer nach f6."
+    },
+    "Der Läufer nach f5 sieht aktiv aus: Er kommt heraus, bevor der Bauer nach e6 ihm den Weg versperrt. Klingt vernünftig, oder?",
+    [
+     "Bf5",
+     "Dein Läufer geht nach f5. Das ist der Fehler.",
+     {
+      "h": "S",
+      "m": "?"
+     }
+    ],
+    [
+     "Qb3",
+     "Die Dame kommt nach b3 und greift den Bauern auf b7 an. Ihn deckt keine Figur mehr: Dein Läufer ist von c8 weggezogen.",
+     {
+      "h": "E",
+      "a": "b3b7",
+      "f": "b7"
+     }
+    ],
+    [
+     "Qb6 Qxb6 axb6",
+     "Du deckst mit der Dame nach b6. Weiß tauscht die Damen, und dein Bauer von a7 schlägt zurück.",
+     {
+      "h": "EEE"
+     }
+    ],
+    [
+     "cxd5 Nf6 dxc6 bxc6",
+     "Weiß schlägt auf d5. Zurückschlagen kannst du nicht, sonst nimmt der Springer auf d5. Der weiße Bauer schlägt weiter auf c6, und du nimmst zurück.",
+     {
+      "h": "EEEE"
+     }
+    ],
+    "Die Bilanz: Weiß hat einen Bauern mehr, und deine Bauern auf b6 und c6 sind getrennt von den anderen. Stockfish sieht Weiß klar besser.",
+    "Lässt du b7 stehen und bringst den Springer nach f6, schlägt die Dame auf b7. Auch dann fehlt dir ein Bauer.",
+    "Dasselbe droht nach dem Springer nach f3: Weiß tauscht auf d5, und die Dame kommt nach b3.",
+    "Nur wenige Gegner ziehen hier sofort die Dame nach b3. Verlass dich nicht darauf: Der Bauer auf b7 bleibt schwach, und die Dame kann auch später noch kommen.",
+    "Die Falle ist gesund: Der Springer nach c3 ist auch gegen die beste Antwort ein guter Zug. Du antwortest mit dem Springer nach f6."
    ]
   },
   {
