@@ -34,7 +34,7 @@
    {"q":"Wie machst du den Schachs ein Ende?","m":"Rb4","t":"Turm nach b4! Er stellt sich zwischen deinen König und den schwarzen Turm. Das ist die Brücke: Die Schachs sind vorbei, und dein Bauer wird zur Dame.","h":"Dein Turm auf der vierten Reihe steht bereit.","ok":{"Kc6":"Auch das gewinnt noch, aber du drehst eine Runde. Die Brücke kannst du jetzt sofort bauen.","Ka6":"Auch das gewinnt noch, ist aber umständlich. Die Brücke steht dir jetzt schon offen."},"w":{"Kc5":["Dein König gibt die b-Linie frei. Schwarz schlägt auf b7, und es ist remis.","Rxb7"],"Kc4":["Auch so öffnest du die b-Linie, ohne b7 zu decken. Schwarz schlägt den Bauern.","Rxb7"],"Ka5":["Von a5 deckst du b7 nicht. Der schwarze Turm schlägt den Bauern.","Rxb7"],"Ka4":["Dein König lässt den Bauern im Stich. Schwarz nimmt ihn, und es bleibt nur remis.","Rxb7"]},"sonst":"Erst die Schachs beenden.","hk":"E","karte":true,"a":"d4b4"},
    ["Rxb4+ Kxb4 Kf5 b8=Q","Schwarz tauscht die Türme, aber das hilft nicht mehr. Der Bauer wird zur Dame.",{"h":"EEEE"}]
   ]},
-  {"k":"Die zäheste Verteidigung","art":"abweichung","s":"Rd1+ Ke7 Rd4 Ke6 Kc7 Rc2+ Kb6", "z": [
+  {"k":"Die zäheste Verteidigung","art":"abweichung","fen":"8/1P6/1K2k3/8/3R4/8/2r5/8 b - - 7 4", "z": [
    "Zurück zu dem Moment, als dein König auf b6 ankam. Die Tablebase zeigt: Am längsten hält Schwarz durch, wenn er gar kein Schach gibt.",
    ["Rf2","Der Turm geht zur Seite. Er will über f8 nach b8, vor deinen Bauern.",{"h":"T","a":"f2f8 f8b8"}],
    ["Kc6 Rf8","Dein König deckt den Bauern von c6. Der schwarze Turm zielt jetzt auf b8.",{"h":"TT"}],
