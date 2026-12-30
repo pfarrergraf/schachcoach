@@ -50,7 +50,7 @@ export const AUSWAHL = [
     ['e-spanisch', 'e-caro-kann', 'e-slawisch']),
   m('f7-f2', 'Schwäche f7/f2', 'Königsangriff', 1400, [.35, .27, .8],
     ['Früher Druck gegen f7 beziehungsweise f2', 'König als einziger oder gebundener Verteidiger'],
-    [['angreifer', 'Genügend Angreifer oder konkrete Gabeldrohung'], ['flucht', 'Königsflucht und Rückgabe des Materials geprüft']],
+    [['deckung', 'Feld f7 beziehungsweise f2 nur vom König gedeckt'], ['angreifer', 'Ein zweiter eigener Stein stützt den Schlag']],
     ['e-italienisch', 'e-laeuferspiel', 'e-russisch']),
   m('bauernhebel', 'Bauernhebel', 'Bauernstruktur', 1600, [.50, .18, .95],
     ['Bauernkontakt an einer Kette', 'Linienöffnung durch Vorstoß oder Abtausch'],
@@ -522,6 +522,10 @@ export function ablenkung(c, zug) {
   return out;
 }
 
+// f7/f2: Schlag auf das Feld neben dem König der Grundstellung; deckung = andere Verteidiger als der König.
+const f7f2 = (c, zug) => !!zug.captured && zug.to === (zug.color === 'w' ? 'f7' : 'f2');
+const f7deckung = (c, zug) => c.attackers(zug.to, c.turn()).filter(q => c.get(q).type !== 'k');
+
 // motiv: Brettbedingung jeder geht-Stellung nach dem Schlüsselzug.
 // fehlt[k].brett: gilt nach dem Schlüsselzug im Gegenbeispiel; fehlt[k].antwort: bester Gegenzug.
 export const MUSTER3 = {
@@ -566,6 +570,13 @@ export const MUSTER3 = {
         antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] !== zug.to,
       },
       ersatz: {brett: (c, zug) => ablenkung(c, zug).some(x => x.ersatz.length > 0)},
+    },
+  },
+  'm-f7-f2': {
+    motiv: (c, zug) => f7f2(c, zug) && !f7deckung(c, zug).length && c.attackers(zug.to, zug.color).length > 0,
+    fehlt: {
+      deckung: {brett: (c, zug) => f7f2(c, zug) && f7deckung(c, zug).length > 0},
+      angreifer: {brett: (c, zug) => f7f2(c, zug) && !c.attackers(zug.to, zug.color).length},
     },
   },
 };
@@ -649,6 +660,18 @@ export const STELLEN3 = [
   {muster:'m-ablenkung', id:'ablenkung-london-qb5', bis:4, ja:'ablenkung-london', fehlt:'ersatz', i:69, ersatz:'Rd8',
     warum:'Die Dame steht auf b5 statt auf e8. Nach dem Schlagabtausch auf e4 schlägt der Springer den Turm auf c4. Die Dame nimmt dort zurück. Den Turm sofort mit dem Springer zu schlagen ist besser.',
     vergleich:'Schwarze Dame b5 statt e8; der eingeschobene Turmzug Rd8 endet nach Rb8 auf demselben Feld'},
+  {muster:'m-f7-f2', id:'f7-laeuferspiel', aus:'e-laeuferspiel', s:'e4 e5 Bc4 Nc6 Qh5 Nf6', m:'Qxf7#',
+    warum:'Den Bauern auf f7 deckt nur der König. Der Läufer auf c4 stützt die Dame. Sie schlägt auf f7 und setzt matt.'},
+  {muster:'m-f7-f2', id:'f7-philidor-legall', aus:'e-philidor', s:'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1', m:'Bxf7+',
+    warum:'Schwarz hat die Dame genommen. Der Läufer schlägt auf f7 mit Schach. Der Springer auf e5 stützt ihn. Der König muss nach e7. Der zweite Springer setzt auf d5 matt.'},
+  {muster:'m-f7-f2', id:'f7-zweispringer-h6', bis:3, aus:'e-italienisch', s:'e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 h6', m:'Nxf7',
+    warum:'Den Bauern auf f7 deckt nur der König. Der Springer schlägt ihn mit Rückendeckung des Läufers. Er greift die Dame und den Turm an. Schwarz rettet die Dame und verliert den Turm.'},
+  {muster:'m-f7-f2', id:'f7-laeuferspiel-nh6', bis:2, ja:'f7-laeuferspiel', fehlt:'deckung', i:5, ersatz:'Nh6',
+    warum:'Der Springer steht auf h6 statt auf f6. Er deckt den Bauern auf f7. Schlägt die Dame dort mit Schach, verliert sie sich an den Springer.',
+    vergleich:'Schwarzer Springer h6 statt f6'},
+  {muster:'m-f7-f2', id:'f7-zweispringer-bb5', bis:2, ja:'f7-zweispringer-h6', fehlt:'angreifer', i:4, ersatz:'Bb5',
+    warum:'Der Läufer steht auf b5 statt auf c4. Er stützt den Springer auf f7 nicht. Der König schlägt den Springer.',
+    vergleich:'Weißer Läufer b5 statt c4'},
 
 ];
 

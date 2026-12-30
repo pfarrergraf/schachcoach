@@ -65,7 +65,7 @@ test('Serie M: Kurzfassung ohne Vertiefung, hochkant höchstens drei Minuten, en
 
 test('m-gabel: London-Paar d5/d6, Italienisch nennt den Springerfehler, Lxg5 statt h6, Damenschach ohne zweites Ziel',{skip:!K['m-gabel']},()=>{
  const k=K['m-gabel'],w=W['m-gabel'],B=Ku.bilder(k);
- const ja=k.geht.find(S=>S.aus=='e-london'),nein=k.gehtNicht.find(S=>S.fehlt=='sicherheit');assert.deepEqual(unterschied(ja.fen,nein.fen),['d5','d6']);
+ const ja=k.geht.find(S=>S.m=='Nc7+'),nein=k.gehtNicht.find(S=>S.fehlt=='sicherheit');assert.deepEqual(unterschied(ja.fen,nein.fen),['d5','d6']);
  // Läufer f4 deckt c7 nur mit dem Bauern auf d5
  const deckt=f=>{const b=brett(f);return b.f4=='wb'&&!b.e5&&!b.d6};assert.ok(deckt(ja.fen));assert.ok(!deckt(nein.fen));
  // Italienisch: Sg5 war ein Fehler (Lxg5 gewinnt eine Figur), der Kurs sagt es und zeigt Lxg5 als Verteidigung

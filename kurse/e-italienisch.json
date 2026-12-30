@@ -1,0 +1,147 @@
+{
+ "v": 1,
+ "id": "e-italienisch",
+ "art": "eroeffnung",
+ "rang": 2,
+ "stufe": 1400,
+ "stand": "entwurf",
+ "titel": "Italienische Partie: der ruhige Plan mit c3 und d3",
+ "kurz": "Läufer nach c4, ruhige Bauern nach c3 und d3, dann Raum am Damenflügel und der Bauer nach d4",
+ "seite": "w",
+ "gruppe": "Italienische Partie (Weiß)",
+ "merksatz": "e-italienisch",
+ "muster": ["m-f7-f2"],
+ "quellen": [
+  {"k":"buch","art":"buch","text":"Eröffnungslinien der App (linien.json, Linien ital-h, ital-v1, ital-v2 und ital-v3), zusammengestellt in kurse/plan/eroeffnungen.json"},
+  {"k":"caruana-carlsen","art":"partie","text":"Fabiano Caruana gegen Magnus Carlsen, Champions Chess Tour Finals 2023 in Toronto, Schnellschach; gleiche Züge bis 4...Lc5, danach 5.Lg5","weiss":"Fabiano Caruana","schwarz":"Magnus Carlsen","ort":"Toronto","jahr":2023,"ergebnis":"1-0","url":"https://explorer.lichess.ovh/masters/pgn/O9l9DaGM","zuege":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 Bg5 h6 Bh4 Be7 Bg3 d6 a4 O-O a5 Be6 Bxe6 fxe6 c3 b5 Qb3 Qd7 O-O a6 Nbd2 Nh5 Rfd1 g5 h3 Nf4 Bxf4 Rxf4 d4 Raf8 d5 Nd8 Nf1 h5 Ne3 g4 hxg4 hxg4 Nh2 Rxf2 Nexg4 R2f4 c4 bxc4 Qg3 Kh7 Qh3+ Kg8 Ra3 Bg5 Rg3 Qg7 Nf3 Rxf3 gxf3 Kf7 Nf2 Ke7 Rc1 Rh8 Qg4 Nf7 Rxc4 Kd8 dxe6"},
+  {"k":"stufen","art":"statistik","text":"Lichess-Partien nach Stufen (kurse/stufen.json). Datenlücken: Die Stellungen der beiden Fallen stehen nicht in kurse/stufen.json; ihre Häufigkeit stammt aus human.json (Lichess 1200 bis 1499): Springer nach g4 in 7 Prozent von 2710 Partien, Dame nach f3 in 22 Prozent von 4092 Partien."},
+  {"k":"sf","art":"engine","text":"Stockfish (Entwicklungsstand Dezember 2026), Werte in e-italienisch.wert.json"}
+ ],
+ "teile": [
+  {"k":"Der schwache Punkt", "z": [
+   ["","Welches Feld ist im schwarzen Lager am schwächsten? Schau auf f7: Nur der König deckt es.",{"f":"f7"}],
+   ["e4 e5","Ihr beginnt beide mit dem Königsbauern.",{"h":"BB"}],
+   ["Nf3 Nc6","Dein Springer greift e5 an, der schwarze Springer deckt.",{"h":"BB","a":"f3e5 c6e5"}],
+   {"q":"Dein Läufer auf f1 will ins Spiel. Wohin stellst du ihn, damit er genau auf f7 zielt?","m":"Bc4","t":"Der Läufer geht nach c4 und zielt auf f7. Das ist die Italienische Partie.","h":"Such die Diagonale, die von deinem Läufer zu f7 führt.","ok":{"Bb5":"Auch stark, aber das ist die Spanische Partie, eine andere Eröffnung."},"sonst":"Dein Läufer soll auf f7 zielen. Von c4 aus tut er das.","hk":"B","karte":true,"a":"c4f7","f":"f7"},
+   "Schwarz hat jetzt vier häufige Antworten: den Springer nach f6, den Läufer nach c5, den Bauern nach h6 oder den Bauern nach d6. Dein Plan bleibt fast immer derselbe: die Bauern nach c3 und d3, dann die Rochade."
+  ]},
+  {"k":"Der Läufer auf c5", "art":"abweichung", "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4", "z": [
+   ["Bc5","Schwarz stellt seinen Läufer nach c5. Auch er zielt auf deinen schwachen Punkt f2.",{"h":"S","a":"c5f2r","f":"f2"}],
+   {"q":"Der schwarze Läufer zielt auf f2. Mit welchem Bauernzug bereitest du vor, später mit dem Bauern nach d4 in die Mitte zu gehen?","m":"c3","t":"Der Bauer geht nach c3. Er deckt das Feld d4, und später kann dein Bauer dorthin vorrücken.","h":"Denk an das Feld d4 und an den Bauern, der es vorbereiten kann.","ok":{"d3":"Auch gut. Den Bauern nach c3 ziehst du dann im nächsten Zug.","O-O":"Auch gut. Den Bauern nach c3 ziehst du dann im nächsten Zug."},"sonst":"Der Plan der Italienischen Partie beginnt mit dem Bauern nach c3. Er bereitet den Bauern nach d4 vor.","hk":"E","a":"c3d4","f":"d4"},
+   ["Nf6 d3","Schwarz entwickelt den Springer, du stellst den Bauern nach d3. Das ist genau die Stellung aus dem Hauptfilm, nur in anderer Reihenfolge.",{"h":"EE","f":"d3 c3"}]
+  ]},
+  {"k":"Der Bauer auf h6", "art":"abweichung", "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4", "z": [
+   {"stat":true,"text":"Auf Stufe 1400 zieht mehr als jeder sechste Spieler hier den Bauern nach h6. Großmeister ziehen fast nur den Springer nach f6 oder den Läufer nach c5."},
+   ["h6","Der Bauer auf h6 hält deinen Springer und deinen Läufer von g5 fern. Für die Entwicklung tut er nichts.",{"h":"S","f":"g5"}],
+   ["O-O Nf6","Du bringst deinen König in Sicherheit. Schwarz stellt den Springer nach f6.",{"h":"BB"}],
+   {"q":"Schwarz hat mit dem Bauern auf h6 einen Zug für die Entwicklung verloren. Mit welchem Bauernzug öffnest du jetzt die Mitte?","m":"d4","t":"Der Bauer geht nach d4. Schwarz liegt in der Entwicklung zurück, darum lohnt sich die offene Mitte für dich.","h":"Der Bauer, der jetzt in die Mitte will, steht auf d2.","ok":{"Re1":"Auch gut. Der Turm deckt deinen Bauern auf e4.","d3":"Auch gut, nur ruhiger. Dann folgt der Bauer nach c3."},"w":{"c3":["Der Bauer auf c3 ist hier zu langsam. Der Springer schlägt deinen Bauern auf e4, denn kein Bauer und kein Springer deckt ihn mehr.","Nxe4"]},"sonst":"Schwarz ist in der Entwicklung zurück. Der Bauer nach d4 öffnet die Mitte für deine Figuren.","hk":"E","a":"d4e5","f":"e5"},
+   ["exd4 e5","Schwarz schlägt auf d4. Dein Bauer greift mit dem Zug nach e5 den Springer auf f6 an.",{"h":"EE","a":"e5f6"}],
+   ["d5 Bb5","Der Springer bleibt stehen, Schwarz kontert mit dem Bauern d5. Dein Läufer geht nach b5 und fesselt den Springer auf c6.",{"h":"EE","a":"b5e8"}],
+   "Schwarz muss jetzt genau spielen, und Stockfish sieht dich leicht vorn."
+  ]},
+  {"k":"Der Bauer auf d6", "art":"abweichung", "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4", "z": [
+   ["d6","Schwarz stellt den Bauern nach d6 und deckt e5 ein zweites Mal. Das ist solide, aber passiv.",{"h":"S","f":"e5"}],
+   ["c3 Bg4","Du spielst den Bauern nach c3. Schwarz fesselt mit dem Läufer deinen Springer auf f3 an die Dame. Das ist ungenau, wie du gleich siehst.",{"h":"BB","m":"?!","a":"g4d1r"}],
+   {"q":"Der schwarze Läufer ist nach g4 gezogen. Jetzt fehlt er auf c8, und der Bauer auf b7 hat keinen Schutz mehr. Wohin stellst du deine Dame?","m":"Qb3","t":"Die Dame geht nach b3. Sie greift den Bauern auf b7 an, und zusammen mit deinem Läufer zielt sie auf f7.","h":"Deine Dame will auf eine Diagonale, die zu b7 und f7 führt.","w":{"d4":["Der Bauer nach d4 ist natürlich, aber zu ruhig. Schwarz entwickelt den Springer, und deine Chance auf b7 ist vorbei.","Nf6 d5 Nb8"]},"sonst":"Die schärfste Idee ist die Dame nach b3. Dort greift sie b7 an und zielt mit dem Läufer auf f7.","hk":"E","karte":true,"a":"b3b7 b3f7","f":"b7 f7"},
+   ["Na5 Bxf7+","Schwarz greift deine Dame mit dem Springer an. Dein Läufer schlägt zuerst auf f7, mit Schach.",{"h":"EE","a":"a5b3r"}],
+   ["Ke7 Qa4 Kxf7","Der König geht nach e7. Deine Dame weicht nach a4 aus und greift den Springer auf a5 an. Erst jetzt schlägt der König deinen Läufer.",{"h":"EEE","a":"a4a5"}],
+   ["Qxa5","Deine Dame holt sich den Springer. Du hast einen Bauern mehr, und der schwarze König steht offen.",{"h":"E"}]
+  ]},
+  {"k":"Der Springer auf f6", "z": [
+   ["Nf6","Schwarz entwickelt den Springer nach f6 und greift deinen Bauern auf e4 an.",{"h":"B","a":"f6e4r"}],
+   "Jetzt springen viele mit dem Springer nach g5 und greifen f7 ein zweites Mal an. Wie gefährlich das für dich selbst werden kann, zeige ich dir zuerst."
+  ]},
+  {"k":"Zu früh auf f7", "art":"falle", "fuer":"b", "gesund":false, "haeufig":{"n":4092,"anteil":0.22,"stufe":"1400"}, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5", "muster":["m-f7-f2"], "verteidigung":{"s":"d4","t":"Richtig ist der Bauer nach d4. Er greift den Bauern auf e5 an und öffnet deinem Läufer auf c1 die Diagonale. Jetzt deckt der Läufer deinen Springer auf g5."}, "z": [
+   ["","Dein Springer ist nach g5 gesprungen. Schwarz hat den Bauern nach d5 gestellt, und du hast ihn geschlagen.",{"a":"g5f7","f":"f7"}],
+   ["Nxd5","Schwarz nimmt mit dem Springer zurück. Das ist ungenau, aber es ist der Köder: Jetzt greift die schwarze Dame deinen Springer auf g5 an.",{"h":"S","m":"?!","a":"d8g5r"}],
+   "Deine Dame könnte nach f3 ziehen. Dann griffe sie f7 und den Springer auf d5 zugleich an. Klingt stark, oder?",
+   ["Qf3","Viele ziehen hier die Dame nach f3. Das ist der Fehler.",{"h":"S","m":"??","a":"f3f7 f3d5"}],
+   ["Qxg5","Die schwarze Dame schlägt einfach deinen Springer auf g5.",{"h":"E","f":"g5"}],
+   ["Bxd5 Nd4","Du holst dir den Springer auf d5 zurück. Aber jetzt springt der schwarze Springer nach d4. Er droht auf c2 eine Gabel gegen deinen König und deinen Turm.",{"h":"EE","a":"d4c2r","f":"c2"}],
+   ["Qxf7+ Kd8","Du schlägst noch auf f7 mit Schach, und der König geht nach d8. Doch auf c2 und g2 brennt es.",{"h":"EE","f":"c2 g2"}],
+   "Die Bilanz: Du hast sogar einen Bauern mehr. Aber dein König steht noch in der Mitte, und Stockfish sieht Schwarz klar vorn.",
+   "Die Falle ist für Schwarz nicht gesund: Gegen den richtigen Zug steht Weiß besser. Schwarz hofft nur auf deinen Fehler."
+  ]},
+  {"k":"Diesmal richtig", "tiefer":true, "stufe":1800, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5", "muster":["m-f7-f2"], "z": [
+   "Zurück zur Stellung vor dem Fehler. Diesmal findest du den richtigen Zug.",
+   {"q":"Die schwarze Dame greift deinen Springer auf g5 an. Wie schützt du ihn und greifst zugleich in der Mitte an?","m":"d4","t":"Der Bauer geht nach d4. Jetzt deckt dein Läufer auf c1 den Springer auf g5, und der Bauer greift e5 an.","h":"Ein Bauernzug kann deinem Läufer auf c1 den Weg nach g5 öffnen.","ok":{"Nxf7":"Auch stark, aber sehr scharf: Du opferst den Springer auf f7 und holst den König heraus."},"w":{"Qf3":["Das ist die Falle. Die Dame greift zwar f7 und d5 an, aber Schwarz schlägt einfach deinen Springer auf g5.","Qxg5 Bxd5 Nd4"]},"sonst":"Dein Springer auf g5 hängt. Der Bauer nach d4 öffnet deinem Läufer den Weg und deckt ihn so.","hk":"E","karte":true,"a":"c1g5 d4e5","f":"g5"},
+   ["Nxd4 c3","Schwarz schlägt auf d4. Du greifst den Springer sofort mit dem Bauern c3 an.",{"h":"EE","a":"c3d4"}],
+   ["b5 Bd3","Schwarz vertreibt deinen Läufer mit dem Bauern b5. Dein Läufer geht nach d3.",{"h":"EE"}],
+   "Die Stellung ist scharf, aber Stockfish sieht dich vorn. Der Gedanke dahinter: erst den Springer auf g5 sichern, dann angreifen."
+  ]},
+  {"k":"Der ruhige Weg", "z": [
+   {"stat":true,"text":"Je stärker die Spieler, desto öfter kommt hier der ruhige Bauer nach d3. Großmeister spielen ihn fast neun von zehn Mal."},
+   {"q":"Der schwarze Springer greift deinen Bauern auf e4 an. Mit welchem ruhigen Bauernzug deckst du ihn?","m":"d3","t":"Der Bauer geht nach d3 und deckt e4. Dein Läufer auf c4 zielt weiter auf f7, und du baust in Ruhe auf.","h":"Ein Bauer kann e4 von hinten decken.","ok":{"Nc3":"Auch gut. Nur nimmt der Springer dann deinem Bauern das Feld c3.","Ng5":"Spielbar, wenn du danach den richtigen Zug kennst. Der ruhige Weg ist einfacher.","d4":"Auch spielbar, aber scharf: Die Mitte öffnet sich sofort."},"sonst":"Dein Bauer auf e4 wird angegriffen. Der ruhige Bauer nach d3 deckt ihn.","hk":"B","karte":true,"a":"d3e4","f":"e4"},
+   ["Bc5","Schwarz stellt den Läufer nach c5. Er zielt auf deinen Bauern auf f2.",{"h":"B","a":"c5f2r"}],
+   "Bis hierher kam auch Fabiano Caruana im Schnellschach 2023 gegen Magnus Carlsen. Er wählte danach einen anderen Weg und gewann die Partie.",
+   {"q":"Dein Bauer steht auf d3, der schwarze Läufer zielt auf f2. Mit welchem Bauernzug bereitest du vor, später doch noch mit dem Bauern nach d4 in die Mitte zu gehen?","m":"c3","t":"Der Bauer geht nach c3. Er deckt das Feld d4, und später rückt dein Bauer von d3 nach d4 vor. Nebenbei stellst du eine kleine Falle. Die zeige ich dir gleich.","h":"Denk an das Feld d4 und an den Bauern, der es vorbereiten kann.","ok":{"O-O":"Auch gut. Den Bauern nach c3 ziehst du dann im nächsten Zug.","Nbd2":"Auch gut. Den Bauern nach c3 ziehst du dann im nächsten Zug.","h3":"Auch gut. Der Bauer nimmt dem schwarzen Läufer und Springer das Feld g4."},"sonst":"Der Plan der Italienischen Partie beginnt mit dem Bauern nach c3. Er bereitet den Bauern nach d4 vor.","hk":"B","karte":true,"a":"c3d4","f":"d4"}
+  ]},
+  {"k":"Der Springer nach g4", "art":"falle", "fuer":"w", "gesund":true, "haeufig":{"n":2710,"anteil":0.07,"stufe":"1400"}, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3", "verteidigung":{"s":"O-O","t":"Richtig ist die Rochade. Schwarz bringt seinen König in Sicherheit und lässt f2 in Ruhe."}, "z": [
+   ["Ng4","Schwarz springt nach g4. Springer und Läufer zielen jetzt beide auf deinen Bauern auf f2.",{"h":"S","m":"??","a":"g4f2r c5f2r","f":"f2"}],
+   {"q":"Springer und Läufer greifen f2 an, und der Springer droht dort eine Gabel gegen Dame und Turm. Welcher Bauernzug wehrt das ab und greift dabei selbst an?","m":"d4","t":"Der Bauer geht nach d4. Er greift den Läufer auf c5 an und versperrt ihm zugleich den Weg nach f2.","h":"Ein Bauer kann sich zwischen den Läufer und f2 stellen.","w":{"h3":["Der Bauer greift den Springer an. Aber der schlägt auf f2 und gabelt deine Dame und deinen Turm.","Nxf2"],"Qe2":["Die Dame deckt f2, aber der Läufer schlägt dort trotzdem, mit Schach.","Bxf2+ Kd1"]},"sonst":"Damit bleibt f2 schwach. Der Bauer nach d4 greift den Läufer an und versperrt ihm den Weg.","hk":"E","karte":true,"a":"d4c5","f":"c5 f2"},
+   ["Bd6 h3 Nf6","Der Läufer weicht nach d6 aus. Dein Bauer auf h3 jagt den Springer zurück nach f6.",{"h":"EEE","a":"h3g4"}],
+   "Schwarz hat zwei Züge verschenkt, und du hast die Mitte. Hätte der Springer auf f2 geschlagen, hätte dein König ihn genommen, und der Läufer auf c5 hätte trotzdem gehangen.",
+   "Die Falle ist gesund: Der Bauer nach c3 ist auch gegen die beste Antwort ein guter Zug. Schwarz sollte einfach rochieren."
+  ]},
+  {"k":"Schwarz öffnet die Mitte", "z": [
+   ["O-O O-O","Beide Könige gehen in Sicherheit.",{"h":"BB"}],
+   ["d5","Jetzt schlägt Schwarz in der Mitte zu. Der Bauer auf d5 greift deinen Läufer und deinen Bauern auf e4 an.",{"h":"B","a":"d5c4r d5e4r"}],
+   {"q":"Der schwarze Bauer auf d5 greift deinen Läufer und deinen Bauern auf e4 zugleich an. Wie antwortest du?","m":"exd5","t":"Du schlägst den Bauern, bevor er deinen Läufer oder deinen Bauern schlägt. Schwarz muss zurückschlagen.","h":"Schlag zuerst, bevor Schwarz schlägt.","w":{"Bb3":["Der Läufer weicht aus, aber dann schlägt Schwarz auf e4 und tauscht die Damen. Dein Bauer auf e4 geht verloren.","dxe4 dxe4 Qxd1 Rxd1 Nxe4"]},"sonst":"Schlag den Bauern auf d5. Sonst verlierst du in der Mitte Material.","hk":"B","f":"d5"},
+   ["Nxd5","Schwarz nimmt mit dem Springer zurück. Jetzt deckt nur noch der Springer auf c6 den Bauern auf e5.",{"h":"B","f":"e5"}],
+   {"q":"Die e-Linie ist halb offen, und an ihrem Ende steht der schwarze Bauer auf e5. Mit welcher Figur greifst du ihn an?","m":"Re1","t":"Der Turm geht nach e1 und greift den Bauern auf e5 an. Schwarz muss ihn jetzt im Auge behalten.","h":"Eine Figur, die gern auf offenen Linien steht.","ok":{"a4":"Auch gut. Der Bauer gewinnt Raum am Damenflügel.","Nbd2":"Auch gut, nur ruhiger."},"sonst":"Der Bauer auf e5 ist dein Ziel. Dein Turm greift ihn von e1 aus an.","hk":"B","a":"e1e5","f":"e5"},
+   ["Bg4","Schwarz fesselt mit dem Läufer deinen Springer auf f3 an die Dame.",{"h":"B","a":"g4d1r"}],
+   {"q":"Der schwarze Läufer fesselt deinen Springer an die Dame. Welcher Bauernzug stellt den Läufer sofort zur Rede?","m":"h3","t":"Der Bauer geht nach h3. Der Läufer muss sich entscheiden: tauschen oder zurückweichen.","h":"Ein Bauer am Königsflügel kann den Läufer angreifen.","ok":{"Nbd2":"Auch gut. Den Bauern nach h3 ziehst du dann im nächsten Zug.","a4":"Auch gut. Den Läufer stellst du einen Zug später zur Rede."},"sonst":"Damit bleibt die Fesselung bestehen. Der Bauer nach h3 fragt den Läufer, was er will.","hk":"B","a":"h3g4"},
+   ["Bh5 Nbd2","Der Läufer weicht nach h5 aus und hält die Fesselung. Dein zweiter Springer kommt über d2 ins Spiel, denn das Feld c3 gehört deinem Bauern.",{"h":"BB","f":"c3"}]
+  ]},
+  {"k":"Der Tausch auf c4", "z": [
+   ["Nb6","Der schwarze Springer geht nach b6 und greift deinen Läufer auf c4 an. Schwarz will ihn gegen den Springer tauschen.",{"h":"B","a":"b6c4r"}],
+   {"q":"Dein Läufer wird angegriffen. Mit welchem Bauernzug drohst du, den Springer auf b6 selbst zu vertreiben?","m":"a4","t":"Der Bauer geht nach a4. Er droht, mit dem Zug nach a5 den Springer zu verjagen. Schwarz tauscht darum lieber sofort.","h":"Ein Bauer am Damenflügel kann bis vor den Springer laufen.","ok":{"Bb3":"Auch gut. Der Läufer weicht aus und bleibt auf der Diagonale nach f7. Stockfish mag das sogar etwas lieber.","b4":"Auch gut. Der Bauer gewinnt Raum am Damenflügel."},"sonst":"Dein Läufer steht im Angriff. Der Bauer nach a4 droht, den Springer zu vertreiben.","hk":"B","a":"a4a5","f":"b6"},
+   ["Nxc4 Nxc4","Schwarz tauscht den Springer gegen deinen Läufer. Dein Springer nimmt zurück und steht jetzt aktiv auf c4.",{"h":"BB","f":"c4"}],
+   ["f6","Schwarz deckt den Bauern auf e5 mit dem Bauern f6. Dafür hat er jetzt das Läuferpaar.",{"h":"B","f":"e5"}],
+   "Dein Plan: Raum am Damenflügel gewinnen und den Springer auf c6 vertreiben. Dann geht dein Bauer nach d4."
+  ]},
+  {"k":"Raum am Damenflügel", "z": [
+   ["b4 Be7","Dein b-Bauer rückt vor und greift den Läufer auf c5 an. Er weicht nach e7 zurück.",{"h":"BB","a":"b4c5"}],
+   ["b5 Nb8","Jetzt greift der Bauer den Springer auf c6 an. Der Springer muss zurück in die Ecke.",{"h":"BB","a":"b5c6"}],
+   {"q":"Der schwarze Springer steht auf b8 und deckt den Bauern auf e5 nicht mehr. Mit welchem Bauernzug greifst du jetzt die Mitte an?","m":"d4","t":"Der Bauer geht nach d4. Jetzt greifst du e5 an, und nur der Bauer auf f6 hält ihn noch.","h":"Jetzt ist der Moment für den Bauernzug, den c3 vorbereitet hat.","ok":{"Ne3":"Auch gut. Stockfish mag den Springer nach e3 sogar etwas lieber. Den Bauern nach d4 spielst du danach."},"sonst":"Jetzt ist der Moment für den Bauern nach d4. Dafür hast du c3 gespielt.","hk":"B","karte":true,"a":"d4e5","f":"e5"},
+   ["a6 Rb1","Schwarz greift deinen Bauern auf b5 an. Dein Turm deckt ihn von b1 aus.",{"h":"BB","a":"a6b5r b1b5"}],
+   ["Bg6 Rb2","Der schwarze Läufer geht nach g6 und greift deinen Turm auf b1 an. Der Turm weicht nach b2 aus und deckt von dort weiter den Bauern.",{"h":"BB","a":"g6b1r"}],
+   ["Bf7 Ne3","Der Läufer geht nach f7. Dein Springer kommt nach e3 und will weiter nach f5.",{"h":"BB","a":"e3f5"}]
+  ]},
+  {"k":"Der Springer auf f5", "z": [
+   ["Re8","Schwarz stellt seinen Turm auf die e-Linie.",{"h":"B"}],
+   {"q":"Dein Springer auf e3 sucht ein starkes Feld nahe am schwarzen König. Wohin springt er?","m":"Nf5","t":"Der Springer springt nach f5. Dort greift er den Läufer auf e7 an und steht nahe am schwarzen König.","h":"Such ein Feld, von dem aus der Springer den Läufer auf e7 angreift.","ok":{"dxe5":"Auch gut. Stockfish mag den Tausch auf e5 sogar etwas lieber."},"sonst":"Dein Springer gehört nach f5. Dort steht er nahe am schwarzen König.","hk":"B","a":"f5e7","f":"f5"},
+   ["Bf8 dxe5","Der Läufer weicht nach f8 zurück. Du tauschst auf e5 und öffnest die d-Linie gegen die schwarze Dame.",{"h":"BB","a":"d1d8"}],
+   ["Qxd1","Schwarz tauscht die Damen. Hier endet das Buch.",{"h":"B"}],
+   {"q":"Die schwarze Dame hat deine Dame geschlagen. Dein Springer könnte mit Schach nach h6 oder e7 springen. Was ist jetzt wichtiger?","m":"Rxd1","t":"Du nimmst die Dame mit dem Turm zurück. Ein Schach ist nur gut, wenn danach nichts hängt.","h":"Erst das Material zurückholen.","w":{"Nh6+":["Nach dem Schach schlägt der Bauer deinen Springer. Die Dame nimmst du danach zwar zurück, aber der Springer ist weg.","gxh6"],"Ne7+":["Nach dem Schach schlägt der Turm deinen Springer. Die Dame nimmst du danach zwar zurück, aber der Springer ist weg.","Rxe7"]},"sonst":"Hol dir zuerst die Dame zurück, mit dem Turm.","hk":"E","f":"d1"},
+   ["fxe5","Schwarz nimmt auf e5 zurück. Ohne Damen zählt jetzt der Plan im Endspiel.",{"h":"E"}]
+  ]},
+  {"k":"Das Läuferpaar wird geteilt", "z": [
+   "Schwarz hat das Läuferpaar, du hast die aktiveren Figuren. Dein Plan: den schwarzen Damenflügel schwächen und einen der Läufer tauschen.",
+   {"q":"Dein Bauer steht auf b5, die schwarzen Bauern stehen auf a6, b7 und c7. Mit welchem Bauernzug schwächst du den schwarzen Damenflügel?","m":"b6","t":"Der Bauer geht nach b6 und bietet sich an. Schlägt Schwarz, hat er zwei Bauern auf der b-Linie, und sein Damenflügel ist geschwächt.","h":"Dein b-Bauer darf noch einen Schritt weiter.","ok":{"Be3":"Auch gut. Dein Läufer kommt ins Spiel, und den Bauernzug hebst du dir auf."},"sonst":"Der Bauer nach b6 schwächt die schwarzen Bauern am Damenflügel.","hk":"E","karte":true,"a":"b5b6","f":"b6 c7"},
+   ["cxb6 Ng5","Schwarz schlägt. Dein Springer springt nach g5 und greift den Läufer auf f7 an.",{"h":"EE","a":"g5f7"}],
+   ["Bg6 Nh4","Der Läufer weicht nach g6 aus und greift deinen anderen Springer an. Der weicht nach h4 aus und greift den Läufer seinerseits an.",{"h":"EE","a":"h4g6"}],
+   ["Ba3 Rbd2","Schwarz greift mit dem anderen Läufer deinen Turm auf b2 an. Dein Turm geht auf die offene d-Linie.",{"h":"EE","a":"a3b2r"}],
+   ["Be7 Re2","Der Läufer kehrt nach e7 zurück und greift deinen Springer auf g5 an. Dein Turm geht nach e2 und macht deinem Läufer auf c1 den Weg frei. Jetzt deckt er den Springer.",{"h":"EE","a":"c1g5"}],
+   ["Nc6","Der schwarze Springer kommt aus der Ecke zurück nach c6.",{"h":"E"}],
+   {"q":"Schwarz hat noch beide Läufer. Wie wirst du einen davon los?","m":"Nxg6","t":"Dein Springer schlägt den Läufer auf g6. Ohne Läuferpaar hat Schwarz keinen Vorteil mehr.","h":"Einer deiner Springer greift einen Läufer an.","ok":{"Be3":"Auch spielbar. Den Läufer auf g6 kannst du auch später noch tauschen."},"sonst":"Dein Springer auf h4 kann den Läufer auf g6 schlagen.","hk":"E","karte":true,"f":"g6"},
+   ["hxg6","Der Bauer nimmt zurück.",{"h":"E"}],
+   ["Rb2 b5","Dein Turm geht zurück nach b2 und greift den Bauern auf b6 an. Schwarz schiebt ihn nach b5.",{"h":"EE","a":"b2b6"}],
+   ["axb5 axb5","Die a-Bauern werden getauscht, und die a-Linie ist offen.",{"h":"EE"}],
+   ["Be3 b4","Endlich kommt dein Läufer ins Spiel. Schwarz greift mit dem Bauern b4 deinen Bauern auf c3 an.",{"h":"EE","a":"b4c3r"}],
+   "Für den Bauern auf b6 hast du die aktiveren Figuren, und Stockfish sieht die Stellung ausgeglichen. Beide Seiten haben ihren Plan umgesetzt: Schwarz hat das Läuferpaar bekommen, und du hast es ihm wieder genommen."
+  ]},
+  {"k":"Was du mitnimmst", "z": [
+   "Der Läufer kommt nach c4 und zielt auf f7. Dann folgen die ruhigen Bauern nach d3 und c3, die Rochade und der Turm nach e1.",
+   "Erst wenn alles steht, gewinnst du am Damenflügel Raum und gehst mit dem Bauern nach d4.",
+   "Springt der schwarze Springer früh nach g4, bestrafst du ihn mit dem Bauern nach d4. Und springst du selbst nach g5, ist danach die Dame nach f3 der Fehler.",
+   "Spielt Schwarz anders, helfen dir drei Vertiefungen: gegen den Läufer auf c5, gegen den Bauern auf h6 und gegen den Bauern auf d6.",
+   "Die Italienische Partie ist kein Überfall. Sie ist ein Plan, und den kennst du jetzt."
+  ]}
+ ],
+ "kurzfassung": [1, 8, 9],
+ "ueben": [
+  {"fen":"r2q1rk1/ppp2ppp/1nn5/2b1p2b/2B5/2PP1N1P/PP1N1PP1/R1BQR1K1 w - - 3 11","seite":"w","ziel":"remis","zuege":15,"text":"Spiel den Plan selbst: Raum am Damenflügel, dann der Bauer nach d4. Halte die Stellung fünfzehn Züge lang mindestens ausgeglichen."},
+  {"fen":"r1bqk2r/pppp1ppp/2n5/2b1p3/2B1P1n1/2PP1N2/PP3PPP/RNBQK2R w KQkq - 1 6","seite":"w","ziel":"remis","zuege":10,"text":"Der schwarze Springer ist nach g4 gesprungen. Wehr den Angriff auf f2 ab und überstehe die nächsten zehn Züge."}
+ ]
+}

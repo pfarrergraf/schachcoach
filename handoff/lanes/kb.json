@@ -1,21 +1,28 @@
 {
   "lane": "kb",
-  "ready": "04a72aa4",
-  "ready_base": "6f10ca92",
-  "done": true,
+  "ready": "5891a8bd",
+  "ready_base": "8e045d47",
+  "done": false,
   "waits_on": [],
   "wiring": [
     "docs/meisterkurse/format.md / kurse.js (Integrator/ku): Formatlücke: Übung ab der Planstellung hat kein passendes ziel ('den Plan halten'); e-london nimmt vorläufig ziel:'remis' mit zuege:15 (laut KAI 02:27 vorerst so lassen)",
+    "kurse.js:223 (ku): Eine Frage muss die Kursseite am Zug haben. KB.5 verlangt 'die beste Lehrstelle als Frage aus Sicht der Seite, die fehlgreift'; greift der Gegner fehl (wie 32...Dc1+ in e-london), geht das nur als Ratesatz. Vorschlag: q mit eigenem Feld seite erlauben (Frage aus Sicht des Gegners, keine Karte).",
     "kurse.js (ku): haeufig mit n >= 100 verlangt anteil > 0; ist der Fehlzug in kurse/stufen.json nicht ausgewiesen (nur Dc1 99,6 % bei 2500+, n 4877), lässt sich kein ehrlicher anteil angeben. e-london weicht auf stufe 2200 (n 20) aus. Vorschlag: anteil optional, wenn der Fehlzug unter der Zählschwelle liegt.",
-    "Abspieler (ku): Die Wahl vor der ersten Vertiefung gilt für alle tiefer-Teile (ctx.tiefer). In e-london ist die erste jetzt die Abweichung g6 (Stufe 1600); wer dort Nein sagt, verliert auch 'An Dings Stelle' (1800) und die anderen Abweichungen. Vorschlag: Wahl je Teil oder je Stufe merken.",
-    "style.css:250 (ku): Die Statistik-Tafel blendet unter 470 px Containerbreite den dritten Zug aus; das trifft alle drei geprüften Größen, auch 1280x800 (Gesprächsspalte ca. 400 px). In e-london nennt der Satz drei Antworten (g6, d5, e6), e6 ist nur in der 1800-Reihe sichtbar. Vorschlag: dritte Spalte erst unter ca. 330 px ausblenden oder kleinere Schrift.",
-    "App-Kopf (ku): Der Kurstitel 'Londoner System: der Plan aus der …' wird bei 390 und 412 px abgeschnitten (Bilder /tmp/kurse-london-sicht/390x800-*). Kein Fehler, nur Hinweis.",
-    "kf/Integrator: Gesprochene Sätze in e-london geändert (04a72aa4, 8cda1455): drei Statistik-Sätze, neuer Satz 'Am Brett ziehen Großmeister den Bauern fast doppelt so oft nach d5 wie nach g6.', zwei sonst-Sätze (Fragen Sbd2, Db3), 'nur 24 Prozent' -> '24 Prozent'. Stimmen (audio/) und Probefilm sind dafür veraltet; Schrittnummern ab 8 um eins verschoben (Links aus kurs-meta neu erzeugen)."
+    "Abspieler (ku): Die Wahl vor der ersten Vertiefung gilt für alle tiefer-Teile (ctx.tiefer). In e-london ist die erste die Abweichung g6 (Stufe 1600); wer dort Nein sagt, verliert auch 'An Dings Stelle' (1800). Vorschlag: Wahl je Teil oder je Stufe merken.",
+    "App-Kopf (ku): Kurstitel 'Londoner System: der Plan aus der …' wird bei 390 und 412 px abgeschnitten. Kein Fehler, nur Hinweis.",
+    "kf/Integrator: Gesprochene Sätze in e-london geändert (e8f97a18): Tafel nach Lf4 samt 1020-Satz und GM-Satz in die Vertiefung g6 verschoben (Schrittnummern ab 7 verschoben); neu 'Schwarz hat jetzt mehrere gute Antworten …', 'Ab hier zählt der Plan. Schwarz will …', 'Ding brauchte es nicht …', zwei gesund-Sätze, Verteidigung h6, Material Falle 2, 'Starke Spieler ziehen die Dame …', Bedingung e5 im Schluss, Schlusssatz 'Mit diesem Plan hat Ding …'; gestrichen: Tafel 'selten', drei Datenlücken-Sätze, Satz zur Beschreibung. Stimmen und Probefilm veraltet, Links aus kurs-meta neu erzeugen. Dauer quer 14:32, hochkant 2:19.",
+    "style.css:250 (ku): Die Statistik-Tafel blendet unter 470 px Containerbreite den dritten Zug aus (alle drei Größen, auch 1280x800). Betrifft e-london (Vertiefung g6: Satz nennt g6, d5, e6) und e-italienisch (Vertiefung h6: h6 ist auf 1400 bis 1800 der dritte Zug, der Satz nennt ihn). Vorschlag: dritte Spalte erst unter ca. 330 px ausblenden.",
+    "tools/stimme.mjs (st/ku): Übungen mit ziel:'halten' haben keine Sprechform für haltenErgebnis ('Geschafft. Nach 15 Zügen stehst du ausgeglichen.' usw.) und zielText; tests/stimme-kurse.test.mjs wird rot, sobald ein Kurs 'halten' nutzt. e-italienisch nimmt darum vorerst ziel:'remis' (wie e-london). Vorschlag: die endlich vielen Sätze aus haltenErgebnis/zielText je Übung in kurs-<id> sammeln.",
+    "kurse/merksprueche.json (Integrator): Merkspruch e-italienisch fehlt; Sachkern und Vorschlag im Status unter 'Sprüche'.",
+    "kurse/index.json (Integrator): e-italienisch eintragen (stand entwurf).",
+    "Musterkurs m-f7-f2 (mu/ka): e-italienisch verweist darauf (Falle Dame nach f3, Vertiefung 'Diesmal richtig'); bis der Kurs liegt, meldet kurs-pruef einen Hinweis.",
+    "Codex-Gegenlesung e-italienisch (Integrator): Befunde als Antwort, danach stand geprueft.",
+    "kf/Integrator: Stimmen und Probefilm für e-italienisch neu (alle Sätze neu). Dauer quer 11:03, hochkant 2:40 (Kurzfassung [1, 8, 9])."
   ],
   "questions": [],
-  "next": "Nichts mehr in der Spur. KB.1-KB.3 erledigt; offen nur die wiring-Punkte für ku, kf und den Integrator. Browser-Durchsicht wiederholbar: python3 -m http.server 9000 --bind 127.0.0.1, dann node tests/kurse-london-sicht.mjs (Bilder /tmp/kurse-london-sicht).",
+  "next": "KB.5 weiter mit e-caro-kann (seite 'b', aus Sicht von Schwarz erzählen und fragen): alles aus kurse/plan/eroeffnungen.json (ke), Zahlen aus kurse/stufen.json, Form wie e-italienisch (höchstens zwei Tafeln, erste im Film t0 >= 120 laut kurs-film --plan, Herkunft wie hauptfolge.h, Fallen mit haeufig aus dem Plan, Lehrstelle als Frage der Seite, die fehlgreift, kein Satz über Datenlücken, kein Personenbezug, gesund gesagt, Schlusssatz, Übungen ziel 'remis' solange die Stimme 'halten' nicht kennt). Neu nur kurse/e-caro-kann.json, kurse/e-caro-kann.wert.json (nice -n 15 env STOCKFISH=/home/benjamin_graf/.local/bin/stockfish node tools/kurs-pruef.mjs e-caro-kann --wert; unruhige Werte in scharfen Linien mit KURS_SEKUNDEN=20 nachrechnen), tests/kurse-serie-e-caro-kann.test.mjs (Vorlage tests/kurse-serie-e-italienisch.test.mjs); Durchsicht KURS=e-caro-kann GROESSEN=390x800 node tests/kurse-serie-e-sicht.mjs (Server python3 -m http.server 9000 --bind 127.0.0.1, FEHLZUG-Liste ergänzen). Merkspruch nur als Vorschlag im Status unter 'Sprüche'. KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
   "round": {
-    "turns": 60,
+    "turns": 45,
     "minutes": 75,
     "account": "c1"
   }

@@ -1,4 +1,25 @@
-# Spur KF – Stand 30.12.2026 (Blob-Prüfung gegen main fest in der Serie; Filme von 05:10 sind veraltet)
+# Spur KF – Stand 30.12.2026 (Blob-Prüfung gegen main fest in der Serie; Tonprüfung nach dem Render; Filme von 05:10 sind veraltet)
+
+## Runde c3, 30.12.2026 ~06:30: Tonprüfung nach dem Render (kf-ton3 Punkt 2)
+
+- `tools/kurs-film.mjs`: neue Prüfung `tonpruefung(video, zeitleiste, {stumm})` mit ffprobe je Stream (Bild- und
+  Tonlänge) und `silencedetect=noise=-40dB:d=0.5`. Gesprochene Szenen tragen in der Zeitleiste jetzt `ton`
+  (Sprechdauer ab `t0`; stumme Filme ohne das Feld, Zeitleisten stummer Filme bleiben gleich). Befund in
+  `<id>.<f>.render.json` unter `pruefung` (`ok`, `tonspur`, `bild`, `ton`, `laengsteStille`, `szenen`,
+  `stummeSzenen`, `fehler`). Rot: Tonspur fehlt, Ton/Bild > 0,1 s auseinander, eine gesprochene Szene ohne hörbaren
+  Ton, keine gesprochene Szene, oder `--stumm`-Film mit Tonspur; die Serie meldet dann `Tonprüfung: …` (Exit 1).
+  Die Prüfung läuft auch für übersprungene Filme. Doku in `docs/meisterkurse/film.md`.
+- Test in `tests/kurs-film-kern.test.mjs` mit echtem ffmpeg-Kurzfilm (1 s Ton, 3 s Stille, 1 s Ton): Stille 3 s
+  erkannt, versetzte Szene als stumm erkannt, Befund landet in render.json.
+- Gegenprobe an vorhandenen Filmen mit Ton von 04:59–05:05 (`tonpruefung(<film>, [])`, je 2–4 s Laufzeit):
+  n-lucena.quer Bild 270,167 s / Ton 270,166 s, längste Stille 7,785 s; n-turmmatt.hoch 160,333 / 160,333 s, 8,888 s;
+  m-griechisches-geschenk.quer 322,5 / 322,5 s, 6,886 s. Die Toleranz 0,1 s ist also reichlich. Die Serienkennung
+  enthält `tools/kurs-film.mjs`, deshalb rendert die nächste Serie alle Filme neu, mit `ton` in der Zeitleiste.
+- Gate: `node --test tests/*.test.mjs` 1827/1827 grün, `node tools/check.mjs` grün (144 Lektionen, 3 Hinweise).
+- Nicht gerendert. Belegt: `~/.local/share/schachcoach/kurse/stimme/e-london/index.json` liegt seit 05:37
+  (stimme B, 268 Clips), aber KAI hat den Ton noch nicht gemeldet (kf-ton3: London erst nach Meldung);
+  `kai gpu status` zeigt stapel `schach-ton` belegt. n-damenmatt und n-sechste liegen als Dateien auf main, stehen
+  aber nicht in `kurse/index.json` (dort nur n-schluesselfelder, n-turmmatt, n-lucena, e-london, m-griechisches-geschenk).
 
 ## Runde c3, 30.12.2026 ~06:00: Blob-Prüfung gegen main (kf-london5, kf-ton3 Punkt 1)
 
@@ -230,12 +251,11 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-kf-ton3 Punkt 2: Prüfung nach dem Render als Werkzeug in `tools/kurs-film.mjs`. Sie prüft, ob eine Tonspur da ist,
-ob Ton- und Bildlänge gleich sind (ffprobe je Stream), die längste stille Strecke (silencedetect −40 dB) und ob jede
-Szene mit `ton` in der Zeitleiste hörbaren Ton hat. Das Ergebnis kommt in `render.json` unter `pruefung`, mit Test.
-Danach Punkt 3: Vorschaubild 1280×720, Titel, Beschreibung und Kapitel lokal für n-lucena, n-turmmatt und
-m-griechisches-geschenk. Erst rendern (`kai gpu run … --serie`), wenn KAI den Ton für London meldet oder neue Kurse
-auf main liegen. Die Serie rendert dann wegen der neuen Merksprüche ohnehin alles neu.
+kf-ton3 Punkt 3: Vorschaubild 1280×720, YouTube-Titel, Beschreibung mit Kapitelmarken und App-Link lokal für
+n-lucena, n-turmmatt und m-griechisches-geschenk (`tools/kurs-meta.mjs` prüfen, was fehlt; nichts hochladen).
+Rendern erst auf Auslöser: KAI meldet den Ton für e-london in der Antwortdatei, oder n-damenmatt/n-sechste stehen
+in `kurse/index.json` auf main. Dann main holen und `kai gpu run --klasse stapel --name kf --nicht-warten -- node
+tools/kurs-film.mjs --serie`; danach je Film Blob-Hash, Dauer und `pruefung` aus render.json melden.
 
 ## Runde x1, 30.12.2026: Musterzeile auf den betreffenden Abschnitt begrenzt
 

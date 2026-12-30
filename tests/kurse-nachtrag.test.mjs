@@ -209,6 +209,13 @@ test('Regel d: ungedeckt gegen Deckung, niemand schlägt gegen Schlagzüge vor u
  assert.equal(rg(zk('8/8/4k3/3p4/8/8/8/3RK3 w - - 0 1',[['Rxd5','Schwarz kann den Turm auf d5 nicht schlagen.']])).length,1)});
 test('Regel e: dieselbe Frage mehr als zweimal',()=>{const K=kopie(N);K.teile[0].z[1].q='Und jetzt?';assert.deepEqual(rg(K).filter(h=>/^Frage/.test(h)),[]);
  K.teile.push({k:'b',z:[{q:' Und  jetzt?',m:'Kd1'}]});assert.deepEqual(rg(K).filter(h=>/^Frage/.test(h)),['Frage „Und jetzt?“ 3-mal'])});
+test('Regel f (ku-strich1): zwei Felder mit Strich in gesprochenen Sätzen, zeichen und quellen nicht',()=>{const K=kopie(N),st=K=>rg(K).filter(h=>/^Strich/.test(h));
+ assert.deepEqual(st(K),[]);K.teile[0].z[0]='Der König geht e3–e4, der Läufer bleibt auf b1-h7, e4 – d5 ist ein Gedankenstrich.';K.teile[0].z[1].t='Zieh e2-e4.';
+ assert.deepEqual(st(K).map(h=>h.split(' ').slice(0,2).join(' ')),['Strich e3–e4','Strich b1-h7','Strich e2-e4']);assert.ok(st(K)[0].endsWith('(sagen: von e3 nach e4)'),st(K)[0]);
+ assert.deepEqual(Ku.strich('von e3 nach e4, Felder e3 und e4, Le3-e4, a1–z9, e3–e4x'),[]);assert.deepEqual(Ku.strich('Diagonale b1—h7.'),[{s:'b1—h7',von:'b1',nach:'h7'}]);
+ const Mk=kopie(M);Mk.zeichen=['Der Läufer zielt über die Diagonale b1–h7.'];Mk.quellen=[...Mk.quellen||[],{k:'x',art:'buch',titel:'Felder a1–h8'}];
+ assert.deepEqual(st(Mk),[],'zeichen und quellen gelten nicht');Mk.geht[0].warum='Die Diagonale b1–h7 ist offen.';assert.equal(st(Mk).length,1);
+ assert.deepEqual(Ku.pruefe(K,{wert:W['probe-n'],buch}).filter(f=>/e3–e4|Strich/.test(f)),[],'kein harter Fehler')});
 test('Regeln über alle Kurse: nur Texte, kein Wurf, nie in pruefe',()=>{const D=new URL('../kurse/',import.meta.url),plan=lies('kurse/plan/eroeffnungen.json'),linien=lies('linien.json');
  for(const f of fs.readdirSync(D).filter(f=>/^(?:[enm]|probe)-[a-z0-9-]+\.json$/.test(f)&&!f.endsWith('.wert.json')&&!/^probe-(merksprueche|stufen)/.test(f))){
   const H=Ku.regeln(lies('kurse/'+f),{plan,linien});assert.ok(Array.isArray(H)&&H.every(h=>typeof h=='string'&&h.length),f)}

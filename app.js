@@ -1318,8 +1318,8 @@ function kursTafel(T){const el=(t,c,x)=>{const e=document.createElement(t);if(c)
  const k=$('#talk');k.append(d);if(d.getBoundingClientRect().bottom>k.getBoundingClientRect().bottom)k.scrollTop=k.scrollHeight}
 const kurKat=()=>K;   // der Katalog (in kursStart verdeckt K den Kurs)
 // Wiederholungskarte aus einem Meisterkurs (Ln.kursFrage): Frage des Kurses, Zug auf dem Brett; ok zählt als richtig, w nennt den Grund;
-// nach zwei Fehlversuchen Tipp (der Tipp der Frage, sonst das Startfeld), nach dem dritten die Lösung mit Erklärung
-async function kursKarte(k){const side=k.seite,ohne=x=>String(x).replace(/[!?]+$/,'').replace(/[+#]$/,''),fd=(o,m)=>Object.entries(o||{}).find(([x])=>ohne(x)==ohne(m))?.[1],t0=performance.now();let tipp=false,fehl=0,sek=null;
+// nach zwei Fehlversuchen Tipp (der Tipp der Frage, sonst das Startfeld), nach dem dritten die Lösung mit Erklärung. Vor dem ersten Satz der Ton des Kurses (ku-ton2)
+async function kursKarte(k){if(k.kurs)V.kursTon?.(k.kurs);const side=k.seite,ohne=x=>String(x).replace(/[!?]+$/,'').replace(/[+#]$/,''),fd=(o,m)=>Object.entries(o||{}).find(([x])=>ohne(x)==ohne(m))?.[1],t0=performance.now();let tipp=false,fehl=0,sek=null;
  const zt=()=>{tipp=true;if(k.h)say(`Tipp: ${k.h}`,'stat');else B.hint(new Chess(k.fen).move(k.san).from)};B.set(k.fen,{side});ask(k.q||'Dein Zug.');
  for(;;){acts([['Tipp',zt]]);const{m}=await input(side);alive();acts([]);sek??=(performance.now()-t0)/1e3;const ja=ohne(m.san)==ohne(k.san),ok=ja?null:fd(k.ok,m.san);
   if(ja||ok){ask('');if(ok)say(`${de(m.san)}. ${ok}`,'good');say(`${de(k.san)}. ${k.t||'Richtig.'}`,ja?'good':'');return{ok:!fehl,tipp,fehl,sek}}

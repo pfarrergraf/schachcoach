@@ -39,7 +39,9 @@ test('MU.3 Abzug: nur neu freigegebene Linien durch das Ausgangsfeld zählen', (
 test('MU.3: gelieferte Muster folgen dem Rang und bestehen die Prüfung', () => {
   assert.ok(geliefert.length >= 1);
   // Lieferung in Rangfolge: keine Lücke vor dem letzten gelieferten Muster.
-  const raenge = geliefert.map(x => x.rang);
+  // Ausnahme: vom Integrator vorgezogene Muster (mu-vorrang2: m-zugzwang, m-f7-f2).
+  const VORRANG = ['m-zugzwang', 'm-f7-f2'];
+  const raenge = geliefert.filter(x => !VORRANG.includes(x.id)).map(x => x.rang);
   assert.deepEqual(raenge, raenge.map((_, i) => i + 1));
   const seen = new Set();
   for (const x of geliefert) {
@@ -288,6 +290,43 @@ test('MU.3 Ablenkung: drei Eröffnungen; Annahme, Ablehnung und Ersatzdeckung be
   bad(p => {for (const s of p.gehtNicht) s.fehlt = s.fehlt === 'zwang' ? 'ersatz' : 'zwang';});
 });
 
+
+test('MU.3 f7/f2: nur der König deckt, ein zweiter Stein stützt; deckung und angreifer im Gegenbeispiel', () => {
+  const f = plan.muster.find(x => x.id === 'm-f7-f2');
+  const spec = MUSTER3[f.id];
+  assert.ok(f.geht.length >= 3 && f.gehtNicht.length >= 2);
+  assert.deepEqual(new Set(f.geht.map(s => s.aus)), new Set(['e-laeuferspiel', 'e-philidor', 'e-italienisch']));
+  assert.deepEqual(new Set(f.gehtNicht.map(s => s.fehlt)), new Set(['deckung', 'angreifer']));
+  assert.deepEqual(f.bedingungen.map(b => b.k), ['deckung', 'angreifer']);
+  const nach = s => {const c = spiele(s.s); return {c, zug:c.move(s.m)};};
+  const hole = id => [...f.geht, ...f.gehtNicht].find(s => s.id === id);
+  for (const s of f.geht) {
+    const {c, zug} = nach(s);
+    assert.ok(spec.motiv(c, zug) && !spec.fehlt.deckung.brett(c, zug) && !spec.fehlt.angreifer.brett(c, zug), s.id);
+  }
+  // Schäfermatt, Legalls Matt und die Springergabel nach h6.
+  assert.deepEqual(hole('f7-laeuferspiel').folge, ['Qxf7#']);
+  assert.deepEqual(hole('f7-philidor-legall').folge, ['Bxf7+', 'Ke7', 'Nd5#']);
+  assert.deepEqual(hole('f7-zweispringer-h6').folge, ['Nxf7', 'Qe7', 'Nxh8']);
+  const nh6 = hole('f7-laeuferspiel-nh6'), n = nach(nh6);
+  assert.ok(spec.fehlt.deckung.brett(n.c, n.zug) && !spec.motiv(n.c, n.zug));
+  assert.ok(n.c.attackers('f7', 'b').includes('h6'));
+  assert.equal(nh6.folge[1], 'Nxf7');
+  const bb5 = hole('f7-zweispringer-bb5'), b = nach(bb5);
+  assert.ok(spec.fehlt.angreifer.brett(b.c, b.zug) && !spec.fehlt.deckung.brett(b.c, b.zug));
+  assert.equal(bb5.folge[1], 'Kxf7');
+  for (const s of f.gehtNicht) {
+    const p = spiele(hole(s.paar).s), q = spiele(s.s), diff = [];
+    for (const file of 'abcdefgh') for (const r of '12345678') {
+      const sq = file + r;
+      if (JSON.stringify(p.get(sq)) !== JSON.stringify(q.get(sq))) diff.push(sq);
+    }
+    assert.equal(diff.length, 2, s.id);
+  }
+  const vertauscht = structuredClone(f);
+  for (const s of vertauscht.gehtNicht) s.fehlt = s.fehlt === 'deckung' ? 'angreifer' : 'deckung';
+  assert.ok(pruefeMuster3(vertauscht).length > 0);
+});
 
 test('MU Gegenlesung: gesprochene Felder enthalten Klartext und je Satz einen Gedanken', () => {
   for (const p of geliefert) for (const s of [...p.geht, ...p.gehtNicht]) {

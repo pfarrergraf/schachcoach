@@ -82,6 +82,68 @@
   Satz drei Antworten nennt. Nach „Nein, weiter“ springt der Film hinter Teil 3 zu „Die Pyramide“ (im Browser geprüft); dass die Wahl
   auch „An Dings Stelle“ und die anderen Vertiefungen auslässt, folgt aus `kurse-lauf.js` (`weg`, `wahl===false`), nicht aus dem Lauf. Der Kurstitel wird auf 390/412 im Kopf abgeschnitten („Londoner System: der Plan aus d…“).
 
+- **KB.5 Schritt 1 (30.12., e8f97a18): Nacharbeiten aus PILOT OK in `e-london`** (kb-pilot1, kb-pilot2, Reste aus kb-gegen2/kb-quellen1):
+  - Erste Tafel (nach Lf4, „drei Antworten fast gleich oft“, 1020/28/24 %, GM-Satz) liegt jetzt in der Vertiefung „Gegen den Bauern
+    auf g6“; im Hauptfilm steht dafür „Schwarz hat jetzt mehrere gute Antworten. Dein Plan bleibt derselbe …“. Im Video bleibt eine Tafel
+    (Pyramide, „Nur 8 Prozent … wie die Meister“), im ganzen Kurs zwei.
+  - **Ausnahme vom Serienregel „erste Tafel nicht vor Minute zwei“**: Die Pyramiden-Tafel beginnt laut `kurs-film --plan` bei 1:12. Sie hängt
+    an der Stellung nach 3.e3, KAI hat sie ausdrücklich behalten (03:37). Für die Serienkurse prüft ein Test `t0 >= 120` der ersten Tafel.
+  - Gestrichen: Tafel „In den Daten ist diese Stellung selten“ (n 31) samt Satz, „nur 18 Mal … nicht erfasst“ (Buchende, jetzt „Ab hier zählt
+    der Plan. Schwarz will …“), „zwischen 2100 und 2400 nur 20 Mal … nicht erfasst“, „In der App laufen sie … Beschreibung“. Die Datenlücken
+    stehen jetzt in `quellen` (stufen). `haeufig` bleibt als Feld (wird nirgends angezeigt, grep über alle .js/.mjs/.html).
+  - Personenbezug: „in deinen Partien schon“ → „Ding brauchte es nicht. Du solltest es kennen: das griechische Geschenk …“ (KAI-Fassung).
+  - Fallen: je ein gesprochener Satz zu `gesund` („Die Falle ist gesund: Der Bauer nach h4 ist hier auch gegen die beste Antwort ein guter Zug.
+    Stockfish mag ihn sogar am liebsten.“ – laut Plan h4 74 cp, bester anderer O-O 50; „Für Schwarz ist die Falle gesund: Der Läufer auf f5 ist
+    auch gegen den richtigen Rückzug ein guter Zug.“ – Plan: Abstand 0 zu Sh5). Verteidigung h6: Springer darf nach g5, wird aber vom Bauern
+    geschlagen. Material Falle 2: „einen Turm und den Bauern auf b2“. „Starke Spieler ziehen die Dame hier fast immer nach c1 zurück“ (2500+, n 4877, 99,6 %).
+  - Schluss: Bedingung „hat dein Bauer auf e5 den Springer von f6 vertrieben“ ergänzt; letzter Satz „Mit diesem Plan hat Ding eine Partie um die
+    Weltmeisterschaft gewonnen. Jetzt gehört er dir.“
+  - Quellen: chess.com- und FIDE-Bericht als weitere `partie`-Quellen; Lichess-Adresse bleibt (stammt aus `kurse/plan/eroeffnungen.json` von ke).
+    „Zum ersten Mal in einem Titelkampf“ steht nicht im Kurs.
+  - Merkspruch: Kein Satz widerspricht „Erst der Läufer, dann e3: Sonst ist seine Freiheit vorbei.“ Der alte Spruch („Läufer raus, Pyramide bauen,
+    dann alle Figuren zum König“) wird nicht zitiert; „Was du mitnimmst“ nennt dieselben drei Planschritte in Prosa (Inhalt, nicht der Reim).
+  - Dauer: Quer-Video 14:32, hochkant [1,2,4] 2:19. `kurs-pruef`: gut (114 Schritte, 13 Fragen). Gate grün (1757 Tests, check.mjs in Ordnung).
+  - Tests: `tests/kurse-london.test.mjs` neu „Regeln aus PILOT OK“ (≤ 2 Tafeln, im Film nur die Pyramide, keine Datenlücken- oder
+    Personen-Sätze, Datenlücken in quellen, ≥ 3 Partie-Quellen, Schluss mit Satz); Fallen: `gesund` gesagt, `haeufig` gegen stufen.json.
+  - Durchsicht am Brett 390×800 hell und dunkel (`GROESSEN=390x800 node tests/kurse-london-sicht.mjs`): alle 13 Fragen richtig und mit Fehlzug,
+    **alles sichtbar**; die Tafel steht jetzt in „Gegen den Bauern auf g6“ (Bild `/tmp/kurse-london-sicht/390x800-light-tafel.png`). Ein Lauf über
+    alle sechs Größen braucht mehr als 15 Minuten (erster Versuch an meiner Zeitgrenze abgebrochen, kein Befund).
+  - Formatlücke für die Serie: `pruefe` verlangt, dass bei einer Frage die Kursseite am Zug ist (`kurse.js:223`). Eine Frage „aus Sicht der
+    Seite, die fehlgreift“ ist darum nur möglich, wenn die Kursseite selbst fehlgreift; sonst bleibt der Ratesatz wie am Wendepunkt (unter `wiring`).
+
+## KB.5 Schritt 2: e-italienisch (30.12., Commit 5891a8bd, stand entwurf)
+
+- `kurse/e-italienisch.json`: 15 Teile, 90 Schritte, 17 Fragen (11 im Hauptfilm, 9 mit `karte`). Hauptfilm = Hauptfolge von ke
+  (`kurse/plan/eroeffnungen.json`, 60 Halbzüge bis Zug 31, Herkunft 40 × B, 20 × E wie im Plan); die Hauptfolge bleibt
+  ausgeglichen, darum kein Wendepunkt: Die Spannung tragen die beiden Fallen. Der Schluss sagt offen, dass Weiß nach dem Hebel
+  b6 einen Bauern weniger hat und Stockfish die Stellung ausgeglichen sieht.
+- Fallen aus dem Plan: **Springer nach g4** (`fuer:'w'`, Köder c3 aus der Hauptfolge, Frage d4 mit Fehlzügen h3 und De2, gesund),
+  **Dame nach f3** nach 4.Sg5 d5 5.exd5 Sxd5 (`fuer:'b'`, Sxd5 mit `?!`, nicht gesund, Verteidigung d4). Häufigkeit `haeufig`
+  aus human.json (1200–1499, wie der Plan), im Sprechtext keine Zahl; die Lücke steht in `quellen`.
+- Lehrstelle als Frage aus Sicht der Seite, die fehlgreift (Weiß, Df3): Vertiefung „Diesmal richtig“ (Stufe 1800, d4, Fehlzug Df3
+  mit Widerlegung), wie „An Dings Stelle“ in e-london.
+- Abweichungen (`tiefer:true`, 1600): Läufer c5 (Zugumstellung in den Hauptfilm), Bauer h6 (Planfrage 1: d4, Fehlzug c3),
+  Bauer d6 (Planfrage 2: Db3, Fehlzug d4; Lg4 mit `?!`).
+- Tafeln: Film nach 3...Sf6 bei 150 s („Je stärker die Spieler, desto öfter kommt hier der ruhige Bauer nach d3. Großmeister
+  spielen ihn fast neun von zehn Mal.“, d3 steigt auf allen sieben Stufen); Vertiefung h6 („mehr als jeder sechste … Großmeister
+  fast nur Springer f6 oder Läufer c5“). Beide Sätze im Test gegen `kurse/stufen.json`.
+- Partiebezug: Caruana gegen Carlsen, Champions Chess Tour Finals 2023 (Schnellschach), aus `plan.partie`; ein Satz am Abzweig.
+- Dauer (`kurs-film --plan`): quer 663 s (11:03), hochkant Kurzfassung [1, 8, 9] 160 s. Übungen: Planstellung nach 10...Sb6 und
+  Stellung nach 5...Sg4, beide `ziel:'remis'` (siehe wiring zu `halten`).
+- `kurs-pruef e-italienisch`: gut, Hinweise nur Merkspruch fehlt und Musterkurs m-f7-f2 fehlt. Test
+  `tests/kurse-serie-e-italienisch.test.mjs` (13 Tests). Spur-Gate: 1809/1809, `check.mjs` in Ordnung.
+- Durchsicht am Brett 390×800 hell und dunkel (`KURS=e-italienisch GROESSEN=390x800 node tests/kurse-serie-e-sicht.mjs`, Port 9000):
+  „alles sichtbar“, alle 17 Fragen je einmal mit Fehlzug (Grund bzw. sonst-Satz erscheint) und einmal richtig, Vertiefungsfrage
+  Ja/Nein. Bilder unter `/tmp/kurse-serie-e-sicht/e-italienisch/`. Befund: Tafel h6 zeigt bei 390 px nur zwei Spalten, h6 steht
+  dort an dritter Stelle (bekannter style.css-Punkt, wiring).
+
+### Sprüche
+
+- **e-italienisch** – Sachkern: Erst die ruhigen Bauern c3 und d3 und die Rochade, der Bauer nach d4 kommt erst, wenn alles steht;
+  der Läufer auf c4 zielt dabei auf f7. Fassung (Vorschlag): „Erst c3 und d3, dann rochieren – d4 kommt, wenn alles steht.“
+
 ## Nächster Schritt
 
-Keiner. Spur übergeben (`done: true`). Offen nur die Punkte unter `wiring` für ku bzw. den Integrator.
+KB.5 weiter mit `e-caro-kann` (Schwarz-Eröffnung, `seite:'b'`: aus Sicht von Schwarz erzählen und fragen): alles aus
+`kurse/plan/eroeffnungen.json`, Zahlen aus `kurse/stufen.json`, Form wie `e-italienisch`; Durchsicht mit
+`KURS=e-caro-kann node tests/kurse-serie-e-sicht.mjs` (FEHLZUG-Liste für den Kurs dort ergänzen). Danach `ready`.

@@ -139,7 +139,8 @@ Stand 30.12.2026 04:05 (Konto c1).
 
 ## Nächster Schritt
 
-KU.9 (e) fertig, ready 77bf76e1: Statistik-Schritt darf `stufen:[…]` tragen (eine bis drei verschiedene Stufen, 2500 → '2500+'), `bilder()` liefert `statStufen` (sonst null),
-pruefe meldet mehr als drei/doppelt/leer als Fehler, hinweise eine Stufe, die kurse/stufen.json nicht kennt. Test mit Gegenbeispielen, format.md nachgezogen.
-Tests kurse-*/lernen/app/kurs-pruef 780 grün, check ok, kurs-pruef alle ohne neue Meldung.
-Weiter mit KU.9 (f), danach KU.9 abhaken; dazu ku-ton2 und ku-strich1, dann Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
+ku-strich1 fertig, ready e5234a54: `regeln` meldet als Hinweis (Lesung) zwei Felder mit Strich ohne Leerzeichen (`e3–e4`, `b1-h7`) in gesprochenen Sätzen,
+Vorschlag „von e3 nach e4“; `zeichen` und `quellen` ausgenommen, ein Strich mit Leerzeichen ist ein Gedankenstrich. Neu `strich(t)` in kurse.js. Test mit Gegenbeispielen
+(tests/kurse-nachtrag.test.mjs 'Regel f'), format.md nachgezogen. Tests kurse-*/lernen/app/kurs-pruef/merksprueche 817 grün, check ok; in echten Kursen keine Strich-Meldung.
+Fremder Befund: `kurs-pruef alle` gibt 1 zurück (quer: Satzanfang „dein bauer steht auf“ in 4 Kursen seit n-opposition/n-sechste), an den Integrator gemeldet.
+Weiter mit ku-ton2 (kursTon an Wiederholungskarten), dann aria-label der leeren Leiste, Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).

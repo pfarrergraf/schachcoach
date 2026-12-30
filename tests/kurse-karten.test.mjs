@@ -90,3 +90,12 @@ test('Musterübung: Ergebnis je Stelle in stand.ku[id].g, zuletzt falsche kommen
  assert.deepEqual(S.ku['probe-m'].g,{'probe-m|geht|1':1,'probe-m|nicht|2':0});assert.deepEqual(Ln.kursMuster(S,'probe-m'),['probe-m|nicht|2']);
  const M=new Map,st={getItem:k=>M.get(k)??null,setItem:(k,v)=>M.set(k,v)};Ln.speichern(S,st);assert.deepEqual(Ln.kursMuster(Ln.laden(st),'probe-m'),['probe-m|nicht|2'],'übersteht Speichern und Laden');
  Ln.kursMuster(S,'probe-m',{id:'probe-m|nicht|2',erst:true});assert.deepEqual(Ln.kursMuster(S,'probe-m'),[]);assert.equal(Ln.kursStand(S,'probe-m').beantwortet,0,'zählt nicht als Frage des Films')});
+// ku-ton2: kursKarte aus app.js mit Attrappen; der Kurston wird vor dem ersten Satz geholt, eine Karte ohne Kurs ruft ihn nicht
+const kursKarteLauf=log=>{const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8'),code=app.slice(app.indexOf('async function kursKarte('),app.indexOf('\n// Präfix',app.indexOf('async function kursKarte(')));
+ const B={set:()=>log.push('brett'),hint:()=>{}},V={kursTon:id=>{log.push('kursTon:'+id);return Promise.resolve()}};
+ return new Function('V','B','Chess','de','ask','say','acts','input','alive','pause',code+'\nreturn kursKarte')(V,B,Chess,x=>x,t=>log.push('ask:'+t),t=>log.push('say:'+t),()=>{},async()=>({m:{san:log.zug}}),()=>{},async()=>{})};
+test('Wiederholungskarte aus einem Kurs: kursTon(Kurs) vor dem ersten gesprochenen Satz, ohne Kurs kein Aufruf',async()=>{const N=lade('probe-n'),S=Ln.neuerStand(),k=Ku.karten(N)[0];
+ Ln.kursFrage(S,kat(),N.id,ergebnis(k.nr,true),k,{jetzt:T0});const a=Ln.karteAus(kat(),S,k.id),log=[];log.zug=a.san;
+ const r=await kursKarteLauf(log)(a);assert.equal(r.ok,true);
+ const i=log.indexOf('kursTon:probe-n'),s=log.findIndex(x=>/^(ask|say):/.test(x));assert.ok(i>=0,'kursTon gerufen');assert.ok(s>i,'vor dem ersten Satz');assert.equal(log.filter(x=>x.startsWith('kursTon')).length,1);
+ const ohne=[];ohne.zug=a.san;const{kurs,...b}=a;await kursKarteLauf(ohne)(b);assert.ok(!ohne.some(x=>x.startsWith('kursTon')))});

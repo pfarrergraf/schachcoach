@@ -1,23 +1,24 @@
 {
   "lane": "ka",
-  "ready": "ef72cb03",
+  "ready": "30dc231e",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "kurse/index.json: n-opposition und n-quadrat aufnehmen (stand entwurf, Gegenlesung n-opposition ka-gegenA1 ist eingearbeitet). n-schluesselfelder kann aus entwurf heraus: der Verweis auf m-zugzwang ist entfernt (ka-schluessel1). Merksprüche beider Kurse stehen schon in kurse/merksprueche.json.",
-    "Für KAI zum Nachsprechen: die geänderten Sätze in n-schluesselfelder (9), n-lucena (4, davon Kc5 zusätzlich zur Liste) und n-opposition (ka-gegenA1) stehen mit Satzanfang in lanes/status/ka.md, Abschnitt „Stand … n-quadrat“.",
+    "kurse/index.json: n-opposition, n-quadrat und m-gabel aufnehmen (stand entwurf). n-schluesselfelder kann aus entwurf heraus: der Verweis auf m-zugzwang ist entfernt (ka-schluessel1). Merksprüche aller drei stehen schon in kurse/merksprueche.json.",
+    "Für KAI zum Nachsprechen: geänderte Sätze in n-schluesselfelder (9), n-lucena (4), n-opposition (ka-gegenA1) und neu n-quadrat Teil 2 letzter Schritt ('Schwarz geht zurück nach e3. Den Bauern hält er nicht mehr auf.', ka-ready2); Liste in lanes/status/ka.md. m-gabel ist neu und braucht ganz Ton.",
     "n-quadrat: Die Liste nennt muster m-freibauer; der Kurs liegt nicht auf main, darum kein Verweis. Sobald m-freibauer existiert, kann ein Verweis an Frage 1.",
     "Gate-Hinweis: tests/kurse-pilot.test.mjs und tests/kurse-serie-a.test.mjs prüfen gegen die externe Tablebase-Ablage (TB_ABLAGE, ~/.local/share/schachcoach/kurse/tb); fehlt sie, werden diese Tests übersprungen statt rot. Wunsch an KU bleibt: kurs-pruef --wert soll Endspielwerte aus dieser Ablage nehmen (ca. 10 Zeilen).",
     "Wunsch an kn: node tools/kurs-tb.mjs --pilot soll die Pilot-Ablage bis zum Matt füllen (KQK nach n-lucena 9.b8=D und n-schluesselfelder e8=D). Dann werden die E-Züge der Teile 'Bis zum Matt' zu T.",
     "Hinweis an sf (bleibt): tools/stufen.mjs schluessel() spielt jedes Teil-s ab der Grundstellung; ka nutzt in Endspielkursen fen statt relativem s.",
     "Wunsch an mu (kurse/plan/muster.json): (1) franz-h4-ja/-nein sind keine Französische Verteidigung (ohne d5). (2) Bei franz-h4-ja ist Kh8 die beste Verteidigung. (3) Für die Bedingungen diagonale und springer fehlt ein Gegenbeispiel.",
-    "Wunsch an KU (kurse-lauf.js uebe, ca. 3 Zeilen): In „Geht das hier?“ sind Pfeile der Bedingung fest grün, auch der Schlagzug der Gegenseite e7–g5; im Film ist derselbe Pfeil rot. Vorschlag: Farbe in bedingungen[].a erlauben oder Pfeile der Gegenseite rot."
+    "Wunsch an KU (kurse-lauf.js uebe, ca. 3 Zeilen): In „Geht das hier?“ sind Pfeile der Bedingung fest grün, auch der Schlagzug der Gegenseite e7–g5; im Film ist derselbe Pfeil rot. Vorschlag: Farbe in bedingungen[].a erlauben oder Pfeile der Gegenseite rot.",
+    "Wunsch an mu (kurse/plan/muster.json, m-gabel): gabel-italienisch entsteht aus 4.Sg5?, worauf Lxg5 eine Figur gewinnt (Stockfish −7,0); ka sagt das im Kurs und zeigt Lxg5 als Verteidigung. Besser wäre eine Italienisch-Gabel aus einer gesunden Folge. Dazu: 'aus: Damengambit' ist das angenommene Damengambit (1.d4 d5 2.c4 dxc4), und gabel-london-d6 (1.d4 d6) passt laut kurs-pruef nicht zum Kern von e-london; ka schreibt 'Angenommenes Damengambit' und 'London-System gegen d6'."
   ],
   "questions": [],
-  "next": "KA.6: m-gabel bauen (Maßstab kurse/m-griechisches-geschenk.json; Stellungen, Bedingungen, Rechnung nur aus kurse/plan/muster.json; Einwand gabel-damengambit-d4 aus ka-mugegen1 beachten: 'Da4+ trifft nur den König' ist falsch, Folge vor 17…0-0 beenden). Merkspruch aus kurse/merksprueche.json ('Zwei Ziele, ein Zug: Für beide ist selten Zeit genug.'), Text passend. Test tests/kurse-serie-m*.mjs. Dann m-grundreihe (mu hat in aa1650cc ein neues Grundreihenpaar geliefert, prüfen; Spruch 'Ein Luftloch zur rechten Zeit, und das Matt ist weit.'), dann ready. Danach m-zugzwang (vor m-ueberlastung, ka-gegenA1). Vorher handoff/answers/ka.md auf Einträge nach 04:51 (ka-gegenA1, erledigt) prüfen. Kein Verweis auf Kurse, die nicht auf main liegen; keine Zugschrift und kein Feld–Feld-Strich in Sätzen. Durchsicht: python3 -m http.server 8997 --bind 127.0.0.1, KURS=<id> GROESSEN=390x800 SCHEMA=light node tests/ka-sicht.mjs (kann jetzt Umwandlung). Nebenbei KA.4 prüfen (e-london auf main, siehe Status unter Offen).",
+  "next": "KA.6 weiter: m-grundreihe bauen (Maßstab kurse/m-griechisches-geschenk.json und kurse/m-gabel.json; Stellungen nur aus kurse/plan/muster.json, mu aa1650cc lieferte ein neues Grundreihenpaar als reine Steinversetzung: prüfen, grundreihe-drache-zweite-rb3 nicht nehmen, ka-mugegen1). Spruch aus kurse/merksprueche.json 'Ein Luftloch zur rechten Zeit, und das Matt ist weit.', Text passend. tests/kurse-serie-m.test.mjs nimmt den Kurs automatisch auf (Paar mit genau einem Unterschied als Hauptteil, Verteidiger-Nebenteil mit der anderen Seite am Zug, Prüfliste als letzter Teil, regeln() leer). Werte: STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-pruef.mjs m-grundreihe --wert. Dann ready, dann m-zugzwang, dann m-ueberlastung (ka-mugegen1 (3)). Vorher handoff/answers/ka.md auf Einträge nach 05:02 (ka-ready2, erledigt) prüfen, vor allem die sonnet-Gegenlesung zu n-quadrat/n-opposition: als kleine Berichtigung zuerst. Kein Verweis auf Kurse, die nicht auf main liegen; keine Zugschrift, kein Feld–Feld-Strich in Sätzen. Durchsicht: python3 -m http.server 8997 --bind 127.0.0.1, KURS=<id> GROESSEN=390x800 SCHEMA=light VOLL=1 node tests/ka-sicht.mjs (bei Fragen ohne w Fehlzug in FEHL eintragen). Nebenbei KA.4 prüfen (e-london auf main, siehe Status unter Offen).",
   "round": {
     "turns": 60,
-    "minutes": 75,
+    "minutes": 65,
     "account": "c1"
   }
 }

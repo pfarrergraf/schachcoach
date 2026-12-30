@@ -10,5 +10,7 @@
  "n-sechste": {"text": "König auf der Sechsten vor dem Bauern gewinnt – nur nicht am Rand.", "fuer": "n-sechste"},
  "n-halten": {"text": "Gerade zurück, dann gegenüber: So rettest du das Remis hinüber.", "fuer": "n-halten"},
  "m-gabel": {"text": "Zwei Ziele, ein Zug: Für beide ist selten Zeit genug.", "fuer": "m-gabel"},
- "m-grundreihe": {"text": "Ein Luftloch zur rechten Zeit, und das Matt ist weit.", "fuer": "m-grundreihe"}
+ "m-grundreihe": {"text": "Ein Luftloch zur rechten Zeit, und das Matt ist weit.", "fuer": "m-grundreihe"},
+ "e-italienisch": {"text": "Erst c3, d3 und die Rochade, dann d4: Eile wäre schade.", "fuer": "e-italienisch"},
+ "n-turm-grundreihenmatt": {"text": "König ohne Luftloch: Der Turm auf der Grundreihe findet ihn doch.", "fuer": "n-turm-grundreihenmatt"}
 }
