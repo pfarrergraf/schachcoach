@@ -515,7 +515,7 @@ Falle stellen ersetzt durch 6.Lxc4? bxc4, sechs Abzweigungen S1–S3/W1–W3, da
   Abweichung vom Plan: dxc4 verliert bei Tiefe 24 nichts mehr gegen e6 (Plan Tiefe 22: 0,46), darum e6 ohne „Stockfish zieht vor“.
 - `kurs-pruef`: nur Fehler „Hauptfilm endet vor Zug 30“ und die sechs Hinweise des unfertigen Kurses.
 - Spur-Gate grün (2128 pass, check ok).
-**e-slawisch R3 fertig (30.12., Commit `009d894e`)**: Teile 5–7 und Falle stellen.
+**e-slawisch R3 fertig (30.12., Commits `009d894e` und Nachtrag `accfff41`)**: Teile 5–7 und Falle stellen. Nachtrag: ok-Texte am Brett geprüft (a5 deckt b4 und bereitet b4 vor; Lb7 hinter c6), Bilanzen Ld6 (bis Lxf6) und Rochade (bis Sxf6) als Figur für einen Bauern.
 - „b5 hält den Bauern“: 5.e4, q 5…b5 (Tiefe 24 −0,02; w Lg4 6.Lxc4 e6 +0,92 „deutlich besser“, w e6 6.Lxc4 +1,53 „klar besser“; kein ok).
 - Falle „Der Läufer schlägt auf c4“ (`fuer:'b'`, gesund, ohne haeufig, im Film): Köder b5, Ratesatz, 6.Lxc4?? (Zeichen laut kurs-pruef), bxc4, 7.Da4 (kein Schach, c6 sperrt),
   Bilanz „einen Läufer für einen Bauern“ (c6 deckt Sb8, nur c4 fällt; −5,00), Satz 6.Sxb5 cxb5 (−4,89), verteidigung 6.Le2 (−0,05). Endet in der Einstiegsstellung (Test).
@@ -524,10 +524,17 @@ Falle stellen ersetzt durch 6.Lxc4? bxc4, sechs Abzweigungen S1–S3/W1–W3, da
 - „Der Bauer kommt nach e5“: 11.e5, q 11…Sd5 (+0,25; w 0-0 exf6 +5,54, Se4 Sxe4 Lxe4 Dxe4 +5,71, Sg8 Sxb5 +2,48), 12.Sxb5 (c4 hängt an Le2/Dc2) S7b6 (+0,18, Bauern gleich).
 - Tests: Falle-Test wie Drache, neuer Test der Fragen b5 bis Sd5; UNFERTIG Zug 13, Hinweis „keine Falle, die … stellt“ weg, „Falle … ohne haeufig“ dazu (wiring wie Drache).
 - Spur-Gate grün (2140 pass, check ok). Ausgaben /tmp/kbsl/r3a.out, r3b.out.
-**Nächster Schritt**: e-slawisch R4 – Teile 8–11 laut „KB.5 Schritt 5“: 13.b3, q 13…c3 (ok cxb3), 14.Sd6+ Lxd6 15.exd6 0-0; „Wer deckt h7?“ 16.Sg5, q 16…Sf6
-(w Dxd6?? Dxh7#, Dxg5?? Lxg5; ok g6 prüfen), 17.La3 a5 18.d7, q 18…h6 (w Dxd7? Lxf8); „Der Bauer d7 fällt“ 19.Sf3 … 24.Dxb4 Dxd7 in zwei Schritten, danach
-Stockfish-Strecke 25–30 höchstens ein Schritt (Hauptfilm muss Zug 30 erreichen, h ab Halbzug 41 `E`), Bilanz Minusbauer offen; „Was du mitnimmst“. Werte vorher Tiefe 24
-(`node /tmp/kbdr/ln.mjs 24 3 "<Zeile>"`), dann `kurs-pruef --wert`, UNFERTIG.fehler leer.
+**e-slawisch R4 fertig (30.12.)**: Teile 8–11, Hauptweg ganz bis 30…Td8 (60 Halbzüge, h ab Halbzug 41 `E`). Werte Tiefe 24 (Sicht Weiß), Ausgaben /tmp/kbsl/r4a.out, r4b.out, r4c.out, r4m1–3.out.
+- „Der Bauer geht nach c3“: 13.b3, q 13…c3 (+0,13; ok cxb3 +0,16; w 0-0: bxc4, c4 vom Le2 gedeckt, Bauer weniger, Springer weichen aus, +5,5 – **keine** Figur, Linie bxc4 Se7 c5 Sbd5), 14.Sd6+ Lxd6 15.exd6 0-0.
+  Fast jeder andere Zug ≥ +1,5 (Tiefe 16, r4m1.out) → sonst-Satz.
+- „Wer deckt h7?“: 16.Sg5, q 16…Sf6 (+0,17; w Dxd6 und h6 je Dh7# (Test isCheckmate), Dxg5 Lxg5 +7,7, g6 Se4 +0,71 „etwas besser“, wert.json nur +0,50 → Test „schlechter, unter 1“). Ohne ok.
+  17.La3 (zielt auf f8, d6 noch dazwischen) a5 18.d7, q 18…h6 (+0,22; w Dxd7 Lxf8 Kxf8 +2,54, Sbxd7 Lxf8 Sxf8 +1,53; Qc7 +1,21 nicht als w). t mit Bilanz: nimmt Weiß den Turm, Turm für Springer und Bauer d7, Tiefe 24 0,00.
+- „Der Bauer auf d7 fällt“: 19.Sf3 Le4 20.Dxc3 Sbd5 | 21.Dc4 … 24.Dxb4 Dxd7 (E) | Bilanz-Satz (Weiß einen Bauern mehr, Figuren gleich, d4 allein, +0,05) | 25.Ta1 … 30.Se5 Td8 (E, ein Schritt, +0,10; Plan: Sf5, dann greifen Springer und Turm d4 an).
+- „Was du mitnimmst“ (6 Sätze). Test: neuer Test R4 (Fragen, Matt, Bilanzen, Material, Länge = Hauptfolge), UNFERTIG.fehler leer; alter Endtest sucht jetzt N7b6.
+- `kurs-pruef`: gut (54 Schritte, 10 Fragen), nur die sechs Hinweise. Spur-Gate grün (2149 pass, check ok).
+**Nächster Schritt**: e-slawisch R5 – Vertiefungen A–D, Falle meiden, Tafeln laut „KB.5 Schritt 5“ (A „Der Springer nach c3 zuerst“ mit Tafel 1 `stat`; B „Weiß tauscht auf d5“; C „Weiß spielt e3“
+mit Partie Carlsen–Firouzja in `quellen`; D „Weiß spielt a4“; Falle meiden 3.Sc3 Lf5? 4.Db3 mit `haeufig` n 5718 und Tafel 2). Werte Tiefe 24 (`node /tmp/kbdr/ln.mjs 24 3 "<Zeile>"`),
+dann `kurs-pruef e-slawisch --wert`, UNFERTIG.hinweise entsprechend kürzen (stat, Partie, „keine Falle, in die …“). Danach R6–R8 Abzweigungen, R9 Übungen/Kurzfassung/Sicht/ready.
 e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort).
 
 **e-beschleunigter-drache R8 fertig (30.12., Commits `c80adf05` und Nachtrag)**: Abzweigungen W2 und W3 (`tiefer`, `art:'abweichung'`, stufe 1600, Herkunft E, keine Zahl). Damit liegen alle sechs Abzweigungen.

@@ -1,6 +1,6 @@
 {
   "lane": "kb",
-  "ready": "009d894e",
+  "ready": "accfff41",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -34,8 +34,8 @@
   "questions": [],
   "next": "KB.5 e-slawisch R4: Teile 8–11 laut lanes/status/kb.md 'KB.5 Schritt 5' und 'Nächster Schritt': 13.b3, q 13…c3 (ok cxb3), 14.Sd6+ Lxd6 15.exd6 0-0; 'Wer deckt h7?' 16.Sg5 q 16…Sf6 (w Dxd6?? Dxh7#, Dxg5?? Lxg5), 17.La3 a5 18.d7 q 18…h6 (w Dxd7? Lxf8); 'Der Bauer d7 fällt' 19.Sf3 … 24.Dxb4 Dxd7 in zwei Schritten, Stockfish-Strecke 25–30 als ein Schritt bis Zug 30 (h ab Halbzug 41 'E'), Bilanz Minusbauer offen; 'Was du mitnimmst'. Werte vorher Tiefe 24 (node /tmp/kbdr/ln.mjs 24 3 \"<Zeile>\"), dann node tools/kurs-pruef.mjs e-slawisch --wert, UNFERTIG in tests/kurse-serie-e-slawisch.test.mjs aus der echten Ausgabe (fehler leer). Spur-Gate, ready. e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort in handoff/answers/kb.md). KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
   "round": {
-    "turns": 20,
-    "minutes": 30,
+    "turns": 28,
+    "minutes": 40,
     "account": "c3"
   }
 }

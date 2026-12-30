@@ -394,6 +394,188 @@
      }
     ]
    ]
+  },
+  {
+   "k": "Der Bauer geht nach c3",
+   "z": [
+    [
+     "b3",
+     "Weiß greift deinen Bauern auf c4 mit dem b-Bauern an. Zugleich macht der Zug dem Läufer auf c1 den Weg nach a3 frei.",
+     {
+      "h": "B",
+      "a": "b3c4r"
+     }
+    ],
+    {
+     "q": "Der weiße Bauer auf b3 greift deinen Bauern auf c4 an. Wohin ziehst du ihn, damit er nicht getauscht wird und tief in der weißen Stellung steht?",
+     "m": "c3",
+     "t": "Der Bauer zieht nach c3. Dort steht er tief in der weißen Stellung, und dein Läufer auf b4 und dein Springer auf d5 decken ihn.",
+     "h": "Zieh ihn ein Feld weiter, dorthin, wo zwei deiner Figuren ihn decken.",
+     "ok": {
+      "cxb3": "Den Bauern auf b3 zu schlagen ist genauso gut. Die Dame schlägt zurück, und du rochierst danach in Ruhe."
+     },
+     "w": {
+      "O-O": [
+       "Rochierst du jetzt, schlägt der b-Bauer deinen Bauern auf c4 und greift deinen Springer auf d5 an. Zurückschlagen kannst du nicht, denn der Läufer auf e2 deckt c4. Du hast einen Bauern weniger, deine Springer müssen vor den weißen Bauern ausweichen, und Stockfish sieht Weiß klar vorn.",
+       "bxc4 Ne7 c5 Nbd5"
+      ]
+     },
+     "sonst": "Zieh hier den Bauern nach c3. Fast jeder andere Zug lässt den weißen Bauern auf c4 schlagen, und dann müssen deine Springer ausweichen.",
+     "hk": "B",
+     "karte": true,
+     "a": "b4c3 d5c3",
+     "f": "c3"
+    },
+    [
+     "Nd6+ Bxd6 exd6",
+     "Der Springer springt mit Schach nach d6. Du schlägst ihn mit dem Läufer, und der Bauer von e5 schlägt zurück. Jetzt steht ein weißer Bauer auf d6 tief in deinem Lager.",
+     {
+      "h": "BBB",
+      "f": "d6"
+     }
+    ],
+    [
+     "O-O",
+     "Du rochierst und bringst deinen König in Sicherheit.",
+     {
+      "h": "B"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Wer deckt h7?",
+   "z": [
+    [
+     "Ng5",
+     "Der weiße Springer springt nach g5. Zusammen mit der Dame auf c2 zielt er auf deinen Bauern auf h7.",
+     {
+      "h": "B",
+      "a": "g5h7r c2h7r"
+     }
+    ],
+    {
+     "q": "Dame und Springer zielen auf deinen Bauern auf h7, und nur dein König deckt ihn. Mit welchem Zug stellst du eine Figur vor deinen König, die h7 deckt?",
+     "m": "Nf6",
+     "t": "Der Springer geht von d5 nach f6 und deckt h7. Schlägt die Dame dort, nimmst du sie mit dem Springer.",
+     "h": "Einer deiner Springer erreicht mit einem Sprung das Feld neben deinem König.",
+     "w": {
+      "Qxd6": [
+       "Die Dame holt sich zwar den Bauern auf d6, aber h7 bleibt ohne Schutz. Die weiße Dame schlägt dort und setzt dich matt.",
+       "Qxh7#"
+      ],
+      "h6": [
+       "Der Bauer nach h6 hilft nicht. Die weiße Dame zieht nach h7 und setzt dich matt.",
+       "Qh7#"
+      ],
+      "Qxg5": [
+       "Die Dame schlägt den Springer, aber der Läufer von c1 schlägt zurück. Du hast deine Dame für einen Springer gegeben.",
+       "Bxg5"
+      ],
+      "g6": [
+       "Der Bauer nach g6 stellt sich der Dame in den Weg und hält h7. Doch dann wird das Feld f6 schwach: Der Springer springt nach e4 und zielt darauf, und Weiß steht etwas besser.",
+       "Ne4"
+      ]
+     },
+     "sonst": "Deck hier h7 mit dem Springer von d5 nach f6. Die meisten anderen Züge erlauben Matt auf h7.",
+     "hk": "B",
+     "karte": true,
+     "a": "f6h7",
+     "f": "h7"
+    },
+    [
+     "Ba3",
+     "Weiß stellt den Läufer nach a3. Er zielt auf deinen Turm auf f8, noch steht der eigene Bauer auf d6 dazwischen.",
+     {
+      "h": "B",
+      "a": "a3f8r"
+     }
+    ],
+    [
+     "a5",
+     "Dein Bauer geht nach a5. Er deckt das Feld b4, auf das dein Springer später springt.",
+     {
+      "h": "B",
+      "f": "b4"
+     }
+    ],
+    [
+     "d7",
+     "Der weiße Bauer rückt nach d7 vor. Damit ist die Bahn des Läufers frei, und dein Turm auf f8 ist angegriffen.",
+     {
+      "h": "B",
+      "a": "a3f8r"
+     }
+    ],
+    {
+     "q": "Der Läufer greift deinen Turm auf f8 an, und der Bauer auf d7 steht kurz vor der Umwandlung. Welche weiße Figur greifst du zuerst an, bevor du dich um den Bauern kümmerst?",
+     "m": "h6",
+     "t": "Der Bauer nach h6 greift den Springer auf g5 an. Nimmt Weiß jetzt deinen Turm, schlägst du den Springer und holst dir danach den Bauern auf d7. Dann hast du einen Turm für Springer und Bauer gegeben, und Stockfish sieht die Stellung ausgeglichen.",
+     "h": "Ein Bauer vor deinem König kann den Springer vertreiben.",
+     "w": {
+      "Qxd7": [
+       "Die Dame schlägt den Bauern sofort, aber dein Turm auf f8 hängt noch. Der Läufer schlägt ihn, und du hast einen Turm für einen Läufer gegeben.",
+       "Bxf8 Kxf8"
+      ],
+      "Nbxd7": [
+       "Der Springer schlägt den Bauern, doch der Turm auf f8 bleibt angegriffen. Der Läufer schlägt ihn, und dir fehlt ein Turm für einen Läufer.",
+       "Bxf8 Nxf8"
+      ]
+     },
+     "sonst": "Greif hier mit dem Bauern nach h6 den Springer auf g5 an. Nimmt der Läufer dann deinen Turm, schlägst du den Springer.",
+     "hk": "B",
+     "karte": true,
+     "a": "h6g5",
+     "f": "g5"
+    }
+   ]
+  },
+  {
+   "k": "Der Bauer auf d7 fällt",
+   "z": [
+    [
+     "Nf3 Be4 Qxc3 Nbd5",
+     "Der Springer geht nach f3 zurück. Dein Läufer kommt nach e4 und greift die Dame auf c2 an. Die Dame schlägt deinen Bauern auf c3, und dein Springer von b6 springt nach d5 und greift sie wieder an.",
+     {
+      "h": "BBBB",
+      "a": "d5c3"
+     }
+    ],
+    [
+     "Qc4 Nb4 Bxb4 axb4 Rxa8 Bxa8 Qxb4 Qxd7",
+     "Die Dame weicht nach c4 aus. Dein Springer springt nach b4, und Weiß tauscht ihn gegen den Läufer. Dann werden die Türme auf a8 getauscht, die Dame holt sich deinen Bauern auf b4, und deine Dame schlägt endlich den Bauern auf d7.",
+     {
+      "h": "EEEEEEEE",
+      "f": "d7"
+     }
+    ],
+    [
+     "",
+     "Zähl die Bauern: Weiß hat einen mehr, denn deine Bauern auf c3 und b4 sind gefallen. Dafür steht der weiße Bauer auf d4 allein, und deine Figuren stehen aktiv. Stockfish sieht die Stellung ausgeglichen.",
+     {
+      "f": "d4"
+     }
+    ],
+    [
+     "Ra1 Qc6 Qc5 Qb7 Bc4 Ne4 Qa7 Nd6 Qxb7 Bxb7 Ne5 Rd8",
+     "Weiß bringt den Turm auf die a-Linie, und die Damen werden getauscht. Dein Läufer kehrt nach b7 zurück, und dein Turm stellt sich auf die d-Linie. Ohne Damen arbeitest du gegen den einzelnen Bauern auf d4: Springt dein Springer nach f5, greifen er und dein Turm den Bauern zugleich an.",
+     {
+      "h": "EEEEEEEEEEEE",
+      "f": "d4"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Was du mitnimmst",
+   "z": [
+    "Gegen das Damengambit stützt du den Bauern auf d5 mit dem Bauern nach c6. Dein Läufer auf c8 bleibt dabei frei.",
+    "Kommt der weiße Springer nach c3, schlägst du auf c4. Rückt der Bauer nach e4 vor, hält dein Bauer nach b5 den Bauern auf c4.",
+    "Den Läufer von c8 bringst du erst heraus, wenn der Bauer auf b7 nicht mehr hängt. Sonst schlägt die weiße Dame von b3 aus dorthin.",
+    "Zielen Dame und Springer auf h7, deckst du das Feld mit einem Springer auf f6.",
+    "Läuft ein weißer Bauer bis d7, greifst du zuerst den Springer an und holst dir den Bauern danach.",
+    "Erst c6, dann b5, und ein Springer auf f6 deckt deinen König: Das ist dein Plan im Slawischen."
+   ]
   }
  ]
 }
