@@ -186,6 +186,10 @@ nicht rebasen, jetzt auf 8e045d47).
 
 ## Sprüche
 
+- n-koenigsdurchbruch, Sachkern für den Integrator: Wenn nur die Könige ziehen, entscheidet die
+  Opposition; weicht der andere König zur einen Seite aus, dringt deiner auf der anderen ein. Ein
+  festgelegter Bauer bleibt als Köder stehen, während der König den anderen Flügel holt.
+
 - n-bauernrennen, Sachkern für den Integrator: Bei gleich vielen Schritten gewinnt, wer am Zug ist;
   entschieden ist das Rennen, wenn die neue Dame Schach gibt oder das Umwandlungsfeld des Gegners bewacht.
   Vorschlag: „Zähl die Schritte, schau aufs Feld: Wer zuerst ankommt, hält den andern fest.“
@@ -263,12 +267,33 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-ke-fern1 ist fertig. Nächster Kurs mit Belegen auf main: `n-koenigsdurchbruch` (Plan rang 11, folge 39
-Halbzüge, bisMatt 10, Fehler Kd2 remis; Ablage tb/serie/n-koenigsdurchbruch.json). Zuerst Absicht und
-Hoffnung des Verteidigers notieren, Maßstab n-opposition, n-quadrat, n-bauernrennen, n-fern; Kurs per
-Erzeuger-Skript offline aus Plan und Ablage bauen (wie Runde 29; das Skript lag außerhalb des Repos),
-in tests/kurse-serie-b.test.mjs IDS aufnehmen. Danach `n-philidor` (erst, wenn ka/Integrator den
-Remis-Zweig in serie-a gelöst hat). Live bleibt verboten. `n-springergabel-turm` NICHT beginnen.
+n-koenigsdurchbruch ist fertig (5d62267d). `n-philidor` ist der nächste Kurs, aber blockiert:
+tests/kurse-serie-a.test.mjs (Datei von ka) führt n-philidor in der LISTE und prüft Fragen nur auf
+Gewinnzüge (Zeile 65, `tb=='loss'`); sobald kurse/n-philidor.json existiert, wird serie-a rot. Erst
+bauen, wenn ka/Integrator dort einen Remis-Zweig ergänzt oder n-philidor aus der LISTE genommen hat
+(dann in serie-b prüfen). Weitere Kurse mit folge auf main ohne Kursdatei: n-turm-aktiver-koenig,
+n-turm-abschneiden, n-turm-hinter-freibauer, n-turm-siebte-reihe, n-turm-spiess, n-kurze-seite,
+n-falscher-laeufer, n-vancura – keiner ist ke zugeteilt; nur nach Freigabe in der Antwortdatei.
+`n-springergabel-turm` NICHT beginnen. Live bleibt verboten.
+
+## Runde 30 · n-koenigsdurchbruch (ke-weiter4, 30.12.)
+
+- Kurs und Werte lagen aus der vorigen Runde ungestagt vor (offline aus Plan und Ablage erzeugt);
+  diese Runde gegengelesen, DTM-Aussagen der Fragen an der Ablage nachgeprüft, einen Satz berichtigt
+  („freie Bahn“, obwohl der eigene König auf f5 vor dem Bauern steht → „weit weg von deinem f-Bauern“).
+- Absicht: Opposition nehmen (nur König d4 gewinnt; d2 remis, d3 verliert, weil Schwarz nach König d5
+  dieselbe Stellung mit vertauschten Farben hat), dann auf der freien Seite eindringen, den festgelegten
+  a-Bauern als Köder stehen lassen und den f-Bauern holen. Hoffnung des Verteidigers: den f-Bauern
+  schützen und rechtzeitig zum a-Bauern zurück; später den weißen König am Rand einsperren (b4, b5, b6).
+- Aufbau: Nur die Könige ziehen (Frage 1: König d4) · Schwarz muss ausweichen (Frage 2: c4 oder c5;
+  c3/e3 remis, d3 verliert) · Der a-Bauer als Köder (Frage 3: alle fünf Züge gewinnen, je eigener
+  Grund nach DTM: c4 = c5 34, a6+ und b4 36, a4 38) · Der f-Bauer wird Dame · Was du mitnimmst ·
+  Bis zum Matt (zwei Schritte). Kurzfassung 1, 2, 3, 5. Übung bis Umwandlung mit dem Baum der Ablage.
+- Kein muster-Verweis (m-zugzwang fehlt auf main), keine Szene (kein Beleg).
+- Gate: unit 1908/1908, 0 Skip; check grün (144 Lektionen, 3 Hinweise). kurs-pruef: gut, 23 Schritte,
+  3 Fragen, einziger Hinweis Merkspruch fehlt (schreibt der Integrator).
+- Integrator: Merkspruch nach Sachkern unter Sprüche (1 Eintrag), dann kurse/index.json als Entwurf
+  (`node tools/kurs-pruef.mjs n-koenigsdurchbruch --index`). Keine Shared Files.
 
 ## Runde 29 · ke-reserve2, ke-fern1 (30.12.)
 
