@@ -773,3 +773,23 @@ Gegenwehr sind in 241 Stellungsbelegen enthalten:
 in die gemeinsame Ablage. Zwei Offline-Läufe sind bytegleich,
 0 neue Tablebase-Abfragen. Die Alternative über e5 aus `endspiele.js`
 bleibt unangetastet; für deren Nebenstellungen fehlen noch Offline-Belege.
+
+## KN.6: Turmspieß hinter dem Randbauern (Rang 53)
+
+`n-turm-spiess-randbauer` gewinnt nur mit `Rh8`. Nimmt Schwarz nun
+auf a7, folgt `Rh7+`: Nach dem erzwungenen Königszug fällt der Turm
+a7. Die zäheste Verteidigung nimmt den Bauern deshalb nicht sofort,
+sondern gibt Schachs: `Rh8 Ra1+ Kf2 Ra2+ Ke1 Ra1+ Kd2 Ra2+
+Kc3 Ra3+ Kb4 Ra1 a8=Q`. Nach `Rxa8 Rxa8` bleibt ein gewonnenes
+Turmendspiel. Die Folge umfasst 13 Halbzüge bis zur Umwandlung,
+`bisMatt` weitere 28 bis `Ra1#`.
+
+Der plausible Königszug `Kf1` zu Beginn hält nur remis. Die belegte
+Widerlegung beginnt mit `Ra1+ Ke2 Ra2+ Kd1`; der Turm steht weiter
+vor dem eigenen Bauern. Alle gewinnenden Alternativen und besten
+Antworten liegen mit 297 Stellungsbelegen in
+`serie/n-turm-spiess-randbauer.31717191.json`, in dieser Sandbox unter
+`/tmp/schachcoach-kurse/tb/serie/`. Der Integrator übernimmt die Datei
+in die gemeinsame Ablage. Zwei Offline-Läufe sind bytegleich,
+0 neue Tablebase-Abfragen. Die Plan-Datei hat jetzt 219359 Bytes.
+Rang 49 bleibt mangels desselben Belegs nach `Rd6+ Kc3` zurückgestellt.
