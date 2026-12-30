@@ -607,3 +607,18 @@ belegten Umwandlungswegen gibt es keine motivbezogene Fehlzugfrage.
 Für Nebenwege, auf denen der König näherkommt, fehlen Rohbelege nach
 `Kb1 Kg6` (Rang 33) beziehungsweise `Ka2 Kc5` (Rang 34).
 Die FENs stehen in `/tmp/kn-fehlt-2.txt`; keine neuen Netzabfragen.
+
+## KN.6: Im Bauernrennen mit Schach umwandeln (Rang 41)
+
+`n-bauernrennen-schach` ist vollständig offline belegt: `d8=Q+` zwingt
+den schwarzen König zum Antworten, bevor der g-Bauer umwandeln kann.
+Die Folge führt in 23 Halbzügen bis `Qh4#`; nach der Umwandlung stehen
+die verbleibenden 22 Halbzüge in `bisMatt`. Der Königszug `Ka2` lässt
+dagegen `g1=Q` zu. Auch `d8=Q+` im nächsten Zug reicht dann nur zum Remis.
+Die Widerlegung enthält die beste Gegenwehr samt belegtem Schlussurteil.
+
+271 Stellungsbelege samt Alternativen und Übungsbaum liegen extern unter
+`serie/n-bauernrennen-schach.3b0d27fa.json` (in dieser Sandbox unter
+`/tmp/schachcoach-kurse/tb/`). Zwei Erzeugungsläufe sind bytegleich,
+neue Tablebase-Abfragen: 0. Die Plan-Datei umfasst nun 204469 Bytes;
+die offene Größenentscheidung bleibt beim Integrator.

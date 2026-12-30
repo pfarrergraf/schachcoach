@@ -160,6 +160,23 @@ test('KN.6 Letzten Turm mit Schach schlagen statt die eigene Dame verlieren',()=
  assert.equal(a.get('d1').color,'b');assert.ok(a.isCheck());
 });
 
+test('KN.6 Bauernrennen: Umwandlung mit Schach gewinnt das entscheidende Tempo',()=>{
+ const e=liste.find(e=>e.id==='n-bauernrennen-schach');
+ assert.deepEqual(e.plan,['d8=Q+']);assert.deepEqual(e.folge,['d8=Q+']);
+ const c=new Chess(e.fen),zug=c.move(e.folge[0]);
+ assert.equal(zug.promotion,'q');assert.ok(c.isCheck());
+ assert.equal(c.moves().some(san=>san.startsWith('g1=')),false);
+ assert.ok(e.bisMatt.length>0);
+ for(const san of e.bisMatt)c.move(san);
+ assert.ok(c.isCheckmate());
+ const f=e.fehler.find(f=>f.m==='Ka2');assert.ok(f);
+ assert.equal(f.fen,e.fen);assert.equal(f.tb,'draw');
+ assert.equal(f.widerlegung[0],'g1=Q');
+ const a=new Chess(f.fen);a.move(f.m);a.move(f.widerlegung[0]);
+ assert.equal(a.get('g1').type,'q');assert.equal(a.get('g1').color,'b');
+ assert.ok(a.moves().includes('d8=Q+'),'Die spätere Umwandlung mit Schach rettet nur remis');
+});
+
 test('KN.6 Damenspieß: erst Schach geben, dann die Dame gewinnen',()=>{
  const e=liste.find(e=>e.id==='n-dame-spiess');
  assert.deepEqual(e.plan,['Qb2+','Qxh8']);
