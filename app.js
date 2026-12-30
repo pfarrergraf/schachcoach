@@ -60,7 +60,7 @@ function start(title,fn){const id=++run;halt=null;UEBEN=null;Vr.aus();if(!since)
  return (async()=>{try{await fn();}catch(e){if(!(e instanceof Stop)){console.error(e);ask('');say(e.message||'Da ist etwas schiefgelaufen.','trap',null);acts([['Erneut versuchen',()=>start(title,fn),1],['Zurück',()=>tab(cur)]])}}})()}
 function bar(v){$('#bar').hidden=v==null;if(v!=null){$('#bar i').style.width=Math.round(v*100)+'%';$('#bar').setAttribute('aria-valuenow',Math.round(v*100))}}
 // Bewertungsleiste neben dem Brett. w: Bauern-Hundertstel aus Sicht von Weiß, Matt = ±(10000-10n), null: ausblenden
-function wert(w){const e=$('#wert');e.hidden=w==null;if(w==null)return;const{t,p}=Fo.leiste(w),b=e.querySelector('b'),dr=B.side=='b',we=w>=0;e.classList.toggle('dreh',dr);e.style.setProperty('--w',p+'%');b.textContent=t.replace(/^[+−]/,'');b.className=(we!=dr?'u ':'o ')+(we?'we':'sw');e.setAttribute('aria-label','Bewertung '+t)}
+function wert(w,frei){const e=$('#wert');e.classList.toggle('leer',w==null);e.hidden=w==null&&!frei;if(w==null){e.querySelector('b').textContent='';e.setAttribute('aria-label','Bewertung folgt nach der Antwort');return}const{t,p}=Fo.leiste(w),b=e.querySelector('b'),dr=B.side=='b',we=w>=0;e.classList.toggle('dreh',dr);e.style.setProperty('--w',p+'%');b.textContent=t.replace(/^[+−]/,'');b.className=(we!=dr?'u ':'o ')+(we?'we':'sw');e.setAttribute('aria-label','Bewertung '+t)}
 // t: Text im Verlauf. v: gesprochene Fassung (Standard: derselbe Text, null: stumm).
 // c enthält 'task': aktuelle Aufgabe, steht fest über den Knöpfen (leerer Text räumt sie ab); sonst Verlauf in #talk
 // fen (ZG.3): Stellung, auf die sich der Text bezieht (Standard: das Brett in diesem Moment); ziel (ZG.10): gesuchter Zug eines Tipps (SAN)
@@ -1285,9 +1285,9 @@ if('serviceWorker'in navigator&&isSecureContext){const alt=navigator.serviceWork
 // a = alive dieses Laufs (nicht das jeweils aktuelle): ein neuer Link bei offener App beendet den alten Film
 // KU.4: lernen() lädt den Lernstand nebenher (kein Warten beim Link-Einstieg); stelle und frage schreiben Fortschritt und Karten hinein, sobald er da ist (LP merkt sich das Laden)
 function kursStart(id,ab=1){start('Meisterkurs',async()=>{const a=alive,[Kl,Ku]=await Promise.all([import('./kurse-lauf.js'),import('./kurse.js')]),K=await load('kurse/'+id+'.json').catch(()=>null);a();
- if(!K?.teile)throw new Error('Diesen Kurs gibt es nicht.');$('#title').textContent=K.titel;V.preload('kurs-'+id);V.kursTon?.(id);const W=await load('kurse/'+id+'.wert.json').catch(()=>null);a();lernen().catch(()=>{});const KK=Ku.karten(K);
+ if(!K?.teile)throw new Error('Diesen Kurs gibt es nicht.');$('#title').textContent=K.titel;V.preload('kurs-'+id);V.kursTon?.(id);const W=await load('kurse/'+id+'.wert.json').catch(()=>null);a();lernen().catch(()=>{});const KK=Ku.karten(K),kw=w=>wert(w,1);kw(null);   // KU.9a: im Kurs bleibt der Platz der Leiste immer da (leer bei Fragen), das Brett springt nicht
  const ST=Ku.bilder(K).some(b=>b.stat)?Ku.stufenFuer(K,await load('kurse/stufen.json').catch(()=>null),K.probe?await load('kurse/probe-stufen.json').catch(()=>null):null):null;a();
- for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:f=>wert(f?Ku.wertVon(W,f):null),
+ for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:f=>kw(f?Ku.wertVon(W,f):null),
    stelle:nr=>lernen().then(()=>{if(Ln.kursGesehen(LZ,id,nr))Ln.speichern(LZ)}).catch(()=>{}),frage:e=>lernen().then(()=>{Ln.kursFrage(LZ,kurKat(),id,e,KK.find(k=>k.nr==e.nr)||null);save()}).catch(()=>{}),
    engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best},stufen:ST,tafel:kursTafel,link:nr=>kursKopie(location.origin+location.pathname+Ku.link(K,nr)),
    tiefer:v=>v===undefined?Promise.race([lernen().then(()=>Ln.kursTiefer(LZ,id)),new Promise(r=>setTimeout(r,1500,null))]).catch(()=>null):lernen().then(()=>{Ln.kursTiefer(LZ,id,v);Ln.speichern(LZ)}).catch(()=>{})},K,{ab});a();ab=1;
@@ -1297,11 +1297,11 @@ function kursStart(id,ab=1){start('Meisterkurs',async()=>{const a=alive,[Kl,Ku]=
   const v=await choose([mu&&['Geht das hier?','g',1],ue&&[Kl.SAETZE.ueben,'u',!mu],['Noch einmal','w',!mu&&!ue],tn&&['Vertiefung ansehen','t'],['Fertig','x']].filter(Boolean));a();if(v=='x')return tab('lessons');
   if(v=='t'){Ln.kursTiefer(LZ,id,true);Ln.speichern(LZ);ab=tn}
   // Übungen nach dem Film (K.ueben) der Reihe nach; Gegner aus baum, sonst Stockfish; bewertet wird mit eigener Rechnung (1,5 s), cp aus Sicht von Weiß
-  for(let u=v,x=0;u=='u'||u=='n';){if(u=='n')x++;const r=await Kl.uebung({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert,
+  for(let u=v,x=0;u=='u'||u=='n';){if(u=='n')x++;const r=await Kl.uebung({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:kw,
     engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best},bewerte:async f=>{const[r]=await rechne(f,{ms:1500});a();return r?.cp==null?null:new Chess(f).turn()=='w'?r.cp:-r.cp}},ue[x],{nr:x+1,von:ue.length});a();
    const wn=x+1<ue.length;u=await choose([wn&&['Nächste Übung','n',r.bestanden!==false],['Noch einmal','u',r.bestanden===false],['Zurück zum Kurs','w'],['Fertig','x',r.bestanden!==false&&!wn]].filter(Boolean));a();if(u=='x')return tab('lessons');ab=1}
   // KU.7b: gemischte Übung „Geht das hier?“ (auch mehrmals hintereinander); zuletzt falsche Stellen kommen zuerst, das Ergebnis je Stelle steht in LZ (Ln.kursMuster)
-  for(let u=v;u=='g';){await Promise.race([lernen().catch(()=>{}),wait(1500)]);a();await Kl.uebe({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert,
+  for(let u=v;u=='g';){await Promise.race([lernen().catch(()=>{}),wait(1500)]);a();await Kl.uebe({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:kw,
     muster:e=>{if(LZ){Ln.kursMuster(LZ,id,e);Ln.speichern(LZ)}}},K,Ku.mischung(K,undefined,Math.random,LZ?Ln.kursMuster(LZ,id):[]));a();$('#title').textContent=K.titel;
    u=await choose([['Noch einmal üben','g',1],['Zurück zum Kurs','w'],['Fertig','x']]);a();if(u=='x')return tab('lessons');ab=1}}})}
 // KU.7b: Tafel des Statistik-Schritts (Ku.tafel) unter dem Satz; online und am Brett getrennt, je Zug Anteil und Punkte (ohne Punkte die Zahl der Partien)
