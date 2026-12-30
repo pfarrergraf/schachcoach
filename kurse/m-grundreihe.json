@@ -92,7 +92,7 @@
    "folge": [
     "Qxc8"
    ],
-   "warum": "Die Dame auf a8 deckt den Turm auf c8. Nach dem Schlag nimmt sie zurück, und Weiß hat nur die Türme getauscht. Besser greift der Bauer von f3 aus den Springer e4 an.",
+   "warum": "Die Dame auf a8 deckt den Turm auf c8. Nach dem Schlag nimmt sie zurück, und Weiß hat nur die Türme getauscht. Besser zieht der Bauer nach f3 und greift den Springer e4 an.",
    "fehlt": "zugang",
    "besser": "f3"
   },
@@ -225,7 +225,7 @@
       "h": "E"
      }
     ],
-    "Vor dem Tausch stand Weiß laut Stockfish gut vier Bauern besser, danach ist es ausgeglichen. Besser greift der Bauer von f3 aus den Springer e4 an."
+    "Vor dem Tausch stand Weiß laut Stockfish gut vier Bauern besser, danach ist es ausgeglichen. Besser zieht der Bauer nach f3 und greift den Springer e4 an."
    ]
   },
   {
@@ -235,7 +235,7 @@
    "z": [
     [
      "Rxc1+",
-     "Schwarz nimmt dir das Muster vorher weg: Er tauscht die Türme selbst. Ohne deinen Turm kommt niemand auf seine Grundreihe. Ein Luftloch allein reicht hier nicht mehr, denn der Turm c8 hat keinen Beschützer.",
+     "Schwarz nimmt dir das Muster vorher weg: Er tauscht die Türme selbst. Dann fehlt dir der zweite Angreifer, und Schwarz hat Zeit, seine Grundreihe zu sichern. Ein Luftloch allein reicht hier nicht, denn der Turm c8 hat keinen Beschützer.",
      {
       "h": "E",
       "a": "c8c1"
@@ -348,6 +348,7 @@
  "ueben": [],
  "kurzfassung": [
   1,
+  2,
   3,
   7
  ]
