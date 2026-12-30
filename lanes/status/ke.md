@@ -277,7 +277,7 @@ Remis-Zweig in serie-a gelöst hat). Live bleibt verboten. `n-springergabel-turm
 - **Merge-Notiz 07ea54e417**: einziger Fehler `tests/kg-gegner.test.mjs` (kg, fremd) „langsamster Zug
   1002 ms“ bei Grenze 1000 ms (Wanduhr unter Last), im Spur-Gate grün. Die 4 Skips in serie-b kamen vom
   alten n-fern (Teil-fen nicht in der neuen Ablage) und sind jetzt weg.
-- **ke-fern1** n-fern neu auf `8/8/3k2p1/8/P3K1P1/8/8/8 w`, alles offline aus kurse/plan/endspiele.json
+- **ke-fern1** (fee49506) n-fern neu auf `8/8/3k2p1/8/P3K1P1/8/8/8 w`, alles offline aus kurse/plan/endspiele.json
   (folge, bisMatt, fehler, vergleich) und der Ablage tb/serie/n-fern.json; Kurs und Werte erzeugt ein
   Skript, kein Zug von Hand. Aufbau: Zwei Flügel, ein König (Frage 1 nach dem Plan: a5, alle sechs
   übrigen Gewinnzüge in ok mit eigenem Grund) · Der Köder läuft · Der g-Bauer wird Dame · Wenn der
