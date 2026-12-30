@@ -206,6 +206,7 @@ test('KN.6 gedeckter Freibauer, Läuferspieß und Turm gegen Bauer',()=>{
  const g=new Chess(gedeckt.fen);assert.ok(!g.isCheck());assert.ok(g.isAttacked('d5','w'),'e4 deckt den Freibauern');
  const h=gedeckt.folge.indexOf('Kxh2');assert.ok(h>0,'der König holt den h-Bauern');
  assert.deepEqual(gedeckt.folge.slice(0,3),['Ke3','Ke7','Kf3']);
+ assert.deepEqual(gedeckt.plan,gedeckt.folge.filter((_,i)=>i%2===0).slice(0,4),'Plan wie die gespielte Folge');
  for(const san of gedeckt.folge.slice(0,h+1))g.move(san);
  assert.equal(g.get('d5')?.type,'p','der gedeckte Bauer steht noch');
  assert.deepEqual(gedeckt.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'Kc4','loss']]);

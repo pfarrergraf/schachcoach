@@ -161,7 +161,7 @@ export const SERIENPLAN={
  'n-turm-siebte-reihe':['Kxg6'],
  'n-turm-spiess':['Rh1+','Rxh8'],
  // Der gedeckte Freibauer bindet den König; der eigene König holt den h-Bauern.
- 'n-gedeckter-freibauer':['Ke3','Kf3','Kg4','Kxh4'],
+ 'n-gedeckter-freibauer':['Ke3','Kf3','Kg3','Kxh2'],
  'n-laeuferspiess-turm':['Bb2+','Bxh8'],
  // Der Turm sperrt die fünfte Reihe; der Bauer läuft ohne seinen König.
  'n-turm-bauer':['Rf5']
