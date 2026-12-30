@@ -96,7 +96,8 @@ export function kursbilder(K,W,{format='quer',stufen=null,sprueche=null,musterTi
   const teil=teile[b.teil],nr=b.nr-start(V.teile,b.teil)+start(K.teile,teil);
   const cp=wertVon(W,b.fen);if(!Number.isFinite(cp))throw Error('Bewertung fehlt für Schritt '+nr);
   let tafel=null;if(b.stat){tafel=stattafel(stufen,b.stat,{seite:K.seite,...b.statStufen?.length?{wahl:b.statStufen}:{}});if(!tafel)meldungen.push(`Schritt ${nr}: keine Statistik für ${b.stat} in kurse/stufen.json, Tafel fehlt`)}
-  const ref=[...new Set([...(b.muster||[]),...(K.teile[teil].muster||[])])],mz=ref.length?ref:K.muster||[];
+  // Kursweite Verweise gehören in Übersicht und Metadaten; im Film nur den konkreten Bezug zeigen.
+  const mz=[...new Set([...(b.muster||[]),...(b.frage?.muster||[]),...(K.teile[teil].muster||[])])];
   if(!je.has(teil))je.set(teil,[]);
   je.get(teil).push({...b,nr,teil,frage:b.frage?{...b.frage,nr}:null,zeile:zugzeile(b.h),wert:leiste(cp),weiss:cp>=0,
    statTafel:tafel,...tafel?{a:statpfeile(tafel,b.stat,b.fen)}:{},marke:b.falle?`Falle · ${SEITE[b.falle.fuer]} stellt sie`:'',
@@ -108,7 +109,7 @@ export function kursbilder(K,W,{format='quer',stufen=null,sprueche=null,musterTi
   if(je.has(i)){o.push(...je.get(i));continue}
   if(T.tiefer!==true||!imFilm(i))continue;
   if(!o.length){meldungen.push(`Vertiefung „${T.k}“ steht vor jedem Kernteil: kein Hinweis im Film`);continue}
-  o.push(karte(o.at(-1),{tafel:'vertiefung',text:`Vertiefung für Stufe ${T.stufe}: Link in der Beschreibung`,vertiefung:{k:T.k,stufe:T.stufe,nr:start(K.teile,i)+1}}));
+  o.push(karte(o.at(-1),{tafel:'vertiefung',text:`Vertiefung für Stufe ${T.stufe}: Link in der Beschreibung`,musterZeile:'',vertiefung:{k:T.k,stufe:T.stufe,nr:start(K.teile,i)+1}}));
  }
  const spruch=merkspruch(K,sprueche);
  if(spruch&&o.length)o.push(karte(o.at(-1),{tafel:'merkspruch',text:spruch,musterZeile:''}));

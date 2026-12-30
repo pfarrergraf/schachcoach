@@ -160,4 +160,19 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-KF.1–KF.7 abgehakt; Endspiele, e-london und m-griechisches-geschenk quer gerendert. Offen: `m-griechisches-geschenk` hochkant, sobald ka eine `kurzfassung` auf main hat (`kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-griechisches-geschenk --stumm`, rendert beide Formate samt Metadaten und Standbildern), Standbilder ansehen, Tabelle ergänzen. Ändert sich eine Kursdatei später, genügt derselbe Aufruf mit der Kennung.
+KF.8a (Antwort `kf-pilotok1`) erledigt: Musterzeile nur am zugehörigen Teil, Schritt oder an der Frage. Nächste Scheibe: auf dem vom Runner aktualisierten Stand `m-griechisches-geschenk` quer und hochkant stumm rendern (`/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-griechisches-geschenk --stumm`), Metadaten und drei Standbilder prüfen, Dauer und Pfade ergänzen. KA-Warten ist laut Antwort `kf-kurz2` erledigt. Danach London nach dem nächsten KB-Merge neu rendern; Tonserie aus dem Index, sobald der externe Stimme-B-Export bereitliegt. Keine Änderungen an Kursdateien übernehmen; der Runner aktualisiert den Branch.
+
+## Runde x1, 30.12.2026: Musterzeile auf den betreffenden Abschnitt begrenzt
+
+Genau eine Scheibe aus `kf-pilotok1`/KF.8a: `kursbilder()` verwendet für die Musterzeile nur Verweise am konkreten Teil, Schritt oder an der Frage. Kursweite Verweise bleiben für Metadaten und Übersicht verfügbar. Frage und Auflösung tragen den zugehörigen Verweis; Vertiefungshinweise übernehmen keine Musterzeile vom vorherigen Bild. Keine Kursdateien geändert, keine Filme in dieser Runde gerendert.
+
+Regressionen für beide Formate: markierte und unmarkierte Teile, Fragen und Antworten, Kurzfassung und Tafeln; zusätzlich echter London-Kurs (Aufbau ohne Musterzeile, Geschenk-Falle mit Musterzeile). Browserprüfung vergleicht Text und Ausblendung der Musterzeile für alle Szenen. Dokumentation angepasst.
+
+Prüfungen:
+
+- Eigene Testdateien direkt mit `node` ausgeführt: **29 bestanden, vier Sandbox-Fehler** (`listen EPERM: operation not permitted 127.0.0.1` bei Bildabnahme, Renderprobe, Filmserver und Kursseiten-Browserprüfung). Log `/tmp/kf-eigene-tests.log`. Bildabnahme/Renderprobe einmal wiederholt, identisches EPERM: `/tmp/kf-browser-wiederholung.log`. Browser konnten deshalb keine neuen Bilder erzeugen; keine visuelle Abnahme behauptet.
+- Neuer/angepasster Kerntest abschließend **7/7 grün**, `/tmp/kf-muster-final.log`.
+- Vorgeschriebenes `node --test tests/*.test.mjs` gestartet, Log `/tmp/kf-gate-tests.log`; ohne abschließendes Ergebnis nach ausbleibendem Fortschritt mit Strg-C beendet (Exit 130). Kein grünes Gesamtgate behauptet; der Runner führt das volle Gate aus. Eigene Tests separat wie oben verifiziert.
+- `node tools/check.mjs` mit `STOCKFISH=/home/benjamin_graf/.local/bin/stockfish`: **Exit 0**, 144 Lektionen, drei bestehende Gambit-Hinweise. Log `/tmp/kf-gate-check.log`. `git diff --check` grün.
+
+Bereit-Auftrag gemäß der ausdrücklich erlaubten Sandbox-Ausnahme. `TASKS.md` unverändert: Der in der Antwort genannte KF.8-Punkt ist im lokalen Abschnitt noch nicht vorhanden; vorhandene KF.1–KF.7 sind bereits abgehakt. Keine neuen Abhängigkeiten.

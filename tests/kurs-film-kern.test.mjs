@@ -76,9 +76,31 @@ test('Falle und Muster: Kennzeichen mit Seite, Musterzeile mit Titel des Musterk
  assert.ok(f.length);assert.ok(f.every(b=>b.marke==='Falle · Weiß stellt sie'));
  assert.ok(P.filter(b=>!b.falle).every(b=>b.marke===''));
  assert.equal(daten.musterTitel['probe-m'],lies('probe-m.json').titel);
- assert.ok(P.filter(b=>!b.tafel).every(b=>b.musterZeile==='Muster: '+lies('probe-m.json').titel));
+ const mit=P.filter(b=>!b.tafel&&(b.muster?.length||b.frage?.muster?.length));
+ assert.ok(mit.length);assert.ok(mit.every(b=>b.musterZeile==='Muster: '+lies('probe-m.json').titel));
+ assert.ok(P.filter(b=>(!b.muster?.length&&!b.frage?.muster?.length)||b.tafel).every(b=>b.musterZeile===''));
  // Ohne Musterdatei: Kennung ohne Vorsilbe, nie leer.
- assert.equal(kursbilder({...K,muster:['m-griechisches-geschenk']},W)[0].musterZeile,'Muster: griechisches geschenk');
+ const teil=structuredClone(K);teil.teile[0].muster=['m-griechisches-geschenk'];
+ assert.equal(kursbilder(teil,W)[0].musterZeile,'Muster: griechisches geschenk');
+});
+
+test('Musterzeile: nur am markierten Teil oder Schritt, ohne Übertrag auf Nachbarteile und Tafeln',()=>{
+ const kurs=structuredClone(K);kurs.teile[4].muster=['probe-m'];
+ for(const format of ['quer','hoch']){
+  const P=kursbilder(kurs,W,{...daten,format});
+  for(const b of P){
+   const bezug=!b.tafel&&(b.teil===4||b.muster?.includes('probe-m')||b.frage?.muster?.includes('probe-m'));
+   assert.equal(b.musterZeile,bezug?'Muster: '+lies('probe-m.json').titel:'',`${format}, Teil ${b.teil}, Schritt ${b.nr}`);
+  }
+  if(format==='quer')assert.equal(P[0].musterZeile,'');
+  assert.ok(P.some(b=>b.musterZeile),'markierte Schritte bleiben auch in der Kurzfassung sichtbar');
+  assert.ok(P.filter(b=>b.frage?.muster?.length).every(b=>b.musterZeile),'Verweis an der Frage gilt vor und nach der Antwort');
+ }
+ // Der echte London-Kurs nennt das Muster kursweit und am betreffenden Fallenteil, nicht beim Aufbau.
+ const L=lies('e-london.json'),P=kursbilder(L,lies('e-london.wert.json'),kursdaten(L));
+ assert.equal(P[0].musterZeile,'');
+ assert.ok(P.some(b=>b.musterZeile&&b.k==='Das griechische Geschenk'));
+ assert.ok(P.filter(b=>!b.tafel).every(b=>Boolean(b.musterZeile)===Boolean(b.muster?.length||b.frage?.muster?.length||L.teile[b.teil].muster?.length)));
 });
 
 test('Dauer: Kern quer unter 8 oder über 15 Minuten wird gemeldet, hochkant nicht; --plan ohne Ton',()=>{

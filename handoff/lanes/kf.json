@@ -1,19 +1,19 @@
 {
   "lane": "kf",
-  "ready": "d9b18a3dbf84dc53ae35b79082b805a1e17087bf",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
-    "Integrator: kurse/index.json fehlt auf diesem Stand. Laut Formatvertrag erzeugt und committet nur der Integrator den Index. KF.4 liest das dokumentierte Format; bis zur Bereitstellung zeigt die Seite eine verständliche Meldung. Optionales Feld video für lokale MP4/WebM/OGV-Dateien bei Bedarf im Indexgenerator ergänzen; keine externen Player. Details: docs/meisterkurse/film.md.",
-    "Integrator: Vier fertige stumme KU-Probevideos samt Zeitleisten unter /tmp/schachcoach-kurse/film/kf5-probe/{probe-e,probe-n}.{quer,hoch}.{mp4,json}. London 140,6/30,4 s, Endspiel 37,2/37,2 s. Zwölf geprüfte und tatsächlich angesehene Standbilder unter /tmp/schachcoach-kurse/film/kf-bildtest/<probe-e|probe-n>.<quer|hoch>.<1|2|3>.png. Größen und Abnahme im Status sowie docs/meisterkurse/film.md; Eigentümer/Integrator kann die fertigen Dateien kopieren.",
-    "Integrator: Für späteren echten Ton einen separaten Stimme-B-Packexport außerhalb von Repository, audio/, .cache/ und _scratch/ bereitstellen. Format wie voice.js, index.json zusätzlich stimme:B; CLI --clips-dir. Dokumentiert in docs/meisterkurse/film.md. KF.4 benötigt keinen Ton.",
-    "KU/Integrator: Für die nächste Scheibe KF.6 fehlen auf diesem Stand kurse.kern und die erweiterten Kursfelder samt Probekursen in kurse.js. KF.5 ist davon unabhängig abgeschlossen. Technische Probekurse erfüllen den Metadatenvertrag mit regulärer Kennung und mindestens drei Kapiteln nicht; siehe docs/meisterkurse/film.md."
+    "KU/Integrator (kurse.js, Shared): Statistik-Schritt soll optional stufen:['1400','2000','GM'] tragen dürfen (Prüfung Zeile ~192 lässt nur stat,text,muster zu) und bilder() reicht es als statStufen durch. tools/kurs-film.mjs nimmt dann diese höchstens drei Stufen, sonst 1400/2000/GM. Etwa 2 Zeilen.",
+    "KU/Integrator: tools/kurs-pruef.mjs --index soll je Eintrag die optionalen Felder stufe (K.stufe) und merkspruch (Text aus kurse/merksprueche.json über K.merksatz) schreiben. kurse-seite.js liest sie und kommt ohne sie aus. Etwa 2 Zeilen.",
+    "Integrator: Für späteren echten Ton einen separaten Stimme-B-Packexport außerhalb des Repositorys und der Tabu-Pfade bereitstellen (Format wie voice.js, index.json zusätzlich stimme:B; CLI --clips-dir, auch mit --serie). Dokumentiert in docs/meisterkurse/film.md.",
+    "Integrator: Antwort kf-pilotok1 nennt KF.8, aber lokales TASKS.md enthält nur KF.1–KF.7 (bereits abgehakt). KF.8a Musterzeile ist in dieser Scheibe umgesetzt; keinen neuen Punkt angelegt, weil TASKS.md nur Checkbox-Änderungen erlaubt. KF.8b/c (Rendern/Serie) bleiben für nächste Runden."
   ],
   "questions": [],
-  "next": "KF.6 als eigene Scheibe: zuerst Antwortdatei lesen und kurse.js/KU-Probekurse auf kern und erweiterte Schnittstelle prüfen. Sobald vorhanden: Kernvideo mit Vertiefungshinweisen, Statistiktafel, Fallenkennzeichen, Merkspruch-Schlusstafel, Musterzeile; Metadaten und Übersicht mit Stufen/Mustern. KF.1–KF.5 abgeschlossen. KF.5-Gate: 1577/1577 Tests grün, check grün mit drei bestehenden Gambit-Hinweisen; KF separat 21/21 grün. Vier geprüfte MP4-Proben und zwölf angesehene Standbilder unter /tmp/schachcoach-kurse/film/, Details im Status. Commit-Auftrag kf.commit.json enthält ready:true; SHA trägt der Runner ein.",
+  "next": "KF.8a fertig: Musterzeile nur an Teil/Schritt/Frage, nicht kursweit oder auf Vertiefungs-/Schlusstafeln. Eigene Tests: 29 grün, vier listen-EPERM (Browser wiederholt), Kerntest final 7/7; check Exit 0. Vollsuite versucht und ohne Abschluss mit Strg-C beendet, Runner fährt volles Gate. Nächste Scheibe: Antworten lesen, auf vom Runner aktualisiertem Stand m-griechisches-geschenk quer+hoch stumm via /home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-griechisches-geschenk --stumm rendern; Metadaten/Standbilder prüfen und Dauer/Pfade dokumentieren. KA-Warten laut kf-kurz2 erledigt. Danach London nach KB-Nacharbeit, dann Tonserie aus kurse/index.json mit externem Stimme-B-Export. TASKS.md lokal noch ohne KF.8, siehe wiring.",
   "round": {
     "turns": 1,
-    "minutes": 17,
+    "minutes": 15,
     "account": "x1"
   }
 }
