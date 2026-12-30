@@ -238,3 +238,16 @@ test('e-italienisch: Abzweigungen ab Zug 6 (ka-ital7), Fehler beider Seiten mit 
  assert.match(K.teile.at(-1).z.join(' '),/zehn Abzweigungen/);
  // keine zwei Karten mit gleicher Stellung und gleichem Zug
  const ids=Ku.karten(K).map(c=>c.id);assert.equal(new Set(ids).size,ids.length)});
+
+// Ältere Fragen bekommen den verlockenden Fehler samt Widerlegung (Stockfish Tiefe 24, Sicht Weiß):
+// Te1-Frage Sxe5 −5,5 (e5 von c6 gedeckt), h3-Frage Sxe5 −8,9 (Fesselung, Lxf2+ und Lxd1), a4-Frage d4 −1,6 (c4 hängt, c3 angegriffen), d4-Frage Scxe5 −5,4 (f6 deckt)
+test('e-italienisch: Fehlzug mit Widerlegung an den Fragen nach Te1, h3, a4 und d4 (Zug 15)',()=>{
+ const soll={'r1bq1rk1/ppp2ppp/2n5/2bnp3/2B5/2PP1N2/PP3PPP/RNBQ1RK1 w - -':['Re1','Nxe5','Nxe5'],
+  'r2q1rk1/ppp2ppp/2n5/2bnp3/2B3b1/2PP1N2/PP3PPP/RNBQR1K1 w - -':['h3','Nxe5','Bxf2+ Kxf2 Bxd1'],
+  'r2q1rk1/ppp2ppp/1nn5/2b1p2b/2B5/2PP1N1P/PP1N1PP1/R1BQR1K1 w - -':['a4','d4','exd4 Bb5 dxc3 bxc3'],
+  'rn1q1rk1/ppp1b1pp/5p2/1P2p2b/P1N5/2PP1N1P/5PP1/R1BQR1K1 w - -':['d4','Ncxe5','fxe5']};
+ for(const[e,[m,fz,fo]]of Object.entries(soll)){const b=fragen.find(x=>Ku.epd(x.fen)==e);assert.ok(b,e);assert.equal(b.frage.m,m);
+  assert.deepEqual(Object.keys(b.frage.w||{}),[fz]);const[t,f]=b.frage.w[fz];assert.equal(f,fo);assert.ok(t.split(/\s+/).length>=15,t);
+  const c=new Chess(b.fen);c.move(fz);for(const z of fo.split(' '))c.move(z)}
+ // Wert nach dem Fehlzug (Sicht Weiß, wert.json): mindestens anderthalb Bauern im Nachteil
+ for(const[e,[m,fz]]of Object.entries(soll)){const b=fragen.find(x=>Ku.epd(x.fen)==e),c=new Chess(b.fen);c.move(fz);const v=W.k[Ku.epd(c.fen())];assert.ok(v&&v.cp<=-150,`${fz}: ${JSON.stringify(v)}`)}});

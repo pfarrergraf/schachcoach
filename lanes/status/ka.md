@@ -19,6 +19,21 @@
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
 
+## Stand 30.12. 19:15 (e-italienisch: Fehlzüge mit Widerlegung an vier älteren Fragen)
+
+Vier ältere Fragen ohne `w` haben jetzt den verlockenden Fehler samt Widerlegung, je mit Stockfish Tiefe 24 (Sicht Weiß) belegt; Hauptweg unverändert, Werte mit `kurs-pruef --wert` nachgerechnet (kurs-pruef: gut).
+
+| Frage | gesucht | Fehlzug | Widerlegung | Wert nach dem Fehlzug |
+|---|---|---|---|---|
+| f59 (e-Linie halb offen) | Re1 | Nxe5 | Nxe5 (d4-Gabel scheitert an Nxc4, −6,5) | −5,5 |
+| f61 (Fesselung Lg4) | h3 | Nxe5 | Bxf2+ Kxf2 Bxd1 | −8,9 |
+| f64 (Läufer c4 angegriffen) | a4 | d4 | exd4 Bb5 dxc3 bxc3 (alle vier Antworten verlieren einen Bauern, −1,6 bis −2,5) | −1,6 |
+| f70 (Springer b8 deckt e5 nicht) | d4 | Ncxe5 | fxe5 (f6 deckt) | −5,4 |
+
+Test: `tests/kurse-serie-e-italienisch.test.mjs` prüft die vier Fehlzüge, Folgen und Werte. Durchsicht `ka-sicht` (390x800 und 1280x800, hell) für f59, f61, f64, f70: alles sichtbar, nachdem der f59-Text gekürzt war. Bei der vollen Durchsicht 390x800 fallen schon vorher bestehende Stellen auf (Blase zu lang): f22-fehler/-widerlegung und mehrere -richtig-Bilder (f51, f104, f116, f136, f163, f188).
+
+Offen ohne Fehlzug: f6, f9, f46, f49, f73, f79, f82.
+
 ## Stand 30.12. 18:40 (KA.6 m-doppelschach gebaut)
 
 - **m-doppelschach gebaut** (`kurse/m-doppelschach.json` + `.wert.json`, 19 Stellungen), Commit a897771e. Stellungen nur aus `kurse/plan/muster.json` (mu 544ce1c6), vorher geprüft: echte Doppelschachs (nach dem Zug nur Königszüge, zwei Angreifer), nicht die Kombination Dd8+ Kxd8 Lg5++ aus m-koenig-im-zentrum. Teile: (1) Italienisch Sf6++ Kd8 Te8# als Frage, Fehlzug Seg5+ (nur Abzug, Le7 sperrt, Schwarz etwas besser); (2) Paar Läufer f5/e6 (`doppelt`): Sf6+?? gxf6, ausgeglichen → Schwarz gut sieben Bauern, besser Seg5; (3) Schottisch (Dame h5, Läufer g4) als Frage „nach welchem Doppelschach kein gutes Feld“, Fehlzug Sd6++ Kd7 (Schwarz gut drei Bauern); (4) Paar g4/d7 (`koenig`) als Frage „welches Doppelschach“: Sxd6++ nimmt die Dame, Sf6+ Kd8 nur leicht besser, weil Ld7 e8 deckt; (5) Russisch Sxd6# (Sf6# als ok), Fehlzug Sg5+ Le7; (6) Verteidiger: eine Stelle vor Lf5 sperrt Schwarz mit Le7 (ausgeglichen); (7) Prüfliste. Kurzfassung 1, 2, 7.
@@ -476,4 +491,4 @@ Kurs `kurse/m-ablenkung.json`: Der Wächter auf f8 (Frage, Fehlzüge Nf7+ Rxf7 Q
 
 ## Nächster Schritt
 
-m-doppelschach ist gebaut (a897771e). m-hinlenkung (Rang 12) wartet weiter auf neue Stellungen von mu. Für Rang 15 bis 18 (m-dauerschach, m-fesselung-e-linie, m-turm-siebte, m-ungleiche-rochaden) hat `kurse/plan/muster.json` noch keine Stellungen. Daher als Nächstes e-italienisch: w-Fehlzüge samt Widerlegung für die 11 älteren Fragen (f6, f9, f46, f49, f59, f61, f64, f70, f73, f79, f82), zuerst f59 mit Nxe5, je Runde etwa vier. Liefert mu Stellungen für m-hinlenkung oder Rang 15, geht das vor.
+e-italienisch: Fehlzüge samt Widerlegung für die übrigen sieben älteren Fragen (f6, f9, f46, f49, f73, f79, f82), je Runde etwa vier, Stockfish Tiefe 24, Texte höchstens etwa 45 Wörter (sonst passt die Blase bei 390x800 nicht). Liefert mu Stellungen für m-hinlenkung oder Rang 15, geht das vor.
