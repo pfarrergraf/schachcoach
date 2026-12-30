@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spiele,uebe,uebung as spieleUebung,uebungEnde,SAETZE,GEWINN,WEITER_MS,falleSaetze} from '../kurse-lauf.js';
+import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spiele,uebe,uebung as spieleUebung,uebungEnde,SAETZE,GEWINN,WEITER_MS,falleSaetze,KOMMT_IN} from '../kurse-lauf.js';
 const lade=id=>JSON.parse(fs.readFileSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const w=()=>new Promise(r=>setImmediate(r));
 
@@ -343,3 +343,25 @@ test('Verweis im Film: ohne Kurs nur Text, ohne ctx.verweis kein Knopf, ohne ctx
  o=ctxVerweis([{id:'m-x',titel:'Das X-Muster'}],null,{verweis:false});await spiele(o.ctx,mitMuster(),{warte:w});assert.ok(texte(o).includes(satz('Das X-Muster')));assert.ok(!o.alle.some(t=>t.startsWith('Zu „')));
  o=ctxVerweis(undefined);await spiele(o.ctx,mitMuster(),{warte:w});assert.ok(!texte(o).some(t=>t.startsWith('Das kennst du')));assert.ok(!o.alle.some(t=>t.startsWith('Zu „')));
  o=ctxVerweis([{id:'m-x',titel:'Das X-Muster'}]);await spiele(o.ctx,lade('probe-n'),{warte:w});assert.ok(!texte(o).some(t=>t.startsWith('Das kennst du')),'Kurs ohne muster')});
+
+// KU.7b (ku-index2): Musterkurs nennt am ersten Bild die Eröffnungen aus in – mit Kurs im Index als Knopf (ctx.verweis), geplante nur im Satz
+test('Eröffnungen aus in: inVerweise, aufzaehlen, planNamen mit linien',()=>{const M=lade('probe-m');
+ assert.deepEqual(Ku.inVerweise(M,[{id:'probe-e',titel:'Probe E'}]),[{id:'probe-e',titel:'Probe E',kurs:true}]);
+ assert.deepEqual(Ku.inVerweise(M,[{id:'probe-e',titel:'Probe E lang'}],{'probe-e':'E'}),[{id:'probe-e',titel:'E',kurs:true}],'kurzer Name vor Titel');
+ assert.deepEqual(Ku.inVerweise(M,[],{'probe-e':'E'}),[{id:'probe-e',titel:'E',kurs:false}],'geplant: nur Text');
+ assert.deepEqual(Ku.inVerweise(M,[],null),[],'ohne Namen nichts');assert.deepEqual(Ku.inVerweise({...lade('probe-n'),in:['probe-e']},[{id:'probe-e',titel:'E'}]),[],'kein Musterkurs');
+ assert.equal(Ku.aufzaehlen(['A']),'„A“');assert.equal(Ku.aufzaehlen(['A','B','C']),'„A“, „B“ und „C“');
+ assert.deepEqual(Ku.planNamen({systeme:[{id:'colle',name:'Colle lang'},{id:'x',name:'X'}]},{kurse:[{id:'e-colle',name:'Colle'}]}),{'e-colle':'Colle','e-x':'X'},'Plan gewinnt vor linien')});
+const kommt=t=>KOMMT_IN.replace('{t}',t),istKommt=t=>t.startsWith(KOMMT_IN.split('{')[0]);
+// Lauf von M mit Index, Namen und ctx.verweis (Sprünge in q.sprung); drueck: Knopftext, der beim Satz satzDa gedrückt wird
+async function lauf(M,index,namen,{verweis=true,satzDa,drueck,zuege=['Bxh7+']}={}){const q=ctxFuer(zuege),acts=q.ctx.acts,say=q.ctx.say;q.alle=[];q.sprung=[];q.knopfDa=false;
+ q.ctx.acts=l=>{q.alle.push(...l.filter(Boolean).map(k=>k[0]));acts(l)};if(index!==undefined)q.ctx.index=index;if(namen)q.ctx.namen=namen;if(verweis)q.ctx.verweis=(id,nr)=>q.sprung.push([id,nr]);
+ q.ctx.say=(t,c,v)=>{say(t,c,v);if(t==satzDa&&!q.knopfDa){q.knopfDa=q.kn.some(k=>k[0]==drueck);if(q.knopfDa)q.druck(drueck)}};q.r=await spiele(q.ctx,M,{warte:w});return q}
+test('Eröffnungen aus in im Film: Satz einmal am ersten Bild, Knopf nur mit Kurs, ohne ctx.index nichts',async()=>{const M=lade('probe-m'),erst=Ku.bilder(M).find(b=>!b.frage),S=kommt('„Probe E“');
+ let o=await lauf(M,[{id:'probe-e',titel:'Probe E'}],null,{satzDa:S,drueck:knopf('Probe E')});assert.equal(o.r.fertig,true);assert.ok(o.knopfDa,'Knopf steht beim Satz');
+ assert.equal(texte(o).filter(t=>t==S).length,1,'einmal gesprochen');assert.ok(!texte(o).some(t=>t.startsWith('Das kennst du')),'kein „Das kennst du aus“ für in');assert.ok(texte(o).indexOf(S)>texte(o).indexOf(erst.text),'nach dem Satz des Bilds');
+ assert.deepEqual(o.sprung,[['probe-e',erst.nr]],'Sprung mit der Nummer des ersten Schritts');
+ o=await lauf(M,[],{'probe-e':'Colle'});assert.ok(texte(o).includes(kommt('„Colle“')),'geplant: Satz mit Namen');assert.ok(!o.alle.some(t=>t.startsWith('Zu „')),'ohne Kurs kein Knopf');
+ o=await lauf(M,[{id:'probe-e',titel:'Probe E'}],null,{verweis:false});assert.ok(texte(o).includes(kommt('„Probe E“')));assert.ok(!o.alle.some(t=>t.startsWith('Zu „')),'ohne ctx.verweis kein Knopf');
+ o=await lauf(M,undefined);assert.ok(!texte(o).some(istKommt),'ohne ctx.index nichts');
+ o=await lauf({...lade('probe-n'),in:['probe-e']},[{id:'probe-e',titel:'Probe E'}],null,{zuege:['Ra7','Rh8#']});assert.ok(!texte(o).some(istKommt),'kein Musterkurs')});

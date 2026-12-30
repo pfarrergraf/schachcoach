@@ -388,8 +388,14 @@ export const inKurse=(M,kurse)=>(M.in||[]).map(id=>({id,kurs:!!kurse?.[id]}));
 // Je Kennung {id, titel, kurs}: kurs = es gibt den Kurs in index (kurse/index.json, Liste) → Link; sonst nur Text mit dem Namen aus namen (planNamen); ohne Namen fällt er weg.
 export function verweisAm(K,P,n,index,namen){const b=P[n];if(!b)return[];const I=new Map((Array.isArray(index)?index:[]).map(e=>[e.id,e]));
  return[...new Set([...K.teile[b.teil]?.muster||[],...b.muster||[]])].map(id=>({id,titel:I.get(id)?.titel??namen?.[id]??null,kurs:I.has(id)})).filter(v=>v.titel)}
-// Namen geplanter Kurse aus kurse/plan/*.json (kurse, auswahl.kandidaten, muster; je {id, name})
-export const planNamen=(...P)=>Object.fromEntries(P.flatMap(p=>[...p?.kurse||[],...p?.auswahl?.kandidaten||[],...p?.muster||[]]).filter(x=>x?.id&&x.name).map(x=>[x.id,x.name]));
+// Namen geplanter Kurse aus kurse/plan/*.json (kurse, auswahl.kandidaten, muster; je {id, name}) und aus linien.json (systeme als e-<id>); spätere Pläne gewinnen
+export const planNamen=(...P)=>Object.fromEntries(P.flatMap(p=>[...(p?.systeme||[]).map(s=>({id:'e-'+s.id,name:s.name})),...p?.kurse||[],...p?.auswahl?.kandidaten||[],...p?.muster||[]]).filter(x=>x?.id&&x.name).map(x=>[x.id,x.name]));
+// Eröffnungen aus `in` eines Musterkurses für den Abspieler (KU.7b, „Das Muster kommt vor in …“): je Kennung {id, titel, kurs}; titel = kurzer Name aus namen
+// (planNamen), sonst der Titel im Index; kurs = steht in index → Link, sonst nur Text; ohne Namen fällt sie weg. Kein Musterkurs: [].
+export function inVerweise(K,index,namen){if(K?.art!='muster')return[];const I=new Map((Array.isArray(index)?index:[]).map(e=>[e.id,e]));
+ return inKurse(K,Object.fromEntries(I)).map(({id,kurs})=>({id,titel:namen?.[id]??I.get(id)?.titel??null,kurs})).filter(v=>v.titel)}
+// „A“, „B“ und „C“
+export const aufzaehlen=T=>{const q=T.map(t=>`„${t}“`);return q.length<2?q.join(''):q.slice(0,-1).join(', ')+' und '+q.at(-1)};
 // Stand im Index (ku-ton8): geprueft nur ohne Fehler und Hinweise und wenn der Kurs schon geprueft war oder ausdrücklich freigegeben ist
 // (Gegenlesung, kurs-pruef --frei=<id>); neue Kurse bleiben entwurf.
 export const standNeu=(sauber,vorher,frei)=>sauber&&(vorher=='geprueft'||!!frei)?'geprueft':'entwurf';

@@ -1297,8 +1297,9 @@ function kursStart(id,ab=1,zu=null){start('Meisterkurs',async()=>{wert(null,1);c
  V.preload('kurs-'+id);V.kursTon?.(id);const W=await load('kurse/'+id+'.wert.json').catch(()=>null);a();lernen().catch(()=>{});const KK=Ku.karten(K),kw=w=>wert(w,1);kw(null);   // KU.9a: im Kurs bleibt der Platz der Leiste immer da (leer bei Fragen), das Brett springt nicht
  const MS=Ku.merkspruch(K,await load(K.probe?'kurse/probe-merksprueche.json':'kurse/merksprueche.json').catch(()=>null));a();
  // KU.7b: Index (Titel, ob der Kurs existiert) nur bei Verweisen; Namen geplanter Kurse aus kurse/plan nur, wenn ein Verweis keinen Kurs hat
- const MU=new Set(K.teile.flatMap(T=>T.muster||[]).concat(Ku.bilder(K).flatMap(b=>b.muster)));let IX=null,NM=null;
- if(MU.size){IX=await load('kurse/index.json').catch(()=>[]);a();if([...MU].some(m=>!IX.some?.(e=>e.id==m))){NM=Ku.planNamen(...await Promise.all(['muster','eroeffnungen'].map(f=>load('kurse/plan/'+f+'.json').catch(()=>null))));a()}}
+ // Musterkurs: die Eröffnungen aus K.in (kurze Namen aus kurse/plan und linien.json, Link nur mit Kurs im Index)
+ const MU=new Set(K.teile.flatMap(T=>T.muster||[]).concat(Ku.bilder(K).flatMap(b=>b.muster))),IN=K.art=='muster'?K.in||[]:[];let IX=null,NM=null;
+ if(MU.size||IN.length){IX=await load('kurse/index.json').catch(()=>[]);a();if(IN.length||[...MU].some(m=>!IX.some?.(e=>e.id==m))){NM=Ku.planNamen(...await Promise.all([IN.length&&load('linien.json').catch(()=>null),...['muster','eroeffnungen'].map(f=>load('kurse/plan/'+f+'.json').catch(()=>null))]));a()}}
  const ST=Ku.bilder(K).some(b=>b.stat)?Ku.stufenFuer(K,await load('kurse/stufen.json').catch(()=>null),K.probe?await load('kurse/probe-stufen.json').catch(()=>null):null):null;a();
  for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush,quiet:V.quiet,...zgPlayer(a),input,wert:f=>kw(f?Ku.wertVon(W,f):null),
    stelle:nr=>lernen().then(()=>{if(Ln.kursGesehen(LZ,id,nr))Ln.speichern(LZ)}).catch(()=>{}),frage:e=>lernen().then(()=>{Ln.kursFrage(LZ,kurKat(),id,e,KK.find(k=>k.nr==e.nr)||null);save()}).catch(()=>{}),

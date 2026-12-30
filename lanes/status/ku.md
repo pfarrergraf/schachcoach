@@ -232,12 +232,17 @@ Stand 30.12.2026 (Konto c1).
   und grünem Pfeil. `tools/stimme.mjs` sammelt beide schon (KURS.besser gesetzt → nur noch „Bedingung: <kurz>“). `probe-m` Bedingung springer mit `kurz`.
   Test in tests/kurse-lauf.test.mjs angepasst; format.md nachgetragen. Gate 1956/1956, `check` in Ordnung.
 
+- **KU.7b (3) Eröffnungen aus `in` im Musterkurs** (`098411c7`, KU.7 damit `- [x]`): `kurse.js` `inVerweise(K, index, namen)` (`{id, titel, kurs}`; kurzer Name aus
+  `planNamen` vor dem Indextitel; Link nur mit Kurs im Index; ohne Namen fällt die Eröffnung weg; kein Musterkurs → `[]`) und `aufzaehlen(titel)`; `planNamen` liest jetzt
+  auch `linien.json` `systeme` als `e-<id>` (Pläne gewinnen). `kurse-lauf.js` spricht am ersten Bild ohne Frage einmal `KOMMT_IN` (Vorlage außerhalb von `SAETZE`, Fix `6156d72a`; „Dieses Muster kommt in diesen
+  Eröffnungen vor: „Londoner System“, „Colle-System“ und „Alapin-Variante“.“) und zeigt je Eröffnung mit Kurs den Knopf `SAETZE.zumKurs` → `ctx.verweis(id, nr)`
+  (Rückweg wie beim Verweis). `app.js` lädt dafür Index, `kurse/plan/*.json` und `linien.json` auch bei Musterkursen. Tests +2 (probe-m: Knopf, Sprung, Text ohne Kurs,
+  ohne `ctx.verweis`, ohne `ctx.index`, kein Musterkurs, kein doppeltes „Das kennst du aus“). Browserprobe 390/412/1280 auf 8990 (`/tmp/ku-probe/in.mjs`,
+  m-griechisches-geschenk): Satz und Knopf sichtbar, Brettbreite mit und ohne Knopf gleich, Sprung nach e-london, keine Konsolenfehler. Gate 1969/1969, `check` in Ordnung.
+  Die Vorlage liegt nicht in `SAETZE` (tools/stimme.mjs gehört st und sammelt jede SAETZE-Zeile ohne STUMM roh ein); gefüllter Satz je Musterkurs unter `wiring`.
+
 ## Nächster Schritt
 
-KU.7b (3): im Musterkurs die Eröffnungen aus `in` als Link (Kurs im Index) oder Text (Name über `planNamen`, eroeffnungen `name`) zeigen, am ersten Bild
-oder auf der Schlusskarte, über `ctx.verweis` (Auftrag ku-index2), mit Test in tests/kurse-lauf.test.mjs (probe-m). Erst dann KU.7 `- [x]`.
-Erledigt 30.12. (661b5c10): Kennzeichen einer Falle im Abspieler – `falleSaetze(b.falle, K.seite)` aus kurse-lauf.js, einmal je Falle-Teil am ersten Bild ohne
-Frage, vor dessen Satz (SAETZE `falleDu`, `falleGegner`, `falleW`, `falleS`, `falleGesund`, `falleUngesund`; feste Sätze ohne Platzhalter, tools/stimme.mjs sammelt
-sie als kurs-fest ein, kein `STUMM`-Eintrag nötig; Clips fehlen noch, bis der Ton neu läuft).
-Laufend (ku-ton8 (1)): KU pflegt `kurse/index.json` und `kurse/merksprueche.json`; neue Kurse anderer Spuren mit Merkspruch nach Sachkern, Index mit `alle --index`
-(entwurf), nach der Gegenlesung `--frei=<id>`.
+Alle Punkte von KU sind abgehakt. Laufend (ku-ton8 (1)): vier neue Kurse auf main ohne Indexeintrag und ohne Merkspruch: n-gedeckter-freibauer,
+n-turm-bauer, n-turm-hinter-freibauer, n-turm-spiess (merksatz = eigene Kennung, fehlt in kurse/merksprueche.json). Sachkern aus Status/wiring der Spur ke
+(lanes/status/ke.md, handoff/lanes/ke.json) lesen, Merksprüche kurz und sachlich wahr eintragen, dann `node tools/kurs-pruef.mjs alle --index` (Stand entwurf), Test, Gate, ready.

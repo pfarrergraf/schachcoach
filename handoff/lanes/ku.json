@@ -1,6 +1,6 @@
 {
  "lane": "ku",
- "ready": "954dfa15",
+ "ready": "c2a470e7",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -37,13 +37,14 @@
   "TASKS.md Schnittstelle Meisterkurse (nur Text, 1 Zeile, ku-ton8 in 4cfb4d79): kurse.js standNeu(sauber,vorher,frei); kurs-pruef alle --index schreibt geprueft nur ohne Fehler/Hinweise und wenn der Kurs schon geprueft war oder mit --frei=<id>[,<id>] nach der Gegenlesung freigegeben ist, neue Kurse kommen als entwurf; --index mit einer einzelnen Kennung bricht ab (kürzte vorher den Index auf einen Kurs; ke-wiring nennt diesen Aufruf, bitte künftig alle --index).",
   "Integrator/KAI (nur Text, ku-ton8 (1) in 4cfb4d79): Bitte gegenlesen, Stand entwurf: m-zugzwang „Hat er keinen Wartezug mehr, schadet ihm jeder Zug sehr.“ · m-f7-f2 „Deckt nur der König f7, greif es mit zwei Figuren an.“ · m-ueberlastung „Ein Wächter, zwei Aufgaben: Greif beide an, er hält nur eine.“ · m-abzug „Zieht der vordere Stein mit Drohung fort, trifft der hintere dort.“ · m-bauernhebel „Erst rechnen, dann hebeln: Wem nützt die Linie, die sich öffnet?“ · n-philidor „Erst die Sechste sperren, nach dem Bauernzug Schach von hinten.“ (fast gleich dem eigenen kurz) · n-koenigsdurchbruch „Weicht sein König zur Seite, dringt deiner auf der anderen ein.“ · n-bauernrennen „Zähl die Schritte, dann prüf: Deckt deine neue Dame sein Umwandlungsfeld?“ (ohne ‚wer am Zug ist‘ und den Schachfall aus dem Sachkern). Nach Abnahme: node tools/kurs-pruef.mjs alle --index --frei=<ids> (macht KU auf Zuruf). Die Merkspruch-/Index-Einträge in den Beiblättern ka (m-zugzwang, m-f7-f2, m-ueberlastung, m-abzug, index) und ke (n-halten, n-damenmatt, n-sechste, n-turm-grundreihenmatt, n-reserve-tempo, n-bauernrennen, n-fern, n-koenigsdurchbruch, n-philidor) sind damit erledigt; m-bauernhebel aus dem ka-Status ebenso.",
   "Stimm-Agent (nur Text, ku-ton8 (1)): acht neue gesprochene Merksprüche (Liste im Eintrag davor), Text über Ku.merkspruch aus kurse/merksprueche.json; brauchen Clips je Kurs.",
-  "voice.js (Spur st/Integrator), ku-ton8 (2): VORLADEN des Kurstons ist Teil des Auftrags und fehlt auf beiden Adressen (app.js:1290 preload('kurs-'+id) sucht nur im Hauptindex, tools/pakete.mjs überspringt kurs-, kursTon holt nur die Indizes; offline liegt nur Gesprochenes vor). Lösung nur in voice.js, ca. 1 Zeile: in kursTon bei opt.on für jedes gefundene {b,x} und jedes p aus x.packs pack(b+p) aufrufen. Dazu 1 Kommentarzeile bei KURSTON: 'Umzug: absolute Adresse mit / am Ende, zugleich KT in sw.js gleich setzen (tests/kurse-ton-adresse.test.mjs prüft es), Server mit Access-Control-Allow-Origin.' Laden, Offline-Speicher (sw.js KT, in 9dc1c4ff) und Fehlerfall brauchen in voice.js nichts."
+  "voice.js (Spur st/Integrator), ku-ton8 (2): VORLADEN des Kurstons ist Teil des Auftrags und fehlt auf beiden Adressen (app.js:1290 preload('kurs-'+id) sucht nur im Hauptindex, tools/pakete.mjs überspringt kurs-, kursTon holt nur die Indizes; offline liegt nur Gesprochenes vor). Lösung nur in voice.js, ca. 1 Zeile: in kursTon bei opt.on für jedes gefundene {b,x} und jedes p aus x.packs pack(b+p) aufrufen. Dazu 1 Kommentarzeile bei KURSTON: 'Umzug: absolute Adresse mit / am Ende, zugleich KT in sw.js gleich setzen (tests/kurse-ton-adresse.test.mjs prüft es), Server mit Access-Control-Allow-Origin.' Laden, Offline-Speicher (sw.js KT, in 9dc1c4ff) und Fehlerfall brauchen in voice.js nichts.",
+  "tools/stimme.mjs (Ton-Spur, 2 Zeilen): neuer Satz KURS.kommtIn ('Dieses Muster kommt in diesen Eröffnungen vor: {t}.') hat einen Platzhalter → in STUMM aufnehmen und je Musterkurs gefüllt einsammeln: kurs('kurs-'+C.id, KURS.kommtIn.replace('{t}', aufzaehlen(inVerweise(C, index, planNamen(linien, muster, eroeffnungen)).map(x=>x.titel)))) mit index = kurse/index.json; nur wenn die Liste nicht leer ist. TASKS.md Schnittstelle (1 Zeile): kurse.js inVerweise(K,index,namen), aufzaehlen(titel); planNamen liest auch linien.json systeme."
  ],
  "questions": [],
- "next": "KU.7b wie im Statusbericht 'Nächster Schritt': Kennzeichen einer Falle im Abspieler aus b.falle (fuer, gesund; SAETZE-Vorlage einmal je Teil wie kennst in spiele, nicht an einer Frage), Test in tests/kurse-lauf.test.mjs mit probe-e; dann (3) Eröffnungen aus in als Link/Text über ctx.verweis, erst dann KU.7 - [x]. Laufend: kurse/index.json und kurse/merksprueche.json pflegen (alle --index → entwurf, nach Gegenlesung --frei=<id>).",
+ "next": "KU ist abgehakt. Laufend (ku-ton8 (1)): n-gedeckter-freibauer, n-turm-bauer, n-turm-hinter-freibauer, n-turm-spiess fehlen in kurse/index.json und haben keinen Eintrag in kurse/merksprueche.json. Sachkern aus lanes/status/ke.md bzw. handoff/lanes/ke.json (wiring) lesen, Merksprüche (kurz, sachlich wahr, höchstens zwölf Wörter, fuer=<id>) eintragen, node tools/kurs-pruef.mjs alle --index (entwurf), Gate, ready.",
  "round": {
-  "turns": 20,
-  "minutes": 20,
+  "turns": 45,
+  "minutes": 35,
   "account": "c1"
  }
 }
